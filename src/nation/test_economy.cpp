@@ -57,6 +57,19 @@ int main(int, char** argv) {
         check(e.hash() == h && ahead.today() == 380, "a projection leaves the economy alone");
     }
 
+    // Shares are shares: the same proportions in larger numbers are the same plan.
+    {
+        auto times = [&](int k) { return run(f, 400, [&](Economy& e) {
+            Policy p = f.start;
+            for (auto& x : list(p, D)) for (const char* group : {"steel.", "floor.", "mix.", "invest.", "shells.", "fuel.", "front.", "rail.", "air."}) if (x.first.rfind(group, 0) == 0) set(p, D, x.first, x.second * k);
+            e.policy = p; }); };
+        Economy one = times(1), ten = times(10);
+        for (const char* series : {"steel", "ammo", "tanks", "aircraft", "stock.copper", "stock.petrol", "comfort"}) {
+            double a = at(one, "1940-09", series), b = at(ten, "1940-09", series);
+            check(std::fabs(a - b) <= std::fabs(a) * .02 + .5, std::string("ten times every share changes ") + series + say(": %.2f and %.2f", a, b));
+        }
+    }
+
     // Nothing comes from nowhere: stock at the end of a month is what was there, made and brought in, less what was used.
     for (int m : {Coal, Ore, Copper, Aluminium, Rubber, Explosive, Avgas, Petrol, Diesel, FuelOil}) {
         int64_t before = D.stock[m];

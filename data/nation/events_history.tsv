@@ -289,7 +289,7 @@ date	key	value	unit	source	note
 1941-09-01	need.east.hurt	125000		ours	
 1941-09-01	need.east.tanks	80		ours	
 1941-09-01	need.east.petrol	4600		ours	
-1941-09-01	need.east.avgas	3000		ours	
+1941-09-01	need.east.avgas	2600		ours	
 1941-10-01	need.east.dead	43500		SJB60	
 1941-10-01	need.east.hurt	115000		ours	
 1941-10-01	need.east.tanks	80		ours	
@@ -299,7 +299,7 @@ date	key	value	unit	source	note
 1941-11-01	need.east.petrol	3500		ours	
 1941-11-01	need.east.diesel	1200		ours	
 1941-11-01	need.east.shells	1500		SJB60	
-1941-11-01	need.east.avgas	2200		ours	
+1941-11-01	need.east.avgas	1900		ours	
 1941-11-01	need.east.trucks	40		ours	
 1941-12-01	need.east.dead	48000		SJB60	
 1941-12-01	need.east.hurt	95000		ours	

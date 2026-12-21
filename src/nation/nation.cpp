@@ -411,7 +411,7 @@ void Economy::materials(int dim) {
     add(Rubber, part(capacity(Buna) / dim, chem)), add(Aluminium, part(capacity(Smelters) / dim, chem)), add(Explosive, part(capacity(Powder) / dim, chem));
     for (Plant p : {Buna, Smelters, Powder}) ++now_.limitPlant[p][chem >= 990 ? ByFloor : chem == hands ? ByLabour : ByCoal];
     add(Copper, D.get("copper_home") / dim);
-    use(Copper, mul(D.get("copper_civil") / dim, policy.steel[ForCivil], 250));
+    use(Copper, mul(D.get("copper_civil") / dim, int64_t(policy.steel[ForCivil]) * 4, w));                          // at a quarter of the steel
     use(Rubber, D.get("rubber_civil") / dim + stock_[Rubber] / 120), use(Aluminium, stock_[Aluminium] / 90);
 }
 

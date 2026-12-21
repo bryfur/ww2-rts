@@ -186,7 +186,7 @@ private:
             return g;
         };
         tabs_.push_back({"Steel", "Who gets the steel that is made. A branch that gets more than it can work gives it back; one that gets less stands idle.", {all("Steel", "steel.", use, kUseName, kUses)}});
-        tabs_.push_back({"Factories", "The floor of the metal industries. What moves stands idle for four months, and an eighth of it is lost on the way.", {all("Factory floor", "floor.", use, kShopName, kShops)}});
+        tabs_.push_back({"Factories", "The floor of the metal industries: what each branch is to have. What moves stands idle for four months, and an eighth of it is lost on the way.", {all("Factory floor", "floor.", use, kShopName, kShops)}});
         tabs_.push_back({"Tanks", "What the tank works build. A new model means two idle months, and the first pieces cost twice the work.", {models("Tank works", {TankShop})}});
         tabs_.push_back({"Aircraft", "What the aircraft works and the shipyards build. A ship laid down now is handed over in ten months or more.", {models("Aircraft works", {PlaneShop}), models("Shipyards", {Shipyard}), models("Railway works", {RailShop})}});
         tabs_.push_back({"Guns", "What the weapon and vehicle works build.", {models("Weapon works", {GunShop}), models("Vehicle works", {TruckShop})}});
@@ -350,6 +350,13 @@ private:
                 const float was = bar.x0 + (bar.x1 - bar.x0) * float(std::clamp(b / full, 0.0, 1.0));
                 if (moved) p.t.line(was, bar.y0 - 4 * s, was, bar.y1 + 4 * s, 2 * s, kInk);
                 const float at = bar.x0 + (bar.x1 - bar.x0) * float(std::clamp(a / full, 0.0, 1.0));
+                if (g.shares && d.key.rfind("floor.", 0) == 0) {            // where that branch stands today: the plan is only what it works towards
+                    int i = int(&d - g.dials.data());
+                    double floor = 0;
+                    for (int k = 0; k < kShops; ++k) floor += double(economy_.shopFloor(Shop(k)));
+                    const double here = double(economy_.shopFloor(Shop(i))) / std::max(1.0, floor);
+                    p.sign(r.x1 - 50 * s, y, say("now %.0f", here * 100), 11.5f, kFaint, Right);
+                }
                 p.t.box(at - 2.5f * s, bar.y0 - 3 * s, at + 2.5f * s, bar.y1 + 3 * s, grip_ == d.key ? kRed : moved ? kBlue : kInk);
                 std::string t = g.shares ? say(a < 0.0995 ? "%.1f %%" : "%.0f %%", a * 100) : d.unit[0] == 'y' ? say("%.0f", v) : d.most == 1 ? (v > 0 ? "yes" : "no") : std::string_view(d.unit) == "‰" ? say("%.0f %%", v / 10) : thousands(v);
                 p.type(r.x1, y, t, 14, moved ? kBlue : kInk, Right);

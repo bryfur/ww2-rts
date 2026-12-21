@@ -268,6 +268,9 @@ void Theatre::fronts() {
             Line l;
             l.third = pass;
             l.ring = p.size() > 3 && std::hypot(p.front().first - p.back().first, p.front().second - p.back().second) < 0.01f;
+            float along = 0;                                    // scraps between two squares say nothing
+            for (size_t k = 0; k + 1 < p.size(); ++k) along += std::hypot(p[k + 1].first - p[k].first, p[k + 1].second - p[k].second);
+            if (along < (l.ring ? 4.5f : 2.5f)) continue;
             for (int round = 0; round < 3; ++round) {           // cut the corners
                 std::vector<std::pair<float, float>> q;
                 if (!l.ring) q.push_back(p.front());
@@ -328,7 +331,7 @@ std::string Theatre::shortName(const std::string& n) const {
     while (d < n.size() && std::isdigit(static_cast<unsigned char>(n[d]))) ++d;
     if (d) return n.substr(0, d);
     std::string o = n;
-    for (const char* w : {"Army ", "Operational Group ", "Corps ", "Group "}) if (o.rfind(w, 0) == 0) { o = o.substr(std::strlen(w)); break; }
+    for (const char* w : {"Independent Operational Group ", "Operational Group ", "Field Army ", "Army ", "Corps ", "Group "}) if (o.rfind(w, 0) == 0) { o = o.substr(std::strlen(w)); break; }
     size_t cut = std::string::npos;
     for (const char* w : {" Cavalry", " Corps", " Army", " Brigade", " Mountain", " Division", " garrison", " Armoured", " Infantry", " Motor"}) cut = std::min(cut, o.find(w));
     return o.substr(0, cut);
@@ -387,7 +390,7 @@ void Theatre::counters(View& v, Game& g) {
             s.piece.look = kindOf(u) | (big ? 2u : 1u) << 8 | state << 12 | uint32_t(vague) << 18 | uint32_t(moving) << 19 | uint32_t(supply_) << 20 | uint32_t(!c.war(u.nation)) << 21 | uint32_t(std::min<size_t>(2, s.units.size() - 1)) << 24;
             s.piece.strength = float(u.men) / float(std::max(1, u.start)) * (0.4f + 0.6f * float(u.cohesion) / 1000), s.piece.supply = float(u.supply) / 1000, s.piece.heading = hx;
             s.piece.size = 25 * S * (0.72f + 0.28f * (1 - ramp(220e3f, 480e3f, dist)));
-            if (dist < 330e3f || !c.war(u.nation)) s.label = shortName(u.name);
+            if (dist < 380e3f || !c.war(u.nation)) s.label = shortName(u.name);
             if (!c.war(u.nation)) s.alpha *= 0.7f, s.piece.size *= 0.85f, s.label = dist < 250e3f ? s.label : "";
         }
     }
@@ -425,7 +428,8 @@ void Theatre::counters(View& v, Game& g) {
             s.piece.look = uint32_t(kind) | uint32_t(q.level + 2) << 8 | uint32_t(dim) << 18 | uint32_t(supply_) << 20 | uint32_t(calm) << 21;
             s.piece.strength = men / std::max(1.0f, start) * (0.4f + 0.6f * coh / float(w) / 1000), s.piece.supply = sup / float(w) / 1000;
             s.piece.size = (level == 2 ? 27.0f : 24.0f) * S, s.alpha = alpha * (calm ? 0.75f : 1);
-            s.label = shortName(q.name);
+            if (!calm || dist < 1.6e6f) s.label = shortName(q.name);         // from far up, only those at war are named
+            if (s.label.size() > 22) s.label.clear();
         }
     };
     if (corps > 0.01f) staffs(1, corps);
@@ -616,7 +620,7 @@ void Theatre::overlay(View& v, Game& g) {
             float f = float(c.flow[size_t(q)]) / 100;
             const bool rail = ground_->rail[size_t(q)] && c.track[size_t(q)] >= 100 && c.haul[size_t(q)] == 0;
             uint32_t r = uint32_t(200 * (1 - f) + 60 * f), gr = uint32_t(60 * (1 - f) + 165 * f);
-            uint32_t col = (rail ? 0x96000000u : 0x58000000u) | 0x00300000u | gr << 8 | r;
+            uint32_t col = (rail ? 0x66000000u : 0x40000000u) | 0x00300000u | gr << 8 | r;
             for (int k : {0, 1, 2, 2, 1, 3}) corners_.push_back({px[k], py[k], 0, 0, col, col, 1, 3});
         }
         flush(v);

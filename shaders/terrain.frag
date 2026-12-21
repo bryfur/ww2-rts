@@ -1,6 +1,7 @@
 #version 460
 #extension GL_GOOGLE_include_directive : require
 #include "common.glsl"
+#include "fields.glsl"
 layout(push_constant, scalar) uniform Push { Frame frame; Tiles tiles; };
 layout(set = 0, binding = 1) uniform sampler2DArray heights;
 layout(set = 0, binding = 2) uniform usampler2DArray covers;
@@ -9,6 +10,7 @@ layout(set = 0, binding = 4) uniform usampler2D owners;
 layout(set = 0, binding = 5) uniform sampler2D noises;              // 256 knots a side, repeating, with mips
 layout(set = 0, binding = 6) uniform sampler2DShadow shadows;
 layout(set = 0, binding = 7) uniform usampler2DArray marks;         // the nearest road: class | surface << 3 | bridge << 6; half width in 1/8 m
+layout(set = 0, binding = 8) uniform usampler2D lands;                // building style | field layout << 3 | hedges << 5; conifer share
 layout(location = 0) in vec2 vP;
 layout(location = 1) in vec3 vPos;
 layout(location = 2) in float vMorph;
@@ -51,36 +53,34 @@ vec2 slope(uint layer, vec2 p, float size) {                        // metres of
     return vec2(r, u) * 6553.5 / (2.0 * size / 256.0);
 }
 
-// Fields: the land is divided into blocks of a few hundred metres, each cut into strips lying its own way.
-vec3 fields(ivec2 w, vec2 f, float foot, out float furrow) {
-    const int C = 620;
-    ivec2 c = ivec2(floorDiv(w.x, C), floorDiv(w.y, C));
-    vec2 p = vec2(w - c * C) + f;
-    float best = 1e9, next = 1e9; uint id = 0u; vec2 rel = vec2(0);
-    for (int j = -1; j <= 1; ++j) for (int i = -1; i <= 1; ++i) {
-        uint h = hash(c + ivec2(i, j), 7u);
-        vec2 q = (vec2(i, j) + vec2(unit(h), unit(h * 1664525u + 1013904223u)) * 0.8 + 0.1) * float(C);
-        vec2 r = p - q;
-        float d = max(abs(r.x), abs(r.y)) * 0.6 + length(r) * 0.4;
-        if (d < best) { next = best; best = d; id = h; rel = r; } else next = min(next, d);
-    }
-    float a = unit(id * 69069u) * 3.1416;
-    rel = mat2(cos(a), -sin(a), sin(a), cos(a)) * rel;
-    float wide = mix(16.0, 75.0, pow(unit(id * 40503u), 1.7)), len = mix(170.0, 420.0, unit(id * 30011u));
-    float x = rel.x / wide, sx = floor(x);
-    float y = rel.y / len + unit(hash(ivec2(int(sx), int(id & 0xffffu)), 9u)) * 0.6, sy = floor(y);
-    uint k = hash(ivec2(int(sx) + int(id & 0xfffu) * 64, int(sy)), id);
-    float u = unit(k), v = unit(k * 7919u);
-    // The first days of September: grain is in, so stubble and fresh plough, with potatoes and beet still green.
-    vec3 col = u < 0.44 ? mix(vec3(0.70, 0.61, 0.38), vec3(0.62, 0.55, 0.34), v)
-             : u < 0.64 ? mix(vec3(0.42, 0.33, 0.24), vec3(0.50, 0.40, 0.29), v)
-             : u < 0.86 ? mix(vec3(0.30, 0.38, 0.17), vec3(0.38, 0.44, 0.20), v)
-                        : mix(vec3(0.44, 0.48, 0.24), vec3(0.52, 0.52, 0.28), v);
-    float ex = min(fract(x), 1.0 - fract(x)) * wide, ey = min(fract(y), 1.0 - fract(y)) * len;
-    float edge = min(min(ex, ey), (next - best) * 0.5);
-    float baulk = 1.0 - smoothstep(0.6, 0.6 + max(foot, 0.5), edge);
-    col = mix(col, vec3(0.36, 0.40, 0.20), baulk * 0.7 * clamp(2.5 / max(foot, 0.01), 0.0, 1.0));
-    furrow = sin(rel.x * 6.2832 / 0.9) * (1.0 - smoothstep(0.12, 0.35, foot)) * (u < 0.86 ? 1.0 : 0.0);
+const int STRIPS = 0, OPEN = 1, SMALL = 2, HUGE = 3;
+const int SOUTH = 3, NORTH = 4, ALPINE = 6, RUSSIAN = 7;
+
+// The first days of September: the grain is in, so stubble and fresh plough, with potatoes and beet still green.
+vec3 tilled(Field field, ivec2 w, vec2 f, float foot, int style, float n3, out float furrow) {
+    float u = unit(field.id), v = unit(field.id * 7919u), fine = 1.0 - smoothstep(0.10, 0.45, foot);
+    vec3 col; furrow = 0.0;
+    if (u < 0.44) {                                                 // stubble, some of it with the sheaves still standing in rows
+        col = mix(vec3(0.70, 0.61, 0.39), vec3(0.61, 0.54, 0.35), v);
+        furrow = 0.35 * sin(field.at.x * 6.2832 / 0.35) * (1.0 - smoothstep(0.05, 0.13, foot));
+        col *= 1.0 + 0.10 * fine * sin(field.at.x * 6.2832 / 2.4);
+        if (u < 0.16 && foot < 2.0) {
+            vec2 g = field.at / vec2(9.0, 13.0), c = (fract(g) - 0.5) * vec2(9.0, 13.0);
+            float r = length(c), sheaf = 1.0 - smoothstep(0.75, 0.75 + max(foot, 0.1), r), dark = 1.0 - smoothstep(0.9, 1.1 + foot, length(c - vec2(0.9, 0.5)));
+            float on = step(0.25, unit(hash(ivec2(floor(g)), field.id))) * (1.0 - smoothstep(0.8, 2.0, foot));
+            col = mix(mix(col, col * 0.55, dark * on), vec3(0.80, 0.69, 0.42), sheaf * on);
+        }
+    } else if (u < 0.64) {                                          // plough
+        col = style == RUSSIAN ? mix(vec3(0.27, 0.22, 0.18), vec3(0.34, 0.28, 0.22), v) : style == SOUTH ? mix(vec3(0.52, 0.38, 0.26), vec3(0.58, 0.45, 0.32), v) : mix(vec3(0.40, 0.32, 0.24), vec3(0.48, 0.39, 0.29), v);
+        furrow = sin(field.at.x * 6.2832 / 0.9) * (1.0 - smoothstep(0.12, 0.35, foot));
+        col *= 0.92 + 0.16 * n3;
+    } else if (u < 0.86) {                                          // roots, in rows
+        col = mix(vec3(0.31, 0.38, 0.18), vec3(0.37, 0.42, 0.20), v);
+        float row = sin(field.at.x * 6.2832 / 0.75) * (1.0 - smoothstep(0.10, 0.30, foot));
+        furrow = 0.8 * row;
+        col = mix(col, vec3(0.42, 0.34, 0.24), 0.45 * (0.5 - 0.5 * row) * (1.0 - smoothstep(0.10, 0.30, foot)));
+        if (style == SOUTH) col = mix(col, vec3(0.50, 0.46, 0.28), 0.6);
+    } else col = mix(vec3(0.44, 0.47, 0.25), vec3(0.51, 0.51, 0.29), v);    // clover and fallow
     return srgb(col);
 }
 
@@ -126,30 +126,80 @@ void main() {
     ivec2 cell = (w - MAP_ORIGIN) / 1000;
     uint own = texelFetch(owners, clamp(cell, ivec2(0), ivec2(8191)), 0).r;
 
+    uvec2 land = texelFetch(lands, clamp((w - MAP_ORIGIN) / 2000, ivec2(0), ivec2(4095)), 0).rg;
+    int style = int(land.r & 7u), fieldKind = int(land.r >> 3 & 3u), divide = int(land.r >> 5 & 3u);
+    float needles = float(land.g) / 255.0;
+    float high_ = (vPos.z + frame.camZ) / max(frame.exag, 0.01);    // metres above the sea
+
     // Colours of the ground.
     float n1 = noise(w, f, 211, 1u, foot), n2 = noise(w, f, 37, 2u, foot), n3 = noise(w, f, 5, 3u, foot);
     float n0 = noise(w, f, 5200, 4u, foot);
     float vary = 0.82 + 0.36 * mix(n0, mix(n1, mix(n2, n3, 0.3), 0.5), 0.6);
-    vec3 grass = srgb(mix(vec3(0.42, 0.45, 0.22), vec3(0.51, 0.49, 0.27), n1)) * vary;
-    vec3 wood = srgb(mix(vec3(0.17, 0.24, 0.12), vec3(0.25, 0.31, 0.14), n1 * 0.6 + n2 * 0.4)) * mix(0.75, 1.2, n2);
-    // Crowns, where the trees themselves are too far off to be drawn.
-    float crowns = noise(w, f, 11, 6u, foot) * 0.6 + noise(w, f, 6, 8u, foot) * 0.4;
-    wood *= mix(1.0, 0.25 + 1.5 * smoothstep(0.25, 0.75, crowns), smoothstep(0.5, 1.2, foot));
-    vec3 crop = srgb(mix(vec3(0.53, 0.50, 0.29), vec3(0.58, 0.51, 0.32), n0)) * (0.9 + 0.2 * n1);
+    float close = 1.0 - smoothstep(5.0, 20.0, foot), steep = length(g);
+    Field field = Field(0u, 99.0, vec2(0));
+    if (close > 0.0 && a.z + b.x > 0.01) field = fieldAt(w, f, fieldKind);
+    vec3 green = style == SOUTH ? mix(vec3(0.52, 0.48, 0.29), vec3(0.60, 0.53, 0.35), n1) : style == RUSSIAN ? mix(vec3(0.43, 0.44, 0.24), vec3(0.53, 0.50, 0.30), n1) : mix(vec3(0.38, 0.43, 0.21), vec3(0.47, 0.47, 0.26), n1);
+    if (fieldKind == SMALL && close > 0.0) green *= mix(1.0, 0.88 + 0.26 * unit(field.id * 31u), close);         // each meadow grazed or mown in its own time
+    green = mix(green, vec3(0.47, 0.44, 0.27), smoothstep(0.55, 0.85, n2 * 0.6 + n3 * 0.4) * 0.5 * (1.0 - smoothstep(1.0, 6.0, foot)));      // dry patches
+    float blades = foot < 0.35 ? noise(w, f, 1, 33u, foot) : 0.5;
+    vec3 grass = srgb(green) * vary * (0.86 + 0.28 * blades);
+    // Above the trees: thin turf, then rock and scree on what is steep.
+    float alp = smoothstep(style == NORTH ? 700.0 : 1700.0, style == NORTH ? 1200.0 : 2500.0, high_ + 300.0 * (n1 - 0.5));
+    vec3 rock = srgb(mix(vec3(0.44, 0.42, 0.39), vec3(0.56, 0.54, 0.50), n2)) * (0.8 + 0.4 * n3);
+    grass = mix(grass, srgb(vec3(0.46, 0.44, 0.31)) * vary, alp * 0.7);
+    grass = mix(grass, rock, smoothstep(0.65, 1.1, steep + 0.35 * (n2 - 0.5) + 0.25 * alp) * 0.9);
+    // Woods. From afar the crowns; close up the floor under them.
+    float stand = noise(w, f, 700, 9u, foot);
+    vec3 leafy = mix(vec3(0.22, 0.29, 0.13), vec3(0.28, 0.33, 0.15), n1), needle = mix(vec3(0.15, 0.22, 0.13), vec3(0.20, 0.27, 0.15), n1);
+    vec3 wood = srgb(mix(leafy, needle, smoothstep(0.95, 0.05, stand * 0.8 + 0.6 - needles)));
+    float crowns = noise(w, f, 10, 6u, foot) * 0.5 + noise(w, f, 6, 8u, foot) * 0.5;
+    wood *= 0.80 + 0.35 * n2;
+    wood *= mix(1.0, 0.30 + 1.45 * smoothstep(0.28, 0.72, crowns), smoothstep(0.8, 1.5, foot));
+    vec3 floor_ = srgb(mix(vec3(0.26, 0.24, 0.15), vec3(0.24, 0.28, 0.14), n2)) * (0.7 + 0.6 * n3);
+    wood = mix(floor_, wood, smoothstep(0.6, 1.5, foot));
+    vec3 crop = srgb(style == SOUTH ? mix(vec3(0.58, 0.50, 0.33), vec3(0.62, 0.53, 0.36), n0) : mix(vec3(0.52, 0.49, 0.30), vec3(0.57, 0.50, 0.32), n0)) * (0.9 + 0.2 * n1);
     float furrow = 0.0;
-    float close = 1.0 - smoothstep(5.0, 20.0, foot);
-    if (a.z > 0.01 && close > 0.0) crop = mix(crop, fields(w, f, foot, furrow) * (0.9 + 0.2 * mix(n2, n3, 0.5)), close);
-    vec3 town = mix(srgb(vec3(0.52, 0.46, 0.38)), srgb(vec3(0.39, 0.42, 0.22)), foot < 8.0 ? smoothstep(0.38, 0.52, n2 * 0.7 + n3 * 0.3) : 0.45);
-    vec3 bare = srgb(mix(vec3(0.52, 0.49, 0.43), vec3(0.60, 0.56, 0.49), n1)) * vary;
-    vec3 marsh = srgb(mix(vec3(0.34, 0.37, 0.22), vec3(0.42, 0.40, 0.25), n2)) * vary;
-    vec3 ground = a.y * wood + a.z * crop + a.w * town + b.x * grass + b.y * bare + b.z * vec3(0.86, 0.89, 0.93) + b.w * marsh;
+    if (close > 0.0 && a.z + b.x > 0.01) {
+        float baulk = (1.0 - smoothstep(0.6, 0.6 + max(foot, 0.5), field.edge)) * clamp(2.5 / max(foot, 0.01), 0.0, 1.0);
+        vec3 strip = divide == 2 ? srgb(vec3(0.47, 0.45, 0.38)) : srgb(vec3(0.36, 0.39, 0.20));
+        if (a.z > 0.01) crop = mix(crop, mix(tilled(field, w, f, foot, style, n3, furrow) * (0.9 + 0.2 * mix(n2, n3, 0.5)), strip, baulk * 0.7), close);
+        // Hedges and walls beyond the reach of the drawn ones.
+        if (divide > 0) {
+            float line_ = (1.0 - smoothstep(1.2, 1.8 + foot * 0.7, field.edge)) * smoothstep(0.6, 1.4, foot) * (1.0 - smoothstep(8.0, 20.0, foot)) * smoothstep(0.20, 0.30, noise(w, f, 170, 34u, foot));
+            vec3 h = divide == 1 ? srgb(vec3(0.20, 0.27, 0.12)) : srgb(vec3(0.50, 0.48, 0.43));
+            crop = mix(crop, h, line_ * 0.85); grass = mix(grass, h, line_ * 0.85);
+        }
+    }
+    float yard = foot < 8.0 ? smoothstep(0.38, 0.56, n2 * 0.7 + n3 * 0.3) : 0.45;
+    vec3 town = mix(srgb(vec3(0.50, 0.46, 0.39)) * (0.85 + 0.3 * n3), srgb(vec3(0.38, 0.41, 0.22)) * (0.9 + 0.2 * n3), yard);
+    vec3 bare = high_ > 60.0 || steep > 0.12 ? rock : srgb(mix(vec3(0.66, 0.60, 0.48), vec3(0.72, 0.66, 0.53), n1)) * (0.9 + 0.2 * n3);     // rock, or sand by the sea
+    if (style == SOUTH && high_ > 60.0) bare = mix(bare, srgb(vec3(0.60, 0.51, 0.38)) * vary, 0.6);
+    vec3 marsh = srgb(mix(vec3(0.33, 0.37, 0.21), vec3(0.45, 0.43, 0.27), n2 * 0.6 + n1 * 0.4)) * vary;
+    float pool = smoothstep(0.66, 0.72, n2 * 0.55 + n1 * 0.45) * (1.0 - smoothstep(20.0, 60.0, foot));             // open water between the reeds
+    a.x += b.w * pool; b.w *= 1.0 - pool;
+    marsh = mix(marsh, srgb(vec3(0.52, 0.49, 0.30)), smoothstep(0.55, 0.66, n2 * 0.55 + n1 * 0.45) * 0.6);          // reeds round the pools
+    vec3 snow = vec3(0.86, 0.89, 0.93) * (0.93 + 0.1 * n1);
+    vec3 ground = a.y * wood + a.z * crop + a.w * town + b.x * grass + b.y * bare + b.z * snow + b.w * marsh;
     float landShare = 1.0 - a.x;
     if (landShare > 0.001) ground /= landShare;
+    if (foot < 6.0) {                                               // a beach where land meets the sea, mud and reeds by rivers
+        if (high_ < 5.0 && landShare > 0.02) {
+            float sea = 0.0;
+            for (int i = 0; i < 4; ++i) {
+                vec2 q = vP + vec2(i == 0 ? 1.0 : i == 1 ? -1.0 : 0.0, i == 2 ? 1.0 : i == 3 ? -1.0 : 0.0) * (22.0 + 18.0 * n2) / t.size;
+                sea += (texelFetch(covers, ivec3(clamp(ivec2(q * 256.0 + 1.0), ivec2(0), ivec2(257)), t.layer), 0).r & 15u) == 0u ? 0.25 : 0.0;
+            }
+            if (near.y > 60.0 * t.size / 1024.0) ground = mix(ground, srgb(vec3(0.70, 0.63, 0.49)) * (0.9 + 0.2 * n3), min(1.0, sea * 1.6) * (steep < 0.5 ? 0.9 : 0.3) * (1.0 - a.w));
+        }
+        float bank = 1.0 - smoothstep(0.3, 3.0 + 3.0 * n2, near.y);
+        ground = mix(ground, srgb(mix(vec3(0.36, 0.33, 0.22), vec3(0.31, 0.37, 0.17), step(0.45, n2))), bank * 0.7 * (1.0 - smoothstep(1.5, 5.0, foot)));
+    }
 
     // Light. From high up relief is drawn stronger, lit from the north-west as maps are.
     float relief = mix(1.0, 9.0, smoothstep(3.0, 11.0, log(max(foot, 1.0)) * 1.4));
     vec3 nrm = normalize(vec3(-g * relief, 1.0));
     if (close > 0.0) nrm = normalize(nrm + vec3(0.12 * furrow * a.z, 0, 0));
+    if (foot < 1.0) nrm = normalize(nrm + vec3(noise(w, f, 2, 35u, foot) - 0.5, noise(w, f, 2, 36u, foot) - 0.5, 0) * 0.16 * (1.0 - foot));
     float high = smoothstep(1.0, 5.5, log(max(foot, 0.1)));
     vec3 sun = normalize(mix(frame.sun, normalize(vec3(-0.55, 0.55, 0.62)), high));
     float lit = max(dot(nrm, sun), 0.0) / max(sun.z, 0.2);
@@ -161,16 +211,27 @@ void main() {
     if (a.x > 0.001) {
         vec3 view = normalize(vPos);
         vec3 wn = vec3(0, 0, 1);
-        if (foot < 3.0) {
+        bool sea = high_ < 0.6 && near.y > 20.0;
+        float foam = 0.0;
+        if (foot < 6.0) {
             float s = frame.time;
             ivec2 drift = ivec2(int(s * 1.0), int(s * 0.6));
             vec2 e = vec2(noise(w + drift, f + fract(vec2(s, s * 0.6)), 7, 20u, foot) - 0.5, noise(w - drift, f + 1.0 - fract(vec2(s, s * 0.6)), 9, 21u, foot) - 0.5);
-            wn = normalize(vec3(e * 0.10 * (1.0 - foot / 3.0), 1.0));
+            vec2 big = vec2(noise(w + drift * 2, f + fract(vec2(s, s * 0.6) * 2.0), 34, 22u, foot) - 0.5, noise(w - drift * 2, f + 1.0 - fract(vec2(s, s * 0.6) * 2.0), 27, 23u, foot) - 0.5);
+            float k = 1.0 - foot / 6.0;
+            wn = normalize(vec3((e * (sea ? 0.14 : 0.06) + big * (sea ? 0.16 : 0.03)) * k, 1.0));
+            if (sea) {
+                foam = smoothstep(0.70, 0.80, noise(w + drift, f + fract(vec2(s, s * 0.6)), 11, 24u, foot) * 0.6 + noise(w - drift, f, 23, 25u, foot) * 0.4) * 0.5 * k;
+                foam = max(foam, (1.0 - smoothstep(0.75, 0.98, a.x)) * smoothstep(0.35, 0.6, n3 * 0.5 + 0.5 * fract(s * 0.12 + n1)) * 0.8 * k);         // surf
+            }
         }
         vec3 r = reflect(view, wn);
-        float fres = 0.03 + 0.97 * pow(1.0 - max(dot(-view, wn), 0.0), 5.0);
-        vec3 deep = srgb(mix(vec3(0.21, 0.33, 0.41), vec3(0.24, 0.37, 0.44), n0));
-        vec3 water = mix(deep, skyColour(normalize(vec3(r.xy, abs(r.z))), frame.sun), fres * (1.0 - high));
+        float fres = 0.02 + 0.98 * pow(1.0 - max(dot(-view, wn), 0.0), 5.0);
+        vec3 deep = sea ? srgb(mix(vec3(0.17, 0.29, 0.36), vec3(0.20, 0.34, 0.40), n0)) : srgb(mix(vec3(0.20, 0.27, 0.28), vec3(0.24, 0.30, 0.27), n1));      // rivers carry silt
+        deep = mix(deep, srgb(mix(vec3(0.21, 0.33, 0.41), vec3(0.24, 0.37, 0.44), n0)), smoothstep(12.0, 60.0, foot));
+        vec3 sky_ = skyColour(normalize(vec3(r.xy, abs(r.z) + 0.02)), frame.sun);
+        vec3 water = mix(deep * (0.45 + 0.55 * light), min(sky_, vec3(1.6)), fres * (1.0 - high));
+        water = mix(water, vec3(0.80, 0.84, 0.86) * light, foam);
         col = mix(col, water, smoothstep(0.25, 0.75, a.x));
     }
 

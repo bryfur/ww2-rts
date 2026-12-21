@@ -37,14 +37,14 @@ foreach(s ${SHADERS})
   string(REPLACE "." "_" n ${s})
   add_custom_command(OUTPUT ${SPV}/${n}.h
     COMMAND ${GLSLANG} -V --target-env vulkan1.3 -I${CMAKE_SOURCE_DIR}/shaders --vn ${n} -o ${SPV}/${n}.h ${CMAKE_SOURCE_DIR}/shaders/${s}
-    DEPENDS shaders/${s} shaders/common.glsl VERBATIM)
+    DEPENDS shaders/${s} shaders/common.glsl shaders/fields.glsl VERBATIM)
   list(APPEND SPV_H ${SPV}/${n}.h)
 endforeach()
 
 foreach(s terrain things)                      # the same vertices, seen from the sun
   add_custom_command(OUTPUT ${SPV}/${s}_shadow.h
     COMMAND ${GLSLANG} -V --target-env vulkan1.3 -DSHADOW -I${CMAKE_SOURCE_DIR}/shaders --vn ${s}_shadow -o ${SPV}/${s}_shadow.h ${CMAKE_SOURCE_DIR}/shaders/${s}.vert
-    DEPENDS shaders/${s}.vert shaders/common.glsl VERBATIM)
+    DEPENDS shaders/${s}.vert shaders/common.glsl shaders/fields.glsl VERBATIM)
   list(APPEND SPV_H ${SPV}/${s}_shadow.h)
 endforeach()
 

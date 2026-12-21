@@ -25,7 +25,7 @@ void main() {
     float lit = max(dot(n, frame.sun) * 0.8 + 0.2, 0.0);
     lit *= sunlight(shadows, frame.sunView, vPos, n, frame.shadeTexel, frame.shade * 0.85);
     vec3 c = base * (vec3(1.35, 1.22, 1.0) * lit + vec3(0.32, 0.38, 0.46) * (0.55 + 0.45 * n.z));
-    if (m == 0) c += base * vec3(0.55, 0.60, 0.15) * pow(max(dot(normalize(vPos), frame.sun), 0.0), 3.0) * lit;                // sun through leaves
+    if (m == 0) c += base * vec3(0.40, 0.42, 0.12) * pow(max(dot(normalize(vPos), frame.sun), 0.0), 3.0) * lit;                // sun through leaves
     if (shine > 0.0) c += 0.25 * shine * skyColour(reflect(normalize(vPos), n), frame.sun) * 0.4;
     outColour = vec4(haze(c, vPos, frame.fog, frame.sun), 1.0);
 }

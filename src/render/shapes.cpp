@@ -116,7 +116,7 @@ void makeShapes(std::vector<ShapeVertex>& out, ShapeRange (&range)[kThingKinds][
             range[k][lod] = {first, uint32_t(out.size()) - first};
         }
     };
-    const Vec3 spruce{0.17f, 0.27f, 0.15f}, pine{0.24f, 0.34f, 0.20f}, leaf{0.29f, 0.37f, 0.16f}, birch{0.38f, 0.44f, 0.20f}, poplar{0.31f, 0.39f, 0.17f}, olive{0.38f, 0.41f, 0.29f}, bush{0.26f, 0.33f, 0.15f};
+    const Vec3 spruce{0.17f, 0.27f, 0.15f}, pine{0.24f, 0.34f, 0.20f}, leaf{0.25f, 0.33f, 0.14f}, birch{0.33f, 0.39f, 0.18f}, poplar{0.27f, 0.35f, 0.15f}, olive{0.38f, 0.41f, 0.29f}, bush{0.26f, 0.33f, 0.15f};
     const Vec3 bark{0.33f, 0.26f, 0.20f}, red{0.52f, 0.33f, 0.22f}, white{0.72f, 0.70f, 0.66f};
     shape(Spruce, [&] { b.post(0.24f, 4, 3, bark); for (int i = 0; i < 5; ++i) b.skirt(3.1f - 0.55f * float(i), 1.6f + 2.6f * float(i), 6.0f + 2.75f * float(i), 8, spruce, 17, i * 5); },
                   [&] { b.skirt(3.0f, 1.4f, 9.5f, 5, spruce, 17, 3), b.skirt(1.9f, 7.0f, 17, 4, spruce, 17, 9); });

@@ -57,9 +57,9 @@ void main() {
     } else {
         p *= grow;
         // No two trees alike: stretched and squeezed a little, and moved by the wind.
-        p *= vec3(0.86 + 0.28 * fract(k * 7.3), 0.86 + 0.28 * fract(k * 3.7), 0.85 + 0.3 * fract(k * 13.1));
+        p *= vec3(0.80 + 0.45 * fract(k * 7.3), 0.80 + 0.45 * fract(k * 3.7), 0.78 + 0.44 * fract(k * 13.1));
         p.xy += v.sway * scale * 0.05 * vec2(sin(frame.time * 1.3 + at.x * 0.05), cos(frame.time * 1.1 + at.y * 0.05));
-        vColour = v.c * mix(vec3(0.76, 0.84, 0.80), vec3(1.20, 1.10, 0.92), k);
+        vColour = v.c * mix(vec3(0.72, 0.82, 0.80), vec3(1.18, 1.10, 0.95), k) * (0.88 + 0.24 * fract(k * 23.7));
         vWall = vec3(0);
     }
     p.xy = r * p.xy;

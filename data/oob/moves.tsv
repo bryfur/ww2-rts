@@ -1,14 +1,60 @@
 id	date	lat	lon	place	condition	source
-# Where units went later that the timeline speaks of: the British Expeditionary Force. date: in place and ready there. First rows: headquarters.
+# Where the French divisions went in September 1939, and the arrivals of the British Expeditionary Force. date: in place and ready there.
+fra_d12m	1939-09-08	49.420	6.480	Ritzing, towards Perl	at war with Germany	grca
+fra_d2na	1939-09-08	49.290	6.530	Bouzonville, VI Corps	at war with Germany	nafziger, grca
+fra_d15m	1939-09-08	49.120	7.380	Volmunster, VIII Corps	at war with Germany	nafziger
+fra_d3c	1939-09-08	49.090	7.500	Roppeviller, east of Bitche	at war with Germany	grca
+fra_d31a	1939-09-08	44.560	5.950	La Roche-des-Arnauds	at war with Germany	grca
+fra_c1	1939-09-10	48.725	4.585	Vitry-le-François	at war with Germany	grca
+fra_d51	1939-09-10	50.680	3.120	Lille Defence Sector, III Corps	at war with Germany	nafziger
+fra_d9m	1939-09-10	49.110	7.190	Bliesbruck, into the Saar	at war with Germany	grca
+fra_d43	1939-09-10	49.030	7.940	Wissembourg, on the Lauter	at war with Germany	grca
+fra_d6c	1939-09-10	49.160	6.700	Carling, into the Warndt	at war with Germany	grca
+fra_d58	1939-09-10	48.790	6.050	Saizerais	at war with Germany	grca
+fra_d1m	1939-09-11	50.120	3.330	Séranvillers, south-east of Cambrai	at war with Germany	grca
+fra_d2c	1939-09-11	43.600	6.930	Pégomas	at war with Germany	grca
+fra_d23	1939-09-12	49.100	7.300	Epping	at war with Germany	grca
+fra_d47	1939-09-12	47.860	7.170	Hartmannswillerkopf	at war with Germany	grca
+fra_d16	1939-09-12	48.480	7.440	Boersch, lower Alsace	at war with Germany	grca
+fra_d24	1939-09-12	48.250	5.340	Rimaucourt	at war with Germany	grca
+fra_d32	1939-09-13	48.950	5.860	Thiaucourt	at war with Germany	grca
+fra_d1c	1939-09-14	50.280	3.970	Maubeuge	at war with Germany	grca
+fra_d54	1939-09-14	48.780	2.260	Le Plessis-Robinson	at war with Germany	grca
+fra_d55	1939-09-14	49.120	5.310	Baleycourt, Verdun	at war with Germany	grca
+fra_d7c	1939-09-14	49.630	5.170	Carignan	at war with Germany	grca
+fra_d10	1939-09-15	49.420	5.950	Aumetz and Ottange, with XXI Corps	at war with Germany	nafziger, grca
+fra_d45	1939-09-15	48.880	7.050	Diedendorf	at war with Germany	grca
+fra_d6	1939-09-15	49.650	4.250	Chaumont-Porcien	at war with Germany	frwiki
+fra_c9	1939-09-16	49.160	6.780	Warndt	at war with Germany	grca, nafziger
+fra_d62	1939-09-16	48.480	6.090	Vézelise	at war with Germany	grca
+fra_d66a	1939-09-16	43.450	6.530	Fréjus	at war with Germany	grca
+fra_d3m	1939-09-19	48.690	5.320	Ligny-en-Barrois	at war with Germany	grca
+fra_c21	1939-09-19	49.470	5.750	Villers-la-Montagne, now 3rd Army	at war with Germany	grca
+fra_d85af	1939-09-19	34.740	10.670	Sfax and the Mareth Line	at war with Germany	grca
+fra_d4	1939-09-20	50.020	4.050	Fourmies, now under XI Corps	at war with Germany	nafziger
+fra_d20	1939-09-20	49.480	5.600	Longuyon, XXI Corps	at war with Germany	nafziger
+fra_d35	1939-09-20	48.970	8.060	Salmbach, on the Lauter	at war with Germany	grca
+fra_d19	1939-09-20	49.650	4.650	Poix-Terron	at war with Germany	grca
+fra_d57	1939-09-21	47.250	6.810	Maîche	at war with Germany	grca
+fra_d25m	1939-09-23	49.045	7.270	Rohrbach	at war with Germany	grca
+fra_d71	1939-09-25	49.680	5.080	between Sedan and Carignan	at war with Germany	grca
+fra_d53	1939-09-26	50.740	2.740	Bailleul	at war with Germany	grca
+fra_d41	1939-09-27	49.200	6.860	Petite-Rosselle, Warndt	at war with Germany	grca
+fra_d36	1939-09-29	49.450	6.350	Contz, Moselle; Belval in the Ardennes from 9 September	at war with Germany	grca, nafziger
+fra_d22	1939-09-29	49.360	6.170	Thionville, Colonial Corps	at war with Germany	nafziger
+fra_d70	1939-10-01	49.000	7.960	Riedseltz	at war with Germany	grca
 gbr_ald	1939-10-03	50.480	3.120	Douai, as I Corps	at war with Germany, France unbeaten	memory
 gbr_d1	1939-10-03	50.570	3.230	Cysoing, Belgian border south-east of Lille	at war with Germany, France unbeaten	memory
 gbr_d2	1939-10-03	50.530	3.170	Orchies, Belgian border south-east of Lille	at war with Germany, France unbeaten	memory
+fra_d1na	1939-10-10	48.950	4.890	Givry-en-Argonne	at war with Germany	grca, frwiki
 gbr_d3	1939-10-12	50.590	3.100	Lille, south side	at war with Germany, France unbeaten	memory
 gbr_d4	1939-10-12	50.720	3.150	Tourcoing and Roubaix	at war with Germany, France unbeaten	memory
+fra_d67	1939-10-16	47.380	6.770	Pont-de-Roide	at war with Germany	grca
+fra_d28a	1939-10-24	48.920	7.660	Mertzwiller and Niederbronn	at war with Germany	grca
 gbr_d5	1939-12-29	50.690	2.880	Armentières	at war with Germany, France unbeaten	memory
 gbr_d48	1940-01-25	50.430	2.950	Hénin-Liétard	at war with Germany, France unbeaten	memory
-gbr_d50	1940-01-30	50.280	2.790	Arras	at war with Germany, France unbeaten	memory
 gbr_d51	1940-01-28	50.640	2.750	Bailleul	at war with Germany, France unbeaten	memory
+gbr_d50	1940-01-30	50.280	2.790	Arras	at war with Germany, France unbeaten	memory
 gbr_d44	1940-04-15	50.750	2.600	Bailleul and Cassel	at war with Germany, France unbeaten	memory
 gbr_d42	1940-04-20	50.630	3.050	Lille	at war with Germany, France unbeaten	memory
 gbr_d12	1940-04-25	49.900	2.300	Amiens, labour duties	at war with Germany, France unbeaten	memory

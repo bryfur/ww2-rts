@@ -325,7 +325,7 @@ private:
         // How people live, whose labour it is and what was done in Germany's name come first; what does not fit here is on
         // the page "Report", whole.
         std::vector<std::string> tell;
-        for (auto& f : files_.data->facts) if (f.month == m.month) tell.push_back(f.text);
+        if (!first) for (auto& f : files_.data->facts) if (f.month == m.month) tell.push_back(f.text);
         for (auto& l : lines) for (const char* w : {"At work", "The field army", "The fronts are", "Industry got", "The forces and", "A normal", "The army asked", "The air force asked"}) if (l.rfind(w, 0) == 0) tell.push_back(l);
         const float size = 11.5f;
         for (size_t i = 0; i < tell.size(); ++i) {
@@ -342,8 +342,8 @@ private:
         const Month m = economy_.months().empty() ? economy_.now() : economy_.months().back();
         Rect r = a;
         for (auto& l : economy_.report(m)) {
-            const auto wrapped = p.wrap(l, size, r.x1 - r.x0);
-            if (y + float(wrapped.size()) * (size + 3.5f) * s > r.y1 - 40 * s && r.x0 == a.x0) r = b, y = std::min(top, b.y0 + 12 * s);
+            auto wrapped = p.wrap(l, size, r.x1 - r.x0);
+            if (y + float(wrapped.size()) * (size + 3.5f) * s > r.y1 - 40 * s && r.x0 == a.x0) r = b, y = std::min(top, b.y0 + 12 * s), wrapped = p.wrap(l, size, r.x1 - r.x0);
             for (auto& q : wrapped) p.type(r.x0, y += (size + 3.5f) * s, q, size, kInk);
             y += 6 * s;
         }

@@ -154,6 +154,7 @@ supplied_enough	800		ours	low	The same for shells and fuel
 new_men	14000		OVERY	medium	A month: boys who start work less men who retire or die; German men at work and under arms together rose from 25.9 to 26.7 million, 1939 to 1943
 farm_exempt	560		ours	low	Thousandths of farm men not called up
 farm_workers	11104	thousand	OVERY	high	May 1939
+shells_wasted	12		ours	low	Thousandths of the shells in store a month: fired in training, spoiled, lost with dumps in retreats. Without it the stock outgrows anything the sources know
 training_months	3		ours	low	
 trades_need	120		ours	low	Of recruits, from arms works, mines and railways: drivers, fitters, signallers. Below it others are taught a trade first, three months more
 trained_reserve	260000		ours	low	

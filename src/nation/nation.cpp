@@ -269,6 +269,7 @@ void Economy::monthBegins() {
 
     // People. Soldiers finish training, the wounded return, recruits leave their work.
     if (day_ > 0) {
+        for (auto& x : shells_) x -= part(x, D.get("shells_wasted"));
         ready_ += training_[0];
         for (int k = 0; k < 5; ++k) training_[k] = training_[k + 1];
         training_[5] = 0;

@@ -93,6 +93,7 @@ void Game::advance(double real) {
     while (fraction_ >= 1) {
         *before_ = *now_;
         now_->step();
+        for (auto& f : onMinute) f(*before_, *now_);
         fraction_ -= 1;
         if (now_->tick == stopAt) { paused = true, fraction_ = 1; return; }
         if (std::chrono::steady_clock::now() > until) { fraction_ = std::min(fraction_, 0.999); break; }

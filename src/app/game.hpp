@@ -5,6 +5,7 @@
 #include "render/text.hpp"
 #include "scenario/mokra.hpp"
 #include "sim/sim.hpp"
+#include <functional>
 #include <memory>
 #include <vector>
 
@@ -42,6 +43,8 @@ public:
     bool paused = true;
     int stopAt = 0;                                             // pause when this tick is reached; 0 for never
     void advance(double realSeconds);                           // called once a frame, before drawing
+    // Called after every minute with before() and now(), for layers that remember what happened.
+    std::vector<std::function<void(const sim::Battle&, const sim::Battle&)>> onMinute;
 
     // Orders from the player. A company sets off after delay() minutes and is then held: its headquarters leaves it alone
     // until release(). False if it cannot obey, or there is no way there.

@@ -4,8 +4,8 @@
 usage: check_names.py --vec europe.vec --src DIR (with vectors/cities1000.zip) [--min PEOPLE] [--all]
 A place is suspect where the state of 1939 is not today's: "untouched" = no row in names_1939.tsv or the json and the name of
 today is shown; "letters" = letters the owner's language does not have; "same" = the table says the name was the same then
-(only with --all). Soviet towns are listed only if the table or the json misses a name on its list of dropped or renamed towns,
-because the Russian spelling hides whether a Ukrainian or Belarusian town was looked at. Exit code 1 if anything is untouched
+(only with --all). It cannot judge towns that were Soviet then and now, or in a state that still holds them: the Russian spelling
+or an unchanged border hides whether anybody looked. For those it only tells if a town the table drops is on the map. Exit code 1 if anything is untouched
 or has wrong letters above --min people."""
 import argparse, collections, io, json, math, os, re, struct, sys, unicodedata, zipfile
 

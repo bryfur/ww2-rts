@@ -438,6 +438,9 @@ void Theatre::counters(View& v, Game& g) {
     // To the screen, then apart: counters push each other aside a little and keep a pin on their true place.
     size_t n = 0;
     for (Shown& s : shown_) {
+        // Low down one looks far over the land: without a limit half of Europe's armies would line the horizon.
+        s.alpha *= 1 - ramp(3 * dist + 12e3f, 5 * dist + 25e3f, float(std::hypot(s.x - v.camera.x, s.y - v.camera.y)));
+        if (s.alpha < 0.01f) continue;
         if (!project(v, s.x, s.y, s.sx, s.sy) || s.sx < -80 || s.sy < -80 || s.sx > v.w + 80 || s.sy > v.h + 80) continue;
         Memory& m = memory_[s.key];
         s.px = s.sx + m.ox, s.py = s.sy + m.oy;

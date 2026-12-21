@@ -5,7 +5,7 @@
 nation	skill	plan_hours	boldness	replace	allies
 Germany	20	6	115	90	Slovakia
 Slovakia	-20	18	170	10	Germany
-Poland	0	18	170	0	France,United Kingdom
+Poland	0	24	170	0	France,United Kingdom
 France	0	30	230	40	United Kingdom,Poland,Tunisia,French Morocco,Syria,Lebanon
 United Kingdom	10	24	190	40	France,Poland,Malta,Gibraltar,Cyprus,Palestine,Transjordan,Egypt
 Soviet Union	-25	18	110	20	

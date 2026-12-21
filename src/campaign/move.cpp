@@ -47,7 +47,7 @@ float Campaign::cost(const Unit& u, int from, int d) const {
         default: break;
     }
     h *= wheels ? 1 / road : 1 / std::sqrt(road);
-    if (hostile) h *= 1.08f;                                                            // blown culverts, felled trees, caution
+    if (hostile) h *= wheels ? 1.7f : 1.08f;                                                            // blown culverts, felled trees, caution
     if (hostile && enemies(u.nation, g.home[size_t(to)]) && g.fort[size_t(to)] > 20) h += float(g.fort[size_t(to)]) * 0.4f;      // bunkers have crews of their own
     if (g.great[size_t(from)] >> d & 1) h += hostile ? 9.0f : 1.5f;                     // a bridge to build, or one to queue at
     else if (g.river[size_t(from)] >> d & 1) h += hostile ? 2.5f : 0.5f;
@@ -66,7 +66,7 @@ bool Campaign::route(Unit& u, int to, bool avoid, int slack) {
     search.set(u.cell, 0, -1), search.push(guess(u.cell), u.cell);
     int found = -1, looked = 0, nearest = u.cell;
     float close = 1e9f;
-    while (!search.heap.empty() && ++looked < 30000) {
+    while (!search.heap.empty() && ++looked < 12000) {
         auto [f, c] = search.pop();
         float at = search.g[size_t(c)];
         if (f > at + guess(c) + 0.01f) continue;                // an older, longer way here
@@ -86,6 +86,7 @@ bool Campaign::route(Unit& u, int to, bool avoid, int slack) {
         }
     }
     if (found < 0) {                                            // no way through: as near as it can get
+        u.target = nearest;                                     // and no second search for the impossible
         if (nearest == u.cell) return false;
         found = nearest;
     }

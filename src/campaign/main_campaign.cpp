@@ -16,6 +16,7 @@ using namespace campaign;
 
 namespace {
 struct Marks {                                                  // what one run came to; hours, -1 for never
+    std::string first;                                          // the first German division before Warsaw
     int reached = -1, fell = -1, ended = -1, soviets = -1;
     int trapped = 0;                                            // per cent of the Polish army's men who never got away from west of Vistula and San
     int polishDead = 0, polishTaken = 0, polishOut = 0, germanDead = 0, germanTanks = 0, germanPlanes = 0;
@@ -51,8 +52,9 @@ Places find(const Campaign& c) {
     return p;
 }
 void watch(const Campaign& c, const Places& p, Marks& m) {
-    if (m.reached < 0) for (auto& u : c.units) if (u.nation == p.germany && u.inField() && c.ground->apart(u.cell, p.warsaw) <= 2) { m.reached = c.hour; break; }
+    if (m.reached < 0) for (auto& u : c.units) if (u.nation == p.germany && u.inField() && c.ground->apart(u.cell, p.warsaw) <= 2) { m.reached = c.hour, m.first = u.name; break; }
     if (m.fell < 0 && c.owner[size_t(p.warsaw)] != p.poland) m.fell = c.hour;
+    if (m.ended < 0) m.germanPlanes = c.nations[p.germany].planesLost;                   // until the end in Poland, as the 285 are counted
     if (m.ended < 0 && c.nations[p.poland].fallen) m.ended = c.hour;
     if (m.soviets < 0 && c.enemies(p.soviet, p.poland)) m.soviets = c.hour;
 }
@@ -65,7 +67,7 @@ void finish(const Campaign& c, const Places& p, Marks& m) {
         if (u.gone_() && u.state != State::Interned && west(c, p, u.endCell)) in += u.start;
     }
     m.trapped = int(in * 100 / std::max<int64_t>(1, all));
-    m.polishDead = po.dead, m.polishTaken = po.prisoners, m.polishOut = po.interned, m.germanDead = ge.dead, m.germanTanks = ge.tanksLost, m.germanPlanes = ge.planesLost;
+    m.polishDead = po.dead, m.polishTaken = po.prisoners, m.polishOut = po.interned, m.germanDead = ge.dead, m.germanTanks = ge.tanksLost;
     for (int q : c.ground->landCells) if (c.ground->home[size_t(q)] != p.poland && c.owner[size_t(q)] != c.ground->home[size_t(q)]) ++m.westChanged;
     m.westDead = c.nations[p.france].dead + c.nations[p.britain].dead;
 }
@@ -207,7 +209,7 @@ int main(int argc, char** argv) {
             map::unproject(ground->mapX(u.cell), ground->mapY(u.cell), lon, lat);
             printf("  %-14s %-40s %6d of %6d men %4d tanks  coh %4d sup %4d fat %4d  %-11s %-8s %.1f E %.1f N\n", c.nations[u.nation].name.c_str(), u.name.c_str(), u.men, u.start, u.tanks, u.cohesion, u.supply, u.fatigue, st[int(u.state)], mi[int(u.mission)], lon, lat);
         }
-        printf("%.1f s for %d days. Warsaw reached %d, fell %d, end %d September; Soviet entry %d; %d %% of the Polish army lost west of Vistula and San\n", secs, days, day(m.reached), day(m.fell), day(m.ended), day(m.soviets), m.trapped);
+        printf("%.1f s for %d days. Warsaw reached %d (%s), fell %d, end %d September; Soviet entry %d; %d %% of the Polish army lost west of Vistula and San\n", secs, days, day(m.reached), m.first.c_str(), day(m.fell), day(m.ended), day(m.soviets), m.trapped);
         printf("Poland: %d killed and wounded, %d prisoners, %d interned. Germany: %d killed and wounded, %d tanks and %d aircraft lost. West: %d squares changed hands, %d men lost by France and Britain\n",
                m.polishDead, m.polishTaken, m.polishOut, m.germanDead, m.germanTanks, m.germanPlanes, m.westChanged, m.westDead);
         if (!save.empty()) { auto b = c.save(); std::ofstream(save, std::ios::binary).write(reinterpret_cast<const char*>(b.data()), std::streamsize(b.size())); printf("saved %zu bytes, hash %016llx\n", b.size(), (unsigned long long)c.hash()); }

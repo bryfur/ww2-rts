@@ -76,7 +76,7 @@ float Campaign::worth(uint8_t n, int cell) const {
     static const float land[] = {1, 1, 1.3f, 1.3f, 1.3f, 1.8f};
     float s = 1.2f * land[g.land[size_t(cell)]], more = 1.12f;
     if (!friends(n, g.home[size_t(cell)])) more += float(g.fort[size_t(cell)]) / 100 * 2.0f;
-    if (int k = g.city[size_t(cell)]; k >= 0) { int p = g.cities[size_t(k)].people; more += p >= 1000 ? 2.4f : p >= 250 ? 0.7f : p >= 100 ? 0.4f : p >= 40 ? 0.2f : 0.0f; }
+    if (int k = g.city[size_t(cell)]; k >= 0) { int p = g.cities[size_t(k)].people; more += p >= 1000 ? 3.0f : p >= 250 ? 0.7f : p >= 100 ? 0.4f : p >= 40 ? 0.2f : 0.0f; }
     return float(fear_[n][size_t(cell)]) / 10 * s * more;
 }
 
@@ -105,6 +105,13 @@ void Campaign::command() {
             if (army) continue;
         }
         if (hour < q.until || under_[h].empty()) continue;
+        bool foe = false;                                       // nobody left to fight: stand down
+        for (int n : at_war_) foe |= enemies(q.nation, uint8_t(n)) && !nations[size_t(n)].fallen;
+        if (!foe) {
+            if (q.plan != Hq::Line) for (int i : under_[h]) if (Unit& u = units[size_t(i)]; !u.held && u.inField()) u.mission = Mission::Hold, u.target = u.cell, u.assault = -1, u.path.clear(), u.wait = 0;
+            q.plan = Hq::Line, q.objective = -1, q.until = hour + 24;
+            continue;
+        }
         if (q.stance == Stance::Attack || q.stance == Stance::Demonstrate) attack(int(h));
         else defend(int(h));
     }
@@ -456,7 +463,7 @@ void Campaign::defend(int index) {
 int Campaign::refuge(const Unit& u) const {
     const Ground& g = *ground;
     int best = -1;
-    float far = 26;                                             // squares; further is hopeless, and they fight on where they are
+    float far = 23;                                             // squares; further is hopeless, and they fight on where they are
     for (auto [c, o] : edge_) {
         if (g.home[size_t(c)] != u.nation || war(g.home[size_t(o)])) continue;
         if (float(g.apart(c, u.cell)) >= far) continue;
@@ -524,7 +531,7 @@ void Campaign::drill(int i) {
             float need = float(nation.boldness) / 100;
             if (!attacking) need *= u.hq >= 0 && hqs[size_t(u.hq)].plan == Hq::Line ? 2.6f : 1.8f;
             if (u.cut) need *= 0.6f;
-            if (int k = g.city[size_t(c)]; k >= 0 && g.cities[size_t(k)].people >= 400) need *= hour > 24 * 21 ? 0.9f : 1.5f;
+            if (int k = g.city[size_t(c)]; k >= 0 && g.cities[size_t(k)].people >= 400) need *= u.cut == 0 && c == u.assault ? 1.2f : hour > 24 * 22 ? 0.9f : 2.0f;
             if (c == u.assault) need *= 0.7f;                   // do not break off what is going well
             if (odds < need) continue;
             float v = odds / need + (c == ahead ? 1.0f : 0.0f) + (attacking && u.target >= 0 ? 0.4f * float(g.apart(u.cell, u.target) - g.apart(c, u.target)) : 0.0f) + (c == u.assault ? 0.5f : 0.0f);

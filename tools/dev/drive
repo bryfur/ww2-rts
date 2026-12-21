@@ -1,41 +1,60 @@
 #!/bin/bash
 # Play the real window on a virtual screen, under Vulkan validation, by a script. Run through tools/dev/run.
 #   drive SIZE SCRIPT [ww2 options]
-# Each line is an xdotool command, or: shot NAME (shots/NAME.png), wait SECONDS, click X Y [BUTTON], drag X0 Y0 X1 Y1 [BUTTON],
-# expect TEXT (in what the game has printed so far), refuse TEXT (not in it), clear (forget what was printed).
+# The game plays the same scripts without a window, faster and on any GPU: ww2 --size SIZE --play SCRIPT.
+# A place is two numbers or a name the interface gives, spaces as underscores: @unit:3./Pz_36 @place:Mokra_II
+# @row:II./Panzer_36 @button:Approve @grip:objective ... (ww2 --targets FILE keeps a list of them.) Lines:
+#   shot NAME (shots/NAME.png)    wait SECONDS    until HH:MM    mousemove PLACE    click PLACE [BUTTON]    double PLACE
+#   drag PLACE PLACE [BUTTON]    wheel NOTCHES    key KEY    keydown KEY    keyup KEY
+#   expect TEXT (a pattern, in what the game has reported since the last clear)    refuse TEXT    clear
 # Fails if an expectation or Vulkan validation does, or the game does not end by itself when asked to leave.
 cd "$(dirname "$(readlink -f "$0")")/../.."
 size=$1 script=$2; shift 2
-n=$((80 + RANDOM % 900)); log=$(mktemp); bad=0
+n=$((1000 + RANDOM % 9000)); log=$(mktemp); at=$(mktemp); bad=0
 export DISPLAY=:$n SDL_VIDEO_DRIVER=x11 WW2_DATA=${WW2_DATA:-/home/bryan/ww2-data/out}
 Xvfb :$n -screen 0 ${size}x24 > /dev/null 2>&1 & X=$!
 sleep 1
-out/ww2 --windowed --validate --samples 1 --trace "$@" > "$log" 2>&1 & G=$!
+out/ww2 --windowed --validate --samples 1 --trace --targets "$at" "$@" > "$log" 2>&1 & G=$!
 W=
 for i in $(seq 40); do W=$(xdotool search --name '^ww2$' 2> /dev/null | tail -1); [ -n "$W" ] && break; sleep 0.5; done
 xdotool windowmove "$W" 0 0 windowsize "$W" ${size%x*} ${size#*x} windowfocus "$W"; sleep 3
 from=1
-while read -r what a b c d e; do
+place() {                                       # sets x and y, and drops the words used from w
+  if [[ ${w[0]} == @* ]]; then
+    local p
+    for i in $(seq 12); do p=$(awk -v n="${w[0]#@}" '$1 == n { print $2, $3; exit }' "$at"); [ -n "$p" ] && break; sleep 0.25; done
+    [ -n "$p" ] || { echo "NOWHERE ${w[0]}"; bad=1; return 1; }
+    x=${p% *} y=${p#* } w=("${w[@]:1}")
+  else x=${w[0]} y=${w[1]} w=("${w[@]:2}"); fi
+}
+said() { tail -n +$from "$log" | grep -qE -- "$1"; }
+while read -ra w; do
+  what=${w[0]}; w=("${w[@]:1}")
   case $what in
   ''|'#'*) ;;
-  shot) import -window root shots/"$a".png ;;
-  wait) sleep "$a" ;;
-  click) xdotool mousemove "$a" "$b"; sleep 0.25; xdotool click "${c:-1}"; sleep 0.3 ;;
-  double) xdotool mousemove "$a" "$b"; sleep 0.25; xdotool click --repeat 2 --delay 90 1; sleep 0.3 ;;
-  drag) k=${e:-1}; xdotool mousemove "$a" "$b"; sleep 0.25; xdotool mousedown "$k"; sleep 0.15
-        for i in 1 2 3 4 5 6 7 8; do xdotool mousemove $((a + (c - a) * i / 8)) $((b + (d - b) * i / 8)); sleep 0.05; done
-        sleep 0.25; xdotool mouseup "$k"; sleep 0.3 ;;
-  expect) t=$(echo $a $b $c $d $e); for i in $(seq 20); do tail -n +$from "$log" | grep -qE -- "$t" && break; sleep 0.25; done     # a slow machine may need a moment
-          tail -n +$from "$log" | grep -qE -- "$t" && echo "ok      $t" || { echo "MISSING $t"; bad=1; } ;;
-  refuse) t=$(echo $a $b $c $d $e); tail -n +$from "$log" | grep -qE -- "$t" && { echo "UNWANTED $t"; bad=1; } || echo "ok      no $t" ;;
-  clear) from=$(($(wc -l < "$log") + 1)) ;;
-  *) xdotool $what $a $b $c $d $e; sleep 0.3 ;;
+  shot) sleep 0.5; import -window root shots/"${w[0]}".png ;;
+  wait) sleep "${w[0]}" ;;
+  until) for i in $(seq 600); do t=$(awk '$1 == "clock:now" { print $2 }' "$at"); [ "${t:-0}" -ge $((10#${w[0]%:*} * 60 + 10#${w[0]#*:})) ] && break; sleep 0.25; done ;;
+  mousemove) place && xdotool mousemove $x $y; sleep 0.3 ;;
+  wheel) k=4 c=${w[0]}; [ "$c" -lt 0 ] && k=5 c=$((-c)); xdotool click --repeat $c --delay 60 $k; sleep 0.5 ;;
+  click) place && { xdotool mousemove $x $y; sleep 0.25; xdotool click "${w[0]:-1}"; sleep 0.4; } ;;
+  double) place && { xdotool mousemove $x $y; sleep 0.25; xdotool click --repeat 2 --delay 90 1; sleep 0.4; } ;;
+  drag) place && { x0=$x y0=$y; place; } && { k=${w[0]:-1}
+        xdotool mousemove $x0 $y0; sleep 0.25; xdotool mousedown "$k"; sleep 0.15
+        for i in 1 2 3 4 5 6 7 8; do xdotool mousemove $((x0 + (x - x0) * i / 8)) $((y0 + (y - y0) * i / 8)); sleep 0.05; done
+        sleep 0.25; xdotool mouseup "$k"; sleep 0.4; } ;;
+  expect) t=${w[*]}; for i in $(seq 60); do said "$t" && break; sleep 0.25; done      # a slow machine may need a moment
+          said "$t" && echo "ok      $t" || { echo "MISSING $t"; bad=1; } ;;
+  refuse) t=${w[*]}; sleep 0.5; said "$t" && { echo "UNWANTED $t"; bad=1; } || echo "ok      no $t" ;;
+  clear) sleep 0.3; from=$(($(wc -l < "$log") + 1)) ;;
+  key|keydown|keyup) xdotool $what "${w[0]}"; sleep 0.3 ;;
+  *) echo "what is \"$what\"?"; bad=1 ;;
   esac
 done < "$script"
 sleep 0.5
 if kill -0 $G 2> /dev/null; then for k in 1 2 3 4 5; do xdotool key Escape; sleep 0.3; xdotool key Return; sleep 0.3; done; fi     # leave: Escape until it asks, then yes
 for i in $(seq 20); do kill -0 $G 2> /dev/null || break; sleep 0.5; done
 kill $G 2> /dev/null && { echo "the game did not leave"; bad=1; }
-wait $G; r=$?; kill $X
+wait $G; r=$?; kill $X; rm -f "$at"
 cat "$log"
 [ $r = 0 ] && [ $bad = 0 ] && ! grep -q validation: "$log" && echo passed || { echo "FAILED ($r)"; exit 1; }

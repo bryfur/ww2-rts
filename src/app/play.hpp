@@ -1,0 +1,124 @@
+// Plays the game by a script, without a window: the same mouse and keyboard events, the same frames, on whatever GPU is
+// there. tools/dev/drive plays the same scripts in a real window with a real mouse; see there for what a line can say.
+#pragma once
+#include "game.hpp"
+#include <SDL3/SDL.h>
+#include <fstream>
+#include <functional>
+#include <regex>
+#include <sstream>
+
+namespace app {
+
+class Play {
+public:
+    std::function<void(double seconds)> run;                    // let the game go on
+    std::function<void(const SDL_Event&)> send;
+    std::function<void(const std::string& name)> shot;
+
+    // True if every expectation was met.
+    bool play(const std::string& file, Game& g) {
+        std::ifstream in(file);
+        if (!in) { fprintf(stderr, "cannot read %s\n", file.c_str()); return false; }
+        run(1);
+        size_t from = 0;                                        // of the log: since the last "clear"
+        for (std::string line; std::getline(in, line);) {
+            std::istringstream words(line);
+            std::string what;
+            if (!(words >> what) || what[0] == '#') continue;
+            std::vector<std::string> a;
+            for (std::string w; words >> w;) a.push_back(w);
+            auto rest = [&] { std::string s; for (auto& w : a) s += (s.empty() ? "" : " ") + w; return s; };
+            // One or two words that say where: a name the interface has given, or two numbers.
+            size_t at = 0;
+            auto place = [&](float& x, float& y) {
+                if (at < a.size() && a[at][0] == '@') {
+                    for (auto& t : g.targets) if (t.name == a[at].substr(1)) { x = t.x, y = t.y, ++at; return true; }
+                    printf("NOWHERE %s\n", a[at].c_str()), good_ = false;
+                    return false;
+                }
+                if (at + 1 >= a.size()) return false;
+                x = float(std::atof(a[at].c_str())), y = float(std::atof(a[at + 1].c_str())), at += 2;
+                return true;
+            };
+            auto number = [&](int other) { return at < a.size() ? std::atoi(a[at].c_str()) : other; };
+            float x = 0, y = 0;
+            if (what == "wait") run(std::atof(a.at(0).c_str()));
+            else if (what == "until") {                         // run until the clock shows this minute, or it stops
+                int h = 0, m = 0;
+                sscanf(a.at(0).c_str(), "%d:%d", &h, &m);
+                for (int i = 0; i < 60 * 600 && g.minutes() < h * 60 + m && !g.paused; ++i) run(1 / 60.0);
+            } else if (what == "shot") shot(a.at(0));
+            else if (what == "mousemove") { if (place(x, y)) move(x, y); }
+            else if (what == "click" || what == "double") {
+                if (place(x, y)) {
+                    int b = number(1);
+                    move(x, y), run(0.05), press(b, true, 1), press(b, false, 1);
+                    if (what == "double") press(b, true, 2), press(b, false, 2);
+                    run(0.1);
+                }
+            } else if (what == "drag") {
+                float u = 0, v = 0;
+                if (place(x, y) && place(u, v)) {
+                    int b = number(1);
+                    move(x, y), run(0.05), press(b, true, 1);
+                    for (int i = 1; i <= 8; ++i) move(x + (u - x) * float(i) / 8, y + (v - y) * float(i) / 8), run(0.03);
+                    press(b, false, 1), run(0.1);
+                }
+            } else if (what == "wheel") {                       // notches up
+                SDL_Event e{};
+                e.type = SDL_EVENT_MOUSE_WHEEL, e.wheel.mouse_x = x_, e.wheel.mouse_y = y_;
+                for (int n = number(1), i = 0; i < std::abs(n); ++i) e.wheel.y = n > 0 ? 1.0f : -1.0f, send(e), run(0.05);
+            } else if (what == "keydown" || what == "keyup" || what == "key") {
+                std::string k = a.at(0);
+                SDL_Keymod mod = held_;
+                for (size_t p; (p = k.find('+')) != std::string::npos && p + 1 < k.size(); k = k.substr(p + 1)) mod |= k.substr(0, p) == "ctrl" ? SDL_KMOD_LCTRL : SDL_KMOD_LSHIFT;
+                if (k == "shift" || k == "ctrl") held_ = what == "keydown" ? (k == "shift" ? SDL_KMOD_LSHIFT : SDL_KMOD_LCTRL) : SDL_KMOD_NONE, mod = held_;
+                if (what != "keyup") tap(k, mod, true);
+                if (what != "keydown") tap(k, what == "key" ? held_ : mod, false);
+                run(0.1);
+            } else if (what == "expect" || what == "refuse") {
+                bool found = false;
+                const std::regex r(rest());
+                for (int t = 0; !found && t < (what == "expect" ? 600 : 1); ++t) {      // what is expected may take ten seconds to come
+                    if (t) run(1 / 60.0);
+                    for (size_t i = from; i < g.log.size(); ++i) found |= std::regex_search(g.log[i], r);
+                }
+                const bool ok = found == (what == "expect");
+                printf("%s %s\n", ok ? (found ? "ok     " : "ok      no") : found ? "UNWANTED" : "MISSING", rest().c_str()), good_ &= ok;
+            } else if (what == "clear") from = g.log.size();
+            else printf("what is \"%s\"?\n", what.c_str()), good_ = false;
+            fflush(stdout);
+        }
+        return good_;
+    }
+
+private:
+    void move(float x, float y) {
+        SDL_Event e{};
+        e.type = SDL_EVENT_MOUSE_MOTION, e.motion.x = x, e.motion.y = y, e.motion.xrel = x - x_, e.motion.yrel = y - y_, e.motion.state = buttons_;
+        x_ = x, y_ = y, send(e);
+    }
+    void press(int button, bool down, int clicks) {
+        SDL_Event e{};
+        e.type = down ? SDL_EVENT_MOUSE_BUTTON_DOWN : SDL_EVENT_MOUSE_BUTTON_UP;
+        e.button.button = uint8_t(button), e.button.down = down, e.button.clicks = uint8_t(clicks), e.button.x = x_, e.button.y = y_;
+        buttons_ = down ? buttons_ | SDL_BUTTON_MASK(button) : buttons_ & ~SDL_BUTTON_MASK(button);
+        send(e);
+    }
+    void tap(std::string k, SDL_Keymod mod, bool down) {
+        if (k == "space") k = "Space";                          // xdotool's names to SDL's
+        if (k == "shift") k = "Left Shift";
+        if (k == "ctrl") k = "Left Ctrl";
+        if (k == "BackSpace") k = "Backspace";
+        SDL_Event e{};
+        e.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+        e.key.key = SDL_GetKeyFromName(k.c_str()), e.key.scancode = SDL_GetScancodeFromName(k.c_str()), e.key.mod = mod, e.key.down = down;
+        send(e);
+    }
+    float x_ = 0, y_ = 0;
+    SDL_MouseButtonFlags buttons_ = 0;
+    SDL_Keymod held_ = SDL_KMOD_NONE;
+    bool good_ = true;
+};
+}  // namespace app

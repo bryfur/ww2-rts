@@ -40,6 +40,10 @@ TOTALS = [
     ("Germany", "4th wave infantry divisions", lambda u, top: u["type"].endswith("4th wave"), 14, 14, "14 (Tessin)"),
     ("Poland", "planned divisions", lambda u, top: u["level"] == "division" and "improvised" not in u["type"], 39, 39, "30 regular and 9 reserve"),
     ("Poland", "cavalry, motorised and mountain brigades", lambda u, top: re.search("cavalry|motorised|mountain", u["type"]) and u["level"] == "brigade", 16, 16, "11, 2 and 3"),
+    ("Soviet Union", "front divisions ready by 18 September", lambda u, top: u["level"] == "division" and top in ("sov_bf", "sov_uf") and u["available"] <= "1939-09-18", 33, 38, "33 or more"),
+    ("Soviet Union", "front tank and motorised brigades ready by 18 September", lambda u, top: u["level"] == "brigade" and top in ("sov_bf", "sov_uf") and u["available"] <= "1939-09-18", 11, 20, "11 or more"),
+    ("Soviet Union", "rifle divisions of the two fronts by the end of September", lambda u, top: "rifle division" in u["type"] and top in ("sov_bf", "sov_uf"), 53, 53, "53 in the archive's list of the active army"),
+    ("Soviet Union", "cavalry divisions of the two fronts", lambda u, top: "cavalry" in u["type"] and top in ("sov_bf", "sov_uf"), 13, 13, "13 in the same list"),
 ]
 COLUMNS = {
     "division_types": "type nation name men horses trucks tanks guns at_guns battalions speed_km_day motorised armoured source",

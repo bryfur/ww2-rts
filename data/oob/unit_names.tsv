@@ -264,3 +264,215 @@ pol_kop_sarny	Pułk KOP „Sarny”	Sarny	with fortress battalions in the Sarny 
 pol_kop_zdol	Pułk KOP „Zdołbunów”	Zdołbunów	
 pol_kop_czort	Pułk KOP „Czortków”	Czortków	
 pol_on_dzis	Dziśnieńska Półbrygada Obrony Narodowej	Postawy	
+sov_bf	Белорусский фронт	Minsk	formed from the Belorussian Special Military District
+sov_a3	3-я армия (Полоцкая группа)	Polotsk	formerly Vitebsk Army Group
+sov_sk4	4-й стрелковый корпус	Lepel	
+sov_sd50	50-я стрелковая дивизия	Berezino	southern part of the group, Berezino and Lepel
+sov_sd27	27-я стрелковая дивизия	Berezino	
+sov_kd24	24-я кавалерийская дивизия	Begoml	mobile group with the 22nd Tank Brigade
+sov_tb22	22-я легкотанковая бригада	Berezino	219 T-26
+sov_sd5	5-я стрелковая дивизия	Vetrino	northern part of the group, Orekhovno and Vetrino
+sov_tb25	25-я легкотанковая бригада	Orekhovno	251 T-26
+sov_sd10	10-я стрелковая дивизия	Borovukha	right flank, along the Dvina from 18 September
+sov_sk10	10-й стрелковый корпус	Vitebsk	second echelon
+sov_sd115	115-я стрелковая дивизия	Vitebsk	new division, came forward behind the front; the date is ours
+sov_sd126	126-я стрелковая дивизия	Polotsk	new division; the date is ours
+sov_a11	11-я армия (Минская группа)	Minsk	
+sov_sk16	16-й стрелковый корпус	Zaslavl	
+sov_sd2	2-я стрелковая дивизия	Zaslavl	
+sov_sd100	100-я стрелковая дивизия	Staroye Selo	
+sov_kk3	3-й кавалерийский корпус	Gorodok	the corps commander led the whole Minsk Group at first
+sov_kd7	7-я кавалерийская дивизия	Logoisk	
+sov_kd36	36-я кавалерийская дивизия	Gorodok	
+sov_tb6	6-я легкотанковая бригада	Zaslavl	BT-7
+sov_kmg	Дзержинская конно-механизированная группа	Dzerzhinsk	
+sov_tk15	15-й танковый корпус	Dzerzhinsk	
+sov_tb2	2-я легкотанковая бригада	Dzerzhinsk	234 BT-7
+sov_tb27	27-я легкотанковая бригада	Dzerzhinsk	223 BT-7
+sov_mb20	20-я мотострелково-пулемётная бригада	Dzerzhinsk	
+sov_kk6	6-й кавалерийский корпус	Uzda	
+sov_kd4	4-я кавалерийская дивизия	Uzda	
+sov_kd6	6-я кавалерийская дивизия	Uzda	
+sov_kd11	11-я кавалерийская дивизия	Uzda	
+sov_sk5	5-й стрелковый корпус	Fanipol	
+sov_sd13	13-я стрелковая дивизия	Fanipol	
+sov_sd4	4-я стрелковая дивизия	Stankovo	
+sov_tb21	21-я тяжёлая танковая бригада	Minsk	front reserve, second echelon of the Dzerzhinsk group
+sov_a4	4-я армия (Слуцкая группа)	Slutsk	formerly Bobruisk Army Group
+sov_sd8	8-я стрелковая дивизия	Timkovichi	
+sov_tb29	29-я легкотанковая бригада	Grozov	188 T-26, takes Baranowicze on the first evening
+sov_tb32	32-я легкотанковая бригада	Gresk	220 T-26
+sov_sk23	23-й стрелковый корпус	Mozyr	held back until the afternoon of 18 September
+sov_sd52	52-я стрелковая дивизия	Zhitkovichi	
+sov_sd143	143-я стрелковая дивизия	Starye Dorogi	new division
+sov_sd55	55-я стрелковая дивизия	Bobruisk	second echelon, from Kursk; the date is ours
+sov_sd122	122-я стрелковая дивизия	Osipovichi	second echelon; the date is ours
+sov_a10	10-я армия	Minsk	second echelon, moves from 19 September
+sov_sk11	11-й стрелковый корпус	Slutsk	
+sov_sd6	6-я стрелковая дивизия	Uzda	
+sov_sd33	33-я стрелковая дивизия	Shatsk	
+sov_sd121	121-я стрелковая дивизия	Bobruisk	new division
+sov_sk3	3-й стрелковый корпус	Smolevichi	
+sov_sd29	29-я стрелковая дивизия	Borisov	from Vyazma; the date and the corps are uncertain
+sov_sd113	113-я стрелковая дивизия	Zhodino	new division; the date and the corps are uncertain
+sov_sd150	150-я стрелковая дивизия	Orsha	new division from Vyazma; the date and the corps are uncertain
+sov_sk24	24-й стрелковый корпус	Mogilev	third echelon
+sov_sd139	139-я стрелковая дивизия	Smolensk	new division; the date is ours
+sov_sd145	145-я стрелковая дивизия	Mogilev	new division; the date is ours
+sov_sd64	64-я стрелковая дивизия	Smolensk	the date is ours
+sov_sd164	164-я стрелковая дивизия	Orsha	new division; the date is ours
+sov_uf	Украинский фронт	Proskurov	formed from the Kiev Special Military District
+sov_a5	5-я армия (Шепетовская группа)	Shepetovka	formerly Zhitomir Army Group
+sov_sk15	15-й стрелковый корпус	Belokorovichi	
+sov_sd60	60-я стрелковая дивизия	Olevsk	advances on Sarny
+sov_sd87	87-я стрелковая дивизия	Gorodnitsa	
+sov_sk8	8-й стрелковый корпус	Slavuta	
+sov_sd45	45-я стрелковая дивизия	Novograd-Volynsky	
+sov_sd81	81-я стрелковая дивизия	Slavuta	
+sov_sd44	44-я стрелковая дивизия	Izyaslav	
+sov_tb36	36-я легкотанковая бригада	Slavuta	301 T-26
+sov_a6	6-я армия (Волочиская группа)	Volochisk	formerly Vinnitsa Army Group
+sov_sk17	17-й стрелковый корпус	Solomna	
+sov_sd96	96-я стрелковая дивизия	Volochisk	
+sov_sd97	97-я стрелковая дивизия	Satanov	
+sov_tb38	38-я легкотанковая бригада	Voitovtsy	142 T-26
+sov_tb10	10-я тяжёлая танковая бригада	Cherny Ostrov	two battalions had arrived: 58 T-28, 20 BT-7
+sov_kk2	2-й кавалерийский корпус	Bazaliya	
+sov_kd3	3-я кавалерийская дивизия	Bazaliya	
+sov_kd5	5-я кавалерийская дивизия	Voitovtsy	
+sov_kd14	14-я кавалерийская дивизия	Teofipol	
+sov_tb24	24-я легкотанковая бригада	Volochisk	237 BT, reaches Lwów on 19 September
+sov_a12	12-я армия (Каменец-Подольская группа)	Kamenets-Podolsky	formerly Cavalry Army Group
+sov_sk13	13-й стрелковый корпус	Kamenets-Podolsky	
+sov_sd72	72-я стрелковая дивизия	Skala	
+sov_sd99	99-я стрелковая дивизия	Zhvanets	
+sov_kk4	4-й кавалерийский корпус	Smotrich	
+sov_kd32	32-я кавалерийская дивизия	Chemerovtsy	
+sov_kd34	34-я кавалерийская дивизия	Orinin	
+sov_kk5	5-й кавалерийский корпус	Yarmolintsy	
+sov_kd9	9-я кавалерийская дивизия	Gorodok	
+sov_kd16	16-я кавалерийская дивизия	Yarmolintsy	
+sov_tk25	25-й танковый корпус	Gusyatin	
+sov_tb4	4-я легкотанковая бригада	Gusyatin	261 BT-7
+sov_tb5	5-я легкотанковая бригада	Gusyatin	187 BT-7
+sov_mb1	1-я мотострелково-пулемётная бригада	Gusyatin	
+sov_tb23	23-я легкотанковая бригада	Kamenets-Podolsky	crosses the Zbruch at 08:30 towards Borszczów and Kołomyja
+sov_tb26	26-я легкотанковая бригада	Chemerovtsy	
+sov_tb14	14-я тяжёлая танковая бригада	Kiev	front reserve; the date is ours
+sov_a13	13-я армия	Mogilev-Podolsky	formed late in September to watch the Romanian border
+sov_sk27	27-й стрелковый корпус	Zhitomir	second echelon behind the 5th Army
+sov_sd7	7-я стрелковая дивизия	Korosten	the date is ours
+sov_sd131	131-я стрелковая дивизия	Novograd-Volynsky	new division; the date is ours
+sov_sd41	41-я стрелковая дивизия	Shepetovka	from Nikopol; the date is ours
+sov_sk36	36-й стрелковый корпус	Berdichev	second echelon
+sov_sd140	140-я стрелковая дивизия	Berdichev	new division; the date is ours
+sov_sd169	169-я стрелковая дивизия	Vinnitsa	new division; the date is ours
+sov_sd141	141-я стрелковая дивизия	Kazatin	new division; the date is ours
+sov_sk49	49-й стрелковый корпус	Proskurov	second echelon behind the 6th Army
+sov_sd23	23-я стрелковая дивизия	Letichev	from Kharkov; the date is ours
+sov_sd62	62-я стрелковая дивизия	Proskurov	from Belaya Tserkov; the date is ours
+sov_sd80	80-я стрелковая дивизия	Proskurov	from Mariupol; the date is ours
+sov_sk37	37-й стрелковый корпус	Zhmerinka	second echelon behind the 12th Army
+sov_sd58	58-я стрелковая дивизия	Dunayevtsy	from Cherkassy; the date is ours
+sov_sd130	130-я стрелковая дивизия	Bar	new division; the date is ours
+sov_sd146	146-я стрелковая дивизия	Zhmerinka	new division; the date is ours
+sov_sd25	25-я стрелковая дивизия	Kiev	from Poltava; the date is ours
+sov_sd15	15-я стрелковая дивизия	Nikolaev	garrison
+sov_sd51	51-я стрелковая дивизия	Tiraspol	Romanian border
+sov_sd95	95-я стрелковая дивизия	Kotovsk	Romanian border
+sov_sd124	124-я стрелковая дивизия	Mogilev-Podolsky	new division; the date is ours
+sov_sd135	135-я стрелковая дивизия	Gaisin	new division; the date is ours
+sov_sd187	187-я стрелковая дивизия	Yampol	new division; the date is ours
+sov_lvo	Ленинградский военный округ	Leningrad	peacetime district, stands in for a front headquarters
+sov_sd11	11-я стрелковая дивизия	Kingisepp	peace establishment of 8,750 men on 4 September 1939
+sov_sd16	16-я стрелковая дивизия	Novgorod	peace establishment of 8,750 men on 4 September 1939
+sov_sd18	18-я стрелковая дивизия	Petrozavodsk	peace establishment of 8,750 men on 4 September 1939
+sov_sd14	14-я стрелковая дивизия	Vologda	peace establishment of 5,850 men on 4 September 1939; garrison placed by us
+sov_sd24	24-я стрелковая дивизия	Leningrad	peace establishment of 8,750 men on 4 September 1939; garrison placed by us
+sov_sd43	43-я стрелковая дивизия	Velikie Luki	peace establishment of 8,750 men on 4 September 1939
+sov_sd49	49-я стрелковая дивизия	Staraya Russa	peace establishment of 5,850 men on 4 September 1939; garrison placed by us
+sov_sd56	56-я стрелковая дивизия	Pskov	peace establishment of 8,750 men on 4 September 1939
+sov_sd70	70-я стрелковая дивизия	Sertolovo	peace establishment of 8,750 men on 4 September 1939
+sov_sd75	75-я стрелковая дивизия	Luga	peace establishment of 8,750 men on 4 September 1939; garrison placed by us
+sov_sd88	88-я стрелковая дивизия	Arkhangelsk	peace establishment of 5,850 men on 4 September 1939; garrison placed by us
+sov_sd90	90-я стрелковая дивизия	Oselki	peace establishment of 8,750 men on 4 September 1939
+sov_sd123	123-я стрелковая дивизия	Leningrad	peace establishment of 5,850 men on 4 September 1939; garrison placed by us
+sov_sd142	142-я стрелковая дивизия	Kolpino	peace establishment of 5,850 men on 4 September 1939; garrison placed by us
+sov_sd168	168-я стрелковая дивизия	Olonets	peace establishment of 5,850 men on 4 September 1939; garrison placed by us
+sov_gsd54	54-я горнострелковая дивизия	Kandalaksha	peace establishment of 4,000 men on 4 September 1939
+sov_gsd104	104-я горнострелковая дивизия	Murmansk	peace establishment of 4,000 men on 4 September 1939
+sov_tk10	10-й танковый корпус	Pushkin	
+sov_tb1	1-я легкотанковая бригада	Slutsk	Leningrad garrison; the exact place is ours
+sov_tb13	13-я легкотанковая бригада	Pushkin	Leningrad garrison; the exact place is ours
+sov_mb15	15-я мотострелково-пулемётная бригада	Pushkin	Leningrad garrison; the exact place is ours
+sov_tb20	20-я тяжёлая танковая бригада	Krasnoye Selo	Leningrad garrison; the exact place is ours
+sov_tb35	35-я легкотанковая бригада	Krasnoye Selo	Leningrad garrison; the exact place is ours
+sov_tb40	40-я легкотанковая бригада	Vsevolozhsk	Leningrad garrison; the exact place is ours
+sov_kd25	25-я кавалерийская дивизия	Pskov	Pskov area
+sov_mvo	Московский военный округ	Moscow	peacetime district, stands in for a front headquarters
+sov_sd1	1-я Московская Пролетарская стрелковая дивизия	Moscow	peace establishment of 5,850 men on 4 September 1939
+sov_sd17	17-я стрелковая дивизия	Gorky	peace establishment of 5,850 men on 4 September 1939
+sov_sd84	84-я стрелковая дивизия	Tula	peace establishment of 5,850 men on 4 September 1939
+sov_sd136	136-я стрелковая дивизия	Gorky	peace establishment of 5,850 men on 4 September 1939
+sov_sd137	137-я стрелковая дивизия	Arzamas	peace establishment of 3,000 men on 4 September 1939
+sov_sd144	144-я стрелковая дивизия	Ivanovo	peace establishment of 5,850 men on 4 September 1939; garrison placed by us
+sov_sd163	163-я стрелковая дивизия	Tula	peace establishment of 5,850 men on 4 September 1939
+sov_sd172	172-я стрелковая дивизия	Stalinogorsk	peace establishment of 3,000 men on 4 September 1939
+sov_sd182	182-я стрелковая дивизия	Kostroma	peace establishment of 3,000 men on 4 September 1939
+sov_kalvo	Калининский военный округ	Kalinin	peacetime district, stands in for a front headquarters
+sov_sd48	48-я стрелковая дивизия	Kalinin	peace establishment of 5,850 men on 4 September 1939
+sov_sd67	67-я стрелковая дивизия	Kalinin	peace establishment of 8,750 men on 4 September 1939
+sov_sd138	138-я стрелковая дивизия	Rzhev	peace establishment of 5,850 men on 4 September 1939; garrison placed by us
+sov_sd155	155-я стрелковая дивизия	Opochka	peace establishment of 5,850 men on 4 September 1939; garrison placed by us
+sov_orvo	Орловский военный округ	Orel	peacetime district, stands in for a front headquarters
+sov_sd19	19-я стрелковая дивизия	Voronezh	peace establishment of 5,850 men on 4 September 1939
+sov_sd120	120-я стрелковая дивизия	Bobrov	peace establishment of 3,000 men on 4 September 1939
+sov_sd149	149-я стрелковая дивизия	Ostrogozhsk	peace establishment of 3,000 men on 4 September 1939
+sov_sd180	180-я стрелковая дивизия	Yelets	peace establishment of 3,000 men on 4 September 1939
+sov_sd185	185-я стрелковая дивизия	Belgorod	peace establishment of 3,000 men on 4 September 1939
+sov_hvo	Харьковский военный округ	Kharkov	peacetime district, stands in for a front headquarters
+sov_sd30	30-я стрелковая дивизия	Dnepropetrovsk	peace establishment of 5,850 men on 4 September 1939
+sov_sd116	116-я стрелковая дивизия	Kremenchug	peace establishment of 3,000 men on 4 September 1939
+sov_sd132	132-я стрелковая дивизия	Zaporozhye	peace establishment of 3,000 men on 4 September 1939
+sov_sd134	134-я стрелковая дивизия	Mariupol	peace establishment of 8,750 men on 4 September 1939
+sov_sd147	147-я стрелковая дивизия	Lubny	peace establishment of 3,000 men on 4 September 1939
+sov_sd151	151-я стрелковая дивизия	Kirovo	peace establishment of 3,000 men on 4 September 1939
+sov_sd156	156-я стрелковая дивизия	Simferopol	peace establishment of 3,000 men on 4 September 1939
+sov_sd162	162-я стрелковая дивизия	Akhtyrka	peace establishment of 3,000 men on 4 September 1939
+sov_sd192	192-я стрелковая дивизия	Voroshilovgrad	peace establishment of 3,000 men on 4 September 1939
+sov_skvo	Северо-Кавказский военный округ	Rostov-on-Don	peacetime district, stands in for a front headquarters
+sov_gsd28	28-я горнострелковая дивизия	Ordzhonikidze	peace establishment of 4,000 men on 4 September 1939
+sov_sd31	31-я стрелковая дивизия	Stalingrad	peace establishment of 5,850 men on 4 September 1939
+sov_sd38	38-я стрелковая дивизия	Rostov-on-Don	peace establishment of 5,850 men on 4 September 1939
+sov_sd74	74-я стрелковая дивизия	Krasnodar	peace establishment of 5,850 men on 4 September 1939
+sov_sd103	103-я стрелковая дивизия	Voroshilovsk	peace establishment of 3,000 men on 4 September 1939
+sov_sd118	118-я стрелковая дивизия	Uryupinsk	peace establishment of 3,000 men on 4 September 1939
+sov_sd157	157-я стрелковая дивизия	Novorossiysk	peace establishment of 3,000 men on 4 September 1939
+sov_sd158	158-я стрелковая дивизия	Yeysk	peace establishment of 3,000 men on 4 September 1939
+sov_sd171	171-я стрелковая дивизия	Kamensk	peace establishment of 3,000 men on 4 September 1939
+sov_kd10	10-я Терско-Ставропольская кавалерийская дивизия	Pyatigorsk	
+sov_kd12	12-я Кубанская кавалерийская дивизия	Armavir	
+sov_zakvo	Закавказский военный округ	Tbilisi	peacetime district, stands in for a front headquarters
+sov_gsd9	9-я горнострелковая дивизия	Batumi	peace establishment of 4,000 men on 4 September 1939
+sov_gsd20	20-я горнострелковая дивизия	Leninakan	peace establishment of 4,000 men on 4 September 1939
+sov_gsd47	47-я горнострелковая дивизия	Kutaisi	peace establishment of 4,000 men on 4 September 1939
+sov_gsd63	63-я горнострелковая дивизия	Tbilisi	peace establishment of 4,000 men on 4 September 1939
+sov_gsd76	76-я горнострелковая дивизия	Yerevan	peace establishment of 4,000 men on 4 September 1939
+sov_gsd77	77-я горнострелковая дивизия	Baku	peace establishment of 4,000 men on 4 September 1939
+sov_kd17	17-я горнокавалерийская дивизия	Leninakan	
+sov_privo	Приволжский военный округ	Kuybyshev	peacetime district, stands in for a front headquarters
+sov_sd53	53-я стрелковая дивизия	Engels	peace establishment of 3,000 men on 4 September 1939
+sov_sd61	61-я стрелковая дивизия	Balashov	peace establishment of 3,000 men on 4 September 1939
+sov_sd86	86-я стрелковая дивизия	Kazan	peace establishment of 5,850 men on 4 September 1939
+sov_sd111	111-я стрелковая дивизия	Ulyanovsk	peace establishment of 3,000 men on 4 September 1939
+sov_sd117	117-я стрелковая дивизия	Kuybyshev	peace establishment of 3,000 men on 4 September 1939
+sov_sd129	129-я стрелковая дивизия	Syzran	peace establishment of 5,850 men on 4 September 1939
+sov_sd148	148-я стрелковая дивизия	Saratov	peace establishment of 3,000 men on 4 September 1939
+sov_sd173	173-я стрелковая дивизия	Penza	peace establishment of 5,850 men on 4 September 1939
+sov_urvo	Уральский военный округ	Perm	peacetime district, stands in for a front headquarters
+sov_sd98	98-я стрелковая дивизия	Ufa	peace establishment of 3,000 men on 4 September 1939
+sov_sd112	112-я стрелковая дивизия	Perm	peace establishment of 5,850 men on 4 September 1939
+sov_sd125	125-я стрелковая дивизия	Kirov	peace establishment of 3,000 men on 4 September 1939
+sov_sd159	159-я стрелковая дивизия	Zlatoust	peace establishment of 3,000 men on 4 September 1939
+sov_sd170	170-я стрелковая дивизия	Sterlitamak	peace establishment of 3,000 men on 4 September 1939
+sov_sd186	186-я стрелковая дивизия	Ufa	peace establishment of 5,850 men on 4 September 1939

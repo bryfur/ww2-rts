@@ -26,7 +26,7 @@ void main() {
     if (kind == 0u) {                           // smoke and dust: a lumpy ball lit by the sun
         if (r > 1.0) return;
         float n = cloud(vUv * 1.7 + 7.0, s);
-        float a = smoothstep(1.0, 0.45, r + (n - 0.5) * 0.9) * vColour.a;
+        float a = smoothstep(1.0, 0.30, r + (n - 0.5) * 0.9) * vColour.a;
         if (a < 0.004) return;
         vec2 e = vec2(0.12, 0.0);
         vec2 g = vec2(cloud((vUv + e.xy) * 1.7 + 7.0, s) - n, cloud((vUv + e.yx) * 1.7 + 7.0, s) - n) / e.x;

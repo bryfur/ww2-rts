@@ -111,7 +111,7 @@ void Counters::draw(app::View& v, app::Game& g, Field& field, const Moment& m) {
         std::vector<std::vector<int>> parts;
         for (int i : here) {
             std::vector<int>* into = nullptr;
-            for (auto& p : parts) for (int j : p) if (!into && std::fabs(seen[size_t(i)].x - seen[size_t(j)].x) < wide * 1.7f && std::fabs(seen[size_t(i)].y - seen[size_t(j)].y) < high * 1.7f) into = &p;
+            for (auto& p : parts) for (int j : p) if (!into && std::fabs(seen[size_t(i)].x - seen[size_t(j)].x) < wide * 2.8f && std::fabs(seen[size_t(i)].y - seen[size_t(j)].y) < high * 3.2f) into = &p;
             if (into) into->push_back(i);
             else parts.push_back({i});
         }

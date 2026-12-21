@@ -104,9 +104,9 @@ void Fire::company(app::Game& g, Field& field, const Moment& m, int i) {
         Field::at(o, m.f, rail ? std::min(size, 1.5f) : size, x, y, yaw, moving);
         if (!rail) field.houses.aside(m.ox, m.oy, x, y, yaw);
         if (dusty && moving && seen) {                          // hangs over the road where it was raised
-            const float gone = hypotf(o.x1 - o.x0, o.y1 - o.y0) * std::clamp((m.f - o.t0) / o.dt, 0.0f, 1.0f), gap = (vehicle ? 3.6f : 5.0f) * size, whole = std::max(1.0f, std::round(hypotf(o.x1 - o.x0, o.y1 - o.y0) / gap));
+            const float gone = hypotf(o.x1 - o.x0, o.y1 - o.y0) * std::clamp((m.f - o.t0) / o.dt, 0.0f, 1.0f), gap = (vehicle ? 3.0f : 3.4f) * size, whole = std::max(1.0f, std::round(hypotf(o.x1 - o.x0, o.y1 - o.y0) / gap));
             const float phase = gone / hypotf(o.x1 - o.x0, o.y1 - o.y0) * whole;
-            const int n = vehicle ? 9 : 6;
+            const int n = vehicle ? 10 : it.role == Item::Transport ? 9 : 6;
             for (int q = 0; q < n; ++q) {
                 const float back = (float(q) + phase - std::floor(phase)) * gap + 1.5f * size, u = back / (float(n) * gap);
                 const uint32_t p = hashOf(h, uint32_t(int(std::floor(phase)) - q + 1000), uint32_t(field.tick));

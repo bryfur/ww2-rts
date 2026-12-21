@@ -929,33 +929,36 @@ lit_d1	lit_hq	Lithuania	division	Lithuanian infantry division	1st Division	Jonas
 lit_d2	lit_hq	Lithuania	division	Lithuanian infantry division	2nd Division	Edvardas Adamkavičius	54.880	23.950	35	1939-09-20	niehorster,memory	medium
 lit_d3	lit_hq	Lithuania	division	Lithuanian infantry division	3rd Division	Mikas Rėklaitis	54.558	23.350	35	1939-09-20	niehorster,memory	medium
 lit_bk	lit_hq	Lithuania	brigade	Lithuanian mobile brigade	Cavalry Brigade	Kazys Tallat-Kelpša	54.950	23.850	60	1939-09-10	niehorster,memory	medium
-bel_hq		Belgium	army_group		General Headquarters	Édouard Van den Bergen	50.835	4.331			memory	high
-bel_c1	bel_hq	Belgium	corps		I Corps		50.781	5.465			memory	low
-bel_c2	bel_hq	Belgium	corps		II Corps		51.222	4.413			memory	low
-bel_c3	bel_hq	Belgium	corps		III Corps		50.630	5.580			memory	medium
-bel_cc	bel_hq	Belgium	corps		Cavalry Corps	Maurice Keyaerts	50.820	4.420			memory	medium
-bel_d1	bel_c2	Belgium	division	Belgian infantry division	1st Infantry Division		51.030	3.700	85	1939-09-06	memory	low
-bel_d2	bel_c2	Belgium	division	Belgian infantry division	2nd Infantry Division		51.250	4.450	85	1939-09-06	memory	low
-bel_d3	bel_c3	Belgium	division	Belgian infantry division	3rd Infantry Division		50.670	5.600	85	1939-09-06	memory	low
-bel_d4	bel_c1	Belgium	division	Belgian infantry division	4th Infantry Division		50.929	5.339	85	1939-09-06	memory	low
-bel_d5	bel_hq	Belgium	division	Belgian infantry division	5th Infantry Division		50.446	3.939	85	1939-09-06	memory	low
-bel_d6	bel_hq	Belgium	division	Belgian infantry division	6th Infantry Division		50.900	4.300	85	1939-09-06	memory	low
-bel_d7	bel_c1	Belgium	division	Belgian reserve division	7th Infantry Division		51.080	5.700	60	1939-10-01	memory	low
-bel_d8	bel_hq	Belgium	division	Belgian reserve division	8th Infantry Division		50.470	4.860	60	1939-10-01	memory	low
-bel_d9	bel_hq	Belgium	division	Belgian reserve division	9th Infantry Division		50.880	4.701	60	1939-10-01	memory	low
-bel_d10	bel_hq	Belgium	division	Belgian reserve division	10th Infantry Division		50.420	4.450	60	1939-10-01	memory	low
-bel_d11	bel_c2	Belgium	division	Belgian reserve division	11th Infantry Division		51.323	4.945	60	1939-10-01	memory	low
-bel_d12	bel_c2	Belgium	division	Belgian reserve division	12th Infantry Division		51.026	4.478	60	1939-10-01	memory	low
-bel_d13	bel_hq	Belgium	division	Belgian reserve division	13th Infantry Division		51.220	3.230	50	1940-01-20	memory	low
-bel_d14	bel_hq	Belgium	division	Belgian reserve division	14th Infantry Division		50.965	5.501	50	1940-01-20	memory	low
-bel_d15	bel_hq	Belgium	division	Belgian reserve division	15th Infantry Division		50.828	3.265	45	1940-05-05	memory	low
-bel_d16	bel_hq	Belgium	division	Belgian reserve division	16th Infantry Division		50.936	4.036	45	1940-05-05	memory	low
-bel_d17	bel_hq	Belgium	division	Belgian reserve division	17th Infantry Division		51.177	4.832	45	1940-05-05	memory	low
-bel_d18	bel_hq	Belgium	division	Belgian reserve division	18th Infantry Division		50.817	5.186	45	1940-05-05	memory	low
-bel_ca1	bel_hq	Belgium	division	Belgian Ardennes Rifles division	1st Division of Ardennes Rifles		49.683	5.817	80	1939-09-01	memory	medium
-bel_ca2	bel_hq	Belgium	division	Belgian Ardennes Rifles division	2nd Division of Ardennes Rifles		50.280	5.920	60	1939-11-01	memory	medium
-bel_k1	bel_cc	Belgium	division	Belgian cavalry division	1st Cavalry Division		50.780	4.400	85	1939-09-03	memory	low
-bel_k2	bel_cc	Belgium	division	Belgian cavalry division	2nd Cavalry Division		50.520	4.950	85	1939-09-03	memory	low
+bel_hq		Belgium	army_group		General Headquarters	Édouard Van den Bergen	50.835	4.331			18daagse	medium
+bel_c1	bel_hq	Belgium	corps		I Corps	Alexis Van der Veeken	50.845	4.440			18daagse,nafziger	high
+bel_c2	bel_hq	Belgium	corps		II Corps	Victor Michem	51.190	4.400			18daagse,nafziger	high
+bel_c3	bel_hq	Belgium	corps		III Corps	Joseph de Krahe	50.630	5.580			18daagse,nafziger	high
+bel_c4	bel_hq	Belgium	corps		IV Corps	André Bogaerts	50.815	4.430			18daagse	high
+bel_cc	bel_hq	Belgium	corps		Cavalry Corps	Maximilien de Neve de Roden	49.920	5.380			18daagse	high
+bel_d1	bel_c2	Belgium	division	Belgian infantry division	1st Infantry Division	Walter Coppens	51.220	3.230	85	1939-09-01	18daagse,nafziger	high
+bel_d2	bel_c2	Belgium	division	Belgian infantry division	2nd Infantry Division	Auguste Colpin	51.180	4.410	85	1939-09-01	18daagse,nafziger	high
+bel_d3	bel_c3	Belgium	division	Belgian infantry division	3rd Infantry Division	Gaston Lozet	50.635	5.600	85	1939-09-01	18daagse,nafziger	high
+bel_d4	bel_c3	Belgium	division	Belgian infantry division	4th Infantry Division	René De Grave	50.800	5.490	85	1939-09-01	18daagse,nafziger	high
+bel_d5	bel_c1	Belgium	division	Belgian infantry division	5th Infantry Division	Maurice Spinette	50.730	4.230	85	1939-09-01	18daagse,nafziger	high
+bel_d6	bel_c1	Belgium	division	Belgian infantry division	6th Infantry Division	Émile Janssens	50.870	4.370	85	1939-09-01	18daagse,nafziger	high
+bel_d7	bel_hq	Belgium	division	Belgian reserve division	7th Infantry Division	Eugène Van Trooyen	50.830	4.320	80	1939-09-05	18daagse	high
+bel_d8	bel_hq	Belgium	division	Belgian reserve division	8th Infantry Division	André Lesaffre	50.470	4.860	80	1939-09-01	18daagse	high
+bel_d9	bel_hq	Belgium	division	Belgian reserve division	9th Infantry Division	Richard Vander Hofstadt	51.130	4.450	80	1939-09-05	18daagse	high
+bel_d10	bel_hq	Belgium	division	Belgian reserve division	10th Infantry Division	Jules Pire	50.630	3.780	80	1939-09-05	18daagse	high
+bel_d11	bel_c3	Belgium	division	Belgian reserve division	11th Infantry Division	Ivan Lebert	50.735	5.700	80	1939-09-02	18daagse	high
+bel_d12	bel_c4	Belgium	division	Belgian reserve division	12th Infantry Division	Constant De Wulf	51.040	3.700	80	1939-09-05	18daagse	high
+bel_d14	bel_hq	Belgium	division	Belgian reserve division	14th Infantry Division	Armand Massart	50.880	4.720	65	1939-10-01	18daagse	high
+bel_d16	bel_hq	Belgium	division	Belgian reserve division	16th Infantry Division	Georges Van Egroo	51.120	5.260	65	1939-10-07	18daagse	high
+bel_d15	bel_hq	Belgium	division	Belgian reserve division	15th Infantry Division	Raoul de Hennin de Boussu-Walcourt	50.560	4.690	60	1939-10-20	18daagse	high
+bel_d18	bel_hq	Belgium	division	Belgian reserve division	18th Infantry Division	Henri Six	51.040	4.490	60	1939-10-04	18daagse	high
+bel_d13	bel_hq	Belgium	division	Belgian reserve division	13th Infantry Division	François Duthoy	51.080	3.750	60	1939-11-20	18daagse	high
+bel_d17	bel_hq	Belgium	division	Belgian reserve division	17th Infantry Division	Raoul Daufresne de la Chevalerie	51.270	4.430	60	1939-12-07	18daagse	high
+bel_ca1	bel_cc	Belgium	division	Belgian Ardennes Rifles division	1st Division of Ardennes Rifles	Victor Descamps	50.227	5.344	85	1939-09-01	18daagse	high
+bel_ca2	bel_cc	Belgium	division	Belgian Ardennes Rifles division	2nd Division of Ardennes Rifles	François Ley	50.003	5.718	60	1939-11-01	18daagse	high
+bel_k1	bel_cc	Belgium	division	Belgian cavalry division	1st Cavalry Division	Maurice Keyaerts	50.820	4.420	90	1939-09-01	18daagse	high
+bel_k2	bel_cc	Belgium	division	Belgian cavalry division	2nd Cavalry Division	Jules Bricquet	50.930	5.340	90	1939-09-01	18daagse	high
+bel_vl	bel_c3	Belgium	brigade	Belgian fortress brigade	Fortified Position Liège		50.660	5.660	80	1939-09-01	18daagse,memory	medium
+bel_vn	bel_hq	Belgium	brigade	Belgian fortress brigade	Fortified Position Namur		50.440	4.900	80	1939-09-01	18daagse,memory	medium
 ned_hq		Netherlands	army		Field Army	Jan van Voorst tot Voorst	52.090	5.230			memory	medium
 ned_c1	ned_hq	Netherlands	corps		I Corps	Nicolaas Carstens	52.070	4.310			memory	medium
 ned_c2	ned_hq	Netherlands	corps		II Corps	Jacob Harberts	52.020	5.600			memory	medium

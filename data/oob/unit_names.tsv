@@ -929,33 +929,36 @@ lit_d1	1-oji pėstininkų divizija	Panevėžys	peace strength; partial mobilisat
 lit_d2	2-oji pėstininkų divizija	Kaunas	peace strength; partial mobilisation on 17 September
 lit_d3	3-ioji pėstininkų divizija	Marijampolė	peace strength; partial mobilisation on 17 September
 lit_bk	Kavalerijos brigada	Kaunas	
-bel_hq	Grand Quartier Général	Brussels	
-bel_c1	Ier Corps d'armée	Tongeren	
-bel_c2	IIe Corps d'armée	Antwerpen	
-bel_c3	IIIe Corps d'armée	Liège	
-bel_cc	Corps de cavalerie	Brussels	
-bel_d1	1re Division d'infanterie	Gent	active division, garrison
-bel_d2	2e Division d'infanterie	Antwerpen	active division, garrison
-bel_d3	3e Division d'infanterie	Liège	active division, garrison
-bel_d4	4e Division d'infanterie	Hasselt	active division
-bel_d5	5e Division d'infanterie	Mons	active division, garrison
-bel_d6	6e Division d'infanterie	Brussels	active division, garrison
-bel_d7	7e Division d'infanterie	Maaseik	first reserve
-bel_d8	8e Division d'infanterie	Namur	first reserve
-bel_d9	9e Division d'infanterie	Leuven	first reserve
-bel_d10	10e Division d'infanterie	Charleroi	first reserve
-bel_d11	11e Division d'infanterie	Turnhout	first reserve
-bel_d12	12e Division d'infanterie	Mechelen	first reserve
-bel_d13	13e Division d'infanterie	Brugge	second reserve
-bel_d14	14e Division d'infanterie	Genk	second reserve
-bel_d15	15e Division d'infanterie	Kortrijk	second reserve
-bel_d16	16e Division d'infanterie	Aalst	second reserve
-bel_d17	17e Division d'infanterie	Herentals	second reserve
-bel_d18	18e Division d'infanterie	Sint-Truiden	second reserve
-bel_ca1	1re Division de Chasseurs ardennais	Arlon	
-bel_ca2	2e Division de Chasseurs ardennais	Vielsalm	
-bel_k1	1re Division de cavalerie	Brussels	
-bel_k2	2e Division de cavalerie	Namur	
+bel_hq	Generale Staf / État-major général	Brussels	
+bel_c1	Iste Legerkorps / Ier Corps d'armée	Woluwe-Saint-Lambert	
+bel_c2	IIde Legerkorps / IIe Corps d'armée	Antwerpen	
+bel_c3	IIIde Legerkorps / IIIe Corps d'armée	Liège	
+bel_c4	IVde Legerkorps / IVe Corps d'armée	Oudergem	
+bel_cc	Cavaleriekorps / Corps de cavalerie	Libramont	
+bel_d1	1ste Infanteriedivisie	Brugge	called up on 26 August; guards the coast for the first month; garrison Gent
+bel_d2	2de Infanteriedivisie	Antwerpen	called up on 25 August; Middelheim castle
+bel_d3	3de Infanteriedivisie	Liège	called up on 26 August; Chartreuse barracks
+bel_d4	4de Infanteriedivisie	Tongeren	called up on 26 August; Genoelselderen castle; garrison Hasselt
+bel_d5	5de Infanteriedivisie	Halle	called up on 26 August; Brussels-Charleroi canal, facing France; garrison Mons
+bel_d6	6de Infanteriedivisie	Brussels	called up on 26 August, ready on the 30th
+bel_d7	7de Infanteriedivisie	Brussels	called up on 1 September; Leuven from the 18th
+bel_d8	8ste Infanteriedivisie	Namur	called up on 28 August; Meuse at Namur
+bel_d9	9de Infanteriedivisie	Kontich	called up on 1 September; Turnhout canal from the 14th
+bel_d10	10de Infanteriedivisie	Ath	called up on 1 September, complete on the 4th
+bel_d11	11de Infanteriedivisie	Visé	called up on 28 August; sector near Liège, the spot is ours
+bel_d12	12de Infanteriedivisie	Gent	called up on 1 September; Gent bridgehead
+bel_d14	14de Infanteriedivisie	Leuven	second reserve, called up on 11 September; the place is ours
+bel_d16	16de Infanteriedivisie	Leopoldsburg	second reserve, called up on 11 September; trains at Beverlo until 7 October
+bel_d15	15de Infanteriedivisie	Gembloux	second reserve, called up on 22 September
+bel_d18	18de Infanteriedivisie	Mechelen	second reserve, called up on 22 September; coast in October
+bel_d13	13de Infanteriedivisie	Gent	second reserve, called up on 21 October; the place is ours
+bel_d17	17de Infanteriedivisie	Antwerpen	second reserve, called up on 7 November; the place is ours
+bel_ca1	1ste Divisie Ardense Jagers	Marche-en-Famenne	called up on 25-26 August; the only one until the second is complete
+bel_ca2	2de Divisie Ardense Jagers	Bastogne	reserve, called up from 28 August; the place is ours
+bel_k1	1ste Cavaleriedivisie	Brussels	called up on 26 August; to the line Beauraing-La Roche on 3 September
+bel_k2	2de Cavaleriedivisie	Hasselt	called up on 26 August; at Hasselt on the 27th
+bel_vl	Versterkte Positie Luik	Liège	the forts; same commander as III Corps
+bel_vn	Versterkte Positie Namen	Namur	
 ned_hq	Veldleger	Zeist	
 ned_c1	Ie Legerkorps	Den Haag	
 ned_c2	IIe Legerkorps	Ede	

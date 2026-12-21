@@ -385,7 +385,8 @@ void Economy::materials(int dim) {
     Limit why = railShare_[LoadIndustry] < 990 && railShare_[LoadIndustry] <= std::min(coal, hands) ? ByRail : coal < 990 && coal <= hands ? ByCoal : hands < 990 ? ByLabour : ByFloor;
     int64_t oreHere = std::min(stock_[Ore], stock_[Ore] / 20 + D.get("ore_flow") / dim);        // the last of a stock is hard to get at
     if (ore > oreHere) steel = mul(steel, oreHere, ore), ore = oreHere, why = ByOre;
-    use(Ore, ore), add(Steel, steel);
+    use(Ore, ore), now_.made[Steel] += steel;
+    steel = part(steel, D.get("rolled")), stock_[Steel] += steel;              // from here on finished steel
     ++now_.limitPlant[Steelworks][why];
     ++now_.limitPlant[OreMines][hands < 990 ? ByLabour : ByFloor];
     int64_t give = std::min(stock_[Steel], steel + stock_[Steel] / 60), w = std::max<int64_t>(1, sum(policy.steel, kUses));
@@ -411,7 +412,7 @@ void Economy::materials(int dim) {
     for (Plant p : {Buna, Smelters, Powder}) ++now_.limitPlant[p][chem >= 990 ? ByFloor : chem == hands ? ByLabour : ByCoal];
     add(Copper, D.get("copper_home") / dim);
     use(Copper, mul(D.get("copper_civil") / dim, policy.steel[ForCivil], 250));
-    use(Rubber, D.get("rubber_civil") / dim), use(Aluminium, stock_[Aluminium] / 90);
+    use(Rubber, D.get("rubber_civil") / dim + stock_[Rubber] / 45), use(Aluminium, stock_[Aluminium] / 90);
 }
 
 // ---- The shops ------------------------------------------------------------------------------------------------
@@ -663,6 +664,7 @@ void Economy::monthEnds() {
     int64_t trades = std::min<int64_t>(1000, mul(1000, workers(Civil), D.get("civil_workers")));
     int64_t c = part(ration_, 400) + part(std::min<int64_t>(1000, civilGoods_), 200) + part(trades, 250) + part(homeCoal_, 100) + part(std::min<int64_t>(1000, civilFuel_), 50);
     comfort_ = int32_t(std::clamp<int64_t>(c, 0, 1000));
+    for (auto& x : shells_) x -= x / 100;                       // spoiled, or fired in training
     std::copy(stock_, stock_ + kMats, now_.stock), std::copy(shells_, shells_ + kShells, now_.shellStock);
     now_.stock[Steel] += sum(use_, kUses);
     std::copy(floor_, floor_ + kShops, now_.floor);

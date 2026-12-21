@@ -112,7 +112,7 @@ bool fit(const std::string& folder, const Files& f) {
     std::vector<std::vector<double>> push(kShops, std::vector<double>(size_t(months), 1));
     std::vector<Policy> plan(size_t(months), f.start);
     std::vector<int64_t> comb(size_t(months), 40000);
-    std::vector<double> total(size_t(months), 1.2e6), made(size_t(months), 1.9e9);
+    std::vector<double> total(size_t(months), 1.2e6), made(size_t(months), 1.4e9);
     const int lead = int(D.get("floor_move_months")) + 1;
     Economy e;
     for (int round = 0; round < 40; ++round) {
@@ -130,7 +130,7 @@ bool fit(const std::string& folder, const Files& f) {
             double steel = 0;
             for (int s = 0; s <= RailShop; ++s) p.steel[s] = int(std::lround(std::clamp(steelWant[size_t(s)][now] * (s == AmmoShop ? 1.0 : 1.12) / made[now] * 1000, 3.0, 600.0))), steel += p.steel[s];
             double rest = std::max(150.0, 1000 - steel);
-            p.steel[ForExport] = int(std::min(70.0, rest * .2)), p.steel[ForCivil] = int(rest * .42), p.steel[ForBuilding] = int(rest) - p.steel[ForExport] - p.steel[ForCivil];
+            p.steel[ForExport] = int(std::min(double(D.get("export_steel")) / made[now] * 1000, rest * .25)), p.steel[ForCivil] = int(rest * .4), p.steel[ForBuilding] = int(rest) - p.steel[ForExport] - p.steel[ForCivil];
         }
         e = run(f, dayOf({1945, 5, 1}), [&](Economy& x) {
             const int m = std::min(months - 1, monthOf(x.today()));
@@ -142,7 +142,7 @@ bool fit(const std::string& folder, const Files& f) {
             auto& b = e.months()[size_t(m)];
             double all = 0;
             for (int64_t x : b.floor) all += double(x);
-            total[size_t(m)] = all, made[size_t(m)] = double(b.made[Steel]);
+            total[size_t(m)] = all, made[size_t(m)] = double(b.made[Steel]) * double(D.get("rolled")) / 1000;
             int64_t hands = b.men[Arms] + b.women[Arms] + b.foreign[Arms], need = int64_t(all * 1000 / double(D.get("rm_per_worker")) * 1.05);
             size_t before = size_t(std::max(0, m - 2));
             comb[before] = std::clamp<int64_t>(comb[before] + (need - hands) / 12, 0, 160000);

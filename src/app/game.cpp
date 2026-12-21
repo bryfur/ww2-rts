@@ -37,15 +37,34 @@ bool View::pick(float sx, float sy, double& x, double& y) const {
 
 double Game::minutes() const { return now_ ? before_->tick + fraction_ * (now_->tick - before_->tick) : 5 * 60; }
 
+bool Game::adopt(int hq, size_t option) {
+    if (!now_ || hq < 0 || size_t(hq) >= now_->headquarters.size() || option >= now_->headquarters[size_t(hq)].options.size() || now_->headquarters[size_t(hq)].side != player) return false;
+    report("adopt " + now_->headquarters[size_t(hq)].options[option].name);
+    now_->adopt(hq, now_->headquarters[size_t(hq)].options[option]);
+    return true;
+}
+void Game::guns(std::vector<sim::FireTask> fires) {
+    if (!now_) return;
+    std::erase_if(now_->fires, [&](const sim::FireTask& f) { return f.side == player; });
+    for (auto& f : fires) f.side = player, now_->fires.push_back(f);
+    report("guns: " + std::to_string(fires.size()) + " fires");
+}
+void Game::report(const std::string& line) {
+    if (!trace) return;
+    log.push_back(line);
+    printf("%d %s\n", now_ ? now_->tick : 0, line.c_str()), fflush(stdout);
+}
+
 bool Game::startMokra(map::World& world) {
     auto b = std::make_unique<sim::Battle>();
     if (!scenario::mokra(world, *b, scene, {})) return false;
+    if (staff) for (auto& h : b->headquarters) if (h.side == player) h.automatic = h.asks = true;
     before_ = std::make_unique<sim::Battle>(*b), now_ = std::move(b), fraction_ = 1;
     return true;
 }
 bool Game::order(int company, sim::Order o, double mapX, double mapY) {
     if (!now_ || company < 0 || size_t(company) >= now_->companies.size()) return false;
-    auto& c = now_->companies[size_t(company)];
+    const auto& c = now_->companies[size_t(company)];
     if (c.side != player || c.gone() || c.state == sim::State::Routed) return false;
     auto x = int32_t(mapX - scene.x), y = int32_t(mapY - scene.y);
     if (!now_->ground.inside(x / now_->ground.cell, y / now_->ground.cell)) return false;
@@ -53,16 +72,22 @@ bool Game::order(int company, sim::Order o, double mapX, double mapY) {
     bool far = std::abs(x * 10 - c.x) + std::abs(y * 10 - c.y) >= 400, armour = sim::types[c.type].vehicles[0].vehicle >= 0;
     if (far && !now_->ground.path(c.x / 10, c.y / 10, x, y, armour, way)) return false;
     // The clock stands between two ticks, so this is the same as giving the order as the next one begins.
-    now_->order(company, o, x, y, delay(company));
-    c.held = true;
+    const int wait = delay(company);
+    now_->tell(company, o, x, y, wait);
     static const char* const names[] = {"hold", "move", "assault", "fall back"};
-    if (trace) printf("%d order %s: %s to %d,%d in %d\n", now_->tick, c.name.c_str(), names[int(o)], x, y, c.wait), fflush(stdout);
+    report("order " + c.name + ": " + names[int(o)] + " to " + std::to_string(x) + "," + std::to_string(y) + " in " + std::to_string(wait));
     return true;
 }
-void Game::release(int company) {
-    if (!now_ || company < 0 || size_t(company) >= now_->companies.size() || !now_->companies[size_t(company)].held) return;
-    now_->companies[size_t(company)].held = false;
-    if (trace) printf("%d release %s\n", now_->tick, now_->companies[size_t(company)].name.c_str()), fflush(stdout);
+void Game::release(const std::vector<int>& companies) {
+    if (!now_) return;
+    std::vector<int> who;
+    for (int i : companies) if (i >= 0 && size_t(i) < now_->companies.size() && now_->companies[size_t(i)].held) who.push_back(i), report("release " + now_->companies[size_t(i)].name);
+    now_->release(who);
+    for (auto& b : now_->battalions) {                          // a battalion with a plan of the player's goes back to the staff above it
+        bool all = b.held && b.side == player;
+        for (int i : b.companies) all &= now_->companies[size_t(i)].gone() || std::find(companies.begin(), companies.end(), i) != companies.end();
+        if (all) b.held = false, report("release " + b.name);
+    }
 }
 // Invented. Tank and armoured car companies have radio; the rest send runners, slowly under fire.
 int Game::delay(int company) const {
@@ -72,18 +97,21 @@ int Game::delay(int company) const {
 // Invented, and far shorter than the design's two to four hours for a division, so that a day's battle can be steered:
 // ten minutes to shift what is already planned, twenty-five for something new.
 int Game::planDelay(int battalion, const std::vector<sim::Task>& p) const {
-    const auto& old = now_->battalions[size_t(battalion)].plan;
+    const auto& n = now_->battalions[size_t(battalion)];
+    std::vector<sim::Task> old = n.plan;
+    for (auto& q : n.cues) if (!q.used) old.push_back(q.then);
     if (p.size() > old.size()) return 25;
     for (size_t i = 0; i < p.size(); ++i)
         if (p[i].mission != old[i].mission || std::abs(p[i].x - old[i].x) + std::abs(p[i].y - old[i].y) > 1500) return 25;
     return 10;
 }
-bool Game::plan(int battalion, std::vector<sim::Task> p) {
+bool Game::plan(int battalion, std::vector<sim::Task> p, std::vector<sim::Cue> cues) {
     if (!now_ || battalion < 0 || size_t(battalion) >= now_->battalions.size() || now_->battalions[size_t(battalion)].side != player) return false;
-    for (int c : now_->battalions[size_t(battalion)].companies) release(c);
-    int d = planDelay(battalion, p);
-    if (trace) printf("%d plan %s: %zu lines in %d\n", now_->tick, now_->battalions[size_t(battalion)].name.c_str(), p.size(), d), fflush(stdout);
-    now_->replan(battalion, std::move(p), d);
+    std::vector<sim::Task> all = p;
+    for (auto& q : cues) all.push_back(q.then);
+    const int d = planDelay(battalion, all);
+    report("plan " + now_->battalions[size_t(battalion)].name + ": " + std::to_string(p.size() + cues.size()) + " lines in " + std::to_string(d));
+    now_->replan(battalion, std::move(p), std::move(cues), d);
     return true;
 }
 void Game::advance(double real) {
@@ -93,8 +121,11 @@ void Game::advance(double real) {
     while (fraction_ >= 1) {
         *before_ = *now_;
         now_->step();
+        const double was = speed;
         for (auto& f : onMinute) f(*before_, *now_);
         fraction_ -= 1;
+        if (paused) { fraction_ = 1; return; }                  // something happened that the player wants to see
+        if (speed < was) { fraction_ = std::min(fraction_, 0.0); return; }
         if (now_->tick == stopAt) { paused = true, fraction_ = 1; return; }
         if (std::chrono::steady_clock::now() > until) { fraction_ = std::min(fraction_, 0.999); break; }
     }

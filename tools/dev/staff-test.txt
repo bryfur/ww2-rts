@@ -1,0 +1,21 @@
+# The staff's proposals, which are off in the game: ww2 --staff --play tools/dev/staff-test.txt
+wait 2
+click @holds
+click @hold:1
+click @hold:1
+click @hold:2
+click @hold:2
+click @holds
+key 4
+key space
+until 10:45
+key space
+click @option:3
+shot staff1
+click @button:Adopt
+expect adopt 
+shot staff2
+key e
+wait 0.5
+shot staff3
+key Escape

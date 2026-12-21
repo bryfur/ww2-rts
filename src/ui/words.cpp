@@ -21,10 +21,12 @@ std::string Words::near(double x, double y) const {
     double d = 1e12;
     for (auto& p : places) if (double e = std::hypot(p.x - x, p.y - y); e < d) d = e, best = &p;
     if (!best) return "the field";
-    if (d < 450) return best->name;
+    std::string name = best->name;                              // never broken across lines
+    for (size_t i; (i = name.find(' ')) != std::string::npos;) name.replace(i, 1, "\u00a0");
+    if (d < 450) return name;
     static const char* way[] = {"E", "NE", "N", "NW", "W", "SW", "S", "SE"};
     int k = int(std::lround(std::atan2(y - best->y, x - best->x) / 0.785398)) & 7;
-    return d < 950 ? say("%d m %s of %s", int(std::lround(d / 100)) * 100, way[k], best->name.c_str()) : say("%.1f km %s of %s", d / 1000, way[k], best->name.c_str());
+    return d < 950 ? say("%d m %s of %s", int(std::lround(d / 100)) * 100, way[k], name.c_str()) : say("%.1f km %s of %s", d / 1000, way[k], name.c_str());
 }
 std::string Words::at(double x, double y) const { auto s = near(x, y); return s[0] <= '9' ? s : "at " + s; }
 std::string Words::goal(const app::Game& g, int32_t x, int32_t y) const { auto s = near(g, x, y); return s[0] <= '9' ? "a point " + s : s; }
@@ -36,6 +38,7 @@ const char* state(const sim::Company& c) {
     case sim::State::Stalled: return "pinned";
     default: break;
     }
+    if (c.told.at >= 0) return "ordered";
     if (c.fired) return c.moving ? "attacking" : "firing";
     if (c.moving) return c.order == sim::Order::Assault ? "attacking" : c.order == sim::Order::FallBack ? "falling back" : "marching";
     return c.wait > 0 && !c.path.empty() ? "ordered" : c.dug > 300 ? "dug in" : "waiting";
@@ -51,6 +54,10 @@ std::string Words::doing(const app::Game& g, const sim::Company& c) const {
     else if (c.path.empty()) s = (c.dug > 300 ? "Dug in " : "In position ") + here + ".";
     else if (c.wait > 0) s = (c.order == Order::Assault ? "Attacks " : c.order == Order::FallBack ? "Falls back to " : "Moves to ") + there + " at " + clock(g.now()->tick + c.wait) + ".";
     else s = (c.order == Order::Assault ? "Attacking " : c.order == Order::FallBack ? "Falling back to " : "On the way to ") + there + say(", %.1f km to go.", std::hypot(c.goalX - c.x, c.goalY - c.y) / 10000);
+    if (c.told.at >= 0) {
+        const std::string to = goal(g, c.told.x, c.told.y);
+        s += " From " + clock(c.told.at) + ": " + (c.told.order == Order::Hold ? "hold" : (c.told.order == Order::Assault ? "attack " : c.told.order == Order::FallBack ? "fall back to " : "move to ") + to) + ".";
+    }
     if (c.fired && c.target >= 0) {
         auto& e = g.now()->companies[size_t(c.target)];
         s += e.seen >= 600 ? say(" Firing on %s at %d m.", article(types[e.type].name).c_str(), int(std::lround(std::hypot(e.x - c.x, e.y - c.y) / 500)) * 50) : " Firing.";

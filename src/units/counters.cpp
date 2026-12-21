@@ -88,28 +88,36 @@ void Counters::draw(app::View& v, app::Game& g, Field& field, const Moment& m) {
         float near = 0;
         int crowded = 0;
         for (int i : here) {
-            float best = 1e9f;
-            for (int j : here) if (i != j) best = std::min(best, std::max(std::fabs(seen[size_t(i)].x - seen[size_t(j)].x) / kWide, std::fabs(seen[size_t(i)].y - seen[size_t(j)].y) * 1.0f));
+            float best = 1e9f;                                  // to the next counter of the same side, whoever's it is
+            for (size_t j = 0; j < seen.size(); ++j)
+                if (seen[j].shown && int(j) != i && b.companies[j].side == b.companies[size_t(i)].side) best = std::min(best, std::max(std::fabs(seen[size_t(i)].x - seen[j].x) / kWide, std::fabs(seen[size_t(i)].y - seen[j].y)));
             near += std::min(best, high * 3), crowded += best < high * (merged_[n] ? 1.15f : 0.95f);
         }
         near /= float(here.size());
         if (here.size() > 1) merged_[n] = dist > 3500 && (near < high * (merged_[n] ? 1.3f : 1.0f) || crowded * 2 > int(here.size()));
         else merged_[n] = dist > 16000;
-        if (!merged_[n]) {
-            for (int i : here) {
-                const Seen& s = seen[size_t(i)];
-                const bool sel = chosen(i), hov = g.hovered == i;
-                float alpha = sel || hov ? 1 : s.vague ? ramp(450, 900, dist) : ramp(1300, 2500, dist);
-                Node o{i, s.x, s.y, 0, 0, alpha * outer, 0, 0, {}, {i}};
-                const float size = high * (0.72f + 0.28f * ramp(1800, 5000, dist)) * (sel || hov ? 1.12f : 1.0f);
-                const sim::Company& c = b.companies[size_t(i)];
-                o.chit = {0, 0, s.x, s.y, size, 1, colour(c.side), signOf(sim::types[c.type].branch) | 1 << 8 | (s.vague ? 0 : stateOf(i)) << 12 | uint32_t(sel) << 16 | uint32_t(hov) << 17 | uint32_t(s.vague) << 18 | uint32_t(s.moving) << 19, strengthOf(i), s.hx, s.vague ? 0 : alarmOf(i), 0};
-                nodes_.push_back(o);
-            }
-            continue;
+        auto alone = [&](int i) {
+            const Seen& s = seen[size_t(i)];
+            const bool sel = chosen(i), hov = g.hovered == i;
+            float alpha = sel || hov ? 1 : s.vague ? ramp(450, 700, dist) : ramp(1100, 1700, dist);
+            Node o{i, s.x, s.y, 0, 0, alpha * outer, 0, 0, {}, {i}};
+            const float size = high * (0.70f + 0.30f * ramp(1300, 5000, dist)) * (sel || hov ? 1.12f : 1.0f);
+            const sim::Company& c = b.companies[size_t(i)];
+            o.chit = {0, 0, s.x, s.y, size, 1, colour(c.side), signOf(sim::types[c.type].branch) | 1 << 8 | (s.vague ? 0 : stateOf(i)) << 12 | uint32_t(sel) << 16 | uint32_t(hov) << 17 | uint32_t(s.vague) << 18 | uint32_t(s.moving) << 19, strengthOf(i), s.hx, s.vague ? 0 : alarmOf(i), 0};
+            nodes_.push_back(o);
+        };
+        if (!merged_[n]) { for (int i : here) alone(i); continue; }
+        // Only companies that are together share a counter: one that has fallen back stands where it is.
+        std::vector<std::vector<int>> parts;
+        for (int i : here) {
+            std::vector<int>* into = nullptr;
+            for (auto& p : parts) for (int j : p) if (!into && std::fabs(seen[size_t(i)].x - seen[size_t(j)].x) < wide * 1.7f && std::fabs(seen[size_t(i)].y - seen[size_t(j)].y) < high * 1.7f) into = &p;
+            if (into) into->push_back(i);
+            else parts.push_back({i});
         }
-        Node o{kBattalions + int(n), 0, 0, 0, 0, outer, 0, 0, {}, here};
-        groups.push_back(o);
+        for (size_t k = 0; k < parts.size(); ++k)
+            if (parts[k].size() == 1 && here.size() > 1) alone(parts[k][0]);
+            else groups.push_back({kBattalions + int(n + (k << 18)), 0, 0, 0, 0, outer, 0, 0, {}, parts[k]});
     }
     // Battalions that would hide one another share a counter.
     std::vector<Node> clusters;
@@ -208,11 +216,11 @@ void Counters::draw(app::View& v, app::Game& g, Field& field, const Moment& m) {
         Text::Style q{o.size * 0.80f, 0x00d3ebf2u | uint32_t(o.alpha * 255) << 24, 0, 0};
         v.text.add(o.x - v.text.width("?", q) / 2, o.y + o.size * 0.29f, "?", q);
     }
-    // Names for what the player points at.
+    // Names for what the player points at, or has picked alone.
     for (size_t i = 0; i < nodes_.size(); ++i) {
         const Node& n = nodes_[i];
         const Chit& o = chits[i];
-        if (!(o.look & 0x30000u) || o.alpha < 0.3f) continue;
+        if (!(o.look & (g.selected.size() == 1 ? 0x30000u : 0x20000u)) || o.alpha < 0.3f) continue;
         const sim::Company& co = b.companies[size_t(n.companies[0])];
         std::string name = o.look & 0x40000u ? "unknown" : n.key < kBattalions ? co.name : co.battalion >= 0 ? b.battalions[size_t(co.battalion)].name : "";
         if (n.key >= kClusters) name += " and others";

@@ -20,13 +20,14 @@ float noise(vec2 p, uint s) {
 }
 float cloud(vec2 p, uint s) { return noise(p, s) * 0.55 + noise(p * 2.1, s + 1u) * 0.3 + noise(p * 4.3, s + 2u) * 0.15; }
 void main() {
+    outColour = vec4(0.0);
     float glow = vMisc.x, r = length(vUv);
     uint s = uint(vMisc.y * 4096.0), kind = uint(vMisc.z);
     if (kind == 0u) {                           // smoke and dust: a lumpy ball lit by the sun
-        if (r > 1.0) discard;
+        if (r > 1.0) return;
         float n = cloud(vUv * 1.7 + 7.0, s);
         float a = smoothstep(1.0, 0.45, r + (n - 0.5) * 0.9) * vColour.a;
-        if (a < 0.004) discard;
+        if (a < 0.004) return;
         vec2 e = vec2(0.12, 0.0);
         vec2 g = vec2(cloud((vUv + e.xy) * 1.7 + 7.0, s) - n, cloud((vUv + e.yx) * 1.7 + 7.0, s) - n) / e.x;
         vec3 q = normalize(vec3(vUv * 0.9 - g * 0.55, sqrt(max(0.06, 1.0 - r * r))));
@@ -56,7 +57,7 @@ void main() {
         float a = smoothstep(1.0, 0.8, abs(fan)) * smoothstep(reach, reach - 0.22, p.y);
         a *= 0.55 + 0.45 * smoothstep(0.35, 0.65, cloud(vUv * vec2(5.0, 3.0) + 9.0, s + 9u));
         a *= vColour.a;
-        if (a < 0.01) discard;
+        if (a < 0.01) return;
         vec3 c = srgb(vColour.rgb) * (vec3(1.35, 1.22, 1.0) * (0.55 + 0.35 * fan * dot(vRight, frame.sun)) + vec3(0.32, 0.38, 0.46) * 0.7);
         outColour = vec4(haze(c, vPos, frame.fog, frame.sun) * a, a);
     }

@@ -77,7 +77,7 @@ void Fire::company(app::Game& g, Field& field, const Moment& m, int i) {
         const float head = std::min(at, far), tail = std::max(0.0f, std::min(at - len, far));
         if (head - tail > 1 && (seen || tail > far * 0.55f)) {
             const float k = tail / far, l = (head - tail) / far, wide = thick * std::sqrt(size) / (land_->frame.pixel * d);
-            bright *= std::clamp(wide * 1.6f, 0.16f, 1.0f);             // it is drawn a pixel wide at least; thinner ones fade instead
+            bright *= std::clamp(wide * 1.6f, 0.16f, 1.0f) * (1 - 0.85f * ramp(2500, 5500, d));             // it is drawn a pixel wide at least; thinner ones fade instead
             add(Streak, {muzzle.x + w.x * k, muzzle.y + w.y * k, muzzle.z + w.z * k}, thick * std::sqrt(size), rgba(1, shell ? 0.75f : 0.62f, shell ? 0.45f : 0.28f, 1), bright, h, {w.x * l, w.y * l, w.z * l});
         }
         const float since = age - far / speed;                  // it strikes the ground

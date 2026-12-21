@@ -657,103 +657,113 @@ ita_a6	ita_cs	Italy	army		6th Army (Army of the Po)	Mario Vercellino	45.440	10.9
 ita_a8	ita_cs	Italy	army		8th Army	Adalberto di Savoia	45.500	9.120			niehorster	low
 ita_a3	ita_cs	Italy	army		3rd Army	Carlo Geloso	40.860	14.250			niehorster	low
 ita_alb	ita_cs	Italy	corps		Troops in Albania	Carlo Geloso	41.328	19.819			niehorster,memory	medium
-ita_d1	ita_a4	Italy	division	Italian infantry division	1st Mountain Infantry Division Superga		45.050	7.680	65	1939-09-15	niehorster,memory	low
-ita_d2	ita_a4	Italy	division	Italian infantry division	2nd Mountain Infantry Division Sforzesca		45.450	8.620	65	1939-09-15	niehorster,memory	low
-ita_d3	ita_a1	Italy	division	Italian infantry division	3rd Mountain Infantry Division Ravenna		44.909	8.610	65	1939-09-15	niehorster,memory	low
-ita_d4	ita_a1	Italy	division	Italian infantry division	4th Mountain Infantry Division Livorno		44.391	7.548	65	1939-09-15	niehorster,memory	low
-ita_d5	ita_a1	Italy	division	Italian infantry division	5th Mountain Infantry Division Cosseria		43.889	8.039	65	1939-09-15	niehorster,memory	low
-ita_d6	ita_a1	Italy	division	Italian infantry division	6th Mountain Infantry Division Cuneo		45.450	9.270	65	1939-09-15	niehorster,memory	low
-ita_d7	ita_a1	Italy	division	Italian infantry division	7th Infantry Division Lupi di Toscana		45.536	10.215	65	1939-09-15	niehorster,memory	low
-ita_d9	ita_a6	Italy	division	Italian infantry division	9th Motor-transportable Division Pasubio		45.420	11.050	65	1939-09-15	niehorster,memory	low
-ita_d10	ita_a6	Italy	division	Italian infantry division	10th Motor-transportable Division Piave		45.408	11.886	65	1939-09-15	niehorster,memory	low
-ita_d11	ita_a4	Italy	division	Italian infantry division	11th Infantry Division Brennero		46.500	11.360	65	1939-09-15	niehorster,memory	low
-ita_d12	ita_a2	Italy	division	Italian infantry division	12th Infantry Division Sassari		45.650	13.800	65	1939-09-15	niehorster,memory	low
-ita_d13	ita_a2	Italy	division	Italian infantry division	13th Infantry Division Re		46.070	13.240	65	1939-09-15	niehorster,memory	low
-ita_d14	ita_a2	Italy	division	Italian infantry division	14th Infantry Division Isonzo		45.920	13.600	65	1939-09-15	niehorster,memory	low
-ita_d15	ita_a2	Italy	division	Italian infantry division	15th Infantry Division Bergamo		45.330	14.450	65	1939-09-15	niehorster,memory	low
-ita_d16	ita_a8	Italy	division	Italian infantry division	16th Infantry Division Pistoia		44.500	11.330	65	1939-09-15	niehorster,memory	low
-ita_d18	ita_a8	Italy	division	Italian infantry division	18th Infantry Division Messina		43.600	13.500	65	1939-09-15	niehorster,memory	low
-ita_d20	ita_a8	Italy	division	Italian infantry division	20th Infantry Division Friuli		43.551	10.302	65	1939-09-15	niehorster,memory	low
-ita_d21	ita_a3	Italy	division	Italian infantry division	21st Grenadier Division Granatieri di Sardegna		41.930	12.510	65	1939-09-15	niehorster,memory	low
-ita_d22	ita_a8	Italy	division	Italian infantry division	22nd Infantry Division Cacciatori delle Alpi		43.110	12.390	65	1939-09-15	niehorster,memory	low
-ita_d24	ita_a3	Italy	division	Italian infantry division	24th Infantry Division Pinerolo		42.348	14.165	65	1939-09-15	niehorster,memory	low
-ita_d26	ita_a4	Italy	division	Italian infantry division	26th Mountain Infantry Division Assietta		44.930	8.210	65	1939-09-15	niehorster,memory	low
-ita_d28	ita_a3	Italy	division	Italian infantry division	28th Infantry Division Aosta		38.127	13.348	65	1939-09-15	niehorster,memory	low
-ita_d29	ita_a3	Italy	division	Italian infantry division	29th Infantry Division Piemonte		38.200	15.550	65	1939-09-15	niehorster,memory	low
-ita_d30	ita_cs	Italy	division	Italian infantry division	30th Infantry Division Sabauda		39.222	9.104	65	1939-09-15	niehorster,memory	low
-ita_d31	ita_cs	Italy	division	Italian infantry division	31st Infantry Division Calabria		40.730	8.570	65	1939-09-15	niehorster,memory	low
-ita_d32	ita_a2	Italy	division	Italian infantry division	32nd Infantry Division Marche		45.670	12.240	65	1939-09-15	niehorster,memory	low
-ita_d33	ita_a8	Italy	division	Italian infantry division	33rd Mountain Infantry Division Acqui		46.670	11.160	65	1939-09-15	niehorster,memory	low
-ita_d36	ita_a4	Italy	division	Italian infantry division	36th Mountain Infantry Division Forlì		44.650	7.660	65	1939-09-15	niehorster,memory	low
-ita_d37	ita_a1	Italy	division	Italian infantry division	37th Mountain Infantry Division Modena		44.309	8.477	65	1939-09-15	niehorster,memory	low
-ita_d38	ita_a8	Italy	division	Italian infantry division	38th Infantry Division Puglie		45.160	10.798	65	1939-09-15	niehorster,memory	low
-ita_d41	ita_a8	Italy	division	Italian infantry division	41st Infantry Division Firenze		43.780	11.260	65	1939-09-15	niehorster,memory	low
-ita_d44	ita_a1	Italy	division	Italian infantry division	44th Infantry Division Cremona		44.103	9.824	65	1939-09-15	niehorster,memory	low
-ita_d47	ita_a3	Italy	division	Italian infantry division	47th Infantry Division Bari		41.114	16.873	65	1939-09-15	niehorster,memory	low
-ita_d48	ita_a8	Italy	division	Italian infantry division	48th Infantry Division Taro		45.060	9.720	65	1939-09-15	niehorster,memory	low
-ita_d49	ita_a3	Italy	division	Italian infantry division	49th Infantry Division Parma		43.300	13.450	65	1939-09-15	niehorster,memory	low
-ita_d51	ita_a3	Italy	division	Italian infantry division	51st Infantry Division Siena		40.900	14.300	65	1939-09-15	niehorster,memory	low
-ita_d52	ita_a6	Italy	division	Italian infantry division	52nd Motor-transportable Division Torino		42.100	11.800	65	1939-09-15	niehorster,memory	low
-ita_d53	ita_a8	Italy	division	Italian infantry division	53rd Infantry Division Arezzo		43.462	11.875	65	1939-09-15	niehorster,memory	low
-ita_d54	ita_a3	Italy	division	Italian infantry division	54th Infantry Division Napoli		37.490	14.062	65	1939-09-15	niehorster,memory	low
-ita_d56	ita_a8	Italy	division	Italian infantry division	56th Infantry Division Casale		44.222	12.041	65	1939-09-15	niehorster,memory	low
-ita_d57	ita_a2	Italy	division	Italian infantry division	57th Infantry Division Lombardia		44.869	13.848	65	1939-09-15	niehorster,memory	low
-ita_d58	ita_a4	Italy	division	Italian infantry division	58th Infantry Division Legnano		45.520	9.180	65	1939-09-15	niehorster,memory	low
-ita_d59	ita_a4	Italy	division	Italian infantry division	59th Mountain Infantry Division Cagliari		45.192	9.159	65	1939-09-15	niehorster,memory	low
-ita_d19	ita_alb	Italy	division	Italian infantry division	19th Mountain Infantry Division Venezia		41.110	20.080	65	1939-09-15	niehorster,memory	low
-ita_d23	ita_alb	Italy	division	Italian infantry division	23rd Infantry Division Ferrara		40.080	20.150	65	1939-09-15	niehorster,memory	low
-ita_d50	ita_cs	Italy	division	Italian infantry division	50th Infantry Division Regina		36.420	28.210	65	1939-09-15	niehorster,memory	low
-ita_al1	ita_a4	Italy	division	Italian alpine division	1st Alpine Division Taurinense		45.090	7.600	70	1939-09-10	niehorster,memory	low
-ita_al2	ita_a4	Italy	division	Italian alpine division	2nd Alpine Division Tridentina		46.640	11.170	70	1939-09-10	niehorster,memory	low
-ita_al3	ita_alb	Italy	division	Italian alpine division	3rd Alpine Division Julia		40.620	20.770	70	1939-09-10	niehorster,memory	low
-ita_al4	ita_a1	Italy	division	Italian alpine division	4th Alpine Division Cuneense		44.360	7.560	70	1939-09-10	niehorster,memory	low
-ita_al5	ita_a4	Italy	division	Italian alpine division	5th Alpine Division Pusteria		46.790	11.930	60	1939-12-31	niehorster,memory	low
-ita_ce1	ita_a6	Italy	division	Italian fast division	1st Fast Division Eugenio di Savoia		46.040	13.270	75	1939-09-10	niehorster,memory	low
-ita_ce2	ita_a6	Italy	division	Italian fast division	2nd Fast Division Emanuele Filiberto		44.850	11.610	75	1939-09-10	niehorster,memory	low
-ita_ce3	ita_a6	Italy	division	Italian fast division	3rd Fast Division Principe Amedeo Duca d'Aosta		45.420	9.150	75	1939-09-10	niehorster,memory	low
-ita_m101	ita_a6	Italy	division	Italian motorised division	101st Motorised Division Trieste		45.030	9.650	70	1939-09-10	niehorster,memory	low
-ita_m102	ita_a6	Italy	division	Italian motorised division	102nd Motorised Division Trento		46.080	11.120	70	1939-09-10	niehorster,memory	low
-ita_ar131	ita_alb	Italy	division	Italian armoured division	131st Armoured Division Centauro		41.360	19.770	70	1939-09-10	niehorster,memory	low
-ita_ar132	ita_a6	Italy	division	Italian armoured division	132nd Armoured Division Ariete		45.460	10.950	70	1939-09-10	niehorster,memory	low
+ita_d1	ita_a4	Italy	division	Italian infantry division	1st Mountain Infantry Division Superga	Curio Barbasetti di Prun	45.050	7.680	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d2	ita_a4	Italy	division	Italian infantry division	2nd Mountain Infantry Division Sforzesca		45.450	8.620	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d3	ita_a1	Italy	division	Italian infantry division	3rd Mountain Infantry Division Ravenna		44.909	8.610	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d4	ita_a1	Italy	division	Italian infantry division	4th Mountain Infantry Division Livorno	Antero Leonardo Canale	44.391	7.548	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d5	ita_a1	Italy	division	Italian infantry division	5th Mountain Infantry Division Cosseria		43.889	8.039	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d6	ita_a1	Italy	division	Italian infantry division	6th Mountain Infantry Division Cuneo		45.450	9.270	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d7	ita_a1	Italy	division	Italian infantry division	7th Infantry Division Lupi di Toscana	Ottavio Bollea	45.536	10.215	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d9	ita_a6	Italy	division	Italian infantry division	9th Motor-transportable Division Pasubio		45.420	11.050	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d10	ita_a6	Italy	division	Italian infantry division	10th Motor-transportable Division Piave		45.408	11.886	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d11	ita_a4	Italy	division	Italian infantry division	11th Infantry Division Brennero	Arnaldo Forgiero	46.500	11.360	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d12	ita_a2	Italy	division	Italian infantry division	12th Infantry Division Sassari	Riccardo Balocco	45.650	13.800	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d13	ita_a2	Italy	division	Italian infantry division	13th Infantry Division Re		46.070	13.240	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d14	ita_a2	Italy	division	Italian infantry division	14th Infantry Division Isonzo	Federico Romero	45.920	13.600	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d15	ita_a2	Italy	division	Italian infantry division	15th Infantry Division Bergamo		45.340	14.310	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d16	ita_a8	Italy	division	Italian infantry division	16th Infantry Division Pistoia	Mario Priore	44.500	11.330	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d18	ita_a8	Italy	division	Italian infantry division	18th Infantry Division Messina	Francesco Zani	43.600	13.500	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d20	ita_a8	Italy	division	Italian infantry division	20th Infantry Division Friuli		43.551	10.302	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d21	ita_a3	Italy	division	Italian infantry division	21st Grenadier Division Granatieri di Sardegna		41.930	12.510	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d22	ita_a8	Italy	division	Italian infantry division	22nd Infantry Division Cacciatori delle Alpi	Giovanni Zanghieri	43.110	12.390	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d24	ita_a3	Italy	division	Italian infantry division	24th Infantry Division Pinerolo	Angelo Stirpe	42.348	14.165	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d17	ita_a8	Italy	division	Italian infantry division	17th Motor-transportable Division Pavia	Pietro Zaglio	44.420	12.220	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d25	ita_a3	Italy	division	Italian infantry division	25th Motor-transportable Division Bologna		40.840	14.220	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d55	ita_a3	Italy	division	Italian infantry division	55th Infantry Division Savona	Pietro Maggiani	40.680	14.770	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d26	ita_a4	Italy	division	Italian infantry division	26th Mountain Infantry Division Assietta		44.930	8.210	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d28	ita_a3	Italy	division	Italian infantry division	28th Infantry Division Aosta		38.127	13.348	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d29	ita_a3	Italy	division	Italian infantry division	29th Infantry Division Piemonte	Armellini Chiappi	38.200	15.550	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d30	ita_cs	Italy	division	Italian infantry division	30th Infantry Division Sabauda	Ubaldo Scanagatta	39.222	9.104	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d31	ita_cs	Italy	division	Italian infantry division	31st Infantry Division Calabria	Giovanni Vecchi	40.730	8.570	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d32	ita_a2	Italy	division	Italian infantry division	32nd Infantry Division Marche	Fernando Gelich	45.890	12.300	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d33	ita_a8	Italy	division	Italian infantry division	33rd Mountain Infantry Division Acqui		46.670	11.160	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d36	ita_a4	Italy	division	Italian infantry division	36th Mountain Infantry Division Forlì		44.645	7.490	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d37	ita_a1	Italy	division	Italian infantry division	37th Mountain Infantry Division Modena	Carlo Rossi	44.309	8.477	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d38	ita_a8	Italy	division	Italian infantry division	38th Infantry Division Puglie		45.870	12.270	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d41	ita_a8	Italy	division	Italian infantry division	41st Infantry Division Firenze	Paride Negri	43.780	11.260	45	1939-10-15	enwiki,itwiki,niehorster	medium
+ita_d44	ita_a1	Italy	division	Italian infantry division	44th Infantry Division Cremona	Umberto Mondino	43.720	10.400	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d47	ita_a3	Italy	division	Italian infantry division	47th Infantry Division Bari		41.114	16.873	45	1939-10-15	enwiki,itwiki,niehorster	medium
+ita_d48	ita_a8	Italy	division	Italian infantry division	48th Infantry Division Taro	Luigi Chiolini	38.900	16.600	45	1939-10-15	enwiki,itwiki,niehorster	medium
+ita_d49	ita_a3	Italy	division	Italian infantry division	49th Infantry Division Parma		43.300	13.450	45	1939-10-15	enwiki,itwiki,niehorster	medium
+ita_d51	ita_a3	Italy	division	Italian infantry division	51st Infantry Division Siena	Ercole Caligian	40.900	14.300	45	1939-10-15	enwiki,itwiki,niehorster	medium
+ita_d52	ita_a6	Italy	division	Italian infantry division	52nd Motor-transportable Division Torino		42.100	11.800	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d53	ita_a8	Italy	division	Italian infantry division	53rd Infantry Division Arezzo	Michele Molinari	42.070	19.510	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d54	ita_a3	Italy	division	Italian infantry division	54th Infantry Division Napoli	Renato Coturri	37.490	14.062	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d56	ita_a8	Italy	division	Italian infantry division	56th Infantry Division Casale	Enea Navarini	44.222	12.041	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d57	ita_a2	Italy	division	Italian infantry division	57th Infantry Division Lombardia	Giovanni Esposito	44.869	13.848	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d58	ita_a4	Italy	division	Italian infantry division	58th Infantry Division Legnano	Edoardo Scala	45.590	8.920	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d59	ita_a4	Italy	division	Italian infantry division	59th Mountain Infantry Division Cagliari		45.322	8.420	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d19	ita_alb	Italy	division	Italian infantry division	19th Mountain Infantry Division Venezia	Enrico Pitassi Mannella	41.110	20.080	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d23	ita_alb	Italy	division	Italian infantry division	23rd Infantry Division Ferrara	Licurgo Zannini	40.080	20.140	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_d50	ita_cs	Italy	division	Italian infantry division	50th Infantry Division Regina	Pietro Pietracaprina	36.420	28.210	65	1939-09-15	enwiki,itwiki,niehorster	medium
+ita_al1	ita_a4	Italy	division	Italian alpine division	1st Alpine Division Taurinense	Paolo Micheletti	45.090	7.600	70	1939-09-10	enwiki,itwiki,niehorster	medium
+ita_al2	ita_a4	Italy	division	Italian alpine division	2nd Alpine Division Tridentina	Ugo Santovito	46.640	11.170	70	1939-09-10	enwiki,itwiki,niehorster	medium
+ita_al3	ita_alb	Italy	division	Italian alpine division	3rd Alpine Division Julia		42.080	20.420	70	1939-09-10	enwiki,itwiki,niehorster	medium
+ita_al4	ita_a1	Italy	division	Italian alpine division	4th Alpine Division Cuneense		44.360	7.560	70	1939-09-10	enwiki,itwiki,niehorster	medium
+ita_al5	ita_a4	Italy	division	Italian alpine division	5th Alpine Division Pusteria		46.790	11.930	60	1939-12-31	enwiki,itwiki,niehorster	medium
+ita_ce1	ita_a6	Italy	division	Italian fast division	1st Fast Division Eugenio di Savoia		46.040	13.270	75	1939-09-10	enwiki,itwiki,niehorster	medium
+ita_ce2	ita_a6	Italy	division	Italian fast division	2nd Fast Division Emanuele Filiberto		44.850	11.610	75	1939-09-10	enwiki,itwiki,niehorster	medium
+ita_ce3	ita_a6	Italy	division	Italian fast division	3rd Fast Division Principe Amedeo Duca d'Aosta	Giovanni Messe	45.420	9.150	75	1939-09-10	enwiki,itwiki,niehorster	medium
+ita_m101	ita_a6	Italy	division	Italian motorised division	101st Motorised Division Trieste		45.030	9.650	70	1939-09-10	enwiki,itwiki,niehorster	medium
+ita_m102	ita_a6	Italy	division	Italian motorised division	102nd Motorised Division Trento		46.080	11.120	70	1939-09-10	enwiki,itwiki,niehorster	medium
+ita_ar131	ita_alb	Italy	division	Italian armoured division	131st Armoured Division Centauro		41.360	19.770	70	1939-09-10	enwiki,itwiki,niehorster	medium
+ita_ar132	ita_a6	Italy	division	Italian armoured division	132nd Armoured Division Ariete		45.460	10.950	70	1939-09-10	enwiki,itwiki,niehorster	medium
 rom_gs		Romania	army_group		General Staff	Florea Țenescu	44.435	26.098			memory	medium
-rom_a1	rom_gs	Romania	army		1st Army		45.797	24.137			memory	low
+rom_a1	rom_gs	Romania	army		1st Army	Gheorghe Florescu	46.788	23.598			rra	high
 rom_a2	rom_gs	Romania	army		2nd Army		45.292	27.969			memory	low
 rom_a3	rom_gs	Romania	army		3rd Army		47.005	28.858			memory	low
 rom_a4	rom_gs	Romania	army		4th Army		47.168	27.575			memory	low
-rom_dg	rom_gs	Romania	division	Romanian infantry division	Guard Division		44.470	26.050	60	1939-09-10	memory	low
-rom_d1	rom_a1	Romania	division	Romanian infantry division	1st Infantry Division		45.759	21.223	60	1939-09-10	memory	low
-rom_d2	rom_a1	Romania	division	Romanian infantry division	2nd Infantry Division		44.326	23.826	60	1939-09-10	memory	low
-rom_d3	rom_a2	Romania	division	Romanian infantry division	3rd Infantry Division		44.856	24.876	60	1939-09-10	memory	low
-rom_d4	rom_gs	Romania	division	Romanian infantry division	4th Infantry Division		44.390	26.170	60	1939-09-10	memory	low
-rom_d5	rom_a2	Romania	division	Romanian infantry division	5th Infantry Division		45.157	26.807	60	1939-09-10	memory	low
-rom_d6	rom_a4	Romania	division	Romanian infantry division	6th Infantry Division		45.697	27.187	60	1939-09-10	memory	low
-rom_d7	rom_a4	Romania	division	Romanian infantry division	7th Infantry Division		46.921	26.926	60	1939-09-10	memory	low
-rom_d8	rom_a4	Romania	division	Romanian infantry division	8th Infantry Division		48.270	25.950	60	1939-09-10	memory	low
-rom_d9	rom_a2	Romania	division	Romanian infantry division	9th Infantry Division		44.203	28.610	60	1939-09-10	memory	low
-rom_d10	rom_a2	Romania	division	Romanian infantry division	10th Infantry Division		45.280	27.950	60	1939-09-10	memory	low
-rom_d11	rom_a1	Romania	division	Romanian infantry division	11th Infantry Division		44.435	24.371	60	1939-09-10	memory	low
-rom_d12	rom_a3	Romania	division	Romanian infantry division	12th Infantry Division		45.360	28.800	60	1939-09-10	memory	low
-rom_d13	rom_a2	Romania	division	Romanian infantry division	13th Infantry Division		44.947	26.036	60	1939-09-10	memory	low
-rom_d14	rom_a4	Romania	division	Romanian infantry division	14th Infantry Division		47.190	27.560	60	1939-09-10	memory	low
-rom_d15	rom_a3	Romania	division	Romanian infantry division	15th Infantry Division		47.050	28.860	60	1939-09-10	memory	low
-rom_d16	rom_a1	Romania	division	Romanian infantry division	16th Infantry Division		47.150	23.867	60	1939-09-10	memory	low
-rom_d17	rom_a1	Romania	division	Romanian infantry division	17th Infantry Division		47.050	21.920	60	1939-09-10	memory	low
-rom_d18	rom_a1	Romania	division	Romanian infantry division	18th Infantry Division		45.810	24.180	60	1939-09-10	memory	low
-rom_d19	rom_a1	Romania	division	Romanian infantry division	19th Infantry Division		44.646	22.666	60	1939-09-10	memory	low
-rom_d20	rom_a1	Romania	division	Romanian infantry division	20th Infantry Division		46.550	24.560	60	1939-09-10	memory	low
-rom_d21	rom_a3	Romania	division	Romanian infantry division	21st Infantry Division		45.456	28.046	60	1939-09-10	memory	low
-rom_mt1	rom_a1	Romania	brigade	Romanian mountain brigade	1st Mountain Brigade		45.350	25.550	75	1939-09-08	memory	low
-rom_mt2	rom_a1	Romania	brigade	Romanian mountain brigade	2nd Mountain Brigade		47.138	24.513	75	1939-09-08	memory	low
-rom_mt3	rom_a1	Romania	brigade	Romanian mountain brigade	3rd Mountain Brigade		45.410	22.220	75	1939-09-08	memory	low
-rom_mt4	rom_a4	Romania	brigade	Romanian mountain brigade	4th Mountain Brigade		47.850	25.917	75	1939-09-08	memory	low
-rom_cv1	rom_a1	Romania	brigade	Romanian cavalry brigade	1st Cavalry Brigade		46.170	21.320	75	1939-09-06	memory	low
-rom_cv5	rom_a4	Romania	brigade	Romanian cavalry brigade	5th Cavalry Brigade		47.760	27.920	75	1939-09-06	memory	low
-rom_cv6	rom_a4	Romania	brigade	Romanian cavalry brigade	6th Cavalry Brigade		47.130	27.650	75	1939-09-06	memory	low
-rom_cv7	rom_a3	Romania	brigade	Romanian cavalry brigade	7th Cavalry Brigade		46.830	29.450	75	1939-09-06	memory	low
-rom_cv8	rom_a2	Romania	brigade	Romanian cavalry brigade	8th Cavalry Brigade		44.350	26.020	75	1939-09-06	memory	low
-rom_cv9	rom_a2	Romania	brigade	Romanian cavalry brigade	9th Cavalry Brigade		44.230	28.550	75	1939-09-06	memory	low
+rom_c1	rom_a1	Romania	corps		I Corps		44.320	23.790			rra,memory	low
+rom_c2	rom_a2	Romania	corps		II Corps		44.420	26.110			rra,memory	low
+rom_c3	rom_a3	Romania	corps		III Corps		47.020	28.840			rra,memory	low
+rom_c4	rom_a4	Romania	corps		IV Corps		47.160	27.580			rra,memory	low
+rom_c5	rom_a2	Romania	corps		V Corps		45.648	25.607			rra,memory	low
+rom_c6	rom_a1	Romania	corps		VI Corps		46.760	23.600			rra,memory	low
+rom_c7	rom_a1	Romania	corps		VII Corps		45.790	24.150			rra,memory	low
+rom_dg	rom_gs	Romania	division	Romanian infantry division	Guard Division		44.470	26.050	60	1939-09-10	rra	medium
+rom_d1	rom_c7	Romania	division	Romanian infantry division	1st Infantry Division		45.759	21.223	60	1939-09-10	rra	medium
+rom_d2	rom_c1	Romania	division	Romanian infantry division	2nd Infantry Division		44.326	23.826	60	1939-09-10	rra	medium
+rom_d3	rom_c1	Romania	division	Romanian infantry division	3rd Infantry Division		44.856	24.876	60	1939-09-10	rra	medium
+rom_d4	rom_c2	Romania	division	Romanian infantry division	4th Infantry Division		44.390	26.170	60	1939-09-10	rra	medium
+rom_d5	rom_c5	Romania	division	Romanian infantry division	5th Infantry Division		45.157	26.807	60	1939-09-10	rra	medium
+rom_d6	rom_c5	Romania	division	Romanian infantry division	6th Infantry Division		45.697	27.187	60	1939-09-10	rra	medium
+rom_d7	rom_c4	Romania	division	Romanian infantry division	7th Infantry Division		46.921	26.926	60	1939-09-10	rra	medium
+rom_d8	rom_c4	Romania	division	Romanian infantry division	8th Infantry Division		48.270	25.950	60	1939-09-10	rra	medium
+rom_d9	rom_c2	Romania	division	Romanian infantry division	9th Infantry Division		44.203	28.610	60	1939-09-10	rra	medium
+rom_d10	rom_c2	Romania	division	Romanian infantry division	10th Infantry Division		45.280	27.950	60	1939-09-10	rra	medium
+rom_d11	rom_c1	Romania	division	Romanian infantry division	11th Infantry Division		44.435	24.371	60	1939-09-10	rra	medium
+rom_d12	rom_c3	Romania	division	Romanian infantry division	12th Infantry Division		45.350	28.830	60	1939-09-10	rra	medium
+rom_d13	rom_c5	Romania	division	Romanian infantry division	13th Infantry Division		44.947	26.036	60	1939-09-10	rra	medium
+rom_d14	rom_c4	Romania	division	Romanian infantry division	14th Infantry Division		47.190	27.560	60	1939-09-10	rra	medium
+rom_d15	rom_c3	Romania	division	Romanian infantry division	15th Infantry Division		47.050	28.860	60	1939-09-10	rra	medium
+rom_d16	rom_c6	Romania	division	Romanian infantry division	16th Infantry Division		47.350	22.333	60	1939-09-10	rra	medium
+rom_d17	rom_c6	Romania	division	Romanian infantry division	17th Infantry Division		47.230	22.800	60	1939-09-10	rra	medium
+rom_d18	rom_c7	Romania	division	Romanian infantry division	18th Infantry Division		45.810	24.180	60	1939-09-10	rra	medium
+rom_d19	rom_c7	Romania	division	Romanian infantry division	19th Infantry Division		44.646	22.666	60	1939-09-10	rra	medium
+rom_d20	rom_c6	Romania	division	Romanian infantry division	20th Infantry Division		47.640	23.490	60	1939-09-10	rra	medium
+rom_d21	rom_c3	Romania	division	Romanian infantry division	21st Infantry Division		45.456	28.046	60	1939-09-10	rra	medium
+rom_mt1	rom_a1	Romania	brigade	Romanian mountain brigade	1st Mountain Brigade		45.350	25.550	75	1939-09-08	rra	medium
+rom_mt2	rom_a1	Romania	brigade	Romanian mountain brigade	2nd Mountain Brigade		47.930	23.900	75	1939-09-08	rra	medium
+rom_mt3	rom_a1	Romania	brigade	Romanian mountain brigade	3rd Mountain Brigade		46.670	22.350	75	1939-09-08	rra	medium
+rom_mt4	rom_a4	Romania	brigade	Romanian mountain brigade	4th Mountain Brigade		47.670	23.600	75	1939-09-08	rra	medium
+rom_cv1	rom_a1	Romania	brigade	Romanian cavalry brigade	1st Cavalry Brigade		45.770	21.250	75	1939-09-06	rra,memory	low
+rom_cv5	rom_a4	Romania	brigade	Romanian cavalry brigade	5th Cavalry Brigade		47.760	27.920	75	1939-09-06	rra,memory	low
+rom_cv6	rom_a4	Romania	brigade	Romanian cavalry brigade	6th Cavalry Brigade		47.130	27.650	75	1939-09-06	rra,memory	low
+rom_cv7	rom_a3	Romania	brigade	Romanian cavalry brigade	7th Cavalry Brigade		44.160	28.620	75	1939-09-06	rra,memory	low
+rom_cv8	rom_a2	Romania	brigade	Romanian cavalry brigade	8th Cavalry Brigade		44.350	26.020	75	1939-09-06	rra,memory	low
+rom_cv9	rom_a2	Romania	brigade	Romanian cavalry brigade	9th Cavalry Brigade		43.570	27.830	75	1939-09-06	rra,memory	low
 hun_gs		Hungary	army_group		General Staff	Henrik Werth	47.502	19.081			niehorster	medium
-hun_c1	hun_gs	Hungary	corps		I Corps		47.510	19.030			niehorster	medium
+hun_c1	hun_gs	Hungary	corps		I Corps	Gusztáv Jány	47.510	19.030			niehorster	medium
 hun_c2	hun_gs	Hungary	corps		II Corps		47.195	18.408			niehorster	high
 hun_c3	hun_gs	Hungary	corps		III Corps		47.225	16.629			niehorster	high
 hun_c4	hun_gs	Hungary	corps		IV Corps		46.080	18.220			niehorster	high
@@ -762,30 +772,30 @@ hun_c6	hun_gs	Hungary	corps		VI Corps		47.530	21.630			niehorster	high
 hun_c7	hun_gs	Hungary	corps		VII Corps		48.100	20.780			niehorster	high
 hun_c8	hun_gs	Hungary	corps		VIII Corps	Ferenc Szombathelyi	48.730	21.250			niehorster,memory	high
 hun_cm	hun_gs	Hungary	corps		Mobile Corps		47.520	19.100			niehorster	medium
-hun_b1	hun_c1	Hungary	brigade	Hungarian infantry brigade	1st Infantry Brigade		47.460	19.000	50	1939-09-12	niehorster,memory	low
-hun_b2	hun_c1	Hungary	brigade	Hungarian infantry brigade	2nd Infantry Brigade		47.450	19.130	50	1939-09-12	niehorster,memory	low
-hun_b3	hun_c1	Hungary	brigade	Hungarian infantry brigade	3rd Infantry Brigade		47.784	19.133	50	1939-09-12	niehorster,memory	low
-hun_b4	hun_c2	Hungary	brigade	Hungarian infantry brigade	4th Infantry Brigade		47.700	17.630	50	1939-09-12	niehorster,memory	low
-hun_b5	hun_c2	Hungary	brigade	Hungarian infantry brigade	5th Infantry Brigade		47.170	18.380	50	1939-09-12	niehorster,memory	low
-hun_b6	hun_c2	Hungary	brigade	Hungarian infantry brigade	6th Infantry Brigade		47.740	18.120	50	1939-09-12	niehorster,memory	low
-hun_b7	hun_c3	Hungary	brigade	Hungarian infantry brigade	7th Infantry Brigade		47.685	16.590	50	1939-09-12	niehorster,memory	low
-hun_b8	hun_c3	Hungary	brigade	Hungarian infantry brigade	8th Infantry Brigade		47.250	16.600	50	1939-09-12	niehorster,memory	low
-hun_b9	hun_c3	Hungary	brigade	Hungarian infantry brigade	9th Infantry Brigade		46.453	16.991	50	1939-09-12	niehorster,memory	low
-hun_b10	hun_c4	Hungary	brigade	Hungarian infantry brigade	10th Infantry Brigade		46.367	17.800	50	1939-09-12	niehorster,memory	low
-hun_b11	hun_c4	Hungary	brigade	Hungarian infantry brigade	11th Infantry Brigade		46.100	18.200	50	1939-09-12	niehorster,memory	low
-hun_b12	hun_c4	Hungary	brigade	Hungarian infantry brigade	12th Infantry Brigade		46.344	18.713	50	1939-09-12	niehorster,memory	low
-hun_b13	hun_c5	Hungary	brigade	Hungarian infantry brigade	13th Infantry Brigade		46.900	19.700	50	1939-09-12	niehorster,memory	low
-hun_b14	hun_c5	Hungary	brigade	Hungarian infantry brigade	14th Infantry Brigade		46.280	20.120	50	1939-09-12	niehorster,memory	low
-hun_b15	hun_c5	Hungary	brigade	Hungarian infantry brigade	15th Infantry Brigade		46.434	19.485	50	1939-09-12	niehorster,memory	low
-hun_b16	hun_c6	Hungary	brigade	Hungarian infantry brigade	16th Infantry Brigade		46.672	21.101	50	1939-09-12	niehorster,memory	low
-hun_b17	hun_c6	Hungary	brigade	Hungarian infantry brigade	17th Infantry Brigade		47.550	21.600	50	1939-09-12	niehorster,memory	low
-hun_b18	hun_c6	Hungary	brigade	Hungarian infantry brigade	18th Infantry Brigade		47.965	21.719	50	1939-09-12	niehorster,memory	low
-hun_b19	hun_c7	Hungary	brigade	Hungarian infantry brigade	19th Infantry Brigade		48.080	20.750	50	1939-09-12	niehorster,memory	low
-hun_b20	hun_c7	Hungary	brigade	Hungarian infantry brigade	20th Infantry Brigade		47.895	20.383	50	1939-09-12	niehorster,memory	low
-hun_b21	hun_c7	Hungary	brigade	Hungarian infantry brigade	21st Infantry Brigade		48.330	19.670	50	1939-09-12	niehorster,memory	low
-hun_b22	hun_c8	Hungary	brigade	Hungarian infantry brigade	22nd Infantry Brigade		48.650	20.530	50	1939-09-12	niehorster,memory	low
-hun_b23	hun_c8	Hungary	brigade	Hungarian infantry brigade	23rd Infantry Brigade		48.690	21.230	50	1939-09-12	niehorster,memory	low
-hun_b24	hun_c8	Hungary	brigade	Hungarian infantry brigade	24th Infantry Brigade		48.630	22.250	50	1939-09-12	niehorster,memory	low
+hun_b1	hun_c1	Hungary	brigade	Hungarian infantry brigade	1st Infantry Brigade	József Makay	47.460	19.000	50	1939-09-12	ahf,niehorster,memory	low
+hun_b2	hun_c1	Hungary	brigade	Hungarian infantry brigade	2nd Infantry Brigade	László Horváth	47.450	19.130	50	1939-09-12	ahf,niehorster,memory	low
+hun_b3	hun_c1	Hungary	brigade	Hungarian infantry brigade	3rd Infantry Brigade	Géza Laktos	47.784	19.133	50	1939-09-12	ahf,niehorster,memory	low
+hun_b4	hun_c2	Hungary	brigade	Hungarian infantry brigade	4th Infantry Brigade	Dezső Thold	47.700	17.630	50	1939-09-12	ahf,niehorster,memory	low
+hun_b5	hun_c2	Hungary	brigade	Hungarian infantry brigade	5th Infantry Brigade	Gusztáv Hennyey	47.170	18.380	50	1939-09-12	ahf,niehorster,memory	low
+hun_b6	hun_c2	Hungary	brigade	Hungarian infantry brigade	6th Infantry Brigade	Ferenc Feketehalmy-Czeydner	47.740	18.120	50	1939-09-12	ahf,niehorster,memory	low
+hun_b7	hun_c3	Hungary	brigade	Hungarian infantry brigade	7th Infantry Brigade	Károly Zalay	47.685	16.590	50	1939-09-12	ahf,niehorster,memory	low
+hun_b8	hun_c3	Hungary	brigade	Hungarian infantry brigade	8th Infantry Brigade	Győző Weinmann	47.250	16.600	50	1939-09-12	ahf,niehorster,memory	low
+hun_b9	hun_c3	Hungary	brigade	Hungarian infantry brigade	9th Infantry Brigade	János Székely	46.453	16.991	50	1939-09-12	ahf,niehorster,memory	low
+hun_b10	hun_c4	Hungary	brigade	Hungarian infantry brigade	10th Infantry Brigade	Frigyes Gyimessy	46.367	17.800	50	1939-09-12	ahf,niehorster,memory	low
+hun_b11	hun_c4	Hungary	brigade	Hungarian infantry brigade	11th Infantry Brigade	János Dömötör	46.100	18.200	50	1939-09-12	ahf,niehorster,memory	low
+hun_b12	hun_c4	Hungary	brigade	Hungarian infantry brigade	12th Infantry Brigade	József Benke	46.344	18.713	50	1939-09-12	ahf,niehorster,memory	low
+hun_b13	hun_c5	Hungary	brigade	Hungarian infantry brigade	13th Infantry Brigade	Gyula Nagy	46.900	19.700	50	1939-09-12	ahf,niehorster,memory	low
+hun_b16	hun_c6	Hungary	brigade	Hungarian infantry brigade	16th Infantry Brigade	Alfréd Friedrich	46.672	21.101	50	1939-09-12	ahf,niehorster,memory	low
+hun_b17	hun_c6	Hungary	brigade	Hungarian infantry brigade	17th Infantry Brigade	Szilárd Bakay	47.550	21.600	50	1939-09-12	ahf,niehorster,memory	low
+hun_b18	hun_c6	Hungary	brigade	Hungarian infantry brigade	18th Infantry Brigade	Károly Olgyay	47.965	21.719	50	1939-09-12	ahf,niehorster,memory	low
+hun_b20	hun_c7	Hungary	brigade	Hungarian infantry brigade	20th Infantry Brigade	Ödön Domaniczky	47.895	20.383	50	1939-09-12	ahf,niehorster,memory	low
+hun_b21	hun_c7	Hungary	brigade	Hungarian infantry brigade	21st Infantry Brigade	Jenő Röder	48.330	19.670	50	1939-09-12	ahf,niehorster,memory	low
+hun_b22	hun_c8	Hungary	brigade	Hungarian infantry brigade	22nd Infantry Brigade	Sándor Eötvös	48.650	20.530	50	1939-09-12	ahf,niehorster,memory	low
+hun_b23	hun_c8	Hungary	brigade	Hungarian infantry brigade	23rd Infantry Brigade		48.690	21.230	50	1939-09-12	ahf,niehorster,memory	low
+hun_b24	hun_c8	Hungary	brigade	Hungarian infantry brigade	24th Infantry Brigade		48.630	22.250	50	1939-09-12	ahf,niehorster,memory	low
+hun_b14	hun_c5	Hungary	brigade	Hungarian infantry brigade	14th Infantry Brigade	Marcell Stomm	46.280	20.120	50	1939-09-12	ahf,enwiki,niehorster	medium
+hun_b15	hun_c5	Hungary	brigade	Hungarian infantry brigade	15th Infantry Brigade	Lajos Veress	46.434	19.485	50	1939-09-12	ahf,enwiki,niehorster	medium
+hun_b19	hun_c7	Hungary	brigade	Hungarian infantry brigade	19th Infantry Brigade	József Csatáry	48.080	20.750	50	1939-09-12	ahf,enwiki,niehorster	medium
 hun_mt1	hun_c8	Hungary	brigade	Hungarian mountain brigade	1st Mountain Brigade		48.180	23.290	70	1939-09-08	niehorster,memory	low
 hun_bg8	hun_c8	Hungary	brigade	Hungarian mountain brigade	8th Border Guard Brigade		48.442	22.718	70	1939-09-08	niehorster,memory	low
 hun_m1	hun_cm	Hungary	brigade	Hungarian motorised brigade	1st Motorised Brigade		47.500	19.170	70	1939-09-05	niehorster,memory	low

@@ -661,7 +661,7 @@ ita_d1	1ª Divisione fanteria da montagna "Superga"	Torino
 ita_d2	2ª Divisione "Sforzesca"	Novara	
 ita_d3	3ª Divisione "Ravenna"	Alessandria	
 ita_d4	4ª Divisione "Livorno"	Cuneo	
-ita_d5	5ª Divisione "Cosseria"	Imperia	
+ita_d5	5ª Divisione "Cosseria"	Imperia	its artillery regiment was formed on 3 September 1939
 ita_d6	6ª Divisione "Cuneo"	Milano	
 ita_d7	7ª Divisione "Lupi di Toscana"	Brescia	
 ita_d9	9ª Divisione autotrasportabile "Pasubio"	Verona	
@@ -670,42 +670,45 @@ ita_d11	11ª Divisione "Brennero"	Bolzano
 ita_d12	12ª Divisione "Sassari"	Trieste	
 ita_d13	13ª Divisione "Re"	Udine	
 ita_d14	14ª Divisione "Isonzo"	Gorizia	
-ita_d15	15ª Divisione "Bergamo"	Fiume	
+ita_d15	15ª Divisione "Bergamo"	Abbazia	
 ita_d16	16ª Divisione "Pistoia"	Bologna	
 ita_d18	18ª Divisione "Messina"	Ancona	
-ita_d20	20ª Divisione "Friuli"	Livorno	
+ita_d20	20ª Divisione "Friuli"	Livorno	activated 24 August 1939 by splitting the 20th Division
 ita_d21	21ª Divisione "Granatieri di Sardegna"	Roma	
 ita_d22	22ª Divisione "Cacciatori delle Alpi"	Perugia	
 ita_d24	24ª Divisione "Pinerolo"	Chieti	
+ita_d17	17ª Divisione autotrasportabile "Pavia"	Ravenna	to Sabratha in Libya during September 1939, off the map
+ita_d25	25ª Divisione "Bologna"	Napoli	to Tripolitania after the outbreak of war, off the map
+ita_d55	55ª Divisione "Savona"	Salerno	to Aziziya in Libya in September 1939, off the map
 ita_d26	26ª Divisione "Assietta"	Asti	
 ita_d28	28ª Divisione "Aosta"	Palermo	
 ita_d29	29ª Divisione "Piemonte"	Messina	
 ita_d30	30ª Divisione "Sabauda"	Cagliari	
 ita_d31	31ª Divisione "Calabria"	Sassari	
-ita_d32	32ª Divisione "Marche"	Treviso	
-ita_d33	33ª Divisione "Acqui"	Merano	
-ita_d36	36ª Divisione "Forlì"	Savigliano	
+ita_d32	32ª Divisione "Marche"	Conegliano	
+ita_d33	33ª Divisione "Acqui"	Merano	activated in August 1939
+ita_d36	36ª Divisione "Forlì"	Saluzzo	
 ita_d37	37ª Divisione "Modena"	Savona	
-ita_d38	38ª Divisione "Puglie"	Mantova	
-ita_d41	41ª Divisione "Firenze"	Firenze	
-ita_d44	44ª Divisione "Cremona"	La Spezia	
-ita_d47	47ª Divisione "Bari"	Bari	
-ita_d48	48ª Divisione "Taro"	Piacenza	
-ita_d49	49ª Divisione "Parma"	Macerata	
-ita_d51	51ª Divisione "Siena"	Napoli	
+ita_d38	38ª Divisione "Puglie"	Conegliano	
+ita_d41	41ª Divisione "Firenze"	Firenze	activated 15 September 1939
+ita_d44	44ª Divisione "Cremona"	Pisa	activated 24 August 1939 by splitting the 20th Division
+ita_d47	47ª Divisione "Bari"	Bari	activated 15 September 1939
+ita_d48	48ª Divisione "Taro"	Catanzaro	activated 12 September 1939 in the barracks of the Brescia; to Sardinia in October
+ita_d49	49ª Divisione "Parma"	Macerata	activated 12 September 1939
+ita_d51	51ª Divisione "Siena"	Napoli	activated 15 September 1939
 ita_d52	52ª Divisione autotrasportabile "Torino"	Civitavecchia	
-ita_d53	53ª Divisione "Arezzo"	Arezzo	
+ita_d53	53ª Divisione "Arezzo"	Scutari	raised at Macerata on 24 May 1939, in northern Albania since June
 ita_d54	54ª Divisione "Napoli"	Caltanissetta	
 ita_d56	56ª Divisione "Casale"	Forlì	
 ita_d57	57ª Divisione "Lombardia"	Pola	
-ita_d58	58ª Divisione "Legnano"	Milano	
-ita_d59	59ª Divisione "Cagliari"	Pavia	
-ita_d19	19ª Divisione "Venezia"	Tirana	Elbasan; from Florence
-ita_d23	23ª Divisione "Ferrara"	Tirana	Argirocastro
+ita_d58	58ª Divisione "Legnano"	Legnano	
+ita_d59	59ª Divisione "Cagliari"	Vercelli	
+ita_d19	19ª Divisione "Venezia"	Elbasan	from Florence; in Albania since April 1939
+ita_d23	23ª Divisione "Ferrara"	Argirocastro	from Bari; in Albania since April 1939
 ita_d50	50ª Divisione "Regina"	Rodi	
 ita_al1	1ª Divisione alpina "Taurinense"	Torino	
 ita_al2	2ª Divisione alpina "Tridentina"	Merano	
-ita_al3	3ª Divisione alpina "Julia"	Coritza	
+ita_al3	3ª Divisione alpina "Julia"	Kukës	in Albania since April 1939
 ita_al4	4ª Divisione alpina "Cuneense"	Cuneo	
 ita_al5	5ª Divisione alpina "Pusteria"	Brunico	formed at the end of 1939
 ita_ce1	1ª Divisione celere "Eugenio di Savoia"	Udine	
@@ -713,45 +716,52 @@ ita_ce2	2ª Divisione celere "Emanuele Filiberto Testa di Ferro"	Ferrara
 ita_ce3	3ª Divisione celere "Principe Amedeo Duca d'Aosta"	Milano	
 ita_m101	101ª Divisione motorizzata "Trieste"	Piacenza	
 ita_m102	102ª Divisione motorizzata "Trento"	Trento	
-ita_ar131	131ª Divisione corazzata "Centauro"	Tirana	
+ita_ar131	131ª Divisione corazzata "Centauro"	Tirana	from Siena; at Tirana since the summer of 1939
 ita_ar132	132ª Divisione corazzata "Ariete"	Verona	
 rom_gs	Marele Stat Major	Bucharest	
-rom_a1	Armata 1	Sibiu	
+rom_a1	Armata 1	Cluj-Napoca	
 rom_a2	Armata a 2-a	Brăila	
 rom_a3	Armata a 3-a	Chișinău	
 rom_a4	Armata a 4-a	Iași	
+rom_c1	Corpul 1 Armată	Craiova	
+rom_c2	Corpul 2 Armată	Bucharest	
+rom_c3	Corpul 3 Armată	Chișinău	
+rom_c4	Corpul 4 Armată	Iași	
+rom_c5	Corpul 5 Armată	Brașov	
+rom_c6	Corpul 6 Armată	Cluj	
+rom_c7	Corpul 7 Armată	Sibiu	
 rom_dg	Divizia de Gardă	Bucharest	
-rom_d1	Divizia 1 Infanterie	Timișoara	
+rom_d1	Divizia 1 Infanterie	Timișoara	assigned to VII Corps by 23 September
 rom_d2	Divizia 2 Infanterie	Craiova	
 rom_d3	Divizia 3 Infanterie	Pitești	
-rom_d4	Divizia 4 Infanterie	Bucharest	
+rom_d4	Divizia 4 Infanterie	Bucharest	partly mobilised on 27 August; on the Danube line in the south from 10 September
 rom_d5	Divizia 5 Infanterie	Buzău	
-rom_d6	Divizia 6 Infanterie	Focșani	
+rom_d6	Divizia 6 Infanterie	Focșani	at Bacău in 1938, the mobilisation of March 1939 was in the garrisons
 rom_d7	Divizia 7 Infanterie	Roman	
 rom_d8	Divizia 8 Infanterie	Cernăuți	
 rom_d9	Divizia 9 Infanterie	Constanța	
 rom_d10	Divizia 10 Infanterie	Brăila	
 rom_d11	Divizia 11 Infanterie	Slatina	
 rom_d12	Divizia 12 Infanterie	Ismail	
-rom_d13	Divizia 13 Infanterie	Ploiești	
+rom_d13	Divizia 13 Infanterie	Ploiești	ordered on 6 September to the area north of Zalău, under I Corps from 12 September
 rom_d14	Divizia 14 Infanterie	Iași	
 rom_d15	Divizia 15 Infanterie	Chișinău	
-rom_d16	Divizia 16 Infanterie	Dej	
-rom_d17	Divizia 17 Infanterie	Oradea	
+rom_d16	Divizia 16 Infanterie	Marghita	garrisons Dej, Cluj and Satu Mare; in the first line Marghita - Satu Mare since March
+rom_d17	Divizia 17 Infanterie	Șimleu Silvaniei	garrisons Oradea and Cluj; second line of VII Corps, Șimleu Silvaniei - Sărmășag
 rom_d18	Divizia 18 Infanterie	Sibiu	
 rom_d19	Divizia 19 Infanterie	Drobeta-Turnu Severin	
-rom_d20	Divizia 20 Infanterie	Târgu Mureș	
+rom_d20	Divizia 20 Infanterie	Tăuții de Jos	garrison Târgu Mureș; security line Cicârlău - Baia Mare since 15 March
 rom_d21	Divizia 21 Infanterie	Galați	
 rom_mt1	Brigada 1 Mixtă Munte	Sinaia	
-rom_mt2	Brigada 2 Mixtă Munte	Bistrița	
-rom_mt3	Brigada 3 Mixtă Munte	Caransebeș	
-rom_mt4	Brigada 4 Mixtă Munte	Rădăuți	
-rom_cv1	Brigada 1 Cavalerie	Arad	
+rom_mt2	Brigada 2 Mixtă Munte	Sighetu Marmației	holds the frontier Halmeu - Sighet since 25 March
+rom_mt3	Brigada 3 Mixtă Munte	Beiuș	Beiuș or Brad
+rom_mt4	Brigada 4 Mixtă Munte	Baia Mare	moved to the springs of the Suceava, Bucovina, in September
+rom_cv1	Brigada 1 Cavalerie	Timișoara	headquarters Timișoara from March 1939; brigade was the 1st Cavalry Division before 1940
 rom_cv5	Brigada 5 Cavalerie	Bălți	
 rom_cv6	Brigada 6 Cavalerie	Iași	
-rom_cv7	Brigada 7 Cavalerie	Bender	
+rom_cv7	Brigada 7 Cavalerie	Constanța	headquarters Constanța 1939 to 1940
 rom_cv8	Brigada 8 Cavalerie	Bucharest	
-rom_cv9	Brigada 9 Cavalerie	Constanța	
+rom_cv9	Brigada 9 Cavalerie	Bazargic	
 hun_gs	Honvéd Vezérkar	Budapest	
 hun_c1	I. hadtest	Budapest	
 hun_c2	II. hadtest	Székesfehérvár	
@@ -762,30 +772,30 @@ hun_c6	VI. hadtest	Debrecen
 hun_c7	VII. hadtest	Miskolc	
 hun_c8	VIII. hadtest	Kassa	
 hun_cm	Gyorshadtest	Budapest	
-hun_b1	1. gyalogdandár	Budapest	corps from Niehorster's chart of 1941; town ours
-hun_b2	2. gyalogdandár	Budapest	corps from Niehorster's chart of 1941; town ours
-hun_b3	3. gyalogdandár	Vác	corps from Niehorster's chart of 1941; town ours
-hun_b4	4. gyalogdandár	Győr	corps from Niehorster's chart of 1941; town ours
-hun_b5	5. gyalogdandár	Székesfehérvár	corps from Niehorster's chart of 1941; town ours
-hun_b6	6. gyalogdandár	Komárom	corps from Niehorster's chart of 1941; town ours
-hun_b7	7. gyalogdandár	Sopron	corps from Niehorster's chart of 1941; town ours
-hun_b8	8. gyalogdandár	Szombathely	corps from Niehorster's chart of 1941; town ours
-hun_b9	9. gyalogdandár	Nagykanizsa	corps from Niehorster's chart of 1941; town ours
-hun_b10	10. gyalogdandár	Kaposvár	corps from Niehorster's chart of 1941; town ours
-hun_b11	11. gyalogdandár	Pécs	corps from Niehorster's chart of 1941; town ours
-hun_b12	12. gyalogdandár	Szekszárd	corps from Niehorster's chart of 1941; town ours
-hun_b13	13. gyalogdandár	Kecskemét	corps from Niehorster's chart of 1941; town ours
-hun_b14	14. gyalogdandár	Szeged	corps from Niehorster's chart of 1941; town ours
-hun_b15	15. gyalogdandár	Kiskunhalas	corps from Niehorster's chart of 1941; town ours
-hun_b16	16. gyalogdandár	Békéscsaba	corps from Niehorster's chart of 1941; town ours
-hun_b17	17. gyalogdandár	Debrecen	corps from Niehorster's chart of 1941; town ours
-hun_b18	18. gyalogdandár	Nyíregyháza	corps from Niehorster's chart of 1941; town ours
-hun_b19	19. gyalogdandár	Miskolc	corps from Niehorster's chart of 1941; town ours
-hun_b20	20. gyalogdandár	Eger	corps from Niehorster's chart of 1941; town ours
-hun_b21	21. gyalogdandár	Losonc	corps from Niehorster's chart of 1941; town ours
-hun_b22	22. gyalogdandár	Rozsnyó	corps from Niehorster's chart of 1941; town ours
-hun_b23	23. gyalogdandár	Kassa	corps from Niehorster's chart of 1941; town ours
-hun_b24	24. gyalogdandár	Ungvár	corps from Niehorster's chart of 1941; town ours
+hun_b1	1. gyalogdandár	Budapest	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b2	2. gyalogdandár	Budapest	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b3	3. gyalogdandár	Vác	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b4	4. gyalogdandár	Győr	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b5	5. gyalogdandár	Székesfehérvár	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b6	6. gyalogdandár	Komárom	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b7	7. gyalogdandár	Sopron	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b8	8. gyalogdandár	Szombathely	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b9	9. gyalogdandár	Nagykanizsa	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b10	10. gyalogdandár	Kaposvár	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b11	11. gyalogdandár	Pécs	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b12	12. gyalogdandár	Szekszárd	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b13	13. gyalogdandár	Kecskemét	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b16	16. gyalogdandár	Békéscsaba	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b17	17. gyalogdandár	Debrecen	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b18	18. gyalogdandár	Nyíregyháza	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b20	20. gyalogdandár	Eger	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b21	21. gyalogdandár	Losonc	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b22	22. gyalogdandár	Rozsnyó	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b23	23. gyalogdandár	Kassa	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b24	24. gyalogdandár	Ungvár	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b14	14. gyalogdandár	Szeged	formed 23 January 1939
+hun_b15	15. gyalogdandár	Kiskunhalas	formed 23 January 1939
+hun_b19	19. gyalogdandár	Miskolc	formed 23 January 1939
 hun_mt1	1. hegyidandár	Huszt	Carpathian border
 hun_bg8	8. határvadász dandár	Munkács	Carpathian border
 hun_m1	1. gépkocsizó dandár	Budapest	

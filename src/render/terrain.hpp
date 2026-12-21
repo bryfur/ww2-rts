@@ -30,6 +30,8 @@ public:
     // Its own pass, before the main one, and the land itself inside the main pass. `more` adds to the same pass.
     void shadows(const std::function<void()>& more = {});
     void draw(const std::function<void()>& more = {});
+    // New owners for a rectangle of the kilometre grid, rows from the south. Call between frames' passes, as in Layer::update.
+    void own(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint8_t* cells);
     VkDescriptorSetLayout setLayout() const { return setLayout_; }     // binding 6 is the shadow map
     VkDescriptorSet set() const { return set_; }
     float groundAt(double x, double y) const;       // metres, from the finest tile loaded there

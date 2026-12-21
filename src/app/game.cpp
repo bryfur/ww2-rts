@@ -35,7 +35,7 @@ bool View::pick(float sx, float sy, double& x, double& y) const {
     return false;
 }
 
-double Game::minutes() const { return now_ ? before_->tick + fraction_ * (now_->tick - before_->tick) : 5 * 60; }
+double Game::minutes() const { return now_ ? before_->tick + fraction_ * (now_->tick - before_->tick) : clock_; }
 
 bool Game::adopt(int hq, size_t option) {
     if (!now_ || hq < 0 || size_t(hq) >= now_->headquarters.size() || option >= now_->headquarters[size_t(hq)].options.size() || now_->headquarters[size_t(hq)].side != player) return false;
@@ -115,7 +115,8 @@ bool Game::plan(int battalion, std::vector<sim::Task> p, std::vector<sim::Cue> c
     return true;
 }
 void Game::advance(double real) {
-    if (!now_ || paused) return;
+    if (paused) return;
+    if (!now_) { clock_ += real * speed; return; }
     fraction_ += real * speed;
     auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(8);       // the clock slows before the picture does
     while (fraction_ >= 1) {

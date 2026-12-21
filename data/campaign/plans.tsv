@@ -1,0 +1,43 @@
+# What each army sets out to do. An intention, not a script: headquarters choose their own plans every few hours and may leave these.
+# hq: part of its name, alternatives between |. A corps with a line of its own follows it, the others follow their army.
+# stance: attack, hold, demonstrate (only where the enemy is weak, and not far).
+# legs: places to take in order, "Name lon lat"; for a holding army, lines to fall back to, "Name lon lat lon lat". Between ;.
+nation	hq	stance	legs	intention	source
+Germany	4th Army|4. Armee	attack	Lower Vistula 18.60 53.40; Torun 18.60 53.02; Wloclawek 19.07 52.66; Modlin 20.55 52.50	Cut the Corridor, join hands with East Prussia, go on beyond the Vistula	Fall Weiss, OKH deployment directive of 15 June 1939; as told in Kennedy, The German Campaign in Poland (US Army pamphlet 20-255)
+Germany	XIX	attack	Vistula at Graudenz 18.72 53.55; Wizna 22.35 53.20; Bielsk Podlaski 23.20 52.77; Brzesc 23.65 52.10	Guderian: through the Corridor, then on the outer wing east of Warsaw	Fall Weiss, OKH deployment directive of 15 June 1939; as told in Kennedy, The German Campaign in Poland (US Army pamphlet 20-255)
+Germany	3rd Army|3. Armee	attack	Mlawa 20.40 53.10; Pultusk 21.10 52.72; Wyszkow 21.46 52.60; Siedlce 22.27 52.17; Garwolin 21.62 51.90	From East Prussia over Narew and Bug, round Warsaw from the east	Fall Weiss, OKH deployment directive of 15 June 1939; as told in Kennedy, The German Campaign in Poland (US Army pamphlet 20-255)
+Germany	8th Army|8. Armee	attack	Sieradz 18.73 51.60; Lodz 19.46 51.76; Skierniewice 20.15 51.96; Warszawa 21.01 52.23	Covers the left flank of 10th Army	Fall Weiss, OKH deployment directive of 15 June 1939; as told in Kennedy, The German Campaign in Poland (US Army pamphlet 20-255)
+Germany	10th Army|10. Armee	attack	Radomsko 19.45 51.07; Piotrkow 19.70 51.40; Rawa Mazowiecka 20.25 51.76; Warszawa 21.01 52.23	The main effort: straight for Warsaw	Fall Weiss, OKH deployment directive of 15 June 1939; as told in Kennedy, The German Campaign in Poland (US Army pamphlet 20-255)
+Germany	XVI	attack	Radomsko 19.45 51.07; Piotrkow 19.70 51.40; Rawa Mazowiecka 20.25 51.76; Warszawa 21.01 52.23	Hoepner: spearhead of 10th Army	Fall Weiss, OKH deployment directive of 15 June 1939; as told in Kennedy, The German Campaign in Poland (US Army pamphlet 20-255)
+Germany	XV	attack	Koniecpol 19.70 50.77; Kielce 20.63 50.87; Radom 21.15 51.40; Deblin 21.80 51.56	Hoth: right of the main effort, to the Vistula crossings	Fall Weiss, OKH deployment directive of 15 June 1939; as told in Kennedy, The German Campaign in Poland (US Army pamphlet 20-255)
+Germany	XIV	attack	Radomsko 19.45 51.07; Przedborz 19.88 51.09; Radom 21.15 51.40; Deblin 21.80 51.56	Wietersheim: behind and between the two spearheads	Fall Weiss, OKH deployment directive of 15 June 1939; as told in Kennedy, The German Campaign in Poland (US Army pamphlet 20-255)
+Germany	14th Army|14. Armee	attack	Krakow 19.95 50.06; Tarnow 20.99 50.01; Rzeszow 22.00 50.04; Przemysl 22.77 49.78; Lwow 24.03 49.84	Upper Silesia and Cracow, then east to the San	Fall Weiss, OKH deployment directive of 15 June 1939; as told in Kennedy, The German Campaign in Poland (US Army pamphlet 20-255)
+Germany	XXII	attack	Nowy Targ 20.03 49.48; Nowy Sacz 20.69 49.62; Jaroslaw 22.68 50.02; Rawa Ruska 23.62 50.23; Chelm 23.47 51.13	Kleist: from Slovakia, the outer wing towards the Bug	Fall Weiss, OKH deployment directive of 15 June 1939; as told in Kennedy, The German Campaign in Poland (US Army pamphlet 20-255)
+Germany	VIII	attack	Katowice 19.00 50.26; Krakow 19.95 50.06; Sandomierz 21.75 50.68; Krasnik 22.22 50.92	Busch: the Silesian works, then along the Vistula	Fall Weiss, OKH deployment directive of 15 June 1939; as told in Kennedy, The German Campaign in Poland (US Army pamphlet 20-255)
+Germany	1st Army|1. Armee	hold		Westwall	Kennedy, as above
+Germany	5th Army|5. Armee	hold		Westwall	Kennedy
+Germany	7th Army|7. Armee	hold		Upper Rhine	Kennedy
+Germany	Detachment A|Abteilung A	hold		Dutch and Belgian border	Kennedy
+Slovakia	Bernol	attack	Sanok 22.20 49.56	Follows 14th Army through the passes	Bernolak field army; route simplified
+Poland	Pomorze|Pomerania|Pomeranian	hold	Torun-Wloclawek 18.45 53.10 19.10 52.66; Bzura mouth 19.30 52.45 20.10 52.40; Warsaw 20.80 52.35 21.10 52.05	Hold the Corridor only for show, then back along the Vistula	Plan Zachod, as told in Kennedy (US Army pamphlet 20-255) and Zaloga & Madej, The Polish Campaign 1939
+Poland	Modlin	hold	Modlin-Pultusk 20.62 52.50 21.12 52.75; Lower Bug 21.40 52.58 22.20 52.55; Lublin 22.10 51.60 22.90 51.30	Cover Warsaw from the north on the Mlawa works, then on Vistula and Narew	Plan Zachod, as told in Kennedy (US Army pamphlet 20-255) and Zaloga & Madej, The Polish Campaign 1939
+Poland	Narew	hold	Narew 21.60 53.02 22.60 53.18; Middle Bug 22.30 52.60 23.30 52.35; Chelm 23.20 51.40 23.70 50.90	Hold Narew and Biebrza	Plan Zachod, as told in Kennedy (US Army pamphlet 20-255) and Zaloga & Madej, The Polish Campaign 1939
+Poland	Wyszk	hold	Lower Bug 21.30 52.60 22.00 52.62; Lublin 22.10 51.60 22.90 51.30	Reserve behind Modlin and Narew	Plan Zachod, as told in Kennedy (US Army pamphlet 20-255) and Zaloga & Madej, The Polish Campaign 1939
+Poland	Poznan	hold	Warta bend 18.00 52.25 18.70 52.30; Bzura 19.15 52.08 19.95 52.12; Vistula below Warsaw 21.05 52.15 21.35 51.85	Give ground slowly, keep in line with its neighbours	Plan Zachod, as told in Kennedy (US Army pamphlet 20-255) and Zaloga & Madej, The Polish Campaign 1939
+Poland	Lodz	hold	Warta and Widawka 18.70 51.72 19.20 51.32; Skierniewice 19.60 51.85 20.20 51.70; Vistula at Gora Kalwaria 21.15 51.98 21.60 51.65	The most exposed army: hold the main position long enough for the reserve to gather	Plan Zachod, as told in Kennedy (US Army pamphlet 20-255) and Zaloga & Madej, The Polish Campaign 1939
+Poland	Prusy	hold	Piotrkow-Kielce 19.80 51.40 20.55 50.95; Vistula at Deblin 21.80 51.60 21.75 50.90; Lublin 22.20 51.30 22.60 50.80	The reserve army: counter-attack into the German main effort	Plan Zachod, as told in Kennedy (US Army pamphlet 20-255) and Zaloga & Madej, The Polish Campaign 1939
+Poland	Krakow	hold	Nida and Dunajec 20.55 50.45 20.80 49.75; Wisloka and San 21.75 50.55 22.30 49.85; Dniestr 23.20 49.80 24.20 49.35	The hinge of the whole front	Plan Zachod, as told in Kennedy (US Army pamphlet 20-255) and Zaloga & Madej, The Polish Campaign 1939
+Poland	Karpaty|Carpathian	hold	Passes 20.70 49.52 21.90 49.50; San 22.30 50.00 22.50 49.50; Dniestr 23.30 49.55 24.70 49.10	Guard the Carpathian passes	Plan Zachod, as told in Kennedy (US Army pamphlet 20-255) and Zaloga & Madej, The Polish Campaign 1939
+Poland	Lublin|Warsaw|Warszawa	hold		Hold where they stand	Plan Zachod, as told in Kennedy (US Army pamphlet 20-255) and Zaloga & Madej, The Polish Campaign 1939
+France	4th Army|4e Armee	demonstrate	Saarbruecken 7.00 49.23; Zweibruecken 7.36 49.25	The Saar offensive promised to Poland	Saar Offensive, 7-16 September 1939
+France	3rd Army|3e Armee	demonstrate	Merzig 6.64 49.44	The Saar offensive promised to Poland	as above
+France	5th Army|2nd Army|1st Army|8th Army|6th Army|7th Army|9th Army|10th Army	hold		Border and Maginot Line	
+United Kingdom	Expeditionary	hold		French-Belgian border	
+Soviet Union	3rd Army	attack	Glebokie 27.70 55.14; Swieciany 26.15 55.13; Wilno 25.28 54.69		Orders of 14 September 1939 to the two fronts, as told in Zaloga & Madej
+Soviet Union	11th Army	attack	Molodeczno 26.85 54.31; Wilno 25.28 54.69; Grodno 23.83 53.68		
+Soviet Union	Mechanised|Mechanized|Dzerzhinsk	attack	Baranowicze 26.02 53.13; Wolkowysk 24.45 53.16; Bialystok 23.16 53.13		
+Soviet Union	10th Army	attack	Nowogrodek 25.83 53.60; Lida 25.30 53.89; Wolkowysk 24.45 53.16		
+Soviet Union	4th Army	attack	Baranowicze 26.02 53.13; Kobryn 24.36 52.21; Brzesc 23.70 52.10		
+Soviet Union	5th Army|Shepetovka	attack	Rowne 26.25 50.62; Luck 25.33 50.75; Kowel 24.71 51.22; Chelm 23.75 51.13		
+Soviet Union	6th Army|Volochysk|Volochisk	attack	Tarnopol 25.60 49.55; Zloczow 24.90 49.81; Lwow 24.03 49.84		
+Soviet Union	12th Army|Kamenets	attack	Czortkow 25.80 49.02; Stanislawow 24.71 48.92; Stryj 23.85 49.26	Shut the Romanian border	

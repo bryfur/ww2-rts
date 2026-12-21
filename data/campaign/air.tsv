@@ -1,0 +1,35 @@
+# Air forces on 1 September 1939 as groups of squadrons, for missions by zone. Totals follow the usual published figures (Germany about 1,900 aircraft against Poland,
+# Poland about 400 combat aircraft); the split into groups, the airfields and quality (100 is a German crew of 1939 in a modern machine) are ours.
+nation	name	role	planes	quality	reach_km	lon	lat
+Germany	Luftflotte 1, fighters	fighter	120	100	300	17.0	53.6
+Germany	Luftflotte 1, East Prussia fighters	fighter	40	100	300	20.8	54.0
+Germany	Luftflotte 1, bombers	bomber	280	100	600	16.0	53.6
+Germany	Luftflotte 1, East Prussia bombers	bomber	160	100	600	20.6	54.4
+Germany	Luftflotte 1, dive bombers	dive	120	100	300	17.2	53.6
+Germany	Luftflotte 1, reconnaissance	recon	90	100	400	17.0	53.7
+Germany	Luftflotte 4, fighters	fighter	130	100	300	17.9	50.8
+Germany	Luftflotte 4, bombers	bomber	320	100	600	17.0	50.9
+Germany	Luftflotte 4, dive bombers	dive	200	100	300	18.2	50.8
+Germany	Fliegerfuehrer z.b.V. (ground attack)	dive	150	100	300	18.4	50.9
+Germany	Luftflotte 4, reconnaissance	recon	110	100	400	17.9	50.6
+Germany	Luftflotte 2, fighters	fighter	270	100	300	7.5	51.6
+Germany	Luftflotte 2, bombers	bomber	280	100	600	8.5	52.2
+Germany	Luftflotte 3, fighters	fighter	240	100	300	8.3	49.3
+Germany	Luftflotte 3, bombers	bomber	200	100	600	10.5	49.0
+Germany	Luftflotte 3, reconnaissance	recon	60	100	400	8.5	49.5
+Poland	Pursuit Brigade	fighter	54	75	250	21.0	52.3
+Poland	Bomber Brigade	bomber	86	70	450	22.0	51.9
+Poland	Army aviation, north	fighter	52	70	250	18.8	52.8
+Poland	Army aviation, south	fighter	60	70	250	19.7	50.6
+Poland	Army reconnaissance	recon	140	60	250	20.2	51.8
+France	Fighter groups, east	fighter	330	75	300	6.0	48.8
+France	Fighter groups, north	fighter	130	75	300	3.0	49.8
+France	Bomber groups	bomber	180	45	400	4.5	48.5
+France	Reconnaissance groups	recon	150	55	350	5.5	48.7
+United Kingdom	Advanced Air Striking Force	bomber	160	50	400	4.2	49.3
+United Kingdom	Fighter Command	fighter	500	90	300	0.0	51.5
+United Kingdom	Bomber Command	bomber	350	70	900	-0.2	52.5
+Soviet Union	Belorussian Front aviation, fighters	fighter	450	55	300	27.6	53.8
+Soviet Union	Belorussian Front aviation, bombers	bomber	300	55	450	28.0	53.9
+Soviet Union	Ukrainian Front aviation, fighters	fighter	400	55	300	27.0	49.6
+Soviet Union	Ukrainian Front aviation, bombers	bomber	300	55	450	27.6	49.8

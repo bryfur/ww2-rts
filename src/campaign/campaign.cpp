@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
-#include <cstdio>
 
 namespace campaign {
 
@@ -18,13 +17,16 @@ int Campaign::draw(float e, int who, int purpose, int k) const {        // round
     return int(f) + (unit(who, purpose, k) < e - f);
 }
 
-const char* Campaign::date(char* out) const {
-    static const char* names[] = {"September", "October", "November", "December", "January", "February", "March", "April", "May", "June", "July", "August"};
-    static const int days[] = {30, 31, 30, 31, 31, 29, 31, 30, 31, 30, 31, 31};       // 1939-40; good for a year
-    int d = hour / 24, m = 0;
-    while (m < 11 && d >= days[m]) d -= days[m++];
-    std::snprintf(out, 32, "%d %s %d", d + 1, names[m], m < 4 ? 1939 : 1940);
-    return out;
+std::string dateOf(int day) {
+    static const char* names[] = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
+    static const int days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    int m = 8, y = 1939;
+    for (;;) {
+        int n = days[m] + (m == 1 && y % 4 == 0);
+        if (day < n) return std::to_string(day + 1) + " " + names[m] + " " + std::to_string(y);
+        day -= n;
+        if (++m == 12) m = 0, ++y;
+    }
 }
 
 void Campaign::begin() {

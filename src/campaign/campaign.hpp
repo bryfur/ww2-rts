@@ -202,7 +202,6 @@ public:
     int side(uint8_t n) const { return side_.empty() ? -1 : side_[n]; }
     int harried(int cell, uint8_t nation) const;                // per cent slower for the enemy's aircraft, by day
     bool night() const { int h = hour % 24; return h < 5 || h >= 20; }
-    const char* date(char* out32) const;                        // "8 September 1939"
 
 private:
     // campaign.cpp
@@ -267,6 +266,8 @@ private:
     uint64_t against_[kSides] = {};                             // countries each side fights
     template <class A> void visit(A& a);
 };
+
+std::string dateOf(int day);                                    // 0 is 1 September 1939: "1 September 1939"
 
 // ---- Preparing a start (ground.cpp, load.cpp) -----------------------------------------------------------------
 std::shared_ptr<Ground> readGround(map::World& world, std::string& error);

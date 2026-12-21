@@ -1,6 +1,7 @@
 // The game's window, camera and main loop. Without a window it takes screenshots or runs the benchmark.
 #include "game.hpp"
 #include "labels.hpp"
+#include "campaign/campaign.hpp"
 #include <SDL3/SDL.h>
 #include <chrono>
 #include <cstdio>
@@ -139,8 +140,8 @@ void App::hud(float w, float h) {
     const float s = std::max(1.0f, h / 1080);
     Text::Style big{19 * s, 0xf0f0f4f6u, 0, 0.02f}, small{13 * s, 0xc8d8dfe4u, 0, 0};
     char date[64];
-    int day = int(game_.minutes()) / 1440, minute = int(game_.minutes()) % 1440;
-    snprintf(date, sizeof date, game_.now() ? "%d September 1939   %02d:%02d" : "%d September 1939", day + 1, minute / 60, minute % 60);
+    int minute = int(game_.minutes()) % 1440;
+    snprintf(date, sizeof date, "%s   %02d:%02d", campaign::dateOf(int(game_.minutes()) / 1440).c_str(), minute / 60, minute % 60);
     float tw = text_.width(date, big);
     text_.box(w / 2 - tw / 2 - 22 * s, 0, w / 2 + tw / 2 + 22 * s, 36 * s, 0xb0201c18u);
     text_.add(w / 2 - tw / 2, 25 * s, date, big);
@@ -304,7 +305,7 @@ int App::run(const Options& o) {
     labels_.init(world_);
     targets();
     if (o.battle && !game_.startMokra(world_)) fprintf(stderr, "no battle: the map has no railway at Mokra\n");
-    layers_.push_back(app::makeUi()), layers_.push_back(app::makeUnits()), layers_.push_back(app::makeSound());
+    layers_.push_back(app::makeUi()), layers_.push_back(app::makeUnits()), layers_.push_back(app::makeSound()), layers_.push_back(app::makeCampaign());
     { app::View v = view(0); for (auto& l : layers_) l->init(v, game_); }
     if (o.advance > 0) { game_.paused = false; for (int i = 0; i < int(o.advance * 4); ++i) game_.advance(0.25 / game_.speed); game_.paused = true; }
     map::project(20, 52, cam_.x, cam_.y);

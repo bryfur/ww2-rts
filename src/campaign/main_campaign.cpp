@@ -199,8 +199,7 @@ int main(int argc, char** argv) {
         t0 = Clock::now();
         run(seed, m, &c, true);
         double secs = since(t0);
-        char d[32];
-        for (auto& e : c.events) { Campaign k; k.hour = e.hour; printf("%-18s %02d:00  %s\n", k.date(d), e.hour % 24, e.text.c_str()); }
+        for (auto& e : c.events) printf("%-18s %02d:00  %s\n", dateOf(e.hour / 24).c_str(), e.hour % 24, e.text.c_str());
         if (list) for (auto& u : c.units) if (c.war(u.nation)) {
             const char* st[] = {"mobilising", "ready", "withdrawing", "routed", "away", "on train", "destroyed", "captured", "interned"};
             const char* mi[] = {"stand", "hold", "attack", "reserve", "withdraw", "refuge"};

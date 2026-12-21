@@ -34,7 +34,7 @@ bool View::pick(float sx, float sy, double& x, double& y) const {
     return false;
 }
 
-double Game::minutes() const { return now_ ? before_->tick + fraction_ * (now_->tick - before_->tick) : 5 * 60; }
+double Game::minutes() const { return now_ ? before_->tick + fraction_ * (now_->tick - before_->tick) : clock_; }
 
 bool Game::startMokra(map::World& world) {
     auto b = std::make_unique<sim::Battle>();
@@ -50,7 +50,8 @@ bool Game::order(int company, sim::Order o, double mapX, double mapY) {
     return true;
 }
 void Game::advance(double real) {
-    if (!now_ || paused) return;
+    if (paused) return;
+    if (!now_) { clock_ += real * speed; return; }
     fraction_ += real * speed;
     auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(8);       // the clock slows before the picture does
     while (fraction_ >= 1) {

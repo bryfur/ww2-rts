@@ -1,5 +1,6 @@
 #include "sim.hpp"
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <functional>
 #include <utility>
@@ -87,6 +88,8 @@ void Ground::regions(const Shared<uint8_t>& cost, Shared<int32_t>& out, bool veh
 void Ground::prepare() {
     const int W = w / S, H = h / S;
     const size_t n = size_t(W) * size_t(H);
+    static std::atomic<uint32_t> stamps{0};
+    stamp_ = ++stamps;
     walk_.assign(n, 0), drive_.assign(n, 0), gap_.assign(n, 0);
     if (!n) return;
     uint8_t *a = &walk_[0], *b = &drive_[0], *g = &gap_[0];

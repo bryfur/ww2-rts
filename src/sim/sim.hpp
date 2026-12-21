@@ -74,7 +74,9 @@ struct Ground {
     bool gap(int32_t x, int32_t y) const;                       // at a way through a bank or over a river
     void prepare();                                             // after the cells were changed; the battle does it once by itself
     bool prepared() const { return !walk_.empty(); }
+    uint32_t stamp() const { return stamp_; }                   // the same number, the same ground
 private:
+    uint32_t stamp_ = 0;
     static constexpr int S = 2;                                 // ways are looked for over squares of S x S cells
     bool line(int32_t ax, int32_t ay, int32_t bx, int32_t by) const;
     int squareCost(int x, int y, bool vehicle) const;
@@ -133,6 +135,13 @@ struct Option {                                                 // one plan the 
     std::vector<FireTask> fires;
     float quick = 0, score = 0;                                 // by rule of thumb; by playing it through on the map
     int games = 0;                                              // times played through
+    int start = 0;                                              // when its first attack goes in
+};
+class Battle;
+struct Study {                                                  // a plan being played through on the staff's map
+    std::shared_ptr<const Battle> base, before;                 // what was believed when the staff sat down; as the game began
+    std::shared_ptr<Battle> map;
+    int option = -1, until = 0;
 };
 struct Headquarters {                                           // of a regiment, brigade or division
     std::string name;
@@ -148,7 +157,8 @@ struct Headquarters {                                           // of a regiment
     std::vector<Guess> guesses;
     // At work
     std::vector<Option> options;                                // the last ones considered, the chosen one first when done
-    enum Step : uint8_t { Watching, Weighing, Leaving } step = Watching;
+    enum Step : uint8_t { Watching, Weighing, Telling, Leaving } step = Watching;     // Telling: the orders are on their way down
+    Study study;
     int line = 0, look = 0, decided = -1, rounds = 0;
 };
 
@@ -255,7 +265,6 @@ private:
     // What the scans over many companies read: 16 bytes instead of a whole company.
     enum : uint8_t { fGone = 1, fEffective = 2, fHard = 4, fGuns = 8, fFired = 16, fMoving = 32, fRouted = 64 };
     struct Quick { int32_t x, y; int16_t seen, suppression; uint8_t side, flags, reach, spare; };
-    struct Seen { int32_t ax = -1, ay = -1, bx = -1, by = -1; float share = 0; };
     // Scratch space, worked out from the state above. Copies of a battle start without it.
     struct Work {
         std::vector<Quick> quick;
@@ -268,7 +277,6 @@ private:
         std::vector<Smoke> shells;
         std::vector<int8_t> fired;
         std::vector<int> targets;
-        std::vector<Seen> sights;
         std::vector<uint8_t> awake;                             // battalions with a company in contact
         struct Fire { Side side; int32_t x, y; int spread; bool smoke; int share; };       // share: attacking companies, hundredths
         std::vector<Fire> fires;                                // where shells are wanted this minute; from `asked` on, by order
@@ -320,6 +328,8 @@ private:
     void holdOptions(int index);
     float quickly(const Headquarters& h, const Option& o, const std::vector<Spot>& enemy) const;
     float worth(const Headquarters& h, const Battle& before) const;
+    int lay(const Headquarters& h, int index, const Option& plan, int game);    // puts a plan on this map; when to stop playing
+    void weigh(int index);
     void carryOut(int index, const Option& o);
     void retire(int index);
     const Work::Fire* planned(const Company& battery) const;

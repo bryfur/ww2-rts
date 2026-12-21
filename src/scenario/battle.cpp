@@ -95,7 +95,7 @@ int main(int argc, char** argv) {
     int runs = 200;
     uint64_t seed = 1;
     unsigned threads = std::thread::hardware_concurrency();
-    bool log = false, whatIf = false, staffs = false, byHour = false, brief = false;
+    bool log = false, whatIf = false, staffs = false, byHour = false, brief = false, ticks = false;
     uint32_t without = 0;
     int look = 0;
     Options logged;
@@ -115,6 +115,7 @@ int main(int argc, char** argv) {
             for (auto& [name, bit] : names) if (n == name) without |= bit;
         }
         else if (a == "--at" && i + 1 < argc) { int h = 0, m = 0; sscanf(argv[++i], "%d:%d", &h, &m), look = h * 60 + m, log = true; }
+        else if (a == "--ticks") ticks = true;
         else if (a == "--brief") brief = true;
         else if (a == "--staffs") staffs = true;
         else if (a == "--german-staff") logged.germanStaff = true;
@@ -162,6 +163,24 @@ int main(int argc, char** argv) {
         return 0;
     }
 
+    if (ticks) {                                                // how long a minute of battle takes to work out
+        sim::Battle b;
+        prepare(logged, b);
+        std::vector<double> ms;
+        for (int k = 0; k < std::min(runs, 10); ++k) {
+            sim::Battle f = b;
+            f.seed = seed + uint64_t(k);
+            while (f.tick < kEnd) {
+                const auto t0 = std::chrono::steady_clock::now();
+                f.step();
+                ms.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+            }
+        }
+        std::sort(ms.begin(), ms.end());
+        auto at = [&](double q) { return ms[size_t(q * double(ms.size() - 1))]; };
+        printf("%zu minutes of battle: median %.3f ms, 95 %% %.2f, 99 %% %.2f, longest %.2f ms\n", ms.size(), at(0.5), at(0.95), at(0.99), ms.back());
+        return 0;
+    }
     if (byHour) {
         sim::Battle b;
         prepare(logged, b), hours(b, seed, std::min(runs, 20));

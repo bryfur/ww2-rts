@@ -108,6 +108,14 @@ void Field::stand(const sim::Battle& b, const sim::Battle* before, int i, Stance
         return;
     }
     if (o.form != Column) return;
+    if (before && p.form == Column && !o.moving) {              // a halt: the road ahead may be changing, but nobody stirs yet
+        o.way = p.way, o.here = p.here, o.side = p.side, o.back = p.back;
+        return;
+    }
+    if (before && p.form == Column) {
+        o.back = p.back;
+        if (std::fabs(std::remainder(o.face - p.face, 2 * kPi)) > 2) o.back = !o.back, t.lag = -t.lag;
+    }
     const float need = t.cast->column / 2 + 60, rear = need + 1500;
     std::vector<Spot> back{{x, y}}, front{{x, y}};
     float l = 0;
@@ -158,6 +166,7 @@ void Field::spread(const sim::Battle& b) {
             Track& t = tracks[size_t(i)];
             Stance& s = t.s[2];
             if (t.cast->travel == Travel::Rail || !effective(b.companies[size_t(i)])) continue;
+            if (s.form == Column && !s.moving && !first && t.s[1].form == Column) continue;
             if (s.form == Column) {
                 int ahead = 0;                                  // two abreast, the next two behind them
                 float wait = 0;
@@ -165,9 +174,15 @@ void Field::spread(const sim::Battle& b) {
                     const Track& q = tracks[size_t(bn.companies[v])];
                     if (q.s[2].form == Column && hyp(q.s[2].x - s.x, q.s[2].y - s.y) < 150 && ++ahead % 2 == 0) wait += q.cast->column / 2 + t.cast->column / 2 + 25;
                 }
-                s.here = std::max(t.cast->column / 2 + 5, s.here - std::min(wait, 1000.0f)), s.side = ahead % 2 ? 11.0f : 0.0f;
+                t.lag += std::clamp(std::min(wait, 1000.0f) - t.lag, first ? -1000.0f : -70.0f, first ? 1000.0f : 70.0f);
+                s.here = std::max(t.cast->column / 2 + 5, s.here - t.lag), s.side = ahead % 2 ? 11.0f : 0.0f;
                 t.push = {0, 0};
                 continue;
+            }
+            if (t.lag != 0) {                                   // it deploys from where it was on the road
+                float x = t.s[1].x, y = t.s[1].y, h;
+                if (t.s[1].form == Column) along(t.s[1].way, t.s[1].here, x, y, h);
+                t.push = {x - t.s[1].x, y - t.s[1].y}, t.lag = 0;
             }
             if (s.moving && !first) t.push.x *= 0.88f, t.push.y *= 0.88f;
             float l = hyp(t.push.x, t.push.y);
@@ -197,7 +212,7 @@ void Field::layout(const Track& t, const Stance& s, uint32_t seed) {
         }
         p.ox = p.oy = 0;
         if (s.form == Column || c.travel == Travel::Rail) {
-            along(s.way, s.here + a.x, p.x, p.y, p.h);
+            along(s.way, s.here + (s.back ? -a.x : a.x), p.x, p.y, p.h);
             p.x -= std::sin(p.h) * (a.y + s.side), p.y += std::cos(p.h) * (a.y + s.side);
             continue;
         }
@@ -373,7 +388,7 @@ void Field::shells(const sim::Battle& b, int i) {
         float a = roll() * 6.28f, r = scatter * std::sqrt(-2 * std::log(std::max(0.02f, roll()))) * 0.8f;
         Burst o{tx + std::cos(a) * r, ty_ + std::sin(a) * r, float(b.tick - 1) + roll(), size * (0.8f + 0.4f * roll()), i, true};
         bursts.push_back(o);
-        if (size > 0.4f && roll() < 0.14f) holes.push_back({o.x, o.y, (0.7f + 0.8f * roll()) * o.size, o.born});
+        if (size > 0.4f && roll() < 0.14f) holes.push_back({o.x, o.y, (0.6f + 0.65f * roll()) * o.size, o.born});
     }
 }
 

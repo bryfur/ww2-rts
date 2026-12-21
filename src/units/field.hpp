@@ -18,6 +18,7 @@ struct Stance {
     float step = 0;                             // metres gone in the minute that ended here
     std::vector<Spot> way;                      // the road a column stands on, from the rear forwards
     float here = 0;                             // how far along it the company's middle is
+    bool back = false;                          // it has turned about: the rear leads
     float side = 0;                             // to the left of it, when another column uses it too
 };
 // One figure during the minute between two stances.
@@ -38,6 +39,7 @@ struct Track {
     std::vector<uint8_t> out;                   // items: 0 here, 1 gone, 2 goes in this minute
     std::vector<std::pair<int, float>> leaving; // who goes in this minute, and when
     Spot push{0, 0};
+    float lag = 0;                              // metres behind its place on the road, for those in front
     int quiet = 99, men = 0;                    // minutes since it was last in contact; men as drawn
     std::vector<Body> bodies;
     int cached = -1;

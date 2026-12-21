@@ -41,14 +41,27 @@ public:
     // Time. Speed is game minutes per real second: 1/60 is real time, 1 is the design's "Battle" setting.
     double speed = 1;
     bool paused = true;
+    int stopAt = 0;                                             // pause when this tick is reached; 0 for never
     void advance(double realSeconds);                           // called once a frame, before drawing
     // Called after every minute with before() and now(), for layers that remember what happened.
     std::vector<std::function<void(const sim::Battle&, const sim::Battle&)>> onMinute;
 
-    // Orders from the player. They take effect at the next tick, after the usual delay.
+    // Orders from the player. A company sets off after delay() minutes and is then held: its headquarters leaves it alone
+    // until release(). False if it cannot obey, or there is no way there.
     sim::Side player = sim::Side::Germany;
     bool order(int company, sim::Order o, double mapX, double mapY);
+    void release(int company);
+    int delay(int company) const;
+    // A new plan for a battalion, which takes command of all its companies again. It arrives after planDelay() minutes.
+    bool plan(int battalion, std::vector<sim::Task> p);
+    int planDelay(int battalion, const std::vector<sim::Task>& p) const;
     void toMap(const sim::Company& c, double& x, double& y) const { x = scene.x + c.x / 10.0, y = scene.y + c.y / 10.0; }
+
+    // Send the camera somewhere; main.cpp glides there. A distance of 0 keeps the height.
+    void lookAt(double mapX, double mapY, double dist = 0) { look = {true, mapX, mapY, dist}; }
+    struct Look { bool wanted = false; double x = 0, y = 0, dist = 0; } look;
+    bool trace = false;                                         // print the player's orders, for tests
+    bool quit = false;                                          // the player wants to leave
 
     bool startMokra(map::World& world);
     scenario::Scene scene;                                      // where the battle's ground lies on the map
@@ -66,9 +79,7 @@ public:
     std::vector<Mark> marks;                                    // A battalion's counter gives each of its companies the same box.
 
 private:
-    struct Pending { int company; sim::Order order; int32_t x, y; };
     std::unique_ptr<sim::Battle> now_, before_;
-    std::vector<Pending> pending_;
     double fraction_ = 1;
 };
 

@@ -1,0 +1,15 @@
+key	title	where	used_for
+# Facts were taken from these; no text was copied. "Quoted" keys are figures known from the literature and not re-read here.
+niehorster	Leo Niehorster, World War II Armed Forces: orders of battle and organisations	http://niehorster.org	Parent, name, commander and headquarters town of most units (charts for 1 and 17 September 1939, 3 September 1939, 10 June 1940 and others, named in the README)
+niehorster_org	Same site, organisation charts	http://niehorster.org	Companies, weapons and strength of each division type
+tessin	Georg Tessin, Verbände und Truppen der deutschen Wehrmacht und Waffen-SS, vols 2-6 and 8	https://www.bundesarchiv.de/assets/bundesarchiv/de/Downloads/Tessin/	Army and corps of German divisions in September 1939; divisions raised later
+ldw	Lexikon der Wehrmacht	https://www.lexikon-der-wehrmacht.de	Assembly areas and first moves of German divisions
+dewiki	German Wikipedia, pages of the units	https://de.wikipedia.org	Commanders, assembly areas; the waves of divisions
+plwiki	Polish Wikipedia, pages of the units, mostly after Jurga, Porwit, Zawilski, Głowacki	https://pl.wikipedia.org	Command posts, arrival dates and commanders of Polish units
+enwiki	English Wikipedia	https://en.wikipedia.org	Guide only
+mueller	Burkhart Müller-Hillebrand, Das Heer 1933-1945, vol. I	quoted	Men, horses and lorries of German divisions by wave, from memory of commonly quoted figures; not re-read
+ours	Our own estimate	-	Anything marked so is invented or worked out by us
+ruwiki	Russian Wikipedia, "Польский поход Красной армии (1939)", after Meltyukhov, with the directives 16633 and 16634 of 14 September 1939	https://ru.wikipedia.org	Soviet groups of 17 September 1939, their concentration areas and tanks
+rkka	rkka.ru: tables from the Russian State Military Archive: rifle divisions by district, garrison and establishment 1935-1941; units of the active army 17 to 28 September 1939	https://rkka.ru/handbook/index.htm	Every Soviet rifle division in Europe, its district, garrison and men on 4 September and 17 October 1939
+frwiki	French Wikipedia, pages of the armies and divisions	https://fr.wikipedia.org	French army commanders and division commanders, the class of a division
+memory	General knowledge of the published literature, written down without looking it up again	-	Rows to check first when better sources are at hand; never marked high unless the fact is beyond doubt (a garrison, a fortress sector)

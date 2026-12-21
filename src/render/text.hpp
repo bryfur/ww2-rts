@@ -1,28 +1,39 @@
-// Text and simple marks on the screen, from a distance-field font (tools/map/font.py).
+// Text and simple marks on the screen, from distance-field fonts (tools/map/font.py).
 #pragma once
 #include "gpu.hpp"
+#include <span>
 #include <string>
 #include <string_view>
 #include <unordered_map>
 
 class Text {
 public:
+    enum Face : uint8_t { Map, Typewriter, Sign, kFaces };      // the map's lettering, and the interface's two
     bool init(Gpu& gpu, const std::string& font, VkFormat colour, std::string& error);
     void shutdown();
     ~Text() { shutdown(); }
-    struct Style { float size = 14; uint32_t colour = 0xff202020, halo = 0; float spacing = 0; };   // colours 0xAABBGGRR
+    struct Style { float size = 14; uint32_t colour = 0xff202020, halo = 0; float spacing = 0; Face face = Map; };   // colours 0xAABBGGRR
     float width(std::string_view s, const Style& st) const;
     void add(float x, float y, std::string_view s, const Style& st);                                // y is the baseline
     void box(float x0, float y0, float x1, float y1, uint32_t colour);
     void disc(float x, float y, float r, uint32_t colour, uint32_t ring);
+    // A straight stroke whose thickness runs from w0 to w1 (0 makes a point: an arrow head or a triangle). `along` is how
+    // far down a longer line it starts, so that dashes and the pencil's grain carry on from piece to piece.
+    struct Pen { uint32_t colour = 0xff202020, halo = 0; float haloWidth = 0, dash = 0; bool pencil = false; };
+    void line(float x0, float y0, float x1, float y1, float w0, float w1, const Pen& p, float along = 0);
+    void line(float x0, float y0, float x1, float y1, float w, uint32_t colour) { line(x0, y0, x1, y1, w, w, {colour}); }
+    void frame(float x0, float y0, float x1, float y1, float w, uint32_t colour);
+    void paper(float x0, float y0, float x1, float y1, uint32_t colour, float shadow, float scale, float seed);   // a sheet lying on the map
     void draw(float w, float h);        // inside the last pass; empties the list
 private:
     struct Quad { float box[4], uv[4]; uint32_t colour, halo; float soft; uint32_t kind; };
     struct Glyph { float advance, x0, y0, x1, y1, u0, v0, u1, v1; };
+    static std::span<const unsigned char> builtIn(int face);
+    const Glyph* glyph(Face f, uint32_t c) const;
     Gpu* gpu_ = nullptr;
     Image atlas_;
     float range_ = 0;                   // field change per em
-    std::unordered_map<uint32_t, Glyph> glyphs_;
+    std::unordered_map<uint32_t, Glyph> glyphs_[kFaces];
     std::vector<Quad> quads_;
     VkDescriptorSetLayout setLayout_ = VK_NULL_HANDLE;
     VkDescriptorSet set_ = VK_NULL_HANDLE;

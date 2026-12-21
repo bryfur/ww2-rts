@@ -18,7 +18,7 @@ void Ui::init(app::View& v, app::Game& g) {
 void Ui::reset(app::View& v, app::Game& g) {
     notes_.clear(), drafts_.clear(), g.selected.clear();
     for (auto& s : groups_) s.clear();
-    heard_ = 0, task_ = planOf_ = fire_ = -1, tool_ = Tool::None, day_ = dayShown_ = crossed_ = false, scroll_ = 0;
+    heard_ = 0, task_ = planOf_ = fire_ = declined_ = -1, option_ = 0, tool_ = Tool::None, day_ = dayShown_ = crossed_ = false, scroll_ = 0;
     wire_.clear(), idle_.clear();
     if (!g.now()) return;
     words_.init(v.world, g);
@@ -343,6 +343,12 @@ void Ui::shiftFire(app::Game& g, bool end, int minutes) {
     setGuns(g, l, fire_);
 }
 
+int Ui::proposing(const app::Game& g) const {
+    auto& all = g.now()->headquarters;
+    for (size_t i = 0; i < all.size(); ++i)
+        if (all[i].side == g.player && all[i].asks && all[i].step == Headquarters::Watching && !all[i].options.empty() && all[i].rounds != declined_) return int(i);
+    return -1;
+}
 void Ui::drag(app::Game& g, Spot to) {
     if (grip_ == Fire) {
         auto l = guns(g);
@@ -385,7 +391,10 @@ void Ui::watch(app::Game& g) {
     };
     for (; heard_ < b.events.size(); ++heard_) {
         const Event& e = b.events[heard_];
-        if (e.company < 0 && e.battalion < 0) continue;         // about nobody we can name: say nothing rather than give the enemy away
+        if (e.company < 0 && e.battalion < 0) {                 // a staff or aircraft of ours; the enemy's are not ours to know
+            if (e.side == int(g.player)) note(e.tick, e.text + (e.text.find("bombers") != std::string::npos ? ", " + words_.near(g, e.x, e.y) : ""), 0, {g.scene.x + e.x, g.scene.y + e.y});
+            continue;
+        }
         if (e.company >= 0) {
             const Company& c = b.companies[size_t(e.company)];
             Spot at{};
@@ -626,7 +635,7 @@ void Ui::under(app::View& v, app::Game& g) {
     if (!g.now() || v.camera.dist > app::Game::kHandOverFar) return;
     Paint p(v);
     for (auto& m : g.marks) if (taken_.empty() || taken_.back().x0 != m.x0 || taken_.back().y0 != m.y0) taken_.push_back({m.x0, m.y0, m.x1, m.y1});
-    if (plans_ != 2) drawPlans(p, g), drawFires(p, g);
+    if (plans_ != 2) drawPlans(p, g), drawFires(p, g), drawStrikes(p, g), drawProposal(p, g);
     drawOrders(p, g);
 }
 void Ui::overlay(app::View& v, app::Game& g) {
@@ -643,6 +652,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
         telegram(p, g);
         if (papers_) {
             forceSheet(p, g), diarySheet(p, g);
+            if (proposing(g) >= 0) staffSheet(p, g);
             if (!g.selected.empty()) unitSheet(p, g);
             if (artillery(g)) fireSheet(p, g);
             else if (openBattalion(g) >= 0) planSheet(p, g);

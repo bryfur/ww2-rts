@@ -37,6 +37,12 @@ bool View::pick(float sx, float sy, double& x, double& y) const {
 
 double Game::minutes() const { return now_ ? before_->tick + fraction_ * (now_->tick - before_->tick) : 5 * 60; }
 
+bool Game::adopt(int hq, size_t option) {
+    if (!now_ || hq < 0 || size_t(hq) >= now_->headquarters.size() || option >= now_->headquarters[size_t(hq)].options.size() || now_->headquarters[size_t(hq)].side != player) return false;
+    report("adopt " + now_->headquarters[size_t(hq)].options[option].name);
+    now_->adopt(hq, now_->headquarters[size_t(hq)].options[option]);
+    return true;
+}
 void Game::guns(std::vector<sim::FireTask> fires) {
     if (!now_) return;
     std::erase_if(now_->fires, [&](const sim::FireTask& f) { return f.side == player; });
@@ -52,6 +58,7 @@ void Game::report(const std::string& line) {
 bool Game::startMokra(map::World& world) {
     auto b = std::make_unique<sim::Battle>();
     if (!scenario::mokra(world, *b, scene, {})) return false;
+    if (staff) for (auto& h : b->headquarters) if (h.side == player) h.automatic = h.asks = true;
     before_ = std::make_unique<sim::Battle>(*b), now_ = std::move(b), fraction_ = 1;
     return true;
 }

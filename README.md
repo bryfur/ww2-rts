@@ -13,7 +13,8 @@ Now: the map, and the Battle of Mokra on it.
 |---|---|
 | Wheel | Zoom towards the pointer |
 | Right drag, WASD, arrows | Move the map; Shift is faster |
-| Middle drag, Q and E, R and F | Turn and tilt |
+| Middle drag, Q and E (held), R and F | Turn and tilt |
+| E (tapped) | Germany's war economy |
 | Home, C | Back to all of Europe; to the units selected |
 | Space, 1 to 6, + and - | Pause; speed, from watch (real time) to quiet (a day in five seconds) |
 | Left click, left drag, double click | Select a company, all in a box, a battalion; Shift adds or takes out |
@@ -45,6 +46,7 @@ faster machine; there, `ssh bryan-ld` and `WW2_DATA=/mnt/games/ww2-data/out out/
     out/maptest ~/ww2-data/europe.map ~/ww2-data/europe.vec     # the map against itself and known places
     out/test_orders                                             # direct orders, changed plans and formations, without the map
     out/ww2 --size 1280x720 --play tools/dev/ui-test.txt        # selecting, orders, plans, guns and the clock, by a script; no window needed
+    out/ww2 --staff --play tools/dev/staff-test.txt             # the staff's proposals, which are off in the game
     tools/dev/run tools/dev/ui-test                             # the same script with a real mouse and keyboard, in a window
     tools/dev/run tools/dev/window-test                         # the real window, mouse and keyboard, under validation
     out/ww2 --bench                                             # timings from Europe to a field and back

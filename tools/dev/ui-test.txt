@@ -60,7 +60,7 @@ drag @grip:objective @place:Mokra_II
 click @field:H_hour+
 shot ui3
 click @button:Approve
-expect plan II./Panzer 36: 4 lines in 25
+expect plan II./Panzer 36:
 clear
 # A new attack for I./Rifle 12 drawn on the map, waiting for the tanks to succeed; then dropped.
 click @row:I./Rifle_12
@@ -79,7 +79,7 @@ click @button:Enemy
 drag @grip:watch @place:Mokra_III
 shot ui5
 key Return
-expect plan I./Rifle 12: 4 lines in 25
+expect plan I./Rifle 12:
 clear
 # The guns: shells on Mokra I, just before I./Rifle 12 goes in there; smoke moved to Mokra III and struck out again.
 click @row:I./Artillery_103

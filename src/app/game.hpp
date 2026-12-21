@@ -57,6 +57,10 @@ public:
     int planDelay(int battalion, const std::vector<sim::Task>& p) const;       // p: all its lines, those with a cue last
     // The guns' plan, whole: every fire of ours that is still to come or going on. Nothing new starts for kGunDelay minutes.
     void guns(std::vector<sim::FireTask> fires);
+    // The staff above the battalions. Off by default: its planning still makes the game stutter. With it on, before
+    // startMokra(), it lays its options before the player (Headquarters::options), and adopt() takes one.
+    bool staff = false;
+    bool adopt(int headquarters, size_t option);
     static constexpr int kGunDelay = 10;                        // minutes to lay the guns on something new. Invented
     void toMap(const sim::Company& c, double& x, double& y) const { x = scene.x + c.x / 10.0, y = scene.y + c.y / 10.0; }
 
@@ -108,5 +112,6 @@ public:
 std::unique_ptr<Layer> makeUi();                                // src/ui/
 std::unique_ptr<Layer> makeUnits();                             // src/units/
 std::unique_ptr<Layer> makeSound();                             // src/sound/
+std::unique_ptr<Layer> makeEconomy();                           // src/nation/layer/; first, since its sheet covers the others
 
 }  // namespace app

@@ -85,11 +85,8 @@ void Battle::lead(Battalion& b, int index) {
 }
 
 bool Battle::happened(Side side, const Cue& q) const {
-    if (q.when == Cue::Enemy) {
-        for (const Company& e : companies)
-            if (e.side != side && effective(e) && e.seen >= 300 && std::abs(e.x / 10 - q.x) < q.reach && std::abs(e.y / 10 - q.y) < q.reach) return true;
-        return false;
-    }
+    if (q.when == Cue::Enemy)
+        return known(side, q.x, q.y, q.reach);
     if (q.battalion < 0 || size_t(q.battalion) >= battalions.size()) return false;
     const Battalion& o = battalions[size_t(q.battalion)];
     return (q.when == Cue::Taken ? o.taken : o.stopped) >= std::max(q.since, 0);
@@ -98,6 +95,7 @@ bool Battle::happened(Side side, const Cue& q) const {
 void Battle::replan(int battalion, std::vector<Task> plan, std::vector<Cue> cues, int delay) {
     Battalion& b = battalions[size_t(battalion)];
     b.coming = std::move(plan), b.comingCues = std::move(cues), b.arrives = tick + delay, b.held = true;
+    b.wake = std::min(b.wake, b.arrives);                       // it may be far from everything and asleep
     for (int i : b.companies) companies[size_t(i)].held = false, companies[size_t(i)].told.at = -1;
 }
 // The new plan is here. If it changes what the battalion is doing now, the companies stop, unless there is something new to do.
@@ -117,5 +115,13 @@ void Battle::receive(Battalion& b) {
         Company& c = companies[size_t(i)];
         if (!c.held && effective(c) && !c.path.empty()) order(i, Order::Hold, c.x / 10, c.y / 10, 0);
     }
+}
+
+void Battle::adopt(int index, const Option& plan) {
+    Headquarters& h = headquarters[size_t(index)];
+    const Option chosen = plan;                                 // it may be one of h.options
+    if (chosen.name == "fall back to the next line") ++h.line;
+    carryOut(index, chosen);
+    h.options.clear();
 }
 }  // namespace sim

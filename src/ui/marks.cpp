@@ -27,7 +27,7 @@ void Ui::label(Paint& p, std::initializer_list<Pixel> places, const std::string&
 void Ui::drawTask(Paint& p, app::Game& g, int b, const Plan& l, int index, int weight) {
     const Battalion& n = g.now()->battalions[size_t(b)];
     const Line& t = l[size_t(index)];
-    const bool open = openBattalion(g) == b, chosen = weight == 2, begun = !t.cued && index == n.task && !drafts_.count(b);
+    const bool open = openBattalion(g) == b, chosen = weight == 2, begun = !t.cued && index == n.task && !drafts_.count(b) && !proposal_;
     const float s = p.s, a = chosen ? 1.0f : weight ? 0.8f : 0.42f;
     const uint32_t ink = alpha(kBlue, a);
     Text::Pen pen{ink, alpha(kHalo, chosen ? 0.75f : weight ? 0.5f : 0.22f), 1.6f * s, 0, true};
@@ -129,6 +129,29 @@ void Ui::drawFires(Paint& p, app::Game& g) {
         }
         if (open || on || plans_ == 1) label(p, {p.at({at.x, at.y - r - 26 * s * p.metresPerPixel()}), p.at({at.x, at.y + r + 14 * s * p.metresPerPixel()})}, clock(f.start) + "-" + clock(f.end), on ? kRed : kBlue, open);
     }
+}
+
+// Our own dive bombers: a cross in a ring, and the time.
+void Ui::drawStrikes(Paint& p, app::Game& g) {
+    for (auto& t : g.now()->strikes) {
+        if (t.side != g.player || t.tick < g.now()->tick) continue;
+        const bool full = artillery(g) || plans_ == 1;
+        const uint32_t ink = alpha(kBlue, full ? 1.0f : 0.45f);
+        const Spot at{g.scene.x + t.x, g.scene.y + t.y};
+        const Text::Pen pen{ink, alpha(kHalo, full ? 0.7f : 0.3f), 1.5f * p.s, 0, true};
+        p.stroke(p.ring(at, 300, 300), 2 * p.s, 2 * p.s, pen);
+        p.stroke({p.at({at.x - 300, at.y}), p.at({at.x + 300, at.y})}, 2 * p.s, 2 * p.s, pen), p.stroke({p.at({at.x, at.y - 300}), p.at({at.x, at.y + 300})}, 2 * p.s, 2 * p.s, pen);
+        if (full) label(p, {p.at({at.x, at.y - 300 - 26 * p.s * p.metresPerPixel()})}, clock(t.tick), kBlue, true);
+    }
+}
+void Ui::drawProposal(Paint& p, app::Game& g) {
+    const int h = proposing(g);
+    if (h < 0) return;
+    auto& all = g.now()->headquarters[size_t(h)].options;
+    if (option_ < 0 || option_ >= int(all.size())) return;
+    proposal_ = true;
+    for (auto& [b, t] : all[size_t(option_)].tasks) drawTask(p, g, b, {Line{t}}, 0, 1);
+    proposal_ = false;
 }
 
 // What can be taken hold of, on top of everything on the map.

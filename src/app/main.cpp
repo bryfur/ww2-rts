@@ -20,7 +20,7 @@ struct Shot { std::string file; double lon, lat, dist, yaw = 0, tilt = 0; };
 struct Options {
     std::string data;
     int width = 1920, height = 1080, samples = 4;
-    bool validate = false, trace = false, bench = false, hud = true, windowed = false, battle = true;
+    bool validate = false, trace = false, staff = false, bench = false, hud = true, windowed = false, battle = true;
     double advance = 0;                                 // minutes to run the battle before a screenshot
     double seconds = 0;                                 // close the window by itself after this long
     std::vector<Shot> shots;
@@ -318,11 +318,13 @@ int App::run(const Options& o) {
     PipelineInfo p{full_vert, post_frag, postLayout_, gpu_.target.format};
     post_ = gpu_.pipeline(p);
     terrain_.init(gpu_, world_, kHdr, kDepth, VkSampleCountFlagBits(o.samples));
+    game_.staff = o.staff;
     game_.trace = o.trace || !o.play.empty() || !o.targets.empty();
     if (o.battle) scenario::villages(world_);
     labels_.init(world_);
     targets();
     if (o.battle && !game_.startMokra(world_)) fprintf(stderr, "no battle: the map has no railway at Mokra\n");
+    layers_.push_back(app::makeEconomy());
     layers_.push_back(app::makeUi()), layers_.push_back(app::makeUnits()), layers_.push_back(app::makeSound());
     { app::View v = view(0); for (auto& l : layers_) l->init(v, game_); }
     if (o.advance > 0) { game_.paused = false; for (int i = 0; i < int(o.advance * 4); ++i) game_.advance(0.25 / game_.speed); game_.paused = true; }
@@ -378,6 +380,7 @@ int main(int argc, char** argv) {
         else if (a == "--samples") o.samples = std::atoi(value());
         else if (a == "--validate") o.validate = true;
         else if (a == "--trace") o.trace = true;
+        else if (a == "--staff") o.staff = true;
         else if (a == "--play") o.play = value();
         else if (a == "--targets") o.targets = value();
         else if (a == "--bench") o.bench = true;
@@ -392,7 +395,7 @@ int main(int argc, char** argv) {
             if (sscanf(value(), "%255[^:]:%lf:%lf:%lf:%lf:%lf", file, &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 4) { fprintf(stderr, "--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
             s.file = file, o.shots.push_back(s);
         } else {
-            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--seconds N] [--advance MINUTES] [--no-battle] [--no-hud] [--validate] [--trace] [--play SCRIPT] [--targets FILE]\n");
+            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--seconds N] [--advance MINUTES] [--no-battle] [--no-hud] [--validate] [--trace] [--staff] [--play SCRIPT] [--targets FILE]\n");
             return 2;
         }
     }

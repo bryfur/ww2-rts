@@ -1,0 +1,118 @@
+# Values that change with the calendar and not with the player's decisions; straight lines between the months given.
+id	month	value	unit	source	note
+productivity	1939-09	1000		OVERY_S	Output a worker in armaments, 1939 = 1000: 87.6, 75.9, 99.6, 131.6, 160 for 1940 to 1944, put at the middle of the year; 1945 ours. Not the player's to change
+productivity	1940-07	876		OVERY_S	
+productivity	1941-07	759		OVERY_S	
+productivity	1942-07	996		OVERY_S	
+productivity	1943-07	1316		OVERY_S	
+productivity	1944-07	1600		OVERY_S	
+productivity	1945-01	1500		OVERY_S	
+steel_shell	1939-09	3400		SALAVRAKOS	Kilograms of steel for 1000 g of ammunition. Mierzejewski: material fell from 4 to 2 times the weight of the product between 1941 and 1944; ours is a little lower at the start
+steel_shell	1941-12	3400		SALAVRAKOS	
+steel_shell	1943-01	2700		SALAVRAKOS	
+steel_shell	1944-06	2000		SALAVRAKOS	
+copper_shell	1939-09	40		SCHERNER	Table A2: copper for each 1000 of steel in ammunition
+copper_shell	1940-02	24		SCHERNER	
+copper_shell	1941-02	13		SCHERNER	
+copper_shell	1941-05	17.6		SCHERNER	
+copper_shell	1941-08	12.3		SCHERNER	
+copper_shell	1941-11	7		SCHERNER	
+copper_shell	1942-02	2.1		SCHERNER	
+copper_shell	1942-11	1.8		SCHERNER	
+copper_shell	1943-05	1.3		SCHERNER	
+copper_arms	1939-09	21.4		SCHERNER	Table A2: weapons and equipment
+copper_arms	1940-02	17		SCHERNER	
+copper_arms	1941-02	13		SCHERNER	
+copper_arms	1941-08	11.3		SCHERNER	
+copper_arms	1941-11	8.6		SCHERNER	
+copper_arms	1942-02	7.3		SCHERNER	
+copper_arms	1942-05	4.8		SCHERNER	
+copper_arms	1942-11	4		SCHERNER	
+copper_arms	1943-05	2.2		SCHERNER	
+foreign	1939-09	0.3	million	HERBERT	Foreign civilian workers and prisoners of war at work in the Reich. 0.3 and over 1 million Poles by May 1940, just under 3 million in spring 1941, 7.6 million in summer 1944; 1943 and 1944 PW_LABOUR; 1942 and 1945 between
+foreign	1939-12	0.5	million	HERBERT	
+foreign	1940-05	1.2	million	HERBERT	
+foreign	1940-11	1.8	million	HERBERT	
+foreign	1941-04	2.9	million	HERBERT	
+foreign	1941-10	3.1	million	HERBERT	
+foreign	1942-05	4.0	million	HERBERT	
+foreign	1942-12	5.4	million	HERBERT	
+foreign	1943-08	6.66	million	HERBERT	
+foreign	1943-11	7.2	million	HERBERT	
+foreign	1944-08	7.65	million	HERBERT	
+foreign	1944-11	7.6	million	HERBERT	
+foreign	1945-02	7.0	million	HERBERT	
+harvest	1939-08	1000		ours	Weather
+harvest	1940-08	980		ours	
+harvest	1941-08	950		ours	
+harvest	1942-08	900		ours	
+harvest	1943-08	930		ours	
+harvest	1944-08	900		ours	
+rail_weather	1939-09	1000		ours	Ice, snow and dark; the winters of 1940 and 1942 were the bad ones
+rail_weather	1939-12	950		ours	
+rail_weather	1940-01	830		ours	
+rail_weather	1940-02	830		ours	
+rail_weather	1940-03	930		ours	
+rail_weather	1940-04	1000		ours	
+rail_weather	1940-11	1000		ours	
+rail_weather	1941-01	930		ours	
+rail_weather	1941-02	950		ours	
+rail_weather	1941-03	1000		ours	
+rail_weather	1941-11	980		ours	
+rail_weather	1942-01	860		ours	
+rail_weather	1942-02	870		ours	
+rail_weather	1942-03	950		ours	
+rail_weather	1942-04	1000		ours	
+rail_weather	1942-11	1000		ours	
+rail_weather	1943-01	960		ours	
+rail_weather	1943-03	1000		ours	
+rail_weather	1943-11	1000		ours	
+rail_weather	1944-01	960		ours	
+rail_weather	1944-03	1000		ours	
+rail_weather	1944-08	1000		ours	
+rail_weather	1944-12	950		ours	
+route.romania_petrol	1939-09	900		USSBS_OIL	Imports of petrol 683, 1,124, 1,021, 804, 542 kt, 1940 to 1944
+route.romania_petrol	1940-06	900		USSBS_OIL	
+route.romania_petrol	1940-12	1300		USSBS_OIL	
+route.romania_petrol	1941-06	1700		USSBS_OIL	
+route.romania_petrol	1942-06	1550		USSBS_OIL	
+route.romania_petrol	1943-06	1300		USSBS_OIL	
+route.romania_petrol	1944-04	1200		USSBS_OIL	
+route.romania_petrol	1944-06	500		USSBS_OIL	
+route.romania_petrol	1944-08	200		USSBS_OIL	
+route.romania_diesel	1939-09	850		USSBS_OIL	Imports of diesel 501, 612, 208, 435, 371 kt
+route.romania_diesel	1940-06	900		USSBS_OIL	
+route.romania_diesel	1940-12	1300		USSBS_OIL	
+route.romania_diesel	1941-06	1650		USSBS_OIL	
+route.romania_diesel	1942-01	700		USSBS_OIL	
+route.romania_diesel	1942-06	560		USSBS_OIL	
+route.romania_diesel	1943-06	1200		USSBS_OIL	
+route.romania_diesel	1944-04	1100		USSBS_OIL	
+route.romania_diesel	1944-06	500		USSBS_OIL	
+route.romania_diesel	1944-08	200		USSBS_OIL	
+route.narvik	1939-09	1000		LONG_STEEL	Share of Narvik in Swedish shipments: 13, 8, 13 and 19 per cent, 1940 to 1943; the port was wrecked in April 1940
+route.narvik	1940-12	1000		LONG_STEEL	
+route.narvik	1941-01	250		LONG_STEEL	
+route.narvik	1942-01	350		LONG_STEEL	
+route.narvik	1943-01	600		LONG_STEEL	
+route.lulea	1939-09	800		LONG_STEEL	Follows the iron in Swedish ore: 5.34, 5.03, 4.21 and 5.57 Mt, 1940 to 1943
+route.lulea	1940-04	800		LONG_STEEL	
+route.lulea	1940-06	1000		LONG_STEEL	
+route.lulea	1941-12	1000		LONG_STEEL	
+route.lulea	1942-04	800		LONG_STEEL	
+route.lulea	1942-12	800		LONG_STEEL	
+route.lulea	1943-04	1080		LONG_STEEL	
+route.avgas_abroad	1940-01	1000		USSBS_OIL	
+route.avgas_abroad	1940-12	800		USSBS_OIL	
+route.avgas_abroad	1941-06	250		USSBS_OIL	
+route.avgas_abroad	1942-01	900		USSBS_OIL	
+route.avgas_abroad	1942-07	1300		USSBS_OIL	
+route.avgas_abroad	1943-07	1650		USSBS_OIL	
+route.avgas_abroad	1944-04	1900		USSBS_OIL	
+route.avgas_abroad	1944-09	500		USSBS_OIL	
+route.transsib	1940-03	300		ERICSON	
+route.transsib	1940-12	400		ERICSON	
+route.transsib	1941-01	1200		ERICSON	
+route.transsib	1941-05	4000		ERICSON	
+route.soviet_copper	1940-02	800		ERICSON	
+route.soviet_copper	1941-01	1300		ERICSON	

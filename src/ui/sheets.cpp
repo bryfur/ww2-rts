@@ -59,6 +59,15 @@ void Ui::scaleBar(Paint& p) {
     p.type(x + bar / 2, y - 13 * s, len >= 1000 ? say("%.0f km", len / 1000) : say("%.0f m", len), 14, kInk, Centre, kHalo);
 }
 
+static std::string weather(const Battle& b) {
+    const int far = b.visibility();
+    const float light = b.light();
+    std::string s = light < 0.05f ? "Night" : b.weather.mist && b.tick < b.weather.clears && far < 5000 ? say("Mist, sight %d m", (far + 50) / 100 * 100) : light < 0.95f ? (b.tick % 1440 < 720 ? "Dawn" : "Dusk") : far < 8000 ? say("Haze, sight %d km", (far + 500) / 1000) : "Clear";
+    static const char* from[] = {"W", "SW", "S", "SE", "E", "NE", "N", "NW"};              // where the wind comes from, by where it goes
+    if (std::abs(b.weather.windX) + std::abs(b.weather.windY) > 5) s += std::string("    Wind ") + from[int(std::lround(std::atan2(float(b.weather.windY), float(b.weather.windX)) / 0.785398f)) & 7];
+    return s;
+}
+
 // ---- The clock ----------------------------------------------------------------------------------------------------
 void Ui::clockSheet(Paint& p, app::Game& g) {
     const float s = p.s, w = 408 * s, x = std::floor(p.v.w / 2 - w / 2), y = -6 * s, h = 48 * s;
@@ -73,7 +82,9 @@ void Ui::clockSheet(Paint& p, app::Game& g) {
     hots_.push_back({stop, [&g] { g.paused = !g.paused; }, {}, "clock"});
     p.type(x + 50 * s, 31 * s, clock(g.minutes()), 24, kInk);
     int day = int(g.minutes()) / 1440, date = day < 30 ? day + 1 : day - 29;
-    p.type(x + 128 * s, 28 * s, say("%d %s 1939", date, day < 30 ? "September" : "October"), 14, kFaint);
+    const std::string sky = g.now() ? weather(*g.now()) : "";
+    p.type(x + 128 * s, (sky.empty() ? 28 : 21) * s, say("%d %s 1939", date, day < 30 ? "September" : "October"), 14, kFaint);
+    if (!sky.empty()) p.sign(x + 129 * s, 35 * s, sky, 11.5f, kFaint);
     int at = 0;
     for (int i = 0; i < 6; ++i) if (std::fabs(std::log(g.speed / kSpeeds[i])) < std::fabs(std::log(g.speed / kSpeeds[at]))) at = i;
     int show = at;
@@ -257,6 +268,7 @@ void Ui::groupSheet(Paint& p, app::Game& g) {
     hots_.push_back({unit_, {}, {}});
     const float x = x0 + 12 * s, r = x0 + w - 12 * s;
     p.type(x, y0 + 25 * s, title, 17);
+    if (open >= 0 && b.battalions[size_t(open)].held) p.t.frame(r - 11 * s, y0 + 14 * s, r, y0 + 25 * s, 1.5f * s, kBlue);      // it follows a plan of the player's
     std::string sum = say("%d of %d men", men, start);
     if (run + broken + burnt) sum += say("    %d of %d vehicles", run, run + broken + burnt);
     if (broken) sum += say(", %d broken down", broken);
@@ -510,6 +522,36 @@ void Ui::fireSheet(Paint& p, app::Game& g) {
     const float half = (r - x - 4 * s) / 2;
     button(p, {x, y, x + half, y + 23 * s}, "+ Shells", 0, tool_ == Tool::Shells, [this] { tool_ = tool_ == Tool::Shells ? Tool::None : Tool::Shells; }, kBlue);
     button(p, {r - half, y, r, y + 23 * s}, "+ Smoke", 0, tool_ == Tool::Smoke, [this] { tool_ = tool_ == Tool::Smoke ? Tool::None : Tool::Smoke; }, kBlue);
+}
+
+// ---- What the staff proposes --------------------------------------------------------------------------------------
+void Ui::staffSheet(Paint& p, app::Game& g) {
+    const int hq = proposing(g);
+    const Headquarters& h = g.now()->headquarters[size_t(hq)];
+    const std::vector<Option> l(h.options.begin(), h.options.begin() + long(std::min<size_t>(h.options.size(), 8)));
+    option_ = std::clamp(option_, 0, int(l.size()) - 1);
+    float low = l[0].score, high = l[0].score;
+    for (auto& o : l) low = std::min(low, o.score), high = std::max(high, o.score);
+    const float s = p.s, line = std::max(1.0f, s), w = 380 * s, height = (84 + float(l.size()) * 24) * s;
+    const float x0 = std::floor(p.v.w / 2 - w / 2), y0 = p.v.h - kEdge * s - height;
+    p.sheet({x0, y0, x0 + w, y0 + height}, 10);
+    hots_.push_back({{x0, y0, x0 + w, y0 + height}, {}, {}});
+    const float x = x0 + 12 * s, r = x0 + w - 12 * s;
+    p.type(x, y0 + 26 * s, "The staff proposes", 16), p.sign(r, y0 + 26 * s, h.name, 13, kFaint, Right);
+    p.t.box(x, y0 + 34 * s, r, y0 + 34 * s + line, alpha(kInk, 0.6f));
+    float y = y0 + 39 * s;
+    for (size_t i = 0; i < l.size(); ++i) {
+        const Rect row{x0 + 5 * s, y, x0 + w - 5 * s, y + 23 * s};
+        if (int(i) == option_) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash);
+        else if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
+        p.type(x, y + 16 * s, capital(l[i].name), 13);
+        p.gauge({r - 52 * s, y + 8 * s, r, y + 16 * s}, high > low ? 0.15f + 0.85f * (l[i].score - low) / (high - low) : 1, alpha(kInk, 0.75f));       // against each other
+        hots_.push_back({row, [this, i] { option_ = int(i); }, {}, say("option:%zu", i + 1)});
+        y += 24 * s;
+    }
+    y = y0 + height - 34 * s;
+    button(p, {x, y, x + 120 * s, y + 23 * s}, "Adopt", 0, false, [this, &g, hq] { g.adopt(hq, size_t(option_)), option_ = 0; }, kRed);
+    button(p, {r - 100 * s, y, r, y + 23 * s}, "Put aside", 0, false, [this, round = h.rounds] { declined_ = round, option_ = 0; });
 }
 
 // ---- The name at the pointer --------------------------------------------------------------------------------------

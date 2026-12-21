@@ -70,6 +70,9 @@ private:
 
     // marks.cpp: drawn on the map
     void drawFires(Paint&, app::Game&);
+    void drawStrikes(Paint&, app::Game&);
+    void drawProposal(Paint&, app::Game&);
+    int proposing(const app::Game&) const;                     // the headquarters with options on the table, or -1
     void drawPlans(Paint&, app::Game&);
     void drawTask(Paint&, app::Game&, int battalion, const Plan&, int index, int weight);      // 0 faint, 1 plain, 2 the line in hand
     void drawGrips(Paint&, app::Game&);
@@ -90,6 +93,7 @@ private:
     void telegram(Paint&, app::Game&);
     void planSheet(Paint&, app::Game&);
     void fireSheet(Paint&, app::Game&);
+    void staffSheet(Paint&, app::Game&);                       // what the staff proposes, if it does
     void daySheet(Paint&, app::Game&);
     void leaveSheet(Paint&, app::Game&);
     void tag(Paint&, app::Game&);
@@ -108,6 +112,8 @@ private:
     std::map<int, Plan> drafts_;
     int task_ = -1;                                             // the line of the plan being looked at
     int planOf_ = -1;                                           // and whose it is
+    int option_ = 0, declined_ = -1;                            // the staff's option being looked at; the round that was put aside
+    bool proposal_ = false;                                     // drawTask() is drawing one of them
     int fire_ = -1;                                             // the line of the fire plan being looked at
     Grip grip_ = NoGrip;
     Spot from_{}, to_{};                                        // an attack being drawn

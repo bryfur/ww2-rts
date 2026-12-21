@@ -102,15 +102,15 @@ void Fire::company(app::Game& g, Field& field, const Moment& m, int i) {
         bool moving;
         Field::at(o, m.f, rail ? std::min(size, 1.5f) : size, x, y, yaw, moving);
         if (dusty && moving && seen) {                          // hangs over the road where it was raised
-            const float gone = hypotf(o.x1 - o.x0, o.y1 - o.y0) * std::clamp((m.f - o.t0) / o.dt, 0.0f, 1.0f), gap = (vehicle ? 7.5f : 9.0f) * size, whole = std::max(1.0f, std::round(hypotf(o.x1 - o.x0, o.y1 - o.y0) / gap));
+            const float gone = hypotf(o.x1 - o.x0, o.y1 - o.y0) * std::clamp((m.f - o.t0) / o.dt, 0.0f, 1.0f), gap = (vehicle ? 3.6f : 5.0f) * size, whole = std::max(1.0f, std::round(hypotf(o.x1 - o.x0, o.y1 - o.y0) / gap));
             const float phase = gone / hypotf(o.x1 - o.x0, o.y1 - o.y0) * whole;
-            const int n = 5;
+            const int n = vehicle ? 9 : 6;
             for (int q = 0; q < n; ++q) {
                 const float back = (float(q) + phase - std::floor(phase)) * gap + 1.5f * size, u = back / (float(n) * gap);
                 const uint32_t p = hashOf(h, uint32_t(int(std::floor(phase)) - q + 1000), uint32_t(field.tick));
                 Vec3 e = from(m, x - std::cos(yaw) * back, y - std::sin(yaw) * back, 0);
                 e.x += kWind.x * u * 4 * size + (chance(p) - 0.5f) * size, e.y += kWind.y * u * 4 * size + (chance(hashOf(p, 2)) - 0.5f) * size, e.z += (0.5f + 2.2f * u) * size;
-                puff(e, (0.9f + 2.4f * u) * size, 0.80f, 0.71f, 0.53f, 0.34f * (1 - u) * ramp(0, 0.12f, u), p);
+                puff(e, (1.2f + 2.6f * u) * size, 0.80f, 0.72f, 0.55f, 0.24f * (1 - u) * ramp(0, 0.15f, u), p);
             }
         }
         if (!shoots || (t.out[k] == 2 && m.f > 0.5f)) continue;
@@ -178,7 +178,7 @@ void Fire::company(app::Game& g, Field& field, const Moment& m, int i) {
 }
 
 void Fire::bursts(app::Game& g, Field& field, const Moment& m) {
-    const float minute = float(g.minutes()), shown = std::min(1.0f, 16 / m.stretch);
+    const float minute = float(g.minutes()), shown = std::min(1.0f, 26 / m.stretch);
     for (const Burst& o : field.bursts) {
         const float age = (minute - o.born) * 60 / m.stretch;
         const uint32_t h = hashOf(uint32_t(int(o.x * 16)), uint32_t(int(o.y * 16)), uint32_t(o.from));
@@ -222,7 +222,7 @@ void Fire::wrecks(app::Game& g, Field& field, const Moment& m) {
             if (o.kind == Fallen::Burnt) add(Blaze, {e.x, e.y, e.z + (1.5f + 2.5f * k) * s}, (1.6f + 2.4f * std::sqrt(k)) * s, rgba(1, 1, 1, 1), 1 - k, o.hash);
         }
         const bool black = o.kind == Fallen::Burnt;
-        const float every = black ? 0.55f : 0.7f, life = black ? 5.5f + 4 * left : 3.0f;
+        const float every = black ? 0.5f : 0.7f, life = black ? 8 + 8 * left : 3.5f;
         const double turn = clock / every;
         const int64_t last = int64_t(std::floor(turn));
         for (int q = int(life / every); q >= 0; --q) {
@@ -230,10 +230,10 @@ void Fire::wrecks(app::Game& g, Field& field, const Moment& m) {
             if (a > age || a > life) continue;                  // from before it was hit
             const uint32_t p = hashOf(o.hash, uint32_t(last - q), 31);
             const float u = a / life, r = (chance(p) - 0.5f) * 0.9f;
-            const float up = (black ? 1.7f : 1.2f) + (black ? 2.9f : 1.3f) * a * (1 - 0.25f * u);
-            Vec3 at{e.x + (kWind.x * a * a * 0.22f + r * (0.4f + a * 0.4f)) * s, e.y + (kWind.y * a * a * 0.22f + (chance(hashOf(p, 1)) - 0.5f) * (0.4f + a * 0.4f)) * s, e.z + up * s};
+            const float up = (black ? 1.7f : 1.2f) + (black ? 3.6f : 1.4f) * a * (1 - 0.3f * u);
+            Vec3 at{e.x + (kWind.x * a * a * 0.15f + r * (0.4f + a * 0.4f)) * s, e.y + (kWind.y * a * a * 0.15f + (chance(hashOf(p, 1)) - 0.5f) * (0.4f + a * 0.4f)) * s, e.z + up * s};
             const float tone = black ? 0.13f + 0.20f * u + 0.16f * (1 - left) : 0.50f + 0.15f * u;
-            puff(at, (black ? 0.75f + 2.5f * u : 0.45f + 1.2f * u) * s, tone, tone * 0.98f, tone * 0.96f, (black ? 0.78f * (0.45f + 0.55f * left) : 0.35f) * ramp(1, 0.45f, u) * ramp(0, 0.05f, u), p, black && left > 0.45f ? 0.55f * ramp(0.10f, 0, u) : 0);
+            puff(at, (black ? 0.9f + 4.6f * u : 0.5f + 1.4f * u) * s, tone, tone * 0.98f, tone * 0.96f, (black ? 0.78f * (0.45f + 0.55f * left) : 0.35f) * ramp(1, 0.45f, u) * ramp(0, 0.05f, u), p, black && left > 0.45f ? 0.55f * ramp(0.10f, 0, u) : 0);
         }
         if (black && left > 0.45f && d < 2500) for (uint32_t q = 0; q < 3; ++q) {                  // flames, a new shape ten times a second
             const uint32_t p = hashOf(o.hash, uint32_t(int64_t(clock * 10 + q * 0.33) % 100000), q);

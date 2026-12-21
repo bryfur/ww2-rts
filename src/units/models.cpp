@@ -14,7 +14,7 @@ Vec3 mix(Vec3 a, Vec3 b, float k) { return a * (1 - k) + b * k; }
 
 // ---- Colours ----
 const Vec3 fieldGrey{0.38f, 0.40f, 0.34f}, stoneGrey{0.42f, 0.43f, 0.43f}, steelHelmet{0.27f, 0.29f, 0.26f}, leather{0.15f, 0.12f, 0.10f};
-const Vec3 khaki{0.55f, 0.49f, 0.32f}, khakiDark{0.46f, 0.41f, 0.27f}, polishHelmet{0.40f, 0.39f, 0.26f}, brownBelt{0.38f, 0.23f, 0.13f};
+const Vec3 khaki{0.48f, 0.42f, 0.27f}, khakiDark{0.40f, 0.35f, 0.23f}, polishHelmet{0.35f, 0.33f, 0.21f}, brownBelt{0.38f, 0.23f, 0.13f};
 const Vec3 skin{0.82f, 0.62f, 0.49f}, wood{0.42f, 0.28f, 0.17f}, gunmetal{0.19f, 0.20f, 0.21f}, canvas{0.52f, 0.50f, 0.40f};
 const Vec3 panzer{0.33f, 0.35f, 0.37f}, panzerBrown{0.35f, 0.29f, 0.25f}, track{0.20f, 0.19f, 0.18f}, rubber{0.14f, 0.14f, 0.14f}, white{0.93f, 0.93f, 0.90f};
 const Vec3 olive{0.40f, 0.43f, 0.26f}, sand{0.68f, 0.60f, 0.40f}, darkBrown{0.35f, 0.25f, 0.18f}, earth{0.40f, 0.33f, 0.24f};
@@ -447,9 +447,9 @@ struct Builder {
             float s = 2 * kPi * float(i) / float(n), t = 2 * kPi * float(i + 1) / float(n);
             auto k = [&](int j) { return 0.85f + 0.3f * float((j % n * 7) % 5) / 5; };
             auto p = [&](float a, float q, float z) { return Vec3{std::cos(a) * q, std::sin(a) * q, z}; };
-            tri({0, 0, 0.05f}, p(s, 0.6f, 0.13f), p(t, 0.6f, 0.13f), earth * 0.38f, {0, 0, -1});
-            quad(p(s, 0.6f, 0.13f), p(t, 0.6f, 0.13f), p(t, k(i + 1), 0.10f), p(s, k(i), 0.10f), earth * 0.62f, {0, 0, -1});
-            quad(p(s, k(i), 0.10f), p(t, k(i + 1), 0.10f), p(t, 1.5f * k(i + 1), -0.12f), p(s, 1.5f * k(i), -0.12f), earth * 0.75f, {0, 0, -1});
+            tri({0, 0, 0.05f}, p(s, 0.6f, 0.13f), p(t, 0.6f, 0.13f), earth * 0.55f, {0, 0, -1});
+            quad(p(s, 0.6f, 0.13f), p(t, 0.6f, 0.13f), p(t, k(i + 1), 0.10f), p(s, k(i), 0.10f), earth * 0.80f, {0, 0, -1});
+            quad(p(s, k(i), 0.10f), p(t, k(i + 1), 0.10f), p(t, 1.5f * k(i + 1), -0.12f), p(s, 1.5f * k(i), -0.12f), earth * 1.0f, {0, 0, -1});
         }
     }
     void crates() {

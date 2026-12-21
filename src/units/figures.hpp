@@ -20,7 +20,7 @@ struct Moment {
 };
 Moment momentOf(const app::View& v, const app::Game& g);
 // Small things are drawn larger from further away, or nobody would see them; and shrink to nothing where counters take over.
-inline float drawnSize(float d) { return std::clamp(std::sqrt(std::max(d, 1.0f) / 280), 1.0f, 3.0f); }
+inline float drawnSize(float d) { return std::clamp(std::sqrt(std::max(d, 1.0f) / 190), 1.0f, 3.2f); }
 constexpr float kFigureReach = 7200;
 // How much of a company the player sees: 0 none, 1 all of it.
 float known(const app::Game& g, int company, float f);

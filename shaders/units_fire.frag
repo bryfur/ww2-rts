@@ -36,7 +36,7 @@ void main() {
         c += vec3(5.0, 1.5, 0.25) * glow * smoothstep(0.75, 0.1, r + (n - 0.5));
         outColour = vec4(haze(c, vPos, frame.fog, frame.sun) * a, a);
     } else if (kind == 1u) {                    // muzzle flash
-        float t = atan(vUv.y, vUv.x), spikes = 0.55 + 0.45 * pow(abs(cos(t * 2.5 + float(s))), 3.0);
+        float t = atan(vUv.y, vUv.x), spikes = 0.35 + 0.65 * noise(vec2(cos(t), sin(t)) * 2.6 + 9.0, s);
         float a = smoothstep(spikes, 0.0, r);
         outColour = vec4((vec3(9.0, 4.2, 1.1) * a + vec3(8.0, 7.0, 4.5) * smoothstep(0.35, 0.0, r)) * glow, a * 0.5 * glow);
     } else if (kind == 2u) {                    // tracer: bright at the head

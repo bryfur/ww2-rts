@@ -136,30 +136,20 @@ void App::render(float dt, bool text) {
 }
 
 void App::hud(float w, float h) {
+    if (!details_) return;                              // the clock and the scale belong to the interface
     const float s = std::max(1.0f, h / 1080);
-    Text::Style small{13 * s, 0xc8d8dfe4u, 0, 0}, ink{14 * s, 0xff22282cu, 0xd0dcefF6u, 0, Text::Typewriter};
-
-    // Scale bar: a round length near 160 pixels at the middle of the screen.
-    double metre = 1 / (cam_.dist * terrain_.frame.pixel), len = std::pow(10, std::floor(std::log10(160 * s / metre)));
-    for (double k : {5.0, 2.0}) if (len * k * metre <= 200 * s) { len *= k; break; }
-    float bar = float(len * metre), x = w - 28 * s - bar, y = h - 26 * s;
+    Text::Style small{13 * s, 0xc8d8dfe4u, 0, 0};
     char b[96];
-    snprintf(b, sizeof b, len >= 1000 ? "%.0f km" : "%.0f m", len >= 1000 ? len / 1000 : len);
-    text_.box(x - 1.5f * s, y - 8 * s, x + bar + 1.5f * s, y + 5 * s, 0xb0dcefF6u);
-    text_.box(x, y, x + bar, y + 3 * s, 0xff22282cu), text_.box(x, y - 6 * s, x + 2 * s, y, 0xff22282cu), text_.box(x + bar - 2 * s, y - 6 * s, x + bar, y, 0xff22282cu);
-    text_.add(x + bar / 2 - text_.width(b, ink) / 2, y - 13 * s, b, ink);
-    if (details_) {
-        float ly = 80 * s, lx = w / 2 - 160 * s;
-        auto line = [&](const char* t) { text_.box(lx, ly - 15 * s, lx + 314 * s, ly + 6 * s, 0x90201c18u), text_.add(lx + 10 * s, ly, t, small), ly += 21 * s; };
-        double lon, lat;
-        map::unproject(cam_.x, cam_.y, lon, lat);
-        snprintf(b, sizeof b, "%.4f° %s  %.4f° %s", std::fabs(lat), lat < 0 ? "S" : "N", std::fabs(lon), lon < 0 ? "W" : "E"), line(b);
-        snprintf(b, sizeof b, "frame %.1f ms   cpu %.2f   gpu %.2f", frameMs_, cpuMs_, gpu_.gpuMs), line(b);
-        for (auto& t : gpu_.timings) snprintf(b, sizeof b, "   %s %.2f ms", t.name, t.ms), line(b);
-        auto& st = terrain_.stats;
-        snprintf(b, sizeof b, "tiles %d of %d, waiting for %d", st.tiles, st.resident, st.pending), line(b);
-        snprintf(b, sizeof b, "trees and houses %d", st.things), line(b);
-    }
+    float ly = 80 * s, lx = w / 2 - 160 * s;
+    auto line = [&](const char* t) { text_.box(lx, ly - 15 * s, lx + 314 * s, ly + 6 * s, 0x90201c18u), text_.add(lx + 10 * s, ly, t, small), ly += 21 * s; };
+    double lon, lat;
+    map::unproject(cam_.x, cam_.y, lon, lat);
+    snprintf(b, sizeof b, "%.4f° %s  %.4f° %s", std::fabs(lat), lat < 0 ? "S" : "N", std::fabs(lon), lon < 0 ? "W" : "E"), line(b);
+    snprintf(b, sizeof b, "frame %.1f ms   cpu %.2f   gpu %.2f", frameMs_, cpuMs_, gpu_.gpuMs), line(b);
+    for (auto& t : gpu_.timings) snprintf(b, sizeof b, "   %s %.2f ms", t.name, t.ms), line(b);
+    auto& st = terrain_.stats;
+    snprintf(b, sizeof b, "tiles %d of %d, waiting for %d", st.tiles, st.resident, st.pending), line(b);
+    snprintf(b, sizeof b, "trees and houses %d", st.things), line(b);
 }
 
 void App::zoom(double factor, double sx, double sy) {
@@ -205,7 +195,7 @@ void App::events(bool& quit) {
         if (taken) continue;
         if (e.type == SDL_EVENT_QUIT) quit = true;
         else if (e.type == SDL_EVENT_MOUSE_WHEEL) zoom(std::pow(0.80, e.wheel.y), nx(e.wheel.mouse_x), ny(e.wheel.mouse_y));
-        else if (e.type == SDL_EVENT_MOUSE_MOTION && (e.motion.state & (SDL_BUTTON_LMASK | SDL_BUTTON_RMASK))) {
+        else if (e.type == SDL_EVENT_MOUSE_MOTION && (e.motion.state & (SDL_BUTTON_RMASK | (game_.now() ? 0 : SDL_BUTTON_LMASK)))) {
             game_.look.wanted = false;
             double ax, ay, bx, by;                      // drag the land
             if (cam_.pick(nx(e.motion.x - e.motion.xrel), ny(e.motion.y - e.motion.yrel), aspect, ax, ay) && cam_.pick(nx(e.motion.x), ny(e.motion.y), aspect, bx, by) &&
@@ -214,7 +204,7 @@ void App::events(bool& quit) {
         } else if (e.type == SDL_EVENT_MOUSE_MOTION && (e.motion.state & SDL_BUTTON_MMASK))
             cam_.yaw += e.motion.xrel * 0.005, cam_.tilt = std::clamp(cam_.tilt + e.motion.yrel * 0.004, -1.2, 1.2);
         else if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat) {
-            if (e.key.key == SDLK_ESCAPE) quit = true;
+            if (e.key.key == SDLK_ESCAPE && !game_.now()) quit = true;    // in a battle the interface asks first
             if (e.key.key == SDLK_SPACE) game_.paused = !game_.paused;
             if (e.key.key == SDLK_F1) details_ = !details_;
             if (e.key.key == SDLK_F11) SDL_SetWindowFullscreen(window_, !(SDL_GetWindowFlags(window_) & SDL_WINDOW_FULLSCREEN));

@@ -31,6 +31,7 @@ const Ui::Hot* Ui::hot(float x, float y) const {
     return nullptr;
 }
 Spot Ui::where(const app::Game& g, int i) const {
+    if (size_t(i) < g.drawn.size()) return {g.drawn[size_t(i)].x, g.drawn[size_t(i)].y};       // where the men and vehicles are
     Spot a, b;
     g.toMap(g.before()->companies[size_t(i)], a.x, a.y), g.toMap(g.now()->companies[size_t(i)], b.x, b.y);
     double k = g.between();
@@ -49,6 +50,7 @@ std::vector<int> Ui::unitsAt(app::View& v, const app::Game& g, float x, float y)
     }
     double gx = 0, gy = 0;
     bool ground = v.camera.dist < 40000 && v.pick(x, y, gx, gy);
+    if (v.camera.dist > app::Game::kHandOverFar) return out;    // up there only divisions are shown
     int best = -1;
     double nearest = 1;
     for (size_t i = 0; i < g.now()->companies.size(); ++i) {
@@ -199,22 +201,24 @@ void Ui::addTask(app::Game& g, Mission m, Spot from, Spot to) {
     task_ = int(p.size()) - 1;
     sortPlan(g, b);
 }
-void Ui::removeTask(app::Game& g) {
+bool Ui::removeTask(app::Game& g) {
     int b = openBattalion(g);
-    if (b < 0 || task_ < 0 || task_ >= int(plan(g, b).size()) || locked(g, b, task_)) return;
+    if (b < 0 || task_ < 0 || task_ >= int(plan(g, b).size()) || locked(g, b, task_)) return false;
     Plan& p = draft(g, b);
     p.erase(p.begin() + task_), task_ = std::min(task_, int(p.size()) - 1);
+    return true;
 }
-void Ui::approve(app::Game& g) {
+bool Ui::approve(app::Game& g) {
     int b = openBattalion(g);
     auto it = drafts_.find(b);
-    if (it == drafts_.end()) return;
+    if (it == drafts_.end()) return false;
     auto& n = g.now()->battalions[size_t(b)];
     double x = 0, y = 0, k = 0;
     for (int i : n.companies) if (auto& c = g.now()->companies[size_t(i)]; !c.gone()) x += c.x / 10.0, y += c.y / 10.0, ++k;
-    if (!g.plan(b, it->second)) return;
+    if (!g.plan(b, it->second)) return false;
     note(g.now()->tick, "New orders to " + n.name, 0, {g.scene.x + x / std::max(k, 1.0), g.scene.y + y / std::max(k, 1.0)});
     drafts_.erase(it);
+    return true;
 }
 Ui::Grip Ui::gripAt(app::View& v, const app::Game& g, float x, float y, int& task) const {
     int b = openBattalion(g);
@@ -304,8 +308,7 @@ void Ui::update(app::View& v, app::Game& g) {
 
 // ---- Mouse and keys -----------------------------------------------------------------------------------------------
 bool Ui::event(const SDL_Event& e, app::View& v, app::Game& g) {
-    if (!g.now()) return false;
-    SDL_Window* w = SDL_GetWindowFromID(e.type == SDL_EVENT_MOUSE_WHEEL ? e.wheel.windowID : e.type == SDL_EVENT_MOUSE_MOTION ? e.motion.windowID : e.button.windowID);
+    SDL_Window* w = SDL_GetWindowFromEvent(&e);
     float k = w ? SDL_GetWindowPixelDensity(w) : 1;
     switch (e.type) {
     case SDL_EVENT_WINDOW_MOUSE_LEAVE: inside_ = false; return false;
@@ -317,9 +320,9 @@ bool Ui::event(const SDL_Event& e, app::View& v, app::Game& g) {
         Spot at;
         if (grip_ && moved_ && v.pick(mx_, my_, at.x, at.y)) drag(g, at);
         if (drawing_ && v.pick(mx_, my_, at.x, at.y)) to_ = at;
-        return (e.motion.state & SDL_BUTTON_LMASK) != 0;
+        return mine_ && (e.motion.state & SDL_BUTTON_LMASK) != 0;
     }
-    case SDL_EVENT_MOUSE_BUTTON_DOWN: return down(e.button.x * k, e.button.y * k, e.button.button, v, g);
+    case SDL_EVENT_MOUSE_BUTTON_DOWN: return mine_ = down(e.button.x * k, e.button.y * k, e.button.button, v, g);
     case SDL_EVENT_MOUSE_BUTTON_UP: return up(e.button.x * k, e.button.y * k, e.button.button, e.button.clicks, v, g);
     case SDL_EVENT_MOUSE_WHEEL:
         if (auto* h = hot(e.wheel.mouse_x * k, e.wheel.mouse_y * k)) {
@@ -344,7 +347,11 @@ bool Ui::down(float x, float y, int button, app::View& v, app::Game& g) {
         return true;
     }
     if (leave_ || day_) return true;
-    if (button == SDL_BUTTON_RIGHT) { rightDown_ = true; return true; }
+    if (!g.now()) return false;
+    if (button == SDL_BUTTON_RIGHT) {
+        if (g.campaignSelected && g.selected.empty()) return false;     // an order for a division
+        return rightDown_ = true;
+    }
     Spot at;
     bool land = v.pick(x, y, at.x, at.y);
     if (tool_ == Tool::Move || tool_ == Tool::Attack) {
@@ -358,14 +365,18 @@ bool Ui::down(float x, float y, int button, app::View& v, app::Game& g) {
     }
     int t = -1;
     if (Grip k = gripAt(v, g, x, y, t)) { grip_ = k, task_ = t; return true; }
+    if (g.campaignHover) {                                      // a division's counter: the theatre takes it
+        if (!(mod_ & SDL_KMOD_SHIFT)) g.selected.clear();
+        return false;
+    }
     boxing_ = true;
-    return true;
+    return !g.campaignSelected;                                 // let the theatre see it, and drop its division
 }
 
 bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g) {
     mx_ = x, my_ = y;
     if (button == SDL_BUTTON_RIGHT) {
-        if (!rightDown_) return true;
+        if (!rightDown_) return onPaper_;
         rightDown_ = false;
         if (moved_) return true;
         if (tool_ != Tool::None) { tool_ = Tool::None; return true; }
@@ -395,7 +406,7 @@ bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g
         tool_ = Tool::None;
         return true;
     }
-    if (!boxing_) return true;
+    if (!boxing_) return onPaper_;
     boxing_ = false;
     bool add = (mod_ & SDL_KMOD_SHIFT) != 0;
     if (!moved_) {
@@ -431,12 +442,16 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     if (day_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE)) { day_ = false; return true; }
     if (code >= SDL_SCANCODE_1 && code <= SDL_SCANCODE_9) {
         int n = code - SDL_SCANCODE_1 + 1;
+        if (!(mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT))) return n <= 6 && (g.speed = kSpeeds[n - 1]) > 0;
+        if (!g.now() || (mod & SDL_KMOD_CTRL ? g.selected : groups_[n]).empty()) return false;
         if (mod & SDL_KMOD_CTRL) groups_[n] = g.selected;
-        else if (mod & SDL_KMOD_SHIFT) select(g, groups_[n], false);
-        else if (n <= 6) g.speed = kSpeeds[n - 1];
+        else select(g, groups_[n], false);
         return true;
     }
     if (mod & SDL_KMOD_CTRL) return false;
+    if (k == SDLK_PLUS || k == SDLK_EQUALS || k == SDLK_KP_PLUS) { speed(g, 1); return true; }
+    if (k == SDLK_MINUS || k == SDLK_KP_MINUS) { speed(g, -1); return true; }
+    if (!g.now()) return false;
     const bool have = !able(g).empty();
     switch (k) {
     case SDLK_ESCAPE:
@@ -445,19 +460,19 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
         else if (!g.selected.empty()) g.selected.clear();
         else leave_ = true;
         return true;
-    case SDLK_PLUS: case SDLK_EQUALS: case SDLK_KP_PLUS: speed(g, 1); return true;
-    case SDLK_MINUS: case SDLK_KP_MINUS: speed(g, -1); return true;
-    case SDLK_M: if (have) tool_ = Tool::Move; return true;
-    case SDLK_T: if (have) tool_ = Tool::Attack; return true;
-    case SDLK_H: halt(g); return true;
-    case SDLK_B: fallBack(g); return true;
-    case SDLK_L: release(g); return true;
+    // Keys that find nothing to do are left for the others.
+    case SDLK_M: if (have) tool_ = Tool::Move; return have;
+    case SDLK_T: if (have) tool_ = Tool::Attack; return have;
+    case SDLK_H: halt(g); return have;
+    case SDLK_B: fallBack(g); return have;
+    case SDLK_L: release(g); return !g.selected.empty();
     case SDLK_O: plans_ = !plans_; return true;
     case SDLK_TAB: papers_ = !papers_; return true;
-    case SDLK_RETURN: approve(g); return true;
-    case SDLK_DELETE: case SDLK_BACKSPACE: removeTask(g); return true;
+    case SDLK_RETURN: return approve(g);
+    case SDLK_DELETE: case SDLK_BACKSPACE: return removeTask(g);
     case SDLK_C:                                                // to the units chosen
-        if (!g.selected.empty()) {
+        if (g.selected.empty()) return false;
+        {
             Spot c{};
             for (int i : g.selected) { Spot p = where(g, i); c.x += p.x / double(g.selected.size()), c.y += p.y / double(g.selected.size()); }
             g.lookAt(c.x, c.y, v.camera.dist > 15000 ? 6000 : 0);
@@ -470,9 +485,10 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
 void Ui::overlay(app::View& v, app::Game& g) {
     Paint p(v);
     hots_.clear(), taken_.clear();
+    scaleBar(p);
     if (!g.now()) { clockSheet(p, g); return; }
     layout(v, g);
-    if (v.camera.dist < 400000) {
+    if (v.camera.dist < app::Game::kHandOverFar) {
         if (plans_) drawPlans(p, g);
         drawOrders(p, g);
         drawSelection(p, g);

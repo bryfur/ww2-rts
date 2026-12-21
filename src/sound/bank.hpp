@@ -1,0 +1,48 @@
+// Every sound in the game, computed at start-up: no files, no licences. Mono, 48 kHz, 16 bits.
+#pragma once
+#include <atomic>
+#include <cstdint>
+#include <vector>
+
+namespace sound {
+constexpr int kRate = 48000;
+
+enum Kind : uint8_t {
+    // Shots, each close by and as heard from a kilometre or more
+    kRifle, kRifleFar, kMg34, kMg34Far, kMg13, kMg13Far, kWz30, kWz30Far, kWz28, kWz28Far, kHotchkiss, kHotchkissFar,
+    kGun20, kGun20Far, kGun37, kGun37Far, kGun75, kGun75Far, kGun105, kGun105Far, kMortar,
+    // What arrives
+    kBurstSmall, kBurst75, kBurst105, kBurstFar, kWhistle, kSnap, kRicochet, kClang, kWreck,
+    // Many at once, too far off to tell apart
+    kCrackle, kThunder, kBarrage,
+    // Things that move: loops
+    kEngineLight, kEngineHeavy, kEngineCar, kMotorcycle, kIdle, kTracks, kHooves, kMarch, kSteam, kSteamIdle, kBomber,
+    kNeigh, kSteamWhistle,
+    // The land: loops, then single calls
+    kWindField, kWindTrees, kWindHigh, kGrasshoppers, kCrickets, kSea, kWater,
+    kRobin, kTit, kLark, kCrow, kPigeon, kOwl, kDog, kHen, kRooster, kBell,
+    // The staff room
+    kPaper, kPencil, kStamp, kTelephone,
+    kSounds
+};
+const char* name(Kind k);
+
+struct Sound {
+    std::vector<int16_t> pcm;                                   // peak at 0.9 of full scale
+    float rms = 0;                                              // of a loop: level against full scale
+    bool loop = false;
+};
+class Bank {
+public:
+    void make(int threads = 3);                                 // some seconds of work in all; may be called on any thread
+    void stop() { stop_ = true; }                               // from another thread: give up making
+    bool ready() const { return ready_.load(std::memory_order_acquire); }
+    const std::vector<Sound>& of(Kind k) const { return sounds_[k]; }
+    void set(Kind k, std::vector<Sound> s) { sounds_[k] = std::move(s), ready_ = true; }       // before use; for tests
+    size_t bytes() const;
+
+private:
+    std::vector<Sound> sounds_[kSounds];
+    std::atomic<bool> ready_{false}, stop_{false};
+};
+}  // namespace sound

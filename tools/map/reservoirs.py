@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reservoirs filled after 1 September 1939, turned back into valleys: reservoirs.py --src SRC --out DIR [--only NAME]
+"""Reservoirs filled after 1 September 1939, turned back into valleys: reservoirs.py --src SRC --out DIR [--only NAME] [--mines]
 
 From the Global Dam Watch database 1.0 (Lehner et al. 2024, CC BY 4.0): every reservoir made by a dam finished after 1939,
 leaving out natural lakes that a dam only raised. For each one a small GeoTIFF: band 1 the height of the ground as it may
@@ -169,14 +169,71 @@ def drain(job):
     return dict(id=q["id"], name=q["name"], dam=q["dam"], year=q["year"], country=q["country"], km2=round(float(lake.sum() * r * r / 1e6), 2), surface=round(top, 1), drop=round(drop, 1), box=box, cell=r)
 
 
+def fill(job):
+    """Level a mine or heap: heights carried in from its rim, and the farmland around it."""
+    a, name, circles = job
+    xy = [(*FWD.transform(lo, la), km * 1000) for lo, la, km in circles]
+    r = 32.0
+    x0, y0 = min(x - k for x, y, k in xy) - 3000, min(y - k for x, y, k in xy) - 3000
+    n = int(max(max(x + k for x, y, k in xy) + 3000 - x0, max(y + k for x, y, k in xy) + 3000 - y0) / r) // 2 * 2 + 2
+    x0, y0 = math.floor(x0 / r) * r, math.floor(y0 / r) * r
+    box = (x0, y0, x0 + n * r, y0 + n * r)
+    deg = build.lonlat_box(*box)
+    h = build.warp(build.sources(a.src, "dem90", 1, deg) + build.sources(a.src, "dem30", 1, deg), box, n, "bilinear", gdal.GDT_Float32, NODATA)
+    Y, X = np.mgrid[0:n, 0:n]
+    X, Y = x0 + (X + 0.5) * r, y0 + (Y + 0.5) * r
+    hole = np.zeros((n, n), bool)
+    for x, y, k in xy:
+        hole |= np.hypot(X - x, Y - y) < k * (0.92 + 0.16 * smooth(X, Y, 900, 21))
+    ring = ~hole & (nd.distance_transform_edt(~hole) * r < 1000)
+    usable = ~hole & (h < np.median(h[ring]) + 45)          # not from the mountainside a pit was dug against
+    good, out = usable.astype(np.float32), np.where(usable, h, 0)
+    done = ~hole
+    new = np.where(hole, 0, h).astype(np.float32)
+    for s in (3, 6, 12, 24, 48, 96, 192):                   # nearest rim first, then from further and further
+        w = nd.gaussian_filter(good, s)
+        v = nd.gaussian_filter(out * good, s) / np.maximum(w, 1e-6)
+        now = ~done & (w > 0.12)
+        new[now], done = v[now], done | now
+    new = np.where(hole, nd.gaussian_filter(np.where(done, new, v), 6), h)
+    edge = np.clip(nd.distance_transform_edt(hole) / 12, 0, 1)
+    new = h * (1 - edge) + new * edge + (smooth(X, Y, 700, 22) - 0.5) * 5 * edge
+    grow = np.where(smooth(X, Y, 900, 23) > 0.72, TREE, np.where(smooth(X, Y, 500, 24) > 0.66, GRASS, CROP))
+    f = f"{a.out}/mine_{name}.tif"
+    d = gdal.GetDriverByName("GTiff").Create(f, n, n, 2, gdal.GDT_Float32, ["COMPRESS=DEFLATE", "TILED=YES"])
+    d.SetGeoTransform((box[0], r, 0, box[3], 0, -r))
+    d.SetProjection(build.WKT)
+    d.GetRasterBand(1).SetNoDataValue(NODATA)
+    d.GetRasterBand(1).WriteArray(np.where(hole, new, NODATA).astype(np.float32)[::-1])
+    d.GetRasterBand(2).WriteArray(np.where(hole, grow + 1, 0).astype(np.float32)[::-1])
+    d = None
+    return dict(id=f"mine_{name}", name=name, box=box, cell=r, deepest=round(float((new - h)[hole].max()), 1), highest=round(float((h - new)[hole].max()), 1))
+
+
+def mines(a):
+    holes = {}
+    for l in open(os.path.dirname(os.path.abspath(__file__)) + "/../../data/map/mines.tsv", encoding="utf-8"):
+        if l[0] != "#" and not l.startswith("name"):
+            q = l.rstrip("\n").split("\t")
+            holes.setdefault(q[0], []).append(tuple(map(float, q[1:4])))
+    out = [fill((a, k, v)) for k, v in holes.items()]
+    json.dump(out, open(a.out + "/mines.json", "w"), indent=0)
+    for q in out:
+        print(f"{q['name']}: filled up to {q['deepest']} m, taken down up to {q['highest']} m")
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--src", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--jobs", type=int, default=5)
     p.add_argument("--only")
+    p.add_argument("--mines", action="store_true", help="only the mines")
     a = p.parse_args()
     os.makedirs(a.out, exist_ok=True)
+    mines(a)
+    if a.mines:
+        return
     todo = sorted(wanted(a.src), key=lambda q: -q["area"])
     if a.only:
         todo = [q for q in todo if a.only.lower() in (q["name"] + " " + q["dam"]).lower()]

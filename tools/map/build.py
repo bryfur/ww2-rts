@@ -195,7 +195,7 @@ def drained(a, hbox, hn, cbox, cn):
     """Valleys under later reservoirs (reservoirs.py): heights at the samples and cover + 1 at the cells, where there are any."""
     global DRAINED
     if DRAINED is None:
-        DRAINED = json.load(open(a.hist + "/res/list.json"))
+        DRAINED = json.load(open(a.hist + "/res/list.json")) + json.load(open(a.hist + "/res/mines.json"))
     files = [f"{a.hist}/res/{q['id']}.tif" for q in DRAINED if q["box"][0] < hbox[2] and q["box"][2] > hbox[0] and q["box"][1] < hbox[3] and q["box"][3] > hbox[1]]
     if not files:
         return None, None

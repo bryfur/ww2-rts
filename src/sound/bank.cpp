@@ -1,0 +1,607 @@
+// How each sound is made. Rates of fire and engine data carry their sources in data/sound/README.md; the shapes of
+// the sounds (levels of octave bands, decays) are ours, set to look like recordings of the real thing (tools/sound).
+#include "synth.hpp"
+#include <functional>
+#include <thread>
+
+namespace sound {
+namespace {
+const char* names[] = {
+    "rifle", "rifle_far", "mg34", "mg34_far", "mg13", "mg13_far", "wz30", "wz30_far", "wz28", "wz28_far", "hotchkiss", "hotchkiss_far",
+    "gun20", "gun20_far", "gun37", "gun37_far", "gun75", "gun75_far", "gun105", "gun105_far", "mortar",
+    "burst_small", "burst75", "burst105", "burst_far", "whistle", "dive", "snap", "ricochet", "clang", "wreck",
+    "crackle", "thunder", "barrage",
+    "engine_light", "engine_heavy", "engine_car", "motorcycle", "idle", "tracks", "hooves", "march", "steam", "steam_idle", "bomber", "fire",
+    "neigh", "steam_whistle",
+    "wind_field", "wind_trees", "wind_high", "grasshoppers", "crickets", "sea", "water",
+    "robin", "tit", "lark", "crow", "pigeon", "owl", "dog", "hen", "rooster", "bell",
+    "paper", "pencil", "stamp", "telephone"};
+static_assert(sizeof names / sizeof *names == kSounds);
+
+// Muzzle blasts. A full-power rifle peaks near 0.5-1 kHz and is over in a third of a second; bigger guns go lower and longer.
+constexpr Blast kRifleShot{0.32f, 0.9f, 1.0f, {0.02f, 0.06f, 0.16f, 0.30f, 0.36f, 0.32f, 0.24f, 0.14f}, {0.11f, 0.10f, 0.085f, 0.070f, 0.055f, 0.042f, 0.030f, 0.020f}, 0.10f};
+constexpr Blast kMgShot{0.33f, 0.40f, 1.0f, {0.02f, 0.07f, 0.18f, 0.32f, 0.38f, 0.32f, 0.22f, 0.12f}, {0.05f, 0.05f, 0.045f, 0.038f, 0.030f, 0.024f, 0.018f, 0.012f}, 0.10f};
+constexpr Blast k20mm{0.75f, 0.9f, 1.0f, {0.05f, 0.18f, 0.34f, 0.42f, 0.38f, 0.28f, 0.18f, 0.10f}, {0.12f, 0.11f, 0.095f, 0.075f, 0.055f, 0.04f, 0.03f, 0.02f}, 0.10f};
+constexpr Blast k37mm{1.2f, 1.4f, 1.0f, {0.10f, 0.28f, 0.42f, 0.42f, 0.36f, 0.27f, 0.18f, 0.10f}, {0.18f, 0.17f, 0.14f, 0.10f, 0.075f, 0.05f, 0.035f, 0.024f}, 0.13f};
+constexpr Blast k75mm{2.6f, 2.4f, 1.0f, {0.30f, 0.46f, 0.46f, 0.36f, 0.27f, 0.19f, 0.12f, 0.06f}, {0.32f, 0.28f, 0.22f, 0.16f, 0.11f, 0.07f, 0.045f, 0.03f}, 0.15f};
+constexpr Blast k105mm{3.8f, 3.0f, 1.0f, {0.46f, 0.52f, 0.42f, 0.30f, 0.21f, 0.14f, 0.09f, 0.045f}, {0.42f, 0.36f, 0.28f, 0.19f, 0.13f, 0.085f, 0.05f, 0.03f}, 0.17f};
+constexpr Blast kTube{2.2f, 0.9f, 0.7f, {0.16f, 0.36f, 0.40f, 0.22f, 0.10f, 0.05f, 0.025f, 0.01f}, {0.12f, 0.11f, 0.09f, 0.06f, 0.05f, 0.04f, 0.03f, 0.02f}, 0.08f};
+constexpr Blast kHeSmall{1.6f, 1.2f, 1.0f, {0.10f, 0.25f, 0.40f, 0.45f, 0.42f, 0.36f, 0.28f, 0.18f}, {0.14f, 0.14f, 0.12f, 0.10f, 0.08f, 0.06f, 0.045f, 0.03f}, 0.12f};
+constexpr Blast kHe75{4.0f, 3.0f, 1.0f, {0.42f, 0.52f, 0.50f, 0.42f, 0.36f, 0.30f, 0.22f, 0.13f}, {0.40f, 0.34f, 0.26f, 0.19f, 0.14f, 0.10f, 0.07f, 0.05f}, 0.16f};
+constexpr Blast kHe105{5.5f, 3.8f, 1.0f, {0.60f, 0.62f, 0.52f, 0.40f, 0.33f, 0.26f, 0.19f, 0.11f}, {0.52f, 0.44f, 0.34f, 0.24f, 0.17f, 0.12f, 0.08f, 0.055f}, 0.18f};
+
+Buf shot(const Blast& p, float push, Rng& r) { Buf b = blast(p, r); toPeak(b, 1), drive(b, push), fade(b, 0, p.seconds * 0.15f); return b; }
+
+// Clods and splinters coming down after a burst.
+void debris(Buf& b, float from, float until, int n, float gain, Rng& r) {
+    for (int i = 0; i < n; ++i) {
+        float x = r.u(), t = from + (until - from) * x * x;
+        puff(b, t, r.in(0.02f, 0.06f), r.in(300, 2600), 1.2f, gain * r.in(0.2f, 1) * (1 - 0.7f * x), r);
+    }
+}
+Buf burst(const Blast& p, float push, int clods, Rng& r) {
+    Buf b = shot(p, push, r);
+    debris(b, 0.35f, p.seconds * 0.85f, clods, 0.045f, r);
+    return b;
+}
+Buf machineGun(float rpm, int rounds, bool far, float low, Rng& r) {
+    Buf one[4];
+    for (Buf& o : one) {
+        if (far) o = distant(0.7f, 1300 * low, 0.30f, 0.9f, 0.10f, r), toPeak(o, 1);
+        else { Blast p = kMgShot; p.ms /= low; o = shot(p, 1.5f, r); }
+    }
+    float gap = 60 / rpm;
+    Buf b(samples(gap * float(rounds) + (far ? 1.1f : 0.8f)), 0);
+    float t = 0.002f;
+    for (int i = 0; i < rounds; ++i, t += gap * r.in(0.975f, 1.025f)) {
+        add(b, samples(t), one[size_t(r.u() * 3.99f)], r.in(0.82f, 1.0f));
+        if (!far) puff(b, t + gap * 0.45f, 0.018f, r.in(2300, 3300), 2.5f, 0.05f, r);      // the bolt
+    }
+    if (!far) {                                                 // the land answers the burst as a whole
+        Blast p = kRifleShot;
+        p.direct = 0, p.tail = 0.3f;
+        Buf e = blast(p, r);
+        add(b, samples(t - gap + 0.03f), e, 0.25f);
+    }
+    toPeak(b, 1), drive(b, 1.2f);
+    return b;
+}
+Buf autocannon(int rounds, bool far, Rng& r) {                  // 2 cm KwK 30: 260 rounds a minute
+    float gap = 60.0f / 260;
+    Buf b(samples(gap * float(rounds) + (far ? 2.0f : 1.2f)), 0);
+    for (int i = 0; i < rounds; ++i) add(b, samples(gap * float(i) * r.in(0.99f, 1.01f)), far ? distant(1.2f, 800, 0.7f, 1.9f, 0.12f, r) : shot(k20mm, 1.5f, r), r.in(0.88f, 1.0f));
+    return b;
+}
+
+// ---- Engines --------------------------------------------------------------------------------------------------
+struct Engine { float seconds; int cylinders; float rpm, pipe, bark, clatter, fan, fanLevel, hunt; };
+Buf engine(const Engine& e, Rng& r) {
+    size_t n = samples(e.seconds);
+    Buf b(n, 0), mech(n, 0);
+    int fires = std::max(1, int(std::round(e.rpm / 60 * e.seconds * float(e.cylinders) / 2)) / e.cylinders * e.cylinders);
+    std::vector<float> own(static_cast<size_t>(e.cylinders));
+    for (float& v : own) v = r.in(0.5f, 1.15f);                 // no two cylinders pull alike: that is what makes it throb
+    float p1 = r.u() * kTau, p2 = r.u() * kTau;
+    Buf pulse(samples(0.012f));
+    for (size_t i = 0; i < pulse.size(); ++i) { float x = float(i) / kRate; pulse[i] = std::sin(kTau * x * e.pipe) * std::exp(-x * 260) + 0.4f * std::exp(-x * 900); }
+    for (int k = 0; k < fires; ++k) {
+        float x = float(k) / float(fires);
+        x += e.hunt * (std::sin(kTau * x + p1) + 0.6f * std::sin(kTau * 3 * x + p2)) / 280 + r.w() * 0.0004f / e.seconds;       // the governor hunts a little
+        size_t at = size_t((x - std::floor(x)) * float(n)) % n;
+        float g = own[size_t(k % e.cylinders)] * r.in(0.88f, 1.05f);
+        add(b, at, pulse, g, true);
+        Buf c = noise(r, samples(0.006f));
+        for (size_t i = 0; i < c.size(); ++i) c[i] *= g * (1 - float(i) / float(c.size()));
+        add(mech, at, c, 1, true);
+    }
+    // The exhaust pipe favours some notes; the rest is each pulse tearing out as rough noise, and valves and gears.
+    Buf sum(n, 0), rough = mech;
+    const float note[] = {1, 2.3f, 4.6f, 9.0f}, share[] = {0.45f, 0.75f, e.bark * 1.4f, e.bark * 0.9f};
+    for (int k = 0; k < 4; ++k) { Buf q = b; filter(q, Band, e.pipe * note[k], 0.8f, true), toLevel(q, share[k]), add(sum, 0, q, 1); }
+    filter(rough, Band, e.pipe * 5, 0.5f, true), toLevel(rough, e.bark * 0.9f), filter(mech, Band, 2300, 0.6f, true), toLevel(mech, e.clatter * 1.6f);
+    toLevel(b, 0.2f);
+    for (size_t i = 0; i < n; ++i) b[i] += sum[i] + rough[i] + mech[i];
+    if (e.fanLevel > 0) {
+        Buf f = noise(r, n);
+        filter(f, Band, e.fan, 6, true), toLevel(f, e.fanLevel);
+        Buf air = hiss(r, n, 200, 1800, true);
+        toLevel(air, e.fanLevel * 0.8f);
+        for (size_t i = 0; i < n; ++i) b[i] += f[i] + air[i];
+    }
+    toLevel(b, 0.3f), drive(b, 1.3f);
+    filter(b, Low, 6500, 0.7f, true);
+    return b;
+}
+// Steel links falling on rollers and road: 9-10 cm links at 12 km/h strike about 35 times a second.
+Buf tracks(Rng& r) {
+    const float s = 5;
+    Buf b(samples(s), 0);
+    int links = int(35 * s);
+    Buf hit[24];                                                // links are loose and all ring differently
+    for (Buf& h : hit) {
+        h.assign(samples(0.06f), 0);
+        for (int k = 0; k < 6; ++k) { float q = 420 * std::pow(13.0f, r.u()); ring(h, 0, q, r.in(0.002f, 0.007f), r.in(0.3f, 1.0f) * std::sqrt(900 / q), r); }
+        Buf c = noise(r, samples(0.004f));
+        add(h, 0, c, 0.5f);
+    }
+    for (int side = 0; side < 2; ++side) for (int k = 0; k < links; ++k) {
+        float x = (float(k) + r.in(-0.16f, 0.16f)) / float(links) + 0.013f * float(side), g = r.u();
+        add(b, size_t((x - std::floor(x)) * float(b.size())) % b.size(), hit[size_t(r.u() * 23.99f)], 0.25f + g * g * 0.9f, true);
+    }
+    for (int k = 0; k < 7; ++k) tone(b, {r.in(0, s), r.in(0.12f, 0.45f), r.in(900, 1700), r.in(1000, 2300), r.in(0.06f, 0.18f), 5, 0.6f, r.in(28, 40), 0.03f, 0.04f}, r, true);     // dry pins squeal
+    Buf g = hiss(r, b.size(), 35, 260, true);
+    toLevel(b, 0.2f), toLevel(g, 0.13f), times(g, sway(r, g.size(), 12, 0.4f));
+    for (size_t i = 0; i < b.size(); ++i) b[i] += g[i];
+    drive(b, 1.6f);
+    return b;
+}
+// A squadron at the trot: every horse puts down diagonal pairs of feet, some 80 times a minute each, on dry sandy ground.
+Buf hooves(Rng& r) {
+    const float s = 6;
+    Buf b(samples(s), 0);
+    for (int h = 0; h < 16; ++h) {
+        int beats = int(r.in(2.45f, 2.85f) * s);
+        float off = r.u(), g = r.in(0.35f, 1.0f), body = r.in(90, 230);
+        for (int k = 0; k < beats; ++k) {
+            float t = std::fmod((float(k) + off + r.in(-0.05f, 0.05f) + 1) / float(beats), 1.0f) * s;
+            for (int foot = 0; foot < 2; ++foot) {
+                float u = t + float(foot) * r.in(0.012f, 0.035f), a = g * r.in(0.7f, 1.0f);
+                ring(b, u, body * r.in(0.85f, 1.2f), 0.012f, 0.40f * a, r, true);
+                puff(b, u, 0.045f, r.in(350, 1100), 0.6f, 0.26f * a, r, true), puff(b, u, 0.03f, r.in(1500, 3200), 0.7f, 0.16f * a, r, true);
+                if (r.u() < 0.3f) puff(b, u, 0.015f, r.in(3000, 5500), 1.5f, 0.20f * a, r, true);        // a shoe on a stone
+            }
+        }
+    }
+    for (int k = 0; k < 40; ++k) ring(b, r.in(0, s), r.in(2600, 5200), r.in(0.01f, 0.05f), 0.03f, r, true);        // bits, buckles, stirrups
+    for (int k = 0; k < 3; ++k) puff(b, r.in(0, s), 0.35f, 700, 0.8f, 0.05f, r, true, 0.3f);                       // breath
+    return b;
+}
+Buf march(Rng& r) {                                             // a platoon walking out of step: boots, kit
+    const float s = 6;
+    Buf b(samples(s), 0);
+    for (int m = 0; m < 26; ++m) {
+        int steps = int(r.in(1.75f, 1.95f) * s);
+        float off = r.u(), g = r.in(0.3f, 1.0f);
+        for (int k = 0; k < steps; ++k) {
+            float t = std::fmod((float(k) + off + r.in(-0.04f, 0.04f) + 1) / float(steps), 1.0f) * s;
+            ring(b, t, r.in(70, 110), 0.012f, 0.20f * g, r, true), puff(b, t, 0.07f, r.in(700, 1600), 0.7f, 0.12f * g, r, true, 0.2f);
+        }
+    }
+    for (int k = 0; k < 50; ++k) ring(b, r.in(0, s), r.in(1800, 4200), r.in(0.006f, 0.03f), 0.04f, r, true);
+    return b;
+}
+// A goods engine working: four beats of exhaust to a turn of the wheels, the first a little harder, wagons behind.
+Buf steam(Rng& r, bool moving) {
+    const float s = 6;
+    Buf b(samples(s), 0);
+    Buf leak = hiss(r, b.size(), 1200, 7000, true);
+    toLevel(leak, moving ? 0.03f : 0.05f), times(leak, sway(r, leak.size(), 5, 0.3f));
+    add(b, 0, leak, 1);
+    if (moving) {
+        const int beats = 24;
+        for (int k = 0; k < beats; ++k) {
+            float t = (float(k) + r.in(-0.02f, 0.02f) + 0.1f) / beats * s, g = k % 4 == 0 ? 1.0f : r.in(0.72f, 0.86f);
+            puff(b, t, 0.21f, 330, 0.7f, 0.42f * g, r, true, 0.10f), puff(b, t, 0.17f, 1100, 0.6f, 0.20f * g, r, true, 0.10f);
+            ring(b, t, 72, 0.05f, 0.35f * g, r, true);
+        }
+        for (float t = 0.2f; t < s - 0.2f; t += s / 9) for (float d : {0.0f, 0.11f}) {                        // rail joints
+            ring(b, t + d, r.in(160, 210), 0.02f, 0.25f, r, true), puff(b, t + d, 0.03f, r.in(1500, 2500), 1.5f, 0.10f, r, true);
+        }
+        Buf roll = hiss(r, b.size(), 40, 300, true);
+        toLevel(roll, 0.08f), add(b, 0, roll, 1);
+    } else for (int k = 0; k < 7; ++k)                          // the air pump, thumping by itself
+        for (float d : {0.0f, 0.38f}) puff(b, (float(k) + 0.15f) / 7 * s + d, 0.16f, d > 0 ? 420 : 560, 1.4f, 0.12f, r, true, 0.15f);
+    return b;
+}
+Buf bomber(Rng& r) {                                            // two-engined, high up: two notes nearly alike, beating
+    Buf a = engine({8, 12, 2300, 95, 0.4f, 0.03f, 0, 0, 0.05f}, r), b = engine({8, 12, 2316, 96, 0.4f, 0.03f, 0, 0, 0.05f}, r);
+    for (size_t i = 0; i < a.size(); ++i) a[i] += b[i];
+    // Air in motion between here and there makes it swell and fade.
+    times(a, sway(r, a.size(), 5, 0.5f)), filter(a, Low, 500, 0.7f, true);
+    return a;
+}
+
+// A dive bomber coming down: the engine and the air rise in pitch with its speed for six seconds, then it pulls out and
+// away. The howl above them is the wind siren; how many Ju 87s carried one in September 1939 is not settled, so it is modest.
+Buf dive(Rng& r) {
+    const float s = 9.5f, out = 6.2f;
+    Buf b(samples(s), 0), air = hiss(r, b.size(), 200, 3200);
+    toLevel(air, 0.5f);
+    float eng = 0, howl = 0, slow = 0;
+    const float base = r.in(0.96f, 1.04f);
+    for (size_t i = 0; i < b.size(); ++i) {
+        float t = float(i) / kRate, fast = t < out ? 0.45f + 0.55f * std::pow(t / out, 0.8f) : 1 - 0.45f * std::min(1.0f, (t - out) / 2.2f);
+        slow += (r.w() - slow) * 0.0006f;
+        eng += (118 + 70 * fast) * base * (1 + slow) / kRate, howl += (250 + 480 * fast) * base * (1 + slow) / kRate;
+        float e = 0, h = 0;
+        for (int k = 1; k <= 9; ++k) e += std::sin(kTau * eng * float(k) * 0.5f + float(k * k)) / (k % 2 ? 2.2f + float(k) : float(k) * 0.8f);
+        for (int k = 1; k <= 4; ++k) h += std::sin(kTau * howl * float(k)) / float(k * k);
+        float near = t < out ? 0.12f + 0.88f * std::pow(t / out, 2.2f) : std::exp(-(t - out) / 1.0f);
+        b[i] = (0.45f * e + 0.40f * h * std::max(0.0f, fast - 0.45f) * 1.8f + air[i] * fast * fast) * near;
+    }
+    fade(b, 0.4f, 1.5f), toPeak(b, 1), drive(b, 1.3f);
+    return b;
+}
+Buf fire(Rng& r) {                                              // petrol, rubber and paint burning in a wreck
+    const float s = 9;
+    Buf b = hiss(r, samples(s), 45, 420, true), a = hiss(r, b.size(), 500, 3500, true);
+    toLevel(b, 0.2f), times(b, sway(r, b.size(), 38, 0.55f)), toLevel(a, 0.035f), times(a, sway(r, a.size(), 30, 0.7f)), add(b, 0, a, 1);
+    for (int k = 0; k < 130; ++k) { float g = r.u(); puff(b, r.in(0, s), r.in(0.003f, 0.014f), r.in(900, 4500), 0.9f, 0.05f + 0.5f * g * g * g, r, true, 0.02f); }
+    return b;
+}
+
+// ---- Far and many ---------------------------------------------------------------------------------------------
+Buf crackle(Rng& r) {
+    Buf b(samples(4), 0);
+    for (int k = 0; k < 26; ++k) {
+        Buf o = distant(0.6f, r.in(900, 1700), 0.3f, 0.8f, 0.12f, r);
+        add(b, samples(r.in(0, 3.1f)), o, r.in(0.12f, 0.6f));
+    }
+    for (int k = 0; k < 3; ++k) add(b, samples(r.in(0, 2.2f)), machineGun(r.u() < 0.5f ? 850 : 600, int(r.in(4, 9)), true, r.in(0.6f, 0.9f), r), r.in(0.25f, 0.6f));
+    fade(b, 0.05f, 0.4f);
+    return b;
+}
+Buf thunder(Rng& r) {                                           // batteries over the horizon
+    Buf b(samples(9), 0);
+    float t = 0;
+    for (int k = 0, n = int(r.in(2, 7)); k < n; ++k, t += r.in(0.15f, 0.9f)) add(b, samples(t), distant(r.in(7, 13), r.in(130, 300), r.in(1.6f, 3.2f), 5, 0.22f, r), r.in(0.4f, 1));
+    fade(b, 0.15f, 2);
+    return b;
+}
+Buf barrage(Rng& r) {
+    Buf b(samples(20), 0);
+    Buf one[24];
+    for (Buf& o : one) o = distant(r.in(4, 11), r.in(160, 480), r.in(1.0f, 2.4f), 4, 0.2f, r);
+    for (int k = 0; k < 90; ++k) { float g = r.u(); add(b, samples(r.in(0, 20)), one[k % 24], 0.2f + 0.8f * g * g, true); }
+    return b;
+}
+
+// ---- What flies -----------------------------------------------------------------------------------------------
+// A shell coming in: a tearing rush whose pitch sinks as it passes over the top of its curve and down, loudest at the end.
+Buf whistle(Rng& r) {
+    const float s = 1.9f;
+    Buf b = noise(r, samples(s)), t(b.size(), 0);
+    // A band whose centre glides: state-variable filter with a moving frequency.
+    float lo = 0, bd = 0, f0 = r.in(1500, 2100), f1 = r.in(520, 700);
+    for (size_t i = 0; i < b.size(); ++i) {
+        float x = float(i) / float(b.size()), f = 2 * std::sin(3.14159f * (f0 * std::pow(f1 / f0, x * x)) / kRate), q = 0.30f;
+        lo += f * bd;
+        float hi = b[i] - lo - q * bd;
+        bd += f * hi;
+        t[i] = bd;
+    }
+    toLevel(t, 0.3f);
+    Buf rush = hiss(r, b.size(), 250, 2600);
+    toLevel(rush, 0.22f);
+    for (size_t i = 0; i < t.size(); ++i) { float x = float(i) / float(t.size()); t[i] = (t[i] + rush[i] * (0.4f + 0.6f * x)) * std::pow(x, 1.7f) * (1 + 0.25f * std::sin(kTau * 23 * x * s)); }
+    fade(t, 0.05f, 0.012f);
+    return t;
+}
+Buf snap(Rng& r) {                                              // the shock wave of a bullet: an N, 0.3 ms long, and its echo in the grass
+    Buf b(samples(0.35f), 0);
+    size_t n = 15;
+    for (size_t i = 0; i < n; ++i) b[i + 4] = 1 - 2 * float(i) / float(n - 1);
+    Buf h = noise(r, b.size());
+    filter(h, High, 1800), toLevel(h, 0.16f);
+    for (size_t i = 0; i < b.size(); ++i) b[i] += h[i] * std::exp(-float(i) / (kRate * 0.022f));
+    fade(b, 0, 0.1f);
+    return b;
+}
+Buf ricochet(Rng& r) {
+    Buf b(samples(1.1f), 0);
+    puff(b, 0, 0.03f, 2200, 0.8f, 0.5f, r);
+    tone(b, {0.01f, 0.95f, r.in(2600, 3600), r.in(700, 1100), 0.35f, 3, 0.3f, r.in(35, 60), 0.05f, 0.05f}, r);
+    for (size_t i = 0; i < b.size(); ++i) b[i] *= std::exp(-float(i) / (kRate * 0.32f));
+    return b;
+}
+Buf clang(Rng& r) {                                             // a shot against armour plate
+    Buf b(samples(1.0f), 0);
+    puff(b, 0, 0.03f, 2500, 0.6f, 1.0f, r, false, 0.01f);
+    for (int k = 0; k < 12; ++k) { float f = 380 * std::pow(11.0f, r.u()); ring(b, 0, f, 0.075f * std::sqrt(500 / f) * r.in(0.6f, 1.6f), 0.45f * r.in(0.3f, 1), r); }
+    toPeak(b, 1), drive(b, 1.6f);
+    return b;
+}
+Buf wreck(Rng& r) {                                             // petrol and shells going up
+    Buf b = shot(kHe75, 2.0f, r);
+    b.resize(samples(5), 0);
+    Buf roar = hiss(r, b.size(), 60, 900);
+    toLevel(roar, 0.22f);
+    for (size_t i = 0; i < roar.size(); ++i) { float t = float(i) / kRate; roar[i] *= std::min(1.0f, t / 0.3f) * std::exp(-t / 1.3f); }
+    add(b, 0, roar, 1);
+    for (int k = 0; k < 6; ++k) add(b, samples(r.in(0.6f, 3.6f)), shot(kMgShot, 1.5f, r), r.in(0.08f, 0.3f));        // rounds cooking off
+    debris(b, 0.5f, 3.5f, 50, 0.05f, r);
+    return b;
+}
+
+// ---- Voices of animals ----------------------------------------------------------------------------------------
+Buf neigh(Rng& r) {                                             // starts high, trembles down, ends in a snort
+    Buf b(samples(2.3f), 0);
+    const float len = r.in(1.3f, 1.8f), top = r.in(880, 1150), end = r.in(380, 520);
+    float ph = 0, trem = 0, drift = 0, loud = 0;
+    for (size_t i = 0; i < samples(len); ++i) {
+        float x = float(i) / kRate / len;
+        drift += (r.w() - drift) * 0.0008f, loud += (r.w() - loud) * 0.002f;
+        trem += (12.5f - 5.5f * x) * (1 + 6 * drift) / kRate;
+        float shake = std::sin(kTau * trem) + 0.35f * std::sin(kTau * 2 * trem + 1);
+        float f = end * std::pow(top / end, (1 - x) * std::min(1.0f, 0.55f + x * 6)) * (1 + (0.02f + 0.10f * x) * shake + 2.5f * drift);
+        ph += f / kRate, ph -= std::floor(ph);
+        float v = 0, g = 1, e = std::min(1.0f, x / 0.06f) * std::min(1.0f, (1 - x) / 0.25f);
+        for (int h = 1; h <= 14 && f * float(h) < 9000; ++h, g *= 0.80f) v += g * std::sin(kTau * ph * float(h));
+        b[i + 400] = (v + 1.3f * r.w() * (0.4f + 0.6f * x)) * e * (1 + 0.38f * shake) * (1 + 8 * loud);
+    }
+    Buf c = b;                                                  // the long head: strongest about 1 and 2.4 kHz
+    filter(b, Band, 1000, 0.8f), filter(c, Band, 2400, 1.0f);
+    for (size_t i = 0; i < b.size(); ++i) b[i] = 0.35f * (b[i] + 0.8f * c[i]);
+    for (int k = 0; k < 11; ++k) puff(b, len + 0.02f + 0.033f * float(k), 0.034f, r.in(450, 900), 0.7f, 0.16f * (1 - float(k) / 12), r);
+    return b;
+}
+Buf robin(Rng& r) {                                             // a thin silvery phrase, no two alike
+    Buf b(samples(2.6f), 0);
+    for (float t = 0.05f; t < 2.2f;) {
+        float d = r.in(0.04f, 0.16f), f = r.in(2600, 6400);
+        if (r.u() < 0.35f) for (int k = 0; k < 6 && t < 2.2f; ++k, t += 0.042f) tone(b, {t, 0.034f, f, f * 0.8f, 0.4f}, r);
+        else tone(b, {t, d, f, f * r.in(0.65f, 1.4f), r.in(0.3f, 0.7f), 2, 0.12f, r.in(20, 45), 0.05f, 0, r.in(-0.2f, 0.2f)}, r);
+        t += d + r.in(0.02f, 0.12f);
+    }
+    return b;
+}
+Buf tit(Rng& r) {                                               // "tea-cher, tea-cher"
+    Buf b(samples(2.2f), 0);
+    float hi = r.in(5200, 6200), lo = hi * r.in(0.66f, 0.76f), gap = r.in(0.36f, 0.44f);
+    for (int k = 0; k < 5; ++k) tone(b, {0.03f + gap * float(k), 0.11f, hi, hi * 0.98f, 0.5f, 2, 0.1f}, r), tone(b, {0.03f + gap * float(k) + 0.17f, 0.14f, lo, lo * 0.97f, 0.6f, 2, 0.1f}, r);
+    return b;
+}
+Buf lark(Rng& r) {
+    Buf b(samples(7), 0);
+    for (float t = 0.05f; t < 6.6f;) {
+        float f = r.in(2200, 5200), g = f * r.in(0.7f, 1.35f), d = r.in(0.025f, 0.07f), gap = d + r.in(0.01f, 0.03f);
+        for (int k = 0, n = int(r.in(3, 12)); k < n && t < 6.6f; ++k, t += gap) tone(b, {t, d, f, g, r.in(0.35f, 0.6f), 2, 0.12f, 0, 0, 0, 0.1f}, r);
+    }
+    fade(b, 0.8f, 1.2f);
+    return b;
+}
+Buf crow(Rng& r) {
+    Buf b(samples(2.4f), 0);
+    float f = r.in(420, 520);
+    for (int k = 0, n = int(r.in(2, 4.5f)); k < n; ++k) tone(b, {0.02f + 0.62f * float(k), r.in(0.27f, 0.36f), f * 1.05f, f * 0.86f, 0.4f, 14, 0.86f, 70, 0.05f, 0.35f, 0.06f, 1.2f}, r);
+    filter(b, Band, 1500, 0.6f);
+    return b;
+}
+Buf pigeon(Rng& r) {                                            // wood pigeon: coo COO coo, coo-coo
+    Buf b(samples(4.6f), 0);
+    float at[] = {0, 0.42f, 1.15f, 1.75f, 2.1f}, len[] = {0.26f, 0.58f, 0.42f, 0.24f, 0.30f}, g[] = {0.4f, 0.8f, 0.6f, 0.4f, 0.4f}, f = r.in(440, 490);
+    for (int two = 0; two < 2; ++two) for (int k = 0; k < 5; ++k) if (two * 2.55f + at[k] + len[k] < 4.5f)
+        tone(b, {0.02f + 2.55f * float(two) + at[k], len[k], f * (k == 1 ? 1.1f : 1), f * 0.96f, g[k], 3, 0.16f, 18, 0.012f, 0.03f, 0.03f}, r);
+    return b;
+}
+Buf owl(Rng& r) {                                               // tawny: a long note, a pause, a short one, a long wavering one
+    Buf b(samples(4.8f), 0);
+    float f = r.in(760, 880);
+    tone(b, {0.05f, 0.75f, f, f * 0.93f, 0.6f, 3, 0.15f, 0, 0, 0.01f, 0.05f}, r), tone(b, {2.5f, 0.12f, f * 0.95f, f * 0.95f, 0.3f, 2, 0.15f}, r);
+    tone(b, {2.8f, 1.5f, f * 0.98f, f * 0.88f, 0.65f, 3, 0.15f, 13, 0.02f, 0.01f, 0.05f}, r);
+    return b;
+}
+Buf dog(Rng& r) {
+    Buf b(samples(2.6f), 0);
+    float f = r.in(330, 520), t = 0.02f;
+    for (int k = 0, n = int(r.in(2, 6)); k < n && t < 2.2f; ++k, t += r.in(0.32f, 0.6f)) tone(b, {t, 0.17f, f, f * 0.75f, 0.6f, 10, 0.8f, 0, 0, 0.25f, 0.35f, 0.8f}, r), puff(b, t, 0.12f, 1500, 0.7f, 0.10f, r);
+    Buf c = b;
+    filter(b, Band, 700, 0.8f), filter(c, Band, 1600, 1.2f);
+    for (size_t i = 0; i < b.size(); ++i) b[i] += 0.7f * c[i];
+    return b;
+}
+Buf hen(Rng& r) {
+    Buf b(samples(3), 0);
+    for (float t = 0.03f; t < 2.5f; t += r.in(0.16f, 0.45f)) tone(b, {t, r.in(0.05f, 0.09f), r.in(480, 620), r.in(380, 460), 0.4f, 8, 0.8f, 0, 0, 0.15f, 0.2f}, r);
+    tone(b, {2.55f, 0.35f, 640, 880, 0.5f, 8, 0.8f, 0, 0, 0.1f, 0.1f}, r);
+    filter(b, Band, 1300, 0.6f);
+    return b;
+}
+Buf rooster(Rng& r) {
+    Buf b(samples(2.8f), 0);
+    float f = r.in(520, 600);
+    tone(b, {0.02f, 0.20f, f, f * 1.25f, 0.4f, 12, 0.85f, 0, 0, 0.06f}, r), tone(b, {0.27f, 0.17f, f * 1.45f, f * 1.5f, 0.45f, 12, 0.85f, 0, 0, 0.06f}, r);
+    tone(b, {0.48f, 0.32f, f * 1.4f, f * 1.6f, 0.55f, 12, 0.85f, 0, 0, 0.05f, 0.08f}, r), tone(b, {0.84f, 1.55f, f * 1.65f, f * 0.95f, 0.6f, 12, 0.84f, 26, 0.012f, 0.06f, 0.08f}, r);
+    filter(b, High, 500);
+    Buf c = b;
+    filter(c, Band, 2300, 1.0f);
+    for (size_t i = 0; i < b.size(); ++i) b[i] = 0.4f * b[i] + c[i];
+    return b;
+}
+Buf bell(Rng& r) {                                              // a village church, its bell swinging
+    Buf b(samples(14), 0);
+    const float ratio[] = {0.5f, 1, 1.19f, 1.5f, 2, 2.51f, 3.01f, 4.1f}, g[] = {0.35f, 0.4f, 0.45f, 0.2f, 0.6f, 0.25f, 0.25f, 0.12f}, d[] = {4, 2.6f, 2.0f, 1.2f, 1.1f, 0.6f, 0.45f, 0.25f};
+    float f = r.in(420, 470);
+    for (int k = 0; k < 7; ++k) for (int p = 0; p < 8; ++p) ring(b, 0.02f + 1.45f * float(k) + r.in(0, 0.05f), f * ratio[p], d[p], g[p] * r.in(0.75f, 1), r);
+    fade(b, 0, 2.5f);
+    return b;
+}
+// Field crickets: chirps of three or four pulses at 4.6 kHz; behind them the dry reeling of bush-crickets above 8 kHz.
+Buf insects(Rng& r, bool night) {
+    const float s = 12;
+    Buf b(samples(s), 0);
+    if (night) for (int c = 0; c < 9; ++c) {
+        float f = r.in(4300, 4950), g = std::pow(r.u(), 2.0f) * 0.35f + 0.03f, off = r.u();
+        int chirps = int(r.in(2.0f, 3.4f) * s), pulses = r.u() < 0.6f ? 3 : 4;
+        for (int k = 0; k < chirps; ++k) for (int p = 0; p < pulses; ++p) {
+            float t = std::fmod((float(k) + off) / float(chirps) + r.in(0, 0.002f), 1.0f) * s + 0.036f * float(p);
+            tone(b, {t, 0.019f, f, f * 0.985f, g * (0.6f + 0.13f * float(p)), 2, 0.06f}, r, true);
+        }
+    }
+    for (int c = 0; c < (night ? 2 : 7); ++c) {
+        Buf z = hiss(r, b.size(), night ? 8500 : 6500, night ? 15000 : 13000, true);
+        toLevel(z, night ? 0.012f : 0.05f * r.in(0.3f, 1));
+        int buzz = int(r.in(night ? 9 : 14, night ? 12 : 22) * s), song = int(r.in(3, 6));
+        float o = r.u();
+        for (size_t i = 0; i < z.size(); ++i) {
+            float x = float(i) / float(z.size()), p = x * float(buzz), q = std::fmod(x * float(song) + o, 1.0f);
+            float e = std::pow(0.5f + 0.5f * std::sin(kTau * p), 3.0f);                                             // each stroke of the leg
+            if (!night) e *= q < 0.45f ? std::min({1.0f, q / 0.25f, (0.45f - q) / 0.03f}) : 0;                    // a rising phrase, then quiet
+            z[i] *= e;
+        }
+        add(b, 0, z, 1);
+    }
+    return b;
+}
+
+// ---- Air and water --------------------------------------------------------------------------------------------
+Buf wind(Rng& r, int kind) {                                    // 0 over grass, 1 in the trees, 2 high up
+    const float s = 24;
+    size_t n = samples(s);
+    Buf b(n, 0);
+    struct Layer { float f, q, g; int gusts; float depth; };
+    const Layer sets[3][4] = {{{140, 0.5f, 1.0f, 5, 0.5f}, {420, 0.7f, 0.42f, 9, 0.7f}, {1300, 0.6f, 0.15f, 14, 0.7f}, {4200, 0.7f, 0.025f, 18, 0.8f}},
+                              {{180, 0.5f, 0.5f, 5, 0.4f}, {900, 0.5f, 0.55f, 9, 0.6f}, {2600, 0.5f, 0.55f, 13, 0.7f}, {6200, 0.6f, 0.28f, 17, 0.8f}},
+                              {{90, 0.5f, 1.0f, 4, 0.35f}, {260, 1.2f, 0.45f, 6, 0.6f}, {610, 2.2f, 0.16f, 7, 0.8f}, {1500, 0.8f, 0.03f, 9, 0.6f}}};
+    for (const Layer& l : sets[kind]) {
+        Buf w = noise(r, n);
+        filter(w, Band, l.f, l.q, true), toLevel(w, l.g), times(w, sway(r, n, l.gusts, l.depth));
+        add(b, 0, w, 1);
+    }
+    return b;
+}
+Buf sea(Rng& r) {
+    const float s = 30;
+    size_t n = samples(s);
+    Buf lo = hiss(r, n, 50, 420, true), mid = hiss(r, n, 350, 2200, true), hi = hiss(r, n, 2200, 9000, true), el(n, 0.25f), em(n, 0.12f), eh(n, 0.08f);
+    for (int w = 0; w < 5; ++w) {                               // a wave breaks every six seconds or so, then runs up and hisses back
+        float at = (float(w) + r.in(-0.16f, 0.16f) + 0.5f) / 5 * s, g = r.in(0.55f, 1);
+        for (size_t i = 0, len = samples(8); i < len; ++i) {
+            float t = float(i) / kRate - 2;
+            size_t k = (size_t((at + s) * kRate) + i) % n;
+            auto hump = [](float x, float up, float down) { return x < 0 ? std::exp(-x * x / (up * up)) : std::exp(-x / down); };
+            el[k] += g * hump(t, 0.9f, 1.0f), em[k] += g * hump(t - 0.35f, 0.7f, 1.1f), eh[k] += g * hump(t - 0.9f, 0.7f, 1.7f);
+        }
+    }
+    toLevel(lo, 0.5f), toLevel(mid, 0.32f), toLevel(hi, 0.16f);
+    for (size_t i = 0; i < n; ++i) lo[i] = lo[i] * el[i] + mid[i] * em[i] + hi[i] * eh[i];
+    return lo;
+}
+Buf water(Rng& r) {                                             // small waves against a bank; bubbles ring where they close
+    const float s = 14;
+    Buf b = hiss(r, samples(s), 300, 2200, true);
+    toLevel(b, 0.05f), times(b, sway(r, b.size(), 14, 0.9f));
+    for (int k = 0; k < 150; ++k) { float f = r.in(420, 1500); tone(b, {r.in(0, s), r.in(0.03f, 0.08f), f, f * r.in(1.05f, 1.4f), r.in(0.02f, 0.12f)}, r, true); }
+    return b;
+}
+
+// ---- The staff room -------------------------------------------------------------------------------------------
+Buf paper(Rng& r) {
+    Buf b(samples(0.75f), 0);
+    for (int k = 0; k < 130; ++k) { float x = r.u(), e = std::sin(3.14159f * x); puff(b, 0.03f + 0.6f * x, r.in(0.004f, 0.022f), r.in(1800, 7500), 1.1f, r.in(0.1f, 0.8f) * e * e, r); }
+    Buf s = hiss(r, b.size(), 1500, 6500);
+    toLevel(s, 0.12f);
+    for (size_t i = 0; i < s.size(); ++i) { float x = float(i) / float(s.size()); b[i] += s[i] * std::pow(std::sin(3.14159f * std::sqrt(x)), 2.0f); }
+    return b;
+}
+Buf pencil(Rng& r) {
+    Buf b(samples(0.8f), 0);
+    float t = 0.02f;
+    for (int k = 0, n = int(r.in(2, 4.9f)); k < n && t < 0.6f; ++k) {
+        float d = r.in(0.07f, 0.20f);
+        Buf s = hiss(r, samples(d), 1400, r.in(4200, 6500));
+        toLevel(s, r.in(0.25f, 0.5f));
+        float grain = r.in(140, 260);
+        for (size_t i = 0; i < s.size(); ++i) { float x = float(i) / float(s.size()); s[i] *= std::pow(std::sin(3.14159f * x), 0.7f) * (0.65f + 0.35f * std::sin(kTau * grain * float(i) / kRate)); }
+        add(b, samples(t), s, 1), ring(b, t, 420, 0.006f, 0.12f, r);
+        t += d + r.in(0.04f, 0.09f);
+    }
+    return b;
+}
+Buf stamp(Rng& r) {                                             // on the pad, then on the paper
+    Buf b(samples(0.8f), 0);
+    for (int k = 0; k < 2; ++k) {
+        float t = 0.01f + 0.33f * float(k), g = k ? 1.0f : 0.35f;
+        ring(b, t, 118, 0.035f, 0.9f * g, r), ring(b, t, 205, 0.025f, 0.6f * g, r), ring(b, t, 480, 0.012f, 0.3f * g, r);
+        puff(b, t, 0.04f, 1500, 0.6f, 0.30f * g, r, false, 0.02f);
+        if (k) for (float f : {830.0f, 1370.0f}) ring(b, t + 0.03f, f, 0.02f, 0.05f, r);                          // the desk drawer answers
+    }
+    return b;
+}
+Buf telephone(Rng& r) {                                         // two gongs, the hammer driven by 25 Hz ringing current
+    Buf b(samples(2.6f), 0);
+    const float ratio[] = {1, 2.42f, 2.71f, 4.3f}, gain[] = {1, 0.45f, 0.35f, 0.15f}, gong[] = {1240, 1510};
+    for (int k = 0; k < 50; ++k) {
+        float t = 0.01f + 0.02f * float(k) + r.in(0, 0.0012f);
+        for (int p = 0; p < 4; ++p) ring(b, t, gong[k & 1] * ratio[p], (k > 47 ? 0.30f : 0.10f) / std::sqrt(ratio[p]), 0.2f * gain[p] * r.in(0.8f, 1), r);
+        puff(b, t, 0.004f, 3500, 1, 0.12f, r);
+    }
+    fade(b, 0, 0.6f);
+    return b;
+}
+}  // namespace
+
+const char* name(Kind k) { return names[k]; }
+size_t Bank::bytes() const { size_t n = 0; for (auto& k : sounds_) for (auto& s : k) n += s.pcm.size() * 2; return n; }
+
+void Bank::make(int threads) {
+    // A list of sounds to make, each with its own seed, so that it does not matter which thread makes which.
+    struct Job { Kind kind; size_t slot; bool loop; uint64_t seed; std::function<Buf(Rng&)> make; };
+    std::vector<Job> jobs;
+    auto many = [&](Kind k, int n, std::function<Buf(Rng&)> make, bool loop = false) {
+        for (int i = 0; i < n; ++i) jobs.push_back({k, sounds_[k].size(), loop, 1939 + jobs.size(), make}), sounds_[k].emplace_back();
+    };
+    auto finish = [](Sound& s, Buf b, bool loop) {
+        if (loop) { float m = 0; for (float v : b) m += v; m /= float(b.size()); for (float& v : b) v -= m; }
+        else filter(b, High, 18), fade(b, 0, std::min(0.25f, float(b.size()) / kRate * 0.15f));
+        toPeak(b, 0.9f);
+        s.loop = loop, s.rms = level(b), s.pcm.resize(b.size());
+        for (size_t i = 0; i < b.size(); ++i) s.pcm[i] = int16_t(std::lround(b[i] * 32767));
+    };
+
+    many(kRifle, 6, [](Rng& r) { return shot(kRifleShot, 1.5f, r); });
+    many(kRifleFar, 6, [](Rng& r) { return distant(0.6f, r.in(1100, 1700), 0.45f, 1.3f, 0.12f, r); });
+    struct Gun { Kind near; float rpm, low; int rounds[4]; };
+    // Rounds in a burst: ours, from the "7 to 10" of a German manual for the MG 34 and shorter ones for magazine-fed guns.
+    const Gun guns[] = {{kMg34, 850, 1.0f, {5, 7, 9, 13}}, {kMg13, 600, 1.0f, {3, 4, 6, 8}}, {kWz30, 600, 0.9f, {6, 9, 12, 18}}, {kWz28, 600, 0.95f, {2, 3, 4, 6}}, {kHotchkiss, 450, 0.88f, {4, 6, 8, 10}}};
+    for (const Gun& g : guns) for (int n : g.rounds) for (bool far : {false, true})
+        many(Kind(g.near + far), 1, [=](Rng& r) { return machineGun(g.rpm, n, far, g.low, r); });
+    for (int n : {1, 2, 3, 4}) for (bool far : {false, true}) many(far ? kGun20Far : kGun20, 1, [=](Rng& r) { return autocannon(n, far, r); });
+    many(kGun37, 3, [](Rng& r) { return shot(k37mm, 1.6f, r); }), many(kGun37Far, 3, [](Rng& r) { return distant(1.8f, 950, 1.0f, 2.6f, 0.14f, r); });
+    many(kGun75, 4, [](Rng& r) { return shot(k75mm, 1.7f, r); }), many(kGun75Far, 5, [](Rng& r) { return distant(3.8f, 560, 1.9f, 4.5f, 0.18f, r); });
+    many(kGun105, 4, [](Rng& r) { return shot(k105mm, 1.8f, r); }), many(kGun105Far, 5, [](Rng& r) { return distant(5.5f, 430, 2.4f, 5.5f, 0.2f, r); });
+    many(kMortar, 3, [](Rng& r) { return shot(kTube, 1.6f, r); });
+    many(kBurstSmall, 4, [](Rng& r) { return burst(kHeSmall, 1.8f, 14, r); });
+    many(kBurst75, 5, [](Rng& r) { return burst(kHe75, 2.0f, 45, r); }), many(kBurst105, 5, [](Rng& r) { return burst(kHe105, 2.2f, 70, r); });
+    many(kBurstFar, 6, [](Rng& r) { return distant(r.in(4.5f, 7), r.in(380, 620), 2.1f, 5, 0.2f, r); });
+    many(kWhistle, 4, whistle), many(kSnap, 5, snap), many(kRicochet, 4, ricochet), many(kClang, 4, clang), many(kWreck, 2, wreck);
+    many(kCrackle, 4, crackle), many(kThunder, 5, thunder), many(kBarrage, 1, barrage, true);
+
+    // Pz I: four cylinders; Pz II and IV: six and twelve, Maybach. Revolutions of a cross-country crawl, not the maximum.
+    many(kEngineLight, 2, [](Rng& r) { return engine({5, 4, r.in(1950, 2150), 105, 0.55f, 0.16f, 700, 0.12f, 0.5f}, r); }, true);
+    many(kEngineHeavy, 2, [](Rng& r) { return engine({5, 6, r.in(1900, 2100), 88, 0.60f, 0.15f, 520, 0.16f, 0.5f}, r); }, true);
+    many(kEngineCar, 2, [](Rng& r) { return engine({5, 8, r.in(1900, 2200), 120, 0.45f, 0.08f, 900, 0.10f, 0.4f}, r); }, true);
+    many(kMotorcycle, 2, [](Rng& r) { return engine({5, 2, r.in(2500, 2900), 150, 0.75f, 0.20f, 0, 0, 0.6f}, r); }, true);
+    many(kIdle, 2, [](Rng& r) { return engine({6, 6, r.in(560, 660), 80, 0.35f, 0.14f, 400, 0.08f, 0.3f}, r); }, true);
+    many(kTracks, 3, tracks, true), many(kHooves, 2, hooves, true), many(kMarch, 1, march, true);
+    many(kSteam, 1, [](Rng& r) { return steam(r, true); }, true), many(kSteamIdle, 1, [](Rng& r) { return steam(r, false); }, true);
+    many(kBomber, 1, bomber, true), many(kDive, 3, dive), many(kFire, 2, fire, true);
+    many(kNeigh, 3, neigh);
+    many(kSteamWhistle, 1, [](Rng& r) {
+        Buf b(samples(2.4f), 0);
+        for (float f : {523.0f, 659.0f, 790.0f}) tone(b, {0, 2.2f, f, f * 0.985f, 0.3f, 5, 0.4f, 6, 0.004f, 0.01f, 0.02f}, r);
+        Buf a = hiss(r, b.size(), 900, 5000);
+        toLevel(a, 0.08f), fade(a, 0.05f, 0.5f), add(b, 0, a, 1);
+        return b;
+    });
+    many(kWindField, 1, [](Rng& r) { return wind(r, 0); }, true), many(kWindTrees, 1, [](Rng& r) { return wind(r, 1); }, true), many(kWindHigh, 1, [](Rng& r) { return wind(r, 2); }, true);
+    many(kGrasshoppers, 1, [](Rng& r) { return insects(r, false); }, true), many(kCrickets, 1, [](Rng& r) { return insects(r, true); }, true);
+    many(kSea, 1, sea, true), many(kWater, 1, water, true);
+    many(kRobin, 6, robin), many(kTit, 3, tit), many(kLark, 2, lark), many(kCrow, 4, crow), many(kPigeon, 2, pigeon), many(kOwl, 2, owl);
+    many(kDog, 4, dog), many(kHen, 3, hen), many(kRooster, 3, rooster), many(kBell, 1, bell);
+    many(kPaper, 4, paper), many(kPencil, 5, pencil), many(kStamp, 2, stamp), many(kTelephone, 1, telephone);
+
+    std::atomic<size_t> next{0};
+    auto work = [&] {
+        for (size_t i; !stop_ && (i = next++) < jobs.size();) {
+            Rng r(jobs[i].seed);
+            finish(sounds_[jobs[i].kind][jobs[i].slot], jobs[i].make(r), jobs[i].loop);
+        }
+    };
+    std::vector<std::thread> others;
+    for (int t = 1; t < threads; ++t) others.emplace_back(work);
+    work();
+    for (auto& t : others) t.join();
+    if (!stop_) ready_.store(true, std::memory_order_release);
+}
+}  // namespace sound

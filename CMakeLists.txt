@@ -53,7 +53,7 @@ target_link_libraries(worldmap PUBLIC libzstd.a)
 
 function(area name)                             # a library from src/<name>/
   file(GLOB f CONFIGURE_DEPENDS src/${name}/*.cpp)
-  list(FILTER f EXCLUDE REGEX "/main_[^/]*\\.cpp$|/test_[^/]*\\.cpp$|/battle\\.cpp$")
+  list(FILTER f EXCLUDE REGEX "/main_[^/]*\\.cpp$|/test_[^/]*\\.cpp$|/battle\\.cpp$|/sound/sound\\.cpp$")
   add_library(${name} STATIC ${f})
   target_include_directories(${name} PUBLIC src)
 endfunction()
@@ -63,6 +63,8 @@ target_link_libraries(scenario PUBLIC sim worldmap)
 area(nation)                                    # an economy: depends on nothing
 area(campaign)                                  # the whole theatre
 target_link_libraries(campaign PUBLIC sim nation worldmap)
+area(sound)                                     # the mixer and what feeds it; the layer that needs SDL is part of the game
+target_link_libraries(sound PUBLIC sim worldmap)
 
 # Programs without a window: src/<area>/main_<program>.cpp, and tests: src/<area>/test_<program>.cpp
 set(PROGRAMS battle maptest)
@@ -76,18 +78,18 @@ foreach(m ${mains})
   string(REPLACE "main_" "" p ${p})
   add_executable(${p}_program ${m})             # an area's library may have the same name
   set_target_properties(${p}_program PROPERTIES OUTPUT_NAME ${p})
-  target_link_libraries(${p}_program PRIVATE campaign nation scenario sim worldmap)
+  target_link_libraries(${p}_program PRIVATE sound campaign nation scenario sim worldmap)
   list(APPEND PROGRAMS ${p}_program)
 endforeach()
 
-file(GLOB APP CONFIGURE_DEPENDS src/app/*.cpp src/render/*.cpp src/ui/*.cpp src/units/*.cpp src/sound/*.cpp src/nation/layer/*.cpp src/campaign/layer/*.cpp)
+file(GLOB APP CONFIGURE_DEPENDS src/app/*.cpp src/render/*.cpp src/ui/*.cpp src/units/*.cpp src/sound/sound.cpp src/nation/layer/*.cpp src/campaign/layer/*.cpp)
 list(FILTER APP EXCLUDE REGEX "/main_[^/]*\\.cpp$|/test_[^/]*\\.cpp$")
 add_executable(ww2 ${APP} ${SPV_H})
 target_include_directories(ww2 PRIVATE src ${SPV} ${stb_SOURCE_DIR} ${volk_SOURCE_DIR} ${vma_SOURCE_DIR}/include)
-target_link_libraries(ww2 PRIVATE campaign nation scenario sim worldmap SDL3::SDL3 Vulkan::Headers ${CMAKE_DL_LIBS})
+target_link_libraries(ww2 PRIVATE sound campaign nation scenario sim worldmap SDL3::SDL3 Vulkan::Headers ${CMAKE_DL_LIBS})
 target_link_options(ww2 PRIVATE -static-libstdc++ -static-libgcc)
 
-foreach(t worldmap sim scenario nation campaign ww2 ${PROGRAMS})
+foreach(t worldmap sim scenario nation campaign sound ww2 ${PROGRAMS})
   target_compile_options(${t} PRIVATE -Wall -Wextra -Wno-missing-field-initializers -O2)
 endforeach()
 install(TARGETS ww2 ${PROGRAMS} DESTINATION .)

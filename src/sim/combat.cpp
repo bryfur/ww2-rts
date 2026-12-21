@@ -345,7 +345,8 @@ void Battle::shoot() {
             float tanks = float(a.vehiclesRunning()) / 20, close = c == Open ? 0.25f : 1.0f;
             if (c == Open || crewed(t)) {
                 Harm& h = harm(j);
-                h.men += part(4 * tanks * (1 - 0.5f * float(t.dug) / 1000)), h.noise += part(6 * tanks);
+                const float crushed = 2 * tanks * (1 - 0.5f * float(t.dug) / 1000);
+                h.men += part(crushed), tally[byTracks].men[int(t.side)] += double(crushed), h.noise += part(6 * tanks);
                 if (unit(a.id, pOverrun, int(t.id)) < 0.30f * tanks) h.overrun = true;
             }
             int lost = draw(0.45f * close * float(t.men) / 130 * (1 - float(t.suppression) / 1200), t.id, pAssault, int(a.id));
@@ -367,10 +368,10 @@ void Battle::shoot() {
             const Company& t = companies[size_t(j)];
             const float men = float(a.men) / 130, heads = 1 - std::min(1.0f, float(t.suppression) / 800);      // how many still shoot back
             Harm& h = harm(j);
-            h.men += part(3.5f * men * (1 - 0.6f * heads)), h.noise += part(4 * men);
+            h.men += part(2 * men * (1 - 0.6f * heads)), tally[byStorm].men[int(t.side)] += double(2 * men * (1 - 0.6f * heads)), h.noise += part(4 * men);
             if (heads < 0.4f && unit(t.id, pStorm, int(a.id)) < 0.25f * men) h.overrun = true;
             Harm& o = harm(i);
-            o.men += part(5 * heads * float(t.men) / 130), o.noise += part(5 * heads * float(t.men) / 130);
+            o.men += part(5 * heads * float(t.men) / 130), tally[byStorm].men[int(a.side)] += double(5 * heads * float(t.men) / 130), o.noise += part(5 * heads * float(t.men) / 130);
             return false;
         });
     }
@@ -460,9 +461,9 @@ void Battle::suffer(int i, const Harm& h) {
     const int slack = (500 - c.experience) / 5;                 // good troops bear more
     const int stall = 600 + slack, leave = 400 + slack, rout = 190 + slack / 2;
     State was = c.state;
-    // Men who run with the enemy among them give up.
-    if (c.state == State::Routed && !had && c.men > 0 && nearby(c.x, c.y, 2000, 2000, [&](int, const Quick& q) { return q.side != uint8_t(c.side) && q.flags & fEffective; })) {
-        const int yield = std::min<int>(c.men, draw(float(c.men) * 0.12f, c.id, pYield, 9));
+    // Men who run with enemy riflemen among them give up. Tanks have nobody to lead them away.
+    if (c.state == State::Routed && !had && c.men > 0 && nearby(c.x, c.y, 2000, 2000, [&](int, const Quick& q) { return q.side != uint8_t(c.side) && q.flags & fEffective && !(q.flags & fHard); })) {
+        const int yield = std::min<int>(c.men, draw(float(c.men) * 0.05f, c.id, pYield, 9));
         c.men = int16_t(c.men - yield), c.captured = int16_t(c.captured + yield), c.lost += yield;
     }
     if (c.men < c.start / 8 || (armoured(c) && !c.vehiclesRunning())) c.state = State::Gone;

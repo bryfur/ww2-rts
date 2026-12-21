@@ -65,7 +65,7 @@ void Battle::bomb(const Strike& s) {
         const float open = c.moving ? 1.0f : 0.8f - 0.65f * float(c.dug) / 1000;
         Harm& h = harm(j);
         h.noise += int32_t(near * 3 * kPart);
-        if (!(q.flags & fHard)) h.men += int32_t(near * 0.8f * open * kPart);
+        if (!(q.flags & fHard)) h.men += int32_t(near * 0.8f * open * kPart), tally[byBombs].men[int(c.side)] += double(near * 0.8f * open);
         else for (int k = 0, n = draw(near * 0.05f, c.id, 41, int(key % 1000)); k < n; ++k) h.broken[int(unit(c.id, 42, k) * kKinds)]++;
         return false;
     });

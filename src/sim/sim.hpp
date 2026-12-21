@@ -222,7 +222,8 @@ public:
     std::vector<Hulk> hulks;
     std::vector<Event> events;
     struct Tally { double men[2] = {}; int machines[2] = {}; };         // by the side that lost them; for tuning only
-    Tally tally[20];                                            // by weapon
+    enum { byBombs = 17, byTracks, byStorm };
+    Tally tally[20];                                            // by weapon, then by these
     std::vector<int32_t> rail;                                  // metres, x y pairs: where an armoured train can go
     int tick = 0;                                               // minutes since midnight, 1 September 1939
     uint64_t seed = 1;

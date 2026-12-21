@@ -203,7 +203,7 @@ void Battle::command() {
         bool any = false;
         for (int j : w.known) {
             const Company& e = companies[size_t(j)];
-            if (e.side == b.side || e.knownTick < 0 || tick - e.knownTick > 300 || std::abs(e.knownX / 10 - t.x) > 900 || std::abs(e.knownY / 10 - t.y) > 900) continue;
+            if (e.side == b.side || e.knownTick < 0 || tick - e.knownTick > 720 || std::abs(e.knownX / 10 - t.x) > 900 || std::abs(e.knownY / 10 - t.y) > 900) continue;
             if (e.knownAs >= 0 && armoured(e)) continue;
             any = true;
             if (free(e.knownX, e.knownY, 3000)) w.fires.push_back({b.side, e.knownX / 10, e.knownY / 10, 220, false, 0});

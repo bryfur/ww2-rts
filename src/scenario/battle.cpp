@@ -157,7 +157,7 @@ int main(int argc, char** argv) {
             puts("");
         }
         puts("  what did the damage            German men  vehicles  Polish men  vehicles");
-        for (int w = 0; w < 15; ++w) { auto& t = end.tally[w]; if (t.men[0] + t.men[1] + t.machines[0] + t.machines[1] > 0.5) printf("  %-28s %10.0f %9d %11.0f %9d\n", sim::weapons[w].name, t.men[0], t.machines[0], t.men[1], t.machines[1]); }
+        for (int w = 0; w < 20; ++w) { auto& t = end.tally[w]; if (t.men[0] + t.men[1] + t.machines[0] + t.machines[1] > 0.5) printf("  %-28s %10.0f %9d %11.0f %9d\n", w == sim::Battle::byBombs ? "bombs" : w == sim::Battle::byTracks ? "tanks over them" : w == sim::Battle::byStorm ? "at close quarters" : sim::weapons[w].name, t.men[0], t.machines[0], t.men[1], t.machines[1]); }
         printf("%s; crossed %d; Polish men %d guns %d; German men %d tanks out %d (wrecked %d)\n", r.held ? "railway held" : "railway LOST", r.crossed, r.polishLost, r.polishGuns, r.germanLost, r.tanksOut, r.tanksWrecked);
         return 0;
     }
@@ -183,12 +183,12 @@ int main(int argc, char** argv) {
             pool.emplace_back([&] { for (int i; (i = next++) < runs;) r[size_t(i)] = fight(b, seed + uint64_t(i)); });
         for (auto& t : pool) t.join();
         double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
-        std::vector<int> pl, ge, tk, wr, gu;
+        std::vector<int> pl, ge, tk, wr, gu, pw;
         int held = 0, crossed = 0, north = 0;
-        for (auto& q : r) held += q.held, crossed += q.crossed, north += q.north, pl.push_back(q.polishLost), ge.push_back(q.germanLost), tk.push_back(q.tanksOut), wr.push_back(q.tanksWrecked), gu.push_back(q.polishGuns);
+        for (auto& q : r) held += q.held, crossed += q.crossed, north += q.north, pl.push_back(q.polishLost), ge.push_back(q.germanLost), tk.push_back(q.tanksOut), wr.push_back(q.tanksWrecked), gu.push_back(q.polishGuns), pw.push_back(q.prisoners);
         if (brief) {
-            printf("%-32s held %3d %%  viaduct %3d %%  Izbiska %3d %%  Polish %5d  guns %2d  German %5d  tanks %4d  (%.1f s)\n", k.name, held * 100 / runs, crossed * 100 / runs, north * 100 / runs,
-                   median(pl), median(gu), median(ge), median(tk), secs);
+            printf("%-32s held %3d %%  viaduct %3d %%  Izbiska %3d %%  Polish %5d (%d taken)  guns %2d  German %5d  tanks %4d  (%.1f s)\n", k.name, held * 100 / runs, crossed * 100 / runs, north * 100 / runs,
+                   median(pl), median(pw), median(gu), median(ge), median(tk), secs);
             continue;
         }
         printf("%s: %d battles in %.1f s\n", k.name, runs, secs);

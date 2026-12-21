@@ -355,7 +355,7 @@ private:
                     double floor = 0;
                     for (int k = 0; k < kShops; ++k) floor += double(economy_.shopFloor(Shop(k)));
                     const double here = double(economy_.shopFloor(Shop(i))) / std::max(1.0, floor);
-                    p.sign(r.x1 - 50 * s, y, say("now %.0f", here * 100), 11.5f, kFaint, Right);
+                    p.sign(r.x1 - 46 * s, y, say("now %.0f", here * 100), 10.5f, kFaint, Right);
                 }
                 p.t.box(at - 2.5f * s, bar.y0 - 3 * s, at + 2.5f * s, bar.y1 + 3 * s, grip_ == d.key ? kRed : moved ? kBlue : kInk);
                 std::string t = g.shares ? say(a < 0.0995 ? "%.1f %%" : "%.0f %%", a * 100) : d.unit[0] == 'y' ? say("%.0f", v) : d.most == 1 ? (v > 0 ? "yes" : "no") : std::string_view(d.unit) == "‰" ? say("%.0f %%", v / 10) : thousands(v);

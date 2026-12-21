@@ -62,7 +62,7 @@ Every row names a key from `sources.tsv`; `ours` means we made the figure up to 
 | File | Holds |
 |---|---|
 | `sources.tsv` | Sources: title, where, licence, confidence |
-| `history.tsv` | What really happened, to compare with. The run is not driven by it |
+| `history.tsv` | What really happened, to compare with. Only `--fit` steers by it |
 | `start.tsv` | Stocks, plants and people on 1 September 1939, and the constants of the rules |
 | `designs.tsv` | Models: date, price, metals, building time, pieces at the start |
 | `regions.tsv`, `routes.tsv` | Where plants stand; what comes in and how |
@@ -80,7 +80,7 @@ historical war with one set of shares that add up to a whole, and gives a base f
 
 Known faults:
 
-- Ore stocks run 50 to 70 % under the sourced figures from late 1940, stocks of aviation spirit about as far under from late 1941.
+- Ore stocks run 50 to 70 % under the sourced figures from late 1940, stocks of aviation spirit 35 to 55 % under from late 1941 (70 % at the end of 1944).
 - Weapons by the quarter can be 50 % off: the sharp cut of late 1941 comes too late.
 - No monthly figures for steel, ammunition or most tank models were found for 1939 to 1941; those are compared by the year. Ammunition late in 1939 is our estimate.
 - Nickel, tungsten, chrome and manganese, money and prices, and the work of occupied factories are not followed.

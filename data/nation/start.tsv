@@ -67,11 +67,12 @@ shell_price	3300		ours	low	Thousandths of a mark a kilogram when a round takes 3
 powder_per_shell	260		USSBS_PE	low	Thousandths of the weight. Capacity against output: 87 kt of powder, explosives and extenders for 279 kt a month in 1944
 copper_home	8.4	kt	SCHERNER	high	A month: 6.4 scrap and 2.0 mines (23.5 kt in 1939)
 copper_civil	7.5	kt	ours	low	When civilian goods get a quarter of the steel. The allotment at the start of the war was 22 kt for everything (SCHERNER)
-rubber_civil	2.0	kt	ours	low	
+rubber_civil	2.0	kt	ours	low	And a month's share of whatever is in store
 ore_per_steel	620		LONG_STEEL	high	Iron content of ore used per tonne of steel: supply less change of stock, 1940 to 1943, gives 0.60 to 0.64
+rolled	720		ours	low	Thousandths of raw steel that leave the rolling mills; the rest goes back as scrap
 ore_flow	900	kt	ours	low	A month: what comes in can be used at once
 steel_buffer_days	35		ours	low	A branch keeps no more steel than this many days of its allotment
-export_steel	120	kt	ours	low	A month: below this, deliveries that must be paid for in goods fall off
+export_steel	150	kt	ours	low	A month: below this, deliveries that must be paid for in goods fall off
 synthetic_liquid	860		USSBS_OIL	high	Aviation spirit, petrol and diesel in the output of the synthetic plants, 1940 to 1943
 refinery_avgas	12		USSBS_OIL	high	Table 6, 1940
 refinery_petrol	215		USSBS_OIL	high	
@@ -154,11 +155,11 @@ petrol_home_army	22	kt	ours	low
 diesel_home_army	8	kt	ours	low	
 petrol_air_force	14	kt	ours	low	
 avgas_training	13	kt	ours	low	Schools and home defence
-fueloil_navy	52	kt	SALAVRAKOS	low	The navy put its need at 90 kt in November 1941; it rarely had that
+fueloil_navy	78	kt	SALAVRAKOS	low	The navy put its need at 90 kt in November 1941; it rarely had that
 diesel_navy	9	kt	ours	low	
 petrol_civil	200	kt	USSBS_OIL	high	2,400 kt a year before the war
 diesel_civil	125	kt	USSBS_OIL	high	1,500 kt a year before the war
-fueloil_civil	10	kt	ours	low	
+fueloil_civil	16	kt	ours	low	
 avgas_per_sortie	1100		ours	low	Kilograms
 sorties_per_plane	500		ours	low	Thousandths a day
 # What the squadrons are to hold when the economy is run alone

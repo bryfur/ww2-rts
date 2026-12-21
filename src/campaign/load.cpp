@@ -352,8 +352,18 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         else if (has({"mobilis", "mobiliz"})) q.what = Turn::Mobilise;
         c.timeline.push_back(q);
     }
+    // Who had promised help to whom.
+    Table h;
+    if (!open(h, f.own + "/answers.tsv")) return false;
+    for (auto& r : h.rows) {
+        Answers w;
+        w.nation = nation(h.text(r, "nation")), w.victim = nation(h.text(r, "victim")), w.by = nation(h.text(r, "attacker")), w.days = int(h.number(r, "days", 2)), w.war = h.text(r, "answer") == "war", w.text = h.text(r, "text");
+        if (w.nation && w.victim) c.answers.push_back(w);
+        else notes.push_back("answers.tsv: no country " + h.text(r, "nation") + " or " + h.text(r, "victim"));
+    }
     std::stable_sort(c.timeline.begin(), c.timeline.end(), [](const Turn& x, const Turn& y) { return x.hour < y.hour; });
     c.ground = g;
+    c.player = nation("Germany");
     c.begin();
     return true;
 }

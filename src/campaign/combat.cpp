@@ -54,7 +54,7 @@ void Campaign::fight() {
         const int cell = attacks[a].first;
         const uint8_t who = units[size_t(attacks[a].second)].nation;
         std::vector<int> defenders;
-        for (int j : at(cell)) if (enemies(who, units[size_t(j)].nation)) defenders.push_back(j);
+        for (int j : at(cell)) if (enemies(who, units[size_t(j)].nation) && units[size_t(j)].state != State::Away) defenders.push_back(j);
         if (defenders.empty()) { a = b; continue; }
         const Unit& first = units[size_t(defenders[0])];
         const Land land = Land(g.land[size_t(cell)]);
@@ -210,7 +210,7 @@ void Campaign::retreat(int i, int from) {
             u.path.insert(u.path.begin(), next), c = next;
         }
         if (u.mission != Mission::Attack) u.target = c;
-        u.wait = 0;
+        u.nextTarget = -1;                                      // whatever was on its way to it has been overtaken
     }
 }
 }  // namespace campaign

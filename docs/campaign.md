@@ -9,8 +9,12 @@
 | `move.cpp` | Marching, finding the way, trains |
 | `combat.cpp` | Division against division |
 | `supply.cpp` | Railheads, roads, pockets, repairing lines |
-| `command.cpp` | What each side knows; plans of armies, orders of corps, drills of divisions, national reserves |
+| `command.cpp` | Plans of armies, orders of corps, drills of divisions, national reserves |
 | `air.cpp` | Missions by zones of 128 km |
+| `intel.cpp` | What each nation knows of the others |
+| `player.cpp` | What a player can ask and order |
+| `history.cpp` | The timeline, answers to an attack, the German-Soviet line |
+| `sector.cpp` | Divisions handed to a company battle and back |
 | `save.cpp` | The state to bytes and back |
 | `ground.cpp`, `load.cpp` | A start made from the map and the text files |
 | `layer/theatre.cpp` | The map layer of the game (built into `ww2`, not into the library) |
@@ -28,10 +32,33 @@
 In the game: F6 supply, F7 everything (not only what Germany knows), left click a counter, right click sends it,
 Backspace gives it back to its staff. `WW2_OOB=DIR` reads other orders of battle.
 
+## For the interface
+
+Everything is a member of `Campaign`; `campaign.hpp` has the types. `player` is the player's country. **Asking changes nothing, and
+an order starts nothing before it has arrived.** Texts: `words(Answer)`, `words(Reason)`, `words(Progress::Doing)`, `place(square)`.
+
+| To | Call |
+|---|---|
+| See what an order to a division would do | `consider(unit, Mission, square)`: `Reply` with the answer, hours until it arrives, hours to march, odds in per cent, the way |
+| Give it | `order(...)`, same reply; `entrain(unit, square)` by rail. The division is `held` until `release(unit)` |
+| Know how it gets on | `progress(unit)`: doing, target, hours left, the order still on its way and when it arrives, why it rests or is stuck |
+| Command a corps, army or army group | `Directive` {stance, objective, axis, line, left and right boundary}: `consider(hq, d)`, `direct(hq, d)`. `Attack` needs an objective or leaves it to the staff; `Hold`, `Delay` and `Withdraw` take a line of squares; `Halt` stops |
+| See the plans a staff weighs | `Hq::options`, best first, as of its last look; `weigh(hq)` for now. Each has a name, score, chance, days and one arrow for each corps |
+| Decide | `approve(hq, option)`, as it is or with other squares in its arrows. `ask(hq, true)`: from then on the staff asks (`Event::Asks`) before it changes its plan |
+| Give a headquarters back | `releaseHq(hq)`: its staff returns to what it had in mind before |
+| Show foreign troops | `sightings(player)` and nothing else: place, hour, estimate of men, kind and name if known, from peace files or seen. True for everybody who is not a friend, in peace too. `Sighting::unit` is only a key for the counter |
+| Tell the war | `events`, each with side, square, weight (0 detail, 1 a line, 2 slow down, 3 stop), unit or headquarters. Show those that `hears(player, e)` |
+| Show losses | totals in `nations[n]`; `tolls`, one for each nation at war and day, for graphs |
+| Leave history | `decisions()`: the player's steps still to come, first the invasion itself on 1 September; `decide(turn, no)` before the first `step()` calls it off. `declare(player, n)`: war from the next hour; `answers.tsv` and the timeline say who comes to help |
+
+Before the first step there is no war yet: orders across the border are accepted because the timeline has it for that morning. After
+the Soviet entry `Event::Demand` tells the player to clear the land beyond the line; divisions he holds there can stay, and may
+bring war.
+
 ## Data
 
-`data/oob`: units, division types, timeline and its actions, later formations, and the British divisions' crossings. `data/campaign` is this area's: `plans.tsv` (what each army sets out to do), `nations.tsv` (how nations
-fight), `lines.tsv` (works, the German-Soviet line), `cities.tsv`, `air.tsv`. Each file explains itself at the top.
+`data/oob`: units, division types, timeline and its actions, later formations, and the British divisions' crossings. `data/campaign` is this area's: `plans.tsv` (what each army sets out to do), `answers.tsv` (who comes
+to whose help), `nations.tsv` (how nations fight), `lines.tsv` (works, the German-Soviet line), `cities.tsv`, `air.tsv`. Each file explains itself at the top.
 
 ## Rules
 

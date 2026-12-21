@@ -227,6 +227,10 @@ public:
     int tick = 0;                                               // minutes since midnight, 1 September 1939
     uint64_t seed = 1;
 
+    // Rules taken away, to learn what each does to a battle (battle --without NAME). Nothing in the game sets this.
+    enum Rule : uint32_t { Gaps = 1, Digging = 2, Woods = 4, Stealth = 8, Fear = 16, Ammunition = 32, Weariness = 64, Recovery = 128, Shells = 256, Racks = 512 };
+    uint32_t without = 0;
+
     int add(const char* type, std::string name, int battalion, int32_t xMetres, int32_t yMetres, int experience, int dug);
     void step();
     uint64_t hash() const;                                      // of everything that matters, whatever the order of companies
@@ -240,6 +244,7 @@ public:
     // Plays a plan through on that map a few times. For the staffs, and for anyone who wants to know what they would say.
     float judge(int headquarters, const Option& plan, int games) const;
     void changed() { work_ = Work(); }                              // call after writing to companies from outside
+    int capacity(const Company& c, int store) const;            // what ammo[store] is when full
     int inContact() const { return int(work_.active.size()); }  // companies looked after this minute
 
 private:
@@ -264,7 +269,7 @@ private:
         std::vector<int> targets;
         std::vector<Seen> sights;
         std::vector<uint8_t> awake;                             // battalions with a company in contact
-        struct Fire { Side side; int32_t x, y; int spread; bool smoke; };
+        struct Fire { Side side; int32_t x, y; int spread; bool smoke; int share; };       // share: attacking companies, hundredths
         std::vector<Fire> fires;                                // where shells are wanted this minute; from `asked` on, by order
         size_t asked = 0;
         std::vector<int> known;                                 // companies their enemy has seen
@@ -296,6 +301,7 @@ private:
     bool known(Side side, int32_t x, int32_t y, int reach) const;
     bool contested(const Company& c, int32_t x, int32_t y) const;
     float unit(uint32_t id, int purpose, int k) const;          // random 0..1, a function of its arguments only
+    float chance(uint32_t id, int purpose, int k) const;        // the same, but not of the minute
     int draw(float expected, uint32_t id, int purpose, int k) const;    // a whole number with that mean
     float sight(int a, int b);
     float clear(int32_t ax, int32_t ay, int32_t bx, int32_t by) const;      // what smoke leaves of a view
@@ -316,6 +322,8 @@ private:
     void carryOut(int index, const Option& o);
     void retire(int index);
     const Work::Fire* planned(const Company& battery) const;
+    bool serves(const Company& battery) const;                  // is it one of those that fire for the attacks now?
+    bool wanted(Side side, int32_t x, int32_t y) const;          // is somebody about to attack there? Decimetres
     // Calls f(index, quick) for companies in squares touching the box, until it returns true. Positions in decimetres.
     template <class F> bool nearby(int32_t x, int32_t y, int32_t rx, int32_t ry, F f) const {
         const Work& w = work_;

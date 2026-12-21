@@ -13,6 +13,8 @@
 // (en.wikipedia.org/wiki/TKS): 15 to 30 minutes of firing. Minutes for the others are estimates.
 // Field guns were poor anti-tank guns: slow to swing, with sights for other work; the gunners of the 2nd Horse Artillery
 // noted that long-range fire at tanks did little (pl.wikipedia.org/wiki/2_Dywizjon_Artylerii_Konnej).
+// A minute of a battery's fire is two or three rounds a gun, so its 90 minutes are the 225 rounds of one issue for a light
+// field howitzer (from memory, to be confirmed); the column has one more for the day.
 // "soft", "noise", "shots" and "hit500" are ours: effects of one weapon in one minute, fitted with the battle runner.
 #include "sim.hpp"
 #include <cstring>

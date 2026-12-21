@@ -72,11 +72,12 @@ void Battle::run(Battalion& b, int index) {
     if (b.task < 0) return;
     const Task& t = b.plan[size_t(b.task)];
     int fit = 0, whole = 0, arrived = 0, there = 0;
-    float heart = 0;
+    float heart = 0, filled = 0;
     bool tanks = false;
     for (int i : b.companies) {
         const Company& c = companies[size_t(i)];
         if (c.gone()) continue;
+        filled += c.reserve > 0 ? float(c.ammo[c.vehiclesRunning() ? 0 : 1]) / float(std::max(1, capacity(c, c.vehiclesRunning() ? 0 : 1))) : 1;
         ++whole, heart += c.cohesion, tanks |= types[c.type].branch == Branch::Tank;
         if (effective(c)) fit += (c.state == State::Ready || c.cohesion > 640) && armed(c), arrived += c.path.empty();
         if (std::abs(c.x / 10 - t.x) < 350 && std::abs(c.y / 10 - t.y) < 350 && effective(c)) ++there;
@@ -105,6 +106,7 @@ void Battle::run(Battalion& b, int index) {
     case Forming:
         if (tick >= t.end) { b.phase = Holding; break; }
         if (tick < t.start || fit * 2 < whole) break;
+        if (tick < t.start + 45 && filled < 0.6f * float(whole)) break;     // nobody goes in again with half-empty racks
         if (arrived >= whole - 1 || tick - b.since > 60) {
             b.phase = Attacking, b.since = tick, ++b.tries;
             say(b.name + (b.tries > 1 ? " attacks again" : " attacks"), index);
@@ -139,8 +141,8 @@ void Battle::run(Battalion& b, int index) {
         if (tick < t.end - 40 && ((heart > 720 && tick - b.since > 20) || tick - b.since > 100) && fit * 2 >= whole)
             b.phase = Forming, b.since = tick, place(b, t.fromX, t.fromY, t.width, Order::Move, b.delay, true);
         break;
-    case Holding:                                               // tanks do not hold ground under the fire of guns they cannot find
-        if (b.tries && tanks && heart < float(b.heart - 60)) {
+    case Holding:                                               // tanks do not hold ground under the fire of guns they cannot find, or with empty racks
+        if (b.tries && tanks && (heart < float(b.heart - 60) || (filled < 0.3f * float(whole) && tick - b.since > 10))) {
             b.phase = PullingBack, b.since = tick, say(b.name + " draws back out of the fire", index);
             for (int i : b.companies) if (effective(companies[size_t(i)])) order(i, Order::FallBack, t.fromX, t.fromY, 2);
         }
@@ -195,22 +197,26 @@ void Battle::command() {
         if (t.start > tick) b.wake = std::min(b.wake, t.start);
         // Shells from shortly before the attack until our men are close: on the positions we know of near the objective,
         // or over the whole of it if we know of none.
-        if (b.phase > Attacking || (b.phase == Forming && (tick < t.start - 12 || tick > t.start + 30))) continue;
+        if (b.phase > Attacking || (b.phase == Forming ? tick < t.start - 12 || tick > t.start + 60 : tick - b.since > 30)) continue;
         auto free = [&](int32_t x, int32_t y, int room) { return !nearby(x, y, room, room, [&](int, const Quick& q) { return q.side == uint8_t(b.side) && !(q.flags & fGone); }); };
+        const size_t first = w.fires.size();
         bool any = false;
         for (int j : w.known) {
             const Company& e = companies[size_t(j)];
             if (e.side == b.side || e.knownTick < 0 || tick - e.knownTick > 300 || std::abs(e.knownX / 10 - t.x) > 900 || std::abs(e.knownY / 10 - t.y) > 900) continue;
             if (e.knownAs >= 0 && armoured(e)) continue;
             any = true;
-            if (free(e.knownX, e.knownY, 3000)) w.fires.push_back({b.side, e.knownX / 10, e.knownY / 10, 220, false});
+            if (free(e.knownX, e.knownY, 3000)) w.fires.push_back({b.side, e.knownX / 10, e.knownY / 10, 220, false, 0});
         }
-        if (!any && free(t.x * 10, t.y * 10, 5499)) w.fires.push_back({b.side, t.x, t.y, 350, false});
+        if (!any && free(t.x * 10, t.y * 10, 5499)) w.fires.push_back({b.side, t.x, t.y, 350, false, 0});
+        int strong = 0;
+        for (int c : b.companies) strong += effective(companies[size_t(c)]);
+        for (size_t k = first; k < w.fires.size(); ++k) w.fires[k].share = strong * 100 / int(w.fires.size() - first);
     }
     std::sort(w.fires.begin(), w.fires.end(), [](const Work::Fire& a, const Work::Fire& b) { return std::tie(a.x, a.y, a.side) < std::tie(b.x, b.y, b.side); });
     w.asked = w.fires.size();
     auto clear = [&](const FireTask& f) { return !nearby(f.x * 10, f.y * 10, 3000, 3000, [&](int, const Quick& q) { return q.side == uint8_t(f.side) && !(q.flags & fGone); }); };
-    for (const FireTask& f : fires) if (f.start <= tick && tick < f.end && (f.smoke || clear(f))) w.fires.push_back({f.side, f.x, f.y, 250, f.smoke});
+    for (const FireTask& f : fires) if (f.start <= tick && tick < f.end && (f.smoke || clear(f))) w.fires.push_back({f.side, f.x, f.y, 250, f.smoke, 0});
 }
 
 // Where a battery without a target of its own should fire: what it was told to first, then what the attacks need.
@@ -228,5 +234,26 @@ const Battle::Work::Fire* Battle::planned(const Company& a) const {
         for (size_t k = from; k < to; ++k) if (reach(w.fires[k]) && !pick--) return &w.fires[k];
     }
     return nullptr;
+}
+// A battery for every two companies that attack, no more: a patrol does not get the whole division's shells. Turns every
+// ten minutes. What was ordered by name everybody serves.
+bool Battle::serves(const Company& a) const {
+    const Work& w = work_;
+    const float range = float(weapons[types[a.type].group[0].weapon].range);
+    int want = 0, have = 0;
+    for (size_t k = 0; k < w.fires.size(); ++k) {
+        const Work::Fire& f = w.fires[k];
+        const float dx = float(f.x - a.x / 10), dy = float(f.y - a.y / 10);
+        if (f.side != a.side || dx * dx + dy * dy > range * range) continue;
+        if (k >= w.asked) return true;
+        want += f.share;
+    }
+    if (!want) return false;
+    nearby(a.x, a.y, 60000, 60000, [&](int, const Quick& q) { have += q.side == uint8_t(a.side) && q.flags & fEffective && q.flags & fGuns && q.reach == 2; return false; });
+    return want >= have * 200 || chance(a.id, 50, tick / 10) * float(have * 200) < float(want);
+}
+bool Battle::wanted(Side side, int32_t x, int32_t y) const {
+    for (const Work::Fire& f : work_.fires) if (f.side == side && !f.smoke && std::abs(f.x - x / 10) < 500 && std::abs(f.y - y / 10) < 500) return true;
+    return false;
 }
 }  // namespace sim

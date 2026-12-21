@@ -73,12 +73,12 @@ bool mokra(map::World& world, Battle& b, Scene& scene, const Options& opt) {
                           f.task(at(15), Mission::Attack, 50.948, 18.922, 50.946, 18.880, 1500, at(17))});
     } else {
         // What Reinhardt could have done: everything at once, with the riflemen beside the tanks.
-        f.plan(p36[1], {f.task(at(10), Mission::Attack, 50.974, 18.914, 50.968, go, 1200, at(13)), f.task(at(14), Mission::Attack, 50.970, 18.928, 50.962, go, 1200, at(18, 30))});
-        f.plan(p36[0], {f.task(at(10), Mission::Attack, 50.967, 18.914, 50.962, go, 1200, at(13)), f.task(at(14), Mission::Attack, viaLat, viaLon, 50.956, go, 1200, at(18, 30))});
-        f.plan(p35[0], {f.task(at(10), Mission::Attack, 50.962, 18.914, 50.956, go, 1200, at(13)), f.task(at(14), Mission::Attack, viaLat, viaLon, 50.957, go, 1200, at(18, 30))});
-        f.plan(p35[1], {f.task(at(10), Mission::Attack, 50.957, 18.910, 50.951, go, 1200, at(13)), f.task(at(14), Mission::Attack, 50.966, 18.928, 50.955, go, 1200, at(18, 30))});
-        f.plan(rifle[0], {f.task(at(9, 40), Mission::Attack, 50.972, 18.910, 50.968, go + 0.004, 1300, at(13, 30)), f.task(at(14), Mission::Attack, 50.969, 18.932, 50.970, 18.905, 1200, at(18, 30))});
-        f.plan(rifle[1], {f.task(at(9, 40), Mission::Attack, 50.956, 18.908, 50.950, go + 0.004, 1300, at(13, 30)), f.task(at(14), Mission::Attack, 50.957, 18.931, 50.955, 18.905, 1200, at(18, 30))});
+        f.plan(p36[1], {f.task(at(10), Mission::Attack, 50.974, 18.914, 50.968, go, 1200, at(13)), f.task(at(14, 15), Mission::Attack, 50.970, 18.928, 50.962, go, 1200, at(18, 30))});
+        f.plan(p36[0], {f.task(at(10), Mission::Attack, 50.967, 18.914, 50.962, go, 1200, at(13)), f.task(at(14, 15), Mission::Attack, viaLat, viaLon + 0.004, 50.956, go, 1200, at(18, 30))});
+        f.plan(p35[0], {f.task(at(10), Mission::Attack, 50.962, 18.914, 50.956, go, 1200, at(13)), f.task(at(14, 15), Mission::Attack, viaLat, viaLon + 0.004, 50.957, go, 1200, at(18, 30))});
+        f.plan(p35[1], {f.task(at(10), Mission::Attack, 50.957, 18.910, 50.951, go, 1200, at(13)), f.task(at(14, 15), Mission::Attack, 50.966, 18.928, 50.955, go, 1200, at(18, 30))});
+        f.plan(rifle[0], {f.task(at(9, 40), Mission::Attack, 50.972, 18.910, 50.968, go + 0.004, 1300, at(13, 30)), f.task(at(14), Mission::Attack, 50.968, 18.9365, 50.970, 18.905, 1200, at(18, 30))});
+        f.plan(rifle[1], {f.task(at(9, 40), Mission::Attack, 50.956, 18.908, 50.950, go + 0.004, 1300, at(13, 30)), f.task(at(14), Mission::Attack, 50.958, 18.9365, 50.955, 18.905, 1200, at(18, 30))});
     }
     for (int k = 0; k < 2; ++k) {
         int n = f.unit(k ? "II./Artillery 103" : "I./Artillery 103", D, 50.955, 18.820, 20);

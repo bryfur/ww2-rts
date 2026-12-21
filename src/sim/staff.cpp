@@ -59,7 +59,7 @@ std::vector<Battle::Spot> Battle::picture(const Headquarters& h) const {
 Battle Battle::believed(Side side) const {
     Battle b;
     b.ground = ground, b.companies = companies, b.battalions = battalions, b.rail = rail, b.weather = weather, b.smokes = smokes;
-    b.tick = tick, b.seed = seed;
+    b.tick = tick, b.seed = seed, b.without = without;
     for (const FireTask& f : fires) if (f.side == side) b.fires.push_back(f);
     for (const Strike& s : strikes) if (s.side == side && s.tick >= tick) b.strikes.push_back(s);
     // The enemy's own list goes; what is known of him comes back in as strangers.

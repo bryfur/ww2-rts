@@ -29,6 +29,8 @@ ABROAD = {
     ("Germany", "Slovakia"): "marched through Slovakia under the treaty of 23 March 1939",
     ("Germany", "Danzig"): "raised secretly inside the Free City during the summer of 1939",
 }
+# Formations raised later stand on ground taken by then.
+TAKEN = {("Germany", "Poland"), ("Germany", "Danzig")}
 # Published totals: nation, what is counted, lowest and highest accepted, where the number comes from.
 TOTALS = [
     ("Germany", "divisions in the east", lambda u, top: u["level"] == "division" and top in ("ger_ag_n", "ger_ag_s"), 54, 62,
@@ -48,8 +50,11 @@ TOTALS = [
 COLUMNS = {
     "division_types": "type nation name men horses trucks tanks guns at_guns battalions speed_km_day motorised armoured source",
     "units": "id parent nation level type name commander lat lon strength_pct available source confidence",
+    "units_later": "id parent nation level type name commander lat lon strength_pct available source confidence",
     "unit_names": "id native_name place note",
+    "moves": "id date lat lon place condition source",
     "timeline": "date nation event condition fallback source",
+    "timeline_actions": "date nation action target amount note",
     "company_layout": "type company_type count role source",
     "company_types": "company_type nation status branch men weapons vehicles source",
     "sources": "key title where used_for",
@@ -167,6 +172,12 @@ def check(m):
         sources_known(r, keys, w)
 
     units = table("units")
+    later = table("units_later", True)
+    for r in later:
+        r["later"] = True
+        if r["available"] <= "1939-09-01":
+            errors.append(f"units_later.tsv: {r['id']} is ready on {r['available']}, so it belongs in units.tsv")
+    units += later
     by = {}
     for r in units:
         if r["id"] in by:
@@ -210,7 +221,7 @@ def check(m):
         ok = {r["nation"]} | SAME_LAND.get(r["nation"], set())
         if m.at(r["x"], r["y"]) not in ok:
             others = here - ok - {"sea"}
-            if (r["nation"], m.at(r["x"], r["y"])) in ABROAD:
+            if (r["nation"], m.at(r["x"], r["y"])) in ABROAD or ("later" in r and (r["nation"], m.at(r["x"], r["y"])) in TAKEN):
                 pass
             elif here & ok and m.at(r["x"], r["y"]) == "sea":
                 pass                                    # a port: the cell itself is water
@@ -225,12 +236,22 @@ def check(m):
             errors.append(f"unit {r['id']}: its parents go round in a circle or end nowhere")
     for t in sorted(set(types) - used):
         notes.append(f"type {t}: no unit uses it")
-    lower = [r for r in units if r["level"] in ("division", "brigade") and r["x"] is not None]
+    lower = [r for r in units if "later" not in r and r["level"] in ("division", "brigade") and r["x"] is not None]
     for i, a in enumerate(lower):
         for b in lower[i + 1:]:
             d = math.hypot(a["x"] - b["x"], a["y"] - b["y"]) / 1000
             if d < CLOSEST_KM:
                 errors.append(f"{a['id']} and {b['id']} are {d:.1f} km apart")
+
+    for r in table("moves", True):
+        w = f"moves.tsv, {r['id']} on {r['date']}"
+        if r["id"] not in by:
+            errors.append(f"{w}: no such unit")
+        date(r, "date", w)
+        here = m.near(*FWD.transform(number(r, "lon", w, -25, 60), number(r, "lat", w, 34, 72)))
+        if not here - {"sea"}:
+            errors.append(f"{w}: in the sea")
+        sources_known(r, keys, w)
 
     names = table("unit_names")
     have = {r["id"] for r in names}
@@ -246,6 +267,26 @@ def check(m):
         if (r["status"] == "in game") != (n in in_code):
             errors.append(f"company type {n}: status is {r['status']!r}, but src/sim/data.cpp says otherwise")
         sources_known(r, keys, f"company type {n}")
+    # What a company brings, from the game's own table where it has the type, to compare a layout with its division's totals.
+    GUNS = {"kAt37pl": "at_guns", "kAt37de": "at_guns", "kField75": "guns", "kHow105": "guns"}
+    NAMES = {"37 mm Pak 36": "at_guns", "37 mm Bofors": "at_guns", "45 mm anti-tank guns": "at_guns"}
+    brings = {}
+    for n, r in ctypes.items():
+        d = {"men": number(r, "men", f"company type {n}", 5, 600), "at_guns": 0, "guns": 0, "tanks": 0, "cars": 0}
+        if n in in_code:
+            row = re.search(re.escape('{"' + n + '"') + r",\s*Branch::\w+,\s*(\d+),\s*(\{\{.*?\}\})", code)
+            if int(row[1]) != d["men"]:
+                errors.append(f"company type {n}: {r['men']} men, {row[1]} in src/sim/data.cpp")
+            for k, v in re.findall(r"\{(k\w+), (\d+)\}", row[2]):
+                if k in GUNS:
+                    d[GUNS[k]] += int(v)
+        for k, v in re.findall(r"([^:,]+):(\d+)", r["weapons"]):
+            if k in NAMES:
+                d[NAMES[k]] += int(v)
+            elif re.search(r"mm (field guns|howitzers|guns|mountain guns)$", k):
+                d["guns"] += int(v)
+        d["cars" if r["branch"] == "ArmouredCar" else "tanks"] = sum(int(v) for _, v in re.findall(r"([^:,]+):(\d+)", r["vehicles"]))
+        brings[n] = d
     layout = {}
     for r in table("company_layout", True):
         w = f"layout of {r['type']}, {r['company_type']}"
@@ -254,30 +295,52 @@ def check(m):
         if r["company_type"] not in ctypes:
             errors.append(f"{w}: no such company type")
         else:
-            men = number(ctypes[r["company_type"]], "men", w, 5, 600)
             n = number(r, "count", w, 1, 100)
-            layout.setdefault(r["type"], []).append((n, men))
+            t = layout.setdefault(r["type"], {"companies": 0, "men": 0, "at_guns": 0, "guns": 0, "tanks": 0, "cars": 0})
+            t["companies"] += n
+            for k, v in brings[r["company_type"]].items():
+                t[k] += n * v
         sources_known(r, keys, w)
     for t, l in layout.items():
-        n, men = sum(a for a, _ in l), sum(a * b for a, b in l)
-        if t in types and not 0.35 <= men / float(types[t]["men"]) <= 1.02:
-            errors.append(f"layout of {t}: {n:.0f} companies hold {men:.0f} of {types[t]['men']} men")
+        if t not in types:
+            continue
+        share = l["men"] / float(types[t]["men"])
+        if not 0.35 <= share <= 1.02:
+            errors.append(f"layout of {t}: {l['companies']:.0f} companies hold {share:.0%} of its men")
+        if not l["tanks"] or t.startswith("Polish cavalry"):
+            l["tanks"] += l["cars"]                     # the types count armoured cars where there is nothing heavier
+        for k in ("tanks", "guns", "at_guns"):
+            have, want = l[k], float(types[t][k])
+            if abs(have - want) > max(6, 0.3 * want):
+                errors.append(f"layout of {t}: {have:.0f} {k}, its type has {want:.0f}")
 
-    last = None
+    last, known = None, set()
     for r in table("timeline", True):
         w = f"timeline {r['date']} {r['event'][:40]}"
         d = date(r, "date", w)
         if d and last and d < last:
             errors.append(f"{w}: out of order")
         last = d or last
-        for n in r["nation"].split(", "):
-            if n not in m.name.values():
-                errors.append(f"{w}: nation {n!r} is not on the map")
+        known.add((r["date"], r["nation"]))
+        if r["nation"] not in m.name.values():
+            errors.append(f"{w}: nation {r['nation']!r} is not on the map")
         for k in ("event", "condition", "fallback"):
             if not r[k]:
                 errors.append(f"{w}: no {k}")
         sources_known(r, keys, w)
 
+    ACTIONS = "war peace armistice capitulate ally mobilise attack enter leave transit bases annex gain cede border".split()
+    for r in table("timeline_actions", True):
+        w = f"timeline_actions.tsv: {r['date']} {r['nation']} {r['action']}"
+        if (r["date"], r["nation"]) not in known:
+            errors.append(f"{w}: no such row in timeline.tsv")
+        if r["action"] not in ACTIONS:
+            errors.append(f"{w}: unknown action")
+        if r["target"] and r["target"] not in m.name.values():
+            errors.append(f"{w}: target {r['target']!r} is not on the map")
+
+    if layout:
+        print("companies per division: " + ", ".join(f"{t} {l['companies']:.0f}" for t, l in layout.items()))
     print("%-16s %5s %5s %8s %9s %7s %6s %6s   ready on 1 September" % ("nation", "divs", "brigs", "bns", "men", "horses", "tanks", "guns"))
     for n in sorted({r["nation"] for r in units}, key=lambda n: -sum(r["nation"] == n for r in units)):
         l = [r for r in lower if r["nation"] == n and r["type"] in types]
@@ -286,7 +349,7 @@ def check(m):
         print("%-16s %5d %5d %8.0f %9.0f %7.0f %6.0f %6.0f   %d divisions" % (n, sum(r["level"] == "division" for r in l), sum(r["level"] == "brigade" for r in l),
               total("battalions"), total("men"), total("horses"), total("tanks"), total("guns"), ready))
     for nation, what, test, low, high, why in TOTALS:
-        l = [r for r in units if r["nation"] == nation]
+        l = [r for r in units if r["nation"] == nation and "later" not in r]
         if not l:
             continue
         n = sum(bool(test(r, r["top"])) for r in l)
@@ -361,7 +424,7 @@ def main():
     for e in errors:
         print("WRONG:", e)
     if a.png:
-        draw(m, [u for u in units if u.get("x") is not None], a.png, a.at, a.nation)
+        draw(m, [u for u in units if u.get("x") is not None and "later" not in u], a.png, a.at, a.nation)
     print("%d units, %d wrong" % (len(units), len(errors)))
     return 1 if errors else 0
 

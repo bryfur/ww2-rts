@@ -9,7 +9,7 @@ German infantry division, 3rd wave	Germany	Infanterie-Division 3. Welle	17901	60
 German infantry division, 4th wave	Germany	Infanterie-Division 4. Welle	15019	4077	536	0	48	75	9	28	0	0	niehorster_org; mueller
 German infantry division, 50th	Germany	50. Infanterie-Division (Grenztruppen)	12000	3000	400	0	24	9	9	28	0	0	ldw (9 companies and 3 anti-tank guns to a regiment); ours (men, horses, lorries, guns)
 German Landwehr division	Germany	Landwehr-Division	15000	5000	250	0	36	36	9	25	0	0	ours (after the 3rd wave)
-German motorised infantry division	Germany	Infanterie-Division (mot.)	16445	0	1687	0	48	72	9	120	1	0	niehorster_org; mueller
+German motorised infantry division	Germany	Infanterie-Division (mot.)	16445	0	1687	18	48	72	9	120	1	0	niehorster_org; mueller
 German mountain division, 1st	Germany	1. Gebirgs-Division	17200	5000	1000	0	48	72	9	25	0	0	niehorster_org; ours (men, animals, lorries)
 German mountain division, 2nd	Germany	2. Gebirgs-Division	13100	3500	700	0	24	48	6	25	0	0	niehorster_org (as the 3rd); ours (men, animals, lorries)
 German mountain division, 3rd	Germany	3. Gebirgs-Division	13100	3500	700	0	24	48	6	25	0	0	niehorster_org; ours (men, animals, lorries)
@@ -27,9 +27,16 @@ German light division, 4th	Germany	4. leichte Division	10800	0	1300	62	24	51	6	1
 German cavalry brigade	Germany	1. Kavallerie-Brigade	6684	4552	205	0	12	21	3	50	0	0	niehorster_org; mueller
 German airborne division	Germany	7. Flieger-Division	9000	0	200	0	12	24	7	100	1	0	ours
 German motorised regiment	Germany	Infanterie-Regiment (mot.)	3200	0	500	0	0	12	3	120	1	0	ours (after niehorster_org, motorised infantry regiment)
-German frontier guard brigade	Germany	Grenzwacht (3 Regimenter)	6000	300	60	0	8	6	9	20	0	0	ours; niehorster (number of regiments)
+German frontier guard brigade	Germany	Grenzwacht (3 Regimenter)	6000	300	60	0	0	12	9	20	0	0	ours; niehorster (number of regiments)
 German Landwehr brigade	Germany	Landwehr-Brigade	7000	1200	80	0	24	12	6	22	0	0	ours; niehorster (its units)
 German fortress garrison	Germany	Festungsbesatzung	12000	800	80	0	48	24	10	15	0	0	ours; niehorster (its units)
+German infantry division, 5th and 6th wave	Germany	Infanterie-Division 5./6. Welle	17000	5700	200	0	48	60	9	26	0	0	dewiki (Czech weapons, mortars for infantry guns); ours (numbers)
+German infantry division, 7th and 8th wave	Germany	Infanterie-Division 7./8. Welle	15500	4700	350	0	48	60	9	27	0	0	dewiki; ours (numbers)
+German garrison division, 9th wave	Germany	Landesschützen-Division 9. Welle	8000	1000	60	0	4	6	9	20	0	0	dewiki; ours (numbers)
+German infantry division, 11th and 12th wave	Germany	Infanterie-Division 11./12. Welle	16800	4800	550	0	48	72	9	30	0	0	ours (after the 1st wave)
+German light infantry division	Germany	leichte Infanterie-Division	13000	3500	600	0	36	60	6	28	0	0	dewiki (two regiments); ours (numbers)
+German garrison division, 13th and 14th wave	Germany	bodenständige Infanterie-Division 13./14. Welle	13000	1800	150	0	36	15	9	20	0	0	dewiki (three regiments without infantry gun companies); ours (numbers)
+German panzer division, 1940 pattern	Germany	Panzer-Division 1940	13500	0	1900	220	24	50	6	120	1	1	ours
 Polish infantry division	Poland	Dywizja piechoty	16492	6939	76	0	48	27	9	35	0	0	niehorster_org
 Polish reserve division	Poland	Dywizja piechoty rezerwowa	15000	6000	40	0	36	6	9	30	0	0	niehorster_org (guns, anti-tank guns, battalions); ours (men, horses, lorries)
 Polish improvised division	Poland	Dywizja improwizowana	6000	1200	20	0	8	4	6	28	0	0	ours
@@ -44,7 +51,7 @@ Polish fortress brigade	Poland	Obszar warowny	4000	250	15	0	20	12	5	15	0	0	ours;
 Polish coastal defence	Poland	Lądowa Obrona Wybrzeża	15000	500	150	0	26	8	17	20	0	0	ours (after the usual 15,000 men and 17 battalions)
 Soviet rifle division	Soviet Union	Стрелковая дивизия (штат 14 000)	14000	3500	450	40	60	45	9	28	0	0	rkka (men); ruwiki (57 tanks, 96 guns with regimental and anti-tank guns); ours (horses, lorries, split of the guns)
 Soviet mountain rifle division	Soviet Union	Горнострелковая дивизия	9000	3100	150	0	36	8	9	25	0	0	ours; rkka (4,000 men in peace)
-Soviet cavalry division	Soviet Union	Кавалерийская дивизия	6600	6000	350	50	32	16	5	50	0	0	ours
+Soviet cavalry division	Soviet Union	Кавалерийская дивизия	6600	6000	350	50	16	16	5	50	0	0	ours
 Soviet tank brigade, T-26	Soviet Union	Легкотанковая бригада (Т-26)	3400	0	500	253	0	0	5	90	1	1	ruwiki (253 tanks, 3,400 men); ours (lorries)
 Soviet tank brigade, BT	Soviet Union	Легкотанковая бригада (БТ)	3400	0	500	253	0	0	5	130	1	1	ruwiki (253 tanks, 3,400 men); ours (lorries)
 Soviet heavy tank brigade, T-28	Soviet Union	Тяжёлая танковая бригада (Т-28)	2800	0	400	138	0	0	3	70	1	1	ruwiki (98 T-28, 30 BT-7, 10 flame tanks); ours (men, lorries)
@@ -60,6 +67,7 @@ French colonial division	France	Division d'infanterie coloniale	17000	5300	450	0
 French alpine division	France	Division d'infanterie alpine	16500	5000	350	0	60	40	9	25	0	0	memory; ours
 French cavalry division	France	Division de cavalerie	11000	4500	900	40	24	24	6	60	0	0	memory; ours
 French light mechanised division	France	Division légère mécanique	10800	0	1600	220	36	34	7	130	1	1	memory; ours
+French armoured division	France	Division cuirassée	6500	0	1000	160	24	12	5	80	1	1	memory; ours
 French fortress sector	France	Secteur fortifié	12000	800	150	0	60	40	9	10	0	0	ours
 British infantry division	United Kingdom	Infantry division	13800	0	1500	28	72	48	10	90	1	0	memory; ours
 British territorial division	United Kingdom	Infantry division (Territorial Army)	13800	0	1500	28	72	48	9	90	1	0	memory; ours

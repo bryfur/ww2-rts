@@ -31,6 +31,7 @@ float noise(double x, double y, uint32_t s) {
 uint16_t toHeight(float m) { return uint16_t(std::clamp((m - kHeightBase) / kHeightScale + 0.5f, 0.0f, 65535.0f)); }
 float metres(uint16_t v) { return v * kHeightScale + kHeightBase; }
 
+}  // namespace
 struct Reader {
     const uint8_t *p, *end;
     template <class T> T get() {
@@ -48,8 +49,6 @@ struct Reader {
     }
     bool ok() const { return p <= end; }
 };
-
-}  // namespace
 
 // Lambert azimuthal equal-area on WGS84, centred on 52 N 20 E.
 namespace {
@@ -253,28 +252,7 @@ Cover World::cover(double x, double y) {
     return Cover(l->pair[size_t(j + 1) * size_t(l->n + 2) + size_t(i + 1)] & 15);
 }
 
-bool World::readVectors(const std::string& path, std::string& error) {
-    std::ifstream f(path, std::ios::binary);
-    std::vector<uint8_t> b((std::istreambuf_iterator<char>(f)), {});
-    if (b.size() < 12 || std::memcmp(b.data(), "WW2VEC1", 8)) { error = "cannot read " + path; return false; }
-    Reader r{b.data() + 8, b.data() + b.size()};
-    for (uint32_t n = r.get<uint32_t>(); n-- && r.ok();) {
-        Country c;
-        c.id = r.get<uint8_t>(), c.r = r.get<uint8_t>(), c.g = r.get<uint8_t>(), c.b = r.get<uint8_t>();
-        c.x = r.get<float>(), c.y = r.get<float>(), c.reach = r.get<float>(), c.name = r.str();
-        countries.push_back(std::move(c));
-    }
-    for (uint32_t n = r.get<uint32_t>(); n-- && r.ok();) {
-        Place p;
-        p.x = r.get<float>(), p.y = r.get<float>(), p.people = r.get<uint32_t>();
-        p.rank = r.get<uint8_t>(), p.capital = r.get<uint8_t>(), p.owner = r.get<uint8_t>(), p.name = r.str();
-        places.push_back(std::move(p));
-    }
-    std::stable_sort(places.begin(), places.end(), [](const Place& a, const Place& b) {
-        int ra = a.capital ? -1 : a.rank, rb = b.capital ? -1 : b.rank;
-        return ra != rb ? ra < rb : a.people > b.people;
-    });
-    for (auto& d : detail_) d.squares.resize(size_t(1) << (2 * d.level));
+void World::readLines(Reader& r) {
     std::vector<int32_t> pts;
     for (uint32_t n = r.get<uint32_t>(); n-- && r.ok();) {
         auto kind = r.get<uint8_t>(), rank = r.get<uint8_t>();
@@ -302,6 +280,41 @@ bool World::readVectors(const std::string& path, std::string& error) {
                 i = j;
             }
         }
+    }
+}
+
+bool World::readVectors(const std::string& path, std::string& error) {
+    std::ifstream f(path, std::ios::binary);
+    std::vector<uint8_t> b((std::istreambuf_iterator<char>(f)), {});
+    if (b.size() < 12 || std::memcmp(b.data(), "WW2VEC1", 8)) { error = "cannot read " + path; return false; }
+    Reader r{b.data() + 8, b.data() + b.size()};
+    for (uint32_t n = r.get<uint32_t>(); n-- && r.ok();) {
+        Country c;
+        c.id = r.get<uint8_t>(), c.r = r.get<uint8_t>(), c.g = r.get<uint8_t>(), c.b = r.get<uint8_t>();
+        c.x = r.get<float>(), c.y = r.get<float>(), c.reach = r.get<float>(), c.name = r.str();
+        countries.push_back(std::move(c));
+    }
+    for (uint32_t n = r.get<uint32_t>(); n-- && r.ok();) {
+        Place p;
+        p.x = r.get<float>(), p.y = r.get<float>(), p.people = r.get<uint32_t>();
+        p.rank = r.get<uint8_t>(), p.capital = r.get<uint8_t>(), p.owner = r.get<uint8_t>(), p.name = r.str();
+        places.push_back(std::move(p));
+    }
+    std::stable_sort(places.begin(), places.end(), [](const Place& a, const Place& b) {
+        int ra = a.capital ? -1 : a.rank, rb = b.capital ? -1 : b.rank;
+        return ra != rb ? ra < rb : a.people > b.people;
+    });
+    for (auto& d : detail_) d.squares.resize(size_t(1) << (2 * d.level));
+    readLines(r);
+    // Railways whose licence asks for sharing alike are kept in files of their own.
+    const auto slash = path.rfind('/');
+    for (const char* name : {"rail-odbl.lin", "rail-bysa.lin"}) {
+        std::ifstream g((slash == std::string::npos ? "" : path.substr(0, slash + 1)) + name, std::ios::binary);
+        std::vector<uint8_t> more((std::istreambuf_iterator<char>(g)), {});
+        if (more.size() < 12 || std::memcmp(more.data(), "WW2LIN1", 8)) continue;
+        Reader q{more.data() + 8, more.data() + more.size()};
+        readLines(q);
+        if (!q.ok()) { error = std::string(name) + " is cut short"; return false; }
     }
     ownerSide = r.get<uint32_t>();
     auto z = r.get<uint32_t>();

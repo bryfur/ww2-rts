@@ -1044,11 +1044,19 @@ void rivers() {
     }
     size_t n0 = lines.size();
     double wide = 0, km = 0;
+    // Neighbours one after the other, so the land cover is read once and not a hundred times.
+    std::vector<uint32_t> order(edges.size());
+    std::iota(order.begin(), order.end(), 0u);
+    auto square = [&](uint32_t e) { Pt p = P(edges[e].way, edges[e].from); return uint64_t(uint32_t((p.y + 40960000) / 80000)) << 32 | uint32_t((p.x + 40960000) / 80000); };
+    std::vector<uint64_t> where(edges.size());
+    parallel(edges.size(), 65536, [&](size_t i, int) { where[i] = square(uint32_t(i)); });
+    std::sort(order.begin(), order.end(), [&](uint32_t a, uint32_t b) { return where[a] != where[b] ? where[a] < where[b] : a < b; });
+    where = {};
     const size_t batch = 1 << 20;
     for (size_t b = 0; b < edges.size(); b += batch) {
     std::vector<Line> got(std::min(batch, edges.size() - b));
     parallel(got.size(), 512, [&](size_t j, int) {
-        const size_t i = b + j;
+        const size_t i = order[b + j];
         const Edge& e = edges[i];
         const W& w = ways[e.way];
         Line l;
@@ -1059,7 +1067,7 @@ void rivers() {
         if (w.cls == osm::River) guess = std::max(guess, 4.0);
         if (w.cls == osm::Canal) guess = std::min(std::max(guess, 6.0), 18.0);
         double width = w.width ? w.width / 10.0 : guess;
-        if (guess > 14 || w.cls != osm::Stream) {
+        if (guess > 10 || w.cls == osm::River) {
             // Where the land cover sees the water, measure across it.
             std::vector<double> seen;
             for (size_t k = 0; k + 1 < l.size(); k += std::max<size_t>(1, l.size() / 12)) {
@@ -1077,7 +1085,7 @@ void rivers() {
         thin(l, l.width < 8 ? 2 : 4);
         got[j] = std::move(l);
     });
-    for (size_t j = 0; j < got.size(); ++j) km += edges[b + j].len / 1000, wide += got[j].width >= 20 ? edges[b + j].len / 1000 : 0, lines.add(got[j]);
+    for (size_t j = 0; j < got.size(); ++j) km += edges[order[b + j]].len / 1000, wide += got[j].width >= 20 ? edges[order[b + j]].len / 1000 : 0, lines.add(got[j]);
     }
     say("%zu river lines, %.0f km, %.0f km of it 20 m or wider", lines.size() - n0, km, wide);
 }

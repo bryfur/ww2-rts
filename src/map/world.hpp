@@ -23,6 +23,7 @@ enum ThingKind : uint8_t { Spruce, Pine, Broadleaf, Birch, Poplar, Olive, Bush, 
                            Cottage, Barn, TownHouse, Tenement, Church, EastChurch, Factory, Windmill, Castle, Bunker, kThingKinds };
 constexpr size_t kThingMost = 26000;    // per tile
 
+struct Reader;
 struct Thing {                          // 12 bytes, read as is by the vertex shader
     uint16_t x, y;                      // position in the tile, 0..65535
     float z;                            // ground height, metres
@@ -103,6 +104,7 @@ private:
     template <class F> void netLines(int level, double x0, double y0, double x1, double y1, double reach, F f) const;
     void raiseWoods(int level, uint32_t x, uint32_t y, Tile& out) const;
     void placeThings(int level, uint32_t x, uint32_t y, Tile& out) const;
+    void readLines(Reader& r);
     bool readVectors(const std::string& path, std::string& error);
     void openNet(const std::string& path);
     void openLand(const std::string& path);

@@ -66,7 +66,7 @@ void Battle::lead(Battalion& b, int index) {
     std::erase_if(b.companies, [&](int c) { return companies[size_t(c)].held; });
     struct Was { Order order; int32_t x, y; int16_t wait; std::vector<int32_t> path; };
     std::vector<Was> was;
-    if (b.players) for (int i : b.companies) { const Company& c = companies[size_t(i)]; was.push_back({c.order, c.goalX, c.goalY, c.wait, c.path}); }
+    if (b.held) for (int i : b.companies) { const Company& c = companies[size_t(i)]; was.push_back({c.order, c.goalX, c.goalY, c.wait, c.path}); }
     const int phase = b.phase, task = b.task;
     run(b, index);
     if (task == b.task && phase == kAttacking && b.phase == kHolding) b.taken = tick;
@@ -97,7 +97,7 @@ bool Battle::happened(Side side, const Cue& q) const {
 
 void Battle::replan(int battalion, std::vector<Task> plan, std::vector<Cue> cues, int delay) {
     Battalion& b = battalions[size_t(battalion)];
-    b.coming = std::move(plan), b.comingCues = std::move(cues), b.arrives = tick + delay, b.players = true;
+    b.coming = std::move(plan), b.comingCues = std::move(cues), b.arrives = tick + delay, b.held = true;
     for (int i : b.companies) companies[size_t(i)].held = false, companies[size_t(i)].told.at = -1;
 }
 // The new plan is here. If it changes what the battalion is doing now, the companies stop, unless there is something new to do.
@@ -111,7 +111,7 @@ void Battle::receive(Battalion& b) {
     for (Cue& q : b.comingCues) if (q.since < 0) q.since = tick;
     b.plan = std::move(b.coming), b.coming.clear(), b.cues = std::move(b.comingCues), b.comingCues.clear(), b.arrives = -1;
     if (same > b.task) return;
-    b.task = same - 1, b.phase = kHolding, b.since = tick;
+    b.task = same - 1, b.phase = kHolding, b.since = tick, b.tries = 0;
     if (size_t(same) < b.plan.size() && b.plan[size_t(same)].start - (b.plan[size_t(same)].mission == Mission::Attack ? 45 : 0) <= tick) return;
     for (int i : b.companies) {
         Company& c = companies[size_t(i)];

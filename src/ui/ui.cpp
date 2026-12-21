@@ -18,7 +18,7 @@ void Ui::init(app::View& v, app::Game& g) {
 void Ui::reset(app::View& v, app::Game& g) {
     notes_.clear(), drafts_.clear(), g.selected.clear();
     for (auto& s : groups_) s.clear();
-    heard_ = 0, task_ = planOf_ = -1, tool_ = Tool::None, day_ = dayShown_ = crossed_ = false, scroll_ = 0;
+    heard_ = 0, task_ = planOf_ = fire_ = -1, tool_ = Tool::None, day_ = dayShown_ = crossed_ = false, scroll_ = 0;
     wire_.clear(), idle_.clear();
     if (!g.now()) return;
     words_.init(v.world, g);
@@ -237,6 +237,12 @@ void Ui::addTask(app::Game& g, Mission m, Spot from, Spot to) {
     sortPlan(g, b);
 }
 bool Ui::removeTask(app::Game& g) {
+    if (artillery(g)) {
+        auto l = guns(g);
+        if (fire_ < 0 || fire_ >= int(l.size())) return false;
+        l.erase(l.begin() + fire_), setGuns(g, l, std::min(fire_, int(l.size()) - 1));
+        return true;
+    }
     int b = openBattalion(g);
     if (b < 0 || task_ < 0 || task_ >= int(plan(g, b).size()) || locked(g, b, task_)) return false;
     Plan& p = draft(g, b);
@@ -269,6 +275,14 @@ Ui::Grip Ui::gripAt(app::View& v, const app::Game& g, float x, float y, int& tas
     Grip found = NoGrip;
     // Where a counter or a company lies under the pointer too, only the very middle of a handle takes the click.
     float best = (unitsAt(v, g, x, y).empty() ? 15 : 8) * v.scale;
+    if (artillery(g)) {
+        const auto l = guns(g);
+        for (int i = 0; i < int(l.size()); ++i) {
+            Pixel q = p.at({g.scene.x + l[size_t(i)].x, g.scene.y + l[size_t(i)].y});
+            if (float d = std::hypot(q.x - x, q.y - y); l[size_t(i)].start > g.now()->tick && q.ok && d < best) best = d, found = Fire, task = i;
+        }
+        return found;
+    }
     const Plan l = plan(g, b);
     for (int i = 0; i < int(l.size()); ++i) {
         const Line& t = l[size_t(i)];
@@ -285,7 +299,58 @@ Ui::Grip Ui::gripAt(app::View& v, const app::Game& g, float x, float y, int& tas
     }
     return found;
 }
+// ---- The fire plan ------------------------------------------------------------------------------------------------
+bool Ui::artillery(const app::Game& g) const {
+    const int b = openBattalion(g);
+    if (b < 0) return false;
+    for (int i : g.selected) if (types[g.now()->companies[size_t(i)].type].branch != Branch::Artillery) return false;
+    return true;
+}
+std::vector<FireTask> Ui::guns(const app::Game& g) const {
+    std::vector<FireTask> out;
+    for (auto& f : g.now()->fires) if (f.side == g.player && f.end > g.now()->tick) out.push_back(f);
+    std::stable_sort(out.begin(), out.end(), [](auto& a, auto& b) { return a.start < b.start; });
+    return out;
+}
+void Ui::setGuns(app::Game& g, std::vector<FireTask> l, int chosen) {
+    const FireTask c = chosen >= 0 && chosen < int(l.size()) ? l[size_t(chosen)] : FireTask{};
+    g.guns(std::move(l)), fire_ = -1;
+    auto now = guns(g);
+    for (size_t i = 0; i < now.size(); ++i) if (now[i].start == c.start && now[i].x == c.x && now[i].y == c.y) fire_ = int(i);
+}
+void Ui::addFire(app::Game& g, Spot at, bool smoke) {
+    const Battle& b = *g.now();
+    FireTask f{g.player, (b.tick + app::Game::kGunDelay + 4) / 5 * 5, 0, int32_t(at.x - g.scene.x), int32_t(at.y - g.scene.y), smoke};
+    int best = 1 << 30;                                         // for an attack that goes in there: just before it, or with it
+    for (size_t k = 0; k < b.battalions.size(); ++k) {
+        if (b.battalions[k].side != g.player) continue;
+        for (auto& t : plan(g, int(k)))
+            if (!t.cued && t.mission == Mission::Attack && t.start - 5 > f.start && t.start < best && std::hypot(t.x - f.x, t.y - f.y) < 1200) best = t.start;
+    }
+    if (best < 1 << 30) f.start = std::max(f.start, best - (smoke ? 5 : 20));
+    f.end = f.start + (smoke ? 30 : 20);
+    auto l = guns(g);
+    l.push_back(f), setGuns(g, l, int(l.size()) - 1);
+}
+void Ui::shiftFire(app::Game& g, bool end, int minutes) {
+    auto l = guns(g);
+    if (fire_ < 0 || fire_ >= int(l.size())) return;
+    FireTask& f = l[size_t(fire_)];
+    const int now = g.now()->tick;
+    if (!end && f.start <= now) return;
+    if (end) f.end = std::max({f.end + minutes, now + 1, f.start + 5});
+    else { int s = std::max((f.start + minutes) / 5 * 5, (now + app::Game::kGunDelay + 4) / 5 * 5); f.end += s - f.start, f.start = s; }
+    setGuns(g, l, fire_);
+}
+
 void Ui::drag(app::Game& g, Spot to) {
+    if (grip_ == Fire) {
+        auto l = guns(g);
+        if (fire_ < 0 || fire_ >= int(l.size())) return;
+        l[size_t(fire_)].x = int32_t(to.x - g.scene.x), l[size_t(fire_)].y = int32_t(to.y - g.scene.y);
+        setGuns(g, l, fire_);
+        return;
+    }
     int b = openBattalion(g);
     if (b < 0 || task_ < 0 || task_ >= int(plan(g, b).size())) return;
     Line& t = draft(g, b)[size_t(task_)];
@@ -304,7 +369,7 @@ void Ui::happens(app::Game& g, Happening k, const std::string& text, Spot at) {
     if (!holds_[k] || g.paused || (holds_[k] == 1 && g.speed <= 1)) return;      // already slow enough to follow
     if (holds_[k] == 2) g.paused = true;
     else g.speed = 1;                                           // the design's "Battle": a minute a second
-    wire_ = text, wireAt_ = at, wiredAt_ = time_;
+    wire_ = text, wireAt_ = at, wiredAt_ = time_, wireTick_ = g.now()->tick;
     g.report("held: " + text);
 }
 
@@ -437,7 +502,7 @@ bool Ui::down(float x, float y, int button, app::View& v, app::Game& g) {
         return true;
     }
     int t = -1;
-    if (Grip k = gripAt(v, g, x, y, t)) { grip_ = k, task_ = t; return true; }
+    if (Grip k = gripAt(v, g, x, y, t)) { grip_ = k, (k == Fire ? fire_ : task_) = t; return true; }
     if (g.campaignHover) {                                      // a division's counter: the theatre takes it
         if (!(mod_ & SDL_KMOD_SHIFT)) g.selected.clear();
         return false;
@@ -466,6 +531,7 @@ bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g
     if (grip_) { grip_ = NoGrip; return true; }
     if (drawing_) {
         drawing_ = false;
+        if (tool_ >= Tool::Shells) { addFire(g, to_, tool_ == Tool::Smoke), tool_ = Tool::None; return true; }
         Mission m = tool_ == Tool::PlanAttack ? Mission::Attack : tool_ == Tool::PlanHold ? Mission::Hold : Mission::Reserve;
         if (m == Mission::Attack && !moved_) {                  // only the objective: form up a little short of it, on our side
             int b = openBattalion(g), n = 0;
@@ -560,7 +626,7 @@ void Ui::under(app::View& v, app::Game& g) {
     if (!g.now() || v.camera.dist > app::Game::kHandOverFar) return;
     Paint p(v);
     for (auto& m : g.marks) if (taken_.empty() || taken_.back().x0 != m.x0 || taken_.back().y0 != m.y0) taken_.push_back({m.x0, m.y0, m.x1, m.y1});
-    if (plans_ != 2) drawPlans(p, g);
+    if (plans_ != 2) drawPlans(p, g), drawFires(p, g);
     drawOrders(p, g);
 }
 void Ui::overlay(app::View& v, app::Game& g) {
@@ -578,7 +644,8 @@ void Ui::overlay(app::View& v, app::Game& g) {
         if (papers_) {
             forceSheet(p, g), diarySheet(p, g);
             if (!g.selected.empty()) unitSheet(p, g);
-            if (openBattalion(g) >= 0) planSheet(p, g);
+            if (artillery(g)) fireSheet(p, g);
+            else if (openBattalion(g) >= 0) planSheet(p, g);
         }
         tag(p, g);
         if (day_) daySheet(p, g);
@@ -606,8 +673,11 @@ void Ui::publish(app::View& v, app::Game& g) {
         if (q.ok && free(q.x, q.y)) put("unit:" + c.name, q.x, q.y);
     }
     for (auto& k : words_.places) if (Pixel q = p.at({k.x, k.y}); q.ok && free(q.x, q.y)) put("place:" + k.name, q.x, q.y);
+    const auto fires = guns(g);
+    if (artillery(g) && fire_ >= 0 && fire_ < int(fires.size()))
+        if (Pixel q = p.at({g.scene.x + fires[size_t(fire_)].x, g.scene.y + fires[size_t(fire_)].y}); q.ok && free(q.x, q.y)) put("grip:fire", q.x, q.y);
     const int b = openBattalion(g);
-    const Plan l = b >= 0 ? plan(g, b) : Plan{};
+    const Plan l = b >= 0 && !artillery(g) ? plan(g, b) : Plan{};
     if (task_ >= 0 && task_ < int(l.size()) && !locked(g, b, task_)) {
         const Line& t = l[size_t(task_)];
         const double dx = t.x - t.fromX, dy = t.y - t.fromY, n = std::hypot(dx, dy) + 1e-6;

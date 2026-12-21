@@ -37,6 +37,12 @@ bool View::pick(float sx, float sy, double& x, double& y) const {
 
 double Game::minutes() const { return now_ ? before_->tick + fraction_ * (now_->tick - before_->tick) : 5 * 60; }
 
+void Game::guns(std::vector<sim::FireTask> fires) {
+    if (!now_) return;
+    std::erase_if(now_->fires, [&](const sim::FireTask& f) { return f.side == player; });
+    for (auto& f : fires) f.side = player, now_->fires.push_back(f);
+    report("guns: " + std::to_string(fires.size()) + " fires");
+}
 void Game::report(const std::string& line) {
     if (!trace) return;
     log.push_back(line);
@@ -70,6 +76,11 @@ void Game::release(const std::vector<int>& companies) {
     std::vector<int> who;
     for (int i : companies) if (i >= 0 && size_t(i) < now_->companies.size() && now_->companies[size_t(i)].held) who.push_back(i), report("release " + now_->companies[size_t(i)].name);
     now_->release(who);
+    for (auto& b : now_->battalions) {                          // a battalion with a plan of the player's goes back to the staff above it
+        bool all = b.held && b.side == player;
+        for (int i : b.companies) all &= now_->companies[size_t(i)].gone() || std::find(companies.begin(), companies.end(), i) != companies.end();
+        if (all) b.held = false, report("release " + b.name);
+    }
 }
 // Invented. Tank and armoured car companies have radio; the rest send runners, slowly under fire.
 int Game::delay(int company) const {

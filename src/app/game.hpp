@@ -50,11 +50,14 @@ public:
     // until release(). False if it cannot obey, or there is no way there.
     sim::Side player = sim::Side::Germany;
     bool order(int company, sim::Order o, double mapX, double mapY);
-    void release(const std::vector<int>& companies);
+    void release(const std::vector<int>& companies);            // and their battalions, if all of one is among them
     int delay(int company) const;
     // A new plan for a battalion, which takes command of all its companies again. It arrives after planDelay() minutes.
     bool plan(int battalion, std::vector<sim::Task> p, std::vector<sim::Cue> cues = {});
     int planDelay(int battalion, const std::vector<sim::Task>& p) const;       // p: all its lines, those with a cue last
+    // The guns' plan, whole: every fire of ours that is still to come or going on. Nothing new starts for kGunDelay minutes.
+    void guns(std::vector<sim::FireTask> fires);
+    static constexpr int kGunDelay = 10;                        // minutes to lay the guns on something new. Invented
     void toMap(const sim::Company& c, double& x, double& y) const { x = scene.x + c.x / 10.0, y = scene.y + c.y / 10.0; }
 
     // Send the camera somewhere; main.cpp glides there. A distance of 0 keeps the height.

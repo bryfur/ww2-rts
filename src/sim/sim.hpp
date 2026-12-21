@@ -98,8 +98,11 @@ struct Battalion {                                              // or a regiment
     std::vector<Task> coming;                                   // a new plan on its way down, and when it gets here
     std::vector<Cue> comingCues;
     int arrives = -1;
-    bool players = false;                                       // has had a plan from the player
+    bool held = false;                                          // the player has given it a plan: headquarters plan around it
 };
+
+// Shells asked for: high explosive, or smoke to blind whoever stands behind it. Batteries in range see to it.
+struct FireTask { Side side; int start, end; int32_t x, y; bool smoke = false; };
 
 // ---- A company ------------------------------------------------------------------------------------------------
 enum class State : uint8_t { Ready, Stalled, Withdrawing, Routed, Gone };
@@ -137,6 +140,7 @@ public:
     Ground ground;
     std::vector<Company> companies;
     std::vector<Battalion> battalions;
+    std::vector<FireTask> fires;
     std::vector<Event> events;
     struct Tally { double men[2] = {}; int machines[2] = {}; };         // by the side that lost them; for tuning only
     Tally tally[20];                                            // by weapon

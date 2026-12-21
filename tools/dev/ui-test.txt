@@ -81,6 +81,20 @@ shot ui5
 key Return
 expect plan I./Rifle 12: 4 lines in 25
 clear
+# The guns: shells on Mokra I, just before I./Rifle 12 goes in there; smoke moved to Mokra III and struck out again.
+click @row:I./Artillery_103
+click @button:+_Shells
+click @place:Mokra_I
+click @field:Until+
+click @button:+_Smoke
+click @place:Popowice
+drag @grip:fire @place:Mokra_III
+shot ui8
+expect guns: 2 fires
+clear
+click @button:Strike
+expect guns: 1 fires
+clear
 # The clock: stop at the first attack.
 key Escape
 click @holds

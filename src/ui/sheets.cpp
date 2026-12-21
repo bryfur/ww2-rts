@@ -163,6 +163,7 @@ void Ui::buttons(Paint& p, app::Game& g, Rect r) {
     const bool can = !able(g).empty();
     bool held = false;
     for (int i : g.selected) held |= g.now()->companies[size_t(i)].held;
+    if (const int b = openBattalion(g); b >= 0) held |= g.now()->battalions[size_t(b)].held;
     const float w = (r.x1 - r.x0 - gap * 4) / 5;
     auto at = [&](int i, float n = 1) { return Rect{r.x0 + float(i) * (w + gap), r.y0, r.x0 + float(i) * (w + gap) + w * n, r.y1}; };
     auto f = [&](std::function<void()> c) { return can ? c : std::function<void()>{}; };
@@ -342,7 +343,7 @@ void Ui::eventsPage(Paint& p, app::Game&) {
 }
 // Why the clock was held: a slip under it, for a while.
 void Ui::telegram(Paint& p, app::Game& g) {
-    if (wire_.empty() || p.v.time - wiredAt_ > (g.paused ? 60 : 9)) return;
+    if (wire_.empty() || p.v.time - wiredAt_ > (g.paused ? 60 : 9) || g.now()->tick > wireTick_ + 15) return;
     const float s = p.s, w = p.t.width(wire_, {14 * s, 0, 0, 0, Text::Typewriter}) + 44 * s, x = std::floor(p.v.w / 2 - w / 2);
     const Rect r{x, 50 * s, x + w, 76 * s};
     p.t.paper(r.x0, r.y0, r.x1, r.y1, kPaper, 10 * s, s, 11);
@@ -458,6 +459,57 @@ void Ui::planSheet(Paint& p, app::Game& g) {
         p.t.line(x, y + 14 * s, x + 40 * s, y + 14 * s, 1.6f * s, 1.6f * s, {kBlue, 0, 0, 7 * s, false}), p.t.line(x + 40 * s, y + 14 * s, x + 50 * s, y + 14 * s, 9 * s, 0, {kBlue});
         p.type(x + 58 * s, y + 19 * s, "with them at " + clock(n.arrives), 13, kBlue);
     } else p.t.frame(x, y, x + 150 * s, y + 28 * s, line, alpha(kFaint, 0.3f)), p.type(x + 75 * s, y + 19 * s, "Approve", 16, alpha(kFaint, 0.35f), Centre);
+}
+
+void Ui::fireSheet(Paint& p, app::Game& g) {
+    const auto l = guns(g);
+    const size_t show = std::min<size_t>(l.size(), 9);
+    const bool chosen = fire_ >= 0 && fire_ < int(l.size());
+    const float s = p.s, line = std::max(1.0f, s), w = kWide * s, x1 = p.v.w - kEdge * s, y1 = p.v.h - 62 * s;
+    const float h = (46 + float(show) * 23 + (chosen ? 2 * 25 + 12 : 0) + 42) * s;
+    slip_ = {x1 - w, y1 - h, x1, y1};
+    p.sheet(slip_, 6);
+    hots_.push_back({slip_, {}, {}});
+    const float x = slip_.x0 + 12 * s, r = x1 - 12 * s;
+    p.type(x, slip_.y0 + 26 * s, "Fire plan", 16);
+    float y = slip_.y0 + 34 * s;
+    p.t.box(x, y, r, y + line, alpha(kInk, 0.6f));
+    y += 6 * s;
+    for (size_t i = 0; i < show; ++i) {
+        const FireTask& f = l[i];
+        const Rect row{slip_.x0 + 5 * s, y, x1 - 5 * s, y + 22 * s};
+        if (int(i) == fire_) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash);
+        else if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
+        const uint32_t ink = f.start <= g.now()->tick ? kRed : kInk;
+        p.type(x, y + 15 * s, clock(f.start), 13, ink);
+        p.sign(x + 46 * s, y + 15 * s, std::string(f.smoke ? "Smoke  " : "Shells  ") + words_.near(g, f.x, f.y), 13, ink);
+        hots_.push_back({row, [this, &g, i, f] { if (fire_ == int(i)) g.lookAt(g.scene.x + f.x, g.scene.y + f.y); fire_ = int(i); }, {}, say("fire:%zu", i + 1)});
+        y += 23 * s;
+    }
+    if (chosen) {
+        y += 6 * s;
+        const FireTask& f = l[size_t(fire_)];
+        for (int k = 0; k < 2; ++k) {
+            const Rect at{x + 98 * s, y, x + 164 * s, y + 21 * s};
+            const bool live = k || f.start > g.now()->tick;
+            p.sign(x, y + 15 * s, k ? "Until" : "From", 13, kFaint), p.type((at.x0 + at.x1) / 2, y + 15 * s, clock(k ? f.end : f.start), 14, kInk, Centre);
+            p.t.box(at.x0, at.y1 - 2 * s, at.x1, at.y1 - 2 * s + line, alpha(kInk, 0.5f));
+            auto shift = [this, &g, k, live](int d) { if (live) shiftFire(g, k, d * 5); };
+            hots_.push_back({at, {}, shift});
+            for (int d : {-1, 1}) button(p, {x + (d < 0 ? 170 : 196) * s, y + 1 * s, x + (d < 0 ? 192 : 218) * s, y + 20 * s}, d < 0 ? "-" : "+", 0, false, live ? std::function<void()>([shift, d] { shift(d); }) : std::function<void()>{}, kInk, say("field:%s%c", k ? "Until" : "From", d < 0 ? '-' : '+'));
+            if (!k) {
+                const Rect cut{r - 22 * s, y + 1 * s, r, y + 20 * s};
+                button(p, cut, "", 0, false, [this, &g] { removeTask(g); }, kRed, "button:Strike");
+                p.cross((cut.x0 + cut.x1) / 2, (cut.y0 + cut.y1) / 2, 4 * s, 1.6f * s, kRed);
+            }
+            y += 25 * s;
+        }
+        y += 6 * s;
+    }
+    y += 6 * s;
+    const float half = (r - x - 4 * s) / 2;
+    button(p, {x, y, x + half, y + 23 * s}, "+ Shells", 0, tool_ == Tool::Shells, [this] { tool_ = tool_ == Tool::Shells ? Tool::None : Tool::Shells; }, kBlue);
+    button(p, {r - half, y, r, y + 23 * s}, "+ Smoke", 0, tool_ == Tool::Smoke, [this] { tool_ = tool_ == Tool::Smoke ? Tool::None : Tool::Smoke; }, kBlue);
 }
 
 // ---- The name at the pointer --------------------------------------------------------------------------------------

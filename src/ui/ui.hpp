@@ -17,8 +17,8 @@ public:
 
 private:
     // ui.cpp: input and state
-    enum class Tool { None, Move, Attack, PlanAttack, PlanHold, PlanReserve };
-    enum Grip { NoGrip, Objective, Start, Width, Watch };
+    enum class Tool { None, Move, Attack, PlanAttack, PlanHold, PlanReserve, Shells, Smoke };
+    enum Grip { NoGrip, Objective, Start, Width, Watch, Fire };
     struct Hot { Rect r; std::function<void()> click; std::function<void(int)> wheel; std::string name = {}; };     // live places on the papers, made as they are drawn
     void reset(app::View&, app::Game&);
     bool down(float x, float y, int button, app::View&, app::Game&);
@@ -61,7 +61,15 @@ private:
     Grip gripAt(app::View&, const app::Game&, float x, float y, int& task) const;
     void drag(app::Game&, Spot);
 
+    // The guns' fire plan, on the slip of any artillery battalion.
+    bool artillery(const app::Game&) const;                    // that is what is selected
+    std::vector<sim::FireTask> guns(const app::Game&) const;    // ours, to come or going on, in order of time
+    void setGuns(app::Game&, std::vector<sim::FireTask>, int chosen);
+    void addFire(app::Game&, Spot, bool smoke);
+    void shiftFire(app::Game&, bool end, int minutes);
+
     // marks.cpp: drawn on the map
+    void drawFires(Paint&, app::Game&);
     void drawPlans(Paint&, app::Game&);
     void drawTask(Paint&, app::Game&, int battalion, const Plan&, int index, int weight);      // 0 faint, 1 plain, 2 the line in hand
     void drawGrips(Paint&, app::Game&);
@@ -81,6 +89,7 @@ private:
     void eventsPage(Paint&, app::Game&);                       // which events hold the clock
     void telegram(Paint&, app::Game&);
     void planSheet(Paint&, app::Game&);
+    void fireSheet(Paint&, app::Game&);
     void daySheet(Paint&, app::Game&);
     void leaveSheet(Paint&, app::Game&);
     void tag(Paint&, app::Game&);
@@ -99,6 +108,7 @@ private:
     std::map<int, Plan> drafts_;
     int task_ = -1;                                             // the line of the plan being looked at
     int planOf_ = -1;                                           // and whose it is
+    int fire_ = -1;                                             // the line of the fire plan being looked at
     Grip grip_ = NoGrip;
     Spot from_{}, to_{};                                        // an attack being drawn
     int plans_ = 0;                                             // the others' plans: 0 faintly, 1 all, 2 none
@@ -116,6 +126,7 @@ private:
     std::string wire_;                                          // why the clock was held
     Spot wireAt_{};
     double wiredAt_ = -100, time_ = 0;
+    int wireTick_ = 0;
     std::string refusal_;                                       // a word at the pointer, for a moment
     double refusedAt_ = -10;
     int lastTick_ = -1;

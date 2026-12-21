@@ -100,10 +100,53 @@ void Ui::drawPlans(Paint& p, app::Game& g) {
     }
 }
 
+// Where shells or smoke are wanted, and when: a cross-hatched circle, or a cloud.
+void Ui::drawFires(Paint& p, app::Game& g) {
+    const auto l = guns(g);
+    const bool open = artillery(g);
+    const float s = p.s;
+    for (int i = 0; i < int(l.size()); ++i) {
+        const FireTask& f = l[size_t(i)];
+        const bool chosen = open && i == fire_, on = f.start <= g.now()->tick;
+        const uint32_t ink = alpha(on ? kRed : kBlue, open || on ? 1.0f : 0.5f);
+        const Text::Pen pen{ink, alpha(kHalo, open ? 0.7f : 0.35f), 1.5f * s, 0, true};
+        const Spot at{g.scene.x + f.x, g.scene.y + f.y};
+        const double r = 250;                                   // how far shells scatter in src/sim/command.cpp
+        const float w = (chosen ? 2.8f : 1.8f) * s;
+        if (f.smoke) {
+            for (int k = 0; k < 6; ++k) {                       // six puffs around the edge
+                const double a = k * 1.0471976;
+                p.stroke(p.ring({at.x + std::cos(a) * r * 0.7, at.y + std::sin(a) * r * 0.7}, r * 0.42, r * 0.42), w * 0.8f, w * 0.8f, pen);
+            }
+        } else {
+            p.stroke(p.ring(at, r, r), w, w, pen);
+            for (double k : {-0.5, 0.0, 0.5}) {
+                const double h = std::sqrt(1 - k * k) * r, c = 0.70710678;
+                auto turn = [&](double u, double v) { return Spot{at.x + (u - v) * c, at.y + (u + v) * c}; };
+                p.stroke({p.at(turn(-h, k * r)), p.at(turn(h, k * r))}, w * 0.6f, w * 0.6f, pen);
+                p.stroke({p.at(turn(k * r, -h)), p.at(turn(k * r, h))}, w * 0.6f, w * 0.6f, pen);
+            }
+        }
+        if (open || on || plans_ == 1) label(p, {p.at({at.x, at.y - r - 26 * s * p.metresPerPixel()}), p.at({at.x, at.y + r + 14 * s * p.metresPerPixel()})}, clock(f.start) + "-" + clock(f.end), on ? kRed : kBlue, open);
+    }
+}
+
 // What can be taken hold of, on top of everything on the map.
 void Ui::drawGrips(Paint& p, app::Game& g) {
     const int open = openBattalion(g);
     if (open < 0 || plans_ == 2) return;
+    if (artillery(g)) {
+        const auto l = guns(g);
+        int on = -1;
+        const Grip k = busy() ? grip_ : gripAt(p.v, g, mx_, my_, on);
+        for (int i = 0; i < int(l.size()); ++i) {
+            const Pixel q = p.at({g.scene.x + l[size_t(i)].x, g.scene.y + l[size_t(i)].y});
+            if (!q.ok || l[size_t(i)].start <= g.now()->tick) continue;
+            const bool hold = k == Fire && (on == i || (grip_ && i == fire_));
+            p.t.disc(q.x, q.y, (hold ? 7 : 5) * p.s, i == fire_ ? kBlue : kPaper, i == fire_ ? kPaper : kBlue);
+        }
+        return;
+    }
     const Plan l = plan(g, open);
     if (task_ < 0 || task_ >= int(l.size()) || locked(g, open, task_)) return;
     const Line& t = l[size_t(task_)];

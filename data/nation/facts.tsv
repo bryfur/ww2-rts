@@ -1,0 +1,25 @@
+# What the monthly report says about blockade, plunder, forced labour and persecution where they touch the figures. These are statements of history. The rules never read this file, and nothing the player does changes the numbers of foreign workers (docs/economy.md).
+month	text	source
+1939-09	Britain and France are at war with Germany since 3 September. The Royal Navy stops overseas trade: before the war it brought most of the oil, copper and rubber.	LONG_STEEL
+1939-09	Close to 300,000 Polish prisoners of war are being put to work, most of them on farms.	HERBERT p. 194
+1939-10	Part of the rise in coal comes from the pits of Polish Upper Silesia, annexed and taken over with everything in them.	USSBS_EFF
+1940-01	In the occupied Polish lands workers for Germany are now rounded up in raids and by quotas laid on towns and villages.	HERBERT p. 194
+1940-03	Polish workers must wear a badge, live in barracks, earn less than Germans and may be executed for a love affair with a German. These are police regulations of this month and year.	HERBERT p. 194
+1940-05	More than one million Poles have been brought to the Reich to work, most of them by force. They are counted in the labour force of this report.	HERBERT p. 194
+1940-06	754,000 tonnes of fuel were taken from the stores of the Netherlands, Belgium and France: a third of a year's petrol. It is in the stock figures of this report.	USSBS_OIL table 14
+1940-08	Slightly more than one million French prisoners of war are being taken to Germany to work.	HERBERT p. 194
+1940-10	Metals are being carried off from the occupied west: machines, stocks, and what is melted down. Between 1940 and August 1944 about 210,000 tonnes of copper were got this way and from requisition in Germany.	SCHERNER
+1941-04	Just short of three million foreigners and prisoners of war work in the Reich. Most work on farms. Poles stand lowest in the official order and have the fewest rights.	HERBERT p. 195
+1941-07	Behind the front in the Soviet Union SS units, helped by the army, are shooting Jews and others in great numbers. It is part of how this war is being waged.	WP_WEHR
+1941-10	The army feeds itself from the occupied Soviet Union by seizing grain and livestock. The people there, and the prisoners above all, starve for it.	WP_WEHR; HERBERT p. 195
+1941-12	Of 3.3 million Soviet soldiers captured by the end of this year, more than half have starved, frozen, died of exhaustion or been killed, or will within weeks.	HERBERT p. 195
+1942-03	Of more than three million Soviet prisoners, 160,000 have been put to work in the Reich. A new office under Sauckel is to bring civilians instead.	HERBERT pp. 195-196
+1942-08	The deportation and murder of the Jews of Europe is under way. About one and a half million Polish Jews are held in ghettos and forced labour camps this summer. In Majdanek and Auschwitz alone about 1.1 million people were killed during the war, the great majority of them Jews.	HERBERT p. 206
+1942-12	From April to December about 1.3 million Soviet civilians were deported to Germany to work, about 40,000 a week, half of them women, on average twenty years old. Much of the rise in this year's output rests on them.	HERBERT p. 196
+1943-04	About 200,000 people are held in concentration camps. More and more are lent to armaments firms for a daily fee paid to the SS.	HERBERT p. 205
+1943-08	Nearly one in three workers in the armaments industry is a foreigner, a prisoner of war or a camp inmate.	PW_LABOUR
+1943-11	In aircraft works political prisoners, prisoners of war and Jews make up a growing share: by October 1944, 12 per cent, with another 36 per cent foreigners.	USSBS_AIR, exhibit IV
+1944-05	Synthetic oil plants are bombed. Building gangs taken from everywhere, camp inmates among them, are sent to repair them.	USSBS_OIL
+1944-08	7.6 million foreigners work in the Reich: 5.7 million civilians and just under 2 million prisoners of war. 2.8 million came from the Soviet Union, 1.7 million from Poland, 1.3 million from France. They are one worker in four.	HERBERT p. 200
+1944-12	About 600,000 people are held in concentration camps, 480,000 of them classed as able to work: about 240,000 in underground works and building sites, 230,000 in private industry. Death from work, hunger and beating is usual.	HERBERT p. 206
+1945-04	Of 5.7 million Soviet prisoners of war, 3.5 million died in German hands. Between nine and a half and ten million foreigners were made to work in Germany during the war.	HERBERT pp. 195, 205

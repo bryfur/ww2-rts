@@ -13,7 +13,8 @@ Now: the map, and the Battle of Mokra on it.
 |---|---|
 | Wheel | Zoom towards the pointer |
 | Right drag, WASD, arrows | Move the map; Shift is faster |
-| Middle drag, Q and E, R and F | Turn and tilt |
+| Middle drag, Q and E (held), R and F | Turn and tilt |
+| E (tapped) | Germany's war economy |
 | Home, C | Back to all of Europe; to the units selected |
 | Space, 1 to 6, + and - | Pause; speed, from watch (real time) to quiet (a day in five seconds) |
 | Left click, left drag, double click | Select a company, all in a box, a battalion; Shift adds or takes out |

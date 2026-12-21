@@ -9,9 +9,9 @@ namespace {
 const char* names[] = {
     "rifle", "rifle_far", "mg34", "mg34_far", "mg13", "mg13_far", "wz30", "wz30_far", "wz28", "wz28_far", "hotchkiss", "hotchkiss_far",
     "gun20", "gun20_far", "gun37", "gun37_far", "gun75", "gun75_far", "gun105", "gun105_far", "mortar",
-    "burst_small", "burst75", "burst105", "burst_far", "whistle", "snap", "ricochet", "clang", "wreck",
+    "burst_small", "burst75", "burst105", "burst_far", "whistle", "dive", "snap", "ricochet", "clang", "wreck",
     "crackle", "thunder", "barrage",
-    "engine_light", "engine_heavy", "engine_car", "motorcycle", "idle", "tracks", "hooves", "march", "steam", "steam_idle", "bomber",
+    "engine_light", "engine_heavy", "engine_car", "motorcycle", "idle", "tracks", "hooves", "march", "steam", "steam_idle", "bomber", "fire",
     "neigh", "steam_whistle",
     "wind_field", "wind_trees", "wind_high", "grasshoppers", "crickets", "sea", "water",
     "robin", "tit", "lark", "crow", "pigeon", "owl", "dog", "hen", "rooster", "bell",
@@ -199,6 +199,35 @@ Buf bomber(Rng& r) {                                            // two-engined, 
     // Air in motion between here and there makes it swell and fade.
     times(a, sway(r, a.size(), 5, 0.5f)), filter(a, Low, 500, 0.7f, true);
     return a;
+}
+
+// A dive bomber coming down: the engine and the air rise in pitch with its speed for six seconds, then it pulls out and
+// away. The howl above them is the wind siren; how many Ju 87s carried one in September 1939 is not settled, so it is modest.
+Buf dive(Rng& r) {
+    const float s = 9.5f, out = 6.2f;
+    Buf b(samples(s), 0), air = hiss(r, b.size(), 200, 3200);
+    toLevel(air, 0.5f);
+    float eng = 0, howl = 0, slow = 0;
+    const float base = r.in(0.96f, 1.04f);
+    for (size_t i = 0; i < b.size(); ++i) {
+        float t = float(i) / kRate, fast = t < out ? 0.45f + 0.55f * std::pow(t / out, 0.8f) : 1 - 0.45f * std::min(1.0f, (t - out) / 2.2f);
+        slow += (r.w() - slow) * 0.0006f;
+        eng += (118 + 70 * fast) * base * (1 + slow) / kRate, howl += (250 + 480 * fast) * base * (1 + slow) / kRate;
+        float e = 0, h = 0;
+        for (int k = 1; k <= 9; ++k) e += std::sin(kTau * eng * float(k) * 0.5f + float(k * k)) / (k % 2 ? 2.2f + float(k) : float(k) * 0.8f);
+        for (int k = 1; k <= 4; ++k) h += std::sin(kTau * howl * float(k)) / float(k * k);
+        float near = t < out ? 0.12f + 0.88f * std::pow(t / out, 2.2f) : std::exp(-(t - out) / 1.0f);
+        b[i] = (0.45f * e + 0.40f * h * std::max(0.0f, fast - 0.45f) * 1.8f + air[i] * fast * fast) * near;
+    }
+    fade(b, 0.4f, 1.5f), toPeak(b, 1), drive(b, 1.3f);
+    return b;
+}
+Buf fire(Rng& r) {                                              // petrol, rubber and paint burning in a wreck
+    const float s = 9;
+    Buf b = hiss(r, samples(s), 45, 420, true), a = hiss(r, b.size(), 500, 3500, true);
+    toLevel(b, 0.2f), times(b, sway(r, b.size(), 38, 0.55f)), toLevel(a, 0.035f), times(a, sway(r, a.size(), 30, 0.7f)), add(b, 0, a, 1);
+    for (int k = 0; k < 130; ++k) { float g = r.u(); puff(b, r.in(0, s), r.in(0.003f, 0.014f), r.in(900, 4500), 0.9f, 0.05f + 0.5f * g * g * g, r, true, 0.02f); }
+    return b;
 }
 
 // ---- Far and many ---------------------------------------------------------------------------------------------
@@ -546,7 +575,7 @@ void Bank::make(int threads) {
     many(kIdle, 2, [](Rng& r) { return engine({6, 6, r.in(560, 660), 80, 0.35f, 0.14f, 400, 0.08f, 0.3f}, r); }, true);
     many(kTracks, 3, tracks, true), many(kHooves, 2, hooves, true), many(kMarch, 1, march, true);
     many(kSteam, 1, [](Rng& r) { return steam(r, true); }, true), many(kSteamIdle, 1, [](Rng& r) { return steam(r, false); }, true);
-    many(kBomber, 1, bomber, true);
+    many(kBomber, 1, bomber, true), many(kDive, 3, dive), many(kFire, 2, fire, true);
     many(kNeigh, 3, neigh);
     many(kSteamWhistle, 1, [](Rng& r) {
         Buf b(samples(2.4f), 0);

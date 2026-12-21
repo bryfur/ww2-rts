@@ -36,9 +36,11 @@ private:
     void moving(const Moment& m, Mixer& mix);
     void ambience(const Moment& m, Mixer& mix);
     void front(const Moment& m, Mixer& mix);
+    void fires(const Moment& m);
     void aircraft(const Moment& m, Mixer& mix);
     void shoot(const Shot& s, float after, const Moment& m, Mixer& mix);
-    void land(const Shot& s, float after, const Moment& m, Mixer& mix);
+    void land(const Shot& s, float after, const Moment& m, Mixer& mix, float louder = 0, float rate = 1);
+    void bombs(const sim::Strike& s, const Moment& m, Mixer& mix);
     void want(uint32_t id, const Play& p);
     Play at(const Moment& m, Kind k, float x, float y, float db, float fall = 1);
     float distance(const Play& p) const;
@@ -59,7 +61,7 @@ private:
     const sim::Battle* battle_ = nullptr;
     int tick_ = -1;
     double time_ = 0, real_ = 0, minutes_ = -1;                 // battle seconds shown up to; real seconds since the start
-    float times_ = 1, dt_ = 0, fear_ = 0, rate_ = 0;            // speed against real time; what the birds make of it; small arms a second
+    float times_ = 1, dt_ = 0, day_ = 1, fear_ = 0, rate_ = 0;            // speed against real time; what the birds make of it; small arms a second
     double wing_ = 45;                                          // when the next aircraft pass, or passed
     float wingX_ = 0, wingY_ = 0, wingDx_ = 0, wingDy_ = 0;
     bool wingUp_ = false;

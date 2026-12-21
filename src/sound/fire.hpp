@@ -18,6 +18,7 @@ struct Shot {
     uint8_t rounds;                                             // in a burst
     int16_t company;
     bool armour;                                                // at a vehicle
+    bool smoke;                                                 // the shell makes smoke, not splinters
 };
 Arm armOf(const sim::Weapon& w, sim::Side side, const char* vehicle);       // vehicle: its name, or null for men on foot
 bool small(Arm a);                                              // bullets, not shells

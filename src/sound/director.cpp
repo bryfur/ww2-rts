@@ -9,9 +9,9 @@ namespace {
 using namespace sim;
 float gain(float db) { return std::pow(10.0f, db / 20); }
 float smooth(float a, float b, float x) { float t = std::clamp((x - a) / (b - a), 0.0f, 1.0f); return t * t * (3 - 2 * t); }
-float daylight(double minutes) {                                // as sim::Battle::light
+float daylight(double minutes, const Weather& w) {              // as sim::Battle::light, for any minute
     float t = float(std::fmod(minutes, 1440.0));
-    return std::clamp(std::min((t - 270) / 50, (1130 - t) / 50), 0.0f, 1.0f);
+    return std::clamp(std::min((t - float(w.dawn) + 20) / 50, (float(w.dusk) + 25 - t) / 50), 0.0f, 1.0f);
 }
 
 // How each weapon sounds. Levels are peaks at 100 m against full scale, ours: the order is right, but the real span of
@@ -48,7 +48,7 @@ Front fronts[] = {
     {19.85, 49.62, 300, 2 * 1440, 0.6f},                        // Jordanow
 };
 constexpr float kLand = 5;                                      // decibels added to everything the land does
-enum : uint32_t { kAmbientId = 0x40000000u, kCellId = 0x20000000u, kWingId = 0x10000000u };
+enum : uint32_t { kAmbientId = 0x40000000u, kCellId = 0x20000000u, kWingId = 0x10000000u, kFireId = 0x08000000u };
 }  // namespace
 
 float Director::u() {
@@ -82,11 +82,12 @@ void Director::update(const Moment& m, Mixer& mix) {
     ear_ = {float((m.camera.x + ex) / 2), float((m.camera.y + ey) / 2), float((m.camera.ground + ez) / 2), float(m.camera.yaw)};
     mix.listen(ear_), mix.hold(m.paused);
     times_ = float(std::max(1e-3, m.speed * 60));
+    day_ = daylight(m.minutes, m.now ? m.now->weather : Weather{});
     wanted_.clear();
     if (!m.paused) fear_ *= std::exp(-dt_ / 20), rate_ *= std::exp(-dt_ / 0.5f);
     if (m.now && m.before) {
         if (!m.paused) battle(m, mix);
-        moving(m, mix);
+        moving(m, mix), fires(m);
     }
     if (!m.paused) front(m, mix);
     aircraft(m, mix), ambience(m, mix);
@@ -147,10 +148,15 @@ void Director::shoot(const Shot& s, float after, const Moment& m, Mixer& mix) {
     }
 }
 
-void Director::land(const Shot& s, float after, const Moment& m, Mixer& mix) {
+void Director::land(const Shot& s, float after, const Moment& m, Mixer& mix, float louder, float rate) {
     const Voicing& v = voicing[size_t(s.arm)];
-    Play p = at(m, v.burst, s.tx, s.ty, v.burstDb, 0.86f);
-    p.after = after, p.rate = 0.92f + 0.16f * s.chance;
+    if (s.smoke) {                                              // opens with a dull pop
+        Play p = at(m, kMortar, s.tx, s.ty, -18);
+        p.after = after, mix.play(p);
+        return;
+    }
+    Play p = at(m, v.burst, s.tx, s.ty, v.burstDb + louder, 0.86f);
+    p.after = after, p.rate = (0.92f + 0.16f * s.chance) * rate;
     float d = distance(p);
     if (s.armour) {
         if (d < 1200 && u() < 0.35f) { Play c = p; c.kind = kClang, c.gain = gain(-14), c.fall = 1, mix.play(c); }
@@ -164,6 +170,19 @@ void Director::land(const Shot& s, float after, const Moment& m, Mixer& mix) {
         if (k > 0.95f) return;
     }
     mix.play(p), fear_ += level(p);
+}
+
+void Director::bombs(const Strike& s, const Moment& m, Mixer& mix) {
+    const float begin = (4 + 26 * u()) / times_;
+    for (int k = 0, n = std::clamp(int(std::ceil(float(s.aircraft) * (times_ > 1 ? std::pow(times_, -0.4f) : 1.0f))), 1, 12); k < n; ++k) {
+        const float when = begin + float(k) * (1.6f + 1.2f * u());      // one after the other
+        Play p = at(m, kDive, float(s.x) + 240 * (u() - 0.5f), float(s.y) + 240 * (u() - 0.5f), 0, 0.9f);
+        p.z += 450, p.near = 80, p.after = when, p.rate = 0.95f + 0.1f * u();
+        mix.play(p);
+        Shot b{};
+        b.arm = Arm::Gun105, b.tx = float(s.x) + 120 * (u() - 0.5f), b.ty = float(s.y) + 120 * (u() - 0.5f), b.chance = u();
+        land(b, when + 8.2f, m, mix, 5, 0.8f);                  // let go at some 500 m, two seconds before they hit
+    }
 }
 
 void Director::battle(const Moment& m, Mixer& mix) {
@@ -205,6 +224,7 @@ void Director::battle(const Moment& m, Mixer& mix) {
             if (w >= 0.3f) count(s.tx, s.ty, w);
         }
         for (Cell& c : cells_) if (c.weight > 0) c.ax /= c.weight, c.ay /= c.weight;
+        for (const Strike& s : m.now->bombed) bombs(s, m, mix);
         // Vehicles lost in this minute.
         for (size_t i = 0; i < m.now->companies.size() && i < m.before->companies.size(); ++i) {
             const Company &c = m.now->companies[i], &o = m.before->companies[i];
@@ -318,6 +338,16 @@ void Director::moving(const Moment& m, Mixer& mix) {
     }
 }
 
+void Director::fires(const Moment& m) {                         // a tank burns for half an hour or so
+    const auto& h = m.now->hulks;
+    for (size_t i = h.size() > 60 ? h.size() - 60 : 0; i < h.size(); ++i) {
+        if (!h[i].wrecked || m.now->tick - h[i].since > 25 + int(i * 7 % 20)) continue;
+        Play p = at(m, kFire, float(h[i].x) / 10, float(h[i].y) / 10, -30);
+        p.near = 12, p.variant = uint8_t(i);
+        want(kFireId + uint32_t(h[i].company) * 64 + uint32_t(h[i].kind) * 21 + uint32_t(h[i].number) % 21, p);
+    }
+}
+
 // ---- Beyond the battle ----------------------------------------------------------------------------------------
 void Director::front(const Moment& m, Mixer& mix) {
     if (!fronts[0].x) for (Front& f : fronts) map::project(f.lon, f.lat, f.x, f.y);
@@ -326,7 +356,7 @@ void Director::front(const Moment& m, Mixer& mix) {
         if (m.minutes < f.from || m.minutes > f.until) continue;
         float dx = float(f.x - m.camera.x), dy = float(f.y - m.camera.y), d = std::hypot(dx, dy) / 1000;
         if (d < 11 || d > 120) continue;                        // near: the battle itself; far: too far even for howitzers
-        if (!chance(f.weight * (0.35f + 0.65f * daylight(m.minutes)) * std::min(3.0f, std::pow(times_, 0.25f)) / 9)) continue;
+        if (!chance(f.weight * (0.35f + 0.65f * day_) * std::min(3.0f, std::pow(times_, 0.25f)) / 9)) continue;
         Play p;
         p.kind = kThunder, p.variant = uint8_t(u() * 251), p.placed = false, p.rate = 0.85f + 0.3f * u();
         p.x = std::clamp((dx * std::cos(ear_.yaw) - dy * std::sin(ear_.yaw)) / (d * 1000) * 0.8f + 0.2f * (u() - 0.5f), -1.0f, 1.0f);
@@ -335,9 +365,9 @@ void Director::front(const Moment& m, Mixer& mix) {
     }
 }
 
-// Bombers going over, high up and never drawn: there are none in the battle yet. When and how often is ours.
+// Bombers going over, high up and never drawn, on their way elsewhere. When and how often is ours.
 void Director::aircraft(const Moment& m, Mixer&) {
-    const bool war = m.minutes > 285 && m.minutes < 20 * 1440.0 && m.camera.dist < 9000 && daylight(m.minutes) > 0.5f && m.now;
+    const bool war = m.minutes > 285 && m.minutes < 20 * 1440.0 && m.camera.dist < 9000 && day_ > 0.5f && m.now && m.now->weather.flying;
     if (!wingUp_) {
         if (real_ < wing_ || !war) return;
         float a = 1.2f + 0.8f * u();                            // eastwards, more or less
@@ -373,14 +403,15 @@ void Director::call(Kind k, float db, float rate, Mixer& mix) {
     mix.play(p);
 }
 void Director::ambience(const Moment& m, Mixer& mix) {
-    const float dist = float(m.camera.dist), low = 1 / (1 + std::pow(dist / 1500, 1.5f)), day = daylight(m.minutes), high = smooth(3.4f, 4.7f, std::log10(dist));
+    const float dist = float(m.camera.dist), low = 1 / (1 + std::pow(dist / 1500, 1.5f)), day = day_, high = smooth(3.4f, 4.7f, std::log10(dist));
     const Land& g = m.land;
     const float t = float(std::fmod(real_, 3600.0));
     const float gust = std::exp(0.45f * (std::sin(t * 0.21f) + 0.7f * std::sin(t * 0.083f + 1) + 0.5f * std::sin(t * 0.47f + 2)));
+    const float blow = m.now ? std::clamp(0.7f + std::hypot(float(m.now->weather.windX), float(m.now->weather.windY)) / 500, 0.7f, 2.2f) : 1.0f;
     const float hour = float(std::fmod(m.minutes, 1440.0)) / 60, calm = std::exp(-fear_ * 1.2f);        // creatures fall silent under fire
     // 1 September 1939 was hot, dry and nearly still.
-    ambient(0, kWindField, -45, low * gust * (0.35f + 0.65f * std::min(1.0f, g.field + 0.5f * g.sea)));
-    ambient(1, kWindTrees, -42, low * gust * g.wood * (0.6f + 0.4f * day));
+    ambient(0, kWindField, -45, low * gust * blow * (0.35f + 0.65f * std::min(1.0f, g.field + 0.5f * g.sea)));
+    ambient(1, kWindTrees, -42, low * gust * blow * g.wood * (0.6f + 0.4f * day));
     ambient(2, kWindHigh, -45 - 5 * smooth(5, 6.5f, std::log10(dist)), high * (0.8f + 0.2f * gust));
     ambient(3, kGrasshoppers, -50, low * low * g.field * day * smooth(8, 11, hour) * std::max(0.3f, calm));
     ambient(4, kCrickets, -45, low * low * (1 - day) * std::min(1.0f, g.field + g.village + 0.4f * g.wood) * calm);

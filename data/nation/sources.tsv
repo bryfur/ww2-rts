@@ -1,0 +1,53 @@
+# Where the numbers come from. Keys are used in every other file of this folder.
+# confidence: of the source as a whole; single figures may be marked lower. Names ending in _S were seen only as quoted by someone else.
+key	title	where	licence	confidence
+USSBS_OIL	United States Strategic Bombing Survey, Oil Division: Strategic Air Attack on the German Oil Industry; tables 2 to 6, 14 and 15, and the text on stocks	web.archive.org copy of sturmvogel.orbat.com/ussbsoil.html	public domain (US government)	high
+USSBS_PE	USSBS, Oil Division, appendix D: Strategic Air Attack on the Powder and Explosives Industries, table D1 (Krauch's figures)	web.archive.org copy of sturmvogel.orbat.com/ussbsappd.html	public domain	high
+USSBS_TANK	USSBS, Tank Industry Report, exhibit A (Speer document 7) and text	web.archive.org copy of sturmvogel.orbat.com/tankrep.html	public domain	high
+USSBS_AIR	USSBS, Aircraft Division Industry Report, chapters III, VI and VII	web.archive.org copy of sturmvogel.orbat.com/airrep.html	public domain	high
+USSBS_MV	USSBS, German Motor Vehicles Industry Report, tables 1 to 7	web.archive.org copy of sturmvogel.orbat.com/motvehrep.html	public domain	high
+USSBS_EFF	USSBS, The Effects of Strategic Bombing on the German War Economy (1945), as tabulated by C. Ankerstjerne: fuel, coal, iron, rubber	panzerworld.com/german-fuel-statistics, /german-coal-statistics, /german-iron-statistics, /german-rubber-statistics	figures public domain	high
+PW_TRUCKS	Lorries taken over by the Heeres-Waffenamt, by month (C. Ankerstjerne from the ordnance office's returns)	panzerworld.com/truck-production-numbers	facts only	high
+PW_INV	German vehicle inventory, March to September 1940 (NARA T78 R143)	panzerworld.com/german-vehicle-inventory-1940	facts only	high
+PW_LABOUR	Workforce statistics (NARA T78 R145, R155; BArch R 3/1730)	panzerworld.com/german-workforce-statistics	facts only	high
+PW_ARMY	German army strength after mobilisation, 1 March 1939	panzerworld.com/german-army-strength-march-1939	facts only	high
+PW_PRICES	Prices of weapons and vehicles	panzerworld.com/product-prices	facts only	medium
+LONG_STEEL	J. Long: Steel, Coal and the German War Economy, from M. Fritz, German Steel and Swedish Iron Ore 1939-1945 (1974), and S.-O. Olsson, German Coal and Swedish Fuel (1975)	web.archive.org copy of sturmvogel.orbat.com/SteelCoal.html	facts only	high
+LONG_WEAPONS	J. Long: German Weapon and Ammunition Production, from Das Deutsche Reich und der Zweite Weltkrieg 5/1 (monthly table) and F. Hahn, Waffen und Geheimwaffen	web.archive.org copy of sturmvogel.orbat.com/GermWeapProd.html	facts only	high
+LONG_AMMO	J. Long: German Ammunition Consumption during the Polish Campaign, from Hahn	web.archive.org copy of sturmvogel.orbat.com/GermAmmoPoland.html	facts only	high
+LONG_AFV	J. Long: German AFV Production, from Chamberlain and Doyle, and Kliment and Francev	web.archive.org copy of sturmvogel.orbat.com/GermAFVProd.html	facts only	high
+SPIELBERGER	Monthly acceptances of the Sturmgeschütz, from Spielberger	web.archive.org copy of alternatewars.com/BBOW/Stats/WW2_GER_Tank_Monthly.htm	facts only	high
+OVERY	R. J. Overy: "Blitzkriegswirtschaft"? Vierteljahrshefte für Zeitgeschichte 36 (1988) 3, tables 1, 6 to 8, 12 to 15	ifz-muenchen.de/heftarchiv/1988_3_1_overy.pdf	facts only	high
+OVERY_S	Overy (1994), output per head in armaments, quoted in SALAVRAKOS p. 117	see SALAVRAKOS	facts only	medium
+SALAVRAKOS	I.-D. Salavrakos: A Re-assessment of the German Armaments Production during World War II, Scientia Militaria 44 (2016) 2; tables 3 to 11 (prices from Kay, Varsamis, Gander, Eichholtz; U-boats from Germany and the Second World War VI)	scientiamilitaria.journals.ac.za/pub/article/download/1178/1204	open access	medium
+EICHHOLTZ_S	D. Eichholtz: Geschichte der deutschen Kriegswirtschaft II/2, ammunition output in tonnes, as quoted by Salavrakos (researchgate.net/publication/313958145); the same figures in Overy, The Bombing War, table 7.1. Seen only as quoted; one other quotation has 1,170 for 1942	see note	facts only	medium
+SCHERNER	J. Scherner: Preparing for the Next Blockade: Non-ferrous Metals and the Strategic Economic Policy of the Third Reich, English Historical Review 137 (2022) 585, tables 3, A1 and A2	academic.oup.com/ehr/article/137/585/475/6576229	open access	high
+HARRISON	M. Harrison: Industrial Mobilisation for World War II: a German Comparison (2000), table 5.1	warwick.ac.uk/markharrison/public/opk2000mobilisation.pdf	facts only	high
+BSS	L. Budrass, J. Scherner, J. Streb: Demystifying the German Armament Miracle (Yale Economic Growth Center 905, 2005)	ageconsearch.umn.edu/record/28473	facts only	high
+MURRAY	W. Murray: Strategy for Defeat: The Luftwaffe 1933-1945 (Air University Press, 1983), tables XX to XXIII	ibiblio.org/hyperwar/AAF/AAF-Luftwaffe	public domain	high
+SJB41	Statistisches Jahrbuch für das Deutsche Reich 1941/42, pp. 240 and 66*	digi.bib.uni-mannheim.de/fileadmin/statjahrb/514401303_1941	out of copyright official publication	high
+SJB60	Statistisches Jahrbuch für die Bundesrepublik Deutschland 1960, p. 78: strength and losses of the Wehrmacht	digi.bib.uni-mannheim.de/fileadmin/statjahrb/514402342_1960	official publication	high
+HERBERT	U. Herbert: Forced Laborers in the Third Reich: An Overview, International Labor and Working-Class History 58 (2000), pp. 193 to 206	library.fes.de/libalt/journals/swetsfulltext/14895169.pdf	facts only	high
+ERICSON	E. E. Ericson: Feeding the German Eagle (1999), tables as given in Wikipedia	en.wikipedia.org/wiki/Nazi–Soviet_economic_relations_(1934–1941)	CC BY-SA text, facts only	medium
+GSWW_S	Germany and the Second World War V/1, strength after mobilisation, as quoted on the Axis History Forum (seen only as a search extract)	forum.axishistory.com/viewtopic.php?t=163421	facts only	medium
+HISKE_S	Der Munitionsverbrauch im 2. Weltkrieg: 88,460 t used by the army in the west in 1940 (seen only as a search extract)	michaelhiske.de	facts only	medium
+TOOZE_Q	A. Tooze: The Wages of Destruction, pp. 575-576, as quoted: ammunition output followed the steel given to it almost exactly from September 1939 to the end of 1943	chris-intel-corner.blogspot.com/2013/05	facts only	medium
+OILIRON_S	Oil and Iron: Romania and Sweden from the perspective of the great powers: Romanian oil to Germany 1,272 kt in 1939, 1,196 in 1940, about 2,900 in 1941 (seen only as a search extract; forum figures range from 2,114 to 3,174 for 1941)	ejournals.eu	facts only	low
+EBHS	P. Schmelzing: rubber from the occupied west: 12,373 t documented for February 1941 alone (Essays in Economic and Business History 35, 2017)	ebhsoc.org/journal/index.php/ebhs/article/download/353/330	open access	medium
+DHM	Deutsches Historisches Museum, LeMO: Alltagsleben im Zweiten Weltkrieg; weekly rations of a normal consumer	dhm.de/lemo/kapitel/zweiter-weltkrieg/alltagsleben	facts only	high
+HANSARD	House of Commons written answer, 22 April 1943: rations in enemy countries	api.parliament.uk/historic-hansard/written_answers/1943/apr/22	Open Parliament Licence	medium
+WW2W	German arms production: a compilation, sources not named by line	ww2-weapons.com/german-arms-production	facts only	low
+AXISAFV	German armour development: 3,195 tanks on 1 September 1939, 1,445 of them Panzer I and 211 Panzer IV	axisafvs.blogspot.com/2015/07	facts only	low
+WP_AFV	Wikipedia: German armoured fighting vehicle production during World War II	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_LUFT	Wikipedia: German aircraft production during World War II	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_WEHR	Wikipedia: Wehrmacht, strength by service and year (after Müller-Hillebrand)	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_WELLE	Wikipedia: Aufstellungswelle, the waves of infantry divisions; and German Army (1935-1945)	en.wikipedia.org	CC BY-SA text, facts only	medium
+OOB	Establishments and orders of battle gathered by the oob area (Niehorster, Mueller-Hillebrand and others)	data/oob/division_types.tsv and data/oob/sources.tsv	see there	high
+WP_PAK36	Wikipedia: 3.7 cm Pak 36	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_DEM	Wikipedia: Demographics of Germany, live births by year (Statistisches Bundesamt)	en.wikipedia.org	CC BY-SA text, facts only	high
+WP_AIR	Wikipedia: World War II aircraft production	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_FRAFV	Wikipedia: French combat vehicle production during World War II	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_BEF	Wikipedia: British Expeditionary Force (World War II)	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_BOF	Wikipedia: Battle of France; 98 divisions mobilised in September 1939, 117 in May 1940; Germany 157	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_RED	Wikipedia: Red Army; 303 divisions and 5.5 million men in June 1941. May 1940: 161 rifle divisions planned; July 1940: eight mechanised corps (search extract)	en.wikipedia.org	CC BY-SA text, facts only	medium
+ours	Made up by us to make the rules work			low

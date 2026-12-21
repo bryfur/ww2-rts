@@ -37,18 +37,6 @@ struct Dice {
     }
 };
 
-// Where shells fall that were fired by the plan, at nobody seen: the objective of an attack of ours that has begun.
-bool planned(const Battle& b, Side side, int battery, float& x, float& y) {
-    int n = 0;
-    bool any = false;
-    for (const Battalion& u : b.battalions) {
-        if (u.side != side || u.task < 0 || size_t(u.task) >= u.plan.size()) continue;
-        const Task& t = u.plan[size_t(u.task)];
-        if (t.mission != Mission::Attack || u.phase > 1) continue;
-        if (++n && battery % n == 0) x = float(t.x), y = float(t.y), any = true;
-    }
-    return any;
-}
 }  // namespace
 
 bool small(Arm a) { return a <= Arm::AtRifle; }
@@ -60,6 +48,7 @@ Arm armOf(const Weapon& w, Side side, const char* vehicle) {
     if (has("rifle")) return Arm::Rifle;
     if (has("mortar")) return Arm::Mortar;
     if (has("machine gun")) {
+        if (has("tankette")) return Arm::Hotchkiss;
         if (vehicle && std::strstr(vehicle, "TK")) return Arm::Hotchkiss;
         if (vehicle && (!std::strcmp(vehicle, "Panzer I") || std::strstr(vehicle, "command"))) return Arm::Mg13;
         if (german) return Arm::Mg34;
@@ -88,7 +77,9 @@ void fire(const Battle& before, const Battle& now, int index, std::vector<Shot>&
         const Company& t = now.companies[size_t(c.target)];
         tx = float(t.x) / 10, ty_ = float(t.y) / 10, armour = t.vehiclesRunning() > 0;
         reach = std::hypot(tx - float(c.x) / 10, ty_ - float(c.y) / 10);
-    } else if (!planned(now, c.side, index, tx, ty_)) tx = float(c.x) / 10 + fx * 3000, ty_ = float(c.y) / 10 + fy * 3000;
+    } else tx = float(c.x) / 10 + fx * 3000, ty_ = float(c.y) / 10 + fy * 3000;
+
+    if (c.aimed) tx = float(c.aimX), ty_ = float(c.aimY), reach = 1e9f, blind = true, armour = false;        // a battery firing where it was told
 
     auto volley = [&](Arm a, int guns, int slot, float range, float spread) {
         if (guns <= 0) return;
@@ -127,7 +118,7 @@ void fire(const Battle& before, const Battle& now, int index, std::vector<Shot>&
             s.tx = gx + (d.u() + d.u() - 1) * scatter, s.ty = gy + (d.u() + d.u() - 1) * scatter;
             float dist = std::hypot(s.tx - s.x, s.ty - s.y);
             s.flight = a == Arm::Mortar ? 21.0f + 3 * d.u() : dist / h.speed * (battery && dist > 3000 ? 1.25f : 1.0f);
-            s.chance = d.u(), s.arm = a, s.rounds = uint8_t(rounds), s.company = int16_t(index), s.armour = armour && !battery;
+            s.chance = d.u(), s.arm = a, s.rounds = uint8_t(rounds), s.company = int16_t(index), s.armour = armour && !battery, s.smoke = c.aimSmoke && battery;
             out.push_back(s);
         }
     };
@@ -145,8 +136,7 @@ void fire(const Battle& before, const Battle& now, int index, std::vector<Shot>&
         const bool train = ty.branch == Branch::Train;
         for (int gun = 0; gun < 2; ++gun) {
             int w = gun ? m.gun : m.weapon;
-            if (w < 0 || reach > float(weapons[w].range) * 1.1f) continue;
-            if (!gun && armour) continue;                       // machine guns do not trouble armour
+            if (w < 0 || old.ammo[gun] <= c.ammo[gun]) continue;        // vehicles keep count too: machine guns, then guns
             volley(armOf(weapons[w], c.side, m.name), old.running[k] * (train && !gun ? 4 : 1), slot + gun, float(weapons[w].range), train ? 90 : 300);
         }
     }

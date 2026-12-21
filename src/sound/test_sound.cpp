@@ -366,7 +366,7 @@ int main(int argc, char** argv) {
     check(thinking < 2, "deciding takes, a frame", thinking, "ms");
     double before = 0;
     for (double d : {400.0, 1500.0, 6000.0, 25000.0, 1000000.0}) {
-        auto only = [](int, Moment&, Mixer& x) { x.volume(Bus::Ambience, 0); };
+        auto only = [](int, Moment&, Mixer& x) { x.volume(Bus::Ambience, 0), x.ride(false); };        // as it is, before the ear gets used to it
         Pcm p = st.run(25, 1, false, mx, my, d, 0, here, only);
         double l = db(measure(p, 3).all);
         char s[80];
@@ -379,6 +379,17 @@ int main(int argc, char** argv) {
         char s[80];
         snprintf(s, sizeof s, "%.0f times as fast: level", x);
         check(q.sane && q.peak <= 0.9701 && db(q.all) > -40 && db(q.all) < -10, s, db(q.all), "dBFS");
+    }
+    // Dive bombers, put where we look: only their own sound and the bombs', over a battle that has none.
+    {
+        Bank few;
+        for (Kind k : {kDive, kBurst105, kBurstFar}) few.set(k, bank.of(k));
+        Stage raid{few, st.now, st.before, st.scene, 0};
+        for (sim::Battle* b : {&raid.now, &raid.before}) { for (auto& c : b->companies) c.men = 0, c.fired = false, c.state = sim::State::Gone; b->bombed.clear(); }
+        const double empty = measure(raid.run(60, 1, false, mx, my, 700, 0, here, nothing)).peak;
+        raid.now.bombed.push_back({sim::Side::Germany, raid.now.tick, int32_t(mx - st.scene.x), int32_t(my - st.scene.y), 6});
+        Measure r = measure(raid.run(60, 1, false, mx, my, 700, 0, here, nothing));
+        check(empty < 1e-4 && r.peak > 0.1 && r.peak <= 0.9701, "six dive bombers: peak", db(r.peak), "dBFS");
     }
     // Held: the battle's bus must go quiet, the land must not.
     auto stop = [](int i, Moment& q, Mixer& x) { x.volume(Bus::Ambience, 0); if (i >= 600) q.paused = true; };

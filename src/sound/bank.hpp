@@ -12,11 +12,11 @@ enum Kind : uint8_t {
     kRifle, kRifleFar, kMg34, kMg34Far, kMg13, kMg13Far, kWz30, kWz30Far, kWz28, kWz28Far, kHotchkiss, kHotchkissFar,
     kGun20, kGun20Far, kGun37, kGun37Far, kGun75, kGun75Far, kGun105, kGun105Far, kMortar,
     // What arrives
-    kBurstSmall, kBurst75, kBurst105, kBurstFar, kWhistle, kSnap, kRicochet, kClang, kWreck,
+    kBurstSmall, kBurst75, kBurst105, kBurstFar, kWhistle, kDive, kSnap, kRicochet, kClang, kWreck,
     // Many at once, too far off to tell apart
     kCrackle, kThunder, kBarrage,
     // Things that move: loops
-    kEngineLight, kEngineHeavy, kEngineCar, kMotorcycle, kIdle, kTracks, kHooves, kMarch, kSteam, kSteamIdle, kBomber,
+    kEngineLight, kEngineHeavy, kEngineCar, kMotorcycle, kIdle, kTracks, kHooves, kMarch, kSteam, kSteamIdle, kBomber, kFire,
     kNeigh, kSteamWhistle,
     // The land: loops, then single calls
     kWindField, kWindTrees, kWindHigh, kGrasshoppers, kCrickets, kSea, kWater,

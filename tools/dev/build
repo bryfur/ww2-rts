@@ -8,5 +8,6 @@ if [ "$N" != ww2-rts ]; then
   B=$D/build-$N
   for l in SDL3 VulkanHeaders volk vma stb; do S="$S -DFETCHCONTENT_SOURCE_DIR_${l^^}=$D/build/_deps/${l,,}-src"; done
 fi
-tools/dev/run env CCACHE_BASEDIR="$PWD" CCACHE_NOHASHDIR=1 bash -c "[ -f $B/build.ninja ] || cmake -G Ninja -S . -B $B -Wno-dev $S > $B.log 2>&1 || { tail -20 $B.log; exit 1; }
+# Opening a file makes the shared disk ask for its latest state; without it a header changed a moment ago can be missed.
+tools/dev/run env CCACHE_BASEDIR="$PWD" CCACHE_NOHASHDIR=1 bash -c "find src shaders CMakeLists.txt -type f -exec cat {} + > /dev/null; [ -f $B/build.ninja ] || cmake -G Ninja -S . -B $B -Wno-dev $S > $B.log 2>&1 || { tail -20 $B.log; exit 1; }
 cmake --build $B -j ${JOBS:-20} 2>&1 | grep -E 'error|warning|Error|undefined|^ +[0-9]+ \||FAILED|CMake' | awk 'NR <= 60'; [ \${PIPESTATUS[0]} = 0 ] && cmake --install $B --prefix out > /dev/null && echo built"

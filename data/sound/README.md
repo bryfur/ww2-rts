@@ -19,6 +19,7 @@ to license.
 | 7.5 cm KwK 37 | 385 m/s | Wikipedia "7.5 cm KwK 37" |
 | 10.5 cm leFH 18 | 6-8 a minute, 470 m/s | Wikipedia "10.5 cm leFH 18" |
 | Engines | Panzer I A four cylinders, I B and II six, IV twelve | Wikipedia "Panzer I", "Panzer II", "Panzer IV" |
+| Dive bombers | Ju 87, as the battle has them; whether they carried sirens in September 1939 is not settled, so the howl is modest | no source yet |
 
 Bursts and rounds a minute of a whole company in action (`src/sound/fire.cpp`), loudness (`src/sound/director.cpp`)
 and the shape of every sound are ours. The dates and places in the table of fronts in `director.cpp` are from general

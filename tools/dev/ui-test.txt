@@ -1,78 +1,108 @@
-# The interface at 1280x720, for tools/dev/drive: units are where they stand at 05:00, the papers where src/ui/sheets.cpp puts them.
+# The interface, for tools/dev/drive and ww2 --play. Everything is found by its name, so that the layout may change.
 wait 3
 shot ui1
-# What is clicked on the map is a company, or all of its battalion if the units layer has put them under one counter;
-# 8./Pz 36 is hit either way. Click, order by the right button, hold by key, release by key.
-click 116 362
-click 700 560 3
-expect order 8./Pz 36: move
+# From the list to one company; order by the right button, hold by key, release by key.
+click @row:II./Panzer_36
+click @company:5./Pz_36
+click @place:Walenczów 3
+expect order 5./Pz 36: move
+refuse order 6./Pz 36
 clear
 key h
-expect order 8./Pz 36: hold
+expect order 5./Pz 36: hold
 key l
-expect release 8./Pz 36
+expect release 5./Pz 36
 clear
-# the right button held down moves the map and gives no order
-drag 600 600 700 600 3
-drag 700 600 600 600 3
+# The right button held down moves the map and gives no order.
+drag @place:Walenczów @place:Popowice 3
+drag @place:Popowice @place:Walenczów 3
 refuse order
-# a double click takes the battalion; attack by the button and a click
-double 116 362
-click 100 686
-click 700 560
+key Escape
+# On the map a click finds the company, or the battalion if it shares a counter; a double click takes the battalion.
+click @unit:8./Pz_36
+click @place:Walenczów 3
+expect order 8./Pz 36: move
+double @unit:8./Pz_36
+clear
+click @button:Attack
+click @place:Walenczów
 expect order 8./Pz 36: assault
 expect order 5./Pz 36: assault
 shot ui2
 clear
-# a box, a battalion added and taken away with shift in the list, and a control group
-drag 200 330 260 440
+# Shift adds a battalion and takes it away again; control groups.
+click @row:I./Panzer_35
 key ctrl+1
 keydown shift
-click 150 85
+click @row:II./Panzer_35
 keyup shift
-click 700 560 3
+click @place:Walenczów 3
 expect order 1./Pz 35: move
 expect order 5./Pz 35: move
 clear
 keydown shift
-click 150 85
+click @row:II./Panzer_35
 keyup shift
-click 700 560 3
-expect order 5./Pz 35: move
-refuse order 1./Pz 35
+click @place:Walenczów 3
+expect order 1./Pz 35: move
+refuse order 5./Pz 35
 clear
 key Escape
-click 700 600 3
+click @place:Walenczów 3
 refuse order
 key shift+1
-click 700 560 3
-expect order 5./Pz 35: move
+click @place:Walenczów 3
+expect order 1./Pz 35: move
 clear
-# the plan of II./Panzer 36: drag its objective, change the hour, approve
-click 150 158
-drag 798 228 860 330
+# The plan of II./Panzer 36: drag its objective, change the hour, approve; the companies are its own again.
+click @row:II./Panzer_36
+drag @grip:objective @place:Mokra_II
+click @field:H_hour+
 shot ui3
-click 1207 503
-click 1075 628
+click @button:Approve
 expect plan II./Panzer 36: 4 lines in 25
 clear
-# a new attack for I./Rifle 12, drawn on the map; and dropped
-click 150 182
-click 1041 592
-drag 600 200 820 130
+# A new attack for I./Rifle 12 drawn on the map, waiting for the tanks to succeed; then dropped.
+click @row:I./Rifle_12
+click @button:+_Attack
+drag @place:Rębielice_Królewskie @place:Mokra_I
+click @button:Taken
+click @field:Success_of+
 shot ui4
-click 1230 628
+click @button:Drop
 key Return
 refuse plan
-clear
-# the clock: battle speed for ten minutes, then the whole day
-key 3
-key space
-wait 4
-key space
+# And one for good, if the enemy shows himself at Popowice.
+click @button:+_Hold
+click @place:Popowice
+click @button:Enemy
+drag @grip:watch @place:Mokra_III
 shot ui5
+key Return
+expect plan I./Rifle 12: 4 lines in 25
+clear
+# The clock: stop at the first attack.
 key Escape
+click @holds
+click @hold:0
+click @hold:0
+click @hold:0
+click @hold:0
+click @hold:0
+click @holds
+key 4
+key space
+expect held: Reconnaissance Battalion 7 attacks
+shot ui6
+# Then the whole day, to the report.
+click @holds
+click @hold:0
+click @hold:1
+click @hold:1
+click @hold:2
+click @hold:2
+click @holds
 key 6
 key space
-wait 25
-shot ui6
+until 18:45
+shot ui7

@@ -19,7 +19,7 @@ static float strength(const Company& c) {                       // of what it be
     return float(c.vehiclesRunning()) / float(std::max(1, all));
 }
 
-bool Ui::button(Paint& p, Rect r, const char* word, char key, bool on, std::function<void()> click, uint32_t c) {
+bool Ui::button(Paint& p, Rect r, const char* word, char key, bool on, std::function<void()> click, uint32_t c, const std::string& name) {
     const float s = p.s, l = std::max(1.0f, s);
     const bool live = bool(click), hot = live && over(r);
     const uint32_t ink = live ? c : alpha(kFaint, 0.55f);
@@ -35,7 +35,7 @@ bool Ui::button(Paint& p, Rect r, const char* word, char key, bool on, std::func
             p.t.box(a, y + 2 * s, a + p.t.width(v.substr(i, 1), st), y + 2 * s + l, st.colour);
             break;
         }
-    hots_.push_back({r, std::move(click), {}});
+    hots_.push_back({r, std::move(click), {}, name.empty() ? std::string("button:") + word : name});
     return hot;
 }
 
@@ -61,7 +61,7 @@ void Ui::scaleBar(Paint& p) {
 
 // ---- The clock ----------------------------------------------------------------------------------------------------
 void Ui::clockSheet(Paint& p, app::Game& g) {
-    const float s = p.s, w = 398 * s, x = std::floor(p.v.w / 2 - w / 2), y = -6 * s, h = 48 * s;
+    const float s = p.s, w = 408 * s, x = std::floor(p.v.w / 2 - w / 2), y = -6 * s, h = 48 * s;
     const Rect r{x, y, x + w, y + h};
     p.sheet(r, 1);
     hots_.push_back({r, {}, [this, &g](int d) { speed(g, d); }});
@@ -70,7 +70,7 @@ void Ui::clockSheet(Paint& p, app::Game& g) {
     const float cx = (stop.x0 + stop.x1) / 2, cy = (stop.y0 + stop.y1) / 2;
     if (g.paused) p.t.line(cx - 6 * s, cy, cx + 8 * s, cy, 18 * s, 0, {kRed});
     else p.t.box(cx - 6 * s, cy - 8 * s, cx - 2 * s, cy + 8 * s, kInk), p.t.box(cx + 2 * s, cy - 8 * s, cx + 6 * s, cy + 8 * s, kInk);
-    hots_.push_back({stop, [&g] { g.paused = !g.paused; }, {}});
+    hots_.push_back({stop, [&g] { g.paused = !g.paused; }, {}, "clock"});
     p.type(x + 50 * s, 31 * s, clock(g.minutes()), 24, kInk);
     int day = int(g.minutes()) / 1440, date = day < 30 ? day + 1 : day - 29;
     p.type(x + 128 * s, 28 * s, say("%d %s 1939", date, day < 30 ? "September" : "October"), 14, kFaint);
@@ -81,7 +81,7 @@ void Ui::clockSheet(Paint& p, app::Game& g) {
         const Rect n{x + (274 + float(i) * 11) * s, 4 * s, x + (285 + float(i) * 11) * s, 40 * s};
         if (over(n)) show = i;
         p.t.box(n.x0 + 2 * s, (28 - 2.6f * float(i)) * s - 5 * s, n.x1 - 2 * s, 29 * s, i <= at ? kInk : alpha(kInk, over(n) ? 0.45f : 0.20f));
-        hots_.push_back({n, [&g, i] { g.speed = kSpeeds[i]; }, [this, &g](int d) { speed(g, d); }});
+        hots_.push_back({n, [&g, i] { g.speed = kSpeeds[i]; }, [this, &g](int d) { speed(g, d); }, say("speed:%d", i + 1)});
     }
     p.sign(x + 366 * s, 28 * s, kSpeedNames[show], 12, show == at ? kInk : kFaint, Centre);
 }
@@ -104,7 +104,7 @@ void Ui::forceSheet(Paint& p, app::Game& g) {
         p.t.frame(tab.x0, tab.y0, tab.x1, tab.y1, l, alpha(kInk, 0.5f));
         if (on || over(tab)) p.t.box(tab.x0, tab.y0, tab.x1, tab.y1, alpha(kBlue, on ? 0.35f : 0.15f));
         p.sign((tab.x0 + tab.x1) / 2, tab.y1 - 4.5f * s, say("%d", i), 12, kInk, Centre);
-        hots_.push_back({tab, [this, &g, i] { select(g, groups_[i], false); }, {}});
+        hots_.push_back({tab, [this, &g, i] { select(g, groups_[i], false); }, {}, say("group:%d", i)});
         gx -= 18 * s;
     }
     const int open = openBattalion(g);
@@ -151,7 +151,8 @@ void Ui::forceSheet(Paint& p, app::Game& g) {
                 if (k > 0) g.lookAt(cx / k, cy / k);
             }
             selectBattalion(g, b, add);
-        }, {}});
+        }, {}, "row:" + n.name});
+        if (over(row)) pointed_ = b;
         y += 24 * s;
     }
 }
@@ -274,7 +275,7 @@ void Ui::groupSheet(Paint& p, app::Game& g) {
         if (c.held) p.t.frame(x + 103 * s, y - 6 * s, x + 110 * s, y + 1 * s, 1.2f * s, kBlue);
         p.type(x + 184 * s, y + 1.5f * s, state(c), 12, bad ? kRed : kInk, Right);
         p.gauge({r - 62 * s, y - 7 * s, r, y + 1 * s}, strength(c), strength(c) < 0.55f ? kRed : alpha(kInk, 0.75f));
-        hots_.push_back({row, [this, &g, i] { select(g, {i}, false); }, {}});
+        hots_.push_back({row, [this, &g, i] { select(g, {i}, false); }, {}, "company:" + c.name});
         y += 20 * s;
     }
     if (rest) p.sign(x + 25 * s, y + 1.5f * s, say("and %zu more", g.selected.size() - show), 12, kFaint);
@@ -288,7 +289,14 @@ void Ui::diarySheet(Paint& p, app::Game& g) {
     p.sheet(r, 5);
     hots_.push_back({r, {}, [this](int d) { scroll_ = std::clamp(scroll_ + d * 2, 0, std::max(0, int(notes_.size()) - 3)); }});
     const float x = r.x0 + 12 * s, rule = r.x0 + 55 * s;
-    p.type(x, r.y0 + 26 * s, "War diary", 16);
+    p.type(x, r.y0 + 26 * s, choosing_ ? "The clock" : "War diary", 16);
+    const Rect turn{r.x1 - 34 * s, r.y0 + 10 * s, r.x1 - 10 * s, r.y0 + 32 * s};           // a small watch: what may hold the clock
+    const float wx = (turn.x0 + turn.x1) / 2, wy = (turn.y0 + turn.y1) / 2;
+    if (over(turn)) p.t.box(turn.x0, turn.y0, turn.x1, turn.y1, alpha(kInk, 0.10f));
+    p.t.disc(wx, wy, 7.5f * s, kInk, 0), p.t.disc(wx, wy, 6 * s, choosing_ ? kBlue : kPaper, 0);
+    p.t.line(wx, wy, wx, wy - 4.5f * s, 1.4f * s, choosing_ ? kPaper : kInk), p.t.line(wx, wy, wx + 3.2f * s, wy + 1.5f * s, 1.4f * s, choosing_ ? kPaper : kInk);
+    hots_.push_back({turn, [this] { choosing_ = !choosing_; }, {}, "holds"});
+    if (choosing_) { p.t.box(x, r.y0 + 34 * s, r.x1 - 12 * s, r.y0 + 34 * s + l, alpha(kInk, 0.6f)); eventsPage(p, g); return; }
     p.t.box(x, r.y0 + 34 * s, r.x1 - 12 * s, r.y0 + 34 * s + l, alpha(kInk, 0.6f));
     p.t.box(rule, r.y0 + 34 * s, rule + l, r.y1 - 10 * s, alpha(kRed, 0.35f));
     // The newest at the foot of the page, once it is full.
@@ -312,9 +320,38 @@ void Ui::diarySheet(Paint& p, app::Game& g) {
         for (size_t q = 0; q < lines.size(); ++q) p.type(rule + 8 * s, y - h + (13 + 15 * float(q)) * s, lines[q], 13, ink);
         Spot at = n.at;
         double far = p.v.camera.dist > 9000 ? 6000 : 0;
-        hots_.push_back({row, [&g, at, far] { g.lookAt(at.x, at.y, far); }, [this](int d) { scroll_ = std::clamp(scroll_ + d * 2, 0, std::max(0, int(notes_.size()) - 3)); }});
+        hots_.push_back({row, [&g, at, far] { g.lookAt(at.x, at.y, far); }, [this](int d) { scroll_ = std::clamp(scroll_ + d * 2, 0, std::max(0, int(notes_.size()) - 3)); }, say("diary:%d", int(notes_.size()) - k)});
         y -= h;
     }
+}
+
+// What may hold the clock, and how firmly.
+void Ui::eventsPage(Paint& p, app::Game&) {
+    static const char* const what[] = {"An attack goes in", "An objective is taken", "An attack is thrown back", "A company breaks", "An enemy is made out", "A battalion awaits orders"};
+    static const char* const how[] = {"goes on", "slows", "stops"};
+    const float s = p.s, l = std::max(1.0f, s), x = diary_.x0 + 12 * s, r = diary_.x1 - 12 * s;
+    float y = diary_.y0 + 42 * s;
+    for (int i = 0; i < kHappenings; ++i) {
+        const Rect row{diary_.x0 + 5 * s, y, diary_.x1 - 5 * s, y + 25 * s};
+        if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
+        p.sign(x, y + 17 * s, what[i], 13.5f), p.type(r, y + 17 * s, how[holds_[i]], 13, holds_[i] == 2 ? kRed : holds_[i] ? kBlue : kFaint, Right);
+        p.t.box(x, y + 25 * s, r, y + 25 * s + l, kRule);
+        hots_.push_back({row, [this, i] { holds_[i] = (holds_[i] + 1) % 3; }, {}, say("hold:%d", i)});
+        y += 26 * s;
+    }
+}
+// Why the clock was held: a slip under it, for a while.
+void Ui::telegram(Paint& p, app::Game& g) {
+    if (wire_.empty() || p.v.time - wiredAt_ > (g.paused ? 60 : 9)) return;
+    const float s = p.s, w = p.t.width(wire_, {14 * s, 0, 0, 0, Text::Typewriter}) + 44 * s, x = std::floor(p.v.w / 2 - w / 2);
+    const Rect r{x, 50 * s, x + w, 76 * s};
+    p.t.paper(r.x0, r.y0, r.x1, r.y1, kPaper, 10 * s, s, 11);
+    if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.07f));
+    p.t.box(r.x0, r.y0, r.x0 + 4 * s, r.y1, kRed);
+    p.type(x + 14 * s, 68 * s, wire_, 14);
+    const float ax = r.x1 - 20 * s, ay = 63 * s;
+    p.t.line(ax, ay, ax + 7 * s, ay, 1.8f * s, kBlue), p.t.line(ax + 6 * s, ay, ax + 13 * s, ay, 8 * s, 0, {kBlue});
+    hots_.push_back({r, [this, &g, far = p.v.camera.dist > 9000 ? 6000.0 : 0.0] { g.lookAt(wireAt_.x, wireAt_.y, far), wire_.clear(); }, {}, "wire"});
 }
 
 // ---- A battalion's orders -----------------------------------------------------------------------------------------
@@ -323,10 +360,10 @@ void Ui::planSheet(Paint& p, app::Game& g) {
     const Battalion& n = g.now()->battalions[size_t(b)];
     const Plan l = plan(g, b);                                  // a copy: buttons may change it while it is drawn
     const bool changed = drafts_.count(b) > 0, chosen = task_ >= 0 && task_ < int(l.size()) && !locked(g, b, task_);
-    const Task* t = chosen ? &l[size_t(task_)] : nullptr;
+    const Line* t = chosen ? &l[size_t(task_)] : nullptr;
     const bool attack = t && t->mission == Mission::Attack;
     const float s = p.s, line = std::max(1.0f, s), w = kWide * s;
-    const float h = (46 + float(l.size()) * 23 + (chosen ? (attack ? 3 : 1) * 25 + 12 : 0) + 78) * s;
+    const float h = (46 + float(l.size()) * 23 + (chosen ? (attack ? 4 : 2) * 25 + 12 : 0) + 78) * s;
     const float x1 = p.v.w - kEdge * s, y1 = p.v.h - 62 * s;
     slip_ = {x1 - w, y1 - h, x1, y1};
     p.sheet(slip_, 6);
@@ -337,46 +374,65 @@ void Ui::planSheet(Paint& p, app::Game& g) {
     p.t.box(x, y, r, y + line, alpha(kInk, 0.6f));
     y += 6 * s;
     for (int i = 0; i < int(l.size()); ++i) {
-        const Task& k = l[size_t(i)];
-        const bool past = locked(g, b, i), now = i == n.task && !past;
+        const Line& k = l[size_t(i)];
+        const bool past = locked(g, b, i), now = i == n.task && !past && !k.cued;
         const Rect row{slip_.x0 + 5 * s, y, x1 - 5 * s, y + 22 * s};
         if (i == task_ && !past) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash);
         else if (!past && over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
         const uint32_t ink = past ? alpha(kFaint, 0.8f) : now ? kBlue : kInk;
-        p.type(x, y + 15 * s, clock(k.start), 13, ink);
+        if (!k.cued) p.type(x, y + 15 * s, clock(k.start), 13, ink);
+        else p.type(x, y + 15 * s, "if", 13, ink), k.cue.when == Cue::Enemy ? p.t.disc(x + 26 * s, y + 11 * s, 4 * s, kRed, 0) : p.unit(x + 27 * s, y + 11 * s, 9 * s, Branch::Tank, k.cue.when == Cue::Taken ? kBlue : kRed, alpha(kPaper, 0));
         std::string what = std::string(kMissions[std::min<size_t>(size_t(k.mission), 5)]) + "  " + words_.near(g, k.x, k.y);
         const float room = r - x - 46 * s;                      // cut to one line
         while (what.size() > 4 && p.t.width(what, {13 * s, 0, 0, 0.012f, Text::Sign}) > room) { do what.pop_back(); while ((what.back() & 0xc0) == 0x80); }
         p.sign(x + 46 * s, y + 15 * s, what, 13, ink);
         if (past) p.t.box(x - 2 * s, y + 11 * s, std::min(r, x + 48 * s + p.t.width(what, {13 * s, 0, 0, 0.012f, Text::Sign})), y + 11 * s + line, alpha(kInk, 0.5f));
-        else hots_.push_back({row, [this, &g, i, k] { if (task_ == i) g.lookAt(g.scene.x + k.x, g.scene.y + k.y); task_ = i; }, {}});
+        else hots_.push_back({row, [this, &g, i, k] { if (task_ == i) g.lookAt(g.scene.x + k.x, g.scene.y + k.y); task_ = i; }, {}, say("line:%d", i + 1)});
         y += 23 * s;
     }
     if (chosen) {
         y += 6 * s;
-        auto field = [&](const char* name, const std::string& value, std::function<void(int)> change, bool bad = false) {
+        auto field = [&](const char* name, std::string value, std::function<void(int)> change, bool bad = false, bool wide = false) {
+            const float px = wide ? r - 48 * s : x + 170 * s;
+            const Rect f{wide ? x + 84 * s : x + 98 * s, y, px - 6 * s, y + 21 * s};
             p.sign(x, y + 15 * s, name, 13, kFaint);
-            const Rect f{x + 98 * s, y, x + 164 * s, y + 21 * s};
+            while (value.size() > 3 && p.t.width(value, {(wide ? 12 : 14) * s, 0, 0, 0, Text::Typewriter}) > f.x1 - f.x0) { do value.pop_back(); while ((value.back() & 0xc0) == 0x80); }
             p.t.box(f.x0, f.y1 - 2 * s, f.x1, f.y1 - 2 * s + line, alpha(kInk, 0.5f));
-            p.type((f.x0 + f.x1) / 2, y + 15 * s, value, 14, bad ? kRed : kInk, Centre);
+            p.type((f.x0 + f.x1) / 2, y + 15 * s, value, wide ? 12 : 14, bad ? kRed : kInk, Centre);
             hots_.push_back({f, {}, change});
-            button(p, {x + 170 * s, y + 1 * s, x + 192 * s, y + 20 * s}, "-", 0, false, change ? std::function<void()>([change] { change(-1); }) : std::function<void()>{});
-            button(p, {x + 196 * s, y + 1 * s, x + 218 * s, y + 20 * s}, "+", 0, false, change ? std::function<void()>([change] { change(1); }) : std::function<void()>{});
+            const std::string id = std::string("field:") + name;
+            button(p, {px, y + 1 * s, px + 22 * s, y + 20 * s}, "-", 0, false, change ? std::function<void()>([change] { change(-1); }) : std::function<void()>{}, kInk, id + "-");
+            button(p, {px + 26 * s, y + 1 * s, px + 48 * s, y + 20 * s}, "+", 0, false, change ? std::function<void()>([change] { change(1); }) : std::function<void()>{}, kInk, id + "+");
             y += 25 * s;
         };
         const float top = y;
         const int soon = n.arrives >= 0 && !changed ? n.arrives : earliest(g, b);
-        const bool begun = task_ == n.task && (n.phase != Forming || !attack) && !changed;
-        field(attack ? "H hour" : "From", clock(t->start), begun ? std::function<void(int)>{} : [this, &g](int d) { shiftTime(g, false, d * 5); }, changed && t->start < soon);
+        const bool begun = !t->cued && task_ == n.task && (n.phase != Forming || !attack) && !changed;
+        static const char* const kinds[] = {"Time", "Enemy", "Taken", "Stopped"};
+        const float kw = (r - 26 * s - x) / 4;
+        for (int i = 0; i < 4; ++i)                             // what it waits for
+            button(p, {x + float(i) * kw, y + 1 * s, x + float(i + 1) * kw - 3 * s, y + 20 * s}, kinds[i], 0, t->cued ? int(t->cue.when) == i - 1 : i == 0, begun ? std::function<void()>{} : [this, &g, i] { setCue(g, i - 1); }, kBlue);
+        y += 25 * s;
+        if (!t->cued) field(attack ? "H hour" : "From", clock(t->start), begun ? std::function<void(int)>{} : [this, &g](int d) { shiftTime(g, false, d * 5); }, changed && t->start < soon);
+        else if (t->cue.when == Cue::Enemy) field("Enemy near", words_.near(g, t->cue.x, t->cue.y), [this, &g](int d) {
+            int k = openBattalion(g);
+            if (k >= 0 && task_ >= 0 && task_ < int(plan(g, k).size())) { int& v = draft(g, k)[size_t(task_)].cue.reach; v = std::clamp(v + d * 100, 200, 2000); }
+        }, false, true);
+        else field(t->cue.when == Cue::Taken ? "Success of" : "Failure of", t->cue.battalion >= 0 ? shortName(g.now()->battalions[size_t(t->cue.battalion)].name) : "", [this, &g](int d) {
+            int k = openBattalion(g), all = int(g.now()->battalions.size());
+            if (k < 0 || task_ < 0 || task_ >= int(plan(g, k).size())) return;
+            int& v = draft(g, k)[size_t(task_)].cue.battalion;
+            do v = (v + d + all) % all; while (v == k || g.now()->battalions[size_t(v)].side != g.player);
+        }, false, true);
         if (attack) {
-            field("Until", clock(t->end), [this, &g](int d) { shiftTime(g, true, d * 5); });
+            field(t->cued ? "For" : "Until", t->cued ? say("%d:%02d", t->end / 60, t->end % 60) : clock(t->end), [this, &g](int d) { shiftTime(g, true, d * 5); });
             field("Front", say("%d m", t->width), [this, &g](int d) {
                 int k = openBattalion(g);
                 if (k >= 0 && task_ >= 0 && task_ < int(plan(g, k).size())) { int& v = draft(g, k)[size_t(task_)].width; v = std::clamp((v / 100 + d) * 100, 300, 4000); }
             });
         }
         const Rect cut{r - 22 * s, top + 1 * s, r, top + 20 * s};
-        button(p, cut, "", 0, false, [this, &g] { removeTask(g); }, kRed);
+        button(p, cut, "", 0, false, [this, &g] { removeTask(g); }, kRed, "button:Strike");
         p.cross((cut.x0 + cut.x1) / 2, (cut.y0 + cut.y1) / 2, 4 * s, 1.6f * s, kRed);
         y += 6 * s;
     }
@@ -395,7 +451,7 @@ void Ui::planSheet(Paint& p, app::Game& g) {
         p.t.box(ok.x0, ok.y0, ok.x1, ok.y1, alpha(kRed, on ? 0.18f : 0.07f));
         p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, 2 * s, kRed), p.t.frame(ok.x0 + 3 * s, ok.y0 + 3 * s, ok.x1 - 3 * s, ok.y1 - 3 * s, line, alpha(kRed, 0.7f));
         p.type((ok.x0 + ok.x1) / 2, y + 19 * s, "Approve", 16, kRed, Centre);
-        hots_.push_back({ok, [this, &g] { approve(g); }, {}});
+        hots_.push_back({ok, [this, &g] { approve(g); }, {}, "button:Approve"});
         p.type(ok.x1 + 8 * s, y + 19 * s, clock(earliest(g, b)), 13, kRed);
         button(p, {r - 52 * s, y + 3 * s, r, y + 25 * s}, "Drop", 0, false, [this, b] { drafts_.erase(b); });
     } else if (n.arrives >= 0) {                                // on its way

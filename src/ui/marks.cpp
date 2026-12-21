@@ -6,94 +6,93 @@
 namespace ui {
 using namespace sim;
 
-void Ui::drawTask(Paint& p, app::Game& g, int b, int index, bool chosen) {
+// A few words on the map, at the first of these places that is free of counters and other words.
+void Ui::label(Paint& p, std::initializer_list<Pixel> places, const std::string& w, uint32_t ink, bool always) {
+    const float s = p.s, wide = p.t.width(w, {13 * s, 0, 0, 0, Text::Typewriter});
+    const Pixel* at = nullptr;
+    Rect box{};
+    for (const Pixel& q : places) {
+        if (!q.ok) continue;
+        const Rect r{q.x - wide / 2 - 3 * s, q.y - 12 * s, q.x + wide / 2 + 3 * s, q.y + 5 * s};
+        bool free = true;
+        for (auto& k : taken_) free &= !(r.x0 < k.x1 && k.x0 < r.x1 && r.y0 < k.y1 && k.y0 < r.y1);
+        if (free || (always && !at)) at = &q, box = r;
+        if (free) break;
+    }
+    if (!at) return;
+    taken_.push_back(box);
+    p.type(at->x, at->y, w, 13, ink, Centre, kHalo);
+}
+
+void Ui::drawTask(Paint& p, app::Game& g, int b, const Plan& l, int index, int weight) {
     const Battalion& n = g.now()->battalions[size_t(b)];
-    const Task& t = plan(g, b)[size_t(index)];
-    const bool open = openBattalion(g) == b, mine = open && drafts_.count(b), current = index == n.task && !mine;
-    const float s = p.s, a = open ? (chosen ? 1.0f : 0.8f) : 0.68f;
+    const Line& t = l[size_t(index)];
+    const bool open = openBattalion(g) == b, chosen = weight == 2, begun = !t.cued && index == n.task && !drafts_.count(b);
+    const float s = p.s, a = chosen ? 1.0f : weight ? 0.8f : 0.42f;
     const uint32_t ink = alpha(kBlue, a);
-    Text::Pen pen{ink, alpha(kHalo, open ? 0.75f : 0.45f), 1.6f * s, 0, true};
-    if (!current) pen.dash = 15 * s;                            // not yet begun, or not yet approved
+    Text::Pen pen{ink, alpha(kHalo, chosen ? 0.75f : weight ? 0.5f : 0.22f), 1.6f * s, 0, true};
+    if (!begun) pen.dash = 15 * s;                              // not yet begun, or not yet approved
     const Spot o{g.scene.x + t.x, g.scene.y + t.y}, f{g.scene.x + t.fromX, g.scene.y + t.fromY};
     const std::string who = open ? "" : shortName(n.name) + "  ";
-    auto label = [&](Pixel q, const std::string& w, bool always) {
-        if (!q.ok) return;
-        const float size = 13, wide = p.t.width(w, {size * s, 0, 0, 0, Text::Typewriter});
-        Rect r{q.x - wide / 2 - 3 * s, q.y - 12 * s, q.x + wide / 2 + 3 * s, q.y + 5 * s};
-        for (auto& k : taken_) if (!always && r.x0 < k.x1 && k.x0 < r.x1 && r.y0 < k.y1 && k.y0 < r.y1) return;
-        taken_.push_back(r);
-        p.type(q.x, q.y, w, size, alpha(kBlue, std::max(a, 0.9f)), Centre, kHalo);
-    };
+    const double mpp = p.metresPerPixel();
+    std::string when = clock(t.start);
+    if (t.cued) when = t.cue.when == Cue::Enemy ? "if they come" : (t.cue.when == Cue::Taken ? "after " : "if stopped: ") + (t.cue.battalion >= 0 ? shortName(g.now()->battalions[size_t(t.cue.battalion)].name) : "");
     if (t.mission == Mission::Attack) {
-        double dx = o.x - f.x, dy = o.y - f.y, l = std::hypot(dx, dy) + 1e-6;
-        dx /= l, dy /= l;
+        double dx = o.x - f.x, dy = o.y - f.y, len = std::hypot(dx, dy) + 1e-6;
+        dx /= len, dy /= len;
         const Spot right{f.x + dy * t.width / 2, f.y - dx * t.width / 2}, left{f.x - dy * t.width / 2, f.y + dx * t.width / 2};
+        const double r = std::min(t.width * 0.28, len * 0.4);   // the objective, a lens across the front
+        // The arrow ends on the near side of the objective; it swells towards the point.
+        p.arrow(p.path({{f.x + dx * 40, f.y + dy * 40}, {o.x - dx * r, o.y - dy * r}}), (chosen ? 3 : 2) * s, (chosen ? 7 : weight ? 5 : 3.5f) * s, (chosen ? 20 : weight ? 15 : 11) * s, pen);
+        if (!weight) return;
         Text::Pen solid = pen;
         solid.dash = 0;
-        p.stroke(p.path({left, right}), (chosen ? 3.2f : 2.2f) * s, (chosen ? 3.2f : 2.2f) * s, solid);
+        const float w = (chosen ? 3.2f : 2.2f) * s;
+        p.stroke(p.path({left, right}), w, w, solid);
         for (Spot e : {left, right}) p.stroke(p.path({e, {e.x - dx * t.width * 0.08, e.y - dy * t.width * 0.08}}), 2.4f * s, 2.4f * s, solid);
-        const double r = std::min(t.width * 0.28, l * 0.4);     // the objective, a lens across the front
-        const double angle = std::atan2(dy, dx) + 1.5707963;
-        p.stroke(p.ring(o, t.width * 0.42, r, angle), 2.0f * s, 2.0f * s, solid);
-        // The arrow ends on the near side of the objective; it swells towards the point.
-        p.arrow(p.path({{f.x + dx * 40, f.y + dy * 40}, {o.x - dx * r, o.y - dy * r}}), (chosen ? 3 : 2) * s, (chosen ? 7 : 4.5f) * s, (chosen ? 20 : 14) * s, pen);
-        if (p.metresPerPixel() < 45 || open) {
-            const double off = std::max(200.0, 30 * s * p.metresPerPixel());
-            Pixel q = p.at({f.x - dx * off, f.y - dy * off});
-            label(q, who + clock(t.start), open);
-            if (open && chosen) label(p.at({o.x + dx * (r + off * 0.9), o.y + dy * (r + off * 0.9)}), clock(t.end), true);
-        }
+        p.stroke(p.ring(o, t.width * 0.42, r, std::atan2(dy, dx) + 1.5707963), 2.0f * s, 2.0f * s, solid);
+        const double off = std::max(200.0, 30 * s * mpp), wide = t.width / 2 + 18 * s * mpp;
+        if (mpp < 45 || open)
+            label(p, {p.at({f.x - dx * off, f.y - dy * off}), p.at({f.x - dy * wide, f.y + dx * wide}), p.at({f.x + dy * wide, f.y - dx * wide}), p.at({f.x - dx * off * 2, f.y - dy * off * 2})}, who + when, kBlue, open);
+        if (chosen && !t.cued) label(p, {p.at({o.x + dx * (r + off * 0.9), o.y + dy * (r + off * 0.9)})}, clock(t.end), kBlue, true);
     } else {
         if (!open && t.mission != Mission::Hold) return;
-        double fx = n.faceX / 1000.0, fy = n.faceY / 1000.0;
+        const double fx = n.faceX / 1000.0, fy = n.faceY / 1000.0;
         if (t.mission == Mission::Hold) {                       // a line with teeth towards the enemy
-            const Spot l{o.x - fy * t.width / 2, o.y + fx * t.width / 2}, r{o.x + fy * t.width / 2, o.y - fx * t.width / 2};
-            p.stroke(p.path({l, r}), 3 * s, 3 * s, pen);
-            const int k = std::max(3, t.width / 180);
+            const Spot e0{o.x - fy * t.width / 2, o.y + fx * t.width / 2}, e1{o.x + fy * t.width / 2, o.y - fx * t.width / 2};
+            const float w = weight ? 3 * s : 2 * s;
+            p.stroke(p.path({e0, e1}), w, w, pen);
             Text::Pen tooth = pen;
             tooth.dash = 0;
-            for (int i = 0; i <= k; ++i) {
-                Spot e{l.x + (r.x - l.x) * i / k, l.y + (r.y - l.y) * i / k};
+            const int k = std::max(3, t.width / 180);
+            for (int i = 0; weight && i <= k; ++i) {
+                Spot e{e0.x + (e1.x - e0.x) * i / k, e0.y + (e1.y - e0.y) * i / k};
                 p.stroke({p.at(e), p.at({e.x + fx * 90, e.y + fy * 90})}, 2.2f * s, 2.2f * s, tooth);
             }
         } else p.stroke(p.ring(o, t.width * 0.5, t.width * 0.3, std::atan2(fy, fx) + 1.5707963), 2.4f * s, 2.4f * s, pen);
-        if (p.metresPerPixel() < 45 && (index > n.task || mine)) label(p.at({o.x - fx * 260, o.y - fy * 260}), who + clock(t.start), open);
+        if (weight && mpp < 45 && !begun) label(p, {p.at({o.x - fx * 260, o.y - fy * 260}), p.at({o.x + fx * 300, o.y + fy * 300})}, who + when, kBlue, open);
     }
+    if (chosen && t.cued && t.cue.when == Cue::Enemy)           // where the enemy must show himself
+        p.stroke(p.ring({g.scene.x + t.cue.x, g.scene.y + t.cue.y}, t.cue.reach, t.cue.reach), 2.4f * s, 2.4f * s, {kRed, alpha(kHalo, 0.7f), 1.6f * s, 10 * s, true});
 }
 
 void Ui::drawPlans(Paint& p, app::Game& g) {
     const int open = openBattalion(g);
     auto& all = g.now()->battalions;
-    for (int pass = 0; pass < 2; ++pass)
-        for (int b = 0; b < int(all.size()); ++b) {
-            if (all[size_t(b)].side != g.player || (b == open) != (pass == 1)) continue;
-            bool led = false;                                   // nobody follows the plan of a battalion under direct orders
-            for (int i : all[size_t(b)].companies) led |= !g.now()->companies[size_t(i)].gone() && !g.now()->companies[size_t(i)].held;
-            if (!led && !pass) continue;
-            auto& l = plan(g, b);
-            if (pass) for (int i = 0; i < int(l.size()); ++i) { if (!locked(g, b, i) && i != task_) drawTask(p, g, b, i, false); }
-            else {                                              // others: only what they are at, or what comes next
-                int i = std::max(0, all[size_t(b)].task);
-                while (i < int(l.size()) && locked(g, b, i)) ++i;
-                if (i < int(l.size())) drawTask(p, g, b, i, false);
-            }
-        }
-    if (open >= 0 && task_ >= 0 && task_ < int(plan(g, open).size()) && !locked(g, open, task_)) {
-        drawTask(p, g, open, task_, true);
-        const Task& t = plan(g, open)[size_t(task_)];
-        const Spot o{g.scene.x + t.x, g.scene.y + t.y}, f{g.scene.x + t.fromX, g.scene.y + t.fromY};
-        double dx = o.x - f.x, dy = o.y - f.y, l = std::hypot(dx, dy) + 1e-6;
-        int on = -1;
-        Grip k = busy() ? grip_ : gripAt(p.v, g, mx_, my_, on);
-        auto pin = [&](Spot at, Grip which, float r) {
-            Pixel q = p.at(at);
-            if (!q.ok) return;
-            bool hold = k == which && (on == task_ || grip_);
-            p.t.disc(q.x, q.y, (hold ? r + 2 : r) * p.s, hold ? kBlue : kPaper, kBlue);
-            p.t.disc(q.x, q.y, (hold ? r : r - 2) * p.s, hold ? kPaper : kBlue, 0);
-        };
-        pin(o, Objective, 6.5f);
-        if (t.mission == Mission::Attack) pin(f, Start, 6.5f), pin({f.x + dy / l * t.width / 2, f.y - dx / l * t.width / 2}, Width, 5);
+    for (int b = 0; b < int(all.size()); ++b) {                 // the others: only what they are at, or what comes next
+        if (all[size_t(b)].side != g.player || b == open) continue;
+        bool led = false;                                       // nobody follows the plan of a battalion under direct orders
+        for (int i : all[size_t(b)].companies) led |= !g.now()->companies[size_t(i)].gone() && !g.now()->companies[size_t(i)].held;
+        if (!led) continue;
+        const Plan l = plan(g, b);
+        int i = std::max(0, all[size_t(b)].task);
+        while (i < int(l.size()) && locked(g, b, i)) ++i;
+        if (i < int(l.size())) drawTask(p, g, b, l, i, plans_ == 1 || b == pointed_);
+    }
+    if (open >= 0) {
+        const Plan l = plan(g, open);
+        for (int i = 0; i < int(l.size()); ++i) if (!locked(g, open, i) && i != task_) drawTask(p, g, open, l, i, 1);
+        if (task_ >= 0 && task_ < int(l.size()) && !locked(g, open, task_)) drawTask(p, g, open, l, task_, 2);
     }
     if (tool_ == Tool::PlanAttack && drawing_ && moved_) {
         p.arrow(p.path({from_, to_}), 3 * p.s, 7 * p.s, 20 * p.s, {kBlue, kHalo, 1.6f * p.s, 0, true});
@@ -101,33 +100,65 @@ void Ui::drawPlans(Paint& p, app::Game& g) {
     }
 }
 
-// Where companies have been told to go: the way there, a light sign at the end of it, and when they set off.
+// What can be taken hold of, on top of everything on the map.
+void Ui::drawGrips(Paint& p, app::Game& g) {
+    const int open = openBattalion(g);
+    if (open < 0 || plans_ == 2) return;
+    const Plan l = plan(g, open);
+    if (task_ < 0 || task_ >= int(l.size()) || locked(g, open, task_)) return;
+    const Line& t = l[size_t(task_)];
+    const Spot o{g.scene.x + t.x, g.scene.y + t.y}, f{g.scene.x + t.fromX, g.scene.y + t.fromY};
+    const double dx = o.x - f.x, dy = o.y - f.y, len = std::hypot(dx, dy) + 1e-6;
+    int on = -1;
+    const Grip k = busy() ? grip_ : gripAt(p.v, g, mx_, my_, on);
+    auto pin = [&](Spot at, Grip which, float r, uint32_t c) {
+        Pixel q = p.at(at);
+        if (!q.ok) return;
+        const bool hold = k == which && (on == task_ || grip_);
+        p.t.disc(q.x, q.y, (hold ? r + 2 : r) * p.s, hold ? c : kPaper, c);
+        p.t.disc(q.x, q.y, (hold ? r : r - 2) * p.s, hold ? kPaper : c, 0);
+    };
+    pin(o, Objective, 6.5f, kBlue);
+    if (t.cued && t.cue.when == Cue::Enemy) pin({g.scene.x + t.cue.x, g.scene.y + t.cue.y}, Watch, 6.5f, kRed);
+    if (t.mission == Mission::Attack) pin(f, Start, 6.5f, kBlue), pin({f.x + dy / len * t.width / 2, f.y - dx / len * t.width / 2}, Width, 5, kBlue);
+}
+
+// Where companies are going, and where they have been told to go: the way there, a light sign at the end of it, and
+// when they set off. An order still on its way is drawn over what the company goes on doing until then.
 void Ui::drawOrders(Paint& p, app::Game& g) {
     const float s = p.s;
     const Battle& b = *g.now();
-    size_t moving = 0;
-    for (int i : g.selected) moving += !b.companies[size_t(i)].path.empty();
-    double latest = -1;
+    const bool whole = openBattalion(g) >= 0;
     std::set<int> times;                                        // one mark for all that set off together
-    Pixel last{};
     for (int i = 0; i < int(b.companies.size()); ++i) {
         const Company& c = b.companies[size_t(i)];
-        const bool chosen = std::find(g.selected.begin(), g.selected.end(), i) != g.selected.end();
-        if (c.side != g.player || c.gone() || c.path.empty() || (!chosen && !c.held)) continue;
-        std::vector<Spot> way{where(g, i)};
-        for (size_t k = c.path.size(); k >= 2; k -= 2)          // the squares of the way, thinned out so that it runs smoothly
-            if (k == 2 || (c.path.size() - k) / 2 % 5 == 4) way.push_back({g.scene.x + c.path[k - 2], g.scene.y + c.path[k - 1]});
-        const bool attack = c.order == Order::Assault, back = c.order == Order::FallBack;
-        Text::Pen pen{alpha(kBlue, chosen ? 0.95f : 0.45f), alpha(kHalo, chosen ? 0.8f : 0.4f), 1.4f * s, attack ? 0 : back ? 5 * s : 12 * s, false};
-        p.arrow(p.path(way), 1.8f * s, (attack ? 3.0f : 2.0f) * s, (attack ? 13 : 10) * s, pen);
-        if (!chosen) continue;
-        Pixel q = p.at({g.scene.x + c.goalX / 10.0, g.scene.y + c.goalY / 10.0});
-        if (!q.ok) continue;
-        p.unit(q.x, q.y, 15 * s, types[c.type].branch, alpha(kBlue, 0.75f), alpha(kPaper, 0.55f));
-        if (c.wait > 0 && moving <= 4 && !times.count(c.wait)) times.insert(c.wait), p.type(q.x, q.y + 24 * s, clock(b.tick + c.wait), 13, kBlue, Centre, kHalo);
-        if (c.wait > 0 && b.tick + c.wait > latest) latest = b.tick + c.wait, last = q;
+        const bool chosen = std::find(g.selected.begin(), g.selected.end(), i) != g.selected.end(), told = c.told.at >= 0;
+        if (c.side != g.player || c.gone() || (!chosen && !c.held)) continue;
+        auto draw = [&](const std::vector<int32_t>& path, Order o, float strength) {
+            if (path.empty()) return;
+            std::vector<Spot> way{where(g, i)};
+            size_t begin = path.size();
+            // Meanwhile it has moved on: begin at the square that is nearest now.
+            for (size_t k = path.size(), n = 0; k >= 2 && n < 40; k -= 2, ++n) {
+                auto far = [&](size_t q) { return std::hypot(g.scene.x + path[q - 2] - way[0].x, g.scene.y + path[q - 1] - way[0].y); };
+                if (far(k) < far(begin)) begin = k;
+            }
+            for (size_t k = begin; k >= 2; k -= 2)              // the squares of the way, thinned out so that it runs smoothly
+                if (k == 2 || (begin - k) / 2 % 5 == 4) way.push_back({g.scene.x + path[k - 2], g.scene.y + path[k - 1]});
+            const bool attack = o == Order::Assault, back = o == Order::FallBack;
+            const Text::Pen pen{alpha(kBlue, strength), alpha(kHalo, strength * 0.85f), 1.4f * s, attack ? 0 : back ? 5 * s : 12 * s, false};
+            p.arrow(p.path(way), 1.8f * s, (attack ? 3.0f : 2.0f) * s, (attack ? 13 : 10) * s, pen);
+        };
+        const bool led = chosen && whole && !c.held;            // the battalion's arrow says it already
+        draw(c.path, c.order, told ? 0.35f : led ? 0.30f : chosen ? 0.95f : 0.45f);
+        if (told) draw(c.told.path, c.told.order, chosen ? 0.95f : 0.45f);
+        if (!chosen || led) continue;
+        const bool going = told ? !c.told.path.empty() : !c.path.empty();
+        const Pixel q = p.at(told ? Spot{g.scene.x + c.told.x, g.scene.y + c.told.y} : Spot{g.scene.x + c.goalX / 10.0, g.scene.y + c.goalY / 10.0});
+        if (going && q.ok) p.unit(q.x, q.y, 15 * s, types[c.type].branch, alpha(kBlue, 0.75f), alpha(kPaper, 0.55f));
+        const int at = told ? c.told.at : c.wait > 0 && going ? b.tick + c.wait : 0;
+        if (at && times.insert(at).second) label(p, {{q.x, q.y + 24 * s, q.ok}, {q.x + 34 * s, q.y + 5 * s, q.ok}, {q.x, q.y - 14 * s, q.ok}}, clock(at), kBlue, true);
     }
-    if (moving > 4 && latest > 0) p.type(last.x, last.y + 24 * s, clock(latest), 13, kBlue, Centre, kHalo);
 }
 
 void Ui::drawSelection(Paint& p, app::Game& g) {

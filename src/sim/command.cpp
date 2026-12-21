@@ -144,6 +144,7 @@ void Battle::train(Company& c) {
 }
 
 void Battle::command() {
+    hear();
     for (size_t i = 0; i < battalions.size(); ++i) lead(battalions[i], int(i));
     for (Company& c : companies) if (types[c.type].branch == Branch::Train) train(c);
 }

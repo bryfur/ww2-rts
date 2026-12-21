@@ -72,6 +72,16 @@ struct Task {                                                   // one line of a
 };
 struct Trigger { int32_t x, y; int reach; Task then; bool used = false; };     // enemy this close to a point: do that
 
+struct Cue {                                                    // a line of a plan that waits for something: player.cpp
+    enum When : uint8_t { Enemy, Taken, Stopped } when = Enemy; // an enemy near a point; a battalion takes its objective, or is thrown back
+    int32_t x = 0, y = 0;
+    int reach = 500, battalion = -1;
+    Task then{};                                                // its end is how long it may take
+    int since = -1;                                             // counts from here on; -1: from when it reaches the battalion
+    bool used = false;
+    bool operator==(const Cue&) const = default;
+};
+
 struct Battalion {                                              // or a regiment's group; the lowest headquarters
     std::string name;
     Side side;
@@ -83,8 +93,12 @@ struct Battalion {                                              // or a regiment
     // How the current task goes
     int task = -1, phase = 0, since = 0, tries = 0;
     int32_t faceX = 0, faceY = 0;                               // towards the enemy
+    std::vector<Cue> cues;
+    int taken = -1, stopped = -1;                               // when it last took an objective, or was thrown back
     std::vector<Task> coming;                                   // a new plan on its way down, and when it gets here
+    std::vector<Cue> comingCues;
     int arrives = -1;
+    bool players = false;                                       // has had a plan from the player
 };
 
 // ---- A company ------------------------------------------------------------------------------------------------
@@ -111,6 +125,7 @@ struct Company {
     int target = -1;                                            // whom it shot at last, for drawing
     int lost = 0;                                               // men lost in the last minute
     bool held = false;                                          // under direct orders: its headquarters leaves it alone
+    struct Told { Order order = Order::Hold; int32_t x = 0, y = 0; int at = -1; std::vector<int32_t> path; } told;     // an order on its way: metres, tick
     int vehiclesRunning() const { return running[0] + running[1] + running[2]; }
     bool gone() const { return state == State::Gone; }
 };
@@ -133,7 +148,10 @@ public:
     void step();
     uint64_t hash() const;                                      // of everything that matters
     void order(int company, Order o, int32_t xMetres, int32_t yMetres, int delay);
-    void replan(int battalion, std::vector<Task> plan, int delay);      // a whole new plan; what has not changed goes on
+    // The player's orders: player.cpp
+    void tell(int company, Order o, int32_t xMetres, int32_t yMetres, int delay);       // held from now on; goes on as before until the order is there
+    void release(const std::vector<int>& companies);
+    void replan(int battalion, std::vector<Task> plan, std::vector<Cue> cues, int delay);       // a whole new plan; what has not changed goes on
     float light() const;                                        // 0 night .. 1 day
 
 private:
@@ -146,6 +164,8 @@ private:
     void run(Battalion& b, int index);
     void lead(Battalion& b, int index);                         // run() with what the player has changed: player.cpp
     void receive(Battalion& b);
+    void hear();
+    bool happened(Side side, const Cue& q) const;
     void train(Company& c);
     void say(std::string text, int battalion = -1, int company = -1) { events.push_back({tick, std::move(text), battalion, company}); }
     void place(Battalion& b, int32_t x, int32_t y, int width, Order o, int delay, bool twoUp);

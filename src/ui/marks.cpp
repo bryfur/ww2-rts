@@ -1,6 +1,7 @@
 // What is drawn on the map itself: plans in blue pencil, orders, and what is selected.
 #include "formation.hpp"
 #include "ui.hpp"
+#include <set>
 
 namespace ui {
 using namespace sim;
@@ -107,6 +108,7 @@ void Ui::drawOrders(Paint& p, app::Game& g) {
     size_t moving = 0;
     for (int i : g.selected) moving += !b.companies[size_t(i)].path.empty();
     double latest = -1;
+    std::set<int> times;                                        // one mark for all that set off together
     Pixel last{};
     for (int i = 0; i < int(b.companies.size()); ++i) {
         const Company& c = b.companies[size_t(i)];
@@ -122,7 +124,7 @@ void Ui::drawOrders(Paint& p, app::Game& g) {
         Pixel q = p.at({g.scene.x + c.goalX / 10.0, g.scene.y + c.goalY / 10.0});
         if (!q.ok) continue;
         p.unit(q.x, q.y, 15 * s, types[c.type].branch, alpha(kBlue, 0.75f), alpha(kPaper, 0.55f));
-        if (c.wait > 0 && moving <= 4) p.type(q.x, q.y + 24 * s, clock(b.tick + c.wait), 13, kBlue, Centre, kHalo);
+        if (c.wait > 0 && moving <= 4 && !times.count(c.wait)) times.insert(c.wait), p.type(q.x, q.y + 24 * s, clock(b.tick + c.wait), 13, kBlue, Centre, kHalo);
         if (c.wait > 0 && b.tick + c.wait > latest) latest = b.tick + c.wait, last = q;
     }
     if (moving > 4 && latest > 0) p.type(last.x, last.y + 24 * s, clock(latest), 13, kBlue, Centre, kHalo);

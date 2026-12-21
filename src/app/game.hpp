@@ -40,6 +40,7 @@ public:
     // Time. Speed is game minutes per real second: 1/60 is real time, 1 is the design's "Battle" setting.
     double speed = 1;
     bool paused = true;
+    int stopAt = 0;                                             // pause when this tick is reached; 0 for never
     void advance(double realSeconds);                           // called once a frame, before drawing
 
     // Orders from the player. A company sets off after delay() minutes and is then held: its headquarters leaves it alone

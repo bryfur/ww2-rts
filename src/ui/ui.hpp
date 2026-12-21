@@ -78,6 +78,7 @@ private:
     Words words_;
     std::vector<Hot> hots_;
     float mx_ = -1, my_ = -1, pressX_ = 0, pressY_ = 0;
+    uint16_t mod_ = 0;
     bool boxing_ = false, onPaper_ = false, rightDown_ = false, moved_ = false, drawing_ = false, inside_ = false;
     Tool tool_ = Tool::None;
     int group_ = -1;                                            // battalion last picked as a whole

@@ -19,7 +19,7 @@ void Ui::reset(app::View& v, app::Game& g) {
     if (!g.now()) return;
     words_.init(v.world, g);
     known_.assign(g.now()->companies.size(), 0);
-    lastTick_ = g.now()->tick;
+    lastTick_ = g.now()->tick, g.stopAt = scenario::kEnd;
     double x = 0, y = 0, n = 0;
     for (auto& c : g.now()->companies) if (!c.gone()) { double a, b; g.toMap(c, a, b), x += a, y += b, ++n; }
     if (n > 0) g.lookAt(x / n, y / n, 14000);
@@ -139,7 +139,8 @@ Ui::Plan& Ui::draft(const app::Game& g, int b) {
 bool Ui::locked(const app::Game& g, int b, int task) const {
     auto& n = g.now()->battalions[size_t(b)];
     if (task < n.task) return true;
-    return task == n.task && n.plan[size_t(task)].mission == Mission::Attack && n.phase == Holding;
+    if (task != n.task || n.plan[size_t(task)].mission != Mission::Attack) return false;
+    return n.phase == Holding || (n.phase > Attacking && g.now()->tick >= n.plan[size_t(task)].end);
 }
 int Ui::earliest(const app::Game& g, int b) const { return g.now()->tick + g.planDelay(b, plan(g, b)); }
 
@@ -270,7 +271,7 @@ void Ui::watch(app::Game& g) {
         known_[i] = 1;
         Spot at;
         g.toMap(c, at.x, at.y);
-        if (!c.gone()) note(b.tick, capital(types[c.type].name) + ", " + words_.near(at.x, at.y), 3, at);
+        if (!c.gone()) note(b.tick - 1, "Enemy: " + std::string(types[c.type].name) + ", " + words_.near(at.x, at.y), 3, at);
     }
 }
 
@@ -290,7 +291,7 @@ void Ui::update(app::View& v, app::Game& g) {
     g.hovered = inside_ && !busy() && !hot(mx_, my_) && !gripAt(v, g, mx_, my_, t) ? unitAt(v, g, mx_, my_) : -1;
     for (auto& c : g.now()->companies)
         if (c.side == g.player && !c.gone() && c.state != State::Routed && c.x / 10 > scenario::railAt(*g.now(), c.y / 10) + 120) crossed_ = true;
-    if (!dayShown_ && g.now()->tick >= scenario::kEnd) dayShown_ = day_ = true, g.paused = true;
+    if (!dayShown_ && g.now()->tick >= scenario::kEnd) dayShown_ = day_ = true, g.paused = true, g.stopAt = 0;
 }
 
 // ---- Mouse and keys -----------------------------------------------------------------------------------------------
@@ -318,7 +319,9 @@ bool Ui::event(const SDL_Event& e, app::View& v, app::Game& g) {
             return true;
         }
         return leave_ || day_;
-    case SDL_EVENT_KEY_DOWN: return !e.key.repeat && key(int(e.key.scancode), int(e.key.key), v, g);
+    // Shift and Ctrl as they were at this event; SDL_GetModState() is already past everything still in the queue.
+    case SDL_EVENT_KEY_UP: mod_ = e.key.mod; return false;
+    case SDL_EVENT_KEY_DOWN: mod_ = e.key.mod; return !e.key.repeat && key(int(e.key.scancode), int(e.key.key), v, g);
     default: return false;
     }
 }
@@ -363,7 +366,7 @@ bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g
         bool enemy = on >= 0 && g.now()->companies[size_t(on)].side != g.player;
         if (enemy) at = where(g, on);
         else if (!v.pick(x, y, at.x, at.y)) return true;
-        command(g, enemy || (SDL_GetModState() & SDL_KMOD_CTRL) ? Order::Assault : Order::Move, at);
+        command(g, enemy || (mod_ & SDL_KMOD_CTRL) ? Order::Assault : Order::Move, at);
         return true;
     }
     if (button != SDL_BUTTON_LEFT) return false;
@@ -385,7 +388,7 @@ bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g
     }
     if (!boxing_) return true;
     boxing_ = false;
-    bool add = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;
+    bool add = (mod_ & SDL_KMOD_SHIFT) != 0;
     if (!moved_) {
         int on = unitAt(v, g, x, y);
         if (on < 0 || g.now()->companies[size_t(on)].side != g.player) { if (!add) g.selected.clear(); }
@@ -407,7 +410,7 @@ bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g
 }
 
 bool Ui::key(int code, int k, app::View& v, app::Game& g) {
-    const auto mod = SDL_GetModState();
+    const auto mod = mod_;
     if (leave_) {
         if (k == SDLK_RETURN) g.quit = true;
         if (k == SDLK_ESCAPE) leave_ = false;
@@ -453,9 +456,9 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
 }
 
 void Ui::overlay(app::View& v, app::Game& g) {
-    if (!g.now()) return;
     Paint p(v);
     hots_.clear(), taken_.clear();
+    if (!g.now()) { clockSheet(p, g); return; }
     layout(v, g);
     if (v.camera.dist < 400000) {
         if (plans_) drawPlans(p, g);

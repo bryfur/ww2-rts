@@ -137,7 +137,7 @@ void Ui::forceSheet(Paint& p, app::Game& g) {
                 for (int i : g.selected) { Spot q = where(g, i); cx += q.x, cy += q.y, ++k; }
                 if (k > 0) g.lookAt(cx / k, cy / k);
             }
-            selectBattalion(g, b, (SDL_GetModState() & SDL_KMOD_SHIFT) != 0);
+            selectBattalion(g, b, (mod_ & SDL_KMOD_SHIFT) != 0);
         }, {}});
         y += 24 * s;
     }
@@ -278,12 +278,20 @@ void Ui::diarySheet(Paint& p, app::Game& g) {
     p.type(x, r.y0 + 26 * s, "War diary", 16);
     p.t.box(x, r.y0 + 34 * s, r.x1 - 12 * s, r.y0 + 34 * s + l, alpha(kInk, 0.6f));
     p.t.box(rule, r.y0 + 34 * s, rule + l, r.y1 - 10 * s, alpha(kRed, 0.35f));
-    float y = r.y1 - 12 * s;                                    // the newest at the foot of the page
-    for (int k = int(notes_.size()) - 1 - scroll_; k >= 0; --k) {
-        const Note& n = notes_[size_t(k)];
-        auto lines = p.wrap(n.text, 13, r.x1 - 12 * s - rule - 8 * s);
+    // The newest at the foot of the page, once it is full.
+    std::vector<std::vector<std::string>> written;
+    float y = r.y0 + 40 * s;
+    int last = std::max(0, int(notes_.size()) - scroll_), first = last;
+    while (first > 0) {
+        auto lines = p.wrap(notes_[size_t(first) - 1].text, 13, r.x1 - 12 * s - rule - 8 * s);
         const float h = float(lines.size()) * 15 * s + 4 * s;
-        if (y - h < r.y0 + 38 * s) break;
+        if (y + h > r.y1 - 10 * s) break;
+        written.push_back(std::move(lines)), y += h, --first;
+    }
+    for (int k = last - 1; k >= first; --k) {
+        const Note& n = notes_[size_t(k)];
+        auto& lines = written[size_t(last - 1 - k)];
+        const float h = float(lines.size()) * 15 * s + 4 * s;
         const Rect row{r.x0 + 5 * s, y - h, r.x1 - 5 * s, y};
         if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
         const uint32_t ink = n.mark == 2 ? kRed : n.mark == 1 ? kBlue : kInk;
@@ -437,7 +445,7 @@ void Ui::daySheet(Paint& p, app::Game& g) {
     // The right-hand column: the accounts that src/scenario/battle.cpp is tuned to.
     auto about = [](int n, int to) { return n < to ? say("under %d", to) : say("about %d", (n + to / 2) / to * to); };
     row("The railway at dusk", r.held ? "Polish" : "German", "Polish");
-    row("Our men lost", say("%d", r.germanLost), "a few hundred to 1,200");
+    row("Our men lost", say("%d", r.germanLost), "up to 1,200");
     row("Our tanks out of action", say("%d", r.tanksOut), "50 to over 100");
     row("   of them burnt out", say("%d", r.tanksWrecked), "about 40");
     row("Polish men lost", about(r.polishLost, 50), "about 500");

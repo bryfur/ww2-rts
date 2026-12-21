@@ -13,7 +13,7 @@ import -window root shots/w1.png
 xdotool mousemove 480 180                                              # near Warsaw; scroll in on it
 for i in $(seq 22); do xdotool click 4; sleep 0.12; done; sleep 2
 import -window root shots/w2.png
-xdotool mousemove 480 180 mousedown 1; for i in $(seq 10); do xdotool mousemove_relative -- 18 8; sleep 0.05; done; xdotool mouseup 1
+xdotool mousemove 480 180 mousedown 3; for i in $(seq 10); do xdotool mousemove_relative -- 18 8; sleep 0.05; done; xdotool mouseup 3
 xdotool keydown e; sleep 0.7; xdotool keyup e; xdotool key F1; sleep 1
 import -window root shots/w3.png
 wait $G; R=$?

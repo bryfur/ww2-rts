@@ -624,3 +624,403 @@ gbr_gib	Gibraltar Garrison	Gibraltar
 irl_a	An tArm	Dublin	
 irl_b1	1st Brigade	Cork	
 irl_b2	2nd Brigade	Dublin	
+ita_cs	Comando Supremo	Roma	
+ita_a1	1ª Armata	Mondovì	
+ita_a4	4ª Armata	Rivoli	
+ita_a2	2ª Armata	Gorizia	
+ita_a6	6ª Armata (Armata del Po)	Verona	
+ita_a8	8ª Armata	Milano	
+ita_a3	3ª Armata	Napoli	
+ita_alb	Comando Superiore Truppe Albania	Tirana	
+ita_d1	1ª Divisione fanteria da montagna "Superga"	Torino	
+ita_d2	2ª Divisione "Sforzesca"	Novara	
+ita_d3	3ª Divisione "Ravenna"	Alessandria	
+ita_d4	4ª Divisione "Livorno"	Cuneo	
+ita_d5	5ª Divisione "Cosseria"	Imperia	
+ita_d6	6ª Divisione "Cuneo"	Milano	
+ita_d7	7ª Divisione "Lupi di Toscana"	Brescia	
+ita_d9	9ª Divisione autotrasportabile "Pasubio"	Verona	
+ita_d10	10ª Divisione autotrasportabile "Piave"	Padova	
+ita_d11	11ª Divisione "Brennero"	Bolzano	
+ita_d12	12ª Divisione "Sassari"	Trieste	
+ita_d13	13ª Divisione "Re"	Udine	
+ita_d14	14ª Divisione "Isonzo"	Gorizia	
+ita_d15	15ª Divisione "Bergamo"	Fiume	
+ita_d16	16ª Divisione "Pistoia"	Bologna	
+ita_d18	18ª Divisione "Messina"	Ancona	
+ita_d20	20ª Divisione "Friuli"	Livorno	
+ita_d21	21ª Divisione "Granatieri di Sardegna"	Roma	
+ita_d22	22ª Divisione "Cacciatori delle Alpi"	Perugia	
+ita_d24	24ª Divisione "Pinerolo"	Chieti	
+ita_d26	26ª Divisione "Assietta"	Asti	
+ita_d28	28ª Divisione "Aosta"	Palermo	
+ita_d29	29ª Divisione "Piemonte"	Messina	
+ita_d30	30ª Divisione "Sabauda"	Cagliari	
+ita_d31	31ª Divisione "Calabria"	Sassari	
+ita_d32	32ª Divisione "Marche"	Treviso	
+ita_d33	33ª Divisione "Acqui"	Merano	
+ita_d36	36ª Divisione "Forlì"	Savigliano	
+ita_d37	37ª Divisione "Modena"	Savona	
+ita_d38	38ª Divisione "Puglie"	Mantova	
+ita_d41	41ª Divisione "Firenze"	Firenze	
+ita_d44	44ª Divisione "Cremona"	La Spezia	
+ita_d47	47ª Divisione "Bari"	Bari	
+ita_d48	48ª Divisione "Taro"	Piacenza	
+ita_d49	49ª Divisione "Parma"	Macerata	
+ita_d51	51ª Divisione "Siena"	Napoli	
+ita_d52	52ª Divisione autotrasportabile "Torino"	Civitavecchia	
+ita_d53	53ª Divisione "Arezzo"	Arezzo	
+ita_d54	54ª Divisione "Napoli"	Caltanissetta	
+ita_d56	56ª Divisione "Casale"	Forlì	
+ita_d57	57ª Divisione "Lombardia"	Pola	
+ita_d58	58ª Divisione "Legnano"	Milano	
+ita_d59	59ª Divisione "Cagliari"	Pavia	
+ita_d19	19ª Divisione "Venezia"	Tirana	Elbasan; from Florence
+ita_d23	23ª Divisione "Ferrara"	Tirana	Argirocastro
+ita_d50	50ª Divisione "Regina"	Rodi	
+ita_al1	1ª Divisione alpina "Taurinense"	Torino	
+ita_al2	2ª Divisione alpina "Tridentina"	Merano	
+ita_al3	3ª Divisione alpina "Julia"	Coritza	
+ita_al4	4ª Divisione alpina "Cuneense"	Cuneo	
+ita_al5	5ª Divisione alpina "Pusteria"	Brunico	formed at the end of 1939
+ita_ce1	1ª Divisione celere "Eugenio di Savoia"	Udine	
+ita_ce2	2ª Divisione celere "Emanuele Filiberto Testa di Ferro"	Ferrara	
+ita_ce3	3ª Divisione celere "Principe Amedeo Duca d'Aosta"	Milano	
+ita_m101	101ª Divisione motorizzata "Trieste"	Piacenza	
+ita_m102	102ª Divisione motorizzata "Trento"	Trento	
+ita_ar131	131ª Divisione corazzata "Centauro"	Tirana	
+ita_ar132	132ª Divisione corazzata "Ariete"	Verona	
+rom_gs	Marele Stat Major	Bucharest	
+rom_a1	Armata 1	Sibiu	
+rom_a2	Armata a 2-a	Brăila	
+rom_a3	Armata a 3-a	Chișinău	
+rom_a4	Armata a 4-a	Iași	
+rom_dg	Divizia de Gardă	Bucharest	
+rom_d1	Divizia 1 Infanterie	Timișoara	
+rom_d2	Divizia 2 Infanterie	Craiova	
+rom_d3	Divizia 3 Infanterie	Pitești	
+rom_d4	Divizia 4 Infanterie	Bucharest	
+rom_d5	Divizia 5 Infanterie	Buzău	
+rom_d6	Divizia 6 Infanterie	Focșani	
+rom_d7	Divizia 7 Infanterie	Roman	
+rom_d8	Divizia 8 Infanterie	Cernăuți	
+rom_d9	Divizia 9 Infanterie	Constanța	
+rom_d10	Divizia 10 Infanterie	Brăila	
+rom_d11	Divizia 11 Infanterie	Slatina	
+rom_d12	Divizia 12 Infanterie	Ismail	
+rom_d13	Divizia 13 Infanterie	Ploiești	
+rom_d14	Divizia 14 Infanterie	Iași	
+rom_d15	Divizia 15 Infanterie	Chișinău	
+rom_d16	Divizia 16 Infanterie	Dej	
+rom_d17	Divizia 17 Infanterie	Oradea	
+rom_d18	Divizia 18 Infanterie	Sibiu	
+rom_d19	Divizia 19 Infanterie	Drobeta-Turnu Severin	
+rom_d20	Divizia 20 Infanterie	Târgu Mureș	
+rom_d21	Divizia 21 Infanterie	Galați	
+rom_mt1	Brigada 1 Mixtă Munte	Sinaia	
+rom_mt2	Brigada 2 Mixtă Munte	Bistrița	
+rom_mt3	Brigada 3 Mixtă Munte	Caransebeș	
+rom_mt4	Brigada 4 Mixtă Munte	Rădăuți	
+rom_cv1	Brigada 1 Cavalerie	Arad	
+rom_cv5	Brigada 5 Cavalerie	Bălți	
+rom_cv6	Brigada 6 Cavalerie	Iași	
+rom_cv7	Brigada 7 Cavalerie	Bender	
+rom_cv8	Brigada 8 Cavalerie	Bucharest	
+rom_cv9	Brigada 9 Cavalerie	Constanța	
+hun_gs	Honvéd Vezérkar	Budapest	
+hun_c1	I. hadtest	Budapest	
+hun_c2	II. hadtest	Székesfehérvár	
+hun_c3	III. hadtest	Szombathely	
+hun_c4	IV. hadtest	Pécs	
+hun_c5	V. hadtest	Szeged	
+hun_c6	VI. hadtest	Debrecen	
+hun_c7	VII. hadtest	Miskolc	
+hun_c8	VIII. hadtest	Kassa	
+hun_cm	Gyorshadtest	Budapest	
+hun_b1	1. gyalogdandár	Budapest	corps from Niehorster's chart of 1941; town ours
+hun_b2	2. gyalogdandár	Budapest	corps from Niehorster's chart of 1941; town ours
+hun_b3	3. gyalogdandár	Vác	corps from Niehorster's chart of 1941; town ours
+hun_b4	4. gyalogdandár	Győr	corps from Niehorster's chart of 1941; town ours
+hun_b5	5. gyalogdandár	Székesfehérvár	corps from Niehorster's chart of 1941; town ours
+hun_b6	6. gyalogdandár	Komárom	corps from Niehorster's chart of 1941; town ours
+hun_b7	7. gyalogdandár	Sopron	corps from Niehorster's chart of 1941; town ours
+hun_b8	8. gyalogdandár	Szombathely	corps from Niehorster's chart of 1941; town ours
+hun_b9	9. gyalogdandár	Nagykanizsa	corps from Niehorster's chart of 1941; town ours
+hun_b10	10. gyalogdandár	Kaposvár	corps from Niehorster's chart of 1941; town ours
+hun_b11	11. gyalogdandár	Pécs	corps from Niehorster's chart of 1941; town ours
+hun_b12	12. gyalogdandár	Szekszárd	corps from Niehorster's chart of 1941; town ours
+hun_b13	13. gyalogdandár	Kecskemét	corps from Niehorster's chart of 1941; town ours
+hun_b14	14. gyalogdandár	Szeged	corps from Niehorster's chart of 1941; town ours
+hun_b15	15. gyalogdandár	Kiskunhalas	corps from Niehorster's chart of 1941; town ours
+hun_b16	16. gyalogdandár	Békéscsaba	corps from Niehorster's chart of 1941; town ours
+hun_b17	17. gyalogdandár	Debrecen	corps from Niehorster's chart of 1941; town ours
+hun_b18	18. gyalogdandár	Nyíregyháza	corps from Niehorster's chart of 1941; town ours
+hun_b19	19. gyalogdandár	Miskolc	corps from Niehorster's chart of 1941; town ours
+hun_b20	20. gyalogdandár	Eger	corps from Niehorster's chart of 1941; town ours
+hun_b21	21. gyalogdandár	Losonc	corps from Niehorster's chart of 1941; town ours
+hun_b22	22. gyalogdandár	Rozsnyó	corps from Niehorster's chart of 1941; town ours
+hun_b23	23. gyalogdandár	Kassa	corps from Niehorster's chart of 1941; town ours
+hun_b24	24. gyalogdandár	Ungvár	corps from Niehorster's chart of 1941; town ours
+hun_mt1	1. hegyidandár	Huszt	Carpathian border
+hun_bg8	8. határvadász dandár	Munkács	Carpathian border
+hun_m1	1. gépkocsizó dandár	Budapest	
+hun_m2	2. gépkocsizó dandár	Munkács	
+hun_k1	1. lovasdandár	Budapest	
+hun_k2	2. lovasdandár	Nyíregyháza	
+yug_gs	Glavni đeneralštab	Belgrade	
+yug_a1	1. armijska oblast	Novi Sad	
+yug_a2	2. armijska oblast	Sarajevo	
+yug_a3	3. armijska oblast	Skoplje	
+yug_a4	4. armijska oblast	Zagreb	
+yug_a5	5. armijska oblast	Niš	
+yug_d7	7. pešadijska divizija „Potiska“	Bačka Topola	peace strength; town from the chart of April 1941
+yug_d3	3. pešadijska divizija „Dunavska“	Belgrade	peace strength; town from the chart of April 1941
+yug_d10	10. pešadijska divizija „Bosanska“	Sarajevo	peace strength; town from the chart of April 1941
+yug_d17	17. pešadijska divizija „Vrbaska“	Banja Luka	peace strength; town from the chart of April 1941
+yug_d30	30. pešadijska divizija „Osječka“	Osijek	peace strength; town from the chart of April 1941
+yug_d13	13. pešadijska divizija „Hercegovačka“	Mostar	peace strength; town from the chart of April 1941
+yug_d15	15. pešadijska divizija „Zetska“	Cetinje	peace strength; town from the chart of April 1941
+yug_d25	25. pešadijska divizija „Vardarska“	Bitolj	peace strength; town from the chart of April 1941
+yug_d31	31. pešadijska divizija „Kosovska“	Peć	peace strength; town from the chart of April 1941
+yug_d22	22. pešadijska divizija „Ibarska“	Kosovska Mitrovica	peace strength; town from the chart of April 1941
+yug_d27	27. pešadijska divizija „Savska“	Zagreb	peace strength; town from the chart of April 1941
+yug_d40	40. pešadijska divizija „Slavonska“	Bjelovar	peace strength; town from the chart of April 1941
+yug_d42	42. pešadijska divizija „Murska“	Varaždin	peace strength; town ours
+yug_d32	32. pešadijska divizija „Triglavska“	Ljubljana	peace strength; town from the chart of April 1941
+yug_d38	38. pešadijska divizija „Dravska“	Maribor	peace strength; town ours
+yug_d8	8. pešadijska divizija „Krajinska“	Boljevac	peace strength; town from the chart of April 1941
+yug_d9	9. pešadijska divizija „Timočka“	Zaječar	peace strength; town from the chart of April 1941
+yug_d34	34. pešadijska divizija „Toplička“	Niš	peace strength; town from the chart of April 1941
+yug_d50	50. pešadijska divizija „Drinska“	Valjevo	peace strength; town from the chart of April 1941
+yug_d49	49. pešadijska divizija „Sremska“	Ruma	raised on mobilisation
+yug_k1	1. konjička divizija	Zagreb	
+yug_k2	2. konjička divizija	Niš	
+yug_k3	3. konjička divizija	Subotica	
+bul_gs	Щаб на войската	Sofia	
+bul_a1	1-ва армия	Sofia	
+bul_a2	2-ра армия	Plovdiv	
+bul_a3	3-та армия	Varna	
+bul_a4	4-та армия	Pleven	
+bul_d1	1-ва пехотна софийска дивизия	Sofia	peace strength
+bul_d2	2-ра пехотна тракийска дивизия	Plovdiv	peace strength
+bul_d3	3-та пехотна балканска дивизия	Sliven	peace strength
+bul_d4	4-та пехотна преславска дивизия	Shumen	peace strength
+bul_d5	5-та пехотна дунавска дивизия	Ruse	peace strength
+bul_d6	6-та пехотна бдинска дивизия	Vratsa	peace strength
+bul_d7	7-ма пехотна рилска дивизия	Dupnitsa	peace strength
+bul_d8	8-ма пехотна тунджанска дивизия	Stara Zagora	peace strength
+bul_d9	9-та пехотна плевенска дивизия	Pleven	peace strength
+bul_d10	10-та пехотна родопска дивизия	Haskovo	peace strength
+bul_k1	1-ва бърза дивизия	Sofia	
+bul_k2	2-ра бърза дивизия	Yambol	
+gre_gs	Γενικό Επιτελείο Στρατού	Athens	
+gre_ca	Α΄ Σώμα Στρατού	Athens	
+gre_cb	Β΄ Σώμα Στρατού	Larisa	
+gre_cc	Γ΄ Σώμα Στρατού	Salonika	
+gre_cd	Δ΄ Σώμα Στρατού	Kavala	
+gre_ce	Ε΄ Σώμα Στρατού	Alexandroupoli	
+gre_d1	Ι Μεραρχία	Larisa	peace strength; corps from the chart of August 1940
+gre_d2	ΙΙ Μεραρχία	Athens	peace strength; corps from the chart of August 1940
+gre_d3	ΙΙΙ Μεραρχία	Patra	peace strength; corps from the chart of August 1940
+gre_d4	IV Μεραρχία	Nafplio	peace strength; corps from the chart of August 1940
+gre_d5	V Μεραρχία (Κρητών)	Chania	peace strength
+gre_d6	VI Μεραρχία	Serres	peace strength; corps from the chart of August 1940
+gre_d7	VII Μεραρχία	Drama	peace strength; corps from the chart of August 1940
+gre_d8	VIII Μεραρχία	Ioannina	covers Epirus
+gre_d9	IX Μεραρχία	Kozani	peace strength; corps from the chart of August 1940
+gre_d10	X Μεραρχία	Veroia	peace strength; corps from the chart of August 1940
+gre_d11	XI Μεραρχία	Salonika	peace strength; corps from the chart of August 1940
+gre_d12	XII Μεραρχία	Komotini	peace strength; corps from the chart of August 1940
+gre_d13	XIII Μεραρχία	Didymoteicho	peace strength; corps from the chart of August 1940
+gre_d14	XIV Μεραρχία	Xanthi	peace strength; corps from the chart of August 1940
+gre_k1	Μεραρχία Ιππικού	Salonika	
+tur_gs	Genelkurmay Başkanlığı	Ankara	
+tur_a1	1. Ordu	İstanbul	
+tur_a2	2. Ordu	Balıkesir	
+tur_a3	3. Ordu	Erzincan	
+tur_d1	1. Tümen	Çorlu	place of its corps in the chart of 1941
+tur_d61	61. Tümen	Tekirdağ	place ours, near its corps of 1941
+tur_d8	8. Tümen	Çatalca	place of its corps in the chart of 1941
+tur_d22	22. Tümen	Silivri	place ours, near its corps of 1941
+tur_d28	28. Tümen	Babaeski	place ours, near its corps of 1941
+tur_d23	23. Tümen	Lüleburgaz	place ours, near its corps of 1941
+tur_d24	24. Tümen	Keşan	place ours, near its corps of 1941
+tur_d33	33. Tümen	Edirne	place ours, near its corps of 1941
+tur_d11	11. Tümen	İstanbul	İstanbul command in the chart of 1941
+tur_d16	16. Tümen	Çanakkale	place of its corps in the chart of 1941
+tur_d57	57. Tümen	Ezine	place ours, near its corps of 1941
+tur_d4	4. Tümen	Gelibolu	place of its corps in the chart of 1941
+tur_d5	5. Tümen	Bursa	place of its corps in the chart of 1941
+tur_d6	6. Tümen	Bandırma	place ours, near its corps of 1941
+tur_d25	25. Tümen	Balıkesir	place ours, near its corps of 1941
+tur_d63	63. Tümen	İzmir	place of its corps in the chart of 1941
+tur_d70	70. Tümen	Aydın	place ours, near its corps of 1941
+tur_d7	7. Tümen	İzmit	place of its corps in the chart of 1941
+tur_d17	17. Tümen	Eskişehir	place ours
+tur_d41	41. Tümen	Konya	place ours
+tur_d20	20. Tümen	Kahramanmaraş	place of its corps in the chart of 1941
+tur_d39	39. Tümen	Gaziantep	place ours, near its corps of 1941
+tur_d2	2. Tümen	Diyarbakır	place of its corps in the chart of 1941
+tur_d10	10. Tümen	Elazığ	place ours, near its corps of 1941
+tur_d12	12. Tümen	Merzifon	place of its corps in the chart of 1941
+tur_d15	15. Tümen	Samsun	place ours, near its corps of 1941
+tur_d3	3. Tümen	Sarıkamış	place of its corps in the chart of 1941
+tur_d9	9. Tümen	Erzurum	place ours, near its corps of 1941
+tur_d29	29. Tümen	Ağrı	place ours, near its corps of 1941
+tur_d48	48. Tümen	Kars	place of its corps in the chart of 1941
+tur_k1	1. Süvari Tümeni	Ağrı	
+tur_k2	2. Süvari Tümeni	Kırklareli	
+tur_k14	14. Süvari Tümeni	Şanlıurfa	
+fin_hq	Puolustusneuvosto	Helsinki	
+fin_ka	Kannaksen armeija	Viipuri	
+fin_c2	II armeijakunta	Viipuri	
+fin_c3	III armeijakunta	Käkisalmi	
+fin_c4	IV armeijakunta	Sortavala	
+fin_d4	4. divisioona	Viipuri	exists from the October call-up; place is its sector of November
+fin_d5	5. divisioona	Kämärä	exists from the October call-up; place is its sector of November
+fin_d11	11. divisioona	Muolaa	exists from the October call-up; place is its sector of November
+fin_d8	8. divisioona	Räisälä	exists from the October call-up; place is its sector of November
+fin_d10	10. divisioona	Metsäpirtti	exists from the October call-up; later the 7th Division
+fin_d12	12. divisioona	Loimola	exists from the October call-up; place is its sector of November
+fin_d13	13. divisioona	Impilahti	exists from the October call-up; place is its sector of November
+fin_d6	6. divisioona	Luumäki	high command reserve; later the 3rd Division
+fin_d9	9. divisioona	Oulu	high command reserve
+fin_kv	Ratsuväkiprikaati	Lappeenranta	stands ready in peace
+fin_ck	Kannaksen suojajoukot	Kivennapa	frontier guard and bicycle battalions, ready in peace
+fin_nf	Pohjois-Suomen ryhmä	Kajaani	frontier and Civil Guard battalions
+fin_lp	Lapin ryhmä	Rovaniemi	frontier and Civil Guard battalions
+est_hq	Eesti sõjavägi	Tallinn	
+est_d1	1. diviis	Rakvere	peace strength
+est_d2	2. diviis	Tartu	peace strength
+est_d3	3. diviis	Tallinn	peace strength
+lat_hq	Latvijas armija	Riga	
+lat_d1	1. Kurzemes divīzija	Liepāja	peace strength
+lat_d2	2. Vidzemes divīzija	Riga	peace strength
+lat_d3	3. Latgales divīzija	Rēzekne	peace strength
+lat_d4	4. Zemgales divīzija	Daugavpils	peace strength
+lat_bt	Tehniskā divīzija	Riga	tanks, cavalry and air defence
+lit_hq	Lietuvos kariuomenė	Kaunas	
+lit_d1	1-oji pėstininkų divizija	Panevėžys	peace strength; partial mobilisation on 17 September
+lit_d2	2-oji pėstininkų divizija	Kaunas	peace strength; partial mobilisation on 17 September
+lit_d3	3-ioji pėstininkų divizija	Marijampolė	peace strength; partial mobilisation on 17 September
+lit_bk	Kavalerijos brigada	Kaunas	
+bel_hq	Grand Quartier Général	Brussels	
+bel_c1	Ier Corps d'armée	Tongeren	
+bel_c2	IIe Corps d'armée	Antwerpen	
+bel_c3	IIIe Corps d'armée	Liège	
+bel_cc	Corps de cavalerie	Brussels	
+bel_d1	1re Division d'infanterie	Gent	active division, garrison
+bel_d2	2e Division d'infanterie	Antwerpen	active division, garrison
+bel_d3	3e Division d'infanterie	Liège	active division, garrison
+bel_d4	4e Division d'infanterie	Hasselt	active division
+bel_d5	5e Division d'infanterie	Mons	active division, garrison
+bel_d6	6e Division d'infanterie	Brussels	active division, garrison
+bel_d7	7e Division d'infanterie	Maaseik	first reserve
+bel_d8	8e Division d'infanterie	Namur	first reserve
+bel_d9	9e Division d'infanterie	Leuven	first reserve
+bel_d10	10e Division d'infanterie	Charleroi	first reserve
+bel_d11	11e Division d'infanterie	Turnhout	first reserve
+bel_d12	12e Division d'infanterie	Mechelen	first reserve
+bel_d13	13e Division d'infanterie	Brugge	second reserve
+bel_d14	14e Division d'infanterie	Genk	second reserve
+bel_d15	15e Division d'infanterie	Kortrijk	second reserve
+bel_d16	16e Division d'infanterie	Aalst	second reserve
+bel_d17	17e Division d'infanterie	Herentals	second reserve
+bel_d18	18e Division d'infanterie	Sint-Truiden	second reserve
+bel_ca1	1re Division de Chasseurs ardennais	Arlon	
+bel_ca2	2e Division de Chasseurs ardennais	Vielsalm	
+bel_k1	1re Division de cavalerie	Brussels	
+bel_k2	2e Division de cavalerie	Namur	
+ned_hq	Veldleger	Zeist	
+ned_c1	Ie Legerkorps	Den Haag	
+ned_c2	IIe Legerkorps	Ede	
+ned_c3	IIIe Legerkorps	Tilburg	
+ned_c4	IVe Legerkorps	Amersfoort	
+ned_d1	1e Divisie	Den Haag	mobilised from 28 August
+ned_d3	3e Divisie	Leiden	mobilised from 28 August
+ned_d2	2e Divisie	Veenendaal	mobilised from 28 August; Grebbe line
+ned_d4	4e Divisie	Rhenen	mobilised from 28 August; Grebbe line
+ned_d5	5e Divisie	Eindhoven	mobilised from 28 August; Brabant
+ned_d6	6e Divisie	's-Hertogenbosch	mobilised from 28 August; Brabant
+ned_d7	7e Divisie	Amersfoort	mobilised from 28 August; Grebbe line
+ned_d8	8e Divisie	Hilversum	mobilised from 28 August
+ned_ld	Lichte Divisie	Helmond	
+ned_ba	Brigade A	Arnhem	between Rhine and Waal
+ned_bb	Brigade B	Wijchen	between Maas and Waal
+ned_bg	Brigade G	Zwolle	IJssel line
+lux_hq	Force armée	Luxembourg	
+lux_cv	Compagnie des volontaires	Luxembourg	barracks army of some 400 men
+den_hq	Hæren	Copenhagen	
+den_ds	Sjællandske Division	Copenhagen	partial call-up on 1 September, soon sent home again
+den_dj	Jyske Division	Viborg	partial call-up on 1 September, soon sent home again
+nor_hq	Hæren	Oslo	
+nor_d1	1. divisjon	Halden	exists only on mobilisation; a small neutrality guard in 1939
+nor_d2	2. divisjon	Hamar	exists only on mobilisation; a small neutrality guard in 1939
+nor_d3	3. divisjon	Kristiansand	exists only on mobilisation; a small neutrality guard in 1939
+nor_d4	4. divisjon	Bergen	exists only on mobilisation; a small neutrality guard in 1939
+nor_d5	5. divisjon	Trondheim	exists only on mobilisation; a small neutrality guard in 1939
+nor_d6	6. divisjon	Harstad	neutrality guard in the north from the autumn, larger during the Winter War
+nor_fb	Øst-Finnmark bataljoner	Kirkenes	
+swe_hq	Armén	Stockholm	
+swe_d1	I. arméfördelningen	Kristianstad	peace strength, partial readiness from 1 September
+swe_d2	II. arméfördelningen	Östersund	peace strength
+swe_d3	III. arméfördelningen	Skövde	peace strength
+swe_d4	IV. arméfördelningen	Stockholm	peace strength
+swe_d5	Övre Norrlands trupper	Boden	peace strength; two corps moved up in December for the Winter War
+swe_k1	1. kavalleribrigaden	Helsingborg	
+swe_go	Gotlands trupper	Visby	partly mobilised in September
+sui_hq	Armeekommando	Bern	
+sui_c1	1. Armeekorps	Lausanne	
+sui_c2	2. Armeekorps	Olten	
+sui_c3	3. Armeekorps	Winterthur	
+sui_d1	1re Division	Lausanne	general mobilisation on 2 September
+sui_d2	2e Division	Neuchâtel	general mobilisation on 2 September
+sui_d3	3. Division	Bern	general mobilisation on 2 September
+sui_d4	4. Division	Solothurn	general mobilisation on 2 September
+sui_d5	5. Division	Aarau	general mobilisation on 2 September
+sui_d9	9a Divisione	Bellinzona	general mobilisation on 2 September; Gotthard
+sui_d6	6. Division	Zürich	general mobilisation on 2 September
+sui_d7	7. Division	Sankt Gallen	general mobilisation on 2 September
+sui_d8	8. Division	Luzern	general mobilisation on 2 September
+sui_m10	Brigade de montagne 10	Martigny-Ville	lower Valais
+sui_m11	Gebirgsbrigade 11	Brig	Simplon
+sui_m12	Gebirgsbrigade 12	Chur	Grisons
+sui_l1	Brigade légère 1	Yverdon	
+sui_l2	Leichte Brigade 2	Liestal	
+sui_l3	Leichte Brigade 3	Frauenfeld	
+esp_hq	Ministerio del Ejército	Madrid	
+esp_c1	I Cuerpo de Ejército	Madrid	
+esp_c2	II Cuerpo de Ejército	Sevilla	
+esp_c3	III Cuerpo de Ejército	Valencia	
+esp_c4	IV Cuerpo de Ejército	Barcelona	
+esp_c5	V Cuerpo de Ejército	Zaragoza	
+esp_c6	VI Cuerpo de Ejército	Burgos	
+esp_c7	VII Cuerpo de Ejército	Valladolid	
+esp_c8	VIII Cuerpo de Ejército	La Coruña	
+esp_d11	División 11	Madrid	exhausted by the civil war; reorganised in September 1939
+esp_d12	División 12	Badajoz	exhausted by the civil war; reorganised in September 1939
+esp_d13	División 13	Toledo	exhausted by the civil war; reorganised in September 1939
+esp_d21	División 21	Sevilla	exhausted by the civil war; reorganised in September 1939
+esp_d22	División 22	Algeciras	opposite Gibraltar
+esp_d23	División 23	Granada	exhausted by the civil war; reorganised in September 1939
+esp_d31	División 31	Valencia	exhausted by the civil war; reorganised in September 1939
+esp_d32	División 32	Alicante	exhausted by the civil war; reorganised in September 1939
+esp_d41	División 41	Barcelona	exhausted by the civil war; reorganised in September 1939
+esp_d42	División 42	Girona	exhausted by the civil war; reorganised in September 1939
+esp_d43	División 43	Lleida	exhausted by the civil war; reorganised in September 1939
+esp_d51	División 51	Zaragoza	exhausted by the civil war; reorganised in September 1939
+esp_d52	División 52	Huesca	exhausted by the civil war; reorganised in September 1939
+esp_d61	División 61	Burgos	exhausted by the civil war; reorganised in September 1939
+esp_d62	División 62	Pamplona	exhausted by the civil war; reorganised in September 1939
+esp_d71	División 71	Valladolid	exhausted by the civil war; reorganised in September 1939
+esp_d72	División 72	Oviedo	exhausted by the civil war; reorganised in September 1939
+esp_d81	División 81	Lugo	exhausted by the civil war; reorganised in September 1939
+esp_d82	División 82	Vigo	exhausted by the civil war; reorganised in September 1939
+esp_k1	División de Caballería	Alcalá de Henares	
+esp_bal	Cuerpo de Ejército de Baleares	Palma	
+por_hq	Exército Português	Lisboa	
+por_r0	Governo Militar de Lisboa	Lisboa	peace garrison, a division on mobilisation
+por_r1	1.ª Região Militar	Porto	peace garrison, a division on mobilisation
+por_r2	2.ª Região Militar	Coimbra	peace garrison, a division on mobilisation
+por_r3	3.ª Região Militar	Tomar	peace garrison, a division on mobilisation
+por_r4	4.ª Região Militar	Évora	peace garrison, a division on mobilisation

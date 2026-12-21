@@ -1,0 +1,86 @@
+# The other powers, as a calendar of arrivals. what: men, tanks, aircraft, guns (pieces), shells (tonnes): a rate a month that holds until the next line; division:TYPE: whole divisions on that day, beyond those of data/oob.
+# The campaign multiplies the rates by the share of its country and industry a nation still holds.
+nation	date	what	amount	source	confidence	note
+# Poland: what the factories made in August 1939 had no time to reach the front; the numbers are ours
+Poland	1939-09-01	men	60000	ours	low	Reservists still arriving in the first weeks; ends when the depots are lost
+Poland	1939-09-01	tanks	10	ours	low	
+Poland	1939-09-01	aircraft	30	ours	low	
+Poland	1939-09-01	guns	60	ours	low	
+Poland	1939-09-01	shells	3000	ours	low	Tonnes
+Poland	1939-10-06	men	0	ours	medium	The last units surrendered at Kock
+Poland	1939-10-06	tanks	0	ours	medium	
+Poland	1939-10-06	aircraft	0	ours	medium	
+Poland	1939-10-06	guns	0	ours	medium	
+Poland	1939-10-06	shells	0	ours	medium	
+# France: 98 divisions mobilised in September 1939 are in data/oob; these came after. 117 by May 1940
+France	1939-09-01	men	45000	ours	low	
+France	1939-09-01	tanks	111	WP_FRAFV	medium	445 taken over from September to December 1939
+France	1940-01-01	tanks	235	WP_FRAFV	medium	1,245 taken over from January to the middle of June 1940
+France	1939-09-01	aircraft	264	WP_AIR	medium	3,163 in 1939
+France	1940-01-01	aircraft	370	WP_AIR	medium	2,113 in 1940 to June
+France	1939-09-01	guns	180	ours	low	
+France	1939-09-01	shells	18000	ours	low	Tonnes
+France	1940-03-01	shells	30000	ours	low	
+France	1939-10-20	division:infantry	3	WP_BOF	medium	19 more divisions by May 1940 in the source; the four Divisions cuirassées are named there; dates and the rest are ours
+France	1939-12-01	division:infantry	3	WP_BOF	medium	
+France	1940-01-16	division:armoured	2	WP_BOF	medium	
+France	1940-02-01	division:cavalry_armoured	1	WP_BOF	medium	
+France	1940-02-15	division:infantry	4	WP_BOF	medium	
+France	1940-03-20	division:armoured	1	WP_BOF	medium	
+France	1940-04-10	division:infantry	4	WP_BOF	medium	
+France	1940-05-15	division:armoured	1	WP_BOF	medium	
+France	1940-06-25	men	0	WP_BOF	high	Armistice
+France	1940-06-25	tanks	0	WP_BOF	high	
+France	1940-06-25	aircraft	0	WP_BOF	high	
+France	1940-06-25	guns	0	WP_BOF	high	
+France	1940-06-25	shells	0	WP_BOF	high	
+# Britain: divisions arriving in France, then at home. The first four are in data/oob if it has them on the map on 1 September
+United Kingdom	1939-09-01	men	60000	ours	low	
+United Kingdom	1940-06-01	men	95000	ours	low	
+United Kingdom	1939-09-01	aircraft	662	WP_AIR	medium	7,940 in 1939
+United Kingdom	1940-01-01	aircraft	1254	WP_AIR	medium	15,049 in 1940
+United Kingdom	1941-01-01	aircraft	1674	WP_AIR	medium	20,094 in 1941
+United Kingdom	1942-01-01	aircraft	1973	WP_AIR	medium	23,672 in 1942
+United Kingdom	1939-09-01	tanks	70	ours	low	Yearly totals not found in a source we could open
+United Kingdom	1940-06-01	tanks	150	ours	low	
+United Kingdom	1941-01-01	tanks	400	ours	low	
+United Kingdom	1942-01-01	tanks	720	ours	low	
+United Kingdom	1939-09-01	guns	60	ours	low	
+United Kingdom	1940-06-01	guns	250	ours	low	
+United Kingdom	1941-01-01	guns	700	ours	low	
+United Kingdom	1939-09-01	shells	9000	ours	low	Tonnes
+United Kingdom	1940-06-01	shells	30000	ours	low	
+United Kingdom	1939-10-03	division:infantry	2	WP_BEF	high	1st and 2nd take over a sector in France
+United Kingdom	1939-10-12	division:infantry	2	WP_BEF	high	3rd and 4th
+United Kingdom	1939-12-20	division:infantry	1	WP_BEF	medium	5th, in December
+United Kingdom	1940-01-20	division:infantry	2	WP_BEF	low	Territorial divisions: 13 divisions at most in May; dates ours
+United Kingdom	1940-02-20	division:infantry	1	WP_BEF	low	
+United Kingdom	1940-04-15	division:infantry	2	WP_BEF	low	
+United Kingdom	1940-04-25	division:infantry	3	WP_BEF	low	Half-trained, for labour
+United Kingdom	1940-05-20	division:armoured	1	WP_BEF	medium	1st Armoured, south of the Somme
+# Soviet Union: 303 divisions in June 1941
+Soviet Union	1939-09-01	men	110000	WP_RED	low	From about 1.3 million in 1937 to about 5 million in June 1941; the spread is ours
+Soviet Union	1939-09-01	tanks	245	ours	low	
+Soviet Union	1940-01-01	tanks	233	HARRISON	high	2,800 in 1940
+Soviet Union	1941-01-01	tanks	280	HARRISON	medium	6,600 in 1941, most in the second half
+Soviet Union	1941-07-01	tanks	820	HARRISON	medium	
+Soviet Union	1942-01-01	tanks	2058	HARRISON	high	24,700 in 1942
+Soviet Union	1939-09-01	aircraft	865	WP_AIR	medium	10,382 in 1939
+Soviet Union	1940-01-01	aircraft	880	WP_AIR	medium	10,565 in 1940
+Soviet Union	1941-01-01	aircraft	1000	WP_AIR	medium	15,735 in 1941, more in the second half
+Soviet Union	1941-07-01	aircraft	1620	WP_AIR	medium	
+Soviet Union	1942-01-01	aircraft	2120	WP_AIR	medium	25,436 in 1942
+Soviet Union	1939-09-01	guns	1200	HARRISON	low	
+Soviet Union	1940-01-01	guns	1250	HARRISON	high	15,000 in 1940
+Soviet Union	1941-07-01	guns	4700	HARRISON	medium	41,000 in 1941
+Soviet Union	1942-01-01	guns	10700	HARRISON	high	128,000 in 1942
+Soviet Union	1939-09-01	shells	45000	ours	low	Tonnes
+Soviet Union	1939-09-20	division:infantry	30	WP_RED	low	Mobilised in September 1939; 98 rifle and mountain divisions early that year, 161 planned in May 1940. Dates and steps ours
+Soviet Union	1940-01-15	division:infantry	20	WP_RED	low	
+Soviet Union	1940-04-15	division:infantry	13	WP_RED	low	
+Soviet Union	1940-07-20	division:armoured	18	WP_RED	low	Eight mechanised corps of two tank divisions and one motorised, and two tank divisions more, from 6 July 1940
+Soviet Union	1940-07-20	division:motorised	8	WP_RED	low	
+Soviet Union	1940-10-15	division:infantry	12	WP_RED	low	
+Soviet Union	1941-03-15	division:infantry	23	WP_RED	low	To about 196 rifle divisions
+Soviet Union	1941-03-20	division:armoured	43	WP_RED	low	Twenty more mechanised corps, begun in spring 1941 and far from complete in June
+Soviet Union	1941-03-20	division:motorised	23	WP_RED	low	

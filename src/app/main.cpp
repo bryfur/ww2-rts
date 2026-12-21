@@ -295,6 +295,7 @@ int App::run(const Options& o) {
     labels_.init(world_);
     targets();
     if (o.battle && !game_.startMokra(world_)) fprintf(stderr, "no battle: the map has no railway at Mokra\n");
+    layers_.push_back(app::makeEconomy());
     layers_.push_back(app::makeUi()), layers_.push_back(app::makeUnits()), layers_.push_back(app::makeSound()), layers_.push_back(app::makeCampaign());
     { app::View v = view(0); for (auto& l : layers_) l->init(v, game_); }
     if (o.advance > 0) { game_.paused = false; for (int i = 0; i < int(o.advance * 4); ++i) game_.advance(0.25 / game_.speed); game_.paused = true; }

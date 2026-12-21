@@ -291,7 +291,7 @@ void Battle::suffer() {
         else if (c.state == State::Stalled) { if (c.cohesion > stall + 40 && c.suppression < 350) c.state = State::Ready; }
         else c.state = State::Ready;
         if (c.state != was && (c.state == State::Routed || c.state == State::Gone))
-            say(c.name + (c.state == State::Gone ? " is finished as a unit" : " breaks and runs"));
+            say(c.name + (c.state == State::Gone ? " is finished as a unit" : " breaks and runs"), c.battalion, int(i));
         if (c.state != was && (c.state == State::Withdrawing || c.state == State::Routed) && was != State::Routed && c.battalion >= 0) {
             Battalion& b = battalions[size_t(c.battalion)];
             order(int(i), Order::FallBack, b.rallyX, b.rallyY, 0);

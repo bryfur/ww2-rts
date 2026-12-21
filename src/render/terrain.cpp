@@ -477,8 +477,8 @@ void Terrain::draw(const std::function<void()>& more) {
     stats.things = 0;
     drawThings(thing_, frame.reach13);
     drawGround(ground_, -1);
-    if (more) more();
     bind(sky_, thingLayout_);
     vkCmdPushConstants(gpu_->cmd, thingLayout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, 8, &frameAddress);
     vkCmdDraw(gpu_->cmd, 3, 1, 0, 0);
+    if (more) more();                                                   // after the sky, so that smoke can stand against it
 }

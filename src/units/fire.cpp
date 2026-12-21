@@ -103,13 +103,18 @@ void Fire::company(app::Game& g, Field& field, const Moment& m, int i) {
         bool moving;
         field.at(i, k, m.f, size, x, y, yaw, moving);
         if (dusty && moving && seen) {                          // hangs over the road where it was raised
-            const float gone = hypotf(o.x1 - o.x0, o.y1 - o.y0) * std::clamp((m.f - o.t0) / o.dt, 0.0f, 1.0f), gap = (vehicle ? 3.0f : 3.4f) * size, whole = std::max(1.0f, std::round(hypotf(o.x1 - o.x0, o.y1 - o.y0) / gap));
-            const float phase = gone / hypotf(o.x1 - o.x0, o.y1 - o.y0) * whole;
+            const float far = hypotf(o.x1 + o.ox1 - o.x0 - o.ox0, o.y1 + o.oy1 - o.y0 - o.oy0), gone = far * std::clamp((m.f - o.t0) / o.dt, 0.0f, 1.0f), gap = (vehicle ? 3.0f : 3.4f) * size;
+            const double phase = double(o.gone + gone) / gap, whole = std::floor(phase);
             const int n = vehicle ? 10 : it.role == Item::Transport ? 9 : 6;
+            float sx, sy, sh, qx, qy, qh;
+            bool go;
+            field.at(i, k, o.t0, size, sx, sy, sh, go);
             for (int q = 0; q < n; ++q) {
-                const float back = (float(q) + phase - std::floor(phase)) * gap + 1.5f * size, u = back / (float(n) * gap);
-                const uint32_t p = hashOf(h, uint32_t(int(std::floor(phase)) - q + 1000), uint32_t(field.tick));
-                Vec3 e = from(m, x - std::cos(yaw) * back, y - std::sin(yaw) * back, 0);
+                const float back = float(double(q) + phase - whole) * gap + (it.role == Item::Mount ? 1.8f : 3.2f) * size, u = std::min(1.0f, back / (float(n) * gap + 3.2f * size));
+                const uint32_t p = hashOf(h, uint32_t(int(whole) - q + 1000));
+                if (back < gone) field.at(i, k, o.t0 + o.dt * (gone - back) / far, size, qx, qy, qh, go);
+                else qx = sx - std::cos(o.h0) * (back - gone), qy = sy - std::sin(o.h0) * (back - gone);          // from the minute before
+                Vec3 e = from(m, qx, qy, 0);
                 e.x += kWind.x * u * 4 * size + (chance(p) - 0.5f) * size, e.y += kWind.y * u * 4 * size + (chance(hashOf(p, 2)) - 0.5f) * size, e.z += (0.5f + 2.2f * u) * size;
                 puff(e, (1.2f + 2.6f * u) * size, 0.80f, 0.72f, 0.55f, 0.24f * (1 - u) * ramp(0, 0.15f, u), p);
             }

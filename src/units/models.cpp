@@ -16,7 +16,7 @@ Vec3 mix(Vec3 a, Vec3 b, float k) { return a * (1 - k) + b * k; }
 const Vec3 fieldGrey{0.38f, 0.40f, 0.34f}, stoneGrey{0.42f, 0.43f, 0.43f}, steelHelmet{0.27f, 0.29f, 0.26f}, leather{0.15f, 0.12f, 0.10f};
 const Vec3 khaki{0.48f, 0.42f, 0.27f}, khakiDark{0.40f, 0.35f, 0.23f}, polishHelmet{0.35f, 0.33f, 0.21f}, brownBelt{0.31f, 0.21f, 0.14f};
 const Vec3 skin{0.82f, 0.62f, 0.49f}, wood{0.42f, 0.28f, 0.17f}, gunmetal{0.19f, 0.20f, 0.21f}, canvas{0.52f, 0.50f, 0.40f};
-const Vec3 panzer{0.33f, 0.35f, 0.37f}, panzerBrown{0.35f, 0.29f, 0.25f}, track{0.20f, 0.19f, 0.18f}, rubber{0.14f, 0.14f, 0.14f}, white{0.93f, 0.93f, 0.90f};
+const Vec3 panzer{0.33f, 0.35f, 0.37f}, panzerBrown{0.35f, 0.29f, 0.25f}, track{0.33f, 0.31f, 0.29f}, rubber{0.17f, 0.17f, 0.17f}, white{0.93f, 0.93f, 0.90f};
 const Vec3 olive{0.35f, 0.38f, 0.23f}, sand{0.68f, 0.60f, 0.40f}, darkBrown{0.35f, 0.25f, 0.18f}, earth{0.40f, 0.33f, 0.24f};
 
 struct Builder {
@@ -95,11 +95,13 @@ struct Builder {
             tri(p(s, 0.78f, h * flat), p(t, 0.78f, h * flat), c + Vec3{0, 0, h}, col, c);
         }
     }
-    void cross_(float x, float y, float z, float s, bool side) {                    // the plain white cross of September 1939
+    void cross_(float x, float y, float z, float s, bool side, float lean = 0) {   // on a wall leaning in by so much a metre
+                           // the plain white cross of September 1939
         const float w = s * 0.17f;
         auto q = [&](float a0, float a1, float b0, float b1) {
-            if (side) quad({x + a0, y, z + b0}, {x + a1, y, z + b0}, {x + a1, y, z + b1}, {x + a0, y, z + b1}, white, {x, 0, z});
-            else quad({x, y + a0, z + b0}, {x, y + a1, z + b0}, {x, y + a1, z + b1}, {x, y + a0, z + b1}, white, {0, y, z});
+            const float in = (side ? y : x) < 0 ? lean : -lean;
+            if (side) quad({x + a0, y + in * b0, z + b0}, {x + a1, y + in * b0, z + b0}, {x + a1, y + in * b1, z + b1}, {x + a0, y + in * b1, z + b1}, white, {x, 0, z});
+            else quad({x + in * b0, y + a0, z + b0}, {x + in * b0, y + a1, z + b0}, {x + in * b1, y + a1, z + b1}, {x + in * b1, y + a0, z + b1}, white, {0, y, z});
         };
         q(-s / 2, s / 2, -w, w), q(-w, w, -s / 2, s / 2);
     }
@@ -231,10 +233,10 @@ struct Builder {
             block(-0.95f, 1.0f, -0.92f, 0.92f, 0.90f, -0.9f, 0.70f, -0.80f, 0.80f, 1.55f, panzer);
             tube({-0.25f, 0.1f, 1.55f}, {-0.25f, 0.1f, 1.78f}, 0.32f, 0.30f, 8, panzer);
             if (near) tube({-0.9f, -0.85f, 0.95f}, {-0.9f, -0.85f, 2.9f}, 0.02f, 0.01f, 3, gunmetal, false);
-            cross_(-0.1f, 0.90f, 1.2f, 0.42f, true), cross_(-0.1f, -0.90f, 1.2f, 0.42f, true);
+            for (float s : {-1.0f, 1.0f}) cross_(-0.1f, s * 0.88f, 1.2f, 0.42f, true, 0.185f);
         } else {
             block(-0.75f, 1.15f, -0.92f, 0.92f, 0.90f, -0.70f, 0.85f, -0.78f, 0.78f, 1.32f, panzer);
-            cross_(-0.2f, 0.87f, 1.1f, 0.36f, true), cross_(-0.2f, -0.87f, 1.1f, 0.36f, true);
+            for (float s : {-1.0f, 1.0f}) cross_(-0.2f, s * 0.868f, 1.1f, 0.34f, true, 0.333f);
         }
         block(-2.0f, -0.80f, -0.70f, 0.70f, 0.92f, -1.9f, -0.80f, -0.60f, 0.60f, 1.14f, panzer);                           // engine deck
         if (near) {
@@ -246,7 +248,7 @@ struct Builder {
         height = 0.3f;
         block(-0.52f, 0.50f, -0.52f, 0.52f, 0, -0.42f, 0.30f, -0.38f, 0.38f, 0.38f, panzer);
         for (float y : {-0.12f, 0.12f}) tube({0.38f, y, 0.20f}, {0.86f, y, 0.20f}, 0.022f, 0.022f, 4, gunmetal);
-        if (near) box(0.34f, 0.50f, -0.24f, 0.24f, 0.10f, 0.30f, gunmetal), box(-0.28f, 0.10f, -0.22f, 0.22f, 0.38f, 0.42f, panzer), cross_(-0.51f, 0, 0.17f, 0.24f, false);
+        if (near) box(0.34f, 0.50f, -0.24f, 0.24f, 0.10f, 0.30f, gunmetal), box(-0.28f, 0.10f, -0.22f, 0.22f, 0.38f, 0.42f, panzer), cross_(-0.49f, 0, 0.17f, 0.24f, false, 0.263f);
     }
     void panzer2(bool near) {                                   // Ausf. C, 4.81 by 2.22 by 1.99
         height = 1.4f;
@@ -255,14 +257,14 @@ struct Builder {
         for (float s : {-1.0f, 1.0f}) box(-2.3f, 1.9f, s > 0 ? 0.78f : -1.11f, s > 0 ? 1.11f : -0.78f, 0.96f, 1.0f, panzer);
         block(-1.0f, 1.30f, -1.0f, 1.0f, 1.0f, -0.95f, 1.12f, -0.90f, 0.90f, 1.38f, panzer);
         block(-2.25f, -1.0f, -0.85f, 0.85f, 1.0f, -2.1f, -1.0f, -0.75f, 0.75f, 1.24f, panzerBrown);
-        cross_(0.1f, 0.97f, 1.19f, 0.34f, true), cross_(0.1f, -0.97f, 1.19f, 0.34f, true);
+        for (float s : {-1.0f, 1.0f}) cross_(0.1f, s * 0.965f, 1.19f, 0.32f, true, 0.263f);
         if (near) box(-0.9f, 0.6f, 1.0f, 1.10f, 1.02f, 1.12f, wood), box(1.22f, 1.30f, 0.25f, 0.65f, 1.14f, 1.28f, gunmetal), tube({-2.2f, -0.98f, 1.12f}, {-1.3f, -0.98f, 1.12f}, 0.10f, 0.10f, 6, {0.36f, 0.27f, 0.22f});
     }
     void panzer2Turret(bool near) {
         height = 0.4f;
         block(-0.85f, 0.72f, -0.68f, 0.68f, 0, -0.62f, 0.52f, -0.50f, 0.50f, 0.46f, panzer);
         tube({0.55f, -0.10f, 0.25f}, {1.55f, -0.10f, 0.25f}, 0.032f, 0.022f, 5, gunmetal), tube({0.55f, 0.18f, 0.25f}, {0.95f, 0.18f, 0.25f}, 0.02f, 0.02f, 4, gunmetal);
-        if (near) box(0.55f, 0.74f, -0.34f, 0.34f, 0.12f, 0.38f, gunmetal), box(-0.45f, 0.05f, -0.30f, 0.30f, 0.46f, 0.51f, panzer), cross_(-0.79f, 0, 0.21f, 0.28f, false);
+        if (near) box(0.55f, 0.74f, -0.34f, 0.34f, 0.12f, 0.38f, gunmetal), box(-0.45f, 0.05f, -0.30f, 0.30f, 0.46f, 0.51f, panzer), cross_(-0.76f, 0, 0.21f, 0.28f, false, 0.5f);
     }
     void panzer4(bool near) {                                   // Ausf. C, 5.92 by 2.83 by 2.68
         height = 1.8f;
@@ -283,7 +285,7 @@ struct Builder {
         block(-1.0f, 0.95f, -0.86f, 0.86f, 0, -0.85f, 0.72f, -0.66f, 0.66f, 0.62f, panzer);
         tube({0.75f, 0, 0.32f}, {2.15f, 0, 0.32f}, 0.075f, 0.065f, 6, gunmetal);
         tube({-0.62f, 0, 0.62f}, {-0.62f, 0, 0.88f}, 0.32f, 0.30f, 8, panzer);
-        if (near) box(0.72f, 1.02f, -0.36f, 0.36f, 0.12f, 0.52f, panzerBrown), box(-1.25f, -0.92f, -0.5f, 0.5f, 0.08f, 0.44f, panzer), cross_(-0.2f, 0.79f, 0.30f, 0.34f, true), cross_(-0.2f, -0.79f, 0.30f, 0.34f, true);
+        if (near) box(0.72f, 1.02f, -0.36f, 0.36f, 0.12f, 0.52f, panzerBrown), box(-1.25f, -0.92f, -0.5f, 0.5f, 0.08f, 0.44f, panzer), cross_(-0.2f, 0.778f, 0.30f, 0.34f, true, 0.323f), cross_(-0.2f, -0.778f, 0.30f, 0.34f, true, 0.323f);
     }
     void car222(bool near) {                                    // the light armoured car: 4.8 by 1.95 by 1.7
         height = 1.3f;
@@ -293,7 +295,7 @@ struct Builder {
             wheel(x, s * 0.82f, 0.44f, 0.44f, 0.25f, near ? 9 : 6, rubber, panzer);
             if (near) block(x - 0.62f, x + 0.62f, std::min(s * 0.62f, s * 0.98f), std::max(s * 0.62f, s * 0.98f), 0.82f, x - 0.42f, x + 0.42f, std::min(s * 0.62f, s * 0.98f), std::max(s * 0.62f, s * 0.98f), 1.0f, panzerBrown);
         }
-        cross_(-0.2f, 0.80f, 1.16f, 0.32f, true), cross_(-0.2f, -0.80f, 1.16f, 0.32f, true);
+        for (float s : {-1.0f, 1.0f}) cross_(-0.4f, s * 0.736f, 1.16f, 0.32f, true, 0.614f);
     }
     void car222Turret(bool) {
         height = 0.3f;

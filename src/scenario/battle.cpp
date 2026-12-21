@@ -112,7 +112,7 @@ int main(int argc, char** argv) {
             puts("");
         }
         puts("  what did the damage            German men  vehicles  Polish men  vehicles");
-        for (int w = 0; w < 16; ++w) { auto& t = end.tally[w]; if (t.men[0] + t.men[1] + t.machines[0] + t.machines[1] > 0.5) printf("  %-28s %10.0f %9d %11.0f %9d\n", sim::weapons[w].name, t.men[0], t.machines[0], t.men[1], t.machines[1]); }
+        for (int w = 0; w < 15; ++w) { auto& t = end.tally[w]; if (t.men[0] + t.men[1] + t.machines[0] + t.machines[1] > 0.5) printf("  %-28s %10.0f %9d %11.0f %9d\n", sim::weapons[w].name, t.men[0], t.machines[0], t.men[1], t.machines[1]); }
         printf("%s; crossed %d; Polish men %d guns %d; German men %d tanks out %d (wrecked %d)\n", r.held ? "railway held" : "railway LOST", r.crossed, r.polishLost, r.polishGuns, r.germanLost, r.tanksOut, r.tanksWrecked);
         return 0;
     }

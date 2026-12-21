@@ -94,7 +94,9 @@ struct Task {                                                   // one line of a
     int32_t fromX, fromY;                                       // where an attack forms up
     int width;                                                  // metres
     int end;                                                    // give up after this tick
+    bool go = false;                                            // march there, even if it is a reserve or the first line
     int by = -1;                                                // the headquarters that ordered it; -1: a script or the player
+    bool operator==(const Task&) const = default;
 };
 struct Trigger { int32_t x, y; int reach; Task then; bool used = false; };     // enemy this close to a point: do that
 
@@ -111,7 +113,9 @@ struct Battalion {                                              // or a regiment
     int32_t faceX = 0, faceY = 0;                               // towards the enemy
     int hq = -1;                                                // the headquarters above
     int wake = 0;                                               // out of contact: when to look again
-    bool held = false;                                          // the player has taken it over: headquarters plan around it
+    bool held = false;                                          // the player has given it a plan: headquarters plan around it
+    std::vector<Task> coming;                                   // a new plan on its way down, and when it gets here
+    int arrives = -1;
 };
 
 // Shells asked for: high explosive, or smoke to blind whoever stands behind it. Batteries in range see to it.
@@ -194,6 +198,7 @@ struct Company {
     int32_t aimX = 0, aimY = 0;
     bool aimed = false, aimSmoke = false;
     int lost = 0;                                               // men lost in the last minute
+    bool held = false;                                          // under direct orders: its headquarters leaves it alone
     int vehiclesRunning() const { return running[0] + running[1] + running[2]; }
     bool gone() const { return state == State::Gone; }
 };
@@ -201,7 +206,7 @@ struct Company {
 bool armoured(const Company& c);
 bool crewed(const Company& c);                                  // lives by its guns
 
-struct Event { int tick; std::string text; };
+struct Event { int tick; std::string text; int battalion = -1, company = -1; };       // whom it is about
 
 class Battle {
 public:
@@ -226,6 +231,8 @@ public:
     void step();
     uint64_t hash() const;                                      // of everything that matters, whatever the order of companies
     void order(int company, Order o, int32_t xMetres, int32_t yMetres, int delay);
+    void replan(int battalion, std::vector<Task> plan, int delay);      // a whole new plan; what has not changed goes on
+    void release(int battalion) { battalions[size_t(battalion)].held = false; }     // back to its headquarters, plan and all
     float light() const;                                        // 0 night .. 1 day
     int visibility() const;                                     // metres, for mist and haze
     // The battle as this side imagines it: its own troops as they are, the enemy as last seen or guessed. Nothing else.
@@ -280,8 +287,10 @@ private:
     void move(int company, bool contact);
     void command();
     void run(Battalion& b, int index);
+    void lead(Battalion& b, int index);                         // run() with what the player has changed: player.cpp
+    void receive(Battalion& b);
     void train(Company& c);
-    void say(std::string text) { events.push_back({tick, std::move(text)}); }
+    void say(std::string text, int battalion = -1, int company = -1) { events.push_back({tick, std::move(text), battalion, company}); }
     void place(Battalion& b, int32_t x, int32_t y, int width, Order o, int delay, bool twoUp);
     bool effective(const Company& c) const;
     bool known(Side side, int32_t x, int32_t y, int reach) const;

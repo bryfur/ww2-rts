@@ -1,0 +1,473 @@
+// The papers around the map: the clock, the division's order of battle, the report on what is selected, the war diary,
+// the battalion's orders, and the report at the end of the day.
+#include "ui.hpp"
+#include <SDL3/SDL.h>
+
+namespace ui {
+using namespace sim;
+constexpr double kSpeeds[] = {1 / 60.0, 1 / 6.0, 1, 12, 144, 288};
+static const char* const kSpeedNames[] = {"Watch", "Tactical", "Battle", "Campaign", "Fast", "Quiet"};
+static const char* const kMissions[] = {"Hold", "Attack", "Reserve", "Support", "Scout", "Withdraw"};
+constexpr float kWide = 280, kEdge = 12;
+
+static bool vehicles(const Company& c) { return types[c.type].vehicles[0].vehicle >= 0; }
+static float strength(const Company& c) {                       // of what it began the day with
+    if (c.gone()) return 0;
+    if (!vehicles(c)) return float(c.men) / float(std::max<int>(1, c.start));
+    int all = 0;
+    for (auto& k : types[c.type].vehicles) all += k.vehicle >= 0 ? k.count : 0;
+    return float(c.vehiclesRunning()) / float(std::max(1, all));
+}
+
+bool Ui::button(Paint& p, Rect r, const char* word, char key, bool on, std::function<void()> click, uint32_t c) {
+    const float s = p.s, l = std::max(1.0f, s);
+    const bool live = bool(click), hot = live && over(r);
+    const uint32_t ink = live ? c : alpha(kFaint, 0.55f);
+    if (on || hot) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(c, on ? 0.85f : 0.13f));
+    p.t.frame(r.x0, r.y0, r.x1, r.y1, l, alpha(ink, live ? 0.75f : 0.4f));
+    const Text::Style st{13 * s, on ? kPaper : ink, 0, 0.012f, Text::Sign};
+    const float w = p.t.width(word, st), x = (r.x0 + r.x1 - w) / 2, y = (r.y0 + r.y1) / 2 + 4.6f * s;
+    p.t.add(x, y, word, st);
+    std::string_view v = word;
+    for (size_t i = 0; key && i < v.size(); ++i)                // the letter that does the same is underlined
+        if ((v[i] | 32) == (key | 32)) {
+            float a = x + (i ? p.t.width(v.substr(0, i), st) + st.spacing * st.size : 0);
+            p.t.box(a, y + 2 * s, a + p.t.width(v.substr(i, 1), st), y + 2 * s + l, st.colour);
+            break;
+        }
+    hots_.push_back({r, std::move(click), {}});
+    return hot;
+}
+
+void Ui::layout(app::View& v, app::Game& g) {
+    const float s = v.scale, e = kEdge * s, w = kWide * s;
+    int rows = 0;
+    for (auto& b : g.now()->battalions) rows += b.side == g.player;
+    force_ = {e, e, e + w, e + (48 + float(rows) * 24) * s};
+    diary_ = {v.w - e - w, e, v.w - e, e + std::clamp(v.h * 0.37f, 220 * s, 440 * s)};
+}
+
+// Drawn on the map: a round length near 160 units at the middle of the screen.
+void Ui::scaleBar(Paint& p) {
+    const float s = p.s;
+    const double pixels = 1 / p.metresPerPixel();
+    double len = std::pow(10, std::floor(std::log10(160 * s / pixels)));
+    for (double k : {5.0, 2.0}) if (len * k * pixels <= 200 * s) { len *= k; break; }
+    const float bar = float(len * pixels), x = p.v.w - 28 * s - bar, y = p.v.h - 26 * s;
+    p.t.box(x - 1.5f * s, y - 8 * s, x + bar + 1.5f * s, y + 5 * s, alpha(kHalo, 0.85f));
+    p.t.box(x, y, x + bar, y + 3 * s, kInk), p.t.box(x, y - 6 * s, x + 2 * s, y, kInk), p.t.box(x + bar - 2 * s, y - 6 * s, x + bar, y, kInk);
+    p.type(x + bar / 2, y - 13 * s, len >= 1000 ? say("%.0f km", len / 1000) : say("%.0f m", len), 14, kInk, Centre, kHalo);
+}
+
+// ---- The clock ----------------------------------------------------------------------------------------------------
+void Ui::clockSheet(Paint& p, app::Game& g) {
+    const float s = p.s, w = 398 * s, x = std::floor(p.v.w / 2 - w / 2), y = -6 * s, h = 48 * s;
+    const Rect r{x, y, x + w, y + h};
+    p.sheet(r, 1);
+    hots_.push_back({r, {}, [this, &g](int d) { speed(g, d); }});
+    const Rect stop{x + 8 * s, 6 * s, x + 40 * s, 38 * s};
+    if (over(stop)) p.t.box(stop.x0, stop.y0, stop.x1, stop.y1, alpha(kInk, 0.10f));
+    const float cx = (stop.x0 + stop.x1) / 2, cy = (stop.y0 + stop.y1) / 2;
+    if (g.paused) p.t.line(cx - 6 * s, cy, cx + 8 * s, cy, 18 * s, 0, {kRed});
+    else p.t.box(cx - 6 * s, cy - 8 * s, cx - 2 * s, cy + 8 * s, kInk), p.t.box(cx + 2 * s, cy - 8 * s, cx + 6 * s, cy + 8 * s, kInk);
+    hots_.push_back({stop, [&g] { g.paused = !g.paused; }, {}});
+    p.type(x + 50 * s, 31 * s, clock(g.minutes()), 24, kInk);
+    int day = int(g.minutes()) / 1440, date = day < 30 ? day + 1 : day - 29;
+    p.type(x + 128 * s, 28 * s, say("%d %s 1939", date, day < 30 ? "September" : "October"), 14, kFaint);
+    int at = 0;
+    for (int i = 0; i < 6; ++i) if (std::fabs(std::log(g.speed / kSpeeds[i])) < std::fabs(std::log(g.speed / kSpeeds[at]))) at = i;
+    int show = at;
+    for (int i = 0; i < 6; ++i) {                               // six rising notches
+        const Rect n{x + (274 + float(i) * 11) * s, 4 * s, x + (285 + float(i) * 11) * s, 40 * s};
+        if (over(n)) show = i;
+        p.t.box(n.x0 + 2 * s, (28 - 2.6f * float(i)) * s - 5 * s, n.x1 - 2 * s, 29 * s, i <= at ? kInk : alpha(kInk, over(n) ? 0.45f : 0.20f));
+        hots_.push_back({n, [&g, i] { g.speed = kSpeeds[i]; }, [this, &g](int d) { speed(g, d); }});
+    }
+    p.sign(x + 366 * s, 28 * s, kSpeedNames[show], 12, show == at ? kInk : kFaint, Centre);
+}
+
+// ---- Order of battle ----------------------------------------------------------------------------------------------
+void Ui::forceSheet(Paint& p, app::Game& g) {
+    const float s = p.s, l = std::max(1.0f, s);
+    const Rect r = force_;
+    p.sheet(r, 2);
+    hots_.push_back({r, {}, {}});
+    const float x = r.x0 + 12 * s;
+    p.type(x, r.y0 + 26 * s, "4th Panzer Division", 16);
+    p.t.box(x, r.y0 + 34 * s, r.x1 - 12 * s, r.y0 + 34 * s + l, alpha(kInk, 0.6f));
+    float gx = r.x1 - 12 * s;
+    for (int i = 9; i >= 1; --i) {                              // control groups, as tabs
+        std::erase_if(groups_[i], [&](int c) { return g.now()->companies[size_t(c)].gone(); });
+        if (groups_[i].empty()) continue;
+        Rect tab{gx - 14 * s, r.y0 + 12 * s, gx, r.y0 + 29 * s};
+        bool on = groups_[i] == g.selected;
+        p.t.frame(tab.x0, tab.y0, tab.x1, tab.y1, l, alpha(kInk, 0.5f));
+        if (on || over(tab)) p.t.box(tab.x0, tab.y0, tab.x1, tab.y1, alpha(kBlue, on ? 0.35f : 0.15f));
+        p.sign((tab.x0 + tab.x1) / 2, tab.y1 - 4.5f * s, say("%d", i), 12, kInk, Centre);
+        hots_.push_back({tab, [this, &g, i] { select(g, groups_[i], false); }, {}});
+        gx -= 18 * s;
+    }
+    const int open = openBattalion(g);
+    float y = r.y0 + 38 * s;
+    for (int b = 0; b < int(g.now()->battalions.size()); ++b) {
+        const Battalion& n = g.now()->battalions[size_t(b)];
+        if (n.side != g.player) continue;
+        const Rect row{r.x0 + 5 * s, y, r.x1 - 5 * s, y + 24 * s};
+        if (b == open) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash);
+        else if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
+        float share = 0, fine = 0;
+        int alive = 0, held = 0, bad = 0, firing = 0;
+        sim::Branch kind = Branch::Rifle;
+        for (int i : n.companies) {
+            const Company& c = g.now()->companies[size_t(i)];
+            if (i == n.companies[0]) kind = types[c.type].branch;
+            share += strength(c) / float(n.companies.size());
+            if (c.gone()) continue;
+            ++alive, held += c.held, bad += c.state == State::Routed || c.state == State::Withdrawing, firing += c.fired;
+            fine += float(c.cohesion) / 1000;
+        }
+        const uint32_t ink = alive ? kInk : alpha(kFaint, 0.6f);
+        p.unit(x + 11 * s, y + 12 * s, 13 * s, kind, ink, alpha(kPaper, 0));
+        p.sign(x + 28 * s, y + 16.5f * s, n.name, 13.5f, ink);
+        // At a glance: what it is about, and how much of it is left.
+        const float gy = y + 12 * s, bx = r.x1 - 48 * s, mx = bx - 23 * s;
+        const Mission m = n.task >= 0 ? n.plan[size_t(n.task)].mission : Mission::Reserve;
+        const uint32_t bl = kBlue;
+        if (alive && held == alive) p.t.disc(mx + 8 * s, gy, 4.5f * s, alpha(kPaper, 0), 0), p.t.frame(mx + 3 * s, gy - 5 * s, mx + 13 * s, gy + 5 * s, 1.5f * s, bl), p.t.box(mx + 6 * s, gy - 2 * s, mx + 10 * s, gy + 2 * s, bl);
+        else if (alive && bad * 2 >= alive) p.t.line(mx + 17 * s, gy, mx + 8 * s, gy, 2.5f * s, 2.5f * s, {kRed}), p.t.line(mx + 9 * s, gy, mx, gy, 10 * s, 0, {kRed});
+        else if (m == Mission::Attack && n.phase == Attacking) p.t.line(mx, gy, mx + 9 * s, gy, 2.5f * s, 2.5f * s, {bl}), p.t.line(mx + 8 * s, gy, mx + 17 * s, gy, 10 * s, 0, {bl});
+        else if (m == Mission::Attack && n.phase == Forming) p.type(mx + 17 * s, gy + 4 * s, clock(n.plan[size_t(n.task)].start), 11, bl, Right);
+        else if (m == Mission::Attack && n.phase == Holding && n.task + 1 < int(n.plan.size()) && n.plan[size_t(n.task) + 1].mission == Mission::Attack) p.type(mx + 17 * s, gy + 4 * s, clock(n.plan[size_t(n.task) + 1].start), 11, kFaint, Right);
+        else if (n.task < 0 && !n.plan.empty() && n.plan[0].mission == Mission::Attack) p.type(mx + 17 * s, gy + 4 * s, clock(n.plan[0].start), 11, kFaint, Right);
+        else if (m == Mission::Support && firing) p.t.disc(mx + 8 * s, gy, 3.5f * s, kRed, 0);
+        const bool weak = share < 0.55f || (alive && fine / float(alive) < 0.5f);
+        p.gauge({bx, gy - 4 * s, bx + 36 * s, gy + 4 * s}, share, weak ? kRed : alpha(kInk, 0.75f));
+        if (drafts_.count(b)) p.t.box(row.x0, row.y0 + 3 * s, row.x0 + 3 * s, row.y1 - 3 * s, kRed);         // changed and not approved
+        hots_.push_back({row, [this, &g, b] {
+            if (openBattalion(g) == b) {                        // a second time: go there
+                double cx = 0, cy = 0, k = 0;
+                for (int i : g.selected) { Spot q = where(g, i); cx += q.x, cy += q.y, ++k; }
+                if (k > 0) g.lookAt(cx / k, cy / k);
+            }
+            selectBattalion(g, b, (mod_ & SDL_KMOD_SHIFT) != 0);
+        }, {}});
+        y += 24 * s;
+    }
+}
+
+// ---- What is selected ---------------------------------------------------------------------------------------------
+void Ui::buttons(Paint& p, app::Game& g, Rect r) {
+    const float s = p.s, gap = 4 * s;
+    const bool can = !able(g).empty();
+    bool held = false;
+    for (int i : g.selected) held |= g.now()->companies[size_t(i)].held;
+    const float w = (r.x1 - r.x0 - gap * 4) / 5;
+    auto at = [&](int i, float n = 1) { return Rect{r.x0 + float(i) * (w + gap), r.y0, r.x0 + float(i) * (w + gap) + w * n, r.y1}; };
+    auto f = [&](std::function<void()> c) { return can ? c : std::function<void()>{}; };
+    button(p, at(0), "Move", 'm', tool_ == Tool::Move, f([this] { tool_ = Tool::Move; }), kBlue);
+    button(p, at(1), "Attack", 't', tool_ == Tool::Attack, f([this] { tool_ = Tool::Attack; }), kBlue);
+    button(p, at(2), "Hold", 'h', false, f([this, &g] { halt(g); }), kBlue);
+    button(p, at(3), "Back", 'b', false, f([this, &g] { fallBack(g); }), kBlue);
+    button(p, at(4), "Release", 'l', false, held ? std::function<void()>([this, &g] { release(g); }) : std::function<void()>{}, kBlue);
+}
+
+void Ui::unitSheet(Paint& p, app::Game& g) {
+    if (g.selected.size() == 1) companySheet(p, g, g.selected[0]);
+    else groupSheet(p, g);
+}
+
+void Ui::companySheet(Paint& p, app::Game& g, int i) {
+    const Company& c = g.now()->companies[size_t(i)];
+    const CompanyType& t = types[c.type];
+    const float s = p.s, l = std::max(1.0f, s), w = kWide * s;
+    int lines = 1;
+    for (int k = 0; k < kKinds; ++k) lines += t.vehicles[k].vehicle >= 0;
+    for (int k = 0; k < kGroups; ++k) lines += t.group[k].weapon >= 0;
+    auto words = p.wrap(words_.doing(g, c), 13.5f, w - 24 * s);
+    const float h = (56 + float(words.size()) * 16 + 10 + float(lines) * 19 + 8 + 3 * 16 + 44) * s, x0 = kEdge * s, y0 = p.v.h - kEdge * s - h;
+    unit_ = {x0, y0, x0 + w, y0 + h};
+    p.sheet(unit_, 3);
+    hots_.push_back({unit_, {}, {}});
+    const float x = x0 + 12 * s, r = x0 + w - 12 * s;
+    float y = y0 + 25 * s;
+    p.unit(x + 14 * s, y0 + 27 * s, 20 * s, t.branch, kInk, alpha(kPaper, 0));
+    p.type(x + 38 * s, y, c.name, 17);
+    p.sign(x + 38 * s, y + 16 * s, capital(t.name), 12.5f, kFaint);
+    if (c.held) p.t.frame(r - 11 * s, y0 + 14 * s, r, y0 + 25 * s, 1.5f * s, kBlue), p.t.box(r - 8 * s, y0 + 17 * s, r - 3 * s, y0 + 22 * s, kBlue);
+    y = y0 + 50 * s;
+    p.t.box(x, y, r, y + l, alpha(kInk, 0.6f));
+    y += 17 * s;
+    for (auto& q : words) p.type(x, y, q, 13.5f, kBlue), y += 16 * s;
+    y += 6 * s;
+    auto row = [&](const std::string& name) { p.sign(x, y, name, 13), p.t.box(x, y + 5 * s, r, y + 5 * s + l, kRule); };
+    row("Men");
+    p.type(x + 172 * s, y, say("%d", c.men), 13, c.men < c.start * 6 / 10 ? kRed : kInk, Right), p.sign(x + 177 * s, y, say("of %d", c.start), 12, kFaint);
+    y += 19 * s;
+    for (int k = 0; k < kKinds; ++k) {
+        if (t.vehicles[k].vehicle < 0) continue;
+        row(capital(sim::vehicles[t.vehicles[k].vehicle].name));
+        p.vehicles(x + 98 * s, y - 7 * s, c.running[k], c.broken[k], c.wrecked[k]);
+        y += 19 * s;
+    }
+    for (int k = 0; k < kGroups; ++k) {
+        if (t.group[k].weapon < 0) continue;
+        const Weapon& weapon = weapons[t.group[k].weapon];
+        row(capital(weapon.name));
+        p.type(x + 172 * s, y, say("%d", c.arms[k]), 13, c.arms[k] * 10 < t.group[k].count * 6 ? kRed : kInk, Right), p.sign(x + 177 * s, y, say("of %d", t.group[k].count), 12, kFaint);
+        const float full = float(c.ammo[k]) / float(weapon.minutes * 10);     // rounds, as a little row of cartridges
+        for (int q = 0; q < 7; ++q) {
+            const float bx = r - float(7 - q) * 5 * s, on = full * 7 > float(q) + 0.05f ? 1.0f : 0.18f;
+            p.t.box(bx, y - 7 * s, bx + 3 * s, y + 1 * s, alpha(full < 0.25f ? kRed : kInk, on)), p.t.line(bx + 1.5f * s, y - 7 * s, bx + 1.5f * s, y - 10 * s, 3 * s, 0, {alpha(full < 0.25f ? kRed : kInk, on)});
+        }
+        y += 19 * s;
+    }
+    y += 5 * s;
+    auto scale = [&](const char* name, float v, bool bad) {
+        p.sign(x, y, name, 13), p.gauge({x + 98 * s, y - 8 * s, r, y}, v, bad ? kRed : alpha(kInk, 0.75f)), y += 16 * s;
+    };
+    scale("Cohesion", float(c.cohesion) / 1000, c.cohesion < 600), scale("Suppression", float(c.suppression) / 1000, c.suppression > 400), scale("Dug in", float(c.dug) / 1000, false);
+    buttons(p, g, {x, y0 + h - 34 * s, r, y0 + h - 11 * s});
+}
+
+void Ui::groupSheet(Paint& p, app::Game& g) {
+    const float s = p.s, l = std::max(1.0f, s), w = kWide * s;
+    const int open = openBattalion(g);
+    const Battle& b = *g.now();
+    const size_t show = std::min<size_t>(g.selected.size(), 10);
+    std::string title = open >= 0 ? b.battalions[size_t(open)].name : say("%zu companies", g.selected.size());
+    int men = 0, start = 0, run = 0, broken = 0, burnt = 0;
+    for (int i : open >= 0 ? b.battalions[size_t(open)].companies : g.selected) {
+        const Company& c = b.companies[size_t(i)];
+        men += c.men, start += c.start;
+        for (int k = 0; k < kKinds; ++k) run += c.running[k], broken += c.broken[k], burnt += c.wrecked[k];
+    }
+    std::vector<std::string> words;
+    if (open >= 0) {
+        int held = 0;
+        for (int i : g.selected) held += b.companies[size_t(i)].held;
+        words = p.wrap(held == int(g.selected.size()) ? "Under your orders." : words_.doing(g, b.battalions[size_t(open)]), 13.5f, w - 24 * s);
+    }
+    const bool rest = show < g.selected.size();
+    const float h = (62 + float(words.size()) * 16 + float(show + rest) * 20 + 48) * s, x0 = kEdge * s, y0 = p.v.h - kEdge * s - h;
+    unit_ = {x0, y0, x0 + w, y0 + h};
+    p.sheet(unit_, 4);
+    hots_.push_back({unit_, {}, {}});
+    const float x = x0 + 12 * s, r = x0 + w - 12 * s;
+    p.type(x, y0 + 25 * s, title, 17);
+    std::string sum = say("%d of %d men", men, start);
+    if (run + broken + burnt) sum += say("    %d of %d vehicles", run, run + broken + burnt);
+    if (broken) sum += say(", %d broken down", broken);
+    p.sign(x, y0 + 41 * s, sum, 12, kFaint);
+    float y = y0 + 48 * s;
+    p.t.box(x, y, r, y + l, alpha(kInk, 0.6f));
+    y += 17 * s;
+    for (auto& q : words) p.type(x, y, q, 13.5f, kBlue), y += 16 * s;
+    for (size_t k = 0; k < show; ++k) {
+        const int i = g.selected[k];
+        const Company& c = b.companies[size_t(i)];
+        const Rect row{x0 + 5 * s, y - 13 * s, r + 7 * s, y + 7 * s};
+        if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
+        p.unit(x + 9 * s, y - 3 * s, 11 * s, types[c.type].branch, kInk, alpha(kPaper, 0));
+        p.sign(x + 25 * s, y + 1.5f * s, c.name, 13);
+        const bool bad = c.state != State::Ready;
+        if (c.held) p.t.frame(x + 103 * s, y - 6 * s, x + 110 * s, y + 1 * s, 1.2f * s, kBlue);
+        p.type(x + 184 * s, y + 1.5f * s, state(c), 12, bad ? kRed : kInk, Right);
+        p.gauge({r - 62 * s, y - 7 * s, r, y + 1 * s}, strength(c), strength(c) < 0.55f ? kRed : alpha(kInk, 0.75f));
+        hots_.push_back({row, [this, &g, i] { select(g, {i}, false); }, {}});
+        y += 20 * s;
+    }
+    if (rest) p.sign(x + 25 * s, y + 1.5f * s, say("and %zu more", g.selected.size() - show), 12, kFaint);
+    buttons(p, g, {x, y0 + h - 34 * s, r, y0 + h - 11 * s});
+}
+
+// ---- War diary ----------------------------------------------------------------------------------------------------
+void Ui::diarySheet(Paint& p, app::Game& g) {
+    const float s = p.s, l = std::max(1.0f, s);
+    const Rect r = diary_;
+    p.sheet(r, 5);
+    hots_.push_back({r, {}, [this](int d) { scroll_ = std::clamp(scroll_ + d * 2, 0, std::max(0, int(notes_.size()) - 3)); }});
+    const float x = r.x0 + 12 * s, rule = r.x0 + 55 * s;
+    p.type(x, r.y0 + 26 * s, "War diary", 16);
+    p.t.box(x, r.y0 + 34 * s, r.x1 - 12 * s, r.y0 + 34 * s + l, alpha(kInk, 0.6f));
+    p.t.box(rule, r.y0 + 34 * s, rule + l, r.y1 - 10 * s, alpha(kRed, 0.35f));
+    // The newest at the foot of the page, once it is full.
+    std::vector<std::vector<std::string>> written;
+    float y = r.y0 + 40 * s;
+    int last = std::max(0, int(notes_.size()) - scroll_), first = last;
+    while (first > 0) {
+        auto lines = p.wrap(notes_[size_t(first) - 1].text, 13, r.x1 - 12 * s - rule - 8 * s);
+        const float h = float(lines.size()) * 15 * s + 4 * s;
+        if (y + h > r.y1 - 10 * s) break;
+        written.push_back(std::move(lines)), y += h, --first;
+    }
+    for (int k = last - 1; k >= first; --k) {
+        const Note& n = notes_[size_t(k)];
+        auto& lines = written[size_t(last - 1 - k)];
+        const float h = float(lines.size()) * 15 * s + 4 * s;
+        const Rect row{r.x0 + 5 * s, y - h, r.x1 - 5 * s, y};
+        if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
+        const uint32_t ink = n.mark == 2 ? kRed : n.mark == 1 ? kBlue : kInk;
+        p.type(x, y - h + 13 * s, clock(n.tick), 12, kFaint);
+        for (size_t q = 0; q < lines.size(); ++q) p.type(rule + 8 * s, y - h + (13 + 15 * float(q)) * s, lines[q], 13, ink);
+        Spot at = n.at;
+        double far = p.v.camera.dist > 9000 ? 6000 : 0;
+        hots_.push_back({row, [&g, at, far] { g.lookAt(at.x, at.y, far); }, [this](int d) { scroll_ = std::clamp(scroll_ + d * 2, 0, std::max(0, int(notes_.size()) - 3)); }});
+        y -= h;
+    }
+}
+
+// ---- A battalion's orders -----------------------------------------------------------------------------------------
+void Ui::planSheet(Paint& p, app::Game& g) {
+    const int b = openBattalion(g);
+    const Battalion& n = g.now()->battalions[size_t(b)];
+    const Plan l = plan(g, b);                                  // a copy: buttons may change it while it is drawn
+    const bool changed = drafts_.count(b) > 0, chosen = task_ >= 0 && task_ < int(l.size()) && !locked(g, b, task_);
+    const Task* t = chosen ? &l[size_t(task_)] : nullptr;
+    const bool attack = t && t->mission == Mission::Attack;
+    const float s = p.s, line = std::max(1.0f, s), w = kWide * s;
+    const float h = (46 + float(l.size()) * 23 + (chosen ? (attack ? 3 : 1) * 25 + 12 : 0) + 78) * s;
+    const float x1 = p.v.w - kEdge * s, y1 = p.v.h - 62 * s;
+    slip_ = {x1 - w, y1 - h, x1, y1};
+    p.sheet(slip_, 6);
+    hots_.push_back({slip_, {}, {}});
+    const float x = slip_.x0 + 12 * s, r = x1 - 12 * s;
+    p.type(x, slip_.y0 + 26 * s, "Orders", 16), p.sign(r, slip_.y0 + 26 * s, n.name, 13, kFaint, Right);
+    float y = slip_.y0 + 34 * s;
+    p.t.box(x, y, r, y + line, alpha(kInk, 0.6f));
+    y += 6 * s;
+    for (int i = 0; i < int(l.size()); ++i) {
+        const Task& k = l[size_t(i)];
+        const bool past = locked(g, b, i), now = i == n.task && !past;
+        const Rect row{slip_.x0 + 5 * s, y, x1 - 5 * s, y + 22 * s};
+        if (i == task_ && !past) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash);
+        else if (!past && over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
+        const uint32_t ink = past ? alpha(kFaint, 0.8f) : now ? kBlue : kInk;
+        p.type(x, y + 15 * s, clock(k.start), 13, ink);
+        std::string what = std::string(kMissions[std::min<size_t>(size_t(k.mission), 5)]) + "  " + words_.near(g, k.x, k.y);
+        const float room = r - x - 46 * s;                      // cut to one line
+        while (what.size() > 4 && p.t.width(what, {13 * s, 0, 0, 0.012f, Text::Sign}) > room) { do what.pop_back(); while ((what.back() & 0xc0) == 0x80); }
+        p.sign(x + 46 * s, y + 15 * s, what, 13, ink);
+        if (past) p.t.box(x - 2 * s, y + 11 * s, std::min(r, x + 48 * s + p.t.width(what, {13 * s, 0, 0, 0.012f, Text::Sign})), y + 11 * s + line, alpha(kInk, 0.5f));
+        else hots_.push_back({row, [this, &g, i, k] { if (task_ == i) g.lookAt(g.scene.x + k.x, g.scene.y + k.y); task_ = i; }, {}});
+        y += 23 * s;
+    }
+    if (chosen) {
+        y += 6 * s;
+        auto field = [&](const char* name, const std::string& value, std::function<void(int)> change, bool bad = false) {
+            p.sign(x, y + 15 * s, name, 13, kFaint);
+            const Rect f{x + 98 * s, y, x + 164 * s, y + 21 * s};
+            p.t.box(f.x0, f.y1 - 2 * s, f.x1, f.y1 - 2 * s + line, alpha(kInk, 0.5f));
+            p.type((f.x0 + f.x1) / 2, y + 15 * s, value, 14, bad ? kRed : kInk, Centre);
+            hots_.push_back({f, {}, change});
+            button(p, {x + 170 * s, y + 1 * s, x + 192 * s, y + 20 * s}, "-", 0, false, change ? std::function<void()>([change] { change(-1); }) : std::function<void()>{});
+            button(p, {x + 196 * s, y + 1 * s, x + 218 * s, y + 20 * s}, "+", 0, false, change ? std::function<void()>([change] { change(1); }) : std::function<void()>{});
+            y += 25 * s;
+        };
+        const float top = y;
+        const int soon = n.arrives >= 0 && !changed ? n.arrives : earliest(g, b);
+        const bool begun = task_ == n.task && (n.phase != Forming || !attack) && !changed;
+        field(attack ? "H hour" : "From", clock(t->start), begun ? std::function<void(int)>{} : [this, &g](int d) { shiftTime(g, false, d * 5); }, changed && t->start < soon);
+        if (attack) {
+            field("Until", clock(t->end), [this, &g](int d) { shiftTime(g, true, d * 5); });
+            field("Front", say("%d m", t->width), [this, &g](int d) {
+                int k = openBattalion(g);
+                if (k >= 0 && task_ >= 0 && task_ < int(plan(g, k).size())) { int& v = draft(g, k)[size_t(task_)].width; v = std::clamp((v / 100 + d) * 100, 300, 4000); }
+            });
+        }
+        const Rect cut{r - 22 * s, top + 1 * s, r, top + 20 * s};
+        button(p, cut, "", 0, false, [this, &g] { removeTask(g); }, kRed);
+        p.cross((cut.x0 + cut.x1) / 2, (cut.y0 + cut.y1) / 2, 4 * s, 1.6f * s, kRed);
+        y += 6 * s;
+    }
+    y += 6 * s;
+    const float gap = 4 * s, bw = (r - x - gap * 2) / 3;
+    const Tool tools[] = {Tool::PlanAttack, Tool::PlanHold, Tool::PlanReserve};
+    const char* names[] = {"+ Attack", "+ Hold", "+ Reserve"};
+    for (int i = 0; i < 3; ++i) {
+        Tool k = tools[i];
+        button(p, {x + float(i) * (bw + gap), y, x + float(i) * (bw + gap) + bw, y + 23 * s}, names[i], 0, tool_ == k, [this, k] { tool_ = tool_ == k ? Tool::None : k; }, kBlue);
+    }
+    y += 34 * s;
+    if (changed) {
+        const Rect ok{x, y, x + 150 * s, y + 28 * s};
+        const bool on = over(ok);
+        p.t.box(ok.x0, ok.y0, ok.x1, ok.y1, alpha(kRed, on ? 0.18f : 0.07f));
+        p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, 2 * s, kRed), p.t.frame(ok.x0 + 3 * s, ok.y0 + 3 * s, ok.x1 - 3 * s, ok.y1 - 3 * s, line, alpha(kRed, 0.7f));
+        p.type((ok.x0 + ok.x1) / 2, y + 19 * s, "Approve", 16, kRed, Centre);
+        hots_.push_back({ok, [this, &g] { approve(g); }, {}});
+        p.type(ok.x1 + 8 * s, y + 19 * s, clock(earliest(g, b)), 13, kRed);
+        button(p, {r - 52 * s, y + 3 * s, r, y + 25 * s}, "Drop", 0, false, [this, b] { drafts_.erase(b); });
+    } else if (n.arrives >= 0) {                                // on its way
+        p.t.line(x, y + 14 * s, x + 40 * s, y + 14 * s, 1.6f * s, 1.6f * s, {kBlue, 0, 0, 7 * s, false}), p.t.line(x + 40 * s, y + 14 * s, x + 50 * s, y + 14 * s, 9 * s, 0, {kBlue});
+        p.type(x + 58 * s, y + 19 * s, "with them at " + clock(n.arrives), 13, kBlue);
+    } else p.t.frame(x, y, x + 150 * s, y + 28 * s, line, alpha(kFaint, 0.3f)), p.type(x + 75 * s, y + 19 * s, "Approve", 16, alpha(kFaint, 0.35f), Centre);
+}
+
+// ---- The name at the pointer --------------------------------------------------------------------------------------
+void Ui::tag(Paint& p, app::Game& g) {
+    const float s = p.s;
+    std::string a, b;
+    uint32_t ink = kInk;
+    if (p.v.time - refusedAt_ < 1.8 && !refusal_.empty()) a = refusal_, ink = kRed;
+    else if (g.hovered >= 0 && !marked(g, g.hovered)) {
+        const Company& c = g.now()->companies[size_t(g.hovered)];
+        if (c.side == g.player) a = c.name, b = state(c);
+        else if (c.seen >= 600) a = capital(types[c.type].name), b = state(c), ink = kRed;
+        else a = "Unidentified", ink = kRed;
+    }
+    if (a.empty()) return;
+    const float wa = p.t.width(a, {13 * s, 0, 0, 0, Text::Typewriter}), wb = b.empty() ? 0 : p.t.width(b, {12 * s, 0, 0, 0.012f, Text::Sign}) + 8 * s;
+    float x = std::min(mx_ + 16 * s, p.v.w - wa - wb - 20 * s), y = std::min(my_ + 18 * s, p.v.h - 30 * s);
+    p.t.paper(std::floor(x), std::floor(y), std::floor(x + wa + wb + 14 * s), std::floor(y + 21 * s), kPaper, 8 * s, s, 7);
+    p.type(x + 7 * s, y + 15 * s, a, 13, ink);
+    if (!b.empty()) p.sign(x + 7 * s + wa + 8 * s, y + 15 * s, b, 12, kFaint);
+}
+
+// ---- The end of the day -------------------------------------------------------------------------------------------
+void Ui::daySheet(Paint& p, app::Game& g) {
+    scenario::Result r{};
+    scenario::finish(*g.now(), r);
+    const float s = p.s, l = std::max(1.0f, s), w = 520 * s, h = 368 * s, x0 = p.v.w / 2 - w / 2, y0 = p.v.h / 2 - h / 2;
+    p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, 70));
+    hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
+    p.sheet({x0, y0, x0 + w, y0 + h}, 8);
+    const float x = x0 + 32 * s, e = x0 + w - 32 * s, c1 = x0 + 352 * s;
+    float y = y0 + 44 * s;
+    p.type(x, y, "Report of the day", 22), p.type(e, y, "1 September 1939", 13, kFaint, Right);
+    y += 12 * s, p.t.box(x, y, e, y + l, alpha(kInk, 0.7f));
+    y += 32 * s;
+    std::string line = r.held ? crossed_ ? "We crossed the railway, and could not stay." : "The railway is in Polish hands." : "The railway is ours.";
+    p.type(x, y, line, 18, r.held ? kRed : kBlue);
+    y += 32 * s;
+    p.sign(c1, y, "today", 12, kFaint, Right), p.sign(e, y, "1939", 12, kFaint, Right);
+    y += 6 * s;
+    auto row = [&](const char* name, const std::string& a, const std::string& b) {
+        p.t.box(x, y, e, y + l, kRule);
+        y += 22 * s;
+        p.sign(x, y, name, 14), p.type(c1, y, a, 15, kInk, Right), p.type(e, y, b, 14, kFaint, Right);
+        y += 7 * s;
+    };
+    // The right-hand column: the accounts that src/scenario/battle.cpp is tuned to.
+    auto about = [](int n, int to) { return n < to ? say("under %d", to) : say("about %d", (n + to / 2) / to * to); };
+    row("The railway at dusk", r.held ? "Polish" : "German", "Polish");
+    row("Our men lost", say("%d", r.germanLost), "up to 1,200");
+    row("Our tanks out of action", say("%d", r.tanksOut), "50 to over 100");
+    row("   of them burnt out", say("%d", r.tanksWrecked), "about 40");
+    row("Polish men lost", about(r.polishLost, 50), "about 500");
+    row("Polish field guns taken or lost", say("%d", r.polishGuns), "5");
+    p.t.box(x, y, e, y + l, kRule);
+    y = y0 + h - 44 * s;
+    button(p, {x, y, x + 150 * s, y + 26 * s}, "Fight it again", 0, false, [this, &g, &world = p.v.world] { g.startMokra(world), g.paused = true, lastTick_ = 1 << 30; });
+    button(p, {e - 150 * s, y, e, y + 26 * s}, "Carry on", 0, false, [this] { day_ = false; }, kBlue);
+}
+
+void Ui::leaveSheet(Paint& p, app::Game& g) {
+    const float s = p.s, w = 300 * s, h = 112 * s, x0 = p.v.w / 2 - w / 2, y0 = p.v.h / 2 - h / 2;
+    p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, 70));
+    hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
+    p.sheet({x0, y0, x0 + w, y0 + h}, 9);
+    p.type(x0 + w / 2, y0 + 42 * s, "Leave the battle?", 17, kInk, Centre);
+    button(p, {x0 + 24 * s, y0 + 66 * s, x0 + 144 * s, y0 + 92 * s}, "Leave", 0, false, [&g] { g.quit = true; }, kRed);
+    button(p, {x0 + 156 * s, y0 + 66 * s, x0 + 276 * s, y0 + 92 * s}, "Stay", 0, false, [this] { leave_ = false; }, kBlue);
+}
+}  // namespace ui

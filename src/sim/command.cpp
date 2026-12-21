@@ -50,7 +50,7 @@ void Battle::run(Battalion& b, int index) {
         t.used = true;
         Task k = t.then;
         k.start = tick, b.plan.insert(b.plan.begin() + (b.task + 1), k);
-        say(b.name + " is committed");
+        say(b.name + " is committed", index);
     }
     int next = b.task;
     auto due = [&](const Task& k) { return k.start - (k.mission == Mission::Attack ? kFormUp : 0) <= tick; };     // time to form up
@@ -67,7 +67,7 @@ void Battle::run(Battalion& b, int index) {
             b.faceX = int32_t(dx / l * 1000), b.faceY = int32_t(dy / l * 1000);
             place(b, t.x, t.y, t.width, Order::Move, b.delay, false);
         } else if (t.mission == Mission::Withdraw) place(b, t.x, t.y, t.width, Order::FallBack, b.delay, false);
-        else if (next > 0) place(b, t.x, t.y, t.width, Order::Move, b.delay, false);
+        else if ((next > 0 && t.mission != Mission::Support) || t.go) place(b, t.x, t.y, t.width, Order::Move, b.delay, false);
     }
     if (b.task < 0) return;
     const Task& t = b.plan[size_t(b.task)];
@@ -107,13 +107,13 @@ void Battle::run(Battalion& b, int index) {
         if (tick < t.start || fit * 2 < whole) break;
         if (arrived >= whole - 1 || tick - b.since > 60) {
             b.phase = Attacking, b.since = tick, ++b.tries;
-            say(b.name + (b.tries > 1 ? " attacks again" : " attacks"));
+            say(b.name + (b.tries > 1 ? " attacks again" : " attacks"), index);
             place(b, t.x, t.y, t.width, Order::Assault, 3, true);
         }
         break;
     case Attacking: {
         if (there >= 2 && tick - b.since > 5) {
-            if (!known(b.side, t.x, t.y, 400)) { b.phase = Holding, b.since = tick, b.heart = int(heart), say(b.name + " takes its objective"); place(b, t.x, t.y, t.width, Order::Hold, 0, false); break; }
+            if (!known(b.side, t.x, t.y, 400)) { b.phase = Holding, b.since = tick, b.heart = int(heart), say(b.name + " takes its objective", index); place(b, t.x, t.y, t.width, Order::Hold, 0, false); break; }
         }
         // The rest pass through those that stopped; a company that recovered goes on.
         for (size_t k = 0; k < b.companies.size(); ++k) {
@@ -126,7 +126,7 @@ void Battle::run(Battalion& b, int index) {
         }
         if (fit * 2 < whole || tick > t.end) {
             b.phase = PullingBack, b.since = tick;
-            say(b.name + (tick > t.end ? " breaks off" : " is stopped and pulls back"));
+            say(b.name + (tick > t.end ? " breaks off" : " is stopped and pulls back"), index);
             for (int i : b.companies) if (effective(companies[size_t(i)])) order(i, Order::FallBack, t.fromX, t.fromY, 2);
         }
         break;
@@ -141,12 +141,11 @@ void Battle::run(Battalion& b, int index) {
         break;
     case Holding:                                               // tanks do not hold ground under the fire of guns they cannot find
         if (b.tries && tanks && heart < float(b.heart - 60)) {
-            b.phase = PullingBack, b.since = tick, say(b.name + " draws back out of the fire");
+            b.phase = PullingBack, b.since = tick, say(b.name + " draws back out of the fire", index);
             for (int i : b.companies) if (effective(companies[size_t(i)])) order(i, Order::FallBack, t.fromX, t.fromY, 2);
         }
         break;
     }
-    (void)index;
 }
 
 // An armoured train runs along its line to where the enemy is, keeps some distance, and backs away when hurt.
@@ -185,10 +184,11 @@ void Battle::command() {
     for (size_t i = 0; i < n; ++i) {
         if (!w.awake[i] && tick < battalions[i].wake) continue;
         Battalion& b = battalions[i];
-        run(b, int(i));
+        lead(b, int(i));
         // Out of contact: again in ten minutes, or when the plan has something to say.
         b.wake = tick + 10;
         if (size_t(b.task + 1) < b.plan.size()) b.wake = std::min(b.wake, std::max(tick + 1, b.plan[size_t(b.task + 1)].start - kFormUp));
+        if (b.arrives >= 0) b.wake = std::min(b.wake, b.arrives);
         if (b.task < 0) continue;
         const Task& t = b.plan[size_t(b.task)];
         if (t.mission != Mission::Attack) continue;

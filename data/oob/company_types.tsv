@@ -1,0 +1,72 @@
+company_type	nation	status	branch	men	weapons	vehicles	source
+# Companies the layouts use. status: "in game" = in src/sim/data.cpp, which owns its weapons; "proposed" = missing there, with the numbers it should get.
+# weapons and vehicles: name:number, names as in data.cpp where it has them. Branch AntiAir does not exist in the code yet.
+light tank company	Germany	in game	Tank	90		Panzer I:12,Panzer II:8,command tank:1	ours
+mixed tank company	Germany	in game	Tank	95		Panzer I:11,Panzer II:9,Panzer IV:3	ours
+motorised rifle company	Germany	in game	MotorRifle	180			ours
+German machine-gun company	Germany	in game	MachineGun	160			ours
+motorcycle company	Germany	in game	MotorRifle	170			ours
+armoured car company	Germany	in game	ArmouredCar	90		armoured car:18	ours
+German anti-tank company	Germany	in game	AntiTank	120			ours
+German engineer company	Germany	in game	Engineer	170			ours
+105 mm battery	Germany	in game	Artillery	140			ours
+uhlan squadron	Poland	in game	Cavalry	135			ours
+cavalry machine-gun squadron	Poland	in game	MachineGun	150			ours
+cavalry anti-tank platoon	Poland	in game	AntiTank	40			ours
+Polish rifle company	Poland	in game	Rifle	190			ours
+Polish machine-gun company	Poland	in game	MachineGun	170			ours
+horse artillery battery	Poland	in game	Artillery	150			ours
+tankette squadron	Poland	in game	Tankette	45		TKS tankette:13	ours
+Polish armoured car squadron	Poland	in game	ArmouredCar	45		wz. 34 car:8	ours
+armoured train	Poland	in game	Train	190		train wagon:4	ours
+German rifle company	Germany	proposed	Rifle	180	rifles:120,light machine guns:9,heavy machine guns:2,50 mm mortars:3		niehorster_org (weapons); ours (men)
+German reserve rifle company	Germany	proposed	Rifle	180	rifles:125,light machine guns:9		niehorster_org (weapons, 2nd and 4th wave); ours (men)
+German reserve machine-gun company	Germany	proposed	MachineGun	150	rifles:50,heavy machine guns:12		niehorster_org (weapons, 2nd and 4th wave: no mortars); ours (men)
+German Landwehr company	Germany	proposed	Rifle	190	rifles:125,light machine guns:12,heavy machine guns:4		niehorster_org (weapons, 3rd wave: all four companies of a battalion alike); ours (men)
+German mountain rifle company	Germany	proposed	Rifle	170	rifles:115,light machine guns:9,heavy machine guns:2,50 mm mortars:3		niehorster_org (weapons); ours (men)
+German mountain heavy company	Germany	proposed	MachineGun	170	rifles:60,heavy machine guns:4,81 mm mortars:6,75 mm infantry guns:2		niehorster_org (weapons); ours (men)
+German infantry gun company	Germany	proposed	Artillery	180	75 mm infantry guns:6,150 mm infantry guns:2,light machine guns:2		niehorster_org (1st wave: 6 and 2, others 8 light); ours (men)
+German heavy company, motorised	Germany	proposed	AntiTank	150	37 mm Pak 36:3,75 mm infantry guns:2,light machine guns:4,rifles:60		niehorster_org (weapons, with an engineer platoon); ours (men)
+150 mm battery	Germany	proposed	Artillery	150	150 mm howitzers:4,light machine guns:2		niehorster_org; ours (men)
+100 mm gun battery	Germany	proposed	Artillery	150	105 mm guns:4,light machine guns:2		niehorster_org; ours (men)
+75 mm mountain battery	Germany	proposed	Artillery	140	75 mm mountain guns:4,light machine guns:2		niehorster_org; ours (men)
+German mounted squadron	Germany	proposed	Cavalry	170	rifles:110,light machine guns:9,heavy machine guns:2		niehorster_org (weapons); ours (men)
+German bicycle squadron	Germany	proposed	Rifle	170	rifles:110,light machine guns:9,heavy machine guns:2,50 mm mortars:3		niehorster_org (weapons); ours (men)
+German horse artillery battery	Germany	proposed	Artillery	150	75 mm field guns:4		niehorster_org; ours (men)
+20 mm anti-aircraft company	Germany	proposed	AntiAir	140	20 mm anti-aircraft guns:12		niehorster_org; ours (men)
+medium tank company	Germany	proposed	Tank	125		Panzer II:5,Panzer III:6,Panzer IV:14	niehorster (tanks of the 1st Panzer Division over its four medium companies); ours (men)
+35(t) tank company	Germany	proposed	Tank	105		Panzer 35(t):17,Panzer II:7	niehorster (tanks of the 1st Light Division over its companies); ours (men)
+38(t) tank company	Germany	proposed	Tank	105		Panzer 38(t):18,Panzer II:7	niehorster (tanks of the 3rd Light Division over its companies); ours (men)
+German frontier guard company	Germany	proposed	Rifle	150	rifles:120,light machine guns:6		ours
+Polish anti-tank company	Poland	proposed	AntiTank	140	37 mm Bofors:9,rifles:60		niehorster_org; ours (men)
+Polish reserve anti-tank platoon	Poland	proposed	AntiTank	45	37 mm Bofors:2,rifles:20		niehorster_org; ours (men)
+Polish regimental gun platoon	Poland	proposed	Artillery	60	75 mm field guns:2		niehorster_org; ours (men)
+Polish scout company	Poland	proposed	Cavalry	110	rifles:80,light machine guns:3		niehorster_org (a mounted and a bicycle platoon); ours (weapons, men)
+Polish engineer company	Poland	proposed	Engineer	190	rifles:140,light machine guns:2		niehorster_org; ours (men)
+Polish bicycle company	Poland	proposed	Rifle	190	rifles:140,light machine guns:9,anti-tank rifles:3		niehorster_org (216 men with its train)
+Polish divisional cavalry squadron	Poland	proposed	Cavalry	200	rifles:140,light machine guns:4,heavy machine guns:4		niehorster_org (258 men with its train)
+75 mm field battery	Poland	proposed	Artillery	160	75 mm field guns:4,light machine guns:2		niehorster_org; ours (men)
+100 mm howitzer battery	Poland	proposed	Artillery	170	100 mm howitzers:4,light machine guns:2		niehorster_org; ours (men)
+Polish heavy battery	Poland	proposed	Artillery	180	155 mm howitzers:3,light machine guns:2		niehorster_org (one battery of 105 mm guns, one of 155 mm howitzers); ours (men)
+40 mm anti-aircraft battery	Poland	proposed	AntiAir	130	40 mm anti-aircraft guns:4		niehorster_org; ours (men)
+Polish motorised cavalry squadron	Poland	proposed	MotorRifle	150	rifles:100,light machine guns:6,heavy machine guns:2,anti-tank rifles:3		niehorster_org; ours (weapons, men)
+Vickers tank company	Poland	proposed	Tank	90		Vickers 6-ton twin turret:6,Vickers 6-ton 47 mm:10	niehorster_org; ours (men)
+Polish National Defence company	Poland	proposed	Rifle	140	rifles:110,light machine guns:3,heavy machine guns:1		niehorster_org (battalion of 702 men, 9 light and 6 heavy machine guns)
+Soviet rifle company	Soviet Union	proposed	Rifle	170	rifles:120,light machine guns:9,heavy machine guns:2,50 mm mortars:2		ruwiki (354 light and 180 heavy machine guns in a division); ours (split)
+Soviet machine-gun company	Soviet Union	proposed	MachineGun	150	rifles:40,heavy machine guns:12		ruwiki (total); ours (split)
+Soviet anti-tank battery	Soviet Union	proposed	AntiTank	90	45 mm anti-tank guns:6,rifles:40		ours
+Soviet regimental gun battery	Soviet Union	proposed	Artillery	140	76 mm regimental guns:6		ours
+76 mm field battery	Soviet Union	proposed	Artillery	130	76 mm field guns:4		ours
+122 mm howitzer battery	Soviet Union	proposed	Artillery	150	122 mm howitzers:4		ours
+152 mm howitzer battery	Soviet Union	proposed	Artillery	160	152 mm howitzers:4		ours
+Soviet anti-aircraft battery	Soviet Union	proposed	AntiAir	100	76 mm anti-aircraft guns:4		ours
+Soviet engineer company	Soviet Union	proposed	Engineer	160	rifles:130,light machine guns:4		ours
+Soviet scout squadron	Soviet Union	proposed	Cavalry	120	rifles:90,light machine guns:4		ours
+Soviet sabre squadron	Soviet Union	proposed	Cavalry	150	rifles:110,light machine guns:8		ours
+Soviet cavalry machine-gun squadron	Soviet Union	proposed	MachineGun	140	heavy machine guns:16		ours
+T-26 tank company	Soviet Union	proposed	Tank	80		T-26:17	ruwiki (253 tanks in a brigade); ours (company)
+BT tank company	Soviet Union	proposed	Tank	80		BT-7:17	ruwiki (253 tanks in a brigade); ours (company)
+T-28 tank company	Soviet Union	proposed	Tank	110		T-28:10	ruwiki (98 T-28 in a brigade); ours (company)
+T-37 amphibious company	Soviet Union	proposed	Tankette	50		T-37:16	ruwiki (amphibious tanks in the rifle division); ours (company)
+Soviet armoured car company	Soviet Union	proposed	ArmouredCar	80		BA-10:15	ours
+Soviet motorised rifle company	Soviet Union	proposed	MotorRifle	170	rifles:115,light machine guns:9,heavy machine guns:3		ours

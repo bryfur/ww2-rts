@@ -440,7 +440,7 @@ void Battle::suffer(int i, const Harm& h) {
     c.updated = tick + 1;
     if (c.state == State::Gone) forget(i);
     if (c.state != was && (c.state == State::Routed || c.state == State::Gone))
-        say(c.name + (c.state == State::Gone ? " is finished as a unit" : " breaks and runs"));
+        say(c.name + (c.state == State::Gone ? " is finished as a unit" : " breaks and runs"), c.battalion, i);
     if (c.state != was && (c.state == State::Withdrawing || c.state == State::Routed) && was != State::Routed && c.battalion >= 0) {
         Battalion& b = battalions[size_t(c.battalion)];
         order(i, Order::FallBack, b.rallyX, b.rallyY, 0);

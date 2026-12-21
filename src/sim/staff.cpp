@@ -247,8 +247,8 @@ void Battle::attackOptions(int index) {
         }
         axes.push_back(x);
     }
-    auto attack = [&](const Axis& a, int start, int width) { return Task{start, Mission::Attack, int32_t(a.x), int32_t(a.y), int32_t(a.fromX), int32_t(a.fromY), width, std::min(h.end, start + 150), index}; };
-    auto reserve = [&](const Axis& a, int width) { return Task{T, Mission::Reserve, int32_t(a.fromX), int32_t(a.fromY), 0, 0, width, 0, index}; };
+    auto attack = [&](const Axis& a, int start, int width) { return Task{start, Mission::Attack, int32_t(a.x), int32_t(a.y), int32_t(a.fromX), int32_t(a.fromY), width, std::min(h.end, start + 150), false, index}; };
+    auto reserve = [&](const Axis& a, int width) { return Task{T, Mission::Reserve, int32_t(a.fromX), int32_t(a.fromY), 0, 0, width, 0, false, index}; };
     // The riflemen take a quarter of an hour longer over the same ground than the tanks.
     const int lead = 20;
     enum Manner { Together, TanksAlone, MenFirst, MenAlone, kManners };
@@ -333,12 +333,12 @@ void Battle::holdOptions(int index) {
         const Battalion& b = battalions[size_t(back[k])];
         Option o;
         o.name = b.name + " closes the threatened place";
-        o.tasks.push_back({back[k], Task{T, Mission::Hold, int32_t(px + gx / gl * 250), int32_t(py + gy / gl * 250), 0, 0, 1300, 0, index}});
+        o.tasks.push_back({back[k], Task{T, Mission::Hold, int32_t(px + gx / gl * 250), int32_t(py + gy / gl * 250), 0, 0, 1300, 0, false, index}});
         h.options.push_back(o);
         if (gap > 1100) continue;
         Option c;
         c.name = b.name + " counter-attacks";
-        c.tasks.push_back({back[k], Task{T + 15, Mission::Attack, int32_t(bx), int32_t(by), int32_t(px + gx / gl * 700), int32_t(py + gy / gl * 700), 900, T + 100, index}});
+        c.tasks.push_back({back[k], Task{T + 15, Mission::Attack, int32_t(bx), int32_t(by), int32_t(px + gx / gl * 700), int32_t(py + gy / gl * 700), 900, T + 100, false, index}});
         h.options.push_back(c);
     }
     if (size_t(h.line) + 1 < h.lines.size() && !front.empty()) {
@@ -358,7 +358,7 @@ void Battle::holdOptions(int index) {
         for (size_t k = 0; k < order.size(); ++k) {
             const float u = (float(k) + 0.5f) / float(order.size());
             const float width = std::hypot(float(n.x1 - n.x0), float(n.y1 - n.y0)) / float(order.size());
-            o.tasks.push_back({order[k].second, Task{tick + kGames * kKept + h.delay / 2, Mission::Withdraw, n.x0 + int32_t(float(n.x1 - n.x0) * u), n.y0 + int32_t(float(n.y1 - n.y0) * u), 0, 0, int(width), 0, index}});
+            o.tasks.push_back({order[k].second, Task{tick + kGames * kKept + h.delay / 2, Mission::Withdraw, n.x0 + int32_t(float(n.x1 - n.x0) * u), n.y0 + int32_t(float(n.y1 - n.y0) * u), 0, 0, int(width), 0, false, index}});
         }
         h.options.push_back(o);
     }
@@ -390,7 +390,7 @@ void Battle::retire(int index) {
         const bool front = b.task >= 0 && size_t(b.task) < b.plan.size() && b.plan[size_t(b.task)].mission != Mission::Reserve && b.plan[size_t(b.task)].mission != Mission::Support;
         b.plan.resize(size_t(b.task + 1));
         b.triggers.clear();
-        b.plan.push_back({tick + (front ? 20 : 0), Mission::Withdraw, h.awayX, h.awayY + (k % 5 - 2) * 900, 0, 0, 900, 0, index}), b.wake = tick, ++k;
+        b.plan.push_back({tick + (front ? 20 : 0), Mission::Withdraw, h.awayX, h.awayY + (k % 5 - 2) * 900, 0, 0, 900, 0, false, index}), b.wake = tick, ++k;
     }
     say(h.name + " breaks away");
 }
@@ -448,6 +448,7 @@ void Battle::staff(int index) {
         for (int n : h.battalions) {
             const Battalion& b = battalions[size_t(n)];
             for (int i : b.companies) there += effective(companies[size_t(i)]) && std::abs(companies[size_t(i)].x / 10 - h.goalX) < 600 && std::abs(companies[size_t(i)].y / 10 - h.goalY) < 600;
+            if (b.held) continue;                               // the player's, with whatever is left of our orders in its plan
             for (size_t k = size_t(std::max(0, b.task)); k < b.plan.size(); ++k) {
                 const Task& t = b.plan[k];
                 if (t.by == index && t.mission == Mission::Attack && (int(k) > b.task || (b.phase < 2 && tick < t.end))) return;

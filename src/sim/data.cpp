@@ -18,7 +18,7 @@
 #include <cstring>
 
 namespace sim {
-enum { kRifle, kLmg, kHmg, kMortar, kAt37pl, kAt37de, kAtRifle, kField75, kHow105, kTankMg, kTank20, kTank75, kCar37, kTrainGun, kTrainHow, kTksMg, kWeapons };
+enum { kRifle, kLmg, kHmg, kMortar, kAt37pl, kAt37de, kAtRifle, kField75, kHow105, kTankMg, kTank20, kTank75, kCar37, kTrainGun, kTksMg, kWeapons };
 const Weapon weapons[] = {
     // name                      range  soft  noise shots hit500  p100 p500 p1000 indirect minutes
     {"rifles",                     500, 0.0045f, 2.0f, 0,   0,       0,   0,   0,  false, 240},
@@ -34,11 +34,10 @@ const Weapon weapons[] = {
     {"20 mm tank guns",            900, 0.060f, 3.0f, 8,   0.20f,  23,  14,   8,  false,  25},
     {"75 mm tank guns",           1600, 0.300f, 2.4f, 4,   0.30f,  41,  38,  35,  false,  30},
     {"37 mm car guns",             900, 0.030f, 2.0f, 5,   0.23f,  21,  15,  10,  false,  20},
-    {"75 mm train guns",          7000, 0.240f, 3.0f, 4,   0.24f,  62,  54,  44,  true,  100},
-    {"100 mm train howitzers",    7000, 0.350f, 3.0f, 2,   0.12f,  40,  37,  34,  true,  100},
+    {"train guns",                7000, 0.590f, 3.0f, 6,   0.20f,  58,  50,  42,  true,  100},      // a 75 mm gun and a 100 mm howitzer
     {"tankette machine guns",     1000, 0.070f, 3.4f, 0,   0,       0,   0,   0,  false,  20},
 };
-enum { kPz1, kPz2, kPz4, kPzCommand, kSdkfz, kTks, kWz34, kTrainCar, kWz34Gun, kTrainHowCar, kVehicles };
+enum { kPz1, kPz2, kPz4, kPzCommand, kSdkfz, kTks, kWz34, kTrainCar, kWz34Gun, kTrainAssault, kVehicles };
 // Plate from en.wikipedia.org: Panzer I 13 mm; Panzer II A-C 14.5 mm all round; Panzer IV B and C 30 mm front, 15 mm side;
 // TKS 10 mm, 8 on the sides; wz. 34 6 to 8 mm (pl.wikipedia.org). Speeds from the same pages, off the road where given.
 const Vehicle vehicles[] = {
@@ -49,9 +48,9 @@ const Vehicle vehicles[] = {
     {"armoured car",      14,  8, 80, 20, 3, kTankMg, kTank20},
     {"TKS tankette",      10,  8, 45, 20, 2, kTksMg, -1},
     {"wz. 34 car",         8,  6, 50, 14, 2, kTksMg, -1},
-    {"train gun turret",  25, 20, 45, 45, 30, kHmg, kTrainGun},
+    {"artillery wagon",   25, 20, 45, 45, 30, kHmg, kTrainGun},
     {"wz. 34 gun car",     8,  6, 50, 14, 2, kCar37, -1},
-    {"train howitzer turret", 25, 20, 45, 45, 30, kHmg, kTrainHow},
+    {"assault wagon",     25, 20, 45, 45, 30, kHmg, -1},
 };
 // A cavalry regiment had 874 men and 4 anti-tank guns, a third or so of them holding horses or behind the line
 // (en.wikipedia.org/wiki/Polish_cavalry_brigade_order_of_battle_in_1939). Tank companies share out the 183 Panzer I,
@@ -75,7 +74,7 @@ const CompanyType types[] = {
     {"horse artillery battery", Branch::Artillery, 150, {{kField75, 4}, {kLmg, 2}, {-1, 0}, {-1, 0}}, {{-1, 0}, {-1, 0}, {-1, 0}},       180, 20},
     {"tankette squadron",      Branch::Tankette,    45, {{-1, 0}, {-1, 0}, {-1, 0}, {-1, 0}}, {{kTks, 13}, {-1, 0}, {-1, 0}},             300, 130},
     {"Polish armoured car squadron", Branch::ArmouredCar, 45, {{-1, 0}, {-1, 0}, {-1, 0}, {-1, 0}}, {{kWz34, 5}, {kWz34Gun, 3}, {-1, 0}},       350, 120},
-    {"armoured train",         Branch::Train,      190, {{-1, 0}, {-1, 0}, {-1, 0}, {-1, 0}}, {{kTrainCar, 2}, {kTrainHowCar, 2}, {-1, 0}},         500, 300},
+    {"armoured train",         Branch::Train,      190, {{-1, 0}, {-1, 0}, {-1, 0}, {-1, 0}}, {{kTrainCar, 2}, {kTrainAssault, 2}, {-1, 0}},         500, 300},
 };
 int typeByName(const char* n) {
     for (size_t i = 0; i < sizeof types / sizeof *types; ++i) if (!std::strcmp(types[i].name, n)) return int(i);

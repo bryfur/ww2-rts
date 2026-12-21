@@ -1,6 +1,7 @@
 // The map as the rest of the game sees it: terrain tiles at any level, lines, places, countries.
 #pragma once
 #include "codec.hpp"
+#include "net.hpp"
 #include <list>
 #include <memory>
 #include <mutex>
@@ -13,7 +14,8 @@ namespace map {
 constexpr int kFinest = 14;             // 2 m heights. Levels past the stored ones are generated.
 constexpr int kThings = 13;             // trees and houses come with tiles of this level (1 km)
 constexpr int kCoverN = kCells + 2;     // cover and line cells along a tile, border included
-constexpr int kLineReach = 8;           // distances to lines are kept up to this many cells
+constexpr int kLineReach = 8;           // distances to lines are kept from this many cells outside a line's edge ...
+constexpr int kLineInside = 4;          // ... to this many inside it
 
 enum LineKind : uint8_t { Border, River, Rail, Road, Coast, kLineKinds };
 enum ThingKind : uint8_t { Conifer, Broadleaf, House, kThingKinds };
@@ -27,7 +29,8 @@ struct Thing {                          // 12 bytes, read as is by the vertex sh
 struct Tile {
     uint16_t height[kHeightN * kHeightN];
     uint8_t cover[kCoverN * kCoverN * 2];       // class pair, fraction of the second
-    uint8_t lines[kCoverN * kCoverN * 4];       // distance to border, river, rail, road
+    uint8_t lines[kCoverN * kCoverN * 4];       // distance to the edge of a border, river, railway, road (see kLineReach)
+    uint8_t marks[kCoverN * kCoverN * 2];       // the nearest road: class | surface << 3 | bridge << 6, half its width in 1/8 m
     std::vector<Thing> things;                  // sorted by kind
     uint32_t count[kThingKinds] = {};
     float lo = 0, hi = 0;
@@ -42,9 +45,20 @@ public:
     bool open(const std::string& terrain, const std::string& vectors, std::string& error);
     ~World();
     void load(int level, uint32_t x, uint32_t y, Tile& out);     // any thread
-    void bare(int level, uint32_t x, uint32_t y, Tile& out);     // ground and cover only: no lines, trees or raised woods
+    void bare(int level, uint32_t x, uint32_t y, Tile& out);     // ground and cover only, rivers cut in: no lines, trees or raised woods
     std::vector<double> rail(double x0, double y0, double x1, double y1) const;     // segments near a box: x y x y, metres
     int leaf() const { return leaf_; }
+
+    // What the battle and the campaign may ask about the ground. Any thread. All in map metres; whole lines come cut at
+    // 8 km squares, each piece with the `id` of its line. Empty when europe.net is missing.
+    std::vector<Line> roads(double x0, double y0, double x1, double y1, RoadClass least = RoadClass::Track) const;      // pieces that touch the box
+    std::vector<Line> rivers(double x0, double y0, double x1, double y1, float narrowest = 0) const;
+    std::vector<Crossing> crossings(double x0, double y0, double x1, double y1) const;      // bridges, fords, level crossings in the box
+    std::vector<Site> sites(double x0, double y0, double x1, double y1) const;              // churches, mills, villages, ...
+    float height(double x, double y);                                       // metres, from the stored heights
+    Cover cover(double x, double y);                                        // the main class there, from the stored cover
+    std::vector<Line> rails() const;                                        // every railway, whole
+    bool hasNet() const { return net_.count > 0; }
 
     std::vector<Country> countries;
     std::vector<Place> places;                  // most important first
@@ -64,15 +78,27 @@ private:
     void stored(const Entry* e, int level, uint32_t x, uint32_t y, Tile& out);
     void generated(int level, uint32_t x, uint32_t y, Tile& out);
     void drawLines(int level, uint32_t x, uint32_t y, Tile& out) const;
+    void cutRivers(int level, uint32_t x, uint32_t y, Tile& out) const;
+    // Calls f(line, width of its square's overlap) for every line of europe.net that may come within `reach` of the box.
+    template <class F> void netLines(int level, double x0, double y0, double x1, double y1, double reach, F f) const;
     void raiseWoods(int level, uint32_t x, uint32_t y, Tile& out) const;
     void placeThings(int level, uint32_t x, uint32_t y, Tile& out) const;
     bool readVectors(const std::string& path, std::string& error);
+    void openNet(const std::string& path);
+    std::shared_ptr<const Chunk> chunk(int level, int64_t x, int64_t y) const;     // never null
+    template <class F> void chunks(double x0, double y0, double x1, double y1, F f) const;
 
     const uint8_t* file_ = nullptr;
     size_t size_ = 0;
     const Entry* entries_ = nullptr;
     uint32_t count_ = 0;
     int leaf_ = kLeaf;
+
+    struct Net { const uint8_t* file = nullptr; size_t size = 0; const NetEntry* entries = nullptr; uint32_t count = 0; } net_;
+    mutable std::mutex netMutex_;
+    mutable std::list<uint64_t> netOrder_;
+    mutable std::unordered_map<uint64_t, std::pair<std::shared_ptr<const Chunk>, std::list<uint64_t>::iterator>> netCache_;
+    std::vector<Line> rails_;
 
     std::mutex mutex_;
     std::list<uint64_t> order_;

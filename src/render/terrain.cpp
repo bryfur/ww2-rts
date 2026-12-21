@@ -82,6 +82,7 @@ void Terrain::init(Gpu& gpu, World& world, VkFormat colour, VkFormat depth, VkSa
     heights_ = gpu.image(kHeightN, kHeightN, kSlots, VK_FORMAT_R16_UNORM, usage, VK_SAMPLE_COUNT_1_BIT, true);
     covers_ = gpu.image(kCoverN, kCoverN, kSlots, VK_FORMAT_R8G8_UINT, usage, VK_SAMPLE_COUNT_1_BIT, true);
     lines_ = gpu.image(kCoverN, kCoverN, kSlots, VK_FORMAT_R8G8B8A8_UNORM, usage, VK_SAMPLE_COUNT_1_BIT, true);
+    marks_ = gpu.image(kCoverN, kCoverN, kSlots, VK_FORMAT_R8G8_UINT, usage, VK_SAMPLE_COUNT_1_BIT, true);
     owners_ = gpu.image(world.ownerSide, world.ownerSide, 1, VK_FORMAT_R8_UINT, usage);
     things_ = gpu.buffer(VkDeviceSize(kThingSlots) * kThingMax * sizeof(Thing), VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT, false);
 
@@ -146,7 +147,7 @@ void Terrain::init(Gpu& gpu, World& world, VkFormat colour, VkFormat depth, VkSa
     size_t oi = vb, op = oi + ib, oo = (op + sizeof pal + 15) / 16 * 16, on = oo + ob;
     std::memcpy(s.map, b.v.data(), vb), std::memcpy(s.map + oi, idx.data(), ib), std::memcpy(s.map + op, pal, sizeof pal), std::memcpy(s.map + oo, world.owner.data(), ob), std::memcpy(s.map + on, noise.data(), noise.size());
     gpu.now([&](VkCommandBuffer c) {
-        for (auto* i : {&heights_, &covers_, &lines_, &owners_, &noise_, &shadow_}) gpu.toGeneral(*i);
+        for (auto* i : {&heights_, &covers_, &lines_, &marks_, &owners_, &noise_, &shadow_}) gpu.toGeneral(*i);
         VkBufferCopy r1{0, 0, vb}, r2{oi, 0, ib}, r3{op, 0, sizeof pal};
         vkCmdCopyBuffer(c, s.handle, meshes_.handle, 1, &r1), vkCmdCopyBuffer(c, s.handle, index_.handle, 1, &r2), vkCmdCopyBuffer(c, s.handle, countries_.handle, 1, &r3);
         VkBufferImageCopy r{};
@@ -159,10 +160,10 @@ void Terrain::init(Gpu& gpu, World& world, VkFormat colour, VkFormat depth, VkSa
     });
     gpu.destroy(s);
 
-    setLayout_ = gpu.setLayout(7);
+    setLayout_ = gpu.setLayout(8);
     set_ = gpu.set(setLayout_);
     gpu.write(set_, 0, heights_, Gpu::Nearest), gpu.write(set_, 1, heights_, Gpu::Linear), gpu.write(set_, 2, covers_, Gpu::Nearest);
-    gpu.write(set_, 3, lines_, Gpu::Linear), gpu.write(set_, 4, owners_, Gpu::Nearest), gpu.write(set_, 5, noise_, Gpu::Repeat), gpu.write(set_, 6, shadow_, Gpu::Compare);
+    gpu.write(set_, 3, lines_, Gpu::Linear), gpu.write(set_, 4, owners_, Gpu::Nearest), gpu.write(set_, 5, noise_, Gpu::Repeat), gpu.write(set_, 6, shadow_, Gpu::Compare), gpu.write(set_, 7, marks_, Gpu::Nearest);
     groundLayout_ = gpu.layout(16, setLayout_);
     thingLayout_ = gpu.layout(40, setLayout_);
     PipelineInfo p{terrain_vert, terrain_frag, groundLayout_, colour, depth, samples};
@@ -190,7 +191,7 @@ void Terrain::shutdown() {
     for (auto& t : workers_) t.join();
     workers_.clear();
     gpu_->waitIdle();
-    for (auto* i : {&heights_, &covers_, &lines_, &owners_, &noise_, &shadow_}) gpu_->destroy(*i);
+    for (auto* i : {&heights_, &covers_, &lines_, &marks_, &owners_, &noise_, &shadow_}) gpu_->destroy(*i);
     for (auto* b : {&things_, &meshes_, &countries_, &index_}) gpu_->destroy(*b);
     for (auto p : {ground_, thing_, sky_, groundShadow_, thingShadow_}) vkDestroyPipeline(gpu_->device, p, nullptr);
     for (auto l : {groundLayout_, thingLayout_}) vkDestroyPipelineLayout(gpu_->device, l, nullptr);
@@ -306,6 +307,7 @@ void Terrain::upload(double time) {
         copy(heights_, g.tile->height, sizeof g.tile->height, kHeightN);
         copy(covers_, g.tile->cover, sizeof g.tile->cover, kCoverN);
         copy(lines_, g.tile->lines, sizeof g.tile->lines, kCoverN);
+        copy(marks_, g.tile->marks, sizeof g.tile->marks, kCoverN);
         if (!g.tile->things.empty()) {
             int f = -1;
             for (int i = 0; i < kThingSlots; ++i) {

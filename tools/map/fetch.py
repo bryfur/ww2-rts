@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Download the map's source data. Safe to stop and run again: finished files are kept.
 
-    fetch.py DEST [dem30|dem90|cover|vectors|geonames|rail ...]
+    fetch.py DEST [dem30|dem90|cover|vectors|geonames|rail|motorways|osm ...]
 
 Only the standard library is used, so this runs on a bare machine.
 """
@@ -140,11 +140,29 @@ def rail(dest):
     return True
 
 
+def motorways(dest):
+    """Autobahn, autostrade and the few others, with dates, from OpenHistoricalMap."""
+    ohm(f'[out:json][timeout:600];way["highway"="motorway"]({LAT0},{LON0},{LAT1},{LON1});out tags geom;', dest + "/vectors/ohm_motorways.json")
+    return True
+
+
+# Today's network from OpenStreetMap, as Geofabrik cuts it (ODbL). About 42 GB; only the parts net.cpp needs are kept.
+GEOFABRIK = ["europe-latest", *(f"russia/{r}-fed-district-latest" for r in ("central", "northwestern", "volga", "south", "north-caucasus", "crimean")), "russia/kaliningrad-latest",
+             *(f"asia/{c}-latest" for c in ("armenia", "azerbaijan", "lebanon", "syria", "iraq", "iran", "kazakhstan")),
+             *(f"africa/{c}-latest" for c in ("morocco", "algeria", "tunisia"))]
+
+
+def osm(dest):
+    os.makedirs(dest + "/osm-europe", exist_ok=True)
+    return many("osm", [(f"https://download.geofabrik.de/{f}.osm.pbf", f"{dest}/osm-europe/{os.path.basename(f)[:-7]}.osm.pbf") for f in GEOFABRIK], 1)
+
+
 if __name__ == "__main__":
-    dest, what = sys.argv[1], sys.argv[2:] or ["vectors", "geonames", "rail", "dem90", "cover", "dem30"]
+    dest, what = sys.argv[1], sys.argv[2:] or ["vectors", "geonames", "rail", "motorways", "osm", "dem90", "cover", "dem30"]
     ok = True
     for w in what:
         ok &= {"dem30": lambda: dem(dest, 30), "dem90": lambda: dem(dest, 90),
                "cover": lambda: cover(dest), "vectors": lambda: vectors(dest),
+               "motorways": lambda: motorways(dest), "osm": lambda: osm(dest),
                "geonames": lambda: geonames(dest), "rail": lambda: rail(dest)}[w]()
     sys.exit(not ok)

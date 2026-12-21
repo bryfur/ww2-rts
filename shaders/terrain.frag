@@ -6,9 +6,9 @@ layout(set = 0, binding = 1) uniform sampler2DArray heights;
 layout(set = 0, binding = 2) uniform usampler2DArray covers;
 layout(set = 0, binding = 3) uniform sampler2DArray lines;
 layout(set = 0, binding = 4) uniform usampler2D owners;
-layout(set = 0, binding = 5) uniform sampler2D noises;
+layout(set = 0, binding = 5) uniform sampler2D noises;              // 256 knots a side, repeating, with mips
 layout(set = 0, binding = 6) uniform sampler2DShadow shadows;
-//         // 256 knots a side, repeating, with mips
+layout(set = 0, binding = 7) uniform usampler2DArray marks;         // the nearest road: class | surface << 3 | bridge << 6; half width in 1/8 m
 layout(location = 0) in vec2 vP;
 layout(location = 1) in vec3 vPos;
 layout(location = 2) in float vMorph;
@@ -84,6 +84,12 @@ vec3 fields(ivec2 w, vec2 f, float foot, out float furrow) {
     return srgb(col);
 }
 
+vec4 edges(uint layer, vec2 p, float size) {                        // metres to the edge of border, river, rail, road; below 0 inside
+    return (texture(lines, vec3((p * 256.0 + 1.0) / 258.0, layer)) * 12.0 - 4.0) * size / 256.0;
+}
+const int HIGHWAY = 0, MAIN = 1, SECONDARY = 2, MINOR = 3, STREET = 4, TRACK = 5;
+const int CONCRETE = 0, ASPHALT = 1, SETTS = 2, MACADAM = 3, DIRT = 4;
+
 void main() {
     Tile t = tiles.t[vTile];
     float d = length(vPos);
@@ -91,20 +97,27 @@ void main() {
     float m = clamp(vMorph, 0.0, 1.0);
     vec4 a = vec4(0), b = vec4(0);
     vec2 g = vec2(0);
-    vec4 near = vec4(0);                                            // metres to border, river, rail, road
+    vec4 near = vec4(0);                                            // metres to the edge of border, river, rail, road
+    uvec2 mark = uvec2(0);
     vec2 pp = t.parentOffset + vP * 0.5;
     if (m < 0.99) {
         cover(t.layer, vP, a, b, 1.0 - m);
         g += slope(t.layer, vP, t.size) * (1.0 - m);
-        near += texture(lines, vec3((vP * 256.0 + 1.0) / 258.0, t.layer)) * t.size / 32.0 * (1.0 - m);
+        near += edges(t.layer, vP, t.size) * (1.0 - m);
     }
     if (m > 0.01) {
         cover(t.parentLayer, pp, a, b, m);
         g += slope(t.parentLayer, pp, t.size * 2.0) * m;
-        near += texture(lines, vec3((pp * 256.0 + 1.0) / 258.0, t.parentLayer)) * t.size / 16.0 * m;
+        near += edges(t.parentLayer, pp, t.size * 2.0) * m;
     }
+    if (m < 0.5) mark = texelFetch(marks, ivec3(ivec2(vP * 256.0 + 1.0), t.layer), 0).rg;
+    else mark = texelFetch(marks, ivec3(ivec2(pp * 256.0 + 1.0), t.parentLayer), 0).rg;
     float total = dot(a, vec4(1)) + dot(b, vec4(1));
     a /= total; b /= total;
+    if (foot < 60.0) {                                              // rivers and brooks, with an even edge
+        float wet = 1.0 - smoothstep(-0.5, 0.5, near.y / max(foot, 0.3) - 0.3);
+        a *= 1.0 - wet; b *= 1.0 - wet; a.x += wet;
+    }
     vec2 local = vP * t.size;
     ivec2 w = t.world + ivec2(floor(local));
     vec2 f = fract(local);
@@ -174,15 +187,46 @@ void main() {
         col = mix(col, nation * (0.3 + 1.6 * lum), band * 0.55 * frame.tint);
     }
     // Lines, never thinner than a pixel or so.
-    if (landShare > 0.02) {
+    if (landShare > 0.02 || near.w < 0.0) {
+        // Roads: their real width close up, never thinner than a pixel or so, and small ones fade out with height.
+        int kind = int(mark.x & 7u), surface = int(mark.x >> 3 & 7u);
+        float wide = float(mark.y) / 8.0;
+        if (mark.y > 0u) {
+            const float LEAST[6] = float[6](1.0, 0.95, 0.7, 0.5, 0.42, 0.38);           // half a line's least width, pixels
+            const float GONE[6] = float[6](1400.0, 900.0, 170.0, 34.0, 22.0, 11.0);     // metres a pixel at which it is gone
+            float grow = max(0.0, LEAST[kind] * px - wide), e = near.w - grow;
+            float on = 1.0 - smoothstep(-0.5, 0.5, e / px);
+            float seen = 1.0 - smoothstep(GONE[kind] * 0.4, GONE[kind], foot);
+            const vec3 SURFACE[5] = vec3[5](vec3(0.66, 0.64, 0.59), vec3(0.36, 0.36, 0.36), vec3(0.47, 0.44, 0.41), vec3(0.62, 0.57, 0.47), vec3(0.58, 0.49, 0.35));
+            vec3 c = srgb(SURFACE[surface]) * (0.85 + 0.3 * n3);
+            float out_ = near.w + wide;                             // metres from the middle
+            if (foot < 0.6) {
+                float fine = 1.0 - smoothstep(0.2, 0.6, foot);
+                if (surface == DIRT || surface == MACADAM) {        // wheel tracks, and grass between them
+                    float rut = exp(-pow((out_ - 0.75) / 0.28, 2.0));
+                    c *= 1.0 - 0.28 * rut * fine;
+                    if (kind == TRACK) c = mix(c, ground, fine * (1.0 - smoothstep(0.2, 0.45, out_)) * 0.75);
+                }
+                if (surface == SETTS) c *= 1.0 - 0.18 * fine * step(0.5, noise(w, f, 1, 31u, foot));
+                if (kind == HIGHWAY) c = mix(c, ground, fine * (1.0 - smoothstep(1.9, 2.3, out_)));      // the green strip
+            }
+            vec3 chart = srgb(kind <= MAIN ? vec3(0.86, 0.80, 0.64) : kind == SECONDARY ? vec3(0.78, 0.73, 0.60) : vec3(0.66, 0.61, 0.49));
+            c = mix(c * light, chart * (0.55 + 0.45 * light), smoothstep(1.5, 9.0, foot));
+            // A worn verge, and from higher up a dark edge that lifts the road off light fields.
+            float verge = 1.0 - smoothstep(0.0, kind == TRACK ? 0.7 : 1.6, near.w + 0.8 * (n3 - 0.5));
+            if (foot < 2.0) col = mix(col, srgb(vec3(0.50, 0.46, 0.31)) * light, verge * 0.6 * (1.0 - smoothstep(0.8, 2.0, foot)));
+            float casing = (1.0 - smoothstep(0.4, 1.5, e / px)) * smoothstep(2.0, 6.0, foot) * (kind <= SECONDARY ? 0.45 : 0.2);
+            col = mix(col, srgb(vec3(0.20, 0.17, 0.13)), casing * seen);
+            col = mix(col, c, on * seen * (kind == TRACK ? 0.85 : 0.96));
+        }
         float river = 1.0 - smoothstep(0.55, 1.5, near.y / px);
-        col = mix(col, srgb(vec3(0.24, 0.38, 0.49)), river * 0.85 * smoothstep(60.0, 160.0, foot));
+        col = mix(col, srgb(vec3(0.24, 0.38, 0.49)), river * 0.85 * smoothstep(40.0, 60.0, foot));
         float half_ = max(2.6, px * 0.55);
         float rail = 1.0 - smoothstep(half_, half_ + px * 0.9, near.z);
         vec3 railCol = srgb(foot < 0.8 ? vec3(0.38, 0.35, 0.32) : vec3(0.17, 0.15, 0.14));
         col = mix(col, railCol * (foot < 0.8 ? light : vec3(1)), rail * mix(0.95, 0.45, smoothstep(60.0, 260.0, foot)) * (1.0 - smoothstep(420.0, 900.0, foot)));
         if (foot < 0.35) {                                          // the two rails themselves
-            float r = abs(near.z - 0.75);
+            float r = abs(near.z - 0.72);
             col = mix(col, vec3(0.10), (1.0 - smoothstep(0.06, 0.06 + px, r)) * 0.8);
         }
     }

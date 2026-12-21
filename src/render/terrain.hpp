@@ -73,7 +73,7 @@ private:
     static constexpr int kSlots = 640, kThingSlots = 112, kThingMax = 136 * 136 + 38 * 38;
     Gpu* gpu_ = nullptr;
     map::World* world_ = nullptr;
-    Image heights_, covers_, lines_, owners_, noise_, shadow_;
+    Image heights_, covers_, lines_, marks_, owners_, noise_, shadow_;
     Buffer things_, meshes_, countries_, index_;
     struct Mesh { uint32_t first, count; } mesh_[map::kThingKinds][2];
     uint32_t indexCount_ = 0;

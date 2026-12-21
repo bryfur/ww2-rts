@@ -1,0 +1,266 @@
+id	parent	nation	level	type	name	commander	lat	lon	strength_pct	available	source	confidence
+# Every formation on 1 September 1939. Written by hand from the sources named in each row (keys: sources.tsv); see README.md.
+ger_ag_n		Germany	army_group		Army Group North	Fedor von Bock	53.763	16.096			niehorster	high
+ger_a3	ger_ag_n	Germany	army		3rd Army	Georg von Küchler	53.915	19.930			niehorster	high
+ger_c1	ger_a3	Germany	corps		I Corps	Walter Petzel	53.361	20.427			niehorster	medium
+ger_d11	ger_c1	Germany	division	German infantry division, 1st wave	11th Infantry Division	Max Bock	53.265	20.440	100	1939-09-01	niehorster,ldw	medium
+ger_d61	ger_c1	Germany	division	German infantry division, 2nd wave	61st Infantry Division	Siegfried Haenicke	53.285	20.330	100	1939-09-01	niehorster,ldw	medium
+ger_pzkempf	ger_c1	Germany	division	German Panzer Division Kempf	Panzer Division Kempf	Werner Kempf	53.360	20.600	100	1939-09-01	niehorster,niehorster_org	medium
+ger_cwodrig	ger_a3	Germany	corps		Corps Wodrig	Albert Wodrig	53.550	20.980			niehorster	low
+ger_d1	ger_cwodrig	Germany	division	German infantry division, 1st wave	1st Infantry Division	Joachim von Kortzfleisch	53.355	20.720	100	1939-09-01	niehorster,ldw	medium
+ger_d12	ger_cwodrig	Germany	division	German infantry division, 1st wave	12th Infantry Division	Ludwig von der Leyen	53.400	20.900	100	1939-09-01	niehorster,ldw	medium
+ger_c21	ger_a3	Germany	corps		XXI Corps	Nikolaus von Falkenhorst	53.596	19.568			niehorster	low
+ger_d21	ger_c21	Germany	division	German infantry division, 1st wave	21st Infantry Division	Kuno-Hans von Both	53.600	19.270	100	1939-09-01	niehorster,ldw	medium
+ger_d228	ger_c21	Germany	division	German infantry division, 3rd wave	228th Infantry Division	Hans Suttner	53.535	19.310	100	1939-09-01	niehorster,ldw	medium
+ger_cbrand	ger_a3	Germany	corps		Group Brand	Albrecht Brand	54.030	21.770			niehorster	medium
+ger_bloetzen	ger_cbrand	Germany	brigade	German Landwehr brigade	Lötzen Brigade	Otto Ottenbacher	53.810	21.940	100	1939-09-01	niehorster	medium
+ger_bgoldap	ger_cbrand	Germany	brigade	German Landwehr brigade	Goldap Brigade		54.310	22.310	80	1939-09-01	niehorster	medium
+ger_bkoenigsberg	ger_cbrand	Germany	brigade	German fortress garrison	Königsberg Fortress	Albrecht Brand	54.700	20.497	100	1939-09-01	niehorster	high
+ger_g15	ger_a3	Germany	brigade	German frontier guard brigade	Frontier Guard Command 15	Wilhelm Schede	53.630	21.810	100	1939-09-01	niehorster	low
+ger_d217	ger_a3	Germany	division	German infantry division, 3rd wave	217th Infantry Division	Richard Baltzer	53.420	20.030	100	1939-09-01	niehorster,ldw,plwiki	medium
+ger_bcav1	ger_a3	Germany	brigade	German cavalry brigade	1st Cavalry Brigade	Kurt Feldt	53.500	21.340	100	1939-09-01	niehorster	medium
+ger_gmedem	ger_a3	Germany	brigade	German frontier guard brigade	Group Medem	Walther von Medem	54.036	19.027	100	1939-09-01	niehorster	medium
+ger_geberhardt	ger_a3	Germany	brigade	German frontier guard brigade	Group Eberhardt	Friedrich-Georg Eberhardt	54.360	18.640	85	1939-09-01	niehorster,enwiki	high
+ger_a4	ger_ag_n	Germany	army		4th Army	Günther von Kluge	53.420	16.818			niehorster	high
+ger_c2	ger_a4	Germany	corps		II Corps	Adolf Strauß	53.400	16.950			niehorster	low
+ger_d3	ger_c2	Germany	division	German infantry division, 1st wave	3rd Infantry Division	Walter Lichel	53.410	17.150	100	1939-09-01	niehorster,ldw	medium
+ger_d32	ger_c2	Germany	division	German infantry division, 1st wave	32nd Infantry Division	Franz Böhme	53.490	17.260	100	1939-09-01	niehorster,ldw	medium
+ger_c3	ger_a4	Germany	corps		III Corps	Curt Haase	53.290	16.970			niehorster	low
+ger_d50	ger_c3	Germany	division	German infantry division, 50th	50th Infantry Division	Konrad Sorsche	53.355	17.050	100	1939-09-01	niehorster,ldw	high
+ger_bnetze	ger_c3	Germany	brigade	German frontier guard brigade	Netze Brigade	Eccard von Gablenz	53.130	16.780	100	1939-09-01	niehorster	medium
+ger_c19	ger_a4	Germany	corps		XIX Corps (motorised)	Heinz Guderian	53.630	17.160			niehorster	low
+ger_d2m	ger_c19	Germany	division	German motorised infantry division	2nd Infantry Division (motorised)	Paul Bader	53.630	17.380	100	1939-09-01	niehorster,ldw	medium
+ger_d20m	ger_c19	Germany	division	German motorised infantry division	20th Infantry Division (motorised)	Mauritz von Wiktorin	53.700	17.360	100	1939-09-01	niehorster,ldw	medium
+ger_pz3	ger_c19	Germany	division	German panzer division, 3rd	3rd Panzer Division	Leo Geyr von Schweppenburg	53.560	17.320	100	1939-09-01	niehorster,ldw	medium
+ger_g1	ger_a4	Germany	corps		Frontier Guard Command 1	Leonhard Kaupisch	54.460	17.030			niehorster	medium
+ger_d207	ger_g1	Germany	division	German infantry division, 3rd wave	207th Infantry Division	Karl von Tiedemann	54.170	17.500	100	1939-09-01	niehorster,ldw	high
+ger_g1b	ger_g1	Germany	brigade	German frontier guard brigade	Frontier Guard Regiments 32 and 42		54.550	17.800	65	1939-09-01	niehorster	medium
+ger_g2	ger_a4	Germany	brigade	German frontier guard brigade	Frontier Guard Command 2	Friedrich Büchs	53.020	16.450	130	1939-09-01	niehorster	medium
+ger_g12	ger_a4	Germany	brigade	German frontier guard brigade	Frontier Guard Command 12	Hermann Metz	52.445	15.580	150	1939-09-01	niehorster	medium
+ger_d23	ger_a4	Germany	division	German infantry division, 1st wave	23rd Infantry Division	Walter von Brockdorff-Ahlefeldt	53.680	17.000	100	1939-09-01	niehorster,ldw	medium
+ger_d218	ger_a4	Germany	division	German infantry division, 3rd wave	218th Infantry Division	Woldemar von Grote	53.708	16.699	100	1939-09-01	niehorster,ldw	low
+ger_d73	ger_ag_n	Germany	division	German infantry division, 2nd wave	73rd Infantry Division	Friedrich von Rabenau	53.265	16.470	100	1939-09-01	niehorster,ldw	medium
+ger_d206	ger_ag_n	Germany	division	German infantry division, 3rd wave	206th Infantry Division	Hugo Höfl	54.632	21.811	100	1939-09-01	niehorster,ldw	medium
+ger_d208	ger_ag_n	Germany	division	German infantry division, 3rd wave	208th Infantry Division	Moritz von Andreas	52.860	15.540	100	1939-09-03	niehorster,ldw	low
+ger_pz10	ger_ag_n	Germany	division	German panzer division, 10th	10th Panzer Division	Ferdinand Schaal	54.030	17.000	100	1939-09-01	niehorster,dewiki	low
+ger_ag_s		Germany	army_group		Army Group South	Gerd von Rundstedt	50.474	17.334			niehorster	high
+ger_a8	ger_ag_s	Germany	army		8th Army	Johannes Blaskowitz	51.110	17.030			niehorster	high
+ger_c10	ger_a8	Germany	corps		X Corps	Wilhelm Ulex	51.300	17.700			niehorster	low
+ger_d24	ger_c10	Germany	division	German infantry division, 1st wave	24th Infantry Division	Friedrich Olbricht	51.400	17.660	100	1939-09-01	niehorster,ldw	high
+ger_d30	ger_a8	Germany	division	German infantry division, 1st wave	30th Infantry Division	Kurt von Briesen	51.370	17.470	100	1939-09-01	niehorster,ldw,tessin	medium
+ger_c13	ger_a8	Germany	corps		XIII Corps	Maximilian von Weichs	51.070	17.720			dewiki	low
+ger_d10	ger_c13	Germany	division	German infantry division, 1st wave	10th Infantry Division	Conrad von Cochenhausen	51.060	17.930	100	1939-09-01	niehorster,ldw	medium
+ger_d17	ger_c13	Germany	division	German infantry division, 1st wave	17th Infantry Division	Herbert Loch	51.110	18.200	100	1939-09-01	niehorster,ldw	medium
+ger_lssah	ger_c13	Germany	brigade	German motorised regiment	Motorised Regiment LSSAH	Josef Dietrich	51.090	18.290	100	1939-09-01	niehorster	low
+ger_g13	ger_a8	Germany	brigade	German frontier guard brigade	Frontier Guard Command 13	Max von Schenckendorff	51.664	16.084	130	1939-09-01	niehorster	medium
+ger_g14	ger_a8	Germany	brigade	German frontier guard brigade	Frontier Guard Command 14	Kurt Ludwig von Gienanth	51.470	16.920	130	1939-09-01	niehorster	medium
+ger_a10	ger_ag_s	Germany	army		10th Army	Walter von Reichenau	50.685	17.931			niehorster	high
+ger_c4	ger_a10	Germany	corps		IV Corps	Viktor von Schwedler	50.730	18.530			niehorster	high
+ger_d4	ger_c4	Germany	division	German infantry division, 1st wave	4th Infantry Division	Erik Hansen	50.680	18.500	100	1939-09-01	niehorster,ldw,plwiki	medium
+ger_d46	ger_c4	Germany	division	German infantry division, 1st wave	46th Infantry Division	Paul von Hase	50.790	18.550	100	1939-09-01	niehorster,ldw	medium
+ger_c11	ger_a10	Germany	corps		XI Corps	Emil Leeb	50.970	18.200			dewiki	low
+ger_d18	ger_c11	Germany	division	German infantry division, 1st wave	18th Infantry Division	Friedrich-Carl Cranz	51.030	18.380	100	1939-09-01	dewiki,plwiki	high
+ger_d19	ger_c11	Germany	division	German infantry division, 1st wave	19th Infantry Division	Günther Schwantes	50.970	18.500	100	1939-09-01	dewiki,ldw,plwiki	high
+ger_c14	ger_a10	Germany	corps		XIV Corps (motorised)	Gustav von Wietersheim	50.930	18.220			niehorster	high
+ger_d13m	ger_c14	Germany	division	German motorised infantry division	13th Infantry Division (motorised)	Paul Otto	51.020	18.120	100	1939-09-01	dewiki	low
+ger_d29m	ger_c14	Germany	division	German motorised infantry division	29th Infantry Division (motorised)	Joachim Lemelsen	50.890	17.830	100	1939-09-01	dewiki	low
+ger_c15	ger_a10	Germany	corps		XV Corps (motorised)	Hermann Hoth	50.450	18.520			niehorster	high
+ger_le2	ger_c15	Germany	division	German light division, 2nd	2nd Light Division	Georg Stumme	50.540	18.700	100	1939-09-01	niehorster,dewiki,plwiki	medium
+ger_le3	ger_c15	Germany	division	German light division, 3rd	3rd Light Division	Adolf-Friedrich Kuntzen	50.530	18.330	100	1939-09-01	dewiki	low
+ger_c16	ger_a10	Germany	corps		XVI Corps (motorised)	Erich Hoepner	50.850	18.490			niehorster	high
+ger_pz1	ger_c16	Germany	division	German panzer division, 1st	1st Panzer Division	Rudolf Schmidt	50.880	18.630	100	1939-09-01	niehorster,ldw	medium
+ger_pz4	ger_c16	Germany	division	German panzer division, 4th	4th Panzer Division	Georg-Hans Reinhardt	50.925	18.590	100	1939-09-01	dewiki,plwiki	high
+ger_d14	ger_c16	Germany	division	German infantry division, 1st wave	14th Infantry Division	Peter Weyer	50.900	18.400	100	1939-09-01	niehorster,ldw	high
+ger_d31	ger_c16	Germany	division	German infantry division, 1st wave	31st Infantry Division	Rudolf Kaempfe	50.760	18.100	100	1939-09-01	niehorster,ldw	medium
+ger_le1	ger_a10	Germany	division	German light division, 1st	1st Light Division	Friedrich-Wilhelm von Loeper	51.120	18.100	100	1939-09-01	niehorster,niehorster_org	low
+ger_a14	ger_ag_s	Germany	army		14th Army	Wilhelm List	49.590	18.010			niehorster	high
+ger_c8	ger_a14	Germany	corps		VIII Corps	Ernst Busch	50.120	18.170			niehorster	low
+ger_d8	ger_c8	Germany	division	German infantry division, 1st wave	8th Infantry Division	Rudolf Koch-Erpach	50.240	18.650	100	1939-09-01	niehorster,plwiki	medium
+ger_d28	ger_c8	Germany	division	German infantry division, 1st wave	28th Infantry Division	Hans von Obstfelder	50.190	18.460	100	1939-09-01	niehorster,ldw,plwiki	medium
+ger_pz5	ger_c8	Germany	division	German panzer division, 5th	5th Panzer Division	Heinrich von Vietinghoff	50.090	18.260	100	1939-09-01	niehorster,ldw,plwiki	high
+ger_d239	ger_c8	Germany	division	German infantry division, 3rd wave	239th Infantry Division	Ferdinand Neuling	50.270	18.500	100	1939-09-01	niehorster,ldw	medium
+ger_rgermania	ger_c8	Germany	brigade	German motorised regiment	Motorised Regiment Germania	Karl-Maria Demelhuber	50.330	18.150	100	1939-09-01	niehorster	low
+ger_g3	ger_c8	Germany	brigade	German frontier guard brigade	Frontier Guard Command 3	Georg Brandt	50.360	18.880	100	1939-09-01	niehorster	medium
+ger_c17	ger_a14	Germany	corps		XVII Corps	Werner Kienitz	49.820	18.240			niehorster	low
+ger_d44	ger_c17	Germany	division	German infantry division, 1st wave	44th Infantry Division	Albrecht Schubert	49.790	18.330	100	1939-09-01	niehorster,ldw	medium
+ger_d45	ger_c17	Germany	division	German infantry division, 1st wave	45th Infantry Division	Friedrich Materna	49.680	18.360	100	1939-09-01	niehorster,ldw	high
+ger_d7	ger_c17	Germany	division	German infantry division, 1st wave	7th Infantry Division	Eugen Ott	49.430	18.790	100	1939-09-01	niehorster,ldw	high
+ger_c18	ger_a14	Germany	corps		XVIII Corps	Eugen Beyer	49.210	19.300			niehorster	low
+ger_pz2	ger_c18	Germany	division	German panzer division, 2nd	2nd Panzer Division	Rudolf Veiel	49.420	19.490	100	1939-09-01	niehorster,ldw,dewiki	high
+ger_le4	ger_c18	Germany	division	German light division, 4th	4th Light Division	Alfred von Hubicki	49.360	19.660	100	1939-09-01	niehorster,dewiki	medium
+ger_gb3	ger_c18	Germany	division	German mountain division, 3rd	3rd Mountain Division	Eduard Dietl	49.255	19.600	100	1939-09-01	niehorster,ldw,dewiki	medium
+ger_g30	ger_a14	Germany	brigade	German frontier guard brigade	Frontier Guard Command 30	Erwin Engelbrecht	49.200	16.610	45	1939-09-01	niehorster	medium
+ger_c7	ger_ag_s	Germany	corps		VII Corps	Eugen von Schobert	50.660	17.600			niehorster	low
+ger_d27	ger_c7	Germany	division	German infantry division, 1st wave	27th Infantry Division	Friedrich Bergmann	50.640	17.880	100	1939-09-01	niehorster,ldw	high
+ger_d68	ger_c7	Germany	division	German infantry division, 2nd wave	68th Infantry Division	Georg Braun	50.475	17.970	100	1939-09-01	niehorster	low
+ger_c22	ger_ag_s	Germany	corps		XXII Corps	Ewald von Kleist	50.860	17.470			niehorster	low
+ger_d62	ger_c22	Germany	division	German infantry division, 2nd wave	62nd Infantry Division	Walter Keiner	51.030	16.770	100	1939-09-02	niehorster,ldw	medium
+ger_d213	ger_c22	Germany	division	German infantry division, 3rd wave	213th Infantry Division	René de l'Homme de Courbière	51.310	17.060	100	1939-09-02	niehorster,ldw	medium
+ger_d221	ger_c22	Germany	division	German infantry division, 3rd wave	221st Infantry Division	Johann Pflugbeil	51.210	17.380	100	1939-09-02	niehorster,ldw	medium
+ger_d252	ger_ag_s	Germany	division	German infantry division, 4th wave	252nd Infantry Division	Diether von Boehm-Bezing	51.530	17.270	100	1939-09-03	niehorster,ldw	high
+ger_d257	ger_ag_s	Germany	division	German infantry division, 4th wave	257th Infantry Division	Max von Viebahn	52.480	13.530	100	1939-09-08	niehorster,ldw	medium
+ger_d258	ger_ag_s	Germany	division	German infantry division, 4th wave	258th Infantry Division	Walter Wollmann	51.620	15.310	100	1939-09-06	niehorster,ldw	low
+ger_d56	ger_ag_s	Germany	division	German infantry division, 2nd wave	56th Infantry Division	Karl Kriebel	50.320	17.580	100	1939-09-04	niehorster,ldw	low
+ger_d57	ger_ag_s	Germany	division	German infantry division, 2nd wave	57th Infantry Division	Oskar Blümm	49.587	17.257	100	1939-09-08	niehorster,ldw	low
+ger_gb1	ger_ag_s	Germany	division	German mountain division, 1st	1st Mountain Division	Ludwig Kübler	49.210	18.740	100	1939-09-04	niehorster,dewiki	medium
+ger_gb2	ger_ag_s	Germany	division	German mountain division, 2nd	2nd Mountain Division	Valentin Feurstein	49.060	20.300	100	1939-09-05	niehorster,ldw	medium
+ger_fl7	ger_ag_s	Germany	division	German airborne division	7th Air Division	Kurt Student	51.210	16.162	100	1939-09-01	enwiki	medium
+ger_ag_c		Germany	army_group		Army Group C	Wilhelm von Leeb	50.100	8.675			niehorster	high
+ger_a1	ger_ag_c	Germany	army		1st Army	Erwin von Witzleben	49.845	7.860			niehorster	medium
+ger_c9	ger_a1	Germany	corps		IX Corps	Hermann Geyer	49.200	8.120			niehorster	low
+ger_d25	ger_c9	Germany	division	German infantry division, 1st wave	25th Infantry Division	Christian Hansen	49.100	7.990	100	1939-09-01	niehorster,ldw	low
+ger_d33	ger_c9	Germany	division	German infantry division, 1st wave	33rd Infantry Division	Hermann von Speck	49.080	8.200	100	1939-09-01	niehorster,ldw	medium
+ger_c12	ger_a1	Germany	corps		XII Corps	Walther Schroth	49.470	7.170			niehorster	medium
+ger_d15	ger_c12	Germany	division	German infantry division, 1st wave	15th Infantry Division	Walter Behschnitt	49.255	6.860	100	1939-09-01	niehorster,ldw	high
+ger_d34	ger_c12	Germany	division	German infantry division, 1st wave	34th Infantry Division	Hans Behlendorff	49.320	6.760	100	1939-09-01	niehorster,ldw	high
+ger_d52	ger_c12	Germany	division	German infantry division, 2nd wave	52nd Infantry Division	Karl Hollidt	49.400	7.160	100	1939-09-03	niehorster,ldw	low
+ger_d79	ger_c12	Germany	division	German infantry division, 2nd wave	79th Infantry Division	Karl Strecker	49.410	6.910	100	1939-09-03	niehorster,ldw	medium
+ger_gwendel	ger_c12	Germany	brigade	German frontier guard brigade	Frontier Guard Command St. Wendel		49.440	6.630	100	1939-09-01	niehorster	medium
+ger_csaarpf	ger_a1	Germany	corps		Frontier Guard Command Saarpfalz	Walter Kuntze	49.443	7.772			niehorster	medium
+ger_d6	ger_csaarpf	Germany	division	German infantry division, 1st wave	6th Infantry Division	Arnold von Biegeleben	49.230	7.250	100	1939-09-01	niehorster,ldw	high
+ger_d9	ger_csaarpf	Germany	division	German infantry division, 1st wave	9th Infantry Division	Georg von Apell	49.201	7.605	100	1939-09-01	niehorster,ldw	medium
+ger_d36	ger_csaarpf	Germany	division	German infantry division, 1st wave	36th Infantry Division	Georg Lindemann	49.247	7.370	100	1939-09-01	niehorster,ldw	high
+ger_d71	ger_csaarpf	Germany	division	German infantry division, 2nd wave	71st Infantry Division	Wolfgang Ziegler	49.410	7.570	100	1939-09-03	niehorster,ldw	medium
+ger_d75	ger_a1	Germany	division	German infantry division, 2nd wave	75th Infantry Division	Ernst Hammer	49.540	7.400	100	1939-09-03	niehorster,ldw	low
+ger_d209	ger_a1	Germany	division	German infantry division, 3rd wave	209th Infantry Division	Hans Stengel	49.790	7.460	100	1939-09-05	niehorster,ldw	low
+ger_d214	ger_a1	Germany	division	German infantry division, 3rd wave	214th Infantry Division	Theodor Groppe	49.710	7.670	100	1939-09-04	niehorster,ldw	low
+ger_d223	ger_a1	Germany	division	German infantry division, 3rd wave	223rd Infantry Division	Paul-Willi Körner	49.665	8.010	100	1939-09-06	niehorster,ldw	low
+ger_d231	ger_a1	Germany	division	German infantry division, 3rd wave	231st Infantry Division	Hans Schönhärl	49.490	7.740	100	1939-09-05	niehorster,ldw	medium
+ger_d246	ger_a1	Germany	division	German infantry division, 3rd wave	246th Infantry Division	Erich Denecke	49.350	8.140	100	1939-09-04	niehorster,ldw	high
+ger_a5	ger_ag_c	Germany	army		5th Army	Curt Liebmann	50.330	7.220			niehorster	high
+ger_c5	ger_a5	Germany	corps		V Corps	Richard Ruoff	50.530	6.470			niehorster	low
+ger_d22	ger_c5	Germany	division	German infantry division, 1st wave	22nd Infantry Division	Hans von Sponeck	50.490	6.440	70	1939-09-01	niehorster,ldw	high
+ger_d225	ger_c5	Germany	division	German infantry division, 3rd wave	225th Infantry Division	Ernst Schaumburg	50.760	6.120	100	1939-09-04	niehorster,ldw	high
+ger_c6	ger_a5	Germany	corps		VI Corps	Otto-Wilhelm Förster	50.932	6.948			niehorster	low
+ger_c27	ger_a5	Germany	corps		XXVII Corps	Karl von Prager	50.210	6.420			niehorster	low
+ger_d16	ger_c27	Germany	division	German infantry division, 1st wave	16th Infantry Division	Gotthard Heinrici	49.970	6.520	100	1939-09-01	niehorster,ldw	high
+ger_d69	ger_c27	Germany	division	German infantry division, 2nd wave	69th Infantry Division	Hermann Tittel	50.240	6.290	100	1939-09-03	niehorster,ldw	low
+ger_d211	ger_c27	Germany	division	German infantry division, 3rd wave	211th Infantry Division	Kurt Renner	50.090	6.270	100	1939-09-04	niehorster,ldw	medium
+ger_d216	ger_c27	Germany	division	German infantry division, 3rd wave	216th Infantry Division	Hermann Boettcher	50.220	6.660	100	1939-09-06	niehorster,ldw	low
+ger_c30	ger_a5	Germany	corps		XXX Corps	Otto Hartmann	51.336	6.554			niehorster	low
+ger_g9	ger_c30	Germany	brigade	German frontier guard brigade	Frontier Guard Command 9	Hans von Sommerfeld	51.520	6.320	100	1939-09-01	niehorster	low
+ger_ceifel	ger_a5	Germany	corps		Frontier Guard Command Eifel	Erich Raschick	49.985	6.890			niehorster	medium
+ger_gtrier	ger_ceifel	Germany	brigade	German frontier guard brigade	Frontier Guard Command Trier	Karl Spang	49.756	6.639	140	1939-09-01	niehorster	medium
+ger_gaachen	ger_ceifel	Germany	brigade	German frontier guard brigade	Frontier Guard Command Aachen	Franz Mattenklott	50.570	6.260	100	1939-09-01	niehorster	medium
+ger_d26	ger_ceifel	Germany	division	German infantry division, 1st wave	26th Infantry Division	Sigismund von Förster	49.850	6.560	100	1939-09-01	dewiki,ldw	high
+ger_d86	ger_ceifel	Germany	division	German infantry division, 2nd wave	86th Infantry Division	Joachim Witthöft	50.200	6.830	100	1939-09-03	niehorster,ldw	low
+ger_d227	ger_ceifel	Germany	division	German infantry division, 3rd wave	227th Infantry Division	Friedrich Zickwolff	50.440	6.650	100	1939-09-04	niehorster,ldw	low
+ger_d58	ger_a5	Germany	division	German infantry division, 2nd wave	58th Infantry Division	Iwan Heunert	49.610	6.560	100	1939-09-03	niehorster,ldw	high
+ger_d87	ger_a5	Germany	division	German infantry division, 2nd wave	87th Infantry Division	Bogislav von Studnitz	50.040	6.600	100	1939-09-03	niehorster,ldw	low
+ger_a7	ger_ag_c	Germany	army		7th Army	Friedrich Dollmann	48.710	8.740			niehorster	high
+ger_coberrh	ger_a7	Germany	corps		Frontier Guard Command Oberrhein	Alfred Wäger	48.450	8.400			niehorster	low
+ger_d5	ger_coberrh	Germany	division	German infantry division, 1st wave	5th Infantry Division	Wilhelm Fahrmbacher	48.474	7.945	100	1939-09-01	niehorster,ldw	medium
+ger_d35	ger_coberrh	Germany	division	German infantry division, 1st wave	35th Infantry Division	Hans-Wolfgang Reinhard	48.770	8.190	100	1939-09-01	niehorster,ldw	high
+ger_d14lw	ger_coberrh	Germany	division	German Landwehr division	14th Landwehr Division	Ernst Richter	48.330	7.830	100	1939-09-01	niehorster	low
+ger_rderfuehrer	ger_coberrh	Germany	brigade	German motorised regiment	Motorised Regiment Der Führer	Georg Keppler	48.000	7.870	100	1939-09-01	niehorster	low
+ger_d78	ger_a7	Germany	division	German infantry division, 2nd wave	78th Infantry Division	Fritz Brand	48.630	8.070	100	1939-09-03	niehorster,ldw	high
+ger_d212	ger_a7	Germany	division	German infantry division, 3rd wave	212th Infantry Division	Walter Friedrichs	48.470	8.500	100	1939-09-05	niehorster,ldw	high
+ger_d215	ger_a7	Germany	division	German infantry division, 3rd wave	215th Infantry Division	Baptist Knieß	48.884	8.699	100	1939-09-04	niehorster,ldw	low
+ger_d76	ger_ag_c	Germany	division	German infantry division, 2nd wave	76th Infantry Division	Maximilian de Angelis	50.800	7.210	100	1939-09-04	niehorster,ldw	high
+ger_d251	ger_ag_c	Germany	division	German infantry division, 4th wave	251st Infantry Division	Hans Kratzert	50.870	9.710	100	1939-09-05	niehorster,ldw	medium
+ger_d253	ger_ag_c	Germany	division	German infantry division, 4th wave	253rd Infantry Division	Fritz Kühne	51.080	6.310	100	1939-09-05	niehorster,ldw	medium
+ger_d254	ger_ag_c	Germany	division	German infantry division, 4th wave	254th Infantry Division	Friedrich Koch	51.530	7.450	100	1939-09-14	niehorster,ldw	low
+ger_d255	ger_ag_c	Germany	division	German infantry division, 4th wave	255th Infantry Division	Wilhelm Wetzel	51.050	13.750	100	1939-09-08	niehorster,ldw	low
+ger_d256	ger_ag_c	Germany	division	German infantry division, 4th wave	256th Infantry Division	Josef Folttmann	51.335	12.410	100	1939-09-08	niehorster,ldw	low
+ger_d260	ger_ag_c	Germany	division	German infantry division, 4th wave	260th Infantry Division	Hans Schmidt	48.780	9.200	100	1939-09-09	niehorster,ldw	medium
+ger_d262	ger_ag_c	Germany	division	German infantry division, 4th wave	262nd Infantry Division	Edgar Theißen	48.202	16.365	100	1939-09-12	niehorster,ldw	medium
+ger_d263	ger_ag_c	Germany	division	German infantry division, 4th wave	263rd Infantry Division	Franz Karl	50.350	7.600	100	1939-09-08	niehorster,ldw	low
+ger_d267	ger_ag_c	Germany	division	German infantry division, 4th wave	267th Infantry Division	Ernst Feßmann	52.367	9.717	100	1939-09-08	niehorster,ldw	low
+ger_d268	ger_ag_c	Germany	division	German infantry division, 4th wave	268th Infantry Division	Erich Straube	48.132	11.573	100	1939-09-10	niehorster,ldw	low
+ger_d269	ger_ag_c	Germany	division	German infantry division, 4th wave	269th Infantry Division	Ernst-Eberhard Hell	53.552	9.998	100	1939-09-08	niehorster,ldw	medium
+pol_nw		Poland	army_group		Supreme Command	Edward Śmigły-Rydz	52.231	21.005			niehorster	high
+pol_a_pom	pol_nw	Poland	army		Army Pomorze	Władysław Bortnowski	53.014	18.598			niehorster,plwiki	high
+pol_go_wschod	pol_a_pom	Poland	corps		Operational Group East	Mikołaj Bołtuć	53.390	19.160			niehorster	low
+pol_d4	pol_go_wschod	Poland	division	Polish infantry division	4th Infantry Division	Mieczysław Rawicz-Mysłowski	53.310	19.280	100	1939-09-01	plwiki	high
+pol_d16	pol_go_wschod	Poland	division	Polish infantry division	16th Infantry Division	Stanisław Świtalski	53.430	18.980	100	1939-09-01	plwiki	high
+pol_go_czersk	pol_a_pom	Poland	corps		Operational Group Czersk	Stanisław Grzmot-Skotnicki	53.800	17.970			niehorster	medium
+pol_bk_pom	pol_go_czersk	Poland	brigade	Polish cavalry brigade, 3 regiments	Pomeranian Cavalry Brigade	Adam Zakrzewski	53.750	17.800	100	1939-09-01	niehorster,plwiki	medium
+pol_ow_chojnice	pol_go_czersk	Poland	brigade	Polish national defence brigade	Detachment Chojnice	Tadeusz Majewski	53.696	17.557	100	1939-09-01	niehorster	high
+pol_ow_koscierz	pol_go_czersk	Poland	brigade	Polish national defence brigade	Detachment Kościerzyna	Józef Staniszewski	54.122	17.981	40	1939-09-01	niehorster	medium
+pol_d9	pol_a_pom	Poland	division	Polish infantry division	9th Infantry Division	Józef Werobej	53.560	17.720	100	1939-09-01	niehorster,plwiki	medium
+pol_d15	pol_a_pom	Poland	division	Polish infantry division	15th Infantry Division	Zdzisław Przyjałkowski	53.140	17.920	100	1939-09-01	niehorster,plwiki	high
+pol_d27	pol_a_pom	Poland	division	Polish infantry division	27th Infantry Division	Juliusz Drapella	53.600	18.350	100	1939-09-01	niehorster,plwiki	low
+pol_lowyb	pol_nw	Poland	brigade	Polish coastal defence	Land Coast Defence	Stanisław Dąbek	54.520	18.530	100	1939-09-01	niehorster,plwiki	high
+pol_a_poz	pol_nw	Poland	army		Army Poznań	Tadeusz Kutrzeba	52.535	17.583			plwiki	high
+pol_d14	pol_a_poz	Poland	division	Polish infantry division	14th Infantry Division	Franciszek Wład	52.420	16.780	100	1939-09-01	niehorster	medium
+pol_d17	pol_a_poz	Poland	division	Polish infantry division	17th Infantry Division	Mieczysław Mozdyniewicz	52.400	17.230	100	1939-09-01	niehorster	low
+pol_d25	pol_a_poz	Poland	division	Polish infantry division	25th Infantry Division	Franciszek Alter	51.655	17.807	100	1939-09-01	niehorster,plwiki	medium
+pol_d26	pol_a_poz	Poland	division	Polish infantry division	26th Infantry Division	Adam Brzechwa-Ajdukiewicz	52.800	17.300	100	1939-09-01	plwiki	high
+pol_bk_wlkp	pol_a_poz	Poland	brigade	Polish cavalry brigade, 3 regiments	Greater Poland Cavalry Brigade	Roman Abraham	51.880	16.950	100	1939-09-01	niehorster,plwiki	medium
+pol_bk_podol	pol_a_poz	Poland	brigade	Polish cavalry brigade, 3 regiments	Podolian Cavalry Brigade	Leon Strzelecki	52.330	17.570	100	1939-09-02	niehorster,plwiki	medium
+pol_on_kal	pol_a_poz	Poland	brigade	Polish national defence brigade	Kalisz National Defence Brigade	Fryderyk Mally	51.761	18.091	100	1939-09-01	niehorster	medium
+pol_a_lodz	pol_nw	Poland	army		Army Łódź	Juliusz Rómmel	51.768	19.458			niehorster,plwiki	high
+pol_go_piotr	pol_a_lodz	Poland	corps		Operational Group Piotrków	Wiktor Thommée	51.067	19.445			niehorster	low
+pol_d30	pol_go_piotr	Poland	division	Polish infantry division	30th Infantry Division	Leopold Cehak	51.120	18.880	100	1939-09-01	niehorster,plwiki	high
+pol_bk_wol	pol_go_piotr	Poland	brigade	Polish cavalry brigade, 4 regiments	Volhynian Cavalry Brigade	Julian Filipowicz	50.975	18.915	100	1939-09-01	niehorster,plwiki	high
+pol_d28	pol_a_lodz	Poland	division	Polish infantry division	28th Infantry Division	Władysław Bończa-Uzdowski	51.290	18.790	100	1939-09-01	niehorster,plwiki	medium
+pol_d10	pol_a_lodz	Poland	division	Polish infantry division	10th Infantry Division	Franciszek Dindorf-Ankowicz	51.596	18.730	100	1939-09-01	niehorster,plwiki	high
+pol_d2	pol_a_lodz	Poland	division	Polish infantry division	2nd Legions Infantry Division	Jan Dojan-Surówka	51.465	19.220	100	1939-09-02	plwiki	high
+pol_bk_kres	pol_a_lodz	Poland	brigade	Polish cavalry brigade, 3 regiments	Borderland Cavalry Brigade	Stefan Hanka-Kulesza	51.690	18.980	100	1939-09-03	niehorster,plwiki	high
+pol_on_sier	pol_a_lodz	Poland	brigade	Polish national defence brigade	Sieradz National Defence Brigade	Jerzy Grobicki	51.375	18.440	100	1939-09-01	niehorster,plwiki	medium
+pol_a_krak	pol_nw	Poland	army		Army Kraków	Antoni Szylling	50.062	19.958			niehorster	high
+pol_go_slask	pol_a_krak	Poland	corps		Operational Group Silesia	Jan Jagmin-Sadowski	50.230	19.140			niehorster	low
+pol_d23	pol_go_slask	Poland	division	Polish infantry division	23rd Infantry Division	Władysław Powierza	50.260	19.020	100	1939-09-01	niehorster,plwiki	high
+pol_d55	pol_go_slask	Poland	division	Polish reserve division	55th Infantry Division (reserve)	Stanisław Kalabiński	50.130	18.900	100	1939-09-01	niehorster,plwiki	high
+pol_ow_slask	pol_go_slask	Poland	brigade	Polish fortress brigade	Silesia Fortified Zone	Wacław Klaczyński	50.310	18.950	100	1939-09-01	niehorster	high
+pol_go_biel	pol_a_krak	Poland	corps		Operational Group Bielsko	Mieczysław Boruta-Spiechowicz	49.820	19.040			niehorster	medium
+pol_d21	pol_go_biel	Poland	division	Polish infantry division	21st Mountain Infantry Division	Józef Kustroń	49.800	18.790	100	1939-09-01	niehorster,plwiki	medium
+pol_bg1	pol_go_biel	Poland	brigade	Polish mountain brigade	1st Mountain Brigade	Janusz Gaładyk	49.685	19.192	100	1939-09-01	niehorster,plwiki	high
+pol_d7	pol_a_krak	Poland	division	Polish infantry division	7th Infantry Division	Janusz Gąsiorowski	50.810	19.090	100	1939-09-01	niehorster,plwiki	high
+pol_d6	pol_a_krak	Poland	division	Polish infantry division	6th Infantry Division	Bernard Mond	49.970	18.980	100	1939-09-01	niehorster,plwiki	high
+pol_bk_krak	pol_a_krak	Poland	brigade	Polish cavalry brigade, 3 regiments	Kraków Cavalry Brigade	Zygmunt Piasecki	50.580	19.020	100	1939-09-01	niehorster,plwiki	high
+pol_bk10	pol_a_krak	Poland	brigade	Polish motorised brigade, 10th	10th Motorised Cavalry Brigade	Stanisław Maczek	49.975	19.830	100	1939-09-01	niehorster,enwiki	high
+pol_ow_krak	pol_a_krak	Poland	brigade	Polish fortress brigade	Kraków Fortified Zone	Gwelesiani	49.890	19.500	30	1939-09-01	niehorster	low
+pol_d11	pol_a_krak	Poland	division	Polish infantry division	11th Infantry Division	Bronisław Prugar-Ketling	48.935	24.709	100	1939-09-05	plwiki	high
+pol_d22	pol_a_krak	Poland	division	Polish infantry division	22nd Mountain Infantry Division	Leopold Endel-Ragis	50.050	21.410	100	1939-09-03	plwiki	medium
+pol_d45	pol_a_krak	Poland	division	Polish reserve division	45th Infantry Division (reserve)	Henryk Krok-Paszkowski	50.030	20.050	40	1939-09-08	niehorster,plwiki	medium
+pol_a_karp	pol_nw	Poland	army		Army Karpaty	Kazimierz Fabrycy	50.029	21.996			plwiki	high
+pol_go_jaslo	pol_a_karp	Poland	corps		Operational Group Jasło	Kazimierz Orlik-Łukoski	49.745	21.473			niehorster	medium
+pol_bg2	pol_go_jaslo	Poland	brigade	Polish mountain brigade	2nd Mountain Brigade	Aleksander Stawarz	49.622	20.697	100	1939-09-01	niehorster,plwiki	high
+pol_bg3	pol_go_jaslo	Poland	brigade	Polish mountain brigade	3rd Mountain Brigade	Jan Kotowicz	49.689	21.771	100	1939-09-01	niehorster,plwiki	high
+pol_on_karp	pol_a_karp	Poland	brigade	Polish national defence brigade	Group Hungarian Border	Władysław Langner	49.261	23.848	100	1939-09-01	niehorster	medium
+pol_d24	pol_a_karp	Poland	division	Polish infantry division	24th Infantry Division	Bolesław Krzyżanowski	50.016	22.678	100	1939-09-06	plwiki	high
+pol_d38	pol_a_karp	Poland	division	Polish reserve division	38th Infantry Division (reserve)	Alojzy Wir-Konas	51.330	26.600	100	1939-09-09	plwiki	high
+pol_a_modl	pol_nw	Poland	army		Army Modlin	Emil Krukowicz-Przedrzymirski	52.380	20.920			niehorster,plwiki	medium
+pol_d20	pol_a_modl	Poland	division	Polish infantry division	20th Infantry Division	Wilhelm Lawicz-Liszka	53.080	20.420	100	1939-09-01	niehorster,plwiki	high
+pol_d8	pol_a_modl	Poland	division	Polish infantry division	8th Infantry Division	Tadeusz Furgalski	52.820	20.490	100	1939-09-01	plwiki	high
+pol_bk_now	pol_a_modl	Poland	brigade	Polish cavalry brigade, 4 regiments	Nowogródek Cavalry Brigade	Władysław Anders	53.240	19.860	100	1939-09-01	niehorster,plwiki	high
+pol_bk_maz	pol_a_modl	Poland	brigade	Polish cavalry brigade, 3 regiments	Masovian Cavalry Brigade	Jan Karcz	53.140	20.800	100	1939-09-01	niehorster,plwiki	high
+pol_on_warsz	pol_a_modl	Poland	brigade	Polish national defence brigade	Warsaw National Defence Brigade	Józef Sas-Hoszowski	52.460	21.030	100	1939-09-01	niehorster	high
+pol_modlinfort	pol_a_modl	Poland	brigade	Polish fortress brigade	Modlin Bridgehead	Wacław Młodzianowski	52.440	20.700	100	1939-09-01	niehorster	high
+pol_go_narew	pol_nw	Poland	corps		Independent Operational Group Narew	Czesław Młot-Fijałkowski	53.178	22.059			niehorster,plwiki	high
+pol_d18	pol_go_narew	Poland	division	Polish infantry division	18th Infantry Division	Stefan Kossecki	53.200	21.910	100	1939-09-01	niehorster,plwiki	high
+pol_d33	pol_go_narew	Poland	division	Polish reserve division	33rd Infantry Division (reserve)	Tadeusz Kalina-Zieleniewski	53.010	22.000	100	1939-09-01	niehorster,plwiki	high
+pol_bk_podl	pol_go_narew	Poland	brigade	Polish cavalry brigade, 3 regiments	Podlasie Cavalry Brigade	Ludwik Kmicic-Skrzyński	53.360	22.180	100	1939-09-01	niehorster,plwiki	medium
+pol_bk_suw	pol_go_narew	Poland	brigade	Polish cavalry brigade, 4 regiments	Suwałki Cavalry Brigade	Zygmunt Podhorski	54.112	22.931	100	1939-09-01	niehorster,plwiki	high
+pol_go_wysz	pol_nw	Poland	corps		Operational Group Wyszków	Wincenty Kowalski	52.593	21.458			niehorster,plwiki	high
+pol_d1	pol_go_wysz	Poland	division	Polish infantry division	1st Legions Infantry Division	Wincenty Kowalski	52.760	21.600	100	1939-09-01	niehorster,plwiki	medium
+pol_d41	pol_go_wysz	Poland	division	Polish reserve division	41st Infantry Division (reserve)	Wacław Piekarski	52.885	21.390	100	1939-09-04	niehorster,plwiki	high
+pol_d35	pol_go_wysz	Poland	division	Polish reserve division	35th Infantry Division (reserve)	Jarosław Szafran	54.683	25.317	100	1939-09-07	niehorster,plwiki	high
+pol_a_prusy	pol_nw	Poland	army		Army Prusy	Stefan Dąb-Biernacki	51.970	20.120			plwiki	medium
+pol_prusy_n	pol_a_prusy	Poland	corps		Northern Group	Jan Kruszewski	51.765	20.250			niehorster	low
+pol_d13	pol_prusy_n	Poland	division	Polish infantry division	13th Infantry Division	Władysław Zubosz-Kaliński	53.080	18.220	100	1939-09-05	plwiki	medium
+pol_d19	pol_prusy_n	Poland	division	Polish infantry division	19th Infantry Division	Józef Kwaciszewski	52.107	19.945	100	1939-09-02	plwiki	high
+pol_d29	pol_prusy_n	Poland	division	Polish infantry division	29th Infantry Division	Ignacy Oziewicz	52.000	20.270	80	1939-09-02	plwiki	high
+pol_d44	pol_prusy_n	Poland	division	Polish reserve division	44th Infantry Division (reserve)	Eugeniusz Żongołłowicz	51.550	19.390	50	1939-09-07	niehorster,plwiki	medium
+pol_bk_wil	pol_prusy_n	Poland	brigade	Polish cavalry brigade, 3 regiments	Wilno Cavalry Brigade	Konstanty Drucki-Lubecki	51.739	19.820	100	1939-09-01	niehorster,plwiki	high
+pol_prusy_s	pol_a_prusy	Poland	corps		Southern Group	Stanisław Skwarczyński	51.403	21.147			niehorster	low
+pol_d3	pol_prusy_s	Poland	division	Polish infantry division	3rd Legions Infantry Division	Marian Turkowski	50.723	23.252	100	1939-09-04	plwiki	high
+pol_d12	pol_prusy_s	Poland	division	Polish infantry division	12th Infantry Division	Gustaw Paszkiewicz	49.536	25.582	100	1939-09-05	plwiki	high
+pol_d36	pol_prusy_s	Poland	division	Polish reserve division	36th Infantry Division (reserve)	Michał Ostrowski	51.230	20.860	100	1939-09-04	plwiki	medium
+pol_d5	pol_nw	Poland	division	Polish infantry division	5th Infantry Division	Juliusz Zulauf	49.835	24.030	100	1939-09-06	niehorster,plwiki	medium
+pol_d39	pol_nw	Poland	division	Polish reserve division	39th Infantry Division (reserve)	Bruno Olbrycht	51.560	21.850	60	1939-09-07	niehorster,plwiki	medium
+pol_wbpm	pol_nw	Poland	brigade	Polish motorised brigade, Warsaw	Warsaw Armoured Motorised Brigade	Stefan Rowecki	51.897	21.615	100	1939-09-01	plwiki	high
+pol_grodno	pol_nw	Poland	brigade	Polish fortress brigade	Grodno Fortified Zone	Bohdan Hulewicz	53.678	23.834	100	1939-09-01	niehorster	high
+pol_d50	pol_nw	Poland	division	Polish improvised division	50th Infantry Division "Brzoza"	Ottokar Brzoza-Brzezina	52.100	23.700	100	1939-09-15	niehorster,plwiki	low
+pol_d60	pol_nw	Poland	division	Polish improvised division	60th Infantry Division "Kobryń"	Adam Epler	52.212	24.356	100	1939-09-14	niehorster,plwiki	low
+pol_kop	pol_nw	Poland	corps		Border Protection Corps	Wilhelm Orlik-Rückemann	52.128	26.094			niehorster	low
+pol_kop_wilno	pol_kop	Poland	brigade	Polish border regiment	Wilno Border Regiment		54.640	24.930	100	1939-09-01	niehorster	medium
+pol_kop_gleb	pol_kop	Poland	brigade	Polish border regiment	Głębokie Border Regiment		55.140	27.690	100	1939-09-01	niehorster	high
+pol_kop_wil	pol_kop	Poland	brigade	Polish border regiment	Wilejka Border Regiment		54.490	26.910	100	1939-09-01	niehorster	high
+pol_kop_snow	pol_kop	Poland	brigade	Polish border regiment	Snów Border Regiment		53.220	26.400	100	1939-09-01	niehorster	high
+pol_kop_pol	pol_kop	Poland	brigade	Polish border regiment	Polesie Border Brigade		52.220	27.100	100	1939-09-01	niehorster	high
+pol_kop_sarny	pol_kop	Poland	brigade	Polish border regiment	Sarny Border Regiment	Nikodem Sulik	51.420	26.720	140	1939-09-01	niehorster	high
+pol_kop_zdol	pol_kop	Poland	brigade	Polish border regiment	Zdołbunów Border Regiment		50.510	26.250	100	1939-09-01	niehorster	high
+pol_kop_czort	pol_kop	Poland	brigade	Polish border regiment	Czortków Border Regiment	Marceli Kotarba	49.020	25.800	100	1939-09-01	niehorster	high
+pol_on_dzis	pol_kop	Poland	brigade	Polish national defence brigade	Dzisna National Defence Half-Brigade	Edward Perkowicz	55.110	26.830	60	1939-09-01	niehorster	high

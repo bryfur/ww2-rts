@@ -1,0 +1,666 @@
+id	parent	nation	level	role	name	commander	base	lat	lon	aircraft	strength	serviceable	as_of	supports	source	confidence	note
+# Air forces in September 1939. level: command or unit. strength: aircraft on hand; serviceable: ready to fly; empty = not known.
+# as_of: the day the list speaks of. supports: the army formation (units.tsv) it works for. Soviet stations are those of 20 October 1939.
+ger_air		Germany	command	command	High Command of the Luftwaffe	Hermann Göring	Berlin	52.520	13.400				1939-09-01		ww2dk	high	
+ger_l_agrobdl	ger_air	Germany	unit	staff	A.Gr. ObdL		Berlin-Werder	52.390	12.900				1939-09-01		ww2dk	high	
+ger_l_8flg2	ger_air	Germany	unit	reconnaissance	8.(F)/LG2	Keienburg	Berlin-Werder	52.390	12.900	Do 17P	12	11	1939-09-01		ww2dk	high	
+ger_l_10flg2	ger_air	Germany	unit	reconnaissance	10.(F)/LG2	Wolff	Kiel-Holtenau	54.380	10.145	Do 18	12	10	1939-09-01		ww2dk	high	
+ger_l_westa1obdl	ger_air	Germany	unit	weather	Westa 1./ObdL	Dr. Kopp	Berlin-Gatow	52.474	13.138	He 111J	8	8	1939-09-01		ww2dk	high	
+ger_l_stablnabt100	ger_air	Germany	unit	staff	Stab/Ln.Abt. 100	Pusch	Köthen	51.752	11.971				1939-09-01		ww2dk	high	
+ger_l_1lnabt100	ger_air	Germany	unit	transport	1./Ln.Abt. 100		Köthen	51.752	11.971	Ju 52	12	10	1939-09-01		ww2dk	high	
+ger_l_2lnabt100	ger_air	Germany	unit	bomber	2./Ln.Abt. 100		Köthen	51.752	11.971	He 111H	6	6	1939-09-01		ww2dk	high	
+ger_air_fd7	ger_air	Germany	command	command	7th Air Division (airborne)	Student	Wahlstatt	51.144	16.242				1939-09-01		ww2dk	high	
+ger_l_astfldiv7	ger_air_fd7	Germany	unit	staff	A. St. Fl.Div.7	Sähloff	Liegnitz	51.210	16.162				1939-09-01		ww2dk	high	
+ger_l_stabkgzbv1	ger_air_fd7	Germany	unit	transport	Stab/KGzbV 1	Morzik	Liegnitz	51.210	16.162	Ju 52	3	3	1939-09-01		ww2dk	high	
+ger_l_ikgzbv1	ger_air_fd7	Germany	unit	transport	I./KGzbV 1	Witt	Schönfeld-Seifersdorf	51.200	15.700	Ju 52	53	53	1939-09-01		ww2dk	medium	the position of the airfield is our reading
+ger_l_iikgzbv1	ger_air_fd7	Germany	unit	transport	II./KGzbV 1	Drewes	Schönfeld-Seifersdorf	51.200	15.700	Ju 52	53	53	1939-09-01		ww2dk	medium	the position of the airfield is our reading
+ger_l_iiikgzbv1	ger_air_fd7	Germany	unit	transport	III./KGzbV 1	Zeidler	Aslau	51.320	15.780	Ju 52	53	52	1939-09-01		ww2dk	high	
+ger_l_ivkgzbv1	ger_air_fd7	Germany	unit	transport	IV./KGzbV 1	Janzen	Lüben	51.400	16.200	Ju 52	53	53	1939-09-01		ww2dk	high	
+ger_l_kgrzbv9	ger_air_fd7	Germany	unit	transport	KGrzbV 9	Christ	Aslau	51.320	15.780	Ju 52	53	53	1939-09-01		ww2dk	high	
+ger_air_tr	ger_air	Germany	command	command	Transport units under the High Command		Berlin	52.524	13.400				1939-09-01		ww2dk	high	
+ger_l_stabkgzbv2	ger_air_tr	Germany	unit	transport	Stab/KGzbV 2	Conrad	Küpper-Sagan	51.650	15.300	Ju 52	3	3	1939-09-01		ww2dk	high	
+ger_l_ikgzbv2	ger_air_tr	Germany	unit	transport	I./KGzbV 2	von Hornstein	Sorau	51.642	15.137	Ju 52	52	52	1939-09-01		ww2dk	high	
+ger_l_iikgzbv2	ger_air_tr	Germany	unit	transport	II./KGzbV 2	Stoltenhoff	Freiwaldau	51.436	15.099	Ju 52	53	53	1939-09-01		ww2dk	high	
+ger_l_iiikgzbv2	ger_air_tr	Germany	unit	transport	III./KGzbV 2	Neudörffer	Freiwaldau	51.436	15.099	Ju 52	52	52	1939-09-01		ww2dk	high	
+ger_l_ivkgzbv2	ger_air_tr	Germany	unit	transport	IV./KGzbV 2	Alefeld	Breslau-Gandau	51.120	16.980	Ju 52	53	53	1939-09-01		ww2dk	high	
+ger_l_stabkgzbv172	ger_air_tr	Germany	unit	staff	Stab/KGzbV 172	von Gablenz	Berlin-Tempelhof	52.473	13.403				1939-09-01		ww2dk	high	
+ger_l_ikgzbv172	ger_air_tr	Germany	unit	transport	I./KGzbV 172	Krause	Berlin-Tempelhof	52.473	13.403	Ju 52	26	16	1939-09-01		ww2dk	high	
+ger_l_iikgzbv172	ger_air_tr	Germany	unit	transport	II./KGzbV 172	Babekuhl	Berlin-Tempelhof	52.473	13.403	Ju 52	26	0	1939-09-01		ww2dk	high	
+ger_air_lf2	ger_air	Germany	command	command	Luftflotte 2	Felmy	Braunschweig	52.250	10.500				1939-09-01		ww2dk	high	
+ger_l_1f122	ger_air_lf2	Germany	unit	reconnaissance	1.(F)/122	Wappenhaus	Goslar	51.904	10.428	Do 17P	12	10	1939-09-01		ww2dk	high	
+ger_l_2f122	ger_air_lf2	Germany	unit	reconnaissance	2.(F)/122		Münster	51.970	7.620	He 111H	11	10	1939-09-01		ww2dk	high	
+ger_l_wekusta26	ger_air_lf2	Germany	unit	weather	Wekusta 26	von Rotberg	Braunschweig	52.250	10.500	Do 17P	6	6	1939-09-01		ww2dk	high	
+ger_air_fd3	ger_air_lf2	Germany	command	command	3rd Air Division	Putzier	Münster	51.970	7.620				1939-09-01		ww2dk	high	
+ger_l_stabkg54	ger_air_fd3	Germany	unit	bomber	Stab/KG54	Lackner	Fritzlar	51.132	9.276	He 111P	6	6	1939-09-01		ww2dk	high	
+ger_l_ikg54	ger_air_fd3	Germany	unit	bomber	I./KG54	Höhne	Fritzlar	51.132	9.276	He 111P	33	30	1939-09-01		ww2dk	high	
+ger_l_iikg28	ger_air_fd3	Germany	unit	bomber	II./KG28	Koester	Gütersloh	51.907	8.379	He 111P	35	34	1939-09-01		ww2dk	high	
+ger_l_1kg25	ger_air_fd3	Germany	unit	bomber	1./KG25	Pohle	Jever	53.573	7.900	Ju 88A	12	12	1939-09-01		ww2dk	high	
+ger_air_fd4	ger_air_lf2	Germany	command	command	4th Air Division	Keller	Braunschweig	52.250	10.500				1939-09-01		ww2dk	high	
+ger_l_stabkg55	ger_air_fd4	Germany	unit	bomber	Stab/KG55	Süssmann	Wesendorf	52.592	10.537	He 111P	6	6	1939-09-01		ww2dk	high	
+ger_l_ikg55	ger_air_fd4	Germany	unit	bomber	I./KG55	Heyna	Dedelstorf	52.701	10.504	He 111P	33	25	1939-09-01		ww2dk	high	
+ger_l_iikg55	ger_air_fd4	Germany	unit	bomber	II./KG55	Lachemair	Wesendorf	52.592	10.537	He 111P	29	25	1939-09-01		ww2dk	high	
+ger_l_ikg26	ger_air_fd4	Germany	unit	bomber	I./KG26	Loebel	Lübeck-Blankensee	53.805	10.720	He 111H	36	32	1939-09-01		ww2dk	high	
+ger_l_stabkg27	ger_air_fd4	Germany	unit	bomber	Stab/KG27	Behrendt	Hannover-Langenhagen	52.460	9.690	He 111P	6	5	1939-09-01		ww2dk	high	moves to Werneuchen for Luftflotte 1 at midday on 1 September
+ger_l_ikg27	ger_air_fd4	Germany	unit	bomber	I./KG27	Graumnitz	Hannover-Langenhagen	52.460	9.690	He 111P	35	31	1939-09-01		ww2dk	high	moves to Werneuchen for Luftflotte 1 at midday on 1 September
+ger_l_iikg27	ger_air_fd4	Germany	unit	bomber	II./KG27	de Salengre Drabbe	Wunstorf	52.424	9.438	He 111P	36	32	1939-09-01		ww2dk	high	moves to Neuhardenberg for Luftflotte 1 at midday on 1 September
+ger_l_iiikg27	ger_air_fd4	Germany	unit	bomber	III./KG27	Nielsen	Delmenhorst	53.051	8.631	He 111P	36	33	1939-09-01		ww2dk	high	moves to Königsberg in der Neumark for Luftflotte 1 at midday on 1 September
+ger_air_lg11	ger_air_lf2	Germany	command	command	Air District XI	Wolff	Hannover	52.367	9.717				1939-09-01		ww2dk	high	
+ger_l_iijg77	ger_air_lg11	Germany	unit	fighter	II./JG77	Schumacher	Nordholz	53.784	8.614	Bf 109E	33	33	1939-09-01		ww2dk	high	
+ger_l_iij186	ger_air_lg11	Germany	unit	fighter	II.(J)/186	Hagen	Kiel-Holtenau	54.380	10.145	Bf 109B/E	23	23	1939-09-01		ww2dk	high	
+ger_l_stabzg26	ger_air_lg11	Germany	unit	heavy fighter	Stab/ZG26	von Döring	Varel	53.397	8.136	Bf 109D	3	1	1939-09-01		ww2dk	high	
+ger_l_izg26	ger_air_lg11	Germany	unit	heavy fighter	I./ZG26	Kaschka	Varel	53.397	8.136	Bf 109D	43	39	1939-09-01		ww2dk	high	
+ger_l_jgr126iiizg26	ger_air_lg11	Germany	unit	heavy fighter	JGr.126 (III./ZG26)	Schalk	Neumünster	54.074	9.985	Bf 109D	46	41	1939-09-01		ww2dk	high	
+ger_air_lg6	ger_air_lf2	Germany	command	command	Air District VI	A. Schmidt	Münster	51.970	7.620				1939-09-01		ww2dk	high	
+ger_l_stabjg26	ger_air_lg6	Germany	unit	fighter	Stab/JG26	von Schleich	Odendorf	50.640	6.850	Bf 109E	3	2	1939-09-01		ww2dk	high	
+ger_l_ijg26	ger_air_lg6	Germany	unit	fighter	I./JG26	Handrick	Odendorf	50.640	6.850	Bf 109E	44	43	1939-09-01		ww2dk	high	
+ger_l_iijg26	ger_air_lg6	Germany	unit	fighter	II./JG26	Knüppel	Bönninghardt	51.580	6.450	Bf 109E	38	38	1939-09-01		ww2dk	high	
+ger_l_11nlg2	ger_air_lg6	Germany	unit	night fighter	11.(N)/LG2	Bascilla	Köln-Ostheim	50.940	7.050	Bf 109D	9	9	1939-09-01		ww2dk	high	
+ger_l_ijg52	ger_air_lg6	Germany	unit	fighter	I./JG52	von Pfeil und Ellguth	Bonn-Hangelar	50.769	7.163	Bf 109E	48	38	1939-09-01		ww2dk	high	
+ger_l_iizg26	ger_air_lg6	Germany	unit	heavy fighter	II./ZG26	Vollbracht	Werl	51.555	7.914	Bf 109D	48	45	1939-09-01		ww2dk	high	
+ger_air_lf3	ger_air	Germany	command	command	Luftflotte 3	Sperrle	Roth bei Nürnberg	49.248	11.091				1939-09-01		ww2dk	high	
+ger_l_1f123	ger_air_lf3	Germany	unit	reconnaissance	1.(F)/123		Ansbach	49.305	10.593	Do 17P	12	11	1939-09-01		ww2dk	high	
+ger_l_2f123	ger_air_lf3	Germany	unit	reconnaissance	2.(F)/123	von Normann	Würzburg	49.800	9.950	Do 17P	12	12	1939-09-01		ww2dk	high	
+ger_l_wekusta51	ger_air_lf3	Germany	unit	weather	Wekusta 51	Nissen	Roth	49.248	11.091	He 111J	6	6	1939-09-01		ww2dk	high	
+ger_air_fd5	ger_air_lf3	Germany	command	command	5th Air Division	Ritter von Greim	Gersthofen bei Augsburg	48.420	10.870				1939-09-01		ww2dk	high	
+ger_l_jgr152izg52	ger_air_fd5	Germany	unit	heavy fighter	JGr.152 (I./ZG52)	Lessman	Biblis	49.692	8.459	Bf 109D	48	45	1939-09-01		ww2dk	high	
+ger_l_stabkg51	ger_air_fd5	Germany	unit	bomber	Stab/KG51	Dr. Fisser	Landsberg	48.070	10.870	He 111H	9	9	1939-09-01		ww2dk	high	
+ger_l_ikg51	ger_air_fd5	Germany	unit	bomber	I./KG51	Korte	Memmingen	47.984	10.185	He 111H	36	34	1939-09-01		ww2dk	high	
+ger_l_iikg51	ger_air_fd5	Germany	unit	bomber	II./KG51	Stoeckl	Memmingen	47.984	10.185	He 111H	36	33	1939-09-01		ww2dk	high	
+ger_air_fd6	ger_air_lf3	Germany	command	command	6th Air Division	Dessloch	Frankfurt/Main	50.110	8.680				1939-09-01		ww2dk	high	
+ger_l_stabkg53	ger_air_fd6	Germany	unit	bomber	Stab/KG53	Stahl	Schwäbisch Hall	49.111	9.739	He 111H	6	6	1939-09-01		ww2dk	high	
+ger_l_iikg53	ger_air_fd6	Germany	unit	bomber	II./KG53	Kohlbach	Schwäbisch Hall	49.111	9.739	He 111H	32	30	1939-09-01		ww2dk	high	
+ger_l_iiikg53	ger_air_fd6	Germany	unit	bomber	III./KG53	von Braun	Giebelstadt	49.653	9.944	He 111H	33	32	1939-09-01		ww2dk	high	
+ger_l_iiistg51	ger_air_fd6	Germany	unit	dive bomber	III./St.G.51	von Klitzing	Wertheim	49.759	9.509	Do 17P Ju 87B	34	32	1939-09-01		ww2dk	high	
+ger_l_jgr176iizg76	ger_air_fd6	Germany	unit	heavy fighter	JGr.176 (II./ZG76)	Schmidt-Coste	Gablingen	48.450	10.817	Bf 109D	50	42	1939-09-01		ww2dk	high	
+ger_air_lg7	ger_air_lf3	Germany	command	command	Air District VII	Zenetti	München	48.132	11.573				1939-09-01		ww2dk	high	
+ger_l_ijg51	ger_air_lg7	Germany	unit	fighter	I./JG51	von Berg	Eutingen	48.480	8.750	Bf 109E	46	32	1939-09-01		ww2dk	high	
+ger_l_ijg71	ger_air_lg7	Germany	unit	fighter	I./JG71	Kramer	Fürstenfeldbruck	48.179	11.255	Bf 109D	34	34	1939-09-01		ww2dk	high	
+ger_l_10jg72	ger_air_lg7	Germany	unit	fighter	10./JG72	Fözö	Böblingen	48.690	9.010	Ar 68	17	11	1939-09-01		ww2dk	high	
+ger_l_11jg72	ger_air_lg7	Germany	unit	fighter	11./JG72	von Kornatzki	Böblingen	48.690	9.010	Ar 68	16	11	1939-09-01		ww2dk	high	
+ger_air_lg12	ger_air_lf3	Germany	command	command	Air District XII	Dr. Weissmann	Wiesbaden	50.080	8.250				1939-09-01		ww2dk	high	
+ger_l_stabjg53	ger_air_lg12	Germany	unit	fighter	Stab/JG53	Klein	Wiesbaden-Erbenheim	50.050	8.325	Bf 109E	3	3	1939-09-01		ww2dk	high	
+ger_l_ijg53	ger_air_lg12	Germany	unit	fighter	I./JG53	von Janson	Kirchberg	49.944	7.407	Bf 109E	46	38	1939-09-01		ww2dk	high	
+ger_l_iijg53	ger_air_lg12	Germany	unit	fighter	II./JG53	Frhr. von Maltzahn	Mannheim-Sandhofen	49.560	8.460	Bf 109E	44	38	1939-09-01		ww2dk	high	
+ger_air_lg13	ger_air_lf3	Germany	command	command	Air District XIII	Heilingbrunner	Nürnberg	49.450	11.080				1939-09-01		ww2dk	high	
+ger_l_ijg70	ger_air_lg13	Germany	unit	fighter	I./JG70	Kithil	Herzogenaurach	49.568	10.886	Bf 109D	50	21	1939-09-01		ww2dk	high	
+ger_air_lf1	ger_air	Germany	command	command	Luftflotte 1	Kesselring	Stettin-Henningsholm	53.460	14.640				1939-09-01		ww2dk	high	
+ger_l_1f121	ger_air_lf1	Germany	unit	reconnaissance	1.(F)/121	Klinkicht	Stargard-Klützow	53.280	14.980	Do 17P/F	12	10	1939-09-01		ww2dk	high	
+ger_l_3f121	ger_air_lf1	Germany	unit	reconnaissance	3.(F)/121		Stargard-Klützow	53.280	14.980	Do 17P/F	12	7	1939-09-01		ww2dk	high	
+ger_l_wekusta1	ger_air_lf1	Germany	unit	weather	Wekusta 1	Woyna	Stargard	53.337	15.050	He 111J	3	3	1939-09-01		ww2dk	high	
+ger_air_fd1	ger_air_lf1	Germany	command	command	1st Air Division	Grauert	Schönfeld/Crössinsee	53.500	16.000				1939-09-01		ww2dk	high	
+ger_l_stabkg1	ger_air_fd1	Germany	unit	bomber	Stab/KG1	Kessler	Kolberg	54.176	15.583	He 111H	9	9	1939-09-01		ww2dk	high	
+ger_l_ikg1	ger_air_fd1	Germany	unit	bomber	I./KG1	Krauss	Kolberg	54.176	15.583	He 111H	38	34	1939-09-01		ww2dk	high	
+ger_l_ikg152	ger_air_fd1	Germany	unit	bomber	I./KG152	Kosch	Pinnow-Plathe	53.800	15.250	He 111H	37	34	1939-09-01		ww2dk	high	
+ger_l_stabkg26	ger_air_fd1	Germany	unit	bomber	Stab/KG26	Sieburg	Gabbert	53.310	15.720	He 111H	6	5	1939-09-01		ww2dk	high	
+ger_l_iikg26	ger_air_fd1	Germany	unit	bomber	II./KG26	von Busse	Gabbert	53.310	15.720	He 111H	35	31	1939-09-01		ww2dk	high	
+ger_l_ikg53	ger_air_fd1	Germany	unit	bomber	I./KG53	von Mahnert	Schönfeld/Crössinsee	53.500	16.000	He 111H	31	31	1939-09-01		ww2dk	high	
+ger_l_iistg2	ger_air_fd1	Germany	unit	dive bomber	II./St.G.2	Schmidt	Stolp-Reitz	54.480	17.100	Do 17P Ju 87B	38	37	1939-09-01		ww2dk	high	
+ger_l_iiistg2	ger_air_fd1	Germany	unit	dive bomber	III./St.G.2	Ott	Stolp-Reitz	54.480	17.100	Do 17P Ju 87B	39	37	1939-09-01		ww2dk	high	
+ger_l_ivstlg1	ger_air_fd1	Germany	unit	dive bomber	IV.(St)/LG1	Kögel	Stolp-Reitz	54.480	17.100	Do 17P Ju 87B	42	40	1939-09-01		ww2dk	high	
+ger_l_4st186	ger_air_fd1	Germany	unit	dive bomber	4.(St)/186	Blattner	Stolp-West	54.470	16.980	Ju 87B	12	12	1939-09-01		ww2dk	high	
+ger_l_izg1	ger_air_fd1	Germany	unit	heavy fighter	I./ZG1	Huth	Mühlen I	53.550	16.600	Bf 110C	34	27	1939-09-01		ww2dk	medium	the position of the airfield is our reading
+ger_l_ijlg2	ger_air_fd1	Germany	unit	fighter	I.(J)/LG2	Trübenbach	Malzkow	54.420	17.170	Bf 109E	42	33	1939-09-01		ww2dk	medium	the position of the airfield is our reading
+ger_l_2f121	ger_air_fd1	Germany	unit	reconnaissance	2.(F)/121	Wenz	Schönfeld/Crössinsee	53.500	16.000	Do 17P/F	11	10	1939-09-01		ww2dk	high	
+ger_l_jgr101iizg1	ger_air_fd1	Germany	unit	heavy fighter	JGr.101 (II./ZG1)	Reichardt	Lichtenau	53.550	16.900	Bf 109E	48	48	1939-09-01		ww2dk	medium	the position of the airfield is our reading
+ger_air_op	ger_air_lf1	Germany	command	command	Luftwaffe Command East Prussia	Wimmer	Königsberg-Ballith	54.760	20.420				1939-09-01		ww2dk	high	
+ger_l_stabkg3	ger_air_op	Germany	unit	bomber	Stab/KG3	von Chamier-Glisczinski	Elbing	54.154	19.403	Do 17Z	9	7	1939-09-01		ww2dk	high	
+ger_l_iikg3	ger_air_op	Germany	unit	bomber	II./KG3	Munske	Heiligenbeil	54.464	19.938	Do 17Z	38	36	1939-09-01		ww2dk	high	
+ger_l_iiikg3	ger_air_op	Germany	unit	bomber	III./KG3	Neuhüttler	Heiligenbeil	54.464	19.938	Do 17Z	39	30	1939-09-01		ww2dk	high	
+ger_l_istg1	ger_air_op	Germany	unit	dive bomber	I./St.G.1	Hozzel	Elbing	54.154	19.403	Do 17P Ju 87B	41	40	1939-09-01		ww2dk	high	
+ger_l_1f120	ger_air_op	Germany	unit	reconnaissance	1.(F)/120	Schub	Neuhausen	54.773	20.605	Do 17P	12	11	1939-09-01		ww2dk	high	
+ger_air_ld	ger_air_lf1	Germany	command	command	Luftwaffe Demonstration Division	Förster	Gut Wickbold/Jesau	54.630	20.500				1939-09-01		ww2dk	high	
+ger_l_stablg1	ger_air_ld	Germany	unit	bomber	Stab/LG1	Dr. Knauss	Neuhausen	54.773	20.605	He 111H	9	8	1939-09-01		ww2dk	high	
+ger_l_iilg1	ger_air_ld	Germany	unit	bomber	II./LG1	Dobratz	Powunden	54.897	20.580	He 111H	39	34	1939-09-01		ww2dk	high	
+ger_l_iiilg1	ger_air_ld	Germany	unit	bomber	III./LG1	Bormann	Prowehren	54.760	20.330	He 111H	39	32	1939-09-01		ww2dk	high	
+ger_l_stabkg2	ger_air_ld	Germany	unit	bomber	Stab/KG2	Fink	Jesau	54.548	20.598	Do 17Z	9	9	1939-09-01		ww2dk	high	
+ger_l_ikg2	ger_air_ld	Germany	unit	bomber	I./KG2	Krahl	Gerdauen	54.360	21.306	Do 17M	36	33	1939-09-01		ww2dk	high	
+ger_l_iikg2	ger_air_ld	Germany	unit	bomber	II./KG2	Weitkus	Schippenbeil	54.269	21.015	Do 17Z	39	37	1939-09-01		ww2dk	high	
+ger_l_izlg1	ger_air_ld	Germany	unit	heavy fighter	I.(Z)/LG1	Grabmann	Jesau	54.548	20.598	Bf 110C	33	32	1939-09-01		ww2dk	high	
+ger_l_4f121	ger_air_ld	Germany	unit	reconnaissance	4.(F)/121	Kerber	Jesau	54.548	20.598	Do 17P/F	12	11	1939-09-01		ww2dk	high	
+ger_air_lg1	ger_air_lf1	Germany	command	command	Air District I	Mußhoff	Königsberg	54.710	20.510				1939-09-01		ww2dk	high	
+ger_l_ijg1	ger_air_lg1	Germany	unit	fighter	I./JG1	Woldenga	Gutenfeld	54.640	20.630	Bf 109E	46	46	1939-09-01		ww2dk	high	
+ger_l_ijg21	ger_air_lg1	Germany	unit	fighter	I./JG21	Mettig	Gutenfeld	54.640	20.630	Bf 109D	39	37	1939-09-01		ww2dk	high	
+ger_air_lg3	ger_air_lf1	Germany	command	command	Air District III	Weise	Berlin	52.524	13.400				1939-09-01		ww2dk	high	
+ger_l_stabjg2	ger_air_lg3	Germany	unit	fighter	Stab/JG2	von Massow	Döberitz	52.520	13.040	Bf 109E	3	3	1939-09-01		ww2dk	high	
+ger_l_ijg2	ger_air_lg3	Germany	unit	fighter	I./JG2	Vieck	Döberitz	52.520	13.040	Bf 109E	41	40	1939-09-01		ww2dk	high	
+ger_l_10njg2	ger_air_lg3	Germany	unit	night fighter	10.(N)/JG2	Blumensaat	Strausberg	52.580	13.920	Bf 109D	9	9	1939-09-01		ww2dk	high	
+ger_air_lg4	ger_air_lf1	Germany	command	command	Air District IV	Mayer	Dresden	51.050	13.750				1939-09-01		ww2dk	high	
+ger_l_stabjg3	ger_air_lg4	Germany	unit	fighter	Stab/JG3	Ibel	Zerbst	51.966	12.085	Bf 109E	3	3	1939-09-01		ww2dk	high	
+ger_l_ijg3	ger_air_lg4	Germany	unit	fighter	I./JG3	von Houwald	Brandis	51.336	12.610	Bf 109E	44	38	1939-09-01		ww2dk	high	
+ger_l_ijg20	ger_air_lg4	Germany	unit	fighter	I./JG20	Lehmann	Sprottau	51.566	15.537	Bf 109E	37	36	1939-09-01		ww2dk	high	
+ger_air_lf4	ger_air	Germany	command	command	Luftflotte 4	Löhr	Reichenbach	50.730	16.650				1939-09-01		ww2dk	high	
+ger_l_3f123	ger_air_lf4	Germany	unit	reconnaissance	3.(F)/123	Liebe-Piderit	Schweidnitz	50.844	16.489	Do 17P	12	12	1939-09-01		ww2dk	high	
+ger_l_wekusta76	ger_air_lf4	Germany	unit	weather	Wekusta 76	Dr. Dubois	Schweidnitz	50.844	16.489	He 111J	3	3	1939-09-01		ww2dk	high	
+ger_air_fd2	ger_air_lf4	Germany	command	command	2nd Air Division	Loerzer	Grottkau	50.698	17.384				1939-09-01		ww2dk	high	
+ger_l_stabkg4	ger_air_fd2	Germany	unit	bomber	Stab/KG4	Fiebig	Oels	51.213	17.390	He 111P	6	6	1939-09-01		ww2dk	high	
+ger_l_ikg4	ger_air_fd2	Germany	unit	bomber	I./KG4	Maier	Langenau	51.150	17.200	He 111P	27	27	1939-09-01		ww2dk	medium	the position of the airfield is our reading
+ger_l_iikg4	ger_air_fd2	Germany	unit	bomber	II./KG4	Erdmann	Oels	51.213	17.390	He 111P	30	30	1939-09-01		ww2dk	high	
+ger_l_iiikg4	ger_air_fd2	Germany	unit	bomber	III./KG4	Evers	Langenau	51.150	17.200	He 111P	33	32	1939-09-01		ww2dk	medium	the position of the airfield is our reading
+ger_l_stabkg76	ger_air_fd2	Germany	unit	bomber	Stab/KG76	Schultheiss	Breslau-Schöngarten	51.100	16.885	Do 17Z	9	9	1939-09-01		ww2dk	high	
+ger_l_ikg76	ger_air_fd2	Germany	unit	bomber	I./KG76	Fröhlich	Breslau-Schöngarten	51.100	16.885	Do 17Z	36	36	1939-09-01		ww2dk	high	
+ger_l_iiikg76	ger_air_fd2	Germany	unit	bomber	III./KG76	Zach	Rosenborn	50.930	16.800	Do 17Z	39	39	1939-09-01		ww2dk	high	
+ger_l_stabkg77	ger_air_fd2	Germany	unit	bomber	Stab/KG77	Seywald	Grottkau	50.698	17.384	Do 17E/F	9	9	1939-09-01		ww2dk	high	
+ger_l_ikg77	ger_air_fd2	Germany	unit	bomber	I./KG77	Balck	Brieg	50.861	17.467	Do 17E	37	37	1939-09-01		ww2dk	high	
+ger_l_iikg77	ger_air_fd2	Germany	unit	bomber	II./KG77	Augustin	Grottkau	50.698	17.384	Do 17E	39	39	1939-09-01		ww2dk	high	
+ger_l_iiikg77	ger_air_fd2	Germany	unit	bomber	III./KG77	von Stutterheim	Brieg	50.861	17.467	Do 17E	38	34	1939-09-01		ww2dk	high	
+ger_l_istg2	ger_air_fd2	Germany	unit	dive bomber	I./St.G.2	Dinort	Nieder-Ellguth	50.500	18.100	Do 17P Ju 87B	41	40	1939-09-01		ww2dk	high	
+ger_l_izg76	ger_air_fd2	Germany	unit	heavy fighter	I./ZG76	Reinecke	Ohlau	50.947	17.293	Bf 110C	35	31	1939-09-01		ww2dk	high	
+ger_l_3f122	ger_air_fd2	Germany	unit	reconnaissance	3.(F)/122	Schneider	Woisselsdorf	50.660	17.420	Do 17P	12	10	1939-09-01		ww2dk	high	
+ger_air_ff	ger_air_lf4	Germany	command	command	Air Commander for Special Duties	von Richthofen	Oppeln	50.685	17.931				1939-09-01		ww2dk	high	
+ger_l_stabstg77	ger_air_ff	Germany	unit	dive bomber	Stab/St.G.77	Schwartzkopf	Neudorf	50.640	17.970	Ju 87B	3	3	1939-09-01		ww2dk	high	
+ger_l_istg77	ger_air_ff	Germany	unit	dive bomber	I./St.G.77	von Dalwigk	Ottmuth	50.480	17.980	Do 17P Ju 87B	42	37	1939-09-01		ww2dk	high	
+ger_l_iistg77	ger_air_ff	Germany	unit	dive bomber	II./St.G.77	von Schönborn	Neudorf	50.640	17.970	Do 17P Ju 87B	42	41	1939-09-01		ww2dk	high	
+ger_l_istg76	ger_air_ff	Germany	unit	dive bomber	I./St.G.76	Siegel	Nieder-Ellguth	50.500	18.100	Do 17P Ju 87B	39	31	1939-09-01		ww2dk	high	
+ger_l_jgr102izg2	ger_air_ff	Germany	unit	heavy fighter	JGr.102 (I./ZG2)	Gentzen	Groß-Stein	50.540	18.050	Bf 109D	45	45	1939-09-01		ww2dk	high	
+ger_l_stabjlg2	ger_air_ff	Germany	unit	fighter	Stab (J)/LG2	Baier	Nieder-Ellguth	50.500	18.100	Bf 109E	3	2	1939-09-01		ww2dk	high	
+ger_l_iislg2	ger_air_ff	Germany	unit	ground attack	II.(S)/LG2	Spielvogel	Altsiedel	50.830	17.770	Hs 123	39	39	1939-09-01		ww2dk	medium	the position of the airfield is our reading
+ger_l_1f124	ger_air_ff	Germany	unit	reconnaissance	1.(F)/124	Stockhausen	Schloßwalden	50.680	18.100	Do 17P	11	10	1939-09-01		ww2dk	medium	the position of the airfield is our reading
+ger_air_lg8	ger_air_lf4	Germany	command	command	Air District VIII	Waber	Breslau	51.110	17.030				1939-09-01		ww2dk	high	
+ger_l_ijg76	ger_air_lg8	Germany	unit	fighter	I./JG76	von Müller-Rienzburg	Ottmütz	50.550	18.220	Bf 109E	51	45	1939-09-01		ww2dk	high	
+ger_l_ijg77	ger_air_lg8	Germany	unit	fighter	I./JG77	Janke	Juliusburg-Nord	51.290	17.420	Bf 109E	48	43	1939-09-01		ww2dk	high	
+ger_air_lg17	ger_air_lf4	Germany	command	command	Air District XVII	Hirschauer	Wien	48.202	16.365				1939-09-01		ww2dk	high	
+ger_air_sea	ger_air	Germany	command	command	Air Commander with the Navy	Ritter	Berlin	52.524	13.400				1939-09-01		ww2dk	high	
+ger_air_west	ger_air_sea	Germany	command	command	Air Leader West	Bruch	Jever	53.573	7.900				1939-09-01		ww2dk	high	
+ger_l_stabkuflgr106	ger_air_west	Germany	unit	staff	Stab/Kü.Fl.Gr.106	Jordan	Norderney	53.708	7.157				1939-09-01		ww2dk	high	
+ger_l_1m106	ger_air_west	Germany	unit	naval	1.(M)/106	von Schrötter	Norderney	53.708	7.157	He 60	10	10	1939-09-01		ww2dk	high	
+ger_l_2f106	ger_air_west	Germany	unit	reconnaissance	2.(F)/106	Bischoff	Norderney	53.708	7.157	Do 18	12	12	1939-09-01		ww2dk	high	
+ger_l_3m106	ger_air_west	Germany	unit	naval	3.(M)/106	Horn	Borkum	53.581	6.692	He 59	10	10	1939-09-01		ww2dk	high	
+ger_l_3m706	ger_air_west	Germany	unit	naval	3.(M)/706	Stein	Norderney	53.708	7.157	He 59	12	12	1939-09-01		ww2dk	high	
+ger_l_stabkuflgr306	ger_air_west	Germany	unit	staff	Stab/Kü.Fl.Gr.306	von Helleben	Hörnum	54.760	8.290				1939-09-01		ww2dk	high	
+ger_l_2f306	ger_air_west	Germany	unit	reconnaissance	2.(F)/306	von Roth	Hörnum	54.760	8.290	Do 18	12	11	1939-09-01		ww2dk	high	
+ger_l_2f506	ger_air_west	Germany	unit	reconnaissance	2.(F)/506	Hartwig	Hörnum	54.760	8.290	Do 18	12	11	1939-09-01		ww2dk	high	
+ger_l_2f606	ger_air_west	Germany	unit	reconnaissance	2.(F)/606	Von Laue	Hörnum	54.760	8.290	Do 18	12	9	1939-09-01		ww2dk	high	
+ger_l_stabkuflgr406	ger_air_west	Germany	unit	staff	Stab/Kü.Fl.Gr.406	Minner	List	55.020	8.430				1939-09-01		ww2dk	high	
+ger_l_1m406	ger_air_west	Germany	unit	naval	1.(M)/406	Wiesand	List	55.020	8.430	He 115	8	8	1939-09-01		ww2dk	high	
+ger_l_2f406	ger_air_west	Germany	unit	reconnaissance	2.(F)/406	Bartels	List	55.020	8.430	Do 18	12	10	1939-09-01		ww2dk	high	
+ger_l_3m406	ger_air_west	Germany	unit	naval	3.(M)/406	Bergemann	List	55.020	8.430	He 59	9	9	1939-09-01		ww2dk	high	
+ger_l_1bfgr196	ger_air_west	Germany	unit	naval	1./BFGr.196	Lessing	Wilhelmshaven	53.548	8.104	He 60	12	12	1939-09-01		ww2dk	high	
+ger_air_east	ger_air_sea	Germany	command	command	Air Leader East	Coeler	Dievenow	54.020	14.730				1939-09-01		ww2dk	high	
+ger_l_stabkuflgr506	ger_air_east	Germany	unit	staff	Stab/Kü.Fl.Gr.506	von Wild	Pillau	54.650	19.900				1939-09-01		ww2dk	high	
+ger_l_1m506	ger_air_east	Germany	unit	naval	1.(M)/506	Busch	Pillau	54.650	19.900	He 60	12	10	1939-09-01		ww2dk	high	
+ger_l_2m506	ger_air_east	Germany	unit	naval	2.(M)/506	Fehling	Pillau	54.650	19.900	He 59	10	9	1939-09-01		ww2dk	high	
+ger_l_stabkuflgr706	ger_air_east	Germany	unit	staff	Stab/Kü.Fl.Gr.706	Edert	Kamp	54.070	15.280				1939-09-01		ww2dk	high	
+ger_l_1m706	ger_air_east	Germany	unit	naval	1.(M)/706	Kaiser	Nest	54.230	16.070	He 60	12	11	1939-09-01		ww2dk	high	
+ger_l_1m306	ger_air_east	Germany	unit	naval	1.(M)/306	Heyn	Nest	54.230	16.070	He 60	12	11	1939-09-01		ww2dk	high	
+ger_l_5bfgr196	ger_air_east	Germany	unit	naval	5./BFGr.196	Wibel	Kiel-Holtenau	54.380	10.145	He 60	10	10	1939-09-01		ww2dk	high	
+ger_air_army	ger_air	Germany	command	command	Air Commander with the Army	Bogatsch	Berlin	52.524	13.400				1939-09-01		ww2dk	high	
+ger_l_1f22	ger_air_army	Germany	unit	reconnaissance	1.(F)/22		Frankfurt-Rebstock	50.115	8.620	Do 17P	12	10	1939-09-01	ger_ag_c	ww2dk	high	
+ger_l_4h12	ger_air_army	Germany	unit	observation	4.(H)/12		Rheinberg	51.550	6.600	He 46	12	7	1939-09-01	ger_c30	ww2dk	high	
+ger_l_3h13	ger_air_army	Germany	unit	observation	3.(H)/13		Villingen	48.062	8.494	Hs 126	12	8	1939-09-01	ger_c5	ww2dk	high	
+ger_l_2f22	ger_air_army	Germany	unit	reconnaissance	2.(F)/22		Bonn-Hangelar	50.769	7.163	Do 17P	12	8	1939-09-01	ger_a5	ww2dk	high	
+ger_l_2h12	ger_air_army	Germany	unit	observation	2.(H)/12		Rüdesheim	49.840	7.820	Hs 126	12	10	1939-09-01	ger_c6	ww2dk	high	
+ger_l_1h12	ger_air_army	Germany	unit	observation	1.(H)/12		Wengerohr	49.970	6.940	Hs 126	12	11	1939-09-01	ger_ceifel	ww2dk	high	
+ger_l_3f22	ger_air_army	Germany	unit	reconnaissance	3.(F)/22		Koblenz-Karthause	50.340	7.570	Do 17P	12	10	1939-09-01	ger_a1	ww2dk	high	
+ger_l_1h13	ger_air_army	Germany	unit	observation	1.(H)/13		Worms	49.633	8.359	Hs 126	11	11	1939-09-01	ger_c9	ww2dk	high	
+ger_l_4h22	ger_air_army	Germany	unit	observation	4.(H)/22		Hoppstädten	49.610	7.190	Hs 126	12	8	1939-09-01	ger_c12	ww2dk	high	
+ger_l_1h23	ger_air_army	Germany	unit	observation	1.(H)/23		Pferdsfeld	49.850	7.600	Hs 126	12	8	1939-09-01	ger_csaarpf	ww2dk	high	
+ger_l_7flg2	ger_air_army	Germany	unit	reconnaissance	7.(F)/LG2		Deckenpfronn	48.651	8.824	Do 17P	12	11	1939-09-01	ger_a7	ww2dk	high	
+ger_l_2h13	ger_air_army	Germany	unit	observation	2.(H)/13		Huchenfeld/Malmsheim	48.830	8.710	Hs 126	12	4	1939-09-01	ger_coberrh	ww2dk	high	
+ger_l_2f11	ger_air_army	Germany	unit	reconnaissance	2.(F)/11		Bad Polzin	53.764	16.096	Do 17P	12	12	1939-09-01	ger_ag_n	ww2dk	high	
+ger_l_3f10	ger_air_army	Germany	unit	reconnaissance	3.(F)/10		Wiesenhof	53.900	19.900	Do 17P	12	9	1939-09-01	ger_a3	ww2dk	medium	the position of the airfield is our reading
+ger_l_1h10	ger_air_army	Germany	unit	observation	1.(H)/10	von Frantzius	Oschen	53.700	19.200	Hs 126	11	10	1939-09-01	ger_c21	ww2dk	medium	the position of the airfield is our reading
+ger_l_2h10	ger_air_army	Germany	unit	observation	2.(H)/10	Thiet	Ganshorn	53.460	20.350	Hs 126	12	12	1939-09-01	ger_c1	ww2dk	medium	the position of the airfield is our reading
+ger_l_3f11	ger_air_army	Germany	unit	reconnaissance	3.(F)/11	von Berchem	Jastrow	53.420	16.820	Do 17P	12	10	1939-09-01	ger_a4	ww2dk	high	
+ger_l_3h21	ger_air_army	Germany	unit	observation	3.(H)/21	Reichardt	Jastrow	53.420	16.820	Hs 126	12	12	1939-09-01	ger_c2	ww2dk	high	
+ger_l_2h21	ger_air_army	Germany	unit	observation	2.(H)/21	Fischer-See	Jastrow	53.420	16.820	Hs 126	11	6	1939-09-01	ger_c3	ww2dk	high	
+ger_l_9hlg2	ger_air_army	Germany	unit	observation	9.(H)/LG2	Börner	Scholastikowo	53.450	17.200	Hs 126	12	12	1939-09-01	ger_c19	ww2dk	medium	the position of the airfield is our reading
+ger_l_4f11	ger_air_army	Germany	unit	reconnaissance	4.(F)/11	Kirchbach	Neisse	50.474	17.334	Do 17P	12	11	1939-09-01	ger_ag_s	ww2dk	high	
+ger_l_4h31	ger_air_army	Germany	unit	observation	4.(H)/31	Nagel	Schwieben	50.520	18.550	He 45 He 46	12	10	1939-09-01	ger_c7	ww2dk	high	
+ger_l_1h21	ger_air_army	Germany	unit	observation	1.(H)/21	Warnet	Mirkau	51.190	17.150	Hs 126	12	12	1939-09-01	ger_a8	ww2dk	high	
+ger_l_4h23	ger_air_army	Germany	unit	observation	4.(H)/23	Filips	Juliusburg-Süd	51.260	17.420	He 46 He 45	12	12	1939-09-01	ger_c10	ww2dk	high	
+ger_l_5h13	ger_air_army	Germany	unit	observation	5.(H)/13	Pinnow	Juliusburg-Süd	51.260	17.420	He 46 He 45	12	11	1939-09-01	ger_c13	ww2dk	high	
+ger_l_3f31	ger_air_army	Germany	unit	reconnaissance	3.(F)/31	Borsikow	Stubendorf	50.572	18.156	Do 17P	12	7	1939-09-01	ger_a10	ww2dk	high	
+ger_l_1h41	ger_air_army	Germany	unit	observation	1.(H)/41	von Winterfeld	Stubendorf	50.572	18.156	Hs 126	12	5	1939-09-01	ger_c4	ww2dk	high	
+ger_l_4h21	ger_air_army	Germany	unit	observation	4.(H)/21	Cucuel	Groß Lassowitz	50.860	18.200	He46 He 45	12	6	1939-09-01	ger_c11	ww2dk	high	
+ger_l_3h12	ger_air_army	Germany	unit	observation	3.(H)/12	Raabe	Kreuzburg-Süd	50.950	18.200	Hs 126 He 46	12	8	1939-09-01	ger_c14	ww2dk	high	
+ger_l_4h13	ger_air_army	Germany	unit	observation	4.(H)/13	Schloer	Kreuzburg-Süd	50.950	18.200	Hs 126 He 46	12	9	1939-09-01	ger_c14	ww2dk	high	attached to the 4th Panzer Division
+ger_l_1h11	ger_air_army	Germany	unit	observation	1.(H)/11	Haufer	Grünwiese	50.700	18.200	Hs 126 He 46	12	10	1939-09-01	ger_c15	ww2dk	medium	the position of the airfield is our reading
+ger_l_2h41	ger_air_army	Germany	unit	observation	2.(H)/41	Haack	Groß Lassowitz	50.860	18.200	Hs 126	12	11	1939-09-01	ger_c16	ww2dk	high	
+ger_l_3h41	ger_air_army	Germany	unit	observation	3.(H)/41	Meyer-Sach	Stubendorf	50.572	18.156	Hs 126 He 46	12	6	1939-09-01	ger_a10	ww2dk	high	attached to the 3rd Light Division
+ger_l_2h23	ger_air_army	Germany	unit	observation	2.(H)/23	Stein	Groß Lassowitz	50.860	18.200	Hs 126 He 46	12	9	1939-09-01	ger_c16	ww2dk	high	attached to the 1st Panzer Division
+ger_l_4f14	ger_air_army	Germany	unit	reconnaissance	4.(F)/14		Mankendorf	49.650	17.900	Do 17P	12	7	1939-09-01	ger_a14	niehorster	medium	ready aircraft from the chart of the 14th Army, strength taken as 12
+ger_l_1h14	ger_air_army	Germany	unit	observation	1.(H)/14		Engelswald	49.700	18.110	Hs 126 and He 46	12	9	1939-09-01	ger_c18	niehorster	medium	ready aircraft from the chart of the 14th Army, strength taken as 12
+ger_l_2h14	ger_air_army	Germany	unit	observation	2.(H)/14		Sillein	49.220	18.740	Hs 126	12	10	1939-09-01	ger_c18	niehorster	medium	ready aircraft from the chart of the 14th Army, strength taken as 12
+ger_l_3h14	ger_air_army	Germany	unit	observation	3.(H)/14		Engelswald	49.700	18.110	Hs 126 and He 46	12	12	1939-09-01	ger_c17	niehorster	medium	ready aircraft from the chart of the 14th Army, strength taken as 12
+ger_l_1h31	ger_air_army	Germany	unit	observation	1.(H)/31		Preußisch Krawarn	49.930	18.010	Hs 126	12	10	1939-09-01	ger_c8	niehorster	medium	ready aircraft from the chart of the 14th Army, strength taken as 12
+ger_l_2h31	ger_air_army	Germany	unit	observation	2.(H)/31		Preußisch Krawarn	49.930	18.010	Hs 126 and He 46	12	11	1939-09-01	ger_c8	niehorster	medium	ready aircraft from the chart of the 14th Army, strength taken as 12
+pol_air		Poland	command	command	High Command of Air Defence and Air Force	Józef Zając	Warszawa	52.230	21.010				1939-09-01	pol_nw	niehorster,plwiki	high	
+pol_air_purs	pol_air	Poland	command	command	Pursuit Brigade	Stefan Pawlikowski	Zielonka	52.305	21.160				1939-09-01		niehorster,plwiki	high	
+pol_air_bomb	pol_air	Poland	command	command	Bomber Brigade	Władysław Heller	Dęblin	51.550	21.880				1939-09-01		niehorster,plwiki	high	
+pol_air_modl	pol_air	Poland	command	command	Air Force of Army Modlin	Tadeusz Prauss	Modlin	52.440	20.690				1939-09-01	pol_a_modl	niehorster,plwiki	high	
+pol_air_nar	pol_air	Poland	command	command	Air Force of Group Narew	Stanisław Nazarkiewicz	Łomża	53.170	22.070				1939-09-01	pol_go_narew	niehorster,plwiki	high	
+pol_air_pom	pol_air	Poland	command	command	Air Force of Army Pomorze	Bolesław Stachoń	Toruń	53.020	18.610				1939-09-01	pol_a_pom	niehorster,plwiki	high	
+pol_air_poz	pol_air	Poland	command	command	Air Force of Army Poznań	Stanisław Kuźmiński	Gniezno	52.540	17.600				1939-09-01	pol_a_poz	niehorster,plwiki	high	
+pol_air_lodz	pol_air	Poland	command	command	Air Force of Army Łódź	Wacław Iwaszkiewicz	Łódź	51.770	19.450				1939-09-01	pol_a_lodz	niehorster,plwiki	high	
+pol_air_krak	pol_air	Poland	command	command	Air Force of Army Kraków	Stefan Sznuk	Kraków	50.060	19.940				1939-09-01	pol_a_krak	niehorster,plwiki	high	
+pol_air_karp	pol_air	Poland	command	command	Air Force of Army Karpaty	Olgierd Tuskiewicz	Staromieście	50.060	22.000				1939-09-01	pol_a_karp	niehorster,plwiki	high	
+pol_air_navy	pol_air	Poland	command	command	Naval Air Squadron		Puck	54.720	18.410				1939-09-01		niehorster,plwiki	medium	
+pol_l_111	pol_air_purs	Poland	unit	fighter	111th Fighter Flight	G. Sidorowicz	Zielonka	52.305	21.160	PZL P.11c	9	9	1939-09-01		niehorster,plwiki	medium	Polish Wikipedia gives 10 aircraft; position of the field aerodrome within some km
+pol_l_112	pol_air_purs	Poland	unit	fighter	112th Fighter Flight	T. Opulski	Zielonka	52.305	21.160	6x PZL P.11c, 4x PZL P.11a	10	10	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_113	pol_air_purs	Poland	unit	fighter	113th Fighter Flight	W. Barański	Poniatów	52.470	20.950	5x PZL P.11c, 5x PZL P.11a	10	10	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_114	pol_air_purs	Poland	unit	fighter	114th Fighter Flight	J. Frey	Poniatów	52.470	20.950	6x PZL P.11c, 4x PZL P.11a	10	10	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_123	pol_air_purs	Poland	unit	fighter	123rd Fighter Flight	M. Olszewski	Poniatów	52.470	20.950	PZL P.7a	10	10	1939-09-01		niehorster,plwiki	medium	the chart gives the PZL P.11a; Polish accounts give the P.7a; position of the field aerodrome within some km
+pol_l_211	pol_air_bomb	Poland	unit	bomber	211th Bomber Flight	F. Omylak	Ułęż	51.590	22.090	PZL.37 Łoś	9	9	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_212	pol_air_bomb	Poland	unit	bomber	212th Bomber Flight	S. Wołkowiński	Ułęż	51.590	22.090	PZL.37 Łoś	9	9	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_216	pol_air_bomb	Poland	unit	bomber	216th Bomber Flight	W. Dukszto	Podlodów	51.640	22.060	PZL.37 Łoś	9	9	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_217	pol_air_bomb	Poland	unit	bomber	217th Bomber Flight	E. Prusiecki	Podlodów	51.640	22.060	PZL.37 Łoś	9	9	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_21	pol_air_bomb	Poland	unit	light bomber	21st Bomber Flight	J. Buczma	Wsola	51.480	21.100	PZL.23 Karaś	10	10	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_22	pol_air_bomb	Poland	unit	light bomber	22nd Bomber Flight	K. Słowiński	Wsola	51.480	21.100	PZL.23 Karaś	10	10	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_64	pol_air_bomb	Poland	unit	light bomber	64th Bomber Flight	M. Prowaszko	Nosów	52.140	23.060	PZL.23 Karaś	10	10	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_65	pol_air_bomb	Poland	unit	light bomber	65th Bomber Flight	M. Piotrowski	Nosów	52.140	23.060	PZL.23 Karaś	10	10	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_55	pol_air_bomb	Poland	unit	light bomber	55th Bomber Flight	J. Skibiński	Marynin	51.750	22.550	PZL.23 Karaś	10	10	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_152	pol_air_modl	Poland	unit	fighter	152nd Fighter Flight	W. Łazoryk	Szpondowo	52.520	20.520	9x PZL P.11c, 1x PZL P.11a	10	10	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_41	pol_air_modl	Poland	unit	reconnaissance	41st Reconnaissance Flight	W. Chrzanowski	Zdunowo	52.580	20.480	PZL.23 Karaś	8	8	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_53	pol_air_modl	Poland	unit	observation	53rd Observation Flight	J. Kierzkowski	Sokołówek	52.750	20.850	RWD-14 Czapla	7	7	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_151	pol_air_nar	Poland	unit	fighter	151st Fighter Flight	J. Brzeziński	Biel	52.790	22.120	PZL P.7a	10	10	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_13	pol_air_nar	Poland	unit	observation	13th Observation Flight	L. Fijuth	Wierzbowo	53.030	22.150	RWD-14 Czapla	7	7	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_51	pol_air_nar	Poland	unit	reconnaissance	51st Reconnaissance Flight	L. Hrabkiewicz	Rynek	52.720	21.950	PZL.23 Karaś	7	7	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_141	pol_air_pom	Poland	unit	fighter	141st Fighter Flight	T. Rolski	Markowo	52.860	18.420	PZL P.11c	10	10	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_142	pol_air_pom	Poland	unit	fighter	142nd Fighter Flight	M. Leśniewski	Markowo	52.860	18.420	PZL P.11c	10	10	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_42	pol_air_pom	Poland	unit	reconnaissance	42nd Reconnaissance Flight	W. Walter	Toruń	53.030	18.550	PZL.23 Karaś	10	10	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_43	pol_air_pom	Poland	unit	observation	43rd Observation Flight	W. Dawidek	Toruń-Katarzynka	53.040	18.620	Lublin R.XIII	7	7	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_46	pol_air_pom	Poland	unit	observation	46th Observation Flight	Rypson	Czersk and Bydgoszcz	53.800	17.970	Lublin R.XIII	8	8	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_131	pol_air_poz	Poland	unit	fighter	131st Fighter Flight	J. Zaremba	Dzierżnica	52.290	17.390	PZL P.11c	10	10	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_132	pol_air_poz	Poland	unit	fighter	132nd Fighter Flight	F. Jastrzębski	Dzierżnica	52.290	17.390	PZL P.11c	10	10	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_33	pol_air_poz	Poland	unit	observation	33rd Observation Flight	S. Zaleski	Żydowo	52.470	17.620	RWD-14 Czapla	7	7	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_34	pol_air_poz	Poland	unit	reconnaissance	34th Reconnaissance Flight	J. Badowski	Mierzewo	52.470	17.520	PZL.23 Karaś	10	10	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_36	pol_air_poz	Poland	unit	observation	36th Observation Flight	B. Dorembowicz	Gwiazdowo and Śnieciska	52.330	17.250	Lublin R.XIII	7	7	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_161	pol_air_lodz	Poland	unit	fighter	161st Fighter Flight	W. Szcześniewski	Widzew	51.690	19.400	8x PZL P.11c, 2x PZL P.11a	10	10	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_162	pol_air_lodz	Poland	unit	fighter	162nd Fighter Flight	B. Groszewski	Widzew	51.690	19.400	PZL P.7a	10	10	1939-09-01		niehorster,plwiki	medium	the chart gives the PZL P.11a; Polish accounts give the P.7a; position of the field aerodrome within some km
+pol_l_32	pol_air_lodz	Poland	unit	reconnaissance	32nd Reconnaissance Flight		Sokolniki	51.950	19.360	PZL.23 Karaś	10	10	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_63	pol_air_lodz	Poland	unit	observation	63rd Observation Flight	J. Hareźlak	Lublinek	51.720	19.400	RWD-14 Czapla	7	7	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_66	pol_air_lodz	Poland	unit	observation	66th Observation Flight		Lublinek	51.720	19.400	Lublin R.XIII	7	7	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_121	pol_air_krak	Poland	unit	fighter	121st Fighter Flight	T. Sędzielowski	Balice	50.078	19.785	PZL P.11c	10	10	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_122	pol_air_krak	Poland	unit	fighter	122nd Fighter Flight	M. Wiórkiewicz	Balice	50.078	19.785	PZL P.11c	10	10	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_23	pol_air_krak	Poland	unit	observation	23rd Observation Flight	Rewakowicz	Palczowice	49.990	19.420	RWD-14 Czapla	7	7	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_24	pol_air_krak	Poland	unit	reconnaissance	24th Reconnaissance Flight	J. Wojda	Klimontów	50.220	20.300	PZL.23 Karaś	10	10	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_26	pol_air_krak	Poland	unit	observation	26th Observation Flight	S. Rzepa	Zarzecze and Sosnowiec	50.280	19.130	Lublin R.XIII	7	7	1939-09-01		niehorster,plwiki	medium	the chart's Zarbice is not found; placed near Sosnowiec; position of the field aerodrome within some km
+pol_l_31	pol_air_karp	Poland	unit	reconnaissance	31st Reconnaissance Flight	W. Nikonow	Werynia	50.260	21.830	PZL.23 Karaś	9	9	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_56	pol_air_karp	Poland	unit	observation	56th Observation Flight	M. Sukniewicz	Mrowla	50.100	21.920	Lublin R.XIII	7	7	1939-09-01		niehorster,plwiki	medium	position of the field aerodrome within some km
+pol_l_16	pol_air	Poland	unit	observation	16th Observation Flight	E. Lech	Pęchery	52.030	20.980	Lublin R.XIII	7	7	1939-09-01		niehorster,plwiki	medium	the chart has it at Okęcie
+pol_l_mdl	pol_air_navy	Poland	unit	naval	Naval Air Squadron, two flights		Puck	54.720	18.410	R.XIII, R.VIII, Lublin R.XIV and one Cant Z.506B	20		1939-09-01		memory	low	number of aircraft from memory
+gbr_air		United Kingdom	command	command	Royal Air Force	Cyril Newall	London	51.505	-0.125				1939-09-01		memory	medium	
+gbr_air_f	gbr_air	United Kingdom	command	command	Fighter Command	Hugh Dowding	Bentley Priory	51.630	-0.330				1939-09-01		memory	medium	
+gbr_air_b	gbr_air	United Kingdom	command	command	Bomber Command	Edgar Ludlow-Hewitt	Uxbridge	51.540	-0.470				1939-09-01		memory	medium	
+gbr_air_aasf	gbr_air_b	United Kingdom	command	command	Advanced Air Striking Force	Patrick Playfair	Abingdon	51.690	-1.316				1939-09-01		memory	medium	
+gbr_air_c	gbr_air	United Kingdom	command	command	Coastal Command	Frederick Bowhill	Lee-on-Solent	50.810	-1.200				1939-09-01		memory	medium	
+gbr_air_22	gbr_air_f	United Kingdom	command	command	22 (Army Co-operation) Group		Farnborough	51.280	-0.760				1939-09-01		memory	medium	
+gbr_air_m	gbr_air	United Kingdom	command	command	Mediterranean		Malta	35.900	14.510				1939-09-01		memory	medium	
+gbr_l_1	gbr_air_f	United Kingdom	unit	fighter	No. 1 Squadron		Tangmere	50.846	-0.706	Hurricane I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_2	gbr_air_22	United Kingdom	unit	observation	No. 2 Squadron		Hawkinge	51.110	1.155	Lysander I	12		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_3	gbr_air_f	United Kingdom	unit	fighter	No. 3 Squadron		Biggin Hill	51.330	0.033	Hurricane I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_4	gbr_air_22	United Kingdom	unit	observation	No. 4 Squadron		Odiham	51.234	-0.943	Lysander I & II	12		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_7	gbr_air_b	United Kingdom	unit	bomber	No. 7 Squadron		Finningley	53.480	-1.010	Anson I and Hampden I	16		1939-09-01		nafziger,ours	high	changing from one type to the other, or a training squadron of its group; strength is the establishment, ours
+gbr_l_9	gbr_air_b	United Kingdom	unit	bomber	No. 9 Squadron		Honington	52.343	0.773	Wellington I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_10	gbr_air_b	United Kingdom	unit	bomber	No. 10 Squadron		Dishforth	54.137	-1.420	Whitley IV	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_12	gbr_air_aasf	United Kingdom	unit	light bomber	No. 12 Squadron		Bicester	51.917	-1.137	Battle I	16		1939-09-01		nafziger,ours	high	to France on 2 September, see air_moves.tsv; strength is the establishment, ours
+gbr_l_13	gbr_air_22	United Kingdom	unit	observation	No. 13 Squadron		Odiham	51.234	-0.943	Lysander I & II	12		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_15	gbr_air_aasf	United Kingdom	unit	light bomber	No. 15 Squadron		Abingdon	51.690	-1.316	Battle I	16		1939-09-01		nafziger,ours	high	to France on 2 September, see air_moves.tsv; strength is the establishment, ours
+gbr_l_16	gbr_air_22	United Kingdom	unit	observation	No. 16 Squadron		Old Sarum	51.099	-1.784	Lysander II	12		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_17	gbr_air_f	United Kingdom	unit	fighter	No. 17 Squadron		North Weald	51.722	0.154	Hurricane I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_18	gbr_air_b	United Kingdom	unit	light bomber	No. 18 Squadron		Upper Heyford	51.937	-1.253	Blenheim I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_19	gbr_air_f	United Kingdom	unit	fighter	No. 19 Squadron		Duxford	52.090	0.131	Spitfire I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_21	gbr_air_b	United Kingdom	unit	light bomber	No. 21 Squadron		Watton	52.565	0.863	Blenheim I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_22	gbr_air_c	United Kingdom	unit	torpedo bomber	No. 22 Squadron		Thorney Island	50.816	-0.920	Vildebeest III	12		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_23	gbr_air_f	United Kingdom	unit	night fighter	No. 23 Squadron		Wittering	52.613	-0.476	Blenheim IF	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_24	gbr_air_f	United Kingdom	unit	transport	No. 24 Squadron		Hendon	51.599	-0.241	Various aircraft	12		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_25	gbr_air_f	United Kingdom	unit	night fighter	No. 25 Squadron		Northolt	51.553	-0.418	Blenheim IF	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_26	gbr_air_22	United Kingdom	unit	observation	No. 26 Squadron		Catterick	54.366	-1.619	Lysander II	12		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_29	gbr_air_f	United Kingdom	unit	night fighter	No. 29 Squadron		Debden	51.990	0.272	Blenheim IF	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_32	gbr_air_f	United Kingdom	unit	fighter	No. 32 Squadron		Biggin Hill	51.330	0.033	Hurricane I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_35	gbr_air_b	United Kingdom	unit	light bomber	No. 35 Squadron		Cranfield	52.072	-0.617	Anson I and Battle I	16		1939-09-01		nafziger,ours	high	changing from one type to the other, or a training squadron of its group; strength is the establishment, ours
+gbr_l_37	gbr_air_b	United Kingdom	unit	bomber	No. 37 Squadron		Feltwell	52.480	0.520	Wellington I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_38	gbr_air_b	United Kingdom	unit	bomber	No. 38 Squadron		Marham	52.648	0.550	Wellington I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_40	gbr_air_aasf	United Kingdom	unit	light bomber	No. 40 Squadron		Abingdon	51.690	-1.316	Battle I	16		1939-09-01		nafziger,ours	high	to France on 2 September, see air_moves.tsv; strength is the establishment, ours
+gbr_l_41	gbr_air_f	United Kingdom	unit	fighter	No. 41 Squadron		Catterick	54.366	-1.619	Spitfire I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_42	gbr_air_c	United Kingdom	unit	torpedo bomber	No. 42 Squadron		Bircham Newton	52.875	0.655	Vildebeest II, IV	12		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_43	gbr_air_f	United Kingdom	unit	fighter	No. 43 Squadron		Tangmere	50.846	-0.706	Hurricane I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_44	gbr_air_b	United Kingdom	unit	bomber	No. 44 Squadron		Waddington	53.166	-0.524	Hampden I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_46	gbr_air_f	United Kingdom	unit	fighter	No. 46 Squadron		Digby	53.099	-0.434	Hurricane I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_48	gbr_air_c	United Kingdom	unit	maritime reconnaissance	No. 48 Squadron		Thorney Island	50.816	-0.920	Anson I	18		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_49	gbr_air_b	United Kingdom	unit	bomber	No. 49 Squadron		Scampton	53.308	-0.551	Hampden I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_50	gbr_air_b	United Kingdom	unit	bomber	No. 50 Squadron		Waddington	53.166	-0.524	Hampden I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_51	gbr_air_b	United Kingdom	unit	bomber	No. 51 Squadron		Linton-on-Ouse	54.049	-1.253	Whitley I, III	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_52	gbr_air_b	United Kingdom	unit	light bomber	No. 52 Squadron		Upwood	52.436	-0.143	Anson I and Battle I	16		1939-09-01		nafziger,ours	high	changing from one type to the other, or a training squadron of its group; strength is the establishment, ours
+gbr_l_53	gbr_air_22	United Kingdom	unit	reconnaissance	No. 53 Squadron		Odiham	51.234	-0.943	Blenheim IV	12		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_54	gbr_air_f	United Kingdom	unit	fighter	No. 54 Squadron		Hornchurch	51.539	0.204	Spitfire I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_56	gbr_air_f	United Kingdom	unit	fighter	No. 56 Squadron		North Weald	51.722	0.154	Hurricane I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_57	gbr_air_b	United Kingdom	unit	light bomber	No. 57 Squadron		Upper Heyford	51.937	-1.253	Blenheim I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_58	gbr_air_b	United Kingdom	unit	bomber	No. 58 Squadron		Linton-on-Ouse	54.049	-1.253	Whitley III	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_59	gbr_air_22	United Kingdom	unit	observation	No. 59 Squadron		Andover	51.209	-1.525	Blenheim IV, Hector I	12		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_61	gbr_air_b	United Kingdom	unit	bomber	No. 61 Squadron		Hemswell	53.405	-0.572	Hampden I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_63	gbr_air_b	United Kingdom	unit	light bomber	No. 63 Squadron		Upwood	52.436	-0.143	Anson I and Battle I, II	16		1939-09-01		nafziger,ours	high	changing from one type to the other, or a training squadron of its group; strength is the establishment, ours
+gbr_l_64	gbr_air_f	United Kingdom	unit	night fighter	No. 64 Squadron		Church Fenton	53.834	-1.196	Blenheim IF	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_65	gbr_air_f	United Kingdom	unit	fighter	No. 65 Squadron		Hornchurch	51.539	0.204	Spitfire I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_66	gbr_air_f	United Kingdom	unit	fighter	No. 66 Squadron		Duxford	52.090	0.131	Spitfire I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_72	gbr_air_f	United Kingdom	unit	fighter	No. 72 Squadron		Church Fenton	53.834	-1.196	Spitfire I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_73	gbr_air_f	United Kingdom	unit	fighter	No. 73 Squadron		Digby	53.099	-0.434	Hurricane I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_74	gbr_air_f	United Kingdom	unit	fighter	No. 74 Squadron		Hornchurch	51.539	0.204	Spitfire I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_75	gbr_air_b	United Kingdom	unit	bomber	No. 75 Squadron		Stradishall	52.130	0.510	Wellington I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_76	gbr_air_b	United Kingdom	unit	bomber	No. 76 Squadron		Finningley	53.480	-1.010	Anson I and Hampden I	16		1939-09-01		nafziger,ours	high	changing from one type to the other, or a training squadron of its group; strength is the establishment, ours
+gbr_l_77	gbr_air_b	United Kingdom	unit	bomber	No. 77 Squadron		Driffield	53.950	-0.483	Whitley III	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_78	gbr_air_b	United Kingdom	unit	bomber	No. 78 Squadron		Dishforth	54.137	-1.420	Whitley IV	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_79	gbr_air_f	United Kingdom	unit	fighter	No. 79 Squadron		Biggin Hill	51.330	0.033	Hurricane I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_82	gbr_air_b	United Kingdom	unit	light bomber	No. 82 Squadron		Watton	52.565	0.863	Blenheim IV	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_83	gbr_air_b	United Kingdom	unit	bomber	No. 83 Squadron		Scampton	53.308	-0.551	Hampden I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_85	gbr_air_f	United Kingdom	unit	fighter	No. 85 Squadron		Debden	51.990	0.272	Hurricane I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_87	gbr_air_f	United Kingdom	unit	fighter	No. 87 Squadron		Debden	51.990	0.272	Hurricane I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_88	gbr_air_aasf	United Kingdom	unit	light bomber	No. 88 Squadron		Boscombe Down	51.152	-1.747	Battle I	16		1939-09-01		nafziger,ours	high	to France on 2 September, see air_moves.tsv; strength is the establishment, ours
+gbr_l_90	gbr_air_b	United Kingdom	unit	light bomber	No. 90 Squadron		Bicester	51.917	-1.137	Blenheim IV	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_97	gbr_air_b	United Kingdom	unit	bomber	No. 97 Squadron		Leconfield	53.877	-0.436	Anson I and Whitley II, III	16		1939-09-01		nafziger,ours	high	changing from one type to the other, or a training squadron of its group; strength is the establishment, ours
+gbr_l_98	gbr_air_b	United Kingdom	unit	light bomber	No. 98 Squadron		Hucknall	53.013	-1.217	Battle I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_99	gbr_air_b	United Kingdom	unit	bomber	No. 99 Squadron		Mildenhall	52.362	0.486	Wellington I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_101	gbr_air_b	United Kingdom	unit	light bomber	No. 101 Squadron		West Raynham	52.783	0.737	Blenheim IV	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_102	gbr_air_b	United Kingdom	unit	bomber	No. 102 Squadron		Driffield	53.950	-0.483	Whitley III	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_103	gbr_air_aasf	United Kingdom	unit	light bomber	No. 103 Squadron		Benson	51.616	-1.096	Battle I	16		1939-09-01		nafziger,ours	high	to France on 2 September, see air_moves.tsv; strength is the establishment, ours
+gbr_l_104	gbr_air_b	United Kingdom	unit	light bomber	No. 104 Squadron		Bassingbourn	52.097	-0.053	Blenheim I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_105	gbr_air_aasf	United Kingdom	unit	light bomber	No. 105 Squadron		Harwell	51.578	-1.315	Battle I	16		1939-09-01		nafziger,ours	high	to France on 2 September, see air_moves.tsv; strength is the establishment, ours
+gbr_l_106	gbr_air_b	United Kingdom	unit	bomber	No. 106 Squadron		Evanton	57.666	-4.306	Anson I and Hampden I	16		1939-09-01		nafziger,ours	high	changing from one type to the other, or a training squadron of its group; strength is the establishment, ours
+gbr_l_107	gbr_air_b	United Kingdom	unit	light bomber	No. 107 Squadron		Wattisham	52.127	0.956	Blenheim IV	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_108	gbr_air_b	United Kingdom	unit	light bomber	No. 108 Squadron		Bassingbourn	52.097	-0.053	Blenheim I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_110	gbr_air_b	United Kingdom	unit	light bomber	No. 110 Squadron		Wattisham	52.127	0.956	Blenheim IV	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_111	gbr_air_f	United Kingdom	unit	fighter	No. 111 Squadron		Northolt	51.553	-0.418	Hurricane I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_114	gbr_air_b	United Kingdom	unit	light bomber	No. 114 Squadron		Wyton	52.357	-0.108	Blenheim IV	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_115	gbr_air_b	United Kingdom	unit	bomber	No. 115 Squadron		Marham	52.648	0.550	Harrow I and Wellington I	16		1939-09-01		nafziger,ours	high	changing from one type to the other, or a training squadron of its group; strength is the establishment, ours
+gbr_l_139	gbr_air_b	United Kingdom	unit	light bomber	No. 139 Squadron		Wyton	52.357	-0.108	Blenheim I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_142	gbr_air_aasf	United Kingdom	unit	light bomber	No. 142 Squadron		Bicester	51.917	-1.137	Battle I	16		1939-09-01		nafziger,ours	high	to France on 2 September, see air_moves.tsv; strength is the establishment, ours
+gbr_l_144	gbr_air_b	United Kingdom	unit	bomber	No. 144 Squadron		Hemswell	53.405	-0.572	Hampden I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_148	gbr_air_b	United Kingdom	unit	bomber	No. 148 Squadron		Stradishall	52.130	0.510	Anson I and Wellington I	16		1939-09-01		nafziger,ours	high	changing from one type to the other, or a training squadron of its group; strength is the establishment, ours
+gbr_l_149	gbr_air_b	United Kingdom	unit	bomber	No. 149 Squadron		Mildenhall	52.362	0.486	Wellington I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_150	gbr_air_aasf	United Kingdom	unit	light bomber	No. 150 Squadron		Benson	51.616	-1.096	Battle I	16		1939-09-01		nafziger,ours	high	to France on 2 September, see air_moves.tsv; strength is the establishment, ours
+gbr_l_151	gbr_air_f	United Kingdom	unit	fighter	No. 151 Squadron		North Weald	51.722	0.154	Hurricane I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_166	gbr_air_b	United Kingdom	unit	bomber	No. 166 Squadron		Leconfield	53.877	-0.436	Heyford III and Whitley I	16		1939-09-01		nafziger,ours	high	changing from one type to the other, or a training squadron of its group; strength is the establishment, ours
+gbr_l_185	gbr_air_b	United Kingdom	unit	bomber	No. 185 Squadron		Cottesmore	52.736	-0.649	Hampden I and Hereford I	16		1939-09-01		nafziger,ours	high	changing from one type to the other, or a training squadron of its group; strength is the establishment, ours
+gbr_l_201	gbr_air_c	United Kingdom	unit	flying boat	No. 201 Squadron		Sullom Voe	60.450	-1.290	London II	6		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_202	gbr_air_m	United Kingdom	unit	flying boat	No. 202 Squadron		Kalafrana	35.818	14.545	London II	6		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_204	gbr_air_c	United Kingdom	unit	flying boat	No. 204 Squadron		Mount Batten	50.360	-4.130	Sunderland I	6		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_206	gbr_air_c	United Kingdom	unit	maritime reconnaissance	No. 206 Squadron		Bircham Newton	52.875	0.655	Anson I	18		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_207	gbr_air_b	United Kingdom	unit	light bomber	No. 207 Squadron		Cranfield	52.072	-0.617	Anson I and Battle I	16		1939-09-01		nafziger,ours	high	changing from one type to the other, or a training squadron of its group; strength is the establishment, ours
+gbr_l_209	gbr_air_c	United Kingdom	unit	flying boat	No. 209 Squadron		Invergordon	57.690	-4.170	Stranraer I	6		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_210	gbr_air_c	United Kingdom	unit	flying boat	No. 210 Squadron		Pembroke Dock	51.695	-4.950	Sunderland I	6		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_213	gbr_air_f	United Kingdom	unit	fighter	No. 213 Squadron		Wittering	52.613	-0.476	Hurricane I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_214	gbr_air_b	United Kingdom	unit	bomber	No. 214 Squadron		Feltwell	52.480	0.520	Wellington I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_215	gbr_air_b	United Kingdom	unit	bomber	No. 215 Squadron		Honington	52.343	0.773	Harrow II and Wellington I	16		1939-09-01		nafziger,ours	high	changing from one type to the other, or a training squadron of its group; strength is the establishment, ours
+gbr_l_217	gbr_air_c	United Kingdom	unit	maritime reconnaissance	No. 217 Squadron		Warmwell	50.700	-2.340	Anson I	18		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_218	gbr_air_aasf	United Kingdom	unit	light bomber	No. 218 Squadron		Boscombe Down	51.152	-1.747	Battle I	16		1939-09-01		nafziger,ours	high	to France on 2 September, see air_moves.tsv; strength is the establishment, ours
+gbr_l_220	gbr_air_c	United Kingdom	unit	maritime reconnaissance	No. 220 Squadron		Thornaby	54.535	-1.300	Anson I	18		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_224	gbr_air_c	United Kingdom	unit	maritime reconnaissance	No. 224 Squadron		Leuchars	56.373	-2.868	Hudson I	18		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_226	gbr_air_aasf	United Kingdom	unit	light bomber	No. 226 Squadron		Harwell	51.578	-1.315	Battle I	16		1939-09-01		nafziger,ours	high	to France on 2 September, see air_moves.tsv; strength is the establishment, ours
+gbr_l_233	gbr_air_c	United Kingdom	unit	maritime reconnaissance	No. 233 Squadron		Leuchars	56.373	-2.868	Anson I and Hudson I	18		1939-09-01		nafziger,ours	high	changing from one type to the other, or a training squadron of its group; strength is the establishment, ours
+gbr_l_240	gbr_air_c	United Kingdom	unit	flying boat	No. 240 Squadron		Invergordon	57.690	-4.170	London II	6		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_269	gbr_air_c	United Kingdom	unit	maritime reconnaissance	No. 269 Squadron		Montrose	56.727	-2.450	Anson I	18		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_500	gbr_air_c	United Kingdom	unit	maritime reconnaissance	No. 500 Squadron		Detling	51.305	0.600	Anson I	18		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_501	gbr_air_f	United Kingdom	unit	fighter	No. 501 Squadron		Filton	51.519	-2.578	Hurricane I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_502	gbr_air_c	United Kingdom	unit	maritime reconnaissance	No. 502 Squadron		Aldergrove	54.658	-6.216	Anson I	18		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_504	gbr_air_f	United Kingdom	unit	fighter	No. 504 Squadron		Digby	53.099	-0.434	Hurricane I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_600	gbr_air_f	United Kingdom	unit	night fighter	No. 600 Squadron		Northolt	51.553	-0.418	Blenheim IF	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_601	gbr_air_f	United Kingdom	unit	night fighter	No. 601 Squadron		Hendon	51.599	-0.241	Blenheim IF	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_602	gbr_air_f	United Kingdom	unit	fighter	No. 602 Squadron		Abbotsinch	55.872	-4.433	Spitfire I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_603	gbr_air_f	United Kingdom	unit	fighter	No. 603 Squadron		Turnhouse	55.950	-3.373	Gladiator I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_604	gbr_air_f	United Kingdom	unit	night fighter	No. 604 Squadron		Hendon	51.599	-0.241	Blenheim IF	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_605	gbr_air_f	United Kingdom	unit	fighter	No. 605 Squadron		Tangmere	50.846	-0.706	Gladiator II and Hurricane I	16		1939-09-01		nafziger,ours	high	changing from one type to the other, or a training squadron of its group; strength is the establishment, ours
+gbr_l_607	gbr_air_f	United Kingdom	unit	fighter	No. 607 Squadron		Usworth	54.918	-1.473	Gladiator II	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_608	gbr_air_c	United Kingdom	unit	maritime reconnaissance	No. 608 Squadron		Thornaby	54.535	-1.300	Anson I	18		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_609	gbr_air_f	United Kingdom	unit	fighter	No. 609 Squadron		Catterick	54.366	-1.619	Hind and Spitfire I	16		1939-09-01		nafziger,ours	high	changing from one type to the other, or a training squadron of its group; strength is the establishment, ours
+gbr_l_610	gbr_air_f	United Kingdom	unit	fighter	No. 610 Squadron		Hooton Park	53.304	-2.941	Hind	12		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_611	gbr_air_f	United Kingdom	unit	fighter	No. 611 Squadron		Duxford	52.090	0.131	Spitfire I	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_612	gbr_air_22	United Kingdom	unit	observation	No. 612 Squadron		Dyce	57.202	-2.198	Anson I and Hector I	12		1939-09-01		nafziger,ours	high	changing from one type to the other, or a training squadron of its group; strength is the establishment, ours
+gbr_l_613	gbr_air_22	United Kingdom	unit	observation	No. 613 Squadron		Ringway	53.354	-2.275	Hind	12		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_614	gbr_air_22	United Kingdom	unit	observation	No. 614 Squadron		Cardiff	51.467	-3.140	Hector I	12		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_615	gbr_air_f	United Kingdom	unit	fighter	No. 615 Squadron		Old Sarum	51.099	-1.784	Gladiator II	16		1939-09-01		nafziger,ours	high	strength is the establishment, ours
+gbr_l_616	gbr_air_f	United Kingdom	unit	fighter	No. 616 Squadron		Doncaster	53.515	-1.110	Battle I and Gauntlet II	16		1939-09-01		nafziger,ours	high	changing from one type to the other, or a training squadron of its group; strength is the establishment, ours
+fra_air		France	command	command	French Air Force	Joseph Vuillemin	Saint-Jean-les-Deux-Jumeaux	48.950	3.020				1939-09-03		memory	low	
+fra_air_f	fra_air	France	command	command	Fighter units		Paris	48.860	2.350				1939-09-03		memory	low	
+fra_air_b	fra_air	France	command	command	Bomber wings		Paris	48.850	2.360				1939-09-03		memory	low	
+fra_air_r	fra_air	France	command	command	Reconnaissance groups		Paris	48.840	2.350				1939-09-03		memory	low	
+fra_air_o	fra_air	France	command	command	Observation groups of the armies		Paris	48.850	2.330				1939-09-03		memory	low	
+fra_air_5	fra_air	France	command	command	5th Air Army, North Africa	René Bouscat	Alger	36.750	3.060				1939-09-03		memory	low	
+fra_l_gci1	fra_air_f	France	unit	fighter	Groupe de chasse I/1		Chantilly	49.195	2.471	Dewoitine 510	25		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gcii1	fra_air_f	France	unit	fighter	Groupe de chasse II/1		Buc	48.776	2.126	Dewoitine 510	25		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gci2	fra_air_f	France	unit	fighter	Groupe de chasse I/2		Beauvais	49.433	2.083	Morane-Saulnier 406	25		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gcii2	fra_air_f	France	unit	fighter	Groupe de chasse II/2		Clermont-les-Fermes	49.630	3.810	Morane-Saulnier 406	25		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gciii2	fra_air_f	France	unit	fighter	Groupe de chasse III/2		Cambrai	50.176	3.235	Morane-Saulnier 406	25		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gciii6	fra_air_f	France	unit	fighter	Groupe de chasse III/6		Villacoublay	48.774	2.200	Morane-Saulnier 406	25		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gci3	fra_air_f	France	unit	fighter	Groupe de chasse I/3		Velaine-en-Haye	48.700	6.028	Morane-Saulnier 406	25		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gcii4	fra_air_f	France	unit	fighter	Groupe de chasse II/4		Xaffevillers	48.400	6.610	Curtiss H-75	25		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gcii5	fra_air_f	France	unit	fighter	Groupe de chasse II/5		Toul	48.780	5.980	Curtiss H-75	25		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gcii7	fra_air_f	France	unit	fighter	Groupe de chasse II/7		Luxeuil	47.787	6.364	Morane-Saulnier 406	25		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gci4	fra_air_f	France	unit	fighter	Groupe de chasse I/4		Wez-Thuisy	49.170	4.250	Curtiss H-75	25		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gci5	fra_air_f	France	unit	fighter	Groupe de chasse I/5		Suippes	49.129	4.534	Curtiss H-75	25		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gcii6	fra_air_f	France	unit	fighter	Groupe de chasse II/6		Anglure-Vouarces	48.600	3.860	Morane-Saulnier 406	25		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gcii3	fra_air_f	France	unit	fighter	Groupe de chasse II/3		Fayence	43.626	6.695	Morane-Saulnier 406	25		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gciii3	fra_air_f	France	unit	fighter	Groupe de chasse III/3		Salon	43.606	5.109	Morane-Saulnier 406	25		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gciii7	fra_air_f	France	unit	fighter	Groupe de chasse III/7		Ambérieu	45.980	5.330	Morane-Saulnier 406	25		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gci8	fra_air_f	France	unit	fighter	Groupe de chasse I/8		Hyères	43.097	6.146	Dewoitine 510	25		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gciii8	fra_air_f	France	unit	fighter	Groupe de chasse III/8		Marignane	43.440	5.215	Potez 631	25		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gcii13	fra_air_f	France	unit	night fighter	Groupe de chasse II/13		Plessis-Belleville	49.100	2.740	Potez 631	25		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gci13	fra_air_f	France	unit	night fighter	Groupe de chasse I/13		Meaux	48.960	2.879	Potez 631	25		1939-09-03		nafziger,ours	medium	printed as I/3 in the source, which already has a I/3 at Velaine; strength is the usual establishment, ours
+fra_l_erci561	fra_air_f	France	unit	fighter	Escadrille régionale de chasse I/561		Rouen	49.390	1.180	Nieuport 62, Dewoitine 501	12		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_erc2561	fra_air_f	France	unit	fighter	Escadrille régionale de chasse 2/561		Rouen	49.390	1.180	Nieuport 62, Dewoitine 501	12		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_erc3561	fra_air_f	France	unit	fighter	Escadrille régionale de chasse 3/561		Saint-Inglevert	50.880	1.740	Nieuport 62, Spad 510	12		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_erc4561	fra_air_f	France	unit	fighter	Escadrille régionale de chasse 4/561		Villacoublay	48.774	2.200	Nieuport 62, Spad 510	12		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_flight562	fra_air_f	France	unit	fighter	Escadrille régionale de chasse 562		Lyon-Bron	45.727	4.944	Dewoitine 501	12		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gci6	fra_air_5	France	unit	fighter	Groupe de chasse I/6		Biskra	34.850	5.730	Morane-Saulnier 406	25		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gci7	fra_air_5	France	unit	fighter	Groupe de chasse I/7		Biskra	34.850	5.730	Morane-Saulnier 406	25		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_erc571	fra_air_5	France	unit	fighter	Escadrille régionale de chasse 571		Alger	36.750	3.060	Dewoitine 510	12		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_erc572	fra_air_5	France	unit	fighter	Escadrille régionale de chasse 572		Oran	35.700	-0.640	Nieuport 622	12		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_erc574	fra_air_5	France	unit	fighter	Escadrille régionale de chasse 574		Tunis	36.800	10.180		12		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbi11	fra_air_b	France	unit	bomber	Groupe de bombardement I/11		Istres	43.520	4.920	Bloch 210	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbii11	fra_air_b	France	unit	bomber	Groupe de bombardement II/11		Istres	43.520	4.920	Bloch 210	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbi12	fra_air_b	France	unit	bomber	Groupe de bombardement I/12		Istres	43.520	4.920	Bloch 210	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbii12	fra_air_b	France	unit	bomber	Groupe de bombardement II/12		Istres	43.520	4.920	Bloch 210	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbi15	fra_air_b	France	unit	bomber	Groupe de bombardement I/15		Avord	47.055	2.633	Farman 222	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbii15	fra_air_b	France	unit	bomber	Groupe de bombardement II/15		Avord	47.055	2.633	Farman 222	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbi21	fra_air_b	France	unit	bomber	Groupe de bombardement I/21		Laon	49.563	3.627	Bloch 210	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbii21	fra_air_b	France	unit	bomber	Groupe de bombardement II/21		Athies	49.580	3.680	Bloch 210	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbi23	fra_air_b	France	unit	bomber	Groupe de bombardement I/23		Istres	43.520	4.920	Bloch 210	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbii23	fra_air_b	France	unit	bomber	Groupe de bombardement II/23		Istres	43.520	4.920	Bloch 210	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbi31	fra_air_b	France	unit	bomber	Groupe de bombardement I/31		Connantre	48.727	3.924	Bloch 210	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbii31	fra_air_b	France	unit	bomber	Groupe de bombardement II/31		Marigny-le-Grand	48.660	3.830	Bloch 210	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbi32	fra_air_b	France	unit	bomber	Groupe de bombardement I/32		Dijon	47.330	5.030	Bloch 210	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbii32	fra_air_b	France	unit	bomber	Groupe de bombardement II/32		Chissy	47.030	5.730	Bloch 210	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbi34	fra_air_b	France	unit	bomber	Groupe de bombardement I/34		Abbeville	50.105	1.835	Amiot 143	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbii34	fra_air_b	France	unit	bomber	Groupe de bombardement II/34		Poix	49.775	1.980	Amiot 143	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbii35	fra_air_b	France	unit	bomber	Groupe de bombardement II/35		Lyon-Bron	45.727	4.944	Amiot 143	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbi51	fra_air_b	France	unit	bomber	Groupe de bombardement I/51		La Perthe	48.620	4.020	Bloch 210	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbii51	fra_air_b	France	unit	bomber	Groupe de bombardement II/51		Troyes	48.340	4.083	Bloch 210	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbi54	fra_air_b	France	unit	bomber	Groupe de bombardement I/54		Mons en Chaussée	49.880	3.000	Mureaux 115, Potez 633	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbii54	fra_air_b	France	unit	bomber	Groupe de bombardement II/54		Montdidier	49.648	2.570	Potez 540	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbi19	fra_air_5	France	unit	bomber	Groupe de bombardement I/19		Kalaa Djerda	35.680	8.600	Bloch 210	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbii19	fra_air_5	France	unit	bomber	Groupe de bombardement II/19		Kalaa Djerda	35.680	8.600	Bloch 210	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbi25	fra_air_5	France	unit	bomber	Groupe de bombardement I/25		Sidi-Ahmed	37.245	9.790	Bloch 210	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbii25	fra_air_5	France	unit	bomber	Groupe de bombardement II/25		Bizerte	37.270	9.870	LeO 257 A	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbi38	fra_air_5	France	unit	bomber	Groupe de bombardement I/38		Sétif	36.190	5.410	Amiot 143	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbii38	fra_air_5	France	unit	bomber	Groupe de bombardement II/38		Sétif	36.190	5.410	Amiot 143	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbii61	fra_air_5	France	unit	bomber	Groupe de bombardement II/61		Biskra	34.850	5.730	Bloch 200	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gbi63	fra_air_5	France	unit	bomber	Groupe de bombardement I/63		Sétif	36.190	5.410	Amiot 143	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gri22	fra_air_r	France	unit	reconnaissance	Groupe de reconnaissance I/22		Châtel-Chéhéry	49.280	4.950	Bloch 131	13		1939-09-03	fra_a2	nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_grii22	fra_air_r	France	unit	reconnaissance	Groupe de reconnaissance II/22		Etain	49.213	5.640	Bloch 131	13		1939-09-03	fra_a3	nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gri33	fra_air_r	France	unit	reconnaissance	Groupe de reconnaissance I/33		Saint-Dizier	48.638	4.949	Potez 637	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_grii33	fra_air_r	France	unit	reconnaissance	Groupe de reconnaissance II/33		Soissons	49.382	3.324	Potez 637	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gri35	fra_air_r	France	unit	reconnaissance	Groupe de reconnaissance I/35		Courlaoux	46.670	5.430	Bloch 131	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gri36	fra_air_r	France	unit	reconnaissance	Groupe de reconnaissance I/36		Vitry-en-Artois	50.327	2.980	Potez 540	13		1939-09-03	fra_a1	nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gri52	fra_air_r	France	unit	reconnaissance	Groupe de reconnaissance I/52		La Malmaison	49.520	3.980	Potez 540	13		1939-09-03	fra_daa	nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_grii52	fra_air_r	France	unit	reconnaissance	Groupe de reconnaissance II/52		Chaumont	48.111	5.141	Potez 637	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gri55	fra_air_r	France	unit	reconnaissance	Groupe de reconnaissance I/55		Herbeviller	48.560	6.750	Potez 637	13		1939-09-03	fra_a5	nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_grii55	fra_air_r	France	unit	reconnaissance	Groupe de reconnaissance II/55		Orange	44.138	4.810	Bloch 131	13		1939-09-03	fra_a6	nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_14thgr	fra_air_r	France	unit	reconnaissance	Groupe de reconnaissance I/14 or II/14		Martigny	48.090	5.830	Bloch 131	13		1939-09-03	fra_a8	nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gri61	fra_air_5	France	unit	reconnaissance	Groupe de reconnaissance I/61		Biskra	34.850	5.730	Bloch 131	13		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gao501	fra_air_o	France	unit	observation	Groupe aérien d'observation 501		Lille	50.560	3.090	Mureaux 115	10		1939-09-03	fra_a1	nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gao502	fra_air_o	France	unit	observation	Groupe aérien d'observation 502		Attigny	49.478	4.578	Mureaux 115	10		1939-09-03	fra_daa	nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gao503	fra_air_o	France	unit	observation	Groupe aérien d'observation 503		Rouen	49.390	1.180	Mureaux 115	10		1939-09-10		nafziger,ours	medium	activated after 3 September; strength is the usual establishment, ours
+fra_l_gao504	fra_air_o	France	unit	observation	Groupe aérien d'observation 504		Chartres	48.447	1.489	Potez 39, LeO C 30	10		1939-09-10		nafziger,ours	medium	activated after 3 September; strength is the usual establishment, ours
+fra_l_gao505	fra_air_o	France	unit	observation	Groupe aérien d'observation 505		Epernay	49.040	3.959	Potez 25 & 39	10		1939-09-03	fra_c5	nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gao1506	fra_air_o	France	unit	observation	Groupe aérien d'observation 1/506		Conflans	49.170	5.860	Mureaux 117, Potez 540	10		1939-09-03	fra_a5	nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gao2506	fra_air_o	France	unit	observation	Groupe aérien d'observation 2/506		Buzy	49.160	5.700	Mureaux 117	10		1939-09-03	fra_a3	nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gao507	fra_air_o	France	unit	observation	Groupe aérien d'observation 507		Châlons-sur-Marne	48.950	4.360	Mureaux 115	10		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gao1508	fra_air_o	France	unit	observation	Groupe aérien d'observation 1/508		Sarrebourg	48.736	7.057	Breguet 27	10		1939-09-03	fra_a5	nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gao2508	fra_air_o	France	unit	observation	Groupe aérien d'observation 2/508		Dijon	47.330	5.030	Breguet 27, Potez 25	10		1939-09-10		nafziger,ours	medium	activated after 3 September; strength is the usual establishment, ours
+fra_l_gao509	fra_air_o	France	unit	observation	Groupe aérien d'observation 509		Tours	47.380	0.700	Breguet 27	10		1939-09-10		nafziger,ours	medium	activated after 3 September; strength is the usual establishment, ours
+fra_l_gao510	fra_air_o	France	unit	observation	Groupe aérien d'observation 510		Rennes	48.100	-1.670	Potez 25 & 39	10		1939-09-10		nafziger,ours	medium	activated after 3 September; strength is the usual establishment, ours
+fra_l_gao511	fra_air_o	France	unit	observation	Groupe aérien d'observation 511		Nantes	47.210	-1.590	Potez 39	10		1939-09-10		nafziger,ours	medium	activated after 3 September; strength is the usual establishment, ours
+fra_l_gao512	fra_air_o	France	unit	observation	Groupe aérien d'observation 512		Limoges	45.860	1.180	Potez 25 & 39	10		1939-09-10		nafziger,ours	medium	activated after 3 September; strength is the usual establishment, ours
+fra_l_gao513	fra_air_o	France	unit	observation	Groupe aérien d'observation 513		Montbéliard	47.510	6.798	Potez 25 & 39	10		1939-09-03	fra_a8	nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gao1514	fra_air_o	France	unit	observation	Groupe aérien d'observation 1/514		Tallard	44.455	6.040	Mureaux 117	10		1939-09-03	fra_a6	nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gao2514	fra_air_o	France	unit	observation	Groupe aérien d'observation 2/514		Challes-les-Eaux	45.560	5.980	Mureaux 117, LeO C 30	10		1939-09-03	fra_a6	nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gao515	fra_air_o	France	unit	observation	Groupe aérien d'observation 515		Avignon	43.948	4.809	Mureaux 117	10		1939-09-03	fra_a6	nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gao516	fra_air_o	France	unit	observation	Groupe aérien d'observation 516		Aix-les-Bains (Le Bourget-du-Lac)	45.640	5.880	Breguet 27	10		1939-09-03	fra_a6	nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gao517	fra_air_o	France	unit	observation	Groupe aérien d'observation 517		Toulouse	43.545	1.370	Potez 39, LeO C 40	10		1939-09-10		nafziger,ours	medium	activated after 3 September; strength is the usual establishment, ours
+fra_l_gao518	fra_air_o	France	unit	observation	Groupe aérien d'observation 518		Bordeaux	44.852	-0.597	Breguet 27, LeO C 40	10		1939-09-10		nafziger,ours	medium	activated after 3 September; strength is the usual establishment, ours
+fra_l_gao1520	fra_air_o	France	unit	observation	Groupe aérien d'observation 1/520		Delme	48.880	6.410	Mureaux 115	10		1939-09-03	fra_a4	nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gao543	fra_air_o	France	unit	observation	Groupe aérien d'observation 543		Belfort	47.642	6.854	Breguet 27	10		1939-09-03	fra_a8	nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gao544	fra_air_o	France	unit	observation	Groupe aérien d'observation 544		Bourges	47.084	2.400	Breguet 27	10		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gao545	fra_air_o	France	unit	observation	Groupe aérien d'observation 545		Auxerre	47.800	3.567	Breguet 27	10		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gao546	fra_air_o	France	unit	observation	Groupe aérien d'observation 546		Pau	43.311	-0.356	Breguet 27, Potez 25	10		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gao547	fra_air_o	France	unit	observation	Groupe aérien d'observation 547		La Malmaison	49.520	3.980	Breguet 27, Potez 25	10		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gao548	fra_air_o	France	unit	observation	Groupe aérien d'observation 548		Fayence	43.626	6.695	Mureaux 115	10		1939-09-03	fra_a6	nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gao550	fra_air_o	France	unit	observation	Groupe aérien d'observation 550		Calvi	42.566	8.757	Breguet 27	10		1939-09-03		nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gao1551	fra_air_o	France	unit	observation	Groupe aérien d'observation 1/551		Attigny	49.478	4.578	Mureaux 115	10		1939-09-03	fra_a2	nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gao2551	fra_air_o	France	unit	observation	Groupe aérien d'observation 2/551		Villers	49.800	4.700	Mureaux 115	10		1939-09-03	fra_daa	nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gao3551	fra_air_o	France	unit	observation	Groupe aérien d'observation 3/551		Stenay	49.490	5.190	Mureaux 117	10		1939-09-03	fra_a2	nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gao4551	fra_air_o	France	unit	observation	Groupe aérien d'observation 4/551		Clastres	49.755	3.210	Mureaux 117, LeO C 30	10		1939-09-03	fra_a1	nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gao552	fra_air_o	France	unit	observation	Groupe aérien d'observation 552		Mourmelon	49.110	4.370	Mureaux 117, LeO C 30, Potez 540	10		1939-09-03	fra_a7	nafziger,ours	medium	strength is the usual establishment, ours
+fra_l_gao553	fra_air_o	France	unit	observation	Groupe aérien d'observation 553		Sarrebourg	48.736	7.057	Mureaux 117, Potez 540	10		1939-09-03	fra_a5	nafziger,ours	medium	strength is the usual establishment, ours
+sov_air		Soviet Union	command	command	Air Force of the Red Army	Aleksandr Loktionov	Moscow	55.750	37.620				1939-10-20		memory	medium	
+sov_air_lvo	sov_air	Soviet Union	command	command	Air Force of the Leningrad Military District		Leningrad	59.940	30.310				1939-10-20	sov_lvo	rkka	high	
+sov_air_bovo	sov_air	Soviet Union	command	command	Air Force of the Belorussian Military District		Smolensk	54.780	32.040				1939-10-20	sov_bf	rkka	high	
+sov_air_kovo	sov_air	Soviet Union	command	command	Air Force of the Kiev Military District		Kiev	50.450	30.520				1939-10-20	sov_uf	rkka	high	
+sov_air_kalvo	sov_air	Soviet Union	command	command	Air Force of the Kalinin Military District		Kalinin	56.860	35.910				1939-10-20	sov_kalvo	rkka	high	
+sov_air_mvo	sov_air	Soviet Union	command	command	Air Force of the Moscow Military District		Moscow	55.750	37.620				1939-10-20	sov_mvo	rkka	high	
+sov_air_orvo	sov_air	Soviet Union	command	command	Air Force of the Orel Military District		Oryol	52.970	36.070				1939-10-20	sov_orvo	rkka	high	
+sov_air_hvo	sov_air	Soviet Union	command	command	Air Force of the Kharkov Military District		Kharkov	50.000	36.250				1939-10-20	sov_hvo	rkka	high	
+sov_air_privo	sov_air	Soviet Union	command	command	Air Force of the Volga Military District		Kuybyshev	53.200	50.150				1939-10-20	sov_privo	rkka	high	
+sov_air_skvo	sov_air	Soviet Union	command	command	Air Force of the North Caucasus Military District		Rostov-na-Donu	47.230	39.720				1939-10-20	sov_skvo	rkka	high	
+sov_air_zakvo	sov_air	Soviet Union	command	command	Air Force of the Transcaucasus Military District		Tbilisi	41.710	44.790				1939-10-20	sov_zakvo	rkka	high	
+sov_air_aon1	sov_air	Soviet Union	command	command	1st Special Purpose Air Army		Monino	55.840	38.190				1939-10-20		rkka	high	
+sov_air_aon2	sov_air	Soviet Union	command	command	2nd Special Purpose Air Army		Voronezh	51.670	39.200				1939-10-20		rkka	high	
+sov_air_aon3	sov_air	Soviet Union	command	command	3rd Special Purpose Air Army		Rostov-na-Donu	47.230	39.730				1939-10-20		rkka	high	
+sov_l_lvo_lbap3	sov_air_lvo	Soviet Union	unit	light bomber	3rd Light Bomber Aviation Regiment		Krasnogvardeysk	59.560	30.100	R-5 and R-Z	60		1939-10-20		rkka,ours	medium	68th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_lvo_sbap10	sov_air_lvo	Soviet Union	unit	bomber	10th Fast Bomber Aviation Regiment		Krasnogvardeysk	59.560	30.100	SB	60		1939-10-20		rkka,ours	medium	68th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_lvo_rap14	sov_air_lvo	Soviet Union	unit	reconnaissance	14th Reconnaissance Aviation Regiment		Krasnogvardeysk	59.560	30.100	SB and R-5	40		1939-10-20		rkka,ours	medium	68th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_lvo_iap26	sov_air_lvo	Soviet Union	unit	fighter	26th Fighter Aviation Regiment		Gorelovo	59.770	30.070	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	54th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_lvo_iap19	sov_air_lvo	Soviet Union	unit	fighter	19th Fighter Aviation Regiment		Gorelovo	59.770	30.070	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	54th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_lvo_iap44	sov_air_lvo	Soviet Union	unit	fighter	44th Fighter Aviation Regiment		Gorelovo	59.770	30.070	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	54th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_lvo_iap7	sov_air_lvo	Soviet Union	unit	fighter	7th Fighter Aviation Regiment		Pushkin	59.690	30.340	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	59th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_lvo_iap25	sov_air_lvo	Soviet Union	unit	fighter	25th Fighter Aviation Regiment		Pushkin	59.690	30.340	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	59th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_lvo_iap38	sov_air_lvo	Soviet Union	unit	fighter	38th Fighter Aviation Regiment		Pushkin	59.690	30.340	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	59th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_lvo_iap68	sov_air_lvo	Soviet Union	unit	fighter	68th Fighter Aviation Regiment		Pushkin	59.690	30.340	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_lvo_sbap2	sov_air_lvo	Soviet Union	unit	bomber	2nd Fast Bomber Aviation Regiment		Soltsy	58.120	30.330	SB	60		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_lvo_sbap24	sov_air_lvo	Soviet Union	unit	bomber	24th Fast Bomber Aviation Regiment		Krechevitsy	58.625	31.385	SB	60		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_lvo_vr31	sov_air_lvo	Soviet Union	unit	reconnaissance	31st Army Reconnaissance Squadron		Krechevitsy	58.625	31.385	R-10 and R-5	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_lvo_dr1	sov_air_lvo	Soviet Union	unit	reconnaissance	1st Long-range Reconnaissance Squadron		Krechevitsy	58.625	31.385	SB	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_lvo_sbap44	sov_air_lvo	Soviet Union	unit	bomber	44th Fast Bomber Aviation Regiment		Staraya Russa	57.960	31.390	SB	60		1939-10-20		rkka,ours	medium	55th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_lvo_sbap58	sov_air_lvo	Soviet Union	unit	bomber	58th Fast Bomber Aviation Regiment		Staraya Russa	57.960	31.390	SB	60		1939-10-20		rkka,ours	medium	55th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_lvo_ko5	sov_air_lvo	Soviet Union	unit	observation	5th Corps Aviation Detachment		Korostovichi	58.050	30.400	R-5 and SSS	10		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_lvo_ko16	sov_air_lvo	Soviet Union	unit	observation	16th Corps Aviation Detachment		Korostovichi	58.050	30.400	R-5 and SSS	10		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_lvo_tbap7	sov_air_lvo	Soviet Union	unit	heavy bomber	7th Heavy Bomber Aviation Regiment		Edrovo	57.920	33.620	TB-3	63		1939-10-20		rkka,ours	medium	29th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_lvo_sbap9	sov_air_lvo	Soviet Union	unit	bomber	9th Fast Bomber Aviation Regiment		Edrovo	57.920	33.620	SB	60		1939-10-20		rkka,ours	medium	29th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_lvo_sbap35	sov_air_lvo	Soviet Union	unit	bomber	35th Fast Bomber Aviation Regiment		Siverskaya	59.350	30.040	SB	60		1939-10-20		rkka,ours	medium	71st Air Brigade; aircraft type and number are the establishment, ours
+sov_l_lvo_sbap50	sov_air_lvo	Soviet Union	unit	bomber	50th Fast Bomber Aviation Regiment		Siverskaya	59.350	30.040	SB	60		1939-10-20		rkka,ours	medium	71st Air Brigade; aircraft type and number are the establishment, ours
+sov_l_lvo_shap9	sov_air_lvo	Soviet Union	unit	ground attack	9th Ground Attack Aviation Regiment		Dno (Grivochki)	57.790	29.970	I-15bis and R-5SSS	48		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_lvo_iap49	sov_air_lvo	Soviet Union	unit	fighter	49th Fighter Aviation Regiment		Pskov (Kresty)	57.790	28.390	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	14th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_lvo_smap72	sov_air_lvo	Soviet Union	unit	mixed	72nd Mixed Aviation Regiment		Petrozavodsk	61.880	34.150	SB and I-15bis	84		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_lvo_ko9	sov_air_lvo	Soviet Union	unit	observation	9th Corps Aviation Detachment		Smychkovo	58.750	29.900	R-5 and SSS	10		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_lvo_smap5	sov_air_lvo	Soviet Union	unit	mixed	5th Mixed Aviation Regiment		Murmansk	68.950	33.050	SB and I-15bis	57		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_lvo_smap80	sov_air_lvo	Soviet Union	unit	mixed	80th Mixed Aviation Regiment		Archangel	64.600	40.710	SB and I-15bis	57		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_bovo_iap20	sov_air_bovo	Soviet Union	unit	fighter	20th Fighter Aviation Regiment		Smolensk	54.820	32.030	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	18th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_bovo_sbap31	sov_air_bovo	Soviet Union	unit	bomber	31st Fast Bomber Aviation Regiment		Smolensk	54.820	32.030	SB	72		1939-10-20		rkka,ours	medium	18th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_bovo_dr4	sov_air_bovo	Soviet Union	unit	reconnaissance	4th Long-range Reconnaissance Squadron		Smolensk	54.820	32.030	SB	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_bovo_vr43	sov_air_bovo	Soviet Union	unit	reconnaissance	43rd Army Reconnaissance Squadron		Smolensk	54.820	32.030	R-10 and R-5	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_bovo_iap21	sov_air_bovo	Soviet Union	unit	fighter	21st Fighter Aviation Regiment		Orsha	54.440	30.300	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	58th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_bovo_iap31	sov_air_bovo	Soviet Union	unit	fighter	31st Fighter Aviation Regiment		Orsha	54.440	30.300	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	58th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_bovo_ar30	sov_air_bovo	Soviet Union	unit	reconnaissance	30th Army Reconnaissance Squadron		Orsha	54.440	30.300	R-5 and R-Z	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_bovo_iap33	sov_air_bovo	Soviet Union	unit	fighter	33rd Fighter Aviation Regiment		Mogilev	53.950	30.090	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	66th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_bovo_iap41	sov_air_bovo	Soviet Union	unit	fighter	41st Fighter Aviation Regiment		Mogilev	53.950	30.090	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	66th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_bovo_ko11	sov_air_bovo	Soviet Union	unit	observation	11th Corps Aviation Detachment		Mogilev	53.950	30.090	R-5 and SSS	10		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_bovo_ko2	sov_air_bovo	Soviet Union	unit	observation	2nd Corps Aviation Detachment		Mogilev	53.950	30.090	R-5 and SSS	10		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_bovo_di4	sov_air_bovo	Soviet Union	unit	fighter	4th Two-seat Fighter Squadron		Pukhovichi	53.530	28.250	DI-6	15		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_bovo_sbap43	sov_air_bovo	Soviet Union	unit	bomber	43rd Fast Bomber Aviation Regiment		Vitebsk	55.130	30.350	SB	72		1939-10-20		rkka,ours	medium	70th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_bovo_sbap6	sov_air_bovo	Soviet Union	unit	bomber	6th Fast Bomber Aviation Regiment		Vitebsk	55.130	30.350	SB	72		1939-10-20		rkka,ours	medium	70th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_bovo_vr144	sov_air_bovo	Soviet Union	unit	reconnaissance	144th Army Reconnaissance Squadron		Dretun	55.680	29.200	R-10 and R-5	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_bovo_sbap13	sov_air_bovo	Soviet Union	unit	bomber	13th Fast Bomber Aviation Regiment		Seshchinskaya	53.720	33.340	SB	60		1939-10-20		rkka,ours	medium	16th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_bovo_sbap46	sov_air_bovo	Soviet Union	unit	bomber	46th Fast Bomber Aviation Regiment		Bryansk	53.270	34.330	SB	60		1939-10-20		rkka,ours	medium	65th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_bovo_sbap8	sov_air_bovo	Soviet Union	unit	bomber	8th Fast Bomber Aviation Regiment		Bryansk	53.270	34.330	SB	60		1939-10-20		rkka,ours	medium	65th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_bovo_sbap39	sov_air_bovo	Soviet Union	unit	bomber	39th Fast Bomber Aviation Regiment		Bykhov	53.520	30.210	SB	60		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_bovo_dr8	sov_air_bovo	Soviet Union	unit	reconnaissance	8th Long-range Reconnaissance Squadron		Bykhov	53.520	30.210	SB	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_bovo_sbap18	sov_air_bovo	Soviet Union	unit	bomber	18th Fast Bomber Aviation Regiment		Olsufyevo	53.580	33.750	SB	75		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_bovo_iap4	sov_air_bovo	Soviet Union	unit	fighter	4th Fighter Aviation Regiment		Bobruisk	53.110	29.210	66x I-16, 17x I-15bis	83		1939-10-20		rkka,niehorster	high	56th Air Brigade; aircraft from the chart of the 3rd or 4th Army for 17 September
+sov_l_bovo_iap35	sov_air_bovo	Soviet Union	unit	fighter	35th Fighter Aviation Regiment		Bobruisk	53.110	29.210	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	56th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_bovo_sbap40	sov_air_bovo	Soviet Union	unit	bomber	40th Fast Bomber Aviation Regiment		Shatalovo	54.340	32.470	SB	60		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_bovo_sbap54	sov_air_bovo	Soviet Union	unit	bomber	54th Fast Bomber Aviation Regiment		Shaykovka	54.230	34.370	SB	60		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_bovo_tbap3	sov_air_bovo	Soviet Union	unit	heavy bomber	3rd Heavy Bomber Aviation Regiment		Borovskoye	54.380	32.020	TB-3	63		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_bovo_shap5	sov_air_bovo	Soviet Union	unit	ground attack	5th Ground Attack Aviation Regiment		Gomel	52.440	31.000	I-15bis and R-5SSS	81		1939-10-20		rkka,ours	medium	8th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_bovo_shap14	sov_air_bovo	Soviet Union	unit	ground attack	14th Ground Attack Aviation Regiment		Gomel	52.440	31.000	I-15bis and R-5SSS	81		1939-10-20		rkka,ours	medium	8th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_bovo_iap15	sov_air_bovo	Soviet Union	unit	fighter	15th Fighter Aviation Regiment		Ulla	55.220	29.250	39x I-16, 15x I-15bis	54		1939-10-20		rkka,niehorster	high	aircraft from the chart of the 3rd or 4th Army for 17 September
+sov_l_bovo_iap10	sov_air_bovo	Soviet Union	unit	fighter	10th Fighter Aviation Regiment		Minsk	53.890	27.550	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_bovo_vr46	sov_air_bovo	Soviet Union	unit	reconnaissance	46th Army Reconnaissance Squadron		Minsk	53.890	27.550	R-10 and R-5	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_bovo_ko14	sov_air_bovo	Soviet Union	unit	observation	14th Corps Aviation Detachment		Minsk	53.890	27.550	R-5 and SSS	10		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_bovo_vr40	sov_air_bovo	Soviet Union	unit	reconnaissance	40th Army Reconnaissance Squadron		Urechye	52.950	27.900	R-10 and R-5	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_bovo_vr57	sov_air_bovo	Soviet Union	unit	reconnaissance	57th Army Reconnaissance Squadron		Urechye	52.950	27.900	R-10 and R-5	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_bovo_vr49	sov_air_bovo	Soviet Union	unit	reconnaissance	49th Army Reconnaissance Squadron		Borisov	54.230	28.500	R-10 and R-5	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_kovo_shap3	sov_air_kovo	Soviet Union	unit	ground attack	3rd Ground Attack Aviation Regiment		Kiev	50.450	30.450	I-15bis and R-5SSS	81		1939-10-20		rkka,ours	medium	51st Air Brigade; aircraft type and number are the establishment, ours
+sov_l_kovo_shap7	sov_air_kovo	Soviet Union	unit	ground attack	7th Ground Attack Aviation Regiment		Kiev	50.450	30.450	I-15bis and R-5SSS	81		1939-10-20		rkka,ours	medium	51st Air Brigade; aircraft type and number are the establishment, ours
+sov_l_kovo_dr10	sov_air_kovo	Soviet Union	unit	reconnaissance	10th Long-range Reconnaissance Squadron		Kiev	50.450	30.450	SB	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_kovo_dr34	sov_air_kovo	Soviet Union	unit	reconnaissance	34th Long-range Reconnaissance Squadron		Gogolev	50.520	31.020	SB	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_kovo_di5	sov_air_kovo	Soviet Union	unit	fighter	5th Two-seat Fighter Squadron		Sudilkov	50.170	27.120	DI-6	15		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_kovo_sbap33	sov_air_kovo	Soviet Union	unit	bomber	33rd Fast Bomber Aviation Regiment		Belaya Tserkov	49.790	30.030	SB	60		1939-10-20		rkka,ours	medium	10th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_kovo_vr47	sov_air_kovo	Soviet Union	unit	reconnaissance	47th Army Reconnaissance Squadron		Belaya Tserkov	49.790	30.030	R-10 and R-5	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_kovo_iap2	sov_air_kovo	Soviet Union	unit	fighter	2nd Fighter Aviation Regiment		Vasilkov	50.230	30.300	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_kovo_iap43	sov_air_kovo	Soviet Union	unit	fighter	43rd Fighter Aviation Regiment		Vasilkov	50.230	30.300	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_kovo_sbap52	sov_air_kovo	Soviet Union	unit	bomber	52nd Fast Bomber Aviation Regiment		Ovruch	51.320	28.800	SB	60		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_kovo_iap17	sov_air_kovo	Soviet Union	unit	fighter	17th Fighter Aviation Regiment		Ovruch	51.320	28.800	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_kovo_sbap48	sov_air_kovo	Soviet Union	unit	bomber	48th Fast Bomber Aviation Regiment		Uman	48.770	30.230	SB	60		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_kovo_iap12	sov_air_kovo	Soviet Union	unit	fighter	12th Fighter Aviation Regiment		Uman	48.770	30.230	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_kovo_iap28	sov_air_kovo	Soviet Union	unit	fighter	28th Fighter Aviation Regiment		Zhitomir	50.160	28.740	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	69th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_kovo_iap46	sov_air_kovo	Soviet Union	unit	fighter	46th Fighter Aviation Regiment		Zhitomir	50.160	28.740	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	69th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_kovo_iap23	sov_air_kovo	Soviet Union	unit	fighter	23rd Fighter Aviation Regiment		Zhitomir	50.160	28.740	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	69th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_kovo_vr34	sov_air_kovo	Soviet Union	unit	reconnaissance	34th Army Reconnaissance Squadron		Zhitomir	50.160	28.740	R-10 and R-5	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_kovo_sbap2	sov_air_kovo	Soviet Union	unit	bomber	2nd Fast Bomber Aviation Regiment		Konotop	51.240	33.170	SB	60		1939-10-20		rkka,ours	medium	62nd Air Brigade; aircraft type and number are the establishment, ours
+sov_l_kovo_lbap11	sov_air_kovo	Soviet Union	unit	light bomber	11th Light Bomber Aviation Regiment		Konotop	51.240	33.170	R-5 and R-Z	60		1939-10-20		rkka,ours	medium	62nd Air Brigade; aircraft type and number are the establishment, ours
+sov_l_kovo_sbap5	sov_air_kovo	Soviet Union	unit	bomber	5th Fast Bomber Aviation Regiment		Kirovograd	48.540	32.280	SB	60		1939-10-20		rkka,ours	medium	1st Air Brigade; aircraft type and number are the establishment, ours
+sov_l_kovo_vr41	sov_air_kovo	Soviet Union	unit	reconnaissance	41st Army Reconnaissance Squadron		Korosten	50.950	28.640	R-10 and R-5	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_kovo_iap55	sov_air_kovo	Soviet Union	unit	fighter	55th Fighter Aviation Regiment		Korosten	50.950	28.640	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	22nd Air Brigade; aircraft type and number are the establishment, ours
+sov_l_kovo_vr52	sov_air_kovo	Soviet Union	unit	reconnaissance	52nd Army Reconnaissance Squadron		Berdichev	49.900	28.580	R-10 and R-5	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_kovo_iap69	sov_air_kovo	Soviet Union	unit	fighter	69th Fighter Aviation Regiment		Odessa	46.430	30.680	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_kovo_vr48	sov_air_kovo	Soviet Union	unit	reconnaissance	48th Army Reconnaissance Squadron		Odessa	46.430	30.680	R-10 and R-5	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_kovo_tbap14	sov_air_kovo	Soviet Union	unit	heavy bomber	14th Heavy Bomber Aviation Regiment		Borispol	50.340	30.890	TB-3	63		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_kovo_ar36	sov_air_kovo	Soviet Union	unit	reconnaissance	36th Army Reconnaissance Squadron		Borispol	50.340	30.890	R-5 and R-Z	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_kovo_vr44	sov_air_kovo	Soviet Union	unit	reconnaissance	44th Army Reconnaissance Squadron		Vinnitsa	49.240	28.610	R-10 and R-5	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_kovo_di8	sov_air_kovo	Soviet Union	unit	fighter	8th Two-seat Fighter Squadron		Proskurov	49.360	26.930	DI-6	15		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_kalvo_iap67	sov_air_kalvo	Soviet Union	unit	fighter	67th Fighter Aviation Regiment		Rzhev	56.260	34.330	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_kalvo_sbap16	sov_air_kalvo	Soviet Union	unit	bomber	16th Fast Bomber Aviation Regiment		Rzhev	56.260	34.330	SB	60		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_kalvo_vr36	sov_air_kalvo	Soviet Union	unit	reconnaissance	36th Army Reconnaissance Squadron		Rzhev	56.260	34.330	R-10 and R-5	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_kalvo_iap42	sov_air_kalvo	Soviet Union	unit	fighter	42nd Fighter Aviation Regiment		Velikie Luki	56.380	30.600	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	17th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_mvo_iap11	sov_air_mvo	Soviet Union	unit	fighter	11th Fighter Aviation Regiment		Seyma	56.200	43.680	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_mvo_iap16	sov_air_mvo	Soviet Union	unit	fighter	16th Fighter Aviation Regiment		Lyubertsy	55.680	37.900	I-16 and I-15bis	78		1939-10-20		rkka,ours	medium	57th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_mvo_iap34	sov_air_mvo	Soviet Union	unit	fighter	34th Fighter Aviation Regiment		Lyubertsy	55.680	37.900	I-16 and I-15bis	78		1939-10-20		rkka,ours	medium	57th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_mvo_dr9	sov_air_mvo	Soviet Union	unit	reconnaissance	9th Long-range Reconnaissance Squadron		Lyubertsy	55.680	37.900	SB	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_mvo_iap27	sov_air_mvo	Soviet Union	unit	fighter	27th Fighter Aviation Regiment		Pereslavl-Zalessky	56.740	38.850	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_mvo_iap24	sov_air_mvo	Soviet Union	unit	fighter	24th Fighter Aviation Regiment		Kubinka	55.610	36.650	I-16 and I-15bis	78		1939-10-20		rkka,ours	medium	2nd Air Brigade; aircraft type and number are the establishment, ours
+sov_l_mvo_vr35	sov_air_mvo	Soviet Union	unit	reconnaissance	35th Army Reconnaissance Squadron		Ivanovo	56.940	40.940	R-10 and R-5	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_orvo_vr55	sov_air_orvo	Soviet Union	unit	reconnaissance	55th Army Reconnaissance Squadron		Voronezh	51.620	39.170	R-10 and R-5	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_hvo_lbap4	sov_air_hvo	Soviet Union	unit	light bomber	4th Light Bomber Aviation Regiment		Kharkov	49.930	36.290	R-5 and R-Z	72		1939-10-20		rkka,ours	medium	19th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_hvo_lbap9	sov_air_hvo	Soviet Union	unit	light bomber	9th Light Bomber Aviation Regiment		Kharkov	49.930	36.290	R-5 and R-Z	72		1939-10-20		rkka,ours	medium	19th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_hvo_vr37	sov_air_hvo	Soviet Union	unit	reconnaissance	37th Army Reconnaissance Squadron		Kharkov	49.930	36.290	R-10 and R-5	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_hvo_ar2	sov_air_hvo	Soviet Union	unit	reconnaissance	2nd Army Reconnaissance Squadron		Kharkov	49.930	36.290	R-5 and R-Z	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_hvo_sbap60	sov_air_hvo	Soviet Union	unit	bomber	60th Fast Bomber Aviation Regiment		Lebedin	50.580	34.480	SB	72		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_hvo_vr42	sov_air_hvo	Soviet Union	unit	reconnaissance	42nd Army Reconnaissance Squadron		Pavlograd	48.530	35.870	R-10 and R-5	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_privo_vr58	sov_air_privo	Soviet Union	unit	reconnaissance	58th Army Reconnaissance Squadron		Saratov	51.560	46.050	R-10 and R-5	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_skvo_vr56	sov_air_skvo	Soviet Union	unit	reconnaissance	56th Army Reconnaissance Squadron		Novocherkassk	47.420	40.090	R-10 and R-5	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_zakvo_ar6	sov_air_zakvo	Soviet Union	unit	reconnaissance	6th Army Reconnaissance Squadron		Tbilisi	41.670	44.950	R-5 and R-Z	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_zakvo_iap36	sov_air_zakvo	Soviet Union	unit	fighter	36th Fighter Aviation Regiment		Baku	40.420	49.950	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	60th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_zakvo_iap25	sov_air_zakvo	Soviet Union	unit	fighter	25th Fighter Aviation Regiment		Baku	40.420	49.950	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	60th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_zakvo_dr5	sov_air_zakvo	Soviet Union	unit	reconnaissance	5th Long-range Reconnaissance Squadron		Baku	40.420	49.950	SB	12		1939-10-20		rkka,ours	low	aircraft type and number are the establishment, ours
+sov_l_zakvo_iap50	sov_air_zakvo	Soviet Union	unit	fighter	50th Fighter Aviation Regiment		Nasosnaya	40.590	49.560	I-16 and I-15bis	63		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_aon1_dbap21	sov_air_aon1	Soviet Union	unit	long-range bomber	21st Long-range Bomber Aviation Regiment		Monino	55.830	38.180	DB-3	60		1939-10-20		rkka,ours	medium	27th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_aon1_dbap53	sov_air_aon1	Soviet Union	unit	long-range bomber	53rd Long-range Bomber Aviation Regiment		Monino	55.830	38.180	DB-3	60		1939-10-20		rkka,ours	medium	27th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_aon1_sbap41	sov_air_aon1	Soviet Union	unit	bomber	41st Fast Bomber Aviation Regiment		Kalinin	56.820	35.760	SB	60		1939-10-20		rkka,ours	medium	13th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_aon1_dbap5	sov_air_aon1	Soviet Union	unit	long-range bomber	5th Long-range Bomber Aviation Regiment		Ivanovo	56.940	40.940	DB-3	72		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_aon2_dbap7	sov_air_aon2	Soviet Union	unit	long-range bomber	7th Long-range Bomber Aviation Regiment		Voronezh	51.620	39.170	DB-3	60		1939-10-20		rkka,ours	medium	64th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_aon2_dbap42	sov_air_aon2	Soviet Union	unit	long-range bomber	42nd Long-range Bomber Aviation Regiment		Voronezh	51.620	39.170	DB-3	60		1939-10-20		rkka,ours	medium	64th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_aon2_sbap51	sov_air_aon2	Soviet Union	unit	bomber	51st Fast Bomber Aviation Regiment		Kursk	51.750	36.290	SB	60		1939-10-20		rkka,ours	medium	30th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_aon2_sbap45	sov_air_aon2	Soviet Union	unit	bomber	45th Fast Bomber Aviation Regiment		Oryol	52.930	36.000	SB	60		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_aon3_tbap1	sov_air_aon3	Soviet Union	unit	heavy bomber	1st Heavy Bomber Aviation Regiment		Rostov-na-Donu	47.260	39.820	TB-3	60		1939-10-20		rkka,ours	medium	3rd Air Brigade; aircraft type and number are the establishment, ours
+sov_l_aon3_dbap12	sov_air_aon3	Soviet Union	unit	long-range bomber	12th Long-range Bomber Aviation Regiment		Novocherkassk	47.420	40.090	DB-3	72		1939-10-20		rkka,ours	medium	aircraft type and number are the establishment, ours
+sov_l_aon3_dbap11	sov_air_aon3	Soviet Union	unit	long-range bomber	11th Long-range Bomber Aviation Regiment		Zaporozhye	47.870	35.320	DB-3	72		1939-10-20		rkka,ours	medium	7th Air Brigade; aircraft type and number are the establishment, ours
+sov_l_aon3_dbap8	sov_air_aon3	Soviet Union	unit	long-range bomber	8th Long-range Bomber Aviation Regiment		Zaporozhye	47.870	35.320	DB-3	72		1939-10-20		rkka,ours	medium	7th Air Brigade; aircraft type and number are the establishment, ours

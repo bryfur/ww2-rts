@@ -4,7 +4,7 @@
     "St. Petersburg": "Leningrad", "St Petersburg": "Leningrad", "Saint Petersburg": "Leningrad", "Moscow": "Moscow", "Klaipėda": "Memel", "Arkhangelsk": "Archangel", "Archangel": "Archangel", "Sevastopol": "Sevastopol", "Kazan": "Kazan",
     "Volgograd": "Stalingrad", "Donetsk": "Stalino", "Luhansk": "Voroshilovgrad", "Nizhny Novgorod": "Gorky", "Nizhniy Novgorod": "Gorky",
     "Samara": "Kuybyshev", "Perm": "Perm", "Yekaterinburg": "Sverdlovsk", "Stavropol": "Voroshilovsk", "Stavropol'": "Voroshilovsk",
-    "Vladikavkaz": "Ordzhonikidze", "Tver": "Kalinin", "Orenburg": "Chkalov", "Kropyvnytskyi": "Kirovo", "Kirovohrad": "Kirovo",
+    "Vladikavkaz": "Ordzhonikidze", "Tver": "Kalinin", "Orenburg": "Chkalov", "Kropyvnytskyi": "Kirovograd", "Kirovohrad": "Kirovograd",
     "Dnipro": "Dnepropetrovsk", "Dnipropetrovsk": "Dnepropetrovsk", "Zaporizhzhya": "Zaporozhye", "Zaporizhzhia": "Zaporozhye",
     "Kyiv": "Kiev", "Kharkiv": "Kharkov", "Odesa": "Odessa", "Odessa": "Odessa", "Mykolayiv": "Nikolayev", "Mykolaiv": "Nikolayev",
     "Kryvyy Rih": "Krivoy Rog", "Kryvyi Rih": "Krivoy Rog", "Vinnytsya": "Vinnitsa", "Vinnytsia": "Vinnitsa", "Homyel": "Gomel", "Homyel'": "Gomel",
@@ -23,6 +23,6 @@
     "Oslo": "Oslo", "Helsinki": "Helsinki", "Vyborg": "Viipuri", "Sortavala": "Sortavala", "Pechenga": "Petsamo", "Kryvyi": null,
     "Prague": "Prag", "Vienna": "Wien", "Warsaw": "Warszawa", "Rome": "Roma", "Budapest": "Budapest", "Eisenhüttenstadt": null, "Wolfsburg": null,
     "Chemnitz": "Chemnitz", "Tychy": "Tichau|Tychy", "Zielona Gora": "Grünberg", "Zielona Góra": "Grünberg", "Lelystad": null, "Almere": null, "Almere Stad": null,
-    "Almere Haven": null, "Dronten": null, "Zeewolde": null, "Emmeloord": null, "Halle-Neustadt": null
+    "Almere Haven": null, "Dronten": null, "Zeewolde": null, "Emmeloord": null, "Halle-Neustadt": null, "Miercurea Cuic": null
   }
 }

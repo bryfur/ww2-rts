@@ -481,105 +481,6 @@ svk_d1	1. divízia „Jánošík“	Kežmarok	crosses at Javorina towards Zakopa
 svk_d2	2. divízia „Škultéty“	Poprad	reserve, Brezno to Poprad
 svk_d3	3. divízia „Rázus“	Bardejov	guards 170 km of border, Stará Ľubovňa to Hungary
 svk_bmob	Rýchla skupina „Kalinčiak“	Prešov	
-fra_gqg	Grand Quartier Général	Vincennes	
-fra_ga1	Groupe d'armées n° 1	Folembray	
-fra_a1	1re armée	Bohain	
-fra_d1m	1re division d'infanterie motorisée	Lille	garrison
-fra_d3m	3e division d'infanterie motorisée	Amiens	garrison
-fra_d5m	5e division d'infanterie motorisée	Caen	garrison
-fra_d21	21e division d'infanterie	Nantes	garrison; sent to Lorraine in September
-fra_d32	32e division d'infanterie	Cambrai	
-fra_d51	51e division d'infanterie	Douai	
-fra_d53	53e division d'infanterie	Arras	
-fra_d60	60e division d'infanterie	Saint-Omer	
-fra_sfl	Secteur défensif de Lille	Tourcoing	
-fra_sfe	Secteur fortifié de l'Escaut	Valenciennes	
-fra_sfm	Secteur fortifié de Maubeuge	Maubeuge	
-fra_daa	Détachement d'armée des Ardennes	Vervins	becomes the 9th Army on 15 October
-fra_dc1	1re division de cavalerie	Rocroi	
-fra_d4na	4e division d'infanterie nord-africaine	Hirson	
-fra_d22	22e division d'infanterie	Fumay	
-fra_d61	61e division d'infanterie	Charleville	
-fra_a2	2e armée	Senuc	
-fra_dc3	3e division de cavalerie	Sedan	left Paris in the last days of August for Sedan
-fra_d3na	3e division d'infanterie nord-africaine	Carignan	
-fra_d41	41e division d'infanterie	Stenay	
-fra_d3c	3e division d'infanterie coloniale	Montmédy	
-fra_d55	55e division d'infanterie	Vouziers	
-fra_sfmo	Secteur fortifié de Montmédy	Marville	
-fra_ga2	Groupe d'armées n° 2	Vaucouleurs	3rd, 4th and 5th Armies; led the advance into the Saar
-fra_a3	3e armée	Verdun	
-fra_dc2	2e division de cavalerie	Longuyon	
-fra_d42	42e division d'infanterie	Boulay	in the Warndt, at Lauterbach on 9 September
-fra_d12m	12e division d'infanterie motorisée	Bouzonville	
-fra_d2na	2e division d'infanterie nord-africaine	Thionville	
-fra_d36	36e division d'infanterie	Metz	
-fra_d26	26e division d'infanterie	Briey	
-fra_d58	58e division d'infanterie	Étain	
-fra_sfcr	Secteur fortifié de la Crusnes	Morfontaine	
-fra_sfth	Secteur fortifié de Thionville	Hettange-Grande	
-fra_sfbo	Secteur fortifié de Boulay	Hombourg-Budange	
-fra_a4	4e armée	Vic-sur-Seille	
-fra_d11	11e division d'infanterie	Sarreguemines	"Iron Division", in the Saar advance
-fra_d9m	9e division d'infanterie motorisée	Saint-Avold	
-fra_d15m	15e division d'infanterie motorisée	Forbach	
-fra_d23	23e division d'infanterie	Morhange	
-fra_d25m	25e division d'infanterie motorisée	Château-Salins	
-fra_d47	47e division d'infanterie	Lunéville	formed at Besançon
-fra_d52	52e division d'infanterie	Dieuze	
-fra_sffa	Secteur fortifié de Faulquemont	Faulquemont	
-fra_sfsa	Secteur défensif de la Sarre	Puttelange	inundations between the works
-fra_a5	5e armée	Wangenbourg	
-fra_d43	43e division d'infanterie	Bitche	
-fra_d4c	4e division d'infanterie coloniale	Sarre-Union	
-fra_d24	24e division d'infanterie	Saverne	
-fra_d16	16e division d'infanterie	Haguenau	
-fra_d35	35e division d'infanterie	Bouxwiller	
-fra_d62	62e division d'infanterie	Molsheim	
-fra_d70	70e division d'infanterie	Strasbourg	
-fra_sfro	Secteur fortifié de Rohrbach	Rohrbach	
-fra_sfvo	Secteur fortifié des Vosges	Niederbronn	
-fra_sfha	Secteur fortifié de Haguenau	Soultz-sous-Forêts	
-fra_sfbr	Secteur fortifié du Bas-Rhin	Erstein	
-fra_a8	8e armée	Belfort	upper Alsace and the Swiss border
-fra_d14	14e division d'infanterie	Mulhouse	
-fra_d13	13e division d'infanterie	Altkirch	garrison Besançon
-fra_d54	54e division d'infanterie	Colmar	
-fra_d57	57e division d'infanterie	Montbéliard	
-fra_d63	63e division d'infanterie	Delle	
-fra_sfco	Secteur fortifié de Colmar	Ribeauvillé	
-fra_sfmu	Secteur fortifié de Mulhouse	Ensisheim	
-fra_sfal	Secteur fortifié d'Altkirch	Hirsingue	
-fra_a7	7e armée	Reims	general reserve
-fra_dlm1	1re division légère mécanique	Reims	
-fra_dlm2	2e division légère mécanique	Melun	garrison
-fra_d10	10e division d'infanterie	Paris	garrison
-fra_d19	19e division d'infanterie	Rennes	garrison
-fra_d1na	1re division d'infanterie nord-africaine	Annecy	assembled in Haute-Savoie, then the Argonne
-fra_d1c	1re division d'infanterie coloniale	Bordeaux	
-fra_d2c	2e division d'infanterie coloniale	Toulon	sent to the Alps
-fra_d18	18e division d'infanterie	Angers	
-fra_d20	20e division d'infanterie	Laval	
-fra_d45	45e division d'infanterie	Orléans	
-fra_d56	56e division d'infanterie	Châlons-sur-Marne	
-fra_d67	67e division d'infanterie	Clermont-Ferrand	
-fra_d68	68e division d'infanterie	Dunkerque	
-fra_d71	71e division d'infanterie	Versailles	
-fra_a6	6e armée	Valence	Alps; Olry from October, later Army of the Alps
-fra_d27a	27e division d'infanterie alpine	Grenoble	garrison
-fra_d28a	28e division d'infanterie alpine	Chambéry	
-fra_d29a	29e division d'infanterie alpine	Nice	garrison
-fra_d30a	30e division d'infanterie alpine	Digne-les-Bains	
-fra_d31a	31e division d'infanterie alpine	Montpellier	garrison; to Alsace in autumn
-fra_d64a	64e division d'infanterie alpine	Gap	
-fra_d65a	65e division d'infanterie alpine	Draguignan	
-fra_d66a	66e division d'infanterie alpine	Albertville	
-fra_sfsav	Secteur fortifié de la Savoie	Modane	
-fra_sfdau	Secteur fortifié du Dauphiné	Briançon	
-fra_sfam	Secteur fortifié des Alpes-Maritimes	Sospel	
-fra_tun	Commandement supérieur des troupes de Tunisie	Tunis	
-fra_t1	Division de marche de Tunisie	Bizerte	stands for the divisions raised in Tunisia
-fra_lev	Armée du Levant	Tripoli	
 gbr_wo	War Office	London	
 gbr_ald	Aldershot Command	Aldershot	becomes I Corps of the BEF
 gbr_d1	1st Infantry Division	Aldershot	in the line near Lille from 3 October, see moves.tsv
@@ -624,6 +525,130 @@ gbr_gib	Gibraltar Garrison	Gibraltar
 irl_a	An tArm	Dublin	
 irl_b1	1st Brigade	Cork	
 irl_b2	2nd Brigade	Dublin	
+fra_gqg	Grand Quartier Général	Vincennes	
+fra_ga1	Groupe d'armées n° 1	Folembray	
+fra_a1	1re armée	Bohain	
+fra_c1	Ier corps d'armée	Seclin	leaves for Vitry-le-François on 10 September
+fra_c3	IIIe corps d'armée	Béthune	assembled 5 to 14 September, then holds the Belgian border
+fra_d1m	1re division d'infanterie motorisée	Lille	garrison Lille
+fra_d5m	5e division d'infanterie motorisée	Allennes-les-Marais	assembled there on 2 September, garrison Caen
+fra_d51	51e division d'infanterie	Lille	formed on 2 September around Lille
+fra_d53	53e division d'infanterie	Bourbourg	formed on 1 September
+fra_d2	2e division d'infanterie	Saint-Omer	formed from 2 September in the 1st Region
+fra_d1c	1re division d'infanterie coloniale	Bordeaux	to the entrenched camp of Maubeuge
+fra_sfl	Secteur défensif de Lille	Tourcoing	
+fra_sffl	Secteur défensif des Flandres	Bergues	
+fra_sfe	Secteur fortifié de l'Escaut	Valenciennes	
+fra_sfm	Secteur fortifié de Maubeuge	Maubeuge	
+fra_daa	Détachement d'armée des Ardennes	Vervins	becomes the 9th Army on 15 October
+fra_c2	IIe corps d'armée	Hirson	
+fra_c4	IVe corps d'armée	Aubenton	
+fra_d3m	3e division d'infanterie motorisée	Signy-l'Abbaye	under II Corps from 26 August, in the Ardennes; garrison Amiens
+fra_d4	4e division d'infanterie	Fourmies	under II Corps from 26 August, later XI Corps
+fra_dc1	1re division de cavalerie	Rocroi	garrison Orléans; the place is ours
+fra_sfard	Secteur défensif des Ardennes	Charleville	
+fra_a2	2e armée	Senuc	
+fra_c21	XXIe corps d'armée	Nouart	goes to the 3rd Army and Longwy in the middle of September
+fra_dc3	3e division de cavalerie	Sedan	under XXI Corps from 26 August
+fra_d3na	3e division d'infanterie nord-africaine	Carignan	under XXI Corps from 26 August; garrison Poitiers
+fra_d10	10e division d'infanterie	Montmédy	both echelons joined there on 1 September; garrison Paris
+fra_sfmo	Secteur fortifié de Montmédy	Marville	
+fra_ga2	Groupe d'armées n° 2	Vaucouleurs	3rd, 4th and 5th Armies; led the advance into the Saar
+fra_a3	3e armée	Verdun	
+fra_c6	VIe corps d'armée	Metz	covering the Moselle
+fra_cac	Corps d'armée colonial	Briey	at the front from the middle of September
+fra_dc2	2e division de cavalerie	Longuyon	garrison Lunéville; the place is ours
+fra_d42	42e division d'infanterie	Creutzwald	holds Creutzwald and Porcelette from 22 August; into the Warndt on 7 September
+fra_d2na	2e division d'infanterie nord-africaine	Mangiennes	Longwy front, then Bouzonville under VI Corps from 8 September
+fra_d12m	12e division d'infanterie motorisée	Amigny-Rouy	assembled on the Aisne by 31 August; to Lorraine from 4 September
+fra_sfcr	Secteur fortifié de la Crusnes	Morfontaine	
+fra_sfth	Secteur fortifié de Thionville	Hettange-Grande	
+fra_sfbo	Secteur fortifié de Boulay	Hombourg-Budange	
+fra_a4	4e armée	Vic-sur-Seille	
+fra_c20	XXe corps d'armée	Sarralbe	leads the advance into the Saar
+fra_c5	Ve corps d'armée	Rohrbach	left Orléans on 2 September, there on the 6th
+fra_c9	IXe corps d'armée	Niort	formed near Niort, in the Warndt from 16 September
+fra_d11	11e division d'infanterie	Rouhling	"Iron Division"; Kerbach to Sarreguemines from 22 August
+fra_d4na	4e division d'infanterie nord-africaine	Seingbouse	Saint-Avold to Forbach from 27 August; garrison Épinal
+fra_d21	21e division d'infanterie	Kalhausen	assembled 2 to 4 September, garrison Nantes
+fra_d9m	9e division d'infanterie motorisée	Bourges	garrison; on the Blies from 10 September
+fra_d23	23e division d'infanterie	Limoges	garrison; detrains near Sarre-Union 5 to 8 September
+fra_d6c	6e division d'infanterie coloniale	Château-Salins	detrains there on 8 September
+fra_sffa	Secteur fortifié de Faulquemont	Faulquemont	
+fra_sfsa	Secteur défensif de la Sarre	Puttelange	inundations between the works
+fra_sfro	Secteur fortifié de Rohrbach	Rohrbach	
+fra_a5	5e armée	Wangenbourg	
+fra_c8	VIIIe corps d'armée	Lemberg	
+fra_c12	XIIe corps d'armée	Haguenau	on the Lauter from the middle of September
+fra_d43	43e division d'infanterie	Griesheim-sur-Souffel	there from 25 August, on the Lauter from 10 September
+fra_d4c	4e division d'infanterie coloniale	Ingwiller	there from 28 August; garrison Toulouse
+fra_d15m	15e division d'infanterie motorisée	Dijon	garrison; under VIII Corps north of Bitche from 8 September
+fra_d3c	3e division d'infanterie coloniale	Paris	garrison; east of Bitche from 8 September
+fra_sfvo	Secteur fortifié des Vosges	Niederbronn	
+fra_sfha	Secteur fortifié de Haguenau	Soultz-sous-Forêts	
+fra_sfbr	Secteur fortifié du Bas-Rhin	Erstein	
+fra_a8	8e armée	Belfort	upper Alsace and the Swiss border
+fra_c7	VIIe corps d'armée	Altkirch	
+fra_d14	14e division d'infanterie	Blotzheim	Aspach to Blotzheim on 1 and 2 September
+fra_d13	13e division d'infanterie	Friesen	on the Swiss border from 22 August; garrison Besançon
+fra_d57	57e division d'infanterie	Besançon	collects in the Jura from 9 September, at the Swiss border from the 21st
+fra_sfco	Secteur fortifié de Colmar	Ribeauvillé	
+fra_sfmu	Secteur fortifié de Mulhouse	Ensisheim	
+fra_sfal	Secteur défensif d'Altkirch	Hirsingue	
+fra_rfb	Région fortifiée de Belfort	Montbéliard	
+fra_a7	7e armée	Reims	general reserve
+fra_dlm1	1re division légère mécanique	Reims	garrison
+fra_dlm2	2e division légère mécanique	Melun	garrison
+fra_d6	6e division d'infanterie	Rouen	3rd Region; concentrates at Chaumont-Porcien
+fra_d7	7e division d'infanterie	Le Mans	4th Region
+fra_d16	16e division d'infanterie	Dijon	8th Region; then lower Alsace
+fra_d18	18e division d'infanterie	Tours	called up on 23 August in the 9th Region
+fra_d19	19e division d'infanterie	Rennes	garrison; collects near Rethel on 6 September
+fra_d20	20e division d'infanterie	Caen	4th Region
+fra_d22	22e division d'infanterie	Pontivy	leaves Pontivy on 13 September
+fra_d24	24e division d'infanterie	Limoges	army group reserve in Haute-Marne from 12 September
+fra_d25m	25e division d'infanterie motorisée	Clermont-Ferrand	garrison; in the Saar from 23 September
+fra_d26	26e division d'infanterie	Clermont-Ferrand	13th and 14th Regions
+fra_d32	32e division d'infanterie	Perpignan	16th Region; detrains south of Metz on 13 September
+fra_d35	35e division d'infanterie	Bordeaux	17th and 18th Regions; then the Lauter
+fra_d36	36e division d'infanterie	Bayonne	garrison; detrains in the Ardennes on 9 September
+fra_d41	41e division d'infanterie	Paris	then the Warndt
+fra_d45	45e division d'infanterie	Orléans	5th Region; Vitry-le-François on 12 September
+fra_d47	47e division d'infanterie	Besançon	upper Alsace from 12 September
+fra_d52	52e division d'infanterie	Nancy	called up on 24 August; the place is ours
+fra_d54	54e division d'infanterie	Alençon	then the Paris area
+fra_d55	55e division d'infanterie	Orléans	then Verdun
+fra_d56	56e division d'infanterie	Châlons-sur-Marne	6th Region
+fra_d58	58e division d'infanterie	Auxerre	8th Region; south of Pont-à-Mousson from 10 September
+fra_d60	60e division d'infanterie	Savenay	formed on 15 September
+fra_d61	61e division d'infanterie	Vannes	11th Region
+fra_d62	62e division d'infanterie	Bellac	then south of Nancy
+fra_d63	63e division d'infanterie	Bourgoin	
+fra_d67	67e division d'infanterie	L'Isle-Jourdain	to Belfort in October
+fra_d70	70e division d'infanterie	Nancy	20th Region; on the Lauter from 1 October
+fra_d71	71e division d'infanterie	Paris	then Sedan
+fra_d7c	7e division d'infanterie coloniale	Bordeaux	detrains at Carignan on 12 September; the first place is ours
+fra_a6	6e armée	Valence	Alps; Olry from October, later Army of the Alps
+fra_c14	XIVe corps d'armée	Grenoble	
+fra_c15	XVe corps d'armée	Nice	
+fra_d27a	27e division d'infanterie alpine	Embrun	called up on 22 August
+fra_d28a	28e division d'infanterie alpine	Fréterive	
+fra_d1na	1re division d'infanterie nord-africaine	Chamonix	valley of the Arve, then the Argonne in October
+fra_d64a	64e division d'infanterie alpine	La Buissière	
+fra_d31a	31e division d'infanterie alpine	Pierrelatte	garrison Montpellier; La Roche-des-Arnauds from 8 September
+fra_d29a	29e division d'infanterie alpine	L'Escarène	garrison Nice
+fra_d30a	30e division d'infanterie alpine	Cannes	there from 24 August
+fra_d2c	2e division d'infanterie coloniale	Aix-en-Provence	garrison; Pégomas from 11 September
+fra_d65a	65e division d'infanterie alpine	Saint-Étienne-du-Grès	
+fra_d66a	66e division d'infanterie alpine	Foix	formed on 4 September in the Ariège; Pégomas from the 15th
+fra_sfsav	Secteur fortifié de la Savoie	Modane	
+fra_sfdau	Secteur fortifié du Dauphiné	Briançon	
+fra_sfam	Secteur fortifié des Alpes-Maritimes	Sospel	
+fra_tun	Commandement supérieur des troupes de Tunisie	Tunis	
+fra_d81af	81e division d'infanterie d'Afrique	Kairouan	the place is ours
+fra_d84af	84e division d'infanterie d'Afrique	Sfax	formed on 4 September, then the Mareth Line
+fra_d85af	85e division d'infanterie d'Afrique	Constantine	to southern Tunisia on 9 September; the first place is ours
+fra_lev	Armée du Levant	Tripoli	
 ita_cs	Comando Supremo	Roma	
 ita_a1	1ª Armata	Mondovì	
 ita_a4	4ª Armata	Rivoli	
@@ -636,7 +661,7 @@ ita_d1	1ª Divisione fanteria da montagna "Superga"	Torino
 ita_d2	2ª Divisione "Sforzesca"	Novara	
 ita_d3	3ª Divisione "Ravenna"	Alessandria	
 ita_d4	4ª Divisione "Livorno"	Cuneo	
-ita_d5	5ª Divisione "Cosseria"	Imperia	
+ita_d5	5ª Divisione "Cosseria"	Imperia	its artillery regiment was formed on 3 September 1939
 ita_d6	6ª Divisione "Cuneo"	Milano	
 ita_d7	7ª Divisione "Lupi di Toscana"	Brescia	
 ita_d9	9ª Divisione autotrasportabile "Pasubio"	Verona	
@@ -645,42 +670,45 @@ ita_d11	11ª Divisione "Brennero"	Bolzano
 ita_d12	12ª Divisione "Sassari"	Trieste	
 ita_d13	13ª Divisione "Re"	Udine	
 ita_d14	14ª Divisione "Isonzo"	Gorizia	
-ita_d15	15ª Divisione "Bergamo"	Fiume	
+ita_d15	15ª Divisione "Bergamo"	Abbazia	
 ita_d16	16ª Divisione "Pistoia"	Bologna	
 ita_d18	18ª Divisione "Messina"	Ancona	
-ita_d20	20ª Divisione "Friuli"	Livorno	
+ita_d20	20ª Divisione "Friuli"	Livorno	activated 24 August 1939 by splitting the 20th Division
 ita_d21	21ª Divisione "Granatieri di Sardegna"	Roma	
 ita_d22	22ª Divisione "Cacciatori delle Alpi"	Perugia	
 ita_d24	24ª Divisione "Pinerolo"	Chieti	
+ita_d17	17ª Divisione autotrasportabile "Pavia"	Ravenna	to Sabratha in Libya during September 1939, off the map
+ita_d25	25ª Divisione "Bologna"	Napoli	to Tripolitania after the outbreak of war, off the map
+ita_d55	55ª Divisione "Savona"	Salerno	to Aziziya in Libya in September 1939, off the map
 ita_d26	26ª Divisione "Assietta"	Asti	
 ita_d28	28ª Divisione "Aosta"	Palermo	
 ita_d29	29ª Divisione "Piemonte"	Messina	
 ita_d30	30ª Divisione "Sabauda"	Cagliari	
 ita_d31	31ª Divisione "Calabria"	Sassari	
-ita_d32	32ª Divisione "Marche"	Treviso	
-ita_d33	33ª Divisione "Acqui"	Merano	
-ita_d36	36ª Divisione "Forlì"	Savigliano	
+ita_d32	32ª Divisione "Marche"	Conegliano	
+ita_d33	33ª Divisione "Acqui"	Merano	activated in August 1939
+ita_d36	36ª Divisione "Forlì"	Saluzzo	
 ita_d37	37ª Divisione "Modena"	Savona	
-ita_d38	38ª Divisione "Puglie"	Mantova	
-ita_d41	41ª Divisione "Firenze"	Firenze	
-ita_d44	44ª Divisione "Cremona"	La Spezia	
-ita_d47	47ª Divisione "Bari"	Bari	
-ita_d48	48ª Divisione "Taro"	Piacenza	
-ita_d49	49ª Divisione "Parma"	Macerata	
-ita_d51	51ª Divisione "Siena"	Napoli	
+ita_d38	38ª Divisione "Puglie"	Conegliano	
+ita_d41	41ª Divisione "Firenze"	Firenze	activated 15 September 1939
+ita_d44	44ª Divisione "Cremona"	Pisa	activated 24 August 1939 by splitting the 20th Division
+ita_d47	47ª Divisione "Bari"	Bari	activated 15 September 1939
+ita_d48	48ª Divisione "Taro"	Catanzaro	activated 12 September 1939 in the barracks of the Brescia; to Sardinia in October
+ita_d49	49ª Divisione "Parma"	Macerata	activated 12 September 1939
+ita_d51	51ª Divisione "Siena"	Napoli	activated 15 September 1939
 ita_d52	52ª Divisione autotrasportabile "Torino"	Civitavecchia	
-ita_d53	53ª Divisione "Arezzo"	Arezzo	
+ita_d53	53ª Divisione "Arezzo"	Scutari	raised at Macerata on 24 May 1939, in northern Albania since June
 ita_d54	54ª Divisione "Napoli"	Caltanissetta	
 ita_d56	56ª Divisione "Casale"	Forlì	
 ita_d57	57ª Divisione "Lombardia"	Pola	
-ita_d58	58ª Divisione "Legnano"	Milano	
-ita_d59	59ª Divisione "Cagliari"	Pavia	
-ita_d19	19ª Divisione "Venezia"	Tirana	Elbasan; from Florence
-ita_d23	23ª Divisione "Ferrara"	Tirana	Argirocastro
+ita_d58	58ª Divisione "Legnano"	Legnano	
+ita_d59	59ª Divisione "Cagliari"	Vercelli	
+ita_d19	19ª Divisione "Venezia"	Elbasan	from Florence; in Albania since April 1939
+ita_d23	23ª Divisione "Ferrara"	Argirocastro	from Bari; in Albania since April 1939
 ita_d50	50ª Divisione "Regina"	Rodi	
 ita_al1	1ª Divisione alpina "Taurinense"	Torino	
 ita_al2	2ª Divisione alpina "Tridentina"	Merano	
-ita_al3	3ª Divisione alpina "Julia"	Coritza	
+ita_al3	3ª Divisione alpina "Julia"	Kukës	in Albania since April 1939
 ita_al4	4ª Divisione alpina "Cuneense"	Cuneo	
 ita_al5	5ª Divisione alpina "Pusteria"	Brunico	formed at the end of 1939
 ita_ce1	1ª Divisione celere "Eugenio di Savoia"	Udine	
@@ -688,45 +716,52 @@ ita_ce2	2ª Divisione celere "Emanuele Filiberto Testa di Ferro"	Ferrara
 ita_ce3	3ª Divisione celere "Principe Amedeo Duca d'Aosta"	Milano	
 ita_m101	101ª Divisione motorizzata "Trieste"	Piacenza	
 ita_m102	102ª Divisione motorizzata "Trento"	Trento	
-ita_ar131	131ª Divisione corazzata "Centauro"	Tirana	
+ita_ar131	131ª Divisione corazzata "Centauro"	Tirana	from Siena; at Tirana since the summer of 1939
 ita_ar132	132ª Divisione corazzata "Ariete"	Verona	
 rom_gs	Marele Stat Major	Bucharest	
-rom_a1	Armata 1	Sibiu	
+rom_a1	Armata 1	Cluj-Napoca	
 rom_a2	Armata a 2-a	Brăila	
 rom_a3	Armata a 3-a	Chișinău	
 rom_a4	Armata a 4-a	Iași	
+rom_c1	Corpul 1 Armată	Craiova	
+rom_c2	Corpul 2 Armată	Bucharest	
+rom_c3	Corpul 3 Armată	Chișinău	
+rom_c4	Corpul 4 Armată	Iași	
+rom_c5	Corpul 5 Armată	Brașov	
+rom_c6	Corpul 6 Armată	Cluj	
+rom_c7	Corpul 7 Armată	Sibiu	
 rom_dg	Divizia de Gardă	Bucharest	
-rom_d1	Divizia 1 Infanterie	Timișoara	
+rom_d1	Divizia 1 Infanterie	Timișoara	assigned to VII Corps by 23 September
 rom_d2	Divizia 2 Infanterie	Craiova	
 rom_d3	Divizia 3 Infanterie	Pitești	
-rom_d4	Divizia 4 Infanterie	Bucharest	
+rom_d4	Divizia 4 Infanterie	Bucharest	partly mobilised on 27 August; on the Danube line in the south from 10 September
 rom_d5	Divizia 5 Infanterie	Buzău	
-rom_d6	Divizia 6 Infanterie	Focșani	
+rom_d6	Divizia 6 Infanterie	Focșani	at Bacău in 1938, the mobilisation of March 1939 was in the garrisons
 rom_d7	Divizia 7 Infanterie	Roman	
 rom_d8	Divizia 8 Infanterie	Cernăuți	
 rom_d9	Divizia 9 Infanterie	Constanța	
 rom_d10	Divizia 10 Infanterie	Brăila	
 rom_d11	Divizia 11 Infanterie	Slatina	
 rom_d12	Divizia 12 Infanterie	Ismail	
-rom_d13	Divizia 13 Infanterie	Ploiești	
+rom_d13	Divizia 13 Infanterie	Ploiești	ordered on 6 September to the area north of Zalău, under I Corps from 12 September
 rom_d14	Divizia 14 Infanterie	Iași	
 rom_d15	Divizia 15 Infanterie	Chișinău	
-rom_d16	Divizia 16 Infanterie	Dej	
-rom_d17	Divizia 17 Infanterie	Oradea	
+rom_d16	Divizia 16 Infanterie	Marghita	garrisons Dej, Cluj and Satu Mare; in the first line Marghita - Satu Mare since March
+rom_d17	Divizia 17 Infanterie	Șimleu Silvaniei	garrisons Oradea and Cluj; second line of VII Corps, Șimleu Silvaniei - Sărmășag
 rom_d18	Divizia 18 Infanterie	Sibiu	
 rom_d19	Divizia 19 Infanterie	Drobeta-Turnu Severin	
-rom_d20	Divizia 20 Infanterie	Târgu Mureș	
+rom_d20	Divizia 20 Infanterie	Tăuții de Jos	garrison Târgu Mureș; security line Cicârlău - Baia Mare since 15 March
 rom_d21	Divizia 21 Infanterie	Galați	
 rom_mt1	Brigada 1 Mixtă Munte	Sinaia	
-rom_mt2	Brigada 2 Mixtă Munte	Bistrița	
-rom_mt3	Brigada 3 Mixtă Munte	Caransebeș	
-rom_mt4	Brigada 4 Mixtă Munte	Rădăuți	
-rom_cv1	Brigada 1 Cavalerie	Arad	
+rom_mt2	Brigada 2 Mixtă Munte	Sighetu Marmației	holds the frontier Halmeu - Sighet since 25 March
+rom_mt3	Brigada 3 Mixtă Munte	Beiuș	Beiuș or Brad
+rom_mt4	Brigada 4 Mixtă Munte	Baia Mare	moved to the springs of the Suceava, Bucovina, in September
+rom_cv1	Brigada 1 Cavalerie	Timișoara	headquarters Timișoara from March 1939; brigade was the 1st Cavalry Division before 1940
 rom_cv5	Brigada 5 Cavalerie	Bălți	
 rom_cv6	Brigada 6 Cavalerie	Iași	
-rom_cv7	Brigada 7 Cavalerie	Bender	
+rom_cv7	Brigada 7 Cavalerie	Constanța	headquarters Constanța 1939 to 1940
 rom_cv8	Brigada 8 Cavalerie	Bucharest	
-rom_cv9	Brigada 9 Cavalerie	Constanța	
+rom_cv9	Brigada 9 Cavalerie	Bazargic	
 hun_gs	Honvéd Vezérkar	Budapest	
 hun_c1	I. hadtest	Budapest	
 hun_c2	II. hadtest	Székesfehérvár	
@@ -737,30 +772,30 @@ hun_c6	VI. hadtest	Debrecen
 hun_c7	VII. hadtest	Miskolc	
 hun_c8	VIII. hadtest	Kassa	
 hun_cm	Gyorshadtest	Budapest	
-hun_b1	1. gyalogdandár	Budapest	corps from Niehorster's chart of 1941; town ours
-hun_b2	2. gyalogdandár	Budapest	corps from Niehorster's chart of 1941; town ours
-hun_b3	3. gyalogdandár	Vác	corps from Niehorster's chart of 1941; town ours
-hun_b4	4. gyalogdandár	Győr	corps from Niehorster's chart of 1941; town ours
-hun_b5	5. gyalogdandár	Székesfehérvár	corps from Niehorster's chart of 1941; town ours
-hun_b6	6. gyalogdandár	Komárom	corps from Niehorster's chart of 1941; town ours
-hun_b7	7. gyalogdandár	Sopron	corps from Niehorster's chart of 1941; town ours
-hun_b8	8. gyalogdandár	Szombathely	corps from Niehorster's chart of 1941; town ours
-hun_b9	9. gyalogdandár	Nagykanizsa	corps from Niehorster's chart of 1941; town ours
-hun_b10	10. gyalogdandár	Kaposvár	corps from Niehorster's chart of 1941; town ours
-hun_b11	11. gyalogdandár	Pécs	corps from Niehorster's chart of 1941; town ours
-hun_b12	12. gyalogdandár	Szekszárd	corps from Niehorster's chart of 1941; town ours
-hun_b13	13. gyalogdandár	Kecskemét	corps from Niehorster's chart of 1941; town ours
-hun_b14	14. gyalogdandár	Szeged	corps from Niehorster's chart of 1941; town ours
-hun_b15	15. gyalogdandár	Kiskunhalas	corps from Niehorster's chart of 1941; town ours
-hun_b16	16. gyalogdandár	Békéscsaba	corps from Niehorster's chart of 1941; town ours
-hun_b17	17. gyalogdandár	Debrecen	corps from Niehorster's chart of 1941; town ours
-hun_b18	18. gyalogdandár	Nyíregyháza	corps from Niehorster's chart of 1941; town ours
-hun_b19	19. gyalogdandár	Miskolc	corps from Niehorster's chart of 1941; town ours
-hun_b20	20. gyalogdandár	Eger	corps from Niehorster's chart of 1941; town ours
-hun_b21	21. gyalogdandár	Losonc	corps from Niehorster's chart of 1941; town ours
-hun_b22	22. gyalogdandár	Rozsnyó	corps from Niehorster's chart of 1941; town ours
-hun_b23	23. gyalogdandár	Kassa	corps from Niehorster's chart of 1941; town ours
-hun_b24	24. gyalogdandár	Ungvár	corps from Niehorster's chart of 1941; town ours
+hun_b1	1. gyalogdandár	Budapest	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b2	2. gyalogdandár	Budapest	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b3	3. gyalogdandár	Vác	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b4	4. gyalogdandár	Győr	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b5	5. gyalogdandár	Székesfehérvár	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b6	6. gyalogdandár	Komárom	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b7	7. gyalogdandár	Sopron	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b8	8. gyalogdandár	Szombathely	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b9	9. gyalogdandár	Nagykanizsa	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b10	10. gyalogdandár	Kaposvár	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b11	11. gyalogdandár	Pécs	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b12	12. gyalogdandár	Szekszárd	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b13	13. gyalogdandár	Kecskemét	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b16	16. gyalogdandár	Békéscsaba	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b17	17. gyalogdandár	Debrecen	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b18	18. gyalogdandár	Nyíregyháza	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b20	20. gyalogdandár	Eger	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b21	21. gyalogdandár	Losonc	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b22	22. gyalogdandár	Rozsnyó	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b23	23. gyalogdandár	Kassa	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b24	24. gyalogdandár	Ungvár	formed 23 January 1939; corps from Niehorster's chart of 1941; town ours
+hun_b14	14. gyalogdandár	Szeged	formed 23 January 1939
+hun_b15	15. gyalogdandár	Kiskunhalas	formed 23 January 1939
+hun_b19	19. gyalogdandár	Miskolc	formed 23 January 1939
 hun_mt1	1. hegyidandár	Huszt	Carpathian border
 hun_bg8	8. határvadász dandár	Munkács	Carpathian border
 hun_m1	1. gépkocsizó dandár	Budapest	
@@ -904,33 +939,36 @@ lit_d1	1-oji pėstininkų divizija	Panevėžys	peace strength; partial mobilisat
 lit_d2	2-oji pėstininkų divizija	Kaunas	peace strength; partial mobilisation on 17 September
 lit_d3	3-ioji pėstininkų divizija	Marijampolė	peace strength; partial mobilisation on 17 September
 lit_bk	Kavalerijos brigada	Kaunas	
-bel_hq	Grand Quartier Général	Brussels	
-bel_c1	Ier Corps d'armée	Tongeren	
-bel_c2	IIe Corps d'armée	Antwerpen	
-bel_c3	IIIe Corps d'armée	Liège	
-bel_cc	Corps de cavalerie	Brussels	
-bel_d1	1re Division d'infanterie	Gent	active division, garrison
-bel_d2	2e Division d'infanterie	Antwerpen	active division, garrison
-bel_d3	3e Division d'infanterie	Liège	active division, garrison
-bel_d4	4e Division d'infanterie	Hasselt	active division
-bel_d5	5e Division d'infanterie	Mons	active division, garrison
-bel_d6	6e Division d'infanterie	Brussels	active division, garrison
-bel_d7	7e Division d'infanterie	Maaseik	first reserve
-bel_d8	8e Division d'infanterie	Namur	first reserve
-bel_d9	9e Division d'infanterie	Leuven	first reserve
-bel_d10	10e Division d'infanterie	Charleroi	first reserve
-bel_d11	11e Division d'infanterie	Turnhout	first reserve
-bel_d12	12e Division d'infanterie	Mechelen	first reserve
-bel_d13	13e Division d'infanterie	Brugge	second reserve
-bel_d14	14e Division d'infanterie	Genk	second reserve
-bel_d15	15e Division d'infanterie	Kortrijk	second reserve
-bel_d16	16e Division d'infanterie	Aalst	second reserve
-bel_d17	17e Division d'infanterie	Herentals	second reserve
-bel_d18	18e Division d'infanterie	Sint-Truiden	second reserve
-bel_ca1	1re Division de Chasseurs ardennais	Arlon	
-bel_ca2	2e Division de Chasseurs ardennais	Vielsalm	
-bel_k1	1re Division de cavalerie	Brussels	
-bel_k2	2e Division de cavalerie	Namur	
+bel_hq	Generale Staf / État-major général	Brussels	
+bel_c1	Iste Legerkorps / Ier Corps d'armée	Woluwe-Saint-Lambert	
+bel_c2	IIde Legerkorps / IIe Corps d'armée	Antwerpen	
+bel_c3	IIIde Legerkorps / IIIe Corps d'armée	Liège	
+bel_c4	IVde Legerkorps / IVe Corps d'armée	Oudergem	
+bel_cc	Cavaleriekorps / Corps de cavalerie	Libramont	
+bel_d1	1ste Infanteriedivisie	Brugge	called up on 26 August; guards the coast for the first month; garrison Gent
+bel_d2	2de Infanteriedivisie	Antwerpen	called up on 25 August; Middelheim castle
+bel_d3	3de Infanteriedivisie	Liège	called up on 26 August; Chartreuse barracks
+bel_d4	4de Infanteriedivisie	Tongeren	called up on 26 August; Genoelselderen castle; garrison Hasselt
+bel_d5	5de Infanteriedivisie	Halle	called up on 26 August; Brussels-Charleroi canal, facing France; garrison Mons
+bel_d6	6de Infanteriedivisie	Brussels	called up on 26 August, ready on the 30th
+bel_d7	7de Infanteriedivisie	Brussels	called up on 1 September; Leuven from the 18th
+bel_d8	8ste Infanteriedivisie	Namur	called up on 28 August; Meuse at Namur
+bel_d9	9de Infanteriedivisie	Kontich	called up on 1 September; Turnhout canal from the 14th
+bel_d10	10de Infanteriedivisie	Ath	called up on 1 September, complete on the 4th
+bel_d11	11de Infanteriedivisie	Visé	called up on 28 August; sector near Liège, the spot is ours
+bel_d12	12de Infanteriedivisie	Gent	called up on 1 September; Gent bridgehead
+bel_d14	14de Infanteriedivisie	Leuven	second reserve, called up on 11 September; the place is ours
+bel_d16	16de Infanteriedivisie	Leopoldsburg	second reserve, called up on 11 September; trains at Beverlo until 7 October
+bel_d15	15de Infanteriedivisie	Gembloux	second reserve, called up on 22 September
+bel_d18	18de Infanteriedivisie	Mechelen	second reserve, called up on 22 September; coast in October
+bel_d13	13de Infanteriedivisie	Gent	second reserve, called up on 21 October; the place is ours
+bel_d17	17de Infanteriedivisie	Antwerpen	second reserve, called up on 7 November; the place is ours
+bel_ca1	1ste Divisie Ardense Jagers	Marche-en-Famenne	called up on 25-26 August; the only one until the second is complete
+bel_ca2	2de Divisie Ardense Jagers	Bastogne	reserve, called up from 28 August; the place is ours
+bel_k1	1ste Cavaleriedivisie	Brussels	called up on 26 August; to the line Beauraing-La Roche on 3 September
+bel_k2	2de Cavaleriedivisie	Hasselt	called up on 26 August; at Hasselt on the 27th
+bel_vl	Versterkte Positie Luik	Liège	the forts; same commander as III Corps
+bel_vn	Versterkte Positie Namen	Namur	
 ned_hq	Veldleger	Zeist	
 ned_c1	Ie Legerkorps	Den Haag	
 ned_c2	IIe Legerkorps	Ede	
@@ -1117,5 +1155,11 @@ fra_dcr2	2e division cuirassée	Mourmelon
 fra_dcr3	3e division cuirassée	Reims	
 fra_dcr4	4e division cuirassée	Laon	
 fra_dlm3	3e division légère mécanique	Beauvais	
+fra_d68	68e division d'infanterie	Dunkerque	formed on 16 January 1940
+fra_d5c	5e division d'infanterie coloniale	Forbach	in the Warndt from the end of November
+fra_d5na	5e division d'infanterie nord-africaine	Boulay	under VI Corps from 4 October
+fra_d6na	6e division d'infanterie nord-africaine	Château-Porcien	
+fra_dmar1	1re division marocaine	Metz	
+fra_d44	44e division d'infanterie	Arcis-sur-Aube	formed on 1 March 1940
 gbr_can1	1st Canadian Infantry Division	Aldershot	landed on 17 December 1939
 gbr_ad2	2nd Armoured Division	Northampton	formed 15 December 1939

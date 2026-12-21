@@ -93,5 +93,11 @@ fra_dcr2		France	division	French armoured division	2nd Armoured Division		49.130
 fra_dcr3		France	division	French armoured division	3rd Armoured Division		49.290	4.080	90	1940-05-10	memory	low
 fra_dcr4		France	division	French armoured division	4th Armoured Division		49.560	3.620	60	1940-05-17	memory	low
 fra_dlm3		France	division	French light mechanised division	3rd Light Mechanised Division		49.430	2.080	90	1940-04-01	memory	low
+fra_d68		France	division	French reserve division, B	68th Infantry Division	Beaufrère	51.020	2.380	95	1940-02-06	nafziger,grca	high
+fra_d5c		France	division	French colonial division	5th Colonial Infantry Division	Séchet	49.170	6.900	95	1939-11-25	grca	medium
+fra_d5na		France	division	French North African division	5th North African Infantry Division	Vieillard	49.180	6.490	95	1939-10-04	nafziger,grca	medium
+fra_d6na		France	division	French North African division	6th North African Infantry Division	Antoine de Verdilhac	49.530	4.250	95	1939-11-01	grca	medium
+fra_dmar1		France	division	French North African division	1st Moroccan Division	Audet	49.100	6.200	95	1939-12-15	grca,nafziger	medium
+fra_d44		France	division	French alpine division	44th Infantry Division	Boissau	48.540	4.140	95	1940-03-12	nafziger,grca	medium
 gbr_can1		United Kingdom	division	British infantry division	1st Canadian Infantry Division	Andrew McNaughton	51.270	-0.820	80	1940-03-01	memory	medium
 gbr_ad2		United Kingdom	division	British armoured division	2nd Armoured Division	Frederick Hotblack	52.240	-0.900	60	1940-07-01	memory	low

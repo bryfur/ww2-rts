@@ -1,6 +1,0 @@
-date	nation	event	condition	fallback	source
-1939-09-01	Germany	Invades Poland			
-1939-09-01	Slovakia	Joins the German attack on Poland	Germany and Poland at war		
-1939-09-03	United Kingdom	Declares war on Germany	Germany has invaded Poland		
-1939-09-03	France	Declares war on Germany	Germany has invaded Poland		
-1939-09-17	Soviet Union	Enters eastern Poland	Germany and Poland still at war, pact in force	Moves at once if Poland collapses early	

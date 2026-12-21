@@ -331,7 +331,7 @@ std::string Theatre::shortName(const std::string& n) const {
     while (d < n.size() && std::isdigit(static_cast<unsigned char>(n[d]))) ++d;
     if (d) return n.substr(0, d);
     std::string o = n;
-    for (const char* w : {"Independent Operational Group ", "Operational Group ", "Field Army ", "Army ", "Corps ", "Group "}) if (o.rfind(w, 0) == 0) { o = o.substr(std::strlen(w)); break; }
+    for (const char* w : {"Independent Operational Group ", "Operational Group ", "Field Army ", "Army ", "Corps ", "Group ", "Frontier Guard Command "}) if (o.rfind(w, 0) == 0) { o = o.substr(std::strlen(w)); break; }
     size_t cut = std::string::npos;
     for (const char* w : {" Cavalry", " Corps", " Army", " Brigade", " Mountain", " Division", " garrison", " Armoured", " Infantry", " Motor"}) cut = std::min(cut, o.find(w));
     return o.substr(0, cut);

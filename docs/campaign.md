@@ -30,8 +30,7 @@ Backspace gives it back to its staff. `WW2_OOB=DIR` reads other orders of battle
 
 ## Data
 
-`data/oob` (units, division types, timeline and its actions) is read when it is there; `data/campaign/oob` is a stand-in
-for a tree without it. `data/campaign` is this area's: `plans.tsv` (what each army sets out to do), `nations.tsv` (how nations
+`data/oob`: units, division types, timeline and its actions, later formations, and the British divisions' crossings. `data/campaign` is this area's: `plans.tsv` (what each army sets out to do), `nations.tsv` (how nations
 fight), `lines.tsv` (works, the German-Soviet line), `cities.tsv`, `air.tsv`. Each file explains itself at the top.
 
 ## Rules
@@ -81,10 +80,18 @@ supply, fatigue, digging, facing, mission and target. Those divisions then stand
 on. Whoever fights the battle splits divisions into companies (`data/oob/company_layout.tsv`), and gives back an `Outcome`: one
 line per division with what is left of it and the square it ends on. `Campaign::close` books the losses. Nothing uses this yet.
 
+## How close it is
+
+The rules were fitted by running the war, mostly on seeds 1 to 60, so those flatter it. On a hundred others (`--seed 1000`) one mark
+fails: 47 % of the Polish army is lost west of Vistula and San, and 50 is wanted. Which armies get away differs from run to run. The ranges in
+`main_campaign.cpp` are ours; the historical figures beside them are the usual published ones.
+
 ## Not there yet
 
-- Troops do not cross the sea: the British Expeditionary Force stays in England. No navies.
+
+- No navies. Troops cross the sea only on the dates in `moves.tsv`; nobody can order it.
 - No weather, no fuel or ammunition by class: `supply` is one number.
 - The Soviet gauge is only a slower repair of lines.
 - Timeline actions other than `war` and `mobilise` (annexations, bases, cessions, peace) are told, not carried out.
 - Countries fight with one skill for everyone; training differs only by kind of division.
+- German losses come out about half as high again as they were, tanks written off likewise. Lower rates would break the marks at Mokra.

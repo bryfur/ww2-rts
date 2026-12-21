@@ -144,12 +144,13 @@ void Ui::forceSheet(Paint& p, app::Game& g) {
         p.gauge({bx, gy - 4 * s, bx + 36 * s, gy + 4 * s}, share, weak ? kRed : alpha(kInk, 0.75f));
         if (drafts_.count(b)) p.t.box(row.x0, row.y0 + 3 * s, row.x0 + 3 * s, row.y1 - 3 * s, kRed);         // changed and not approved
         hots_.push_back({row, [this, &g, b] {
-            if (openBattalion(g) == b) {                        // a second time: go there
+            const bool add = (mod_ & SDL_KMOD_SHIFT) != 0;
+            if (!add && openBattalion(g) == b) {                // a second time: go there
                 double cx = 0, cy = 0, k = 0;
                 for (int i : g.selected) { Spot q = where(g, i); cx += q.x, cy += q.y, ++k; }
                 if (k > 0) g.lookAt(cx / k, cy / k);
             }
-            selectBattalion(g, b, (mod_ & SDL_KMOD_SHIFT) != 0);
+            selectBattalion(g, b, add);
         }, {}});
         y += 24 * s;
     }

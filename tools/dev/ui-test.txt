@@ -1,44 +1,52 @@
 # The interface at 1280x720, for tools/dev/drive: units are where they stand at 05:00, the papers where src/ui/sheets.cpp puts them.
-wait 2
+wait 3
 shot ui1
-# one company: click, order by the right button, hold by key, release by key
-click 97 420
+# What is clicked on the map is a company, or all of its battalion if the units layer has put them under one counter;
+# 8./Pz 36 is hit either way. Click, order by the right button, hold by key, release by key.
+click 116 362
 click 700 560 3
-expect order 5./Pz 36: move
+expect order 8./Pz 36: move
 clear
 key h
-expect order 5./Pz 36: hold
+expect order 8./Pz 36: hold
 key l
-expect release 5./Pz 36
+expect release 8./Pz 36
 clear
 # the right button held down moves the map and gives no order
 drag 600 600 700 600 3
 drag 700 600 600 600 3
 refuse order
 # a double click takes the battalion; attack by the button and a click
-double 97 420
+double 116 362
 click 100 686
 click 700 560
 expect order 8./Pz 36: assault
 expect order 5./Pz 36: assault
 shot ui2
 clear
-# a box, one company taken out of it with shift, and a control group
+# a box, a battalion added and taken away with shift in the list, and a control group
 drag 200 330 260 440
 key ctrl+1
 keydown shift
-click 239 361
+click 150 85
 keyup shift
 click 700 560 3
-refuse order 8./Pz 35
-expect order 6./Pz 35: move
+expect order 1./Pz 35: move
+expect order 5./Pz 35: move
+clear
+keydown shift
+click 150 85
+keyup shift
+click 700 560 3
+expect order 5./Pz 35: move
+refuse order 1./Pz 35
 clear
 key Escape
 click 700 600 3
 refuse order
 key shift+1
 click 700 560 3
-expect order 8./Pz 35: move
+expect order 5./Pz 35: move
 clear
 # the plan of II./Panzer 36: drag its objective, change the hour, approve
 click 150 158

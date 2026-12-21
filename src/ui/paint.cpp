@@ -38,7 +38,7 @@ void Paint::gauge(Rect r, float share, uint32_t c) {
     t.box(r.x0 + 2 * w, r.y0 + 2 * w, r.x0 + 2 * w + (r.x1 - r.x0 - 4 * w) * std::clamp(share, 0.0f, 1.0f), r.y1 - 2 * w, c);
 }
 
-// Simplified from memory of the army's tactical signs: a lozenge for armour, a flag for rifles, and so on.
+// The same signs as on the counters (shaders/units_counter.frag): a cross for rifles, a track for armour, a ball for guns.
 void Paint::unit(float x, float y, float h, sim::Branch b, uint32_t c, uint32_t fill, bool unknown) {
     using B = sim::Branch;
     const float w = h * 0.72f, k = h / 2, l = std::max(1.0f, h * 0.10f);
@@ -47,17 +47,21 @@ void Paint::unit(float x, float y, float h, sim::Branch b, uint32_t c, uint32_t 
         put(t, x, y + h * 0.33f, "?", {h * 0.95f, c, 0, 0, Text::Sign}, Centre);
         return;
     }
-    if (b == B::Tank || b == B::Tankette || b == B::ArmouredCar) {
-        const float r = b == B::Tankette ? 0.78f : 1.05f, wx = w * r, wy = k * (b == B::Tankette ? 0.8f : 1);
-        t.line(x, y - wy, x, y, 0, wx * 2, {fill}), t.line(x, y, x, y + wy, wx * 2, 0, {fill});
-        const float px[5] = {x - wx, x, x + wx, x, x - wx}, py[5] = {y, y - wy, y, y + wy, y};
-        for (int i = 0; i < 4; ++i) t.line(px[i], py[i], px[i + 1], py[i + 1], l, c);
-        if (b == B::Tank) t.line(x - wx * 0.42f, y, x + wx * 0.42f, y, h * 0.24f, c);
-        if (b == B::ArmouredCar) t.disc(x - w * 0.5f, y + k * 0.95f, h * 0.13f, c, 0), t.disc(x + w * 0.5f, y + k * 0.95f, h * 0.13f, c, 0);
-        return;
-    }
     t.box(x - w, y - k, x + w, y + k, fill), t.frame(x - w, y - k, x + w, y + k, l, c);
     switch (b) {
+    case B::Tank: case B::ArmouredCar: case B::Tankette: {      // a track, seen from the side
+        const float r = h * (b == B::Tankette ? 0.13f : 0.19f), m = h * (b == B::Tankette ? 0.24f : 0.38f) - r;
+        float px = x + m, py = y - r;
+        for (int i = 1; i <= 18; ++i) {                         // half a turn, along, half a turn, along
+            const float a = float((i - 1) % 9) * 0.3926991f - 1.5707963f, side = i <= 9 ? 1.0f : -1.0f;
+            const float nx = x + side * (m + r * std::cos(a)), ny = y + side * r * std::sin(a);
+            t.line(px, py, nx, ny, l, c), px = nx, py = ny;
+        }
+        t.line(px, py, x + m, y - r, l, c);
+        if (b == B::ArmouredCar) t.line(x - w, y + k, x + w, y - k, l, c);
+        if (b == B::Tankette) t.disc(x, y, h * 0.06f, c, 0);
+        break;
+    }
     case B::Rifle: case B::MotorRifle:
         t.line(x - w, y - k, x + w, y + k, l, c), t.line(x - w, y + k, x + w, y - k, l, c);
         if (b == B::MotorRifle) t.disc(x - w * 0.55f, y + k + h * 0.10f, h * 0.12f, c, 0), t.disc(x + w * 0.55f, y + k + h * 0.10f, h * 0.12f, c, 0);

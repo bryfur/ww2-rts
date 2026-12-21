@@ -38,7 +38,7 @@ void Fire::company(app::Game& g, Field& field, const Moment& m, int i) {
     if (was.gone()) return;
     Track& t = field.tracks[size_t(i)];
     const Stance &a = t.s[1], &b = t.s[2];
-    const float cx = a.x + (b.x - a.x) * m.f, cy = a.y + (b.y - a.y) * m.f;
+    const auto [cx, cy] = field.middle(i, m.f);
     const Vec3 mid = from(m, cx, cy, 0);
     const float d = length(mid);
     const bool firing = b.firing && !b.fleeing, fight = firing && c.target >= 0 && d < 6500;
@@ -58,12 +58,12 @@ void Fire::company(app::Game& g, Field& field, const Moment& m, int i) {
         for (uint32_t k = 0; k < 6; ++k) {
             size_t q = hashOf(h, k, 5) % foes->size();
             const Item& it = foe->cast->items[q];
-            if (foe->out[q] == 1 || it.role == Item::Mount || it.role == Item::Team || it.role == Item::Holder || it.role == Item::Transport) continue;
+            if (foe->left(q, m.f) || it.role == Item::Mount || it.role == Item::Team || it.role == Item::Holder || it.role == Item::Transport) continue;
             float yaw; bool go;
-            Field::at((*foes)[q], m.f, 1, x, y, yaw, go);
+            field.at(c.target, q, m.f, size, x, y, yaw, go);
             return;
         }
-        x = foe->s[2].x, y = foe->s[2].y;
+        x = foe->s[2].mx, y = foe->s[2].my;
     };
     auto tracer = [&](Vec3 muzzle, float age, uint32_t h, float speed, float bright, float thick, bool shell, bool seen) {
         float tx, ty_;
@@ -90,19 +90,18 @@ void Fire::company(app::Game& g, Field& field, const Moment& m, int i) {
     };
 
     for (size_t k = 0; k < cast.items.size(); ++k) {
-        if (t.out[k] == 1) continue;
+        if (t.left(k, m.f)) continue;
         const Item& it = cast.items[k];
         const Body& o = bodies[k];
         const bool vehicle = it.role == Item::Fighting, wheels = vehicle || it.role == Item::Transport;
-        const bool shoots = firing && (vehicle || (it.role == Item::Weapon && !(o.march0 && o.march1)) || (it.role == Item::Rifleman && fight)) && !(it.role == Item::Weapon && !foe && ty.branch != sim::Branch::Artillery);
+        const bool shoots = firing && (vehicle || (it.role == Item::Weapon && !(o.march0 && o.march1) && c.ammo[it.group] < was.ammo[it.group]) || (it.role == Item::Rifleman && fight)) && !(it.role == Item::Weapon && !foe && ty.branch != sim::Branch::Artillery);
         const bool dusty = d < 4200 && (wheels || (it.role == Item::Mount && k % 3 == 0)) && !rail && hypotf(o.x1 - o.x0, o.y1 - o.y0) > 55;
         if (!shoots && !dusty) continue;
         const uint32_t h = hashOf(uint32_t(i), uint32_t(k), 41);
         const bool seen = share >= 1 || (share > 0 && share - 0.92f * chance(it.host >= 0 ? hashOf(uint32_t(i), uint32_t(it.host), 41) : h) > 0.04f);
         float x, y, yaw;
         bool moving;
-        Field::at(o, m.f, rail ? std::min(size, 1.5f) : size, x, y, yaw, moving);
-        if (!rail) field.houses.aside(m.ox, m.oy, x, y, yaw);
+        field.at(i, k, m.f, size, x, y, yaw, moving);
         if (dusty && moving && seen) {                          // hangs over the road where it was raised
             const float gone = hypotf(o.x1 - o.x0, o.y1 - o.y0) * std::clamp((m.f - o.t0) / o.dt, 0.0f, 1.0f), gap = (vehicle ? 3.0f : 3.4f) * size, whole = std::max(1.0f, std::round(hypotf(o.x1 - o.x0, o.y1 - o.y0) / gap));
             const float phase = gone / hypotf(o.x1 - o.x0, o.y1 - o.y0) * whole;
@@ -115,7 +114,7 @@ void Fire::company(app::Game& g, Field& field, const Moment& m, int i) {
                 puff(e, (1.2f + 2.6f * u) * size, 0.80f, 0.72f, 0.55f, 0.24f * (1 - u) * ramp(0, 0.15f, u), p);
             }
         }
-        if (!shoots || (t.out[k] == 2 && m.f > 0.5f)) continue;
+        if (!shoots) continue;
 
         // Where the muzzle is.
         Model mouth = it.model;
@@ -124,14 +123,16 @@ void Fire::company(app::Game& g, Field& field, const Moment& m, int i) {
         const int barrel = rail ? int(h >> 8) % 2 : 0;
         if (vehicle && turretOf(it.model, barrel, on)) mouth = on.turret, bx = on.at.x, by = on.at.y, mz = on.at.z + muzzleOf(mouth).z, mx = muzzleOf(mouth).x;
         else if (!man(it.model)) mx = muzzleOf(it.model).x, mz = muzzleOf(it.model).z, aim = vehicle ? yaw : aim;
-        const float s = rail ? std::min(size, 1.5f) : size;
+        const float s = Field::drawnAs(cast, size);
         Vec3 muzzle = from(m, x + (std::cos(yaw) * bx - std::sin(yaw) * by + std::cos(aim) * mx) * s, y + (std::sin(yaw) * bx + std::cos(yaw) * by + std::sin(aim) * mx) * s, mz * s);
         if (!m.sees(muzzle.x, muzzle.y, muzzle.z, 400)) continue;
         const float eager = 1 - 0.75f * float(b.suppression) / 1000;
 
         const bool heavyGun = it.role == Item::Weapon && it.model != GermanHmg && it.model != PolishHmg;
-        const bool cannon = heavyGun || (vehicle && (it.model == Pz2 || it.model == Pz4 || it.model == Car222 || it.model == Wz34 || rail));
-        const bool mg = (it.role == Item::Weapon && !heavyGun) || (it.role == Item::Rifleman && (it.model == GermanLmg || it.model == PolishLmg)) || (vehicle && !rail) || (rail && it.model == TrainAssault);
+        // What a vehicle fires is in the battle's tables, not in how it looks.
+        const sim::Vehicle* machine = vehicle ? &sim::vehicles[ty.vehicles[it.group].vehicle] : nullptr;
+        const bool cannon = heavyGun || (machine && (machine->gun >= 0 || sim::weapons[machine->weapon].shots > 0));
+        const bool mg = (it.role == Item::Weapon && !heavyGun) || (it.role == Item::Rifleman && (it.model == GermanLmg || it.model == PolishLmg)) || (machine && sim::weapons[machine->weapon].shots <= 0);
         if (mg && fight) {
             const float turn = 1.7f, now = clock / turn + chance(h) * 8;                                  // bursts and pauses
             for (int back = 0; back < 2; ++back) {
@@ -184,7 +185,7 @@ void Fire::bursts(app::Game& g, Field& field, const Moment& m) {
     for (const Burst& o : field.bursts) {
         const float age = (minute - o.born) * 60 / m.stretch;
         const uint32_t h = hashOf(uint32_t(int(o.x * 16)), uint32_t(int(o.y * 16)), uint32_t(o.from));
-        if (age < 0 || age > 7 || chance(h) > shown) continue;
+        if (age < 0 || age > kSmokeLife || chance(h) > shown) continue;
         Vec3 e = from(m, o.x, o.y, 0);
         const float d = length(e);
         if (d > kReach || !m.sees(e.x, e.y, e.z, 120)) continue;
@@ -211,13 +212,16 @@ void Fire::wrecks(app::Game& g, Field& field, const Moment& m) {
     const double clock = m.t / m.stretch;
     for (const Fallen& o : field.fallen) {
         if ((o.kind != Fallen::Burnt && o.kind != Fallen::Broken) || o.born > minute) continue;
-        if (!o.known && o.side != g.player && known(g, o.company, m.f) < 1) continue;
+        if (!field.shows(o, g.player)) continue;
         const float old = minute - o.born, age = old * 60 / m.stretch, burns = o.kind == Fallen::Burnt ? 70 + 80 * chance(o.hash) : 9.0f;
         if (old > burns) continue;
-        Vec3 e = from(m, o.x, o.y, 0);
+        float x, y;
+        const float s = field.drawnAs(o, drawnSize(length(from(m, o.x, o.y, 0))));
+        field.lies(o, s, x, y);
+        Vec3 e = from(m, x, y, 0);
         const float d = length(e);
         if (d > kReach || !m.sees(e.x, e.y, e.z, 260)) continue;
-        const float s = drawnSize(d), left = 1 - old / burns;
+        const float left = 1 - old / burns;
         if (age < 0.6f) {
             const float k = age / 0.6f;
             add(Flash, {e.x, e.y, e.z + 1.6f * s}, (o.kind == Fallen::Burnt ? 4.5f : 2.2f) * s, 0, 1.4f * (1 - k), o.hash);

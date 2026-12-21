@@ -23,7 +23,9 @@ enum Clip : uint8_t {
     HorseStand, HorseWalk, HorseTrot, HorseGallop, HorseFall, kClips
 };
 
-struct Vertex { Vec3 p, n, c; uint32_t part; };
+// Parts 0 to 11 have bones. A wheel turns about an axle at (ax, az); on a track, ax is the way round it in metres.
+constexpr uint32_t kWheel = 100, kTread = 101;
+struct Vertex { Vec3 p, n, c; uint32_t part; float ax = 0, az = 0; };
 struct Bone { float m[12]; };                   // three rows of four
 struct Models {
     std::vector<Vertex> vertices;

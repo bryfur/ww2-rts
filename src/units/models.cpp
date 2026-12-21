@@ -23,13 +23,15 @@ struct Builder {
     std::vector<Vertex>& v;
     float height = 1.7f;                            // for the darkening towards the ground
     uint32_t part = 0;
+    float ax = 0, az = 0;                           // the axle of what turns
     Vec3 at{0, 0, 0};                               // added to everything
+    void axle(float x, float z) { part = kWheel, ax = x, az = z; }
     void tri(Vec3 a, Vec3 b, Vec3 c, Vec3 col, Vec3 centre) {
         Vec3 n = unit(cross(b - a, c - a));
         if (dot(n, (a + b + c) * (1 / 3.0f) - centre) < 0) n = n * -1;
         for (Vec3 p : {a, b, c}) {
             float shade = 0.70f + 0.30f * std::clamp((p.z + at.z) / height, 0.0f, 1.0f);
-            v.push_back({p + at, n, col * shade, part});
+            v.push_back({p + at, n, col * shade, part, ax, az});
         }
     }
     void quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, Vec3 col, Vec3 centre) { tri(a, b, c, col, centre), tri(a, c, d, col, centre); }
@@ -63,11 +65,19 @@ struct Builder {
         }
     }
     void wheel(float x, float y, float z, float r, float w, int n, Vec3 tyre, Vec3 hub) {
+        axle(x, z);
         tube({x, y - w / 2, z}, {x, y + w / 2, z}, r, r, n, tyre);
         float s = y < 0 ? -1.0f : 1.0f;
         tube({x, y, z}, {x, y + s * (w / 2 + 0.02f), z}, r * 0.55f, r * 0.45f, n, hub);
+        for (int i = 0; i < 3 && n > 6; ++i) {                                      // holes in the rim show that it turns
+            float a = 2 * kPi * float(i) / 3, o = y + s * (w / 2 + 0.03f);
+            auto p = [&](float t, float k) { return Vec3{x + std::cos(t) * r * k, o, z + std::sin(t) * r * k}; };
+            quad(p(a - 0.35f, 0.42f), p(a + 0.35f, 0.42f), p(a + 0.5f, 0.2f), p(a - 0.5f, 0.2f), hub * 0.35f, {x, y, z});
+        }
+        part = 0;
     }
     void spoked(float x, float y, float r, int n, Vec3 col) {                       // a wooden gun or cart wheel, on the ground
+        axle(x, r);
         for (int i = 0; i < n; ++i) {
             float s = 2 * kPi * float(i) / float(n), t = 2 * kPi * float(i + 1) / float(n);
             auto p = [&](float a, float k, float o) { return Vec3{x + std::cos(a) * r * k, y + o, r + std::sin(a) * r * k}; };
@@ -75,6 +85,7 @@ struct Builder {
             quad(p(s, 1, -0.04f), p(t, 1, -0.04f), p(t, 1, 0.04f), p(s, 1, 0.04f), col, {x, y, r});
             if (i % 2 == 0) quad(p(s - 0.09f, 0.86f, 0), p(s + 0.09f, 0.86f, 0), p(s + 0.5f, 0.1f, 0), p(s - 0.5f, 0.1f, 0), col, {x, y - 1, r});
         }
+        part = 0;
     }
     void dome(Vec3 c, float r, float h, int n, Vec3 col, float flat = 0.55f) {
         for (int i = 0; i < n; ++i) {
@@ -183,14 +194,32 @@ struct Builder {
     void tracks(float x0, float x1, float inner, float outer, float h, float low, bool near, int wheels, float r) {
         for (float s : {-1.0f, 1.0f}) {
             float a = s * inner, b = s * outer;
-            prism({{x0 + 0.05f, h * 0.45f}, {x0 + 0.55f, 0}, {x1 - 0.75f, 0}, {x1, h * low}, {x1 - 0.12f, h}, {x0 + 0.25f, h * 0.96f}}, std::min(a, b), std::max(a, b), track);
+            const std::pair<float, float> rim[6] = {{x0 + 0.05f, h * 0.45f}, {x0 + 0.55f, 0}, {x1 - 0.75f, 0}, {x1, h * low}, {x1 - 0.12f, h}, {x0 + 0.25f, h * 0.96f}};
+            prism({rim[0], rim[1], rim[2], rim[3], rim[4], rim[5]}, std::min(a, b) + 0.01f, std::max(a, b) - 0.01f, track * 0.8f);
+            float round = 0, gone = 0;
+            for (int i = 0; i < 6; ++i) round += std::hypot(rim[(i + 1) % 6].first - rim[i].first, rim[(i + 1) % 6].second - rim[i].second);
+            const float fit = std::round(round / 0.26f) * 0.26f / round;                // a whole number of links
+            for (int i = 0; i < 6; ++i) {
+                auto [px, pz] = rim[i];
+                auto [qx, qz] = rim[(i + 1) % 6];
+                const float l = std::hypot(qx - px, qz - pz);
+                const size_t from = v.size();
+                quad({px, a, pz}, {qx, a, qz}, {qx, b, qz}, {px, b, pz}, track, {(x0 + x1) / 2, (a + b) / 2, h / 2});
+                for (size_t k = from; k < v.size(); ++k) v[k].part = kTread, v[k].ax = (gone + std::hypot(v[k].p.x - px, v[k].p.z - pz)) * fit;
+                gone += l;
+            }
             if (!near) continue;
             for (int i = 0; i < wheels; ++i) {
                 float x = x0 + 0.62f + (x1 - x0 - 1.45f) * float(i) / float(wheels - 1);
+                axle(x, r + 0.04f);
                 tube({x, s * (outer - 0.01f), r + 0.04f}, {x, s * (outer + 0.05f), r + 0.04f}, r, r * 0.92f, 8, rubber), tube({x, s * outer, r + 0.04f}, {x, s * (outer + 0.07f), r + 0.04f}, r * 0.6f, r * 0.4f, 6, panzer);
             }
             float zf = h * low + 0.02f, zr = h * 0.55f;
-            tube({x1 - 0.28f, s * outer, zf}, {x1 - 0.28f, s * (outer + 0.05f), zf}, 0.24f, 0.18f, 8, panzer), tube({x0 + 0.30f, s * outer, zr}, {x0 + 0.30f, s * (outer + 0.05f), zr}, 0.22f, 0.16f, 8, panzer);
+            axle(x1 - 0.28f, zf);
+            tube({x1 - 0.28f, s * outer, zf}, {x1 - 0.28f, s * (outer + 0.05f), zf}, 0.24f, 0.18f, 8, panzer);
+            axle(x0 + 0.30f, zr);
+            tube({x0 + 0.30f, s * outer, zr}, {x0 + 0.30f, s * (outer + 0.05f), zr}, 0.22f, 0.16f, 8, panzer);
+            part = 0;
         }
     }
     void panzer1(bool near, bool command) {                     // Ausf. B, 4.42 by 2.06 by 1.72
@@ -383,7 +412,8 @@ struct Builder {
 
     // ---- The armoured train --------------------------------------------------------------------------------------
     void bogies(float half, bool near, std::initializer_list<float> xs, float r) {
-        for (float x : xs) for (float s : {-1.0f, 1.0f}) tube({x, s * 0.70f, r + 0.15f}, {x, s * 0.82f, r + 0.15f}, r, r, near ? 9 : 5, gunmetal);
+        for (float x : xs) for (float s : {-1.0f, 1.0f}) axle(x, r + 0.15f), tube({x, s * 0.70f, r + 0.15f}, {x, s * 0.82f, r + 0.15f}, r, r, near ? 9 : 5, gunmetal);
+        part = 0;
         box(-half, half, -1.35f, 1.35f, 0.72f, 0.95f, gunmetal, true);
     }
     void stripes(float half, float y, float z0, float z1) {
@@ -677,6 +707,7 @@ Vec3 muzzleOf(Model m) {
     case Wz34Turret: return {1.3f, 0, 0.28f};
     case TrainTurret: return {2.95f, 0, 0.62f};
     case Tks: return {1.25f, -0.28f, 1.02f};
+    case TrainAssault: return {3.1f, 0, 3.3f};
     case Pak36: case Bofors37: return {1.4f, 0, 0.72f};
     case Field75: return {2.15f, 0, 1.32f};
     case Howitzer105: return {1.95f, 0, 1.63f};

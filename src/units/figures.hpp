@@ -35,7 +35,7 @@ public:
     void parade(app::View& v, const Moment& m); // all models in rows, to look at them
     int count = 0;
 private:
-    struct Figure { float x, y, z, yaw; uint32_t up, pose; float scale; uint32_t tint; };
+    struct Figure { float x, y, z, yaw; uint32_t up, pose; float scale; uint32_t tint; float travel = 0; };
     void add(Model m, float dist, const Figure& f);
     static uint32_t frameOf(uint8_t clip, float phase) { return uint32_t(clip) * kFrames + uint32_t(phase * kFrames) % kFrames; }
     Models models_;

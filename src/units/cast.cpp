@@ -45,11 +45,13 @@ void make(Cast& c, const sim::CompanyType& t, bool german, uint32_t seed) {
         const Model m[] = {TrainFlat, TrainGuns, TrainAssault, TrainEngine, TrainAssault, TrainGuns, TrainFlat};
         const float len[] = {8.8f, 10.8f, 9.6f, 10.4f, 9.6f, 10.8f, 8.8f};
         float s = 34.4f;
-        for (int i = 0, wagon = 0; i < 7; ++i) {
+        int wagon[2] = {};
+        for (int i = 0; i < 7; ++i) {
             const bool counts = m[i] == TrainGuns || m[i] == TrainAssault;
             s -= len[i] / 2;
             Item it{counts ? Item::Fighting : Item::Transport, m[i], m[i]};
-            it.group = counts ? 0 : -1, it.index = int16_t(counts ? wagon++ : 0);
+            const int kind = m[i] == TrainAssault && t.vehicles[1].vehicle >= 0;            // two kinds of wagon, or all alike
+            if (counts) it.group = int8_t(kind), it.index = int16_t(wagon[kind]++);
             for (Spot& p : it.at) p = {s, 0};
             k.add(it), s -= len[i] / 2;
         }

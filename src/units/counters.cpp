@@ -42,28 +42,28 @@ void Counters::shutdown(Gpu& gpu) {
 void Counters::draw(app::View& v, app::Game& g, Field& field, const Moment& m) {
     g.marks.clear(), nodes_.clear();
     const float dist = float(v.camera.dist);
-    if (!g.now() || dist > 520000) return;
+    if (!g.now() || dist > app::Game::kHandOverFar) return;
     const sim::Battle &a = *g.before(), &b = *g.now();
     merged_.resize(b.battalions.size(), 0);
-    const float S = v.scale, high = 25.0f * S, wide = high * kWide, outer = 1 - ramp(260000, 500000, dist);
+    const float S = v.scale, high = 25.0f * S, wide = high * kWide, outer = 1 - ramp(float(app::Game::kHandOverNear), float(app::Game::kHandOverFar), dist);     // then divisions take over
 
     // Where every company the player knows of is on the screen.
     struct Seen { bool shown = false, vague = false; float x = 0, y = 0, hx = 0; bool moving = false; };
     std::vector<Seen> seen(b.companies.size());
     auto chosen = [&](int i) { return std::find(g.selected.begin(), g.selected.end(), i) != g.selected.end(); };
-    static const bool all = std::getenv("WW2_SEE_ALL");
+    const bool all = seeAll();
     for (size_t i = 0; i < seen.size(); ++i) {
         const sim::Company &p = a.companies[i], &c = b.companies[i];
         if (c.gone() || (p.gone() && m.f < 1)) continue;
         const float knows = float(p.seen) + float(c.seen - p.seen) * m.f;
         if (c.side != g.player && !all && knows < 300) continue;
         const Stance &s = field.tracks[i].s[1], &t = field.tracks[i].s[2];
-        const double x = m.ox + s.x + (t.x - s.x) * m.f, y = m.oy + s.y + (t.y - s.y) * m.f;
+        const double x = g.drawn[i].x, y = g.drawn[i].y;
         const float z = v.terrain.groundAt(x, y);
         Seen& o = seen[i];
         o.shown = v.project(x, y, z, o.x, o.y), o.vague = c.side != g.player && !all && knows < 600, o.moving = t.moving && m.f < 1;
         float hx, hy;
-        if (t.moving && v.project(x + (t.x - s.x) * 5, y + (t.y - s.y) * 5, z, hx, hy)) o.hx = std::atan2(hy - o.y, hx - o.x);
+        if (t.moving && v.project(x + (t.mx - s.mx) * 5, y + (t.my - s.my) * 5, z, hx, hy)) o.hx = std::atan2(hy - o.y, hx - o.x);
         o.shown = o.shown && o.x > -200 && o.y > -200 && o.x < v.w + 200 && o.y < v.h + 200;
     }
     auto strengthOf = [&](int i) {
@@ -221,7 +221,7 @@ void Counters::draw(app::View& v, app::Game& g, Field& field, const Moment& m) {
         const Node& n = nodes_[i];
         const Chit& o = chits[i];
         if (!(o.look & (g.selected.size() == 1 ? 0x30000u : 0x20000u)) || o.alpha < 0.3f) continue;
-        const sim::Company& co = b.companies[size_t(n.companies[0])];
+        const sim::Company& co = b.companies[size_t(speaker(n.companies, [&](int k) { return seen[size_t(k)].vague; }))];
         std::string name = o.look & 0x40000u ? "unknown" : n.key < kBattalions ? co.name : co.battalion >= 0 ? b.battalions[size_t(co.battalion)].name : "";
         if (n.key >= kClusters) name += " and others";
         if (n.key < kBattalions && !(o.look & 0x40000u)) name += "   " + (co.vehiclesRunning() ? std::to_string(co.vehiclesRunning()) + " vehicles" : std::to_string(co.men) + " men");

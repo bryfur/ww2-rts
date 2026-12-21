@@ -25,7 +25,7 @@ Moment momentOf(const app::View& v, const app::Game& g) {
     Moment m;
     v.camera.eye(m.ex, m.ey, m.ez);
     m.ox = g.scene.x, m.oy = g.scene.y, m.f = g.between(), m.t = g.minutes() * 60;
-    m.stretch = float(std::clamp(g.speed * 60, 1.0, 90.0));
+    m.stretch = float(std::clamp(g.speed * 60, 1.0, double(kStretch)));
     const float* q = v.terrain.frame.viewProj.m;
     for (int i = 0; i < 4; ++i) {
         float w = q[i * 4 + 3], x = q[i * 4], y = q[i * 4 + 1];
@@ -34,9 +34,8 @@ Moment momentOf(const app::View& v, const app::Game& g) {
     return m;
 }
 float known(const app::Game& g, int company, float f) {
-    static const bool all = std::getenv("WW2_SEE_ALL");         // for looking at both sides while working on the pictures
     const sim::Company &a = g.before()->companies[size_t(company)], &b = g.now()->companies[size_t(company)];
-    if (all || b.side == g.player) return 1;
+    if (seeAll() || b.side == g.player) return 1;
     return std::clamp((float(a.seen) + float(b.seen - a.seen) * f - 300) / 300, 0.0f, 1.0f);
 }
 
@@ -94,27 +93,21 @@ void Figures::update(app::View& v, app::Game& g, Field& field, const Moment& m) 
             if (was.gone()) continue;
             Track& t = field.tracks[i];
             const Stance &a = t.s[1], &b = t.s[2];
-            const float cx = a.x + (b.x - a.x) * m.f, cy = a.y + (b.y - a.y) * m.f;
+            const auto [cx, cy] = field.middle(int(i), m.f);
             const float px = float(m.ox + cx - m.ex), py = float(m.oy + cy - m.ey), pz = ground(cx, cy) * exag - float(m.ez);
             const float reach = 330 + t.cast->column / 2 + std::max(a.side, b.side) * 2, d = std::sqrt(px * px + py * py + pz * pz);
-            if (d - reach > kFigureReach || (!m.sees(px, py, pz, reach + 60) && !a.way.size() && !b.way.size())) continue;
+            if (d - reach > kFigureReach || !m.sees(px, py, pz, reach + 60)) continue;
             const float share = known(g, int(i), m.f);
             if (share <= 0) continue;
+            if (d < 3500) field.land.want(v.world, m.ox + cx, m.oy + cy);
             field.bodies(int(i));
-            if (d < 3500) field.houses.want(v.world, m.ox + cx, m.oy + cy);
             const Cast& cast = *t.cast;
             const bool rail = cast.travel == Travel::Rail;
             for (size_t k = 0; k < cast.items.size(); ++k) {
-                if (t.out[k] == 1) continue;
+                if (t.left(k, m.f)) continue;
                 const Item& it = cast.items[k];
-                if (rail && it.role == Item::Fighting && it.index >= c.vehiclesRunning() + 0 && c.gone()) continue;
                 Body& o = t.bodies[k];
                 if (o.hide0 && o.hide1) continue;
-                if (t.out[k] == 2) {
-                    bool over = false;
-                    for (auto& [item, f] : t.leaving) over |= item == int(k) && m.f >= f;
-                    if (over) continue;
-                }
                 const uint32_t h = hashOf(uint32_t(i), uint32_t(k), 41);
                 float seen = 1;
                 if (share < 1) {
@@ -123,14 +116,9 @@ void Figures::update(app::View& v, app::Game& g, Field& field, const Moment& m) 
                 }
                 float x, y, yaw;
                 bool moving;
-                const float d0 = std::max(d - reach, std::min(d, hypotf(hypotf(float(m.ox + o.x0 - m.ex), float(m.oy + o.y0 - m.ey)), pz)));
+                const float d0 = std::max(d - reach, std::min(d, hypotf(hypotf(float(m.ox + o.x0 + o.ox0 - m.ex), float(m.oy + o.y0 + o.oy0 - m.ey)), pz)));
                 float size = drawnSize(d0);
-                if (rail) size = std::min(size, 1.5f);
-                Field::at(o, m.f, size, x, y, yaw, moving);
-                if (rail) {                                     // wagons stay coupled at any size
-                    x = cx + (x - cx) * size, y = cy + (y - cy) * size;
-                }
-                else field.houses.aside(m.ox, m.oy, x, y, yaw);
+                field.at(int(i), k, m.f, size, x, y, yaw, moving), size = Field::drawnAs(cast, size);
                 const bool still = !moving;
                 if (still ? (m.f <= o.t0 ? o.hide0 : o.hide1) : o.hideMove) continue;
                 if (moving || !o.placed || (uint32_t(frame_) + uint32_t(k)) % 12 == 0) {
@@ -153,6 +141,10 @@ void Figures::update(app::View& v, app::Game& g, Field& field, const Moment& m) 
                 const bool towed = model == Pak36Tow || model == Bofors37Tow || model == Field75Tow || model == Howitzer105Tow;
                 if (towed) f.yaw += kPi;
                 const bool foot = man(it.model);
+                if (!foot) {                                    // wheels and tracks go round
+                    const float u = std::clamp((m.f - o.t0) / o.dt, 0.0f, 1.0f), far = hypotf(o.x1 + o.ox1 - o.x0 - o.ox0, o.y1 + o.oy1 - o.y0 - o.oy0);
+                    f.travel = (o.gone + far * u) / size * (towed ? -1.0f : rail && std::cos(o.hm - std::atan2(o.y1 - o.y0, o.x1 - o.x0)) < 0 ? -1.0f : 1.0f);
+                }
                 if (!foot) f.up = snorm2(o.nx * exag, o.ny * exag);
                 f.pose = frameOf(clip, phase), f.tint = it.model == Horse ? coat(h) : shade(h, foot ? 0.30f : 0.16f);
                 add(model, dist, f);
@@ -204,18 +196,25 @@ void Figures::update(app::View& v, app::Game& g, Field& field, const Moment& m) 
         // The dead, the wrecks and the holes in the ground.
         const float minute = float(g.minutes());
         for (Fallen& o : field.fallen) {
-            if (frame_ - o.placed > 20) field.houses.aside(m.ox, m.oy, o.x, o.y, o.heading);
-            if (o.born > minute || (!o.known && o.side != g.player && known(g, o.company, m.f) < 1)) continue;
+            if (o.born > minute || !field.shows(o, g.player)) continue;
             Figure f{float(m.ox + o.x - m.ex), float(m.oy + o.y - m.ey), 0, o.heading, 0, 0, 1, 0};
-            float d = hypotf(f.x, f.y);
+            float d = hypotf(f.x, f.y), x, y;
             if (d > kFigureReach) continue;
+            if (!o.settled && field.land.has(o.x + o.ox, o.y + o.oy)) {       // it fell before the trees here were known
+                float u = o.x + o.ox, w = o.y + o.oy;
+                field.land.settle(u, w, o.kind == Fallen::Man ? 0.5f : o.kind == Fallen::Beast ? 0.9f : 2.2f, false);
+                o.x = u - o.ox, o.y = w - o.oy, o.settled = true, o.placed = -100;
+            }
+            const float size = field.drawnAs(o, drawnSize(d));
+            field.lies(o, size, x, y);
+            f.x = float(m.ox + x - m.ex), f.y = float(m.oy + y - m.ey);
             if (frame_ - o.placed > 20) {
-                o.z = ground(o.x, o.y), o.placed = frame_ - int(o.hash % 10);
-                slope(o.x, o.y, o.kind == Fallen::Man ? 0.8f : 2.4f, o.nx, o.ny);
+                o.z = ground(x, y), o.placed = frame_ - int(o.hash % 10);
+                slope(x, y, o.kind == Fallen::Man ? 0.8f : 2.4f, o.nx, o.ny);
             }
             f.z = o.z * exag - float(m.ez), d = hypotf(d, f.z);
             if (d > kFigureReach || !m.sees(f.x, f.y, f.z, 15)) continue;
-            f.scale = drawnSize(d) * fade(d), f.up = snorm2(o.nx * exag, o.ny * exag);
+            f.scale = size * fade(d), f.up = snorm2(o.nx * exag, o.ny * exag);
             const float age = (minute - o.born) * 60 / m.stretch;               // seconds on screen
             f.pose = frameOf(o.clip, o.clip == Still ? 0 : std::min(0.97f, age / 1.1f * 0.75f));
             const bool burnt = o.kind == Fallen::Burnt;
@@ -276,7 +275,7 @@ void Figures::draw(app::View& v, bool sun) {
 void Figures::parade(app::View& v, const Moment& m) {
     auto put = [&](Model k, uint8_t clip, float phase, float x, float y, float yaw) {
         double wx = v.camera.x + x, wy = v.camera.y + y;
-        Figure f{float(wx - m.ex), float(wy - m.ey), v.terrain.groundAt(wx, wy) * v.terrain.frame.exag - float(m.ez), yaw, 0, frameOf(clip, phase), 1, tintOf(1, 1, 1)};
+        Figure f{float(wx - m.ex), float(wy - m.ey), v.terrain.groundAt(wx, wy) * v.terrain.frame.exag - float(m.ez), yaw, 0, frameOf(clip, phase), 1, tintOf(1, 1, 1), float(v.time)};
         const float d = std::sqrt(f.x * f.x + f.y * f.y + f.z * f.z);
         add(k, d, f);
         Mount on;

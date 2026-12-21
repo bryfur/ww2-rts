@@ -67,7 +67,7 @@ shell_price	3300		ours	low	Thousandths of a mark a kilogram when a round takes 3
 powder_per_shell	260		USSBS_PE	low	Thousandths of the weight. Capacity against output: 87 kt of powder, explosives and extenders for 279 kt a month in 1944
 copper_home	8.4	kt	SCHERNER	high	A month: 6.4 scrap and 2.0 mines (23.5 kt in 1939)
 copper_civil	7.5	kt	ours	low	When civilian goods get a quarter of the steel. The allotment at the start of the war was 22 kt for everything (SCHERNER)
-rubber_civil	2.0	kt	ours	low	And a month's share of whatever is in store
+rubber_civil	1.3	kt	ours	low	And a month's share of whatever is in store
 ore_per_steel	620		LONG_STEEL	high	Iron content of ore used per tonne of steel: supply less change of stock, 1940 to 1943, gives 0.60 to 0.64
 rolled	720		ours	low	Thousandths of raw steel that leave the rolling mills; the rest goes back as scrap
 ore_flow	900	kt	ours	low	A month: what comes in can be used at once

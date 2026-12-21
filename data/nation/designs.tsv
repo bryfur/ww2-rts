@@ -34,7 +34,7 @@ marder	Self-propelled guns	tank_hunter	tanks	1942-02	65000	17000	50	80	0	100	0	0
 jpz38	Jagdpanzer 38(t)	tank_hunter	tanks	1944-04	72000	24000	50	60	0	200	0	0	ours	Price ours; date USSBS_TANK
 sdkfz251	Half-tracks and armoured cars	carrier	tanks	1938-01	26000	12500	0	220	0	0	0	1250	PW_PRICES	Sd.Kfz. 251 22,560, 8-wheeled car 52,980; 806 light and 327 heavy cars in March 1940 (PW_INV)
 sdkfz7	Tractors	tractor	trucks	1938-01	30000	11500	0	400	0	0	300	5600	PW_PRICES	Sd.Kfz. 10 to 9: 15,000 to 60,000; stock ours
-opel	Lorries, cars and motorcycles	truck	trucks	1937-01	9500	5200	0	170	0	0	6000	124000	USSBS_MV	Lorries are counted; the price carries the cars and motorcycles built beside them (820 million marks for 63,296 lorries in 1940). Stock: army lorries on mobilisation, PW_ARMY
+opel	Lorries, cars and motorcycles	truck	trucks	1937-01	9500	5200	0	140	0	0	6000	124000	USSBS_MV	Lorries are counted; the price carries the cars and motorcycles built beside them (820 million marks for 63,296 lorries in 1940). Stock: army lorries on mobilisation, PW_ARMY
 bf109	Bf 109	fighter	planes	1937-01	85970	7800	3300	60	0	0	60	1060	SALAVRAKOS	Price with engine sourced; metals ours
 fw190	Fw 190	fighter	planes	1941-06	125000	12000	4600	80	0	300	0	0	ours	Price ours
 me262	Me 262	fighter	planes	1944-05	150000	18000	4000	120	0	200	0	0	ours	Price ours
@@ -49,4 +49,4 @@ uboat	U-boat	submarine	ships	1935-06	3600000	1800000	8000	2500	10	0	0	57	ours	Pr
 destroyer	Warships	warship	ships	1937-01	13000000	25000000	30000	6000	13	0	0	22	SALAVRAKOS	A destroyer's price; other warships, merchant ships, barges and repairs are counted in the same measure, and most of the steel is theirs
 loco	Locomotive	locomotive	rail	1938-01	170000	130000	0	0	0	0	0	0	ours	Price ours
 wagon	Goods wagon	wagon	rail	1938-01	6000	9500	0	0	0	0	0	0	ours	Price ours
-civil	Goods for civilians	civil_goods	civil	1930-01	1000	900	3	0	0	0	0	0	ours	One piece is a thousand marks of goods
+civil	Goods for civilians	civil_goods	civil	1930-01	1000	1100	3	0	0	0	0	0	ours	One piece is a thousand marks of goods

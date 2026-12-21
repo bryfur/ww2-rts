@@ -167,7 +167,7 @@ void Economy::monthBegins() {
     const Data& D = *data;
     const Date date = dateOf(day_);
     const int month = monthOf(day_);
-    now_ = {}, now_.month = month, now_.days = daysIn(date.year, date.month);
+    now_.month = month, now_.days = daysIn(date.year, date.month);
 
     // Projects finish.
     for (int p = 0; p < kPlants; ++p) capacity_[p] += coming_[0][p];
@@ -412,7 +412,7 @@ void Economy::materials(int dim) {
     for (Plant p : {Buna, Smelters, Powder}) ++now_.limitPlant[p][chem >= 990 ? ByFloor : chem == hands ? ByLabour : ByCoal];
     add(Copper, D.get("copper_home") / dim);
     use(Copper, mul(D.get("copper_civil") / dim, policy.steel[ForCivil], 250));
-    use(Rubber, D.get("rubber_civil") / dim + stock_[Rubber] / 75), use(Aluminium, stock_[Aluminium] / 90);
+    use(Rubber, D.get("rubber_civil") / dim + stock_[Rubber] / 120), use(Aluminium, stock_[Aluminium] / 90);
 }
 
 // ---- The shops ------------------------------------------------------------------------------------------------
@@ -674,6 +674,7 @@ void Economy::monthEnds() {
     now_.railWant /= 1000, now_.railDone /= 1000, now_.ration = ration_, now_.comfort = comfort_;
     for (auto& f : formations_) if (D.types[size_t(f.type)].division) now_.divisions += f.stage == Formation::Field, now_.forming += f.stage == Formation::Forming || f.stage == Formation::Refit;
     months_.push_back(now_);
+    now_ = {}, now_.month = months_.back().month + 1;           // what is seized before the next morning belongs to the next month
 }
 
 Economy project(const Economy& e, const Policy& p, int days, const Demand& daily) {

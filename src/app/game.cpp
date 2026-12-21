@@ -58,6 +58,7 @@ void Game::advance(double real) {
         pending_.clear();
         *before_ = *now_;
         now_->step();
+        for (auto& f : onMinute) f(*before_, *now_);
         fraction_ -= 1;
         if (std::chrono::steady_clock::now() > until) { fraction_ = std::min(fraction_, 0.999); break; }
     }

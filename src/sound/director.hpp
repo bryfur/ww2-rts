@@ -2,6 +2,7 @@
 #pragma once
 #include "fire.hpp"
 #include "mixer.hpp"
+#include "raid.hpp"
 #include "render/view.hpp"
 #include <array>
 #include <vector>
@@ -17,6 +18,8 @@ struct Moment {                                                 // what is shown
     bool paused = true;
     double sceneX = 0, sceneY = 0;                              // the battle's ground on the map
     std::vector<std::array<double, 2>> drawn;                   // where each company is on the picture, map metres; may be empty
+    const std::vector<Shot>* shots = nullptr;                   // the minute's fire with muzzles and targets where they are drawn, if anybody draws them
+    const std::vector<Raid>* raids = nullptr;                   // likewise
     double minutes = 300;                                       // since midnight, 1 September 1939
     Camera camera;
     Land land;
@@ -40,7 +43,7 @@ private:
     void aircraft(const Moment& m, Mixer& mix);
     void shoot(const Shot& s, float after, const Moment& m, Mixer& mix);
     void land(const Shot& s, float after, const Moment& m, Mixer& mix, float louder = 0, float rate = 1);
-    void bombs(const sim::Strike& s, const Moment& m, Mixer& mix);
+    void raiding(const Moment& m, double minute, Mixer& mix);
     void want(uint32_t id, const Play& p);
     Play at(const Moment& m, Kind k, float x, float y, float db, float fall = 1);
     float distance(const Play& p) const;
@@ -55,6 +58,9 @@ private:
     std::vector<Shot> plan_;                                    // the minute being shown, in order of time
     size_t next_ = 0;
     std::vector<Impact> flying_;
+    std::vector<Raid> raids_;                                   // when nobody draws them
+    struct Heard { int tick; float px; int plane; bool dive, bombs; float last; };
+    std::vector<Heard> planes_;
     std::vector<Cell> cells_;
     std::vector<Wanted> wanted_;
     std::vector<uint32_t> on_;                                  // loops asked for in the last frame

@@ -48,7 +48,7 @@ Front fronts[] = {
     {19.85, 49.62, 300, 2 * 1440, 0.6f},                        // Jordanow
 };
 constexpr float kLand = 5;                                      // decibels added to everything the land does
-enum : uint32_t { kAmbientId = 0x40000000u, kCellId = 0x20000000u, kWingId = 0x10000000u, kFireId = 0x08000000u };
+enum : uint32_t { kAmbientId = 0x40000000u, kCellId = 0x20000000u, kWingId = 0x10000000u, kFireId = 0x08000000u, kPlaneId = 0x04000000u };
 }  // namespace
 
 float Director::u() {
@@ -172,29 +172,51 @@ void Director::land(const Shot& s, float after, const Moment& m, Mixer& mix, flo
     mix.play(p), fear_ += level(p);
 }
 
-void Director::bombs(const Strike& s, const Moment& m, Mixer& mix) {
-    const float begin = (4 + 26 * u()) / times_;
-    for (int k = 0, n = std::clamp(int(std::ceil(float(s.aircraft) * (times_ > 1 ? std::pow(times_, -0.4f) : 1.0f))), 1, 12); k < n; ++k) {
-        const float when = begin + float(k) * (1.6f + 1.2f * u());      // one after the other
-        Play p = at(m, kDive, float(s.x) + 240 * (u() - 0.5f), float(s.y) + 240 * (u() - 0.5f), 0, 0.9f);
-        p.z += 450, p.near = 80, p.after = when, p.rate = 0.95f + 0.1f * u();
-        mix.play(p);
-        Shot b{};
-        b.arm = Arm::Gun105, b.tx = float(s.x) + 120 * (u() - 0.5f), b.ty = float(s.y) + 120 * (u() - 0.5f), b.chance = u();
-        land(b, when + 8.2f, m, mix, 5, 0.8f);                  // let go at some 500 m, two seconds before they hit
+// Each aircraft as it is drawn: its engine, its siren on the way down, its bombs.
+void Director::raiding(const Moment& m, double minute, Mixer& mix) {
+    const float h = hurry(m.speed);
+    for (const Raid& r : m.raids ? *m.raids : raids_) {
+        const Point c = r.aim(minute, h);
+        for (int k = 0; k < r.aircraft; ++k) {
+            const float t = r.since(k, minute, h);
+            if (t < kComes || t > kGone) continue;
+            auto it = std::find_if(planes_.begin(), planes_.end(), [&](const Heard& p) { return p.tick == r.tick && p.px == r.px && p.plane == k; });
+            if (it == planes_.end()) planes_.push_back({r.tick, r.px, k, t > -6, t > 0.5f, t}), it = planes_.end() - 1;
+            const Point g = r.target(k);
+            const Plane q = planeAt(t, r.state != Raid::Nothing), next = planeAt(t + 0.1f, r.state != Raid::Nothing);
+            const float cd = std::cos(r.dir), sd = std::sin(r.dir), x = c.x + g.x, y = c.y + g.y;
+            Play p = at(m, kBomber, x + cd * q.ahead, y + sd * q.ahead, -7, 1.1f);
+            p.z += q.up, p.near = 90, p.variant = 0;
+            const float d = distance(p), dx = (p.x - ear_.x) / d, dy = (p.y - ear_.y) / d, dz = (p.z - ear_.z) / d;
+            const float away = ((next.ahead - q.ahead) * (cd * dx + sd * dy) + (next.up - q.up) * dz) * 10;       // metres a second
+            p.rate = (1.25f + 0.05f * float(k % 4)) * kSpeed / (kSpeed + std::clamp(away, -160.0f, 160.0f));       // one engine, not two; and Doppler
+            if (!m.paused) want(kPlaneId + (uint32_t(r.tick) % 256) * 64 + uint32_t(k), p);
+            if (r.state == Raid::Hits && !it->dive && t >= -8.2f) {            // the siren lasts until the bombs hit
+                it->dive = true;
+                Play s = at(m, kDive, x + cd * -130, y + sd * -130, 0, 0.9f);
+                s.z += 380, s.near = 80, s.rate = 0.95f + 0.1f * u();
+                mix.play(s);
+            }
+            if (r.state == Raid::Hits && !it->bombs && t >= 0) {
+                it->bombs = true;
+                Shot b{};
+                b.arm = Arm::Gun105, b.tx = x, b.ty = y, b.chance = u();
+                land(b, 0, m, mix, 5, 0.8f);
+            }
+        }
     }
+    std::erase_if(planes_, [&](const Heard& p) { return minute - p.tick > 60 || minute < p.tick - 60; });
 }
 
 void Director::battle(const Moment& m, Mixer& mix) {
     const double t1 = (double(m.before->tick) + double(m.between) * (m.now->tick - m.before->tick)) * 60;
-    if (battle_ != m.now && (tick_ > m.now->tick || !battle_)) plan_.clear(), flying_.clear(), cells_.clear(), next_ = 0, tick_ = -1, time_ = t1;
+    if (battle_ != m.now && (tick_ > m.now->tick || !battle_)) plan_.clear(), flying_.clear(), cells_.clear(), raids_.clear(), planes_.clear(), next_ = 0, tick_ = -1, time_ = t1;
     battle_ = m.now;
     double t0 = time_;
     if (t1 < t0 || t1 - t0 > 240) t0 = t1;                      // another battle, or time was skipped
     time_ = t1;
-    // Faster than real time only some of the shots are played, so that the ear is not buried: sixty times as fast
-    // sounds four times as busy, and the rumble grows instead.
-    const float keep = times_ > 1 ? std::pow(times_, -0.65f) : 1.0f;
+    // Faster than real time only some of the shots are played, so that the ear is not buried; the rumble grows instead.
+    const float keep = share(double(times_));
     auto due = [&](double t) { return float(std::max(0.0, t - t0) / double(times_)); };
     auto playUntil = [&](double minute, double t) {
         for (; next_ < plan_.size() && minute + double(plan_[next_].at) <= t; ++next_) {
@@ -208,7 +230,9 @@ void Director::battle(const Moment& m, Mixer& mix) {
     if (tick_ != m.now->tick) {
         if (tick_ >= 0) playUntil((tick_ - 1) * 60.0, tick_ * 60.0);       // the end of the minute before
         tick_ = m.now->tick, plan_.clear(), next_ = 0;
-        for (size_t i = 0; i < m.now->companies.size(); ++i) fire(*m.before, *m.now, int(i), plan_);
+        if (m.shots) plan_ = *m.shots;
+        else for (size_t i = 0; i < m.now->companies.size(); ++i) fire(*m.before, *m.now, int(i), plan_);
+        if (!m.raids) follow(raids_, *m.before, *m.now);
         std::sort(plan_.begin(), plan_.end(), [](const Shot& a, const Shot& b) { return a.at != b.at ? a.at < b.at : a.company != b.company ? a.company < b.company : a.chance < b.chance; });
         // Where it is loud, by squares of 3 km: the rumble comes from there.
         for (Cell& c : cells_) c.weight = 0, c.ax = c.ay = 0;
@@ -224,7 +248,6 @@ void Director::battle(const Moment& m, Mixer& mix) {
             if (w >= 0.3f) count(s.tx, s.ty, w);
         }
         for (Cell& c : cells_) if (c.weight > 0) c.ax /= c.weight, c.ay /= c.weight;
-        for (const Strike& s : m.now->bombed) bombs(s, m, mix);
         // Vehicles lost in this minute.
         for (size_t i = 0; i < m.now->companies.size() && i < m.before->companies.size(); ++i) {
             const Company &c = m.now->companies[i], &o = m.before->companies[i];
@@ -244,6 +267,7 @@ void Director::battle(const Moment& m, Mixer& mix) {
         }
     }
     playUntil((tick_ - 1) * 60.0, t1);
+    raiding(m, t1 / 60, mix);
 
     for (size_t i = 0; i < flying_.size();) {
         Impact& f = flying_[i];

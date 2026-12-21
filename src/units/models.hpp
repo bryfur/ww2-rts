@@ -7,11 +7,20 @@
 
 namespace units {
 
+enum Nation : uint8_t { German, Polish, Soviet };
 enum Model : uint8_t {
-    GermanRifle, GermanLmg, GermanBare, PolishRifle, PolishLmg, PolishBare, Horse,
-    Pz1, Pz1Turret, Pz2, Pz2Turret, Pz4, Pz4Turret, PzCommand, Car222, Car222Turret, Tks, Wz34, Wz34Turret,
-    GermanTruck, PolishCart, Motorcycle, Limber,
-    Pak36, Pak36Tow, Bofors37, Bofors37Tow, Field75, Field75Tow, Howitzer105, Howitzer105Tow, GermanHmg, PolishHmg, Mortar,
+    // Men, by dress: with a rifle, a light machine gun, bare hands
+    GermanRifle, GermanLmg, GermanBare, PolishRifle, PolishLmg, PolishBare, UhlanRifle, UhlanLmg, UhlanBare,
+    SovietRifle, SovietLmg, SovietBare, SovietRiderRifle, SovietRiderLmg, SovietRiderBare, Horse,
+    Pz1, Pz1Turret, Pz2, Pz2Turret, Pz3, Pz3Turret, Pz4, Pz4Turret, Pz35, Pz35Turret, Pz38, Pz38Turret, PzCommand, Car222, Car222Turret,
+    Tks, Tk3, Wz34, Wz34Turret, Tp7, Tp7Turret, VickersTwin, VickersTwinTurret, Vickers47, Vickers47Turret,
+    T26, T26Turret, Bt7, Bt7Turret, T28, T28Turret, T28Small, T37, T37Turret, Ba10, Ba10Turret,
+    GermanTruck, HalfTrack, PolishTruck, SovietTruck, Motorcycle, Bicycle, PolishCart, Limber, Wagon, Kitchen,
+    // Guns: each deployed, then with its trail closed for the road
+    Pak36, Pak36Tow, Bofors37, Bofors37Tow, At45, At45Tow, Field75, Field75Tow, German75, German75Tow, InfGun75, InfGun75Tow, InfGun150, InfGun150Tow, Mountain75, Mountain75Tow,
+    Howitzer105, Howitzer105Tow, Gun105, Gun105Tow, Howitzer150, Howitzer150Tow, Howitzer100, Howitzer100Tow, Howitzer155, Howitzer155Tow,
+    Regimental76, Regimental76Tow, Field76, Field76Tow, Howitzer122, Howitzer122Tow, Howitzer152, Howitzer152Tow, Flak20, Flak20Tow, Flak40, Flak40Tow, Flak76, Flak76Tow,
+    GermanHmg, PolishHmg, SovietHmg, Mortar, Mortar50,
     TrainGuns, TrainTurret, TrainAssault, TrainEngine, TrainFlat,
     Foxhole, GunPit, Crater, Crates, ArmsStack, Ju87, Bomb, kModels
 };
@@ -19,7 +28,7 @@ constexpr int kParts = 12, kFrames = 16;        // parts of a body; steps in one
 
 enum Clip : uint8_t {
     Still,                                      // things without moving parts
-    Stand, March, Advance, Run, Kneel, Prone, Hug, SitDown, Ride, Drive, Serve, Load, Observe, FallBack_, FallFront, FallSide, HandsUp, Captive,
+    Stand, March, Advance, Run, Kneel, Prone, Hug, SitDown, Ride, Drive, Pedal, Serve, Load, Observe, FallBack_, FallFront, FallSide, HandsUp, Captive,
     HorseStand, HorseWalk, HorseTrot, HorseGallop, HorseFall, kClips
 };
 
@@ -33,7 +42,12 @@ struct Models {
     struct Range { uint32_t first, count; } range[kModels][2];      // near and far
     Models();
 };
-inline bool man(Model m) { return m <= PolishBare; }
+constexpr bool man(Model m) { return m < Horse; }
+constexpr bool lmg(Model m) { return man(m) && m % 3 == 1; }
+constexpr Model bareAs(Model m) { return Model(m / 3 * 3 + 2); }        // the same man without his weapon
+constexpr Model bareOf(Nation n) { return n == German ? GermanBare : n == Polish ? PolishBare : SovietBare; }
+constexpr bool gun(Model m) { return m >= Pak36 && m <= Flak76Tow; }
+constexpr bool towed(Model m) { return gun(m) && (m - Pak36) % 2; }
 // Where a turret sits on its hull, and where the muzzle is from the model's own origin.
 struct Mount { Model turret; Vec3 at; };
 bool turretOf(Model hull, int k, Mount& out);

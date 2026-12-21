@@ -5,6 +5,8 @@
 #include "render/text.hpp"
 #include "scenario/mokra.hpp"
 #include "sim/sim.hpp"
+#include "sound/fire.hpp"
+#include "sound/raid.hpp"
 #include <functional>
 #include <memory>
 #include <vector>
@@ -83,6 +85,11 @@ public:
     // columns stand off the battle's own position, so pick and mark companies here and not at toMap().
     struct Spot { double x, y; };
     std::vector<Spot> drawn;
+    // The shots of the minute shown, with muzzles and targets where the units layer draws them, and the dive bombers, so
+    // that what is seen and what is heard are the same thing. For the minute that ends at shotsTick.
+    std::vector<sound::Shot> shots;
+    std::vector<sound::Raid> raids;
+    int shotsTick = -1;
     // The theatre layer's claim on the mouse: a division under the pointer, a division selected.
     bool campaignHover = false, campaignSelected = false;
     // Camera distance, metres, over which battalions give way to divisions.

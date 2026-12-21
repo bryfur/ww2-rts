@@ -2,8 +2,9 @@
 # Open the real window on a virtual screen, under Vulkan validation, and use the mouse and keyboard on it.
 # Run through tools/dev/run. Leaves pictures in shots/. Fails if validation says anything.
 cd "$(dirname "$(readlink -f "$0")")/../.."
-export DISPLAY=:77 SDL_VIDEO_DRIVER=x11 WW2_DATA=${WW2_DATA:-/home/bryan/ww2-data/out}
-Xvfb :77 -screen 0 960x540x24 > /dev/null 2>&1 & X=$!
+N=$((1000 + RANDOM % 9000))                           # others may be testing on this machine too
+export DISPLAY=:$N SDL_VIDEO_DRIVER=x11 WW2_DATA=${WW2_DATA:-/home/bryan/ww2-data/out}
+Xvfb :$N -screen 0 960x540x24 > /dev/null 2>&1 & X=$!
 sleep 1
 out/ww2 --windowed --validate --samples 1 --seconds 24 > /tmp/w.log 2>&1 & G=$!
 sleep 4
@@ -13,7 +14,7 @@ import -window root shots/w1.png
 xdotool mousemove 480 180                                              # near Warsaw; scroll in on it
 for i in $(seq 22); do xdotool click 4; sleep 0.12; done; sleep 2
 import -window root shots/w2.png
-xdotool mousemove 480 180 mousedown 1; for i in $(seq 10); do xdotool mousemove_relative -- 18 8; sleep 0.05; done; xdotool mouseup 1
+xdotool mousemove 480 180 mousedown 3; for i in $(seq 10); do xdotool mousemove_relative -- 18 8; sleep 0.05; done; xdotool mouseup 3
 xdotool keydown e; sleep 0.7; xdotool keyup e; xdotool key F1; sleep 1
 import -window root shots/w3.png
 wait $G; R=$?

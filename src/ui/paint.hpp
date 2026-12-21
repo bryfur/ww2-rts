@@ -1,0 +1,42 @@
+// The interface's hand: paper, ink, blue pencil for our side and red for the enemy, as on a German staff map of 1939.
+#pragma once
+#include "app/game.hpp"
+#include <string>
+
+namespace ui {
+constexpr uint32_t rgb(uint32_t hex, uint32_t alpha = 255) { return alpha << 24 | (hex & 255) << 16 | (hex & 0xff00) | hex >> 16; }
+constexpr uint32_t alpha(uint32_t c, float a) { return (c & 0xffffff) | uint32_t(float(c >> 24) * a) << 24; }
+constexpr uint32_t kPaper = rgb(0xeadfc4), kInk = rgb(0x2c2822), kFaint = rgb(0x7d7259), kRule = rgb(0xbfb190), kBlue = rgb(0x1d4aa6), kRed = rgb(0xb4362a), kHalo = rgb(0xf6efdc, 210), kWash = rgb(0x6b98dc, 105);
+
+struct Rect { float x0, y0, x1, y1; bool has(float x, float y) const { return x >= x0 && x < x1 && y >= y0 && y < y1; } };
+struct Spot { double x, y; };                                   // map metres
+struct Pixel { float x, y; bool ok; };
+std::string say(const char* format, ...) __attribute__((format(printf, 1, 2)));
+std::string clock(double minutes);                              // since midnight, as 08:05
+
+enum Align { Left, Centre, Right };
+
+struct Paint {
+    app::View& v;
+    Text& t;
+    float s;                                                    // pixels per unit of layout
+    explicit Paint(app::View& view) : v(view), t(view.text), s(view.scale) {}
+
+    float type(float x, float y, std::string_view w, float size, uint32_t c = kInk, Align a = Left, uint32_t halo = 0);      // typewriter
+    float sign(float x, float y, std::string_view w, float size, uint32_t c = kInk, Align a = Left, uint32_t halo = 0);      // drawing office
+    std::vector<std::string> wrap(std::string_view w, float size, float width) const;       // typewriter lines
+    void sheet(Rect r, float seed);
+    void gauge(Rect r, float share, uint32_t c);
+    void unit(float x, float y, float h, sim::Branch b, uint32_t c, uint32_t fill, bool unknown = false);   // tactical sign, centred
+    void vehicles(float x, float y, int running, int broken, int wrecked);      // little hulls: whole, broken, burnt out
+    void cross(float x, float y, float r, float w, uint32_t c) { t.line(x - r, y - r, x + r, y + r, w, c), t.line(x - r, y + r, x + r, y - r, w, c); }
+
+    // On the ground
+    Pixel at(Spot p) const;
+    double metresPerPixel() const { return v.camera.dist * v.terrain.frame.pixel; }
+    void stroke(const std::vector<Pixel>& p, float w0, float w1, const Text::Pen& pen);
+    void arrow(std::vector<Pixel> p, float w0, float w1, float head, const Text::Pen& pen);
+    std::vector<Pixel> path(const std::vector<Spot>& p) const;                  // follows the ground between the points
+    std::vector<Pixel> ring(Spot c, double rx, double ry, double angle = 0) const;
+};
+}  // namespace ui

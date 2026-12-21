@@ -1,0 +1,68 @@
+date	nation	action	target	amount	note
+# The effect of timeline.tsv rows, for the program: date and nation name the row. Actions: war, peace, armistice, capitulate, ally, mobilise, attack,
+# enter (troops move in without war), leave, transit, bases, annex (all of the target), gain (land from the target), cede (land to the target), border.
+1939-09-01	Germany	war	Poland		
+1939-09-01	Slovakia	war	Poland		
+1939-09-01	Germany	annex	Danzig		
+1939-09-03	United Kingdom	war	Germany		
+1939-09-03	France	war	Germany		
+1939-09-07	France	attack	Germany	10	divisions; Saar, 8 km deep
+1939-09-17	Soviet Union	war	Poland		
+1939-09-28	Poland	capitulate	Germany		when Warsaw falls
+1939-09-28	Germany	border	Soviet Union		Pisa, Narew, Bug, San
+1939-09-28	Estonia	bases	Soviet Union	25000	men
+1939-10-05	Latvia	bases	Soviet Union	25000	men
+1939-10-10	Lithuania	bases	Soviet Union	20000	men
+1939-10-10	Lithuania	gain	Poland		Wilno and its district, from the Soviet share
+1939-10-10	Finland	mobilise			units with October dates in units.tsv
+1939-11-30	Soviet Union	war	Finland		
+1939-12-01	Sweden	mobilise		2	divisions' worth in Upper Norrland
+1940-03-12	Finland	peace	Soviet Union		
+1940-03-12	Finland	cede	Soviet Union		Karelian Isthmus, Ladoga Karelia, Salla; Hanko leased
+1940-04-09	Germany	war	Denmark		player's choice
+1940-04-09	Germany	war	Norway		player's choice
+1940-04-09	Denmark	capitulate	Germany		
+1940-04-09	Norway	mobilise			
+1940-05-10	Germany	war	Belgium		player's choice
+1940-05-10	Germany	war	Netherlands		player's choice
+1940-05-10	Germany	war	Luxembourg		player's choice
+1940-05-10	United Kingdom	enter	Iceland		
+1940-05-15	Netherlands	capitulate	Germany		
+1940-05-28	Belgium	capitulate	Germany		
+1940-06-08	United Kingdom	leave	Norway		
+1940-06-10	Italy	war	France		
+1940-06-10	Italy	war	United Kingdom		
+1940-06-14	Soviet Union	enter	Lithuania		
+1940-06-14	Soviet Union	enter	Latvia		
+1940-06-14	Soviet Union	enter	Estonia		
+1940-06-22	France	armistice	Germany		north and west occupied
+1940-06-22	France	armistice	Italy		
+1940-06-26	Soviet Union	gain	Romania		Bessarabia and northern Bukovina
+1940-08-03	Soviet Union	annex	Lithuania		
+1940-08-03	Soviet Union	annex	Latvia		
+1940-08-03	Soviet Union	annex	Estonia		
+1940-08-30	Hungary	gain	Romania		northern Transylvania
+1940-09-07	Bulgaria	gain	Romania		southern Dobruja
+1940-09-22	Finland	transit	Germany		
+1940-10-07	Romania	bases	Germany		military mission
+1940-10-28	Italy	war	Greece		
+1940-10-28	Greece	mobilise			
+1940-11-20	Hungary	ally	Germany		
+1940-11-23	Romania	ally	Germany		
+1940-11-24	Slovakia	ally	Germany		
+1941-03-01	Bulgaria	ally	Germany		
+1941-03-07	United Kingdom	enter	Greece	3	divisions' worth
+1941-03-25	Yugoslavia	ally	Germany		overthrown two days later
+1941-04-06	Germany	war	Yugoslavia		player's choice
+1941-04-06	Germany	war	Greece		player's choice
+1941-04-11	Hungary	war	Yugoslavia		
+1941-04-17	Yugoslavia	capitulate	Germany		
+1941-04-21	Greece	capitulate	Germany		
+1941-05-26	Finland	mobilise			from 10 June
+1941-06-22	Germany	war	Soviet Union		player's choice
+1941-06-22	Romania	war	Soviet Union		
+1941-06-22	Italy	war	Soviet Union		
+1941-06-23	Slovakia	war	Soviet Union		
+1941-06-23	Soviet Union	mobilise			
+1941-06-26	Finland	war	Soviet Union		
+1941-06-27	Hungary	war	Soviet Union		

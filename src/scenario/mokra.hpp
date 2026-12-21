@@ -7,6 +7,7 @@ struct Options { bool train = true, scouting = false, together = false; };      
 struct Scene { double x = 0, y = 0; };                                          // map metres of the ground's south-west corner
 
 bool mokra(map::World& world, sim::Battle& battle, Scene& scene, const Options& o);
+void villages(map::World& world);                                               // adds the battlefield's to the map's places
 int32_t railAt(const sim::Battle& b, int32_t y);                                // metres east, of the line at this northing
 
 struct Result {

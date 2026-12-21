@@ -1,0 +1,52 @@
+// Draws every man, horse, gun and vehicle near the camera.
+#pragma once
+#include "app/game.hpp"
+#include "field.hpp"
+
+namespace units {
+
+// What both the figures and the fire of a company need to know in a frame.
+struct Moment {
+    double ex, ey, ez;                          // the eye, map metres
+    double ox, oy;                              // the battle's corner on the map
+    float f;                                    // share of the minute
+    double t;                                   // game time in seconds
+    float stretch;                              // game seconds in one second on screen
+    float planes[5][4];
+    bool sees(float x, float y, float z, float r) const {       // from the eye
+        for (auto& p : planes) if (p[0] * x + p[1] * y + p[2] * z + p[3] < -r * std::sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2])) return false;
+        return true;
+    }
+};
+Moment momentOf(const app::View& v, const app::Game& g);
+// Small things are drawn larger from further away, or nobody would see them; and shrink to nothing where counters take over.
+inline float drawnSize(float d) { return std::clamp(std::sqrt(std::max(d, 1.0f) / 190), 1.0f, 3.2f); }
+constexpr float kFigureReach = 7200;
+// How much of a company the player sees: 0 none, 1 all of it.
+float known(const app::Game& g, int company, float f);
+
+class Figures {
+public:
+    void init(app::View& v);
+    void shutdown(Gpu& gpu);
+    void update(app::View& v, app::Game& g, Field& field, const Moment& m);
+    void shadow(app::View& v) { draw(v, true); }
+    void draw(app::View& v, bool sun = false);
+    void parade(app::View& v, const Moment& m); // all models in rows, to look at them
+    int count = 0;
+private:
+    struct Figure { float x, y, z, yaw; uint32_t up, pose; float scale; uint32_t tint; };
+    void add(Model m, float dist, const Figure& f);
+    static uint32_t frameOf(uint8_t clip, float phase) { return uint32_t(clip) * kFrames + uint32_t(phase * kFrames) % kFrames; }
+    Models models_;
+    Buffer mesh_, bones_;
+    VkPipelineLayout layout_ = VK_NULL_HANDLE;
+    VkPipeline pipeline_ = VK_NULL_HANDLE, shadow_ = VK_NULL_HANDLE;
+    std::vector<Figure> list_[kModels][2];
+    struct Batch { uint32_t vertex, vertices, first, count; };
+    std::vector<Batch> batches_;
+    VkDeviceAddress figures_ = 0;
+    float pixel_ = 0.001f;
+    int frame_ = 0;
+};
+}  // namespace units

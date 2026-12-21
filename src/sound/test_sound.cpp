@@ -12,8 +12,18 @@
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <new>
 #include <string>
+#include <thread>
 using namespace sound;
+
+// Counts what the rendering side asks of the heap, which must be nothing.
+static thread_local bool watching = false;
+static std::atomic<int> taken{0};
+[[gnu::noinline]] void* operator new(size_t n) { if (watching) ++taken; if (void* p = std::malloc(n ? n : 1)) return p; throw std::bad_alloc(); }
+[[gnu::noinline]] void* operator new(size_t n, const std::nothrow_t&) noexcept { if (watching) ++taken; return std::malloc(n ? n : 1); }
+[[gnu::noinline]] void operator delete(void* p) noexcept { std::free(p); }
+[[gnu::noinline]] void operator delete(void* p, size_t) noexcept { std::free(p); }
 
 namespace {
 int failures = 0;
@@ -170,6 +180,28 @@ void mixerAlone(const Bank& bank) {
     Measure q = measure(loud);
     check(q.sane && q.peak <= 0.9701, "400 heavy shells at once: peak", q.peak);
     check(m.stats().most <= Mixer::kVoices + Mixer::kSpare, "voices at most", m.stats().most);
+    // The most it can be asked for: every voice sounding.
+    Mixer full(bank);
+    for (int i = 0; i < Mixer::kVoices; ++i) { Play p; p.kind = i % 2 ? kTracks : kEngineHeavy, p.variant = uint8_t(i), p.x = float(i % 16) * 20 - 150, p.y = float(i / 16) * 20; full.loop(uint32_t(i + 1), p); }
+    renderOnly(full, 1);
+    auto t = std::chrono::steady_clock::now();
+    renderOnly(full, 5);
+    double load = seconds(t) / 5 * 100;
+    check(full.stats().voices == Mixer::kVoices && load < 60, "all 256 voices at once take, of one processor", load, "%");
+    // Two threads, as in the game, and an eye on the heap.
+    {
+        Mixer two(bank);
+        std::atomic<bool> stop{false};
+        std::thread hearer([&] { std::vector<float> b(1024); watching = true; while (!stop) two.render(b.data(), 512); watching = false; });
+        for (int i = 0; i < 3000; ++i) {
+            Play p;
+            p.kind = Kind(i % kSounds), p.x = float(i % 700), p.bus = Bus(i % 3), p.after = float(i % 7) * 0.1f;
+            two.play(p), two.listen({float(i), 0, 20, float(i)}), two.loop(uint32_t(i % 9 + 1), p), two.hold(i / 300 % 2), two.volume(Bus(i % 3), 0.5f);
+            if (i % 20 == 0) std::this_thread::sleep_for(std::chrono::microseconds(300));
+        }
+        stop = true, hearer.join();
+        check(taken == 0, "asked of the heap while rendering, on a thread of its own", taken);
+    }
     int refused = 0;
     for (int i = 0; i < 6000; ++i) refused += !m.play(Play{kRifle});
     check(refused > 0 && refused < 6000, "a full ring refuses instead of blocking", refused);
@@ -204,6 +236,21 @@ void bankAlone(const Bank& bank) {
                 if (jump > seam) seam = jump, whose = name(Kind(k));
             } else if (std::fabs(double(s.pcm.back())) / 32768 > start) start = std::fabs(double(s.pcm.back())) / 32768, who = name(Kind(k));
         }
+    }
+    // Rates of fire, from the recordings themselves: how far the envelope must be moved to fit itself.
+    struct Rate { Kind k; size_t v; double rpm; };
+    for (Rate q : {Rate{kMg34, 3, 850}, Rate{kMg13, 3, 600}, Rate{kWz30, 3, 600}, Rate{kWz28, 3, 600}, Rate{kHotchkiss, 3, 450}, Rate{kGun20, 3, 260}}) {
+        const Sound& s = bank.of(q.k)[q.v];
+        std::vector<double> e(s.pcm.size() / 48, 0);            // a value a millisecond: how sharply it rises
+        double low = 0;
+        for (size_t i = 0; i < e.size(); ++i) { double p = 0; for (size_t j = 0; j < 48; ++j) p += std::fabs(double(s.pcm[i * 48 + j])); e[i] = std::max(0.0, p - 1.3 * low), low += (p - low) * 0.4; }
+        double fit[300] = {}, best = 0;
+        for (size_t l = 50; l < 300 && l < e.size(); ++l) { double c = 0; for (size_t i = 0; i + l < e.size(); ++i) c += e[i] * (e[i + l] + 0.5 * (e[i + l - 1] + (i + l + 1 < e.size() ? e[i + l + 1] : 0))); fit[l] = c, best = std::max(best, c); }
+        size_t lag = 50;                                        // two and three rounds fit as well as one: the first good fit, at its top
+        while (lag < 299 && fit[lag] < 0.7 * best) ++lag;
+        while (lag < 299 && fit[lag + 1] > fit[lag]) ++lag;
+        double rpm = 60000.0 / double(std::max<size_t>(1, lag));
+        check(std::fabs(rpm / q.rpm - 1) < 0.05, (std::string("rounds a minute: ") + name(q.k)).c_str(), rpm);
     }
     check(worst < 0.01, (std::string("no constant part; most: ") + which).c_str(), worst);
     check(seam <= 1, (std::string("loops close: step at the seam against the largest inside; most: ") + whose).c_str(), seam);

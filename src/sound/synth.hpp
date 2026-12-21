@@ -70,7 +70,8 @@ inline Buf sway(Rng& r, size_t n, int cycles, float depth) {
     Buf b(n, 0);
     for (int k = 1; k <= cycles; ++k) {
         float a = r.in(0.4f, 1.0f) / std::sqrt(float(cycles)), p = r.u() * kTau;
-        for (size_t i = 0; i < n; ++i) b[i] += a * std::sin(kTau * float(k) * float(i) / float(n) + p);
+        double s = std::sin(double(p)), c = std::cos(double(p)), w = 6.283185307179586 * k / double(n), sw = std::sin(w), cw = std::cos(w);
+        for (size_t i = 0; i < n; ++i) { b[i] += a * float(s); double t = s * cw + c * sw; c = c * cw - s * sw, s = t; }
     }
     for (float& v : b) v = std::exp(depth * v);
     return b;

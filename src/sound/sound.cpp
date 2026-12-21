@@ -4,13 +4,14 @@
 #include "ground.hpp"
 #include <SDL3/SDL.h>
 #include <condition_variable>
-#include <cstdio>
+#include <cstdlib>
+#include <filesystem>
 #include <mutex>
 #include <thread>
 
 namespace {
 sound::Mixer* playing = nullptr;                                // set while there is a device; main thread only
-float volumes[size_t(sound::Bus::Count)] = {1, 1, 0.5f}, overall = 0.8f;
+float volumes[size_t(sound::Bus::Count)] = {1, 1, 0.5f}, overall = 1;
 uint8_t turn = 0;
 }  // namespace
 
@@ -37,7 +38,14 @@ public:
     ~Sound() override { close(); }
     void init(View& v, Game&) override {
         // Only the real game has a window, and only then is the video part of SDL running.
-        if (!SDL_WasInit(SDL_INIT_VIDEO) || !SDL_InitSubSystem(SDL_INIT_AUDIO)) return;
+        if (!SDL_WasInit(SDL_INIT_VIDEO)) return;
+#ifdef __linux__
+        // The sound libraries complain at length on a machine with neither a sound card nor a sound server. Do not ask them.
+        const char *run = std::getenv("XDG_RUNTIME_DIR"), *server = std::getenv("PULSE_SERVER");
+        auto there = [](const std::string& f) { std::error_code e; return std::filesystem::exists(f, e); };
+        if (!SDL_GetHint(SDL_HINT_AUDIO_DRIVER) && !server && !there("/dev/snd") && !(run && (there(std::string(run) + "/pipewire-0") || there(std::string(run) + "/pulse/native")))) return;
+#endif
+        if (!SDL_InitSubSystem(SDL_INIT_AUDIO)) return;
         on_ = true;
         SDL_AudioSpec spec{SDL_AUDIO_F32, 2, sound::kRate};
         stream_ = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, feed, this);

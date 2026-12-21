@@ -66,8 +66,8 @@ Buf machineGun(float rpm, int rounds, bool far, float low, Rng& r) {
     toPeak(b, 1), drive(b, 1.2f);
     return b;
 }
-Buf autocannon(int rounds, bool far, Rng& r) {                  // 2 cm KwK 30: 280 rounds a minute
-    float gap = 60.0f / 280;
+Buf autocannon(int rounds, bool far, Rng& r) {                  // 2 cm KwK 30: 260 rounds a minute
+    float gap = 60.0f / 260;
     Buf b(samples(gap * float(rounds) + (far ? 2.0f : 1.2f)), 0);
     for (int i = 0; i < rounds; ++i) add(b, samples(gap * float(i) * r.in(0.99f, 1.01f)), far ? distant(1.2f, 800, 0.7f, 1.9f, 0.12f, r) : shot(k20mm, 1.5f, r), r.in(0.88f, 1.0f));
     return b;
@@ -221,7 +221,9 @@ Buf thunder(Rng& r) {                                           // batteries ove
 }
 Buf barrage(Rng& r) {
     Buf b(samples(20), 0);
-    for (int k = 0; k < 90; ++k) { float g = r.u(); add(b, samples(r.in(0, 20)), distant(r.in(4, 11), r.in(160, 480), r.in(1.0f, 2.4f), 4, 0.2f, r), 0.2f + 0.8f * g * g, true); }
+    Buf one[24];
+    for (Buf& o : one) o = distant(r.in(4, 11), r.in(160, 480), r.in(1.0f, 2.4f), 4, 0.2f, r);
+    for (int k = 0; k < 90; ++k) { float g = r.u(); add(b, samples(r.in(0, 20)), one[k % 24], 0.2f + 0.8f * g * g, true); }
     return b;
 }
 
@@ -522,7 +524,7 @@ void Bank::make(int threads) {
     many(kRifleFar, 6, [](Rng& r) { return distant(0.6f, r.in(1100, 1700), 0.45f, 1.3f, 0.12f, r); });
     struct Gun { Kind near; float rpm, low; int rounds[4]; };
     // Rounds in a burst: ours, from the "7 to 10" of a German manual for the MG 34 and shorter ones for magazine-fed guns.
-    const Gun guns[] = {{kMg34, 850, 1.0f, {5, 7, 9, 13}}, {kMg13, 600, 1.0f, {3, 4, 6, 8}}, {kWz30, 600, 0.9f, {6, 9, 12, 18}}, {kWz28, 500, 0.95f, {2, 3, 4, 6}}, {kHotchkiss, 450, 0.88f, {4, 6, 8, 10}}};
+    const Gun guns[] = {{kMg34, 850, 1.0f, {5, 7, 9, 13}}, {kMg13, 600, 1.0f, {3, 4, 6, 8}}, {kWz30, 600, 0.9f, {6, 9, 12, 18}}, {kWz28, 600, 0.95f, {2, 3, 4, 6}}, {kHotchkiss, 450, 0.88f, {4, 6, 8, 10}}};
     for (const Gun& g : guns) for (int n : g.rounds) for (bool far : {false, true})
         many(Kind(g.near + far), 1, [=](Rng& r) { return machineGun(g.rpm, n, far, g.low, r); });
     for (int n : {1, 2, 3, 4}) for (bool far : {false, true}) many(far ? kGun20Far : kGun20, 1, [=](Rng& r) { return autocannon(n, far, r); });

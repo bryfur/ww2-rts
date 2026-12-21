@@ -47,6 +47,7 @@ Front fronts[] = {
     {19.10, 49.60, 300, 2 * 1440, 0.5f},                        // Wegierska Gorka
     {19.85, 49.62, 300, 2 * 1440, 0.6f},                        // Jordanow
 };
+constexpr float kLand = 5;                                      // decibels added to everything the land does
 enum : uint32_t { kAmbientId = 0x40000000u, kCellId = 0x20000000u, kWingId = 0x10000000u };
 }  // namespace
 
@@ -355,7 +356,7 @@ void Director::aircraft(const Moment& m, Mixer&) {
 // ---- The land below -------------------------------------------------------------------------------------------
 void Director::ambient(uint32_t id, Kind k, float db, float share) {
     if (share < 0.02f || !bank_.ready() || bank_.of(k).empty()) return;
-    float g = gain(db) * std::min(1.0f, share) / std::max(0.01f, bank_.of(k)[0].rms);
+    float g = gain(db + kLand) * std::min(1.0f, share) / std::max(0.01f, bank_.of(k)[0].rms);
     if (g * bank_.of(k)[0].rms < 0.0003f) return;
     for (int side = 0; side < 2; ++side) {                      // the same loop at two places in it: wide, and never twice alike
         Play p;
@@ -367,7 +368,7 @@ void Director::call(Kind k, float db, float rate, Mixer& mix) {
     if (!chance(rate)) return;
     Play p;
     float away = u();
-    p.kind = k, p.variant = uint8_t(u() * 251), p.bus = Bus::Ambience, p.placed = false, p.x = 2 * u() - 1, p.gain = gain(db - 16 * away), p.rate = 0.94f + 0.12f * u();
+    p.kind = k, p.variant = uint8_t(u() * 251), p.bus = Bus::Ambience, p.placed = false, p.x = 2 * u() - 1, p.gain = gain(db + kLand - 16 * away), p.rate = 0.94f + 0.12f * u();
     mix.play(p);
 }
 void Director::ambience(const Moment& m, Mixer& mix) {
@@ -398,7 +399,7 @@ void Director::ambience(const Moment& m, Mixer& mix) {
     if (g.village > 0.08f && minutes_ >= 0 && m.minutes > minutes_ && fear_ < 0.05f)
         for (double at : {360.0, 720.0, 1080.0}) if (std::fmod(minutes_, 1440.0) < at && std::fmod(m.minutes, 1440.0) >= at) {
             Play p;
-            p.kind = kBell, p.bus = Bus::Ambience, p.placed = false, p.x = 0.6f * u() - 0.3f, p.gain = gain(-32 + k);
+            p.kind = kBell, p.bus = Bus::Ambience, p.placed = false, p.x = 0.6f * u() - 0.3f, p.gain = gain(-32 + kLand + k);
             mix.play(p);
         }
 }

@@ -19,7 +19,7 @@ steel	1944-10	1944-10	1700	kt	LONG_STEEL	high
 steel	1944-11	1944-11	1300	kt	LONG_STEEL	high	
 steel	1944-12	1944-12	1000	kt	LONG_STEEL	high	
 # Ammunition, thousand tonnes
-ammo	1939-09	1939-12	41	kt	LONG_WEAPONS	low	Ours: the tonnage of 1940 scaled by rounds a month for the 10.5 cm and 15 cm howitzers (528 and 135 thousand against 912 and 246)
+ammo	1939-09	1939-12	41	kt	ours	low	The tonnage of 1940 scaled by rounds a month for the 10.5 cm and 15 cm howitzers, 528 and 135 thousand against 912 and 246 (LONG_WEAPONS)
 ammo	1940-01	1940-12	72.083	kt	EICHHOLTZ_S	medium	
 ammo	1941-01	1941-12	45.0	kt	EICHHOLTZ_S	medium	
 ammo	1942-01	1942-12	105.833	kt	EICHHOLTZ_S	medium	
@@ -120,7 +120,7 @@ kind.flak_heavy	1941-04	1941-06	181.67	pieces	LONG_WEAPONS	high
 kind.flak_heavy	1941-07	1941-09	190.67	pieces	LONG_WEAPONS	high	
 kind.flak_heavy	1941-10	1941-12	204.67	pieces	LONG_WEAPONS	high	
 # Lorries pieces
-kind.truck	1939-09	1939-12	4600	pieces	USSBS_MV	low	Ours: between the 8,480 a month of the whole of 1939 and the 5,275 of 1940; civilian output was stopped when the war began
+kind.truck	1939-09	1939-12	4600	pieces	ours	low	Between the 8,480 a month of the whole of 1939 and the 5,275 of 1940; civilian output was stopped when the war began (USSBS_MV)
 kind.truck	1940-01	1940-12	5274.667	pieces	USSBS_MV	high	
 kind.truck	1941-01	1941-12	5200.0	pieces	USSBS_MV	high	
 kind.truck	1942-01	1942-12	6773.25	pieces	USSBS_MV	high	
@@ -155,15 +155,15 @@ kind.dive_bomber	1942-01	1942-12	80.0	pieces	WP_LUFT	medium
 kind.dive_bomber	1943-01	1943-12	139.333	pieces	WP_LUFT	medium	
 kind.dive_bomber	1944-01	1944-12	84.333	pieces	WP_LUFT	medium	
 # U-boats, pieces
-kind.submarine	1939-09	1939-09	2	pieces	SALAVRAKOS	medium	Months given in table 11, from Germany and the Second World War VI. By the year the sources disagree: 1940 has 40 (HARRISON) or 68 (Overy, in SALAVRAKOS table 10), 1941 has 196 or 129
+kind.submarine	1939-09	1939-09	1	pieces	SALAVRAKOS	medium	Months given in table 11, captured boats (printed as +n) left out, from Germany and the Second World War VI. By the year the sources disagree: 1940 has 40 (HARRISON) or 68 (Overy, in SALAVRAKOS table 10), 1941 has 196 or 129
 kind.submarine	1939-11	1939-11	2	pieces	SALAVRAKOS	medium	
 kind.submarine	1940-01	1940-01	2	pieces	SALAVRAKOS	medium	
 kind.submarine	1940-05	1940-05	3	pieces	SALAVRAKOS	medium	
 kind.submarine	1940-06	1940-06	3	pieces	SALAVRAKOS	medium	
-kind.submarine	1940-11	1940-11	9	pieces	SALAVRAKOS	medium	
+kind.submarine	1940-11	1940-11	6	pieces	SALAVRAKOS	medium	
 kind.submarine	1940-12	1940-12	9	pieces	SALAVRAKOS	medium	
 kind.submarine	1941-03	1941-03	11	pieces	SALAVRAKOS	medium	
-kind.submarine	1941-06	1941-06	15	pieces	SALAVRAKOS	medium	
+kind.submarine	1941-06	1941-06	14	pieces	SALAVRAKOS	medium	
 kind.submarine	1941-08	1941-08	19	pieces	SALAVRAKOS	medium	
 kind.submarine	1941-09	1941-09	24	pieces	SALAVRAKOS	medium	
 kind.submarine	1941-12	1941-12	22	pieces	SALAVRAKOS	medium	
@@ -171,14 +171,14 @@ kind.submarine	1942-02	1942-02	16	pieces	SALAVRAKOS	medium
 kind.submarine	1942-04	1942-04	17	pieces	SALAVRAKOS	medium	
 kind.submarine	1942-06	1942-06	21	pieces	SALAVRAKOS	medium	
 kind.submarine	1942-09	1942-09	18	pieces	SALAVRAKOS	medium	
-kind.submarine	1942-11	1942-11	24	pieces	SALAVRAKOS	medium	
+kind.submarine	1942-11	1942-11	23	pieces	SALAVRAKOS	medium	
 kind.submarine	1942-12	1942-12	23	pieces	SALAVRAKOS	medium	
 kind.submarine	1943-01	1943-01	22	pieces	SALAVRAKOS	medium	
 kind.submarine	1943-03	1943-03	27	pieces	SALAVRAKOS	medium	
 kind.submarine	1943-05	1943-05	26	pieces	SALAVRAKOS	medium	
 kind.submarine	1943-06	1943-06	25	pieces	SALAVRAKOS	medium	
 kind.submarine	1943-09	1943-09	21	pieces	SALAVRAKOS	medium	
-kind.submarine	1943-10	1943-10	28	pieces	SALAVRAKOS	medium	
+kind.submarine	1943-10	1943-10	25	pieces	SALAVRAKOS	medium	
 kind.submarine	1943-11	1943-11	25	pieces	SALAVRAKOS	medium	
 kind.submarine	1943-12	1943-12	28	pieces	SALAVRAKOS	medium	
 # Railway, pieces
@@ -262,7 +262,7 @@ stock.ore	1941-12	1941-12	4800	kt	LONG_STEEL	high
 stock.ore	1942-12	1942-12	4600	kt	LONG_STEEL	high	
 stock.ore	1943-12	1943-12	5700	kt	LONG_STEEL	high	
 stock.ore	1944-12	1944-12	2000	kt	LONG_STEEL	high	
-imported.ore	1939-09	1939-12	560	kt	LONG_STEEL	low	Ours, from the port figures; iron content
+imported.ore	1939-09	1939-12	500	kt	ours	low	Iron content: the three named Swedish ports shipped 499 kt a month to all buyers (LONG_STEEL); other ports are left out
 imported.ore	1940-01	1940-12	500.417	kt	LONG_STEEL	high	Iron content
 imported.ore	1941-01	1941-12	443.75	kt	LONG_STEEL	high	
 imported.ore	1942-01	1942-12	417.583	kt	LONG_STEEL	high	
@@ -295,9 +295,9 @@ service.navy	1942-06	1942-06	0.58	million	WP_WEHR	medium
 service.army	1943-06	1943-06	6.55	million	WP_WEHR	medium	
 service.air	1943-06	1943-06	1.7	million	WP_WEHR	medium	
 service.navy	1943-06	1943-06	0.78	million	WP_WEHR	medium	
-service.army	1944-06	1944-06	6.51	million	WP_WEHR	medium	
-service.air	1944-06	1944-06	1.5	million	WP_WEHR	medium	
-service.navy	1944-06	1944-06	0.81	million	WP_WEHR	medium	
+service.army	1944-07	1944-07	7.4	million	SJB60	high	Peak strengths of July 1944: field army 4.4, replacement army 2.5 and Waffen-SS 0.5 counted together. Another series than the years before
+service.air	1944-07	1944-07	2.0	million	SJB60	high	
+service.navy	1944-07	1944-07	0.82	million	SJB60	high	
 # Civilian consumption a head, 1938 = 1000
 comfort	1940-01	1940-12	884	index	OVERY	high	Table 6: old Reich
 comfort	1941-01	1941-12	819	index	OVERY	high	

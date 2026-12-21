@@ -51,7 +51,16 @@ date	key	value	unit	source	note
 1940-06-25	seize.avgas	100000		USSBS_OIL	
 1940-06-25	seize.petrol	120000		USSBS_OIL	
 1940-06-25	seize.diesel	80000		USSBS_OIL	
-1940-08-01	seize.copper	10000		SCHERNER	210,000 t from 1940 to August 1944, with what was collected in Germany; dates ours
+1940-08-15	seize.rubber	9500		ours	Stocks of the west; amount ours: 17,000 t of natural rubber came in in 1940 all told (USSBS_EFF), 4,500 of them across Siberia
+1941-02-15	seize.rubber	12373		EBHS	
+1939-10-15	seize.wagon	40000		ours	From the railways of occupied countries; the numbers are ours
+1939-10-15	seize.loco	1800		ours	
+1940-07-15	seize.wagon	90000		ours	From the railways of occupied countries; the numbers are ours
+1940-07-15	seize.loco	3000		ours	
+1941-08-15	seize.wagon	20000		ours	From the railways of occupied countries; the numbers are ours
+1941-08-15	seize.loco	600		ours	
+# Copper collected inside Germany. What came from occupied countries, about 600,000 t by our reckoning from SCHERNER, is not followed
+1940-08-01	seize.copper	10000		SCHERNER	Church bells, household metal and the like: 210,000 t from 1940 to August 1944; dates ours
 1940-10-01	seize.copper	10000		SCHERNER	
 1940-12-01	seize.copper	15000		SCHERNER	
 1941-04-01	seize.copper	20000		SCHERNER	
@@ -61,14 +70,6 @@ date	key	value	unit	source	note
 1943-03-01	seize.copper	25000		SCHERNER	
 1943-09-01	seize.copper	20000		SCHERNER	
 1944-03-01	seize.copper	20000		SCHERNER	
-1940-08-15	seize.rubber	9500		ours	Stocks of the west; amount ours: 17,000 t of natural rubber came in in 1940 all told (USSBS_EFF), 4,500 of them across Siberia
-1941-02-15	seize.rubber	12373		EBHS	
-1939-10-15	seize.wagon	40000		ours	From the railways of occupied countries; the numbers are ours
-1939-10-15	seize.loco	1800		ours	
-1940-07-15	seize.wagon	90000		ours	From the railways of occupied countries; the numbers are ours
-1940-07-15	seize.loco	3000		ours	
-1941-08-15	seize.wagon	20000		ours	From the railways of occupied countries; the numbers are ours
-1941-08-15	seize.loco	600		ours	
 # Bombing: thousandths of the plants put out of action on that day, fitted to the output figures
 1943-04-01	bomb.steelworks	40		ours	
 1943-06-01	bomb.steelworks	60		ours	
@@ -89,17 +90,17 @@ date	key	value	unit	source	note
 1945-02-01	bomb.refinery	300		USSBS_OIL	
 1944-02-22	bomb.planes	150		USSBS_AIR	
 1944-04-24	bomb.planes	80		USSBS_AIR	
-1944-09-20	bomb.rail	150		ours	
-1944-10-20	bomb.rail	150		ours	
-1944-11-20	bomb.rail	200		ours	
-1944-12-20	bomb.rail	200		ours	
+1944-09-20	bomb.rail	80		ours	
+1944-10-20	bomb.rail	80		ours	
+1944-11-20	bomb.rail	80		ours	
+1944-12-20	bomb.rail	170		ours	
 1945-01-20	bomb.rail	200		ours	
 1945-02-24	bomb.rail	300		ours	
 1945-03-20	bomb.rail	300		ours	
-1944-07-28	bomb.steelworks	100		ours	
-1944-09-15	bomb.steelworks	150		ours	
-1944-10-25	bomb.steelworks	200		ours	
-1944-12-05	bomb.steelworks	200		ours	
+1944-07-28	bomb.steelworks	200		ours	
+1944-09-15	bomb.steelworks	120		ours	
+1944-10-25	bomb.steelworks	130		ours	
+1944-12-05	bomb.steelworks	80		ours	
 1943-03-05	bomb.civil	80		ours	
 1943-07-25	bomb.civil	150		ours	
 1943-11-22	bomb.civil	150		ours	
@@ -113,6 +114,7 @@ date	key	value	unit	source	note
 1944-06-14	bomb.buna	250		USSBS_EFF	
 1944-08-20	bomb.buna	300		USSBS_EFF	
 # What the fronts used and lost. shells, petrol, diesel, avgas: tonnes a day; dead (with missing) and hurt: men a month; trains: wagon loads a day; tanks, planes, guns, trucks: thousandths of what is in service lost a month; part_: how the shells divide
+# Dead and missing: monthly totals for all fronts from SJB60; how they divide between fronts is ours. Shells by front are ours unless a source is named
 1939-09-01	need.east.part_small	180		ours	
 1939-09-01	need.east.part_light	330		ours	
 1939-09-01	need.east.part_heavy	300		ours	
@@ -166,7 +168,7 @@ date	key	value	unit	source	note
 1939-10-01	need.east.planes	0		ours	
 1939-10-01	need.east.guns	0		ours	
 1939-10-01	need.east.trucks	0		ours	
-1939-10-01	need.west.shells	110		SJB60	
+1939-10-01	need.west.shells	110		ours	
 1939-10-01	need.west.petrol	1300		ours	
 1939-10-01	need.west.diesel	800		ours	
 1939-10-01	need.west.avgas	900		ours	
@@ -179,7 +181,7 @@ date	key	value	unit	source	note
 1939-10-01	need.west.trucks	8		ours	
 1940-01-01	need.west.dead	900		SJB60	
 1940-01-01	need.west.trains	1500		ours	
-1940-04-09	need.north.shells	250		SJB60	
+1940-04-09	need.north.shells	250		ours	
 1940-04-09	need.north.petrol	250		ours	
 1940-04-09	need.north.diesel	100		ours	
 1940-04-09	need.north.avgas	700		ours	
@@ -212,7 +214,7 @@ date	key	value	unit	source	note
 1940-06-12	need.north.planes	0		ours	
 1940-06-12	need.north.guns	0		ours	
 1940-06-12	need.north.trucks	0		ours	
-1940-06-26	need.west.shells	90		SJB60	
+1940-06-26	need.west.shells	90		ours	
 1940-06-26	need.west.petrol	1500		ours	
 1940-06-26	need.west.diesel	450		ours	
 1940-06-26	need.west.avgas	2300		ours	
@@ -223,12 +225,12 @@ date	key	value	unit	source	note
 1940-06-26	need.west.planes	60		ours	
 1940-06-26	need.west.guns	2		ours	
 1940-06-26	need.west.trucks	8		ours	
-1940-08-10	need.west.shells	330		SJB60	
+1940-08-10	need.west.shells	330		ours	
 1940-08-10	need.west.avgas	2700		ours	
 1940-08-10	need.west.dead	1700		SJB60	
 1940-08-10	need.west.planes	120		ours	
 1940-08-10	need.west.part_bombs	1500		ours	
-1940-11-01	need.west.shells	300		SJB60	
+1940-11-01	need.west.shells	300		ours	
 1940-11-01	need.west.avgas	1900		ours	
 1940-11-01	need.west.dead	1300		SJB60	
 1940-11-01	need.west.planes	70		ours	
@@ -237,14 +239,14 @@ date	key	value	unit	source	note
 1940-11-01	need.south.diesel	100		ours	
 1941-01-01	need.west.avgas	2400		ours	
 1941-01-01	need.west.dead	1500		SJB60	
-1941-03-01	need.south.shells	60		SJB60	
+1941-03-01	need.south.shells	60		ours	
 1941-03-01	need.south.petrol	700		ours	
 1941-03-01	need.south.diesel	250		ours	
 1941-03-01	need.south.avgas	400		ours	
 1941-03-01	need.south.trains	1500		ours	
 1941-03-01	need.south.dead	400		SJB60	
 1941-03-01	need.south.hurt	800		ours	
-1941-04-06	need.south.shells	500		SJB60	
+1941-04-06	need.south.shells	500		ours	
 1941-04-06	need.south.petrol	1700		ours	
 1941-04-06	need.south.diesel	500		ours	
 1941-04-06	need.south.avgas	1200		ours	
@@ -254,7 +256,7 @@ date	key	value	unit	source	note
 1941-04-06	need.south.planes	60		ours	
 1941-04-06	need.south.trucks	20		ours	
 1941-04-06	need.south.trains	2500		ours	
-1941-06-02	need.south.shells	90		SJB60	
+1941-06-02	need.south.shells	90		ours	
 1941-06-02	need.south.petrol	500		ours	
 1941-06-02	need.south.diesel	300		ours	
 1941-06-02	need.south.avgas	500		ours	
@@ -271,7 +273,7 @@ date	key	value	unit	source	note
 1941-06-01	need.west.avgas	1100		ours	
 1941-06-01	need.west.planes	35		ours	
 1941-06-01	need.west.petrol	900		ours	
-1941-06-22	need.east.shells	1900		SJB60	Dead and missing by month: 22,900, 54,200, 56,300, 47,400, 44,300, 32,500, 49,500 from June to December 1941, all fronts
+1941-06-22	need.east.shells	1900		ours	Dead and missing by month: 22,900, 54,200, 56,300, 47,400, 44,300, 32,500, 49,500 from June to December 1941, all fronts
 1941-06-22	need.east.petrol	6200		ours	
 1941-06-22	need.east.diesel	1900		ours	
 1941-06-22	need.east.avgas	3900		ours	
@@ -298,7 +300,7 @@ date	key	value	unit	source	note
 1941-11-01	need.east.hurt	88000		ours	
 1941-11-01	need.east.petrol	3500		ours	
 1941-11-01	need.east.diesel	1200		ours	
-1941-11-01	need.east.shells	1500		SJB60	
+1941-11-01	need.east.shells	1500		ours	
 1941-11-01	need.east.avgas	1900		ours	
 1941-11-01	need.east.trucks	40		ours	
 1941-12-01	need.east.dead	48000		SJB60	
@@ -307,7 +309,7 @@ date	key	value	unit	source	note
 1941-12-01	need.east.guns	45		ours	
 1941-12-01	need.east.petrol	2900		ours	
 1941-12-01	need.east.avgas	2000		ours	
-1941-12-01	need.east.shells	1400		SJB60	
+1941-12-01	need.east.shells	1400		ours	
 1942-01-01	need.east.shells	1350		SALAVRAKOS	The army used 1,557 t a day in 1942, 2,453 in 1943, 2,941 in 1944 (Germany and the Second World War V/2, p. 692)
 1942-01-01	need.east.petrol	2600		ours	
 1942-01-01	need.east.diesel	1000		ours	
@@ -318,7 +320,7 @@ date	key	value	unit	source	note
 1942-01-01	need.east.guns	45		ours	
 1942-01-01	need.east.trucks	20		ours	
 1942-01-01	need.east.trains	5000		ours	
-1942-05-08	need.east.shells	1550		SJB60	
+1942-05-08	need.east.shells	1550		ours	
 1942-05-08	need.east.petrol	3400		ours	
 1942-05-08	need.east.diesel	1500		ours	
 1942-05-08	need.east.avgas	3000		ours	
@@ -344,13 +346,13 @@ date	key	value	unit	source	note
 1943-02-05	need.east.tanks	130		ours	
 1943-02-05	need.east.guns	40		ours	
 1943-02-05	need.east.trucks	30		ours	
-1943-02-05	need.east.shells	1900		SJB60	
+1943-02-05	need.east.shells	1900		ours	
 1943-04-01	need.east.dead	17000		SJB60	
 1943-04-01	need.east.hurt	45000		ours	
 1943-04-01	need.east.tanks	40		ours	
 1943-04-01	need.east.guns	12		ours	
 1943-04-01	need.east.trucks	10		ours	
-1943-07-05	need.east.shells	2700		SJB60	
+1943-07-05	need.east.shells	2700		ours	
 1943-07-05	need.east.petrol	3200		ours	
 1943-07-05	need.east.diesel	1700		ours	
 1943-07-05	need.east.avgas	3700		ours	
@@ -388,7 +390,7 @@ date	key	value	unit	source	note
 1944-01-01	need.home.shells	2700		ours	
 1944-01-01	need.home.avgas	1800		ours	
 1944-01-01	need.home.planes	80		ours	
-1944-01-01	need.east.shells	2300		SJB60	
+1944-01-01	need.east.shells	2300		ours	
 1944-01-01	need.east.petrol	3100		ours	
 1944-01-01	need.east.diesel	1300		ours	
 1944-01-01	need.east.avgas	2500		ours	
@@ -398,7 +400,7 @@ date	key	value	unit	source	note
 1944-01-01	need.east.planes	60		ours	
 1944-01-01	need.east.guns	50		ours	
 1944-01-01	need.east.trucks	28		ours	
-1944-06-06	need.west.shells	900		SJB60	All fronts: 369,000 dead and missing in July, 471,600 in August
+1944-06-06	need.west.shells	900		ours	All fronts: 369,000 dead and missing in July, 471,600 in August
 1944-06-06	need.west.petrol	1700		ours	
 1944-06-06	need.west.diesel	1100		ours	
 1944-06-06	need.west.avgas	900		ours	
@@ -420,7 +422,7 @@ date	key	value	unit	source	note
 1944-08-01	need.west.tanks	130		ours	
 1944-08-01	need.west.guns	70		ours	
 1944-08-01	need.west.trucks	50		ours	
-1944-09-10	need.west.shells	1300		SJB60	
+1944-09-10	need.west.shells	1300		ours	
 1944-09-10	need.west.petrol	1200		ours	
 1944-09-10	need.west.dead	45000		SJB60	
 1944-09-10	need.west.hurt	45000		ours	

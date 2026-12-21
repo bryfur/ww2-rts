@@ -22,7 +22,7 @@ int dayOf(Date d);                              // days since 1 September 1939
 Date dateOf(int day);
 int monthOf(int day);                           // months since September 1939
 int daysIn(int year, int month);
-bool readDate(std::string_view text, int& day); // YYYY-MM-DD or YYYY-MM
+bool readDate(std::string_view text, int& day); // YYYY-MM-DD or YYYY-MM; nothing else
 
 // ---- Lists ----------------------------------------------------------------------------------------------------
 enum Mat : uint8_t { Coal, Ore, Steel, Copper, Aluminium, Rubber, Explosive, Avgas, Petrol, Diesel, FuelOil, Grain, kMats };     // ore: iron content
@@ -84,6 +84,7 @@ struct Type {                                   // establishment of a division
     std::string id, name;
     int men = 0, horses = 0, weeks = 0;         // weeks of training before it is fit to fight
     bool division = true;                       // false for bodies that are not counted as divisions
+    bool air = false;                           // manned by the air force
     int need[kKinds] = {};
 };
 struct Fact { int month; std::string text, source; };                           // for the monthly report
@@ -135,7 +136,7 @@ struct Policy {
     int64_t disband[16] = {};
     bool half = false;                          // send divisions to the front before training is finished
 };
-bool set(Policy& p, const Data& d, std::string_view key, int64_t value);        // by name, as in choices_history.tsv
+bool set(Policy& p, const Data& d, std::string_view key, int64_t value);        // by name, as in choices_history.tsv; brought into bounds
 std::vector<std::pair<std::string, int64_t>> list(const Policy& p, const Data& d);      // every key set() knows and its value
 
 // ---- Between the economy and the campaign ---------------------------------------------------------------------
@@ -173,12 +174,21 @@ struct Month {                                  // the books of one month, the s
     int64_t begun[kDesigns] = {};               // ships laid down
     int64_t built[kDesigns] = {}, lost[kDesigns] = {}, held[kDesigns] = {};     // held: depots and troops at the end
     int64_t fuel[kFuels][kClaims] = {}, fuelAsked[kFuels][kClaims] = {};
+    int64_t shellsAsked[kShells] = {}, menAsked = 0;
+    int64_t lacking = 0;                        // men the field army is short of its establishment
     int64_t floor[kShops] = {}, capacity[kPlants] = {};
     int64_t men[kPools] = {}, women[kPools] = {}, foreign[kPools] = {};
     int64_t service[kServices] = {}, called = 0, dead = 0, hurt = 0, replaced = 0;
     int32_t limit[kShops][kLimits] = {}, limitPlant[kPlants][kLimits] = {};     // days each limit was the tightest
     int32_t railWant = 0, railDone = 0, ration = 0, comfort = 0;                // thousands of wagon loads; thousandths of normal
-    int32_t divisions = 0, forming = 0;
+    int32_t divisions = 0, forming = 0, waiting = 0;            // waiting: trained, but without the weapons to go
+    // The field army, in thousandths: men against establishment, weapons and vehicles against establishment by value,
+    // shells and fuel against what the fronts asked for, days of training; and all of it as so many full divisions.
+    int32_t manned = 0, armed = 0, supplied = 0, drilled = 0, power = 0;
+    int32_t planes = 0;                         // fighters and bombers with the squadrons, by the fuel they get
+    int32_t machines = 0, stores = 0;           // what industry and the forces need from the civilian shops, thousandths met
+    int64_t hands[2] = {};                      // workers the metal industries need; mines, steel and chemicals
+    int64_t weak = 0;                           // called up too young or too old for the front
     Limit tightest(Shop s) const;
     Limit tightestPlant(Plant p) const;
 };
@@ -186,7 +196,7 @@ struct Formation {
     int16_t type = 0, number = 0;
     enum Stage : uint8_t { Forming, Field, Refit, Gone } stage = Forming;
     int32_t since = 0;                          // day the stage began
-    int32_t trained = 0;                        // days
+    int32_t trained = 0;                        // days; goes on slowly in the field
     int32_t men = 0;
     int64_t have[kKinds] = {};                  // pieces while it is at home, in thousandths
     int32_t quality = 0;
@@ -208,13 +218,14 @@ public:
     void bomb(Shop s, int thousandths);
     void seize(Mat m, int64_t kilograms) { stock_[m] += kilograms, now_.imported[m] += kilograms; }
     void seize(int design, int64_t pieces);
-    // A division comes home to be rebuilt, or is given up. Its men and weapons go back to the depots.
+    // A division comes home to be rebuilt; its men and weapons come with it. One that is destroyed is only struck off the
+    // list: its dead and lost weapons must be in Demand. To break one up at home and keep its men, use Policy::disband.
     void refit(int formation, int strength);     // thousandths of its establishment it still has
     void lose(int formation) { formations_[size_t(formation)].stage = Formation::Gone; }
 
     // To read.
     const std::vector<Month>& months() const { return months_; }                // finished ones
-    const Month& now() const { return now_; }   // the running one, so far
+    Month now() const { Month m = now_; fill(m); return m; }    // the running one, with what there is today
     const std::vector<Formation>& formations() const { return formations_; }
     int64_t stock(Mat m) const { return stock_[m]; }
     int64_t shells(Shell s) const { return shells_[s]; }
@@ -223,6 +234,9 @@ public:
     int64_t trained() const { return ready_; }  // soldiers waiting to be sent out as replacements
     int divisions(int type) const;              // with the field army
     int64_t strength(Service s) const { return service_[s]; }
+    int64_t field() const { return field_; }    // men with the divisions of the field army
+    int64_t establishment(int64_t* kinds = nullptr) const;      // their full number, and their weapons in thousandths of a piece
+    int raised(int type) const { return raised_[type]; }
     int64_t capacity(Plant p) const;            // a month, as it can work today
     int64_t shopFloor(Shop s) const { return floor_[s]; }                       // thousands of RM a month at 1939 productivity
     int64_t moving() const;                     // floor being converted: earning nothing
@@ -230,6 +244,8 @@ public:
     int64_t civilians(int born) const;          // men of that year who could still be called up
     uint64_t hash() const;
     std::vector<std::string> report(const Month& m) const;      // the monthly report in plain words
+    std::vector<uint8_t> save() const;          // everything but Data
+    bool load(const std::vector<uint8_t>& bytes, std::shared_ptr<const Data> d);
 
 private:
     void monthBegins();
@@ -244,6 +260,11 @@ private:
     int64_t issue(Kind k, int64_t want, int64_t* byDesign);     // newest models first, from the depots; returns how much
     int region(int plant) const;                // thousandths of the 1939 plants in regions held and working
     int64_t needFloor() const;                  // workers the shops need
+    int64_t needBase() const;                   // and the mines, steelworks and chemical works
+    int64_t slack() const;                      // thousandths of work lost because life has become too hard
+    int64_t haul() const;                       // thousandths of what lorries and buses at home can still move
+    void fill(Month& m) const;
+    template <class A> void visit(A& a);
 
     static constexpr int kAhead = 24;           // months a building project can be under way
     int32_t day_ = 0;
@@ -269,7 +290,8 @@ private:
     struct Shipment { int32_t day; int16_t front, design; int64_t amount; };
     std::vector<Shipment> shipments_;           // weapons and vehicles on the way
     int64_t repair_[kDesigns][3] = {};          // in the workshops at home, by month
-    int64_t farmWork_ = 1000, homeCoal_ = 1000, civilGoods_ = 1000, civilFuel_ = 500, railFront_ = 0;
+    int64_t homeCoal_ = 1000, civilGoods_ = 1000, civilPetrol_ = 400, civilDiesel_ = 600, machines_ = 1000, stores_ = 1000;
+    int64_t field_ = 0;
     int32_t raised_[16] = {};
     Month now_;
     std::vector<Month> months_;

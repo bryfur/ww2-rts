@@ -1,4 +1,4 @@
-# Models that can be built. price_rm: Reichsmark; steel, aluminium and rubber in kilograms per piece, waste included; copper follows steel (curves.tsv).
+# Models that can be built. source: of the price, unless the note says otherwise; what a note calls ours is ours. price_rm: Reichsmark; steel, aluminium and rubber in kilograms per piece, waste included; copper follows steel (curves.tsv).
 # build_months: from laying down to delivery. learn: pieces after which the extra work of a new model has halved. stock, fielded: pieces on 1 September 1939.
 # Only the Panzer IV's metals are sourced. The others are ours: scaled by weight, with spares, tools and waste.
 id	name	kind	shop	from	price_rm	steel_kg	aluminium_kg	rubber_kg	build_months	learn	stock	fielded	source	note

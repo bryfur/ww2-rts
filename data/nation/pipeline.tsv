@@ -20,4 +20,6 @@ powder	1940-03	4	kt	USSBS_PE	medium
 powder	1940-06	4	kt	USSBS_PE	medium	
 mines	1940-04	400	kt	ours	low	
 steelworks	1940-06	25	kt	ours	low	Linz and Salzgitter
-oremines	1940-04	35	kt	LONG_STEEL	medium	Salzgitter; the old Reich rose from 3.9 to 5.0 Mt
+oremines	1940-01	85	kt	LONG_STEEL	medium	The Reich rose from 4.78 Mt in 1939 to 7.37 in 1940, 1.1 of it by our reckoning from Luxemburg and Lorraine; months ours
+oremines	1940-03	85	kt	LONG_STEEL	medium	
+oremines	1940-06	40	kt	LONG_STEEL	medium	

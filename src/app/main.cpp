@@ -63,6 +63,7 @@ private:
     VkPipelineLayout postLayout_ = VK_NULL_HANDLE;
     VkPipeline post_ = VK_NULL_HANDLE;
     double time_ = 0, goal_ = 5.2e6, cpuMs_ = 0, frameMs_ = 16;
+    double turnHeld_ = 0;                                       // seconds E has been down
     double anchorX_ = 0, anchorY_ = 0;                  // where the pointer was when the zoom began, -1..1
     bool details_ = false;
     static constexpr VkFormat kHdr = VK_FORMAT_B10G11R11_UFLOAT_PACK32, kDepth = VK_FORMAT_D32_SFLOAT;
@@ -177,10 +178,14 @@ void App::move(double dt) {
         cam_.dist = next;
         if (a && cam_.pick(anchorX_, anchorY_, aspect, bx, by)) cam_.x += ax - bx, cam_.y += ay - by;
     }
+    if (game_.sheet) { turnHeld_ = 0; return; }         // the keys belong to the paper
     const bool* keys = SDL_GetKeyboardState(nullptr);
     double fwd = keys[SDL_SCANCODE_W] + keys[SDL_SCANCODE_UP] - keys[SDL_SCANCODE_S] - keys[SDL_SCANCODE_DOWN];
     double side = keys[SDL_SCANCODE_D] + keys[SDL_SCANCODE_RIGHT] - keys[SDL_SCANCODE_A] - keys[SDL_SCANCODE_LEFT];
-    double turn = keys[SDL_SCANCODE_E] - keys[SDL_SCANCODE_Q], lean = keys[SDL_SCANCODE_R] - keys[SDL_SCANCODE_F];
+    double lean = keys[SDL_SCANCODE_R] - keys[SDL_SCANCODE_F];
+    // A tap of E opens the economy's sheet, so it turns the map only once it is held.
+    turnHeld_ = keys[SDL_SCANCODE_E] ? turnHeld_ + dt : 0;
+    double turn = (turnHeld_ > 0.25) - keys[SDL_SCANCODE_Q];
     if (fwd != 0 || side != 0) game_.look.wanted = false;
     double v = cam_.dist * 0.9 * dt * (keys[SDL_SCANCODE_LSHIFT] ? 2.5 : 1), s = std::sin(cam_.yaw), c = std::cos(cam_.yaw);
     cam_.x += (s * fwd + c * side) * v, cam_.y += (c * fwd - s * side) * v;

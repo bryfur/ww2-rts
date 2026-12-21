@@ -83,6 +83,7 @@ public:
     // columns stand off the battle's own position, so pick and mark companies here and not at toMap().
     struct Spot { double x, y; };
     std::vector<Spot> drawn;
+    bool sheet = false;                                         // a paper covers the map: the keys do not move it
     // The theatre layer's claim on the mouse: a division under the pointer, a division selected.
     bool campaignHover = false, campaignSelected = false;
     // Camera distance, metres, over which battalions give way to divisions.

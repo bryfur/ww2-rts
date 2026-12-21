@@ -16,7 +16,7 @@ from shapely import wkb
 from shapely.ops import transform
 from pyproj import Transformer
 import build
-from build import WATER, TREE, SHRUB, GRASS, CROP, BUILT, BARE, WETLAND
+from build import smooth, WATER, TREE, SHRUB, GRASS, CROP, BUILT, BARE, WETLAND
 FWD = Transformer.from_crs(4326, build.PROJ, always_xy=True)
 NODATA = -9999.0
 # Years the database lacks or has wrong. Filling dates: general knowledge, one source each in docs/map.md.
@@ -58,19 +58,6 @@ def burn(geoms, box, n, touched=False):
         ml.CreateFeature(o)
     gdal.RasterizeLayer(ds, [1], ml, burn_values=[1], options=["ALL_TOUCHED=TRUE"] if touched else [])
     return ds.ReadAsArray()[::-1] > 0
-
-
-def noise(x, y, cell, seed):
-    """Smooth noise 0..1 that depends on the place only."""
-    def knot(i, j):
-        h = (i.astype(np.int64) * 0x8da6b343 ^ j.astype(np.int64) * 0xd8163841 ^ seed * 0xcb1ab31f) & 0xffffffff
-        h ^= h >> 15; h = h * 0x2c1b3c6d & 0xffffffff; h ^= h >> 12; h = h * 0x297a2d39 & 0xffffffff
-        return (h ^ h >> 15) / 4294967296.0
-    u, v = x / cell, y / cell
-    i, j = np.floor(u), np.floor(v)
-    u, v = u - i, v - j
-    u, v = u * u * (3 - 2 * u), v * v * (3 - 2 * v)
-    return (knot(i, j) * (1 - u) + knot(i + 1, j) * u) * (1 - v) + (knot(i, j + 1) * (1 - u) + knot(i + 1, j + 1) * u) * v
 
 
 def geodesic(start, mask):
@@ -149,7 +136,7 @@ def drain(job):
     f = f * f * (3 - 2 * f)
     floor = drop * (1 - along) ** 0.9 + np.minimum(1.0, drop * 0.05)
     bed = top - floor * f
-    bed += (noise(X, Y, 900, 5) - 0.5) * np.minimum(1.6, floor * 0.12) * f + (noise(X, Y, 260, 6) - 0.5) * np.minimum(0.8, floor * 0.08) * f
+    bed += (smooth(X, Y, 900, 5) - 0.5) * np.minimum(1.6, floor * 0.12) * f + (smooth(X, Y, 260, 6) - 0.5) * np.minimum(0.8, floor * 0.08) * f
     out = np.full((n, n), NODATA, np.float32)
     out[lake] = nd.gaussian_filter(np.where(lake, bed, h), 1.0)[lake]
     # The dam itself: ground close to it, higher than a valley side would be, comes down.
@@ -164,11 +151,11 @@ def drain(job):
     idx = nd.distance_transform_edt(look == 255, return_distances=False, return_indices=True)
     shoreside = look[tuple(idx)]
     k = np.clip(width / 1500, 0.5, 4)                       # patches as large as the valley allows
-    n1 = np.where(k > 1.4, noise(X, Y, 1300, 7), noise(X, Y, 420, 7))
-    n2 = np.where(k > 1.4, noise(X, Y, 480, 8), noise(X, Y, 150, 8))
+    n1 = np.where(k > 1.4, smooth(X, Y, 1300, 7), smooth(X, Y, 420, 7))
+    n2 = np.where(k > 1.4, smooth(X, Y, 480, 8), smooth(X, Y, 150, 8))
     grow = np.where(f > 0.55 - 0.3 * (n1 - 0.5), GRASS, shoreside)
     grow = np.where((f > 0.5) & (n1 * 0.6 + n2 * 0.4 > 0.63), TREE, grow)
-    grow = np.where((f > 0.7) & (flat > 0.6) & (noise(X, Y, 700, 9) > 0.72), WETLAND, grow)
+    grow = np.where((f > 0.7) & (flat > 0.6) & (smooth(X, Y, 700, 9) > 0.72), WETLAND, grow)
     grow = np.where(grow == 255, GRASS, grow)
     cover = np.where(lake | dam, grow + 1, 0).astype(np.float32)
     d = gdal.GetDriverByName("GTiff").Create(path + ".part", n, n, 2, gdal.GDT_Float32, ["COMPRESS=DEFLATE", "TILED=YES", "PREDICTOR=1"])

@@ -104,7 +104,7 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
     if (!readVectors(vectors, error)) return false;
     auto slash = vectors.rfind('/');
     const std::string dir = slash == std::string::npos ? "" : vectors.substr(0, slash + 1);
-    openNet(dir + "europe.net"), openLand(dir + "europe.land");
+    openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(dir + "forts.tsv");
     return true;
 }
 
@@ -134,6 +134,31 @@ void World::openLand(const std::string& path) {
     std::memcpy(&landSide, b.data() + 8, 4);
     land.resize(size_t(landSide) * landSide * 2);
     if (landSide > 8192 || ZSTD_decompress(land.data(), land.size(), b.data() + 16, b.size() - 16) != land.size()) land.clear(), landSide = 0;
+}
+
+void World::openForts(const std::string& path) {
+    std::ifstream f(path);
+    for (std::string l; std::getline(f, l);) {
+        if (l.empty() || l[0] == '#' || l.starts_with("name\t")) continue;
+        std::vector<std::string> c(1);
+        for (char k : l) if (k == '\t') c.emplace_back(); else c.back() += k;
+        if (c.size() < 8) continue;
+        Fort o;
+        o.name = c[0], o.nation = c[1];
+        o.kind = c[2] == "line" ? Fort::Line : c[2] == "area" ? Fort::Area : Fort::Work;
+        o.width = std::strtof(c[3].c_str(), nullptr), o.strength = std::strtof(c[4].c_str(), nullptr), o.doubt = std::strtof(c[6].c_str(), nullptr);
+        o.state = c[5] == "ready" ? Fort::Ready : c[5] == "partly" ? Fort::Partly : c[5] == "disarmed" ? Fort::Disarmed : Fort::Old;
+        const char* p = c[7].c_str();
+        for (;;) {
+            char* e;
+            double lon = std::strtod(p, &e), lat = std::strtod(e, &e), x, y;
+            if (e == p) break;
+            project(lon, lat, x, y), o.xy.push_back(x), o.xy.push_back(y);
+            p = *e == ';' ? e + 1 : e;
+            if (!*p) break;
+        }
+        if (!o.xy.empty()) forts.push_back(std::move(o));
+    }
 }
 
 Look World::look(double x, double y) const {

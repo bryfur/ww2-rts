@@ -179,5 +179,12 @@ void makeShapes(std::vector<ShapeVertex>& out, ShapeRange (&range)[kThingKinds][
         b.house(30, 10, 11, 16, Wall1, 0.3f, 2, 0, 0, 10), b.house(10, 24, 11, 16, Wall1, 0.3f, 2, 0, -14, -2), b.box(9, -13, 16, -6, -1.5f, 21, Stone, false), b.spire(12.5f, -9.5f, 5.4f, 21, 28, 4);
         if (near) b.box(-10, -15, 9, -13.6f, -1.5f, 5, Stone, true), b.spire(-19, 15, 4.5f, 16, 24, 6);
     };
+    auto bunker = [&] {
+        b.box(-5, -3.6f, 5, 4, -2, 2.4f, Stone, false), b.face({{-5.6f, -4.2f, 2.4f}, {5.6f, -4.2f, 2.4f}, {5.6f, 4.6f, 2.4f}, {-5.6f, 4.6f, 2.4f}}, Stone, {0, 0, 0}, false), b.box(-5.6f, -4.2f, 5.6f, 4.6f, 2.0f, 2.9f, Stone, false);
+        b.face({{-5.6f, -4.2f, 2.9f}, {5.6f, -4.2f, 2.9f}, {5.6f, 4.6f, 2.9f}, {-5.6f, 4.6f, 2.9f}}, Stone, {0, 0, 0}, false);
+        for (float x : {-2.6f, 2.6f}) b.face({{x - 0.9f, -3.66f, 0.9f}, {x + 0.9f, -3.66f, 0.9f}, {x + 0.9f, -3.66f, 1.4f}, {x - 0.9f, -3.66f, 1.4f}}, Dark, {0, 0, 1});
+        b.spire(3.2f, 1.6f, 0.9f, 2.9f, 3.9f, 6);
+    };
+    shape(Bunker, bunker, bunker);
     shape(Castle, [&] { castle(true); }, [&] { castle(false); });
 }

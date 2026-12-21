@@ -79,11 +79,16 @@ def sources(src, kind, step, box):
     return out
 
 
+SAME = ["XSCALE=1", "YSCALE=1"]
+
+
 def warp(files, box, n, how, typ, nodata):
     if not files:
         return None
-    ds = gdal.Warp("", files, format="MEM", dstSRS=WKT, outputBounds=box, width=n, height=n, resampleAlg=how,
-                   outputType=typ, dstNodata=nodata, multithread=False, errorThreshold=0)       # exact, or blocks disagree along their edges
+    # The projection exact, and the filter's width fixed: GDAL would choose both from each block's own window, and
+    # neighbouring blocks would disagree along their edge.
+    ds = gdal.Warp("", files, format="MEM", dstSRS=WKT, outputBounds=box, width=n, height=n, resampleAlg=how, outputType=typ,
+                   dstNodata=nodata, multithread=False, errorThreshold=0, warpOptions=SAME)
     return ds.ReadAsArray()[::-1].copy()          # row 0 is the south edge
 
 
@@ -144,7 +149,7 @@ def history(a, c, box, tally):
     for x, y in villages[(villages[:, 0] > box[0]) & (villages[:, 0] < box[2]) & (villages[:, 1] > box[1]) & (villages[:, 1] < box[3])]:
         w, d = window(x, y, 260)
         core[w] |= d < 260
-    peat = polygons(a.src + "/history/peat_europe.zip", box, m)
+    peat = warp([a.hist + "/peat.tif"], box, m, "near", gdal.GDT_Byte, 255) == 1
     east = Transformer.from_crs(PROJ, 4326, always_xy=True).transform(*np.meshgrid(X[::8], Y[::8]))
     east = np.repeat(np.repeat((east[0] > 21) & (east[1] > 49.5) & (east[1] < 61), 8, 0), 8, 1)[:m, :m]
     peat = np.where(peat, np.where(east, 2, 1), 0).astype(np.uint8)
@@ -173,34 +178,17 @@ def history(a, c, box, tally):
     return c
 
 
-def polygons(zipped, box, n):
-    """Mask of the polygons of the shapefile in a zip that lie in the box."""
-    import zipfile
-    name = next(f for f in zipfile.ZipFile(zipped).namelist() if f.endswith(".shp"))
-    v = ogr.Open(f"/vsizip/{zipped}/{name}")
-    lay = v.GetLayer()
-    ds = gdal.GetDriverByName("MEM").Create("", n, n, 1, gdal.GDT_Byte)
-    r = (box[2] - box[0]) / n
-    ds.SetGeoTransform((box[0], r, 0, box[3], 0, -r))
-    ds.SetProjection(WKT)
-    srs = lay.GetSpatialRef()
-    srs.SetAxisMappingStrategy(0)
-    out = ds.GetSpatialRef()
-    out.SetAxisMappingStrategy(0)
-    x, y = Transformer.from_crs(PROJ, CRS.from_wkt(srs.ExportToWkt()), always_xy=True).transform(
-        *[g.ravel() for g in np.meshgrid(np.linspace(box[0], box[2], 9), np.linspace(box[1], box[3], 9))])
-    lay.SetSpatialFilterRect(min(x), min(y), max(x), max(y))
-    tr = osr.CoordinateTransformation(srs, out)
-    mem = ogr.GetDriverByName("MEM").CreateDataSource("m")
-    ml = mem.CreateLayer("m", out, ogr.wkbUnknown)
-    for ft in lay:
-        g = ft.GetGeometryRef().Clone()
-        g.Transform(tr)
-        o = ogr.Feature(ml.GetLayerDefn())
-        o.SetGeometry(g)
-        ml.CreateFeature(o)
-    gdal.RasterizeLayer(ds, [1], ml, burn_values=[1])
-    return ds.ReadAsArray()[::-1] > 0
+def smooth(x, y, cell, seed):
+    """Smooth noise 0..1 that depends on the place only."""
+    def knot(i, j):
+        h = (i * 0x8da6b343 ^ j * 0xd8163841 ^ seed * 0xcb1ab31f) & 0xffffffff
+        h ^= h >> 15; h = h * 0x2c1b3c6d & 0xffffffff; h ^= h >> 12; h = h * 0x297a2d39 & 0xffffffff
+        return ((h ^ h >> 15) / 4294967296.0).astype(np.float32)
+    u, v = x / cell, y / cell
+    i, j = np.floor(u).astype(np.int64), np.floor(v).astype(np.int64)
+    u, v = (u - i).astype(np.float32), (v - j).astype(np.float32)
+    u, v = u * u * (3 - 2 * u), v * v * (3 - 2 * v)
+    return (knot(i, j) * (1 - u) + knot(i + 1, j) * u) * (1 - v) + (knot(i, j + 1) * (1 - u) + knot(i + 1, j + 1) * u) * v
 
 
 def drained(a, hbox, hn, cbox, cn):
@@ -216,11 +204,21 @@ def drained(a, hbox, hn, cbox, cn):
         def band(k, box, n, how, typ, nodata):
             v = gdal.Translate("", f, format="VRT", bandList=[k])
             return gdal.Warp("", v, format="MEM", dstSRS=WKT, outputBounds=box, width=n, height=n, resampleAlg=how, outputType=typ, dstNodata=nodata,
-                             multithread=False, errorThreshold=0).ReadAsArray()[::-1]
+                             multithread=False, errorThreshold=0, warpOptions=SAME).ReadAsArray()[::-1]
         g = band(1, hbox, hn, "bilinear", gdal.GDT_Float32, -9999)
         h = np.where(g > -9000, g, h)
-        g = band(2, cbox, cn, "near", gdal.GDT_Byte, 0)
-        c = np.where(g > 0, g, c)
+        g = band(2, cbox, cn, "near", gdal.GDT_Byte, 255)
+        c = np.where((g > 0) & (g < 255), g, c)
+    # The patches were drawn on coarser cells: shift them about a little so their steps do not show.
+    ys, xs = np.nonzero(c)
+    if len(ys):
+        r = (cbox[2] - cbox[0]) / cn
+        w = np.s_[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+        J, I = np.mgrid[w]
+        X, Y = cbox[0] + (I + 0.5) * r, cbox[1] + (J + 0.5) * r
+        wave = lambda s: (smooth(X, Y, 150, s) - 0.5) * 9 + (smooth(X, Y, 50, s + 1) - 0.5) * 4
+        moved = c[np.clip(J + np.rint(wave(11)).astype(int), 0, cn - 1), np.clip(I + np.rint(wave(13)).astype(int), 0, cn - 1)]
+        c[w] = np.where((c[w] > 0) & (moved > 0), moved, c[w])
     return h, c
 
 
@@ -322,7 +320,8 @@ def block(a, bx, by):
             bed, grow = drained(a, hbox, hn, cbox, cn)
             if bed is not None:
                 h = np.where(bed > -9000, bed, h)
-                c = np.where(grow > 0, grow - 1, c).astype(np.uint8)
+                left = (c == WATER) & (grow == 0) & nd.binary_dilation(grow > 0, iterations=3)       # a rim of water where the outlines differ
+                c = np.where(grow > 0, grow - 1, np.where(left, GRASS, c)).astype(np.uint8)
         water = corner_mean(c == WATER)
         h[(water > 0.5) & (np.abs(h) < 1.5)] = 0                       # the sea is flat and at zero
         h[(water < 0.5) & (np.abs(h) < 0.3)] = 0.3                     # and the shore stands above it

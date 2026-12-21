@@ -20,7 +20,7 @@ constexpr int kLineInside = 4;          // ... to this many inside it
 
 enum LineKind : uint8_t { Border, River, Rail, Road, Coast, kLineKinds, Erased = kLineKinds };    // Erased: a road built later, whose trace is wiped off the land
 enum ThingKind : uint8_t { Spruce, Pine, Broadleaf, Birch, Poplar, Olive, Bush, Wall,
-                           Cottage, Barn, TownHouse, Tenement, Church, EastChurch, Factory, Windmill, Castle, kThingKinds };
+                           Cottage, Barn, TownHouse, Tenement, Church, EastChurch, Factory, Windmill, Castle, Bunker, kThingKinds };
 constexpr size_t kThingMost = 26000;    // per tile
 
 struct Thing {                          // 12 bytes, read as is by the vertex shader
@@ -42,6 +42,17 @@ struct Tile {
 
 struct Country { uint8_t id, r, g, b; float x, y, reach; std::string name; };
 struct Place { float x, y; uint32_t people; uint8_t rank, capital, owner; std::string name; };
+
+// Fortifications of 1939 (data/map/forts.tsv, read from forts.tsv next to europe.vec).
+struct Fort {
+    enum Kind : uint8_t { Line, Area, Work } kind = Line;
+    enum State : uint8_t { Ready, Partly, Disarmed, Old } state = Ready;
+    std::string name, nation;
+    float width = 1;                    // depth of a line, or radius of an area, km
+    float strength = 0;                 // concrete works to the kilometre of line, or in the area
+    float doubt = 1;                    // how far the position may be out, km
+    std::vector<double> xy;             // map metres
+};
 
 class World {
 public:
@@ -70,6 +81,7 @@ public:
     std::vector<Place> places;                  // most important first
     std::vector<uint8_t> owner;                 // country id per kilometre
     uint32_t ownerSide = 0;
+    std::vector<Fort> forts;
     std::vector<uint8_t> land;                  // two layers, Look::bits then Look::conifer
     uint32_t landSide = 0;
 
@@ -94,6 +106,7 @@ private:
     bool readVectors(const std::string& path, std::string& error);
     void openNet(const std::string& path);
     void openLand(const std::string& path);
+    void openForts(const std::string& path);
     std::shared_ptr<const Chunk> chunk(int level, int64_t x, int64_t y) const;     // never null
     template <class F> void chunks(double x0, double y0, double x1, double y1, F f) const;
 

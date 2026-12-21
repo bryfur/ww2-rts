@@ -49,9 +49,10 @@ void main() {
         }
         if (kind == CHURCH) wall = (tint & 1u) != 0u ? vec3(.80,.77,.70) : style == 0 ? vec3(.52,.30,.24) : vec3(.62,.58,.50);
         if (kind == EASTCHURCH) { wall = vec3(.84,.82,.76); roof = (tint & 4u) != 0u ? vec3(.24,.38,.32) : (tint & 8u) != 0u ? vec3(.25,.33,.46) : vec3(.36,.37,.38); }
+        if (kind == 17) wall = vec3(.46,.46,.41);                      // bunkers
         if (kind == FACTORY) wall = (tint & 1u) != 0u ? vec3(.50,.29,.23) : vec3(.56,.40,.31);
         int m = int(v.c.x + 0.5);
-        vec3 col = m == 2 ? roof : m == 3 ? vec3(.36,.27,.23) : m == 4 ? mix(vec3(.36,.31,.26), vec3(.48,.42,.34), k) : m == 6 && kind != CHURCH ? vec3(.56,.54,.49) : wall;
+        vec3 col = m == 2 ? roof : m == 3 ? vec3(.36,.27,.23) : m == 4 ? mix(vec3(.36,.31,.26), vec3(.48,.42,.34), k) : m == 6 && kind != CHURCH && kind != 17 ? vec3(.56,.54,.49) : wall;
         vColour = col * (0.88 + 0.24 * float(tint >> 4) / 15.0);
         vWall = vec3(v.c.x, v.c.yz * scale);
     } else {

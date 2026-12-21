@@ -128,21 +128,21 @@ void history(uint8_t* c, int n, double x0, double y0, double r, int q, const uin
             const size_t e = size_t(std::clamp(int(float(y) / q + (n4 - 0.5f) * 2.4f), 0, m - 1)) * m + size_t(std::clamp(int(float(x) / q + (n3 - 0.5f) * 1.6f + (n1 - 0.5f) * 1.6f), 0, m - 1));
             const float t = float(town[k]) / 64 + 0.22f * (n4 - 0.5f);
             const uint8_t was = v;
-            const bool suburb = t > 0.95f && t < 3.7f && wide[k] > 0.16f && !core[e] && float(built[e]) < 30 + 90 * (t - 0.95f);
+            const bool suburb = t > 0.95f && t < 3.7f && wide[e] > 0.16f && !core[e] && float(built[e]) < 30 + 90 * (t - 0.95f);
             if (v == Built) {
                 bool stays = !suburb;
                 if (!suburb && !core[e] && t > 1.05f && built[e] < 4 && n3 > 0.62f) stays = false;       // some of the scattered houses are new
                 if (!stays) v = back[e];
-            } else if (suburb && (v == Tree || v == Grass || v == Shrub || v == Bare) && wide[k] > 0.2f && n4 > 0.16f) v = back[e];         // gardens and parks between them
+            } else if (suburb && (v == Tree || v == Grass || v == Shrub || v == Bare) && wide[e] > 0.2f && n4 > 0.16f) v = back[e];         // gardens and parks between them
             if (v != Built) {
                 const uint8_t a = then[w], b = now[w];
-                const bool loose = woods[k] < 0.72f && n1 * 0.55f + n4 * 0.45f < float(cleared[k]) / 100;            // strips and patches overgrown since
+                const bool loose = woods[e] < 0.72f && n1 * 0.55f + n4 * 0.45f < float(cleared[e]) / 100;            // strips and patches overgrown since
                 // The history has the right amount in roughly the right place. Unbroken forest is the least likely to be new.
-                const bool grown = b == 4 && n4 > 0.13f && !keep[k] && (woods[k] < 0.86f || smooth(px / 2600, py / 2600, 75) < 0.36f);
+                const bool grown = b == 4 && n4 > 0.13f && !keep[k] && (woods[e] < 0.86f || smooth(px / 2600, py / 2600, 75) < 0.36f);
                 if (v == Tree && a == 2 && ((loose && !keep[k]) || grown)) v = Crop;
                 else if (v == Tree && (a == 3 || a == 5) && (grown || (loose && !keep[k] && n3 > 0.55f))) v = a == 3 ? Grass : Shrub;
                 else if ((v == Crop || v == Grass || v == Shrub) && a == 4 && b != 4 && b && !keep[k] && n4 > 0.13f) v = Tree;
-                else if ((v == Grass || v == Shrub) && a == 2 && ((b != 2 && b) || loose) && meadow[k] < 0.62f && n4 > 0.25f) v = Crop;
+                else if ((v == Grass || v == Shrub) && a == 2 && ((b != 2 && b) || loose) && meadow[e] < 0.62f && n4 > 0.25f) v = Crop;
                 if (peat[w] && v == Crop) v = Grass;
                 if (peat[w] == 2 && v == Grass && n4 * 0.6f + n1 * 0.4f > 0.38f) v = Wetland;
             }

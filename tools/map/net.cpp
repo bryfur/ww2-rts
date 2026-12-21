@@ -20,6 +20,7 @@
 #include <cmath>
 #include <fstream>
 #include <functional>
+#include <mutex>
 #include <numeric>
 #include <queue>
 #include <sstream>
@@ -399,21 +400,32 @@ void places(const std::string& dir, const char* towns) {
     say("%zu places and landmarks, %zu matched with people in 1939", spots.size(), matched);
 }
 
+// Places by square. Large towns have a list of their own, so that looking far for them does not mean every hamlet.
 struct SpotGrid {
-    std::unordered_map<uint64_t, std::vector<uint32_t>> cells;
-    static constexpr double S = 2500;
+    static constexpr double S = 2500, FAR = 1500;               // square; towns reaching further than FAR are kept apart
+    std::unordered_map<uint64_t, std::vector<uint32_t>> small, large;
     static uint64_t key(int x, int y) { return uint64_t(uint32_t(x)) << 32 | uint32_t(y); }
-    SpotGrid() { for (uint32_t i = 0; i < spots.size(); ++i) if (spots[i].cls <= osm::Hamlet) cells[key(int(std::floor(spots[i].x / S)), int(std::floor(spots[i].y / S)))].push_back(i); }
-    template <class F> void near(double x, double y, double r, F f) const {
-        for (int j = int(std::floor((y - r) / S)); j <= int(std::floor((y + r) / S)); ++j) for (int i = int(std::floor((x - r) / S)); i <= int(std::floor((x + r) / S)); ++i)
-            if (auto it = cells.find(key(i, j)); it != cells.end()) for (uint32_t k : it->second) f(spots[k]);
+    SpotGrid() {
+        for (uint32_t i = 0; i < spots.size(); ++i) {
+            const Spot& s = spots[i];
+            if (s.cls > osm::Hamlet) continue;
+            if (s.r <= FAR) { small[key(int(std::floor(s.x / S)), int(std::floor(s.y / S)))].push_back(i); continue; }
+            const int n = int(2 * s.r / S) + 1, cx = int(std::floor(s.x / S)), cy = int(std::floor(s.y / S));      // in every square within twice its reach
+            for (int y = -n; y <= n; ++y) for (int x = -n; x <= n; ++x) large[key(cx + x, cy + y)].push_back(i);
+        }
+    }
+    // Every place the point may be inside of, to at least 1.6 times its reach.
+    template <class F> void near(double x, double y, F f) const {
+        const int i = int(std::floor(x / S)), j = int(std::floor(y / S));
+        for (int b = -1; b <= 1; ++b) for (int a = -1; a <= 1; ++a) if (auto it = small.find(key(i + a, j + b)); it != small.end()) for (uint32_t k : it->second) f(spots[k]);
+        if (auto it = large.find(key(i, j)); it != large.end()) for (uint32_t k : it->second) f(spots[k]);
     }
 };
 std::unique_ptr<SpotGrid> spotGrid;
 // How far inside a place of 1939: below 1 inside, above outside.
 double inPlace(double x, double y) {
     double best = 99;
-    spotGrid->near(x, y, 12000, [&](const Spot& s) { best = std::min(best, std::hypot(x - s.x, y - s.y) / s.r); });
+    spotGrid->near(x, y, [&](const Spot& s) { best = std::min(best, std::hypot(x - s.x, y - s.y) / s.r); });
     return best;
 }
 
@@ -776,7 +788,36 @@ void sweep() {
 
 // ---- Writing.
 using map::Line;
-std::vector<Line> lines;
+// All lines, packed: there are some 60 million.
+class Lines {
+    struct Head { uint64_t xy, z; uint32_t n; float width, start; uint8_t kind, cls, surface, flags, town, high; };
+    std::vector<Head> heads;
+    std::vector<int32_t> xy;                                    // decimetres
+    std::vector<float> z;
+public:
+    size_t size() const { return heads.size(); }
+    size_t points(size_t i) const { return heads[i].n; }
+    uint8_t kind(size_t i) const { return heads[i].kind; }
+    uint8_t cls(size_t i) const { return heads[i].cls; }
+    float width(size_t i) const { return heads[i].width; }
+    double x(size_t i, size_t k) const { return xy[heads[i].xy + 2 * k] / 10.0; }
+    double y(size_t i, size_t k) const { return xy[heads[i].xy + 2 * k + 1] / 10.0; }
+    void add(const Line& l) {
+        heads.push_back({xy.size(), z.size(), uint32_t(l.size()), l.width, l.start, l.kind, l.cls, l.surface, l.flags, l.town, !l.z.empty()});
+        for (double v : l.xy) xy.push_back(int32_t(std::lround(v * 10)));
+        z.insert(z.end(), l.z.begin(), l.z.end());
+    }
+    Line operator[](size_t i) const {
+        const Head& h = heads[i];
+        Line l;
+        l.kind = h.kind, l.cls = h.cls, l.surface = h.surface, l.flags = h.flags, l.town = h.town, l.width = h.width, l.start = h.start, l.id = uint32_t(i);
+        l.xy.resize(size_t(h.n) * 2);
+        for (size_t k = 0; k < l.xy.size(); ++k) l.xy[k] = xy[h.xy + k] / 10.0;
+        if (h.high) l.z.assign(z.begin() + ptrdiff_t(h.z), z.begin() + ptrdiff_t(h.z + h.n));
+        return l;
+    }
+};
+Lines lines;
 std::vector<Vec> railBridges, railTunnels;                      // middles of rail bridges and tunnels, for crossings
 
 void thin(Line& l, double tol) {
@@ -823,7 +864,7 @@ map::Surface surfaceOf(uint8_t r, map::RoadClass c, uint32_t flags, bool town) {
 // What kind of place a point lay in: see Line::town.
 uint8_t townAt(double x, double y) {
     int best = 0;
-    spotGrid->near(x, y, 12000, [&](const Spot& s) {
+    spotGrid->near(x, y, [&](const Spot& s) {
         const double d = std::hypot(x - s.x, y - s.y) / s.r, p = s.people;
         int t = p >= 100000 ? (d < 0.45 ? 5 : d < 1 ? 4 : d < 1.3 ? 3 : 0) : p >= 20000 ? (d < 0.35 ? 4 : d < 1 ? 3 : 0) : p >= 5000 ? (d < 0.5 ? 3 : d < 1.1 ? 2 : 0)
               : p >= 1200 ? (d < 0.4 ? 2 : d < 1.2 ? 1 : 0) : d < 1.6 ? 1 : 0;
@@ -837,10 +878,10 @@ void laterRoads() {
     size_t n0 = lines.size();
     auto add = [&](uint32_t w, uint32_t from, uint32_t to, float width) {
         Line l;
-        l.kind = map::Erased, l.width = width, l.id = uint32_t(lines.size());
+        l.kind = map::Erased, l.width = width;
         for (uint32_t i = from; i <= to; ++i) { Pt p = P(w, i); l.xy.push_back(p.x / 10.0), l.xy.push_back(p.y / 10.0); }
         thin(l, 4);
-        if (l.size() > 1) lines.push_back(std::move(l));
+        if (l.size() > 1) lines.add(l);
     };
     for (uint32_t w = 0; w < ways.size(); ++w) if (ways[w].kind == osm::Way && ways[w].cls == osm::Motorway && ways[w].n > 1) add(w, 0, ways[w].n - 1, ways[w].flags & osm::Link ? 12 : 18);
     for (size_t e = 0; e < edges.size(); ++e) if (off[e] && edges[e].way != kJoin && ways[edges[e].way].cls <= osm::Secondary) add(edges[e].way, edges[e].from, edges[e].to, ways[edges[e].way].hint & (Dual | ByName) ? 24 : 10);
@@ -905,7 +946,7 @@ void railBeds() {
         thin(l, 3);
         l.kind = map::Rail, l.width = l.flags & map::kNarrow ? 1.0f : 1.4f;
     });
-    for (auto& l : whole) l.id = uint32_t(lines.size()), lines.push_back(l);
+    for (auto& l : whole) lines.add(l);
     say("%zu railway lines given a bed", whole.size());
 }
 
@@ -918,13 +959,21 @@ void roads(const char* motorways) {
     size_t n0 = lines.size();
     double km[int(RoadClass::Count)] = {};
     static const RoadClass to[] = {RoadClass::Highway, RoadClass::Main, RoadClass::Main, RoadClass::Secondary, RoadClass::Secondary, RoadClass::Minor, RoadClass::Street, RoadClass::Track};
-    for (size_t e = 0; e < edges.size();) {
+    // In parallel, by runs of edges that start with a new way.
+    std::vector<size_t> cuts{0};
+    for (size_t e = 1; e < edges.size(); ++e) if (e - cuts.back() >= 20000 && edges[e].way != edges[e - 1].way) cuts.push_back(e);
+    cuts.push_back(edges.size());
+    std::vector<std::vector<Line>> made(cuts.size());
+    std::mutex sum;
+    parallel(cuts.size() - 1, 1, [&](size_t part, int) {
+    double here[int(RoadClass::Count)] = {};
+    for (size_t e = cuts[part]; e < cuts[part + 1];) {
         if (off[e] || edges[e].way == kJoin) { ++e; continue; }
         const W& w = ways[edges[e].way];
         size_t f = e + 1;
-        while (f < edges.size() && edges[f].way == edges[e].way && !off[f] && cls[f] == cls[e] && quiet[f] == quiet[e]) ++f;
+        while (f < cuts[part + 1] && edges[f].way == edges[e].way && !off[f] && cls[f] == cls[e] && quiet[f] == quiet[e]) ++f;
         Line l;
-        l.kind = map::Road, l.id = uint32_t(lines.size());
+        l.kind = map::Road;
         for (uint32_t i = edges[e].from; i <= edges[f - 1].to; ++i) { Pt p = P(edges[e].way, i); double x = p.x / 10.0, y = p.y / 10.0; if (!l.size() || l.xy[l.xy.size() - 2] != x || l.xy.back() != y) l.xy.push_back(x), l.xy.push_back(y); }
         double len = 0;
         for (size_t k = e; k < f; ++k) len += edges[k].len;
@@ -951,18 +1000,22 @@ void roads(const char* motorways) {
         if (reg == South) odds /= 2;
         if (in >= 1 && (h < odds || w.flags & osm::TreeLined)) l.flags |= map::kAvenue;
         thin(l, c == RoadClass::Track ? 3 : 1.5);
-        km[int(c)] += len / 1000;
-        lines.push_back(std::move(l));
+        here[int(c)] += len / 1000;
+        made[part].push_back(std::move(l));
     }
+    std::lock_guard lock(sum);
+    for (int i = 0; i < int(RoadClass::Count); ++i) km[i] += here[i];
+    });
+    for (auto& m : made) { for (auto& l : m) lines.add(l); m = {}; }
     // The motorways of 1939, already merged into one line each (tools/map/motorways.py).
     std::ifstream f(motorways);
     for (std::string s; std::getline(f, s);) {
         std::istringstream in(s);
         Line l;
-        l.kind = map::Road, l.cls = uint8_t(RoadClass::Highway), l.surface = uint8_t(map::Surface::Concrete), l.width = 24, l.id = uint32_t(lines.size());
+        l.kind = map::Road, l.cls = uint8_t(RoadClass::Highway), l.surface = uint8_t(map::Surface::Concrete), l.width = 24;
         double lon, lat, x, y, px = 0, py = 0;
         while (in >> lon >> lat) { map::project(lon, lat, x, y); if (l.size()) km[0] += std::hypot(x - px, y - py) / 1000; l.xy.push_back(x), l.xy.push_back(y), px = x, py = y; }
-        if (l.size() > 1) thin(l, 2), lines.push_back(std::move(l));
+        if (l.size() > 1) thin(l, 2), lines.add(l);
     }
     const char* names[] = {"motorway", "main", "secondary", "minor", "street", "track"};
     say("%zu road lines", lines.size() - n0);
@@ -991,8 +1044,11 @@ void rivers() {
     }
     size_t n0 = lines.size();
     double wide = 0, km = 0;
-    std::vector<Line> got(edges.size());
-    parallel(edges.size(), 512, [&](size_t i, int) {
+    const size_t batch = 1 << 20;
+    for (size_t b = 0; b < edges.size(); b += batch) {
+    std::vector<Line> got(std::min(batch, edges.size() - b));
+    parallel(got.size(), 512, [&](size_t j, int) {
+        const size_t i = b + j;
         const Edge& e = edges[i];
         const W& w = ways[e.way];
         Line l;
@@ -1005,23 +1061,24 @@ void rivers() {
         double width = w.width ? w.width / 10.0 : guess;
         if (guess > 14 || w.cls != osm::Stream) {
             // Where the land cover sees the water, measure across it.
-            std::vector<double> got;
+            std::vector<double> seen;
             for (size_t k = 0; k + 1 < l.size(); k += std::max<size_t>(1, l.size() / 12)) {
                 double x = (l.xy[2 * k] + l.xy[2 * k + 2]) / 2, y = (l.xy[2 * k + 1] + l.xy[2 * k + 3]) / 2, dx = l.xy[2 * k + 2] - l.xy[2 * k], dy = l.xy[2 * k + 3] - l.xy[2 * k + 1], m = std::hypot(dx, dy) + 1e-9;
-                if (world.cover(x, y) != map::Water) { got.push_back(0); continue; }
+                if (world.cover(x, y) != map::Water) { seen.push_back(0); continue; }
                 double s[2];
                 for (int side : {0, 1}) { double q = 8; for (; q < 800 && world.cover(x - dy / m * q * (side ? 1 : -1), y + dx / m * q * (side ? 1 : -1)) == map::Water; q += 8); s[side] = q; }
-                got.push_back(2 * std::min(s[0], s[1]));        // the line may run off centre: what surely is water
+                seen.push_back(2 * std::min(s[0], s[1]));        // the line may run off centre: what surely is water
             }
-            if (!got.empty()) { std::nth_element(got.begin(), got.begin() + ptrdiff_t(got.size() / 2), got.end()); double m = got[got.size() / 2]; if (m > 16) width = std::clamp(m, 14.0, 1200.0); else if (guess < 70) width = std::min(width, 22.0); }     // a great river that the cover does not show ran where a reservoir was
+            if (!seen.empty()) { std::nth_element(seen.begin(), seen.begin() + ptrdiff_t(seen.size() / 2), seen.end()); double m = seen[seen.size() / 2]; if (m > 16) width = std::clamp(m, 14.0, 1200.0); else if (guess < 70) width = std::min(width, 22.0); }     // a great river that the cover does not show ran where a reservoir was
         }
         l.width = float(std::max(1.0, width));
         if (w.flags & osm::Intermittent) l.flags |= map::kSeasonal;
         if (w.cls == osm::Canal) l.flags |= map::kCanal;
         thin(l, l.width < 8 ? 2 : 4);
-        got[i] = std::move(l);
+        got[j] = std::move(l);
     });
-    for (size_t i = 0; i < got.size(); ++i) { got[i].id = uint32_t(lines.size()), km += edges[i].len / 1000, wide += got[i].width >= 20 ? edges[i].len / 1000 : 0; lines.push_back(std::move(got[i])); }
+    for (size_t j = 0; j < got.size(); ++j) km += edges[b + j].len / 1000, wide += got[j].width >= 20 ? edges[b + j].len / 1000 : 0, lines.add(got[j]);
+    }
     say("%zu river lines, %.0f km, %.0f km of it 20 m or wider", lines.size() - n0, km, wide);
 }
 
@@ -1050,16 +1107,15 @@ void cut(const Line& l, double x0, double y0, double side, const std::function<v
 }
 
 using Pieces = std::unordered_map<uint64_t, std::vector<uint32_t>>;
-Pieces squares(int level, const std::vector<Line>& from) {
+Pieces squares(int level, const Lines& from) {
     Pieces out;
     double side = map::tileSize(level);
     for (uint32_t i = 0; i < from.size(); ++i) {
-        const Line& l = from[i];
         uint64_t last = ~0ull;
-        for (size_t k = 0; k + 1 < l.size(); ++k) {
+        for (size_t k = 0; k + 1 < from.points(i); ++k) {
             auto at = [&](double v, double o) { return int((v - o) / side); };
-            int x0 = at(std::min(l.xy[2 * k], l.xy[2 * k + 2]), map::kX0), x1 = at(std::max(l.xy[2 * k], l.xy[2 * k + 2]), map::kX0);
-            int y0 = at(std::min(l.xy[2 * k + 1], l.xy[2 * k + 3]), map::kY0), y1 = at(std::max(l.xy[2 * k + 1], l.xy[2 * k + 3]), map::kY0);
+            int x0 = at(std::min(from.x(i, k), from.x(i, k + 1)), map::kX0), x1 = at(std::max(from.x(i, k), from.x(i, k + 1)), map::kX0);
+            int y0 = at(std::min(from.y(i, k), from.y(i, k + 1)), map::kY0), y1 = at(std::max(from.y(i, k), from.y(i, k + 1)), map::kY0);
             for (int y = y0; y <= y1; ++y) for (int x = x0; x <= x1; ++x) {
                 if (x < 0 || y < 0 || x >= 1 << level || y >= 1 << level) continue;
                 uint64_t key = map::key(level, uint32_t(x), uint32_t(y));
@@ -1149,13 +1205,13 @@ void write(const std::string& path) {
     }
     size_t kinds[int(map::CrossingKind::Count)] = {};
     for (int level : map::kNetLevels) {
-        std::vector<Line> coarse;
+        Lines coarse;
         if (level != 10) {
-            for (auto& l : lines) {
-                bool keep = l.kind == map::Road ? l.cls <= uint8_t(level == 7 ? map::RoadClass::Secondary : map::RoadClass::Main) : l.kind == map::River && l.width >= (level == 7 ? 12 : 60);
+            for (size_t i = 0; i < lines.size(); ++i) {
+                bool keep = lines.kind(i) == map::Road ? lines.cls(i) <= uint8_t(level == 7 ? map::RoadClass::Secondary : map::RoadClass::Main) : lines.kind(i) == map::River && lines.width(i) >= (level == 7 ? 12 : 60);
                 if (!keep) continue;
-                Line q = l;
-                thin(q, level == 7 ? 25 : 200), coarse.push_back(std::move(q));
+                Line q = lines[i];
+                thin(q, level == 7 ? 25 : 200), coarse.add(q);
             }
         }
         auto& from = level == 10 ? lines : coarse;
@@ -1260,7 +1316,11 @@ int main(int argc, char** argv) {
             for (int k = 0; k <= n; ++k) (ways[w].flags & osm::Bridge ? railBridges : railTunnels).push_back({(a.x + (double(b.x) - a.x) * k / n) / 10, (a.y + (double(b.y) - a.y) * k / n) / 10});
         }
     for (auto* v : {&railBridges, &railTunnels}) std::sort(v->begin(), v->end(), [](auto& a, auto& b) { return a.x < b.x; });
+    for (auto* v : {&adj, &first, &vert}) *v = {};
+    edges = {}, joins = {}, roundabout = {};
     rivers();
+    edges = {}, ways = {}, refs = {}, pos = {};
+    for (auto* v : {&adj, &first, &vert, &nodeOf}) *v = {};
     railBeds();
     write(argv[5]);
 }

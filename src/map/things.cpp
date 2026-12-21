@@ -36,7 +36,7 @@ struct Taken {
     bool at(float x, float y) const { int i = int(x / 2) + M, j = int(y / 2) + M; return i >= 0 && j >= 0 && i < N && j < N && cells[size_t(j) * N + size_t(i)]; }
 };
 struct Size { float w, d; };                                    // footprint, metres: along the street and away from it; as built in shapes.cpp
-constexpr Size kSize[kThingKinds] = {{}, {}, {}, {}, {}, {}, {}, {}, {12, 8}, {18, 10}, {12, 11}, {16, 14}, {13, 34}, {16, 24}, {52, 30}, {9, 9}, {40, 34}};
+constexpr Size kSize[kThingKinds] = {{}, {}, {}, {}, {}, {}, {}, {}, {12, 8}, {18, 10}, {12, 11}, {16, 14}, {13, 34}, {16, 24}, {52, 30}, {9, 9}, {40, 34}, {11, 10}};
 
 }  // namespace
 
@@ -97,6 +97,36 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         if (!taken.free(x, y, turn, 8, 8)) continue;
         taken.take(x, y, turn, kSize[k].w * scale + 4, kSize[k].d * scale + 4);
         put(k, x, y, k == Windmill ? 1 : scale, turn + (k == Church ? kPi / 2 : 0), uint8_t(h >> 24));
+    }
+
+    // Bunkers of the fortified lines: as many as there were, but each one's place is made up.
+    for (auto& f : forts) {
+        if (f.state == Fort::Old || f.strength <= 0) continue;
+        double x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18;
+        for (size_t i = 0; i < f.xy.size(); i += 2) x0 = std::min(x0, f.xy[i]), x1 = std::max(x1, f.xy[i]), y0 = std::min(y0, f.xy[i + 1]), y1 = std::max(y1, f.xy[i + 1]);
+        const double deep = f.width * 1000;
+        if (x1 + deep < X || x0 - deep > X + size || y1 + deep < Y || y0 - deep > Y + size) continue;
+        const auto seed = int32_t(f.xy[0]);
+        int n = 0;
+        auto one = [&](double px, double py, float turn) {
+            const uint32_t h = mix32(seed, n++, 69);
+            build(Bunker, float(px - X), float(py - Y), turn + (unit32(h) - 0.5f) * 0.6f, 0.8f + 0.5f * unit32(h * 31), uint8_t(h >> 24), 2);
+        };
+        if (f.kind != Fort::Line) {
+            for (int i = 0; i < int(f.strength); ++i) { const uint32_t h = mix32(seed, i, 70); const float a = unit32(h) * 6.2832f, r = float(deep) * 0.5f * std::sqrt(unit32(h * 31)); one(f.xy[0] + r * std::cos(a), f.xy[1] + r * std::sin(a), a); }
+            continue;
+        }
+        const double step = 1000 / f.strength;
+        double next = step / 2;
+        for (size_t i = 0; i + 3 < f.xy.size(); i += 2) {
+            const double dx = f.xy[i + 2] - f.xy[i], dy = f.xy[i + 3] - f.xy[i + 1], len = std::hypot(dx, dy);
+            for (; next < len; next += step) {
+                const uint32_t h = mix32(seed, n, 71);
+                const double off = (unit32(h) - 0.5) * deep, along = next + (unit32(h * 31) - 0.5) * step;
+                one(f.xy[i] + dx / len * along - dy / len * off, f.xy[i + 1] + dy / len * along + dx / len * off, float(std::atan2(dy, dx)));
+            }
+            next -= len;
+        }
     }
 
     // Along the streets. How closely depends on the kind of place the road runs through.

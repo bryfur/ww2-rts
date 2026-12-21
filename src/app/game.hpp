@@ -5,6 +5,7 @@
 #include "render/text.hpp"
 #include "scenario/mokra.hpp"
 #include "sim/sim.hpp"
+#include <functional>
 #include <memory>
 #include <vector>
 
@@ -41,6 +42,8 @@ public:
     double speed = 1;
     bool paused = true;
     void advance(double realSeconds);                           // called once a frame, before drawing
+    // Called after every minute with before() and now(), for layers that remember what happened.
+    std::vector<std::function<void(const sim::Battle&, const sim::Battle&)>> onMinute;
 
     // Orders from the player. They take effect at the next tick, after the usual delay.
     sim::Side player = sim::Side::Germany;
@@ -51,6 +54,8 @@ public:
     scenario::Scene scene;                                      // where the battle's ground lies on the map
     std::vector<int> selected;                                  // companies
     int hovered = -1;
+    struct Mark { int company; float x0, y0, x1, y1; };         // counters as drawn last frame, in pixels, topmost last; for picking.
+    std::vector<Mark> marks;                                    // A battalion's counter gives each of its companies the same box.
 
 private:
     struct Pending { int company; sim::Order order; int32_t x, y; };

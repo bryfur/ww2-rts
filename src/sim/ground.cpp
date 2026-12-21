@@ -1,9 +1,11 @@
 #include "sim.hpp"
 #include <algorithm>
 #include <cmath>
-#include <queue>
+#include <functional>
+#include <utility>
 
 namespace sim {
+namespace { constexpr int kDx[8] = {1, -1, 0, 0, 1, 1, -1, -1}, kDy[8] = {0, 0, 1, -1, 1, -1, 1, -1}; }
 
 Cover Ground::coverAt(int32_t x, int32_t y) const {
     int i = x / cell, j = y / cell;
@@ -41,56 +43,134 @@ float Ground::sight(int32_t ax, int32_t ay, int32_t bx, int32_t by) const {
     return float(n) / 3;
 }
 
-// Cheapest way over 64 m squares. Vehicles cannot cross a railway bank except at a crossing.
-bool Ground::path(int32_t x0, int32_t y0, int32_t x1, int32_t y1, bool vehicle, std::vector<int32_t>& out) const {
-    out.clear();
-    const int S = 2, W = w / S, H = h / S, size = cell * S;
-    auto clampCell = [&](int32_t v, int n) { return std::clamp(int(v / size), 0, n - 1); };
-    int sx = clampCell(x0, W), sy = clampCell(y0, H), gx = clampCell(x1, W), gy = clampCell(y1, H);
-    if (sx == gx && sy == gy) { out = {x1, y1}; return true; }
-    auto cost = [&](int x, int y) {
-        int c = 10;
-        bool bank = false, crossing = false;
-        for (int j = 0; j < S; ++j) for (int i = 0; i < S; ++i) {
-            size_t a = at(x * S + i, y * S + j);
-            if (cover[a] == Water) c += vehicle ? 60 : 30;
-            if (cover[a] == Wood) c += vehicle ? 7 : 2;
-            if (cover[a] == Buildings) c += 1;
-            bank |= edge[a] == Bank, crossing |= edge[a] == Crossing;
-        }
-        if (bank && !crossing) { if (vehicle) return -1; c += 15; }
-        return c;
-    };
-    std::vector<int> best(size_t(W) * size_t(H), INT32_MAX), from(size_t(W) * size_t(H), -1);
-    using Node = std::pair<int, int>;
-    std::priority_queue<Node, std::vector<Node>, std::greater<>> open;
-    int start = sy * W + sx, goal = gy * W + gx;
-    best[size_t(start)] = 0, open.push({0, start});
-    static const int dx[8] = {1, -1, 0, 0, 1, 1, -1, -1}, dy[8] = {0, 0, 1, -1, 1, -1, 1, -1};
-    auto guess = [&](int x, int y) { int a = std::abs(x - gx), b = std::abs(y - gy); return 10 * std::max(a, b) + 4 * std::min(a, b); };
-    while (!open.empty()) {
-        auto [f, n] = open.top();
-        open.pop();
-        if (n == goal) break;
-        int x = n % W, y = n / W, g = best[size_t(n)];
-        if (f > g + guess(x, y)) continue;
-        for (int k = 0; k < 8; ++k) {
-            int u = x + dx[k], v = y + dy[k];
-            if (u < 0 || v < 0 || u >= W || v >= H) continue;
-            int c = cost(u, v);
-            if (c < 0) continue;
-            if (k > 3) {                                        // no slipping through the corner of a bank
-                if (vehicle && (cost(x + dx[k], y) < 0 || cost(x, y + dy[k]) < 0)) continue;
-                c = c * 14 / 10;
+int Ground::squareCost(int x, int y, bool vehicle) const {
+    int c = 10, water = 0;
+    bool bank = false, crossing = false;
+    for (int j = 0; j < S; ++j) for (int i = 0; i < S; ++i) {
+        size_t a = at(x * S + i, y * S + j);
+        water += cover[a] == Water;
+        if (cover[a] == Wood) c += vehicle ? 7 : 2;
+        if (cover[a] == Buildings) c += 1;
+        bank |= edge[a] == Bank, crossing |= edge[a] == Crossing;
+    }
+    if (crossing) return c;
+    if (water * 2 > S * S) return 255;                          // too wide to wade
+    if (bank) return vehicle ? 255 : c + 15;
+    return c + water * (vehicle ? 60 : 30);
+}
+
+void Ground::regions(const Shared<uint8_t>& cost, Shared<int32_t>& out, bool vehicle) const {
+    const int W = w / S, H = h / S;
+    std::vector<int32_t> r(cost.size(), 0), todo;
+    int32_t n = 0;
+    for (int s = 0; s < W * H; ++s) {
+        if (r[size_t(s)] || cost[size_t(s)] == 255) continue;
+        r[size_t(s)] = ++n, todo = {s};
+        while (!todo.empty()) {
+            int a = todo.back(), x = a % W, y = a / W;
+            todo.pop_back();
+            for (int k = 0; k < 8; ++k) {
+                int u = x + kDx[k], v = y + kDy[k];
+                if (u < 0 || v < 0 || u >= W || v >= H) continue;
+                size_t m = size_t(v * W + u);
+                if (r[m] || cost[m] == 255) continue;
+                if (k > 3 && vehicle && (cost[size_t(y * W + u)] == 255 || cost[size_t(v * W + x)] == 255)) continue;
+                r[m] = n, todo.push_back(int(m));
             }
-            int m = v * W + u;
-            if (g + c < best[size_t(m)]) best[size_t(m)] = g + c, from[size_t(m)] = n, open.push({g + c + guess(u, v), m});
         }
     }
-    if (from[size_t(goal)] < 0) return false;
+    out.assign(r.size(), 0);
+    int32_t* o = &out[0];
+    std::copy(r.begin(), r.end(), o);
+}
+
+void Ground::prepare() {
+    const int W = w / S, H = h / S;
+    const size_t n = size_t(W) * size_t(H);
+    walk_.assign(n, 0), drive_.assign(n, 0), gap_.assign(n, 0);
+    if (!n) return;
+    uint8_t *a = &walk_[0], *b = &drive_[0], *g = &gap_[0];
+    for (int y = 0; y < H; ++y) for (int x = 0; x < W; ++x) a[y * W + x] = uint8_t(squareCost(x, y, false)), b[y * W + x] = uint8_t(squareCost(x, y, true));
+    for (int y = 0; y < h; ++y) for (int x = 0; x < w; ++x)
+        if (std::as_const(edge)[at(x, y)] == Crossing)
+            for (int j = std::max(0, y / S - 1); j <= std::min(H - 1, y / S + 1); ++j) for (int i = std::max(0, x / S - 1); i <= std::min(W - 1, x / S + 1); ++i) g[j * W + i] = 1;
+    regions(walk_, walkRegion_, false), regions(drive_, driveRegion_, true);
+}
+
+bool Ground::gap(int32_t x, int32_t y) const {
+    const int W = w / S, H = h / S, size = cell * S;
+    return W && H && gap_[size_t(std::clamp(y / size, 0, H - 1) * W + std::clamp(x / size, 0, W - 1))];
+}
+
+// Vehicles cannot cross a railway bank except at a crossing, nobody a wide water except at a bridge or ford.
+bool Ground::path(int32_t x0, int32_t y0, int32_t x1, int32_t y1, bool vehicle, std::vector<int32_t>& out) const {
+    out.clear();
+    const int W = w / S, H = h / S, size = cell * S;
+    const Shared<uint8_t>& cost = vehicle ? drive_ : walk_;
+    const Shared<int32_t>& region = vehicle ? driveRegion_ : walkRegion_;
+    if (cost.empty()) return false;
+    int sx = std::clamp(int(x0 / size), 0, W - 1), sy = std::clamp(int(y0 / size), 0, H - 1);
+    int gx = std::clamp(int(x1 / size), 0, W - 1), gy = std::clamp(int(y1 / size), 0, H - 1);
+    // The nearest square to (x, y) that is part of a region, or of any region if r is 0.
+    auto nearest = [&](int& x, int& y, int32_t r) {
+        const int cx = x, cy = y;
+        int64_t best = INT64_MAX;
+        for (int d = 0; d < std::max(W, H) && int64_t(d) * d < best; ++d)
+            for (int j = std::max(0, cy - d); j <= std::min(H - 1, cy + d); ++j) {
+                const int step = std::abs(j - cy) == d ? 1 : std::max(1, 2 * d);
+                for (int i = cx - d; i <= cx + d; i += step) {
+                    if (i < 0 || i >= W) continue;
+                    const int32_t q = region[size_t(j * W + i)];
+                    const int64_t l = int64_t(i - cx) * (i - cx) + int64_t(j - cy) * (j - cy);
+                    if (q && (!r || q == r) && l < best) best = l, x = i, y = j;
+                }
+            }
+        return best != INT64_MAX;
+    };
+    if (!region[size_t(sy * W + sx)] && !nearest(sx, sy, 0)) return false;
+    bool whole = true;
+    if (region[size_t(gy * W + gx)] != region[size_t(sy * W + sx)]) {
+        nearest(gx, gy, region[size_t(sy * W + sx)]);
+        x1 = gx * size + size / 2, y1 = gy * size + size / 2, whole = false;
+    }
+    if (sx == gx && sy == gy) { out = {x1, y1}; return whole; }
+
+    // The search keeps its arrays between calls; a square belongs to this search if it carries its number.
+    struct Node { uint32_t search; int32_t best, from; };
+    static thread_local std::vector<Node> nodes;
+    static thread_local std::vector<std::pair<int32_t, int32_t>> open;
+    static thread_local uint32_t search = 0;
+    if (nodes.size() < size_t(W) * size_t(H)) nodes.assign(size_t(W) * size_t(H), {0, 0, 0}), search = 0;
+    if (!++search) { for (Node& n : nodes) n.search = 0; search = 1; }
+    open.clear();
+    const auto later = std::greater<>();
+    const int start = sy * W + sx, goal = gy * W + gx;
+    auto guess = [&](int x, int y) { int a = std::abs(x - gx), b = std::abs(y - gy); return 10 * std::max(a, b) + 4 * std::min(a, b); };
+    nodes[size_t(start)] = {search, 0, -1}, open.push_back({guess(sx, sy), start});
+    while (!open.empty()) {
+        auto [f, n] = open.front();
+        std::pop_heap(open.begin(), open.end(), later), open.pop_back();
+        if (n == goal) break;
+        const int x = n % W, y = n / W, g = nodes[size_t(n)].best;
+        if (f > g + guess(x, y)) continue;
+        for (int k = 0; k < 8; ++k) {
+            const int u = x + kDx[k], v = y + kDy[k];
+            if (u < 0 || v < 0 || u >= W || v >= H) continue;
+            const int m = v * W + u;
+            int c = cost[size_t(m)];
+            if (c == 255) continue;
+            if (k > 3) {                                        // no slipping through the corner of a bank
+                if (vehicle && (cost[size_t(y * W + u)] == 255 || cost[size_t(v * W + x)] == 255)) continue;
+                c = c * 14 / 10;
+            }
+            Node& q = nodes[size_t(m)];
+            if (q.search != search || g + c < q.best) q = {search, g + c, n}, open.push_back({g + c + guess(u, v), m}), std::push_heap(open.begin(), open.end(), later);
+        }
+    }
     out = {x1, y1};
-    for (int n = from[size_t(goal)]; n != start && n >= 0; n = from[size_t(n)]) out.push_back((n % W) * size + size / 2), out.push_back((n / W) * size + size / 2);
-    return true;
+    if (nodes[size_t(goal)].search != search) { out.clear(); return false; }
+    for (int n = nodes[size_t(goal)].from; n != start && n >= 0; n = nodes[size_t(n)].from) out.push_back((n % W) * size + size / 2), out.push_back((n / W) * size + size / 2);
+    return whole;
 }
 
 }  // namespace sim

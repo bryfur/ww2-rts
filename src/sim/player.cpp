@@ -15,7 +15,8 @@ void Battle::lead(Battalion& b, int index) {
 
 void Battle::replan(int battalion, std::vector<Task> plan, int delay) {
     Battalion& b = battalions[size_t(battalion)];
-    b.coming = std::move(plan), b.arrives = tick + delay;
+    b.coming = std::move(plan), b.arrives = tick + delay, b.held = true;
+    b.wake = std::min(b.wake, b.arrives);                       // it may be far from everything and asleep
 }
 // The new plan is here. If it changes what the battalion is doing now, the companies stop and wait for it.
 void Battle::receive(Battalion& b) {
@@ -27,7 +28,7 @@ void Battle::receive(Battalion& b) {
     }
     b.plan = std::move(b.coming), b.coming.clear(), b.arrives = -1;
     if (same > b.task) return;
-    b.task = same - 1, b.phase = 4 /* Holding, in command.cpp */, b.since = tick;
+    b.task = same - 1, b.phase = 4 /* Holding, in command.cpp */, b.since = tick, b.tries = 0;
     for (int i : b.companies) {
         Company& c = companies[size_t(i)];
         if (!c.held && effective(c) && !c.path.empty()) order(i, Order::Hold, c.x / 10, c.y / 10, 0);

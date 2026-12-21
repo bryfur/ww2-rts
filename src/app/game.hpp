@@ -51,6 +51,14 @@ public:
     scenario::Scene scene;                                      // where the battle's ground lies on the map
     std::vector<int> selected;                                  // companies
     int hovered = -1;
+    // Where the units layer draws each company this frame, map metres; empty when it draws none. Formations and road
+    // columns stand off the battle's own position, so pick and mark companies here and not at toMap().
+    struct Spot { double x, y; };
+    std::vector<Spot> drawn;
+    // The theatre layer's claim on the mouse: a division under the pointer, a division selected.
+    bool campaignHover = false, campaignSelected = false;
+    // Camera distance, metres, over which battalions give way to divisions.
+    static constexpr double kHandOverNear = 70000, kHandOverFar = 130000;
 
 private:
     struct Pending { int company; sim::Order order; int32_t x, y; };

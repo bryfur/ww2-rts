@@ -79,7 +79,7 @@ bool Campaign::route(Unit& u, int to, bool avoid, int slack) {
             if (!fear.empty()) {
                 float there = float(fear[size_t(n)]) / 10;
                 if (there > 0 && n != to) h += avoid ? 60 + 40 * there / mine : 24 + 14 * there / mine;     // hours it would take to fight through
-                if (avoid && there <= 0) for (int e = 0; e < 8; ++e) if (int q = g.step(n, e); q >= 0 && fear[size_t(q)] > 0) { h *= 2.2f; break; }
+                if (avoid && there <= 0 && dread_[u.nation][size_t(n)]) h *= 2.2f;
             }
             if (this->at(n).size() >= 3 && n != to) h *= 1.3f;              // crowded roads
             if (search.better(n, at + h)) search.set(n, at + h, d), search.push(at + h + guess(n), n);

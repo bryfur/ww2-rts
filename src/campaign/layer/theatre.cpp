@@ -33,7 +33,7 @@ public:
 private:
     struct Piece { float x, y, fx, fy, size, alpha; uint32_t fill, look; float strength, supply, heading, pad; };
     struct Corner { float x, y, u, w; uint32_t a, b; float soft; uint32_t kind; };
-    struct Line { std::vector<float> xy; bool ring = false; };  // map metres; the hostile side is on its left
+    struct Line { std::vector<float> xy; bool ring = false, third = false; };  // map metres; the hostile side is on its left
     struct Shown {                                              // one counter
         int key;                                                // unit, or headquarters + kStaff
         double x, y;
@@ -266,6 +266,7 @@ void Theatre::fronts() {
                 k = size_t(it->second);
             }
             Line l;
+            l.third = pass;
             l.ring = p.size() > 3 && std::hypot(p.front().first - p.back().first, p.front().second - p.back().second) < 0.01f;
             for (int round = 0; round < 3; ++round) {           // cut the corners
                 std::vector<std::pair<float, float>> q;
@@ -365,7 +366,7 @@ void Theatre::counters(View& v, Game& g) {
             if (!place[i].shown) continue;
             float a = divisions * place[i].alpha;
             // Close up, the companies of the battle that is being fought take over.
-            if (g.now()) a *= std::max(ramp(70e3f, 130e3f, dist), ramp(30e3f, 45e3f, float(std::hypot(place[i].x - g.scene.x - 11000, place[i].y - g.scene.y - 11000))));
+            if (g.now()) a *= std::max(ramp(float(Game::kHandOverNear), float(Game::kHandOverFar), dist), ramp(30e3f, 45e3f, float(std::hypot(place[i].x - g.scene.x - 11000, place[i].y - g.scene.y - 11000))));
             if (a < 0.01f) continue;
             int64_t key = int64_t(gr.cellAt(place[i].x, place[i].y)) << 8 | u.nation;
             if (auto it = square.find(key); it != square.end() && u.next < 0) { shown_[it->second].units.push_back(int(i)); continue; }
@@ -624,7 +625,7 @@ void Theatre::overlay(View& v, Game& g) {
     const float a = ramp(12e3f, 40e3f, dist);
     if (a > 0.01f) for (const Line& l : lines_) {
         std::vector<std::pair<float, float>> p;
-        auto end = [&] { if (p.size() > 1) ribbon(p, (dist > 1.6e6f ? 6.5f : 9.0f) * S, fade(kOurs, a), fade(kTheirs, a), 1); p.clear(); };
+        auto end = [&] { if (p.size() > 1) ribbon(p, (dist > 1.6e6f ? 6.5f : 9.0f) * S, fade(l.third ? 0xff24247au : kOurs, a), fade(kTheirs, a), 1); p.clear(); };
         for (size_t i = 0; i + 1 < l.xy.size(); i += 2) {
             float x, y;
             if (!project(v, l.xy[i], l.xy[i + 1], x, y) || x < -300 || y < -300 || x > v.w + 300 || y > v.h + 300) { end(); continue; }
@@ -636,6 +637,7 @@ void Theatre::overlay(View& v, Game& g) {
     flush(v);
     v.text.draw(v.w, v.h);                                      // names go under the counters
     counters(v, g);
+    g.campaignHover = hovered_ >= 0, g.campaignSelected = selected_ >= 0;       // the interface lets such clicks through
     for (const Shown& s : shown_) if (s.key == hovered_ || (hovered_ < 0 && s.key == selected_)) card(v, s);
     v.text.draw(v.w, v.h);
 }

@@ -52,6 +52,8 @@ void Campaign::index() {
     for (int c : used_) slot_[size_t(c)] = -1;
     used_.clear();
     for (auto& p : piles_) p.clear();
+    if (edge_.empty()) for (int c : ground->landCells) for (int d = 0; d < 8; d += 2)
+        if (int o = ground->step(c, d); o >= 0 && ground->land[size_t(o)] && ground->home[size_t(o)] != ground->home[size_t(c)]) edge_.push_back({c, o});
     at_war_.clear();
     if (!soviet_) for (int i = 1; i < kNations; ++i) if (nations[size_t(i)].name == "Soviet Union") soviet_ = uint8_t(i);
     for (int i = 0; i < kNations; ++i) if (nations[size_t(i)].foes) at_war_.push_back(i);
@@ -63,7 +65,7 @@ void Campaign::index() {
     }
     std::fill(std::begin(against_), std::end(against_), 0);
     for (int i : at_war_) if (side_[size_t(i)] >= 0) against_[side_[size_t(i)]] |= nations[size_t(i)].foes;
-    threat_.resize(kNations), fear_.resize(kNations), seen_.resize(kNations);
+    threat_.resize(kNations), fear_.resize(kNations), dread_.resize(kNations), seen_.resize(kNations);
     for (int i : at_war_) threat_[size_t(i)].assign(n, 0);
     for (size_t i = 0; i < units.size(); ++i) {
         Unit& u = units[i];
@@ -147,20 +149,26 @@ bool contains(const std::string& s, std::initializer_list<const char*> w) {
 }
 }  // namespace
 
-// Conditions are plain words. The ones understood: two countries at war, or one having invaded another.
-bool Campaign::meets(const std::string& condition) const {
-    if (condition.empty()) return true;
-    std::string s = low(condition);
-    std::vector<uint8_t> who;
-    for (int i = 1; i < kNations; ++i) if (!nations[size_t(i)].name.empty() && s.find(low(nations[size_t(i)].name)) != std::string::npos) who.push_back(uint8_t(i));
-    if (who.size() < 2 || !contains(s, {"at war", "invad", "attack", "fighting"})) return false;
-    for (uint8_t a : who) for (uint8_t b : who) if (enemies(a, b)) return true;
-    return false;
+// Conditions are plain words. What can be judged from this war is: whether the countries named are fighting, and whether
+// one is not an enemy. The player's own choices never happen by themselves. The rest is taken as history had it.
+bool Campaign::meets(const Turn& t) const {
+    std::string s = low(t.condition);
+    if (contains(s, {"player's choice"})) return false;
+    bool named = false, fighting = false;
+    for (int i = 1; i < kNations; ++i) {
+        std::string n = low(nations[size_t(i)].name);
+        if (n.empty() || s.find(n) == std::string::npos) continue;
+        if (s.find("no war with " + n) != std::string::npos) { if (enemies(t.nation, uint8_t(i))) return false; continue; }
+        named = true, fighting |= nations[size_t(i)].foes != 0 && !nations[size_t(i)].fallen;
+    }
+    return !named || fighting || !contains(s, {"at war", "invaded", "attacks", "fighting"});
 }
 
 void Campaign::happen(Turn& t) {
     t.done = 1;
     Nation& a = nations[t.nation];
+    // What the notes tell of a country at war (a capital that falls, an army that gives up) is for this war to decide.
+    if (t.what == Turn::Note && a.foes) return;
     say(-1, a.name + ": " + t.text);
     if ((t.what != Turn::War && t.what != Turn::Enter) || !t.against) return;
     Nation& b = nations[t.against];
@@ -194,13 +202,16 @@ void Campaign::history() {
         // The war begins before dawn; notes were delivered later in the day.
         int due = t.hour + (t.what == Turn::War ? 11 : 4);
         bool early = false;
-        if (hour < due && t.what == Turn::Enter && t.against && contains(low(t.fallback), {"at once", "early", "collapse"}) && t.hour - hour < 40 * 24) {
+        if (hour < due && t.what == Turn::Enter && t.against && contains(low(t.fallback), {"at once", "early", "collapse", "falls"}) && t.hour - hour < 40 * 24) {
             int64_t left = 0;                                   // the victim is already beaten
             for (auto& u : units) if (u.nation == t.against && !u.gone_()) left += u.men;
             early = nations[t.against].foes && nations[t.against].start > 0 && left * 100 < int64_t(nations[t.against].start) * 35;
+            // Or its capital has been lost for two days.
+            for (auto& q : ground->cities) if (q.capital && q.country == t.against && enemies(q.country, owner[size_t(q.cell)]))
+                for (auto& e : events) early |= e.cell == q.cell && e.hour <= hour - 48 && e.hour >= 0 && e.text.find(" falls to ") != std::string::npos;
         }
         if (hour < due && !early) continue;
-        if ((t.what == Turn::War || t.what == Turn::Enter) && !early && !meets(t.condition)) {
+        if ((t.what == Turn::War || t.what == Turn::Enter) && !early && !meets(t)) {
             t.done = 2;
             say(-1, nations[t.nation].name + " does not act: \"" + t.text + "\" needed \"" + t.condition + "\"");
             continue;
@@ -214,7 +225,7 @@ void Campaign::take(int c, uint8_t n) {
     uint8_t& o = owner[size_t(c)];
     uint8_t to = n;
     if (uint8_t h = ground->home[size_t(c)]; h != n && friends(n, h)) to = h;              // set free, not taken
-    else for (int m : at_war_) if (friends(n, uint8_t(m)) && enemies(uint8_t(m), o) && nations[size_t(m)].start > nations[to].start) to = uint8_t(m);    // the senior partner keeps it
+    else if (h != n) for (int m : at_war_) if (friends(n, uint8_t(m)) && enemies(uint8_t(m), o) && nations[size_t(m)].start > nations[to].start) to = uint8_t(m);    // the senior partner keeps it
     if (o == to) return;
     if (ground->rail[size_t(c)]) track[size_t(c)] = uint8_t(std::min<int>(track[size_t(c)], int(50 * unit(c, 3))));       // blown up in leaving
     if (int k = ground->city[size_t(c)]; k >= 0 && ground->cities[size_t(k)].people >= 60) {
@@ -256,7 +267,7 @@ void Campaign::hold() {
         if (!u.inField() || !war(u.nation) || u.state == State::Mobilising) continue;
         if (enemies(u.nation, owner[size_t(u.cell)])) take(u.cell, u.nation);
         if (hour % 3) continue;
-        if (u.type >= 0 && types[size_t(u.type)].kind == Type::Fortress) continue;
+        if (types[size_t(u.type)].kind == Type::Fortress || (u.hq >= 0 && hqs[size_t(u.hq)].stance == Stance::Demonstrate)) continue;
         for (int d = 0; d < 8; ++d) {
             int c = ground->step(u.cell, d);
             if (c < 0 || !ground->land[size_t(c)] || !enemies(u.nation, owner[size_t(c)]) || !at(c).empty()) continue;

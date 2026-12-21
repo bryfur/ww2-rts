@@ -218,7 +218,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     };
     for (auto& r : u.rows) if (auto h = hqAt.find(u.text(r, "id")); h != hqAt.end()) c.hqs[size_t(h->second)].parent = int16_t(above(u.text(r, "parent")));
     std::vector<int> crowd(g->size());
-    int strayed = 0, unplaced = 0;
+    int unplaced = 0;
     for (auto& r : u.rows) {
         std::string lv = plain(u.text(r, "level"));
         if (levelOf(r) || (lv != "division" && lv != "brigade" && lv != "regiment")) continue;
@@ -256,7 +256,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
                 double m = g->metres(cell, q);
                 if (g->land[size_t(q)] && (o == v.nation || (c.nations[v.nation].friends >> o & 1)) && crowd[size_t(q)] < 3 && m < far) best = q, far = m;
             }
-        if (best < 0) { ++strayed; continue; }
+        if (best < 0) { notes.push_back(v.name + " (" + u.text(r, "nation") + ") has no land of its own near " + u.text(r, "lat") + " N " + u.text(r, "lon") + " E: left out"); continue; }
         ++crowd[size_t(best)];
         v.cell = best;
         v.men = v.start = int32_t(y.men * pct), v.tanks = int16_t(y.tanks * pct), v.guns = int16_t(y.guns * pct);
@@ -270,7 +270,6 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     }
     if (c.units.empty()) { error = "no divisions in " + f.oob + "/units.tsv"; return false; }
     if (unplaced) notes.push_back(std::to_string(unplaced) + " divisions have no position and were left out");
-    if (strayed) notes.push_back(std::to_string(strayed) + " divisions are nowhere near their own country and were left out");
 
     // Intentions. A corps without one follows its army; an army without one stands.
     Table p;
@@ -320,12 +319,26 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     // The timeline: what each line does is read from its words.
     Table e;
     if (!open(e, f.oob + "/timeline.tsv")) return false;
+    Table acts;
+    acts.read(f.oob + "/timeline_actions.tsv");
     for (auto& r : e.rows) {
         Turn q;
         q.hour = hourOf(e.text(r, "date"), -1), q.nation = nation(e.text(r, "nation")), q.text = e.text(r, "event"), q.condition = e.text(r, "condition"), q.fallback = e.text(r, "fallback");
         if (q.hour < 0 || !q.nation) continue;
         std::string s = plain(q.text);
         auto has = [&](std::initializer_list<const char*> w) { for (auto* z : w) if (s.find(z) != std::string::npos) return true; return false; };
+        // timeline_actions.tsv says exactly what a line does; without it, the words have to do.
+        bool told = false;
+        for (auto& y : acts.rows) if (acts.text(y, "date") == e.text(r, "date") && nation(acts.text(y, "nation")) == q.nation) {
+            std::string what = acts.text(y, "action"), target = acts.text(y, "target");
+            uint8_t to = nation(target);
+            if ((what != "war" && what != "mobilise" && what != "enter") || (to && s.find(plain(target)) == std::string::npos)) continue;
+            if (acts.text(y, "note").find("player's choice") != std::string::npos) q.condition = "Player's choice";
+            told = true, q.against = to;
+            q.what = what == "mobilise" ? Turn::Mobilise : what == "enter" ? Turn::Note : has({"declares war"}) ? Turn::War : Turn::Enter;
+            break;
+        }
+        if (told || !acts.rows.empty()) { c.timeline.push_back(q); continue; }
         size_t at = std::string::npos;
         for (auto& [name, id] : byName) if (id != q.nation && name.size() > 3) if (size_t w = s.find(name); w < at) at = w, q.against = id;
         if (q.against && has({"declares war", "war on", "at war with"}) && !has({"not declare", "does not"})) q.what = Turn::War;

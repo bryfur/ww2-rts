@@ -47,14 +47,19 @@ void Campaign::believe() {
     for (int n : at_war_) {
         auto& f = fear_[size_t(n)];
         auto& s = seen_[size_t(n)];
-        if (f.size() != ground->size()) f.assign(ground->size(), 0);
-        else for (auto& p : s) f[size_t(p.first)] = 0;
+        auto& near = dread_[size_t(n)];
+        if (f.size() != ground->size()) f.assign(ground->size(), 0), near.assign(ground->size(), 0);
+        else for (auto& p : s) {
+            f[size_t(p.first)] = 0;
+            for (int d = 0; d < 8; ++d) if (int c = ground->step(p.first, d); c >= 0) near[size_t(c)] = 0;
+        }
         // After loading, seen_ is empty but so is fear_: both are made anew.
         s.clear();
         const auto& mine = known[size_t(n)];
         for (size_t i = 0; i < mine.size(); ++i) if (mine[i].cell >= 0 && mine[i].power > 0) {
             s.push_back({mine[i].cell, mine[i].power});
             f[size_t(mine[i].cell)] = int16_t(std::min(32000, f[size_t(mine[i].cell)] + mine[i].power));
+            for (int d = 0; d < 8; ++d) if (int c = ground->step(mine[i].cell, d); c >= 0) near[size_t(c)] = 1;
         }
     }
 }
@@ -401,19 +406,22 @@ void Campaign::defend(int index) {
     }
     // A blow at a neighbour who has gone too far: the strongest enemy group it can outmatch locally.
     if (q.plan == Hq::Strike && hour < q.hold + 72 && q.objective >= 0) {
-        bool worthwhile = expected(me, q.objective, 2) > 0 && turned * 2 < field && shaken * 2 < field;
+        bool worthwhile = expected(me, q.objective, 2) > 0 && !enemies(me, g.home[size_t(q.objective)]) && turned * 2 < field && shaken * 2 < field;
         if (worthwhile) {
             float near = 0; int at_ = q.objective;
-            for (auto& s : seen_[me]) if (g.apart(s.first, q.objective) <= 2 && float(s.second) > near) near = float(s.second), at_ = s.first;
+            for (auto& s : seen_[me]) if (g.apart(s.first, q.objective) <= 2 && float(s.second) > near && !enemies(me, g.home[size_t(s.first)])) near = float(s.second), at_ = s.first;
             q.objective = at_;
             for (int i : mine) if (units[size_t(i)].mission == Mission::Attack) send(units[size_t(i)], Mission::Attack, at_, 3);
             return;
         }
     }
+    // A nation attacking elsewhere holds its other fronts with as little as it can: no blows there.
+    bool elsewhere = false;
+    for (auto& h : hqs) elsewhere |= h.nation == me && h.level == 2 && h.stance == Stance::Attack;
     const float bold = float(nation.boldness) / 100;
     float best = 0;
     int at_ = -1;
-    if (q.stance == Stance::Hold && fronts == 1 && hour > 20) for (auto& s : seen_[me]) {
+    if (q.stance == Stance::Hold && fronts == 1 && hour > 20 && !elsewhere) for (auto& s : seen_[me]) {
         if (enemies(me, g.home[size_t(s.first)]) || g.fort[size_t(s.first)] > 30) continue;             // not into the enemy's own land
         float gather = 0;
         int count = 0;
@@ -449,11 +457,9 @@ int Campaign::refuge(const Unit& u) const {
     const Ground& g = *ground;
     int best = -1;
     float far = 26;                                             // squares; further is hopeless, and they fight on where they are
-    for (int c : g.landCells) {
-        if (!friends(u.nation, g.home[size_t(c)])) continue;
-        bool border = false;
-        for (int d = 0; d < 8 && !border; d += 2) if (int o = g.step(c, d); o >= 0 && g.land[size_t(o)] && g.home[size_t(o)] && !war(g.home[size_t(o)])) border = true;
-        if (!border) continue;
+    for (auto [c, o] : edge_) {
+        if (g.home[size_t(c)] != u.nation || war(g.home[size_t(o)])) continue;
+        if (float(g.apart(c, u.cell)) >= far) continue;
         float v = float(g.metres(c, u.cell)) / 8000 + (friends(u.nation, owner[size_t(c)]) ? 0.0f : 12.0f) + 0.5f * expected(u.nation, c, 3);
         if (v < far) far = v, best = c;
     }
@@ -502,6 +508,7 @@ void Campaign::drill(int i) {
         for (int d = 0; d < 8 && !leaving; ++d) {
             int c = g.step(u.cell, d);
             if (c < 0 || fear_[u.nation][size_t(c)] <= 0 || cost(u, u.cell, d) < 0) continue;
+            if (!attacking && enemies(u.nation, g.home[size_t(c)])) continue;                 // holding does not mean crossing the border
             if (attacking && u.target >= 0 && g.apart(c, u.target) > g.apart(u.cell, u.target) + 1 && c != u.assault) continue;       // behind it: somebody else's
             float with = 0;
             for (int e = 0; e < 8; ++e) if (int q = g.step(c, e); q >= 0) for (int j : at(q)) {
@@ -515,7 +522,7 @@ void Campaign::drill(int i) {
             // Supporting aircraft count, and a town is not stormed when it can be starved.
             if (int s = side(u.nation); s >= 0) odds *= 1 + float(zones_[size_t(zoneOf(c))].support[s]) / 150;
             float need = float(nation.boldness) / 100;
-            if (!attacking) need *= 1.8f;
+            if (!attacking) need *= u.hq >= 0 && hqs[size_t(u.hq)].plan == Hq::Line ? 2.6f : 1.8f;
             if (u.cut) need *= 0.6f;
             if (int k = g.city[size_t(c)]; k >= 0 && g.cities[size_t(k)].people >= 400) need *= hour > 24 * 21 ? 0.9f : 1.5f;
             if (c == u.assault) need *= 0.7f;                   // do not break off what is going well

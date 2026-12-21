@@ -218,7 +218,7 @@ private:
     void take(int cell, uint8_t nation);
     void put(int unit, int cell);                               // moves it in the index as well
     void believe();                                             // fear_ and seen_ from known
-    bool meets(const std::string& condition) const;
+    bool meets(const Turn& t) const;
     int landing(int cell, uint8_t nation) const;                // nearest square of land it may stand on
     // move.cpp
     void move();
@@ -255,7 +255,9 @@ private:
     std::vector<int> used_;                                     // cells with a pile
     std::vector<std::vector<uint8_t>> threat_;                  // [nation][cell]: enemy divisions there or next to it
     std::vector<std::vector<int16_t>> fear_;                    // [nation][cell]: strength it believes stands there
+    std::vector<std::vector<uint8_t>> dread_;                   // [nation][cell]: next to a square it fears
     std::vector<std::vector<std::pair<int, int>>> seen_;        // [nation]: cell and strength of each fresh report
+    std::vector<std::pair<int, int>> edge_;                     // squares along the borders of 1939, and the square beyond
     std::vector<int> at_war_;                                   // countries at war
     std::vector<std::vector<int>> under_;                       // units below each headquarters, at any depth
     std::vector<Zone> zones_;

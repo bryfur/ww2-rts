@@ -1,0 +1,90 @@
+# The campaign: the war above the battlefield
+
+`src/campaign/` runs every division in Europe from 1 September 1939, an hour at a time, on squares of 8 km.
+
+| File | Holds |
+|---|---|
+| `campaign.hpp` | All types, with what each field means |
+| `campaign.cpp` | The hour, the timeline, ownership, rest and wear, the player's orders, sectors |
+| `move.cpp` | Marching, finding the way, trains |
+| `combat.cpp` | Division against division |
+| `supply.cpp` | Railheads, roads, pockets, repairing lines |
+| `command.cpp` | What each side knows; plans of armies, orders of corps, drills of divisions, national reserves |
+| `air.cpp` | Missions by zones of 128 km |
+| `save.cpp` | The state to bytes and back |
+| `ground.cpp`, `load.cpp` | A start made from the map and the text files |
+| `layer/theatre.cpp` | The map layer of the game (built into `ww2`, not into the library) |
+
+## Run it
+
+    out/campaign --runs 50              # against history
+    out/campaign --log --seed 3         # one war, told as events
+    out/campaign --watch "4th Panzer"   # one division, day by day
+    out/campaign --map shots/m          # pictures of the front (PPM), on eight days
+    out/campaign --save FILE, --load FILE
+    out/test_campaign                   # the rules, on an invented land; no map needed
+    out/ww2 --no-battle --advance 10515 --shot a.png:20.5:51.8:1000000       # 8 September at noon
+
+In the game: F6 supply, F7 everything (not only what Germany knows), left click a counter, right click sends it,
+Backspace gives it back to its staff. `WW2_OOB=DIR` reads other orders of battle.
+
+## Data
+
+`data/oob` (units, division types, timeline and its actions) is read when it is there; `data/campaign/oob` is a stand-in
+for a tree without it. `data/campaign` is this area's: `plans.tsv` (what each army sets out to do), `nations.tsv` (how nations
+fight), `lines.tsv` (works, the German-Soviet line), `cities.tsv`, `air.tsv`. Each file explains itself at the top.
+
+## Rules
+
+**Ground.** Cover and relief come from the map's 1 km tiles; a river lies between two squares when the line between their
+centres meets it; railways link the squares they pass. Roads are not on the map yet: a figure per country stands in (invented).
+
+**Movement.** A division type's `speed_km_day` is a day's march. Ground, rivers, enemies close by, tiredness, lack of
+supply and enemy aircraft by day slow it. At night only those march who must. By rail: 15 to 25 hours to load, about 30 km/h,
+as long to unload; each square of line passes three trains an hour, and a line that is cut puts the train down where it is.
+
+**Supply.** Cities feed whole lines; captured lines are repaired outwards from the railhead, about 10 km a day for
+Germany. By road supply is full to 40 km and gone at 250, sooner for horse columns. An area cut off from its country lives on the
+stores of its towns. Below 30 % of supply a division fights and moves worse; at none it falls apart.
+
+**Combat.** Fighting strength = men + 0.11 per thousand for each gun + tanks, times training, cohesion, supply and rest. Ground,
+digging, works and towns multiply the defender. Three divisions fill a square; attacks from several sides count more.
+Losses follow the other side's strength; cohesion falls much faster than men. An attack stalls below 600, a division gives
+way below 400 and runs below 200: the company battle's thresholds. With no way out it holds until it lays down its arms.
+
+**Land.** A square belongs to who stands on it, then to who stands beside it unopposed. Land with no defender within 24 km goes
+to the attacker slowly: border troops and police follow the army.
+
+**Command.** Every nation has its own reports: what stands within 16 to 24 km of its troops, what aircraft find, and guesses that
+grow old. Armies plan on those only. An attacking army weighs driving on its next objective, closing a pocket behind each of the
+three strongest groups it knows of, a broad advance, and a halt, by a quick force ratio. A holding army stays, strikes at a
+neighbour who has gone too far, or falls back to its next line when too many of its divisions are shaken or turned. Orders reach
+the troops after the nation's `plan_hours`. Attackers of `plan_hours` 8 or less go on to the next task without being told.
+
+**History.** The timeline declares wars when its condition holds. Conditions that can be judged from the simulation (is a country
+at war, fallen, an enemy) are; others are taken as met. The Soviet Union enters on 17 September, or early once Poland has lost two thirds
+of its army or, for two days, its capital. Then Polish staffs near a neutral border make for it, and Germany stops at the line of 28 September
+(the first line, on the Vistula, is left out).
+
+**Determinism.** Chance comes from (seed, hour, who, purpose). State is integers. The test compares hashes on one and six threads,
+and a war saved and loaded at a dozen hours with one that was not.
+
+## Agreement with the company battle
+
+The two never call each other. They share the thresholds above and one battle: `test_campaign` fights 4th Panzer Division
+against the Volhynian brigade at Mokra a hundred times with this area's rules and holds it to the same marks as
+`out/battle`: Polish men lost 350 to 750, German 250 to 1,200, tanks out of action 40 to 120, the brigade still there at dusk. When the battle's rules
+change so that those marks move, change `hurtD`, `hurtA` and `hit` in `combat.cpp` to follow.
+
+**Opening a sector.** `Campaign::open(cell, reach)` returns a `Sector`: every division within reach with its men, tanks, guns, cohesion,
+supply, fatigue, digging, facing, mission and target. Those divisions then stand still in the campaign (`State::Away`), while the war around them goes
+on. Whoever fights the battle splits divisions into companies (`data/oob/company_layout.tsv`), and gives back an `Outcome`: one
+line per division with what is left of it and the square it ends on. `Campaign::close` books the losses. Nothing uses this yet.
+
+## Not there yet
+
+- Troops do not cross the sea: the British Expeditionary Force stays in England. No navies.
+- No weather, no fuel or ammunition by class: `supply` is one number.
+- The Soviet gauge is only a slower repair of lines.
+- Timeline actions other than `war` and `mobilise` (annexations, bases, cessions, peace) are told, not carried out.
+- Countries fight with one skill for everyone; training differs only by kind of division.

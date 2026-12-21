@@ -82,7 +82,6 @@ private:
     uint16_t mod_ = 0;
     bool boxing_ = false, onPaper_ = false, rightDown_ = false, moved_ = false, drawing_ = false, inside_ = false;
     Tool tool_ = Tool::None;
-    int group_ = -1;                                            // battalion last picked as a whole
     std::vector<int> groups_[10];
 
     std::map<int, Plan> drafts_;

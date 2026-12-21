@@ -415,13 +415,6 @@ void Ui::tag(Paint& p, app::Game& g) {
 void Ui::daySheet(Paint& p, app::Game& g) {
     scenario::Result r{};
     scenario::finish(*g.now(), r);
-    int polesOut = 0, poles = 0, known = 0, pak = 0;
-    for (auto& c : g.now()->companies) {
-        if (c.side != Side::Poland) continue;
-        ++poles, known += c.seen >= 600, polesOut += c.state == State::Gone;
-        pak += types[c.type].branch == Branch::AntiTank ? types[c.type].group[1].count - c.arms[1] : 0;
-    }
-    (void)poles, (void)known, (void)pak;
     const float s = p.s, l = std::max(1.0f, s), w = 520 * s, h = 368 * s, x0 = p.v.w / 2 - w / 2, y0 = p.v.h / 2 - h / 2;
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, 70));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});

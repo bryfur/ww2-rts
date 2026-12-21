@@ -35,7 +35,7 @@ void Battle::run(Battalion& b, int index) {
                 t.used = true;
                 Task k = t.then;
                 k.start = tick, b.plan.insert(b.plan.begin() + (b.task + 1), k);
-                say(b.name + " is committed");
+                say(b.name + " is committed", index);
                 break;
             }
     }
@@ -49,7 +49,7 @@ void Battle::run(Battalion& b, int index) {
             float dx = float(t.x - t.fromX), dy = float(t.y - t.fromY), l = std::sqrt(dx * dx + dy * dy) + 1;
             b.faceX = int32_t(dx / l * 1000), b.faceY = int32_t(dy / l * 1000);
             place(b, t.fromX, t.fromY, t.width, Order::Move, b.delay, true);
-        } else if (t.mission == Mission::Hold && next > 0) place(b, t.x, t.y, t.width, Order::Move, b.delay, false);
+        } else if ((t.mission == Mission::Hold && next > 0) || t.go) place(b, t.x, t.y, t.width, Order::Move, b.delay, false);
     }
     if (b.task < 0) return;
     const Task& t = b.plan[size_t(b.task)];
@@ -79,7 +79,7 @@ void Battle::run(Battalion& b, int index) {
         if (tick < t.start || fit * 2 < whole) break;
         if (arrived >= whole - 1 || tick - b.since > 60) {
             b.phase = Attacking, b.since = tick, ++b.tries;
-            say(b.name + (b.tries > 1 ? " attacks again" : " attacks"));
+            say(b.name + (b.tries > 1 ? " attacks again" : " attacks"), index);
             place(b, t.x, t.y, t.width, Order::Assault, 3, true);
         }
         break;
@@ -88,7 +88,7 @@ void Battle::run(Battalion& b, int index) {
             bool clear = true;
             for (const Company& e : companies)
                 if (e.side != b.side && effective(e) && e.seen >= 300 && std::abs(e.x / 10 - t.x) < 400 && std::abs(e.y / 10 - t.y) < 400) clear = false;
-            if (clear) { b.phase = Holding, b.since = tick, say(b.name + " takes its objective"); place(b, t.x, t.y, t.width, Order::Hold, 0, false); break; }
+            if (clear) { b.phase = Holding, b.since = tick, say(b.name + " takes its objective", index); place(b, t.x, t.y, t.width, Order::Hold, 0, false); break; }
         }
         // The rest pass through those that stopped; a company that recovered goes on.
         for (size_t k = 0; k < b.companies.size(); ++k) {
@@ -100,7 +100,7 @@ void Battle::run(Battalion& b, int index) {
         }
         if (fit * 2 < whole || tick > t.end) {
             b.phase = PullingBack, b.since = tick;
-            say(b.name + (tick > t.end ? " breaks off" : " is stopped and pulls back"));
+            say(b.name + (tick > t.end ? " breaks off" : " is stopped and pulls back"), index);
             for (int i : b.companies) if (effective(companies[size_t(i)])) order(i, Order::FallBack, t.fromX, t.fromY, 2);
         }
         break;
@@ -115,7 +115,6 @@ void Battle::run(Battalion& b, int index) {
         break;
     default: break;
     }
-    (void)index;
 }
 
 // An armoured train runs along its line to where the enemy is, keeps some distance, and backs away when hurt.
@@ -145,7 +144,7 @@ void Battle::train(Company& c) {
 }
 
 void Battle::command() {
-    for (size_t i = 0; i < battalions.size(); ++i) run(battalions[i], int(i));
+    for (size_t i = 0; i < battalions.size(); ++i) lead(battalions[i], int(i));
     for (Company& c : companies) if (types[c.type].branch == Branch::Train) train(c);
 }
 }  // namespace sim

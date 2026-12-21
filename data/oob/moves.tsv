@@ -1,0 +1,17 @@
+id	date	lat	lon	place	condition	source
+# Where units went later that the timeline speaks of: the British Expeditionary Force. date: in place and ready there. First rows: headquarters.
+gbr_ald	1939-10-03	50.480	3.120	Douai, as I Corps	at war with Germany, France unbeaten	memory
+gbr_d1	1939-10-03	50.570	3.230	Cysoing, Belgian border south-east of Lille	at war with Germany, France unbeaten	memory
+gbr_d2	1939-10-03	50.530	3.170	Orchies, Belgian border south-east of Lille	at war with Germany, France unbeaten	memory
+gbr_d3	1939-10-12	50.590	3.100	Lille, south side	at war with Germany, France unbeaten	memory
+gbr_d4	1939-10-12	50.720	3.150	Tourcoing and Roubaix	at war with Germany, France unbeaten	memory
+gbr_d5	1939-12-29	50.690	2.880	Armentières	at war with Germany, France unbeaten	memory
+gbr_d48	1940-01-25	50.430	2.950	Hénin-Liétard	at war with Germany, France unbeaten	memory
+gbr_d50	1940-01-30	50.280	2.790	Arras	at war with Germany, France unbeaten	memory
+gbr_d51	1940-01-28	50.640	2.750	Bailleul	at war with Germany, France unbeaten	memory
+gbr_d44	1940-04-15	50.750	2.600	Bailleul and Cassel	at war with Germany, France unbeaten	memory
+gbr_d42	1940-04-20	50.630	3.050	Lille	at war with Germany, France unbeaten	memory
+gbr_d12	1940-04-25	49.900	2.300	Amiens, labour duties	at war with Germany, France unbeaten	memory
+gbr_d23	1940-04-25	50.430	2.830	Lens, labour duties	at war with Germany, France unbeaten	memory
+gbr_d46	1940-04-28	50.500	2.550	Béthune, labour duties	at war with Germany, France unbeaten	memory
+gbr_ad1	1940-05-22	49.020	1.150	Evreux, landed at Le Havre and Cherbourg	at war with Germany, France unbeaten	memory

@@ -1,0 +1,70 @@
+# The interface at 1280x720, for tools/dev/drive: units are where they stand at 05:00, the papers where src/ui/sheets.cpp puts them.
+wait 2
+shot ui1
+# one company: click, order by the right button, hold by key, release by key
+click 97 420
+click 700 560 3
+expect order 5./Pz 36: move
+clear
+key h
+expect order 5./Pz 36: hold
+key l
+expect release 5./Pz 36
+clear
+# the right button held down moves the map and gives no order
+drag 600 600 700 600 3
+drag 700 600 600 600 3
+refuse order
+# a double click takes the battalion; attack by the button and a click
+double 97 420
+click 100 686
+click 700 560
+expect order 8./Pz 36: assault
+expect order 5./Pz 36: assault
+shot ui2
+clear
+# a box, one company taken out of it with shift, and a control group
+drag 200 330 260 440
+key ctrl+1
+keydown shift
+click 239 361
+keyup shift
+click 700 560 3
+refuse order 8./Pz 35
+expect order 6./Pz 35: move
+clear
+key Escape
+click 700 600 3
+refuse order
+key shift+1
+click 700 560 3
+expect order 8./Pz 35: move
+clear
+# the plan of II./Panzer 36: drag its objective, change the hour, approve
+click 150 158
+drag 798 228 860 330
+shot ui3
+click 1207 503
+click 1075 628
+expect plan II./Panzer 36: 4 lines in 25
+clear
+# a new attack for I./Rifle 12, drawn on the map; and dropped
+click 150 182
+click 1041 592
+drag 600 200 820 130
+shot ui4
+click 1230 628
+key Return
+refuse plan
+clear
+# the clock: battle speed for ten minutes, then the whole day
+key 3
+key space
+wait 4
+key space
+shot ui5
+key Escape
+key 6
+key space
+wait 25
+shot ui6

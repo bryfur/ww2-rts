@@ -81,6 +81,7 @@ foreach(m ${mains})
 endforeach()
 
 file(GLOB APP CONFIGURE_DEPENDS src/app/*.cpp src/render/*.cpp src/ui/*.cpp src/units/*.cpp src/sound/*.cpp src/campaign/layer/*.cpp)
+list(FILTER APP EXCLUDE REGEX "/main_[^/]*\\.cpp$|/test_[^/]*\\.cpp$")
 add_executable(ww2 ${APP} ${SPV_H})
 target_include_directories(ww2 PRIVATE src ${SPV} ${stb_SOURCE_DIR} ${volk_SOURCE_DIR} ${vma_SOURCE_DIR}/include)
 target_link_libraries(ww2 PRIVATE campaign nation scenario sim worldmap SDL3::SDL3 Vulkan::Headers ${CMAKE_DL_LIBS})

@@ -1,0 +1,80 @@
+// The economy alone, from September 1939 to May 1945.
+//   out/economy                     run with the historical decisions and compare with the sourced figures
+//   out/economy --report            print the report of every month;  --month 1940-05  only that one
+//   out/economy --table             the main figures by month, tab-separated
+//   out/economy --shops             factory floor by branch, its plan and what held each branch back, by month
+//   out/economy --set KEY=VALUE     hold a decision at a value from the first day (repeatable);  --from YYYY-MM-DD  from that day
+//   out/economy --until YYYY-MM-DD  stop early;  --keys  list what can be decided;  --data DIR
+//   out/economy --fit               look for the shares of steel and floor that follow history, and write them to choices_history.tsv
+#include "nation/compare.hpp"
+#include <cstdio>
+#include <cstring>
+#include <fstream>
+
+using namespace nation;
+
+namespace {
+void table(const Economy& e) {
+    std::printf("month\tcoal\tore_stock\tsteel\tammo\tshell_stock\ttanks\taircraft\tlorries\tuboats\tpetrol_stock\tavgas_stock\tdiesel_stock\tcopper_stock\trubber_stock\tarmy\tdivisions\tarms_workers\tcomfort\tration\trail\n");
+    for (auto& m : e.months()) {
+        auto v = [&](const char* id) { double x = 0; value(e, m, id, x); return x; };
+        std::printf("%s\t%.0f\t%.0f\t%.0f\t%.1f\t%.0f\t%.0f\t%.0f\t%.0f\t%.1f\t%.0f\t%.0f\t%.0f\t%.0f\t%.1f\t%.2f\t%d\t%.2f\t%d\t%d\t%d\n", monthName(m.month).c_str(), v("made.coal"), v("stock.ore"), v("steel"), v("ammo"),
+            v("shells"), v("tanks"), v("aircraft"), v("kind.truck"), v("kind.submarine"), v("stock.petrol"), v("stock.avgas"), v("stock.diesel"), v("stock.copper"), v("stock.rubber"), v("service.army"), m.divisions,
+            double(m.men[Arms] + m.women[Arms] + m.foreign[Arms]) / 1e6, m.comfort, m.ration, m.railWant ? 1000 * m.railDone / m.railWant : 0);
+    }
+}
+void shopTable(const Economy& e) {
+    std::printf("month");
+    for (auto n : kShopName) std::printf("\t%s", n);
+    std::printf("\tworkers per 1000 needed\n");
+    for (auto& m : e.months()) {
+        std::printf("%s", monthName(m.month).c_str());
+        int64_t all = 0;
+        for (int s = 0; s < kShops; ++s) std::printf("\t%lld (%s)", static_cast<long long>(m.floor[s] / 1000), kLimitName[m.tightest(Shop(s))]), all += m.floor[s];
+        std::printf("\t%lld\n", static_cast<long long>((m.men[Arms] + m.women[Arms] + m.foreign[Arms]) * e.data->get("rm_per_worker") / std::max<int64_t>(1, all)));
+    }
+}
+}  // namespace
+
+int main(int argc, char** argv) {
+    std::string folder = findData(argv[0]), only;
+    bool report = false, rows = false, look = false, keys = false, shops = false;
+    int until = dayOf({1945, 5, 8}), from = 0;
+    std::vector<std::pair<std::string, int64_t>> held;
+    for (int i = 1; i < argc; ++i) {
+        std::string a = argv[i];
+        auto next = [&] { return i + 1 < argc ? std::string(argv[++i]) : std::string(); };
+        if (a == "--report") report = true;
+        else if (a == "--month") only = next(), report = true;
+        else if (a == "--table") rows = true;
+        else if (a == "--fit") look = true;
+        else if (a == "--shops") shops = true;
+        else if (a == "--keys") keys = true;
+        else if (a == "--data") folder = next();
+        else if (a == "--until") { if (!readDate(next(), until)) { std::fprintf(stderr, "bad date\n"); return 2; } }
+        else if (a == "--from") { if (!readDate(next(), from)) { std::fprintf(stderr, "bad date\n"); return 2; } }
+        else if (a == "--set") {
+            std::string s = next();
+            size_t eq = s.find('=');
+            if (eq == std::string::npos) { std::fprintf(stderr, "--set KEY=VALUE\n"); return 2; }
+            held.push_back({s.substr(0, eq), std::atoll(s.c_str() + eq + 1)});
+        } else { std::fprintf(stderr, "unknown option %s; see the top of src/nation/main_economy.cpp\n", a.c_str()); return 2; }
+    }
+    Files f;
+    std::string error;
+    if (!load(folder, f, error)) { std::fprintf(stderr, "%s\n", error.c_str()); return 1; }
+    for (auto& h : held) { Policy p; if (!set(p, *f.data, h.first, h.second)) { std::fprintf(stderr, "unknown decision %s; --keys lists them\n", h.first.c_str()); return 2; } }
+    if (keys) { for (auto& k : list(f.start, *f.data)) std::printf("%s\t%lld\n", k.first.c_str(), static_cast<long long>(k.second)); return 0; }
+    if (look) return fit(folder, f) ? 0 : 1;
+
+    Economy e = run(f, until, [&](Economy& x) { if (x.today() >= from) for (auto& h : held) set(x.policy, *f.data, h.first, h.second); });
+    if (rows) { table(e); return 0; }
+    if (shops) { shopTable(e); return 0; }
+    if (report) {
+        for (auto& m : e.months()) if (only.empty() || only == monthName(m.month)) { for (auto& s : e.report(m)) std::printf("%s\n", s.c_str()); std::printf("\n"); }
+        return 0;
+    }
+    std::printf("%s", compare(e, f).text.c_str());
+    std::printf("state %016llx after %d days\n", static_cast<unsigned long long>(e.hash()), e.today());
+    return 0;
+}

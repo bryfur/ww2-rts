@@ -12,7 +12,7 @@ enum class Travel : uint8_t { Foot, Horse, Truck, Cycle, Own, Rail };
 struct Spot { float x, y; };                                    // forward and left
 
 struct Item {
-    enum Role : uint8_t { Rifleman, Leader, Crew, Holder, Weapon, Fighting, Transport, Mount, Team } role;
+    enum Role : uint8_t { Rifleman, Leader, Crew, Holder, Weapon, Fighting, Transport, Mount, Team, Prisoner, Guard } role;
     Model model;
     Model marching;                                             // what it looks like in a column
     int8_t group = -1;                                          // weapon group or vehicle kind it counts for
@@ -30,7 +30,7 @@ struct Cast {
 };
 const Cast& castOf(int type, sim::Side side);
 // What a vehicle fires is in the battle's tables, not in how it looks: a gun, a machine gun, or both.
-struct Mouths { bool cannon, mg; };
+struct Mouths { bool cannon, mg; int store; };                  // store: whose ammunition the cannon uses
 Mouths mouthsOf(int type, const Item& it);
 
 inline uint32_t scramble(uint32_t h) { h ^= h >> 15, h *= 0x2c1b3c6du, h ^= h >> 12, h *= 0x297a2d39u; return h ^ h >> 15; }

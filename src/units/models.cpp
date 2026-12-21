@@ -1,4 +1,5 @@
 #include "models.hpp"
+#include <tuple>
 
 namespace units {
 namespace {
@@ -484,6 +485,48 @@ struct Builder {
             quad(p(s, k(i), 0.10f), p(t, k(i + 1), 0.10f), p(t, 1.5f * k(i + 1), -0.12f), p(s, 1.5f * k(i), -0.12f), earth * 1.0f, {0, 0, -1});
         }
     }
+    // A wing or tail surface between two chords, dark above and pale below.
+    void surface(Vec3 a, Vec3 b, Vec3 c, Vec3 d, float thick, Vec3 above, Vec3 below) {      // root front, root rear, tip rear, tip front
+        const Vec3 up{0, 0, thick}, m = (a + b + c + d) * 0.25f;
+        quad(a + up, b + up, c + up, d + up, above, m), quad(a - up, b - up, c - up, d - up, below, m);
+        quad(a + up, d + up, d - up, a - up, above, m), quad(b + up, c + up, c - up, b - up, above, m), quad(d + up, c + up, c - up, d - up, above, m);
+    }
+    void ju87(bool near) {                                      // Ju 87 B: 11.1 m long, 13.8 m across, its wings bent, its wheels in trousers
+        height = 0.01f;
+        const Vec3 green{0.29f, 0.35f, 0.26f}, dark{0.21f, 0.26f, 0.21f}, blue{0.58f, 0.68f, 0.74f}, glass{0.45f, 0.55f, 0.60f};
+        const int n = near ? 8 : 5;
+        tube({-0.6f, 0, 0}, {2.6f, 0, -0.05f}, 0.72f, 0.66f, n, green), tube({2.6f, 0, -0.05f}, {4.1f, 0, -0.12f}, 0.66f, 0.42f, n, dark), tube({-6.6f, 0, 0.25f}, {-0.6f, 0, 0}, 0.16f, 0.72f, n, green);
+        if (near) block(2.7f, 4.0f, -0.32f, 0.32f, -0.95f, 2.5f, 4.0f, -0.38f, 0.38f, -0.4f, dark, true);                       // the radiator under the nose
+        block(-2.3f, 1.3f, -0.42f, 0.42f, 0.5f, -1.9f, 0.7f, -0.30f, 0.30f, 1.15f, glass);
+        for (float s : {-1.0f, 1.0f}) {
+            const Vec3 a{1.9f, s * 0.5f, -0.35f}, b{-1.5f, s * 0.5f, -0.35f}, c{-1.45f, s * 2.3f, -0.85f}, d{1.75f, s * 2.3f, -0.85f}, e{-1.0f, s * 6.9f, 0.15f}, f{0.75f, s * 6.9f, 0.15f};
+            surface(a, b, c, d, 0.13f, green, blue), surface(d, c, e, f, 0.09f, dark, blue);
+            if (near) {
+                const Vec3 w = mix(mix(c, e, 0.62f), mix(d, f, 0.62f), 0.5f) + Vec3{0, 0, 0.115f};                        // the cross on the wing
+                for (auto [k, col, up] : {std::tuple{1.0f, white, 0.0f}, {0.62f, gunmetal, 0.02f}}) for (bool along : {false, true}) {
+                    const float l = 0.62f * (along ? 1.0f : k * 0.42f), o = 0.62f * (along ? k * 0.42f : 1.0f);
+                    quad(w + Vec3{l, -o, up - o * s * 0.22f}, w + Vec3{-l, -o, up - o * s * 0.22f}, w + Vec3{-l, o, up + o * s * 0.22f}, w + Vec3{l, o, up + o * s * 0.22f}, col, {w.x, w.y, -9});
+                }
+            }
+            block(-0.2f, 1.6f, s * 2.3f - 0.20f, s * 2.3f + 0.20f, -2.05f, -0.4f, 1.5f, s * 2.3f - 0.16f, s * 2.3f + 0.16f, -0.85f, green, true);
+            surface({-5.2f, s * 0.1f, 0.35f}, {-6.6f, s * 0.1f, 0.35f}, {-6.5f, s * 2.4f, 0.35f}, {-5.6f, s * 2.4f, 0.35f}, 0.05f, green, blue);
+            if (near) cross_(-3.2f, s * 0.47f, 0.12f, 0.62f, true);
+        }
+        prism({{-5.3f, 0.4f}, {-6.7f, 0.3f}, {-6.8f, 1.75f}, {-6.0f, 1.8f}}, -0.05f, 0.05f, dark);
+        tube({4.1f, 0, -0.12f}, {4.6f, 0, -0.12f}, 0.30f, 0.05f, n, dark);
+        part = kScrew, ax = 0, az = -0.12f;
+        for (int i = 0; i < 3; ++i) {
+            const float t = 2 * kPi * float(i) / 3, c = std::cos(t), s = std::sin(t);
+            quad({4.25f, -s * 0.14f, -0.12f + c * 0.14f}, {4.3f, c * 1.65f - s * 0.1f, -0.12f + s * 1.65f + c * 0.1f}, {4.3f, c * 1.65f + s * 0.1f, -0.12f + s * 1.65f - c * 0.1f}, {4.25f, s * 0.14f, -0.12f - c * 0.14f}, gunmetal, {0, 0, 0});
+        }
+        part = 0;
+    }
+    void bomb() {
+        height = 0.01f;
+        const Vec3 c{0.30f, 0.33f, 0.31f};
+        tube({-0.5f, 0, 0}, {0.45f, 0, 0}, 0.19f, 0.19f, 6, c), tube({0.45f, 0, 0}, {0.85f, 0, 0}, 0.19f, 0.03f, 6, c), tube({-1.05f, 0, 0}, {-0.5f, 0, 0}, 0.05f, 0.19f, 6, c);
+        for (int i = 0; i < 2; ++i) quad({-1.1f, i ? 0.26f : 0, i ? 0 : 0.26f}, {-0.7f, i ? 0.26f : 0, i ? 0 : 0.26f}, {-0.7f, i ? -0.26f : 0, i ? 0 : -0.26f}, {-1.1f, i ? -0.26f : 0, i ? 0 : -0.26f}, c, {0, -1, -1});
+    }
     void crates() {
         height = 0.6f;
         const Vec3 wood{0.40f, 0.34f, 0.23f};
@@ -578,6 +621,8 @@ Pose posture(Clip c, float a) {                                 // a runs from 0
     case SitDown: p.root = {0, 0, 0.12f}, p.lean = 0.10f + 0.03f * breath, p.footL = {0.62f, 0.16f, 0}, p.footR = {0.55f, -0.18f, 0}, p.kneeL = p.kneeR = {0.2f, 0, 1}, p.hold = true, p.gun = {0.25f, -0.18f, 0.52f}, p.aim = {0.15f, 1, 0.25f}; break;
     case Ride: p.root = {0, 0, 1.66f + 0.035f * std::cos(2 * a)}, p.lean = 0.08f, p.footL = {0.10f, 0.34f, 0.86f}, p.footR = {0.10f, -0.34f, 0.86f}, p.kneeL = {1, 0.4f, 0}, p.kneeR = {1, -0.4f, 0}, p.handL = {0.42f, 0.07f, 1.78f}, p.handR = {0.40f, -0.07f, 1.78f}, p.gun = {-0.18f, -0.05f, 1.92f}; break;
     case Drive: p.root = {-0.15f, 0, 0.86f}, p.lean = 0.22f, p.footL = {0.12f, 0.20f, 0.30f}, p.footR = {0.12f, -0.20f, 0.30f}, p.handL = {0.40f, 0.30f, 1.02f}, p.handR = {0.40f, -0.30f, 1.02f}, p.gun = {-0.32f, -0.05f, 1.12f}; break;
+    case HandsUp: p.root.x = 0.01f * breath, p.footL = {0.04f, 0.13f, 0}, p.footR = {-0.03f, -0.13f, 0}, p.nod = 0.25f, p.handL = {0.06f, 0.26f, 1.86f}, p.handR = {0.06f, -0.26f, 1.86f}, p.elbows = {0.2f, 0, 0}; break;
+    case Captive: p = walking(a, 0.33f, 0.12f, 0.87f, 0.10f, false), p.nod = 0.3f, p.handL = {0.02f, 0.13f, 1.72f}, p.handR = {0.02f, -0.13f, 1.72f}, p.elbows = {0.1f, 0, -0.1f}; break;
     case Serve: p.root = {0, 0, 0.45f}, p.lean = 0.28f, p.footL = {0.30f, 0.16f, 0}, p.footR = {-0.42f, -0.14f, 0.08f}, p.kneeR = {1, 0, -1}, p.handL = {0.48f, 0.12f, 0.72f}, p.handR = {0.48f, -0.12f, 0.74f}, p.gun = {-0.22f, -0.05f, 0.7f}; break;
     case Load: p.root = {0, 0, 0.82f}, p.lean = 0.45f + 0.18f * breath, p.footL = {0.28f, 0.14f, 0}, p.footR = {-0.22f, -0.14f, 0}, p.handL = {0.58f, 0.10f, 0.95f + 0.1f * breath}, p.handR = {0.50f, -0.10f, 0.92f + 0.1f * breath}, p.gun = {-0.20f, -0.05f, 1.1f}; break;
     default: break;
@@ -669,6 +714,8 @@ Models::Models() {
         case Crater: b.crater(near); break;
         case Crates: b.crates(); break;
         case ArmsStack: b.stack(); break;
+        case Ju87: b.ju87(near); break;
+        case Bomb: b.bomb(); break;
         case kModels: break;
         }
         range[m][far] = {first, uint32_t(vertices.size()) - first};

@@ -45,13 +45,13 @@ void make(Cast& c, const sim::CompanyType& t, bool german, uint32_t seed) {
         const Model m[] = {TrainFlat, TrainGuns, TrainAssault, TrainEngine, TrainAssault, TrainGuns, TrainFlat};
         const float len[] = {8.8f, 10.8f, 9.6f, 10.4f, 9.6f, 10.8f, 8.8f};
         float s = 34.4f;
-        int wagon[2] = {};
+        int wagon[2] = {};                                      // artillery wagons, assault wagons
         for (int i = 0; i < 7; ++i) {
             const bool counts = m[i] == TrainGuns || m[i] == TrainAssault;
+            const int kind = m[i] == TrainAssault && t.vehicles[1].vehicle >= 0;
             s -= len[i] / 2;
             Item it{counts ? Item::Fighting : Item::Transport, m[i], m[i]};
-            const int kind = m[i] == TrainAssault && t.vehicles[1].vehicle >= 0;            // two kinds of wagon, or all alike
-            if (counts) it.group = int8_t(kind), it.index = int16_t(wagon[kind]++);
+            it.group = int8_t(counts ? kind : -1), it.index = int16_t(counts ? wagon[kind]++ : 0);
             for (Spot& p : it.at) p = {s, 0};
             k.add(it), s -= len[i] / 2;
         }
@@ -234,10 +234,10 @@ void make(Cast& c, const sim::CompanyType& t, bool german, uint32_t seed) {
 }  // namespace
 
 Mouths mouthsOf(int type, const Item& it) {
-    if (it.role != Item::Fighting || it.group < 0) return {false, false};
+    if (it.role != Item::Fighting || it.group < 0) return {false, false, 0};
     const sim::Vehicle& v = sim::vehicles[sim::types[type].vehicles[it.group].vehicle];
     const bool gun = sim::weapons[v.weapon].shots > 0;
-    return {v.gun >= 0 || gun, !gun};
+    return {v.gun >= 0 || gun, !gun, v.gun >= 0};
 }
 
 const Cast& castOf(int type, sim::Side side) {

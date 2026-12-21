@@ -1,0 +1,324 @@
+// The rules of battle one by one, on small invented fields, and the promises about chance, order and copies.
+#include "sim.hpp"
+#include <cmath>
+#include <cstdio>
+#include <functional>
+using namespace sim;
+
+static int failed = 0, passed = 0;
+static void check(bool ok, const char* what) { ok ? ++passed : ++failed; if (!ok) printf("OFF  %s\n", what); }
+
+// Flat open ground, noon, one battalion a side: 0 German, 1 Polish.
+static Battle field(int cells = 256) {
+    Battle b;
+    Ground& g = b.ground;
+    g.w = g.h = cells;
+    g.height.assign(size_t(cells) * size_t(cells), 0), g.cover.assign(g.height.size(), Open), g.edge.assign(g.height.size(), None);
+    b.tick = 12 * 60;
+    for (Side s : {Side::Germany, Side::Poland}) {
+        Battalion n;
+        n.name = s == Side::Germany ? "German" : "Polish", n.side = s;
+        n.rallyX = s == Side::Germany ? 500 : cells * 32 - 500, n.rallyY = cells * 16;
+        b.battalions.push_back(n);
+    }
+    return b;
+}
+static void paint(Battle& b, int x0, int x1, Cover c) { for (int y = 0; y < b.ground.h; ++y) for (int x = x0 / 32; x < x1 / 32; ++x) b.ground.cover[b.ground.at(x, y)] = c; }
+static void bank(Battle& b, int x, int gapY) {
+    for (int y = 0; y < b.ground.h; ++y) b.ground.edge[b.ground.at(x / 32, y)] = gapY >= 0 && std::abs(y * 32 - gapY) < 80 ? Crossing : Bank;
+}
+static int tanksLost(const Battle& b, int c) { int n = 0; for (int k = 0; k < kKinds; ++k) n += b.companies[size_t(c)].broken[k] + b.companies[size_t(c)].wrecked[k]; return n; }
+
+static void ground() {
+    Battle b = field();
+    check(b.ground.sight(1000, 4000, 3000, 4000) == 1, "open ground is seen across");
+    paint(b, 1800, 2200, Wood);
+    check(b.ground.sight(1000, 4000, 3000, 4000) == 0, "a wood blocks the view");
+    check(b.ground.sight(1780, 4000, 1000, 4000) == 1, "the edge of the wood one stands in does not");
+    b = field();
+    for (int y = 0; y < b.ground.h; ++y) for (int x = 60; x < 66; ++x) b.ground.height[b.ground.at(x, y)] = 150;
+    check(b.ground.sight(1000, 4000, 3000, 4000) == 0, "a ridge of 15 m blocks the view");
+    check(b.ground.sight(2000, 4000, 3000, 4000) == 1, "from the ridge one sees");
+
+    b = field();
+    bank(b, 4000, 6000), b.ground.prepare();
+    std::vector<int32_t> way;
+    check(b.ground.path(3000, 2000, 5000, 2000, true, way), "vehicles find a way");
+    int32_t far = 0;
+    bool overBank = false;
+    for (size_t k = 0; k < way.size(); k += 2) {
+        far = std::max(far, way[k + 1]);
+        if (std::abs(way[k] - 4000) < 40) overBank |= std::abs(way[k + 1] - 6000) > 200;
+    }
+    check(far > 5800 && !overBank, "and it leads through the crossing");
+    check(b.ground.path(3000, 2000, 5000, 2000, false, way) && way.size() / 2 < 45, "men climb straight over the bank");
+    bank(b, 4000, -1), b.ground.prepare();
+    check(!b.ground.path(3000, 2000, 5000, 2000, true, way) && !way.empty() && way[0] < 4000, "without a crossing vehicles stop short of the bank");
+}
+
+static void shooting() {
+    // Four Bofors guns, dug in, against twenty tanks at 500 m, front on. Then the same with anti-tank rifles at 280 m on a train's plate.
+    int lost = 0, far = 0, dug = 0, open = 0;
+    for (uint64_t s = 1; s <= 20; ++s) {
+        for (int d : {500, 1150}) {
+            Battle b = field();
+            b.seed = s;
+            int t = b.add("light tank company", "tanks", 0, 3000, 4000, 500, 0), g = b.add("cavalry anti-tank platoon", "guns", 1, 3000 + d, 4000, 600, 0);
+            b.companies[size_t(t)].seen = 700, b.companies[size_t(t)].arms[0] = 0, b.companies[size_t(t)].ammo[0] = b.companies[size_t(t)].ammo[1] = 0, b.companies[size_t(t)].reserve = 0;
+            for (int k = 0; k < 5; ++k) b.step();
+            (d == 500 ? lost : far) += tanksLost(b, t);
+            check(b.companies[size_t(g)].ammo[1] < 600, "guns that fire use shells");
+        }
+        for (int depth : {0, 850}) {
+            Battle b = field();
+            b.seed = s;
+            int m = b.add("German machine-gun company", "guns", 0, 3000, 4000, 500, 0), r = b.add("uhlan squadron", "men", 1, 3700, 4000, 600, depth);
+            b.companies[size_t(r)].seen = 900, b.companies[size_t(r)].arms[0] = b.companies[size_t(r)].arms[1] = 0;
+            for (int k = 0; k < 6; ++k) b.companies[size_t(r)].seen = 900, b.changed(), b.step();
+            (depth ? dug : open) += b.companies[size_t(r)].start - b.companies[size_t(r)].men;
+            check(b.companies[size_t(m)].fired, "machine guns fire at men they see");
+        }
+    }
+    check(lost >= 30 && lost <= 160, "four guns stop two to eight of twenty tanks in five minutes at 500 m");
+    check(far * 2 < lost, "and far fewer at 1,150 m");
+    check(dug * 2 < open, "men who have dug in lose less than half as many");
+    printf("     tanks lost to four guns in five minutes: %.1f at 500 m, %.1f at 1,150 m; men lost to eight machine guns in six: %.1f open, %.1f dug in\n", lost / 20.0, far / 20.0, open / 20.0, dug / 20.0);
+
+    // The plate decides: a 75 mm tank gun goes through a Panzer I and hardly ever through 25 mm at range; machine guns never harm tanks.
+    Battle b = field();
+    int t = b.add("light tank company", "tanks", 0, 3000, 4000, 500, 0);
+    b.add("cavalry machine-gun squadron", "guns", 1, 3400, 4000, 700, 800);
+    for (int k = 0; k < 30; ++k) b.step();
+    check(tanksLost(b, t) == 0, "machine guns do not stop tanks");
+}
+
+static void suffering() {
+    Battle b = field();
+    b.add("uhlan squadron", "men", 1, 6000, 4000, 600, 0), b.add("motorised rifle company", "keeps it in contact", 0, 200, 4000, 500, 0);
+    Company& m = b.companies[0];
+    m.suppression = 900;
+    b.step();
+    check(m.suppression < 700 && m.suppression > 500, "a third of the fright goes in a minute");
+    for (int k = 0; k < 15; ++k) b.step();
+    check(b.companies[0].suppression == 0, "and all of it in a quarter of an hour");
+
+    b = field();
+    b.add("uhlan squadron", "men", 1, 6000, 4000, 600, 0);
+    for (int k = 0; k < 181; ++k) b.step();                     // alone, it is looked after once an hour
+    check(b.companies[0].dug > 350 && b.companies[0].dug < 650, "three hours dig a rifle pit, not a trench");
+    b.order(0, Order::Move, 5000, 4000, 0);
+    for (int k = 0; k < 4; ++k) b.step();
+    b.companies[0].seen = 0;
+    for (int k = 0; k < 30; ++k) b.step();
+    check(b.companies[0].x < 51000 && b.companies[0].dug < 200, "who moves leaves his hole behind");
+
+    // Down the steps: stalled in attack, withdrawing, routed; and up again with rest.
+    auto at = [](int cohesion, Order o) {
+        Battle b = field();
+        int i = b.add("motorised rifle company", "men", 0, 4000, 4000, 500, 0);
+        b.add("uhlan squadron", "far away", 1, 7900, 7900, 500, 0);
+        b.companies[size_t(i)].cohesion = int16_t(cohesion), b.companies[size_t(i)].order = o;
+        b.step();
+        return b.companies[size_t(i)].state;
+    };
+    check(at(700, Order::Assault) == State::Ready && at(560, Order::Assault) == State::Stalled && at(560, Order::Hold) == State::Ready, "an attack stalls below 600");
+    check(at(350, Order::Hold) == State::Withdrawing && at(150, Order::Hold) == State::Routed, "withdraws below 400, runs below 190");
+    b = field();
+    b.add("motorised rifle company", "men", 0, 4000, 4000, 500, 0);
+    b.companies[0].cohesion = 150;
+    for (int k = 0; k < 240; ++k) b.step();
+    check(b.companies[0].state == State::Ready && b.companies[0].cohesion > 800, "four quiet hours put a routed company back together");
+
+    // Ammunition runs out, comes up when it is quiet, and is not without end.
+    b = field();
+    b.add("light tank company", "tanks", 0, 4000, 4000, 500, 0), b.add("uhlan squadron", "far away", 1, 7900, 7900, 500, 0);
+    b.companies[0].ammo[0] = 0;
+    for (int k = 0; k < 61; ++k) b.step();
+    check(b.companies[0].ammo[0] == 300 && b.companies[0].reserve <= 1010, "an hour fills the tanks up from the column");
+    b.companies[0].ammo[0] = 0, b.companies[0].reserve = 0, b.changed();
+    for (int k = 0; k < 61; ++k) b.step();
+    check(b.companies[0].ammo[0] == 0, "an empty column fills nobody");
+}
+
+static void orders() {
+    Battle b = field();
+    b.add("motorised rifle company", "men", 0, 2000, 4000, 500, 0);
+    b.order(0, Order::Move, 5000, 4000, 7);
+    for (int k = 0; k < 7; ++k) b.step();
+    check(b.companies[0].x == 20000, "an order takes its time to arrive");
+    b.step();
+    check(b.companies[0].x > 20000, "and is then obeyed");
+    b = field();
+    bank(b, 4000, 4000);
+    int t = b.add("light tank company", "tanks", 0, 3000, 4000, 500, 0);
+    b.add("cavalry anti-tank platoon", "guns", 1, 4400, 4000, 600, 850);
+    b.companies[1].ammo[1] = 0, b.companies[1].reserve = 0;     // there, but harmless
+    b.order(t, Order::Move, 5000, 4000, 0);
+    for (int k = 0; k < 5; ++k) b.companies[1].suppression = 0, b.step();
+    check(b.companies[size_t(t)].x < 41000, "nobody drives through a covered gap");
+    b.companies[1].state = State::Gone, b.changed();
+    for (int k = 0; k < 20; ++k) b.step();
+    check(b.companies[size_t(t)].x > 41000, "an open one lets them through");
+}
+
+static void sky() {
+    Battle b = field();
+    b.weather.mist = 500, b.weather.clears = 8 * 60;
+    b.tick = 6 * 60;
+    check(b.visibility() == 500, "mist in the morning");
+    b.tick = 9 * 60;
+    check(b.visibility() > 10000, "gone by nine");
+    b.tick = 0;
+    check(b.light() == 0, "dark at midnight");
+    b.tick = 12 * 60;
+    check(b.light() == 1, "light at noon");
+
+    // Smoke between them hides tanks from guns. Batteries laying it show where.
+    int seen = 0;
+    for (bool smoke : {false, true}) {
+        b = field();
+        int t = b.add("light tank company", "tanks", 0, 3000, 4000, 500, 0);
+        b.add("cavalry anti-tank platoon", "guns", 1, 3600, 4000, 600, 800);
+        if (smoke) b.smokes.push_back({3300, 4000, 250, b.tick + 30, true});
+        for (int k = 0; k < 6; ++k) b.step();
+        (smoke ? seen -= tanksLost(b, t) * 100 : seen += tanksLost(b, t));
+    }
+    check(seen > 0, "smoke saves tanks");
+
+    b = field();
+    b.add("105 mm battery", "guns", 0, 1000, 4000, 500, 0), b.add("uhlan squadron", "men", 1, 7000, 4000, 600, 800);
+    b.fires.push_back({Side::Germany, b.tick, b.tick + 3, 6500, 4000, true});
+    b.step();
+    check(b.companies[0].aimed && b.companies[0].aimSmoke && b.companies[0].aimX == 6500 && b.smokes.size() == 1 && b.companies[0].ammo[0] == 890, "a battery fires smoke as told, and shows where");
+    for (int k = 0; k < 4; ++k) b.step();
+    check(!b.companies[0].aimed && !b.companies[0].aimSmoke, "and stops when told");
+    b = field();
+    b.add("uhlan squadron", "men", 1, 5000, 4000, 600, 0), b.add("motorised rifle company", "far", 0, 1000, 4000, 500, 0);
+    b.strikes.push_back({Side::Germany, b.tick + 1, 5000, 4000, 20});
+    b.step();
+    check(b.bombed.empty(), "no bombs before their time");
+    b.step();
+    check(b.bombed.size() == 1 && std::hypot(b.bombed[0].x - 5000, b.bombed[0].y - 4000) < 500, "bombs fall near where they were sent");
+    b.step();
+    check(b.bombed.empty(), "and only once");
+}
+
+// A made-up brigade fight with everything in it.
+static Battle brawl(uint64_t seed) {
+    Battle b = field(384);
+    b.seed = seed;
+    paint(b, 6000, 7000, Wood);
+    bank(b, 9000, 6000);
+    for (int k = 0; k < 4; ++k) for (Side s : {Side::Germany, Side::Poland}) {
+        Battalion n = b.battalions[size_t(s)];
+        n.name += std::to_string(k);
+        b.battalions.push_back(n);
+    }
+    for (int k = 0; k < 4; ++k) {
+        const int g = 2 + 2 * k, p = g + 1, y = 2000 + k * 2400;
+        const char* types[2][4] = {{"light tank company", "motorised rifle company", "105 mm battery", "German anti-tank company"}, {"uhlan squadron", "cavalry machine-gun squadron", "horse artillery battery", "cavalry anti-tank platoon"}};
+        for (int c = 0; c < 4; ++c) b.add(types[0][c], "g", g, c == 2 ? 800 : 2000, y + c * 300, 500, 0), b.add(types[1][c], "p", p, c == 2 ? 8000 : 6200, y + c * 300, 600, 500);
+        b.battalions[size_t(g)].plan = {{b.tick + 5, Mission::Attack, 6500, y, 3500, y, 1200, b.tick + 240}};
+        b.battalions[size_t(p)].plan = {{b.tick, k == 3 ? Mission::Attack : Mission::Hold, k == 3 ? 3000 : 6500, y, 6500, y, 1200, b.tick + 240}};
+    }
+    b.strikes.push_back({Side::Germany, b.tick + 30, 6300, 4000, 12});
+    return b;
+}
+static void promises() {
+    Battle a = brawl(7), b = brawl(7), c = brawl(8);
+    for (int k = 0; k < 240; ++k) a.step(), b.step(), c.step();
+    check(a.hash() == b.hash(), "the same seed gives the same battle");
+    check(a.hash() != c.hash(), "another seed another one");
+
+    // A list of companies in another order, each with its own number: nothing changes.
+    Battle p = brawl(7);
+    const int n = int(p.companies.size());
+    std::vector<int> to(size_t(n), 0);
+    for (int i = 0; i < n; ++i) to[size_t(i)] = (i * 7 + 3) % n;
+    std::vector<Company> moved(p.companies.size());
+    for (int i = 0; i < n; ++i) moved[size_t(to[size_t(i)])] = p.companies[size_t(i)];
+    p.companies = moved;
+    for (Battalion& t : p.battalions) for (int& i : t.companies) i = to[size_t(i)];
+    p.changed();
+    for (int k = 0; k < 240; ++k) p.step();
+    check(p.hash() == a.hash(), "the order of the companies in the list does not matter");
+
+    // A copy taken in the middle goes on like the original.
+    Battle first = brawl(7);
+    for (int k = 0; k < 100; ++k) first.step();
+    Battle copy = first;
+    for (int k = 0; k < 140; ++k) first.step(), copy.step();
+    check(first.hash() == a.hash() && copy.hash() == a.hash(), "a copy goes on like the original");
+
+    bool sane = true, inside = true, ammo = true;
+    int fired = 0;
+    for (uint64_t s = 1; s <= 6; ++s) {
+        Battle b = brawl(s), was = b;
+        for (int k = 0; k < 400; ++k) {
+            was = b, b.step();
+            for (size_t i = 0; i < b.companies.size(); ++i) {
+                const Company &c = b.companies[i], &o = was.companies[i];
+                inside &= c.x >= 0 && c.y >= 0 && c.x < 384 * 320 && c.y < 384 * 320;
+                sane &= c.men >= 0 && c.men <= c.start && c.suppression >= 0 && c.suppression <= 1000 && c.cohesion >= 0 && c.cohesion <= 1000 && c.fatigue >= 0 && c.reserve >= 0 && c.captured >= 0 && c.men + c.captured <= c.start;
+                int fell = 0;
+                for (int g = 0; g < kGroups; ++g) sane &= c.arms[g] >= 0 && c.ammo[g] >= 0, fell += c.ammo[g] < o.ammo[g];
+                for (int g = 0; g < kKinds; ++g) sane &= c.running[g] >= 0 && c.broken[g] >= 0 && c.wrecked[g] >= 0 && c.running[g] + c.broken[g] + c.wrecked[g] == types[c.type].vehicles[g].count * (types[c.type].vehicles[g].vehicle >= 0);
+                if (c.fired) ++fired, ammo &= fell > 0;
+                else ammo &= !fell;
+            }
+        }
+    }
+    check(sane, "nothing negative, nobody lost from the books");
+    check(inside, "nobody leaves the ground");
+    check(ammo && fired > 1000, "ammunition falls exactly in the minutes a company fires");
+
+    // Far from everybody: an hour at once is the same as minute by minute.
+    Battle q = field(2048), w = q;
+    for (Battle* x : {&q, &w}) {
+        x->add("motorised rifle company", "men", 0, 3000, 3000, 450, 0);
+        Company& c = x->companies[0];
+        c.cohesion = 300, c.suppression = 800, c.fatigue = 500, c.ammo[0] = 200, c.updated = x->tick;
+    }
+    w.add("uhlan squadron", "near enough to be careful", 1, 13500, 3000, 500, 0);
+    for (int k = 0; k < 180; ++k) q.step(), w.step();
+    // Bring the quiet one up to date: its hour may not be full yet.
+    for (int k = 0; k < 60 && q.companies[0].updated < q.tick; ++k) q.step(), w.step();
+    const Company &x = q.companies[0], &y = w.companies[0];
+    check(x.cohesion == y.cohesion && x.dug == y.dug && x.fatigue == y.fatigue && x.ammo[0] == y.ammo[0] && x.state == y.state && x.x == y.x, "an hour of rest at once is an hour of rest");
+}
+
+static void staffs() {
+    // A division against a weak screen it cannot see: it must plan, attack and take the place; and what it imagines must
+    // not hold anything it has not been told.
+    Battle b = field(384);
+    b.battalions[0].rallyX = 1000, b.battalions[0].rallyY = 6000;
+    b.battalions.push_back(b.battalions[0]);
+    for (int k = 0; k < 4; ++k) b.add("light tank company", "t", 0, 1500, 5400 + 300 * k, 500, 0), b.add("motorised rifle company", "r", 2, 1200, 5400 + 300 * k, 500, 0);
+    b.add("uhlan squadron", "hidden", 1, 8000, 6000, 500, 500), b.add("uhlan squadron", "far", 1, 11000, 11000, 500, 500);
+    Headquarters h;
+    h.name = "division", h.side = Side::Germany, h.mission = Mission::Attack, h.goalX = 8000, h.goalY = 6000, h.start = b.tick, h.end = b.tick + 400, h.delay = 20, h.battalions = {0, 2};
+    b.headquarters.push_back(h);
+    b.step();
+    Battle m = b.believed(Side::Germany);
+    int strangers = 0;
+    for (const Company& c : m.companies) strangers += c.side == Side::Poland && !c.gone();
+    check(strangers == 0, "a staff does not know what nobody has reported");
+    check(m.companies[8].x == 0 && m.companies[8].men == 0, "not even by accident");
+    for (int k = 0; k < 360; ++k) b.step();
+    int there = 0;
+    for (const Company& c : b.companies) there += c.side == Side::Germany && !c.gone() && std::hypot(c.x / 10 - 8000, c.y / 10 - 6000) < 900;
+    check(b.headquarters[0].decided >= 0 && there >= 3, "it plans an attack and takes the place");
+    // A battalion the player holds is left alone.
+    b = field(384);
+    for (int k = 0; k < 4; ++k) b.add("light tank company", "t", 0, 1500, 5400 + 300 * k, 500, 0);
+    b.battalions[0].held = true, h.battalions = {0}, b.headquarters.push_back(h);
+    b.headquarters[0].start = b.tick, b.headquarters[0].end = b.tick + 400;
+    for (int k = 0; k < 120; ++k) b.step();
+    check(b.battalions[0].plan.empty() && b.companies[0].x == 15000, "what the player holds, the staff does not touch");
+}
+
+int main() {
+    ground(), shooting(), suffering(), orders(), sky(), promises(), staffs();
+    printf("%d checks passed, %d failed\n", passed, failed);
+    return failed != 0;
+}

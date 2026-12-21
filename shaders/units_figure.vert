@@ -22,6 +22,10 @@ void main() {
         float t = f.travel / max(v.axle.y, 0.1), c = cos(t), s = sin(t);
         v.p.xz = v.axle + vec2(a.x * c + a.y * s, a.y * c - a.x * s);
         v.n.xz = vec2(v.n.x * c + v.n.z * s, v.n.z * c - v.n.x * s);
+    } else if (v.part == 102u) {                // a propeller
+        float c = cos(f.travel), s = sin(f.travel);
+        vec2 a = vec2(v.p.y, v.p.z - v.axle.y);
+        v.p.yz = vec2(a.x * c - a.y * s, a.x * s + a.y * c + v.axle.y);
     } else if (v.part == 101u) vTread = v.axle.x + mod(f.travel, 0.26) + 1.0;
     Bone b = bones.b[f.pose * 12u + (v.part < 12u ? v.part : 0u)];
     vec3 p = vec3(dot(b.x, vec4(v.p, 1.0)), dot(b.y, vec4(v.p, 1.0)), dot(b.z, vec4(v.p, 1.0)));

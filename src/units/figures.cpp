@@ -70,6 +70,164 @@ void Figures::add(Model m, float dist, const Figure& f) {
     list_[m][tall < (man(m) || m == Horse ? 13.0f : 20.0f)].push_back(f);
 }
 
+void Figures::slope(const app::View& v, const Moment& m, float x, float y, float r, float& nx, float& ny) const {
+    const float a = (ground(v, m, x + r, y) - ground(v, m, x - r, y)) / (2 * r), b = (ground(v, m, x, y + r) - ground(v, m, x, y - r)) / (2 * r), l = 1 / std::sqrt(1 + a * a + b * b);
+    nx = -a * l, ny = -b * l;
+}
+
+// Everybody in one company, or in a party on its own.
+void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32_t seed, float share, sim::Side side) {
+    const Stance &a = t.s[1], &b = t.s[2];
+    const float exag = v.terrain.frame.exag;
+    const auto [cx, cy] = Field::middle(t, m.f);
+    const float px = float(m.ox + cx - m.ex), py = float(m.oy + cy - m.ey), pz = ground(v, m, cx, cy) * exag - float(m.ez);
+    const float reach = 330 + t.cast->column / 2 + std::max(a.side, b.side) * 2, d = std::sqrt(px * px + py * py + pz * pz);
+    if (share <= 0 || d - reach > kFigureReach || !m.sees(px, py, pz, reach + 60)) return;
+    if (d < 3500) field.land.want(v.world, m.ox + cx, m.oy + cy);
+    field.bodies(t, seed);
+    auto fade = [](float d) { return std::clamp((kFigureReach - d) / 2200, 0.0f, 1.0f); };
+    const float real = float(60 / m.stretch);                   // seconds on screen in a minute
+    const Cast& cast = *t.cast;
+    const bool rail = cast.travel == Travel::Rail;
+    for (size_t k = 0; k < cast.items.size(); ++k) {
+        if (t.left(k, m.f)) continue;
+        const Item& it = cast.items[k];
+        Body& o = t.bodies[k];
+        if (o.hide0 && o.hide1) continue;
+        const uint32_t h = hashOf(seed, uint32_t(k), 41);
+        float seen = 1;
+        if (share < 1) {
+            seen = std::clamp((share - 0.92f * chance(it.host >= 0 ? hashOf(seed, uint32_t(it.host), 41) : h)) / 0.08f, 0.0f, 1.0f);
+            if (seen <= 0) continue;
+        }
+        float x, y, yaw;
+        bool moving;
+        const float d0 = std::max(d - reach, std::min(d, hypotf(hypotf(float(m.ox + o.x0 + o.ox0 - m.ex), float(m.oy + o.y0 + o.oy0 - m.ey)), pz)));
+        float size = drawnSize(d0);
+        Field::at(t, k, m.f, size, x, y, yaw, moving), size = Field::drawnAs(cast, size);
+        const bool still = !moving;
+        if (still ? (m.f <= o.t0 ? o.hide0 : o.hide1) : o.hideMove) continue;
+        if (moving || !o.placed || (uint32_t(frame_) + uint32_t(k)) % 12 == 0) {
+            o.z = ground(v, m, x, y), o.placed = !moving;
+            if (!man(it.model)) slope(v, m, x, y, it.model == Horse ? 1.0f : 2.4f, o.nx, o.ny);
+        }
+        Figure f{float(m.ox + x - m.ex), float(m.oy + y - m.ey), o.z * exag - float(m.ez), yaw, 0, 0, size, 0};
+        const float dist = std::sqrt(f.x * f.x + f.y * f.y + f.z * f.z);
+        f.scale *= seen * fade(dist);
+        if (f.scale < 0.05f || !m.sees(f.x, f.y, f.z, 60)) continue;
+        const uint8_t clip = moving ? o.clipMove : m.f <= o.t0 || (o.t0 == 0 && o.clip0 == o.clip1) || (still && o.t0 == 0 && o.dt == 1 && m.f < chance(h)) ? o.clip0 : o.clip1;
+        float phase = chance(h);
+        if (moving && clip != Still) {                  // whole steps in a minute, so that they do not stumble when the next begins
+            const float rate = clip == Run ? 1.45f : clip == HorseWalk ? 0.85f : clip == HorseTrot || clip == Ride ? 1.35f : clip == HorseGallop ? 1.8f : 0.95f;
+            phase += m.f * std::max(1.0f, std::round(rate * real));
+        } else if (clip == Stand || clip == Observe || clip == HorseStand || clip == Load || clip == SitDown)
+            phase += float(std::fmod(m.t / m.stretch * (clip == Load ? 0.55 : 0.12), 1000.0));
+        Model model = it.model;
+        if (o.march0 && o.march1) model = it.marching;
+        const bool towed = model == Pak36Tow || model == Bofors37Tow || model == Field75Tow || model == Howitzer105Tow;
+        if (towed) f.yaw += kPi;
+        const bool foot = man(it.model);
+        if (!foot) {                                    // wheels and tracks go round
+            const float u = std::clamp((m.f - o.t0) / o.dt, 0.0f, 1.0f), far = hypotf(o.x1 + o.ox1 - o.x0 - o.ox0, o.y1 + o.oy1 - o.y0 - o.oy0);
+            f.travel = (o.gone + far * u) / size * (towed ? -1.0f : rail && std::cos(o.hm - std::atan2(o.y1 - o.y0, o.x1 - o.x0)) < 0 ? -1.0f : 1.0f);
+        }
+        if (!foot) f.up = snorm2(o.nx * exag, o.ny * exag);
+        f.pose = frameOf(clip, phase), f.tint = it.model == Horse ? coat(h) : shade(h, foot ? 0.30f : 0.16f);
+        add(model, dist, f);
+
+        // Turrets follow the target.
+        const float aim = turnBy(a.aim, b.aim, m.f);
+        Mount on;
+        for (int q = 0; !foot && turretOf(it.model, q, on); ++q) {
+            Figure u = f;
+            const float cy_ = std::cos(yaw), sy = std::sin(yaw), side = on.at.x * cy_ - on.at.y * sy, up = on.at.x * sy + on.at.y * cy_;
+            // Lean with the hull, to first order.
+            const float zx = o.nx * exag, zy = o.ny * exag;
+            u.x += (side + zx * on.at.z) * f.scale, u.y += (up + zy * on.at.z) * f.scale, u.z += (on.at.z - zx * side - zy * up) * f.scale;
+            u.yaw = b.alert || a.alert ? aim + (chance(hashOf(h, 3)) - 0.5f) * 0.12f : yaw + (rail && q ? kPi : 0);
+            if (rail && q == 1 && !(b.alert || a.alert)) u.yaw = yaw + kPi;
+            add(on.turret, dist, u);
+        }
+        // The commander looks out unless somebody shoots at him.
+        if (it.role == Item::Fighting && !rail && b.suppression < 140 && dist < 1500) {
+            const bool open = it.model != Tks;
+            Mount on2;
+            float up = turretOf(it.model, 0, on2) ? on2.at.z - (it.model == Pz4 ? 0.05f : 0.45f) : 0.35f;
+            if (!open) up = 0.12f;
+            Figure u = f;
+            const float bx = it.model == Pz4 ? -0.52f : it.model == Tks ? -0.3f : on2.at.x - 0.15f, by = it.model == Tks ? 0.25f : it.model == Pz4 ? 0 : on2.at.y;
+            const float sx = bx * std::cos(yaw) - by * std::sin(yaw), sy = bx * std::sin(yaw) + by * std::cos(yaw);
+            u.x += (sx + o.nx * up) * f.scale, u.y += (sy + o.ny * up) * f.scale, u.z += (up - o.nx * sx - o.ny * sy) * f.scale;
+            u.pose = frameOf(chance(h) < 0.5f ? Observe : Drive, 0.2f), u.up = 0;
+            if (chance(h) >= 0.5f) u.z += 0.1f * f.scale;
+            u.tint = tintOf(0.45f, 0.45f, 0.48f, 0.4f);
+            if (it.model == Pz4 || it.model == Pz1 || it.model == Pz2 || it.model == Tks) add(side == sim::Side::Germany ? GermanBare : PolishBare, dist, u);
+        }
+        // Earthworks: a scrape for every man, a pit for every gun.
+        const float dug = (float(a.dug) + float(b.dug - a.dug) * m.f - 200) / 450;
+        if (dug > 0 && still && b.form == Line && (it.role == Item::Rifleman || it.role == Item::Leader || it.role == Item::Weapon) && dist < 2600) {
+            const bool pit = it.role == Item::Weapon && it.model != Mortar && !it.inside;
+            Figure u = f;
+            u.yaw = b.dir + (chance(hashOf(h, 4)) - 0.5f) * 0.5f, u.scale *= std::min(1.0f, 0.55f + dug * 0.45f), u.pose = frameOf(Still, 0), u.tint = shade(h, 0.2f), u.up = 0;
+            add(pit ? GunPit : Foxhole, dist, u);
+            if (pit) {
+                Figure q = f;
+                q.x += (std::cos(yaw) * -3.6f - std::sin(yaw) * 1.9f) * f.scale, q.y += (std::sin(yaw) * -3.6f + std::cos(yaw) * 1.9f) * f.scale, q.tint = shade(h, 0.2f);
+                add(Crates, dist, q);
+            }
+        }
+    }
+}
+
+Spot raidPoint(const Raid& r, double minute, float stretch) {
+    const float k = r.state == Raid::Hits ? std::clamp(float((minute - r.tick) * 60 / stretch) / 2.2f, 0.0f, 1.0f) : 0, s = k * k * (3 - 2 * k);
+    return {r.px + (r.x - r.px) * s, r.py + (r.y - r.py) * s};
+}
+// In level at 760 m, down at nearly seventy degrees, bombs away at 200, and off over the trees. Real dives began at
+// several thousand metres and released at about 450 [from memory]; this is lower and shorter, so that it can be seen.
+Plane planeAt(float t, bool dives) {
+    if (!dives) return {t * 85, 760, 0};
+    static const float key[][3] = {{-24, -1780, 760}, {-15, -1010, 760}, {-7.2f, -345, 758}, {-6, -262, 700}, {-1.4f, -62, 205}, {-0.2f, 10, 92}, {1.4f, 150, 62}, {4, 395, 100}, {9, 850, 290}, {18, 1650, 620}};
+    constexpr int n = int(sizeof key / sizeof *key);
+    auto at = [&](float u, int c) {                             // smooth through the keys, however they are spaced
+        int i = 0;
+        while (i < n - 2 && u > key[i + 1][0]) ++i;
+        auto slope = [&](int k) { const int p = std::max(k - 1, 0), q = std::min(k + 1, n - 1); return (key[q][c] - key[p][c]) / (key[q][0] - key[p][0]); };
+        const float h = key[i + 1][0] - key[i][0], s = (u - key[i][0]) / h, s2 = s * s, s3 = s2 * s;
+        return (2 * s3 - 3 * s2 + 1) * key[i][c] + (s3 - 2 * s2 + s) * h * slope(i) + (3 * s2 - 2 * s3) * key[i + 1][c] + (s3 - s2) * h * slope(i + 1);
+    };
+    const float dx = at(t + 0.1f, 1) - at(t - 0.1f, 1), dz = at(t + 0.1f, 2) - at(t - 0.1f, 2);
+    return {at(t, 1), at(t, 2), std::atan2(-dz, dx)};
+}
+
+void Figures::aircraft(app::View& v, app::Game& g, Field& field, const Moment& m) {
+    const double minute = g.minutes();
+    for (const Raid& r : field.raids) {
+        const Spot c = raidPoint(r, minute, m.stretch);
+        for (int k = 0; k < r.aircraft; ++k) {
+            const float t = r.since(k, minute, m.stretch);
+            if (t < -22 || t > 16) continue;
+            const Plane p = planeAt(t, r.state != Raid::Nothing);
+            const Spot at = r.target(k);
+            const float h = chance(hashOf(uint32_t(r.tick), uint32_t(k), 89)), yaw = r.dir + (h - 0.5f) * 0.35f, cy = std::cos(yaw), sy = std::sin(yaw);
+            const float x = c.x + at.x + cy * p.ahead, y = c.y + at.y + sy * p.ahead, base = ground(v, m, c.x + at.x, c.y + at.y) * v.terrain.frame.exag - float(m.ez);
+            Figure f{float(m.ox + x - m.ex), float(m.oy + y - m.ey), base + p.up, yaw, 0, frameOf(Still, 0), 1, tintOf(1, 1, 1), float(std::fmod(m.t / m.stretch * 40, 6.2832 * 100))};
+            const float d = std::sqrt(f.x * f.x + f.y * f.y + f.z * f.z), roll = t > 1 ? 0.5f * std::sin(std::min(t - 1, 6.28f) * 0.5f) * (h < 0.5f ? 1 : -1) : 0;
+            if (d > kSkyReach || !m.sees(f.x, f.y, f.z, 60)) continue;
+            f.scale = std::min(drawnSize(d), 2.4f) * std::clamp((kSkyReach - d) / 3000, 0.0f, 1.0f) * std::clamp((t + 22) / 2, 0.0f, 1.0f) * std::clamp((16 - t) / 3, 0.0f, 1.0f);
+            const float su = std::sin(p.pitch) * std::cos(roll), sr = std::sin(roll);
+            f.up = snorm2(cy * su - sy * sr, sy * su + cy * sr);
+            add(Ju87, d, f);
+            if (r.state != Raid::Hits || t < -1.4f || t > 0) continue;          // the bomb, from the aircraft to the ground
+            const Plane from = planeAt(-1.4f, true);
+            const float u = (t + 1.4f) / 1.4f, ahead = from.ahead * (1 - u), up = from.up * (1 - u * (0.75f + 0.25f * u));
+            Figure b = f;
+            b.x = float(m.ox + c.x + at.x + cy * ahead - m.ex), b.y = float(m.oy + c.y + at.y + sy * ahead - m.ey), b.z = base + up, b.scale = f.scale * 1.4f, b.up = snorm2(cy * 0.92f, sy * 0.92f);
+            add(Bomb, d, b);
+        }
+    }
+}
+
 void Figures::update(app::View& v, app::Game& g, Field& field, const Moment& m) {
     for (auto& l : list_) l[0].clear(), l[1].clear();
     batches_.clear(), count = 0, ++frame_;
@@ -77,121 +235,11 @@ void Figures::update(app::View& v, app::Game& g, Field& field, const Moment& m) 
     static const bool review = std::getenv("WW2_PARADE");
     if (review) parade(v, m);
     if (g.now() && !review && v.camera.dist < kFigureReach * 1.6) {
-        const Terrain& land = v.terrain;
-        const float exag = land.frame.exag;
-        auto ground = [&](float x, float y) { return land.groundAt(m.ox + x, m.oy + y); };
-        auto slope = [&](float x, float y, float r, float& nx, float& ny) {
-            float a = (ground(x + r, y) - ground(x - r, y)) / (2 * r), b = (ground(x, y + r) - ground(x, y - r)) / (2 * r), l = 1 / std::sqrt(1 + a * a + b * b);
-            nx = -a * l, ny = -b * l;
-        };
+        const float exag = v.terrain.frame.exag;
         auto fade = [](float d) { return std::clamp((kFigureReach - d) / 2200, 0.0f, 1.0f); };
-        const float real = float(60 / m.stretch);               // seconds on screen in a minute
-        const float fast = m.f;
-
-        for (size_t i = 0; i < field.tracks.size(); ++i) {
-            const sim::Company &was = g.before()->companies[i], &c = g.now()->companies[i];
-            if (was.gone()) continue;
-            Track& t = field.tracks[i];
-            const Stance &a = t.s[1], &b = t.s[2];
-            const auto [cx, cy] = field.middle(int(i), m.f);
-            const float px = float(m.ox + cx - m.ex), py = float(m.oy + cy - m.ey), pz = ground(cx, cy) * exag - float(m.ez);
-            const float reach = 330 + t.cast->column / 2 + std::max(a.side, b.side) * 2, d = std::sqrt(px * px + py * py + pz * pz);
-            if (d - reach > kFigureReach || !m.sees(px, py, pz, reach + 60)) continue;
-            const float share = known(g, int(i), m.f);
-            if (share <= 0) continue;
-            if (d < 3500) field.land.want(v.world, m.ox + cx, m.oy + cy);
-            field.bodies(int(i));
-            const Cast& cast = *t.cast;
-            const bool rail = cast.travel == Travel::Rail;
-            for (size_t k = 0; k < cast.items.size(); ++k) {
-                if (t.left(k, m.f)) continue;
-                const Item& it = cast.items[k];
-                Body& o = t.bodies[k];
-                if (o.hide0 && o.hide1) continue;
-                const uint32_t h = hashOf(uint32_t(i), uint32_t(k), 41);
-                float seen = 1;
-                if (share < 1) {
-                    seen = std::clamp((share - 0.92f * chance(it.host >= 0 ? hashOf(uint32_t(i), uint32_t(it.host), 41) : h)) / 0.08f, 0.0f, 1.0f);
-                    if (seen <= 0) continue;
-                }
-                float x, y, yaw;
-                bool moving;
-                const float d0 = std::max(d - reach, std::min(d, hypotf(hypotf(float(m.ox + o.x0 + o.ox0 - m.ex), float(m.oy + o.y0 + o.oy0 - m.ey)), pz)));
-                float size = drawnSize(d0);
-                field.at(int(i), k, m.f, size, x, y, yaw, moving), size = Field::drawnAs(cast, size);
-                const bool still = !moving;
-                if (still ? (m.f <= o.t0 ? o.hide0 : o.hide1) : o.hideMove) continue;
-                if (moving || !o.placed || (uint32_t(frame_) + uint32_t(k)) % 12 == 0) {
-                    o.z = ground(x, y), o.placed = !moving;
-                    if (!man(it.model)) slope(x, y, it.model == Horse ? 1.0f : 2.4f, o.nx, o.ny);
-                }
-                Figure f{float(m.ox + x - m.ex), float(m.oy + y - m.ey), o.z * exag - float(m.ez), yaw, 0, 0, size, 0};
-                const float dist = std::sqrt(f.x * f.x + f.y * f.y + f.z * f.z);
-                f.scale *= seen * fade(dist);
-                if (f.scale < 0.05f || !m.sees(f.x, f.y, f.z, 60)) continue;
-                const uint8_t clip = moving ? o.clipMove : m.f <= o.t0 || (o.t0 == 0 && o.clip0 == o.clip1) || (still && o.t0 == 0 && o.dt == 1 && m.f < chance(h)) ? o.clip0 : o.clip1;
-                float phase = chance(h);
-                if (moving && clip != Still) {                  // whole steps in a minute, so that they do not stumble when the next begins
-                    const float rate = clip == Run ? 1.45f : clip == HorseWalk ? 0.85f : clip == HorseTrot || clip == Ride ? 1.35f : clip == HorseGallop ? 1.8f : 0.95f;
-                    phase += fast * std::max(1.0f, std::round(rate * real));
-                } else if (clip == Stand || clip == Observe || clip == HorseStand || clip == Load || clip == SitDown)
-                    phase += float(std::fmod(m.t / m.stretch * (clip == Load ? 0.55 : 0.12), 1000.0));
-                Model model = it.model;
-                if (o.march0 && o.march1) model = it.marching;
-                const bool towed = model == Pak36Tow || model == Bofors37Tow || model == Field75Tow || model == Howitzer105Tow;
-                if (towed) f.yaw += kPi;
-                const bool foot = man(it.model);
-                if (!foot) {                                    // wheels and tracks go round
-                    const float u = std::clamp((m.f - o.t0) / o.dt, 0.0f, 1.0f), far = hypotf(o.x1 + o.ox1 - o.x0 - o.ox0, o.y1 + o.oy1 - o.y0 - o.oy0);
-                    f.travel = (o.gone + far * u) / size * (towed ? -1.0f : rail && std::cos(o.hm - std::atan2(o.y1 - o.y0, o.x1 - o.x0)) < 0 ? -1.0f : 1.0f);
-                }
-                if (!foot) f.up = snorm2(o.nx * exag, o.ny * exag);
-                f.pose = frameOf(clip, phase), f.tint = it.model == Horse ? coat(h) : shade(h, foot ? 0.30f : 0.16f);
-                add(model, dist, f);
-
-                // Turrets follow the target.
-                const float aim = turnBy(a.aim, b.aim, m.f);
-                Mount on;
-                for (int q = 0; !foot && turretOf(it.model, q, on); ++q) {
-                    Figure u = f;
-                    const float cy_ = std::cos(yaw), sy = std::sin(yaw), side = on.at.x * cy_ - on.at.y * sy, up = on.at.x * sy + on.at.y * cy_;
-                    // Lean with the hull, to first order.
-                    const float zx = o.nx * exag, zy = o.ny * exag;
-                    u.x += (side + zx * on.at.z) * f.scale, u.y += (up + zy * on.at.z) * f.scale, u.z += (on.at.z - zx * side - zy * up) * f.scale;
-                    u.yaw = b.alert || a.alert ? aim + (chance(hashOf(h, 3)) - 0.5f) * 0.12f : yaw + (rail && q ? kPi : 0);
-                    if (rail && q == 1 && !(b.alert || a.alert)) u.yaw = yaw + kPi;
-                    add(on.turret, dist, u);
-                }
-                // The commander looks out unless somebody shoots at him.
-                if (it.role == Item::Fighting && !rail && b.suppression < 140 && dist < 1500) {
-                    const bool open = it.model != Tks;
-                    Mount on2;
-                    float up = turretOf(it.model, 0, on2) ? on2.at.z - (it.model == Pz4 ? 0.05f : 0.45f) : 0.35f;
-                    if (!open) up = 0.12f;
-                    Figure u = f;
-                    const float bx = it.model == Pz4 ? -0.52f : it.model == Tks ? -0.3f : on2.at.x - 0.15f, by = it.model == Tks ? 0.25f : it.model == Pz4 ? 0 : on2.at.y;
-                    const float sx = bx * std::cos(yaw) - by * std::sin(yaw), sy = bx * std::sin(yaw) + by * std::cos(yaw);
-                    u.x += (sx + o.nx * up) * f.scale, u.y += (sy + o.ny * up) * f.scale, u.z += (up - o.nx * sx - o.ny * sy) * f.scale;
-                    u.pose = frameOf(chance(h) < 0.5f ? Observe : Drive, 0.2f), u.up = 0;
-                    if (chance(h) >= 0.5f) u.z += 0.1f * f.scale;
-                    u.tint = tintOf(0.45f, 0.45f, 0.48f, 0.4f);
-                    if (it.model == Pz4 || it.model == Pz1 || it.model == Pz2 || it.model == Tks) add(c.side == sim::Side::Germany ? GermanBare : PolishBare, dist, u);
-                }
-                // Earthworks: a scrape for every man, a pit for every gun.
-                const float dug = (float(a.dug) + float(b.dug - a.dug) * m.f - 200) / 450;
-                if (dug > 0 && still && b.form == Line && (it.role == Item::Rifleman || it.role == Item::Leader || it.role == Item::Weapon) && dist < 2600) {
-                    const bool pit = it.role == Item::Weapon && it.model != Mortar && !it.inside;
-                    Figure u = f;
-                    u.yaw = b.dir + (chance(hashOf(h, 4)) - 0.5f) * 0.5f, u.scale *= std::min(1.0f, 0.55f + dug * 0.45f), u.pose = frameOf(Still, 0), u.tint = shade(h, 0.2f), u.up = 0;
-                    add(pit ? GunPit : Foxhole, dist, u);
-                    if (pit) {
-                        Figure q = f;
-                        q.x += (std::cos(yaw) * -3.6f - std::sin(yaw) * 1.9f) * f.scale, q.y += (std::sin(yaw) * -3.6f + std::cos(yaw) * 1.9f) * f.scale, q.tint = shade(h, 0.2f);
-                        add(Crates, dist, q);
-                    }
-                }
-            }
-        }
+        for (size_t i = 0; i < field.tracks.size(); ++i)
+            if (!g.before()->companies[i].gone()) draw(v, field, m, field.tracks[i], uint32_t(i), known(g, int(i), m.f), g.now()->companies[i].side);
+        for (Party& p : field.parties) draw(v, field, m, p.t, p.id, 1, p.side);
 
         // The dead, the wrecks and the holes in the ground.
         const float minute = float(g.minutes());
@@ -209,8 +257,8 @@ void Figures::update(app::View& v, app::Game& g, Field& field, const Moment& m) 
             field.lies(o, size, x, y);
             f.x = float(m.ox + x - m.ex), f.y = float(m.oy + y - m.ey);
             if (frame_ - o.placed > 20) {
-                o.z = ground(x, y), o.placed = frame_ - int(o.hash % 10);
-                slope(x, y, o.kind == Fallen::Man ? 0.8f : 2.4f, o.nx, o.ny);
+                o.z = ground(v, m, x, y), o.placed = frame_ - int(o.hash % 10);
+                slope(v, m, x, y, o.kind == Fallen::Man ? 0.8f : 2.4f, o.nx, o.ny);
             }
             f.z = o.z * exag - float(m.ez), d = hypotf(d, f.z);
             if (d > kFigureReach || !m.sees(f.x, f.y, f.z, 15)) continue;
@@ -236,7 +284,7 @@ void Figures::update(app::View& v, app::Game& g, Field& field, const Moment& m) 
             Figure f{float(m.ox + o.x - m.ex), float(m.oy + o.y - m.ey), 0, o.size * 40, 0, 0, o.size, tintOf(1, 1, 1)};
             const float d = hypotf(f.x, f.y);
             if (d > 3200) continue;
-            if (frame_ - o.placed > 30) o.z = ground(o.x, o.y), o.placed = frame_ - int(uint32_t(o.x * 7) % 10);
+            if (frame_ - o.placed > 30) o.z = ground(v, m, o.x, o.y), o.placed = frame_ - int(uint32_t(o.x * 7) % 10);
             f.z = o.z * exag - float(m.ez);
             if (!m.sees(f.x, f.y, f.z, 10)) continue;
             f.scale *= 1 + 0.5f * (drawnSize(d) - 1), f.scale *= std::clamp((3200 - d) / 800, 0.0f, 1.0f);
@@ -244,6 +292,8 @@ void Figures::update(app::View& v, app::Game& g, Field& field, const Moment& m) 
             add(Crater, d, f);
         }
     }
+
+    if (g.now() && !review) aircraft(v, g, field, m);
 
     size_t n = 0;
     for (auto& l : list_) n += l[0].size() + l[1].size();

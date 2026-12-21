@@ -25,6 +25,13 @@ constexpr float kFigureReach = 7200;
 // How much of a company the player sees: 0 none, 1 all of it.
 float known(const app::Game& g, int company, float f);
 
+// Where a dive bomber is: `since` its bombs struck, seconds on screen. Metres from its target; the way it points, down positive.
+struct Plane { float ahead, up, pitch; };
+Plane planeAt(float since, bool dives);
+constexpr float kSkyReach = 14000;
+// The point a raid is flying at, as well as anybody can tell at that minute.
+Spot raidPoint(const Raid& r, double minute, float stretch);
+
 class Figures {
 public:
     void init(app::View& v);
@@ -37,6 +44,10 @@ public:
 private:
     struct Figure { float x, y, z, yaw; uint32_t up, pose; float scale; uint32_t tint; float travel = 0; };
     void add(Model m, float dist, const Figure& f);
+    void draw(app::View& v, Field& field, const Moment& m, Track& t, uint32_t seed, float share, sim::Side side);
+    void aircraft(app::View& v, app::Game& g, Field& field, const Moment& m);
+    float ground(const app::View& v, const Moment& m, float x, float y) const { return v.terrain.groundAt(m.ox + x, m.oy + y); }
+    void slope(const app::View& v, const Moment& m, float x, float y, float r, float& nx, float& ny) const;
     static uint32_t frameOf(uint8_t clip, float phase) { return uint32_t(clip) * kFrames + uint32_t(phase * kFrames) % kFrames; }
     Models models_;
     Buffer mesh_, bones_;

@@ -1,0 +1,114 @@
+// Supply: from the cities along whole railways to the railheads, and by road from there. Pockets live on what is in them.
+#include "campaign.hpp"
+#include <algorithm>
+#include <cmath>
+
+namespace campaign {
+
+void Campaign::supplies() {
+    const Ground& g = *ground;
+    static thread_local std::vector<int> queue, area;
+    static thread_local std::vector<std::vector<int>> bucket;
+    area.assign(g.size(), 0);
+    std::vector<uint8_t> main{0};                               // [area]: joined to its country
+    std::vector<int> stores{0};                                 // [area]: division-hours in its cities
+    std::vector<int> eaters{0};
+    for (int c : g.landCells) if (war(owner[size_t(c)])) flow[size_t(c)] = 0, haul[size_t(c)] = -1;
+
+    // Areas: land of one side that hangs together.
+    for (int c0 : g.landCells) {
+        uint8_t o = owner[size_t(c0)];
+        if (!war(o) || area[size_t(c0)]) continue;
+        const int id = int(main.size());
+        queue.clear(), queue.push_back(c0), area[size_t(c0)] = id;
+        int sources = 0, store = 0;
+        for (size_t i = 0; i < queue.size(); ++i) {
+            int c = queue[i];
+            if (int k = g.city[size_t(c)]; k >= 0) {
+                const City& q = g.cities[size_t(k)];
+                if (q.country == owner[size_t(c)] && q.people >= 40) ++sources;
+                store += stock[size_t(k)];
+            }
+            for (int d = 0; d < 8; ++d) if (int q = g.step(c, d); q >= 0 && !area[size_t(q)] && g.land[size_t(q)] && owner[size_t(q)] && friends(o, owner[size_t(q)])) area[size_t(q)] = id, queue.push_back(q);
+        }
+        // A ring around one city is a siege; a country is something with land and several towns. 450 squares is 29,000 square km.
+        main.push_back(queue.size() >= 450 && sources >= 3), stores.push_back(store), eaters.push_back(0);
+        // A country taking back its strength in another's land counts by its army's way home, so an area without a source but
+        // touching the sea (an expeditionary force) would be cut off; nobody is in that position in 1939.
+        if (!main.back()) continue;
+
+        // Along the rails from every town that can feed an army.
+        auto& rail = queue;                                     // reuse: start again with the sources
+        std::vector<int> land(queue.begin(), queue.end());
+        rail.clear();
+        for (int c : land) if (int k = g.city[size_t(c)]; k >= 0 && g.cities[size_t(k)].people >= 40 && g.cities[size_t(k)].country == owner[size_t(c)] && g.rail[size_t(c)] && track[size_t(c)] >= 100) haul[size_t(c)] = 0, rail.push_back(c);
+        for (size_t i = 0; i < rail.size(); ++i) {
+            int c = rail[i];
+            for (int d = 0; d < 8; ++d) if (g.rail[size_t(c)] >> d & 1) {
+                int q = g.step(c, d);
+                if (q < 0 || area[size_t(q)] != id || haul[size_t(q)] >= 0) continue;
+                bool front = !threat_[owner[size_t(q)]].empty() && threat_[owner[size_t(q)]][size_t(q)] > 0;
+                if (track[size_t(q)] >= 100 && !front) haul[size_t(q)] = 0, rail.push_back(q);
+                else if (track[size_t(q)] < 100 && !front) {    // engineers work outwards from the railhead
+                    // German railway troops put lines in Poland back at roughly 10 km a day each. Invented: others are slower;
+                    // the Soviet Union also has to change the gauge.
+                    uint8_t o2 = owner[size_t(q)];
+                    int rate = o2 == soviet_ ? 9 : nations[o2].skill > 0 ? 30 : 15;
+                    track[size_t(q)] = uint8_t(std::min(100, track[size_t(q)] + rate));
+                }
+            }
+        }
+        // By road, in buckets of a kilometre.
+        const int most = 400;
+        bucket.resize(size_t(most) + 1);
+        for (auto& b : bucket) b.clear();
+        for (int c : rail) bucket[0].push_back(c);
+        for (int k = 0; k <= most; ++k) for (size_t i = 0; i < bucket[size_t(k)].size(); ++i) {
+            int c = bucket[size_t(k)][i];
+            if (haul[size_t(c)] != k) continue;
+            for (int d = 0; d < 8; ++d) {
+                int q = g.step(c, d);
+                if (q < 0 || area[size_t(q)] != id) continue;
+                float km = (d & 1 ? 11.3f : 8.0f) * 100 / float(std::max<int>(30, g.road[size_t(q)]));
+                Land l = Land(g.land[size_t(q)]);
+                km *= l == Land::Mountain ? 2.0f : l == Land::Marsh ? 1.6f : l == Land::Hills ? 1.2f : 1.0f;
+                if (g.great[size_t(c)] >> d & 1) km += 10;
+                if (!threat_[owner[size_t(q)]].empty() && threat_[owner[size_t(q)]][size_t(q)]) km *= at(q).empty() ? 3.0f : 1.3f;       // under fire, or past enemies
+                km *= 1 + float(harried(q, owner[size_t(q)])) / 200;
+                int v = k + std::max(1, int(km));
+                if (v <= most && (haul[size_t(q)] < 0 || v < haul[size_t(q)])) haul[size_t(q)] = int16_t(v), bucket[size_t(v)].push_back(q);
+            }
+        }
+        for (int c : land) if (haul[size_t(c)] >= 0) flow[size_t(c)] = uint8_t(std::clamp(118 - haul[size_t(c)] * 100 / 210, 0, 100));     // full to 40 km, nothing beyond 250
+    }
+
+    for (auto& u : units) if (u.inField() && war(u.nation)) ++eaters[size_t(area[size_t(u.cell)])];
+    std::vector<int> eaten(main.size());
+    for (size_t i = 0; i < units.size(); ++i) {
+        Unit& u = units[i];
+        if (u.gone_() || !war(u.nation) || u.state == State::OnTrain) continue;
+        const Type& t = types[size_t(u.type)];
+        int a = area[size_t(u.cell)];
+        if (!friends(u.nation, owner[size_t(u.cell)])) a = 0;
+        if (a && main[size_t(a)]) {
+            u.cut = 0;
+            // Horse columns reach less far than lorries.
+            int f = flow[size_t(u.cell)];
+            if (!t.motorised) f = std::max(0, f - std::max(0, int(haul[size_t(u.cell)]) - 60) / 4);
+            u.supply = int16_t(std::min(1000, u.supply + f * 13 / 10));
+            if (hour > 48 && haul[size_t(u.cell)] < 0) u.cut = 1;
+        } else {
+            u.cut = int16_t(std::min(9999, u.cut + 6));
+            if (a && stores[size_t(a)] > eaten[size_t(a)]) u.supply = int16_t(std::min(1000, u.supply + 60)), eaten[size_t(a)] += 6;
+        }
+        u.supply = int16_t(std::min(1000, u.supply + (types[size_t(u.type)].motorised ? 4 : 14)));       // bread, oats and cattle from the land
+    }
+    // What was eaten comes out of the stores of that pocket.
+    for (size_t k = 0; k < g.cities.size(); ++k) {
+        int a = area[size_t(g.cities[k].cell)];
+        if (!a || !eaten[size_t(a)] || !stock[k]) continue;
+        int take = std::min<int>(stock[k], eaten[size_t(a)]);
+        stock[k] = int16_t(stock[k] - take), eaten[size_t(a)] -= take;
+    }
+}
+}  // namespace campaign

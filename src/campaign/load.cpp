@@ -1,0 +1,360 @@
+// Fills a Campaign from the text files. Formats: docs/areas.md for data/oob, the head of each file for data/campaign.
+// The files are written by several hands, so this reads what it can, guesses where it must, and says what it guessed.
+#include "campaign.hpp"
+#include "map/world.hpp"
+#include <algorithm>
+#include <cmath>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <functional>
+#include <map>
+#include <sstream>
+
+namespace campaign {
+namespace {
+
+struct Table {
+    std::map<std::string, size_t> column;
+    std::vector<std::vector<std::string>> rows;
+    bool read(const std::string& path) {
+        std::ifstream f(path);
+        if (!f) return false;
+        for (std::string l; std::getline(f, l);) {
+            if (!l.empty() && l.back() == '\r') l.pop_back();
+            if (l.empty() || l[0] == '#') continue;
+            std::vector<std::string> v;
+            for (size_t a = 0;;) {
+                size_t b = l.find('\t', a);
+                v.push_back(l.substr(a, b == std::string::npos ? b : b - a));
+                if (b == std::string::npos) break;
+                a = b + 1;
+            }
+            if (column.empty()) for (size_t i = 0; i < v.size(); ++i) column[v[i]] = i;
+            else rows.push_back(std::move(v));
+        }
+        return !column.empty();
+    }
+    std::string text(const std::vector<std::string>& r, const char* c) const {
+        auto it = column.find(c);
+        return it == column.end() || it->second >= r.size() ? std::string() : r[it->second];
+    }
+    double number(const std::vector<std::string>& r, const char* c, double otherwise) const {
+        std::string s = text(r, c);
+        char* end;
+        double v = std::strtod(s.c_str(), &end);
+        return end == s.c_str() ? otherwise : v;
+    }
+};
+
+// Lower case without accents, for comparing names from different sources.
+std::string plain(const std::string& s) {
+    static const std::map<std::string, char> fold = {{"ą", 'a'}, {"ć", 'c'}, {"ę", 'e'}, {"ł", 'l'}, {"Ł", 'l'}, {"ń", 'n'}, {"ó", 'o'}, {"ś", 's'}, {"Ś", 's'}, {"ź", 'z'}, {"ż", 'z'}, {"Ż", 'z'},
+        {"ä", 'a'}, {"ö", 'o'}, {"ü", 'u'}, {"é", 'e'}, {"è", 'e'}, {"É", 'e'}, {"á", 'a'}, {"í", 'i'}, {"č", 'c'}, {"ř", 'r'}, {"š", 's'}, {"ž", 'z'}, {"ý", 'y'}};
+    std::string o;
+    for (size_t i = 0; i < s.size(); ++i) {
+        if (auto it = fold.find(s.substr(i, 2)); it != fold.end()) o += it->second, ++i;
+        else o += char(std::tolower(static_cast<unsigned char>(s[i])));
+    }
+    return o;
+}
+bool letter(char c) { return std::isalnum(static_cast<unsigned char>(c)); }
+// Does `name` contain one of the alternatives, starting at a word? Short ones ("XV") must be whole words.
+bool matches(const std::string& name, const std::string& alternatives) {
+    std::string n = plain(name), a;
+    for (std::istringstream s(alternatives); std::getline(s, a, '|');) {
+        a = plain(a);
+        for (size_t p = n.find(a); p != std::string::npos; p = n.find(a, p + 1)) {
+            bool starts = !p || !letter(n[p - 1]), ends = p + a.size() == n.size() || !letter(n[p + a.size()]);
+            if (starts && (ends || a.size() > 4)) return true;
+        }
+    }
+    return false;
+}
+
+int32_t hourOf(const std::string& date, int32_t otherwise) {
+    int y, m, d;
+    if (std::sscanf(date.c_str(), "%d-%d-%d", &y, &m, &d) != 3) return otherwise;
+    auto days = [](int y, int m, int d) {                       // civil calendar to a day number
+        y -= m <= 2;
+        int era = y / 400, yoe = y - era * 400, doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1;
+        return era * 146097 + yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    };
+    return (days(y, m, d) - days(1939, 9, 1)) * 24;
+}
+
+std::vector<double> numbers(const std::string& s) {
+    std::vector<double> v;
+    std::istringstream i(s);
+    for (double d; i >> d;) v.push_back(d);
+    return v;
+}
+}  // namespace
+
+Files findFiles(const std::string& program) {
+    namespace fs = std::filesystem;
+    std::error_code e;
+    std::vector<fs::path> roots;
+    if (const char* d = std::getenv("WW2_GAME")) roots.push_back(d);
+    for (fs::path p : {fs::absolute(fs::path(program), e).parent_path(), fs::current_path(e), fs::read_symlink("/proc/self/exe", e).parent_path()})
+        for (int i = 0; i < 4 && !p.empty(); ++i, p = p.parent_path()) roots.push_back(p);
+    for (auto& r : roots)
+        if (fs::exists(r / "data/campaign/plans.tsv", e)) {
+            const char* other = std::getenv("WW2_OOB");
+            return {other ? other : (r / "data/oob").string(), (r / "data/campaign").string()};
+        }
+    return {"data/oob", "data/campaign"};
+}
+
+bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Campaign& c, std::string& error, std::vector<std::string>& notes) {
+    c.nations.assign(kNations, {});
+    std::map<std::string, uint8_t> byName;
+    for (auto& k : world.countries) if (k.id < kNations) c.nations[k.id].name = k.name, byName[plain(k.name)] = k.id;
+    for (auto [a, b] : {std::pair{"ussr", "soviet union"}, {"great britain", "united kingdom"}, {"britain", "united kingdom"}, {"uk", "united kingdom"}, {"free city of danzig", "danzig"}})
+        if (byName.count(b)) byName[a] = byName[b];
+    auto nation = [&](const std::string& n) { auto it = byName.find(plain(n)); return it == byName.end() ? uint8_t(0) : it->second; };
+    auto open = [&](Table& t, const std::string& path) { if (t.read(path)) return true; error = "cannot read " + path; return false; };
+    auto place = [&](double lon, double lat) { double x, y; map::project(lon, lat, x, y); return g->cellAt(x, y); };
+
+    // The Free City joined Germany on the first morning.
+    if (uint8_t a = nation("Danzig"), b = nation("Germany"); a && b) for (auto& o : g->home) if (o == a) o = b;
+
+    // How nations fight, and who marches with whom.
+    Table t;
+    if (!open(t, f.own + "/nations.tsv")) return false;
+    for (auto& r : t.rows) {
+        uint8_t n = nation(t.text(r, "nation"));
+        if (!n) { notes.push_back("nations.tsv: no country " + t.text(r, "nation")); continue; }
+        auto& k = c.nations[n];
+        k.skill = int8_t(t.number(r, "skill", 0)), k.planHours = int8_t(t.number(r, "plan_hours", 24)), k.boldness = int16_t(t.number(r, "boldness", 150)), k.replace = int16_t(t.number(r, "replace", 0));
+        std::string a;
+        for (std::istringstream s(t.text(r, "allies")); std::getline(s, a, ',');) if (uint8_t o = nation(a)) k.friends |= 1ull << o;
+    }
+
+    // Lines on the ground.
+    Table l;
+    if (!open(l, f.own + "/lines.tsv")) return false;
+    g->pact.assign(g->size(), 0);
+    for (auto& r : l.rows) {
+        auto p = numbers(l.text(r, "points"));
+        bool pact = l.text(r, "kind") == "pact";
+        uint8_t n = nation(l.text(r, "nation"));
+        std::vector<std::pair<double, double>> m;
+        for (size_t i = 0; i + 1 < p.size(); i += 2) { double x, y; map::project(p[i], p[i + 1], x, y); m.push_back({x, y}); }
+        if (!pact) {
+            for (size_t i = 0; i < m.size(); ++i) for (int s = 0; s <= 40; ++s) {
+                auto a = m[i], b = m[std::min(i + 1, m.size() - 1)];
+                int q = g->cellAt(a.first + (b.first - a.first) * s / 40, a.second + (b.second - a.second) * s / 40);
+                if (q >= 0 && g->land[size_t(q)] && g->home[size_t(q)] == n) g->fort[size_t(q)] = std::max(g->fort[size_t(q)], uint8_t(l.number(r, "strength", 0)));
+            }
+        } else for (int q : g->landCells) if (g->home[size_t(q)] == n) {        // east of the line at this northing
+            double y = g->mapY(q), at = m.empty() ? 1e9 : y > m.front().second ? m.front().first : m.back().first;
+            for (size_t i = 0; i + 1 < m.size(); ++i) if (y <= m[i].second && y > m[i + 1].second) at = m[i].first + (m[i + 1].first - m[i].first) * (y - m[i].second) / (m[i + 1].second - m[i].second);
+            g->pact[size_t(q)] = g->mapX(q) > at;
+        }
+    }
+
+    // Towns.
+    Table k;
+    if (!open(k, f.own + "/cities.tsv")) return false;
+    for (auto& q : g->cities) q.people = q.people * 2 / 3;
+    c.stock.assign(g->cities.size(), 0);
+    for (size_t i = 0; i < g->cities.size(); ++i) {
+        auto& q = g->cities[i];
+        for (auto& r : k.rows) if (plain(k.text(r, "name")) == plain(q.name)) q.people = int(k.number(r, "people", q.people)), c.stock[i] = int16_t(k.number(r, "stores", 0) * 24), q.garrison = int(k.number(r, "garrison", 0));
+        if (!c.stock[i]) c.stock[i] = int16_t(std::min(2400, q.people * 24 / 60));
+    }
+
+    // Kinds of division.
+    Table d;
+    if (!open(d, f.oob + "/division_types.tsv")) return false;
+    std::map<std::string, int> typeAt;
+    for (auto& r : d.rows) {
+        Type y;
+        y.name = d.text(r, "name").empty() ? d.text(r, "type") : d.text(r, "name"), y.nation = nation(d.text(r, "nation"));
+        y.men = int(d.number(r, "men", 0)), y.horses = int(d.number(r, "horses", 0)), y.trucks = int(d.number(r, "trucks", 0)), y.tanks = int(d.number(r, "tanks", 0));
+        y.guns = int(d.number(r, "guns", 0)), y.antiTank = int(d.number(r, "at_guns", 0)), y.battalions = int(d.number(r, "battalions", 0));
+        std::string m = d.text(r, "motorised"), a = d.text(r, "armoured"), n = plain(d.text(r, "type") + " " + y.name);
+        auto yes = [](const std::string& s) { return !s.empty() && s != "0" && s != "no" && s != "false"; };
+        auto has = [&](std::initializer_list<const char*> w) { for (auto* q : w) if (n.find(q) != std::string::npos) return true; return false; };
+        y.motorised = yes(m), y.armoured = yes(a);
+        y.kind = y.armoured || has({"panzer", "tank", "armoured", "armored", "light div", "mechanised div", "mechanized div"}) ? Type::Panzer : y.motorised ? Type::Motor : has({"cavalry", "mounted", "kawaler"}) ? Type::Cavalry
+               : has({"mountain", "gebirg", "alpine", "alpin"}) ? Type::Mountain : has({"garrison", "fortress", "fortif", "coast"}) ? Type::Fortress : Type::Infantry;
+        if (!y.men) y.men = y.kind == Type::Panzer ? 10000 : 14000, notes.push_back("no men given for " + y.name);
+        y.speed = int(d.number(r, "speed_km_day", y.motorised ? 100 : y.kind == Type::Cavalry ? 45 : 25));
+        typeAt[plain(d.text(r, "type"))] = int(c.types.size());
+        c.types.push_back(y);
+    }
+    if (c.types.empty()) { error = "no division types"; return false; }
+
+    // Headquarters and divisions.
+    Table u;
+    if (!open(u, f.oob + "/units.tsv")) return false;
+    std::map<std::string, const std::vector<std::string>*> rowAt;
+    for (auto& r : u.rows) rowAt[u.text(r, "id")] = &r;
+    std::map<std::string, int> hqAt;
+    auto levelOf = [&](const std::vector<std::string>& r) {
+        std::string s = plain(u.text(r, "level"));
+        return s == "corps" ? 1 : s == "army" ? 2 : s == "army_group" || s == "front" || s == "army group" ? 3 : 0;
+    };
+    for (auto& r : u.rows) if (int lv = levelOf(r)) {
+        Hq h;
+        h.id = u.text(r, "id"), h.name = u.text(r, "name"), h.commander = u.text(r, "commander"), h.nation = nation(u.text(r, "nation")), h.level = uint8_t(lv);
+        if (!h.nation) { notes.push_back(h.name + ": no country " + u.text(r, "nation")); continue; }
+        double lon = u.number(r, "lon", 999), lat = u.number(r, "lat", 999);
+        if (lon < 900 && lat < 900) h.cell = place(lon, lat);
+        hqAt[h.id] = int(c.hqs.size());
+        c.hqs.push_back(h);
+    }
+    auto above = [&](std::string id) {                          // the nearest corps or higher staff
+        for (int i = 0; i < 8 && !id.empty(); ++i) {
+            if (auto h = hqAt.find(id); h != hqAt.end()) return h->second;
+            auto it = rowAt.find(id);
+            if (it == rowAt.end()) break;
+            id = u.text(*it->second, "parent");
+        }
+        return -1;
+    };
+    for (auto& r : u.rows) if (auto h = hqAt.find(u.text(r, "id")); h != hqAt.end()) c.hqs[size_t(h->second)].parent = int16_t(above(u.text(r, "parent")));
+    std::vector<int> crowd(g->size());                        // divisions placed on each square so far
+    int unplaced = 0;
+    auto divisions = [&](const Table& u, std::vector<Unit>& into) { for (auto& r : u.rows) {
+        std::string lv = plain(u.text(r, "level"));
+        if (levelOf(r) || (lv != "division" && lv != "brigade" && lv != "regiment")) continue;
+        if (auto p = rowAt.find(u.text(r, "parent")); p != rowAt.end() && plain(u.text(*p->second, "level")) == "division") continue;      // counted in its division
+        Unit v;
+        v.id = u.text(r, "id"), v.name = u.text(r, "name"), v.nation = nation(u.text(r, "nation")), v.hq = int16_t(above(u.text(r, "parent")));
+        if (!v.nation) { notes.push_back(v.name + ": no country " + u.text(r, "nation")); continue; }
+        auto ty = typeAt.find(plain(u.text(r, "type")));
+        if (ty == typeAt.end()) {                               // any type of the same nation with a like name, or its first
+            int best = -1;
+            std::string n = plain(v.name + " " + u.text(r, "type"));
+            for (size_t i = 0; i < c.types.size(); ++i) if (c.types[i].nation == v.nation) {
+                auto kd = c.types[i].kind;
+                bool fits = (kd == Type::Cavalry && n.find("cav") != n.npos) || (kd == Type::Panzer && (n.find("panzer") != n.npos || n.find("tank") != n.npos)) || (kd == Type::Infantry && n.find("inf") != n.npos);
+                if (best < 0 || fits) { best = int(i); if (fits) break; }
+            }
+            if (best < 0) { notes.push_back(v.name + ": unknown type " + u.text(r, "type")); continue; }
+            notes.push_back(v.name + ": unknown type '" + u.text(r, "type") + "', taken for " + c.types[size_t(best)].name);
+            v.type = int16_t(best);
+        } else v.type = int16_t(ty->second);
+        const Type& y = c.types[size_t(v.type)];
+        double lon = u.number(r, "lon", 999), lat = u.number(r, "lat", 999), pct = u.number(r, "strength_pct", 100) / 100;
+        for (auto p = u.text(r, "parent"); lon > 900 && rowAt.count(p); p = u.text(*rowAt[p], "parent")) lon = u.number(*rowAt[p], "lon", 999), lat = u.number(*rowAt[p], "lat", 999);
+        int cell = lon < 900 && lat < 900 ? place(lon, lat) : -1;
+        if (cell < 0) { ++unplaced; continue; }
+        // The nearest square of its own (or a friend's) land with room.
+        int best = -1;
+        double far = 1e18;
+        for (int ring = 0; ring < 12 && best < 0; ++ring)
+            for (int dy = -ring; dy <= ring; ++dy) for (int dx = -ring; dx <= ring; ++dx) {
+                int qx = g->x(cell) + dx, qy = g->y(cell) + dy;
+                if (std::max(std::abs(dx), std::abs(dy)) != ring || qx < 0 || qy < 0 || qx >= g->w || qy >= g->h) continue;
+                int q = qy * g->w + qx;
+                uint8_t o = g->home[size_t(q)];
+                double m = g->metres(cell, q);
+                if (g->land[size_t(q)] && (o == v.nation || (c.nations[v.nation].friends >> o & 1)) && crowd[size_t(q)] < 3 && m < far) best = q, far = m;
+            }
+        if (best < 0) { notes.push_back(v.name + " (" + u.text(r, "nation") + ") has no land of its own near " + u.text(r, "lat") + " N " + u.text(r, "lon") + " E: left out"); continue; }
+        ++crowd[size_t(best)];
+        v.cell = best;
+        v.men = v.start = int32_t(y.men * pct), v.tanks = int16_t(y.tanks * pct), v.guns = int16_t(y.guns * pct);
+        v.ready = hourOf(u.text(r, "available"), 0);
+        // Training, read from the kind of division. Invented.
+        std::string n = plain(d.rows[size_t(v.type)][0] + " " + y.name);
+        auto has = [&](std::initializer_list<const char*> w) { for (auto* q : w) if (n.find(q) != std::string::npos) return true; return false; };
+        v.experience = int16_t(has({"4th", "4.w", "wave4", "wave_4", "landwehr"}) ? 380 : has({"3rd", "3.w", "wave3", "wave_3", "reserve", "garrison", "fortress", "border", "frontier", "series b", "serie b"}) ? 360 : has({"2nd", "wave2", "wave_2"}) ? 440 : 540);
+        v.dug = v.ready <= 0 ? 350 : 0;
+        into.push_back(std::move(v));
+    } };
+    divisions(u, c.units);
+    Table young;
+    if (young.read(f.oob + "/units_later.tsv")) divisions(young, c.later);
+    Table ships;
+    if (ships.read(f.oob + "/moves.tsv")) for (auto& r : ships.rows)
+        for (size_t i = 0; i < c.units.size(); ++i) if (c.units[i].id == ships.text(r, "id"))
+            if (int q = place(ships.number(r, "lon", 0), ships.number(r, "lat", 0)); q >= 0 && g->land[size_t(q)]) c.passages.push_back({int(i), hourOf(ships.text(r, "date"), -1), q});
+    if (c.units.empty()) { error = "no divisions in " + f.oob + "/units.tsv"; return false; }
+    if (unplaced) notes.push_back(std::to_string(unplaced) + " divisions have no position and were left out");
+
+    // Intentions. A corps without one follows its army; an army without one stands.
+    Table p;
+    if (!open(p, f.own + "/plans.tsv")) return false;
+    for (auto& r : p.rows) {
+        uint8_t n = nation(p.text(r, "nation"));
+        bool found = false;
+        for (auto& h : c.hqs) {
+            if (h.nation != n || !(matches(h.name, p.text(r, "hq")) || matches(h.id, p.text(r, "hq")))) continue;
+            if (h.stance != Stance::Stand) continue;
+            found = true;
+            std::string s = p.text(r, "stance"), leg;
+            h.stance = s == "attack" ? Stance::Attack : s == "hold" ? Stance::Hold : s == "demonstrate" ? Stance::Demonstrate : Stance::Stand;
+            for (std::istringstream i(p.text(r, "legs")); std::getline(i, leg, ';');) {
+                size_t a = leg.find_first_not_of(' '), b = leg.find_first_of("0123456789", a == std::string::npos ? 0 : a);
+                if (a == std::string::npos || b == std::string::npos) continue;
+                auto v = numbers(leg.substr(b));
+                Leg q;
+                q.name = leg.substr(a, b - a), q.name.erase(q.name.find_last_not_of(' ') + 1);
+                if (v.size() >= 2) q.cell = place(v[0], v[1]);
+                if (v.size() >= 4) q.end = place(v[2], v[3]);
+                if (q.cell >= 0) h.legs.push_back(q);
+            }
+        }
+        if (!found) notes.push_back("plans.tsv: no headquarters " + p.text(r, "nation") + ", " + p.text(r, "hq"));
+    }
+
+    // A corps held directly by an army group, with no army above it, goes to the nearest army that attacks.
+    for (auto& h : c.hqs) if (h.level == 1 && h.parent >= 0 && c.hqs[size_t(h.parent)].level == 3 && h.cell >= 0) {
+        int best = -1;
+        for (size_t i = 0; i < c.hqs.size(); ++i) if (auto& a = c.hqs[i]; a.level == 2 && a.parent == h.parent && a.stance == Stance::Attack && a.cell >= 0 && (best < 0 || g->metres(a.cell, h.cell) < g->metres(c.hqs[size_t(best)].cell, h.cell))) best = int(i);
+        if (best >= 0) h.parent = int16_t(best);
+    }
+
+    // Aircraft.
+    Table a;
+    if (!open(a, f.own + "/air.tsv")) return false;
+    for (auto& r : a.rows) {
+        Wing w;
+        std::string s = a.text(r, "role");
+        w.name = a.text(r, "name"), w.nation = nation(a.text(r, "nation")), w.role = s == "fighter" ? Role::Fighter : s == "dive" ? Role::Dive : s == "recon" ? Role::Recon : Role::Bomber;
+        w.planes = w.start = int16_t(a.number(r, "planes", 0)), w.quality = int16_t(a.number(r, "quality", 100)), w.reach = int16_t(a.number(r, "reach_km", 300));
+        w.cell = place(a.number(r, "lon", 0), a.number(r, "lat", 0));
+        if (w.nation && w.cell >= 0) c.wings.push_back(w);
+    }
+
+    // The timeline: what each line does is read from its words.
+    Table e;
+    if (!open(e, f.oob + "/timeline.tsv")) return false;
+    Table acts;
+    acts.read(f.oob + "/timeline_actions.tsv");
+    for (auto& r : e.rows) {
+        Turn q;
+        q.hour = hourOf(e.text(r, "date"), -1), q.nation = nation(e.text(r, "nation")), q.text = e.text(r, "event"), q.condition = e.text(r, "condition"), q.fallback = e.text(r, "fallback");
+        if (q.hour < 0 || !q.nation) continue;
+        std::string s = plain(q.text);
+        auto has = [&](std::initializer_list<const char*> w) { for (auto* z : w) if (s.find(z) != std::string::npos) return true; return false; };
+        // timeline_actions.tsv says exactly what a line does; without it, the words have to do.
+        bool told = false;
+        for (auto& y : acts.rows) if (acts.text(y, "date") == e.text(r, "date") && nation(acts.text(y, "nation")) == q.nation) {
+            std::string what = acts.text(y, "action"), target = acts.text(y, "target");
+            uint8_t to = nation(target);
+            if ((what != "war" && what != "mobilise" && what != "enter") || (to && s.find(plain(target)) == std::string::npos)) continue;
+            if (acts.text(y, "note").find("player's choice") != std::string::npos) q.condition = "Player's choice";
+            told = true, q.against = to;
+            q.what = what == "mobilise" ? Turn::Mobilise : what == "enter" ? Turn::Note : has({"declares war"}) ? Turn::War : Turn::Enter;
+            break;
+        }
+        if (told || !acts.rows.empty()) { c.timeline.push_back(q); continue; }
+        size_t at = std::string::npos;
+        for (auto& [name, id] : byName) if (id != q.nation && name.size() > 3) if (size_t w = s.find(name); w < at) at = w, q.against = id;
+        if (q.against && has({"declares war", "war on", "at war with"}) && !has({"not declare", "does not"})) q.what = Turn::War;
+        else if (q.against && has({"invade", "enter", "attack", "crosses into"})) q.what = Turn::Enter;
+        else if (has({"mobilis", "mobiliz"})) q.what = Turn::Mobilise;
+        c.timeline.push_back(q);
+    }
+    std::stable_sort(c.timeline.begin(), c.timeline.end(), [](const Turn& x, const Turn& y) { return x.hour < y.hour; });
+    c.ground = g;
+    c.begin();
+    return true;
+}
+}  // namespace campaign

@@ -94,6 +94,7 @@ public:
 private:
     std::unique_ptr<sim::Battle> now_, before_;
     double fraction_ = 1;
+    double clock_ = 285;                                        // minutes, when no battle is loaded; it began at a quarter to five
 };
 
 class Layer {
@@ -113,6 +114,7 @@ public:
 std::unique_ptr<Layer> makeUi();                                // src/ui/
 std::unique_ptr<Layer> makeUnits();                             // src/units/
 std::unique_ptr<Layer> makeSound();                             // src/sound/
+std::unique_ptr<Layer> makeCampaign();                          // src/campaign/layer/
 std::unique_ptr<Layer> makeEconomy();                           // src/nation/layer/; first, since its sheet covers the others
 
 }  // namespace app

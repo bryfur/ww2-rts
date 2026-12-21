@@ -1,5 +1,6 @@
 #include "ui.hpp"
 #include "formation.hpp"
+#include "sound/cue.hpp"
 #include <SDL3/SDL.h>
 
 namespace app {
@@ -105,13 +106,16 @@ void Ui::command(app::Game& g, Order o, Spot to) {
         // A place in the line that cannot be reached: go to the middle instead.
         if (!g.order(s.company, guns ? Order::Move : o, x, y) && !g.order(s.company, guns ? Order::Move : o, to.x, to.y)) ++stuck;
     }
+    if (stuck < int(who.size())) sound::play(sound::Cue::Pencil);
     if (stuck) refusal_ = stuck == int(who.size()) ? "No way there" : say("No way there for %d", stuck), refusedAt_ = -1;
 }
 void Ui::halt(app::Game& g) {
+    if (!able(g).empty()) sound::play(sound::Cue::Pencil);
     for (int i : able(g)) { double x, y; g.toMap(g.now()->companies[size_t(i)], x, y), g.order(i, Order::Hold, x, y); }
 }
 void Ui::fallBack(app::Game& g) {                               // each battalion to its own place behind the line
     auto who = able(g);
+    if (!who.empty()) sound::play(sound::Cue::Pencil);
     for (size_t b = 0; b < g.now()->battalions.size(); ++b) {
         std::vector<int> mine;
         for (int i : who) if (g.now()->companies[size_t(i)].battalion == int(b)) mine.push_back(i);
@@ -216,6 +220,7 @@ void Ui::shiftTime(app::Game& g, bool end, int minutes) {
 void Ui::addTask(app::Game& g, Mission m, Spot from, Spot to) {
     int b = openBattalion(g);
     if (b < 0) return;
+    sound::play(sound::Cue::Pencil);
     auto& n = g.now()->battalions[size_t(b)];
     Plan& p = draft(g, b);
     auto metre = [&](Spot s, int32_t& x, int32_t& y) { x = int32_t(s.x - g.scene.x), y = int32_t(s.y - g.scene.y); };
@@ -264,6 +269,7 @@ bool Ui::approve(app::Game& g) {
         q.then = l, cues.push_back(q);
     }
     if (!g.plan(b, tasks, cues)) return false;
+    sound::play(sound::Cue::Stamp);
     note(g.now()->tick, "New orders to " + n.name, 0, {g.scene.x + x / std::max(k, 1.0), g.scene.y + y / std::max(k, 1.0)});
     drafts_.erase(it);
     return true;
@@ -369,12 +375,16 @@ void Ui::drag(app::Game& g, Spot to) {
 }
 
 // ---- The diary ----------------------------------------------------------------------------------------------------
-void Ui::note(int tick, std::string text, int mark, Spot at) { notes_.push_back({tick, std::move(text), mark, at}), scroll_ = 0; }
+void Ui::note(int tick, std::string text, int mark, Spot at) {
+    if (mark == 2) sound::play(sound::Cue::Telephone);          // bad news comes by telephone; it does not ring for every piece
+    notes_.push_back({tick, std::move(text), mark, at}), scroll_ = 0;
+}
 
 void Ui::happens(app::Game& g, Happening k, const std::string& text, Spot at) {
     if (!holds_[k] || g.paused || (holds_[k] == 1 && g.speed <= 1)) return;      // already slow enough to follow
     if (holds_[k] == 2) g.paused = true;
     else g.speed = 1;                                           // the design's "Battle": a minute a second
+    sound::play(sound::Cue::Telephone);
     wire_ = text, wireAt_ = at, wiredAt_ = time_, wireTick_ = g.now()->tick;
     g.report("held: " + text);
 }
@@ -441,6 +451,7 @@ void Ui::update(app::View& v, app::Game& g) {
     if (refusedAt_ < 0) refusedAt_ = v.time;
     std::erase_if(g.selected, [&](int i) { return g.now()->companies[size_t(i)].gone(); });
     if (int b = openBattalion(g); b != planOf_) {               // another battalion's plan: look at what it is doing
+        if (b >= 0) sound::play(sound::Cue::Paper);
         planOf_ = b, task_ = b < 0 ? -1 : std::min(std::max(0, g.now()->battalions[size_t(b)].task), int(plan(g, b).size()) - 1);
         if (b >= 0 && locked(g, b, task_) && task_ + 1 < int(plan(g, b).size())) ++task_;
         if (tool_ >= Tool::PlanAttack) tool_ = Tool::None;
@@ -450,7 +461,7 @@ void Ui::update(app::View& v, app::Game& g) {
     g.hovered = under.empty() ? -1 : under[0];
     for (auto& c : g.now()->companies)
         if (c.side == g.player && !c.gone() && c.state != State::Routed && c.x / 10 > scenario::railAt(*g.now(), c.y / 10) + 120) crossed_ = true;
-    if (!dayShown_ && g.now()->tick >= scenario::kEnd) dayShown_ = day_ = true, g.paused = true, g.stopAt = 0;
+    if (!dayShown_ && g.now()->tick >= scenario::kEnd) dayShown_ = day_ = true, g.paused = true, g.stopAt = 0, sound::play(sound::Cue::Paper);
 }
 
 // ---- Mouse and keys -----------------------------------------------------------------------------------------------

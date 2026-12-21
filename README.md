@@ -25,6 +25,7 @@ Now: the map, and the Battle of Mokra on it.
 | Return, Delete | Approve the battalion's changed orders; strike out the chosen line |
 | O, Tab | The other battalions' plans: faint, full, none; the papers around the map: on or off |
 | P, F1, F11 | Country colours, timings, full screen |
+| Ctrl+M | Sound off and on |
 | Esc | Step back: the tool in hand, a changed plan, the selection, the battle |
 
 A battalion's orders open when all of it is selected. Its start line, the end of that line and its objective can be dragged;
@@ -41,6 +42,8 @@ The watch on the war diary opens the list of events that slow or stop the clock.
 `tools/dev/run CMD` runs anything in that container. `WW2_BUILD_HOST=bryan-ld` in front of either uses the
 faster machine; there, `ssh bryan-ld` and `WW2_DATA=/mnt/games/ww2-data/out out/ww2 ...` runs the game on its RTX 5090. Building the map data is described in [docs/map.md](docs/map.md).
 
+`tools/dev/release` puts a playable copy of the last commit on bryan-ld: `/mnt/games/WW2/play`, also in its menu.
+
 ## Check
 
     out/maptest ~/ww2-data/europe.map ~/ww2-data/europe.vec     # the map against itself and known places
@@ -49,5 +52,6 @@ faster machine; there, `ssh bryan-ld` and `WW2_DATA=/mnt/games/ww2-data/out out/
     out/ww2 --staff --play tools/dev/staff-test.txt             # the staff's proposals, which are off in the game
     tools/dev/run tools/dev/ui-test                             # the same script with a real mouse and keyboard, in a window
     tools/dev/run tools/dev/window-test                         # the real window, mouse and keyboard, under validation
+    out/test_sound                                              # the mix without a sound device; --wav and --bank write files to look at or hear
     out/ww2 --bench                                             # timings from Europe to a field and back
     out/ww2 --shot a.png:18.9:50.97:1500                        # a picture: file, longitude, latitude, distance in metres

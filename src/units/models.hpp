@@ -13,17 +13,19 @@ enum Model : uint8_t {
     GermanTruck, PolishCart, Motorcycle, Limber,
     Pak36, Pak36Tow, Bofors37, Bofors37Tow, Field75, Field75Tow, Howitzer105, Howitzer105Tow, GermanHmg, PolishHmg, Mortar,
     TrainGuns, TrainTurret, TrainAssault, TrainEngine, TrainFlat,
-    Foxhole, GunPit, Crater, Crates, ArmsStack, kModels
+    Foxhole, GunPit, Crater, Crates, ArmsStack, Ju87, Bomb, kModels
 };
 constexpr int kParts = 12, kFrames = 16;        // parts of a body; steps in one round of a movement
 
 enum Clip : uint8_t {
     Still,                                      // things without moving parts
-    Stand, March, Advance, Run, Kneel, Prone, Hug, SitDown, Ride, Drive, Serve, Load, Observe, FallBack_, FallFront, FallSide,
+    Stand, March, Advance, Run, Kneel, Prone, Hug, SitDown, Ride, Drive, Serve, Load, Observe, FallBack_, FallFront, FallSide, HandsUp, Captive,
     HorseStand, HorseWalk, HorseTrot, HorseGallop, HorseFall, kClips
 };
 
-struct Vertex { Vec3 p, n, c; uint32_t part; };
+// Parts 0 to 11 have bones. A wheel turns about an axle at (ax, az); on a track, ax is the way round it in metres.
+constexpr uint32_t kWheel = 100, kTread = 101, kScrew = 102;     // a propeller turns about the line z = az
+struct Vertex { Vec3 p, n, c; uint32_t part; float ax = 0, az = 0; };
 struct Bone { float m[12]; };                   // three rows of four
 struct Models {
     std::vector<Vertex> vertices;

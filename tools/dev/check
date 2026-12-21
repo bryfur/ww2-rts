@@ -1,7 +1,7 @@
 #!/bin/bash
 # Build, then run every test at the same time. Prints one line each, and the end of whatever failed.
 cd "$(dirname "$(readlink -f "$0")")/../.."
-tools/dev/build | grep -v '^\[' || exit 1
+tools/dev/build || { echo "FAIL  build: nothing was tested"; exit 1; }
 L=$(mktemp -d); R="tools/dev/run env WW2_DATA=/home/bryan/ww2-data/out"
 run() { local n=$1; shift; { $R timeout "${LIMIT:-170}" "$@" > "$L/$n" 2>&1; echo $? > "$L/$n.exit"; } & }
 for t in out/test_*; do run "$(basename "$t")" "$t"; done

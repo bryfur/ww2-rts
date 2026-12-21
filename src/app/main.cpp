@@ -125,8 +125,8 @@ void App::render(float dt, bool text) {
     vkCmdDraw(c, 3, 1, 0, 0);
     if (text) {
         labels_.draw(text_, terrain_, cam_, w, h, dt);
-        if (opt_.hud) hud(w, h);
         for (auto l = layers_.rbegin(); l != layers_.rend(); ++l) (*l)->overlay(v, game_);          // the interface goes on top
+        if (opt_.hud) hud(w, h);                // after the layers: counters must not cover the clock
     }
     text_.draw(w, h);
     vkCmdEndRendering(c);

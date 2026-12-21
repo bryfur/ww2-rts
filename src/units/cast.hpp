@@ -29,6 +29,9 @@ struct Cast {
     float column = 0;                                           // length
 };
 const Cast& castOf(int type, sim::Side side);
+// What a vehicle fires is in the battle's tables, not in how it looks: a gun, a machine gun, or both.
+struct Mouths { bool cannon, mg; };
+Mouths mouthsOf(int type, const Item& it);
 
 inline uint32_t scramble(uint32_t h) { h ^= h >> 15, h *= 0x2c1b3c6du, h ^= h >> 12, h *= 0x297a2d39u; return h ^ h >> 15; }
 inline uint32_t hashOf(uint32_t a, uint32_t b = 0, uint32_t c = 0) { return scramble(scramble(scramble(a * 0x9e3779b1u + 7) ^ b * 0x85ebca77u) ^ c * 0xc2b2ae3du); }

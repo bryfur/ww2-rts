@@ -62,7 +62,7 @@ struct Fallen {
     uint8_t clip;
     bool known;                                 // to the other side
     sim::Side side;
-    int company;
+    int company, item;                          // item -1: from before we were watching
     float x, y, ox, oy;                         // lies at x + ox * drawn size: beside its gun, or along its train
     float heading, aim;
     float born;                                 // minutes since midnight, 1 September

@@ -129,10 +129,9 @@ void Fire::company(app::Game& g, Field& field, const Moment& m, int i) {
         const float eager = 1 - 0.75f * float(b.suppression) / 1000;
 
         const bool heavyGun = it.role == Item::Weapon && it.model != GermanHmg && it.model != PolishHmg;
-        // What a vehicle fires is in the battle's tables, not in how it looks.
-        const sim::Vehicle* machine = vehicle ? &sim::vehicles[ty.vehicles[it.group].vehicle] : nullptr;
-        const bool cannon = heavyGun || (machine && (machine->gun >= 0 || sim::weapons[machine->weapon].shots > 0));
-        const bool mg = (it.role == Item::Weapon && !heavyGun) || (it.role == Item::Rifleman && (it.model == GermanLmg || it.model == PolishLmg)) || (machine && sim::weapons[machine->weapon].shots <= 0);
+        const Mouths arms = mouthsOf(c.type, it);
+        const bool cannon = heavyGun || arms.cannon;
+        const bool mg = (it.role == Item::Weapon && !heavyGun) || (it.role == Item::Rifleman && (it.model == GermanLmg || it.model == PolishLmg)) || arms.mg;
         if (mg && fight) {
             const float turn = 1.7f, now = clock / turn + chance(h) * 8;                                  // bursts and pauses
             for (int back = 0; back < 2; ++back) {

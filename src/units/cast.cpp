@@ -233,6 +233,13 @@ void make(Cast& c, const sim::CompanyType& t, bool german, uint32_t seed) {
 }
 }  // namespace
 
+Mouths mouthsOf(int type, const Item& it) {
+    if (it.role != Item::Fighting || it.group < 0) return {false, false};
+    const sim::Vehicle& v = sim::vehicles[sim::types[type].vehicles[it.group].vehicle];
+    const bool gun = sim::weapons[v.weapon].shots > 0;
+    return {v.gun >= 0 || gun, !gun};
+}
+
 const Cast& castOf(int type, sim::Side side) {
     static std::map<std::pair<int, int>, Cast> all;
     auto [it, fresh] = all.try_emplace({type, int(side)});

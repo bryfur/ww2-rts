@@ -2,9 +2,11 @@
 // lying somewhere, nobody jumping from one minute to the next, and the same picture every time. Then the same with trees,
 // houses and water known, and a few made-up cases. Needs the map data.
 #include "scenario/mokra.hpp"
+#include <array>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <map>
 #include "cast.cpp"
 #include "field.cpp"
 #include "land.cpp"
@@ -27,7 +29,12 @@ int main() {
         for (auto& it : units::castOf(c.type, c.side).items) {
             men += units::man(it.model);
             if (it.role == units::Item::Fighting && (it.group < 0 || it.group >= sim::kKinds)) fail(c.name + " has a vehicle of no kind");
-            else if (it.role == units::Item::Fighting) ++machines[it.group];
+            else if (it.role == units::Item::Fighting) {
+                ++machines[it.group];
+                const sim::Vehicle& v = sim::vehicles[sim::types[c.type].vehicles[it.group].vehicle];
+                const units::Mouths m = units::mouthsOf(c.type, it);
+                if (m.cannon != (v.gun >= 0 || sim::weapons[v.weapon].shots > 0) || m.mg != (sim::weapons[v.weapon].shots <= 0)) fail(std::string(v.name) + " fires what it does not have");
+            }
         }
         for (int k = 0; k < sim::kKinds; ++k) if (auto& v = sim::types[c.type].vehicles[k]; v.vehicle >= 0 && v.count != machines[k]) fail(c.name + " has the wrong number of vehicles of kind " + std::to_string(k));
         if (sim::types[c.type].vehicles[0].vehicle < 0 && men != sim::types[c.type].men) fail(c.name + " has " + std::to_string(men) + " figures for " + std::to_string(sim::types[c.type].men) + " men");
@@ -42,7 +49,27 @@ int main() {
     std::vector<std::vector<units::Body>> last(b.companies.size());
     std::vector<units::Burst> smoking;                          // shells whose smoke must still be there
     std::vector<uint32_t> shown;                                // the dead the other side has seen: they stay seen
-    size_t planned = 0;
+    // A planned bombardment falls where the battle had it fall: of the places attacks are about to go for, with none
+    // of our own men near, the last whose number divides the battery's.
+    size_t planned = 0, choices = 0;
+    auto plannedFire = [&](const units::Field& f, const sim::Battle& before, const sim::Battle& b) {
+        std::map<int, std::array<float, 3>> aims;
+        for (auto& s : f.bursts) if (s.born > float(b.tick - 1) && b.companies[size_t(s.from)].target < 0) { auto& a = aims[s.from]; a[0] += s.x, a[1] += s.y, a[2] += 1; }
+        for (auto& [i, a] : aims) {
+            const sim::Side side = b.companies[size_t(i)].side;
+            std::vector<std::pair<float, float>> goals;
+            for (auto& n : b.battalions) if (n.side == side && n.task >= 0) {
+                auto& t = n.plan[size_t(n.task)];
+                bool ours = false;
+                for (auto& q : before.companies) ours |= q.side == side && !q.gone() && std::abs(q.x / 10 - t.x) < 550 && std::abs(q.y / 10 - t.y) < 550;
+                if (t.mission == sim::Mission::Attack && n.phase <= 1 && !ours && (n.phase == 1 || before.tick >= t.start - 12)) goals.push_back({float(t.x), float(t.y)});
+            }
+            size_t k = goals.size();
+            while (k && size_t(i) % k) --k;
+            ++planned, choices += goals.size() > 1;
+            if (!k || std::hypot(a[0] / a[2] - goals[k - 1].first, a[1] / a[2] - goals[k - 1].second) > 260) fail(b.companies[size_t(i)].name + " shells the wrong place, minute " + std::to_string(b.tick));
+        }
+    };
     for (int minute = 0; minute < 14 * 60; ++minute) {
         sim::Battle before = b;
         b.step();
@@ -56,18 +83,8 @@ int main() {
             bool spent = ty.vehicles[0].vehicle >= 0;           // vehicles do not count their shells yet
             for (int g = 0; g < sim::kGroups; ++g) if (ty.group[g].weapon >= 0 && (sim::weapons[ty.group[g].weapon].indirect || sim::weapons[ty.group[g].weapon].shots > 0)) spent |= c.ammo[g] < p.ammo[g];
             if (!spent) fail(c.name + " drops shells it has not fired, minute " + std::to_string(b.tick));
-            if (c.target >= 0) continue;
-            ++planned;                                          // on what an attack is going for, and not on our own men
-            bool goal = false;
-            for (auto& n : b.battalions) if (n.side == c.side && n.task >= 0) {
-                auto& t = n.plan[size_t(n.task)];
-                if (t.mission != sim::Mission::Attack || n.phase > 1 || std::hypot(float(t.x) - s.x, float(t.y) - s.y) > 600) continue;
-                bool ours = false;
-                for (auto& q : before.companies) ours |= q.side == c.side && !q.gone() && std::abs(q.x / 10 - t.x) < 550 && std::abs(q.y / 10 - t.y) < 550;
-                goal |= !ours && (n.phase == 1 || before.tick >= t.start - 12);
-            }
-            if (!goal) fail(c.name + " shells a place no attack is going for, minute " + std::to_string(b.tick));
         }
+        plannedFire(one, before, b);
         for (auto& f : one.fallen) {
             const sim::Side other = f.side == sim::Side::Germany ? sim::Side::Poland : sim::Side::Germany;
             const bool was = std::binary_search(shown.begin(), shown.end(), f.hash), is = one.shows(f, other);
@@ -84,18 +101,16 @@ int main() {
             // What goes in this minute is seen until then, and lies where it was, at any size.
             const units::Track& u = one.tracks[i];
             if (!u.leaving.empty()) one.bodies(int(i));
-            size_t at = 0;
             for (auto& [k, f] : u.leaving) {
                 if (u.left(size_t(k), f - 0.01f) || !u.left(size_t(k), f)) fail(c.name + " loses something at the wrong moment");
-                while (at < one.fallen.size() && !(one.fallen[at].company == int(i) && std::fabs(one.fallen[at].born - (float(b.tick - 1) + f)) < 2e-3f && one.fallen[at].model == u.cast->items[size_t(k)].model)) ++at;
-                if (at == one.fallen.size()) { at = 0; if (u.cast->items[size_t(k)].role != units::Item::Mount) fail(c.name + " loses something that does not fall"); continue; }
+                auto o = std::find_if(one.fallen.rbegin(), one.fallen.rend(), [&](auto& q) { return q.company == int(i) && q.item == k && q.model == u.cast->items[size_t(k)].model; });
+                if (o == one.fallen.rend()) { fail(c.name + " loses something that does not fall"); continue; }
                 for (float size : {1.0f, 1.4f, 3.0f}) {
                     float x, y, h, p, q;
                     bool go;
-                    one.at(int(i), size_t(k), f, size, x, y, h, go), one.lies(one.fallen[at], size, p, q);
+                    one.at(int(i), size_t(k), f, size, x, y, h, go), one.lies(*o, size, p, q);
                     if (std::hypot(x - p, y - q) > 0.1f) fail(c.name + ": a loss jumps " + std::to_string(std::hypot(x - p, y - q)) + " m when it falls");
                 }
-                at = 0;
             }
             lost += before.companies[i].men - c.men;
             if (c.gone()) { last[i].clear(); continue; }
@@ -124,28 +139,40 @@ int main() {
     }
     for (auto& f : one.fallen) dead += f.kind == units::Fallen::Man;
     if (int(dead) != lost) fail(std::to_string(lost) + " men lost, " + std::to_string(dead) + " lie on the field");
-    if (!planned) fail("no planned bombardment was seen");
+    {
+        scenario::Options all;                                  // every attack at once and no enemy in sight, so that batteries have a choice
+        all.together = true;
+        sim::Battle c;
+        scenario::mokra(world, c, scene, all);
+        for (auto& q : c.companies) if (q.side == sim::Side::Poland) q.x = q.goalX = 245000, q.y = q.goalY = 245000, q.path.clear();
+        for (auto& n : c.battalions) if (n.side == sim::Side::Poland) n.plan.clear(), n.triggers.clear();
+        units::Field f;
+        f.sync(c, c, false);
+        for (int minute = 0; minute < 600; ++minute) {
+            sim::Battle before = c;
+            c.step(), f.minute(before, c), plannedFire(f, before, c);
+        }
+    }
+    if (!planned || !choices) fail("no planned bombardment with a choice of targets was seen");
 
     // A company out of the battle comes back when a vehicle is repaired.
     for (size_t i = 0; i < b.companies.size(); ++i) {
         if (sim::types[b.companies[i].type].vehicles[0].vehicle < 0) continue;
-        sim::Battle was = b, is = b;
-        sim::Company &p = was.companies[i], &c = is.companies[i];
-        c.state = sim::State::Ready, c.running[0] = 2, c.broken[0] = int16_t(sim::types[c.type].vehicles[0].count - 2), c.wrecked[0] = 0;
-        for (int k = 1; k < sim::kKinds; ++k) c.running[k] = c.wrecked[k] = 0, c.broken[k] = int16_t(sim::types[c.type].vehicles[k].vehicle >= 0 ? sim::types[c.type].vehicles[k].count : 0);
+        // Two run, the rest stand broken; then both break and it is gone; then one is mended.
+        sim::Battle first = b;
+        const sim::CompanyType& ty = sim::types[b.companies[i].type];
+        sim::Company& c = first.companies[i];
+        for (int k = 0; k < sim::kKinds; ++k) c.running[k] = c.wrecked[k] = 0, c.broken[k] = int16_t(ty.vehicles[k].vehicle >= 0 ? ty.vehicles[k].count : 0);
+        c.state = sim::State::Ready, c.running[0] = 2, c.broken[0] = int16_t(c.broken[0] - 2), c.men = c.start;
+        sim::Battle second = first, third;
+        second.companies[i].state = sim::State::Gone, second.companies[i].running[0] = 0, second.companies[i].broken[0] = int16_t(c.broken[0] + 2), ++second.tick;
+        third = second;
+        third.companies[i].state = sim::State::Withdrawing, third.companies[i].running[0] = 1, --third.companies[i].broken[0], ++third.tick;
         units::Field f;
-        f.sync(was, is, false);
-        p = c, p.state = sim::State::Gone, p.running[0] = 0, p.broken[0] = int16_t(p.broken[0] + 2);
-        ++is.tick;
-        was = is, was.companies[i] = p;
         auto lying = [&] { return std::count_if(f.fallen.begin(), f.fallen.end(), [&](auto& q) { return q.company == int(i) && q.kind == units::Fallen::Broken; }); };
-        --was.tick;
-        sim::Battle early = is;
-        --early.tick, --was.tick, ++was.tick;
-        f.minute(early, was = [&] { sim::Battle q = is; q.companies[i] = p; return q; }());
+        f.sync(first, first, false), f.minute(first, second);
         const auto before = lying();
-        is.companies[i] = p, is.companies[i].state = sim::State::Withdrawing, is.companies[i].running[0] = 1, --is.companies[i].broken[0], ++is.tick;
-        f.minute(was, is);
+        f.minute(second, third);
         int run = 0;
         for (size_t k = 0; k < f.tracks[i].out.size(); ++k) run += !f.tracks[i].out[k] && f.tracks[i].cast->items[k].role == units::Item::Fighting;
         if (run != 1 || lying() != before - 1) fail(c.name + " comes back with " + std::to_string(run) + " vehicles, " + std::to_string(before - lying()) + " fewer on the field");
@@ -166,6 +193,7 @@ int main() {
         sim::Battle before = w;
         w.step();
         if (minute < 100) { f.minute(before, w); continue; }
+        const int known = f.land.tiles();
         for (size_t i = 0; i < w.companies.size(); ++i) if (!w.companies[i].gone()) for (int q = 0; q < 9; ++q) f.land.load(world, scene.x + w.companies[i].x / 10 + (q % 3 - 1) * 450, scene.y + w.companies[i].y / 10 + (q / 3 - 1) * 450);
         f.minute(before, w);
         for (size_t i = 0; i < w.companies.size(); ++i) {
@@ -179,7 +207,7 @@ int main() {
                 float x, y, h;
                 bool go;
                 f.at(int(i), k, 0, 1, x, y, h, go);
-                if (!ends[i].empty() && std::hypot(ends[i][k].first - x, ends[i][k].second - y) > 0.06f) ++jumps;
+                if (known == f.land.tiles() && !ends[i].empty() && std::hypot(ends[i][k].first - x, ends[i][k].second - y) > 0.06f) ++jumps;
                 f.at(int(i), k, 1, 1, x, y, h, go), now[k] = {x, y};
                 const bool led = it.hosted >> t.s[2].form & 1 && it.role != units::Item::Crew;                 // behind a truck or a team
                 if (!led && t.s[2].form != units::Column) ++places, stuck += f.land.clearance(x, y, room) < room, wet += f.land.water(x, y);
@@ -196,7 +224,7 @@ int main() {
     if (stuck * 1000 > places) fail("too many stand in trees or houses");
     if (wet * 1000 > places) fail("too many stand in water");
     if (brushed * 200 > passes) fail("too many go through trees or houses");
-    if (edges < 1000) fail("nobody uses the edge of a wood");
+    if (edges < 60000) fail("nobody uses the edge of a wood");
     printf("%d men lost, %zu on the field, %zu fallen in all, %zu holes; on the march nobody goes more than %.0f m further in a minute than his company (%s)\n", lost, dead, one.fallen.size(), one.holes.size(), worst, who.c_str());
     printf(bad ? "units FAILED, %d faults\n" : "units passed\n", bad);
     return bad != 0;

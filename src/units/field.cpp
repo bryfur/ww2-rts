@@ -381,7 +381,7 @@ void Field::casualties(const sim::Battle& before, const sim::Battle& now, int i)
         o.ox = x - o.x, o.oy = y - o.y, o.settled = land.has(x, y);
         const uint32_t h = roll();
         const Item& it = cast.items[size_t(item)];
-        o.kind = kind, o.model = it.model, o.hash = h, o.company = i, o.side = c.side, o.known = c.seen >= 600;
+        o.kind = kind, o.model = it.model, o.hash = h, o.company = i, o.item = item, o.side = c.side, o.known = c.seen >= 600;
         o.clip = kind == Fallen::Man ? uint8_t(FallBack_ + h % 3) : kind == Fallen::Beast ? uint8_t(HorseFall) : uint8_t(Still);
         o.born = float(now.tick - 1) + f, o.aim = turnBy(t.s[1].aim, t.s[2].aim, f) + (chance(hashOf(h, 5)) - 0.5f);
         if (kind == Fallen::Man) o.heading += (chance(hashOf(h, 6)) - 0.5f) * 2;
@@ -532,7 +532,7 @@ void Field::sync(const sim::Battle& before, const sim::Battle& now, bool restart
                 Fallen o{};
                 const uint32_t h = hashOf(uint32_t(i), k, 72);
                 const float back = 60 + 500 * chance(h), side = (chance(hashOf(h, 1)) - 0.5f) * 260;
-                o.kind = kind, o.model = t.cast->items[v].model, o.side = c.side, o.company = int(i), o.hash = h, o.born = float(now.tick) - 20 - 60 * chance(hashOf(h, 2));
+                o.kind = kind, o.model = t.cast->items[v].model, o.side = c.side, o.company = int(i), o.item = -1, o.hash = h, o.born = float(now.tick) - 20 - 60 * chance(hashOf(h, 2));
                 o.x = t.s[2].x - std::cos(t.s[2].dir) * back - std::sin(t.s[2].dir) * side, o.y = t.s[2].y - std::sin(t.s[2].dir) * back + std::cos(t.s[2].dir) * side;
                 o.heading = o.aim = t.s[2].dir, o.known = c.seen >= 600;
                 fallen.push_back(o);

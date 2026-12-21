@@ -49,3 +49,22 @@ Soviet tank brigade, T-26	Soviet Union	Легкотанковая бригада
 Soviet tank brigade, BT	Soviet Union	Легкотанковая бригада (БТ)	3400	0	500	253	0	0	5	130	1	1	ruwiki (253 tanks, 3,400 men); ours (lorries)
 Soviet heavy tank brigade, T-28	Soviet Union	Тяжёлая танковая бригада (Т-28)	2800	0	400	138	0	0	3	70	1	1	ruwiki (98 T-28, 30 BT-7, 10 flame tanks); ours (men, lorries)
 Soviet motorised rifle brigade	Soviet Union	Мотострелково-пулемётная бригада	2800	0	350	61	0	12	3	120	1	0	ours; ruwiki (61 armoured cars)
+Slovak infantry division	Slovakia	Pešia divízia	13000	2800	150	0	36	24	9	28	0	0	ours; enwiki (51,306 men in the field army)
+Slovak mobile group	Slovakia	Rýchla skupina	2500	0	250	20	8	8	3	80	1	0	ours
+French infantry division	France	Division d'infanterie	17500	5300	500	0	60	58	9	28	0	0	memory; ours (split and march)
+French reserve division, A	France	Division d'infanterie, série A	17000	5300	450	0	60	40	9	26	0	0	memory; ours
+French reserve division, B	France	Division d'infanterie, série B	16500	5500	350	0	60	16	9	24	0	0	memory; ours
+French motorised infantry division	France	Division d'infanterie motorisée	17000	0	1700	40	60	58	9	110	1	0	memory; ours
+French North African division	France	Division d'infanterie nord-africaine	17000	5300	450	0	60	50	9	28	0	0	memory; ours
+French colonial division	France	Division d'infanterie coloniale	17000	5300	450	0	60	50	9	28	0	0	memory; ours
+French alpine division	France	Division d'infanterie alpine	16500	5000	350	0	60	40	9	25	0	0	memory; ours
+French cavalry division	France	Division de cavalerie	11000	4500	900	40	24	24	6	60	0	0	memory; ours
+French light mechanised division	France	Division légère mécanique	10800	0	1600	220	36	34	7	130	1	1	memory; ours
+French fortress sector	France	Secteur fortifié	12000	800	150	0	60	40	9	10	0	0	ours
+British infantry division	United Kingdom	Infantry division	13800	0	1500	28	72	48	10	90	1	0	memory; ours
+British territorial division	United Kingdom	Infantry division (Territorial Army)	13800	0	1500	28	72	48	9	90	1	0	memory; ours
+British second-line division	United Kingdom	Infantry division, second line	12000	0	900	0	48	20	9	60	0	0	memory; ours
+British armoured division	United Kingdom	Armoured division	9500	0	1500	321	24	24	8	130	1	1	memory; ours
+British army tank brigade	United Kingdom	Army tank brigade	2300	0	300	150	0	0	3	60	1	1	memory; ours
+British garrison brigade	United Kingdom	Garrison brigade	4500	0	120	0	24	4	4	15	0	0	ours
+Irish infantry brigade	Ireland	Infantry brigade	3500	200	100	8	12	4	3	28	0	0	ours

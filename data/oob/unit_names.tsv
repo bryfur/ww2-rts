@@ -476,3 +476,151 @@ sov_sd125	125-я стрелковая дивизия	Kirov	peace establishment o
 sov_sd159	159-я стрелковая дивизия	Zlatoust	peace establishment of 3,000 men on 4 September 1939
 sov_sd170	170-я стрелковая дивизия	Sterlitamak	peace establishment of 3,000 men on 4 September 1939
 sov_sd186	186-я стрелковая дивизия	Ufa	peace establishment of 5,850 men on 4 September 1939
+svk_a	Poľná armáda „Bernolák“	Spišská Nová Ves	under the German 14th Army
+svk_d1	1. divízia „Jánošík“	Kežmarok	crosses at Javorina towards Zakopane
+svk_d2	2. divízia „Škultéty“	Poprad	reserve, Brezno to Poprad
+svk_d3	3. divízia „Rázus“	Bardejov	guards 170 km of border, Stará Ľubovňa to Hungary
+svk_bmob	Rýchla skupina „Kalinčiak“	Prešov	
+fra_gqg	Grand Quartier Général	Vincennes	
+fra_ga1	Groupe d'armées n° 1	Folembray	
+fra_a1	1re armée	Bohain	
+fra_d1m	1re division d'infanterie motorisée	Lille	garrison
+fra_d3m	3e division d'infanterie motorisée	Amiens	garrison
+fra_d5m	5e division d'infanterie motorisée	Caen	garrison
+fra_d21	21e division d'infanterie	Nantes	garrison; sent to Lorraine in September
+fra_d32	32e division d'infanterie	Cambrai	
+fra_d51	51e division d'infanterie	Douai	
+fra_d53	53e division d'infanterie	Arras	
+fra_d60	60e division d'infanterie	Saint-Omer	
+fra_sfl	Secteur défensif de Lille	Tourcoing	
+fra_sfe	Secteur fortifié de l'Escaut	Valenciennes	
+fra_sfm	Secteur fortifié de Maubeuge	Maubeuge	
+fra_daa	Détachement d'armée des Ardennes	Vervins	becomes the 9th Army on 15 October
+fra_dc1	1re division de cavalerie	Rocroi	
+fra_d4na	4e division d'infanterie nord-africaine	Hirson	
+fra_d22	22e division d'infanterie	Fumay	
+fra_d61	61e division d'infanterie	Charleville	
+fra_a2	2e armée	Senuc	
+fra_dc3	3e division de cavalerie	Sedan	left Paris in the last days of August for Sedan
+fra_d3na	3e division d'infanterie nord-africaine	Carignan	
+fra_d41	41e division d'infanterie	Stenay	
+fra_d3c	3e division d'infanterie coloniale	Montmédy	
+fra_d55	55e division d'infanterie	Vouziers	
+fra_sfmo	Secteur fortifié de Montmédy	Marville	
+fra_ga2	Groupe d'armées n° 2	Vaucouleurs	3rd, 4th and 5th Armies; led the advance into the Saar
+fra_a3	3e armée	Verdun	
+fra_dc2	2e division de cavalerie	Longuyon	
+fra_d42	42e division d'infanterie	Boulay	in the Warndt, at Lauterbach on 9 September
+fra_d12m	12e division d'infanterie motorisée	Bouzonville	
+fra_d2na	2e division d'infanterie nord-africaine	Thionville	
+fra_d36	36e division d'infanterie	Metz	
+fra_d26	26e division d'infanterie	Briey	
+fra_d58	58e division d'infanterie	Étain	
+fra_sfcr	Secteur fortifié de la Crusnes	Morfontaine	
+fra_sfth	Secteur fortifié de Thionville	Hettange-Grande	
+fra_sfbo	Secteur fortifié de Boulay	Hombourg-Budange	
+fra_a4	4e armée	Vic-sur-Seille	
+fra_d11	11e division d'infanterie	Sarreguemines	"Iron Division", in the Saar advance
+fra_d9m	9e division d'infanterie motorisée	Saint-Avold	
+fra_d15m	15e division d'infanterie motorisée	Forbach	
+fra_d23	23e division d'infanterie	Morhange	
+fra_d25m	25e division d'infanterie motorisée	Château-Salins	
+fra_d47	47e division d'infanterie	Lunéville	formed at Besançon
+fra_d52	52e division d'infanterie	Dieuze	
+fra_sffa	Secteur fortifié de Faulquemont	Faulquemont	
+fra_sfsa	Secteur défensif de la Sarre	Puttelange	inundations between the works
+fra_a5	5e armée	Wangenbourg	
+fra_d43	43e division d'infanterie	Bitche	
+fra_d4c	4e division d'infanterie coloniale	Sarre-Union	
+fra_d24	24e division d'infanterie	Saverne	
+fra_d16	16e division d'infanterie	Haguenau	
+fra_d35	35e division d'infanterie	Bouxwiller	
+fra_d62	62e division d'infanterie	Molsheim	
+fra_d70	70e division d'infanterie	Strasbourg	
+fra_sfro	Secteur fortifié de Rohrbach	Rohrbach	
+fra_sfvo	Secteur fortifié des Vosges	Niederbronn	
+fra_sfha	Secteur fortifié de Haguenau	Soultz-sous-Forêts	
+fra_sfbr	Secteur fortifié du Bas-Rhin	Erstein	
+fra_a8	8e armée	Belfort	upper Alsace and the Swiss border
+fra_d14	14e division d'infanterie	Mulhouse	
+fra_d13	13e division d'infanterie	Altkirch	garrison Besançon
+fra_d54	54e division d'infanterie	Colmar	
+fra_d57	57e division d'infanterie	Montbéliard	
+fra_d63	63e division d'infanterie	Delle	
+fra_sfco	Secteur fortifié de Colmar	Ribeauvillé	
+fra_sfmu	Secteur fortifié de Mulhouse	Ensisheim	
+fra_sfal	Secteur fortifié d'Altkirch	Hirsingue	
+fra_a7	7e armée	Reims	general reserve
+fra_dlm1	1re division légère mécanique	Reims	
+fra_dlm2	2e division légère mécanique	Melun	garrison
+fra_d10	10e division d'infanterie	Paris	garrison
+fra_d19	19e division d'infanterie	Rennes	garrison
+fra_d1na	1re division d'infanterie nord-africaine	Annecy	assembled in Haute-Savoie, then the Argonne
+fra_d1c	1re division d'infanterie coloniale	Bordeaux	
+fra_d2c	2e division d'infanterie coloniale	Toulon	sent to the Alps
+fra_d18	18e division d'infanterie	Angers	
+fra_d20	20e division d'infanterie	Laval	
+fra_d45	45e division d'infanterie	Orléans	
+fra_d56	56e division d'infanterie	Châlons-sur-Marne	
+fra_d67	67e division d'infanterie	Clermont-Ferrand	
+fra_d68	68e division d'infanterie	Dunkerque	
+fra_d71	71e division d'infanterie	Versailles	
+fra_a6	6e armée	Valence	Alps; Olry from October, later Army of the Alps
+fra_d27a	27e division d'infanterie alpine	Grenoble	garrison
+fra_d28a	28e division d'infanterie alpine	Chambéry	
+fra_d29a	29e division d'infanterie alpine	Nice	garrison
+fra_d30a	30e division d'infanterie alpine	Digne-les-Bains	
+fra_d31a	31e division d'infanterie alpine	Montpellier	garrison; to Alsace in autumn
+fra_d64a	64e division d'infanterie alpine	Gap	
+fra_d65a	65e division d'infanterie alpine	Draguignan	
+fra_d66a	66e division d'infanterie alpine	Albertville	
+fra_sfsav	Secteur fortifié de la Savoie	Modane	
+fra_sfdau	Secteur fortifié du Dauphiné	Briançon	
+fra_sfam	Secteur fortifié des Alpes-Maritimes	Sospel	
+fra_tun	Commandement supérieur des troupes de Tunisie	Tunis	
+fra_t1	Division de marche de Tunisie	Bizerte	stands for the divisions raised in Tunisia
+fra_lev	Armée du Levant	Tripoli	
+gbr_wo	War Office	London	
+gbr_ald	Aldershot Command	Aldershot	becomes I Corps of the BEF
+gbr_d1	1st Infantry Division	Aldershot	in the line near Lille from 3 October, see moves.tsv
+gbr_d2	2nd Infantry Division	Aldershot	
+gbr_at1	1st Army Tank Brigade	Farnborough	one battalion in France in September, the brigade in May 1940
+gbr_south	Southern Command	Salisbury	Niehorster names Fisher; Brooke held the post until he took II Corps to France
+gbr_d3	3rd Infantry Division	Bulford	
+gbr_ad1	1st Armoured Division (Mobile Division)	Andover	short of tanks until 1940
+gbr_d43	43rd (Wessex) Infantry Division	Warminster	
+gbr_d45	45th Infantry Division	Exeter	
+gbr_d48	48th (South Midland) Infantry Division	Oxford	
+gbr_d61	61st Infantry Division	Birmingham	
+gbr_east	Eastern Command	London	
+gbr_d4	4th Infantry Division	Colchester	
+gbr_d44	44th (Home Counties) Infantry Division	Maidstone	
+gbr_d12	12th (Eastern) Infantry Division	Tunbridge Wells	formed 10 October
+gbr_d54	54th (East Anglian) Infantry Division	Cambridge	
+gbr_d18	18th Infantry Division	Norwich	
+gbr_lon	London District	London	
+gbr_d56	1st London Motor Division	London	later 56th
+gbr_d47	2nd London Motor Division	London	later 47th
+gbr_north	Northern Command	York	
+gbr_d5	5th Infantry Division	Catterick	brigades sent to France singly, the division complete there in December
+gbr_d49	49th (West Riding) Infantry Division	Leeds	
+gbr_d46	46th Infantry Division	Wakefield	formed 2 October
+gbr_d50	50th (Northumbrian) Motor Division	Darlington	
+gbr_d23	23rd (Northumbrian) Division	Newcastle upon Tyne	formed 2 October
+gbr_scot	Scottish Command	Edinburgh	
+gbr_d51	51st (Highland) Infantry Division	Perth	
+gbr_d9	9th (Highland) Infantry Division	Aberdeen	
+gbr_d52	52nd (Lowland) Infantry Division	Glasgow	
+gbr_d15	15th (Scottish) Infantry Division	Melrose	
+gbr_west	Western Command	Chester	
+gbr_d42	42nd (East Lancashire) Infantry Division	Manchester	
+gbr_d66	66th Infantry Division	Preston	
+gbr_d55	55th (West Lancashire) Motor Division	Liverpool	
+gbr_d59	59th (Staffordshire) Motor Division	Stafford	
+gbr_d53	53rd (Welsh) Infantry Division	Shrewsbury	
+gbr_d38	38th (Welsh) Infantry Division	Cardiff	
+gbr_malta	Malta Infantry Brigade	Valletta	
+gbr_gib	Gibraltar Garrison	Gibraltar	
+irl_a	An tArm	Dublin	
+irl_b1	1st Brigade	Cork	
+irl_b2	2nd Brigade	Dublin	

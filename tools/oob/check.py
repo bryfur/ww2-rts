@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check the orders of battle in data/oob and draw them on the 1939 map.
 
-    tools/dev/run python3 tools/oob/check.py [--vec europe.vec] [--png OUT.png] [--at LON LAT WIDTH_KM] [--nation NAME]
+    tools/dev/run python3 tools/oob/check.py [--vec europe.vec] [--png OUT.png] [--at LON LAT WIDTH_KM] [--nation NAME] [--air]
 
 Returns 0 when nothing is wrong. "note" lines are for the reader and do not fail the check.
 """
@@ -58,6 +58,10 @@ COLUMNS = {
     "company_layout": "type company_type count role source",
     "company_types": "company_type nation status branch men weapons vehicles source",
     "sources": "key title where used_for",
+    "corps_troops": "id parent nation type name lat lon available source confidence note",
+    "corps_troop_types": "type arm moves men horses lorries guns gun tanks tank source confidence note",
+    "air_units": "id parent nation level role name commander base lat lon aircraft strength serviceable as_of supports source confidence note",
+    "air_moves": "id date lat lon place condition source",
 }
 
 errors, notes = [], []
@@ -359,10 +363,120 @@ def check(m):
     return units
 
 
+ARMS = {"armour", "antitank", "artillery", "armoured_train", "engineer", "infantry", "reconnaissance"}
+MOVES = {"motor", "tracks", "horse", "rail", "static"}
+ROLES = {"command", "staff", "fighter", "heavy fighter", "night fighter", "dive bomber", "ground attack", "light bomber", "bomber", "heavy bomber", "long-range bomber",
+         "torpedo bomber", "reconnaissance", "observation", "maritime reconnaissance", "flying boat", "naval", "mixed", "transport", "weather"}
+# Aircraft on the day: nation, roles left out, lowest and highest accepted, and the figure we compare with, quoted from memory.
+AIR_TOTALS = [
+    ("Germany", {"transport"}, 3500, 4300, "the list itself; most histories give about 4,000 front-line aircraft"),
+    ("Poland", set(), 380, 440, "about 400 with the army and the two brigades in most histories"),
+    ("United Kingdom", set(), 1500, 2100, "about 1,900 first-line aircraft, a part of them overseas"),
+    ("France", set(), 1200, 1900, "about 1,400 front-line aircraft in metropolitan France and North Africa"),
+    ("Soviet Union", set(), 5500, 7500, "no total found for the western districts alone; the range is ours"),
+]
+
+
+def in_own_land(m, r, w):
+    """Position of a row of the files below: inside its nation or on the coast."""
+    lon, lat = number(r, "lon", w, -25, 60), number(r, "lat", w, 33.5, 72)
+    x, y = FWD.transform(lon, lat)
+    ok = {r["nation"]} | SAME_LAND.get(r["nation"], set())
+    if not m.near(x, y, 4) & ok and (r["nation"], m.at(x, y)) not in ABROAD:
+        errors.append(f"{w}: {lon} {lat} lies in {m.at(x, y)}")
+
+
+def check_attached(m, units):
+    """Corps troops and air forces."""
+    keys = {r["key"] for r in table("sources")}
+    by = {r["id"]: r for r in units}
+    types, used = {}, set()
+    for r in table("corps_troop_types", True):
+        w = f"corps troop type {r['type']}"
+        if r["type"] in types:
+            errors.append(f"{w}: twice")
+        types[r["type"]] = r
+        if r["arm"] not in ARMS or r["moves"] not in MOVES or r["confidence"] not in CONFIDENCE:
+            errors.append(f"{w}: arm {r['arm']!r}, moves {r['moves']!r}, confidence {r['confidence']!r}")
+        for k, hi in (("men", 4000), ("horses", 3000), ("lorries", 600), ("guns", 60), ("tanks", 90)):
+            number(r, k, w, 0, hi)
+        if (r["guns"] != "0") != bool(r["gun"]) or (r["tanks"] != "0") != bool(r["tank"]):
+            errors.append(f"{w}: guns or tanks without a name, or a name without a number")
+        sources_known(r, keys, w)
+    seen, sums = set(), {}
+    for r in table("corps_troops", True):
+        w = f"corps troops {r['id']} ({r['name']})"
+        p, t = by.get(r["parent"]), types.get(r["type"])
+        if r["id"] in seen or r["id"] in by:
+            errors.append(f"{w}: twice")
+        seen.add(r["id"])
+        used.add(r["type"])
+        if not p or p["nation"] != r["nation"] or p["level"] in ("division", "brigade"):
+            errors.append(f"{w}: parent {r['parent']!r} is no corps, army or front of {r['nation']}")
+        elif (r["lat"], r["lon"]) != (p["lat"], p["lon"]):
+            notes.append(f"{w}: not at its parent's headquarters")
+        if not t:
+            errors.append(f"{w}: type {r['type']!r} is not in corps_troop_types.tsv")
+        else:
+            n = sums.setdefault(r["nation"], [0, 0, 0, 0])
+            for i, v in enumerate((1, float(t["men"]), float(t["guns"]), float(t["tanks"]))):
+                n[i] += v
+        if r["confidence"] not in CONFIDENCE:
+            errors.append(f"{w}: confidence {r['confidence']!r}")
+        date(r, "available", w)
+        sources_known(r, keys, w)
+        in_own_land(m, r, w)
+    for t in sorted(set(types) - used):
+        errors.append(f"corps troop type {t}: nothing uses it")
+    for n, v in sums.items():
+        print("corps troops of %-13s %4d units %7.0f men %5.0f guns %4.0f tanks" % (n, *v))
+
+    air = table("air_units", True)
+    byair = {}
+    for r in air:
+        w = f"air unit {r['id']} ({r['name']})"
+        if r["id"] in byair or r["id"] in by:
+            errors.append(f"{w}: twice")
+        byair[r["id"]] = r
+    for r in air:
+        w = f"air unit {r['id']} ({r['name']})"
+        p = byair.get(r["parent"])
+        if r["parent"] and (not p or p["level"] != "command" or p["nation"] != r["nation"]) or (not r["parent"] and r["level"] != "command"):
+            errors.append(f"{w}: parent {r['parent']!r}")
+        if r["level"] not in ("command", "unit") or r["role"] not in ROLES or r["confidence"] not in CONFIDENCE:
+            errors.append(f"{w}: level {r['level']!r}, role {r['role']!r}, confidence {r['confidence']!r}")
+        if r["level"] == "unit" and r["role"] != "staff":
+            n = number(r, "strength", w, 3, 90)
+            if r["serviceable"] and number(r, "serviceable", w, 0, 90) > n:
+                errors.append(f"{w}: more aircraft ready than there are")
+            if not r["aircraft"]:
+                notes.append(f"{w}: no aircraft type")
+        if r["supports"] and (r["supports"] not in by or by[r["supports"]]["nation"] != r["nation"]):
+            errors.append(f"{w}: supports {r['supports']!r}")
+        date(r, "as_of", w)
+        sources_known(r, keys, w)
+        in_own_land(m, r, w)
+    for r in table("air_moves", True):
+        w = f"air_moves.tsv, {r['id']} on {r['date']}"
+        if r["id"] not in byair:
+            errors.append(f"{w}: no such unit")
+        date(r, "date", w)
+        if not m.near(*FWD.transform(number(r, "lon", w, -25, 60), number(r, "lat", w, 34, 72))) - {"sea"}:
+            errors.append(f"{w}: in the sea")
+        sources_known(r, keys, w)
+    for nation, out, low, high, why in AIR_TOTALS if air else ():
+        l = [r for r in air if r["nation"] == nation and r["level"] == "unit" and r["role"] not in out and r["strength"]]
+        n = sum(int(r["strength"]) for r in l)
+        print(f"{nation}: {n} aircraft in {len(l)} units (published: {why})")
+        if not low <= n <= high:
+            errors.append(f"{nation}: {n} aircraft, expected {low} to {high}")
+    return air
+
+
 COLOUR = {"Germany": (45, 55, 45), "Poland": (190, 20, 30), "Soviet Union": (150, 0, 0), "France": (20, 50, 160), "United Kingdom": (150, 90, 20)}
 
 
-def draw(m, units, path, at, nation):
+def draw(m, units, path, at, nation, air=()):
     from PIL import Image, ImageDraw, ImageFont
     W, H = 2400, 1600
     if at:
@@ -407,6 +521,15 @@ def draw(m, units, path, at, nation):
             if px < 700 and (level != "corps" or px < 300):
                 name = re.sub(r" (Infantry|Cavalry|Rifle)? ?(Division|Brigade).*", "", r["name"])
                 d.text((X + s + 2, Y - 8), name, fill=c, font=f)
+    for r in air:
+        if r["level"] == "unit" and (not nation or r["nation"] == nation):
+            X, Y = spot(*FWD.transform(float(r["lon"]), float(r["lat"])))
+            c = COLOUR.get(r["nation"], (40, 40, 40))
+            s = 5 if "bomber" in r["role"] else 4
+            d.line((X - s, Y, X + s, Y), fill=c, width=2)
+            d.line((X, Y - s, X, Y + s), fill=c, width=2)
+            if px < 500:
+                d.text((X + s + 2, Y - 7), r["name"][:28], fill=c, font=fs)
     im.save(path)
 
 
@@ -416,16 +539,18 @@ def main():
     a.add_argument("--png")
     a.add_argument("--at", type=float, nargs=3)
     a.add_argument("--nation")
+    a.add_argument("--air", action="store_true", help="draw the air units and not the divisions")
     a = a.parse_args()
     m = Map(a.vec)
     units = check(m)
+    air = check_attached(m, units)
     for n in notes:
         print("note:", n)
     for e in errors:
         print("WRONG:", e)
     if a.png:
-        draw(m, [u for u in units if u.get("x") is not None and "later" not in u], a.png, a.at, a.nation)
-    print("%d units, %d wrong" % (len(units), len(errors)))
+        draw(m, [] if a.air else [u for u in units if u.get("x") is not None and "later" not in u], a.png, a.at, a.nation, air if a.air else ())
+    print("%d units, %d air units, %d wrong" % (len(units), len(air), len(errors)))
     return 1 if errors else 0
 
 

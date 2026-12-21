@@ -16,21 +16,29 @@ static uint32_t next(std::string_view& s) {             // one UTF-8 character
 
 bool Text::init(Gpu& gpu, const std::string& font, VkFormat colour, std::string& error) {
     std::ifstream f(font, std::ios::binary);
-    std::vector<char> b((std::istreambuf_iterator<char>(f)), {});
-    if (b.size() < 24 || std::memcmp(b.data(), "WW2FNT1", 8)) { error = "cannot read " + font; return false; }
-    uint32_t n, w, h;
-    std::memcpy(&n, &b[8], 4), std::memcpy(&w, &b[12], 4), std::memcpy(&h, &b[16], 4), std::memcpy(&range_, &b[20], 4);
-    if (b.size() != 24 + size_t(n) * 40 + size_t(w) * h) { error = font + " has the wrong size"; return false; }
-    for (uint32_t i = 0; i < n; ++i) {
-        uint32_t c;
-        Glyph g;
-        std::memcpy(&c, &b[24 + i * 40], 4), std::memcpy(&g, &b[28 + i * 40], 36);
-        glyphs_[c] = g;
+    std::vector<unsigned char> own((std::istreambuf_iterator<char>(f)), {}), pixels;
+    uint32_t w = 0, h = 0;
+    for (int face = 0; face < kFaces; ++face) {                 // the atlases go below one another in a single image
+        std::span<const unsigned char> b = face ? builtIn(face) : std::span<const unsigned char>(own);
+        if (b.size() < 24 || std::memcmp(b.data(), "WW2FNT1", 8)) { error = "cannot read " + font; return false; }
+        uint32_t n, aw, ah;
+        std::memcpy(&n, &b[8], 4), std::memcpy(&aw, &b[12], 4), std::memcpy(&ah, &b[16], 4), std::memcpy(&range_, &b[20], 4);
+        if (b.size() != 24 + size_t(n) * 40 + size_t(aw) * ah || (w && aw != w)) { error = font + " has the wrong size"; return false; }
+        for (uint32_t i = 0; i < n; ++i) {
+            uint32_t c;
+            Glyph g;
+            std::memcpy(&c, &b[24 + i * 40], 4), std::memcpy(&g, &b[28 + i * 40], 36);
+            g.v0 = g.v0 * float(ah) + float(h), g.v1 = g.v1 * float(ah) + float(h);
+            glyphs_[face][c] = g;
+        }
+        pixels.insert(pixels.end(), b.begin() + 24 + long(n) * 40, b.end());
+        w = aw, h += ah;
     }
+    for (auto& m : glyphs_) for (auto& [c, g] : m) g.v0 /= float(h), g.v1 /= float(h);
     gpu_ = &gpu;
     atlas_ = gpu.image(w, h, 1, VK_FORMAT_R8_UNORM, VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT);
-    Buffer s = gpu.buffer(size_t(w) * h, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, true);
-    std::memcpy(s.map, &b[24 + size_t(n) * 40], size_t(w) * h);
+    Buffer s = gpu.buffer(pixels.size(), VK_BUFFER_USAGE_TRANSFER_SRC_BIT, true);
+    std::memcpy(s.map, pixels.data(), pixels.size());
     gpu.now([&](VkCommandBuffer c) {
         gpu.toGeneral(atlas_);
         VkBufferImageCopy r{};
@@ -53,29 +61,41 @@ void Text::shutdown() {
     vkDestroyPipeline(gpu_->device, pipeline_, nullptr), vkDestroyPipelineLayout(gpu_->device, layout_, nullptr), vkDestroyDescriptorSetLayout(gpu_->device, setLayout_, nullptr);
     gpu_ = nullptr;
 }
+const Text::Glyph* Text::glyph(Face f, uint32_t c) const {       // a letter the face lacks comes from the map's
+    auto it = glyphs_[f].find(c);
+    if (it != glyphs_[f].end()) return &it->second;
+    it = glyphs_[Map].find(c);
+    return it == glyphs_[Map].end() ? nullptr : &it->second;
+}
 float Text::width(std::string_view s, const Style& st) const {
     float w = 0;
-    while (!s.empty()) {
-        auto it = glyphs_.find(next(s));
-        if (it != glyphs_.end()) w += (it->second.advance + st.spacing) * st.size;
-    }
+    while (!s.empty())
+        if (const Glyph* g = glyph(st.face, next(s))) w += (g->advance + st.spacing) * st.size;
     return w - st.spacing * st.size;
 }
 void Text::add(float x, float y, std::string_view s, const Style& st) {
     if (!(st.colour >> 24)) return;
     while (!s.empty()) {
-        auto it = glyphs_.find(next(s));
-        if (it == glyphs_.end()) continue;
-        const Glyph& g = it->second;
-        if (g.x1 > g.x0)
-            quads_.push_back({{x + g.x0 * st.size, y + g.y0 * st.size, x + g.x1 * st.size, y + g.y1 * st.size}, {g.u0, g.v0, g.u1, g.v1}, st.colour, st.halo, range_ / st.size, 0});
-        x += (g.advance + st.spacing) * st.size;
+        const Glyph* g = glyph(st.face, next(s));
+        if (!g) continue;
+        if (g->x1 > g->x0)
+            quads_.push_back({{x + g->x0 * st.size, y + g->y0 * st.size, x + g->x1 * st.size, y + g->y1 * st.size}, {g->u0, g->v0, g->u1, g->v1}, st.colour, st.halo, range_ / st.size, 0});
+        x += (g->advance + st.spacing) * st.size;
     }
 }
 void Text::box(float x0, float y0, float x1, float y1, uint32_t c) { quads_.push_back({{x0, y0, x1, y1}, {}, c, 0, 0, 1}); }
 void Text::disc(float x, float y, float r, uint32_t c, uint32_t ring) {
     float R = r / 0.36f;
     quads_.push_back({{x - R / 2, y - R / 2, x + R / 2, y + R / 2}, {0, 0, 1, 1}, c, ring, 1 / R, 2});
+}
+void Text::line(float x0, float y0, float x1, float y1, float w0, float w1, const Pen& p, float along) {
+    quads_.push_back({{x0, y0, x1, y1}, {w0 / 2, w1 / 2, p.dash, along}, p.colour, p.halo, p.haloWidth, p.pencil ? 4u : 3u});
+}
+void Text::frame(float x0, float y0, float x1, float y1, float w, uint32_t c) {
+    box(x0, y0, x1, y0 + w, c), box(x0, y1 - w, x1, y1, c), box(x0, y0 + w, x0 + w, y1 - w, c), box(x1 - w, y0 + w, x1, y1 - w, c);
+}
+void Text::paper(float x0, float y0, float x1, float y1, uint32_t c, float shadow, float scale, float seed) {
+    quads_.push_back({{x0, y0, x1, y1}, {scale, seed, 0, 0}, c, 0, shadow, 5});
 }
 void Text::draw(float w, float h) {
     if (quads_.empty()) return;

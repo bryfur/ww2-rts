@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
 
 namespace app {
 
@@ -44,9 +45,45 @@ bool Game::startMokra(map::World& world) {
 }
 bool Game::order(int company, sim::Order o, double mapX, double mapY) {
     if (!now_ || company < 0 || size_t(company) >= now_->companies.size()) return false;
-    const auto& c = now_->companies[size_t(company)];
+    auto& c = now_->companies[size_t(company)];
     if (c.side != player || c.gone() || c.state == sim::State::Routed) return false;
-    pending_.push_back({company, o, int32_t(mapX - scene.x), int32_t(mapY - scene.y)});
+    auto x = int32_t(mapX - scene.x), y = int32_t(mapY - scene.y);
+    if (!now_->ground.inside(x / now_->ground.cell, y / now_->ground.cell)) return false;
+    std::vector<int32_t> way;
+    bool far = std::abs(x * 10 - c.x) + std::abs(y * 10 - c.y) >= 400, armour = sim::types[c.type].vehicles[0].vehicle >= 0;
+    if (far && !now_->ground.path(c.x / 10, c.y / 10, x, y, armour, way)) return false;
+    // The clock stands between two ticks, so this is the same as giving the order as the next one begins.
+    now_->order(company, o, x, y, delay(company));
+    c.held = true;
+    static const char* const names[] = {"hold", "move", "assault", "fall back"};
+    if (trace) printf("%d order %s: %s to %d,%d in %d\n", now_->tick, c.name.c_str(), names[int(o)], x, y, c.wait), fflush(stdout);
+    return true;
+}
+void Game::release(int company) {
+    if (!now_ || company < 0 || size_t(company) >= now_->companies.size() || !now_->companies[size_t(company)].held) return;
+    now_->companies[size_t(company)].held = false;
+    if (trace) printf("%d release %s\n", now_->tick, now_->companies[size_t(company)].name.c_str()), fflush(stdout);
+}
+// Invented. Tank and armoured car companies have radio; the rest send runners, slowly under fire.
+int Game::delay(int company) const {
+    const auto& c = now_->companies[size_t(company)];
+    return (sim::types[c.type].vehicles[0].vehicle >= 0 ? 3 : 6) + c.suppression / 150;
+}
+// Invented, and far shorter than the design's two to four hours for a division, so that a day's battle can be steered:
+// ten minutes to shift what is already planned, twenty-five for something new.
+int Game::planDelay(int battalion, const std::vector<sim::Task>& p) const {
+    const auto& old = now_->battalions[size_t(battalion)].plan;
+    if (p.size() > old.size()) return 25;
+    for (size_t i = 0; i < p.size(); ++i)
+        if (p[i].mission != old[i].mission || std::abs(p[i].x - old[i].x) + std::abs(p[i].y - old[i].y) > 1500) return 25;
+    return 10;
+}
+bool Game::plan(int battalion, std::vector<sim::Task> p) {
+    if (!now_ || battalion < 0 || size_t(battalion) >= now_->battalions.size() || now_->battalions[size_t(battalion)].side != player) return false;
+    for (int c : now_->battalions[size_t(battalion)].companies) release(c);
+    int d = planDelay(battalion, p);
+    if (trace) printf("%d plan %s: %zu lines in %d\n", now_->tick, now_->battalions[size_t(battalion)].name.c_str(), p.size(), d), fflush(stdout);
+    now_->replan(battalion, std::move(p), d);
     return true;
 }
 void Game::advance(double real) {
@@ -54,12 +91,11 @@ void Game::advance(double real) {
     fraction_ += real * speed;
     auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(8);       // the clock slows before the picture does
     while (fraction_ >= 1) {
-        for (auto& p : pending_) now_->order(p.company, p.order, p.x, p.y, 5);
-        pending_.clear();
         *before_ = *now_;
         now_->step();
         for (auto& f : onMinute) f(*before_, *now_);
         fraction_ -= 1;
+        if (now_->tick == stopAt) { paused = true, fraction_ = 1; return; }
         if (std::chrono::steady_clock::now() > until) { fraction_ = std::min(fraction_, 0.999); break; }
     }
 }

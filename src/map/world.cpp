@@ -103,7 +103,8 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
     madvise(m, size_, MADV_RANDOM);
     if (!readVectors(vectors, error)) return false;
     auto slash = vectors.rfind('/');
-    openNet((slash == std::string::npos ? "" : vectors.substr(0, slash + 1)) + "europe.net");
+    const std::string dir = slash == std::string::npos ? "" : vectors.substr(0, slash + 1);
+    openNet(dir + "europe.net"), openLand(dir + "europe.land");
     return true;
 }
 
@@ -124,6 +125,22 @@ void World::openNet(const std::string& path) {
         return;
     }
     net_ = {p, size_t(st.st_size), reinterpret_cast<const NetEntry*>(p + h->index), h->count};
+}
+
+void World::openLand(const std::string& path) {
+    std::ifstream f(path, std::ios::binary);
+    std::vector<uint8_t> b((std::istreambuf_iterator<char>(f)), {});
+    if (b.size() < 16 || std::memcmp(b.data(), "WW2LAND1", 8)) return;
+    std::memcpy(&landSide, b.data() + 8, 4);
+    land.resize(size_t(landSide) * landSide * 2);
+    if (landSide > 8192 || ZSTD_decompress(land.data(), land.size(), b.data() + 16, b.size() - 16) != land.size()) land.clear(), landSide = 0;
+}
+
+Look World::look(double x, double y) const {
+    if (!landSide) return {};
+    auto at = [&](double v) { return size_t(std::clamp(int(v / kRoot * landSide), 0, int(landSide) - 1)); };
+    const size_t i = at(y - kY0) * landSide + at(x - kX0);
+    return {land[i], land[i + size_t(landSide) * landSide]};
 }
 
 std::shared_ptr<const Chunk> World::chunk(int level, int64_t x, int64_t y) const {
@@ -589,58 +606,6 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         }
     }
     for (size_t i = 0; i < cut.size(); ++i) if (cut[i] > 0) t.height[i] = uint16_t(std::max(0.0f, float(t.height[i]) - cut[i] / kHeightScale));
-}
-
-// Trees in woods, a few in the fields, houses in towns: one candidate per square of a grid, jittered.
-void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
-    const double size = tileSize(level);
-    const double ox = tx * size, oy = ty * size;
-    std::vector<Thing> kinds[kThingKinds];
-    auto coverAt = [&](float u, float v) {
-        int x = std::clamp(int(u * kCells) + 1, 0, kCoverN - 1), y = std::clamp(int(v * kCells) + 1, 0, kCoverN - 1);
-        return t.cover[(size_t(y) * kCoverN + x) * 2] & 15;
-    };
-    auto put = [&](ThingKind k, float u, float v, uint32_t h, float scale, uint8_t turn) {
-        float fx = u * kCells + 1, fy = v * kCells + 1;
-        int x = std::clamp(int(fx), 0, kHeightN - 2), y = std::clamp(int(fy), 0, kHeightN - 2);
-        fx -= float(x), fy -= float(y);
-        const uint16_t* p = &t.height[size_t(y) * kHeightN + x];
-        float a = p[0] + (p[1] - p[0]) * fx, b = p[kHeightN] + (p[kHeightN + 1] - p[kHeightN]) * fx;
-        kinds[k].push_back({uint16_t(u * 65535), uint16_t(v * 65535), (a + (b - a) * fy) * kHeightScale + kHeightBase,
-                            uint8_t(std::clamp(scale * 128, 1.0f, 255.0f)), turn, uint8_t(h >> 24), k});
-    };
-    const auto rail = [&](float u, float v) {
-        int x = std::clamp(int(u * kCells) + 1, 0, kCoverN - 1), y = std::clamp(int(v * kCells) + 1, 0, kCoverN - 1);
-        return (t.lines[(size_t(y) * kCoverN + x) * 4 + Rail] * (float(kLineReach + kLineInside) / 255.0f) - kLineInside) * float(size / kCells);
-    };
-    const int G = 136;                                                                      // about 7.5 m apart
-    for (int j = 0; j < G; ++j)
-        for (int i = 0; i < G; ++i) {
-            uint32_t h = hash(int32_t(tx * G + i), int32_t(ty * G + j), 40), g = hash(int32_t(h), i, 41);
-            float u = (i + unit(h)) / G, v = (j + unit(g)) / G;
-            int c = coverAt(u, v);
-            float p = c == Tree ? 0.92f : c == Shrub ? 0.12f : c == Crop ? 0.0025f : c == Grass ? 0.012f : c == Built ? 0.05f : c == Wetland ? 0.03f : 0.0f;
-            if (unit(hash(int32_t(g), j, 42)) >= p || rail(u, v) < 9) continue;
-            double wx = ox + u * size, wy = oy + v * size;
-            float conifer = 0.5f + 0.9f * noise(wx / 900, wy / 900, 43) + float((oy + kY0) / 2.5e6);     // more pine and spruce to the north
-            float s = (0.75f + 0.5f * unit(g ^ h)) * (c == Tree ? 1.0f : 0.7f);
-            put(unit(h * 31 + g) < conifer ? Conifer : Broadleaf, u, v, g, s, uint8_t(h >> 16));
-        }
-    const int H = 38;                                                                       // about 27 m apart
-    for (int j = 0; j < H; ++j)
-        for (int i = 0; i < H; ++i) {
-            uint32_t h = hash(int32_t(tx * H + i), int32_t(ty * H + j), 50), g = hash(int32_t(h), j, 51);
-            float u = (i + 0.3f + 0.4f * unit(h)) / H, v = (j + 0.3f + 0.4f * unit(g)) / H;
-            if (coverAt(u, v) != Built || unit(g * 7) > 0.72f || rail(u, v) < 14) continue;
-            double wx = ox + u * size, wy = oy + v * size;
-            float turn = noise(wx / 380, wy / 380, 52) * 128 + (g & 1 ? 64 : 0) + 6 * unit(h);
-            put(House, u, v, h, 0.8f + 0.55f * unit(g * 13), uint8_t(int(turn) & 255));
-        }
-    t.things.clear();
-    for (int k = 0; k < kThingKinds; ++k) {
-        t.count[k] = uint32_t(kinds[k].size());
-        t.things.insert(t.things.end(), kinds[k].begin(), kinds[k].end());
-    }
 }
 
 void World::bare(int level, uint32_t x, uint32_t y, Tile& t) {

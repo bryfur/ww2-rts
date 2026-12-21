@@ -1,4 +1,5 @@
 #include "terrain.hpp"
+#include "shapes.hpp"
 #include <algorithm>
 #include <cstring>
 #include "terrain_vert.h"
@@ -13,67 +14,6 @@ using namespace map;
 
 namespace {
 constexpr int kGrid = 64;
-struct Vertex { Vec3 p, n, c; float sway; };
-
-// Low-poly shapes, built here so there are no model files yet. z is up, metres.
-struct Builder {
-    std::vector<Vertex> v;
-    void tri(Vec3 a, Vec3 b, Vec3 c, Vec3 col, Vec3 centre, float round, float swayFrom, float height) {
-        Vec3 u{b.x - a.x, b.y - a.y, b.z - a.z}, w{c.x - a.x, c.y - a.y, c.z - a.z};
-        Vec3 n{u.y * w.z - u.z * w.y, u.z * w.x - u.x * w.z, u.x * w.y - u.y * w.x};
-        float l = std::sqrt(n.x * n.x + n.y * n.y + n.z * n.z) + 1e-9f;
-        Vec3 mid{(a.x + b.x + c.x) / 3 - centre.x, (a.y + b.y + c.y) / 3 - centre.y, (a.z + b.z + c.z) / 3 - centre.z};
-        float s = (n.x * mid.x + n.y * mid.y + n.z * mid.z) < 0 ? -1.0f : 1.0f;
-        for (Vec3 p : {a, b, c}) {
-            Vec3 o{p.x - centre.x, p.y - centre.y, p.z - centre.z};
-            float m = std::sqrt(o.x * o.x + o.y * o.y + o.z * o.z) + 1e-9f;
-            Vec3 q{s * n.x / l * (1 - round) + o.x / m * round, s * n.y / l * (1 - round) + o.y / m * round, s * n.z / l * (1 - round) + o.z / m * round};
-            float shade = 0.62f + 0.38f * std::clamp(p.z / height, 0.0f, 1.0f);       // darker towards the ground
-            v.push_back({p, q, {col.x * shade, col.y * shade, col.z * shade}, std::max(0.0f, p.z - swayFrom)});
-        }
-    }
-    void cone(float r, float z0, float z1, int n, Vec3 c, float height) {
-        for (int i = 0; i < n; ++i) {
-            float a = 6.28318f * float(i) / float(n), b = 6.28318f * float(i + 1) / float(n);
-            tri({r * std::cos(a), r * std::sin(a), z0}, {r * std::cos(b), r * std::sin(b), z0}, {0, 0, z1}, c, {0, 0, z0 + (z1 - z0) * 0.2f}, 0.35f, 3, height);
-        }
-    }
-    void post(float r, float z1, int n, Vec3 c) {
-        for (int i = 0; i < n; ++i) {
-            float a = 6.28318f * float(i) / float(n), b = 6.28318f * float(i + 1) / float(n);
-            Vec3 p{r * std::cos(a), r * std::sin(a), -0.6f}, q{r * std::cos(b), r * std::sin(b), -0.6f}, s{p.x, p.y, z1}, t{q.x, q.y, z1};
-            tri(p, q, s, c, {0, 0, z1 / 2}, 0, 99, 1), tri(q, t, s, c, {0, 0, z1 / 2}, 0, 99, 1);
-        }
-    }
-    void crown(Vec3 at, float rx, float rz, int n, Vec3 c, float height) {        // two rings and two tips
-        auto ring = [&](float k, float z, int i, float o) {
-            float a = 6.28318f * (float(i) + o) / float(n);
-            return Vec3{at.x + rx * k * std::cos(a), at.y + rx * k * std::sin(a), at.z + rz * z};
-        };
-        for (int i = 0; i < n; ++i) {
-            Vec3 a = ring(0.95f, -0.35f, i, 0), b = ring(0.95f, -0.35f, i + 1, 0), d = ring(0.72f, 0.5f, i, 0.5f), e = ring(0.72f, 0.5f, i + 1, 0.5f);
-            Vec3 top{at.x, at.y, at.z + rz}, low{at.x, at.y, at.z - rz * 0.8f};
-            tri(a, b, d, c, at, 0.6f, 3, height), tri(b, e, d, c, at, 0.6f, 3, height);
-            tri(d, e, top, c, at, 0.6f, 3, height);
-            if (n > 4) tri(a, b, low, c, at, 0.6f, 3, height);
-        }
-    }
-    void quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, Vec3 col, Vec3 centre) { tri(a, b, c, col, centre, 0, 99, 0.01f), tri(a, c, d, col, centre, 0, 99, 0.01f); }
-    void house() {
-        const float w = 3.9f, l = 6.2f, h = 3.1f, r = 6.6f, o = 0.45f;
-        Vec3 wall{0.78f, 0.73f, 0.64f}, roof{0.50f, 0.27f, 0.20f}, mid{0, 0, 2};
-        for (float s : {-1.0f, 1.0f}) {
-            quad({-l, s * w, -1}, {l, s * w, -1}, {l, s * w, h}, {-l, s * w, h}, wall, mid);
-            quad({s * l, -w, -1}, {s * l, w, -1}, {s * l, w, h}, {s * l, -w, h}, wall, mid);
-            tri({s * l, -w, h}, {s * l, w, h}, {s * l, 0, r - 0.1f}, wall, mid, 0, 99, 0.01f);
-            quad({-l - o, s * (w + o), h - 0.35f}, {l + o, s * (w + o), h - 0.35f}, {l + o, 0, r}, {-l - o, 0, r}, roof, mid);
-        }
-        quad({1.6f, -0.45f, 5}, {2.4f, -0.45f, 5}, {2.4f, -0.45f, 7.6f}, {1.6f, -0.45f, 7.6f}, {0.42f, 0.25f, 0.2f}, {2, 0, 6});
-        quad({1.6f, 0.45f, 5}, {2.4f, 0.45f, 5}, {2.4f, 0.45f, 7.6f}, {1.6f, 0.45f, 7.6f}, {0.42f, 0.25f, 0.2f}, {2, 0, 6});
-        quad({1.6f, -0.45f, 5}, {1.6f, 0.45f, 5}, {1.6f, 0.45f, 7.6f}, {1.6f, -0.45f, 7.6f}, {0.42f, 0.25f, 0.2f}, {2, 0, 6});
-        quad({2.4f, -0.45f, 5}, {2.4f, 0.45f, 5}, {2.4f, 0.45f, 7.6f}, {2.4f, -0.45f, 7.6f}, {0.42f, 0.25f, 0.2f}, {2, 0, 6});
-    }
-};
 }  // namespace
 
 void Terrain::init(Gpu& gpu, World& world, VkFormat colour, VkFormat depth, VkSampleCountFlagBits samples) {
@@ -86,20 +26,8 @@ void Terrain::init(Gpu& gpu, World& world, VkFormat colour, VkFormat depth, VkSa
     owners_ = gpu.image(world.ownerSide, world.ownerSide, 1, VK_FORMAT_R8_UINT, usage);
     things_ = gpu.buffer(VkDeviceSize(kThingSlots) * kThingMax * sizeof(Thing), VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT, false);
 
-    // Shapes: each kind near, then a simpler one for further away.
-    Builder b;
-    const Vec3 pine{0.22f, 0.32f, 0.17f}, leaf{0.31f, 0.40f, 0.17f}, bark{0.36f, 0.28f, 0.21f};
-    auto shape = [&](ThingKind k, int lod, auto&& make) {
-        auto first = uint32_t(b.v.size());
-        make();
-        mesh_[k][lod] = {first, uint32_t(b.v.size()) - first};
-    };
-    shape(Conifer, 0, [&] { b.post(0.22f, 5, 3, bark), b.cone(2.7f, 3.2f, 9.5f, 7, pine, 15), b.cone(2.0f, 6.8f, 12.6f, 7, pine, 15), b.cone(1.25f, 10.2f, 15.5f, 6, pine, 15); });
-    shape(Conifer, 1, [&] { b.cone(2.7f, 2.6f, 15, 4, pine, 15); });
-    shape(Broadleaf, 0, [&] { b.post(0.32f, 5, 4, bark), b.crown({0, 0, 8}, 4.1f, 4.4f, 6, leaf, 13), b.crown({1.7f, 1.1f, 6.6f}, 2.7f, 2.7f, 5, leaf, 13); });
-    shape(Broadleaf, 1, [&] { b.crown({0, 0, 7.4f}, 4.3f, 4.8f, 4, leaf, 13); });
-    shape(House, 0, [&] { b.house(); });
-    mesh_[House][1] = mesh_[House][0];
+    std::vector<ShapeVertex> shapes;
+    makeShapes(shapes, mesh_);
 
     std::vector<uint32_t> idx;
     const int W = kGrid + 3;
@@ -139,13 +67,13 @@ void Terrain::init(Gpu& gpu, World& world, VkFormat colour, VkFormat depth, VkSa
     shadow_ = gpu.image(kShadow, kShadow, 1, VK_FORMAT_D32_SFLOAT, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT);
 
     // One staging buffer for everything that never changes.
-    size_t vb = b.v.size() * sizeof(Vertex), ib = idx.size() * 4, ob = world.owner.size();
+    size_t vb = shapes.size() * sizeof(ShapeVertex), ib = idx.size() * 4, ob = world.owner.size();
     meshes_ = gpu.buffer(vb, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT, false);
     index_ = gpu.buffer(ib, VK_BUFFER_USAGE_INDEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT, false);
     countries_ = gpu.buffer(sizeof pal, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT, false);
     Buffer s = gpu.buffer(vb + ib + sizeof pal + ob + noise.size() + 64, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, true);
     size_t oi = vb, op = oi + ib, oo = (op + sizeof pal + 15) / 16 * 16, on = oo + ob;
-    std::memcpy(s.map, b.v.data(), vb), std::memcpy(s.map + oi, idx.data(), ib), std::memcpy(s.map + op, pal, sizeof pal), std::memcpy(s.map + oo, world.owner.data(), ob), std::memcpy(s.map + on, noise.data(), noise.size());
+    std::memcpy(s.map, shapes.data(), vb), std::memcpy(s.map + oi, idx.data(), ib), std::memcpy(s.map + op, pal, sizeof pal), std::memcpy(s.map + oo, world.owner.data(), ob), std::memcpy(s.map + on, noise.data(), noise.size());
     gpu.now([&](VkCommandBuffer c) {
         for (auto* i : {&heights_, &covers_, &lines_, &marks_, &owners_, &noise_, &shadow_}) gpu.toGeneral(*i);
         VkBufferCopy r1{0, 0, vb}, r2{oi, 0, ib}, r3{op, 0, sizeof pal};

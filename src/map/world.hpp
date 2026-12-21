@@ -1,6 +1,7 @@
 // The map as the rest of the game sees it: terrain tiles at any level, lines, places, countries.
 #pragma once
 #include "codec.hpp"
+#include "land.hpp"
 #include "net.hpp"
 #include <list>
 #include <memory>
@@ -18,12 +19,14 @@ constexpr int kLineReach = 8;           // distances to lines are kept from this
 constexpr int kLineInside = 4;          // ... to this many inside it
 
 enum LineKind : uint8_t { Border, River, Rail, Road, Coast, kLineKinds, Erased = kLineKinds };    // Erased: a road built later, whose trace is wiped off the land
-enum ThingKind : uint8_t { Conifer, Broadleaf, House, kThingKinds };
+enum ThingKind : uint8_t { Spruce, Pine, Broadleaf, Birch, Poplar, Olive, Bush, Wall,
+                           Cottage, Barn, TownHouse, Tenement, Church, EastChurch, Factory, Windmill, Castle, kThingKinds };
+constexpr size_t kThingMost = 26000;    // per tile
 
 struct Thing {                          // 12 bytes, read as is by the vertex shader
     uint16_t x, y;                      // position in the tile, 0..65535
     float z;                            // ground height, metres
-    uint8_t scale, turn, tint, kind;
+    uint8_t scale, turn, tint, kind;    // scale in 1/128; 256 turns to the circle; kind | Style << 5
 };
 
 struct Tile {
@@ -61,10 +64,14 @@ public:
     std::vector<Line> rails() const;                                        // every railway, whole
     bool hasNet() const { return net_.count > 0; }
 
+    Look look(double x, double y) const;                                    // building style, field layout, trees; from europe.land
+
     std::vector<Country> countries;
     std::vector<Place> places;                  // most important first
     std::vector<uint8_t> owner;                 // country id per kilometre
     uint32_t ownerSide = 0;
+    std::vector<uint8_t> land;                  // two layers, Look::bits then Look::conifer
+    uint32_t landSide = 0;
 
 private:
     struct Leaf {
@@ -86,6 +93,7 @@ private:
     void placeThings(int level, uint32_t x, uint32_t y, Tile& out) const;
     bool readVectors(const std::string& path, std::string& error);
     void openNet(const std::string& path);
+    void openLand(const std::string& path);
     std::shared_ptr<const Chunk> chunk(int level, int64_t x, int64_t y) const;     // never null
     template <class F> void chunks(double x0, double y0, double x1, double y1, F f) const;
 

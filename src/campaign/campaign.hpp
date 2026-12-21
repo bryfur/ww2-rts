@@ -31,6 +31,7 @@ struct Ground {                                                 // never changes
     std::vector<uint8_t> home;                                  // country in 1939; 0 is sea
     std::vector<uint8_t> fort;                                  // works built before the war, 0..100
     std::vector<uint8_t> road;                                  // how good the roads are, per cent of western Europe's
+    std::vector<uint8_t> pact;                                  // 1 beyond the line Germany and the Soviet Union agreed on
     std::vector<int16_t> city;                                  // index, or -1
     std::vector<City> cities;
     std::vector<int32_t> landCells;
@@ -70,7 +71,7 @@ struct Nation {
 };
 
 enum class Mission : uint8_t { Stand, Hold, Attack, Reserve, Withdraw, Refuge };        // Refuge: to a neutral border, and be interned
-enum class State : uint8_t { Mobilising, Ready, Withdrawing, Routed, OnTrain, Away, Destroyed, Captured, Interned };   // Away: fighting in an opened sector
+enum class State : uint8_t { Mobilising, Ready, Withdrawing, Routed, Away, OnTrain, Destroyed, Captured, Interned };   // Away: in a sector opened as a company battle
 enum class Rail : uint8_t { None, Marching, Loading, Riding, Unloading };
 
 struct Unit {                                                   // a division, or a brigade that fights by itself
@@ -86,6 +87,7 @@ struct Unit {                                                   // a division, o
     int32_t target = -1;                                        // where it has been told to go or stand
     int32_t assault = -1;                                       // the square it attacks
     int32_t ready = 0;                                          // hour it can fight
+    int32_t detached = 0;                                       // on a task of its own until this hour: its staff leaves it alone
     int32_t men = 0, start = 0;
     int16_t tanks = 0, broken = 0, guns = 0;
     int16_t cohesion = 1000, supply = 1000, fatigue = 0, dug = 0, experience = 500;
@@ -133,7 +135,8 @@ struct Wing {
     int16_t zone = -1;
     Sortie sortie = Sortie::Rest;
 };
-struct Zone { uint64_t owners = 0; int16_t support[2] = {}, interdiction[2] = {}, control = 0; };       // side 0 Germany and friends, 1 the others
+constexpr int kSides = 4;                                       // groups of friends at war
+struct Zone { int16_t support[kSides] = {}, harm[kSides] = {}; int8_t control = -1; };        // by the side that flies; per cent
 
 // ---- The rest of the world ------------------------------------------------------------------------------------
 struct Turn {                                                   // one line of data/oob/timeline.tsv
@@ -166,6 +169,7 @@ public:
     std::vector<int16_t> trains;                                // booked over each square and not yet through
     std::vector<int16_t> stock;                                 // stores in cities, in division-days
     std::vector<uint8_t> flow;                                  // supply that reaches a square, 0..100
+    std::vector<int16_t> haul;                                  // kilometres from the nearest working railhead by road; -1: cut off
     std::vector<std::vector<Report>> known;                     // [nation][unit], empty for nations at peace
     int32_t hour = 0;                                           // since midnight, 1 September 1939
     int32_t version = 0;                                        // counts changes of ownership, for drawing
@@ -190,11 +194,13 @@ public:
     bool friends(uint8_t a, uint8_t b) const { return a == b || (nations[a].friends >> b & 1); }
     float power(const Unit& u, bool attacking) const;           // before ground; a full German infantry division is about 28
     float shield(const Unit& u) const;                          // what the ground and digging multiply a defender by
-    const std::vector<int>& at(int cell) const;                 // units holding ground there
+    const std::vector<int>& at(int cell) const { static const std::vector<int> none; return slot_[size_t(cell)] < 0 ? none : piles_[size_t(slot_[size_t(cell)])]; }     // units holding ground there
     int hostileNear(int cell, uint8_t nation) const { return threat_[nation].empty() ? 0 : threat_[nation][size_t(cell)]; }
     bool war(uint8_t n) const { return nations[n].foes != 0; }
-    Zone zoneAt(int cell) const;
     int zoneOf(int cell) const { return ground->y(cell) / kZone * zonesWide_ + ground->x(cell) / kZone; }
+    const std::vector<Zone>& zones() const { return zones_; }
+    int side(uint8_t n) const { return side_.empty() ? -1 : side_[n]; }
+    int harried(int cell, uint8_t nation) const;                // per cent slower for the enemy's aircraft, by day
     bool night() const { int h = hour % 24; return h < 5 || h >= 20; }
     const char* date(char* out32) const;                        // "8 September 1939"
 
@@ -210,6 +216,10 @@ private:
     int draw(float expected, int who, int purpose, int k = 0) const;
     void leave(Unit& u, State end, int percentCaptured);
     void take(int cell, uint8_t nation);
+    void put(int unit, int cell);                               // moves it in the index as well
+    void believe();                                             // fear_ and seen_ from known
+    bool meets(const std::string& condition) const;
+    int landing(int cell, uint8_t nation) const;                // nearest square of land it may stand on
     // move.cpp
     void move();
     void ride(Unit& u);
@@ -225,22 +235,34 @@ private:
     // command.cpp
     void look();
     void command();
-    void army(int hq);
-    void corps(int hq, int objective, const std::vector<int>& divisions, int lane, int lanes);
-    void divisions();
+    void attack(int hq);
+    void corps(const std::vector<int>& divisions, int objective, int lane, int delay);
+    void drill(int unit);
     void reserves();
+    void defend(int hq);
+    void line(int hq, const Leg& l, Mission m, int delay);
+    int breakout(const Unit& u) const;
+    int refuge(const Unit& u) const;
     void send(Unit& u, Mission m, int cell, int delay);
     float expected(uint8_t nation, int cell, int reach) const;  // strength it believes stands within reach
+    float worth(uint8_t nation, int cell) const;                // of what it believes stands on a square, with the ground's help
     // air.cpp
     void air();
 
-    std::vector<std::vector<int>> at_;                          // rebuilt every hour, not saved
-    std::vector<int> where_;
-    std::vector<std::vector<uint8_t>> threat_;                  // [nation][cell]: enemy divisions next to it
-    std::vector<int32_t> home_;                                 // cost to the nearest railhead, from the last supply run
-    std::vector<std::vector<int>> under_;                       // units below each headquarters
+    // All of this is worked out again from the state above, so it is not saved.
+    std::vector<int16_t> slot_;                                 // [cell]: index into piles_, or -1
+    std::vector<std::vector<int>> piles_;
+    std::vector<int> used_;                                     // cells with a pile
+    std::vector<std::vector<uint8_t>> threat_;                  // [nation][cell]: enemy divisions there or next to it
+    std::vector<std::vector<int16_t>> fear_;                    // [nation][cell]: strength it believes stands there
+    std::vector<std::vector<std::pair<int, int>>> seen_;        // [nation]: cell and strength of each fresh report
+    std::vector<int> at_war_;                                   // countries at war
+    std::vector<std::vector<int>> under_;                       // units below each headquarters, at any depth
     std::vector<Zone> zones_;
     int zonesWide_ = 0, zonesHigh_ = 0;
+    uint8_t soviet_ = 0;
+    std::vector<int8_t> side_;                                  // [nation]
+    uint64_t against_[kSides] = {};                             // countries each side fights
     template <class A> void visit(A& a);
 };
 

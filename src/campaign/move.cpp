@@ -1,0 +1,248 @@
+// Marching, finding the way, and trains.
+#include "campaign.hpp"
+#include <algorithm>
+#include <cmath>
+#include <queue>
+
+namespace campaign {
+
+namespace {
+// Working memory for searches. Marks are stamped, so nothing has to be cleared between them.
+struct Search {
+    std::vector<uint32_t> stamp;
+    std::vector<float> g;
+    std::vector<int8_t> from;
+    uint32_t now = 0;
+    std::vector<std::pair<float, int>> heap;
+    void start(size_t n) {
+        if (stamp.size() != n) stamp.assign(n, 0), g.resize(n), from.resize(n), now = 0;
+        ++now, heap.clear();
+    }
+    bool better(int c, float v) const { return stamp[size_t(c)] != now || v < g[size_t(c)]; }
+    void set(int c, float v, int d) { stamp[size_t(c)] = now, g[size_t(c)] = v, from[size_t(c)] = int8_t(d); }
+    void push(float f, int c) { heap.push_back({-f, -c}), std::push_heap(heap.begin(), heap.end()); }       // smallest first, then lowest square
+    std::pair<float, int> pop() { std::pop_heap(heap.begin(), heap.end()); auto v = heap.back(); heap.pop_back(); return {-v.first, -v.second}; }
+};
+thread_local Search search;
+}  // namespace
+
+// Hours to the next square, resting included, before weather, night and fatigue.
+float Campaign::cost(const Unit& u, int from, int d) const {
+    const Ground& g = *ground;
+    int to = g.step(from, d);
+    if (to < 0 || !g.land[size_t(to)]) return -1;
+    uint8_t o = owner[size_t(to)];
+    bool hostile = enemies(u.nation, o);
+    if (!hostile && !friends(u.nation, o)) return -1;                                   // neutral ground
+    if (g.pact[size_t(to)] && !g.pact[size_t(from)] && soviet_ && u.nation != soviet_ && hostile && enemies(o, soviet_)) return -1;       // promised to the Soviet Union
+    const Type& t = types[size_t(u.type)];
+    float h = 192.0f / float(std::max(5, t.speed)), road = float(std::max<int>(20, g.road[size_t(to)])) / 100;
+    if (d & 1) h *= 1.41f;
+    const bool wheels = t.motorised;
+    switch (Land(g.land[size_t(to)])) {
+        case Land::Wood: h *= wheels ? 1.35f : 1.12f; break;
+        case Land::Marsh: h *= wheels ? 2.2f : 1.6f; break;
+        case Land::Hills: h *= wheels ? 1.35f : 1.2f; break;
+        case Land::Mountain: h *= wheels ? 2.8f : t.kind == Type::Mountain ? 1.35f : 1.9f; break;
+        default: break;
+    }
+    h *= wheels ? 1 / road : 1 / std::sqrt(road);
+    if (hostile) h *= 1.08f;                                                            // blown culverts, felled trees, caution
+    if (hostile && enemies(u.nation, g.home[size_t(to)]) && g.fort[size_t(to)] > 20) h += float(g.fort[size_t(to)]) * 0.4f;      // bunkers have crews of their own
+    if (g.great[size_t(from)] >> d & 1) h += hostile ? 9.0f : 1.5f;                     // a bridge to build, or one to queue at
+    else if (g.river[size_t(from)] >> d & 1) h += hostile ? 2.5f : 0.5f;
+    return h;
+}
+
+// The quickest way, giving a wide berth to enemies it knows of when `avoid` is set. `slack`: near enough, in squares.
+bool Campaign::route(Unit& u, int to, bool avoid, int slack) {
+    u.path.clear();
+    if (to < 0 || to == u.cell) return to == u.cell;
+    const Ground& g = *ground;
+    const auto& fear = fear_[u.nation];
+    const float least = 192.0f / float(std::max(5, types[size_t(u.type)].speed)), mine = std::max(4.0f, power(u, true));
+    auto guess = [&](int c) { int dx = std::abs(g.x(c) - g.x(to)), dy = std::abs(g.y(c) - g.y(to)); return least * (float(std::max(dx, dy)) + 0.41f * float(std::min(dx, dy))); };
+    search.start(g.size());
+    search.set(u.cell, 0, -1), search.push(guess(u.cell), u.cell);
+    int found = -1, looked = 0, nearest = u.cell;
+    float close = 1e9f;
+    while (!search.heap.empty() && ++looked < 30000) {
+        auto [f, c] = search.pop();
+        float at = search.g[size_t(c)];
+        if (f > at + guess(c) + 0.01f) continue;                // an older, longer way here
+        if (g.apart(c, to) <= slack) { found = c; break; }
+        if (float q = guess(c); q < close) close = q, nearest = c;
+        for (int d = 0; d < 8; ++d) {
+            float h = cost(u, c, d);
+            if (h < 0) continue;
+            int n = g.step(c, d);
+            if (!fear.empty()) {
+                float there = float(fear[size_t(n)]) / 10;
+                if (there > 0 && n != to) h += avoid ? 60 + 40 * there / mine : 24 + 14 * there / mine;     // hours it would take to fight through
+                if (avoid && there <= 0) for (int e = 0; e < 8; ++e) if (int q = g.step(n, e); q >= 0 && fear[size_t(q)] > 0) { h *= 2.2f; break; }
+            }
+            if (this->at(n).size() >= 3 && n != to) h *= 1.3f;              // crowded roads
+            if (search.better(n, at + h)) search.set(n, at + h, d), search.push(at + h + guess(n), n);
+        }
+    }
+    if (found < 0) {                                            // no way through: as near as it can get
+        if (nearest == u.cell) return false;
+        found = nearest;
+    }
+    for (int c = found; c != u.cell; c = g.step(c, search.from[size_t(c)] ^ 4)) u.path.push_back(c);
+    return true;
+}
+
+int Campaign::landing(int cell, uint8_t n) const {
+    const Ground& g = *ground;
+    if (cell < 0) return -1;
+    for (int r = 0; r < 8; ++r) for (int y = -r; y <= r; ++y) for (int x = -r; x <= r; ++x) {
+        if (std::max(std::abs(x), std::abs(y)) != r) continue;
+        int qx = g.x(cell) + x, qy = g.y(cell) + y;
+        if (qx < 0 || qy < 0 || qx >= g.w || qy >= g.h) continue;
+        int q = qy * g.w + qx;
+        if (g.land[size_t(q)] && (friends(n, owner[size_t(q)]) || enemies(n, owner[size_t(q)]))) return q;
+    }
+    return -1;
+}
+
+void Campaign::move() {
+    const Ground& g = *ground;
+    for (size_t i = 0; i < units.size(); ++i) {
+        Unit& u = units[i];
+        if (u.gone_() || u.state == State::Mobilising || u.state == State::Away) continue;
+        if (u.train != Rail::None && u.train != Rail::Marching) { ride(u); continue; }
+        if (u.assault >= 0) continue;                           // it attacks from where it stands
+        if (u.next < 0) {
+            if (u.path.empty()) { if (u.train == Rail::Marching) ride(u); continue; }
+            int to = u.path.back();
+            bool blocked = g.apart(to, u.cell) != 1;
+            if (!blocked) for (int j : at(to)) blocked |= enemies(u.nation, units[size_t(j)].nation);
+            if (blocked) { u.path.clear(); continue; }          // the way has changed; its staff will find another
+            u.next = to, u.gone = 0, u.path.pop_back();
+        }
+        int d = g.direction(u.cell, u.next);
+        float h = cost(u, u.cell, d);
+        bool blocked = h < 0;
+        for (int j : at(u.next)) blocked |= enemies(u.nation, units[size_t(j)].nation);
+        if (blocked) { u.next = -1, u.gone = 0, u.path.clear(); continue; }
+        const Type& t = types[size_t(u.type)];
+        if (hostileNear(u.next, u.nation) > 0) h *= hostileNear(u.cell, u.nation) > 0 ? 1.7f : 1.35f;       // deployed, not in column
+        // A day's march is made in fifteen hours of light. At night only those march who have to.
+        const bool must = u.state == State::Withdrawing || u.mission == Mission::Withdraw || u.mission == Mission::Refuge || u.cut > 0;
+        if (night() && !must) continue;
+        h *= (night() ? 1.3f : must ? 0.8f : 0.65f) * (1 + float(std::max(0, u.fatigue - 400)) / 1500);
+        if (u.supply < 200) h *= t.motorised ? 2.6f - float(u.supply) * 0.008f : 1.25f;                      // out of fuel; horses can graze
+        h *= 1 + float(harried(u.cell, u.nation)) / 100;        // columns scatter when aircraft come over
+        if (u.state == State::Withdrawing) h *= 0.8f;
+        u.gone += int32_t(1000.0f / std::max(0.2f, h));         // thousandths of the step
+        if (u.gone >= 1000) arrive(u, int(i));
+    }
+    // Trains clear the line: two an hour on every square.
+    if (!at_war_.empty()) for (int c : g.landCells) if (trains[size_t(c)] > 0) trains[size_t(c)] = int16_t(std::max(0, trains[size_t(c)] - 3));
+}
+
+void Campaign::arrive(Unit& u, int i) {
+    int to = u.next;
+    u.next = -1, u.gone = 0;
+    put(i, to);
+    if (enemies(u.nation, owner[size_t(to)])) {
+        take(to, u.nation);
+        // A ring just closed shows in the reports at once; the rest is for supplies() to find out.
+    }
+    if (u.mission == Mission::Refuge)                           // over the border, if this is one
+        for (int d = 0; d < 8; ++d) if (int c = ground->step(to, d); c >= 0 && ground->land[size_t(c)] && !war(owner[size_t(c)]) && owner[size_t(c)]) { leave(u, State::Interned, 0); return; }
+}
+
+// ---- Railways -------------------------------------------------------------------------------------------------
+bool Campaign::lineTo(int from, int to, uint8_t n, std::vector<int32_t>& path) const {
+    const Ground& g = *ground;
+    path.clear();
+    auto open = [&](int c) { return track[size_t(c)] >= 100 && friends(n, owner[size_t(c)]) && (!war(n) || threat_[n].empty() || !threat_[n][size_t(c)]); };
+    if (!g.rail[size_t(from)] || !open(from)) return false;
+    search.start(g.size());
+    search.set(from, 0, -1), search.push(0, from);
+    while (!search.heap.empty()) {
+        auto [f, c] = search.pop();
+        if (f > search.g[size_t(c)] + 0.001f) continue;
+        if (c == to) {
+            for (int q = to; q != from; q = g.step(q, search.from[size_t(q)] ^ 4)) path.push_back(q);
+            return true;
+        }
+        for (int d = 0; d < 8; ++d) {
+            if (!(g.rail[size_t(c)] >> d & 1)) continue;
+            int q = g.step(c, d);
+            if (q < 0 || !open(q)) continue;
+            float v = f + (d & 1 ? 1.41f : 1.0f) * (1 + float(trains[size_t(q)]) / 40);         // round the busy junctions
+            if (search.better(q, v)) search.set(q, v, d), search.push(v, q);
+        }
+    }
+    return false;
+}
+
+bool Campaign::entrain(int i, int cell) {
+    if (i < 0 || size_t(i) >= units.size() || cell < 0) return false;
+    Unit& u = units[size_t(i)];
+    const Ground& g = *ground;
+    if (!u.inField() || u.state == State::Mobilising || u.state == State::Away || u.train != Rail::None) return false;
+    // The nearest station that can load it, and the nearest to where it is going.
+    auto station = [&](int c) {
+        for (int r = 0; r < 7; ++r) for (int y = -r; y <= r; ++y) for (int x = -r; x <= r; ++x) {
+            int qx = g.x(c) + x, qy = g.y(c) + y;
+            if (std::max(std::abs(x), std::abs(y)) != r || qx < 0 || qy < 0 || qx >= g.w || qy >= g.h) continue;
+            int q = qy * g.w + qx;
+            if (g.rail[size_t(q)] && track[size_t(q)] >= 100 && friends(u.nation, owner[size_t(q)]) && !hostileNear(q, u.nation)) return q;
+        }
+        return -1;
+    };
+    int a = station(u.cell), b = station(cell);
+    std::vector<int32_t> p;
+    if (a < 0 || b < 0 || a == b || !lineTo(a, b, u.nation, p)) return false;
+    u.target = b, u.assault = -1, u.next = -1, u.gone = 0, u.mission = Mission::Reserve, u.train = Rail::Marching;
+    if (a != u.cell && !route(u, a, true)) { u.train = Rail::None; return false; }
+    if (a == u.cell) u.path.clear();
+    return true;
+}
+
+void Campaign::ride(Unit& u) {
+    const int i = int(&u - units.data());
+    const Type& t = types[size_t(u.type)];
+    // A full infantry division filled 60 to 70 trains; one ramp loads about two an hour.
+    const int load = std::max(6, (t.men + t.horses) / 330 + t.trucks / 40 + t.tanks / 10);
+    switch (u.train) {
+        case Rail::Marching:
+            if (!ground->rail[size_t(u.cell)] || track[size_t(u.cell)] < 100) { u.train = Rail::None; return; }
+            u.train = Rail::Loading, u.wait = int16_t(load / 2);
+            break;
+        case Rail::Loading:
+            if (--u.wait > 0) return;
+            if (!lineTo(u.cell, u.target, u.nation, u.path)) { u.train = Rail::None, u.wait = 0; return; }
+            put(i, -1), u.state = State::OnTrain, u.train = Rail::Riding, u.gone = 0;
+            break;
+        case Rail::Riding: {
+            u.gone += 25000 + (night() ? 5000 : 0);             // metres; military trains ran at about 30 km/h with their stops
+            while (u.gone >= kCell && !u.path.empty()) {
+                int c = u.path.back();
+                bool open = track[size_t(c)] >= 100 && friends(u.nation, owner[size_t(c)]) && !hostileNear(c, u.nation);
+                if (!open || trains[size_t(c)] > 110) {         // cut ahead: get off here. Full: wait
+                    u.gone = std::min(u.gone, kCell);
+                    if (!open) u.train = Rail::Unloading, u.wait = int16_t(load / 2);
+                    return;
+                }
+                trains[size_t(c)] = int16_t(trains[size_t(c)] + load);
+                u.cell = c, u.path.pop_back(), u.gone -= kCell;
+            }
+            if (u.path.empty()) u.train = Rail::Unloading, u.wait = int16_t(load / 2), u.gone = 0;
+            break;
+        }
+        case Rail::Unloading:
+            if (--u.wait > 0) return;
+            u.train = Rail::None, u.state = State::Ready, u.wait = 0, u.path.clear();
+            if (int c = landing(u.cell, u.nation); c >= 0) u.cell = c;
+            put(i, u.cell);
+            u.mission = Mission::Reserve, u.target = u.cell;
+            break;
+        case Rail::None: break;
+    }
+}
+}  // namespace campaign

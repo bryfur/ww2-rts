@@ -1,0 +1,13 @@
+# How nations fight. Everything here is invented and fitted by running the war; docs/campaign.md says how.
+# skill: per cent better than men and weapons say. plan_hours: from a decision at army headquarters to movement below.
+# boldness: attacks at this per cent of the strength it thinks it meets. replace: men a day a resting, supplied division gets back.
+# allies: may cross each other's land.
+nation	skill	plan_hours	boldness	replace	allies
+Germany	20	6	115	90	Slovakia
+Slovakia	-20	18	170	10	Germany
+Poland	0	18	170	0	France,United Kingdom
+France	0	30	230	40	United Kingdom,Poland
+United Kingdom	10	24	190	40	France,Poland
+Soviet Union	-25	18	110	20	
+Finland	15	12	150	20	
+Italy	-15	24	190	20	

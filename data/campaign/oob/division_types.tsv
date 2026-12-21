@@ -1,0 +1,29 @@
+# A stand-in for data/oob, used only while that folder has no units.tsv. Written from memory of the usual published orders of battle; not checked line by line.
+type	nation	name	men	horses	trucks	tanks	guns	at_guns	battalions	speed_km_day	motorised	armoured	source
+german_infantry_division_1st_wave	Germany	German infantry division, 1st wave	17734	4842	942	0	74	75	9	28	0	0	recalled from published tables of organisation; replaced by data/oob when that is present
+german_infantry_division_2nd_wave	Germany	German infantry division, 2nd wave	15273	4854	823	0	74	75	9	28	0	0	recalled from published tables of organisation; replaced by data/oob when that is present
+german_infantry_division_3rd_wave	Germany	German infantry division, 3rd wave	17901	6033	578	0	74	75	9	25	0	0	recalled from published tables of organisation; replaced by data/oob when that is present
+german_infantry_division_4th_wave	Germany	German infantry division, 4th wave	15019	4077	916	0	48	75	9	25	0	0	recalled from published tables of organisation; replaced by data/oob when that is present
+german_motorised_infantry_division	Germany	German motorised infantry division	16445	0	3400	0	74	75	9	110	1	0	recalled from published tables of organisation; replaced by data/oob when that is present
+german_panzer_division	Germany	German panzer division	11792	0	2900	324	48	48	3	100	1	1	recalled from published tables of organisation; replaced by data/oob when that is present
+german_light_division	Germany	German light division	10772	0	2600	86	24	54	4	100	1	1	recalled from published tables of organisation; replaced by data/oob when that is present
+german_mountain_division	Germany	German mountain division	17188	4845	1000	0	60	60	6	24	0	0	recalled from published tables of organisation; replaced by data/oob when that is present
+german_brigade	Germany	German brigade	7000	1500	300	0	24	18	4	26	0	0	recalled from published tables of organisation; replaced by data/oob when that is present
+german_cavalry_brigade	Germany	German cavalry brigade	6200	4200	200	0	20	16	4	45	0	0	recalled from published tables of organisation; replaced by data/oob when that is present
+polish_infantry_division	Poland	Polish infantry division	16492	6937	76	0	54	27	9	28	0	0	recalled from published tables of organisation; replaced by data/oob when that is present
+polish_reserve_infantry_division	Poland	Polish reserve infantry division	13500	5500	40	0	36	18	9	26	0	0	recalled from published tables of organisation; replaced by data/oob when that is present
+polish_cavalry_brigade	Poland	Polish cavalry brigade	7184	5194	65	13	16	18	4	45	0	0	recalled from published tables of organisation; replaced by data/oob when that is present
+polish_mountain_brigade	Poland	Polish mountain brigade	6500	1500	20	0	8	8	4	22	0	0	recalled from published tables of organisation; replaced by data/oob when that is present
+polish_motorised_cavalry_brigade	Poland	Polish motorised cavalry brigade	4900	0	700	39	8	27	4	100	1	0	recalled from published tables of organisation; replaced by data/oob when that is present
+polish_garrison	Poland	Polish garrison	12000	1000	60	0	40	20	9	15	0	0	recalled from published tables of organisation; replaced by data/oob when that is present
+french_infantry_division	France	French infantry division	17000	5500	1500	0	60	58	9	28	0	0	recalled from published tables of organisation; replaced by data/oob when that is present
+french_reserve_infantry_division	France	French reserve infantry division	16500	5700	1100	0	60	25	9	25	0	0	recalled from published tables of organisation; replaced by data/oob when that is present
+french_motorised_infantry_division	France	French motorised infantry division	17000	0	3000	0	60	58	9	100	1	0	recalled from published tables of organisation; replaced by data/oob when that is present
+french_light_mechanised_division	France	French light mechanised division	10400	0	3000	174	36	24	3	100	1	1	recalled from published tables of organisation; replaced by data/oob when that is present
+french_fortress_division	France	French fortress division	12000	800	300	0	60	40	9	15	0	0	recalled from published tables of organisation; replaced by data/oob when that is present
+british_infantry_division	United Kingdom	British infantry division	13600	0	2200	28	72	48	9	100	1	0	recalled from published tables of organisation; replaced by data/oob when that is present
+soviet_rifle_division	Soviet Union	Soviet rifle division	14000	3200	500	15	78	54	9	28	0	0	recalled from published tables of organisation; replaced by data/oob when that is present
+soviet_cavalry_division	Soviet Union	Soviet cavalry division	6500	6200	300	40	32	16	4	45	0	0	recalled from published tables of organisation; replaced by data/oob when that is present
+soviet_tank_brigade	Soviet Union	Soviet tank brigade	3000	0	700	240	0	0	3	90	1	1	recalled from published tables of organisation; replaced by data/oob when that is present
+soviet_frontier_troops	Soviet Union	Soviet frontier troops	5000	1000	50	0	0	0	4	25	0	0	recalled from published tables of organisation; replaced by data/oob when that is present
+slovak_infantry_division	Slovakia	Slovak infantry division	12000	4000	300	0	36	12	6	26	0	0	recalled from published tables of organisation; replaced by data/oob when that is present

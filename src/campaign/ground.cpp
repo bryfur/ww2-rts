@@ -164,6 +164,9 @@ std::shared_ptr<Ground> readGround(map::World& world, std::string& error) {
             if (!g->land[size_t(c)]) continue;
         }
         if (g->city[size_t(c)] >= 0) continue;                  // the list has the greater one first
+        bool suburb = false;                                    // part of a much larger city by now, a village then
+        for (int d = 0; d < 8; ++d) if (int o = g->step(c, d); o >= 0 && g->city[size_t(o)] >= 0) suburb |= g->cities[size_t(g->city[size_t(o)])].people > 4 * int(p.people / 1000);
+        if (suburb) continue;
         g->city[size_t(c)] = int16_t(g->cities.size());
         g->cities.push_back({p.name, c, int(p.people / 1000), p.owner, p.capital != 0});
     }

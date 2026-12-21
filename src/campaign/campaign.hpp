@@ -20,7 +20,7 @@ enum class Land : uint8_t { Sea, Plain, Wood, Marsh, Hills, Mountain };
 // Directions, anticlockwise from east. The opposite of d is d ^ 4.
 constexpr int kDx[8] = {1, 1, 0, -1, -1, -1, 0, 1}, kDy[8] = {0, 1, 1, 1, 0, -1, -1, -1};
 
-struct City { std::string name; int cell; int people; uint8_t country; bool capital; };     // people in thousands, 1939 where we know it
+struct City { std::string name; int cell; int people; uint8_t country; bool capital; int garrison = 0; };     // people in thousands, 1939 where we know it; men it raises when the enemy comes near
 
 struct Ground {                                                 // never changes; shared by every copy of a war
     int w = 0, h = 0;
@@ -210,6 +210,7 @@ private:
     void history();
     void happen(Turn& t);
     void rest();
+    void garrisons();
     void hold();
     void say(int cell, std::string text) { events.push_back({hour, cell, std::move(text)}); }
     float unit(int who, int purpose, int k = 0) const;          // random 0..1, a function of its arguments and the hour
@@ -262,6 +263,7 @@ private:
     int zonesWide_ = 0, zonesHigh_ = 0;
     uint8_t soviet_ = 0;
     std::vector<int8_t> side_;                                  // [nation]
+    std::vector<int16_t> spirit_;                               // [nation]: the most cohesion its troops can hold, falling with the country
     uint64_t against_[kSides] = {};                             // countries each side fights
     template <class A> void visit(A& a);
 };

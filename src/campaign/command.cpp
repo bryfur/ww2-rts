@@ -13,7 +13,7 @@ void Campaign::look() {
     static thread_local std::vector<uint8_t> watch;
     for (int n : at_war_) {
         auto& mine = known[size_t(n)];
-        if (mine.size() != units.size()) mine.assign(units.size(), {});
+        mine.resize(units.size());
         // Within 16 km of its own troops a nation sees most things; squadrons see further by day.
         watch.assign(g.size(), 0);
         for (size_t k = 0; k < used_.size(); ++k) for (int i : piles_[k]) {
@@ -71,7 +71,7 @@ float Campaign::worth(uint8_t n, int cell) const {
     static const float land[] = {1, 1, 1.3f, 1.3f, 1.3f, 1.8f};
     float s = 1.2f * land[g.land[size_t(cell)]], more = 1.12f;
     if (!friends(n, g.home[size_t(cell)])) more += float(g.fort[size_t(cell)]) / 100 * 2.0f;
-    if (int k = g.city[size_t(cell)]; k >= 0) { int p = g.cities[size_t(k)].people; more += p >= 1000 ? 1.4f : p >= 250 ? 0.7f : p >= 100 ? 0.4f : p >= 40 ? 0.2f : 0.0f; }
+    if (int k = g.city[size_t(cell)]; k >= 0) { int p = g.cities[size_t(k)].people; more += p >= 1000 ? 2.4f : p >= 250 ? 0.7f : p >= 100 ? 0.4f : p >= 40 ? 0.2f : 0.0f; }
     return float(fear_[n][size_t(cell)]) / 10 * s * more;
 }
 
@@ -392,7 +392,10 @@ void Campaign::defend(int index) {
             Unit& u = units[size_t(i)];
             if (types[size_t(u.type)].kind == Type::Fortress) continue;
             if (u.cut > 24 && breakout(u) >= 0) continue;       // shut in: to the capital, or hold out in a town. See drill()
-            if (u.mission != Mission::Refuge) if (int to = refuge(u); to >= 0) send(u, Mission::Refuge, to, nation.planHours);
+            if (u.mission == Mission::Refuge) continue;
+            int to = refuge(u);
+            if (to >= 0) send(u, Mission::Refuge, to, nation.planHours);
+            else if (u.mission != Mission::Hold) send(u, Mission::Hold, u.cell, nation.planHours);
         }
         return;
     }
@@ -445,7 +448,7 @@ void Campaign::defend(int index) {
 int Campaign::refuge(const Unit& u) const {
     const Ground& g = *ground;
     int best = -1;
-    float far = 1e9f;
+    float far = 26;                                             // squares; further is hopeless, and they fight on where they are
     for (int c : g.landCells) {
         if (!friends(u.nation, g.home[size_t(c)])) continue;
         bool border = false;

@@ -77,6 +77,16 @@ void Campaign::index() {
             for (int d = 0; d < 8; ++d) if (int c = ground->step(u.cell, d); c >= 0) ++threat_[size_t(o)][size_t(c)];
         }
     }
+    // An army whose country is being overrun loses heart, and men who slip away home: up to 45 per cent. Invented.
+    spirit_.assign(kNations, 1000);
+    std::vector<int64_t> all(kNations), gone(kNations);
+    for (auto& c : ground->cities) {
+        uint8_t h = ground->home[size_t(c.cell)];
+        int64_t v = c.people * (c.capital ? 2 : 1);
+        all[h] += v;
+        if (!friends(h, owner[size_t(c.cell)])) gone[h] += v;
+    }
+    for (int i : at_war_) if (all[size_t(i)] > 0) spirit_[size_t(i)] = int16_t(1000 - 450 * gone[size_t(i)] / all[size_t(i)]);
     under_.assign(hqs.size(), {});
     for (size_t i = 0; i < units.size(); ++i) if (!units[i].gone_())
         for (int h = units[i].hq, k = 0; h >= 0 && k < 6; h = hqs[size_t(h)].parent, ++k) under_[size_t(h)].push_back(int(i));
@@ -110,6 +120,7 @@ void Campaign::put(int i, int cell) {
 void Campaign::step() {
     index();
     history();
+    if (hour % 12 == 6) garrisons();
     if (hour % 24 == 5 || zones_.empty()) air();
     if (hour % 6 == 0 || hour == 4) supplies();
     if (hour % 3 == 0 || hour == 4) look();
@@ -213,6 +224,29 @@ void Campaign::take(int c, uint8_t n) {
     ++version;
 }
 
+// Great towns raise a garrison from depots, police and volunteers when the enemy comes within a day or two.
+void Campaign::garrisons() {
+    for (auto& c : ground->cities) {
+        if (!c.garrison || !war(c.country) || owner[size_t(c.cell)] != c.country) continue;
+        bool near = false;
+        for (auto& s : seen_[c.country]) near |= ground->apart(s.first, c.cell) <= 12;
+        if (!near) continue;
+        std::string id = "garrison:" + c.name;
+        if (std::any_of(units.begin(), units.end(), [&](const Unit& u) { return u.id == id; })) continue;
+        int type = -1;
+        for (size_t i = 0; i < types.size(); ++i) if (types[i].nation == c.country && (type < 0 || (types[i].kind == Type::Fortress && types[size_t(type)].kind != Type::Fortress))) type = int(i);
+        if (type < 0) continue;
+        Unit u;
+        u.id = id, u.name = c.name + " garrison", u.type = int16_t(type), u.nation = c.country, u.cell = u.target = c.cell, u.mission = Mission::Hold;
+        u.men = u.start = c.garrison, u.guns = int16_t(c.garrison / 300), u.experience = 420, u.dug = 300, u.cohesion = 850;
+        nations[c.country].start += u.men;
+        units.push_back(std::move(u));
+        for (auto& k : known) if (!k.empty()) k.resize(units.size());
+        say(c.cell, c.name + " prepares to defend itself");
+        index();
+    }
+}
+
 void Campaign::hold() {
     // Where a division stands is its own, and the squares around it unless an enemy is as near.
     for (size_t k = 0; k < used_.size(); ++k) for (int i : piles_[k]) {
@@ -252,12 +286,21 @@ void Campaign::hold() {
         if (kept) continue;
         uint8_t who = owner[size_t(sides[int(unit(c, 4) * float(n)) % n])];
         if (nations[who].warSince < 0) continue;
-        if (!(offensive >> who & 1) && n < 6) continue;          // the defender does not send police into the enemy's rear
-        bool army = n >= 5 || nations[o].fallen;
+        const bool back = friends(who, ground->home[size_t(c)]) && n >= 2 && !(offensive >> o & 1);                // its own land, given up again
+        if (!(offensive >> who & 1) && n < 6 && !back) continue;          // the defender does not send police into the enemy's rear
+        bool army = n >= 5 || nations[o].fallen || back;
         for (int y = -6; y <= 6 && !army; ++y) for (int x = -6; x <= 6 && !army; ++x) {
             int qx = ground->x(c) + x, qy = ground->y(c) + y;
             if (qx < 0 || qy < 0 || qx >= ground->w || qy >= ground->h) continue;
             for (int j : at(qy * ground->w + qx)) army |= enemies(o, units[size_t(j)].nation) && units[size_t(j)].mission == Mission::Attack;
+        }
+        if (!army && n >= 3) {                                  // nobody at all for 80 km: the border guard walks in
+            army = true;
+            for (int y = -10; y <= 10 && army; ++y) for (int x = -10; x <= 10 && army; ++x) {
+                int qx = ground->x(c) + x, qy = ground->y(c) + y;
+                if (qx < 0 || qy < 0 || qx >= ground->w || qy >= ground->h) continue;
+                for (int j : at(qy * ground->w + qx)) army &= !friends(o, units[size_t(j)].nation);
+            }
         }
         if (!army) continue;
         if (ground->pact[size_t(c)] && soviet_ && enemies(o, soviet_) && who != soviet_) continue;              // that side of the line is for the Soviet Union
@@ -285,10 +328,12 @@ void Campaign::rest() {
         else u.fatigue = int16_t(std::max(0, u.fatigue - (fighting ? 0 : touched ? 12 : 22)));
         if (fighting) u.fatigue = int16_t(std::min(1000, u.fatigue + 8));
         // Cohesion comes back with rest and food, faster in good troops, and leaks away without supply.
-        if (!fighting && u.cohesion < 1000) {
+        const int most = at_war ? spirit_[u.nation] - (u.cut > 48 ? 150 : 0) : 1000;
+        if (u.cohesion > most && hour % 2) --u.cohesion;
+        if (!fighting && u.cohesion < most) {
             float back = (touched ? 4.0f : moving ? 7.0f : 15.0f) * (0.6f + float(u.experience) / 1300) * std::min(1.0f, float(u.supply) / 350);
             if (u.cut > 24) back *= 0.5f;
-            u.cohesion = int16_t(std::min(1000, u.cohesion + draw(back, int(i), 6)));
+            u.cohesion = int16_t(std::min(most, u.cohesion + draw(back, int(i), 6)));
         }
         if (u.supply == 0 && at_war) u.cohesion = int16_t(std::max(0, u.cohesion - 4));
         if (u.inField() && u.next < 0 && u.assault < 0) u.dug = int16_t(std::min(1000, u.dug + (touched ? 10 : 6)));
@@ -298,6 +343,11 @@ void Campaign::rest() {
         if (hour % 24 == 23 && at_war && !touched && u.cut == 0 && u.supply > 400 && u.men < u.start) u.men = std::min(u.start, u.men + nations[u.nation].replace);
         if (u.state == State::Withdrawing || u.state == State::Routed) if (u.cohesion > 520 && !touched) u.state = State::Ready;
         u.lost = 0;
+        // Stragglers: on forced retreats by night and through broken country a division melts a little every day.
+        if (at_war && must && moving && spirit_[u.nation] < 900) {
+            int n = draw(float(u.men) * float(1000 - spirit_[u.nation]) / 1000 * 0.0016f, int(i), 8);
+            u.men -= n, nations[u.nation].prisoners += n;
+        }
         // Face the nearest enemy it knows of.
         if (touched) {
             int fx = 0, fy = 0;

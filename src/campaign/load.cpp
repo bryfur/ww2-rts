@@ -161,7 +161,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     c.stock.assign(g->cities.size(), 0);
     for (size_t i = 0; i < g->cities.size(); ++i) {
         auto& q = g->cities[i];
-        for (auto& r : k.rows) if (plain(k.text(r, "name")) == plain(q.name)) q.people = int(k.number(r, "people", q.people)), c.stock[i] = int16_t(k.number(r, "stores", 0) * 24);
+        for (auto& r : k.rows) if (plain(k.text(r, "name")) == plain(q.name)) q.people = int(k.number(r, "people", q.people)), c.stock[i] = int16_t(k.number(r, "stores", 0) * 24), q.garrison = int(k.number(r, "garrison", 0));
         if (!c.stock[i]) c.stock[i] = int16_t(std::min(2400, q.people * 24 / 60));
     }
 
@@ -295,6 +295,13 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
             }
         }
         if (!found) notes.push_back("plans.tsv: no headquarters " + p.text(r, "nation") + ", " + p.text(r, "hq"));
+    }
+
+    // A corps held directly by an army group, with no army above it, goes to the nearest army that attacks.
+    for (auto& h : c.hqs) if (h.level == 1 && h.parent >= 0 && c.hqs[size_t(h.parent)].level == 3 && h.cell >= 0) {
+        int best = -1;
+        for (size_t i = 0; i < c.hqs.size(); ++i) if (auto& a = c.hqs[i]; a.level == 2 && a.parent == h.parent && a.stance == Stance::Attack && a.cell >= 0 && (best < 0 || g->metres(a.cell, h.cell) < g->metres(c.hqs[size_t(best)].cell, h.cell))) best = int(i);
+        if (best >= 0) h.parent = int16_t(best);
     }
 
     // Aircraft.

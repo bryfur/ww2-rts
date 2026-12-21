@@ -1,4 +1,5 @@
 #include "models.hpp"
+#include <tuple>
 
 namespace units {
 namespace {
@@ -16,20 +17,22 @@ Vec3 mix(Vec3 a, Vec3 b, float k) { return a * (1 - k) + b * k; }
 const Vec3 fieldGrey{0.38f, 0.40f, 0.34f}, stoneGrey{0.42f, 0.43f, 0.43f}, steelHelmet{0.27f, 0.29f, 0.26f}, leather{0.15f, 0.12f, 0.10f};
 const Vec3 khaki{0.48f, 0.42f, 0.27f}, khakiDark{0.40f, 0.35f, 0.23f}, polishHelmet{0.35f, 0.33f, 0.21f}, brownBelt{0.31f, 0.21f, 0.14f};
 const Vec3 skin{0.82f, 0.62f, 0.49f}, wood{0.42f, 0.28f, 0.17f}, gunmetal{0.19f, 0.20f, 0.21f}, canvas{0.52f, 0.50f, 0.40f};
-const Vec3 panzer{0.33f, 0.35f, 0.37f}, panzerBrown{0.35f, 0.29f, 0.25f}, track{0.20f, 0.19f, 0.18f}, rubber{0.14f, 0.14f, 0.14f}, white{0.93f, 0.93f, 0.90f};
+const Vec3 panzer{0.33f, 0.35f, 0.37f}, panzerBrown{0.35f, 0.29f, 0.25f}, track{0.33f, 0.31f, 0.29f}, rubber{0.17f, 0.17f, 0.17f}, white{0.93f, 0.93f, 0.90f};
 const Vec3 olive{0.35f, 0.38f, 0.23f}, sand{0.68f, 0.60f, 0.40f}, darkBrown{0.35f, 0.25f, 0.18f}, earth{0.40f, 0.33f, 0.24f};
 
 struct Builder {
     std::vector<Vertex>& v;
     float height = 1.7f;                            // for the darkening towards the ground
     uint32_t part = 0;
+    float ax = 0, az = 0;                           // the axle of what turns
     Vec3 at{0, 0, 0};                               // added to everything
+    void axle(float x, float z) { part = kWheel, ax = x, az = z; }
     void tri(Vec3 a, Vec3 b, Vec3 c, Vec3 col, Vec3 centre) {
         Vec3 n = unit(cross(b - a, c - a));
         if (dot(n, (a + b + c) * (1 / 3.0f) - centre) < 0) n = n * -1;
         for (Vec3 p : {a, b, c}) {
             float shade = 0.70f + 0.30f * std::clamp((p.z + at.z) / height, 0.0f, 1.0f);
-            v.push_back({p + at, n, col * shade, part});
+            v.push_back({p + at, n, col * shade, part, ax, az});
         }
     }
     void quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, Vec3 col, Vec3 centre) { tri(a, b, c, col, centre), tri(a, c, d, col, centre); }
@@ -63,11 +66,19 @@ struct Builder {
         }
     }
     void wheel(float x, float y, float z, float r, float w, int n, Vec3 tyre, Vec3 hub) {
+        axle(x, z);
         tube({x, y - w / 2, z}, {x, y + w / 2, z}, r, r, n, tyre);
         float s = y < 0 ? -1.0f : 1.0f;
         tube({x, y, z}, {x, y + s * (w / 2 + 0.02f), z}, r * 0.55f, r * 0.45f, n, hub);
+        for (int i = 0; i < 3 && n > 6; ++i) {                                      // holes in the rim show that it turns
+            float a = 2 * kPi * float(i) / 3, o = y + s * (w / 2 + 0.03f);
+            auto p = [&](float t, float k) { return Vec3{x + std::cos(t) * r * k, o, z + std::sin(t) * r * k}; };
+            quad(p(a - 0.35f, 0.42f), p(a + 0.35f, 0.42f), p(a + 0.5f, 0.2f), p(a - 0.5f, 0.2f), hub * 0.35f, {x, y, z});
+        }
+        part = 0;
     }
     void spoked(float x, float y, float r, int n, Vec3 col) {                       // a wooden gun or cart wheel, on the ground
+        axle(x, r);
         for (int i = 0; i < n; ++i) {
             float s = 2 * kPi * float(i) / float(n), t = 2 * kPi * float(i + 1) / float(n);
             auto p = [&](float a, float k, float o) { return Vec3{x + std::cos(a) * r * k, y + o, r + std::sin(a) * r * k}; };
@@ -75,6 +86,7 @@ struct Builder {
             quad(p(s, 1, -0.04f), p(t, 1, -0.04f), p(t, 1, 0.04f), p(s, 1, 0.04f), col, {x, y, r});
             if (i % 2 == 0) quad(p(s - 0.09f, 0.86f, 0), p(s + 0.09f, 0.86f, 0), p(s + 0.5f, 0.1f, 0), p(s - 0.5f, 0.1f, 0), col, {x, y - 1, r});
         }
+        part = 0;
     }
     void dome(Vec3 c, float r, float h, int n, Vec3 col, float flat = 0.55f) {
         for (int i = 0; i < n; ++i) {
@@ -84,11 +96,13 @@ struct Builder {
             tri(p(s, 0.78f, h * flat), p(t, 0.78f, h * flat), c + Vec3{0, 0, h}, col, c);
         }
     }
-    void cross_(float x, float y, float z, float s, bool side) {                    // the plain white cross of September 1939
+    void cross_(float x, float y, float z, float s, bool side, float lean = 0) {   // on a wall leaning in by so much a metre
+                           // the plain white cross of September 1939
         const float w = s * 0.17f;
         auto q = [&](float a0, float a1, float b0, float b1) {
-            if (side) quad({x + a0, y, z + b0}, {x + a1, y, z + b0}, {x + a1, y, z + b1}, {x + a0, y, z + b1}, white, {x, 0, z});
-            else quad({x, y + a0, z + b0}, {x, y + a1, z + b0}, {x, y + a1, z + b1}, {x, y + a0, z + b1}, white, {0, y, z});
+            const float in = (side ? y : x) < 0 ? lean : -lean;
+            if (side) quad({x + a0, y + in * b0, z + b0}, {x + a1, y + in * b0, z + b0}, {x + a1, y + in * b1, z + b1}, {x + a0, y + in * b1, z + b1}, white, {x, 0, z});
+            else quad({x + in * b0, y + a0, z + b0}, {x + in * b0, y + a1, z + b0}, {x + in * b1, y + a1, z + b1}, {x + in * b1, y + a0, z + b1}, white, {0, y, z});
         };
         q(-s / 2, s / 2, -w, w), q(-w, w, -s / 2, s / 2);
     }
@@ -183,14 +197,32 @@ struct Builder {
     void tracks(float x0, float x1, float inner, float outer, float h, float low, bool near, int wheels, float r) {
         for (float s : {-1.0f, 1.0f}) {
             float a = s * inner, b = s * outer;
-            prism({{x0 + 0.05f, h * 0.45f}, {x0 + 0.55f, 0}, {x1 - 0.75f, 0}, {x1, h * low}, {x1 - 0.12f, h}, {x0 + 0.25f, h * 0.96f}}, std::min(a, b), std::max(a, b), track);
+            const std::pair<float, float> rim[6] = {{x0 + 0.05f, h * 0.45f}, {x0 + 0.55f, 0}, {x1 - 0.75f, 0}, {x1, h * low}, {x1 - 0.12f, h}, {x0 + 0.25f, h * 0.96f}};
+            prism({rim[0], rim[1], rim[2], rim[3], rim[4], rim[5]}, std::min(a, b) + 0.01f, std::max(a, b) - 0.01f, track * 0.8f);
+            float round = 0, gone = 0;
+            for (int i = 0; i < 6; ++i) round += std::hypot(rim[(i + 1) % 6].first - rim[i].first, rim[(i + 1) % 6].second - rim[i].second);
+            const float fit = std::round(round / 0.26f) * 0.26f / round;                // a whole number of links
+            for (int i = 0; i < 6; ++i) {
+                auto [px, pz] = rim[i];
+                auto [qx, qz] = rim[(i + 1) % 6];
+                const float l = std::hypot(qx - px, qz - pz);
+                const size_t from = v.size();
+                quad({px, a, pz}, {qx, a, qz}, {qx, b, qz}, {px, b, pz}, track, {(x0 + x1) / 2, (a + b) / 2, h / 2});
+                for (size_t k = from; k < v.size(); ++k) v[k].part = kTread, v[k].ax = (gone + std::hypot(v[k].p.x - px, v[k].p.z - pz)) * fit;
+                gone += l;
+            }
             if (!near) continue;
             for (int i = 0; i < wheels; ++i) {
                 float x = x0 + 0.62f + (x1 - x0 - 1.45f) * float(i) / float(wheels - 1);
+                axle(x, r + 0.04f);
                 tube({x, s * (outer - 0.01f), r + 0.04f}, {x, s * (outer + 0.05f), r + 0.04f}, r, r * 0.92f, 8, rubber), tube({x, s * outer, r + 0.04f}, {x, s * (outer + 0.07f), r + 0.04f}, r * 0.6f, r * 0.4f, 6, panzer);
             }
             float zf = h * low + 0.02f, zr = h * 0.55f;
-            tube({x1 - 0.28f, s * outer, zf}, {x1 - 0.28f, s * (outer + 0.05f), zf}, 0.24f, 0.18f, 8, panzer), tube({x0 + 0.30f, s * outer, zr}, {x0 + 0.30f, s * (outer + 0.05f), zr}, 0.22f, 0.16f, 8, panzer);
+            axle(x1 - 0.28f, zf);
+            tube({x1 - 0.28f, s * outer, zf}, {x1 - 0.28f, s * (outer + 0.05f), zf}, 0.24f, 0.18f, 8, panzer);
+            axle(x0 + 0.30f, zr);
+            tube({x0 + 0.30f, s * outer, zr}, {x0 + 0.30f, s * (outer + 0.05f), zr}, 0.22f, 0.16f, 8, panzer);
+            part = 0;
         }
     }
     void panzer1(bool near, bool command) {                     // Ausf. B, 4.42 by 2.06 by 1.72
@@ -202,10 +234,10 @@ struct Builder {
             block(-0.95f, 1.0f, -0.92f, 0.92f, 0.90f, -0.9f, 0.70f, -0.80f, 0.80f, 1.55f, panzer);
             tube({-0.25f, 0.1f, 1.55f}, {-0.25f, 0.1f, 1.78f}, 0.32f, 0.30f, 8, panzer);
             if (near) tube({-0.9f, -0.85f, 0.95f}, {-0.9f, -0.85f, 2.9f}, 0.02f, 0.01f, 3, gunmetal, false);
-            cross_(-0.1f, 0.90f, 1.2f, 0.42f, true), cross_(-0.1f, -0.90f, 1.2f, 0.42f, true);
+            for (float s : {-1.0f, 1.0f}) cross_(-0.1f, s * 0.88f, 1.2f, 0.42f, true, 0.185f);
         } else {
             block(-0.75f, 1.15f, -0.92f, 0.92f, 0.90f, -0.70f, 0.85f, -0.78f, 0.78f, 1.32f, panzer);
-            cross_(-0.2f, 0.87f, 1.1f, 0.36f, true), cross_(-0.2f, -0.87f, 1.1f, 0.36f, true);
+            for (float s : {-1.0f, 1.0f}) cross_(-0.2f, s * 0.868f, 1.1f, 0.34f, true, 0.333f);
         }
         block(-2.0f, -0.80f, -0.70f, 0.70f, 0.92f, -1.9f, -0.80f, -0.60f, 0.60f, 1.14f, panzer);                           // engine deck
         if (near) {
@@ -217,7 +249,7 @@ struct Builder {
         height = 0.3f;
         block(-0.52f, 0.50f, -0.52f, 0.52f, 0, -0.42f, 0.30f, -0.38f, 0.38f, 0.38f, panzer);
         for (float y : {-0.12f, 0.12f}) tube({0.38f, y, 0.20f}, {0.86f, y, 0.20f}, 0.022f, 0.022f, 4, gunmetal);
-        if (near) box(0.34f, 0.50f, -0.24f, 0.24f, 0.10f, 0.30f, gunmetal), box(-0.28f, 0.10f, -0.22f, 0.22f, 0.38f, 0.42f, panzer), cross_(-0.51f, 0, 0.17f, 0.24f, false);
+        if (near) box(0.34f, 0.50f, -0.24f, 0.24f, 0.10f, 0.30f, gunmetal), box(-0.28f, 0.10f, -0.22f, 0.22f, 0.38f, 0.42f, panzer), cross_(-0.49f, 0, 0.17f, 0.24f, false, 0.263f);
     }
     void panzer2(bool near) {                                   // Ausf. C, 4.81 by 2.22 by 1.99
         height = 1.4f;
@@ -226,14 +258,14 @@ struct Builder {
         for (float s : {-1.0f, 1.0f}) box(-2.3f, 1.9f, s > 0 ? 0.78f : -1.11f, s > 0 ? 1.11f : -0.78f, 0.96f, 1.0f, panzer);
         block(-1.0f, 1.30f, -1.0f, 1.0f, 1.0f, -0.95f, 1.12f, -0.90f, 0.90f, 1.38f, panzer);
         block(-2.25f, -1.0f, -0.85f, 0.85f, 1.0f, -2.1f, -1.0f, -0.75f, 0.75f, 1.24f, panzerBrown);
-        cross_(0.1f, 0.97f, 1.19f, 0.34f, true), cross_(0.1f, -0.97f, 1.19f, 0.34f, true);
+        for (float s : {-1.0f, 1.0f}) cross_(0.1f, s * 0.965f, 1.19f, 0.32f, true, 0.263f);
         if (near) box(-0.9f, 0.6f, 1.0f, 1.10f, 1.02f, 1.12f, wood), box(1.22f, 1.30f, 0.25f, 0.65f, 1.14f, 1.28f, gunmetal), tube({-2.2f, -0.98f, 1.12f}, {-1.3f, -0.98f, 1.12f}, 0.10f, 0.10f, 6, {0.36f, 0.27f, 0.22f});
     }
     void panzer2Turret(bool near) {
         height = 0.4f;
         block(-0.85f, 0.72f, -0.68f, 0.68f, 0, -0.62f, 0.52f, -0.50f, 0.50f, 0.46f, panzer);
         tube({0.55f, -0.10f, 0.25f}, {1.55f, -0.10f, 0.25f}, 0.032f, 0.022f, 5, gunmetal), tube({0.55f, 0.18f, 0.25f}, {0.95f, 0.18f, 0.25f}, 0.02f, 0.02f, 4, gunmetal);
-        if (near) box(0.55f, 0.74f, -0.34f, 0.34f, 0.12f, 0.38f, gunmetal), box(-0.45f, 0.05f, -0.30f, 0.30f, 0.46f, 0.51f, panzer), cross_(-0.79f, 0, 0.21f, 0.28f, false);
+        if (near) box(0.55f, 0.74f, -0.34f, 0.34f, 0.12f, 0.38f, gunmetal), box(-0.45f, 0.05f, -0.30f, 0.30f, 0.46f, 0.51f, panzer), cross_(-0.76f, 0, 0.21f, 0.28f, false, 0.5f);
     }
     void panzer4(bool near) {                                   // Ausf. C, 5.92 by 2.83 by 2.68
         height = 1.8f;
@@ -254,7 +286,7 @@ struct Builder {
         block(-1.0f, 0.95f, -0.86f, 0.86f, 0, -0.85f, 0.72f, -0.66f, 0.66f, 0.62f, panzer);
         tube({0.75f, 0, 0.32f}, {2.15f, 0, 0.32f}, 0.075f, 0.065f, 6, gunmetal);
         tube({-0.62f, 0, 0.62f}, {-0.62f, 0, 0.88f}, 0.32f, 0.30f, 8, panzer);
-        if (near) box(0.72f, 1.02f, -0.36f, 0.36f, 0.12f, 0.52f, panzerBrown), box(-1.25f, -0.92f, -0.5f, 0.5f, 0.08f, 0.44f, panzer), cross_(-0.2f, 0.79f, 0.30f, 0.34f, true), cross_(-0.2f, -0.79f, 0.30f, 0.34f, true);
+        if (near) box(0.72f, 1.02f, -0.36f, 0.36f, 0.12f, 0.52f, panzerBrown), box(-1.25f, -0.92f, -0.5f, 0.5f, 0.08f, 0.44f, panzer), cross_(-0.2f, 0.778f, 0.30f, 0.34f, true, 0.323f), cross_(-0.2f, -0.778f, 0.30f, 0.34f, true, 0.323f);
     }
     void car222(bool near) {                                    // the light armoured car: 4.8 by 1.95 by 1.7
         height = 1.3f;
@@ -264,7 +296,7 @@ struct Builder {
             wheel(x, s * 0.82f, 0.44f, 0.44f, 0.25f, near ? 9 : 6, rubber, panzer);
             if (near) block(x - 0.62f, x + 0.62f, std::min(s * 0.62f, s * 0.98f), std::max(s * 0.62f, s * 0.98f), 0.82f, x - 0.42f, x + 0.42f, std::min(s * 0.62f, s * 0.98f), std::max(s * 0.62f, s * 0.98f), 1.0f, panzerBrown);
         }
-        cross_(-0.2f, 0.80f, 1.16f, 0.32f, true), cross_(-0.2f, -0.80f, 1.16f, 0.32f, true);
+        for (float s : {-1.0f, 1.0f}) cross_(-0.4f, s * 0.736f, 1.16f, 0.32f, true, 0.614f);
     }
     void car222Turret(bool) {
         height = 0.3f;
@@ -383,7 +415,8 @@ struct Builder {
 
     // ---- The armoured train --------------------------------------------------------------------------------------
     void bogies(float half, bool near, std::initializer_list<float> xs, float r) {
-        for (float x : xs) for (float s : {-1.0f, 1.0f}) tube({x, s * 0.70f, r + 0.15f}, {x, s * 0.82f, r + 0.15f}, r, r, near ? 9 : 5, gunmetal);
+        for (float x : xs) for (float s : {-1.0f, 1.0f}) axle(x, r + 0.15f), tube({x, s * 0.70f, r + 0.15f}, {x, s * 0.82f, r + 0.15f}, r, r, near ? 9 : 5, gunmetal);
+        part = 0;
         box(-half, half, -1.35f, 1.35f, 0.72f, 0.95f, gunmetal, true);
     }
     void stripes(float half, float y, float z0, float z1) {
@@ -451,6 +484,48 @@ struct Builder {
             quad(p(s, 0.6f, 0.13f), p(t, 0.6f, 0.13f), p(t, k(i + 1), 0.10f), p(s, k(i), 0.10f), earth * 0.80f, {0, 0, -1});
             quad(p(s, k(i), 0.10f), p(t, k(i + 1), 0.10f), p(t, 1.5f * k(i + 1), -0.12f), p(s, 1.5f * k(i), -0.12f), earth * 1.0f, {0, 0, -1});
         }
+    }
+    // A wing or tail surface between two chords, dark above and pale below.
+    void surface(Vec3 a, Vec3 b, Vec3 c, Vec3 d, float thick, Vec3 above, Vec3 below) {      // root front, root rear, tip rear, tip front
+        const Vec3 up{0, 0, thick}, m = (a + b + c + d) * 0.25f;
+        quad(a + up, b + up, c + up, d + up, above, m), quad(a - up, b - up, c - up, d - up, below, m);
+        quad(a + up, d + up, d - up, a - up, above, m), quad(b + up, c + up, c - up, b - up, above, m), quad(d + up, c + up, c - up, d - up, above, m);
+    }
+    void ju87(bool near) {                                      // Ju 87 B: 11.1 m long, 13.8 m across, its wings bent, its wheels in trousers
+        height = 0.01f;
+        const Vec3 green{0.29f, 0.35f, 0.26f}, dark{0.21f, 0.26f, 0.21f}, blue{0.58f, 0.68f, 0.74f}, glass{0.45f, 0.55f, 0.60f};
+        const int n = near ? 8 : 5;
+        tube({-0.6f, 0, 0}, {2.6f, 0, -0.05f}, 0.72f, 0.66f, n, green), tube({2.6f, 0, -0.05f}, {4.1f, 0, -0.12f}, 0.66f, 0.42f, n, dark), tube({-6.6f, 0, 0.25f}, {-0.6f, 0, 0}, 0.16f, 0.72f, n, green);
+        if (near) block(2.7f, 4.0f, -0.32f, 0.32f, -0.95f, 2.5f, 4.0f, -0.38f, 0.38f, -0.4f, dark, true);                       // the radiator under the nose
+        block(-2.3f, 1.3f, -0.42f, 0.42f, 0.5f, -1.9f, 0.7f, -0.30f, 0.30f, 1.15f, glass);
+        for (float s : {-1.0f, 1.0f}) {
+            const Vec3 a{1.9f, s * 0.5f, -0.35f}, b{-1.5f, s * 0.5f, -0.35f}, c{-1.45f, s * 2.3f, -0.85f}, d{1.75f, s * 2.3f, -0.85f}, e{-1.0f, s * 6.9f, 0.15f}, f{0.75f, s * 6.9f, 0.15f};
+            surface(a, b, c, d, 0.13f, green, blue), surface(d, c, e, f, 0.09f, dark, blue);
+            if (near) {
+                const Vec3 w = mix(mix(c, e, 0.62f), mix(d, f, 0.62f), 0.5f) + Vec3{0, 0, 0.115f};                        // the cross on the wing
+                for (auto [k, col, up] : {std::tuple{1.0f, white, 0.0f}, {0.62f, gunmetal, 0.02f}}) for (bool along : {false, true}) {
+                    const float l = 0.62f * (along ? 1.0f : k * 0.42f), o = 0.62f * (along ? k * 0.42f : 1.0f);
+                    quad(w + Vec3{l, -o, up - o * s * 0.22f}, w + Vec3{-l, -o, up - o * s * 0.22f}, w + Vec3{-l, o, up + o * s * 0.22f}, w + Vec3{l, o, up + o * s * 0.22f}, col, {w.x, w.y, -9});
+                }
+            }
+            block(-0.2f, 1.6f, s * 2.3f - 0.20f, s * 2.3f + 0.20f, -2.05f, -0.4f, 1.5f, s * 2.3f - 0.16f, s * 2.3f + 0.16f, -0.85f, green, true);
+            surface({-5.2f, s * 0.1f, 0.35f}, {-6.6f, s * 0.1f, 0.35f}, {-6.5f, s * 2.4f, 0.35f}, {-5.6f, s * 2.4f, 0.35f}, 0.05f, green, blue);
+            if (near) cross_(-3.2f, s * 0.47f, 0.12f, 0.62f, true);
+        }
+        prism({{-5.3f, 0.4f}, {-6.7f, 0.3f}, {-6.8f, 1.75f}, {-6.0f, 1.8f}}, -0.05f, 0.05f, dark);
+        tube({4.1f, 0, -0.12f}, {4.6f, 0, -0.12f}, 0.30f, 0.05f, n, dark);
+        part = kScrew, ax = 0, az = -0.12f;
+        for (int i = 0; i < 3; ++i) {
+            const float t = 2 * kPi * float(i) / 3, c = std::cos(t), s = std::sin(t);
+            quad({4.25f, -s * 0.14f, -0.12f + c * 0.14f}, {4.3f, c * 1.65f - s * 0.1f, -0.12f + s * 1.65f + c * 0.1f}, {4.3f, c * 1.65f + s * 0.1f, -0.12f + s * 1.65f - c * 0.1f}, {4.25f, s * 0.14f, -0.12f - c * 0.14f}, gunmetal, {0, 0, 0});
+        }
+        part = 0;
+    }
+    void bomb() {
+        height = 0.01f;
+        const Vec3 c{0.30f, 0.33f, 0.31f};
+        tube({-0.5f, 0, 0}, {0.45f, 0, 0}, 0.19f, 0.19f, 6, c), tube({0.45f, 0, 0}, {0.85f, 0, 0}, 0.19f, 0.03f, 6, c), tube({-1.05f, 0, 0}, {-0.5f, 0, 0}, 0.05f, 0.19f, 6, c);
+        for (int i = 0; i < 2; ++i) quad({-1.1f, i ? 0.26f : 0, i ? 0 : 0.26f}, {-0.7f, i ? 0.26f : 0, i ? 0 : 0.26f}, {-0.7f, i ? -0.26f : 0, i ? 0 : -0.26f}, {-1.1f, i ? -0.26f : 0, i ? 0 : -0.26f}, c, {0, -1, -1});
     }
     void crates() {
         height = 0.6f;
@@ -546,6 +621,8 @@ Pose posture(Clip c, float a) {                                 // a runs from 0
     case SitDown: p.root = {0, 0, 0.12f}, p.lean = 0.10f + 0.03f * breath, p.footL = {0.62f, 0.16f, 0}, p.footR = {0.55f, -0.18f, 0}, p.kneeL = p.kneeR = {0.2f, 0, 1}, p.hold = true, p.gun = {0.25f, -0.18f, 0.52f}, p.aim = {0.15f, 1, 0.25f}; break;
     case Ride: p.root = {0, 0, 1.66f + 0.035f * std::cos(2 * a)}, p.lean = 0.08f, p.footL = {0.10f, 0.34f, 0.86f}, p.footR = {0.10f, -0.34f, 0.86f}, p.kneeL = {1, 0.4f, 0}, p.kneeR = {1, -0.4f, 0}, p.handL = {0.42f, 0.07f, 1.78f}, p.handR = {0.40f, -0.07f, 1.78f}, p.gun = {-0.18f, -0.05f, 1.92f}; break;
     case Drive: p.root = {-0.15f, 0, 0.86f}, p.lean = 0.22f, p.footL = {0.12f, 0.20f, 0.30f}, p.footR = {0.12f, -0.20f, 0.30f}, p.handL = {0.40f, 0.30f, 1.02f}, p.handR = {0.40f, -0.30f, 1.02f}, p.gun = {-0.32f, -0.05f, 1.12f}; break;
+    case HandsUp: p.root.x = 0.01f * breath, p.footL = {0.04f, 0.13f, 0}, p.footR = {-0.03f, -0.13f, 0}, p.nod = 0.25f, p.handL = {0.06f, 0.26f, 1.86f}, p.handR = {0.06f, -0.26f, 1.86f}, p.elbows = {0.2f, 0, 0}; break;
+    case Captive: p = walking(a, 0.33f, 0.12f, 0.87f, 0.10f, false), p.nod = 0.3f, p.handL = {0.02f, 0.13f, 1.72f}, p.handR = {0.02f, -0.13f, 1.72f}, p.elbows = {0.1f, 0, -0.1f}; break;
     case Serve: p.root = {0, 0, 0.45f}, p.lean = 0.28f, p.footL = {0.30f, 0.16f, 0}, p.footR = {-0.42f, -0.14f, 0.08f}, p.kneeR = {1, 0, -1}, p.handL = {0.48f, 0.12f, 0.72f}, p.handR = {0.48f, -0.12f, 0.74f}, p.gun = {-0.22f, -0.05f, 0.7f}; break;
     case Load: p.root = {0, 0, 0.82f}, p.lean = 0.45f + 0.18f * breath, p.footL = {0.28f, 0.14f, 0}, p.footR = {-0.22f, -0.14f, 0}, p.handL = {0.58f, 0.10f, 0.95f + 0.1f * breath}, p.handR = {0.50f, -0.10f, 0.92f + 0.1f * breath}, p.gun = {-0.20f, -0.05f, 1.1f}; break;
     default: break;
@@ -637,6 +714,8 @@ Models::Models() {
         case Crater: b.crater(near); break;
         case Crates: b.crates(); break;
         case ArmsStack: b.stack(); break;
+        case Ju87: b.ju87(near); break;
+        case Bomb: b.bomb(); break;
         case kModels: break;
         }
         range[m][far] = {first, uint32_t(vertices.size()) - first};
@@ -677,6 +756,7 @@ Vec3 muzzleOf(Model m) {
     case Wz34Turret: return {1.3f, 0, 0.28f};
     case TrainTurret: return {2.95f, 0, 0.62f};
     case Tks: return {1.25f, -0.28f, 1.02f};
+    case TrainAssault: return {3.1f, 0, 3.3f};
     case Pak36: case Bofors37: return {1.4f, 0, 0.72f};
     case Field75: return {2.15f, 0, 1.32f};
     case Howitzer105: return {1.95f, 0, 1.63f};

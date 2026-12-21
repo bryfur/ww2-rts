@@ -47,6 +47,18 @@ void Ui::layout(app::View& v, app::Game& g) {
     diary_ = {v.w - e - w, e, v.w - e, e + std::clamp(v.h * 0.37f, 220 * s, 440 * s)};
 }
 
+// Drawn on the map: a round length near 160 units at the middle of the screen.
+void Ui::scaleBar(Paint& p) {
+    const float s = p.s;
+    const double pixels = 1 / p.metresPerPixel();
+    double len = std::pow(10, std::floor(std::log10(160 * s / pixels)));
+    for (double k : {5.0, 2.0}) if (len * k * pixels <= 200 * s) { len *= k; break; }
+    const float bar = float(len * pixels), x = p.v.w - 28 * s - bar, y = p.v.h - 26 * s;
+    p.t.box(x - 1.5f * s, y - 8 * s, x + bar + 1.5f * s, y + 5 * s, alpha(kHalo, 0.85f));
+    p.t.box(x, y, x + bar, y + 3 * s, kInk), p.t.box(x, y - 6 * s, x + 2 * s, y, kInk), p.t.box(x + bar - 2 * s, y - 6 * s, x + bar, y, kInk);
+    p.type(x + bar / 2, y - 13 * s, len >= 1000 ? say("%.0f km", len / 1000) : say("%.0f m", len), 14, kInk, Centre, kHalo);
+}
+
 // ---- The clock ----------------------------------------------------------------------------------------------------
 void Ui::clockSheet(Paint& p, app::Game& g) {
     const float s = p.s, w = 398 * s, x = std::floor(p.v.w / 2 - w / 2), y = -6 * s, h = 48 * s;

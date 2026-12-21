@@ -48,8 +48,8 @@ private:
     void shiftTime(app::Game&, bool end, int minutes);
     void sortPlan(const app::Game&, int battalion);
     void addTask(app::Game&, sim::Mission, Spot from, Spot to);
-    void removeTask(app::Game&);
-    void approve(app::Game&);
+    bool removeTask(app::Game&);
+    bool approve(app::Game&);
     int earliest(const app::Game&, int battalion) const;       // when new orders can be there
     Grip gripAt(app::View&, const app::Game&, float x, float y, int& task) const;
     void drag(app::Game&, Spot);
@@ -61,6 +61,7 @@ private:
     void drawSelection(Paint&, app::Game&);
     // sheets.cpp: the papers
     void layout(app::View&, app::Game&);
+    void scaleBar(Paint&);
     void clockSheet(Paint&, app::Game&);
     void forceSheet(Paint&, app::Game&);
     void unitSheet(Paint&, app::Game&);
@@ -80,7 +81,7 @@ private:
     std::vector<Hot> hots_;
     float mx_ = -1, my_ = -1, pressX_ = 0, pressY_ = 0;
     uint16_t mod_ = 0;
-    bool boxing_ = false, onPaper_ = false, rightDown_ = false, moved_ = false, drawing_ = false, inside_ = false;
+    bool boxing_ = false, onPaper_ = false, rightDown_ = false, moved_ = false, drawing_ = false, inside_ = false, mine_ = false;       // mine_: this press is the interface's
     Tool tool_ = Tool::None;
     std::vector<int> groups_[10];
 

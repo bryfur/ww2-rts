@@ -85,7 +85,7 @@ private:
 
 // ---- Orders ---------------------------------------------------------------------------------------------------
 enum class Order : uint8_t { Hold, Move, Assault, FallBack };
-enum class Mission : uint8_t { Hold, Attack, Reserve, Support };
+enum class Mission : uint8_t { Hold, Attack, Reserve, Support, Scout, Withdraw };
 
 struct Task {                                                   // one line of a plan
     int start;                                                  // tick; for an attack, when it goes in
@@ -94,6 +94,7 @@ struct Task {                                                   // one line of a
     int32_t fromX, fromY;                                       // where an attack forms up
     int width;                                                  // metres
     int end;                                                    // give up after this tick
+    int by = -1;                                                // the headquarters that ordered it; -1: a script or the player
 };
 struct Trigger { int32_t x, y; int reach; Task then; bool used = false; };     // enemy this close to a point: do that
 
@@ -108,7 +109,55 @@ struct Battalion {                                              // or a regiment
     // How the current task goes
     int task = -1, phase = 0, since = 0, tries = 0;
     int32_t faceX = 0, faceY = 0;                               // towards the enemy
+    int hq = -1;                                                // the headquarters above
+    int wake = 0;                                               // out of contact: when to look again
+    bool held = false;                                          // the player has taken it over: headquarters plan around it
 };
+
+// Shells asked for: high explosive, or smoke to blind whoever stands behind it. Batteries in range see to it.
+struct FireTask { Side side; int start, end; int32_t x, y; bool smoke = false; };
+// Dive bombers over a point at a certain minute.
+struct Strike { Side side; int tick; int32_t x, y; int aircraft; };
+
+// ---- Higher headquarters ----------------------------------------------------------------------------------------
+// What a headquarters believes stands somewhere before anyone has seen it.
+struct Guess { int type; int32_t x, y; int dug; bool dropped = false; };
+struct Line { int32_t x0, y0, x1, y1; };                        // metres
+struct Option {                                                 // one plan the staff has thought about
+    std::string name;
+    std::vector<std::pair<int, Task>> tasks;                    // battalion, what it does
+    std::vector<FireTask> fires;
+    float quick = 0, score = 0;                                 // by rule of thumb; by playing it through on the map
+    int games = 0;                                              // times played through
+};
+struct Headquarters {                                           // of a regiment, brigade or division
+    std::string name;
+    Side side;
+    std::vector<int> battalions;                                // everything below it
+    bool automatic = true;                                      // false: somebody else gives the orders
+    Mission mission = Mission::Hold;                            // Attack: take the goal. Hold: keep the enemy from it
+    int32_t goalX = 0, goalY = 0;
+    int start = 0, end = 0;                                     // when it may begin, when it must be done
+    int delay = 45;                                             // minutes from a decision to the battalions' orders
+    std::vector<Line> lines;                                    // positions to hold, the foremost first
+    int32_t awayX = 0, awayY = 0;                               // where to go after the end; 0 0: stay
+    std::vector<Guess> guesses;
+    // At work
+    std::vector<Option> options;                                // the last ones considered, the chosen one first when done
+    enum Step : uint8_t { Watching, Weighing, Leaving } step = Watching;
+    int line = 0, look = 0, decided = -1, rounds = 0;
+};
+
+// ---- Weather, smoke, and what is left on the field --------------------------------------------------------------
+struct Weather {
+    int dawn = 290, dusk = 1105;                                // sunrise and sunset, minutes of the day
+    int sight = 20000;                                          // metres one can see
+    int mist = 0, clears = 0;                                   // metres one can see before dawn mist lifts; when it is gone
+    int windX = 0, windY = 0;                                   // metres a minute
+    bool flying = true;
+};
+struct Smoke { int32_t x, y; int radius, until; bool fixed = false; };              // metres, tick
+struct Hulk { int32_t x, y; int company, kind, number, since; bool wrecked; };     // decimetres; a tank lying where it was hit
 
 // ---- A company ------------------------------------------------------------------------------------------------
 enum class State : uint8_t { Ready, Stalled, Withdrawing, Routed, Gone };
@@ -123,9 +172,15 @@ struct Company {
     int16_t men = 0, start = 0;
     int16_t arms[kGroups] = {};
     int16_t ammo[kGroups] = {};                                 // minutes of fire left, times ten
+                                                                // of vehicles: 0 for their machine guns, 1 for their guns
     int16_t running[kKinds] = {}, broken[kKinds] = {}, wrecked[kKinds] = {};       // vehicles
+    int16_t reserve = 2000;                                     // more ammunition with the column, thousandths of a full load
+    int16_t captured = 0;                                       // men taken prisoner, already taken off
     int16_t suppression = 0, cohesion = 1000, fatigue = 0, experience = 500, dug = 0;
     int16_t seen = 0;                                           // how well the enemy knows of it: 300 suspected, 600 located
+    // What the enemy believes: where it was last seen, when (-1: never), and as what type (-1: only that it is there).
+    int32_t knownX = 0, knownY = 0;
+    int knownTick = -1, knownAs = -1;
     State state = State::Ready;
     Order order = Order::Hold;
     int32_t goalX = 0, goalY = 0;
@@ -149,6 +204,12 @@ public:
     Ground ground;
     std::vector<Company> companies;
     std::vector<Battalion> battalions;
+    std::vector<Headquarters> headquarters;
+    std::vector<FireTask> fires;
+    std::vector<Strike> strikes;
+    Weather weather;
+    std::vector<Smoke> smokes;
+    std::vector<Hulk> hulks;
     std::vector<Event> events;
     struct Tally { double men[2] = {}; int machines[2] = {}; };         // by the side that lost them; for tuning only
     Tally tally[20];                                            // by weapon
@@ -161,13 +222,18 @@ public:
     uint64_t hash() const;                                      // of everything that matters, whatever the order of companies
     void order(int company, Order o, int32_t xMetres, int32_t yMetres, int delay);
     float light() const;                                        // 0 night .. 1 day
+    int visibility() const;                                     // metres, for mist and haze
+    // The battle as this side imagines it: its own troops as they are, the enemy as last seen or guessed. Nothing else.
+    Battle believed(Side side) const;
+    // Plays a plan through on that map a few times. For the staffs, and for anyone who wants to know what they would say.
+    float judge(int headquarters, const Option& plan, int games) const;
     void changed() { work_ = Work(); }                              // call after writing to companies from outside
     int inContact() const { return int(work_.active.size()); }  // companies looked after this minute
 
 private:
     // Harm is summed in whole numbers, so that it does not matter who shoots first.
     static constexpr float kPart = 4096;
-    struct Harm { int32_t men = 0, noise = 0; int16_t broken[kKinds] = {}, wrecked[kKinds] = {}; int16_t crew = 0, flank = 0; bool overrun = false; };
+    struct Harm { int32_t men = 0, noise = 0; int16_t broken[kKinds] = {}, wrecked[kKinds] = {}; int16_t crew = 0; int32_t flank = 0; bool overrun = false; };
     // What the scans over many companies read: 16 bytes instead of a whole company.
     enum : uint8_t { fGone = 1, fEffective = 2, fHard = 4, fGuns = 8, fFired = 16, fMoving = 32, fRouted = 64 };
     struct Quick { int32_t x, y; int16_t seen, suppression; uint8_t side, flags, reach, spare; };
@@ -181,13 +247,15 @@ private:
         std::vector<int> active, march, slot;                   // in contact; elsewhere but moving; company to place in active
         std::vector<Harm> harm;                                 // by place in active
         std::vector<int16_t> spotted;
+        std::vector<Smoke> shells;
         std::vector<int8_t> fired;
         std::vector<int> targets;
         std::vector<Seen> sights;
         std::vector<uint8_t> awake;                             // battalions with a company in contact
-        std::vector<int> wake;                                  // battalions: when to look again if not
-        struct Fire { Side side; int battalion; int32_t x, y; };
-        std::vector<Fire> fires;                                // where attacks want shells this minute
+        struct Fire { Side side; int32_t x, y; int spread; bool smoke; };
+        std::vector<Fire> fires;                                // where shells are wanted this minute; from `asked` on, by order
+        size_t asked = 0;
+        std::vector<int> known;                                 // companies their enemy has seen
         Work() = default;
         Work(const Work&) {}
         Work& operator=(const Work&) { return *this = Work(); }
@@ -199,6 +267,7 @@ private:
     void sort();
     void look();
     void shoot();
+    Harm& harm(int company);
     void suffer();
     void suffer(int company, const Harm& h);
     void rest(Company& c, int minutes);
@@ -215,7 +284,24 @@ private:
     float unit(uint32_t id, int purpose, int k) const;          // random 0..1, a function of its arguments only
     int draw(float expected, uint32_t id, int purpose, int k) const;    // a whole number with that mean
     float sight(int a, int b);
-    bool planned(const Company& battery, int32_t& x, int32_t& y) const;
+    float clear(int32_t ax, int32_t ay, int32_t bx, int32_t by) const;      // what smoke leaves of a view
+    bool supplied(int company) const;
+    void bomb(const Strike& s);
+    void sky();
+    void salvage();
+    void forget(int company);
+    void burn(int32_t x, int32_t y);
+    // The staff at work: staff.cpp
+    struct Spot { float x, y, weight; int type, dug; bool hard; };          // an enemy as the staff's map has it, metres
+    void staff(int index);
+    std::vector<Spot> picture(const Headquarters& h) const;
+    void attackOptions(int index);
+    void holdOptions(int index);
+    float quickly(const Headquarters& h, const Option& o, const std::vector<Spot>& enemy) const;
+    float worth(const Headquarters& h, const Battle& before) const;
+    void carryOut(int index, const Option& o);
+    void retire(int index);
+    const Work::Fire* planned(const Company& battery) const;
     // Calls f(index, quick) for companies in squares touching the box, until it returns true. Positions in decimetres.
     template <class F> bool nearby(int32_t x, int32_t y, int32_t rx, int32_t ry, F f) const {
         const Work& w = work_;

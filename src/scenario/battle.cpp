@@ -1,4 +1,4 @@
-// Fights Mokra over and over and compares the results with history.   battle [--data DIR] [--runs N] [--seed S] [--log] [--what-if]
+// Fights Mokra over and over and compares the results with history.   battle [--data DIR] [--runs N] [--seed S] [--what-if] [--staffs] [--log ...]
 #include "mokra.hpp"
 #include <algorithm>
 #include <atomic>
@@ -25,7 +25,9 @@ int main(int argc, char** argv) {
     std::string data = std::string(getenv("WW2_DATA") ? getenv("WW2_DATA") : std::string(getenv("HOME")) + "/ww2-data");
     int runs = 200;
     uint64_t seed = 1;
-    bool log = false, whatIf = false;
+    unsigned threads = std::thread::hardware_concurrency();
+    bool log = false, whatIf = false, staffs = false;
+    Options logged;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
         if (a == "--data" && i + 1 < argc) data = argv[++i];
@@ -33,7 +35,14 @@ int main(int argc, char** argv) {
         else if (a == "--seed" && i + 1 < argc) seed = strtoull(argv[++i], nullptr, 10);
         else if (a == "--log") log = true;
         else if (a == "--what-if") whatIf = true;
-        else return fprintf(stderr, "battle [--data DIR] [--runs N] [--seed S] [--log] [--what-if]\n"), 2;
+        else if (a == "--threads" && i + 1 < argc) threads = unsigned(atoi(argv[++i]));
+        else if (a == "--staffs") staffs = true;
+        else if (a == "--german-staff") logged.germanStaff = true;
+        else if (a == "--polish-staff") logged.polishStaff = true;
+        else if (a == "--together") logged.together = true;
+        else if (a == "--scouting") logged.scouting = true;
+        else if (a == "--no-train") logged.train = false;
+        else return fprintf(stderr, "battle [--data DIR] [--runs N] [--seed S] [--what-if] [--staffs] [--log [--german-staff] [--polish-staff] [--together] [--scouting] [--no-train]]\n"), 2;
     }
     map::World world;
     std::string error, terrain = data + "/europe.map";
@@ -46,7 +55,7 @@ int main(int argc, char** argv) {
     };
     if (log) {
         sim::Battle b, end;
-        prepare({}, b);
+        prepare(logged, b);
         // The ground from Wilkowiecko to Miedzno, 120 m a letter: ~ wood, # houses, | railway, = crossing; units on top.
         for (int y = 14400; y > 6000; y -= 200) {
             std::string row;
@@ -72,7 +81,7 @@ int main(int argc, char** argv) {
             puts("");
         }
         puts("  what did the damage            German men  vehicles  Polish men  vehicles");
-        for (int w = 0; w < 14; ++w) { auto& t = end.tally[w]; if (t.men[0] + t.men[1] + t.machines[0] + t.machines[1] > 0.5) printf("  %-28s %10.0f %9d %11.0f %9d\n", sim::weapons[w].name, t.men[0], t.machines[0], t.men[1], t.machines[1]); }
+        for (int w = 0; w < 16; ++w) { auto& t = end.tally[w]; if (t.men[0] + t.men[1] + t.machines[0] + t.machines[1] > 0.5) printf("  %-28s %10.0f %9d %11.0f %9d\n", sim::weapons[w].name, t.men[0], t.machines[0], t.men[1], t.machines[1]); }
         printf("%s; crossed %d; Polish men %d guns %d; German men %d tanks out %d (wrecked %d)\n", r.held ? "railway held" : "railway LOST", r.crossed, r.polishLost, r.polishGuns, r.germanLost, r.tanksOut, r.tanksWrecked);
         return 0;
     }
@@ -80,6 +89,7 @@ int main(int argc, char** argv) {
     struct Case { const char* name; Options o; };
     std::vector<Case> cases = {{"as it happened", {}}};
     if (whatIf) cases.push_back({"no armoured train", {false, false, false}}), cases.push_back({"Germans scout first", {true, true, false}}), cases.push_back({"Germans attack together", {true, false, true}});
+    if (staffs) cases.push_back({"German staff plans", {true, false, false, true, false}}), cases.push_back({"Polish staff plans", {true, false, false, false, true}}), cases.push_back({"both staffs plan", {true, false, false, true, true}});
     int bad = 0;
     for (auto& k : cases) {
         sim::Battle b;
@@ -88,7 +98,7 @@ int main(int argc, char** argv) {
         std::vector<Result> r(size_t(runs), Result{});
         std::atomic<int> next{0};
         std::vector<std::thread> pool;
-        for (unsigned t = 0; t < std::max(1u, std::thread::hardware_concurrency()); ++t)
+        for (unsigned t = 0; t < std::max(1u, threads); ++t)
             pool.emplace_back([&] { for (int i; (i = next++) < runs;) r[size_t(i)] = fight(b, seed + uint64_t(i)); });
         for (auto& t : pool) t.join();
         double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();

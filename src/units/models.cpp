@@ -14,10 +14,10 @@ Vec3 mix(Vec3 a, Vec3 b, float k) { return a * (1 - k) + b * k; }
 
 // ---- Colours ----
 const Vec3 fieldGrey{0.38f, 0.40f, 0.34f}, stoneGrey{0.42f, 0.43f, 0.43f}, steelHelmet{0.27f, 0.29f, 0.26f}, leather{0.15f, 0.12f, 0.10f};
-const Vec3 khaki{0.48f, 0.42f, 0.27f}, khakiDark{0.40f, 0.35f, 0.23f}, polishHelmet{0.35f, 0.33f, 0.21f}, brownBelt{0.38f, 0.23f, 0.13f};
+const Vec3 khaki{0.48f, 0.42f, 0.27f}, khakiDark{0.40f, 0.35f, 0.23f}, polishHelmet{0.35f, 0.33f, 0.21f}, brownBelt{0.31f, 0.21f, 0.14f};
 const Vec3 skin{0.82f, 0.62f, 0.49f}, wood{0.42f, 0.28f, 0.17f}, gunmetal{0.19f, 0.20f, 0.21f}, canvas{0.52f, 0.50f, 0.40f};
 const Vec3 panzer{0.33f, 0.35f, 0.37f}, panzerBrown{0.35f, 0.29f, 0.25f}, track{0.20f, 0.19f, 0.18f}, rubber{0.14f, 0.14f, 0.14f}, white{0.93f, 0.93f, 0.90f};
-const Vec3 olive{0.40f, 0.43f, 0.26f}, sand{0.68f, 0.60f, 0.40f}, darkBrown{0.35f, 0.25f, 0.18f}, earth{0.40f, 0.33f, 0.24f};
+const Vec3 olive{0.35f, 0.38f, 0.23f}, sand{0.68f, 0.60f, 0.40f}, darkBrown{0.35f, 0.25f, 0.18f}, earth{0.40f, 0.33f, 0.24f};
 
 struct Builder {
     std::vector<Vertex>& v;
@@ -454,6 +454,7 @@ struct Builder {
     }
     void crates() {
         height = 0.6f;
+        const Vec3 wood{0.40f, 0.34f, 0.23f};
         box(-0.5f, 0.1f, -0.35f, 0.35f, 0, 0.3f, wood), box(-0.45f, 0.05f, -0.3f, 0.3f, 0.3f, 0.6f, wood * 1.1f), box(0.25f, 0.8f, -0.2f, 0.5f, 0, 0.3f, wood * 0.9f);
     }
     void stack() {                                              // rifles stood together

@@ -264,7 +264,7 @@ void Field::at(const Body& b, float f, float size, float& x, float& y, float& h,
     const float bx = b.x0 + (b.x1 - b.x0) * u, by = b.y0 + (b.y1 - b.y0) * u;
     x = bx + (b.ox0 + (b.ox1 - b.ox0) * u) * size, y = by + (b.oy0 + (b.oy1 - b.oy0) * u) * size;
     const float dx = b.x1 + b.ox1 - b.x0 - b.ox0, dy = b.y1 + b.oy1 - b.y0 - b.oy0;
-    moving = dx * dx + dy * dy > 0.36f && u > 0 && u < 1;
+    moving = dx * dx + dy * dy > 0.36f && (u > 0 || b.t0 == 0) && (u < 1 || b.t0 + b.dt >= 1);
     const float into = std::clamp((f - b.t0) / 0.12f, 0.0f, 1.0f), done = std::clamp((f - b.t0 - b.dt) / 0.06f, 0.0f, 1.0f);
     h = turnBy(turnBy(b.h0, b.hm, into), b.h1, done);
 }

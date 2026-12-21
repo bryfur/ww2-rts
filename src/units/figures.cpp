@@ -17,7 +17,7 @@ uint32_t tintOf(float r, float g, float b, float grey = 0) {     // 1 leaves the
 uint32_t shade(uint32_t hash, float by) { float k = 1 + (chance(hash) - 0.5f) * by; return tintOf(k, k, k * (1 + (chance(hashOf(hash, 9)) - 0.5f) * by * 0.5f)); }
 uint32_t coat(uint32_t hash) {                                  // horses: bay, chestnut, black, a few greys
     float r = chance(hash);
-    return r < 0.45f ? tintOf(1, 1, 1) : r < 0.7f ? tintOf(1.35f, 1.05f, 0.8f) : r < 0.88f ? tintOf(0.55f, 0.55f, 0.6f, 0.3f) : tintOf(1.9f, 1.95f, 2.0f, 0.9f);
+    return r < 0.45f ? tintOf(1, 1, 1) : r < 0.7f ? tintOf(1.22f, 1.06f, 0.92f, 0.15f) : r < 0.88f ? tintOf(0.55f, 0.55f, 0.6f, 0.3f) : tintOf(1.6f, 1.6f, 1.6f, 0.45f);
 }
 }  // namespace
 
@@ -101,6 +101,7 @@ void Figures::update(app::View& v, app::Game& g, Field& field, const Moment& m) 
             const float share = known(g, int(i), m.f);
             if (share <= 0) continue;
             field.bodies(int(i));
+            if (d < 3500) field.houses.want(v.world, m.ox + cx, m.oy + cy);
             const Cast& cast = *t.cast;
             const bool rail = cast.travel == Travel::Rail;
             for (size_t k = 0; k < cast.items.size(); ++k) {
@@ -129,6 +130,7 @@ void Figures::update(app::View& v, app::Game& g, Field& field, const Moment& m) 
                 if (rail) {                                     // wagons stay coupled at any size
                     x = cx + (x - cx) * size, y = cy + (y - cy) * size;
                 }
+                else field.houses.aside(m.ox, m.oy, x, y, yaw);
                 const bool still = !moving;
                 if (still ? (m.f <= o.t0 ? o.hide0 : o.hide1) : o.hideMove) continue;
                 if (moving || !o.placed || (uint32_t(frame_) + uint32_t(k)) % 12 == 0) {
@@ -202,6 +204,7 @@ void Figures::update(app::View& v, app::Game& g, Field& field, const Moment& m) 
         // The dead, the wrecks and the holes in the ground.
         const float minute = float(g.minutes());
         for (Fallen& o : field.fallen) {
+            if (frame_ - o.placed > 20) field.houses.aside(m.ox, m.oy, o.x, o.y, o.heading);
             if (o.born > minute || (!o.known && o.side != g.player && known(g, o.company, m.f) < 1)) continue;
             Figure f{float(m.ox + o.x - m.ex), float(m.oy + o.y - m.ey), 0, o.heading, 0, 0, 1, 0};
             float d = hypotf(f.x, f.y);

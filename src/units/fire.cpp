@@ -76,7 +76,8 @@ void Fire::company(app::Game& g, Field& field, const Moment& m, int i) {
         if (far < 5) return;
         const float head = std::min(at, far), tail = std::max(0.0f, std::min(at - len, far));
         if (head - tail > 1 && (seen || tail > far * 0.55f)) {
-            const float k = tail / far, l = (head - tail) / far;
+            const float k = tail / far, l = (head - tail) / far, wide = thick * std::sqrt(size) / (land_->frame.pixel * d);
+            bright *= std::clamp(wide * 1.6f, 0.16f, 1.0f);             // it is drawn a pixel wide at least; thinner ones fade instead
             add(Streak, {muzzle.x + w.x * k, muzzle.y + w.y * k, muzzle.z + w.z * k}, thick * std::sqrt(size), rgba(1, shell ? 0.75f : 0.62f, shell ? 0.45f : 0.28f, 1), bright, h, {w.x * l, w.y * l, w.z * l});
         }
         const float since = age - far / speed;                  // it strikes the ground
@@ -101,6 +102,7 @@ void Fire::company(app::Game& g, Field& field, const Moment& m, int i) {
         float x, y, yaw;
         bool moving;
         Field::at(o, m.f, rail ? std::min(size, 1.5f) : size, x, y, yaw, moving);
+        if (!rail) field.houses.aside(m.ox, m.oy, x, y, yaw);
         if (dusty && moving && seen) {                          // hangs over the road where it was raised
             const float gone = hypotf(o.x1 - o.x0, o.y1 - o.y0) * std::clamp((m.f - o.t0) / o.dt, 0.0f, 1.0f), gap = (vehicle ? 3.6f : 5.0f) * size, whole = std::max(1.0f, std::round(hypotf(o.x1 - o.x0, o.y1 - o.y0) / gap));
             const float phase = gone / hypotf(o.x1 - o.x0, o.y1 - o.y0) * whole;
@@ -222,7 +224,7 @@ void Fire::wrecks(app::Game& g, Field& field, const Moment& m) {
             if (o.kind == Fallen::Burnt) add(Blaze, {e.x, e.y, e.z + (1.5f + 2.5f * k) * s}, (1.6f + 2.4f * std::sqrt(k)) * s, rgba(1, 1, 1, 1), 1 - k, o.hash);
         }
         const bool black = o.kind == Fallen::Burnt;
-        const float every = black ? 0.5f : 0.7f, life = black ? 8 + 8 * left : 3.5f;
+        const float every = black ? 0.34f : 0.7f, life = black ? 8 + 8 * left : 3.5f;
         const double turn = clock / every;
         const int64_t last = int64_t(std::floor(turn));
         for (int q = int(life / every); q >= 0; --q) {
@@ -233,11 +235,11 @@ void Fire::wrecks(app::Game& g, Field& field, const Moment& m) {
             const float up = (black ? 1.7f : 1.2f) + (black ? 3.6f : 1.4f) * a * (1 - 0.3f * u);
             Vec3 at{e.x + (kWind.x * a * a * 0.15f + r * (0.4f + a * 0.4f)) * s, e.y + (kWind.y * a * a * 0.15f + (chance(hashOf(p, 1)) - 0.5f) * (0.4f + a * 0.4f)) * s, e.z + up * s};
             const float tone = black ? 0.13f + 0.20f * u + 0.16f * (1 - left) : 0.50f + 0.15f * u;
-            puff(at, (black ? 0.9f + 4.6f * u : 0.5f + 1.4f * u) * s, tone, tone * 0.98f, tone * 0.96f, (black ? 0.78f * (0.45f + 0.55f * left) : 0.35f) * ramp(1, 0.45f, u) * ramp(0, 0.05f, u), p, black && left > 0.45f ? 0.55f * ramp(0.10f, 0, u) : 0);
+            puff(at, (black ? 1.15f + 4.4f * u : 0.5f + 1.4f * u) * s, tone, tone * 0.98f, tone * 0.96f, (black ? 0.62f * (0.45f + 0.55f * left) : 0.35f) * ramp(1, 0.45f, u) * ramp(0, 0.05f, u), p, black && left > 0.45f ? 0.35f * ramp(0.05f, 0, u) : 0);
         }
         if (black && left > 0.45f && d < 2500) for (uint32_t q = 0; q < 3; ++q) {                  // flames, a new shape ten times a second
             const uint32_t p = hashOf(o.hash, uint32_t(int64_t(clock * 10 + q * 0.33) % 100000), q);
-            add(Blaze, {e.x + (chance(p) - 0.5f) * 1.4f * s, e.y + (chance(hashOf(p, 1)) - 0.5f) * 1.4f * s, e.z + (1.5f + 0.5f * chance(hashOf(p, 2))) * s}, (0.55f + 0.5f * chance(hashOf(p, 3))) * s, rgba(1, 1, 1, 0.9f), 0.55f + 0.3f * chance(hashOf(p, 4)), p);
+            add(Blaze, {e.x + (chance(p) - 0.5f) * 1.4f * s, e.y + (chance(hashOf(p, 1)) - 0.5f) * 1.4f * s, e.z + (1.5f + 0.5f * chance(hashOf(p, 2))) * s}, (0.8f + 0.5f * chance(hashOf(p, 3))) * s, rgba(1, 1, 1, 0.85f), 0.5f + 0.3f * chance(hashOf(p, 4)), p);
         }
     }
 }

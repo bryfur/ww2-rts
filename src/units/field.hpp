@@ -2,6 +2,7 @@
 // what burns, where shells came down. It listens to the battle and never changes it.
 #pragma once
 #include "cast.hpp"
+#include "houses.hpp"
 #include "sim/sim.hpp"
 
 namespace units {
@@ -70,6 +71,7 @@ public:
     std::vector<Burst> bursts;
     std::vector<Hole> holes;
     int tick = -1;
+    Houses houses;
 
 private:
     void stand(const sim::Battle& b, const sim::Battle* before, int company, Stance& out);

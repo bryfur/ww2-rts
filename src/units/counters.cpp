@@ -45,7 +45,7 @@ void Counters::draw(app::View& v, app::Game& g, Field& field, const Moment& m) {
     if (!g.now() || dist > 520000) return;
     const sim::Battle &a = *g.before(), &b = *g.now();
     merged_.resize(b.battalions.size(), 0);
-    const float S = v.scale, high = (dist < 60000 ? 23.0f : 25.0f) * S, wide = high * kWide, outer = 1 - ramp(260000, 500000, dist);
+    const float S = v.scale, high = 25.0f * S, wide = high * kWide, outer = 1 - ramp(260000, 500000, dist);
 
     // Where every company the player knows of is on the screen.
     struct Seen { bool shown = false, vague = false; float x = 0, y = 0, hx = 0; bool moving = false; };

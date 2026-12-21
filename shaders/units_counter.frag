@@ -71,7 +71,7 @@ void main() {
         float reach = 1.0 / max(abs(u.x) / (half_.x + 0.08), abs(u.y) / (half_.y + 0.08));
         vec2 q = p - u * reach;
         vec2 t = vec2(dot(q, u), abs(dot(q, v)));
-        float a = max(-t.x, dot(t - vec2(0.22, 0.0), normalize(vec2(1.0, 1.1))));
+        float a = max(-t.x, dot(t - vec2(0.30, 0.0), normalize(vec2(0.55, 1.0))));
         over(o, dark, ink(a, 0.045) * 0.8), over(o, ivory, ink(a, 0.0));
     }
     if (chosen) over(o, srgb(vec3(1.0, 0.82, 0.25)), ink(d, 0.13)), over(o, dark, ink(d, 0.035));

@@ -1,0 +1,14 @@
+# Divisions and larger bodies as the economy sees them: men, weeks of training, and equipment by kind. start: how many there are on 1 September 1939.
+# The counts of divisions are sourced; establishments are rounded averages of ours. division: 0 for bodies not counted as divisions. The orders of battle are in data/oob.
+id	name	men	horses	weeks	equipment	start	division	source	note
+infantry	Infantry division	16500	4900	10	rifle=11800 mg=440 mortar=125 infantry_gun=24 at_gun=70 field_gun=36 heavy_howitzer=12 truck=560 tractor=20	86	1	WP_WELLE	35 of the first, 16 of the second, 22 of the third and 14 of the fourth wave, less one; establishment an average of the waves, ours
+mountain	Mountain division	17000	5300	20	rifle=12500 mg=430 mortar=120 infantry_gun=24 at_gun=60 field_gun=16 heavy_howitzer=8 truck=520 tractor=20	3	1	WP_WELLE	
+motor	Motorised division	16400	0	22	rifle=10500 mg=480 mortar=120 infantry_gun=24 at_gun=72 field_gun=36 heavy_howitzer=12 truck=1900 tractor=110 carrier=30	4	1	WP_WELLE	
+light	Light division	10800	0	22	rifle=7000 mg=460 mortar=60 infantry_gun=20 at_gun=54 field_gun=24 truck=1300 tractor=80 carrier=100 light_tank=70 medium_tank=20	4	1	WP_WELLE	All four became Panzer divisions after Poland
+panzer	Panzer division	11800	0	26	rifle=7500 mg=500 mortar=60 infantry_gun=12 at_gun=48 field_gun=24 truck=1900 tractor=140 carrier=140 light_tank=140 medium_tank=60 support_tank=26	6	1	WP_WELLE	Five and one put together in East Prussia
+panzer41	Panzer division, 1941	13600	0	26	rifle=9500 mg=640 mortar=80 infantry_gun=20 at_gun=54 field_gun=24 heavy_howitzer=12 truck=1950 tractor=170 carrier=180 light_tank=55 medium_tank=85 support_tank=22	0	1	ours	More infantry, fewer but heavier tanks
+assault	Assault gun battalion	620	0	16	rifle=400 mg=30 truck=90 tractor=8 carrier=12 assault_gun=20	0	0	ours	
+hvytank	Heavy tank battalion	1000	0	18	rifle=600 mg=60 truck=130 tractor=16 heavy_tank=45	0	0	ours	
+flak	Anti-aircraft brigade	6000	0	14	rifle=4000 mg=60 flak_light=180 flak_heavy=96 truck=350 tractor=60	22	0	ours	Air force; stands for all its anti-aircraft regiments
+corps	Corps and army troops	14000	2200	14	rifle=8000 mg=200 mortar=20 field_gun=18 heavy_howitzer=30 siege_gun=30 at_gun=30 truck=1400 tractor=90	24	0	ours	Heavy artillery, engineers, supply columns
+garrison	Security division	9500	900	10	rifle=7500 mg=180 mortar=30 at_gun=12 field_gun=12 truck=180	0	1	ours	

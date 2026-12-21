@@ -1,0 +1,169 @@
+# Germany on 1 September 1939, and the numbers the rules use. Source keys: sources.tsv; "ours" marks figures we made up.
+# unit: t, kt, Mt (tonnes), thousand, million, MRM (million Reichsmark), empty for plain numbers.
+key	value	unit	source	confidence	note
+# Stocks
+stock.coal	10000	kt	ours	low	Invented: about two weeks of use
+stock.ore	2900	kt	LONG_STEEL	medium	Iron content. 2.5 Mt at the end of 1938 and 3.0 Mt at the end of 1939; between them
+stock.steel	600	kt	ours	low	Invented
+stock.copper	194	kt	SCHERNER	high	Table A1: almost nine months of wartime use
+stock.aluminium	45	kt	ours	low	Invented: two months of output
+stock.rubber	14.5	kt	USSBS_EFF	medium	Natural rubber: 16.8 kt at the end of 1938, 13.4 kt at the end of 1939; between them
+stock.explosive	60	kt	ours	low	Invented
+stock.avgas	480	kt	USSBS_OIL	high	July 1939; enough for 3.1 months of war by the German review
+stock.petrol	350	kt	USSBS_OIL	high	July 1939
+stock.diesel	308	kt	USSBS_OIL	high	July 1939, automotive only
+stock.fueloil	760	kt	USSBS_OIL	medium	July 1939: marine diesel and fuel oil together
+stock.grain	22500	kt	ours	low	Invented: a harvest and a small reserve, in the units of grain_need
+# Ammunition: rounds held on 1 September 1939 (LONG_AMMO, from Hahn) times our weight of a complete round
+shells.small	260	kt	LONG_AMMO	medium	7,320 million rifle rounds, 27.5 million 5 cm and 11.7 million 8 cm mortar bombs
+shells.light	305	kt	LONG_AMMO	medium	11.0 million 10.5 cm howitzer rounds at 19 kg, 5.5 million light infantry gun, others
+shells.heavy	325	kt	LONG_AMMO	medium	5.25 million 15 cm howitzer rounds at 50 kg, heavy infantry gun, 21 cm
+shells.armour	64	kt	LONG_AMMO	medium	6.5 million 3.7 cm, 6.0 million 7.5 cm tank gun rounds
+shells.flak	120	kt	ours	low	Invented except 18 kt of 2 cm; the air force stock was not found
+shells.bombs	80	kt	ours	low	Invented
+# What the plants of the Reich of 1 September 1939 can make in a month
+capacity.mines	22600	kt	USSBS_EFF	medium	Hard coal equivalent: 267.7 Mt in 1939/40, some of it already from Polish pits
+capacity.oremines	560	kt	LONG_STEEL	medium	Iron content: 3.93 Mt in the old Reich in 1939, 5.02 in 1940, and about 1.2 Mt in Austria
+capacity.steelworks	1975	kt	LONG_STEEL	high	23.7 Mt in 1939
+capacity.synthetic	122	kt	USSBS_OIL	high	1,467 kt a year in September 1939, hydrogenation and Fischer-Tropsch
+capacity.refinery	212	kt	USSBS_OIL	medium	Crude refining, tar, alcohol and benzol: 2,699 kt in 1940 with more in the second half
+capacity.buna	2.3	kt	USSBS_EFF	medium	22 kt in 1939, rising through the year
+capacity.smelters	20.5	kt	WW2W	low	239 kt in 1939
+capacity.powder	26.5	kt	USSBS_PE	medium	Powder 6.5, explosives 8, extenders 12 kt a month in 1939
+# The floor of the metal industries, in million Reichsmark of work a month at 1939 productivity: ours, from workers times rm_per_worker, split by what each branch turned out
+floor.ammo	165	MRM	ours	low	
+floor.guns	27	MRM	ours	low	
+floor.tanks	11	MRM	ours	low	
+floor.trucks	55	MRM	ours	low	
+floor.planes	95	MRM	ours	low	
+floor.ships	62	MRM	ours	low	
+floor.rail	38	MRM	ours	low	
+floor.civil	783	MRM	ours	low	Goods for civilians, machinery, and everything for the forces that has no line of its own
+# People after mobilisation. Totals and sectors: Overy, table 12, for May 1939 and May 1940, women 14.6 and 14.2 million by his table 13; the split into our six groups is ours
+men.farm	4650	thousand	OVERY	medium	
+men.base	1490	thousand	OVERY	medium	Mining 0.59, iron 0.35, chemicals 0.59, power 0.23 million with women
+men.arms	3100	thousand	OVERY	medium	Metals, machines, electrical, metalware 2.94 and metal crafts 0.88 million, less call-ups
+men.build	1980	thousand	OVERY	medium	
+men.transport	1930	thousand	OVERY	medium	
+men.civil	7300	thousand	OVERY	medium	Consumer industries, crafts, trade, offices, service
+women.farm	5900	thousand	OVERY	medium	
+women.base	110	thousand	OVERY	medium	
+women.arms	620	thousand	OVERY	medium	
+women.build	20	thousand	OVERY	medium	
+women.transport	120	thousand	OVERY	medium	
+women.civil	7600	thousand	OVERY	medium	
+foreign.farm	460		HERBERT	medium	Thousandths of the foreign workers and prisoners who worked there: 46 per cent in farming in 1944
+foreign.base	160		ours	low	Split of the rest is ours
+foreign.arms	250		ours	low	
+foreign.build	70		ours	low	
+foreign.transport	40		ours	low	
+foreign.civil	20		ours	low	
+service.army	3737	thousand	WP_WEHR	medium	1939
+service.air	677	thousand	GSWW_S	medium	After mobilisation; WP_WEHR has 400,000
+service.navy	122	thousand	GSWW_S	medium	After mobilisation; WP_WEHR has 50,000
+# Rules. Everything below without a source is ours, fitted so that the years 1939 to 1941 come out
+rm_per_worker	330		ours	low	Reichsmark of work a worker in the metal industries turns out in a month at 1939 productivity
+shell_price	3300		ours	low	Thousandths of a mark a kilogram when a round takes 3.4 times its weight in steel, and less as that falls (curves.tsv): puts ammunition at about a third of all armaments in mid-1940, as in SALAVRAKOS (36 per cent in July 1940)
+powder_per_shell	260		USSBS_PE	low	Thousandths of the weight. Capacity against output: 87 kt of powder, explosives and extenders for 279 kt a month in 1944
+copper_home	8.4	kt	SCHERNER	high	A month: 6.4 scrap and 2.0 mines (23.5 kt in 1939)
+copper_civil	7.5	kt	ours	low	When civilian goods get a quarter of the steel. The allotment at the start of the war was 22 kt for everything (SCHERNER)
+rubber_civil	2.0	kt	ours	low	
+ore_per_steel	620		LONG_STEEL	high	Iron content of ore used per tonne of steel: supply less change of stock, 1940 to 1943, gives 0.60 to 0.64
+ore_flow	900	kt	ours	low	A month: what comes in can be used at once
+steel_buffer_days	35		ours	low	A branch keeps no more steel than this many days of its allotment
+export_steel	120	kt	ours	low	A month: below this, deliveries that must be paid for in goods fall off
+synthetic_liquid	860		USSBS_OIL	high	Aviation spirit, petrol and diesel in the output of the synthetic plants, 1940 to 1943
+refinery_avgas	12		USSBS_OIL	high	Table 6, 1940
+refinery_petrol	215		USSBS_OIL	high	
+refinery_diesel	115		USSBS_OIL	high	
+refinery_fueloil	250		USSBS_OIL	high	
+# Coal, tonnes a month unless noted
+mines_own_coal	125		USSBS_EFF	high	Thousandths of output used at the mines
+coal_railway	2400	kt	USSBS_EFF	high	24 to 35 Mt a year for transport
+coal_power	7300	kt	USSBS_EFF	medium	Utilities and industry other than steel and oil
+coal_homes	4600	kt	USSBS_EFF	high	53 to 68 Mt a year
+coal_export	2300	kt	USSBS_EFF	high	Italy, the north and others
+coal_per_steel	1700		ours	low	Thousandths: tonnes of coal, coke included, per tonne of steel
+coal_per_oil	4500		USSBS_OIL	high	4 to 5 tonnes of hard coal per tonne
+miners_per_mt	26500		OVERY	medium	0.59 million miners for 22.3 Mt a month
+steelmen_per_mt	177000		OVERY	medium	0.35 million for 1.98 Mt
+chemists	620000		OVERY	medium	Chemicals and power: 0.82 million in 1939 with the next line
+chemists_more	90000		ours	low	More for each doubling of synthetic oil or powder
+# Railway, thousands of wagon loads a month
+wagons	637255		SJB41	high	Goods wagons of the Reichsbahn at the end of 1939
+locomotives	24674		SJB41	high	End of 1939
+wagon_turn	5000		SJB41	high	Thousandths of a day between loadings: 46.1 million wagons placed in 1939
+loads_per_locomotive	5250		ours	low	Thousandths a day
+loads_army	330000		ours	low	Garrisons, building works, travel
+loads_industry	930000		ours	low	
+loads_food	1030000		ours	low	Food, farm supplies and everything for civilians
+coal_by_rail	560		ours	low	Thousandths of the coal mined
+front_turn	3600		ours	low	Thousandths: a wagon sent to the front is away this many times longer
+transport_workers	2050	thousand	OVERY	medium	
+wagon_wear	1500		ours	low	Millionths a month
+locomotive_wear	2000		ours	low	Millionths a month
+rail_metres_per_1000	500		ours	low	Metres of track relaid a day by a thousand men
+region_recovery	80		ours	low	Thousandths a month: how fast works come back in a region just taken, or returned to
+bomb_repair	12		ours	low	Thousandths of the damage made good each day
+# Building
+steel_per_builder	190		ours	low	Kilograms a month one man can put up
+upkeep_steel	150	kt	ours	low	A month: repairs, barracks, fortifications, shelters. Below this the works run down
+cost_mines	900		ours	low	Thousandths: kilograms of steel for a kilogram a month of new capacity
+cost_oremines	2500		ours	low	
+cost_steelworks	7000		ours	low	
+cost_synthetic	11000		USSBS_OIL	medium	4.38 Mt of steel went to oil projects between July 1937 and April 1944; 0.6 t per tonne a year was the plan
+cost_refinery	3000		ours	low	
+cost_buna	45000		ours	low	
+cost_smelters	18000		ours	low	
+cost_powder	9000		ours	low	
+cost_floor	3300		ours	low	Kilograms of steel for floor worth 1,000 Reichsmark of work a month, machine tools included
+lead_mines	12		ours	low	Months
+lead_oremines	10		ours	low	
+lead_steelworks	18		ours	low	
+lead_synthetic	18		USSBS_OIL	medium	Plants begun in 1938 were working in 1940; most were months late
+lead_refinery	9		ours	low	
+lead_buna	15		ours	low	
+lead_smelters	12		ours	low	
+lead_powder	10		ours	low	
+lead_floor	9		ours	low	
+# Moving factory floor from one kind of work to another
+floor_move_most	90		ours	low	Thousandths of a branch that can be given up in a month
+floor_move_kept	880		ours	low	Thousandths that are of use in the new work
+floor_move_months	4		ours	low	
+retool_months	2		ours	low	A new model in the same shop
+ships_under_construction	420		ours	low	Thousandths of the starting yards' output already on the slips
+# People
+comfort_floor	760		ours	low	Below this level of civilian life work slackens
+new_men	14000		OVERY	medium	A month: boys who start work less men who retire or die; German men at work and under arms together rose from 25.9 to 26.7 million, 1939 to 1943
+farm_exempt	560		ours	low	Thousandths of farm men not called up
+farm_workers	11104	thousand	OVERY	high	May 1939
+training_months	3		ours	low	
+trained_reserve	260000		ours	low	
+recruits_in_training	420000		ours	low	
+comb_to_base	250		ours	low	Thousandths of the men combed out who go to mines and chemical works
+wounded_return	700		ours	low	Thousandths, after four months
+wounded_discharged	87		SJB60	high	455,000 discharged unfit out of 5.24 million wounded
+civil_workers	16300	thousand	ours	low	Trades that serve civilians when life is normal
+civil_goods_1939	430000		ours	low	Thousand Reichsmark a month that civilians would buy; the rest of that branch works for the forces and industry
+cohort_fit	395		ours	low	Thousandths of births who are men, alive and fit, with Austrians and Sudeten Germans added
+grain_need	2450	kt	ours	low	A month: bread and fodder, in one measure
+harvest	31000	kt	ours	low	A normal year with all hands
+nitrogen_to_powder	90		ours	low	Thousandths of the harvest lost for want of fertiliser at the powder output of 1939
+# Fuel wanted at home, a month
+petrol_home_army	22	kt	ours	low	
+diesel_home_army	8	kt	ours	low	
+petrol_air_force	14	kt	ours	low	
+avgas_training	13	kt	ours	low	Schools and home defence
+fueloil_navy	52	kt	SALAVRAKOS	low	The navy put its need at 90 kt in November 1941; it rarely had that
+diesel_navy	9	kt	ours	low	
+petrol_civil	200	kt	USSBS_OIL	high	2,400 kt a year before the war
+diesel_civil	125	kt	USSBS_OIL	high	1,500 kt a year before the war
+fueloil_civil	10	kt	ours	low	
+avgas_per_sortie	1100		ours	low	Kilograms
+sorties_per_plane	500		ours	low	Thousandths a day
+# What the squadrons are to hold when the economy is run alone
+squadrons_fighters	1180		ours	low	With the next four about the 2,950 aircraft authorised in September 1939 (MURRAY, table XXI)
+squadrons_heavy_fighters	400		ours	low	
+squadrons_bombers	1300		ours	low	
+squadrons_dive_bombers	400		ours	low	
+squadrons_transports	500		ours	low	

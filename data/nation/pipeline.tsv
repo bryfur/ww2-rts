@@ -1,0 +1,23 @@
+# Plants already being built when the war began, and paid for: capacity added a month, with the month it starts to work.
+plant	month	value	unit	source	confidence	note
+synthetic	1939-12	10	kt	USSBS_OIL	high	1,854 kt a year in May 1940 against 1,467 in September 1939
+synthetic	1940-03	11	kt	USSBS_OIL	high	
+synthetic	1940-05	11	kt	USSBS_OIL	high	
+synthetic	1940-07	14	kt	USSBS_OIL	medium	
+synthetic	1940-09	18	kt	USSBS_OIL	medium	Zeitz, Boehlen, delayed 11 to 16 months
+synthetic	1940-12	18	kt	USSBS_OIL	medium	Plants begun before the war were to reach 3,729 kt a year; many were late
+synthetic	1941-05	18	kt	USSBS_OIL	medium	
+refinery	1940-04	8	kt	USSBS_OIL	medium	
+refinery	1940-10	8	kt	USSBS_OIL	medium	
+buna	1940-01	0.6	kt	USSBS_EFF	medium	40 kt in 1940
+buna	1940-06	0.9	kt	USSBS_EFF	medium	
+buna	1940-11	1.0	kt	USSBS_EFF	medium	Hüls
+buna	1941-02	1.0	kt	USSBS_EFF	medium	
+smelters	1940-05	2.5	kt	WW2W	low	265 kt in 1940
+smelters	1940-12	3.0	kt	WW2W	low	316 kt in 1941
+powder	1939-12	3	kt	USSBS_PE	medium	36 kt a month in 1940
+powder	1940-03	4	kt	USSBS_PE	medium	
+powder	1940-06	4	kt	USSBS_PE	medium	
+mines	1940-04	400	kt	ours	low	
+steelworks	1940-06	25	kt	ours	low	Linz and Salzgitter
+oremines	1940-04	35	kt	LONG_STEEL	medium	Salzgitter; the old Reich rose from 3.9 to 5.0 Mt

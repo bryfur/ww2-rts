@@ -1,0 +1,52 @@
+# Models that can be built. price_rm: Reichsmark; steel, aluminium and rubber in kilograms per piece, waste included; copper follows steel (curves.tsv).
+# build_months: from laying down to delivery. learn: pieces after which the extra work of a new model has halved. stock, fielded: pieces on 1 September 1939.
+# Only the Panzer IV's metals are sourced; the others are ours, scaled by weight.
+id	name	kind	shop	from	price_rm	steel_kg	aluminium_kg	rubber_kg	build_months	learn	stock	fielded	source	note
+k98k	Karabiner 98k	rifle	guns	1935-01	70	9	0	0	0	0	150000	1700000	PW_PRICES	Price sourced; stock ours
+mg34	MG 34	mg	guns	1936-01	400	45	0	0	0	0	4000	62000	PW_PRICES	Price with tripod sourced; stock ours
+mg42	MG 42	mg	guns	1942-01	250	30	0	0	0	0	0	0	PW_PRICES	Price sourced
+gw34	8 cm and 5 cm mortars	mortar	guns	1935-01	620	90	0	0	0	0	800	11800	PW_PRICES	Prices 800 and 400 averaged; stock ours
+leig18	7.5 cm le.IG 18	infantry_gun	guns	1932-01	7500	900	0	20	0	0	120	2450	ours	Price and stock ours; the heavy 15 cm gun is counted in
+pak36	3.7 cm Pak 35/36	at_gun	guns	1935-01	5730	900	0	30	0	0	900	8220	WP_PAK36	9,120 at the start of the war; price PW_PRICES
+pak38	5 cm Pak 38	at_gun	guns	1940-04	10600	1900	0	40	0	300	0	0	PW_PRICES	Price sourced
+pak40	7.5 cm Pak 40	at_gun	guns	1942-02	12000	2900	0	50	0	300	0	0	PW_PRICES	Price sourced
+pak43	8.8 cm Pak 43	at_gun	guns	1943-02	26000	7500	0	90	0	300	0	0	PW_PRICES	Price sourced
+lefh18	10.5 cm le.FH 18	field_gun	guns	1935-01	16400	4300	0	40	0	0	250	3800	SALAVRAKOS	Price sourced; stock ours
+sfh18	15 cm s.FH 18	heavy_howitzer	guns	1934-01	40000	12500	0	60	0	0	120	1450	ours	Price ours; stock ours
+heavy	10 cm to 42 cm guns	siege_gun	guns	1934-01	90000	26000	0	100	0	0	60	760	ours	A mixture; 10 cm K 18 cost 37,500 and 15 cm K 18 108,000 (SALAVRAKOS)
+flak38	2 cm and 3.7 cm Flak	flak_light	guns	1938-01	7000	1200	0	20	0	0	400	7600	ours	Price and stock ours
+flak36	8.8 cm and 10.5 cm Flak	flak_heavy	guns	1936-01	36000	13000	0	150	0	0	100	2500	ours	Price and stock ours
+pz1	Panzer I	light_tank	tanks	1934-01	38000	8800	0	60	0	0	0	1445	AXISAFV	1,445 on 1 September 1939; out of production
+pz2	Panzer II	light_tank	tanks	1936-01	52640	14500	0	90	0	0	0	1223	WP_AFV	Built before the war; price PW_PRICES
+pz35t	Panzer 35(t)	medium_tank	tanks	1935-01	60000	16000	0	100	0	0	0	170	LONG_AFV	244 were taken from Czechoslovakia; how many were in service is ours: 143 in April 1940 (PW_INV). Out of production
+pz38t	Panzer 38(t)	medium_tank	tanks	1939-05	62000	16500	0	100	0	0	0	78	WP_AFV	Price ours
+pz3	Panzer III (3.7 cm)	medium_tank	tanks	1938-01	96163	33500	200	110	0	0	0	98	WP_AFV	Price PW_PRICES; metals scaled by weight from the Panzer IV
+pz3h	Panzer III (5 cm)	medium_tank	tanks	1940-07	99000	34500	200	115	0	120	0	0	PW_INV	First with the army in July 1940
+pz3l	Panzer III (long 5 cm)	medium_tank	tanks	1941-12	103163	35500	210	115	0	200	0	0	LONG_AFV	40 built in 1941
+pz4	Panzer IV (short)	support_tank	tanks	1938-01	103462	39000	238	116	0	0	0	211	SALAVRAKOS	Metals: 39 t of steel, 238 kg aluminium, 116 kg rubber; stock WP_AFV
+pz4l	Panzer IV (long 7.5 cm)	support_tank	tanks	1942-03	115962	41000	238	116	0	200	0	0	PW_PRICES	Price sourced
+panther	Panther	medium_tank	tanks	1943-01	130000	70000	300	60	0	500	0	0	PW_PRICES	117,100 without weapons, optics and radio; gun 12,000
+tiger	Tiger	heavy_tank	tanks	1942-07	300000	88000	400	200	0	200	0	0	SALAVRAKOS	Price fully armed
+tiger2	Tiger II	heavy_tank	tanks	1944-01	321500	105000	400	80	0	150	0	0	PW_PRICES	Price sourced
+stug3	Sturmgeschütz III (short)	assault_gun	tanks	1940-01	91000	31000	200	110	0	80	0	0	SPIELBERGER	First accepted January 1940; 82,500 without gun
+stug40	Sturmgeschütz (long 7.5 cm)	assault_gun	tanks	1942-03	96000	34000	200	100	0	150	0	0	SPIELBERGER	First accepted March 1942
+marder	Self-propelled guns	tank_hunter	tanks	1942-02	65000	17000	50	80	0	100	0	0	PW_PRICES	53,000 without weapons for a gun on the 38(t)
+jpz38	Jagdpanzer 38(t)	tank_hunter	tanks	1944-04	72000	24000	50	60	0	200	0	0	ours	Price ours; date USSBS_TANK
+sdkfz251	Half-tracks and armoured cars	carrier	tanks	1938-01	26000	12500	0	220	0	0	0	1250	PW_PRICES	Sd.Kfz. 251 22,560, 8-wheeled car 52,980; 806 light and 327 heavy cars in March 1940 (PW_INV)
+sdkfz7	Tractors	tractor	trucks	1938-01	30000	11500	0	400	0	0	300	5600	PW_PRICES	Sd.Kfz. 10 to 9: 15,000 to 60,000; stock ours
+opel	Lorries, cars and motorcycles	truck	trucks	1937-01	9500	5200	0	170	0	0	6000	124000	USSBS_MV	Lorries are counted; the price carries the cars and motorcycles built beside them (820 million marks for 63,296 lorries in 1940). Stock: army lorries on mobilisation, PW_ARMY
+bf109	Bf 109	fighter	planes	1937-01	85970	2600	3300	60	0	0	60	1060	SALAVRAKOS	Price with engine sourced; metals ours
+fw190	Fw 190	fighter	planes	1941-06	125000	4000	4600	80	0	300	0	0	ours	Price ours
+me262	Me 262	fighter	planes	1944-05	150000	6000	4000	120	0	200	0	0	ours	Price ours
+bf110	Bf 110	heavy_fighter	planes	1938-01	190000	4800	7600	120	0	0	10	360	ours	Price ours
+he111	He 111	bomber	planes	1937-01	265650	6500	11500	240	0	0	40	780	SALAVRAKOS	Price with engine sourced
+do17	Do 17 and Do 217	bomber	planes	1937-01	250000	6000	10500	220	0	0	20	480	ours	Price ours
+ju88	Ju 88	bomber	planes	1939-04	290000	7000	11500	240	0	300	0	20	SALAVRAKOS	306,950 in 1941; hours a machine fell from 100,000 in October 1939 to 15,317 in August 1941 (BSS)
+ju87	Ju 87	dive_bomber	planes	1937-01	131175	3600	4700	90	0	0	30	370	SALAVRAKOS	Price with engine sourced
+ju52	Ju 52	transport_plane	planes	1935-01	163000	4200	7000	150	0	0	20	530	SALAVRAKOS	Price with engine sourced
+trainer	Trainers and others	other_plane	planes	1935-01	52000	1500	1800	40	0	0	1000	2500	ours	A mixture: everything not listed above; stock ours
+uboat	U-boat	submarine	ships	1935-06	3600000	1050000	8000	2500	10	0	0	57	ours	Price ours: a type VII, with smaller boats mixed in. Stock SALAVRAKOS
+destroyer	Warships	warship	ships	1937-01	13000000	3200000	30000	6000	13	0	0	22	SALAVRAKOS	A destroyer; other ships, barges and repairs are counted as fractions of one
+loco	Locomotive	locomotive	rail	1938-01	170000	130000	0	0	0	0	0	0	ours	Price ours
+wagon	Goods wagon	wagon	rail	1938-01	6000	9500	0	0	0	0	0	0	ours	Price ours
+civil	Goods for civilians	civil_goods	civil	1930-01	1000	420	3	0	0	0	0	0	ours	One piece is a thousand marks of goods

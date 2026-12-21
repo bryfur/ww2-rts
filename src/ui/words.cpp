@@ -1,0 +1,84 @@
+#include "words.hpp"
+
+namespace ui {
+std::string capital(std::string s) {
+    if (!s.empty() && s[0] >= 'a' && s[0] <= 'z') s[0] = char(s[0] - 32);
+    return s;
+}
+std::string shortName(std::string s) {
+    for (auto [a, b] : {std::pair{"Panzer", "Pz"}, {"Battalion", "Bn"}, {"Reconnaissance", "Recon"}, {"Engineer", "Eng"}, {"Artillery", "Art"}})
+        if (size_t i = s.find(a); i != std::string::npos) s.replace(i, std::string_view(a).size(), b);
+    return s;
+}
+std::string article(const std::string& s) { return (std::string("aeiou").find(s[0]) != std::string::npos ? "an " : "a ") + s; }
+void Words::init(const map::World& world, const app::Game& g) {
+    places.clear();
+    for (auto& p : world.places)
+        if (p.x > g.scene.x - 5000 && p.y > g.scene.y - 5000 && p.x < g.scene.x + 30000 && p.y < g.scene.y + 30000) places.push_back({p.name, p.x, p.y});
+}
+std::string Words::near(double x, double y) const {
+    const Place* best = nullptr;
+    double d = 1e12;
+    for (auto& p : places) if (double e = std::hypot(p.x - x, p.y - y); e < d) d = e, best = &p;
+    if (!best) return "the field";
+    if (d < 450) return best->name;
+    static const char* way[] = {"E", "NE", "N", "NW", "W", "SW", "S", "SE"};
+    int k = int(std::lround(std::atan2(y - best->y, x - best->x) / 0.785398)) & 7;
+    return d < 950 ? say("%d m %s of %s", int(std::lround(d / 100)) * 100, way[k], best->name.c_str()) : say("%.1f km %s of %s", d / 1000, way[k], best->name.c_str());
+}
+std::string Words::at(double x, double y) const { auto s = near(x, y); return s[0] <= '9' ? s : "at " + s; }
+std::string Words::goal(const app::Game& g, int32_t x, int32_t y) const { auto s = near(g, x, y); return s[0] <= '9' ? "a point " + s : s; }
+const char* state(const sim::Company& c) {
+    switch (c.state) {
+    case sim::State::Gone: return "lost";
+    case sim::State::Routed: return "running";
+    case sim::State::Withdrawing: return "falling back";
+    case sim::State::Stalled: return "pinned";
+    default: break;
+    }
+    if (c.fired) return c.moving ? "attacking" : "firing";
+    if (c.moving) return c.order == sim::Order::Assault ? "attacking" : c.order == sim::Order::FallBack ? "falling back" : "marching";
+    return c.wait > 0 && !c.path.empty() ? "ordered" : c.dug > 300 ? "dug in" : "waiting";
+}
+std::string Words::doing(const app::Game& g, const sim::Company& c) const {
+    using namespace sim;
+    const std::string here = at(g, c.x / 10, c.y / 10), there = goal(g, c.goalX / 10, c.goalY / 10);
+    std::string s;
+    if (c.state == State::Gone) return "Lost as a fighting unit " + here + ".";
+    if (c.state == State::Routed) return "Broken and running " + here + ".";
+    if (c.state == State::Withdrawing) return c.path.empty() ? "Pulling itself together " + here + "." : "Falling back to " + there + ".";
+    if (c.state == State::Stalled) s = "Pinned down " + here + ".";
+    else if (c.path.empty()) s = (c.dug > 300 ? "Dug in " : "In position ") + here + ".";
+    else if (c.wait > 0) s = (c.order == Order::Assault ? "Attacks " : c.order == Order::FallBack ? "Falls back to " : "Moves to ") + there + " at " + clock(g.now()->tick + c.wait) + ".";
+    else s = (c.order == Order::Assault ? "Attacking " : c.order == Order::FallBack ? "Falling back to " : "On the way to ") + there + say(", %.1f km to go.", std::hypot(c.goalX - c.x, c.goalY - c.y) / 10000);
+    if (c.fired && c.target >= 0) {
+        auto& e = g.now()->companies[size_t(c.target)];
+        s += e.seen >= 600 ? say(" Firing on %s at %d m.", article(types[e.type].name).c_str(), int(std::lround(std::hypot(e.x - c.x, e.y - c.y) / 500)) * 50) : " Firing.";
+    }
+    return s;
+}
+std::string Words::doing(const app::Game& g, const sim::Battalion& b) const {
+    using namespace sim;
+    const Battle& w = *g.now();
+    if (b.task < 0 || b.task >= int(b.plan.size())) {
+        int32_t x = 0, y = 0, n = 0;
+        for (int i : b.companies) if (auto& c = w.companies[size_t(i)]; !c.gone()) x += c.x / 10, y += c.y / 10, ++n;
+        return n ? "Waiting " + at(g, x / n, y / n) + "." : "Lost.";
+    }
+    const Task& t = b.plan[size_t(b.task)];
+    const std::string there = goal(g, t.x, t.y), here = at(g, t.x, t.y);
+    if (t.mission == Mission::Hold) return "Holding the line " + here + ".";
+    if (t.mission == Mission::Reserve) return "In reserve " + here + ".";
+    if (t.mission == Mission::Support) return "Guns " + here + ".";
+    switch (b.phase) {
+    case Forming: return "Forming up " + at(g, t.fromX, t.fromY) + " to attack " + there + (w.tick < t.start ? " at " + clock(t.start) + "." : ".");
+    case Attacking: return "Attacking " + there + ".";
+    case PullingBack: return "Thrown back from " + there + ".";
+    case Gathering: return "Gathering " + at(g, t.fromX, t.fromY) + ".";
+    default: break;
+    }
+    int in = 0;
+    for (int i : b.companies) if (auto& c = w.companies[size_t(i)]; !c.gone() && std::abs(c.x / 10 - t.x) < 700 && std::abs(c.y / 10 - t.y) < 700) ++in;
+    return in >= 2 ? "On its objective, " + near(g, t.x, t.y) + "." : "Waiting.";
+}
+}  // namespace ui

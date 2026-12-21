@@ -67,6 +67,8 @@ struct Task {                                                   // one line of a
     int32_t fromX, fromY;                                       // where an attack forms up
     int width;                                                  // metres
     int end;                                                    // give up after this tick
+    bool go = false;                                            // march there, even if it is a reserve or the first line
+    bool operator==(const Task&) const = default;
 };
 struct Trigger { int32_t x, y; int reach; Task then; bool used = false; };     // enemy this close to a point: do that
 
@@ -81,6 +83,8 @@ struct Battalion {                                              // or a regiment
     // How the current task goes
     int task = -1, phase = 0, since = 0, tries = 0;
     int32_t faceX = 0, faceY = 0;                               // towards the enemy
+    std::vector<Task> coming;                                   // a new plan on its way down, and when it gets here
+    int arrives = -1;
 };
 
 // ---- A company ------------------------------------------------------------------------------------------------
@@ -106,11 +110,12 @@ struct Company {
     bool moving = false, fired = false;
     int target = -1;                                            // whom it shot at last, for drawing
     int lost = 0;                                               // men lost in the last minute
+    bool held = false;                                          // under direct orders: its headquarters leaves it alone
     int vehiclesRunning() const { return running[0] + running[1] + running[2]; }
     bool gone() const { return state == State::Gone; }
 };
 
-struct Event { int tick; std::string text; };
+struct Event { int tick; std::string text; int battalion = -1, company = -1; };       // whom it is about
 
 class Battle {
 public:
@@ -128,6 +133,7 @@ public:
     void step();
     uint64_t hash() const;                                      // of everything that matters
     void order(int company, Order o, int32_t xMetres, int32_t yMetres, int delay);
+    void replan(int battalion, std::vector<Task> plan, int delay);      // a whole new plan; what has not changed goes on
     float light() const;                                        // 0 night .. 1 day
 
 private:
@@ -138,8 +144,9 @@ private:
     void move();
     void command();
     void run(Battalion& b, int index);
+    void receive(Battalion& b);
     void train(Company& c);
-    void say(std::string text) { events.push_back({tick, std::move(text)}); }
+    void say(std::string text, int battalion = -1, int company = -1) { events.push_back({tick, std::move(text), battalion, company}); }
     void place(Battalion& b, int32_t x, int32_t y, int width, Order o, int delay, bool twoUp);
     bool effective(const Company& c) const;
     bool contested(const Company& c, int32_t x, int32_t y) const;

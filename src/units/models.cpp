@@ -541,6 +541,7 @@ struct Builder {
             const float l = kind == 1 ? 2.0f : 1.7f;
             box(-l, l, -0.14f, 0.14f, 0.18f + up, 0.36f + up, c, true);
             if (!towed) box(-0.14f, 0.14f, -1.6f, 1.6f, 0.14f, 0.32f, c, true);
+            for (float x : {-l + 0.3f, l - 0.3f}) tube({x, -0.75f, 0.38f}, {x, 0.75f, 0.38f}, 0.05f, 0.05f, 4, c);
             for (float x : {-l + 0.3f, l - 0.3f}) for (float s : {-1.0f, 1.0f}) wheel(x, s * 0.75f, 0.38f, 0.38f, 0.16f, near ? 9 : 6, rubber, c);
             if (towed) tube({-l, 0, 0.55f}, {-l - 1.3f, 0, 0.5f}, 0.05f, 0.04f, 4, c);
         }

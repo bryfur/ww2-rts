@@ -144,6 +144,7 @@ private:
     void move();
     void command();
     void run(Battalion& b, int index);
+    void lead(Battalion& b, int index);                         // run() with what the player has changed: player.cpp
     void receive(Battalion& b);
     void train(Company& c);
     void say(std::string text, int battalion = -1, int company = -1) { events.push_back({tick, std::move(text), battalion, company}); }

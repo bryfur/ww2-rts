@@ -24,7 +24,8 @@ private:
     bool up(float x, float y, int button, int clicks, app::View&, app::Game&);
     bool key(int scancode, int key, app::View&, app::Game&);
     const Hot* hot(float x, float y) const;
-    int unitAt(app::View&, const app::Game&, float x, float y) const;
+    std::vector<int> unitsAt(app::View&, const app::Game&, float x, float y) const;        // one, or all that share a counter
+    static bool marked(const app::Game&, int company);        // shown by a counter now
     Spot where(const app::Game&, int company) const;           // now, between two ticks
     bool visible(const app::Game&, const sim::Company&) const;
     std::vector<int> able(const app::Game&) const;             // of those selected, the ones that can take an order

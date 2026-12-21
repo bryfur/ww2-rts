@@ -70,6 +70,7 @@ std::string Words::doing(const app::Game& g, const sim::Battalion& b) const {
     if (t.mission == Mission::Hold) return "Holding the line " + here + ".";
     if (t.mission == Mission::Reserve) return "In reserve " + here + ".";
     if (t.mission == Mission::Support) return "Guns " + here + ".";
+    if (t.mission != Mission::Attack) return "On its way, " + near(g, t.x, t.y) + ".";
     switch (b.phase) {
     case Forming: return "Forming up " + at(g, t.fromX, t.fromY) + " to attack " + there + (w.tick < t.start ? " at " + clock(t.start) + "." : ".");
     case Attacking: return "Attacking " + there + ".";

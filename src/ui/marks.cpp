@@ -136,8 +136,8 @@ void Ui::drawSelection(Paint& p, app::Game& g) {
         double r = std::max(125.0, 21 * s * p.metresPerPixel());
         p.stroke(p.ring(where(g, i), r, r), w * s, w * s, {c, alpha(kHalo, 0.85f), 1.5f * s, 0, false});
     };
-    for (int i : g.selected) circle(i, kBlue, 2.4f);
-    if (g.hovered >= 0 && std::find(g.selected.begin(), g.selected.end(), g.hovered) == g.selected.end())
+    for (int i : g.selected) if (!marked(g, i)) circle(i, kBlue, 2.4f);         // a counter shows it itself
+    if (g.hovered >= 0 && !marked(g, g.hovered) && std::find(g.selected.begin(), g.selected.end(), g.hovered) == g.selected.end())
         circle(g.hovered, g.now()->companies[size_t(g.hovered)].side == g.player ? alpha(kBlue, 0.6f) : alpha(kRed, 0.8f), 1.6f);
     // Where they would go, while an order waits for its place.
     if ((tool_ == Tool::Move || tool_ == Tool::Attack) && inside_ && !hot(mx_, my_)) {

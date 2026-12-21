@@ -7,7 +7,7 @@ namespace ui {
 using namespace sim;
 constexpr double kSpeeds[] = {1 / 60.0, 1 / 6.0, 1, 12, 144, 288};
 static const char* const kSpeedNames[] = {"Watch", "Tactical", "Battle", "Campaign", "Fast", "Quiet"};
-static const char* const kMissions[] = {"Hold", "Attack", "Reserve", "Support"};
+static const char* const kMissions[] = {"Hold", "Attack", "Reserve", "Support", "Scout", "Withdraw"};
 constexpr float kWide = 280, kEdge = 12;
 
 static bool vehicles(const Company& c) { return types[c.type].vehicles[0].vehicle >= 0; }
@@ -331,7 +331,7 @@ void Ui::planSheet(Paint& p, app::Game& g) {
         else if (!past && over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
         const uint32_t ink = past ? alpha(kFaint, 0.8f) : now ? kBlue : kInk;
         p.type(x, y + 15 * s, clock(k.start), 13, ink);
-        std::string what = std::string(kMissions[int(k.mission)]) + "  " + words_.near(g, k.x, k.y);
+        std::string what = std::string(kMissions[std::min<size_t>(size_t(k.mission), 5)]) + "  " + words_.near(g, k.x, k.y);
         const float room = r - x - 46 * s;                      // cut to one line
         while (what.size() > 4 && p.t.width(what, {13 * s, 0, 0, 0.012f, Text::Sign}) > room) { do what.pop_back(); while ((what.back() & 0xc0) == 0x80); }
         p.sign(x + 46 * s, y + 15 * s, what, 13, ink);
@@ -397,7 +397,7 @@ void Ui::tag(Paint& p, app::Game& g) {
     std::string a, b;
     uint32_t ink = kInk;
     if (p.v.time - refusedAt_ < 1.8 && !refusal_.empty()) a = refusal_, ink = kRed;
-    else if (g.hovered >= 0) {
+    else if (g.hovered >= 0 && !marked(g, g.hovered)) {
         const Company& c = g.now()->companies[size_t(g.hovered)];
         if (c.side == g.player) a = c.name, b = state(c);
         else if (c.seen >= 600) a = capital(types[c.type].name), b = state(c), ink = kRed;

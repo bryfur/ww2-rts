@@ -143,38 +143,8 @@ void Battle::train(Company& c) {
     }
 }
 
-// A new plan reaches the battalion. If it changes what the battalion is doing now, the companies stop and wait for it.
-void Battle::replan(int battalion, std::vector<Task> plan, int delay) {
-    Battalion& b = battalions[size_t(battalion)];
-    b.coming = std::move(plan), b.arrives = tick + delay;
-}
-void Battle::receive(Battalion& b) {
-    int same = 0;
-    for (; same < int(std::min(b.plan.size(), b.coming.size())); ++same) {
-        Task was = b.plan[size_t(same)];
-        if (same == b.task) was.end = b.coming[size_t(same)].end;       // more or less time does not stop an attack
-        if (!(was == b.coming[size_t(same)])) break;
-    }
-    b.plan = std::move(b.coming), b.coming.clear(), b.arrives = -1;
-    if (same > b.task) return;
-    b.task = same - 1, b.phase = Holding, b.since = tick;
-    for (int i : b.companies) {
-        Company& c = companies[size_t(i)];
-        if (!c.held && effective(c) && !c.path.empty()) order(i, Order::Hold, c.x / 10, c.y / 10, 0);
-    }
-}
-
 void Battle::command() {
-    for (size_t i = 0; i < battalions.size(); ++i) {
-        Battalion& b = battalions[i];
-        if (b.arrives >= 0 && tick >= b.arrives) receive(b);
-        // It plans with the companies it commands. Those under direct orders do as they are told, then dig in there.
-        std::vector<int> all = b.companies;
-        std::erase_if(b.companies, [&](int c) { return companies[size_t(c)].held; });
-        run(b, int(i));
-        b.companies = std::move(all);
-    }
-    for (Company& c : companies) if (c.held && c.state == State::Ready && c.path.empty()) c.order = Order::Hold;
+    for (size_t i = 0; i < battalions.size(); ++i) lead(battalions[i], int(i));
     for (Company& c : companies) if (types[c.type].branch == Branch::Train) train(c);
 }
 }  // namespace sim

@@ -39,8 +39,14 @@ Spot Ui::where(const app::Game& g, int i) const {
 bool Ui::visible(const app::Game& g, const Company& c) const { return !c.gone() && (c.side == g.player || c.seen >= 300); }
 
 // A company is a counter from high up and 240 m of men from close by: near enough to either will do.
-int Ui::unitAt(app::View& v, const app::Game& g, float x, float y) const {
-    if (!g.now()) return -1;
+bool Ui::marked(const app::Game& g, int i) { return std::any_of(g.marks.begin(), g.marks.end(), [&](auto& m) { return m.company == i; }); }
+std::vector<int> Ui::unitsAt(app::View& v, const app::Game& g, float x, float y) const {
+    std::vector<int> out;
+    for (auto m = g.marks.rbegin(); m != g.marks.rend(); ++m) {
+        if (!Rect{m->x0, m->y0, m->x1, m->y1}.has(x, y)) continue;
+        for (auto& o : g.marks) if (o.x0 == m->x0 && o.y0 == m->y0 && o.x1 == m->x1 && o.y1 == m->y1) out.push_back(o.company);
+        return out;
+    }
     double gx = 0, gy = 0;
     bool ground = v.camera.dist < 40000 && v.pick(x, y, gx, gy);
     int best = -1;
@@ -55,7 +61,8 @@ int Ui::unitAt(app::View& v, const app::Game& g, float x, float y) const {
         if (ground) d = std::min(d, std::hypot(p.x - gx, p.y - gy) / 140);
         if (d < nearest) nearest = d, best = int(i);
     }
-    return best;
+    if (best >= 0) out.push_back(best);
+    return out;
 }
 
 // ---- Selecting ----------------------------------------------------------------------------------------------------
@@ -288,7 +295,8 @@ void Ui::update(app::View& v, app::Game& g) {
         if (tool_ >= Tool::PlanAttack) tool_ = Tool::None;
     }
     int t;
-    g.hovered = inside_ && !busy() && !hot(mx_, my_) && !gripAt(v, g, mx_, my_, t) ? unitAt(v, g, mx_, my_) : -1;
+    auto under = inside_ && !busy() && !hot(mx_, my_) && !gripAt(v, g, mx_, my_, t) ? unitsAt(v, g, mx_, my_) : std::vector<int>{};
+    g.hovered = under.empty() ? -1 : under[0];
     for (auto& c : g.now()->companies)
         if (c.side == g.player && !c.gone() && c.state != State::Routed && c.x / 10 > scenario::railAt(*g.now(), c.y / 10) + 120) crossed_ = true;
     if (!dayShown_ && g.now()->tick >= scenario::kEnd) dayShown_ = day_ = true, g.paused = true, g.stopAt = 0;
@@ -362,7 +370,8 @@ bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g
         if (moved_) return true;
         if (tool_ != Tool::None) { tool_ = Tool::None; return true; }
         Spot at;
-        int on = unitAt(v, g, x, y);
+        auto under = unitsAt(v, g, x, y);
+        int on = under.empty() ? -1 : under[0];
         bool enemy = on >= 0 && g.now()->companies[size_t(on)].side != g.player;
         if (enemy) at = where(g, on);
         else if (!v.pick(x, y, at.x, at.y)) return true;
@@ -390,10 +399,11 @@ bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g
     boxing_ = false;
     bool add = (mod_ & SDL_KMOD_SHIFT) != 0;
     if (!moved_) {
-        int on = unitAt(v, g, x, y);
+        auto under = unitsAt(v, g, x, y);
+        int on = under.empty() ? -1 : under[0];
         if (on < 0 || g.now()->companies[size_t(on)].side != g.player) { if (!add) g.selected.clear(); }
         else if (clicks >= 2) { if (!add) g.selected.clear(); else std::erase(g.selected, on); selectBattalion(g, g.now()->companies[size_t(on)].battalion, add); }
-        else select(g, {on}, add);
+        else select(g, under, add);
         return true;
     }
     Rect r{std::min(x, pressX_), std::min(y, pressY_), std::max(x, pressX_), std::max(y, pressY_)};
@@ -402,7 +412,9 @@ bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g
         if (g.now()->companies[i].side != g.player) continue;
         Spot p = where(g, int(i));
         float sx, sy;
-        if (v.project(p.x, p.y, v.terrain.groundAt(p.x, p.y), sx, sy) && r.has(sx, sy)) in.push_back(int(i));
+        bool shown = v.project(p.x, p.y, v.terrain.groundAt(p.x, p.y), sx, sy);
+        for (auto& m : g.marks) if (m.company == int(i)) sx = (m.x0 + m.x1) / 2, sy = (m.y0 + m.y1) / 2;        // where the eye sees it
+        if (shown && r.has(sx, sy)) in.push_back(int(i));
     }
     if (add) std::erase_if(in, [&](int i) { return std::find(g.selected.begin(), g.selected.end(), i) != g.selected.end(); });
     select(g, in, add);

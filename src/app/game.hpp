@@ -64,6 +64,8 @@ public:
     scenario::Scene scene;                                      // where the battle's ground lies on the map
     std::vector<int> selected;                                  // companies
     int hovered = -1;
+    struct Mark { int company; float x0, y0, x1, y1; };         // counters as drawn last frame, in pixels, topmost last; for picking.
+    std::vector<Mark> marks;                                    // A battalion's counter gives each of its companies the same box.
 
 private:
     std::unique_ptr<sim::Battle> now_, before_;

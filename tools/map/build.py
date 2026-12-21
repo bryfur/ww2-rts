@@ -9,12 +9,13 @@ Work is done in blocks of 16 x 16 leaf tiles. A finished block is kept, so an in
 import argparse, ctypes, json, math, os, shutil, struct, subprocess, sys, time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 import numpy as np
-from osgeo import gdal, ogr
+from osgeo import gdal, ogr, osr
 from pyproj import CRS, Transformer
 from scipy import ndimage as nd
 
 gdal.UseExceptions()
 ogr.UseExceptions()
+osr.UseExceptions()
 gdal.SetConfigOption("GDAL_CACHEMAX", "256")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -84,6 +85,146 @@ def warp(files, box, n, how, typ, nodata):
     ds = gdal.Warp("", files, format="MEM", dstSRS=WKT, outputBounds=box, width=n, height=n, resampleAlg=how,
                    outputType=typ, dstNodata=nodata, multithread=False, errorThreshold=0)       # exact, or blocks disagree along their edges
     return ds.ReadAsArray()[::-1].copy()          # row 0 is the south edge
+
+
+HIST = 8                                 # the grids of land-use history are this many times coarser than the cover
+
+
+def town_radius(people, per_hectare_least, per_hectare_most):
+    """How far a town of so many people reached, as a circle. Densities are our estimate (people to the hectare)."""
+    d = np.clip(per_hectare_least + 25 * np.log10(np.maximum(people, 1000) / 1000), per_hectare_least, per_hectare_most)
+    return np.maximum(330.0, np.sqrt(people / d * 1e4 / np.pi) * 1.08)
+
+
+def places(hist):
+    """Towns (x, y, reach in 1939) and the middles of all smaller places, in map metres."""
+    global PLACES
+    if PLACES is None:
+        rows = [l.split("\t") for l in open(hist + "/towns39.tsv")][1:]
+        t = np.array([[float(v) for v in l[:3]] for l in rows])
+        v = np.load(hist + "/villages.npy").astype(float)
+        fwd = Transformer.from_crs(4326, PROJ, always_xy=True)
+        tx, ty = fwd.transform(t[:, 0], t[:, 1])
+        vx, vy = fwd.transform(v[:, 0], v[:, 1])
+        PLACES = np.stack([tx, ty, town_radius(t[:, 2], 20.0, 110.0)], 1), np.stack([vx, vy], 1)
+    return PLACES
+
+
+PLACES = None
+
+
+def history(a, c, box, tally):
+    """Take the modern cover back towards 1939: smaller towns, less forest or more by region, undrained peat."""
+    n = c.shape[0]
+    m = n // HIST
+    assert m * HIST == n
+    r = (box[2] - box[0]) / n
+    R = r * HIST
+    h = a.src + "/history/"
+    then, now = (warp([h + f"hilda{y}.tif"], box, m, "near", gdal.GDT_Byte, 99) // 10 for y in (1939, 2019))
+    for g in (then, now):
+        g[(g == 7) | (g == 9)] = 0
+    built = warp(["/vsizip/" + h + "ghs1975.zip/GHS_BUILT_S_E1975_GLOBE_R2023A_54009_100_V1_0.tif"], box, m, "bilinear", gdal.GDT_Float32, -1)
+    built = np.clip(np.nan_to_num(built) / 100, 0, 100).astype(np.uint8)            # m2 built in 100 x 100 m
+    towns, villages = places(a.hist)
+    X, Y = box[0] + (np.arange(m) + 0.5) * R, box[1] + (np.arange(m) + 0.5) * R
+    ratio, core = np.full((m, m), 3.98, np.float32), np.zeros((m, m), np.uint8)
+    sel = towns[(towns[:, 0] > box[0] - 60e3) & (towns[:, 0] < box[2] + 60e3) & (towns[:, 1] > box[1] - 60e3) & (towns[:, 1] < box[3] + 60e3)]
+
+    def window(x, y, reach):
+        i0, i1 = np.searchsorted(X, [x - reach, x + reach])
+        j0, j1 = np.searchsorted(Y, [y - reach, y + reach])
+        return np.s_[j0:j1, i0:i1], np.hypot(X[None, i0:i1] - x, Y[j0:j1, None] - y)
+    for x, y, reach in sel:
+        w, d = window(x, y, 4 * reach)
+        if d.size:
+            np.minimum(ratio[w], d / reach, out=ratio[w])
+            w, d = window(x, y, 380)
+            core[w] |= d < 380
+    for x, y in villages[(villages[:, 0] > box[0]) & (villages[:, 0] < box[2]) & (villages[:, 1] > box[1]) & (villages[:, 1] < box[3])]:
+        w, d = window(x, y, 260)
+        core[w] |= d < 260
+    peat = polygons(a.src + "/history/peat_europe.zip", box, m)
+    east = Transformer.from_crs(PROJ, 4326, always_xy=True).transform(*np.meshgrid(X[::8], Y[::8]))
+    east = np.repeat(np.repeat((east[0] > 21) & (east[1] > 49.5) & (east[1] < 61), 8, 0), 8, 1)[:m, :m]
+    peat = np.where(peat, np.where(east, 2, 1), 0).astype(np.uint8)
+    # Loose trees and rough grass on what was ploughland: mostly later growth in the east, where strips were given up after
+    # the war; in the west, copses and hedges are old. Our estimate: 85 % east of 14 E, 30 % west of 8 E.
+    lon = Transformer.from_crs(PROJ, 4326, always_xy=True).transform(*np.meshgrid(X[::8], Y[::8]))[0]
+    cleared = np.repeat(np.repeat(np.interp(lon, [8, 14], [30, 85]), 8, 0), 8, 1)[:m, :m].astype(np.uint8)
+    keep = np.zeros((m, m), np.uint8)
+    for l in open(HERE + "/../../data/map/keep_woods.tsv"):
+        if l[0] in "#l":
+            continue
+        lo, la, km = map(float, l.split("\t")[:3])
+        x, y = Transformer.from_crs(4326, PROJ, always_xy=True).transform(lo, la)
+        w, d = window(x, y, km * 1000)
+        keep[w] |= d < km * 1000
+    # What to put where houses go: whatever of crop, grass and wood is most common within a few kilometres, by patches.
+    small = c[HIST // 2::HIST, HIST // 2::HIST]
+    share = np.stack([box_mean((small == k).astype(np.float32), 21) for k in (CROP, GRASS, TREE)])
+    share[2] *= 0.35
+    back = np.array([CROP, GRASS, TREE], np.uint8)[share.argmax(0)]
+    c = np.ascontiguousarray(c)
+    f = kernels().history
+    f.argtypes = [ctypes.c_void_p, ctypes.c_int] + [ctypes.c_double] * 3 + [ctypes.c_int] + [ctypes.c_void_p] * 10
+    grids = [np.ascontiguousarray(g) for g in (then.astype(np.uint8), now.astype(np.uint8), np.minimum(ratio * 64, 255).astype(np.uint8), core, built, peat, back, cleared, keep)]
+    f(ptr(c), n, box[0], box[1], r, HIST, *(ptr(g) for g in grids), ptr(tally))
+    return c
+
+
+def polygons(zipped, box, n):
+    """Mask of the polygons of the shapefile in a zip that lie in the box."""
+    import zipfile
+    name = next(f for f in zipfile.ZipFile(zipped).namelist() if f.endswith(".shp"))
+    v = ogr.Open(f"/vsizip/{zipped}/{name}")
+    lay = v.GetLayer()
+    ds = gdal.GetDriverByName("MEM").Create("", n, n, 1, gdal.GDT_Byte)
+    r = (box[2] - box[0]) / n
+    ds.SetGeoTransform((box[0], r, 0, box[3], 0, -r))
+    ds.SetProjection(WKT)
+    srs = lay.GetSpatialRef()
+    srs.SetAxisMappingStrategy(0)
+    out = ds.GetSpatialRef()
+    out.SetAxisMappingStrategy(0)
+    x, y = Transformer.from_crs(PROJ, CRS.from_wkt(srs.ExportToWkt()), always_xy=True).transform(
+        *[g.ravel() for g in np.meshgrid(np.linspace(box[0], box[2], 9), np.linspace(box[1], box[3], 9))])
+    lay.SetSpatialFilterRect(min(x), min(y), max(x), max(y))
+    tr = osr.CoordinateTransformation(srs, out)
+    mem = ogr.GetDriverByName("MEM").CreateDataSource("m")
+    ml = mem.CreateLayer("m", out, ogr.wkbUnknown)
+    for ft in lay:
+        g = ft.GetGeometryRef().Clone()
+        g.Transform(tr)
+        o = ogr.Feature(ml.GetLayerDefn())
+        o.SetGeometry(g)
+        ml.CreateFeature(o)
+    gdal.RasterizeLayer(ds, [1], ml, burn_values=[1])
+    return ds.ReadAsArray()[::-1] > 0
+
+
+def drained(a, hbox, hn, cbox, cn):
+    """Valleys under later reservoirs (reservoirs.py): heights at the samples and cover + 1 at the cells, where there are any."""
+    global DRAINED
+    if DRAINED is None:
+        DRAINED = json.load(open(a.hist + "/res/list.json"))
+    files = [f"{a.hist}/res/{q['id']}.tif" for q in DRAINED if q["box"][0] < hbox[2] and q["box"][2] > hbox[0] and q["box"][1] < hbox[3] and q["box"][3] > hbox[1]]
+    if not files:
+        return None, None
+    h, c = np.full((hn, hn), -9999, np.float32), np.zeros((cn, cn), np.uint8)
+    for f in files:                                        # one by one: they have cells of different sizes and may overlap
+        def band(k, box, n, how, typ, nodata):
+            v = gdal.Translate("", f, format="VRT", bandList=[k])
+            return gdal.Warp("", v, format="MEM", dstSRS=WKT, outputBounds=box, width=n, height=n, resampleAlg=how, outputType=typ, dstNodata=nodata,
+                             multithread=False, errorThreshold=0).ReadAsArray()[::-1]
+        g = band(1, hbox, hn, "bilinear", gdal.GDT_Float32, -9999)
+        h = np.where(g > -9000, g, h)
+        g = band(2, cbox, cn, "near", gdal.GDT_Byte, 0)
+        c = np.where(g > 0, g, c)
+    return h, c
+
+
+DRAINED = None
 
 
 def flood_1939(src, box, n):
@@ -173,8 +314,16 @@ def block(a, bx, by):
         if wet is not None:
             c[wet] = WATER
             h[corner_mean(wet) > 0.4] = 0
-        water = corner_mean(c == WATER)
         h = bare_ground(h, corner_mean(c == TREE), corner_mean(c == BUILT))
+        if a.hist:
+            tally = np.zeros(256, np.int64)
+            c = history(a, c, cbox, tally)
+            result["changed_km2"] = {f"{i // 16}>{i % 16}": round(float(tally[i]) * (r / 2) ** 2 / 1e6, 1) for i in np.nonzero(tally)[0]}
+            bed, grow = drained(a, hbox, hn, cbox, cn)
+            if bed is not None:
+                h = np.where(bed > -9000, bed, h)
+                c = np.where(grow > 0, grow - 1, c).astype(np.uint8)
+        water = corner_mean(c == WATER)
         h[(water > 0.5) & (np.abs(h) < 1.5)] = 0                       # the sea is flat and at zero
         h[(water < 0.5) & (np.abs(h) < 0.3)] = 0.3                     # and the shore stands above it
         k = PAD - MARGIN
@@ -264,6 +413,7 @@ def main():
     p.add_argument("--dem", type=int, default=30)
     p.add_argument("--jobs", type=int, default=16)
     p.add_argument("--zstd", type=int, default=12)
+    p.add_argument("--hist", help="folder made by towns.py and reservoirs.py; without it the map stays modern")
     p.add_argument("--only", help="blocks x0,y0,x1,y1 (inclusive), for a test")
     a = p.parse_args()
     os.makedirs(a.work, exist_ok=True)

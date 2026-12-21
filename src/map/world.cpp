@@ -118,7 +118,7 @@ void World::openNet(const std::string& path) {
     if (m == MAP_FAILED) return;
     auto* p = static_cast<const uint8_t*>(m);
     auto* h = reinterpret_cast<const NetHeader*>(p);
-    if (std::memcmp(h->magic, "WW2NET2", 8) || h->index + h->count * sizeof(NetEntry) > size_t(st.st_size)) {
+    if (std::memcmp(h->magic, "WW2NET3", 8) || h->index + h->count * sizeof(NetEntry) > size_t(st.st_size)) {
         fprintf(stderr, "%s is not a road file of this version; drawing no roads\n", path.c_str());
         munmap(m, size_t(st.st_size));
         return;
@@ -174,6 +174,11 @@ std::vector<Line> World::roads(double x0, double y0, double x1, double y1, RoadC
 std::vector<Line> World::rivers(double x0, double y0, double x1, double y1, float narrowest) const {
     std::vector<Line> out;
     chunks(x0, y0, x1, y1, [&](const Chunk& c) { for (auto& l : c.lines) if (l.kind == River && l.width >= narrowest && touches(l, x0, y0, x1, y1)) out.push_back(l); });
+    return out;
+}
+std::vector<Line> World::railBeds(double x0, double y0, double x1, double y1) const {
+    std::vector<Line> out;
+    chunks(x0, y0, x1, y1, [&](const Chunk& c) { for (auto& l : c.lines) if (l.kind == Rail && touches(l, x0, y0, x1, y1)) out.push_back(l); });
     return out;
 }
 std::vector<Crossing> World::crossings(double x0, double y0, double x1, double y1) const {
@@ -494,7 +499,7 @@ void World::drawLines(int level, uint32_t tx, uint32_t ty, Tile& t) const {
     auto close = std::make_unique<float[]>(size_t(kCoverN) * kCoverN);                      // to the edge of the nearest road, not rounded
     std::fill_n(close.get(), size_t(kCoverN) * kCoverN, 1e9f);
     netLines(level, X, Y, X + size / 10, Y + size / 10, kLineReach * c + (level >= 9 ? 600 : 0), [&](const Line& l) {
-        if (l.kind == Rail) return;
+        if (l.kind != River && l.kind != Road) return;
         if (l.kind == Road && ((l.cls == uint8_t(RoadClass::Track) && level < 12) || (l.cls >= uint8_t(RoadClass::Minor) && level < 11) || (l.flags & kTunnel && l.cls != uint8_t(RoadClass::Highway) && l.width < 1))) return;
         if (l.kind == River && level < 9 && l.width < 1500 / double(1 << std::max(0, level - 3))) return;
         const float half = float(l.width / 2 / c), r = kLineReach + half;
@@ -509,19 +514,53 @@ void World::drawLines(int level, uint32_t tx, uint32_t ty, Tile& t) const {
     });
 }
 
-// Rivers too narrow for the land cover become water here, in a bed of their own.
-void World::cutRivers(int level, uint32_t tx, uint32_t ty, Tile& t) const {
+// What the lines do to the land: later motorways are wiped away, rivers too narrow for the land cover become water in a bed
+// of their own, and railways get their banks and cuttings.
+void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
     if (level < 8) return;
     const double size = tileSize(level), c = size / kCells, X = kX0 + tx * size, Y = kY0 + ty * size;
+    const bool fine = level > leaf_;
     std::vector<float> cut;                                                                 // metres to dig, per height sample
-    netLines(level, X, Y, X + size, Y + size, 2 * c + 610, [&](const Line& l) {
-        if (l.kind != River || l.width < c * 0.75 * (level > leaf_ ? 0 : 1)) return;
+    std::vector<uint8_t> before;
+    auto cell = [&](std::vector<uint8_t>& from, int x, int y) { return from[(size_t(std::clamp(y, 0, kCoverN - 1)) * kCoverN + size_t(std::clamp(x, 0, kCoverN - 1))) * 2] & 15; };
+    std::vector<const Line*> water, beds;
+    std::vector<std::shared_ptr<const Chunk>> hold;                                         // keeps the lines alive
+    const int l0 = level >= kNetLevels[0] ? kNetLevels[0] : kNetLevels[1];
+    const double side = tileSize(l0), reach = 2 * c + 610;
+    if (!net_.count) return;
+    for (auto y = int64_t(std::floor((Y - reach - kY0) / side)); y <= int64_t(std::floor((Y + size + reach - kY0) / side)); ++y)
+        for (auto x = int64_t(std::floor((X - reach - kX0) / side)); x <= int64_t(std::floor((X + size + reach - kX0) / side)); ++x) {
+            hold.push_back(chunk(l0, x, y));
+            for (auto& l : hold.back()->lines) {
+                if (l.kind == River && (fine || l.width >= c * 0.75)) water.push_back(&l);
+                else if (l.kind == Rail && fine) beds.push_back(&l);
+                else if (l.kind == Erased) {
+                    if (before.empty()) before.assign(std::begin(t.cover), std::end(t.cover));
+                    const float half = float((l.width / 2 + 14) / c), out = float(60 / c);
+                    for (size_t i = 0; i + 1 < l.size(); ++i) {
+                        const auto x0 = float((l.xy[2 * i] - X) / c) + 0.5f, y0 = float((l.xy[2 * i + 1] - Y) / c) + 0.5f, x1 = float((l.xy[2 * i + 2] - X) / c) + 0.5f, y1 = float((l.xy[2 * i + 3] - Y) / c) + 0.5f;
+                        const float m = std::hypot(x1 - x0, y1 - y0) + 1e-6f, nx = -(y1 - y0) / m, ny = (x1 - x0) / m;
+                        around(x0, y0, x1, y1, half, [&](int u, int v, float) {
+                            uint8_t* o = &t.cover[(size_t(v) * kCoverN + size_t(u)) * 2];
+                            const int was = o[0] & 15;
+                            if (was != Built && was != Bare && was != Grass && was != Shrub) return;
+                            const float s = (float(u) - x0) * nx + (float(v) - y0) * ny < 0 ? -1.0f : 1.0f;
+                            int best = Grass;                                                // what lies beyond the verge, on this side
+                            for (float k : {1.0f, 1.5f, 2.2f}) if (int q = cell(before, int(float(u) + s * nx * (half + out * k)), int(float(v) + s * ny * (half + out * k))); q != Built && q != Bare && q != Water) { best = q; break; }
+                            o[0] = uint8_t(best | best << 4), o[1] = 0;
+                        });
+                    }
+                }
+            }
+        }
+    for (auto* p : water) {
+        const Line& l = *p;
         const float half = float(l.width / 2 / c);
         const float deep = std::min(3.0f, 0.5f + 0.35f * std::sqrt(l.width)), bank = float((1.5 + 2.2 * deep) / c);      // sizes are ours
         for (size_t i = 0; i + 1 < l.size(); ++i) {
             const auto x0 = float((l.xy[2 * i] - X) / c), y0 = float((l.xy[2 * i + 1] - Y) / c), x1 = float((l.xy[2 * i + 2] - X) / c), y1 = float((l.xy[2 * i + 3] - Y) / c);
             if (half > 0.35f) around(x0 + 0.5f, y0 + 0.5f, x1 + 0.5f, y1 + 0.5f, half + 0.01f, [&](int x, int y, float) { uint8_t* o = &t.cover[(size_t(y) * kCoverN + size_t(x)) * 2]; o[0] = Water | Water << 4, o[1] = 0; });
-            if (level <= leaf_ || l.width >= 25) continue;      // the heights already have the wide ones
+            if (!fine || l.width >= 25) continue;               // the heights already have the wide ones
             if (cut.empty()) cut.assign(size_t(kHeightN) * kHeightN, 0.0f);
             around<kHeightN>(x0 + 1, y0 + 1, x1 + 1, y1 + 1, half + bank, [&](int x, int y, float e) {    // height samples sit on cell corners
                 float k = std::clamp(1 - (e - half) / bank, 0.0f, 1.0f);
@@ -529,7 +568,26 @@ void World::cutRivers(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                 o = std::max(o, deep * k * k * (3 - 2 * k));
             });
         }
-    });
+    }
+    if (!beds.empty()) {
+        // Ground beside a railway may be no higher or lower than a slope of 1 in 1.5 from the edge of its bed allows.
+        std::vector<float> least(size_t(kHeightN) * kHeightN, -1e9f), most(size_t(kHeightN) * kHeightN, 1e9f);
+        for (auto* p : beds) for (size_t i = 0; i + 1 < p->size(); ++i) {
+            const auto x0 = float((p->xy[2 * i] - X) / c) + 1, y0 = float((p->xy[2 * i + 1] - Y) / c) + 1, x1 = float((p->xy[2 * i + 2] - X) / c) + 1, y1 = float((p->xy[2 * i + 3] - Y) / c) + 1;
+            const float dx = x1 - x0, dy = y1 - y0, l2 = dx * dx + dy * dy + 1e-6f, top = p->flags & kNarrow ? 2.6f : 4.2f;
+            around<kHeightN>(x0, y0, x1, y1, float(34 / c), [&](int x, int y, float e) {
+                float k = std::clamp(((float(x) - x0) * dx + (float(y) - y0) * dy) / l2, 0.0f, 1.0f), z = p->z[i] + (p->z[i + 1] - p->z[i]) * k;
+                float d = std::max(0.0f, e * float(c) - top) * 0.67f;
+                size_t s = size_t(y) * kHeightN + size_t(x);
+                least[s] = std::max(least[s], z - d), most[s] = std::min(most[s], z + d);
+            });
+        }
+        for (size_t i = 0; i < least.size(); ++i) if (least[i] > -1e8f) {
+            const size_t x = i % kHeightN, y = i / kHeightN;
+            if ((t.cover[(std::min<size_t>(y, kCoverN - 1) * kCoverN + std::min<size_t>(x, kCoverN - 1)) * 2] & 15) == Water) continue;
+            t.height[i] = toHeight(std::max(std::min(metres(t.height[i]), std::max(most[i], least[i])), least[i]));
+        }
+    }
     for (size_t i = 0; i < cut.size(); ++i) if (cut[i] > 0) t.height[i] = uint16_t(std::max(0.0f, float(t.height[i]) - cut[i] / kHeightScale));
 }
 
@@ -597,7 +655,7 @@ void World::bare(int level, uint32_t x, uint32_t y, Tile& t) {
         std::memset(t.cover, 0, sizeof t.cover);
     } else if (up) generated(level, x, y, t);
     else stored(e, level, x, y, t);
-    if (e) cutRivers(level, x, y, t);
+    if (e) shapeLand(level, x, y, t);
 }
 
 std::vector<double> World::rail(double x0, double y0, double x1, double y1) const {

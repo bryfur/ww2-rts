@@ -25,9 +25,10 @@ enum class SiteKind : uint8_t { Church, Mosque, Synagogue, Windmill, Watermill, 
 
 // One line, in map metres. `z` (height above sea) is there for rail beds only; everything else lies on the ground.
 struct Line {
-    uint8_t kind = 0;                   // LineKind: River, Rail or Road
+    uint8_t kind = 0;                   // LineKind: River, Rail (its bed), Road, or Erased
     uint8_t cls = 0;                    // RoadClass for roads
     uint8_t surface = 0, flags = 0;
+    uint8_t town = 0;                   // what the road runs through: 0 open country, 1 village, 2 small town, 3 town, 4 city, 5 heart of a city
     float width = 0;                    // metres
     float start = 0;                    // metres from the start of the whole line to this piece of it
     uint32_t id = 0;                    // the same for all pieces of one line
@@ -45,7 +46,7 @@ struct Crossing {
 struct Site { double x, y; SiteKind kind; uint32_t people; };
 struct Chunk { std::vector<Line> lines; std::vector<Crossing> crossings; std::vector<Site> sites; };
 
-struct NetHeader { char magic[8]; uint32_t count, pad; uint64_t index; };        // "WW2NET2\0"
+struct NetHeader { char magic[8]; uint32_t count, pad; uint64_t index; };        // "WW2NET3\0"
 struct NetEntry { uint64_t key, offset; uint32_t size, raw; };                    // key as in codec.hpp
 static_assert(sizeof(NetEntry) == 24);
 constexpr int kNetLevels[3] = {10, 7, 4};       // squares of everything; of main and secondary roads and rivers; of main roads
@@ -68,7 +69,7 @@ inline std::vector<uint8_t> encodeChunk(const Chunk& c, double x0, double y0, si
     std::vector<uint8_t> o;
     var(o, c.lines.size());
     for (auto& l : c.lines) {
-        for (uint8_t b : {l.kind, l.cls, l.surface, l.flags}) o.push_back(b);
+        for (uint8_t b : {l.kind, l.cls, l.surface, l.flags, l.town}) o.push_back(b);
         var(o, uint64_t(dm(l.width))), var(o, uint64_t(l.start)), var(o, l.id), var(o, l.size() << 1 | !l.z.empty());
         int64_t x = 0, y = 0, z = 0;
         for (size_t i = 0; i < l.size(); ++i) {
@@ -97,7 +98,7 @@ inline bool decodeChunk(const uint8_t* src, size_t size, size_t raw, double x0, 
     auto byte = [&] { return p < e ? *p++ : uint8_t(0); };
     c.lines.resize(std::min<size_t>(var(p, e), raw));
     for (auto& l : c.lines) {
-        l.kind = byte(), l.cls = byte(), l.surface = byte(), l.flags = byte();
+        l.kind = byte(), l.cls = byte(), l.surface = byte(), l.flags = byte(), l.town = byte();
         l.width = float(var(p, e)) / 10, l.start = float(var(p, e)), l.id = uint32_t(var(p, e));
         size_t n = var(p, e);
         bool high = n & 1;

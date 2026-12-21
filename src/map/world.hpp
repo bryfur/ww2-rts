@@ -17,7 +17,7 @@ constexpr int kCoverN = kCells + 2;     // cover and line cells along a tile, bo
 constexpr int kLineReach = 8;           // distances to lines are kept from this many cells outside a line's edge ...
 constexpr int kLineInside = 4;          // ... to this many inside it
 
-enum LineKind : uint8_t { Border, River, Rail, Road, Coast, kLineKinds };
+enum LineKind : uint8_t { Border, River, Rail, Road, Coast, kLineKinds, Erased = kLineKinds };    // Erased: a road built later, whose trace is wiped off the land
 enum ThingKind : uint8_t { Conifer, Broadleaf, House, kThingKinds };
 
 struct Thing {                          // 12 bytes, read as is by the vertex shader
@@ -53,6 +53,7 @@ public:
     // 8 km squares, each piece with the `id` of its line. Empty when europe.net is missing.
     std::vector<Line> roads(double x0, double y0, double x1, double y1, RoadClass least = RoadClass::Track) const;      // pieces that touch the box
     std::vector<Line> rivers(double x0, double y0, double x1, double y1, float narrowest = 0) const;
+    std::vector<Line> railBeds(double x0, double y0, double x1, double y1) const;    // with z: above height() the line runs on a bank, below it in a cutting
     std::vector<Crossing> crossings(double x0, double y0, double x1, double y1) const;      // bridges, fords, level crossings in the box
     std::vector<Site> sites(double x0, double y0, double x1, double y1) const;              // churches, mills, villages, ...
     float height(double x, double y);                                       // metres, from the stored heights
@@ -78,7 +79,7 @@ private:
     void stored(const Entry* e, int level, uint32_t x, uint32_t y, Tile& out);
     void generated(int level, uint32_t x, uint32_t y, Tile& out);
     void drawLines(int level, uint32_t x, uint32_t y, Tile& out) const;
-    void cutRivers(int level, uint32_t x, uint32_t y, Tile& out) const;
+    void shapeLand(int level, uint32_t x, uint32_t y, Tile& out) const;
     // Calls f(line, width of its square's overlap) for every line of europe.net that may come within `reach` of the box.
     template <class F> void netLines(int level, double x0, double y0, double x1, double y1, double reach, F f) const;
     void raiseWoods(int level, uint32_t x, uint32_t y, Tile& out) const;

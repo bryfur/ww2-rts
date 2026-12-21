@@ -1,0 +1,79 @@
+// What every part of the running game shares: the clock, the battle, what is selected, and the layers that draw and
+// listen. Layers never talk to each other directly; they go through Game.
+#pragma once
+#include "render/terrain.hpp"
+#include "render/text.hpp"
+#include "scenario/mokra.hpp"
+#include "sim/sim.hpp"
+#include <memory>
+#include <vector>
+
+union SDL_Event;
+
+namespace app {
+
+struct View {                               // valid during one frame
+    Gpu& gpu;
+    Terrain& terrain;                       // terrain.frame holds the matrices; terrain.frameAddress their GPU copy
+    Text& text;
+    Camera& camera;
+    map::World& world;
+    float w, h, scale;                      // pixels; scale is 1 at 1080 lines
+    double time;                            // real seconds since start
+    float dt;
+    VkFormat colour, depth;                 // of the main pass, for making pipelines
+    VkSampleCountFlagBits samples;
+    // Map metres to screen pixels. False if behind the camera. z is height above sea in metres, before exaggeration.
+    bool project(double x, double y, double z, float& sx, float& sy) const;
+    // Screen pixels to map metres, on the ground. False above the horizon.
+    bool pick(float sx, float sy, double& x, double& y) const;
+};
+
+class Game {
+public:
+    // The battle now, and as it was a minute ago; draw positions between() them. Null when no battle is loaded.
+    const sim::Battle* now() const { return now_.get(); }
+    const sim::Battle* before() const { return before_.get(); }
+    float between() const { return float(fraction_); }          // 0 = before(), 1 = now()
+    double minutes() const;                                     // since midnight, 1 September 1939, for display
+
+    // Time. Speed is game minutes per real second: 1/60 is real time, 1 is the design's "Battle" setting.
+    double speed = 1;
+    bool paused = true;
+    void advance(double realSeconds);                           // called once a frame, before drawing
+
+    // Orders from the player. They take effect at the next tick, after the usual delay.
+    sim::Side player = sim::Side::Germany;
+    bool order(int company, sim::Order o, double mapX, double mapY);
+    void toMap(const sim::Company& c, double& x, double& y) const { x = scene.x + c.x / 10.0, y = scene.y + c.y / 10.0; }
+
+    bool startMokra(map::World& world);
+    scenario::Scene scene;                                      // where the battle's ground lies on the map
+    std::vector<int> selected;                                  // companies
+    int hovered = -1;
+
+private:
+    struct Pending { int company; sim::Order order; int32_t x, y; };
+    std::unique_ptr<sim::Battle> now_, before_;
+    std::vector<Pending> pending_;
+    double fraction_ = 1;
+};
+
+class Layer {
+public:
+    virtual ~Layer() = default;
+    virtual void init(View&, Game&) {}                          // once, before the first frame
+    virtual bool event(const SDL_Event&, View&, Game&) { return false; }     // true: handled, the map does not see it
+    virtual void update(View&, Game&) {}                        // each frame, outside any render pass; upload here
+    virtual void shadow(View&, Game&) {}                        // inside the sun's depth pass (D32, terrain.frame.sunView)
+    virtual void draw(View&, Game&) {}                          // inside the main pass
+    virtual void overlay(View&, Game&) {}                       // adds to view.text; drawn last
+    virtual void shutdown(Gpu&) {}
+};
+
+// One factory per area, each in its own file. main.cpp calls them in this order; the first to take an event keeps it.
+std::unique_ptr<Layer> makeUi();                                // src/ui/
+std::unique_ptr<Layer> makeUnits();                             // src/units/
+std::unique_ptr<Layer> makeSound();                             // src/sound/
+
+}  // namespace app

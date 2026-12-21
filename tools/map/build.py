@@ -82,7 +82,7 @@ def warp(files, box, n, how, typ, nodata):
     if not files:
         return None
     ds = gdal.Warp("", files, format="MEM", dstSRS=WKT, outputBounds=box, width=n, height=n, resampleAlg=how,
-                   outputType=typ, dstNodata=nodata, multithread=False, errorThreshold=0.125)
+                   outputType=typ, dstNodata=nodata, multithread=False, errorThreshold=0)       # exact, or blocks disagree along their edges
     return ds.ReadAsArray()[::-1].copy()          # row 0 is the south edge
 
 

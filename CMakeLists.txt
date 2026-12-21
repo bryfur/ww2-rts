@@ -29,7 +29,8 @@ FetchContent_MakeAvailable(SDL3 VulkanHeaders volk vma stb)
 
 # Shaders become headers holding SPIR-V, so the game is a single file plus its data.
 find_program(GLSLANG glslangValidator REQUIRED)
-set(SHADERS terrain.vert terrain.frag things.vert things.frag sky.frag full.vert post.frag text.vert text.frag)
+# Sources are found by folder, so adding a file never touches this one.
+file(GLOB SHADERS RELATIVE ${CMAKE_SOURCE_DIR}/shaders CONFIGURE_DEPENDS shaders/*.vert shaders/*.frag shaders/*.comp)
 set(SPV ${CMAKE_BINARY_DIR}/spv)
 file(MAKE_DIRECTORY ${SPV})
 foreach(s ${SHADERS})
@@ -50,16 +51,42 @@ endforeach()
 add_library(worldmap STATIC src/map/world.cpp)
 target_link_libraries(worldmap PUBLIC libzstd.a)
 
-add_executable(ww2 src/app/main.cpp src/app/labels.cpp src/render/gpu.cpp src/render/terrain.cpp src/render/text.cpp src/render/vma.cpp ${SPV_H})
-target_include_directories(ww2 PRIVATE src ${SPV} ${stb_SOURCE_DIR} ${volk_SOURCE_DIR} ${vma_SOURCE_DIR}/include)
-target_link_libraries(ww2 PRIVATE worldmap SDL3::SDL3 Vulkan::Headers ${CMAKE_DL_LIBS})
-target_link_options(ww2 PRIVATE -static-libstdc++ -static-libgcc)
+function(area name)                             # a library from src/<name>/
+  file(GLOB f CONFIGURE_DEPENDS src/${name}/*.cpp)
+  list(FILTER f EXCLUDE REGEX "/main_[^/]*\\.cpp$|/test_[^/]*\\.cpp$|/battle\\.cpp$")
+  add_library(${name} STATIC ${f})
+  target_include_directories(${name} PUBLIC src)
+endfunction()
+area(sim)                                       # the battle: depends on nothing
+area(scenario)                                  # joins the battle to the map
+target_link_libraries(scenario PUBLIC sim worldmap)
+area(nation)                                    # an economy: depends on nothing
+area(campaign)                                  # the whole theatre
+target_link_libraries(campaign PUBLIC sim nation worldmap)
 
+# Programs without a window: src/<area>/main_<program>.cpp, and tests: src/<area>/test_<program>.cpp
+set(PROGRAMS battle maptest)
+add_executable(battle src/scenario/battle.cpp)
+target_link_libraries(battle PRIVATE scenario)
 add_executable(maptest src/map/maptest.cpp)
 target_link_libraries(maptest PRIVATE worldmap)
+file(GLOB mains CONFIGURE_DEPENDS src/*/main_*.cpp src/*/test_*.cpp)
+foreach(m ${mains})
+  get_filename_component(p ${m} NAME_WE)
+  string(REPLACE "main_" "" p ${p})
+  add_executable(${p} ${m})
+  target_link_libraries(${p} PRIVATE campaign nation scenario sim worldmap)
+  list(APPEND PROGRAMS ${p})
+endforeach()
 
-foreach(t worldmap ww2 maptest)
+file(GLOB APP CONFIGURE_DEPENDS src/app/*.cpp src/render/*.cpp src/ui/*.cpp src/units/*.cpp src/sound/*.cpp)
+add_executable(ww2 ${APP} ${SPV_H})
+target_include_directories(ww2 PRIVATE src ${SPV} ${stb_SOURCE_DIR} ${volk_SOURCE_DIR} ${vma_SOURCE_DIR}/include)
+target_link_libraries(ww2 PRIVATE campaign nation scenario sim worldmap SDL3::SDL3 Vulkan::Headers ${CMAKE_DL_LIBS})
+target_link_options(ww2 PRIVATE -static-libstdc++ -static-libgcc)
+
+foreach(t worldmap sim scenario nation campaign ww2 ${PROGRAMS})
   target_compile_options(${t} PRIVATE -Wall -Wextra -Wno-missing-field-initializers -O2)
 endforeach()
-install(TARGETS ww2 maptest DESTINATION .)
+install(TARGETS ww2 ${PROGRAMS} DESTINATION .)
 set_source_files_properties(src/render/vma.cpp PROPERTIES COMPILE_OPTIONS -w)

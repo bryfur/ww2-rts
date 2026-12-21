@@ -453,7 +453,7 @@ void Terrain::drawGround(VkPipeline p, int finerThan) {
     vkCmdDrawIndexed(c, indexCount_, n, 0, 0, 0);
 }
 
-void Terrain::shadows() {
+void Terrain::shadows(const std::function<void()>& more) {
     std::sort(thingDraws_.begin(), thingDraws_.end(), [](auto& a, auto& b) { return a.dist < b.dist; });
     if (frame.shade <= 0) return;
     VkCommandBuffer c = gpu_->cmd;
@@ -468,14 +468,16 @@ void Terrain::shadows() {
     vkCmdBeginRendering(c, &ri);
     drawThings(thingShadow_, frame.shadeTexel * kShadow);
     drawGround(groundShadow_, 10);
+    if (more) more();
     vkCmdEndRendering(c);
     gpu_->barrier(VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT, VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT, VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, VK_ACCESS_2_SHADER_READ_BIT);
 }
 
-void Terrain::draw() {
+void Terrain::draw(const std::function<void()>& more) {
     stats.things = 0;
     drawThings(thing_, frame.reach13);
     drawGround(ground_, -1);
+    if (more) more();
     bind(sky_, thingLayout_);
     vkCmdPushConstants(gpu_->cmd, thingLayout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, 8, &frameAddress);
     vkCmdDraw(gpu_->cmd, 3, 1, 0, 0);

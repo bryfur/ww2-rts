@@ -1,5 +1,6 @@
 #include "world.hpp"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <fcntl.h>
 #include <fstream>
@@ -410,19 +411,39 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
     }
 }
 
-void World::load(int level, uint32_t x, uint32_t y, Tile& t) {
+void World::bare(int level, uint32_t x, uint32_t y, Tile& t) {
     t.things.clear();
     std::fill(std::begin(t.count), std::end(t.count), 0u);
     int up = std::max(0, level - leaf_);
     const Entry* e = find(level - up, x >> up, y >> up);
     t.sea = !e;
+    std::memset(t.lines, 255, sizeof t.lines);
     if (!e) {
         std::fill(std::begin(t.height), std::end(t.height), kSea);
         std::memset(t.cover, 0, sizeof t.cover);
-        std::memset(t.lines, 255, sizeof t.lines);
-    } else {
-        if (up) generated(level, x, y, t);
-        else stored(e, level, x, y, t);
+    } else if (up) generated(level, x, y, t);
+    else stored(e, level, x, y, t);
+}
+
+std::vector<double> World::rail(double x0, double y0, double x1, double y1) const {
+    std::vector<double> out;
+    const Detail& d = detail_[0];
+    const double side = tileSize(d.level);
+    auto at = [&](double v, double o) { return std::clamp(int((v - o) / side), 0, (1 << d.level) - 1); };
+    std::vector<std::array<int32_t, 4>> seen;                   // a segment is listed in every square it touches
+    for (int y = at(y0, kY0); y <= at(y1, kY0); ++y) for (int x = at(x0, kX0); x <= at(x1, kX0); ++x)
+        for (auto& s : d.squares[size_t(y) << d.level | size_t(x)])
+            if (s.kind == Rail && std::max(s.x0, s.x1) >= x0 * 10 && std::min(s.x0, s.x1) <= x1 * 10 && std::max(s.y0, s.y1) >= y0 * 10 && std::min(s.y0, s.y1) <= y1 * 10)
+                seen.push_back({s.x0, s.y0, s.x1, s.y1});
+    std::sort(seen.begin(), seen.end());
+    seen.erase(std::unique(seen.begin(), seen.end()), seen.end());
+    for (auto& s : seen) for (int32_t v : s) out.push_back(v / 10.0);
+    return out;
+}
+
+void World::load(int level, uint32_t x, uint32_t y, Tile& t) {
+    bare(level, x, y, t);
+    if (!t.sea) {
         drawLines(level, x, y, t);
         if (level == kThings) placeThings(level, x, y, t);
         raiseWoods(level, x, y, t);

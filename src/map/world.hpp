@@ -42,6 +42,8 @@ public:
     bool open(const std::string& terrain, const std::string& vectors, std::string& error);
     ~World();
     void load(int level, uint32_t x, uint32_t y, Tile& out);     // any thread
+    void bare(int level, uint32_t x, uint32_t y, Tile& out);     // ground and cover only: no lines, trees or raised woods
+    std::vector<double> rail(double x0, double y0, double x1, double y1) const;     // segments near a box: x y x y, metres
     int leaf() const { return leaf_; }
 
     std::vector<Country> countries;

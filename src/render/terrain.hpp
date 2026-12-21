@@ -5,6 +5,7 @@
 #include "map/world.hpp"
 #include <condition_variable>
 #include <deque>
+#include <functional>
 #include <mutex>
 #include <thread>
 #include <unordered_map>
@@ -26,8 +27,11 @@ public:
     ~Terrain() { shutdown(); }
     // Chooses tiles and copies newly loaded ones to the GPU. Call before rendering starts.
     void prepare(const Camera& cam, float aspect, float height, double time, double dt);
-    void shadows();                     // its own pass, before the main one
-    void draw();                        // inside the main pass
+    // Its own pass, before the main one, and the land itself inside the main pass. `more` adds to the same pass.
+    void shadows(const std::function<void()>& more = {});
+    void draw(const std::function<void()>& more = {});
+    VkDescriptorSetLayout setLayout() const { return setLayout_; }     // binding 6 is the shadow map
+    VkDescriptorSet set() const { return set_; }
     float groundAt(double x, double y) const;       // metres, from the finest tile loaded there
     bool settled() const { return pending_ == 0 && fading_ == 0; }     // everything wanted is in
 

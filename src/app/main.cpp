@@ -1,4 +1,5 @@
 // The game's window, camera and main loop. Without a window it takes screenshots or runs the benchmark.
+#include "game.hpp"
 #include "labels.hpp"
 #include <SDL3/SDL.h>
 #include <chrono>
@@ -18,7 +19,8 @@ struct Shot { std::string file; double lon, lat, dist, yaw = 0, tilt = 0; };
 struct Options {
     std::string data;
     int width = 1920, height = 1080, samples = 4;
-    bool validate = false, bench = false, hud = true, windowed = false;
+    bool validate = false, bench = false, hud = true, windowed = false, battle = true;
+    double advance = 0;                                 // minutes to run the battle before a screenshot
     double seconds = 0;                                 // close the window by itself after this long
     std::vector<Shot> shots;
 };
@@ -44,6 +46,12 @@ private:
     Text text_;
     Labels labels_;
     Camera cam_;
+    app::Game game_;
+    std::vector<std::unique_ptr<app::Layer>> layers_;
+    app::View view(float dt) {
+        float w = float(gpu_.target.width), h = float(gpu_.target.height);
+        return {gpu_, terrain_, text_, cam_, world_, w, h, std::max(1.0f, h / 1080), time_, dt, kHdr, kDepth, VkSampleCountFlagBits(opt_.samples)};
+    }
     Image colour_, depth_, hdr_;
     VkDescriptorSetLayout postSetLayout_ = VK_NULL_HANDLE;
     VkDescriptorSet postSet_ = VK_NULL_HANDLE;
@@ -84,7 +92,9 @@ void App::render(float dt, bool text) {
     if (ez < floor) cam_.ground += floor - ez;
     terrain_.prepare(cam_, w / h, h, time_, dt);
     gpu_.stamp("stream");
-    terrain_.shadows();
+    app::View v = view(dt);
+    for (auto& l : layers_) l->update(v, game_);
+    terrain_.shadows([&] { for (auto& l : layers_) l->shadow(v, game_); });
     gpu_.stamp("shadows");
 
     VkCommandBuffer c = gpu_.cmd;
@@ -101,7 +111,7 @@ void App::render(float dt, bool text) {
     VkViewport vp{0, 0, w, h, 0, 1};
     vkCmdSetViewport(c, 0, 1, &vp), vkCmdSetScissor(c, 0, 1, &ri.renderArea);
     vkCmdBeginRendering(c, &ri);
-    terrain_.draw();
+    terrain_.draw([&] { for (auto& l : layers_) l->draw(v, game_); });
     vkCmdEndRendering(c);
     gpu_.stamp("land");
 
@@ -116,6 +126,7 @@ void App::render(float dt, bool text) {
     if (text) {
         labels_.draw(text_, terrain_, cam_, w, h, dt);
         if (opt_.hud) hud(w, h);
+        for (auto l = layers_.rbegin(); l != layers_.rend(); ++l) (*l)->overlay(v, game_);          // the interface goes on top
     }
     text_.draw(w, h);
     vkCmdEndRendering(c);
@@ -127,7 +138,9 @@ void App::render(float dt, bool text) {
 void App::hud(float w, float h) {
     const float s = std::max(1.0f, h / 1080);
     Text::Style big{19 * s, 0xf0f0f4f6u, 0, 0.02f}, small{13 * s, 0xc8d8dfe4u, 0, 0};
-    const char* date = "1 September 1939";
+    char date[64];
+    int day = int(game_.minutes()) / 1440, minute = int(game_.minutes()) % 1440;
+    snprintf(date, sizeof date, game_.now() ? "%d September 1939   %02d:%02d" : "%d September 1939", day + 1, minute / 60, minute % 60);
     float tw = text_.width(date, big);
     text_.box(w / 2 - tw / 2 - 22 * s, 0, w / 2 + tw / 2 + 22 * s, 36 * s, 0xb0201c18u);
     text_.add(w / 2 - tw / 2, 25 * s, date, big);
@@ -187,7 +200,11 @@ void App::events(bool& quit) {
     SDL_GetWindowSize(window_, &ww, &wh);
     auto nx = [&](float x) { return 2.0 * x / std::max(1, ww) - 1; };
     auto ny = [&](float y) { return 2.0 * y / std::max(1, wh) - 1; };
+    app::View v = view(0);
     for (SDL_Event e; SDL_PollEvent(&e);) {
+        bool taken = false;
+        for (auto& l : layers_) if ((taken = l->event(e, v, game_))) break;
+        if (taken) continue;
         if (e.type == SDL_EVENT_QUIT) quit = true;
         else if (e.type == SDL_EVENT_MOUSE_WHEEL) zoom(std::pow(0.80, e.wheel.y), nx(e.wheel.mouse_x), ny(e.wheel.mouse_y));
         else if (e.type == SDL_EVENT_MOUSE_MOTION && (e.motion.state & (SDL_BUTTON_LMASK | SDL_BUTTON_RMASK))) {
@@ -199,6 +216,7 @@ void App::events(bool& quit) {
             cam_.yaw += e.motion.xrel * 0.005, cam_.tilt = std::clamp(cam_.tilt + e.motion.yrel * 0.004, -1.2, 1.2);
         else if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat) {
             if (e.key.key == SDLK_ESCAPE) quit = true;
+            if (e.key.key == SDLK_SPACE) game_.paused = !game_.paused;
             if (e.key.key == SDLK_F1) details_ = !details_;
             if (e.key.key == SDLK_F11) SDL_SetWindowFullscreen(window_, !(SDL_GetWindowFlags(window_) & SDL_WINDOW_FULLSCREEN));
             if (e.key.key == SDLK_P) terrain_.tint = terrain_.tint > 0 ? 0.0f : 1.0f;      // politics on or off
@@ -285,6 +303,10 @@ int App::run(const Options& o) {
     terrain_.init(gpu_, world_, kHdr, kDepth, VkSampleCountFlagBits(o.samples));
     labels_.init(world_);
     targets();
+    if (o.battle && !game_.startMokra(world_)) fprintf(stderr, "no battle: the map has no railway at Mokra\n");
+    layers_.push_back(app::makeUi()), layers_.push_back(app::makeUnits()), layers_.push_back(app::makeSound());
+    { app::View v = view(0); for (auto& l : layers_) l->init(v, game_); }
+    if (o.advance > 0) { game_.paused = false; for (int i = 0; i < int(o.advance * 4); ++i) game_.advance(0.25 / game_.speed); game_.paused = true; }
     map::project(20, 52, cam_.x, cam_.y);
     cam_.dist = goal_ = 5.2e6;
 
@@ -299,11 +321,14 @@ int App::run(const Options& o) {
             last = t, time_ += dt, frameMs_ += (dt * 1000 - frameMs_) * 0.05;
             events(quit);
             move(dt);
+            game_.advance(dt);
             render(float(dt), true);
             if (o.seconds > 0 && time_ > o.seconds) quit = true, printf("%llu frames in %.1f s, %d tiles, %d places waiting, %s video\n", (unsigned long long)gpu_.frame, time_, terrain_.stats.tiles, terrain_.stats.pending, SDL_GetCurrentVideoDriver());
         }
     }
     gpu_.waitIdle();
+    for (auto& l : layers_) l->shutdown(gpu_);
+    layers_.clear();
     terrain_.shutdown(), text_.shutdown();
     for (auto* i : {&colour_, &depth_, &hdr_}) gpu_.destroy(*i);
     vkDestroyPipeline(gpu_.device, post_, nullptr), vkDestroyPipelineLayout(gpu_.device, postLayout_, nullptr), vkDestroyDescriptorSetLayout(gpu_.device, postSetLayout_, nullptr);
@@ -326,6 +351,8 @@ int main(int argc, char** argv) {
         else if (a == "--bench") o.bench = true;
         else if (a == "--seconds") o.seconds = std::atof(value());
         else if (a == "--no-hud") o.hud = false;
+        else if (a == "--advance") o.advance = std::atof(value());
+        else if (a == "--no-battle") o.battle = false;
         else if (a == "--windowed") o.windowed = true;
         else if (a == "--shot") {
             Shot s;
@@ -333,7 +360,7 @@ int main(int argc, char** argv) {
             if (sscanf(value(), "%255[^:]:%lf:%lf:%lf:%lf:%lf", file, &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 4) { fprintf(stderr, "--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
             s.file = file, o.shots.push_back(s);
         } else {
-            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--seconds N] [--no-hud] [--validate]\n");
+            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--seconds N] [--advance MINUTES] [--no-battle] [--no-hud] [--validate]\n");
             return 2;
         }
     }

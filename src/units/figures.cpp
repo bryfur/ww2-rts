@@ -323,9 +323,9 @@ void Figures::draw(app::View& v, bool sun) {
 }
 
 void Figures::parade(app::View& v, const Moment& m) {
-    auto put = [&](Model k, uint8_t clip, float phase, float x, float y, float yaw) {
+    auto put = [&](Model k, uint8_t clip, float phase, float x, float y, float yaw, float up = 0) {
         double wx = v.camera.x + x, wy = v.camera.y + y;
-        Figure f{float(wx - m.ex), float(wy - m.ey), v.terrain.groundAt(wx, wy) * v.terrain.frame.exag - float(m.ez), yaw, 0, frameOf(clip, phase), 1, tintOf(1, 1, 1), float(v.time)};
+        Figure f{float(wx - m.ex), float(wy - m.ey), v.terrain.groundAt(wx, wy) * v.terrain.frame.exag - float(m.ez) + up, yaw, 0, frameOf(clip, phase), 1, tintOf(1, 1, 1), float(v.time)};
         const float d = std::sqrt(f.x * f.x + f.y * f.y + f.z * f.z);
         add(k, d, f);
         Mount on;
@@ -350,6 +350,8 @@ void Figures::parade(app::View& v, const Moment& m) {
     const Model v1[] = {Pz1, Pz2, Pz4, PzCommand, Car222, Tks, Wz34, GermanTruck, Motorcycle}, v2[] = {Pak36, Bofors37, Field75, Howitzer105, Pak36Tow, Field75Tow, Howitzer105Tow, Limber, PolishCart};
     for (int i = 0; i < 9; ++i) put(v1[i], Still, 0, float(i - 4) * 6, 9, a), put(v2[i], Still, 0, float(i - 4) * 6, 16, a);
     put(GunPit, Still, 0, -24, 16, a), put(Crater, Still, 0, 26, 3, 0), put(Crates, Still, 0, 24, 5, 0), put(ArmsStack, Still, 0, 22, 3, 0);
+    put(Ju87, Still, 0, -30, 26, a, 5), put(Bomb, Still, 0, -20, 22, a);
+    for (int i = 0; i < 6; ++i) put(i ? PolishBare : GermanRifle, i ? Captive : Advance, 0.17f * float(i), -22 + float(i / 2) * 1.4f, float(i % 2) - 8, a);
     const Model tr[] = {TrainFlat, TrainGuns, TrainAssault, TrainEngine};
     for (int i = 0; i < 4; ++i) put(tr[i], Still, 0, (float(i) - 1.5f) * 12, 24, 0);
 }

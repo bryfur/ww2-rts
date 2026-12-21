@@ -6,12 +6,27 @@ layout(set = 0, binding = 6) uniform sampler2DShadow shadows;
 layout(location = 0) in vec3 vColour;
 layout(location = 1) in vec3 vPos;
 layout(location = 2) in vec3 vNormal;
-layout(location = 3) in vec3 vWall;
+layout(location = 3) in vec4 vWall;
 layout(location = 0) out vec4 outColour;
+float knot(ivec3 q) { return unit(hash(q.xy + q.z * 113, 77u)); }
+float lumps(vec3 p) {                                                   // smooth noise 0..1, one knot a unit
+    ivec3 i = ivec3(floor(p)); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    vec4 a = vec4(knot(i), knot(i + ivec3(1,0,0)), knot(i + ivec3(0,1,0)), knot(i + ivec3(1,1,0)));
+    vec4 b = vec4(knot(i + ivec3(0,0,1)), knot(i + ivec3(1,0,1)), knot(i + ivec3(0,1,1)), knot(i + ivec3(1,1,1)));
+    a = mix(a, b, f.z);
+    return mix(mix(a.x, a.y, f.x), mix(a.z, a.w, f.x), f.y);
+}
 void main() {
     vec3 n = normalize(vNormal), base = srgb(vColour);
     float foot = length(vPos) * frame.pixel, shine = 0.0;
-    int m = int(vWall.x + 0.5);
+    int m = int(floor(vWall.x + 0.5));
+    if (m == 0 && foot < 0.5) {                                         // leaves: clumps light and dark, and a ragged outline
+        float k = 1.0 - smoothstep(0.2, 0.5, foot), a = lumps(vWall.yzw * 1.5), b = lumps(vWall.yzw * 4.1);
+        float rim = 1.0 - abs(dot(n, normalize(vPos)));
+        if (k * (rim * 0.9 + 0.30) * (0.45 * a + 0.55 * b) > 0.40) discard;
+        base *= mix(1.0, 0.55 + 0.9 * (0.55 * a + 0.45 * b), k);
+        n = normalize(n + k * 0.7 * vec3(a - 0.5, b - 0.5, 0.35 * (a - b)));
+    }
     if (m == 1) {                                                       // windows, a storey every 3 m
         float fine = 1.0 - smoothstep(0.25, 0.8, foot);
         vec2 q = vec2(vWall.y / 2.3 + 0.5, (vWall.z - 0.5) / 3.0), f = fract(q);
@@ -25,7 +40,7 @@ void main() {
     float lit = max(dot(n, frame.sun) * 0.8 + 0.2, 0.0);
     lit *= sunlight(shadows, frame.sunView, vPos, n, frame.shadeTexel, frame.shade * 0.85);
     vec3 c = base * (vec3(1.35, 1.22, 1.0) * lit + vec3(0.32, 0.38, 0.46) * (0.55 + 0.45 * n.z));
-    if (m == 0) c += base * vec3(0.40, 0.42, 0.12) * pow(max(dot(normalize(vPos), frame.sun), 0.0), 3.0) * lit;                // sun through leaves
+    if (m <= 0) c += base * vec3(0.40, 0.42, 0.12) * pow(max(dot(normalize(vPos), frame.sun), 0.0), 3.0) * lit;                // sun through leaves
     if (shine > 0.0) c += 0.25 * shine * skyColour(reflect(normalize(vPos), n), frame.sun) * 0.4;
     outColour = vec4(haze(c, vPos, frame.fog, frame.sun), 1.0);
 }

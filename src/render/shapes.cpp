@@ -120,7 +120,7 @@ void makeShapes(std::vector<ShapeVertex>& out, ShapeRange (&range)[kThingKinds][
     const Vec3 bark{0.33f, 0.26f, 0.20f}, red{0.52f, 0.33f, 0.22f}, white{0.72f, 0.70f, 0.66f};
     shape(Spruce, [&] { b.post(0.24f, 4, 3, bark); for (int i = 0; i < 5; ++i) b.skirt(3.1f - 0.55f * float(i), 1.6f + 2.6f * float(i), 6.0f + 2.75f * float(i), 8, spruce, 17, i * 5); },
                   [&] { b.skirt(3.0f, 1.4f, 9.5f, 5, spruce, 17, 3), b.skirt(1.9f, 7.0f, 17, 4, spruce, 17, 9); });
-    shape(Pine, [&] { b.post(0.26f, 11, 4, red), b.crown({0.3f, 0, 12.6f}, 2.7f, 2.6f, 7, 2, pine, 15.5f, 31), b.crown({-0.9f, 0.6f, 10.3f}, 1.8f, 1.2f, 5, 1, pine, 15.5f, 37); },
+    shape(Pine, [&] { b.post(0.26f, 11, 4, red), b.crown({0.3f, 0, 12.6f}, 2.7f, 2.6f, 7, 2, pine, 15.5f, 31), b.crown({-1.0f, 0.7f, 10.4f}, 1.9f, 1.3f, 5, 1, pine, 15.5f, 37), b.crown({0.9f, -0.8f, 9.2f}, 1.6f, 1.0f, 5, 1, pine, 15.5f, 43); },
                 [&] { b.post(0.26f, 11, 3, red), b.crown({0, 0, 12.2f}, 2.7f, 2.9f, 5, 1, pine, 15.5f, 31); });
     shape(Broadleaf, [&] { b.post(0.34f, 5, 4, bark), b.crown({0, 0, 8.4f}, 4.0f, 4.3f, 8, 3, leaf, 13, 41), b.crown({1.9f, 1.2f, 6.4f}, 2.6f, 2.5f, 6, 2, leaf, 13, 47), b.crown({-1.7f, 0.9f, 6.9f}, 2.4f, 2.3f, 6, 2, leaf, 13, 53); },
                      [&] { b.crown({0, 0, 7.6f}, 4.4f, 5.0f, 6, 2, leaf, 13, 41); });

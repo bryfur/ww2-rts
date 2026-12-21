@@ -9,7 +9,7 @@ layout(push_constant, scalar) uniform Push { Frame frame; Things things; Mesh me
 layout(location = 0) out vec3 vColour;
 layout(location = 1) out vec3 vPos;
 layout(location = 2) out vec3 vNormal;
-layout(location = 3) out vec3 vWall;                        // material, metres along and up; 0 for plants
+layout(location = 3) out vec4 vWall;                        // material, metres along and up; for plants 0 (leaves) or -1 (bark), then the place on the plant
 
 // Walls and roofs by style: German, French, Polish, South, North, British, Alpine, Russian. Four of each; a house picks one.
 const vec3 WALLS[32] = vec3[32](
@@ -54,14 +54,14 @@ void main() {
         int m = int(v.c.x + 0.5);
         vec3 col = m == 2 ? roof : m == 3 ? vec3(.36,.27,.23) : m == 4 ? mix(vec3(.36,.31,.26), vec3(.48,.42,.34), k) : m == 6 && kind != CHURCH && kind != 17 ? vec3(.56,.54,.49) : wall;
         vColour = col * (0.88 + 0.24 * float(tint >> 4) / 15.0);
-        vWall = vec3(v.c.x, v.c.yz * scale);
+        vWall = vec4(v.c.x, v.c.yz * scale, 0.0);
     } else {
         p *= grow;
         // No two trees alike: stretched and squeezed a little, and moved by the wind.
         p *= vec3(0.80 + 0.45 * fract(k * 7.3), 0.80 + 0.45 * fract(k * 3.7), 0.78 + 0.44 * fract(k * 13.1));
         p.xy += v.sway * scale * 0.05 * vec2(sin(frame.time * 1.3 + at.x * 0.05), cos(frame.time * 1.1 + at.y * 0.05));
         vColour = v.c * mix(vec3(0.72, 0.82, 0.80), vec3(1.18, 1.10, 0.95), k) * (0.88 + 0.24 * fract(k * 23.7));
-        vWall = vec3(0);
+        vWall = vec4(v.c.g > v.c.r ? 0.0 : -1.0, p + 37.0 * k);
     }
     p.xy = r * p.xy;
     vPos = at + p;

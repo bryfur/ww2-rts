@@ -125,6 +125,7 @@ void Campaign::step() {
     index();
     history();
     if (hour % 12 == 6) garrisons();
+    arrivals();
     if (hour % 24 == 5 || zones_.empty()) air();
     if (hour % 6 == 0 || hour == 4) supplies();
     if (hour % 3 == 0 || hour == 4) look();
@@ -253,10 +254,33 @@ void Campaign::garrisons() {
         u.id = id, u.name = c.name + " garrison", u.type = int16_t(type), u.nation = c.country, u.cell = u.target = c.cell, u.mission = Mission::Hold;
         u.men = u.start = c.garrison, u.guns = int16_t(c.garrison / 300), u.experience = 420, u.dug = 300, u.cohesion = 850;
         nations[c.country].start += u.men;
-        units.push_back(std::move(u));
-        for (auto& k : known) if (!k.empty()) k.resize(units.size());
+        enlist(std::move(u));
         say(c.cell, c.name + " prepares to defend itself");
-        index();
+    }
+}
+void Campaign::enlist(Unit u) {
+    units.push_back(std::move(u));
+    for (auto& k : known) if (!k.empty()) k.resize(units.size());
+    index();
+}
+
+// New divisions, and those that cross the sea. Both have a date in the data, and happen if the land is still theirs.
+void Campaign::arrivals() {
+    if (hour % 24 != 6) return;
+    for (auto& u : later) {
+        if (hour / 24 != u.ready / 24 || nations[u.nation].fallen || !friends(u.nation, owner[size_t(u.cell)])) continue;
+        nations[u.nation].start += u.men;
+        enlist(u);
+        if (war(u.nation)) say(u.cell, u.name + " is ready for the field");
+    }
+    for (auto& p : passages) {
+        if (hour / 24 != p.hour / 24) continue;
+        Unit& u = units[size_t(p.unit)];
+        const uint8_t there = owner[size_t(p.cell)];
+        if (!u.inField() || u.held || !war(u.nation) || !friends(u.nation, there) || nations[there].fallen) continue;
+        put(p.unit, p.cell);
+        u.target = p.cell, u.next = -1, u.path.clear(), u.mission = Mission::Hold, u.state = State::Ready, u.dug = 0;
+        say(p.cell, u.name + " has crossed to " + nations[there].name);
     }
 }
 

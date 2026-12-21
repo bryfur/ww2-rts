@@ -147,6 +147,7 @@ struct Turn {                                                   // one line of d
     std::string text, condition, fallback;
     int8_t done = 0;                                            // 1 happened, 2 did not
 };
+struct Passage { int unit; int32_t hour, cell; };              // by sea, on a known date: the British Expeditionary Force
 struct Event { int32_t hour; int32_t cell; std::string text; };
 
 // ---- A sector handed to the company battle, and what comes back -----------------------------------------------
@@ -158,6 +159,8 @@ class Campaign {
 public:
     std::shared_ptr<const Ground> ground;
     std::vector<Type> types;                                    // never changes either
+    std::vector<Passage> passages;                              // nor these two: what is still to come
+    std::vector<Unit> later;                                    // divisions raised after 1 September; they join `units` when ready
     std::vector<Nation> nations;                                // by country id
     std::vector<Hq> hqs;
     std::vector<Unit> units;
@@ -210,6 +213,8 @@ private:
     void happen(Turn& t);
     void rest();
     void garrisons();
+    void arrivals();
+    void enlist(Unit u);
     void hold();
     void say(int cell, std::string text) { events.push_back({hour, cell, std::move(text)}); }
     float unit(int who, int purpose, int k = 0) const;          // random 0..1, a function of its arguments and the hour

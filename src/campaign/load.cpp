@@ -217,9 +217,9 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         return -1;
     };
     for (auto& r : u.rows) if (auto h = hqAt.find(u.text(r, "id")); h != hqAt.end()) c.hqs[size_t(h->second)].parent = int16_t(above(u.text(r, "parent")));
-    std::vector<int> crowd(g->size());
+    std::vector<int> crowd(g->size());                        // divisions placed on each square so far
     int unplaced = 0;
-    for (auto& r : u.rows) {
+    auto divisions = [&](const Table& u, std::vector<Unit>& into) { for (auto& r : u.rows) {
         std::string lv = plain(u.text(r, "level"));
         if (levelOf(r) || (lv != "division" && lv != "brigade" && lv != "regiment")) continue;
         if (auto p = rowAt.find(u.text(r, "parent")); p != rowAt.end() && plain(u.text(*p->second, "level")) == "division") continue;      // counted in its division
@@ -266,8 +266,15 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         auto has = [&](std::initializer_list<const char*> w) { for (auto* q : w) if (n.find(q) != std::string::npos) return true; return false; };
         v.experience = int16_t(has({"4th", "4.w", "wave4", "wave_4", "landwehr"}) ? 380 : has({"3rd", "3.w", "wave3", "wave_3", "reserve", "garrison", "fortress", "border", "frontier", "series b", "serie b"}) ? 360 : has({"2nd", "wave2", "wave_2"}) ? 440 : 540);
         v.dug = v.ready <= 0 ? 350 : 0;
-        c.units.push_back(std::move(v));
-    }
+        into.push_back(std::move(v));
+    } };
+    divisions(u, c.units);
+    Table young;
+    if (young.read(f.oob + "/units_later.tsv")) divisions(young, c.later);
+    Table ships;
+    if (ships.read(f.oob + "/moves.tsv")) for (auto& r : ships.rows)
+        for (size_t i = 0; i < c.units.size(); ++i) if (c.units[i].id == ships.text(r, "id"))
+            if (int q = place(ships.number(r, "lon", 0), ships.number(r, "lat", 0)); q >= 0 && g->land[size_t(q)]) c.passages.push_back({int(i), hourOf(ships.text(r, "date"), -1), q});
     if (c.units.empty()) { error = "no divisions in " + f.oob + "/units.tsv"; return false; }
     if (unplaced) notes.push_back(std::to_string(unplaced) + " divisions have no position and were left out");
 

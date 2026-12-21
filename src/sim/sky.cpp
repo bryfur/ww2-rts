@@ -56,7 +56,7 @@ void Battle::bomb(const Strike& s) {
     const uint32_t key = uint32_t(s.x * 7919 + s.y);
     const float turn = unit(key, 40, 0) * 6.2832f, off = unit(key, 40, 1) * (best == INT64_MAX ? 4500 : 2000);
     x += int32_t(std::cos(turn) * off), y += int32_t(std::sin(turn) * off);
-    say(std::to_string(s.aircraft) + " dive bombers attack");
+    events.push_back({tick, std::to_string(s.aircraft) + " dive bombers attack", -1, -1, int(s.side), x / 10, y / 10});
     nearby(x, y, 5000, 5000, [&](int j, const Quick& q) {
         if (q.flags & fGone) return false;
         const Company& c = companies[size_t(j)];

@@ -1,6 +1,7 @@
 // The game's window, camera and main loop. Without a window it takes screenshots or runs the benchmark.
 #include "game.hpp"
 #include "labels.hpp"
+#include "play.hpp"
 #include <SDL3/SDL.h>
 #include <chrono>
 #include <cstdio>
@@ -19,10 +20,11 @@ struct Shot { std::string file; double lon, lat, dist, yaw = 0, tilt = 0; };
 struct Options {
     std::string data;
     int width = 1920, height = 1080, samples = 4;
-    bool validate = false, trace = false, bench = false, hud = true, windowed = false, battle = true;
+    bool validate = false, trace = false, staff = false, bench = false, hud = true, windowed = false, battle = true;
     double advance = 0;                                 // minutes to run the battle before a screenshot
     double seconds = 0;                                 // close the window by itself after this long
     std::vector<Shot> shots;
+    std::string play, targets;                          // a script to play without a window; a file to keep the names of places on the screen in
 };
 
 class App {
@@ -33,10 +35,13 @@ private:
     void render(float dt, bool text);
     void hud(float w, float h);
     void events(bool& quit);
+    void event(const SDL_Event& e, bool& quit);
     void move(double dt);
     void zoom(double factor, double sx, double sy);
     int shots();
     int bench();
+    int play();
+    void save(const std::string& file);
 
     Options opt_;
     SDL_Window* window_ = nullptr;
@@ -125,6 +130,7 @@ void App::render(float dt, bool text) {
     vkCmdDraw(c, 3, 1, 0, 0);
     if (text) {
         labels_.draw(text_, terrain_, cam_, w, h, dt);
+        for (auto& l : layers_) l->under(v, game_);
         for (auto l = layers_.rbegin(); l != layers_.rend(); ++l) (*l)->overlay(v, game_);          // the interface goes on top
         if (opt_.hud) hud(w, h);                // after the layers: counters must not cover the clock
     }
@@ -183,35 +189,60 @@ void App::move(double dt) {
 }
 
 void App::events(bool& quit) {
+    for (SDL_Event e; SDL_PollEvent(&e);) event(e, quit);
+}
+void App::event(const SDL_Event& e, bool& quit) {
     double aspect = double(gpu_.target.width) / std::max(1u, gpu_.target.height);
-    int ww, wh;
-    SDL_GetWindowSize(window_, &ww, &wh);
+    int ww = int(gpu_.target.width), wh = int(gpu_.target.height);
+    if (window_) SDL_GetWindowSize(window_, &ww, &wh);
     auto nx = [&](float x) { return 2.0 * x / std::max(1, ww) - 1; };
     auto ny = [&](float y) { return 2.0 * y / std::max(1, wh) - 1; };
     app::View v = view(0);
-    for (SDL_Event e; SDL_PollEvent(&e);) {
-        bool taken = false;
-        for (auto& l : layers_) if ((taken = l->event(e, v, game_))) break;
-        if (taken) continue;
-        if (e.type == SDL_EVENT_QUIT) quit = true;
-        else if (e.type == SDL_EVENT_MOUSE_WHEEL) zoom(std::pow(0.80, e.wheel.y), nx(e.wheel.mouse_x), ny(e.wheel.mouse_y));
-        else if (e.type == SDL_EVENT_MOUSE_MOTION && (e.motion.state & (SDL_BUTTON_RMASK | (game_.now() ? 0 : SDL_BUTTON_LMASK)))) {
-            game_.look.wanted = false;
-            double ax, ay, bx, by;                      // drag the land
-            if (cam_.pick(nx(e.motion.x - e.motion.xrel), ny(e.motion.y - e.motion.yrel), aspect, ax, ay) && cam_.pick(nx(e.motion.x), ny(e.motion.y), aspect, bx, by) &&
-                std::hypot(ax - bx, ay - by) < cam_.dist)
-                cam_.x += ax - bx, cam_.y += ay - by;
-        } else if (e.type == SDL_EVENT_MOUSE_MOTION && (e.motion.state & SDL_BUTTON_MMASK))
-            cam_.yaw += e.motion.xrel * 0.005, cam_.tilt = std::clamp(cam_.tilt + e.motion.yrel * 0.004, -1.2, 1.2);
-        else if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat) {
-            if (e.key.key == SDLK_ESCAPE && !game_.now()) quit = true;    // in a battle the interface asks first
-            if (e.key.key == SDLK_SPACE) game_.paused = !game_.paused;
-            if (e.key.key == SDLK_F1) details_ = !details_;
-            if (e.key.key == SDLK_F11) SDL_SetWindowFullscreen(window_, !(SDL_GetWindowFlags(window_) & SDL_WINDOW_FULLSCREEN));
-            if (e.key.key == SDLK_P) terrain_.tint = terrain_.tint > 0 ? 0.0f : 1.0f;      // politics on or off
-            if (e.key.key == SDLK_HOME) goal_ = 5.2e6, cam_.yaw = cam_.tilt = 0, anchorX_ = anchorY_ = 0, game_.look.wanted = false;
-        }
+    for (auto& l : layers_) if (l->event(e, v, game_)) return;
+    if (e.type == SDL_EVENT_QUIT) quit = true;
+    else if (e.type == SDL_EVENT_MOUSE_WHEEL) zoom(std::pow(0.80, e.wheel.y), nx(e.wheel.mouse_x), ny(e.wheel.mouse_y));
+    else if (e.type == SDL_EVENT_MOUSE_MOTION && (e.motion.state & (SDL_BUTTON_RMASK | (game_.now() ? 0 : SDL_BUTTON_LMASK)))) {
+        game_.look.wanted = false;
+        double ax, ay, bx, by;                      // drag the land
+        if (cam_.pick(nx(e.motion.x - e.motion.xrel), ny(e.motion.y - e.motion.yrel), aspect, ax, ay) && cam_.pick(nx(e.motion.x), ny(e.motion.y), aspect, bx, by) &&
+            std::hypot(ax - bx, ay - by) < cam_.dist)
+            cam_.x += ax - bx, cam_.y += ay - by;
+    } else if (e.type == SDL_EVENT_MOUSE_MOTION && (e.motion.state & SDL_BUTTON_MMASK))
+        cam_.yaw += e.motion.xrel * 0.005, cam_.tilt = std::clamp(cam_.tilt + e.motion.yrel * 0.004, -1.2, 1.2);
+    else if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat) {
+        if (e.key.key == SDLK_ESCAPE && !game_.now()) quit = true;    // in a battle the interface asks first
+        if (e.key.key == SDLK_SPACE) game_.paused = !game_.paused;
+        if (e.key.key == SDLK_F1) details_ = !details_;
+        if (e.key.key == SDLK_F11 && window_) SDL_SetWindowFullscreen(window_, !(SDL_GetWindowFlags(window_) & SDL_WINDOW_FULLSCREEN));
+        if (e.key.key == SDLK_P) terrain_.tint = terrain_.tint > 0 ? 0.0f : 1.0f;      // politics on or off
+        if (e.key.key == SDLK_HOME) goal_ = 5.2e6, cam_.yaw = cam_.tilt = 0, anchorX_ = anchorY_ = 0, game_.look.wanted = false;
     }
+}
+
+void App::save(const std::string& file) {
+    gpu_.waitIdle();
+    auto px = gpu_.readBack();
+    for (size_t i = 3; i < px.size(); i += 4) px[i] = 255;
+    stbi_write_png(file.c_str(), int(gpu_.target.width), int(gpu_.target.height), 4, px.data(), int(gpu_.target.width) * 4);
+}
+
+int App::play() {                                       // sixty frames to the second, however long they take
+    app::Play p;
+    bool quit = false;
+    auto frame = [&](bool go) {
+        time_ += 1 / 60.0, move(1 / 60.0);
+        if (go) game_.advance(1 / 60.0);
+        render(1 / 60.0f, true);
+    };
+    p.run = [&](double s) { for (int i = 0; i < std::max(1, int(s * 60 + 0.5)); ++i) frame(true); };
+    p.send = [&](const SDL_Event& e) { event(e, quit); };
+    p.shot = [&](const std::string& n) {
+        for (int i = 0; i < 3000 && (i < 4 || !terrain_.settled()); ++i) frame(false);      // the land may take a while to come in
+        save("shots/" + n + ".png");
+    };
+    const bool ok = p.play(opt_.play, game_);
+    puts(ok ? "passed" : "FAILED");
+    return !ok;
 }
 
 int App::shots() {
@@ -222,10 +253,7 @@ int App::shots() {
         int n = 0;
         double used = 0;
         for (; n < 6000 && (n < 40 || !terrain_.settled()) && (used = seconds(Clock::now() - t0)) < 25; ++n) time_ += 1 / 60.0, render(1 / 60.0f, true);
-        gpu_.waitIdle();
-        auto px = gpu_.readBack();
-        for (size_t i = 3; i < px.size(); i += 4) px[i] = 255;
-        stbi_write_png(s.file.c_str(), int(gpu_.target.width), int(gpu_.target.height), 4, px.data(), int(gpu_.target.width) * 4);
+        save(s.file);
         printf("%s: %d frames in %.2f s%s, gpu %.2f ms (", s.file.c_str(), n, used, terrain_.settled() ? "" : " (NOT SETTLED)", gpu_.gpuMs);
         for (auto& t : gpu_.timings) printf("%s %.2f  ", t.name, t.ms);
         printf(") cpu %.2f ms, %d tiles, %d things\n", cpuMs_, terrain_.stats.tiles, terrain_.stats.things);
@@ -278,7 +306,7 @@ int App::run(const Options& o) {
     std::string terrain = o.data + "/europe.map";
     if (!fs::exists(terrain)) terrain = o.data + "/europe8.map";
     if (!world_.open(terrain, o.data + "/europe.vec", error)) { fprintf(stderr, "%s\n", error.c_str()); return 1; }
-    bool screen = o.shots.empty() && !o.bench;
+    bool screen = o.shots.empty() && !o.bench && o.play.empty();
     if (screen) {
         if (!SDL_Init(SDL_INIT_VIDEO)) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
         window_ = SDL_CreateWindow("ww2", 1600, 900, SDL_WINDOW_VULKAN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | (o.windowed ? 0 : SDL_WINDOW_MAXIMIZED));
@@ -290,13 +318,14 @@ int App::run(const Options& o) {
     PipelineInfo p{full_vert, post_frag, postLayout_, gpu_.target.format};
     post_ = gpu_.pipeline(p);
     terrain_.init(gpu_, world_, kHdr, kDepth, VkSampleCountFlagBits(o.samples));
-    game_.trace = o.trace;
+    game_.staff = o.staff;
+    game_.trace = o.trace || !o.play.empty() || !o.targets.empty();
     if (o.battle) scenario::villages(world_);
     labels_.init(world_);
     targets();
     if (o.battle && !game_.startMokra(world_)) fprintf(stderr, "no battle: the map has no railway at Mokra\n");
     layers_.push_back(app::makeEconomy());
-    layers_.push_back(app::makeUi()), layers_.push_back(app::makeUnits()), layers_.push_back(app::makeSound());
+    layers_.push_back(app::makeUi()), layers_.push_back(app::makeUnits()), layers_.push_back(app::makeSound()), layers_.push_back(app::makeCampaign());
     { app::View v = view(0); for (auto& l : layers_) l->init(v, game_); }
     if (o.advance > 0) { game_.paused = false; for (int i = 0; i < int(o.advance * 4); ++i) game_.advance(0.25 / game_.speed); game_.paused = true; }
     map::project(20, 52, cam_.x, cam_.y);
@@ -305,8 +334,10 @@ int App::run(const Options& o) {
     int result = 0;
     if (!o.shots.empty()) result = shots();
     else if (o.bench) result = bench();
+    else if (!o.play.empty()) result = play();
     else {
         bool quit = false;
+        double told = 0;
         for (auto last = Clock::now(); !quit;) {
             auto t = Clock::now();
             double dt = std::min(0.1, seconds(t - last));
@@ -316,6 +347,13 @@ int App::run(const Options& o) {
             move(dt);
             game_.advance(dt);
             render(float(dt), true);
+            if (!o.targets.empty() && time_ > told + 0.1) {
+                told = time_;
+                if (FILE* f = fopen((o.targets + ".new").c_str(), "w")) {
+                    for (auto& t : game_.targets) fprintf(f, "%s %.0f %.0f\n", t.name.c_str(), t.x, t.y);
+                    fclose(f), rename((o.targets + ".new").c_str(), o.targets.c_str());
+                }
+            }
             if (o.seconds > 0 && time_ > o.seconds) quit = true, printf("%llu frames in %.1f s, %d tiles, %d places waiting, %s video\n", (unsigned long long)gpu_.frame, time_, terrain_.stats.tiles, terrain_.stats.pending, SDL_GetCurrentVideoDriver());
         }
     }
@@ -342,6 +380,9 @@ int main(int argc, char** argv) {
         else if (a == "--samples") o.samples = std::atoi(value());
         else if (a == "--validate") o.validate = true;
         else if (a == "--trace") o.trace = true;
+        else if (a == "--staff") o.staff = true;
+        else if (a == "--play") o.play = value();
+        else if (a == "--targets") o.targets = value();
         else if (a == "--bench") o.bench = true;
         else if (a == "--seconds") o.seconds = std::atof(value());
         else if (a == "--no-hud") o.hud = false;
@@ -354,7 +395,7 @@ int main(int argc, char** argv) {
             if (sscanf(value(), "%255[^:]:%lf:%lf:%lf:%lf:%lf", file, &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 4) { fprintf(stderr, "--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
             s.file = file, o.shots.push_back(s);
         } else {
-            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--seconds N] [--advance MINUTES] [--no-battle] [--no-hud] [--validate] [--trace]\n");
+            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--seconds N] [--advance MINUTES] [--no-battle] [--no-hud] [--validate] [--trace] [--staff] [--play SCRIPT] [--targets FILE]\n");
             return 2;
         }
     }

@@ -183,6 +183,18 @@ void Terrain::init(Gpu& gpu, World& world, VkFormat colour, VkFormat depth, VkSa
     for (int i = 0; i < n; ++i) workers_.emplace_back([this] { work(); });
 }
 
+void Terrain::own(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint8_t* cells) {
+    if (!w || !h) return;
+    Slice s = gpu_->alloc(VkDeviceSize(w) * h);
+    std::memcpy(s.map, cells, size_t(w) * h);
+    VkBufferImageCopy r{};
+    r.bufferOffset = s.offset, r.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
+    r.imageOffset = {int32_t(x), int32_t(y), 0}, r.imageExtent = {w, h, 1};
+    gpu_->barrier(VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, VK_ACCESS_2_SHADER_READ_BIT, VK_PIPELINE_STAGE_2_TRANSFER_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT);
+    vkCmdCopyBufferToImage(gpu_->cmd, s.buffer, owners_.handle, VK_IMAGE_LAYOUT_GENERAL, 1, &r);
+    gpu_->barrier(VK_PIPELINE_STAGE_2_TRANSFER_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, VK_ACCESS_2_SHADER_READ_BIT);
+}
+
 void Terrain::shutdown() {
     if (!gpu_) return;
     { std::lock_guard l(mutex_); stop_ = true; }

@@ -1,0 +1,315 @@
+# What really happened, to compare the run with. per_month: the mean over the months from..to, both counted; stocks, strengths and holdings: the value at the end of the month.
+series	from	to	per_month	unit	source	confidence	note
+# Steel, thousand tonnes a month: Reich with annexed lands and occupied Europe
+steel	1939-09	1939-12	1975	kt	LONG_STEEL	medium	The mean of 1939; no monthly figure found. Call-ups and the clearing of the Saar must have cost something
+steel	1940-01	1940-12	1791.667	kt	LONG_STEEL	high	
+steel	1941-01	1941-12	2675.0	kt	LONG_STEEL	high	
+steel	1942-01	1942-12	2658.333	kt	LONG_STEEL	high	
+steel	1943-01	1943-12	2875.0	kt	LONG_STEEL	high	
+steel	1944-01	1944-01	3000	kt	LONG_STEEL	high	
+steel	1944-02	1944-02	3000	kt	LONG_STEEL	high	
+steel	1944-03	1944-03	3200	kt	LONG_STEEL	high	
+steel	1944-04	1944-04	2900	kt	LONG_STEEL	high	
+steel	1944-05	1944-05	2800	kt	LONG_STEEL	high	
+steel	1944-06	1944-06	2700	kt	LONG_STEEL	high	
+steel	1944-07	1944-07	2800	kt	LONG_STEEL	high	
+steel	1944-08	1944-08	2200	kt	LONG_STEEL	high	
+steel	1944-09	1944-09	2000	kt	LONG_STEEL	high	
+steel	1944-10	1944-10	1700	kt	LONG_STEEL	high	
+steel	1944-11	1944-11	1300	kt	LONG_STEEL	high	
+steel	1944-12	1944-12	1000	kt	LONG_STEEL	high	
+# Ammunition, thousand tonnes
+ammo	1939-09	1939-12	41	kt	LONG_WEAPONS	low	Ours: the tonnage of 1940 scaled by rounds a month for the 10.5 cm and 15 cm howitzers (528 and 135 thousand against 912 and 246)
+ammo	1940-01	1940-12	72.083	kt	EICHHOLTZ_S	medium	
+ammo	1941-01	1941-12	45.0	kt	EICHHOLTZ_S	medium	
+ammo	1942-01	1942-12	105.833	kt	EICHHOLTZ_S	medium	
+ammo	1943-01	1943-12	213.167	kt	EICHHOLTZ_S	medium	
+ammo	1944-01	1944-12	279.167	kt	EICHHOLTZ_S	medium	
+# Tanks, assault guns and self-propelled guns, pieces
+tanks	1939-09	1939-12	92	pieces	USSBS_TANK	medium	62 a month in German works and about 30 Panzer 38(t)
+tanks	1940-01	1940-12	136.917	pieces	USSBS_TANK	high	
+tanks	1941-01	1941-12	317.167	pieces	USSBS_TANK	high	
+tanks	1942-01	1942-12	514.5	pieces	USSBS_TANK	high	
+tanks	1943-01	1943-12	996.75	pieces	USSBS_TANK	high	
+tanks	1944-01	1944-01	1284	pieces	USSBS_TANK	high	
+tanks	1944-02	1944-02	1370	pieces	USSBS_TANK	high	
+tanks	1944-03	1944-03	1520	pieces	USSBS_TANK	high	
+tanks	1944-04	1944-04	1542	pieces	USSBS_TANK	high	
+tanks	1944-05	1944-05	1715	pieces	USSBS_TANK	high	
+tanks	1944-06	1944-06	1697	pieces	USSBS_TANK	high	
+tanks	1944-07	1944-07	1680	pieces	USSBS_TANK	high	
+tanks	1944-08	1944-08	1616	pieces	USSBS_TANK	high	
+tanks	1944-09	1944-09	1566	pieces	USSBS_TANK	high	
+tanks	1944-10	1944-10	1612	pieces	USSBS_TANK	high	
+tanks	1944-11	1944-11	1770	pieces	USSBS_TANK	high	
+tanks	1944-12	1944-12	1854	pieces	USSBS_TANK	high	
+kind.medium_tank	1940-01	1940-12	97.5	pieces	USSBS_TANK	high	
+kind.medium_tank	1941-01	1941-12	211.917	pieces	USSBS_TANK	high	
+kind.support_tank	1940-01	1940-12	23.333	pieces	USSBS_TANK	high	
+kind.support_tank	1941-01	1941-12	40.0	pieces	USSBS_TANK	high	
+kind.support_tank	1942-01	1942-12	80.333	pieces	USSBS_TANK	high	
+kind.support_tank	1943-01	1943-12	256.083	pieces	USSBS_TANK	high	
+kind.support_tank	1944-01	1944-12	280.917	pieces	USSBS_TANK	high	
+kind.assault_gun	1940-01	1940-03	3.33	pieces	SPIELBERGER	high	
+kind.assault_gun	1940-04	1940-06	10.67	pieces	SPIELBERGER	high	
+kind.assault_gun	1940-07	1940-09	17.0	pieces	SPIELBERGER	high	
+kind.assault_gun	1940-10	1940-12	30.33	pieces	SPIELBERGER	high	
+kind.assault_gun	1941-01	1941-03	34.67	pieces	SPIELBERGER	high	
+kind.assault_gun	1941-04	1941-06	50.33	pieces	SPIELBERGER	high	
+kind.assault_gun	1941-07	1941-09	40.67	pieces	SPIELBERGER	high	
+kind.assault_gun	1941-10	1941-12	54.33	pieces	SPIELBERGER	high	
+# Weapons, pieces; monthly in the source, by quarter here
+kind.rifle	1939-09	1939-09	87243.0	pieces	LONG_WEAPONS	high	
+kind.rifle	1939-10	1939-12	83222.0	pieces	LONG_WEAPONS	high	
+kind.rifle	1940-01	1940-03	97870.33	pieces	LONG_WEAPONS	high	
+kind.rifle	1940-04	1940-06	108944.33	pieces	LONG_WEAPONS	high	
+kind.rifle	1940-07	1940-09	110083.0	pieces	LONG_WEAPONS	high	
+kind.rifle	1940-10	1940-12	114342.0	pieces	LONG_WEAPONS	high	
+kind.rifle	1941-01	1941-03	122774.0	pieces	LONG_WEAPONS	high	
+kind.rifle	1941-04	1941-06	122609.67	pieces	LONG_WEAPONS	high	
+kind.rifle	1941-07	1941-09	104396.33	pieces	LONG_WEAPONS	high	
+kind.rifle	1941-10	1941-12	73987.67	pieces	LONG_WEAPONS	high	
+kind.mg	1939-09	1939-09	3526.0	pieces	LONG_WEAPONS	high	
+kind.mg	1939-10	1939-12	3188.67	pieces	LONG_WEAPONS	high	
+kind.mg	1940-01	1940-03	3714.67	pieces	LONG_WEAPONS	high	
+kind.mg	1940-04	1940-06	4479.33	pieces	LONG_WEAPONS	high	
+kind.mg	1940-07	1940-09	4947.0	pieces	LONG_WEAPONS	high	
+kind.mg	1940-10	1940-12	5617.0	pieces	LONG_WEAPONS	high	
+kind.mg	1941-01	1941-03	7809.0	pieces	LONG_WEAPONS	high	
+kind.mg	1941-04	1941-06	8053.67	pieces	LONG_WEAPONS	high	
+kind.mg	1941-07	1941-09	6138.0	pieces	LONG_WEAPONS	high	
+kind.mg	1941-10	1941-12	4403.33	pieces	LONG_WEAPONS	high	
+kind.field_gun	1939-09	1939-09	83.0	pieces	LONG_WEAPONS	high	
+kind.field_gun	1939-10	1939-12	136.0	pieces	LONG_WEAPONS	high	
+kind.field_gun	1940-01	1940-03	111.67	pieces	LONG_WEAPONS	high	
+kind.field_gun	1940-04	1940-06	146.33	pieces	LONG_WEAPONS	high	
+kind.field_gun	1940-07	1940-09	103.67	pieces	LONG_WEAPONS	high	
+kind.field_gun	1940-10	1940-12	115.33	pieces	LONG_WEAPONS	high	
+kind.field_gun	1941-01	1941-03	125.33	pieces	LONG_WEAPONS	high	
+kind.field_gun	1941-04	1941-06	120.33	pieces	LONG_WEAPONS	high	
+kind.field_gun	1941-07	1941-09	103.33	pieces	LONG_WEAPONS	high	
+kind.field_gun	1941-10	1941-12	37.0	pieces	LONG_WEAPONS	high	
+kind.heavy_howitzer	1939-09	1939-09	51.0	pieces	LONG_WEAPONS	high	
+kind.heavy_howitzer	1939-10	1939-12	46.33	pieces	LONG_WEAPONS	high	
+kind.heavy_howitzer	1940-01	1940-03	37.0	pieces	LONG_WEAPONS	high	
+kind.heavy_howitzer	1940-04	1940-06	54.0	pieces	LONG_WEAPONS	high	
+kind.heavy_howitzer	1940-07	1940-09	38.33	pieces	LONG_WEAPONS	high	
+kind.heavy_howitzer	1940-10	1940-12	58.0	pieces	LONG_WEAPONS	high	
+kind.heavy_howitzer	1941-01	1941-03	61.33	pieces	LONG_WEAPONS	high	
+kind.heavy_howitzer	1941-04	1941-06	45.67	pieces	LONG_WEAPONS	high	
+kind.heavy_howitzer	1941-07	1941-09	39.33	pieces	LONG_WEAPONS	high	
+kind.heavy_howitzer	1941-10	1941-12	19.67	pieces	LONG_WEAPONS	high	
+kind.at_gun	1939-09	1939-09	302.0	pieces	LONG_WEAPONS	high	3.7, 4.7 and 5 cm
+kind.at_gun	1939-10	1939-12	310.67	pieces	LONG_WEAPONS	high	
+kind.at_gun	1940-01	1940-03	304.0	pieces	LONG_WEAPONS	high	
+kind.at_gun	1940-04	1940-06	306.0	pieces	LONG_WEAPONS	high	
+kind.at_gun	1940-07	1940-09	293.33	pieces	LONG_WEAPONS	high	
+kind.at_gun	1940-10	1940-12	285.0	pieces	LONG_WEAPONS	high	
+kind.at_gun	1941-01	1941-03	316.33	pieces	LONG_WEAPONS	high	
+kind.at_gun	1941-04	1941-06	349.0	pieces	LONG_WEAPONS	high	
+kind.at_gun	1941-07	1941-09	317.33	pieces	LONG_WEAPONS	high	
+kind.at_gun	1941-10	1941-12	257.67	pieces	LONG_WEAPONS	high	
+kind.flak_heavy	1939-09	1939-09	52.0	pieces	LONG_WEAPONS	high	8.8 and 10.5 cm
+kind.flak_heavy	1939-10	1939-12	56.33	pieces	LONG_WEAPONS	high	
+kind.flak_heavy	1940-01	1940-03	87.67	pieces	LONG_WEAPONS	high	
+kind.flak_heavy	1940-04	1940-06	96.67	pieces	LONG_WEAPONS	high	
+kind.flak_heavy	1940-07	1940-09	114.0	pieces	LONG_WEAPONS	high	
+kind.flak_heavy	1940-10	1940-12	125.33	pieces	LONG_WEAPONS	high	
+kind.flak_heavy	1941-01	1941-03	111.33	pieces	LONG_WEAPONS	high	
+kind.flak_heavy	1941-04	1941-06	181.67	pieces	LONG_WEAPONS	high	
+kind.flak_heavy	1941-07	1941-09	190.67	pieces	LONG_WEAPONS	high	
+kind.flak_heavy	1941-10	1941-12	204.67	pieces	LONG_WEAPONS	high	
+# Lorries pieces
+kind.truck	1939-09	1939-12	4600	pieces	USSBS_MV	low	Ours: between the 8,480 a month of the whole of 1939 and the 5,275 of 1940; civilian output was stopped when the war began
+kind.truck	1940-01	1940-12	5274.667	pieces	USSBS_MV	high	
+kind.truck	1941-01	1941-12	5200.0	pieces	USSBS_MV	high	
+kind.truck	1942-01	1942-12	6773.25	pieces	USSBS_MV	high	
+kind.truck	1943-01	1943-12	9090.417	pieces	USSBS_MV	high	
+kind.tractor	1940-01	1940-12	536.25	pieces	USSBS_MV	high	
+kind.tractor	1941-01	1941-12	735.083	pieces	USSBS_MV	high	
+kind.tractor	1942-01	1942-12	894.417	pieces	USSBS_MV	high	
+kind.tractor	1943-01	1943-12	1461.25	pieces	USSBS_MV	high	
+# Aircraft, pieces
+aircraft	1939-09	1939-12	691	pieces	USSBS_AIR	medium	The mean of 1939
+aircraft	1940-01	1940-12	857.167	pieces	USSBS_AIR	high	MURRAY table XX has 10,826 for 1940
+aircraft	1941-01	1941-12	981.333	pieces	USSBS_AIR	high	
+aircraft	1942-01	1942-12	1296.333	pieces	USSBS_AIR	high	
+aircraft	1943-01	1943-12	2127.25	pieces	USSBS_AIR	high	
+aircraft	1944-01	1944-12	3317.25	pieces	USSBS_AIR	high	
+kind.fighter	1939-09	1939-12	112	pieces	WP_LUFT	medium	
+kind.fighter	1940-01	1940-12	138.917	pieces	WP_LUFT	medium	With fighter-bombers and reconnaissance versions of the same models from 1941. MURRAY table XXII: 156 a month in 1940, 243 and 231 in the halves of 1941
+kind.fighter	1941-01	1941-12	251.5	pieces	WP_LUFT	medium	
+kind.fighter	1942-01	1942-12	381.917	pieces	WP_LUFT	medium	
+kind.fighter	1943-01	1943-12	792.333	pieces	WP_LUFT	medium	
+kind.fighter	1944-01	1944-12	2176.417	pieces	WP_LUFT	medium	
+kind.bomber	1939-09	1939-12	184	pieces	WP_LUFT	medium	
+kind.bomber	1940-01	1940-12	265.167	pieces	WP_LUFT	medium	With the reconnaissance versions of the Ju 88
+kind.bomber	1941-01	1941-12	328.417	pieces	WP_LUFT	medium	
+kind.bomber	1942-01	1942-12	408.667	pieces	WP_LUFT	medium	
+kind.bomber	1943-01	1943-12	420.25	pieces	WP_LUFT	medium	
+kind.bomber	1944-01	1944-12	273.917	pieces	WP_LUFT	medium	
+kind.dive_bomber	1939-09	1939-12	33	pieces	WP_LUFT	medium	
+kind.dive_bomber	1940-01	1940-12	50.25	pieces	WP_LUFT	medium	
+kind.dive_bomber	1941-01	1941-12	41.667	pieces	WP_LUFT	medium	
+kind.dive_bomber	1942-01	1942-12	80.0	pieces	WP_LUFT	medium	
+kind.dive_bomber	1943-01	1943-12	139.333	pieces	WP_LUFT	medium	
+kind.dive_bomber	1944-01	1944-12	84.333	pieces	WP_LUFT	medium	
+# U-boats, pieces
+kind.submarine	1939-09	1939-09	2	pieces	SALAVRAKOS	medium	Months given in table 11, from Germany and the Second World War VI. By the year the sources disagree: 1940 has 40 (HARRISON) or 68 (Overy, in SALAVRAKOS table 10), 1941 has 196 or 129
+kind.submarine	1939-11	1939-11	2	pieces	SALAVRAKOS	medium	
+kind.submarine	1940-01	1940-01	2	pieces	SALAVRAKOS	medium	
+kind.submarine	1940-05	1940-05	3	pieces	SALAVRAKOS	medium	
+kind.submarine	1940-06	1940-06	3	pieces	SALAVRAKOS	medium	
+kind.submarine	1940-11	1940-11	9	pieces	SALAVRAKOS	medium	
+kind.submarine	1940-12	1940-12	9	pieces	SALAVRAKOS	medium	
+kind.submarine	1941-03	1941-03	11	pieces	SALAVRAKOS	medium	
+kind.submarine	1941-06	1941-06	15	pieces	SALAVRAKOS	medium	
+kind.submarine	1941-08	1941-08	19	pieces	SALAVRAKOS	medium	
+kind.submarine	1941-09	1941-09	24	pieces	SALAVRAKOS	medium	
+kind.submarine	1941-12	1941-12	22	pieces	SALAVRAKOS	medium	
+kind.submarine	1942-02	1942-02	16	pieces	SALAVRAKOS	medium	
+kind.submarine	1942-04	1942-04	17	pieces	SALAVRAKOS	medium	
+kind.submarine	1942-06	1942-06	21	pieces	SALAVRAKOS	medium	
+kind.submarine	1942-09	1942-09	18	pieces	SALAVRAKOS	medium	
+kind.submarine	1942-11	1942-11	24	pieces	SALAVRAKOS	medium	
+kind.submarine	1942-12	1942-12	23	pieces	SALAVRAKOS	medium	
+kind.submarine	1943-01	1943-01	22	pieces	SALAVRAKOS	medium	
+kind.submarine	1943-03	1943-03	27	pieces	SALAVRAKOS	medium	
+kind.submarine	1943-05	1943-05	26	pieces	SALAVRAKOS	medium	
+kind.submarine	1943-06	1943-06	25	pieces	SALAVRAKOS	medium	
+kind.submarine	1943-09	1943-09	21	pieces	SALAVRAKOS	medium	
+kind.submarine	1943-10	1943-10	28	pieces	SALAVRAKOS	medium	
+kind.submarine	1943-11	1943-11	25	pieces	SALAVRAKOS	medium	
+kind.submarine	1943-12	1943-12	28	pieces	SALAVRAKOS	medium	
+# Railway, pieces
+kind.locomotive	1940-01	1940-12	140.667	pieces	WW2W	low	
+kind.locomotive	1941-01	1941-12	159.833	pieces	WW2W	low	
+kind.locomotive	1942-01	1942-12	219.75	pieces	WW2W	low	
+kind.locomotive	1943-01	1943-12	436.917	pieces	WW2W	low	
+kind.locomotive	1944-01	1944-12	291.25	pieces	WW2W	low	
+kind.wagon	1940-01	1940-12	2350.0	pieces	WW2W	low	
+kind.wagon	1941-01	1941-12	3737.083	pieces	WW2W	low	
+kind.wagon	1942-01	1942-12	5074.333	pieces	WW2W	low	
+kind.wagon	1943-01	1943-12	5521.917	pieces	WW2W	low	
+kind.wagon	1944-01	1944-12	3765.75	pieces	WW2W	low	
+# Fuel, thousand tonnes: production in Germany, then use, then the stock at the end of the year
+made.avgas	1940-01	1940-12	53.583	kt	USSBS_OIL	high	
+made.avgas	1941-01	1941-12	74.083	kt	USSBS_OIL	high	
+made.avgas	1942-01	1942-12	114.167	kt	USSBS_OIL	high	
+made.avgas	1943-01	1943-12	149.0	kt	USSBS_OIL	high	
+made.avgas	1944-01	1944-12	83.167	kt	USSBS_OIL	high	
+made.petrol	1940-01	1940-12	94.833	kt	USSBS_OIL	high	
+made.petrol	1941-01	1941-12	96.667	kt	USSBS_OIL	high	
+made.petrol	1942-01	1942-12	83.5	kt	USSBS_OIL	high	
+made.petrol	1943-01	1943-12	94.417	kt	USSBS_OIL	high	
+made.petrol	1944-01	1944-12	77.917	kt	USSBS_OIL	high	
+made.diesel	1940-01	1940-12	65.083	kt	USSBS_OIL	high	
+made.diesel	1941-01	1941-12	92.833	kt	USSBS_OIL	high	
+made.diesel	1942-01	1942-12	107.083	kt	USSBS_OIL	high	
+made.diesel	1943-01	1943-12	113.167	kt	USSBS_OIL	high	
+made.diesel	1944-01	1944-12	74.083	kt	USSBS_OIL	high	
+used.avgas	1940-01	1940-12	71.917	kt	USSBS_EFF	high	
+used.avgas	1941-01	1941-12	106.167	kt	USSBS_EFF	high	
+used.avgas	1942-01	1942-12	118.833	kt	USSBS_EFF	high	
+used.avgas	1943-01	1943-12	152.083	kt	USSBS_EFF	high	
+used.avgas	1944-01	1944-12	116.917	kt	USSBS_EFF	high	
+used.petrol	1940-01	1940-12	150.917	kt	USSBS_EFF	high	
+used.petrol	1941-01	1941-12	208.667	kt	USSBS_EFF	high	
+used.petrol	1942-01	1942-12	174.083	kt	USSBS_EFF	high	
+used.petrol	1943-01	1943-12	175.083	kt	USSBS_EFF	high	
+used.petrol	1944-01	1944-12	150.417	kt	USSBS_EFF	high	
+used.diesel	1940-01	1940-12	111.25	kt	USSBS_EFF	high	
+used.diesel	1941-01	1941-12	154.667	kt	USSBS_EFF	high	
+used.diesel	1942-01	1942-12	126.583	kt	USSBS_EFF	high	
+used.diesel	1943-01	1943-12	145.333	kt	USSBS_EFF	high	
+used.diesel	1944-01	1944-12	119.583	kt	USSBS_EFF	high	
+stock.avgas	1939-12	1939-12	511	kt	USSBS_EFF	high	
+stock.petrol	1939-12	1939-12	280	kt	USSBS_EFF	high	
+stock.diesel	1939-12	1939-12	150	kt	USSBS_EFF	high	
+stock.avgas	1940-12	1940-12	613	kt	USSBS_EFF	high	
+stock.petrol	1940-12	1940-12	599	kt	USSBS_EFF	high	
+stock.diesel	1940-12	1940-12	296	kt	USSBS_EFF	high	
+stock.avgas	1941-12	1941-12	254	kt	USSBS_EFF	high	
+stock.petrol	1941-12	1941-12	379	kt	USSBS_EFF	high	
+stock.diesel	1941-12	1941-12	164	kt	USSBS_EFF	high	
+stock.avgas	1942-12	1942-12	324	kt	USSBS_EFF	high	
+stock.petrol	1942-12	1942-12	313	kt	USSBS_EFF	high	
+stock.diesel	1942-12	1942-12	138	kt	USSBS_EFF	high	
+stock.avgas	1943-12	1943-12	440	kt	USSBS_EFF	high	
+stock.petrol	1943-12	1943-12	436	kt	USSBS_EFF	high	
+stock.diesel	1943-12	1943-12	244	kt	USSBS_EFF	high	
+stock.avgas	1944-12	1944-12	146	kt	USSBS_EFF	high	
+stock.petrol	1944-12	1944-12	118	kt	USSBS_EFF	high	
+stock.diesel	1944-12	1944-12	121	kt	USSBS_EFF	high	
+civil.petrol	1940-01	1940-12	70.917	kt	USSBS_OIL	high	
+civil.petrol	1941-01	1941-12	53.333	kt	USSBS_OIL	high	
+civil.petrol	1942-01	1942-12	28.75	kt	USSBS_OIL	high	
+civil.petrol	1943-01	1943-12	24.833	kt	USSBS_OIL	high	
+civil.petrol	1944-01	1944-12	23.75	kt	USSBS_OIL	high	
+# Other materials, thousand tonnes
+made.rubber	1940-01	1940-12	3.333	kt	USSBS_EFF	high	
+made.rubber	1941-01	1941-12	5.75	kt	USSBS_EFF	high	
+made.rubber	1942-01	1942-12	8.167	kt	USSBS_EFF	high	
+made.rubber	1943-01	1943-12	9.75	kt	USSBS_EFF	high	
+made.aluminium	1940-01	1940-12	22.108	kt	WW2W	low	
+made.aluminium	1941-01	1941-12	26.3	kt	WW2W	low	
+made.aluminium	1942-01	1942-12	35.0	kt	WW2W	low	
+made.aluminium	1943-01	1943-12	36.0	kt	WW2W	low	
+made.aluminium	1944-01	1944-12	39.167	kt	WW2W	low	
+stock.ore	1939-12	1939-12	3000	kt	LONG_STEEL	high	
+stock.ore	1940-12	1940-12	3100	kt	LONG_STEEL	high	
+stock.ore	1941-12	1941-12	4800	kt	LONG_STEEL	high	
+stock.ore	1942-12	1942-12	4600	kt	LONG_STEEL	high	
+stock.ore	1943-12	1943-12	5700	kt	LONG_STEEL	high	
+stock.ore	1944-12	1944-12	2000	kt	LONG_STEEL	high	
+imported.ore	1939-09	1939-12	560	kt	LONG_STEEL	low	Ours, from the port figures; iron content
+imported.ore	1940-01	1940-12	500.417	kt	LONG_STEEL	high	Iron content
+imported.ore	1941-01	1941-12	443.75	kt	LONG_STEEL	high	
+imported.ore	1942-01	1942-12	417.583	kt	LONG_STEEL	high	
+imported.ore	1943-01	1943-12	486.0	kt	LONG_STEEL	high	
+# People, millions, on 31 May
+people.german	1940-05	1940-05	34.4	million	OVERY	high	
+people.women	1940-05	1940-05	14.24	million	OVERY	high	Table 12 times the share in table 13
+people.german	1941-05	1941-05	32.72	million	OVERY	high	
+people.women	1941-05	1941-05	13.94	million	OVERY	high	
+people.german	1942-05	1942-05	31.16	million	OVERY	high	
+people.women	1942-05	1942-05	14.33	million	OVERY	high	
+people.german	1943-05	1943-05	30.27	million	OVERY	high	
+people.women	1943-05	1943-05	14.77	million	OVERY	high	
+people.german	1944-05	1944-05	28.98	million	OVERY	high	
+people.women	1944-05	1944-05	14.95	million	OVERY	high	
+people.farm	1940-05	1940-05	10.007	million	OVERY	high	
+people.farm	1941-05	1941-05	9.262	million	OVERY	high	
+people.farm	1942-05	1942-05	9.252	million	OVERY	high	
+people.farm	1943-05	1943-05	9.008	million	OVERY	high	
+people.farm	1944-05	1944-05	8.708	million	OVERY	high	
+service.army	1940-06	1940-06	4.55	million	WP_WEHR	medium	
+service.air	1940-06	1940-06	1.2	million	WP_WEHR	medium	
+service.navy	1940-06	1940-06	0.25	million	WP_WEHR	medium	
+service.army	1941-06	1941-06	5.0	million	WP_WEHR	medium	
+service.air	1941-06	1941-06	1.68	million	WP_WEHR	medium	
+service.navy	1941-06	1941-06	0.404	million	WP_WEHR	medium	
+service.army	1942-06	1942-06	5.8	million	WP_WEHR	medium	
+service.air	1942-06	1942-06	1.7	million	WP_WEHR	medium	
+service.navy	1942-06	1942-06	0.58	million	WP_WEHR	medium	
+service.army	1943-06	1943-06	6.55	million	WP_WEHR	medium	
+service.air	1943-06	1943-06	1.7	million	WP_WEHR	medium	
+service.navy	1943-06	1943-06	0.78	million	WP_WEHR	medium	
+service.army	1944-06	1944-06	6.51	million	WP_WEHR	medium	
+service.air	1944-06	1944-06	1.5	million	WP_WEHR	medium	
+service.navy	1944-06	1944-06	0.81	million	WP_WEHR	medium	
+# Civilian consumption a head, 1938 = 1000
+comfort	1940-01	1940-12	884	index	OVERY	high	Table 6: old Reich
+comfort	1941-01	1941-12	819	index	OVERY	high	
+comfort	1942-01	1942-12	753	index	OVERY	high	
+comfort	1943-01	1943-12	753	index	OVERY	high	
+comfort	1944-01	1944-12	700	index	OVERY	high	
+# The army of spring 1940: vehicles in the army's hands on 1 May, pieces
+held.pz1	1940-04	1940-04	1077	pieces	PW_INV	high	
+held.pz2	1940-04	1940-04	1109	pieces	PW_INV	high	
+held.pz35t	1940-04	1940-04	143	pieces	PW_INV	high	
+held.pz38t	1940-04	1940-04	238	pieces	PW_INV	high	
+held.pz3	1940-04	1940-04	381	pieces	PW_INV	high	
+held.pz4	1940-04	1940-04	290	pieces	PW_INV	high	
+held.stug3	1940-04	1940-04	23	pieces	PW_INV	high	
+divisions	1940-05	1940-05	157	divisions	WP_BOF	medium	

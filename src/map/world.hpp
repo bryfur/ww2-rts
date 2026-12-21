@@ -1,0 +1,88 @@
+// The map as the rest of the game sees it: terrain tiles at any level, lines, places, countries.
+#pragma once
+#include "codec.hpp"
+#include <list>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+namespace map {
+
+constexpr int kFinest = 14;             // 2 m heights. Levels past the stored ones are generated.
+constexpr int kThings = 13;             // trees and houses come with tiles of this level (1 km)
+constexpr int kCoverN = kCells + 2;     // cover and line cells along a tile, border included
+constexpr int kLineReach = 8;           // distances to lines are kept up to this many cells
+
+enum LineKind : uint8_t { Border, River, Rail, Road, Coast, kLineKinds };
+enum ThingKind : uint8_t { Conifer, Broadleaf, House, kThingKinds };
+
+struct Thing {                          // 12 bytes, read as is by the vertex shader
+    uint16_t x, y;                      // position in the tile, 0..65535
+    float z;                            // ground height, metres
+    uint8_t scale, turn, tint, kind;
+};
+
+struct Tile {
+    uint16_t height[kHeightN * kHeightN];
+    uint8_t cover[kCoverN * kCoverN * 2];       // class pair, fraction of the second
+    uint8_t lines[kCoverN * kCoverN * 4];       // distance to border, river, rail, road
+    std::vector<Thing> things;                  // sorted by kind
+    uint32_t count[kThingKinds] = {};
+    float lo = 0, hi = 0;
+    bool sea = false;                           // nothing but sea here and below
+};
+
+struct Country { uint8_t id, r, g, b; float x, y, reach; std::string name; };
+struct Place { float x, y; uint32_t people; uint8_t rank, capital, owner; std::string name; };
+
+class World {
+public:
+    bool open(const std::string& terrain, const std::string& vectors, std::string& error);
+    ~World();
+    void load(int level, uint32_t x, uint32_t y, Tile& out);     // any thread
+    int leaf() const { return leaf_; }
+
+    std::vector<Country> countries;
+    std::vector<Place> places;                  // most important first
+    std::vector<uint8_t> owner;                 // country id per kilometre
+    uint32_t ownerSide = 0;
+
+private:
+    struct Leaf {
+        uint16_t height[kHeightN * kHeightN];
+        std::vector<uint8_t> pair, frac;
+        int n = 0;                              // cover cells along the side, without the border
+    };
+    struct Segment { int32_t x0, y0, x1, y1; uint8_t kind, rank; };
+    const Entry* find(int level, int64_t x, int64_t y) const;
+    void decode(const Entry* e, Leaf& out) const;
+    std::shared_ptr<const Leaf> leafAt(int64_t x, int64_t y);
+    void stored(const Entry* e, int level, uint32_t x, uint32_t y, Tile& out);
+    void generated(int level, uint32_t x, uint32_t y, Tile& out);
+    void drawLines(int level, uint32_t x, uint32_t y, Tile& out) const;
+    void raiseWoods(int level, uint32_t x, uint32_t y, Tile& out) const;
+    void placeThings(int level, uint32_t x, uint32_t y, Tile& out) const;
+    bool readVectors(const std::string& path, std::string& error);
+
+    const uint8_t* file_ = nullptr;
+    size_t size_ = 0;
+    const Entry* entries_ = nullptr;
+    uint32_t count_ = 0;
+    int leaf_ = kLeaf;
+
+    std::mutex mutex_;
+    std::list<uint64_t> order_;
+    std::unordered_map<uint64_t, std::pair<std::shared_ptr<const Leaf>, std::list<uint64_t>::iterator>> cache_;
+
+    // Line segments by square, thinned out for the coarse levels.
+    struct Detail { int level; double thin; std::vector<std::vector<Segment>> squares; };
+    Detail detail_[3] = {{8, 0, {}}, {5, 150, {}}, {2, 1500, {}}};
+};
+
+// Longitude and latitude (degrees) to map metres and back.
+void project(double lon, double lat, double& x, double& y);
+void unproject(double x, double y, double& lon, double& lat);
+
+}  // namespace map

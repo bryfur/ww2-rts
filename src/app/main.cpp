@@ -1,0 +1,343 @@
+// The game's window, camera and main loop. Without a window it takes screenshots or runs the benchmark.
+#include "labels.hpp"
+#include <SDL3/SDL.h>
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <filesystem>
+#include <stb_image_write.h>
+#include <thread>
+#include "full_vert.h"
+#include "post_frag.h"
+
+namespace {
+using Clock = std::chrono::steady_clock;
+double seconds(Clock::duration d) { return std::chrono::duration<double>(d).count(); }
+
+struct Shot { std::string file; double lon, lat, dist, yaw = 0, tilt = 0; };
+struct Options {
+    std::string data;
+    int width = 1920, height = 1080, samples = 4;
+    bool validate = false, bench = false, hud = true, windowed = false;
+    double seconds = 0;                                 // close the window by itself after this long
+    std::vector<Shot> shots;
+};
+
+class App {
+public:
+    int run(const Options& o);
+private:
+    void targets();
+    void render(float dt, bool text);
+    void hud(float w, float h);
+    void events(bool& quit);
+    void move(double dt);
+    void zoom(double factor, double sx, double sy);
+    int shots();
+    int bench();
+
+    Options opt_;
+    SDL_Window* window_ = nullptr;
+    map::World world_;
+    Gpu gpu_;
+    Terrain terrain_;
+    Text text_;
+    Labels labels_;
+    Camera cam_;
+    Image colour_, depth_, hdr_;
+    VkDescriptorSetLayout postSetLayout_ = VK_NULL_HANDLE;
+    VkDescriptorSet postSet_ = VK_NULL_HANDLE;
+    VkPipelineLayout postLayout_ = VK_NULL_HANDLE;
+    VkPipeline post_ = VK_NULL_HANDLE;
+    double time_ = 0, goal_ = 5.2e6, cpuMs_ = 0, frameMs_ = 16;
+    double anchorX_ = 0, anchorY_ = 0;                  // where the pointer was when the zoom began, -1..1
+    bool details_ = false;
+    static constexpr VkFormat kHdr = VK_FORMAT_B10G11R11_UFLOAT_PACK32, kDepth = VK_FORMAT_D32_SFLOAT;
+};
+
+void App::targets() {
+    if (hdr_.width == gpu_.target.width && hdr_.height == gpu_.target.height) return;
+    gpu_.waitIdle();
+    for (auto* i : {&colour_, &depth_, &hdr_}) gpu_.destroy(*i);
+    uint32_t w = gpu_.target.width, h = gpu_.target.height;
+    auto s = VkSampleCountFlagBits(opt_.samples);
+    if (opt_.samples > 1) colour_ = gpu_.image(w, h, 1, kHdr, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT, s);
+    depth_ = gpu_.image(w, h, 1, kDepth, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT, s);
+    hdr_ = gpu_.image(w, h, 1, kHdr, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT);
+    gpu_.write(postSet_, 0, hdr_, Gpu::Linear);
+}
+
+void App::render(float dt, bool text) {
+    auto t0 = Clock::now();
+    double wait = 0;
+    if (!gpu_.begin()) { SDL_Delay(10); return; }
+    wait = seconds(Clock::now() - t0);
+    if (hdr_.width != gpu_.target.width || hdr_.height != gpu_.target.height) {
+        // The descriptor may not change while a frame uses it; begin() has waited for this one, targets() for the rest.
+        targets();
+    }
+    const float w = float(gpu_.target.width), h = float(gpu_.target.height);
+    double ex, ey, ez;
+    cam_.ground = terrain_.groundAt(cam_.x, cam_.y) * cam_.exaggeration();
+    cam_.eye(ex, ey, ez);
+    double floor = terrain_.groundAt(ex, ey) * cam_.exaggeration() + 6 + cam_.dist * 0.05;      // never inside a hill
+    if (ez < floor) cam_.ground += floor - ez;
+    terrain_.prepare(cam_, w / h, h, time_, dt);
+    gpu_.stamp("stream");
+    terrain_.shadows();
+    gpu_.stamp("shadows");
+
+    VkCommandBuffer c = gpu_.cmd;
+    if (opt_.samples > 1) gpu_.toGeneral(colour_);
+    gpu_.toGeneral(depth_), gpu_.toGeneral(hdr_);
+    VkRenderingAttachmentInfo col{VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO}, dep{VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};
+    col.imageView = opt_.samples > 1 ? colour_.view : hdr_.view, col.imageLayout = VK_IMAGE_LAYOUT_GENERAL;
+    col.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR, col.storeOp = opt_.samples > 1 ? VK_ATTACHMENT_STORE_OP_DONT_CARE : VK_ATTACHMENT_STORE_OP_STORE;
+    if (opt_.samples > 1) col.resolveMode = VK_RESOLVE_MODE_AVERAGE_BIT, col.resolveImageView = hdr_.view, col.resolveImageLayout = VK_IMAGE_LAYOUT_GENERAL;
+    dep.imageView = depth_.view, dep.imageLayout = VK_IMAGE_LAYOUT_GENERAL;
+    dep.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR, dep.storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;           // far is 0
+    VkRenderingInfo ri{VK_STRUCTURE_TYPE_RENDERING_INFO};
+    ri.renderArea = {{0, 0}, {uint32_t(w), uint32_t(h)}}, ri.layerCount = 1, ri.colorAttachmentCount = 1, ri.pColorAttachments = &col, ri.pDepthAttachment = &dep;
+    VkViewport vp{0, 0, w, h, 0, 1};
+    vkCmdSetViewport(c, 0, 1, &vp), vkCmdSetScissor(c, 0, 1, &ri.renderArea);
+    vkCmdBeginRendering(c, &ri);
+    terrain_.draw();
+    vkCmdEndRendering(c);
+    gpu_.stamp("land");
+
+    gpu_.barrier(VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT, VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, VK_ACCESS_2_SHADER_READ_BIT);
+    col = {VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};
+    col.imageView = gpu_.target.view, col.imageLayout = VK_IMAGE_LAYOUT_GENERAL, col.loadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE, col.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+    ri.pDepthAttachment = nullptr;
+    vkCmdBeginRendering(c, &ri);
+    vkCmdBindPipeline(c, VK_PIPELINE_BIND_POINT_GRAPHICS, post_);
+    vkCmdBindDescriptorSets(c, VK_PIPELINE_BIND_POINT_GRAPHICS, postLayout_, 0, 1, &postSet_, 0, nullptr);
+    vkCmdDraw(c, 3, 1, 0, 0);
+    if (text) {
+        labels_.draw(text_, terrain_, cam_, w, h, dt);
+        if (opt_.hud) hud(w, h);
+    }
+    text_.draw(w, h);
+    vkCmdEndRendering(c);
+    gpu_.stamp("post and text");
+    cpuMs_ = (seconds(Clock::now() - t0) - wait) * 1000;
+    gpu_.end();
+}
+
+void App::hud(float w, float h) {
+    const float s = std::max(1.0f, h / 1080);
+    Text::Style big{19 * s, 0xf0f0f4f6u, 0, 0.02f}, small{13 * s, 0xc8d8dfe4u, 0, 0};
+    const char* date = "1 September 1939";
+    float tw = text_.width(date, big);
+    text_.box(w / 2 - tw / 2 - 22 * s, 0, w / 2 + tw / 2 + 22 * s, 36 * s, 0xb0201c18u);
+    text_.add(w / 2 - tw / 2, 25 * s, date, big);
+
+    // Scale bar: a round length near 160 pixels at the middle of the screen.
+    double metre = 1 / (cam_.dist * terrain_.frame.pixel), len = std::pow(10, std::floor(std::log10(160 * s / metre)));
+    for (double k : {5.0, 2.0}) if (len * k * metre <= 200 * s) { len *= k; break; }
+    float bar = float(len * metre), x = w - 28 * s - bar, y = h - 26 * s;
+    char b[96];
+    snprintf(b, sizeof b, len >= 1000 ? "%.0f km" : "%.0f m", len >= 1000 ? len / 1000 : len);
+    text_.box(x - 12 * s, y - 26 * s, w - 16 * s, y + 12 * s, 0x90201c18u);
+    text_.box(x, y, x + bar, y + 3 * s, 0xf0f0f4f6u);
+    text_.add(x, y - 7 * s, b, small);
+    double lon, lat;
+    map::unproject(cam_.x, cam_.y, lon, lat);
+    snprintf(b, sizeof b, "%.3f° %s  %.3f° %s", std::fabs(lat), lat < 0 ? "S" : "N", std::fabs(lon), lon < 0 ? "W" : "E");
+    float bw = text_.width(b, small);
+    text_.box(16 * s, h - 42 * s, 40 * s + bw, h - 14 * s, 0x90201c18u);
+    text_.add(28 * s, h - 23 * s, b, small);
+    if (details_) {
+        float ly = 60 * s;
+        auto line = [&](const char* t) { text_.box(16 * s, ly - 15 * s, 330 * s, ly + 6 * s, 0x90201c18u), text_.add(26 * s, ly, t, small), ly += 21 * s; };
+        snprintf(b, sizeof b, "frame %.1f ms   cpu %.2f   gpu %.2f", frameMs_, cpuMs_, gpu_.gpuMs), line(b);
+        for (auto& t : gpu_.timings) snprintf(b, sizeof b, "   %s %.2f ms", t.name, t.ms), line(b);
+        auto& st = terrain_.stats;
+        snprintf(b, sizeof b, "tiles %d of %d, waiting for %d", st.tiles, st.resident, st.pending), line(b);
+        snprintf(b, sizeof b, "trees and houses %d", st.things), line(b);
+    }
+}
+
+void App::zoom(double factor, double sx, double sy) {
+    goal_ = std::clamp(goal_ * factor, 120.0, 7.0e6), anchorX_ = sx, anchorY_ = sy;
+}
+
+void App::move(double dt) {
+    // Glide towards the wanted height, keeping the land under the pointer where it is.
+    double k = 1 - std::exp(-dt * 9), aspect = double(gpu_.target.width) / std::max(1u, gpu_.target.height), ax, ay, bx, by;
+    double next = std::exp(std::log(cam_.dist) + (std::log(goal_) - std::log(cam_.dist)) * k);
+    if (std::fabs(next / cam_.dist - 1) > 1e-5) {
+        bool a = cam_.pick(anchorX_, anchorY_, aspect, ax, ay);
+        cam_.dist = next;
+        if (a && cam_.pick(anchorX_, anchorY_, aspect, bx, by)) cam_.x += ax - bx, cam_.y += ay - by;
+    }
+    const bool* keys = SDL_GetKeyboardState(nullptr);
+    double fwd = keys[SDL_SCANCODE_W] + keys[SDL_SCANCODE_UP] - keys[SDL_SCANCODE_S] - keys[SDL_SCANCODE_DOWN];
+    double side = keys[SDL_SCANCODE_D] + keys[SDL_SCANCODE_RIGHT] - keys[SDL_SCANCODE_A] - keys[SDL_SCANCODE_LEFT];
+    double turn = keys[SDL_SCANCODE_E] - keys[SDL_SCANCODE_Q], lean = keys[SDL_SCANCODE_R] - keys[SDL_SCANCODE_F];
+    double v = cam_.dist * 0.9 * dt * (keys[SDL_SCANCODE_LSHIFT] ? 2.5 : 1), s = std::sin(cam_.yaw), c = std::cos(cam_.yaw);
+    cam_.x += (s * fwd + c * side) * v, cam_.y += (c * fwd - s * side) * v;
+    cam_.yaw += turn * dt * 1.2, cam_.tilt = std::clamp(cam_.tilt + lean * dt * 0.8, -1.2, 1.2);
+    cam_.x = std::clamp(cam_.x, -3.9e6, 3.5e6), cam_.y = std::clamp(cam_.y, -2.0e6, 2.7e6);
+}
+
+void App::events(bool& quit) {
+    double aspect = double(gpu_.target.width) / std::max(1u, gpu_.target.height);
+    int ww, wh;
+    SDL_GetWindowSize(window_, &ww, &wh);
+    auto nx = [&](float x) { return 2.0 * x / std::max(1, ww) - 1; };
+    auto ny = [&](float y) { return 2.0 * y / std::max(1, wh) - 1; };
+    for (SDL_Event e; SDL_PollEvent(&e);) {
+        if (e.type == SDL_EVENT_QUIT) quit = true;
+        else if (e.type == SDL_EVENT_MOUSE_WHEEL) zoom(std::pow(0.80, e.wheel.y), nx(e.wheel.mouse_x), ny(e.wheel.mouse_y));
+        else if (e.type == SDL_EVENT_MOUSE_MOTION && (e.motion.state & (SDL_BUTTON_LMASK | SDL_BUTTON_RMASK))) {
+            double ax, ay, bx, by;                      // drag the land
+            if (cam_.pick(nx(e.motion.x - e.motion.xrel), ny(e.motion.y - e.motion.yrel), aspect, ax, ay) && cam_.pick(nx(e.motion.x), ny(e.motion.y), aspect, bx, by) &&
+                std::hypot(ax - bx, ay - by) < cam_.dist)
+                cam_.x += ax - bx, cam_.y += ay - by;
+        } else if (e.type == SDL_EVENT_MOUSE_MOTION && (e.motion.state & SDL_BUTTON_MMASK))
+            cam_.yaw += e.motion.xrel * 0.005, cam_.tilt = std::clamp(cam_.tilt + e.motion.yrel * 0.004, -1.2, 1.2);
+        else if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat) {
+            if (e.key.key == SDLK_ESCAPE) quit = true;
+            if (e.key.key == SDLK_F1) details_ = !details_;
+            if (e.key.key == SDLK_F11) SDL_SetWindowFullscreen(window_, !(SDL_GetWindowFlags(window_) & SDL_WINDOW_FULLSCREEN));
+            if (e.key.key == SDLK_P) terrain_.tint = terrain_.tint > 0 ? 0.0f : 1.0f;      // politics on or off
+            if (e.key.key == SDLK_HOME) goal_ = 5.2e6, cam_.yaw = cam_.tilt = 0, anchorX_ = anchorY_ = 0;
+        }
+    }
+}
+
+int App::shots() {
+    for (auto& s : opt_.shots) {
+        map::project(s.lon, s.lat, cam_.x, cam_.y);
+        cam_.dist = s.dist, cam_.yaw = s.yaw * 0.0174533, cam_.tilt = s.tilt * 0.0174533;
+        auto t0 = Clock::now();
+        int n = 0;
+        double used = 0;
+        for (; n < 6000 && (n < 40 || !terrain_.settled()) && (used = seconds(Clock::now() - t0)) < 25; ++n) time_ += 1 / 60.0, render(1 / 60.0f, true);
+        gpu_.waitIdle();
+        auto px = gpu_.readBack();
+        for (size_t i = 3; i < px.size(); i += 4) px[i] = 255;
+        stbi_write_png(s.file.c_str(), int(gpu_.target.width), int(gpu_.target.height), 4, px.data(), int(gpu_.target.width) * 4);
+        printf("%s: %d frames in %.2f s%s, gpu %.2f ms (", s.file.c_str(), n, used, terrain_.settled() ? "" : " (NOT SETTLED)", gpu_.gpuMs);
+        for (auto& t : gpu_.timings) printf("%s %.2f  ", t.name, t.ms);
+        printf(") cpu %.2f ms, %d tiles, %d things\n", cpuMs_, terrain_.stats.tiles, terrain_.stats.things);
+        fflush(stdout);
+    }
+    return 0;
+}
+
+// From all of Europe down to the field at Mokra, along the ground, and out again, at a steady 60 frames a second.
+int App::bench() {
+    double mx, my;
+    map::project(18.905, 50.975, mx, my);
+    struct Leg { const char* name; double secs, d0, d1, dx, dy; } legs[] = {
+        {"Europe to a field", 9, 5.0e6, 500, 0, 0}, {"along the front, 500 m up", 5, 500, 500, 1200, 600},
+        {"sweep at 20 km", 4, 2.0e4, 2.0e4, 60000, 20000}, {"out to Europe", 5, 500, 5.0e6, 0, 0}};
+    printf("%s, %ux%u, %dx samples\n", gpu_.name.c_str(), gpu_.target.width, gpu_.target.height, opt_.samples);
+    bool ok = true;
+    for (auto& l : legs) {
+        cam_.x = mx, cam_.y = my, cam_.dist = l.d0;
+        for (int i = 0; i < 1500 && (i < 10 || !terrain_.settled()); ++i) time_ += 1 / 60.0, render(1 / 60.0f, true);
+        std::vector<double> gpu, cpu;
+        int n = int(l.secs * 60), waiting = 0, late = 0;
+        auto next = Clock::now();
+        for (int i = 0; i < n; ++i) {
+            double k = double(i) / n, e = k * k * (3 - 2 * k);
+            cam_.dist = std::exp(std::log(l.d0) + (std::log(l.d1) - std::log(l.d0)) * e), cam_.x = mx + l.dx * k, cam_.y = my + l.dy * k;
+            time_ += 1 / 60.0;
+            render(1 / 60.0f, true);
+            cpu.push_back(cpuMs_);
+            if (i > 2) gpu.push_back(gpu_.gpuMs);
+            waiting += terrain_.stats.pending > 0;
+            next += std::chrono::microseconds(16667);
+            if (Clock::now() > next) ++late, next = Clock::now();
+            else std::this_thread::sleep_until(next);
+        }
+        std::sort(gpu.begin(), gpu.end()), std::sort(cpu.begin(), cpu.end());
+        auto at = [](std::vector<double>& v, double q) { return v[size_t(q * double(v.size() - 1))]; };
+        printf("%-28s gpu median %5.2f  99%% %5.2f  worst %5.2f | cpu median %5.2f  99%% %5.2f | %d of %d frames late, %d waiting for detail\n",
+               l.name, at(gpu, .5), at(gpu, .99), gpu.back(), at(cpu, .5), at(cpu, .99), late, n, waiting);
+        fflush(stdout);
+        ok &= at(gpu, .99) < 16.6;
+    }
+    return !ok;
+}
+
+int App::run(const Options& o) {
+    opt_ = o;
+    std::string error;
+    namespace fs = std::filesystem;
+    std::string terrain = o.data + "/europe.map";
+    if (!fs::exists(terrain)) terrain = o.data + "/europe8.map";
+    if (!world_.open(terrain, o.data + "/europe.vec", error)) { fprintf(stderr, "%s\n", error.c_str()); return 1; }
+    bool screen = o.shots.empty() && !o.bench;
+    if (screen) {
+        if (!SDL_Init(SDL_INIT_VIDEO)) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
+        window_ = SDL_CreateWindow("ww2", 1600, 900, SDL_WINDOW_VULKAN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | (o.windowed ? 0 : SDL_WINDOW_MAXIMIZED));
+        if (!window_) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
+    }
+    gpu_.init(window_, uint32_t(o.width), uint32_t(o.height), o.validate);
+    if (!text_.init(gpu_, o.data + "/font.bin", gpu_.target.format, error)) { fprintf(stderr, "%s\n", error.c_str()); return 1; }
+    postSetLayout_ = gpu_.setLayout(1), postSet_ = gpu_.set(postSetLayout_), postLayout_ = gpu_.layout(0, postSetLayout_);
+    PipelineInfo p{full_vert, post_frag, postLayout_, gpu_.target.format};
+    post_ = gpu_.pipeline(p);
+    terrain_.init(gpu_, world_, kHdr, kDepth, VkSampleCountFlagBits(o.samples));
+    labels_.init(world_);
+    targets();
+    map::project(20, 52, cam_.x, cam_.y);
+    cam_.dist = goal_ = 5.2e6;
+
+    int result = 0;
+    if (!o.shots.empty()) result = shots();
+    else if (o.bench) result = bench();
+    else {
+        bool quit = false;
+        for (auto last = Clock::now(); !quit;) {
+            auto t = Clock::now();
+            double dt = std::min(0.1, seconds(t - last));
+            last = t, time_ += dt, frameMs_ += (dt * 1000 - frameMs_) * 0.05;
+            events(quit);
+            move(dt);
+            render(float(dt), true);
+            if (o.seconds > 0 && time_ > o.seconds) quit = true, printf("%llu frames in %.1f s, %d tiles, %d places waiting, %s video\n", (unsigned long long)gpu_.frame, time_, terrain_.stats.tiles, terrain_.stats.pending, SDL_GetCurrentVideoDriver());
+        }
+    }
+    gpu_.waitIdle();
+    terrain_.shutdown(), text_.shutdown();
+    for (auto* i : {&colour_, &depth_, &hdr_}) gpu_.destroy(*i);
+    vkDestroyPipeline(gpu_.device, post_, nullptr), vkDestroyPipelineLayout(gpu_.device, postLayout_, nullptr), vkDestroyDescriptorSetLayout(gpu_.device, postSetLayout_, nullptr);
+    return result;
+}
+}  // namespace
+
+int main(int argc, char** argv) {
+    Options o;
+    const char* home = std::getenv("HOME");
+    const char* data = std::getenv("WW2_DATA");
+    o.data = data ? data : std::string(home ? home : ".") + "/ww2-data";
+    for (int i = 1; i < argc; ++i) {
+        std::string a = argv[i];
+        auto value = [&] { return i + 1 < argc ? argv[++i] : ""; };
+        if (a == "--data") o.data = value();
+        else if (a == "--size") sscanf(value(), "%dx%d", &o.width, &o.height);
+        else if (a == "--samples") o.samples = std::atoi(value());
+        else if (a == "--validate") o.validate = true;
+        else if (a == "--bench") o.bench = true;
+        else if (a == "--seconds") o.seconds = std::atof(value());
+        else if (a == "--no-hud") o.hud = false;
+        else if (a == "--windowed") o.windowed = true;
+        else if (a == "--shot") {
+            Shot s;
+            char file[256] = "";
+            if (sscanf(value(), "%255[^:]:%lf:%lf:%lf:%lf:%lf", file, &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 4) { fprintf(stderr, "--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
+            s.file = file, o.shots.push_back(s);
+        } else {
+            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--seconds N] [--no-hud] [--validate]\n");
+            return 2;
+        }
+    }
+    if (o.samples != 1 && o.samples != 2 && o.samples != 4) o.samples = 4;
+    App app;
+    return app.run(o);
+}

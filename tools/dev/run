@@ -1,0 +1,15 @@
+#!/bin/bash
+# Run a command in the build container, in the current directory. Works from any machine that shares ~/devel.
+#   tools/dev/run cmake --build build
+#   tools/dev/run --image        (re)build the container image
+set -e
+HOST=${WW2_BUILD_HOST:-fpga}
+root=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)
+if [ "$1" = --image ]; then cmd="docker build -t ww2-dev $root/tools/dev"
+else
+  cmd="mkdir -p \$HOME/ww2-data \$HOME/.cache/ww2-ccache && docker run --rm --init --network host -u 1000:1000 \
+-v \$HOME/devel:\$HOME/devel -v \$HOME/ww2-data:\$HOME/ww2-data -v \$HOME/.cache/ww2-ccache:/ccache \
+-e CCACHE_DIR=/ccache -e GDAL_NUM_THREADS=1 -w $(printf %q "$PWD") ww2-dev $(printf '%q ' "$@")"
+fi
+if [ "$(hostname)" = "$HOST" ]; then exec bash -c "$cmd"
+else exec ssh -o ControlMaster=no -o ControlPath=none "$HOST" "$cmd"; fi

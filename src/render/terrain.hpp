@@ -1,0 +1,101 @@
+// Draws the land: picks tiles by distance, streams them in, draws ground, trees and houses.
+#pragma once
+#include "gpu.hpp"
+#include "view.hpp"
+#include "map/world.hpp"
+#include <condition_variable>
+#include <deque>
+#include <mutex>
+#include <thread>
+#include <unordered_map>
+
+struct FrameData {                      // matches Frame in shaders/common.glsl
+    Mat4 viewProj, invViewProj;
+    Vec3 sun; float time;
+    float screen[2]; float pixel, dist;
+    float camZ, exag, fog, tint;
+    float reach13, shade, shadeTexel, pad;
+    Mat4 sunView;
+    VkDeviceAddress countries;
+};
+
+class Terrain {
+public:
+    void init(Gpu& gpu, map::World& world, VkFormat colour, VkFormat depth, VkSampleCountFlagBits samples);
+    void shutdown();
+    ~Terrain() { shutdown(); }
+    // Chooses tiles and copies newly loaded ones to the GPU. Call before rendering starts.
+    void prepare(const Camera& cam, float aspect, float height, double time, double dt);
+    void shadows();                     // its own pass, before the main one
+    void draw();                        // inside the main pass
+    float groundAt(double x, double y) const;       // metres, from the finest tile loaded there
+    bool settled() const { return pending_ == 0 && fading_ == 0; }     // everything wanted is in
+
+    FrameData frame{};
+    VkDeviceAddress frameAddress = 0;
+    struct Stats { int tiles = 0, resident = 0, pending = 0, things = 0, uploads = 0; } stats;
+    float tint = 1;
+
+private:
+    struct Slot {
+        uint64_t key = ~0ull;
+        uint64_t used = 0;
+        double born = 0;
+        float lo = 0, hi = 0;
+        bool sea = false;
+        uint32_t count[map::kThingKinds] = {};
+        int things = -1;                // slot in the thing buffer
+        float coarse[33 * 33];          // heights for the CPU
+    };
+    struct Gone { uint64_t key; std::unique_ptr<map::Tile> tile; };
+    struct Drawn {                      // matches Tile in shaders/common.glsl
+        float origin[2]; float size, reach;
+        int32_t world[2];
+        uint32_t layer, parent;
+        float parentOffset[2]; float fade; uint32_t level;
+    };
+    struct ThingDraw { int slot; float x, y, size, fade, dist; };
+    void visit(int level, uint32_t x, uint32_t y, int parent);
+    void want(int level, uint32_t x, uint32_t y, float dist);
+    void upload(double time);
+    void work();
+    void drawThings(VkPipeline p, float farthest);
+    void drawGround(VkPipeline p, int finerThan);
+    void bind(VkPipeline p, VkPipelineLayout l);
+    bool outside(float x0, float y0, float x1, float y1, float z0, float z1) const;
+    float distance(float x0, float y0, float x1, float y1, float z0, float z1) const;
+
+    static constexpr uint32_t kShadow = 4096;
+    static constexpr int kSlots = 640, kThingSlots = 112, kThingMax = 136 * 136 + 38 * 38;
+    Gpu* gpu_ = nullptr;
+    map::World* world_ = nullptr;
+    Image heights_, covers_, lines_, owners_, noise_, shadow_;
+    Buffer things_, meshes_, countries_, index_;
+    struct Mesh { uint32_t first, count; } mesh_[map::kThingKinds][2];
+    uint32_t indexCount_ = 0;
+    VkDescriptorSetLayout setLayout_ = VK_NULL_HANDLE;
+    VkDescriptorSet set_ = VK_NULL_HANDLE;
+    VkPipelineLayout groundLayout_ = VK_NULL_HANDLE, thingLayout_ = VK_NULL_HANDLE;
+    VkPipeline ground_ = VK_NULL_HANDLE, thing_ = VK_NULL_HANDLE, sky_ = VK_NULL_HANDLE, groundShadow_ = VK_NULL_HANDLE, thingShadow_ = VK_NULL_HANDLE;
+
+    std::vector<Slot> slots_;
+    std::unordered_map<uint64_t, int> resident_;
+    int thingOwner_[kThingSlots];
+    double camX_ = 0, camY_ = 0, camZ_ = 0, now_ = 0;
+    float reach_[map::kFinest + 2];
+    float planes_[5][4];
+    uint64_t tick_ = 0;
+    int pending_ = 0, fading_ = 0;
+    std::vector<Drawn> drawn_;
+    std::vector<ThingDraw> thingDraws_;
+    std::vector<std::pair<float, uint64_t>> wanted_;
+
+    std::vector<std::thread> workers_;
+    std::mutex mutex_;
+    std::condition_variable wake_;
+    std::vector<std::pair<float, uint64_t>> queue_;                 // nearest last
+    std::vector<uint64_t> busy_;
+    std::deque<Gone> done_;
+    std::vector<std::unique_ptr<map::Tile>> spare_;
+    bool stop_ = false;
+};

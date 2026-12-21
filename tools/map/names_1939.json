@@ -1,0 +1,28 @@
+{
+  "comment": "Names in use on 1 September 1939, where the rule (the name in the owner's language) gives a wrong or later one. Keyed by the modern English name in Natural Earth and GeoNames. null = the town did not exist, or not as a town.",
+  "names": {
+    "St. Petersburg": "Leningrad", "St Petersburg": "Leningrad", "Saint Petersburg": "Leningrad", "Moscow": "Moscow", "Klaipėda": "Memel", "Arkhangelsk": "Archangel", "Archangel": "Archangel", "Sevastopol": "Sevastopol", "Kazan": "Kazan",
+    "Volgograd": "Stalingrad", "Donetsk": "Stalino", "Luhansk": "Voroshilovgrad", "Nizhny Novgorod": "Gorky", "Nizhniy Novgorod": "Gorky",
+    "Samara": "Kuybyshev", "Perm": "Perm", "Yekaterinburg": "Sverdlovsk", "Stavropol": "Voroshilovsk", "Stavropol'": "Voroshilovsk",
+    "Vladikavkaz": "Ordzhonikidze", "Tver": "Kalinin", "Orenburg": "Chkalov", "Kropyvnytskyi": "Kirovo", "Kirovohrad": "Kirovo",
+    "Dnipro": "Dnepropetrovsk", "Dnipropetrovsk": "Dnepropetrovsk", "Zaporizhzhya": "Zaporozhye", "Zaporizhzhia": "Zaporozhye",
+    "Kyiv": "Kiev", "Kharkiv": "Kharkov", "Odesa": "Odessa", "Odessa": "Odessa", "Mykolayiv": "Nikolayev", "Mykolaiv": "Nikolayev",
+    "Kryvyy Rih": "Krivoy Rog", "Kryvyi Rih": "Krivoy Rog", "Vinnytsya": "Vinnitsa", "Vinnytsia": "Vinnitsa", "Homyel": "Gomel", "Homyel'": "Gomel",
+    "Mahilyow": "Mogilev", "Mahilyow'": "Mogilev", "Vitsyebsk": "Vitebsk", "Babruysk": "Bobruisk", "Chernihiv": "Chernigov", "Kamianske": "Dneprodzerzhinsk",
+    "Khmelnytskyi": "Proskurov", "Khmelnytskyy": "Proskurov", "Bila Tserkva": "Belaya Tserkov", "Horlivka": "Gorlovka", "Makiyivka": "Makeyevka",
+    "Naberezhnyye Chelny": null, "Naberezhnyye Chelny": null, "Tolyatti": "Stavropol", "Nizhnekamsk": null, "Volzhskiy": null, "Volzhskiy": null,
+    "Volgodonsk": null, "Zelenograd": null, "Obninsk": null, "Balakovo": null, "Staryy Oskol": "Stary Oskol", "Novovoronezh": null, "Severodvinsk": "Molotovsk",
+    "Tbilisi": "Tbilisi", "Gyumri": "Leninakan", "Vanadzor": "Kirovakan", "Ganca": "Kirovabad", "Gäncä": "Kirovabad", "Sumqayit": null,
+    "Kaliningrad": "Königsberg", "Sovetsk": "Tilsit", "Chernyakhovsk": "Insterburg", "Klaipeda": "Memel", "Baltiysk": "Pillau", "Gusev": "Gumbinnen",
+    "Gdańsk": "Danzig", "Gdansk": "Danzig", "Lviv": "Lwów", "Ivano-Frankivsk": "Stanisławów", "Vilnius": "Wilno", "Hrodna": "Grodno", "Grodno": "Grodno",
+    "Brest": "Brześć", "Lutsk": "Łuck", "Rivne": "Równe", "Ternopil": "Tarnopol", "Ternopil'": "Tarnopol", "Baranavichy": "Baranowicze", "Pinsk": "Pińsk",
+    "Uzhgorod": "Ungvár", "Uzhhorod": "Ungvár", "Mukacheve": "Munkács", "Kosice": "Kassa", "Košice": "Kassa", "Chernivtsi": "Cernăuți", "Chisinau": "Chișinău",
+    "Bratislava": "Bratislava", "Tallinn": "Tallinn", "Thessaloniki": "Salonika", "Skopje": "Skoplje", "Podgorica": "Podgorica", "Rijeka": "Fiume", "Zadar": "Zara",
+    "Pula": "Pola", "Ljubljana": "Ljubljana", "Tirana": "Tirana", "Durres": "Durazzo", "Durrës": "Durazzo", "Vlore": "Valona", "Vlorë": "Valona",
+    "Tripoli": "Tripoli", "Benghazi": "Bengasi", "Annaba": "Bône", "Bejaia": "Bougie", "Skikda": "Philippeville", "Algiers": "Alger",
+    "Oslo": "Oslo", "Helsinki": "Helsinki", "Vyborg": "Viipuri", "Sortavala": "Sortavala", "Pechenga": "Petsamo", "Kryvyi": null,
+    "Prague": "Prag", "Vienna": "Wien", "Warsaw": "Warszawa", "Rome": "Roma", "Budapest": "Budapest", "Eisenhüttenstadt": null, "Wolfsburg": null,
+    "Chemnitz": "Chemnitz", "Tychy": "Tichau|Tychy", "Zielona Gora": "Grünberg", "Zielona Góra": "Grünberg", "Lelystad": null, "Almere": null, "Almere Stad": null,
+    "Almere Haven": null, "Dronten": null, "Zeewolde": null, "Emmeloord": null, "Halle-Neustadt": null
+  }
+}

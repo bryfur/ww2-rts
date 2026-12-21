@@ -1,0 +1,6 @@
+#!/bin/bash
+# Build on the build host (objects stay on its own disk) and put the programs in out/.
+set -e
+cd "$(dirname "$(readlink -f "$0")")/../.."
+B=/home/bryan/ww2-data/build
+tools/dev/run bash -c "[ -f $B/build.ninja ] || cmake -G Ninja -S . -B $B -Wno-dev; cmake --build $B 2>&1 | grep -vE '^\[[0-9]+/[0-9]+\] (Building|Linking|Generating)|^$|\.(vert|frag)$' ; [ \${PIPESTATUS[0]} = 0 ] && cmake --install $B --prefix out > /dev/null && echo built"

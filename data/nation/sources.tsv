@@ -42,6 +42,7 @@ WP_AFV	Wikipedia: German armoured fighting vehicle production during World War I
 WP_LUFT	Wikipedia: German aircraft production during World War II	en.wikipedia.org	CC BY-SA text, facts only	medium
 WP_WEHR	Wikipedia: Wehrmacht, strength by service and year (after Müller-Hillebrand)	en.wikipedia.org	CC BY-SA text, facts only	medium
 WP_WELLE	Wikipedia: Aufstellungswelle, the waves of infantry divisions; and German Army (1935-1945)	en.wikipedia.org	CC BY-SA text, facts only	medium
+OOB	Establishments and orders of battle gathered by the oob area (Niehorster, Mueller-Hillebrand and others)	data/oob/division_types.tsv and data/oob/sources.tsv	see there	high
 WP_PAK36	Wikipedia: 3.7 cm Pak 36	en.wikipedia.org	CC BY-SA text, facts only	medium
 WP_DEM	Wikipedia: Demographics of Germany, live births by year (Statistisches Bundesamt)	en.wikipedia.org	CC BY-SA text, facts only	high
 WP_AIR	Wikipedia: World War II aircraft production	en.wikipedia.org	CC BY-SA text, facts only	medium

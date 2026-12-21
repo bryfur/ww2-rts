@@ -100,6 +100,16 @@ date	key	value	unit	source	note
 1944-09-15	bomb.steelworks	150		ours	
 1944-10-25	bomb.steelworks	200		ours	
 1944-12-05	bomb.steelworks	200		ours	
+1943-03-05	bomb.civil	80		ours	
+1943-07-25	bomb.civil	150		ours	
+1943-11-22	bomb.civil	150		ours	
+1944-03-06	bomb.civil	150		ours	
+1944-06-20	bomb.civil	150		ours	
+1944-09-11	bomb.civil	200		ours	
+1944-11-02	bomb.civil	250		ours	
+1945-01-16	bomb.civil	250		ours	
+1945-02-14	bomb.civil	300		ours	
+1945-03-11	bomb.civil	300		ours	
 1944-06-14	bomb.buna	250		USSBS_EFF	
 1944-08-20	bomb.buna	300		USSBS_EFF	
 # What the fronts used and lost. shells, petrol, diesel, avgas: tonnes a day; dead (with missing) and hurt: men a month; trains: wagon loads a day; tanks, planes, guns, trucks: thousandths of what is in service lost a month; part_: how the shells divide

@@ -128,7 +128,7 @@ bool fit(const std::string& folder, const Files& f) {
             if (used > 920) for (int s = 0; s <= RailShop; ++s) p.floor[s] = int(p.floor[s] * 920 / used);
             p.floor[CivilShop] = int(std::max(80.0, 1000 - used));
             double steel = 0;
-            for (int s = 0; s <= RailShop; ++s) p.steel[s] = int(std::lround(std::clamp(steelWant[size_t(s)][now] * (s == AmmoShop ? 1.0 : 1.12) / made[now] * 1000, 3.0, 600.0))), steel += p.steel[s];
+            for (int s = 0; s <= RailShop; ++s) p.steel[s] = int(std::lround(std::clamp(steelWant[size_t(s)][now] * 1.12 * std::min(1.0, push[size_t(s)][now]) / made[now] * 1000, 3.0, 600.0))), steel += p.steel[s];
             double rest = std::max(150.0, 1000 - steel);
             p.steel[ForExport] = int(std::min(double(D.get("export_steel")) / made[now] * 1000, rest * .25)), p.steel[ForCivil] = int(rest * .4), p.steel[ForBuilding] = int(rest) - p.steel[ForExport] - p.steel[ForCivil];
         }

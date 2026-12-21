@@ -12,11 +12,11 @@ ready on 1 September; outline: later).
 
 | File | Holds |
 |---|---|
-| `units.tsv` | Every formation, 1,062 rows. Columns in `docs/areas.md` |
+| `units.tsv` | Every formation, 1,065 rows. Columns in `docs/areas.md` |
 | `unit_names.tsv` | For each unit: its name in its own language, the place its position stands for, what is special |
 | `units_later.tsv` | Formations raised after 1 September, to mid-1941, with the date they are ready. Same columns, no parent |
 | `moves.tsv` | Where the French divisions went in September 1939, and the arrivals of the British Expeditionary Force |
-| `corps_troops.tsv` | Troops of corps, armies and army groups that belong to no division: heavy artillery, tank and machine gun battalions, armoured trains. Germany, Poland, the Soviet fronts, France; 295 rows |
+| `corps_troops.tsv` | Troops of corps, armies and army groups that belong to no division: heavy artillery, tank and machine gun battalions, armoured trains. Germany, Poland, the Soviet fronts, France; 299 rows |
 | `corps_troop_types.tsv` | What each kind of them holds: men, transport, guns, tanks |
 | `air_units.tsv` | Air forces of Germany, Poland, the Soviet Union, France and Britain: unit, base, aircraft, strength, serviceable; 663 rows |
 | `air_moves.tsv` | British squadrons that went to France in September 1939 |
@@ -41,7 +41,11 @@ ready on 1 September; outline: later).
 - Units south of 34° N are left out because the map ends there: Egypt, Palestine, most of Libya, Morocco, the Canaries.
 
 - **Corps troops** stand at the headquarters of their parent, because no source says where each battalion was. A few battalions that the
-  charts lend to a division are listed under the corps. SS units on the charts are left out.
+  charts lend to a division are listed under the corps.
+- **SS units** of September 1939 stand in the lists like any other unit that was there. A `regiment` or `battalion` in `units.tsv` is part of
+  the division or brigade above it and is counted there.
+- **War crimes** in the Polish campaign that the sources establish are recorded in the note of the unit whose men committed them, army or SS
+  (`unit_names.tsv`, `corps_troops.tsv`). The notes name the best known cases; they are not a complete record.
 - **Air units**: `strength` is aircraft on hand, `serviceable` those ready, empty where not known. For Germany both are from the list of
   1 September. For Poland the source gives one number, used for both. For the Soviet Union, France and Britain `strength` is the
   establishment and `serviceable` is empty. `supports` names the army formation a unit works for.

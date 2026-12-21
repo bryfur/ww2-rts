@@ -15,7 +15,8 @@ DATA = ROOT + "/data/oob/"
 PROJ = CRS.from_proj4("+proj=laea +lat_0=52 +lon_0=20 +datum=WGS84 +units=m +no_defs")
 FWD, BACK = Transformer.from_crs(4326, PROJ, always_xy=True), Transformer.from_crs(PROJ, 4326, always_xy=True)
 X0, Y0 = -4096000.0, -3686400.0
-LEVELS = ["army_group", "front", "army", "corps", "division", "brigade"]
+LEVELS = ["army_group", "front", "army", "corps", "division", "brigade", "regiment", "battalion"]
+PARTS = ("regiment", "battalion")    # counted in the division or brigade above them
 CONFIDENCE = ("high", "medium", "low")
 CLOSEST_KM = 1.5                    # two divisions nearer than this are taken for a mistake
 
@@ -205,9 +206,9 @@ def check(m):
         elif p:
             if p["nation"] != r["nation"]:
                 errors.append(f"{w}: parent belongs to {p['nation']}")
-            if p["level"] in ("division", "brigade") or LEVELS.index(p["level"]) > LEVELS.index(r["level"]):
+            if (p["level"] in ("division", "brigade")) != (r["level"] in PARTS) or LEVELS.index(p["level"]) > LEVELS.index(r["level"]):
                 errors.append(f"{w}: a {r['level']} cannot stand under a {p['level']}")
-        if r["level"] in ("division", "brigade"):
+        if r["level"] in ("division", "brigade") + PARTS:
             t = types.get(r["type"])
             used.add(r["type"])
             if not t:

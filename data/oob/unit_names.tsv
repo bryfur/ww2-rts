@@ -5,7 +5,9 @@ ger_a3	3. Armee	Mohrungen
 ger_c1	I. Armeekorps	Neidenburg	headquarters placed behind the divisions
 ger_d11	11. Infanterie-Division	Napierken	attacks the Mława position from the Neidenburg area
 ger_d61	61. Infanterie-Division	Saberau	west of the Neidenburg-Mława road; crosses near Soldau
-ger_pzkempf	Panzerverband Ostpreußen (Panzer-Division Kempf)	Roggen	mixed army and SS troops: Panzer Regiment 7, SS Regiment Deutschland
+ger_pzkempf	Panzerverband Ostpreußen (Panzer-Division Kempf)	Roggen	mixed army and SS troops: Panzer Regiment 7, SS Regiment Deutschland, SS artillery and reconnaissance. War crimes: see its SS artillery regiment (Krasnosielc); on 28 September at Zakroczym its men killed Polish soldiers who were laying down their arms, and civilians: about 500 and 100 by a Polish report
+ger_rdeutschland	SS-Regiment (mot.) Deutschland	Roggen	counted in Panzer Division Kempf. The Polish account of the killings at Zakroczym on 28 September names the SS men of the division
+ger_rssart	SS-Artillerie-Regiment	Roggen	counted in Panzer Division Kempf. War crime: on 5 September its men, with a military policeman, shot 50 Jewish men in the synagogue of Krasnosielc after a day of forced labour; the sentences of the court martial were cut to little
 ger_cwodrig	Generalkommando z.b.V. (Korps Wodrig)	Ortelsburg	improvised staff, later XXVI Corps
 ger_d1	1. Infanterie-Division	Muschaken	crosses the border south-east of Neidenburg
 ger_d12	12. Infanterie-Division	Groß Schiemanen	attacks towards Chorzele and Krzynowłoga Mała, east of Mława
@@ -21,6 +23,7 @@ ger_d217	217. Infanterie-Division	Gilgenburg	army reserve; faced the Nowogródek
 ger_bcav1	1. Kavallerie-Brigade	Friedrichshof	covers the left flank of the 3rd Army
 ger_gmedem	Gruppe Medem	Marienburg	seizes the Dirschau bridges from the east
 ger_geberhardt	Gruppe Eberhardt (Brigade Danzig)	Danzig	two police regiments and a home guard battalion inside the Free City
+ger_ssdanzig	SS-Heimwehr Danzig	Danzig	1,550 men, counted in Group Eberhardt; Polish Post Office and Westerplatte. War crime: 33 Polish civilians killed at Książki on 8 September. Joined the SS Totenkopf Division on 30 September
 ger_a4	4. Armee	Jastrow	
 ger_c2	II. Armeekorps	Tarnowke	
 ger_d3	3. Infanterie-Division	Zakrzewo	
@@ -50,20 +53,20 @@ ger_d24	24. Infanterie-Division	Neumittelwalde	crosses the border at Neumittelwa
 ger_d30	30. Infanterie-Division	Festenberg	army reserve, echeloned left rear
 ger_c13	XIII. Armeekorps	Namslau	Niehorster names Osterkamp; Weichs led the corps until October
 ger_d10	10. Infanterie-Division	Noldau	assembled north-east of Breslau
-ger_d17	17. Infanterie-Division	Pitschen	marches over Bolesławiec
-ger_lssah	Leibstandarte (mot.)	Roschkowitz	attached to XIII Corps
+ger_d17	17. Infanterie-Division	Pitschen	marches over Bolesławiec. War crime: men of its 95th Regiment took part in the massacre of Złoczew, 3 to 4 September
+ger_lssah	SS-Regiment (mot.) Leibstandarte	Roschkowitz	attached to XIII Corps. War crimes: with men of the 17th Division murdered about 200 inhabitants and refugees at Złoczew in the night of 3 to 4 September; 50 Jewish civilians shot at Błonie on 18 to 19 September; burnt villages through the campaign
 ger_g13	Grenzschutz-Abschnittkommando 13	Glogau	
 ger_g14	Grenzschutz-Abschnittkommando 14	Trachenberg	
 ger_a10	10. Armee	Oppeln	
 ger_c4	IV. Armeekorps	Guttentag	
 ger_d4	4. Infanterie-Division	Dralin	crosses near Guttentag towards Lublinitz
-ger_d46	46. Infanterie-Division	Schemrowitz	towards Częstochowa
+ger_d46	46. Infanterie-Division	Schemrowitz	towards Częstochowa. War crime: its 42nd Regiment shot civilians at Częstochowa from 4 September: at least 600 dead on that day by the city's own research, 1,140 by the higher figure
 ger_c11	XI. Armeekorps	Kreuzburg	
 ger_d18	18. Infanterie-Division	Landsberg O.S.	attacks through Praszka; Niehorster puts it under XIV Corps
 ger_d19	19. Infanterie-Division	Sternalitz	north-east of Rosenberg, towards Działoszyn
 ger_c14	XIV. Armeekorps (mot.)	Bankau	
 ger_d13m	13. Infanterie-Division (mot.)	Konstadt	second echelon; Niehorster puts it under XI Corps
-ger_d29m	29. Infanterie-Division (mot.)	Karlsruhe O.S.	second echelon; Niehorster puts it under XI Corps
+ger_d29m	29. Infanterie-Division (mot.)	Karlsruhe O.S.	second echelon; Niehorster puts it under XI Corps. War crime: its 15th Regiment shot Polish prisoners at Ciepielów on 8 September, 250 to 300
 ger_c15	XV. Armeekorps (mot.)	Tost	
 ger_le2	2. leichte Division	Tworog	assembled near Groß Strehlitz, attacks Koszęcin on 1 September
 ger_le3	3. leichte Division	Groß Strehlitz	army reserve in Niehorster
@@ -79,7 +82,7 @@ ger_d8	8. Infanterie-Division	Schönwald	attacks from the north-west towards Mik
 ger_d28	28. Infanterie-Division	Groß Rauden	attacks from the west towards Wyry
 ger_pz5	5. Panzer-Division	Ratibor	breaks through at Rybnik and Pless
 ger_d239	239. Infanterie-Division	Kieferstädtel	
-ger_rgermania	SS-VT Regiment (mot.) Germania	Cosel	attached to VIII Corps
+ger_rgermania	SS-Regiment (mot.) Germania	Cosel	attached to VIII Corps, split up among its divisions
 ger_g3	Grenzschutz-Abschnittkommando 3	Beuthen	screens the Upper Silesian industrial area
 ger_c17	XVII. Armeekorps	Mährisch Ostrau	
 ger_d44	44. Infanterie-Division	Schlesisch Ostrau	assembled north of Friedek
@@ -152,7 +155,7 @@ ger_coberrh	Generalkommando der Grenztruppen Oberrhein	Freudenstadt	later XXV Co
 ger_d5	5. Infanterie-Division	Offenburg	upper Rhine
 ger_d35	35. Infanterie-Division	Baden-Baden	west of Baden-Baden
 ger_d14lw	14. Landwehr-Division	Lahr	upper Rhine; became the 205th Infantry Division
-ger_rderfuehrer	SS-VT Regiment (mot.) Der Führer	Freiburg im Breisgau	
+ger_rderfuehrer	SS-Regiment (mot.) Der Führer	Freiburg im Breisgau	on the Upper Rhine, not in the Polish campaign
 ger_d78	78. Infanterie-Division	Achern	between Greffern and Kehl
 ger_d212	212. Infanterie-Division	Dornstetten	Freudenstadt area
 ger_d215	215. Infanterie-Division	Pforzheim	

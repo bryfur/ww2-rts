@@ -24,10 +24,23 @@ Bursts and rounds a minute of a whole company in action (`src/sound/fire.cpp`), 
 and the shape of every sound are ours. The dates and places in the table of fronts in `director.cpp` are from general
 knowledge of the campaign and still need a source.
 
-## Recordings looked at, not used
+## Recordings that were measured
 
-To set crest, decay and spectrum, these from Wikimedia Commons were measured with `tools/sound/look.py`:
-`Explosion-LS100155.ogg`, `Explosions-LS100150.ogg`, `Explosions-LS100152.ogg` (Fg2, public domain: gunfire at the
-Nikko Toshogu festival), `Explosion 10.ogg` (tcpp, public domain), `Medium rooster crowing.ogg`,
-`Small rooster crowing.ogg` (alys, public domain), `Horse sound effect.wav` (Zagzav12, CC0),
-`Six Horses Galloping By.ogg` (Bruno Auzet, marked CC0).
+**Nothing of any recording is in the game**: no samples, no pieces cut out, no data derived from them that the game
+reads, and no copies in this repository. They were downloaded from Wikimedia Commons and put through
+`tools/sound/look.py`; the numbers and spectrograms were compared with ours, and parameters in `bank.cpp` and
+`synth.hpp` then changed by hand. Licences as stated on Commons on 21 December 2026.
+
+| File on Commons | Author | Licence | What it was compared with |
+|---|---|---|---|
+| Explosion-LS100155.ogg | Fg2 | public domain (author) | guns: a sharp peak some 19 dB over the mean, then a tail around 125-250 Hz |
+| Explosions-LS100150.ogg, Explosions-LS100152.ogg | Fg2 | public domain (author) | the same; all three made at the Toshogu spring festival, Nikko. The pages say "explosions", not what they were |
+| Explosion 10.ogg | tcpp | public domain (author) | bursts; the page does not say how it was made |
+| Medium rooster crowing.ogg, Small rooster crowing.ogg | alys, pdsounds.org | public domain | the cock: pitch, harmonics, length |
+| Horse sound effect.wav | Zagzav12 | CC0 | neighing: harmonics and their fall |
+| Horse in Antefasy.wav | Gasybeaugosse2020 | CC0 | the same |
+| Six Horses Galloping By.ogg | Bruno Auzet, by way of Freesound and Pixabay | CC0 on Commons; doubtful, since the page it came from has other terms | hooves: balance of the octave bands |
+| Civil defense siren and missile explosions sounds in Israel during Iran war 2026.ogg | יורם שורק | CC0 | downloaded, not measured |
+
+No recording was found of the rifles, machine guns, guns, tanks or aircraft themselves. Those follow the facts above and
+general knowledge of such sounds. Nobody has listened to any of them yet.

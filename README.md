@@ -24,6 +24,7 @@ Now: the map, and the Battle of Mokra on it.
 | Return, Delete | Approve the battalion's changed orders; strike out the chosen line |
 | O, Tab | Plans on the map, the papers around it: on or off |
 | P, F1, F11 | Country colours, timings, full screen |
+| Ctrl+M | Sound off and on |
 | Esc | Step back: the tool in hand, a changed plan, the selection, the battle |
 
 A battalion's orders open when all of it is selected. Its start line, the end of that line and its objective can be dragged;
@@ -43,5 +44,6 @@ faster machine; there, `ssh bryan-ld` and `WW2_DATA=/mnt/games/ww2-data/out out/
     out/test_orders                                             # direct orders, changed plans and formations, without the map
     tools/dev/run tools/dev/ui-test                             # selecting, orders, plans and the clock, with a real mouse and keyboard
     tools/dev/run tools/dev/window-test                         # the real window, mouse and keyboard, under validation
+    out/test_sound                                              # the mix without a sound device; --wav and --bank write files to look at or hear
     out/ww2 --bench                                             # timings from Europe to a field and back
     out/ww2 --shot a.png:18.9:50.97:1500                        # a picture: file, longitude, latitude, distance in metres

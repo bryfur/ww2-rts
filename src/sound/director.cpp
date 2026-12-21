@@ -274,6 +274,7 @@ void Director::moving(const Moment& m, Mixer& mix) {
         float mx = float(c.x - o.x) / 10, my = float(c.y - o.y) / 10, v = std::hypot(mx, my);          // metres a minute
         if (v > 1500) continue;
         float x = float(o.x) / 10 + mx * m.between, y = float(o.y) / 10 + my * m.between;
+        if (i < m.drawn.size()) x = float(m.drawn[i][0] - m.sceneX), y = float(m.drawn[i][1] - m.sceneY);        // a column on the road is not where the battle has its middle
         const float sx = -float(c.faceY) / 1000, sy = float(c.faceX) / 1000;                       // along the front
         const uint32_t id = uint32_t(i) * 8 + 1;
         { Play p = at(m, kTracks, x, y, 0); if (distance(p) > 3500) continue; }

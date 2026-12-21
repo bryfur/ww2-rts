@@ -4,7 +4,7 @@
 
 namespace sound {
 enum class Cue { Paper, Pencil, Stamp, Telephone };             // a sheet turned; a mark on the map; an order signed; a report comes in
-void play(Cue c, float gain = 1);
+void play(Cue c, float gain = 1);                               // too soon after the last of its kind, it is left out
 
 enum class Bus { Battle, Ambience, Interface, Count };
 void volume(Bus b, float v);                                    // 0..1, loudness as the ear judges it; 0 is off

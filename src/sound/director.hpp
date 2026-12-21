@@ -3,6 +3,7 @@
 #include "fire.hpp"
 #include "mixer.hpp"
 #include "render/view.hpp"
+#include <array>
 #include <vector>
 
 namespace sound {
@@ -15,6 +16,7 @@ struct Moment {                                                 // what is shown
     double speed = 1.0 / 60;                                    // game minutes a real second
     bool paused = true;
     double sceneX = 0, sceneY = 0;                              // the battle's ground on the map
+    std::vector<std::array<double, 2>> drawn;                   // where each company is on the picture, map metres; may be empty
     double minutes = 300;                                       // since midnight, 1 September 1939
     Camera camera;
     Land land;

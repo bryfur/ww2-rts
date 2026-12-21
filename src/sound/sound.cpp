@@ -13,11 +13,16 @@ namespace {
 sound::Mixer* playing = nullptr;                                // set while there is a device; main thread only
 float volumes[size_t(sound::Bus::Count)] = {1, 1, 0.5f}, overall = 1;
 uint8_t turn = 0;
+uint64_t last[4] = {};                                          // when each cue was heard, milliseconds
 }  // namespace
 
 namespace sound {
 void play(Cue c, float gain) {
     if (!playing) return;
+    // One pencil stroke for a dozen companies; and the telephone does not ring for every report of a bad morning.
+    const uint64_t now = SDL_GetTicks(), apart = c == Cue::Telephone ? 40000 : 120;
+    if (last[size_t(c)] && now - last[size_t(c)] < apart) return;
+    last[size_t(c)] = now;
     const Kind kinds[] = {kPaper, kPencil, kStamp, kTelephone};
     const float db[] = {-24, -28, -20, -27};
     Play p;
@@ -67,12 +72,18 @@ public:
         sound::Moment m;
         m.before = g.before(), m.now = g.now(), m.between = g.between(), m.speed = g.speed, m.paused = g.paused;
         m.sceneX = g.scene.x, m.sceneY = g.scene.y, m.minutes = g.minutes(), m.camera = v.camera, m.dt = v.dt;
+        for (auto& s : g.drawn) m.drawn.push_back({s.x, s.y});
         float k = 1 - std::exp(-v.dt / 0.8f);                   // land changes gently as the camera moves
         for (float sound::Land::*f : {&sound::Land::wood, &sound::Land::field, &sound::Land::village, &sound::Land::water, &sound::Land::sea}) here_.*f += (land_.*f - here_.*f) * k;
         m.land = here_;
         if (bank_.ready()) director_.update(m, mixer_);
     }
     void shutdown(Gpu&) override { close(); }
+    bool event(const SDL_Event& e, View&, Game&) override {     // Ctrl+M: sound off and on
+        if (!playing || e.type != SDL_EVENT_KEY_DOWN || e.key.repeat || e.key.key != SDLK_M || !(e.key.mod & SDL_KMOD_CTRL)) return false;
+        mute_ = !mute_, mixer_.master(mute_ ? 0 : overall);
+        return true;
+    }
 
 private:
     static void SDLCALL feed(void* self, SDL_AudioStream* s, int more, int) {
@@ -109,7 +120,7 @@ private:
     sound::Director director_{bank_};
     std::unique_ptr<sound::Survey> survey_;
     SDL_AudioStream* stream_ = nullptr;
-    bool on_ = false;
+    bool on_ = false, mute_ = false;
     std::thread helper_;
     std::mutex mutex_;
     std::condition_variable wake_;

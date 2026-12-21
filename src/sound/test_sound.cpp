@@ -373,8 +373,8 @@ int main(int argc, char** argv) {
         snprintf(s, sizeof s, "the battle alone, camera %.1f km away", d / 1000);
         check(before == 0 || l < before - 1, s, l, "dBFS"), before = l;
     }
-    for (double x : {10.0, 60.0}) {
-        Pcm p = play(20, x, 900);
+    for (double x : {10.0, 60.0, 17280.0}) {
+        Pcm p = play(x > 60 ? 3 : 20, x, 900);
         Measure q = measure(p, 1);
         char s[80];
         snprintf(s, sizeof s, "%.0f times as fast: level", x);

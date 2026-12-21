@@ -1,7 +1,9 @@
 // The battle simulation. One tick is one game minute. No graphics, no files, no clocks: the same orders and seed
 // always give the same battle. Rules are described in docs/design.md, sections 5 to 7.
 #pragma once
+#include <algorithm>
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -42,18 +44,43 @@ int typeByName(const char* name);
 enum Cover : uint8_t { Open, Wood, Buildings, Water };
 enum Edge : uint8_t { None, Bank, Crossing };                   // a railway bank or cutting, and ways through it
 
+// A large array that copies of a battle share until one of them writes to it. The ground does not change every minute.
+template <class T> class Shared {
+public:
+    void assign(size_t n, T v) { data_ = std::make_shared<T[]>(n, v), n_ = n; }
+    size_t size() const { return n_; }
+    bool empty() const { return !n_; }
+    const T& operator[](size_t i) const { return data_[i]; }
+    T& operator[](size_t i) {
+        if (data_.use_count() > 1) { auto d = std::make_shared<T[]>(n_); std::copy_n(data_.get(), n_, d.get()), data_ = std::move(d); }
+        return data_[i];
+    }
+private:
+    std::shared_ptr<T[]> data_;
+    size_t n_ = 0;
+};
+
 struct Ground {
     int w = 0, h = 0, cell = 32;                                // cells; metres
-    std::vector<int16_t> height;                                // decimetres
-    std::vector<uint8_t> cover, edge;
+    Shared<int16_t> height;                                     // decimetres
+    Shared<uint8_t> cover, edge;
     bool inside(int x, int y) const { return x >= 0 && y >= 0 && x < w && y < h; }
     size_t at(int x, int y) const { return size_t(y) * size_t(w) + size_t(x); }
     Cover coverAt(int32_t x, int32_t y) const;                  // metres
     // Share (0..1) of a company 240 m wide at b that can be seen from a.
     float sight(int32_t ax, int32_t ay, int32_t bx, int32_t by) const;
+    // The cheapest way, as x y pairs in metres, next last. If there is none, as near as one can get, and false.
     bool path(int32_t x0, int32_t y0, int32_t x1, int32_t y1, bool vehicle, std::vector<int32_t>& out) const;
+    bool gap(int32_t x, int32_t y) const;                       // at a way through a bank or over a river
+    void prepare();                                             // after the cells were changed; the battle does it once by itself
+    bool prepared() const { return !walk_.empty(); }
 private:
+    static constexpr int S = 2;                                 // ways are looked for over squares of S x S cells
     bool line(int32_t ax, int32_t ay, int32_t bx, int32_t by) const;
+    int squareCost(int x, int y, bool vehicle) const;
+    void regions(const Shared<uint8_t>& cost, Shared<int32_t>& out, bool vehicle) const;
+    Shared<uint8_t> walk_, drive_, gap_;                        // cost of a square, 255 for no way; near a crossing
+    Shared<int32_t> walkRegion_, driveRegion_;                  // squares with the same number can reach each other
 };
 
 // ---- Orders ---------------------------------------------------------------------------------------------------
@@ -88,6 +115,7 @@ enum class State : uint8_t { Ready, Stalled, Withdrawing, Routed, Gone };
 
 struct Company {
     std::string name;
+    uint32_t id = 0;                                            // its own chance: results do not depend on the order of the list
     int type = 0, battalion = -1;
     Side side = Side::Germany;
     int32_t x = 0, y = 0;                                       // decimetres from the ground's south-west corner
@@ -103,12 +131,16 @@ struct Company {
     int32_t goalX = 0, goalY = 0;
     int16_t wait = 0;                                           // minutes until the order arrives
     std::vector<int32_t> path;                                  // metres, x y pairs, next last
+    int updated = 0;                                            // tick; companies far from any enemy are looked after once an hour
     bool moving = false, fired = false;
     int target = -1;                                            // whom it shot at last, for drawing
     int lost = 0;                                               // men lost in the last minute
     int vehiclesRunning() const { return running[0] + running[1] + running[2]; }
     bool gone() const { return state == State::Gone; }
 };
+
+bool armoured(const Company& c);
+bool crewed(const Company& c);                                  // lives by its guns
 
 struct Event { int tick; std::string text; };
 
@@ -126,31 +158,79 @@ public:
 
     int add(const char* type, std::string name, int battalion, int32_t xMetres, int32_t yMetres, int experience, int dug);
     void step();
-    uint64_t hash() const;                                      // of everything that matters
+    uint64_t hash() const;                                      // of everything that matters, whatever the order of companies
     void order(int company, Order o, int32_t xMetres, int32_t yMetres, int delay);
     float light() const;                                        // 0 night .. 1 day
+    void changed() { work_ = Work(); }                              // call after writing to companies from outside
+    int inContact() const { return int(work_.active.size()); }  // companies looked after this minute
 
 private:
-    struct Harm { float men = 0, noise = 0, flank = 0; int broken[kKinds] = {}, wrecked[kKinds] = {}; int crew = 0; bool overrun = false; };
+    // Harm is summed in whole numbers, so that it does not matter who shoots first.
+    static constexpr float kPart = 4096;
+    struct Harm { int32_t men = 0, noise = 0; int16_t broken[kKinds] = {}, wrecked[kKinds] = {}; int16_t crew = 0, flank = 0; bool overrun = false; };
+    // What the scans over many companies read: 16 bytes instead of a whole company.
+    enum : uint8_t { fGone = 1, fEffective = 2, fHard = 4, fGuns = 8, fFired = 16, fMoving = 32, fRouted = 64 };
+    struct Quick { int32_t x, y; int16_t seen, suppression; uint8_t side, flags, reach, spare; };
+    struct Seen { int32_t ax = -1, ay = -1, bx = -1, by = -1; float share = 0; };
+    // Scratch space, worked out from the state above. Copies of a battle start without it.
+    struct Work {
+        std::vector<Quick> quick;
+        std::vector<int> start, list;                           // companies by square of kSquare
+        std::vector<uint8_t> sides, near;                       // by sector: who is there; whose enemies are close
+        int sw = 0, sh = 0, zw = 0, zh = 0;
+        std::vector<int> active, march, slot;                   // in contact; elsewhere but moving; company to place in active
+        std::vector<Harm> harm;                                 // by place in active
+        std::vector<int16_t> spotted;
+        std::vector<int8_t> fired;
+        std::vector<int> targets;
+        std::vector<Seen> sights;
+        std::vector<uint8_t> awake;                             // battalions with a company in contact
+        std::vector<int> wake;                                  // battalions: when to look again if not
+        struct Fire { Side side; int battalion; int32_t x, y; };
+        std::vector<Fire> fires;                                // where attacks want shells this minute
+        Work() = default;
+        Work(const Work&) {}
+        Work& operator=(const Work&) { return *this = Work(); }
+        Work(Work&&) = default;
+        Work& operator=(Work&&) = default;
+    } work_;
+    static constexpr int kSquare = 20000, kSector = 60000;      // decimetres
+    void sync(size_t company);
+    void sort();
     void look();
     void shoot();
     void suffer();
+    void suffer(int company, const Harm& h);
+    void rest(Company& c, int minutes);
     void move();
+    void move(int company, bool contact);
     void command();
     void run(Battalion& b, int index);
     void train(Company& c);
     void say(std::string text) { events.push_back({tick, std::move(text)}); }
     void place(Battalion& b, int32_t x, int32_t y, int width, Order o, int delay, bool twoUp);
     bool effective(const Company& c) const;
+    bool known(Side side, int32_t x, int32_t y, int reach) const;
     bool contested(const Company& c, int32_t x, int32_t y) const;
-    float unit(int company, int purpose, int k) const;          // random 0..1, a function of its arguments only
-    int draw(float expected, int company, int purpose, int k) const;    // a whole number with that mean
+    float unit(uint32_t id, int purpose, int k) const;          // random 0..1, a function of its arguments only
+    int draw(float expected, uint32_t id, int purpose, int k) const;    // a whole number with that mean
     float sight(int a, int b);
-    bool planned(Side side, int battery, int32_t& x, int32_t& y) const;
-    struct Seen { int32_t ax = -1, ay = -1, bx = -1, by = -1; float share = 0; };
-    std::vector<Seen> cache_;
-    std::vector<Harm> harm_;
-    std::vector<int16_t> spotted_;
+    bool planned(const Company& battery, int32_t& x, int32_t& y) const;
+    // Calls f(index, quick) for companies in squares touching the box, until it returns true. Positions in decimetres.
+    template <class F> bool nearby(int32_t x, int32_t y, int32_t rx, int32_t ry, F f) const {
+        const Work& w = work_;
+        const int x0 = std::clamp((x - rx) / kSquare, 0, w.sw - 1), x1 = std::clamp((x + rx) / kSquare, 0, w.sw - 1);
+        const int y0 = std::clamp((y - ry) / kSquare, 0, w.sh - 1), y1 = std::clamp((y + ry) / kSquare, 0, w.sh - 1);
+        for (int j = y0; j <= y1; ++j) {
+            const int row = j * w.sw;
+            for (int k = w.start[size_t(row + x0)]; k < w.start[size_t(row + x1 + 1)]; ++k) {
+                const int i = w.list[size_t(k)];
+                const Quick& q = w.quick[size_t(i)];
+                if (std::abs(q.x - x) <= rx && std::abs(q.y - y) <= ry && f(i, q)) return true;
+            }
+        }
+        return false;
+    }
 };
 
 }  // namespace sim

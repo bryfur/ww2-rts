@@ -5,10 +5,18 @@
 #include <cmath>
 
 namespace sim {
-namespace { enum Phase { Forming, Attacking, PullingBack, Gathering, Holding }; }
+namespace { 
+enum Phase { Forming, Attacking, PullingBack, Gathering, Holding };
+constexpr int kFormUp = 45;                                     // minutes given to form up before an attack
+}
 
 bool Battle::effective(const Company& c) const {
     return c.state == State::Ready || c.state == State::Stalled;
+}
+
+// Is there an enemy we know of, still fit to fight, this close?
+bool Battle::known(Side side, int32_t x, int32_t y, int reach) const {
+    return nearby(x * 10, y * 10, reach * 10 - 1, reach * 10 - 1, [&](int, const Quick& e) { return e.side != uint8_t(side) && e.flags & fEffective && e.seen >= 300; });
 }
 
 // Lay the battalion out around a point: companies in line across the front, or two up and the rest behind.
@@ -30,17 +38,14 @@ void Battle::run(Battalion& b, int index) {
     // The newest line of the plan whose time has come.
     for (Trigger& t : b.triggers) {
         if (t.used) continue;
-        for (const Company& e : companies)
-            if (e.side != b.side && !e.gone() && effective(e) && e.seen >= 300 && std::abs(e.x / 10 - t.x) < t.reach && std::abs(e.y / 10 - t.y) < t.reach) {
-                t.used = true;
-                Task k = t.then;
-                k.start = tick, b.plan.insert(b.plan.begin() + (b.task + 1), k);
-                say(b.name + " is committed");
-                break;
-            }
+        if (!known(b.side, t.x, t.y, t.reach)) continue;
+        t.used = true;
+        Task k = t.then;
+        k.start = tick, b.plan.insert(b.plan.begin() + (b.task + 1), k);
+        say(b.name + " is committed");
     }
     int next = b.task;
-    auto due = [&](const Task& k) { return k.start - (k.mission == Mission::Attack ? 45 : 0) <= tick; };     // time to form up
+    auto due = [&](const Task& k) { return k.start - (k.mission == Mission::Attack ? kFormUp : 0) <= tick; };     // time to form up
     while (next + 1 < int(b.plan.size()) && due(b.plan[size_t(next + 1)])) ++next;
     if (next != b.task) {
         b.task = next, b.phase = Forming, b.since = tick, b.tries = 0;
@@ -85,10 +90,7 @@ void Battle::run(Battalion& b, int index) {
         break;
     case Attacking: {
         if (there >= 2 && tick - b.since > 5) {
-            bool clear = true;
-            for (const Company& e : companies)
-                if (e.side != b.side && effective(e) && e.seen >= 300 && std::abs(e.x / 10 - t.x) < 400 && std::abs(e.y / 10 - t.y) < 400) clear = false;
-            if (clear) { b.phase = Holding, b.since = tick, say(b.name + " takes its objective"); place(b, t.x, t.y, t.width, Order::Hold, 0, false); break; }
+            if (!known(b.side, t.x, t.y, 400)) { b.phase = Holding, b.since = tick, say(b.name + " takes its objective"); place(b, t.x, t.y, t.width, Order::Hold, 0, false); break; }
         }
         // The rest pass through those that stopped; a company that recovered goes on.
         for (size_t k = 0; k < b.companies.size(); ++k) {
@@ -123,13 +125,14 @@ void Battle::train(Company& c) {
     if (rail.size() < 4 || c.gone()) return;
     const float px = float(c.x) / 10, py = float(c.y) / 10;
     float want = py, best = 0;
-    for (const Company& e : companies) {
-        if (e.side == c.side || e.gone() || e.seen < 300) continue;
-        float dx = float(e.x) / 10 - px, dy = float(e.y) / 10 - py;
-        if (std::fabs(dx) > 4000 || std::fabs(dy) > 7000) continue;
-        float v = (e.vehiclesRunning() ? 2.0f : 1.0f) / (600 + std::fabs(dx));
-        if (v > best) best = v, want = float(e.y) / 10;
-    }
+    uint32_t whom = 0;
+    nearby(c.x, c.y, 40000, 70000, [&](int i, const Quick& e) {
+        if (e.side == uint8_t(c.side) || e.flags & fGone || e.seen < 300) return false;
+        const float v = (e.flags & fHard ? 2.0f : 1.0f) / (600 + std::fabs(float(e.x) / 10 - px));
+        const uint32_t id = companies[size_t(i)].id;
+        if (v > best || (v == best && id < whom)) best = v, whom = id, want = float(e.y) / 10;
+        return false;
+    });
     if (c.cohesion < 550) want = py < float(rail[1] + rail[rail.size() - 1]) / 2 ? float(std::min(rail[1], rail[rail.size() - 1])) : float(std::max(rail[1], rail[rail.size() - 1]));
     float step = std::clamp(want - py, -300.0f, 300.0f);
     c.moving = std::fabs(step) > 60;
@@ -145,7 +148,38 @@ void Battle::train(Company& c) {
 }
 
 void Battle::command() {
-    for (size_t i = 0; i < battalions.size(); ++i) run(battalions[i], int(i));
-    for (Company& c : companies) if (types[c.type].branch == Branch::Train) train(c);
+    Work& w = work_;
+    const size_t n = battalions.size();
+    w.awake.assign(n, 0), w.fires.clear();
+    if (w.wake.size() != n) w.wake.assign(n, 0);
+    for (int i : w.active) if (companies[size_t(i)].battalion >= 0) w.awake[size_t(companies[size_t(i)].battalion)] = 1;
+    for (size_t i = 0; i < n; ++i) {
+        if (!w.awake[i] && tick < w.wake[i]) continue;
+        Battalion& b = battalions[i];
+        run(b, int(i));
+        // Out of contact: again in ten minutes, or when the plan has something to say.
+        w.wake[i] = tick + 10;
+        if (size_t(b.task + 1) < b.plan.size()) w.wake[i] = std::min(w.wake[i], std::max(tick + 1, b.plan[size_t(b.task + 1)].start - kFormUp));
+        if (b.task < 0) continue;
+        const Task& t = b.plan[size_t(b.task)];
+        if (t.mission != Mission::Attack) continue;
+        if (t.start > tick) w.wake[i] = std::min(w.wake[i], t.start);
+        // Shells on the objective from shortly before the attack until our men are close.
+        if (b.phase > Attacking || (b.phase == Forming && tick < t.start - 12)) continue;
+        if (nearby(t.x * 10, t.y * 10, 5499, 5499, [&](int, const Quick& q) { return q.side == uint8_t(b.side) && !(q.flags & fGone); })) continue;
+        w.fires.push_back({b.side, int(i), t.x, t.y});
+    }
+}
+
+// Where a battery without a target of its own should fire. Batteries share the attacks out among themselves.
+bool Battle::planned(const Company& a, int32_t& x, int32_t& y) const {
+    const float range = float(weapons[types[a.type].group[0].weapon].range);
+    auto inReach = [&](const Work::Fire& f) { float dx = float(f.x - a.x / 10), dy = float(f.y - a.y / 10); return f.side == a.side && dx * dx + dy * dy < range * range; };
+    uint32_t n = 0;
+    for (const Work::Fire& f : work_.fires) n += inReach(f);
+    if (!n) return false;
+    uint32_t pick = a.id % n;
+    for (const Work::Fire& f : work_.fires) if (inReach(f) && !pick--) { x = f.x, y = f.y; return true; }
+    return false;
 }
 }  // namespace sim

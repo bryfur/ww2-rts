@@ -25,7 +25,8 @@ while read -r what a b c d e; do
   drag) k=${e:-1}; xdotool mousemove "$a" "$b"; sleep 0.25; xdotool mousedown "$k"; sleep 0.15
         for i in 1 2 3 4 5 6 7 8; do xdotool mousemove $((a + (c - a) * i / 8)) $((b + (d - b) * i / 8)); sleep 0.05; done
         sleep 0.25; xdotool mouseup "$k"; sleep 0.3 ;;
-  expect) t=$(echo $a $b $c $d $e); tail -n +$from "$log" | grep -qE -- "$t" && echo "ok      $t" || { echo "MISSING $t"; bad=1; } ;;
+  expect) t=$(echo $a $b $c $d $e); for i in $(seq 20); do tail -n +$from "$log" | grep -qE -- "$t" && break; sleep 0.25; done     # a slow machine may need a moment
+          tail -n +$from "$log" | grep -qE -- "$t" && echo "ok      $t" || { echo "MISSING $t"; bad=1; } ;;
   refuse) t=$(echo $a $b $c $d $e); tail -n +$from "$log" | grep -qE -- "$t" && { echo "UNWANTED $t"; bad=1; } || echo "ok      no $t" ;;
   clear) from=$(($(wc -l < "$log") + 1)) ;;
   *) xdotool $what $a $b $c $d $e; sleep 0.3 ;;

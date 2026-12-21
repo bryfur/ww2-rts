@@ -183,7 +183,7 @@ void make(Cast& c, const sim::CompanyType& t, bool german, uint32_t seed) {
     for (int i = 0; i < behind; ++i, --men) {
         Item n{Item::Holder, bare, rifle};
         n.index = int16_t(i);
-        n.at[Line] = {(horses ? -188.0f : guns ? -164.0f : -208.0f) + k.r(5), (float(i) - float(behind - 1) / 2) * (horses ? 3.0f : 6.0f) + k.r(1)};
+        n.at[Line] = {(horses ? -188.0f : guns ? -164.0f : -208.0f) + k.r(5), (float(i) - float(behind - 1) / 2) * (horses ? 4.4f : 6.0f) + k.r(1)};
         n.at[Rest] = {-26 + k.r(3), (float(i) - float(behind - 1) / 2) * 1.8f};
         k.add(n);
     }
@@ -222,8 +222,8 @@ void make(Cast& c, const sim::CompanyType& t, bool german, uint32_t seed) {
         for (size_t i = 0; i < riders.size(); ++i) {
             Item m{Item::Mount, Horse, Horse};
             m.index = int16_t(riders[i]), m.at[Column] = c.items[size_t(riders[i])].at[Column];
-            const int row = 34;
-            m.at[Line] = {-194 - float(int(i) / row) * 6.5f + k.r(0.8f), (float(int(i) % row) - float(row - 1) / 2) * 2.6f + k.r(0.4f)};
+            const int row = 34, bunch = int(i) % 3, there = int(i) / 3;                  // each platoon's horses by themselves
+            m.at[Line] = {-196 - float(bunch % 2) * 34 - float(there / 12) * 5.5f + k.r(1.6f), (float(bunch) - 1) * 52 + (float(there % 12) - 5.5f) * 2.7f + k.r(0.9f)};
             m.at[Rest] = {-34 - float(int(i) / row) * 6 + k.r(0.6f), (float(int(i) % row) - float(row - 1) / 2) * 1.7f + k.r(0.2f)};
             k.add(m);
         }

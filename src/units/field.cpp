@@ -373,7 +373,7 @@ void Field::shells(const sim::Battle& b, int i) {
         float a = roll() * 6.28f, r = scatter * std::sqrt(-2 * std::log(std::max(0.02f, roll()))) * 0.8f;
         Burst o{tx + std::cos(a) * r, ty_ + std::sin(a) * r, float(b.tick - 1) + roll(), size * (0.8f + 0.4f * roll()), i, true};
         bursts.push_back(o);
-        if (size > 0.4f) holes.push_back({o.x, o.y, 1.5f * o.size, o.born});
+        if (size > 0.4f && roll() < 0.5f) holes.push_back({o.x, o.y, (0.7f + 0.8f * roll()) * o.size, o.born});
     }
 }
 

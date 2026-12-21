@@ -154,7 +154,7 @@ struct Builder {
     }
     // Parts: 0 body, 1 neck, 2 head, 3-4 left front, 5-6 right front, 7-8 left hind, 9-10 right hind, 11 tail.
     void horse(bool near) {
-        const Vec3 coat{0.42f, 0.27f, 0.17f}, dark{0.17f, 0.12f, 0.10f};
+        const Vec3 coat{0.37f, 0.265f, 0.19f}, dark{0.17f, 0.12f, 0.10f};
         height = 1.4f;
         const int n = near ? 7 : 5;
         part = 0;

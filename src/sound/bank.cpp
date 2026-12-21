@@ -30,7 +30,7 @@ constexpr Blast kHeSmall{1.6f, 1.2f, 1.0f, {0.10f, 0.25f, 0.40f, 0.45f, 0.42f, 0
 constexpr Blast kHe75{4.0f, 3.0f, 1.0f, {0.42f, 0.52f, 0.50f, 0.42f, 0.36f, 0.30f, 0.22f, 0.13f}, {0.40f, 0.34f, 0.26f, 0.19f, 0.14f, 0.10f, 0.07f, 0.05f}, 0.16f};
 constexpr Blast kHe105{5.5f, 3.8f, 1.0f, {0.60f, 0.62f, 0.52f, 0.40f, 0.33f, 0.26f, 0.19f, 0.11f}, {0.52f, 0.44f, 0.34f, 0.24f, 0.17f, 0.12f, 0.08f, 0.055f}, 0.18f};
 
-Buf shot(const Blast& p, float push, Rng& r) { Buf b = blast(p, r); toPeak(b, 1), drive(b, push); return b; }
+Buf shot(const Blast& p, float push, Rng& r) { Buf b = blast(p, r); toPeak(b, 1), drive(b, push), fade(b, 0, p.seconds * 0.15f); return b; }
 
 // Clods and splinters coming down after a burst.
 void debris(Buf& b, float from, float until, int n, float gain, Rng& r) {
@@ -48,7 +48,7 @@ Buf machineGun(float rpm, int rounds, bool far, float low, Rng& r) {
     Buf one[4];
     for (Buf& o : one) {
         if (far) o = distant(0.7f, 1300 * low, 0.30f, 0.9f, 0.10f, r), toPeak(o, 1);
-        else { Blast p = kMgShot; p.ms /= low; o = shot(p, 1.8f, r); }
+        else { Blast p = kMgShot; p.ms /= low; o = shot(p, 1.5f, r); }
     }
     float gap = 60 / rpm;
     Buf b(samples(gap * float(rounds) + (far ? 1.1f : 0.8f)), 0);
@@ -69,7 +69,7 @@ Buf machineGun(float rpm, int rounds, bool far, float low, Rng& r) {
 Buf autocannon(int rounds, bool far, Rng& r) {                  // 2 cm KwK 30: 280 rounds a minute
     float gap = 60.0f / 280;
     Buf b(samples(gap * float(rounds) + (far ? 2.0f : 1.2f)), 0);
-    for (int i = 0; i < rounds; ++i) add(b, samples(gap * float(i) * r.in(0.99f, 1.01f)), far ? distant(1.2f, 800, 0.7f, 1.9f, 0.12f, r) : shot(k20mm, 2.0f, r), r.in(0.88f, 1.0f));
+    for (int i = 0; i < rounds; ++i) add(b, samples(gap * float(i) * r.in(0.99f, 1.01f)), far ? distant(1.2f, 800, 0.7f, 1.9f, 0.12f, r) : shot(k20mm, 1.5f, r), r.in(0.88f, 1.0f));
     return b;
 }
 
@@ -80,13 +80,13 @@ Buf engine(const Engine& e, Rng& r) {
     Buf b(n, 0), mech(n, 0);
     int fires = std::max(1, int(std::round(e.rpm / 60 * e.seconds * float(e.cylinders) / 2)) / e.cylinders * e.cylinders);
     std::vector<float> own(static_cast<size_t>(e.cylinders));
-    for (float& v : own) v = r.in(0.7f, 1.1f);                  // no two cylinders pull alike: that is what makes it throb
+    for (float& v : own) v = r.in(0.5f, 1.15f);                 // no two cylinders pull alike: that is what makes it throb
     float p1 = r.u() * kTau, p2 = r.u() * kTau;
     Buf pulse(samples(0.012f));
     for (size_t i = 0; i < pulse.size(); ++i) { float x = float(i) / kRate; pulse[i] = std::sin(kTau * x * e.pipe) * std::exp(-x * 260) + 0.4f * std::exp(-x * 900); }
     for (int k = 0; k < fires; ++k) {
         float x = float(k) / float(fires);
-        x += e.hunt * (std::sin(kTau * x + p1) + 0.6f * std::sin(kTau * 3 * x + p2)) / 30 + r.w() * 0.0004f / e.seconds;       // the governor hunts a little
+        x += e.hunt * (std::sin(kTau * x + p1) + 0.6f * std::sin(kTau * 3 * x + p2)) / 280 + r.w() * 0.0004f / e.seconds;       // the governor hunts a little
         size_t at = size_t((x - std::floor(x)) * float(n)) % n;
         float g = own[size_t(k % e.cylinders)] * r.in(0.88f, 1.05f);
         add(b, at, pulse, g, true);
@@ -94,11 +94,13 @@ Buf engine(const Engine& e, Rng& r) {
         for (size_t i = 0; i < c.size(); ++i) c[i] *= g * (1 - float(i) / float(c.size()));
         add(mech, at, c, 1, true);
     }
-    Buf lo = b, mid = b;
-    filter(lo, Band, e.pipe, 1.1f, true), filter(mid, Band, e.pipe * 3.1f, 1.4f, true);
-    toLevel(b, 0.35f), toLevel(lo, 1), toLevel(mid, e.bark);
-    filter(mech, Band, 1900, 0.6f, true), toLevel(mech, e.clatter);
-    for (size_t i = 0; i < n; ++i) b[i] += lo[i] + mid[i] + mech[i];
+    // The exhaust pipe favours some notes; the rest is each pulse tearing out as rough noise, and valves and gears.
+    Buf sum(n, 0), rough = mech;
+    const float note[] = {1, 2.3f, 4.6f, 9.0f}, share[] = {0.45f, 0.75f, e.bark * 1.4f, e.bark * 0.9f};
+    for (int k = 0; k < 4; ++k) { Buf q = b; filter(q, Band, e.pipe * note[k], 0.8f, true), toLevel(q, share[k]), add(sum, 0, q, 1); }
+    filter(rough, Band, e.pipe * 5, 0.5f, true), toLevel(rough, e.bark * 0.9f), filter(mech, Band, 2300, 0.6f, true), toLevel(mech, e.clatter * 1.6f);
+    toLevel(b, 0.2f);
+    for (size_t i = 0; i < n; ++i) b[i] += sum[i] + rough[i] + mech[i];
     if (e.fanLevel > 0) {
         Buf f = noise(r, n);
         filter(f, Band, e.fan, 6, true), toLevel(f, e.fanLevel);
@@ -106,8 +108,8 @@ Buf engine(const Engine& e, Rng& r) {
         toLevel(air, e.fanLevel * 0.8f);
         for (size_t i = 0; i < n; ++i) b[i] += f[i] + air[i];
     }
-    toLevel(b, 0.35f), drive(b, 1.3f);
-    filter(b, Low, 5200, 0.7f, true);
+    toLevel(b, 0.3f), drive(b, 1.3f);
+    filter(b, Low, 6500, 0.7f, true);
     return b;
 }
 // Steel links falling on rollers and road: 9-10 cm links at 12 km/h strike about 35 times a second.
@@ -115,17 +117,16 @@ Buf tracks(Rng& r) {
     const float s = 5;
     Buf b(samples(s), 0);
     int links = int(35 * s);
-    Buf hit[6];
+    Buf hit[24];                                                // links are loose and all ring differently
     for (Buf& h : hit) {
-        h.assign(samples(0.09f), 0);
-        const float f[] = {620, 1150, 1900, 3100, 4600};
-        for (float q : f) ring(h, 0, q * r.in(0.9f, 1.12f), r.in(0.005f, 0.014f), r.in(0.3f, 1.0f) * std::sqrt(900 / q), r);
+        h.assign(samples(0.06f), 0);
+        for (int k = 0; k < 6; ++k) { float q = 420 * std::pow(13.0f, r.u()); ring(h, 0, q, r.in(0.002f, 0.007f), r.in(0.3f, 1.0f) * std::sqrt(900 / q), r); }
         Buf c = noise(r, samples(0.004f));
         add(h, 0, c, 0.5f);
     }
     for (int side = 0; side < 2; ++side) for (int k = 0; k < links; ++k) {
         float x = (float(k) + r.in(-0.16f, 0.16f)) / float(links) + 0.013f * float(side), g = r.u();
-        add(b, size_t((x - std::floor(x)) * float(b.size())) % b.size(), hit[size_t(r.u() * 5.99f)], 0.25f + g * g * 0.9f, true);
+        add(b, size_t((x - std::floor(x)) * float(b.size())) % b.size(), hit[size_t(r.u() * 23.99f)], 0.25f + g * g * 0.9f, true);
     }
     for (int k = 0; k < 7; ++k) tone(b, {r.in(0, s), r.in(0.12f, 0.45f), r.in(900, 1700), r.in(1000, 2300), r.in(0.06f, 0.18f), 5, 0.6f, r.in(28, 40), 0.03f, 0.04f}, r, true);     // dry pins squeal
     Buf g = hiss(r, b.size(), 35, 260, true);
@@ -140,14 +141,14 @@ Buf hooves(Rng& r) {
     Buf b(samples(s), 0);
     for (int h = 0; h < 16; ++h) {
         int beats = int(r.in(2.45f, 2.85f) * s);
-        float off = r.u(), g = r.in(0.35f, 1.0f), body = r.in(95, 150);
+        float off = r.u(), g = r.in(0.35f, 1.0f), body = r.in(90, 230);
         for (int k = 0; k < beats; ++k) {
             float t = std::fmod((float(k) + off + r.in(-0.05f, 0.05f) + 1) / float(beats), 1.0f) * s;
             for (int foot = 0; foot < 2; ++foot) {
                 float u = t + float(foot) * r.in(0.012f, 0.035f), a = g * r.in(0.7f, 1.0f);
-                ring(b, u, body * r.in(0.9f, 1.1f), 0.018f, 0.55f * a, r, true);
-                puff(b, u, 0.05f, r.in(500, 900), 0.8f, 0.10f * a, r, true);
-                if (r.u() < 0.25f) puff(b, u, 0.02f, r.in(2500, 4200), 2, 0.05f * a, r, true);        // a shoe on a stone
+                ring(b, u, body * r.in(0.85f, 1.2f), 0.012f, 0.40f * a, r, true);
+                puff(b, u, 0.045f, r.in(350, 1100), 0.6f, 0.26f * a, r, true), puff(b, u, 0.03f, r.in(1500, 3200), 0.7f, 0.16f * a, r, true);
+                if (r.u() < 0.3f) puff(b, u, 0.015f, r.in(3000, 5500), 1.5f, 0.20f * a, r, true);        // a shoe on a stone
             }
         }
     }
@@ -163,7 +164,7 @@ Buf march(Rng& r) {                                             // a platoon wal
         float off = r.u(), g = r.in(0.3f, 1.0f);
         for (int k = 0; k < steps; ++k) {
             float t = std::fmod((float(k) + off + r.in(-0.04f, 0.04f) + 1) / float(steps), 1.0f) * s;
-            ring(b, t, r.in(70, 110), 0.012f, 0.30f * g, r, true), puff(b, t, 0.07f, r.in(700, 1600), 0.7f, 0.10f * g, r, true, 0.2f);
+            ring(b, t, r.in(70, 110), 0.012f, 0.20f * g, r, true), puff(b, t, 0.07f, r.in(700, 1600), 0.7f, 0.12f * g, r, true, 0.2f);
         }
     }
     for (int k = 0; k < 50; ++k) ring(b, r.in(0, s), r.in(1800, 4200), r.in(0.006f, 0.03f), 0.04f, r, true);
@@ -214,13 +215,13 @@ Buf crackle(Rng& r) {
 Buf thunder(Rng& r) {                                           // batteries over the horizon
     Buf b(samples(9), 0);
     float t = 0;
-    for (int k = 0, n = int(r.in(2, 7)); k < n; ++k, t += r.in(0.15f, 0.9f)) add(b, samples(t), distant(r.in(9, 16), r.in(90, 210), r.in(1.6f, 3.2f), 5, 0.22f, r), r.in(0.4f, 1));
+    for (int k = 0, n = int(r.in(2, 7)); k < n; ++k, t += r.in(0.15f, 0.9f)) add(b, samples(t), distant(r.in(7, 13), r.in(130, 300), r.in(1.6f, 3.2f), 5, 0.22f, r), r.in(0.4f, 1));
     fade(b, 0.15f, 2);
     return b;
 }
 Buf barrage(Rng& r) {
     Buf b(samples(20), 0);
-    for (int k = 0; k < 90; ++k) { float g = r.u(); add(b, samples(r.in(0, 20)), distant(r.in(5, 13), r.in(110, 380), r.in(1.0f, 2.4f), 4, 0.2f, r), 0.2f + 0.8f * g * g, true); }
+    for (int k = 0; k < 90; ++k) { float g = r.u(); add(b, samples(r.in(0, 20)), distant(r.in(4, 11), r.in(160, 480), r.in(1.0f, 2.4f), 4, 0.2f, r), 0.2f + 0.8f * g * g, true); }
     return b;
 }
 
@@ -232,7 +233,7 @@ Buf whistle(Rng& r) {
     // A band whose centre glides: state-variable filter with a moving frequency.
     float lo = 0, bd = 0, f0 = r.in(1500, 2100), f1 = r.in(520, 700);
     for (size_t i = 0; i < b.size(); ++i) {
-        float x = float(i) / float(b.size()), f = 2 * std::sin(3.14159f * (f0 * std::pow(f1 / f0, x * x)) / kRate), q = 0.10f;
+        float x = float(i) / float(b.size()), f = 2 * std::sin(3.14159f * (f0 * std::pow(f1 / f0, x * x)) / kRate), q = 0.30f;
         lo += f * bd;
         float hi = b[i] - lo - q * bd;
         bd += f * hi;
@@ -265,12 +266,12 @@ Buf ricochet(Rng& r) {
 Buf clang(Rng& r) {                                             // a shot against armour plate
     Buf b(samples(1.0f), 0);
     puff(b, 0, 0.03f, 2500, 0.6f, 1.0f, r, false, 0.01f);
-    for (float f : {310.0f, 545.0f, 870.0f, 1290.0f, 1830.0f, 2480.0f, 3370.0f}) ring(b, 0, f * r.in(0.93f, 1.07f), 0.16f * std::sqrt(500 / f) * r.in(0.7f, 1.3f), 0.5f * r.in(0.4f, 1), r);
+    for (int k = 0; k < 12; ++k) { float f = 380 * std::pow(11.0f, r.u()); ring(b, 0, f, 0.075f * std::sqrt(500 / f) * r.in(0.6f, 1.6f), 0.45f * r.in(0.3f, 1), r); }
     toPeak(b, 1), drive(b, 1.6f);
     return b;
 }
 Buf wreck(Rng& r) {                                             // petrol and shells going up
-    Buf b = shot(kHe75, 2.6f, r);
+    Buf b = shot(kHe75, 2.0f, r);
     b.resize(samples(5), 0);
     Buf roar = hiss(r, b.size(), 60, 900);
     toLevel(roar, 0.22f);
@@ -282,17 +283,25 @@ Buf wreck(Rng& r) {                                             // petrol and sh
 }
 
 // ---- Voices of animals ----------------------------------------------------------------------------------------
-Buf neigh(Rng& r) {
-    Buf b(samples(2.2f), 0);
-    tone(b, {0.05f, 1.75f, r.in(850, 1050), r.in(430, 560), 0.5f, 9, 0.72f, r.in(8.5f, 11), 0.10f, 0.10f, 0.45f}, r);
-    Buf air = hiss(r, b.size(), 900, 5000);
-    toLevel(air, 0.10f);
-    for (size_t i = 0; i < b.size(); ++i) {
-        float t = float(i) / kRate, e = t < 1.8f ? std::sin(3.14159f * t / 1.8f) : 0;
-        b[i] = (b[i] + air[i] * e) * (0.6f + 0.4f * std::sin(kTau * 9.5f * t));
+Buf neigh(Rng& r) {                                             // starts high, trembles down, ends in a snort
+    Buf b(samples(2.3f), 0);
+    const float len = r.in(1.3f, 1.8f), top = r.in(880, 1150), end = r.in(380, 520);
+    float ph = 0, trem = 0, drift = 0, loud = 0;
+    for (size_t i = 0; i < samples(len); ++i) {
+        float x = float(i) / kRate / len;
+        drift += (r.w() - drift) * 0.0008f, loud += (r.w() - loud) * 0.002f;
+        trem += (12.5f - 5.5f * x) * (1 + 6 * drift) / kRate;
+        float shake = std::sin(kTau * trem) + 0.35f * std::sin(kTau * 2 * trem + 1);
+        float f = end * std::pow(top / end, (1 - x) * std::min(1.0f, 0.55f + x * 6)) * (1 + (0.02f + 0.10f * x) * shake + 2.5f * drift);
+        ph += f / kRate, ph -= std::floor(ph);
+        float v = 0, g = 1, e = std::min(1.0f, x / 0.06f) * std::min(1.0f, (1 - x) / 0.25f);
+        for (int h = 1; h <= 14 && f * float(h) < 9000; ++h, g *= 0.80f) v += g * std::sin(kTau * ph * float(h));
+        b[i + 400] = (v + 1.3f * r.w() * (0.4f + 0.6f * x)) * e * (1 + 0.38f * shake) * (1 + 8 * loud);
     }
-    filter(b, High, 350);
-    for (int k = 0; k < 9; ++k) puff(b, 1.8f + 0.035f * float(k), 0.034f, 600, 0.8f, 0.10f * (1 - float(k) / 10), r);     // and a snort
+    Buf c = b;                                                  // the long head: strongest about 1 and 2.4 kHz
+    filter(b, Band, 1000, 0.8f), filter(c, Band, 2400, 1.0f);
+    for (size_t i = 0; i < b.size(); ++i) b[i] = 0.35f * (b[i] + 0.8f * c[i]);
+    for (int k = 0; k < 11; ++k) puff(b, len + 0.02f + 0.033f * float(k), 0.034f, r.in(450, 900), 0.7f, 0.16f * (1 - float(k) / 12), r);
     return b;
 }
 Buf robin(Rng& r) {                                             // a thin silvery phrase, no two alike
@@ -323,7 +332,7 @@ Buf lark(Rng& r) {
 Buf crow(Rng& r) {
     Buf b(samples(2.4f), 0);
     float f = r.in(420, 520);
-    for (int k = 0, n = int(r.in(2, 4.5f)); k < n; ++k) tone(b, {0.02f + 0.62f * float(k), r.in(0.27f, 0.36f), f * 1.05f, f * 0.86f, 0.4f, 14, 0.86f, 70, 0.05f, 0.35f, 0.06f}, r);
+    for (int k = 0, n = int(r.in(2, 4.5f)); k < n; ++k) tone(b, {0.02f + 0.62f * float(k), r.in(0.27f, 0.36f), f * 1.05f, f * 0.86f, 0.4f, 14, 0.86f, 70, 0.05f, 0.35f, 0.06f, 1.2f}, r);
     filter(b, Band, 1500, 0.6f);
     return b;
 }
@@ -344,7 +353,7 @@ Buf owl(Rng& r) {                                               // tawny: a long
 Buf dog(Rng& r) {
     Buf b(samples(2.6f), 0);
     float f = r.in(330, 520), t = 0.02f;
-    for (int k = 0, n = int(r.in(2, 6)); k < n && t < 2.2f; ++k, t += r.in(0.32f, 0.6f)) tone(b, {t, 0.17f, f, f * 0.75f, 0.6f, 10, 0.8f, 0, 0, 0.25f, 0.35f}, r), puff(b, t, 0.12f, 1500, 0.7f, 0.10f, r);
+    for (int k = 0, n = int(r.in(2, 6)); k < n && t < 2.2f; ++k, t += r.in(0.32f, 0.6f)) tone(b, {t, 0.17f, f, f * 0.75f, 0.6f, 10, 0.8f, 0, 0, 0.25f, 0.35f, 0.8f}, r), puff(b, t, 0.12f, 1500, 0.7f, 0.10f, r);
     Buf c = b;
     filter(b, Band, 700, 0.8f), filter(c, Band, 1600, 1.2f);
     for (size_t i = 0; i < b.size(); ++i) b[i] += 0.7f * c[i];
@@ -410,7 +419,7 @@ Buf wind(Rng& r, int kind) {                                    // 0 over grass,
     size_t n = samples(s);
     Buf b(n, 0);
     struct Layer { float f, q, g; int gusts; float depth; };
-    const Layer sets[3][4] = {{{140, 0.5f, 1.0f, 5, 0.5f}, {420, 0.7f, 0.42f, 9, 0.7f}, {1300, 0.6f, 0.15f, 14, 0.7f}, {4200, 0.7f, 0.05f, 18, 0.8f}},
+    const Layer sets[3][4] = {{{140, 0.5f, 1.0f, 5, 0.5f}, {420, 0.7f, 0.42f, 9, 0.7f}, {1300, 0.6f, 0.15f, 14, 0.7f}, {4200, 0.7f, 0.025f, 18, 0.8f}},
                               {{180, 0.5f, 0.5f, 5, 0.4f}, {900, 0.5f, 0.55f, 9, 0.6f}, {2600, 0.5f, 0.55f, 13, 0.7f}, {6200, 0.6f, 0.28f, 17, 0.8f}},
                               {{90, 0.5f, 1.0f, 4, 0.35f}, {260, 1.2f, 0.45f, 6, 0.6f}, {610, 2.2f, 0.16f, 7, 0.8f}, {1500, 0.8f, 0.03f, 9, 0.6f}}};
     for (const Layer& l : sets[kind]) {
@@ -509,7 +518,7 @@ void Bank::make(int threads) {
         for (size_t i = 0; i < b.size(); ++i) s.pcm[i] = int16_t(std::lround(b[i] * 32767));
     };
 
-    many(kRifle, 6, [](Rng& r) { return shot(kRifleShot, 2.2f, r); });
+    many(kRifle, 6, [](Rng& r) { return shot(kRifleShot, 1.5f, r); });
     many(kRifleFar, 6, [](Rng& r) { return distant(0.6f, r.in(1100, 1700), 0.45f, 1.3f, 0.12f, r); });
     struct Gun { Kind near; float rpm, low; int rounds[4]; };
     // Rounds in a burst: ours, from the "7 to 10" of a German manual for the MG 34 and shorter ones for magazine-fed guns.
@@ -517,13 +526,13 @@ void Bank::make(int threads) {
     for (const Gun& g : guns) for (int n : g.rounds) for (bool far : {false, true})
         many(Kind(g.near + far), 1, [=](Rng& r) { return machineGun(g.rpm, n, far, g.low, r); });
     for (int n : {1, 2, 3, 4}) for (bool far : {false, true}) many(far ? kGun20Far : kGun20, 1, [=](Rng& r) { return autocannon(n, far, r); });
-    many(kGun37, 3, [](Rng& r) { return shot(k37mm, 2.4f, r); }), many(kGun37Far, 3, [](Rng& r) { return distant(2.0f, 620, 1.0f, 2.6f, 0.14f, r); });
-    many(kGun75, 4, [](Rng& r) { return shot(k75mm, 2.6f, r); }), many(kGun75Far, 5, [](Rng& r) { return distant(4.5f, 330, 1.9f, 4.5f, 0.18f, r); });
-    many(kGun105, 4, [](Rng& r) { return shot(k105mm, 2.8f, r); }), many(kGun105Far, 5, [](Rng& r) { return distant(7, 230, 2.4f, 5.5f, 0.2f, r); });
+    many(kGun37, 3, [](Rng& r) { return shot(k37mm, 1.6f, r); }), many(kGun37Far, 3, [](Rng& r) { return distant(1.8f, 950, 1.0f, 2.6f, 0.14f, r); });
+    many(kGun75, 4, [](Rng& r) { return shot(k75mm, 1.7f, r); }), many(kGun75Far, 5, [](Rng& r) { return distant(3.8f, 560, 1.9f, 4.5f, 0.18f, r); });
+    many(kGun105, 4, [](Rng& r) { return shot(k105mm, 1.8f, r); }), many(kGun105Far, 5, [](Rng& r) { return distant(5.5f, 430, 2.4f, 5.5f, 0.2f, r); });
     many(kMortar, 3, [](Rng& r) { return shot(kTube, 1.6f, r); });
-    many(kBurstSmall, 4, [](Rng& r) { return burst(kHeSmall, 2.4f, 14, r); });
-    many(kBurst75, 5, [](Rng& r) { return burst(kHe75, 2.8f, 45, r); }), many(kBurst105, 5, [](Rng& r) { return burst(kHe105, 3.0f, 70, r); });
-    many(kBurstFar, 6, [](Rng& r) { return distant(r.in(6, 9), r.in(260, 420), 2.1f, 5, 0.2f, r); });
+    many(kBurstSmall, 4, [](Rng& r) { return burst(kHeSmall, 1.8f, 14, r); });
+    many(kBurst75, 5, [](Rng& r) { return burst(kHe75, 2.0f, 45, r); }), many(kBurst105, 5, [](Rng& r) { return burst(kHe105, 2.2f, 70, r); });
+    many(kBurstFar, 6, [](Rng& r) { return distant(r.in(4.5f, 7), r.in(380, 620), 2.1f, 5, 0.2f, r); });
     many(kWhistle, 4, whistle), many(kSnap, 5, snap), many(kRicochet, 4, ricochet), many(kClang, 4, clang), many(kWreck, 2, wreck);
     many(kCrackle, 4, crackle), many(kThunder, 5, thunder), many(kBarrage, 1, barrage, true);
 

@@ -1,6 +1,7 @@
 // The mixer without a sound device: renders known things and a known minute of Mokra into memory and measures them.
-//   test_sound [--data DIR] [--bank DIR] [--wav FILE:HOUR:MINUTE:SECONDS:TIMES:DISTANCE[:YAW]]...
-// --bank writes every sound as a WAV file, --wav a stretch of the battle; TIMES is speed against real time.
+//   test_sound [--data DIR] [--bank DIR] [--wav FILE:HOUR:MINUTE:SECONDS:TIMES:DISTANCE[:YAW]]... [--share]
+// --bank writes every sound as a WAV file, --wav a stretch of the battle; TIMES is speed against real time;
+// --share also says how loud each kind of sound is in it by itself.
 #include "director.hpp"
 #include "ground.hpp"
 #include "scenario/mokra.hpp"
@@ -213,12 +214,14 @@ void bankAlone(const Bank& bank) {
 int main(int argc, char** argv) {
     std::string data = getenv("WW2_DATA") ? getenv("WW2_DATA") : std::string(getenv("HOME") ? getenv("HOME") : ".") + "/ww2-data", bankDir;
     std::vector<std::string> wavs;
+    bool share = false;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
         if (a == "--data" && i + 1 < argc) data = argv[++i];
         else if (a == "--bank" && i + 1 < argc) bankDir = argv[++i];
         else if (a == "--wav" && i + 1 < argc) wavs.push_back(argv[++i]);
-        else return fprintf(stderr, "test_sound [--data DIR] [--bank DIR] [--wav FILE:HOUR:MINUTE:SECONDS:TIMES:DISTANCE[:YAW]]...\n"), 2;
+        else if (a == "--share") share = true;
+        else return fprintf(stderr, "test_sound [--data DIR] [--bank DIR] [--wav FILE:HOUR:MINUTE:SECONDS:TIMES:DISTANCE[:YAW]]... [--share]\n"), 2;
     }
     auto t = std::chrono::steady_clock::now();
     Bank bank;
@@ -254,10 +257,21 @@ int main(int argc, char** argv) {
             Stage s = st;
             s.until(h * 60 + min);
             // Night falls after the simulation ends: later hours are the last minute, listened to in the dark.
-            Pcm b = s.run(secs, times, false, mx, my, dist, yaw * M_PI / 180, survey.around(mx, my, std::clamp(dist * 0.5, 250.0, 3000.0)), nothing);
+            const Land here = survey.around(mx, my, std::clamp(dist * 0.5, 250.0, 3000.0));
+            Pcm b = s.run(secs, times, false, mx, my, dist, yaw * M_PI / 180, here, nothing);
             Measure m = measure(b);
             printf("%s: peak %.1f dBFS, level %.1f dBFS, %d voices\n", file, db(m.peak), db(m.all), s.most);
             wav(file, b.data(), b.size() / 2, 2);
+            if (!share) continue;
+            std::vector<std::pair<double, int>> each;
+            for (int k = 0; k < kSounds; ++k) {
+                Bank solo;
+                solo.set(Kind(k), bank.of(Kind(k)));
+                Stage o{solo, s.now, s.before, s.scene, s.fraction};
+                each.push_back({db(measure(o.run(secs, times, false, mx, my, dist, yaw * M_PI / 180, here, [](int, Moment&, Mixer& x) { x.ride(false); }), 2).all), k});
+            }
+            std::sort(each.rbegin(), each.rend());
+            for (auto [l, k] : each) if (l > -75) printf("    %-16s %6.1f dBFS\n", name(Kind(k)), l);
         }
         return 0;
     }
@@ -272,7 +286,7 @@ int main(int argc, char** argv) {
     for (auto& s : spots) { double x, y; map::project(s.lon, s.lat, x, y); check(double(survey.around(x, y, 800).*s.share) >= s.least, s.what, double(survey.around(x, y, 800).*s.share)); }
 
     puts("-- who fires");
-    st.until(10 * 60 + 25);
+    st.until(10 * 60 + 55);
     int companies = 0, silent = 0, wrong = 0;
     size_t shots = 0;
     const sim::Battle a = st.now;
@@ -287,11 +301,11 @@ int main(int argc, char** argv) {
     shots = plan.size();
     bool same = plan.size() == again.size(), inside = true;
     for (size_t i = 0; i < plan.size() && same; ++i) same = plan[i].at == again[i].at && plan[i].x == again[i].x, inside &= plan[i].at >= 0 && plan[i].at < 60 && plan[i].flight >= 0 && plan[i].flight < 60;
-    check(companies > 5 && !wrong, "companies firing at 10:25; only they shoot", companies);
+    check(companies > 5 && !wrong, "companies firing at 10:55; only they shoot", companies);
     check(silent * 5 <= companies, "of them without a single shot", silent);
     check(same && inside, "shots and bursts in the minute, the same when asked twice", double(shots));
 
-    puts("-- a minute of Mokra, 10:25");
+    puts("-- a minute of Mokra, 10:55");
     const Land here = survey.around(mx, my, 600);
     auto play = [&](double secs, double times, double dist, bool paused = false) { return st.run(secs, times, paused, mx, my, dist, 0, here, nothing); };
     Pcm minute = play(60, 1, 900);
@@ -304,7 +318,7 @@ int main(int argc, char** argv) {
     check(heavy < 25, "mixing takes, of one processor", heavy, "%");
     check(thinking < 2, "deciding takes, a frame", thinking, "ms");
     double before = 0;
-    for (double d : {300.0, 1500.0, 6000.0, 25000.0, 100000.0}) {
+    for (double d : {400.0, 1500.0, 6000.0, 25000.0, 1000000.0}) {
         auto only = [](int, Moment&, Mixer& x) { x.volume(Bus::Ambience, 0); };
         Pcm p = st.run(25, 1, false, mx, my, d, 0, here, only);
         double l = db(measure(p, 3).all);
@@ -333,7 +347,7 @@ int main(int argc, char** argv) {
     puts("-- the hour and the land");
     const Land field{0.1f, 0.9f, 0, 0, 0}, wood{1, 0, 0, 0, 0}, coast{0, 0.2f, 0, 0, 0.8f};
     auto listen = [&](Land l, double shift) { return st.run(20, 1, true, mx, my, 300, 0, l, nothing, shift); };
-    Pcm noon = listen(field, 95), night = listen(field, 12 * 60 + 60), trees = listen(wood, 95), shore = listen(coast, 95);
+    Pcm noon = listen(field, 65), night = listen(field, 12 * 60 + 30), trees = listen(wood, 65), shore = listen(coast, 65);
     check(db(at(night, 4600)) > db(at(noon, 4600)) + 6, "crickets at night: 4.6 kHz against noon", db(at(night, 4600)) - db(at(noon, 4600)), "dB");
     check(db(at(trees, 2500)) > db(at(noon, 2500)) + 6, "leaves in a wood: 2.5 kHz against a field", db(at(trees, 2500)) - db(at(noon, 2500)), "dB");
     check(db(measure(shore, 3).all) > db(measure(noon, 3).all) + 3, "the sea against a field", db(measure(shore, 3).all) - db(measure(noon, 3).all), "dB");

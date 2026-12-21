@@ -18,15 +18,15 @@ float daylight(double minutes) {                                // as sim::Battl
 // 25 dB between a rifle and a howitzer is squeezed so that both can be heard on ordinary speakers.
 struct Voicing { Kind close, far; float db, closeTo, farFrom, fall, rate; Kind burst; float burstDb; };
 const Voicing voicing[] = {
-    /* Rifle      */ {kRifle, kRifleFar, -15, 200, 750, 1.0f, 1, kSnap, -60},
-    /* Mg34       */ {kMg34, kMg34Far, -14, 200, 800, 1.0f, 1, kSnap, -60},
-    /* Mg13       */ {kMg13, kMg13Far, -15, 200, 800, 1.0f, 1, kSnap, -60},
-    /* Wz30       */ {kWz30, kWz30Far, -14, 200, 800, 1.0f, 1, kSnap, -60},
-    /* Wz28       */ {kWz28, kWz28Far, -15, 200, 800, 1.0f, 1, kSnap, -60},
-    /* Hotchkiss  */ {kHotchkiss, kHotchkissFar, -14, 200, 800, 1.0f, 1, kSnap, -60},
-    /* AtRifle    */ {kRifle, kRifleFar, -11, 220, 800, 1.0f, 0.82f, kSnap, -60},
+    /* Rifle      */ {kRifle, kRifleFar, -11, 200, 750, 1.0f, 1, kSnap, -60},
+    /* Mg34       */ {kMg34, kMg34Far, -10, 200, 800, 1.0f, 1, kSnap, -60},
+    /* Mg13       */ {kMg13, kMg13Far, -11, 200, 800, 1.0f, 1, kSnap, -60},
+    /* Wz30       */ {kWz30, kWz30Far, -10, 200, 800, 1.0f, 1, kSnap, -60},
+    /* Wz28       */ {kWz28, kWz28Far, -11, 200, 800, 1.0f, 1, kSnap, -60},
+    /* Hotchkiss  */ {kHotchkiss, kHotchkissFar, -10, 200, 800, 1.0f, 1, kSnap, -60},
+    /* AtRifle    */ {kRifle, kRifleFar, -8, 220, 800, 1.0f, 0.82f, kSnap, -60},
     /* Mortar     */ {kMortar, kMortar, -13, 5000, 9000, 1.0f, 1, kBurst75, -4},
-    /* Gun20      */ {kGun20, kGun20Far, -9, 250, 1000, 0.97f, 1, kBurstSmall, -20},
+    /* Gun20      */ {kGun20, kGun20Far, -7, 250, 1000, 0.97f, 1, kBurstSmall, -20},
     /* Gun37      */ {kGun37, kGun37Far, -5, 300, 1100, 0.93f, 1, kBurstSmall, -14},
     /* Gun75Short */ {kGun75, kGun75Far, -3, 350, 1300, 0.88f, 1.12f, kBurst75, -2},
     /* Gun75      */ {kGun75, kGun75Far, 0, 400, 1400, 0.85f, 1, kBurst75, 0},
@@ -111,7 +111,7 @@ void Director::shoot(const Shot& s, float after, const Moment& m, Mixer& mix) {
     if (small(s.arm)) {
         if (d > 3200) return;
         // Beyond a few hundred metres single shots run together: fewer of them, and the crackle below for the rest.
-        float keep = std::min(1.0f, std::pow(450 / std::max(d, 1.0f), 1.4f)) * std::min(1.0f, 45 / std::max(rate_, 1.0f));
+        float keep = std::min(1.0f, std::pow(650 / std::max(d, 1.0f), 1.4f)) * std::min(1.0f, 60 / std::max(rate_, 1.0f));
         if (u() > keep) return;
         rate_ += 2;                                             // decays with half a second: twice the number a second
     }
@@ -127,7 +127,7 @@ void Director::shoot(const Shot& s, float after, const Moment& m, Mixer& mix) {
     if (v.far != v.close) {
         float k = smooth(v.closeTo, v.farFrom, d), g = p.gain;
         Play f = p;
-        f.kind = v.far, f.gain = g * std::sin(k * 1.5708f), p.gain = g * std::cos(k * 1.5708f);
+        f.kind = v.far, f.gain = g * std::sin(k * 1.5708f) * (small(s.arm) ? 1.6f : 0.85f), p.gain = g * std::cos(k * 1.5708f);
         if (f.gain > g * 0.05f) mix.play(f);
     }
     if (p.gain > gain(v.db) * 0.05f) mix.play(p);
@@ -244,9 +244,9 @@ void Director::battle(const Moment& m, Mixer& mix) {
         const Company& c = m.now->companies[i];
         if (!c.fired || types[c.type].branch == Branch::Artillery || (c.men < 20 && !c.vehiclesRunning())) continue;
         if (!chance(0.34f * (1 - 0.6f * float(c.suppression) / 1000))) continue;
-        Play p = at(m, kCrackle, float(c.x) / 10, float(c.y) / 10, -13);
+        Play p = at(m, kCrackle, float(c.x) / 10, float(c.y) / 10, -7);
         float d = distance(p);
-        if (d > 5000) continue;
+        if (d > 4000) continue;
         p.gain *= std::max(smooth(500, 1500, d), 0.7f * smooth(6, 40, times_)), p.rate = 0.88f + 0.24f * u(), p.near = 150;
         if (level(p) > 0.0008f) mix.play(p);
     }
@@ -256,6 +256,8 @@ void Director::battle(const Moment& m, Mixer& mix) {
         if (c.shown < 0.05f) continue;
         // One loop stands for about sixty rounds a minute; the ear hears ten times as much as twice as loud.
         float db = -4 + 7 * std::log10(c.shown / 60) - 13 * (1 - smooth(0, 1.6f, std::log10(std::max(1.0f, times_))));
+        // From very high up the fighting is still to be made out below, though nobody could hear it there.
+        db += 20 * smooth(3.9f, 4.7f, std::log10(float(m.camera.dist))) - 30 * smooth(5.2f, 6.2f, std::log10(float(m.camera.dist)));
         Play p = at(m, kBarrage, c.ax, c.ay, db, 0.72f);
         p.near = 700, p.variant = 0, p.rate = 0.94f + 0.03f * float(i % 5);
         want(kCellId + uint32_t(i), p);
@@ -273,7 +275,7 @@ void Director::moving(const Moment& m, Mixer& mix) {
         float x = float(o.x) / 10 + mx * m.between, y = float(o.y) / 10 + my * m.between;
         const float sx = -float(c.faceY) / 1000, sy = float(c.faceX) / 1000;                       // along the front
         const uint32_t id = uint32_t(i) * 8 + 1;
-        { Play p = at(m, kTracks, x, y, 0); if (distance(p) > 5000) continue; }
+        { Play p = at(m, kTracks, x, y, 0); if (distance(p) > 3500) continue; }
         auto say = [&](int slot, Kind k, float side, float db, float rate, float near = 60) {
             Play p = at(m, k, x + sx * side, y + sy * side, db);
             p.variant = uint8_t(i + size_t(slot)), p.rate = rate, p.near = near;
@@ -296,7 +298,7 @@ void Director::moving(const Moment& m, Mixer& mix) {
                 float more = 10 * std::log10(float(c.running[k]) / 6);
                 if (!car) tracked += c.running[k];
                 float side = (float(k) - 0.7f) * 90;
-                if (rolling) say(slot++, car ? kEngineCar : heavy ? kEngineHeavy : kEngineLight, side, (car ? -22.0f : heavy ? -17.0f : -19.0f) + more, pace * (std::strstr(n, "TK") ? 1.18f : 1.0f));
+                if (rolling) say(slot++, car ? kEngineCar : heavy ? kEngineHeavy : kEngineLight, side, (car ? -22.0f : heavy ? -19.0f : -21.0f) + more, pace * (std::strstr(n, "TK") ? 1.18f : 1.0f));
                 else if (near) say(slot++, kIdle, side, -29 + more, heavy ? 0.95f : 1.2f);
             }
             if (rolling && tracked) say(4, kTracks, 0, -20 + 10 * std::log10(float(tracked) / 10), std::clamp(0.6f + v / 380, 0.7f, 1.45f)), say(5, kTracks, 110, -23 + 10 * std::log10(float(tracked) / 10), std::clamp(0.64f + v / 380, 0.7f, 1.5f));
@@ -326,7 +328,7 @@ void Director::front(const Moment& m, Mixer& mix) {
         Play p;
         p.kind = kThunder, p.variant = uint8_t(u() * 251), p.placed = false, p.rate = 0.85f + 0.3f * u();
         p.x = std::clamp((dx * std::cos(ear_.yaw) - dy * std::sin(ear_.yaw)) / (d * 1000) * 0.8f + 0.2f * (u() - 0.5f), -1.0f, 1.0f);
-        p.gain = gain(-25 - 17 * std::log10(std::max(d, 12.0f) / 15) - 7 * u()) * high;
+        p.gain = gain(-21 - 17 * std::log10(std::max(d, 12.0f) / 15) - 7 * u()) * high;
         if (p.gain > 0.001f) mix.play(p);
     }
 }
@@ -377,7 +379,7 @@ void Director::ambience(const Moment& m, Mixer& mix) {
     // 1 September 1939 was hot, dry and nearly still.
     ambient(0, kWindField, -45, low * gust * (0.35f + 0.65f * std::min(1.0f, g.field + 0.5f * g.sea)));
     ambient(1, kWindTrees, -42, low * gust * g.wood * (0.6f + 0.4f * day));
-    ambient(2, kWindHigh, -42 - 6 * smooth(5, 6.5f, std::log10(dist)), high * (0.8f + 0.2f * gust));
+    ambient(2, kWindHigh, -45 - 5 * smooth(5, 6.5f, std::log10(dist)), high * (0.8f + 0.2f * gust));
     ambient(3, kGrasshoppers, -50, low * low * g.field * day * smooth(8, 11, hour) * std::max(0.3f, calm));
     ambient(4, kCrickets, -45, low * low * (1 - day) * std::min(1.0f, g.field + g.village + 0.4f * g.wood) * calm);
     ambient(5, kSea, -36, std::sqrt(low) * std::min(1.0f, g.sea * 1.6f));

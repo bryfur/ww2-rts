@@ -40,6 +40,8 @@ public:
     void volume(Bus b, float v) { volume_[size_t(b)].store(v * v, std::memory_order_relaxed); }     // v is loudness; squared, power
     void master(float v) { master_.store(v * v, std::memory_order_relaxed); }
 
+    void ride(bool on) { riding_.store(on, std::memory_order_relaxed); }        // off: the battle at its true level, for measuring
+
     // ---- The rendering side: one thread ----
     void render(float* stereo, size_t frames);
 
@@ -79,6 +81,7 @@ private:
     std::array<Command, kRing> ring_;
     std::atomic<size_t> head_{0}, tail_{0};
     std::atomic<float> volume_[size_t(Bus::Count)], master_{1};
+    std::atomic<bool> riding_{true};
     std::atomic<int> voices_{0}, most_{0};
     std::atomic<uint64_t> lost_{0}, dropped_{0};
     std::atomic<float> reduction_{0};

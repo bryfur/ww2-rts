@@ -96,7 +96,7 @@ Mixer::Heard Mixer::hear(const Voice& v) const {
         pan = right / std::max(s, 1.0f) * 0.9f;
         // Air swallows the high notes: some 5 dB a kilometre at 1 kHz, over 25 at 4 kHz, near 100 at 8 kHz. Two gentle
         // poles at a falling frequency come close to that. What is behind the listener is a little duller too.
-        float fc = 19000 / (1 + d / 150);
+        float fc = std::max(160.0f, 19000 / (1 + d / 150));    // below that the air lets everything pass
         if (ahead < 0) fc *= 1 + 0.3f * ahead / s;
         h.cut = 1 - std::exp(-6.2831853f * fc / kRate);
         h.send = g * std::min(1.1f, 0.10f + d / 1400);          // the farther, the more of it comes by way of the woods
@@ -236,6 +236,7 @@ void Mixer::block(float* out) {
     float p = float(e / double(kBlock * 2)) * heldNow;
     power_ = toward(power_, p, p > power_ ? 0.4f : 2.5f);
     float rms = std::sqrt(power_), want = rms > 0.06f ? std::pow(0.06f / rms, 0.55f) : rms > 1e-5f ? std::min(2.0f, std::pow(0.06f / rms, 0.25f)) : 1.0f;
+    if (!riding_.load(std::memory_order_relaxed)) want = 1;
     ride_ = toward(ride_, want, want < ride_ ? 0.25f : 1.5f);
     level_ = toward(level_, volume_[kBattle].load(std::memory_order_relaxed), 0.05f), busGain_[kBattle] = level_ * ride_;
     // Holding acts before the echo, so that what is in the air dies away by itself.

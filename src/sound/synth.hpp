@@ -96,22 +96,29 @@ struct Blast {
     float band[8];                                              // 45, 90, 180, 360, 720, 1440, 2880, 5760 Hz
     float decay[8];                                             // seconds to fall to a third
     float tail = 0.12f;                                         // how much rolls on, six times as long
+    float body = 0.27f;                                         // all the noise against the wave: recordings show 15 to 20 dB between them
 };
 inline Buf blast(const Blast& p, Rng& r) {
     Buf out(samples(p.seconds), 0);
     Buf w = wave(p.ms * r.in(0.9f, 1.1f));
     add(out, 0, w, p.direct);
     add(out, samples(r.in(0.0015f, 0.006f)), wave(p.ms * 1.3f, 6000), 0.55f * p.direct);
+    // A wood edge, a house, a slope: some answers come back together, and the tail swells a little for each.
+    Buf back(out.size(), 1);
+    for (int k = 0; k < 5; ++k) {
+        float t = r.in(0.09f, 0.9f) * std::min(1.0f, p.seconds * 0.45f), wide = r.in(0.015f, 0.05f), a = r.in(0.6f, 2.8f);
+        for (size_t i = samples(t); i < out.size(); ++i) { float x = (float(i) / kRate - t) / wide; if (x > 9) break; back[i] += a * x * std::exp(1 - x); }
+    }
     for (int k = 0; k < 8; ++k) {
         if (p.band[k] <= 0) continue;
         float f = 45.0f * float(1 << k);
         Buf n = noise(r, out.size());
         filter(n, Band, f * r.in(0.92f, 1.08f), 0.9f);
         toLevel(n, 1);
-        float a = p.band[k] * r.in(0.85f, 1.15f), d = p.decay[k] * kRate * r.in(0.9f, 1.1f), rise = kRate * 0.25f / f;
+        float a = p.body * p.band[k] * r.in(0.85f, 1.15f), d = p.decay[k] * kRate * r.in(0.9f, 1.1f), rise = kRate * 0.25f / f, dull = k < 4 ? 1.0f : 4.0f / float(1 << (k - 2));       // answers have lost their edge
         // Stepped decays: multiply instead of calling exp for every sample.
         float e1 = 1, e2 = p.tail, k1 = std::exp(-1 / d), k2 = std::exp(-1 / (6 * d));
-        for (size_t i = 0; i < out.size(); ++i, e1 *= k1, e2 *= k2) out[i] += n[i] * a * (e1 + e2) * std::min(1.0f, float(i) / rise);
+        for (size_t i = 0; i < out.size(); ++i, e1 *= k1, e2 *= k2) out[i] += n[i] * a * (e1 + e2 * (1 + (back[i] - 1) * dull)) * std::min(1.0f, float(i) / rise);
     }
     return out;
 }
@@ -121,8 +128,10 @@ inline Buf distant(float ms, float cut, float roll, float seconds, float body, R
     for (int k = 0; k < 4; ++k) w[k] = wave(ms * (1 + 0.6f * float(k)), cut / (1 + 0.55f * float(k))), toPeak(w[k], 1);
     float start = 0.01f;
     add(out, samples(start), w[0], 1);
+    float hills[3];
+    for (float& h : hills) h = r.in(0.12f, 1.1f) * roll;
     for (int k = 0, n = int(28 + 26 * roll); k < n; ++k) {
-        float t = r.wait(roll * 0.45f), a = 0.62f * std::exp(-t / (roll * 0.55f)) * r.in(0.25f, 1.0f);
+        float t = r.u() < 0.4f ? hills[size_t(r.u() * 2.99f)] + r.in(0, 0.09f) * roll : r.wait(roll * 0.45f), a = 0.62f * std::exp(-t / (roll * 0.55f)) * r.in(0.25f, 1.0f);
         add(out, samples(start + 0.006f + t), w[std::min(3, int(t / roll * 2.2f + r.u()))], r.u() < 0.35f ? -a : a);
     }
     Buf n = noise(r, out.size());
@@ -132,27 +141,28 @@ inline Buf distant(float ms, float cut, float roll, float seconds, float body, R
         float t = float(i) / kRate, a = std::min(1.0f, t / 0.05f) * std::exp(-t / (roll * 0.5f));
         out[i] += n[i] * a;
     }
-    filter(out, High, 22);
+    filter(out, High, 22), fade(out, 0, seconds * 0.2f);
     return out;
 }
 
 // ---- Tones ----------------------------------------------------------------------------------------------------
 // A gliding tone with harmonics that fall off by `dark`, wobbling `depth` of its pitch at `rate`.
-struct Tone { float at, seconds, from, to, gain; int harmonics = 1; float dark = 0.5f, rate = 0, depth = 0, rough = 0, bend = 0; };
+struct Tone { float at, seconds, from, to, gain; int harmonics = 1; float dark = 0.5f, rate = 0, depth = 0, rough = 0, bend = 0, breath = 0; };
 inline void tone(Buf& b, const Tone& t, Rng& r, bool loop = false) {
     size_t n = samples(t.seconds), a = samples(t.at);
-    float ph = r.u(), jit = 0;
+    float ph = r.u(), jit = 0, loud = 0, air = 0;
     float attack = std::min(0.25f, 0.008f / t.seconds), release = std::min(0.5f, 0.02f / t.seconds + 0.12f);
     for (size_t i = 0; i < n; ++i) {
         float x = float(i) / float(n), s = float(i) / kRate;
-        jit += (r.w() * t.rough - jit) * 0.02f;
+        jit += (r.w() * t.rough - jit) * 0.02f, loud += (r.w() - loud) * 0.0015f;       // no throat holds a note quite still
         float f = t.from * std::pow(t.to / t.from, x) * (1 + t.bend * std::sin(3.14159f * x)) * (1 + t.depth * std::sin(kTau * t.rate * s) + jit);
         ph += f / kRate, ph -= std::floor(ph);
         float e = std::min({1.0f, x / attack, (1 - x) / release}), v = 0, g = 1;
         for (int h = 1; h <= t.harmonics && f * float(h) < 20000; ++h, g *= t.dark) v += g * std::sin(kTau * ph * float(h));
         size_t k = a + i;
         if (k >= b.size()) { if (!loop) return; k %= b.size(); }
-        b[k] += v * t.gain * e * e * (3 - 2 * e);
+        air += (r.w() * t.breath - air) * 0.35f;
+        b[k] += (v + air) * t.gain * e * e * (3 - 2 * e) * (1 + 9 * loud);
     }
 }
 // A struck or plucked body: a decaying sine.

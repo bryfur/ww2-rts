@@ -107,7 +107,7 @@ struct Battalion {                                              // or a regiment
     int32_t rallyX = 0, rallyY = 0;
     int delay = 15;                                             // minutes from decision to movement
     // How the current task goes
-    int task = -1, phase = 0, since = 0, tries = 0;
+    int task = -1, phase = 0, since = 0, tries = 0, heart = 0;      // heart: mean cohesion when the objective was taken
     int32_t faceX = 0, faceY = 0;                               // towards the enemy
     int hq = -1;                                                // the headquarters above
     int wake = 0;                                               // out of contact: when to look again
@@ -171,11 +171,12 @@ struct Company {
     int32_t faceX = 1000, faceY = 0;                            // unit vector, thousandths
     int16_t men = 0, start = 0;
     int16_t arms[kGroups] = {};
-    int16_t ammo[kGroups] = {};                                 // minutes of fire left, times ten
+    int16_t ammo[kGroups] = {};                                 // minutes of fire left, times ten; falls in every minute of firing
                                                                 // of vehicles: 0 for their machine guns, 1 for their guns
     int16_t running[kKinds] = {}, broken[kKinds] = {}, wrecked[kKinds] = {};       // vehicles
     int16_t reserve = 2000;                                     // more ammunition with the column, thousandths of a full load
     int16_t captured = 0;                                       // men taken prisoner, already taken off
+    int16_t kills = 0;                                          // vehicles it has put out of action
     int16_t suppression = 0, cohesion = 1000, fatigue = 0, experience = 500, dug = 0;
     int16_t seen = 0;                                           // how well the enemy knows of it: 300 suspected, 600 located
     // What the enemy believes: where it was last seen, when (-1: never), and as what type (-1: only that it is there).
@@ -189,6 +190,9 @@ struct Company {
     int updated = 0;                                            // tick; companies far from any enemy are looked after once an hour
     bool moving = false, fired = false;
     int target = -1;                                            // whom it shot at last, for drawing
+    // For drawing, one minute at a time: where a battery put its shells when that was not simply its target. Metres.
+    int32_t aimX = 0, aimY = 0;
+    bool aimed = false, aimSmoke = false;
     int lost = 0;                                               // men lost in the last minute
     int vehiclesRunning() const { return running[0] + running[1] + running[2]; }
     bool gone() const { return state == State::Gone; }
@@ -207,6 +211,7 @@ public:
     std::vector<Headquarters> headquarters;
     std::vector<FireTask> fires;
     std::vector<Strike> strikes;
+    std::vector<Strike> bombed;                                 // for drawing: those that flew this minute, where the bombs really fell
     Weather weather;
     std::vector<Smoke> smokes;
     std::vector<Hulk> hulks;

@@ -11,6 +11,8 @@
 // Ranges: wz. 1897 8,500 m effective, leFH 18 10,675 m (their pages); less here, for what a battery can watch and correct.
 // Ammunition: a Panzer II carries 180 rounds of 20 mm (en.wikipedia.org/wiki/Panzer_II), a TKS 2,000 of 7.92 mm
 // (en.wikipedia.org/wiki/TKS): 15 to 30 minutes of firing. Minutes for the others are estimates.
+// Field guns were poor anti-tank guns: slow to swing, with sights for other work; the gunners of the 2nd Horse Artillery
+// noted that long-range fire at tanks did little (pl.wikipedia.org/wiki/2_Dywizjon_Artylerii_Konnej).
 // "soft", "noise", "shots" and "hit500" are ours: effects of one weapon in one minute, fitted with the battle runner.
 #include "sim.hpp"
 #include <cstring>
@@ -23,17 +25,17 @@ const Weapon weapons[] = {
     {"light machine guns",         800, 0.045f, 3.0f, 0,   0,       0,   0,   0,  false, 150},
     {"heavy machine guns",        1800, 0.095f, 3.4f, 0,   0,       0,   0,   0,  false, 180},
     {"81 mm mortars",             2800, 0.200f, 2.4f, 0,   0,       0,   0,   0,  true,   70},
-    {"37 mm Bofors",              1200, 0.025f, 1.5f, 3,   0.24f,  47,  38,  29,  false,  60},
-    {"37 mm Pak 36",              1200, 0.025f, 1.5f, 3,   0.23f,  39,  32,  24,  false,  60},
+    {"37 mm Bofors",              1200, 0.025f, 1.5f, 3,   0.20f,  47,  38,  29,  false,  60},
+    {"37 mm Pak 36",              1200, 0.025f, 1.5f, 3,   0.19f,  39,  32,  24,  false,  60},
     {"anti-tank rifles",           300, 0.002f, 1.0f, 3,   0.05f,  26,  10,   0,  false,  50},
-    {"75 mm field guns",          8000, 0.280f, 2.3f, 4,   0.30f,  62,  54,  44,  true,  110},
-    {"105 mm howitzers",          9500, 0.500f, 2.4f, 2,   0.13f,  46,  42,  38,  true,   90},
+    {"75 mm field guns",          8000, 0.200f, 3.0f, 3,   0.08f,  62,  54,  44,  true,  110},
+    {"105 mm howitzers",          9500, 0.400f, 3.0f, 2,   0.10f,  46,  42,  38,  true,   90},
     {"tank machine guns",          800, 0.050f, 3.4f, 0,   0,       0,   0,   0,  false,  30},
     {"20 mm tank guns",            900, 0.060f, 3.0f, 8,   0.20f,  23,  14,   8,  false,  25},
     {"75 mm tank guns",           1600, 0.300f, 2.4f, 4,   0.30f,  41,  38,  35,  false,  30},
     {"37 mm car guns",             900, 0.030f, 2.0f, 5,   0.23f,  21,  15,  10,  false,  20},
-    {"75 mm train guns",          7000, 0.350f, 2.6f, 5,   0.32f,  62,  54,  44,  true,  100},
-    {"100 mm train howitzers",    7000, 0.480f, 2.4f, 2,   0.15f,  40,  37,  34,  true,  100},
+    {"75 mm train guns",          7000, 0.240f, 3.0f, 4,   0.24f,  62,  54,  44,  true,  100},
+    {"100 mm train howitzers",    7000, 0.350f, 3.0f, 2,   0.12f,  40,  37,  34,  true,  100},
     {"tankette machine guns",     1000, 0.070f, 3.4f, 0,   0,       0,   0,   0,  false,  20},
 };
 enum { kPz1, kPz2, kPz4, kPzCommand, kSdkfz, kTks, kWz34, kTrainCar, kWz34Gun, kTrainHowCar, kVehicles };

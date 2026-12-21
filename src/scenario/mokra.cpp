@@ -168,14 +168,22 @@ bool mokra(map::World& world, Battle& b, Scene& scene, const Options& opt) {
         else if (p.empty()) p = {Task{at(5), Mission::Reserve, b.battalions[size_t(n)].rallyX, b.battalions[size_t(n)].rallyY, 0, 0, 1000, 0}};
     }
     if (opt.polishStaff) for (int n : b.headquarters[size_t(hp)].battalions) if (n != u12 && n != u19) b.battalions[size_t(n)].triggers.clear();
-    // Patrols of the night before found the positions and marked them on the gunners' maps.
-    if (opt.scouting) for (auto& c : b.companies) if (c.side == P) c.knownX = c.x, c.knownY = c.y, c.knownTick = at(7, 30), c.knownAs = c.type;
+    // Patrols of the night before found the positions and the gunners marked them on their maps. As each blow goes in they keep
+    // down the anti-tank guns, machine guns and batteries in its path until the tanks are there.
+    if (opt.scouting) for (auto& c : b.companies) if (c.side == P && c.type != typeByName("armoured train")) {
+        c.knownX = c.x, c.knownY = c.y, c.knownTick = at(7, 30), c.knownAs = c.type;
+        const Branch k = types[c.type].branch;
+        if (k != Branch::AntiTank && k != Branch::MachineGun && k != Branch::Artillery) continue;
+        for (int blow : {at(8), at(10), at(12)})
+            if (c.x / 10 < railAt(b, c.y / 10) && c.dug >= 500) b.fires.push_back({D, blow - 10, blow + 25, c.x / 10, c.y / 10});
+    }
     return true;
 }
 
 void watch(const Battle& b, Result& r) {
+    // The viaduct is the headquarters' goal; Izbiska lies 2.5 km up the line.
     for (const Company& c : b.companies)
-        if (c.side == Side::Germany && !c.gone() && c.state != State::Routed && c.x / 10 > railAt(b, c.y / 10) + 120) r.crossed = true;
+        if (c.side == Side::Germany && !c.gone() && c.state != State::Routed && c.x / 10 > railAt(b, c.y / 10) + 120) (c.y / 10 > b.headquarters[0].goalY + 1500 ? r.north : r.crossed) = true;
 }
 void finish(const Battle& b, Result& r) {
     r.held = true;

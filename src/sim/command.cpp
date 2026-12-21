@@ -56,7 +56,7 @@ void Battle::run(Battalion& b, int index) {
     auto due = [&](const Task& k) { return k.start - (k.mission == Mission::Attack ? kFormUp : 0) <= tick; };     // time to form up
     while (next + 1 < int(b.plan.size()) && due(b.plan[size_t(next + 1)])) ++next;
     if (next != b.task) {
-        b.task = next, b.phase = Forming, b.since = tick, b.tries = 0;
+        b.task = next, b.heart = 0, b.phase = Forming, b.since = tick, b.tries = 0;
         const Task& t = b.plan[size_t(next)];
         if (t.mission == Mission::Attack) {
             float dx = float(t.x - t.fromX), dy = float(t.y - t.fromY), l = std::sqrt(dx * dx + dy * dy) + 1;
@@ -73,10 +73,11 @@ void Battle::run(Battalion& b, int index) {
     const Task& t = b.plan[size_t(b.task)];
     int fit = 0, whole = 0, arrived = 0, there = 0;
     float heart = 0;
+    bool tanks = false;
     for (int i : b.companies) {
         const Company& c = companies[size_t(i)];
         if (c.gone()) continue;
-        ++whole, heart += c.cohesion;
+        ++whole, heart += c.cohesion, tanks |= types[c.type].branch == Branch::Tank;
         if (effective(c)) fit += (c.state == State::Ready || c.cohesion > 640) && armed(c), arrived += c.path.empty();
         if (std::abs(c.x / 10 - t.x) < 350 && std::abs(c.y / 10 - t.y) < 350 && effective(c)) ++there;
     }
@@ -112,7 +113,7 @@ void Battle::run(Battalion& b, int index) {
         break;
     case Attacking: {
         if (there >= 2 && tick - b.since > 5) {
-            if (!known(b.side, t.x, t.y, 400)) { b.phase = Holding, b.since = tick, say(b.name + " takes its objective"); place(b, t.x, t.y, t.width, Order::Hold, 0, false); break; }
+            if (!known(b.side, t.x, t.y, 400)) { b.phase = Holding, b.since = tick, b.heart = int(heart), say(b.name + " takes its objective"); place(b, t.x, t.y, t.width, Order::Hold, 0, false); break; }
         }
         // The rest pass through those that stopped; a company that recovered goes on.
         for (size_t k = 0; k < b.companies.size(); ++k) {
@@ -138,7 +139,12 @@ void Battle::run(Battalion& b, int index) {
         if (tick < t.end - 40 && ((heart > 720 && tick - b.since > 20) || tick - b.since > 100) && fit * 2 >= whole)
             b.phase = Forming, b.since = tick, place(b, t.fromX, t.fromY, t.width, Order::Move, b.delay, true);
         break;
-    default: break;
+    case Holding:                                               // tanks do not hold ground under the fire of guns they cannot find
+        if (b.tries && tanks && heart < float(b.heart - 60)) {
+            b.phase = PullingBack, b.since = tick, say(b.name + " draws back out of the fire");
+            for (int i : b.companies) if (effective(companies[size_t(i)])) order(i, Order::FallBack, t.fromX, t.fromY, 2);
+        }
+        break;
     }
     (void)index;
 }
@@ -203,7 +209,8 @@ void Battle::command() {
     }
     std::sort(w.fires.begin(), w.fires.end(), [](const Work::Fire& a, const Work::Fire& b) { return std::tie(a.x, a.y, a.side) < std::tie(b.x, b.y, b.side); });
     w.asked = w.fires.size();
-    for (const FireTask& f : fires) if (f.start <= tick && tick < f.end) w.fires.push_back({f.side, f.x, f.y, 250, f.smoke});
+    auto clear = [&](const FireTask& f) { return !nearby(f.x * 10, f.y * 10, 3000, 3000, [&](int, const Quick& q) { return q.side == uint8_t(f.side) && !(q.flags & fGone); }); };
+    for (const FireTask& f : fires) if (f.start <= tick && tick < f.end && (f.smoke || clear(f))) w.fires.push_back({f.side, f.x, f.y, 250, f.smoke});
 }
 
 // Where a battery without a target of its own should fire: what it was told to first, then what the attacks need.

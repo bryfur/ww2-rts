@@ -1,4 +1,5 @@
 #include "app/game.hpp"
+#include "physics/flight.hpp"
 #include "physics/layer/record.hpp"
 #include "counters.hpp"
 #include "eyes.hpp"
@@ -24,6 +25,8 @@ class Units : public Layer {
 public:
     void init(View& v, Game& g) override {
         figures_.init(v), fire_.init(v), counters_.init(v);
+        // How a shell flies is worked out once for each kind of gun, some milliseconds each: not in the picture of its first shot.
+        flights_ = std::async(std::launch::async, [] { for (size_t a = 0; a < size_t(sound::Arm::Count); ++a) physics::flightOf(sound::Arm(a), 1000); });
         // The open battle tells of every beat; the others are looked at when somebody looks.
         g.onBeat.push_back([this, &g](const sim::Battle& a, const sim::Battle& b) { if (!stages_.empty() && stages_[0]->open && stages_[0]->key == g.tableKey() && stages_[0]->ox == g.scene.x && stages_[0]->oy == g.scene.y) stages_[0]->field.show(a, b); });
     }
@@ -276,6 +279,7 @@ private:
             const bool close = d < (s.field.tracks[i].near ? 16000 : 12000);
             if (close && !s.field.tracks[i].near && std::chrono::steady_clock::now() - began > std::chrono::milliseconds(2)) { all = false; continue; }
             s.field.attend(*s.before, b, int(i), close);
+            if (s.field.tracks[i].astray && std::chrono::steady_clock::now() - began < std::chrono::milliseconds(3)) s.field.seek(b, int(i));
         }
         if (all) s.field.queued(b);
     }
@@ -290,6 +294,7 @@ private:
     }
 
     std::vector<std::unique_ptr<units::Stage>> stages_;         // the open battle first
+    std::future<void> flights_;
     units::Figures figures_;
     units::Fire fire_;
     units::Trains trains_;

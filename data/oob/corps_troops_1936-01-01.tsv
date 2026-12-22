@@ -1,0 +1,106 @@
+id	parent	nation	type	name	lat	lon	available	source	confidence	note
+# Troops of corps, districts and armies that belong to no division on 1 January 1936, columns as in corps_troops.tsv. Types: corps_troop_types_1936.tsv. lat, lon: the garrison.
+# Not here because their garrisons are not known to us: 21 Soviet regiments of the artillery of the High Command, 4 tank battalions, a regiment and 5 battalions of armoured trains (numbers of 1 January 1937, rkka37); engineers, signals and machine gun battalions of all.
+ger_x36_a37_1	ger_c1	Germany	German heavy artillery battalion, horse-drawn, 1936	I./Artillery Regiment 37	54.630	21.810	1936-01-01	ldw	high	At Insterburg.
+ger_x36_a37_2	ger_c1	Germany	German heavy artillery battalion, mixed, 1936	II./Artillery Regiment 37	54.710	20.510	1936-01-01	ldw	high	At Königsberg.
+ger_x36_a47_1	ger_c1	Germany	German heavy artillery battalion, horse-drawn, 1936	I./Artillery Regiment 47	54.080	21.380	1936-01-01	ldw	high	At Rastenburg.
+ger_x36_a47_2	ger_c1	Germany	German heavy artillery battalion, mixed, 1936	II./Artillery Regiment 47	54.040	21.770	1936-01-01	ldw	high	At Lötzen.
+ger_x36_a57_1	ger_c1	Germany	German heavy artillery battalion, horse-drawn, 1936	I./Artillery Regiment 57	54.380	19.820	1936-01-01	ldw	high	At Braunsberg.
+ger_x36_a57_2	ger_c1	Germany	German heavy artillery battalion, mixed, 1936	II./Artillery Regiment 57	54.160	19.400	1936-01-01	ldw	high	At Elbing.
+ger_x36_a48_1	ger_c2	Germany	German heavy artillery battalion, horse-drawn, 1936	I./Artillery Regiment 48	53.630	11.410	1936-01-01	ldw	high	At Schwerin. To Güstrow in autumn 1936
+ger_x36_a48_2	ger_c2	Germany	German heavy artillery battalion, mixed, 1936	II./Artillery Regiment 48	53.080	11.860	1936-01-01	ldw	high	At Perleberg.
+ger_x36_a68_1	ger_c2	Germany	German heavy artillery battalion, horse-drawn, 1936	I./Artillery Regiment 68	54.000	15.990	1936-01-01	ldw	high	At Belgard.
+ger_x36_a38_2	ger_c3	Germany	German heavy artillery battalion, mixed, 1936	II./Artillery Regiment 38	53.080	11.860	1936-01-01	ldw	high	At Perleberg. II./68 from autumn 1936
+ger_x36_a39_1	ger_c3	Germany	German heavy artillery battalion, horse-drawn, 1936	I./Artillery Regiment 39	52.590	14.650	1936-01-01	ldw	high	At Küstrin.
+ger_x36_a39_2	ger_c3	Germany	German heavy artillery battalion, mixed, 1936	II./Artillery Regiment 39	52.350	14.550	1936-01-01	ldw	high	At Frankfurt an der Oder.
+ger_x36_a59_1	ger_c3	Germany	German heavy artillery battalion, horse-drawn, 1936	I./Artillery Regiment 59	52.540	13.200	1936-01-01	ldw	high	At Berlin-Spandau.
+ger_x36_a59_2	ger_c3	Germany	German heavy artillery battalion, mixed, 1936	II./Artillery Regiment 59	52.410	12.550	1936-01-01	ldw,ours (that it is motorised)	medium	At Brandenburg.
+ger_x36_a40_1	ger_c4	Germany	German heavy artillery battalion, horse-drawn, 1936	I./Artillery Regiment 40	50.910	13.040	1936-01-01	ldw	high	At Frankenberg.
+ger_x36_a50_2	ger_c4	Germany	German heavy artillery battalion, mixed, 1936	II./Artillery Regiment 50	51.360	12.370	1936-01-01	ldw	high	At Leipzig.
+ger_x36_a60_1	ger_c4	Germany	German heavy artillery battalion, horse-drawn, 1936	I./Artillery Regiment 60	50.990	12.430	1936-01-01	ldw	high	At Altenburg.
+ger_x36_a60_2	ger_c4	Germany	German heavy artillery battalion, mixed, 1936	II./Artillery Regiment 60	50.830	12.920	1936-01-01	ldw	high	At Chemnitz.
+ger_x36_a43_1	ger_c7	Germany	German heavy artillery battalion, horse-drawn, 1936	I./Artillery Regiment 43	48.370	10.880	1936-01-01	ldw	high	At Augsburg. I./69 from autumn 1936
+ger_x36_a43_2	ger_c7	Germany	German heavy artillery battalion, mixed, 1936	II./Artillery Regiment 43	48.050	10.870	1936-01-01	ldw,ours (that it is motorised)	medium	At Landsberg am Lech. II./63 from autumn 1936
+ger_x36_a46_1	ger_c7	Germany	German heavy artillery battalion, horse-drawn, 1936	I./Artillery Regiment 46	48.540	12.150	1936-01-01	ldw	high	At Landshut.
+ger_x36_a46_2	ger_c7	Germany	German heavy artillery battalion, mixed, 1936	II./Artillery Regiment 46	48.880	12.570	1936-01-01	ldw	high	At Straubing.
+ger_x36_a53_1	ger_c7	Germany	German heavy artillery battalion, horse-drawn, 1936	I./Artillery Regiment 53	49.300	10.570	1936-01-01	ldw	high	At Ansbach.
+ger_x36_a53_2	ger_c7	Germany	German heavy artillery battalion, mixed, 1936	II./Artillery Regiment 53	49.300	10.570	1936-01-01	ldw	high	At Ansbach.
+ger_x36_a54_1	ger_c8	Germany	German heavy artillery battalion, horse-drawn, 1936	I./Artillery Regiment 54	51.660	16.080	1936-01-01	ldw	high	At Glogau.
+ger_x36_a54_2	ger_c8	Germany	German heavy artillery battalion, mixed, 1936	II./Artillery Regiment 54	51.110	17.030	1936-01-01	ldw	high	At Breslau.
+ger_x36_a64_1	ger_c8	Germany	German heavy artillery battalion, horse-drawn, 1936	I./Artillery Regiment 64	50.940	17.290	1936-01-01	ldw	high	At Ohlau.
+ger_x36_a64_2	ger_c8	Germany	German heavy artillery battalion, mixed, 1936	II./Artillery Regiment 64	51.110	17.030	1936-01-01	ldw,ours (that it is motorised)	medium	At Breslau.
+ger_x36_a65_1	ger_c9	Germany	German heavy artillery battalion, horse-drawn, 1936	I./Artillery Regiment 65	51.130	9.270	1936-01-01	ldw	high	At Fritzlar. I./72 from autumn 1936
+ger_x36_a55_1	ger_c10	Germany	German heavy artillery battalion, horse-drawn, 1936	I./Artillery Regiment 55	52.260	10.520	1936-01-01	ldw	high	At Braunschweig. With the 19th Division; I./67 from autumn 1936
+ger_x36_a55_2	ger_c10	Germany	German heavy artillery battalion, mixed, 1936	II./Artillery Regiment 55	52.260	10.520	1936-01-01	ldw,ours (that it is motorised)	medium	At Braunschweig. With the 19th Division
+ger_x36_a56_1	ger_c10	Germany	German heavy artillery battalion, horse-drawn, 1936	I./Artillery Regiment 56	53.570	10.090	1936-01-01	ldw	high	At Hamburg-Wandsbek.
+pol_x36_h1	pol_ok1	Poland	Polish heavy artillery regiment with 120 mm guns, 1936	1st Heavy Artillery Regiment	52.440	20.680	1936-01-01	plwiki	high	At Modlin.
+pol_x36_h2	pol_ok2	Poland	Polish heavy artillery regiment, 1936	2nd Heavy Artillery Regiment (Lucjan Jasiński)	51.140	23.470	1936-01-01	plwiki	high	At Chełm.
+pol_x36_h3	pol_ok3	Poland	Polish heavy artillery regiment, 1936	3rd Heavy Artillery Regiment	54.700	25.270	1936-01-01	plwiki	high	At Wilno.
+pol_x36_h4	pol_ok4	Poland	Polish heavy artillery regiment, 1936	4th Heavy Artillery Regiment (Leon Bogusławski)	51.770	19.460	1936-01-01	plwiki	high	At Łódź. II battalion at Tomaszów Mazowiecki
+pol_x36_h5	pol_ok5	Poland	Polish heavy artillery regiment, 1936	5th Heavy Artillery Regiment (Eugeniusz Luśniak)	50.080	19.950	1936-01-01	plwiki	high	At Kraków.
+pol_x36_h6	pol_ok6	Poland	Polish heavy artillery regiment, 1936	6th Heavy Artillery Regiment	49.840	24.020	1936-01-01	plwiki	high	At Lwów.
+pol_x36_h7	pol_ok7	Poland	Polish heavy artillery regiment, 1936	7th Heavy Artillery Regiment (Wiktor Jakubowski)	52.420	16.900	1936-01-01	plwiki	high	At Poznań.
+pol_x36_h8	pol_ok8	Poland	Polish heavy artillery regiment, 1936	8th Heavy Artillery Regiment	53.010	18.580	1936-01-01	plwiki	high	At Toruń.
+pol_x36_h9	pol_ok9	Poland	Polish heavy artillery regiment, 1936	9th Heavy Artillery Regiment (Ferdynand Müllner)	52.170	22.280	1936-01-01	plwiki,ours (that it still lay there)	medium	At Siedlce.
+pol_x36_h10	pol_ok10	Poland	Polish heavy artillery regiment, 1936	10th Heavy Artillery Regiment (Jan Bokszczanin)	49.760	22.790	1936-01-01	plwiki	high	At Przemyśl-Pikulice.
+pol_x36_hh	pol_ok1	Poland	Polish heaviest artillery regiment, 1936	1st Heaviest Artillery Regiment	51.980	21.210	1936-01-01	plwiki	medium	At Góra Kalwaria.
+pol_x36_mot	pol_ok6	Poland	Polish motorised artillery regiment, 1936	1st Motorised Artillery Regiment (Stanisław Rola-Arciszewski)	49.260	23.850	1936-01-01	plwiki	high	At Stryj.
+pol_x36_t1	pol_ok7	Poland	Polish armoured battalion, 1936	1st Armoured Battalion (Rudolf Kostecki)	52.400	16.900	1936-01-01	plwiki	high	At Poznań.
+pol_x36_t2	pol_ok10	Poland	Polish armoured battalion, 1936	2nd Armoured Battalion (Marian Strażyc)	49.820	22.800	1936-01-01	plwiki	high	At Żurawica. The largest battalion of its kind
+pol_x36_t3	pol_ok1	Poland	Polish armoured battalion with light tanks, 1936	3rd Armoured Battalion (Karol Hodała)	52.240	20.950	1936-01-01	plwiki	high	At Warszawa.
+pol_x36_t4	pol_ok9	Poland	Polish armoured battalion, 1936	4th Armoured Battalion (Jerzy Gliński)	52.090	23.690	1936-01-01	plwiki	high	At Brześć.
+pol_x36_t5	pol_ok5	Poland	Polish armoured battalion, 1936	5th Armoured Battalion (Stanisław Habowski)	50.070	19.960	1936-01-01	plwiki	high	At Kraków.
+pol_x36_t6	pol_ok6	Poland	Polish armoured battalion, 1936	6th Armoured Battalion	49.850	24.050	1936-01-01	plwiki	high	At Lwów.
+pol_x36_t7	pol_ok3	Poland	Polish armoured battalion, 1936	7th Armoured Battalion	53.680	23.830	1936-01-01	plwiki	high	At Grodno. Raised in autumn 1935, a company at Wilno
+pol_x36_t8	pol_ok8	Poland	Polish armoured battalion, 1936	8th Armoured Battalion	53.120	18.000	1936-01-01	plwiki	high	At Bydgoszcz.
+pol_x36_t11	pol_ok1	Poland	Polish armoured training centre, 1936	Experimental Armoured and Motor Group	52.450	20.700	1936-01-01	plwiki	high	At Modlin.
+pol_x36_z1	pol_ok1	Poland	Polish armoured train group, 1936	1st Armoured Train Group (Jan Damasiewicz)	52.400	20.930	1936-01-01	plwiki	high	At Legionowo-Jabłonna.
+pol_x36_z2	pol_ok5	Poland	Polish armoured train group, 1936	2nd Armoured Train Group (Stefan Mazurkiewicz)	50.030	20.220	1936-01-01	plwiki	high	At Niepołomice.
+fra_x36_t501	fra_r9	France	French tank regiment with Renault FT, 1936	501st Tank Regiment	47.390	0.690	1936-01-01	frwiki,ours (tanks)	high	At Tours.
+fra_x36_t502	fra_r9	France	French tank regiment with Renault FT, 1936	502nd Tank Regiment	45.650	0.160	1936-01-01	frwiki,ours (tanks)	high	At Angoulême.
+fra_x36_t503	fra_par	France	French tank regiment with Renault FT, 1936	503rd Tank Regiment (Stehle)	48.800	2.130	1936-01-01	frwiki,ours (tanks)	high	At Versailles.
+fra_x36_t504	fra_r14	France	French tank regiment with Renault FT, 1936	504th Tank Regiment	44.930	4.890	1936-01-01	frwiki,ours (tanks)	high	At Valence. R35 from 1936
+fra_x36_t505	fra_r11	France	French tank regiment with Renault FT, 1936	505th Tank Regiment (Charles Delestraint)	47.660	-2.760	1936-01-01	frwiki,ours (tanks)	high	At Vannes. The staff and FT that came from Nancy on 1 July 1935
+fra_x36_t506	fra_r7	France	French tank regiment with Renault FT, 1936	506th Tank Regiment	47.240	6.020	1936-01-01	frwiki,ours (tanks)	high	At Besançon.
+fra_x36_t507	fra_r6	France	French tank regiment with Renault FT, 1936	507th Tank Regiment (Guillot)	49.120	6.180	1936-01-01	frwiki,ours (tanks)	high	At Metz. Its first battalion had newer tanks (D1) from 1934; de Gaulle takes the regiment over in 1937
+fra_x36_t508	fra_r20	France	French tank regiment with Renault FT, 1936	508th Tank Regiment	48.590	6.500	1936-01-01	frwiki,ours (tanks)	high	At Lunéville.
+fra_x36_t509	fra_r1	France	French tank regiment with Renault FT, 1936	509th Tank Regiment	50.280	3.970	1936-01-01	frwiki,ours (tanks)	high	At Maubeuge.
+fra_x36_t510	fra_r20	France	French tank regiment with D1, 1936	510th Tank Regiment (Édouard Welvert)	48.690	6.180	1936-01-01	frwiki,ours (tanks)	high	At Nancy.
+fra_x36_t51	fra_r6	France	French heavy tank battalion, 1936	51st Heavy Tank Battalion	49.160	5.380	1936-01-01	frwiki,ours (tanks)	high	At Verdun. Becomes the 511th Tank Regiment in March 1936
+fra_x36_h105	fra_r5	France	French corps heavy artillery regiment, 1936	105th Heavy Artillery Regiment	47.080	2.400	1936-01-01	nafziger (peace stations by region, August 1939),ours (that they stood in 1936),ours (town)	low	At Bourges.
+fra_x36_h106	fra_r4	France	French corps heavy artillery regiment, 1936	106th Heavy Artillery Regiment	48.000	0.200	1936-01-01	nafziger (peace stations by region, August 1939),ours (that they stood in 1936),ours (town)	low	At Le Mans.
+fra_x36_h109	fra_r4	France	French corps heavy artillery regiment, 1936	109th Heavy Artillery Regiment	48.070	1.330	1936-01-01	nafziger (peace stations by region, August 1939),ours (that they stood in 1936),ours (town)	low	At Châteaudun.
+fra_x36_h103	fra_r6	France	French corps heavy artillery regiment, 1936	103rd Heavy Artillery Regiment	49.120	6.180	1936-01-01	nafziger (peace stations by region, August 1939),ours (that they stood in 1936),ours (town)	low	At Metz.
+fra_x36_h113	fra_r15	France	French corps heavy artillery regiment, 1936	113th Heavy Artillery Regiment	43.840	4.360	1936-01-01	nafziger (peace stations by region, August 1939),ours (that they stood in 1936),ours (town)	low	At Nîmes.
+fra_x36_h115	fra_r16	France	French corps heavy artillery regiment, 1936	115th Heavy Artillery Regiment	43.610	2.240	1936-01-01	nafziger (peace stations by region, August 1939),ours (that they stood in 1936),ours (town)	low	At Castres.
+fra_x36_h117	fra_r18	France	French corps heavy artillery regiment, 1936	117th Heavy Artillery Regiment	43.600	1.440	1936-01-01	nafziger (peace stations by region, August 1939),ours (that they stood in 1936),ours (town)	low	At Toulouse. The 17th Region, revived later
+fra_x36_h182	fra_par	France	French army heavy artillery regiment, motorised, 1936	182nd Heavy Artillery Regiment	48.850	2.440	1936-01-01	nafziger (peace stations by region, August 1939),ours (that they stood in 1936),ours (town)	low	At Vincennes.
+fra_x36_h184	fra_r14	France	French army heavy artillery regiment, motorised, 1936	184th Heavy Artillery Regiment	44.930	4.890	1936-01-01	nafziger (peace stations by region, August 1939),ours (that they stood in 1936),ours (town)	low	At Valence.
+fra_x36_h196	fra_r18	France	French army heavy artillery regiment, motorised, 1936	196th Heavy Artillery Regiment	44.840	-0.580	1936-01-01	nafziger (peace stations by region, August 1939),ours (that they stood in 1936),ours (town)	low	At Bordeaux.
+gbr_x36_l12	gbr_csou	United Kingdom	British armoured car regiment, one squadron, 1936	12th Royal Lancers, squadrons left at home	51.230	-1.660	1936-01-01	enwiki,memory (Tidworth)	medium	At Tidworth. The rest is on its way to Egypt
+gbr_x36_m1	gbr_cald	United Kingdom	British medium artillery brigade, 1936	Medium artillery of Aldershot Command	51.250	-0.760	1936-01-01	memory,ours	low	At Aldershot. Stands for a brigade we cannot name: numbers and stations of the medium brigades are not in our sources
+gbr_x36_m2	gbr_csou	United Kingdom	British medium artillery brigade, 1936	Medium artillery of Southern Command	51.200	-1.820	1936-01-01	memory,ours	low	At Larkhill. The same
+gbr_x36_m3	gbr_ceas	United Kingdom	British medium artillery brigade, 1936	Medium artillery of Eastern Command	51.090	1.130	1936-01-01	memory,ours	low	At Shorncliffe. The same
+cze_x36_h1	cze_zp	Czechoslovakia	Czechoslovak heavy artillery regiment, 1936	Heavy artillery of the Province of Bohemia	50.090	14.420	1936-01-01	cswiki (numbers of 1938),ours	low	At Praha.
+cze_x36_h2	cze_zb	Czechoslovakia	Czechoslovak heavy artillery regiment, 1936	Heavy artillery of the Province of Moravia	49.590	17.250	1936-01-01	cswiki (numbers of 1938),ours	low	At Olomouc.
+cze_x36_h3	cze_zs	Czechoslovakia	Czechoslovak heavy artillery regiment, 1936	Heavy artillery in western Slovakia	48.150	17.110	1936-01-01	cswiki (numbers of 1938),ours	low	At Bratislava.
+cze_x36_h4	cze_zk	Czechoslovakia	Czechoslovak heavy artillery regiment, 1936	Heavy artillery in eastern Slovakia	48.720	21.260	1936-01-01	cswiki (numbers of 1938),ours	low	At Košice.
+cze_x36_h5	cze_zp	Czechoslovakia	Czechoslovak heaviest artillery regiment, 1936	Heaviest artillery	50.360	15.920	1936-01-01	cswiki (numbers of 1938),ours	low	At Jaroměř.
+cze_x36_z1	cze_zp	Czechoslovakia	Czechoslovak armoured train, 1936	Armoured trains at Milovice	50.230	14.890	1936-01-01	cswiki (numbers of 1938),ours	low	At Milovice. Two manned trains, others in store
+sov_x36_c1	sov_rc1	Soviet Union	Soviet corps artillery regiment, 1936	1st Corps Artillery Regiment	58.739	29.848	1936-01-01	rkka35 (1 July 1935)	high	At Luga
+sov_x36_c19	sov_rc19	Soviet Union	Soviet corps artillery regiment, 1936	19th Corps Artillery Regiment	59.939	30.314	1936-01-01	rkka35 (1 July 1935)	high	At Leningrad
+sov_x36_c4	sov_rc4	Soviet Union	Soviet corps artillery regiment, 1936	4th Corps Artillery Regiment	55.190	30.205	1936-01-01	rkka35 (1 July 1935)	high	At Vitebsk
+sov_x36_c5	sov_rc5	Soviet Union	Soviet corps artillery regiment, 1936	5th Corps Artillery Regiment	53.147	29.205	1936-01-01	rkka35 (1 July 1935)	high	At Bobruysk
+sov_x36_c11	sov_rc11	Soviet Union	Soviet corps artillery regiment, 1936	11th Corps Artillery Regiment	54.778	32.051	1936-01-01	rkka35 (1 July 1935)	high	At Smolensk
+sov_x36_c16	sov_rc16	Soviet Union	Soviet corps artillery regiment, 1936	16th Corps Artillery Regiment	53.909	30.340	1936-01-01	rkka35 (1 July 1935)	high	At Mogilev
+sov_x36_c6	sov_rc6	Soviet Union	Soviet corps artillery regiment, 1936	6th Corps Artillery Regiment	47.562	31.336	1936-01-01	rkka35 (1 July 1935)	high	At Voznesensk
+sov_x36_c8	sov_rc8	Soviet Union	Soviet corps artillery regiment, 1936	8th Corps Artillery Regiment	50.496	29.230	1936-01-01	rkka35 (1 July 1935)	high	At Radomysl
+sov_x36_c15	sov_rc15	Soviet Union	Soviet corps artillery regiment, 1936	15th Corps Artillery Regiment	51.505	31.287	1936-01-01	rkka35 (1 July 1935)	high	At Chernigov
+sov_x36_c17	sov_rc17	Soviet Union	Soviet corps artillery regiment, 1936	17th Corps Artillery Regiment	49.232	28.469	1936-01-01	rkka35 (1 July 1935)	high	At Vinnitsa
+sov_x36_c7	sov_rc7	Soviet Union	Soviet corps artillery regiment, 1936	7th Corps Artillery Regiment	48.467	35.041	1936-01-01	rkka35 (1 July 1935)	high	At Dnepropetrovsk
+sov_x36_c14	sov_rc14	Soviet Union	Soviet corps artillery regiment, 1936	14th Corps Artillery Regiment	49.982	36.255	1936-01-01	rkka35 (1 July 1935)	high	At Kharkov
+sov_x36_c2	sov_rc2	Soviet Union	Soviet corps artillery regiment, 1936	2nd Corps Artillery Regiment	54.627	39.704	1936-01-01	rkka35 (1 July 1935)	high	At Ryazan
+sov_x36_c3	sov_rc3	Soviet Union	Soviet corps artillery regiment, 1936	3rd Corps Artillery Regiment	56.849	41.387	1936-01-01	rkka35 (1 July 1935)	high	At Shuya
+sov_x36_c10	sov_rc10	Soviet Union	Soviet corps artillery regiment, 1936	10th Corps Artillery Regiment	51.727	36.185	1936-01-01	rkka35 (1 July 1935)	high	At Kursk
+sov_x36_c12	sov_rc12	Soviet Union	Soviet corps artillery regiment, 1936	12th Corps Artillery Regiment	51.540	45.990	1936-01-01	rkka35 (1 July 1935)	high	At Saratov
+sov_x36_c9	sov_rc9	Soviet Union	Soviet corps artillery regiment, 1936	9th Corps Artillery Regiment	45.045	38.982	1936-01-01	rkka35 (1 July 1935)	high	At Krasnodar

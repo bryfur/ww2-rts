@@ -1,0 +1,11 @@
+type	arm	moves	men	horses	lorries	guns	gun	tanks	tank	source	confidence	note
+# What each kind of corps troops of 1938 holds, columns as in corps_troop_types.tsv.
+Czechoslovak army artillery regiment, 1938	artillery	horse	1400	1100	40	24	8 cm vz. 30, 10 cm vz. 30	0		ours	low	two battalions of three batteries
+Czechoslovak heavy artillery regiment, 1938	artillery	horse	1500	1200	60	24	12x 10.5 cm vz. 35, 12x 15 cm vz. 25 or 37	0		ours	low	two battalions of three batteries
+Czechoslovak heavy artillery battalion, 1938	artillery	horse	700	550	20	12	15 cm vz. 25 or 10.5 cm vz. 35	0		ours	low	three batteries
+Czechoslovak heaviest artillery battalion, 1938	artillery	motor	500	0	110	6	21 cm vz. 18, 24 cm vz. 16 or 30.5 cm vz. 16	0		ours	low	
+Czechoslovak heavy mortar battalion, 1938	artillery	motor	450	0	60	18	14 cm and 26 cm mortars	0		cswiki (the unit),ours	low	
+Czechoslovak artillery observation battalion, 1938	artillery	motor	450	0	90	0		0		cswiki (the unit),ours	low	flash and sound ranging
+Czechoslovak light tank battalion, 1938	armour	tracks	550	0	110	0		49	LT vz. 35	cswiki (the unit),ours	low	73 tanks in the two battalions of the 4th Fast Division, some under repair; establishment 49 to 50
+Czechoslovak armoured train, 1938	armoured_train	rail	150	0	2	4	7.5 cm and 8 cm guns	0		cswiki (the unit),ours	low	
+Czechoslovak improvised armoured train, 1938	armoured_train	rail	80	0	0	2	8 cm field guns	0		cswiki (the unit),ours	low	goods wagons with sand and rails

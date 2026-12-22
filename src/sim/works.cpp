@@ -222,7 +222,10 @@ void Battle::garrison(bool now) {
     std::vector<int> empty;
     for (size_t k = 0; k < bunkers.size(); ++k) {
         Bunker& b = bunkers[k];
-        if (b.holder >= 0) if (const Company& c = companies[size_t(b.holder)]; c.gone() || c.moving || !c.works) --has[size_t(b.holder)], b.holder = -1, b.left = tick;
+        if (b.holder >= 0) if (Company& c = companies[size_t(b.holder)]; c.gone() || c.moving || !c.works) {
+            if (c.moving) leaveWorks(c);                        // far from the enemy a march is settled only when it is over
+            --has[size_t(b.holder)], b.holder = -1, b.left = tick;
+        }
         if (b.holder < 0 && !b.gone()) empty.push_back(int(k));
     }
     if (empty.empty()) return;

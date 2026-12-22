@@ -21,6 +21,7 @@ public:
     // Chosen with a click; what a click elsewhere with the right button may mean is then listed on the paper, to be given with another. All of
     // this, and paper(), goes when the interface has its own.
     bool event(const SDL_Event& e, View& v, Game& g) override {
+        if (e.type == SDL_EVENT_KEY_DOWN && e.key.key == SDLK_ESCAPE && g.squadron >= 0 && !g.sheet) { if (orders_.empty()) g.squadron = -1; orders_.clear(); return true; }
         if (!g.war || !g.war->sea || g.sheet || g.front || (e.type != SDL_EVENT_MOUSE_BUTTON_DOWN)) return false;
         const float x = e.button.x, y = e.button.y;
         if (g.squadron >= 0) for (size_t i = 0; i < lines_.size(); ++i) if (lines_[i].has(x, y) && e.button.button == SDL_BUTTON_LEFT) {
@@ -230,6 +231,7 @@ private:
 
     // A plain paper for the chosen squadron, until the interface makes its own.
     void paper(View& v, Game& g) {
+        if (g.trace && g.war) for (auto& c : g.seaCounters) { std::string who = g.war->sea.squadrons[size_t(c.squadron)].name; for (char& k : who) if (k == ' ') k = '_'; g.targets.push_back({"sea:" + who, (c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2}); }
         lines_.clear(), sheet_ = {};
         if (g.squadron < 0 || g.sheet || !g.war || size_t(g.squadron) >= g.war->sea.squadrons.size()) return;
         const SeaPaper q = seaPaper(g, g.squadron);
@@ -239,13 +241,14 @@ private:
         const int most = std::min<int>(int(q.ships.size()), 9);
         std::vector<std::string> text;
         for (const std::string& k : {q.doing, q.why, q.next, q.last}) if (!k.empty()) for (auto& l : p.wrap(k, 12, w - 34 * s)) text.push_back(l);
-        const float h = (70 + float(text.size()) * 16 + float(most) * 30 + (orders_.empty() ? 0 : 26 + float(orders_.size()) * 21) + (q.ours && q.held ? 26 : 0) + (q.ours ? 22 : 0) + 14) * s;
+        const float h = (78 + float(text.size()) * 16 + float(most) * 30 + (orders_.empty() ? 0 : 26 + float(orders_.size()) * 21) + (q.ours && q.held ? 26 : 0) + (q.ours ? 22 : 0) + 14) * s;
         const float y0 = std::max(90 * s, v.h - h - 90 * s);
         sheet_ = {x0, y0, x0 + w, y0 + h}, p.sheet(sheet_, 21);
         float y = y0 + 30 * s;
         p.sign(x, y, q.title, 17), y += 19 * s;
         p.type(x, y, q.sub, 11, ui::kFaint), y += 8 * s, v.text.line(x, y, x0 + w - 16 * s, y, s, ui::kRule), y += 17 * s;
         for (auto& l : text) p.type(x, y, l, 12), y += 16 * s;
+        y += 8 * s;
         for (int i = 0; i < most; ++i) {
             const auto& l = q.ships[size_t(i)];
             p.type(x, y, l.name, 12), p.type(x0 + w - 16 * s, y, l.state, 11, l.hull < 0.5f ? ui::kRed : ui::kFaint, ui::Right), y += 5 * s;
@@ -261,10 +264,11 @@ private:
                 const ui::Rect r{x - 6 * s, y - 14 * s, x0 + w - 10 * s, y + 6 * s};
                 if (o.ok) v.text.box(r.x0, r.y0, r.x1, r.y1, ui::kWash);
                 p.type(x, y, o.text, 12, o.ok ? ui::kBlue : ui::kFaint), p.type(x0 + w - 16 * s, y, o.ok ? std::to_string(o.arrives + o.hours) + " h" : o.no, 11, o.ok ? ui::kInk : ui::kRed, ui::Right);
+                if (g.trace) g.targets.push_back({"sea:order" + std::to_string(lines_.size()), r.x0 + 20 * s, (r.y0 + r.y1) / 2});
                 lines_.push_back(r), y += 21 * s;
             }
         }
-        if (q.ours) { if (q.held) { const ui::Rect r{x - 6 * s, y - 14 * s, x + 170 * s, y + 6 * s}; while (lines_.size() < orders_.size()) lines_.push_back({}); v.text.box(r.x0, r.y0, r.x1, r.y1, ui::kWash), p.type(x, y, "Back to its command", 12, ui::kBlue), lines_.push_back(r), y += 22 * s; } p.type(x, y, "Right click on the map: orders", 11, ui::kFaint); }
+        if (q.ours) { if (q.held) { const ui::Rect r{x - 6 * s, y - 14 * s, x + 170 * s, y + 6 * s}; while (lines_.size() < orders_.size()) lines_.push_back({}); v.text.box(r.x0, r.y0, r.x1, r.y1, ui::kWash), p.type(x, y, "Back to its command", 12, ui::kBlue), lines_.push_back(r), g.targets.push_back({"sea:release", r.x0 + 20 * s, (r.y0 + r.y1) / 2}), y += 22 * s; } p.type(x, y, "Right click on the map: orders", 11, ui::kFaint); }
         g.targets.push_back({"sea:paper", x0 + 20, y0 + 20});
     }
     std::vector<SeaOrder> orders_;

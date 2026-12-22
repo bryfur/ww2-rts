@@ -280,6 +280,13 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
     for (auto& q : out.squadrons) if (!q.ships.empty()) { for (int i : q.ships) out.ships[size_t(i)].squadron = int(kept.size()); kept.push_back(std::move(q)); }
     out.squadrons = std::move(kept);
 
+    // Halves of one flotilla in two harbours: told apart by where they are at home.
+    for (size_t i = 0; i < out.squadrons.size(); ++i) {
+        std::vector<size_t> same{i};
+        for (size_t j = i + 1; j < out.squadrons.size(); ++j) if (out.squadrons[j].nation == out.squadrons[i].nation && out.squadrons[j].name == out.squadrons[i].name) same.push_back(j);
+        if (same.size() > 1) for (size_t j : same) if (!out.squadrons[j].sea()) out.squadrons[j].name += ", " + book->ports[size_t(out.squadrons[j].home)].name;
+    }
+
     // What each command means to do.
     Table plans;
     if (!open(plans, f.navy + "/plans.tsv")) return false;

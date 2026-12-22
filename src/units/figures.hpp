@@ -2,6 +2,9 @@
 #pragma once
 #include "app/game.hpp"
 #include "field.hpp"
+#include <cstdlib>
+#include <cstring>
+#include <memory>
 
 namespace units {
 
@@ -66,7 +69,14 @@ public:
     void parade(app::View& v, const Moment& m); // all models in rows, to look at them; WW2_PARADE=1
     int count = 0;
     struct Mark { float x, y, z, size, light; Nation nation; };
-    std::vector<Mark> marks;                    // lighter ground under whoever stands on it
+    std::vector<Mark> marks;                    // lighter ground under whoever stands on it; light below 0: darker
+    // Three ways to make a company clearer from 150 to 900 m, for the owner to choose from; none is on. WW2_MEN with any of these letters:
+    // l men and horses a quarter larger; s a soft dark place under each; t cloth darker on pale ground; o the section one points at has an outline and a line of words.
+    static bool trial(char letter) { static const char* on = std::getenv("WW2_MEN"); return on && std::strchr(on, letter); }
+    struct Member { double x, y; float z, size; const Track* of; int16_t squad; };
+    bool stubble_ = false;                      // the corn is in and not yet ploughed under
+    std::vector<Member> members;                // riflemen near the camera, only for the outline
+    void outline(app::View& v, const std::vector<std::unique_ptr<Stage>>& stages) const;
 private:
     struct Figure { float x, y, z, yaw; uint32_t up, pose; float scale; uint32_t tint; float travel = 0; };
     // What a thing on the ground is doing, beyond where it stands. Everything that is drawn goes through show(): whoever has

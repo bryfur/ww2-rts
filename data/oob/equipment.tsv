@@ -1,76 +1,76 @@
 id	name	nation	kind	design	battle_name	calibre_mm	note	source
 # Weapons, tanks and cars by name, for company_types.tsv and support_units.tsv. kind: the economy's kind (data/nation/types.tsv, equipment). design: id in data/nation/designs.tsv
 # where Germany builds it. battle_name: what src/sim/data.cpp or the weapons column calls it; empty: too few or not modelled in the battle.
-k98k	Karabiner 98k	Germany	rifle	k98k	rifles	7.92		memory
-mp38	MP 38/40	Germany	rifle			9	no design in the economy yet: counted as a rifle	memory
-pzb39	Panzerbüchse 39	Germany	rifle		anti-tank rifles	7.92	counted as a rifle in the economy	memory
-mg34	MG 34	Germany	mg	mg34	light machine guns	7.92		memory
-smg34	MG 34 on tripod	Germany	mg	mg34	heavy machine guns	7.92	reserve and Landwehr units mostly had the MG 08/15 and MG 08	memory
-grw36	5 cm leichter Granatwerfer 36	Germany	mortar	gw34	50 mm mortars	50		memory
-grw34	8 cm schwerer Granatwerfer 34	Germany	mortar	gw34	81 mm mortars	81		memory
-leig18	7.5 cm leichtes Infanteriegeschütz 18	Germany	infantry_gun	leig18	75 mm infantry guns	75		memory
-sig33	15 cm schweres Infanteriegeschütz 33	Germany	infantry_gun	leig18	150 mm infantry guns	150		memory
-pak36	3.7 cm Pak 36	Germany	at_gun	pak36	37 mm Pak 36	37		memory
-pak38	5 cm Pak 38	Germany	at_gun	pak38	50 mm Pak 38	50		memory
-lefh18	10.5 cm leFH 18	Germany	field_gun	lefh18	105 mm howitzers	105		memory
-sfh18	15 cm sFH 18	Germany	heavy_howitzer	sfh18	150 mm howitzers	150		memory
-k18	10 cm schwere Kanone 18	Germany	siege_gun	heavy	105 mm guns	105		memory
-lefk18	7.5 cm leFK 18	Germany	field_gun		75 mm field guns	75		memory
-gebg36	7.5 cm Gebirgsgeschütz 36	Germany	field_gun		75 mm mountain guns	75	most batteries still had older Austrian and Skoda guns in 1939	memory
-lefh14t	10 cm leFH 14/19(t) and 30(t)	Germany	field_gun		100 mm howitzers	100	Czech	memory
-sfh25t	15 cm sFH 25(t)	Germany	heavy_howitzer		150 mm howitzers	150	Czech	memory
-fk97p	7.5 cm FK 97(p)	Germany	field_gun		75 mm field guns	75	Polish and French guns taken in 1939	memory
-flak30	2 cm Flak 30	Germany	flak_light	flak38	20 mm anti-aircraft guns	20		memory
-pz1	Panzer I	Germany	light_tank	pz1	Panzer I	7.92		memory
-pz2	Panzer II	Germany	light_tank	pz2	Panzer II	20		memory
-pz3	Panzer III (3.7 cm)	Germany	medium_tank	pz3	Panzer III	37		memory
-pz3h	Panzer III (5 cm)	Germany	medium_tank	pz3h	Panzer III (5 cm)	50		memory
-pz4	Panzer IV (short)	Germany	support_tank	pz4	Panzer IV	75		memory
-pz35t	Panzer 35(t)	Germany	medium_tank	pz35t	Panzer 35(t)	37		memory
-pz38t	Panzer 38(t)	Germany	medium_tank	pz38t	Panzer 38(t)	37		memory
+k98k	Karabiner 98k	Germany	rifle	k98k	rifles	7.92		enwiki
+mp38	MP 38/40	Germany	rifle			9	no design in the economy yet: counted as a rifle	enwiki
+pzb39	Panzerbüchse 39	Germany	rifle		anti-tank rifles	7.92	counted as a rifle in the economy	enwiki
+mg34	MG 34	Germany	mg	mg34	light machine guns	7.92		enwiki
+smg34	MG 34 on tripod	Germany	mg	mg34	heavy machine guns	7.92	reserve and Landwehr units mostly had the MG 08/15 and MG 08	enwiki
+grw36	5 cm leichter Granatwerfer 36	Germany	mortar	gw34	50 mm mortars	50		enwiki
+grw34	8 cm schwerer Granatwerfer 34	Germany	mortar	gw34	81 mm mortars	81		enwiki
+leig18	7.5 cm leichtes Infanteriegeschütz 18	Germany	infantry_gun	leig18	75 mm infantry guns	75		enwiki
+sig33	15 cm schweres Infanteriegeschütz 33	Germany	infantry_gun	leig18	150 mm infantry guns	150		enwiki
+pak36	3.7 cm Pak 36	Germany	at_gun	pak36	37 mm Pak 36	37		enwiki
+pak38	5 cm Pak 38	Germany	at_gun	pak38	50 mm Pak 38	50		enwiki
+lefh18	10.5 cm leFH 18	Germany	field_gun	lefh18	105 mm howitzers	105		enwiki
+sfh18	15 cm sFH 18	Germany	heavy_howitzer	sfh18	150 mm howitzers	150		enwiki
+k18	10 cm schwere Kanone 18	Germany	siege_gun	heavy	105 mm guns	105		enwiki
+lefk18	7.5 cm leFK 18	Germany	field_gun		75 mm field guns	75		enwiki
+gebg36	7.5 cm Gebirgsgeschütz 36	Germany	field_gun		75 mm mountain guns	75	most batteries still had older Austrian and Skoda guns in 1939	enwiki
+lefh14t	10 cm leFH 14/19(t) and 30(t)	Germany	field_gun		100 mm howitzers	100	Czech	enwiki
+sfh25t	15 cm sFH 25(t)	Germany	heavy_howitzer		150 mm howitzers	150	Czech	enwiki
+fk97p	7.5 cm FK 97(p)	Germany	field_gun		75 mm field guns	75	Polish and French guns taken in 1939	enwiki
+flak30	2 cm Flak 30	Germany	flak_light	flak38	20 mm anti-aircraft guns	20		enwiki
+pz1	Panzer I	Germany	light_tank	pz1	Panzer I	7.92		enwiki
+pz2	Panzer II	Germany	light_tank	pz2	Panzer II	20		enwiki
+pz3	Panzer III (3.7 cm)	Germany	medium_tank	pz3	Panzer III	37		enwiki
+pz3h	Panzer III (5 cm)	Germany	medium_tank	pz3h	Panzer III (5 cm)	50		enwiki
+pz4	Panzer IV (short)	Germany	support_tank	pz4	Panzer IV	75		enwiki
+pz35t	Panzer 35(t)	Germany	medium_tank	pz35t	Panzer 35(t)	37		enwiki
+pz38t	Panzer 38(t)	Germany	medium_tank	pz38t	Panzer 38(t)	37		enwiki
 pzbef	Panzerbefehlswagen	Germany	light_tank	pz1	command tank	7.92		memory
-sdkfz221	Light armoured cars Sd.Kfz. 221-223	Germany	carrier	sdkfz251	armoured car	20		memory
-sdkfz231	Heavy armoured cars Sd.Kfz. 231-232	Germany	carrier	sdkfz251	armoured car	20		memory
-wz98a	Karabin wz. 98a and karabinek wz. 29	Poland	rifle		rifles	7.92		memory
+sdkfz221	Light armoured cars Sd.Kfz. 221-223	Germany	carrier	sdkfz251	armoured car	20		enwiki
+sdkfz231	Heavy armoured cars Sd.Kfz. 231-232	Germany	carrier	sdkfz251	armoured car	20		enwiki
+wz98a	Karabin wz. 98a and karabinek wz. 29	Poland	rifle		rifles	7.92		enwiki
 wz28	rkm wz. 28 (Browning)	Poland	mg		light machine guns	7.92		memory
-wz30	ckm wz. 30	Poland	mg		heavy machine guns	7.92		memory
-wz35	Karabin przeciwpancerny wz. 35	Poland	rifle		anti-tank rifles	7.92	counted as a rifle in the economy	memory
-wz36g	Granatnik wz. 36	Poland	mortar		50 mm mortars	46		memory
-wz31m	Moździerz wz. 31	Poland	mortar		81 mm mortars	81		memory
-wz36at	Armata przeciwpancerna wz. 36 (Bofors)	Poland	at_gun		37 mm Bofors	37		memory
-wz97	Armata polowa wz. 1897	Poland	field_gun		75 mm field guns	75		memory
-wz0226	Armata wz. 02/26	Poland	field_gun		75 mm field guns	75	horse artillery and regimental guns	memory
-wz1419	Haubica wz. 1914/1919	Poland	field_gun		100 mm howitzers	100		memory
-wz17	Haubica wz. 1917	Poland	heavy_howitzer		155 mm howitzers	155		memory
-wz38aa	Armata przeciwlotnicza wz. 38 (Bofors)	Poland	flak_light		40 mm anti-aircraft guns	40		memory
-tks	TK-3 and TKS	Poland	light_tank		TKS tankette	7.92		memory
-wz34	Samochód pancerny wz. 34	Poland	carrier		wz. 34 car	37		memory
-vickers	Vickers 6-ton	Poland	light_tank		Vickers 6-ton 47 mm	47		memory
+wz30	ckm wz. 30	Poland	mg		heavy machine guns	7.92		plwiki
+wz35	Karabin przeciwpancerny wz. 35	Poland	rifle		anti-tank rifles	7.92	counted as a rifle in the economy	enwiki
+wz36g	Granatnik wz. 36	Poland	mortar		50 mm mortars	46		enwiki
+wz31m	Moździerz wz. 31	Poland	mortar		81 mm mortars	81		enwiki
+wz36at	Armata przeciwpancerna wz. 36 (Bofors)	Poland	at_gun		37 mm Bofors	37		enwiki
+wz97	Armata polowa wz. 1897	Poland	field_gun		75 mm field guns	75		enwiki
+wz0226	Armata wz. 02/26	Poland	field_gun		75 mm field guns	75	horse artillery and regimental guns	enwiki
+wz1419	Haubica wz. 1914/1919	Poland	field_gun		100 mm howitzers	100		plwiki
+wz17	Haubica wz. 1917	Poland	heavy_howitzer		155 mm howitzers	155		enwiki
+wz38aa	Armata przeciwlotnicza wz. 38 (Bofors)	Poland	flak_light		40 mm anti-aircraft guns	40		enwiki
+tks	TK-3 and TKS	Poland	light_tank		TKS tankette	7.92		plwiki
+wz34	Samochód pancerny wz. 34	Poland	carrier		wz. 34 car	37		enwiki
+vickers	Vickers 6-ton	Poland	light_tank		Vickers 6-ton 47 mm	47		plwiki
 train75	Guns of an armoured train	Poland	field_gun		train guns	75		memory
-m9130	Mosin-Nagant 1891/30	Soviet Union	rifle		rifles	7.62		memory
-svt	SVT-40	Soviet Union	rifle		rifles	7.62		memory
-ppd	PPD and PPSh-41	Soviet Union	rifle			7.62	counted as a rifle in the economy	memory
-dp27	DP-27	Soviet Union	mg		light machine guns	7.62		memory
-maxim	Maxim 1910/30	Soviet Union	mg		heavy machine guns	7.62		memory
-rm38	RM-38	Soviet Union	mortar		50 mm mortars	50		memory
-bm37	BM-37	Soviet Union	mortar		81 mm mortars	82		memory
-hm38	HM-38	Soviet Union	mortar		120 mm mortars	120		memory
-53k	45 mm gun 1937 (53-K)	Soviet Union	at_gun		45 mm anti-tank guns	45		memory
-m1927	76 mm regimental gun 1927	Soviet Union	infantry_gun		76 mm regimental guns	76		memory
-m0230	76 mm division guns 1902/30, F-22, USV	Soviet Union	field_gun		76 mm field guns	76		memory
-m1909	76 mm mountain gun 1909 and 1938	Soviet Union	field_gun		75 mm mountain guns	76.2		memory
-m30	122 mm howitzers 1910/30 and M-30	Soviet Union	field_gun		122 mm howitzers	122		memory
-m10	152 mm howitzers 1909/30 and M-10	Soviet Union	heavy_howitzer		152 mm howitzers	152		memory
-3k	76 mm anti-aircraft gun 1931	Soviet Union	flak_heavy		76 mm anti-aircraft guns	76		memory
-61k	37 mm anti-aircraft gun 1939 (61-K)	Soviet Union	flak_light		37 mm anti-aircraft guns	37		memory
-t26	T-26	Soviet Union	light_tank		T-26	45		memory
-ot26	OT-26 and OT-133 flame tanks	Soviet Union	light_tank		flame tank			memory
-t37	T-37A and T-38	Soviet Union	light_tank		T-37	7.62		memory
-bt7	BT-5 and BT-7	Soviet Union	light_tank		BT-7	45		memory
-t28	T-28	Soviet Union	medium_tank		T-28	76		memory
-t34	T-34	Soviet Union	medium_tank		T-34	76		memory
-kv	KV-1 and KV-2	Soviet Union	heavy_tank		KV-1	76		memory
-ba10	BA-6 and BA-10	Soviet Union	carrier		BA-10	45		memory
+m9130	Mosin-Nagant 1891/30	Soviet Union	rifle		rifles	7.62		ruwiki
+svt	SVT-40	Soviet Union	rifle		rifles	7.62		ruwiki
+ppd	PPD and PPSh-41	Soviet Union	rifle			7.62	counted as a rifle in the economy	ruwiki
+dp27	DP-27	Soviet Union	mg		light machine guns	7.62		ruwiki
+maxim	Maxim 1910/30	Soviet Union	mg		heavy machine guns	7.62		ruwiki
+rm38	RM-38	Soviet Union	mortar		50 mm mortars	50		ruwiki
+bm37	BM-37	Soviet Union	mortar		81 mm mortars	82		ruwiki
+hm38	HM-38	Soviet Union	mortar		120 mm mortars	120		ruwiki
+53k	45 mm gun 1937 (53-K)	Soviet Union	at_gun		45 mm anti-tank guns	45		ruwiki
+m1927	76 mm regimental gun 1927	Soviet Union	infantry_gun		76 mm regimental guns	76		ruwiki
+m0230	76 mm division guns 1902/30, F-22, USV	Soviet Union	field_gun		76 mm field guns	76		ruwiki
+m1909	76 mm mountain gun 1909 and 1938	Soviet Union	field_gun		75 mm mountain guns	76.2		ruwiki
+m30	122 mm howitzers 1910/30 and M-30	Soviet Union	field_gun		122 mm howitzers	122		ruwiki
+m10	152 mm howitzers 1909/30 and M-10	Soviet Union	heavy_howitzer		152 mm howitzers	152		ruwiki
+3k	76 mm anti-aircraft gun 1931	Soviet Union	flak_heavy		76 mm anti-aircraft guns	76		ruwiki
+61k	37 mm anti-aircraft gun 1939 (61-K)	Soviet Union	flak_light		37 mm anti-aircraft guns	37		ruwiki
+t26	T-26	Soviet Union	light_tank		T-26	45		ruwiki
+ot26	OT-26 and OT-133 flame tanks	Soviet Union	light_tank		flame tank			ruwiki
+t37	T-37A and T-38	Soviet Union	light_tank		T-37	7.62		ruwiki
+bt7	BT-5 and BT-7	Soviet Union	light_tank		BT-7	45		ruwiki
+t28	T-28	Soviet Union	medium_tank		T-28	76		ruwiki
+t34	T-34	Soviet Union	medium_tank		T-34	76		ruwiki
+kv	KV-1 and KV-2	Soviet Union	heavy_tank		KV-1	76		ruwiki
+ba10	BA-6 and BA-10	Soviet Union	carrier		BA-10	45		ruwiki
 mas36	MAS-36, Lebel and Berthier	France	rifle		rifles	7.5		memory
 fm2429	FM 24/29	France	mg		light machine guns	7.5		memory
 hotch	Hotchkiss 1914	France	mg		heavy machine guns	8		memory
@@ -104,15 +104,15 @@ cruiser_cs	Cruiser with 3.7-inch howitzer	United Kingdom	support_tank		cruiser t
 mat1	Infantry tank Mk I (Matilda I)	United Kingdom	light_tank		Matilda I	12.7		memory
 mat2	Infantry tank Mk II (Matilda II)	United Kingdom	heavy_tank		Matilda II	40		memory
 carrier	Universal and Bren carrier	United Kingdom	carrier		Bren carrier	7.7		memory
-svk_rifle	Puška vz. 24	Slovakia	rifle		rifles			memory
-svk_lmg	ZB vz. 26	Slovakia	mg		light machine guns			memory
-svk_hmg	Schwarzlose vz. 7/24	Slovakia	mg		heavy machine guns			memory
-svk_at	37 mm KPÚV vz. 37	Slovakia	at_gun		37 mm Skoda guns	37		memory
+svk_rifle	Puška vz. 24	Slovakia	rifle		rifles			enwiki
+svk_lmg	ZB vz. 26	Slovakia	mg		light machine guns			enwiki
+svk_hmg	Schwarzlose vz. 7/24	Slovakia	mg		heavy machine guns			enwiki
+svk_at	37 mm KPÚV vz. 37	Slovakia	at_gun		37 mm Skoda guns	37		enwiki
 svk_m15	75 mm horský kanon vz. 15	Slovakia	field_gun		75 mm mountain guns	75		memory
 svk_h100	100 mm houfnice vz. 14/19 and 16/19	Slovakia	field_gun		100 mm howitzers	100		memory
-svk_mor	81 mm mortar vz. 36	Slovakia	mortar		81 mm mortars	81		memory
-svk_35	LT vz. 35	Slovakia	medium_tank		LT vz. 35	37		memory
-svk_oa	OA vz. 30	Slovakia	carrier		OA vz. 30	7.92		memory
+svk_mor	81 mm mortar vz. 36	Slovakia	mortar		81 mm mortars	81		enwiki
+svk_35	LT vz. 35	Slovakia	medium_tank		LT vz. 35	37		enwiki
+svk_oa	OA vz. 30	Slovakia	carrier		OA vz. 30	7.92		enwiki
 svk_aa	20 mm anti-aircraft guns vz. 36	Slovakia	flak_light		20 mm anti-aircraft guns	20		memory
 ita_rifle	Carcano M91 and M38	Italy	rifle		rifles			memory
 ita_lmg	Breda 30	Italy	mg		light machine guns			memory
@@ -295,3 +295,15 @@ lit_75	75, 76 and 83.8 mm field guns	Lithuania	field_gun		75 mm field guns	75		m
 lit_105	105, 114 and 120 mm howitzers	Lithuania	field_gun		105 mm howitzers	105		memory
 lit_81	81 mm mortars	Lithuania	mortar		81 mm mortars	81		memory
 lit_v	Vickers light tanks	Lithuania	light_tank		light tank Mk VI	7.7		memory
+7tp	7TP	Poland	light_tank		7TP	37		enwiki
+pol_r35	Renault R35	Poland	light_tank		Renault R35	37	bought in France in 1939	enwiki
+pol_ft	Renault FT-17	Poland	light_tank		Renault FT 37 mm	37		enwiki
+r35	Renault R35	France	light_tank		Renault R35	37		enwiki
+fcm36	FCM 36	France	light_tank		FCM 36	37		enwiki
+ft17	Renault FT-17	France	light_tank		Renault FT 37 mm	37	with the gun or a machine gun	enwiki
+l13	105 mm L 1913 and L 1936	France	field_gun		105 mm guns	105		enwiki
+wz29	105 mm wz. 13 and wz. 29	Poland	field_gun		105 mm guns	105		enwiki
+wz78	120 mm wz. 78/09/31	Poland	field_gun		105 mm guns	120	counted as a 105 mm gun in the battle	niehorster
+train76	Guns of an armoured train	Soviet Union	field_gun		train guns	76		niehorster
+ger_train	Guns of an armoured train	Germany	field_gun		train guns	75		ours
+flak36	8.8 cm Flak 18 and 36	Germany	flak_heavy		88 mm anti-aircraft guns	88		enwiki

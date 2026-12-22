@@ -11,6 +11,46 @@ date	nation	what	kind	value	span	source	confidence	note
 1939-09-01	Poland	guns	field	4300		dewiki,enwiki	high	
 1939-09-01	Poland	tanks	field	880	750-880	dewiki,enwiki	high	210 tanks and 670 tankettes
 1939-09-01	Poland	aircraft	field	400	400-900	plwiki,dewiki	medium	400 with the army and the brigades; 800 to 900 with schools
+1939-09-01	Germany	men	Army Group North	630000		dap20255	high	
+1939-09-01	Germany	men	3rd Army	320000		dap20255	high	
+1939-09-01	Germany	men	4th Army	230000		dap20255	high	
+1939-09-01	Germany	men	Army Group South	886000		dap20255	high	
+1939-09-01	Germany	men	8th Army	180000		dap20255	high	
+1939-09-01	Germany	men	10th Army	300000		dap20255	high	
+1939-09-01	Germany	men	14th Army	210000		dap20255	high	
+1939-09-17	Soviet Union	men	3rd Army	121968		meltyukhov	high	
+1939-09-17	Soviet Union	guns	3rd Army	752		meltyukhov	high	Guns and mortars
+1939-09-17	Soviet Union	tanks	3rd Army	743		meltyukhov	high	
+1939-09-17	Soviet Union	men	11th Army	90000		meltyukhov	medium	Men and guns reckoned by the author
+1939-09-17	Soviet Union	guns	11th Army	520		meltyukhov	medium	Men and guns reckoned by the author
+1939-09-17	Soviet Union	tanks	11th Army	265		meltyukhov	high	
+1939-09-17	Soviet Union	men	Cavalry-Mechanised Group	65595		meltyukhov	high	
+1939-09-17	Soviet Union	guns	Cavalry-Mechanised Group	1234		meltyukhov	high	Guns and mortars
+1939-09-17	Soviet Union	tanks	Cavalry-Mechanised Group	834		meltyukhov	high	
+1939-09-17	Soviet Union	men	10th Army	42135		meltyukhov	high	
+1939-09-17	Soviet Union	guns	10th Army	330		meltyukhov	high	Guns and mortars
+1939-09-17	Soviet Union	tanks	10th Army	28		meltyukhov	high	
+1939-09-17	Soviet Union	men	4th Army	40365		meltyukhov	high	
+1939-09-17	Soviet Union	guns	4th Army	184		meltyukhov	high	Guns and mortars
+1939-09-17	Soviet Union	tanks	4th Army	508		meltyukhov	high	
+1939-09-17	Soviet Union	men	23rd Rifle Corps	18547		meltyukhov	high	
+1939-09-17	Soviet Union	guns	23rd Rifle Corps	147		meltyukhov	high	Guns and mortars
+1939-09-17	Soviet Union	tanks	23rd Rifle Corps	28		meltyukhov	high	
+1939-09-17	Soviet Union	men	Belorussian Front	378610		meltyukhov	high	
+1939-09-17	Soviet Union	guns	Belorussian Front	3167		meltyukhov	high	Guns and mortars
+1939-09-17	Soviet Union	tanks	Belorussian Front	2406		meltyukhov	high	
+1939-09-17	Soviet Union	men	5th Army	80844		meltyukhov	high	
+1939-09-17	Soviet Union	guns	5th Army	635		meltyukhov	high	Guns and mortars
+1939-09-17	Soviet Union	tanks	5th Army	522		meltyukhov	high	
+1939-09-17	Soviet Union	men	6th Army	80834		meltyukhov	high	
+1939-09-17	Soviet Union	guns	6th Army	630		meltyukhov	high	Guns and mortars
+1939-09-17	Soviet Union	tanks	6th Army	675		meltyukhov	high	
+1939-09-17	Soviet Union	men	12th Army	77300		meltyukhov	high	
+1939-09-17	Soviet Union	guns	12th Army	527		meltyukhov	high	Guns and mortars
+1939-09-17	Soviet Union	tanks	12th Army	1133		meltyukhov	high	
+1939-09-17	Soviet Union	men	Ukrainian Front	238978		meltyukhov	high	
+1939-09-17	Soviet Union	guns	Ukrainian Front	1792		meltyukhov	high	Guns and mortars
+1939-09-17	Soviet Union	tanks	Ukrainian Front	2330		meltyukhov	high	
 1939-10-06	Germany	dead	campaign	16343	10572-16343	dewiki,enwiki	high	First count 10,572. The day the fighting ended; all sums since 1 September
 1939-10-06	Germany	wounded	campaign	30300		enwiki	high	
 1939-10-06	Germany	missing	campaign	3500	3404-3500	dewiki,enwiki	high	

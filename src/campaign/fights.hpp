@@ -44,7 +44,7 @@ struct Fight {
     struct Count { int men = 0, tanks = 0, broken = 0, wrecked = 0, guns = 0, taken = 0; std::vector<int16_t> shells; };        // shells: with each company's column, -1 when it is gone
     std::vector<Count> counts;                      // of each share, as last booked
     int64_t contact = 0, firing = 0;                // company-minutes in touch with an enemy, and with weapons going: for measuring, not saved
-    int led = -1;                                   // the side a player commands: its staffs give no orders of their own, nor do those of divisions that come later
+    int led = -1;                                   // the country a player commands here: its staffs give no orders of their own, nor do those of divisions that come later
     int attacks = 0;                                // battalion-hours under orders to attack
 };
 
@@ -52,7 +52,7 @@ class Fights {
 public:
     Fights(map::World& world, const Layout& layout) : world_(world), layout_(layout), chart_(world) {}
     std::vector<Fight> list;                        // in order of id
-    void command(int id, int side, bool yes);       // Fight::led
+    void command(const campaign::Campaign& c, int id, uint8_t nation, bool yes);        // Fight::led: its divisions only, not its friends'
     void hour(campaign::Campaign& c);               // all battles stand at c.hour * 60
     // The same in two steps, for a program that draws meanwhile: begin() books and decides, at once; the fields are then made
     // by threads of their own, on copies; when ready(), or by waiting for it, finish() puts them in place. In between nobody

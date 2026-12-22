@@ -31,8 +31,8 @@ void Things::draw(app::View& v, const app::Game& g, const Moment& m, Figures& f)
         const auto who = hashOf(uint32_t(t.id), uint32_t(t.id >> 32), 7);
         // Side by side on their field they must not grow into one another.
         // Houses keep their size and stand upright, whatever the ground does.
-        const bool house = t.name.rfind("Barracks", 0) == 0 || t.name == "DrillSquare_1" || t.name == "RangeButt_1" || t.name == "WatchTower_1" || t.name == "Flagpole_1" || t.name == "Obstacles_1";
-        a.scale = (house ? 1.0f : std::min(drawnSize(d), 1.5f)) * std::clamp((kReach - d) / 1500, 0.0f, 1.0f) * m.people;
+        const bool square = t.name == "DrillSquare_1", house = t.name.rfind("Barracks", 0) == 0 || t.name.rfind("Range", 0) == 0 || t.name.rfind("AmmoShed", 0) == 0 || t.name == "WatchTower_1" || t.name == "Flagpole_1" || t.name == "Obstacles_1" || t.name == "TankWash_1" || t.name == "HorseRail_1" || t.name == "BicycleStand_1" || t.name == "CoalHeap_1" || t.name == "DungHeap_1";
+        a.scale = (house || square ? 1.0f : std::min(drawnSize(d), 1.5f)) * std::clamp((kReach - d) / 1500, 0.0f, 1.0f) * m.people;
         const float c = std::cos(t.yaw), s = std::sin(t.yaw);
         if (flies) {
             const float back = -std::sin(t.pitch) * std::cos(t.roll), right = std::sin(t.roll);

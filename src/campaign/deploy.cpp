@@ -551,6 +551,7 @@ void Division::begin(int minute) {
     } else if (p.kind == Post::Loading || p.kind == Post::Unloading) minute_ = std::min(minute, p.hour * 60), post_.kind = p.kind == Post::Loading ? Post::Rest : Post::Riding;
     if (p.kind == Post::Riding || p.kind == Post::Unloading || p.kind == Post::Gone) for (auto& q : now_) q.here = false;
     if (p.kind == Post::Garrison && !roll_.lodges.empty()) for (size_t i = 0; i < now_.size(); ++i) now_[i].here = roll_.lodges[size_t(roll_.companies[i].group)] >= 0;
+    if (p.kind == Post::Garrison && !roll_.lodges.empty()) routine(minute_);        // whoever is out already is met out there
 }
 
 // What happens in an hour of the theatre: from its state when the hour began to that at its end.

@@ -101,7 +101,7 @@ Glimpse glimpse(const Campaign& c, const Losses& losses, double x, double y, con
     }
     for (size_t i = 0; i < c.wings.size(); ++i) if (const Wing& w = c.wings[i]; w.planes > 0 && open(w.cell, w.nation)) o.flocks.push_back({int(i), w.cell, w.planes, w.ready, w.plane, w.nation, w.role, w.sortie});
     for (size_t i = 0; i < c.hqs.size(); ++i) if (const Hq& q = c.hqs[i]; open(q.cell, q.nation) && !c.nations[q.nation].fallen) o.staffs.push_back({int(i), q.cell, q.level, q.nation});
-    for (size_t i = 0; i < c.troops.size(); ++i) if (const Troop& t = c.troops[i]; t.with < 0 && t.men > 0 && t.guns > 0 && c.hour >= t.ready && c.troopTypes[size_t(t.type)].arm == TroopType::Artillery && open(t.cell, t.nation)) {
+    for (size_t i = 0; i < c.troops.size(); ++i) if (const Troop& t = c.troops[i]; t.with < 0 && t.men > 0 && t.guns > 0 && c.war(t.nation) && c.hour >= t.ready && c.troopTypes[size_t(t.type)].arm == TroopType::Artillery && open(t.cell, t.nation)) {
         int facing = 0;                                         // as the divisions of its corps
         for (auto& u : c.units) if (u.hq == t.hq && u.inField()) { facing = u.facing; break; }
         o.heavies.push_back({int(i), t.cell, t.guns, c.troopTypes[size_t(t.type)].calibre, facing, t.nation});

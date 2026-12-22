@@ -230,10 +230,10 @@ static void atWork(Cast& c, Maker& k, const std::string& service, const std::str
     }
     if (service == "stables") {                                 // each with his horse at the rail before the stable
         for (int i = 0; men > 1; ++i) {
-            const float x = float(i / 7) * 6, y = (float(i % 7) - 3) * 3.4f;
+            const float x = 2 + float(i / 7) * 6, y = (float(i % 7) - 3) * 3.4f;       // the rail runs across at 0
             Item h{Item::Transport, Horse, Horse};
             for (Spot& p : h.at) p = {x, y};
-            h.faces = kPi / 2 * (i / 7 ? -1.0f : 1.0f), k.add(h), put(body, 0, x + 0.2f, y - 0.85f, kPi / 2, "Groom");
+            h.faces = kPi, k.add(h), put(body, 0, x + 0.2f, y - 0.85f, kPi / 2, "Groom");
         }
         return;
     }

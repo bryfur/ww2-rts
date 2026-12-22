@@ -27,6 +27,7 @@ struct Support { std::string type; int kind = 0, count = 0; };                 /
 // Where a part of a division really stood on 1 September 1939 at 04:45: positions.tsv. Regiment and battalion count as company_layout.tsv does; 0: not said.
 struct Part { std::string unit, job; int regiment = 0, battalion = 0; double x = 0, y = 0, faceX = 1, faceY = 0, width = 3000; bool line = false; int cell = -1; };       // map metres; line: holds or attacks, else it waits; cell: where the war has the division then
 // Where a battalion, or a division's guns or engineers, live in peace: the garrison town of its regiment (positions_1936-01-01.tsv), or its division's. `place`: the how manieth barracks of that town.
+struct Piece { std::string model; double forward = 0, left = 0, turn = 0; };       // of a plan of data/map/barracks.tsv: metres from the middle of its square, the gate ahead; radians
 struct Quarter { std::string job; int number = 0; double x = 0, y = 0; int place = 0; };        // job as in Part; number: of its kind in the division; map metres
 // The fortified line a garrison holds, from one end to the other, in steps of half a kilometre, and its great works with guns. A frontier guard or a
 // fortress sector keeps thirty kilometres and more, though the war has it on one square.
@@ -37,6 +38,7 @@ struct Layout { std::map<std::string, Works> works;
     struct Ring { double x, y, reach; int stands, posts; };      // works round a place: old forts whose casemates still stand something, or a few new ones; posts: for a company
     std::map<uint8_t, std::shared_ptr<std::vector<Ring>>> rings;                 // [nation]
     std::map<std::string, std::vector<Quarter>> quarters;       // [division], for every one there is at the start, and for those whose barracks stand empty
+    std::map<std::string, std::vector<Piece>> plans;            // foot, horse, motor, range, ammunition
     std::vector<Row> rows; std::vector<Kind> kinds; std::vector<Support> services; std::vector<Part> parts;
     // For finding things: rows of a division type; a kind by its name; the kinds the battle knows.
     std::map<std::string, std::vector<int>> rowsOf;

@@ -1494,6 +1494,7 @@ void Field::begin(const sim::Battle& now, const sim::Battle* after, bool keep) {
         }
         if (t.cast->travel != Travel::Own && t.cast->travel != Travel::Rail) drop(std::max(0, t.men - int(c.men)), [](const Item& it) { return man(it.model); }, false, Fallen::Man);
         t.men = c.men;
+        if (quiet && !c.men) std::fill(t.out.begin(), t.out.end(), uint8_t(Track::Gone));      // indoors, with all they have
     }
 }
 }  // namespace units

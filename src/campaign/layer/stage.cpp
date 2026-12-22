@@ -246,7 +246,7 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
         map::unproject(t.x, t.y, lon, lat), printf("%02d:%02d %.4f:%.4f %s in flight, %.0f m up\n", tick / 60, tick % 60, lon, lat, t.name.c_str(), t.z);
     }
     if (tell && !g.loading && told != tick) for (const Stand& s : g.stands) {
-        for (size_t i = 0; i < s.now->companies.size(); i += s.fought ? 1000 : s.key == Stand::kLife ? 1 : 9) {
+        for (size_t i = 0; i < s.now->companies.size(); i += s.fought ? 1000 : s.key == Stand::kLife || *std::getenv("WW2_STANDS") == 'a' ? 1 : 9) {
             const sim::Company& m = s.now->companies[i];
             double lon, lat;
             double x = s.scene.x + m.x / 10.0, y = s.scene.y + m.y / 10.0;

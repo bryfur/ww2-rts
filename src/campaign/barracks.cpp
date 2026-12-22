@@ -31,7 +31,7 @@ Chart::Yard Chart::yard(double townX, double townY, int place) {
         for (int i = -4; i <= 4 && sum < enough; ++i) for (int j = -4; j <= 4; ++j) {
             const double px = x + c * i * 38 - s * j * 32, py = y + s * i * 38 + c * j * 32;
             const auto k = cover(px, py);
-            sum += (k == sim::Open ? 0 : k == sim::Water ? 40 : 8) + (road(px, py) ? 6 : 0) + std::fabs(height(px, py) - z) * 0.6;
+            sum += (k == sim::Open ? 0 : k == sim::Water ? 40 : 8) + (road(px, py) ? 30 : 0) + std::fabs(height(px, py) - z) * 0.6;
         }
         return sum;
     };
@@ -42,7 +42,10 @@ Chart::Yard Chart::yard(double townX, double townY, int place) {
         for (int k = -2; k <= 2; ++k) {
             const double x = townX + ux * r - uy * k * 110, y = townY + uy * r + ux * k * 110;
             for (const double turn : {0.0, 0.5}) {
-                const double facing = std::atan2(townY - y, townX - x) + turn, c = cost(x, y, facing, least) + r / 90 + std::abs(k) * 2;
+                const double facing = std::atan2(townY - y, townX - x) + turn, gate = cost(x, y, facing, least) + r / 90 + std::abs(k) * 2;
+                if (gate >= least) continue;
+                const Point g{x + std::cos(facing) * 125, y + std::sin(facing) * 125}, way = street(g.x, g.y, 400);
+                const double c = gate + std::min(400.0, std::hypot(way.x - g.x, way.y - g.y)) / 12;      // a road should pass its gate
                 if (c < least) least = c, best = {{x, y}, {std::cos(facing), std::sin(facing)}}, since = 0;
             }
         }
@@ -52,8 +55,8 @@ Chart::Yard Chart::yard(double townX, double townY, int place) {
     return yards_.emplace(key, best).first->second;
 }
 
-Point before(const Chart::Yard& y, int n) {                     // two rows, on the square's long sides
-    const double forward = 48 - (n / 2 % 4) * 34.0, left = (n % 2 ? -1 : 1) * (30.0 + n / 8 * 26);
+Point before(const Chart::Yard& y, int n) {                     // data/map/barracks.tsv keeps some room before each company's house free, and there are four
+    const double forward = n / 2 % 2 ? -42 : 38, left = (n % 2 ? -1 : 1) * (56.0 - n / 4 % 2 * 14);
     return {y.at.x + y.ahead.x * forward - y.ahead.y * left, y.at.y + y.ahead.y * forward + y.ahead.x * left};
 }
 

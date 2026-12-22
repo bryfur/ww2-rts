@@ -1,5 +1,6 @@
 // The shapes of trees, hedges, walls and buildings, made in code. x runs along the street, y away from it, z is up; metres.
 #pragma once
+#include "map/parts.hpp"
 #include "map/world.hpp"
 #include "view.hpp"
 #include <functional>
@@ -14,7 +15,7 @@ struct ShapeRange { uint32_t first, count; };
 void makeShapes(std::vector<ShapeVertex>& out, ShapeRange (&range)[map::kThingKinds][2]);
 // One bridge, already turned its way: x east, y north, z up from the deck, around the middle of the deck.
 void makeBridge(const map::Bridge& b, std::vector<ShapeVertex>& out, float down = 1);     // down: of a blown one, how far its spans have fallen, 0 to 1
-// A works with its halls, stacks and smoke around (0, 0); `ground` gives the height at a place, metres from the middle of the works.
-void makeWork(const map::Work& w, const std::function<float(float, float)>& ground, std::vector<ShapeVertex>& out);
+// A works with its halls, stacks and smoke around (0, 0).
+void makeWork(const std::vector<map::Part>& parts, std::vector<ShapeVertex>& out);        // from map::parts()
 // The sheds, tower and huts of an airfield, along its northern edge.
 void makeAirfield(const map::Base& f, const std::function<float(float, float)>& ground, std::vector<ShapeVertex>& out);

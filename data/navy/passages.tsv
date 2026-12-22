@@ -1,5 +1,6 @@
 # Narrow ways between two seas that the grid of 4 km (src/navy/water.*) does not see, and shoals. lon lat pairs lead through; out/lanes makes the exact way of them on the map's water (lanes.tsv).
 # owners: who may close it to his enemies. length, draught: the largest ship, metres. knots: speed allowed. hours: locks and pilots.
+# kind watched: water under the eyes of its owners; their enemies go round it by `radius` km if there is another way.
 # kind shoal: everybody with more draught keeps `radius` km away from the points. The Sound at Drogden and Flint: 7 to 8 m, so large ships take the Great Belt.
 kind	name	owners	points	length	draught	knots	hours	radius	source
 way	Kiel Canal	Germany	9.142 53.888;9.30 54.02;9.57 54.21;9.70 54.29;10.00 54.35;10.165 54.372	235	9.5	8	2		general histories: 98.6 km, built for ships of 9.5 m draught by 1914; hours at the locks ours
@@ -9,3 +10,4 @@ way	Dardanelles	Turkey	26.72 40.43;26.39 40.14;26.17 40.02	400	20	12	1		as the B
 way	Corinth Canal	Greece	22.945 37.955;23.015 37.910	120	7.0	6	2		general histories: 6.3 km long, 21 m wide at the bottom
 way	Kerch Strait	Soviet Union	36.70 45.46;36.57 45.30;36.52 45.02	150	5.5	10	0		general histories; depth of the dredged channel ours
 shoal	The Sound off Copenhagen		12.71 55.54;12.78 55.60		7.6			7	general histories
+watched	Strait of Dover	United Kingdom,France	1.45 51.02					26	Dönitz's war log: ocean boats went round Scotland in September 1939 by order of the Naval War Staff; three that tried the strait in October were lost there

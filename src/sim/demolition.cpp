@@ -29,6 +29,7 @@ int Battle::charge(size_t bridge, Side by, int company) {
     if (who < 0) return -1;
     const auto [x, y] = bank(bridges[bridge], companies[size_t(who)]);
     tell(who, Order::Move, int32_t(x), int32_t(y), 5);
+    companies[size_t(who)].bridge = bridges[bridge].id;
     return who;
 }
 int Battle::sappers(const Bridge& b, Side by, int company) const {
@@ -172,9 +173,9 @@ void Battle::demolitions() {
             lay(i, k);
         }
     }
-    // Those the player has sent, each at the bridge he was sent to.
-    for (size_t i = 0; i < companies.size(); ++i) if (const Company& c = companies[i]; c.held && effective(c) && types[c.type].branch == Branch::Engineer && c.path.empty())
-        for (size_t k = 0; k < bridges.size(); ++k) if (std::abs(off(c, float(bridges[k].x), float(bridges[k].y)) - kStand - float(bridges[k].length) / 2) < 100) { lay(int(i), k); break; }
+    // Those the player has sent, each at the bridge he was sent to and at no other, though one may stand near by.
+    for (size_t i = 0; i < companies.size(); ++i) if (const Company& c = companies[i]; c.held && c.bridge && effective(c) && types[c.type].branch == Branch::Engineer && c.path.empty() && c.told.at < 0)
+        for (size_t k = 0; k < bridges.size(); ++k) if (bridges[k].id == c.bridge) { lay(int(i), k); break; }
     // Fire. Not while our own are on it; and as long as some are still to come over, not before he is upon it.
     for (size_t k = 0; k < bridges.size(); ++k) {
         const Bridge& b = bridges[k];

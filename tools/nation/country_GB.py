@@ -63,10 +63,10 @@ def later(what, first): return [0 if m < first else v for m, v in zip(M, c.month
 kt = [round((f * 16 + a * 20 + (med or 25) * 55 + (mo or 40) * 4.5) / 1000 * 1.33 + (b or 1700) * .907 / 1000 * 1.0, 1) for f, a, med, mo, b in zip(q('shells_field'), q('shells_anti_aircraft_heavy'), later('shells_medium', '1940-01'), later('mortar_bombs', '1940-01'), later('aircraft_bombs', '1940-01'))]
 
 own = {
-'stock.coal': (19305, OURS, 'accounts_more.tsv: with users and dealers'), 'stock.ore': (1460, 'HANCOCK', '2.4 million long tons, at 60 per cent of iron'), 'stock.steel': (1016 * .75, 'HANCOCK', '1.0 million long tons of ingots, 3 September 1939'),
+'stock.coal': (14783, DIG, 'The first count, at the end of 1939: with users and dealers, without the households'), 'stock.ore': (1460, 'HANCOCK', '2.4 million long tons, at 60 per cent of iron'), 'stock.steel': (1016 * .75, 'HANCOCK', '1.0 million long tons of ingots, 3 September 1939'),
 'stock.copper': (80, OURS, 'A quarter of a year; the law of 1937 let the Board of Trade lay in stores'), 'stock.aluminium': (15, OURS, ''), 'stock.rubber': (71.1, OURS, 'accounts_more.tsv: between two ends of a year (ABS84)'), 'stock.explosive': (30, OURS, ''),
 'stock.avgas': (600, OURS, 'Of 6.8 Mt of oil in all (HANCOCK); how it divides is ours, here and in the next three'), 'stock.petrol': (1800, OURS, ''), 'stock.diesel': (900, OURS, ''), 'stock.fueloil': (3200, 'BROWN_RN', 'Half of it abroad'),
-'stock.grain': (6500, OURS, 'Wheat in the ports and mills 1.43 Mt (HANCOCK), and the harvest just brought in'),
+'stock.grain': (8000, OURS, 'Wheat in the ports and mills 1.43 Mt (HANCOCK) and the harvest just brought in, 6.4 of all grain'),
 'shells.small': (45, OURS, 'Shells in store: not found'), 'shells.light': (60, OURS, ''), 'shells.heavy': (70, OURS, 'Much of it left from 1918'), 'shells.armour': (6, OURS, ''), 'shells.flak': (35, OURS, ''), 'shells.bombs': (55, OURS, ''),
 'capacity.mines': (19900, DIG, '231.3 million long tons in 1939'), 'capacity.oremines': (365, ABS, '14.5 million long tons of ore in 1939, at some 30 per cent'), 'capacity.steelworks': (1180, DIG, '259 thousand long tons a week in September 1939, and a little more'),
 'capacity.synthetic': (12, 'PAYTON', 'Billingham'), 'capacity.refinery': (38, 'PAYTON', 'Benzole and home crude: 0.55 to 0.67 Mt a year with Billingham. Crude from abroad comes in as products, by the routes'), 'capacity.buna': (.01, OURS, 'None'),
@@ -93,7 +93,7 @@ c.extra([
 ('exchange', 5065, 'MRM', 'FINPOL', 'high', '503 million pounds of gold and dollars on 31 August 1939'), ('exchange_kept', 600, 'MRM', OURS, L, '70 million pounds were left in spring 1941'), ('idle', 1200, 'thousand', ABS, 'high', 'August 1939'),
 ('export_free', 200, '', OURS, 'medium', 'Thousandths of the exports that bring dollars, Canadian ones among them'), ('export_dumped', 400, '', OURS, L, 'Whisky and cloth to America below cost, in the export drive of 1940'),
 ('abroad_metals', 50, 'MRM', OURS, L, ''), ('abroad_food', 260, 'MRM', OURS, L, 'Meat, butter, sugar, tea, fruit; grain by its route'), ('abroad_fibres', 170, 'MRM', OURS, L, 'Cotton, wool, timber'), ('abroad_rest', 90, 'MRM', OURS, L, 'All together some 740 a month: 885.5 million pounds in 1939 (ABS84)'),
-('abroad_grows', 0, '', OURS, L, ''), ('free_metals', 400, '', OURS, L, ''), ('free_food', 200, '', OURS, L, ''), ('free_fibres', 300, '', OURS, L, ''), ('free_rest', 350, '', OURS, L, ''), ('swap_dearer', 1150, '', OURS, L, 'From the sterling area in place of America, dearer or farther'),
+('abroad_grows', 0, '', OURS, L, ''), ('free_metals', 400, '', OURS, L, ''), ('free_food', 340, '', OURS, L, 'Chosen so that the gold goes as it went: a thousand million Reichsmark left in December 1940'), ('free_fibres', 300, '', OURS, L, ''), ('free_rest', 350, '', OURS, L, ''), ('swap_dearer', 1150, '', OURS, L, 'From the sterling area in place of America, dearer or farther'),
 *[(f'swap_{k}', v, '', OURS, L, '') for k, v in (('food', 700), ('fibres', 400), ('ore', 500), ('oil', 350), ('metals', 400), ('rubber', 900), ('rest', 300))],
 ])
 c.names('How the books of the United Kingdom are written. rate: pounds for a Reichsmark, 4.03 dollars and 40 cents.', land='the United Kingdom', people='British men and women', books='the United Kingdom', money='pounds', bank='The Bank of England', boats='Submarines', builders='Builders', rate=0.0993)
@@ -139,7 +139,7 @@ first = {'steel.ammo': 90, 'steel.guns': 20, 'steel.tanks': 20, 'steel.trucks': 
 c.choices(dials, made, M, first, [(f'{m}-01', k, v, '', OURS, '') for m, k, v in (('1940-06', 'callup.army', 90000), ('1940-06', 'callup.air', 28000), ('1941-02', 'callup.army', 45000), ('1941-06', 'youngest', 1922), ('1940-06', 'oldest', 1903), ('1940-07', 'shells.bombs', 200), ('1941-01', 'shells.bombs', 330), ('1941-01', 'shells.flak', 170))])
 c.events([('1940-05-10', 'need.home.dead', 300, '', OURS, ''), ('1940-05-10', 'need.home.hurt', 500, '', OURS, '')])
 h = [('steel', '1939-09', '1939-12', 1125 * LT, 'kt', DIG), ('steel', '1940-01', '1940-12', 12975 / 12 * LT, 'kt', DIG), ('steel', '1941-01', '1941-12', 12312 / 12 * LT, 'kt', DIG), ('made.coal', '1940-01', '1940-12', 224299 / 12 * LT, 'kt', DIG), ('made.coal', '1941-01', '1941-12', 206344 / 12 * LT, 'kt', DIG),
-    ('stock.grain', '1939-12', '1939-12', 6900, 'kt', OURS), ('exchange', '1940-12', '1940-12', 1000, 'MRM', 'FINPOL'), ('exchange', '1941-03', '1941-03', 705, 'MRM', 'FINPOL'), ('service.army', '1939-12', '1939-12', 1.128, 'million', DIG)]
+    ('stock.grain', '1939-12', '1939-12', 5600, 'kt', OURS), ('exchange', '1940-12', '1940-12', 1000, 'MRM', 'FINPOL'), ('exchange', '1941-03', '1941-03', 705, 'MRM', 'FINPOL'), ('service.army', '1939-12', '1939-12', 1.128, 'million', DIG)]
 for i, m in enumerate(M):
     h += [('ammo', m, m, kt[i], 'kt', DIG, 'By our weights of a round'), ('tanks', m, m, tanks[i], 'pieces', DIG), ('aircraft', m, m, planes[i], 'pieces', 'POSTAN')]
 c.history(h, 'What history made, a month.')

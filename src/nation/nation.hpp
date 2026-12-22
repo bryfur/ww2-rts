@@ -141,6 +141,7 @@ struct Names {
 };
 struct Data {
     Names names;
+    std::string folder;                         // where its files lie
     bool buys = false;                          // it goes on buying abroad when there is war: whoever rules the sea, and whoever stays out
     std::shared_ptr<const Data> war;            // of a start in peace: the same with the figures that hold once war has come
     int begins = 0;                             // the day the files describe
@@ -540,6 +541,9 @@ std::vector<const Fact*> record(const Data& d, int month);      // what was done
 // The closing reckoning, for the end of the war: what was done in all, as history has it, and what this economy took. Lines that begin
 // with '#' are headings. others: what was done by others than Germany.
 // Before the war it is the record of these years, to the day on which history's war began.
+// "HERBERT p. 194; YAHAD" with the titles in the places of the keys, out of the sources.tsv of a country's folder and of data/nation.
+std::string titles(const std::string& keys, const std::string& country, const std::string& common);
+std::string cited(const Data& d, const Fact& f);                // " [its source]", as the reader of a page gets it
 std::vector<std::string> reckoning(const Economy& e, bool others);
 std::vector<const Fact*> recordOf(const Data& d, int year);     // what was done in a year, by whomever
 // A year of the economy in figures, beside the year before and the same one as history had it. -1: not known.

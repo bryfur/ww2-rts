@@ -4,6 +4,7 @@
 #pragma once
 #include "physics/mark.hpp"
 #include "sim/sim.hpp"
+#include <string>
 #include <vector>
 
 namespace sound {
@@ -27,6 +28,7 @@ struct Shot {
     bool kill = false;                                          // puts a vehicle out of action: set by whoever draws the battle
 };
 Arm armOf(const sim::Weapon& w, sim::Side side, const char* vehicle);       // vehicle: its name, or null for men on foot
+Arm armOf(const sim::Weapon& weapon, const std::string& country, const char* vehicle);
 bool small(Arm a);                                              // bullets, not shells
 
 // Faster than real time only some of the shots are played and drawn: those with a chance below this. Sixty times as fast
@@ -34,5 +36,5 @@ bool small(Arm a);                                              // bullets, not 
 float share(double times);
 
 // Adds the shots of one company in the time from `before` to `now`, a beat, a minute or several, in no particular order.
-void fire(const sim::Battle& before, const sim::Battle& now, int company, std::vector<Shot>& out);
+void fire(const sim::Battle& before, const sim::Battle& now, int company, std::vector<Shot>& out, const std::string& country = {});       // country: whose company it is; else by its side, as at Mokra
 }  // namespace sound

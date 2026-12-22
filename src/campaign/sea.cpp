@@ -119,8 +119,16 @@ void Campaign::broadside() {                                    // the hour that
         }
     });
     for (auto& n : sea.news) {
-        auto& e = say(Event::Sea, n.nation, ground->cellAt(n.at.x, n.at.y), n.weight, n.text, n.secret);
-        e.other = n.other, e.minute = int8_t(n.second / 60), e.squadron = n.squadron;
+        // What is small is known to the two it concerns and their friends; what is large, to everybody who reads a newspaper.
+        const bool small = n.weight < 2;
+        {
+            auto& e = say(Event::Sea, n.nation, ground->cellAt(n.at.x, n.at.y), n.weight, n.text, n.secret || small);
+            e.other = n.other, e.minute = int8_t(n.second / 60), e.squadron = n.squadron;
+        }
+        if (small && !n.secret && n.other && n.other != n.nation && !friends(n.nation, n.other)) {
+            auto& e = say(Event::Sea, n.other, ground->cellAt(n.at.x, n.at.y), n.weight, n.text, true);
+            e.other = n.nation, e.minute = int8_t(n.second / 60), e.squadron = -1;
+        }
     }
     sea.news.clear();
 }

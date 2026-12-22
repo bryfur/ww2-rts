@@ -54,6 +54,8 @@ Also in `data/map/`: `borders_1939.tsv` (the border by Hyrsylä), `bridges_1939.
 | `sites(box)` | Churches, mosques, synagogues, mills, castles; villages and towns with their people in 1939 |
 | `height(x, y)`, `cover(x, y)` | The stored ground at a point |
 | `look(x, y)` | Building style, field layout, hedges, conifers |
+| `changes(level, x, y)` | A number for each tile (8 km squares for finer ones) that goes up when something in it changes: an owner, a road opened, bunkers or works begun. The picture makes that tile anew, whole. Whoever adds something of the kind calls `renew(box)` after the change. For the picture alone: no battle may read it, nor `day()` |
+| `yards(work)`, `dry(x, y)` | Where the yards of a works lie: at the table's place, or turned, mirrored or moved up to 1.8 km until no part stands in water. `parts(work, yards, ground)` lists the parts; `makeWork()` draws the plain shapes from the same list |
 | `setDay(day)`, `built(fort)`, `stands(line.opened)` | Before the war: motorways, bunkers and great works only as far as they stood on that day (`built` in `forts.tsv` and `works.tsv`, the dates of OpenHistoricalMap for motorways) |
 | `forts` | The fortifications |
 | `depth(x, y)`, `floats(x, y, draught)`, `berths` | How deep the water is, whether a ship floats there, and where she may lie: harbours as deep as their berths need, the sea from GEBCO, rivers by a rule from their width |
@@ -154,7 +156,8 @@ know better, `keep_woods.tsv` holds the program off (now: Mokra).
 ## Build it
 
 On the build host. About 135 GB of downloads, of which 42 GB (OpenStreetMap) can go once `osm` has run. Each step continues where it stopped.
-`N` below is `~/ww2-data/network`, `S` is `~/ww2-data/src`, `O` is `~/ww2-data/out`; prefix each line but the first with `tools/dev/run`.
+`N` below is `~/ww2-data/network`, `S` is `~/ww2-data/src`, `O` is the folder of the new set; prefix each line but the first with `tools/dev/run`.
+The folder `~/ww2-data/out` on fpga holds only small files of the first set of 21 December: its `europe.map` and `europe.net` were deleted on 22 December. Name your set by `WW2_DATA`.
 
     tools/map/fetch.py S                                          # plain python, no container
     tools/map/hilda.sh S/history

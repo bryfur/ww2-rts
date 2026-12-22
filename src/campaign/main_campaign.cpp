@@ -221,7 +221,7 @@ int main(int argc, char** argv) {
         const std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
         sim::Battle b;
         scenario::Scene at;
-        if (!battlefield::ground(world, sim::Battle::sceneOf(bytes), b, at) || !b.load(bytes)) return fprintf(stderr, "%s: not a battle\n", single.c_str()), 1;
+        if (!battlefield::ground(world, sim::Battle::sceneOf(bytes), b, at, calendar::dayOf(1939, 9, 1)) || !b.load(bytes)) return fprintf(stderr, "%s: not a battle\n", single.c_str()), 1;
         size_t told = b.events.size();
         for (int h = 0; h <= hours; ++h) {
             int men[2] = {}, there[2] = {}, contact = b.inContact(), fired = 0;

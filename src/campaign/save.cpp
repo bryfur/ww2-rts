@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', 'u'};
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', 'v'};
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -45,9 +45,25 @@ struct Reader {
 };
 }  // namespace
 
+uint64_t Campaign::books() const {
+    uint64_t h = 1469598103934665603ull;
+    auto put = [&](const std::string& s) { for (char k : s) h = (h ^ uint8_t(k)) * 1099511628211ull; h = (h ^ 255) * 1099511628211ull; };
+    for (auto& t : types) put(t.id);
+    for (auto& t : troopTypes) put(t.id);
+    for (auto& q : changes) put(q.id), h = (h ^ uint64_t(q.what)) * 1099511628211ull;
+    for (auto& u : later) put(u.id);
+    for (auto& q : growth) put(q.unit.id);
+    return h;
+}
+
 template <class A> void Campaign::visit(A& a) {
     auto all = [&](auto&... v) { (a.number(v), ...); };
     all(hour, start, version, seed, player, pactHour, sectors, companies);
+    // Divisions, changes and later arrivals are kept by their place in the data files: with other files the same place is something else.
+    const uint64_t files = books();
+    uint64_t were = files;
+    a.number(were);
+    if (were != files) a.ok = false;
     a.list(nations, [&](Nation& n) { a.text(n.name), all(n.skill, n.planHours, n.boldness, n.replace, n.foes, n.friends, n.opens, n.warSince, n.dead, n.prisoners, n.interned, n.scattered, n.tanksLost, n.planesLost, n.start, n.rear, n.rearLeft, n.fallen); });
     auto country = [&](Country& home) {
         std::vector<uint8_t> bytes;
@@ -223,6 +239,7 @@ bool Campaign::load(const std::vector<uint8_t>& b) {
     for (auto& f : c.fear_) f.clear();                          // forget what was worked out for the other state
     for (auto& f : c.dread_) f.clear();
     for (auto& s : c.seen_) s.clear();
+    for (auto& t : c.threat_) t.clear();
     *this = std::move(c);
     rights(), rebuild(), believe();
     return true;

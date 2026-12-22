@@ -271,7 +271,8 @@ void Campaign::air() {
         }
         // Losses to flak and accidents, more where enemy fighters are: from Germany's 285 of 1,900 in five weeks, of which two thirds flew
         // on a usual day. Several times as many come home with holes or worn engines and stand in the hangar.
-        const float rate = 0.002f + 0.012f * theirs / (mine + theirs + 30) * 100 / float(std::max<int>(30, w.quality));
+        // In a war by companies the battle itself counts whom the guns at the front bring down, shotDown(): half of the two in a thousand is theirs. Ours.
+        const float rate = (companies && w.sortie == Sortie::Support ? 0.001f : 0.002f) + 0.012f * theirs / (mine + theirs + 30) * 100 / float(std::max<int>(30, w.quality));
         const int lost = std::min<int>(w.ready, draw(float(w.ready) * rate, int(i), 21)), hurt = std::min<int>(w.ready - lost, draw(float(w.ready) * (rate * 5 + 0.05f), int(i), 26));
         w.today.flown += w.ready, w.today.lost += lost, w.today.hurt += hurt;
         w.planes = int16_t(w.planes - lost), w.ready = int16_t(w.ready - lost - hurt), nations[w.nation].planesLost += lost;
@@ -312,6 +313,16 @@ void Campaign::air() {
         w.today.lost += lost, w.today.hurt += hurt;
         w.planes = int16_t(w.planes - lost), w.ready = int16_t(w.ready - lost - hurt), nations[w.nation].planesLost += lost;
         say(Event::Arrives, w.nation, u.cell, 0, w.name + " flies supplies to " + u.name, true).unit = to;
+    }
+}
+
+void Campaign::shotDown(const std::vector<int>& zones, int s, int planes) {
+    // One after another from the largest of the groups that flew there: a flight of nine is one group's.
+    for (; planes > 0; --planes) {
+        Wing* best = nullptr;
+        for (Wing& w : wings) if (w.sortie == Sortie::Support && w.planes > 0 && side(w.nation) == s && std::find(zones.begin(), zones.end(), w.zone) != zones.end() && (!best || w.planes > best->planes)) best = &w;
+        if (!best) return;                                      // it has gone elsewhere since
+        --best->planes, best->ready = std::min(best->ready, best->planes), ++best->today.lost, ++nations[best->nation].planesLost;
     }
 }
 }  // namespace campaign

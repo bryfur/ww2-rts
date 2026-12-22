@@ -1,6 +1,6 @@
 # The United Kingdom on 1 September 1939. Written by tools/nation/country_GB.py; keys as in data/nation/start.tsv. source: a key of ../sources.tsv; ours; borrowed: Germany's figure.
 key	value	unit	source	confidence	note
-stock.coal	19305	kt	ours	low	accounts_more.tsv: with users and dealers
+stock.coal	14783	kt	DIGEST	medium	The first count, at the end of 1939: with users and dealers, without the households
 stock.ore	1460	kt	HANCOCK	medium	2.4 million long tons, at 60 per cent of iron
 stock.steel	762	kt	HANCOCK	medium	1.0 million long tons of ingots, 3 September 1939
 stock.copper	80	kt	ours	low	A quarter of a year; the law of 1937 let the Board of Trade lay in stores
@@ -11,7 +11,7 @@ stock.avgas	600	kt	ours	low	Of 6.8 Mt of oil in all (HANCOCK); how it divides is
 stock.petrol	1800	kt	ours	low	
 stock.diesel	900	kt	ours	low	
 stock.fueloil	3200	kt	BROWN_RN	medium	Half of it abroad
-stock.grain	6500	kt	ours	low	Wheat in the ports and mills 1.43 Mt (HANCOCK), and the harvest just brought in
+stock.grain	8000	kt	ours	low	Wheat in the ports and mills 1.43 Mt (HANCOCK) and the harvest just brought in, 6.4 of all grain
 shells.small	45	kt	ours	low	Shells in store: not found
 shells.light	60	kt	ours	low	
 shells.heavy	70	kt	ours	low	Much of it left from 1918
@@ -195,7 +195,7 @@ abroad_fibres	170	MRM	ours	low	Cotton, wool, timber
 abroad_rest	90	MRM	ours	low	All together some 740 a month: 885.5 million pounds in 1939 (ABS84)
 abroad_grows	0		ours	low	
 free_metals	400		ours	low	
-free_food	200		ours	low	
+free_food	340		ours	low	Chosen so that the gold goes as it went: a thousand million Reichsmark left in December 1940
 free_fibres	300		ours	low	
 free_rest	350		ours	low	
 swap_dearer	1150		ours	low	From the sterling area in place of America, dearer or farther

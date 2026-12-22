@@ -1,4 +1,4 @@
-# The war as Britain: its own books, its own words, and nothing of Germany's. For ww2 --front --play with WW2_SAVES naming an empty folder.
+# The war as Britain: its own books, its own words, and nothing of Germany's. He signs the paper of war, and looks at his books a month later. For ww2 --front --play with WW2_SAVES naming an empty folder.
 wait 1
 click @menu:New_war
 click @choose:GB
@@ -8,29 +8,20 @@ wait 1
 try @read:away
 wait 0.3
 try @tonight:away
-key 4
+wait 0.3
+key 2
 key space
 until 6:30
 wait 0.5
 click @answer:1
 click @decide:yes
+key 4
 key space
 until 60:00
 expect war held: We declare war on Germany
-# What comes of Poland stops the clock as well.
-key Return
+key 4
 key space
-until 750:00
-key Return
-key space
-until 750:00
-key Return
-key space
-until 750:00
-key Return
-key space
-until 750:00
-key Return
+until 760:00
 wait 0.3
 key e
 wait 0.8
@@ -42,8 +33,7 @@ shot britain2
 key Escape
 wait 0.3
 key Escape
-wait 0.5
-shot britain4
+wait 0.3
 click @menu:Save
 expect saved war
 wait 0.3

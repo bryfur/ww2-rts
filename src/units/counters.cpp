@@ -1,3 +1,4 @@
+#include "app/cloth.hpp"
 #include "counters.hpp"
 #include <cstring>
 #include "units_counter_vert.h"
@@ -6,7 +7,6 @@
 namespace units {
 namespace {
 constexpr float kWide = 1.42f;                                  // a counter's width by its height
-const uint32_t kFieldGrey = 0xff4b5548u, kPolishRed = 0xff2d24b8u, kSovietRed = 0xff22278cu;      // 0xAABBGGRR
 float ramp(float a, float b, float x) { x = std::clamp((x - a) / (b - a), 0.0f, 1.0f); return x * x * (3 - 2 * x); }
 uint32_t signOf(sim::Branch b) {
     using sim::Branch;
@@ -79,7 +79,7 @@ void Counters::gather(app::View& v, const app::Game& g, const Stage& stage) {
     auto stateOf = [&](int i) -> uint32_t {
         switch ((m.f < 1 ? a : b).companies[size_t(i)].state) { case sim::State::Stalled: return 1; case sim::State::Withdrawing: return 2; case sim::State::Routed: return 3; default: return 0; }
     };
-    auto colour = [&](int i) { const Nation n = field.tracks[size_t(i)].cast->nation; return g.shade(n == German ? kFieldGrey : n == Polish ? kPolishRed : kSovietRed); };
+    auto colour = [&](int i) { return g.shade(app::clothOf(field.tracks[size_t(i)].cast->country)); };
 
     std::vector<Node> groups;                                   // battalions first, then clusters of them
     for (size_t n = 0; n < b.battalions.size(); ++n) {

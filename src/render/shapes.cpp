@@ -332,71 +332,52 @@ void makeBridge(const Bridge& br, std::vector<ShapeVertex>& out, float down) {
     for (size_t i = first; i < out.size(); ++i) for (Vec3* q : {&out[i].p, &out[i].n}) *q = {q->x * c - q->y * s, q->x * s + q->y * c, q->z};
 }
 
-void makeWork(const Work& w, const std::function<float(float, float)>& ground, std::vector<ShapeVertex>& out) {
+// Plain shapes for the parts of a works, where src/map/parts.cpp puts them.
+void makeWork(const std::vector<Part>& parts, std::vector<ShapeVertex>& out) {
     Builder b{out};
-    const uint32_t seed = mix32(int32_t(w.x), int32_t(w.y), 95);
-    int turn = 0;
-    auto dice = [&] { return unit32(mix32(int32_t(seed), turn++, 96)); };
-    // Puts what `make` builds around (0, 0, 0) on the ground at (x, y).
-    float ox = 0, oy = 0;                                       // the greatest works are several such yards side by side
-    auto place = [&](float x, float y, auto&& make) {
+    for (size_t i = 0; i < parts.size(); ++i) {
+        const Part& p = parts[i];
         const size_t from = out.size();
-        make();
-        x += ox, y += oy;
-        const float z = ground(x, y);
-        for (size_t i = from; i < out.size(); ++i) out[i].p.x += x, out[i].p.y += y, out[i].p.z += z;
-    };
-    const float live = float(w.output) / 100;
-    const bool ruin = w.damage >= 40;
-    auto stack = [&](float x, float y, float h, float r, float dark) { place(x, y, [&] { const float top = ruin && dice() < float(w.damage) / 130 ? h * 0.35f : h; b.drum(0, 0, r, r * 0.62f, -2, top, 8, Dark, false); if (top == h && dice() < live) b.smoke(0, 0, h + 1, r * 1.5f + 2, dark); }); };
-    auto hall = [&](float x, float y, float l, float d, float h) { place(x, y, [&] {
-        if (dice() < float(w.damage) / 110) { b.box(-l / 2, -d / 2, l / 2, d / 2, -2, h * (0.25f + 0.3f * dice()), Dark, false); for (int i = 0; i < 6; ++i) { const float u = (dice() - 0.5f) * l, v = (dice() - 0.5f) * d; b.beam({u, v, 0}, {u + 8 * (dice() - 0.5f), v + 8 * (dice() - 0.5f), h * dice()}, 0.4f, 0.5f, Steel); } return; }
-        b.box(-l / 2, -d / 2, l / 2, d / 2, -2, h, Wall1, false);
-        const int n = std::max(2, int(l / 11));
-        for (int i = 0; i < n; ++i) {                           // saw-tooth roofs, lit from the north
-            const float x0 = -l / 2 + l * float(i) / float(n), x1 = x0 + l / float(n);
-            b.face({{x0, -d / 2, h}, {x0, d / 2, h}, {x0, d / 2, h + 3.4f}, {x0, -d / 2, h + 3.4f}}, Wall1, {x0 + 3, 0, h - 2});
-            b.face({{x0, -d / 2, h + 3.4f}, {x0, d / 2, h + 3.4f}, {x1, d / 2, h}, {x1, -d / 2, h}}, Roof, {x0 + 3, 0, h - 2}, false);
-            for (float y : {-d / 2, d / 2}) b.face({{x0, y, h}, {x1, y, h}, {x0, y, h + 3.4f}}, Blank, {x0 + 3, 0, h});
+        const float l = p.along, d = p.across, h = p.high, r = l / 2;
+        const bool gone = p.state != PartState::Whole;
+        auto dice = [&, k = 0]() mutable { return unit32(mix32(int32_t(p.variant) * 256 + k++, int32_t(i), 96)); };
+        switch (p.kind) {
+        case PartKind::BlastFurnace:                            // with its stoves
+            b.drum(0, 0, 6.5f, 5, -2, 16, 9, Dark, false);
+            if (!gone) b.drum(0, 0, 5, 3, 16, 31, 9, Steel, true), b.beam({-22, 0, 0}, {-2, 0, 33}, 3, 2, Steel), b.beam({0, 0, 34}, {14, 0, 26}, 2, 2, Steel);
+            for (int k = 0; k < 3; ++k) b.drum(14 + 7 * float(k), 12, 3, 3, -2, gone && dice() < 0.6f ? 9.0f : 25.0f, 8, Steel, true);
+            break;
+        case PartKind::Stack: b.drum(0, 0, r, r * 0.62f, -2, gone ? h * 0.35f : h, 8, Dark, false); break;
+        case PartKind::Smoke: b.smoke(0, 0, 0, p.sx, p.sy); break;
+        case PartKind::Tank: b.drum(0, 0, r, r, -1, gone ? h * 0.3f : h, 14, Steel, !gone); break;
+        case PartKind::Column: b.drum(0, 0, r, r, -1, gone ? h * 0.4f : h, 7, Steel, true); break;
+        case PartKind::Heap: b.drum(0, 0, r, r * 0.25f, -1, h, 9, Coal, true); break;
+        case PartKind::HallBay:
+            if (gone) {
+                b.box(-r, -d / 2, r, d / 2, -2, h * (0.25f + 0.3f * dice()), Dark, false);
+                for (int k = 0; k < 2; ++k) { const float u = (dice() - 0.5f) * l, v = (dice() - 0.5f) * d; b.beam({u, v, 0}, {u + 8 * (dice() - 0.5f), v + 8 * (dice() - 0.5f), h * dice()}, 0.4f, 0.5f, Steel); }
+                break;
+            }
+            b.box(-r, -d / 2, r, d / 2, -2, h, Wall1, false);   // one tooth of a saw-tooth roof
+            b.face({{-r, -d / 2, h}, {-r, d / 2, h}, {-r, d / 2, h + 3.4f}, {-r, -d / 2, h + 3.4f}}, Wall1, {0, 0, h - 2});
+            b.face({{-r, -d / 2, h + 3.4f}, {-r, d / 2, h + 3.4f}, {r, d / 2, h}, {r, -d / 2, h}}, Roof, {0, 0, h - 2}, false);
+            for (float y : {-d / 2, d / 2}) b.face({{-r, y, h}, {r, y, h}, {-r, y, h + 3.4f}}, Blank, {0, 0, h});
+            break;
+        case PartKind::WindingTower:
+            if (gone) { b.beam({-4, -4, 0}, {12, 2, 7}, 0.8f, 0.8f, Steel), b.beam({24, 4, 0}, {6, -3, 5}, 0.9f, 0.9f, Steel), b.box(-7, -6, 7, 6, -2, 4, Dark, false); break; }
+            for (float s : {-1.0f, 1.0f}) b.beam({-4, s * 4, 0}, {0, s * 2, 30}, 0.8f, 0.8f, Steel), b.beam({4, s * 4, 0}, {0, s * 2, 30}, 0.8f, 0.8f, Steel), b.beam({24, s * 4, 0}, {2, s * 2, 28}, 0.9f, 0.9f, Steel);
+            b.box(-3, -3, 3, 3, 27, 28, Steel, true), b.box(-7, -6, 7, 6, -2, 9, Wall1, true);
+            break;
+        default:                                                // engine houses and offices
+            if (gone) b.box(-r, -d / 2, r, d / 2, -2, h * 0.4f, Dark, false);
+            else if (l >= d) b.house(l, d, h * 0.7f, h, Wall1, 0.3f);
+            else { b.box(-r, -d / 2, r, d / 2, -2, h, Wall1, true); }
         }
-    }); };
-    auto tank = [&](float x, float y, float r, float h) { place(x, y, [&] { const bool gone = dice() < float(w.damage) / 100; b.drum(0, 0, r, r, -1, gone ? h * 0.3f : h, 14, Steel, !gone); }); };
-    auto heap = [&](float x, float y, float r, float h) { place(x, y, [&] { b.drum(0, 0, r, r * 0.25f, -1, h, 9, Coal, true); }); };
-    auto column = [&](float x, float y, float r, float h) { place(x, y, [&] { b.drum(0, 0, r, r, -1, h, 7, Steel, true); }); };
-    const int size = std::clamp(2 + w.share / 90, 2, 6), yards = std::clamp(1 + w.share / 170, 1, 4);
-    for (int yard = 0; yard < yards; ++yard) {
-    ox = yard & 1 ? 390.0f : 0.0f, oy = yard & 2 ? -270.0f : 0.0f;
-    switch (w.kind) {
-    case Work::Steelworks:
-        for (int i = 0; i < size; ++i) place(-150 + 42 * float(i), 60, [&] {          // blast furnaces with their stoves
-            b.drum(0, 0, 6.5f, 5, -2, 16, 9, Dark, false), b.drum(0, 0, 5, 3, 16, 31, 9, Steel, true), b.beam({-22, 0, 0}, {-2, 0, 33}, 3, 2, Steel), b.beam({0, 0, 34}, {14, 0, 26}, 2, 2, Steel);
-            for (int k = 0; k < 3; ++k) b.drum(14 + 7 * float(k), 12, 3, 3, -2, 25, 8, Steel, true);
-            if (dice() < live) b.smoke(0, 0, 34, 7, 0.45f);
-        });
-        for (int i = 0; i < size; ++i) stack(-140 + 48 * float(i), 25, 52 + 14 * dice(), 2.4f, 0.75f);
-        for (int i = 0; i < size; ++i) hall(-120 + 62 * float(i % 4), -25 - 48 * float(i / 4), 56, 40, 11);
-        heap(130, 90, 34, 17), heap(165, 40, 26, 12);
-        break;
-    case Work::Mines: case Work::OreMines:
-        for (int i = 0; i < std::min(3, size); ++i) place(-90 + 85 * float(i), 10, [&] {      // winding towers
-            for (float s : {-1.0f, 1.0f}) { b.beam({-4, s * 4, 0}, {0, s * 2, 30}, 0.8f, 0.8f, Steel), b.beam({4, s * 4, 0}, {0, s * 2, 30}, 0.8f, 0.8f, Steel), b.beam({24, s * 4, 0}, {2, s * 2, 28}, 0.9f, 0.9f, Steel); b.drum(s * 0.1f, 0, 0.1f, 0.1f, 29, 30, 4, Steel, false); }
-            b.box(-3, -3, 3, 3, 27, 28, Steel, true), b.box(-7, -6, 7, 6, -2, 9, Wall1, true), b.house(20, 13, 9, 13, Wall1, 0.3f, 0, Wall1, 36, 0);
-        });
-        for (int i = 0; i < 2; ++i) stack(-60 + 90 * float(i), -35, 42 + 8 * dice(), 2.0f, 0.8f);
-        hall(20, -55, 60, 26, 9), heap(120, -40, 48, w.kind == Work::Mines ? 34.0f : 20.0f), heap(-140, -60, 30, 15);
-        break;
-    case Work::Synthetic: case Work::Refinery: case Work::Buna: case Work::Powder:
-        for (int i = 0; i < size * 3; ++i) tank(-160 + 30 * float(i % 6), 70 + 30 * float(i / 6), 8.5f + 3 * dice(), 9 + 3 * dice());
-        for (int i = 0; i < 4 + size * 2; ++i) column(-70 + 13 * float(i % 8), 20 + 13 * float(i / 8), 1.6f + dice(), 16 + 16 * dice());
-        if (w.kind != Work::Refinery) for (int i = 0; i < size; ++i) stack(60 + 26 * float(i), -10, 80 + 25 * dice(), 3.4f, 0.55f);
-        else for (int i = 0; i < 3; ++i) stack(60 + 30 * float(i), 0, 45, 1.6f, 0.6f);
-        for (int i = 0; i < size; ++i) hall(-130 + 72 * float(i % 4), -55 - 46 * float(i / 4), 62, 34, 10);
-        break;
-    default:
-        for (int i = 0; i < size + 3; ++i) hall(-140 + 78 * float(i % 4), 60 - 58 * float(i / 4), 70, 48, 8 + 4 * dice());
-        for (int i = 0; i < 1 + size / 2; ++i) stack(-100 + 70 * float(i), 96, 45 + 12 * dice(), 2.2f, 0.7f);
-        place(150, 10, [&] { b.house(16, 44, 14, 17, Wall1, 0.2f); });
-    }
+        const float c = std::cos(p.turn), s = std::sin(p.turn);
+        for (size_t k = from; k < out.size(); ++k) {
+            Vec3 &q = out[k].p, &n = out[k].n;
+            q = {q.x * c - q.y * s + p.x, q.x * s + q.y * c + p.y, q.z + p.z}, n = {n.x * c - n.y * s, n.x * s + n.y * c, n.z};
+        }
     }
 }
 

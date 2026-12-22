@@ -365,7 +365,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         // Turrets follow the target; the commander looks out unless somebody shoots at him.
         Pose p{clip, phase};
         static const std::vector<uint16_t> called = [] { std::vector<uint16_t> n(kActs, 0); for (int q = 1; q < kActs; ++q) n[size_t(q)] = actOf(actIs(uint8_t(q)).name); return n; }();
-        p.act = called[act], p.who = h, p.look = idle && act != Sentry && it.rests ? it.rests : it.look;
+        p.act = called[act], p.who = h, p.look = it.rests && (it.role == Item::Team ? a.form != Column && b.form != Column : idle && act != Sentry) ? it.rests : it.look;      // a mule is unloaded where the company stays
         bool loads = it.index == 2;
         uint16_t named = 0;                                     // what he does at the shot, if his gun's model says it
         if (still && it.role == Item::Crew && b.form != Column && a.form != Column) {
@@ -463,7 +463,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             const float to = lift_[k] >= 0 ? lift_[k] : now >= 0 ? now : it.direct ? 0.0f : 0.17f;
             now = now < 0 ? to : now + std::clamp(to - now, -0.09f * v.dt, 0.09f * v.dt), p.lift = now;
         }
-        p.nation = cast.nation, p.rides = o.rides;
+        p.nation = cast.nation, p.crew = cast.crew, p.rides = o.rides;
         if (it.role == Item::Fighting && !rail && b.suppression < 140 && dist < 1500) p.outside = chance(h) < 0.5f ? 0 : 1;
         if (t.number && it.role == Item::Fighting && dist < 260) p.number = t.number * 100 + (it.index / 5 % 9 + 1) * 10 + it.index % 5 + 1;
         if (!cut && (hole != None || sink != 0)) f.z -= v.terrain.earth.at(m.ox + double(x), m.oy + double(y)) * exag;      // the model with its dark floor lies on the land as it was, not in the hole
@@ -511,15 +511,17 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
 
 void Figures::aircraft(app::View& v, Field& field, const Moment& m) {
     // The battle does not say yet which squadron flies: for every air force the type one would most likely have seen over a battlefield. [ours]
-    static const struct { const char *nation, *type; } usual[] = {{"Germany", "Ju 87"}, {"Poland", "PZL.23"}, {"Soviet Union", "SB"}, {"France", "Potez 63"}, {"United Kingdom", "Battle I"}, {"Slovakia", "Š-328"}};
+    static const struct { const char *nation, *type; } usual[] = {
+        {"Germany", "Ju 87"}, {"Poland", "PZL.23"}, {"Soviet Union", "SB"}, {"France", "Potez 63"}, {"United Kingdom", "Battle I"}, {"Italy", "SM.79"}, {"Italy", "CR.32"}, {"Spain", "R-5"}, {"Slovakia", "Š-328"},
+        {"Czechoslovakia", "Š-328"}, {"Austria", "CR.32"}, {"Romania", "PZL.23"}, {"Hungary", "CR.32"}, {"Finland", "Blenheim I"}, {"Yugoslavia", "Blenheim I"}, {"Netherlands", "Fokker G"}, {"Greece", "Potez 63"}, {"Belgium", "Battle I"},
+        {"", "Battle I"}, {"", "Potez 63"}};                    // of two the first there is a model of; without a name: anybody else's
     const int day = int(std::floor(m.t / 86400));
     for (const sound::Raid& r : field.raids) {
         const std::string& whose = field.lands[r.side == sim::Side::Germany ? 0 : 1];
-        const char* type = whose == "Poland" ? "PZL.23" : "Ju 87";
-        for (auto& u : usual) if (whose == u.nation) type = u.type;
-        const bool dives = !std::strcmp(type, "Ju 87");
+        const char* type = "";
         Pose flown;
-        flown.look = named(type, whose, day);
+        for (const bool any : {false, true}) for (auto& u : usual) if (!flown.look && u.nation == (any ? std::string() : whose)) type = u.type, flown.look = named(type, whose, day);
+        const bool dives = !std::strcmp(type, "Ju 87");
         for (int k = 0; k < r.aircraft; ++k) {
             const float t = r.since(k, *m.reel);
             if (t < sound::kComes || t > sound::kGone) continue;

@@ -516,7 +516,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         map::project(t.number(r, "lon", 0), t.number(r, "lat", 0), x, y);
         const bool rail = t.text(r, "kind") == "rail";
         Campaign::Charge q{{}, t.text(r, "from").empty() ? c.start : hourOf(t.text(r, "from"), 0), t.text(r, "name")};
-        for (const map::Bridge& b : world.bridges(x - 500, y - 500, x + 500, y + 500, 6)) if (b.kind == (rail ? map::CrossingKind::RailBridge : map::CrossingKind::RoadBridge))
+        for (const map::Bridge& b : world.bridges(x - 500, y - 500, x + 500, y + 500, 6, at.day)) if (b.kind == (rail ? map::CrossingKind::RailBridge : map::CrossingKind::RoadBridge))
             if (const double d = std::hypot(b.x - x, b.y - y); d < near) near = d, q.bridge.id = b.id, q.bridge.length = int16_t(std::min(b.length, 30000.0f)), q.bridge.cell = g->cellAt(b.x, b.y);
         // On a frontier it belongs to the square on its side: at Tczew the far bank was Danzig's.
         q.bridge.nation = nation(t.text(r, "nation"));

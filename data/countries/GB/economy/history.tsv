@@ -5,7 +5,7 @@ steel	1940-01	1940-12	1098.55	kt	DIGEST	medium
 steel	1941-01	1941-12	1042.42	kt	DIGEST	medium	
 made.coal	1940-01	1940-12	18990.65	kt	DIGEST	medium	
 made.coal	1941-01	1941-12	17470.46	kt	DIGEST	medium	
-stock.grain	1939-12	1939-12	6900	kt	ours	medium	
+stock.grain	1939-12	1939-12	5600	kt	ours	medium	
 exchange	1940-12	1940-12	1000	MRM	FINPOL	medium	
 exchange	1941-03	1941-03	705	MRM	FINPOL	medium	
 service.army	1939-12	1939-12	1.13	million	DIGEST	medium	

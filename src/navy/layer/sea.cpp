@@ -84,8 +84,9 @@ std::vector<SeaOrder> seaOrders(const Game& g, int k, double x, double y) {
     const Squadron& q = n.squadrons[size_t(k)];
     if (q.nation != g.nation) return out;
     const Point at{int32_t(x), int32_t(y)};
-    auto offer = [&](Order o, const std::string& text, int port, int reach, Point where_) {
+    auto offer = [&](Order o, const std::string& text, int port, int reach, Point where_, int whom = -1) {
         SeaOrder s;
+        s.task.squadron = whom;
         s.task.order = o, s.task.port = port, s.task.reach = reach, s.task.at = where_, s.text = text;
         const auto r = c.considerSea(k, s.task);
         s.ok = r.ok, s.no = r.no, s.arrives = r.arrives, s.hours = r.hours;
@@ -105,10 +106,22 @@ std::vector<SeaOrder> seaOrders(const Game& g, int k, double x, double y) {
     if (port >= 0) {
         const std::string name = n.book->ports[size_t(port)].name;
         if (!hostile) offer(Order::Move, "Go to " + name + " and stay there", port, 0, at);
-        else if (q.kind != Kind::Submarine && range > 0) offer(Order::Strike, "Attack the ships at " + name, port, 0, at);
+        else if (q.kind != Kind::Submarine && range > 0) {
+            offer(Order::Strike, "Attack the ships at " + name, port, 0, at);
+            // Before the harbour, where its lane reaches the sea.
+            const auto& p = n.book->ports[size_t(port)];
+            if (!p.lane.empty()) offer(Order::Block, "Watch the harbour of " + name, -1, 20000, p.lane.front());
+        }
     }
     if (hostile && range >= 7000 && q.kind != Kind::Submarine) offer(Order::Support, "Fire on the shore " + n.place(at), -1, 0, at);
-    if (sea || out.empty()) {
+    // Stations beyond the map lie where their ships leave it, or for a squadron out there anywhere.
+    for (size_t i = 0; i < n.book->ports.size(); ++i) if (const auto& p = n.book->ports[i]; p.station && int(i) != q.station && (q.station >= 0 ? out.empty() || apart(p.at, at) < 250000 : apart(p.at, at) < 250000)) {
+        const bool ours = p.power && (p.power == g.nation || c.friends(g.nation, p.power));
+        if (p.name == "Atlantic Ocean") offer(Order::Move, "Go out into the Atlantic to look for raiders", int(i), 0, at);
+        else if (ours) offer(Order::Move, "Go to the station of " + p.name, int(i), 0, at);
+    }
+    if (std::string name; q.station < 0 && q.kind != Kind::Submarine) if (const int32_t whom = n.convoyNear(at, 15000, &name)) offer(Order::Escort, "Go with " + name, -1, 0, at, whom);
+    if (q.station < 0 && (sea || out.empty())) {
         const std::string there = n.place(at);
         const int wide = q.kind == Kind::Submarine ? 25000 : q.kind <= Kind::Cruiser ? 40000 : 15000;
         offer(q.kind == Kind::Submarine ? Order::Raid : Order::Patrol, (q.kind == Kind::Submarine ? "Lie in wait " : "Patrol ") + there, -1, wide, at);

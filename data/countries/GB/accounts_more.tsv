@@ -1,0 +1,741 @@
+date	key	what	value	unit	source	confidence	note
+# What the economy reads for the United Kingdom, step A of docs/countries.md: first what accounts.tsv had under other names, then what was missing. Keys are those of ACCOUNTS.md. Keys that are not there and are ours: stock.ore, stock.food, stock.rubber, made.pigiron, made.rifles, made.machineguns, made.carriers, made.guns.<kind>, launched.merchant, held.guns.antiaircraft, held.trucks, bought.trucks, export.coal, export.steel, import.pigiron, import.scrap, import.ore.iron, import.tanks, import.dry.*, import.oil.<sort>, import.<goods>.from.<seller> (per cent of that import), import.from.*, need.oil, exports.empire and imports.empire (per cent), imports.usa, imports.canada, exports.usa, gold.metal, debt.abroad.empire, debt.abroad.state, debt.abroad.new, sold.abroad, assets.dollar, reserve.<kind>, service.women, class.whole, work.coal, unemployed.insured, harvest.grain.all, region.*.aircraft, region.*.ships, port.* (per cent of imports), and canada.*, australia.*, india.*, southafrica.*
+# A level holds on its day; those of 3 September 1939 stand under 1939-09-01 and say so. A row with a year alone is what was made, brought in or spent in that year. Tonnes are metric; the books have long tons (1,016 kg), and the note keeps their figure. Source "ours": we reckoned it, and the note says how.
+# The home country alone, Northern Ireland with it and Ireland (Eire) without. What Canada, Australia, India and South Africa made stands apart in part 9 and is in no other row; their goods come in as imports, and mostly for sterling, not for dollars.
+# Two purses: gold (with dollars) pays the United States, and since 1940 also much of Canada; the sterling area is paid by a debt in London that grows, debt.abroad.
+# Not found: shells in store at either start; steel, coal and ore in store in January 1936; aviation spirit in store; tonnage of warships launched (what stands is what was finished); steel by district before 1937 other than South Wales; the English part of the ore that lies in the south; sellers of oil, ore and copper by year; men of the reserve in January 1936 by age.
+# Read a second time on 22 December against the page images and texts of the sources; where a note says that accounts.tsv has another figure, the later count was taken.
+# ==== 1. From accounts.tsv: the same figures, long tons turned into tonnes, men into thousands, quarters added up to years
+1935	made.steel	steel_ingots	10017	thousand tonnes a year	DIGEST table 92	high	from accounts.tsv: 9,859 thousand long tons
+1936	made.steel	steel_ingots	11974	thousand tonnes a year	DIGEST table 92	high	from accounts.tsv: 11,785 thousand long tons
+1937	made.steel	steel_ingots	13192	thousand tonnes a year	DIGEST table 92	high	from accounts.tsv: 12,984 thousand long tons
+1938	made.steel	steel_ingots	10565	thousand tonnes a year	DIGEST table 92	high	from accounts.tsv: 10,398 thousand long tons
+1939	made.steel	steel_ingots	13433	thousand tonnes a year	DIGEST table 92	high	from accounts.tsv: 13,221 thousand long tons
+1940	made.steel	steel_ingots	13183	thousand tonnes a year	DIGEST table 92	high	from accounts.tsv: 12,975 thousand long tons
+1941	made.steel	steel_ingots	12510	thousand tonnes a year	DIGEST table 92	high	from accounts.tsv: 12,312 thousand long tons
+1937	made.pigiron	pig_iron	8629	thousand tonnes a year	DIGEST table 91	high	from accounts.tsv: 8,493 thousand long tons
+1938	made.pigiron	pig_iron	6869	thousand tonnes a year	DIGEST table 91	high	from accounts.tsv: 6,761 thousand long tons
+1939	made.pigiron	pig_iron	8108	thousand tonnes a year	DIGEST table 91	high	from accounts.tsv: 7,980 thousand long tons
+1940	made.pigiron	pig_iron	8337	thousand tonnes a year	DIGEST table 91	high	from accounts.tsv: 8,205 thousand long tons
+1941	made.pigiron	pig_iron	7512	thousand tonnes a year	DIGEST table 91	high	from accounts.tsv: 7,393 thousand long tons
+1935	made.coal	coal	225819	thousand tonnes a year	ABSTRACT table 229	high	from accounts.tsv: 222,253 thousand long tons. Read from a machine reading of the scan
+1936	made.coal	coal	232119	thousand tonnes a year	ABSTRACT table 229	high	from accounts.tsv: 228,453 thousand long tons. Read from a machine reading of the scan
+1937	made.coal	coal	244268	thousand tonnes a year	ABSTRACT table 229	high	from accounts.tsv: 240,410 thousand long tons. Read from a machine reading of the scan
+1938	made.coal	coal	230658	thousand tonnes a year	ABSTRACT table 229	high	from accounts.tsv: 227,015 thousand long tons. Read from a machine reading of the scan
+1939	made.coal	coal	235050	thousand tonnes a year	DIGEST table 73	high	from accounts.tsv: 231,338 thousand long tons
+1940	made.coal	coal	227898	thousand tonnes a year	DIGEST table 73	high	from accounts.tsv: 224,299 thousand long tons
+1941	made.coal	coal	209655	thousand tonnes a year	DIGEST table 73	high	from accounts.tsv: 206,344 thousand long tons
+1939	export.coal	coal_exports	47264	thousand tonnes a year	DIGEST table 73	high	from accounts.tsv: 46,518 thousand long tons. Shipped abroad and as ships' fuel. The fall of France ended most of it
+1940	export.coal	coal_exports	27062	thousand tonnes a year	DIGEST table 73	high	from accounts.tsv: 26,635 thousand long tons. Shipped abroad and as ships' fuel. The fall of France ended most of it
+1941	export.coal	coal_exports	9519	thousand tonnes a year	DIGEST table 73	high	from accounts.tsv: 9,369 thousand long tons. Shipped abroad and as ships' fuel. The fall of France ended most of it
+1940	import.oil	oil_arrivals	11564	thousand tonnes a year	DIGEST table 83	high	from accounts.tsv: 11,381 thousand long tons. Crude and refined, all that came by tanker. PAYTON table 51 has 11,271
+1941	import.oil	oil_arrivals	13260	thousand tonnes a year	DIGEST table 83	high	from accounts.tsv: 13,051 thousand long tons. Crude and refined, all that came by tanker. PAYTON table 51 has 13,128
+1939-09-01	stock.oil	oil_stock	6838	thousand tonnes	HANCOCK pp. 81, 207	high	from accounts.tsv: 6.73 million long tons; 3 September 1939. All petroleum products. The Admiralty's is in it, by our reading. PAYTON p. 111 has 6.5 with the crude counted as products
+1939-12-31	stock.oil	oil_stock	5873	thousand tonnes	HANCOCK pp. 81, 207	high	from accounts.tsv: 5.78 million long tons. All petroleum products
+1940-03-31	stock.oil	oil_stock	5863	thousand tonnes	HANCOCK pp. 81, 207	high	from accounts.tsv: 5.77 million long tons. All petroleum products
+1940-06-30	stock.oil	oil_stock	6432	thousand tonnes	HANCOCK pp. 81, 207	high	from accounts.tsv: 6.33 million long tons. All petroleum products. The danger line was put at about four and a half millions, the room for storage at seven (HANCOCK p. 257). March 1940 and June 1940 change places between p. 81 and p. 207; p. 81 is taken
+1940-12-31	stock.oil	oil_stock	5446	thousand tonnes	HANCOCK pp. 81, 207	high	from accounts.tsv: 5.36 million long tons. All petroleum products
+1941-03-31	stock.oil	oil_stock	4674	thousand tonnes	HANCOCK pp. 81, 207	high	from accounts.tsv: 4.6 million long tons. All petroleum products
+1941-06-30	stock.oil	oil_stock	4775	thousand tonnes	HANCOCK pp. 81, 207	high	from accounts.tsv: 4.7 million long tons. All petroleum products
+1941-09-30	stock.oil	oil_stock	6096	thousand tonnes	HANCOCK pp. 81, 207	high	from accounts.tsv: 6.0 million long tons. All petroleum products
+1941-12-31	stock.oil	oil_stock	7153	thousand tonnes	HANCOCK pp. 81, 207	high	from accounts.tsv: 7.04 million long tons. All petroleum products
+1939-09-01	stock.steel	steel_stock	1016	thousand tonnes	HANCOCK pp. 81, 207	high	from accounts.tsv: 1.0 million long tons; 3 September 1939. At the works and in public stockyards, not at the users
+1939-12-31	stock.steel	steel_stock	802.7	thousand tonnes	HANCOCK pp. 81, 207	high	from accounts.tsv: 0.79 million long tons. At the works and in public stockyards, not at the users
+1940-06-30	stock.steel	steel_stock	792.5	thousand tonnes	HANCOCK pp. 81, 207	high	from accounts.tsv: 0.78 million long tons. At the works and in public stockyards, not at the users
+1940-12-31	stock.steel	steel_stock	1737	thousand tonnes	HANCOCK pp. 81, 207	high	from accounts.tsv: 1.71 million long tons. At the works and in public stockyards, not at the users
+1941-06-30	stock.steel	steel_stock	2235	thousand tonnes	HANCOCK pp. 81, 207	high	from accounts.tsv: 2.2 million long tons. At the works and in public stockyards, not at the users
+1941-12-31	stock.steel	steel_stock	2693	thousand tonnes	HANCOCK pp. 81, 207	high	from accounts.tsv: 2.65 million long tons. At the works and in public stockyards, not at the users
+1939-09-01	stock.ore	iron_ore_stock	2439	thousand tonnes	HANCOCK pp. 81, 207	medium	from accounts.tsv: 2.4 million long tons; 3 September 1939. Home ore counted at its worth in imported ore. The line June 1940 on p. 207 prints the stocks of March; p. 81 has both months
+1939-12-31	stock.ore	iron_ore_stock	1900	thousand tonnes	HANCOCK p. 81	medium	1.87 million long tons. Home ore counted at its worth in imported ore
+1940-03-31	stock.ore	iron_ore_stock	1788	thousand tonnes	HANCOCK p. 81	medium	1.76 million long tons. Home ore counted at its worth in imported ore
+1940-06-30	stock.ore	iron_ore_stock	2296	thousand tonnes	HANCOCK pp. 81, 207	medium	from accounts.tsv: 2.26 million long tons. Home ore counted at its worth in imported ore. The line June 1940 on p. 207 prints the stocks of March; p. 81 has both months
+1940-12-31	stock.ore	iron_ore_stock	2063	thousand tonnes	HANCOCK pp. 81, 207	medium	from accounts.tsv: 2.03 million long tons. Home ore counted at its worth in imported ore. The line June 1940 on p. 207 prints the stocks of March; p. 81 has both months
+1941-12-31	stock.ore	iron_ore_stock	2154	thousand tonnes	HANCOCK pp. 81, 207	medium	from accounts.tsv: 2.12 million long tons. Home ore counted at its worth in imported ore. The line June 1940 on p. 207 prints the stocks of March; p. 81 has both months
+1939-09-01	stock.food	food_stock	10699	thousand tonnes	HANCOCK p. 207	high	from accounts.tsv: 10.53 million long tons; 3 September 1939. Food and fodder, on farms too
+1940-12-31	stock.food	food_stock	10801	thousand tonnes	HANCOCK p. 207	high	from accounts.tsv: 10.63 million long tons. Food and fodder, on farms too
+1941-06-30	stock.food	food_stock	5283	thousand tonnes	HANCOCK p. 207	high	from accounts.tsv: 5.2 million long tons. Food and fodder, on farms too
+1941-12-31	stock.food	food_stock	13605	thousand tonnes	HANCOCK p. 207	high	from accounts.tsv: 13.39 million long tons. Food and fodder, on farms too
+1939-12-31	stock.coal	coal_stock	14783	thousand tonnes	DIGEST table 73	high	from accounts.tsv: 14550 thousand long tons. With the users and dealers
+1940-05-31	stock.coal	coal_stock	10850	thousand tonnes	DIGEST table 73	high	from accounts.tsv: 10679 thousand long tons. With the users and dealers
+1940-12-31	stock.coal	coal_stock	17901	thousand tonnes	ABS84 table 152	high	17,618 thousand long tons, the later count; DIGEST table 73 and accounts.tsv have 17,259. With the users and dealers, households not counted; 4,497 more at the pits, much of it poor
+1941-03-31	stock.coal	coal_stock	13183	thousand tonnes	DIGEST table 73	high	from accounts.tsv: 12975 thousand long tons. With the users and dealers
+1941-12-31	stock.coal	coal_stock	19152	thousand tonnes	ABS84 table 152	high	18,850 thousand long tons, the later count; DIGEST table 73 and accounts.tsv have 18,679. With the users and dealers, households not counted; 3,353 more at the pits, much of it poor
+1936-01-01	work.coal	miners	769.5	thousand people	ABSTRACT table 230	medium	from accounts.tsv: 769495 people. Machine reading of the scan
+1936-12-31	work.coal	miners	767.1	thousand people	ABSTRACT table 230	medium	from accounts.tsv: 767115 people. Machine reading of the scan
+1937-12-31	work.coal	miners	791.7	thousand people	ABSTRACT table 230	medium	from accounts.tsv: 791747 people. Machine reading of the scan
+1938-12-31	work.coal	miners	790.9	thousand people	ABSTRACT table 230	medium	from accounts.tsv: 790893 people. Machine reading of the scan
+1935-03-31	gold	gold	431	million pounds	BOE_EEA table A	high	from accounts.tsv; gold alone, at the price of the day
+1935-06-30	gold	gold	460	million pounds	BOE_EEA table A	high	from accounts.tsv; gold alone, at the price of the day
+1935-09-30	gold	gold	497	million pounds	BOE_EEA table A	high	from accounts.tsv; gold alone, at the price of the day
+1936-01-01	gold	gold	493	million pounds	BOE_EEA table A	high	from accounts.tsv; gold alone, at the price of the day. End of 1935
+1936-03-31	gold	gold	531	million pounds	BOE_EEA table A	high	from accounts.tsv; gold alone, at the price of the day
+1936-06-30	gold	gold	620	million pounds	BOE_EEA table A	high	from accounts.tsv; gold alone, at the price of the day
+1936-09-30	gold	gold	656	million pounds	BOE_EEA table A	high	from accounts.tsv; gold alone, at the price of the day
+1936-12-31	gold	gold	703	million pounds	BOE_EEA table A	high	from accounts.tsv; gold alone, at the price of the day
+1937-03-31	gold	gold	715	million pounds	BOE_EEA table A	high	from accounts.tsv; gold alone, at the price of the day
+1937-06-30	gold	gold	792	million pounds	BOE_EEA table A	high	from accounts.tsv; gold alone, at the price of the day
+1937-09-30	gold	gold	821	million pounds	BOE_EEA table A	high	from accounts.tsv; gold alone, at the price of the day
+1937-12-31	gold	gold	825	million pounds	BOE_EEA table A	high	from accounts.tsv; gold alone, at the price of the day
+1938-03-31	gold	gold	836	million pounds	BOE_EEA table A	high	from accounts.tsv; gold alone, at the price of the day
+1938-06-30	gold	gold	795	million pounds	BOE_EEA table A	high	from accounts.tsv; gold alone, at the price of the day
+1938-09-30	gold	gold	710	million pounds	BOE_EEA table A	high	from accounts.tsv; gold alone, at the price of the day
+1938-12-31	gold	gold	615	million pounds	BOE_EEA table A	high	from accounts.tsv; gold alone, at the price of the day
+1939-03-31	gold	gold	594	million pounds	BOE_EEA table A	high	from accounts.tsv; gold alone, at the price of the day
+1939-06-30	gold	gold	542	million pounds	BOE_EEA table A	high	from accounts.tsv; gold alone, at the price of the day
+1939-09-30	gold.metal	gold	463	million pounds	BOE_EEA table A	high	from accounts.tsv; the gold without the dollars: 56 of dollars make up the rest of the sum in the row gold (FINPOL table 7)
+1939-12-31	gold.metal	gold	491	million pounds	BOE_EEA table A	high	from accounts.tsv; the gold without the dollars: 54 of dollars make up the rest of the sum in the row gold (FINPOL table 7; BOE_EEA table B)
+1935-04	budget.forces	budget_forces	137	million pounds a year	HANCOCK p. 68	high	from accounts.tsv. Year from April, loans included
+1936-04	budget.forces	budget_forces	186	million pounds a year	HANCOCK p. 68	high	from accounts.tsv. Year from April, loans included
+1937-04	budget.forces	budget_forces	262	million pounds a year	HANCOCK p. 68	high	from accounts.tsv. Year from April, loans included
+1938-04	budget.forces	budget_forces	400	million pounds a year	HANCOCK p. 68	high	from accounts.tsv. Year from April, loans included
+1939-04	budget.forces	budget_forces	1118	million pounds a year	DIGEST table 173	high	from accounts.tsv. Year from April. 626.4 from the votes and 491.8 under the Defence Loans Acts
+1940-04	budget.forces	budget_forces	3220	million pounds a year	DIGEST table 173	high	from accounts.tsv. Year from April.
+1941-04	budget.forces	budget_forces	4085	million pounds a year	DIGEST table 173	high	from accounts.tsv. Year from April.
+1939-09	rate	dollar_rate	4.03	dollars a pound	DIGEST table 177	high	from accounts.tsv. The fixed rate of the war
+1941-03-11	loan	lend_lease	1082	million dollars, March to December	DIGEST table 178	high	from accounts.tsv: Lend-Lease, a gift in effect. For the whole Empire; 86 of munitions and 576 of other goods, food above all, for the United Kingdom
+1939-09	debt.abroad.new	new_debt_abroad	80	million pounds in four months	DIGEST table 177	high	from accounts.tsv
+1940	debt.abroad.new	new_debt_abroad	179	million pounds a year	DIGEST table 177	high	from accounts.tsv
+1941	debt.abroad.new	new_debt_abroad	564	million pounds a year	DIGEST table 177	high	from accounts.tsv
+1939-09	sold.abroad	sold_abroad	58	million pounds in four months	DIGEST table 177	high	from accounts.tsv
+1940	sold.abroad	sold_abroad	164	million pounds a year	DIGEST table 177	high	from accounts.tsv
+1941	sold.abroad	sold_abroad	274	million pounds a year	DIGEST table 177	high	from accounts.tsv
+1936-01-01	service.army	men_army	196.1	thousand men	ABSTRACT table 146	high	from accounts.tsv: 196,137. 1 October 1935, all ranks, garrisons abroad included. Machine reading of the scan
+1936-10-01	service.army	men_army	192.3	thousand men	ABSTRACT table 146	high	from accounts.tsv: 192,325
+1937-10-01	service.army	men_army	190.8	thousand men	ABSTRACT table 146	high	from accounts.tsv: 190,830
+1938-10-01	service.army	men_army	193.3	thousand men	ABSTRACT table 146	high	from accounts.tsv: 193,342
+1939-09-30	service.army	men_army	897	thousand men	DIGEST table 10	high	from accounts.tsv: 897,000
+1939-12-31	service.army	men_army	1128	thousand men	DIGEST table 10	high	from accounts.tsv: 1,128,000
+1940-03-31	service.army	men_army	1361	thousand men	DIGEST table 10	high	from accounts.tsv: 1,361,000
+1940-06-30	service.army	men_army	1650	thousand men	DIGEST table 10	high	from accounts.tsv: 1,650,000
+1940-09-30	service.army	men_army	1888	thousand men	DIGEST table 10	high	from accounts.tsv: 1,888,000
+1940-12-31	service.army	men_army	2075	thousand men	DIGEST table 10	high	from accounts.tsv: 2,075,000
+1941-03-31	service.army	men_army	2166	thousand men	DIGEST table 10	high	from accounts.tsv: 2,166,000
+1941-06-30	service.army	men_army	2221	thousand men	DIGEST table 10	high	from accounts.tsv: 2,221,000
+1941-09-30	service.army	men_army	2292	thousand men	DIGEST table 10	high	from accounts.tsv: 2,292,000
+1941-12-31	service.army	men_army	2340	thousand men	DIGEST table 10	high	from accounts.tsv: 2,340,000
+1936-01-01	service.navy	men_navy	98.2	thousand men	ABSTRACT p. 170	high	from accounts.tsv: 98,201. 31 March 1936, Marines included. Machine reading of the scan
+1937-03-31	service.navy	men_navy	102.8	thousand men	ABSTRACT p. 170	high	from accounts.tsv: 102,776
+1938-03-31	service.navy	men_navy	112.7	thousand men	ABSTRACT p. 170	high	from accounts.tsv: 112,678
+1939-03-31	service.navy	men_navy	123.4	thousand men	ABSTRACT p. 170	high	from accounts.tsv: 123,396
+1939-09-30	service.navy	men_navy	180	thousand men	DIGEST table 10	high	from accounts.tsv: 180,000
+1939-12-31	service.navy	men_navy	214	thousand men	DIGEST table 10	high	from accounts.tsv: 214,000
+1940-03-31	service.navy	men_navy	241	thousand men	DIGEST table 10	high	from accounts.tsv: 241,000
+1940-06-30	service.navy	men_navy	271	thousand men	DIGEST table 10	high	from accounts.tsv: 271,000
+1940-09-30	service.navy	men_navy	307	thousand men	DIGEST table 10	high	from accounts.tsv: 307,000
+1940-12-31	service.navy	men_navy	333	thousand men	DIGEST table 10	high	from accounts.tsv: 333,000
+1941-03-31	service.navy	men_navy	365	thousand men	DIGEST table 10	high	from accounts.tsv: 365,000
+1941-06-30	service.navy	men_navy	395	thousand men	DIGEST table 10	high	from accounts.tsv: 395,000
+1941-09-30	service.navy	men_navy	424	thousand men	DIGEST table 10	high	from accounts.tsv: 424,000
+1941-12-31	service.navy	men_navy	449	thousand men	DIGEST table 10	high	from accounts.tsv: 449,000
+1936-01-01	service.air	men_air_force	45.8	thousand men	ABSTRACT table 148	high	from accounts.tsv: 45,804. 31 March 1936. Machine reading of the scan
+1937-03-31	service.air	men_air_force	56.2	thousand men	ABSTRACT table 148	high	from accounts.tsv: 56,163
+1938-03-31	service.air	Royal Air Force	69.5	thousand men	ABS84 table 122	high	Men enlisted abroad are in it
+1939-09-30	service.air	men_air_force	193	thousand men	DIGEST table 10	high	from accounts.tsv: 193,000
+1939-12-31	service.air	men_air_force	215	thousand men	DIGEST table 10	high	from accounts.tsv: 215,000
+1940-03-31	service.air	men_air_force	240	thousand men	DIGEST table 10	high	from accounts.tsv: 240,000
+1940-06-30	service.air	men_air_force	291	thousand men	DIGEST table 10	high	from accounts.tsv: 291,000
+1940-09-30	service.air	men_air_force	420	thousand men	DIGEST table 10	high	from accounts.tsv: 420,000
+1940-12-31	service.air	men_air_force	491	thousand men	DIGEST table 10	high	from accounts.tsv: 491,000
+1941-03-31	service.air	men_air_force	559	thousand men	DIGEST table 10	high	from accounts.tsv: 559,000
+1941-06-30	service.air	men_air_force	662	thousand men	DIGEST table 10	high	from accounts.tsv: 662,000
+1941-09-30	service.air	men_air_force	767	thousand men	DIGEST table 10	high	from accounts.tsv: 767,000
+1941-12-31	service.air	men_air_force	813	thousand men	DIGEST table 10	high	from accounts.tsv: 813,000
+1939-12-31	service.women	women_forces	43.1	thousand women	DIGEST table 10	high	from accounts.tsv: 43,100
+1940-12-31	service.women	women_forces	75.1	thousand women	DIGEST table 10	high	from accounts.tsv: 75,100
+1941-12-31	service.women	women_forces	216	thousand women	DIGEST table 10	high	from accounts.tsv: 216,000
+1935-10-01	reserve.territorial	men_territorial_army	131.6	thousand men	ABSTRACT table 147	high	from accounts.tsv: 131,617. Part-time soldiers; in April 1939 their number was to be doubled
+1936-10-01	reserve.territorial	men_territorial_army	141.4	thousand men	ABSTRACT table 147	high	from accounts.tsv: 141,399. Part-time soldiers; in April 1939 their number was to be doubled
+1937-10-01	reserve.territorial	men_territorial_army	156.8	thousand men	ABSTRACT table 147	high	from accounts.tsv: 156,765. Part-time soldiers; in April 1939 their number was to be doubled
+1938-10-01	reserve.territorial	men_territorial_army	186.4	thousand men	ABSTRACT table 147	high	from accounts.tsv: 186,421. Part-time soldiers; in April 1939 their number was to be doubled
+1936-01-01	reserve.army	reserve_army	113	thousand men	HC_ARMY36	medium	from accounts.tsv: 113,000. The establishment of the Army Reserve for 1935-36, not the count of heads
+1939-03-14	reserve.army	reserve_army	144	thousand men	HC_ROF39	medium	from accounts.tsv: 144,000. As a member read it from the Estimates
+1936-01-01	reserve.supplementary	reserve_supplementary	25	thousand men	HC_ARMY36	medium	from accounts.tsv: 24,978. Establishment; mostly technicians
+1939-03-14	reserve.supplementary	reserve_supplementary	64.5	thousand men	HC_ROF39	low	from accounts.tsv: 64,542. Other ranks. What the Estimates allowed, not a count of heads: on 1 July 1939 there were 42.8 thousand (HC_TA39)
+1936-03-31	reserve.navy	reserve_navy	57.9	thousand men	ABSTRACT table 145	high	from accounts.tsv: 57,868. All classes, retired officers not counted
+1937-03-31	reserve.navy	reserve_navy	58.5	thousand men	ABSTRACT table 145	high	from accounts.tsv: 58,457. All classes, retired officers not counted
+1938-03-31	reserve.navy	reserve_navy	59.8	thousand men	ABSTRACT table 145	high	from accounts.tsv: 59,848. All classes, retired officers not counted
+1939-03-31	reserve.navy	reserve_navy	62.3	thousand men	ABSTRACT table 145	high	from accounts.tsv: 62,306. All classes, retired officers not counted
+1936-03-31	reserve.air	reserve_air_force	11.5	thousand men	ABSTRACT table 148	medium	from accounts.tsv: 11,512. Reserve 9,927, special reserve and Auxiliary Air Force 1,559, their reserve 26; the columns are our reading
+1939-06-30	unemployed	unemployed	1270	thousand people	HANCOCK pp. 78, 203	high	from accounts.tsv. Insured and registered, Great Britain
+1940-06-30	unemployed	unemployed	645	thousand people	HANCOCK pp. 78, 203	high	from accounts.tsv. Insured and registered, Great Britain
+1941-06-30	unemployed	unemployed	198	thousand people	HANCOCK pp. 78, 203	high	from accounts.tsv. Insured and registered, Great Britain
+1936	made.tanks	tanks	42	pieces, April 1936 to March 1937	DIGEST table 126	high	from accounts.tsv
+1937	made.tanks	tanks	32	pieces, April to December 1937	DIGEST table 126	high	from accounts.tsv
+1938	made.tanks	tanks	419	pieces a year	DIGEST table 126	high	from accounts.tsv: quarters added up
+1939	made.tanks	tanks	969	pieces a year	DIGEST table 126	high	from accounts.tsv: quarters added up
+1940	made.tanks	tanks	1399	pieces a year	DIGEST table 126	high	from accounts.tsv: quarters added up
+1941	made.tanks	tanks	4841	pieces a year	DIGEST table 126	high	from accounts.tsv: quarters added up
+1941	import.tanks	tanks_from_abroad	1390	pieces a year	DIGEST table 126	high	from accounts.tsv: quarters added up
+1938	made.carriers	carriers_and_armoured_cars	681	pieces a year	DIGEST table 126	high	from accounts.tsv: quarters added up. Armoured cars, scout cars and command vehicles are in it
+1939	made.carriers	carriers_and_armoured_cars	1920	pieces a year	DIGEST table 126	high	from accounts.tsv: quarters added up. Armoured cars, scout cars and command vehicles are in it
+1940	made.carriers	carriers_and_armoured_cars	6070	pieces a year	DIGEST table 126	high	from accounts.tsv: quarters added up. Armoured cars, scout cars and command vehicles are in it
+1941	made.carriers	carriers_and_armoured_cars	10681	pieces a year	DIGEST table 126	high	from accounts.tsv: quarters added up. Armoured cars, scout cars and command vehicles are in it
+1936	made.carriers	carriers_and_armoured_cars	26	pieces, April 1936 to March 1937	DIGEST table 126, p. 148	high	Armoured cars, scout cars and command vehicles are in it
+1937	made.carriers	carriers_and_armoured_cars	83	pieces, April to December 1937	DIGEST table 126, p. 148	high	Armoured cars, scout cars and command vehicles are in it
+1939	made.guns.field	field_guns	0	pieces a year	DIGEST table 118	high	from accounts.tsv: quarters added up. Old guns were given new barrels in 1939, and are not counted
+1940	made.guns.field	field_guns	1359	pieces a year	DIGEST table 118	high	from accounts.tsv: quarters added up. Old guns were given new barrels in 1939, and are not counted
+1941	made.guns.field	field_guns	3173	pieces a year	DIGEST table 118	high	from accounts.tsv: quarters added up. Old guns were given new barrels in 1939, and are not counted
+1940	made.guns.heavy	medium_and_heavy_guns	35	pieces a year	DIGEST table 118	high	from accounts.tsv: quarters added up
+1941	made.guns.heavy	medium_and_heavy_guns	218	pieces a year	DIGEST table 118	high	from accounts.tsv: quarters added up
+1936	made.guns.heavy	Medium and heavy guns	0	pieces, April 1936 to March 1937	DIGEST table 118, p. 140	high	None
+1937	made.guns.heavy	Medium and heavy guns	0	pieces, April to December 1937	DIGEST table 118, p. 140	high	None
+1938	made.guns.heavy	Medium and heavy guns	0	pieces a year	DIGEST table 118, p. 140	high	None
+1939	made.guns.heavy	Medium and heavy guns	0	pieces a year	DIGEST table 118, p. 140	high	None
+1938	made.guns.antiaircraft.heavy	anti_aircraft_guns_heavy	203	pieces a year	DIGEST table 118	high	from accounts.tsv: quarters added up
+1939	made.guns.antiaircraft.heavy	anti_aircraft_guns_heavy	776	pieces a year	DIGEST table 118	high	from accounts.tsv: quarters added up
+1940	made.guns.antiaircraft.heavy	anti_aircraft_guns_heavy	1090	pieces a year	DIGEST table 118	high	from accounts.tsv: quarters added up
+1941	made.guns.antiaircraft.heavy	anti_aircraft_guns_heavy	1555	pieces a year	DIGEST table 118	high	from accounts.tsv: quarters added up
+1936	made.guns.antiaircraft.heavy	Heavy anti-aircraft guns	0	pieces, April 1936 to March 1937	DIGEST table 118, p. 140	high	None
+1937	made.guns.antiaircraft.heavy	Heavy anti-aircraft guns	0	pieces, April to December 1937	DIGEST table 118, p. 140	high	None
+1936	made.guns.antitank	anti_tank_and_tank_guns	29	pieces, April 1936 to March 1937	DIGEST table 118	high	from accounts.tsv
+1938	made.guns.antitank	anti_tank_and_tank_guns	360	pieces a year	DIGEST table 118	high	from accounts.tsv: quarters added up. Guns for tanks are in it; the source has the two together
+1939	made.guns.antitank	anti_tank_and_tank_guns	1000	pieces a year	DIGEST table 118	high	from accounts.tsv: quarters added up. Guns for tanks are in it; the source has the two together
+1940	made.guns.antitank	anti_tank_and_tank_guns	1773	pieces a year	DIGEST table 118	high	from accounts.tsv: quarters added up. Guns for tanks are in it; the source has the two together
+1941	made.guns.antitank	anti_tank_and_tank_guns	9361	pieces a year	DIGEST table 118	high	from accounts.tsv: quarters added up. Guns for tanks are in it; the source has the two together
+1936	made.rifles	rifles	3448	pieces, April 1936 to December 1937	DIGEST table 122	high	from accounts.tsv. April 1936 to December 1937
+1938	made.rifles	rifles	12028	pieces a year	DIGEST table 122	high	from accounts.tsv: quarters added up
+1939	made.rifles	rifles	34416	pieces a year	DIGEST table 122	high	from accounts.tsv: quarters added up
+1940	made.rifles	rifles	80763	pieces a year	DIGEST table 122	high	from accounts.tsv: quarters added up
+1941	made.rifles	rifles	78533	pieces a year	DIGEST table 122	high	from accounts.tsv: quarters added up
+1938	made.machineguns	machine_guns	5478	pieces a year	DIGEST table 122	high	from accounts.tsv: quarters added up. Rifle calibre. The yearly line of the table prints 5,418, the four quarters make 5,478: one of them is a slip
+1939	made.machineguns	machine_guns	16405	pieces a year	DIGEST table 122	high	from accounts.tsv: quarters added up. Rifle calibre
+1940	made.machineguns	machine_guns	30179	pieces a year	DIGEST table 122	high	from accounts.tsv: quarters added up. Rifle calibre
+1941	made.machineguns	machine_guns	39340	pieces a year	DIGEST table 122	high	from accounts.tsv: quarters added up. Rifle calibre
+1935	made.aircraft	aircraft	893	aircraft a year	DIGEST table 130	high	from accounts.tsv
+1936	made.aircraft	aircraft	1830	aircraft a year	DIGEST table 130	high	from accounts.tsv
+1937	made.aircraft	aircraft	2218	aircraft a year	DIGEST table 130	high	from accounts.tsv
+1938	made.aircraft	aircraft	2828	aircraft a year	DIGEST table 130	high	from accounts.tsv
+1939	made.aircraft	aircraft	7940	aircraft a year	DIGEST table 130	high	from accounts.tsv
+1940	made.aircraft	aircraft	15049	aircraft a year	DIGEST table 130	high	from accounts.tsv
+1941	made.aircraft	aircraft	20094	aircraft a year	DIGEST table 130	high	from accounts.tsv
+1940	import.aircraft	aircraft_from_america	1069	aircraft a year	DIGEST table 135	high	from accounts.tsv: quarters added up. Bought before the war and delivered between September 1939 and February 1940: 214 more. Seller: the United States and a few from Canada
+1941	import.aircraft	aircraft_from_america	1712	aircraft a year	DIGEST table 135	high	from accounts.tsv: quarters added up. Bought before the war and delivered between September 1939 and February 1940: 214 more. Seller: the United States and a few from Canada
+1940	launched.merchant	Merchant ships finished	801	thousand gross tons a year	ABS84 table 184	high	Finished, not launched; 100 gross tons and over, 775 of it in ships of 1,600 and more. DIGEST table 113, which leaves out later revisions, and accounts.tsv have 810
+1941	launched.merchant	Merchant ships finished	1192	thousand gross tons a year	ABS84 table 184	high	Finished, not launched; 100 gross tons and over, 1,154 of it in ships of 1,600 and more. DIGEST table 113, which leaves out later revisions, and accounts.tsv have 1,156
+1939-09-01	held.aircraft.combat	first_line_home and first_line_overseas	1911	aircraft	RICHARDS p. 18	high	from accounts.tsv, added up: 1,476 at home and 435 overseas. The Fleet Air Arm and the reserves behind the first line are not in it
+1936-01-01	held.guns.antiaircraft	anti_aircraft_heavy_ready	60	pieces	COLLIER p. 46	high	from accounts.tsv: heavy guns ready at home. Fit for use at home in 1936
+1939-09-01	held.guns.antiaircraft	anti_aircraft_heavy_ready	695	pieces	COLLIER p. 74	high	from accounts.tsv: heavy guns ready at home. The plan asked for 2,232; 425 of them modern
+# ==== 2. Made at home, what was missing
+1935	made.ore	Iron in the ore mined	3321	thousand tonnes a year	ABSTRACT table 236, p. 316	high	3,269 thousand long tons of pig iron to be had from 10,895 of ore: 30 per cent. Poor ore: the Jurassic belt has 28
+1936	made.ore	Iron in the ore mined	3871	thousand tonnes a year	ABSTRACT table 236, p. 316	high	3,810 thousand long tons of pig iron to be had from 12,701 of ore: 30 per cent. Poor ore: the Jurassic belt has 28
+1937	made.ore	Iron in the ore mined	4332	thousand tonnes a year	ABSTRACT table 236, p. 316	high	4,264 thousand long tons of pig iron to be had from 14,215 of ore: 30 per cent. Poor ore: the Jurassic belt has 28
+1938	made.ore	Iron in the ore mined	3615	thousand tonnes a year	ABSTRACT table 236, p. 316	high	3,558 thousand long tons of pig iron to be had from 11,859 of ore: 30 per cent. Poor ore: the Jurassic belt has 28
+1939	made.ore	Iron in the ore mined	4333	thousand tonnes a year	ours	medium	ABS84 table 167: 14,486 thousand long tons of ore, by its kinds at 50, 28 and 32 per cent of iron, the 207 of other kinds at 45 by our guess
+1940	made.ore	Iron in the ore mined	5262	thousand tonnes a year	ours	medium	ABS84 table 167: 17,702 thousand long tons of ore, by its kinds at 50, 28 and 32 per cent of iron, the 245 of other kinds at 45 by our guess
+1941	made.ore	Iron in the ore mined	5600	thousand tonnes a year	ours	medium	ABS84 table 167: 18,974 thousand long tons of ore, by its kinds at 50, 28 and 32 per cent of iron, the 224 of other kinds at 45 by our guess
+1935	made.pigiron	Pig iron and ferro-alloys	6527	thousand tonnes a year	ABS84 table 167	high	6,424 thousand long tons
+1936	made.pigiron	Pig iron and ferro-alloys	7845	thousand tonnes a year	ABS84 table 167	high	7,721 thousand long tons
+1935	made.oil	Oil from shale and coal, crude oil hardly any	404.2	thousand tonnes a year	ours	medium	88.7 million gallons of light oils from coal and shale (ABS84 table 165) at the weight of 1938 in PAYTON, 3.92 thousand tons a million gallons with the heavier oil of the shale, and 50 of creosote burnt
+1936	made.oil	Oil from shale and coal, crude oil hardly any	471.1	thousand tonnes a year	ours	medium	105.5 million gallons of light oils from coal and shale (ABS84 table 165) at the weight of 1938 in PAYTON, 3.92 thousand tons a million gallons with the heavier oil of the shale, and 50 of creosote burnt
+1937	made.oil	Oil from shale and coal, crude oil hardly any	508.6	thousand tonnes a year	ours	medium	114.9 million gallons of light oils from coal and shale (ABS84 table 165) at the weight of 1938 in PAYTON, 3.92 thousand tons a million gallons with the heavier oil of the shale, and 50 of creosote burnt
+1938	made.oil	Oil from shale, coal and the first wells	525.3	thousand tonnes a year	PAYTON table 49, p. 482	high	517 thousand long tons: 109 from shale, 215 benzole, 141 from hydrogenation at Billingham, 50 creosote
+1939	made.oil	Oil from shale and coal, crude oil hardly any	548	thousand tonnes a year	ours	medium	124.8 million gallons of light oils from coal and shale (ABS84 table 165) at the weight of 1938 in PAYTON, 3.92 thousand tons a million gallons with the heavier oil of the shale, and 50 of creosote burnt
+1940	made.oil	Oil from shale, coal and the first wells	670.6	thousand tonnes a year	PAYTON table 49, p. 482	high	660 thousand long tons: 123 from crude and shale, 228 benzole, 145 from hydrogenation, 158 creosote and pitch; DIGEST table 85 has 639
+1941	made.oil	Oil from shale, coal and the first wells	796.6	thousand tonnes a year	PAYTON table 49, p. 482	high	784 thousand long tons: 133 from crude and shale, 210 benzole, 110 from hydrogenation, 327 creosote and pitch; DIGEST table 85 has 765
+1935	made.aircraft.combat	Bombers, fighters, sea reconnaissance and naval aircraft	499	aircraft a year	DIGEST table 130, p. 152	high	Total less trainers and miscellaneous. Light bombers of old kinds went to training units before the war
+1936	made.aircraft.combat	Bombers, fighters, sea reconnaissance and naval aircraft	871	aircraft a year	DIGEST table 130, p. 152	high	Total less trainers and miscellaneous. Light bombers of old kinds went to training units before the war
+1937	made.aircraft.combat	Bombers, fighters, sea reconnaissance and naval aircraft	1294	aircraft a year	DIGEST table 130, p. 152	high	Total less trainers and miscellaneous. Light bombers of old kinds went to training units before the war
+1938	made.aircraft.combat	Bombers, fighters, sea reconnaissance and naval aircraft	1393	aircraft a year	DIGEST table 130, p. 152	high	Total less trainers and miscellaneous. Light bombers of old kinds went to training units before the war; Battles among them
+1939	made.aircraft.combat	Bombers, fighters, sea reconnaissance and naval aircraft	3731	aircraft a year	DIGEST table 130, p. 152	high	Total less trainers and miscellaneous. Light bombers of old kinds went to training units before the war
+1940	made.aircraft.combat	Bombers, fighters, sea reconnaissance and naval aircraft	8634	aircraft a year	DIGEST table 130, p. 152	high	Total less trainers and miscellaneous. Light bombers of old kinds went to training units before the war
+1941	made.aircraft.combat	Bombers, fighters, sea reconnaissance and naval aircraft	13160	aircraft a year	DIGEST table 130, p. 152	high	Total less trainers and miscellaneous. Light bombers of old kinds went to training units before the war
+1936	made.guns	Guns of all kinds for the army, tank guns with them	29	pieces in twelve months	DIGEST table 118, p. 140	high	Added up by us: 29 against tanks and in tanks, April 1936 to March 1937; no field, heavy or anti-aircraft gun. Naval guns not counted
+1937	made.guns	Guns of all kinds for the army, tank guns with them	104	pieces in nine months	DIGEST table 118, p. 140	high	Added up by us: 100 against tanks and in tanks, 4 for the coast, April to December. Naval guns not counted
+1938	made.guns	Guns of all kinds for the army, tank guns with them	575	pieces a year	DIGEST table 118, p. 140	high	Added up by us: 203 heavy anti-aircraft, 360 against tanks and in tanks, 12 for the coast. Naval guns not counted
+1939	made.guns	Guns of all kinds for the army, tank guns with them	1817	pieces a year	DIGEST table 118, p. 140	high	Added up by us: 30 light and 776 heavy anti-aircraft, 1,000 against tanks and in tanks, 11 for the coast; no new field gun. Naval guns not counted
+1940	made.guns	Guns of all kinds for the army, tank guns with them	5377	pieces a year	DIGEST table 118, p. 140	high	Added up by us: 1,359 field, 35 medium and heavy, 38 coast, 1,082 light and 1,090 heavy anti-aircraft, 1,773 against tanks and in tanks. Naval guns not counted
+1941	made.guns	Guns of all kinds for the army, tank guns with them	17048	pieces a year	DIGEST table 118, p. 140	high	Added up by us: 3,173 field, 218 medium and heavy, 61 coast, 2,680 light and 1,555 heavy anti-aircraft, 9,361 against tanks and in tanks. Naval guns not counted
+1937	made.guns.antitank	Anti-tank and tank guns	100	pieces, April to December 1937	DIGEST table 118, p. 140	high	2-pounders
+1939	made.guns.antiaircraft.light	Light anti-aircraft guns	30	pieces a year	DIGEST table 118, p. 140	high	From accounts.tsv and the yearly line of the table. None was made at home before September 1939; the 253 barrels that stood ready at the outbreak (COLLIER p. 74) were not from this production
+1940	made.guns.antiaircraft.light	Light anti-aircraft guns	1082	pieces a year	DIGEST table 118, p. 140	high	From accounts.tsv and the yearly line of the table. None was made at home before September 1939; the 253 barrels that stood ready at the outbreak (COLLIER p. 74) were not from this production
+1941	made.guns.antiaircraft.light	Light anti-aircraft guns	2680	pieces a year	DIGEST table 118, p. 140	high	From accounts.tsv and the yearly line of the table. None was made at home before September 1939; the 253 barrels that stood ready at the outbreak (COLLIER p. 74) were not from this production
+1936	made.guns.antiaircraft.light	Light anti-aircraft guns	0	pieces, April 1936 to March 1937	DIGEST table 118, p. 140	high	None
+1937	made.guns.antiaircraft.light	Light anti-aircraft guns	0	pieces, April to December 1937	DIGEST table 118, p. 140	high	None
+1938	made.guns.antiaircraft.light	Light anti-aircraft guns	0	pieces a year	DIGEST table 118, p. 140	high	None
+1936	made.guns.field	New field guns	0	pieces a year	DIGEST table 118, p. 140	high	None: the army lived on the guns of the World War
+1937	made.guns.field	New field guns	0	pieces a year	DIGEST table 118, p. 140	high	None: the army lived on the guns of the World War
+1938	made.guns.field	New field guns	0	pieces a year	DIGEST table 118, p. 140	high	None: the army lived on the guns of the World War
+1936	made.shells	Shells of all kinds for the army	184	thousand rounds in twelve months	DIGEST table 123, p. 145	medium	Added up by us: April 1936 to March 1937: 143 heavy anti-aircraft, 41 for tank and anti-tank guns, no field shell. Mortar bombs, grenades and naval shell not counted; before September 1939 the figures are of unfilled shell
+1937	made.shells	Shells of all kinds for the army	1157	thousand rounds in nine months	DIGEST table 123, p. 145	medium	Added up by us: April to December: 474 field, 514 heavy anti-aircraft, 169 for tank and anti-tank guns. Mortar bombs, grenades and naval shell not counted; before September 1939 the figures are of unfilled shell
+1938	made.shells	Shells of all kinds for the army	2618	thousand rounds a year	DIGEST table 123, p. 145	high	Added up by us: 1,034 field, 180 light and 1,108 heavy anti-aircraft, 296 for tank and anti-tank guns. Mortar bombs, grenades and naval shell not counted; before September 1939 the figures are of unfilled shell
+1939	made.shells	Shells of all kinds for the army	4624	thousand rounds a year	DIGEST table 123, p. 145	high	Added up by us: 1,529 field, 28 medium, 8 heavy, 39 coast, 710 light and 2,010 heavy anti-aircraft, 300 for tank and anti-tank guns; up to August not yet filled. Mortar bombs, grenades and naval shell not counted; before September 1939 the figures are of unfilled shell
+1940	made.shells	Shells of all kinds for the army	12189	thousand rounds a year	DIGEST table 123, p. 145	high	Added up by us: 6,175 field, 626 medium, 76 coast, 2,338 light and 2,138 heavy anti-aircraft, 836 for tank and anti-tank guns; heavy shell not given. Mortar bombs, grenades and naval shell not counted; before September 1939 the figures are of unfilled shell
+1941	made.shells	Shells of all kinds for the army	28256	thousand rounds a year	DIGEST table 123, p. 145	high	Added up by us: 11,763 field, 1,744 medium, 84 heavy, 70 coast, 4,648 light and 4,413 heavy anti-aircraft, 5,534 for tank and anti-tank guns. Mortar bombs, grenades and naval shell not counted; before September 1939 the figures are of unfilled shell
+1936	launched.warships	Warships finished, not launched	56000	tonnes, standard displacement	DIGEST tables 111 and 112, pp. 133-134	high	55.1 thousand long tons, added up by us from battleships down to landing craft: April 1936 to March 1937. With ships for the Dominions, without those for other states; small craft at their load
+1937	launched.warships	Warships finished, not launched	49800	tonnes, standard displacement	DIGEST tables 111 and 112, pp. 133-134	high	49.0 thousand long tons, added up by us from battleships down to landing craft: April to December only. With ships for the Dominions, without those for other states; small craft at their load
+1938	launched.warships	Warships finished, not launched	90100	tonnes, standard displacement	DIGEST tables 111 and 112, pp. 133-134	high	88.7 thousand long tons, added up by us from battleships down to landing craft: the carrier Ark Royal among them. With ships for the Dominions, without those for other states; small craft at their load
+1939	launched.warships	Warships finished, not launched	95600	tonnes, standard displacement	DIGEST tables 111 and 112, pp. 133-134	high	94.1 thousand long tons, added up by us from battleships down to landing craft. With ships for the Dominions, without those for other states; small craft at their load
+1940	launched.warships	Warships finished, not launched	267400	tonnes, standard displacement	DIGEST tables 111 and 112, pp. 133-134	high	263.2 thousand long tons, added up by us from battleships down to landing craft: one battleship, two carriers, 48 corvettes. With ships for the Dominions, without those for other states; small craft at their load
+1941	launched.warships	Warships finished, not launched	444200	tonnes, standard displacement	DIGEST tables 111 and 112, pp. 133-134	high	437.2 thousand long tons, added up by us from battleships down to landing craft: two battleships, two carriers, 70 corvettes. With ships for the Dominions, without those for other states; small craft at their load
+1935	launched.merchant	Merchant ships launched	499	thousand gross tons a year	ABS84 table 184	high	After Lloyd's Register, 100 gross tons and over; the few of Ireland (Eire) are in it. A gross ton is a measure of room, not of weight. From 1940 on the rows count what was finished
+1936	launched.merchant	Merchant ships launched	856	thousand gross tons a year	ABS84 table 184	high	After Lloyd's Register, 100 gross tons and over; the few of Ireland (Eire) are in it. A gross ton is a measure of room, not of weight. From 1940 on the rows count what was finished
+1937	launched.merchant	Merchant ships launched	921	thousand gross tons a year	ABS84 table 184	high	After Lloyd's Register, 100 gross tons and over; the few of Ireland (Eire) are in it. A gross ton is a measure of room, not of weight. From 1940 on the rows count what was finished
+1938	launched.merchant	Merchant ships launched	1030	thousand gross tons a year	ABS84 table 184	high	After Lloyd's Register, 100 gross tons and over; the few of Ireland (Eire) are in it. A gross ton is a measure of room, not of weight. From 1940 on the rows count what was finished
+1939	launched.merchant	Merchant ships launched	630	thousand gross tons a year	ABS84 table 184	high	After Lloyd's Register, 100 gross tons and over; the few of Ireland (Eire) are in it. A gross ton is a measure of room, not of weight. From 1940 on the rows count what was finished
+1935	made.trucks	Lorries, vans and buses made, for everybody	91942	vehicles a year	ABS84 table 185	high	86,746 for goods and 5,196 buses; chassis counted
+1936	made.trucks	Lorries, vans and buses made, for everybody	107609	vehicles in twelve months	CM38_S	low	Twelve months to September 1936, buses with them and taxis not. Seen only as an extract of a search
+1937	made.trucks	Lorries, vans and buses made, for everybody	118116	vehicles in twelve months	CM38_S	low	Twelve months to September 1937, buses with them and taxis not. Seen only as an extract of a search; CM39_S has the same figure without the months
+1938	made.trucks	Lorries, vans and buses made, for everybody	104000	vehicles a year	ABS84 table 185	medium	An estimate of the office; CM39_S has 105,171, by our reading for the twelve months to September
+1940	made.trucks	Lorries, vans and buses made, for everybody	131920	vehicles a year	ABS84 table 185	medium	Goods vehicles only, 108,176 of them of 15 hundredweight to 6 tons; not all makers are counted. The forces took 61,461 lorries and 28,121 trucks of 15 hundredweight (DIGEST table 127)
+1941	made.trucks	Lorries, vans and buses made, for everybody	140313	vehicles a year	ABS84 table 185	high	119,059 of them of 15 hundredweight to 6 tons
+1935	bought.trucks	New goods vehicles registered, Great Britain	68179	vehicles a year	ABS84 table 230	high	Those of the forces are not registered here; year from October to September. Farm vans and lorries with them
+1936	bought.trucks	New goods vehicles registered, Great Britain	76842	vehicles a year	ABS84 table 230	high	Those of the forces are not registered here; year from October to September. Farm vans and lorries with them
+1937	bought.trucks	New goods vehicles registered, Great Britain	79580	vehicles a year	ABS84 table 230	high	Those of the forces are not registered here; year from October to September. Farm vans and lorries with them
+1938	bought.trucks	New goods vehicles registered, Great Britain	69273	vehicles a year	ABS84 table 230	high	Those of the forces are not registered here; year from October to September. Farm vans and lorries with them
+1939	bought.trucks	New goods vehicles registered, Great Britain	61318	vehicles a year	ABS84 table 230	high	Those of the forces are not registered here. Farm vans and lorries with them
+1940	bought.trucks	New goods vehicles registered, Great Britain	16487	vehicles a year	ABS84 table 230	high	Those of the forces are not registered here. Farm vans and lorries with them
+1941	bought.trucks	New goods vehicles registered, Great Britain	11610	vehicles a year	ABS84 table 230	high	Those of the forces are not registered here. Farm vans and lorries with them
+# ==== 3. What came by sea, by sort and by seller. Most of it is paid in sterling; oil, copper, cotton, tobacco and machines in good part in dollars
+1936	import.coal	Coal, less what was sold on	26.5	thousand tonnes a year	BGS	high	26,060 long tons: nothing that counts. The country sells coal
+1937	import.coal	Coal, less what was sold on	17.2	thousand tonnes a year	BGS	high	16,921 long tons: nothing that counts. The country sells coal
+1938	import.coal	Coal, less what was sold on	9.1	thousand tonnes a year	BGS	high	8,992 long tons: nothing that counts. The country sells coal
+1939	import.coal	Coal, less what was sold on	12.1	thousand tonnes a year	BGS	high	11,920 long tons: nothing that counts. The country sells coal
+1940	import.coal	Coal, less what was sold on	22.6	thousand tonnes a year	BGS	high	22,268 long tons: nothing that counts. The country sells coal
+1941	import.coal	Coal, less what was sold on	2.3	thousand tonnes a year	BGS	high	2,239 long tons: nothing that counts. The country sells coal
+1935	import.ore	Iron ore, weight as shipped	4572	thousand tonnes a year	ABS84 table 222	medium	4.5 million long tons, rounded there. In 1938: 36 per cent from Sweden and Norway, 42 from French North Africa, France and the Low Countries, 22 from elsewhere (RAWMAT table 26)
+1936	import.ore	Iron ore, weight as shipped	6056	thousand tonnes a year	BGS	high	5,960,385 long tons, manganese-bearing ore not counted. In 1938: 36 per cent from Sweden and Norway, 42 from French North Africa, France and the Low Countries, 22 from elsewhere (RAWMAT table 26)
+1937	import.ore	Iron ore, weight as shipped	7152	thousand tonnes a year	BGS	high	7,038,753 long tons, manganese-bearing ore not counted. In 1938: 36 per cent from Sweden and Norway, 42 from French North Africa, France and the Low Countries, 22 from elsewhere (RAWMAT table 26)
+1938	import.ore	Iron ore, weight as shipped	5247	thousand tonnes a year	BGS	high	5,164,149 long tons, manganese-bearing ore not counted. In 1938: 36 per cent from Sweden and Norway, 42 from French North Africa, France and the Low Countries, 22 from elsewhere (RAWMAT table 26)
+1939	import.ore	Iron ore, weight as shipped	5394	thousand tonnes a year	BGS	high	5,308,398 long tons, manganese-bearing ore not counted. In 1938: 36 per cent from Sweden and Norway, 42 from French North Africa, France and the Low Countries, 22 from elsewhere (RAWMAT table 26)
+1940	import.ore	Iron ore, weight as shipped	4635	thousand tonnes a year	BGS	high	4,562,252 long tons, manganese-bearing ore not counted. Narvik was lost in April 1940 and French North Africa in June
+1941	import.ore	Iron ore, weight as shipped	2332	thousand tonnes a year	BGS	high	2,294,988 long tons, manganese-bearing ore not counted. All that was left without Scandinavia and French North Africa
+1935	import.ore.iron	Iron in the ore brought in	2743	thousand tonnes a year	ours	low	import.ore at 60 per cent of iron. Imported ore was a third of the ore used in 1937 and half of its iron (RAWMAT p. 58), which would make it 60 to 66
+1936	import.ore.iron	Iron in the ore brought in	3634	thousand tonnes a year	ours	low	import.ore at 60 per cent of iron. Imported ore was a third of the ore used in 1937 and half of its iron (RAWMAT p. 58), which would make it 60 to 66
+1937	import.ore.iron	Iron in the ore brought in	4291	thousand tonnes a year	ours	low	import.ore at 60 per cent of iron. Imported ore was a third of the ore used in 1937 and half of its iron (RAWMAT p. 58), which would make it 60 to 66
+1938	import.ore.iron	Iron in the ore brought in	3148	thousand tonnes a year	ours	low	import.ore at 60 per cent of iron. Imported ore was a third of the ore used in 1937 and half of its iron (RAWMAT p. 58), which would make it 60 to 66
+1939	import.ore.iron	Iron in the ore brought in	3236	thousand tonnes a year	ours	low	import.ore at 60 per cent of iron. Imported ore was a third of the ore used in 1937 and half of its iron (RAWMAT p. 58), which would make it 60 to 66
+1940	import.ore.iron	Iron in the ore brought in	2781	thousand tonnes a year	ours	low	import.ore at 60 per cent of iron. Imported ore was a third of the ore used in 1937 and half of its iron (RAWMAT p. 58), which would make it 60 to 66
+1941	import.ore.iron	Iron in the ore brought in	1399	thousand tonnes a year	ours	low	import.ore at 60 per cent of iron. Imported ore was a third of the ore used in 1937 and half of its iron (RAWMAT p. 58), which would make it 60 to 66
+1935	import.steel	Steel brought in, reckoned as ingots	1207	thousand tonnes a year	ABS84 table 169	high	1,188 thousand long tons of ingots: 6 as ingots, 416 half-finished, 766 finished. 
+1936	import.steel	Steel brought in, reckoned as ingots	1337	thousand tonnes a year	ABS84 table 169	high	1,316 thousand long tons of ingots: 6 as ingots, 630 half-finished, 680 finished. 
+1937	import.steel	Steel brought in, reckoned as ingots	1506	thousand tonnes a year	ABS84 table 169	high	1,482 thousand long tons of ingots: 33 as ingots, 676 half-finished, 773 finished. From the United States 315 (RAWMAT table 28)
+1938	import.steel	Steel brought in, reckoned as ingots	1039	thousand tonnes a year	ABS84 table 169	high	1,023 thousand long tons of ingots: 23 as ingots, 403 half-finished, 597 finished. Sellers: Belgium, Luxemburg and France 47 per cent, America 24, India and other parts of the Empire overseas 12, Sweden 9 (RAWMAT tables 25 and 26)
+1939	import.steel	Steel brought in, reckoned as ingots	1631	thousand tonnes a year	ABS84 table 169	high	1,605 thousand long tons of ingots: 24 as ingots, 927 half-finished, 654 finished. From the United States only 146 (RAWMAT table 28)
+1940	import.steel	Steel brought in, reckoned as ingots	3433	thousand tonnes a year	ABS84 table 169	high	3,379 thousand long tons of ingots: 488 as ingots, 1,818 half-finished, 1,073 finished. From the United States 2,686 thousand long tons of iron and steel, scrap not counted (RAWMAT table 28)
+1941	import.steel	Steel brought in, reckoned as ingots	3781	thousand tonnes a year	ABS84 table 169	high	3,721 thousand long tons of ingots: 563 as ingots, 2,090 half-finished, 1,068 finished. From the United States 3,350 thousand long tons of iron and steel, scrap not counted (RAWMAT table 28)
+1935	import.pigiron	Pig iron	85.6	thousand tonnes a year	ABS84 table 222	high	84.24 thousand long tons
+1936	import.pigiron	Pig iron	251.2	thousand tonnes a year	ABS84 table 222	high	247.26 thousand long tons
+1937	import.pigiron	Pig iron	648.3	thousand tonnes a year	ABS84 table 222	high	638.03 thousand long tons
+1938	import.pigiron	Pig iron	401.5	thousand tonnes a year	ABS84 table 222	high	395.14 thousand long tons
+1939	import.pigiron	Pig iron	360.1	thousand tonnes a year	ABS84 table 222	high	354.4 thousand long tons
+1940	import.pigiron	Pig iron	686.8	thousand tonnes a year	ABS84 table 222	high	675.97 thousand long tons
+1941	import.pigiron	Pig iron	987.1	thousand tonnes a year	ABS84 table 222	high	971.48 thousand long tons: 500 from America and 434 from India (RAWMAT p. 342)
+1935	import.scrap	Iron and steel scrap	406.4	thousand tonnes a year	ABS84 table 222	medium	0.4 million long tons, rounded there, ships for breaking up with it
+1936	import.scrap	Iron and steel scrap	1118	thousand tonnes a year	ABS84 table 222	medium	1.1 million long tons, rounded there, ships for breaking up with it
+1937	import.scrap	Iron and steel scrap	1016	thousand tonnes a year	ABS84 table 222	medium	1.0 million long tons, rounded there, ships for breaking up with it. 706 thousand from the United States
+1938	import.scrap	Iron and steel scrap	609.6	thousand tonnes a year	ABS84 table 222	medium	0.6 million long tons, rounded there
+1939	import.scrap	Iron and steel scrap	609.6	thousand tonnes a year	ABS84 table 222	medium	0.6 million long tons, rounded there. 499 thousand from the United States
+1940	import.scrap	Iron and steel scrap	914.4	thousand tonnes a year	ABS84 table 222	medium	0.9 million long tons, rounded there. 896 thousand from the United States
+1941	import.scrap	Iron and steel scrap	508	thousand tonnes a year	ABS84 table 222	medium	0.5 million long tons, rounded there. 530 thousand from the United States
+1935	import.oil	Oil, crude and refined, less what was sold on	10154	thousand tonnes a year	ours	medium	9,994 thousand long tons: the tons of 1936 (BGS) by the gallons of the two years (ABS84 table 222)
+1936	import.oil	Oil, crude and refined, less what was sold on	10604	thousand tonnes a year	BGS	high	10,437 thousand long tons, added up by us; bitumen and wax not counted
+1937	import.oil	Oil, crude and refined, less what was sold on	11127	thousand tonnes a year	BGS	high	10,951 thousand long tons, added up by us; bitumen and wax not counted
+1938	import.oil	Oil, crude and refined, less what was sold on	11702	thousand tonnes a year	BGS	high	11,517 thousand long tons, added up by us; bitumen and wax not counted. PAYTON table 51 has 11,618 with what was sold on, 403 of it Admiralty fuel
+1939	import.oil	Oil, crude and refined, less what was sold on	10920	thousand tonnes a year	BGS	high	10,747 thousand long tons, added up by us; bitumen and wax not counted. From September on it came to little more than half
+1935	import.oil.petrol	Petrol, aviation spirit and white spirit	4002	thousand tonnes a year	ours	medium	3,939 thousand long tons; the tons of 1936 by the gallons of the two years, ABS84
+1936	import.oil.petrol	Petrol, aviation spirit and white spirit	4130	thousand tonnes a year	BGS	high	4,065 thousand long tons
+1937	import.oil.petrol	Petrol, aviation spirit and white spirit	4384	thousand tonnes a year	BGS	high	4,314 thousand long tons
+1938	import.oil.petrol	Petrol, aviation spirit and white spirit	4792	thousand tonnes a year	BGS	high	4,717 thousand long tons
+1939	import.oil.petrol	Petrol, aviation spirit and white spirit	4514	thousand tonnes a year	BGS	high	4,442 thousand long tons
+1940	import.oil.petrol	Petrol, aviation spirit and white spirit	3715	thousand tonnes a year	DIGEST table 83, p. 87	high	3,656 thousand long tons. Aviation spirit 632 of it (PAYTON table 51)
+1941	import.oil.petrol	Petrol, aviation spirit and white spirit	4876	thousand tonnes a year	DIGEST table 83, p. 87	high	4,799 thousand long tons. Aviation spirit 819 of it (PAYTON table 51)
+1935	import.oil.heavy	Gas oil, diesel oil and fuel oil	3093	thousand tonnes a year	ours	medium	3,044 thousand long tons; the tons of 1936 by the gallons of the two years, ABS84
+1936	import.oil.heavy	Gas oil, diesel oil and fuel oil	3188	thousand tonnes a year	BGS	high	3,137 thousand long tons
+1937	import.oil.heavy	Gas oil, diesel oil and fuel oil	3352	thousand tonnes a year	BGS	high	3,299 thousand long tons
+1938	import.oil.heavy	Gas oil, diesel oil and fuel oil	3426	thousand tonnes a year	BGS	high	3,372 thousand long tons
+1939	import.oil.heavy	Gas oil, diesel oil and fuel oil	3051	thousand tonnes a year	BGS	high	3,003 thousand long tons
+1940	import.oil.heavy	Gas oil, diesel oil and fuel oil	4676	thousand tonnes a year	DIGEST table 83, p. 87	high	4,602 thousand long tons. For the Admiralty 1,991 (PAYTON table 51)
+1941	import.oil.heavy	Gas oil, diesel oil and fuel oil	5731	thousand tonnes a year	DIGEST table 83, p. 87	high	5,640 thousand long tons. For the Admiralty 2,449 (PAYTON table 51)
+1935	import.oil.kerosene	Paraffin	688.6	thousand tonnes a year	ours	medium	678 thousand long tons; the tons of 1936 by the gallons of the two years, ABS84
+1936	import.oil.kerosene	Paraffin	764.3	thousand tonnes a year	BGS	high	752 thousand long tons
+1937	import.oil.kerosene	Paraffin	787	thousand tonnes a year	BGS	high	775 thousand long tons
+1938	import.oil.kerosene	Paraffin	749.3	thousand tonnes a year	BGS	high	737 thousand long tons
+1939	import.oil.kerosene	Paraffin	754	thousand tonnes a year	BGS	high	742 thousand long tons
+1940	import.oil.kerosene	Paraffin	1015	thousand tonnes a year	DIGEST table 83, p. 87	high	999 thousand long tons
+1941	import.oil.kerosene	Paraffin	1079	thousand tonnes a year	DIGEST table 83, p. 87	high	1,062 thousand long tons
+1935	import.oil.crude	Crude oil for the refineries at home	1974	thousand tonnes a year	ours	medium	1,943 thousand long tons; the tons of 1936 by the gallons of the two years, ABS84
+1936	import.oil.crude	Crude oil for the refineries at home	2068	thousand tonnes a year	BGS	high	2,035 thousand long tons
+1937	import.oil.crude	Crude oil for the refineries at home	2143	thousand tonnes a year	BGS	high	2,109 thousand long tons
+1938	import.oil.crude	Crude oil for the refineries at home	2308	thousand tonnes a year	BGS	high	2,272 thousand long tons
+1939	import.oil.crude	Crude oil for the refineries at home	2200	thousand tonnes a year	BGS	high	2,166 thousand long tons
+1940	import.oil.crude	Crude oil for the refineries at home	1571	thousand tonnes a year	DIGEST table 83, p. 87	high	1,546 thousand long tons
+1941	import.oil.crude	Crude oil for the refineries at home	1077	thousand tonnes a year	DIGEST table 83, p. 87	high	1,060 thousand long tons
+1935	import.oil.lubricating	Lubricating oil	396.2	thousand tonnes a year	ours	medium	390 thousand long tons; the tons of 1936 by the gallons of the two years, ABS84
+1936	import.oil.lubricating	Lubricating oil	453.7	thousand tonnes a year	BGS	high	447 thousand long tons
+1937	import.oil.lubricating	Lubricating oil	462	thousand tonnes a year	BGS	high	455 thousand long tons
+1938	import.oil.lubricating	Lubricating oil	426	thousand tonnes a year	BGS	high	419 thousand long tons
+1939	import.oil.lubricating	Lubricating oil	400.5	thousand tonnes a year	BGS	high	394 thousand long tons
+1940	import.oil.lubricating	Lubricating oil	587.3	thousand tonnes a year	DIGEST table 83, p. 87	high	578 thousand long tons
+1941	import.oil.lubricating	Lubricating oil	498.9	thousand tonnes a year	DIGEST table 83, p. 87	high	491 thousand long tons
+1938	import.oil.from.caribbean	Curaçao, Aruba, Venezuela and Trinidad; British and Dutch companies, part of it for sterling	45.8	per cent of import.oil	PAYTON table 4, p. 103	high	102.4 of 223.4 thousand long tons a week, mean of 1938
+1939-09	import.oil.from.caribbean	Curaçao, Aruba, Venezuela and Trinidad; British and Dutch companies, part of it for sterling	46.2	per cent of import.oil	PAYTON table 4, p. 103	high	66.6 of 144.1 thousand long tons a week, September to November 1939
+1939-12	import.oil.from.caribbean	Curaçao, Aruba, Venezuela and Trinidad; British and Dutch companies, part of it for sterling	39.4	per cent of import.oil	PAYTON table 4, p. 103	high	83.4 of 211.6 thousand long tons a week, December 1939 to February 1940
+1940-03	import.oil.from.caribbean	Curaçao, Aruba, Venezuela and Trinidad; British and Dutch companies, part of it for sterling	47.7	per cent of import.oil	PAYTON table 4, p. 103	high	121.7 of 255.3 thousand long tons a week, March to May 1940
+1938	import.oil.from.usa	The United States, mainly the Gulf ports: dollars	17.7	per cent of import.oil	PAYTON table 4, p. 103	high	39.6 of 223.4 thousand long tons a week, mean of 1938
+1939-09	import.oil.from.usa	The United States, mainly the Gulf ports: dollars	19.2	per cent of import.oil	PAYTON table 4, p. 103	high	27.7 of 144.1 thousand long tons a week, September to November 1939
+1939-12	import.oil.from.usa	The United States, mainly the Gulf ports: dollars	13.5	per cent of import.oil	PAYTON table 4, p. 103	high	28.6 of 211.6 thousand long tons a week, December 1939 to February 1940
+1940-03	import.oil.from.usa	The United States, mainly the Gulf ports: dollars	17	per cent of import.oil	PAYTON table 4, p. 103	high	43.4 of 255.3 thousand long tons a week, March to May 1940
+1938	import.oil.from.iran	Iran: a British company, sterling	19.3	per cent of import.oil	PAYTON table 4, p. 103	high	43.2 of 223.4 thousand long tons a week, mean of 1938
+1939-09	import.oil.from.iran	Iran: a British company, sterling	23.8	per cent of import.oil	PAYTON table 4, p. 103	high	34.3 of 144.1 thousand long tons a week, September to November 1939
+1939-12	import.oil.from.iran	Iran: a British company, sterling	26.3	per cent of import.oil	PAYTON table 4, p. 103	high	55.7 of 211.6 thousand long tons a week, December 1939 to February 1940
+1940-03	import.oil.from.iran	Iran: a British company, sterling	16.8	per cent of import.oil	PAYTON table 4, p. 103	high	42.8 of 255.3 thousand long tons a week, March to May 1940
+1938	import.oil.from.mediterranean	Iraq, by Haifa and Tripoli, and Romania	10.6	per cent of import.oil	PAYTON table 4, p. 103	high	23.7 of 223.4 thousand long tons a week, mean of 1938; Russia is in it with 5.3
+1939-09	import.oil.from.mediterranean	Iraq, by Haifa and Tripoli, and Romania	7.1	per cent of import.oil	PAYTON table 4, p. 103	high	10.2 of 144.1 thousand long tons a week, September to November 1939
+1939-12	import.oil.from.mediterranean	Iraq, by Haifa and Tripoli, and Romania	13.1	per cent of import.oil	PAYTON table 4, p. 103	high	27.8 of 211.6 thousand long tons a week, December 1939 to February 1940
+1940-03	import.oil.from.mediterranean	Iraq, by Haifa and Tripoli, and Romania	11	per cent of import.oil	PAYTON table 4, p. 103	high	28.0 of 255.3 thousand long tons a week, March to May 1940
+1938	import.oil.from.other	All others	6.5	per cent of import.oil	PAYTON table 4, p. 103	high	14.5 of 223.4 thousand long tons a week, mean of 1938
+1939-09	import.oil.from.other	All others	3.7	per cent of import.oil	PAYTON table 4, p. 103	high	5.3 of 144.1 thousand long tons a week, September to November 1939
+1939-12	import.oil.from.other	All others	7.6	per cent of import.oil	PAYTON table 4, p. 103	high	16.1 of 211.6 thousand long tons a week, December 1939 to February 1940
+1940-03	import.oil.from.other	All others	7.6	per cent of import.oil	PAYTON table 4, p. 103	high	19.4 of 255.3 thousand long tons a week, March to May 1940
+1938	import.ore.from.scandinavia	Sweden and Norway	36	per cent of import.ore	RAWMAT table 26, p. 158	high	1,854 thousand long tons in 1938; Table 26
+1938	import.ore.from.frenchandlow	French North Africa, France and the Low Countries	42	per cent of import.ore	RAWMAT table 26, p. 158	high	2,171 thousand long tons in 1938; Table 26. By far the most from Algeria and Tunisia, by our reading of the two tables
+1938	import.ore.from.other	Others, Spain and Sierra Leone by our reading	22	per cent of import.ore	ours	medium	What is left of 100
+1935	import.copper	Copper, not wrought, less what was sold on	276.3	thousand tonnes a year	ABS84 table 222	high	271.92 thousand long tons. Sellers of 1938: America, that is Canada, Chile and the United States, 72 per cent; Northern Rhodesia and others in Africa 27 (RAWMAT table 25)
+1936	import.copper	Copper, not wrought, less what was sold on	228	thousand tonnes a year	ABS84 table 222	high	224.42 thousand long tons. Sellers of 1938: America, that is Canada, Chile and the United States, 72 per cent; Northern Rhodesia and others in Africa 27 (RAWMAT table 25)
+1937	import.copper	Copper, not wrought, less what was sold on	297.9	thousand tonnes a year	ABS84 table 222	high	293.24 thousand long tons. Sellers of 1938: America, that is Canada, Chile and the United States, 72 per cent; Northern Rhodesia and others in Africa 27 (RAWMAT table 25)
+1938	import.copper	Copper, not wrought, less what was sold on	263.8	thousand tonnes a year	ABS84 table 222	high	259.62 thousand long tons. Sellers of 1938: America, that is Canada, Chile and the United States, 72 per cent; Northern Rhodesia and others in Africa 27 (RAWMAT table 25)
+1939	import.copper	Copper, not wrought, less what was sold on	312.5	thousand tonnes a year	ABS84 table 222	high	307.56 thousand long tons. Sellers of 1938: America, that is Canada, Chile and the United States, 72 per cent; Northern Rhodesia and others in Africa 27 (RAWMAT table 25)
+1940	import.copper	Copper, not wrought, less what was sold on	480.4	thousand tonnes a year	ABS84 table 222	high	472.82 thousand long tons. In September 1939 187 thousand were bought in Canada within a month (RAWMAT p. 255)
+1941	import.copper	Copper, not wrought, less what was sold on	456.7	thousand tonnes a year	ABS84 table 222	high	449.44 thousand long tons. Sellers of 1938: America, that is Canada, Chile and the United States, 72 per cent; Northern Rhodesia and others in Africa 27 (RAWMAT table 25)
+1938	import.copper.from.america	Canada, Chile, the United States	72	per cent of import.copper	RAWMAT table 25, p. 152	high	In good part dollars
+1938	import.copper.from.africa	Northern Rhodesia and others	27	per cent of import.copper	RAWMAT table 25, p. 152	high	Africa, Asia and Australia together; the copper is Rhodesian. Sterling
+1938	import.steel.from.west	Belgium, Luxemburg, France	47	per cent of import.steel	RAWMAT table 26, p. 158	high	622 thousand long tons; the Netherlands, Italy and French North Africa counted with them. Share of 1,341 thousand long tons of iron and steel of every kind, weight as sold
+1938	import.steel.from.america	The United States and Canada	24	per cent of import.steel	RAWMAT table 25, p. 152	high	Dollars. Share of 1,341 thousand long tons of iron and steel of every kind, weight as sold
+1938	import.steel.from.empire	India and other countries of Africa, Asia and Australia	12	per cent of import.steel	RAWMAT table 25, p. 152	medium	The book has Africa, Asia and Australasia together; India for the most part, by our reading. Share of 1,341 thousand long tons of iron and steel of every kind, weight as sold
+1938	import.steel.from.scandinavia	Sweden and Norway	9	per cent of import.steel	RAWMAT table 26, p. 158	high	124 thousand long tons. Share of 1,341 thousand long tons of iron and steel of every kind, weight as sold
+1935	import.rubber	Raw rubber, less what was sold on	128.8	thousand tonnes a year	ABS84 table 222	high	126.8 thousand long tons
+1936	import.rubber	Raw rubber, less what was sold on	-7.5	thousand tonnes a year	ABS84 table 222	high	-7.4 thousand long tons. Below nought: more was sold on from the London stocks than came in; the works used 99
+1937	import.rubber	Raw rubber, less what was sold on	92.5	thousand tonnes a year	ABS84 table 222	high	91.0 thousand long tons
+1938	import.rubber	Raw rubber, less what was sold on	134.1	thousand tonnes a year	ABS84 table 222	high	132.0 thousand long tons. 99 per cent from Malaya, Ceylon, the Dutch Indies and other countries of Asia and Africa (RAWMAT table 25)
+1939	import.rubber	Raw rubber, less what was sold on	70.3	thousand tonnes a year	ABS84 table 222	high	69.2 thousand long tons
+1940	import.rubber	Raw rubber, less what was sold on	203	thousand tonnes a year	ABS84 table 222	high	199.8 thousand long tons
+1941	import.rubber	Raw rubber, less what was sold on	170.7	thousand tonnes a year	ABS84 table 222	high	168.0 thousand long tons
+1935	import.grain	Wheat, barley, maize and wheat flour	9504	thousand tonnes a year	ABS84 table 222	high	Added up by us in thousand long tons: wheat 5,100, barley 855, maize 3,000, flour 399; wheat and maize are rounded to the hundred thousand. Oats and oil-cake not counted
+1936	import.grain	Wheat, barley, maize and wheat flour	10194	thousand tonnes a year	ABS84 table 222	high	Added up by us in thousand long tons: wheat 5,000, barley 915, maize 3,700, flour 418; wheat and maize are rounded to the hundred thousand. Oats and oil-cake not counted
+1937	import.grain	Wheat, barley, maize and wheat flour	9892	thousand tonnes a year	ABS84 table 222	high	Added up by us in thousand long tons: wheat 4,800, barley 909, maize 3,600, flour 427; wheat and maize are rounded to the hundred thousand. Oats and oil-cake not counted
+1938	import.grain	Wheat, barley, maize and wheat flour	9509	thousand tonnes a year	ABS84 table 222	high	Added up by us in thousand long tons: wheat 5,081, barley 994, maize 2,900, flour 384; wheat and maize are rounded to the hundred thousand. Oats and oil-cake not counted. Wheat of 1938 from HC_WHEAT47
+1939	import.grain	Wheat, barley, maize and wheat flour	8793	thousand tonnes a year	ABS84 table 222	high	Added up by us in thousand long tons: wheat 5,300, barley 687, maize 2,300, flour 367; wheat and maize are rounded to the hundred thousand. Oats and oil-cake not counted
+1940	import.grain	Wheat, barley, maize and wheat flour	9078	thousand tonnes a year	ABS84 table 222	high	Added up by us in thousand long tons: wheat 5,800, barley 457, maize 2,100, flour 577; wheat and maize are rounded to the hundred thousand. Oats and oil-cake not counted
+1941	import.grain	Wheat, barley, maize and wheat flour	6982	thousand tonnes a year	ABS84 table 222	high	Added up by us in thousand long tons: wheat 5,400, barley 64, maize 700, flour 708; wheat and maize are rounded to the hundred thousand. Oats and oil-cake not counted
+1936	import.wheat.from.canada	Canada	38.5	per cent of the wheat brought in	HC_WHEAT47	high	1,935.0 of 5,031.1 thousand long tons, mean of 1934 to 1938
+1938	import.wheat.from.canada	Canada	28.4	per cent of the wheat brought in	HC_WHEAT47	high	1,442 of 5,081 thousand long tons
+1936	import.wheat.from.australia	Australia	23.1	per cent of the wheat brought in	HC_WHEAT47	high	1,160.0 of 5,031.1 thousand long tons, mean of 1934 to 1938
+1938	import.wheat.from.australia	Australia	30.5	per cent of the wheat brought in	HC_WHEAT47	high	1,550 of 5,081 thousand long tons
+1936	import.wheat.from.argentina	Argentina	15.9	per cent of the wheat brought in	HC_WHEAT47	high	800.7 of 5,031.1 thousand long tons, mean of 1934 to 1938
+1938	import.wheat.from.argentina	Argentina	5.7	per cent of the wheat brought in	HC_WHEAT47	high	291 of 5,081 thousand long tons
+1936	import.wheat.from.russia	Soviet Union	5.3	per cent of the wheat brought in	HC_WHEAT47	high	268.4 of 5,031.1 thousand long tons, mean of 1934 to 1938
+1938	import.wheat.from.russia	Soviet Union	9.4	per cent of the wheat brought in	HC_WHEAT47	high	477 of 5,081 thousand long tons
+1936	import.wheat.from.usa	United States	4	per cent of the wheat brought in	HC_WHEAT47	high	200.7 of 5,031.1 thousand long tons, mean of 1934 to 1938
+1938	import.wheat.from.usa	United States	15.6	per cent of the wheat brought in	HC_WHEAT47	high	790 of 5,081 thousand long tons
+1936	import.dry	All imports but oil	55883	thousand tonnes a year	HANCOCK p. 206	high	from accounts.tsv: 13.75 million long tons a quarter, the mean of 1934 to 1938, by four
+1940	import.dry	All imports but oil	43039	thousand tonnes a year	DIGEST table 161, p. 184	high	42,359 thousand long tons, twelve months added up by us; Ireland (Eire) not counted
+1941	import.dry	All imports but oil	30967	thousand tonnes a year	DIGEST table 161, p. 184	high	30,478 thousand long tons; 505 from Ireland (Eire) not counted
+1936	import.dry.food	Food and fodder	22353	thousand tonnes a year	HANCOCK p. 80	high	5.5 million long tons a quarter, the mean of 1934 to 1938, by four
+1940	import.dry.food	Food and fodder	19608	thousand tonnes a year	DIGEST table 161, p. 184	high	19,298 thousand long tons, months added up by us
+1941	import.dry.food	Food and fodder	14889	thousand tonnes a year	DIGEST table 161, p. 184	high	14,654 thousand long tons: grain and pulses 7,315, oilseeds and fats 1,948, sugar 1,658, meat 1,433 (table 162)
+1936	import.dry.materials	Raw materials, timber and paper among them	26417	thousand tonnes a year	HANCOCK p. 80	high	6.5 million long tons a quarter, the mean of 1934 to 1938, by four
+1940	import.dry.materials	Raw materials	22405	thousand tonnes a year	DIGEST table 161, p. 184	high	22,051 thousand long tons, months added up by us
+1941	import.dry.materials	Raw materials	15287	thousand tonnes a year	DIGEST table 161, p. 184	high	15,046 thousand long tons: iron and steel 5,176, ore 2,298, timber 1,976, other metals and ores 1,463 (table 163)
+1940	import.from.northamerica	The United States and Canada	36	per cent of import.dry	BEHRENS p. 109	high	January to August 1940; 20 per cent still came from near by, Scandinavia, France, Spain and North Africa
+1941	import.from.northamerica	The United States and Canada	54	per cent of import.dry	BEHRENS p. 109	high	4 per cent from near by, 5 from Australia and New Zealand
+1939	import.dry.materials.from.usa	The United States	8	per cent of raw materials	RAWMAT table 29, p. 161	high	1.9 of 24.8 million long tons
+1940	import.dry.materials.from.usa	The United States	24	per cent of raw materials	RAWMAT table 29, p. 161	high	5.4 of 22.1 million long tons
+1941	import.dry.materials.from.usa	The United States	37	per cent of raw materials	RAWMAT table 29, p. 161	high	5.6 of 15.0 million long tons
+1935	export.coal	Coal shipped abroad and as ships' fuel	52022	thousand tonnes a year	ABS84 table 151	high	51.2 million long tons
+1936	export.coal	Coal shipped abroad and as ships' fuel	47246	thousand tonnes a year	ABS84 table 151	high	46.5 million long tons
+1937	export.coal	Coal shipped abroad and as ships' fuel	52834	thousand tonnes a year	ABS84 table 151	high	52.0 million long tons
+1938	export.coal	Coal shipped abroad and as ships' fuel	47043	thousand tonnes a year	ABS84 table 151	high	46.3 million long tons
+1935	export.steel	Steel sold abroad, half-finished and finished	1762	thousand tonnes a year	ABS84 table 223	high	1,733.9 thousand long tons; goods made of iron and steel, 422.4, and machines come on top. Weight as sold, wrought iron with it, while import.steel and made.steel are reckoned in ingots
+1936	export.steel	Steel sold abroad, half-finished and finished	1674	thousand tonnes a year	ABS84 table 223	high	1,647.7 thousand long tons; goods made of iron and steel, 444.6, and machines come on top. Weight as sold, wrought iron with it, while import.steel and made.steel are reckoned in ingots
+1937	export.steel	Steel sold abroad, half-finished and finished	1970	thousand tonnes a year	ABS84 table 223	high	1,939.0 thousand long tons; goods made of iron and steel, 469.4, and machines come on top. Weight as sold, wrought iron with it, while import.steel and made.steel are reckoned in ingots
+1938	export.steel	Steel sold abroad, half-finished and finished	1382	thousand tonnes a year	ABS84 table 223	high	1,360.4 thousand long tons; goods made of iron and steel, 454.8, and machines come on top. Weight as sold, wrought iron with it, while import.steel and made.steel are reckoned in ingots
+1939	export.steel	Steel sold abroad, half-finished and finished	1168	thousand tonnes a year	ABS84 table 223	high	1,149.2 thousand long tons; goods made of iron and steel, 355.9, and machines come on top. Weight as sold, wrought iron with it, while import.steel and made.steel are reckoned in ingots
+1940	export.steel	Steel sold abroad, half-finished and finished	841.4	thousand tonnes a year	ABS84 table 223	high	828.1 thousand long tons; goods made of iron and steel, 224.2, and machines come on top. Weight as sold, wrought iron with it, while import.steel and made.steel are reckoned in ingots
+1941	export.steel	Steel sold abroad, half-finished and finished	353.1	thousand tonnes a year	ABS84 table 223	high	347.5 thousand long tons; goods made of iron and steel, 119.8, and machines come on top. Weight as sold, wrought iron with it, while import.steel and made.steel are reckoned in ingots
+1938	need.oil	Oil used, ships' fuel with it	10938	thousand tonnes a year	PAYTON table 52, p. 483	high	10,765 thousand long tons. Navy 403, foreign trade 1,425, petrol for the roads 5,218, aviation 113
+1940	need.oil	Oil used, ships' fuel with it	11667	thousand tonnes a year	PAYTON table 52, p. 483	high	11,483 thousand long tons. Navy 2,596, petrol for the roads 3,764, aviation 404
+1941	need.oil	Oil used, ships' fuel with it	11797	thousand tonnes a year	PAYTON table 52, p. 483	high	11,611 thousand long tons. Navy 2,089, petrol for the roads 4,130, aviation 711
+# ==== 4. In store and held at both starts
+1936-01-01	stock.fueloil	Admiralty fuel oil in the home country	3048	thousand tonnes	PAYTON p. 61	medium	All but half a million of the 3.5 million long tons that were to cover six months of war was there "by 1936"
+1936-01-01	stock.oil	All oil in the home country	4816	thousand tonnes	ours	low	The Admiralty's 3.0 million long tons, and 1.74 for the companies: two months of the imports of 1936. That part is our guess: only at the end of 1936 did they promise three months of use (PAYTON p. 61). The army and air force had next to nothing
+1939-09-01	stock.fueloil	Admiralty fuel oil in the home country	3201	thousand tonnes	BROWN_RN	medium	6.3 million long tons in September 1939, about half of it at home and half abroad, 1.1 of that at Singapore (OCR of the thesis). Part of stock.oil
+1940-05-31	stock.oil	All oil in the home country	6025	thousand tonnes	ours	medium	800 thousand long tons less than at the outbreak (PAYTON p. 103); HANCOCK has 6.33 million at the end of June
+1939-09-01	stock.coal	Coal with users and dealers	14783	thousand tonnes	DIGEST table 73	low	14,550 thousand long tons at the end of 1939, the first count there is, taken here for September: with the users and dealers, households not counted, as in all rows of this key. With households it was some 19 million: 28,155 thousand on 2 November 1940, 8,000 of it guessed for households, less the nearly nine million by which autumn 1940 was better than autumn 1939 (COURT ch. V). The pits held 5,186 at the end of 1939
+1936-01-01	stock.grain	Wheat in the ports	293	thousand tonnes	STJB55 p. 93*	high	End of December 1935. What millers, bakers and farms held is not counted; some 200 in April 1936, room for seven times that (HAMMOND1 p. 14)
+1939-09-01	stock.grain	Wheat, and flour reckoned as wheat	1428	thousand tonnes	HANCOCK p. 81	high	1.03 million long tons of wheat and 0.27 of flour, at 72 of flour from 100 of wheat, 3 September; farms not counted. Nearly 500 thousand of the wheat was the State's (HAMMOND1 p. 30)
+1939-12-31	stock.grain	Wheat, and flour reckoned as wheat	1281	thousand tonnes	HANCOCK p. 81	high	0.83 and 0.31 million long tons
+1940-06-30	stock.grain	Wheat, and flour reckoned as wheat	2368	thousand tonnes	HANCOCK p. 81	high	1.40 and 0.67 million long tons
+1940-12-31	stock.grain	Wheat, and flour reckoned as wheat	2309	thousand tonnes	HANCOCK p. 81	high	1.30 and 0.70 million long tons
+1941-12-31	stock.grain	Wheat, and flour reckoned as wheat	2606	thousand tonnes	HANCOCK p. 81	high	1.37 and 0.86 million long tons
+1936-01-01	stock.rubber	Raw rubber in public and private store	212.4	thousand tonnes	ABS84 table 176	high	209.0 thousand long tons at the end of 1935, half of it gone a year later
+1939-09-01	stock.rubber	Raw rubber	71.1	thousand tonnes	ours	low	Between 105.5 thousand long tons at the end of 1938 and 52.5 at the end of 1939 (ABS84 table 176); works used 123 in the year
+1936-01-01	held.tanks	Tanks in the hands of the army	375	pieces	POSTAN p. 7	high	209 light and 166 medium; 304 of them out of date. The day is in 1936, not given
+1939-09-01	held.tanks	Tanks delivered since 1936	1148	pieces	POSTAN table 25, p. 186	medium	1,002 light, 79 cruisers and 67 infantry tanks: all that was made from April 1936 to August 1939, not a count of what the army held. The 209 light and 166 medium tanks of 1936 are not in it, nor what was worn out since
+1936-01-01	held.guns.antitank	Guns against tanks	0	pieces	POSTAN p. 7	high	The army had no gun of its own against tanks; the first 2-pounders came in the financial year 1936 (29 up to March 1937, DIGEST table 118; POSTAN says from April 1937)
+1939-09-01	held.guns.antitank	Guns against tanks, 2-pounder	950	pieces	ours	low	1,077 made from April 1936 to August 1939 (DIGEST table 118) less some 130 that sat in the 79 cruisers and in tanks being built. GIBBS p. 525: more than 1,000 expected by the autumn, with those for tanks, of 3,000 wanted
+1939-09-01	held.guns.field	Field guns, old barrels, some made into 25-pounders	1470	pieces	ours	low	880 lost in France (POSTAN p. 117) and 786 at home in the middle of June 1940 (COLLIER p. 130), less some 190 made new by then (DIGEST table 118). Those in India and Egypt are not in it
+1936-01-01	held.guns.field	Field guns of the World War	1470	pieces	ours	low	As in 1939: no new field gun was made in between, and we know of no scrapping
+1936-01-01	held.aircraft.combat	First line at home and overseas	1000	aircraft	ours	low	880 in November 1934, 560 of them at home, and nearly 1,200 promised for 1936 (GIBBS p. 139); 696 at home alone in the autumn of 1936 (COLLIER p. 47). Biplanes, hardly a reserve behind them
+1936-01-01	held.trucks	Goods vehicles in use, Great Britain	437000	vehicles	ABS84 table 231	high	September quarter of 1935
+1939-09-01	held.trucks	Goods vehicles in use, Great Britain	492000	vehicles	ABS84 table 231	high	31 August 1939. Government vehicles stand apart: 84,000 exempt from duty of all kinds
+# ==== 5. Men and women
+1936-01-01	population	Population of the United Kingdom	46869	thousand people	ABS84 table 6	high	Middle of 1935, men serving abroad and seamen not counted. 47,081 in the middle of 1936
+1939-09-01	population	Population of the United Kingdom	47762	thousand people	ABS84 table 6	high	Middle of 1939, men serving abroad and seamen not counted, some 250 (DIGEST table 1)
+1939-09-01	service.army	Regular army, all ranks	237.7	thousand men	HC_TA39	high	1 July 1939: 13,700 officers and 224,036 others, with some reservists in for training. ABS84 table 122 has 240.5 on 30 June. The Territorials are in the reserve; with them 897 on 30 September
+1939-09-01	service.navy	Navy and Marines	129.1	thousand men	ABS84 table 122	high	30 June 1939; 180 a month after the outbreak
+1939-09-01	service.air	Air force	112.5	thousand men	ABS84 table 122	high	30 June 1939; 193 a month after the outbreak
+1936-01-01	reserve.trained	All reserves and the Territorial Army	356.1	thousand men	ours	medium	Added up: Territorials 131.6 on 1 October 1935 (ABSTRACT table 147), army reserves 155.1, navy 57.9 and air force 11.5 on 31 March 1936 (ABS84 table 122). Territorials are part-time soldiers. No conscripts since 1920; the older men of the World War come on top
+1939-09-01	reserve.trained	All reserves and the Territorial Army	698.5	thousand men	ours	medium	Added up: Territorials 407.3 and their reserve 8.6, regular reserve 121.8, supplementary reserve 42.8 (HC_TA39, 1 July 1939); navy 62.3 and air force 55.7 (ABS84 table 122). The Territorials were 185.0 a year before: half of them had hardly been trained
+1939-07-01	reserve.territorial	Territorial Army	407.3	thousand men	HC_TA39	high	15,334 officers and 391,923 others; 185.0 a year before
+1939-07-01	reserve.army	Regular reserve with its officers	121.8	thousand men	HC_TA39	high	145.4 a year before; some were in for training and counted with the army
+1939-07-01	reserve.supplementary	Supplementary reserve	42.8	thousand men	HC_TA39	high	
+1939-09-01	class	Men of one year who came to register	306	thousand men	PARKER p. 151	high	Mean of the classes that registered from 1939 to 1941; the first, men of 20, in June 1939
+1936-01-01	class	Men of one year, as they would have registered	325	thousand men	ours	low	There was no conscription. The men of 20 to 29 of June 1939 were 370 a year (DIGEST table 2); 88 in 100 of them, as in 1939, when 306 registered of 347
+1939-09-01	class.whole	All men of one year, at 20 to 24	347	thousand men	DIGEST table 2, p. 2	high	1,737 in five years. The next classes are larger: 421 a year at 15 to 19
+1939-09-01	work.all	Working population of Great Britain, the forces and the unemployed with it	19750	thousand people	ABS84 table 128	high	June 1939: 14,656 men of 14 to 64 and 5,094 women of 14 to 59. Private servants not counted. HANCOCK p. 78 prints 19,570, a slip
+1939-09-01	women.work	Women at work or looking for it, Great Britain	5094	thousand people	ABS84 table 128	high	June 1939; 26 per cent of all; private servants not counted. 6,110 in June 1941
+1941	work.all	Working population of Great Britain	21332	thousand people	ABS84 table 128	high	June 1941: 3,383 in the forces, 383 in civil defence
+1941	women.work	Women at work or looking for it, Great Britain	6110	thousand people	ABS84 table 128	high	June 1941
+1939-09-01	work.farm	Farming and fishing	950	thousand people	ABS84 table 128	high	June 1939, at work, Great Britain
+1941	work.farm	Farming and fishing	981	thousand people	ABS84 table 128	high	June 1941, at work, Great Britain
+1939-09-01	work.mines	Mines and quarries	873	thousand people	ABS84 table 128	high	June 1939, at work, Great Britain; 773 of them in coal
+1941	work.mines	Mines and quarries	820	thousand people	ABS84 table 128	high	June 1941, at work, Great Britain
+1939-09-01	work.metal	Metals, engineering, vehicles and shipbuilding	2812	thousand people	ABS84 table 128	high	June 1939, at work, Great Britain; 1,270 in all manufacture on orders of the forces (table 129)
+1941	work.metal	Metals, engineering, vehicles and shipbuilding	3753	thousand people	ABS84 table 128	high	June 1941, at work, Great Britain
+1939-09-01	work.build	Building and civil engineering	1310	thousand people	ABS84 table 128	high	June 1939, at work, Great Britain
+1941	work.build	Building and civil engineering	1043	thousand people	ABS84 table 128	high	June 1941, at work, Great Britain
+1939-09-01	work.transport	Transport and shipping	1233	thousand people	ABS84 table 128	high	June 1939, at work, Great Britain
+1941	work.transport	Transport and shipping	1194	thousand people	ABS84 table 128	high	June 1941, at work, Great Britain
+1936-01-01	work.mines	Mines and quarries	770	thousand people	ours	medium	Insured 1,076 less 311 out of work in July 1935 (ABS84 tables 131 and 137), with those not insured in the proportion of June 1939
+1936-01-01	work.metal	Metals, engineering, vehicles and shipbuilding	2020	thousand people	ours	medium	Insured 2,303 less 322 out of work in July 1935 (ABS84 tables 131 and 137), with those not insured in the proportion of June 1939
+1936-01-01	work.transport	Transport and shipping	1120	thousand people	ours	medium	Insured 900 less 146 out of work in July 1935 (ABS84 tables 131 and 137), with those not insured in the proportion of June 1939
+1936-01-01	work.build	Building and civil engineering, at work	1090	thousand people	ours	medium	Insured 1,287 less 266 out of work in July 1935 (ABS84 tables 131 and 137), with those not insured in the proportion of June 1939: 1,440 less 215, when 1,310 were at work. With those out of work it would be 1,287
+1936-01-01	work.farm	Farming and fishing	960	thousand people	ours	medium	633 insured in July 1936 (ABS84 table 131), with farmers and others not insured in the proportion of June 1939
+1936-01-01	work.all	Working population of Great Britain, the forces and the unemployed with it	18490	thousand people	ours	low	The insured outside farming grew by 6.6 per cent from July 1935 to July 1939, new groups of insured not counted: 14,002 to 14,924 (ABS84 table 130); the 18,320 of June 1939 without farms and forces turned back by that, and farms and forces of 1936 added
+1936-01-01	women.work	Women at work or looking for it, Great Britain	4670	thousand people	ours	low	5,094 of June 1939 turned back by the growth of insured women, 9.1 per cent from 1935 to 1939 when servants and farm hands newly insured are left out: 3,947 to 4,308 (ABS84 table 130)
+1936-01-01	unemployed	Insured workers on the registers, United Kingdom	1888	thousand people	ABS84 table 136	high	December 1935: 1,565 men and 323 women; 2,169 in January 1936. Farm hands not yet insured
+1939-09-01	unemployed	Insured workers on the registers, United Kingdom	1203	thousand people	ABS84 table 136	high	August 1939: 941 men and 262 women; 1,261 in September
+1935-07	unemployed.insured	Insured workers on the registers in July, United Kingdom	2019	thousand people	ABS84 table 136	high	Count of July, not the mean of the year. The way of counting changed in September 1937 and January 1939; farm hands from May 1936
+1936-07	unemployed.insured	Insured workers on the registers in July, United Kingdom	1682	thousand people	ABS84 table 136	high	Count of July, not the mean of the year. The way of counting changed in September 1937 and January 1939; farm hands from May 1936
+1937-07	unemployed.insured	Insured workers on the registers in July, United Kingdom	1419	thousand people	ABS84 table 136	high	Count of July, not the mean of the year. The way of counting changed in September 1937 and January 1939; farm hands from May 1936
+1938-07	unemployed.insured	Insured workers on the registers in July, United Kingdom	1871	thousand people	ABS84 table 136	high	Count of July, not the mean of the year. The way of counting changed in September 1937 and January 1939; farm hands from May 1936
+1939-07	unemployed.insured	Insured workers on the registers in July, United Kingdom	1251	thousand people	ABS84 table 136	high	Count of July, not the mean of the year. The way of counting changed in September 1937 and January 1939; farm hands from May 1936
+1940-07	unemployed.insured	Insured workers on the registers in July, United Kingdom	755	thousand people	ABS84 table 136	high	Count of July, not the mean of the year. The way of counting changed in September 1937 and January 1939; farm hands from May 1936
+1941-07	unemployed.insured	Insured workers on the registers in July, United Kingdom	234	thousand people	ABS84 table 136	high	Count of July, not the mean of the year. The way of counting changed in September 1937 and January 1939; farm hands from May 1936
+# ==== 6. Money, million pounds unless the unit says dollars
+1935	imports	Imports, all	756	million pounds a year	ABS84 table 216	high	With what was sold on, 55 (table 215). Freight and insurance paid
+1935	exports	Exports of home produce	425.8	million pounds a year	ABS84 table 216	high	Free on board
+1935	imports.empire	Imports from the Empire	37.6	per cent of imports	ABS84 table 216	high	284.5 million pounds; Canada, a dollar country, is in it
+1935	exports.empire	Exports to the Empire	48	per cent of exports	ABS84 table 216	high	204.3 million pounds
+1935	imports.usa	Imports from the United States	87.5	million pounds a year	ABS84 table 220	high	Dollars
+1935	imports.canada	Imports from Canada	56	million pounds a year	ABS84 table 220	high	Canadian dollars
+1935	exports.usa	Exports to the United States	22.9	million pounds a year	ABS84 table 221	high	
+1936	imports	Imports, all	847.8	million pounds a year	ABS84 table 216	high	With what was sold on, 61 (table 215). Freight and insurance paid
+1936	exports	Exports of home produce	440.6	million pounds a year	ABS84 table 216	high	Free on board
+1936	imports.empire	Imports from the Empire	39.2	per cent of imports	ABS84 table 216	high	332.4 million pounds; Canada, a dollar country, is in it
+1936	exports.empire	Exports to the Empire	49.2	per cent of exports	ABS84 table 216	high	216.9 million pounds
+1936	imports.usa	Imports from the United States	93.2	million pounds a year	ABS84 table 220	high	Dollars
+1936	imports.canada	Imports from Canada	75.1	million pounds a year	ABS84 table 220	high	Canadian dollars
+1936	exports.usa	Exports to the United States	27.6	million pounds a year	ABS84 table 221	high	
+1937	imports	Imports, all	1028	million pounds a year	ABS84 table 216	high	With what was sold on, 75 (table 215). Freight and insurance paid
+1937	exports	Exports of home produce	521.4	million pounds a year	ABS84 table 216	high	Free on board
+1937	imports.empire	Imports from the Empire	39.4	per cent of imports	ABS84 table 216	high	405.2 million pounds; Canada, a dollar country, is in it
+1937	exports.empire	Exports to the Empire	48.3	per cent of exports	ABS84 table 216	high	251.9 million pounds
+1937	imports.usa	Imports from the United States	114.1	million pounds a year	ABS84 table 220	high	Dollars
+1937	imports.canada	Imports from Canada	88.8	million pounds a year	ABS84 table 220	high	Canadian dollars
+1937	exports.usa	Exports to the United States	31.4	million pounds a year	ABS84 table 221	high	
+1938	imports	Imports, all	919.5	million pounds a year	ABS84 table 216	high	With what was sold on, 62 (table 215). Freight and insurance paid
+1938	exports	Exports of home produce	470.8	million pounds a year	ABS84 table 216	high	Free on board
+1938	imports.empire	Imports from the Empire	40.4	per cent of imports	ABS84 table 216	high	371.5 million pounds; Canada, a dollar country, is in it
+1938	exports.empire	Exports to the Empire	49.9	per cent of exports	ABS84 table 216	high	234.8 million pounds
+1938	imports.usa	Imports from the United States	118	million pounds a year	ABS84 table 220	high	Dollars
+1938	imports.canada	Imports from Canada	78.7	million pounds a year	ABS84 table 220	high	Canadian dollars
+1938	exports.usa	Exports to the United States	20.5	million pounds a year	ABS84 table 221	high	
+1939	imports	Imports, all	885.5	million pounds a year	ABS84 table 216	high	With what was sold on, 46 (table 215). Freight and insurance paid
+1939	exports	Exports of home produce	439.5	million pounds a year	ABS84 table 216	high	Free on board
+1939	imports.empire	Imports from the Empire	40.4	per cent of imports	ABS84 table 216	high	358.1 million pounds; Canada, a dollar country, is in it
+1939	exports.empire	Exports to the Empire	49.3	per cent of exports	ABS84 table 216	high	216.6 million pounds
+1939	imports.usa	Imports from the United States	117.3	million pounds a year	ABS84 table 220	high	Dollars
+1939	imports.canada	Imports from Canada	80	million pounds a year	ABS84 table 220	high	Canadian dollars
+1939	exports.usa	Exports to the United States	28.4	million pounds a year	ABS84 table 221	high	
+1940	imports	Imports, all	1152	million pounds a year	ABS84 table 216	high	With what was sold on, 26 (table 215). Freight and insurance paid
+1940	exports	Exports of home produce	411.2	million pounds a year	ABS84 table 216	high	Free on board; munitions given away or paid by the State are partly in it from 1940
+1940	imports.empire	Imports from the Empire	47.6	per cent of imports	ABS84 table 216	high	548.5 million pounds; Canada, a dollar country, is in it
+1940	exports.empire	Exports to the Empire	60.2	per cent of exports	ABS84 table 216	high	247.4 million pounds
+1940	imports.usa	Imports from the United States	275.3	million pounds a year	ABS84 table 220	high	Dollars
+1940	imports.canada	Imports from Canada	147.1	million pounds a year	ABS84 table 220	high	Canadian dollars; paid in good part with Canada's own credit (FINPOL ch. XI)
+1940	exports.usa	Exports to the United States	33	million pounds a year	ABS84 table 221	high	
+1941	imports	Imports, all	1145	million pounds a year	ABS84 table 216	high	With what was sold on, 13 (table 215). Freight and insurance paid
+1941	exports	Exports of home produce	365.4	million pounds a year	ABS84 table 216	high	Free on board; munitions given away or paid by the State are partly in it from 1940
+1941	imports.empire	Imports from the Empire	45	per cent of imports	ABS84 table 216	high	515.0 million pounds; Canada, a dollar country, is in it
+1941	exports.empire	Exports to the Empire	63.5	per cent of exports	ABS84 table 216	high	232.2 million pounds
+1941	imports.usa	Imports from the United States	409	million pounds a year	ABS84 table 220	high	Dollars, from March 1941 on more and more by Lend-Lease
+1941	imports.canada	Imports from Canada	190.8	million pounds a year	ABS84 table 220	high	Canadian dollars; paid in good part with Canada's own credit (FINPOL ch. XI)
+1941	exports.usa	Exports to the United States	31.8	million pounds a year	ABS84 table 221	high	
+1935	rate	Dollars to the pound, mean of the year	4.902	dollars a pound	BMS41	high	
+1936	rate	Dollars to the pound, mean of the year	4.971	dollars a pound	BMS41	high	
+1937	rate	Dollars to the pound, mean of the year	4.944	dollars a pound	BMS41	high	
+1938	rate	Dollars to the pound, mean of the year	4.889	dollars a pound	BMS41	high	
+1939	rate	Dollars to the pound, mean of the year	4.435	dollars a pound	BMS41	high	4.68 up to the summer, 4.61 in August, 4.00 in September
+1940	rate	Dollars to the pound, mean of the year	4.035	dollars a pound	BMS41	high	Official rate, from 25 March on; the free pound fell to 3.27 in May
+1941	rate	Dollars to the pound, mean of the year	4.035	dollars a pound	BMS41	high	Official rate, fixed
+1939-09-01	gold	Gold, American and Canadian dollars of the Exchange Equalisation Account	503	million pounds	FINPOL table 7, p. 496	high	Gold at 168 shillings an ounce. 31 August 1939. accounts.tsv has 492 for 3 September: gold 479 and dollars 13 (BOE_WW)
+1939-09-30	gold	Gold, American and Canadian dollars of the Exchange Equalisation Account	519	million pounds	FINPOL table 7, p. 496	high	Gold at 168 shillings an ounce
+1939-12-31	gold	Gold, American and Canadian dollars of the Exchange Equalisation Account	545	million pounds	FINPOL table 7, p. 496	high	Gold at 168 shillings an ounce
+1940-03-31	gold	Gold, American and Canadian dollars of the Exchange Equalisation Account	491	million pounds	FINPOL table 7, p. 496	high	Gold at 168 shillings an ounce
+1940-06-30	gold	Gold, American and Canadian dollars of the Exchange Equalisation Account	390	million pounds	FINPOL table 7, p. 496	high	Gold at 168 shillings an ounce
+1940-09-30	gold	Gold, American and Canadian dollars of the Exchange Equalisation Account	223	million pounds	FINPOL table 7, p. 496	high	Gold at 168 shillings an ounce
+1940-12-31	gold	Gold, American and Canadian dollars of the Exchange Equalisation Account	108	million pounds	FINPOL table 7, p. 496	high	Gold at 168 shillings an ounce
+1941-03-31	gold	Gold, American and Canadian dollars of the Exchange Equalisation Account	70	million pounds	FINPOL table 7, p. 496	high	Gold at 168 shillings an ounce. accounts.tsv has 66 (BOE_WW)
+1941-06-30	gold	Gold, American and Canadian dollars of the Exchange Equalisation Account	65	million pounds	FINPOL table 7, p. 496	high	Gold at 168 shillings an ounce
+1941-09-30	gold	Gold, American and Canadian dollars of the Exchange Equalisation Account	69	million pounds	FINPOL table 7, p. 496	high	Gold at 168 shillings an ounce
+1941-12-31	gold	Gold, American and Canadian dollars of the Exchange Equalisation Account	141	million pounds	FINPOL table 7, p. 496	high	Gold at 168 shillings an ounce
+1939-09-01	assets.dollar	American securities in private hands that could be sold for dollars	1000	million dollars	FINPOL ch. XII, p. 363	medium	About 250 million pounds; the page is our count from the scan. The State took them over by stages from 1940 on
+1936-01-01	debt.abroad	Net debt in London to holders abroad: the sterling balances	600	million pounds	BOE_EEA table B, p. 387	high	End of 1935. Net debt in sterling after Cmd. 8354; the yearly changes in BOE_BOP74, table B, lead to the same figure
+1936-12-31	debt.abroad	Net debt in London to holders abroad: the sterling balances	721	million pounds	BOE_EEA table B, p. 387	high	Net debt in sterling after Cmd. 8354; the yearly changes in BOE_BOP74, table B, lead to the same figure
+1937-12-31	debt.abroad	Net debt in London to holders abroad: the sterling balances	808	million pounds	BOE_EEA table B, p. 387	high	Net debt in sterling after Cmd. 8354; the yearly changes in BOE_BOP74, table B, lead to the same figure
+1938-12-31	debt.abroad	Net debt in London to holders abroad: the sterling balances	598	million pounds	BOE_EEA table B, p. 387	high	Hot money left. Net debt in sterling after Cmd. 8354; the yearly changes in BOE_BOP74, table B, lead to the same figure
+1939-09-01	debt.abroad	Net debt in London to holders abroad: the sterling balances	542	million pounds	FINPOL table 8, p. 497	high	30 June 1939
+1939-09-01	debt.abroad.empire	Of that to the Empire, Egypt with it	328	million pounds	FINPOL table 8, p. 497	high	30 June 1939. The purse of the sterling area: it lends by not asking
+1939-12-31	debt.abroad	Net debt in London to holders abroad: the sterling balances	517	million pounds	FINPOL table 8, p. 497	high	
+1939-12-31	debt.abroad.empire	Of that to the Empire, Egypt with it	362	million pounds	FINPOL table 8, p. 497	high	
+1940-06-30	debt.abroad	Net debt in London to holders abroad: the sterling balances	543	million pounds	FINPOL table 8, p. 497	high	
+1940-06-30	debt.abroad.empire	Of that to the Empire, Egypt with it	434	million pounds	FINPOL table 8, p. 497	high	
+1940-12-31	debt.abroad	Net debt in London to holders abroad: the sterling balances	680	million pounds	FINPOL table 8, p. 497	high	
+1940-12-31	debt.abroad.empire	Of that to the Empire, Egypt with it	544	million pounds	FINPOL table 8, p. 497	high	
+1941-06-30	debt.abroad	Net debt in London to holders abroad: the sterling balances	881	million pounds	FINPOL table 8, p. 497	high	
+1941-06-30	debt.abroad.empire	Of that to the Empire, Egypt with it	676	million pounds	FINPOL table 8, p. 497	high	
+1941-12-31	debt.abroad	Net debt in London to holders abroad: the sterling balances	1170	million pounds	FINPOL table 8, p. 497	high	
+1941-12-31	debt.abroad.empire	Of that to the Empire, Egypt with it	924	million pounds	FINPOL table 8, p. 497	high	
+1936-01-01	debt.abroad.state	War debts of the State from 1914 to 1918	1036	million pounds	ABSTRACT table 155, pp. 184-185	high	31 March 1936: to the United States 897.5, reckoned at 4.87 dollars, to other governments 134.9, bonds 4.1. No payment since the end of 1933: they weigh on credit, not on the purse
+1939-09-01	debt.abroad.state	War debts of the State from 1914 to 1918	1032	million pounds	ABSTRACT table 155, pp. 184-185	high	31 March 1939. As a defaulter on them Britain could raise no loan in America under the Johnson Act
+1941-07	loan	Loan of the Reconstruction Finance Corporation, against British firms and shares in America	425	million dollars	FINPOL p. 394	high	87 million pounds of it drawn in 1941 (FINPOL table 5). The month is ours
+1942-01	loan	Canada turns its sterling into a loan without interest	700	million Canadian dollars	FINPOL p. 343	high	And gave 1,000 millions as a gift
+1940-01	loan	What the sterling area lent by leaving its money in London	180	million pounds a year	ours	medium	Growth of debt.abroad.empire in 1940, 362 to 544
+# ==== 7. Harvest, bread, railways, capacity
+1935	harvest.grain	Wheat	1781	thousand tonnes a year	ABS84 table 202	high	1,753 thousand long tons
+1935	harvest.grain.all	Wheat, barley, oats, mixed corn and rye	4725	thousand tonnes a year	ABS84 table 202	high	Added up by us in thousand long tons: barley 735, oats 2,079, mixed corn 73, rye 10
+1936	harvest.grain	Wheat	1504	thousand tonnes a year	ABS84 table 202	high	1,480 thousand long tons
+1936	harvest.grain.all	Wheat, barley, oats, mixed corn and rye	4349	thousand tonnes a year	ABS84 table 202	high	Added up by us in thousand long tons: barley 732, oats 1,981, mixed corn 77, rye 10
+1937	harvest.grain	Wheat	1533	thousand tonnes a year	ABS84 table 202	high	1,509 thousand long tons
+1937	harvest.grain.all	Wheat, barley, oats, mixed corn and rye	4165	thousand tonnes a year	ABS84 table 202	high	Added up by us in thousand long tons: barley 658, oats 1,847, mixed corn 77, rye 8
+1938	harvest.grain	Wheat	1997	thousand tonnes a year	ABS84 table 202	high	1,965 thousand long tons
+1938	harvest.grain.all	Wheat, barley, oats, mixed corn and rye	5027	thousand tonnes a year	ABS84 table 202	high	Added up by us in thousand long tons: barley 904, oats 1,992, mixed corn 75, rye 12
+1939	harvest.grain	Wheat	1671	thousand tonnes a year	ABS84 table 202	high	1,645 thousand long tons
+1939	harvest.grain.all	Wheat, barley, oats, mixed corn and rye	4697	thousand tonnes a year	ABS84 table 202	high	Added up by us in thousand long tons: barley 892, oats 2,003, mixed corn 73, rye 10
+1940	harvest.grain	Wheat	1667	thousand tonnes a year	ABS84 table 202	high	1,641 thousand long tons
+1940	harvest.grain.all	Wheat, barley, oats, mixed corn and rye	5968	thousand tonnes a year	ABS84 table 202	high	Added up by us in thousand long tons: barley 1,104, oats 2,892, mixed corn 226, rye 11
+1941	harvest.grain	Wheat	2050	thousand tonnes a year	ABS84 table 202	high	2,018 thousand long tons
+1941	harvest.grain.all	Wheat, barley, oats, mixed corn and rye	6983	thousand tonnes a year	ABS84 table 202	high	Added up by us in thousand long tons: barley 1,144, oats 3,247, mixed corn 438, rye 26
+1936-01-01	need.grain	Wheat used in a year, flour reckoned as wheat	7042	thousand tonnes a year	ours	high	Mean of 1935 to 1937, 6,931 thousand long tons: 143,050, 137,880 and 134,917 thousand hundredweight (ABSTRACT table 286). Some three quarters came by sea. Fodder not counted
+1939-09-01	need.grain	Wheat used in a year, flour reckoned as wheat	7100	thousand tonnes a year	ours	medium	As in 1936, with the growth of the people. Flour eaten in 1941: 5,086 thousand long tons, and more of the grain went into it (DIGEST table 69)
+1940-01-08	ration.sugar	Sugar	340	grams a head a week	HAMMOND1 p. 114	high	12 ounces; 8 ounces, 227 grams, from the summer of 1940. Bread was never rationed in the war
+1940-01-08	ration.bacon	Bacon and ham	113	grams a head a week	HAMMOND2	medium	4 ounces; doubled on 25 January because Danish bacon came in plenty, 4 again in June
+1940-01-08	ration.butter	Butter	113	grams a head a week	HAMMOND1 p. 122	high	4 ounces; margarine still free
+1940-07	ration.fats	Butter, margarine and cooking fat together	227	grams a head a week	HAMMOND1 ch. XXII	medium	8 ounces
+1941-11	ration.fats	Butter, margarine and cooking fat together	283	grams a head a week	HAMMOND1 ch. XXII	medium	10 ounces until 12 January 1942, then 8 again
+1941-11	ration.sugar	Sugar	340	grams a head a week	HAMMOND1 ch. XXII	medium	12 ounces until 12 January 1942, then 8 again
+1936-01-01	railway.wagons	Goods wagons, the companies' and private owners'	1272000	wagons	ABS84 table 235	medium	634,000 of the companies at the end of 1935 and 638,000 of private owners, counted in 1937, nearly all for coal
+1939-09-01	railway.wagons	Goods wagons, the companies' and private owners'	1269000	wagons	ABS84 table 235	high	End of 1939: 664,000 and 605,000
+1936-01-01	railway.locomotives	Locomotives	20357	locomotives	ABS84 table 235	high	End of 1935, London Transport not counted
+1939-09-01	railway.locomotives	Locomotives	19702	locomotives	ABS84 table 235	high	End of 1938; 19,633 a year later
+1939-09-01	capacity.steel	Ingots, all works together	14225	thousand tonnes a year	RAWMAT p. 341	high	14 million long tons; 13.2 were made in 1939
+1936-01-01	capacity.steel	Ingots, all works together	13209	thousand tonnes a year	ours	medium	The most made before the new works of 1938 and 1939 came in: 12,984 thousand long tons in 1937 (DIGEST table 92), when steel was short and every furnace ran
+1939-09-01	capacity.shipyards	Merchant ships, berths in being	2500	thousand gross tons a year	ours	medium	3.5 million in the nineteen-thirties, less berths for over one million that were closed (INMAN pp. 86-87). Steel, yard hands and the navy's orders held it to a million: the best year of the war, 1942, gave 1.3 (ABS84 table 184)
+1939-09-01	capacity.refinery	Oil refineries, crude in a year	2308	thousand tonnes a year	ours	medium	The most ever put through, 2,272 thousand long tons in 1938 (BGS). Four fifths of the oil came refined; the great refineries of the British companies stood at Abadan and Curaçao
+# ==== 8. By region and port. Two regions: south, that is London, the south-east, the eastern counties, the south coast and the south-west, where an army would come ashore; and north, all the rest with the Midlands, Wales and Scotland. Rows of midlands, yorkshire, northeast, northwest, wales, scotland are parts of the north, for air raids and for who loses what
+1938	region.south.coal	Coal of Kent, Somerset, Bristol and the Forest of Dean	1.7	per cent of the country	ABS84 table 150	high	3.93 of 226.99 million long tons; town: Dover
+1938	region.north.coal	Coal of all other fields	98.3	per cent of the country	ABS84 table 150	high	Towns: Doncaster, Durham, Cardiff
+1938	region.northeast.coal	Coal	19.7	per cent of the country	ABS84 table 150	high	44.72 million long tons. Durham and Northumberland; town: Newcastle
+1938	region.yorkshire.coal	Coal	19.3	per cent of the country	ABS84 table 150	high	43.77 million long tons. Yorkshire; towns: Doncaster, Barnsley
+1938	region.midlands.coal	Coal	22.2	per cent of the country	ABS84 table 150	high	50.43 million long tons. Derby, Nottingham, Leicester, Stafford, Warwick, Salop; town: Nottingham
+1938	region.northwest.coal	Coal	7	per cent of the country	ABS84 table 150	high	15.86 million long tons. Lancashire, Cheshire, Cumberland; town: Wigan
+1938	region.wales.coal	Coal	16.7	per cent of the country	ABS84 table 150	high	38.00 million long tons. South Wales 35.29 and North Wales 2.71; town: Cardiff
+1938	region.scotland.coal	Coal	13.3	per cent of the country	ABS84 table 150	high	30.28 million long tons. Fife, the Lothians, Lanark, Ayr; town: Glasgow
+1937	region.south.steel	Raw steel of the south	0	per cent of the country	WSMITH table XLII, p. 343	medium	The Iron and Steel Federation had no district there; foundries in and about London are too small to show
+1937	region.north.steel	Raw steel of all other districts	100	per cent of the country	WSMITH table XLII, p. 343	medium	12.98 million long tons. Towns: Middlesbrough, Sheffield, Port Talbot, Motherwell
+1937	region.northeast.steel	Raw steel	21.8	per cent of the country	WSMITH table XLII, p. 343	high	2.82 million long tons, the North Riding with it; town: Middlesbrough
+1937	region.yorkshire.steel	Raw steel	13.4	per cent of the country	WSMITH table XLII, p. 343	high	Sheffield and Rotherham alone, 1.74; the special steels for guns and armour
+1937	region.lincolnshire.steel	Raw steel	10	per cent of the country	WSMITH table XLII, p. 343	high	1.30; town: Scunthorpe
+1937	region.midlands.steel	Raw steel	17	per cent of the country	WSMITH table XLII, p. 343	high	East Midlands with the rest of Lancashire and Yorkshire 11.6 and West Midlands 5.4: 2.21; towns: Corby, Bilston
+1937	region.northwest.steel	Raw steel	3	per cent of the country	WSMITH table XLII, p. 343	high	0.38; towns: Barrow, Workington; the hematite steel
+1937	region.wales.steel	Raw steel	20.2	per cent of the country	WSMITH table XLII, p. 343	high	2.63; towns: Port Talbot, Ebbw Vale
+1937	region.scotland.steel	Raw steel	14.6	per cent of the country	WSMITH table XLII, p. 343	high	1.90; town: Motherwell
+1938	region.midlands.ore	Iron ore of Lincolnshire, Northamptonshire, Leicestershire and Oxfordshire	78.7	per cent of the country	ABSTRACT table 235, p. 315	high	9,333 of 11,859 thousand long tons of ore; towns: Scunthorpe, Kettering, Banbury. Oxfordshire, which lies in the south, is not given apart
+1938	region.northeast.ore	Iron ore of Cleveland	12.8	per cent of the country	ABSTRACT table 235, p. 315	high	1,514 thousand long tons; town: Middlesbrough
+1938	region.northwest.ore	Hematite of Cumberland and Furness	6.7	per cent of the country	ABSTRACT table 235, p. 315	high	795 thousand long tons, and the only rich ore, 51 per cent iron
+1938	region.north.ore	Iron ore of the north and the Midlands	100	per cent of the country	ours	medium	Every district the table names (ABSTRACT table 235). Oxfordshire lies in the south and is counted here, for the table does not give it apart
+1938	region.south.ore	Iron ore of the south	0	per cent of the country	ours	medium	See region.north.ore
+1939	region.south.metal	Engineering, insured men at work	36.4	per cent of the country	WSMITH table L, p. 373	high	London and the south-east 20.0, eastern counties 4.4, south coast and Reading 5.8, south-west 6.2; towns: London, Southampton, Bristol
+1939	region.north.metal	Engineering, insured men at work	63.6	per cent of the country	WSMITH table L, p. 373	high	Towns: Birmingham, Manchester, Glasgow
+1939	region.midlands.metal	Engineering, insured men at work	21.7	per cent of the country	WSMITH table L, p. 373	high	West Midlands 15.1, North Midlands 6.6; towns: Birmingham, Coventry, Nottingham
+1939	region.yorkshire.metal	Engineering, insured men at work	8.5	per cent of the country	WSMITH table L, p. 373	high	Sheffield, Leeds
+1939	region.northwest.metal	Engineering, insured men at work	14.4	per cent of the country	WSMITH table L, p. 373	high	Manchester, Liverpool
+1939	region.northeast.metal	Engineering, insured men at work	7.5	per cent of the country	WSMITH table L, p. 373	high	The Northern region, Cumberland with it; Newcastle
+1939	region.scotland.metal	Engineering, insured men at work	10.3	per cent of the country	WSMITH table L, p. 373	high	Glasgow
+1939	region.wales.metal	Engineering, insured men at work	1.2	per cent of the country	WSMITH table L, p. 373	high	Cardiff
+1939	region.south.aircraft	Motor vehicles, cycles and aircraft, insured at work	47.9	per cent of the country	WSMITH table LV, p. 402	high	London and the south-east 24.3, eastern counties 5.7, south coast 8.0, south-west 9.9; towns: Weybridge, Southampton, Bristol. Lorries and cars are in it with aircraft. Repair shops are in it
+1939	region.north.aircraft	Motor vehicles, cycles and aircraft, insured at work	52.1	per cent of the country	WSMITH table LV, p. 402	high	West Midlands 25.8, north-west 11.0, North Midlands 5.3, Scotland 3.9, Yorkshire 3.5, north 1.5, Wales 1.1; towns: Coventry, Birmingham, Derby. Repair shops are in it
+1939	region.south.ships	Shipbuilding and repair, insured men at work	29.6	per cent of the country	WSMITH table LIV, p. 391	high	London and the south-east 8.9, south coast 13.7, south-west 7.0: repair and small ships, and Portsmouth's and Devonport's yards only in part. Of the merchant tonnage launched from 1934 to 1938 the coasts outside Scotland, the north-east and the north-west had only 6 per cent (same table)
+1939	region.north.ships	Shipbuilding and repair, insured men at work	70.4	per cent of the country	WSMITH table LIV, p. 391	high	Scotland 26.6, Tyne, Wear and Tees 21.8, north-west with Barrow and Birkenhead 14.6, the rest 7.4; towns: Glasgow, Newcastle. Belfast is not counted
+1938	port.london	London	41.5	per cent of imports by worth	ABSTRACT table 283, pp. 386-389	high	381.8 of 919.5 million pounds
+1938	port.liverpool	Liverpool with Birkenhead	17.7	per cent of imports by worth	ABSTRACT table 283, pp. 386-389	high	162.8 of 919.5 million pounds
+1938	port.hull	Hull	6.5	per cent of imports by worth	ABSTRACT table 283, pp. 386-389	high	60.0 of 919.5 million pounds
+1938	port.manchester	Manchester, by the ship canal	4.9	per cent of imports by worth	ABSTRACT table 283, pp. 386-389	high	45.0 of 919.5 million pounds
+1938	port.bristol	Bristol with Avonmouth	3.5	per cent of imports by worth	ABSTRACT table 283, pp. 386-389	high	31.9 of 919.5 million pounds
+1938	port.southampton	Southampton	3.2	per cent of imports by worth	ABSTRACT table 283, pp. 386-389	high	29.6 of 919.5 million pounds
+1938	port.glasgow	Glasgow	3	per cent of imports by worth	ABSTRACT table 283, pp. 386-389	high	27.8 of 919.5 million pounds
+1938	port.harwich	Harwich	2.5	per cent of imports by worth	ABSTRACT table 283, pp. 386-389	high	23.3 of 919.5 million pounds
+1938	port.newcastle	Newcastle and Shields	1.9	per cent of imports by worth	ABSTRACT table 283, pp. 386-389	high	17.1 of 919.5 million pounds
+1938	port.grimsby	Grimsby	1.6	per cent of imports by worth	ABSTRACT table 283, pp. 386-389	high	15.1 of 919.5 million pounds
+1938	port.leith	Leith	1.4	per cent of imports by worth	ABSTRACT table 283, pp. 386-389	high	13.2 of 919.5 million pounds
+1938	port.dover	Dover and Folkestone	1.1	per cent of imports by worth	ABSTRACT table 283, pp. 386-389	high	10.2 of 919.5 million pounds
+1938	port.cardiff	Cardiff	0.8	per cent of imports by worth	ABSTRACT table 283, pp. 386-389	high	7.4 of 919.5 million pounds
+1928	port.weight.thames	The Thames	27.4	per cent of imports by weight	BEHRENS p. 11	high	15.4 of 56.25 million long tons a year, oil with it, mean of 1927 to 1929, the last count of its kind
+1928	port.weight.mersey	The Mersey, Manchester with it	21.3	per cent of imports by weight	BEHRENS p. 11	high	12.0 of 56.25 million long tons a year, oil with it, mean of 1927 to 1929, the last count of its kind
+1928	port.weight.humbertotyne	Humber, Tees and Tyne	17.8	per cent of imports by weight	BEHRENS p. 11	high	10.0 of 56.25 million long tons a year, oil with it, mean of 1927 to 1929, the last count of its kind
+1928	port.weight.bristolchannel	Bristol Channel: Avonmouth, Cardiff, Swansea, Newport	14.2	per cent of imports by weight	BEHRENS p. 11	high	8.0 of 56.25 million long tons a year, oil with it, mean of 1927 to 1929, the last count of its kind
+1928	port.weight.clyde	The Clyde	5.9	per cent of imports by weight	BEHRENS p. 11	high	3.3 of 56.25 million long tons a year, oil with it, mean of 1927 to 1929, the last count of its kind
+1928	port.weight.forth	The Forth	5.3	per cent of imports by weight	BEHRENS p. 11	high	3.0 of 56.25 million long tons a year, oil with it, mean of 1927 to 1929, the last count of its kind
+1940-12	port.weight.eastcoast	London and the other ports of the east coast	17	per cent of imports by weight	BEHRENS p. 119	high	Winter of 1940, when ships were sent round to the west; it held up the railways. The day is ours
+1941	port.weight.eastcoast	London and the other ports of the east coast	27	per cent of imports by weight	BEHRENS p. 119	high	Some 50 in 1927 to 1929 with the Forth: Thames 27, Humber to Tyne 18, Forth 5
+1939-09-01	port.oil.eastandsouth	Oil landed from Southampton Water round to the Forth	60	per cent of import.oil	PAYTON p. 65	high	Three fifths in peace; a third of the civil oil tanks lay on the Thames (p. 62). In war it had to go to Avonmouth, Swansea, Stanlow and the Clyde
+# ==== 9. The Dominions and India, apart from the home country and in none of the rows above
+1936	canada.made.steel	Raw steel of Canada	1134	thousand tonnes a year	BGS	high	1,115,779 long tons
+1937	canada.made.steel	Raw steel of Canada	1425	thousand tonnes a year	BGS	high	1,402,882 long tons
+1938	canada.made.steel	Raw steel of Canada	1174	thousand tonnes a year	BGS	high	1,155,190 long tons
+1939	canada.made.steel	Raw steel of Canada	1407	thousand tonnes a year	BGS	high	1,384,870 long tons
+1940	canada.made.steel	Raw steel of Canada	2045	thousand tonnes a year	BGS	high	2,012,294 long tons
+1941	canada.made.steel	Raw steel of Canada	2460	thousand tonnes a year	BGS	high	2,421,563 long tons
+1936	australia.made.steel	Raw steel of Australia	833.6	thousand tonnes, year to 30 June	BGS	high	820,395 long tons
+1937	australia.made.steel	Raw steel of Australia	1115	thousand tonnes, year to 30 June	BGS	high	1,097,639 long tons
+1938	australia.made.steel	Raw steel of Australia	1185	thousand tonnes, year to 30 June	BGS	high	1,166,075 long tons
+1939	australia.made.steel	Raw steel of Australia	1224	thousand tonnes, year to 30 June	BGS	high	1,204,830 long tons
+1940	australia.made.steel	Raw steel of Australia	1345	thousand tonnes, year to 30 June	BGS	high	1,323,377 long tons
+1941	australia.made.steel	Raw steel of Australia	1711	thousand tonnes, year to 30 June	BGS	high	1,684,008 long tons
+1936	india.made.steel	Raw steel of India	879.7	thousand tonnes a year	BGS	high	865,770 long tons
+1937	india.made.steel	Raw steel of India	909.6	thousand tonnes a year	BGS	high	895,229 long tons
+1938	india.made.steel	Raw steel of India	951.5	thousand tonnes a year	BGS	high	936,493 long tons
+1939	india.made.steel	Raw steel of India	1067	thousand tonnes a year	BGS	high	1,050,000 long tons
+1940	india.made.steel	Raw steel of India	1313	thousand tonnes a year	BGS	high	1,291,900 long tons
+1941	india.made.steel	Raw steel of India	1431	thousand tonnes a year	BGS	high	1,408,200 long tons
+1936	southafrica.made.steel	Raw steel of South Africa	248.1	thousand tonnes a year	BGS	high	244,200 long tons
+1937	southafrica.made.steel	Raw steel of South Africa	284.2	thousand tonnes a year	BGS	high	279,700 long tons
+1938	southafrica.made.steel	Raw steel of South Africa	346.9	thousand tonnes a year	BGS	high	341,400 long tons
+1939	southafrica.made.steel	Raw steel of South Africa	367.7	thousand tonnes a year	BGS	high	361,900 long tons
+1940	southafrica.made.steel	Raw steel of South Africa	363	thousand tonnes a year	BGS	high	357,300 long tons
+1941	southafrica.made.steel	Raw steel of South Africa	339.2	thousand tonnes a year	BGS	high	333,800 long tons
+1936	southafrica.made.gold	Gold mined in South Africa	352.6	tonnes a year	BGS	high	11,336,214 ounces, worth 95 million pounds at 168 shillings (the price of the war)
+1937	southafrica.made.gold	Gold mined in South Africa	365	tonnes a year	BGS	high	11,734,575 ounces, worth 99 million pounds at 168 shillings (the price of the war)
+1938	southafrica.made.gold	Gold mined in South Africa	378.3	tonnes a year	BGS	high	12,161,392 ounces, worth 102 million pounds at 168 shillings (the price of the war)
+1939	southafrica.made.gold	Gold mined in South Africa	398.8	tonnes a year	BGS	high	12,821,507 ounces, worth 108 million pounds at 168 shillings
+1940	southafrica.made.gold	Gold mined in South Africa	436.9	tonnes a year	BGS	high	14,046,502 ounces, worth 118 million pounds at 168 shillings. South Africa kept a growing part of it for itself (FINPOL ch. X)
+1941	southafrica.made.gold	Gold mined in South Africa	448.1	tonnes a year	BGS	high	14,407,649 ounces, worth 121 million pounds at 168 shillings. South Africa kept a growing part of it for itself (FINPOL ch. X)
+1936	canada.made.gold	Gold mined in Canada	116.6	tonnes a year	BGS	high	3,748,028 ounces
+1937	canada.made.gold	Gold mined in Canada	127.4	tonnes a year	BGS	high	4,096,213 ounces
+1938	canada.made.gold	Gold mined in Canada	147	tonnes a year	BGS	high	4,725,117 ounces
+1939	canada.made.gold	Gold mined in Canada	158.5	tonnes a year	BGS	high	5,094,379 ounces
+1940	canada.made.gold	Gold mined in Canada	165.2	tonnes a year	BGS	high	5,311,145 ounces
+1941	canada.made.gold	Gold mined in Canada	166.3	tonnes a year	BGS	high	5,345,179 ounces
+1938-01-01	india.service.army	Indian Army, Indian soldiers	139	thousand men	GIBBS p. 475	high	Establishment, with 37 of reserve; 57 of British troops in India stand in service.army. The year is that of the paper, 1937 or 1938
+1939-09-01	india.debt.abroad	India's money in London	40	million pounds	FINPOL p. 259	medium	Before the war; India owed London 360 in turn (p. 257). 295 in the middle of 1942: it paid for the army in the east

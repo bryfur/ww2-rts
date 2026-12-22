@@ -657,6 +657,9 @@ int main(int, char** argv) {
         int64_t came = 0, come = 0;
         for (int m = first; m <= last; ++m) for (size_t i = 0; i < D.designs.size(); ++i) came += e.month(m)->shipped[i], come += shut.month(m)->shipped[i];
         check(came > 20000 && come * 4 < came, std::string(id) + say(" and hardly an aircraft from America: %.0f, not %.0f", double(come) / 1000, double(came) / 1000));
+        int64_t least = 1000;
+        for (int m = first; m <= last; ++m) least = std::min<int64_t>(least, e.month(m)->ration);
+        check(least > 850, std::string(id) + ": what comes in every month is eaten and not kept for the last day before the harvest: rations of the worst month, thousandths " + std::to_string(least));
         size_t worst = 0;
         for (size_t i = 0; i < D.regions.size(); ++i) if (D.regions[i].share[Steelworks] > D.regions[worst].share[Steelworks]) worst = i;
         const Economy lost = other([&](Economy& x) { if (x.today() > dayOf({1939, 12, 1})) x.hold(int(worst), 0); });
@@ -666,7 +669,7 @@ int main(int, char** argv) {
         Economy copy;
         check(copy.load(e.save(), c.data) && copy.hash() == e.hash(), std::string(id) + ": saved");
         std::string all;
-        for (auto& l : e.report(*e.month(last))) { if (l.rfind("From the record", 0) == 0) break; all += l + "\n"; }
+        for (auto& l : e.report(*e.month(last))) { if (l == D.names.weak) continue; if (l.rfind("From the record", 0) == 0) break; all += l + "\n"; }
         check(all.find("German") == std::string::npos && all.find("Reichsmark") == std::string::npos && all.find("U-boat") == std::string::npos, std::string(id) + ": its report speaks of itself");
     }
 

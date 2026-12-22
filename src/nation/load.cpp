@@ -240,6 +240,7 @@ bool planned(const std::string& folder, const std::string& own, const std::strin
 
 bool load(const std::string& folder, Files& f, std::string& error, const std::string& start) {
     Data& d = *f.data;
+    d.folder = folder;
     if (!readDate(start, d.begins)) { error = "no such start: " + start; return false; }
     auto at = [&](const std::string& name) { const std::string own = folder + "/" + start + "/" + name; return !start.empty() && std::filesystem::exists(own) ? own : folder + "/" + name; };
     auto fail = [&](const Table& t, size_t row, const std::string& why) { error = t.where(row) + ": " + why; return false; };

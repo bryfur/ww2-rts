@@ -500,6 +500,7 @@ public:
     Reply entrain(int unit, int cell);                          // by rail
     // Armies are brought to the border of these countries (bits by id) for an attack at that hour: the general staff takes those it can spare.
     // Nation 0 is the player. Nations at war do that by themselves for what the timeline has them plan.
+    void shotDown(const std::vector<int>& zones, int side, int planes);         // over a battle of companies: taken from the groups that support the front there
     void fieldArmies();                                         // at the start: staffs for countries that have none between the general staff and the divisions
     bool assemble(uint64_t against, int32_t hour, uint8_t nation = 0);          // false: it has nothing to send
     Assembly assembly(uint64_t against, int32_t hour, uint8_t nation = 0) const;            // how far it is, or would be; changes nothing
@@ -609,6 +610,10 @@ private:
     void handOver();
     void barracks();
     void goHome(Unit& u);
+    void disband(Unit& u);
+    void relay();                                               // supply.cpp: railways of countries at peace, once a day
+    int laying(uint8_t nation) const;                           // per cent of a square of line its railway troops put back in six hours
+    uint64_t books() const;                                     // save.cpp: which data files these are
     // assemble.cpp
     std::vector<int> borderWith(uint8_t n, uint64_t whom, std::vector<int16_t>& behind) const;
     std::vector<int32_t> spare(uint8_t n, uint64_t whom, const std::vector<int>& border) const;

@@ -62,6 +62,8 @@ private:
     void still(Game& g);                                        // waits for those
     void put(Game& g, battlefield::Fight& f);                   // this battle on the table
     void lay(Game& g);                                          // the table: which battle the interface wants on it
+    void spans(Game& g);                                        // the bridges of this war, for the map; and those that go now
+    std::vector<std::pair<uint64_t, map::BridgeState>> spans_;
     void near(const View& v, Game& g);                          // battles that can be seen, among Game::stands
     void obey(Game& g);                                         // commands taken and given back
     void list(Game& g);
@@ -156,7 +158,7 @@ void Theatre::update(View& v, Game& g) {
     if (fights_ && !(g.front && g.paused && eve_)) hours(g, g.tick() / 60);      // the eve lasts until the player lets the clock run
     if (fights_ && fights_->busy() && fights_->ready()) still(g);               // also while the clock stands
     if (fights_ && !fights_->busy()) obey(g);
-    lay(g), near(v, g);
+    lay(g), near(v, g), spans(g);
     sighted(), g.everything = all_;
     stage_.update(v, g, *war_, [&](int i) {                     // what may be known of their companies: all of ours and our allies'; of an enemy only if he is where he is reported; of a country at peace with us nothing, it has its counter on the map
         const Unit& u = war_->units[size_t(i)];
@@ -279,6 +281,27 @@ void Theatre::lay(Game& g) {
     put(g, *f);
 }
 
+// The map shows what the picture's minute knows: the war is up to an hour ahead of it, a battle a minute.
+void Theatre::spans(Game& g) {
+    if (!g.world) return;
+    const double now = g.minutes() * 60;
+    std::vector<std::pair<uint64_t, map::BridgeState>> all;
+    std::vector<Game::Blown> went;
+    auto put = [&](uint64_t id, bool gone, int minute) {
+        const double at = minute * 60.0;
+        const auto s = gone && at <= now ? map::BridgeState::Blown : map::BridgeState::Prepared;
+        auto it = std::find_if(all.begin(), all.end(), [&](auto& p) { return p.first == id; });
+        if (it == all.end()) all.push_back({id, s}); else if (s == map::BridgeState::Blown) it->second = s; else return;
+        if (s == map::BridgeState::Blown) went.push_back({id, at});
+    };
+    for (auto& b : war_->bridges) if (b.state == Campaign::Bridge::Blown) put(b.id, true, b.since);
+        else if (b.state == Campaign::Bridge::Prepared) put(b.id, b.fuse >= 0 && !b.dud && !b.battle, b.fuse);
+    if (fights_) for (auto& f : fights_->list) for (auto& b : f.battle->bridges) if (b.state != sim::Bridge::Whole) put(b.id, b.state == sim::Bridge::Blown, b.since);
+    std::sort(all.begin(), all.end());
+    if (all == spans_) return;
+    for (auto& w : went) if (!std::binary_search(spans_.begin(), spans_.end(), std::pair{w.id, map::BridgeState::Blown}) && g.reel.since(w.at) < 6) g.blown.push_back(w);
+    g.world->setBridgeStates(spans_ = std::move(all));
+}
 void Theatre::near(const View& v, Game& g) {
     // The one on the table stands first and is Game's; it may still be there a second time, from when it was one among the others.
     g.stands.erase(std::remove_if(g.stands.begin() + (g.now() ? 1 : 0), g.stands.end(), [](const Stand& s) { return s.fought; }), g.stands.end());

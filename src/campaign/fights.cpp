@@ -178,7 +178,21 @@ void Fights::recount(const Campaign& c, Fight& f) {
     }
 }
 
+// What has become of the bridges on its ground, to the war; and what the war has decided about those that stand prepared, to the battle.
+void Fights::bridges(Campaign& c, Fight& f, bool over) {
+    uint8_t whose[2] = {};
+    for (auto& m : f.members) if (!whose[size_t(m.side)]) whose[size_t(m.side)] = c.units[size_t(m.unit)].nation;
+    c.giveBack(f.battle->bridges, f.scene.x, f.scene.y, whose[0], whose[1], over);
+    if (over) return;
+    const auto camp = camps(c);
+    std::vector<sim::Bridge> now = f.battle->bridges;
+    for (auto& b : now) b.state = sim::Bridge::Whole, b.fuse = -1;
+    c.lend(now, camp);
+    for (size_t i = 0; i < now.size(); ++i) if (auto& b = f.battle->bridges[i]; now[i].state == sim::Bridge::Prepared && b.state != sim::Bridge::Blown) b.state = now[i].state, b.by = now[i].by, b.fuse = b.fuse < 0 ? now[i].fuse : b.fuse;
+}
+
 void Fights::book(Campaign& c) {
+    for (auto& f : list) bridges(c, f, false);
     Outcome all;                                                // of every battle at once: the theatre is told in one go
     struct Mark { int unit; int16_t dug; };
     std::vector<Mark> marks;
@@ -282,7 +296,7 @@ void Fights::part(Campaign& c) {
         for (auto& a : f.members) for (auto& b : f.members) foes |= a.here && b.here && a.side != b.side && c.enemies(c.units[size_t(a.unit)].nation, c.units[size_t(b.unit)].nation);
         if (sides[0] && sides[1] && on && foes) continue;
         for (auto& m : f.members) if (m.here) dismiss(c, f, m, home);
-        c.shell(f.battle->torn, f.scene.x, f.scene.y);
+        c.shell(f.battle->torn, f.scene.x, f.scene.y), bridges(c, f, true);
         ++tally.closed;
         journal.push_back(over(c, f, "quiet"));
     }
@@ -347,7 +361,7 @@ void Fights::give(Campaign& c, int id) {
     book(c);
     Outcome home;
     for (auto& m : f->members) if (m.here) dismiss(c, *f, m, home);
-    c.shell(f->battle->torn, f->scene.x, f->scene.y);
+    c.shell(f->battle->torn, f->scene.x, f->scene.y), bridges(c, *f, true);
     c.book(home, true), journal.push_back(over(c, *f, "handed over")), ++tally.closed;
     std::erase_if(list, [&](const Fight& o) { return o.id == id; });
 }
@@ -382,6 +396,7 @@ bool Fights::stage(const Campaign& c, Fight& f, const std::vector<int>& cells, c
     if (!battlefield::ground(world_, name, stage, at, &chart_)) return false;
     if (f.battle) f.battle->move(stage.ground, int32_t(std::lround(f.scene.x - at.x)), int32_t(std::lround(f.scene.y - at.y)));
     else f.battle = std::make_shared<sim::Battle>(), f.battle->ground = stage.ground;
+    c.lend(stage.bridges, camps(c)), f.battle->add(stage.bridges), f.battle->span();
     f.scene = at, f.battle->scene = f.tie.scene = name, f.tie.x = at.x, f.tie.y = at.y;
     return true;
 }

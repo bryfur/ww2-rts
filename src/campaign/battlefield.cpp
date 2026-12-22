@@ -1,5 +1,7 @@
 #include "battlefield.hpp"
+#include "calendar.hpp"
 #include "deploy.hpp"
+#include "map/land.hpp"
 #include "map/world.hpp"
 #include <algorithm>
 #include <cmath>
@@ -49,6 +51,54 @@ std::vector<std::string> cut(const std::string& l) {
     for (size_t a = 0;;) { size_t b = l.find('\t', a); v.push_back(l.substr(a, b == std::string::npos ? b : b - a)); if (b == std::string::npos) return v; a = b + 1; }
 }
 }  // namespace
+
+namespace {
+// "1938-05 1939-08", years or months; nothing: it was always there. As map::World reads it (test_peace.cpp compares the two); on 1 September 1939 all of it stands.
+Built builtFrom(const std::string& s, double x, double y) {
+    Built b;
+    b.lot = map::unit32(map::mix32(int32_t(x), int32_t(y), 87));
+    auto digit = [&](size_t i) { return i < s.size() && std::isdigit(uint8_t(s[i])); };
+    std::vector<std::pair<int, int>> v;                     // year, month or 0
+    for (size_t i = 0; i < s.size();) {
+        if (!digit(i)) { ++i; continue; }
+        const int y = std::atoi(s.c_str() + i);
+        int m = 0;
+        i += 4;
+        if (i < s.size() && s[i] == '-' && digit(i + 1) && digit(i + 2) && !digit(i + 3)) m = std::atoi(s.c_str() + i + 1), i += 3;
+        if (y > 1800 && y < 2000) v.push_back({y, m});
+    }
+    if (v.empty()) return b;
+    b.from = calendar::dayOf(v[0].first, v[0].second ? v[0].second : 1, 1);
+    b.to = std::min(calendar::dayOf(v.back().first, v.back().second ? v.back().second : 12, 28), calendar::dayOf(1939, 9, 1));
+    return b;
+}
+std::pair<int, int> townOf(double x, double y) { return {int(std::floor(x / 3000)), int(std::floor(y / 3000))}; }
+// What a division of this type needs in its town, and what of it is not provided for: battalions, and the houses of its guns, engineers and so on.
+std::vector<std::pair<const char*, int>> needs(const campaign::Type& t) {
+    const bool horse = t.kind == campaign::Type::Cavalry;
+    return {{"line", std::clamp(t.battalions, 1, 9)}, {"guns", std::min(3, (t.guns + 11) / 24)}, {"anti_tank", t.antiTank > 8 ? 1 : 0}, {"engineers", horse || t.men < 6000 ? 0 : 1}, {"scouts", horse || t.men < 6000 ? 0 : 1}, {"tanks", std::min(4, (t.tanks + 40) / 80)}};
+}
+}  // namespace
+
+std::vector<Quarter> quartersOf(const Layout& l, const Campaign& c, int unit) {
+    const campaign::Unit& u = c.units[size_t(unit)];
+    if (const auto it = l.quarters.find(u.id); it != l.quarters.end()) return it->second;
+    const int at = u.camp >= 0 ? u.camp : u.cell;
+    if (at < 0) return {};
+    const double x = c.ground->mapX(at), y = c.ground->mapY(at);
+    const auto here = townOf(x, y);
+    const auto had = l.yards.find(here);
+    int n = had == l.yards.end() ? 0 : had->second;
+    for (int i = 0; i < unit; ++i) {                            // whoever came to this town before him, gone or not: nobody moves house because of another
+        const campaign::Unit& o = c.units[size_t(i)];
+        const int q = o.camp >= 0 ? o.camp : -1;
+        if (q < 0 || l.quarters.count(o.id) || townOf(c.ground->mapX(q), c.ground->mapY(q)) != here) continue;
+        for (auto& [job, k] : needs(c.types[size_t(o.type)])) n += k;
+    }
+    std::vector<Quarter> out;
+    for (auto& [job, k] : needs(c.types[size_t(u.type)])) for (int i = 0; i < k; ++i) out.push_back({job, i, x, y, n++});
+    return out;
+}
 
 bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::string& error) {
     auto nation = [&](const std::string& n) { for (size_t i = 0; i < c.nations.size(); ++i) if (c.nations[i].name == n) return uint8_t(i); return uint8_t(0); };
@@ -141,9 +191,8 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
         out.plans[v[0]].push_back({v[1], std::atof(v[2].c_str()), std::atof(v[3].c_str()), std::atof(v[4].c_str()) * 0.017453292519943295});
     }
     // ---- Barracks. A town's are counted in the order of the file; three for a regiment of foot, one for any other part that is named. What is not named lives in the division's own town.
-    std::map<std::pair<int, int>, int> built;                   // [town, to three kilometres]
     auto lodge = [&](const std::string& unit, const std::string& job, int number, double x, double y) {
-        int& n = built[{int(std::floor(x / 3000)), int(std::floor(y / 3000))}];
+        int& n = out.yards[townOf(x, y)];
         out.quarters[unit].push_back({job, number, x, y, n++});
     };
     std::map<std::string, std::map<std::string, int>> had;      // [division][job]
@@ -162,8 +211,7 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
         const double cx = x, cy = y;
         for (auto& q : out.quarters[u.id]) if (const double d = std::hypot(q.x - cx, q.y - cy); d < least) least = d, x = q.x, y = q.y;
         auto& mine = had[u.id];
-        const bool horse = t.kind == campaign::Type::Cavalry;
-        for (auto [job, n] : {std::pair<const char*, int>{"line", std::clamp(t.battalions, 1, 9)}, {"guns", std::min(3, (t.guns + 11) / 24)}, {"anti_tank", t.antiTank > 8 ? 1 : 0}, {"engineers", horse || t.men < 6000 ? 0 : 1}, {"scouts", horse || t.men < 6000 ? 0 : 1}, {"tanks", std::min(4, (t.tanks + 40) / 80)}})
+        for (auto [job, n] : needs(t))
             if (!mine.count(job) && (camps || std::string(job) != "line")) for (int k = 0; k < n; ++k) lodge(u.id, job, k, x, y);
     }
     // ---- Lines of concrete (data/map/forts.tsv), each half kilometre to the garrison nearest to it.
@@ -206,6 +254,7 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
         if (l.empty() || l[0] == '#' || v.size() < 8 || v[5] == "disarmed") continue;
         const uint8_t who = nation(v[1]);
         const int stands = v.size() > 9 ? std::atoi(v[9].c_str()) : 0;
+        const std::string when = v.size() > 10 ? v[10] : "";
         if (v[2] != "line") {                                   // works round a point look away from it; of old forts only the casemates count
             double lon, lat;
             map::Fort fort;
@@ -214,13 +263,13 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
             map::project(lon, lat, fort.xy[0], fort.xy[1]);
             auto& r = out.rings[who];
             if (!r) r = std::make_shared<std::vector<Layout::Ring>>();
-            r->push_back({fort.xy[0], fort.xy[1], fort.width * 1000.0, stands, v[5] == "old" ? 4 : 1});
+            r->push_back({fort.xy[0], fort.xy[1], fort.width * 1000.0, stands, v[5] == "old" ? 4 : 1, builtFrom(when, fort.xy[0], fort.xy[1])});
             if (v[5] == "old") continue;
             auto& each = out.concrete[who];
             if (!each) each = std::make_shared<std::vector<Works::At>>();
             for (auto& q : map::pillboxes(fort)) {
                 const double dx = q.x - fort.xy[0], dy = q.y - fort.xy[1], far = std::max(1.0, std::hypot(dx, dy));
-                each->push_back({q.x, q.y, dx / far, dy / far, stands});
+                each->push_back({q.x, q.y, dx / far, dy / far, stands, builtFrom(when, q.x, q.y)});
             }
             continue;
         }
@@ -241,7 +290,7 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
         auto& each = out.concrete[who];
         if (!each) each = std::make_shared<std::vector<Works::At>>();
         for (auto& q : map::pillboxes(fort)) {
-            Works::At a{q.x, q.y, 1, 0, stands};
+            Works::At a{q.x, q.y, 1, 0, stands, builtFrom(when, q.x, q.y)};
             size_t k = 0;                                       // it faces as the piece of line it belongs to
             double far = 1e18;
             for (size_t i = 0; i + 1 < p.size(); ++i) for (double t = 0; t <= 1; t += 0.05) if (const double e = std::hypot(p[i].first + (p[i + 1].first - p[i].first) * t - q.x, p[i].second + (p[i + 1].second - p[i].second) * t - q.y); e < far) far = e, k = i;

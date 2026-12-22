@@ -1,5 +1,6 @@
 // Checks the campaign's rules on a small invented land, without the map: a day at Mokra, a siege, trains, saving and
 // loading, the hand-over of a sector, and that the same seed gives the same war.
+#include "sim/sim.hpp"
 #include "campaign.hpp"
 #include "savefile.hpp"
 #include <algorithm>
@@ -183,6 +184,15 @@ int main(int, char** argv) {
         Campaign d = war();
         d.charges = c.charges;
         check(d.load(c.save()) && d.hash() == c.hash() && d.bridges.size() == 1, "and is saved", 1);
+        Campaign e = war();                                     // in a battle the charges failed: the war hears of it, and does not put them back at the next hour
+        Campaign::Bridge kept = k.bridge;
+        kept.state = Campaign::Bridge::Prepared, kept.since = 100, e.bridges = {kept};
+        sim::Bridge there;
+        there.id = 5, there.state = sim::Bridge::Whole, there.since = 100;
+        e.giveBack({there}, 0, 0, 1, 2, false);
+        const bool stands = e.bridges[0].state == Campaign::Bridge::Prepared;
+        there.since = 160, e.giveBack({there}, 0, 0, 1, 2, false);
+        check(stands && e.bridges[0].state == Campaign::Bridge::Spent, "charges that failed in a battle are gone in the war too", e.bridges[0].state);
     }
     {   // Saved, loaded, and run on: no difference, at any hour.
         Campaign a = war();

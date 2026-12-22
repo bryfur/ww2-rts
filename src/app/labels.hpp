@@ -14,7 +14,7 @@ public:
     void init(const map::World& w) { world_ = &w, place_.assign(w.places.size(), 0), version_ = -1, war_ = nullptr, peace(); }
     // Names of countries where the war has put them: over the land each still holds, and over what others hold of it. Null: as in peace.
     // Where they stand is worked out in the background, from a copy; they move some frames later.
-    void follow(const campaign::Campaign* war);
+    void follow(const campaign::Campaign* war, int which);      // which: Game::wars, for a new war may lie where the last one did
     bool settled() const { return !busy_.valid(); }
     void draw(Text& text, const Terrain& terrain, const Camera& cam, float w, float h, float dt);
     struct Rect { float x0, y0, x1, y1; bool great = false; };
@@ -32,7 +32,7 @@ private:
     std::future<std::vector<Land>> busy_;
     std::vector<uint8_t> owner_, law_;                      // what the names, or those being worked out, stand for
     const campaign::Campaign* war_ = nullptr;
-    int version_ = -1, day_ = -1;
+    int which_ = 0, version_ = -1, day_ = -1;                // which_: Game::wars of the names, or of those being worked out
     uint32_t owners_ = 0;               // World::ownerChanges() the names stand at
     std::vector<uint32_t> live_;
     std::vector<Rect> taken_;

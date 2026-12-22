@@ -89,6 +89,36 @@ int main(int, char** argv) {
         for (auto& u : b.units) left += u.nation == be && !u.gone_();
         check(!left && b.nations[be].prisoners > 100000, "whoever lays down his arms is taken prisoner: men", b.nations[be].prisoners);
     }
+    {   // Somebody else leads France, or the United Kingdom. Silence keeps his country's word on the day it would have been kept without him; he can stay out, and the others act on it.
+        Campaign alone = start;
+        while (alone.since() < 4 * 24) alone.step();
+        for (const char* name : {"France", "United Kingdom"}) {
+            auto land = readGround(world, error);
+            Campaign mine;
+            std::vector<std::string> n;
+            if (!land || !readStart(findFiles(argv[0]), world, land, mine, error, n, "", name)) { check(false, error.c_str(), 0); continue; }
+            const uint8_t me = id(name), other = me == fr ? gb : fr;
+            Campaign quiet = mine, out = mine;
+            std::string title;
+            int asked = -1, war = -1, unled = -1;
+            for (auto& e : alone.events) if (e.what == Event::War && e.nation == me && e.other == de) unled = (e.hour - alone.midnight()) / 24;
+            while (quiet.since() < 6 * 24 && war < 0) {
+                if (asked < 0) for (auto& m : memos(quiet)) if (m.id.find(":stand:") != std::string::npos) asked = quiet.since(), title = m.title, printf("      %s\n      %s\n", m.title.c_str(), m.text.c_str()), [&] { for (auto& a : m.answers) printf("        - %s: %s\n", a.word.c_str(), a.price.c_str()); }();
+                quiet.step();
+                if (quiet.enemies(me, de)) war = (quiet.hour - quiet.midnight()) / 24;
+            }
+            check(asked >= 0 && war == unled && war == 2, (std::string(name) + " led by a player who is silent: asked on the first day, war on day (0: 1 September)").c_str(), war);
+            bool told = false;
+            while (out.since() < 12 * 24) {
+                for (auto& m : memos(out)) if (m.id.find(":stand:") != std::string::npos) told |= sign(out, m.id, int(m.answers.size()) - 1);
+                out.step();
+            }
+            check(told && !out.enemies(me, de) && out.enemies(other, de), (std::string(name) + " stays out: at peace twelve days later, and the other fights").c_str(), told);
+            check(out.declare(me, de) == Answer::Yes, "he can change his mind", 1);
+            for (int h = 0; h < 3; ++h) out.step();
+            check(out.enemies(me, de) && !out.enemies(me, su) && !out.enemies(me, it), "and is at war with Germany alone", 1);
+        }
+    }
     {   // The leaning towards history is one number, and the game runs without it.
         Campaign b = start;
         b.cabinets.states.leaning = 0;

@@ -93,7 +93,7 @@ void Battle::bomb(const Strike& s) {
         if (c.works) bombs(j, near, key);
         Harm& h = harm(j);
         h.noise += int32_t(near * 3 * (1 - 0.75f * roofed(c)) * kPart);
-        if (!(q.flags & fHard)) h.men += int32_t(near * 0.8f * open * kPart), besides[byBombs].men[int(c.side)] += double(near * 0.8f * open);
+        if (!(q.flags & fHard)) h.men += int32_t(near * 0.8f * open * kPart), besides[byBombs].men[int(c.side)] += double(near * 0.8f * open * kBlood);
         else for (int k = 0, n = draw(near * 0.05f, c.id, 41, int(key % 1000)); k < n; ++k) h.broken[int(unit(c.id, 42, k) * kKinds)]++;
         return false;
     });

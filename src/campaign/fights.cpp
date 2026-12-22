@@ -189,7 +189,7 @@ void Fights::bridges(Campaign& c, Fight& f, bool over) {
     std::vector<sim::Bridge> now = f.battle->bridges;
     for (auto& b : now) b.state = sim::Bridge::Whole, b.fuse = -1;
     c.lend(now, camp);
-    for (size_t i = 0; i < now.size(); ++i) if (auto& b = f.battle->bridges[i]; now[i].state == sim::Bridge::Prepared && b.state != sim::Bridge::Blown) b.state = now[i].state, b.by = now[i].by, b.fuse = b.fuse < 0 ? now[i].fuse : b.fuse;
+    for (size_t i = 0; i < now.size(); ++i) if (auto& b = f.battle->bridges[i]; now[i].state == sim::Bridge::Prepared && b.state != sim::Bridge::Blown) b.spared &= b.by == now[i].by, b.state = now[i].state, b.by = now[i].by, b.fuse = b.fuse < 0 ? now[i].fuse : b.fuse;
 }
 
 // The zones of the air war a battle lies in, and which of the theatre's sides one of its two is.
@@ -219,7 +219,7 @@ void Fights::book(Campaign& c) {
             const int lost = std::max(0, was.men - now.men), taken = std::clamp(now.taken - was.taken, 0, lost), broken = now.broken - was.broken, wrecked = now.wrecked - was.wrecked;
             if (s.troop >= 0) {                                 // lent troops: their own account
                 const Troop& t = c.troops[size_t(s.troop)];
-                all.troops.push_back({s.troop, std::max(0, t.men - lost), std::max(0, t.guns - std::max(0, was.guns - now.guns)), std::max(0, t.tanks - wrecked - broken / 2), taken});
+                all.troops.push_back({s.troop, std::max(0, t.men - lost), std::max(0, t.guns - std::max(0, was.guns - now.guns)), std::max(0, t.tanks - wrecked - (now.broken / 2 - was.broken / 2)), taken});      // half of the whole battle's, as settle() has it
                 continue;
             }
             const Unit& u = c.units[size_t(s.unit)];
@@ -361,11 +361,11 @@ int Fights::lead(Campaign& c, int unit, int tick) {
         job.cells.push_back(k.cell);
         job.f.id = ++c.sectors, job.f.hour = c.hour, job.f.cell = k.cell, job.f.name = c.place(k.cell), job.f.tie.sector = job.f.id;
         for (int i : k.attackers) if (c.units[size_t(i)].assault < 0) c.units[size_t(i)].assault = k.cell;       // about to begin: it begins now
-        enlist(c, job, all), job.changed = true;
+        enlist(c, job, all), job.changed = true, job.tick = std::max(tick, c.hour * 60 - 60);       // the clock is up to an hour behind the war
         build(c, job);
         notes.insert(notes.end(), job.notes.begin(), job.notes.end());
         if (!job.f.battle) { for (auto& m : job.f.members) c.units[size_t(m.unit)].state = c.units[size_t(m.unit)].was; return 0; }
-        job.f.battle->tick = tick, recount(c, job.f);
+        recount(c, job.f);
         list.push_back(std::move(job.f)), ++tally.opened;
         return list.back().id;
     }
@@ -455,11 +455,12 @@ void Fights::build(const Campaign& c, Job& job) {
         f.shot = std::max(f.shot, job.shots[k]);
     }
     const bool fresh = !f.battle;
+    const int begins = job.tick >= 0 ? job.tick : c.hour * 60;
     std::vector<deploy::Division> arrive;
     std::vector<deploy::Extent> where;
-    for (auto& [unit, aim] : job.aims) arrive.push_back(deploy::muster(chart_, c, layout_, unit, fresh ? c.hour * 60 : f.battle->tick, job.notes)), where.push_back(deploy::extent(arrive.back()));
+    for (auto& [unit, aim] : job.aims) arrive.push_back(deploy::muster(chart_, c, layout_, unit, fresh ? begins : f.battle->tick, job.notes)), where.push_back(deploy::extent(arrive.back()));
     if (!stage(c, f, cells, where)) { job.notes.push_back("no ground for a battle " + f.name); if (fresh) return; }
-    if (fresh) f.battle->tick = c.hour * 60, f.battle->begins = c.midnight() * 60, f.battle->seed = c.seed ^ uint64_t(c.since()) * 1000003u ^ uint64_t(f.cell);
+    if (fresh) f.battle->tick = begins, f.battle->begins = c.midnight() * 60, f.battle->seed = c.seed ^ uint64_t(c.since()) * 1000003u ^ uint64_t(f.cell);
     if (job.aims.empty()) return;
     for (size_t k = 0; k < job.aims.size(); ++k) for (auto& sh : deploy::put(chart_, *f.battle, f.scene, c, arrive[k], job.aims[k].first, job.aims[k].second)) f.tie.shares.push_back(std::move(sh));
     // A staff cannot go on weighing when the field has changed under its map: it looks again.

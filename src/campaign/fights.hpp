@@ -95,6 +95,7 @@ private:
     bool stage(const campaign::Campaign& c, Fight& f, const std::vector<int>& cells, const std::vector<deploy::Extent>& troops);        // the ground under it, or a larger one
     struct Job {                                    // a field to be made or enlarged this hour
         Fight f;                                    // as it will be
+        int tick = -1;                              // a new one begins at this minute, with everybody where he is then; -1: at the full hour
         std::vector<std::shared_ptr<const sim::Battle>> others;      // battles that become part of it, and what ties them to the war
         std::vector<Tie> ties;
         std::vector<int> shots;

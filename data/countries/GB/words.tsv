@@ -1,0 +1,115 @@
+from	until	key	text
+# How this state speaks. A key holds from the first day to the last, both included; an empty until: to the end. Where two rows share a day a change happened on it, and the later row counts.
+# Offices are written as they stand in the middle of a sentence. {n}: the number.
+# Sources: chiefs of the commands RICHARDS appendix II; the ministries of 1939 and 1940 HANCOCK, POSTAN and TITMUSS; the change of government on 10 May 1940 ELLIS p. 58; the days of the other ministers and chiefs of staff are from memory and wait for a second reader.
+# ==== The state
+1936-01-01		state	United Kingdom
+1936-01-01		state.sentence	the United Kingdom
+1936-01-01		state.short	Britain
+1936-01-01		empire	the British Empire
+1936-01-01		capital	London
+1936-01-01		ours	British
+1936-01-01		people	the British people
+1936-01-01		person	a Briton
+1936-01-01		persons	Britons
+1936-01-01	1939-09-02	government	the Cabinet
+1939-09-03		government	the War Cabinet
+1936-01-01		government.seat	Downing Street
+1936-01-01		parliament	Parliament
+1936-01-01		foreign	the Foreign Office
+1936-01-01		treasury	the Treasury
+1936-01-01		warministry	the War Office
+1936-01-01		airministry	the Air Ministry
+1936-01-01		admiralty	the Admiralty
+1936-01-01		colonial	the Colonial Office
+1936-01-01	1939-07-31	supply	the War Office
+1939-08-01		supply	the Ministry of Supply
+1936-01-01	1940-05-13	aircraftproduction	the Air Ministry
+1940-05-14		aircraftproduction	the Ministry of Aircraft Production
+1939-09-03		blockade	the Ministry of Economic Warfare
+1936-01-01	1939-09-03	homesecurity	the Home Office
+1939-09-04		homesecurity	the Ministry of Home Security
+1936-03-13	1940-04-03	defenceminister	the Minister for Co-ordination of Defence
+1940-05-10		defenceminister	the Minister of Defence
+# ==== The staffs
+1936-01-01		highcommand	the Chiefs of Staff
+1936-01-01	1939-09-03	highcommand.committee	the Committee of Imperial Defence
+1936-01-01		staff	the Imperial General Staff
+1936-01-01		airstaff	the Air Staff
+1936-01-01		navalstaff	the Naval Staff
+# ==== What large formations are called
+1936-01-01		army	army
+1936-01-01		armygroup	army group
+1936-01-01		corps	corps
+1936-01-01		division	division
+1936-01-01	1939-09-02	expedition	the Field Force
+1939-09-03	1940-06-30	expedition	the British Expeditionary Force
+1936-01-01	1936-07-13	airfleet	Air Defence of Great Britain
+1936-07-14		airfleet	Command
+1936-07-14		airfleet.fighters	Fighter Command
+1936-07-14		airfleet.bombers	Bomber Command
+1936-07-14		airfleet.sea	Coastal Command
+1936-01-01		aircorps	group
+1936-01-01		airunit	squadron
+1936-01-01		fleet.home	the Home Fleet
+1936-01-01		fleet.south	the Mediterranean Fleet
+1936-01-01		reservists	the Territorial Army
+1940-05-14	1940-07-22	homeguard	the Local Defence Volunteers
+1940-07-23		homeguard	the Home Guard
+1936-01-01		army.name	the British Army
+1936-01-01		navy.name	the Royal Navy
+1936-01-01		airforce.name	the Royal Air Force
+1936-01-01		tank	tank
+1936-01-01	1939-04-26	conscript	volunteer
+1939-04-27	1939-09-02	conscript	militiaman
+1939-09-03		conscript	conscript
+# ==== Money. A sum is written with the sign in front: £5, £20 million, 4s. 6d. (20 shillings to the pound, 12 pence to the shilling)
+1936-01-01		currency	pound sterling
+1936-01-01		currency.plural	pounds
+1936-01-01		currency.sign	£
+1936-01-01		currency.sum	£{n}
+1936-01-01		currency.million	£{n} million
+1936-01-01	1939-09-02	currency.foreign	gold
+1939-09-03		currency.foreign	gold and dollars
+# ==== Persons, for headings and signatures
+1936-01-01		head.state.title	the King
+1936-01-01	1936-01-20	head.state	George V
+1936-01-20	1936-12-11	head.state	Edward VIII
+1936-12-11		head.state	George VI
+1936-01-01		head.government.title	the Prime Minister
+1936-01-01	1937-05-28	head.government	Stanley Baldwin
+1937-05-28	1940-05-10	head.government	Neville Chamberlain
+1940-05-10		head.government	Winston Churchill
+1936-01-01	1938-02-20	minister.foreign	Anthony Eden
+1938-02-21	1940-12-22	minister.foreign	Lord Halifax
+1940-12-22		minister.foreign	Anthony Eden
+1936-01-01	1937-05-28	minister.treasury	Neville Chamberlain
+1937-05-28	1940-05-12	minister.treasury	Sir John Simon
+1940-05-12		minister.treasury	Sir Kingsley Wood
+1936-01-01	1937-05-28	minister.war	Alfred Duff Cooper
+1937-05-28	1940-01-05	minister.war	Leslie Hore-Belisha
+1940-01-05	1940-05-11	minister.war	Oliver Stanley
+1940-05-11	1940-12-22	minister.war	Anthony Eden
+1940-12-22		minister.war	David Margesson
+1936-01-01	1938-05-16	minister.air	Lord Swinton
+1938-05-16	1940-04-03	minister.air	Sir Kingsley Wood
+1940-04-03	1940-05-11	minister.air	Sir Samuel Hoare
+1940-05-11		minister.air	Sir Archibald Sinclair
+1936-01-01	1936-06-05	minister.navy	Lord Monsell
+1936-06-05	1937-05-28	minister.navy	Sir Samuel Hoare
+1937-05-28	1938-10-03	minister.navy	Alfred Duff Cooper
+1938-10-27	1939-09-03	minister.navy	Lord Stanhope
+1939-09-03	1940-05-11	minister.navy	Winston Churchill
+1940-05-12		minister.navy	A. V. Alexander
+1936-01-01	1936-04-06	chief.staff	Sir Archibald Montgomery-Massingberd
+1936-04-07	1937-12-05	chief.staff	Sir Cyril Deverell
+1937-12-06	1939-09-03	chief.staff	Lord Gort
+1939-09-04	1940-05-26	chief.staff	Sir Edmund Ironside
+1940-05-27	1941-12-25	chief.staff	Sir John Dill
+1941-12-25		chief.staff	Sir Alan Brooke
+1936-07-14	1940-11-24	chief.fighters	Sir Hugh Dowding
+1940-11-25		chief.fighters	Sir Sholto Douglas
+1936-07-14	1937-09-11	chief.bombers	Sir John Steel
+1937-09-12	1940-04-02	chief.bombers	Sir Edgar Ludlow-Hewitt
+1940-04-03	1940-10-04	chief.bombers	Sir Charles Portal
+1940-10-05		chief.bombers	Sir Richard Peirse

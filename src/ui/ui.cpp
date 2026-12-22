@@ -877,7 +877,8 @@ void Ui::overlay(app::View& v, app::Game& g) {
     scaleBar(p);
     layout(v, g);
     if (!begun_) {                                              // the front page: only the map behind it
-        menuSheet(p, g), leaving(p);
+        static const char* const pick = std::getenv("WW2_PICK"); static const char* const as = std::getenv("WW2_AS"); if (as) who_ = as[0] - '0', year_ = as[1] - '0';
+        pick ? choosePage(p, g) : menuSheet(p, g), leaving(p);
         if (g.trace) publish(v, g);
         return;
     }

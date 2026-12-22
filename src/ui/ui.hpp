@@ -178,6 +178,8 @@ private:
     std::map<int, int> turns_;                                  // [question]: the stage and the day it was last told of
     int forcing_ = -1;                                         // asked once whether to march now
 
+    void choosePage(Paint&, app::Game&);                       // choose.cpp: when one begins, and as whom
+    int year_ = 1, who_ = 0;
     void tonightSheet(Paint&, app::Game&);                     // tonight.cpp: what could march, F8
     bool tonight_ = false;
     std::map<int, std::string> helps_;                         // [country]: who would fight for it

@@ -1,0 +1,16 @@
+# Who can be played, in the order of the front page, and one sentence for each start: what is hard about being this country then. Shown when a country is
+# pointed at. All sentences ours, after docs/countries.md, section 2. id as in data/states/powers.tsv, name as the map has it.
+# lacks: what this country cannot do yet, said before one begins; empty when it is whole.
+id	name	start	line	lacks
+DE	Germany	1936-01-01	Arms for a war of conquest, and has no trained reserves.	
+DE	Germany	1939-09-01	Attacks Poland this morning, with little left in the west.	
+FR	France	1936-01-01	A strong army, slow to call up, and promises to keep in the east.	Its war economy is counted, not led.
+FR	France	1939-09-01	Calls up behind its forts. It has given Poland its word.	Its war economy is counted, not led.
+GB	United Kingdom	1936-01-01	A great fleet, few divisions, and a Treasury that says no.	Its war economy is counted, not led.
+GB	United Kingdom	1939-09-01	The sea is its weapon. Every division has to be shipped.	Its war economy is counted, not led.
+SU	Soviet Union	1936-01-01	The largest army of all, under a rule of terror.	Its war economy is counted, not led.
+SU	Soviet Union	1939-09-01	Not at war. A treaty with Berlin divides the lands between them.	Its war economy is counted, not led.
+IT	Italy	1936-01-01	At war in Ethiopia, short of coal, oil and money.	Its war economy is counted, not led. Ethiopia lies outside the map.
+IT	Italy	1939-09-01	Neutral, and not ready. When to enter, or whether?	Its war economy is counted, not led.
+ES	Spain	1936-01-01	A republic. Part of its army is preparing to rise against it.	Its war economy is counted, not led.
+ES	Spain	1939-09-01	Ruined by its civil war, and courted by both sides.	Its war economy is counted, not led.

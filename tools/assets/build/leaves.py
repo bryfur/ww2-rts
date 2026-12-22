@@ -13,15 +13,15 @@ OUT = FOLDER
 def oval(p=1.0, wide=.32, tip=.6): return [(t, wide * math.sin(math.pi * t ** tip) ** p) for t in np.linspace(0, 1, 6)]
 OAK = [(0, .02), (.14, .07), (.24, .17), (.32, .11), (.46, .25), (.55, .15), (.70, .28), (.79, .19), (.90, .17), (1, .03)]
 LEAF = {   # outline, length, how many on a card, twig length share, colours dark/light (sRGB), bark painter
-    'oak': dict(shape=OAK, size=.125, n=360, col=((.235, .265, .095), (.435, .445, .17)), twig=(.33, .29, .235)),
-    'beech': dict(shape=oval(1, .33, .8), size=.09, n=560, col=((.215, .27, .08), (.43, .47, .155)), twig=(.40, .37, .33)),
-    'lime': dict(gold=0.07, shape=oval(.6, .46, .5), size=.095, n=480, col=((.27, .315, .1), (.5, .515, .205)), twig=(.32, .28, .23)),
-    'birch': dict(gold=0.09, shape=oval(1.2, .40, .55), size=.062, n=620, col=((.285, .325, .1), (.545, .55, .21)), twig=(.30, .22, .19), hang=1),
-    'poplar': dict(gold=0.06, shape=oval(1.1, .46, .5), size=.085, n=520, col=((.26, .31, .095), (.49, .51, .185)), twig=(.40, .37, .31), up=1),
-    'willow': dict(shape=oval(1, .10, .9), size=.13, n=620, col=((.265, .305, .155), (.48, .5, .29)), twig=(.42, .37, .24), up=1),
-    'apple': dict(shape=oval(.8, .30, .8), size=.085, n=460, col=((.255, .28, .115), (.46, .465, .21)), twig=(.31, .275, .24)),
-    'alder': dict(shape=oval(.7, .42, .9), size=.09, n=500, col=((.18, .235, .085), (.36, .405, .15)), twig=(.27, .24, .215)),
-    'thorn': dict(shape=OAK, size=.07, n=560, col=((.225, .26, .095), (.44, .45, .18)), twig=(.32, .28, .235)),
+    'oak': dict(shape=OAK, size=.125, n=360, col=((.21, .262, .095), (.395, .445, .175)), twig=(.33, .29, .235)),
+    'beech': dict(shape=oval(1, .33, .8), size=.09, n=560, col=((.195, .265, .085), (.385, .46, .16)), twig=(.40, .37, .33)),
+    'lime': dict(gold=0.07, shape=oval(.6, .46, .5), size=.095, n=480, col=((.245, .312, .105), (.455, .51, .21)), twig=(.32, .28, .23)),
+    'birch': dict(gold=0.09, shape=oval(1.2, .40, .55), size=.062, n=620, col=((.262, .322, .11), (.5, .545, .22)), twig=(.30, .22, .19), hang=1),
+    'poplar': dict(gold=0.06, shape=oval(1.1, .46, .5), size=.085, n=520, col=((.235, .305, .1), (.445, .505, .19)), twig=(.40, .37, .31), up=1),
+    'willow': dict(shape=oval(1, .10, .9), size=.13, n=620, col=((.25, .305, .16), (.45, .495, .29)), twig=(.42, .37, .24), up=1),
+    'apple': dict(shape=oval(.8, .30, .8), size=.085, n=460, col=((.232, .278, .118), (.42, .46, .215)), twig=(.31, .275, .24)),
+    'alder': dict(shape=oval(.7, .42, .9), size=.09, n=500, col=((.17, .232, .09), (.335, .4, .155)), twig=(.27, .24, .215)),
+    'thorn': dict(shape=OAK, size=.07, n=560, col=((.205, .258, .098), (.4, .445, .185)), twig=(.32, .28, .235)),
     'olive': dict(shape=oval(1, .11, .9), size=.09, n=620, col=((.225, .255, .165), (.44, .465, .34)), twig=(.42, .39, .34))}
 
 def scene():
@@ -149,9 +149,9 @@ def needles(kind, seed, card):
                 for k in range(26): f = rng.random(); at = (p[i - 1] * (1 - f) + p[i] * f)[:2]; d = p[i] - p[i - 1]; needle(at, math.atan2(d[1], d[0]) + rng.gauss(0, .5), .07 * m * rng.uniform(.6, 1.2), .014 * m, .02 + rng.random() * .3, lo + (hi - lo) * rng.random(), 0, .6 + .4 * rng.random())
     else:                                                               # reeds: stalks, long leaves, brown plumes
         for i in range(70):
-            x = rng.uniform(.06, .94); g = math.pi / 2 + rng.gauss(0, .10); L = rng.uniform(.55, .92); z = i * .004; a = np.array([x, .01]); d = np.array([math.cos(g), math.sin(g)]); c = np.array((.40, .43, .22)) * rng.uniform(.6, 1.15); needle(a, g, L, .008, z, c, .1 + .5 * rng.random(), .5 + .5 * i / 70)
-            for q in range(5): needle(a + d * L * rng.uniform(.25, .8), g + rng.choice((-1, 1)) * rng.uniform(.25, .7), rng.uniform(.16, .30), .014, z + .001, c * rng.uniform(.8, 1.2), .1 + .5 * rng.random(), .5 + .5 * i / 70)
-            if rng.random() < .55: [needle(a + d * L * rng.uniform(.9, 1), g + rng.gauss(0, .25), .085, .012, z + .002, np.array((.40, .31, .24)) * rng.uniform(.8, 1.2), 0, 1) for _ in range(6)]
+            x = rng.uniform(.06, .94); g = math.pi / 2 + rng.gauss(0, .10); L = rng.uniform(.55, .92); z = i * .004; a = np.array([x, .01]); d = np.array([math.cos(g), math.sin(g)]); c = np.array((.47, .49, .25)) * rng.uniform(.75, 1.2); needle(a, g, L, .008, z, c, .1 + .5 * rng.random(), .8 + .2 * i / 70)
+            for q in range(5): needle(a + d * L * rng.uniform(.25, .8), g + rng.choice((-1, 1)) * rng.uniform(.25, .7), rng.uniform(.16, .30), .014, z + .001, c * rng.uniform(.8, 1.2), .1 + .5 * rng.random(), .8 + .2 * i / 70)
+            if rng.random() < .55: [needle(a + d * L * rng.uniform(.9, 1), g + rng.gauss(0, .25), .085, .012, z + .002, np.array((.50, .40, .31)) * rng.uniform(.8, 1.2), 0, 1) for _ in range(6)]
     return t
 def floor(what, seed):
     """Fern, bramble and long grass, as seen from the side, rooted at the bottom of the picture (a unit square; grass: 144 x 224 texels)."""

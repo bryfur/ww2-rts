@@ -237,7 +237,7 @@ def patch(seed, kind, w, d, h, count):
         for i in range(n):
             a = rng.random() * 3.1416 if l < 3 else i * 1.047; x, y = (rng.uniform(-w / 2, w / 2), rng.uniform(-d / 2, d / 2)) if l < 3 else (0, 0); z = h * rng.uniform(.8, 1.1) * (1 if l == 0 else 1.05); s = z * (1, 1.5, 2.4, 2.4)[l]; c, q = math.cos(a) * s / 2, math.sin(a) * s / 2; t = rng.uniform(.82, 1.0); part = 'spray%d' % (i % 2) if l == 0 else 'bough%d' % (i % 2)
             N = [unit((-q * .4, c * .4, 1)), unit((-q * .4, c * .4, 1)), unit((c * .5, q * .5, 1.5)), unit((-c * .5, -q * .5, 1.5))]
-            m.quad([(x - c, y - q, -.1), (x + c, y + q, -.1), (x + c, y + q, z), (x - c, y - q, z)], N, kind, part, [(t * .55,) * 3] * 2 + [(t,) * 3] * 2, [0, 0, .9, .9])
+            m.quad([(x - c, y - q, -.1), (x + c, y + q, -.1), (x + c, y + q, z), (x - c, y - q, z)], N, kind, part, [(t * .72,) * 3] * 2 + [(t,) * 3] * 2, [0, 0, .9, .9])
         out.append(m)
     return out
 def litter(seed, things, wide, deep, size, near, mid, turn=.75):

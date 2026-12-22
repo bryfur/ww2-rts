@@ -66,6 +66,6 @@ if __name__ == '__main__':                                              # severa
     for q in a.split('+'):
         w = q.split()
         if w[0] == 'paint': import tex; tex.paint(os.getcwd() + '/out/assets/build'); [bpy.data.images.remove(i) for i in list(bpy.data.images) if i.name.startswith('build')]
-        elif w[0] == 'run': sys.argv[sys.argv.index('--') + 1:] = w[2:]; exec(compile(open(os.path.dirname(os.path.abspath(__file__)) + '/' + w[1]).read(), w[1], 'exec'), {'__file__': os.path.abspath(__file__), '__name__': '__main__'})
+        elif w[0] == 'run': bpy.ops.wm.read_factory_settings(use_empty=True); sys.argv[sys.argv.index('--') + 1:] = w[2:]; exec(compile(open(os.path.dirname(os.path.abspath(__file__)) + '/' + w[1]).read(), w[1], 'exec'), {'__file__': os.path.abspath(__file__), '__name__': '__main__'})
         else: bpy.ops.wm.read_factory_settings(use_empty=True); job(*w)
         print('done', q, flush=True)

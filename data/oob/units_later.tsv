@@ -476,7 +476,7 @@ gre_d17		Greece	division	Greek infantry division	XVII Infantry Division		40.080	
 gre_d18		Greece	division	Greek infantry division	XVIII Infantry Division	Leonidas Stergiopoulos	41.230	23.390	75	1941-02-15	memory	low
 gre_d19		Greece	division	Greek infantry division	XIX Motorised Division	Nikolaos Liumbas	40.990	22.870	30	1941-01-28	memory	low
 gre_d20		Greece	division	Greek infantry division	XX Infantry Division	Christos Karassos	40.690	21.680	75	1941-02-15	memory	low
-hun_c9		Hungary	corps		IX Corps	László Dezső	46.770	23.590		1940-10-01	memory	medium
+hun_c9		Hungary	corps		IX Corps		46.770	23.590		1940-10-01	memory	medium
 hun_b25	hun_c9	Hungary	brigade	Hungarian infantry brigade	25th Infantry Brigade		47.050	21.920	70	1940-12-01	memory,ours	low
 hun_b26	hun_c9	Hungary	brigade	Hungarian infantry brigade	26th Infantry Brigade		47.790	22.880	70	1940-12-01	memory,ours	low
 hun_b27	hun_c9	Hungary	brigade	Hungarian infantry brigade	27th Infantry Brigade		46.540	24.560	70	1940-12-01	memory,ours	low

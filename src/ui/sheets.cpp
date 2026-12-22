@@ -132,7 +132,10 @@ void Ui::forceSheet(Paint& p, app::Game& g) {
     std::string title = staffs.size() == 1 ? g.now()->headquarters[size_t(staffs[0])].name : g.place;
     title = title.substr(0, title.find(" ("));
     if (!title.empty() && title[0] >= 'a' && title[0] <= 'z') title[0] = char(title[0] - 32);
-    p.type(x, r.y0 + 26 * s, title, 16);
+    const Rect name{x - 5 * s, r.y0 + 8 * s, x + p.t.width(title, {16 * s, 0, 0, 0, Text::Typewriter}) + 5 * s, r.y0 + 32 * s};       // what it is all for
+    if (over(name)) p.t.box(name.x0, name.y0, name.x1, name.y1, kWash);
+    hots_.push_back({name, [this] { briefing_ = !briefing_; }, {}, "brief"});
+    p.type(x, r.y0 + 26 * s, title, 16, briefing_ ? kBlue : kInk);
     p.t.box(x, r.y0 + 34 * s, r.x1 - 12 * s, r.y0 + 34 * s + l, alpha(kInk, 0.6f));
     float gx = r.x1 - 12 * s;
     for (int i = 9; i >= 1; --i) {                              // control groups, as tabs
@@ -161,7 +164,11 @@ void Ui::forceSheet(Paint& p, app::Game& g) {
         const float h = (r.y1 - y - 34 * s), top = y + h * float(forceTop_) / float(lines.size());
         p.t.box(r.x1 - 4 * s, top, r.x1 - 2 * s, top + h * float(room) / float(lines.size()), alpha(kInk, 0.35f));
     }
-    button(p, {r.x0 + 12 * s, r.y1 - 27 * s, r.x1 - 12 * s, r.y1 - 6 * s}, "Give the battle back to its staff", 0, false, [&g] { g.handOver = true; }, kInk, "handover");
+    const Rect foot{r.x0 + 12 * s, r.y1 - 27 * s, r.x1 - 12 * s, r.y1 - 6 * s};
+    if (const auto* f = battle(g)) {                            // who gives the orders; the battle goes on either way
+        const bool mine = f->mine;
+        button(p, foot, mine ? "Give it back to its staff" : "Take command", 0, false, [&g, key = f->key, mine] { g.commands.push_back({key, !mine}); g.report(mine ? "command given back" : "command taken"); }, mine ? kInk : kBlue, mine ? "handover" : "takeover");
+    } else button(p, foot, "Give the battle back to its staff", 0, false, [&g] { g.handOver = true; }, kInk, "handover");
     for (int at = forceTop_; at < std::min(int(lines.size()), forceTop_ + room); ++at) {
         const int b = lines[size_t(at)];
         if (b < 0) {

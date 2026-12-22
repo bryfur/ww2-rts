@@ -187,6 +187,13 @@ private:
     void fireSheet(Paint&, app::Game&);
     void staffSheet(Paint&, app::Game&);                       // what the staff proposes, if it does
     void daySheet(Paint&, app::Game&);
+    // brief.cpp: what a battle is for
+    void briefSheet(Paint&, app::Game&);
+    void drawGoals(Paint&, app::Game&);
+    int briefed(const app::Game&) const;                       // the headquarters it speaks of, or -1
+    std::string task(const app::Game&, const sim::Headquarters&) const;         // "Take Mokra II by 18:30."
+    bool briefing_ = false;
+    int brief_ = -1;
     void tag(Paint&, app::Game&);
     bool button(Paint&, Rect r, const char* word, char key, bool on, std::function<void()> click, uint32_t colour = kInk, const std::string& name = {});
     bool over(Rect r) const { return r.has(mx_, my_) && !busy(); }
@@ -217,6 +224,16 @@ private:
     size_t heard_ = 0;
     std::vector<int16_t> known_;
     int scroll_ = 0;
+    // What lay on the table for the battles one is not looking at now, by key: many go on at once.
+    struct Desk { std::vector<Note> notes; size_t heard = 0; std::vector<int16_t> known; std::vector<uint8_t> idle; std::map<int, Plan> drafts; std::vector<int> groups[10]; bool dayShown = false, crossed = false, briefed = false; };
+    std::map<int, Desk> desks_;
+    bool late_ = false;                                         // what is being read out happened a while ago
+    bool briefed_ = false;                                      // this one has shown its paper
+    static int table(const app::Game& g) { return g.fights.empty() ? g.battles : g.focus; }
+    void focus(app::View&, app::Game&);                        // the battle one is at, on the table
+    void goTo(app::Game&, const app::Game::Fight&);
+    const app::Game::Fight* battle(const app::Game&, int unit) const;           // the open one a division is in
+    const app::Game::Fight* battle(const app::Game&) const;    // the one on the table
     int holds_[kHappenings] = {};                // 0 go on, 1 slow down, 2 stop
     bool choosing_ = false;                                     // the diary shows the page for that
     std::vector<uint8_t> idle_;

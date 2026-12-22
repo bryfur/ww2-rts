@@ -97,6 +97,19 @@ enum class State : uint8_t { Mobilising, Ready, Withdrawing, Routed, Away, OnTra
 enum class Rail : uint8_t { None, Marching, Loading, Riding, Unloading };
 enum class Reason : uint8_t { None, Worn, Tired, NoSupply, TooStrong, NoWay, Neighbours, Surrounded, Overrun };       // why a division does not get on
 
+// Where a division was and what it did at the end of an hour: what src/campaign/deploy.* needs to know to say where each of its
+// companies is now. Kept until it no longer matters: some hours after it has settled down.
+struct Post {
+    enum Kind : uint8_t { Rest, Line, Assault, March, Loading, Riding, Unloading, Battle, Gone } kind = Rest;
+    int8_t facing = 0;
+    uint8_t slot = 0, slots = 1;                                // several of one side share a square's width: the how manieth of how many
+    int32_t hour = 0, cell = -1, next = -1;                     // from this hour on
+    int32_t gone = 0;                                           // thousandths of the way to `next`; hours to load or unload a train
+    bool same(const Post& o) const { return kind == o.kind && facing == o.facing && slot == o.slot && slots == o.slots && cell == o.cell && next == o.next && gone == o.gone; }
+};
+// Where a battle left a company. `number`: in its division, as deploy::unfold() counts them. Map metres; a unit vector in thousandths.
+struct Place { int16_t number = 0; int32_t x = 0, y = 0; int16_t men = 0, faceX = 1000, faceY = 0; };
+
 struct Unit {                                                   // a division, or a brigade that fights by itself
     std::string id, name;
     int16_t type = 0, hq = -1;                                  // corps or army it answers to
@@ -131,6 +144,8 @@ struct Unit {                                                   // a division, o
     int32_t toll = 0;                                           // men lost since the economy last counted
     int32_t endCell = -1, endHour = -1;                         // where and when it ceased to exist
     std::vector<int32_t> path;                                  // squares, next last
+    std::vector<Post> been;                                     // the last at the back; empty only before the first record()
+    std::vector<Place> stood;                                   // at the end of its last battle, until it has settled down after it or marched away
     bool gone_() const { return state >= State::Destroyed; }
     bool inField() const { return state < State::OnTrain; }     // holds ground
 };
@@ -411,6 +426,7 @@ private:
     void leave(Unit& u, State end, int percentCaptured);
     void rearGoes(uint8_t nation, int men, bool interned);
     void take(int cell, uint8_t nation);
+    void record();                                              // Unit::been
     void put(int unit, int cell);                               // moves it in the index as well
     void believe();                                             // fear_ and seen_ from known
     bool meets(const Turn& t) const;

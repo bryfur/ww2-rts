@@ -114,7 +114,7 @@ public:
         auto lay = [&](int year) { open_ = true, leaf_ = 0, year_ = year, g.paused = true, mine_ = false, grip_.clear(); };
         const int now = dateOf(eco().today()).year;
         if (!others_.empty()) {}
-        else if (!closed_ && over()) closed_ = true, lay(0);         // and again when a war that is over is opened from a file
+        else if (!closed_ && over() && (g.reckoned || !fell())) closed_ = true, lay(0), g.report("the long account");         // and again when a war that is over is opened from a file
         else if (lived_ && now > lived_ && eco().peace() && g.front) lay(now - 1), g.report("the year " + std::to_string(now - 1));       // on New Year's morning, once
         lived_ = now;
         if (war != war_ || whose_ != nation_) war_ = war, whose_ = nation_, asked_.clear(), paperDay_ = -1, kind_ = 0, draft_ = seen_ = eco().policy, stale_ = true, build();
@@ -235,7 +235,7 @@ private:
     campaign::Country& mine() const { campaign::Country* k = war_->books(nation_); return k ? *k : war_->home; }        // what is not kept is not shown either: others_
     const Names& names() const { return book().data->names; }
     std::string boats(const char* n) const { return std::string_view(n) == "U-boats" ? names().boats : n; }       // only Germany's are called so
-    std::string money(double thousandMillions, int digits = 0) const { return say("%.*f", digits, thousandMillions * names().rate); }
+    std::string money(double thousandMillions, int digits = 0) const { return say("%.*f", digits, thousandMillions * names().rate * 1000 / double(eco().policy.money)); }
     Economy& eco() { return war_ ? mine().economy : own_; }
     const Economy& eco() const { return war_ ? mine().economy : own_; }
     bool following() const { return war_ ? mine().following != 0 : history_->choices; }      // history's decisions are taken as they come
@@ -388,7 +388,7 @@ private:
         const Date t = dateOf(eco().today());
         p.type(x, y, (eco().peace() ? "Economy of " : "War economy of ") + names().books, 24);
         p.type(r.x1 - 34 * s, y, say("%d %s %d", t.day, kMonths[t.month - 1], t.year), 18, kInk, Right);
-        p.sign(x, y + 22 * s, following() ? "Following the decisions " + the(names().land) + " took" : "By your own plan", 13, following() ? kFaint : kBlue);
+        p.sign(x, y + 22 * s, (following() ? "Following the decisions " + the(names().land) + " took" : "By your own plan") + (names().weak.empty() ? "" : ". Much is borrowed or estimated"), 13, following() ? kFaint : kBlue);
         const auto* m = eco().months().empty() ? nullptr : &eco().months().back();
         if (m) p.sign(r.x1 - 34 * s, y + 22 * s, say("Figures of %s %d", kMonths[dateOfMonth(m->month).month - 1], dateOfMonth(m->month).year), 13, kFaint, Right);
         p.t.line(x, y + 34 * s, r.x1 - 34 * s, y + 34 * s, std::max(1.0f, 1.5f * s), kInk);
@@ -439,7 +439,7 @@ private:
         // How people live, whose labour it is and what was done in Germany's name come first; what does not fit here is on
         // the page "Report", whole.
         std::vector<std::string> tell;
-        if (!first) for (auto* f : record(*book().data, m.month)) if (f->by.empty()) tell.push_back(f->text + " [" + f->source + "]");
+        if (!first) for (auto* f : record(*book().data, m.month)) if (f->by.empty()) tell.push_back(f->text + cited(*book().data, *f));
         for (const char* w : {"Foreign exchange", "The forces cost", "Without work", "Plunder", "Forced labour", "Not counted", "Taken from", "At work", "The field army", "The fronts are", "Industry got", "The forces and", "A normal", "The army asked", "The air force asked"}) for (auto& l : lines) if (l.rfind(w, 0) == 0) tell.push_back(l);
         const float size = 11.5f;
         for (size_t i = 0; i < tell.size(); ++i) {
@@ -479,7 +479,12 @@ private:
     static constexpr int kLeaves = 3;
     // Without a war the account is offered in January 1942 (docs/prewar.md, section 7), and he may play on.
     bool calm() const { return eco().peace() && !(war_ && war_->nations[mine().nation].fallen); }
-    bool over() const { return (calm() && dateOf(eco().today()).year == 1942 && dateOf(eco().today()).month == 1) || eco().today() > dayOf({1945, 5, 8}) || (war_ && war_->nations[mine().nation].fallen); }
+    bool over() const { return (calm() && dateOf(eco().today()).year == 1942 && dateOf(eco().today()).month == 1) || eco().today() > last() || fell(); }
+    bool fell() const { return war_ && war_->nations[mine().nation].fallen; }           // then the interface's short account comes first: Game::reckoned
+    static int last() {                                         // the day after which nothing more is told, whoever still fights. WW2_LAST_DAY=1939-09-06: another, for account-test
+        static const int day = [] { int d = dayOf({1945, 5, 8}); if (const char* t = std::getenv("WW2_LAST_DAY")) calendar::read(t, d); return d; }();
+        return day;
+    }
     int leaves() const { return year_ ? 2 : calm() ? 4 : kLeaves; }        // the record of 1936 to 1939 takes two
     int leaf() const { return calm() ? std::max(0, leaf_ - 1) : leaf_; }        // 0: what Germany did, 1: what others did, 2: how it went
     void turn() { if (++leaf_ >= leaves()) open_ = false, leaf_ = -1, year_ = 0; }
@@ -514,7 +519,7 @@ private:
         const float top = r.y0 + 84 * s, foot = r.y1 - 60 * s;
         if (leaf_) {
             std::vector<std::string> lines = {"#" + names().land}, others;
-            auto told = [](const Fact& f) { return std::string(kMonths[dateOfMonth(f.month).month - 1]) + ". " + (f.by.empty() ? "" : f.by + ". ") + f.text + (f.confidence.empty() || f.confidence == "high" ? "" : " (The figures are uncertain.)") + " [" + f.source + "]"; };
+            auto told = [&d = *book().data](const Fact& f) { return std::string(kMonths[dateOfMonth(f.month).month - 1]) + ". " + (f.by.empty() ? "" : f.by + ". ") + f.text + (f.confidence.empty() || f.confidence == "high" ? "" : " (The figures are uncertain.)") + cited(d, f); };
             for (auto* f : recordOf(*book().data, year_)) (f->by.empty() ? lines : others).push_back(told(*f));
             lines.push_back("This record is not complete.");
             if (!others.empty()) lines.push_back("#Others"), lines.insert(lines.end(), others.begin(), others.end());
@@ -587,7 +592,7 @@ private:
             out.push_back("#The forces");
             out.push_back(names().land + " has built an army of " + std::to_string(m.divisions) + " divisions, " + thousands(double(m.armour)) + " tanks and " + thousands(double(m.squadrons)) + " aircraft that fight, with " + thousands(double(m.men)) + " men under arms." + (names().german ? " They were built to attack its neighbours." : ""));
             const auto& last = eco().months().empty() ? eco().now() : eco().months().back();
-            out.push_back("It has cost " + thousands(double(last.debt) / 1e6 * names().rate) + " thousand million " + names().money + " of debt" + (names().german ? ", and there is no peace in which that could be paid back. This is no victory." : ".") + " You can play on.");
+            out.push_back("It has cost " + thousands(double(last.debt) / 1e6 * names().rate * 1000 / double(last.money)) + " thousand million " + names().money + " of debt" + (names().german ? ", and there is no peace in which that could be paid back. This is no victory." : ".") + " You can play on.");
         } else if (war_) {
             const auto& c = *war_;
             out.push_back("#The armies");
@@ -615,7 +620,7 @@ private:
             lines.push_back("What " + the(names().land) + (names().german ? " and its helpers did in the war, in all" : " did in these years"));
             int end = 0;
             for (auto& f : book().data->facts) end = std::max(end, f.month);
-            for (auto* f : record(*book().data, end)) lines.push_back(f->text + " [" + f->source + "]");
+            for (auto* f : record(*book().data, end)) lines.push_back(f->text + cited(*book().data, *f));
         } else lines = eco().report(ms.empty() ? eco().now() : ms[size_t(last - page)]);
         // Written as large as it fits. A month too long for one page at a size that can be read has two leaves: the record, and the figures.
         const auto record = std::find_if(lines.begin(), lines.end(), [](auto& l) { return l.rfind("From the record of", 0) == 0; });

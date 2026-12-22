@@ -64,7 +64,7 @@ void Economy::peaceMonth(int64_t called) {
     // Work. The branches hire what they lack, if there are men; most of those have never stood at a lathe. Where there is too little to
     // do, men are laid off.
     int64_t lack[kPools] = {}, all = 0;
-    lack[Arms] = needFloor() - workers(Arms), lack[Base] = needBase() - workers(Base), lack[Transport] = part(D.get("transport_workers"), p.people) - workers(Transport);
+    lack[Arms] = needFloor() - workers(Arms), lack[Base] = mul(needBase(), 1000, hours()) - workers(Base), lack[Transport] = part(D.get("transport_workers"), p.people) - workers(Transport);
     lack[Civil] = part(D.get("civil_workers"), p.people) - workers(Civil);
     // Frost stops the building sites, and half a million men and more are without work until March.
     static const int frost[12] = {1000, 900, 0, 0, 0, 0, 0, 0, 0, 0, 200, 600};

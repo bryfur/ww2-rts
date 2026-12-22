@@ -1,0 +1,9 @@
+# Where Britain works, in thousandths of the whole; coal, ore, steel and metalworking by accounts_more.tsv, the rest ours.
+id	name	mines	oremines	steelworks	synthetic	refinery	buna	smelters	powder	floor	held	working	taken_from	own_ore	source	note
+south	London and the south	17	0	0	0	300	500	0	250	364	1000	1000		0	ours	
+midlands	The Midlands and Lincolnshire	222	787	270	0	100	500	0	150	217	1000	1000		0	ours	
+yorkshire	Yorkshire	193	18	134	0	100	0	0	100	85	1000	1000		0	ours	
+northwest	Lancashire and Cumberland	70	67	30	0	250	0	0	200	144	1000	1000		0	ours	
+northeast	The north-east coast	197	128	218	1000	100	0	0	100	75	1000	1000		0	ours	
+wales	Wales	168	0	202	0	100	0	0	100	12	1000	1000		0	ours	
+scotland	Scotland	133	0	146	0	50	0	1000	100	103	1000	1000		0	ours	

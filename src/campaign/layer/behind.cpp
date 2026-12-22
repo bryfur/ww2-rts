@@ -36,7 +36,7 @@ void Behind::update(View& v, Game& g, const campaign::Campaign& c, const std::fu
     if (!chart_) return;
     const bool hour = hour_ != c.hour;
     hour_ = c.hour;
-    g.things.clear();
+    g.things.clear(), g.elsewhere.clear();
     if (v.camera.dist > kNear) {                                // nobody could be seen
         std::lock_guard lock(mutex_);
         wanted_ = -1, ready_.clear(), stand_ = {}, x_ = 1e18;
@@ -50,7 +50,7 @@ void Behind::update(View& v, Game& g, const campaign::Campaign& c, const std::fu
     std::lock_guard lock(mutex_);
     if (laid_ != lies_) world_->setPlots(lies_ = laid_), g.loading = true;
     if (news) news_ = std::move(news), fresh_ = true, leapt_ |= moved;
-    ground_ = c.ground, player_ = c.player, friends_ = c.nations[c.player].friends, wanted_ = tick, atX_ = v.camera.x, atY_ = v.camera.y;
+    ground_ = c.ground, player_ = c.player, ours_ = g.player, friends_ = c.nations[c.player].friends, wanted_ = tick, atX_ = v.camera.x, atY_ = v.camera.y;
     size_t at = ready_.size();
     for (size_t k = 0; k + 1 < ready_.size(); ++k) if (ready_[k].battle->tick == tick && ready_[k + 1].battle->tick == tick + 1 && ready_[k].made == ready_[k + 1].made) at = k;
     if (at < ready_.size()) {
@@ -65,6 +65,7 @@ void Behind::update(View& v, Game& g, const campaign::Campaign& c, const std::fu
     if (leapt_ || serving_) g.loading = true;                   // those shown are of another place
     if (stand_.now) g.stands.push_back(stand_);
     if (camps_) {
+        g.elsewhere = camps_->elsewhere;
         auto close = [&](deploy::Point p) { return std::fabs(p.x - v.camera.x) < kThings && std::fabs(p.y - v.camera.y) < kThings; };
         for (auto& t : camps_->things) if (close(t.at)) g.things.push_back({t.id, t.at.x, t.at.y, t.yaw, 0, 0, 0, t.name, t.nation});
         deploy::Flown f;
@@ -181,7 +182,7 @@ void Behind::minute(int tick, double x, double y, const deploy::Camps& camps) {
         const auto* p = who[i];
         if (!p) { m.state = sim::State::Gone, m.moving = m.fired = false, m.path.clear(); continue; }
         const bool ours = p->nation == player_ || (friends_ >> p->nation & 1) || p->stream->kind == deploy::Stream::Refugees || p->stream->kind == deploy::Stream::Prisoners;
-        m.side = ours ? sim::Side::Germany : sim::Side::Poland, m.seen = 1000;
+        m.side = ours ? ours_ : ours_ == sim::Side::Germany ? sim::Side::Poland : sim::Side::Germany, m.seen = 1000;
         m.state = sim::State::Ready, m.updated = tick, m.men = m.start = int16_t(p->kind < 0 ? deploy::folk[p->folk].men : guns_[size_t(p->kind)] ? 40 : layout_->kinds[size_t(p->kind)].men), m.cohesion = 1000, m.fatigue = 0, m.fired = m.aimed = false;
         m.x = int32_t(std::lround((p->at.x - scene_.x) * 10)), m.y = int32_t(std::lround((p->at.y - scene_.y) * 10));
         m.faceX = int32_t(p->face.x * 1000), m.faceY = int32_t(p->face.y * 1000);

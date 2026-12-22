@@ -31,6 +31,7 @@ the first war; no rule may name an hour. `out/same` tells whether two builds mak
 | `fights.hpp` | The war fought by companies: all battles at once |
 | `rear.hpp`, `rear.cpp`, `layer/behind.cpp` | Life behind the front: who is on the roads there |
 | `patrols.cpp` | What a front costs where nobody attacks |
+| `works.cpp` | Works that are broken, worn or without their wire, from one battle to the next |
 | `camp.hpp`, `camp.cpp` | What stands there: airfields, railheads, hospitals, headquarters |
 | `ground.cpp`, `load.cpp` | A start made from the map and the text files |
 | `layer/theatre.cpp` | The map layer of the game (built into `ww2`, not into the library) |
@@ -262,6 +263,9 @@ list, commit) can be read alone with `peek`. It writes a new file and renames it
 program: refused, and what is running stays as it is.
 
 ## How close it is
+
+**Older series and the west:** until abf16b2b (22 December 2026) three French light mechanised divisions that were made of the losses of June 1940 stood in France from 18 September 1939, in every war that began in 1939, for a division nobody had raised yet counted as lost. Whatever was measured before about
+the west and the campaign of 1940 is not comparable with what comes after.
 
 `out/campaign --runs 60` prints the middle run, the spread, history and the ratio of the two for 26 marks. The ranges are set around history.
 

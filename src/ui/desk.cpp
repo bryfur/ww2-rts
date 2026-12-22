@@ -17,7 +17,7 @@ void Ui::take(app::Game& g, const app::Opening& o) {
     // Battles are numbered from the beginning in every war: nothing written about the last one may lie under the same number.
     desks_.clear(), notes_.clear(), drafts_.clear(), known_.clear(), idle_.clear(), selection_.clear(), heard_ = 0;
     for (auto& s : groups_) s.clear();
-    battle_ = -2, lastTick_ = -1, arrived_ = -1, want_ = picked_ = landing_ = heardTick_ = -1, extent_ = {}, ids_.clear(), first_.clear(), tableName_.clear(), stood_ = over_ = {}, apart_ = briefed_ = briefing_ = false, brief_ = -1;
+    battle_ = -2, lastTick_ = -1, arrived_ = -1, want_ = picked_ = landing_ = heardTick_ = -1, extent_ = {}, ids_.clear(), first_.clear(), tableName_.clear(), stood_ = over_ = {}, apart_ = briefed_ = briefing_ = false, brief_ = -1, span_ = 0, spanAt_ = -1, spanSent_ = -1, spans_.clear();
     wire_.clear(), wireSays_.clear(), callAt_ = {}, backDist_ = 0, onFrom_ = -1, g.pace.run = 0;
     g.selected.clear(), g.formations.clear(), step_ = -1, clashes_.clear(), seen_.clear(), weighedFor_ = -1;
     warBegin(g);
@@ -32,7 +32,8 @@ void Ui::take(app::Game& g, const app::Opening& o) {
             w >> what;
             if (what == "camera" && w >> x >> y >> d) g.lookAt(x, y, std::clamp(d, 300.0, 6e6));
             if (what == "morning") w >> morningAt_;
-            if (what == "poland") { w >> reached_ >> fell_ >> endShown_; if (bool b; w >> b) overShown_ = b; }
+            if (what == "account") { Account a; int due = 0; if (w >> a.open >> a.end >> a.foes >> a.paper >> a.from >> a.until >> a.before.dead >> a.before.prisoners >> a.before.tanks >> a.before.planes >> due && a.end >= 0 && a.end <= Account::Won) account_ = a, accountDue_ = due; }
+            if (what == "poland") { w >> reached_ >> fell_ >> endShown_; }
             if (what == "west") w >> westFrom_;
             if (what == "put") if (std::string id; w >> id) w >> put_[id];
             if (what == "decided") for (int i; w >> i;) decided_.push_back(i);
@@ -42,7 +43,7 @@ void Ui::take(app::Game& g, const app::Opening& o) {
 }
 void Ui::save(app::Game& g, savefile::File& f) {
     std::ostringstream o;
-    o << "camera " << lookX_ << ' ' << lookY_ << ' ' << lookDist_ << "\nmorning " << morningAt_ << "\npoland " << reached_ << ' ' << fell_ << ' ' << endShown_ << ' ' << overShown_ << "\ndecided";
+    o << "camera " << lookX_ << ' ' << lookY_ << ' ' << lookDist_ << "\nmorning " << morningAt_ << "\npoland " << reached_ << ' ' << fell_ << ' ' << endShown_ << "\naccount " << account_.open << ' ' << account_.end << ' ' << account_.foes << ' ' << account_.paper << ' ' << account_.from << ' ' << account_.until << ' ' << account_.before.dead << ' ' << account_.before.prisoners << ' ' << account_.before.tanks << ' ' << account_.before.planes << ' ' << (accountDue_ || (end_ && over_all_)) << "\ndecided";
     for (int i : decided_) o << ' ' << i;
     o << "\n";
     // When the paper on the west came, and what has been read and put away: papers that still lie there are written again, with their first date.
@@ -66,6 +67,11 @@ bool Ui::autosave(app::Game& g, const std::string& name) {
     return false;
 }
 // Before a war is left behind, for another or for good. If it cannot be saved he is told so once, on the menu; who then asks again means it.
+void Ui::toStarts(app::Game& g) {
+    double x, y;
+    map::project(15, 52.5, x, y);
+    leftX_ = lookX_, leftY_ = lookY_, leftDist_ = lookDist_, menu_ = Starts, g.lookAt(x, y, 5.2e6);
+}
 bool Ui::parting(app::Game& g) {
     if (autosave(g, "auto-left") || warned_) return warned_ = false, true;
     warned_ = true, menu_ = Menu, saidSaved_ = refusal_ + ". Whoever goes on now loses this war.", g.paused = true;
@@ -181,11 +187,7 @@ void Ui::menuSheet(Paint& p, app::Game& g) {
     };
     if (saved_.empty() && savesTop_ == 0) saved_ = g.saved(), savesTop_ = 1;                // looked up once, when the page opens
     item("Carry on", "", [this] { menu_ = NoPage, saved_.clear(), savesTop_ = 0; }, kBlue);
-    item("Begin anew", "", [this, &g] {
-        double x, y;
-        map::project(15, 52.5, x, y);
-        leftX_ = lookX_, leftY_ = lookY_, leftDist_ = lookDist_, menu_ = Starts, g.lookAt(x, y, 5.2e6);
-    });
+    item("Begin anew", "", [this, &g] { toStarts(g); });
     item("Save", saidSaved_ == "saved" ? saidSaved_ : "", g.folder().empty() ? std::function<void()>{} : [this, &g] {
         std::string error;
         long long name = std::time(nullptr);
@@ -293,7 +295,7 @@ void Ui::settingsPage(Paint& p, app::Game& g, Rect r) {
     line("Speed of the map", say("%d %%", int(g.travel * 100 + 0.5f)), -1, [&g](int d) { g.travel = std::clamp(std::round(g.travel * 10 + float(d)) / 10, 0.3f, 2.5f); });
     line("Morning report", morningAt_ < 0 ? "never" : say("%02d:00", morningAt_), -1, [this](int d) { morningAt_ = (morningAt_ + 1 + d + 25) % 25 - 1; });
     button(p, {r.x0, r.y1 + 14 * s, r.x0 + 110 * s, r.y1 + 40 * s}, "Keys", 0, false, [this] { menu_ = KeyPage; }, kInk, "menu:Keys");
-    if (begun_) button(p, {r.x0 + 122 * s, r.y1 + 14 * s, r.x0 + 242 * s, r.y1 + 40 * s}, "Show me round", 0, false, [this, &g] { writeSettings(g), menu_ = NoPage, teach(g, 1); }, kInk, "menu:Lesson");
+    if (begun_ && g.war && idOf(*g.war, g.nation) == "DE") button(p, {r.x0 + 122 * s, r.y1 + 14 * s, r.x0 + 242 * s, r.y1 + 40 * s}, "Show me round", 0, false, [this, &g] { writeSettings(g), menu_ = NoPage, teach(g, 1); }, kInk, "menu:Lesson");
 }
 // Every key and what it is for. Click one and press another: they change places if that one was taken.
 void Ui::keysPage(Paint& p, app::Game& g, Rect r) {
@@ -548,14 +550,21 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
         body.push_back(""), i = e + 1;
     }
     // Two plain answers of a paper of state are signed at once; all others show what they cost.
-    const bool plain = q.answers.size() == 2 && q.answers[0].price.empty();
-    std::vector<std::vector<std::string>> prices;
+    auto wide = [&](const std::string& t, float size) { return p.t.width(t, {size * s, 0, 0, 0, Text::Typewriter}); };
+    const bool plain = q.answers.size() == 2 && q.answers[0].price.empty() && wide(q.answers[0].word, 16) < 176 * s && wide(q.answers[1].word, 14) < 140 * s;
+    std::vector<std::vector<std::string>> prices, names;
+    if (!plain) for (size_t i = 0; i < q.answers.size(); ++i) names.push_back(p.wrap(q.answers[i].word, 14.5f, inner - 34 * s - (int(i) == q.standing ? 130 * s : 0)));
     float rows = 0;
-    if (!plain) for (auto& a : q.answers) prices.push_back(p.wrap(a.price, 12.5f, inner - 34 * s)), rows += (30 + float(prices.back().size()) * 15) * s;
+    if (!plain) for (auto& a : q.answers) prices.push_back(a.price.empty() ? std::vector<std::string>{} : p.wrap(a.price, 12.5f, inner - 34 * s)), rows += (30 + float(prices.back().size()) * 15 + float(names[prices.size() - 1].size() - 1) * 17) * s;
     const std::vector<std::string> head = p.wrap(q.title, 22, inner - 110 * s);
-    const float h = (168 + float(body.size()) * 19 + float(head.size() - 1) * 24) * s + rows, x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
+    // What does not fit is read on; the answers are always in sight.
+    const float bare = (168 + float(head.size() - 1) * 24) * s + rows;
+    const int fits = std::max(3, int((p.v.h - 16 * s - bare) / (19 * s))), lines = int(body.size()), last = lines > fits ? lines - fits + 2 : 0, seen = last ? fits - 1 : lines;
+    if (scrolled_ != q.id) scrolled_ = q.id, readTop_ = 0;
+    readTop_ = std::clamp(readTop_, 0, last);
+    const float h = bare + float(last ? fits : lines) * 19 * s, x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, q.state ? 70 : 45));
-    hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
+    hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, [this](int d) { readTop_ -= d * 3; }});
     const Laid laid = lay(p, 15);
     p.sheet({x0, y0, x0 + w, y0 + h}, 15);
     const float x = x0 + 36 * s, e = x0 + w - 36 * s;
@@ -565,21 +574,28 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
     p.type(e, y0 + 50 * s, dateOf(g.war->hour / 24), 13, kFaint, Right);
     p.sign(x, y + 20 * s, q.from + (q.state ? ", for signature by " : ", answer by ") + dateOf(q.due / 24), 13, kFaint);
     y += 34 * s, p.t.box(x, y, e, y + l, alpha(kInk, 0.7f)), y += 28 * s;
-    for (auto& line : body) p.type(x, y, line, 14.5f), y += 19 * s;
+    for (int i = readTop_; i < std::min(lines, readTop_ + seen); ++i) p.type(x, y + float(i - readTop_) * 19 * s, body[size_t(i)], 14.5f);
+    y += float(last ? fits : lines) * 19 * s;
+    if (last) {
+        const bool more = readTop_ < last;
+        button(p, {e - 88 * s, y - 34 * s, e, y - 12 * s}, more ? "Read on" : "From the top", 0, false, [this, more, seen] { readTop_ = more ? readTop_ + seen - 1 : 0, sound::play(sound::Cue::Paper); }, kBlue, "read:on");
+    }
     y -= 14 * s;
     auto sign = [this, &g, id = q.id](int n) {
         g.answers.push_back({id, n}), g.report(say("answer %d: ", n + 1) + id), open_.clear(), choice_ = -1;
         sound::play(sound::Cue::Stamp);
     };
     if (!plain) for (size_t i = 0; i < q.answers.size(); ++i) {
-        const Rect row{x - 8 * s, y, e + 8 * s, y + (26 + float(prices[i].size()) * 15) * s};
+        const Rect row{x - 8 * s, y, e + 8 * s, y + (26 + float(prices[i].size()) * 15 + float(names[i].size() - 1) * 17) * s};
         const bool on = choice_ == int(i);
         if (on || row.has(mx_, my_)) p.t.box(row.x0, row.y0, row.x1, row.y1, on ? kWash : alpha(kInk, 0.06f));
         p.t.frame(x, y + 7 * s, x + 11 * s, y + 18 * s, l, kInk);
         if (on) p.cross(x + 5.5f * s, y + 12.5f * s, 5 * s, 2 * s, kBlue);
-        const float wide = p.type(x + 22 * s, y + 17 * s, q.answers[i].word, 14.5f, on ? kBlue : kInk);
-        if (int(i) == q.standing) p.sign(x + 32 * s + wide, y + 17 * s, "unless you answer", 12, kFaint);
-        for (size_t k = 0; k < prices[i].size(); ++k) p.type(x + 22 * s, y + (33 + float(k) * 15) * s, prices[i][k], 12.5f, kFaint);
+        float end = 0;
+        for (size_t k = 0; k < names[i].size(); ++k) end = p.type(x + 22 * s, y + (17 + float(k) * 17) * s, names[i][k], 14.5f, on ? kBlue : kInk);
+        const float under = float(names[i].size() - 1) * 17 * s;
+        if (int(i) == q.standing) p.sign(x + 32 * s + end, y + under + 17 * s, "unless you answer", 12, kFaint);
+        for (size_t k = 0; k < prices[i].size(); ++k) p.type(x + 22 * s, y + under + (33 + float(k) * 15) * s, prices[i][k], 12.5f, kFaint);
         hots_.push_back({row, [this, i] { choice_ = int(i); }, {}, say("answer:%zu", i + 1)});
         y = row.y1 + 4 * s;
     }

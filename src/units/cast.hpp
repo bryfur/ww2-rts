@@ -27,6 +27,7 @@ struct Item {
     bool trench = false;                                        // his place is in the trench, once there is one: works.hpp
     float front = 0;                                            // and that lies so many metres ahead of the company's middle
     bool pierces = false;                                       // his is an anti-tank rifle
+    bool turned = false;                                        // a wagon that stands the other way round in its train
     bool leads = false;                                         // of his group: first up, a few steps ahead
     bool direct = false;                                        // a weapon that fires at what it sees, and hides at the edge of a wood
     uint16_t rests = 0;                                         // the same for a man at rest, who has laid down his kit
@@ -49,6 +50,7 @@ struct Cast {
     bool service = false;                                       // staff, supply, workshops: not there to fight
     bool unarmed = false;                                       // wounded, prisoners, refugees
     bool works = false;                                         // on an airfield, in a hospital, at a station: they stay where they are put, Item::at[Rest]
+    bool housed = false;                                        // in a barracks or a house: nobody lights a fire
     bool escort = false;                                        // guards beside prisoners
     bool nameless = false;                                      // nobody's troops: no counter
     int men = 0;                                                // at full strength, those inside vehicles too
@@ -64,7 +66,7 @@ struct Kit {
     struct Part { std::string name; int count, group; };        // group: of the weapons, or kind of the vehicles
     std::string name;
     Nation nation = German;
-    std::string special;                                        // specialDress()
+    std::string special;                                        // specialDress(); of an armoured train its name, for data/units/trains.tsv
     bool winter = false;                                        // coats, if the file has them
     std::string service;                                        // as Outfit::service: "wounded", "prisoners", "refugees" and so on
     int day = kWarDay;                                          // of the calendar, for looks

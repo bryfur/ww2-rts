@@ -11,6 +11,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <map>
+#include <numeric>
 #include <set>
 using namespace campaign;
 
@@ -58,7 +59,7 @@ int main(int argc, char** argv) {
             std::map<std::string, int> types;
             for (auto& p : q.planes) if (c.ground->cellAt(p.stand.x, p.stand.y) == cell) x += p.stand.x, y += p.stand.y, ++k, ++types[p.name];
             if (k) map::unproject(x / k, y / k, lon, lat); else map::unproject(c.ground->mapX(cell), c.ground->mapY(cell), lon, lat);
-            printf("field %.4f:%.4f:900 %d of %d aircraft (%zu about there):", lon, lat, k, n, q.planes.size());
+            printf("field %.4f:%.4f:900 %d of %d aircraft (%zu about there, %d told to stand elsewhere):", lon, lat, k, n, q.planes.size(), std::accumulate(q.elsewhere.begin(), q.elsewhere.end(), 0, [](int a, auto& e) { return a + e.second; }));
             for (auto& [t, m] : types) printf(" %d %s,", m, t.c_str());
             puts("");
         }

@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <functional>
 #include <map>
+#include <set>
 #include <thread>
 using namespace states;
 
@@ -292,6 +293,95 @@ int main(int argc, char** argv) {
             (led == 0 ? unled : led == 1 ? silent : on) += truce;
         }
         check(unled > 30 && std::abs(unled - silent) < 8 && !on && asked, "an armistice with France by the end of 1940, of 60: nobody leads it " + std::to_string(unled) + ", a silent player " + std::to_string(silent) + ", one who fights on", on);
+    }
+    {   // The questions of the quarter. Silence is the world as it is reckoned; every other answer makes another one, and it can be seen within thirty days in what governments reckon with
+        // or in a dial of the economy; within the years, for those without a dial, in what becomes of Europe.
+        for (size_t p1 = 0; p1 < d->powers.size(); ++p1) {
+            int all = 0, dead = 0, asked = 0, longest = 0;
+            for (size_t m = 0; m < d->matters.size(); ++m) if (d->matters[m].power == int(p1)) for (size_t a = 0; a < d->matters[m].answers.size(); ++a) {
+                if (d->matters[m].answers[a].effects.empty()) continue;
+                bool differs = false, came = false;
+                for (uint64_t s = 1; s <= 12 && !differs; ++s) {
+                    const bool war = d->matters[m].from >= calendar::dayOf(1939, 7, 1);
+                    Rough w = war ? world(d39, s, calendar::dayOf(1939, 9, 1), 100, int(p1)) : world(d, s, 0, 100, int(p1));
+                    Rough o = w;
+                    size_t mine = m;                            // the same question in the other start's list
+                    if (war) for (mine = 0; mine < d39->matters.size() && d39->matters[mine].id != d->matters[m].id;) ++mine;
+                    int left = -1;
+                    bool dial = false;
+                    while (w.view.day < calendar::dayOf(1941, 1, 1) && left != 0) {
+                        w.states.books = o.states.books = true;
+                        if (w.states.before().matter == int(mine)) came = true, left = 31, w.states.settle(int(mine), int(a)), o.states.settle(int(mine), d->matters[m].star);
+                        for (auto& x : w.day()) dial |= x.what == What::Decree;
+                        o.day(), left -= left > 0;
+                    }
+                    bool other = dial;
+                    for (int x = 0; x < int(d->powers.size()); ++x) {
+                        other |= w.states.pace(x) != o.states.pace(x);
+                        for (int y = 0; y < int(d->powers.size()); ++y) other |= w.states.alarm(x, y) != o.states.alarm(x, y) || w.states.pledged(x, y, -1) != o.states.pledged(x, y, -1);
+                    }
+                    for (size_t r = 0; r < d->acts.size(); ++r) if (d->acts[r].what == Row::Choose && left == 0) for (int f : w.states.offers(int(r))) other |= w.states.pointsOf(f) != o.states.pointsOf(f);
+                    differs = came && other;
+                }
+                ++all, dead += !differs;
+                if (!differs) printf("      %s, answer %zu: %s\n", d->matters[m].id.c_str(), a + 1, came ? "changes nothing" : "was never asked in twelve worlds");
+            }
+            if (!all) continue;
+            for (uint64_t s = 1; s <= 8; ++s) {
+                Rough w = world(d, s, 0, 100, int(p1));
+                int last = w.view.day, had = -1;
+                while (w.view.day < calendar::dayOf(1939, 9, 1) && !w.view.side[p1].foes) {
+                    w.states.books = true, w.day();
+                    const bool lies = w.states.before().matter >= 0 || !w.states.asks().empty() || !w.states.choices().empty();
+                    if (lies && had != 1) ++asked, longest = std::max(longest, w.view.day - last);
+                    if (lies) last = w.view.day;
+                    had = lies;
+                }
+            }
+            check(!dead, "answers of " + d->powers[p1].name + " to the questions of the quarter: " + std::to_string(all) + "; without effect", dead);
+            printf("      with books from 1936 on, eight worlds until war or September 1939: %.1f papers in each, the longest time without one %d days\n", asked / 8.0, longest);
+        }
+    }
+    {   // He says no, and it stays no (FINDINGS2, 1 to 4 and 6).
+        int marches = 0, demands = 0, asked = 0, again = 0, called = 0, invited = 0, sat = 0, held = 0, late = 0;
+        for (uint64_t s = 1; s <= 400; ++s) {
+            Rough w = world(d, s, 0, 100, p("FR"));             // France, 1936 to 1939: every mobilisation refused
+            std::set<int> no;
+            while (w.view.day < calendar::dayOf(1939, 9, 1)) {
+                for (auto& c : w.states.choices()) if (c.kind == States::Choice::Raise) { again += no.count(c.question); if (c.rung >= 4) { w.states.order(c.question, c.kind, false), no.insert(c.question), ++asked, marches += w.states.crisis(c.question).stage == States::Marched; } }
+                for (auto& a : w.day()) if (a.by == p("FR") && a.question >= 0 && no.count(a.question) && w.states.crisis(a.question).stage < States::Fighting) demands += a.what == What::Refuse, called += a.what == What::Partial || a.what == What::General;
+                std::erase_if(no, [&](int k) { const auto st = w.states.crisis(k).stage; return st < States::Talks || st >= States::Fighting; });
+            }
+        }
+        check(asked > 20 && marches > 5 && !demands && !again && !called, "France refuses to mobilise " + std::to_string(asked) + " times, " + std::to_string(marches) + " of them against a march: demands to go back, asked again, called up", demands + again + called);
+        for (uint64_t s = 1; s <= 120; ++s) {
+            Rough w = world(d, s, 0, 100, p("GB"));             // Britain invites, and mobilises the same day
+            while (w.view.day < calendar::dayOf(1939, 9, 1) && invited == sat) {
+                bool now = false;
+                for (auto& c : w.states.choices()) if (c.kind == States::Choice::Host && !now) now = true, w.states.order(c.question, c.kind, true), w.states.step(c.question, 4);
+                if (!now) { w.day(); continue; }
+                ++invited;
+                for (int i = 0; i < 2 && invited != sat; ++i) for (auto& a : w.day()) sat += a.what == What::Confer && a.by == p("GB");
+                break;
+            }
+        }
+        check(invited > 20 && sat == invited, "invitations signed on a day of mobilisation: " + std::to_string(invited) + ", sent", sat);
+        for (uint64_t s = 1; s <= 60; ++s) {
+            Rough w = world(d, s, 0, 100, p("SU"));             // an act refused, and taken up by himself a week later
+            while (w.view.day < calendar::dayOf(1939, 1, 1) && w.states.asks().empty()) w.day();
+            if (w.states.asks().empty()) continue;
+            const int r = w.states.asks()[0].row;
+            w.states.answer(r, Reply::No);
+            for (int i = 0; i < 7; ++i) w.day();
+            if (!w.states.undertake(r)) continue;
+            ++held;
+            bool done = false;
+            for (int i = 0; i <= w.states.leadOf(r); ++i) for (auto& a : w.day()) done |= a.row == r;
+            late += !done;
+        }
+        check(held > 20 && !late, "acts refused and then taken up by himself: " + std::to_string(held) + ", not done on their day", late);
+        Rough w = world(d39, 1, calendar::dayOf(1939, 9, 1));
+        check(w.states.pledged(p("FR"), p("PL"), p("DE")) >= 20 && w.states.pledged(p("GB"), p("PL"), p("DE")) >= 20 && !w.states.pledged(p("FR"), p("PL"), p("SU")) && !w.states.pledged(p("GB"), p("PL"), p("SU")), "the word to Poland holds against Germany, not against the Soviet Union", w.states.pledged(p("GB"), p("PL"), p("SU")));
     }
     {   // The marks of section 8. Ranges are set around history and are never a target for one world.
         constexpr int kRuns = 400;

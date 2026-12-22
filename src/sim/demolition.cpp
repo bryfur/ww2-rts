@@ -24,21 +24,21 @@ std::pair<float, float> Battle::post(const Headquarters& h, const Bridge& b) con
 
 // The player's word for it. The engineers who can be there first go, or the company he names; they lay the charges when they are there, like those a staff sends. -1: nobody can.
 int Battle::charge(size_t bridge, Side by, int company) {
-    if (bridge >= bridges.size() || bridges[bridge].state != Bridge::Whole) return -1;
-    const int who = sappers(bridges[bridge], by, company);
+    if (bridge >= bridges.size() || !seemsWhole(bridges[bridge], by)) return -1;                // what he cannot know the engineers find there
+    const int who = sappers(bridges[bridge].x, bridges[bridge].y, by, company);
     if (who < 0) return -1;
     const auto [x, y] = bank(bridges[bridge], companies[size_t(who)]);
     tell(who, Order::Move, int32_t(x), int32_t(y), 5);
-    companies[size_t(who)].bridge = bridges[bridge].id;
+    companies[size_t(who)].bridge = bridges[bridge].id, companies[size_t(who)].work = 0;
     return who;
 }
-int Battle::sappers(const Bridge& b, Side by, int company) const {
+int Battle::sappers(int32_t x, int32_t y, Side by, int company) const {
     float best = 1e9f;
     int who = -1;
     for (size_t i = 0; i < companies.size(); ++i) {
         const Company& c = companies[i];
         if (c.side != by || !effective(c) || types[c.type].branch != Branch::Engineer || (company >= 0 && int(i) != company)) continue;
-        if (const float d = std::hypot(float(c.x) / 10 - float(b.x), float(c.y) / 10 - float(b.y)); d < best) best = d, who = int(i);
+        if (const float d = std::hypot(float(c.x) / 10 - float(x), float(c.y) / 10 - float(y)); d < best) best = d, who = int(i);
     }
     return who;
 }
@@ -52,34 +52,39 @@ bool Battle::fire(size_t bridge, Side by) {
     if (bridge >= bridges.size() || bridges[bridge].state != Bridge::Prepared || bridges[bridge].by != by) return false;
     Bridge& b = bridges[bridge];
     if (std::none_of(companies.begin(), companies.end(), [&](const Company& c) { return c.side == by && effective(c) && types[c.type].branch == Branch::Engineer && std::hypot(float(c.x) / 10 - float(b.x), float(c.y) / 10 - float(b.y)) < kLight + float(b.length) / 2; })) return false;
-    b.fuse = tick, b.spared = false;
+    b.fuse = tick, b.spared = uint8_t(b.spared & ~(1 << int(by)));
     return true;
 }
 // Or it is to stand, whoever comes, until he says otherwise. It can be said before the charges are laid.
 bool Battle::spare(size_t bridge, Side by, bool yes) {
-    if (bridge >= bridges.size() || bridges[bridge].state == Bridge::Blown || (bridges[bridge].state == Bridge::Prepared && bridges[bridge].by != by)) return false;
+    if (bridge >= bridges.size()) return false;
     Bridge& b = bridges[bridge];
-    if (b.state == Bridge::Whole) b.by = by;
-    b.spared = yes;
+    if (const Bridge k = bridgeAs(b, by); k.state == Bridge::Blown || (k.state == Bridge::Prepared && k.by != by)) return false;        // and never more than he knows himself
+    const uint8_t bit = uint8_t(1 << int(by));
+    b.spared = yes ? b.spared | bit : uint8_t(b.spared & ~bit);
     return true;
+}
+
+// As move() has it, on open ground; woods and fire make it longer.
+std::pair<float, int> Battle::walk(const Company& c, float x, float y) const {
+    std::vector<int32_t> way;
+    float metres = 0;
+    if (std::hypot(float(c.x) / 10 - x, float(c.y) / 10 - y) >= 40) ground.path(c.x / 10, c.y / 10, int32_t(x), int32_t(y), moverOf(c), way);
+    float px = float(c.x) / 10, py = float(c.y) / 10;
+    for (size_t q = way.size(); q >= 2; q -= 2) { const float nx = float(way[q - 2]), ny = float(way[q - 1]); metres += std::hypot(nx - px, ny - py), px = nx, py = ny; }
+    return {metres, int(metres / std::max(5.0f, float(types[c.type].march) * (0.5f + 0.5f * light()) * (1 - 0.3f * float(c.fatigue) / 1000)) + 0.5f)};
 }
 
 // What an order would come to, for the slip on which he gives it. Nothing is changed; asked for when the slip is opened, not for every picture.
 Battle::Charging Battle::wouldCharge(size_t bridge, Side by, int company) const {
     Charging r;
-    if (bridge >= bridges.size() || bridges[bridge].state != Bridge::Whole) return r;
-    r.company = sappers(bridges[bridge], by, company);
+    if (bridge >= bridges.size() || !seemsWhole(bridges[bridge], by)) return r;
+    r.company = sappers(bridges[bridge].x, bridges[bridge].y, by, company);
     if (r.company < 0) return r;
     const Company& c = companies[size_t(r.company)];
-    const CompanyType& ty = types[c.type];
     const auto [x, y] = bank(bridges[bridge], c);
-    std::vector<int32_t> way;
-    if (std::hypot(float(c.x) / 10 - x, float(c.y) / 10 - y) >= 40) ground.path(c.x / 10, c.y / 10, int32_t(x), int32_t(y), moverOf(c), way);
-    float px = float(c.x) / 10, py = float(c.y) / 10;
-    for (size_t q = way.size(); q >= 2; q -= 2) { const float nx = float(way[q - 2]), ny = float(way[q - 1]); r.metres += std::hypot(nx - px, ny - py), px = nx, py = ny; }
-    // As move() has it, on open ground; woods and fire make it longer.
-    const float pace = std::max(5.0f, float(ty.march) * (0.5f + 0.5f * light()) * (1 - 0.3f * float(c.fatigue) / 1000));
-    r.minutes = 5 + int(r.metres / pace + (45 + float(bridges[bridge].length) / 3) * 170 / float(std::max<int>(20, c.men)) + 0.5f);
+    const auto [metres, minutes] = walk(c, x, y);
+    r.metres = metres, r.minutes = 5 + int(minutes + (45 + float(bridges[bridge].length) / 3) * 170 / float(std::max<int>(20, c.men)) + 0.5f);
     r.underFire = c.suppression >= 250;
     return r;
 }
@@ -174,12 +179,21 @@ void Battle::demolitions() {
         }
     }
     // Those the player has sent, each at the bridge he was sent to and at no other, though one may stand near by.
-    for (size_t i = 0; i < companies.size(); ++i) if (const Company& c = companies[i]; c.held && c.bridge && effective(c) && types[c.type].branch == Branch::Engineer && c.path.empty() && c.told.at < 0)
-        for (size_t k = 0; k < bridges.size(); ++k) if (bridges[k].id == c.bridge) { lay(int(i), k); break; }
+    for (size_t i = 0; i < companies.size(); ++i) if (Company& c = companies[i]; c.held && c.bridge && effective(c) && types[c.type].branch == Branch::Engineer && c.path.empty() && c.told.at < 0)
+        for (size_t k = 0; k < bridges.size(); ++k) if (Bridge& b = bridges[k]; b.id == c.bridge) {
+            if (b.state == Bridge::Whole) { lay(int(i), k); break; }
+            // Somebody was there before them, and that is seen from close by only. Their own charges they stay with.
+            if (b.by == c.side && b.state == Bridge::Prepared) break;
+            if (off(c, float(b.x), float(b.y)) < kStand + float(b.length) / 2 + 200) {
+                if (b.state == Bridge::Prepared) b.known |= uint8_t(4 << int(c.side)), events.push_back({tick, c.name + " finds the enemy's charges at a bridge", c.battalion, int(i), int(c.side), b.x, b.y});
+                c.bridge = 0;
+            }
+            break;
+        }
     // Fire. Not while our own are on it; and as long as some are still to come over, not before he is upon it.
     for (size_t k = 0; k < bridges.size(); ++k) {
         const Bridge& b = bridges[k];
-        if (b.state != Bridge::Prepared || b.fuse >= 0 || b.spared) continue;
+        if (b.state != Bridge::Prepared || b.fuse >= 0 || (b.spared >> int(b.by) & 1)) continue;
         const float x = float(b.x), y = float(b.y);
         float near = 1e9f;
         bool hand = false, coming = false;

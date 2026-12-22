@@ -75,7 +75,7 @@ void Campaign::propose(uint8_t by, uint8_t against, int32_t day, std::string tex
 void Campaign::govern() {
     Cabinets& k = cabinets;
     const auto& d = *k.data;
-    k.states.player = player ? k.power[player] : -1;
+    k.states.player = player ? k.power[player] : -1, k.states.books = player && books(player);
     std::erase_if(acts, [&](const states::Act& a) { return a.day < hour / 24 - 7; });
     const std::vector<states::Act> today = k.states.morning(view());
     for (const states::Act& a : today) {
@@ -117,6 +117,15 @@ void Campaign::govern() {
             timeline.push_back(std::move(t));
             break;
         }
+        case states::What::Decree:                              // an answer of the player's turns a dial of his economy
+            if (Country* mine = books(by)) {
+                const bool whole = a.text[0] == '=';
+                const std::string key = a.text.substr(whole);
+                int64_t now = -1;
+                for (auto& [name, value] : nation::list(mine->economy.policy, *mine->economy.data)) if (name == key) now = value;
+                if (now >= 0) nation::decree(mine->economy, key, whole ? a.row : now * a.row / 100, a.due == INT32_MAX ? INT32_MAX : a.due);
+            }
+            break;
         case states::What::Plea: note(3); break;
         case states::What::Truce: stops(by, true, true, a.text); break;
         case states::What::LayDown: stops(by, false, false, a.text); break;

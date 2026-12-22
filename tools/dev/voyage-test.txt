@@ -1,3 +1,4 @@
+# start: --front
 # A British division goes to France: with the pencil, on board, at sea, called back and sent again, ashore. For ww2 --front --play with WW2_SAVES naming an empty folder.
 wait 1
 click @menu:New_war

@@ -1,0 +1,20 @@
+# start: --country Poland
+# A war that is lost: as Poland to the end, the account of it, and from there to the front page. For ww2 --country Poland --play; nobody can choose Poland on the front page.
+wait 2
+key 4
+key space
+through 600:00
+key space
+until 1400:00 later
+wait 0.5
+expect war over: it has laid down its arms
+expect the account
+shot poland1
+click @over:anew
+wait 0.5
+no @over:on
+click @choose:FR
+click @choose:begin
+expect begins as France, 1939
+wait 1
+no @over:on

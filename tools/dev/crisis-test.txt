@@ -1,3 +1,4 @@
+# start: --front
 # Governments on the desk, for ww2 --front --play with WW2_SAVES naming an empty folder: the crisis over Danzig as a sheet; called off, it ends and says so.
 wait 1
 click @menu:New_war

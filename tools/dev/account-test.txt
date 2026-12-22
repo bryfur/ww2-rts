@@ -1,0 +1,22 @@
+# start: WW2_LAST_DAY=1939-09-06 --front
+# The day after 8 May 1945 comes while the player still fights: the long account, with the record of what was done, opens all the same.
+# For ww2 --front --play with WW2_SAVES naming an empty folder and WW2_LAST_DAY=1939-09-06, which is that day here. Finding 33.
+wait 1
+click @menu:New_war
+click @choose:DE
+click @choose:begin
+expect begins as Germany, 1939
+wait 1
+click @decide:yes
+wait 0.3
+key 4
+key space
+through 100:00
+refuse the long account
+refuse war over
+key space
+through 160:00
+expect the long account
+refuse war over
+wait 0.3
+shot account1

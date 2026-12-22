@@ -81,9 +81,10 @@ private:
     std::mutex mutex_;
     struct Kept { std::shared_ptr<const Sheet> sheet; uint64_t used; };
     std::unordered_map<uint64_t, Kept> sheets_;
-    std::map<std::array<int, 3>, Yard> yards_;                  // [town, place]
-    std::map<std::pair<int, int>, Yard> camps_;                 // by the yard's place
-    std::unordered_map<uint64_t, Point> crossroads_;            // [place, rounded]
+    // All of them look at roads, so each is kept with World::quarter() of the day: a motorway may have been opened since.
+    std::map<std::array<int, 4>, Yard> yards_;                  // [town, place, quarter]
+    std::map<std::array<int, 3>, Yard> camps_;                  // by the yard's place, quarter
+    std::map<std::array<int, 3>, Point> crossroads_;            // [place, rounded; quarter]
     struct Walk { int64_t ax, ay, bx, by; bool rails; uint8_t open; bool operator==(const Walk&) const = default; };
     struct Hash { size_t operator()(const Walk& w) const { return size_t(((uint64_t(w.ax) * 0x9e3779b97f4a7c15ull ^ uint64_t(w.ay)) * 0xbf58476d1ce4e5b9ull) ^ (uint64_t(w.bx) * 0x94d049bb133111ebull ^ uint64_t(w.by) ^ uint64_t(w.rails) << 40 ^ uint64_t(w.open) << 48)); } };
     struct Found { std::shared_ptr<const Way> way; uint64_t used; };

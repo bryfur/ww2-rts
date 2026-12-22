@@ -18,6 +18,9 @@ void troops(const Stage& s, sim::Side player, std::vector<sound::Troop>& out) {
         const Stance& now = t.s[2];
         a.x = float(s.drawn[i].x - s.ox), a.y = float(s.drawn[i].y - s.oy), a.dirX = std::cos(now.dir), a.dirY = std::sin(now.dir);
         a.way = Troop::Way(t.cast->travel), a.pace = now.moving ? now.step : 0, a.firing = c.fired && s.fought, a.running = c.fired || now.moving || o.moving, a.men = c.men;
+        // In quarters nobody need be where the war has them: heard, and looked for by scripts, where one of them is.
+        if (const size_t n = t.bodies.size(); now.form == Rest && !now.moving && n == t.cast->items.size() && (t.held || t.cached == t.shown))
+            for (size_t k = n / 2; k < n; ++k) if (man(t.cast->items[k].model) && !t.bodies[k].hide1 && !t.left(k, s.f)) { a.x = t.bodies[k].x1, a.y = t.bodies[k].y1; break; }
         if (now.form == Column) a.length = t.cast->column;
         else if (a.pace > 5 && a.way != Troop::Own && a.way != Troop::Rail) a.way = Troop::Foot;       // deployed: horses and lorries are left behind
         if (std::hypot(s.drawn[i].x - s.m.ex, s.drawn[i].y - s.m.ey) > 4500 || a.way == Troop::Rail) continue;

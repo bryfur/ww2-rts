@@ -102,7 +102,7 @@ def sheet(M, elev=20, size=None, out=None, man=(-1.3, 1.7), views=None):
     t = M.triangles()
     print('SHEET', out, 'triangles', sum(t.values()), t, 'size', [round(v, 2) for v in hi - lo], 'from', [round(v, 2) for v in lo], 'to', [round(v, 2) for v in hi])
 
-def run(*makers, name=None, kind='gun', size=1024, **k):
+def run(*makers, name=None, kind='gun', size=1024, far=None, **k):
     """What every script ends with: `--look` makes my own quick pictures, otherwise the models are finished for the game."""
     import sys, mats
     from common import scene
@@ -115,4 +115,4 @@ def run(*makers, name=None, kind='gun', size=1024, **k):
             sheet(m, **k)
         return
     from common import finish
-    finish([m.collection for m in made], 'guns', name=name or made[0].name, kind=kind, size=size)
+    finish([m.collection for m in made], 'guns', name=name or made[0].name, kind=kind, size=size, far=far)

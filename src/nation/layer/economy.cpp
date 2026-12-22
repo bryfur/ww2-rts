@@ -71,6 +71,7 @@ class EconomyLayer : public app::Layer {
 public:
     void init(app::View&, app::Game&) override {
         if (!nation::load(findData(SDL_GetBasePath() ? std::string(SDL_GetBasePath()) + "ww2" : "ww2"), files_, error_, SDL_getenv("WW2_START") ? SDL_getenv("WW2_START") : "1939-09-01")) { SDL_Log("war economy: %s", error_.c_str()); return; }
+        if (SDL_getenv("WW2_PEACE")) for (auto* l : {&files_.events, &files_.choices}) std::erase_if(*l, [](auto& c) { return c.day >= dayOf({1939, 8, 1}); });       // for pictures of an economy to which no war comes
         own_.policy = files_.start;
         own_.begin(files_.data);
         history_ = std::make_unique<Replay>(files_);
@@ -83,7 +84,7 @@ public:
             int day = 0;
             if (readDate(s.substr(0, colon), day)) for (alone_ = true; eco().today() < day;) step();
             open_ = true, draft_ = seen_ = eco().policy, stale_ = true;
-            if (over()) closed_ = true, leaf_ = colon != std::string::npos ? int(tab_) % kLeaves : 0;       // the leaves of the closing reckoning
+            if (over()) closed_ = true, leaf_ = colon != std::string::npos ? int(tab_) % leaves() : 0;       // the leaves of the closing reckoning
             if (const char* y = SDL_getenv("WW2_YEAR")) year_ = std::atoi(y), leaf_ = int(tab_) % 2;       // or a year's page
         }
     }
@@ -456,22 +457,28 @@ private:
     // Without a war the account is offered in January 1942 (docs/prewar.md, section 7), and he may play on.
     bool calm() const { return eco().peace() && !(war_ && war_->nations[war_->home.nation].fallen); }
     bool over() const { return (calm() && dateOf(eco().today()).year == 1942 && dateOf(eco().today()).month == 1) || eco().today() > dayOf({1945, 5, 8}) || (war_ && war_->nations[war_->home.nation].fallen); }
-    int leaves() const { return year_ ? 2 : kLeaves; }
+    int leaves() const { return year_ ? 2 : calm() ? 4 : kLeaves; }        // the record of 1936 to 1939 takes two
+    int leaf() const { return calm() ? std::max(0, leaf_ - 1) : leaf_; }        // 0: what Germany did, 1: what others did, 2: how it went
     void turn() { if (++leaf_ >= leaves()) open_ = false, leaf_ = -1, year_ = 0; }
     void closing(ui::Paint& p, Rect r) {
         const float s = p.s, x = r.x0 + 34 * s, y = r.y0 + 42 * s;
         const Date t = dateOf(eco().today());
         p.type(x, y, calm() ? "Six years, and no war" : "The war is over", 24);
         p.type(r.x1 - 34 * s, y, say("%d %s %d", t.day, kMonths[t.month - 1], t.year), 18, kInk, Right);
-        p.sign(x, y + 22 * s, leaf_ == 2 ? calm() ? "What was built, and for what" : "How this one went" : calm() ? "What was done all the same. This is the record of these years as they were" : "What was done in it. This is the record of the war as it was, whatever became of this one", 13, kFaint);
+        p.sign(x, y + 22 * s, leaf() == 2 ? calm() ? "What was built, and for what" : "How this one went" : calm() ? "What was done all the same. This is the record of these years as they were" : "What was done in it. This is the record of the war as it was, whatever became of this one", 13, kFaint);
         p.t.line(x, y + 34 * s, r.x1 - 34 * s, y + 34 * s, std::max(1.0f, 1.5f * s), kInk);
         const float w = (r.x1 - r.x0 - 68 * s - 2 * 30 * s) / 3, top = r.y0 + 84 * s;
         std::vector<Rect> in;
         for (int i = 0; i < 3; ++i) in.push_back({x + float(i) * (w + 30 * s), top, x + float(i) * (w + 30 * s) + w, r.y1 - 30 * s});
-        columns(p, leaf_ < 2 ? reckoning(eco(), leaf_ == 1) : outcome(), in, top, 40, 8, true, 17);
+        std::vector<std::string> lines = leaf() < 2 ? reckoning(eco(), leaf() == 1) : outcome();
+        if (calm() && leaf_ < 2) {
+            const auto half = std::find_if(lines.begin(), lines.end(), [](auto& l) { return l.rfind("January 1938", 0) == 0; });
+            if (leaf_) lines.erase(lines.begin() + 1, half); else lines.erase(half, lines.end());
+        }
+        columns(p, lines, in, top, 40, 8, true, 17);
         const float by = r.y1 - 60 * s;
         button(p, {x, by, x + 150 * s, by + 32 * s}, "Back", leaf_ > 0, kInk, [this](float) { --leaf_; });
-        button(p, {r.x1 - 234 * s, by, r.x1 - 34 * s, by + 32 * s}, leaf_ == 0 ? "What others did" : leaf_ == 1 ? calm() ? "What was built" : "How this war went" : calm() ? "Go on" : "Close", true, kInk, [this](float) { turn(); });
+        button(p, {r.x1 - 234 * s, by, r.x1 - 34 * s, by + 32 * s}, calm() && !leaf_ ? "The years 1938 and 1939" : leaf() == 0 ? "What others did" : leaf() == 1 ? calm() ? "What was built" : "How this war went" : calm() ? "Go on" : "Close", true, kInk, [this](float) { turn(); });
     }
     // A year: what it brought and what it cost, beside the year before and history's; what the others have; and on the second leaf what was done in it.
     void yearPage(ui::Paint& p, Rect r) {
@@ -529,7 +536,7 @@ private:
         std::vector<int> all;
         for (int i = 0; i < int(d.powers.size()); ++i) if (war_->cabinets.nation[size_t(i)] && (v.side[i].day30 >= 50 || (v.side[i].day30 > 0 && book().powers.at(d.powers[size_t(i)].name, "steel", month) >= 500))) all.push_back(i);      // Britain has few divisions and is no small power
         std::stable_sort(all.begin(), all.end(), [&](int a, int b) { return (a == me ? 1 << 30 : v.side[a].day30) > (b == me ? 1 << 30 : v.side[b].day30); });
-        if (all.size() > 14) all.resize(14);
+        if (all.size() > 16) all.resize(16);
         const float a = r.x0 + 330 * s, b = r.x0 + 440 * s, c = r.x1;
         p.sign(a, y, "Divisions", 13, kFaint, Right), p.sign(b, y, "Tanks", 13, kFaint, Right), p.sign(c, y, "Steel, 1,000 t a month", 13, kFaint, Right);
         y += 8 * s, p.t.box(r.x0, y, r.x1, y + std::max(1.0f, s), alpha(kInk, 0.6f));

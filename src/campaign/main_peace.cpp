@@ -1,12 +1,13 @@
 // A start before the war on the real map, run without a window: what the files say that the program cannot use, how the army and the economy go on
 // month by month, who goes to war, how long a day takes, and whether a saved peace goes on the same. Germany's staff decides; nobody plays.
-//   peace [--start 1936-01-01] [--until 1936-07-01] [--seed S] [--notes N] [--events] [--units] [--papers] [--answer N] [--told] [--armies] [--why]
+//   peace [--start 1936-01-01] [--until 1936-07-01] [--seed S] [--notes N] [--events] [--units] [--papers] [--answer N] [--told] [--armies] [--why] [--country NAME] [--books]
 // --papers shows what the own government lays on the player's desk; --answer gives the same answer to all of it (1 the first), otherwise nobody
 // answers; --told: he is told and not asked. --armies: every quarter who has how many
 // divisions, and what he could have thirty days after an order;
-// --why: how much the own government wants what.
+// --why: how much the own government wants what. --country: who plays; --books: what the economy made, month by month.
 #include "campaign.hpp"
 #include "chancellery.hpp"
+#include "nation/compare.hpp"
 #include "map/world.hpp"
 #include <chrono>
 #include <cstdio>
@@ -17,10 +18,10 @@
 using namespace campaign;
 
 int main(int argc, char** argv) {
-    std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".", start = "1936-01-01";
+    std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".", start = "1936-01-01", country;
     int until = calendar::dayOf(1936, 7, 1), notes = 12;
     uint64_t seed = 1;
-    bool events = false, list = false, papers = false, armies = false, why = false;
+    bool events = false, list = false, papers = false, armies = false, why = false, books = false;
     int reply = 0;
     for (int i = 1; i < argc; ++i) {
         const std::string a = argv[i];
@@ -34,9 +35,11 @@ int main(int argc, char** argv) {
         else if (a == "--papers") papers = true;
         else if (a == "--armies") armies = true;
         else if (a == "--why") why = true;
+        else if (a == "--country") country = value();
+        else if (a == "--books") books = true;
         else if (a == "--answer") reply = std::atoi(value().c_str());
         else if (a == "--told") Campaign::playerDecides = false;
-        else return fprintf(stderr, "peace [--start ID] [--until DATE] [--seed S] [--notes N] [--events] [--units] [--papers] [--answer N] [--told] [--armies] [--why]\n"), 2;
+        else return fprintf(stderr, "peace [--start ID] [--until DATE] [--seed S] [--notes N] [--events] [--units] [--papers] [--answer N] [--told] [--armies] [--why] [--country NAME] [--books]\n"), 2;
     }
     map::World world;
     std::string error;
@@ -45,7 +48,7 @@ int main(int argc, char** argv) {
     Campaign c;
     c.seed = seed;
     std::vector<std::string> said;
-    if (!ground || !readStart(findFiles(argv[0]), world, ground, c, error, said, start)) return fprintf(stderr, "%s\n", error.c_str()), 1;
+    if (!ground || !readStart(findFiles(argv[0]), world, ground, c, error, said, start, country)) return fprintf(stderr, "%s\n", error.c_str()), 1;
     std::map<std::string, int> kinds;                           // by their first words
     for (auto& n : said) ++kinds[n.substr(0, n.find(' ', n.find(':') == std::string::npos ? 0 : n.find(':') + 2))];
     printf("%s: %zu divisions and brigades of %d countries, %zu headquarters, %zu air groups; economy %s, governments %s; %zu notes\n", dateOf(c.start / 24).c_str(), c.units.size(),
@@ -108,6 +111,11 @@ int main(int argc, char** argv) {
         if (c.hour == mid * 24) { if (!half.ground) half = c; }
         for (; told < c.events.size(); ++told) if (const auto& e = c.events[told]; events || e.weight >= 3 || e.what == Event::War) printf("  %s %02d:00  %s: %s\n", dateOf(e.hour / 24).c_str(), e.hour % 24, c.nations[e.nation].name.c_str(), e.text.c_str());
         if (c.hour % 24 == 0) if (++days; calendar::dateOf(c.hour / 24).day == 1) one(c);
+    }
+    if (books) for (auto& m : c.home.economy.months()) {
+        printf("books %s", nation::monthName(m.month).c_str());
+        for (const char* k : {"steel", "ammo", "tanks", "aircraft", "kind.submarine", "stock.petrol", "service.army", "divisions"}) { double v = 0; nation::value(c.home.economy, m, k, v); printf("  %s %.1f", k, v); }
+        printf("\n");
     }
     const double took = std::chrono::duration<double>(std::chrono::steady_clock::now() - begun).count();
     printf("%d days in %.1f s: %.0f ms a day\n", days, took, took * 1000 / std::max(1, days));

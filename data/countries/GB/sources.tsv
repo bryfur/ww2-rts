@@ -1,0 +1,149 @@
+key	title	where	licence	confidence
+# Where the facts of this folder come from. Keys are used in the other files of this folder; keys not found here are in data/nation/sources.tsv. All pages were opened in December 2026 unless the row says otherwise.
+# confidence: of the source as a whole.
+# Not opened, though they would be the better source: N. H. Gibbs, Grand Strategy I; R. S. Sayers, Financial Policy; W. N. Medlicott, The Economic Blockade; D. J. Payton-Smith, Oil; T. H. O'Brien, Civil Defence; the book of Louise London; the reports of the commissions on Trinidad, the Copperbelt, Mauritius and Lahore; the Cabinet papers (CAB 65, CAB 23) themselves.
+# ==== Official histories and statistics
+DIGEST	Central Statistical Office: Statistical Digest of the War (HMSO, 1951). Tables read from the page images: 10, 73, 83, 91 to 93, 111 to 113, 118, 122 to 127, 130, 135, 152, 173, 177, 178	wellcomecollection.org, item b32184311 (images and text)	Wellcome: Public Domain Mark; Crown copyright expired; facts only	high
+ABSTRACT	Board of Trade: Statistical Abstract for the United Kingdom 1934-1938, no. 83 (1940), tables 145 to 148, 229 and 230, p. 170	archive.org/details/annual-abstract-of-statistics-gb_1934-1938_83 (machine reading, checked for sense and not against the image)	Crown copyright, facts only	medium
+POSTAN	M. M. Postan: British War Production (HMSO, 1952), chapters 2 to 4, appendices 1 and 4	ibiblio.org/hyperwar/UN/UK/UK-Civil-WarProduction	Crown copyright, facts only	high
+HANCOCK	W. K. Hancock and M. M. Gowing: British War Economy (HMSO, 1949), chapters 2 to 11 and the statistical summaries on pp. 75-81 and 199-207	ibiblio.org/hyperwar/UN/UK/UK-Civil-WarEcon	Crown copyright, facts only	high
+COLLIER	Basil Collier: The Defence of the United Kingdom (HMSO, 1957), chapters 1 to 8 and 15 to 18	ibiblio.org/hyperwar/UN/UK/UK-Defence-UK	Crown copyright, facts only	high
+ELLIS	L. F. Ellis: The War in France and Flanders 1939-1940 (HMSO, 1953), chapters 1 to 3, 15, 16, 22, 23	ibiblio.org/hyperwar/UN/UK/UK-NWE-Flanders	Crown copyright, facts only	high
+DERRY	T. K. Derry: The Campaign in Norway (HMSO, 1952), chapters 2 to 5	ibiblio.org/hyperwar/UN/UK/UK-NWE-Norway	Crown copyright, facts only	high
+ROSKILL	S. W. Roskill: The War at Sea, volume 1 (HMSO, 1954), chapters 4 to 8. The appendices are empty in this copy	ibiblio.org/hyperwar/UN/UK/UK-RN-I	Crown copyright, facts only	high
+RICHARDS	Denis Richards: Royal Air Force 1939-1945, volume 1 (HMSO, 1953), chapters 1 to 4 and 13, appendix II	ibiblio.org/hyperwar/UN/UK/UK-RAF-I	Crown copyright, facts only	high
+PLAYFAIR_1	I. S. O. Playfair: The Mediterranean and Middle East, volume 1 (HMSO, 1954), chapters 1 to 3, 10 to 13, 19, 20	ibiblio.org/hyperwar/UN/UK/UK-Med-I	Crown copyright, facts only	high
+PLAYFAIR_2	I. S. O. Playfair: The Mediterranean and Middle East, volume 2 (HMSO, 1956), chapters 5, 6, 9, 10	ibiblio.org/hyperwar/UN/UK/UK-Med-II	Crown copyright, facts only	high
+TITMUSS	R. M. Titmuss: Problems of Social Policy (HMSO, 1950), chapters 1 to 3, 7, 14 to 16	ibiblio.org/hyperwar/UN/UK/UK-Civil-Social	Crown copyright, facts only	high
+BOE_EEA	Bank of England Quarterly Bulletin, December 1968: The Exchange Equalisation Account, table A, official gold reserves 1932-39	bankofengland.co.uk, quarterly-bulletin/1968	facts only	high
+BOE_WW	Bank of England: War history 1939-1945, part II, chapter IV (typescript M5/534)	bankofengland.co.uk, archive/ww/boe-1939-1945-partii-chapteriv.pdf	facts only	medium
+# ==== Parliament: Hansard
+HC_ARMY36	House of Commons: British Army (strength), 9 March 1936	api.parliament.uk/historic-hansard/commons/1936/mar/09/british-army-strength	Open Parliament Licence	high
+HC_ROF39	House of Commons: Army estimates, 14 March 1939; the numbers are those a member read out	api.parliament.uk/historic-hansard/commons/1939/mar/14/army-royal-ordnance-factories	Open Parliament Licence	high
+HC_OIL39	House of Commons: Oils, written answer, 21 February 1939	api.parliament.uk/historic-hansard/written-answers/1939/feb/21/oils-empire-production-and-consumption	Open Parliament Licence	high
+HC_RHINELAND	House of Commons: Rhineland (military occupation), statement of 9 March 1936	api.parliament.uk/historic-hansard/commons/1936/mar/09/rhineland-military-occupation	Open Parliament Licence	high
+HC_CZECH38	House of Commons: Foreign affairs and rearmament, 24 March 1938	api.parliament.uk/historic-hansard/commons/1938/mar/24/foreign-affairs-and-rearmament	Open Parliament Licence	high
+HC_GUARANTEE	House of Commons: European situation, statement of 31 March 1939	api.parliament.uk/historic-hansard/commons/1939/mar/31/european-situation-1	Open Parliament Licence	high
+HC_PEACE39	House of Commons: British reply to German proposals, 12 October 1939	api.parliament.uk/historic-hansard/commons/1939/oct/12/british-reply-to-german-proposals	Open Parliament Licence	high
+HC_PALESTINE36	House of Commons: Colonial Office debate, 19 June 1936: casualties in Palestine	api.parliament.uk/historic-hansard/commons/1936/jun/19/colonial-office	Open Parliament Licence	high
+HC_PALESTINE38	House of Commons: Palestine, 1 November 1938: casualties of August to October	api.parliament.uk/historic-hansard/commons/1938/nov/01/palestine	Open Parliament Licence	high
+HC_HAIFA	House of Commons: Bomb explosions, Haifa, 28 June 1939	api.parliament.uk/historic-hansard/commons/1939/jun/28/bomb-explosions-haifa	Open Parliament Licence	high
+HC_LANDPAL	House of Commons: Palestine, debate on the land regulations, 6 March 1940	api.parliament.uk/historic-hansard/commons/1940/mar/06/palestine	Open Parliament Licence	high
+HC_INDIA37	House of Commons: Disturbances in British India, 8 March 1937	api.parliament.uk/historic-hansard/commons/1937/mar/08/disturbances	Open Parliament Licence	high
+HC_WAZIRISTAN36	House of Commons: North-West Frontier (military operations), 30 November 1936	api.parliament.uk/historic-hansard/commons/1936/nov/30/north-west-frontier-military-operations	Open Parliament Licence	high
+HC_WAZIRISTAN37	House of Commons: North-West Frontier (situation), 19 April 1937	api.parliament.uk/historic-hansard/commons/1937/apr/19/north-west-frontier-situation	Open Parliament Licence	high
+HC_WAZIRISTAN37W	House of Commons: North-West Frontier operations, written answer, 3 May 1937. The government's own claim that no civilians were hit	api.parliament.uk/historic-hansard/written-answers/1937/may/03/north-west-frontier-operations	Open Parliament Licence	high
+HC_ADEN_FEB	House of Commons: Bombing aeroplanes (southern Arabia), 23 February 1938	api.parliament.uk/historic-hansard/commons/1938/feb/23/bombing-aeroplanes-southern-arabia	Open Parliament Licence	high
+HC_ADEN_JUN	House of Commons: Aden Protectorate, written answer, 1 June 1938	api.parliament.uk/historic-hansard/written-answers/1938/jun/01/aden-protectorate	Open Parliament Licence	high
+HC_TRINIDAD	House of Commons: Trinidad (disturbances), 28 June 1937	api.parliament.uk/historic-hansard/commons/1937/jun/28/trinidad-disturbances	Open Parliament Licence	high
+HC_BARBADOS_JUL	House of Commons: Barbados (disturbances), 29 July 1937	api.parliament.uk/historic-hansard/commons/1937/jul/29/barbados-disturbances	Open Parliament Licence	high
+HC_BARBADOS	House of Commons: Barbados (disturbances), 22 December 1937	api.parliament.uk/historic-hansard/commons/1937/dec/22/barbados-disturbances	Open Parliament Licence	high
+HC_AUSTRIANS	House of Commons: Austrian refugees, 31 March 1938	api.parliament.uk/historic-hansard/commons/1938/mar/31/austrian-refugees	Open Parliament Licence	high
+HC_JAMAICA	House of Commons: Jamaica, 4 May 1938	api.parliament.uk/historic-hansard/commons/1938/may/04/jamaica	Open Parliament Licence	high
+HC_JAMAICA_JUN	House of Commons: Jamaica (situation), 1 June 1938	api.parliament.uk/historic-hansard/commons/1938/jun/01/jamaica-situation	Open Parliament Licence	high
+HC_KENYA	House of Commons: Kenya (cattle seizure), 30 November 1938	api.parliament.uk/historic-hansard/commons/1938/nov/30/kenya-cattle-seizure	Open Parliament Licence	high
+HC_MINORITIES	House of Commons: Racial, religious and political minorities, 21 November 1938	api.parliament.uk/historic-hansard/commons/1938/nov/21/racial-religious-and-political-minorities	Open Parliament Licence	high
+HC_GUIANA	House of Commons: British Guiana (disturbances), written answer, 22 February 1939	api.parliament.uk/historic-hansard/written-answers/1939/feb/22/british-guiana-disturbances	Open Parliament Licence	high
+HC_DIGBOI	House of Commons: Assam (shooting incident), 12 June 1939; also Assam Oil Company (dispute), 22 May 1939	api.parliament.uk/historic-hansard/commons/1939/jun/12/assam-shooting-incident	Open Parliament Licence	high
+HC_ALIENS39	House of Commons: Aliens, 4 September 1939	api.parliament.uk/historic-hansard/commons/1939/sep/04/aliens	Open Parliament Licence	high
+HC_ROADS	House of Commons: Road accidents, 23 January 1940	api.parliament.uk/historic-hansard/commons/1940/jan/23/road-accidents	Open Parliament Licence	high
+HC_RHODESIA	House of Commons: Northern Rhodesia (industrial dispute), 10 April 1940; the number of dead stands in a question	api.parliament.uk/historic-hansard/commons/1940/apr/10/northern-rhodesia-industrial-dispute	Open Parliament Licence	high
+HC_ALIENS_MAY40	House of Commons: Aliens, 30 May 1940. The numbers of the interned were seen as an extract of the same page	api.parliament.uk/historic-hansard/commons/1940/may/30/aliens	Open Parliament Licence	low
+HC_ARANDORA	House of Commons: Loss of the Arandora Star, 9 July 1940	api.parliament.uk/historic-hansard/commons/1940/jul/09/loss-of-arandora-star	Open Parliament Licence	high
+HC_REFUGEES_JUL40	House of Commons: Refugees, 10 July 1940	api.parliament.uk/historic-hansard/commons/1940/jul/10/refugees-1	Open Parliament Licence	high
+HC_FOOD40	House of Commons: War situation, 20 August 1940	api.parliament.uk/historic-hansard/commons/1940/aug/20/war-situation	Open Parliament Licence	high
+HC_WAR5SEP	House of Commons: War situation, 5 September 1940	api.parliament.uk/historic-hansard/commons/1940/sep/05/war-situation	Open Parliament Licence	high
+HC_INDMIN41	House of Commons: India (ex-ministers' arrests), 6 March 1941	api.parliament.uk/historic-hansard/commons/1941/mar/06/india-ex-ministers-arrests	Open Parliament Licence	high
+HC_CIVILDIS	House of Commons: Civil disobedience prisoners, 11 September 1941	api.parliament.uk/historic-hansard/commons/1941/sep/11/civil-disobedience-prisoners	Open Parliament Licence	high
+HC_KLANG	House of Commons: Malaya (rubber estate workers), 28 May 1941	api.parliament.uk/historic-hansard/commons/1941/may/28/malaya-rubber-estate-workers	Open Parliament Licence	high
+HC_POLPRIS	House of Commons: Political prisoners, 27 November 1941	api.parliament.uk/historic-hansard/commons/1941/nov/27/political-prisoners	Open Parliament Licence	high
+HC_GREECE_AUG41	House of Commons: Greece (food), 5 August 1941	api.parliament.uk/historic-hansard/commons/1941/aug/05/greece-food	Open Parliament Licence	high
+HC_CHARTER	House of Commons: War situation, 9 September 1941	api.parliament.uk/historic-hansard/commons/1941/sep/09/war-situation	Open Parliament Licence	high
+HC_FOOD_OCT41	House of Commons: Enemy-occupied territories (food supplies), 14 October 1941	api.parliament.uk/historic-hansard/written_answers/1941/oct/14/enemy-occupied-territories-food-supplies	Open Parliament Licence	high
+HC_GREECE_JAN42	House of Commons: Greece (wheat shipment), 27 January 1942	api.parliament.uk/historic-hansard/commons/1942/jan/27/greece-wheat-shipment	Open Parliament Licence	high
+HC_MAXEFFORT	House of Commons: Maximum national effort, 2 December 1941	api.parliament.uk/historic-hansard/commons/1941/dec/02/maximum-national-effort	Open Parliament Licence	high
+# ==== Research, archives, museums
+HUGHES_PAL	M. Hughes: The banality of brutality. British armed forces and the repression of the Arab revolt in Palestine, 1936-39, English Historical Review 124 (2009) 507, author's version. The same article as HUGHES of data/nation, read in full	bura.brunel.ac.uk/handle/2438/7251	facts only	high
+AVALON_WP39	British White Paper of 17 May 1939 (Cmd. 6019), Avalon Project, Yale Law School	avalon.law.yale.edu/20th_century/brwh1939.asp	public domain text	high
+NA_ARANDORA	The National Archives: The loss of SS Arandora Star; also the numbers of the interned and released	nationalarchives.gov.uk/explore-the-collection/stories/the-loss-of-ss-arandora-star	Open Government Licence	high
+BBC_INTERN	BBC, WW2 People's War, fact file: Civilian internment 1939-1945	bbc.co.uk/history/ww2peopleswar/timeline/factfiles/nonflash/a6651858.shtml	facts only	medium
+USHMM_KINDER	United States Holocaust Memorial Museum: Kindertransport, 1938-40	encyclopedia.ushmm.org/content/en/article/kindertransport-1938-40	facts only	high
+USHMM_EVIAN	United States Holocaust Memorial Museum: The Evian Conference	encyclopedia.ushmm.org/content/en/article/the-evian-conference	facts only	high
+USHMM_STLOUIS	United States Holocaust Memorial Museum: Voyage of the St. Louis	encyclopedia.ushmm.org/content/en/article/voyage-of-the-st-louis	facts only	high
+YV_MAURITIUS	Yad Vashem: Mauritius (Hebrew, encyclopaedia of the Holocaust)	yadvashem.org/odot_pdf, file 1652	facts only	high
+LONDON_WJ	L. London: Whitehall and the Jews, 1933-1948 (Cambridge University Press, 2000). Only the publisher's excerpt was open to us, not the book	assets.cambridge.org/97805215/34499/excerpt	facts only	low
+LRB_LONDON	D. D. Guttenplan on London's book, London Review of Books 22 (2000) 13; the numbers of files and of admitted refugees as he takes them from it	lrb.co.uk/the-paper/v22/n13/d.d.-guttenplan/visa-requirement	facts only	medium
+NVD_KAMBA	Swarthmore College, Global Nonviolent Action Database: Kamba, 1938	nvdatabase.swarthmore.edu/content/kenyan-kamba-tribe-successfully-resists-colonial-livestock-control-british-1938	facts only	medium
+TT_BUTLER	National Trust of Trinidad and Tobago: Butler, man of the people	nationaltrust.tt/butler-man-of-the-people	facts only	medium
+PP_BHAVE	Evening Post (Wellington), 18 October 1940: Bhave arrested	paperspast.natlib.govt.nz/newspapers/EP19401018.2.90.6	facts only	medium
+GKT_SATYAGRAHA	GK Today: Individual Satyagraha 1940-41. A study aid, no history; used for the number of arrests, which other such pages give as 20,000 by January and 25,000 by May 1941	gktoday.in/individual-satyagraha-1940-41	facts only	low
+IRISHNEWS	The Irish News, 29 December 2020: file on republicans interned before the Second World War, from the records of Northern Ireland	irishnews.com	facts only	medium
+KLANG_S	A chronology of the Klang strikes with the names of the five dead: two on 9 May, three on 15 May 1941, shot by Indian troops; another chronology has six (seen as an extract). The scholarly book is H. E. Wilson, The Klang Strikes of 1941, not opened	malaya-ganapathy.com	facts only	low
+# ==== English Wikipedia, where nothing better was open. Read for facts; the works it cites were not opened
+WP_ELECTION35	English Wikipedia: 1935 United Kingdom general election	en.wikipedia.org/wiki/1935_United_Kingdom_general_election	CC BY-SA text, facts only	medium
+WP_INDIA35	English Wikipedia: Government of India Act 1935	en.wikipedia.org/wiki/Government_of_India_Act_1935	CC BY-SA text, facts only	medium
+WP_COPPERBELT35	English Wikipedia: 1935 Copperbelt strike; also the dead of 1940	en.wikipedia.org/wiki/1935_Copperbelt_strike	CC BY-SA text, facts only	medium
+WP_JARROW	English Wikipedia: Jarrow March	en.wikipedia.org/wiki/Jarrow_March	CC BY-SA text, facts only	medium
+WP_ETHIOPIAWAR	English Wikipedia: Second Italo-Ethiopian War	en.wikipedia.org/wiki/Second_Italo-Ethiopian_War	CC BY-SA text, facts only	medium
+WP_REVOLT	English Wikipedia: 1936-1939 Arab revolt in Palestine (citing Hughes, Khalidi, Swedenburg, Morris and others)	en.wikipedia.org/wiki/1936%E2%80%931939_Arab_revolt_in_Palestine	CC BY-SA text, facts only	medium
+WP_JENIN	English Wikipedia: Jenin	en.wikipedia.org/wiki/Jenin	CC BY-SA text, facts only	medium
+WP_KAFRYASIF	English Wikipedia: Kafr Yasif	en.wikipedia.org/wiki/Kafr_Yasif	CC BY-SA text, facts only	medium
+WP_WALLACE	English Wikipedia: I. T. A. Wallace-Johnson	en.wikipedia.org/wiki/I._T._A._Wallace-Johnson	CC BY-SA text, facts only	medium
+WP_NONINT	English Wikipedia: Non-intervention in the Spanish Civil War	en.wikipedia.org/wiki/Non-intervention_in_the_Spanish_Civil_War	CC BY-SA text, facts only	medium
+WP_CABLE	English Wikipedia: Battle of Cable Street	en.wikipedia.org/wiki/Battle_of_Cable_Street	CC BY-SA text, facts only	medium
+WP_WAZIRISTAN	English Wikipedia: Waziristan campaign (1936-1939)	en.wikipedia.org/wiki/Waziristan_campaign_(1936%E2%80%931939)	CC BY-SA text, facts only	medium
+WP_PUBLICORDER	English Wikipedia: Public Order Act 1936	en.wikipedia.org/wiki/Public_Order_Act_1936	CC BY-SA text, facts only	medium
+WP_BASQUE	English Wikipedia: Evacuation of children in the Spanish Civil War	en.wikipedia.org/wiki/Evacuation_of_children_in_the_Spanish_Civil_War	CC BY-SA text, facts only	medium
+WP_PEEL	English Wikipedia: Peel Commission	en.wikipedia.org/wiki/Peel_Commission	CC BY-SA text, facts only	medium
+WP_UBA	English Wikipedia: Uba riots of 1937	en.wikipedia.org/wiki/Uba_riots_of_1937	CC BY-SA text, facts only	medium
+WP_FARHAN	English Wikipedia: Farhan al-Sa'di	en.wikipedia.org/wiki/Farhan_al-Sa%27di	CC BY-SA text, facts only	medium
+WP_BURMA1300	English Wikipedia: 1300 Revolution (Burma)	en.wikipedia.org/wiki/1300_Revolution	CC BY-SA text, facts only	medium
+WP_WESTINDIES	English Wikipedia: British West Indian labour unrest of 1934-1939	en.wikipedia.org/wiki/British_West_Indian_labour_unrest_of_1934%E2%80%931939	CC BY-SA text, facts only	medium
+WP_EVIAN	English Wikipedia: Evian Conference	en.wikipedia.org/wiki/%C3%89vian_Conference	CC BY-SA text, facts only	medium
+WP_MUNICH	English Wikipedia: Munich Agreement	en.wikipedia.org/wiki/Munich_Agreement	CC BY-SA text, facts only	medium
+WP_ANGLOITALIAN	English Wikipedia: Anglo-Italian Agreements of 1938	en.wikipedia.org/wiki/Anglo-Italian_Agreements_of_1938	CC BY-SA text, facts only	medium
+WP_WOODHEAD	English Wikipedia: Woodhead Commission	en.wikipedia.org/wiki/Woodhead_Commission	CC BY-SA text, facts only	medium
+WP_SPLAN	English Wikipedia: S-Plan	en.wikipedia.org/wiki/S-Plan	CC BY-SA text, facts only	medium
+WP_BIS	English Wikipedia: Bank for International Settlements	en.wikipedia.org/wiki/Bank_for_International_Settlements	CC BY-SA text, facts only	medium
+WP_MTA39	English Wikipedia: Military Training Act 1939	en.wikipedia.org/wiki/Military_Training_Act_1939	CC BY-SA text, facts only	medium
+WP_NSA39	English Wikipedia: National Service (Armed Forces) Act 1939	en.wikipedia.org/wiki/National_Service_(Armed_Forces)_Act_1939	CC BY-SA text, facts only	medium
+WP_WP39	English Wikipedia: White Paper of 1939	en.wikipedia.org/wiki/White_Paper_of_1939	CC BY-SA text, facts only	medium
+WP_COVENTRY39	English Wikipedia: 1939 Coventry bombing	en.wikipedia.org/wiki/1939_Coventry_bombing	CC BY-SA text, facts only	medium
+WP_INDIA37	English Wikipedia: 1937 Indian provincial elections; also the resignations of 1939	en.wikipedia.org/wiki/1937_Indian_provincial_elections	CC BY-SA text, facts only	medium
+WP_MOYNE	English Wikipedia: Report of West India Royal Commission	en.wikipedia.org/wiki/Report_of_West_India_Royal_Commission_(Moyne_Report)	CC BY-SA text, facts only	medium
+WP_KHAKSAR	English Wikipedia: Khaksar movement. Partisan in parts; no neutral count was open	en.wikipedia.org/wiki/Khaksar_movement	CC BY-SA text, facts only	low
+WP_FAROES	English Wikipedia: British occupation of the Faroe Islands	en.wikipedia.org/wiki/British_occupation_of_the_Faroe_Islands	CC BY-SA text, facts only	medium
+WP_ICELAND	English Wikipedia: Invasion of Iceland	en.wikipedia.org/wiki/Invasion_of_Iceland	CC BY-SA text, facts only	medium
+WP_18B	English Wikipedia: Defence Regulation 18B	en.wikipedia.org/wiki/Defence_Regulation_18B	CC BY-SA text, facts only	medium
+WP_LANCASTRIA	English Wikipedia: RMS Lancastria	en.wikipedia.org/wiki/RMS_Lancastria	CC BY-SA text, facts only	medium
+WP_CHANNEL	English Wikipedia: German occupation of the Channel Islands	en.wikipedia.org/wiki/German_occupation_of_the_Channel_Islands	CC BY-SA text, facts only	medium
+WP_MERS	English Wikipedia: Attack on Mers-el-Kebir	en.wikipedia.org/wiki/Attack_on_Mers-el-K%C3%A9bir	CC BY-SA text, facts only	medium
+WP_DUNERA	English Wikipedia: HMT Dunera	en.wikipedia.org/wiki/HMT_Dunera	CC BY-SA text, facts only	medium
+WP_HUYTON	English Wikipedia: Huyton	en.wikipedia.org/wiki/Huyton	CC BY-SA text, facts only	medium
+WP_BENARES	English Wikipedia: SS City of Benares	en.wikipedia.org/wiki/SS_City_of_Benares	CC BY-SA text, facts only	medium
+WP_COVBLITZ	English Wikipedia: Coventry Blitz	en.wikipedia.org/wiki/Coventry_Blitz	CC BY-SA text, facts only	medium
+WP_BANK	English Wikipedia: Bank tube station	en.wikipedia.org/wiki/Bank_tube_station	CC BY-SA text, facts only	medium
+WP_PATRIA	English Wikipedia: Patria disaster	en.wikipedia.org/wiki/Patria_disaster	CC BY-SA text, facts only	medium
+WP_MAURITIUS	English Wikipedia: History of the Jews in Mauritius; gives 128 dead, and 127 graves	en.wikipedia.org/wiki/History_of_the_Jews_in_Mauritius	CC BY-SA text, facts only	medium
+WP_MANNHEIM	English Wikipedia: Bombing of Mannheim in World War II	en.wikipedia.org/wiki/Bombing_of_Mannheim_in_World_War_II	CC BY-SA text, facts only	medium
+WP_GROG	English Wikipedia: Operation Grog	en.wikipedia.org/wiki/Operation_Grog	CC BY-SA text, facts only	medium
+WP_FARHUD	English Wikipedia: Farhud	en.wikipedia.org/wiki/Farhud	CC BY-SA text, facts only	medium
+WP_MIERS	English Wikipedia: Anthony Miers	en.wikipedia.org/wiki/Anthony_Miers	CC BY-SA text, facts only	medium
+WP_IRAN41	English Wikipedia: Anglo-Soviet invasion of Iran	en.wikipedia.org/wiki/Anglo-Soviet_invasion_of_Iran	CC BY-SA text, facts only	medium
+WP_GREATFAMINE	English Wikipedia: Great Famine (Greece)	en.wikipedia.org/wiki/Great_Famine_(Greece)	CC BY-SA text, facts only	medium
+WP_STRUMA	English Wikipedia: Struma disaster	en.wikipedia.org/wiki/Struma_disaster	CC BY-SA text, facts only	medium
+WP_MALAYA	English Wikipedia: Japanese invasion of Malaya	en.wikipedia.org/wiki/Japanese_invasion_of_Malaya	CC BY-SA text, facts only	medium
+WP_SHADOW	English Wikipedia: British shadow factories	en.wikipedia.org/wiki/British_shadow_factories	CC BY-SA text, facts only	medium
+WP_NYON	English Wikipedia: Nyon Conference	en.wikipedia.org/wiki/Nyon_Conference	CC BY-SA text, facts only	medium
+WP_TREATYPORTS	English Wikipedia: Treaty Ports (Ireland)	en.wikipedia.org/wiki/Treaty_Ports_(Ireland)	CC BY-SA text, facts only	medium
+WP_EGYPT36	English Wikipedia: Anglo-Egyptian treaty of 1936	en.wikipedia.org/wiki/Anglo-Egyptian_treaty_of_1936	CC BY-SA text, facts only	medium
+WP_SUPPLY	English Wikipedia: Ministry of Supply	en.wikipedia.org/wiki/Ministry_of_Supply	CC BY-SA text, facts only	medium
+WP_MOLOTOVTALKS	English Wikipedia: Molotov-Ribbentrop Pact negotiations	en.wikipedia.org/wiki/Molotov%E2%80%93Ribbentrop_Pact_negotiations	CC BY-SA text, facts only	medium
+WP_ANGLOPOLISH	English Wikipedia: Anglo-Polish alliance; also the promises to Romania and Greece	en.wikipedia.org/wiki/Anglo-Polish_alliance	CC BY-SA text, facts only	medium
+WP_ANGLOSOV41	English Wikipedia: Anglo-Soviet Agreement	en.wikipedia.org/wiki/Anglo-Soviet_Agreement	CC BY-SA text, facts only	medium
+WP_WARCAB	English Wikipedia: War cabinet crisis, May 1940	en.wikipedia.org/wiki/War_cabinet_crisis,_May_1940	CC BY-SA text, facts only	medium
+WP_BURMAROAD	English Wikipedia: Burma Road	en.wikipedia.org/wiki/Burma_Road	CC BY-SA text, facts only	medium
+WP_BASES	English Wikipedia: Destroyers-for-bases deal	en.wikipedia.org/wiki/Destroyers-for-bases_deal	CC BY-SA text, facts only	medium
+WP_AUGUSTOFFER	English Wikipedia: August Offer	en.wikipedia.org/wiki/August_Offer	CC BY-SA text, facts only	medium
+WP_BUTT	English Wikipedia: Butt Report	en.wikipedia.org/wiki/Butt_Report	CC BY-SA text, facts only	medium
+WP_FORCEZ	English Wikipedia: Sinking of Prince of Wales and Repulse	en.wikipedia.org/wiki/Sinking_of_Prince_of_Wales_and_Repulse	CC BY-SA text, facts only	medium

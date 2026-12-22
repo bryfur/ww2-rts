@@ -42,6 +42,7 @@ void Battle::add(const std::vector<Bridge>& more) {
 bool Battle::prepare(size_t i, Side by) {
     Bridge& b = bridges[i];
     if (beat || b.state != Bridge::Whole) return false;
+    if (b.by != by) b.spared = false;                           // the other side's wish binds nobody here
     b.state = Bridge::Prepared, b.by = by, b.since = tick;
     return true;
 }

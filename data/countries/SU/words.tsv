@@ -1,0 +1,106 @@
+from	until	key	text
+# How this state speaks. A key holds from the first day to the last, both included; an empty until: to the end. Where two rows are open on the same day, the later one counts. {n}: the number. Keys as in the other countries' words.tsv.
+# Offices are written as they stand in the middle of a sentence. The names are the state's own; that a name says "People's" says nothing about who decided.
+# Sources: WP_OFFICES for persons and for the bodies of June to August 1941; MELT for the People's Commissariat of the Navy (30 December 1937), the tank corps (21 November 1939) and the mechanised corps of 1940 (9 June); SOKOLOV for the industry. From memory and waiting for a second reader: the days of the Defence Committee and the Main Military Council, of the first day of the Supreme Soviet, of the air army, the long-range aviation, the air divisions, the Northern Fleet and the militia, of January 1939, and of Shaposhnikov's and Meretskov's change in August 1940.
+# airfleet: there was no single name. The Special Purpose Air Armies were the large bomber commands until 1940; in war the aircraft of a front belong to its Air Forces (airfleet.front).
+# ==== The state
+1936-01-01		state	Union of Soviet Socialist Republics
+1936-01-01		state.sentence	the Soviet Union
+1936-01-01		state.short	the USSR
+1936-01-01		capital	Moscow
+1936-01-01		ours	Soviet
+1936-01-01		people	the Soviet people
+1936-01-01		person	a Soviet citizen
+1936-01-01		persons	Soviet citizens
+1936-01-01		party	the All-Union Communist Party
+1936-01-01		politburo	the Politburo
+1936-01-01	1941-06-29	government	the Council of People's Commissars
+1941-06-30		government	the State Defence Committee
+1936-01-01		government.seat	the Kremlin
+1936-01-01	1938-01-11	parliament	the Central Executive Committee
+1938-01-12		parliament	the Supreme Soviet
+1936-01-01		foreign	the People's Commissariat for Foreign Affairs
+1936-01-01		warministry	the People's Commissariat of Defence
+1936-01-01		treasury	the People's Commissariat of Finance
+1936-01-01		planning	the State Planning Commission
+1936-01-01	1936-12-07	supply	the People's Commissariat of Heavy Industry
+1936-12-08	1939-01-10	supply	the People's Commissariat of the Defence Industry
+1939-01-11		supply	the People's Commissariats of Armament and of Ammunition
+1936-01-01	1939-01-10	aircraftproduction	the Main Administration of the Aircraft Industry
+1939-01-11		aircraftproduction	the People's Commissariat of the Aircraft Industry
+1936-01-01		police.political	the NKVD
+# ==== The staffs
+1936-01-01	1937-04-26	highcommand.committee	the Council of Labour and Defence
+1937-04-27	1941-06-29	highcommand.committee	the Defence Committee
+1941-06-30		highcommand.committee	the State Defence Committee
+1936-01-01	1938-03-12	highcommand	the Military Council of the People's Commissar of Defence
+1938-03-13	1941-06-22	highcommand	the Main Military Council
+1941-06-23	1941-07-09	highcommand	the Stavka of the Main Command
+1941-07-10	1941-08-07	highcommand	the Stavka of the Supreme Command
+1941-08-08		highcommand	the Stavka of the Supreme High Command
+1936-01-01		staff	the General Staff of the Red Army
+1936-01-01		airstaff	the Administration of the Air Forces
+1936-01-01	1937-12-29	admiralty	the Administration of the Naval Forces
+1937-12-30		admiralty	the People's Commissariat of the Navy
+1936-01-01	1937-12-29	navalstaff	the staff of the Naval Forces
+1937-12-30		navalstaff	the Main Naval Staff
+# ==== What large formations are called. In peace the troops belong to military districts; a front is formed in war and is what others call an army group
+1936-01-01		army	army
+1936-01-01		armygroup	front
+1936-01-01		armygroup.peace	military district
+1936-01-01		corps	rifle corps
+1936-01-01		division	rifle division
+1936-01-01	1938-08-31	corps.armoured	mechanised corps
+1938-09-01	1939-11-20	corps.armoured	tank corps
+1940-06-09		corps.armoured	mechanised corps
+1936-01-01	1940-10-31	airfleet	Special Purpose Air Army
+1940-11-01		airfleet	Long-Range Bomber Aviation
+1936-01-01		airfleet.front	the Air Forces of the front
+1936-01-01	1940-07-31	aircorps	air brigade
+1940-08-01		aircorps	air division
+1936-01-01	1938-06-30	airunit	squadron
+1938-07-01		airunit	air regiment
+1936-01-01		fleet.baltic	the Baltic Fleet
+1936-01-01		fleet.blacksea	the Black Sea Fleet
+1936-01-01	1937-05-10	fleet.north	the Northern Flotilla
+1937-05-11		fleet.north	the Northern Fleet
+1936-01-01		fleet.pacific	the Pacific Fleet
+1936-01-01		army.name	the Red Army
+1936-01-01		navy.name	the Red Fleet
+1936-01-01		airforce.name	the Air Forces of the Red Army
+1936-01-01		soldier	Red Army man
+1936-01-01		officer	commander
+1936-01-01		conscript	conscript
+1936-01-01		reservists	the reservists
+1936-01-01	1939-08-31	reservists.territorial	the territorial divisions
+1941-07-02		homeguard	the People's Militia
+1936-01-01		tank	tank
+# ==== Money. A sum is written with the word behind it: 250 roubles, 14,800 million roubles. One rouble has 100 kopecks. Abroad the rouble buys nothing: there the state pays in gold, dollars, pounds or goods
+1936-01-01		currency	rouble
+1936-01-01		currency.plural	roubles
+1936-01-01		currency.sum	{n} roubles
+1936-01-01		currency.million	{n} million roubles
+1936-01-01		currency.foreign	gold
+# ==== Persons, for headings and signatures. Power lies with Stalin as secretary of the Party from the first day; from 6 May 1941 he holds the state office as well
+1936-01-01		leader.title	the General Secretary of the Party
+1936-01-01		leader	Joseph Stalin
+1936-01-01		head.government.title	the Chairman of the Council of People's Commissars
+1936-01-01	1941-05-05	head.government	Vyacheslav Molotov
+1941-05-06		head.government	Joseph Stalin
+1936-01-01	1938-01-16	head.state.title	the Chairman of the Central Executive Committee
+1938-01-17		head.state.title	the Chairman of the Presidium of the Supreme Soviet
+1936-01-01		head.state	Mikhail Kalinin
+1936-01-01	1939-05-03	minister.foreign	Maxim Litvinov
+1939-05-03		minister.foreign	Vyacheslav Molotov
+1936-01-01	1940-05-07	minister.war	Kliment Voroshilov
+1940-05-07	1941-07-19	minister.war	Semyon Timoshenko
+1941-07-19		minister.war	Joseph Stalin
+1939-04-28		minister.navy	Nikolai Kuznetsov
+1936-01-01	1937-05-10	chief.staff	Alexander Yegorov
+1937-05-10	1940-08-15	chief.staff	Boris Shaposhnikov
+1940-08-16	1941-01-13	chief.staff	Kirill Meretskov
+1941-01-14	1941-07-29	chief.staff	Georgy Zhukov
+1941-07-29		chief.staff	Boris Shaposhnikov
+1936-01-01	1936-09-26	chief.politicalpolice	Genrikh Yagoda
+1936-09-26	1938-11-25	chief.politicalpolice	Nikolai Yezhov
+1938-11-25		chief.politicalpolice	Lavrentiy Beria

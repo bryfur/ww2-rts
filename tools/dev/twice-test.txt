@@ -1,6 +1,7 @@
 # From one start to the other and back, twice, with the clock running in between: what works on threads has to let go of the war before. ww2 --front --play with WW2_SAVES naming an empty folder.
 wait 1
 click @menu:Before_the_war
+click @choose:begin
 wait 1
 meet @read:away
 click @read:away
@@ -14,6 +15,7 @@ wait 0.2
 click @menu:Begin_anew
 wait 0.2
 click @menu:New_war
+click @choose:begin
 wait 0.5
 click @decide:yes
 wait 0.2
@@ -24,6 +26,7 @@ wait 0.1
 click @menu:Begin_anew
 wait 0.1
 click @menu:Before_the_war
+click @choose:begin
 wait 0.1
 meet @read:away
 click @read:away
@@ -39,6 +42,7 @@ wait 0.2
 click @menu:Begin_anew
 wait 0.2
 click @menu:New_war
+click @choose:begin
 wait 0.5
 click @decide:yes
 wait 0.3

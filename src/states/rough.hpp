@@ -125,7 +125,7 @@ struct Rough {
             break;
         default: break;
         }
-        if (a.what == What::Settle && a.about >= 0 && states.crisis(a.question).fought && data->questions[size_t(a.question)].limited == 1) view.side[a.by].foes &= ~(Bits(1) << a.about), view.side[a.about].foes &= ~(Bits(1) << a.by);
+        if (a.what == What::Settle && a.about >= 0 && states.crisis(a.question).fought && (states.crisis(a.question).stage == States::Settled || data->questions[size_t(a.question)].limited == 1)) view.side[a.by].foes &= ~(Bits(1) << a.about), view.side[a.about].foes &= ~(Bits(1) << a.by);
     }
 };
 }  // namespace states

@@ -518,7 +518,7 @@ void Fire::end(app::View& v, const std::vector<Figures::Mark>& marks) {
     sprites_ = v.gpu.alloc<Sprite>(list_.size() + marks.size());
     size_t at = 0;
     for (const Figures::Mark& k : marks) {
-        const Sprite s{{k.x, k.y, k.z + 0.15f}, k.size * 0.85f, {0, 0, 0}, 0, k.light < 0 ? rgba(0.10f, 0.09f, 0.07f, -k.light) : k.nation == German ? rgba(0.80f, 0.84f, 0.86f, k.light) : k.nation == Polish ? rgba(0.92f, 0.80f, 0.70f, k.light) : rgba(0.90f, 0.72f, 0.66f, k.light), Ground, 0, 0};
+        const Sprite s{{k.x, k.y, k.z + 0.15f}, k.size * 0.85f, {0, 0, 0}, 0, rgba(0.10f, 0.09f, 0.07f, -k.light), Ground, 0, 0};
         sprites_.map[at++] = s;
     }
     for (size_t i = 0; i < order_.size(); ++i) sprites_.map[at++] = list_[order_[i].second];

@@ -27,11 +27,11 @@ Chart::Yard Chart::yard(double townX, double townY, int place) {
     // How little a yard of some 260 by 200 metres suits a place: houses, woods, water and roads in it, and the slope of it.
     auto cost = [&](double x, double y, double turn, double enough) {
         const double c = std::cos(turn), s = std::sin(turn), z = height(x, y);
-        double sum = cover(x, y) == sim::Open && !road(x, y) ? 0 : 250;
+        double sum = cover(x, y) == sim::Open && !road(x, y) && !barred(x, y) ? 0 : 250;
         for (int i = -4; i <= 4 && sum < enough; ++i) for (int j = -4; j <= 4; ++j) {
             const double px = x + c * i * 38 - s * j * 32, py = y + s * i * 38 + c * j * 32;
             const auto k = cover(px, py);
-            sum += (k == sim::Open ? 0 : k == sim::Water ? 40 : 8) + (road(px, py) ? 30 : 0) + std::fabs(height(px, py) - z) * 0.6;
+            sum += (k == sim::Open ? 0 : k == sim::Water ? 40 : 8) + (road(px, py) || barred(px, py) ? 30 : 0) + std::fabs(height(px, py) - z) * 0.6;
         }
         return sum;
     };

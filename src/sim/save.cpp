@@ -72,6 +72,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
             a.list(o.tasks, [&](std::pair<int, Task>& t) { a.number(t.first), task(t.second); });
         });
         if (a.version >= 2) all(h.plays, h.failed);
+        if (a.version >= 3) a.number(h.rest);
         if (!studies) return;
         // What the staff is in the middle of: whole battles, on the same ground.
         all(h.study.option, h.study.until);

@@ -198,6 +198,10 @@ scrape	*	Scrape_1
 foxhole	*	Foxhole_1
 gun nest	*	Nest_1
 gun pit	*	GunPit_1
+75 mm mountain	Slovakia	Mountain75Slovak
+100 mm howitzer	Slovakia	Howitzer100Slovak
+100 mm howitzer	Germany	Howitzer100German
+81 mm mortar	Slovakia	MortarSlovak
 60 mm mortar	Romania	Mortar60Romanian
 60 mm mortar	*	Mortar60
 37 mm Skoda	Yugoslavia	Skoda37Yugoslav

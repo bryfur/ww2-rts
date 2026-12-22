@@ -291,6 +291,6 @@ def wz36():
     return g.build()
 
 
-ALL = dict(leig18=leig18, sig33=sig33, mg34=mg34, ckm30=ckm30, maxim=maxim, grw34=grw34, brandt=brandt, legrw36=legrw36, brandt60=brandt60, brandt60ro=lambda: brandt60('Mortar60Romanian', mats.ROMANIAN), wz36=wz36)
+ALL = dict(leig18=leig18, sig33=sig33, mg34=mg34, ckm30=ckm30, maxim=maxim, grw34=grw34, brandt=brandt, brandtsk=lambda: tube_mortar('MortarSlovak', mats.CZECH[0], 1.165), legrw36=legrw36, brandt60=brandt60, brandt60ro=lambda: brandt60('Mortar60Romanian', mats.ROMANIAN), wz36=wz36)
 if __name__ == '__main__':
     for f in [a for a in sys.argv if a in ALL] or ALL: check.run(ALL[f])

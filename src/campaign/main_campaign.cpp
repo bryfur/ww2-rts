@@ -1,4 +1,5 @@
 // Runs the war in Europe from 1 September 1939 by itself and compares it with history.
+//   campaign --why DAY [--seed S]                    what every staff weighed and every division does at noon of that day of September
 //   campaign --mokra                                the battle of Mokra as a sector of the war, and what follows from it
 //   campaign --sectors N [--hours H] [--days D]     N sectors as company battles, against the theatre's own rules
 //   campaign [--runs N] [--seed S] [--days D] [--log] [--units] [--watch NAME] [--map PREFIX] [--save FILE] [--load FILE] [--data DIR] [--oob DIR] [--threads T]
@@ -170,7 +171,7 @@ int main(int argc, char** argv) {
     int runs = 50, days = 63, threads = 5;
     uint64_t seed = 1;
     bool log = false, list = false;
-    int sectors = 0, hours = 12;
+    int sectors = 0, hours = 12, why = 0;
     bool mokra = false;
     std::string eye;
     for (int i = 1; i < argc; ++i) {
@@ -184,6 +185,7 @@ int main(int argc, char** argv) {
         else if (a == "--threads") threads = std::max(1, atoi(value()));
         else if (a == "--log") log = true;
         else if (a == "--units") list = true;
+        else if (a == "--why") why = atoi(value()), log = true;
         else if (a == "--mokra") mokra = true;
         else if (a == "--sectors") sectors = std::max(1, atoi(value()));
         else if (a == "--hours") hours = std::max(1, atoi(value()));
@@ -234,6 +236,26 @@ int main(int argc, char** argv) {
                 map::unproject(ground->mapX(u.cell), ground->mapY(u.cell), lon, lat);
                 if (u.target >= 0) map::unproject(ground->mapX(u.target), ground->mapY(u.target), tx, ty);
                 printf("%2d %-34s %.1f %.1f  to %.1f %.1f  men %5d tanks %3d+%3d coh %4d sup %4d fat %4d dug %4d state %d mission %d wait %d assault %d near %d cut %d flow %d\n", c.hour / 24 + 1, u.name.c_str(), lon, lat, tx, ty, u.men, u.tanks, u.broken, u.cohesion, u.supply, u.fatigue, u.dug, int(u.state), int(u.mission), u.wait, u.assault >= 0, c.hostileNear(u.cell, u.nation), u.cut, c.flow[size_t(u.cell)]);
+            }
+            if (draw && why && c.hour == why * 24 - 12) {               // what the staffs know and want, at noon of one day
+                static const char* mi[] = {"stand", "hold", "attack", "reserve", "withdraw", "refuge"};
+                printf("---- %s, noon: headquarters\n", dateOf(c.hour / 24).c_str());
+                for (size_t h = 0; h < c.hqs.size(); ++h) {
+                    const Hq& q = c.hqs[h];
+                    if (!c.war(q.nation) || q.cell < 0 || q.options.empty()) continue;
+                    printf("%s, %s: at %s; %s for %d hours\n", c.nations[q.nation].name.c_str(), q.name.c_str(), c.place(q.cell).c_str(), q.objective >= 0 ? c.place(q.objective).c_str() : "no objective", c.hour - q.hold);
+                    for (auto& o : q.options) printf("    %4d %s%s, chance %d %%, %d days\n", o.score, o.name.c_str(), o.plan == q.plan ? " *" : "", o.chance, o.days);
+                }
+                puts("---- divisions");
+                for (size_t i = 0; i < c.units.size(); ++i) {
+                    const Unit& u = c.units[i];
+                    if (!c.war(u.nation) || !u.inField() || (u.nation != places.germany && u.nation != places.poland) || ground->mapX(u.cell) < -900e3 + 0) continue;
+                    double lon, lat;
+                    map::unproject(ground->mapX(u.cell), ground->mapY(u.cell), lon, lat);
+                    const Progress p = c.progress(int(i));
+                    printf("%-3s %-34s %-22s %.1f %.1f  %s to %s, %s %s, %d h; coh %d sup %d fat %d cut %d near %d here %zu\n", u.nation == places.germany ? "GER" : "POL", u.name.c_str(), u.hq >= 0 ? c.hqs[size_t(u.hq)].name.c_str() : "", lon, lat,
+                        mi[int(u.mission)], c.place(u.target).c_str(), words(p.doing), words(p.reason), p.hours, u.cohesion, u.supply, u.fatigue, u.cut, c.hostileNear(u.cell, u.nation), c.at(u.cell).size());
+                }
             }
             c.step();
             watch(c, places, m);

@@ -27,7 +27,8 @@ Moment momentOf(const app::View& v, const app::Game& g);
 // Troops on a piece of ground: a battle, or a division somewhere else. Each has a field of its own, and all are drawn alike.
 struct Stage {
     virtual ~Stage() = default;
-    int key = -1;                               // -1: the open battle; else whatever the game calls it
+    int key = -1;                               // whatever the game calls it
+    bool open = false;                          // the battle on the table: the one the player leads and hears
     std::shared_ptr<const sim::Battle> before, now;     // a minute apart
     float f = 1;                                // how much of it has been shown
     double ox = 0, oy = 0;                      // the ground's corner on the map

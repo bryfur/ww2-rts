@@ -45,7 +45,7 @@ void Counters::gather(app::View& v, const app::Game& g, const Stage& stage) {
     const Field& field = stage.field;
     const Moment& m = stage.m;
     const sim::Battle &a = *stage.before, &b = *stage.now;
-    const bool open = stage.key < 0;                            // only there can the player choose companies
+    const bool open = stage.open;                            // only there can the player choose companies
     std::vector<uint8_t>& merged_ = merged[stage.key];
     merged_.resize(b.battalions.size(), 0);
     const int64_t of = int64_t(stage.key + 1) << 32;
@@ -211,7 +211,7 @@ void Counters::draw(app::View& v, app::Game& g, const std::vector<std::unique_pt
         chits.push_back(c);
         if (k.alpha > 0.4f) for (int i : n.companies) {
             const app::Game::Mark mark{i, c.x - n.w / 2, c.y - n.h / 2, c.x + n.w / 2, c.y + n.h / 2};
-            if (n.stage->key < 0) g.marks.push_back(mark);
+            if (n.stage->open) g.marks.push_back(mark);
             else others.push_back({n.stage->key, mark});
         }
     }

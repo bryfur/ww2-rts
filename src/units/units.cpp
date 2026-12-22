@@ -13,7 +13,7 @@ public:
     void init(View& v, Game& g) override {
         figures_.init(v), fire_.init(v), counters_.init(v);
         // The open battle tells of every minute; the others are looked at when somebody looks.
-        g.onMinute.push_back([this](const sim::Battle& a, const sim::Battle& b) { if (!stages_.empty() && stages_[0]->key < 0) stages_[0]->field.minute(a, b); });
+        g.onMinute.push_back([this](const sim::Battle& a, const sim::Battle& b) { if (!stages_.empty() && stages_[0]->open) stages_[0]->field.minute(a, b); });
     }
     void update(View& v, Game& g) override {
         gather(v, g);
@@ -38,7 +38,7 @@ public:
         mist(v);
         // What is heard is the open battle's fire.
         g.drawn.clear();
-        if (!stages_.empty() && stages_[0]->key < 0) {
+        if (!stages_.empty() && stages_[0]->open) {
             const units::Stage& s = *stages_[0];
             g.drawn = s.drawn, g.raids = s.field.raids;
             if (!s.field.volleys.empty() && (news_ || g.shotsTick != s.now->tick)) {
@@ -67,7 +67,7 @@ private:
         if (!g.now()) { stages_.clear(); return; }
         if (stages_.empty() || of_ != g.battles) stages_.clear(), stages_.push_back(std::make_unique<Ground>()), of_ = g.battles;
         units::Stage& s = *stages_[0];
-        s.before = {std::shared_ptr<void>(), g.before()}, s.now = {std::shared_ptr<void>(), g.now()}, s.f = g.between(), s.ox = g.scene.x, s.oy = g.scene.y;
+        s.open = true, s.before = {std::shared_ptr<void>(), g.before()}, s.now = {std::shared_ptr<void>(), g.now()}, s.f = g.between(), s.ox = g.scene.x, s.oy = g.scene.y;
     }
 
     // Morning mist, as thick as the battle says one can see; it lies on the lower part of the ground. The land draws it.
@@ -117,7 +117,7 @@ private:
         if (s.field.volleys.empty() || v.camera.dist > units::kFigureReach) return;
         const units::Volley& a = s.field.volleys.back();
         for (size_t i = 0; i < s.field.tracks.size(); ++i)
-            if (!a.placed[i] && a.first[i] != a.first[i + 1] && std::hypot(s.drawn[i].x - s.m.ex, s.drawn[i].y - s.m.ey) < units::kFigureReach) s.field.place(*s.now, int(i)), news_ |= s.key < 0;
+            if (!a.placed[i] && a.first[i] != a.first[i + 1] && std::hypot(s.drawn[i].x - s.m.ex, s.drawn[i].y - s.m.ey) < units::kFigureReach) s.field.place(*s.now, int(i)), news_ |= s.open;
     }
 
     std::vector<std::unique_ptr<units::Stage>> stages_;         // the open battle first

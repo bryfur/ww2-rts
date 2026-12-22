@@ -83,7 +83,7 @@ struct Track {
     float late = 0;                             // of somebody who sets out in the middle of a minute: when
     uint32_t seed = 0;                          // what makes its men differ: from its name, so that it is the same company in any battle
     int cached = -1, tiles = -1;                // the minute the bodies are for, and how much of the land was known
-    struct Kept { float ax = 1e9f, ay = 0, dir = 0, x = 0, y = 0; };
+    struct Kept { float ax = 1e9f, ay = 0, dir = 0, x = 0, y = 0; uint8_t by = 0; };
     std::vector<Kept> kept[3];                  // places found for each item in the last minutes, so as not to look again
     // Has this item gone for good, f of the way through the minute?
     bool left(size_t item, float f) const {
@@ -190,8 +190,12 @@ private:
     void shoot(const sim::Battle& before, const sim::Battle& now);
     void layout(Track& t, const Stance& s, uint32_t seed, int memory);
     static float room(const Item& it, const Stance& s, Travel travel);
-    struct Place { float x, y, ox, oy, h; bool hide; float arc = 0, left = 0, hx = 0, hy = 0; };
+public:
+    struct Place { float x, y, ox, oy, h; bool hide; float arc = 0, left = 0, hx = 0, hy = 0; uint8_t by = 0; };      // by: what shelters him, Land::Shelter
+    const std::vector<Place>& places() const { return places_; }        // of the company laid out last, at the end of its minute
+private:
     std::vector<Place> places_, p0_, p1_;
+    std::vector<std::pair<float, float>> taken_;
     size_t check_ = 0;
     uint32_t serial_ = 0;
 };

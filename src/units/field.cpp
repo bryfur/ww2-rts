@@ -327,16 +327,26 @@ template <class P> static Spot onRoad(const Stance& s, const P& p, float size, f
 
 void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
     const Cast& c = *t.cast;
-    places_.resize(c.items.size());
+    places_.assign(c.items.size(), {}), taken_.clear();
     const bool known = land.tiles() > 0 && land.has(s.mx, s.my), sheltered = s.form == Line && !s.moving && (s.alert || s.dug > 100) && c.travel != Travel::Own && c.travel != Travel::Rail;
     if (known) for (auto& k : t.kept) k.resize(c.items.size());
     // Out of the trees and the water, and to the edge of a wood if there is one near. The same question gets the same answer.
     auto stand = [&](size_t i, float& x, float& y, float dir, bool hide, bool wade) {
         const float ax = x, ay = y, key = hide ? dir : -99;
-        for (auto& m : t.kept) if (m[i].ax == ax && m[i].ay == ay && m[i].dir == key) { x = m[i].x, y = m[i].y; return; }
-        if (hide) land.edge(x, y, dir);
+        uint8_t& by = places_[i].by;
+        for (auto& m : t.kept) if (m[i].ax == ax && m[i].ay == ay && m[i].dir == key) { x = m[i].x, y = m[i].y, by = m[i].by; if (by) taken_.push_back({x, y}); return; }
+        // Under fire, or waiting for it, men look for what there is: the edge of a wood, a house, a wall, the ditch of a road.
+        if (hide && !land.edge(x, y, dir)) {
+            by = land.shelter(x, y, dir, man(c.items[i].model) ? 20.0f : 0.0f, taken_);
+            Spot on;
+            float half, along;
+            if (!by && man(c.items[i].model) && roads && roads->near({x, y}, 16, on, &half, &along) && std::fabs(std::sin(along - dir)) > 0.6f) {
+                const float side = std::sin(along - dir) > 0 ? 1.0f : -1.0f;       // the ditch on this side of the road
+                x = on.x - std::sin(along) * side * (half + 1.1f), y = on.y + std::cos(along) * side * (half + 1.1f), by = Land::Ditch;
+            }
+        }
         land.settle(x, y, room(c.items[i], s, c.travel) + (s.moving || man(c.items[i].model) ? 0 : 0.6f), wade);
-        t.kept[size_t(memory)][i] = {ax, ay, key, x, y};
+        t.kept[size_t(memory)][i] = {ax, ay, key, x, y, by};
     };
     const float cd = std::cos(s.dir), sd = std::sin(s.dir);
     for (size_t i = 0; i < c.items.size(); ++i) {
@@ -481,6 +491,8 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
             const uint8_t seat = it.seat != kClips ? it.seat : uint8_t(cycle ? Drive : Stand);
             auto rests = [&](const Stance& s) { return s.form != Column ? uint8_t(posture(it, s, h)) : s.off > 0 && it.seat == kClips && !cycle ? uint8_t(chance(hashOf(h, 8)) < 0.7f ? SitDown : Stand) : seat; };
             o.clip0 = rests(a), o.clip1 = rests(b);
+            auto behind = [&](const Stance& s, uint8_t by, uint8_t& clip) { if (by && it.role != Item::Crew && s.suppression <= 640) clip = by == Land::Ditch ? Prone : by == Land::Wall || chance(hashOf(h, 9)) < 0.6f ? Kneel : Stand; };
+            behind(a, p.by, o.clip0), behind(b, q.by, o.clip1);
             if (riding && it.role != Item::Prisoner && it.role != Item::Guard && it.role != Item::Crewman && (it.seat != kClips || cycle)) o.clipMove = seat;
             else o.clipMove = it.role == Item::Prisoner ? Captive : it.role == Item::Guard ? Advance : riding && it.role != Item::Crewman ? March : b.fleeing || (b.assault && b.suppression > 60) || far > 100 ? Run : b.assault || b.alert ? Advance : March;
             if (o.timing == Body::Bounds && it.role != Item::Crew) o.clip0 = o.clip1 = uint8_t(b.suppression > 640 ? Hug : chance(h) < 0.6f ? Prone : Kneel);       // who is not running lies down and fires

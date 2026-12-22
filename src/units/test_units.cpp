@@ -307,6 +307,9 @@ int main() {
     scenario::mokra(world, w, scene, {});
     units::Field f;
     f.land.ox = scene.x, f.land.oy = scene.y;
+    auto roads = std::make_shared<units::Roads>();
+    roads->read(world, scene.x, scene.y, float(w.ground.w * w.ground.cell), float(w.ground.h * w.ground.cell)), f.roads = roads;
+    size_t hidden[4] = {}, wrongly = 0;
     f.sync(w, w, false);
     size_t places = 0, stuck = 0, wet = 0, passes = 0, brushed = 0, jumps = 0, moved = 0, edges = 0;
     std::vector<std::vector<std::pair<float, float>>> ends(w.companies.size());
@@ -321,6 +324,13 @@ int main() {
             if (w.companies[i].gone() || f.tracks[i].cast->travel == units::Travel::Rail) { ends[i].clear(); continue; }
             const units::Track& t = f.tracks[i];
             const auto& bodies = f.bodies(int(i));
+            for (size_t k = 0; k < bodies.size() && minute % 20 == 0; ++k) if (const auto& p = f.places()[k]; p.by) {       // what he hides behind is between him and the enemy
+                const float c = std::cos(t.s[2].dir), s = std::sin(t.s[2].dir);
+                ++hidden[p.by];
+                units::Spot on;
+                if (p.by == units::Land::Ditch) wrongly += !roads->near({p.x, p.y}, 20, on) || (on.x - p.x) * c + (on.y - p.y) * s < 0.3f;
+                else { bool any = false; for (float a = 0.4f; a < 26; a += 0.3f) for (float b : {-0.8f, 0.0f, 0.8f}) any |= f.land.clearance(p.x + c * a - s * b, p.y + s * a + c * b, 0.3f) < 0.05f; wrongly += !any; }
+            }
             std::vector<std::pair<float, float>> now(bodies.size());
             for (size_t k = 0; k < bodies.size(); ++k) {
                 const auto& it = t.cast->items[k];
@@ -341,6 +351,8 @@ int main() {
         }
     }
     printf("%zu places among %d tiles: %zu in a trunk or a wall, %zu in water; %zu moves, %.2f %% of the way too close; %zu men at a wood's edge\n", places, f.land.tiles(), stuck, wet, moved, 100.0 * double(brushed) / double(passes), edges);
+    printf("in cover: %zu behind houses, %zu behind walls, %zu in ditches\n", hidden[1], hidden[2], hidden[3]);
+    if (!hidden[1] || !hidden[3] || wrongly * 20 > hidden[1] + hidden[2] + hidden[3]) fail(std::to_string(wrongly) + " take cover on the wrong side");
     if (jumps) fail(std::to_string(jumps) + " figures jump among the trees");
     if (stuck * 1000 > places) fail("too many stand in trees or houses");
     if (wet * 1000 > places) fail("too many stand in water");
@@ -349,7 +361,6 @@ int main() {
     // Columns keep to the roads: every figure of one, all along its bends, and none jumps from one minute to the next. They
     // stay near where the battle has them, cross water on bridges, and make room when they halt.
     {
-        auto roads = std::make_shared<units::Roads>();
         sim::Battle r;
         scenario::mokra(world, r, scene, {});
         auto clock = std::chrono::steady_clock::now();

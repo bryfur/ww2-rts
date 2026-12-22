@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>WW2 (working title)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #26241f; overflow: hidden; font: 16px/1.5 Georgia, serif; color: #d9cfb4; }
+  #canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+  #word { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2em; background: #26241f; white-space: pre-line; }
+  #word.gone { display: none; }
+</style>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="word">Loading</div>
+<script>
+'use strict';
+const word = document.getElementById('word'), canvas = document.getElementById('canvas');
+let stopped = false, playing = false;
+window.ww2Said = [];                    // the game's first words, for whoever tests this page
+const note = t => { if (ww2Said.length < 300) ww2Said.push(t); };
+const tell = t => { word.textContent = t; word.classList.toggle('gone', !t); };
+const stop = t => { stopped = true; tell(t); };
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+// The game hears keys and the wheel in its worker, too late to keep the browser from acting on them as well; so that is done here. The
+// browser keeps what is needed to leave, to reload and to look inside: F5, F12, and with Ctrl R, T, N, W, L, J, U, C, V and what goes with Shift.
+const browsers = e => ['F5', 'F12'].includes(e.key) || e.altKey || e.metaKey || (e.ctrlKey && (e.shiftKey || 'rtnwljucv'.includes(e.key.toLowerCase())));
+addEventListener('keydown', e => {
+    if (stopped || !playing || browsers(e)) return;
+    e.preventDefault();
+    if (e.key == 'F11' && !e.repeat) document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
+}, { capture: true });
+addEventListener('wheel', e => e.preventDefault(), { passive: false, capture: true });
+canvas.addEventListener('mousedown', e => { if (e.button == 1) e.preventDefault(); canvas.focus(); });
+// ?arguments for the game, separated by spaces: index.html?--no-battle%20--samples%201
+const given = decodeURIComponent(location.search.slice(1)).split(' ').filter(a => a);
+
+// Small files come before the game starts and lie in memory; the terrain and the roads are read by pieces (src/web/source.cpp).
+async function files(FS) {
+    const list = await (await fetch('files.json')).json();
+    const all = list.reduce((n, f) => n + f.size, 0);
+    let done = 0, next = 0;
+    const one = async () => {
+        while (next < list.length) {
+            const f = list[next++], r = await fetch(f.path.split('/').map(encodeURIComponent).join('/'));
+            if (!r.ok) throw new Error(f.path + ': ' + r.status);
+            const b = new Uint8Array(await r.arrayBuffer());
+            FS.mkdirTree('/' + f.path.split('/').slice(0, -1).join('/'));
+            FS.writeFile('/' + f.path, b);
+            done += b.length;
+            if (!stopped) tell('Loading the map of Europe\n' + Math.round(done / all * 100) + ' %');
+        }
+    };
+    await Promise.all([one(), one(), one(), one()]);
+}
+var Module = {
+    canvas,
+    arguments: ['--data', '/map', ...given],
+    print: t => { console.log(t); note(t); if (/^WebGPU:/.test(t)) tell('Reading the war'); if (/^playing/.test(t)) playing = true, tell(''), canvas.focus(); if (t == 'over') stop('The war rests.\nReload the page to go back to it.'); },
+    printErr: t => { console.error(t); note(t); if (/^ww2: /.test(t)) stop(t.slice(5).split('\n')[0].split('Error:')[0]); },
+    ww2Lost: f => stop('The connection to the server is lost.\n' + f),
+    onAbort: w => stop('The game has stopped: ' + w),
+    preRun: [m => {
+        const FS = Module.FS;
+        FS.mkdir('/saves');
+        FS.mount(Module.IDBFS, { autoPersist: true }, '/saves');        // saved wars stay in this browser
+        Module.ENV.WW2_SAVES = '/saves';
+        Module.addRunDependency('files');
+        FS.syncfs(true, () => files(FS).then(() => Module.removeRunDependency('files'), e => stop('A file could not be loaded.\n' + e.message)));
+    }],
+};
+// Say it before 30 MB are loaded, and in words a player can use.
+async function lacks() {
+    const other = '\nA current Chrome or Edge on a computer with a graphics card of the last ten years can.';
+    if (!navigator.gpu) return 'This browser cannot draw the game: it has no WebGPU, or has it switched off.' + other;
+    const a = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }).catch(() => null);
+    if (!a) return 'This browser finds no graphics card it can use for WebGPU.' + other;
+    for (const f of ['float32-filterable', 'rg11b10ufloat-renderable']) if (!a.features.has(f)) return 'This graphics card, or its driver, cannot draw the game: it lacks ' + f + '.' + other;
+    if (!self.OffscreenCanvas) return 'This browser cannot run the game beside its page.' + other;
+}
+if (!self.crossOriginIsolated) stop('The server must send the headers\nCross-Origin-Opener-Policy: same-origin\nCross-Origin-Embedder-Policy: require-corp');
+else lacks().then(why => { if (why) { note('ww2: ' + why); stop(why); return; } const s = document.createElement('script'); s.src = 'ww2.js'; document.body.append(s); });
+</script>
+</html>

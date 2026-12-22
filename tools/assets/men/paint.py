@@ -555,6 +555,11 @@ def _(ch):                                      # a greatcoat with two rows of b
     return upper(ch, 105, None, 'two rows', 4, BRONZE, 0.8).finish(0.9, 0.07)
 
 
+@chart('capote_upper', 1024, 512)
+def _(ch):                                      # the French greatcoat of 1938, with one row
+    return upper(ch, 112, None, 'row', 5, BRONZE, 0.8).finish(0.9, 0.07)
+
+
 @chart('coat_skirt', 1024, 512)
 def _(ch):                                      # and its long skirt, slit behind
     return lower(ch, 106, 0.34, (0.180, 0.80, 0.93, 0.0), colour=BRONZE, fall=1.4, slit=True).finish(0.9, 0.07)

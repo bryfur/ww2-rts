@@ -2,7 +2,7 @@
 
 length 3.17, width 1.40, height 1.30; two Fiat 38 of 8 mm in one mount on the left, the driver on the right       en.wikipedia
 no drawing was at hand: the shape is taken from one photograph of a tank in a museum (en.wikipedia), scaled by these three measures;
-+-6 cm, the stern (engine cover, radiator, silencers) and the places of the wheels are a guess from memory
++-6 cm; the stern after a photograph of the L 3/33 at Bovington (landmarkscout.com); places of the wheels a guess
 paint: grey-green, plain; the tone is ours
 """
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -53,21 +53,23 @@ def hull(M):
         with m.at((.13, -.22, 0)): m.cyl(.035, 0, .05, 8)
         with m.at((.13, .20, 0)): m.cyl(.035, 0, .05, 8)
     m.mark('roof')
-    # the engine behind: a sloping cover with louvres, the radiator across the stern, a silencer on either side
-    with m.core(2): m.hexa([(-1.40, -.42, .80), (-.84, -.42, .86), (-.84, .42, .86), (-1.40, .42, .80)], [(-1.34, -.38, .96), (-.80, -.38, 1.09), (-.80, .38, 1.09), (-1.34, .38, .96)], False)
-    with m.frame((-1.07, 0, 1.026), (-1, 0, -.24), (-.24, 0, 1)):
-        for s in (1, -1):
-            m.box(-.22, .22, *sorted((s * .03, s * .33)), 0, .018, False, .008)
-            with m.at((0, 0, .018)): m.grille(-.18, .18, *sorted((s * .06, s * .30)), 7, 0, .016)
-        m.handle(0, 0, .12, .04, 90)
-    with m.at((-1.38, 0, .90)): m.cyl(.045, .0, .10, 8)
+    # the engine behind in a narrow box of its own, its fan drum standing out of the stern, a silencer on either side
+    with m.core(2): m.hexa([(-1.40, -.42, .80), (-.84, -.42, .80), (-.84, .42, .80), (-1.40, .42, .80)], [(-1.39, -.41, 1.00), (-.78, -.41, 1.085), (-.78, .41, 1.085), (-1.39, .41, 1.00)], False)
+    with m.frame((-1.08, 0, 1.043), (-1, 0, -.14), (-.14, 0, 1)):
+        m.box(-.26, -.04, -.36, .36, 0, .02, False, .008)
+        with m.at((0, 0, .02)): m.grille(-.24, -.06, -.33, .33, 6, 0, .018)
+        for s in (1, -1): m.panel(.0, .28, *sorted((s * .02, s * .38)), .016); m.handle(.16, s * .2); m.hinge(-.01, s * .1, .08, .012, 90); m.hinge(-.01, s * .3, .08, .012, 90)
+        with m.at((.20, 0, .016)): m.cyl(.045, 0, .05, 8)
+    with m.at((0, 0, .665)):
+        with m.core(2): m.lathe([(.29, -1.42), (.29, -1.45), (.255, -1.46), (.245, -1.53), (.19, -1.575), (.07, -1.59), (0, -1.59)][::-1], 16, 'x', caps=False)
+        with m.drawn():
+            for k in range(12): a = TAU * k / 12; m.poly([(-1.462, .272 * math.cos(a) + .012 * math.cos(q), .272 * math.sin(a) + .012 * math.sin(q)) for q in (TAU * u / 5 for u in range(5))][::-1])
+        with m.of('steel'), m.fine(): m.tube([(-1.58, 0, 0), (-1.66, 0, 0), (-1.68, 0, .07)], .028, 5)
     for s in (1, -1):
-        with m.at((0, s * .58, .90)), m.of('rust'): m.lathe([(.04, -1.42), (.07, -1.39), (.07, -.98), (.04, -.95), (.035, -.88), (0, -.88)], 9, 'x')
-        pipe(m, [(-1.40, s * .58, .90), (-1.52, s * .58, .88)], .03, 6)
-        for x in (-1.30, -1.06): m.box(x - .015, x + .015, *sorted((s * .44, s * .60)), .80, .845)
-    tarp(m, -1.36, .0, .62, .06, 'y', z=.93)
-    with m.frame((-1.445, 0, .60), (0, -1, 0), (-1, 0, 0)): hook(m, .9)
-    rope(m, [(-1.45, .36, .70), (-1.47, .15, .64), (-1.47, -.15, .64), (-1.45, -.36, .70)], .011)
+        with m.at((0, s * .53, .93)), m.of('rust'): m.lathe([(.05, -1.52), (.05, -1.44), (.08, -1.42), (.08, -1.02), (.05, -1.0), (.035, -.93), (0, -.93)], 9, 'x')
+        with m.of('dark'), m.fine(): m.poly([(-1.522, s * .53 + p, .93 + q) for p, q in circle(.042, 7)], flip=True)
+        for x in (-1.36, -1.10): m.box(x - .015, x + .015, *sorted((s * .40, s * .56)), .84, .87)
+    tarp(m, -.93, 0, .66, .055, 'y', z=1.075)
     m.mark('stern')
     with m.both(): fender(m, [(1.58, .70), (1.52, .765), (1.38, .80), (1.10, .80), (.60, .765), (.20, .745)], .475, .695, lip=.03)
     with m.at((.75, -.585, .775), ry=-3): m.shovel(-.42, 0, .9)
@@ -94,7 +96,7 @@ def make():
     wheels(M, lambda q: (idler_or_sprocket(q, .245, .14, .04, .07, .035, 6, 16, tooth=18, tooth_out=.035, plate=True), holes(q, .15, .02, 6, .072)), [(7, 1.27, .47)], Y)
     wheels(M, lambda q: idler_or_sprocket(q, .18, .14, .035, .06, .03, 5, 14, spoke=(.07, .06)), [(8, -1.30, .37)], Y)
     M.place('muzzle', (.84, .23, 1.05)); M.place('muzzle_mg', (.84, .23, 1.05)); M.place('hatch_commander', (-.18, .23, 1.245)); M.place('hatch_2', (-.18, -.23, 1.26))
-    M.place('exhaust', (-1.52, .58, .88), turn=math.pi); M.place('exhaust_2', (-1.52, -.58, .88), turn=math.pi); M.place('hitch', (-1.48, 0, .60), turn=math.pi); M.place('smoke', (-1.1, 0, 1.05))
+    M.place('exhaust', (-1.53, .53, .93), turn=math.pi); M.place('exhaust_2', (-1.53, -.53, .93), turn=math.pi); M.place('hitch', (-1.67, 0, .665), turn=math.pi); M.place('smoke', (-1.1, 0, 1.05))
     return M
 
 

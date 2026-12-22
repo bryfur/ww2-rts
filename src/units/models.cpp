@@ -965,9 +965,16 @@ bool turretOf(Model hull, int k, Mount& out) {
     default: return false;
     }
 }
-bool (*packedMuzzle)(Model, float, int, Vec3&, bool&) = nullptr;
-Vec3 muzzleAt(Model hull, float aim, int turret, bool& turns) {
-    if (Vec3 own; packedMuzzle && packedMuzzle(hull, aim, turret, own, turns)) return own;
+const ActIs& actIs(uint8_t act) {
+    static const ActIs all[] = {{"", Still}, {"Eat", SitDown}, {"Eat.1", Stand}, {"Eat.2", SitDown}, {"LieDown", Prone}, {"LieDown.1", Prone}, {"LieDown.2", Prone}, {"Talk", Stand}, {"Talk.1", Stand}, {"Talk.2", Stand}, {"Sleep", SitDown},
+        {"Sentry", Stand}, {"Warm", Kneel}, {"Groom", Stand}, {"Dig", Stand}, {"PullGun", Advance}, {"RideTrot", Ride}, {"RideGallop", Ride}, {"HorseGraze", HorseStand}};
+    static_assert(sizeof all / sizeof *all == kActs);
+    return all[act < kActs ? act : 0];
+}
+bool (*packedMuzzle)(Model, uint16_t, uint32_t, float, int, Vec3&, bool&) = nullptr;
+Vec3 muzzleAt(Model hull, uint16_t look, uint32_t who, float aim, int weapon, bool& turns) {
+    if (Vec3 own; packedMuzzle && packedMuzzle(hull, look, who, aim, weapon, own, turns)) return own;
+    const int turret = hull == TrainGuns ? weapon : 0;
     Mount on;
     if (turns = turretOf(hull, turret, on); !turns) return muzzleOf(hull);
     const Vec3 m = muzzleOf(on.turret);

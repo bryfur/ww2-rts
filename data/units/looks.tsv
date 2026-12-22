@@ -33,6 +33,13 @@ Morris armoured	*	CS9
 L3 tankette	*	L3
 M11/39	*	M11
 M13/40	*	M13
+T-13	*	T13
+T-15	*	T15
+Landsverk	*	Landsverk
+Csaba	*	Csaba
+Toldi	*	Toldi
+R-1 tankette	*	R1
+OA vz. 30	*	OA30
 lorry	Soviet Union	SovietTruck ZIS5
 lorry	France	Citroen23
 lorry	United Kingdom	BedfordOY BedfordMW
@@ -60,11 +67,24 @@ Swiss Panzerwagen	*	Pz38
 40 mm anti-tank	*	AntiTank2pdr
 25-pounder	*	Gun25pdr
 120 mm mortar	*	Mortar120
-75 mm field	France	Canon75
+75 mm field	France	Canon75 Canon75Tyres
 75 mm field	Germany	German75
+75 mm field	Poland	Field75 Field75Putilov
 75 mm field	*	Field75
 76 mm anti-aircraft	*	Flak76
 75 mm anti-aircraft	Poland	Flak75
 105 mm gun	Poland	Gun105Polish
+105 mm gun	France	Canon105
 105 mm gun	*	Gun105
 210 mm	*	Mortar210
+105 mm howitzer	France	Canon105C
+155 mm howitzer	France	Howitzer155French
+76 mm field	Soviet Union	Field76 Gun76F22
+50 mm mortar	Poland	Mortar46
+81 mm mortar	Poland	MortarPolish
+25 mm anti-aircraft	*	Flak25
+37 mm anti-aircraft	Germany	Flak37
+88 mm anti-aircraft	*	Flak88
+40 mm anti-aircraft	United Kingdom	Flak40British
+field kitchen	Poland	KitchenPolish
+horse wagon	Poland	WagonPolish

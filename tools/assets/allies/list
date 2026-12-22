@@ -43,3 +43,26 @@ tractors_su.py STZ5
 m13.py M13
 m13.py M11
 l3.py
+belgian.py
+belgian.py T15
+cars_eu.py
+cars_eu.py Csaba
+trucks_su.py SovietTruck.1
+trucks_uk.py BedfordOY.1
+trucks_uk.py BedfordMW.1
+trucks_fr.py Citroen23.1
+loads.py Load_Boxes
+loads.py Load_Drums
+loads.py Load_Benches
+loads.py Load_Kit
+loads.py Load_Sacks
+loads.py Load_Tyres
+bt.py Bt7.1
+t34.py T34.1
+r35.py R35.1
+h39.py H39.1
+cruisers.py A13.1
+mk6.py Mk6.1
+tanks_eu.py Toldi
+tanks_eu.py R1
+cars_eu.py OA30

@@ -7,7 +7,7 @@ layout(location = 2) out vec3 vUv;                          // and the page
 layout(location = 3) out vec4 vTone;
 layout(location = 4) flat out uvec4 vWhat;                  // kind | burnt << 8, tint, paint
 
-const uint TURRET = 1u, GUN = 2u, BARREL = 3u, WHEEL = 4u, TRACK = 5u, SCREW = 6u;
+const uint TURRET = 1u, GUN = 2u, BARREL = 3u, WHEEL = 4u, TRACK = 5u, SCREW = 6u, HATCH = 8u;
 vec3 turn(vec3 v, vec3 a, float t) { float c = cos(t), s = sin(t); return v * c + cross(a, v) * s + a * (dot(a, v) * (1.0 - c)); }
 vec3 turn(vec3 v, vec4 q) { vec3 t = 2.0 * cross(q.xyz, v); return v + q.w * t + cross(q.xyz, t); }
 vec4 row(uint at, uvec2 steps, float k) { return mix(poses.row[steps.x + at], poses.row[steps.y + at], k); }
@@ -69,9 +69,10 @@ void main() {
             else if (q.moves == SCREW) a = i.roll;
             else if (q.moves == BARREL) p -= q.ahead * (q.size * state.x);
             if (a != 0.0) p = turn(p, q.axis, a), n = turn(n, q.axis, a);
-            if (state.y > 0.0) {                            // on the road
-                vec4 t = state.y > 0.995 ? q.stowTurn : normalize(mix(vec4(0, 0, 0, 1), q.stowTurn, state.y));
-                p = turn(p, t) + q.stowMove * state.y, n = turn(n, t);
+            float moved = q.moves == HATCH ? float(i.state >> 28) / 15.0 : state.y;
+            if (moved > 0.0) {                              // on the road; or a hatch open
+                vec4 t = moved > 0.995 ? q.stowTurn : normalize(mix(vec4(0, 0, 0, 1), q.stowTurn, moved));
+                p = turn(p, t) + q.stowMove * moved, n = turn(n, t);
             }
             p += q.pivot;
             k = q.parent;
@@ -89,7 +90,8 @@ void main() {
     // What throws the shadow is a coarser shape, whose surface may lie a little above the finer one: it steps back from the sun.
     if (sun == 1u) vPos -= frame.sun * i.scale * (m.kind == TREE ? 1.1 : clamp(0.012 * max(ext.x, ext.y), 0.0, 0.10));
     vNormal = r * n;
-    vUv = vec3(l.corner + l.size * unpackUnorm2x16(v.uv), float(l.page));
-    vWhat = uvec4(m.kind | (i.state >> 16 & 0xffu) << 8, i.tint, i.paint, 0u);
+    vUv = vec3(l.corner + l.size * unpackUnorm2x16(v.uv), l.page == ~0u ? -1.0 : float(l.page));       // below 0: its textures have not come yet
+    if (m.kind == 2u || m.kind == 3u) vTone.a = p.z;        // for the dirt, how high on the thing
+    vWhat = uvec4(m.kind | (i.state >> 16 & 0xffu) << 8 | (i.state >> 24 & 0xfu) << 16, i.tint, i.paint, 0u);
     gl_Position = (sun == 1u ? frame.sunView : frame.viewProj) * vec4(vPos, 1.0);
 }

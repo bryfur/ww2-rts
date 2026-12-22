@@ -26,7 +26,7 @@ struct Line { const char* name; const char* series; const char* form; };        
 const Line kLines[] = {{"Steel, 1,000 t", "steel", "%.0f"}, {"Ammunition, 1,000 t", "ammo", "%.0f"}, {"Tanks and assault guns", "tanks", "%.0f"}, {"Aircraft", "aircraft", "%.0f"},
     {"Lorries", "kind.truck", "%.0f"}, {"U-boats", "kind.submarine", "%.0f"}, {"Goods wagons", "kind.wagon", "%.0f"}, {"Petrol in store, 1,000 t", "stock.petrol", "%.0f"}, {"Aviation spirit in store", "stock.avgas", "%.0f"},
     {"Copper in store", "stock.copper", "%.0f"}, {"Rubber in store", "stock.rubber", "%.1f"}, {"Field army, in full divisions", "power", "%.0f"}, {"   its men, per cent", "manned", "%.0f"}, {"   its weapons", "armed", "%.0f"},
-    {"   shells and fuel it gets", "supplied", "%.0f"}, {"Bombers, fighters with fuel", "airpower", "%.0f"}, {"Civilian life, 1938 = 1000", "comfort", "%.0f"}};
+    {"   shells and fuel it gets", "supplied", "%.0f"}, {"Bombers, fighters with fuel", "airpower", "%.0f"}, {"Foreign and forced workers, million", "people.foreign", "%.1f"}, {"Civilian life, 1938 = 1000", "comfort", "%.0f"}};
 constexpr int kFlows = 7;                                      // the first ones are made in a month; the rest is there from the start
 constexpr int kCount = int(sizeof kLines / sizeof *kLines);
 const char* const kMonths[] = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
@@ -48,8 +48,10 @@ class EconomyLayer : public app::Layer {
     bool open_ = false, alone_ = false;
     std::vector<Tab> tabs_;
     size_t tab_ = 0;
-    Policy draft_, seen_;                       // on the table; in force when last looked at
+    Policy draft_, seen_, held_;                // on the table; in force when last looked at; as it was when a dial of the allotment was gripped
     int month_ = -1;
+    bool figures_ = false;                      // the second leaf of a long month
+    int back_ = 0;                              // months back on the page Report; -1: the whole war
     std::string grip_;                          // the dial held by the pointer
     struct Hot { Rect r; std::function<void(float)> press; std::string dial; };
     std::vector<Hot> hots_;
@@ -127,7 +129,7 @@ public:
             mx_ = e.button.x * k, my_ = e.button.y * k, mine_ = true;
             for (size_t i = hots_.size(); i-- > 0;) if (hots_[i].r.has(mx_, my_)) {
                 auto press = hots_[i].press;                    // a copy: pressing may lay out the page anew
-                grip_ = hots_[i].dial, press(mx_);
+                held_ = draft_, grip_ = hots_[i].dial, press(mx_);
                 break;
             }
             return true;
@@ -189,8 +191,8 @@ private:
     }
     void followAgain() {                                        // back to what Germany did, as of today
         Policy p = files_.start;                                // but divisions once raised are not raised again
-        std::fill(std::begin(p.raise), std::end(p.raise), 0), std::fill(std::begin(p.disband), std::end(p.disband), 0);
-        for (auto& c : files_.choices) if (c.day <= eco().today() && c.key.rfind("raise.", 0) != 0 && c.key.rfind("disband.", 0) != 0) set(p, *files_.data, c.key, c.value);
+        std::fill(std::begin(p.raise), std::end(p.raise), 0), std::fill(std::begin(p.disband), std::end(p.disband), 0), std::fill(std::begin(p.convert), std::end(p.convert), 0);
+        for (auto& c : files_.choices) if (c.day <= eco().today() && c.key.rfind("raise.", 0) != 0 && c.key.rfind("disband.", 0) != 0 && c.key.rfind("convert.", 0) != 0) set(p, *files_.data, c.key, c.value);
         eco().policy = draft_ = seen_ = p, follow(true), stale_ = true;
     }
     int64_t get(const Policy& p, const std::string& key) const { for (auto& x : list(p, *files_.data)) if (x.first == key) return x.second; return 0; }
@@ -233,6 +235,7 @@ private:
             for (size_t i = 0; i < d.designs.size(); ++i) if (std::find(shops.begin(), shops.end(), d.designs[i].shop) != shops.end()) g.dials.push_back({d.designs[i].name, "mix." + d.designs[i].id});
             return g;
         };
+        tabs_.push_back({"Allotment", "On the first of January, April, July and October the offices ask for the steel of the quarter. Together they ask for more than there is. Move what one gets and the others give or take; the staff moves steel and floor to follow. The other pages are the details.", {{"The steel of the quarter", true, {}}}});
         tabs_.push_back({"Steel", "Who gets the steel that is made. A branch that gets more than it can work gives it back; one that gets less stands idle.", {all("Steel", "steel.", use, kUseName, kUses)}});
         tabs_.push_back({"Factories", "The floor of the metal industries: what each branch is to have. What moves stands idle for four months, and an eighth of it is lost on the way.", {all("Factory floor", "floor.", use, kShopName, kShops)}});
         tabs_.push_back({"Tanks", "What the tank works build. A new model means two idle months, and the first pieces cost twice the work.", {models("Tank works", {TankShop})}});
@@ -247,12 +250,13 @@ private:
         tabs_.push_back({"Men", "Every man called up leaves a farm, a pit or a lathe. Men combed out of shops and offices need months to learn.",
             {{"Called up in a month", false, {{"Army", "callup.army", 400000, 1000, ""}, {"Air force", "callup.air", 150000, 1000, ""}, {"Navy", "callup.navy", 60000, 500, ""}}},
              {"Who is taken", false, {{"Oldest, born in", "oldest", 1927, 1, "y"}, {"Youngest, born in", "youngest", 1927, 1, "Y"}, {"Skilled men kept at work", "protect", 1000, 10, "‰"}, {"Moved to arms works", "comb", 160000, 1000, ""}}}}});
-        Tab army{"Divisions", "Raising begins on the first of the month and takes two to six months: men, weapons and lorries come out of the depots.", {{"Raise", false, {}}, {"Give up", false, {}}}};
-        for (size_t i = 0; i < d.types.size(); ++i) if (d.types[i].division) army.groups[0].dials.push_back({d.types[i].name, "raise." + d.types[i].id, 20, 1, ""}), army.groups[1].dials.push_back({d.types[i].name, "disband." + d.types[i].id, 20, 1, ""});
+        Tab army{"Divisions", "Raising begins on the first of the month and takes two to six months. The army's security divisions come as history had them: they took part in the murder of civilians in the east and are nobody's choice here.", {{"Raise", false, {}}, {"Give up", false, {}}}};
+        for (size_t i = 0; i < d.types.size(); ++i) if (d.types[i].division && d.types[i].id != "garrison") army.groups[0].dials.push_back({d.types[i].name, "raise." + d.types[i].id, 20, 1, ""}), army.groups[1].dials.push_back({d.types[i].name, "disband." + d.types[i].id, 20, 1, ""});
+        for (auto& t : d.types) if (t.becomes >= 0) army.groups[1].dials.push_back({t.name + " to " + d.types[size_t(t.becomes)].name, "convert." + t.id, 4, 1, ""});
         army.groups[0].dials.push_back({"Send them half trained", "half", 1, 1, ""});
         tabs_.push_back(army);
         tabs_.push_back({"Railway", "Who goes first when there are not wagons enough, and which front gets what is short.",
-            {all("Railway", "rail.", load, kLoadName, kLoads), {"The east", false, {{"Builders relaying track", "railtroops", 1000, 10, "‰"}}}, all("Fronts", "front.", front, kFrontName, kFronts)}});
+            {all("Railway", "rail.", load, kLoadName, kLoads), {"The east", false, {{"German builders relaying track", "railtroops", 1000, 10, "‰"}}}, all("Fronts", "front.", front, kFrontName, kFronts)}});
         Tab air{"Air", "What the squadrons fly, by front. Fuel and machines set how much.", {}};
         for (int f : {East, West, South}) air.groups.push_back(all(kFrontName[f], std::string("air.") + front[f] + ".", mission, kMissionName, kMissions));
         tabs_.push_back(air);
@@ -350,14 +354,14 @@ private:
             p.type(r.x1, y, days > 700 ? "years" : say("%.0f days", days), 13, days < 30 ? kRed : kInk, Right);
         }
         y += 32 * s;
-        p.type(r.x0, y, "From the record and the report", 17);
+        p.type(r.x0, y, first ? "From the report" : "From the record of the war as it was", 17);
         y += 4 * s;
         auto lines = eco().report(m);
         // How people live, whose labour it is and what was done in Germany's name come first; what does not fit here is on
         // the page "Report", whole.
         std::vector<std::string> tell;
-        if (!first) for (auto& f : files_.data->facts) if (f.month == m.month) tell.push_back(f.text);
-        for (auto& l : lines) for (const char* w : {"At work", "The field army", "The fronts are", "Industry got", "The forces and", "A normal", "The army asked", "The air force asked"}) if (l.rfind(w, 0) == 0) tell.push_back(l);
+        if (!first) for (auto* f : record(*files_.data, m.month)) if (f->by.empty()) tell.push_back(f->text + " [" + f->source + "]");
+        for (const char* w : {"Plunder", "Forced labour", "Not counted", "Taken from", "At work", "The field army", "The fronts are", "Industry got", "The forces and", "A normal", "The army asked", "The air force asked"}) for (auto& l : lines) if (l.rfind(w, 0) == 0) tell.push_back(l);
         const float size = 11.5f;
         for (size_t i = 0; i < tell.size(); ++i) {
             const auto wrapped = p.wrap(tell[i], size, r.x1 - r.x0);
@@ -367,37 +371,67 @@ private:
         }
     }
 
-    // The whole monthly report, in two columns.
+    // The whole report of a month, in two columns, as large as it fits. One can turn back to every month there was, and on to
+    // what was done in all, which is known here from the beginning.
     void words(ui::Paint& p, Rect a, Rect b, float y) {
-        const float s = p.s, size = 12, top = y;
-        const Month m = eco().months().empty() ? eco().now() : eco().months().back();
-        Rect r = a;
-        for (auto& l : eco().report(m)) {
-            auto wrapped = p.wrap(l, size, r.x1 - r.x0);
-            if ((l.rfind("From the record", 0) == 0 || y + float(wrapped.size()) * (size + 3.5f) * s > r.y1 - 40 * s) && r.x0 == a.x0) r = b, y = std::min(top, b.y0 + 12 * s), wrapped = p.wrap(l, size, r.x1 - r.x0);
-            for (auto& q : wrapped) p.type(r.x0, y += (size + 3.5f) * s, q, size, kInk);
-            y += 6 * s;
-        }
+        const float s = p.s, top = y;
+        const auto& ms = eco().months();
+        const int last = int(ms.size()) - 1, page = std::clamp(back_, -1, std::max(0, last));
+        std::vector<std::string> lines;
+        if (page < 0) {
+            lines.push_back("What Germany and its helpers did in the war, in all");
+            int end = 0;
+            for (auto& f : files_.data->facts) end = std::max(end, f.month);
+            for (auto* f : record(*files_.data, end)) lines.push_back(f->text + " [" + f->source + "]");
+        } else lines = eco().report(ms.empty() ? eco().now() : ms[size_t(last - page)]);
+        // Written as large as it fits. A month too long for one page at a size that can be read has two leaves: the record, and the figures.
+        const auto record = std::find_if(lines.begin(), lines.end(), [](auto& l) { return l.rfind("From the record", 0) == 0; });
+        auto fits = [&](float least, bool write) {
+            for (float size = 12; size >= least; size -= 0.5f) for (int pass = 0; pass < 2; ++pass) {      // first measured, then written
+                Rect r = a;
+                y = top;
+                bool over = false;
+                for (auto& l : lines) {
+                    auto wrapped = p.wrap(l, size, r.x1 - r.x0);
+                    if (((l.rfind("From the record", 0) == 0 && &l != &lines[0]) || y + float(wrapped.size()) * (size + 3.5f) * s > r.y1 - 44 * s) && r.x0 == a.x0) r = b, y = std::min(top, b.y0 + 12 * s), wrapped = p.wrap(l, size, r.x1 - r.x0);
+                    for (auto& q : wrapped) { y += (size + 3.5f) * s; if (pass) p.type(r.x0, y, q, size, kInk); }
+                    y += 6 * s, over |= y > r.y1 - 40 * s;
+                }
+                if (over && size - 0.5f >= least) break;
+                if (!write) return !over;
+                if (pass) return true;
+            }
+            return false;
+        };
+        const bool leaves = page >= 0 && record != lines.end() && !fits(10, false);
+        if (leaves) { if (figures_) lines.erase(record, lines.end()); else lines.erase(lines.begin(), record); }
+        fits(8, true);
+        const float by = a.y1 - 30 * s;
+        button(p, {a.x0, by, a.x0 + 84 * s, by + 32 * s}, "Earlier", page < last, kInk, [this, page](float) { back_ = page + 1; });
+        button(p, {a.x0 + 92 * s, by, a.x0 + 166 * s, by + 32 * s}, "Later", page > 0, kInk, [this, page](float) { back_ = page - 1; });
+        button(p, {a.x0 + 174 * s, by, a.x0 + 298 * s, by + 32 * s}, figures_ ? "The record" : "The figures", leaves, kInk, [this](float) { figures_ = !figures_; });
+        button(p, {a.x0 + 306 * s, by, a.x1, by + 32 * s}, page < 0 ? "The months" : "The whole war", true, kInk, [this, page](float) { back_ = page < 0 ? 0 : -1; });
     }
 
     void shares(ui::Paint& p, Rect r, Rect beside) {
         const float s = p.s;
         float x = r.x0, y = r.y0 + 10 * s;
         for (size_t i = 0; i < tabs_.size(); ++i) {             // index tabs, two rows
-            const float w = p.t.width(tabs_[i].name, {14 * s, 0, 0, 0, Text::Typewriter}) + 18 * s;
+            const float w = p.t.width(tabs_[i].name, {14 * s, 0, 0, 0, Text::Typewriter}) + 14 * s;
             if (i == 7) x = r.x0, y += 27 * s;
             Rect t{x, y - 15 * s, x + w, y + 7 * s};
             const bool here = i == tab_, over = t.has(mx_, my_);
             if (here || over) p.t.box(t.x0, t.y0, t.x1, t.y1, alpha(kInk, here ? 0.85f : 0.12f));
-            p.type(x + 9 * s, y, tabs_[i].name, 14, here ? ui::kPaper : kInk);
+            p.type(x + 7 * s, y, tabs_[i].name, 14, here ? ui::kPaper : kInk);
             hots_.push_back({t, [this, i](float) { tab_ = i; }, ""});
-            x += w + 4 * s;
+            x += w + 3 * s;
         }
         y += 28 * s;
         const Tab& tab = tabs_[tab_];
         if (tab.groups.empty()) { words(p, r, beside, y - 10 * s); return; }
         for (auto& q : p.wrap(tab.note, 12.5f, r.x1 - r.x0)) p.type(r.x0, y, q, 12.5f, kFaint), y += 15.5f * s;
         y += 10 * s;
+        if (tab.groups[0].dials.empty()) { allotment(p, r, y), planButtons(p, r); return; }
         size_t rows = 0;
         for (auto& g : tab.groups) { rows += 2; for (auto& d : g.dials) rows += available(d.key); }
         const float step = std::min(33.0f, float(r.y1 - 60 * s - y) / s / float(std::max<size_t>(1, rows))) * s;
@@ -438,11 +472,71 @@ private:
             }
             y += step * 0.2f;
         }
-        const float by = r.y1 - 30 * s;
+        planButtons(p, r);
+    }
+
+    void planButtons(ui::Paint& p, Rect r) {
+        const float s = p.s, by = r.y1 - 30 * s;
         const bool can = changed();
         button(p, {r.x0, by, r.x0 + 150 * s, by + 32 * s}, "Sign the plan", can, kRed, [this](float) { sign(); });
         button(p, {r.x0 + 162 * s, by, r.x0 + 290 * s, by + 32 * s}, "Tear it up", can, kInk, [this](float) { draft_ = eco().policy, stale_ = true; });
         button(p, {r.x0 + 302 * s, by, r.x1, by + 32 * s}, "As history had it", !following(), kInk, [this](float) { followAgain(); });
+    }
+
+    // The steel conference on one page: what each office asks, what the plan on the table gives it, and what it then cannot do.
+    void allotment(ui::Paint& p, Rect r, float y) {
+        const float s = p.s;
+        const Conference c = conference(eco(), draft_), was = conference(eco(), eco().policy);
+        int64_t asked = 0;
+        for (auto& o : c.office) asked += o.asks;
+        auto kt = [](int64_t kg) { return thousands(double(kg) / 1e6); };
+        p.type(r.x0, y += 12 * s, "Asked " + kt(asked) + ", to be had " + kt(c.steel), 16);
+        p.sign(r.x1, y, "1,000 t of steel a month", 12, kFaint, Right);
+        y += 22 * s;
+        const Rect bar{r.x0 + 92 * s, 0, r.x0 + 330 * s, 0};
+        p.sign(bar.x1 + 72 * s, y, "gets", 12, kFaint, Right), p.sign(r.x1, y, "asks", 12, kFaint, Right);
+        // All bars on one scale, so that they can be compared: the largest wish fills it.
+        int64_t most = 1;
+        for (auto& o : c.office) most = std::max({most, o.asks, o.gets});
+        for (int o = 0; o < kOffices; ++o) {
+            const auto& q = c.office[o];
+            y += 25 * s;
+            const bool moved = std::llabs(q.gets - was.office[o].gets) * 200 > c.steel;
+            auto at = [&](int64_t kg) { return bar.x0 + (bar.x1 - bar.x0) * float(std::clamp(double(kg) / double(most), 0.0, 1.0)); };
+            const std::string key = std::string("allot.") + kOfficeName[o];
+            p.sign(r.x0, y, kOfficeName[o], 14);
+            p.gauge({bar.x0, y - 8 * s, bar.x1, y + 2 * s}, float(double(q.gets) / double(most)), moved ? kBlue : alpha(kInk, 0.7f));
+            p.t.line(at(q.asks), y - 12 * s, at(q.asks), y + 6 * s, 2 * s, kRed);           // what it asks
+            if (moved) p.t.line(at(was.office[o].gets), y - 12 * s, at(was.office[o].gets), y + 6 * s, 2 * s, kInk);
+            p.t.box(at(q.gets) - 2.5f * s, y - 11 * s, at(q.gets) + 2.5f * s, y + 5 * s, grip_ == key ? kRed : moved ? kBlue : kInk);
+            p.type(bar.x1 + 72 * s, y, kt(q.gets), 14, moved ? kBlue : kInk, Right), p.type(r.x1, y, kt(q.asks), 14, kFaint, Right);
+            hots_.push_back({{bar.x0 - 6 * s, y - 14 * s, bar.x1 + 6 * s, y + 8 * s}, [this, bar, most, o](float mx) { grant(o, int64_t(std::clamp(double((mx - bar.x0) / (bar.x1 - bar.x0)), 0.0, 1.0) * double(most))); }, key});
+            // Two lines are always kept free: a dial must not slip from under the hand that moves it.
+            float under = y + 3 * s;
+            for (auto& l : p.wrap(q.without, 11.5f, r.x1 - bar.x0)) p.type(bar.x0, under += 14 * s, l, 11.5f, kFaint);
+            y += 28 * s;
+        }
+        p.type(r.x0, y += 34 * s, "Goes before all others", 16);
+        for (auto& l : p.wrap("One programme can be called urgent. It is served first and its floor grows faster; all others slip. A second one halves the effect of both.", 11.5f, r.x1 - r.x0)) p.type(r.x0, y += 15 * s, l, 11.5f, kFaint);
+        y += 12 * s;
+        float x = r.x0;
+        for (int i = 0; i < kProgrammes; ++i) {
+            const float w = p.t.width(kProgrammeName[i], {14 * s, 0, 0, 0, Text::Typewriter}) + 16 * s;
+            const Rect b{x, y, x + w, y + 26 * s};
+            const bool on = draft_.urgent >> i & 1;
+            if (on) p.t.box(b.x0, b.y0, b.x1, b.y1, alpha(kRed, 0.18f));
+            button(p, b, kProgrammeName[i], true, on ? kRed : kInk, [this, i](float) { draft_.urgent ^= 1 << i, stale_ = true; });
+            x += w + 6 * s;
+        }
+    }
+    // One office gets this much; the others share the rest as they did.
+    void grant(int office, int64_t kg) {
+        const Conference c = conference(eco(), held_);
+        kg = std::min(kg, c.steel / 10 * 9);
+        int64_t rest = 0, give[kOffices];
+        for (int o = 0; o < kOffices; ++o) if (o != office) rest += c.office[o].gets;
+        for (int o = 0; o < kOffices; ++o) give[o] = o == office ? kg : int64_t(double(c.office[o].gets) * double(c.steel - kg) / double(std::max<int64_t>(1, rest)));
+        draft_ = allot(eco(), held_, give);
     }
 
     void ahead(ui::Paint& p, Rect r, bool covered) {
@@ -457,7 +551,7 @@ private:
         p.sign(c0, y, eco().months().empty() ? "now" : "last month", 12, kFaint, Right), p.sign(c1, y, "in 6 months", 12, kFaint, Right), p.sign(c2, y, "in 12 months", 12, kFaint, Right);
         y += 6 * s;
         for (int i = 0; i < kCount; ++i) {
-            y += (other ? 36 : 27) * s;
+            y += (other ? 34 : 27) * s;
             p.sign(r.x0, y, kLines[i].name, 13.5f);
             p.type(c0, y, i < kFlows && eco().months().empty() ? "-" : figure(kLines[i], now_[i]), 14, kInk, Right);
             for (int h = 0; h < 2; ++h) {
@@ -466,10 +560,11 @@ private:
                 const double shown = std::fabs(d) / std::max(1e-9, std::fabs(a));
                 if (other && shown > 0.004) p.type(h ? c2 : c1, y + 14 * s, (d > 0 ? "+" : "-") + figure(kLines[i], std::fabs(d)), 12, d > 0 ? kBlue : kRed, Right);
             }
-            p.t.line(r.x0, y + (other ? 19 : 7) * s, r.x1, y + (other ? 19 : 7) * s, std::max(1.0f, 0.6f * s), alpha(kRule, 0.6f));
+            p.t.line(r.x0, y + (other ? 18 : 7) * s, r.x1, y + (other ? 18 : 7) * s, std::max(1.0f, 0.6f * s), alpha(kRule, 0.6f));
         }
-        y = r.y1 - 58 * s;
-        p.sign(r.x0, y, "A forecast on today's losses, routes and weather; the war will not keep to it.", 12, kFaint);
+        y = r.y1 - 66 * s;
+        p.sign(r.x0, y, "Losses as today. Seasons, trade and the forced workers as history", 12, kFaint);
+        p.sign(r.x0, y + 14 * s, "had them, people not yet deported among them.", 12, kFaint);
         buttons(p, r);
     }
     void buttons(ui::Paint& p, Rect r) {

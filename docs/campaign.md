@@ -101,10 +101,12 @@ fell, which weapons are gone and what the depots of each front lack, and gets ba
 - *Men* sent to a front fill its resting divisions, at most `replace` a day. *Tanks, guns and aircraft* go where they are missing.
   Squadrons without spirit stay on the ground; the shares of the sheet's page Air weigh their tasks.
 - *Divisions* the economy has formed take the names of `units_later.tsv` in turn, whatever date stands there, then new ones. One
-  broken up leaves the map. One destroyed is struck off, and its men are lost to the economy.
+  given up in history or on the sheet leaves the map, and its men and weapons go back to the depots; one sent home on leave gives its men to the works until they are called again; neither counts as losses. The light
+  divisions of 1939 become the 6th to 9th Panzer Divisions from October. One destroyed is struck off, and its men are lost to the economy.
 - *Railway troops* set how fast lines are repaired.
-- What is taken with a country (`needs` in `data/nation/events_history.tsv`) is taken when its region falls. Trade and bombing still
+- What is taken with a country (`needs` in `data/nation/events_history.tsv`) is taken over some weeks when its region falls. Trade and bombing still
   follow the calendar.
+- *The diary* says each quarter how the steel was divided and who comes away worst, and each month that the record of what was done behind the fronts is on the page Report.
 
 Until the player signs a plan of his own on the sheet (key E), history's decisions are taken day by day. `out/campaign --log` ends with the
 economy's books by month. `WW2_NO_ECONOMY=1` leaves it out.

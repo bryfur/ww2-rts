@@ -1,0 +1,25 @@
+#!/bin/bash
+# The second way of drawing against the first: the same small pictures through Vulkan and through WebGPU, in software, without a display.
+# Fails if WebGPU complains or more than a few pixels differ. Run through tools/dev/run after WW2_WEBGPU=1 tools/dev/build.
+cd "$(dirname "$(readlink -f "$0")")/../.."
+[ -x out/ww2-webgpu ] || { echo "no out/ww2-webgpu: build with WW2_WEBGPU=1"; exit 1; }
+T=$(mktemp -d); trap 'rm -r "$T"' EXIT
+for p in ww2 ww2-webgpu; do
+  mkdir "$T/$p"
+  WW2_MODELS=/none timeout 150 out/$p --size 320x180 --samples 4 --fair --still --no-battle --shot "$T/$p/village.png:18.905:50.975:700" --shot "$T/$p/europe.png:20:52:5200000" > "$T/$p.txt" 2>&1 &
+done
+wait
+grep -h "\.png" "$T"/*.txt | cut -c1-120
+if grep -q "validation:" "$T"/*.txt; then grep -h -A3 "validation:" "$T"/*.txt | head -12; echo "WebGPU complains"; exit 1; fi
+python3 - "$T" <<'P'
+import sys, numpy as np
+from PIL import Image
+bad = 0
+for n in ("village", "europe"):
+    a, b = (np.asarray(Image.open(f"{sys.argv[1]}/{p}/{n}.png").convert("RGB")).astype(int) for p in ("ww2", "ww2-webgpu"))
+    d = np.abs(a - b).max(axis=2); share = (d > 8).mean() * 100
+    print(f"{n}: {(d > 0).mean() * 100:.2f} % of the pixels differ, {share:.2f} % by more than 8 of 255; mean {np.abs(a - b).mean():.3f}")
+    bad |= share > 1.0 or a.std() < 5
+print("webgpu test FAILED" if bad else "webgpu test passed")
+sys.exit(int(bad))
+P

@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', '8'};
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', '9'};
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -59,7 +59,17 @@ template <class A> void Campaign::visit(A& a) {
         a.runs(home.taken);
         for (auto& d : home.depot) { for (auto& s : d.shells) a.number(s); all(d.fuel, d.avgas, d.men, d.usedShells, d.usedFuel, d.usedAvgas, d.dayShells, d.dayFuel, d.dayAvgas); }
         for (auto& p : home.planes) a.number(p);
-        all(home.following, home.tanks, home.guns, home.countedTanks, home.countedPlanes, home.countedGuns, home.metres);
+        for (auto& p : home.countedPlanes) a.number(p);
+        all(home.following, home.tanks, home.guns, home.countedTanks, home.countedTaken, home.countedGuns, home.metres, home.onLeave);
+        a.list(home.since, [&](int32_t& x) { a.number(x); }), a.list(home.waiting, [&](int32_t& x) { a.number(x); });
+        if (home.since.size() != home.regions.size()) a.ok = false;
+        for (auto& f : home.asked.front) {
+            for (auto& x : f.shells) a.number(x);
+            for (auto& x : f.fuel) a.number(x);
+            for (auto& x : f.want) a.number(x);
+            for (auto& x : f.lost) a.number(x);
+            all(f.men, f.dead, f.hurt, f.trains);
+        }
     }
     a.list(hqs, [&](Hq& h) {
         a.text(h.id), a.text(h.name), a.text(h.commander), all(h.nation, h.level, h.parent, h.stance, h.leg, h.cell, h.plan, h.objective, h.until, h.hold, h.score);

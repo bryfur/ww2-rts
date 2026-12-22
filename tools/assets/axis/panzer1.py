@@ -4,7 +4,7 @@ from kit import *
 from parts import *
 
 # Ausf. A: 4.02 by 2.06 by 1.72 m, clearance 0.295 m, four road wheels of 530 mm, the idler on the ground, three rollers, tracks 280 mm, pitch 91 mm;
-# Ausf. B: 4.42 by 2.06 by 1.72 m, five road wheels, idler off the ground, four rollers. Two MG 13. (Jentz & Doyle, Panzer Tracts 1-1; Wikipedia, Panzer I.)
+# Ausf. B: 4.42 by 2.06 by 1.72 m, five road wheels, idler off the ground, four rollers. Two MG 13. (Ausf. A: Wikipedia, Panzer I; Ausf. B's length: Wikipedia, Sd.Kfz. 265, 4.445 m; clearance, wheels, tracks from memory.)
 # Places of wheels and plates: measured on a side drawing of the Ausf. A scaled to 4.02 m (Wikimedia Commons) and photographs of the tank in Munster; the Ausf. B's by comparison with the A: +-3 cm.
 A = dict(road=[-.794, -.211, .429, .986], idler=(-1.47, .345, .295), drive=(1.558, .553), tops=[(-.54, .734), (.10, .734), (.73, .734)], nose=0, tail=-1.80, deck=(1.255, 1.20), flap=-2.01)
 B = dict(road=[-1.02, -.46, .10, .66, 1.20], idler=(-1.74, .47, .245), drive=(1.76, .553), tops=[(-1.10, .734), (-.36, .734), (.28, .734), (.92, .734)], nose=.20, tail=-2.06, deck=(1.37, 1.30), flap=-2.21)
@@ -117,7 +117,7 @@ def build(v, k, command=False):
 
 
 def command_room(v):
-    """The small command tank (Sd.Kfz. 265): a fixed box in place of the turret, a low cupola on it, one machine gun in a ball. Height 1.99 m (Jentz & Doyle)."""
+    """The small command tank (Sd.Kfz. 265): a fixed box in place of the turret, a low cupola on it, one machine gun in a ball. Height 1.99 m from memory (Wikipedia gives 1.72, the tank's)."""
     h = v.part('hull'); L = v.level; zt = 1.74
     lo = [(.44, .40), (.12, .76), (-.42, .76), (-.80, .62)]; hi = [(.30, .38), (.06, .66), (-.42, .66), (-.72, .54)]
     if L == 3: lo, hi = [lo[0], lo[1], lo[3]], [hi[0], hi[1], hi[3]]
@@ -134,7 +134,7 @@ def command_room(v):
     with h.at(T(-.30, -.24, zt)):
         for a in range(0, 360, 60):
             with h.at(R('Z', a), frame((.255, 0, .06), (1, 0, 0))): h.box(-.05, .05, -.012, .012, 0, .012, 'gap', -1, 'z-')
-    with h.at(frame((-.30, -.24, zt + .211), (0, 0, 1), (1, 0, 0))): h.line([(-.18, 0), (.18, 0)], .008, closed=False)
+    half_lids(h, -.30, -.24, .20, zt + .21)
     with h.at(frame((-.10, .28, zt), (0, 0, 1), (1, 0, 0))): hatch(h, .40, .44, .014, .03, 'left')
 
 
@@ -165,10 +165,10 @@ def turret(v):
             with t.at(plate((TX + .40, .44, z(0)), (TX + .10, .58, z(0)), (TX + .27, .35, z(.29)), (.55, .55))): t.lathe([(0, .035), (.03, .03), (.035, 0)], 8, lod=-1)
     with t.at(frame((TX - .10, TY + .06, z(.336)), (0, 0, 1), (1, 0, 0))):
         a = [(math.cos(math.radians(q)) * .31, math.sin(math.radians(q)) * .31) for q in range(-200, 21, 20)]
-        if L == 0: t.prism([(x, y) for x, y in a], 0, .016, 'z', skip='lo')
-        t.line(a, .010); t.lathe([(0, .055), (.03, .05), (.03, 0)], 10, (-.10, -.12, .016), lod=-1); t.row((-.22, .13), (.22, .13), 2, r=.025, h=.03)
+        t.line(a, .010)
+    lid(t, [(TX - .10 + y, TY + .06 - x) for x, y in a], z(.336), 'front')
     for y in (-.10, .08): t.lathe([(-.04, .028), (.035, .026), (.035, 0)], 6, (TX + .22, TY + y, z(.31)), 'z', 'steel', 0)
-    v.place('seat_commander', (TX - .12, TY, z(.33)), (1, 0, 0), 'turret')
+    v.place('hatch_commander', (TX - .20, TY + .05, z(.34)), (1, 0, 0), 'turret')
 
 
 def normal(line):

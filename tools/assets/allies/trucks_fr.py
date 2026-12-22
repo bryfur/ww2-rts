@@ -71,7 +71,7 @@ def laffly(M):
     M.place('hitch', (-2.25, 0, .68), turn=math.pi); M.place('seat_driver', (-.10, .38, .98)); M.place('seat_2', (-.10, -.38, .98)); M.place('seat_3', (-.70, .38, 1.02)); M.place('seat_4', (-.70, -.38, 1.02)); M.place('smoke', (1.2, 0, 1.45)); M.place('exhaust', (-2.1, -.5, .55), turn=math.pi)
 
 
-def citroen(M):
+def citroen(M, up=True):
     """the tall leaning grille with its two chevrons, round mudguards, a small round cab, a drop-side body with canvas"""
     m = M.part('hull'); R = .43; XF, XR = 1.88, -1.50
     chassis(m, -2.42, 2.34, .66, [(XF, R), (XR, R)], 1.4)
@@ -97,7 +97,7 @@ def citroen(M):
     with m.last(): m.hexa([(2.36, -.27, .62), (2.36, .27, .62), (1.10, .58, .62), (1.10, -.58, .62)], [(2.22, -.22, 1.31), (2.22, .22, 1.31), (1.10, .46, 1.44), (1.10, -.46, 1.44)], False)
     m.mark('bonnet')
     cab(m, 1.12, .20, .74, .70, 1.44, 1.94, lean=.12, screen=1); m.poly([(1.12, y, z) for y, z in ((-.74, .70), (.74, .70), (.74, 1.16), (-.74, 1.16))])
-    bed(m, -2.54, .10, .97, 1.02, .46, 3); tilt(m, -2.54, .10, .95, 1.48, 2.36, back=False)
+    bed(m, -2.54, .10, .97, 1.02, .46, 3); tilt(m, -2.54, .10, .95, 1.48, 2.36, back=False) if up else open_bed(m, -2.54, .10, .97, 1.02, .46)
     with m.both():
         arch(m, XF, R + .02, R + .11, .36, .93, 12, 148, 8, .11, [(XF - .60, .56), (XF - .78, .50)]); m.box(.24, XF - .78, .62, .92, .47, .50)
         with m.of('wood'), m.fine(): m.box(.28, XF - .84, .66, .90, .50, .512)
@@ -106,7 +106,7 @@ def citroen(M):
     m.box(2.50, 2.54, -.88, .88, .50, .61)
     for y in (.36, -.36): m.box(2.32, 2.50, y - .03, y + .03, .52, .60)
     with m.frame((2.542, .58, .555), (0, 1, 0), (1, 0, 0)), m.of('white'), m.drawn(): m.poly([(x, y, .004) for x, y in ((-.22, -.05), (.22, -.05), (.22, .05), (-.22, .05))])
-    crates(m, -1.0, 0, 1.02, [(0, .3, .8, .6, .5, 0), (-.9, -.2, .7, .6, .45, 4)])
+    if up: crates(m, -1.0, 0, 1.02, [(0, .3, .8, .6, .5, 0), (-.9, -.2, .7, .6, .45, 4)])
     with m.at((-2.35, 0, .66)): hook(m, 1.1)
     for s in (1, -1): m.box(-.62, -.05, *sorted((s * .58, s * .90)), .56, .84)
     pipe(m, [(.4, -.30, .52), (-2.2, -.34, .52)], .03, 6)
@@ -171,9 +171,9 @@ def p17(M):
 
 
 def make(kind='LafflyS15'):
-    kind = kind if kind in ('Citroen23', 'P17') else 'LafflyS15'
-    M = Model(kind, mats.common({'paint': mats.camo([FRENCH, BROWN], seed=51.0, size=1.1, share=[.38], wear=.35, dust=.55, mud_top=.8) if kind != 'Citroen23' else mats.paint(FRENCH, wear=.35, dust=.6, mud_top=.8)}))
-    {'LafflyS15': laffly, 'Citroen23': citroen, 'P17': p17}[kind](M)
+    kind, _, opened = kind.partition('.'); kind = kind if kind in ('Citroen23', 'P17') else 'LafflyS15'      # Citroen23.1: the canvas down
+    M = Model(kind + ('.1' if opened else ''), mats.common({'paint': mats.camo([FRENCH, BROWN], seed=51.0, size=1.1, share=[.38], wear=.35, dust=.55, mud_top=.8) if kind != 'Citroen23' else mats.paint(FRENCH, wear=.35, dust=.6, mud_top=.8)}))
+    {'LafflyS15': laffly, 'Citroen23': citroen, 'P17': p17}[kind](M, *([False] if opened else []))
     M.most = {('hull', 1): 1500, ('hull', 2): 420 if kind != 'P17' else 330, ('hull', 3): 74}
     if kind == 'LafflyS15': M.most.update({('hull', 2): 400, ('wheel', 3): 4})
     if kind == 'P17': M.free = ('wheel_l1',)

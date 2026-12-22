@@ -207,6 +207,14 @@ public:
     int pointed = -1;                                           // key of the counter under the pointer
     // Whether the camera is down at the battle, or looks at the war.
     bool atBattle(const Camera& c) const { return now_ && c.dist < 100000 && std::hypot(c.x - scene.x - 11000, c.y - scene.y - 11000) < 45000; }
+    // What there is to hear near the camera: one entry for each stand that is drawn, under its key, the battle on the table
+    // first. Where nobody fights by the battle's rules shots are empty and both ends 0. Shots and raids are in metres from (x, y), the corner of its ground on the map, and shots are
+    // counted from `from`; both ends in seconds since midnight, 1 September. A new `until` is a new beat; within a beat the
+    // muzzles may move once more, when somebody comes near enough to see them, but no shot comes or goes.
+    // Everybody's fire is in it, seen or not: sound may come from where it comes from, but must not say who fires.
+    struct Heard { int key = -1; double x = 0, y = 0; int from = 0, until = 0; std::vector<sound::Shot> shots; std::vector<sound::Raid> raids; };
+    std::vector<Heard> heard;
+    // The same for the table's battle alone; to go when src/sound reads `heard`.
     // The shots being shown, with muzzles and targets where the units layer draws them, and the dive bombers, so
     // that what is seen and what is heard are the same thing. For the time from before() to now(), if that is at shotsUntil, seconds.
     std::vector<sound::Shot> shots;

@@ -208,6 +208,7 @@ struct Headquarters {                                           // of a regiment
     Study study;
     int line = 0, look = 0, decided = -1, rounds = 0;
     int failed = 0;                                             // attacks in a row that took nothing
+    int rest = 0;                                               // no new attack before this minute
 };
 
 // ---- Weather, smoke, and what is left on the field --------------------------------------------------------------
@@ -319,7 +320,7 @@ public:
     std::string scene;                                          // which ground this is fought on, for loading
 
     // Rules taken away, to learn what each does to a battle (battle --without NAME). Nothing in the game sets this.
-    enum Rule : uint32_t { Gaps = 1, Digging = 2, Woods = 4, Stealth = 8, Fear = 16, Ammunition = 32, Weariness = 64, Recovery = 128, Shells = 256, Racks = 512 };
+    enum Rule : uint32_t { Gaps = 1, Digging = 2, Woods = 4, Stealth = 8, Fear = 16, Ammunition = 32, Weariness = 64, Recovery = 128, Shells = 256, Racks = 512, Patrols = 1024 };
     uint32_t without = 0;
     static uint32_t rule(const std::string& name);              // "gaps", "digging" ...; 0 if there is none
 
@@ -452,6 +453,7 @@ private:
     void weigh(int index);
     void carryOut(int index, const Option& o);
     void retire(int index, int32_t x, int32_t y);
+    bool follow(int index);                                     // nobody in the way: on, marching
     const Fire* planned(const Company& battery) const;
     bool serves(const Company& battery) const;                  // is it one of those that fire for the attacks now?
     bool wanted(Side side, int32_t x, int32_t y) const;          // is somebody about to attack there? Decimetres

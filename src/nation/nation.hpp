@@ -314,6 +314,7 @@ public:
     void refit(int formation, int men, int guns = -1, int tanks = -1);     // thousandths it still has; guns: and all other weapons
     int daysLeft(int formation) const;          // of drill before it can be ready, if men and weapons come in time; 0: it is in the field
     void lose(int formation) { formations_[size_t(formation)].stage = Formation::Gone; }
+    int enrol(int type);                        // a division that others have formed joins: men and weapons out of the depots, as far as they go; its number in formations()
     void disband(int formation);                // its men and weapons go back to the depots
     void recall(int64_t men);                   // a call-up in part, in peace: so many of the reserve are with the colours from today, and away from their work; 0: all home again
     void draft(int64_t men);                    // of those just called up, so many are with divisions that this economy did not raise

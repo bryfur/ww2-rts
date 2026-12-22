@@ -185,7 +185,6 @@ for i, m in enumerate(M):
         if last is None or rm != last.get(k): H.append((f'{m}-01', f'mix.{k}', rm, '', OURS, ''))
     last = {k: round(v[i] * price[k] / 1000) for k, v in made.items()}
 H.append(('1939-09-01', 'mix.civil', 1, '', 'borrowed', ''))
-H.append(('1939-12-20', 'raise.dcr', 2, '', 'OOB', '')); H.append(('1940-02-01', 'raise.dlc', 5, '', 'OOB', '')); H.append(('1940-03-01', 'raise.dlm', 1, '', 'OOB', ''))
 import os
 path, fitted = c.out + '/choices_history.tsv', ''
 if os.path.exists(path):

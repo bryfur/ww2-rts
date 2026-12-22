@@ -838,6 +838,23 @@ void Economy::troops(const Demand&, Supply& s, int) {
         s.ready.push_back({int(n), f.type, f.quality});
     }
 }
+int Economy::enrol(int type) {
+    const Data& D = *data;
+    Formation f;
+    f.type = int16_t(type), f.pattern = int16_t(D.pattern(type, day_)), f.number = int16_t(++raised_[type]), f.since = day_, f.stage = Formation::Field, f.trained = D.types[size_t(type)].weeks * 7;
+    const Pattern& w = D.patterns[size_t(f.pattern)];
+    f.men = int32_t(std::min<int64_t>(full(w), ready_)), ready_ -= f.men, field_ += f.men;
+    int64_t need = 0, have = 0;
+    for (int k = 0; k < kKinds; ++k) if (w.need[k]) {
+        int64_t by[kDesigns] = {}, worth = 0;
+        f.have[k] = issue(Kind(k), int64_t(w.need[k]) * 1000, by);
+        for (size_t i = 0; i < D.designs.size(); ++i) { fielded_[i] += by[i]; if (D.designs[i].kind == k) worth = D.designs[i].price; }
+        need += part(int64_t(w.need[k]) * 1000, worth), have += part(f.have[k], worth);
+    }
+    f.quality = need ? int32_t(mul(1000, have, need)) : 1000;
+    formations_.push_back(f);
+    return int(formations_.size()) - 1;
+}
 void Economy::disband(int n) {
     Formation& f = formations_[size_t(n)];
     if (f.stage == Formation::Gone) return;

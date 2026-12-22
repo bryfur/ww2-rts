@@ -15,13 +15,13 @@ constexpr int kMetres = 600;                                    // of track a da
 }  // namespace
 
 // How much of what the units of each front want its depots can give: shells, fuel. Thousandths would do; it is not stored.
-void Campaign::rations(float (&share)[nation::kFronts][2]) const {
+void Campaign::rations(Country& home) const {
+    auto& share = home.share;
     for (auto& s : share) s[0] = s[1] = 1;
-    if (!home) return;
     int64_t want[nation::kFronts][2] = {};
     for (auto& u : units) if (u.nation == home.nation && !u.gone_() && u.state != State::OnTrain && !u.cut && (companies || u.state != State::Away)) {
         const Type& t = types[size_t(u.type)];
-        auto& w = want[frontOf(u.cell)];
+        auto& w = want[home.frontOf(u.cell)];
         w[0] += shellLoad(t) * (1000 - u.ammo) / 1000, w[1] += fuelLoad(t) * (1000 - u.fuel) / 1000;
     }
     for (int f = 0; f < nation::kFronts; ++f) {
@@ -37,20 +37,21 @@ void Campaign::rations(float (&share)[nation::kFronts][2]) const {
 }
 
 // `points` arrive by road; bread, shells and fuel share them by what is lacking.
-void Campaign::feed(Unit& u, float points, const float (&share)[nation::kFronts][2]) {
+void Campaign::feed(Unit& u, float points) {
     const Type& t = types[size_t(u.type)];
     // In a pocket there is the town's bread. Shells are what was inside when it closed, and in a fortified town a little from its
     // arsenal; petrol there is none, and the depots of the front are outside.
-    const bool shut = u.cut > 0, ours = home && u.nation == home.nation && !shut;
-    const nation::Front f = frontOf(u.cell);
+    Country* k0 = books(u.nation);
+    const bool shut = u.cut > 0, ours = k0 && !shut;
+    const nation::Front f = ours ? k0->frontOf(u.cell) : nation::East;
     const float fuel = t.motorised ? kFuel : kLittleFuel;
-    float food = float(1000 - u.supply) * kFood, ammo = float(1000 - u.ammo) * kAmmo * (ours ? share[f][0] : 1), drive = float(1000 - u.fuel) * fuel * (ours ? share[f][1] : 1);
+    float food = float(1000 - u.supply) * kFood, ammo = float(1000 - u.ammo) * kAmmo * (ours ? k0->share[f][0] : 1), drive = float(1000 - u.fuel) * fuel * (ours ? k0->share[f][1] : 1);
     if (shut) ammo = stronghold(u.cell) ? std::min(ammo, points / 4) : 0, drive = 0;
     const float all = food + ammo + drive, k = all > points ? points / all : 1;
     const int a = int(ammo * k / kAmmo), d = int(drive * k / fuel);
     u.supply = int16_t(std::min(1000, u.supply + int(food * k / kFood))), u.ammo = int16_t(u.ammo + a), u.fuel = int16_t(u.fuel + d);
     if (!ours) return;
-    auto& q = home.depot[f];
+    auto& q = k0->depot[f];
     const int64_t shells = shellLoad(t) * a / 1000, petrol = std::min(q.fuel, fuelLoad(t) * d / 1000);
     for (int c = 0; c < nation::kShells; ++c) q.shells[c] -= std::min(q.shells[c], shells * kParts[c] / 1000);
     q.usedShells += shells, q.fuel -= petrol, q.usedFuel += petrol;
@@ -120,7 +121,7 @@ void Campaign::supplies() {
                     // First the bridge, if one is down there. Only while they are there does it go on.
                     if (auto down = std::find_if(bridges.begin(), bridges.end(), [&](const Bridge& b) { return b.cell == q && b.rail && b.state == Bridge::Blown && !b.battle; }); down != bridges.end()) { mend(*down, 6); continue; }
                     // the Soviet Union also has to change the gauge. Without an enemy left they get on twice as fast.
-                    int rate = (o2 == soviet_ ? 9 : home && o2 == home.nation ? std::clamp(20 + home.metres / kMetres, 20, 60) : nations[o2].skill > 0 ? 30 : 15) * (quiet_[o2] ? 2 : 1);
+                    int rate = (o2 == soviet_ ? 9 : books(o2) ? std::clamp(20 + books(o2)->metres / kMetres, 20, 60) : nations[o2].skill > 0 ? 30 : 15) * (quiet_[o2] ? 2 : 1);
                     track[size_t(q)] = uint8_t(std::min(100, track[size_t(q)] + rate));
                 }
             }
@@ -151,8 +152,8 @@ void Campaign::supplies() {
 
     for (auto& u : units) if (u.inField() && war(u.nation)) ++eaters[size_t(area[size_t(u.cell)])];
     std::vector<int> eaten(main.size());
-    float share[nation::kFronts][2];
-    rations(share);
+    if (home) rations(home);
+    for (auto& k : lands) rations(k);
     for (size_t i = 0; i < units.size(); ++i) {
         Unit& u = units[i];
         if (u.gone_() || !war(u.nation) || u.state == State::OnTrain || (u.state == State::Away && !companies)) continue;       // away in a battle opened by hand: it comes back with what it has
@@ -166,11 +167,11 @@ void Campaign::supplies() {
             // Horse columns reach less far than lorries.
             int f = flow[size_t(u.cell)];
             if (!t.motorised) f = std::max(0, f - std::max(0, int(haul[size_t(u.cell)]) - 60) / 4);
-            feed(u, float(f) * 1.3f, share);
+            feed(u, float(f) * 1.3f);
             if (age > 48 && haul[size_t(u.cell)] < 0) u.cut = 1;
         } else {
             u.cut = int16_t(std::min(9999, u.cut + 6));
-            if (a && stores[size_t(a)] > eaten[size_t(a)]) feed(u, 60, share), eaten[size_t(a)] += 6;
+            if (a && stores[size_t(a)] > eaten[size_t(a)]) feed(u, 60), eaten[size_t(a)] += 6;
         }
         u.siege = int16_t(u.cut && besieged(u) ? std::min(9999, u.siege + 6) : u.cut ? std::max(0, u.siege - 6) : 0);
         // Bread, oats and cattle from the land; in a pocket that is eaten bare in some days.

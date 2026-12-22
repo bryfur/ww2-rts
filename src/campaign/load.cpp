@@ -645,36 +645,51 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         if (strange) notes.push_back(std::to_string(strange) + " divisions to come are of a kind that no file of types has");
     }
 
-    // Germany's economy, and how its regions and divisions lie on this map. Without it the war runs on transport alone.
-    auto files = std::make_shared<nation::Files>();
-    Table link;
-    if (const uint8_t de = nation("Germany"); !std::getenv("WW2_NO_ECONOMY") && de && nation::load(nation::findData(f.own), *files, why, at.id) && link.read(own("economy", "economy.tsv"))) {
+    // The economies, and how their regions and divisions lie on this map. Without them the war runs on transport alone.
+    c.player = nation(country.empty() ? "Germany" : country);
+    if (!c.player) { error = "no such country at this start: " + country; return false; }
+    auto books = [&](Country& k, uint8_t whose, const std::string& folder, const std::string& links) {
+        auto files = std::make_shared<nation::Files>();
+        Table link;
+        if (!whose) return false;
+        if (!nation::load(folder, *files, why, at.id) || !link.read(links)) { notes.push_back("no war economy of " + c.nations[whose].name + ": " + (why.empty() ? links : why)), why.clear(); return false; }
         const auto& d = *files->data;
-        c.home.planHours = c.nations[de].planHours;
-        c.home.nation = de, c.home.kinds.resize(c.types.size()), c.home.regions.resize(d.regions.size());
+        k.planHours = c.nations[whose].planHours;
+        k.nation = whose, k.kinds.resize(c.types.size()), k.regions.resize(d.regions.size());
         for (auto& r : link.rows) {
             const std::string what = link.text(r, "what"), key = link.text(r, "key");
             std::istringstream list(link.text(r, "value"));
             if (what == "type") {
                 auto at = typeAt.find(plain(key));
-                if (at == typeAt.end()) { notes.push_back("economy.tsv: no type " + key); continue; }
-                for (std::string k; list >> k;) if (int i = d.type(k); i >= 0) c.home.kinds[size_t(at->second)].push_back(int16_t(i)); else notes.push_back("economy.tsv: the economy has no division type " + k);
+                if (at == typeAt.end()) { notes.push_back(links + ": no type " + key); continue; }
+                for (std::string one; list >> one;) if (int i = d.type(one); i >= 0) k.kinds[size_t(at->second)].push_back(int16_t(i)); else notes.push_back(links + ": the economy has no division type " + one);
             } else if (int i = d.region(key); i >= 0) {
                 for (std::string one; std::getline(list, one, ';');) {
-                    const size_t digit = one.find_first_of("0123456789");
+                    const size_t digit = one.find_first_of("-0123456789");
                     auto v = numbers(digit == std::string::npos ? "" : one.substr(digit));
                     const int cell = v.size() == 2 ? place(v[0], v[1]) : -1;
-                    if (cell >= 0 && g->land[size_t(cell)]) c.home.regions[size_t(i)].push_back(cell); else notes.push_back("economy.tsv: no land at" + one);
+                    if (cell >= 0 && g->land[size_t(cell)]) k.regions[size_t(i)].push_back(cell); else notes.push_back(links + ": no land at" + one);
                 }
-            } else notes.push_back("economy.tsv: no region " + key);
+            } else notes.push_back(links + ": no region " + key);
         }
-        c.home.files = std::move(files);
-    } else if (!why.empty()) notes.push_back("no war economy: " + why);
+        k.files = std::move(files);
+        return true;
+    };
+    if (!std::getenv("WW2_NO_ECONOMY")) {
+        books(c.home, nation("Germany"), nation::findData(f.own), own("economy", "economy.tsv"));
+        // Which of the others have one at this start, and whether it runs whoever plays or only when he plays that country.
+        if (Table e; e.read(f.own + "/../countries/economies.tsv")) for (auto& r : e.rows) if (e.text(r, "start") == at.id) {
+            const uint8_t n = nation(e.text(r, "nation"));
+            if (!n || (e.text(r, "when") != "always" && n != c.player)) continue;
+            Country k;
+            k.id = e.text(r, "id"), k.raises = false;
+            const std::string folder = f.own + "/../countries/" + k.id;
+            if (books(k, n, folder + "/economy", folder + "/links.tsv")) c.lands.push_back(std::move(k));
+        }
+    }
     // The navies: data/navy, beside this area's folder. Without them the sea is empty, as it was.
     std::string dry;
     if (navy::Files at{f.own + "/../navy", f.oob, f.own + "/../units"}; !std::getenv("WW2_NO_NAVY") && std::filesystem::exists(at.navy + "/classes.tsv") && !navy::read(at, world, c.start / 24, c.sea, dry, notes)) notes.push_back("no navies: " + dry), c.sea = {};
-    c.player = nation(country.empty() ? "Germany" : country);
-    if (!c.player) { error = "no such country at this start: " + country; return false; }
     if (c.cabinets) c.cabinets.states.player = c.cabinets.power[c.player], c.cabinets.states.begin(c.cabinets.data, at.day, c.seed);
     c.begin();
     return true;

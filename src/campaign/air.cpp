@@ -134,7 +134,8 @@ void Campaign::air() {
     for (size_t i = 0; i < wings.size(); ++i) {
         Wing& w = wings[i];
         // Where the economy reckons with spares, no more can fly than it has parts for.
-        const int most = home && w.nation == home.nation && home.economy.fit() ? w.planes * home.economy.fit() / 1000 : w.planes;
+        const Country* k = books(w.nation);
+        const int most = k && k->economy.fit() ? w.planes * k->economy.fit() / 1000 : w.planes;
         if (w.ready < most) w.ready = int16_t(std::min<int>(most, w.ready + draw(float(w.planes - w.ready) * 0.25f, int(i), 22)));
         else w.ready = int16_t(most);
     }
@@ -180,8 +181,9 @@ void Campaign::air() {
         if (s < 0 || w.ready < 3 || w.role == Role::Transport) continue;
         // The shares of the economy's sheet: against the plan of the first day, so that history's own shares change nothing.
         float weight[2] = {1, 1};
-        if (home && w.nation == home.nation) {
-            const auto front = frontOf(w.cell);
+        if (const Country* own = books(w.nation)) {
+            const Country& home = *own;
+            const auto front = home.frontOf(w.cell);
             auto part = [&](const nation::Policy& p, nation::Mission m2) { return float(p.air[front][m2] + 1) / float(p.air[front][nation::Support] + p.air[front][nation::Interdiction] + 2); };
             weight[0] = part(home.economy.policy, nation::Support) / part(home.files->start, nation::Support), weight[1] = part(home.economy.policy, nation::Interdiction) / part(home.files->start, nation::Interdiction);
         }
@@ -214,8 +216,9 @@ void Campaign::air() {
             v *= 0.85f + 0.3f * unit(int(i), 20, z);
             if (v > best + 0.2f) best = v, w.zone = int32_t(z), w.sortie = what;
         }
-        if (w.zone >= 0 && home && w.nation == home.nation) {   // without spirit on its field a group stays there
-            auto& d = home.depot[frontOf(w.cell)];
+        if (Country* own = books(w.nation); w.zone >= 0 && own) {    // without spirit on its field a group stays there
+            Country& home = *own;
+            auto& d = home.depot[home.frontOf(w.cell)];
             const int64_t need = w.ready * home.files->data->get("avgas_per_sortie");
             if (d.avgas < need) w.zone = -1;
             else d.avgas -= need;
@@ -298,8 +301,8 @@ void Campaign::air() {
         auto bring = [&](int16_t& store, int64_t load) { if (store >= 350 || kg <= 0 || load <= 0) return int64_t(0); const int64_t need = load * (350 - store) / 1000, give = std::min(kg, need); store = int16_t(store + give * 1000 / load), kg -= give; return give; };
         const int64_t petrol = t.motorised ? bring(u.fuel, fuelLoad(t)) : 0, shells = bring(u.ammo, shellLoad(t));
         bring(u.supply, int64_t(t.men) * 14 + int64_t(t.horses) * 40);
-        if (home && u.nation == home.nation) {
-            auto& q = home.depot[frontOf(w.cell)];
+        if (Country* own = books(u.nation)) {
+            auto& q = own->depot[own->frontOf(w.cell)];
             q.fuel -= std::min(q.fuel, petrol), q.usedFuel += petrol, q.usedShells += shells;
             for (int c = 0; c < nation::kShells; ++c) q.shells[c] -= std::min(q.shells[c], shells * kParts[c] / 1000);
         }

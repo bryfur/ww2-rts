@@ -10,13 +10,15 @@ namespace campaign {
 using namespace nation;
 
 namespace {
-// Where the war of each neighbour is fought, for the shares between fronts. Everything else is the east.
+// Where the war of each neighbour is fought, for the shares between fronts, seen from Germany. Everything else is the east.
 Front frontAgainst(const std::string& n) {
     for (const char* w : {"France", "Belgium", "Netherlands", "Luxembourg", "Luxemburg", "United Kingdom", "Ireland", "Spain", "Portugal"}) if (n == w) return West;
     for (const char* w : {"Denmark", "Norway", "Sweden", "Finland", "Iceland"}) if (n == w) return North;
     for (const char* w : {"Italy", "Yugoslavia", "Greece", "Bulgaria", "Albania", "Turkey", "Switzerland"}) if (n == w) return South;
     return East;
 }
+// Seen from anywhere else: by the compass between the capitals, a little in favour of north and south, for the fronts of Europe run that way less often.
+Front frontBetween(double x, double y) { return std::abs(x) * 0.8 > std::abs(y) ? x > 0 ? East : West : y > 0 ? North : South; }
 bool tank(int k) { return k >= LightTank && k <= TankHunter; }
 bool gun(int k) { return k == FieldGun || k == HeavyHowitzer; }
 int role(int k) { return k == Fighter || k == Heavyfighter ? int(Role::Fighter) : k == Bomber ? int(Role::Bomber) : k == DiveBomber ? int(Role::Dive) : k == OtherPlane ? int(Role::Recon) : -1; }
@@ -30,18 +32,24 @@ constexpr int kRear = 6;                                        // squares from 
 constexpr int64_t kIdle = 16;                                   // kilograms of fuel a day for each lorry of a division that stands still. Invented
 }  // namespace
 
-void Campaign::muster() {
+void Campaign::muster(Country& home) {
     const Ground& g = *ground;
     // Each square of Germany belongs to the front of the nearest neighbour.
-    front_.assign(g.size(), 255);
+    auto& front = home.front;
+    front.assign(g.size(), 255);
+    std::vector<uint8_t> of(nations.size(), East);
+    int capital = -1;
+    for (auto& q : g.cities) if (q.capital && q.country == home.nation) capital = q.cell;
+    for (size_t n = 1; n < nations.size(); ++n) if (home.id == "DE") of[n] = uint8_t(frontAgainst(nations[n].name));
+        else for (auto& q : g.cities) if (q.capital && q.country == n && capital >= 0) of[n] = uint8_t(frontBetween(g.mapX(q.cell) - g.mapX(capital), g.mapY(q.cell) - g.mapY(capital)));
     std::deque<int> next;
-    for (int c : g.landCells) if (uint8_t h = law[size_t(c)]; h && h != home.nation) front_[size_t(c)] = uint8_t(frontAgainst(nations[h].name)), next.push_back(c);
+    for (int c : g.landCells) if (uint8_t h = law[size_t(c)]; h && h != home.nation) front[size_t(c)] = of[h], next.push_back(c);
     while (!next.empty()) {
         const int c = next.front();
         next.pop_front();
-        for (int d = 0; d < 8; d += 2) if (int q = g.step(c, d); q >= 0 && front_[size_t(q)] == 255) front_[size_t(q)] = front_[size_t(c)], next.push_back(q);
+        for (int d = 0; d < 8; d += 2) if (int q = g.step(c, d); q >= 0 && front[size_t(q)] == 255) front[size_t(q)] = front[size_t(c)], next.push_back(q);
     }
-    for (auto& f : front_) if (f == 255) f = Home;
+    for (auto& f : front) if (f == 255) f = Home;
 
     Economy& e = home.economy;
     e.policy = home.files->start, e.begin(home.files->data);
@@ -55,7 +63,7 @@ void Campaign::muster() {
             for (int k : home.kinds[size_t(u.type)]) if (!used[i] && e.formations()[i].type == k) { used[i] = 1, u.formation = int16_t(i); break; }
         home.countedGuns += u.guns;
         // What was loaded in August: half of what the divisions carry, over again.
-        auto& d = home.depot[frontOf(u.cell)];
+        auto& d = home.depot[home.frontOf(u.cell)];
         const Type& t = types[size_t(u.type)];
         const int64_t shells = shellLoad(t) / 2;
         for (int c = 0; c < kShells; ++c) d.shells[c] += shells * kParts[c] / 1000;
@@ -63,12 +71,12 @@ void Campaign::muster() {
     }
     for (auto& w : wings) if (w.role != Role::Transport && w.nation == home.nation) {
         const int64_t day = w.planes * home.files->data->get("avgas_per_sortie");
-        home.depot[frontOf(w.cell)].avgas += day * kDays, home.depot[frontOf(w.cell)].dayAvgas += day;
+        home.depot[home.frontOf(w.cell)].avgas += day * kDays, home.depot[home.frontOf(w.cell)].dayAvgas += day;
         home.countedPlanes[int(w.role)] += w.planes;
     }
 }
 
-void Campaign::account() {
+void Campaign::account(Country& home) {
     Economy& e = home.economy;
     const Data& data = *home.files->data;
     if (e.today() != hour / 24) return;                         // it began on the same morning
@@ -134,7 +142,7 @@ void Campaign::account() {
     const int64_t gonePart = std::clamp<int64_t>(k.prisoners + k.interned + k.scattered - home.countedTaken, 0, tolls);
     home.countedTaken = k.prisoners + k.interned + k.scattered;
     for (auto& u : units) if (u.nation == home.nation) {
-        const int f = frontOf(u.cell);
+        const int f = home.frontOf(u.cell);
         const int64_t taken = tolls ? u.toll * gonePart / tolls : 0, dead = taken + (u.toll - taken) / 3;
         d.front[f].dead += dead, d.front[f].hurt += u.toll - dead, fallen += u.toll, weight[f] += u.toll;
         u.toll = 0;
@@ -244,8 +252,8 @@ void Campaign::account() {
         }
     }
     std::vector<int32_t> again;
-    for (int f : home.waiting) if (!recruit(f, e.formations()[size_t(f)].quality)) again.push_back(f);
-    for (auto& a : s.ready) if (!recruit(a.formation, a.quality)) again.push_back(a.formation);
+    for (int f : home.waiting) if (!recruit(home, f, e.formations()[size_t(f)].quality)) again.push_back(f);
+    for (auto& a : s.ready) if (!recruit(home, a.formation, a.quality)) again.push_back(a.formation);
     home.waiting = std::move(again);
 
     // Weapons go to those who are short of them and out of the fight. Broken up at home, a division leaves the map.
@@ -287,12 +295,12 @@ void Campaign::account() {
         say(Event::Note, home.nation, -1, 1, "Steel for the quarter: " + nation::kilotonnes(asked) + " thousand tonnes a month asked, " + nation::kilotonnes(c.steel) + " to be had." + (worst < 0 ? "" : std::string(" ") + nation::kOfficeName[worst] + ": " + c.office[worst].without) + " The page Allotment of the war economy (E) has the rest", true);
     }
     // The record of a month that is over is on the economy's sheet; the diary says so.
-    if (nation::dateOf(e.today()).day == 1) if (const int m = monthOf(e.today()) - 1; !nation::record(data, m).empty()) say(Event::Note, home.nation, -1, 1, "What Germany did in " + month(m) + " behind the fronts: the record is on the page Report of the war economy (E)", true);
+    if (nation::dateOf(e.today()).day == 1) if (const int m = monthOf(e.today()) - 1; !nation::record(data, m).empty()) say(Event::Note, home.nation, -1, 1, "What " + nations[home.nation].name + " did in " + month(m) + " behind the fronts: the record is on the page Report of the war economy (E)", true);
     for (auto& u : units) if (u.nation == home.nation) home.countedGuns += u.guns;
 }
 
 // A division as the economy has built it. The pattern it was built after is the one that stands in the field.
-void Campaign::equip(Unit& u, const Formation& f) const {
+void Campaign::equip(const Country& home, Unit& u, const Formation& f) const {
     const std::string& name = home.files->data->patterns[size_t(f.pattern)].name;
     if (!name.empty() && types[size_t(u.type)].id != name) for (size_t i = 0; i < types.size(); ++i) if (types[i].nation == u.nation && types[i].id == name) {
         auto& k = home.kinds[i];
@@ -309,18 +317,20 @@ void Campaign::equip(Unit& u, const Formation& f) const {
 
 bool Campaign::resting(int i) const {
     const Unit& u = units[size_t(i)];
-    return home && u.nation == home.nation && !u.gone_() && u.state == State::Mobilising && !u.home && u.formation >= 0 && home.economy.formations()[size_t(u.formation)].stage == Formation::Refit;
+    const Country* k = books(u.nation);
+    return k && !u.gone_() && u.state == State::Mobilising && !u.home && u.formation >= 0 && k->economy.formations()[size_t(u.formation)].stage == Formation::Refit;
 }
 Reply Campaign::considerRest(int i) const {
     Reply r;
     auto no = [&](Answer a) { r.answer = a; return r; };
     if (i < 0 || size_t(i) >= units.size() || units[size_t(i)].gone_()) return no(Answer::Gone);
     const Unit& u = units[size_t(i)];
-    if (!home || u.nation != home.nation || u.formation < 0 || (player && !friends(player, u.nation))) return no(Answer::Foreign);
+    const Country* k = books(u.nation);
+    if (!k || u.formation < 0 || (player && !friends(player, u.nation))) return no(Answer::Foreign);
     if (u.state == State::Mobilising) return no(Answer::Mobilising);
     if (u.state == State::Away || u.assault >= 0) return no(Answer::InBattle);
     if (u.train != Rail::None) return no(Answer::OnTrain);
-    if (home.economy.formations()[size_t(u.formation)].stage != Formation::Field) return no(Answer::NotNow);
+    if (k->economy.formations()[size_t(u.formation)].stage != Formation::Field) return no(Answer::NotNow);
     if (!u.inField() || u.cut > 0 || hostileNear(u.cell, u.nation)) return no(Answer::TooNear);
     const Ground& g = *ground;
     bool station = false;
@@ -342,7 +352,7 @@ Reply Campaign::rest(int i) {
     Unit& u = units[size_t(i)];
     const Type& t = types[size_t(u.type)];
     auto part = [](int64_t have, int64_t full) { return full > 0 ? int(std::clamp<int64_t>(have * 1000 / full, 0, 1000)) : 1000; };
-    home.economy.refit(u.formation, part(u.men, u.start), part(u.guns, t.guns), part(u.tanks + u.broken, t.tanks));
+    books(u.nation)->economy.refit(u.formation, part(u.men, u.start), part(u.guns, t.guns), part(u.tanks + u.broken, t.tanks));
     u.next = u.assault = -1, u.gone = 0, u.path.clear(), u.nextTarget = -1, u.target = u.cell, u.mission = Mission::Stand;
     u.state = State::Mobilising, u.ready = hour + r.march;
     say(Event::Note, u.nation, u.cell, 0, u.name + " is out of the line and is made up again", true).unit = i;
@@ -350,7 +360,7 @@ Reply Campaign::rest(int i) {
 }
 
 // A division is formed. It takes the name history gave the next one of its kind; when those run out it is a new one.
-bool Campaign::recruit(int formation, int quality) {
+bool Campaign::recruit(Country& home, int formation, int quality) {
     const Formation& f = home.economy.formations()[size_t(formation)];
     if (f.stage != Formation::Field) return true;
     auto fits = [&](const Unit& u) { auto& k = home.kinds[size_t(u.type)]; return u.nation == home.nation && std::find(k.begin(), k.end(), f.type) != k.end(); };
@@ -361,7 +371,7 @@ bool Campaign::recruit(int formation, int quality) {
     for (auto& u : units) if (u.formation == formation) {       // rebuilt at home, or a division turned into another kind
         if (!fits(u)) return true;                              // it still bears its old name: the change of name brings the rest
         const int32_t old = u.men, before = u.start;
-        equip(u, f);
+        equip(home, u, f);
         // Those who came are fresh from the depots: the more of them, the less it has seen.
         if (u.men > old && old > 0) u.experience = int16_t((int64_t(u.experience) * old + int64_t(std::min<int>(u.experience, kFresh)) * (u.men - old)) / u.men);
         u.cohesion = 1000, u.fatigue = 0, nations[u.nation].start += u.start - before;
@@ -393,7 +403,7 @@ bool Campaign::recruit(int formation, int quality) {
         for (auto& q : ground->cities) if (q.capital && q.country == u.nation && friends(u.nation, owner[size_t(q.cell)])) u.cell = room(q.cell, u.nation);
     }
     if (u.cell < 0 || !friends(u.nation, owner[size_t(u.cell)])) return false;
-    equip(u, f);
+    equip(home, u, f);
     const int weeks = std::max(1, home.files->data->types[size_t(f.type)].weeks);
     u.formation = int16_t(formation);
     u.experience = int16_t(u.experience * std::clamp(400 + 600 * f.trained / (weeks * 7), 400, 1000) / 1000);
@@ -417,6 +427,7 @@ bool Campaign::recruit(int formation, int quality) {
 // What the economy does when a division ends by its own side's order. Its men and weapons go back to the depots, unless it
 // lives on in one the economy has turned it into: the light divisions of 1939. Those stay light until that has been ordered.
 bool Campaign::ends(Unit& u, const Change& c) {
+    Country& home = *books(u.nation);
     if (u.formation >= 0) {
         const Formation& f = home.economy.formations()[size_t(u.formation)];
         const int next = home.files->data->types[size_t(f.type)].becomes;
@@ -441,7 +452,7 @@ void Campaign::inherit() {
         const int cell = room(u.cell, u.nation);
         if (cell < 0) { home.waiting.push_back(formation); continue; }
         u.formation = int16_t(formation), u.cell = u.target = cell;
-        equip(u, f);
+        equip(home, u, f);
         u.state = f.stage == Formation::Field ? State::Ready : State::Mobilising, u.ready = f.stage == Formation::Field ? hour : hour + 24 * 365;
         joined[size_t(i)] = 1, nations[u.nation].start += u.start, home.countedGuns += u.guns;
         const std::string news = u.name + " is formed from a light division";

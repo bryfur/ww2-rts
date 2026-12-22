@@ -163,7 +163,6 @@ date	key	value	unit	source	note
 1939-12-01	mix.br693	2340		ours	
 1939-12-01	mix.transport	700		ours	
 1939-12-01	mix.recon	11400		ours	
-1939-12-20	raise.dcr	2		OOB	
 1940-01-01	mix.mas36	980		ours	
 1940-01-01	mix.fm29	1440		ours	
 1940-01-01	mix.mortar81	149		ours	
@@ -205,7 +204,6 @@ date	key	value	unit	source	note
 1940-02-01	mix.leo45	8840		ours	
 1940-02-01	mix.br693	3900		ours	
 1940-02-01	mix.recon	12600		ours	
-1940-02-01	raise.dlc	5		OOB	
 1940-03-01	mix.mas36	1260		ours	
 1940-03-01	mix.fm29	1678		ours	
 1940-03-01	mix.mortar81	186		ours	
@@ -227,7 +225,6 @@ date	key	value	unit	source	note
 1940-03-01	mix.br693	4550		ours	
 1940-03-01	mix.transport	840		ours	
 1940-03-01	mix.recon	13200		ours	
-1940-03-01	raise.dlm	1		OOB	
 1940-04-01	mix.mas36	1400		ours	
 1940-04-01	mix.fm29	1748		ours	
 1940-04-01	mix.mortar81	205		ours	

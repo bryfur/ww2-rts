@@ -49,10 +49,7 @@ template <class A> void Campaign::visit(A& a) {
     auto all = [&](auto&... v) { (a.number(v), ...); };
     all(hour, start, version, seed, player, pactHour, sectors, companies);
     a.list(nations, [&](Nation& n) { a.text(n.name), all(n.skill, n.planHours, n.boldness, n.replace, n.foes, n.friends, n.opens, n.warSince, n.dead, n.prisoners, n.interned, n.scattered, n.tanksLost, n.planesLost, n.start, n.rear, n.rearLeft, n.fallen); });
-    bool backed = bool(home);
-    a.number(backed);
-    if (backed != bool(home)) a.ok = false;                     // begun with an economy, or without one
-    if (home && a.ok) {
+    auto country = [&](Country& home) {
         std::vector<uint8_t> bytes;
         if (!A::reading) bytes = home.economy.save();
         a.list(bytes, [&](uint8_t& b) { a.number(b); });
@@ -71,6 +68,18 @@ template <class A> void Campaign::visit(A& a) {
             for (auto& x : f.lost) a.number(x);
             all(f.men, f.dead, f.hurt, f.trains);
         }
+    };
+    bool backed = bool(home);
+    a.number(backed);
+    if (backed != bool(home)) a.ok = false;                     // begun with an economy, or without one
+    if (home && a.ok) country(home);
+    uint8_t others = uint8_t(lands.size());
+    a.number(others);
+    if (others != lands.size()) a.ok = false;                   // begun with other countries' books
+    for (auto& k : lands) if (a.ok) {
+        uint8_t whose = k.nation;
+        a.number(whose);
+        if (whose != k.nation) a.ok = false; else country(k);
     }
     bool ships = bool(sea);
     a.number(ships);

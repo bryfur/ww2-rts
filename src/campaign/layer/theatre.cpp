@@ -169,6 +169,7 @@ void Theatre::chancellery(Game& g) {
     auto mix = [&](int64_t v) { stamp = (stamp ^ uint64_t(v)) * 1099511628211ull; };
     if (war_->cabinets) {
         for (auto& a : war_->asks()) mix(a.row), mix(a.due);
+        for (auto& a : war_->cabinets.states.choices()) mix(a.question), mix(a.kind), mix(a.with), mix(a.due);        // also what others begin: a war he may stand by
         for (size_t i = 0; i < war_->cabinets.data->questions.size(); ++i) if (const auto& k = war_->cabinets.states.crisis(int(i)); k.stage) mix(int64_t(i) << 8 | k.stage), mix(k.due), mix(k.deed);
     }
     if (desk_ == stamp) return;

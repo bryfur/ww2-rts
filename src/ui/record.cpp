@@ -26,6 +26,14 @@ std::string office(const app::Game& g, const char* key, const char* other) {
     return s.empty() ? other : s;
 }
 
+// A source as a reader wants it: who and what. How we came by it, which chapters and what is disputed stands in the file and on the page of sources.
+static std::string brief(std::string s) {
+    size_t end = s.size();
+    for (const char* stop : {"; ", " (", ". "}) if (const size_t at = s.find(stop, 24); at != std::string::npos) end = std::min(end, at);
+    s.resize(end);
+    if (s.size() > 96) { s.resize(s.find_last_of(' ', 92)); while (!s.empty() && (s.back() == ',' || s.back() == ':')) s.pop_back(); s += " ..."; }
+    return s;
+}
 // "HERBERT p. 194; YAHAD" with the titles of a country's own sources.tsv, and of data/nation's, in the places of the keys.
 static std::string titles(const std::string& keys, const std::string& id) {
     static std::map<std::string, std::map<std::string, std::string>> books;
@@ -45,7 +53,7 @@ static std::string titles(const std::string& keys, const std::string& id) {
         const std::string key = one.substr(0, end);
         if (key.empty() || key == "ours" || key == "memory") continue;          // whoever reads has nothing of that
         const auto mine = own.find(key), it = mine != own.end() ? mine : all.find(key);
-        out += (out.empty() ? "" : "; ") + (mine == own.end() && it == all.end() ? one : it->second + one.substr(end));
+        out += (out.empty() ? "" : "; ") + (mine == own.end() && it == all.end() ? one : (mine != own.end() ? brief(it->second) : it->second) + one.substr(end));
     }
     return out;
 }

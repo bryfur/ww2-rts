@@ -7,11 +7,11 @@
 
 namespace sim {
 namespace {
-constexpr char kMagic[7] = {'W', 'W', '2', 'B', 'A', 'T', 'T'};      // and the version, a digit: 2 has beats, words and fire in the air, 3 any number of weapons, 4 the day the war began, 5 shelled ground, 6 guns from outside, 7 the evenings of staffs
+constexpr char kMagic[7] = {'W', 'W', '2', 'B', 'A', 'T', 'T'};      // and the version, a digit: 2 has beats, words and fire in the air, 3 any number of weapons, 4 the day the war began, 5 shelled ground, 6 guns from outside, 7 the evenings of staffs, 9 bridges (8 is another branch's)
 
 struct Writer {
     std::vector<uint8_t> out;
-    int version = 7;
+    int version = 9;
     bool ok = true;
     template <class T> void number(T& v) { static_assert(std::is_arithmetic_v<T> || std::is_enum_v<T>); auto* p = reinterpret_cast<const uint8_t*>(&v); out.insert(out.end(), p, p + sizeof v); }
     void text(std::string& s) { auto n = uint32_t(s.size()); number(n), out.insert(out.end(), s.begin(), s.end()); }
@@ -90,6 +90,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
             if (a.version < 2) b.beats = 1;
             for (Battalion& n : b.battalions) n.hq = -1;        // on the staff's map nobody stands above them
             a.ok &= b.sound();
+            if (a.ok) b.span();                                 // on his map as he knows them
             p = std::make_shared<Battle>(std::move(b));
         };
         if constexpr (std::is_same_v<A, Writer>) { Study copy = h.study; game(copy.base), game(copy.before), game(copy.map); }
@@ -109,6 +110,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
     auto count = [&](Tally& t) { all(t.men[0], t.men[1], t.machines[0], t.machines[1]); };
     if (a.version >= 5) a.list(torn, [&](Torn& t) { for (uint16_t& n : t.count) a.number(n); all(t.x, t.y, t.lit); });
     if (a.version >= 6) a.list(outside, [&](Outside& g) { all(g.id, g.side, g.weapon, g.guns, g.x, g.y, g.rounds, g.start, g.end, g.aimX, g.aimY, g.spread, g.heavy); });
+    if (a.version >= 9) a.list(bridges, [&](Bridge& b) { all(b.id, b.x, b.y, b.length, b.state, b.by, b.known, b.since); });
     if (a.version >= 3) { a.list(tally, count); for (Tally& t : besides) count(t); return; }
     tally.assign(17, {});                                       // room for seventeen weapons and three others
     for (Tally& t : tally) count(t);
@@ -150,6 +152,8 @@ bool Battle::sound() const {
     for (const FireTask& f : fires) ok &= fire(f);
     for (const Strike& s : strikes) ok &= side(s.side);
     for (const Hulk& h : hulks) ok &= in(h.company, 0, nc) && in(h.kind, 0, kKinds);
+    for (const Bridge& b : bridges) ok &= b.state < Bridge::kStates && side(b.by) && b.length >= 0;
+    for (size_t i = 1; i < bridges.size(); ++i) ok &= bridges[i - 1].id < bridges[i].id;
     for (size_t i = 1; i < torn.size(); ++i) ok &= torn[i - 1].y != torn[i].y ? torn[i - 1].y < torn[i].y : torn[i - 1].x < torn[i].x;
     return ok;
 }
@@ -164,13 +168,13 @@ std::vector<uint8_t> Battle::save() const {
 }
 std::string Battle::sceneOf(const std::vector<uint8_t>& b) {
     std::string s;
-    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '7') return s;
+    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '9' || b[7] == '8') return s;
     Reader r{b.data() + 8, b.data() + b.size() - 8, b[7] - '0'};
     r.text(s);
     return s;
 }
 bool Battle::load(const std::vector<uint8_t>& b) {
-    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '7') return false;
+    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '9' || b[7] == '8') return false;
     uint64_t check = 0;
     std::memcpy(&check, b.data() + b.size() - 8, 8);
     if (check != sum(b.data(), b.size() - 8)) return false;
@@ -180,6 +184,7 @@ bool Battle::load(const std::vector<uint8_t>& b) {
     n.visit(r, true);
     if (!r.ok || r.p != r.end || !n.sound() || (!scene.empty() && n.scene != scene)) return false;
     *this = std::move(n);
+    span();
     return true;
 }
 }  // namespace sim

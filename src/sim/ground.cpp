@@ -189,6 +189,10 @@ int32_t Ground::region(Mover who, size_t s) const {
     return it != squares_->end() && size_t(*it) == s ? links.square[size_t(it - squares_->begin())] : 0;
 }
 
+bool Ground::passes(int32_t x, int32_t y, Mover who) const {
+    const int W = w / S, H = h / S, size = cell * S;
+    return W && H && cost_[size_t(who)][size_t(std::clamp(y / size, 0, H - 1) * W + std::clamp(x / size, 0, W - 1))] != 255;
+}
 bool Ground::gap(int32_t x, int32_t y) const {
     const int W = w / S, H = h / S, size = cell * S;
     return W && H && gap_[size_t(std::clamp(y / size, 0, H - 1) * W + std::clamp(x / size, 0, W - 1))];

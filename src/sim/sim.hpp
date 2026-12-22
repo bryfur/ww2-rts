@@ -103,6 +103,7 @@ struct Ground {
     float sight(int32_t ax, int32_t ay, int32_t bx, int32_t by) const;
     float view(int32_t ax, int32_t ay, int32_t bx, int32_t by) const;       // the same from cell to cell, remembered
     // The cheapest way, as x y pairs in metres, next last. If there is none, as near as one can get, and false.
+    bool passes(int32_t x, int32_t y, Mover who) const;         // is there a way for him over this place, metres? After prepare()
     bool path(int32_t x0, int32_t y0, int32_t x1, int32_t y1, Mover who, std::vector<int32_t>& out) const;
     bool gap(int32_t x, int32_t y) const;                       // at a way through a bank or over a river
     const std::vector<std::pair<int32_t, int32_t>>& ways() const { return ways_; }     // the middle of every crossing, metres
@@ -325,6 +326,20 @@ struct Event {
 struct Volley { int shooter, target, weapon; int32_t men, noise, flank; int left; int32_t x = 0, y = 0; int spread = 0; };      // left: beats
 struct Hit { int shooter, target, weapon, kind; bool wrecked; int crew, in; };  // a vehicle about to be put out of action, in so many beats
 
+// A bridge on the ground of a battle. Blown it carries nobody; what else a whole one carries, and whom not, is not reckoned with yet.
+struct Bridge {
+    enum State : uint8_t { Whole, Prepared, Blown, kStates };
+    uint64_t id = 0;                                            // map::Bridge::id: the same in the war and on the map
+    int32_t x = 0, y = 0;                                       // its middle, metres
+    int32_t length = 0;
+    State state = Whole;
+    Side by = Side::Germany;                                    // who prepared or blew it
+    uint8_t known = 0;                                          // a bit for each side that knows it is blown
+    int32_t since = -1;                                         // the minute in which it came to that; -1: as it always was
+    Carry carry() const { return state == Blown ? Carry::None : Carry::All; }
+};
+struct Blown { uint64_t id; int when; };                        // for drawing: which, and in which second
+
 // Shelled ground, by cells of 64 m from the ground's corner; only those that were hit. It is remembered for whoever draws the
 // field and has no effect on the fighting. Where in its cell the n-th shell of a kind fell follows from the cell and n
 // (src/physics), so whoever comes later sees the same craters and ruins as whoever watched.
@@ -368,6 +383,8 @@ public:
     Weather weather;
     std::vector<Smoke> smokes;
     std::vector<Hulk> hulks;
+    std::vector<Bridge> bridges;                                // by id: src/sim/bridges.cpp. Whoever cuts the ground gives them, with add() and span()
+    std::vector<Blown> blown;                                   // in this minute, for drawing
     std::vector<Torn> torn;                                     // by y, then x: torn.cpp
     std::vector<Burst> bursts;                                  // for drawing, neither saved nor hashed: the shells of this minute as far as it has gone
     std::vector<Event> events;
@@ -419,6 +436,14 @@ public:
     // the same minute, whose troops come behind ours. False if it cannot be done; both drop what the staffs were weighing.
     bool move(Ground to, int32_t dx, int32_t dy);
     bool absorb(Battle&& other);
+    // Bridges: src/sim/bridges.cpp. Only between two minutes.
+    void add(const std::vector<Bridge>& more);                  // of ground that is new, or of another battle there; for one that is known the later state counts
+    void span();                                                // the ground lets over them whom they carry: after prepare(), load() and every change
+    bool prepare(size_t bridge, Side by);                       // charges are laid
+    bool blow(size_t bridge, Side by);                          // false while troops of its own are on it or near it: ask again
+    bool clear(const Bridge& b, Side of) const;                 // none of theirs on it, nor within 150 m
+    int wayOf(const Bridge& b) const;                           // which of ground.ways() it is; -1: none
+    std::vector<Bridge> bridgesAs(Side side) const;             // as that side knows them
     float light() const;                                        // 0 night .. 1 day
     int visibility() const;                                     // metres, for mist and haze
     // The battle as this side imagines it: its own troops as they are, the enemy as last seen or guessed. Nothing else.
@@ -509,6 +534,7 @@ private:
     void salvage();
     void forget(int company);
     void burn(int32_t x, int32_t y);
+    void notice();                                              // who sees that a bridge is gone
     void tear(int shooter, int weapon, Torn::Kind k, int32_t x, int32_t y);        // one falls there, metres
     void tear(const Volley& v);                                 // this beat's shells of a volley
     void kindle(int32_t x, int32_t y);

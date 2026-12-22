@@ -54,6 +54,8 @@ public:
     void draw(app::View& v, bool sun = false);
     void parade(app::View& v, const Moment& m); // all models in rows, to look at them; WW2_PARADE=1
     int count = 0;
+    struct Mark { float x, y, z, size, light; Nation nation; };
+    std::vector<Mark> marks;                    // lighter ground under whoever stands on it
 private:
     struct Figure { float x, y, z, yaw; uint32_t up, pose; float scale; uint32_t tint; float travel = 0; };
     // What a thing on the ground is doing, beyond where it stands. Everything that is drawn goes through show(): whoever has
@@ -67,6 +69,7 @@ private:
         int8_t outside = -1;                    // the commander looks out: 0 through his glasses, 1 with his hands on the hatch; -1 not
         Nation nation = German;                 // his, and that of whoever serves it
         bool burnt = false, thrown = false;     // a wreck; its turret knocked off its ring
+        uint32_t who = 0;                       // a number of his own, the same for ever: which face, load or number he has
     };
     void show(Model m, float dist, Figure f, const Pose& p);
     void usePack(app::View& v);                 // packed.cpp: what the file of models from Blender has

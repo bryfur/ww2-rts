@@ -4,6 +4,7 @@
 #include "words.hpp"
 #include "campaign/battlefield.hpp"
 #include "campaign/campaign.hpp"
+#include "navy/layer/sea.hpp"
 #include <unordered_map>
 #include <functional>
 #include <map>
@@ -175,6 +176,25 @@ private:
     void crisisSheet(Paint&, app::Game&, const app::Paper&);
     std::map<int, int> turns_;                                  // [question]: the stage and the day it was last told of
     int forcing_ = -1;                                         // asked once whether to march now
+
+    void tonightSheet(Paint&, app::Game&);                     // tonight.cpp: what could march, F8
+    bool tonight_ = false;
+
+    // sea.cpp: the navy: its harbours and squadrons, and their orders
+    int openSea(const app::Game&) const;                       // the squadron that is chosen, or -1; Game::squadron
+    int seaAt(const app::Game&, float x, float y) const;
+    void chooseSea(app::Game&, int squadron);
+    bool seaPoint(app::Game&, float x, float y);
+    bool signSea(app::Game&);
+    std::vector<app::SeaRow> seaList(const app::Game&) const;
+    void seaRowsPage(Paint&, app::Game&, Rect);
+    void seaSheet(Paint&, app::Game&);
+    void seaOrderSheet(Paint&, app::Game&);
+    void drawSea(Paint&, app::Game&);
+    bool waters_ = false;                                      // the left paper shows the navy
+    std::string harbour_;                                       // the one whose squadrons are listed
+    int seaTop_ = 0, offer_ = 0;
+    std::vector<app::SeaOrder> offers_;                         // what the place pointed at may mean; offer_ is the pencilled one
 
     // air.cpp: the air force: its commands, their orders, and where they fly
     struct AirRow { int hq, depth, ready, planes, start; };
@@ -381,7 +401,7 @@ private:
     std::vector<std::string> credits_;
     int creditsTop_ = 0;
     bool menuKey(int key, app::Game&);
-    bool modal() const { return menu_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
+    bool modal() const { return menu_ || tonight_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
     std::string summary(const app::Game&) const;               // of this moment, for the list of saves
     void autosave(app::Game&, const std::string& name);
     void readSettings(app::Game&);

@@ -203,12 +203,11 @@ private:
             if (style != map::Style::South) green = mix(green, {.36f, .47f, .17f}, smooth(4.3f, 5.2f, month) * (1 - smooth(6.0f, 7.3f, month)) * 0.6f);
             green = mix(green, {.55f, .52f, .32f}, 0.45f * lot * lot);
             Plant grass = meadow(f, X + x, Y + y, h, lot, green, dead, month, crop);
-            const bool kept = under && under->is[render::Trodden::Flat][size_t(gy * kSide + gx)];        // it stays in its cell
-            const int bx = kept ? gx : int(std::floor(x / cell)), by = kept ? gy : int(std::floor(y / cell));
+            const int bx = int(std::floor(x / cell)), by = int(std::floor(y / cell));
             if (under && bx >= 0 && by >= 0 && bx < kSide && by < kSide) {
                 const auto bit = size_t(by * kSide + bx);
-                // Pressed flat by a vehicle: nothing stands there; the rut itself is in the earth's sheets (physics/layer/breaking.cpp).
-                if (under->is[render::Trodden::Gone][bit] || under->is[render::Trodden::Flat][bit]) crop.kind = grass.kind = None;
+                if (under->is[render::Trodden::Gone][bit]) crop.kind = grass.kind = None;
+                else if (under->is[render::Trodden::Flat][bit]) for (Plant* q : {&crop, &grass}) if (q->kind != Lump) q->size *= 0.22f, q->c = mix(q->c, {.42f, .37f, .24f}, 0.35f);       // the ruts themselves are in the earth: src/physics
             }
             const auto cm = [](float s) { return uint32_t(std::clamp(s, 0.0f, 1.27f) * 100); };
             const auto place = [](float a) { return uint32_t(std::clamp((a + 1) / float(kSquare + 2), 0.0f, 1.0f) * 65535); };           // a row may lie a little outside

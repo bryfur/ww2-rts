@@ -292,6 +292,10 @@ cart of a family	*	PeasantCart.2 PeasantCart
 37 mm anti-aircraft	Soviet Union	Flak37Soviet
 37 mm anti-aircraft	*	Flak37
 37 mm anti-aircraft	Germany	Flak37
+# A gun's team: the pairs in front pull by long traces past those behind; the drivers ride the near, or left, horses. Without these models all are HorseDraught.
+near horse in front	*	HorseLeadNear
+horse in front	*	HorseLead
+near horse at the pole	*	HorseDraughtNear
 # Dress: soldiers of an army, a trade or a year for which src/units/cast.cpp, dressUp(), has no figure of its own.
 # The old German helmet: the new one was accepted on 25 June 1935 and more than a million were made in two years (Wikipedia, "Stahlhelm"); collectors see the old one
 # in many pictures of 1939 and 1940 (germanhelmetvault.com/heer). No order to hand it in was found: the dates and the shares (all, one in three, one in thirteen) are ours.

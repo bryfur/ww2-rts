@@ -801,6 +801,8 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
         return k != SDLK_F11;
     }
     if ((morning_ || end_) && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE)) { morning_ = end_ = false; return true; }
+    if (tonight_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE || k == SDLK_F8)) { tonight_ = false; return true; }
+    if (k == SDLK_F8 && g.war && !modal() && begun_) { tonight_ = true, sound::play(sound::Cue::Paper); return true; }
     if (day_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE)) { day_ = false; return true; }
     if (aloft_ && warKey(code, k, v, g)) return true;
     if (code >= SDL_SCANCODE_1 && code <= SDL_SCANCODE_9) {
@@ -857,7 +859,7 @@ void Ui::under(app::View& v, app::Game& g) {
     view_ = &v, lookScale_ = p.s;
     if (aloft_) {
         for (auto& k : g.counters) taken_.push_back({k.x0, k.y0, k.x1, k.y1});
-        drawAir(p, g), drawWar(p, g), drawRecord(p, g);
+        drawAir(p, g), drawSea(p, g), drawWar(p, g), drawRecord(p, g);
         return;
     }
     if (!g.now()) return;
@@ -918,6 +920,7 @@ void Ui::publish(app::View& v, app::Game& g) {
         if (k.key >= app::Game::kStaffKey) put("staff:" + g.war->hqs[size_t(k.key - app::Game::kStaffKey)].name, x, y);
         else for (int i : k.units) if (g.war->friends(g.nation, g.war->units[size_t(i)].nation)) put("division:" + g.war->units[size_t(i)].name, x, y); else put(say("foe:%d", ++foes), x, y);
     }
+    if (aloft_ && g.war) for (auto& k : g.seaCounters) if (const float x = (k.x0 + k.x1) / 2, y = (k.y0 + k.y1) / 2; !hot(x, y)) put("sea:" + g.war->sea.squadrons[size_t(k.squadron)].name, x, y);
     for (auto& o : g.others) if (const app::Stand* s = stand(g, o.stand); s && s->before && size_t(o.mark.company) < s->before->companies.size()) {
         const float x = (o.mark.x0 + o.mark.x1) / 2, y = (o.mark.y0 + o.mark.y1) / 2;
         if (x > 16 && y > 16 && x < v.w - 16 && y < v.h - 16 && !hot(x, y)) put("other:" + s->before->companies[size_t(o.mark.company)].name, x, y);

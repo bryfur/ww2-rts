@@ -174,6 +174,7 @@ void Terrain::visit(int level, uint32_t x, uint32_t y, int parent) {
             const float h = float(size) / 2, u0 = x0 + (k & 1 ? h : 0), v0 = y0 + (k & 2 ? h : 0);
             need[k] = !outside(u0, v0, u0 + h, v0 + h, z0, z1);
             auto it = resident_.find(key(level + 1, cx, cy));
+            if (it != resident_.end() && slots_[size_t(it->second)].bare && slots_[size_t(it->second)].used + 3 <= tick_) slots_[size_t(it->second)] = Slot{}, resident_.erase(it), it = resident_.end();
             if (it != resident_.end()) { slots_[size_t(it->second)].used = tick_; continue; }
             float d = distance(u0, v0, u0 + h, v0 + h, z0, z1);
             want(level + 1, cx, cy, need[k] ? d : d + float(size) * 4);         // out of sight comes last
@@ -229,13 +230,16 @@ void Terrain::upload(double time) {
                 if (u + 3 <= tick_ && (f < 0 || u < slots_[size_t(thingOwner_[f])].used)) f = i;
             }
             if (f >= 0) {
-                if (thingOwner_[f] >= 0) slots_[size_t(thingOwner_[f])].things = -1;
+                if (thingOwner_[f] >= 0) {                      // whoever gives up his houses and trees is loaded again when he comes back into sight
+                    Slot& o = slots_[size_t(thingOwner_[f])];
+                    resident_.erase(o.key), o = Slot{};
+                }
                 thingOwner_[f] = s, t.things = f;
                 size_t bytes = std::min<size_t>(g.tile->things.size(), kThingMax) * sizeof(Thing);
                 gpu_->write(things_, uint64_t(f) * kThingMax * sizeof(Thing), g.tile->things.data(), bytes);
                 std::copy(std::begin(g.tile->count), std::end(g.tile->count), t.count);
                 t.planted = std::move(g.planted);
-            }
+            } else t.bare = true;                               // no room for them now
         }
     }
     std::lock_guard l(mutex_);

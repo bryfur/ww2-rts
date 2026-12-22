@@ -318,3 +318,8 @@ h45	4.5-inch howitzer	United Kingdom	field_gun		114 mm howitzers	114		enwiki
 aa3in	3-inch 20 cwt	United Kingdom	flak_heavy		76 mm anti-aircraft guns	76.2		enwiki
 vmed	Vickers Medium Mark I and II	United Kingdom	medium_tank		Vickers Medium	47	in service until 1938	enwiki
 mk2l	Light tanks Mk II to V	United Kingdom	light_tank		light tank Mk II	7.7	two men and one machine gun; the Mk V, of 1935, had three men and two guns	memory
+mg13	MG 13	Germany	mg		light machine guns	7.92	standard light machine gun until 1935, then slowly replaced by the MG 34	enwiki
+mg08	MG 08	Germany	mg		heavy machine guns	7.92		enwiki
+lemw	7.58 cm leichter Minenwerfer	Germany	mortar		76 mm trench mortars	75.8		enwiki
+mmw	17 cm mittlerer Minenwerfer	Germany	mortar		170 mm trench mortars	170		tacnote; memory
+lefh16	10.5 cm leFH 16	Germany	field_gun		105 mm howitzers	105	replaced by the leFH 18 from 1937 on	enwiki

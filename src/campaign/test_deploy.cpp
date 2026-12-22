@@ -248,7 +248,7 @@ int main(int argc, char** argv) {
         std::map<std::string, int> lent;
         for (size_t i = 0; i < w.units.size(); ++i) if (n.clear(), deploy::unfold(then, w, int(i), n); !n.empty()) ++lent[w.types[size_t(w.units[i].type)].id];
         int own = 0;
-        for (auto& [name, k] : lent) for (auto* done : {"French", "British"}) own += name.rfind(done, 0) == 0;
+        for (auto& [name, k] : lent) for (auto* done : {"French", "British", "German"}) own += name.rfind(done, 0) == 0;
         printf("       1936: stand-ins for %zu types:", lent.size());
         for (auto& [name, k] : lent) printf(" %s (%d);", name.c_str(), k);
         puts("");

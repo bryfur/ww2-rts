@@ -1310,3 +1310,35 @@ British garrison brigade, 1936	British machine-gun company, 1936	4	rifle battali
 British garrison brigade, 1936	British rifle company, 1936	12	rifle battalions	memory; ours
 British garrison brigade, 1936	British 18-pounder battery, 1936	2	artillery	memory; ours
 British garrison brigade, 1936	British field company, 1936	1	engineers	memory; ours
+German infantry division, 1936	German rifle company, 1936	27	rifle battalions	memory; ours
+German infantry division, 1936	German machine-gun company, 1936	9	rifle battalions	memory; ours
+German infantry division, 1936	German Minenwerfer company, 1936	3	regiments	memory; ours
+German infantry division, 1936	German anti-tank company, 1936	3	regiments	memory; ours
+German infantry division, 1936	German 105 mm battery, 1936	9	artillery	memory; ours
+German infantry division, 1936	German engineer company, 1936	3	engineer battalion	memory; ours
+German infantry division, 1936	German mounted squadron, 1936	1	reconnaissance	memory; ours
+German infantry division, 1936	German bicycle squadron, 1936	1	reconnaissance	memory; ours
+German panzer division, 1936	German Panzer I company, 1936	16	panzer brigade	ldw; ours
+German panzer division, 1936	German motorised rifle company, 1936	6	rifle regiment	ldw; ours
+German panzer division, 1936	German motorised machine-gun company, 1936	2	rifle regiment	ldw; ours
+German panzer division, 1936	German motorcycle company, 1936	3	motorcycle battalion	ldw; ours
+German panzer division, 1936	German motorised machine-gun company, 1936	1	motorcycle battalion	ldw; ours
+German panzer division, 1936	105 mm battery	6	artillery	ldw; ours
+German panzer division, 1936	German anti-tank company	3	anti-tank battalion	ldw; ours
+German panzer division, 1936	armoured car company	2	reconnaissance	ldw; ours
+German panzer division, 1936	German motorcycle company, 1936	1	reconnaissance	ldw; ours
+German panzer division, 1936	German engineer company	1	engineers	ldw; ours
+German cavalry brigade, 1936	German mounted squadron, 1936	15	cavalry regiments	memory; ours
+German cavalry brigade, 1936	German mounted machine-gun squadron, 1936	3	cavalry regiments	memory; ours
+German cavalry brigade, 1936	German horse artillery battery	2	artillery	memory; ours
+German cavalry brigade, 1936	German anti-tank company, 1936	1	anti-tank	memory; ours
+German mountain brigade, 1936	German mountain rifle company, 1936	21	mountain battalions	ldw; ours
+German mountain brigade, 1936	German mountain machine-gun company, 1936	7	mountain battalions	ldw; ours
+German mountain brigade, 1936	75 mm mountain battery	6	artillery	ldw; ours
+German mountain brigade, 1936	German anti-tank company	1	anti-tank	ldw; ours
+German mountain brigade, 1936	German engineer company, 1936	1	engineers	ldw; ours
+German Landespolizei inspection, 1936	German Landespolizei company, 1936	27	rifle battalions	memory; ours
+German Landespolizei inspection, 1936	German Landespolizei machine-gun company, 1936	9	rifle battalions	memory; ours
+German motorised regiment, 1936	German motorised rifle company, 1936	9	motorised battalions	memory; ours
+German motorised regiment, 1936	German motorised machine-gun company, 1936	3	motorised battalions	memory; ours
+German motorised regiment, 1936	German anti-tank company, 1936	1	division	memory; ours

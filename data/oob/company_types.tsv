@@ -465,3 +465,20 @@ British mixed tank company, 1936	United Kingdom	proposed	Tank	80		Vickers Medium
 British light tank company, 1936	United Kingdom	proposed	Tank	65		light tank Mk II:18	enwiki; ours	100	0	14	12	smle:30 mk2l:18	Light company, Royal Tank Corps	ours	380	190	
 British 3-inch anti-aircraft battery, 1936	United Kingdom	proposed	AntiAir	150	rifles:110,76 mm anti-aircraft guns:8,light machine guns:4		enwiki; ours	175	0	24	6	smle:130 lewis:4 aa3in:8	Anti-aircraft battery, Royal Artillery	ours	300	30	
 British searchlight company, 1936	United Kingdom	proposed	Engineer	260	rifles:200,light machine guns:24		memory; ours	300	0	30	8	smle:240 lewis:24	Anti-aircraft company, Royal Engineers (searchlights)	memory; ours	300	30	
+German rifle company, 1936	Germany	proposed	Rifle	155	rifles:122,light machine guns:9		min37; ours	180	13	1	0	k98k:150 mg13:9	Schützenkompanie	ours	75	50	
+German machine-gun company, 1936	Germany	proposed	MachineGun	145	rifles:65,heavy machine guns:12		memory; ours	165	75	0	1	k98k:105 mg08:12	Maschinengewehrkompanie	memory; ours	75	40	
+German Minenwerfer company, 1936	Germany	proposed	Artillery	160	76 mm trench mortars:6,170 mm trench mortars:2,light machine guns:2		tacnote	185	115	0	0	k98k:140 mg13:2 lemw:6 mmw:2	13. (Minenwerfer-) Kompanie	tacnote (132 men in the platoons); ours	130	20	
+German anti-tank company, 1936	Germany	proposed	AntiTank	115	rifles:55,37 mm Pak 36:9,light machine guns:3		memory; ours	150	0	32	18	k98k:90 mg13:3 pak36:9	14. (Tankabwehr-) Kompanie	memory; ours	300	30	
+German engineer company, 1936	Germany	proposed	Engineer	165	rifles:120,light machine guns:9		memory; ours	190	30	2	1	k98k:150 mg13:9	Pionierkompanie	memory; ours	75	50	
+German mounted squadron, 1936	Germany	proposed	Cavalry	165	rifles:120,light machine guns:9		memory; ours	195	205	1	1	k98k:160 mg13:9	Reiterschwadron	memory; ours	200	55	
+German mounted machine-gun squadron, 1936	Germany	proposed	Cavalry	140	rifles:75,heavy machine guns:8		memory; ours	165	175	1	1	k98k:120 mg08:8	Maschinengewehrschwadron	memory; ours	200	50	
+German bicycle squadron, 1936	Germany	proposed	Rifle	160	rifles:120,light machine guns:9,heavy machine guns:2		memory; ours	175	0	6	12	k98k:140 mg13:9 mg08:2	Radfahrschwadron	memory; ours	200	50	
+German motorised rifle company, 1936	Germany	proposed	MotorRifle	170	rifles:125,light machine guns:9		memory; ours	195	0	20	10	k98k:155 mg13:9	Schützenkompanie (mot.)	memory; ours	350	55	
+German motorcycle company, 1936	Germany	proposed	MotorRifle	160	rifles:115,light machine guns:9		memory; ours	175	0	12	55	k98k:140 mg13:9	Kradschützenkompanie	memory; ours	450	55	
+German motorised machine-gun company, 1936	Germany	proposed	MachineGun	145	rifles:65,heavy machine guns:12		memory; ours	170	0	24	8	k98k:110 mg08:12	Maschinengewehrkompanie (mot.)	memory; ours	350	45	
+German Panzer I company, 1936	Germany	proposed	Tank	80		Panzer I:17	ldw; ours	135	0	17	16	k98k:50 pz1:17	Panzerkompanie	ours	230	130	
+German mountain rifle company, 1936	Germany	proposed	Rifle	160	rifles:120,light machine guns:9		memory; ours	205	45	0	0	k98k:175 mg13:9	Gebirgsjägerkompanie	memory; ours	75	50	
+German mountain machine-gun company, 1936	Germany	proposed	MachineGun	160	rifles:75,heavy machine guns:10		memory; ours	220	85	0	0	k98k:170 mg08:10	Gebirgs-Maschinengewehrkompanie	memory; ours	75	40	
+German Landespolizei company, 1936	Germany	proposed	Rifle	150	rifles:125,light machine guns:6		ours	165	4	2	2	k98k:150 mg13:6	Hundertschaft der Landespolizei	ours	75	50	
+German Landespolizei machine-gun company, 1936	Germany	proposed	MachineGun	120	rifles:75,heavy machine guns:6		ours	140	30	2	2	k98k:115 mg08:6	Maschinengewehr-Hundertschaft	ours	75	40	
+German 105 mm battery, 1936	Germany	proposed	Artillery	140	105 mm howitzers:4,light machine guns:2		memory; ours	160	115	1	2	k98k:130 mg13:2 lefh16:4	Batterie leichter Feldhaubitzen	memory; ours	130	20	

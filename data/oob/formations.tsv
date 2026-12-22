@@ -465,3 +465,20 @@ uk36_re	United Kingdom	battalion	Divisional engineers, 1936	Divisional engineers
 uk36_tbm	United Kingdom	battalion	Mixed tank battalion, 1936	Battalion, Royal Tank Corps		memory; ours	low
 uk36_tbl	United Kingdom	battalion	Light tank battalion, 1936	Light battalion, Royal Tank Corps		memory; ours	low
 uk36_rha	United Kingdom	regiment	Horse artillery brigade, 1936	Royal Horse Artillery brigade		memory; ours	low
+ger36_bn	Germany	battalion	Infantry battalion, 1936	Infanteriebataillon		min37; memory	low
+ger36_rgt	Germany	regiment	Infantry regiment, 1936	Infanterieregiment		tacnote; ours	low
+ger36_ab	Germany	battalion	Light artillery battalion, 1936	leichte Artillerieabteilung		memory; ours	low
+ger36_ar	Germany	regiment	Artillery regiment, 1936	Artillerieregiment		memory; ours	low
+ger36_eng	Germany	battalion	Engineer battalion, 1936	Pionierbataillon		memory; ours	low
+ger36_rec	Germany	battalion	Reconnaissance battalion, 1936	Aufklärungsabteilung		memory; ours	low
+ger36_pzb	Germany	battalion	Panzer battalion, 1936	Panzerabteilung		ldw; ours	low
+ger36_pzr	Germany	regiment	Panzer regiment, 1936	Panzerregiment		ldw	low
+ger36_rb	Germany	battalion	Rifle battalion, motorised, 1936	Schützenbataillon		memory; ours	low
+ger36_rr	Germany	regiment	Rifle regiment, 1936	Schützenregiment		memory; ours	low
+ger36_rm	Germany	regiment	Motorised infantry regiment, 1936	Infanterieregiment (mot.)		memory; ours	low
+ger36_mcb	Germany	battalion	Motorcycle battalion, 1936	Kradschützenbataillon		memory; ours	low
+ger36_recm	Germany	battalion	Motorised reconnaissance battalion, 1936	Aufklärungsabteilung (mot.)		memory; ours	low
+ger36_at	Germany	battalion	Anti-tank battalion, 1936	Panzerabwehrabteilung		memory; ours	low
+ger36_cav	Germany	regiment	Cavalry regiment, 1936	Kavallerieregiment		memory; ours	low
+ger36_mtb	Germany	battalion	Mountain battalion, 1936	Gebirgsjägerbataillon		memory; ours	low
+ger36_lpb	Germany	battalion	Landespolizei battalion, 1936	Landespolizeiabteilung		memory; ours	low

@@ -2871,3 +2871,95 @@ uk36_tbl	support	uk_rgt	1			memory; ours	low
 uk36_tbl	company	British light tank company, 1936	3			memory; ours	low
 uk36_rha	support	uk_rgt	1			memory; ours	low
 uk36_rha	company	British horse artillery battery, 1936	2			memory; ours	low
+German infantry division, 1936	support	ger_div_staff	1	staff		memory; ours	low
+German infantry division, 1936	formation	ger36_rgt	3			memory; ours	low
+German infantry division, 1936	formation	ger36_ar	1	artillery		memory; ours	low
+German infantry division, 1936	support	ger_obs	1	artillery		memory; ours	low
+German infantry division, 1936	formation	ger36_eng	1	engineer battalion		memory; ours	low
+German infantry division, 1936	formation	ger36_rec	1	reconnaissance		memory; ours	low
+German infantry division, 1936	support	ger_sig	1	signals		memory; ours	low
+German infantry division, 1936	support	ger_sup_h	1	services		memory; ours	low
+German infantry division, 1936	support	ger_adm	1	services		memory; ours	low
+German infantry division, 1936	support	ger_med	1	services		memory; ours	low
+German infantry division, 1936	support	ger_vet	1	services		memory; ours	low
+German panzer division, 1936	support	ger_div_staff_m	1	staff		ldw; ours	low
+German panzer division, 1936	support	ger_pz_bde	1	panzer brigade		ldw; ours	low
+German panzer division, 1936	formation	ger36_pzr	2	panzer brigade		ldw; ours	low
+German panzer division, 1936	support	ger_rifle_bde	1	staff		ldw; ours	low
+German panzer division, 1936	formation	ger36_rr	1	rifle regiment		ldw; ours	low
+German panzer division, 1936	formation	ger36_mcb	1	motorcycle battalion		ldw; ours	low
+German panzer division, 1936	formation	ger_ar_pz	1	artillery		ldw; ours	low
+German panzer division, 1936	formation	ger36_at	1	anti-tank battalion		ldw; ours	low
+German panzer division, 1936	formation	ger36_recm	1	reconnaissance		ldw; ours	low
+German panzer division, 1936	company	German engineer company	1	engineers		ldw; ours	low
+German panzer division, 1936	support	ger_sig_m	1	signals		ldw; ours	low
+German panzer division, 1936	support	ger_sup_m	1	services		ldw; ours	low
+German panzer division, 1936	support	ger_adm	1	services		ldw; ours	low
+German panzer division, 1936	support	ger_med_m	1	services		ldw; ours	low
+German cavalry brigade, 1936	support	ger_rgt_staff	1	staff		memory; ours	low
+German cavalry brigade, 1936	formation	ger36_cav	3	cavalry regiments		memory; ours	low
+German cavalry brigade, 1936	company	German horse artillery battery	2	artillery		memory; ours	low
+German cavalry brigade, 1936	company	German anti-tank company, 1936	1	anti-tank		memory; ours	low
+German cavalry brigade, 1936	support	ger_sig_co	1	signals		memory; ours	low
+German cavalry brigade, 1936	support	ger_med_s	1	services		memory; ours	low
+German mountain brigade, 1936	support	ger_div_staff	1	staff		ldw; ours	low
+German mountain brigade, 1936	formation	ger36_mtb	7	mountain battalions		ldw; ours	low
+German mountain brigade, 1936	support	ger_rgt_staff	2	mountain battalions		ldw; ours	low
+German mountain brigade, 1936	support	ger_art_staff	1	artillery		ldw; ours	low
+German mountain brigade, 1936	company	75 mm mountain battery	6	artillery		ldw; ours	low
+German mountain brigade, 1936	company	German anti-tank company	1	anti-tank		ldw; ours	low
+German mountain brigade, 1936	company	German engineer company, 1936	1	engineers		ldw; ours	low
+German mountain brigade, 1936	support	ger_sig_co	1	signals		ldw; ours	low
+German mountain brigade, 1936	support	ger_mtn_col	2	services		ldw; ours	low
+German mountain brigade, 1936	support	ger_med_s	1	services		ldw; ours	low
+German Landespolizei inspection, 1936	support	ger_rgt_staff	2	staff		memory; ours	low
+German Landespolizei inspection, 1936	formation	ger36_lpb	9	rifle battalions		memory; ours	low
+German motorised regiment, 1936	formation	ger36_rm	1			memory; ours	low
+ger36_bn	support	ger_bn_staff	1			min37; memory	low
+ger36_bn	company	German rifle company, 1936	3			min37; memory	low
+ger36_bn	company	German machine-gun company, 1936	1			min37; memory	low
+ger36_rgt	support	ger_rgt_staff	1	regiments		tacnote; ours	low
+ger36_rgt	formation	ger36_bn	3	rifle battalions		tacnote; ours	low
+ger36_rgt	company	German Minenwerfer company, 1936	1	regiments		tacnote; ours	low
+ger36_rgt	company	German anti-tank company, 1936	1	regiments		tacnote; ours	low
+ger36_rgt	support	ger_inf_col	1	regiments		tacnote; ours	low
+ger36_ab	support	ger_art_bn	1			memory; ours	low
+ger36_ab	company	German 105 mm battery, 1936	3			memory; ours	low
+ger36_ar	support	ger_art_staff	1			memory; ours	low
+ger36_ar	formation	ger36_ab	3			memory; ours	low
+ger36_eng	support	ger_eng_staff	1			memory; ours	low
+ger36_eng	support	ger_bridge	1			memory; ours	low
+ger36_eng	company	German engineer company, 1936	3			memory; ours	low
+ger36_rec	support	ger_rec_staff	1			memory; ours	low
+ger36_rec	company	German mounted squadron, 1936	1			memory; ours	low
+ger36_rec	company	German bicycle squadron, 1936	1			memory; ours	low
+ger36_pzb	support	ger_bn_staff_m	1			ldw; ours	low
+ger36_pzb	company	German Panzer I company, 1936	4			ldw; ours	low
+ger36_pzr	support	ger_rgt_staff_m	1			ldw	low
+ger36_pzr	formation	ger36_pzb	2			ldw	low
+ger36_pzr	support	ger_pz_wks	1			ldw	low
+ger36_rb	support	ger_bn_staff_m	1			memory; ours	low
+ger36_rb	company	German motorised rifle company, 1936	3			memory; ours	low
+ger36_rb	company	German motorised machine-gun company, 1936	1			memory; ours	low
+ger36_rr	support	ger_rgt_staff_m	1			memory; ours	low
+ger36_rr	formation	ger36_rb	2			memory; ours	low
+ger36_rm	support	ger_rgt_staff_m	1	motorised battalions		memory; ours	low
+ger36_rm	formation	ger36_rb	3	motorised battalions		memory; ours	low
+ger36_rm	company	German anti-tank company, 1936	1	division		memory; ours	low
+ger36_mcb	support	ger_mc_staff	1			memory; ours	low
+ger36_mcb	company	German motorcycle company, 1936	3			memory; ours	low
+ger36_mcb	company	German motorised machine-gun company, 1936	1			memory; ours	low
+ger36_recm	support	ger_rec_staff_m	1			memory; ours	low
+ger36_recm	company	armoured car company	2			memory; ours	low
+ger36_recm	company	German motorcycle company, 1936	1			memory; ours	low
+ger36_at	support	ger_at_staff	1			memory; ours	low
+ger36_at	company	German anti-tank company	3			memory; ours	low
+ger36_cav	support	ger_rgt_staff	1			memory; ours	low
+ger36_cav	company	German mounted squadron, 1936	5			memory; ours	low
+ger36_cav	company	German mounted machine-gun squadron, 1936	1			memory; ours	low
+ger36_mtb	support	ger_bn_staff	1			memory; ours	low
+ger36_mtb	company	German mountain rifle company, 1936	3			memory; ours	low
+ger36_mtb	company	German mountain machine-gun company, 1936	1			memory; ours	low
+ger36_lpb	support	ger_bn_staff	1			memory; ours	low
+ger36_lpb	company	German Landespolizei company, 1936	3			memory; ours	low
+ger36_lpb	company	German Landespolizei machine-gun company, 1936	1			memory; ours	low

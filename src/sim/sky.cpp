@@ -3,6 +3,7 @@
 #include <cmath>
 
 namespace sim {
+enum { pBombX = 45, pBombY };                        // beside 40 to 44, which stand as numbers below
 
 float Battle::light() const {
     const int t = tick % 1440;                                  // half an hour or so of twilight on either side
@@ -72,7 +73,7 @@ void Battle::bomb(const Strike& s) {
     bombed.push_back({s.side, tick, x / 10, y / 10, s.aircraft});
     if (beats > 1) for (int k = 0; k < s.aircraft; ++k) {       // each its own aim, some hundred metres off
         auto off = [&](int purpose) { return int32_t((unit(key, purpose, k) + unit(key, purpose, k + 100) + unit(key, purpose, k + 200) - 1.5f) * 210); };
-        tear(-1, -1, Torn::Load, x / 10 + off(45), y / 10 + off(46));
+        tear(-1, -1, Torn::Load, x / 10 + off(pBombX), y / 10 + off(pBombY));
     }
     burn(x / 10, y / 10);
 }

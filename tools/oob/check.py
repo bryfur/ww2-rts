@@ -109,6 +109,7 @@ COLUMNS = {
     **{"positions_" + d: "unit part level job regiment battalion place lat lon facing width_km mission target target_lat target_lon prepared source confidence km_from_unit note" for d in ("1939-11-30", "1940-04-09", "1940-05-10")},
     **{"positions_forts" + d: "name units lat lon points class planned finished begun dummies guns state since source confidence note" for d in ("_1939-11-30", "_1940-04-09", "_1940-05-10")},
     "units_1936-01-01": "id parent nation level type name commander lat lon strength_pct available source confidence",
+    "sectors_1939-09": "unit sector holder level from from_lat from_lon to to_lat to_lon km since until source confidence note",
     "positions_1936-01-01": "unit part level job regiment battalion place lat lon facing width_km mission target target_lat target_lon prepared source confidence km_from_unit note",
     "division_types_1936": "type nation name men horses trucks tanks guns at_guns battalions speed_km_day motorised armoured source",
     "raising": "id level name raised cover_name garrison lat lon parents police made_of step needs months source confidence note",
@@ -1616,6 +1617,25 @@ def check_battles(units, keys, name="battles", box="", first=datetime.date(1939,
         print(f"{name}: {len(rows)} rows on {len({r['battle'] for r in rows})} battles, figures " + ", ".join(f"{n} {f}" for f, n in kind.items()) + f", {sum(not r['figures'] for r in rows)} rows without numbers")
 
 
+def check_sectors(units, keys):
+    """The west in September 1939: who held the line from where to where."""
+    where, rows, total = {u["id"] for u in units}, table("sectors_1939-09"), {}
+    for r in rows:
+        w = f"sector {r['sector']} ({r['holder']})"
+        if r["unit"] not in where:
+            errors.append(f"{w}: no such unit")
+        d = km(*(float(r[k]) for k in ("from_lat", "from_lon", "to_lat", "to_lon")))
+        if abs(d - number(r, "km", w, 1, 90)) > 1:
+            errors.append(f"{w}: {d:.0f} km from end to end, the file says {r['km']}")
+        inside(r, w, "1940-05-10", "from_lat", "from_lon"), inside(r, w, "1940-05-10", "to_lat", "to_lon")
+        words(r, w, level="division group regiment garrison", confidence=" ".join(CONFIDENCE))
+        if not re.fullmatch(r"1939-0[89](-\d\d)?", r["since"]) or (r["until"] and r["until"] <= r["since"]):
+            errors.append(f"{w}: since {r['since']!r}, until {r['until']!r}")
+        sources_known(r, keys, w)
+        total[r["unit"][:3]] = total.get(r["unit"][:3], 0) + 1
+    print("sectors_1939-09: " + ", ".join(f"{n} of {k}" for k, n in total.items()))
+
+
 def check_positions(units, keys, day=""):
     """Where the parts stood on the first morning, and the works of concrete."""
     tail = "_" + day if day else ""
@@ -1694,6 +1714,7 @@ def main():
     keys = {r["key"] for r in table("sources")}
     check_battles(units, keys)
     check_positions(units, keys)
+    check_sectors(units, keys)
     north, west = (days.get(d, []) for d in ("1940-04-09", "1940-05-10"))
     check_battles(list({u["id"]: u for u in units + north + west}.values()), keys, "battles_1940", "1940", datetime.date(1940, 4, 9), datetime.date(1940, 6, 25))
     check_attached(m, north, "1940-04-09")

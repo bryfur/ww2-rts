@@ -47,6 +47,7 @@ ready on 1 September; outline: later).
 | `battles.tsv` | The battles of September 1939 by day and side: who fought, who held what at dusk, what it cost; 220 rows on 55 battles |
 | `positions.tsv` | Where the regiments, and some battalions, stood in Poland on 1 September 1939 at 04:45; 290 rows for 131 units |
 | `positions_forts.tsv` | Poland's works of concrete on that day: how many were planned, finished, begun, and dummies; 78 rows |
+| `sectors_1939-09.tsv` | Who held which piece of the west in September 1939, from the sea to Basle: the Maginot line by sub-sectors with the fortress regiment of each, the Westwall by divisions and frontier commands, with the two ends of each piece, since when and until when. The straight line between the ends is not the trace of the works (that is `data/map/forts.tsv`); German rows overlap, a division stands behind a frontier command; the note says where a limit is ours |
 | `positions_1939-11-30.tsv`, `positions_forts_1939-11-30.tsv` | The same for Finland and the four Soviet armies on 30 November 1939; the Mannerheim line sector by sector |
 | `battles_1939-11-30.tsv` | The Winter War to 13 March 1940, columns and words as in `battles.tsv`; 92 rows |
 | `positions_1940-04-09.tsv`, `positions_forts_1940-04-09.tsv` | The same for Denmark and Norway: landings by ship group and by air, Danish posts in Jutland, Norwegian regiments where they were to assemble; the coastal forts |

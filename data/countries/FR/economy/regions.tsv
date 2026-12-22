@@ -1,0 +1,8 @@
+# Where France works, in thousandths of the whole of 1939; columns as in data/nation/regions.tsv. All shares ours.
+id	name	mines	oremines	steelworks	synthetic	refinery	buna	smelters	powder	floor	held	working	taken_from	own_ore	source	note
+north	The North and the Pas-de-Calais	640	0	230	0	0	0	0	100	130	1000	1000		0	ours	
+lorraine	Lorraine	130	930	660	0	0	0	0	30	60	1000	1000		0	ours	
+alsace	Alsace and the Vosges	0	0	0	0	1000	0	0	0	40	1000	1000		0	ours	
+paris	Paris and the lower Seine	0	20	20	0	0	500	0	350	430	1000	1000		0	ours	
+centre	The Loire, Le Creusot and Lyon	180	10	80	1000	0	500	250	270	210	1000	1000		0	ours	
+south	The west and the south	50	40	10	0	0	0	750	250	130	1000	1000		0	ours	

@@ -6,7 +6,7 @@
 #include <numeric>
 
 namespace nation {
-const char* const kAbroadName[kAbroad] = {"Food and fodder", "Cotton, wool, hides and timber", "Iron ore", "Oil", "Copper and other metals", "Rubber", "Everything else"};
+const char* const kAbroadName[kAbroad] = {"Food and fodder", "Cotton, wool, hides and timber", "Iron ore", "Oil", "Copper and other metals", "Rubber", "Everything else", "Weapons"};
 namespace {
 int64_t mul(int64_t a, int64_t b, int64_t c) { return c == 0 ? 0 : int64_t(static_cast<__int128>(a) * b / c); }
 int64_t part(int64_t a, int64_t thousandths) { return mul(a, thousandths, 1000); }
@@ -38,6 +38,7 @@ void Economy::wishes(int64_t (&want)[kAbroad][kPurses]) const {
     auto add = [&](Abroad k, int64_t n, int64_t free) { want[k][Free] += part(n, free), want[k][Clearing] += n - part(n, free); };
     for (size_t i = 0; i < D.routes.size(); ++i) if (running(int(i))) {
         auto& r = D.routes[i];
+        if (r.design >= 0) { add(FromArms, mul(part(r.month[date.month - 1], r.scale.at.empty() ? 1000 : r.scale(month)), r.price, 1000000), r.free); continue; }      // thousandths of a piece
         add(classOf(r.mat), mul(part(part(r.month[date.month - 1], ordered(r.mat)), r.scale.at.empty() ? 1000 : r.scale(month)), r.price, 1000000), r.free);     // kg by RM a tonne: thousands
     }
     // Who has work again buys, and works that run need metals and fibres.
@@ -67,7 +68,7 @@ void Economy::tradeMonth(int month) {
     for (int k = 0; k < kAbroad; ++k) p.spent[k][Free] = got[k];
     // Then goods against goods: what these lands sell, and in place of what was not to be had elsewhere, dearer and not of the same kind (the
     // New Plan of 1934: Balkan wheat and Turkish tobacco for American). Ours, by want.
-    static const char* const swap[kAbroad] = {"swap_food", "swap_fibres", "swap_ore", "swap_oil", "swap_metals", "swap_rubber", "swap_rest"};
+    static const char* const swap[kAbroad] = {"swap_food", "swap_fibres", "swap_ore", "swap_oil", "swap_metals", "swap_rubber", "swap_rest", "swap_rest"};
     const int64_t dearer = D.get("swap_dearer");
     for (int k = 0; k < kAbroad; ++k) more[k] = part(p.want[k][Free] - p.spent[k][Free], D.get(swap[k])), want[k] = p.want[k][Clearing] + part(more[k], dearer);
     pot = std::max<int64_t>(0, earned - free + D.invisibles(month) + p.clearing);
@@ -102,8 +103,9 @@ int64_t Economy::met(Abroad k) const {
 }
 // What of a route's goods is paid for this month.
 int64_t Economy::bought(const Route& r) const {
-    if (!peace_.on) return 1000;
-    const auto& g = peace_.got[classOf(r.mat)];
+    if (!trades()) return 1000;
+    const auto& g = peace_.got[r.design >= 0 ? FromArms : classOf(r.mat)];
+    if (r.design >= 0) return part(g[Free], r.free) + part(g[Clearing], 1000 - r.free);
     return part(part(g[Free], r.free) + part(g[Clearing], 1000 - r.free), ordered(r.mat));
 }
 // Half a year of use in store is prudence; nobody spends the last of his currency on a second year. Ours.
@@ -113,7 +115,7 @@ int64_t Economy::ordered(Mat m) const {
     return half > 0 ? std::clamp<int64_t>(2000 - mul(1000, stock_[m], half), 0, 1000) : 1000;
 }
 int Economy::currency() const {
-    if (!peace_.on || months_.empty()) return 99;
+    if (!trades() || months_.empty()) return 99;
     const Month& m = months_.back();
     const int64_t gap = std::accumulate(std::begin(m.freeWanted), std::end(m.freeWanted), int64_t(0)) - m.freeEarned - data->invisiblesFree(m.month);
     return gap <= 0 ? 99 : int(std::clamp<int64_t>(std::max<int64_t>(0, m.exchange - data->get("exchange_kept")) / gap, 0, 99));

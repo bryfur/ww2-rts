@@ -127,8 +127,10 @@ bool event(Economy* e, Replay* r, const Data& d, const std::string& key, int64_t
     return false;
 }
 // The establishments that history had, added up from the companies of data/oob: the same that stand on the battlefield.
+// data/oob, from data/nation or from the folder of another country's economy.
+std::string oobOf(const std::string& folder) { return std::filesystem::exists(folder + "/../oob") ? folder + "/../oob/" : folder + "/../../../oob/"; }
 bool patterns(const std::string& folder, const std::string& own, Data& d, Table& t, std::string& error) {
-    const std::string oob = folder + "/../oob/";
+    const std::string oob = oobOf(folder);
     std::map<std::string, std::vector<std::array<std::string, 3>>> parts;                       // owner: part, its kind, count
     std::map<std::string, std::string> goods[2], kind;          // equipment of a company and of a support unit; economy's kind of a weapon
     std::map<std::string, std::array<int, 3>> types;            // men, horses, lorries and tractors
@@ -200,7 +202,7 @@ bool planned(const std::string& folder, const std::string& own, const std::strin
         if ((!t.at(i, "first").empty() && !readDate(t.at(i, "first"), s.first)) || (!t.at(i, "last").empty() && !readDate(t.at(i, "last"), s.last))) { error = t.where(i) + ": bad date"; return false; }
         steps.push_back(s);
     }
-    if (t = {}; !t.read(folder + "/../oob/raising.tsv", error)) return false;
+    if (t = {}; !t.read(oobOf(folder) + "raising.tsv", error)) return false;
     // An id of 1936 lacks the m of those that got lorries in 1937.
     auto same = [](std::string a, std::string b) { for (auto* x : {&a, &b}) if (x->size() > 5 && x->compare(0, 5, "ger_d") == 0 && x->back() == 'm') x->pop_back(); return a == b; };
     std::vector<std::vector<std::string>> parents;
@@ -243,7 +245,14 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
     auto fail = [&](const Table& t, size_t row, const std::string& why) { error = t.where(row) + ": " + why; return false; };
     Table t;
     // Before the next file is read, the last one must have been sound.
-    auto open = [&](const char* name) { if (!t.wrong.empty()) { error = t.wrong; return false; } t = Table(); return !*name || t.read(at(name), error); };
+    // What every country has in common lies beside Germany's: how strong the powers were, and the calendars.
+    auto open = [&](const char* name) {
+        if (!t.wrong.empty()) { error = t.wrong; return false; }
+        t = Table();
+        std::string file = *name ? at(name) : "";
+        if (*name && !std::filesystem::exists(file) && std::filesystem::exists(folder + "/../../../nation/" + name)) file = folder + "/../../../nation/" + name;
+        return !*name || t.read(file, error);
+    };
     std::vector<const int64_t*> given;
 
     if (!open("start.tsv")) return false;
@@ -304,12 +313,13 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
     static const char* const months[12] = {"jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"};
     for (size_t i = 0; i < t.rows.size(); ++i) {
         Route r;
-        int m = pick(kMatId, t.at(i, "good"));
-        if (m < 0) return fail(t, i, "unknown good");
-        r.id = t.at(i, "id"), r.name = t.at(i, "name"), r.mat = Mat(m);
+        const int m = pick(kMatId, t.at(i, "good"));
+        r.design = m < 0 ? d.design(t.at(i, "good")) : -1;
+        if (m < 0 && r.design < 0) return fail(t, i, "unknown good");
+        r.id = t.at(i, "id"), r.name = t.at(i, "name"), r.mat = Mat(std::max(0, m));
         if (!t.at(i, "from").empty() && !readDate(t.at(i, "from"), r.from)) return fail(t, i, "bad date");
         if (!t.at(i, "until").empty() && !readDate(t.at(i, "until"), r.until)) return fail(t, i, "bad date");
-        for (int k = 0; k < 12; ++k) r.month[k] = int64_t(std::llround(t.number(i, months[k]) * 1e6));
+        for (int k = 0; k < 12; ++k) r.month[k] = int64_t(std::llround(t.number(i, months[k]) * (r.design >= 0 ? 1e3 : 1e6)));
         r.pay = int(t.number(i, "pay")), r.open = t.number(i, "open") != 0, r.price = int64_t(t.number(i, "price")), r.free = int(t.number(i, "free"));
         r.sea = t.at(i, "sea"), r.blockade = t.number(i, "blockade") != 0;
         d.routes.push_back(r);
@@ -436,7 +446,8 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
     if (!open("")) return false;
     std::stable_sort(f.others.lines.begin(), f.others.lines.end(), [](auto& a, auto& b) { return a.day < b.day; });
 
-    d.peace = std::any_of(d.tune.begin(), d.tune.end(), [](auto& x) { return x.first == "exchange"; });
+    auto has = [&](const char* key) { return std::any_of(d.tune.begin(), d.tune.end(), [&](auto& x) { return x.first == key; }); };
+    d.buys = has("buys_in_war"), d.peace = has("exchange") && !has("at_war");
     if (d.peace) {                                              // rows "war.KEY" take the place of KEY with mobilisation
         auto war = std::make_shared<Data>(d);
         for (auto& x : war->tune) if (auto w = std::find_if(d.tune.begin(), d.tune.end(), [&](auto& y) { return y.first == "war." + x.first; }); w != d.tune.end()) x.second = w->second;

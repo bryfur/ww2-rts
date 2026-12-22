@@ -51,7 +51,7 @@ extern const char* const kFrontName[kFronts];
 extern const char* const kKindName[kKinds];
 extern const char* const kLoadName[kLoads];
 extern const char* const kMissionName[kMissions];
-enum Abroad : uint8_t { FromFood, FromFibres, FromOre, FromOil, FromMetals, FromRubber, FromRest, kAbroad };        // what is bought abroad in peace
+enum Abroad : uint8_t { FromFood, FromFibres, FromOre, FromOil, FromMetals, FromRubber, FromRest, FromArms, kAbroad };        // what is bought abroad: by Germany in peace, by others in war too
 enum Reserve : uint8_t { Served, Half, Old, kReserves };                                       // who can be called back: classes gone home, men of short courses, soldiers of the war of 1914
 enum Purse : uint8_t { Free, Clearing, kPurses };                                           // currency that buys anywhere; goods against goods, land by land
 extern const char* const kAbroadName[kAbroad];
@@ -78,6 +78,7 @@ struct Region { std::string id, name; int share[kPlants + 1] = {}; int held = 0;
 struct Route {                                  // one good from one country, by one way
     std::string id, name;
     Mat mat = Ore;
+    int design = -1;                            // weapons made abroad: then `month` is in pieces, `price` each, and no Mat
     int from = -(1 << 20), until = 1 << 20;
     int64_t month[12] = {};                     // kilograms a month, January first
     Curve scale;                                // thousandths of that, by month
@@ -131,6 +132,7 @@ struct Planned {
     std::vector<std::string> made;                              // ids of brigades and regiments that become it and are no more
 };
 struct Data {
+    bool buys = false;                          // it goes on buying abroad when there is war: whoever rules the sea, and whoever stays out
     std::shared_ptr<const Data> war;            // of a start in peace: the same with the figures that hold once war has come
     int begins = 0;                             // the day the files describe
     bool peace = false;                         // they have what peace.cpp needs
@@ -190,7 +192,7 @@ struct Policy {
     int64_t disband[16] = {};
     int64_t convert[16] = {};                   // divisions of this type to turn into Type::becomes
     int urgent = 0;                             // programmes that go before all others: bits by Programme
-    int abroad[kAbroad] = {34, 25, 14, 6, 13, 3, 5};         // before the war: shares of what is to be spent abroad, the same in both purses
+    int abroad[kAbroad] = {34, 25, 14, 6, 13, 3, 5, 0};         // before the war: shares of what is to be spent abroad, the same in both purses
     int dollars = 90;                           // thousandths of the exports that are sold for free currency, whatever they fetch
     int term = 12;                              // months a recruit serves, before the war
     int64_t courses = 0;                        // men a month who never served and are taught for ten weeks
@@ -240,6 +242,7 @@ struct Month {                                  // the books of one month, the s
     int64_t shells[kShells] = {}, fired[kShells] = {}, shellStock[kShells] = {};
     int64_t begun[kDesigns] = {};               // ships laid down
     int64_t built[kDesigns] = {}, lost[kDesigns] = {}, held[kDesigns] = {};     // held: depots and troops at the end
+    int64_t shipped[kDesigns] = {};             // weapons bought abroad that have come
     int64_t fuel[kFuels][kClaims] = {}, fuelAsked[kFuels][kClaims] = {};
     int64_t shellsAsked[kShells] = {}, menAsked = 0;
     int64_t lacking = 0;                        // men the field army is short of its establishment
@@ -318,6 +321,7 @@ public:
     int64_t recalled() const { int64_t n = 0; for (int64_t x : peace_.back) n += x; return n; }
     int64_t mobilise();                         // the reserve is called up and peace is over; returns the men
     bool peace() const { return peace_.on != 0; }
+    bool trades() const { return peace_.on != 0 || data->buys; }
     int64_t idle() const { return peace_.idle; }
     int64_t reserve() const { return peace_.reserve[Served] + peace_.reserve[Half] + peace_.reserve[Old]; }
     int64_t reserve(Reserve r) const { return peace_.reserve[r]; }

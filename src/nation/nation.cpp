@@ -129,6 +129,10 @@ void Economy::begin(std::shared_ptr<const Data> d) {
     known_.assign(D.causes.size(), -1), begun_.assign(D.plan.size(), -1);
     for (size_t i = 0; i < D.plan.size(); ++i) if (D.plan[i].there) for (auto& f : formations_) if (f.plan < 0 && f.type == D.plan[i].type) { f.plan = int32_t(i), begun_[i] = day_; break; }
     if (D.peace) peaceBegins();
+    else if (D.buys) {                                          // at war from the first day, and with a purse
+        peace_.exchange = D.get("exchange"), peace_.idle = D.get("idle");
+        for (auto& g : peace_.got) g[Free] = g[Clearing] = 1000;
+    }
 }
 
 // ---- The plan ------------------------------------------------------------------------------------------------
@@ -396,6 +400,7 @@ void Economy::monthBegins() {
         for (int k = 0; k < 23; ++k) p.cadets[k] = p.cadets[k + 1];
         p.cadets[23] = policy.cadets / 12;
     }
+    if (!peace_.on && D.buys) tradeMonth(month);
     if (peace_.on) peaceMonth(mul(called, policy.callup[Army], std::max<int64_t>(1, sum(policy.callup, kServices))));
     if (policy.comb > 0) {                                      // men and women alike, as they are found there; no more than there is work for
         const int64_t base = std::clamp<int64_t>(needBase() - workers(Base), 0, policy.comb / 2), arms = std::max<int64_t>(0, part(needFloor(), 1050) - workers(Arms));
@@ -492,8 +497,9 @@ void Economy::materials(int dim) {
         auto& r = D.routes[i];
         if (!running(int(i))) continue;
         int64_t kg = part(r.month[date.month - 1], r.scale.at.empty() ? 1000 : r.scale(now_.month)) / dim;
-        kg = peace_.on ? part(kg, bought(r)) : part(kg, 1000 - part(r.pay, 1000 - std::min(1000, paid_)));
+        kg = trades() ? part(kg, bought(r)) : part(kg, 1000 - part(r.pay, 1000 - std::min(1000, paid_)));
         if (flow_[i] >= 0) kg = part(kg, flow_[i]);
+        if (r.design >= 0) { depot_[size_t(r.design)] += kg, now_.shipped[r.design] += kg; continue; }
         stock_[r.mat] += kg, now_.imported[r.mat] += kg;
     }
 
@@ -959,12 +965,12 @@ void Economy::fill(Month& m) const {
     std::copy(service_, service_ + kServices, m.service);
     m.railWant /= 1000, m.railDone /= 1000, m.ration = ration_, m.comfort = comfort_, m.machines = int32_t(machines_), m.stores = int32_t(stores_);
     m.hands[0] = needFloor(), m.hands[1] = needBase();
-    m.earned = peace_.on ? peace_.earned : 0, m.exchange = peace_.exchange, m.idle = peace_.idle, m.reserve = reserve(), m.outlay = peace_.outlay, m.debt = peace_.debt, m.prices = peace_.prices;
+    m.earned = trades() ? peace_.earned : 0, m.exchange = peace_.exchange, m.idle = peace_.idle, m.reserve = reserve(), m.outlay = peace_.outlay, m.debt = peace_.debt, m.prices = peace_.prices;
     for (int k = 0; k < kAbroad; ++k) {
         m.spent[k] = peace_.spent[k][Free] + peace_.spent[k][Clearing], m.wanted[k] = peace_.want[k][Free] + peace_.want[k][Clearing];
         m.freeSpent[k] = peace_.spent[k][Free], m.freeWanted[k] = peace_.want[k][Free];
     }
-    m.freeEarned = peace_.on ? peace_.freeEarned : 0, m.clearing = peace_.clearing;
+    m.freeEarned = trades() ? peace_.freeEarned : 0, m.clearing = peace_.clearing;
     m.fit = peace_.fit, m.officers = peace_.officers, m.led = led(), m.courses = sum(peace_.course, 3), m.labour = peace_.labour, m.rationed = rationed_, m.ordered = rationed_ ? 0 : sum(order_, kUses);
     std::copy(peace_.reserve, peace_.reserve + kReserves, m.reserves), std::copy(quota_, quota_ + kUses, m.quota), std::copy(arrears_, arrears_ + kUses, m.arrears);
     m.lootedWagons = looted_[0], m.lootedLocomotives = looted_[1];
@@ -1268,9 +1274,9 @@ template <class F> void walk(Policy& p, const Data& d, F&& f) {
     f("cadre", cadre, 0, 1), p.cadre = cadre != 0;
     f("olds", p.olds, 0, 1000);
     f("urgent", p.urgent, 0, (1 << kProgrammes) - 1);
-    static const char* const abroad[kAbroad] = {"food", "fibres", "ore", "oil", "metals", "rubber", "rest"};
+    static const char* const abroad[kAbroad] = {"food", "fibres", "ore", "oil", "metals", "rubber", "rest", "arms"};
     for (int i = 0; i < kAbroad; ++i) f(std::string("abroad.") + abroad[i], p.abroad[i], 0, kMost);
-    f("freeexport", p.dollars, 0, 400);
+    f("freeexport", p.dollars, 0, 1000);
     f("term", p.term, 6, 36), f("courses", p.courses, 0, 100000), f("cadets", p.cadets, 0, 6000), f("spares", p.spares, 0, 300);
 }
 }  // namespace

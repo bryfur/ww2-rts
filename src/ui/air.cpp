@@ -11,7 +11,7 @@ constexpr int kStaff = app::Game::kStaffKey;
 constexpr float kWide = 280, kEdge = 12;
 static const char* const kFlights[] = {"Rest", "Protect", "Support", "Columns", "Scout", "Railways", "Airfields", "Supply"};        // campaign::Sortie
 static std::string point(const std::string& place) { return !place.empty() && place[0] >= 'a' && place[0] <= 'z' ? "a point " + place : place; }
-static std::string bare(std::string s) { if (size_t i = s.find(" ("); i != std::string::npos) s.resize(i); return s; }
+static std::string bare(std::string s) { if (size_t i = s.find(" ("); i != std::string::npos && s.back() == ')') s.resize(i); return s; }
 // In a list of nothing else: "Leningrad" for the Air Force of the Leningrad Military District.
 static std::string listed(const std::string& name) {
     static const std::string before = "Air Force of the ", after = " Military District";

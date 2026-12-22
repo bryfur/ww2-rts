@@ -1,3 +1,4 @@
+# start: --companies
 # Many battles at once, for ww2 --companies --play: whose papers lie on the table, and what becomes of them.
 wait 2
 key Home

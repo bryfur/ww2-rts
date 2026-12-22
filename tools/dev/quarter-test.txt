@@ -1,3 +1,4 @@
+# start: --front
 # The question of the quarter: as France from 1936 the strikes of May lie on the desk, two weeks long; what is answered turns the economy, and is gone. ww2 --front
 # --play with WW2_SAVES naming an empty folder.
 wait 1

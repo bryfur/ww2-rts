@@ -55,9 +55,10 @@ Spot Way::point(float s, float* heading) const {
     }
     return {p[i].x + ux * (s - at[i]), p[i].y + uy * (s - at[i])};
 }
-float Way::nearest(Spot q, float from, float to, float* off) const {
+float Way::nearest(Spot q, float from, float to, float* off, float within) const {
     float best = 1e9f, s = from;
     for (size_t i = piece(from); i + 1 < p.size() && at[i] <= to; ++i) {
+        if (std::max(p[i].x, p[i + 1].x) < q.x - within || std::min(p[i].x, p[i + 1].x) > q.x + within || std::max(p[i].y, p[i + 1].y) < q.y - within || std::min(p[i].y, p[i + 1].y) > q.y + within) continue;
         Spot u;
         onto(q, p[i], p[i + 1], u);
         const float a = std::clamp(at[i] + dist(p[i], u), from, to), d = dist(q, point(a));

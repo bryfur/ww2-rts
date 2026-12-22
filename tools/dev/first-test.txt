@@ -1,3 +1,4 @@
+# start: --front
 # The first minutes of a war begun from the front page: Mokra is still on the table when it has been declared, with what was
 # prepared there. For ww2 --front --play with WW2_SAVES naming an empty folder.
 wait 1

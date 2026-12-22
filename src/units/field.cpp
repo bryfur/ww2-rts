@@ -309,7 +309,7 @@ float Field::queue(const sim::Battle& b, int i) {
         for (const float part : {0.0f, 0.5f, -0.5f, 0.25f, -0.25f}) {
             const float k = part * q.cast->column;
             float off = 0;
-            on = s.road.nearest(q.s[2].road.point(middle_ + k), std::max(0.0f, t.mid - need - 1050), t.mid + need + 50, &off) - k - t.mid;
+            on = s.road.nearest(q.s[2].road.point(middle_ + k), std::max(0.0f, t.mid - need - 1050), t.mid + need + 50, &off, 10) - k - t.mid;
             if (off < 10) return true;
         }
         return false;
@@ -350,10 +350,13 @@ float Field::queue(const sim::Battle& b, int i) {
 void Field::queued(const sim::Battle& b) {
     if (!anew_) return;
     anew_ = false;
-    for (int pass = 0; pass < 6; ++pass) for (size_t i = 0; i < tracks.size(); ++i) {
+    bool still = false;                                         // nobody has moved in a whole round: nor would he in the next
+    for (int pass = 0; pass < 6 && !still; ++pass) for (size_t i = (still = true, 0); i < tracks.size(); ++i) {
         Track& t = tracks[i];
         if (!t.arrived || t.s[2].form != Column || !t.s[2].led) continue;
-        const float lag = std::min(queue(b, int(i)), 1000.0f), more = lag - t.lag, least = t.cast->column / 2 + 5;
+        const bool beside = t.beside;
+        const float side = t.s[2].side, lag = std::min(queue(b, int(i)), 1000.0f), more = lag - t.lag, least = t.cast->column / 2 + 5;
+        still &= lag == t.lag && beside == t.beside && side == t.s[2].side;
         t.lag = lag;
         if (Stance& a = t.s[1]; a.form == Column && a.led) a.side = t.s[2].side, a.here = std::max(least, a.here - more);
         Stance& s = t.s[2];

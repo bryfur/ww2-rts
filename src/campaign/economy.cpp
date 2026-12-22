@@ -216,7 +216,7 @@ void Campaign::account(Country& home) {
     const Supply s = e.day(d);
     // The men for new divisions come out of those that know their trade, no more than one in twenty of any.
     int64_t named = 0;
-    for (auto& g : s.given) for (auto& u : units) if (u.formation == g.formation && u.men > 0) {
+    for (auto& g : s.given) for (auto& u : units) if (u.nation == home.nation && u.formation == g.formation && u.men > 0) {
         const int64_t n = std::min<int64_t>(u.men / 10, g.men);
         u.experience = int16_t(u.experience - u.experience * n * 2 / u.men), u.men -= int32_t(n), named += n;
     }
@@ -295,7 +295,7 @@ void Campaign::account(Country& home) {
         say(Event::Note, home.nation, -1, 1, "Steel for the quarter: " + nation::kilotonnes(asked) + " thousand tonnes a month asked, " + nation::kilotonnes(c.steel) + " to be had." + (worst < 0 ? "" : std::string(" ") + nation::kOfficeName[worst] + ": " + c.office[worst].without) + " The page Allotment of the war economy (E) has the rest", true);
     }
     // The record of a month that is over is on the economy's sheet; the diary says so.
-    if (nation::dateOf(e.today()).day == 1) if (const int m = monthOf(e.today()) - 1; !nation::record(data, m).empty()) say(Event::Note, home.nation, -1, 1, "What " + nations[home.nation].name + " did in " + month(m) + " behind the fronts: the record is on the page Report of the war economy (E)", true);
+    if (nation::dateOf(e.today()).day == 1) if (const int m = monthOf(e.today()) - 1; !nation::record(data, m).empty()) say(Event::Note, home.nation, -1, 1, [&] { for (auto* f : nation::record(data, m)) if (f->own) return "What " + data.names.land + " did in "; return std::string("What was done in "); }() + month(m) + " behind the fronts: the record is on the page Report of the war economy (E)", true);
     for (auto& u : units) if (u.nation == home.nation) home.countedGuns += u.guns;
 }
 
@@ -368,7 +368,7 @@ bool Campaign::recruit(Country& home, int formation, int quality) {
         const Unit& u = units[size_t(i)];
         say(Event::Arrives, home.nation, u.cell, 1, u.name + " is ready for the field" + (quality < 800 ? ", weak in weapons or training" : ""), true).unit = i;
     };
-    for (auto& u : units) if (u.formation == formation) {       // rebuilt at home, or a division turned into another kind
+    for (auto& u : units) if (u.nation == home.nation && u.formation == formation) {       // rebuilt at home, or a division turned into another kind; every country counts its own from 0
         if (!fits(u)) return true;                              // it still bears its old name: the change of name brings the rest
         const int32_t old = u.men, before = u.start;
         equip(home, u, f);
@@ -382,7 +382,7 @@ bool Campaign::recruit(Country& home, int formation, int quality) {
     int best = -1;
     joined.resize(later.size());
     const nation::Planned* known = f.plan >= 0 ? &home.files->data->plan[size_t(f.plan)] : nullptr;
-    for (size_t i = 0; !known && i < later.size(); ++i) if (fits(later[i]) && !joined[i] && (best < 0 || later[i].ready < later[size_t(best)].ready)) best = int(i);
+    for (size_t i = 0; home.raises && !known && i < later.size(); ++i) if (fits(later[i]) && !joined[i] && (best < 0 || later[i].ready < later[size_t(best)].ready)) best = int(i);
     Unit u;
     if (best >= 0) u = later[size_t(best)];
     else {

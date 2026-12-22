@@ -15,6 +15,14 @@ void Campaign::rights() {
     for (int c : g.landCells) if (const uint8_t a = g.area[size_t(c)]; a < holders.size() && holders[a] != kAsBegun) law[size_t(c)] = holders[a];
 }
 
+// Works grow from their first day to their last, as the map shows them (World::setDay). Nothing of it is saved: it follows from the date.
+void Campaign::raiseWorks() {
+    const int day = hour / 24;
+    if (ground->works.empty() || (!forts_.empty() && std::all_of(ground->works.begin(), ground->works.end(), [&](auto& w) { return calendar::share(day - 1, w.from, w.to) == calendar::share(day, w.from, w.to); }))) return;
+    forts_.assign(ground->size(), 0);
+    for (auto& w : ground->works) for (int c : w.cells) forts_[size_t(c)] = std::max(forts_[size_t(c)], uint8_t(float(w.strength) * calendar::share(day, w.from, w.to) + 0.5f));
+}
+
 void Campaign::allow(uint8_t land, uint8_t guest, bool yes) {
     if (land == guest) return;
     const uint64_t bit = 1ull << guest;

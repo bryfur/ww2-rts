@@ -629,6 +629,10 @@ int main(int, char** argv) {
         const Economy on = run(p, dayOf({1943, 1, 1})), old = run(f, dayOf({1943, 1, 1}));
         for (const char* id : {"steel", "ammo", "tanks", "aircraft"}) std::printf("%s of 1940 and 1942 out of 1936, against the war's own start: %.0f and %.0f per cent.\n", id, 100 * sum(on, id, 1940) / sum(old, id, 1940), 100 * sum(on, id, 1942) / sum(old, id, 1942));
         check(sum(on, "steel", 1942) > sum(old, "steel", 1942) * .6, "the works go on in the war");
+        // Begun in 1936, its war is told as a war: whose hands do the work, and by what force.
+        std::string war42;
+        for (auto& l : on.report(*on.month(monthOf(dayOf({1942, 3, 1}))))) war42 += l + "\n";
+        check(war42.find("Forced labour") != std::string::npos && war42.find("came for wages") == std::string::npos && war42.find("labour exchanges") == std::string::npos, "Germany out of 1936: forced labour is called so in the reports of its war");
     }
 
     // Other countries on the same engine (docs/accounts.md). That they make what history made is fitted: shares of steel and floor, and the men of the first
@@ -668,6 +672,17 @@ int main(int, char** argv) {
         check(sum(tanks, "tanks", first, last) > sum(e, "tanks", first, last) * 1.1, std::string(id) + say(" tanks before all else: %.0f, not %.0f", sum(tanks, "tanks", first, last), sum(e, "tanks", first, last)));
         Economy copy;
         check(copy.load(e.save(), c.data) && copy.hash() == e.hash(), std::string(id) + ": saved");
+        // What an answer had settled for a time does not come back over a plan that was signed after it.
+        Economy later = e;
+        decree(later, "steel.tanks", 222, later.today() + 20);
+        Policy plan = later.policy;
+        set(plan, D, "steel.tanks", 333), set(plan, D, "steel.guns", 44), later.sign(plan);
+        for (int i = 0; i < 40; ++i) lapse(c, later), later.day({});
+        check(later.policy.steel[ForTanks] == 333 && later.policy.steel[ForGuns] == 44, std::string(id) + ": what he signs after an answer stays");
+        int named = 0, own = 0;
+        for (auto& x : D.facts) named += !x.by.empty(), own += x.own && !x.by.empty();
+        check(own >= 5 && own < named, std::string(id) + say(": %.0f entries of the record are its own though others are named beside it", own));
+        for (auto& l : conference(e, e.policy).office) check(l.without.find("U-boat") == std::string::npos && l.without.find("neutral") == std::string::npos, std::string(id) + ": the conference speaks of its own ships and trade");
         std::string all;
         for (auto& l : e.report(*e.month(last))) { if (l == D.names.weak) continue; if (l.rfind("From the record", 0) == 0) break; all += l + "\n"; }
         check(all.find("German") == std::string::npos && all.find("Reichsmark") == std::string::npos && all.find("U-boat") == std::string::npos, std::string(id) + ": its report speaks of itself");
@@ -715,6 +730,50 @@ int main(int, char** argv) {
             say("credits for tanks in 1936: %.0f until the war, not %.0f, and the works of 1938 have more to do", sum(arms, "tanks", month(1937, 1), month(1939, 8)), sum(e, "tanks", month(1937, 1), month(1939, 8))));
         std::printf("France 1936 to 1939: tanks %.0f, with credits %.0f; aircraft of 1939 %.0f, at forty hours %.0f, at 48 throughout %.0f; gold %.0f, without devaluation %.0f; steel of 1938 %.0f, with credits %.0f.\n", sum(e, "tanks", month(1936, 1), month(1939, 8)), sum(arms, "tanks", month(1936, 1), month(1939, 8)),
             sum(e, "aircraft", month(1939, 1), month(1939, 8)), sum(rest, "aircraft", month(1939, 1), month(1939, 8)), sum(work, "aircraft", month(1939, 1), month(1939, 8)), double(e.now().exchange) / 1000, double(franc.now().exchange) / 1000, sum(e, "steel", month(1938, 1), month(1938, 12)), sum(arms, "steel", month(1938, 1), month(1938, 12)));
+        // The war of 1939, begun out of 1936 and begun on its own first day: the same works, men and money within what we know. Named, not hidden:
+        // steel a tenth more (the works keep their men at the call-up), aircraft up to 40 per cent more in winter (more floor stands), shells a third less at first (the filling works begin smaller).
+        const int june = dayOf({1940, 6, 1});
+        Files own;
+        check(load(folder + "/../countries/FR/economy", own, why), "FR: " + why);
+        const Economy out = run(c, june), it = run(own, june);
+        for (const char* k : {"steel", "made.coal", "ammo", "tanks", "aircraft", "kind.truck", "service.army", "exchange", "stock.copper", "comfort"}) {
+            const double x = sum(out, k, month(1939, 11), month(1940, 5)), y = sum(it, k, month(1939, 11), month(1940, 5));
+            check(x > y * .65 && x < y * 1.4, std::string("France's war out of 1936 beside its own start, ") + k + say(": %.0f and %.0f", x, y));
+        }
+        check(!out.peace() && out.warSince() == dayOf({1939, 9, 3}) && out.policy.floor[AmmoShop] == it.policy.floor[AmmoShop] && out.policy.youngest == it.policy.youngest && out.policy.week == 48, "and it takes the decisions of the war");
+        const Economy early = run(c, dayOf({1938, 12, 1}), [&](Economy& x) { if (x.today() == dayOf({1938, 3, 14}) && x.peace()) x.mobilise(); });
+        check(early.policy.floor[AmmoShop] > 100 && early.policy.week == 48 && early.policy.money == 420, "a war that comes earlier is led like one: floor for shells, the week, and the franc goes its way");
+        { std::string war; for (auto& l : out.report(*out.month(month(1940, 1)))) war += l + "\n"; check(war.find("The field army has") != std::string::npos && war.find("labour exchanges") == std::string::npos && war.find("The forces cost") == std::string::npos, "and its report speaks of a war"); }
+        // What an answer makes of a dial: by so many per cent of what holds without it, day by day.
+        {
+            Economy x;
+            x.policy = c.start, x.begin(c.data);
+            Economy quiet = x, plan = x;
+            const int until = dayOf({1938, 7, 1});
+            auto to = [&](Economy& q, int day, bool follow) { while (q.today() < day) { if (follow) decide(c, q); else lapse(c, q); q.day({}); } };
+            to(x, dayOf({1936, 7, 1}), true), tilt(x, "floor.planes", 140, until);
+            to(quiet, dayOf({1938, 3, 5}), true), to(x, dayOf({1938, 3, 5}), true);
+            const auto [with, without] = dial(x, "floor.planes");
+            check(without == quiet.policy.floor[PlaneShop] && with == (without * 14 + 5) / 10, say("forty parts in a hundred more, of history's %.0f of that day: %.0f", double(without), double(with)));
+            tilt(x, "floor.planes", 50, until + 60);
+            check(dial(x, "floor.planes").first == (without * 7 + 5) / 10, "two answers, one on top of the other");
+            Economy back;
+            check(back.load(x.save(), c.data) && dial(back, "floor.planes") == dial(x, "floor.planes"), "saved with his answers");
+            to(x, until + 90, true), to(quiet, until + 90, true);
+            check(x.policy.floor[PlaneShop] == quiet.policy.floor[PlaneShop], "and when their time is over nothing is left of them");
+            tilt(x, "steel.tanks", 80, x.today() + 30);
+            check(dial(x, "steel.tanks").first < dial(x, "steel.tanks").second && dial(x, "steel.tanks").first > 0, "a small share moves as well");
+            // His own plan: the week and the franc go on as the government has them, all else stays his.
+            to(plan, dayOf({1936, 2, 1}), true);
+            Policy p2 = plan.policy;
+            set(p2, *c.data, "steel.tanks", 77), plan.sign(p2);
+            to(plan, dayOf({1937, 9, 1}), false);
+            check(plan.policy.week == 40 && plan.policy.money == 575 && plan.policy.steel[ForTanks] == 77, "whoever has his own plan has the forty hours and the devaluation too");
+            decree(plan, "week", 46, plan.today() + 100), to(plan, plan.today() + 50, false);
+            const bool held = plan.policy.week == 46;
+            to(plan, plan.today() + 60, false);
+            check(held && plan.policy.week == 40, "unless he has signed another week, for its time");
+        }
         Economy copy;
         check(copy.load(e.save(), c.data) && copy.hash() == e.hash(), "FR 1936: saved");
         std::string all;

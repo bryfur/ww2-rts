@@ -241,7 +241,7 @@ bool Campaign::load(const std::vector<uint8_t>& b) {
     for (auto& s : c.seen_) s.clear();
     for (auto& t : c.threat_) t.clear();
     *this = std::move(c);
-    rights(), rebuild(), believe();
+    forts_.clear(), raiseWorks(), rights(), rebuild(), believe();
     return true;
 }
 

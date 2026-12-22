@@ -13,8 +13,10 @@ const float SQUARE = 12.5, SPRIGS = 625.0;
 const uint TUFT = 1u, STUBBLE = 2u, CORN = 3u, LEAVES = 4u, LUMP = 5u, SEEDS = 6u, THISTLE = 7u, DOCK = 8u, PAT = 9u;
 
 // Shares of wood, crop, town and grass on the ground here: as cover() in terrain.frag, for what matters.
-vec4 kindOf(uint q) { return q == 1u ? vec4(1, 0, 0, 0) : q == 2u ? vec4(.35, 0, 0, .65) : q == 3u ? vec4(0, 0, 0, 1) : q == 4u ? vec4(0, 1, 0, 0) : q == 5u ? vec4(0, 0, 1, 0) : vec4(0); }
+vec4 kindOf(uint q) { return q == 1u ? vec4(1, 0, 0, 0) : q == 2u ? vec4(.35, 0, 0, .65) : q == 3u || q == 11u ? vec4(0, 0, 0, 1) : q == 4u ? vec4(0, 1, 0, 0) : q == 5u ? vec4(0, 0, 1, 0) : vec4(0); }
+float turf = 0.0;                                                   // how much of it is mown
 vec4 ground(vec2 p) {
+    turf = 0.0;
     vec2 c = p * 256.0 + 0.5;
     ivec2 i = ivec2(floor(c));
     vec2 f = c - vec2(i);
@@ -22,7 +24,9 @@ vec4 ground(vec2 p) {
     for (int k = 0; k < 4; ++k) {
         ivec2 o = ivec2(k & 1, k >> 1);
         uvec2 v = texelFetch(covers, ivec3(clamp(i + o, ivec2(0), ivec2(257)), layer), 0).rg;
-        sum += (o.x == 1 ? f.x : 1.0 - f.x) * (o.y == 1 ? f.y : 1.0 - f.y) * mix(kindOf(v.x & 15u), kindOf(v.x >> 4), float(v.y) / 510.0);
+        float s = (o.x == 1 ? f.x : 1.0 - f.x) * (o.y == 1 ? f.y : 1.0 - f.y);
+        sum += s * mix(kindOf(v.x & 15u), kindOf(v.x >> 4), float(v.y) / 510.0);
+        if ((v.x & 15u) == 11u) turf += s;
     }
     return sum;
 }
@@ -61,7 +65,10 @@ void main() {
     if (!tilled && shares.w + 0.35 * shares.x < 0.35 + 0.3 * lot) return;
     uint kind = tilled ? s.look & 15u : s.look >> 4 & 15u, h = hash(ivec2(s.xy & 0xffffu, s.xy >> 16), 71u);
     if (kind == 0u) return;
+    bool mown = !tilled && turf > 0.5;
+    if (mown && kind != TUFT) kind = kind == LUMP ? LUMP : TUFT;
     float size = float(tilled ? s.look >> 8 & 127u : s.look >> 15 & 127u) / 100.0, turn = float(s.look >> 22) * (6.28318 / 1023.0);
+    if (mown) size = kind == TUFT ? 0.05 + 0.2 * size : 0.3 * size;
     size *= clamp((share * SPRIGS - float(uint(gl_InstanceIndex) - first)) / (0.12 * SPRIGS) + 0.05, 0.0, 1.0);          // the last ones of a square are still coming up
     foot.z -= frame.snow * 0.01;                                     // snow covers what is low
     vec3 c = srgb(unpackUnorm4x8(tilled ? s.crop : s.grass).rgb);

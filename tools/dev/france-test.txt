@@ -1,3 +1,4 @@
+# start: --front
 # The war as France: its own books, its own words, and nothing of Germany's. He signs the paper of war, and looks at his books a month later. For ww2 --front --play with WW2_SAVES naming an empty folder.
 wait 1
 click @menu:New_war

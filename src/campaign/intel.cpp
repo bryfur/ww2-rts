@@ -140,7 +140,7 @@ float Campaign::worth(uint8_t n, int cell) const {
     if (n >= fear_.size() || fear_[n].empty()) return 0;
     static const float land[] = {1, 1, 1.3f, 1.3f, 1.3f, 1.8f};
     float s = 1.2f * land[g.land[size_t(cell)]], more = 1.12f;
-    if (!friends(n, law[size_t(cell)])) more += float(g.fort[size_t(cell)]) / 100 * 2.0f;
+    if (!friends(n, law[size_t(cell)])) more += float(fort(cell)) / 100 * 2.0f;
     if (int k = g.city[size_t(cell)]; k >= 0) { int p = g.cities[size_t(k)].people; more += p >= 1000 ? 3.0f : p >= 250 ? 0.7f : p >= 100 ? 0.4f : p >= 40 ? 0.2f : 0.0f; }
     return float(fear_[n][size_t(cell)]) / 10 * s * more;
 }

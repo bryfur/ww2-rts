@@ -1,3 +1,4 @@
+# start: --front
 # His word to Poland: as France the paper lies on the desk on the first morning, and who stands by it is at war on 3 September. As the United Kingdom he
 # stays out, and is at peace while France fights. ww2 --front --play with WW2_SAVES naming an empty folder.
 wait 1

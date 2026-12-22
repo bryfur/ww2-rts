@@ -24,7 +24,7 @@ std::pair<float, float> Battle::post(const Headquarters& h, const Bridge& b) con
 
 // The player's word for it. The engineers who can be there first go, or the company he names; they lay the charges when they are there, like those a staff sends. -1: nobody can.
 int Battle::charge(size_t bridge, Side by, int company) {
-    if (bridge >= bridges.size() || bridges[bridge].state != Bridge::Whole) return -1;
+    if (bridge >= bridges.size() || !seemsWhole(bridges[bridge], by)) return -1;                // what he cannot know the engineers find there
     const int who = sappers(bridges[bridge], by, company);
     if (who < 0) return -1;
     const auto [x, y] = bank(bridges[bridge], companies[size_t(who)]);
@@ -67,7 +67,7 @@ bool Battle::spare(size_t bridge, Side by, bool yes) {
 // What an order would come to, for the slip on which he gives it. Nothing is changed; asked for when the slip is opened, not for every picture.
 Battle::Charging Battle::wouldCharge(size_t bridge, Side by, int company) const {
     Charging r;
-    if (bridge >= bridges.size() || bridges[bridge].state != Bridge::Whole) return r;
+    if (bridge >= bridges.size() || !seemsWhole(bridges[bridge], by)) return r;
     r.company = sappers(bridges[bridge], by, company);
     if (r.company < 0) return r;
     const Company& c = companies[size_t(r.company)];
@@ -174,8 +174,17 @@ void Battle::demolitions() {
         }
     }
     // Those the player has sent, each at the bridge he was sent to and at no other, though one may stand near by.
-    for (size_t i = 0; i < companies.size(); ++i) if (const Company& c = companies[i]; c.held && c.bridge && effective(c) && types[c.type].branch == Branch::Engineer && c.path.empty() && c.told.at < 0)
-        for (size_t k = 0; k < bridges.size(); ++k) if (bridges[k].id == c.bridge) { lay(int(i), k); break; }
+    for (size_t i = 0; i < companies.size(); ++i) if (Company& c = companies[i]; c.held && c.bridge && effective(c) && types[c.type].branch == Branch::Engineer && c.path.empty() && c.told.at < 0)
+        for (size_t k = 0; k < bridges.size(); ++k) if (Bridge& b = bridges[k]; b.id == c.bridge) {
+            if (b.state == Bridge::Whole) { lay(int(i), k); break; }
+            // Somebody was there before them, and that is seen from close by only. Their own charges they stay with.
+            if (b.by == c.side && b.state == Bridge::Prepared) break;
+            if (off(c, float(b.x), float(b.y)) < kStand + float(b.length) / 2 + 200) {
+                if (b.state == Bridge::Prepared) b.known |= uint8_t(1 << int(c.side)), events.push_back({tick, c.name + " finds the enemy's charges at a bridge", c.battalion, int(i), int(c.side), b.x, b.y});
+                c.bridge = 0;
+            }
+            break;
+        }
     // Fire. Not while our own are on it; and as long as some are still to come over, not before he is upon it.
     for (size_t k = 0; k < bridges.size(); ++k) {
         const Bridge& b = bridges[k];

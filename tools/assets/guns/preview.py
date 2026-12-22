@@ -55,6 +55,22 @@ def triangles(m, level):
         if T: out[p.name] = np.array(T, 'f4'), np.array(C, 'f4')
     return out
 
+def turned_in(m):
+    """Closed shells whose faces look inwards, level 0 and 1."""
+    bad = []
+    for p in m.parts:
+        for i, (draw, mat, F, smooth, shown) in enumerate(p.items):
+            for level in (0, 1):
+                if level not in shown: continue
+                v, f = draw(level)
+                if not f: continue
+                w = [F @ V(x) for x in v]; mid = sum(w, V((0, 0, 0))) / len(w); flip = -1 if F.determinant() < 0 else 1
+                vol, area, open_ = 0, 0, V((0, 0, 0))
+                for g in f:
+                    for k in range(1, len(g) - 1): n = (w[g[k]] - w[g[0]]).cross(w[g[k + 1]] - w[g[0]]) * flip; vol += (w[g[0]] - mid).dot(n); area += n.length; open_ += n
+                if vol < -1e-7 and open_.length < .05 * area: bad.append(f'{p.name}[{i}] {mat} level {level}')
+    return bad
+
 def pose(m, road=False, elev=0, recoil=0):
     """Matrix by part, from the firing position."""
     by, out = {p.name: p for p in m.parts}, {}
@@ -143,6 +159,7 @@ def show(m, elev=20, man=(-1.3, 1.5), **k):
     for i, q in enumerate(names):
         im = v[q](); ImageDraw.Draw(im).text((6, 4), q, fill=(0, 0, 0)); s.paste(im, (i % n * W, i // n * H))
     os.makedirs('shots', exist_ok=True); out = f'shots/p.{m.name}.png'; s.save(out)
+    for b in turned_in(m): print('INSIDE OUT:', m.name, b)
     print(out, 'fit', m.fits, 'triangles', [sum(len(t) for t, _ in l.values()) for l in lv], {n: len(t) for n, (t, _) in lv[0].items()}, 'size', np.round(hi - lo, 2), 'from', np.round(lo, 2), 'to', np.round(hi, 2))
 
 if __name__ == '__main__':

@@ -72,8 +72,8 @@ class Wing:
                     return v, f
                 for i in range(len(st) - 1):
                     for k in range(n): j = (k + 1) % n; q = (i * n + k, i * n + j, (i + 1) * n + j, (i + 1) * n + k); f.append(q[::-1] if sd > 0 else q)
-                e = list(range((len(st) - 1) * n, len(st) * n)); f.append(e if sd > 0 else e[::-1])
-                return v, [q[::-1] for q in f]
+                e = list(range((len(st) - 1) * n, len(st) * n)); f.append(e[::-1] if sd > 0 else e)
+                return v, f
             p.item(go, mat, M, True)
         return s
     def mark(s, p, outline, mat, side=1, lift=.006, M=None, levels=(0, 1)):

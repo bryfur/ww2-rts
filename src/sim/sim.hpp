@@ -356,11 +356,11 @@ struct Bridge {
     int32_t length = 0;
     State state = Whole;
     Side by = Side::Germany;                                    // who prepared or blew it
-    uint8_t known = 0;                                          // a bit for each side that knows it is blown, or that the other has prepared it
+    uint8_t known = 0;                                          // what each side has seen of it: 1 << side, that it is blown; 4 << side, the other's charges on it
     int32_t since = -1;                                         // the minute in which it came to that; -1: as it always was
     int32_t fuse = -1;                                          // prepared: the minute in which it is to go, or as soon after as nobody of theirs is on it; -1: none set
     bool rail = false;
-    bool spared = false;                                        // it is not to go, whoever comes: the player's order
+    uint8_t spared = 0;                                         // 1 << side: it is not to go, whoever comes, is that side's order. It binds that side alone, and the other never hears of it
     Carry carry() const { return state == Blown ? Carry::None : Carry::All; }
 };
 struct Blown { uint64_t id; int when; };                        // for drawing: which, and in which second
@@ -483,7 +483,9 @@ public:
     struct Firing { enum Why : uint8_t { NoCharges, NoEngineers, OursOnIt, Now } why = NoCharges; std::vector<int> cutOff, goRound; };      // ours that could not come back any more, and those that would have to go round
     Charging wouldCharge(size_t bridge, Side by, int company = -1) const;
     Firing wouldFire(size_t bridge, Side by) const;
-    bool seemsWhole(const Bridge& b, Side side) const;          // for that side: it stands, and nobody has laid charges there that it knows of
+    // What a side knows of a bridge, asked in one place: the slip, the picture, the diary, the staffs and every order go by it. `spared` is that side's own wish.
+    Bridge bridgeAs(const Bridge& b, Side side) const;
+    bool seemsWhole(const Bridge& b, Side side) const { return bridgeAs(b, side).state == Bridge::Whole; }
     std::vector<Bridge> bridgesAs(Side side) const;             // as that side knows them
     float light() const;                                        // 0 night .. 1 day
     int visibility() const;                                     // metres, for mist and haze

@@ -310,9 +310,19 @@ void Theatre::spans(Game& g) {
         if (it == all.end()) all.push_back({id, s}); else if (s == map::BridgeState::Blown) it->second = s; else return;
         if (s == map::BridgeState::Blown) went.push_back({id, at});
     };
-    for (auto& b : war_->bridges) if (b.state == Campaign::Bridge::Blown) put(b.id, true, b.since);
+    // Only what his side knows, as in the slip and in the diary: a bridge the enemy has charged, or blown with nobody there to see it, stands in the picture as it did.
+    for (auto& b : war_->bridges) if (g.everything || war_->knows(b, g.nation)) {
+        if (b.state == Campaign::Bridge::Blown) put(b.id, true, b.since);
         else if (b.state == Campaign::Bridge::Prepared) put(b.id, b.fuse >= 0 && !b.dud && !b.battle, b.fuse);
-    if (fights_) for (auto& f : fights_->list) for (auto& b : f.battle->bridges) if (b.state != sim::Bridge::Whole) put(b.id, b.state == sim::Bridge::Blown, b.since);
+    } else if (b.state == Campaign::Bridge::Blown && !war_->enemies(g.nation, b.nation)) put(b.id, true, b.since);        // in a war that is not his there is nothing to give away
+    if (fights_) for (auto& f : fights_->list) {
+        int side = -1;                                          // his in it
+        for (auto& m : f.members) if (side < 0 && war_->friends(g.nation, war_->units[size_t(m.unit)].nation)) side = int(m.side);
+        for (auto& b : f.battle->bridges) {
+            const sim::Bridge k = g.everything ? b : side >= 0 ? f.battle->bridgeAs(b, sim::Side(side)) : b;
+            if (k.state == sim::Bridge::Blown || (k.state == sim::Bridge::Prepared && (side >= 0 || g.everything))) put(k.id, k.state == sim::Bridge::Blown, k.since);
+        }
+    }
     std::sort(all.begin(), all.end());
     if (all == spans_) return;
     for (auto& w : went) if (!std::binary_search(spans_.begin(), spans_.end(), std::pair{w.id, map::BridgeState::Blown}) && g.reel.since(w.at) < 6) g.blown.push_back(w);

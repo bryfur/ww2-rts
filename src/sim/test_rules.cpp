@@ -855,6 +855,34 @@ static void staffs() {
             check(gone ? q.state == Bridge::Blown : q.state == Bridge::Prepared && q.by == Side::Germany, "    and find it as it is");
             check(two.companies[0].bridge == 0 && two.wouldCharge(0, Side::Poland).company == -1, "    after which nobody is sent there");
         }
+        // Nothing he sees or says changes in the minute in which the enemy does something there that he cannot see (findings 40, 42, 43).
+        {
+            auto same = [](const Bridge& a, const Bridge& b) { return a.state == b.state && a.by == b.by && a.spared == b.spared && a.since == b.since && a.fuse == b.fuse; };
+            auto make = [&] { Battle two = field(512); river(two, 8000, 6000), two.ground.prepare(); Bridge p; p.id = 7, p.x = 8000, p.y = 6000, p.length = 11; two.add({p}), two.span(); return two; };
+            const Side me = Side::Poland, he = Side::Germany;
+            Battle a = make();
+            check(a.spare(0, me, true) && a.bridgeAs(a.bridges[0], me).spared && !a.bridgeAs(a.bridges[0], he).spared, "he wants a bridge to stand, and only his side knows");
+            const Bridge before = a.bridgeAs(a.bridges[0], me);
+            auto still = [&](const char* what) { const Bridge now = a.bridgeAs(a.bridges[0], me); check(now.state == Bridge::Whole && now.spared == before.spared && now.since == -1 && now.fuse == -1, what); };
+            a.prepare(0, he), still("    the enemy charges it: for him it is as it was");
+            Battle c;
+            c.ground = a.ground;
+            check(c.load(a.save()) && same(c.bridgeAs(c.bridges[0], me), a.bridgeAs(a.bridges[0], me)) && c.hash() == a.hash(), "    also after it was saved and opened");
+            check(a.spare(0, me, false) && !a.bridgeAs(a.bridges[0], me).spared && a.spare(0, me, true) && a.bridgeAs(a.bridges[0], me).spared, "    his word is taken there as at any other bridge");
+            check(a.bridges[0].by == he && !a.bridgeAs(a.bridges[0], he).spared, "    and does not touch the enemy's charges");
+            a.blow(0, he), still("    the enemy blows it: he still takes it for whole");
+            Battle d = make();
+            d.prepare(0, he), d.bridges[0].known |= 4 << int(me);
+            check(d.bridgeAs(d.bridges[0], me).state == Bridge::Prepared && d.bridgeAs(d.bridges[0], me).by == he && !d.spare(0, me, true), "charges his engineers have found he does not forget");
+            d.blow(0, he), check(d.bridgeAs(d.bridges[0], me).state == Bridge::Prepared, "    not when the bridge goes and nobody is there to see it");
+            Battle e = make();
+            e.prepare(0, he), e.bridges[0].known |= 4 << int(me), e.bridges[0].state = Bridge::Whole;
+            check(e.bridgeAs(e.bridges[0], me).state == Bridge::Prepared, "    nor when they have failed");
+            e.add("Polish engineer company", "e", 1, 8300, 6000, 500, 0), e.step(), e.step();
+            check(e.bridgeAs(e.bridges[0], me).state == Bridge::Whole, "    until engineers of his are there again");
+            for (Battle* b : {&a, &d}) b->add("Polish rifle company", "p", 1, 8900, 6000, 500, 0), b->step(), b->step();
+            check(a.bridgeAs(a.bridges[0], me).state == Bridge::Blown && d.bridgeAs(d.bridges[0], me).state == Bridge::Blown, "whoever comes near sees that it is gone");
+        }
         // What it would come to, said beforehand; and a bridge that is to stand, with the enemy before it.
         b.add("Polish rifle company", "far bank", 1, 5000, 6000, 500, 0), b.add("light tank company", "tanks", 0, 7600, 6000, 500, 0);
         for (Company& c : b.companies) { for (auto& a : c.ammo) a = 0; c.reserve = 0, c.seen = 1000; }
@@ -1069,7 +1097,8 @@ static void mended() {
         br.id = 7, br.x = 8000, br.y = 6000, br.length = 40;
         b.add({br}), b.span();
         b.spare(0, own ? Side::Poland : Side::Germany, true), b.prepare(0, Side::Poland);
-        check(b.bridges[0].spared == bool(own), own ? "its own holds" : "one side's wish to spare a bridge ends when the other lays charges");
+        b.fire(0, Side::Poland), b.bridges[0].fuse = b.tick, b.step(), b.step();
+        check((b.bridges[0].state == Bridge::Prepared) == bool(own), own ? "its own holds" : "one side's wish to spare a bridge does not bind the other's charges");
     }
     // The same battle a year later is the same battle.
     {

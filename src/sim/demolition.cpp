@@ -52,15 +52,16 @@ bool Battle::fire(size_t bridge, Side by) {
     if (bridge >= bridges.size() || bridges[bridge].state != Bridge::Prepared || bridges[bridge].by != by) return false;
     Bridge& b = bridges[bridge];
     if (std::none_of(companies.begin(), companies.end(), [&](const Company& c) { return c.side == by && effective(c) && types[c.type].branch == Branch::Engineer && std::hypot(float(c.x) / 10 - float(b.x), float(c.y) / 10 - float(b.y)) < kLight + float(b.length) / 2; })) return false;
-    b.fuse = tick, b.spared = false;
+    b.fuse = tick, b.spared = uint8_t(b.spared & ~(1 << int(by)));
     return true;
 }
 // Or it is to stand, whoever comes, until he says otherwise. It can be said before the charges are laid.
 bool Battle::spare(size_t bridge, Side by, bool yes) {
-    if (bridge >= bridges.size() || bridges[bridge].state == Bridge::Blown || (bridges[bridge].state == Bridge::Prepared && bridges[bridge].by != by)) return false;
+    if (bridge >= bridges.size()) return false;
     Bridge& b = bridges[bridge];
-    if (b.state == Bridge::Whole) b.by = by;
-    b.spared = yes;
+    if (const Bridge k = bridgeAs(b, by); k.state == Bridge::Blown || (k.state == Bridge::Prepared && k.by != by)) return false;        // and never more than he knows himself
+    const uint8_t bit = uint8_t(1 << int(by));
+    b.spared = yes ? b.spared | bit : uint8_t(b.spared & ~bit);
     return true;
 }
 
@@ -180,7 +181,7 @@ void Battle::demolitions() {
             // Somebody was there before them, and that is seen from close by only. Their own charges they stay with.
             if (b.by == c.side && b.state == Bridge::Prepared) break;
             if (off(c, float(b.x), float(b.y)) < kStand + float(b.length) / 2 + 200) {
-                if (b.state == Bridge::Prepared) b.known |= uint8_t(1 << int(c.side)), events.push_back({tick, c.name + " finds the enemy's charges at a bridge", c.battalion, int(i), int(c.side), b.x, b.y});
+                if (b.state == Bridge::Prepared) b.known |= uint8_t(4 << int(c.side)), events.push_back({tick, c.name + " finds the enemy's charges at a bridge", c.battalion, int(i), int(c.side), b.x, b.y});
                 c.bridge = 0;
             }
             break;
@@ -188,7 +189,7 @@ void Battle::demolitions() {
     // Fire. Not while our own are on it; and as long as some are still to come over, not before he is upon it.
     for (size_t k = 0; k < bridges.size(); ++k) {
         const Bridge& b = bridges[k];
-        if (b.state != Bridge::Prepared || b.fuse >= 0 || b.spared) continue;
+        if (b.state != Bridge::Prepared || b.fuse >= 0 || (b.spared >> int(b.by) & 1)) continue;
         const float x = float(b.x), y = float(b.y);
         float near = 1e9f;
         bool hand = false, coming = false;

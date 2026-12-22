@@ -373,7 +373,6 @@ private:
     // bridges.cpp: charges laid, fired and held back, in a battle he leads
     struct Span { Rect r; uint64_t id; size_t bridge; };
     std::vector<Span> spans_;                                   // the signs as they were last drawn
-    std::set<uint64_t> wishes_;                                 // bridges that are to stand, though the battle knows better how it is with them: he must not learn it from us
     int spanSent_ = -1;                                         // who was on his way to the open one
     std::string scrolled_;                                      // which paper readTop_ belongs to, of those with answers
     uint64_t span_ = 0;                                         // whose slip is open

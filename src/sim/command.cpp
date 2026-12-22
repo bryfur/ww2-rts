@@ -96,6 +96,12 @@ void Battle::run(Battalion& b, int index) {
         if (tick >= t.end) b.phase = Holding;
         return;
     }
+    // Nobody lies under fire who has nothing to do there: reserves, and those who are forming up or gathering, slip back behind
+    // the next wood, house or fold of the ground, unless they have dug themselves in.
+    if (t.mission == Mission::Reserve || (t.mission == Mission::Attack && (b.phase == Forming || b.phase == Gathering))) for (int i : b.companies) {
+        const Company& c = companies[size_t(i)];
+        if (c.state == State::Ready && c.order != Order::FallBack && c.suppression >= 250 && c.dug < 300 && c.word == Word::None && !armoured(c)) backToCover(i);
+    }
     if (t.mission != Mission::Attack) {
         // Men who ran and have pulled themselves together stay where they gathered, and dig in.
         for (int i : b.companies) {

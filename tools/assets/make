@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Make every model whose script (or anything it uses) has changed, then pack them all for the game:
 #   tools/assets/make                  # all families; the result is out/assets/models.pack
-#   tools/assets/make axis men         # only these
+#   tools/assets/make axis men         # only these; the result is out/assets/axis+men.pack
 #   tools/assets/make --install        # and put the file with the map data on bryan-cc and fpga (tools/dev/release takes it to bryan-ld)
 #   tools/assets/make --force axis     # again, changed or not
 #   tools/assets/make --pack           # only pack what is there
@@ -62,7 +62,9 @@ print(f'{len(jobs)} scripts, {len(todo)} to run', flush=True)
 with concurrent.futures.ThreadPoolExecutor(int(os.environ.get('JOBS', 2))) as pool: ok = all(list(pool.map(make, todo)))
 wm = sorted({o for d, _, fs in os.walk('out/assets/made') for f in fs for m in [json.load(open(f'{d}/{f}'))] for o in m['outputs'] if m['script'].split('/')[2] in families and not m['draft'] and os.path.exists(o)})
 if not wm: sys.exit('nothing to pack')
-if subprocess.run(['tools/dev/run', 'python3', 'tools/assets/common/pack.py', os.path.abspath('out/assets/models.pack'), *wm]).returncode: sys.exit('not packed')
+pack = f"out/assets/{'+'.join(families) if args else 'models'}.pack"    # some families alone never take the place of the whole
+if args and '--install' in flags: sys.exit('only the whole is installed')
+if subprocess.run(['tools/dev/run', 'python3', 'tools/assets/common/pack.py', os.path.abspath(pack), *wm]).returncode: sys.exit('not packed')
 if '--install' in flags:
     for host, to in (('bryan-cc', '/home/bryan/ww2-data'), ('fpga', '/home/bryan/ww2-data/out')):
         r = subprocess.run(['ssh', host, f'cp {os.path.abspath("out/assets/models.pack")} {to}/models.pack.new && mv {to}/models.pack.new {to}/models.pack'] if os.uname().nodename != host

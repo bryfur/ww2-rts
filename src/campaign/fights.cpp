@@ -618,6 +618,19 @@ void Fights::serve(Campaign& c, Fight& f) {
         const int day = b.tick / 1440 * 1440, dawn = b.tick % 1440 < b.weather.dawn ? day + b.weather.dawn : b.tick % 1440 > b.weather.dusk ? day + 1440 + b.weather.dawn : b.tick + 60;
         b.direct(s->hq, want, x, y, {}, want == sim::Mission::Attack ? dawn : b.tick, b.tick + 24 * 60);
     }
+    // Ships before the coast, as they have been told to fire in this hour (navy::Navy::falls): as guns outside this ground.
+    for (auto& s : c.sea.falls) {
+        const double x = s.at.x - f.scene.x, y = s.at.y - f.scene.y;
+        if (x < 0 || y < 0 || x >= b.ground.w * b.ground.cell || y >= b.ground.h * b.ground.cell || s.squadron < 0) continue;
+        int side = -1, guns = 0;
+        for (auto& m : f.members) if (m.here && side < 0) { const uint8_t n = c.units[size_t(m.unit)].nation; if (c.friends(n, s.nation)) side = int(m.side); else if (c.enemies(n, s.nation)) side = 1 - int(m.side); }
+        const int weapon = sim::shipGun(s.calibre);
+        if (side < 0 || weapon < 0) continue;
+        const auto& q = c.sea.squadrons[size_t(s.squadron)];
+        for (int i : q.ships) { const auto& k = c.sea.book->classes[size_t(c.sea.ships[size_t(i)].type)]; for (auto* g : {&k.guns, &k.second}) if (g->calibre == s.calibre) guns += g->number; }
+        const auto at = c.sea.lead(s.squadron, 1800);
+        b.outside.push_back({sim::kOutside + uint32_t(s.squadron) * 1000 + uint32_t(s.calibre), sim::Side(side), weapon, std::max(1, guns), int32_t(at.x - f.scene.x), int32_t(at.y - f.scene.y), s.shells, b.tick + s.from / 60, b.tick + std::max(s.from / 60 + 1, s.until / 60), int32_t(x), int32_t(y), 150});
+    }
     // Aircraft over this part of the front: those that fly in support of the zones it lies in, as strikes on troops their side knows
     // of. Two or three flights a day for each machine, in nines, over fourteen hours of light.
     if (c.night() || c.zones().empty()) return;

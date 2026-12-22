@@ -6,7 +6,6 @@
 
 namespace units {
 namespace {
-constexpr float kReach = 14000;                                 // how far away smoke is still drawn
 uint32_t rgba(float r, float g, float b, float a) {
     auto q = [](float v) { return uint32_t(std::clamp(v, 0.0f, 1.0f) * 255 + 0.5f); };
     return q(r) | q(g) << 8 | q(b) << 16 | q(a) << 24;
@@ -260,7 +259,7 @@ void Fire::strike(const sound::Shot& s, const Moment& m, float since, uint32_t h
     using sound::Arm;
     const Vec3 e = from(m, s.tx, s.ty, 0);
     const float d = length(e);
-    if (d > kReach || !m.sees(e.x, e.y, e.z, 120)) return;
+    if (d > reach || !m.sees(e.x, e.y, e.z, 120)) return;
     const float size = std::min(drawnSize(d), 3.2f);
     const bool small = sound::small(s.arm), solid = s.armour && s.arm != Arm::Gun75 && s.arm != Arm::Gun75Short && s.arm != Arm::Gun105 && s.arm != Arm::Mortar;
     if (small || solid) {
@@ -322,7 +321,7 @@ void Fire::raids(Field& field, const Moment& m) {
             const uint32_t h = hashOf(uint32_t(r.tick), uint32_t(k), 90);
             const Vec3 e = from(m, c.x + t.x, c.y + t.y, 0);
             const float d = length(e);
-            if (d > kReach || !m.sees(e.x, e.y, e.z, 200)) continue;
+            if (d > reach || !m.sees(e.x, e.y, e.z, 200)) continue;
             const float s = std::min(drawnSize(d), 2.6f);
             blast(e, age, 2.7f * s, 1.6f, h);
             for (uint32_t q = 0; q < 4; ++q) {
@@ -377,7 +376,7 @@ void Fire::air(const app::Game& g, Stage& stage) {
         const float in = old ? 1 : m.f, left = float(o.until - minute), r = float(o.radius);
         const Vec3 c = from(m, x, y, 0);
         const float d = length(c);
-        if (d > kReach || !m.sees(c.x, c.y, c.z, r * 3 + 150)) continue;
+        if (d > reach || !m.sees(c.x, c.y, c.z, r * 3 + 150)) continue;
         const uint32_t h = hashOf(uint32_t(o.until), uint32_t(o.radius), uint32_t(o.fixed ? o.x * 7 + o.y : o.until * 3 + int(std::lround(double(o.y) - b.weather.windY * double(moved))) + int(std::lround(double(o.x) - b.weather.windX * double(moved)))));
         if (o.fixed) {                                          // houses on fire: flames out of the very houses, if somebody knows which
             std::vector<const app::Game::Ember*> houses;
@@ -411,7 +410,7 @@ void Fire::embers(const app::Game& g, const Moment& m) {
         here.ox = o.x, here.oy = o.y;
         const Vec3 e = from(here, 0, 0, o.up);
         const float d = length(e);
-        if (d > kReach || !m.sees(e.x, e.y, e.z, 200)) continue;
+        if (d > reach || !m.sees(e.x, e.y, e.z, 200)) continue;
         if (o.kind == app::Game::Ember::Burst) { blast(e, o.age, o.size * std::min(drawnSize(d), 3.2f), 1, o.id); continue; }
         if (o.kind == app::Game::Ember::Dust) {
             for (uint32_t q = 0; q < (small_ ? 4u : 7u); ++q) {
@@ -449,7 +448,7 @@ void Fire::wrecks(const app::Game& g, Stage& stage) {
         field.lies(o, s, x, y);
         Vec3 e = from(m, x, y, 0);
         const float d = length(e);
-        if (d > kReach || !m.sees(e.x, e.y, e.z, 260)) continue;
+        if (d > reach || !m.sees(e.x, e.y, e.z, 260)) continue;
         const float left = 1 - old / burns;
         if (age < 0.6f) {
             const float k = age / 0.6f;
@@ -471,7 +470,7 @@ void Fire::begin(app::View& v) { list_.clear(), count = 0, small_ = v.gpu.small,
     dark_ = fair ? 0 : ramp(-0.03f, -0.12f, k.sun), chill_ = fair ? 0 : ramp(5, -3, k.celsius);
 }
 void Fire::add(app::View& v, const app::Game& g, Stage& stage) {
-    if (v.camera.dist > kReach) return;
+    if (v.camera.dist > reach) return;
     air(g, stage), wrecks(g, stage), shots(g, stage), raids(stage.field, stage.m);
     if (v.camera.dist < kFigureReach && stage.m.people > 0.3f) for (size_t i = 0; i < stage.field.tracks.size(); ++i) {
         dust(g, stage, int(i));
@@ -513,7 +512,7 @@ void Fire::end(app::View& v, const std::vector<Figures::Mark>& marks) {
         Sprite& s = list_[i];
         const float d = length(s.at);
         order_.push_back({-d, uint32_t(i)});
-        if (d > kReach * 0.75f && s.kind != Streak) s.size *= std::max(0.0f, (kReach - d) / (kReach * 0.25f));
+        if (d > reach * 0.75f && s.kind != Streak) s.size *= std::max(0.0f, (reach - d) / (reach * 0.25f));
     }
     std::sort(order_.begin(), order_.end());
     sprites_ = v.gpu.alloc<Sprite>(list_.size() + marks.size());

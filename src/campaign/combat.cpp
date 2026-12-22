@@ -108,6 +108,8 @@ void Campaign::fight() {
             shield_ += (bare + (full - bare) * (1 - std::min(0.4f, heavy * 0.006f + sappers * 0.07f))) * stand[k], defence += stand[k], guns += float(types[size_t(u.type)].antiTank) * float(u.men) / float(std::max(1, u.start)) + 0.4f * float(u.guns);
         }
         shield_ /= std::max(0.01f, defence);
+        const Aid ships = fromSea(cell, who), theirs = fromSea(units[size_t(attacks[a].second)].cell, first.nation);        // guns from the sea, on either side
+        attack += ships.guns * 0.11f, shield_ *= 1 - std::min(0.25f, ships.heavy * 0.004f), guns += theirs.guns * 0.4f;
         float usable = 0;
         for (size_t k = 0; k < sorted.size(); ++k) usable += sorted[k] * (k < 3 ? 1.0f : 0.3f);
         for (int d = 0; d < 8; ++d) if (int c = g.step(cell, d); c >= 0) for (int j : at(c)) {

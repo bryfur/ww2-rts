@@ -70,3 +70,9 @@ heavy tank machine guns	1000	0.055	3.4	6	0.12	11	9	6	0	30	0	0	0	0	12.7	0.038	785
 37 mm infantry guns	1500	0.025	1.4	3	0.12	16	12	8	0	60	0	0	0	0	37	0.5	367	i	ours	Puteaux 1916 and its like
 120 mm howitzers	9200	0.415	3.3	2	0.07	45	42	38	1	90	700	1	0	0	120	20.4	430	soft d; range d; shell s; p i	enwiki	Norwegian M/32 10,300 m; the older Dutch and Swiss pieces 6 to 8 km (memory)
 flame-throwers	60	1.5	12	0	0	0	0	0	0	8	0	0	0	0				i	ours	a jet reached 35 to 50 m
+380 mm ship guns	35000	8.6	4.5	0	0	0	0	0	1	60	0	0	0	0	381	870	750	soft d for one round a minute; range s; shell s; rest i	enwiki,ours	guns of ships and of the coast: src/sim/outside.cpp fires them round by round. soft = 0.2 x (1 / 2.5) x (shell kg / 6.2)^0.8, the rule at the head of this file with one round a minute
+283 mm ship guns	25600	3.1	4.5	0	0	0	0	0	1	60	0	0	0	0	283	240	820	soft d for one round a minute; range s; shell s; rest i	enwiki,ours	28 cm SK L/40 of the Deutschland class of 1904, as rebuilt
+203 mm ship guns	28000	1.73	4.2	0	0	0	0	0	1	60	0	0	0	0	203	122	900	soft d for one round a minute; range s; shell s; rest i	enwiki,ours	
+150 mm ship guns	20000	0.78	4	0	0	0	0	0	1	60	0	0	0	0	149	45.3	835	soft d for one round a minute; range s; shell s; rest i	enwiki,ours	
+127 mm ship guns	17400	0.53	3.9	0	0	0	0	0	1	60	0	0	0	0	128	28	830	soft d for one round a minute; range s; shell s; rest i	enwiki,ours	destroyers
+102 mm ship guns	15000	0.33	3.8	0	0	0	0	0	1	60	0	0	0	0	102	15.5	800	soft d for one round a minute; range s; shell s; rest i	enwiki,ours	

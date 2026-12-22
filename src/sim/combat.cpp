@@ -380,6 +380,7 @@ void Battle::shoot() {
     std::sort(w.shells.begin(), w.shells.end(), [](const Smoke& a, const Smoke& b) { return std::tie(a.x, a.y, a.radius) < std::tie(b.x, b.y, b.radius); });
     for (const Smoke& m : w.shells) smokes.push_back(m);
     if (!beat) for (const Strike& t : strikes) if (t.tick == tick) bomb(t);
+    if (!outside.empty()) offshore();
     grapple();
 
     // What is in the air comes down: this beat's part of it.

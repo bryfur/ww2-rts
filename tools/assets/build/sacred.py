@@ -160,22 +160,7 @@ def tserkva(l, v=0):
     m.shadow(rays=30 if l < 2 else 16); return m
 
 def synagogue(l, v=0):
-    """0: masonry of the 17th or 18th century, high hall, broken roof, low annexes. 1: timber (after Wolpa): three tiers of roof, pavilions at the corners. 2: brick, round-arched, about 1880. 3: a plain prayer house of a small town."""
-    if v == 1:
-        m = Mesh(0); a, h = 14.2, 7.2; H = House(m, l, a, a, h, 'boards', (1.0, .92, .80), 0); H.walls(); r, z = a / 2, h
-        for k, (r2, up) in enumerate(((4.6, 1.1), (2.6, 1.0), (0, 0))):
-            p, dz = 1.0 if k else .85, 0; dz = (r - r2) * p; A, B = around(0, 0, (r + (.8, .45, .4)[k]) * 1.414, 4, math.pi / 4), around(0, 0, max(r2, .001) * 1.414, 4, math.pi / 4)
-            if l > 2 and k == 0: B, dz, r2 = around(0, 0, .001, 4, math.pi / 4), 9.4, 0
-            for q in range(4): j = (q + 1) % 4; f = [(*A[q], z - .25), (*A[j], z - .25), (*B[j], z + dz), (*B[q], z + dz)]; m.poly(f if r2 else f[:3], 'shingle', .92, .5, plain=l > 2)
-            z += dz
-            if r2: lathe(m, l, 0, 0, [(r2 * 1.414, z), (r2 * 1.414, z + up)], 4, 'boards', .9, 0, math.pi / 4, False); z += up; r = r2
-            elif l > 2: break
-        for sy in (-1, 1):                                              # women's rooms along both sides, vestibule at the west
-            q = House(m, l, a - 3, 3.0, 3.0, 'boards', .95, 0, 0, sy * (a / 2 + 1.5)); q.walls('flr' if sy < 0 else 'blr'); e = [(-(a - 3) / 2 - .3, sy * (a / 2 + 3.4), 2.85), ((a - 3) / 2 + .3, sy * (a / 2 + 3.4), 2.85), ((a - 3) / 2 + .3, sy * a / 2, 4.6), (-(a - 3) / 2 - .3, sy * a / 2, 4.6)]; m.poly(e if sy < 0 else e[::-1], 'shingle', .9, .5, (1, 0, 0), plain=l > 2); row_(q, 'f' if sy < 0 else 'b', 5, 'window4', .7, .8, 1.3)
-            if l < 3: c = House(m, l, 4.0, 4.0, 5.6, 'boards', (1.05, .95, .82), 0, -a / 2 - .6, sy * (a / 2 - .6)); c.walls(); Q = Roof(4.0, 4.0, 5.6, 45, (('hip', 45), ('hip', 45)), .45, .45, .08, -a / 2 - .6, sy * (a / 2 - .6), mansard=(.9, 58)); Q.crisp(m, 'shingle', .92, l); [c.cell(s, 0, 3.4, .9, 1.1, 'window6', 2) for s in ('fl' if sy < 0 else 'bl')]
-        q = House(m, l, 3.6, a - 6, 3.4, 'boards', .95, 0, -a / 2 - 1.8, 0); q.walls('flb'); m.poly([(-a / 2 - 3.9, a / 2 - 2.8, 3.2), (-a / 2 - 3.9, -a / 2 + 2.8, 3.2), (-a / 2, -a / 2 + 2.8, 5.0), (-a / 2, a / 2 - 2.8, 5.0)], 'shingle', .9, .5, (0, 1, 0), plain=l > 2); q.cell('l', 0, .1, 1.5, 2.2, 'doorp', 2)
-        for s in 'fbr': row_(H, s, 4 if s != 'r' else 2, 'window6', 1.0, 1.7, 5.0 if s != 'r' else 3.4)
-        H.plinth(.4); m.shadow(rays=30 if l < 2 else 16); return m
+    """0: masonry of the 17th or 18th century, high hall, broken roof, low annexes. 2: brick, round-arched, about 1880. 3: a plain prayer house of a small town."""
     m = Mesh(1); a, b, h = [(16.0, 14.6, 9.4), None, (20.0, 12.6, 9.0), (15.6, 10.4, 6.6)][v]; wm, wt = [('plaster', (1.0, .95, .84)), None, ('brick', 1.0), ('plaster', (1.02, .97, .86))][v]; x = [2.0, 0, 0, 0][v]
     H = House(m, l, a, b, h, wm, wt, 1.0 if wm == 'plaster' else 0, x, 0)
     if v == 0: R = Roof(a, b, h, 58, (('hip', 58), ('hip', 58)), .45, .45, .10, x, 0, mansard=(3.2, 34)); H.walls(); mat = ('plain', .90)
@@ -226,11 +211,14 @@ T = {
  'Church_French_3': dict(wall=('ashlar', 1.05), roof=('slate', 1.0), nave=(18, 9.4, 9.8), pitch=52, transept=(5.8, 15.8, 9.0), chancel=(6, 7.4, 9.0), tower=dict(w=6.0, h=21, top=('spire', 17), pinnacles=True), win=('pointed', 1.2, 4.8), buttresses=1),                          # rebuilt after 1918
  'Church_Norman_1': dict(wall=('rubble', 1.05), roof=('slate', .96), nave=(16, 8.4, 7.2), pitch=48, chancel=(7, 6.8, 6.8), apse_=False, tower=dict(w=5.2, h=15, top=('spire', 12)), win=('arch', .9, 2.6), buttresses=1, porch_=True),
 }
+def wolpa(l, v, size):
+    """The timber synagogues of other towns: those of Wolpa and Zabludow (landmarks.py, there by their measures), smaller."""
+    import landmarks; m = Mesh(0); m.put(landmarks.timber_synagogue(l, v), size=size); return m
 def one(f, *a, **k): return [f(l, *a, **k) for l in range(4)]
 def build(only=None):
     J = {n: (church, (), k) for n, k in T.items()}
     J |= {'EastChurch_Log_1': (east, (), {}), 'EastChurch_Log_2': (east, (), dict(wall=('brick', 1.02), roof=('sheet', (.62, .66, .72)), five=False, big=2.4)), 'EastChurch_Russian_1': (east, (), dict(wall=('plaster', (1.05, 1.05, 1.03)), roof=('sheet', (.50, .62, .85)), size=11.4, h=9.2)),
           'EastChurch_Russian_2': (east, (), dict(page=0, wall=('boards', (1.12, 1.05, .92)), roof=('shingle', (.70, .86, .76)), size=9.0, h=6.0, five=False, big=1.8)), 'EastChurch_Ukrainian_1': (tserkva, (1,), {}), 'EastChurch_Ukrainian_2': (east, (), dict(wall=('plaster', (1.0, .92, .72)), roof=('sheet', (.55, .82, .66)), big=2.3, five=False)),
-          'EastChurch_Carpathian_1': (tserkva, (0,), {}), 'EastChurch_Carpathian_2': (tserkva, (2,), {}), 'Synagogue_Polish_1': (synagogue, (0,), {}), 'Synagogue_Log_1': (synagogue, (1,), {}), 'Synagogue_Polish_2': (synagogue, (2,), {}), 'Synagogue_Polish_3': (synagogue, (3,), {}), 'Mosque_Log_1': (mosque, (), {})}
+          'EastChurch_Carpathian_1': (tserkva, (0,), {}), 'EastChurch_Carpathian_2': (tserkva, (2,), {}), 'Synagogue_Polish_1': (synagogue, (0,), {}), 'Synagogue_Log_1': (wolpa, (0, .80), {}), 'Synagogue_Log_2': (wolpa, (1, .92), {}), 'Synagogue_Polish_2': (synagogue, (2,), {}), 'Synagogue_Polish_3': (synagogue, (3,), {}), 'Mosque_Log_1': (mosque, (), {})}
     return {n: model(n, one(f, *a, **k), thin=int(n == 'EastChurch_Carpathian_1'), kind='big') for n, (f, a, k) in J.items() if not only or n in only}
 if __name__ == '__main__': start(); export('sacred', build().values(), 'big')

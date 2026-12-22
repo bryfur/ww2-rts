@@ -32,6 +32,22 @@ void Stage::stop() {
     wake_.notify_all();
     if (thread_.joinable()) thread_.join();
 }
+void Stage::dress(Stand& s, const battlefield::Tie& t, const campaign::Campaign& c) const {
+    const size_t n = s.now->companies.size();
+    s.ids.assign(n, -1), s.outfits.assign(n, -1), s.nations.assign(n, 0);
+    for (auto& h : t.shares) if (h.unit >= 0 && size_t(h.unit) < c.units.size()) {
+        std::vector<std::string> notes;
+        const deploy::Roll r = deploy::unfold(*layout_, c, h.unit, notes);
+        for (size_t k = 0; k < h.companies.size(); ++k) if (const int i = h.companies[k]; i >= 0 && size_t(i) < n) {
+            s.nations[size_t(i)] = c.units[size_t(h.unit)].nation;
+            if (k >= h.numbers.size()) continue;                // a battle made by hand
+            const int number = h.numbers[k];
+            s.ids[size_t(i)] = h.troop >= 0 ? (Stand::kTroops + h.troop) * Stand::kIds + number : h.unit * Stand::kIds + number;
+            // Tanks burn by the kinds the battle knows, so they are drawn as those.
+            if (h.troop < 0 && size_t(number) < r.companies.size() && !machines(sim::types[s.now->companies[size_t(i)].type])) s.outfits[size_t(i)] = int16_t(r.companies[size_t(number)].kind);
+        }
+    }
+}
 void Stage::clear(Game& g) {
     std::lock_guard lock(mutex_);
     for (auto& s : shows_) s->over = true;

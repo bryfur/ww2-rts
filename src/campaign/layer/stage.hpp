@@ -18,6 +18,8 @@ public:
     // Once a frame, when the war has been brought up to the clock. `known`: how well the player knows of a division, 0 to 1000.
     // `fights`: its companies are in a battle that is drawn already; only its staffs and columns are left for us.
     void update(View& v, Game& g, const campaign::Campaign& c, const std::function<int(int)>& known, const std::function<bool(int)>& fights);
+    // Says of a battle's companies who they are and what they wear, so that they look the same in it as before.
+    void dress(Stand& s, const battlefield::Tie& t, const campaign::Campaign& c) const;
     void clear(Game& g);                                        // another war
     void stop();
     deploy::Chart& chart() { return *chart_; }

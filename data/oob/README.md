@@ -166,7 +166,7 @@ the losses of German divisions from 1 September to the end.
 - `figures` says what kind of number it is: `own` the side's own returns, `count` graves, names or a historian's count, `mixed` parts of both, `estimate` a guess, by a historian or by us (the note says which),
   `claim` what one side said of the other, or propaganda. Do not fit anything to a `claim`; check.py refuses one with confidence `high`.
 - German losses in Polish books of before 1990 are far above the German returns: Mława has 5,800 there and 900 to 970 in the returns. Where both are known the row has the returns and the note the other number.
-- Source `forum`: readers' copies of German returns, of which we saw only the extracts a search engine gives, because the sites let no program read them. Never higher than `medium`; to be checked against T-314 and T-315.
+- Source `forum`: readers' copies of German returns, of which we saw only the extracts a search engine gives, because the sites let no program read them. A row that rests on it alone is never higher than `medium`; to be checked against T-314 and T-315.
 
 ## Positions
 

@@ -57,7 +57,7 @@ def make(kind='SovietTruck'):
     n = 3
     for sgn in (1, -1):
         for i in range(6): M.place(f'seat_{n}', (b1 - .35 - i * (b1 - b0 - .5) / 6, sgn * (bw - .20), bz + .40), turn=-sgn * math.pi / 2); n += 1
-    M.most = {('hull', 1): 1700, ('hull', 2): 420, ('hull', 3): 70}
+    M.most = {('hull', 1): 1700, ('hull', 2): 460, ('hull', 3): 74}
     return M
 
 

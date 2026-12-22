@@ -140,6 +140,7 @@ def ba20(M):
 def make(kind='Ba10'):
     kind = 'Ba20' if kind.upper() == 'BA20' else 'Ba10'
     M = Model(kind, mats.common({'paint': paint(mud_top=.7)})); (ba20 if kind == 'Ba20' else ba10)(M)
+    if kind != 'Ba20': M.most = {('hull', 3): 44, ('turret', 3): 18, ('wheel', 3): 4, ('hull', 2): 235}
     return M
 
 

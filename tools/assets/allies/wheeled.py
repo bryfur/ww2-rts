@@ -33,6 +33,8 @@ def arch(m, x, z, r, y0, y1, a0, a1, n=6, crown=.04, tail=None, lip=.05, core=2)
     tail: further points (x, z) from its rear end, for the running board"""
     p = [(x + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)), z + r * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)] + list(tail or [])
     ym = (y0 + y1) / 2; N = []
+    with m.last():                                                    # from far one plate over the wheel, sloping at its ends
+        h = r * .55; m.poly([(x + r, y0, z + h), (x + r, y1, z + h), (x - r, y1, z + h), (x - r, y0, z + h)]) if tail and getattr(m, 'far', None) else None
     for i in range(len(p)):
         (xa, za), (xb, zb) = p[max(i - 1, 0)], p[min(i + 1, len(p) - 1)]; d = math.hypot(xb - xa, zb - za); N.append(((zb - za) / d, -(xb - xa) / d))      # outwards
     R = [[(q[0], y0, q[1]), (q[0] + n[0] * crown, ym, q[1] + n[1] * crown), (q[0], y1, q[1]), (q[0] - n[0] * lip, y1 + .004, q[1] - n[1] * lip), (q[0] - n[0] * .02, y0, q[1] - n[1] * .02), (q[0] - n[0] * .02, y1 - .004, q[1] - n[1] * .02)] for q, n in zip(p, N)]
@@ -52,6 +54,7 @@ def boards(m, pts, along, n, mat='dark', w=.008):
 
 def bed(m, x0, x1, w, z, side, planks=3, t=.035, floor_planks=9, front=0.0, mat='paint', posts=3, tail=True):
     """a load bed with drop sides: floor at z, boards `side` high, iron straps. x0 the rear end, x1 the front"""
+    with m.last(): m.box(x0, x1, -w, w, z - .09, z + side, False)
     with m.of(mat):
         with m.core(): m.box(x0, x1, -w, w, z - .09, z)
         with m.core(2):
@@ -77,6 +80,7 @@ def tilt(m, x0, x1, w, z0, z1, hoops=4, mat='canvas', arch_h=.18, back=True):
     for i in range(hoops):
         a = x0 + (x1 - x0) * i / (hoops - 1); xs.append((a, 1.0))
         if i < hoops - 1: xs.append((a + (x1 - x0) / (hoops - 1) / 2, .975))
+    with m.of(mat), m.last(): m.hexa([(x0, -w, z0), (x1, -w, z0), (x1, w, z0), (x0, w, z0)], [(x0, -w * .93, z1), (x1, -w * .93, z1), (x1, w * .93, z1), (x0, w * .93, z1)], False)
     with m.of(mat), m.core(2):
         r = [m.add([(x, y * (k + (1 - k) * .5), z0 + (z - z0) * k) for y, z in prof]) for x, k in xs]
         for a, b in zip(r, r[1:]):
@@ -86,7 +90,7 @@ def tilt(m, x0, x1, w, z0, z1, hoops=4, mat='canvas', arch_h=.18, back=True):
     if not back:
         with m.of('dark'): m.poly([(x0 + .16, y * .98, z0 + (z - z0) * .965) for y, z in prof[::-1]])
         with m.of(mat):                                               # its inside, as far as one sees in
-            for (y0, a), (y1, b) in zip(prof, prof[1:]): m.poly([(x0, y0 * .985, a - .015), (x0 + .17, y0 * .975, z0 + (a - z0) * .96), (x0 + .17, y1 * .975, z0 + (b - z0) * .96), (x0, y1 * .985, b - .015)])
+            for (y0, a), (y1, b) in zip(prof, prof[1:]): m.poly([(x0, y0, a), (x0 + .17, y0 * .975, z0 + (a - z0) * .96), (x0 + .17, y1 * .975, z0 + (b - z0) * .96), (x0, y1, b)])
         tarp(m, x0 + .02, 0, w * 1.7, .06, 'y', z=z1 - arch_h * .9)
 
 
@@ -106,6 +110,7 @@ def bonnet(m, x0, x1, w0, w1, zb, z0, z1, louvres=8, round_=.07, grille='wire', 
         a = m.add([(x0, y, z) for y, z in prof(w0, z0)]); b = m.add([(x1, y, z) for y, z in prof(w1, z1)])
         for i in range(7): m.face([b[i], b[i + 1], a[i + 1], a[i]], True)
         m.face(a)
+    with m.last(): m.hexa([(x0, -w0, zb), (x0, w0, zb), (x1, w1, zb), (x1, -w1, zb)], [(x0, -w0 * .85, z0), (x0, w0 * .85, z0), (x1, w1 * .85, z1), (x1, -w1 * .85, z1)], False)
     q = prof(w0 * .86, z0 - .05); q[0] = (w0 * .86, zb + .06); q[-1] = (-w0 * .86, zb + .06)
     m.poly([(x0 + .004, y, z) for y, z in q])                    # shell, then the core
     with m.of('steel' if grille == 'wire' else 'dark'): m.poly([(x0 + .010, y * .96, z) for y, z in q])
@@ -126,6 +131,7 @@ def bonnet(m, x0, x1, w0, w1, zb, z0, z1, louvres=8, round_=.07, grille='wire', 
 def cab(m, x0, x1, w, zb, zs, zr, lean=.10, door=True, roof='paint', back=True, screen=2, window=.42):
     """a closed cab: scuttle at x0 (front), back at x1; zs the foot of the windscreen, zr the roof"""
     f = x0 - lean
+    with m.last(): m.hexa([(x1, -w, zb), (x0, -w, zb), (x0, w, zb), (x1, w, zb)], [(x1, -w * .95, zr + .06), (f, -w * .95, zr + .06), (f, w * .95, zr + .06), (x1, w * .95, zr + .06)], False)
     with m.core(2):
         for s in (1, -1): m.poly([(x0, s * w, zb), (x0, s * w, zs), (f, s * w * .97, zr), (x1, s * w * .97, zr), (x1, s * w, zb)], flip=s > 0)
         m.quad((x0, -w, zs - .28), (x0, w, zs - .28), (x0, w, zs), (x0, -w, zs)); m.quad((x0, -w, zs), (x0, w, zs), (f, w * .97, zr), (f, -w * .97, zr)); m.quad((x1, w, zb), (x1, -w, zb), (x1, -w * .97, zr), (x1, w * .97, zr))
@@ -145,10 +151,12 @@ def cab(m, x0, x1, w, zb, zs, zr, lean=.10, door=True, roof='paint', back=True, 
             for s in (1, -1): m.tube([(x1 + .12, s * w, zs - .10), (x1 + .12, s * (w + .04), zs - .10), (x1 + .22, s * (w + .04), zs - .10)], .010, 4)
 
 
-def chassis(m, x0, x1, z, axles, track, w=.40):
+def chassis(m, x0, x1, z, axles, track, w=.40, far=True):
     """two frame members, axles with their differentials, springs, the propeller shaft"""
+    with m.last(): 
+        for s in (1, -1) if far else (): m.poly([(x0, s * w, z - .16), (x1, s * w, z - .16), (x1, s * w, z + .10), (x0, s * w, z + .10)], flip=s > 0)
     for s in (1, -1):
-        m.box(x0, x1, *sorted((s * w, s * (w - .07))), z - .07, z + .07)
+        with m.core(2): m.box(x0, x1, *sorted((s * w, s * (w - .07))), z - .07, z + .07)
         for x, za in axles:
             with m.of('steel'), m.fine(): m.tube([(x - .48, s * (w - .02), z - .02), (x - .22, s * (w - .02), za + .06), (x + .22, s * (w - .02), za + .06), (x + .48, s * (w - .02), z - .02)], .028, 4)
     for i, (x, za) in enumerate(axles):

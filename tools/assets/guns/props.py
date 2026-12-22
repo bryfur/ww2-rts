@@ -54,7 +54,7 @@ def cases():
     for x, y, a in ((.9, .3, 0), (1.05, -.05, 0)): basket(h, x, y, 0, a)
     basket(h, .75, -.5, .13, 40, lying=True)
     with h.levels(3): h.box(.78, 1.18, -.18, .43, 0, .62, 'wicker'); h.box(.62, 1.2, -.62, -.10, 0, .26, 'wicker')
-    g.build('gun'); g.collection['thin'] = True              # a heap this small may lose cases far off
+    g.build('gun'); getattr(g, 'collection', {})['thin'] = True              # a heap this small may lose cases far off
     return g
 
 

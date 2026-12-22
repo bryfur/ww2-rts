@@ -13,11 +13,12 @@
 #include <cstdlib>
 #include <cstring>
 #include <map>
+#include <string>
 using namespace campaign;
 
 namespace {
 int faults = 0;
-void check(bool ok, const char* what, double got = 0) { printf("  %-4s %s (%g)\n", ok ? "ok" : "OFF", what, got), faults += !ok; }
+void check(bool ok, const std::string& what, double got = 0) { printf("  %-4s %s (%g)\n", ok ? "ok" : "OFF", what.c_str(), got), faults += !ok; }
 using Clock = std::chrono::steady_clock;
 double since(Clock::time_point t) { return std::chrono::duration<double, std::milli>(Clock::now() - t).count(); }
 const char* const names[] = {"supply columns", "ambulances", "walking wounded", "prisoners", "refugees"};
@@ -170,17 +171,25 @@ int main(int argc, char** argv) {
     }
     // On the fields: nobody on top of another, nobody in a house, and everything that flies does so smoothly and comes home.
     {
-        int planes = 0, close = 0, walls = 0, flown = 0, night = 0, low = 0, over = 0;
+        int planes = 0, close = 0, walls = 0, barred = 0, fields = 0, cut = 0, flown = 0, night = 0, low = 0, over = 0;
         double jump = 0, turn = 0, high = 0;
         std::map<int, int> at;
         for (auto& w : c.wings) if (w.planes > 0 && w.sortie != Sortie::Rest) ++at[w.cell];
         int look = 0;
         for (auto [cell, n] : at) if (++look <= 40) {
             const auto q = deploy::camps(chart, deploy::glimpse(c, losses, c.ground->mapX(cell), c.ground->mapY(cell)), layout, {}, world.bases, 3000);
+            if (!q.planes.empty()) {                            // the strip they roll over: about as long as it is from where they start to the other edge
+                const auto& p = q.planes[0];
+                int bars = 0;
+                for (double d = 0; d < 500; d += 20) bars += chart.barred(p.start.x + p.ahead.x * d, p.start.y + p.ahead.y * d);
+                ++fields, cut += bars > 0;
+                double lon, lat;
+                if (bars) map::unproject(p.start.x, p.start.y, lon, lat), printf("       a railway or a stream across the field at %.4f:%.4f\n", lon, lat);
+            }
             for (size_t i = 0; i < q.planes.size(); ++i) {
                 const auto& p = q.planes[i];
-                ++planes;
-                for (size_t k = i + 1; k < q.planes.size(); ++k) close += std::hypot(q.planes[k].stand.x - p.stand.x, q.planes[k].stand.y - p.stand.y) < 14;
+                ++planes, barred += chart.barred(p.stand.x, p.stand.y);
+                for (size_t k = i + 1; k < q.planes.size(); ++k) close += std::hypot(q.planes[k].stand.x - p.stand.x, q.planes[k].stand.y - p.stand.y) < 17;
                 walls += chart.cover(p.stand.x, p.stand.y) == sim::Buildings || chart.cover(p.stand.x, p.stand.y) == sim::Water;
                 deploy::Flown f, was;
                 const double dawn = double(c.hour / 24) * 86400;
@@ -199,7 +208,9 @@ int main(int argc, char** argv) {
         }
         printf("  %d aircraft on their fields, %d of them watched for a day\n", planes, flown);
         check(planes > 100, "aircraft are there", planes);
-        check(close * 100 <= planes, "standing on top of one another", close);
+        check(!close, "with a wing in the next one", close);
+        check(barred * 100 <= planes, "on rails or in a stream", barred);
+        check(cut * 10 <= fields, "fields with a railway or a stream across the strip, of " + std::to_string(fields), cut);
         check(walls * 50 <= planes, "in houses or water", walls);
         check(over * 100 <= low, "seconds low over houses", over);
         check(!night, "in the air at two in the morning", night);

@@ -23,7 +23,7 @@ struct Layer {
     uint8_t nation;
     Point at, ahead;
     uint32_t n = 0;
-    bool clear(Point p) const { const auto c = chart.cover(p.x, p.y); return c != sim::Water && c != sim::Wood && c != sim::Buildings && !chart.road(p.x, p.y); }
+    bool clear(Point p) const { const auto c = chart.cover(p.x, p.y); return c != sim::Water && c != sim::Wood && c != sim::Buildings && !chart.road(p.x, p.y) && !chart.barred(p.x, p.y); }
     // `forward`, `left`: metres from the middle; turn: from its direction. Not in a house, a wood or on a road.
     void put(const char* name, double forward, double left, double turn = 0, double loose = 0.06) {
         const uint32_t h = mix(seed, ++n);
@@ -45,7 +45,7 @@ Point roomy(Chart& chart, Point p, double reach, double length, double width) {
         double cost = d / 15;
         for (int j = -1; j <= 1; ++j) for (int i = -2; i <= 2; ++i) {
             const double x = q.x + i * length / 4, y = q.y + j * width / 2;
-            cost += (chart.cover(x, y) == sim::Open ? 0 : 5) + (chart.road(x, y) ? 5 : 0);
+            cost += (chart.cover(x, y) == sim::Open ? 0 : 5) + (chart.road(x, y) || chart.barred(x, y) ? 5 : 0);
         }
         if (cost < least) least = cost, best = q;
     }
@@ -88,7 +88,7 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
                 double cost = 0;
                 for (double d = -half * 0.9; d < half * 0.85 + 650; d += 30) for (const int side : {-18, 0, 18}) {
                     const auto c = chart.cover(p.x + std::cos(a) * d - std::sin(a) * side, p.y + std::sin(a) * d + std::cos(a) * side);
-                    cost += c == sim::Buildings ? 3 : c == sim::Wood ? 2 : 0;
+                    cost += (c == sim::Buildings ? 3 : c == sim::Wood ? 2 : 0) + (d < half * 0.9 && chart.barred(p.x + std::cos(a) * d - std::sin(a) * side, p.y + std::sin(a) * d + std::cos(a) * side) ? 9 : 0);
                 }
                 return cost;
             };
@@ -107,7 +107,7 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
                     for (int k = 0; k < 80; ++k) {
                         const double a = k * 2.399963, d = 420 * std::sqrt(k / 80.0);
                         const Point s{p.x + std::cos(a) * d, p.y + std::sin(a) * d};
-                        w += (chart.cover(s.x, s.y) == sim::Open ? 0 : 5) + (chart.road(s.x, s.y) ? 9 : 0);
+                        w += (chart.cover(s.x, s.y) == sim::Open ? 0 : 5) + (chart.road(s.x, s.y) || chart.barred(s.x, s.y) ? 9 : 0);
                     }
                     places.push_back({w, p});
                 }
@@ -136,11 +136,12 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
         for (double r = f.half * 0.9; r > 60 && int(stands.size()) < most; r -= 50) {
             for (double a = 0.25; a > -kPi - 0.25; a -= 46 / r) {
                 const Point p{f.at.x + std::cos(a) * r, f.at.y + std::sin(a) * r};
-                if (std::fabs((p.x - f.at.x) * run.y - (p.y - f.at.y) * run.x) < 42 || chart.road(p.x, p.y) || (!f.sheds && chart.cover(p.x, p.y) != sim::Open)) continue;
+                if (std::fabs((p.x - f.at.x) * run.y - (p.y - f.at.y) * run.x) < 42 || chart.road(p.x, p.y) || chart.barred(p.x, p.y) || (!f.sheds && chart.cover(p.x, p.y) != sim::Open)) continue;
                 stands.push_back(p);
             }
         }
         size_t next = 0;
+        int row = 0;                                            // before the sheds, for all groups together
         int before = 0;                                         // machines of other groups
         for (size_t gi = 0; gi < f.groups.size(); ++gi) {
             const Glimpse::Flock& w = *f.groups[gi];
@@ -162,8 +163,8 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
                 Plane p{uint64_t(seed) << 32 | uint32_t(k) | 0x40000000u, two == std::string::npos ? w.plane : k < 3 ? "Do 17P" : w.plane.substr(two + 7), w.nation, {}, {f.at.x - run.x * f.half * 0.85, f.at.y - run.y * f.half * 0.85}, run, 0, k, {}};
                 const uint32_t h = mix(seed, uint32_t(k), 9);
                 if (k >= w.ready && f.sheds) {                  // being mended before the sheds
-                    const int s = k - w.ready;
-                    p.stand = {f.at.x + (s % 9 - 4) * 27 + (unit(h) - 0.5) * 5, f.at.y + f.half - 48 - (s / 9) * 26 - int(gi) * 30};
+                    const int s = k - w.ready + row * 9;
+                    p.stand = {f.at.x + (s % 9 - 4) * 27 + (unit(h) - 0.5) * 5, f.at.y + f.half - 48 - (s / 9) * 28};
                     p.yaw = float(-kPi / 2 + (unit(h * 3) - 0.5) * 0.5);
                 } else {
                     if (stands.empty()) break;
@@ -184,7 +185,7 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
                 }
                 out.planes.push_back(std::move(p));
             }
-            before += w.planes;
+            before += w.planes, row += (std::max(0, w.planes - w.ready) + 8) / 9;
             // Tents of the crews at the edge, west of the sheds; its lorries beside them.
             const char* tent = "Tent";
             q.at = {f.at.x - f.half * 0.98 - 30 - int(gi % 3) * 34, f.at.y + f.half * 0.25 + int(gi / 3) * 60}, q.ahead = {1, 0};

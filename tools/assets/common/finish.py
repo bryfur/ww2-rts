@@ -163,7 +163,8 @@ def remember(outputs):
     script = os.path.abspath(sys.argv[sys.argv.index('--python') + 1])
     used = {script} | {os.path.abspath(m.__file__) for m in list(sys.modules.values()) if getattr(m, '__file__', None) and '/tools/assets/' in os.path.abspath(m.__file__)}
     used |= set(remember.more)
-    path = os.path.join(root, 'out', 'assets', 'made', os.path.relpath(script, os.path.join(root, 'tools', 'assets')).replace('/', '.') + '.json')
+    own = [a for a in arguments() if a not in ('--draft', '--no-sheet')]
+    path = os.path.join(root, 'out', 'assets', 'made', '.'.join([os.path.relpath(script, os.path.join(root, 'tools', 'assets')).replace('/', '.')] + own) + '.json')
     os.makedirs(os.path.dirname(path), exist_ok=True)
     remember.outputs += [os.path.relpath(o, root) for o in outputs]
     with open(path, 'w') as f:
@@ -178,7 +179,7 @@ def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas
     t0 = time.time()
     models = [bpy.data.collections[m] if isinstance(m, str) else m for m in (models if isinstance(models, (list, tuple)) else [models])]
     name = name or models[0].name
-    if DRAFT: size, far = min(size, 256), 128
+    if DRAFT: size, far = min(size, 256), 256
     bpy.context.view_layer.update()
     dg = bpy.context.evaluated_depsgraph_get()
     mine = {o for m in models for o in m.all_objects}

@@ -10,7 +10,7 @@ import mats, check, random
 def stuff(rgb=mats.GREY):
     c, m = stuffs(rgb), mats.mat
     c.update(wicker=lambda: m.wood((.55, .45, .30), 'wicker', 'z'), zelt=lambda: m.camo((.52, .50, .36), [((.36, .40, .28), .36, .55), ((.42, .32, .22), .26, .4)], 'zelt', wear=.05, rough=.9),
-             olivecloth=lambda: m.cloth((.44, .43, .31), 'olivecloth', mask=.6), earth=lambda: m.earth(), net=lambda: mats.garnish(), linen=lambda: m.cloth((.70, .67, .58), 'linen'))
+             wood=lambda: m.wood((.40, .35, .265), dust=.75, mud=.55), olivecloth=lambda: m.cloth((.44, .43, .31), 'olivecloth', mask=.6), earth=lambda: m.earth(), net=lambda: mats.garnish(), linen=lambda: m.cloth((.70, .67, .58), 'linen'))
     return c
 
 

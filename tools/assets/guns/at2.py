@@ -76,7 +76,7 @@ def sa37():
 
 def m1937():
     R, Z = .39, .72
-    g, h = light('At45', stuffs(mats.SOVIET), R, .62, Z, lambda w: tyre_wheel(w, R, .13, rim=.70, holes=0, bolts=6, cap=.05), 1.55, 2.07, [(-.14, .050), (-.10, .060), (.40, .060), (.44, .046), (1.53, .032), (1.55, .036)], .0225, 2.15, (-.10, .16, R + .05), 30, (-.42, .62, .055, -.13, -.04), leg_shape='tube', leg_size=(.11, .11), breech=(.30, .07), arc=(-8, 25))
+    g, h = light('At45', stuffs(mats.SOVIET, grease=(-.30, .74, .42)), R, .62, Z, lambda w: tyre_wheel(w, R, .13, rim=.70, holes=0, bolts=6, cap=.05), 1.55, 2.07, [(-.14, .050), (-.10, .060), (.40, .060), (.44, .046), (1.53, .032), (1.55, .036)], .0225, 2.15, (-.10, .16, R + .05), 30, (-.42, .62, .055, -.13, -.04), leg_shape='tube', leg_size=(.11, .11), breech=(.30, .07), arc=(-8, 25))
     shield(h, [(.36, .32, .44), (.66, .22, .53), (.84, .15, .56), (1.12, .03, .54)], .085, .84, bend=(.38, .40), studs=(.35, .8))
     for s in (-1, 1): h.sheet([(.035, s * .14, 1.10), (.035 - .064, s * .54, 1.10), (.0 - .064, s * .50, 1.21), (.0, s * .20, 1.20)], [(0, 1, 2, 3) if s > 0 else (3, 2, 1, 0)], .006, 'paint')       # the top edge dips in the middle
     h.sheet([(.36, -.42, .14), (.36, .42, .14), (.305, .43, .355), (.305, -.43, .355)], [(0, 1, 2, 3)], .006, 'paint')
@@ -192,7 +192,7 @@ def f22():
     """76 mm divisional gun 1936 (F-22). Wikipedia: 1620 kg, 7.12 m long on the road, 1.93 m wide, 1.71 m high, barrel 3.89 m, -5 to 75 degrees; the shapes after pictures at Hameenlinna, Helsinki and
     Petersburg: a shield open in the middle, behind it a plate that rises with the gun, two spring cylinders low in front, the hand wheels on both sides. Wheel size and bore height read off the pictures."""
     R, Z = .54, 1.04
-    g, h = light('Gun76F22', stuffs(mats.SOVIET), R, .86, Z, lambda w: tyre_wheel(w, R, .18, rim=.70, holes=8, cap=.07, bolts=6), 2.92, 3.89, [(-.70, .110), (.28, .105), (.32, .088), (2.70, .056), (2.72, .066), (2.90, .066), (2.92, .058)], .038, 3.80,
+    g, h = light('Gun76F22', stuffs(mats.SOVIET, grease=(-.45, 1.0, .60)), R, .86, Z, lambda w: tyre_wheel(w, R, .18, rim=.70, holes=8, cap=.07, bolts=6), 2.92, 3.89, [(-.70, .110), (.28, .105), (.32, .088), (2.70, .056), (2.72, .066), (2.90, .066), (2.92, .058)], .038, 3.80,
                  (-.16, .30, R + .02), 30, (-.62, 1.28, .115, -.27, -.09), leg_size=(.10, .19), arc=(-5, 75), spade=(.30, .28), breech=(.42, .125), clips=('ServeHigh', 'ServeHigh', 'Load'))
     shield(h, [(.44, .42, .57), (1.02, .28, .60), (1.18, .22, .80), (1.66, .05, .84), (1.71, .03, .80)], .15, 1.71, bend=(.50, .16), studs=(.35, .8))
     for s in (-1, 1):
@@ -221,7 +221,7 @@ def c105():
 
 
 def m1938():
-    g = Model('Mortar120', stuffs(mats.SOVIET), crew=5)
+    g = Model('Mortar120', stuffs(mats.SOVIET, grease=(.25, 1.2, .50)), crew=5)
     h = g.part('hull')
     f, d = V((-.45, 0, .10)), V((cos(radians(62)), 0, sin(radians(62))))
     T = at(-.50, 0, .03, ry=-14)

@@ -27,6 +27,9 @@ ready on 1 September; outline: later).
 | `ships_1936-01-01.tsv` | Warships of destroyer size and up and submarines on 1 January 1936, with those that were gone by 1939 |
 | `merchant_fleets.tsv`, `sea_routes.tsv`, `sea_losses.tsv` | Merchant ships by flag in 1937, 1938 and 1939; the main routes with cargo and ships a month; losses at sea month by month to December 1941 |
 | `units_1940-05-10.tsv` | The west before dawn, with every German division wherever it was |
+| `air_units_1940-05-10.tsv`, `air_units_1940-04-09.tsv` | The air forces of those two days, group by group with base, commander, aircraft on hand and the army each worked for; columns as in `air_units.tsv` |
+| `tanks_1940-05-10.tsv` | Tanks by model in every division and tank battalion of 10 May 1940 |
+| `measure.tsv` | What the war was on its great days: divisions, men, guns, tanks, aircraft, and what each campaign had cost by its end, with the span in the literature. For holding the campaign against, never a target it steers to |
 | `moves.tsv` | Where the French divisions went in September 1939, and the arrivals of the British Expeditionary Force |
 | `corps_troops.tsv` | Troops of corps, armies and army groups that belong to no division: heavy artillery, tank and machine gun battalions, armoured trains. Germany, Poland, the Soviet fronts, France; 299 rows |
 | `corps_troop_types.tsv` | What each kind of them holds: men, transport, guns, tanks |
@@ -136,6 +139,7 @@ ready on 1 September; outline: later).
   charts are from 1940 or 1941, not 1939.
 
 **Guessed**, look here first when better books are at hand:
+- **10 May 1940**: German corps artillery, engineers and anti-aircraft battalions are not there; the observation squadrons with the German armies are one row; Dutch reconnaissance groups and most Norwegian and Danish air strengths are from memory; French tanks are establishments, German ones a count. Divisions at home in Britain: that they were there is sure, strength and place are ours.
 - **Navies**: Italian bases and submarine squadrons are those of June 1940; bases of the Soviet, Spanish, Swedish, Turkish and other small navies are ours.
 - **Later formations** outside Germany and the Soviet mechanised corps: the British, Polish, Greek, Hungarian and Romanian ones, the Finnish divisions of
   June 1941 and the French light divisions of June 1940 are from memory. Dates of readiness are ours everywhere, except where a unit was
@@ -303,4 +307,4 @@ The morning of 1 October 1938 as it would have been without Munich, for a test o
   regiments; so are the companies' men, horses and vehicles of most smaller nations. The Hungarian, Romanian, Bulgarian and Yugoslav ones are those of 1941.
 - Later formations: Italy (only the Littorio Armoured Division), Yugoslavia, Bulgaria, Spain, Sweden and Switzerland; the German 10th wave, broken up while it
   was being formed; Soviet divisions raised or stationed east of the Urals; what became of the Soviet tank brigades whose successor no source names.
-- Soviet districts other than Leningrad on 30 November 1939, and the divisions at home in Britain on 10 May 1940.
+- Soviet districts other than Leningrad on 30 November 1939.

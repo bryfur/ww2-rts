@@ -298,7 +298,7 @@ private:
     // Clear: `line` is a polygon. Gone: its width is to either side. Span: a road and its bridge. Rails: a railway bridge that stands already; its rails are brought up to `deck`
     struct Mend { enum What : uint8_t { Clear, Gone, New, Span, Rails } what = New; Line line; float deck = 0; double x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18; };
     std::vector<Mend> mends_;
-    std::vector<Landmark> spans_;                                           // the bridges among them; `clear` is the deck's height, `depth` 1 for a railway's
+    std::vector<Landmark> spans_;                                           // the bridges among them; `clear` is the deck's height, 0 as the banks are, `depth` 1 for a railway's, `height` 1 for one of timber
     void openDepth(const std::string& path);
     void openShores(const std::string& path);
     int shoreAt(double x, double y) const;                                  // the cover that data/map/shores_1939.tsv gives there; -1: as it is

@@ -832,7 +832,7 @@ void World::drawLines(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                        if (l.kind == River && e < half && t.height[size_t(y) * kHeightN + size_t(x)] < shallow) {
                            bool open = true;
                            for (auto [a, b] : {std::pair{0, 0}, {4, 0}, {-4, 0}, {0, 4}, {0, -4}}) open &= (t.cover[(size_t(std::clamp(y + b, 0, kCoverN - 1)) * kCoverN + size_t(std::clamp(x + a, 0, kCoverN - 1))) * 2] & 15) == Water;
-                           if (open) return;
+                           if (open && (l.width < 25 || seaDepth(X + (x - 0.5) * c, Y + (y - 0.5) * c) > 0.5f)) return;
                        }
                        // The bank's height counts as distance, a metre up as six along: so the edge stays even.
                        const float up = bank == 65535 ? -1e9f : (float(t.height[size_t(y) * kHeightN + size_t(x)]) - float(bank)) * kHeightScale * 6 / float(c);
@@ -920,6 +920,7 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                         if (spanned(wx, wy, ux, uy)) o[0] = Water | Water << 4, o[1] = 0;
                     });
                 }
+    std::vector<uint8_t> rise;                                  // height samples in or by a great river
     // A brook that runs on into a wide river is not dug into its bed there.
     std::vector<uint8_t> wet;
     if (fine && !water.empty()) { wet.resize(size_t(kCoverN) * kCoverN); for (size_t i = 0; i < wet.size(); ++i) wet[i] = (t.cover[2 * i] & 15) == Water && t.cover[2 * i + 1] < 128; }
@@ -932,11 +933,9 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
             if (atSea(l, i)) continue;
             const uint16_t high = half > 0.35f && level >= 10 ? bankOf(l, i) : 65535;
             // The lower course of a great river lies as low as the sea in the heights. Half a metre more tells the two apart, by eye too; it goes where the sea begins.
-            if (l.width >= 25 && deepSide_) around<kHeightN>(x0 + 1, y0 + 1, x1 + 1, y1 + 1, half + 1 + float(80 / c), [&](int x, int y, float e) {
-                uint16_t& h = t.height[size_t(y) * kHeightN + size_t(x)];
-                if (e > half + 1 && (t.cover[(size_t(std::min(y, kCoverN - 1)) * kCoverN + size_t(std::min(x, kCoverN - 1))) * 2] & 15) != Water) return;       // wider here than its line
-                if (h < toHeight(-0.6f) || h >= toHeight(kRiverRise)) return;
-                h = std::max(h, toHeight(kRiverRise * std::clamp(1 - seaDepth(X + (x - 1) * c, Y + (y - 1) * c) / 2.5f, 0.0f, 1.0f)));
+            if (l.width >= 25 && deepSide_ && level >= 8) around<kHeightN>(x0 + 1, y0 + 1, x1 + 1, y1 + 1, half + 1 + float((l.width > 600 ? 400 : 80) / c), [&](int x, int y, float) {
+                if (rise.empty()) rise.resize(size_t(kHeightN) * kHeightN);
+                rise[size_t(y) * kHeightN + size_t(x)] = 1;
             });
             if (half > 0.9f) around(x0 + 0.5f, y0 + 0.5f, x1 + 0.5f, y1 + 0.5f, half + 0.01f, [&](int x, int y, float) { if (t.height[size_t(y) * kHeightN + size_t(x)] + 5 > high) return; uint8_t* o = &t.cover[(size_t(y) * kCoverN + size_t(x)) * 2]; o[0] = Water | Water << 4, o[1] = 0; });
             if (!fine || l.width >= 25) continue;               // the heights already have the wide ones
@@ -948,6 +947,12 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                 o = std::max(o, deep * k * k * (3 - 2 * k));
             });
         }
+    }
+    for (size_t i = 0; i < rise.size(); ++i) if (rise[i]) {
+        const int x = int(i % kHeightN), y = int(i / kHeightN);
+        uint16_t& h = t.height[i];
+        if (h < toHeight(-0.6f) || h >= toHeight(kRiverRise) || (t.cover[(size_t(std::min(y, kCoverN - 1)) * kCoverN + size_t(std::min(x, kCoverN - 1))) * 2] & 15) != Water) continue;
+        h = std::max(h, toHeight(kRiverRise * std::clamp(1 - seaDepth(X + (x - 1) * c, Y + (y - 1) * c) / 2.5f, 0.0f, 1.0f)));
     }
     if (!beds.empty()) {
         // Ground beside a railway may be no higher or lower than a slope of 1 in 1.5 from the edge of its bed allows.

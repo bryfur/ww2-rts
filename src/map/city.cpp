@@ -93,9 +93,10 @@ void World::pave(int level, double X, double Y, Tile& t, Cover as) const {
         if (port && fromQuay(x, y, 34) < 34) { o[0] = City | City << 4, o[1] = 0; continue; }
         const Core* k = coreAt(near, x, y);
         if (!k || k->kind == Core::Rows || k->kind == Core::Villas) continue;
-        if (main != Built && (k->kind == Core::Old || k->kind == Core::Inner)) {
+        if (main != Built && k->kind == Core::Inner) {          // an old town had no park; where there is one today, it stands on the ruins
+            const int far = main == Tree ? 110 : 60;
             int open = 0;
-            for (auto [a, b] : {std::pair{60, 0}, {-60, 0}, {0, 60}, {0, -60}}) { const Cover q = cover(x + a, y + b); open += q != Built && q != Bare && q != Water; }
+            for (auto [a, b] : {std::pair{far, 0}, {-far, 0}, {0, far}, {0, -far}}) { const Cover q = cover(x + a, y + b); open += q != Built && q != Bare && q != Water; }
             if (open >= 3) continue;
         }
         o[0] = uint8_t(as | as << 4), o[1] = 0;

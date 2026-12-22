@@ -1,0 +1,16 @@
+# Bridges of 1939 and 1940 that today's map does not have, wanted by data/oob/bridges.tsv. Longitude,latitude. Where exactly, how long and how many spans is ours unless said.
+# columns of bridge: name class surface width town points spans deck kind opened. deck 0: by the banks.
+source	general knowledge; places as in data/oob/bridges.tsv
+# Over the Vistula, of timber, built by engineers and ready in June 1939. The banks are those of our map near Świdry Małe.
+bridge	Field bridge at Świdry Małe	3	4	5	0	21.17385,52.12521 21.18183,52.12540	65	0	timber	1939-06
+road	Świdry Małe, west bank	3	4	5	0	21.17385,52.12521 21.17285,52.12515				1939-06
+road	Świdry Małe, east bank	3	4	5	0	21.18183,52.12540 21.19026,52.12555 21.19869,52.12569				1939-06
+# Over the IJssel at Doesburg a bridge of boats lay by the town; the road bridge to the north came in 1952.
+gone	35	2	Doesburg, bridge of 1952	6.12668,52.02022 6.12964,52.01931 6.13261,52.01835
+bridge	Bridge of boats at Doesburg	2	4	5	0	6.12591,52.01465 6.12852,52.01459	20	0	timber
+road	Doesburg, west bank	2	3	5	0	6.12591,52.01465 6.12545,52.01487
+road	Doesburg, east bank	2	2	5	2	6.12852,52.01459 6.12977,52.01450
+# Over the Hollands Diep, opened in November 1936, ten arches of about 100 m; it carries the motorway of today, which the map leaves out.
+bridge	Road bridge at Moerdijk	1	1	9	0	4.63411,51.72197 4.63978,51.71252	10	12	truss	1936-11
+road	Moerdijk, north side	1	1	8	0	4.63411,51.72197 4.63111,51.72831 4.63026,51.73231 4.63295,51.73802				1936-11
+road	Moerdijk, south side	1	1	8	0	4.63978,51.71252 4.64020,51.71208				1936-11

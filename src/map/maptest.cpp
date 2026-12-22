@@ -147,6 +147,14 @@ int main(int argc, char** argv) {
         int road = 0, rail = 0;
         for (auto& b : w.bridges(x - 200, y - 200, x + 200, y + 200, 900)) (b.kind == CrossingKind::RoadBridge ? road : rail) += b.length < 1100;
         check(road == 1 && rail == 1, "both long bridges at Tczew stand", road + 10 * rail);
+        {   // Bridges by hand (tools/map/plans/bridges.txt), each from its month on.
+            struct { const char* n; double lon, lat; int least, most; } want[] = {{"the field bridge at Swidry Male", 21.1784, 52.1253, 380, 620}, {"the road bridge at Moerdijk", 4.6369, 51.7172, 900, 1250}, {"the bridge of boats at Doesburg", 6.1272, 52.0146, 60, 200}};
+            auto length = [&](auto& q) { double u, v; project(q.lon, q.lat, u, v); for (auto& b : w.bridges(u - 250, v - 250, u + 250, v + 250, 50)) if (b.kind == CrossingKind::RoadBridge) return double(b.length); return 0.0; };
+            for (auto& q : want) { const double l = length(q); check(l > q.least && l < q.most, q.n, l); }
+            w.setDay(calendar::dayOf(1939, 3, 1));
+            check(length(want[0]) == 0 && length(want[1]) > 0, "    not yet at Swidry in March 1939", length(want[0]));
+            w.setDay(calendar::dayOf(1939, 9, 1));
+        }
         project(20.9905, 52.2465, x, y);
         double along = 1e9, was = 1e9;
         for (auto& l : w.roads(x - 300, y - 300, x + 300, y + 300)) for (size_t i = 0; i + 1 < l.size(); ++i) {

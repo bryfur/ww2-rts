@@ -78,12 +78,13 @@ Bridge World::shape(const Chunk& c, const Crossing& o) const {
     else b.type = o.cls <= uint8_t(RoadClass::Secondary) || L > 120 ? BridgeType::Truss : BridgeType::Girder;
     static constexpr float kSpan[] = {99, 13, 6, 20, 62, 18}, kLoad[] = {16, 24, 6, 20, 24, 40};         // metres; tonnes
     b.spans = uint8_t(std::clamp(int(std::lround(L / kSpan[int(b.type)])), 1, 60));
-    if (wet) for (const auto* list : {&landmarks, &spans_}) for (auto& k : *list) if (!b.known && k.bridge && b.length > 100 && rail == (list == &spans_ && k.depth > 0) && std::hypot(k.x - b.x, k.y - b.y) < std::max(200.0f, k.length / 2)) {
+    if (wet) for (const auto* list : {&landmarks, &spans_}) for (auto& k : *list) if (!b.known && k.bridge && (b.length > 100 || list == &spans_) && rail == (list == &spans_ && k.depth > 0) && std::hypot(k.x - b.x, k.y - b.y) < std::max(200.0f, k.length / 2)) {
         b.known = &k, b.spans = uint8_t(std::clamp(k.spans, 1, 60)), b.type = BridgeType::Truss;
         // Its length and middle are known, the road says where across: the table's middle, moved onto the road's line.
         const double along = (k.x - b.x) * ux + (k.y - b.y) * uy;
         b.x += ux * along, b.y += uy * along, b.length = k.length;
-        if (list == &spans_) b.deck = k.clear;
+        if (list == &spans_ && k.height > 0) b.type = BridgeType::Timber;
+        if (list == &spans_ && k.clear > 0) b.deck = k.clear;
         else b.deck = std::max(b.deck, std::max(height(b.x - ux * b.length / 2, b.y - uy * b.length / 2), height(b.x + ux * b.length / 2, b.y + uy * b.length / 2)) - 1);
         break;
     }

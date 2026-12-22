@@ -8,6 +8,7 @@
 #include "render/text.hpp"
 #include "scenario/mokra.hpp"
 #include "sim/sim.hpp"
+#include "sound/break.hpp"
 #include "sound/fire.hpp"
 #include "sound/raid.hpp"
 #include "sound/troop.hpp"
@@ -213,7 +214,7 @@ public:
     // counted from `from`; both ends in seconds since midnight, 1 September. A new `until` is a new beat; within a beat the
     // muzzles may move once more, when somebody comes near enough to see them, but no shot comes or goes.
     // Everybody's fire is in it, seen or not: sound may come from where it comes from, but must not say who fires.
-    struct Heard { int key = -1; double x = 0, y = 0; int from = 0, until = 0; std::vector<sound::Shot> shots; std::vector<sound::Raid> raids; std::vector<sound::Troop> troops; };       // troops: one for each company
+    struct Heard { int key = -1; double x = 0, y = 0; int from = 0, until = 0; std::vector<sound::Shot> shots; std::vector<sound::Raid> raids; std::vector<sound::Troop> troops; std::vector<sound::Break> breaks; };       // troops: one for each company
     std::vector<Heard> heard;
     // The same for the table's battle alone; to go when src/sound reads `heard`.
     // The shots being shown, with muzzles and targets where the units layer draws them, and the dive bombers, so

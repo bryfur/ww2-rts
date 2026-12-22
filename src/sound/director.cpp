@@ -1,4 +1,5 @@
 #include "director.hpp"
+#include "physics/flight.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -35,7 +36,7 @@ static_assert(sizeof voicing / sizeof *voicing == size_t(Arm::Count));
 
 constexpr float kLand = 5;                                      // decibels added to everything the land does
 // Names of loops: a kind of thing above, which one of them below.
-enum : uint64_t { kAmbientId = 1ull << 60, kRumbleId = 2ull << 60, kWingId = 3ull << 60, kFireId = 4ull << 60, kPlaneId = 5ull << 60, kTroopId = 6ull << 60, kTrainId = 7ull << 60 };
+enum : uint64_t { kAmbientId = 1ull << 60, kRumbleId = 2ull << 60, kWingId = 3ull << 60, kFireId = 4ull << 60, kPlaneId = 5ull << 60, kTroopId = 6ull << 60, kTrainId = 7ull << 60, kSongId = 8ull << 60 };
 constexpr double kSquare = 3000;                                // metres
 constexpr float kApart = 9000;                                  // beyond this, fighting is one rumble from each side; below, one from each square
 constexpr float kDim = 1800;                                    // whoever is unseen is never heard as if he were nearer than this
@@ -75,7 +76,8 @@ void Director::update(const Moment& m, Mixer& mix) {
     times_ = float(std::max(1e-3, m.speed * 60));
     weather_ = {};
     for (const Ground& g : m.grounds) if (g.now) { weather_ = g.now->weather; if (g.fought) break; }
-    day_ = daylight(m.minutes, weather_);
+    sure_ = m.sky != nullptr, sky_ = sure_ ? *m.sky : map::Sky();
+    day_ = sure_ ? smooth(-0.12f, 0.08f, sky_.sun) : daylight(m.minutes, weather_);
     if (screen_ = m.reel; !screen_) reel_.run(m.minutes * 60, double(times_)), screen_ = &reel_;
     wanted_.clear(), stats = {};
     if (!m.paused) fear_ *= std::exp(-dt_ / 20), rate_ *= std::exp(-dt_ / 0.5f), guns_ *= std::exp(-dt_ / 0.5f), rattle_ *= std::exp(-dt_ / 0.5f);
@@ -116,6 +118,7 @@ void Director::listen(const Moment& m, const Ground& g, Mixer& mix) {
     const Scene s{m, g, p, *troops, t0, t1};
     if (g.fought && !m.paused) battle(s, mix);
     moving(s, mix), fires(s);
+    if (!m.paused) breaking(s, mix);
 }
 
 // ---- Fire -----------------------------------------------------------------------------------------------------
@@ -192,9 +195,42 @@ void Director::land(const Scene& c, const Shot& s, float after, Mixer& mix, floa
         Play f = p;
         f.kind = kBurstFar, f.gain = p.gain * std::sin(k * 1.5708f), p.gain *= std::cos(k * 1.5708f);
         if (k > 0.05f) mix.play(f);
+        // What it does to the place: twigs and tiles of its own. Whole trees and roofs are told by whoever breaks them.
+        const Cover on = c.g.now->ground.coverAt(int32_t(s.tx), int32_t(s.ty));
+        if (d < 1100 && (on == Wood || on == Buildings) && u() < 0.75f) {
+            Play q = at(c.g, on == Wood ? kSplinters : kTiles, s.tx, s.ty, -13 + 0.5f * (v.burstDb + louder));
+            q.after = after + 0.05f, q.rate = 0.88f + 0.24f * u();
+            mix.play(q);
+        }
         if (k > 0.95f) return;
     }
     mix.play(p), fear_ += level(p);
+}
+
+// Does this shell pass over the listener? Then it is heard to, when it is nearest, where src/physics has it.
+void Director::over(const Scene& c, const Shot& s, double when) {
+    if (s.arm < Arm::Mortar || s.arm == Arm::Gun20 || s.arm == Arm::Gun37 || times_ > 12 || s.flight < 1.5f) return;
+    const float ex = float(double(ear_.x) - c.g.x), ey = float(double(ear_.y) - c.g.y), dx = s.tx - s.x, dy = s.ty - s.y, l = std::max(1.0f, std::hypot(dx, dy));
+    const float along = ((ex - s.x) * dx + (ey - s.y) * dy) / (l * l);
+    if (along < 0.12f || along > 0.9f || std::hypot(s.x + dx * along - ex, s.y + dy * along - ey) > 900) return;
+    float lo = 0, hi = 1;
+    for (int k = 0; k < 14; ++k) { const float u = (lo + hi) / 2; (physics::pointOf(s.arm, l, u).along < along ? lo : hi) = u; }
+    const Play a = at(c.g, kRush, s.x, s.y, 0), b = at(c.g, kRush, s.tx, s.ty, 0);
+    const float up = physics::pointOf(s.arm, l, lo).up;
+    c.p.passing.push_back({when + double(s.flight) * double(lo), float(c.g.x) + s.x + dx * along, float(c.g.y) + s.y + dy * along, a.z + (b.z - a.z) * along + up, s.arm == Arm::Gun105 ? 0.86f : s.arm == Arm::Mortar ? 1.2f : 1.02f});
+}
+
+void Director::breaking(const Scene& s, Mixer& mix) {
+    if (!s.g.breaks) return;
+    static const struct How { Kind kind; float db, metres; } how[] = {{kRoof, -4, 12}, {kWall, -3, 12}, {kTree, -7, 20}, {kFence, -14, 8}, {kWall, 0, 30}};
+    for (const Break& b : *s.g.breaks) {
+        if (b.at <= s.t0 || b.at > s.t1 || b.kind >= Break::kKinds) continue;
+        const How& h = how[b.kind];
+        const float big = std::clamp(b.size / h.metres, 0.3f, 3.0f);
+        Play p = at(s.g, h.kind, b.x, b.y, h.db + 10 * std::log10(big), 0.95f);
+        p.after = due(b.at, s.t0), p.rate = std::clamp(std::pow(big, -0.3f), 0.75f, 1.35f) * (0.94f + 0.12f * u()), p.near = 15;
+        if (level(p) > 0.0008f) mix.play(p);
+    }
 }
 
 // Each aircraft as it is drawn: its engine, its siren on the way down, its bombs.
@@ -264,7 +300,14 @@ void Director::beat(const Scene& s, Mixer& mix) {
     for (size_t i = 0; i < g.now->companies.size() && i < s.troops.size(); ++i) {
         const Company &c = g.now->companies[i], &o = g.before->companies[i];
         const Troop& t = s.troops[i];
-        if ((!t.ours && t.known <= 0) || (c.men == o.men && c.vehiclesRunning() == o.vehiclesRunning())) continue;
+        if (!t.ours && t.known <= 0) continue;
+        // Close to the enemy an attack on foot goes in shouting.
+        if (c.order == Order::Assault && c.moving && c.men > 50 && t.way != Troop::Own && c.suppression < 500 && c.target >= 0 && size_t(c.target) < s.troops.size() && std::hypot(s.troops[size_t(c.target)].x - t.x, s.troops[size_t(c.target)].y - t.y) < 170 && u() < 0.2f * span / 10) {
+            Play q = at(g, kCheer, t.x, t.y, -13);
+            q.bus = Bus::Voices, q.near = 40, q.after = span * u() / times_, q.rate = 0.96f + 0.08f * u();
+            if (level(q) > 0.0008f) mix.play(q);
+        }
+        if (c.men == o.men && c.vehiclesRunning() == o.vehiclesRunning()) continue;
         int wrecked = 0, broken = 0;
         for (int k = 0; k < kKinds; ++k) wrecked += std::max(0, c.wrecked[k] - o.wrecked[k]), broken += std::max(0, c.broken[k] - o.broken[k]);
         for (int k = 0; k < wrecked + broken; ++k) {
@@ -292,7 +335,8 @@ void Director::battle(const Scene& s, Mixer& mix) {
             const double when = p.from + double(o.at);
             if (when < t0 - 1 || o.chance >= keep) continue;
             shoot(s, o, due(when, t0), mix);
-            if (!small(o.arm)) p.flying.push_back({when + double(o.flight), o, false});
+            if (small(o.arm)) continue;
+            p.flying.push_back({when + double(o.flight), o, false, physics::flightOf(o.arm, std::hypot(o.tx - o.x, o.ty - o.y)).end}), over(s, o, when);
         }
     };
     // The list may come a frame later than the battle; until then the beat before goes on to its end.
@@ -318,14 +362,24 @@ void Director::battle(const Scene& s, Mixer& mix) {
         if (!f.whistled && f.due - t1 < lead) {
             f.whistled = true;
             Play w = at(g, kWhistle, f.shot.tx, f.shot.ty, -15);
-            if (distance(w) < 700 && times_ < 12 && f.shot.arm >= Arm::Gun75 && f.due - t0 > lead * 0.8) {
-                w.near = 40, w.after = due(f.due - lead, t0), w.rate = 0.9f + 0.2f * f.shot.chance;
+            // One that is faster than its own sound is not heard coming at all.
+            if (distance(w) < 700 && times_ < 12 && f.shot.arm >= Arm::Gun75 && f.speed < 0.97f * kSpeed && f.due - t0 > lead * 0.8) {
+                w.near = 40, w.after = due(f.due - lead, t0), w.rate = std::clamp(f.speed / 290, 0.8f, 1.25f) * (0.95f + 0.1f * f.shot.chance);
                 mix.play(w);
             }
         }
         if (f.due <= t1) { land(s, f.shot, due(f.due, t0), mix), p.flying[i] = p.flying.back(), p.flying.pop_back(); }
         else ++i;
     }
+
+    std::erase_if(p.passing, [&](const Pass& o) {
+        const double lead = 1.5 * double(times_);               // the recording has it overhead after a second and a half
+        if (o.due - lead > t1) return false;
+        Play w;
+        w.kind = kRush, w.variant = uint8_t(u() * 251), w.x = o.x, w.y = o.y, w.z = o.z, w.gain = gain(-13), w.near = 60, w.after = due(o.due - lead, t0), w.rate = o.rate * (0.95f + 0.1f * u());
+        if (o.due - lead > t0 - 1 && level(w) > 0.001f) mix.play(w);
+        return true;
+    });
 
     // The rattle of whole companies, from half a kilometre outwards, and nearer when time runs fast.
     for (size_t i = 0; i < g.now->companies.size() && i < s.troops.size(); ++i) {
@@ -375,6 +429,7 @@ void Director::rumble(const Moment& m) {
 
 // ---- Engines, hooves, boots -----------------------------------------------------------------------------------
 void Director::moving(const Scene& s, Mixer& mix) {
+    const float wet = smooth(0.25f, 0.9f, sky_.mud) * (sky_.frost > 3 ? 0.0f : 1.0f), deep = smooth(3, 15, sky_.snow);
     const float still = 1 - smooth(60, 240, times_);            // when the clock flies nobody can be followed any more
     for (size_t i = 0; still > 0.01f && i < s.troops.size(); ++i) {
         const Troop& t = s.troops[i];
@@ -391,14 +446,15 @@ void Director::moving(const Scene& s, Mixer& mix) {
         auto say = [&](int slot, Kind k, float side, float db, float rate, float close = 60) {
             if (t.length > 0) side = std::clamp(near + side, -t.length / 2, t.length / 2);
             Play p = at(s.g, k, t.x + lx * side, t.y + ly * side, db);
-            p.variant = uint8_t(uint64_t(t.id) + size_t(slot)), p.rate = rate, p.near = close, p.gain *= heard;
+            p.variant = uint8_t(uint64_t(t.id) + size_t(slot)), p.rate = rate, p.near = close, p.gain *= heard, p.bus = Bus::Troops;
             want(id + uint64_t(slot), p);
         };
         const bool rolling = v > 5;
+        auto ruined = [&](float x, float y) { return std::any_of(s.g.now->smokes.begin(), s.g.now->smokes.end(), [&](const Smoke& f) { return f.fixed && std::hypot(float(f.x) - x, float(f.y) - y) < float(f.radius) + 60; }); };
         const float many = 10 * std::log10(std::max(20.0f, float(t.men)) / 150);
         if (t.way == Troop::Rail) {
             say(0, rolling ? kSteam : kSteamIdle, 0, rolling ? -14 : -26, rolling ? std::clamp(v / 420, 0.65f, 1.3f) : 1.0f);
-            if (!s.m.paused && rolling && chance(0.012f)) { Play p = at(s.g, kSteamWhistle, t.x, t.y, -14); p.gain *= heard, mix.play(p); }
+            if (!s.m.paused && rolling && chance(0.012f)) { Play p = at(s.g, kSteamWhistle, t.x, t.y, -14); p.gain *= heard, p.bus = Bus::Troops, mix.play(p); }
             continue;
         }
         if (t.light || t.heavy || t.cars) {
@@ -411,6 +467,8 @@ void Director::moving(const Scene& s, Mixer& mix) {
                 else if (t.running) say(k, kIdle, side, -29 + more, k == 1 ? 0.95f : 1.2f);
             }
             if (rolling && tracked) say(4, kTracks, 0, -20 + 10 * std::log10(float(tracked) / 10), std::clamp(0.6f + v / 380, 0.7f, 1.45f)), say(5, kTracks, 110, -23 + 10 * std::log10(float(tracked) / 10), std::clamp(0.64f + v / 380, 0.7f, 1.5f));
+            if (rolling && tracked && ruined(t.x, t.y)) say(6, kRubble, 0, -21 + 5 * std::log10(float(tracked) / 10), std::clamp(0.7f + v / 500, 0.75f, 1.3f), 30);
+            if (rolling && wet > 0.1f) say(7, kMud, 60, -31 + 12 * wet, 0.8f, 30);
             continue;
         }
         if (rolling) switch (t.way) {
@@ -421,12 +479,31 @@ void Director::moving(const Scene& s, Mixer& mix) {
             default: say(0, kMarch, 0, -33 + many, 0.9f + std::min(v, 180.0f) / 600, 40);
         }
         if (rolling && t.carts) say(2, kWagon, -20, -30 + 5 * std::log10(float(t.carts) / 4), std::clamp(0.8f + v / 500, 0.8f, 1.15f), 40);
+        // Behind the front some sing, a third of an hour at a time. How many is ours.
+        if (rolling && t.length > 0 && !s.g.fought && t.way == Troop::Foot && v > 40 && t.men > 90 && day_ > 0.3f && sky_.rain < 1 && (uint64_t(t.id) * 2654435761u + uint64_t(s.m.minutes / 20) * 40503u) % 97 % 7 == 0) {
+            Play p = at(s.g, kSong, t.x + lx * near, t.y + ly * near, -19 + many);
+            p.bus = Bus::Voices, p.near = 40, p.gain *= still * (t.ours ? 1.0f : t.known), p.variant = uint8_t(uint64_t(t.id) % 251);
+            want(kSongId | (uint64_t(t.id) & 0xffffffffffffull), p), ++stats.singing;
+        }
+        if (rolling && t.way != Troop::Truck && t.way != Troop::Cycle) {       // what the road is like
+            if (deep > 0.1f) say(6, kSnow, 10, -31 + many + 6 * deep, 0.9f + std::min(v, 180.0f) / 700, 40);
+            else if (wet > 0.1f) say(6, kMud, 10, -34 + many + 12 * wet, 0.85f + std::min(v, 180.0f) / 600, 40);
+        }
+        if (!rolling && sky_.rain > 0.2f && !sky_.snowing() && t.men > 40) say(4, kRainCanvas, 20, -30 + 8 * std::log10(sky_.rain), 1, 25);
         if (!rolling && !t.firing && t.men > 40) say(3, kCamp, 0, -21 + 0.5f * many, 1, 40);
-        if (!s.m.paused && (t.way == Troop::Horse || t.carts) && chance(0.010f)) { Play p = at(s.g, kNeigh, t.x + lx * near, t.y + ly * near, -27); p.rate = 0.88f + 0.25f * u(), p.gain *= heard; if (level(p) > 0.002f) mix.play(p); }
+        if (!s.m.paused && (t.way == Troop::Horse || t.carts) && chance(0.010f)) { Play p = at(s.g, kNeigh, t.x + lx * near, t.y + ly * near, -27); p.rate = 0.88f + 0.25f * u(), p.gain *= heard, p.bus = Bus::Troops; if (level(p) > 0.002f) mix.play(p); }
     }
 }
 
-void Director::fires(const Scene& s) {                          // a tank burns for half an hour or so
+void Director::fires(const Scene& s) {
+    for (const Smoke& f : s.g.now->smokes) {                    // a village: the more of it the deeper the roar
+        if (!f.fixed || std::hypot(s.g.x + double(f.x) - double(ear_.x), s.g.y + double(f.y) - double(ear_.y)) > 3000) continue;
+        const float big = std::clamp(float(f.radius) / 60, 0.4f, 6.0f);
+        Play p = at(s.g, kBlaze, float(f.x), float(f.y), -21 + 9 * std::log10(big));
+        p.near = 0.6f * float(f.radius) + 15, p.rate = std::clamp(std::pow(big, -0.22f), 0.7f, 1.2f), p.variant = uint8_t(f.x);
+        want(kFireId | 1ull << 59 | uint64_t(uint32_t(s.g.key) & 0xffffff) << 34 | uint64_t(uint32_t(f.x) & 0x1ffff) << 17 | (uint32_t(f.y) & 0x1ffff), p);
+    }
+    // A tank burns for half an hour or so.
     const auto& h = s.g.now->hulks;
     for (size_t i = h.size() > 200 ? h.size() - 200 : 0; i < h.size(); ++i) {
         if (!h[i].wrecked || s.g.now->tick - h[i].since > 25 + int(i * 7 % 20)) continue;
@@ -445,7 +522,7 @@ void Director::trains(const Moment& m) {
         const float still = 1 - smooth(60, 240, times_);
         Play p;
         const bool rolling = t.pace > 5;
-        p.kind = rolling ? kSteam : kSteamIdle, p.x = float(t.x), p.y = float(t.y), p.z = float(m.camera.ground), p.gain = gain(rolling ? -16 : -28) * still, p.near = 50;
+        p.bus = Bus::Troops, p.kind = rolling ? kSteam : kSteamIdle, p.x = float(t.x), p.y = float(t.y), p.z = float(m.camera.ground), p.gain = gain(rolling ? -16 : -28) * still, p.near = 50;
         p.rate = rolling ? std::clamp(0.6f + t.pace / 1200, 0.65f, 1.3f) : 1.0f;
         want(kTrainId | (uint64_t(t.id) & 0xffffffffffffull), p);
     }
@@ -522,23 +599,31 @@ void Director::ambience(const Moment& m, Mixer& mix) {
     const Land& g = m.land;
     const float t = float(std::fmod(real_, 3600.0));
     const float gust = std::exp(0.45f * (std::sin(t * 0.21f) + 0.7f * std::sin(t * 0.083f + 1) + 0.5f * std::sin(t * 0.47f + 2)));
-    const float blow = std::clamp(0.7f + std::hypot(float(weather_.windX), float(weather_.windY)) / 500, 0.7f, 2.2f);
+    // With the real weather at hand its wind, else the battle's. 3 m/s is a common day and sounds as it always did.
+    const float speed = std::hypot(sky_.windX, sky_.windY), blow = sure_ ? std::clamp(0.45f + 0.18f * speed, 0.5f, 3.2f) : std::clamp(0.7f + std::hypot(float(weather_.windX), float(weather_.windY)) / 500, 0.7f, 2.2f);
+    const float storm = 20 * std::log10(std::max(1.0f, blow)), white = smooth(1, 8, sky_.snow), rain = sky_.snowing() ? 0 : sky_.rain, dry = 1 - smooth(0.05f, 0.8f, rain);
     const float hour = float(std::fmod(m.minutes, 1440.0)) / 60, calm = std::exp(-fear_ * 1.2f);        // creatures fall silent under fire
-    // 1 September 1939 was hot, dry and nearly still.
-    ambient(0, kWindField, -45, low * gust * blow * (0.35f + 0.65f * std::min(1.0f, g.field + 0.5f * g.sea)));
-    ambient(1, kWindTrees, -42, low * gust * blow * g.wood * (0.6f + 0.4f * day));
+    // Who sings in which month: months run from 1 to 13, so that 9 is the beginning of September.
+    const float month = map::Weather::month(m.minutes / 60), summer = smooth(6.5f, 7.6f, month) * (1 - smooth(9.7f, 10.8f, month)), spring = smooth(2.6f, 4.0f, month) * (1 - smooth(6.4f, 7.4f, month)), warm = sure_ ? smooth(10, 16, sky_.celsius) : 1;
+    const float bugs = summer * warm * dry * (1 - white), birds = (0.3f + 0.7f * smooth(2.4f, 3.4f, month) * (1 - smooth(10.0f, 11.2f, month)) + 1.8f * spring) * (0.3f + 0.7f * dry);
+    ambient(0, kWindField, -45 + storm, low * gust * blow * (0.35f + 0.65f * std::min(1.0f, g.field + 0.5f * g.sea)));
+    ambient(1, kWindTrees, -42 + storm, low * gust * blow * g.wood * (0.6f + 0.4f * day) * (month > 11.2f || month < 4.4f ? 0.7f : 1.0f));      // bare woods whisper less
     ambient(2, kWindHigh, -45 - 5 * smooth(5, 6.5f, std::log10(dist)), high * (0.8f + 0.2f * gust));
-    ambient(3, kGrasshoppers, -50, low * low * g.field * day * smooth(8, 11, hour) * std::max(0.3f, calm));
-    ambient(4, kCrickets, -45, low * low * (1 - day) * std::min(1.0f, g.field + g.village + 0.4f * g.wood) * calm);
+    ambient(3, kGrasshoppers, -50, low * low * bugs * g.field * day * smooth(8, 11, hour) * std::max(0.3f, calm));
+    ambient(4, kCrickets, -45, low * low * bugs * (1 - day) * std::min(1.0f, g.field + g.village + 0.4f * g.wood) * calm);
     ambient(5, kSea, -36, std::sqrt(low) * std::min(1.0f, g.sea * 1.6f));
-    ambient(6, kWater, -47, low * low * std::min(1.0f, 3 * g.water));
+    ambient(6, kWater, -47, low * low * std::min(1.0f, 3 * g.water) * (sky_.ice > 3 ? 0.0f : 1.0f));
+    if (rain > 0.05f) {
+        const float wet = 9 * std::log10(std::min(rain, 12.0f));
+        ambient(7, kRainGrass, -38 + wet, low * std::min(1.0f, g.field + g.sea + g.water)), ambient(8, kRainLeaves, -36 + wet, low * g.wood), ambient(9, kRainRoof, -36 + wet, low * std::min(1.0f, 2 * g.village));
+    }
 
     const float near = low * low * calm;
     if (near < 0.05f) return;
-    const float k = 20 * std::log10(near), dawn = 1 + 2 * smooth(4.4f, 5.2f, hour) * (1 - smooth(6.5f, 8, hour)), awake = smooth(0.1f, 0.5f, day);
+    const float k = 20 * std::log10(near), dawn = birds * (1 + 2 * (sure_ ? (hour < 12 ? smooth(-0.16f, -0.05f, sky_.sun) * (1 - smooth(0.2f, 0.4f, sky_.sun)) : 0.0f) : smooth(4.4f, 5.2f, hour) * (1 - smooth(6.5f, 8, hour)))), awake = smooth(0.1f, 0.5f, day);
     // September is a quiet month for birds: robins, tits calling, rooks and pigeons; larks only on fine mornings.
     call(kRobin, -30 + k, awake * dawn * (0.06f * g.wood + 0.03f * g.village), mix), call(kTit, -31 + k, awake * dawn * (0.05f * g.wood + 0.02f * g.village), mix);
-    call(kLark, -34 + k, awake * g.field * 0.012f * dawn, mix), call(kCrow, -30 + k, awake * (0.022f * g.field + 0.012f * g.wood), mix);
+    call(kLark, -34 + k, awake * g.field * (0.012f + 0.05f * spring) * dawn * (1 - white), mix), call(kCrow, -30 + k, awake * (0.022f * g.field + 0.012f * g.wood), mix);
     call(kPigeon, -32 + k, awake * dawn * (0.018f * g.wood + 0.01f * g.village), mix), call(kOwl, -31 + k, (1 - awake) * 0.03f * (g.wood + 0.2f * g.village), mix);
     call(kDog, -33 + k, std::min(1.0f, 3 * g.village) * 0.03f, mix), call(kHen, -34 + k, awake * std::min(1.0f, 3 * g.village) * 0.05f, mix);
     call(kRooster, -31 + k, std::min(1.0f, 3 * g.village) * (0.006f + 0.07f * smooth(3.8f, 4.5f, hour) * (1 - smooth(6.5f, 8, hour))), mix);

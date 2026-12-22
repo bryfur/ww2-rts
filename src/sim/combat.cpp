@@ -834,10 +834,10 @@ void Battle::tear(const Volley& v) {
     for (int k = 0; k < std::min(n, 64); ++k) {
         auto off = [&](int purpose) { return (unit(a.id, purpose, salt | k) + unit(a.id, purpose, salt | k | 1 << 22) - 1) * spread; };
         const auto u = x + int32_t(off(pFallX)), q = y + int32_t(off(pFallY));
-        const Torn::Kind kind = w.shell <= 10 ? Torn::Light : Torn::Heavy;
+        const Torn::Kind kind = w.shell <= 10 ? Torn::Light : w.shell <= 100 ? Torn::Heavy : Torn::Huge;
         tear(v.shooter, v.weapon, kind, u, q);
         // One in so many hits a house that burns: ours, from what of a village is roofs.
-        if (ground.coverAt(u, q) == Buildings && unit(a.id, pLight, salt | k) < (kind == Torn::Heavy ? 0.02f : 0.012f)) kindle(u, q);
+        if (ground.coverAt(u, q) == Buildings && unit(a.id, pLight, salt | k) < (kind == Torn::Light ? 0.012f : 0.02f)) kindle(u, q);
     }
 }
 
@@ -865,7 +865,7 @@ uint64_t Battle::hash(bool shelled) const {
     }
     if (shelled) for (const Torn& t : torn) {
         uint64_t h = 3;
-        for (int64_t x : {int64_t(t.x), int64_t(t.y), int64_t(t.count[0]), int64_t(t.count[1]), int64_t(t.count[2]), int64_t(t.lit)}) h = mix(h ^ uint64_t(x)) + 0x9e3779b97f4a7c15ull;
+        for (int64_t x : {int64_t(t.x), int64_t(t.y), int64_t(t.count[0]), int64_t(t.count[1]), int64_t(t.count[2]), int64_t(t.count[3]), int64_t(t.lit)}) h = mix(h ^ uint64_t(x)) + 0x9e3779b97f4a7c15ull;
         sum += h;
     }
     return mix(sum + uint64_t(beat));

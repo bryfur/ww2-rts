@@ -106,7 +106,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
         a.list(landing, [&](Hit& t) { all(t.shooter, t.target, t.weapon, t.kind, t.wrecked, t.crew, t.in); });
     }
     auto count = [&](Tally& t) { all(t.men[0], t.men[1], t.machines[0], t.machines[1]); };
-    if (a.version >= 5) a.list(torn, [&](Torn& t) { all(t.x, t.y, t.count[0], t.count[1], t.count[2], t.lit); });
+    if (a.version >= 5) a.list(torn, [&](Torn& t) { for (uint16_t& n : t.count) a.number(n); all(t.x, t.y, t.lit); });
     if (a.version >= 3) { a.list(tally, count); for (Tally& t : besides) count(t); return; }
     tally.assign(17, {});                                       // room for seventeen weapons and three others
     for (Tally& t : tally) count(t);

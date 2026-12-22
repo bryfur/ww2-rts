@@ -285,7 +285,7 @@ struct Hit { int shooter, target, weapon, kind; bool wrecked; int crew, in; };  
 // (src/physics), so whoever comes later sees the same craters and ruins as whoever watched.
 struct Torn {
     static constexpr int kCell = 64;
-    enum Kind : uint8_t { Light, Heavy, Load, kKinds };         // up to ten kilograms, and over; what one dive bomber carries
+    enum Kind : uint8_t { Light, Heavy, Huge, Load, kKinds };   // shells up to ten kilograms, up to a hundred, and over; what one dive bomber carries
     int32_t x = 0, y = 0;                                       // may lie outside of the ground, when that was made anew elsewhere
     uint16_t count[kKinds] = {};                                // stops at its greatest number
     int32_t lit = -1;                                           // the tick in which houses here caught fire

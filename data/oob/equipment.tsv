@@ -58,6 +58,7 @@ hm38	HM-38	Soviet Union	mortar		120 mm mortars	120		memory
 53k	45 mm gun 1937 (53-K)	Soviet Union	at_gun		45 mm anti-tank guns	45		memory
 m1927	76 mm regimental gun 1927	Soviet Union	infantry_gun		76 mm regimental guns	76		memory
 m0230	76 mm division guns 1902/30, F-22, USV	Soviet Union	field_gun		76 mm field guns	76		memory
+m1909	76 mm mountain gun 1909 and 1938	Soviet Union	field_gun		75 mm mountain guns	76.2		memory
 m30	122 mm howitzers 1910/30 and M-30	Soviet Union	field_gun		122 mm howitzers	122		memory
 m10	152 mm howitzers 1909/30 and M-10	Soviet Union	heavy_howitzer		152 mm howitzers	152		memory
 3k	76 mm anti-aircraft gun 1931	Soviet Union	flak_heavy		76 mm anti-aircraft guns	76		memory
@@ -73,7 +74,7 @@ ba10	BA-6 and BA-10	Soviet Union	carrier		BA-10	45		memory
 mas36	MAS-36, Lebel and Berthier	France	rifle		rifles	7.5		memory
 fm2429	FM 24/29	France	mg		light machine guns	7.5		memory
 hotch	Hotchkiss 1914	France	mg		heavy machine guns	8		memory
-m60f	Brandt 60 mm 1935	France	mortar		50 mm mortars	60		memory
+m60f	Brandt 60 mm 1935	France	mortar		60 mm mortars	60		memory
 m81f	Brandt 81 mm 27/31	France	mortar		81 mm mortars	81		memory
 sa34	25 mm SA 34 and SA 37	France	at_gun		25 mm anti-tank guns	25		memory
 sa37	47 mm SA 37	France	at_gun		47 mm anti-tank guns	47		memory

@@ -7,7 +7,7 @@ German infantry division, 1st wave	formation	ger_rgt_1	3			niehorster_org	high
 German infantry division, 1st wave	formation	ger_ar_1	1	artillery		niehorster_org	high
 German infantry division, 1st wave	support	ger_obs	1	artillery		niehorster_org	high
 German infantry division, 1st wave	formation	ger_at_aa	1	anti-tank battalion		niehorster_org	high
-German infantry division, 1st wave	formation	ger_eng	1	engineer battalion		niehorster_org	high
+German infantry division, 1st wave	formation	ger_eng_foot	1	engineer battalion		niehorster_org	high
 German infantry division, 1st wave	formation	ger_rec_1	1	reconnaissance		niehorster_org	high
 German infantry division, 1st wave	support	ger_sig	1	signals		niehorster_org	high
 German infantry division, 1st wave	support	ger_sup_h	1	services		niehorster_org	high
@@ -19,7 +19,7 @@ German infantry division, 2nd wave	support	ger_div_staff	1	staff		niehorster_org
 German infantry division, 2nd wave	formation	ger_rgt_2	3			niehorster_org	high
 German infantry division, 2nd wave	formation	ger_ar_1	1	artillery		niehorster_org	high
 German infantry division, 2nd wave	formation	ger_at	1	anti-tank battalion		niehorster_org	high
-German infantry division, 2nd wave	formation	ger_eng	1	engineer battalion		niehorster_org	high
+German infantry division, 2nd wave	formation	ger_eng_foot	1	engineer battalion		niehorster_org	high
 German infantry division, 2nd wave	formation	ger_rec_1	1	reconnaissance		niehorster_org	high
 German infantry division, 2nd wave	support	ger_sig	1	signals		niehorster_org	high
 German infantry division, 2nd wave	support	ger_sup_h	1	services		niehorster_org	high
@@ -30,7 +30,7 @@ German infantry division, 3rd wave	support	ger_div_staff	1	staff		niehorster_org
 German infantry division, 3rd wave	formation	ger_rgt_3	3			niehorster_org	high
 German infantry division, 3rd wave	formation	ger_ar_1	1	artillery		niehorster_org	high
 German infantry division, 3rd wave	formation	ger_at	1	anti-tank battalion		niehorster_org	high
-German infantry division, 3rd wave	formation	ger_eng	1	engineer battalion		niehorster_org	high
+German infantry division, 3rd wave	formation	ger_eng_foot	1	engineer battalion		niehorster_org	high
 German infantry division, 3rd wave	formation	ger_rec_3	1	reconnaissance		niehorster_org	high
 German infantry division, 3rd wave	support	ger_sig	1	signals		niehorster_org	high
 German infantry division, 3rd wave	support	ger_sup_h	1	services		niehorster_org	high
@@ -41,7 +41,7 @@ German infantry division, 4th wave	support	ger_div_staff	1	staff		niehorster_org
 German infantry division, 4th wave	formation	ger_rgt_2	3			niehorster_org	high
 German infantry division, 4th wave	formation	ger_ar_1	1	artillery		niehorster_org	high
 German infantry division, 4th wave	formation	ger_at	1	anti-tank battalion		niehorster_org	high
-German infantry division, 4th wave	formation	ger_eng	1	engineer battalion		niehorster_org	high
+German infantry division, 4th wave	formation	ger_eng_foot	1	engineer battalion		niehorster_org	high
 German infantry division, 4th wave	formation	ger_rec_3	1	reconnaissance		niehorster_org	high
 German infantry division, 4th wave	support	ger_sig	1	signals		niehorster_org	high
 German infantry division, 4th wave	support	ger_sup_h	1	services		niehorster_org	high
@@ -81,7 +81,7 @@ German mountain division, 1st	support	ger_div_staff	1	staff		niehorster_org	high
 German mountain division, 1st	formation	ger_mtn_rgt	3			niehorster_org	high
 German mountain division, 1st	formation	ger_mar_1	1	artillery		niehorster_org	high
 German mountain division, 1st	formation	ger_at_aa	1	anti-tank battalion		niehorster_org	high
-German mountain division, 1st	formation	ger_eng	1	engineer battalion		niehorster_org	high
+German mountain division, 1st	formation	ger_eng_foot	1	engineer battalion		niehorster_org	high
 German mountain division, 1st	formation	ger_rec_mtn	1	reconnaissance		niehorster_org	high
 German mountain division, 1st	support	ger_sig	1	signals		niehorster_org	high
 German mountain division, 1st	support	ger_sup_mtn	1	services		niehorster_org	high
@@ -92,7 +92,7 @@ German mountain division, 2nd	support	ger_div_staff	1	staff		niehorster_org (as 
 German mountain division, 2nd	formation	ger_mtn_rgt	2			niehorster_org (as the 3rd)	high
 German mountain division, 2nd	formation	ger_mar_2	1	artillery		niehorster_org (as the 3rd)	high
 German mountain division, 2nd	formation	ger_at2	1	anti-tank battalion		niehorster_org (as the 3rd)	high
-German mountain division, 2nd	formation	ger_eng	1	engineer battalion		niehorster_org (as the 3rd)	high
+German mountain division, 2nd	formation	ger_eng_foot	1	engineer battalion		niehorster_org (as the 3rd)	high
 German mountain division, 2nd	formation	ger_rec_mtn	1	reconnaissance		niehorster_org (as the 3rd)	high
 German mountain division, 2nd	support	ger_sig	1	signals		niehorster_org (as the 3rd)	high
 German mountain division, 2nd	support	ger_sup_mtn	1	services		niehorster_org (as the 3rd)	high
@@ -103,7 +103,7 @@ German mountain division, 3rd	support	ger_div_staff	1	staff		niehorster_org	high
 German mountain division, 3rd	formation	ger_mtn_rgt	2			niehorster_org	high
 German mountain division, 3rd	formation	ger_mar_2	1	artillery		niehorster_org	high
 German mountain division, 3rd	formation	ger_at2	1	anti-tank battalion		niehorster_org	high
-German mountain division, 3rd	formation	ger_eng	1	engineer battalion		niehorster_org	high
+German mountain division, 3rd	formation	ger_eng_foot	1	engineer battalion		niehorster_org	high
 German mountain division, 3rd	formation	ger_rec_mtn	1	reconnaissance		niehorster_org	high
 German mountain division, 3rd	support	ger_sig	1	signals		niehorster_org	high
 German mountain division, 3rd	support	ger_sup_mtn	1	services		niehorster_org	high
@@ -244,7 +244,7 @@ German cavalry brigade	formation	ger_cav	2	cavalry regiments		niehorster_org	hig
 German cavalry brigade	formation	ger_bic	1	bicycle battalion		niehorster_org	high
 German cavalry brigade	formation	ger_rab	1	artillery		niehorster_org	high
 German cavalry brigade	support	ger_inf_col	1	artillery		niehorster_org	high
-German cavalry brigade	company	German engineer company	1	engineers		niehorster_org	high
+German cavalry brigade	company	German engineer company, on foot	1	engineers		niehorster_org	high
 German cavalry brigade	company	German anti-tank company	1	anti-tank		niehorster_org	high
 German cavalry brigade	company	20 mm anti-aircraft company	1	anti-aircraft		niehorster_org	high
 German cavalry brigade	support	ger_sig_co	1	signals		niehorster_org	high
@@ -254,7 +254,7 @@ German cavalry brigade	support	ger_med_s	1	services		niehorster_org	high
 German cavalry brigade	support	ger_vet	1	services		niehorster_org	high
 German motorised regiment	support	ger_rgt_staff_m	1	regiment		ours; niehorster_org	medium
 German motorised regiment	formation	ger_bn_m	3	rifle battalions		ours; niehorster_org	medium
-German motorised regiment	company	German infantry gun company	1	regiment		ours; niehorster_org	medium
+German motorised regiment	company	German infantry gun company, motorised	1	regiment		ours; niehorster_org	medium
 German motorised regiment	company	German anti-tank company	1	regiment		ours; niehorster_org	medium
 German motorised regiment	company	motorcycle company	1	regiment		ours; niehorster_org	medium
 German motorised regiment	support	ger_inf_col_m	1	regiment		ours; niehorster_org	medium
@@ -267,7 +267,7 @@ German infantry division, 5th and 6th wave	support	ger_div_staff	1	staff		niehor
 German infantry division, 5th and 6th wave	formation	ger_rgt_40a	3			niehorster_org	high
 German infantry division, 5th and 6th wave	formation	ger_ar_5	1	artillery		niehorster_org	high
 German infantry division, 5th and 6th wave	formation	ger_at	1	anti-tank battalion		niehorster_org	high
-German infantry division, 5th and 6th wave	formation	ger_eng	1	engineer battalion		niehorster_org	high
+German infantry division, 5th and 6th wave	formation	ger_eng_foot	1	engineer battalion		niehorster_org	high
 German infantry division, 5th and 6th wave	company	German bicycle squadron	1	reconnaissance		niehorster_org	high
 German infantry division, 5th and 6th wave	support	ger_sig	1	signals		niehorster_org	high
 German infantry division, 5th and 6th wave	support	ger_sup_h	1	services		niehorster_org	high
@@ -278,7 +278,7 @@ German infantry division, 7th and 8th wave	support	ger_div_staff	1	staff		niehor
 German infantry division, 7th and 8th wave	formation	ger_rgt_40b	3			niehorster_org	high
 German infantry division, 7th and 8th wave	formation	ger_ar_7	1	artillery		niehorster_org	high
 German infantry division, 7th and 8th wave	formation	ger_at_7	1	anti-tank battalion		niehorster_org	high
-German infantry division, 7th and 8th wave	formation	ger_eng	1	engineer battalion		niehorster_org	high
+German infantry division, 7th and 8th wave	formation	ger_eng_foot	1	engineer battalion		niehorster_org	high
 German infantry division, 7th and 8th wave	support	ger_sig	1	signals		niehorster_org	high
 German infantry division, 7th and 8th wave	support	ger_sup_h	1	services		niehorster_org	high
 German infantry division, 7th and 8th wave	support	ger_adm	1	services		niehorster_org	high
@@ -315,10 +315,10 @@ German SS motorised division	support	ger_adm	1	services		niehorster_org	high
 German SS motorised division	support	ger_med_m	1	services		niehorster_org	high
 German SS motorised brigade	support	ger_rgt_staff_m	1	staff		ours; niehorster_org	medium
 German SS motorised brigade	formation	ger_bn_m	4	rifle battalions		ours; niehorster_org	medium
-German SS motorised brigade	company	German infantry gun company	1	brigade		ours; niehorster_org	medium
+German SS motorised brigade	company	German infantry gun company, motorised	1	brigade		ours; niehorster_org	medium
 German SS motorised brigade	company	German anti-tank company	2	brigade		ours; niehorster_org	medium
 German SS motorised brigade	formation	ger_ab_lm	1	artillery		ours; niehorster_org	medium
-German SS motorised brigade	formation	ger_ab_sm	1	artillery		ours; niehorster_org	medium
+German SS motorised brigade	formation	ger_ab_sm_mot	1	artillery		ours; niehorster_org	medium
 German SS motorised brigade	company	armoured car company	1	reconnaissance		ours; niehorster_org	medium
 German SS motorised brigade	company	motorcycle company	1	reconnaissance		ours; niehorster_org	medium
 German SS motorised brigade	company	German engineer company	1	engineers		ours; niehorster_org	medium
@@ -346,7 +346,7 @@ German infantry division, 11th and 12th wave	support	ger_div_staff	1	staff	motor
 German infantry division, 11th and 12th wave	formation	ger_rgt_41	3			niehorster_org	high
 German infantry division, 11th and 12th wave	formation	ger_ar_1	1	artillery		niehorster_org	high
 German infantry division, 11th and 12th wave	formation	ger_at_41	1	anti-tank battalion		niehorster_org	high
-German infantry division, 11th and 12th wave	formation	ger_eng	1	engineer battalion		niehorster_org	high
+German infantry division, 11th and 12th wave	formation	ger_eng_foot	1	engineer battalion		niehorster_org	high
 German infantry division, 11th and 12th wave	formation	ger_rec_41	1	reconnaissance		niehorster_org	high
 German infantry division, 11th and 12th wave	support	ger_sig	1	signals		niehorster_org	high
 German infantry division, 11th and 12th wave	support	ger_sup_h	1	services		niehorster_org	high
@@ -357,7 +357,7 @@ German light infantry division	support	ger_div_staff	1	staff		niehorster_org	hig
 German light infantry division	formation	ger_rgt_l	2			niehorster_org	high
 German light infantry division	formation	ger_ar_l	1	artillery		niehorster_org	high
 German light infantry division	formation	ger_at2_41	1	anti-tank battalion		niehorster_org	high
-German light infantry division	formation	ger_eng	1	engineer battalion		niehorster_org	high
+German light infantry division	formation	ger_eng_foot	1	engineer battalion		niehorster_org	high
 German light infantry division	formation	ger_rec_41	1	reconnaissance		niehorster_org	high
 German light infantry division	support	ger_sig	1	signals		niehorster_org	high
 German light infantry division	support	ger_sup_h	1	services		niehorster_org	high
@@ -376,7 +376,7 @@ German garrison division, 13th and 14th wave	support	ger_med_s	1	services		nieho
 German occupation division, 15th wave	support	ger_div_staff	1	staff	weapons mostly captured	niehorster_org	high
 German occupation division, 15th wave	formation	ger_rgt_15	2			niehorster_org	high
 German occupation division, 15th wave	formation	ger_ab_15	1	artillery		niehorster_org	high
-German occupation division, 15th wave	company	German engineer company	1	engineers		niehorster_org	high
+German occupation division, 15th wave	company	German engineer company, on foot	1	engineers		niehorster_org	high
 German occupation division, 15th wave	support	ger_sig_co	1	signals		niehorster_org	high
 German occupation division, 15th wave	support	ger_sup_s	1	services		niehorster_org	high
 German occupation division, 15th wave	support	ger_adm	1	services		niehorster_org	high
@@ -385,7 +385,7 @@ German mountain division, 1940 pattern	support	ger_div_staff	1	staff		niehorster
 German mountain division, 1940 pattern	formation	ger_mtn_rgt41	2			niehorster_org	high
 German mountain division, 1940 pattern	formation	ger_mar_41	1	artillery		niehorster_org	high
 German mountain division, 1940 pattern	formation	ger_at2_41	1	anti-tank battalion		niehorster_org	high
-German mountain division, 1940 pattern	formation	ger_eng	1	engineer battalion		niehorster_org	high
+German mountain division, 1940 pattern	formation	ger_eng_foot	1	engineer battalion		niehorster_org	high
 German mountain division, 1940 pattern	formation	ger_rec_41	1	reconnaissance		niehorster_org	high
 German mountain division, 1940 pattern	support	ger_sig	1	signals		niehorster_org	high
 German mountain division, 1940 pattern	support	ger_sup_h	1	services		niehorster_org	high
@@ -434,7 +434,7 @@ German SS battalion	company	German infantry gun company	1	battalion		ours; dewik
 German SS battalion	support	ger_inf_col_m	1	battalion		ours; dewiki	medium
 German fortress garrison	support	ger_div_staff	1	staff		ours	low
 German fortress garrison	formation	ger_fest	2			ours	low
-German fortress garrison	company	105 mm battery	12	artillery		ours	low
+German fortress garrison	company	105 mm battery, horse-drawn	12	artillery		ours	low
 German fortress garrison	company	German anti-tank company	2	regiments		ours	low
 Polish infantry division	support	pol_div_staff	1	staff		niehorster_org	high
 Polish infantry division	formation	pol_rgt_1	3			niehorster_org	high
@@ -566,26 +566,26 @@ Soviet tank brigade, T-26	formation	sov_tbn_t26	4	tank battalions		ours; ruwiki	
 Soviet tank brigade, T-26	company	T-26 tank company	1	tank battalions		ours; ruwiki	medium
 Soviet tank brigade, T-26	formation	sov_mbn	1	motorised battalion		ours; ruwiki	medium
 Soviet tank brigade, T-26	company	Soviet armoured car company	1	reconnaissance		ours; ruwiki	medium
-Soviet tank brigade, T-26	company	Soviet engineer company	1	brigade		ours; ruwiki	medium
+Soviet tank brigade, T-26	company	Soviet engineer company, motorised	1	brigade		ours; ruwiki	medium
 Soviet tank brigade, T-26	support	sov_tsup	1	services		ours; ruwiki	medium
 Soviet tank brigade, BT	support	sov_tbde	1	staff		ours; ruwiki	medium
 Soviet tank brigade, BT	formation	sov_tbn_bt	4	tank battalions		ours; ruwiki	medium
 Soviet tank brigade, BT	company	BT tank company	1	tank battalions		ours; ruwiki	medium
 Soviet tank brigade, BT	formation	sov_mbn	1	motorised battalion		ours; ruwiki	medium
 Soviet tank brigade, BT	company	Soviet armoured car company	1	reconnaissance		ours; ruwiki	medium
-Soviet tank brigade, BT	company	Soviet engineer company	1	brigade		ours; ruwiki	medium
+Soviet tank brigade, BT	company	Soviet engineer company, motorised	1	brigade		ours; ruwiki	medium
 Soviet tank brigade, BT	support	sov_tsup	1	services		ours; ruwiki	medium
 Soviet heavy tank brigade, T-28	support	sov_tbde	1	staff		ours; ruwiki	medium
 Soviet heavy tank brigade, T-28	formation	sov_tbn_t28	3	tank battalions		ours; ruwiki	medium
 Soviet heavy tank brigade, T-28	company	BT tank company	2	brigade		ours; ruwiki	medium
 Soviet heavy tank brigade, T-28	company	Soviet armoured car company	1	reconnaissance		ours; ruwiki	medium
-Soviet heavy tank brigade, T-28	company	Soviet engineer company	1	brigade		ours; ruwiki	medium
+Soviet heavy tank brigade, T-28	company	Soviet engineer company, motorised	1	brigade		ours; ruwiki	medium
 Soviet heavy tank brigade, T-28	support	sov_tsup	1	services		ours; ruwiki	medium
 Soviet motorised rifle brigade	support	sov_tbde	1	staff		ours	low
 Soviet motorised rifle brigade	formation	sov_mbn	3	motorised battalions		ours	low
 Soviet motorised rifle brigade	company	Soviet armoured car company	3	reconnaissance		ours	low
-Soviet motorised rifle brigade	company	Soviet anti-tank battery	2	brigade		ours	low
-Soviet motorised rifle brigade	company	Soviet engineer company	1	brigade		ours	low
+Soviet motorised rifle brigade	company	Soviet anti-tank battery, motorised	2	brigade		ours	low
+Soviet motorised rifle brigade	company	Soviet engineer company, motorised	1	brigade		ours	low
 Soviet motorised rifle brigade	support	sov_med	1	services		ours	low
 Soviet rifle division, 1941	support	sov_div	1	staff		memory; ours	low
 Soviet rifle division, 1941	formation	sov_rgt_41	3			memory; ours	low
@@ -603,7 +603,7 @@ Soviet tank division, 1941	support	sov_div	1	staff	Few divisions had their KV an
 Soviet tank division, 1941	formation	sov_trg	2	tank regiments		memory; ours	low
 Soviet tank division, 1941	formation	sov_msr	1	motor rifle regiment		memory; ours	low
 Soviet tank division, 1941	formation	sov_tgap	1	artillery		memory; ours	low
-Soviet tank division, 1941	company	Soviet anti-tank battery	2	motor rifle regiment		memory; ours	low
+Soviet tank division, 1941	company	Soviet anti-tank battery, motorised	2	motor rifle regiment		memory; ours	low
 Soviet tank division, 1941	formation	sov_taa	1	division		memory; ours	low
 Soviet tank division, 1941	formation	sov_trec	1	reconnaissance		memory; ours	low
 Soviet tank division, 1941	formation	sov_tpont	1	engineer battalion		memory; ours	low
@@ -613,11 +613,11 @@ Soviet motorised division, 1941	support	sov_div	1	staff		memory; ours	low
 Soviet motorised division, 1941	formation	sov_msr	2	motor rifle regiments		memory; ours	low
 Soviet motorised division, 1941	formation	sov_mtk	1	tank regiment		memory; ours	low
 Soviet motorised division, 1941	formation	sov_map	1	artillery		memory; ours	low
-Soviet motorised division, 1941	formation	sov_at	1	anti-tank battalion		memory; ours	low
-Soviet motorised division, 1941	company	Soviet anti-tank battery	2	motor rifle regiments		memory; ours	low
+Soviet motorised division, 1941	formation	sov_at_mot	1	anti-tank battalion		memory; ours	low
+Soviet motorised division, 1941	company	Soviet anti-tank battery, motorised	2	motor rifle regiments		memory; ours	low
 Soviet motorised division, 1941	formation	sov_taa	1	division		memory; ours	low
 Soviet motorised division, 1941	formation	sov_trec	1	reconnaissance		memory; ours	low
-Soviet motorised division, 1941	formation	sov_eng	1	engineer battalion		memory; ours	low
+Soviet motorised division, 1941	formation	sov_eng_mot	1	engineer battalion		memory; ours	low
 Soviet motorised division, 1941	support	sov_sig	1	signals		memory; ours	low
 Soviet motorised division, 1941	support	sov_sup	1	services		memory; ours	low
 Soviet motorised division, 1941	support	sov_med	1	services		memory; ours	low
@@ -669,9 +669,9 @@ French reserve division, B	support	fra_med	1	services		niehorster_org; ours	medi
 French motorised infantry division	support	fra_mdiv	1	staff		niehorster_org	high
 French motorised infantry division	formation	fra_rgt_1	3			niehorster_org	high
 French motorised infantry division	company	French anti-tank company	1	division		niehorster_org	high
-French motorised infantry division	formation	fra_ral47	1	artillery		niehorster_org	high
-French motorised infantry division	formation	fra_rald	1	artillery		niehorster_org	high
-French motorised infantry division	formation	fra_geni	1	engineers		niehorster_org	high
+French motorised infantry division	formation	fra_ral47_mot	1	artillery		niehorster_org	high
+French motorised infantry division	formation	fra_rald_mot	1	artillery		niehorster_org	high
+French motorised infantry division	formation	fra_geni_mot	1	engineers		niehorster_org	high
 French motorised infantry division	formation	fra_grm	1	reconnaissance		niehorster_org	high
 French motorised infantry division	company	French 25 mm anti-aircraft battery	1	division		niehorster_org	high
 French motorised infantry division	support	fra_msig	1	signals		niehorster_org	high
@@ -733,10 +733,10 @@ French light cavalry division	support	fra_mdiv	1	staff		niehorster_org	high
 French light cavalry division	formation	fra_rc	2	cavalry regiments		niehorster_org	high
 French light cavalry division	formation	fra_ram2	1	mechanised brigade		niehorster_org	high
 French light cavalry division	formation	fra_rdp	1	mechanised brigade		niehorster_org	high
-French light cavalry division	formation	fra_rac	1	artillery		niehorster_org	high
+French light cavalry division	formation	fra_rac_mot	1	artillery		niehorster_org	high
 French light cavalry division	company	French anti-tank company	1	division		niehorster_org	high
 French light cavalry division	company	French 47 mm battery	1	division		niehorster_org	high
-French light cavalry division	company	French engineer company	1	engineers		niehorster_org	high
+French light cavalry division	company	French engineer company, motorised	1	engineers		niehorster_org	high
 French light cavalry division	support	fra_msig	1	signals		niehorster_org	high
 French light cavalry division	support	fra_msup	1	services		niehorster_org	high
 French light cavalry division	support	fra_mmed	1	services		niehorster_org	high
@@ -758,7 +758,7 @@ French armoured division	formation	fra_bch	2	tank battalions		niehorster_org	hig
 French armoured division	formation	fra_bcp	1	chasseur battalion		niehorster_org	high
 French armoured division	formation	fra_rad	1	artillery		niehorster_org	high
 French armoured division	company	French 47 mm battery	1	division		niehorster_org	high
-French armoured division	company	French engineer company	1	engineers		niehorster_org	high
+French armoured division	company	French engineer company, motorised	1	engineers		niehorster_org	high
 French armoured division	support	fra_msig	1	signals		niehorster_org	high
 French armoured division	support	fra_msup	1	services		niehorster_org	high
 French armoured division	support	fra_mmed	1	services		niehorster_org	high
@@ -861,7 +861,7 @@ British garrison brigade	formation	uk_fr	1	artillery		ours	low
 British garrison brigade	company	British field company	1	engineers		ours	low
 British garrison brigade	support	uk_med_s	1	services		ours	low
 British independent brigade	formation	uk_bde_1	1			ours	low
-British independent brigade	company	British field battery	1	artillery		ours	low
+British independent brigade	formation	uk_fb	1	artillery		ours	low
 British independent brigade	company	British field company	1	engineers		ours	low
 British independent brigade	support	uk_sig_s	1	signals		ours	low
 British independent brigade	support	uk_sup_s	1	services		ours	low
@@ -899,13 +899,13 @@ British county division	support	uk_sup_s	1	services		ours	low
 British county division	support	uk_med_s	1	services		ours	low
 Allied brigade in Britain	support	uk_bde	1	brigades	British equipment	ours	low
 Allied brigade in Britain	formation	uk_bn_1	3	rifle battalions		ours	low
-Allied brigade in Britain	company	British field battery	1	artillery		ours	low
+Allied brigade in Britain	formation	uk_fb	1	artillery		ours	low
 Allied brigade in Britain	company	British brigade anti-tank company	1	brigades		ours	low
 Allied brigade in Britain	support	uk_sig_s	1	signals		ours	low
 Allied brigade in Britain	support	uk_med_s	1	services		ours	low
 Polish brigade in Britain	support	uk_bde	1	brigades	British equipment	ours	low
 Polish brigade in Britain	formation	uk_bn_1	4	rifle battalions		ours	low
-Polish brigade in Britain	company	British field battery	1	artillery		ours	low
+Polish brigade in Britain	formation	uk_fb	1	artillery		ours	low
 Polish brigade in Britain	company	British brigade anti-tank company	1	brigades		ours	low
 Polish brigade in Britain	company	British field company	1	engineers		ours	low
 Polish brigade in Britain	support	uk_sig_s	1	signals		ours	low
@@ -913,7 +913,7 @@ Polish brigade in Britain	support	uk_sup_s	1	services		ours	low
 Polish brigade in Britain	support	uk_med_s	1	services		ours	low
 ger_bn_1	support	ger_bn_staff	1			niehorster_org	high
 ger_bn_1	company	German rifle company	3			niehorster_org	high
-ger_bn_1	company	German machine-gun company	1			niehorster_org	high
+ger_bn_1	company	German machine-gun company, on foot	1			niehorster_org	high
 ger_rgt_1	support	ger_rgt_staff	1	regiments		niehorster_org	high
 ger_rgt_1	formation	ger_bn_1	3	rifle battalions		niehorster_org	high
 ger_rgt_1	company	German infantry gun company	1	regiments		niehorster_org	high
@@ -924,33 +924,33 @@ ger_bn_2	company	German reserve rifle company	3			niehorster_org	high
 ger_bn_2	company	German reserve machine-gun company	1			niehorster_org	high
 ger_rgt_2	support	ger_rgt_staff	1	regiments		niehorster_org	high
 ger_rgt_2	formation	ger_bn_2	3	rifle battalions		niehorster_org	high
-ger_rgt_2	company	German infantry gun company	1	regiments		niehorster_org	high
+ger_rgt_2	company	German light infantry gun company	1	regiments		niehorster_org	high
 ger_rgt_2	company	German anti-tank company	1	regiments		niehorster_org	high
 ger_rgt_2	support	ger_inf_col	1	regiments		niehorster_org	high
 ger_bn_3	support	ger_bn_staff	1			niehorster_org	high
 ger_bn_3	company	German Landwehr company	4			niehorster_org	high
 ger_rgt_3	support	ger_rgt_staff	1	regiments		niehorster_org	high
 ger_rgt_3	formation	ger_bn_3	3	rifle battalions		niehorster_org	high
-ger_rgt_3	company	German infantry gun company	1	regiments		niehorster_org	high
+ger_rgt_3	company	German light infantry gun company	1	regiments		niehorster_org	high
 ger_rgt_3	company	German anti-tank company	1	regiments		niehorster_org	high
-ger_rgt_3	company	German engineer company	1	regiments		niehorster_org	high
+ger_rgt_3	company	German engineer company, on foot	1	regiments		niehorster_org	high
 ger_rgt_3	support	ger_inf_col	1	regiments		niehorster_org	high
 ger_bn_m	support	ger_bn_staff_m	1			niehorster_org	high
 ger_bn_m	company	motorised rifle company	3			niehorster_org	high
 ger_bn_m	company	German machine-gun company	1			niehorster_org	high
 ger_rgt_m	support	ger_rgt_staff_m	1	regiments		niehorster_org	high
 ger_rgt_m	formation	ger_bn_m	3	rifle battalions		niehorster_org	high
-ger_rgt_m	company	German infantry gun company	1	regiments		niehorster_org	high
+ger_rgt_m	company	German infantry gun company, motorised	1	regiments		niehorster_org	high
 ger_rgt_m	company	German anti-tank company	1	regiments		niehorster_org	high
 ger_rgt_m	support	ger_mc_platoon	1	regiments		niehorster_org	high
 ger_rgt_m	support	ger_inf_col_m	1	regiments		niehorster_org	high
 ger_rgt_m1	support	ger_rgt_staff_m	1			niehorster_org	high
 ger_rgt_m1	formation	ger_bn_m	3			niehorster_org	high
-ger_rgt_m1	company	German infantry gun company	1			niehorster_org	high
+ger_rgt_m1	company	German infantry gun company, motorised	1			niehorster_org	high
 ger_rgt_m1	company	German anti-tank company	1			niehorster_org	high
 ger_rgt_m1	support	ger_inf_col_m	1			niehorster_org	high
 ger_ab_l	support	ger_art_bn	1			niehorster_org	high
-ger_ab_l	company	105 mm battery	3			niehorster_org	high
+ger_ab_l	company	105 mm battery, horse-drawn	3			niehorster_org	high
 ger_ab_s	support	ger_art_bn	1			niehorster_org	high
 ger_ab_s	company	150 mm battery	3			niehorster_org	high
 ger_ab_lm	support	ger_art_bn_m	1			niehorster_org	high
@@ -962,7 +962,7 @@ ger_ar_1	formation	ger_ab_l	3			niehorster_org	high
 ger_ar_1	formation	ger_ab_s	1			niehorster_org	high
 ger_ar_m	support	ger_art_staff_m	1			niehorster_org	high
 ger_ar_m	formation	ger_ab_lm	3			niehorster_org	high
-ger_ar_m	formation	ger_ab_sm	1			niehorster_org	high
+ger_ar_m	formation	ger_ab_sm_mot	1			niehorster_org	high
 ger_ar_pz	support	ger_art_staff_m	1			niehorster_org	high
 ger_ar_pz	formation	ger_ab_lm	2			niehorster_org	high
 ger_at_aa	support	ger_at_staff	1			niehorster_org	high
@@ -992,10 +992,10 @@ ger_rgt_50	support	ger_inf_col	1	regiments		ldw; ours	medium
 ger_ar_50	support	ger_art_staff	1			ldw; ours	medium
 ger_ar_50	support	ger_art_bn	1			ldw; ours	medium
 ger_ar_50	support	ger_art_bn	1			ldw; ours	medium
-ger_ar_50	company	105 mm battery	3			ldw; ours	medium
+ger_ar_50	company	105 mm battery, horse-drawn	3			ldw; ours	medium
 ger_ar_50	company	150 mm battery	3			ldw; ours	medium
 ger_eng_50	support	ger_eng_staff	1			ldw; ours	medium
-ger_eng_50	company	German engineer company	5			ldw; ours	medium
+ger_eng_50	company	German engineer company, on foot	5			ldw; ours	medium
 ger_rgt_lw	support	ger_rgt_staff	1	regiments		ours	low
 ger_rgt_lw	formation	ger_bn_3	3	rifle battalions		ours	low
 ger_rgt_lw	company	German anti-tank company	1	regiments		ours	low
@@ -1003,7 +1003,7 @@ ger_rgt_lw	support	ger_inf_col	1	regiments		ours	low
 ger_ar_lw	support	ger_art_staff	1			ours	low
 ger_ar_lw	formation	ger_ab_l	3			ours	low
 ger_eng_lw	support	ger_eng_staff	1			ours	low
-ger_eng_lw	company	German engineer company	2			ours	low
+ger_eng_lw	company	German engineer company, on foot	2			ours	low
 ger_mtn_bn	support	ger_bn_staff	1			niehorster_org	high
 ger_mtn_bn	company	German mountain rifle company	3			niehorster_org	high
 ger_mtn_bn	company	German mountain heavy company	1			niehorster_org	high
@@ -1064,7 +1064,7 @@ ger_ar_pz2	support	ger_art_staff_m	1			niehorster_org	high
 ger_ar_pz2	support	ger_art_bn_m	2			niehorster_org	high
 ger_ar_pz2	company	105 mm battery	3			niehorster_org	high
 ger_ar_pz2	company	100 mm gun battery	1			niehorster_org	high
-ger_ar_pz2	company	150 mm battery	2			niehorster_org	high
+ger_ar_pz2	company	150 mm battery, motorised	2			niehorster_org	high
 ger_pz_lehr	support	ger_pz_bn	1			niehorster_org	high
 ger_pz_lehr	company	light tank company	2			niehorster_org	high
 ger_pz_lehr	company	medium tank company	1			niehorster_org	high
@@ -1095,7 +1095,7 @@ ger_ar_k	support	ger_art_staff_m	1			niehorster_org	high
 ger_ar_k	formation	ger_ab_lm	3			niehorster_org	high
 ger_ar_k	support	ger_art_bn_m	1			niehorster_org	high
 ger_ar_k	company	100 mm gun battery	1			niehorster_org	high
-ger_ar_k	company	150 mm battery	2			niehorster_org	high
+ger_ar_k	company	150 mm battery, motorised	2			niehorster_org	high
 ger_rec_k	support	ger_rec_staff_m	1			niehorster_org	high
 ger_rec_k	company	armoured car company	1			niehorster_org	high
 ger_rec_k	company	motorcycle company	2			niehorster_org	high
@@ -1107,7 +1107,7 @@ ger_pzr_35	formation	ger_pzb_35	3			niehorster_org	high
 ger_pzr_35	support	ger_pz_wks	1			niehorster_org	high
 ger_rr_l1	support	ger_rgt_staff_m	1			niehorster_org	high
 ger_rr_l1	formation	ger_bn_m	3			niehorster_org	high
-ger_rr_l1	company	German infantry gun company	1			niehorster_org	high
+ger_rr_l1	company	German infantry gun company, motorised	1			niehorster_org	high
 ger_rr_l1	support	ger_inf_col_m	1			niehorster_org	high
 ger_mcb_l	support	ger_mc_staff	1			niehorster_org	high
 ger_mcb_l	company	motorcycle company	3			niehorster_org	high
@@ -1131,7 +1131,7 @@ ger_rec_l4	company	motorcycle company	3			niehorster_org	high
 ger_rec_l4	company	German heavy company, motorised	1			niehorster_org	high
 ger_rr_l3	support	ger_rgt_staff_m	2			niehorster_org	high
 ger_rr_l3	formation	ger_bn_m	3			niehorster_org	high
-ger_rr_l3	company	German infantry gun company	2			niehorster_org	high
+ger_rr_l3	company	German infantry gun company, motorised	2			niehorster_org	high
 ger_rr_l3	support	ger_inf_col_m	2			niehorster_org	high
 ger_cav	support	ger_rgt_staff	1			niehorster_org	high
 ger_cav	support	ger_inf_col	1			niehorster_org	high
@@ -1164,7 +1164,7 @@ ger_ar_5	support	ger_art_staff	1			niehorster_org	high
 ger_ar_5	formation	ger_ab_t	3			niehorster_org	high
 ger_ar_5	formation	ger_ab_st	1			niehorster_org	high
 ger_ab_2	support	ger_art_bn	1			niehorster_org	high
-ger_ab_2	company	105 mm battery	2			niehorster_org	high
+ger_ab_2	company	105 mm battery, horse-drawn	2			niehorster_org	high
 ger_ar_7	support	ger_art_staff	1			niehorster_org	high
 ger_ar_7	formation	ger_ab_2	3			niehorster_org	high
 ger_ar_7	formation	ger_ab_s	1			niehorster_org	high
@@ -1178,16 +1178,16 @@ ger_rgt_9	support	ger_rgt_staff	1	regiments		niehorster_org	high
 ger_rgt_9	formation	ger_bn_9	3	rifle battalions		niehorster_org	high
 ger_ar_m40	support	ger_art_staff_m	1			niehorster_org	high
 ger_ar_m40	formation	ger_ab_lm	2			niehorster_org	high
-ger_ar_m40	formation	ger_ab_sm	1			niehorster_org	high
+ger_ar_m40	formation	ger_ab_sm_mot	1			niehorster_org	high
 ger_rgt_ss	support	ger_rgt_staff_m	1	regiments		niehorster_org	high
 ger_rgt_ss	formation	ger_bn_m	3	rifle battalions		niehorster_org	high
-ger_rgt_ss	company	German infantry gun company	1	regiments		niehorster_org	high
+ger_rgt_ss	company	German infantry gun company, motorised	1	regiments		niehorster_org	high
 ger_rgt_ss	company	German anti-tank company	1	regiments		niehorster_org	high
 ger_rgt_ss	company	motorcycle company	1	regiments		niehorster_org	high
 ger_rgt_ss	support	ger_inf_col_m	1	regiments		niehorster_org	high
 ger_ar_ss	support	ger_art_staff_m	1			niehorster_org	high
 ger_ar_ss	formation	ger_ab_lm	3			niehorster_org	high
-ger_ar_ss	formation	ger_ab_sm	1			niehorster_org	high
+ger_ar_ss	formation	ger_ab_sm_mot	1			niehorster_org	high
 ger_aa_ss	support	ger_at_staff	1			niehorster_org	high
 ger_aa_ss	company	20 mm anti-aircraft company	3			niehorster_org	high
 ger_rec_ss	support	ger_rec_staff_m	1			niehorster_org	high
@@ -1207,7 +1207,7 @@ ger_ar_cav	support	ger_art_staff	1			niehorster_org	high
 ger_ar_cav	formation	ger_rab	2			niehorster_org	high
 ger_eng_cav	support	ger_eng_staff	1			niehorster_org	high
 ger_eng_cav	support	ger_bridge	1			niehorster_org	high
-ger_eng_cav	company	German engineer company	2			niehorster_org	high
+ger_eng_cav	company	German engineer company, on foot	2			niehorster_org	high
 ger_bn_41	support	ger_bn_staff	1			niehorster_org	high
 ger_bn_41	company	German rifle company, 1940	3			niehorster_org	high
 ger_bn_41	company	German machine-gun company, 1940	1			niehorster_org	high
@@ -1274,11 +1274,11 @@ ger_rb_41	company	German machine-gun company	1			niehorster_org	high
 ger_rb_41	company	German heavy company, motorised	1			niehorster_org	high
 ger_rr_41	support	ger_rgt_staff_m	1			niehorster_org	high
 ger_rr_41	formation	ger_rb_41	2			niehorster_org	high
-ger_rr_41	company	German infantry gun company	1			niehorster_org	high
+ger_rr_41	company	German infantry gun company, 1941, motorised	1			niehorster_org	high
 ger_ar_pz41	support	ger_art_staff_m	1			niehorster_org	high
 ger_ar_pz41	formation	ger_ab_lm	2			niehorster_org	high
 ger_ar_pz41	support	ger_art_bn_m	1			niehorster_org	high
-ger_ar_pz41	company	150 mm battery	2			niehorster_org	high
+ger_ar_pz41	company	150 mm battery, motorised	2			niehorster_org	high
 ger_ar_pz41	company	100 mm gun battery	1			niehorster_org	high
 ger_ls_bn	company	German Landesschützen company	4			niehorster_org	high
 ger_ls_rgt	support	ger_bn_staff	1			niehorster_org	high
@@ -1329,19 +1329,19 @@ pol_dak4	support	pol_ab	1			niehorster_org	high
 pol_dak4	company	horse artillery battery	4			niehorster_org	high
 pol_mrgt	support	pol_mot_rgt	1			niehorster_org	high
 pol_mrgt	company	Polish motorised cavalry squadron	4			niehorster_org	high
-pol_mrgt	company	Polish machine-gun company	1			niehorster_org	high
-pol_mrgt	company	cavalry anti-tank platoon	1			niehorster_org	high
+pol_mrgt	company	Polish machine-gun company, motorised	1			niehorster_org	high
+pol_mrgt	company	cavalry anti-tank platoon, motorised	1			niehorster_org	high
 pol_mat	support	pol_mot_bn	1			niehorster_org	high
-pol_mat	company	Polish anti-tank company	2			niehorster_org	high
+pol_mat	company	Polish anti-tank company, motorised	2			niehorster_org	high
 pol_mrec	support	pol_mot_bn	1			niehorster_org	high
 pol_mrec	company	Polish motorised cavalry squadron	1			niehorster_org	high
 pol_mart	support	pol_mot_bn	1			niehorster_org	high
-pol_mart	company	75 mm field battery	1			niehorster_org	high
-pol_mart	company	100 mm howitzer battery	1			niehorster_org	high
+pol_mart	company	75 mm field battery, motorised	1			niehorster_org	high
+pol_mart	company	100 mm howitzer battery, motorised	1			niehorster_org	high
 pol_mart2	support	pol_mot_bn	1			niehorster_org	high
-pol_mart2	company	75 mm field battery	2			niehorster_org	high
+pol_mart2	company	75 mm field battery, motorised	2			niehorster_org	high
 pol_msap	support	pol_mot_bn	1			niehorster_org	high
-pol_msap	company	Polish engineer company	2			niehorster_org	high
+pol_msap	company	Polish engineer company, motorised	2			niehorster_org	high
 pol_on	support	pol_bn	1			niehorster_org	high
 pol_on	company	Polish National Defence company	3			niehorster_org	high
 pol_on_at	support	pol_bn	1			niehorster_org	high
@@ -1444,11 +1444,11 @@ sov_trg	formation	sov_flbn	1			memory; ours	low
 sov_trg	company	T-26 tank company	1			memory; ours	low
 sov_msr	support	sov_mrgt	1			memory; ours	low
 sov_msr	formation	sov_mbn	3			memory; ours	low
-sov_msr	company	Soviet machine-gun company, 1941	3			memory; ours	low
-sov_msr	company	Soviet regimental gun battery	1			memory; ours	low
+sov_msr	company	Soviet machine-gun company, 1941, motorised	3			memory; ours	low
+sov_msr	company	Soviet regimental gun battery, motorised	1			memory; ours	low
 sov_tgap	support	sov_ar	1			memory; ours	low
 sov_tgap	support	sov_ab	2			memory; ours	low
-sov_tgap	company	122 mm howitzer battery	3			memory; ours	low
+sov_tgap	company	122 mm howitzer battery, motorised	3			memory; ours	low
 sov_tgap	company	152 mm howitzer battery	3			memory; ours	low
 sov_taa	support	sov_sbn	1			memory; ours	low
 sov_taa	company	37 mm anti-aircraft battery	3			memory; ours	low
@@ -1457,14 +1457,14 @@ sov_trec	company	BT tank company	1			memory; ours	low
 sov_trec	company	Soviet armoured car company	2			memory; ours	low
 sov_trec	company	Soviet motorised rifle company	1			memory; ours	low
 sov_tpont	support	sov_pont	1			memory; ours	low
-sov_tpont	company	Soviet engineer company	2			memory; ours	low
+sov_tpont	company	Soviet engineer company, motorised	2			memory; ours	low
 sov_mtk	support	sov_trgt	1			memory; ours	low
 sov_mtk	formation	sov_tbn_bt	4			memory; ours	low
 sov_mtk	company	BT tank company	3			memory; ours	low
 sov_map	support	sov_ar	1			memory; ours	low
 sov_map	support	sov_ab	3			memory; ours	low
-sov_map	company	76 mm field battery	2			memory; ours	low
-sov_map	company	122 mm howitzer battery	4			memory; ours	low
+sov_map	company	76 mm field battery, motorised	2			memory; ours	low
+sov_map	company	122 mm howitzer battery, motorised	4			memory; ours	low
 sov_map	company	152 mm howitzer battery	3			memory; ours	low
 sov_pbn	support	sov_bn	1			ours	low
 sov_pbn	company	Soviet parachute company	3			ours	low
@@ -1538,10 +1538,10 @@ fra_dp3	company	French weapons squadron	1			niehorster_org	high
 fra_rdp3	support	fra_mrgt	1			niehorster_org	high
 fra_rdp3	formation	fra_dp3	3			niehorster_org	high
 fra_ra3	support	fra_ar	1			niehorster_org	high
-fra_ra3	formation	fra_ab75m	2			niehorster_org	high
+fra_ra3	formation	fra_ab75m_mot	2			niehorster_org	high
 fra_ra3	formation	fra_ab105m	1			niehorster_org	high
 fra_mgen	support	fra_eng	1			niehorster_org	high
-fra_mgen	company	French engineer company	3			niehorster_org	high
+fra_mgen	company	French engineer company, motorised	3			niehorster_org	high
 fra_bcb	support	fra_tbn	1			niehorster_org	high
 fra_bcb	company	B1 bis company	3			niehorster_org	high
 fra_bch	support	fra_tbn	1			niehorster_org	high
@@ -1562,6 +1562,8 @@ fra_rsp	company	French weapons squadron	1			ours	low
 fra_bca	support	fra_bn	1			ours	low
 fra_bca	company	French rifle company	3			ours	low
 fra_bca	company	French machine-gun company	1			ours	low
+uk_fb	support	uk_fbty	1			niehorster_org	high
+uk_fb	company	British field troop	3			niehorster_org	high
 uk_bn_1	support	uk_bn	1			niehorster_org	high
 uk_bn_1	company	British headquarters company	1			niehorster_org	high
 uk_bn_1	company	British rifle company	4			niehorster_org	high
@@ -1571,7 +1573,7 @@ uk_bde_1	formation	uk_bn_1	3	rifle battalions		niehorster_org	high
 uk_bde_t	support	uk_bde	1	brigades		niehorster_org	high
 uk_bde_t	formation	uk_bn_1	3	rifle battalions		niehorster_org	high
 uk_fr	support	uk_rgt	1			niehorster_org	high
-uk_fr	company	British field battery	2			niehorster_org	high
+uk_fr	formation	uk_fb	2			niehorster_org	high
 uk_atr	support	uk_rgt	1			niehorster_org	high
 uk_atr	company	British anti-tank battery	4			niehorster_org	high
 uk_re	support	uk_eng	1			niehorster_org	high
@@ -1594,3 +1596,28 @@ uk_ltr	company	British divisional cavalry squadron	3			niehorster_org	high
 uk_bn_c	support	uk_bn	1			ours	low
 uk_bn_c	company	British headquarters company	1			ours	low
 uk_bn_c	company	British county company	5			ours	low
+ger_eng_foot	support	ger_eng_staff	1			niehorster_org	high
+ger_eng_foot	support	ger_bridge	1			niehorster_org	high
+ger_eng_foot	company	German engineer company, on foot	3			niehorster_org	high
+ger_ab_sm_mot	support	ger_art_bn_m	1			niehorster_org	high
+ger_ab_sm_mot	company	150 mm battery, motorised	3			niehorster_org	high
+sov_at_mot	support	sov_sbn	1			ours	low
+sov_at_mot	company	Soviet anti-tank battery, motorised	3			ours	low
+sov_eng_mot	support	sov_sbn	1			ours	low
+sov_eng_mot	company	Soviet engineer company, motorised	3			ours	low
+fra_ab_75_mot	support	fra_ab	1			niehorster_org	high
+fra_ab_75_mot	company	French 75 mm battery, motorised	3			niehorster_org	high
+fra_ral47_mot	support	fra_ar	1			niehorster_org	high
+fra_ral47_mot	formation	fra_ab_75_mot	3			niehorster_org	high
+fra_ral47_mot	company	French 47 mm battery	1			niehorster_org	high
+fra_ab_155_mot	support	fra_ab	1			niehorster_org	high
+fra_ab_155_mot	company	French 155 mm battery, motorised	3			niehorster_org	high
+fra_rald_mot	support	fra_ar	1			niehorster_org	high
+fra_rald_mot	formation	fra_ab_155_mot	2			niehorster_org	high
+fra_geni_mot	support	fra_eng	1			niehorster_org	high
+fra_geni_mot	company	French engineer company, motorised	2			niehorster_org	high
+fra_ab75m_mot	support	fra_mbn	1			niehorster_org	high
+fra_ab75m_mot	company	French 75 mm battery, motorised	3			niehorster_org	high
+fra_rac_mot	support	fra_ar	1			niehorster_org	high
+fra_rac_mot	formation	fra_ab75m_mot	1			niehorster_org	high
+fra_rac_mot	formation	fra_ab105m	1			niehorster_org	high

@@ -107,6 +107,7 @@ uk_div	Division headquarters, defence and employment platoon	United Kingdom	staf
 uk_bde	Brigade headquarters	United Kingdom	staff	64	0	12	12	smle:45	Brigade headquarters	niehorster_org; ours (vehicles)	medium
 uk_bn	Battalion headquarters	United Kingdom	staff	47	0	4	4	smle:35	Battalion headquarters	niehorster_org; ours (vehicles)	medium
 uk_ra	Artillery headquarters	United Kingdom	staff	32	0	6	4	smle:20	Headquarters, Royal Artillery	niehorster_org; ours (vehicles)	medium
+uk_fbty	Field battery headquarters	United Kingdom	staff	42	0	9	6	smle:35	Battery headquarters	niehorster_org; ours (men)	medium
 uk_rgt	Regimental headquarters, artillery	United Kingdom	staff	53	0	10	8	smle:35	Regimental headquarters	niehorster_org; ours (vehicles)	medium
 uk_cav	Regimental headquarters, tanks	United Kingdom	staff	140	0	26	14	smle:70 cruiser:4	Regimental headquarters	niehorster_org; ours (men)	medium
 uk_cavl	Regimental headquarters, light tanks	United Kingdom	staff	120	0	20	12	smle:60 mk6:5	Regimental headquarters	niehorster_org; ours (men)	medium

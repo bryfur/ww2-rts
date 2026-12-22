@@ -31,6 +31,8 @@ ready on 1 September; outline: later).
 | `division_types.tsv` | Establishments. Columns in `docs/areas.md` |
 | `company_layout.tsv` | Which companies a division type has: `type company_type count role source` |
 | `company_types.tsv` | Those companies: `in game` (in `src/sim/data.cpp`) or `proposed`, with men, weapons and vehicles for the battle; then what they had on paper: `establishment`, `horses`, `vehicles_all`, `motorcycles`, `equipment` by name, native name and source |
+| `weapons.tsv` | What the battle knows of each weapon: range, effect on men, hits, plate pierced, ammunition; what is sourced and what invented is said in `basis` |
+| `vehicles.tsv` | Tanks and cars for the battle: plate, speed, crew, weapons |
 | `structure.tsv` | What each division type consists of, as a tree: `owner part_kind part count role note source confidence` |
 | `formations.tsv` | The regiments and battalions in that tree, as patterns with English and native names |
 | `support_units.tsv` | Staffs, signals, supply columns, workshops, medical units: men, horses, vehicles, weapons |
@@ -140,8 +142,15 @@ screen needs: `leaves()` takes a division apart, `totals()` gives men, horses, v
   organisation). Ours: the men, horses and vehicles of most staffs, columns and services, chosen so that the sum meets the published strength.
 - Soviet, and the lesser French, British and Polish types, are mostly memory and our own (`low`). The Soviet structures of 1941 are the paper ones; hardly any
   tank division had its KV and T-34.
-- Two simplifications: in a motorised division a company's horses are left out and a vehicle counts for eight of them; pistols are not counted. An infantry gun
-  company is always shown with 6 light and 2 heavy guns, though the 2nd to 4th waves had 8 light ones.
+- How a company moves is part of its type: `German machine-gun company, on foot`, `75 mm field battery, motorised`. The names without an addition are the ones the first
+  battles were fitted with. Where the lines give a company horses in a motorised division all the same, a vehicle counts for eight of them. Pistols are not counted.
+- The infantry gun companies of the 1st, 11th and 12th waves had 6 light and 2 heavy guns, the others 8 light ones; the motorised ones of 1941 4 and 2.
+
+## Weapons for the battle
+
+`weapons.tsv`, `vehicles.tsv` and the columns `weapons vehicles march assault typical` of `company_types.tsv` are what the battle reads. Armour pierced, weights and speeds of shells
+come mostly from "Guns vs Armour" and Wikipedia. Effect on men, noise, rate of aimed fire and the chance to hit are ours, by the rules in the head of the file, so that new
+weapons agree with the ones the battle at Mokra was fitted with. The first rows of the first two files keep their place.
 
 ## Commanders
 

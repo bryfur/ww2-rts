@@ -3,11 +3,11 @@ id	nation	level	name	native_name	note	source	confidence
 ger_bn_1	Germany	battalion	Infantry battalion, 1st wave	Infanteriebataillon, 1. Welle		niehorster_org	high
 ger_rgt_1	Germany	regiment	Infantry regiment, 1st wave	Infanterieregiment, 1. Welle		niehorster_org	high
 ger_bn_2	Germany	battalion	Infantry battalion, 2nd and 4th wave	Infanteriebataillon, 2. und 4. Welle		niehorster_org	high
-ger_rgt_2	Germany	regiment	Infantry regiment, 2nd and 4th wave	Infanterieregiment, 2. und 4. Welle	its guns were 8 light ones	niehorster_org	high
+ger_rgt_2	Germany	regiment	Infantry regiment, 2nd and 4th wave	Infanterieregiment, 2. und 4. Welle		niehorster_org	high
 ger_bn_3	Germany	battalion	Infantry battalion, 3rd wave	Infanteriebataillon, 3. Welle		niehorster_org	high
-ger_rgt_3	Germany	regiment	Infantry regiment, 3rd wave	Infanterieregiment, 3. Welle	its guns were 8 light ones; no pioneer company in all of them	niehorster_org	high
+ger_rgt_3	Germany	regiment	Infantry regiment, 3rd wave	Infanterieregiment, 3. Welle	no pioneer company in all of them	niehorster_org	high
 ger_bn_m	Germany	battalion	Motorised infantry battalion	Infanteriebataillon (mot.)		niehorster_org	high
-ger_rgt_m	Germany	regiment	Motorised infantry regiment	Infanterieregiment (mot.)	its guns were 8 light ones	niehorster_org	high
+ger_rgt_m	Germany	regiment	Motorised infantry regiment	Infanterieregiment (mot.)		niehorster_org	high
 ger_rgt_m1	Germany	regiment	Motorised infantry regiment, of a panzer division	Infanterieregiment (mot.) einer Panzerdivision		niehorster_org	high
 ger_ab_l	Germany	battalion	Light artillery battalion	leichte Artillerieabteilung		niehorster_org	high
 ger_ab_s	Germany	battalion	Heavy artillery battalion	schwere Artillerieabteilung		niehorster_org	high
@@ -218,6 +218,7 @@ fra_fbn	France	battalion	Fortress battalion	Bataillon de forteresse		ours	low
 fra_frgt	France	regiment	Fortress infantry regiment	Régiment d'infanterie de forteresse		ours	low
 fra_rsp	France	regiment	Spahi regiment	Régiment de spahis		ours	low
 fra_bca	France	battalion	Chasseur battalion	Bataillon de chasseurs		ours	low
+uk_fb	United Kingdom	battery	Field battery	Field battery, Royal Artillery		niehorster_org	high
 uk_bn_1	United Kingdom	battalion	Infantry battalion	Infantry battalion		niehorster_org	high
 uk_bde_1	United Kingdom	brigade	Infantry brigade	Infantry brigade		niehorster_org	high
 uk_bde_t	United Kingdom	brigade	Infantry brigade without anti-tank company	Infantry brigade		niehorster_org	high
@@ -232,3 +233,14 @@ uk_laa	United Kingdom	regiment	Light anti-aircraft and anti-tank regiment	Light 
 uk_atb	United Kingdom	battalion	Army tank battalion	Battalion, Royal Tank Regiment		niehorster_org	high
 uk_ltr	United Kingdom	regiment	Light tank regiment	Cavalry regiment, light tanks		niehorster_org	high
 uk_bn_c	United Kingdom	battalion	Battalion of a county division	Infantry battalion		ours	low
+ger_eng_foot	Germany	battalion	Engineer battalion, on foot	Pionierbataillon		niehorster_org	high
+ger_ab_sm_mot	Germany	battalion	Heavy artillery battalion, motorised, motorised	schwere Artillerieabteilung (mot.)		niehorster_org	high
+sov_at_mot	Soviet Union	battalion	Anti-tank battalion, motorised	Противотанковый дивизион		ours	low
+sov_eng_mot	Soviet Union	battalion	Engineer battalion, motorised	Сапёрный батальон		ours	low
+fra_ab_75_mot	France	battalion	75 mm battalion, motorised	Groupe de 75		niehorster_org	high
+fra_ral47_mot	France	regiment	Light artillery regiment with 47 mm battery, motorised	Régiment d'artillerie divisionnaire		niehorster_org	high
+fra_ab_155_mot	France	battalion	155 mm battalion, motorised	Groupe de 155 court		niehorster_org	high
+fra_rald_mot	France	regiment	Heavy artillery regiment, motorised	Régiment d'artillerie lourde divisionnaire		niehorster_org	high
+fra_geni_mot	France	battalion	Engineers, motorised	Génie divisionnaire		niehorster_org	high
+fra_ab75m_mot	France	battalion	75 mm battalion, motorised, motorised	Groupe de 75 porté		niehorster_org	high
+fra_rac_mot	France	regiment	Artillery regiment of a light division, motorised	Régiment d'artillerie de division légère		niehorster_org	high

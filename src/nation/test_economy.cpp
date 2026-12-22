@@ -39,11 +39,11 @@ int main(int, char** argv) {
     const std::string folder = findData(argv[0]);
     if (!load(folder, f, error)) { std::printf("%s\n", error.c_str()); return 1; }
     const Data& D = *f.data;
-    const int end = dayOf({1945, 5, 8});
+    const int end = dayOf({1945, 5, 8}), first = D.begins, base0 = monthOf(first);          // the first day and month
 
     // The calendar.
-    check(dayOf({1939, 9, 1}) == 0 && dayOf({1940, 3, 1}) == 182 && dateOf(182).month == 3, "calendar");
-    check(end == 2076, "the war lasts 2,076 days to 8 May 1945");
+    check(dayOf({1936, 1, 1}) == 0 && dayOf({1939, 9, 1}) == 1339 && dayOf({1940, 3, 1}) == first + 182 && dateOf(first + 182).month == 3, "calendar");
+    check(end - first == 2076, "the war lasts 2,076 days to 8 May 1945");
 
     // The pieces of the model mix are those of the sources, and not fewer: the fit works towards them. Later than 1941, since new
     // models weigh more than their price before.
@@ -51,12 +51,12 @@ int main(int, char** argv) {
         Policy p = f.start;
         std::vector<Policy> mix;
         size_t c = 0;
-        for (int m = 0; m < 68; ++m) { for (; c < f.choices.size() && monthOf(f.choices[c].day) <= m; ++c) set(p, D, f.choices[c].key, f.choices[c].value); mix.push_back(p); }
+        for (int m = base0; m < base0 + 68; ++m) { for (; c < f.choices.size() && monthOf(f.choices[c].day) <= m; ++c) set(p, D, f.choices[c].key, f.choices[c].value); mix.push_back(p); }
         for (auto& h : f.history) if ((h.id == "tanks" || h.id == "aircraft") && h.from >= monthOf(dayOf({1942, 1, 1}))) {
             double pieces = 0;
             for (int m = h.from; m <= h.to; ++m) for (size_t i = 0; i < D.designs.size(); ++i) {
                 const int k = D.designs[i].kind;
-                if (h.id == "tanks" ? k >= LightTank && k <= TankHunter : k >= Fighter && k <= OtherPlane) pieces += double(mix[size_t(m)].mix[i]) * 1000 / double(D.designs[i].price) / (h.to - h.from + 1);
+                if (h.id == "tanks" ? k >= LightTank && k <= TankHunter : k >= Fighter && k <= OtherPlane) pieces += double(mix[size_t(m - base0)].mix[i]) * 1000 / double(D.designs[i].price) / (h.to - h.from + 1);
             }
             check(std::fabs(pieces / h.value - 1) < .05, "the mix of " + h.id + " in " + monthName(h.from) + say(" stands for %.0f pieces, the source has %.0f", pieces, h.value));
         }
@@ -66,17 +66,17 @@ int main(int, char** argv) {
     const Economy base = run(f, end), again = run(f, end);
     check(base.hash() == again.hash(), "two runs are the same");
     {
-        Economy e = run(f, 200);
+        Economy e = run(f, D.begins + 200);
         const uint64_t h = e.hash();
         Policy p = e.policy;
         set(p, D, "floor.tanks", 400);
         Economy ahead = project(e, p, 180, {});
-        check(e.hash() == h && ahead.today() == 380, "a projection leaves the economy alone");
+        check(e.hash() == h && ahead.today() == first + 380, "a projection leaves the economy alone");
     }
 
     // Shares are shares: the same proportions in larger numbers are the same plan.
     {
-        auto times = [&](int k) { return run(f, 400, [&](Economy& e) {
+        auto times = [&](int k) { return run(f, D.begins + 400, [&](Economy& e) {
             Policy p = f.start;
             for (auto& x : list(p, D)) for (const char* group : {"steel.", "floor.", "mix.", "invest.", "shells.", "fuel.", "front.", "rail.", "air."}) if (x.first.rfind(group, 0) == 0) set(p, D, x.first, x.second * k);
             e.policy = p; }); };
@@ -263,7 +263,7 @@ int main(int, char** argv) {
         check(at(shut("romania_petrol"), "1940-12", "stock.petrol") < at(a, "1940-12", "stock.petrol"), "without Romania petrol runs down");
         Economy open = run(f, until, [&](Economy& e) { e.route(D.route("overseas_rubber"), true); });
         check(at(open, "1940-12", "stock.rubber") > 3 * at(a, "1940-12", "stock.rubber"), "without the blockade there is rubber");
-        Economy ruhr = run(f, until, [&](Economy& e) { if (e.today() > 100) e.hold(D.region("ruhr"), 0); });
+        Economy ruhr = run(f, until, [&](Economy& e) { if (e.today() > first + 100) e.hold(D.region("ruhr"), 0); });
         check(at(ruhr, "1940-12", "steel") < .65 * at(a, "1940-12", "steel"), "losing the Ruhr is losing the war");
     }
 
@@ -280,7 +280,7 @@ int main(int, char** argv) {
 
     // Divisions: raised, trained, equipped, sent, brought home, given up.
     {
-        Economy e = run(f, 400);
+        Economy e = run(f, D.begins + 400);
         const int type = D.type("infantry"), before = e.divisions(type);
         e.policy.raise[type] = 2;
         int ready = 0, first = 0;
@@ -302,7 +302,7 @@ int main(int, char** argv) {
 
     // Saved and loaded in the middle of the war it goes on as if nothing had happened, and a damaged file is refused.
     {
-        Economy e = run(f, 700), l;
+        Economy e = run(f, D.begins + 700), l;
         const auto bytes = e.save();
         check(l.load(bytes, f.data) && l.hash() == e.hash() && l.months().size() == e.months().size(), "an economy survives saving");
         Demand d;
@@ -345,7 +345,7 @@ int main(int, char** argv) {
     // Nobody under seventeen is called up, whatever is asked for.
     {
         Economy e = with(f, {{"youngest", 1930}, {"callup.army", 400000}}, dayOf({1941, 1, 1}));
-        check(e.civilians(1924) > 0 && e.civilians(1924) == run(f, 1).civilians(1924), "nobody is called up before he is seventeen");
+        check(e.civilians(1924) > 0 && e.civilians(1924) == run(f, D.begins + 1).civilians(1924), "nobody is called up before he is seventeen");
     }
     // The murder of the Jews of Europe and the other crimes are told, dated, with their source, and are nobody's order.
     {
@@ -361,7 +361,7 @@ int main(int, char** argv) {
             check(month.find("This record is not complete.") != std::string::npos && month.find("Forced labour: of every hundred hours") != std::string::npos, "the report of " + monthName(m.month) + " says on whom the output rests");
             check((month.find("Plunder: this month") != std::string::npos) == (m.robbed != 0), "what is taken in " + monthName(m.month) + " is said to be taken");
         }
-        const Month& june = base.months()[size_t(monthOf(dayOf({1941, 6, 1})))];
+        const Month& june = base.months()[size_t(monthOf(dayOf({1941, 6, 1})) - base0)];
         check(june.lootedWagons >= 100000 && june.lootedLocomotives >= 3000 && june.occupied[Steelworks] > 200, "wagons and works taken are in the books");
         // Nothing is seized without its owner being named, but what was collected inside Germany.
         for (auto& c : f.events) if (c.key.rfind("seize.", 0) == 0 && c.key != "seize.copper") check(c.from >= 0, "whose it was: " + c.key);
@@ -371,7 +371,7 @@ int main(int, char** argv) {
     // A division given up hands back men and weapons; men on leave work and come back; a light division becomes a Panzer division
     // with what it has, in weeks and not in half a year.
     {
-        Economy e = run(f, 20);
+        Economy e = run(f, D.begins + 20);
         const int light = D.type("light"), panzer = D.type("panzer");
         int one = -1;
         for (size_t i = 0; i < e.formations().size(); ++i) if (e.formations()[i].type == D.type("landwehr") && e.formations()[i].stage == Formation::Field) one = int(i);
@@ -436,7 +436,7 @@ int main(int, char** argv) {
         check(east > 4 && east < 5.5, say("of the harvest of 1943 from the east: %.1f", east));
         const Economy lost = run(f, dayOf({1944, 3, 1}), [&](Economy& e) { if (e.today() == dayOf({1942, 10, 1})) for (const char* r : {"kattowitz", "belgium", "krivoirog"}) e.hold(f.data->region(r), 0); });
         double a = 0, b = 0;
-        value(all, all.months()[size_t(monthOf(dayOf({1944, 2, 1})))], "ration", a), value(lost, lost.months().back(), "ration", b);
+        value(all, all.months()[size_t(monthOf(dayOf({1944, 2, 1})) - base0)], "ration", a), value(lost, lost.months().back(), "ration", b);
         std::printf("Rations of February 1944: %.0f, without what was taken from others %.0f. Taken in all %.1f million tonnes, from the east of the harvest of 1943 %.1f.\n", a, b, taken, east);
         check(b < a * .85, "Germans ate what was taken from others");
         // The closing reckoning: the murdered first, then what this economy took, and the others on a leaf of their own.
@@ -466,9 +466,9 @@ int main(int, char** argv) {
         check(b < a - 10 && less < plain, "cadres save time and cost men");
         check(days(false, 1000, x) >= a, "old ones first does not make new ones faster");
         // The real establishments, added up as tools/oob/structure.py adds them.
-        const Pattern& w = D.patterns[size_t(D.pattern(infantry, 0))];
+        const Pattern& w = D.patterns[size_t(D.pattern(infantry, first))];
         check(w.name == "German infantry division, 1st wave" && w.need[Rifle] == 12528 && w.need[FieldGun] == 36 && w.need[HeavyHowitzer] == 12 && w.need[MachineGun] == 487, "the first wave by its companies");
-        check(D.patterns[size_t(D.pattern(D.type("landwehr"), 5))].name == "German infantry division, 5th and 6th wave", "a later pattern from its day on");
+        check(D.patterns[size_t(D.pattern(D.type("landwehr"), first + 5))].name == "German infantry division, 5th and 6th wave", "a later pattern from its day on");
         for (auto& q : D.patterns) check(q.men > 0, "a pattern without men");
     }
 
@@ -482,7 +482,7 @@ int main(int, char** argv) {
         }
         check(planes == 1254 * 12 && std::llabs(half * 2 - planes) < 30, "British aircraft of 1940");
         check(armoured == 4, "four French armoured divisions in 1940");
-        for (const char* n : {"Poland", "France", "United Kingdom", "Soviet Union"}) check(!f.others.on(n, 5, 1000).empty(), std::string(n) + " has a calendar");
+        for (const char* n : {"Poland", "France", "United Kingdom", "Soviet Union"}) check(!f.others.on(n, first + 5, 1000).empty(), std::string(n) + " has a calendar");
     }
 
     // Every figure names a source that is listed.

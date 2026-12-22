@@ -45,7 +45,7 @@ void Campaign::air() {
         w.zone = -1, w.sortie = Sortie::Rest;
         if (s < 0 || w.planes < 5) continue;
         // Airfields move up behind the front, and back when it comes too near.
-        if (hour > 48 && (!friends(w.nation, owner[size_t(w.cell)]) || hour % 72 == 5)) {
+        if (warAge() > 48 && (!friends(w.nation, owner[size_t(w.cell)]) || since() % 72 == 5)) {
             float best = 1e18f; int to = w.cell;
             const bool lost = !friends(w.nation, owner[size_t(w.cell)]);
             for (auto& q : g.cities) if (q.people > 25 && friends(w.nation, owner[size_t(q.cell)]) && track[size_t(q.cell)] >= 100) {

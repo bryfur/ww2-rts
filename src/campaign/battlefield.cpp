@@ -194,7 +194,7 @@ Field raise(map::World& world, deploy::Chart& chart, const Layout& layout, Campa
     std::snprintf(scene, sizeof scene, "sector:%.4f:%.4f:4", lat, lon);
     auto b = std::make_unique<sim::Battle>();
     if (!ground(world, scene, *b, f.scene)) return error = "no ground for " + std::string(scene), std::move(f);
-    b->tick = minute >= 0 ? minute : c.hour * 60, b->seed = c.seed ^ uint64_t(c.hour) * 1000003u ^ uint64_t(k.cell);
+    b->tick = minute >= 0 ? minute : c.hour * 60, b->begins = c.midnight() * 60, b->seed = c.seed ^ uint64_t(c.since()) * 1000003u ^ uint64_t(k.cell);
 
     // Germany and its friends are the battle's first side, whoever attacks.
     const uint8_t a0 = c.units[size_t(k.attackers[0])].nation, d0 = c.units[size_t(k.defenders[0])].nation;

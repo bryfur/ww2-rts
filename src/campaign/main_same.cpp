@@ -13,7 +13,7 @@
 using namespace campaign;
 
 namespace {
-int midnight(const Campaign&) { return 0; }                     // hour of the first day
+int midnight(const Campaign& c) { return c.midnight(); }
 struct Sum {
     uint64_t h = 1469598103934665603ull;
     void byte(uint8_t b) { h = (h ^ b) * 1099511628211ull; }
@@ -100,7 +100,7 @@ int main(int argc, char** argv) {
         sim::Battle b;
         scenario::Scene scene;
         scenario::Options o;
-        o.germanStaff = o.polishStaff = s & 1;
+        o.germanStaff = o.polishStaff = s & 1, o.day = start.start / 24;
         if (!scenario::mokra(world, b, scene, o)) return 1;
         b.seed = uint64_t(first + s);
         const int zero = b.tick - scenario::kStart;

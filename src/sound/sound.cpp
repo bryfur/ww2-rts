@@ -83,7 +83,7 @@ public:
         if (std::unique_lock l(mutex_, std::try_to_lock); l) land_ = found_;
         const auto begun = std::chrono::steady_clock::now();
         sound::Moment m;
-        m.speed = g.speed, m.paused = g.paused, m.reel = &g.reel, m.player = g.player, m.minutes = g.minutes(), m.camera = v.camera, m.dt = v.dt;
+        m.speed = g.speed, m.paused = g.paused, m.reel = &g.reel, m.player = g.player, m.minutes = g.minutes(), m.begins = g.begins, m.camera = v.camera, m.dt = v.dt;
         // Who is near and what he fires, as src/units draws it. Whoever it does not draw is not heard.
         for (Game::Heard& h : g.heard) for (const Stand& s : g.stands) if (s.key == h.key && s.scene.x == h.x && s.scene.y == h.y && s.now && s.before) {
             for (size_t i = 0; i < h.troops.size() && i < s.ids.size(); ++i) if (s.ids[i] >= 0) h.troops[i].id = s.ids[i] | int64_t(1) << 40;        // the same in any battle

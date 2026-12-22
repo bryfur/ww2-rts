@@ -278,7 +278,7 @@ void Figures::add(app::View& v, const app::Game& g, Stage& stage) {
         }
 
         // The dead, the wrecks and the holes in the ground.
-        const float minute = float(stage.minutes());
+        const double minute = stage.minutes();
         for (Fallen& o : field.fallen) {
             if (o.born > minute || !field.shows(o, g.player)) continue;
             Figure f{float(m.ox + o.x - m.ex), float(m.oy + o.y - m.ey), 0, o.heading, 0, 0, 1, 0};

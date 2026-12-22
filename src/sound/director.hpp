@@ -133,6 +133,7 @@ private:
     float due(double t, double t0) const { return float(std::max(0.0, t - t0) / double(times_)); }
     bool chance(float perSecond) { return u() < perSecond * dt_; }
     float u();
+    void strike(Play p, Mixer& mix);                               // plays it, but not the same recording again
 
     const Bank& bank_;
     Listener ear_;
@@ -159,5 +160,7 @@ private:
     float wingX_ = 0, wingY_ = 0, wingDx_ = 0, wingDy_ = 0;
     bool wingUp_ = false;
     uint64_t dice_ = 1;
+    uint8_t turn_ = 0;
+    uint8_t takes_[kSounds][3] = {};                            // the last ones played, plus one
 };
 }  // namespace sound

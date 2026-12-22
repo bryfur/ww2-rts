@@ -1054,9 +1054,9 @@ const char* name(Kind k) { return names[k]; }
 // weighs is lost (28 dB down, A-weighted), and 32,000 where that would ask for more. test_sound measures it again.
 int kept(Kind k) {
     switch (k) {
-    case kMg34Far: case kMg13Far: case kWz30Far: case kWz28Far: case kHotchkissFar: case kGun20Far: case kGun37Far: case kGun75Far: case kGun105Far: case kBurstFar:
-    case kCrackle: case kThunder: case kBarrage: case kBomber: case kPigeon: case kOwl: case kDog: case kBell: case kCow: case kShipGunFar: case kShip: case kFoghorn:
-    case kMurmur: case kCheer: case kSong: return 12000;
+    case kGun105Far: case kThunder: case kBarrage: case kBomber: case kPigeon: case kOwl: case kBell: case kCow: case kShipGunFar: case kMurmur: case kCheer: return 8000;
+    case kMg34Far: case kMg13Far: case kWz30Far: case kWz28Far: case kHotchkissFar: case kGun20Far: case kGun37Far: case kGun75Far: case kBurstFar: case kCrackle:
+    case kDog: case kShip: case kFoghorn: case kSong: return 12000;
     case kRifleFar: case kSteamWhistle: case kWater: case kCrow: case kHen: case kTelephone: case kGroan: case kCity: case kTram: return 16000;
     case kGun20: case kGun37: case kGun75: case kGun105: case kMortar: case kBurst75: case kBurst105: case kWhistle: case kDive: case kRicochet: case kWreck:
     case kEngineLight: case kEngineHeavy: case kEngineCar: case kMotorcycle: case kIdle: case kWagon: case kCamp: case kLorries: case kSteam: case kFire: case kNeigh:
@@ -1157,6 +1157,16 @@ void Bank::make(int threads, bool voices, Size size) {
     many(kShipGun, 4, shipGun), many(kShipGunFar, 4, shipGunFar), many(kColumn, 5, column), many(kShip, 1, ship, true), many(kHull, 1, hull, true), many(kHarbour, 1, harbour, true);
     many(kFoghorn, 2, foghorn), many(kGroan, 3, groan), many(kGull, 4, gull), many(kCity, 1, city, true), many(kTram, 3, tram), many(kTurret, 3, turret), many(kTelegram, 3, telegram), many(kSlide, 3, slide);
     if (voices) seed = 7000, many(kMurmur, 2, murmur, true);
+    // More takes of what is heard dozens of times a minute from afar, or one knows a shot again. The guns' in the order of their lengths.
+    if (size != Small) {
+        seed = 9000;
+        many(kRifleFar, 10, [](Rng& r) { return distant(0.6f, r.in(1100, 1700), 0.45f, 1.3f, 0.12f, r); });
+        for (const Gun& g : guns) for (int t = 0; t < 2; ++t) for (int n : g.rounds)
+            many(Kind(g.near + 1), 1, [=](Rng& r) { return machineGun(g.rpm, n, true, g.low, r); });
+        for (int t = 0; t < 2; ++t) for (int n : {1, 2, 3, 4}) many(kGun20Far, 1, [=](Rng& r) { return autocannon(n, true, r); });
+        many(kCrackle, 6, crackle), many(kBurstSmall, 4, [](Rng& r) { return burst(kHeSmall, 1.8f, 14, r); }), many(kMortar, 3, [](Rng& r) { return shot(kTube, 1.6f, r); });
+        many(kGun37Far, 2, [](Rng& r) { return distant(1.8f, 950, 1.0f, 2.6f, 0.14f, r); });
+    }
 
     std::atomic<size_t> next{0};
     auto work = [&] {

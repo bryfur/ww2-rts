@@ -1,0 +1,10 @@
+# Where water and land differ from today's in and round harbours. Polygons drawn by hand on the land cover of 2021; good to some 50 m.
+# water: sea there in 1939; land: dry then; beach: sand. Later rows go over earlier ones. points: lon lat, with semicolons.
+# sea: no river's line is drawn inside, though the network has one. river: harbours far up a river; their water has the river's colour, not the sea's.
+kind	name	points	note
+water	Danzig, outer port	18.6860 54.4042;18.6930 54.3988;18.7000 54.3935;18.7070 54.3882;18.7130 54.3836;18.7192 54.3797;18.7265 54.3850;18.7265 54.4125;18.7000 54.4125;18.6890 54.4058	the outer port was built from 1970; there was an open beach
+sea	Jade	8.0500 53.4200;8.0500 53.5160;8.1450 53.5130;8.1580 53.5210;8.1660 53.5330;8.1730 53.5420;8.1690 53.5600;8.1500 53.6200;8.0800 53.7500;8.4000 53.7500;8.3000 53.4200	the Jade bay is sea, not a river's end
+river	Hamburg	9.8000 53.5700;9.8000 53.4700;10.0900 53.4700;10.0900 53.5560;9.9300 53.5560	
+land	Danzig, behind the beach	18.6860 54.4042;18.6930 54.3988;18.7000 54.3935;18.7070 54.3882;18.7130 54.3836;18.7060 54.3830;18.6920 54.3880;18.6885 54.3940;18.6860 54.4000	ponds and docks dug since
+beach	Danzig, beach	18.6860 54.4042;18.6930 54.3988;18.7000 54.3935;18.7070 54.3882;18.7130 54.3836;18.7192 54.3797;18.7184 54.3793;18.7122 54.3831;18.7061 54.3878;18.6991 54.3931;18.6921 54.3984;18.6852 54.4037	
+land	Wilhelmshaven, fourth entrance	8.1532 53.5292;8.1562 53.5330;8.1625 53.5312;8.1605 53.5268;8.1560 53.5262	the locks were opened in 1942; in 1939 a building site

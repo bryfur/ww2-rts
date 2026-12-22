@@ -313,7 +313,7 @@ void main() {
     if (a.x > 0.001) {
         vec3 view = normalize(vPos);
         vec3 wn = vec3(0, 0, 1);
-        bool sea = abs(high_) < 0.6 && near.y > min(20.0, t.size * 7.9 / 256.0);         // distances to rivers end at 8 cells, 16 m close up
+        bool sea = abs(high_) < 0.3 && near.y > min(20.0, t.size * 7.9 / 256.0);         // distances to rivers end at 8 cells, 16 m close up
         float foam = 0.0;
         if (foot < 6.0) {
             float s = frame.time;
@@ -330,13 +330,13 @@ void main() {
         vec3 r = reflect(view, wn);
         float fres = 0.02 + 0.98 * pow(max(1.0 - max(dot(-view, wn), 0.0), 0.0), 5.0);
         // Rivers carry silt; where one meets the sea it thins out over some hundred metres.
-        float silt = max(smoothstep(0.1, 0.65, abs(high_)), 0.45 * (1.0 - smoothstep(0.0, min(20.0, t.size * 7.9 / 256.0), near.y)) * (0.6 + 0.8 * n1));
+        float silt = max(smoothstep(0.1, 0.45, abs(high_)), 0.45 * (1.0 - smoothstep(0.0, min(20.0, t.size * 7.9 / 256.0), near.y)) * (0.6 + 0.8 * n1));
         vec3 deep = mix(srgb(mix(vec3(0.17, 0.29, 0.36), vec3(0.20, 0.34, 0.40), n0)), srgb(mix(vec3(0.20, 0.27, 0.28), vec3(0.24, 0.30, 0.27), n1)), min(silt, 1.0));
         deep = mix(deep, srgb(mix(vec3(0.21, 0.33, 0.41), vec3(0.24, 0.37, 0.44), n0)), smoothstep(12.0, 60.0, foot));
         vec3 sky_ = skyColour(normalize(vec3(r.xy, abs(r.z) + 0.02)));
         vec3 water = mix(deep * (0.45 + 0.55 * light), min(sky_, vec3(1.6)), fres * (1.0 - high));
         water = mix(water, vec3(0.80, 0.84, 0.86) * light, foam);
-        float frozen = smoothstep(0.35, 0.8, sky.b) * float(!sea || abs(high_) > 0.6);          // rivers and lakes under ice, with snow on it
+        float frozen = smoothstep(0.35, 0.8, sky.b) * float(!sea);          // rivers and lakes under ice, with snow on it
         water = mix(water, mix(srgb(vec3(0.58, 0.65, 0.68)), vec3(0.76, 0.79, 0.84), white * smoothstep(0.3, 0.6, n1)) * light, frozen * 0.92);
         col = mix(col, water, smoothstep(0.25, 0.75, a.x));
     }

@@ -287,6 +287,14 @@ private:
     std::vector<Mend> mends_;
     std::vector<Landmark> spans_;                                           // the bridges among them; `clear` is the deck's height, `depth` 1 for a railway's
     void openDepth(const std::string& path);
+    void openShores(const std::string& path);
+    int shoreAt(double x, double y) const;                                  // the cover that data/map/shores_1939.tsv gives there; -1: as it is
+    void shapeShores(int level, double x0, double y0, Tile& t) const;
+    bool patchAt(int as, double x, double y) const;                         // inside one of that kind
+    enum : int { kOpenSea = 100, kRiverPort };                              // more kinds than covers
+    struct Patch { int as; std::vector<double> xy; double x0, y0, x1, y1; };
+    std::vector<Patch> patches_;
+    bool atSea(const Line& l, size_t i) const;                              // a wide river's line that runs on where there is only sea
     void shapeHarbours(int level, double X, double Y, Tile& t) const;
     double fromQuay(double x, double y, double far) const;                  // metres inland of the nearest quay, below 0 in the water before it; `far` if there is none nearer
     bool inHarbour(double x, double y) const;                               // in the water along a quay or a mole of the table

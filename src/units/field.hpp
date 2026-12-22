@@ -167,7 +167,7 @@ public:
     bool shows(const Fallen& f, sim::Side to) const;            // does this side know of it?
     // Who fights in the open has room to be drawn large. On the road, at rest and among the parked trucks there is less,
     // and wagons are coupled.
-    static constexpr float kClose = 3.2f, kCoupled = 1.5f;
+    static constexpr float kClose = 3.2f, kParked = 2.1f, kCoupled = 1.5f;
     static float drawnAs(const Track& t, size_t item, float f, float size);
     static float drawnAs(const Fallen& f, float size) { return std::min(size, f.most); }
 

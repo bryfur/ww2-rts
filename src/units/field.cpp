@@ -168,7 +168,7 @@ void Field::lodge(const sim::Battle& b, int i, Stance& o, const Stance* p) {
     float taken = 0;
     for (int v = 0; v < i; ++v) {
         const Track& q = tracks[size_t(v)];
-        if (q.cast && q.s[2].form == Rest && !q.s[2].street.empty() && hyp(q.s[2].x - o.x, q.s[2].y - o.y) < 260) taken += float(std::count_if(q.cast->items.begin(), q.cast->items.end(), [](const Item& it) { return it.role == Item::Transport || it.role == Item::Fighting; })) * 5.5f;
+        if (q.cast && q.s[2].form == Rest && !q.s[2].street.empty() && hyp(q.s[2].x - o.x, q.s[2].y - o.y) < 260) taken += float(std::count_if(q.cast->items.begin(), q.cast->items.end(), [](const Item& it) { return it.role == Item::Transport || it.role == Item::Fighting; })) * 7.0f;
     }
     o.kerb = std::fmod(taken, std::max(60.0f, o.street.length() - 80));
 }
@@ -423,7 +423,7 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
             const bool drives = it.role == Item::Transport || it.role == Item::Fighting, towed = it.role == Item::Weapon && !it.inside;
             if ((drives || towed) && it.model != Bicycle && !s.street.empty()) {
                 // Both sides of the street, and round again behind the first ones when it is full.
-                const float gap = it.role == Item::Fighting ? 11.0f : it.model == Motorcycle ? 3.2f : 10.5f, room_ = std::max(30.0f, s.street.length() - 16);
+                const float gap = it.role == Item::Fighting ? 14.0f : it.model == Motorcycle ? 4.0f : 13.5f, room_ = std::max(30.0f, s.street.length() - 16);
                 const float arc = s.kerb + float(parked / 2) * gap, side = parked % 2 ? 1.0f : -1.0f, row = std::floor(arc / room_);
                 ++parked;
                 const Spot u = onRoad(s.street, 8 + std::fmod(arc, room_), side * (s.street.width(8 + std::fmod(arc, room_)) + 1.9f + row * 3.6f), p.h);
@@ -567,6 +567,9 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
 
 float Field::drawnAs(const Track& t, size_t item, float f, float size) {
     if (t.cast->travel == Travel::Rail) return std::min(size, kCoupled);
+    if (size <= kParked) return size;
+    auto stands = [&](const Stance& s) { return s.form == Rest && !s.street.empty(); };
+    if (stands(t.s[1]) && stands(t.s[2])) return kParked;       // one behind the other along a street
     if (size <= kClose) return size;
     auto room = [&](Form form) {
         const Item* it = &t.cast->items[item];

@@ -201,7 +201,7 @@ void Navy::think(const Shore& s, int k) {
                 if (w < 0) continue;
                 const Point m = book->water.middle(w);
                 bool clear = true;
-                for (auto& o : book->ports) clear &= o.station || apart(o.at, m) > far * 0.3 || !s.enemies(me, holder(s, o.at));
+                for (auto& o : book->ports) clear &= o.station || apart(o.at, m) > far * 0.3 || !s.enemies(me, holder(s, o));
                 if (!clear) continue;
                 idea(Order::Raid, m, 45000, Why::Trade, 48);
                 break;

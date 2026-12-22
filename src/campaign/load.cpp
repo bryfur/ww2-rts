@@ -455,6 +455,20 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     std::stable_sort(c.timeline.begin(), c.timeline.end(), [](const Turn& x, const Turn& y) { return x.hour < y.hour; });
     c.ground = g;
 
+    // How each army mobilises. The start of 1939 finds them called up already, with days of its own in units.tsv.
+    if (Table m; m.read(f.oob + "/mobilise.tsv")) for (auto& r : m.rows) if (m.text(r, "start") == "1939-09-01") {
+        Wave w;
+        double a = 0, b = 0;
+        const std::string days = m.text(r, "days"), many = m.text(r, "divisions");
+        const int n = std::sscanf(days.c_str(), "%lf-%lf", &a, &b);
+        int least = 0, most = 0;
+        if (std::sscanf(many.c_str(), "%d-%d", &least, &most) < 2) most = least;
+        if (!(w.nation = nation(m.text(r, "nation"))) || n < 1) { notes.push_back("mobilise.tsv: " + m.text(r, "nation") + ", " + m.text(r, "wave")); continue; }
+        w.first = int16_t(std::lround(a * 2)), w.last = int16_t(std::lround((n > 1 ? b : a) * 2)), w.divisions = int16_t(most), w.name = m.text(r, "wave");
+        c.waves.push_back(std::move(w));
+    }
+    for (size_t n = 1; n < c.nations.size(); ++n) c.assignWaves(uint8_t(n), true);
+
     // Germany's economy, and how its regions and divisions lie on this map. Without it the war runs on transport alone.
     auto files = std::make_shared<nation::Files>();
     std::string why;

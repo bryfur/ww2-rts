@@ -397,6 +397,35 @@ int main(int, char** argv) {
         for (auto& u : w.units) astray += !u.gone_() && w.law[size_t(u.cell)] != u.nation;
         check(!astray, "and with everybody at home: divisions that are not", astray);
     }
+    {   // Mobilisation: from an order, by waves; and home again.
+        Campaign a = land();
+        a.timeline.clear();
+        for (int i = 0; i < 6; ++i) { const int u = add(a, 2, 60 + i, 20, 0); a.units[size_t(u)].experience = int16_t(i < 2 ? 600 : 400), a.units[size_t(u)].men = 6000; }
+        a.waves = {{2, 4, 8, 2, "standing"}, {2, 20, 30, 4, "reserve"}};
+        Campaign old = a;                                       // an army that stood ready before the war began stays under arms
+        for (auto& u : old.units) u.ready = -100, u.men = u.start;
+        old.assignWaves(2, true), old.begin();
+        for (int i = 0; i < 24 * 30; ++i) old.step();
+        check(std::all_of(old.units.begin(), old.units.end(), [](const Unit& u) { return u.state == State::Ready; }), "who is mobilised when it begins stays so", 1);
+        a.assignWaves(2, false), a.begin();
+        auto ready = [&] { int n = 0; for (auto& u : a.units) n += u.state == State::Ready && u.men == u.start; return n; };
+        for (int i = 0; i < 24 * 40; ++i) a.step();
+        check(!ready() && a.called(2) == -1, "nobody mobilises because a day has come", ready());
+        a.callUp(2, 0);
+        for (int i = 0; i < 24 * 5; ++i) a.step();
+        check(ready() == 2 && a.called(2) == 0, "the first wave stands days after the order: divisions", ready());
+        a.callUp(2, 1);
+        for (int i = 0; i < 24 * 12; ++i) a.step();
+        const int some = ready();
+        for (int i = 0; i < 24 * 5; ++i) a.step();
+        check(some > 2 && some < 6 && ready() == 6, "the second follows, one after another", some);
+        a.order(3, Mission::Hold, 20 * 90 + 50);
+        for (int i = 0; i < 24 * 8; ++i) a.step();
+        const bool away = a.units[3].cell == 20 * 90 + 50;
+        a.standDown(2);
+        for (int i = 0; i < 24 * 30; ++i) a.step();
+        check(away && !ready() && a.units[3].cell == a.units[3].camp && a.units[3].men == 6000 && a.called(2) == -1, "and all go home to their barracks and their men to their farms", a.units[3].men);
+    }
     {   // A sector handed to the company battle and back.
         Campaign a = war();
         for (int i = 0; i < 30; ++i) a.step();

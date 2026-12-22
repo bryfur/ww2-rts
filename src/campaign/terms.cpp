@@ -1,6 +1,6 @@
 // What governments agree on, carried out: land that changes its owner by treaty, armies that go home, are disbanded or join
 // another's, peace between two countries, and troops that may cross a country which does not resist. Who agrees to what, and why,
-// is decided elsewhere (src/states); nothing here happens by itself.
+// is decided elsewhere (src/states); nothing here happens by itself. And the call-up: men come so many days after the order.
 #include "campaign.hpp"
 #include <algorithm>
 
@@ -97,5 +97,63 @@ void Campaign::handOver() {
     handovers = std::move(later);
     std::erase_if(guests, [&](const Guest& q) { if (hour < q.until) return false; allow(q.a, q.b, false), allow(q.b, q.a, false); return true; });
     if (moved) edge_.clear(), rebuild();
+}
+
+// ---- Mobilisation ----------------------------------------------------------------------------------------------
+void Campaign::assignWaves(uint8_t nation, bool mobilised) {
+    std::vector<const Wave*> mine;
+    for (auto& w : waves) if (w.nation == nation) mine.push_back(&w);
+    if (mine.empty()) return;
+    std::vector<int> order;
+    for (size_t i = 0; i < units.size(); ++i) if (units[i].nation == nation && !units[i].gone_()) order.push_back(int(i));
+    std::stable_sort(order.begin(), order.end(), [&](int a, int b) { return units[size_t(a)].experience > units[size_t(b)].experience; });
+    size_t wave = 0;
+    int in = 0;                                                 // half divisions
+    for (int i : order) {
+        Unit& u = units[size_t(i)];
+        while (wave + 1 < mine.size() && in >= 2 * mine[wave]->divisions) ++wave, in = 0;
+        u.wave = int8_t(wave), u.camp = u.cell, in += u.start >= 9000 ? 2 : 1;
+        if (!u.peace) u.peace = u.men;
+        if (!mobilised) u.ready = kNever, u.state = State::Mobilising, u.home = true;
+    }
+}
+
+int Campaign::called(uint8_t nation) const {
+    int most = -1;
+    for (auto& u : units) if (u.nation == nation && !u.gone_() && u.ready < kNever && !u.dismissed) most = std::max<int>(most, u.wave);
+    return most;
+}
+
+void Campaign::callUp(uint8_t nation, int upTo) {
+    std::vector<const Wave*> mine;
+    for (auto& w : waves) if (w.nation == nation) mine.push_back(&w);
+    for (int k = 0; k <= upTo && k < int(mine.size()); ++k) {
+        std::vector<int> who;
+        for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; u.nation == nation && !u.gone_() && u.wave == k && u.ready >= kNever) who.push_back(int(i));
+        for (Unit& u : units) if (u.nation == nation && u.wave == k) u.dismissed = 0;     // called back on the way home
+        // One after another between the first day and the last: trains and weapons do not reach all of them at once.
+        for (size_t j = 0; j < who.size(); ++j) units[size_t(who[j])].ready = hour + 12 * (mine[size_t(k)]->first + (mine[size_t(k)]->last - mine[size_t(k)]->first) * int(j) / std::max(1, int(who.size()) - 1));
+    }
+}
+
+void Campaign::standDown(uint8_t nation) {
+    for (Unit& u : units) if (u.nation == nation && !u.gone_() && u.wave >= 0 && u.state != State::Away) {
+        if (u.state == State::Mobilising) { u.ready = kNever, u.home = true, u.men = std::min(u.men, u.peace); continue; }
+        // It marches back to its garrison town; on the way its reservists go home.
+        u.dismissed = hour + 24 * 14;
+        if (u.inField() && u.camp >= 0 && u.cell != u.camp && !entrain(int(&u - units.data()), u.camp)) u.mission = Mission::Withdraw, u.target = u.camp, u.assault = -1, u.path.clear(), u.nextTarget = -1;
+    }
+}
+
+void Campaign::barracks() {
+    for (Unit& u : units) if (u.dismissed && !u.gone_() && u.state != State::Away && hour >= u.dismissed) {
+        if (war(u.nation)) { u.dismissed = 0; continue; }           // no peace after all
+        if (u.train != Rail::None) continue;
+        if (u.camp >= 0 && u.cell != u.camp && u.inField() && hour < u.dismissed + 24 * 30) {        // from the station, or if there was no train, on foot
+            if (u.target != u.camp) u.mission = Mission::Withdraw, u.target = u.camp, u.path.clear();
+            continue;
+        }
+        u.dismissed = 0, u.ready = kNever, u.state = State::Mobilising, u.home = true, u.men = std::min(u.men, u.peace), u.dug = 0, u.mission = Mission::Stand, u.path.clear();
+    }
 }
 }  // namespace campaign

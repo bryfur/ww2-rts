@@ -141,6 +141,7 @@ void Campaign::put(int i, int cell) {
 void Campaign::step() {
     rebuild();
     if (!handovers.empty() || !guests.empty()) handOver();
+    if (hour % 24 == 6) barracks();
     history();
     if (hour % 12 == 6) garrisons();
     arrivals();

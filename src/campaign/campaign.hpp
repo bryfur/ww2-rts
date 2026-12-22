@@ -125,7 +125,10 @@ struct Unit {                                                   // a division, o
     int32_t gone = 0;                                           // metres towards it
     int32_t target = -1;                                        // where it has been told to go or stand
     int32_t assault = -1;                                       // the square it attacks
-    int32_t ready = 0;                                          // hour it can fight
+    int32_t ready = 0;                                          // hour it can fight; Campaign::kNever until it is called up
+    int8_t wave = -1;                                           // of Campaign::waves, counted within its country; -1: always under arms
+    int32_t dismissed = 0;                                      // hour at which it is one of peace again; 0: nobody has sent it home
+    int32_t camp = -1, peace = 0;                               // its garrison town, and the men it has there in peace
     int32_t detached = 0;                                       // on a task of its own until this hour: its staff leaves it alone
     int32_t men = 0, start = 0;
     int16_t tanks = 0, broken = 0, guns = 0;
@@ -333,6 +336,8 @@ struct Terms {
     int days = 0;                                               // the last of them so many days from now; 0: all at once
     enum Army : uint8_t { Keeps, Disbanded, Joins } army = Keeps;       // the troops standing there, and all of them when the country is no more: go home, are sent home, or serve the other
 };
+// Mobilisation: a country's army comes in waves, each so many days after the order (data/oob/mobilise.tsv). No date brings anybody.
+struct Wave { uint8_t nation = 0; int16_t first = 0, last = 0, divisions = 0; std::string name; };       // half days until its first and its last division can march
 struct Handover { int32_t hour = 0; uint8_t area = 0, from = 0, to = 0; Terms::Army army = Terms::Keeps; };      // still to come
 struct Guest { int32_t until = 0; uint8_t a = 0, b = 0; };      // each may cross the other's land for the time of a handover
 
@@ -403,6 +408,13 @@ public:
     std::vector<Handover> handovers;
     std::vector<Guest> guests;
     uint8_t country(const City& q) const { return law[size_t(q.cell)]; }
+    // The order to mobilise, up to and with this wave of its country (0: the first); whoever is called already stays so. The days run from now.
+    void callUp(uint8_t nation, int upTo);
+    void standDown(uint8_t nation);                             // everybody home again in two weeks, with the men he has in peace
+    int called(uint8_t nation) const;                           // the highest wave under orders or under arms, -1: none
+    std::vector<Wave> waves;                                    // of all countries, each one's in order; never changes
+    void assignWaves(uint8_t nation, bool mobilised);           // for whoever makes a start: the best trained divisions are in the first waves
+    static constexpr int32_t kNever = 1 << 30;
     bool lendTo(int troop, int unit);                           // corps troops to a division; -1: back to the staff
     const Aid& aid(int unit) const { static const Aid none; return size_t(unit) < aid_.size() ? aid_[size_t(unit)] : none; }
     // A corps, an army or an army group. An army group passes its directive on to its armies.
@@ -456,6 +468,7 @@ private:
     void history();
     void rights();
     void handOver();
+    void barracks();
     void goHome(Unit& u);
     void happen(size_t turn);
     void rest();

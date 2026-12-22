@@ -234,6 +234,10 @@ def cull(b):
         if n.length < .5: dead.append(f); continue
         vs = [v.co for v in f.verts]; c = f.calc_center_median()
         pts = [c] + [c.lerp(v, .88) for v in vs] + [c.lerp((vs[i] + vs[i - 1]) / 2, .85) for i in range(len(vs))] + [c.lerp(v, .45) for v in vs]
+        if f.calc_area() > .04:                                  # a large one may show only at an edge
+            for i in range(len(vs)):
+                a, b_ = vs[i - 1], vs[i]; k = max(1, min(24, int((b_ - a).length / .07)))
+                pts += [c.lerp(a.lerp(b_, (j + .5) / k), q) for j in range(k) for q in (.985, .93, .7)]
         if not any(d.dot(n) > .03 and t.ray_cast(p + n * .0008, d)[0] is None for p in pts for d in dirs): dead.append(f)
     bmesh.ops.delete(b, geom=dead, context='FACES')
 

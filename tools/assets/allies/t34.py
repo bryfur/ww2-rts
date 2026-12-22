@@ -140,7 +140,7 @@ def turret(M):
 
 
 def make(kind='T34'):
-    kind, _, rich = kind.partition('.'); M = Model(kind + _ + rich, mats.common({'paint': mats.paint(GREEN, wear=.4, dust=.5, mud_top=.9)}))
+    kind, _, rich = kind.partition('.'); M = Model(kind + _ + rich, mats.common({'paint': mats.field(GREEN, wear=.45, mud_top=.95, seed=11.0)}))
     hull(M)
     path = belt([(-2.62, .63, .30), (2.55, .69, .26)] + [(x, .465, .415) for x in WHEELS], sag=0)
     # the upper run lies on the wheels

@@ -2,6 +2,7 @@
 (F: 5.38 by 2.91; historyofwar.org); and as in 1939 Ausf. E and Ausf. D (Sd.Kfz. 141), and the large command tank on the Ausf. D (Sd.Kfz. 267/268) with its frame aerial; Poland, September 1939."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
+import crosses
 from parts import *
 up = (1, 0, 0)
 
@@ -78,7 +79,7 @@ def build(v, k, command=False):
     with h.at(frame((t - .012, 0, .62), (-1, 0, 0))):
         for x in (-.55, .55):
             with h.at(T(x, 0, 0)): tow_shackle(h)
-    with h.at(frame((t - .002, .62, 1.12), (-1, 0, .1))): h.cross(.20)
+    with h.at(frame((t - .002, .62, 1.12), (-1, 0, .1))): h.cross(.20, of=1940)
     # Fenders
     y1 = (1.10 + k['half']) / 2
     with h.at(frame((.55, y1, F), (0, 0, 1), (0, 1, 0))): shovel(h); clamps(h, (-.3, .1))
@@ -147,10 +148,11 @@ def turret(v, command):
     with on(t, (TX + .90, -.52, z(.20)), (TX + .90, .52, z(.20)), (TX + .62, -.46, z(.46)), (.5, .5)): t.rect(.86, .34, w=.02)
     with on(t, (TX + .62, -.46, z(.46)), (TX + .62, .46, z(.46)), (TX + .15, -.58, z(.53)), (.5, .5)):
         t.lathe([(0, .09), (.022, .085), (.022, 0)], v.seg(9), (.26, .08, 0), lod=0); t.lathe([(0, .055), (.015, .05), (.015, 0)], 10, (-.28, .10, 0), lod=-1); t.row((-.40, -.18), (.40, -.18), 8, r=.009)
+    with on(t, (TX - .82, .42, z(0)), (TX - .90, 0, z(0)), (TX - .66, .34, z(.56)), (.5, .24)): t.cross(.24, z=.016, of=1939)
     n = outward((TX + .60, .60, z(0)), (TX + .10, .86, z(0)), (TX + .62, .46, z(.46)))
     for a, s in (('d', 1), ('e', -1)): v.place(f'number_{a}_18_0', (TX + .345, s * .688, z(.115)), (n.x, s * n.y, n.z), 'turret')            # on the turret: some regiments only (memory)
     v.place('hatch_commander', (TX - .46, 0, z(.905)), (1, 0, 0), 'turret')
 
 
-KINDS = {'Pz3G': (lambda v: build(v.of('G'), E_), 'german1940', (5, 1, 3)), 'Pz3H': (lambda v: build(v.of('H'), E_), 'german1940', (2, 8, 3)), 'Pz3J': (lambda v: build(v.of('J'), E_), 'german1940', (7, 7, 1)), 'Pz3F': (lambda v: build(v.of('F'), E_), 'german1940', (1, 4, 6)),
+KINDS = {'Pz3G': (lambda v: build(v.of('G'), E_), 'german1940', (5, 1, 3)), 'Pz3H': (lambda v: build(v.of('H'), E_), 'german1940', (2, 8, 3)), 'Pz3J': (lambda v: build(v.of('J'), E_), 'german1940', (7, 7, 1)), 'Pz3F': (lambda v: build(v.of('F'), E_), 'german1939', (1, 4, 6)),
     'Pz3': (lambda v: build(v, E_), 'german1939', (6.1, 7.7, .3)), 'Pz3.1': (lambda v: build(v, D_), 'german1939', (2.4, 9.5, .1)), 'PzCommand.1': (lambda v: build(v, D_, True), 'german1939', (8.3, 1.9, .6))}

@@ -1,10 +1,10 @@
 """What the Soviet vehicles of the thirties share: the 45 mm gun, the cylindrical turret of 1933 and the conical one of 1937, the horseshoe aerial."""
 from kit import *; from fit import *; import mats
 
-GREEN = (.375, .405, .255)          # 4BO, a little lighter than fresh paint so that it stands out from the ground
+GREEN = (.325, .355, .215)          # 4BO, a little lighter than fresh paint; mats.field() bleaches and dirties it
 
 
-def paint(**k): return mats.paint(GREEN, **{**dict(wear=.4, dust=.5), **k})
+def paint(**k): return mats.field(GREEN, **{**dict(wear=.45, dust=.95), **k})
 
 
 def gun45(M, tx, cy, tz, r=.306, parent='turret', y0=-.17, y1=.20, n='', bulge=True):

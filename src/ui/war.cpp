@@ -157,7 +157,12 @@ void Ui::hear(app::Game& g, const Event& e) {
     case Event::Demand: n.mark = 2, kind = WarDeclared; break;
     default: break;
     }
+    if (t.find("Historical date of the attack") != std::string::npos) {       // a note of whoever made the table
+        if (!e.other) return;
+        t = whose + " attacks " + the(c.nations[e.other].name);
+    }
     n.text = t;
+    if (g.front && t.find(": the record is on the page") != std::string::npos) return;       // it comes as a paper, record.cpp
     if (e.what == Event::Arrives && t.find(" flies supplies to ") != std::string::npos) return;       // every morning, by every group: that is the air force's paper, not the diary
     news_.push_back(n);
     if (n.mark == 2 && n.weight > 1 && aloft_) sound::play(sound::Cue::Telephone);
@@ -172,7 +177,7 @@ void Ui::warHappens(app::Game& g, WarHappening k, const std::string& text, Spot 
     else if (hold == 1 && g.pace.hold(60)) {}                   // a minute a second for a moment, and on
     else if (k != MorningReport && k != StaffAsks) return;
     call(g, text, k == StaffAsks && asking_ >= 0 ? "It goes on with its own plan until you answer." : "", at, k == MorningReport ? MorningPaper : k == StaffAsks ? StaffPaper : Nothing);
-    sound::play(sound::Cue::Telephone);
+    sound::play(sound::Cue::Telegram);
     g.report((hold ? "war held: " : "slip: ") + text);
 }
 

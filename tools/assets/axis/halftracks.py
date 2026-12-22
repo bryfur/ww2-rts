@@ -1,6 +1,7 @@
 """German half-tracks of 1939: tractors Sd.Kfz. 10 (1 t), 11 (3 t), 7 (8 t), and the armoured personnel carrier Sd.Kfz. 251/1 Ausf. A."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
+import crosses
 from parts import *
 from cars import *
 up = (1, 0, 0)
@@ -237,11 +238,11 @@ def room(p, rim, floor_z):
     """An open well under a rim given in the frame in force (z up): walls going down to the height floor_z above the ground, and a floor."""
     top = p.m.translation.z; d = floor_z - top; n = len(rim)
     v = [(x, y, 0) for x, y in rim] + [(x * .97, y, d) for x, y in rim]
-    p.add(v, [(i, (i + 1) % n, n + (i + 1) % n, n + i)[::-1] for i in range(n)] + [tuple(range(n, 2 * n))], ['paint'] * n + ['boards'], lod=0)
+    p.add(v, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)] + [tuple(range(n, 2 * n))], ['paint'] * n + ['boards'], lod=0)        # facing inwards
     p.line(rim, .03, 'paint', z=.006)
 
 
 KINDS = {'HalfTrack': (lambda v: tractor(v, KZ11), 'german1939', (3.2, 5.5, .4)), 'SdKfz10': (lambda v: tractor(v, KZ10), 'german1939', (7.4, 2.8, .1)), 'SdKfz7': (lambda v: tractor(v, KZ7), 'german1939', (1.1, 9.3, .7)),
-    'SdKfz251_10': (lambda v: spw(v.of('A'), '10'), 'german1940', (3.3, 6.1, .8)), 'SdKfz251_3': (lambda v: spw(v.of('A'), '3'), 'german1940', (8.1, 3.4, .6)), 'SdKfz251_1940': (lambda v: spw(v.of('A')), 'german1940', (2.7, 9.9, .3)),
+    'SdKfz251_10': (lambda v: spw(v.of('A'), '10'), 'german1939', (3.3, 6.1, .8)), 'SdKfz251_3': (lambda v: spw(v.of('A'), '3'), 'german1939', (8.1, 3.4, .6)), 'SdKfz251_1940': (lambda v: spw(v.of('A')), 'german1939', (2.7, 9.9, .3)),
     'SdKfz250': (lambda v: light(v.of('A')), 'german1940', (4.2, 7.3, .5)), 'SdKfz250.1': (lambda v: light(v.of('A'), '3'), 'german1940', (6.6, 1.2, .9)), 'SdKfz250.2': (lambda v: light(v.of('A'), '10'), 'german1940', (9.2, 8.3, .1)),
     'SdKfz251': (spw, 'german1939', (5.9, 6.4, .2))}

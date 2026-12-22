@@ -1,6 +1,6 @@
 # 1936: the years before the war
 
-Status, 22 December 2026: a design. Built so far: step 0, one calendar (section 4.1); data for 1936 in the oob area; a first start day in nation's economy. It adds a second start,
+Status, 22 December 2026: a design. Built so far: step 0, one calendar (section 4.1); the governments (`src/states/`, section 5) on rough armies, not yet in the campaign; data for 1936 in the oob area; a first start day in nation's economy. It adds a second start,
 1 January 1936, beside 1 September 1939. Read [design.md](design.md), [depth.md](depth.md), [campaign.md](campaign.md) and [economy.md](economy.md) first.
 
 Marks: **[decided]** the user's word. **[S]** a source was seen for it; links are at the end. **[M]** from memory or at third hand: check before it goes into a file.
@@ -373,26 +373,48 @@ If London and Paris drop their sanctions early, Rome may still cover the Brenner
 
 **The Landespolizei:** some 28,000 armed police already stood in the zone. `units_1936-01-01.tsv` has them as three brigades. They are part of why French staffs counted so many Germans, and they are on the map before March.
 
-### 5.6 A sum on paper, and what it is worth
+### 5.6 What the library does, and what it is worth
 
-I ran these rules in a small model: 4,000 worlds, a stand-in for the player, no fixed order of events beyond the facts each act needs. **The growth of the army and the want of currency were curves I guessed, by date.** The aims were fitted to history's months. So the *months* prove
-little. The *answers of governments* use no dates.
+`src/states/` runs these rules (`out/states`, `out/test_states`). Without a map it looks at rough armies (`src/states/rough.hpp`, `data/states/rough.tsv`): Germany's growth is set after what nation's economy of 1936 gives, the others' is ours times the pace the
+governments vote. The Chancellery decides for Germany. 2,000 worlds (seeds 20001 on; the aims were fitted on others):
 
 | Event | Happens in | 10 % | Middle | 90 % | History |
 |---|---|---|---|---|---|
-| Rhineland entered | 100 % | Jan 36 | 4 Mar 36 | Mar 36 | 7 Mar 36 |
-| France mobilises over it | 3 % | | | | no |
-| Austria | 98 % | Nov 37 | 9 Feb 38 | Sep 38 | 12 Mar 38 |
-| Settlement over the Czech border land | 72 % | Jun 38 | Aug 38 | Jul 39 | 30 Sep 38 |
-| Prague taken | 67 % | Sep 38 | Jan 39 | Jun 39 | 15 Mar 39 |
-| Pact with Moscow | 42 % (64 % of worlds where Moscow chose) | Dec 38 | Mar 39 | Mar 40 | 23 Aug 39 |
-| War with France, or France and Britain | 88 % | Aug 38 | May 39 | Jul 40 | 3 Sep 39 |
+| Rhineland entered | 100 % | Feb 36 | Mar 36 | Mar 36 | 7 Mar 36 |
+| France mobilises over it | 4 % | | | | no |
+| Austria | 99 % | Aug 37 | Feb 38 | Aug 38 | 12 Mar 38 |
+| Settlement over the Czech border land | 82 % | May 38 | Aug 38 | Jun 39 | 30 Sep 38 |
+| War with Czechoslovakia | 16 % | Jul 38 | May 39 | May 40 | no |
+| Prague taken | 79 % | Sep 38 | Dec 38 | Oct 39 | 15 Mar 39 |
+| Guarantee to Poland | 78 % | Oct 38 | Jan 39 | Dec 39 | 31 Mar 39 |
+| Pact with Moscow | 49 % (62 % of worlds where Moscow chose) | Mar 39 | Jul 39 | Jul 40 | 23 Aug 39 |
+| War with France or Britain | 96 % | Mar 39 | Sep 39 | May 41 | 3 Sep 39 |
 
-That war began over Poland in 70 %, over Czechoslovakia in 18 %. Before 1939: 12 %. Czechoslovakia fought alone in another 7 %, a war with Poland alone came in 2 %, and none of these great wars by the end of 1941 in 10 %.
+That war begins over Poland in 75 %, over Czechoslovakia in 14 %, over Memel in 5 %. Before 1939: 8 %. Between April 1939 and May 1940: 66 %, August to October 1939: 28 %. None by the end of 1941: 4.5 %.
 
-- **Without the leaning** the aims, once fitted again, give much the same picture (war over Poland 77 %, over Czechoslovakia 20 %). The rules carry the order, not the date.
-- **If the stand-in never breaks the settlement** but still claims Danzig, both Western powers fight in 66 % and Poland stands alone in 11 %. Keeping his word helps, and claiming Poland still mostly means the great war.
-- **Weak:** war comes too early. Only 12 % begins between August and October 1939. The first tenth of the Rhineland marches come before the vote in Paris, so that vote must weigh more. All aims are fitted again when the simulated army and purse replace my curves.
+From 1 September 1939 the same rules, with the same aims, give in the middle: the two declarations of war on the 3rd, the Soviet entry on 21 September, demands on the Baltic states in October, the attack on Finland on 1 December (in 91 %), the attack in the west in late April 1940,
+Italy at the end of May. In rough.hpp's wars, that is: how fast Poland and France are beaten is guessed there.
+
+**What this proves, and what not**
+
+- *The months prove little.* Eight aims were fitted to them. The order Rhineland, Austria, Czech lands, Poland is partly built in: each act names what must have come before.
+- *The answers of governments are the finding.* They use no date, and the sums of section 5.1 come out of the data within twelve points, most within five.
+- *No hidden script.* With the leaning at 0 and the aims untouched every event keeps its likeliest outcome (test): Austria 97 %, the border land settled in 63 % and fought for in 34 %, war over Poland in 52 %, over something else in 26 %, none in 21 %. Everything comes about a year later.
+- *The leaning dies.* Settlement kept and no new claim: no British guarantee in 161 of 161 worlds.
+- *Weak.* The pact comes too seldom, since Moscow often has not made up its mind when the war begins. Norway is attacked in a quarter of the worlds only, Yugoslavia hardly ever: rough.hpp ends the Greek war in weeks. The pogrom of November 1938 and all of the record stay outside, as decided.
+
+**What building changed in 5.1 and 5.2**
+
+- The will is two numbers: for its own land and for another's (Poland 40 and 10). One number made Poland march for the Rhineland.
+- Company counts only for whom the case concerns: a word, or a stake of 20. The ally counts as standing at 55, and against force only if he would fight; below 42 he "does not move". Before anybody has moved everybody takes the others to be sitting still. Without that Paris and London talked
+  each other into war over nothing.
+- Where the target does not resist, the others see a march, not an attack (deed 10), and nobody has asked for help (company −15). So Austria and Prague pass and Poland does not.
+- An alliance that was not kept is none: after a settlement at a country's cost the old promise to it is worth nothing for good, and its will falls (Czechoslovakia by 45).
+- A pact binds the one who signed: Moscow's after August 1939 takes 45 points off any quarrel with Berlin over others.
+- Governments do no more than answers what they see: the border manned against a demand, reservists against reservists, everybody when a day is set.
+- The claimant heeds six tenths of his diplomats' warnings, and each warning that did not come true makes the next count a fifth less. A demand is judged by what a demand would bring, not by what an attack would. Impatience grows by six points a year without a gain.
+- The day a great claim sets is one on which an army can march: May to September.
+- What it wants before it goes: the defender and a third, and half of all others it concerns for the other borders. That is what makes 1936 too early for Austria, without a date.
 
 ## 6. What is needed as data
 
@@ -463,7 +485,18 @@ of divisions hold raw concrete in the west. *1940 or later:* everybody better ar
 - *The bridge.* History's choices from 1936 must arrive near the sourced days: 1 October 1938 (46 active divisions, 2,608 tanks, 3,194 combat aircraft [S]) and 1 September 1939 (`units.tsv`, `start.tsv`): divisions and men within 10 %, tanks by model, stocks and floor within 25 %. Where it fails, a rule of 1936 or a weak row of
   1939 is wrong; both are worth knowing.
 - *No best road.* Scripted players, 50 runs each: refuse everything; stop at Munich and arm until 1941; strike in 1938; three autumn orders of 24 divisions; only aircraft; all currency for food, or none; Westwall from 1936; war at once on every neighbour. Each must lose something plain, and none may be best at everything.
-  **The first three run first,** from the step in which governments decide. All the drafts behind this design claim that purse and programmes close the road of patience. None has shown it by calculation.
+  **The first three run first,** from the step in which governments decide. All the drafts behind this design claim that purse and programmes close the road of patience. **They have run** (`out/states --road`, 400 worlds each), on rough armies, and the claim is only half true:
+
+  | Road | War with the West by the end of 1941 | Germany's army against France, Britain, Poland and what is left of Czechoslovakia, autumn 1938 / 1939 / 1941 |
+  |---|---|---|
+  | The Chancellery's | 96 % | 0.42 / 0.66 / |
+  | Refuse everything | none | 0.39 / 0.55 / 0.65 |
+  | Stop at Munich, arm, claim Danzig in May 1941 | 21 %, of it 13 over the Czech border land | 0.42 / 0.65 / 0.74 |
+  | Strike in 1938 | 97 %; in 55 % at once over Czechoslovakia | 0.42 in the year it strikes |
+
+  Striking early has its plain price: war with both Western powers, and often Moscow and Warsaw, in more than half the worlds, with an army not half as strong as theirs. **Patience is not punished by the others:** whoever claims nothing alarms nobody, Britain raises no army, and the ratio goes on rising, only slower. What it
+  costs shows in nation's economy instead: left in peace with yearly autumn orders its currency lies at the floor from 1936 on, steel falls from 1,955,000 t a month in September 1938 to 1,718,000 in September 1941, civilian life from 83 to 67 of 100, and 46 divisions become 68, where the two years of
+  conquest and call-up made 105. So the window does close, in the sense that nothing more is to be gained by waiting; it does not slam. To be looked at again with the campaign's armies, and not to be mended by a rule that makes the others arm against a state that keeps still.
 - *Same seed, same world,* with one and six threads, and saved and loaded at every step of a crisis.
 - *Peace is gripping.* Real minutes between two decisions with a consequence: under three. Under a third of the time with nothing decided, looked at or approaching.
 

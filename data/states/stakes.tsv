@@ -1,0 +1,146 @@
+# What each question is worth to whom (docs/prewar.md, section 5.1): its existence 50, its own border land 40, a buffer at its border 25, an ally elsewhere 20, others 5 to 15. Sizes ours.
+# word    only where nobody could resist (the Rhineland): what those who signed Locarno had bound themselves to. Elsewhere it follows from promises.tsv
+# question on:POWER: an open attack on it. Whoever has no row has no stake, and nothing is asked of it.
+question	power	size	word	reason
+rhineland	FR	25	10	A strip without soldiers before its border
+rhineland	BE	20	10	The same
+rhineland	GB	5	10	"Going into their own back garden", Lothian's word
+rhineland	IT	5	5	Signed Locarno
+rhineland	PL	10		Its ally's strength against Germany
+rhineland	CZ	15		The way by which France could help it closes
+austria	AT	50		
+austria	IT	25		A buffer at the Brenner
+austria	CZ	25		Germany on three sides of it
+austria	FR	12		
+austria	GB	5		
+austria	HU	5		
+sudetenland	CZ	40		The works of its border stand there
+sudetenland	FR	20		Its ally in the east
+sudetenland	GB	15		Not the land but the war that France would be drawn into
+sudetenland	SU	8		
+sudetenland	PL	5		
+sudetenland	IT	5		
+teschen	CZ	40		
+teschen	FR	5		
+southslovakia	CZ	40		
+southslovakia	RO	10		Little Entente
+southslovakia	YU	10		Little Entente
+prague	CZ	50		What is left of it
+prague	FR	10		It has given the works away already
+prague	GB	10		
+prague	SU	8		
+prague	PL	10		
+ruthenia	CZ	40		
+memel	LT	40		
+memel	GB	5		
+memel	PL	10		
+danzig	PL	35		The mouth of its river, and what comes after it
+danzig	FR	20		Its ally in the east
+danzig	GB	15		
+danzig	SU	10		
+danzig	IT	0		Told in August 1939 that it is not ready
+albania	AL	50		
+albania	YU	20		
+albania	GR	20		
+albania	GB	8		
+polandeast	PL	50		
+polandeast	FR	15		
+polandeast	GB	10		
+polandeast	RO	10		
+estonia	EE	40		
+latvia	LV	40		
+lithuania	LT	30		Wilno is offered with it
+karelia	FI	40		
+karelia	SE	20		
+karelia	GB	5		
+karelia	FR	5		
+baltics	EE	50		
+baltics	DE	10		Agreed in August 1939
+bessarabia	RO	40		
+bessarabia	DE	15		Its oil
+transylvania	RO	40		
+dobruja	RO	30		
+on:PL	PL	50		
+on:PL	FR	20		
+on:PL	GB	15		
+on:PL	RO	15		
+on:PL	LT	5		
+on:CZ	CZ	50		
+on:CZ	FR	20		
+on:CZ	GB	15		
+on:CZ	SU	15		
+on:AT	AT	50		
+on:AT	IT	25		
+on:AT	FR	12		
+on:FR	FR	50		
+on:FR	GB	30		
+on:FR	BE	15		
+on:FR	PL	20		
+on:FR	CZ	20		
+on:BE	BE	50		
+on:BE	FR	40		The way to Paris
+on:BE	GB	35		The coast opposite its own
+on:BE	NL	20		
+on:NL	NL	50		
+on:NL	GB	35		
+on:NL	FR	25		
+on:NL	BE	40		Germany could not stop at the Meuse. Ours
+on:LU	LU	50		
+on:LU	FR	35		It lies on the way to France. Ours
+on:LU	BE	25		
+on:CH	CH	50		
+on:CH	FR	30		Staff agreement of 1939 and 1940
+on:DK	DK	50		
+on:DK	GB	15		
+on:DK	NO	15		
+on:DK	SE	20		
+on:NO	NO	50		
+on:NO	GB	30		
+on:NO	FR	15		
+on:NO	SE	20		
+on:SE	SE	50		
+on:SE	FI	25		
+on:SE	NO	25		
+on:FI	FI	50		
+on:FI	SE	25		
+on:FI	GB	5		
+on:FI	FR	5		
+on:EE	EE	50		
+on:EE	SU	25		The sphere of the protocol of 23 August 1939
+on:LV	LV	50		
+on:LV	SU	25		
+on:LT	LT	50		
+on:LT	SU	25		
+on:LT	PL	10		
+on:RO	RO	50		
+on:RO	FR	15		
+on:RO	GB	12		
+on:RO	YU	15		Little Entente
+on:RO	TR	10		Balkan Entente
+on:RO	SU	25		
+on:HU	HU	50		
+on:YU	YU	50		
+on:YU	GB	15		
+on:YU	FR	15		
+on:YU	GR	20		
+on:YU	RO	15		
+on:YU	SU	5		
+on:GR	GR	50		
+on:GR	GB	20		
+on:GR	FR	10		
+on:GR	TR	25		
+on:GR	YU	20		
+on:BG	BG	50		
+on:TR	TR	50		
+on:TR	GB	25		
+on:TR	FR	15		
+on:TR	SU	20		
+on:SU	SU	50		
+on:SU	GB	15		
+on:SU	CZ	10		
+on:GB	GB	50		
+on:GB	FR	30		
+on:IT	IT	50		
+on:AL	AL	50		
+on:DE	DE	50		
+on:ES	ES	50		

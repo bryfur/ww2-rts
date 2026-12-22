@@ -1,0 +1,57 @@
+# Whose word is given to whom, at a start and later by acts (acts.tsv, vouch). Sizes ours: an alliance or a guarantee 20, a looser pact 5 to 12.
+# start   the starts for which the row counts, separated by commas
+# against only if this power attacks; empty: whoever it is
+# size    below 0: a pact not to act against that power, whatever it does to others
+# while   it counts as long as this holds (facts as in acts.tsv)
+start	by	to	against	size	while	source
+1936-01-01	FR	PL	DE	20		Alliance of 19 February 1921, and Locarno's treaty of guarantee, 16 October 1925
+1936-01-01,1939-09-01	PL	FR	DE	20		The same
+1936-01-01	FR	CZ	DE	20		Treaty of 25 January 1924 and that of Locarno, 16 October 1925
+1936-01-01	CZ	FR	DE	20		The same
+1936-01-01	SU	CZ	DE	12	level:FR-2	Treaty of 16 May 1935: only if France helps first
+1936-01-01	SU	FR	DE	12		Treaty of 2 May 1935
+1936-01-01	FR	SU	DE	8		The same
+1936-01-01	FR	BE	DE	12		Locarno, 16 October 1925; the staff accord of 1920 ended on 6 March 1936
+1936-01-01	BE	FR	DE	12	!neutrality	The same, until Belgium went its own way
+1936-01-01	GB	FR	DE	15		Locarno
+1936-01-01	GB	BE	DE	15		Locarno; renewed on 24 April 1937
+1936-01-01	IT	FR	DE	5	!axis	Locarno
+1936-01-01	IT	AT	DE	10	!axis	Rome Protocols of 17 March 1934, and Stresa, 14 April 1935
+1936-01-01	AT	IT		5	!axis	The same
+1936-01-01	HU	IT		5		Rome Protocols
+1936-01-01,1939-09-01	RO	YU	HU	15		Little Entente
+1936-01-01	CZ	RO	HU	15		Little Entente
+1936-01-01	RO	CZ	HU	15		Little Entente
+1936-01-01	YU	CZ	HU	15		Little Entente
+1936-01-01,1939-09-01	YU	RO	HU	15		Little Entente
+1936-01-01,1939-09-01	TR	GR	BG	15		Balkan Entente, 9 February 1934
+1936-01-01,1939-09-01	RO	GR	BG	15		Balkan Entente
+1936-01-01	FR	YU		8		Treaty of 11 November 1927
+1936-01-01,1939-09-01	FR	RO		10		Treaty of 10 June 1926
+1936-01-01,1939-09-01	PL	RO	SU	20		Alliance of 3 March 1921
+1936-01-01,1939-09-01	RO	PL	SU	15		The same. It was not called upon in 1939
+# What stood on 1 September 1939
+1939-09-01	GB	PL	DE	20		Treaty of 25 August 1939; its secret protocol: only against Germany
+1939-09-01	FR	PL	DE	20		Alliance of 1921 and the protocol of 19 May 1939
+1939-09-01	GB	FR	DE	20		Entente; staff talks of 1939
+1939-09-01	FR	GB	DE	20		The same
+1939-09-01	GB	BE		20		Guarantee of 24 April 1937
+1939-09-01	FR	BE		20		Guarantee of 24 April 1937
+1939-09-01	GB	NL		20		Cabinet, February 1939: an attack on the Netherlands is a cause of war
+1939-09-01	FR	NL		12		Through the alliance
+1939-09-01	FR	CH		12		Staff talks
+1939-09-01	GB	RO		20		Guarantee of 13 April 1939
+1939-09-01	GB	GR		20		Guarantee of 13 April 1939
+1939-09-01	FR	GR		20		Guarantee of 13 April 1939
+1939-09-01	GB	TR		20		Declaration of 12 May 1939
+1939-09-01	SU	EE	DE	10		The sphere of the secret protocol, 23 August 1939
+1939-09-01	SU	LV	DE	10		The same
+1939-09-01	SU	LT	DE	5		The same, from the protocol of 28 September
+1939-09-01	SU	FI	DE	10		The same
+# Pacts that tie the hands of the one who signed
+1936-01-01,1939-09-01	SU	DE		-45	pactberlin	Non-aggression pact of 23 August 1939
+1936-01-01,1939-09-01	IT	DE		-20	axis	October 1936; the Pact of Steel, 22 May 1939
+1936-01-01,1939-09-01	HU	DE		-20	held:southslovakia	It owes its gains to Germany
+1936-01-01,1939-09-01	YU	IT		-10	axis	Treaty of 25 March 1937
+1936-01-01,1939-09-01	RO	DE		-15	losing:FR	Nobody else is left to turn to
+1936-01-01,1939-09-01	BG	DE		-15	losing:FR	The same

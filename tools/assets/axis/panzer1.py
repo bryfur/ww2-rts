@@ -1,6 +1,7 @@
 """Panzerkampfwagen I Ausf. A and Ausf. B (Sd.Kfz. 101), as in Poland, September 1939."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
+import crosses
 from parts import *
 
 # Ausf. A: 4.02 by 2.06 by 1.72 m, clearance 0.295 m, four road wheels of 530 mm, the idler on the ground, three rollers, tracks 280 mm, pitch 91 mm;
@@ -57,7 +58,7 @@ def build(v, k, command=False, top=None, room=True):
     if room:
         with h.at(plate((.56, -.42, FENDER), (.56, .42, FENDER), (.43, -.38, ROOF), (.5, .62))):
             with h.at(T(.18, .0, 0)): visor(h, .30, .13, .035)
-            with h.at(T(-.17, .01, 0)): h.cross(.21)
+            with h.at(T(-.17, .01, 0)): h.cross(.26) if not command else None
             h.row((-.36, .13), (.36, .13), 9, r=.008)
         for s in h.mirror():
             for a, c, d in (((.56, .42), (.20, .88), (.43, .38)), ((-.50, .88), (-.93, .44), (-.42, .75))):
@@ -65,7 +66,7 @@ def build(v, k, command=False, top=None, room=True):
             if s > 0:                                                # the driver's door
                 with h.at(plate((.20, .88, FENDER), (-.50, .88, FENDER), (.12, .75, ROOF), (.50, .60))): hatch(h, .50, .28, .012, .03, 'down', handle=False)
             with h.at(plate((.20, .88, FENDER), (-.50, .88, FENDER), (.12, .75, ROOF), (.50, .60))):
-                with h.at(T(0, 0, .012)): h.cross(.25)
+                with h.at(T(0, 0, .012)): h.cross(.25, of=1940)
                 h.row((-.31, -.20), (.31, -.20), 9, r=.008); h.row((-.31, .16), (.31, .16), 7, r=.007)
         # Roof before and beside the turret: joints; the doors above the driver (left)
         with h.at(frame((-.17, 0, ROOF), (0, 0, 1), up)): h.line([(-.16, .30), (-.72, .28), (-.72, -.22), (-.30, -.24)], .008, closed=False); h.row((-.70, .2), (-.70, -.2), 5, r=.007)
@@ -107,7 +108,7 @@ def build(v, k, command=False, top=None, room=True):
         with h.at(frame((-1.10, .93, FENDER), (0, 0, 1), (0, 1, 0))): chest(h, .34, .20, .16)
         with h.at(frame((-1.62, .93, FENDER), (0, 0, 1), (0, 1, 0))): extinguisher(h)
         v.place('exhaust', (k['tail'] - .2, 0, .95), (-1, 0, .2))
-    with h.at(frame((k['tail'] - .015, .36, (z1 + .97) / 2), (-1, 0, .0))): h.cross(.19)
+    with h.at(frame((k['tail'] - .015, .36, (z1 + .97) / 2), (-1, 0, .0))): h.cross(.19, of=1940)
     # Fenders: shovel and axe on the left, jack, bar and cable on the right, the aerial in its trough
     with h.at(frame((.98 + n, .93, FENDER), (0, 0, 1), (0, 1, 0))): shovel(h); clamps(h, (-.3, .1))
     with h.at(frame((.75, -.98, FENDER), (0, 0, 1), (0, -1, 0))): bar(h, 1.1); clamps(h, (-.4, .4), .03)
@@ -135,8 +136,9 @@ def command_room(v):
     with h.at(plate((.44, -.40, ROOF), (.44, .40, ROOF), (.30, -.38, zt), (.72, .5))): visor(h, .24, .11, .03)
     for s in h.mirror():
         with h.at(plate((.44, .40, ROOF), (.12, .76, ROOF), (.30, .38, zt), (.5, .5))): visor(h, .20, .10, .03)
-        with h.at(plate((.12, .76, ROOF), (-.42, .76, ROOF), (.06, .66, zt), (.5, .5))): h.slab(.34, .22, .012, .02, lod=0); slit(h, .12); h.rect(.36, .24)
-    with h.at(plate((-.80, .62, ROOF), (-.80, -.62, ROOF), (-.72, .54, zt), (.5, .5))): h.cross(.20)
+        with h.at(plate((.12, .76, ROOF), (-.42, .76, ROOF), (.06, .66, zt), (.5, .5))): h.slab(.34, .22, .012, .02, lod=0); slit(h, .12); h.rect(.36, .24); h.cross(.28, z=.016, of=1939)
+    with h.at(plate((-.80, .62, ROOF), (-.80, -.62, ROOF), (-.72, .54, zt), (.5, .5))): h.cross(.28, of=1939)
+    with h.at(plate((.44, -.40, ROOF), (.44, .40, ROOF), (.30, -.38, zt), (.24, .5))): h.cross(.26, of=1939)
     with h.at(T(-.30, -.24, zt)):
         for a in range(0, 360, 60):
             with h.at(R('Z', a), frame((.255, 0, .06), (1, 0, 0))): h.box(-.05, .05, -.012, .012, 0, .012, 'gap', -1, 'z-')
@@ -166,9 +168,10 @@ def turret(v):
     # Slits and flaps in the sides, the lid over the man's head, two small sights
     for s in (1, -1):
         with t.at(T(0, TY, 0), Matrix.Diagonal((1, s, 1, 1))):
-            with t.at(plate((TX + .10, .58, z(0)), (TX - .26, .585, z(0)), (TX + .06, .43, z(.335)), (.45, .52))): t.slab(.26, .17, .012, .02, lod=0); t.rect(.275, .185)
+            with t.at(plate((TX + .10, .58, z(0)), (TX - .26, .585, z(0)), (TX + .06, .43, z(.335)), (.45, .52))): t.slab(.26, .17, .012, .02, lod=0); t.rect(.275, .185); t.cross(.32, z=.016, of=1939)
             with t.at(plate((TX - .26, .585, z(0)), (TX - .52, .40, z(0)), (TX - .22, .43, z(.335)), (.5, .55))): visor(t, .17, .10, .025)
             with t.at(plate((TX + .40, .44, z(0)), (TX + .10, .58, z(0)), (TX + .27, .35, z(.29)), (.55, .55))): t.lathe([(0, .035), (.03, .03), (.035, 0)], 8, lod=-1)
+    with t.at(plate((TX - .52, TY + .40, z(0)), (TX - .63, TY, z(0)), (TX - .40, TY + .28, z(.335)), (.5, .5))): t.cross(.28, of=1939)
     with t.at(frame((TX - .10, TY + .06, z(.336)), (0, 0, 1), (1, 0, 0))):
         a = [(math.cos(math.radians(q)) * .31, math.sin(math.radians(q)) * .31) for q in range(-200, 21, 20)]
         t.line(a, .010)

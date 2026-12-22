@@ -4,6 +4,7 @@
 #include "gpu.hpp"
 #include "models.hpp"
 #include "shapes.hpp"
+#include "trodden.hpp"
 #include "view.hpp"
 #include "map/weather.hpp"
 #include "physics/earth.hpp"
@@ -30,6 +31,7 @@ struct FrameData {                      // matches `frame` in shaders/common.gls
     float season;                       // the month and how far it has gone: 8.5 is the middle of August
     float mist, mistZ, mistDeep;
     float earth[physics::Earth::kLevels][4];
+    float wind[2], pad2[2];
 };
 
 class Terrain {
@@ -56,6 +58,7 @@ public:
     void own(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint8_t* cells);
     Textures land() const { return land_; }         // the set of shaders/land.glsl: the shadow map is in it
     Textures sunless() const { return sunless_; }   // for the sun's own pass, where the shadow map may not be bound: the heights, and what is dug, at binding 1
+    float landAt(double x, double y) const;         // the same without what is dug: for whoever adds dugBy() of shaders/land.glsl on the graphics card
     float groundAt(double x, double y) const;       // metres; the very surface that is drawn, of the finest tile loaded there, and what is dug in it
     // Where the finest tile loaded at a place lies in the land's textures: its layer, south-west corner on the map and side, metres.
     struct Under { uint32_t layer = 0; double x = 0, y = 0; float size = 0; };
@@ -63,6 +66,7 @@ public:
     bool settled() const { return pending_ == 0 && fading_ == 0 && bridges_.settled() && (frame.dist > 9000 || earth.done()); }     // everything wanted is in
 
     FrameData frame{};
+    render::Trodden trodden;                        // what has been driven or dug over close to the eye
     struct Stats { int tiles = 0, resident = 0, pending = 0, things = 0, uploads = 0; } stats;
     float tint = 1;
     // The hour and the weather where the camera looks; set before prepare(). As it stands: a fair afternoon.

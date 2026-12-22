@@ -58,7 +58,7 @@ bool read(const std::string& w, const std::string& v, const std::string& t, Tabl
     for (auto& r : vs.rows) {
         auto n = [&](const char* c) { return number(vs.of(r, c)); };
         const std::string name = vs.of(r, "name"), gun = vs.of(r, "gun");
-        const Vehicle q{keep(name), n("front"), n("side"), int(n("road")), int(n("cross")), int(n("crew")), find(out.weapon, vs.of(r, "weapon")), gun.empty() ? -1 : find(out.weapon, gun)};
+        const Vehicle q{keep(name), n("front"), n("side"), int(n("road")), int(n("cross")), int(n("crew")), find(out.weapon, vs.of(r, "weapon")), gun.empty() ? -1 : find(out.weapon, gun), n("tonnes")};
         if (name.empty() || out.vehicle.count(name) || q.weapon < 0 || (!gun.empty() && q.gun < 0) || q.front <= 0 || q.side <= 0) return error = "vehicles.tsv: " + name + " has no name, no plate or an unknown weapon", false;
         out.vehicle[name] = int(out.vehicles.size()), out.vehicles.push_back(q);
     }

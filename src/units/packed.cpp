@@ -128,7 +128,8 @@ void Figures::usePack(app::View& v) {
     }
     // What the hands hold besides the weapon; these pieces hang on the same skeleton, so they take the same pose.
     static const struct { const char *clip, *prop; } kHeld[] = {{"Dig", "Prop_Spade"}, {"Load", "Prop_Shell"}, {"Serve.1", "Prop_Shell"}, {"Observe", "Prop_Glasses"}, {"Throw", "Prop_Grenade"}, {"Eat.2", "Prop_Bottle"},
-        {"Eat", "Prop_Tin"}, {"PullGun", "Prop_Rope"}, {"CarryHeavy", "Prop_Tube"}, {"StretcherCarry.0", "Prop_Stretcher"}, {"CarryBundle", "Prop_Bundle"}, {"CarryChild", "Prop_Child"}, {"SitWait.1", "Prop_Child"}, {"PullCart", "Prop_Handcart"},
+        {"Eat", "Prop_Tin"}, {"PullGun", "Prop_Rope"}, {"CarryHeavy", "Prop_Tube"}, {"StretcherCarry.0", "Prop_Stretcher"}, {"MapTable", "Prop_Map"}, {"MapRead", "Prop_Map"}, {"Phone", "Prop_Phone"}, {"LayMine", "Prop_Mine"}, {"CutWire", "Prop_Cutter"},
+        {"CarryBeam.0", "Prop_Beam"}, {"Hammer", "Prop_Hammer"}, {"Paddle", "Prop_Paddle"}, {"CarryBundle", "Prop_Bundle"}, {"CarryChild", "Prop_Child"}, {"SitWait.1", "Prop_Child"}, {"PullCart", "Prop_Handcart"},
         {"PushCart", "Prop_Handcart"}, {"OldWalk", "Prop_Stick"}, {"OldStand", "Prop_Stick"}, {"Drove", "Prop_Stick"}, {"HmgSetMount", "Prop_Tripod"}, {"HmgSetGun", "Prop_Gun"}};
     table.prop.assign(p.clips.size(), -1);
     for (size_t c = 0; c < p.clips.size(); ++c) for (auto& h : kHeld) {
@@ -352,6 +353,7 @@ const std::vector<Post>& seatsOf(Model m, uint16_t look, uint32_t who) {
     }
     return it->second;
 }
+int variantOf(Model m, uint16_t look, uint32_t who) { const Known& k = kindOf(m, look); return k.many ? int(whichOf(k, who)) : 0; }
 float sizeOf(Model m, uint16_t look, uint32_t who) { const Known& k = kindOf(m, look); return k.many ? table.pack->sizes[size_t(markOf(k, who))] : 1.0f; }
 uint16_t named(const std::string& name, const std::string& nation, int day) {
     static std::map<std::string, uint16_t> own;                 // models called by their own names stand behind those of looks.tsv in the table

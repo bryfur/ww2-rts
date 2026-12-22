@@ -333,6 +333,36 @@ void Campaign::demonstrate(int index, const std::vector<int>& mine) {
     }
 }
 
+// Every division gets a square of its own, or shares one with two others: three fill it. Several corps with one objective, or
+// several armies, would otherwise all be sent to the same crossroads. Whoever is too many goes beside it, on his own side.
+void Campaign::spread(std::vector<Task>& tasks, uint8_t me) const {
+    const Ground& g = *ground;
+    std::map<int, int> full;
+    std::vector<uint8_t> mine(units.size());
+    for (auto& t : tasks) mine[size_t(t.unit)] = 1;
+    for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; !mine[i] && friends(me, u.nation) && u.inField() && war(u.nation)) ++full[u.nextTarget >= 0 ? u.nextTarget : u.target];
+    // The nearest first: they are there before the others.
+    std::stable_sort(tasks.begin(), tasks.end(), [&](const Task& a, const Task& b) { return g.apart(units[size_t(a.unit)].cell, a.target) < g.apart(units[size_t(b.unit)].cell, b.target); });
+    for (auto& t : tasks) {
+        if (t.target < 0) continue;
+        if (full[t.target] >= 3) {
+            const int from = units[size_t(t.unit)].cell;
+            int best = -1;
+            double far = 1e18;
+            for (int r = 1; r < 9 && best < 0; ++r) for (int y = -r; y <= r; ++y) for (int x = -r; x <= r; ++x) {
+                const int qx = g.x(t.target) + x, qy = g.y(t.target) + y;
+                if (std::max(std::abs(x), std::abs(y)) != r || qx < 0 || qy < 0 || qx >= g.w || qy >= g.h) continue;
+                const int c = qy * g.w + qx;
+                if (!g.land[size_t(c)] || beyond(me, c) || !(friends(me, owner[size_t(c)]) || enemies(me, owner[size_t(c)]))) continue;
+                if (auto it = full.find(c); it != full.end() && it->second >= 3) continue;
+                if (double d = g.metres(c, from); d < far) far = d, best = c;
+            }
+            if (best >= 0) t.target = best;
+        }
+        ++full[t.target];
+    }
+}
+
 void Campaign::attack(int index) {
     Hq& q = hqs[size_t(index)];
     const uint8_t me = q.nation;
@@ -376,7 +406,9 @@ void Campaign::attack(int index) {
     if (pick.plan != q.plan || (pick.objective >= 0 && q.objective >= 0 && ground->apart(pick.objective, q.objective) > 3)) q.hold = hour;
     q.plan = pick.plan, q.objective = pick.objective, q.score = pick.score;
     const int delay = hour < nation.warSince + 8 ? 0 : q.held ? (nation.planHours + 1) / 2 : nation.planHours;       // the first day was planned for months
-    for (auto& t : share(index, f, pick, given)) send(units[size_t(t.unit)], t.mission, t.target, delay);
+    std::vector<Task> tasks = share(index, f, pick, given);
+    spread(tasks, me);
+    for (auto& t : tasks) send(units[size_t(t.unit)], t.mission, t.target, delay);
     for (auto& a : pick.arrows) if (a.hq >= 0 && a.hq != index) {
         Hq& c = hqs[size_t(a.hq)];
         c.cell = landing(a.from, me), c.plan = q.plan, c.objective = a.to, c.stance = q.stance;
@@ -632,11 +664,11 @@ void Campaign::drill(int i) {
             if (u.cut) need *= 0.6f;
             if (int k = g.city[size_t(c)]; k >= 0 && (g.cities[size_t(k)].capital || g.cities[size_t(k)].garrison)) {
                 // A town with a garrison of its own is starved before it is stormed: the besieger wants twice the usual odds on the first day, and a
-                // tenth less than usual once it has been shut in for ten days or its stores are gone.
+                // tenth less than usual once it has been shut in for twelve days, as Warsaw had been when it was stormed, or its stores are gone.
                 int shut = 0;
                 bool empty = true;
                 for (int j : at(c)) if (enemies(u.nation, units[size_t(j)].nation)) shut = std::max<int>(shut, units[size_t(j)].cut), empty &= units[size_t(j)].supply < 150;
-                need *= empty ? 0.9f : 2.0f - 1.1f * std::min(1.0f, float(shut) / 240);
+                need *= empty ? 0.9f : 2.0f - 1.1f * std::min(1.0f, float(shut) / 300);
             }
             if (c == u.assault) need *= 0.7f;                   // do not break off what is going well
             if (odds < need) { if (c == ahead || ahead < 0) u.reason = Reason::TooStrong; continue; }

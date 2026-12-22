@@ -11,6 +11,7 @@ layout(set = 0, binding = 5) uniform sampler2D noises;              // 256 knots
 layout(set = 0, binding = 6) uniform sampler2DShadow shadows;
 layout(set = 0, binding = 7) uniform usampler2DArray marks;         // the nearest road: class | surface << 3 | bridge << 6; half width in 1/8 m
 layout(set = 0, binding = 8) uniform usampler2D lands;                // building style | field layout << 3 | hedges << 5; conifer share
+layout(set = 0, binding = 9) uniform sampler2D skies;                // by 256 km squares: snow (cm / 60), mud, frost (cm / 40), rain
 layout(location = 0) in vec2 vP;
 layout(location = 1) in vec3 vPos;
 layout(location = 2) in float vMorph;
@@ -56,31 +57,48 @@ vec2 slope(uint layer, vec2 p, float size) {                        // metres of
 const int STRIPS = 0, OPEN = 1, SMALL = 2, HUGE = 3;
 const int SOUTH = 3, NORTH = 4, ALPINE = 6, RUSSIAN = 7;
 
-// The first days of September: the grain is in, so stubble and fresh plough, with potatoes and beet still green.
-vec3 tilled(Field field, ivec2 w, vec2 f, float foot, int style, float n3, out float furrow) {
+vec3 sheaves(vec3 col, Field field, float foot) {                    // sheaves standing in rows on the stubble
+    vec2 g = field.at / vec2(9.0, 13.0), c = (fract(g) - 0.5) * vec2(9.0, 13.0);
+    float r = length(c), sheaf = 1.0 - smoothstep(0.75, 0.75 + max(foot, 0.1), r), dark = 1.0 - smoothstep(0.9, 1.1 + foot, length(c - vec2(0.9, 0.5)));
+    float on = step(0.25, unit(hash(ivec2(floor(g)), field.id))) * (1.0 - smoothstep(0.8, 2.0, foot));
+    return mix(mix(col, col * 0.55, dark * on), vec3(0.80, 0.69, 0.42), sheaf * on);
+}
+// What the fields look like through the year. Four kinds of field by lot: winter corn, summer corn, roots, clover or fallow. When each is sown and
+// cut is for central Europe, and ours; the south is some weeks ahead and the north behind.
+vec3 tilled(Field field, ivec2 w, vec2 f, float foot, int style, float n3, float month, out float furrow) {
     float u = unit(field.id), v = unit(field.id * 7919u), fine = 1.0 - smoothstep(0.10, 0.45, foot);
-    vec3 col; furrow = 0.0;
-    if (u < 0.44) {                                                 // stubble, some of it with the sheaves still standing in rows
-        col = mix(vec3(0.70, 0.61, 0.39), vec3(0.61, 0.54, 0.35), v);
-        furrow = 0.35 * sin(field.at.x * 6.2832 / 0.35) * (1.0 - smoothstep(0.05, 0.13, foot));
-        col *= 1.0 + 0.10 * fine * sin(field.at.x * 6.2832 / 2.4);
-        if (u < 0.16 && foot < 2.0) {
-            vec2 g = field.at / vec2(9.0, 13.0), c = (fract(g) - 0.5) * vec2(9.0, 13.0);
-            float r = length(c), sheaf = 1.0 - smoothstep(0.75, 0.75 + max(foot, 0.1), r), dark = 1.0 - smoothstep(0.9, 1.1 + foot, length(c - vec2(0.9, 0.5)));
-            float on = step(0.25, unit(hash(ivec2(floor(g)), field.id))) * (1.0 - smoothstep(0.8, 2.0, foot));
-            col = mix(mix(col, col * 0.55, dark * on), vec3(0.80, 0.69, 0.42), sheaf * on);
+    float m = month + (style == SOUTH ? 0.8 : style == NORTH ? -0.6 : 0.0) + 0.5 * (v - 0.5);
+    if (m >= 13.0) m -= 12.0;
+    float rows = 1.0 - smoothstep(0.10, 0.30, foot);
+    furrow = 0.0;
+    vec3 earth = style == RUSSIAN ? mix(vec3(0.27, 0.22, 0.18), vec3(0.34, 0.28, 0.22), v) : style == SOUTH ? mix(vec3(0.52, 0.38, 0.26), vec3(0.58, 0.45, 0.32), v) : mix(vec3(0.40, 0.32, 0.24), vec3(0.48, 0.39, 0.29), v);
+    vec3 stubble = mix(vec3(0.70, 0.61, 0.39), vec3(0.61, 0.54, 0.35), v) * (1.0 + 0.10 * fine * sin(field.at.x * 6.2832 / 2.4));
+    vec3 corn = mix(vec3(0.76, 0.63, 0.33), vec3(0.70, 0.60, 0.36), v), young = mix(vec3(0.30, 0.42, 0.16), vec3(0.36, 0.46, 0.20), v), col;
+    float plough = sin(field.at.x * 6.2832 / 0.9) * (1.0 - smoothstep(0.12, 0.35, foot));
+    earth *= 0.92 + 0.16 * n3;
+    bool winter = u < 0.44;
+    if (u < 0.64) {
+        float cut = winter ? 7.9 : 8.3, turn_ = winter ? 10.0 : 8.7;                    // harvest; plough
+        float up = winter ? 0.0 : smoothstep(4.6, 5.6, m);                              // summer corn comes up in May
+        if (m >= turn_ || (!winter && m < 4.6)) {
+            float sown = winter ? smoothstep(10.7, 11.6, m) : 0.0;
+            col = mix(earth, mix(young, earth, 0.45), sown), furrow = plough * (1.0 - sown);
+        } else if (m >= cut) {
+            col = stubble, furrow = 0.35 * sin(field.at.x * 6.2832 / 0.35) * (1.0 - smoothstep(0.05, 0.13, foot));
+            if (m < cut + 0.5 + 0.9 * unit(field.id * 53u) && foot < 2.0) col = sheaves(col, field, foot);
+        } else {
+            vec3 green = winter && m < 4.0 ? mix(young, earth, 0.45) : winter ? mix(mix(young, earth, 0.45), young, smoothstep(4.0, 4.8, m)) : mix(earth, young, up);
+            col = mix(green, corn, smoothstep(6.4, 7.4, m));
+            col *= 1.0 + 0.10 * (n3 - 0.5) + 0.05 * rows * sin(field.at.x * 6.2832 / 0.4);
         }
-    } else if (u < 0.64) {                                          // plough
-        col = style == RUSSIAN ? mix(vec3(0.27, 0.22, 0.18), vec3(0.34, 0.28, 0.22), v) : style == SOUTH ? mix(vec3(0.52, 0.38, 0.26), vec3(0.58, 0.45, 0.32), v) : mix(vec3(0.40, 0.32, 0.24), vec3(0.48, 0.39, 0.29), v);
-        furrow = sin(field.at.x * 6.2832 / 0.9) * (1.0 - smoothstep(0.12, 0.35, foot));
-        col *= 0.92 + 0.16 * n3;
-    } else if (u < 0.86) {                                          // roots, in rows
-        col = mix(vec3(0.31, 0.38, 0.18), vec3(0.37, 0.42, 0.20), v);
-        float row = sin(field.at.x * 6.2832 / 0.75) * (1.0 - smoothstep(0.10, 0.30, foot));
+    } else if (u < 0.86) {                                          // potatoes and beet, in rows
+        float grown = smoothstep(5.8, 6.9, m) * (1.0 - smoothstep(9.9, 10.5, m));
+        vec3 leaf = mix(vec3(0.31, 0.38, 0.18), vec3(0.37, 0.42, 0.20), v);
+        float row = sin(field.at.x * 6.2832 / 0.75) * rows;
         furrow = 0.8 * row;
-        col = mix(col, vec3(0.42, 0.34, 0.24), 0.45 * (0.5 - 0.5 * row) * (1.0 - smoothstep(0.10, 0.30, foot)));
-        if (style == SOUTH) col = mix(col, vec3(0.50, 0.46, 0.28), 0.6);
-    } else col = mix(vec3(0.44, 0.47, 0.25), vec3(0.51, 0.51, 0.29), v);    // clover and fallow
+        col = mix(earth, mix(leaf, vec3(0.42, 0.34, 0.24), 0.45 * (0.5 - 0.5 * row) * rows), grown);
+        if (style == SOUTH) col = mix(col, vec3(0.50, 0.46, 0.28), 0.6 * grown);
+    } else col = mix(mix(vec3(0.44, 0.47, 0.25), vec3(0.51, 0.51, 0.29), v), vec3(0.45, 0.42, 0.28), 1.0 - smoothstep(3.5, 5.0, m) + smoothstep(10.8, 12.0, m));
     return srgb(col);
 }
 
@@ -139,6 +157,9 @@ void main() {
     Field field = Field(0u, 99.0, vec2(0));
     if (close > 0.0 && a.z + b.x > 0.01) field = fieldAt(w, f, fieldKind);
     vec3 green = style == SOUTH ? mix(vec3(0.52, 0.48, 0.29), vec3(0.60, 0.53, 0.35), n1) : style == RUSSIAN ? mix(vec3(0.43, 0.44, 0.24), vec3(0.53, 0.50, 0.30), n1) : mix(vec3(0.38, 0.43, 0.21), vec3(0.47, 0.47, 0.26), n1);
+    float dead = 1.0 - smoothstep(3.6, 5.0, frame.season) + smoothstep(10.5, 12.0, frame.season);         // winter grass
+    green = mix(green, style == SOUTH ? vec3(0.42, 0.45, 0.24) : vec3(0.45, 0.42, 0.28), clamp(dead, 0.0, 1.0) * 0.75);
+    if (style != SOUTH) green = mix(green, vec3(0.36, 0.47, 0.17), smoothstep(4.3, 5.2, frame.season) * (1.0 - smoothstep(6.0, 7.3, frame.season)) * 0.6);
     if (fieldKind == SMALL && close > 0.0) green *= mix(1.0, 0.88 + 0.26 * unit(field.id * 31u), close);         // each meadow grazed or mown in its own time
     green = mix(green, vec3(0.47, 0.44, 0.27), smoothstep(0.55, 0.85, n2 * 0.6 + n3 * 0.4) * 0.5 * (1.0 - smoothstep(1.0, 6.0, foot)));      // dry patches
     float blades = foot < 0.35 ? noise(w, f, 1, 33u, foot) : 0.5;
@@ -151,18 +172,21 @@ void main() {
     // Woods. From afar the crowns; close up the floor under them.
     float stand = noise(w, f, 700, 9u, foot);
     vec3 leafy = mix(vec3(0.22, 0.29, 0.13), vec3(0.28, 0.33, 0.15), n1), needle = mix(vec3(0.15, 0.22, 0.13), vec3(0.20, 0.27, 0.15), n1);
+    leafy = mix(leafy, mix(vec3(0.42, 0.33, 0.12), vec3(0.36, 0.22, 0.11), n2), turned(frame.season) * 0.75);
+    leafy = mix(vec3(0.24, 0.215, 0.185), leafy, leaves(frame.season));
     vec3 wood = srgb(mix(leafy, needle, smoothstep(0.95, 0.05, stand * 0.8 + 0.6 - needles)));
     float crowns = noise(w, f, 10, 6u, foot) * 0.5 + noise(w, f, 6, 8u, foot) * 0.5;
     wood *= 0.80 + 0.35 * n2;
     wood *= mix(1.0, 0.30 + 1.45 * smoothstep(0.28, 0.72, crowns), smoothstep(0.8, 1.5, foot));
     vec3 floor_ = srgb(mix(vec3(0.26, 0.24, 0.15), vec3(0.24, 0.28, 0.14), n2)) * (0.7 + 0.6 * n3);
     wood = mix(floor_, wood, smoothstep(0.6, 1.5, foot));
-    vec3 crop = srgb(style == SOUTH ? mix(vec3(0.58, 0.50, 0.33), vec3(0.62, 0.53, 0.36), n0) : mix(vec3(0.52, 0.49, 0.30), vec3(0.57, 0.50, 0.32), n0)) * (0.9 + 0.2 * n1);
+    float gold = smoothstep(6.4, 7.4, frame.season) * (1.0 - smoothstep(10.0, 11.0, frame.season)), sprout = smoothstep(3.8, 5.0, frame.season) * (1.0 - gold);
+    vec3 crop = srgb(mix(mix(vec3(0.44, 0.38, 0.27), vec3(0.42, 0.45, 0.22), max(sprout, 0.25)), style == SOUTH ? mix(vec3(0.58, 0.50, 0.33), vec3(0.62, 0.53, 0.36), n0) : mix(vec3(0.52, 0.49, 0.30), vec3(0.57, 0.50, 0.32), n0), gold)) * (0.9 + 0.2 * n1);
     float furrow = 0.0;
     if (close > 0.0 && a.z + b.x > 0.01) {
         float baulk = (1.0 - smoothstep(0.6, 0.6 + max(foot, 0.5), field.edge)) * clamp(2.5 / max(foot, 0.01), 0.0, 1.0);
         vec3 strip = divide == 2 ? srgb(vec3(0.47, 0.45, 0.38)) : srgb(vec3(0.36, 0.39, 0.20));
-        if (a.z > 0.01) crop = mix(crop, mix(tilled(field, w, f, foot, style, n3, furrow) * (0.9 + 0.2 * mix(n2, n3, 0.5)), strip, baulk * 0.7), close);
+        if (a.z > 0.01) crop = mix(crop, mix(tilled(field, w, f, foot, style, n3, frame.season, furrow) * (0.9 + 0.2 * mix(n2, n3, 0.5)), strip, baulk * 0.7), close);
         // Hedges and walls beyond the reach of the drawn ones.
         if (divide > 0) {
             float line_ = (1.0 - smoothstep(1.2, 1.8 + foot * 0.7, field.edge)) * smoothstep(0.6, 1.4, foot) * (1.0 - smoothstep(8.0, 20.0, foot)) * smoothstep(0.20, 0.30, noise(w, f, 170, 34u, foot));
@@ -195,6 +219,18 @@ void main() {
         ground = mix(ground, srgb(mix(vec3(0.36, 0.33, 0.22), vec3(0.31, 0.37, 0.17), step(0.45, n2))), bank * 0.7 * (1.0 - smoothstep(1.5, 5.0, foot)));
     }
 
+    // What the weather has done. Snow lies thinner on the plough's ridges, under trees and on steep slopes, and thicker up the hills.
+    vec4 sky = texture(skies, (vec2(w - MAP_ORIGIN) + f) / 8192000.0);
+    float hill = clamp((high_ - 400.0) / 900.0, 0.0, 2.5);
+    float depth_ = sky.r * 60.0 * (1.0 + hill) - 6.0 * steep - 2.0 * (n2 - 0.4) - 1.5 * (n3 - 0.5);
+    float white = smoothstep(0.0, 5.0, depth_) * step(0.004, sky.r);
+    white *= 1.0 - 0.55 * a.y * smoothstep(0.7, 2.0, foot);                          // from above, dark crowns show through
+    float mud = sky.g * (1.0 - smoothstep(0.1, 0.3, sky.b));
+    ground *= 1.0 - (0.30 * mud + 0.12 * min(1.0, sky.a * 4.0)) * (1.0 - a.y);
+    float puddle = 0.0;
+    if (mud > 0.15 && foot < 1.5) puddle = smoothstep(0.78 - 0.22 * mud, 0.84 - 0.22 * mud, n3 * 0.55 + n2 * 0.45) * (1.0 - smoothstep(0.02, 0.10, steep)) * (1.0 - foot / 1.5) * (a.z * smoothstep(0.0, 0.3, abs(furrow)) + 0.6 * a.w);
+    ground = mix(ground, vec3(0.80, 0.83, 0.88) * (0.94 + 0.10 * n1), white * 0.96);
+
     // Light. From high up relief is drawn stronger, lit from the north-west as maps are.
     float relief = mix(1.0, 9.0, smoothstep(3.0, 11.0, log(max(foot, 1.0)) * 1.4));
     vec3 nrm = normalize(vec3(-g * relief, 1.0));
@@ -203,9 +239,11 @@ void main() {
     float high = smoothstep(1.0, 5.5, log(max(foot, 0.1)));
     vec3 sun = normalize(mix(frame.sun, normalize(vec3(-0.55, 0.55, 0.62)), high));
     float lit = max(dot(nrm, sun), 0.0) / max(sun.z, 0.2);
-    lit *= sunlight(shadows, frame.sunView, vPos, vec3(0, 0, 1), frame.shadeTexel, frame.shade);
-    vec3 light = vec3(1.05, 0.98, 0.86) * lit * 0.80 + vec3(0.32, 0.38, 0.46) * (0.55 + 0.45 * nrm.z);
+    lit *= sunlight(shadows, frame.sunView, vPos, vec3(0, 0, 1), frame.shadeTexel, frame.shade) * cloudShade(frame, vPos);
+    vec3 light = frame.sunlit * vec3(0.62, 0.64, 0.69) * lit + frame.skylit * (0.55 + 0.45 * nrm.z);
     vec3 col = ground * light;
+
+    if (puddle > 0.0) { vec3 r = reflect(normalize(vPos), vec3(0, 0, 1)); col = mix(col, mix(srgb(vec3(0.27, 0.23, 0.18)) * light, skyColour(r, frame), 0.45), puddle * (1.0 - white)); }
 
     // Water.
     if (a.x > 0.001) {
@@ -229,9 +267,11 @@ void main() {
         float fres = 0.02 + 0.98 * pow(1.0 - max(dot(-view, wn), 0.0), 5.0);
         vec3 deep = sea ? srgb(mix(vec3(0.17, 0.29, 0.36), vec3(0.20, 0.34, 0.40), n0)) : srgb(mix(vec3(0.20, 0.27, 0.28), vec3(0.24, 0.30, 0.27), n1));      // rivers carry silt
         deep = mix(deep, srgb(mix(vec3(0.21, 0.33, 0.41), vec3(0.24, 0.37, 0.44), n0)), smoothstep(12.0, 60.0, foot));
-        vec3 sky_ = skyColour(normalize(vec3(r.xy, abs(r.z) + 0.02)), frame.sun);
+        vec3 sky_ = skyColour(normalize(vec3(r.xy, abs(r.z) + 0.02)), frame);
         vec3 water = mix(deep * (0.45 + 0.55 * light), min(sky_, vec3(1.6)), fres * (1.0 - high));
         water = mix(water, vec3(0.80, 0.84, 0.86) * light, foam);
+        float frozen = smoothstep(0.35, 0.8, sky.b) * float(!sea || abs(high_) > 0.6);          // rivers and lakes under ice, with snow on it
+        water = mix(water, mix(srgb(vec3(0.58, 0.65, 0.68)), vec3(0.76, 0.79, 0.84), white * smoothstep(0.3, 0.6, n1)) * light, frozen * 0.92);
         col = mix(col, water, smoothstep(0.25, 0.75, a.x));
     }
 
@@ -260,17 +300,20 @@ void main() {
             float seen = 1.0 - smoothstep(GONE[kind] * 0.4, GONE[kind], foot);
             const vec3 SURFACE[5] = vec3[5](vec3(0.66, 0.64, 0.59), vec3(0.36, 0.36, 0.36), vec3(0.47, 0.44, 0.41), vec3(0.62, 0.57, 0.47), vec3(0.58, 0.49, 0.35));
             vec3 c = srgb(SURFACE[surface]) * (0.85 + 0.3 * n3);
+            if (surface == DIRT || surface == MACADAM) c *= 1.0 - 0.38 * mud * (surface == DIRT ? 1.0 : 0.5);
             float out_ = near.w + wide;                             // metres from the middle
             if (foot < 0.6) {
                 float fine = 1.0 - smoothstep(0.2, 0.6, foot);
                 if (surface == DIRT || surface == MACADAM) {        // wheel tracks, and grass between them
                     float rut = exp(-pow((out_ - 0.75) / 0.28, 2.0));
-                    c *= 1.0 - 0.28 * rut * fine;
+                    c *= 1.0 - (0.28 + 0.3 * mud) * rut * fine;
+                    if (surface == DIRT && mud > 0.2) c = mix(c, skyColour(reflect(normalize(vPos), vec3(0, 0, 1)), frame) * 0.5, rut * fine * smoothstep(0.62 - 0.3 * mud, 0.70 - 0.3 * mud, n3) * 0.7);        // water stands in the ruts
                     if (kind == TRACK) c = mix(c, ground, fine * (1.0 - smoothstep(0.2, 0.45, out_)) * 0.75);
                 }
                 if (surface == SETTS) c *= 1.0 - 0.18 * fine * step(0.5, noise(w, f, 1, 31u, foot));
                 if (kind == HIGHWAY) c = mix(c, ground, fine * (1.0 - smoothstep(1.9, 2.3, out_)));      // the green strip
             }
+            c = mix(c, vec3(0.74, 0.76, 0.80), white * (0.75 - 0.35 * exp(-pow((out_ - 0.75) / 0.35, 2.0))));      // trodden snow, with tracks
             vec3 chart = srgb(kind <= MAIN ? vec3(0.86, 0.80, 0.64) : kind == SECONDARY ? vec3(0.78, 0.73, 0.60) : vec3(0.66, 0.61, 0.49));
             c = mix(c * light, chart * (0.55 + 0.45 * light), smoothstep(1.5, 9.0, foot));
             // A worn verge, and from higher up a dark edge that lifts the road off light fields.
@@ -301,5 +344,5 @@ void main() {
         vec3 paper = srgb(vec3(0.23, 0.22, 0.20)) * (0.94 + 0.06 * n0);
         col = mix(col, paper, 0.94);
     }
-    outColour = vec4(haze(col, vPos, frame.fog, frame.sun), 1.0);
+    outColour = vec4(haze(col, vPos, frame), 1.0);
 }

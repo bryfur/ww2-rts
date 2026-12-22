@@ -160,7 +160,7 @@ void Campaign::account(Country& home) {
         d.front[f].men += u.start - u.men;
         load[f] += shellLoad(t) / 2, tankful[f] += fuelLoad(t) / 2;
         if (u.state == State::OnTrain) d.front[f].trains += 600;
-        if (u.cut || u.state == State::OnTrain || u.state == State::Away) continue;          // out of the depot's reach
+        if (u.cut || u.state == State::OnTrain || u.state == State::OnShip || u.state == State::Away) continue;          // out of the depot's reach
         auto& q = home.depot[f];
         const int64_t burnt = std::min(q.fuel, t.trucks * kIdle);
         q.fuel -= burnt, q.usedFuel += t.trucks * kIdle;

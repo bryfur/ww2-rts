@@ -82,3 +82,4 @@ flame-throwers	60	1.5	12	0	0	0	0	0	0	8	0	0	0	0				i	ours	a jet reached 35 to 50 
 114 mm howitzers	6600	0.425	3	2	0.08	40	38	35	1	90	600	1	0	0	114	15.9	308	soft d; range d; shell, velocity s; p i	enwiki; ours	4.5-inch, greatest range 6,700 m	0
 76 mm trench mortars	1300	0.158	2.4	0	0	0	0	0	1	60	300	0	0	0	75.8	4.6	90	soft d (2.5 rounds a minute kept up); range, min_range, velocity s; shell from memory; rest i	enwiki; ours	7.58 cm leichter Minenwerfer of 1916	0
 170 mm trench mortars	1100	0.51	4.5	0	0	0	0	0	1	45	300	0	0	0	170	50		soft d (1.2 rounds a minute kept up); range, shell from memory; rest i	memory; ours	17 cm mittlerer Minenwerfer of 1916	0
+60-pounder guns	13500	0.393	3.5	1	0.05	70	65	58	1	90	1000	0	0	0	127	27.2	648	soft d (1.5 rounds a minute kept up); range d; shell, velocity s; p i	enwiki; ours	5-inch gun of 1904 to 1918 on a new carriage; greatest range some 15 km	0

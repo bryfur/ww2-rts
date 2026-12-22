@@ -263,6 +263,16 @@ Not there yet: the crowds do not slow the armies down, who in truth stood in the
 list, commit) can be read alone with `peek`. It writes a new file and renames it. Damaged, cut short or from a newer
 program: refused, and what is running stays as it is.
 
+## Whose order it is
+
+- **The player's order counts.** `boldness` and the other cautions of `nations.tsv` are for what a country's staffs decide themselves. `Unit::told` says that the mission a division has is the player's: set in `deliver()` when his order arrives, to the division itself (`order()`) or
+  out of the directive of a staff he leads (`attack()`), gone when its staff gives another. `drill()` then attacks at any odds, on the way there and at the place itself, until it stalls (`kStalled`), and looks for its way round an enemy who was not meant. Never ask who leads the staff
+  above: that was wrong in three ways (home guards, armies given back, orders still on their way).
+- **Signed and in force.** `Hq::order` is what he has signed last, `Hq::running` what the staff goes by. Until the new one arrives the old one runs.
+- **What the staff thinks** is in `Reply`: hours until it has the order, until it stands before the enemy (`contact`, nights counted), men known there, works, losses of a day by the theatre's rules (too low where companies fight, so the pointer says few, heavy, very heavy), what is lacking.
+- Divisions sent against the same place wait for one another twelve hours at most (`waited`). Who has to stop says so once and what has run out. Without shells or heart it refuses when asked.
+- Tests: `test_attack` (France at the Saar on 4 September 1939), `test_campaign`; in the window `tools/dev/plays saar`.
+
 ## How close it is
 
 **Older series and the west:** until abf16b2b (22 December 2026) three French light mechanised divisions that were made of the losses of June 1940 stood in France from 18 September 1939, in every war that began in 1939, for a division nobody had raised yet counted as lost. Whatever was measured before about

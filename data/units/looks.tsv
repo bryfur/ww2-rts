@@ -219,6 +219,9 @@ Bilbao car	*	Wz34
 # 18-pounder: wooden wheels, a single pole trail, a tall shield. 4.5-inch howitzer: the same carriage's look, a short thick barrel, box trail. Their own models are ready in a-guns' branch.
 18-pounder	*	Gun25pdr
 114 mm howitzer	*	Howitzer122
+# 60-pounder: a long 127 mm gun of 1905 on two wheels, box trail, small or no shield, tyres by 1939. Morris CS9: a four-wheeled armoured car with a long bonnet and an open turret.
+60-pounder	*	Gun105		
+Morris car	*	Wz34		
 # Trench mortars of 1916, on a flat bed with small wheels at the side, the 17 cm as high as a man's hip. The mortar of today stands in for both.
 76 mm trench mortar	*	Mortar
 170 mm trench mortar	*	Mortar

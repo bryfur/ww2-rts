@@ -32,10 +32,12 @@ void Navy::draw(Voyage& v) const {
     r.room.assign(r.way.size(), {});
 }
 
-Navy::Passage_ Navy::considerVoyage(const Lift& l, const Shore& s) const {
+Navy::Passage_ Navy::considerVoyage(const Lift& l, const Shore& s, const Passage_* like) const {
     Passage_ r;
     if (!l.nation || l.men <= 0) return r.no = "there is nobody to go", r;
-    if (voyage(l.cargo)) return r.no = "they are on their way already", r;
+    // Who is still on the way to the quay can be told another place; the ships that wait for him count as free.
+    const Voyage* old = voyage(l.cargo);
+    if (old && old->leg != Voyage::Gathering) return r.no = "they are on their way already", r;
     // The harbours: ours or a friend's, not too far from where the troops stand and from where they are wanted; where bombers are near, rather another.
     auto near = [&](Point p, double most, bool danger) {
         std::vector<std::pair<double, int>> v;
@@ -68,6 +70,8 @@ Navy::Passage_ Navy::considerVoyage(const Lift& l, const Shore& s) const {
     a.avoid = &avoid;
     for (size_t k = 0; k < pairs.size() && k < 4 && r.way.empty(); ++k) {
         const auto [d, f, t] = pairs[k];
+        if (like && like->from == f && like->to == t && !like->way.empty()) { r.from = f, r.to = t, r.way = like->way; break; }
+        like = nullptr;
         const Port& p = book->ports[size_t(f)];
         auto way = book->water.way(p.lane.front(), t < 0 ? beach : book->ports[size_t(t)].lane.front(), a);
         if (way.empty()) continue;
@@ -78,18 +82,20 @@ Navy::Passage_ Navy::considerVoyage(const Lift& l, const Shore& s) const {
         r.way.erase(std::unique(r.way.begin(), r.way.end()), r.way.end());
     }
     if (r.way.size() < 2) return r.way.clear(), r.no = "there is no way there by sea", r;
+    if (like && !like->ok) like = nullptr;                      // it was refused before its risk was reckoned
     double length = 0;
     for (size_t i = 0; i + 1 < r.way.size(); ++i) length += apart(r.way[i], r.way[i + 1]);
     r.ships = std::clamp(int(std::lround((l.men * kTonsMan + l.tanks * kTonsTank) / kSteamer)), 1, 40), r.tons = r.ships * kSteamer;
     const auto hours = [&](int port) { return 8 + (l.men + l.tanks * 25) * 4 / (kManHour * std::clamp<int>(port < 0 ? 2 : book->ports[size_t(port)].size, 2, 5)); };       // a shore is slower than a poor quay
     r.sails = hours(r.from), r.lands = r.sails + int(length / kMile / 11.4) + 1 + hours(r.to);
     int used = 0;
-    for (auto& v : voyages) if (v.what.nation == l.nation) used += v.ships * kSteamer;
+    for (auto& v : voyages) if (v.what.nation == l.nation && &v != old) used += v.ships * kSteamer;
     const int has = book->lift[l.nation];
     r.most = has / r.tons;
     if (!r.most) return r.no = "there is not so much shipping", r;
     if (used + r.tons > has) return r.no = "the ships are on other voyages", r;
-    risk(l, r, s);
+    if (like) r.risk = like->risk, r.men = like->men;
+    else risk(l, r, s);
     r.ok = true;
     return r;
 }
@@ -141,6 +147,7 @@ void Navy::risk(const Lift& l, Passage_& r, const Shore& s) const {
 Navy::Passage_ Navy::orderVoyage(const Lift& l, const Shore& s) {
     Passage_ r = considerVoyage(l, s);
     if (!r.ok) return r;
+    std::erase_if(voyages, [&](const Voyage& o) { return o.what.cargo == l.cargo; });
     Voyage v;
     v.id = ++voyage_, v.what = l, v.from = int16_t(r.from), v.to = int16_t(r.to), v.way = r.way, v.ships = int16_t(r.ships);
     v.load = int16_t(r.sails), v.unload = int16_t(8 + (l.men + l.tanks * 25) * 4 / (kManHour * std::clamp<int>(r.to < 0 ? 2 : book->ports[size_t(r.to)].size, 2, 5)));
@@ -152,16 +159,84 @@ Navy::Passage_ Navy::orderVoyage(const Lift& l, const Shore& s) {
 void Navy::aboard(int32_t cargo) {
     for (auto& v : voyages) if (v.what.cargo == cargo && v.leg == Voyage::Gathering) v.leg = Voyage::Loading, v.sails = v.until = hour + v.load;
 }
-bool Navy::stopVoyage(int32_t cargo) {
+Navy::Halt Navy::stopVoyage(int32_t cargo) {
     for (size_t i = 0; i < voyages.size(); ++i) if (Voyage& v = voyages[i]; v.what.cargo == cargo) {
-        if (v.leg == Voyage::Gathering) { voyages.erase(voyages.begin() + long(i)); return true; }
-        if (v.leg == Voyage::Loading) { landed.push_back({cargo, book->ports[size_t(v.from)].at, 0, 0, false, true, false}), voyages.erase(voyages.begin() + long(i)); return true; }
-        if (v.leg == Voyage::Sailing && !v.home) {              // back the way they came: the clock is set as if they had left the other end
-            const double made_ = made({kTroops, v.id, false}, hour), pace_ = pace({kTroops, v.id, false}), left = std::max(0.0, v.line.length - made_);
-            std::reverse(v.way.begin(), v.way.end()), v.home = true, v.to = v.from, v.what.shore = false, v.sails = hour - int(left / pace_ / 3600), draw(v);
+        if (v.leg == Voyage::Gathering) { voyages.erase(voyages.begin() + long(i)); return Halt::Ended; }
+        if (v.leg == Voyage::Loading) { landed.push_back({cargo, book->ports[size_t(v.from)].at, v.lostMen, v.lostTanks, v.taken, false, true, false}), voyages.erase(voyages.begin() + long(i)); return Halt::Ended; }
+        if (v.leg != Voyage::Sailing || v.home) return Halt::Late;
+        // Back the way they came: the clock is set as if they had left the other end.
+        const double made_ = made({kTroops, v.id, false}, hour), pace_ = pace({kTroops, v.id, false}), left = std::max(0.0, v.line.length - made_);
+        std::reverse(v.way.begin(), v.way.end()), v.home = true, v.to = v.from, v.what.shore = false, v.sails = hour - int(left / pace_ / 3600), draw(v);
+        return Halt::Turned;
+    }
+    return Halt::None;
+}
+
+bool Navy::reroute(Voyage& v, const Shore& s, Point here) {
+    Water::Ship a;
+    a.length = 130, a.draught = 65, a.shut = shut(s, v.what.nation);
+    const auto avoid = shun(s, v.what.nation, a.draught);
+    a.avoid = &avoid;
+    for (bool home : {false, true}) {
+        if (!home && (v.home || v.what.shore)) continue;        // from a shore that is lost there is no other way to the goal
+        std::vector<std::pair<double, int>> some;
+        for (size_t i = 0; i < book->ports.size(); ++i) if (const Port& e = book->ports[i]; !e.station && e.size >= 2 && !e.lane.empty() && friendly(s, v.what.nation, int(i))) {
+            const double d = apart(e.at, here), on = apart(e.at, v.what.to);
+            if (!home && (on > 700000 || !s.joined(v.what.nation, e.at, v.what.to))) continue;
+            some.push_back({home ? d + (holder(s, e) == v.what.nation ? 0 : 300000) : d * 0.5 + on, int(i)});
         }
+        std::sort(some.begin(), some.end());
+        for (size_t k = 0; k < some.size() && k < 5; ++k) {
+            const Port& e = book->ports[size_t(some[k].second)];
+            auto way = book->water.way(here, e.lane.front(), a);
+            if (way.empty()) continue;
+            way.insert(way.end(), e.lane.begin(), e.lane.end());
+            way.erase(std::unique(way.begin(), way.end()), way.end());
+            if (way.size() < 2) continue;
+            v.way = std::move(way), v.to = int16_t(some[k].second), v.home = home, v.what.shore = false, v.leg = Voyage::Sailing, v.sails = hour;
+            v.unload = int16_t(8 + (v.what.men + v.what.tanks * 25) * 4 / (kManHour * std::clamp<int>(e.size, 2, 5)));
+            draw(v);
+            return true;
+        }
+    }
+    return false;
+}
+
+bool Navy::still(Voyage& v, const Shore& s, Point here) {
+    const bool shore = v.what.shore && !v.home;
+    const bool from = v.leg > Voyage::Loading || friendly(s, v.what.nation, v.from);
+    const Shore::Coast coast = shore ? s.coast(v.what.nation, v.what.to, v.leg == Voyage::Landing || (v.leg == Voyage::Sailing && made({kTroops, v.id, false}, hour + 2.0) >= v.line.length)) : Shore::Free;
+    const bool to = shore ? coast == Shore::Free : friendly(s, v.what.nation, v.to);
+    if (from && to) return true;
+    const std::string where = shore ? place(v.what.to) : book->ports[size_t(v.to)].name;
+    const std::string why = !from ? book->ports[size_t(v.from)].name + " is lost" : !shore ? where + " is lost" : coast == Shore::Held ? "the shore " + where + " is held" : "the war there is over";
+    auto say = [&](const std::string& what, int weight = 2) { tell(1800, here, v.what.nation, 0, weight, v.what.name + " " + what + ": " + why, -1, -1, true); };
+    if (v.leg == Voyage::Gathering) {                           // still on land: by another way, or not at all
+        const Lift l = v.what;
+        const int32_t cargo = l.cargo;
+        const Passage_ r = coast == Shore::Free ? considerVoyage(l, s) : Passage_{};
+        if (!r.ok) { say("does not sail", 1), std::erase_if(voyages, [&](const Voyage& o) { return o.what.cargo == cargo; }); return false; }
+        v.from = int16_t(r.from), v.to = int16_t(r.to), v.way = r.way, draw(v);
+        say("goes from " + book->ports[size_t(v.from)].name + (r.to >= 0 ? " to " + book->ports[size_t(r.to)].name : ""), 1);
+        return true;
+    }
+    if (v.leg == Voyage::Loading && from) {                     // nobody sails there; the quay is still ours
+        const int32_t cargo = v.what.cargo;
+        if (!shore && reroute(v, s, book->ports[size_t(v.from)].lane.front()) && !v.home) { v.leg = Voyage::Loading, v.sails = v.until, v.way.insert(v.way.begin(), book->ports[size_t(v.from)].lane.rbegin(), book->ports[size_t(v.from)].lane.rend() - 1), draw(v), say("sails to " + book->ports[size_t(v.to)].name + " instead", 1); return true; }
+        say("goes ashore again", 1), landed.push_back({cargo, book->ports[size_t(v.from)].at, v.lostMen, v.lostTanks, v.taken, false, true, false});
+        std::erase_if(voyages, [&](const Voyage& o) { return o.what.cargo == cargo; });
         return false;
     }
+    // The ships cast off with whoever is on board. Those on land there are in the enemy's hands [ours: they are too few and too scattered to hold the place].
+    if (v.leg == Voyage::Loading || v.leg == Voyage::Landing) {
+        const double out = v.leg == Voyage::Loading ? double(v.sails - hour) / std::max<int>(1, v.load) : 1 - double(v.until - hour) / std::max<int>(1, v.unload), part_ = std::clamp(out, 0.0, 1.0);
+        const int men = int((v.what.men - v.lostMen - v.taken) * part_), tanks = int((v.what.tanks - v.lostTanks) * part_);
+        if (coast != Shore::Closed) v.taken += men, v.lostTanks += tanks;
+    }
+    const bool lying = v.leg == Voyage::Landing;
+    if (reroute(v, s, here)) say((v.home ? "turns back to " : "goes to ") + book->ports[size_t(v.to)].name + (v.taken ? ", " + std::to_string(v.taken) + " men are left behind" : ""));
+    else if (!lying) v.leg == Voyage::Loading ? (v.leg = Voyage::Sailing, v.sails = hour + 1) : ++v.sails;                                 // nobody takes them in: they wait where they are and ask again in an hour
+    else v.leg = Voyage::Sailing, v.sails = hour - int(v.line.length / pace({kTroops, v.id, false}) / 3600) + 2;
     return true;
 }
 
@@ -186,16 +261,22 @@ void Navy::hit(const Merchant& m, Cause c) {
         const int i = m.number % 64, left = v.ships - std::popcount(v.sunk);
         if (left <= 0 || (v.sunk >> i & 1)) return;
         // Each has her share on board. Tanks and lorries go down with her; men are picked up where somebody is near.
-        const int men = v.what.men / v.ships, tanks = (v.what.tanks - v.lostTanks) / left;
-        const float saved = c == Cause::Guns ? kUnderGuns : left > 1 ? kRescued : kAlone;
+        const int men = std::min(v.what.men / v.ships, (v.what.men - v.lostMen - v.taken) / left), tanks = (v.what.tanks - v.lostTanks) / left;
+        const float saved = c == Cause::Guns ? kUnderGuns : left > 1 ? kRescued : kAlone, held = c == Cause::Guns ? kRescued - kUnderGuns : 0;       // who would have been picked up by friends is taken by the enemy
         const double left_ = v.leg == Voyage::Loading ? 1 - double(v.sails - hour) / std::max<int>(1, v.load) : double(v.until - hour) / std::max<int>(1, v.unload);
         const double aboard_ = v.leg == Voyage::Sailing ? 1 : std::clamp(left_, 0.0, 1.0);        // at a quay or off a shore the others are on land
-        v.sunk |= 1ull << i, v.lostMen += int32_t(men * (1 - saved) * aboard_), v.lostTanks += int32_t(tanks * aboard_);
+        const int32_t on = int32_t(men * aboard_), taken = int32_t(float(on) * held), saved_ = int32_t(float(on) * saved);
+        v.sunk |= 1ull << i, v.lostMen += on - taken - saved_, v.taken += taken, v.lostTanks += int32_t(tanks * aboard_);
     }
 }
 
 void Navy::voyaging(const Shore& s) {
     for (size_t k = 0; k < voyages.size(); ++k) {
+        {
+            const Voyage& o = voyages[k];
+            const Pose p = station({kTroops, o.id, false}, std::clamp(o.leg == Voyage::Sailing ? made({kTroops, o.id, false}, hour) : o.leg == Voyage::Landing ? o.line.length : 0.0, 0.0, o.line.length), 0);
+            if (!still(voyages[k], s, {int32_t(p.x), int32_t(p.y)})) { --k; continue; }
+        }
         Voyage& v = voyages[k];
         const Convoy c{kTroops, v.id, false};
         const double way = v.leg == Voyage::Sailing ? made(c, hour + 0.5) : v.leg == Voyage::Landing ? v.line.length : 0;
@@ -232,11 +313,14 @@ void Navy::voyaging(const Shore& s) {
         else if (v.leg == Voyage::Sailing && made(c, hour + 1.0) >= v.line.length) v.leg = Voyage::Landing, v.until = hour + 1 + v.unload;
         const bool nobody = std::popcount(v.sunk) >= v.ships, over = nobody || (v.leg == Voyage::Landing && hour >= v.until);
         if (!over) continue;
-        const Point end = v.what.shore ? v.what.to : v.to >= 0 ? book->ports[size_t(v.to)].at : here;
-        const bool lost = nobody && v.leg != Voyage::Landing;
-        landed.push_back({v.what.cargo, lost ? here : end, v.lostMen, v.lostTanks, v.what.shore, v.home, lost});
-        if (!lost) tell(3500, end, v.what.nation, 0, 1, v.what.name + (v.home ? " is back at " : v.to >= 0 ? " has landed at " : " has gone ashore ") + (v.to >= 0 ? book->ports[size_t(v.to)].name : place(end)) + (v.lostMen ? ", " + std::to_string(v.lostMen) + " men lost at sea" : ""), -1, -1, true);
-        else tell(3500, here, v.what.nation, 0, 3, v.what.name + " is lost at sea");
+        const bool quay = nobody && v.leg == Voyage::Loading;    // the ships are gone, and most of the men still on land
+        const Point end = quay ? book->ports[size_t(v.from)].at : v.what.shore ? v.what.to : v.to >= 0 ? book->ports[size_t(v.to)].at : here;
+        const bool lost = nobody && v.leg == Voyage::Sailing;
+        landed.push_back({v.what.cargo, lost ? here : end, v.lostMen, v.lostTanks, v.taken, v.what.shore && !quay, v.home || quay, lost});
+        const std::string gone_ = (v.lostMen ? ", " + std::to_string(v.lostMen) + " men lost at sea" : "") + (v.taken ? ", " + std::to_string(v.taken) + " taken prisoner" : "");
+        if (quay) tell(3500, end, v.what.nation, 0, 2, v.what.name + " has no ships any more and stays at " + book->ports[size_t(v.from)].name + gone_, -1, -1, true);
+        else if (!lost) tell(3500, end, v.what.nation, 0, 1, v.what.name + (v.home ? " is back at " : v.to >= 0 ? " has landed at " : " has gone ashore ") + (v.to >= 0 ? book->ports[size_t(v.to)].name : place(end)) + gone_, -1, -1, true);
+        else tell(3500, here, v.what.nation, 0, 3, v.what.name + " is lost at sea" + gone_);
         voyages.erase(voyages.begin() + long(k--));
     }
 }

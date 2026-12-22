@@ -49,8 +49,13 @@ through, ours) and when a harbour is lost. From the days of `convoys.tsv` ships 
 `troops.cpp`. A division goes in a `Voyage`: Gathering (the ships are together, the troops on their way to the quay), Loading, Sailing, Landing. The campaign asks with
 `considerVoyage(unit, square)` and orders with `orderVoyage`; `stopVoyage` gives it up, or turns it back at sea. While it is on board its state is `OnShip`. At sea it is a convoy
 like any other: escorts go with it before all others, submarines and mines take it as they take merchants, bombers and warships once somebody has reported it, and the
-staffs head it off where it will be when they can be there. With each steamer that sinks go her share of the tanks and three in ten of her men, six in ten if she was the last.
+staffs head it off where it will be when they can be there. With each steamer that sinks go her share of the tanks and three in ten of her men, six in ten if she was the last; where
+enemy warships sank her four in ten more are taken prisoner. What is not on board yet, or no longer, is not lost. Every man is with the division in the end, dead, taken or picked up (test_navy counts them).
 
+- Every hour it asks again (`Navy::still`): are both harbours a friend's, is the shore free, is he still an enemy? On the way to the quay it is planned anew; on the quay the ships are sent to another harbour near
+  the goal, or the men go ashore again; at sea they go to that other harbour, or home, or wait where nobody takes them in. If the harbour in which they lie is lost, whoever is on land there is taken.
+- Many at once: `considerVoyages(units, square)` and `orderVoyages`; who finds no ships waits for those that come back (`waitsFor`). Asking for a dozen takes some 8 ms.
+- A shore is refused for what is known of it, not for what is there: whoever stands there unseen is met on arrival, and the ships turn back.
 - Harbours: ours or a friend's, of size 2 or more, joined to where the troops stand and are wanted by friends' land; one with an enemy's harbour within 650 km counts as 250 km farther away.
 - A shore: any where nobody of the enemy stands on the square or beside it. The ships lie off it for days, and whoever rules that sea comes: on the Shetlands a German division lost
   8,700 to 13,000 men of 17,700 in three trial wars, and in a fourth all its ships before it was there.
@@ -103,8 +108,9 @@ Whoever changes these rules takes other seeds for the last look.
 
 ## Known to be wrong
 
-- Submarines find convoys too often and sink about four times too many ships in them; of ships that sail alone they sink too few.
+- Submarines sink about ten ships in convoy in the last four months of 1939, history four; of all ships they and the mines sink some 190, history 222. Too few in September (38 of 53).
 - Germany loses two destroyers in four months, history none before February 1940; most are torpedoed by British submarines in the German Bight.
+- A magnetic field stays where it is until the way to sweep it is found, 110 days after the first ship was lost on one; what strays into it meanwhile is ours.
 - What is sunk and what a blockade stops reaches every economy whose routes name a route of the sea (`sea` in its routes.tsv); whose do not lives on as history had it. The blockade itself is a rule by strength and nothing to order yet.
 - No wrecked harbours. A landing meets nobody: a shore with an enemy beside it is refused, and no guns of ships or forts reach the steamers off it.
 - Men saved from a steamer that enemy warships sank come home all the same; in truth many would be prisoners.

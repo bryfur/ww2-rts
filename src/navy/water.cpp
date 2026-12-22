@@ -155,6 +155,12 @@ void Water::join(std::vector<Passage> all) {
         }
         ++next;
     }
+    pool_.assign(links_.size(), 0);
+    int pools = 0;
+    for (int s = 0; s < int(links_.size()) && pools < 65535; ++s) if (links_[size_t(s)] && !pool_[size_t(s)]) {
+        found.assign(1, s), pool_[size_t(s)] = uint16_t(++pools);
+        for (size_t k = 0; k < found.size(); ++k) for (int d = 0; d < 8; ++d) if (links_[size_t(found[k])] >> d & 1) if (const int o = found[k] + kDy[d] * kSide + kDx[d]; !pool_[size_t(o)]) pool_[size_t(o)] = uint16_t(pools), found.push_back(o);
+    }
 }
 
 bool Water::clear(Point a, Point b, const Ship& s) const {
@@ -184,6 +190,17 @@ std::vector<Point> Water::way(Point from, Point to, const Ship& s, std::vector<i
     const int a = nearest(from), b = nearest(to);
     if (a < 0 || b < 0 || part_.empty() || part_[size_t(a)] != part_[size_t(b)]) return {};
     if (a == b || clear(from, to, s)) return {from, to};
+    // Behind a strait that is shut, or too shallow for it, there is no way, and it must not cost a look at every square of all seas to know that: a squadron
+    // that is cut off asks every hour, nine times, and in June 1940 a day of the war took half a minute.
+    if (pool_[size_t(a)] != pool_[size_t(b)]) {
+        std::vector<uint16_t> in{pool_[size_t(a)]};
+        for (size_t k = 0; k < in.size() && std::find(in.begin(), in.end(), pool_[size_t(b)]) == in.end(); ++k) for (size_t p = 0; p < passages.size(); ++p) {
+            const Passage& g = passages[p];
+            if ((p < 64 && (s.shut >> p & 1)) || s.length > g.length || s.draught > g.draught || g.ends[0] < 0 || g.ends[1] < 0) continue;
+            for (int e = 0; e < 2; ++e) if (pool_[size_t(g.ends[e])] == in[k]) if (const uint16_t o = pool_[size_t(g.ends[!e])]; std::find(in.begin(), in.end(), o) == in.end()) in.push_back(o);
+        }
+        if (std::find(in.begin(), in.end(), pool_[size_t(b)]) == in.end()) return {};
+    }
     struct Mark { int32_t cost; int32_t from; int16_t by; uint32_t round; };      // by: 0..7 a direction, 8 + passage * 2 + end it was entered by
     thread_local std::vector<Mark> marks;
     thread_local uint32_t round = 0;

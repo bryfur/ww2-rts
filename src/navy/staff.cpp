@@ -198,13 +198,22 @@ void Navy::think(const Shore& s, int k) {
             else idea(Order::Patrol, f.at, 25000, Why::Enemy, value);
         }
         // Troopships that have been seen: worth more than any warship of their size, to a cruiser as to a submarine that can be there in time.
-        if (c.knots >= 20 || q.kind == Kind::Submarine) for (auto& v : voyages) if (v.leg == Voyage::Sailing && s.enemies(me, v.what.nation) && (v.seen >> me & 1) && hour - v.seenHour < 12) {
+        if (c.knots >= 20 || q.kind == Kind::Submarine) for (auto& v : voyages) if (v.open() && s.enemies(me, v.what.nation) && (v.seen >> me & 1) && hour - v.seenHour < 12) {
+            // Headed off where it will be when he can be there, by the course that was reported; off a shore they lie for days. A submarine does not go far for them.
             const Convoy t{kTroops, v.id, false};
-            const Pose p = station(t, std::clamp(made(t, hour + 3), 0.0, v.line.length), 0);
-            const Point there{int32_t(p.x), int32_t(p.y)};
-            const double d = apart(here, there) / 1852;
-            if (d > (q.kind == Kind::Submarine ? 25 : 200)) continue;
-            idea(Order::Patrol, there, 15000, Why::Enemy, 70 - d * 0.12 - danger(there) * (q.kind == Kind::Submarine ? 0 : 0.7));
+            const int most = q.kind == Kind::Submarine ? 6 : v.leg == Voyage::Landing ? std::min(40, v.until - hour) : 18;
+            for (int h = 1; h <= most; ++h) {
+                const Pose p = station(t, std::clamp(made(t, hour + h), 0.0, v.line.length), 0);
+                const Point there{int32_t(p.x), int32_t(p.y)};
+                if (apart(here, there) * 1.1 / 1852 > h * c.knots * (q.kind == Kind::Submarine ? 0.5 : 0.75)) continue;
+                idea(Order::Patrol, there, 15000, Why::Enemy, 72 - h * 1.2 - danger(there) * (q.kind == Kind::Submarine ? 0 : 0.7));
+                break;
+            }
+        }
+        // His own army on an open shore: ships that are near lie off it until everybody is on land.
+        if (q.kind == Kind::Destroyer || q.kind == Kind::Cruiser || q.kind == Kind::TorpedoBoat || q.kind == Kind::Escort) for (auto& v : voyages) if (v.leg == Voyage::Landing && v.what.shore && s.allied(me, v.what.nation)) if (const double d = apart(here, v.what.to) / 1852; d < 120) {
+            const int w = book->water.nearest(v.what.to, 6);
+            if (w >= 0) idea(Order::Patrol, book->water.middle(w), 8000, Why::Land, 72 - d * 0.2);
         }
         // Who is much the weaker in his sea does not show himself by day.
         const double open = std::max(0.0, share(sea) - 0.6) / 0.4 * (dark(here, 1800) ? 5 : 45);

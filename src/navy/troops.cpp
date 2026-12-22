@@ -139,7 +139,8 @@ void Navy::hit(const Merchant& m) {
         // What is on board is divided by the ships that are left. Tanks and lorries go down with her; men are picked up where somebody is near.
         const int men = (v.what.men - v.lostMen) / left, tanks = (v.what.tanks - v.lostTanks) / left;
         const float saved = left > 1 ? kRescued : kAlone;
-        const double aboard_ = v.leg == Voyage::Sailing ? 1 : 0.5;     // at the quay half of them are ashore
+        const double left_ = v.leg == Voyage::Loading ? 1 - double(v.sails - hour) / std::max<int>(1, v.load) : double(v.until - hour) / std::max<int>(1, v.unload);
+        const double aboard_ = v.leg == Voyage::Sailing ? 1 : std::clamp(left_, 0.0, 1.0);        // at a quay or off a shore the others are on land
         v.sunk |= 1ull << i, v.lostMen += int32_t(men * (1 - saved) * aboard_), v.lostTanks += int32_t(tanks * aboard_);
     }
 }
@@ -148,13 +149,14 @@ void Navy::voyaging(const Shore& s) {
     for (size_t k = 0; k < voyages.size(); ++k) {
         Voyage& v = voyages[k];
         const Convoy c{kTroops, v.id, false};
-        const double way = v.leg == Voyage::Sailing ? made(c, hour + 0.5) : 0;
+        const double way = v.leg == Voyage::Sailing ? made(c, hour + 0.5) : v.leg == Voyage::Landing ? v.line.length : 0;
         const Pose at_ = station(c, std::clamp(way, 0.0, v.line.length), 0);
         const Point here{int32_t(at_.x), int32_t(at_.y)};
         const bool night = dark(here, 1800);
         if (hour - v.seenHour > 24) v.seen = 0;
-        // Seen by whoever is near, and from the air by day.
-        if (v.leg == Voyage::Sailing) {
+        // Seen by whoever is near, and from the air by day; a landing on an enemy's shore is no secret to any of them.
+        if (v.open()) {
+            if (v.leg == Voyage::Landing) for (uint8_t n = 1; n < kNations; ++n) if (s.enemies(n, v.what.nation)) v.seen |= 1ull << n, v.seenHour = hour;
             for (auto& q : squadrons) if (q.sea() && !q.ships.empty() && s.enemies(q.nation, v.what.nation) && apart(along(q, q.gone), here) < (night ? 5000 : 20000)) v.seen |= 1ull << q.nation, v.seenHour = hour;
             if (!night && sight(here, hour) > 6000) for (auto& g : s.planes) if (s.enemies(g.nation, v.what.nation) && apart(g.at, here) < g.reach * 1000.0 && chance(g.group, 150, v.id) < 0.04f) v.seen |= 1ull << g.nation, v.seenHour = hour;
         }
@@ -169,7 +171,7 @@ void Navy::voyaging(const Shore& s) {
             }
         }
         // Warships that come up with it while nobody holds them off.
-        if (v.leg == Voyage::Sailing) for (int q_ = 0; q_ < int(squadrons.size()); ++q_) if (const Squadron& q = squadrons[size_t(q_)]; q.sea() && !q.ships.empty() && q.kind != Kind::Submarine && q.kind <= Kind::FastBoat && s.enemies(q.nation, v.what.nation) && apart(along(q, q.gone), here) < 15000) {
+        if (v.open()) for (int q_ = 0; q_ < int(squadrons.size()); ++q_) if (const Squadron& q = squadrons[size_t(q_)]; q.sea() && !q.ships.empty() && q.kind != Kind::Submarine && q.kind <= Kind::FastBoat && s.enemies(q.nation, v.what.nation) && apart(along(q, q.gone), here) < 15000) {
             double guard = 0;
             for (auto& o : squadrons) if (o.sea() && o.kind != Kind::Submarine && s.enemies(o.nation, q.nation) && !o.ships.empty() && apart(along(o, o.gone), here) < 20000) guard += strength(o);
             const double free = std::clamp(1.2 - guard / std::max(1.0, strength(q)), 0.0, 1.0);
@@ -184,7 +186,7 @@ void Navy::voyaging(const Shore& s) {
         const Point end = v.what.shore ? v.what.to : v.to >= 0 ? book->ports[size_t(v.to)].at : here;
         const bool lost = nobody && v.leg != Voyage::Landing;
         landed.push_back({v.what.cargo, lost ? here : end, v.lostMen, v.lostTanks, v.what.shore, v.home, lost});
-        if (!lost) tell(3500, end, v.what.nation, 0, 1, v.what.name + (v.home ? " is back at " : " has landed at ") + (v.to >= 0 ? book->ports[size_t(v.to)].name : place(end)) + (v.lostMen ? ", " + std::to_string(v.lostMen) + " men lost at sea" : ""), -1, -1, true);
+        if (!lost) tell(3500, end, v.what.nation, 0, 1, v.what.name + (v.home ? " is back at " : v.to >= 0 ? " has landed at " : " has gone ashore ") + (v.to >= 0 ? book->ports[size_t(v.to)].name : place(end)) + (v.lostMen ? ", " + std::to_string(v.lostMen) + " men lost at sea" : ""), -1, -1, true);
         else tell(3500, here, v.what.nation, 0, 3, v.what.name + " is lost at sea");
         voyages.erase(voyages.begin() + long(k--));
     }

@@ -250,6 +250,7 @@ struct Voyage {
     bool home = false;                                          // called back
     std::vector<Point> way;
     Route line;                                                 // worked out of `way`, not saved
+    bool open() const { return leg == Sailing || (leg == Landing && what.shore); }          // under way, or at anchor off a shore: no harbour protects it
 };
 struct Landed { int32_t cargo = -1; Point at; int32_t lostMen = 0, lostTanks = 0; bool shore = false, home = false, all = false; };      // all: nobody is left
 
@@ -430,6 +431,7 @@ public:
     std::vector<Sailing> convoys() const;                       // those at sea in this hour
     int32_t convoyNear(Point at, double reach, std::string* name = nullptr) const;       // the code of a convoy at sea there, for Task::squadron of an escort; 0: none
     std::string convoyed(const Squadron& q) const;             // "a convoy from Southend to Methil"; empty if it is with none
+    Merchant steamer(const Voyage& v, int ship, double hours) const;
 private:
     // A convoy: sails() is its hour of departure; station() where its middle column's head is, or a place beside that: metres ahead, metres to port.
     // The way it has made may be negative or longer than the route.
@@ -442,7 +444,6 @@ private:
     // troops.cpp
     void voyaging(const Shore& s);
     void draw(Voyage& v) const;                                 // its line
-    Merchant steamer(const Voyage& v, int ship, double hours) const;
     void hit(const Merchant& m);
     Pose station(const Convoy& c, double way, double port) const;
     static int32_t code(const Convoy& c) { return int32_t(-(2 + (c.number * 2 + c.back) * 128 + c.route)); }     // as Task::squadron of an escort

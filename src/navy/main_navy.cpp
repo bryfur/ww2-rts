@@ -249,11 +249,19 @@ int main(int argc, char** argv) {
             if (!r.ok) return printf("\n"), 1;
             printf(", %d ships, %s to %s, sails in %d hours, ashore in %d, %d such at one time\n", r.ships, c.sea.book->ports[size_t(r.from)].name.c_str(), r.to < 0 ? "the shore" : c.sea.book->ports[size_t(r.to)].name.c_str(), r.sails, r.lands, r.most);
             const int men = c.units[size_t(i)].men, from = c.hour;
+            size_t told = c.events.size();
             Voyage::Leg leg = Voyage::Gathering;
             for (int h = 0; h < 24 * 40; ++h) {
                 c.step();
                 const Voyage* v = c.sea.voyage(i);
+                for (; told < c.events.size(); ++told) if (const auto& e = c.events[told]; e.what == campaign::Event::Sea && e.text.find(c.units[size_t(i)].name) != std::string::npos) printf("  hour %3d: %s\n", c.hour - from, e.text.c_str());
                 if (v && v->leg != leg) leg = v->leg, printf("  hour %3d: %s\n", c.hour - from, leg == Voyage::Loading ? "loading" : leg == Voyage::Sailing ? "sails" : "lands");
+                if (log && v && v->open() && (c.hour - from) % 8 == 0) {       // who could come at it
+                    const Merchant at = c.sea.steamer(*v, std::countr_one(v->sunk), c.hour);
+                    printf("  hour %3d: seen %llx, %d h ago, held by %d\n", c.hour - from, (unsigned long long)v->seen, c.hour - v->seenHour, c.owner[size_t(c.units[size_t(i)].cell)]);
+                    for (auto& q : c.sea.squadrons) if (!q.ships.empty() && c.enemies(q.nation, v->what.nation) && (q.kind <= Kind::Destroyer || q.kind == Kind::Submarine)) if (const double d = std::hypot(c.sea.lead(int(&q - c.sea.squadrons.data()), 0).x - at.x, c.sea.lead(int(&q - c.sea.squadrons.data()), 0).y - at.y) / 1852; d < 400)
+                        printf("      %4.0f miles %-34s %-12s fit %d, %s, %s (%s), rest %d\n", d, q.name.c_str(), words(q.kind), c.sea.fit(q), q.port >= 0 ? c.sea.book->ports[size_t(q.port)].name.c_str() : "at sea", words(q.task.order), words(Why(q.why)), std::max(0, q.rest - c.hour));
+                }
                 if (v || (c.units[size_t(i)].state >= campaign::State::OnTrain && c.units[size_t(i)].state < campaign::State::Destroyed)) continue;
                 double a, b;
                 const auto& u = c.units[size_t(i)];

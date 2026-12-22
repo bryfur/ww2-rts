@@ -88,7 +88,8 @@ private:
     std::vector<Corner> corners_;
     std::vector<Shown> shown_;
     std::unordered_map<int, Memory> memory_;
-    int version_ = -1, desk_ = -1;                              // desk_: the day the papers of state were last written
+    int version_ = -1;
+    int64_t desk_ = -1;                                         // day and state of affairs when the papers of state were last written
     std::set<std::string> told_;
     uint8_t player_ = 0;
     std::string whose_;                                         // as whose player this war was begun: Game::country
@@ -188,11 +189,23 @@ void Theatre::chancellery(Game& g) {
         if (!his(a.id)) { ++k; continue; }
         g.answers.erase(g.answers.begin() + long(k)), desk_ = -1;
         if (sign(*war_, a.id, a.answer)) g.report("paper " + a.id + ": " + std::to_string(a.answer + 1));
+        else g.word = "Too late: the matter is settled, and the paper changes nothing", g.report("paper too late: " + a.id);
     }
-    if (desk_ == war_->hour / 24) return;
-    desk_ = war_->hour / 24;
+    // Anew once a day, and whenever something is asked, done, moved or dropped: a paper whose matter is over does not lie there until midnight.
+    int64_t stamp = war_->hour / 24;
+    auto mix = [&](int64_t v) { stamp = (stamp ^ v) * 1099511628211ll; };
+    if (war_->cabinets) {
+        for (auto& a : war_->asks()) mix(a.row), mix(a.due);
+        for (size_t i = 0; i < war_->cabinets.data->questions.size(); ++i) if (const auto& k = war_->cabinets.states.crisis(int(i)); k.stage) mix(int64_t(i) << 8 | k.stage), mix(k.due), mix(k.deed);
+    }
+    if (desk_ == stamp) return;
+    desk_ = stamp;
     const auto open = memos(*war_);
-    std::erase_if(g.papers, [&](auto& q) { return his(q.id) && std::none_of(open.begin(), open.end(), [&](auto& m) { return m.id == q.id; }); });
+    std::erase_if(g.papers, [&](auto& q) {
+        const bool over = his(q.id) && std::none_of(open.begin(), open.end(), [&](auto& m) { return m.id == q.id; });
+        if (over) g.report("chancellery: over, " + q.title);
+        return over;
+    });
     for (auto& m : open) {
         app::Paper p;
         p.kind = m.answers.empty() ? app::Paper::Notice : app::Paper::Question;

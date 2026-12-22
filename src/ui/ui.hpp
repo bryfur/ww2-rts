@@ -403,6 +403,7 @@ private:
     void creditsPage(Paint&, Rect);                            // data/CREDITS.md: whoever's licence asks to be named
     std::vector<std::string> credits_;
     int creditsTop_ = 0;
+    void openMenu() { menu_ = Menu, saved_.clear(), savesTop_ = 0, saidSaved_.clear(); }        // over a war: what was read of the disk may be old
     bool menuKey(int key, app::Game&);
     bool modal() const { return menu_ || tonight_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
     std::string summary(const app::Game&) const;               // of this moment, for the list of saves
@@ -414,6 +415,7 @@ private:
     void decisions(app::Game&);                                // the papers the interface writes itself, out of the war's timeline
     app::Paper attackPaper(app::Game&, const std::vector<int>& turns) const;
     app::Paper westPaper(app::Game&);
+    int westFrom_ = -1;                                        // the hour the paper first lay there; saved
     int westAt_ = -1, west_[2] = {}, westThere_[2] = {}, westAll_ = 0;       // the days it offers, and how many divisions are there by then
     void desk(app::Game&);                                     // Game::papers: what is new, what is due
     void traySheet(Paint&, app::Game&);

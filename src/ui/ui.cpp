@@ -557,6 +557,7 @@ void Ui::happens(app::Game& g, Happening k, const std::string& text, Spot at, in
 // Once a minute: what has happened that the player would hear of. Of the minute he has just seen, not of the one that is
 // worked out and about to be shown.
 void Ui::watch(app::Game& g) {
+    if (table(g) != battle_) return;                            // another battle has come to the table, and these papers are still the last one's: reset() is about to change them
     const Battle& b = *g.before();
     auto middle = [&](const Battalion& n) {
         Spot at{};
@@ -622,6 +623,7 @@ void Ui::watch(app::Game& g) {
 }
 
 void Ui::update(app::View& v, app::Game& g) {
+    if (!g.word.empty()) call(g, std::exchange(g.word, ""), "", {}), sound::play(sound::Cue::Typewriter);
     time_ = v.time, lookX_ = v.camera.x, lookY_ = v.camera.y, lookDist_ = v.camera.dist;
     const bool was = aloft_;
     if (!atTable(g, v.camera) || g.formations.empty()) apart_ = false;
@@ -829,7 +831,7 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
         else if (briefing_) briefing_ = false;
         else if (int b = openBattalion(g); b >= 0 && drafts_.count(b)) drafts_.erase(b);
         else if (!g.selected.empty()) g.selected.clear();
-        else menu_ = Menu;
+        else openMenu();
         return true;
     // Keys that find nothing to do are left for the others.
     case SDLK_M: if (have) tool_ = Tool::Move; return have;

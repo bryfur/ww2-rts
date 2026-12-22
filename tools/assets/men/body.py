@@ -60,7 +60,28 @@ def around(n):
     return math.pi + np.arange(n) * TAU / n
 
 
-def jacket(m, q, coat, upper, skirt, hem=0.735, z0=None, flare=0.0, thick=0.0):
+def turned_back(m, q, coat, chart, zs, ring_at, z0):
+    """The skirts of a greatcoat with their front corners buttoned back to the hips, as the French marched: open in front in a wedge, the lining showing."""
+    gap = lambda z: 2 + 58 * float(smooth(0.96, zs[0], z))
+    n = 7 if q == 0 else 4
+    for s in (1, -1):
+        P, U = [], []
+        for z in zs:
+            a = np.linspace(gap(z), 180, n)
+            P += list(ring_at(z, np.radians(a * s)))
+            U += list(C[chart].at(0.5 + s * a / 360, np.full(n, (z - z0) / (SKIRT_Z[1] - z0))))
+        F = [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(len(zs) - 1) for j in range(n - 1)]
+        p, t = np.array(P), F[n // 2]
+        if np.cross(p[t[1]] - p[t[0]], p[t[2]] - p[t[0]]) @ (p[t[0]] * V(1, 1, 0)) < 0:
+            F = [f[::-1] for f in F]
+        m.add(P, U, F, coat, torso_w, 60, close=False)
+        one = lambda z, a, off: ring_at(z, np.radians([a * s]))[0] * V(1 + off, 1 + off, 1)
+        flap = [one(0.90, gap(0.90), 0.03), one(zs[0], gap(zs[0]), 0.03), one(0.70, 112, 0.05)]
+        f = [(0, 1, 2)] if np.cross(flap[1] - flap[0], flap[2] - flap[0]) @ (flap[0] * V(1, 1, 0)) > 0 else [(2, 1, 0)]
+        m.add(flap, C['cloth'].at([0, 1, 0.5], [0, 0, 1]), f, coat * 1.06, torso_w, 60, close=False)
+
+
+def jacket(m, q, coat, upper, skirt, hem=0.735, z0=None, flare=0.0, thick=0.0, turned=False):
     """A belted jacket: upper part and skirt. skirt None: it ends at the waist. z0: the lower edge of the skirt's chart; flare: how much wider the hem is."""
     m.kind = 'cloth'
     z0 = SKIRT_Z[0] if z0 is None else z0
@@ -78,6 +99,8 @@ def jacket(m, q, coat, upper, skirt, hem=0.735, z0=None, flare=0.0, thick=0.0):
         loft(m, [rg(z, ph) for z in top], C[upper], coat, torso_w, vs=[(z - UPPER_Z[0]) / (UPPER_Z[1] - UPPER_Z[0]) for z in top])
         if skirt is None:
             return
+        if turned:
+            return turned_back(m, q, coat, skirt, low, rg, z0)
         r = [rg(z, ph) for z in low]
         if q == 0:                              # the hem is not a circle: folds
             k = np.sin(np.arange(len(ph)) * 2.6 + 0.7) * np.abs(np.sin(np.arange(len(ph)) * 1.1))

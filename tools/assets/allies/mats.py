@@ -138,6 +138,16 @@ def paint(rgb, wear=.5, dust=.6, name='paint', rough=.66, mud_top=.75):
     return s.done(c, (rough + .25 * mud - .18 * chips).clamp(), (chips * .5).clamp(), ((1.0 - mud * .85) * (1.0 - chips.clamp())).clamp())
 
 
+def field(rgb, wear=.5, dust=.95, name='paint', rough=.70, mud_top=.8, fade=(.47, .47, .33), seed=0.0):
+    """one colour after a summer in the open: bleached in large patches, dark where hands and oil have been, streaked with dust that has run down the plates"""
+    s = Surface(name); c = s.mix((s.noise(1.1, 3, 21.0 + seed).step(.44, .66) * .42).clamp(), s.rgb(rgb), fade)
+    c = s.mix((s.noise(1.9, 3, 33.0 + seed).step(.55, .72) * .45).clamp(), c, tuple(v * .58 for v in rgb))
+    side = 1.0 - s.up.abs().step(.4, .8)
+    c = s.mix((side * s.noise(6, 3, 41.0, (1, 1, .08)).step(.52, .70) * .38).clamp(), c, DUST)
+    c, mud, chips = weathered(s, c, dust, wear, mud_top=mud_top)
+    return s.done(c, (rough + .2 * mud - .18 * chips).clamp(), (chips * .5).clamp(), ((1.0 - mud * .85) * (1.0 - chips.clamp())).clamp())
+
+
 def camo(colours, wear=.5, dust=.6, name='paint', size=1.0, seed=0.0, outline=None, outline_w=.009, rough=.66, stretch=(1, 1, 1), share=None, mud_top=.75, wobble=.35):
     """large patches with hard edges, by turns; outline: the dark line French works painted between them"""
     s = Surface(name); c = s.rgb(colours[0]); lines = None

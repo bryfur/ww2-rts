@@ -19,7 +19,7 @@ class Sub(Ship):
     """top: [(x, height of the casing)]; casing: half breadth of the deck, as parts of the beam; tank: height of the side tanks where they are highest and how far they run (parts of the length)"""
     def __init__(s, name, L, B, T, top, colours, casing=.42, tank=(.9, -.22, .20), rake=(.9, 2.0, 1.2), bow=2.0, slots=()):
         s.c, s.tank = casing, tank; s.slots = slots
-        super().__init__(name, L, B, T, top, colours, 'deck', fore=(bow, 1.3), aft=(1.7, 1.4), stern=(.12, .10), mid=(-.12, .12), rake=rake, extra={'bottom': sea.bottom('bottom', colours['low'])}, rows=slots)
+        super().__init__(name, L, B, T, top, colours, 'deck', fore=(bow, 1.3), aft=(1.7, 1.4), stern=(.12, .10), mid=(-.12, .12), rake=rake, transom=True, extra={'bottom': sea.bottom('bottom', colours['low'])}, rows=slots)
 
     def stations(s, ks, steps, deck, decks, boot):
         h, m, L, B = s.h, s.m, s.L, s.B; q0 = B / 2 * s.c; tz, ta, tb = s.tank; R = []

@@ -22,7 +22,13 @@ enum Kind : uint8_t {
     kWindField, kWindTrees, kWindHigh, kGrasshoppers, kCrickets, kSea, kWater,
     kRobin, kTit, kLark, kCrow, kPigeon, kOwl, kDog, kHen, kRooster, kBell,
     // The staff room
-    kPaper, kPencil, kStamp, kTelephone,
+    kPaper, kPencil, kStamp, kTelephone, kTypewriter,
+    // Weather and what it makes of the ground: loops
+    kRainGrass, kRainLeaves, kRainRoof, kRainCanvas, kMud, kSnow,
+    // What a shell does besides bursting: passing over, and what gives way under it; fires; tracks on what is left
+    kRush, kRoof, kWall, kTree, kFence, kSplinters, kTiles, kBlaze, kRubble,
+    // Many men together, without words: only made if asked for. A single one shouting was tried and left out: too clean, a machine's voice
+    kCheer, kSong,
     kSounds
 };
 const char* name(Kind k);
@@ -34,7 +40,7 @@ struct Sound {
 };
 class Bank {
 public:
-    void make(int threads = 3);                                 // some seconds of work in all; may be called on any thread
+    void make(int threads = 3, bool voices = false);            // some seconds of work in all; may be called on any thread
     void stop() { stop_ = true; }                               // from another thread: give up making
     bool ready() const { return ready_.load(std::memory_order_acquire); }
     const std::vector<Sound>& of(Kind k) const { return sounds_[k]; }

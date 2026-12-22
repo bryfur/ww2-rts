@@ -57,9 +57,9 @@ def man(pos):
 def shoot(path, target, direction, width, ortho=False, res=(900, 640), lens=70):
     s = bpy.context.scene; c = bpy.data.cameras.new('c'); o = bpy.data.objects.new('c', c); s.collection.objects.link(o)
     t = V(target); d = V(direction).normalized()
-    if ortho: c.type = 'ORTHO'; c.ortho_scale = width; o.location = t + d * 30
+    if ortho: c.type = 'ORTHO'; c.ortho_scale = width; o.location = t + d * max(30, width * 1.2)
     else: c.lens = lens; o.location = t + d * (width * lens / 36)
-    c.clip_end = 500
+    c.clip_end = 4000
     o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
     s.camera = o; s.render.resolution_x, s.render.resolution_y = res; s.render.filepath = path
     bpy.ops.render.render(write_still=True); bpy.data.objects.remove(o)

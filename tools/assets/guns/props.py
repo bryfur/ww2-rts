@@ -134,7 +134,7 @@ def net():
         e = min(1, (1 - max(abs(x) / X, abs(y) / Y)) / .38)
         return max(.03, z * max(0, e) ** .55)
     def cover(level):
-        n = (15, 9, 5, 3)[level]
+        n = (15, 9, 5, 5)[level]
         v = []
         for i in range(n):
             for j in range(n):

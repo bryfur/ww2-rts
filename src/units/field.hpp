@@ -3,6 +3,7 @@
 #pragma once
 #include "cast.hpp"
 #include "land.hpp"
+#include "physics/drive.hpp"
 #include "roads.hpp"
 #include "sim/sim.hpp"
 #include "sound/fire.hpp"
@@ -60,8 +61,10 @@ struct Body {
     bool grooms = false;                        // stands at a horse's flank
     float z = 0, nx = 0, ny = 0;
     bool placed = false;
+    uint32_t rides = 0;                         // render::Models::Instance::pose, of a vehicle
     int16_t host = -1;                          // moves with this item both at the start and at the end
     int32_t route = -1, steps = 0;              // offsets to the left in Track::routes, when something stands in the way
+    int16_t drive = -1;                         // of a vehicle off the road: its way, in Track::drives
     float gone = 0;                             // metres it has moved before this beat, for dust
     float far = 0;                              // and in it
     float reach = 1;                            // the share of the way to its place that it makes in this beat
@@ -70,6 +73,11 @@ struct Body {
     // When it moves within the beat, if that is ours to say: all the time, by bounds, or once to its new place.
     enum Timing : uint8_t { Whole, Bounds, Settle } timing = Whole;
     float need = 1, lot = 0;                    // the share of the beat it takes at its natural speed; its luck
+    // Vehicles: how fast they came into this beat (metres a second), and the shares of dt they take to set off and to stop.
+    float came = 0, up = 0, down = 0;
+    struct Push { float at, lasts, pull; } push[4] = {{-99, 0, 0}, {-99, 0, 0}, {-99, 0, 0}, {-99, 0, 0}};       // setting off and stopping, the last first: seconds of the beat, below 0 before it; metres a second in a second
+    // How much of its way in this beat it has made at f: 0..1.
+    float share(float f) const { const float v = std::clamp((f - t0) / dt, 0.0f, 1.0f); return up > 0 || down > 0 ? physics::eased(v, up, down) : v; }
     // Kept by whoever draws it: legs and wheels turn by the way made on screen, so nobody slides at any pace or size.
     float stride = 0, roll = 0, way = 0;        // steps, metres rolled at its size, and how much of this beat's way that covers
 };
@@ -108,6 +116,8 @@ struct Track {
     Spot seen0{0, 0}, seen1{0, 0};              // the middle of its men or fighting vehicles as they are drawn, when the beat begins and ends
     std::vector<Memory> memory;                 // by item; empty until somebody draws it
     std::vector<float> routes;
+    std::vector<physics::Drive> drives;
+    int driven = 0;                             // how many of them count in this beat
     float brisk = 1, retimed = 0;               // how much the bodies' moves are drawn out; since when in this beat
     float late = 0;                             // of somebody who sets out in the middle of a beat: when
     int16_t number = 0;                         // of a German tank company: painted on its tanks, before platoon and vehicle
@@ -228,6 +238,11 @@ private:
     bool follow(const sim::Battle& b, const sim::Company& c, Track& t, Stance& o, const Stance* p);
     void casualties(const sim::Battle& before, const sim::Battle& now, int company);
     void shoot(const sim::Battle& before, const sim::Battle& now);
+    // Whose shot put which vehicle out of action, and when: verdict.cpp.
+    struct Verdict { int target, kind; bool wrecked; float f; size_t volley; uint32_t shot; };
+    std::vector<Verdict> verdicts_;
+    void judge(const sim::Battle& before, const sim::Battle& now);
+    Round* sentence(int company, int kind, bool wrecked, float& f);
     void layout(Track& t, const Stance& s, uint32_t seed, int memory);
     static float room(const Item& it, const Stance& s, Travel travel);
 public:

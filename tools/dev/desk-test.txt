@@ -4,6 +4,17 @@ shot desk1
 click @menu:Settings
 wait 0.2
 shot desk2
+click @set:Speed_of_the_map+
+click @menu:Keys
+wait 0.2
+shot desk13
+# G takes the place of N, and N that of G; and back.
+click @key:next
+key g
+wait 0.2
+shot desk14
+click @keys:usual
+click @button:Back
 click @button:Back
 click @menu:Sources
 wait 0.2
@@ -74,6 +85,7 @@ wait 3
 key Escape
 wait 0.3
 # Called off: no war, and the countries are asked one by one.
+click @menu:Begin_anew
 click @menu:New_war
 expect new war
 wait 3

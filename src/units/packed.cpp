@@ -2,6 +2,7 @@
 #include "figures.hpp"
 #include "looks.hpp"
 #include "packed.hpp"
+#include "rides.hpp"
 #include "render/models.hpp"
 #include <cstring>
 #include <map>
@@ -191,6 +192,7 @@ bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
     }
     const float heading = f.yaw, aim = p.aims ? std::remainder(p.aim - heading, 6.2831853f) : 0;
     i.aim = int16_t(aim / 3.14159265f * 32767), i.recoil = uint8_t((body ? fade : std::clamp(p.recoil, 0.0f, 1.0f)) * 255), i.stow = own.folded || towed(m) ? 255 : 0;
+    if (what.skeleton == 0xffff) i.pose = p.rides;
     if (!body) i.use = uint8_t(2 + hash % 10u) | (p.outside >= 0 ? 0xf0 : 0);
     pack_->add(i, dist);
     if (p.number && !p.burnt && !ruined && table.digits[0][0] >= 0) {
@@ -296,6 +298,13 @@ float lengthOf(uint16_t look) {
     if (!look || look >= table.looks.size() || !table.looks[look].many) return 0;
     const auto& m = table.pack->models[size_t(table.looks[look].id[0])];
     return m.foot[3] - m.foot[0];
+}
+const physics::Chassis& chassisOf(Model m, uint16_t look, uint32_t who) {
+    if (const Known& k = kindOf(m, look); k.many) return chassisOf(*table.pack, markOf(k, who), towed(m));
+    static physics::Chassis plain[kModels];
+    static bool known_[kModels] = {};
+    if (!known_[m]) known_[m] = true, plain[m] = chassisOf(int(m));
+    return plain[m];
 }
 float depthOf(Model m) {
     const Known& k = known(m);

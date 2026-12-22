@@ -442,6 +442,7 @@ void Ui::armySheet(Paint& p, app::Game& g) {
         tall = std::min(float(n) * 22 * s, std::floor((p.v.h - 200 * s) / (22 * s)) * 22 * s);
     }
     army_ = {e, e, e + kWide * s, e + 46 * s + tall};
+    const Laid laid = lay(p, 2);
     p.sheet(army_, 2);
     hots_.push_back({army_, {}, {}});
     const float x = army_.x0 + 12 * s;
@@ -534,6 +535,7 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
     const float h = (54 + float(words.size()) * 16 + 8 + (foe ? 0 : 5 * 16 + 38 + (one ? 16 : 0) + (battle || down ? 30 : 0)) + float(show + (!one && more)) * 20 + (foe ? 6 : 44)) * s;
     const float x0 = kEdge * s, y0 = p.v.h - kEdge * s - h;
     unit_ = {x0, y0, x0 + w, y0 + h};
+    const Laid laid = lay(p, 3);
     p.sheet(unit_, 3);
     hots_.push_back({unit_, {}, {}});
     const float x = x0 + 12 * s, r = x0 + w - 12 * s;
@@ -607,9 +609,9 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
 // ---- War diary, and its other pages ---------------------------------------------------------------------------------
 void Ui::warDiary(Paint& p, app::Game& g) {
     const float s = p.s, l = std::max(1.0f, s);
-    const Rect r = diary_;
-    p.sheet(r, 5);
-    hots_.push_back({r, {}, [this](int d) { warScroll_ = std::max(0, warScroll_ + d * 2); }});
+    const Laid laid = lay(p, 5);
+    const Rect r = diary_, seen = diaryPaper(p);
+    hots_.push_back({seen, {}, [this](int d) { warScroll_ = std::max(0, warScroll_ + d * 2); }});
     static const char* const title[] = {"War diary", "Losses", "The clock", "The fighting"};
     const float x = r.x0 + 12 * s, rule = r.x0 + 55 * s;
     p.type(x, r.y0 + 26 * s, title[page_], 16);
@@ -620,7 +622,7 @@ void Ui::warDiary(Paint& p, app::Game& g) {
     if (page_ == 1) return lossesPage(p, g);
     if (page_ == 2) return warEventsPage(p, g);
     if (page_ == 3) return fightsPage(p, g);
-    p.t.box(rule, r.y0 + 34 * s, rule + l, r.y1 - 10 * s, alpha(kRed, 0.35f));
+    p.t.box(rule, r.y0 + 34 * s, rule + l, seen.y1 - 10 * s, alpha(kRed, 0.35f));
 
     // From high up only what shakes Europe; lower down what the theatre hears, and close by what the neighbours do.
     const double dist = p.v.camera.dist, reach = std::max(120e3, dist * 0.8);
@@ -641,7 +643,9 @@ void Ui::warDiary(Paint& p, app::Game& g) {
         if (used + h > room) break;
         written.push_back(std::move(lines)), used += h, --first;
     }
+    if (shown.empty()) p.sign(x, r.y0 + 53 * s, "Nothing yet.", 13, kFaint);
     float y = r.y0 + 40 * s;
+    diaryNeed_ = shown.empty() ? 66 * s : used + 44 * s;
     for (int k = first; k < last; ++k) {
         const News& n = *shown[size_t(k)];
         if (k == first || shown[size_t(k) - 1]->hour / 24 != n.hour / 24) {
@@ -680,7 +684,7 @@ void Ui::lossesPage(Paint& p, app::Game& g) {
         y += 7 * s;
     }
     p.t.box(x, y, r, y + l, kRule);
-    p.sign(x, diary_.y1 - 12 * s, "The enemy's are our estimate.", 11.5f, kFaint);
+    p.sign(x, y + 18 * s, "The enemy's are our estimate.", 12, kFaint), diaryNeed_ = y - diary_.y0 + 28 * s;
 }
 
 // Where divisions of ours are fighting, the greatest first; any of them can be led in person.
@@ -732,7 +736,8 @@ void Ui::fightsPage(Paint& p, app::Game& g) {
         const Spot at = spot(g, k.cell);
         row(c.place(k.cell), names(ours), k.hours ? say("in %d hours", k.hours) : "now", !k.hours, [&g, at, one = ours[0]] { g.formations = {one}, g.lookAt(at.x, at.y, 180e3); }, say("clash:%d", ++n));
     }
-    if (y < diary_.y0 + 40 * s) p.type(x, y + 17 * s, "All quiet.", 13);
+    if (y < diary_.y0 + 40 * s) p.type(x, y + 17 * s, "All quiet.", 13), y += 24 * s;
+    diaryNeed_ = y - diary_.y0 + 6 * s;
 }
 
 void Ui::warEventsPage(Paint& p, app::Game&) {
@@ -740,6 +745,7 @@ void Ui::warEventsPage(Paint& p, app::Game&) {
     float y = diary_.y0 + 42 * p.s;
     for (int i = 0; i < kWarHappenings; ++i) holdRow(p, y, what[i], warHolds_[i], say("warhold:%d", i));
     const float s = p.s, r = diary_.x1 - 12 * s;
+    diaryNeed_ = y - diary_.y0 + 34 * s;
     if (y + 26 * s > diary_.y1) return;
     p.sign(diary_.x0 + 12 * s, y + 17 * s, "comes at", 13.5f), p.type(r - 56 * s, y + 17 * s, morningAt_ < 0 ? "never" : say("%02d:00", morningAt_), 13, kInk, Right);
     button(p, {r - 48 * s, y + 3 * s, r - 26 * s, y + 22 * s}, "-", 0, false, [this] { morningAt_ = morningAt_ < 0 ? 23 : morningAt_ - 1; }, kInk, "morning-");
@@ -749,11 +755,12 @@ void Ui::warEventsPage(Paint& p, app::Game&) {
 // ---- The morning report ----------------------------------------------------------------------------------------------
 void Ui::morningSheet(Paint& p, app::Game& g) {
     const Campaign& c = *g.war;
-    const float s = p.s, l = std::max(1.0f, s), w = 700 * s, h = 560 * s, x0 = p.v.w / 2 - w / 2, y0 = p.v.h / 2 - h / 2;
+    const float s = p.s, l = std::max(1.0f, s), w = 700 * s, most = 560 * s, h = std::clamp(morningNeed_, 260 * s, most), x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
     const Morning& now = mornings_.back();
     const Morning* before = mornings_.size() > 1 ? &mornings_[mornings_.size() - 2] : &mornings_[0];
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, 70));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
+    const Laid laid = lay(p, 12);
     p.sheet({x0, y0, x0 + w, y0 + h}, 12);
     const float x = x0 + 30 * s, e = x0 + w - 30 * s, mid = x0 + 372 * s;
     float y = y0 + 42 * s;
@@ -782,6 +789,8 @@ void Ui::morningSheet(Paint& p, app::Game& g) {
         y -= 6 * s;
     }
 
+    const float left = y;
+
     // Right: the last day, the price of it, and who is in trouble.
     y = top;
     p.sign(mid, y, "The last day", 13, kFaint), y += 18 * s;
@@ -807,15 +816,15 @@ void Ui::morningSheet(Paint& p, app::Game& g) {
     for (size_t i = 1; i < c.nations.size(); ++i) if (c.enemies(g.nation, uint8_t(i)) && now.nations[i].dead + now.nations[i].prisoners > 100) {
         const Nation &t = now.nations[i], &u = before->nations[i];
         row(t.name + ", men", t.dead - u.dead, t.dead, false), row(t.name + ", prisoners", t.prisoners - u.prisoners, t.prisoners, false);
-        if (y > y0 + h - 150 * s) break;
+        if (y > y0 + most - 150 * s) break;
     }
     y += 18 * s;
     std::vector<int> worst;
     for (size_t i = 0; i < c.units.size(); ++i) if (auto& u = c.units[i]; u.nation == g.nation && !u.gone_() && u.state != State::Mobilising && (c.stores(u) < 300 || u.cohesion < 380 || u.cut >= 12)) worst.push_back(int(i));
     std::stable_sort(worst.begin(), worst.end(), [&](int k, int m) { return c.units[size_t(k)].cohesion < c.units[size_t(m)].cohesion; });
-    if (!worst.empty() && y < y0 + h - 100 * s) {
+    if (!worst.empty() && y < y0 + most - 100 * s) {
         p.sign(mid, y, "In need", 13, kFaint), y += 17 * s;
-        for (size_t k = 0; k < worst.size() && y < y0 + h - 62 * s; ++k) {
+        for (size_t k = 0; k < worst.size() && y < y0 + most - 62 * s; ++k) {
             const Unit& u = c.units[size_t(worst[k])];
             const Rect line{mid - 6 * s, y - 13 * s, e + 6 * s, y + 5 * s};
             if (line.has(mx_, my_)) p.t.box(line.x0, line.y0, line.x1, line.y1, alpha(kInk, 0.07f));
@@ -824,6 +833,7 @@ void Ui::morningSheet(Paint& p, app::Game& g) {
             y += 18 * s;
         }
     }
+    morningNeed_ = std::max(left, y) - y0 + 52 * s;             // for the next frame
     button(p, {e - 130 * s, y0 + h - 44 * s, e, y0 + h - 18 * s}, "Carry on", 0, false, [this, &g] { morning_ = false, g.paused = false; }, kBlue);
 }
 
@@ -837,6 +847,7 @@ void Ui::endSheet(Paint& p, app::Game& g) {
     const float s = p.s, l = std::max(1.0f, s), w = 560 * s, h = 470 * s, x0 = p.v.w / 2 - w / 2, y0 = p.v.h / 2 - h / 2;
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, 70));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
+    const Laid laid = lay(p, 13);
     p.sheet({x0, y0, x0 + w, y0 + h}, 13);
     const float x = x0 + 32 * s, e = x0 + w - 32 * s, c1 = x0 + 372 * s;
     float y = y0 + 44 * s;

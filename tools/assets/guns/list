@@ -75,3 +75,11 @@ planes.py pzl11
 planes.py pzl23
 planes.py pzl37
 planes.py rwd14
+trains.py guns
+trains.py assault
+trains.py engine
+trains.py flat
+trains.py boxcar
+trains.py locomotive
+trains.py german
+trains.py tatra

@@ -3,6 +3,7 @@
 #include "paint.hpp"
 #include "words.hpp"
 #include "account.hpp"
+#include "quiet.hpp"
 #include "campaign/battlefield.hpp"
 #include "campaign/campaign.hpp"
 #include "navy/layer/sea.hpp"
@@ -404,11 +405,29 @@ private:
     void runOn(app::Game&);
     void stopRun(app::Game&, const std::string& why);
     void watchRun(app::Game&);
+    // quiet.cpp: N on the map, days and weeks until something needs him
+    struct Run {
+        bool on = false, byDay = false;                         // byDay: a front of his moves, or one of his divisions attacks: no more than a day at a time
+        int from = 0, until = 0, seen = -1;                     // hours of the calendar: begun, at most, last looked at
+        size_t news = 0;                                        // news_ before it began
+        std::set<std::string> asked;                            // questions that lay open then
+        std::map<int, int> marks;                               // [day]: the weight of what it brought
+        size_t lines = 0;                                       // of the diary, on the paper
+        double shown = 0;                                       // the day on the paper: it follows the clock, which goes by jerks
+    } run_;
+    Quiet quiet_;
+    std::set<std::string> signed_;                              // what the answers to the questions he had read like as news
+    int savedAt_ = -1;                                          // the hour of the last save by itself while the days go by
+    void runDays(app::Game&), everyHour(app::Game&), endDays(app::Game&, const std::string& why, int cell = -1, bool said = false);
+    bool stayHand(app::Game&, const SDL_Event&);
+    bool daysSlip(Paint&, app::Game&);
+    void daysTab(Paint&, app::Game&);
+    int rings_ = 0;                                             // calls so far
     double calledAt_ = -100;                                    // the last slip from the field that did not hold the clock
     std::string wireSays_;                                      // who does what about it
     Spot callAt_{}, back_{};                                    // of the last call; where one was before following it
     double backDist_ = 0, onFrom_ = -1;                         // onFrom_: the minute N was pressed
-    size_t onNotes_ = 0, onNews_ = 0, onPapers_ = 0;
+    size_t onNotes_ = 0, onPapers_ = 0;
     int onOrders_ = 0, onLosses_ = 0, onTable_ = -1;
     size_t onSize_ = 0;
     std::string wire_;                                          // why the clock was held

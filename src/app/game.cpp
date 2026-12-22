@@ -162,7 +162,9 @@ void Game::advance(double real) {
     if (paused) return;
     double left = real * speed;                                 // minutes to go
     // The clock slows before the picture does: half of a slow frame may go to the war, and 8 ms of a quick one.
-    auto until = std::chrono::steady_clock::now() + std::chrono::microseconds(std::max(8000, int(real * 500000)));
+    // Where he lets it run on to the next event the calendar is what he looks at: then three quarters, and 24 ms.
+    const bool on = pace.run > pace.kWish[1][3];
+    auto until = std::chrono::steady_clock::now() + std::chrono::microseconds(on ? std::max(24000, int(std::min(real, 0.2) * 750000)) : std::max(8000, int(real * 500000)));
     for (;;) {
         const double span = span_ / 60.0;
         if (fraction_ * span + left < span) { fraction_ += left / span; break; }
@@ -175,6 +177,7 @@ void Game::advance(double real) {
         span_ = to - seconds_, seconds_ = to, fraction_ = 0;
         if (now_) for (auto& f : onBeat) f(*before_, *now_);
         if (now_ && to % 60 == 0) for (auto& f : onMinute) f(*before_, *now_);
+        if (pace.run > 0) for (auto& f : onRun) f();
         if (paused) break;                                      // something has happened that the player wants to see
         if (std::chrono::steady_clock::now() > until) left = std::min(left, 0.999 * span_ / 60);
     }

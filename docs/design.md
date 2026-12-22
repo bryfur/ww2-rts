@@ -127,7 +127,7 @@ A word by radio shows after 3–7 real seconds at 3×. Estimated cost: under twi
 | Space | Stop; orders still work |
 | K | Lock the pace, no brake |
 | G, Z | Go to the call, landing on companies firing; back to the old view |
-| N | On to the next: 10 game minutes a second, until contact, loss, an order arriving, an attack or dusk; at most an hour, on the map a day |
+| N | On to the next: 10 game minutes a second, until contact, loss, an order arriving, an attack or dusk; at most an hour. On the map the days go by, six to eight a second if the machine can, until something needs him (src/ui/quiet.hpp): a paper that asks, a day before one is due, an order that has arrived or been carried out, a division ready, an attack on us, a war; a month at most, and a day while a front of ours moves. Any key or click stops it |
 | X | Across to the next starred battle |
 
 Only decisions of state and the evening report stop the clock; both can be switched off.

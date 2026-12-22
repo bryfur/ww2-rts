@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <utility>
 
 namespace units {
 namespace {
@@ -142,6 +143,7 @@ void Field::stand(const sim::Battle& b, const sim::Battle* before, int i, Stance
         }
         return;
     }
+    if (o.form == Rest && t.near && !t.cast->works && later() && !(before && p.form == Rest && !o.moving && !p.street.empty())) { t.astray = true; return; }
     if (o.form == Rest && t.near && !t.cast->works) lodge(b, i, o, before && p.form == Rest && !o.moving ? &p : nullptr);
     if (o.form != Column) return;
     if (t.near && follow(b, c, t, o, before && p.form == Column && p.led ? &p : nullptr)) return;
@@ -178,10 +180,19 @@ void Field::stand(const sim::Battle& b, const sim::Battle* before, int i, Stance
     o.way = std::move(back), o.way.insert(o.way.end(), front.begin() + 1, front.end());
 }
 
+namespace {
+struct Spent {                                                  // adds the time from here to the end of the block
+    double& to;
+    std::chrono::steady_clock::time_point began = std::chrono::steady_clock::now();
+    ~Spent() { to += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - began).count(); }
+};
+}  // namespace
+
 // The street the vehicles of a company at rest stand in. Whoever comes later parks further on.
 void Field::lodge(const sim::Battle& b, int i, Stance& o, const Stance* p) {
     if (!roads || !roads->known()) return;
     if (p && !p->street.empty()) { o.street = p->street, o.kerb = p->kerb; return; }
+    const Spent watch{sought_};
     Spot on;
     float along = 0;
     if (!roads->near({o.x, o.y}, 170, on, nullptr, &along)) return;
@@ -251,7 +262,15 @@ bool Field::follow(const sim::Battle& b, const sim::Company& c, Track& t, Stance
         const Spot got = o.road.point(t.mid);
         if (off > 300 || hyp(got.x - me.x, got.y - me.y) > 360) p = nullptr;                             // it has lost its way: begin again
     }
+    if (!p && later()) {
+        t.astray = true;
+        if (!again) return o.led = false;                       // for the time being as the battle has him
+        o.turned = false, o.road = t.s[1].road, o.here = o.was = t.s[1].here, o.back = t.s[1].back;       // or he waits where he is
+        t.mid = o.here + std::fabs(t.lag);
+        return true;
+    }
     if (!p) {
+        const Spent watch{sought_};
         if (!o.moving) o.off = 1, t.halted = 2;
         o.turned = again;                                       // nobody can follow the old way into the new one
         const float behind = half + (clock < 0 || arrives_ ? 1080.0f : 160.0f);       // room for the queue
@@ -295,21 +314,53 @@ void Field::attend(const sim::Battle& before, const sim::Battle& now, int i, boo
     arrives_ = false;
 }
 
+// Till then he stands where the last beat left him, see bodies(); if it takes too long he goes as the battle has him.
+void Field::seek(const sim::Battle& b, int i) {
+    Track& t = tracks[size_t(i)];
+    Stance& s = t.s[2];
+    if (!std::exchange(t.astray, false) || t.cached == clock || b.companies[size_t(i)].gone()) return;
+    seeks_ = true;
+    if (s.form == Rest) lodge(b, i, s, nullptr);
+    else if (const bool again = s.led; s.form == Column && follow(b, b.companies[size_t(i)], t, s, nullptr)) {
+        s.turned = again;
+        t.lag += std::clamp(std::min(queue(b, i), 1000.0f) - t.lag, -70 * span_, 70 * span_);       // as in spread()
+        s.here = std::max(t.cast->column / 2 + 5, t.mid - t.lag);
+        const Spot q = s.road.point(s.here);
+        s.mx = q.x, s.my = q.y;
+    }
+    seeks_ = false;
+}
+
 // How many metres company i waits for those of its side on the same road.
 float Field::queue(const sim::Battle& b, int i) {
     Track& t = tracks[size_t(i)];
     Stance& s = t.s[2];
+    if (t.cast->escort) return t.beside = false, s.side = 0;    // those keep to whom they guard
+    // Whoever may be on it at all: with two hundred on the march each asks this of all others, so the cheap questions come first.
+    auto near = [&](size_t v, float need) {
+        const Track& q = tracks[v];
+        const Stance& r = q.s[2];
+        if (r.form != Column || !r.led || int(v) == i || q.cast->escort || b.companies[v].side != b.companies[size_t(i)].side) return false;
+        const float dx = r.x - s.x, dy = r.y - s.y, most = need + 1100;
+        return dx * dx + dy * dy <= most * most && std::cos(r.face - s.face) > -0.5f;
+    };
     // How far ahead of my place by the war's count he is on my road, metres; false if he is on another. As the war has him, or where he waits:
     // that may be on another road than his own place, round the last corner, and there he is met.
     auto ahead = [&](size_t v, bool waits, float need, float& on) {
         const Track& q = tracks[v];
-        if (int(v) == i || t.cast->escort || q.cast->escort || q.s[2].form != Column || !q.s[2].led || b.companies[v].side != b.companies[size_t(i)].side || std::cos(q.s[2].face - s.face) <= -0.5f || hyp(q.s[2].x - s.x, q.s[2].y - s.y) > need + 1100) return false;
         const float middle_ = waits ? std::max(q.cast->column / 2 + 5, q.mid - q.lag) : q.mid;
         // They may share it for a part only: its middle, its ends or a place between them must be on it.
-        for (const float part : {0.0f, 0.5f, -0.5f, 0.25f, -0.25f}) {
-            const float k = part * q.cast->column;
+        static constexpr float kParts[5] = {0.0f, 0.5f, -0.5f, 0.25f, -0.25f};
+        const Way& his = q.s[2].road;
+        Track::Marks& m = q.marks[waits];
+        if (m.middle != middle_ || m.length != his.length() || m.road != his.p.data() || m.at != clock) {
+            m.middle = middle_, m.length = his.length(), m.road = his.p.data(), m.at = clock;
+            for (int n = 0; n < 5; ++n) m.spots[n] = his.point(middle_ + kParts[n] * q.cast->column);
+        }
+        for (int n = 0; n < 5; ++n) {
+            const float k = kParts[n] * q.cast->column;
             float off = 0;
-            on = s.road.nearest(q.s[2].road.point(middle_ + k), std::max(0.0f, t.mid - need - 1050), t.mid + need + 50, &off, 10) - k - t.mid;
+            on = s.road.nearest(m.spots[n], std::max(0.0f, t.mid - need - 1050), t.mid + need + 50, &off, 10) - k - t.mid;
             if (off < 10) return true;
         }
         return false;
@@ -320,6 +371,7 @@ float Field::queue(const sim::Battle& b, int i) {
             const Track& q = tracks[v];
             if (q.beside != beside) continue;
             const float need = (q.cast->column + t.cast->column) / 2 + 25;       // as far behind him as both are long
+            if (!near(v, need)) continue;
             const bool same = ahead(v, false, need, war), meets = ahead(v, true, need, now);
             // Whoever is in front by the war's count stays there; of two in one place, or from two roads, the first in the list.
             if ((!same && !meets) || !(same && std::fabs(war) >= 1 ? war > 0 : int(v) < i)) continue;
@@ -340,31 +392,35 @@ float Field::queue(const sim::Battle& b, int i) {
     for (size_t v = 0; v < tracks.size() && !full; ++v) {
         const Track& q = tracks[v];
         const float need = (q.cast->column + t.cast->column) / 2 + (t.s[1].side > 0 ? 60 : 25);
-        full = !q.beside && ahead(v, true, need, on) && std::fabs(on + mine) < need;
+        full = !q.beside && near(v, need) && ahead(v, true, need, on) && std::fabs(on + mine) < need;
     }
     s.side = full ? 1.0f : 0.0f;
     return mine;
 }
 
 // Those who have just been put on their roads have not queued yet, and it would take them minutes: now, before anybody sees them.
+// Up to six rounds, until nobody moves. A round of two hundred takes some milliseconds, so each has a picture of its own.
 void Field::queued(const sim::Battle& b) {
-    if (!anew_) return;
-    anew_ = false;
-    bool still = false;                                         // nobody has moved in a whole round: nor would he in the next
-    for (int pass = 0; pass < 6 && !still; ++pass) for (size_t i = (still = true, 0); i < tracks.size(); ++i) {
-        Track& t = tracks[i];
-        if (!t.arrived || t.s[2].form != Column || !t.s[2].led) continue;
-        const bool beside = t.beside;
-        const float side = t.s[2].side, lag = std::min(queue(b, int(i)), 1000.0f), more = lag - t.lag, least = t.cast->column / 2 + 5;
-        still &= lag == t.lag && beside == t.beside && side == t.s[2].side;
-        t.lag = lag;
-        if (Stance& a = t.s[1]; a.form == Column && a.led) a.side = t.s[2].side, a.here = std::max(least, a.here - more);
-        Stance& s = t.s[2];
-        s.was = std::max(least, s.was - more), s.here = std::max(least, t.mid - lag);
-        for (Stance* z : {&t.s[1], &t.s[2]}) if (z->form == Column && z->led) { const Spot q = z->road.point(z->here); z->mx = q.x, z->my = q.y; }
-        t.cached = -1;
+    if (anew_) anew_ = false, rounds_ = 6;
+    while (rounds_ > 0) {
+        bool still = true;                                      // nobody has moved in a whole round: nor would he in the next
+        for (size_t i = 0; i < tracks.size(); ++i) {
+            Track& t = tracks[i];
+            if (!t.arrived || t.s[2].form != Column || !t.s[2].led) continue;
+            const bool beside = t.beside;
+            const float side = t.s[2].side, lag = std::min(queue(b, int(i)), 1000.0f), more = lag - t.lag, least = t.cast->column / 2 + 5;
+            still &= lag == t.lag && beside == t.beside && side == t.s[2].side;
+            t.lag = lag;
+            if (Stance& a = t.s[1]; a.form == Column && a.led) a.side = t.s[2].side, a.here = std::max(least, a.here - more);
+            Stance& s = t.s[2];
+            s.was = std::max(least, s.was - more), s.here = std::max(least, t.mid - lag);
+            for (Stance* z : {&t.s[1], &t.s[2]}) if (z->form == Column && z->led) { const Spot q = z->road.point(z->here); z->mx = q.x, z->my = q.y; }
+            t.cached = -1;
+        }
+        if (--rounds_ && still) rounds_ = 0;
+        if (!rounds_) for (Track& t : tracks) t.arrived = false;
+        if (most_ < 1e8) return;
     }
-    for (Track& t : tracks) t.arrived = false;
 }
 
 // The simulation lets companies stand on the same spot. Move their pictures apart; only within a battalion, where it happens.
@@ -595,6 +651,7 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
         if (s.form == Column || c.travel == Travel::Rail) {
             along(s.way, s.here + (s.back ? -a.x : a.x), p.x, p.y, p.h);
             p.x -= std::sin(p.h) * (a.y + s.side), p.y += std::cos(p.h) * (a.y + s.side);
+            if (it.turned) p.h += kPi;
             if (c.travel == Travel::Rail) p.ox = p.x - s.mx, p.oy = p.y - s.my, p.x = s.mx, p.y = s.my;      // coupled at any size
             else if (known) stand(i, p.x, p.y, 0, false, true);             // roads cross water
             continue;
@@ -767,7 +824,7 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed, bool now) {
     const bool fresh = t.cached != clock;
     // A company that crosses country takes a millisecond or more, and a dozen of them begin their beat in the same picture. Beyond some
     // milliseconds the others stand for a picture or two where the last beat left them, which is where this one begins.
-    if (fresh && !now && spent_ > most_ && t.cached >= 0 && clock - t.cached <= int(t.secs) && t.left_.size() == t.cast->items.size() && !t.bodies.empty()) { t.held = true; return t.bodies; }
+    if (fresh && !now && (spent_ > most_ || t.astray) && t.cached >= 0 && clock - t.cached <= int(t.secs) && t.left_.size() == t.cast->items.size() && !t.bodies.empty()) { t.held = true; return t.bodies; }
     t.held = false;
     struct Watch { double& to; std::chrono::steady_clock::time_point began = std::chrono::steady_clock::now(); ~Watch() { to += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - began).count(); } } watch{spent_};
     const int seen = land.seen(t.s[2].mx, t.s[2].my);            // a house that falls sends nobody anywhere before the next beat
@@ -1507,10 +1564,10 @@ void Field::place(const sim::Battle& now, int i) {
 
 void Field::beat(const sim::Battle& before, const sim::Battle& now) {
     if (before.seconds() != clock || tracks.size() != now.companies.size()) begin(before, &now, false);
-    grown_ = 0, from_ = before.seconds(), clock = now.seconds(), secs_ = float(std::max(1, clock - from_)), span_ = secs_ / 60;
+    grown_ = 0, sought_ = 0, from_ = before.seconds(), clock = now.seconds(), secs_ = float(std::max(1, clock - from_)), span_ = secs_ / 60;
     for (size_t i = 0; i < tracks.size(); ++i) {
         Track& t = tracks[i];
-        t.s[0] = std::move(t.s[1]), t.s[1] = std::move(t.s[2]), t.s[2] = Stance(), t.secs = secs_, t.shown = clock;
+        t.s[0] = std::move(t.s[1]), t.s[1] = std::move(t.s[2]), t.s[2] = Stance(), t.secs = secs_, t.shown = clock, t.astray = false;
         if (now.companies[i].gone() && before.companies[i].gone()) continue;
         if (before.companies[i].gone()) {                       // back in the fight, with something repaired
             t.quiet = 99, t.trail.clear(), t.push = {0, 0}, t.lag = 0, t.cached = -1;

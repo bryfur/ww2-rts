@@ -3,6 +3,9 @@ kind	name	nation	lon	lat	size	miles	note
 port	Bizerta	France	9.87	37.27	4		
 port	Oran	France	-0.65	35.71	4		Mers-el-Kébir
 port	Algiers	France	3.07	36.775	4		
+port	Philippeville	France	6.905	36.887	2		the harbour of Constantine
+port	Bône	France	7.77	36.90	2		
+port	Tunis	France	10.305	36.81	3		La Goulette
 port	Casablanca	France	-7.61	33.61	4		
 port	Beirut	France	35.52	33.905	3		
 port	Brunsbüttel	Germany	9.13	53.89	2		roads at the western end of the Kiel Canal
@@ -14,6 +17,7 @@ port	Leros	Italy	26.85	37.13	2
 port	Siracusa	Italy	15.29	37.06	2		
 port	Augusta	Italy	15.22	37.225	3		
 port	Tobruk	Italy	23.98	32.08	2		
+port	Benghazi	Italy	20.05	32.112	3		
 port	Tripoli	Italy	13.185	32.905	3		
 port	Rhodes	Italy	28.23	36.45	2		
 port	Leith	United Kingdom	-3.17	55.985	3		

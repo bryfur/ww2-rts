@@ -81,8 +81,7 @@ void Ui::bridgeSlip(Paint& p, app::Game& g) {
     size_t k = 0;                                               // it lies below what is called from above
     while (k < b.bridges.size() && b.bridges[k].id != span_) ++k;
     if (k == b.bridges.size()) { span_ = 0; return; }
-    sim::Bridge q = b.bridgesAs(g.player)[k];
-    if (q.state == sim::Bridge::Whole) q.spared |= wishes_.count(q.id) > 0;
+    const sim::Bridge q = b.bridgeAs(b.bridges[k], g.player);
     int sent = -1;                                              // who is on his way there, and only while that is his order
     for (size_t i = 0; i < b.companies.size() && sent < 0; ++i) if (const Company& c = b.companies[i]; c.held && c.bridge == q.id && !c.gone() && own(g, int(i))) sent = int(i);
     if (sent != spanSent_) spanSent_ = sent, spanAt_ = -1;
@@ -106,13 +105,15 @@ void Ui::bridgeSlip(Paint& p, app::Game& g) {
     };
     struct Act { const char* word; const char* id; uint32_t ink; std::function<void()> click; };
     std::vector<Act> acts;
-    auto spare = [this, &g, k](bool yes) { return [this, &g, k, yes] { if (!g.demolish(k, yes ? app::Game::Demolition::Spare : app::Game::Demolition::Unspare)) { yes ? void(wishes_.insert(g.now()->bridges[k].id)) : void(wishes_.erase(g.now()->bridges[k].id)); } sound::play(sound::Cue::Pencil), g.report(yes ? "bridge spared" : "bridge not spared"); spanAt_ = -1; }; };
+    auto spare = [this, &g, k](bool yes) { return [this, &g, k, yes] { if (g.demolish(k, yes ? app::Game::Demolition::Spare : app::Game::Demolition::Unspare)) sound::play(sound::Cue::Pencil), g.report(yes ? "bridge spared" : "bridge not spared"); spanAt_ = -1; }; };
     switch (q.state) {
     case sim::Bridge::Whole:
         if (charging_.company < 0) put("We have no engineers here.");
         else {
             const std::string who = name(charging_.company), ready = clock(b.tick + charging_.minutes);
-            put(sent >= 0 ? who + " has the order. The charges are laid about " + ready + "." : who + say(" would go, %.1f km. The charges are laid about ", double(charging_.metres) / 1000) + ready + ".");
+            const Company& c = b.companies[size_t(charging_.company)];
+            const bool there = sent >= 0 && c.path.empty() && c.told.at < 0 && std::hypot(c.x / 10.0 - q.x, c.y / 10.0 - q.y) < 460 + q.length / 2.0;      // Battle::lay: from there; when it is done is chance, minute by minute
+            put(there ? who + say(" is at work here. Such a bridge takes about %s.", charging_.minutes > 90 ? "two hours" : charging_.minutes > 40 ? "an hour" : "half an hour") : sent >= 0 ? who + " has the order. The charges are laid about " + ready + "." : who + say(" would go, %.1f km. The charges are laid about ", double(charging_.metres) / 1000) + ready + ".");
             if (charging_.underFire) put("It is under fire: nobody lays charges like that.", kRed);
             if (sent < 0) acts.push_back({"Lay charges", "bridge:charge", kBlue, [this, &g, k, i = charging_.company] { if (!layCharges(g, k, i)) refusal_ = "No way there", refusedAt_ = -1; spanAt_ = -1; }});
         }

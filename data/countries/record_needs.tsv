@@ -1,7 +1,7 @@
 # Lines of a country's record.tsv that are true only in a world in which something came about. A line none of these rows fits is told as it stands; of several rows that fit one line, one that holds is enough.
 # id country. from, until months. words: what stands in the line, in its text or among those who did it; * every line. told: the act of data/states/acts.tsv with whose month it comes, whenever that is (its dates stay history's); empty: its own month.
 # needs: conditions as in data/states/acts.tsv, all of them, or never. Judged on the day the paper is written, the first of the next month.
-# Which lines need what is ours, after the remarks at the head of each record.tsv; not yet read by a second person. Lines of France, Britain, Italy and Spain from September 1939 on that speak of the war are not sorted yet.
+# Which lines need what is ours, after the remarks at the head of each record.tsv; not yet read by a second person. From September 1939 on: what a state did to people at home or in its colonies stays, whatever the war does; a line about a place in the war comes only if it is at war there or the land was taken.
 id	from	until	words	told	needs	note
 FR	1940-06	1941-12	France (Vichy)		never	the state after an armistice; until this program knows one
 FR	1940-06	1941-12	Free France		never	as above
@@ -46,3 +46,79 @@ ES	1936-07	1936-07	insurgents		rising
 ES	1936-07	1936-07	On 18 July		rising	
 ES	1936-07	1936-07	rising fails		rising	
 ES	1936-08	1939-08	*		rising	
+FR	1940-05	1940-05	Abbeville		war:DE-FR	
+FR	1940-05	1940-05	Abbeville		beaten:FR	
+FR	1940-05	1940-05	captured African soldiers		war:DE-FR	
+FR	1940-05	1940-05	captured African soldiers		beaten:FR	
+FR	1940-06	1940-06	people flee to the south		war:DE-FR	
+FR	1940-06	1940-06	people flee to the south		beaten:FR	
+FR	1940-07	1940-07	Mers-el-K		beaten:FR	
+FR	1940-08	1941-12	Germany		beaten:FR	by Germany in the occupied land; with Vichy beside it: never, for now
+GB	1939-09	1939-09	declares war on Germany		war:DE-GB	
+GB	1939-11	1939-12	stop German trade		war:DE-GB	
+GB	1939-11	1939-12	The blackout		war:DE-GB	
+GB	1940-04	1940-05	neutral Norway		war:DE-GB	
+GB	1940-04	1940-05	neutral Iceland		war:DE-GB	
+GB	1940-06	1940-06	a day after Italy enters the war		war:IT-GB	
+GB	1940-06	1940-07	Lancastria		beaten:FR	
+GB	1940-06	1940-07	Mers-el-K		beaten:FR	
+GB	1940-07	1940-07	Arandora Star west		war:DE-GB	
+GB	1940-07	1940-07	the Dunera for Australia		war:DE-GB	
+GB	1940-08	1940-08	no food will pass the blockade		war:DE-GB	
+GB	1940-09	1941-05	begins to bomb London		war:DE-GB	
+GB	1940-09	1941-05	City of Benares		war:DE-GB	
+GB	1940-09	1941-05	tunnels of the Underground		war:DE-GB	
+GB	1940-09	1941-05	destroys the middle of Coventry		war:DE-GB	
+GB	1940-09	1941-05	nights of bombing		war:DE-GB	
+GB	1940-09	1941-05	killed in London		war:DE-GB	
+GB	1940-12	1941-01	has Mannheim		war:DE-GB	
+GB	1940-12	1941-01	Bank station		war:DE-GB	
+GB	1941-02	1941-02	harbour of Genoa		war:IT-GB	
+GB	1941-06	1941-06	outside Baghdad		war:DE-GB	outside this map: told as long as there is this war
+GB	1941-07	1941-07	Bomber Command		war:DE-GB	
+GB	1941-07	1941-11	off Greece		beaten:GR	
+GB	1941-07	1941-11	occupied Greece		beaten:GR	
+GB	1941-07	1941-11	In Athens		beaten:GR	
+GB	1941-08	1941-08	neutral Iran		war:DE-GB,war:DE-SU	
+GB	1941-10	1941-11	Dalton repeats		war:DE-GB	
+GB	1941-10	1941-11	attack Cologne		war:DE-GB	
+GB	1941-12	1941-12	Japanese reach Penang		never	this program knows no war with Japan
+IT	1939-09	1939-09	stays out of the war		!war:IT	
+IT	1939-11	1941-05	In Albania pupils		held:albania	
+IT	1939-11	1941-05	Albanian worker		held:albania	
+IT	1940-06	1940-06	five days into the war		war:IT	
+IT	1940-06	1940-06	bomb Malta		war:IT-GB	
+IT	1940-07	1940-09	Haifa		war:IT-GB	
+IT	1940-07	1940-09	bombs on houses in Tel Aviv		war:IT-GB	
+IT	1940-08	1940-08	Delfino		war:IT	
+IT	1940-10	1940-11	Italy attacks Greece		war:IT-GR	
+IT	1940-10	1940-11	Italy attacks Greece		beaten:GR	
+IT	1940-10	1940-11	bomb Greek towns		war:IT-GR	
+IT	1940-10	1940-11	bomb Greek towns		beaten:GR	
+IT	1940-11	1940-11	From Belgium		war:IT-GB,beaten:BE	
+IT	1940-12	1940-12	first civilians from Greece		war:IT-GR	
+IT	1940-12	1940-12	first civilians from Greece		war:IT-GB	
+IT	1941-01	1941-04	Bardia and Tobruk		war:IT-GB	
+IT	1941-01	1941-04	reach the camp of Danane		war:IT-GB	
+IT	1941-01	1941-04	British leave Benghazi		war:IT-GB	
+IT	1941-04	1941-04	attack Yugoslavia		war:IT-YU	
+IT	1941-04	1941-04	attack Yugoslavia		beaten:YU	
+IT	1941-05	1941-12	land around Ljubljana		beaten:YU	
+IT	1941-05	1941-12	eastern Herzegovina		beaten:YU	
+IT	1941-05	1941-12	declared Montenegro		beaten:YU	
+IT	1941-05	1941-12	coast land of Croatia		beaten:YU	
+IT	1941-05	1941-12	In Montenegro		beaten:YU	
+IT	1941-05	1941-12	governor of Dalmatia		beaten:YU	
+IT	1941-05	1941-12	province of Ljubljana		beaten:YU	
+IT	1941-05	1941-12	battle of Pljevlja		beaten:YU	
+IT	1941-11	1941-12	In Greece people starve		beaten:GR	
+IT	1941-11	1941-12	In Athens		beaten:GR	
+IT	1941-11	1941-11	surrender at Gondar		war:IT-GB	
+ES	1940-06	1940-11	Spaniards prisoner in France		beaten:FR	
+ES	1940-06	1940-11	over the Pyrenees		beaten:FR	
+ES	1940-06	1940-11	Mauthausen		beaten:FR	
+ES	1940-06	1940-11	Portbou		beaten:FR	
+ES	1940-06	1940-11	Companys		beaten:FR	
+ES	1940-06	1940-11	Zugazagoitia		beaten:FR	
+ES	1941-07	1941-10	war against the Soviet Union		war:DE-SU	
+ES	1941-07	1941-10	on the Volkhov		war:DE-SU	

@@ -44,6 +44,20 @@ through, ours) and when a harbour is lost. From the days of `convoys.tsv` ships 
 **War on trade** by each navy from the days of `conduct.tsv`: unseen sinking by submarines, mines by destroyers and seaplanes, bombers against merchants.
 **Merchant ships** keep off the lanes of peace and off each other, by the water there is on either side. Outward convoys part 800 km out.
 
+## Troops by sea
+
+`troops.cpp`. A division goes in a `Voyage`: Gathering (the ships are together, the troops on their way to the quay), Loading, Sailing, Landing. The campaign asks with
+`considerVoyage(unit, square)` and orders with `orderVoyage`; `stopVoyage` gives it up, or turns it back at sea. While it is on board its state is `OnShip`. At sea it is a convoy
+like any other: escorts go with it before all others, submarines and mines take it as they take merchants, bombers and warships once somebody has reported it, and the
+staffs head it off where it will be when they can be there. With each steamer that sinks go her share of the tanks and three in ten of her men, six in ten if she was the last.
+
+- Harbours: ours or a friend's, of size 2 or more, joined to where the troops stand and are wanted by friends' land; one with an enemy's harbour within 650 km counts as 250 km farther away.
+- A shore: any where nobody of the enemy stands on the square or beside it. The ships lie off it for days, and whoever rules that sea comes: on the Shetlands a German division lost
+  8,700 to 13,000 men of 17,700 in three trial wars, and in a fourth all its ships before it was there.
+- `risk` and `men` of the answer: thousandths of the ships and of the men the admirals expect to lose, from where the enemy's fleet is at home and his aircraft are based. Not from what is
+  at sea in that hour. The share for warships was set by those trial wars; for aircraft it follows from the rule itself.
+- From no source, ours: a country has a fiftieth of its merchant fleet for troops, in steamers of 3,500 tons; 2.5 tons for a man, 40 for a tank; 450 men an hour at a quay.
+
 ## Where the numbers come from
 
 | What | Where it stands | How sure |
@@ -91,8 +105,9 @@ Whoever changes these rules takes other seeds for the last look.
 
 - Submarines find convoys too often and sink about four times too many ships in them; of ships that sail alone they sink too few.
 - Germany loses two destroyers in four months, history none before February 1940; most are torpedoed by British submarines in the German Bight.
-- Trade at sea does not reach the war economies.
-- No transport of troops, no landings, no wrecked harbours.
+- What is sunk and what a blockade stops reaches every economy whose routes name a route of the sea (`sea` in its routes.tsv); whose do not lives on as history had it. The blockade itself is a rule by strength and nothing to order yet.
+- No wrecked harbours. A landing meets nobody: a shore with an enemy beside it is refused, and no guns of ships or forts reach the steamers off it.
+- Men saved from a steamer that enemy warships sank come home all the same; in truth many would be prisoners.
 - Soviet submarines of 1936: 47 are there; 126 were in service a year later (rkka37), how many on 1 January 1936 is not known to us. oob looks for them boat by boat. Many ships of 1936 lie where they lay in 1939, for want of a source.
 - Warships are finished on the days on which history finished them, whatever a country orders and whatever it lacks.
 - Aircraft of navies only lay mines. Scouting is a chance by distance from the nearest field.

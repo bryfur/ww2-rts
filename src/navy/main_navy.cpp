@@ -94,7 +94,6 @@ static int wars(const std::string& data, const std::string& id, int days, int ru
         c.seed = seed + uint64_t(r);
         const auto t = std::chrono::steady_clock::now();
         size_t told = 0, heard = 0;
-        if (country == "United Kingdom" || country == "France") for (int n = 1; n < kNations; ++n) if (c.nations[size_t(n)].name == "Germany") c.propose(c.player, uint8_t(n), c.start / 24 + 2, "for Poland"), c.decide(int(c.timeline.size()) - 1, true);       // until his government asks him
         std::map<std::array<int, 3>, std::pair<int, int>> seen;  // German minefields: when and where laid; mines, merchant ships sunk
         while (c.hour < end) {
             if (log && !country.empty() && c.hour % 24 == 9) for (auto& paper : c.asks()) printf("%s  -- asked: row %d, done on %s\n", calendar::words(c.hour / 24).c_str(), paper.row, calendar::words(paper.due).c_str());
@@ -190,6 +189,8 @@ int main(int argc, char** argv) {
     std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".", error, watch, which;
     int days = 35, runs = 1, threads = 5;
     uint64_t seed = 1;
+    std::string voyage, there;
+    int after = 0;
     std::string fleets, country;                                // --country: who the player is; --log then tells what he hears
     bool log = false, routes = false, alone = false;
     for (int i = 1; i < argc; ++i) {
@@ -202,6 +203,8 @@ int main(int argc, char** argv) {
         else if (a == "--threads" && i + 1 < argc) threads = std::atoi(argv[++i]);
         else if (a == "--start" && i + 1 < argc) which = argv[++i];
         else if (a == "--country" && i + 1 < argc) country = argv[++i];
+        else if (a == "--voyage" && i + 2 < argc) voyage = argv[i + 1], there = argv[i + 2], i += 2;
+        else if (a == "--after" && i + 1 < argc) after = std::atoi(argv[++i]);
         else if (a == "--routes") routes = true;
         else if (a == "--fleets" && i + 1 < argc) fleets = argv[++i];
         else if (a == "--squadron" && i + 1 < argc) watch = argv[++i];
@@ -227,6 +230,47 @@ int main(int argc, char** argv) {
             if (fleets == name) for (auto& q : c.sea.squadrons) if (q.nation == n && !q.ships.empty()) { printf("  %-34s %-20s %s:", q.name.c_str(), words(q.kind), q.port >= 0 ? c.sea.book->ports[size_t(q.port)].name.c_str() : q.station >= 0 ? c.sea.book->ports[size_t(q.station)].name.c_str() : "at sea"); for (int i : q.ships) printf(" %s;", c.sea.ships[size_t(i)].name.c_str()); printf("\n"); }
         }
         return 0;
+    }
+    if (!voyage.empty()) {                                      // --voyage UNIT LON:LAT: can that division of data/oob/units.tsv go there by sea, and what becomes of it
+        map::World world;
+        std::string error_;
+        if (!world.open(data + "/europe.map", data + "/europe.vec", error_)) return fprintf(stderr, "%s\n", error_.c_str()), 1;
+        auto ground = campaign::readGround(world, error_);
+        campaign::Campaign c;
+        std::vector<std::string> notes;
+        if (!ground || !campaign::readStart(campaign::findFiles("."), world, ground, c, error_, notes, which)) return fprintf(stderr, "%s\n", error_.c_str()), 1;
+        c.seed = seed;
+        double lon = 0, lat = 0, x = 0, y = 0;
+        std::sscanf(there.c_str(), "%lf:%lf", &lon, &lat), map::project(lon, lat, x, y);
+        for (int d = 0; d < after; ++d) for (int h = 0; h < 24; ++h) c.step();
+        for (int i = 0; i < int(c.units.size()); ++i) if (c.units[size_t(i)].id == voyage) {
+            const auto r = c.orderVoyage(i, ground->cellAt(x, y));
+            printf("%s: %s", c.units[size_t(i)].name.c_str(), r.ok ? "yes" : r.no.c_str());
+            if (!r.ok) return printf("\n"), 1;
+            printf(", %d ships, %s to %s, sails in %d hours, ashore in %d, %d such at one time, %d of 1000 ships and %d of 1000 men may be lost\n", r.ships, c.sea.book->ports[size_t(r.from)].name.c_str(), r.to < 0 ? "the shore" : c.sea.book->ports[size_t(r.to)].name.c_str(), r.sails, r.lands, r.most, r.risk, r.men);
+            const int men = c.units[size_t(i)].men, from = c.hour;
+            size_t told = c.events.size();
+            Voyage::Leg leg = Voyage::Gathering;
+            for (int h = 0; h < 24 * 40; ++h) {
+                c.step();
+                const Voyage* v = c.sea.voyage(i);
+                for (; told < c.events.size(); ++told) if (const auto& e = c.events[told]; e.what == campaign::Event::Sea && e.text.find(c.units[size_t(i)].name) != std::string::npos) printf("  hour %3d: %s\n", c.hour - from, e.text.c_str());
+                if (v && v->leg != leg) leg = v->leg, printf("  hour %3d: %s\n", c.hour - from, leg == Voyage::Loading ? "loading" : leg == Voyage::Sailing ? "sails" : "lands");
+                if (log && v && v->open() && (c.hour - from) % 8 == 0) {       // who could come at it
+                    const Merchant at = c.sea.steamer(*v, std::countr_one(v->sunk), c.hour);
+                    printf("  hour %3d: seen %llx, %d h ago, held by %d\n", c.hour - from, (unsigned long long)v->seen, c.hour - v->seenHour, c.owner[size_t(c.units[size_t(i)].cell)]);
+                    for (auto& q : c.sea.squadrons) if (!q.ships.empty() && c.enemies(q.nation, v->what.nation) && (q.kind <= Kind::Destroyer || q.kind == Kind::Submarine)) if (const double d = std::hypot(c.sea.lead(int(&q - c.sea.squadrons.data()), 0).x - at.x, c.sea.lead(int(&q - c.sea.squadrons.data()), 0).y - at.y) / 1852; d < 400)
+                        printf("      %4.0f miles %-34s %-12s fit %d, %s, %s (%s), rest %d\n", d, q.name.c_str(), words(q.kind), c.sea.fit(q), q.port >= 0 ? c.sea.book->ports[size_t(q.port)].name.c_str() : "at sea", words(q.task.order), words(Why(q.why)), std::max(0, q.rest - c.hour));
+                }
+                if (v || (c.units[size_t(i)].state >= campaign::State::OnTrain && c.units[size_t(i)].state < campaign::State::Destroyed)) continue;
+                double a, b;
+                const auto& u = c.units[size_t(i)];
+                map::unproject(ground->mapX(u.cell), ground->mapY(u.cell), a, b);
+                printf("  hour %3d: %s at %.2f %.2f with %d of %d men, the square is %s\n", c.hour - from, u.gone_() ? "lost" : "ready", a, b, u.men, men, c.nations[c.owner[size_t(u.cell)]].name.c_str());
+                return 0;
+            }
+        }
+        return printf("no such unit\n"), 1;
     }
     if (!alone && !routes) return wars(data, which, days, runs, threads, seed, log, watch, country);
     map::World world;

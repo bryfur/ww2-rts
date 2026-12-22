@@ -18,7 +18,7 @@
 
 namespace map { class World; }
 
-namespace sim { struct Torn; struct Bridge; }
+namespace sim { struct Torn; struct Bridge; struct Bunker; }
 namespace campaign {
 
 // ---- The ground: squares of 8 km ------------------------------------------------------------------------------
@@ -87,7 +87,8 @@ struct Troop {                                                  // a battalion o
 };
 struct Aid { float guns = 0, heavy = 0, tanks = 0, antiTank = 0, engineers = 0, men = 0; int count = 0; };       // what troops add to a division
 
-constexpr int kNations = 64;                                    // country ids on the map are below this
+constexpr int kNations = 64;
+constexpr int kStalled = 600;                                   // Unit::cohesion below which an attack stalls. Ours                                    // country ids on the map are below this
 struct Nation {
     std::string name;
     int8_t skill = 0;                                           // per cent better or worse than its numbers. Invented, see docs
@@ -106,7 +107,7 @@ struct Nation {
 };
 
 enum class Mission : uint8_t { Stand, Hold, Attack, Reserve, Withdraw, Refuge };        // Refuge: to a neutral border, and be interned
-enum class State : uint8_t { Mobilising, Ready, Withdrawing, Routed, Away, OnTrain, Destroyed, Captured, Interned, Disbanded };   // Away: in a sector opened as a company battle. Disbanded: by its own side
+enum class State : uint8_t { Mobilising, Ready, Withdrawing, Routed, Away, OnTrain, OnShip, Destroyed, Captured, Interned, Disbanded };   // Away: in a sector opened as a company battle. Disbanded: by its own side
 enum class Rail : uint8_t { None, Marching, Loading, Riding, Unloading };
 enum class Reason : uint8_t { None, Worn, Tired, NoSupply, TooStrong, NoWay, Neighbours, Surrounded, Overrun };       // why a division does not get on
 
@@ -149,6 +150,9 @@ struct Unit {                                                   // a division, o
     Mission nextMission = Mission::Stand;                       // an order on its way: nothing is done about it before it arrives
     int32_t nextTarget = -1;                                    // its square, or -1 when none is coming
     int16_t nextIn = 0;                                         // hours until it does
+    // Whose: the player's, given to the division itself or by the directive of a staff he leads. Then it is carried out at any odds, see drill().
+    bool told = false, nextTold = false;                        // the mission it has; the order on its way
+    int8_t waited = 0;                                          // hours beside the enemy for others under the same order
     Reason reason = Reason::None;
     State was = State::Ready;                                   // before its sector was opened
     int32_t sector = 0;                                         // Sector::id it is fighting in
@@ -207,6 +211,9 @@ struct Hq {
     bool asks = false;                                          // lays its options before the player and goes on as before until he approves one
     Directive order;
     int16_t orderIn = -1;                                       // hours until `order` arrives; -1: it has, or there is none
+    // What it goes by. `order` is what he has signed last; until that arrives the one before it runs, or if there was none, its staff's own plan.
+    bool runs = false;
+    Directive running;
     Option chosen;                                              // approved by the player; plan None: nothing
     int32_t chosenUntil = 0;
     Stance ownStance = Stance::Stand;                           // what its staff had in mind before the player took it
@@ -302,13 +309,18 @@ struct Event {
 struct Toll { int32_t day = 0; uint8_t nation = 0; int32_t dead = 0, prisoners = 0, interned = 0, scattered = 0, tanks = 0, planes = 0; };
 
 // ---- Answers to the player ------------------------------------------------------------------------------------
-enum class Answer : uint8_t { Yes, Gone, InBattle, OnTrain, Mobilising, Fortress, Water, Neutral, NoWay, NoRail, Foreign, NoForces, NotNow, TooNear, NoStation, kAnswers };
+enum class Answer : uint8_t { Yes, Gone, InBattle, OnTrain, Mobilising, Fortress, Water, Neutral, NoWay, NoRail, Foreign, NoForces, NotNow, TooNear, NoStation, Worn, Empty, kAnswers };
 const char* words(Answer a);                                    // "neutral ground", for the pointer
 struct Reply {                                                  // to an order, or to the question what an order would do
     Answer answer = Answer::Yes;
     int arrives = 0;                                            // hours until the troops have it
     int march = 0;                                              // hours on the road after that; fighting not counted
+    int contact = 0;                                            // of these until it stands before the enemy it is to attack
     int odds = 0;                                               // per cent: our strength near the target against what is known there. 0: nothing known
+    // What the staff thinks of an attack. It is carried out all the same.
+    int foe = 0, lose = 0;                                      // men known to stand there; men of ours it reckons to lose in the first day of it. 0: no idea
+    bool works = false;                                         // they have works
+    Reason lack = Reason::None;                                 // what the division is short of
     std::vector<int32_t> way;                                   // squares, from the unit to the target
     operator bool() const { return answer == Answer::Yes; }
 };
@@ -470,12 +482,28 @@ public:
         bool rail = false, dud = false, battle = false;         // battle: it lies on the ground of a battle by companies, which decides about it
         int16_t length = 0, delay = 60, sure = 900, work = 0;   // metres; minutes from the first sign of the enemy; of a thousand; hours of work on it
         int32_t since = -1, fuse = -1;                          // minutes of the calendar: when it came to that; when it is to go
+        bool told = false;                                      // the player's country knows that it is blown, though not by its own hand
     };
     std::vector<Bridge> bridges;
+    bool knows(const Bridge& b, uint8_t nation) const { return friends(nation, b.nation) || (nation == player && b.told); }        // what has been done to it
     struct Charge { Bridge bridge; int32_t from; std::string name; };             // never changes: data/oob/bridges.tsv
     std::vector<Charge> charges;
     void lend(std::vector<sim::Bridge>& to, const std::vector<uint8_t>& camp) const;         // what is known of the bridges on a battle's ground; camp: battlefield::camps()
+    void hearOf(Bridge& b);                                     // its loss, when his troops are there to see it
     void giveBack(const std::vector<sim::Bridge>& from, double x, double y, uint8_t first, uint8_t second, bool over);         // hourly, and at its end; whose bridges its two sides blow
+    // Works that are not as they were built, by id: src/campaign/works.cpp.
+    struct Worn {
+        enum State : uint8_t { Used, Broken, Blown, kStates };
+        uint64_t id = 0;                                        // sim::placeId() of where it was built
+        int32_t x = 0, y = 0;                                   // map metres
+        int32_t since = -1;                                     // minutes of the calendar
+        int16_t stands = 0, wire = 0, mines = 0;                // as sim::Bunker has them
+        uint8_t state = Used;
+        bool gone() const { return state != Used; }
+    };
+    std::vector<Worn> worn;
+    const Worn* wornAt(uint64_t id) const;                      // null: it is as it was
+    void wear(const std::vector<sim::Bunker>& from);            // a battle's, when it is over
     const std::vector<Shelled::Spot>* shelledAt(int cell) const;                // null: nothing fell there
     void shell(const std::vector<sim::Torn>& from, double x, double y);         // a battle's, its ground's south-west corner in map metres
     int32_t hour = 0;                                           // on the one calendar, src/calendar.hpp: since midnight, 1 January 1936
@@ -505,7 +533,10 @@ public:
     void shotDown(const std::vector<int>& zones, int side, int planes);         // over a battle of companies: taken from the groups that support the front there
     // How many attack: until they are so many times as strong as the one attacked; and what stays at the border of whoever would come in for him, as a share of
     // his strength. Both ours. Set by out/outbreak alone, to see what hangs on them.
+    // What hangs on 2.5: with the armies of 1936 the Soviet Union beats Finland within sixty days in 2 of 8 wars, with 4 in 8 of 8; Germany and Italy are never that
+    // much stronger, so theirs do not change between 1.5 and 4. It is not there to make Finland fall or stand. The third changed nothing between a tenth and two thirds.
     static inline float enough = 2.5f, guard = 0.33f;
+    const char* dry(const Unit& u) const;                       // player.cpp: what it has run out of
     void fieldArmies();                                         // at the start: staffs for countries that have none between the general staff and the divisions
     bool assemble(uint64_t against, int32_t hour, uint8_t nation = 0);          // false: it has nothing to send
     Assembly assembly(uint64_t against, int32_t hour, uint8_t nation = 0) const;            // how far it is, or would be; changes nothing
@@ -558,6 +589,12 @@ public:
     navy::Navy::Reply considerSea(int squadron, const navy::Task& t) const;
     navy::Navy::Reply orderSea(int squadron, const navy::Task& t);
     void releaseSea(int squadron);
+    // A division over the sea, to a harbour of one's own or of a friend, or to an enemy's shore where nobody stands: navy::Voyage. It goes to its harbour by rail or on
+    // foot, is OnShip from the quay on, and has a square again when it is landed; `cell` stays its target. ships, sails, lands, most as in navy::Navy::Passage_, with the
+    // hours to the harbour in sails and lands.
+    navy::Navy::Passage_ considerVoyage(int unit, int cell) const;
+    navy::Navy::Passage_ orderVoyage(int unit, int cell);
+    bool stopVoyage(int unit);                                  // true if it is given up at once; from the open sea it turns back
     // What it knows of others, and the war as a whole.
     std::vector<Sighting> sightings(uint8_t by) const;
     bool hears(uint8_t nation, const Event& e) const { return !e.secret || friends(nation, e.nation); }
@@ -711,12 +748,13 @@ private:
     void peacetime(uint8_t by, uint8_t of);
     void pact();
     void drill(int unit);
+    bool companions(int unit) const;
     void reserves();
     void guards();
     void defend(int hq);
     int breakout(const Unit& u) const;
     int refuge(const Unit& u) const;
-    void send(Unit& u, Mission m, int cell, int delay);
+    void send(Unit& u, Mission m, int cell, int delay, bool his = false);       // his: the player's own
     float expected(uint8_t nation, int cell, int reach) const;  // strength it believes stands within reach
     float worth(uint8_t nation, int cell) const;                // of what it believes stands on a square, with the ground's help
     // air.cpp
@@ -725,9 +763,12 @@ private:
     template <class F> void ashore(F f);
     void sail(bool first = false);
     void broadside();
+    void shipping();                                            // troops that come to the quay, and those that are landed
+    bool lift(int unit, int cell, navy::Lift& l, std::string& no) const;
     Aid fromSea(int cell, uint8_t nation) const;
     struct Broadside { int cell; uint8_t nation; int32_t kilograms; int16_t calibre; };
     std::vector<Broadside> fromSea_;                            // of the hour just gone
+    std::vector<std::pair<int32_t, int32_t>> voyageTo_;         // unit, square: where those at sea are to go when they are landed
     std::vector<int32_t> coast_;                                // [cell]: the nearest land within 40 km
     std::vector<uint8_t> beach_;                                // [cell]: ships' guns reach it
     double flight(const Wing& w, int zone) const;

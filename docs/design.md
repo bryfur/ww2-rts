@@ -314,7 +314,34 @@ Compared seed by seed, eight wars of fourteen days each, unless said otherwise.
 - **Guns that go forward with an attack** are written and kept back (branch `combat-all`): 40 % more hours of fire, 5,100 ± 2,000 more Germans and 5,900 ± 1,700 more Poles lost. The effect
   of shells was fitted when most guns stood too far back; both come in together, fitted on single battles.
 
-Known to be wrong: the free battle at Mokra is held in 58 % of runs, too seldom; losses of the war are above history's (about 45,000 German for the whole campaign);
+### Attacks that hardly fire (found on 22 December 2026, not mended)
+
+Eight wars of six days by companies, 7,700 attacks of German battalions: **30 % never fire a shot, 68 % go at a place where the staff itself believes nobody to be** (within 900 m of
+the objective; in 67 % nobody is there), 27 % run out of time. The staff uses an attack as a way to move. Where to look, all in `src/sim/staff.cpp`:
+
+- `attackOptions()`, `promise()` and `against()`: a place without an enemy counts 0.3 in the defence, so it promises most and is chosen first. **This is the main cause and is not touched yet.** An attack
+  should need somebody believed within some 900 m of its objective; everything else is a march, `follow()`.
+- "then on to the goal" sends battalions up to ten kilometres at the pace of an assault, 55 m a minute; the hour of the task's end comes first.
+- `follow()` marches only when nobody is known anywhere along the whole way; an enemy ten kilometres off turns the march into an attack.
+- The start line is set by a straight line: at Danzig it lay across the harbour canal, twelve kilometres from the objective by road. Rare: 33 of 1,225 attacks.
+- A division of one company never attacks (`fit < 2`), and the frontier guards are ONE battalion of 28 companies, two abreast (`deploy::unfold`).
+
+Branch `combat-marches` (6aaa3457) mends all but the first. Eight pairs of six days against it: out of time 15 % and not 27, Germans −1,870 ± 800, Poles −3,650 ± 950, as many towns; but attacks on nobody rose
+to 76 %, and the free battle at Mokra is held in 38 % and not 64, because the German staff does better there. Hand it in only together with the main cause, and measure both again.
+
+### Written and not in
+
+- **Guns that go forward with an attack** (`Battle::guns()`, branch `combat-all`). The rule is right, the fitting before it is not: shells and `kBlood` were set when most guns stood too far back.
+  Plan: both together; fit on some battles of `data/oob/battles.tsv` with sources, keep the others back as the check, write down beforehand which; then eight wars once, to see and not to fit.
+- **Ruins as slow ground and cover** (9ca8793c on `combat-next`; `Battle::ruin()`; physics has read it). Eight wars: Germans +1,100 ± 3,300, Poles −1,000 ± 3,500, which says little. 16 seeds. It clashes in torn.cpp with ground's works.
+- **Habits of armies** (`data/oob/habits.tsv`, branch `combat-all`): minutes for orders, attack off the march without asking, time to answer a call, guns that can be called; by army and date. Every number is ours, sources only
+  for the order between the armies; Spain has none. Not measured in the war. Asked for: all minutes 30 % shorter and longer, eight pairs, before it goes in. Without it all but Germans and Finns have 90 minutes (deploy.cpp, `planHours * 5`).
+
+**How wars are compared:** `~/ww2-data/scratch/combat/tools`: `b.sh` builds named programs, `pairs.sh` runs variants over seeds, one war at a time, and keeps finished ones; `cmp.py`, `parts.py`, `m.py`, `ends2.py` read them. Write
+the question down first; 8 pairs show some 3,000 German losses, not less. The programs read `data/` from the tree while they run: whoever changes branch meanwhile compares two worlds (it happened once; `pairs.sh`
+stops now). A job in the background ends after two hours. campaign's 0cc43b80 and ground's works came after all war figures above but those of the attacks.
+
+Known to be wrong: the free battle at Mokra is held in 64 % of runs, too seldom; losses of the war are above history's (about 45,000 German for the whole campaign);
 batteries do not come forward with an attack (above); a staff does not take works
 one by one with engineers in front; `kBlood` is fitted to Mokra and not sourced.
 

@@ -1,0 +1,173 @@
+# How strong the powers were, for governments that ask each other (docs/prewar.md, 5.4). Measured points; between two the course is a straight line, before the first and after the last it stands still.
+# steel: thousand tonnes raw a month. aircraft, tanks: made for the forces in a month. men: thousand with the colours. squadrons, armour: aircraft and tanks with the troops. A run begins with what stands here; what a government then votes is src/states.
+nation	month	what	value	source	confidence	note
+Germany	1936-01	armour	1100	OOB	medium	
+Germany	1938-10	armour	2608	OOB	medium	
+Germany	1936-01	men	410	OOB	low	For comparing: the economy has its own
+Germany	1938-10	men	775	OOB	low	
+Germany	1936-01	squadrons	625	OOB	low	
+Germany	1938-10	squadrons	3307	OOB	low	
+Germany	1933-07	steel	767.0	SJB39	high	Raw steel, thousand tonnes a month: a twelfth of the year; for comparing, the economy has its own
+Germany	1934-07	steel	1137.2	SJB39	high	
+Germany	1935-07	steel	1345.3	SJB39	high	
+Germany	1936-07	steel	1563.0	SJB39	high	
+Germany	1937-07	steel	1613.0	SJB39	high	
+Germany	1938-07	steel	1818.8	SJB39	high	
+Austria	1936-01	armour	76	OOB	medium	
+Austria	1936-01	men	33	OOB	medium	
+Austria	1936-01	squadrons	80	OOB	medium	
+Belgium	1936-01	armour	65	OOB	medium	
+Belgium	1936-01	men	66	OOB	medium	
+Belgium	1936-01	squadrons	150	OOB	medium	
+Belgium	1933-07	steel	227.6	SJB39	high	
+Belgium	1934-07	steel	245.3	SJB39	high	
+Belgium	1935-07	steel	251.9	SJB39	high	
+Belgium	1936-07	steel	264.0	SJB39	high	
+Belgium	1937-07	steel	321.9	SJB39	high	
+Belgium	1938-07	steel	190.4	SJB39	high	
+Czechoslovakia	1936-01	armour	60	OOB	medium	
+Czechoslovakia	1938-10	armour	418	OOB	medium	
+Czechoslovakia	1936-01	men	182	OOB	medium	
+Czechoslovakia	1938-10	men	208	OOB	medium	
+Czechoslovakia	1936-01	squadrons	500	OOB	medium	
+Czechoslovakia	1938-10	squadrons	576	OOB	medium	
+Czechoslovakia	1933-07	steel	39.7	SJB39	high	The works of Bohemia and Moravia as they stood in 1939, without those of the Sudeten lands and of Teschen
+Czechoslovakia	1934-07	steel	53.2	SJB39	high	
+Czechoslovakia	1935-07	steel	69.2	SJB39	high	
+Czechoslovakia	1936-07	steel	88.2	SJB39	high	
+Czechoslovakia	1937-07	steel	129.4	SJB39	high	
+Czechoslovakia	1938-07	steel	108.1	SJB39	high	
+France	1936-01	aircraft	45	TRUELLE	low	Some 30 a month at the beginning of 1938; the others ours, the last as in nations.tsv
+France	1938-01	aircraft	30	TRUELLE	low	
+France	1939-01	aircraft	90	TRUELLE	low	
+France	1939-09	aircraft	264	TRUELLE	low	
+France	1936-01	armour	550	OOB	medium	
+France	1938-10	armour	1250	OOB	medium	
+France	1936-01	men	512	OOB	medium	
+France	1938-10	men	563	OOB	medium	
+France	1936-01	squadrons	1300	OOB	medium	
+France	1938-10	squadrons	1200	OOB	medium	
+France	1933-07	steel	548.1	SJB39	high	
+France	1934-07	steel	512.9	SJB39	high	
+France	1935-07	steel	521.2	SJB39	high	
+France	1936-07	steel	559.0	SJB39	high	
+France	1937-07	steel	660.0	SJB39	high	
+France	1938-07	steel	515.5	SJB39	high	
+Hungary	1936-01	armour	75	OOB	medium	
+Hungary	1936-01	men	75	OOB	medium	
+Hungary	1936-01	squadrons	105	OOB	medium	
+Hungary	1933-07	steel	19.0	SJB39	high	
+Hungary	1934-07	steel	26.2	SJB39	high	
+Hungary	1935-07	steel	37.2	SJB39	high	
+Hungary	1936-07	steel	46.0	SJB39	high	
+Hungary	1937-07	steel	55.4	SJB39	high	
+Hungary	1938-07	steel	54.0	SJB39	high	
+Italy	1936-01	armour	1050	OOB	medium	
+Italy	1936-01	men	1000	OOB	medium	
+Italy	1936-01	squadrons	1700	OOB	medium	
+Italy	1933-07	steel	147.6	SJB39	high	
+Italy	1934-07	steel	152.7	SJB39	high	
+Italy	1935-07	steel	184.3	SJB39	high	
+Italy	1936-07	steel	168.8	SJB39	high	
+Italy	1937-07	steel	174.9	SJB39	high	
+Italy	1938-07	steel	192.2	SJB39	high	
+Japan	1933-07	steel	266.8	SJB39	high	
+Japan	1934-07	steel	325.2	SJB39	high	
+Japan	1935-07	steel	411.4	SJB39	high	
+Japan	1936-07	steel	471.2	SJB39	high	
+Japan	1937-07	steel	500.0	SJB39	high	
+Japan	1938-07	steel	541.7	SJB39	high	
+Luxembourg	1933-07	steel	153.8	SJB39	high	
+Luxembourg	1934-07	steel	161.0	SJB39	high	
+Luxembourg	1935-07	steel	153.1	SJB39	high	
+Luxembourg	1936-07	steel	165.1	SJB39	high	
+Luxembourg	1937-07	steel	209.2	SJB39	high	
+Luxembourg	1938-07	steel	119.8	SJB39	high	
+Poland	1936-01	armour	350	OOB	medium	Tanks fit to use
+Poland	1936-01	men	255	OOB	medium	Thousand with the colours in peace: armies_1936.tsv, armies_1938.tsv, the middle of the span
+Poland	1936-01	squadrons	450	OOB	medium	Aircraft with the squadrons
+Poland	1933-07	steel	69.4	SJB39	high	
+Poland	1934-07	steel	71.3	SJB39	high	
+Poland	1935-07	steel	78.8	SJB39	high	
+Poland	1936-07	steel	95.4	SJB39	high	
+Poland	1937-07	steel	120.9	SJB39	high	
+Poland	1938-07	steel	120.1	SJB39	high	
+Romania	1936-01	armour	92	OOB	medium	
+Romania	1936-01	men	155	OOB	medium	
+Romania	1936-01	squadrons	400	OOB	medium	
+Romania	1933-07	steel	12.9	SJB39	high	
+Romania	1934-07	steel	14.6	SJB39	high	
+Romania	1935-07	steel	17.8	SJB39	high	
+Romania	1936-07	steel	18.3	SJB39	high	
+Romania	1937-07	steel	19.9	SJB39	high	
+Romania	1938-07	steel	23.3	SJB39	high	
+Soviet Union	1933-07	aircraft	246.0	HARRISON_D	high	Taken by the forces, a month; table A-6. The works made more
+Soviet Union	1934-07	aircraft	259.1	HARRISON_D	high	
+Soviet Union	1935-07	aircraft	134.3	HARRISON_D	high	
+Soviet Union	1936-07	aircraft	224.0	HARRISON_D	high	
+Soviet Union	1937-07	aircraft	369.6	HARRISON_D	high	
+Soviet Union	1938-07	aircraft	455.8	HARRISON_D	high	
+Soviet Union	1939-07	aircraft	896.5	HARRISON_D	high	
+Soviet Union	1936-01	armour	8000	OOB	low	
+Soviet Union	1933-01	men	885	HARRISON_D	medium	Thousand with the colours, all forces; table 2. The last from 2,099 in the course of 1939, ours
+Soviet Union	1934-01	men	940	HARRISON_D	medium	
+Soviet Union	1935-01	men	1067	HARRISON_D	medium	
+Soviet Union	1936-01	men	1300	HARRISON_D	medium	
+Soviet Union	1937-01	men	1433	HARRISON_D	medium	
+Soviet Union	1938-01	men	1513	HARRISON_D	medium	
+Soviet Union	1939-01	men	1900	HARRISON_D	medium	
+Soviet Union	1936-01	squadrons	4000	OOB	low	
+Soviet Union	1933-07	steel	570.2	SJB39	high	
+Soviet Union	1934-07	steel	807.8	SJB39	high	
+Soviet Union	1935-07	steel	1043.3	SJB39	high	
+Soviet Union	1936-07	steel	1361.5	SJB39	high	
+Soviet Union	1937-07	steel	1485.3	SJB39	high	
+Soviet Union	1938-07	steel	1501.8	SJB39	high	
+Soviet Union	1939-07	steel	1566.3	SJB39	high	
+Soviet Union	1933-07	tanks	318.2	HARRISON_D	high	A month; table A-3
+Soviet Union	1934-07	tanks	296.6	HARRISON_D	high	
+Soviet Union	1935-07	tanks	249.5	HARRISON_D	high	
+Soviet Union	1936-07	tanks	327.9	HARRISON_D	high	
+Soviet Union	1937-07	tanks	129.8	HARRISON_D	high	
+Soviet Union	1938-07	tanks	189.2	HARRISON_D	high	
+Soviet Union	1939-07	tanks	248.8	HARRISON_D	high	
+Spain	1933-07	steel	42.3	SJB39	high	
+Spain	1934-07	steel	54.1	SJB39	high	
+Spain	1935-07	steel	48.8	SJB39	high	
+Spain	1936-07	steel	23.9	SJB39	high	
+Spain	1937-07	steel	8.2	SJB39	high	
+Spain	1938-07	steel	39.2	SJB39	high	
+Sweden	1933-07	steel	53.5	SJB39	high	
+Sweden	1934-07	steel	73.2	SJB39	high	
+Sweden	1935-07	steel	76.6	SJB39	high	
+Sweden	1936-07	steel	83.5	SJB39	high	
+Sweden	1937-07	steel	94.3	SJB39	high	
+Sweden	1938-07	steel	82.9	SJB39	high	
+United Kingdom	1936-01	aircraft	90	POSTAN_2	medium	Delivered in the month; before 1938 ours
+United Kingdom	1938-01	aircraft	150	POSTAN_2	medium	
+United Kingdom	1938-03	aircraft	210	POSTAN_2	medium	
+United Kingdom	1938-07	aircraft	200	POSTAN_2	medium	
+United Kingdom	1939-01	aircraft	445	POSTAN_2	medium	
+United Kingdom	1939-02	aircraft	579	POSTAN_2	medium	
+United Kingdom	1939-03	aircraft	712	POSTAN_2	medium	
+United Kingdom	1936-01	armour	375	OOB	medium	
+United Kingdom	1936-01	men	201	OOB	medium	
+United Kingdom	1936-01	squadrons	1175	OOB	medium	
+United Kingdom	1933-07	steel	609.5	SJB39	high	
+United Kingdom	1934-07	steel	766.0	SJB39	high	
+United Kingdom	1935-07	steel	850.7	SJB39	high	
+United Kingdom	1936-07	steel	1017.5	SJB39	high	
+United Kingdom	1937-07	steel	1121.2	SJB39	high	
+United Kingdom	1938-07	steel	894.4	SJB39	high	
+United States	1933-07	steel	1967.1	SJB39	high	
+United States	1934-07	steel	2227.5	SJB39	high	
+United States	1935-07	steel	2886.7	SJB39	high	
+United States	1936-07	steel	4044.5	SJB39	high	
+United States	1937-07	steel	4281.8	SJB39	high	
+United States	1938-07	steel	2400.4	SJB39	high	
+Yugoslavia	1936-01	armour	55	OOB	medium	
+Yugoslavia	1936-01	men	120	OOB	medium	
+Yugoslavia	1936-01	squadrons	400	OOB	medium	
+Yugoslavia	1936-07	steel	10.4	SJB39	high	
+Yugoslavia	1937-07	steel	14.1	SJB39	high	
+Yugoslavia	1938-07	steel	18.3	SJB39	high	

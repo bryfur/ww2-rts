@@ -11,4 +11,4 @@ rubber	Rubber from Malaya	rubber			12	12	12	12	12	12	12	12	12	12	12	12	800	0	0	1
 aluminium	Aluminium from Canada	aluminium			6	6	6	6	6	6	6	6	6	6	6	6	1100	800	0	1	uk_atlantic		ours	Amounts not in the accounts
 grain	Grain from Canada and the Plate	grain			740	740	740	740	740	740	740	740	740	740	740	740	95	550	0	1	uk_atlantic		ABS84	8.8 Mt in 1939, 9.1 in 1940, 7.0 in 1941
 hudsons	Aircraft from America	hudson	1940-01		100	100	100	100	100	100	100	100	100	100	100	100	260000	1000	0	1	uk_atlantic		DIGEST	Table 135: what reached the United Kingdom
-curtiss	Fighters from America	hurricane	1940-07		20	20	20	20	20	20	20	20	20	20	20	20	110000	1000	0	1	uk_atlantic		ours	Curtiss, counted with the others
+curtiss	Fighters from America	curtiss	1940-07		20	20	20	20	20	20	20	20	20	20	20	20	110000	1000	0	1	uk_atlantic		ours	How many is ours

@@ -107,7 +107,7 @@ void Economy::peaceMonth(int64_t called) {
         for (int64_t x : m.shells) outlay += mul(x, D.get("shell_price"), 1000000);
         outlay += mul(m.steelTo[ForBuilding], D.get("fort_costs"), 1000000);
     }
-    p.outlay = outlay, p.debt += std::max<int64_t>(0, outlay - D.income(month));
+    p.outlay = outlay, p.debt += mul(std::max<int64_t>(0, outlay - D.income(month)), 1000, policy.money);       // owed in the money of the day it was borrowed
     const int64_t over = std::max<int64_t>(0, outlay - D.income(month) - D.get("credit"));
     p.prices += mul(over, 1000, D.get("price_weight")) - (p.prices - 1000) / 40;
 
@@ -194,6 +194,10 @@ int64_t Economy::mobilise() {
     men_[Civil] += p.idle, p.idle = 0;                          // whoever was still without work finds it now
     service_[Army] += men, ready_ += men;
     if (data->war) data = data->war;
+    p.over = day_, p.outlay = 0;                                // the report speaks of the forces' cost and of men without work only in peace
+    // Where the works of peace ran one shift, war brings the second: the same benches count for more, if there are hands for them.
+    for (int64_t& f : floor_) f = mul(f, data->get("war_shifts", 1000), 1000);
+    if (!data->buys) for (int k = 0; k < kAbroad; ++k) for (int q = 0; q < kPurses; ++q) p.want[k][q] = p.spent[k][q] = 0;
     const int64_t led1 = std::min<int64_t>(1000, led());
     // The waves: divisions that were a store of weapons and a list of names. They fill within days, the first with men who have served, the
     // later ones with the half-trained and the soldiers of the old war, who knew their trade once. What each sort is worth is ours.

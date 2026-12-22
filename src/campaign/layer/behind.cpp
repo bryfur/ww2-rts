@@ -11,6 +11,12 @@ constexpr double kNear = 14e3, kReach = 7600, kThings = 6000;                   
 void Behind::init(map::World& world, deploy::Chart& chart, const battlefield::Layout& layout, Game& g) {
     world_ = &world, chart_ = &chart, layout_ = &layout, outfit_ = int(g.outfits.size());
     for (auto& f : deploy::folk) g.outfits.push_back({f.name, f.weapons, f.vehicles, sim::Branch::Rifle, f.men, 0, f.service});
+    // On an airfield stand three or four light guns and not a whole company with its lorries.
+    guns_.assign(layout.kinds.size(), 0);
+    for (size_t k = 0; k < layout.kinds.size(); ++k) if (const auto& q = layout.kinds[k]; q.branch == "AntiAir" && q.weapons.find(',') != std::string::npos) {
+        const std::string gun = q.weapons.substr(q.weapons.find(',') + 1);
+        guns_[k] = int(g.outfits.size()), g.outfits.push_back({q.name, "rifles:12," + gun.substr(0, gun.find(':')) + ":4", "lorry:4", sim::Branch::Artillery, 40, q.nation, ""});
+    }
     thread_ = std::thread([this] { work(); });
 }
 void Behind::stop() {
@@ -158,10 +164,11 @@ void Behind::minute(int tick, double x, double y, const deploy::Camps& camps) {
         if (!p) { m.state = sim::State::Gone, m.moving = m.fired = false, m.path.clear(); continue; }
         const bool ours = p->nation == player_ || (friends_ >> p->nation & 1) || p->stream->kind == deploy::Stream::Refugees || p->stream->kind == deploy::Stream::Prisoners;
         m.side = ours ? sim::Side::Germany : sim::Side::Poland, m.seen = 1000;
-        m.state = sim::State::Ready, m.updated = tick, m.men = m.start = int16_t(p->kind < 0 ? deploy::folk[p->folk].men : layout_->kinds[size_t(p->kind)].men), m.cohesion = 1000, m.fatigue = 0, m.fired = m.aimed = false;
+        m.state = sim::State::Ready, m.updated = tick, m.men = m.start = int16_t(p->kind < 0 ? deploy::folk[p->folk].men : 40), m.cohesion = 1000, m.fatigue = 0, m.fired = m.aimed = false;
         m.x = int32_t(std::lround((p->at.x - scene_.x) * 10)), m.y = int32_t(std::lround((p->at.y - scene_.y) * 10));
         m.faceX = int32_t(p->face.x * 1000), m.faceY = int32_t(p->face.y * 1000);
         m.moving = p->moving, m.order = p->down || p->stream == work ? sim::Order::Hold : sim::Order::Move, m.suppression = p->down ? 900 : 0;
+        m.dug = p->kind < 0 ? 0 : 600;                          // guns stand ready, everybody else is at rest
         m.path.clear(), m.goalX = m.x, m.goalY = m.y;
         if (!p->down && p->wait <= 0) {
             rear_->ahead(*p, 2000, way);

@@ -43,21 +43,8 @@ def ring_sight(p, x, y, z, r=.10): p.ring((x, y, z), (1, 0, 0), r, .006, 'steel'
 def foot(p, x, y, z, r=.13, h=.10): p.tube((x, y, .02), (x, y, z), .035, 'steel', n=7); p.lathe([(0, r), (.02, r), (.05, r * .45)], 10, 'paint2', at(x, y, 0, ry=-90)); p.handwheel((x, y, z + .06), (0, 0, 1), .07, 'steel', 2, 8, handle=False, rod=.010)
 
 
-def flak30(name='Flak20', k=1., gun=None):
-    """k: the 3.7 cm Flak 36 stands on the same kind of mount, a size larger."""
-    g = Model(name, mats.coats(mats.GREY, mats.BROWN, size=1.2, seed=6), crew=5)
-    Z, K = .98, Matrix.Diagonal((k, k, k, 1))
-    def part(n, o=(0, 0, 0), up=None, **q): p = g.part(n, V(o) * k, up, **q); p.frame = K.copy(); return p
-    h = part('hull', stow=[0, 0, .16 * k, 0, 0, 0])
-    # a triangular frame of bent tubes round a ring, three feet that level it
-    o = [(1.02 * cos(radians(q)), 1.02 * sin(radians(q))) for q in (180, 60, -60)]
-    for i in range(3):
-        a, b = V((*o[i], .22)), V((*o[(i + 1) % 3], .22)); m = (a + b) / 2 * 1.35; m.z = .22
-        h.sweep([a, a.lerp(m, .55), m, b.lerp(m, .55), b], .055, 'paint', 7); foot(h, a.x * 1.04, a.y * 1.04, .28)
-        h.box(-.11, .11, -.08, .08, .14, .30, 'paint', .02, at(a.x, a.y, 0, rz=180 - 120 * i))
-    h.lathe([(0, .46), (.10, .46), (.12, .42), (.18, .40)], 18, 'paint2', at(0, 0, .22, ry=-90))
-    for i in range(3): h.beam(V((*o[i], .24)) * .95, V((*o[i], .26)) * .40, .09, .07, 'paint')
-    t = part('turret', (0, 0, .40), 'hull')
+def small_mount(g, part, t, Z):
+    """What turns on the 2 cm gun's ring: walls, seat, shield, gun."""
     # side walls like two big half wheels, in which the cradle turns
     for s in (-1, 1):
         t.prism([(-.44, .42), (.40, .42), (.42, .66), (.33, .92), (.20, .98), (.08, .86), (-.08, .86), (-.20, .98), (-.36, .90), (-.46, .66)], s * .20, s * .225, 'paint')
@@ -77,10 +64,30 @@ def flak30(name='Flak20', k=1., gun=None):
     e.lathe([(.52, .06), (.70, .055), (.72, .042), (.80, .042)], 10, 'steel', at(0, 0, Z)); e.box(-.72, -.60, -.055, .055, Z - .05, Z + .05, 'steel', .01)
     e.prism([(-.12, Z + .02), (.10, Z + .02), (.12, Z + .10), (-.10, Z + .12)], .085, .36, 'steel'); e.box(-.20, .12, .36, .40, Z - .02, Z + .12, 'paint2')      # magazine, out to the left
     e.beam((-.18, -.10, Z + .05), (-.30, -.10, Z + .34), .03, .03, 'steel'); e.box(-.40, -.22, -.17, -.03, Z + .30, Z + .40, 'steel', .01); ring_sight(e, .10, -.10, Z + .34, .08)
-    b = g.part('barrel', (0, 0, Z * k), 'gun', recoil=.12)
-    Z *= k
-    pr, mu, bore = gun or ([(.30, .036), (.95, .033), (1.0, .024), (1.52, .019), (1.53, .030), (1.62, .036), (1.68, .038)], 1.68, .012)
+    b = g.part('barrel', (0, 0, Z), 'gun', recoil=.12)
+    pr, mu, bore = [(.30, .036), (.95, .033), (1.0, .024), (1.52, .019), (1.53, .030), (1.62, .036), (1.68, .038)], 1.68, .012
     b.lathe(pr + [(mu, bore), (mu - .08, bore)], 10, 'steel', at(0, 0, Z), caps=(1, 0))
+    return b, mu, Z
+
+
+def flak30(name='Flak20', k=1., gun=None):
+    """k: the 3.7 cm Flak 36 has the same kind of frame and trailer, a size larger; gun: makes what stands on it."""
+    g = Model(name, mats.coats(mats.GREY, mats.BROWN, size=1.2, seed=6), crew=5)
+    Z, K = .98, Matrix.Diagonal((k, k, k, 1))
+    def part(n, o=(0, 0, 0), up=None, **q): p = g.part(n, V(o) * k, up, **q); p.frame = K.copy(); return p
+    h = part('hull', stow=[0, 0, .16 * k, 0, 0, 0])
+    # a triangular frame of bent tubes round a ring, three feet that level it
+    o = [(1.02 * cos(radians(q)), 1.02 * sin(radians(q))) for q in (180, 60, -60)]
+    for i in range(3):
+        a, b = V((*o[i], .22)), V((*o[(i + 1) % 3], .22)); m = (a + b) / 2 * 1.35; m.z = .22
+        h.sweep([a, a.lerp(m, .55), m, b.lerp(m, .55), b], .055, 'paint', 7); foot(h, a.x * 1.04, a.y * 1.04, .28)
+        h.box(-.11, .11, -.08, .08, .14, .30, 'paint', .02, at(a.x, a.y, 0, rz=180 - 120 * i))
+    h.lathe([(0, .46), (.10, .46), (.12, .42), (.18, .40)], 18, 'paint2', at(0, 0, .22, ry=-90))
+    for i in range(3): h.beam(V((*o[i], .24)) * .95, V((*o[i], .26)) * .40, .09, .07, 'paint')
+    t = part('turret', (0, 0, .40), 'hull')
+    if gun: b, mu = gun(g, part, t); Z = 1.02
+    if not gun: b, mu, Z = small_mount(g, part, t, Z)
+    Z *= k
     g.place('muzzle', (mu, 0, Z), parent='barrel')
     R, TR = .40 + (k - 1) * .2, .80 * (1 + (k - 1) * .4)
     def draw(p):
@@ -93,12 +100,36 @@ def flak30(name='Flak20', k=1., gun=None):
         p.beam((-1.45, 0, .50), (-1.50, 0, .02), .03, .03, 'steel')
     trailer(g, (-3.4 * k, 1.6 * k, 18), (0, 0, 0), R, TR, .16, draw, lambda w: tyre_wheel(w, R, .17, rim=.62, holes=0, bolts=5, cap=.05), (-1.92, 0, .54))
     ammo(h, [(x * k, y * k, a) for x, y, a in ((-1.25, -.95, 20), (-1.55, -.60, 35), (-1.1, 1.15, -25))])
-    crew(g, (-.72 * k, .05 * k, 0, .62 * k, 'seat'), *[(q[0] * k, q[1] * k, *q[2:]) for q in ((-.25, .85), (-1.05, -.72), (-1.5, .75), (-1.9, -.1, 0))], clips=('', 'Load' if k < 1.1 else 'LoadHigh'))
+    if gun: crew(g, (-.52, .56, 0, .98, 'seat'), (-.95, .16, -20, .555), (-.62, -.52, 0, .92, 'seat'), (-1.7, .9), (-2.3, -.3, 0), clips=('', 'LoadHigh'))
+    else: crew(g, (-.72 * k, .05 * k, 0, .62 * k, 'seat'), *[(q[0] * k, q[1] * k, *q[2:]) for q in ((-.25, .85), (-1.05, -.72), (-1.5, .75), (-1.9, -.1, 0))], clips=('', 'Load' if k < 1.1 else 'LoadHigh'))
     return g.build('big')
 
 
 def flak36():
-    return flak30('Flak37', 1.26, ([(.30, .060), (.60, .058), (.66, .046), (1.2, .040), (2.40, .029), (2.41, .046), (2.66, .050), (2.68, .046)], 2.68, .0185))
+    """3.7 cm Flak 36. A wide round floor for four men, two leaning cheeks with the gun high between them, springs in front that carry the long barrel, the layer's seat on the left with the sight before his eyes,
+    a tray for clips of six on the left of the breech. After the one on a tractor (Imperial War Museum), a Flak 18 in Moscow for the gun itself; the floor and seats are guessed. No shield, as mostly in 1939."""
+    def mount(g, part, t):
+        K = t.frame.copy(); t.frame = Matrix.Identity(4); Z = 1.02 * 1.26; F = .52                         # in true size, not the small gun's enlarged
+        t.lathe([(0, .98), (.035, .98)], 20, 'paint2', at(0, 0, F, ry=-90)); t.lathe([(-.10, .42), (0, .40)], 16, 'paint', at(0, 0, F, ry=-90)); t.box(-1.30, -.70, -.42, .42, F, F + .035, 'paint2')
+        for s in (-1, 1):
+            t.prism([(-.62, F), (.42, F), (.30, F + .22), (.02, Z + .05), (-.03, Z + .12), (-.14, Z + .12), (-.20, Z + .03), (-.56, F + .24)], s * .20, s * .235, 'paint'); t.tube((-.08, s * .18, Z), (-.08, s * .30, Z), .065, 'steel', n=10)
+            t.prism([(-.36, F + .20), (.14, F + .20), (-.04, Z - .20), (-.16, Z - .20)], s * .236, s * .240, 'bore')
+            t.turned((.50, s * .13, F + .10), (.26, s * .13, Z - .16), [(0, .05), (.06, .075), (.88, .075), (.94, .05), (1, .04)], 'paint', 9)                                             # balancing springs
+            t.rivets([(-.50 + .20 * q, s * .235, F + .06) for q in range(5)], (0, s, 0), .014, 'paint')
+        seat(t, (-.52, .56, F + .46), .17, 'leather', (-.40, .24, F + .16)); t.beam((-.70, .56, F + .50), (-.80, .56, F + .84), .24, .03, 'leather'); t.box(-.12, .20, .42, .72, F + .10, F + .125, 'steel')
+        t.box(-.22, .02, .26, .44, F + .42, F + .72, 'paint2', .02); t.handwheel((-.16, .56, F + .80), (.2, 1, 0), .13, 'steel', 3, 12); t.handwheel((-.14, .73, F + .78), (-1, .1, 0), .12, 'steel', 3, 12); t.tube((-.14, .73, F + .78), (-.06, .40, F + .60), .016, 'steel', n=5)
+        seat(t, (-.62, -.52, F + .40), .15, 'leather', (-.45, -.22, F + .12))
+        for s in (-1, 1): t.sweep([(-1.28, s * .40, F + .03), (-1.28, s * .40, F + .72), (-1.28, 0, F + .74)], .018, 'steel', 5)
+        e = g.part('gun', (-.08, 0, Z), 'turret', arc=[-8, 85])
+        e.box(-1.02, .62, -.10, .10, Z - .12, Z + .07, 'paint', .025); e.box(-.98, -.30, -.085, .085, Z + .07, Z + .13, 'paint2', .015); e.box(-.70, .70, -.135, .135, Z - .17, Z - .11, 'paint', .012); e.lathe([(.60, .075), (.98, .070), (1.0, .055)], 10, 'steel', at(0, 0, Z))
+        e.box(-.62, -.22, .10, .46, Z + .03, Z + .055, 'paint2', .005); e.box(-.62, -.22, .44, .46, Z + .03, Z + .12, 'paint2')                                                          # the tray and a clip on it
+        for q in range(6): e.lathe([(0, .026), (.24, .025), (.25, .019), (.36, .004)], 6, 'brass', at(-.60, .145 + .052 * q, Z + .085))
+        e.beam((-.10, .12, Z + .06), (-.16, .42, Z + .30), .03, .03, 'steel'); e.box(-.30, -.02, .36, .48, Z + .26, Z + .38, 'steel', .012); e.tube((-.30, .42, Z + .33), (-.38, .42, Z + .33), .03, 'steel', n=7); e.beam((-.75, -.10, Z), (-.80, -.24, Z + .10), .03, .035, 'steel')
+        b = g.part('barrel', (0, 0, Z), 'gun', recoil=.20); mu = 2.75
+        b.lathe([(.62, .052), (1.02, .050), (1.06, .043), (2.42, .030), (2.43, .044), (2.52, .050), (2.72, .054), (2.75, .050), (2.75, .0185), (2.65, .0185)], 12, 'paint2', at(0, 0, Z), caps=(1, 0))
+        t.frame = K
+        return b, mu
+    return flak30('Flak37', 1.26, mount)
 
 
 def lying(h):

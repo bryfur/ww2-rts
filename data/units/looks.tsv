@@ -101,3 +101,42 @@ leader	Soviet Union	SovietLeader
 man at rest	Germany	GermanRest
 man at rest	Poland	PolishRest
 man at rest	Soviet Union	SovietRest
+# Aircraft, as data/oob/air_units.tsv names them
+Ju 87	*	Ju87
+He 111	*	He111
+Do 17	*	Do17
+Bf 109	*	Bf109
+Bf 110	*	Bf110
+Hs 123	*	Hs123
+Hs 126	*	Hs126
+Fi 156	*	Fi156
+Ju 52 bomber	*	Ju52Bomber
+Ju 52	*	Ju52
+He 51	*	He51
+P.11	*	P11
+PZL.23	*	P23
+PZL.37	*	P37
+RWD-14	*	Rwd14
+I-16	*	I16
+I-15bis	*	I15bis
+I-15	*	I15
+SB	*	SB
+R-5	*	R5
+TB-3	*	TB3
+Morane-Saulnier 406	*	MS406
+Potez 63	*	Potez63
+Bloch 15	*	Bloch152
+Curtiss H-75	*	H75
+LeO 45	*	LeO451
+Hurricane	*	Hurricane
+Spitfire	*	Spitfire
+Blenheim IV	*	Blenheim
+Blenheim	*	Blenheim1
+Battle I	*	Battle
+Wellington	*	Wellington
+Whitley	*	Whitley
+Lysander	*	Lysander
+Gladiator	*	Gladiator
+Fokker G	*	FokkerG1
+Fokker D.XXI	*	FokkerD21
+CR.32	*	CR32

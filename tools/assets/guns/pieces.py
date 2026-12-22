@@ -200,8 +200,13 @@ def crew(g, *spots, clips=None):
         g.place(f'crew_{i + 1}', (x, y, 0), (cos(a), sin(a), 0), None, clip)
 
 
-def wheels(g, draw, track, r, turn=True):
-    w = g.part('wheel_l1', (0, track, r), 'hull'); draw(w); return g.copy(w, 'wheel_r1', (0, -track, r), 180)
+def wheels(g, draw, track, r, toe=0):
+    """toe: degrees by which the front edges stand closer together in position; on the road they run straight."""
+    o = V((0, track, r)); w = g.part('wheel_l1', o, 'hull', turn=-toe, **(dict(stow=[0, 0, 0, 0, 0, toe]) if toe else {}))
+    with w.at(Matrix.Translation(o) @ Matrix.Rotation(radians(-toe), 4, 'Z') @ Matrix.Translation(-o)): draw(w)
+    c = g.copy(w, 'wheel_r1', (0, -track, r), 180 + toe)
+    if toe: c.props['stow'] = [0, 0, 0, 0, 0, -toe]
+    return c
 
 
 def boltline(p, a, b, n, axis, r, mat='paint'):

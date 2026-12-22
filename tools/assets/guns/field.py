@@ -15,6 +15,9 @@ import mats, check
 def shield(h, rows, slot, join, bend=None, t=.006, mat='paint', far=True, studs=(.3, .8)):
     """A shield of two halves that meet above the barrel. rows: (z, x, half width) from below; slot: half width of the gap for the barrel, up to height `join`;
     bend: (y, k): beyond y the plate goes back by k for every metre."""
+    if rows[0][0] < join < rows[-1][0] and not any(abs(r[0] - join) < 1e-6 for r in rows):         # both halves need a row where they meet
+        i = next(i for i, r in enumerate(rows) if r[0] > join); a, b = rows[i - 1], rows[i]; u = (join - a[0]) / (b[0] - a[0])
+        rows = rows[:i] + [tuple(p + (q - p) * u for p, q in zip(a, b))] + rows[i:]
     def put(x, y, z): return (x - (max(0, y - bend[0]) * bend[1] if bend else 0), y, z)
     for s in (-1, 1):
         def half(rs, inner):

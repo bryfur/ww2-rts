@@ -23,6 +23,10 @@ bool Models::readShapes(std::vector<std::vector<uint8_t>>& raw) const {
         raw.emplace_back((pack_.size(l) + 3) / 4 * 4);
         if (!raw.back().empty() && !pack_.read(l, 0, raw.back().data())) return raw.clear(), false;
     }
+    for (auto& j : pack_.joints) {                                      // the joints lie behind the poses
+        const float v[4] = {j.at[0], j.at[1], j.at[2], float(j.group)};
+        raw[2].insert(raw[2].end(), reinterpret_cast<const uint8_t*>(v), reinterpret_cast<const uint8_t*>(v) + 16);
+    }
     return true;
 }
 bool Models::load(const std::string& file, std::string& error) {
@@ -47,10 +51,10 @@ bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colou
         const auto& b = pack_.shades[shapes.size()];
         Shape s{{m.lo[0], m.lo[1], m.lo[2]}, {m.ext[0], m.ext[1], m.ext[2]}, m.kind, m.part, 0, 0, {b.box[0], b.box[1], b.much, b.box[2], b.box[3], 0}, 0, 0, 0};
         if (m.skeleton != 0xffff) s.bones = pack_.skeletons[m.skeleton].bones, s.pose = pack_.skeletons[m.skeleton].pose;
-        if (m.skeleton != 0xffff) {                                     // the joints lie behind the poses
+        if (m.skeleton != 0xffff) {                                     // see readShapes()
             uint32_t first = 0;
             for (uint32_t k = 0; k < m.skeleton; ++k) first += pack_.skeletons[k].bones;
-            s.joints = uint32_t(raw_[2].size() / 16) + first;
+            s.joints = uint32_t((pack_.size(Pack::Poses) + 3) / 4 / 4) + first;
             for (uint32_t k = s.bones; k-- > 0;) {
                 const uint32_t g = pack_.joints[first + k].group;
                 if (g == 1) s.spine = k;
@@ -59,12 +63,8 @@ bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colou
         }
         shapes.push_back(s);
     }
-    for (auto& j : pack_.joints) {
-        const float v[4] = {j.at[0], j.at[1], j.at[2], float(j.group)};
-        raw_[2].insert(raw_[2].end(), reinterpret_cast<const uint8_t*>(v), reinterpret_cast<const uint8_t*>(v) + 16);
-    }
     auto table = [&](const void* data, size_t bytes) { Buffer b = gpu.buffer(std::max<size_t>(bytes, 16)); gpu.write(b, 0, data, bytes); return b; };
-    for (auto [b, l] : {std::pair{&vertices_, Pack::Vertices}, {&indices_, Pack::Indices}, {&poses_, Pack::Poses}}) *b = gpu.buffer(std::max<uint64_t>((pack_.size(l) + 3) / 4 * 4, 16));
+    for (auto [b, l] : {std::pair{&vertices_, Pack::Vertices}, {&indices_, Pack::Indices}, {&poses_, Pack::Poses}}) *b = gpu.buffer(std::max<uint64_t>((pack_.size(l) + 3) / 4 * 4 + (l == Pack::Poses ? pack_.joints.size() * 16 : 0), 16));
     shaped_ = false, frames_ = 0;
     if (!raw_.empty()) shape();
     shown_ = pack_.levels;
@@ -104,6 +104,7 @@ void Models::fetch(bool first) {
     const bool far = pack_.far();
     if (far && first) {
         { std::unique_lock l(mutex_); wake_.wait(l, [&] { return stop_ || wanted_ || frames_ > kFirst; }); if (stop_) return; }
+        { std::lock_guard l(mutex_); map::later = !wanted_; }
         std::vector<std::vector<uint8_t>> raw;
         if (!readShapes(raw)) fprintf(stderr, "the shapes of the models are damaged: none are drawn\n");
         std::lock_guard l(mutex_);
@@ -122,6 +123,7 @@ void Models::fetch(bool first) {
                 return !left || (best >= 0 && come_.size() < 2);       // unpacked pages are large
             });
             if (stop_ || !left) return;
+            map::later = !asked_[size_t(best)];
             p.page = uint32_t(best), state_[size_t(best)] = State::Coming;
         }
         p.base.resize(pack_.pageBytes()), p.surface.resize(pack_.pageBytes());

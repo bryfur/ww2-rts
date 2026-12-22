@@ -129,7 +129,8 @@ void main() {
     // What throws the shadow is a coarser shape, whose surface may lie a little above the finer one: it steps back from the sun.
     if (sun == 1u) vPos -= frame.sun * i.scale * (m.kind == TREE ? 1.1 : clamp(0.012 * max(ext.x, ext.y), 0.0, 0.10));
     vNormal = r * n;
-    vUv = vec3(l.corner + l.size * unpackUnorm2x16(v.uv), l.page == ~0u ? -1.0 : float(l.page));       // below 0: its textures have not come yet
+    vUv = vec3(l.corner + l.size * unpackUnorm2x16(v.uv), l.page == ~0u ? -1.0 : float(l.page) + 0.25);       // below 0: its textures have not come yet; and a quarter, for on its way across the triangle
+                                                        // 12 may become 11.99999, and WebGPU cuts where Vulkan rounds
     if (m.kind == 2u || m.kind == 3u) vTone.a = p.z;        // for the dirt, how high on the thing
     vWhat = uvec4(m.kind | (i.state >> 16 & 0xffu) << 8 | (i.state >> 24 & 0xfu) << 16, i.tint, i.paint, 0u);
     gl_Position = (sun == 1u ? frame.sunView : frame.viewProj) * vec4(vPos, 1.0);

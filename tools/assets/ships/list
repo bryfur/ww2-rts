@@ -64,6 +64,9 @@ royal_navy.py Danae
 royal_navy.py KingGeorgeV
 royal_navy.py York
 royal_navy.py Dido
+royal_navy.py Fiji
+royal_navy.py Ceres
+royal_navy.py Hawkins
 french_big.py Dunkerque
 french_big.py Bretagne
 french_big.py Courbet
@@ -71,6 +74,7 @@ french_big.py Suffren
 french_big.py Galissonniere
 french_big.py DuguayTrouin
 french_big.py Richelieu
+french_big.py Algerie
 other_big.py Gangut
 other_big.py Kirov
 other_big.py Cavour
@@ -133,6 +137,9 @@ smallcraft.py BuoyLight
 smallcraft.py BuoyMooring
 smallcraft.py BuoySpar
 smallcraft.py SeaMine
+shipwreck.py german_old SchleswigHolstein sunk
+shipwreck.py german_old SchleswigHolstein side
+shipwreck.py german_old SchleswigHolstein broken
 shipwreck.py poland Gryf sunk
 shipwreck.py destroyers Wicher side
 shipwreck.py poland MonitorPL sunk

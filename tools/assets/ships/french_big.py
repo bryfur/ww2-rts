@@ -1,7 +1,7 @@
 """Large ships of the French navy, 1939 and 1940. french_big.py NAME [--look]; the numbers are in SPEC below.
 
 overall measures: en.wikipedia (class articles)
-Dunkerque, Richelieu, Galissonniere, DuguayTrouin: lengths and heights along the ship read off the side and plan views of ONI 203 (1942), US Navy, Division of Naval Intelligence (a work of the US government, public domain;
+Dunkerque, Richelieu, Algerie ("Algérie drawing.jpg"), Galissonniere, DuguayTrouin: lengths and heights along the ship read off the side and plan views of ONI 203 (1942), US Navy, Division of Naval Intelligence (a work of the US government, public domain;
 scans at Wikimedia Commons: "Richelieu-1.jpg", "Battleship Dunkerque drawing.jpg", "La Galissonniere class drawing.jpg", "Dugay-Trouin-4.jpg"), 5 to 7 pixels a metre, +-0.5 m
 Bretagne, Courbet: hull, turrets and funnels after the side and deck views in Brassey's Naval Annual 1912 and 1915 (public domain; Wikimedia Commons "Bretagne Brassey's.png", "Courbet class diagrams Brasseys 1912.jpg"),
 +-1 m; bridges and tripod masts of the refits: memory, +-2 m.   Suffren: where things stand is memory of plans and photographs, +-3 m
@@ -48,6 +48,10 @@ SPEC = dict(
         funnels=[(-32.6, 17.0, 25.4, 2.8, 2.4, .62)], masts=[(-5.6, 42, 54.0, .28, 0), (-31.2, 30, 47.0, .3, 0)], main=[(50.6, 7.9, 0, '38Q'), (19.8, 12.4, 0, '38Q')], second=[(-54.0, 0, 11.9, 180, '15T'), (-64.0, 10.4, 9.2, 180, '15T')],
         flak=[(-30.0, 9.6, 9.2, 100, .10, 1, 4.5), (-21.0, 12.0, 9.2, 90, .10, 1, 4.5), (-12.0, 10.6, 9.2, 80, .10, 1, 4.5), M37(-6.0, 5.2, 16.8, 80), M37(-43.6, 2.6, 15.8, 130)], boats=[(-19.0, 5.0, 11.8, 11.0), (-18.0, 2.0, 11.8, 9.0)], cranes=[(-90.0, 0, 6.6, 6.0, 12.0, 150)], lights=[(-25.8, 3.4, 22.4, .9)],
         ranges=[(-5.6, 0, 41.2, 14.0, 2.0), (-31.2, 0, 29.6, 8.0, 1.7), (6.0, 0, 23.4, 6.0, 1.6)], catapult=(-104.0, 5.0, 9.2, 22.0, 0, True), extra=barbette((19.8, 7.0, 7.0, 12.0))),
+    Algerie=dict(L=186.2, B=20.0, T=6.3, sheer=[(-93.1, 6.8), (0, 6.6), (55, 7.1), (93.1, 8.4)], colours=FR, rake=(1.6, 3.4, -.4), stern=(.30, .08), fore=(1.7, 1.4),
+        blocks=[(-39.0, 45.6, 5.4, 6.6, 8.8), (-11.0, -6.0, 2.4, 8.8, 20.4, 'w'), (11.0, 21.0, 4.0, 8.8, 10.8), (23.4, 37.0, 5.0, 8.8, 13.6, 'w'), (24.2, 37.0, 4.4, 13.6, 17.0, 'b'), (24.6, 31.4, 3.0, 17.0, 22.4, 'w'), (24.8, 30.6, 2.6, 22.4, 30.2, 'rw'), (27.2, 30.4, 1.5, 30.2, 33.6, 'r')], funnels=[(16.6, 10.6, 20.0, 2.9, 2.2, 0)],
+        masts=[(27.0, 33, 40.0, .25, 0), (-28.6, 8.8, 36.0, .45, 0, 2.2, -2.0)], main=[(51.6, 7.4, 0, '20D'), (41.6, 9.8, 0, '20D'), (-35.4, 9.7, 180, '20D'), (-44.8, 7.1, 180, '20D')], flak=[H(-11.8, 7.6, 7.0, 90, 1), H(-4.8, 7.6, 7.0, 90, 1), H(24.6, 7.4, 7.2, 80, 1), M37(33.0, 4.6, 13.8, 60)], tubes=[(8.4, 8.0, 3)],
+        boats=[(-18.0, 4.0, 9.6, 9.0), (-24.0, 4.0, 9.6, 8.0), (2.0, 3.6, 9.6, 9.0)], cranes=[(-7.0, 3.0, 8.8, 9.0, 17.0, 5)], lights=[(12.4, 2.6, 15.0, .8), (-8.6, 0, 22.4, .8)], ranges=[(28.8, 0, 34.4, 5.0, 1.2), (33.0, 0, 18.4, 5.0, 1.4), (-31.6, 0, 9.6, 5.0, 1.3)], catapult=(8.0, -4.6, 10.2, 19.0, 0, True), extra=barbette((41.6, 3.2, 6.9, 9.4), (-35.4, 3.2, 6.5, 9.2)), rows=[(-86, 86, 4.9, 2.2, .19), (-84, 84, 2.8, 2.2, .19)]),
 )
 
 

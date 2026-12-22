@@ -247,6 +247,7 @@ def peasant(name='PeasantCart', cargo='straw'):
     if cargo == 'straw':
         heap(h, -1.72, 1.45, .50, .96, .22, 'straw', 3, .05)
         g.place('load', (-.15, 0, .84))                         # Household_Cart is put here
+    elif cargo == 'half': heap(h, -1.80, 1.30, .66, .98, .55, 'straw', 4, .09)     # still being loaded
     elif cargo == 'hay': heap(h, -1.95, 1.05, .95, 1.10, 1.20, 'straw', 4, .10, 2)
     else:                                                       # a household on the run
         heap(h, -1.72, 1.45, .50, .90, .18, 'straw', 3, .04)
@@ -344,6 +345,6 @@ def browning(e):
 
 
 ALL = dict(hf1=hf1, hf1_1=lambda: hf1('Wagon.1', 'boxes'), hf1_2=lambda: hf1('Wagon.2', 'hay'), hf7=hf7, polish=polish, polish_1=lambda: polish('WagonPolish.1', 'boxes'), polish_2=lambda: polish('WagonPolish.2', 'hay'),
-           peasant=peasant, peasant_1=lambda: peasant('PeasantCart.1', 'hay'), peasant_2=lambda: peasant('PeasantCart.2', 'goods'), biedka=biedka, taczanka=taczanka)
+           peasant=peasant, peasant_1=lambda: peasant('PeasantCart.1', 'hay'), peasant_2=lambda: peasant('PeasantCart.2', 'goods'), haycart=lambda: peasant('HayCart', 'half'), biedka=biedka, taczanka=taczanka)
 if __name__ == '__main__':
     for f in [a for a in sys.argv if a in ALL] or ALL: check.run(ALL[f])

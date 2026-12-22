@@ -41,7 +41,7 @@ And its thresholds should stand once in src/map/land.hpp beside `fieldAt()`, for
 |---|---|---|
 | Field `u` 0.64-0.86 (potatoes), mid September on | a FarmMan ahead who lifts, behind him 4 to 10 in a row across the field, 1.5 m apart: FarmWoman, Boy, Girl | LiftPotatoes + Prop_Fork (Hoe + Prop_Hoe on small plots), Gather + Prop_Basket |
 | Field `u` below 0.44, just ploughed | one FarmMan walking along the furrows | Sow + Prop_Basket |
-| Stubble to be ploughed | one FarmMan, a horse before him: HorseDraught with its origin 3.4 m ahead of his | Plough + Prop_Plough (1.30 m a round, 1.25 s); HorsePull at the same speed |
+| Stubble to be ploughed | one FarmMan, a horse before him: HorseDraught with its origin 3.4 m ahead of his | Plough + Prop_Plough; HorsePull before it: both take the same seconds a metre |
 | Meadow (June), headland | 2 to 4 FarmMan in echelon, 3 m apart; women behind them | Scythe + Prop_Scythe, Rake + Prop_Rake |
 | Corn at harvest | men who mow, women 5 m behind, two to a man | Scythe, BindSheaf + Prop_Sheaf |
 | Barn floor or yard, August to winter | two or three round a heap, out of step | Flail + Prop_Flail |
@@ -52,7 +52,7 @@ And its thresholds should stand once in src/map/land.hpp beside `fieldAt()`, for
 | Church on Sunday, market | TownMan, TownWoman, FarmMan, FarmWoman, all ages | Talk, StandEasy, Trade, Walk, Greet; before a cross or the church door Pray, KneelPray |
 
 A quiet village of 60 houses has some 15 to 25 people in sight, its fields within 1.5 km another 10 to 30 in season, most of them in three or four groups. At most 250 people in sight, the nearest
-first. Seen from below 600 m only; each has his place by the place's own number, so that he is there again when one comes back, and changes with the hour, not before one's eyes. Dress by region: Polish, German, French, Eastern; `...Winter` from November to March.
+first; on small graphics cards 80, as far as 300 m. Seen from below 600 m only; each has his place by the place's own number, so that he is there again when one comes back, and changes with the hour, not before one's eyes. Dress by region: Polish, German, French, Eastern; `...Winter` from November to March.
 
 ## Near a front
 
@@ -68,7 +68,8 @@ The war's squares are 8 km wide; `rear.cpp` knows for each how near an enemy is 
 | the square changed hands 6 hours to 2 days ago | women and old people in the yards, a loose cow, people before a burnt house (StandEasy, SitWait, OldStand); no children at play, nobody in the fields |
 | later | potatoes and cattle again, since both must be got in; no market or church talk for a week. Men of military age are fewer |
 
-- **Soldiers near:** nobody of them within 400 m of a company of either side, whatever the stage; with soldiers in the village people keep to their yards.
+- **Soldiers near:** nobody of them within 400 m of a company that fights or is in touch with the enemy, whatever the stage. From all others (staffs, hospitals, columns on the road) 60 m: else a village on a supply road
+  would be empty for days. While a column passes, people step into their yards.
 - **Refugees passing:** the people of the list step aside; the two are not mixed, else they stand in the carts.
 - **A battle laid out from one hour to the next:** the list is empty at once; whoever is in sight walks to the nearest door (Walk) and only then fades.
 - **When a square changed hands** is remembered only while the program runs. A loaded game begins with the quiet stage; no field in the save for this.
@@ -79,6 +80,8 @@ What the occupier did to people in villages belongs to the record (docs/economy.
 
 - `ground`: a list of people near the camera from place, hour, weekday, season, weather and stage: name of the model, place, bearing, movement, prop, home, and a number of its own that stays the same, by which `units` fades.
   Made in the thread of `rear.cpp`, each hour and when the camera has moved a few kilometres.
-- `units`: draws them as it draws refugees; size of the model, step by size, fades when the hour changes.
+  Each entry has: number, group number, model, movement, place, bearing, from and until in minutes; for whoever walks a second place with the two times he leaves and arrives. Those who belong together (the man, his plough and his horse;
+  a mower and his binders; a child led by the hand) are one entry or carry the number of the first, so that they come and go together.
+- `units`: draws them as it draws refugees; what the hands hold follows from the movement, the size from the pack, steps from the way made; fades by `until`, or when an entry goes.
 - a-men: cow and calf, plough, flail, rake, fork, sheaf, prayer and greeting are made (22 December). Still wanted: geese, hens and a dog, a harrow, a flat-bottomed hay cart being loaded.
 - a-build or a-guns: market stalls, a bench, sacks and baskets, a heap of potatoes.

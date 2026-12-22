@@ -128,13 +128,15 @@ def figure(what, q, clip, t, at, yaw, size=None):
     f = a['f']
     M = r[a['b0'][f]] * a['w'][f][..., None, None] + r[a['b1'][f]] * (1 - a['w'][f])[..., None, None]
     nn = unit(np.einsum('tcij,tcj->tci', M, n))
-    p = p * (dress.SIZE.get(name, 1.0) if size is None else size)           # children and women are drawn smaller, as the game does
+    p = p * ({**dress.SIZE, **horse.cattle.SIZE}.get(name, 1.0) if size is None else size)           # children and women are drawn smaller, as the game does
     y = math.radians(yaw)
     Z = np.array([[math.cos(y), -math.sin(y), 0], [math.sin(y), math.cos(y), 0], [0, 0, 1]])
     return p @ Z.T + np.asarray(at, float), nn @ Z.T, a['uv'], a['tint'], f
 
 
 def default(name):
+    if name in horse.cattle.LOOKS:
+        return 'CowStand'
     if name.startswith('Horse'):
         return 'HorseStand'
     if name in dress.civil.PEOPLE:

@@ -1730,3 +1730,4 @@ import fight                                    # noqa: E402  more movements, bu
 import life                                     # noqa: E402
 import work                                     # noqa: E402
 import crews                                    # noqa: E402
+import village                                  # noqa: E402

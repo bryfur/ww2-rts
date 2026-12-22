@@ -18,7 +18,7 @@ sov_sd142	sov_sk50	Soviet Union	division	Soviet rifle division	142nd Rifle Divis
 sov_tb35	sov_sk50	Soviet Union	brigade	Soviet tank brigade, T-26	35th Light Tank Brigade		60.270	30.350	95	1939-09-01	niehorster,ours	medium
 sov_tk10	sov_a7	Soviet Union	corps		10th Tank Corps	Prokofy Romanenko	60.200	30.380			niehorster,memory	high
 sov_tb1	sov_tk10	Soviet Union	brigade	Soviet tank brigade, BT	1st Light Tank Brigade	V. I. Ivanov	60.230	30.420	95	1939-09-01	niehorster,ours	medium
-sov_tb13	sov_tk10	Soviet Union	brigade	Soviet tank brigade, BT	13th Light Tank Brigade	V. I. Baranov	60.160	30.360	95	1939-09-01	niehorster,ours	medium
+sov_tb13	sov_tk10	Soviet Union	brigade	Soviet tank brigade, BT	13th Light Tank Brigade	Viktor Baranov	60.160	30.360	95	1939-09-01	niehorster,ours	medium
 sov_mb15	sov_tk10	Soviet Union	brigade	Soviet motorised rifle brigade	15th Motorised Rifle and Machine-gun Brigade		60.180	30.450	95	1939-09-01	niehorster,ours	medium
 sov_sd138	sov_a7	Soviet Union	division	Soviet rifle division	138th Rifle Division		60.200	30.620	90	1939-09-01	niehorster,ours	low
 sov_sd150	sov_a7	Soviet Union	division	Soviet rifle division	150th Rifle Division	S. A. Knyazkov	60.050	30.450	90	1939-12-08	niehorster,ours	low

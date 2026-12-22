@@ -167,7 +167,7 @@ void Counters::gather(app::View& v, const app::Game& g, const Stage& stage) {
 }
 
 void Counters::draw(app::View& v, app::Game& g, const std::vector<std::unique_ptr<Stage>>& stages) {
-    g.marks.clear(), others.clear(), nodes_.clear();
+    g.marks.clear(), g.others.clear(), nodes_.clear();
     if (v.camera.dist > app::Game::kHandOverFar) return;
     for (auto& s : stages) gather(v, g, *s);
     const float S = v.scale;
@@ -212,7 +212,7 @@ void Counters::draw(app::View& v, app::Game& g, const std::vector<std::unique_pt
         if (k.alpha > 0.4f) for (int i : n.companies) {
             const app::Game::Mark mark{i, c.x - n.w / 2, c.y - n.h / 2, c.x + n.w / 2, c.y + n.h / 2};
             if (n.stage->open) g.marks.push_back(mark);
-            else others.push_back({n.stage->key, mark});
+            else g.others.push_back({n.stage->key, mark, n.stage->drawn[size_t(i)].x, n.stage->drawn[size_t(i)].y});
         }
     }
     if (memory_.size() > 4000) std::erase_if(memory_, [&](const auto& e) { return e.second.used + 200 < frame; });

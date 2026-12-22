@@ -88,7 +88,7 @@ void Field::stand(const sim::Battle& b, const sim::Battle* before, int i, Stance
     const bool guns = ty.branch == Branch::Artillery || ty.branch == Branch::AntiTank;
     if (how == Travel::Rail) o.form = Line;
     else if (o.moving && !o.assault && !o.fleeing && c.state == State::Ready && (before && p.form == Column ? t.quiet > 0 : o.step > float(ty.assault) * 1.2f || t.quiet > 12)) o.form = Column;
-    else if (!o.moving && before && p.form == Column && !c.path.empty() && t.quiet > 3) o.form = Column;       // a halt on the way
+    else if (!o.moving && !c.path.empty() && t.quiet > 3 && (quiet || (before && p.form == Column))) o.form = Column;       // a halt on the way
     else o.form = o.moving || guns || c.dug > 150 || t.quiet < 20 || o.assault ? Line : Rest;
 
     // The front of the formation: it follows an advance slowly, and a company that has dug in never wheels about.
@@ -202,6 +202,7 @@ bool Field::follow(const sim::Battle& b, const sim::Company& c, Track& t, Stance
         if (off > 400) p = nullptr;                             // it has lost its way: begin again
     }
     if (!p) {
+        if (!o.moving) o.off = 1, t.halted = 2;
         o.turned = again;                                       // nobody can follow the old way into the new one
         const float behind = half + (tick < 0 ? 1080.0f : 160.0f);
         Way back, rear, front;
@@ -602,6 +603,17 @@ void Field::casualties(const sim::Battle& before, const sim::Battle& now, int i)
         fall(item, kind, f);
         return f;
     };
+    if (quiet) {                                                // as many as it says, more or fewer, without a word
+        for (int k = 0; k < sim::kKinds; ++k) {
+            auto kind = [&](const Item& it) { return it.role == Item::Fighting && it.group == k; };
+            for (int n = c.running[k] - p.running[k], v; n < 0 && (v = choose(kind)) >= 0; ++n) t.out[size_t(v)] = Track::Gone;
+            for (size_t v = 0, n = size_t(std::max(0, c.running[k] - p.running[k])); v < t.out.size() && n; ++v) if (t.out[v] == Track::Gone && kind(cast.items[v])) t.out[v] = 0, --n;
+        }
+        if (!armour) for (int n = t.men - c.men, v; n > 0 && (v = choose([](const Item& it) { return man(it.model); })) >= 0; --n) t.out[size_t(v)] = Track::Gone;
+        if (!armour) for (size_t v = 0, n = size_t(std::max(0, c.men - t.men)); v < t.out.size() && n; ++v) if (t.out[v] == Track::Gone && man(cast.items[v].model)) t.out[v] = 0, --n;
+        t.men = c.men;
+        return;
+    }
     std::vector<int> hit;
     for (int k = 0; k < sim::kKinds; ++k) {
         int burnt = c.wrecked[k] - p.wrecked[k], broken = c.broken[k] - p.broken[k];
@@ -973,7 +985,9 @@ void Field::begin(const sim::Battle& now, const sim::Battle* after, bool keep) {
         };
         for (int k = 0; k < sim::kKinds; ++k) {
             auto kind = [&](const Item& it) { return it.role == Item::Fighting && it.group == k; };
-            drop(c.wrecked[k], kind, true, Fallen::Burnt), drop(c.broken[k], kind, true, Fallen::Broken);
+            if (!quiet) drop(c.wrecked[k], kind, true, Fallen::Burnt), drop(c.broken[k], kind, true, Fallen::Broken);
+            const auto there = int(std::count_if(t.cast->items.begin(), t.cast->items.end(), kind));
+            drop(there - c.running[k] - (quiet ? 0 : c.wrecked[k] + c.broken[k]), kind, false, Fallen::Burnt);       // it never had them
         }
         if (t.cast->travel != Travel::Own && t.cast->travel != Travel::Rail) drop(std::max(0, t.men - int(c.men)), [](const Item& it) { return man(it.model); }, false, Fallen::Man);
         t.men = c.men;

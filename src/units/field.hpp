@@ -139,6 +139,7 @@ public:
     void show(const sim::Battle& before, const sim::Battle& now);
     // What each company is dressed as, if not as its type in the battle; set before the first minute. May be empty, or hold nulls.
     std::vector<const Cast*> dress;
+    bool quiet = false;                         // nobody fights here by the battle's rules: whoever is missing is just not there
     void minute(const sim::Battle& before, const sim::Battle& now);
     const std::vector<Body>& bodies(int company) { return bodies(tracks[size_t(company)], tracks[size_t(company)].seed); }
     std::vector<Body>& bodies(Track& t, uint32_t seed);

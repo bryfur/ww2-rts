@@ -5,6 +5,7 @@
 #include <chrono>
 #include <cmath>
 #include <future>
+#include <map>
 
 namespace app {
 namespace {
@@ -13,7 +14,7 @@ public:
     void init(View& v, Game& g) override {
         figures_.init(v), fire_.init(v), counters_.init(v);
         // The open battle tells of every minute; the others are looked at when somebody looks.
-        g.onMinute.push_back([this](const sim::Battle& a, const sim::Battle& b) { if (!stages_.empty() && stages_[0]->open) stages_[0]->field.minute(a, b); });
+        g.onMinute.push_back([this](const sim::Battle& a, const sim::Battle& b) { if (!stages_.empty() && stages_[0]->open) stages_[0]->field.show(a, b); });
     }
     void update(View& v, Game& g) override {
         gather(v, g);
@@ -62,20 +63,66 @@ private:
         bool asked = false, level = false;
         float floor = 0;                                        // where mist lies
     };
-    // Whoever is on the ground near the camera.
-    void gather(View&, Game& g) {
-        if (!g.now()) { stages_.clear(); return; }
-        if (stages_.empty() || of_ != g.battles) stages_.clear(), stages_.push_back(std::make_unique<Ground>()), of_ = g.battles;
-        units::Stage& s = *stages_[0];
-        s.open = true, s.before = {std::shared_ptr<void>(), g.before()}, s.now = {std::shared_ptr<void>(), g.now()}, s.f = g.between(), s.ox = g.scene.x, s.oy = g.scene.y;
+    // Whoever is on the ground near the camera. A stand keeps its stage as long as it is there and in reach, whether it is
+    // the battle on the table or not.
+    void gather(View& v, Game& g) {
+        std::vector<std::unique_ptr<units::Stage>> had = std::move(stages_);
+        stages_.clear();
+        for (const Stand& t : g.stands) {
+            if (!t.before || !t.now || t.before->companies.size() != t.now->companies.size()) continue;
+            const bool open = g.now() && t.now.get() == g.now();
+            auto it = std::find_if(had.begin(), had.end(), [&](auto& s) { return s && s->key == t.key && s->ox == t.scene.x && s->oy == t.scene.y; });
+            const double w = t.now->ground.w * t.now->ground.cell, h = t.now->ground.h * t.now->ground.cell;
+            const double off = std::hypot(std::max({t.scene.x - v.camera.x, v.camera.x - t.scene.x - w, 0.0}), std::max({t.scene.y - v.camera.y, v.camera.y - t.scene.y - h, 0.0}));
+            const double reach = std::max(12000.0, v.camera.dist * 1.2) * (it != had.end() ? 1.3 : 1.0);
+            if (!open && (off > reach || v.camera.dist > Game::kHandOverFar)) continue;
+            std::unique_ptr<units::Stage> s;
+            if (it != had.end()) s = std::move(*it);
+            else s = std::make_unique<Ground>(), s->key = t.key, s->ox = t.scene.x, s->oy = t.scene.y, dress(v, g, t, s->field);
+            s->open = open, s->fought = t.fought, s->field.quiet = !t.fought, s->before = t.before, s->now = t.now, s->f = open ? g.between() : t.between;
+            stages_.push_back(std::move(s));
+        }
+        std::stable_partition(stages_.begin(), stages_.end(), [](auto& s) { return s->open; });
     }
+    // What the companies of a stand wear and carry, if that is not what the battle's rules call them.
+    void dress(View& v, const Game& g, const Stand& t, units::Field& f) {
+        auto army = [&](size_t i) {
+            const uint8_t id = i < t.nations.size() ? t.nations[i] : 0;
+            std::string name;
+            for (auto& c : v.world.countries) if (id && c.id == id) name = c.name;
+            // Armies without figures of their own yet wear what is nearest. [ours]
+            if (name == "Germany" || name == "Slovakia" || name == "Hungary" || name == "Finland" || name == "Austria") return units::German;
+            if (name == "Soviet Union") return units::Soviet;
+            return name.empty() && t.now->companies[i].side == sim::Side::Germany ? units::German : units::Polish;
+        };
+        f.dress.assign(t.now->companies.size(), nullptr);
+        for (size_t i = 0; i < f.dress.size(); ++i) {
+            const int look = i < t.outfits.size() ? t.outfits[i] : -1;
+            const bool own = look >= 0 && size_t(look) < g.outfits.size();
+            const auto& c = t.now->companies[i];
+            if (!own && t.nations.empty()) continue;
+            const units::Nation n = army(i);
+            auto [it, fresh] = casts_.try_emplace({own ? look : -1 - c.type, int(n)});
+            if (fresh) {
+                units::Kit k = units::kitOf(c.type, c.side);
+                if (own) { const Outfit& o = g.outfits[size_t(look)]; k = units::kitOf(o.name, o.branch, n, o.men, o.weapons, o.vehicles); }
+                k.nation = n;
+                it->second = units::make(k, units::hashOf(uint32_t(look), uint32_t(c.type), 99));
+                if (own) for (auto& w : k.weapons) it->second.arms.push_back(w.name);
+            }
+            f.dress[i] = &it->second;
+        }
+    }
+    std::map<std::pair<int, int>, units::Cast> casts_;          // by outfit, or by type below 0; and by nation
 
     // Morning mist, as thick as the battle says one can see; it lies on the lower part of the ground. The land draws it.
     void mist(View& v) {
         auto& m = v.terrain.mist;
         m.much = 0;
-        if (stages_.empty()) return;
-        auto& s = static_cast<Ground&>(*stages_[0]);
+        units::Stage* at = nullptr;                             // of the ground one looks at
+        for (auto& s : stages_) if (!at && v.camera.x > s->ox && v.camera.y > s->oy && v.camera.x < s->ox + s->now->ground.w * s->now->ground.cell && v.camera.y < s->oy + s->now->ground.h * s->now->ground.cell) at = s.get();
+        if (!at) return;
+        auto& s = static_cast<Ground&>(*at);
         if (!s.level) {
             s.level = true;
             const auto& h = s.now->ground.height;
@@ -121,7 +168,6 @@ private:
     }
 
     std::vector<std::unique_ptr<units::Stage>> stages_;         // the open battle first
-    int of_ = -1;
     bool news_ = false;
     units::Figures figures_;
     units::Fire fire_;

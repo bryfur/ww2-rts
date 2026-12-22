@@ -9,8 +9,6 @@ public:
     void init(app::View& v);
     void shutdown(Gpu& gpu);
     void draw(app::View& v, app::Game& g, const std::vector<std::unique_ptr<Stage>>& stages);       // inside the last pass
-    struct Other { int stage; app::Game::Mark mark; };
-    std::vector<Other> others;                  // like Game::marks, for everybody but the open battle
 private:
     struct Chit { float x, y, fx, fy, size, alpha; uint32_t fill, look; float strength, heading, alarm, pad; };
     struct Node {                               // a counter that wants a place

@@ -28,7 +28,7 @@ int main() {
     scenario::Scene scene;
     if (!scenario::mokra(world, b, scene, {})) return 1;
 
-    int bad = 0;
+    int bad = 0, lacking = 0;
     auto fail = [&](const std::string& what) { if (++bad < 20) printf("%s\n", what.c_str()); };
     for (const auto& c : b.companies) {
         int men = 0;
@@ -83,9 +83,10 @@ int main() {
             for (auto& v : k.vehicles) { bool yes; units::vehicleModel(v.name, k.nation, yes); own += yes; if (!yes) missing.push_back(v.name); if (count(units::Item::Fighting, v.group) != v.count) fail(k.name + " has the wrong number of " + v.name); }
             for (auto& w : k.weapons) { bool yes; units::Heavy h; if (!units::weaponModel(w.name, k.nation, h, yes)) continue; own += yes; if (!yes) missing.push_back(w.name); if (count(units::Item::Weapon, w.group) != w.count) fail(k.name + " has the wrong number of " + w.name); }
         }
+        lacking = int(missing.size());
         for (auto& m : missing) fail("no model of its own: " + m);
         if (kits < 40) fail("data/oob/company_types.tsv is not there, or has shrunk");
-        printf("%d company types to come, %d weapons and vehicles in them, all with models of their own\n", kits, own);
+        printf("%d company types to come, %d weapons and vehicles in them with models of their own, %zu without\n", kits, own, missing.size());
         // Names without a model get something of the same side and sort.
         bool yes;
         units::Heavy h;
@@ -589,6 +590,7 @@ int main() {
     }
     printf("%zu bombardments of a place, %zu smoke shells, %zu raids; %d captured, %zu parties home; %zu men got out of their vehicles; %zu of %zu shots have a man or gun behind them\n", planned, smoke, raids, captured, homewards, bailed, tied, fired);
     printf("%d men lost, %zu on the field, %zu fallen in all, %zu holes; on the march nobody goes more than %.0f m further in a minute than his company (%s)\n", lost, dead, one.fallen.size(), one.holes.size(), worst, who.c_str());
-    printf(bad ? "units FAILED, %d faults\n" : "units passed\n", bad);
+    if (bad) printf("units FAILED, %d faults, %d of them missing models\n", bad, lacking);
+    else puts("units passed");
     return bad != 0;
 }

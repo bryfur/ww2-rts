@@ -138,8 +138,13 @@ def material(name):
     a = N.new('ShaderNodeVertexColor'); a.layer_name = 'col'; x = N.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.blend_type = 'MULTIPLY'; x.inputs[0].default_value = 1
     L.new(u.outputs[0], t.inputs[0]); L.new(t.outputs[0], x.inputs[6]); L.new(a.outputs[0], x.inputs[7]); L.new(x.outputs[2], b.inputs['Base Color'])
     b.inputs['Roughness'].default_value = .9; b.inputs['Specular IOR Level'].default_value = .25
-    if not name == 'build': L.new(t.outputs[1], b.inputs['Alpha'])
+    if not name == 'build': leaf(m, t, b)
     return m
+def leaf(m, t, b):
+    """Leaves in Blender as the game lights them: cut out by alpha, normals as given on both sides, some light coming through."""
+    N, L = m.node_tree.nodes, m.node_tree.links; t.image.alpha_mode = 'CHANNEL_PACKED'; g = N.new('ShaderNodeMath'); g.operation = 'GREATER_THAN'; g.inputs[1].default_value = .4; L.new(t.outputs[1], g.inputs[0]); L.new(g.outputs[0], b.inputs['Alpha'])
+    q = N.new('ShaderNodeNewGeometry'); s = N.new('ShaderNodeMath'); s.operation = 'MULTIPLY_ADD'; s.inputs[1].default_value = -2; s.inputs[2].default_value = 1; v = N.new('ShaderNodeVectorMath'); v.operation = 'SCALE'
+    L.new(q.outputs['Backfacing'], s.inputs[0]); L.new(q.outputs['Normal'], v.inputs[0]); L.new(s.outputs[0], v.inputs['Scale']); L.new(v.outputs[0], b.inputs['Normal'])
 def model(name, levels, atlas='build', mat=None, **props):
     """A collection with one object for each level of detail."""
     import bpy

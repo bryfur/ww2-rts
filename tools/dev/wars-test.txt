@@ -29,6 +29,11 @@ click @tonight:away
 look 18.6:50.9 1300000
 wait 1
 shot wars2
+# One garrison after the other while the clock stands: each has its barracks at once.
+look 14.5686:52.3434 420
+there BarracksGate 1 400
+look 8.1726:53.1292 420
+there BarracksGate 1 400
 clear
 key 4
 key space

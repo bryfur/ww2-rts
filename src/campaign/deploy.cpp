@@ -230,7 +230,7 @@ Roll unfold(const Layout& l, const Campaign& c, int unit, std::vector<std::strin
         }
     }
     // Its barracks: each battalion the next of its kind, whoever has none of his own with the guns or, failing that, with the first. In peace there are no columns and staffs to be seen.
-    r.quarters = battlefield::quartersOf(l, c, unit);
+    r.quarters = battlefield::quartersOf(l, c, unit), r.rests = l.restsOf(c.nations[u.nation].name);
     if (!r.quarters.empty()) {
         auto of = [&](const char* job) { std::vector<int> v; for (size_t i = 0; i < r.quarters.size(); ++i) if (r.quarters[i].job == job) v.push_back(int(i)); return v; };
         std::map<int, int> count;

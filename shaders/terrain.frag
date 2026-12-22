@@ -14,9 +14,10 @@ layout(location = 0) out vec4 outColour;
 const vec4 SHARE_A[16] = vec4[16](vec4(1,0,0,0), vec4(0,1,0,0), vec4(0,.35,0,0), vec4(0), vec4(0,0,1,0), vec4(0,0,0,1),
     vec4(0), vec4(0), vec4(0), vec4(0), vec4(0,0,0,1), vec4(0), vec4(0), vec4(0), vec4(0), vec4(0));      // 10, City, counts as town; `city` has its share too
 const vec4 SHARE_B[16] = vec4[16](vec4(0), vec4(0), vec4(.65,0,0,0), vec4(1,0,0,0), vec4(0), vec4(0),
-    vec4(0,1,0,0), vec4(0,0,1,0), vec4(0,0,0,1), vec4(0,.5,0,.5), vec4(0), vec4(0), vec4(0), vec4(0), vec4(0), vec4(0));
+    vec4(0,1,0,0), vec4(0,0,1,0), vec4(0,0,0,1), vec4(0,.5,0,.5), vec4(0), vec4(1,0,0,0), vec4(0), vec4(0), vec4(0), vec4(0));
 
 float city = 0.0;              // how much of the ground is a city's paved inside: class 10 of map::Cover
+float turf = 0.0;              // and how much is mown: class 11, counted as grass
 void cover(uint layer, vec2 p, inout vec4 a, inout vec4 b, float w) {
     vec2 c = p * 256.0 + 0.5;
     ivec2 i = ivec2(floor(c));
@@ -30,6 +31,7 @@ void cover(uint layer, vec2 p, inout vec4 a, inout vec4 b, float w) {
         a += s * mix(SHARE_A[c0], SHARE_A[c1], second);
         b += s * mix(SHARE_B[c0], SHARE_B[c1], second);
         city += s * mix(float(c0 == 10u), float(c1 == 10u), second);
+        turf += s * mix(float(c0 == 11u), float(c1 == 11u), second);
     }
 }
 // Smooth noise 0..1 with knots `cell` metres apart, anywhere on the map: whole metres plus a fraction.
@@ -157,10 +159,10 @@ void main() {
     a /= total; b /= total;
     if (foot < 2.0 && m < 0.99) {                                   // no edge of a wood or a field runs along the squares of the land cover: look a few metres aside. Water stays where it is. As in cover.vert
         vec4 c = vec4(0), d_ = vec4(0);
-        float paved = city;
-        city = 0.0;
+        float paved = city, mown = turf;
+        city = turf = 0.0;
         cover(t.layer, vP + (vec2(n3, noise(w, f, 5, 53u, foot)) - 0.5) * astray(foot) / t.size, c, d_, 1.0);
-        if (c.x < 0.01) { float dry = 1.0 - a.x; a = vec4(a.x, c.yzw * dry), b = d_ * dry, city *= dry; } else city = paved;
+        if (c.x < 0.01) { float dry = 1.0 - a.x; a = vec4(a.x, c.yzw * dry), b = d_ * dry, city *= dry, turf *= dry; } else city = paved, turf = mown;
     }
     float open_ = a.x;                                               // water by the cover alone: fades within a cell of the bank
     if (foot < 60.0) {                                              // rivers and brooks, with an even edge
@@ -186,21 +188,24 @@ void main() {
     // What has no share in a pixel is not worked out: most have one or two kinds of ground.
     vec3 rock = vec3(0), grass = vec3(0), wood = vec3(0), crop = vec3(0), town = vec3(0), bare = vec3(0), marsh = vec3(0);
     if (b.x + b.y > 0.0) rock = srgb(mix(vec3(0.44, 0.42, 0.39), vec3(0.56, 0.54, 0.50), n2)) * (0.8 + 0.4 * n3);
+    float lawn = b.x > 0.0 ? min(1.0, turf / b.x) : 0.0;
     if (b.x > 0.0) {
         vec3 green = style == SOUTH ? mix(vec3(0.52, 0.48, 0.29), vec3(0.60, 0.53, 0.35), n1) : style == RUSSIAN ? mix(vec3(0.43, 0.44, 0.24), vec3(0.53, 0.50, 0.30), n1) : mix(vec3(0.38, 0.43, 0.21), vec3(0.47, 0.47, 0.26), n1);
         float dead = 1.0 - smoothstep(3.6, 5.0, frame.season) + smoothstep(10.5, 12.0, frame.season);         // winter grass
         green = mix(green, style == SOUTH ? vec3(0.42, 0.45, 0.24) : vec3(0.45, 0.42, 0.28), clamp(dead, 0.0, 1.0) * 0.75);
         if (style != SOUTH) green = mix(green, vec3(0.36, 0.47, 0.17), smoothstep(4.3, 5.2, frame.season) * (1.0 - smoothstep(6.0, 7.3, frame.season)) * 0.6);
-        if (fieldKind == SMALL && close > 0.0) green *= mix(1.0, 0.88 + 0.26 * unit(field.id * 31u), close);         // each meadow grazed or mown in its own time
+        if (fieldKind == SMALL && close > 0.0) green *= mix(1.0, 0.88 + 0.26 * unit(field.id * 31u), close * (1.0 - lawn));         // each meadow grazed or mown in its own time
         if (foot < 20.0) green = mix(green, meadow(green, damp(w, f, foot), frame.season), 1.0 - smoothstep(6.0, 20.0, foot));
+        green = mix(green, green * vec3(1.0, 1.05, 0.93), lawn * (1.0 - clamp(dead, 0.0, 1.0)));          // short grass is young grass
         float blades = 0.5, tuft = 0.0;
         if (foot < 0.5) {
             blades = noise(w, f, 1, 33u, foot) * 0.35 + grain(w, f, foot) * 0.65;
-            tuft = smoothstep(0.05, 0.6, tussock(w, f) + 0.7 * (blades - 0.5)) * (1.0 - smoothstep(0.2, 0.5, foot));
+            tuft = smoothstep(0.05, 0.6, tussock(w, f) + 0.7 * (blades - 0.5)) * (1.0 - smoothstep(0.2, 0.5, foot)) * (1.0 - lawn);
+            blades = mix(blades, 0.5, 0.45 * lawn);
         }
         grass = srgb(green) * vary * (0.70 + 0.60 * blades) * (1.0 - 0.22 * tuft);
         if (foot < 1.5) {                                           // a path trodden through it, and bare patches about the yards
-            float way = path(field), bare_ = (1.0 - smoothstep(0.05, 0.50 + foot, way + 0.6 * (blades - 0.5))) * (0.45 + 0.55 * smoothstep(0.35, 0.6, n3));
+            float way = mix(path(field), 99.0, lawn), bare_ = (1.0 - smoothstep(0.05, 0.50 + foot, way + 0.6 * (blades - 0.5))) * (0.45 + 0.55 * smoothstep(0.35, 0.6, n3));
             bare_ = max(bare_, smoothstep(0.02, 0.30, a.w) * smoothstep(0.50, 0.66, n3 * 0.6 + n2 * 0.4));
             grass = mix(grass, srgb(vec3(0.50, 0.43, 0.30)) * (0.85 + 0.3 * n3), bare_ * 0.75 * (1.0 - smoothstep(0.5, 1.5, foot)));
         }
@@ -235,7 +240,7 @@ void main() {
         if (divide > 0) {
             float line_ = (1.0 - smoothstep(1.2, 1.8 + foot * 0.7, field.edge)) * smoothstep(0.6, 1.4, foot) * (1.0 - smoothstep(8.0, 20.0, foot)) * smoothstep(0.20, 0.30, noise(w, f, 170, 34u, foot));
             vec3 h = divide == 1 ? srgb(vec3(0.20, 0.27, 0.12)) : srgb(vec3(0.50, 0.48, 0.43));
-            crop = mix(crop, h, line_ * 0.85); grass = mix(grass, h, line_ * 0.85);
+            crop = mix(crop, h, line_ * 0.85); grass = mix(grass, h, line_ * 0.85 * (1.0 - lawn));
         }
     }
     if (a.w > 0.0) {

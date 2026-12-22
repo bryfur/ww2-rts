@@ -258,7 +258,7 @@ const Battle::Fire* Battle::planned(const Company& a) const {
         uint32_t n = 0;
         for (size_t k = from; k < to; ++k) n += reach(wanted_[k]);
         if (!n) continue;
-        uint32_t pick = (a.id + uint32_t(tick / 10)) % n;       // shift after ten minutes
+        uint32_t pick = (a.id + uint32_t(since() / 10)) % n;       // shift after ten minutes
         for (size_t k = from; k < to; ++k) if (reach(wanted_[k]) && !pick--) return &wanted_[k];
     }
     return nullptr;
@@ -277,7 +277,7 @@ bool Battle::serves(const Company& a) const {
     }
     if (!want) return false;
     nearby(a.x, a.y, 60000, 60000, [&](int, const Quick& q) { have += q.side == uint8_t(a.side) && q.flags & fEffective && q.flags & fGuns && q.reach == 2; return false; });
-    return want >= have * 200 || chance(a.id, 50, tick / 10) * float(have * 200) < float(want);
+    return want >= have * 200 || chance(a.id, 50, since() / 10) * float(have * 200) < float(want);
 }
 bool Battle::wanted(Side side, int32_t x, int32_t y) const {
     for (const Fire& f : wanted_) if (f.side == side && !f.smoke && std::abs(f.x - x / 10) < 500 && std::abs(f.y - y / 10) < 500) return true;

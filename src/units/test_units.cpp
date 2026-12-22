@@ -219,7 +219,7 @@ int main() {
         }
         plannedFire(one, b), partiesGo(one, b);
         // Whoever falls, falls in the beat in which the battle lost him, and is not lying there earlier.
-        for (; lying < one.fallen.size(); ++lying) if (const float t = one.fallen[lying].born * 60; t < float(before.seconds()) - 0.5f || t > float(b.seconds()) + 0.5f) fail("somebody falls at another time than the battle has it, minute " + std::to_string(b.tick));
+        for (; lying < one.fallen.size(); ++lying) if (const double t = one.fallen[lying].born * 60; t < before.seconds() - 0.5 || t > b.seconds() + 0.5) fail("somebody falls at another time than the battle has it, minute " + std::to_string(b.tick));
         lying = one.fallen.size();
         if (before.beat == 0) for (auto& q : b.bombed) {
             ++raids;
@@ -238,14 +238,14 @@ int main() {
             if (!is || was) continue;
             shown.insert(std::upper_bound(shown.begin(), shown.end(), f.hash), f.hash);
             const auto& c = b.companies[size_t(f.company)];
-            bool near = c.seen >= 600 && (f.born > float(before.seconds()) / 60 - 0.01f || std::hypot(float(c.x) / 10 - f.x, float(c.y) / 10 - f.y) < 500);
+            bool near = c.seen >= 600 && (f.born > before.seconds() / 60.0 - 0.01 || std::hypot(float(c.x) / 10 - f.x, float(c.y) / 10 - f.y) < 500);
             for (auto& q : b.companies) near |= q.side == other && !q.gone() && std::hypot(float(q.x) / 10 - f.x, float(q.y) / 10 - f.y) < 760;
             if (!near) {
                 float x, y, e = 1e9f;
                 one.lies(f, 1, x, y);
                 for (auto& q : b.companies) if (q.side == other && !q.gone()) e = std::min(e, std::hypot(float(q.x) / 10 - x, float(q.y) / 10 - y));
                 char more[160];
-                snprintf(more, sizeof more, ": fell %.1f minutes ago, kind %d, its company located %d now and %d before, %.0f m away, the enemy %.0f m, drawn %.0f m from its place", float(b.seconds()) / 60 - f.born, int(f.kind), c.seen, before.companies[size_t(f.company)].seen, std::hypot(float(c.x) / 10 - x, float(c.y) / 10 - y), e, std::hypot(f.ox, f.oy));
+                snprintf(more, sizeof more, ": fell %.1f minutes ago, kind %d, its company located %d now and %d before, %.0f m away, the enemy %.0f m, drawn %.0f m from its place", b.seconds() / 60.0 - f.born, int(f.kind), c.seen, before.companies[size_t(f.company)].seen, std::hypot(float(c.x) / 10 - x, float(c.y) / 10 - y), e, std::hypot(f.ox, f.oy));
                 fail("the dead of " + c.name + " give it away, minute " + std::to_string(b.tick) + more);
             }
         }

@@ -188,13 +188,13 @@ void Ui::warUpdate(app::Game& g) {
     decisions(g);
     if (c.hour == warHour_) return;
     // Every hour that has passed.
-    for (int h = warHour_ + 1; h <= c.hour; ++h) if (h % 24 == morningAt_) {
+    for (int h = std::max(warHour_ + 1, c.start); h <= c.hour; ++h) if (h % 24 == morningAt_) {
         mornings_.push_back({h, c.nations});
-        bool any = c.hour < 40 * 24;                            // in the quiet months only when there is something to say
+        bool any = c.warAge() < 40 * 24;                            // in the quiet months only when there is something to say
         for (auto& n : news_) any |= n.hour > h - 24 && n.hour <= h && n.weight > 0;
         if (any && c.hour - h < 24) warHappens(g, MorningReport, "Morning report, " + dateOf(h / 24), {});
     }
-    if (c.hour % 24 == 5 && c.hour > 24) autosave(g, say("auto-%d", c.hour / 24 % 3));
+    if (c.hour % 24 == 5 && c.since() > 24) autosave(g, say("auto-%d", c.hour / 24 % 3));
     warHour_ = c.hour;
     int foe = -1;
     for (size_t i = 1; i < c.nations.size(); ++i) if (c.nations[i].name == "Poland") foe = int(i);
@@ -853,7 +853,7 @@ void Ui::endSheet(Paint& p, app::Game& g) {
     float y = y0 + 44 * s;
     p.type(x, y, "The campaign in Poland", 22), p.type(e, y, dateOf(c.hour / 24), 13, kFaint, Right);
     y += 12 * s, p.t.box(x, y, e, y + l, alpha(kInk, 0.7f)), y += 30 * s;
-    p.type(x, y, say("Poland has laid down its arms after %d days.", c.hour / 24 + 1), 16, kBlue), y += 30 * s;
+    p.type(x, y, say("Poland has laid down its arms after %d days.", c.warAge() / 24 + 1), 16, kBlue), y += 30 * s;
     p.sign(c1, y, "your war", 12, kFaint, Right), p.sign(e, y, "1939", 12, kFaint, Right), y += 6 * s;
     auto day = [&](int hour) { if (hour < 0) return std::string("never"); std::string d = dateOf(hour / 24); return d.substr(0, d.rfind(' ')); };
     auto row = [&](const char* name, const std::string& a, const char* b) {

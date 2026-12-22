@@ -89,9 +89,9 @@ def two_pounder():
     h.lathe([(0, .30), (.06, .30), (.10, .24), (.18, .24)], 14, 'paint', at(0, 0, .16, ry=-90))
     for a, n, l in ((180, 'l', 1.35), (55, 'r', 1.25), (-55, 'f', 1.25)):
         d = V((cos(radians(a)), sin(radians(a)), 0)); o = d * .22 + V((0, 0, .24))
-        t = g.part('leg_' + n, o, 'hull', stow=[0, 0, 0] + ([0, 0, 0] if n == 'l' else [0, 0, -50 if a > 0 else 50]))
+        t = g.part('trail_' + n, o, 'hull', stow=[0, 0, 0] + ([0, 0, 0] if n == 'l' else [0, 0, -50 if a > 0 else 50]))
         t.beam(o, d * l + V((0, 0, .08)), .12, .12, 'paint', .08, .08, ch=.01); t.box(-.12, .12, -.12, .12, 0, .05, 'paint', .01, at(d.x * l, d.y * l, 0, rz=a))
-        if n == 'l': t.ring(d * (l + .16) + V((0, 0, .08)), (0, 0, 1), .05, .018, 'steel', 10, 4); g.place('hitch', d * (l + .16) + V((0, 0, .08)), d, 'leg_l')
+        if n == 'l': t.ring(d * (l + .16) + V((0, 0, .08)), (0, 0, 1), .05, .018, 'steel', 10, 4); g.place('hitch', d * (l + .16) + V((0, 0, .08)), d, 'trail_l')
     t = g.part('turret', (0, 0, .34), 'hull')
     t.box(-.30, .28, -.26, .26, .34, .40, 'paint', .015)
     for s in (-1, 1): t.prism([(-.18, .40), (.16, .40), (.06, Z + .03), (-.08, Z + .03)], s * .13, s * .16, 'paint')

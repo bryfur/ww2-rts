@@ -68,8 +68,10 @@ def baskets():
     g = Model('ShellBaskets', stuff()); h = g.part('hull')
     for i in range(3):
         for j in range(4): basket(h, i * .29 - .29 + (j % 2) * .03, j * .28 - .42, 0, 0)
-    with h.levels(3): h.box(-.42, .42, -.55, .55, 0, .62, 'wicker'); h.box(.55, 1.28, -.48, .34, 0, .26, 'wicker')
-    for j in range(3): basket(h, .62 + .02 * j, -.35 + .28 * j, .13, 88 - 3 * j, True)
+    with h.levels(3):
+        for i in range(3): h.box(i * .29 - .40, i * .29 - .15, -.55, .55, 0, .62, 'wicker')
+        h.box(.48, 1.34, -.36, .29, 0, .25, 'wicker')
+    for j in range(3): basket(h, .62 + .28 * j, -.35 + .03 * j, .13, 90 - 3 * j, True)                 # empty ones, laid down side by side
     return g.build('gun')
 
 

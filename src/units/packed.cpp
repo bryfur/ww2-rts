@@ -132,6 +132,7 @@ void Figures::usePack(app::View& v) {
     there.resize(size_t(looks()));
     for (size_t l = 0; l < there.size(); ++l) there[l] = table.looks[l].many > 0;
     looksMade(std::move(there));
+    wagonNamed = [](const std::string& name, uint16_t& look, float& length) { return look = named(name, "", kWarDay), length = lengthOf(look), length > 4; };
     // What the hands hold besides the weapon; these pieces hang on the same skeleton, so they take the same pose.
     static const struct { const char *clip, *prop; } kHeld[] = {{"Dig", "Prop_Spade"}, {"Load", "Prop_Shell"}, {"Serve.1", "Prop_Shell"}, {"Observe", "Prop_Glasses"}, {"Throw", "Prop_Grenade"}, {"Eat.2", "Prop_Bottle"},
         {"Eat", "Prop_Tin"}, {"PullGun", "Prop_Rope"}, {"CarryHeavy", "Prop_Tube"}, {"StretcherCarry.0", "Prop_Stretcher"}, {"MapTable", "Prop_Map"}, {"MapRead", "Prop_Map"}, {"Phone", "Prop_Phone"}, {"LayMine", "Prop_Mine"}, {"CutWire", "Prop_Cutter"},
@@ -391,6 +392,12 @@ uint16_t named(const std::string& name, const std::string& nation, int day) {
     }
     const uint16_t l = lookOf(name, nation, day);
     return l && table.looks[l].many ? l : uint16_t(0);
+}
+bool placeOn(uint16_t look, uint32_t who, const char* name, Vec3& out) {
+    if (!look || look >= table.looks.size() || !table.looks[look].many) return false;
+    float at[3], ahead[3];
+    if (!table.pack->place(markOf(table.looks[look], who), name, standing(0, false), at, ahead)) return false;
+    return out = {at[0], at[1], at[2]}, true;
 }
 float lengthOf(uint16_t look) {
     if (!look || look >= table.looks.size() || !table.looks[look].many) return 0;

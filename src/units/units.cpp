@@ -1,4 +1,5 @@
 #include "app/game.hpp"
+#include "physics/flight.hpp"
 #include "physics/layer/record.hpp"
 #include "counters.hpp"
 #include "eyes.hpp"
@@ -24,6 +25,8 @@ class Units : public Layer {
 public:
     void init(View& v, Game& g) override {
         figures_.init(v), fire_.init(v), counters_.init(v);
+        // How a shell flies is worked out once for each kind of gun, some milliseconds each: not in the picture of its first shot.
+        flights_ = std::async(std::launch::async, [] { for (size_t a = 0; a < size_t(sound::Arm::Count); ++a) physics::flightOf(sound::Arm(a), 1000); });
         // The open battle tells of every beat; the others are looked at when somebody looks.
         g.onBeat.push_back([this, &g](const sim::Battle& a, const sim::Battle& b) { if (!stages_.empty() && stages_[0]->open && stages_[0]->key == g.tableKey() && stages_[0]->ox == g.scene.x && stages_[0]->oy == g.scene.y) stages_[0]->field.show(a, b); });
     }
@@ -177,14 +180,15 @@ private:
             const int look = i < t.outfits.size() ? t.outfits[i] : -1;
             const bool own = look >= 0 && size_t(look) < g.outfits.size();
             const auto& c = t.now->companies[i];
-            if (!own && t.nations.empty()) continue;
+            const bool train = sim::types[c.type].branch == sim::Branch::Train;       // each is made up in its own way
+            if (!own && t.nations.empty() && !train) continue;
             const units::Nation n = army(i);
             const uint8_t land = i < t.nations.size() ? t.nations[i] : 0;
             const bool road = own && g.outfits[size_t(look)].service == "refugees", winter = road ? cold : frost;
             const int kind = road ? int(i % 8) : 0;             // no two groups one behind the other are made up alike
             const std::string* country = nullptr;
             for (auto& q : v.world.countries) if (land && q.id == land) country = &q.name;
-            const std::string special = country ? units::specialDress((own ? g.outfits[size_t(look)].name + " " : "") + c.name, *country) : "";
+            const std::string special = train ? c.name : country ? units::specialDress((own ? g.outfits[size_t(look)].name + " " : "") + c.name, *country) : "";
             auto [it, fresh] = casts_.try_emplace({(own ? look : -1 - c.type) + kind * 65536, (units::looksAge(day) * 2 + winter) << 16 | int(n) << 8 | land, special});
             if (fresh) {
                 units::Kit k = units::kitOf(c.type, c.side);
@@ -275,6 +279,7 @@ private:
             const bool close = d < (s.field.tracks[i].near ? 16000 : 12000);
             if (close && !s.field.tracks[i].near && std::chrono::steady_clock::now() - began > std::chrono::milliseconds(2)) { all = false; continue; }
             s.field.attend(*s.before, b, int(i), close);
+            if (s.field.tracks[i].astray && std::chrono::steady_clock::now() - began < std::chrono::milliseconds(3)) s.field.seek(b, int(i));
         }
         if (all) s.field.queued(b);
     }
@@ -289,6 +294,7 @@ private:
     }
 
     std::vector<std::unique_ptr<units::Stage>> stages_;         // the open battle first
+    std::future<void> flights_;
     units::Figures figures_;
     units::Fire fire_;
     units::Trains trains_;

@@ -7,27 +7,28 @@ import sea
 GREY = dict(hull=(.50, .525, .535), upper=(.62, .645, .65))              # Germany: hull and superstructure, tones ours
 
 
-def curve(L, half, fore, aft, stern, mid=(-.12, .12), nose=.0, n=14):
-    """half breadths along a ship: full between mid[0] and mid[1] (parts of the length from amidships), running to the bow with the power `fore`, to the stern with `aft`, where stern is left of the breadth"""
+def curve(L, half, fore, aft, stern, mid=(-.12, .12), nose=.0, n=14, round_=0.0):
+    """half breadths along a ship: full between mid[0] and mid[1] (parts of the length from amidships), running to the bow with the power `fore`, to the stern with `aft`, where stern is left of the breadth;
+    round_: over which part of the length the stern is rounded off, 0 for one cut square"""
     out = []
-    for i in range(n + 1):
-        u = -.5 + i / n
+    for u in sorted({-.5 + i / n for i in range(n + 1)} | ({-.5 + round_ * q for q in (.06, .16, .32, .55, .8, 1.0)} if round_ else set())):
         if u > mid[1]: v = 1 - ((u - mid[1]) / (.5 - mid[1])) ** fore * (1 - nose)
         elif u < mid[0]: v = stern + (1 - stern) * (1 - ((mid[0] - u) / (mid[0] + .5)) ** aft)
         else: v = 1.0
+        if round_ and u + .5 < round_: v *= math.sqrt(max(0.0, 1 - (1 - (u + .5) / round_) ** 2))
         out.append((u * L, max(.02, half * v)))
     return out
 
 
 class Ship:
-    def __init__(s, name, L, B, T, sheer, colours=GREY, deck='plate', fore=(1.9, 1.7), aft=(2.6, 2.2), stern=(.45, .20), mid=(-.12, .10), rake=(1.5, 3.0, 1.0), rows=(), upper_rows=(), big=False, extra=None, boot=(-.5, .45), decks=None, low=None):
+    def __init__(s, name, L, B, T, sheer, colours=GREY, deck='plate', fore=(1.9, 1.7), aft=(2.6, 2.2), stern=(.45, .20), mid=(-.12, .10), rake=(1.5, 3.0, 1.0), rows=(), upper_rows=(), big=False, extra=None, boot=(-.5, .45), decks=None, low=None, transom=False):
         """sheer: [(x, height of the deck)]; the same x twice is a step in the deck. fore, aft, stern: for the deck and for the waterline.
         rake: how far the stem falls back from the deck to the water, from there to the keel, and the stern"""
-        M = s.M = Model(name, sea.common(colours['hull'], colours['upper'], rows, upper_rows, deck=colours.get('deck', (.565, .515, .43)), extra=extra)); s.m = M.part('hull'); s.L, s.B, s.T, s.big = L, B, T, big
+        M = s.M = Model(name, sea.common(colours['hull'], colours['upper'], rows, upper_rows, deck=colours.get('deck', (.565, .515, .43)), extra=extra)); s.m = M.part('hull'); s.colours = colours; s.L, s.B, s.T, s.big = L, B, T, big
         s.sheer = sorted(sheer, key=lambda p: p[0]); top = max(z for _, z in sheer); a = L / 2; s.rough, s.stacks, s.poles, s.barrels, s.guns = [], [], [], [], 0; s.rnd = random.Random(name)
-        h = s.h = Hull(curve(L, B / 2, fore[0], aft[0], stern[0], mid), curve(L, B / 2 * (low or .985), fore[1], aft[1], stern[1], mid), s.sheer, T, [(-T, a - rake[0] - rake[1]), (-T * .5, a - rake[0] - rake[1] * .35), (0, a - rake[0]), (top, a)], [(-T, -a + L * .06), (-T * .45, -a + L * .03), (0, -a + rake[2]), (top, -a)])
-        steps = [x for (x, _), (y, _) in zip(s.sheer, s.sheer[1:]) if x == y]; ks = [0, .015, .05, .10, .17, .25, .33, .42, .5, .58, .67, .75, .82, .88, .93, .965, .988, 1.0]
-        s.stations(ks, steps, deck, decks or [], boot); s.deck = deck
+        e = 0.0 if transom else max(.02, min(.05, stern[0] * B / L * .8)); h = s.h = Hull(curve(L, B / 2, fore[0], aft[0], stern[0], mid, round_=e), curve(L, B / 2 * (low or .985), fore[1], aft[1], stern[1], mid, round_=e), s.sheer, T, [(-T, a - rake[0] - rake[1]), (-T * .5, a - rake[0] - rake[1] * .35), (0, a - rake[0]), (top, a)], [(-T, -a + L * .06), (-T * .45, -a + L * .03), (0, -a + rake[2]), (top, -a)])
+        steps = [x for (x, _), (y, _) in zip(s.sheer, s.sheer[1:]) if x == y]; ks = [0] + ([.015, .05] if transom else [e * .10, e * .38, e * 1.05]) + [.10, .17, .25, .33, .42, .5, .58, .67, .75, .82, .88, .93, .965, .988, 1.0]
+        s.e = e; s.stations(ks, steps, deck, decks or [], boot); s.deck = deck
         s.m.mark('hull')
 
     def top(s, x, ahead=True):
@@ -79,6 +80,10 @@ class Ship:
     def block(s, x0, x1, w, z0, z1, cut=.8, lean=.0, roof='plate', mat='paint', shape=None, bridge=False):
         half = shape or (oval(x0, x1, w) if cut == 'round' else [(x1, w * .45), (x1 - cut * 1.6, w * .92), (x1 - cut * 2.6, w), (x0 + cut, w), (x0, w - cut)] if bridge else rect(x0, x1, w, min(cut, w * .6, abs(x1 - x0) * .4)))
         block(s.m, half, z0 if z0 is not None else s.top((x0 + x1) / 2) - .1, z1, lean, mat, roof); s.note(x0, x1, w, z0 if z0 is not None else s.top((x0 + x1) / 2), z1, mat=mat); return half
+
+    def under(s, x, y, z):
+        """height of what a thing at (x, y, z) stands on: the highest house roof below it, else the deck"""
+        return max([b[4] for _, b in s.rough if b[0] - .2 <= x <= b[1] + .2 and abs(y - b[7]) <= b[2] + .2 and b[4] <= z + .5 and b[6] == 'paint'] + [min(z, s.top(x))])
 
     def windows(s, x0, x1, w, z, h=.55, front=True, sides=True):
         """a row of bridge windows round the front of a block, drawn on it"""
@@ -161,8 +166,8 @@ class Ship:
         if breakwater:
             q = breakwater; b = s.width(q, s.top(q)) * .85; z = s.top(q)
             for sg in (1, -1): p = [(q + 1.6, 0, z), (q, sg * b, z), (q, sg * b, z + .75), (q + 1.6, 0, z + .95)]; m.poly(p, flip=sg < 0); m.poly([(e - .1, f, g) for e, f, g in p[::-1]], flip=sg < 0)
-        mast(m, L * .488, s.top(L * .488), s.top(L * .488) + 3.2, .07, .04, n=4, core=1); e = -L * .49; z = s.top(e); e = s.h.end(e, z, .01) + .2; mast(m, e, z, z + 3.6, .07, .04, n=4, core=1, rake=.15)
-        s.M.place('ensign', (e - .5, 0, z + 3.2), turn=math.pi)
+        f = max(.3, min(1.0, L / 45)); mast(m, L * .488, s.top(L * .488), s.top(L * .488) + 3.2 * f, .07 * f, .04 * f, n=4, core=1); e = -L * .49; z = s.top(e); e = s.h.end(e, z, .01) + .2; mast(m, e, z, z + 3.6 * f, .07 * f, .04 * f, n=4, core=1, rake=.15)
+        s.M.place('ensign', (e - .5 * f, 0, z + 3.2 * f), turn=math.pi)
 
     def merged(s):
         """for the furthest level: what stands on each other becomes one block; the tallest and longest first"""
@@ -186,11 +191,11 @@ class Ship:
         """underwater gear, places, far levels; returns the Model"""
         M, m, L, T = s.M, s.m, s.L, s.T; r = min(T * .28, 2.2)
         s.h.keel(m, [(-L * (.455 if y == 0 else .435), y, -T * .62) for y in screws], (-L * .475, -L * .455, -T * .9, -T * .25), r)
-        M.place('wake', (-L / 2 + 1.0, 0, 0), turn=math.pi)
+        M.ship = s; M.place('wake', (-L / 2 + 1.0, 0, 0), turn=math.pi)
         lim2, lim3 = (780, 146) if s.big else (390, 74 if len(s.stacks) < 3 else 90); best = [b for _, b in sorted(s.rough, key=lambda q: -q[0])]; tall = s.merged(); poles = sorted(s.poles, key=lambda p: -(p[2] - p[1]))
         for level, lim, ks in ((2, lim2, (0, .05, .17, .33, .5, .67, .82, .93, 1.0)), (3, lim3, (0, .17, .5, .82, 1.0))):
             steps = [x for x, w in s.at_ if w < 0]; xs = sorted([(-L / 2 + L * k, 0) for k in ks if k in (0, 1) or all(abs(-L / 2 + L * k - x) > L * (.03 if level == 2 else .10) for x in steps)] + [(x, w) for x in steps for w in (-1, 1)]); P = []
-            for x, w in xs: z = s.top(x, w >= 0); k = (x + L / 2) / L; P.append((s.h.end(x, -.4, k), at(s.h.water, x) if k < 1 else 0.0, s.h.end(x, z, k), at(s.h.deck, x) if k < 1 else .05, z, x))
+            for x, w in xs: z = s.top(x, w >= 0); k = (x + L / 2) / L; xw = max(x, -L / 2 + L * s.e * .45) if k == 0 else x; P.append((s.h.end(x, -.4, k), at(s.h.water, xw) if k < 1 else 0.0, s.h.end(x, z, k), at(s.h.deck, xw) if k < 1 else .05, z, x))
             used = 0
             with m.last(level):
                 for a, b in zip(P, P[1:]):

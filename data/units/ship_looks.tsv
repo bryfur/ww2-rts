@@ -5,7 +5,7 @@ ships	Denmark		Niels Juel	NielsJuel	90	16.3	5	own
 ships	Denmark	Hekla		Danae	144	14.2	5	near
 ships	Denmark	Herluf Trolle		PederSkram	87.4	15.7	5	own
 ships	Finland	Väinämöinen		Vainamoinen	93	16.9	4.5	own
-ships	France		Algérie	Suffren	194	19.3	6.5	near
+ships	France		Algérie	Algerie	186.2	20	6.3	own
 ships	France		Commandant Teste	Passenger	130	15.5	5.2	near
 ships	France		Jeanne d'Arc	DuguayTrouin	181.3	17.5	5.2	near
 ships	France		Pluton	DuguayTrouin	181.3	17.5	5.2	near
@@ -178,15 +178,15 @@ ships	United Kingdom	Almirante Latorre		Courageous	239.8	27.6	8.4	near
 ships	United Kingdom	Arethusa		Arethusa	154.2	15.5	5	own
 ships	United Kingdom	B		ClassAI	98.5	10.1	3.8	own
 ships	United Kingdom	Birmingham		Danae	144	14.2	5	near
-ships	United Kingdom	C (Caledon)		Danae	144	14.2	5	near
-ships	United Kingdom	C (Carlisle)		Danae	144	14.2	5	near
-ships	United Kingdom	C (Caroline)		Danae	144	14.2	5	near
-ships	United Kingdom	C (Ceres)		Danae	144	14.2	5	near
+ships	United Kingdom	C (Caledon)		Ceres	137.2	13	4.8	near
+ships	United Kingdom	C (Carlisle)		Ceres	137.2	13	4.8	near
+ships	United Kingdom	C (Caroline)		Ceres	137.2	13	4.8	near
+ships	United Kingdom	C (Ceres)		Ceres	137.2	13	4.8	own
 ships	United Kingdom	County (Kent)		County	192	20.8	6.3	own
 ships	United Kingdom	County (London)		County	192	20.8	6.3	own
 ships	United Kingdom	County (Norfolk)		County	192	20.8	6.3	own
 ships	United Kingdom	Courageous		Courageous	239.8	27.6	8.4	own
-ships	United Kingdom	Crown Colony (Fiji)		Town	180.3	18.8	6.2	near
+ships	United Kingdom	Crown Colony (Fiji)		Fiji	169.3	18.9	6	own
 ships	United Kingdom	D		ClassAI	98.5	10.1	3.8	own
 ships	United Kingdom	Danae		Danae	144	14.2	5	own
 ships	United Kingdom	Dido		Dido	156.1	15.4	5.1	own
@@ -196,7 +196,7 @@ ships	United Kingdom	F		ClassAI	98.5	10.1	3.8	own
 ships	United Kingdom	G		ClassAI	98.5	10.1	3.8	own
 ships	United Kingdom	H		ClassAI	98.5	10.1	3.8	own
 ships	United Kingdom	Havant		ClassAI	98.5	10.1	3.8	near
-ships	United Kingdom	Hawkins		Danae	144	14.2	5	near
+ships	United Kingdom	Hawkins		Hawkins	184.4	19.8	5.9	own
 ships	United Kingdom	I		ClassAI	98.5	10.1	3.8	own
 ships	United Kingdom	Illustrious		Illustrious	229.6	29.2	8.8	own
 ships	United Kingdom	Iron Duke		Revenge	189.2	31	9.6	near

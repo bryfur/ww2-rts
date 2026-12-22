@@ -97,6 +97,7 @@ bool Battle::absorb(Battle&& o) {
     asked_ += o.asked_;
     if (rail.empty()) rail = std::move(o.rail);
     for (size_t k = 0; k < std::size(tally); ++k) for (int s = 0; s < 2; ++s) tally[k].men[s] += o.tally[k].men[s], tally[k].machines[s] += o.tally[k].machines[s];
+    for (size_t k = 0; k < std::size(besides); ++k) for (int d = 0; d < 2; ++d) besides[k].men[d] += o.besides[k].men[d], besides[k].machines[d] += o.besides[k].machines[d];
     changed();
     return true;
 }

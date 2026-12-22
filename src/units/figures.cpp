@@ -1,4 +1,5 @@
 #include "figures.hpp"
+#include "looks.hpp"
 #include "packed.hpp"
 #include "rides.hpp"
 #include "physics/flight.hpp"
@@ -174,6 +175,8 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             }
         }
     t.memory.resize(cast.items.size());
+    static const uint16_t earth[] = {0, lookOf("scrape", ""), lookOf("foxhole", ""), lookOf("gun nest", ""), lookOf("gun pit", "")};
+    const bool ours = lengthOf(earth[2]) > 0 && lengthOf(earth[4]) > 0;        // the file has holes with a floor; without them men stay on the ground
     const double began = m.t - double(m.f * m.secs);            // of the beat, game seconds
     for (size_t k = 0; k < cast.items.size(); ++k) {
         if (t.left(k, m.f)) continue;
@@ -223,6 +226,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         const bool runs = moving && o.clipMove == Advance && rate * m.hurry > 2.3f;
         uint8_t clip = runs ? uint8_t(Run) : moving ? o.clipMove : m.f <= o.t0 || (o.t0 == 0 && o.clip0 == o.clip1) || (still && o.t0 == 0 && o.dt == 1 && m.f < chance(h)) ? o.clip0 : o.clip1;
         uint8_t act = NoAct;
+        const bool foot_ = man(it.model);
         const bool idle = still && !a.moving && !b.moving && !a.alert && !b.alert && ((a.form == Rest && b.form == Rest) || (a.form == Column && b.form == Column && b.off > 0 && it.seat == kClips));
         if (idle && (man(it.model) || horse(it.model))) {
             const uint32_t squad = hashOf(seed, uint32_t(it.role) * 64 + uint32_t(it.index));
@@ -232,6 +236,22 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         else if (moving && it.role == Item::Crew && b.form == Line && it.host >= 0 && gun(cast.items[size_t(it.host)].model) && !b.fleeing) act = PullsGun;
         else if (moving && clip == Ride) act = rate < 1.9f ? NoAct : rate < 4.8f ? Trots : Gallops;
         if (act) clip = actIs(act).like;
+        // Who has dug in is in his hole: a scrape after half an hour, a foxhole or a pit for the gun after an hour and a half. The
+        // depths are those of the models (depths of the file, tools/assets/build/field.py): metres below the ground.
+        enum { None, Scrape, Hole, Nest, Pit } hole = None;
+        float sink = 0;
+        const float digs = float(a.dug) + float(b.dug - a.dug) * m.f;
+        if (ours && still && b.form == Line && a.form == Line && !b.moving && digs > 100) {
+            const Item& piece = it.role == Item::Crew && it.host >= 0 ? cast.items[size_t(it.host)] : it;
+            const bool hmg = piece.model == GermanHmg || piece.model == PolishHmg || piece.model == SovietHmg;
+            if (it.role == Item::Rifleman || it.role == Item::Leader) {
+                hole = digs > 300 ? Hole : Scrape;
+                if (hole == Hole && act == Digs) sink = 0.45f;
+                else if (hole == Hole) { const bool stands = b.suppression > 640 || chance(hashOf(h, 61)) < 0.45f; clip = b.suppression > 640 ? uint8_t(Kneel) : stands ? uint8_t(Stand) : uint8_t(Kneel), sink = stands ? 0.95f : 0.45f; }
+            } else if (piece.role == Item::Weapon && digs > 300 && !piece.inside && gun(piece.model)) sink = 0.25f, hole = &piece == &it ? Pit : None;
+            else if (piece.role == Item::Weapon && digs > 300 && hmg) sink = &piece == &it ? -0.24f : 0.60f, hole = &piece == &it ? Nest : None;
+            if (o.far > 0.6f && foot_) sink *= std::clamp(m.f <= o.t0 ? -float(m.reel->since(m.t - double(m.f * m.secs) + double(o.t0 * m.secs))) / 0.5f : float(m.reel->now() - t.memory[k].arrived) / 0.5f, 0.0f, 1.0f);       // in and out in half a second
+        }
         // A rider moves with his horse: by one number, the rider's.
         const uint32_t own = it.role == Item::Mount && o.march0 && o.march1 ? whoIs(seed, size_t(it.index)) : h;
         float phase = chance(own);
@@ -298,16 +318,29 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         if (const float s = kick_[k]; s < 0.6f) p.recoil = s < 0.05f ? s / 0.05f : std::max(0.0f, 1 - (s - 0.05f) / 0.5f);
         p.aims = a.alert || b.alert, p.aim = aim, p.nation = cast.nation, p.rides = o.rides;
         if (it.role == Item::Fighting && !rail && b.suppression < 140 && dist < 1500) p.outside = chance(h) < 0.5f ? 0 : 1;
-        show(model, dist, f, p);
+        if (t.number && it.role == Item::Fighting && dist < 260) p.number = t.number * 100 + (it.index / 5 % 9 + 1) * 10 + it.index % 5 + 1;
+        const float ground_ = f.z;
+        f.z -= sink * f.scale, show(model, dist, f, p), f.z = ground_;
         static const char way = std::getenv("WW2_SIZE") ? *std::getenv("WW2_SIZE") : 'a';
         if (way != 'a' && dist > 250 && (foot || way == 'b') && it.role != Item::Holder && it.role != Item::Mount && it.role != Item::Team) marks.push_back({f.x, f.y, f.z, (foot ? 1.5f : 4.2f) * f.scale, (way == 'b' ? 0.26f : 0.15f) * std::clamp((dist - 300) / (way == 'b' ? 300 : 700), 0.0f, 1.0f), cast.nation});
-        // Earthworks: a scrape for every man, a pit for every gun.
-        const float dug = (float(a.dug) + float(b.dug - a.dug) * m.f - 200) / 450;
+        // The holes themselves. Their models have the enemy at -y; they face the front, a gun's pit goes with the gun.
+        if (hole && dist < 2600) {
+            Figure u = f;
+            const float to = hole == Pit || hole == Nest ? yaw : b.dir + (chance(hashOf(h, 4)) - 0.5f) * 0.3f;
+            float gx, gy;                                       // its floor lies on the ground, and the ground slopes
+            slope(v, m, x, y, hole == Pit ? 3.0f * size : 1.0f * size, gx, gy);
+            u.yaw = to + kPi / 2, u.tint = shade(h, 0.2f), u.up = snorm2(gx * exag, gy * exag), u.z += 0.02f * f.scale, u.travel = 0;
+            if (hole == Nest) u.x -= std::cos(to) * 0.62f * f.scale, u.y -= std::sin(to) * 0.62f * f.scale;
+            Pose q;
+            q.look = earth[hole], q.who = h;
+            show(hole == Pit ? GunPit : Foxhole, dist, u, q);
+        }
+        const float dug = (digs - 200) / 450;
         if (dug > 0 && still && b.form == Line && (it.role == Item::Rifleman || it.role == Item::Leader || it.role == Item::Weapon) && dist < 2600) {
             const bool pit = it.role == Item::Weapon && it.model != Mortar && !it.inside;
             Figure u = f;
             u.yaw = b.dir + (chance(hashOf(h, 4)) - 0.5f) * 0.5f, u.scale *= std::min(1.0f, 0.55f + dug * 0.45f), u.tint = shade(h, 0.2f), u.up = 0;
-            show(pit ? GunPit : Foxhole, dist, u, {});
+            if (!ours) show(pit ? GunPit : Foxhole, dist, u, {});
             if (pit) {
                 Figure q = f;
                 q.x += (std::cos(yaw) * -3.6f - std::sin(yaw) * 1.9f) * f.scale, q.y += (std::sin(yaw) * -3.6f + std::cos(yaw) * 1.9f) * f.scale, q.tint = shade(h, 0.2f);
@@ -367,7 +400,7 @@ void Figures::add(app::View& v, const app::Game& g, Stage& stage) {
         }
 
         // The dead, the wrecks and the holes in the ground.
-        const float minute = float(stage.minutes());
+        const double minute = stage.minutes();
         for (Fallen& o : field.fallen) {
             if (o.born > minute || !field.shows(o, g.player)) continue;
             Figure f{float(m.ox + o.x - m.ex), float(m.oy + o.y - m.ey), 0, o.heading, 0, 0, 1, 0};
@@ -394,7 +427,7 @@ void Figures::add(app::View& v, const app::Game& g, Stage& stage) {
             f.tint = burnt ? tintOf(1 - 0.66f * hot, 1 - 0.70f * hot, 1 - 0.72f * hot, 0.7f * hot) : o.kind == Fallen::Broken ? tintOf(0.82f, 0.80f, 0.78f, 0.1f) : o.kind == Fallen::Beast ? coat(o.hash) : shade(o.hash, 0.25f);
             if (o.kind == Fallen::Gun) f.tint = tintOf(0.6f, 0.58f, 0.55f, 0.3f), f.up = snorm2(o.nx + 0.28f * (chance(o.hash) - 0.5f), o.ny + 0.4f);
             Pose p{o.clip, o.clip == Still ? 0 : std::min(0.97f, age / 1.1f * 0.75f)};
-            p.who = o.who, p.look = o.look, p.aims = true, p.aim = o.aim, p.burnt = burnt, p.thrown = burnt && o.hash % 4 == 0;
+            p.who = o.who, p.look = o.look, p.aims = true, p.aim = o.aim, p.burnt = burnt, p.thrown = burnt && o.hash % 4 == 0, p.flung = age - 0.15f;
             show(o.model, d, f, p);
         }
         for (Hole& o : field.holes) {

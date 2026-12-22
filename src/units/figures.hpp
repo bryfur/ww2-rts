@@ -78,9 +78,11 @@ private:
         float shot = kNoShot;                   // seconds on screen since his own shot that is nearest in time; below 0: it is still to come
         int8_t outside = -1;                    // the commander looks out: 0 through his glasses, 1 with his hands on the hatch; -1 not
         Nation nation = German;                 // his, and that of whoever serves it
-        bool burnt = false, thrown = false;     // a wreck; its turret knocked off its ring
+        bool burnt = false, thrown = false;     // a wreck; its turret knocked off its ring ...
+        float flung = 1e9f;                     // ... so many seconds ago on the screen
         uint16_t act = 0;                       // packed.hpp: a movement of the pack, in place of clip where it is there
         uint16_t look = 0;                      // looks.hpp: a model of the pack that enum Model has no name for
+        int number = 0;                         // painted on a tank: company, platoon, vehicle; 0: none
         uint32_t rides = 0;                     // how a vehicle's body and front wheels stand: Models::rides()
         bool timed = false;                     // phase is meant as it is, also for what goes round and round
         Memory* memory = nullptr;               // of this man; without it movements change at a stroke

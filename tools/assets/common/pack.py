@@ -55,7 +55,9 @@ def main(out, files):
             # The camera comes no nearer than 120 m, where a pixel of a large screen is 4 cm: a tank needs no more than 512 x 512, and its
             # far levels 256 x 256. What was baked finer stays in the .wm files (WW2_FINE=1 packs it as it is).
             t['drop'] = 0
-            while not os.environ.get('WW2_FINE') and not h.get('shared') and h['family'] not in ('men', 'ships') and t['width'] >> t['drop'] > (512 if i == 0 else 256): t['drop'] += 1
+            # A ship is baked at 2048 x 2048, 11 MB of the card's memory: half of that a side, and boats a quarter.
+            near = 512 if h['family'] != 'ships' or max(h['models'][0]['footprint'][3:5]) - min(h['models'][0]['footprint'][:2]) < 60 else 1024
+            while not os.environ.get('WW2_FINE') and not h.get('shared') and h['family'] != 'men' and t['width'] >> t['drop'] > (near if i == 0 else 256): t['drop'] += 1
             t['width'] >>= t['drop']
             squares.append((group(h), -t['width'], k, i)); less[k, i] = t['drop']
         if h.get('shared'): shared[h['atlas']] = k

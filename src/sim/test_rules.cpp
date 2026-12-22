@@ -159,6 +159,18 @@ static void orders() {
         for (int k = 0; k < 45; ++k) b.step();
         check(b.companies[0].x < 33000 || std::abs(b.companies[0].y - 40000) > 10000, "who breaks runs from the enemy, not to him");
     }
+    // Two companies that lie 1,500 m apart behind a wood know of each other after some hours, and still cannot shoot.
+    int found = 0;
+    for (uint32_t without : {0u, uint32_t(Battle::Patrols)}) {
+        b = field();
+        for (int y = 0; y < 256; ++y) for (int x = 80; x < 90; ++x) b.ground.cover[size_t(y * 256 + x)] = Wood;
+        b.ground.prepare(), b.without = without;
+        b.add("German rifle company", "one", 0, 2000, 4000, 500, 0), b.add("Polish rifle company", "other", 1, 3500, 4000, 500, 0);
+        for (int k = 0; k < 360; ++k) b.step();
+        found += b.companies[1].knownTick >= 0 ? without ? 100 : 1 : 0;
+        check(b.companies[1].seen < 300 && b.companies[1].men == b.companies[1].start, "nobody shoots at what a patrol reported");
+    }
+    check(found == 1, "patrols find an enemy nobody can see, and only patrols do");
     // Who marches into an enemy goes to ground; who attacks goes in; and when the way is free the march goes on.
     for (Order o : {Order::Move, Order::Assault}) {
         b = field();
@@ -496,6 +508,18 @@ static void staffs() {
     for (int k = 0; k < 60; ++k) b.step();
     check(b.companies[0].state == State::Left && b.companies[0].gone() && b.companies[0].men == men && b.companies[0].x == x, "who has left is neither lost nor in the way");
     h.plays = true;
+    // Nobody in the way: it marches, but not before the hour, and not where it expects an enemy whom nobody has looked for yet.
+    for (int kind = 0; kind < 3; ++kind) {
+        b = field(384);
+        for (int k = 0; k < 4; ++k) b.add("German rifle company", "r", 0, 1500, 5400 + 300 * k, 500, 0);
+        Headquarters q = h;
+        q.battalions = {0}, q.plays = false, q.start = b.tick + (kind == 1 ? 240 : 0), q.end = b.tick + 700, q.delay = 20;
+        if (kind == 2) { Guess g; g.x = 5000, g.y = 6000, g.type = typeByName("Polish rifle company"); q.guesses.push_back(g); }
+        b.headquarters.push_back(q);
+        for (int k = 0; k < 60; ++k) b.step();
+        const bool goes = std::any_of(b.events.begin(), b.events.end(), [](const Event& e) { return e.text.find("follows, nobody") != std::string::npos; });
+        check(goes == (kind == 0), kind == 0 ? "where nobody stands in the way it marches" : kind == 1 ? "but not before its hour" : "and not where it expects somebody");
+    }
     // A battalion the player holds is left alone.
     b = field(384);
     for (int k = 0; k < 4; ++k) b.add("light tank company", "t", 0, 1500, 5400 + 300 * k, 500, 0);

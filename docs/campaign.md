@@ -261,6 +261,34 @@ Not there yet: the crowds do not slow the armies down, who in truth stood in the
 list, commit) can be read alone with `peek`. It writes a new file and renames it. Damaged, cut short or from a newer
 program: refused, and what is running stays as it is.
 
+## A front the player paints (`front.cpp`, branch `front`; step 3 of docs/orders.md)
+
+**State, 22 December 2026, 18:00.** The gate of the plan holds in `test_front`, in one case only: France 1939, two armies on the border with Belgium, in peace. Not joined. Nobody can ask for it yet: no part of the interface sets `Directive::against`.
+
+**What is what**
+- `Directive` with `stance = Hold` and `against` (bits of countries) means "the border with these, wherever it moves"; `from` and `to` name two places of it, -1 all of it. `against = 0` is the old line that is manned once.
+- `border()` traces our squares along theirs, from left to right as one looks at the enemy: sides of squares with the enemy on the left, joined corner to corner. Pieces up to three squares apart are bridged; rings are returned apart and nobody mans them. Never saved.
+- `stretch()` cuts out what a directive means. `shared()` says who answers for which squares: the limit between two posts lies where each has as much for his battalions, a great river and works counted as less, known enemies as more. `front(hq)` is the same for the interface.
+- `Unit::post` is a division's place, saved; `Unit::spare`: in reserve. `man()` runs every six hours and at once when an order arrives. A post changes only if it is no longer on the front, or lost; everything else moves limits.
+- First deal: armies, in them corps, in those divisions, by where they stand; one in four stays back; then on paper each to the middle of its stretch until those between fixed works have as much as the others. Fortress troops hold where they are.
+- Later: more in reserve than one in four, those go in; a stretch over four squares, thinner than 2.5 km a battalion and than twice the mean, gets one of the reserve; if there is none, `Event::Asks` once.
+- `Campaign::raise()` makes an army of the player's own, `assign()` puts a division under it and remembers the old staff in `Unit::origin`.
+
+**Fitted or ours:** all numbers at the head of `front.cpp`. "Twice the mean" was chosen looking at the two French armies of the test; 1.5 put the reserve in on the first day.
+
+**What the gate does not show**
+- War. Nothing was run with an enemy who attacks: posts under fire, a front that moves every hour, battles by companies, divisions that fall back past their post.
+- More than one piece, a front with an ally between, two groups of armies on neighbouring stretches (`alike()` shares only between equal directives, so a joint between two different ones may be held twice or by nobody).
+- Rings (pockets), the counter-attack by the reserve (rule 13 only forbids it to the others), relief, "nobody is fetched from further than two divisions away": the reserve comes from anywhere in the group.
+- An army and a corps under it both painted: their divisions would be counted twice.
+
+**Traps**
+- A staff added while the game runs: everybody knows a staff by its place in `hqs`, so never take one out, only empty it. `under_` and the like are made in `rebuild()`, once an hour; whoever adds a staff or moves a division has to call it at once, as `raise()` and `assign()` do. A trial without it crashed.
+- Corps troops belong to a staff (`Troop::hq`). A division that leaves its corps loses the corps' guns; `assign()` does not move them. The slip should say so, or a whole corps brings them.
+- `Hq::order` is what he signed last, `Hq::running` what is in force. Rules read `running`; the interface shows `order`.
+- The fields of steps 2 and 5 (`begins`, `price`, `ahead`, `onward`, `after`, `stopped`, `own`, `ended`, `began`, `menThen`, `settled`) are saved and nobody reads them, but `own` in `raise()`. The save mark here is a place-holder; the integrator gives Qf.
+- `Mission::Withdraw` marches at night and does not fight: posts use `Hold` and `Reserve`.
+
 ## How close it is
 
 `out/campaign --runs 60` prints the middle run, the spread, history and the ratio of the two for 26 marks. The ranges are set around history.

@@ -1,0 +1,308 @@
+// A front that armies hold because the player has said so: docs/orders.md, rules 4 to 14. It is the border between our squares and theirs, worked out
+// anew each time from who holds what, and never saved. What is saved is where each division has its post. That changes for two reasons only: the front
+// is somewhere else, or a hole has to be filled, and then the reserve goes. In all other cases the limits between neighbours move, and nobody marches.
+#include "campaign.hpp"
+#include <algorithm>
+#include <cmath>
+#include <map>
+
+namespace campaign {
+namespace {
+// All ours, docs/orders.md: guesses to be measured.
+constexpr int kBridge = 3;                                      // squares: a lake or a corner of a neutral country does not end a front
+constexpr float kThin = 2.5f;                                   // km a battalion holds before somebody has to come. docs/depth.md
+constexpr float kHole = 2.0f;                                   // and so many times what the others hold: a front that is thin everywhere has no hole. Chosen looking at two French
+                                                                // armies on the Belgian border: squares of 8 km alone make some stretches 1.6 to 1.9 times as thin as the mean
+constexpr int kShort = 3;                                       // squares: a stretch no longer than that is no hole, however few hold it. There is no smaller measure
+constexpr int kOneIn = 4;                                       // of so many divisions of an army one is in reserve
+constexpr int kBehind = 3;                                      // squares behind the front where it lies, 24 km
+
+float capacity(const Unit& u, const Type& t) {                  // battalions fit to fight
+    const float n = t.battalions > 0 ? float(t.battalions) : float(u.start) / 900;
+    return std::max(0.5f, n * float(u.men) / float(std::max(1, u.start)) * (u.cohesion < 400 ? 0.5f : 1.0f));
+}
+bool alike(const Directive& a, const Directive& b) { return a.against == b.against && a.from == b.from && a.to == b.to; }
+}  // namespace
+
+// Our squares along the border with those countries, from left to right as we look at them, in as many pieces as there are. A ring is a pocket.
+Border Campaign::border(uint8_t n, uint64_t against) const {
+    const Ground& g = *ground;
+    Border out;
+    struct Side { int cell, from, to; };                        // corners of squares: the enemy lies on the left of the way from one to the other
+    std::vector<Side> sides;
+    const int wide = g.w + 1;
+    auto theirs = [&](int x, int y) { if (x < 0 || y < 0 || x >= g.w || y >= g.h) return false; const auto c = size_t(y * g.w + x); return g.land[c] && (against >> owner[c] & 1); };
+    for (int c : g.landCells) if (friends(n, owner[size_t(c)])) {
+        const int x = g.x(c), y = g.y(c);
+        auto corner = [&](int a, int b) { return (y + b) * wide + x + a; };
+        if (theirs(x, y + 1)) sides.push_back({c, corner(0, 1), corner(1, 1)});
+        if (theirs(x + 1, y)) sides.push_back({c, corner(1, 1), corner(1, 0)});
+        if (theirs(x, y - 1)) sides.push_back({c, corner(1, 0), corner(0, 0)});
+        if (theirs(x - 1, y)) sides.push_back({c, corner(0, 0), corner(0, 1)});
+    }
+    std::multimap<int, int> from;
+    std::map<int, int> into;
+    for (size_t i = 0; i < sides.size(); ++i) from.insert({sides[i].from, int(i)}), ++into[sides[i].to];
+    std::vector<uint8_t> used(sides.size());
+    auto follow = [&](int i) {
+        std::vector<int32_t> line;
+        while (i >= 0) {
+            used[size_t(i)] = 1;
+            if (line.empty() || line.back() != sides[size_t(i)].cell) line.push_back(sides[size_t(i)].cell);
+            int next = -1;                                      // where two meet in one corner, round our own square first
+            for (auto [a, b] = from.equal_range(sides[size_t(i)].to); a != b; ++a) if (!used[size_t(a->second)] && (next < 0 || (sides[size_t(a->second)].cell == sides[size_t(i)].cell && sides[size_t(next)].cell != sides[size_t(i)].cell))) next = a->second;
+            i = next;
+        }
+        return line;
+    };
+    for (size_t i = 0; i < sides.size(); ++i) if (!used[i] && !into.count(sides[i].from)) out.pieces.push_back(follow(int(i)));
+    for (size_t i = 0; i < sides.size(); ++i) if (!used[i]) out.rings.push_back(follow(int(i)));
+    // Short breaks are bridged: the end of one and the beginning of the next, the nearest first.
+    for (;;) {
+        int a = -1, b = -1, best = kBridge + 1;
+        for (size_t i = 0; i < out.pieces.size(); ++i) for (size_t k = 0; k < out.pieces.size(); ++k) if (i != k) if (const int d = g.apart(out.pieces[i].back(), out.pieces[k].front()); d < best) best = d, a = int(i), b = int(k);
+        if (a < 0) break;
+        const std::vector<int32_t> y = out.pieces[size_t(b)];
+        auto& x = out.pieces[size_t(a)];
+        x.insert(x.end(), y.begin() + (x.back() == y.front()), y.end());
+        out.pieces.erase(out.pieces.begin() + b);
+    }
+    return out;
+}
+
+// The stretch of it a directive means: all, or from one place to another.
+std::vector<std::vector<int32_t>> Campaign::stretch(uint8_t n, const Directive& d) const {
+    auto pieces = border(n, d.against).pieces;
+    if (d.from < 0 || d.to < 0) return pieces;
+    int pa = -1, pb = -1;
+    size_t a = 0, b = 0;
+    double x = 1e18, y = 1e18;
+    for (size_t p = 0; p < pieces.size(); ++p) for (size_t k = 0; k < pieces[p].size(); ++k) {
+        if (const double m = ground->metres(pieces[p][k], d.from); m < x) x = m, pa = int(p), a = k;
+        if (const double m = ground->metres(pieces[p][k], d.to); m < y) y = m, pb = int(p), b = k;
+    }
+    if (pa < 0) return {};
+    if (pa == pb) {
+        if (a > b) std::swap(a, b);
+        return {{pieces[size_t(pa)].begin() + long(a), pieces[size_t(pa)].begin() + long(b) + 1}};
+    }
+    // On two pieces: of each the part towards the other place.
+    auto part = [&](const std::vector<int32_t>& l, size_t k, int32_t other) {
+        return ground->metres(l.front(), other) < ground->metres(l.back(), other) ? std::vector<int32_t>(l.begin(), l.begin() + long(k) + 1) : std::vector<int32_t>(l.begin() + long(k), l.end());
+    };
+    return {part(pieces[size_t(pa)], a, d.to), part(pieces[size_t(pb)], b, d.from)};
+}
+
+bool Campaign::painted(const Hq& q) const { return q.runs && q.level <= 2 && q.running.stance == Stance::Hold && q.running.against; }
+
+// Who answers for which squares, by the posts that have been given: the limit between two neighbours lies where each has as much for what he has.
+FrontView Campaign::shared(const std::vector<int>& staffs) const {
+    FrontView v;
+    if (staffs.empty()) return v;
+    const Hq& first = hqs[size_t(staffs[0])];
+    const uint8_t me = first.nation;
+    v.pieces = stretch(me, first.running);
+    const Ground& g = *ground;
+    struct Post { int unit; size_t at; float men; };
+    std::vector<std::vector<Post>> on(v.pieces.size());
+    for (int h : staffs) for (int i : under_[size_t(h)]) {
+        const Unit& u = units[size_t(i)];
+        if (u.gone_() || u.held || u.post < 0) continue;
+        if (u.spare) { v.reserve.push_back(i); continue; }
+        int piece = -1;
+        size_t at_ = 0;
+        double best = 1e18;
+        for (size_t p = 0; p < v.pieces.size(); ++p) for (size_t k = 0; k < v.pieces[p].size(); ++k) if (const double m = g.metres(v.pieces[p][k], u.post); m < best) best = m, piece = int(p), at_ = k;
+        if (piece >= 0) on[size_t(piece)].push_back({i, at_, capacity(u, types[size_t(u.type)])});
+    }
+    for (size_t p = 0; p < v.pieces.size(); ++p) {
+        const auto& line = v.pieces[p];
+        auto& here = on[p];
+        std::sort(here.begin(), here.end(), [](const Post& a, const Post& b) { return a.at != b.at ? a.at < b.at : a.unit < b.unit; });
+        if (here.empty()) { v.parts.push_back({-1, int(p), 0, int(line.size()) - 1, 99}); continue; }
+        std::vector<float> until(line.size() + 1);              // what is to be held up to there
+        for (size_t k = 0; k < line.size(); ++k) {
+            const int c = line[k];
+            bool river = false;
+            for (int d = 0; d < 8; d += 2) if (const int q = g.step(c, d); q >= 0 && (first.running.against >> owner[size_t(q)] & 1)) river |= g.great[size_t(c)] >> d & 1;
+            until[k + 1] = until[k] + (1 + std::min(2.0f, expected(me, c, 2) / 20)) * (river ? 0.5f : 1.0f) * (fort(c) > 20 ? 0.6f : 1.0f);
+        }
+        int begin = 0;
+        for (size_t k = 0; k < here.size(); ++k) {
+            int end = int(line.size()) - 1;
+            if (k + 1 < here.size()) {
+                const Post &a = here[k], &b = here[k + 1];
+                const float to = until[a.at] + (until[b.at] - until[a.at]) * a.men / (a.men + b.men);
+                end = int(a.at);
+                while (end + 1 < int(b.at) && until[size_t(end) + 1] < to) ++end;
+            }
+            const float km = begin <= end ? (until[size_t(end) + 1] - until[size_t(begin)]) * 8 : 0.0f;          // as much as so many of open country
+            v.need += km, v.men += here[k].men;
+            v.parts.push_back({here[k].unit, int(p), begin, end, km / here[k].men});
+            begin = std::max(begin, end + 1);
+        }
+    }
+    return v;
+}
+
+FrontView Campaign::front(int h) const {
+    if (h < 0 || size_t(h) >= hqs.size() || !painted(hqs[size_t(h)])) return {};
+    std::vector<int> all;
+    for (size_t k = 0; k < hqs.size() && k < under_.size(); ++k) if (hqs[k].nation == hqs[size_t(h)].nation && painted(hqs[k]) && alike(hqs[k].running, hqs[size_t(h)].running)) all.push_back(int(k));
+    return shared(all);
+}
+
+// Every six hours, and at once when an order has arrived. In peace as in war.
+void Campaign::fronts() {
+    std::vector<uint8_t> done(hqs.size());
+    for (size_t h = 0; h < hqs.size(); ++h) if (!done[h] && painted(hqs[h]) && !nations[hqs[h].nation].fallen) {
+        std::vector<int> group;                                 // all who hold the same one share it
+        bool now = hour % 6 == 3;
+        for (size_t k = h; k < hqs.size(); ++k) if (const Hq& q = hqs[k]; q.nation == hqs[h].nation && painted(q) && alike(q.running, hqs[h].running)) done[k] = 1, group.push_back(int(k)), now |= q.plan == Hq::None;
+        if (now) man(group);
+    }
+}
+
+void Campaign::man(const std::vector<int>& staffs) {
+    const Ground& g = *ground;
+    const uint8_t me = hqs[size_t(staffs[0])].nation;
+    std::vector<int32_t> line;                                  // all pieces one after another
+    for (auto& p : stretch(me, hqs[size_t(staffs[0])].running)) line.insert(line.end(), p.begin(), p.end());
+    for (int h : staffs) hqs[size_t(h)].plan = Hq::Line, hqs[size_t(h)].until = hour + 6;
+    if (line.empty()) return;                                   // no such border: they stay where they are
+    auto nearest = [&](int cell) { size_t best = 0; double m = 1e18; for (size_t k = 0; k < line.size(); ++k) if (const double d = g.metres(line[k], cell); d < m) m = d, best = k; return best; };
+    struct Man { int unit, staff; };
+    std::vector<Man> all;
+    for (int h : staffs) for (int i : under_[size_t(h)]) {
+        Unit& u = units[size_t(i)];
+        const Type& t = types[size_t(u.type)];
+        // One the player has sent elsewhere keeps its post, but does not stand there; and one that is on its way by rail comes later.
+        if (!u.inField() || u.state == State::Mobilising || u.held || u.train != Rail::None || t.local) continue;
+        // Fortress troops hold what lies before their works, and never leave them.
+        if (t.kind == Type::Fortress) { u.post = g.apart(u.cell, line[nearest(u.cell)]) <= 1 ? u.cell : -1, u.spare = false; continue; }
+        all.push_back({i, h});
+    }
+    if (all.empty()) return;
+
+    // The front has moved: whoever is no longer on it goes to the nearest place of it, and nobody else.
+    std::map<int32_t, int> crowd;
+    int posted = 0;
+    for (auto& m : all) if (Unit& u = units[size_t(m.unit)]; u.post >= 0 && !u.spare) {
+        const int32_t at_ = line[nearest(u.post)];
+        if (!friends(me, owner[size_t(u.post)]) || g.apart(u.post, at_) > 1) u.post = at_;
+        if (++crowd[u.post] > 3) u.post = -1; else ++posted;    // where it has become short they stand on one another's feet
+    }
+    auto middle = [&](const std::vector<int>& v) { double x = 0; for (int i : v) x += double(nearest(units[size_t(i)].cell)); return v.empty() ? 0 : x / double(v.size()); };
+    if (!posted) {
+        // Nobody stands there yet. Armies, in them their corps, in those their divisions, from left to right as they are now. One in four stays back, fast ones first.
+        struct Place { double army, corps, own; int unit; };
+        std::vector<Place> order;
+        for (int h : staffs) {
+            std::vector<int> mine;
+            for (auto& m : all) if (m.staff == h) mine.push_back(m.unit);
+            std::stable_sort(mine.begin(), mine.end(), [&](int a, int b) { return types[size_t(units[size_t(a)].type)].speed > types[size_t(units[size_t(b)].type)].speed; });
+            const size_t back = mine.size() / size_t(kOneIn);
+            for (size_t k = 0; k < mine.size(); ++k) units[size_t(mine[k])].spare = k < back, units[size_t(mine[k])].post = -1;
+            mine.erase(mine.begin(), mine.begin() + long(back));
+            const double army = middle(mine);
+            for (int i : mine) {
+                std::vector<int> corps;
+                for (int j : mine) if (units[size_t(j)].hq == units[size_t(i)].hq) corps.push_back(j);
+                order.push_back({army, middle(corps), double(nearest(units[size_t(i)].cell)), i});
+            }
+        }
+        std::stable_sort(order.begin(), order.end(), [&](const Place& a, const Place& b) {
+            if (a.army != b.army) return a.army < b.army;
+            if (a.corps != b.corps) return a.corps < b.corps;
+            if (units[size_t(a.unit)].hq != units[size_t(b.unit)].hq) return units[size_t(a.unit)].hq < units[size_t(b.unit)].hq;
+            return a.own != b.own ? a.own < b.own : a.unit < b.unit;
+        });
+        float sum = 0, past = 0;
+        for (auto& o : order) sum += capacity(units[size_t(o.unit)], types[size_t(units[size_t(o.unit)].type)]);
+        for (auto& o : order) {
+            const float own = capacity(units[size_t(o.unit)], types[size_t(units[size_t(o.unit)].type)]);
+            units[size_t(o.unit)].post = line[std::min(line.size() - 1, size_t((past + own / 2) / sum * float(line.size())))], past += own;
+        }
+        // On paper, before anybody marches: each to the middle of what falls to him, until those between fixed works have as much as the others.
+        for (int turn = 0; turn < 40; ++turn) {
+            const FrontView v = shared(staffs);
+            bool moved = false;
+            for (auto& p : v.parts) if (p.unit >= 0 && p.last >= p.first && types[size_t(units[size_t(p.unit)].type)].kind != Type::Fortress) {
+                const int32_t to = v.pieces[size_t(p.piece)][size_t((p.first + p.last) / 2)];
+                if (int32_t& post = units[size_t(p.unit)].post; post != to) post = to, moved = true;
+            }
+            if (!moved) break;
+        }
+    }
+    // New ones, and those there was no room for: into the reserve while that is short of its quarter, or to where it is thinnest.
+    std::vector<int> fresh;
+    for (int h : staffs) {
+        int n = 0, back = 0;
+        for (auto& m : all) if (m.staff == h) ++n, back += units[size_t(m.unit)].spare;
+        for (auto& m : all) if (m.staff == h) if (Unit& u = units[size_t(m.unit)]; u.post < 0 && !u.spare) { if (back < n / kOneIn) u.spare = true, ++back; else fresh.push_back(m.unit); }
+        // Some have been taken out or lost: then more lie in reserve than one in four, and those go into the line. Never the other way round: nobody is
+        // taken out of his trench to make up a reserve.
+        for (auto m = all.rbegin(); m != all.rend() && back > n / kOneIn; ++m) if (Unit& u = units[size_t(m->unit)]; m->staff == h && u.spare && u.state == State::Ready) u.spare = false, u.post = -1, --back, fresh.push_back(m->unit);
+    }
+    auto staffOf = [&](int unit) { for (auto& m : all) if (m.unit == unit) return m.staff; return -1; };
+    // Holes, the worst first: a new one goes in, or the nearest of the reserve, of its own army if there is one.
+    int32_t open = -1;
+    for (size_t turn = 0; turn <= all.size(); ++turn) {
+        const FrontView v = shared(staffs);
+        const FrontView::Part* worst = nullptr;
+        for (auto& p : v.parts) if (p.unit < 0 || p.last - p.first >= kShort || !fresh.empty()) if (!worst || p.load > worst->load) worst = &p;
+        if (!worst || (worst->load <= std::max(kThin, kHole * v.need / std::max(1.0f, v.men)) && fresh.empty())) break;
+        // The longer side of the stretch, seen from who has it; the middle of one that nobody has.
+        const auto& l = v.pieces[size_t(worst->piece)];
+        int at_ = (worst->first + worst->last) / 2;
+        if (worst->unit >= 0) {
+            int own = worst->first;
+            double m = 1e18;
+            for (int k = worst->first; k <= worst->last; ++k) if (const double d = g.metres(l[size_t(k)], units[size_t(worst->unit)].post); d < m) m = d, own = k;
+            at_ = own - worst->first > worst->last - own ? (worst->first * 2 + own) / 3 : (worst->last * 2 + own) / 3;
+        }
+        const int32_t cell = l[size_t(std::clamp(at_, worst->first, std::max(worst->first, worst->last)))];
+        int go = -1;
+        if (!fresh.empty()) go = fresh.front(), fresh.erase(fresh.begin());
+        else {
+            const int army = worst->unit >= 0 ? staffOf(worst->unit) : -1;
+            double best = 1e18;
+            for (auto& m : all) if (const Unit& u = units[size_t(m.unit)]; u.spare && u.state == State::Ready) if (const double d = g.metres(u.cell, cell) + (m.staff == army ? 0 : 60e3); d < best) best = d, go = m.unit;
+        }
+        if (go < 0) { open = cell; break; }                     // nobody left: the line bends, and he is told
+        units[size_t(go)].post = cell, units[size_t(go)].spare = false;
+    }
+    // The reserve lies behind the weakest part of its army, and stays there until the front has come too near or gone too far.
+    const FrontView v = shared(staffs);
+    for (auto& m : all) if (Unit& u = units[size_t(m.unit)]; u.spare) {
+        const int off = u.post >= 0 ? g.apart(u.post, line[nearest(u.post)]) : -1;
+        if (off >= 1 && off <= kBehind * 2 && friends(me, owner[size_t(u.post)])) continue;
+        const FrontView::Part* worst = nullptr;
+        for (auto& p : v.parts) if (p.unit >= 0 && staffOf(p.unit) == m.staff && (!worst || p.load > worst->load)) worst = &p;
+        const int32_t before = worst ? v.pieces[size_t(worst->piece)][size_t((worst->first + std::max(worst->first, worst->last)) / 2)] : line[nearest(u.cell)];
+        int best = -1;
+        double value = -1e18;
+        for (int y = -kBehind; y <= kBehind; ++y) for (int x = -kBehind; x <= kBehind; ++x) {
+            const int qx = g.x(before) + x, qy = g.y(before) + y;
+            if (qx < 0 || qy < 0 || qx >= g.w || qy >= g.h) continue;
+            const int c = qy * g.w + qx;
+            if (!g.land[size_t(c)] || !friends(me, owner[size_t(c)])) continue;
+            const double deep = std::min(g.metres(c, line[nearest(c)]), kBehind * 8000.0) - 0.3 * g.metres(c, before) - 4000.0 * crowd[c];
+            if (deep > value) value = deep, best = c;
+        }
+        if (best >= 0) u.post = best, ++crowd[best];
+    }
+    // Who is not where he belongs is told, by the player's order. Who fights or runs is not disturbed.
+    for (auto& m : all) {
+        Unit& u = units[size_t(m.unit)];
+        if (u.post < 0 || (u.state != State::Ready && !(companies && u.state == State::Away)) || hour < u.detached) continue;
+        const Mission what = u.spare ? Mission::Reserve : Mission::Hold;
+        if (u.mission == what && u.target == u.post && u.nextTarget < 0) continue;
+        send(u, what, u.post, u.target == u.post || u.told ? 2 : (nations[me].planHours + 1) / 2, true);
+    }
+    // He hears of a hole once, and again when it is another one.
+    Hq& q = hqs[size_t(staffs[0])];
+    if (open >= 0 && (q.objective < 0 || g.apart(q.objective, open) > 4)) say(Event::Asks, me, open, 2, q.name + " has too few troops for its front " + place(open) + " and no reserve left", true).hq = staffs[0];
+    q.objective = open;
+}
+}  // namespace campaign

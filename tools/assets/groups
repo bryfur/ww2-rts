@@ -15,7 +15,7 @@ peace	(axis|guns)/.*_193[67]
 later	guns/.*Wide
 later	axis/(.*_194|Pz3[FGHJ]|Pz4[DEF]|Pz38[BE]|StuG|PzJager|SIG33|SdKfz250|SdKfz251_|Kubelwagen82)
 airspain	.*/(.*_National|.*Spanish|Breguet19|NiD52|CR32):aircraft
-airitaly	.*/(SM|CR[34]|G50|BR20|MC|Ca1|Ro3|Z50|Ba65|Italian).*:aircraft
+airitaly	.*/(SM|CR[34]|Z1007|G50|BR20|MC|Ca1|Ro3|Z50|Ba65|Italian).*:aircraft
 airsoviet	.*/(I[0-9]|SB|TB|R[56]|DB|DI6|MBR|Soviet).*:aircraft
 airwest	.*/(MS|Potez|Bloch|LeO|D5|Mureaux|Breguet|Amiot|NiD|Farman|Latecoere|Latécoère|Martin|Vought|H75|Hurricane|Spitfire|Blenheim|Battle|Wellington|Whitley|Hampden|Anson|Lysander|Gladiator|Hudson|Hart|Audax|Demon|Hind|Fury|Bulldog|Gauntlet|Heyford|Virginia|Wallace|Vildebeest|Harrow|Overstrand|London|Sunderland|Swordfish|Skua|Fokker).*:aircraft
 spain	(axis|guns|men)/(.*Spanish|Breguet19|NiD52)

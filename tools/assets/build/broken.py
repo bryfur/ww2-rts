@@ -48,7 +48,7 @@ def jag(seed): r = random.Random(seed); P = [r.random() * 6.283 for _ in range(6
 def mats(m, name):                                                      # what falls: walls of wood, or of brick
     return ('logs', .55) if m.page == 0 and not name.startswith(('Cottage_Ukrainian',)) else ('plaster', .62) if m.page == 0 else ('brick', .78)
 def mess(m, l, s, name, x0, x1, y0, y1, high, seed, n=34):                # rubble and broken beams over a box on the ground
-    r = random.Random(seed); wood = mats(m, name)[0] == 'logs'; k = (1, 2, 6, 14)[l]; cx, cy, a, b = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2
+    r = random.Random(seed); wood = mats(m, name)[0] == 'logs'; k = (1, 3, 6, 14)[l]; cx, cy, a, b = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2
     if l < 3: N = (12, 9, 6)[l]; P = [(cx + a * 1.05 * math.cos(6.283 * i / N) * r.uniform(.85, 1.1), cy + b * 1.05 * math.sin(6.283 * i / N) * r.uniform(.85, 1.1), -.05) for i in range(N)]; T = (cx + r.uniform(-.2, .2) * a, cy + r.uniform(-.2, .2) * b, high); Q = [tuple((u * .5 + v * .5) if i < 2 else high * r.uniform(.45, .75) for i, (u, v) in enumerate(zip(p, T))) for p in P]; c = ('thatch', .5) if wood else ('dirt', (.95, .86, .76)); [(m.poly([P[i], P[(i + 1) % N], Q[(i + 1) % N]], *c), m.poly([P[i], Q[(i + 1) % N], Q[i]], *c), m.poly([Q[i], Q[(i + 1) % N], T], *c)) for i in range(N)]
     for i in range(n // k):
         x, y = cx + a * r.uniform(-1.1, 1.1), cy + b * r.uniform(-1.1, 1.1); e = max(0, 1 - ((x - cx) / a) ** 2 * .7 - ((y - cy) / b) ** 2 * .7); z = high * e * .8
@@ -113,7 +113,13 @@ def build(only=None):
             q = n.rsplit('_', 1); w = f'{q[0]}_{k}_{q[1]}'
             if only and w not in only or k == 'Burning' and not burns: continue
             M = []
-            for l in range(4): m = Mesh(L[l].page); m.coarse = l > 1; m.tri = list(L[l].tri); k0 = len(m.tri); M.append(f(m, l, s, n, seed))
+            for l in range(4):
+                big = s.big
+                for _ in range(5):                                      # larger pieces until it is within its number of triangles
+                    m = Mesh(L[l].page); m.coarse = l > 1; m.tri = list(L[l].tri); f(m, l, s, n, seed)
+                    if m.count() <= (4500, 1500, 300, 60)[l]: break
+                    s.big *= 1.4
+                s.big = big; M.append(m)
             out[w] = model(w, M, thin=1, kind='broken')
     return out | {n: model(n, [f(l) for l in range(4)], thin=1, kind='small') for n, f in SMALL.items() if not only or n in only}
 if __name__ == '__main__': start(); export('broken', build().values(), 'broken')

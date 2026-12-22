@@ -5,6 +5,8 @@ import random
 def dim(t, k): return t * k if isinstance(t, (int, float)) else tuple(x * k for x in t)
 SIDES = {'f': ((1, 0, 0), (0, -1, 0)), 'r': ((0, 1, 0), (1, 0, 0)), 'b': ((-1, 0, 0), (0, 1, 0)), 'l': ((0, -1, 0), (-1, 0, 0))}     # the way along each wall seen from outside, and outwards
 
+# Straw and shingles by their years: fresh, some summers old, weathered, silver grey, mossy, nearly black. Which one a roof has follows from its measures, so that the houses of a village differ.
+AGES = ((1.62, 1.44, 1.02), (1.34, 1.22, .94), (1.10, 1.06, .98), (1.16, 1.20, 1.22), (.92, 1.02, .72), (.80, .80, .80))
 class Roof:
     """A roof over a rectangle: every slope is a plane, the roof is the lowest of them. `pitch` in degrees. ends: for each of left and right
     'gable', ('hip', degrees) or ('half', how far up the gable goes 0..1, degrees)."""
@@ -24,7 +26,7 @@ class Roof:
             if m > 0: s.x0 = edge
             else: s.x1 = edge
             s.planes.append((side, m * k, 0.0, z - m * k * x))
-        s.ends = ends
+        s.ends = ends; s.age = AGES[int(round(L * 373 + D * 917 + plate * 531 + pitch * 7)) % len(AGES)]
     def under(s, x, y): return min(a * x + b * y + c for _, a, b, c in s.planes)
     def faces(s):
         out = []
@@ -49,7 +51,7 @@ class Roof:
     # ---- drawing
     def crisp(s, m, mat, tint=1.0, l=0, a=.5, edge='boards', etint=.8, soffit=True):
         """Tiles, slates, shingles, sheet: flat slopes with a thin edge."""
-        m.coarse = l > 1
+        m.coarse = l > 1; tint = dim(s.age, tint) if mat == 'shingle' and isinstance(tint, float) else tint
         plain = l > 2; T = s.thick
         for k, f in s.faces():
             up = [(x, y, z + T) for x, y, z in f]; al = SIDES[k][0]
@@ -70,7 +72,7 @@ class Roof:
             p = [(x0, s.yr + y, z - .10), (x1, s.yr + y, z - .10), (x1, s.yr, z + .05), (x0, s.yr, z + .05)]; m.poly(p if sg > 0 else p[::-1], mat, .82 if isinstance(tint, float) else tint, .5)
     def soft(s, m, tint=1.0, l=0, rng=None, sag=.07, riders=True, mat='thatch'):
         """Straw or reed: thick, rounded at hips and ridge, a little uneven, its edge cut square."""
-        rng = rng or random.Random(1); T = s.thick
+        rng = rng or random.Random(1); T = s.thick; tint = dim(s.age, tint) if isinstance(tint, float) else tint
         if l >= 1:
             for k, f in s.faces():
                 m.poly([(x, y, z + T) for x, y, z in f], mat, tint, .5, SIDES[k][0], (0, 0, s.plate - 1), plain=l > 2)

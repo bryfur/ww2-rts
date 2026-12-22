@@ -1,0 +1,13 @@
+// The shapes of trees, hedges, walls and buildings, made in code. x runs along the street, y away from it, z is up; metres.
+#pragma once
+#include "map/world.hpp"
+#include "view.hpp"
+#include <vector>
+
+struct ShapeVertex {            // matches Vertex in shaders/things.vert
+    Vec3 p, n, c;               // colour; for buildings: material, then metres along the wall and up it (or down the roof)
+    float sway;                 // how much the wind moves it; below 0: part of a building
+};
+struct ShapeRange { uint32_t first, count; };
+// Fills `out` with every kind at two levels of detail.
+void makeShapes(std::vector<ShapeVertex>& out, ShapeRange (&range)[map::kThingKinds][2]);

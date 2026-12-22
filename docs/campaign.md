@@ -16,6 +16,8 @@
 | `history.cpp` | The timeline, answers to an attack, the German-Soviet line |
 | `sector.cpp` | Divisions handed to a company battle and back |
 | `save.cpp` | The state to bytes and back |
+| `savefile.hpp` | One file for a whole game: header, parts, hashes |
+| `battlefield.hpp` | A sector as a company battle on the real ground, and its result carried back |
 | `ground.cpp`, `load.cpp` | A start made from the map and the text files |
 | `layer/theatre.cpp` | The map layer of the game (built into `ww2`, not into the library) |
 
@@ -26,6 +28,8 @@
     out/campaign --watch "4th Panzer"   # one division, day by day
     out/campaign --map shots/m          # pictures of the front (PPM), on eight days
     out/campaign --save FILE, --load FILE
+    out/campaign --sectors 4 --hours 12 # clashes as company battles, beside what the theatre makes of them
+    out/campaign --mokra                # Mokra as a sector of the war, and what follows from it
     out/test_campaign                   # the rules, on an invented land; no map needed
     out/ww2 --no-battle --advance 10515 --shot a.png:20.5:51.8:1000000       # 8 September at noon
 
@@ -78,7 +82,10 @@ digging, works and towns multiply the defender. Three divisions fill a square; a
 Losses follow the other side's strength; cohesion falls much faster than men. An attack stalls below 600, a division gives
 way below 400 and runs below 200: the company battle's thresholds. With no way out it holds until it lays down its arms.
 
-**Land.** A square belongs to who stands on it, then to who stands beside it unopposed. Land with no defender within 24 km goes
+**Sieges.** A town with a garrison of its own is starved before it is stormed: the attacker wants twice his usual odds on the first day, and a tenth less than
+usual once it has been shut in for ten days or its stores are gone. A division shut in for three days, without supply and past caring, gives up whether attacked or not.
+
+**Land.** A square belongs to who stands on it, then to who stands beside it unopposed, unless he is shut in or on the run. Land with no defender within 24 km goes
 to the attacker slowly: border troops and police follow the army.
 
 **Command.** Every nation has its own reports: what stands within 16 to 24 km of its troops, what aircraft find, and guesses that
@@ -89,8 +96,8 @@ the troops after the nation's `plan_hours`. Attackers of `plan_hours` 8 or less 
 
 **History.** The timeline declares wars when its condition holds. Conditions that can be judged from the simulation (is a country
 at war, fallen, an enemy) are; others are taken as met. The Soviet Union enters on 17 September, or early once Poland has lost two thirds
-of its army or, for two days, its capital. Then Polish staffs near a neutral border make for it, and Germany stops at the line of 28 September
-(the first line, on the Vistula, is left out).
+of its army or, for two days, its capital. Then Polish staffs near a neutral border make for it, and German staffs go back behind the line of 28 September
+(the first line, on the Vistula, is left out), while the land beyond it passes to the Soviet Union as its troops come up.
 
 **Determinism.** Chance comes from (seed, hour, who, purpose). State is integers. The test compares hashes on one and six threads,
 and a war saved and loaded at a dozen hours with one that was not.
@@ -102,16 +109,48 @@ against the Volhynian brigade at Mokra a hundred times with this area's rules an
 `out/battle`: Polish men lost 350 to 750, German 250 to 1,200, tanks out of action 40 to 120, the brigade still there at dusk. When the battle's rules
 change so that those marks move, change `hurtD`, `hurtA` and `hit` in `combat.cpp` to follow.
 
-**Opening a sector.** `Campaign::open(cell, reach)` returns a `Sector`: every division within reach with its men, tanks, guns, cohesion,
-supply, fatigue, digging, facing, mission and target. Those divisions then stand still in the campaign (`State::Away`), while the war around them goes
-on. Whoever fights the battle splits divisions into companies (`data/oob/company_layout.tsv`), and gives back an `Outcome`: one
-line per division with what is left of it and the square it ends on. `Campaign::close` books the losses. Nothing uses this yet.
+The company battle has since become bloodier: about 700 Polish and 800 German men and 100 tanks at Mokra, near the top of the marks,
+where the theatre gives 380, 250 and 40, near the bottom. In twelve hours of six clashes in the first days (`--sectors 6`)
+attackers lost fourteen times as many men in the battles as by the theatre's rules (7,800 against 560), defenders almost twice as many, and the defence gave way in all six, by
+the theatre's rules in four. A player who fights his
+sectors himself pays more for them than a staff would. The two need one more fit, when the battle's rules stand still.
+
+## Sectors
+
+`battlefield::clashes(war, nation)` lists where divisions fight now or will within hours. `raise(world, layout, war, clash, error)` cuts 32 km of
+ground out of the map around it, opens the sector, and builds the battle at the theatre's hour: every division becomes the
+companies of `data/oob/company_layout.tsv`, in battalions with a staff above them, at its present strength, spirit, digging and supply.
+Company types the battle does not have yet are played by the nearest it has; what it has no use for is left out. `settle(war, tie, battle)` can
+be called at any time and gives the `Outcome` for `Campaign::close()`: losses, prisoners, broken and lost tanks, guns, spirit, supply, and the square each
+division stands on now. The rest of the division, behind the line, is counted in.
+
+While a sector is open its divisions are `State::Away`: they hold their square, but the theatre can neither move nor hurt them. **Nothing here runs a
+clock.** Any number of sectors may be open, for any time; each result names its own.
+
+`joinMokra(war, battle, scene)` makes the hand-made battle of Mokra such a sector: open it when the battle starts, `settle` and `close` when it ends, and 4th
+Panzer Division goes on from where the battle left it, with the tanks it has left.
+
+`Tie` ties a battle to its sector and is saved beside it. `Tie::scene` names the ground; `ground(world, scene, ...)` makes it again after loading.
+
+## Saving
+
+`savefile::write(path, file)` takes named parts: `theatre` (`Campaign::save`), `economy`, and for each open battle the battle and its tie. The header (date in the war, a line for the
+list, commit) can be read alone with `peek`. It writes a new file and renames it. Damaged, cut short or from a newer
+program: refused, and what is running stays as it is.
 
 ## How close it is
 
-The rules were fitted by running the war, mostly on seeds 1 to 60, so those flatter it. On a hundred others (`--seed 1000`) one mark
-fails: 47 % of the Polish army is lost west of Vistula and San, and 50 is wanted. Which armies get away differs from run to run. The ranges in
-`main_campaign.cpp` are ours; the historical figures beside them are the usual published ones.
+`out/campaign --runs 60` prints the middle run, the spread, history and the ratio of the two for 26 marks. The ranges are set around history. The rules were
+fitted on seeds 1 to 60; on others (`--seed 1000`, 60 runs) 22 marks hold and four fail:
+
+- **Radom.** Hardly any of the reserve army is lost around Radom by 16 September; about 60,000 men were taken there. It is still marching up when the
+  Germans pass it, and most of it is destroyed later.
+- **Bzura.** The pocket forms where it did, but is reduced some days too late: about 100,000 men by 22 September, against 180,000. In a tenth of the runs almost nobody
+  is caught there.
+- **Towns.** The middle one of 18 is taken for good 4 days off. Late: Gdynia, Lublin, Łódź. Kraków two days early.
+- **Crowding.** Ten divisions on one square at the worst moment of the middle run.
+
+German dead and wounded are 1.3 times what they were, tanks lost 1.3 times.
 
 ## Not there yet
 
@@ -121,4 +160,4 @@ fails: 47 % of the Polish army is lost west of Vistula and San, and 50 is wanted
 - The Soviet gauge is only a slower repair of lines.
 - Timeline actions other than `war` and `mobilise` (annexations, bases, cessions, peace) are told, not carried out.
 - Countries fight with one skill for everyone; training differs only by kind of division.
-- German losses come out about half as high again as they were, tanks written off likewise. Lower rates would break the marks at Mokra.
+- Corps and army troops (`corps_troops.tsv`) do not fight yet; they are only counted, for Poland, in the men who share the army's fate (`rear`).

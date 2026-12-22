@@ -1,0 +1,52 @@
+type	arm	moves	men	horses	lorries	guns	gun	tanks	tank	source	confidence	note
+# What each kind of corps troops holds. moves: motor, tracks, horse, rail or static. guns: number, gun: what they are.
+German heavy artillery battalion, mixed	artillery	motor	520	0	120	12	8x 15 cm sFH 18, 4x 10 cm K 18	0		niehorster,ours	medium	batteries from the charts, men and lorries ours
+German heavy gun battalion, 15 cm	artillery	motor	400	0	90	6	15 cm K 18	0		niehorster,ours	low	two batteries on the chart; three guns each is ours
+German heavy howitzer battalion, 21 cm	artillery	motor	500	0	110	9	6x 21 cm Mrs, 3x 15 cm K	0		niehorster,ours	low	batteries from the charts, three guns each is ours
+German heaviest howitzer battalion, 24 cm	artillery	motor	500	0	110	4	24 cm H 39	0		niehorster,ours	low	two batteries, the third forming
+German heaviest mortar battalion, 30.5 cm	artillery	motor	550	0	120	8	4x 30.5 cm Mrs, 4x 10 cm K 18	0		niehorster,ours	low	batteries from the charts, guns per battery ours
+German light artillery regiment of the army	artillery	motor	1500	0	300	36	10.5 cm leFH 18	0		niehorster,ours	low	
+German light artillery battalion of the army	artillery	motor	500	0	100	12	10.5 cm leFH 18	0		niehorster,ours	low	
+German fortress artillery battalion, Upper Rhine	artillery	static	400	0	10	9	17 cm K and 24 cm H	0		niehorster,ours	low	batteries from the chart, three guns each is ours
+German railway battery, 24 cm	artillery	rail	250	0	0	2	24 cm Theodor	0		niehorster,ours	low	
+German railway battery, 15 cm	artillery	rail	200	0	0	4	15 cm K on rails	0		niehorster,ours	low	
+German smoke battalion	artillery	motor	600	0	130	24	10 cm Nebelwerfer 35	0		niehorster,ours	medium	
+German observation battalion	artillery	motor	500	0	130	0		0		niehorster,ours	low	flash and sound ranging
+German machine gun battalion, motorised	infantry	motor	900	0	200	12	3.7 cm Pak	0		ours	low	three machine gun companies of 12 to 16 MG 34 and an anti-tank company
+German anti-tank battalion of the army	antitank	motor	550	0	130	36	3.7 cm Pak	0		ours	medium	
+German engineer battalion of the corps	engineer	motor	650	0	150	0		0		ours	low	
+German armoured reconnaissance demonstration battalion	reconnaissance	motor	700	0	150	4	light guns	22	Sd.Kfz. 221, 222, 231	ours	low	
+German armoured train	armoured_train	rail	150	0	0	4	7.5 cm and 10 cm guns, varying	2	Pz 38(t) or none	ours	low	in 1939 mostly old Austrian and Czech stock
+German tank battalion, I./23	armour	tracks	600	0	130	0		74	28x Pz I, 34x Pz II, 3x Pz III, 4x Pz IV, 5x command	niehorster	high	tanks on 1 September from the chart of the 8th Army
+German tank battalion, I./10	armour	tracks	600	0	130	0		73	Pz I and Pz II, a few Pz III and Pz IV	ours	low	number after I./23
+Polish heavy artillery regiment	artillery	horse	1700	1200	0	24	12x 105 mm wz. 13/29, 12x 155 mm wz. 17	0		niehorster,ours	medium	
+Polish heavy artillery battalion	artillery	horse	700	500	0	12	105 mm wz. 13/29	0		niehorster,ours	low	
+Polish heavy howitzer battalion	artillery	horse	700	500	0	12	155 mm wz. 17	0		niehorster,ours	medium	
+Polish light artillery battalion of the army	artillery	horse	600	450	0	12	75 mm wz. 97	0		niehorster,ours	medium	
+Polish gun battalion, 120 mm	artillery	motor	500	0	60	12	120 mm wz. 78/09/31	0		niehorster,ours	low	
+Polish heaviest artillery battalion	artillery	motor	600	0	90	6	220 mm wz. 32	0		niehorster,ours	medium	three batteries of two mortars
+Polish machine gun battalion	infantry	horse	700	200	0	0		0		ours	low	about 36 heavy machine guns
+Polish reconnaissance tank company	armour	tracks	91	0	20	0		13	TK-3 or TKS	niehorster_org,ours	medium	
+Polish armoured unit of an operational group	reconnaissance	tracks	91	0	20	0		13	TK-3 or TKS	niehorster_org,ours	low	
+Polish light tank battalion, 7TP	armour	tracks	450	0	80	0		49	7TP	ours	medium	49 tanks in most accounts
+Polish light tank battalion, R 35	armour	tracks	450	0	80	0		45	Renault R 35	ours	medium	
+Polish light tank company, FT-17	armour	tracks	120	0	20	0		15	Renault FT-17	ours	medium	
+Polish armoured train	armoured_train	rail	190	0	2	4	75 mm and 100 mm guns, varying	6	TK-3 and FT-17 on rail trolleys	ours	medium	
+Soviet corps artillery regiment, guns and howitzers	artillery	motor	2500	0	350	36	24x 152 mm ML-20, 12x 152 mm M-10 or 09/30	0		niehorster,ours	medium	
+Soviet corps artillery regiment, howitzers	artillery	motor	2300	0	330	36	152 mm howitzer	0		niehorster,ours	medium	
+Soviet corps artillery regiment, guns	artillery	motor	2000	0	300	24	152 mm gun	0		niehorster,ours	medium	
+Soviet howitzer regiment, 152 mm	artillery	motor	2800	0	380	48	152 mm howitzer	0		niehorster,ours	medium	
+Soviet howitzer regiment, 203 mm	artillery	motor	2600	0	380	36	203 mm B-4	0		niehorster,ours	medium	
+Soviet gun regiment, 122 mm and 152 mm	artillery	motor	2700	0	380	48	24x 122 mm gun, 24x 152 mm howitzer	0		niehorster,ours	medium	
+Soviet gun regiment, 152 mm	artillery	motor	2700	0	380	48	24x 152 mm gun, 24x 152 mm howitzer	0		niehorster,ours	medium	
+Soviet heaviest artillery battalion	artillery	motor	500	0	80	6	305 mm howitzer	0		niehorster,ours	medium	
+Soviet armoured train battalion, light	armoured_train	rail	600	0	10	12	76 mm guns	9	armoured cars on rails	niehorster,ours	low	three light trains
+Soviet armoured train battalion with a heavy train	armoured_train	rail	600	0	10	12	8x 76 mm, 4x 107 mm guns	9	armoured cars on rails	niehorster,ours	low	two light trains and a heavy one
+French heavy artillery regiment, horse-drawn, three battalions	artillery	horse	2000	1700	20	36	24x 105 mm L 13 or L 36, 12x 155 mm	0		nafziger,ours	medium	
+French heavy artillery regiment, horse-drawn, four battalions	artillery	horse	2600	2200	25	48	24x 105 mm L 13, 24x 155 mm L 17	0		nafziger,ours	medium	
+French heavy artillery regiment, motorised	artillery	motor	1900	0	300	36	24x 105 mm L 36, 12x 155 mm GPF	0		nafziger,ours	medium	
+French tank battalion, R 35	armour	tracks	570	0	80	0		45	Renault R 35	ours	medium	
+French tank battalion, H 39	armour	tracks	570	0	80	0		45	Hotchkiss H 39	ours	medium	
+French tank battalion, FT-17	armour	tracks	600	0	80	0		63	Renault FT-17	ours	medium	
+German SS engineer battalion	engineer	motor	650	0	150	0		0		ours	low	
+German SS Totenkopf regiment	infantry	motor	2000	0	250	0		0		ours	low	guards of the concentration camps, armed and used as police behind the front

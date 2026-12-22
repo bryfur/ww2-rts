@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check the orders of battle in data/oob and draw them on the 1939 map.
 
-    tools/dev/run python3 tools/oob/check.py [--vec europe.vec] [--png OUT.png] [--at LON LAT WIDTH_KM] [--nation NAME]
+    tools/dev/run python3 tools/oob/check.py [--vec europe.vec] [--png OUT.png] [--at LON LAT WIDTH_KM] [--nation NAME] [--air] [--day DATE]
 
 Returns 0 when nothing is wrong. "note" lines are for the reader and do not fail the check.
 """
@@ -15,7 +15,8 @@ DATA = ROOT + "/data/oob/"
 PROJ = CRS.from_proj4("+proj=laea +lat_0=52 +lon_0=20 +datum=WGS84 +units=m +no_defs")
 FWD, BACK = Transformer.from_crs(4326, PROJ, always_xy=True), Transformer.from_crs(PROJ, 4326, always_xy=True)
 X0, Y0 = -4096000.0, -3686400.0
-LEVELS = ["army_group", "front", "army", "corps", "division", "brigade"]
+LEVELS = ["army_group", "front", "army", "corps", "division", "brigade", "regiment", "battalion"]
+PARTS = ("regiment", "battalion")    # counted in the division or brigade above them
 CONFIDENCE = ("high", "medium", "low")
 CLOSEST_KM = 1.5                    # two divisions nearer than this are taken for a mistake
 
@@ -29,8 +30,18 @@ ABROAD = {
     ("Germany", "Slovakia"): "marched through Slovakia under the treaty of 23 March 1939",
     ("Germany", "Danzig"): "raised secretly inside the Free City during the summer of 1939",
 }
-# Formations raised later stand on ground taken by then.
-TAKEN = {("Germany", "Poland"), ("Germany", "Danzig")}
+# Formations raised later, and those on the maps of the three days, also stand on ground taken by then or lent to them: from which day.
+TAKEN = {
+    ("Germany", "Poland"): "1939-09-01", ("Germany", "Danzig"): "1939-09-01", ("Germany", "Norway"): "1940-04-09", ("Germany", "Denmark"): "1940-04-09",
+    ("Germany", "France"): "1940-05-20", ("Germany", "Romania"): "1940-10-12", ("Soviet Union", "Poland"): "1939-09-17", ("Soviet Union", "Finland"): "1940-03-13",
+    ("Soviet Union", "Estonia"): "1940-06-17", ("Soviet Union", "Latvia"): "1940-06-17", ("Soviet Union", "Lithuania"): "1940-06-15",
+    ("Soviet Union", "Romania"): "1940-06-28", ("Hungary", "Romania"): "1940-09-05", ("United Kingdom", "France"): "1939-09-10", ("United Kingdom", "Greece"): "1941-03-07",
+    ("Poland", "France"): "1939-10-01", ("Poland", "Syria"): "1940-04-12", ("Poland", "United Kingdom"): "1940-06-25",
+    ("United Kingdom", "Norway"): "1940-04-14", ("France", "Norway"): "1940-04-19", ("Poland", "Norway"): "1940-05-08",
+}
+# The day files units_DATE.tsv: whose divisions must be there in full. Everything else in them is a choice.
+DAYS = {"1939-11-30": ("Finland",), "1940-04-09": ("Norway", "Denmark"), "1940-05-10": ("Germany", "France", "Belgium", "Netherlands")}
+CHANGES = ("rename", "convert", "into", "furlough", "disband")
 # Published totals: nation, what is counted, lowest and highest accepted, where the number comes from.
 TOTALS = [
     ("Germany", "divisions in the east", lambda u, top: u["level"] == "division" and top in ("ger_ag_n", "ger_ag_s"), 54, 62,
@@ -50,6 +61,9 @@ TOTALS = [
 COLUMNS = {
     "division_types": "type nation name men horses trucks tanks guns at_guns battalions speed_km_day motorised armoured source",
     "units": "id parent nation level type name commander lat lon strength_pct available source confidence",
+    "unit_changes": "id date change into name type ready source confidence note",
+    "ships_1940-04-09": "group target ship class commander troops lat lon position fate source confidence",
+    **{"units_" + d: "id parent nation level type name commander lat lon strength_pct available source confidence" for d in DAYS},
     "units_later": "id parent nation level type name commander lat lon strength_pct available source confidence",
     "unit_names": "id native_name place note",
     "moves": "id date lat lon place condition source",
@@ -58,6 +72,10 @@ COLUMNS = {
     "company_layout": "type company_type count role source",
     "company_types": "company_type nation status branch men weapons vehicles source",
     "sources": "key title where used_for",
+    "corps_troops": "id parent nation type name lat lon available source confidence note",
+    "corps_troop_types": "type arm moves men horses lorries guns gun tanks tank source confidence note",
+    "air_units": "id parent nation level role name commander base lat lon aircraft strength serviceable as_of supports source confidence note",
+    "air_moves": "id date lat lon place condition source",
 }
 
 errors, notes = [], []
@@ -201,9 +219,9 @@ def check(m):
         elif p:
             if p["nation"] != r["nation"]:
                 errors.append(f"{w}: parent belongs to {p['nation']}")
-            if p["level"] in ("division", "brigade") or LEVELS.index(p["level"]) > LEVELS.index(r["level"]):
+            if (p["level"] in ("division", "brigade")) != (r["level"] in PARTS) or LEVELS.index(p["level"]) > LEVELS.index(r["level"]):
                 errors.append(f"{w}: a {r['level']} cannot stand under a {p['level']}")
-        if r["level"] in ("division", "brigade"):
+        if r["level"] in ("division", "brigade") + PARTS:
             t = types.get(r["type"])
             used.add(r["type"])
             if not t:
@@ -221,7 +239,7 @@ def check(m):
         ok = {r["nation"]} | SAME_LAND.get(r["nation"], set())
         if m.at(r["x"], r["y"]) not in ok:
             others = here - ok - {"sea"}
-            if (r["nation"], m.at(r["x"], r["y"])) in ABROAD or ("later" in r and (r["nation"], m.at(r["x"], r["y"])) in TAKEN):
+            if (r["nation"], m.at(r["x"], r["y"])) in ABROAD or ("later" in r and r["available"] >= TAKEN.get((r["nation"], m.at(r["x"], r["y"])), "9")):
                 pass
             elif here & ok and m.at(r["x"], r["y"]) == "sea":
                 pass                                    # a port: the cell itself is water
@@ -234,6 +252,8 @@ def check(m):
             r["top"], p = p, by[p]["parent"]
         if p:
             errors.append(f"unit {r['id']}: its parents go round in a circle or end nowhere")
+    for r in table("unit_changes", True):
+        used.add(r["type"])
     for t in sorted(set(types) - used):
         notes.append(f"type {t}: no unit uses it")
     lower = [r for r in units if "later" not in r and r["level"] in ("division", "brigade") and r["x"] is not None]
@@ -359,10 +379,230 @@ def check(m):
     return units
 
 
+ARMS = {"armour", "antitank", "artillery", "armoured_train", "engineer", "infantry", "reconnaissance"}
+MOVES = {"motor", "tracks", "horse", "rail", "static"}
+ROLES = {"command", "staff", "fighter", "heavy fighter", "night fighter", "dive bomber", "ground attack", "light bomber", "bomber", "heavy bomber", "long-range bomber",
+         "torpedo bomber", "reconnaissance", "observation", "maritime reconnaissance", "flying boat", "naval", "mixed", "transport", "weather"}
+# Aircraft on the day: nation, roles left out, lowest and highest accepted, and the figure we compare with, quoted from memory.
+AIR_TOTALS = [
+    ("Germany", {"transport"}, 3500, 4300, "the list itself; most histories give about 4,000 front-line aircraft"),
+    ("Poland", set(), 380, 440, "about 400 with the army and the two brigades in most histories"),
+    ("United Kingdom", set(), 1500, 2100, "about 1,900 first-line aircraft, a part of them overseas"),
+    ("France", set(), 1200, 1900, "about 1,400 front-line aircraft in metropolitan France and North Africa"),
+    ("Soviet Union", set(), 5500, 7500, "no total found for the western districts alone; the range is ours"),
+]
+
+
+def in_own_land(m, r, w):
+    """Position of a row of the files below: inside its nation or on the coast."""
+    lon, lat = number(r, "lon", w, -25, 60), number(r, "lat", w, 33.5, 72)
+    x, y = FWD.transform(lon, lat)
+    ok = {r["nation"]} | SAME_LAND.get(r["nation"], set())
+    if not m.near(x, y, 4) & ok and (r["nation"], m.at(x, y)) not in ABROAD:
+        errors.append(f"{w}: {lon} {lat} lies in {m.at(x, y)}")
+
+
+def check_attached(m, units):
+    """Corps troops and air forces."""
+    keys = {r["key"] for r in table("sources")}
+    by = {r["id"]: r for r in units}
+    types, used = {}, set()
+    for r in table("corps_troop_types", True):
+        w = f"corps troop type {r['type']}"
+        if r["type"] in types:
+            errors.append(f"{w}: twice")
+        types[r["type"]] = r
+        if r["arm"] not in ARMS or r["moves"] not in MOVES or r["confidence"] not in CONFIDENCE:
+            errors.append(f"{w}: arm {r['arm']!r}, moves {r['moves']!r}, confidence {r['confidence']!r}")
+        for k, hi in (("men", 4000), ("horses", 3000), ("lorries", 600), ("guns", 60), ("tanks", 90)):
+            number(r, k, w, 0, hi)
+        if (r["guns"] != "0") != bool(r["gun"]) or (r["tanks"] != "0") != bool(r["tank"]):
+            errors.append(f"{w}: guns or tanks without a name, or a name without a number")
+        sources_known(r, keys, w)
+    seen, sums = set(), {}
+    for r in table("corps_troops", True):
+        w = f"corps troops {r['id']} ({r['name']})"
+        p, t = by.get(r["parent"]), types.get(r["type"])
+        if r["id"] in seen or r["id"] in by:
+            errors.append(f"{w}: twice")
+        seen.add(r["id"])
+        used.add(r["type"])
+        if not p or p["nation"] != r["nation"] or p["level"] in ("division", "brigade"):
+            errors.append(f"{w}: parent {r['parent']!r} is no corps, army or front of {r['nation']}")
+        elif (r["lat"], r["lon"]) != (p["lat"], p["lon"]):
+            notes.append(f"{w}: not at its parent's headquarters")
+        if not t:
+            errors.append(f"{w}: type {r['type']!r} is not in corps_troop_types.tsv")
+        else:
+            n = sums.setdefault(r["nation"], [0, 0, 0, 0])
+            for i, v in enumerate((1, float(t["men"]), float(t["guns"]), float(t["tanks"]))):
+                n[i] += v
+        if r["confidence"] not in CONFIDENCE:
+            errors.append(f"{w}: confidence {r['confidence']!r}")
+        date(r, "available", w)
+        sources_known(r, keys, w)
+        in_own_land(m, r, w)
+    for t in sorted(set(types) - used):
+        errors.append(f"corps troop type {t}: nothing uses it")
+    for n, v in sums.items():
+        print("corps troops of %-13s %4d units %7.0f men %5.0f guns %4.0f tanks" % (n, *v))
+
+    air = table("air_units", True)
+    byair = {}
+    for r in air:
+        w = f"air unit {r['id']} ({r['name']})"
+        if r["id"] in byair or r["id"] in by:
+            errors.append(f"{w}: twice")
+        byair[r["id"]] = r
+    for r in air:
+        w = f"air unit {r['id']} ({r['name']})"
+        p = byair.get(r["parent"])
+        if r["parent"] and (not p or p["level"] != "command" or p["nation"] != r["nation"]) or (not r["parent"] and r["level"] != "command"):
+            errors.append(f"{w}: parent {r['parent']!r}")
+        if r["level"] not in ("command", "unit") or r["role"] not in ROLES or r["confidence"] not in CONFIDENCE:
+            errors.append(f"{w}: level {r['level']!r}, role {r['role']!r}, confidence {r['confidence']!r}")
+        if r["level"] == "unit" and r["role"] != "staff":
+            n = number(r, "strength", w, 3, 90)
+            if r["serviceable"] and number(r, "serviceable", w, 0, 90) > n:
+                errors.append(f"{w}: more aircraft ready than there are")
+            if not r["aircraft"]:
+                notes.append(f"{w}: no aircraft type")
+        if r["supports"] and (r["supports"] not in by or by[r["supports"]]["nation"] != r["nation"]):
+            errors.append(f"{w}: supports {r['supports']!r}")
+        date(r, "as_of", w)
+        sources_known(r, keys, w)
+        in_own_land(m, r, w)
+    for r in table("air_moves", True):
+        w = f"air_moves.tsv, {r['id']} on {r['date']}"
+        if r["id"] not in byair:
+            errors.append(f"{w}: no such unit")
+        date(r, "date", w)
+        if not m.near(*FWD.transform(number(r, "lon", w, -25, 60), number(r, "lat", w, 34, 72))) - {"sea"}:
+            errors.append(f"{w}: in the sea")
+        sources_known(r, keys, w)
+    for nation, out, low, high, why in AIR_TOTALS if air else ():
+        l = [r for r in air if r["nation"] == nation and r["level"] == "unit" and r["role"] not in out and r["strength"]]
+        n = sum(int(r["strength"]) for r in l)
+        print(f"{nation}: {n} aircraft in {len(l)} units (published: {why})")
+        if not low <= n <= high:
+            errors.append(f"{nation}: {n} aircraft, expected {low} to {high}")
+    return air
+
+
 COLOUR = {"Germany": (45, 55, 45), "Poland": (190, 20, 30), "Soviet Union": (150, 0, 0), "France": (20, 50, 160), "United Kingdom": (150, 90, 20)}
 
 
-def draw(m, units, path, at, nation):
+def check_changes(units):
+    """What became of the units: ids, dates and types; no unit may change after it has ended. Returns the day each one ended."""
+    keys, types = {r["key"] for r in table("sources")}, {r["type"]: r for r in table("division_types")}
+    by, over = {r["id"]: r for r in units}, {}
+    for r in sorted(table("unit_changes", True), key=lambda r: r["date"]):
+        w = f"unit_changes.tsv, {r['id']} on {r['date']}"
+        u = by.get(r["id"])
+        if not u:
+            errors.append(f"{w}: no such unit")
+            continue
+        date(r, "date", w)
+        if not "1939-09-01" <= r["date"] <= "1941-06-22":
+            errors.append(f"{w}: outside the time of this file")
+        if r["change"] not in CHANGES:
+            errors.append(f"{w}: change {r['change']!r}")
+        if r["confidence"] not in CONFIDENCE:
+            errors.append(f"{w}: confidence {r['confidence']!r}")
+        sources_known(r, keys, w)
+        if r["id"] in over:
+            errors.append(f"{w}: it ended on {over[r['id']]}")
+        if "later" in u and u["available"] > r["date"]:
+            errors.append(f"{w}: it is only ready on {u['available']}")
+        if (r["change"] == "into") != bool(r["into"]):
+            errors.append(f"{w}: 'into' and the units it becomes go together")
+        for i in r["into"].split():
+            if i not in by:
+                errors.append(f"{w}: no unit {i}")
+            elif by[i].get("available") and by[i]["available"] < r["date"] and "later" in by[i] and r["change"] == "into":
+                notes.append(f"{w}: {i} was ready before, on {by[i]['available']}")
+        if r["change"] == "convert":
+            t = types.get(r["type"])
+            if not t or t["nation"] != u["nation"]:
+                errors.append(f"{w}: type {r['type']!r}")
+        if r["change"] in ("rename", "convert") and not r["name"]:
+            errors.append(f"{w}: no name")
+        if r["ready"] and r["ready"] < r["date"]:
+            errors.append(f"{w}: ready before it changed")
+        if r["change"] in ("into", "disband"):
+            over[r["id"]] = r["date"]
+    return over
+
+
+def check_day(m, day, known, over):
+    """The map of one day: the same ids as units.tsv and units_later.tsv; only staffs and parts of a division may be new."""
+    keys, types = {r["key"] for r in table("sources")}, {r["type"]: r for r in table("division_types")}
+    rows, by = table("units_" + day), {r["id"]: r for r in known}
+    here = {}
+    for r in rows:
+        w = f"{day}, {r['id']} ({r['name']})"
+        r["x"] = None
+        if r["id"] in here:
+            errors.append(f"{w}: twice")
+        here[r["id"]] = r
+        k = by.get(r["id"])
+        if k and (k["nation"], k["level"]) != (r["nation"], r["level"]):
+            errors.append(f"{w}: {k['nation']}, {k['level']} in the other files")
+        if not k and r["level"] == "division":
+            errors.append(f"{w}: a division that units.tsv and units_later.tsv do not know")
+        if over.get(r["id"], "9") <= day:
+            errors.append(f"{w}: it ended on {over[r['id']]}")
+        if r["level"] not in LEVELS or r["confidence"] not in CONFIDENCE:
+            errors.append(f"{w}: level {r['level']!r}, confidence {r['confidence']!r}")
+        sources_known(r, keys, w)
+        if r["level"] in ("division", "brigade") + PARTS:
+            t = types.get(r["type"])
+            if not t or t["nation"] != r["nation"]:
+                errors.append(f"{w}: type {r['type']!r}")
+            number(r, "strength_pct", w, 1, 160)
+            date(r, "available", w)
+        r["x"], r["y"] = FWD.transform(number(r, "lon", w, -25, 60), number(r, "lat", w, 34, 72))
+        land, ok = m.at(r["x"], r["y"]), {r["nation"]} | SAME_LAND.get(r["nation"], set())
+        ok |= {b for (a, b), d in TAKEN.items() if a == r["nation"] and d <= day}
+        if land not in ok and not (land == "sea" and m.near(r["x"], r["y"], 2) & ok):
+            errors.append(f"{w}: lies in {land}")
+    for r in rows:
+        p = here.get(r["parent"])
+        if r["parent"] and not p:
+            errors.append(f"{day}, {r['id']}: parent {r['parent']!r} is not in the file")
+        elif p and (p["nation"] != r["nation"] and p["level"] in ("division", "brigade") or LEVELS.index(p["level"]) > LEVELS.index(r["level"])):
+            errors.append(f"{day}, {r['id']}: cannot stand under {p['id']}")
+    low = [r for r in rows if r["level"] in ("division", "brigade")]
+    for i, a in enumerate(low):
+        for b in low[i + 1:]:
+            if math.hypot(a["x"] - b["x"], a["y"] - b["y"]) < 1000 * CLOSEST_KM:
+                errors.append(f"{day}: {a['id']} and {b['id']} stand on one spot")
+    for r in known:
+        if r["nation"] in DAYS[day] and r["level"] == "division" and r["id"] not in here and r["available"] <= day < over.get(r["id"], "9"):
+            errors.append(f"{day}: {r['id']} ({r['name']}) existed and is not in the file")
+    n = {}
+    for r in rows:
+        if r["level"] == "division":
+            n[r["nation"]] = n.get(r["nation"], 0) + 1
+    print(f"{day}: {len(rows)} rows; divisions: " + ", ".join(f"{k} {v}" for k, v in sorted(n.items(), key=lambda q: -q[1])))
+    return rows
+
+
+def check_ships(m):
+    keys = {r["key"] for r in table("sources")}
+    for r in table("ships_1940-04-09", True):
+        w = f"ships, {r['ship']}"
+        sources_known(r, keys, w)
+        if r["confidence"] not in CONFIDENCE:
+            errors.append(f"{w}: confidence {r['confidence']!r}")
+        if r["position"] not in ("target", "port", "sea"):
+            errors.append(f"{w}: position {r['position']!r}")
+        q = FWD.transform(number(r, "lon", w, -25, 60), number(r, "lat", w, 34, 72))
+        if "sea" not in m.near(*q, reach=6):
+            errors.append(f"{w}: no water within 6 km")
+
+
+def draw(m, units, path, at, nation, air=(), day="1939-09-01"):
     from PIL import Image, ImageDraw, ImageFont
     W, H = 2400, 1600
     if at:
@@ -402,11 +642,20 @@ def draw(m, units, path, at, nation):
                 if px < 1500:
                     d.ellipse((X - s, Y - s, X + s, Y + s), outline=c, width=2)
             else:
-                late = r["available"] > "1939-09-01"
+                late = r["available"] > day
                 d.rectangle((X - s, Y - s * 0.7, X + s, Y + s * 0.7), fill=None if late else c, outline=c, width=2)
             if px < 700 and (level != "corps" or px < 300):
                 name = re.sub(r" (Infantry|Cavalry|Rifle)? ?(Division|Brigade).*", "", r["name"])
                 d.text((X + s + 2, Y - 8), name, fill=c, font=f)
+    for r in air:
+        if r["level"] == "unit" and (not nation or r["nation"] == nation):
+            X, Y = spot(*FWD.transform(float(r["lon"]), float(r["lat"])))
+            c = COLOUR.get(r["nation"], (40, 40, 40))
+            s = 5 if "bomber" in r["role"] else 4
+            d.line((X - s, Y, X + s, Y), fill=c, width=2)
+            d.line((X, Y - s, X, Y + s), fill=c, width=2)
+            if px < 500:
+                d.text((X + s + 2, Y - 7), r["name"][:28], fill=c, font=fs)
     im.save(path)
 
 
@@ -416,16 +665,23 @@ def main():
     a.add_argument("--png")
     a.add_argument("--at", type=float, nargs=3)
     a.add_argument("--nation")
+    a.add_argument("--day", choices=sorted(DAYS), help="draw the map of that day")
+    a.add_argument("--air", action="store_true", help="draw the air units and not the divisions")
     a = a.parse_args()
     m = Map(a.vec)
     units = check(m)
+    air = check_attached(m, units)
+    over = check_changes(units)
+    days = {d: check_day(m, d, units, over) for d in DAYS if os.path.exists(DATA + "units_" + d + ".tsv")}
+    check_ships(m)
     for n in notes:
         print("note:", n)
     for e in errors:
         print("WRONG:", e)
     if a.png:
-        draw(m, [u for u in units if u.get("x") is not None and "later" not in u], a.png, a.at, a.nation)
-    print("%d units, %d wrong" % (len(units), len(errors)))
+        shown = days.get(a.day, []) if a.day else units
+        draw(m, [] if a.air else [u for u in shown if u.get("x") is not None and "later" not in u], a.png, a.at, a.nation, air if a.air else (), a.day or "1939-09-01")
+    print("%d units, %d air units, %d wrong" % (len(units), len(air), len(errors)))
     return 1 if errors else 0
 
 

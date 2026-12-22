@@ -40,17 +40,17 @@ float Campaign::cost(const Unit& u, int from, int d) const {
     if (d & 1) h *= 1.41f;
     const bool wheels = t.motorised;
     switch (Land(g.land[size_t(to)])) {
-        case Land::Wood: h *= wheels ? 1.35f : 1.12f; break;
+        case Land::Wood: h *= wheels ? 1.35f : 1.06f; break;
         case Land::Marsh: h *= wheels ? 2.2f : 1.6f; break;
         case Land::Hills: h *= wheels ? 1.35f : 1.2f; break;
         case Land::Mountain: h *= wheels ? 2.8f : t.kind == Type::Mountain ? 1.35f : 1.9f; break;
         default: break;
     }
-    h *= wheels ? 1 / road : 1 / std::sqrt(road);
+    h *= wheels ? 1 / road : 1 / std::sqrt(std::sqrt(road));           // men and horses mind bad roads less
     if (hostile) h *= wheels ? 1.7f : 1.08f;                                                            // blown culverts, felled trees, caution
     if (hostile && enemies(u.nation, g.home[size_t(to)]) && g.fort[size_t(to)] > 20) h += float(g.fort[size_t(to)]) * 0.4f;      // bunkers have crews of their own
     if (g.great[size_t(from)] >> d & 1) h += hostile ? 9.0f : 1.5f;                     // a bridge to build, or one to queue at
-    else if (g.river[size_t(from)] >> d & 1) h += hostile ? 2.5f : 0.5f;
+    else if (g.river[size_t(from)] >> d & 1) h += hostile ? (wheels ? 2.5f : 1.5f) : 0.5f;
     return h;
 }
 
@@ -150,7 +150,23 @@ void Campaign::move() {
         h *= 1 + float(harried(u.cell, u.nation)) / 100;        // columns scatter when aircraft come over
         if (u.state == State::Withdrawing) h *= 0.8f;
         u.gone += int32_t(1000.0f / std::max(0.2f, h));         // thousandths of the step
-        if (u.gone >= 1000) arrive(u, int(i));
+        if (u.gone >= 1000) {
+            if (u.path.empty() && at(u.next).size() >= 4 && u.mission != Mission::Refuge && !enemies(u.nation, owner[size_t(u.next)])) { u.next = -1, u.gone = 0, u.target = u.cell; continue; }        // others were quicker
+            arrive(u, int(i));
+        }
+    }
+    // Too many on one square: those with nothing to do there make room.
+    if (hour % 6 == 3) for (size_t k = 0; k < used_.size(); ++k) if (piles_[k].size() > 4) {
+        const std::vector<int> here = piles_[k];
+        int stay = 0;
+        for (int i : here) {
+            Unit& u = units[size_t(i)];
+            if (!war(u.nation) || u.state != State::Ready || u.held || u.next >= 0 || !u.path.empty() || u.assault >= 0 || u.train != Rail::None || types[size_t(u.type)].kind == Type::Fortress || ++stay <= 4) continue;
+            int to = -1;
+            size_t least = 3;
+            for (int d = 0; d < 8; ++d) if (int c = g.step(u.cell, d); c >= 0 && cost(u, u.cell, d) >= 0 && friends(u.nation, owner[size_t(c)]) && at(c).size() < least) least = at(c).size(), to = c;
+            if (to >= 0) { u.path = {to}; if (u.target == u.cell) u.target = to; }
+        }
     }
     // Trains clear the line: two an hour on every square.
     if (!at_war_.empty()) for (int c : g.landCells) if (trains[size_t(c)] > 0) trains[size_t(c)] = int16_t(std::max(0, trains[size_t(c)] - 3));

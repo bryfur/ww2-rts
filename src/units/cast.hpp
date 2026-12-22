@@ -4,15 +4,17 @@
 #pragma once
 #include "models.hpp"
 #include "sim/sim.hpp"
+#include <string>
+#include <vector>
 
 namespace units {
 
 enum Form : uint8_t { Line, Rest, Column, kForms };             // deployed towards the enemy, waiting, on the march
-enum class Travel : uint8_t { Foot, Horse, Truck, Cycle, Own, Rail };
+enum class Travel : uint8_t { Foot, Horse, Truck, Cycle, Bicycle, Own, Rail };
 struct Spot { float x, y; };                                    // forward and left
 
 struct Item {
-    enum Role : uint8_t { Rifleman, Leader, Crew, Holder, Weapon, Fighting, Transport, Mount, Team, Prisoner, Guard } role;
+    enum Role : uint8_t { Rifleman, Leader, Crew, Holder, Weapon, Fighting, Transport, Mount, Team, Prisoner, Guard, Crewman } role;      // Crewman: of a vehicle, on foot
     Model model;
     Model marching;                                             // what it looks like in a column
     int8_t group = -1;                                          // weapon group or vehicle kind it counts for
@@ -20,15 +22,36 @@ struct Item {
     int16_t host = -1;                                          // an earlier item it keeps to, in the formations of hosted
     uint8_t hosted = 0;                                         // bit per formation
     bool inside = false;                                        // out of sight in a column
+    bool direct = false;                                        // a weapon that fires at what it sees, and hides at the edge of a wood
+    uint8_t seat = kClips;                                      // how he sits in a column, if he rides; else kClips
     Spot at[kForms] = {};                                       // from the company or the host; in a column x runs along the way
 };
 struct Cast {
     std::vector<Item> items;
     Travel travel = Travel::Foot;
+    Nation nation = German;
     float room = 60;                                            // radius while resting
     float column = 0;                                           // length
 };
 const Cast& castOf(int type, sim::Side side);
+
+// A company type by the names of what it has, so that those of data/oob/company_types.tsv can be cast before the battle
+// knows them.
+struct Kit {
+    struct Part { std::string name; int count, group; };        // group: of the weapons, or kind of the vehicles
+    std::string name;
+    Nation nation = German;
+    sim::Branch branch = sim::Branch::Rifle;
+    int men = 0, march = 75;                                    // metres a minute
+    std::vector<Part> weapons, vehicles;
+};
+Kit kitOf(int type, sim::Side side);
+Cast make(const Kit& kit, uint32_t seed);
+// The model for a name. `own`: false if it is only a stand-in for something we have no model of.
+Model vehicleModel(const std::string& name, Nation nation, bool& own);
+struct Heavy { Model model; int crew; float reach; bool direct; };         // reach: from the wheels to the end of the trail, 0 if it is carried
+bool weaponModel(const std::string& name, Nation nation, Heavy& out, bool& own);     // false: something a man carries
+
 // What a vehicle fires is in the battle's tables, not in how it looks: a gun, a machine gun, or both.
 struct Mouths { bool cannon, mg; int store; };                  // store: whose ammunition the cannon uses
 Mouths mouthsOf(int type, const Item& it);

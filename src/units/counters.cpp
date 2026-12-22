@@ -6,7 +6,7 @@
 namespace units {
 namespace {
 constexpr float kWide = 1.42f;                                  // a counter's width by its height
-const uint32_t kFieldGrey = 0xff4b5548u, kPolishRed = 0xff2d24b8u;      // 0xAABBGGRR
+const uint32_t kFieldGrey = 0xff4b5548u, kPolishRed = 0xff2d24b8u, kSovietRed = 0xff22278cu;      // 0xAABBGGRR
 float ramp(float a, float b, float x) { x = std::clamp((x - a) / (b - a), 0.0f, 1.0f); return x * x * (3 - 2 * x); }
 uint32_t signOf(sim::Branch b) {
     using sim::Branch;
@@ -77,7 +77,7 @@ void Counters::draw(app::View& v, app::Game& g, Field& field, const Moment& m) {
     auto stateOf = [&](int i) -> uint32_t {
         switch (b.companies[size_t(i)].state) { case sim::State::Stalled: return 1; case sim::State::Withdrawing: return 2; case sim::State::Routed: return 3; default: return 0; }
     };
-    auto colour = [](sim::Side s) { return s == sim::Side::Germany ? kFieldGrey : kPolishRed; };
+    auto colour = [&](int i) { const Nation n = field.tracks[size_t(i)].cast->nation; return n == German ? kFieldGrey : n == Polish ? kPolishRed : kSovietRed; };
 
     std::vector<Node> groups;                                   // battalions first, then clusters of them
     for (size_t n = 0; n < b.battalions.size(); ++n) {
@@ -103,7 +103,7 @@ void Counters::draw(app::View& v, app::Game& g, Field& field, const Moment& m) {
             Node o{i, s.x, s.y, 0, 0, alpha * outer, 0, 0, {}, {i}};
             const float size = high * (0.70f + 0.30f * ramp(1300, 5000, dist)) * (sel || hov ? 1.12f : 1.0f);
             const sim::Company& c = b.companies[size_t(i)];
-            o.chit = {0, 0, s.x, s.y, size, 1, colour(c.side), signOf(sim::types[c.type].branch) | 1 << 8 | (s.vague ? 0 : stateOf(i)) << 12 | uint32_t(sel) << 16 | uint32_t(hov) << 17 | uint32_t(s.vague) << 18 | uint32_t(s.moving) << 19, strengthOf(i), s.hx, s.vague ? 0 : alarmOf(i), 0};
+            o.chit = {0, 0, s.x, s.y, size, 1, colour(i), signOf(sim::types[c.type].branch) | 1 << 8 | (s.vague ? 0 : stateOf(i)) << 12 | uint32_t(sel) << 16 | uint32_t(hov) << 17 | uint32_t(s.vague) << 18 | uint32_t(s.moving) << 19, strengthOf(i), s.hx, s.vague ? 0 : alarmOf(i), 0};
             nodes_.push_back(o);
         };
         if (!merged_[n]) { for (int i : here) alone(i); continue; }
@@ -153,7 +153,7 @@ void Counters::draw(app::View& v, app::Game& g, Field& field, const Moment& m) {
         const uint32_t state = unknown ? 0 : states[3] * 2 > known_ ? 3 : (states[2] + states[3]) * 2 > known_ ? 2 : (states[1] + states[2] + states[3]) * 2 > known_ ? 1 : 0;
         const auto count = int(o.chit.pad);
         const uint32_t rank = count >= 5 ? 4 : count >= 2 ? 3 : 2;
-        o.chit = {0, 0, o.fx, o.fy, high * (rank == 2 ? 1.08f : rank == 3 ? 1.16f : 1.3f) * (sel || hov ? 1.08f : 1.0f), 1, colour(b.companies[size_t(o.companies[0])].side),
+        o.chit = {0, 0, o.fx, o.fy, high * (rank == 2 ? 1.08f : rank == 3 ? 1.16f : 1.3f) * (sel || hov ? 1.08f : 1.0f), 1, colour(o.companies[0]),
                   sign | rank << 8 | state << 12 | uint32_t(sel) << 16 | uint32_t(hov) << 17 | uint32_t(unknown) << 18 | uint32_t(moving * 2 > int(o.companies.size())) << 19, full > 0 ? men / full : 0, std::atan2(hy, hx), alarm, 0};
         nodes_.push_back(std::move(o));
     }

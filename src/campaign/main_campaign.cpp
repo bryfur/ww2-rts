@@ -1,5 +1,8 @@
 // Runs the war in Europe from 1 September 1939 by itself and compares it with history.
+//   campaign --mokra                                the battle of Mokra as a sector of the war, and what follows from it
+//   campaign --sectors N [--hours H] [--days D]     N sectors as company battles, against the theatre's own rules
 //   campaign [--runs N] [--seed S] [--days D] [--log] [--units] [--watch NAME] [--map PREFIX] [--save FILE] [--load FILE] [--data DIR] [--oob DIR] [--threads T]
+#include "battlefield.hpp"
 #include "campaign.hpp"
 #include "savefile.hpp"
 #include "map/world.hpp"
@@ -31,6 +34,7 @@ struct Marks {                                                  // what one run 
     int taken22 = 0;                                            // prisoners by the end of 22 September
     int polishDead = 0, polishTaken = 0, polishOut = 0, scattered = 0, germanDead = 0, germanTanks = 0, germanPlanes = 0;
     int saar = 0, alsace = 0, westLost = 0;                     // most German squares France held at a time, French squares Germany did; French and British losses, prisoners too
+    int crowdHour = 0, crowdCell = -1;
     int crowd = 0;                                              // most divisions of one side on a square, after the first day
     Marks() { std::fill(town, town + kTownCount, -1); }
     int fell() const { return town[kTownCount - 2]; }
@@ -84,7 +88,9 @@ void watch(const Campaign& c, const Places& p, Marks& m) {
             saar += h == p.germany && (o == p.france || o == p.britain), alsace += h == p.france && o == p.germany;
             int most[2] = {};
             for (int j : c.at(q)) ++most[c.units[size_t(j)].nation == p.poland];
-            m.crowd = std::max({m.crowd, most[0], most[1]});
+            if (int k = std::max(most[0], most[1]); k > m.crowd) {
+                m.crowd = k, m.crowdHour = c.hour, m.crowdCell = q;
+            }
         }
         m.saar = std::max(m.saar, saar), m.alsace = std::max(m.alsace, alsace);
     }
@@ -164,6 +170,8 @@ int main(int argc, char** argv) {
     int runs = 50, days = 63, threads = 5;
     uint64_t seed = 1;
     bool log = false, list = false;
+    int sectors = 0, hours = 12;
+    bool mokra = false;
     std::string eye;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
@@ -176,6 +184,9 @@ int main(int argc, char** argv) {
         else if (a == "--threads") threads = std::max(1, atoi(value()));
         else if (a == "--log") log = true;
         else if (a == "--units") list = true;
+        else if (a == "--mokra") mokra = true;
+        else if (a == "--sectors") sectors = std::max(1, atoi(value()));
+        else if (a == "--hours") hours = std::max(1, atoi(value()));
         else if (a == "--watch") eye = value(), log = true;
         else if (a == "--map") pictures = value(), log = true;
         else if (a == "--save") save = value(), log = true;
@@ -204,7 +215,9 @@ int main(int argc, char** argv) {
     for (auto& u : start.units) ++count[u.nation];
     printf("%d by %d squares of 8 km read in %.1f s; %zu divisions and brigades from %s:", ground->w, ground->h, groundTime, start.units.size(), files.oob.c_str());
     for (auto n : {places.germany, places.poland, places.soviet, places.france, places.britain}) printf(" %s %d", start.nations[n].name.c_str(), count[n]);
-    printf(", %zu notes\n", notes.size());
+    int planes[kNations] = {};
+    for (auto& w : start.wings) planes[w.nation] += w.planes;
+    printf(", %zu notes\n%zu groups of aircraft: Germany %d, Poland %d, Soviet Union %d, France %d, United Kingdom %d\n", notes.size(), start.wings.size(), planes[places.germany], planes[places.poland], planes[places.soviet], planes[places.france], planes[places.britain]);
 
     auto run = [&](uint64_t s, Marks& m, Campaign* keep, bool draw) {
         Campaign c = start;
@@ -230,6 +243,77 @@ int main(int argc, char** argv) {
     };
     auto day = [](int h) { return h < 0 ? 0 : h / 24 + 1; };    // of September; 31 is 1 October
 
+    // Mokra as a sector of the war: opened at 05:00, fought to the evening beside the theatre, saved and loaded on the way, closed.
+    if (mokra) {
+        Campaign c = start;
+        c.seed = seed;
+        while (c.hour < 5) c.step();
+        sim::Battle b;
+        scenario::Scene scene;
+        if (!scenario::mokra(world, b, scene, {})) return fprintf(stderr, "no railway at Mokra\n"), 1;
+        b.seed = seed;
+        battlefield::Tie tie = battlefield::joinMokra(c, b, scene), again;
+        if (tie.shares.size() != 2) return fprintf(stderr, "the divisions of Mokra are not in the orders of battle\n"), 1;
+        while (b.tick < 19 * 60) {
+            b.step();
+            if (b.tick % 60 == 0 && c.hour < b.tick / 60) c.step();
+        }
+        if (!again.load(tie.save()) || again.save() != tie.save()) return fprintf(stderr, "the tie does not survive saving\n"), 1;
+        auto o = battlefield::settle(c, again, b);
+        c.close(o);
+        for (auto& f : tie.forces) {
+            const Unit& u = c.units[size_t(f.unit)];
+            printf("%-28s men %5d to %5d, tanks %3d to %3d and %d in the workshops, guns %2d to %2d, cohesion %4d, supply %4d, now %s\n", u.name.c_str(), f.men, u.men, f.tanks, u.tanks, u.broken, f.guns, u.guns, u.cohesion, u.supply, c.place(u.cell).c_str());
+        }
+        for (int h = 0; h < 72; ++h) c.step();
+        for (auto& f : tie.forces) { const Unit& u = c.units[size_t(f.unit)]; printf("three days later %-28s men %5d, %s, %s\n", u.name.c_str(), u.men, c.place(u.cell).c_str(), words(c.progress(f.unit).doing)); }
+        return 0;
+    }
+
+    // Opens sectors as company battles in the first days of the war, fights them out, and compares each with what the theatre's own
+    // rules make of the same divisions over the same hours.
+    if (sectors) {
+        battlefield::Layout layout;
+        if (!battlefield::readLayout(files.oob, start, layout, error)) return fprintf(stderr, "%s\n", error.c_str()), 1;
+        Campaign c = start;
+        c.seed = seed;
+        double men[2][2] = {}, held[2] = {};
+        int done = 0;
+        for (int d = 0; done < sectors && c.hour < days * 24; ++d) {
+            while (c.hour < 5 + 24 * d || c.hour % 24 != 6) c.step();
+            auto all = battlefield::clashes(c, places.germany);
+            for (size_t i = 0; i < all.size() && i < 2 && done < sectors; ++i, ++done) {
+                auto& k = all[i];
+                Campaign here = c, theirs = c;
+                t0 = Clock::now();
+                auto f = battlefield::raise(world, layout, here, k, error);
+                if (!f.battle) { printf("%s\n", error.c_str()); continue; }
+                double build = since(t0);
+                size_t companies = f.battle->companies.size();
+                t0 = Clock::now();
+                for (int h = 0; h < hours * 60; ++h) f.battle->step();
+                double fought = since(t0);
+                auto o = battlefield::settle(here, f.tie, *f.battle);
+                for (int h = 0; h < hours; ++h) here.step(), theirs.step();
+                here.close(o);
+                printf("%s, %02d:00, %s: %zu companies, ground %.1f s, %d hours fought in %.1f s\n", dateOf(c.hour / 24).c_str(), c.hour % 24, c.place(k.cell).c_str(), companies, build, hours, fought);
+                for (auto& n : f.notes) printf("    %s\n", n.c_str());
+                bool stood[2] = {};
+                for (auto& q : f.tie.forces) {
+                    const Unit &b = here.units[size_t(q.unit)], &t = theirs.units[size_t(q.unit)];
+                    const bool def = std::find(k.defenders.begin(), k.defenders.end(), q.unit) != k.defenders.end();
+                    printf("  %-34s %6d men %3d tanks  battle: lost %5d men %3d tanks, cohesion %4d%s   theatre: lost %5d men %3d tanks, cohesion %4d%s\n", b.name.c_str(), q.men, q.tanks,
+                        q.men - b.men, q.tanks - b.tanks, b.cohesion, def && b.cell != q.cell ? ", gave way" : "", q.men - t.men, q.tanks - t.tanks, t.cohesion, def && t.cell != q.cell ? ", gave way" : "");
+                    men[def][0] += q.men - b.men, men[def][1] += q.men - t.men;
+                    if (def) stood[0] |= b.cell == q.cell, stood[1] |= t.cell == q.cell;
+                }
+                held[0] += stood[0], held[1] += stood[1];
+            }
+        }
+        printf("%d sectors. Attackers lost %.0f men in the battles and %.0f by the theatre's rules, defenders %.0f and %.0f; the defence stood in %.0f and %.0f\n", done, men[0][0], men[0][1], men[1][0], men[1][1], held[0], held[1]);
+        return 0;
+    }
+
     if (log) {
         Marks m;
         Campaign c;
@@ -247,7 +331,7 @@ int main(int argc, char** argv) {
         printf("%.1f s for %d days. Warsaw reached %d (%s), fell %d, end %d September; Soviet entry %d; %d %% of the Polish army lost west of Vistula and San by the 22nd\n", secs, days, day(m.reached), m.first.c_str(), day(m.fell()), day(m.ended), day(m.soviets), m.west);
         printf("Poland: %d killed and wounded, %d prisoners, %d interned, %d scattered. Germany: %d killed and wounded, %d tanks and %d aircraft lost. France and Britain: %d men; held %d German squares, lost %d\n",
                m.polishDead, m.polishTaken, m.polishOut, m.scattered, m.germanDead, m.germanTanks, m.germanPlanes, m.westLost, m.saar, m.alsace);
-        printf("Bzura %d and Radom %d thousand men of divisions lost in time; most divisions on one square %d; towns taken for good:", m.bzura, m.radom, m.crowd);
+        printf("Bzura %d and Radom %d thousand men of divisions lost in time; most divisions on one square %d (%s, day %d); towns taken for good:", m.bzura, m.radom, m.crowd, c.place(m.crowdCell).c_str(), day(m.crowdHour));
         for (int i = 0; i < kTownCount; ++i) printf(" %s %d (%d)", kTowns[i].name, day(m.town[i]), kTowns[i].day);
         puts("");
         if (!save.empty()) {

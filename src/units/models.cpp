@@ -3,7 +3,7 @@
 
 namespace units {
 namespace {
-constexpr float kPi = 3.14159265f;
+constexpr float kHalfTurn = 3.14159265f;
 Vec3 operator+(Vec3 a, Vec3 b) { return {a.x + b.x, a.y + b.y, a.z + b.z}; }
 Vec3 operator-(Vec3 a, Vec3 b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
 Vec3 operator*(Vec3 a, float k) { return {a.x * k, a.y * k, a.z * k}; }
@@ -18,12 +18,14 @@ const Vec3 fieldGrey{0.38f, 0.40f, 0.34f}, stoneGrey{0.42f, 0.43f, 0.43f}, steel
 const Vec3 khaki{0.48f, 0.42f, 0.27f}, khakiDark{0.40f, 0.35f, 0.23f}, polishHelmet{0.35f, 0.33f, 0.21f}, brownBelt{0.31f, 0.21f, 0.14f};
 const Vec3 skin{0.82f, 0.62f, 0.49f}, wood{0.42f, 0.28f, 0.17f}, gunmetal{0.19f, 0.20f, 0.21f}, canvas{0.52f, 0.50f, 0.40f};
 const Vec3 panzer{0.33f, 0.35f, 0.37f}, panzerBrown{0.35f, 0.29f, 0.25f}, track{0.33f, 0.31f, 0.29f}, rubber{0.17f, 0.17f, 0.17f}, white{0.93f, 0.93f, 0.90f};
+const Vec3 soviet{0.33f, 0.38f, 0.23f}, gymnast{0.44f, 0.42f, 0.27f}, breeches{0.38f, 0.36f, 0.24f}, soviethat{0.31f, 0.34f, 0.22f}, greatcoat{0.45f, 0.40f, 0.33f};
 const Vec3 olive{0.35f, 0.38f, 0.23f}, sand{0.68f, 0.60f, 0.40f}, darkBrown{0.35f, 0.25f, 0.18f}, earth{0.40f, 0.33f, 0.24f};
 
 struct Builder {
     std::vector<Vertex>& v;
     float height = 1.7f;                            // for the darkening towards the ground
     uint32_t part = 0;
+    Vec3 paint = panzer;                            // of the wheels of a tracked vehicle
     float ax = 0, az = 0;                           // the axle of what turns
     Vec3 at{0, 0, 0};                               // added to everything
     void axle(float x, float z) { part = kWheel, ax = x, az = z; }
@@ -59,7 +61,7 @@ struct Builder {
     void tube(Vec3 a, Vec3 b, float ra, float rb, int n, Vec3 col, bool caps = true) {
         Vec3 d = unit(b - a), u = unit(std::fabs(d.z) < 0.9f ? cross(d, {0, 0, 1}) : cross(d, {1, 0, 0})), w = cross(d, u), m = (a + b) * 0.5f;
         for (int i = 0; i < n; ++i) {
-            float s = 2 * kPi * float(i) / float(n), t = 2 * kPi * float(i + 1) / float(n);
+            float s = 2 * kHalfTurn * float(i) / float(n), t = 2 * kHalfTurn * float(i + 1) / float(n);
             Vec3 p = u * std::cos(s) + w * std::sin(s), q = u * std::cos(t) + w * std::sin(t);
             quad(a + p * ra, a + q * ra, b + q * rb, b + p * rb, col, m);
             if (caps) tri(a, a + p * ra, a + q * ra, col, m), tri(b, b + p * rb, b + q * rb, col, m);
@@ -71,7 +73,7 @@ struct Builder {
         float s = y < 0 ? -1.0f : 1.0f;
         tube({x, y, z}, {x, y + s * (w / 2 + 0.02f), z}, r * 0.55f, r * 0.45f, n, hub);
         for (int i = 0; i < 3 && n > 6; ++i) {                                      // holes in the rim show that it turns
-            float a = 2 * kPi * float(i) / 3, o = y + s * (w / 2 + 0.03f);
+            float a = 2 * kHalfTurn * float(i) / 3, o = y + s * (w / 2 + 0.03f);
             auto p = [&](float t, float k) { return Vec3{x + std::cos(t) * r * k, o, z + std::sin(t) * r * k}; };
             quad(p(a - 0.35f, 0.42f), p(a + 0.35f, 0.42f), p(a + 0.5f, 0.2f), p(a - 0.5f, 0.2f), hub * 0.35f, {x, y, z});
         }
@@ -80,7 +82,7 @@ struct Builder {
     void spoked(float x, float y, float r, int n, Vec3 col) {                       // a wooden gun or cart wheel, on the ground
         axle(x, r);
         for (int i = 0; i < n; ++i) {
-            float s = 2 * kPi * float(i) / float(n), t = 2 * kPi * float(i + 1) / float(n);
+            float s = 2 * kHalfTurn * float(i) / float(n), t = 2 * kHalfTurn * float(i + 1) / float(n);
             auto p = [&](float a, float k, float o) { return Vec3{x + std::cos(a) * r * k, y + o, r + std::sin(a) * r * k}; };
             for (float o : {-0.04f, 0.04f}) quad(p(s, 1, o), p(t, 1, o), p(t, 0.84f, o), p(s, 0.84f, o), col, {x, y, r});
             quad(p(s, 1, -0.04f), p(t, 1, -0.04f), p(t, 1, 0.04f), p(s, 1, 0.04f), col, {x, y, r});
@@ -90,7 +92,7 @@ struct Builder {
     }
     void dome(Vec3 c, float r, float h, int n, Vec3 col, float flat = 0.55f) {
         for (int i = 0; i < n; ++i) {
-            float s = 2 * kPi * float(i) / float(n), t = 2 * kPi * float(i + 1) / float(n);
+            float s = 2 * kHalfTurn * float(i) / float(n), t = 2 * kHalfTurn * float(i + 1) / float(n);
             auto p = [&](float a, float k, float z) { return c + Vec3{std::cos(a) * r * k, std::sin(a) * r * k, z}; };
             quad(p(s, 1, 0), p(t, 1, 0), p(t, 0.78f, h * flat), p(s, 0.78f, h * flat), col, c);
             tri(p(s, 0.78f, h * flat), p(t, 0.78f, h * flat), c + Vec3{0, 0, h}, col, c);
@@ -115,28 +117,52 @@ struct Builder {
 
     // ---- Men -----------------------------------------------------------------------------------------------------
     // Parts: 0 body, 1 head, 2-3 left arm, 4-5 right arm, 6-7 left leg, 8-9 right leg, 10 weapon.
-    void soldier(bool german, int weapon, bool near) {
-        const Vec3 coat = german ? fieldGrey : khaki, legs = german ? stoneGrey : khakiDark, hat = german ? steelHelmet : polishHelmet;
-        const Vec3 boots = german ? leather : brownBelt, strap = german ? leather : brownBelt;
+    // What men wore in September 1939, from memory of photographs: German field grey; Polish khaki with the wz. 31 helmet,
+    // puttees and a pack; Polish cavalry with the crested French helmet, high boots and a sabre; Soviet summer dress with the
+    // wide SSh-36 helmet and a rolled greatcoat; Soviet cavalry in the pointed cloth cap, with boots and sabre.
+    enum Hat { Stahlhelm, Wz31, Adrian, Ssh36, Budenovka };
+    struct Dress { Vec3 coat, legs, shins, boots, strap, hat; Hat kind; bool pack, roll, sabre; };
+    static const Dress& dress(int k) {
+        static const Dress all[] = {
+            {fieldGrey, stoneGrey, leather, leather, leather, steelHelmet, Stahlhelm, true, false, false},
+            {khaki, khakiDark, khakiDark * 1.12f, brownBelt, brownBelt, polishHelmet, Wz31, true, false, false},
+            {khaki, khakiDark, brownBelt, brownBelt, brownBelt, polishHelmet * 1.05f, Adrian, false, false, true},
+            {gymnast, breeches, breeches * 0.85f, leather, brownBelt, soviethat, Ssh36, false, true, false},
+            {gymnast * 1.05f, breeches, leather, leather, brownBelt, greatcoat, Budenovka, false, false, true}};
+        return all[k];
+    }
+    void soldier(int which, int weapon, bool near) {
+        const Dress& d = dress(which);
+        const bool german = which == 0;
+        const Vec3 coat = d.coat, legs = d.legs, hat = d.hat, boots = d.boots, strap = d.strap;
         height = 1.5f;
         part = 0;
         block(-0.13f, 0.13f, -0.20f, 0.20f, 0.80f, -0.11f, 0.12f, -0.15f, 0.15f, 1.02f, coat, true);       // skirt of the tunic
         block(-0.11f, 0.12f, -0.15f, 0.15f, 1.02f, -0.13f, 0.13f, -0.22f, 0.22f, 1.44f, coat);
         if (near) {
             block(-0.13f, 0.14f, -0.17f, 0.17f, 1.00f, -0.13f, 0.14f, -0.17f, 0.17f, 1.05f, strap);
-            box(-0.27f, -0.12f, -0.13f, 0.13f, 1.08f, 1.38f, german ? Vec3{0.40f, 0.31f, 0.22f} : Vec3{0.50f, 0.42f, 0.27f});     // pack
-            box(-0.20f, -0.05f, -0.26f, -0.12f, 0.84f, 1.00f, german ? canvas : khakiDark);                 // bread bag
+            if (d.pack) box(-0.27f, -0.12f, -0.13f, 0.13f, 1.08f, 1.38f, german ? Vec3{0.40f, 0.31f, 0.22f} : Vec3{0.50f, 0.42f, 0.27f});
+            box(-0.20f, -0.05f, -0.26f, -0.12f, 0.84f, 1.00f, german ? canvas : legs);                      // bread bag
             for (float s : {-1.0f, 1.0f}) box(0.10f, 0.17f, s * 0.11f - 0.045f, s * 0.11f + 0.045f, 0.98f, 1.07f, strap);      // pouches
+            if (d.roll) tube({0.13f, 0.20f, 1.42f}, {0.10f, -0.20f, 1.02f}, 0.055f, 0.055f, 5, greatcoat), tube({-0.14f, 0.20f, 1.42f}, {-0.14f, -0.20f, 1.02f}, 0.055f, 0.055f, 5, greatcoat);
+            if (d.sabre) tube({0.10f, 0.20f, 1.00f}, {-0.42f, 0.27f, 0.42f}, 0.022f, 0.018f, 4, leather);
+            if (which == 2) quad({0.14f, 0.18f, 1.40f}, {0.14f, 0.12f, 1.43f}, {0.15f, -0.16f, 1.06f}, {0.15f, -0.18f, 1.10f}, strap, {0, 0, 1.2f});        // bandolier
         }
         part = 1;
         if (near) {
             block(-0.05f, 0.06f, -0.05f, 0.05f, 1.42f, -0.05f, 0.06f, -0.05f, 0.05f, 1.52f, skin);
             block(-0.08f, 0.09f, -0.07f, 0.07f, 1.50f, -0.10f, 0.11f, -0.085f, 0.085f, 1.67f, skin, true);
-            if (german) {
+            if (d.kind == Stahlhelm) {
                 block(-0.17f, 0.17f, -0.145f, 0.145f, 1.60f, -0.13f, 0.12f, -0.115f, 0.115f, 1.68f, hat, true);    // the brim comes down over the ears
                 dome({0, 0, 1.67f}, 0.135f, 0.115f, 7, hat);
-            } else dome({0, 0, 1.62f}, 0.145f, 0.17f, 7, hat, 0.6f);
-        } else block(-0.12f, 0.12f, -0.10f, 0.10f, 1.45f, -0.09f, 0.09f, -0.08f, 0.08f, 1.76f, hat);
+            } else if (d.kind == Wz31) dome({0, 0, 1.62f}, 0.145f, 0.17f, 7, hat, 0.6f);
+            else if (d.kind == Budenovka) tube({0, 0, 1.60f}, {0, 0, 1.70f}, 0.125f, 0.115f, 7, hat), tube({0, 0, 1.70f}, {-0.01f, 0, 1.90f}, 0.115f, 0.02f, 7, hat), box(0.09f, 0.17f, -0.06f, 0.06f, 1.62f, 1.64f, hat);
+            else {
+                const float brim = d.kind == Ssh36 ? 0.205f : 0.175f;
+                tube({0.01f, 0, 1.605f}, {0, 0, 1.655f}, brim, 0.14f, 8, hat), dome({0, 0, 1.65f}, 0.138f, 0.14f, 7, hat, 0.6f);
+                box(-0.10f, 0.09f, -0.014f, 0.014f, 1.76f, 1.825f, hat * 0.9f);                      // crest
+            }
+        } else block(-0.12f, 0.12f, -0.10f, 0.10f, 1.45f, -0.09f, 0.09f, -0.08f, 0.08f, d.kind == Budenovka ? 1.86f : 1.76f, hat);
         for (int s : {0, 1}) {
             const float y = s ? -1.0f : 1.0f;
             part = uint32_t(2 + s * 2);
@@ -147,7 +173,7 @@ struct Builder {
             part = uint32_t(6 + s * 2);
             block(-0.075f, 0.075f, y * 0.10f - 0.065f, y * 0.10f + 0.065f, 0.46f, -0.09f, 0.10f, y * 0.10f - 0.085f, y * 0.10f + 0.085f, 0.92f, legs);
             part++;
-            block(-0.055f, 0.055f, y * 0.10f - 0.05f, y * 0.10f + 0.05f, 0.05f, -0.07f, 0.075f, y * 0.10f - 0.065f, y * 0.10f + 0.065f, 0.47f, near ? boots : mix(boots, legs, 0.4f));
+            block(-0.055f, 0.055f, y * 0.10f - 0.05f, y * 0.10f + 0.05f, 0.05f, -0.07f, 0.075f, y * 0.10f - 0.065f, y * 0.10f + 0.065f, 0.47f, near ? d.shins : mix(d.shins, legs, 0.4f));
             if (near) block(-0.06f, 0.20f, y * 0.10f - 0.05f, y * 0.10f + 0.05f, 0.0f, -0.06f, 0.08f, y * 0.10f - 0.045f, y * 0.10f + 0.045f, 0.10f, boots);
         }
         part = 10;                                                                  // grip at the origin, muzzle along x
@@ -215,14 +241,55 @@ struct Builder {
             for (int i = 0; i < wheels; ++i) {
                 float x = x0 + 0.62f + (x1 - x0 - 1.45f) * float(i) / float(wheels - 1);
                 axle(x, r + 0.04f);
-                tube({x, s * (outer - 0.01f), r + 0.04f}, {x, s * (outer + 0.05f), r + 0.04f}, r, r * 0.92f, 8, rubber), tube({x, s * outer, r + 0.04f}, {x, s * (outer + 0.07f), r + 0.04f}, r * 0.6f, r * 0.4f, 6, panzer);
+                tube({x, s * (outer - 0.01f), r + 0.04f}, {x, s * (outer + 0.05f), r + 0.04f}, r, r * 0.92f, 8, rubber), tube({x, s * outer, r + 0.04f}, {x, s * (outer + 0.07f), r + 0.04f}, r * 0.6f, r * 0.4f, 6, paint);
             }
             float zf = h * low + 0.02f, zr = h * 0.55f;
             axle(x1 - 0.28f, zf);
-            tube({x1 - 0.28f, s * outer, zf}, {x1 - 0.28f, s * (outer + 0.05f), zf}, 0.24f, 0.18f, 8, panzer);
+            tube({x1 - 0.28f, s * outer, zf}, {x1 - 0.28f, s * (outer + 0.05f), zf}, 0.24f, 0.18f, 8, paint);
             axle(x0 + 0.30f, zr);
-            tube({x0 + 0.30f, s * outer, zr}, {x0 + 0.30f, s * (outer + 0.05f), zr}, 0.22f, 0.16f, 8, panzer);
+            tube({x0 + 0.30f, s * outer, zr}, {x0 + 0.30f, s * (outer + 0.05f), zr}, 0.22f, 0.16f, 8, paint);
             part = 0;
+        }
+    }
+    // A tank from its measures: length, width, track width, track height, wheels and their radius, then the upper hull.
+    struct Tank { float l, w, belt, top; int wheels; float r; Vec3 c; float x0, x1, deck, lean, back; };
+    void tank(const Tank& t, bool near) {
+        const float h = t.l / 2, o = t.w / 2, i = o - t.belt;
+        height = t.deck;
+        paint = t.c;
+        tracks(-h, h, i, o, t.top, 0.62f, near, t.wheels, t.r);
+        prism({{-h + 0.05f, t.top * 0.5f}, {-h + 0.4f, 0.36f}, {h - 0.6f, 0.36f}, {h + 0.02f, t.top * 0.66f}, {t.x1 + 0.15f, t.top * 1.04f}, {-h - 0.02f, t.top * 1.04f}}, -i, i, t.c);
+        for (float s : {-1.0f, 1.0f}) box(-h, h - 0.35f, s > 0 ? i : -o - 0.02f, s > 0 ? o + 0.02f : -i, t.top + 0.02f, t.top + 0.05f, t.c);
+        block(t.x0, t.x1, -o + 0.08f, o - 0.08f, t.top + 0.05f, t.x0 + 0.04f, t.x1 - 0.22f, -o + 0.08f + t.lean, o - 0.08f - t.lean, t.deck, t.c);
+        block(-h + 0.08f, t.x0, -i - 0.05f, i + 0.05f, t.top + 0.02f, -h + 0.25f, t.x0, -i + 0.05f, i - 0.05f, t.back, t.c * 0.95f);
+        if (near) {
+            box(t.x1 - 0.12f, t.x1 - 0.03f, 0.18f, 0.55f, t.deck - 0.28f, t.deck - 0.14f, gunmetal);
+            for (float s : {-1.0f, 1.0f}) tube({-h + 0.3f, s * (o - 0.14f), t.top + 0.15f}, {-h + 1.1f, s * (o - 0.14f), t.top + 0.15f}, 0.08f, 0.08f, 6, {0.36f, 0.27f, 0.22f});
+            box(0.1f, 0.8f, o - 0.18f, o - 0.02f, t.top + 0.05f, t.top + 0.15f, wood);
+        }
+        paint = panzer;
+    }
+    struct Turret { float front, back, w, h, lean; float gun, cal; float mg; Vec3 c; bool round; float cupola; };      // mg: its place to the left of the gun, 0 for none
+    void turret(const Turret& t, bool near) {
+        height = t.h * 0.8f;
+        if (t.round) tube({0, 0, 0}, {0, 0, t.h}, t.w, t.w * (1 - t.lean), near ? 10 : 7, t.c);
+        else block(-t.back, t.front, -t.w, t.w, 0, -t.back * (1 - t.lean * 0.6f), t.front * (1 - t.lean), -t.w * (1 - t.lean), t.w * (1 - t.lean), t.h, t.c);
+        if (t.round && t.back > t.w) block(-t.back, 0, -t.w * 0.6f, t.w * 0.6f, t.h * 0.15f, -t.back, 0, -t.w * 0.6f, t.w * 0.6f, t.h * 0.9f, t.c, true);      // a box behind, for the wireless
+        const float z = t.h * 0.5f, f = t.round ? t.w * 0.9f : t.front * 0.9f;
+        tube({f - 0.1f, 0, z}, {t.gun, 0, z}, t.cal, t.cal * 0.8f, near ? 6 : 4, gunmetal);
+        if (near) box(f - 0.05f, f + 0.16f, -t.w * 0.4f, t.w * 0.4f, z - t.h * 0.25f, z + t.h * 0.25f, t.c * 0.8f), box(-t.back * 0.4f, 0.1f, -t.w * 0.45f, t.w * 0.45f, t.h, t.h + 0.05f, t.c * 0.92f);
+        if (t.mg != 0) tube({f, t.mg, z}, {f + 0.42f, t.mg, z}, 0.025f, 0.02f, 4, gunmetal);
+        if (t.cupola > 0) tube({-t.back * 0.45f, 0, t.h}, {-t.back * 0.45f, 0, t.h + t.cupola}, 0.30f, 0.27f, 8, t.c);
+    }
+    void turretCross(float x, float y, float z, float lean) { for (float s : {-1.0f, 1.0f}) cross_(x, s * y, z, 0.32f, true, lean); }
+    void sidePatches(float x0, float x1, float z0, float z1, float y) { patch(x0, x0 + (x1 - x0) * 0.4f, z0, z1, y, sand), patch(x0 + (x1 - x0) * 0.5f, x1, z0, z1, y, darkBrown); }
+    void ba10(bool near) {                                      // BA-10: 4.66 by 2.07 by 2.21, on six wheels
+        height = 1.6f;
+        block(0.55f, 2.3f, -0.55f, 0.55f, 0.55f, 0.55f, 2.2f, -0.42f, 0.42f, 1.15f, soviet, true);
+        block(-2.3f, 0.65f, -0.90f, 0.90f, 0.62f, -2.2f, 0.35f, -0.78f, 0.78f, 1.55f, soviet, true);
+        for (float s : {-1.0f, 1.0f}) {
+            for (float x : {1.6f, -0.95f, -1.85f}) wheel(x, s * 0.82f, 0.42f, 0.42f, x > 0 ? 0.2f : 0.34f, near ? 9 : 6, rubber, soviet);
+            if (near) box(1.1f, 2.15f, s * 0.82f - 0.14f, s * 0.82f + 0.14f, 0.88f, 0.94f, soviet), box(-2.35f, -0.45f, s * 0.86f - 0.16f, s * 0.86f + 0.16f, 0.90f, 0.96f, soviet);
         }
     }
     void panzer1(bool near, bool command) {                     // Ausf. B, 4.42 by 2.06 by 1.72
@@ -304,7 +371,7 @@ struct Builder {
         tube({0, 0, 0.08f}, {0, 0, 0.30f}, 0.45f, 0.40f, 8, gunmetal);
         tube({0.3f, -0.10f, 0.32f}, {1.35f, -0.10f, 0.34f}, 0.03f, 0.022f, 5, gunmetal), tube({0.3f, 0.12f, 0.32f}, {0.9f, 0.12f, 0.33f}, 0.022f, 0.022f, 4, gunmetal);
     }
-    void tks(bool near) {                                       // 2.56 by 1.76 by 1.33
+    void tks(bool near, bool early) {                                       // 2.56 by 1.76 by 1.33
         height = 1.1f;
         tracks(-1.25f, 1.25f, 0.58f, 0.80f, 0.66f, 0.55f, near, 4, 0.17f);
         prism({{-1.2f, 0.35f}, {-0.9f, 0.25f}, {0.9f, 0.25f}, {1.28f, 0.45f}, {1.0f, 0.72f}, {-1.2f, 0.72f}}, -0.58f, 0.58f, olive);
@@ -313,7 +380,9 @@ struct Builder {
         patch(-0.9f, -0.1f, 0.78f, 1.25f, 0.71f, sand), patch(0.0f, 0.55f, 0.80f, 1.2f, 0.71f, darkBrown);
         quad({-0.8f, -0.5f, 1.305f}, {-0.1f, -0.6f, 1.305f}, {0.1f, 0.1f, 1.305f}, {-0.6f, 0.3f, 1.305f}, sand, {0, 0, 1});
         tube({0.62f, -0.28f, 1.02f}, {1.22f, -0.28f, 1.02f}, 0.035f, 0.03f, 5, gunmetal);
-        if (near) tube({0.64f, -0.28f, 1.02f}, {0.80f, -0.28f, 1.02f}, 0.14f, 0.10f, 6, olive), box(0.70f, 0.80f, 0.12f, 0.45f, 1.02f, 1.14f, gunmetal);
+        if (early) block(0.78f, 1.02f, -0.45f, -0.10f, 0.72f, 0.62f, 0.72f, -0.42f, -0.14f, 1.22f, olive);          // the TK-3 has a box round its gun, the TKS a ball
+        else if (near) tube({0.64f, -0.28f, 1.02f}, {0.80f, -0.28f, 1.02f}, 0.14f, 0.10f, 6, olive);
+        if (near) box(0.70f, 0.80f, 0.12f, 0.45f, 1.02f, 1.14f, gunmetal);
     }
     void wz34(bool near) {                                      // 3.62 by 1.91 by 2.21, on a Citroen chassis
         height = 1.6f;
@@ -331,20 +400,66 @@ struct Builder {
         tube({0.45f, 0, 0.28f}, {1.25f, 0, 0.28f}, 0.045f, 0.035f, 5, gunmetal);
         if (near) patch(-0.4f, 0.2f, 0.1f, 0.5f, 0.57f, sand);
     }
-    void truck(bool near) {                                     // a three-ton Opel, about 6 by 2.3 by 2.2
+    void truck(bool near, Vec3 panzer, Vec3 cloth, bool open = false) {       // a three-ton Opel, about 6 by 2.3 by 2.2; others are much alike
         height = 1.7f;
-        const Vec3 cloth{0.44f, 0.45f, 0.38f};
         box(-2.9f, 2.7f, -0.45f, 0.45f, 0.58f, 0.76f, gunmetal, true);
         block(1.45f, 2.85f, -0.50f, 0.50f, 0.76f, 1.45f, 2.75f, -0.38f, 0.38f, 1.42f, panzer);
         block(0.35f, 1.55f, -0.88f, 0.88f, 0.76f, 0.45f, 1.30f, -0.80f, 0.80f, 2.12f, panzer);
         box(-2.95f, 0.30f, -1.12f, 1.12f, 0.95f, 1.45f, panzer, true);
-        prism({{-2.9f, 1.45f}, {0.25f, 1.45f}, {0.25f, 2.35f}, {-2.9f, 2.35f}}, -1.05f, 1.05f, cloth);
-        block(-2.9f, 0.25f, -1.05f, 1.05f, 2.35f, -2.9f, 0.25f, -0.6f, 0.6f, 2.62f, cloth);
+        if (open) for (float z : {1.46f}) box(-2.8f, 0.2f, -0.95f, 0.95f, z, z + 0.12f, cloth);
+        else {
+            prism({{-2.9f, 1.45f}, {0.25f, 1.45f}, {0.25f, 2.35f}, {-2.9f, 2.35f}}, -1.05f, 1.05f, cloth);
+            block(-2.9f, 0.25f, -1.05f, 1.05f, 2.35f, -2.9f, 0.25f, -0.6f, 0.6f, 2.62f, cloth);
+        }
         for (float s : {-1.0f, 1.0f}) {
             wheel(1.95f, s * 0.78f, 0.45f, 0.45f, 0.22f, near ? 9 : 6, rubber, panzer), wheel(-1.75f, s * 0.86f, 0.45f, 0.45f, 0.40f, near ? 9 : 6, rubber, panzer);
             if (near) block(1.40f, 2.60f, std::min(s * 0.5f, s * 0.95f), std::max(s * 0.5f, s * 0.95f), 0.86f, 1.65f, 2.35f, std::min(s * 0.5f, s * 0.95f), std::max(s * 0.5f, s * 0.95f), 1.0f, panzer);
         }
         if (near) quad({1.50f, -0.7f, 1.55f}, {1.50f, 0.7f, 1.55f}, {1.34f, 0.7f, 2.0f}, {1.34f, -0.7f, 2.0f}, {0.25f, 0.30f, 0.33f}, {0.9f, 0, 1.5f});
+    }
+    void halfTrack(bool near) {                                 // a tractor for guns, Sd.Kfz. 11: 5.5 by 2 by 2.2
+        height = 1.6f;
+        paint = panzer;
+        for (float s : {-1.0f, 1.0f}) {
+            wheel(1.95f, s * 0.80f, 0.42f, 0.42f, 0.2f, near ? 9 : 6, rubber, panzer);
+            const std::pair<float, float> rim[6] = {{-2.55f, 0.35f}, {-2.1f, 0}, {0.15f, 0}, {0.75f, 0.42f}, {0.6f, 0.78f}, {-2.35f, 0.72f}};
+            prism({rim[0], rim[1], rim[2], rim[3], rim[4], rim[5]}, s * 0.88f - 0.16f, s * 0.88f + 0.16f, track * 0.85f);
+            for (int i = 0; near && i < 6; ++i) axle(-2.05f + float(i) * 0.42f, 0.34f), tube({-2.05f + float(i) * 0.42f, s * 1.02f, 0.34f}, {-2.05f + float(i) * 0.42f, s * 1.08f, 0.34f}, 0.32f, 0.29f, 9, i % 2 ? rubber : panzer);
+            part = 0;
+            if (near) block(1.4f, 2.55f, std::min(s * 0.55f, s * 0.95f), std::max(s * 0.55f, s * 0.95f), 0.88f, 1.6f, 2.35f, std::min(s * 0.55f, s * 0.95f), std::max(s * 0.55f, s * 0.95f), 1.0f, panzer);
+        }
+        block(1.1f, 2.6f, -0.52f, 0.52f, 0.7f, 1.1f, 2.45f, -0.38f, 0.38f, 1.42f, panzer, true);
+        box(-2.6f, 1.15f, -0.95f, 0.95f, 0.78f, 1.38f, panzer, true);
+        for (float x : {0.55f, -0.45f, -1.45f}) box(x - 0.18f, x + 0.2f, -0.85f, 0.85f, 1.38f, 1.52f, wood), box(x - 0.24f, x - 0.18f, -0.85f, 0.85f, 1.38f, 1.85f, panzerBrown);
+    }
+    void wagon(bool near) {                                     // the army's horse cart, drawn by two
+        height = 1.2f;
+        const Vec3 board{0.40f, 0.36f, 0.26f};
+        block(-1.7f, 1.4f, -0.55f, 0.55f, 0.65f, -1.8f, 1.5f, -0.72f, 0.72f, 1.10f, board, true);
+        prism({{-1.7f, 1.1f}, {0.9f, 1.1f}, {0.7f, 1.65f}, {-1.5f, 1.65f}}, -0.62f, 0.62f, canvas);
+        for (float s : {-1.0f, 1.0f}) spoked(-1.1f, s * 0.82f, 0.55f, near ? 10 : 6, wood), spoked(1.05f, s * 0.82f, 0.45f, near ? 10 : 6, wood);
+        tube({1.4f, 0, 0.6f}, {4.0f, 0, 0.8f}, 0.04f, 0.03f, 4, wood);
+    }
+    void kitchen(bool near) {                                   // the field kitchen, on a limber
+        height = 1.2f;
+        for (float s : {-1.0f, 1.0f}) spoked(-0.95f, s * 0.78f, 0.58f, near ? 10 : 6, wood), spoked(1.05f, s * 0.78f, 0.52f, near ? 10 : 6, wood);
+        tube({-1.0f, 0, 0.75f}, {-1.0f, 0, 1.45f}, 0.55f, 0.58f, near ? 9 : 6, gunmetal), tube({-1.0f, 0, 1.45f}, {-1.0f, 0, 1.52f}, 0.60f, 0.45f, near ? 9 : 6, panzerBrown);
+        tube({-0.35f, 0, 1.0f}, {-0.35f, 0, 2.35f}, 0.09f, 0.08f, 6, gunmetal);
+        box(0.5f, 1.6f, -0.5f, 0.5f, 0.72f, 1.25f, {0.40f, 0.36f, 0.26f}, true), tube({-1.0f, 0, 0.6f}, {4.0f, 0, 0.8f}, 0.05f, 0.035f, 4, wood);
+    }
+    void bicycle(bool near) {
+        height = 0.8f;
+        for (float x : {-0.55f, 0.55f}) {
+            axle(x, 0.34f);
+            const int n = near ? 12 : 6;
+            for (int i = 0; i < n; ++i) {
+                const float a = 2 * kHalfTurn * float(i) / float(n), b = 2 * kHalfTurn * float(i + 1) / float(n);
+                quad({x + std::cos(a) * 0.34f, 0, 0.34f + std::sin(a) * 0.34f}, {x + std::cos(b) * 0.34f, 0, 0.34f + std::sin(b) * 0.34f}, {x + std::cos(b) * 0.29f, 0, 0.34f + std::sin(b) * 0.29f}, {x + std::cos(a) * 0.29f, 0, 0.34f + std::sin(a) * 0.29f}, rubber, {x, 9, 0.34f});
+            }
+            part = 0;
+        }
+        for (auto [a, b] : {std::pair{Vec3{-0.55f, 0, 0.34f}, Vec3{-0.15f, 0, 0.85f}}, {Vec3{0.05f, 0, 0.32f}, Vec3{-0.15f, 0, 0.85f}}, {Vec3{0.05f, 0, 0.32f}, Vec3{0.42f, 0, 0.82f}}, {Vec3{-0.15f, 0, 0.80f}, Vec3{0.42f, 0, 0.82f}}, {Vec3{0.55f, 0, 0.34f}, Vec3{0.40f, 0, 0.98f}}}) tube(a, b, 0.02f, 0.02f, 4, gunmetal, false);
+        tube({0.36f, -0.26f, 1.0f}, {0.36f, 0.26f, 1.0f}, 0.015f, 0.015f, 4, gunmetal), box(-0.28f, -0.04f, -0.07f, 0.07f, 0.87f, 0.92f, leather);
     }
     void cart(bool near) {                                      // taczanka: a light cart with a machine gun
         height = 1.1f;
@@ -372,15 +487,14 @@ struct Builder {
 
     // ---- Guns ----------------------------------------------------------------------------------------------------
     // The muzzle points along x; a towed gun has its trail closed and is drawn turned round.
-    void atGun(bool near, bool towed, bool german) {
+    void atGun(bool near, bool towed, bool german, Vec3 c, float barrel = 1.35f) {
         height = 0.9f;
-        const Vec3 c = german ? panzer : olive;
         for (float s : {-1.0f, 1.0f}) {
             wheel(0, s * 0.72f, 0.36f, 0.36f, 0.14f, near ? 9 : 6, rubber, c);
             tube({0.05f, s * 0.12f, 0.42f}, towed ? Vec3{-2.1f, s * 0.05f, 0.35f} : Vec3{-1.85f, s * 1.0f, 0.06f}, 0.05f, 0.04f, 4, c);
         }
         for (float s : {-1.0f, 1.0f}) quad({0.22f, s * 0.05f, 0.28f}, {0.16f, s * 0.80f, 0.28f}, {-0.02f, s * 0.72f, german ? 1.02f : 1.10f}, {0.08f, s * 0.05f, german ? 1.08f : 1.10f}, c, {-1, 0, 0.6f});
-        tube({-0.55f, 0, 0.68f}, {1.35f, 0, 0.72f}, 0.045f, 0.035f, near ? 6 : 4, gunmetal), box(-0.75f, -0.25f, -0.08f, 0.08f, 0.56f, 0.76f, gunmetal, true);
+        tube({-0.55f, 0, 0.68f}, {barrel, 0, 0.72f}, 0.045f, 0.035f, near ? 6 : 4, gunmetal), box(-0.75f, -0.25f, -0.08f, 0.08f, 0.56f, 0.76f, gunmetal, true);
     }
     void fieldGun(bool near, bool towed, bool heavy) {
         height = 1.3f;
@@ -398,6 +512,51 @@ struct Builder {
         tube(b, m, heavy ? 0.12f : 0.085f, heavy ? 0.085f : 0.06f, near ? 7 : 5, c), tube(b + Vec3{0.1f, 0, -0.17f}, mix(b, m, 0.72f) + Vec3{0, 0, -0.17f}, 0.08f, 0.07f, 5, gunmetal);
         box(-0.95f, -0.55f, -0.15f, 0.15f, h - 0.42f, h + 0.02f, gunmetal, true);
     }
+    // Any other gun: wheels, trail, barrel (how far the muzzle is in front of the wheels, its radius, its slope), shield.
+    struct Piece { float r, track; bool spokes, split; float trail, barrel, cal, z, slope, shieldW, shieldH; Vec3 c; };
+    void piece(const Piece& g, bool near, bool towed) {
+        height = 1.3f;
+        for (float s : {-1.0f, 1.0f}) {
+            if (g.spokes) spoked(0, s * g.track, g.r, near ? 12 : 7, g.c * 0.9f);
+            else wheel(0, s * g.track, g.r, g.r, 0.15f, near ? 12 : 7, rubber, g.c);
+            if (g.split) tube({0, s * 0.16f, g.r + 0.05f}, towed ? Vec3{-g.trail, s * 0.07f, 0.5f} : Vec3{-g.trail * 0.93f, s * g.trail * 0.42f, 0.08f}, 0.095f, 0.07f, 4, g.c);
+            if (g.shieldW > 0) quad({0.32f, s * 0.12f, g.z - 0.5f}, {0.28f, s * g.shieldW, g.z - 0.5f}, {0.10f, s * g.shieldW, g.z - 0.5f + g.shieldH}, {0.15f, s * 0.12f, g.z - 0.45f + g.shieldH}, g.c, {-1, 0, g.z});
+        }
+        if (!g.split) block(-g.trail, -0.05f, -0.17f, 0.17f, towed ? 0.42f : 0.0f, -g.trail, 0.0f, -0.12f, 0.12f, towed ? 0.60f : g.r + 0.05f, g.c, true);
+        tube({0, -g.track, g.r}, {0, g.track, g.r}, 0.06f, 0.06f, 5, g.c);
+        const float slope = towed ? 0 : g.slope, rear = -0.55f - g.cal * 3;
+        const Vec3 b{rear, 0, g.z + rear * slope}, m{g.barrel, 0, g.z + g.barrel * slope};
+        tube(b, m, g.cal * 1.35f, g.cal, near ? 7 : 5, g.c), tube(b + Vec3{0.1f, 0, -g.cal * 1.8f}, mix(b, m, 0.62f) + Vec3{0, 0, -g.cal * 1.8f}, g.cal * 0.9f, g.cal * 0.8f, 5, gunmetal);
+        box(rear - 0.18f, rear + 0.25f, -g.cal * 1.7f, g.cal * 1.7f, b.z - g.cal * 2.2f, b.z + g.cal * 1.5f, gunmetal, true);
+    }
+    void flak(int kind, bool near, bool towed) {                // 0: German 20 mm; 1: Bofors 40 mm; 2: Soviet 76 mm
+        height = 1.2f;
+        const Vec3 c = kind == 0 ? panzer : kind == 1 ? olive : soviet;
+        const float up = towed ? 0.35f : 0;
+        if (kind == 0) {
+            for (int k = 0; k < 3; ++k) { const float a = 2.1f * float(k); tube({0, 0, 0.28f + up}, {std::cos(a) * 0.95f, std::sin(a) * 0.95f, 0.05f + up}, 0.06f, 0.06f, 4, c); }
+            if (towed) for (float s : {-1.0f, 1.0f}) wheel(0, s * 0.8f, 0.36f, 0.36f, 0.14f, near ? 9 : 6, rubber, c);
+            if (towed) tube({0, 0, 0.45f}, {-1.9f, 0, 0.45f}, 0.05f, 0.04f, 4, c);
+        } else {
+            const float l = kind == 1 ? 2.0f : 1.7f;
+            box(-l, l, -0.14f, 0.14f, 0.18f + up, 0.36f + up, c, true);
+            if (!towed) box(-0.14f, 0.14f, -1.6f, 1.6f, 0.14f, 0.32f, c, true);
+            for (float x : {-l + 0.3f, l - 0.3f}) tube({x, -0.75f, 0.38f}, {x, 0.75f, 0.38f}, 0.05f, 0.05f, 4, c);
+            for (float x : {-l + 0.3f, l - 0.3f}) for (float s : {-1.0f, 1.0f}) wheel(x, s * 0.75f, 0.38f, 0.38f, 0.16f, near ? 9 : 6, rubber, c);
+            if (towed) tube({-l, 0, 0.55f}, {-l - 1.3f, 0, 0.5f}, 0.05f, 0.04f, 4, c);
+        }
+        const float z = (kind == 0 ? 0.75f : 1.15f) + up, slope = towed ? 0.0f : kind == 0 ? 0.35f : kind == 1 ? 0.45f : 0.6f, len = kind == 0 ? 1.35f : kind == 1 ? 2.3f : 3.1f, cal = kind == 0 ? 0.03f : kind == 1 ? 0.045f : 0.075f;
+        tube({0, 0, 0.25f + up}, {0, 0, z}, 0.22f, 0.14f, near ? 7 : 5, c);
+        tube({-0.6f, 0, z - 0.6f * slope}, {len, 0, z + len * slope}, cal * 1.4f, cal, near ? 6 : 4, gunmetal), box(-0.75f, -0.1f, -0.12f, 0.12f, z - 0.35f, z + 0.05f, c, true);
+        if (kind == 1) tube({len, 0, z + len * slope}, {len + 0.22f, 0, z + (len + 0.22f) * slope}, 0.05f, 0.10f, 6, gunmetal);
+        if (kind != 2) for (float s : {-1.0f, 1.0f}) quad({0.3f, s * 0.1f, z - 0.3f}, {0.25f, s * 0.65f, z - 0.3f}, {0.1f, s * 0.6f, z + 0.45f}, {0.15f, s * 0.1f, z + 0.5f}, c, {-1, 0, z});
+    }
+    void maxim(bool near) {                                     // on its little wheels, with a shield
+        height = 0.5f;
+        for (float s : {-1.0f, 1.0f}) spoked(0, s * 0.26f, 0.22f, near ? 8 : 5, soviet), quad({0.16f, s * 0.03f, 0.22f}, {0.16f, s * 0.26f, 0.22f}, {0.10f, s * 0.26f, 0.70f}, {0.10f, s * 0.03f, 0.70f}, soviet, {-1, 0, 0.4f});
+        tube({0, 0, 0.25f}, {-0.75f, 0, 0.03f}, 0.03f, 0.03f, 4, soviet), box(-0.35f, 0.1f, -0.05f, 0.05f, 0.38f, 0.52f, gunmetal, true);
+        tube({0.1f, 0, 0.46f}, {0.85f, 0, 0.46f}, 0.055f, 0.055f, near ? 6 : 4, soviet);
+    }
     void hmg(bool near, bool german) {
         height = 0.4f;
         Vec3 pivot{0, 0, 0.42f};
@@ -405,6 +564,10 @@ struct Builder {
         box(-0.35f, 0.20f, -0.05f, 0.05f, 0.42f, 0.54f, gunmetal, true);
         tube({0.2f, 0, 0.48f}, {0.85f, 0, 0.48f}, german ? 0.03f : 0.055f, german ? 0.025f : 0.055f, near ? 6 : 4, gunmetal);
         if (near) box(-0.12f, 0.08f, -0.28f, -0.10f, 0.05f, 0.24f, german ? panzer : olive);
+    }
+    void smallMortar(bool near) {                               // 50 mm, held by one man
+        height = 0.4f;
+        box(-0.14f, 0.14f, -0.12f, 0.12f, 0, 0.05f, gunmetal), tube({-0.05f, 0, 0.05f}, {0.22f, 0, 0.50f}, 0.035f, 0.035f, near ? 6 : 4, gunmetal);
     }
     void mortar(bool near) {
         height = 0.6f;
@@ -477,7 +640,7 @@ struct Builder {
         height = 0.01f;
         const int n = near ? 9 : 6;
         for (int i = 0; i < n; ++i) {
-            float s = 2 * kPi * float(i) / float(n), t = 2 * kPi * float(i + 1) / float(n);
+            float s = 2 * kHalfTurn * float(i) / float(n), t = 2 * kHalfTurn * float(i + 1) / float(n);
             auto k = [&](int j) { return 0.85f + 0.3f * float((j % n * 7) % 5) / 5; };
             auto p = [&](float a, float q, float z) { return Vec3{std::cos(a) * q, std::sin(a) * q, z}; };
             tri({0, 0, 0.05f}, p(s, 0.6f, 0.13f), p(t, 0.6f, 0.13f), earth * 0.55f, {0, 0, -1});
@@ -516,7 +679,7 @@ struct Builder {
         tube({4.1f, 0, -0.12f}, {4.6f, 0, -0.12f}, 0.30f, 0.05f, n, dark);
         part = kScrew, ax = 0, az = -0.12f;
         for (int i = 0; i < 3; ++i) {
-            const float t = 2 * kPi * float(i) / 3, c = std::cos(t), s = std::sin(t);
+            const float t = 2 * kHalfTurn * float(i) / 3, c = std::cos(t), s = std::sin(t);
             quad({4.25f, -s * 0.14f, -0.12f + c * 0.14f}, {4.3f, c * 1.65f - s * 0.1f, -0.12f + s * 1.65f + c * 0.1f}, {4.3f, c * 1.65f + s * 0.1f, -0.12f + s * 1.65f - c * 0.1f}, {4.25f, s * 0.14f, -0.12f - c * 0.14f}, gunmetal, {0, 0, 0});
         }
         part = 0;
@@ -534,7 +697,7 @@ struct Builder {
     }
     void stack() {                                              // rifles stood together
         height = 0.8f;
-        for (int i = 0; i < 5; ++i) { float a = 2 * kPi * float(i) / 5; tube({std::cos(a) * 0.4f, std::sin(a) * 0.4f, 0}, {-std::cos(a) * 0.05f, -std::sin(a) * 0.05f, 1.15f}, 0.03f, 0.015f, 3, i % 2 ? wood : gunmetal, false); }
+        for (int i = 0; i < 5; ++i) { float a = 2 * kHalfTurn * float(i) / 5; tube({std::cos(a) * 0.4f, std::sin(a) * 0.4f, 0}, {-std::cos(a) * 0.05f, -std::sin(a) * 0.05f, 1.15f}, 0.03f, 0.015f, 3, i % 2 ? wood : gunmetal, false); }
     }
 };
 
@@ -600,7 +763,7 @@ void solve(const Pose& p, Bone* b) {
 Pose walking(float a, float stride, float lift, float height, float lean, bool armed) {
     Pose p;
     auto foot = [&](float q) { return Vec3{-stride * std::cos(q), 0, std::max(0.0f, std::sin(q)) * lift}; };
-    p.footL = foot(a) + Vec3{0, 0.10f, 0}, p.footR = foot(a + kPi) + Vec3{0, -0.10f, 0};
+    p.footL = foot(a) + Vec3{0, 0.10f, 0}, p.footR = foot(a + kHalfTurn) + Vec3{0, -0.10f, 0};
     p.root = {0, 0, height + 0.02f * std::cos(2 * a)}, p.lean = lean;
     p.handL = {0.05f + 0.24f * std::cos(a), 0.25f, 0.92f}, p.handR = {0.05f - 0.24f * std::cos(a), -0.25f, 0.92f};
     if (armed) p.hold = true, p.gun = {0.20f, -0.14f, 1.02f + (height - 0.88f)}, p.aim = {0.55f, 0.70f, 0.42f};
@@ -623,6 +786,11 @@ Pose posture(Clip c, float a) {                                 // a runs from 0
     case Drive: p.root = {-0.15f, 0, 0.86f}, p.lean = 0.22f, p.footL = {0.12f, 0.20f, 0.30f}, p.footR = {0.12f, -0.20f, 0.30f}, p.handL = {0.40f, 0.30f, 1.02f}, p.handR = {0.40f, -0.30f, 1.02f}, p.gun = {-0.32f, -0.05f, 1.12f}; break;
     case HandsUp: p.root.x = 0.01f * breath, p.footL = {0.04f, 0.13f, 0}, p.footR = {-0.03f, -0.13f, 0}, p.nod = 0.25f, p.handL = {0.06f, 0.26f, 1.86f}, p.handR = {0.06f, -0.26f, 1.86f}, p.elbows = {0.2f, 0, 0}; break;
     case Captive: p = walking(a, 0.33f, 0.12f, 0.87f, 0.10f, false), p.nod = 0.3f, p.handL = {0.02f, 0.13f, 1.72f}, p.handR = {0.02f, -0.13f, 1.72f}, p.elbows = {0.1f, 0, -0.1f}; break;
+    case Pedal: {
+        auto foot = [&](float q) { return Vec3{0.05f + 0.16f * std::cos(q), 0, 0.34f + 0.16f * std::sin(q)}; };
+        p.root = {-0.16f, 0, 0.98f}, p.lean = 0.35f, p.footL = foot(-a) + Vec3{0, 0.10f, -0.05f}, p.footR = foot(-a + kHalfTurn) + Vec3{0, -0.10f, -0.05f}, p.handL = {0.36f, 0.22f, 1.02f}, p.handR = {0.36f, -0.22f, 1.02f}, p.gun = {-0.34f, -0.05f, 1.2f};
+        break;
+    }
     case Serve: p.root = {0, 0, 0.45f}, p.lean = 0.28f, p.footL = {0.30f, 0.16f, 0}, p.footR = {-0.42f, -0.14f, 0.08f}, p.kneeR = {1, 0, -1}, p.handL = {0.48f, 0.12f, 0.72f}, p.handR = {0.48f, -0.12f, 0.74f}, p.gun = {-0.22f, -0.05f, 0.7f}; break;
     case Load: p.root = {0, 0, 0.82f}, p.lean = 0.45f + 0.18f * breath, p.footL = {0.28f, 0.14f, 0}, p.footR = {-0.22f, -0.14f, 0}, p.handL = {0.58f, 0.10f, 0.95f + 0.1f * breath}, p.handR = {0.50f, -0.10f, 0.92f + 0.1f * breath}, p.gun = {-0.20f, -0.05f, 1.1f}; break;
     default: break;
@@ -655,7 +823,7 @@ void horsePose(Clip c, float a, Bone* b) {
     b[0] = bone(t, mid, root), b[1] = bone(tn, n, body(n)), b[2] = bone(th, h, body(n) + tn * (h - n));
     b[11] = bone(t * pitch(0.15f + stride * 0.6f), {-0.82f, 0, 1.40f}, body({-0.82f, 0, 1.40f}));
     for (int k = 0; k < 4; ++k) {
-        const float y = k % 2 ? -0.15f : 0.15f, x = k < 2 ? 0.52f : -0.60f, q = a + gait[k] * 2 * kPi;
+        const float y = k % 2 ? -0.15f : 0.15f, x = k < 2 ? 0.52f : -0.60f, q = a + gait[k] * 2 * kHalfTurn;
         Vec3 foot{x - stride * std::cos(q), y, std::max(0.0f, std::sin(q)) * lift};
         if (down > 0) foot = mix(foot, Vec3{x + (k < 2 ? 0.25f : -0.2f), -0.95f, 0.08f + 0.1f * float(k % 2)}, down);
         limb(b + 3 + k * 2, {x, y, 1.18f}, {x, y, 0.60f}, body({x, y, 1.18f}), foot, 0.58f, 0.60f, {k < 2 ? 1.0f : -1.0f, 0, 0.1f}, t * Vec3{1, 0, 0});
@@ -669,13 +837,8 @@ Models::Models() {
         const bool near = !far;
         auto first = uint32_t(vertices.size());
         b.part = 0, b.at = {0, 0, 0};
-        switch (Model(m)) {
-        case GermanRifle: b.soldier(true, 1, near); break;
-        case GermanLmg: b.soldier(true, 2, near); break;
-        case GermanBare: b.soldier(true, 0, near); break;
-        case PolishRifle: b.soldier(false, 1, near); break;
-        case PolishLmg: b.soldier(false, 2, near); break;
-        case PolishBare: b.soldier(false, 0, near); break;
+        if (man(Model(m))) b.soldier(m / 3, m % 3 == 2 ? 0 : m % 3 + 1, near);
+        else switch (Model(m)) {
         case Horse: b.horse(near); break;
         case Pz1: b.panzer1(near, false); break;
         case PzCommand: b.panzer1(near, true); break;
@@ -686,23 +849,67 @@ Models::Models() {
         case Pz4Turret: b.panzer4Turret(near); break;
         case Car222: b.car222(near); break;
         case Car222Turret: b.car222Turret(near); break;
-        case Tks: b.tks(near); break;
+        case Tks: b.tks(near, false); break;
         case Wz34: b.wz34(near); break;
         case Wz34Turret: b.wz34Turret(near); break;
-        case GermanTruck: b.truck(near); break;
+        // Measures from the usual tables, from memory; rounded.
+        case Pz3: b.tank({5.4f, 2.91f, 0.38f, 1.0f, 6, 0.26f, panzer, -1.1f, 1.5f, 1.62f, 0.05f, 1.45f}, near), b.turretCross(0.2f, 1.36f, 1.33f, 0.09f); break;
+        case Pz3Turret: b.turret({0.85f, 1.0f, 0.82f, 0.60f, 0.24f, 1.75f, 0.04f, 0.22f, panzer, false, 0.24f}, near); if (near) b.turretCross(-0.2f, 0.73f, 0.28f, 0.33f); break;
+        case Pz35: b.tank({4.9f, 2.1f, 0.33f, 0.95f, 8, 0.19f, panzer, -0.7f, 1.35f, 1.50f, 0.03f, 1.40f}, near), b.turretCross(0.2f, 0.98f, 1.24f, 0.06f); break;
+        case Pz35Turret: b.turret({0.7f, 0.75f, 0.68f, 0.52f, 0.12f, 1.55f, 0.035f, 0.30f, panzer, true, 0.20f}, near); break;
+        case Pz38: b.tank({4.6f, 2.14f, 0.32f, 0.92f, 4, 0.38f, panzer, -0.75f, 1.30f, 1.46f, 0.03f, 1.38f}, near), b.turretCross(0.2f, 1.0f, 1.20f, 0.06f); break;
+        case Pz38Turret: b.turret({0.7f, 0.95f, 0.70f, 0.52f, 0.12f, 1.60f, 0.035f, 0.28f, panzer, true, 0.20f}, near); break;
+        case Tk3: b.tks(near, true); break;
+        case Tp7: b.tank({4.6f, 2.4f, 0.30f, 0.88f, 8, 0.17f, olive, -0.95f, 1.15f, 1.42f, 0.10f, 1.52f}, near), b.sidePatches(-0.8f, 0.8f, 0.95f, 1.38f, 1.13f); break;
+        case Tp7Turret: b.turret({0.72f, 1.05f, 0.66f, 0.55f, 0.18f, 1.75f, 0.035f, -0.26f, olive, false, 0}, near); break;
+        case VickersTwin: case Vickers47: b.tank({4.56f, 2.41f, 0.30f, 0.86f, 8, 0.17f, olive, -0.85f, 1.05f, 1.38f, 0.08f, 1.36f}, near), b.sidePatches(-0.7f, 0.7f, 0.92f, 1.34f, 1.15f); break;
+        case VickersTwinTurret: b.turret({0.5f, 0.5f, 0.50f, 0.55f, 0.06f, 0.95f, 0.045f, 0, olive, true, 0}, near); break;
+        case Vickers47Turret: b.turret({0.7f, 0.95f, 0.68f, 0.52f, 0.12f, 1.35f, 0.045f, -0.24f, olive, true, 0}, near); break;
+        case T26: b.tank({4.62f, 2.44f, 0.30f, 0.86f, 8, 0.17f, soviet, -0.9f, 1.05f, 1.40f, 0.05f, 1.36f}, near); break;
+        case T26Turret: b.turret({0.75f, 1.15f, 0.70f, 0.55f, 0.10f, 1.80f, 0.035f, -0.22f, soviet, true, 0}, near); break;
+        case Bt7: b.tank({5.66f, 2.29f, 0.30f, 0.95f, 4, 0.40f, soviet, -0.6f, 1.05f, 1.42f, 0.20f, 1.40f}, near); break;
+        case Bt7Turret: b.turret({0.75f, 1.15f, 0.72f, 0.58f, 0.22f, 1.85f, 0.035f, -0.22f, soviet, true, 0}, near); break;
+        case T28: b.tank({7.44f, 2.87f, 0.40f, 1.05f, 12, 0.17f, soviet, -1.5f, 1.7f, 1.75f, 0.03f, 1.55f}, near); break;
+        case T28Turret: b.turret({1.0f, 1.45f, 0.95f, 0.62f, 0.06f, 1.65f, 0.075f, -0.4f, soviet, true, 0}, near); break;
+        case T28Small: b.turret({0.45f, 0.45f, 0.42f, 0.45f, 0.06f, 0.85f, 0.025f, 0, soviet, true, 0}, near); break;
+        case T37: b.tank({3.75f, 2.1f, 0.28f, 0.72f, 4, 0.24f, soviet, -0.9f, 0.95f, 1.20f, 0.04f, 1.10f}, near); break;
+        case T37Turret: b.turret({0.5f, 0.5f, 0.46f, 0.42f, 0.06f, 0.95f, 0.025f, 0, soviet, true, 0}, near); break;
+        case Ba10: b.ba10(near); break;
+        case Ba10Turret: b.turret({0.7f, 0.95f, 0.66f, 0.55f, 0.12f, 1.75f, 0.035f, -0.22f, soviet, true, 0}, near); break;
+        case GermanTruck: b.truck(near, panzer, {0.44f, 0.45f, 0.38f}); break;
+        case PolishTruck: b.truck(near, olive, {0.50f, 0.47f, 0.35f}); break;
+        case SovietTruck: b.truck(near, soviet, wood, true); break;
+        case HalfTrack: b.halfTrack(near); break;
+        case Bicycle: b.bicycle(near); break;
+        case Wagon: b.wagon(near); break;
+        case Kitchen: b.kitchen(near); break;
         case PolishCart: b.cart(near); break;
         case Motorcycle: b.motorcycle(near); break;
         case Limber: b.limber(near); break;
-        case Pak36: b.atGun(near, false, true); break;
-        case Pak36Tow: b.atGun(near, true, true); break;
-        case Bofors37: b.atGun(near, false, false); break;
-        case Bofors37Tow: b.atGun(near, true, false); break;
-        case Field75: b.fieldGun(near, false, false); break;
-        case Field75Tow: b.fieldGun(near, true, false); break;
-        case Howitzer105: b.fieldGun(near, false, true); break;
-        case Howitzer105Tow: b.fieldGun(near, true, true); break;
+        case Pak36: case Pak36Tow: b.atGun(near, towed(Model(m)), true, panzer); break;
+        case Bofors37: case Bofors37Tow: b.atGun(near, towed(Model(m)), false, olive); break;
+        case At45: case At45Tow: b.atGun(near, towed(Model(m)), false, soviet, 1.6f); break;
+        case Field75: case Field75Tow: b.fieldGun(near, towed(Model(m)), false); break;
+        case Howitzer105: case Howitzer105Tow: b.fieldGun(near, towed(Model(m)), true); break;
+        case German75: case German75Tow: b.piece({0.64f, 0.76f, true, false, 2.5f, 2.0f, 0.055f, 0.98f, 0.18f, 0.66f, 1.05f, panzer}, near, towed(Model(m))); break;
+        case InfGun75: case InfGun75Tow: b.piece({0.44f, 0.62f, false, false, 1.6f, 0.75f, 0.055f, 0.72f, 0.28f, 0.62f, 0.75f, panzer}, near, towed(Model(m))); break;
+        case InfGun150: case InfGun150Tow: b.piece({0.55f, 0.82f, false, false, 2.6f, 1.2f, 0.10f, 0.95f, 0.50f, 0.80f, 1.0f, panzer}, near, towed(Model(m))); break;
+        case Mountain75: case Mountain75Tow: b.piece({0.42f, 0.55f, false, true, 1.9f, 1.2f, 0.055f, 0.70f, 0.32f, 0.50f, 0.75f, panzer}, near, towed(Model(m))); break;
+        case Gun105: case Gun105Tow: b.piece({0.65f, 1.0f, false, true, 3.8f, 4.0f, 0.085f, 1.20f, 0.28f, 0, 0, panzer}, near, towed(Model(m))); break;
+        case Howitzer150: case Howitzer150Tow: b.piece({0.65f, 1.0f, false, true, 3.8f, 2.9f, 0.115f, 1.20f, 0.40f, 0, 0, panzer}, near, towed(Model(m))); break;
+        case Howitzer100: case Howitzer100Tow: b.piece({0.65f, 0.78f, true, false, 2.7f, 1.4f, 0.075f, 1.00f, 0.35f, 0.70f, 1.05f, olive}, near, towed(Model(m))); break;
+        case Howitzer155: case Howitzer155Tow: b.piece({0.68f, 0.82f, true, false, 3.0f, 1.5f, 0.115f, 1.05f, 0.42f, 0.72f, 1.05f, olive}, near, towed(Model(m))); break;
+        case Regimental76: case Regimental76Tow: b.piece({0.52f, 0.68f, false, false, 2.0f, 0.85f, 0.055f, 0.85f, 0.18f, 0.62f, 0.95f, soviet}, near, towed(Model(m))); break;
+        case Field76: case Field76Tow: b.piece({0.55f, 0.80f, false, true, 3.1f, 3.0f, 0.05f, 1.00f, 0.22f, 0.75f, 0.95f, soviet}, near, towed(Model(m))); break;
+        case Howitzer122: case Howitzer122Tow: b.piece({0.62f, 0.76f, true, false, 2.4f, 1.1f, 0.085f, 1.00f, 0.38f, 0.70f, 1.05f, soviet}, near, towed(Model(m))); break;
+        case Howitzer152: case Howitzer152Tow: b.piece({0.70f, 0.82f, true, false, 2.9f, 1.4f, 0.11f, 1.05f, 0.40f, 0.72f, 1.05f, soviet}, near, towed(Model(m))); break;
+        case Flak20: case Flak20Tow: b.flak(0, near, towed(Model(m))); break;
+        case Flak40: case Flak40Tow: b.flak(1, near, towed(Model(m))); break;
+        case Flak76: case Flak76Tow: b.flak(2, near, towed(Model(m))); break;
         case GermanHmg: b.hmg(near, true); break;
         case PolishHmg: b.hmg(near, false); break;
+        case SovietHmg: b.maxim(near); break;
+        case Mortar50: b.smallMortar(near); break;
         case Mortar: b.mortar(near); break;
         case TrainGuns: b.trainGuns(near); break;
         case TrainTurret: b.trainTurret(near); break;
@@ -716,7 +923,7 @@ Models::Models() {
         case ArmsStack: b.stack(); break;
         case Ju87: b.ju87(near); break;
         case Bomb: b.bomb(); break;
-        case kModels: break;
+        default: break;
         }
         range[m][far] = {first, uint32_t(vertices.size()) - first};
     }
@@ -724,7 +931,7 @@ Models::Models() {
     bones.resize(size_t(kClips) * kFrames * kParts);
     for (int c = 0; c < kClips; ++c) for (int f = 0; f < kFrames; ++f) {
         Bone* out = &bones[(size_t(c) * kFrames + size_t(f)) * kParts];
-        const float a = 2 * kPi * float(f) / kFrames;
+        const float a = 2 * kHalfTurn * float(f) / kFrames;
         if (c == Still) for (int k = 0; k < kParts; ++k) out[k] = bone({}, {0, 0, 0}, {0, 0, 0});
         else if (c == FallBack_ || c == FallFront || c == FallSide) {
             float k = std::min(1.0f, float(f) / 11);
@@ -742,6 +949,17 @@ bool turretOf(Model hull, int k, Mount& out) {
     case Pz2: out = {Pz2Turret, {0.18f, 0.12f, 1.38f}}; return k == 0;
     case Pz4: out = {Pz4Turret, {0.10f, 0, 1.72f}}; return k == 0;
     case Car222: out = {Car222Turret, {-0.35f, 0, 1.50f}}; return k == 0;
+    case Pz3: out = {Pz3Turret, {0.15f, 0, 1.62f}}; return k == 0;
+    case Pz35: out = {Pz35Turret, {0.30f, 0, 1.50f}}; return k == 0;
+    case Pz38: out = {Pz38Turret, {0.30f, 0.05f, 1.46f}}; return k == 0;
+    case Tp7: out = {Tp7Turret, {0.15f, 0.22f, 1.42f}}; return k == 0;
+    case VickersTwin: out = {VickersTwinTurret, {0.25f, k ? -0.55f : 0.55f, 1.38f}}; return k < 2;
+    case Vickers47: out = {Vickers47Turret, {0.15f, 0.22f, 1.38f}}; return k == 0;
+    case T26: out = {T26Turret, {0.15f, 0.25f, 1.40f}}; return k == 0;
+    case Bt7: out = {Bt7Turret, {0.30f, 0, 1.42f}}; return k == 0;
+    case T28: out = k == 0 ? Mount{T28Turret, {-0.1f, 0, 1.75f}} : Mount{T28Small, {1.55f, k == 1 ? 0.72f : -0.72f, 1.35f}}; return k < 3;
+    case T37: out = {T37Turret, {0.10f, -0.35f, 1.20f}}; return k == 0;
+    case Ba10: out = {Ba10Turret, {-0.95f, 0, 1.55f}}; return k == 0;
     case Wz34: out = {Wz34Turret, {-0.45f, 0, 1.52f}}; return k == 0;
     case TrainGuns: out = {TrainTurret, {k ? -3.4f : 3.4f, 0, 2.05f}}; return k < 2;
     default: return false;
@@ -755,7 +973,30 @@ Vec3 muzzleOf(Model m) {
     case Car222Turret: return {1.4f, -0.1f, 0.34f};
     case Wz34Turret: return {1.3f, 0, 0.28f};
     case TrainTurret: return {2.95f, 0, 0.62f};
-    case Tks: return {1.25f, -0.28f, 1.02f};
+    case Pz3Turret: return {1.8f, 0, 0.30f};
+    case Pz35Turret: case Pz38Turret: return {1.6f, 0, 0.26f};
+    case Tp7Turret: case T26Turret: case Bt7Turret: case Ba10Turret: return {1.85f, 0, 0.28f};
+    case VickersTwinTurret: case T28Small: case T37Turret: return {0.97f, 0, 0.25f};
+    case Vickers47Turret: return {1.4f, 0, 0.26f};
+    case T28Turret: return {1.7f, 0, 0.31f};
+    case At45: return {1.65f, 0, 0.72f};
+    case German75: return {2.05f, 0, 1.34f};
+    case InfGun75: return {0.8f, 0, 0.93f};
+    case InfGun150: return {1.25f, 0, 1.55f};
+    case Mountain75: return {1.25f, 0, 1.08f};
+    case Gun105: return {4.05f, 0, 2.32f};
+    case Howitzer150: return {2.95f, 0, 2.36f};
+    case Howitzer100: case Howitzer155: return {1.5f, 0, 1.6f};
+    case Regimental76: return {0.9f, 0, 1.0f};
+    case Field76: return {3.05f, 0, 1.66f};
+    case Howitzer122: return {1.15f, 0, 1.42f};
+    case Howitzer152: return {1.45f, 0, 1.61f};
+    case Flak20: return {1.4f, 0, 1.22f};
+    case Flak40: return {2.5f, 0, 2.27f};
+    case Flak76: return {3.15f, 0, 3.01f};
+    case SovietHmg: return {0.9f, 0, 0.46f};
+    case Mortar50: return {0.24f, 0, 0.52f};
+    case Tk3: case Tks: return {1.25f, -0.28f, 1.02f};
     case TrainAssault: return {3.1f, 0, 3.3f};
     case Pak36: case Bofors37: return {1.4f, 0, 0.72f};
     case Field75: return {2.15f, 0, 1.32f};

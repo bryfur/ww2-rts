@@ -70,16 +70,17 @@ void Field::stand(const sim::Battle& b, const sim::Battle* before, int i, Stance
     const Stance& p = t.s[1];
     const sim::Company* q = before ? &before->companies[size_t(i)] : nullptr;
     const float x = float(c.x) / 10, y = float(c.y) / 10;
-    o.step = q ? hyp(float(c.x - q->x), float(c.y - q->y)) / 10 : 0;
+    const float span = q ? std::max(1.0f, float(b.seconds() - before->seconds())) / 60 : 0;
+    o.step = q ? hyp(float(c.x - q->x), float(c.y - q->y)) / 10 / span : 0;
     if (after && !after->companies[size_t(i)].gone()) {
         const sim::Company& n = after->companies[size_t(i)];
-        o.step = hyp(float(n.x - c.x), float(n.y - c.y)) / 10;
+        o.step = hyp(float(n.x - c.x), float(n.y - c.y)) / 10 / (std::max(1.0f, float(after->seconds() - b.seconds())) / 60);
         if (c.fired || n.fired || c.target >= 0 || c.suppression > 30) t.quiet = 1;
     }
     o.moving = o.step > 2, o.firing = c.fired, o.suppression = c.suppression, o.dug = c.dug, o.seen = c.seen;
     o.assault = c.order == sim::Order::Assault, o.fleeing = c.state == State::Routed || (c.state == State::Withdrawing && o.moving);
     const bool contact = c.fired || c.target >= 0 || c.suppression > 30 || (q && c.men < q->men);
-    t.quiet = contact ? 0 : t.quiet + 1;
+    t.quiet = contact ? 0 : t.quiet + (q ? span : 1);
     o.alert = t.quiet < 6;
     o.face = std::atan2(float(c.faceY), float(c.faceX));
     o.aim = c.target >= 0 ? std::atan2(float(b.companies[size_t(c.target)].y - c.y), float(b.companies[size_t(c.target)].x - c.x)) : before && t.quiet < 8 ? p.aim : o.face;
@@ -87,21 +88,23 @@ void Field::stand(const sim::Battle& b, const sim::Battle* before, int i, Stance
     const Travel how = t.cast->travel;
     const bool guns = ty.branch == Branch::Artillery || ty.branch == Branch::AntiTank;
     if (how == Travel::Rail) o.form = Line;
-    else if (o.moving && !o.assault && !o.fleeing && c.state == State::Ready && (before && p.form == Column ? t.quiet > 0 : o.step > float(ty.assault) * 1.2f || t.quiet > 12)) o.form = Column;
+    else if (o.moving && !o.assault && !o.fleeing && c.state == State::Ready && (before && p.form == Column ? t.quiet > 0 : (o.step > float(ty.assault) * 1.2f && t.quiet > 0.99f) || t.quiet > 12)) o.form = Column;
     else if (!o.moving && !c.path.empty() && t.quiet > 3 && (quiet || (before && p.form == Column))) o.form = Column;       // a halt on the way
     else o.form = o.moving || guns || c.dug > 150 || t.quiet < 20 || o.assault ? Line : Rest;
 
     // The front of the formation: it follows an advance slowly, and a company that has dug in never wheels about.
+    const auto part = [&](float minute) { return 1 - std::pow(1 - minute, span); };        // of what it would turn in a minute
     if (!before || p.form == Column) o.dir = o.face;
-    else if (o.moving && !o.fleeing) o.dir = turnBy(p.dir, o.face, o.form == Column ? 1.0f : 0.4f);
-    else if (!o.moving && c.dug < 300 && contact && std::fabs(std::remainder(o.aim - p.dir, 2 * kPi)) > 1.2f) o.dir = turnBy(p.dir, o.aim, 0.5f);
+    else if (o.moving && !o.fleeing) o.dir = turnBy(p.dir, o.face, o.form == Column ? 1.0f : part(0.4f));
+    else if (!o.moving && c.dug < 300 && contact && std::fabs(std::remainder(o.aim - p.dir, 2 * kPi)) > 1.2f) o.dir = turnBy(p.dir, o.aim, part(0.5f));
     else o.dir = p.dir;
 
-    // The way it has come, with the corners it turned during the minute.
+    // The way it has come, with the corners it turned; of a straight piece only its ends every sixty metres.
     if (q && o.moving) {
         const auto &was = q->path, &is = c.path;
         if (is.size() < was.size() && std::equal(is.begin(), is.end(), was.begin()))
             for (size_t k = was.size(); k > is.size() && k >= 2; k -= 2) t.trail.push_back({float(was[k - 2]), float(was[k - 1])});
+        else if (const size_t n = t.trail.size(); is.size() == was.size() && n > 1 && hyp(t.trail[n - 1].x - t.trail[n - 2].x, t.trail[n - 1].y - t.trail[n - 2].y) < 60) t.trail.pop_back();
         t.trail.push_back({x, y});
         if (t.trail.size() > 160) t.trail.erase(t.trail.begin(), t.trail.begin() + 60);
     } else if (t.trail.empty()) t.trail.push_back({x, y});
@@ -180,8 +183,8 @@ bool Field::follow(const sim::Battle& b, const sim::Company& c, Track& t, Stance
     const float half = t.cast->column / 2, need = half + 60;
     o.led = true, o.side = 0;
     if (p && !o.moving) {                                       // a halt: after a minute they make room
-        o.road = p->road, o.here = o.was = p->here, o.back = p->back, ++t.halted;
-        o.off = t.halted > 1 ? 1.0f : p->off;
+        o.road = p->road, o.here = o.was = p->here, o.back = p->back, t.halted += span_;
+        o.off = t.halted > 1.01f ? 1.0f : p->off;
         return true;
     }
     t.halted = 0;
@@ -218,13 +221,13 @@ bool Field::follow(const sim::Battle& b, const sim::Company& c, Track& t, Stance
         ahead.nearest(end, 0, ahead.length(), &off);
         if (off > 330 || o.turned) o.road.cut(0, std::max(t.mid, o.was) + half + 15);      // its orders lead elsewhere now
         grow(o.road, std::max(t.mid, o.was) + need + o.step * 2 + 200);
-        t.mid = std::max(t.mid, o.road.nearest(me, t.mid, t.mid + o.step * 1.6f + 40, &off));
+        t.mid = std::max(t.mid, o.road.nearest(me, t.mid, t.mid + o.step * span_ * 1.6f + 40, &off));
         if (off > 400) p = nullptr;                             // it has lost its way: begin again
     }
     if (!p) {
         if (!o.moving) o.off = 1, t.halted = 2;
         o.turned = again;                                       // nobody can follow the old way into the new one
-        const float behind = half + (tick < 0 ? 1080.0f : 160.0f);
+        const float behind = half + (clock < 0 ? 1080.0f : 160.0f);
         Way back, rear, front;
         back.add(me, 0);
         for (size_t k = t.trail.size(); k-- > 0 && back.length() < behind;) back.add(t.trail[k], 0);
@@ -264,7 +267,8 @@ void Field::attend(const sim::Battle& before, const sim::Battle& now, int i, boo
 
 // The simulation lets companies stand on the same spot. Move their pictures apart; only within a battalion, where it happens.
 void Field::spread(const sim::Battle& b) {
-    const bool first = tick < 0;
+    const bool first = clock < 0;
+    const float ahead_ = 70 * span_, calm = std::pow(0.88f, span_);
     for (const auto& bn : b.battalions) {
         for (int pass = 0; pass < (first ? 40 : 2); ++pass)
             for (size_t u = 0; u < bn.companies.size(); ++u) for (size_t v = u + 1; v < bn.companies.size(); ++v) {
@@ -278,7 +282,7 @@ void Field::spread(const sim::Battle& b) {
                 if (d >= need) continue;
                 if (d < 2) { float a = chance(hashOf(uint32_t(i), uint32_t(j))) * 6.28f; dx = std::cos(a), dy = std::sin(a), d = 1; }
                 auto ease = [](const Stance& z) { return z.dug > 300 && !z.moving ? 0.08f : 1.0f; };
-                const float a = ease(s), c = ease(r), by = std::min((need - d) * 0.5f, first ? 60.0f : 22.0f) / (a + c);
+                const float a = ease(s), c = ease(r), by = (first ? std::min((need - d) * 0.5f, 60.0f) : std::min((need - d) * 0.5f, 22.0f) * std::min(1.0f, span_)) / (a + c);
                 p.push.x -= dx / d * by * a, p.push.y -= dy / d * by * a, q.push.x += dx / d * by * c, q.push.y += dy / d * by * c;
             }
         // On the same road they follow one another.
@@ -306,7 +310,7 @@ void Field::spread(const sim::Battle& b) {
                         const Track& q = tracks[size_t(v)];
                         if (q.s[2].form == Column && q.s[2].led && b.companies[size_t(v)].side == bn.side && hyp(q.s[2].x - s.x, q.s[2].y - s.y) < 150 && std::cos(q.s[2].face - s.face) > 0) wait += q.cast->column / 2 + t.cast->column / 2 + 25;
                     }
-                    t.lag += std::clamp(std::min(wait, 1000.0f) - t.lag, first ? -1000.0f : -70.0f, first ? 1000.0f : 70.0f);
+                    t.lag += std::clamp(std::min(wait, 1000.0f) - t.lag, first ? -1000.0f : -ahead_, first ? 1000.0f : ahead_);
                     s.here = std::max({t.cast->column / 2 + 5, t.mid - t.lag, t.s[1].led && t.s[1].form == Column && !first ? s.was : 0.0f});
                     t.push = {0, 0};
                     continue;
@@ -315,7 +319,7 @@ void Field::spread(const sim::Battle& b) {
                     const Track& q = tracks[size_t(bn.companies[v])];
                     if (q.s[2].form == Column && hyp(q.s[2].x - s.x, q.s[2].y - s.y) < 150 && ++ahead % 2 == 0) wait += q.cast->column / 2 + t.cast->column / 2 + 25;
                 }
-                t.lag += std::clamp(std::min(wait, 1000.0f) - t.lag, first ? -1000.0f : -70.0f, first ? 1000.0f : 70.0f);
+                t.lag += std::clamp(std::min(wait, 1000.0f) - t.lag, first ? -1000.0f : -ahead_, first ? 1000.0f : ahead_);
                 s.here = std::max(t.cast->column / 2 + 5, s.here - t.lag), s.side = ahead % 2 ? 11.0f : 0.0f;
                 t.push = {0, 0};
                 continue;
@@ -326,7 +330,7 @@ void Field::spread(const sim::Battle& b) {
                 else if (t.s[1].form == Column) along(t.s[1].way, t.s[1].here, x, y, h);
                 t.push = {x - t.s[1].x, y - t.s[1].y}, t.lag = 0;
             }
-            if (s.moving && !first) t.push.x *= 0.88f, t.push.y *= 0.88f;
+            if (s.moving && !first) t.push.x *= calm, t.push.y *= calm;
             float l = hyp(t.push.x, t.push.y);
             if (l > 380) t.push.x *= 380 / l, t.push.y *= 380 / l;
             s.x += t.push.x, s.y += t.push.y;
@@ -484,11 +488,16 @@ static void timing(Body& o, float longer) {
     o.t0 = o.dt <= 0.5f ? half * 0.5f + luck * (0.5f - o.dt) : half * (1 - o.dt);
 }
 bool Field::retime(Track& t, float f) {
-    if (t.cached != tick || std::fabs(hurry / t.brisk - 1) < 0.12f) return false;
+    if (t.cached != clock || std::fabs(hurry / t.brisk - 1) < 0.12f) return false;
     t.brisk = hurry;
     bool any = false;
     for (size_t k = 0; k < t.bodies.size(); ++k) {
         Body& o = t.bodies[k];
+        if (o.host >= 0 && t.bodies[size_t(o.host)].reach > 0) {                    // with what it belongs to
+            const Body& u = t.bodies[size_t(o.host)];
+            if (t.out[k] != Track::Going) any |= o.t0 != u.t0 || o.dt != u.dt, o.t0 = u.t0, o.dt = u.dt;
+            continue;
+        }
         if (o.timing == Body::Whole || t.out[k] == Track::Going || f >= o.t0 + o.dt) continue;       // where a man will fall is settled
         const float longer = drawnOut(t.cast->items[k], hurry), t0 = o.t0, dt = o.dt;
         timing(o, longer);
@@ -505,72 +514,125 @@ bool Field::retime(Track& t, float f) {
 }
 
 std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
-    if (t.cached == tick && (t.tiles == land.tiles() || t.cast->travel == Travel::Rail)) return t.bodies;
-    const bool fresh = t.cached != tick;
+    // When more of the land becomes known, whoever was put in his place without it is put there again. The others are on
+    // their way and see the trees in the next beat.
+    if (t.cached == clock && (t.tiles == land.tiles() || !t.anew || t.cast->travel == Travel::Rail)) return t.bodies;
+    const bool fresh = t.cached != clock;
     if (t.tiles != land.tiles()) for (auto& k : t.kept) k.clear();
-    if (fresh) t.brisk = hurry, t.retimed = 0;
-    t.cached = tick, t.tiles = land.tiles(), t.routes.clear();
-    const int m = tick % 3;
-    layout(t, t.s[0], seed, (m + 1) % 3), p0_.swap(places_);
-    layout(t, t.s[1], seed, (m + 2) % 3), p1_.swap(places_);
+    if (fresh) t.brisk = hurry, t.retimed = 0, t.anew = t.cached < 0 || clock - t.cached > 2 * int(t.secs) + 10 || t.left_.size() != t.cast->items.size(), ++t.turn;
+    t.cached = clock, t.tiles = land.tiles(), t.routes.clear();
+    const int m = t.turn % 3;
+    if (t.anew) layout(t, t.s[0], seed, (m + 1) % 3), p0_.swap(places_), layout(t, t.s[1], seed, (m + 2) % 3), p1_.swap(places_);
     layout(t, t.s[2], seed, m);
     std::vector<float> way;
     const Cast& c = *t.cast;
     const Stance &a = t.s[1], &b = t.s[2];
-    t.bodies.resize(c.items.size());
+    const float secs = t.secs, company = b.moving ? b.step / 60 : 0;            // metres a second
+    t.bodies.resize(c.items.size()), t.left_.resize(c.items.size());
     for (size_t i = 0; i < c.items.size(); ++i) {
         const Item& it = c.items[i];
-        const Place &z = p0_[i], &p = p1_[i], &q = places_[i];
+        const Place& q = places_[i];
         Body& o = t.bodies[i];
         const uint32_t h = hashOf(seed, uint32_t(i), 17);
+        const bool animal = it.role == Item::Mount || it.role == Item::Team, foot = man(it.model), towed_ = it.role == Item::Weapon;
+        // Where it was left. Or, if nobody looked until now, where it would stand, coming from where it would have stood before.
+        Left w = t.left_[i];
+        float was = 0;
+        if (t.anew) {
+            const Place &z = p0_[i], &p = p1_[i];
+            was = hyp(p.x + p.ox - z.x - z.ox, p.y + p.oy - z.y - z.oy);
+            w = {p.x, p.y, p.ox, p.oy, p.h, p.arc - a.here + b.was, p.left, p.hx, p.hy, a.form == Column && a.led, p.hide, a.moving, 0};
+            if (a.moving && was > 0.6f && (foot || animal || (!towed_ && c.travel != Travel::Rail))) w.h = std::atan2(p.y + p.oy - z.y - z.oy, p.x + p.ox - z.x - z.ox);
+        }
         const float gone = !fresh ? o.gone : std::fmod(o.gone + o.far, 4000.0f);
-        float far = hyp(q.x + q.ox - p.x - p.ox, q.y + q.oy - p.y - p.oy), was = hyp(p.x + p.ox - z.x - z.ox, p.y + p.oy - z.y - z.oy);
-        const bool animal = it.role == Item::Mount || it.role == Item::Team, foot = man(it.model);
         const Body last = o;
-        o = {p.x, p.y, q.x, q.y, p.ox, p.oy, q.ox, q.oy, 0, 0, 0, 0, 1, 0, 0, 0, p.hide, q.hide, false, false, false};
+        o = {w.x, w.y, q.x, q.y, w.ox, w.oy, q.ox, q.oy, w.h, 0, 0, 0, 1, 0, 0, 0, w.hide, q.hide, false, false, false};
         o.gone = gone, o.stride = last.stride, o.roll = last.roll, o.way = fresh ? 0 : last.way;
-        if (a.form == Column && b.form == Column && a.led && b.led && !b.turned) {
-            o.led = true, o.a0 = p.arc - a.here + b.was, o.a1 = q.arc, o.l0 = p.left, o.l1 = q.left, o.hx = q.hx, o.hy = q.hy;
+        float far = hyp(q.x + q.ox - w.x - w.ox, q.y + q.oy - w.y - w.oy);
+        const bool hosted = it.host >= 0 && (it.hosted >> a.form & 1) && (it.hosted >> b.form & 1), road = b.form == Column && b.led && a.form == Column && a.led && !b.turned;
+        if (road && w.led && !t.anew) w.a += b.was - a.here;    // the road may have lost its rear end
+        // Does that place on the road lie where he was left? Bends are rounded, and the road ahead may have been planned anew.
+        const Spot me{w.x + w.ox, w.y + w.oy};
+        auto fits = [&] { float dir; const Spot u = onRoad(b.road, w.a + w.hx, w.l + w.hy, dir); return hyp(u.x - me.x, u.y - me.y) < 0.15f; };
+        if (road && w.led && !t.anew && !fits()) w.led = false;
+        if (road && !w.led) {
+            float off, along;
+            const float arc = b.road.nearest(me, std::max(0.0f, q.arc - 600), std::min(b.road.length(), q.arc + 600), &off);
+            const Spot on = b.road.point(arc, &along);
+            const float side = (me.y - on.y) * std::cos(along) - (me.x - on.x) * std::sin(along);
+            if (off < 12) w.a = arc - q.hx, w.l = side - q.hy, w.hx = q.hx, w.hy = q.hy, w.led = fits();
+            if (w.led) {}                                       // it has reached the road
+            else if (hosted) o.x1 = t.bodies[size_t(it.host)].x1, o.y1 = t.bodies[size_t(it.host)].y1;
+            else {                                              // to the road first, and then along it
+                const Spot to = onRoad(b.road, std::min(arc + off * 0.7f, std::max(arc, q.arc)), q.left, along);
+                o.x1 = to.x, o.y1 = to.y, o.ox1 = o.oy1 = 0;
+            }
+            far = hyp(o.x1 + o.ox1 - w.x - w.ox, o.y1 + o.oy1 - w.y - w.oy);
+        }
+        if (road && w.led) {                                    // whoever is ahead of his place waits until it comes
+            o.led = true, o.a0 = w.a, o.a1 = b.moving && !t.anew ? std::max(q.arc, w.a) : q.arc, o.l0 = w.l, o.l1 = q.left, o.hx = q.hx, o.hy = q.hy;
             far = hyp(o.a1 - o.a0, o.l1 - o.l0);
         }
-        o.far = far;
-        const bool moving = far > 0.6f;
-        o.hm = moving ? std::atan2(q.y + q.oy - p.y - p.oy, q.x + q.ox - p.x - p.ox) : q.h;
-        o.h0 = a.moving && was > 0.6f ? std::atan2(p.y + p.oy - z.y - z.oy, p.x + p.ox - z.x - z.ox) : p.h;
-        o.h1 = b.moving && moving ? o.hm : q.h;
-        o.march0 = a.form == Column, o.march1 = b.form == Column;
-        const bool riding = o.march0 && o.march1 && foot;
-        if (!foot && !animal && (it.role == Item::Weapon || c.travel == Travel::Rail)) o.h0 = p.h, o.h1 = o.hm = q.h;       // guns are dragged, trains back up
-        if (c.travel == Travel::Truck && it.role == Item::Weapon && b.form == Column) o.h0 = a.form == Column ? p.h : p.h, o.hm = o.h1 = q.h;
-        // Marching goes on all through the minute. Changing places takes as long as it takes, and under fire men rush by turns.
-        if (moving && !(a.form == Column && b.form == Column)) {
-            const float pace = foot ? (b.alert || b.fleeing ? 3.2f : 1.5f) : animal ? 3.0f : 4.0f, need = std::clamp(far / (pace * 60), 0.04f, 1.0f);
-            if (b.assault && b.moving && foot && b.suppression > 60) o.timing = Body::Bounds, o.need = std::min(0.5f, std::max(0.2f, need)), o.lot = (it.index % 2 ? 0.5f : 0.0f) + chance(h) * 0.499f;
-            else if (!b.moving) o.timing = Body::Settle, o.need = need, o.lot = chance(h);
-            timing(o, drawnOut(it, t.brisk));
+        // Everybody goes at his own pace, faster if his company is ahead of him; and gets there when he gets there.
+        const float own = foot ? (b.alert || b.fleeing ? 3.2f : 1.5f) : animal ? 3.0f : b.alert ? 6.0f : 4.0f, pace = std::max(own, b.moving ? std::max(company * 1.4f + 0.4f, foot && b.form == Column ? 2.2f : 0.0f) : 0.0f);
+        const bool bounds = b.assault && b.moving && foot && b.suppression > 60 && !o.led && b.form == Line, going = w.going || t.late > 0;
+        o.reach = far > 0.6f ? std::min(1.0f, pace * secs / far) : 0;
+        if (!b.moving && !t.anew && !going && b.form == a.form && !q.hide && !o.led && far < (foot ? 1.4f : 2.5f) && !hosted) o.reach = 0;      // not worth getting up for
+        o.lot = chance(h);
+        const Body* host = hosted ? &t.bodies[size_t(it.host)] : nullptr;
+        if (host && host->reach > 0) o.reach = host->reach, o.t0 = host->t0, o.dt = host->dt, o.timing = Body::Whole;
+        else if (o.reach > 0) {
+            const float longer = drawnOut(it, t.brisk), squad = float((it.index + clock / std::max(1, int(secs))) % 2);
+            o.need = std::clamp(far * o.reach / (own * secs), 0.04f, 1.0f);
+            if (bounds && secs > 30) o.timing = Body::Bounds, o.need = std::min(0.5f, std::max(0.2f, o.need)), o.lot = (it.index % 2 ? 0.5f : 0.0f) + chance(h) * 0.499f;
+            else if (bounds && 2 * company * longer < own) {    // by turns: half of the squads run in one beat, the others in the next
+                if (squad > 0) o.reach = 0;
+                else o.timing = Body::Settle;
+            } else if (!b.moving) o.timing = Body::Settle, o.lot = going || o.reach < 1 ? 0 : o.lot;
+            else if (!going && !t.anew && !o.led && secs < 30) o.t0 = 0.35f * o.lot, o.dt = 1 - o.t0;       // they do not all get up at once
+            timing(o, longer);
             if (!fresh) o.t0 = last.t0, o.dt = last.dt;         // only the land has changed
         }
-        if (o.led && std::fabs(o.a1 - o.a0) < 2) o.timing = Body::Settle, o.need = std::clamp(far / 60, 0.04f, 1.0f), o.lot = chance(h), timing(o, drawnOut(it, t.brisk));       // off the road, or back on it
         if (t.late > 0) o.timing = Body::Whole, o.t0 = t.late, o.dt = 1 - t.late;
-        const bool cycle = c.travel == Travel::Cycle;
+        const bool moving = o.reach > 0 && far > 0.6f;
+        const float turn = std::atan2(o.y1 + o.oy1 - w.y - w.oy, o.x1 + o.ox1 - w.x - w.ox);
+        o.far = far * o.reach;
+        o.hm = moving ? turn : q.h, o.h1 = moving && (b.moving || o.reach < 1) ? o.hm : q.h;
+        if (!foot && !animal && (towed_ || c.travel == Travel::Rail)) o.h1 = o.hm = q.h;        // guns are dragged, trains back up
+        o.march0 = a.form == Column, o.march1 = b.form == Column;
+        const bool riding = o.march0 && o.march1 && foot, cycle = c.travel == Travel::Cycle;
+        const float rate = moving ? o.far / (secs * o.dt) : 0;  // metres a second
         if (foot) {
             const uint8_t seat = it.seat != kClips ? it.seat : uint8_t(cycle ? Drive : Stand);
             auto rests = [&](const Stance& s) { return s.form != Column ? uint8_t(posture(it, s, h)) : s.off > 0 && it.seat == kClips && !cycle ? uint8_t(chance(hashOf(h, 8)) < 0.7f ? SitDown : Stand) : seat; };
-            o.clip0 = rests(a), o.clip1 = rests(b);
             auto behind = [&](const Stance& s, uint8_t by, uint8_t& clip) { if (by && it.role != Item::Crew && s.suppression <= 640) clip = by == Land::Ditch ? Prone : by == Land::Wall || chance(hashOf(h, 9)) < 0.6f ? Kneel : Stand; };
-            behind(a, p.by, o.clip0), behind(b, q.by, o.clip1);
+            o.clip1 = rests(b), behind(b, q.by, o.clip1);
+            if (bounds && it.role != Item::Crew) o.clip1 = uint8_t(b.suppression > 640 ? Hug : chance(h) < 0.6f ? Prone : Kneel);       // who is not running lies down and fires
+            if (t.anew) { o.clip0 = rests(a), behind(a, p1_[i].by, o.clip0); if (bounds) o.clip0 = o.clip1; }
+            else o.clip0 = w.clip;
             if (riding && it.role != Item::Prisoner && it.role != Item::Guard && it.role != Item::Crewman && (it.seat != kClips || cycle)) o.clipMove = seat;
-            else o.clipMove = it.role == Item::Prisoner ? Captive : it.role == Item::Guard ? Advance : riding && it.role != Item::Crewman ? March : b.fleeing || (b.assault && b.suppression > 60) || far > 100 ? Run : b.assault || b.alert ? Advance : March;
-            if (o.timing == Body::Bounds && it.role != Item::Crew) o.clip0 = o.clip1 = uint8_t(b.suppression > 640 ? Hug : chance(h) < 0.6f ? Prone : Kneel);       // who is not running lies down and fires
-        } else if (animal) o.clip0 = o.clip1 = HorseStand, o.clipMove = far < 110 ? HorseWalk : far < 290 ? HorseTrot : HorseGallop;
+            else o.clipMove = it.role == Item::Prisoner ? Captive : it.role == Item::Guard ? Advance : riding && it.role != Item::Crewman ? March : b.fleeing || (b.assault && b.suppression > 60) || rate > 2.1f ? Run : b.assault || b.alert ? Advance : March;
+        } else if (animal) o.clip0 = o.clip1 = HorseStand, o.clipMove = rate < 1.9f ? HorseWalk : rate < 4.8f ? HorseTrot : HorseGallop;
         else o.clip0 = o.clip1 = o.clipMove = Still;
-        if (it.host >= 0 && (it.hosted >> a.form & 1) && (it.hosted >> b.form & 1)) o.host = it.host;
+        if (host && host->reach > 0) o.host = it.host;
         else if (moving && !o.led && c.travel != Travel::Rail) {
             const float wide = std::max(room(it, a, c.travel), room(it, b, c.travel));
-            if (land.route(p.x + p.ox, p.y + p.oy, q.x + q.ox, q.y + q.oy, wide, way)) o.route = int32_t(t.routes.size()), o.steps = int32_t(way.size()) - 1, t.routes.insert(t.routes.end(), way.begin(), way.end());
+            if (land.route(w.x + w.ox, w.y + w.oy, o.x1 + o.ox1, o.y1 + o.oy1, wide, way)) o.route = int32_t(t.routes.size()), o.steps = int32_t(way.size()) - 1, t.routes.insert(t.routes.end(), way.begin(), way.end());
         }
-        const bool carried = it.role == Item::Weapon && it.inside;
-        o.hideMove = carried ? true : p.hide && q.hide;
+        const bool carried = towed_ && it.inside;
+        o.hideMove = carried ? true : w.hide && q.hide;
+    }
+    // Where this leaves them.
+    for (size_t i = 0; i < c.items.size(); ++i) {
+        const Body& o = t.bodies[i];
+        Left& w = t.left_[i];
+        float x, y, h;
+        bool go;
+        at(t, i, 1, 0, w.x, w.y, h, go), at(t, i, 1, 1, x, y, w.h, go);
+        w.ox = x - w.x, w.oy = y - w.y, w.led = o.led;
+        if (o.led) w.a = o.a0 + (o.a1 - o.a0) * o.reach, w.l = o.l0 + (o.l1 - o.l0) * o.reach, w.hx = o.hx, w.hy = o.hy;
+        w.going = o.reach > 0 && o.far > 0.6f && (o.reach < 1 || b.moving), w.hide = w.going && o.reach < 1 ? o.hideMove : o.reach > 0 || o.far <= 0.6f ? o.hide1 : o.hide0;
+        w.clip = o.clip1;
     }
     return t.bodies;
 }
@@ -589,34 +651,39 @@ float Field::drawnAs(const Track& t, size_t item, float f, float size) {
     const float a = room(t.s[1].form), b = room(t.s[2].form), k = a + (b - a) * f * f * (3 - 2 * f);
     return kClose + (size - kClose) * k;
 }
+Spot Field::behind(const Track& t, const Body& b, float back, float size) {
+    float h;
+    return onRoad(t.s[2].road, b.a0 - (b.a1 < b.a0 ? -back : back) + b.hx * size, b.l0 + b.hy * size, h);
+}
 void Field::at(const Track& t, size_t item, float f, float size, float& x, float& y, float& h, bool& moving) {
     const Body& b = t.bodies[item];
     size = drawnAs(t, item, f, size);
-    const float u = std::clamp((f - b.t0) / b.dt, 0.0f, 1.0f);
+    const float v = std::clamp((f - b.t0) / b.dt, 0.0f, 1.0f), u = v * b.reach;
+    moving = b.far > 0.6f && (v > 0 || b.t0 <= 0) && (v < 1 || b.t0 + b.dt >= 1);
     if (b.led) {
         const Spot q = onRoad(t.s[2].road, b.a0 + (b.a1 - b.a0) * u + b.hx * size, b.l0 + (b.l1 - b.l0) * u + b.hy * size, h);
-        x = q.x, y = q.y, moving = b.far > 0.6f && (u > 0 || b.t0 <= 0) && (u < 1 || b.t0 + b.dt >= 1);
+        x = q.x, y = q.y;
         return;
     }
     const float bx = b.x0 + (b.x1 - b.x0) * u, by = b.y0 + (b.y1 - b.y0) * u;
     x = bx + (b.ox0 + (b.ox1 - b.ox0) * u) * size, y = by + (b.oy0 + (b.oy1 - b.oy0) * u) * size;
     const float dx = b.x1 + b.ox1 - b.x0 - b.ox0, dy = b.y1 + b.oy1 - b.y0 - b.oy0, far = hyp(dx, dy);
-    moving = far > 0.6f && (u > 0 || b.t0 <= 0) && (u < 1 || b.t0 + b.dt >= 1);
-    const float into = std::clamp((f - b.t0) / 0.12f, 0.0f, 1.0f), done = std::clamp((f - b.t0 - b.dt) / 0.06f, 0.0f, 1.0f);
+    // A man turns in two seconds, a horse or a vehicle in five.
+    const float quick = man(t.cast->items[item].model) ? 2.0f : 5.0f, into = b.far > 0.6f ? std::clamp((f - b.t0) * t.secs / quick, 0.0f, 1.0f) : 0.0f, done = std::clamp((f - (b.far > 0.6f ? b.t0 + b.dt : 0.0f)) * t.secs / quick, 0.0f, 1.0f);
     h = turnBy(turnBy(b.h0, b.hm, into), b.h1, done);
     if (b.route >= 0) {                                         // weaving between trees, round houses
         const float s = u * float(b.steps);
         const int i = std::min(b.steps - 1, int(s));
         const float k = s - float(i), *r = &t.routes[size_t(b.route)];
-        auto v = [&](int j) { return r[std::clamp(j, 0, b.steps)]; };
-        const float p0 = v(i - 1), p1 = v(i), p2 = v(i + 1), p3 = v(i + 2);
+        auto to = [&](int j) { return r[std::clamp(j, 0, b.steps)]; };
+        const float p0 = to(i - 1), p1 = to(i), p2 = to(i + 1), p3 = to(i + 2);
         const float a = -p0 + 3 * p1 - 3 * p2 + p3, c = 2 * p0 - 5 * p1 + 4 * p2 - p3, d = p2 - p0;
         const float left = p1 + 0.5f * k * (d + k * (c + k * a)), slope = 0.5f * (d + k * (2 * c + 3 * k * a)) * float(b.steps) / far;
         x -= dy / far * left, y += dx / far * left;
         if (moving) h += std::atan(slope) * into * (1 - done);
     } else if (b.host >= 0 && t.bodies[size_t(b.host)].route >= 0) {        // follows what it belongs to
         const Body& o = t.bodies[size_t(b.host)];
-        const float w = std::clamp((f - o.t0) / o.dt, 0.0f, 1.0f);
+        const float w = std::clamp((f - o.t0) / o.dt, 0.0f, 1.0f) * o.reach;
         float ax, ay, ah;
         bool go;
         at(t, size_t(b.host), f, size, ax, ay, ah, go);
@@ -643,7 +710,7 @@ void Field::casualties(const sim::Battle& before, const sim::Battle& now, int i)
     const Cast& cast = *t.cast;
     const bool armour = cast.travel == Travel::Own || cast.travel == Travel::Rail;
     int salt = 0;
-    auto roll = [&] { return hashOf(uint32_t(i), uint32_t(now.tick), uint32_t(++salt)); };
+    auto roll = [&] { return hashOf(uint32_t(i), uint32_t(now.seconds()), uint32_t(++salt)); };
     auto choose = [&](auto&& fits) {
         int n = 0, pick = -1;
         for (size_t k = 0; k < cast.items.size(); ++k) if (!t.out[k] && fits(cast.items[k]) && roll() % uint32_t(++n) == 0) pick = int(k);
@@ -661,7 +728,7 @@ void Field::casualties(const sim::Battle& before, const sim::Battle& now, int i)
         o.most = drawnAs(t, size_t(item), f, 5.5f);
         o.kind = kind, o.model = it.model, o.hash = h, o.company = i, o.item = item, o.side = c.side, o.known = c.seen >= 600;
         o.clip = kind == Fallen::Man ? uint8_t(FallBack_ + h % 3) : kind == Fallen::Beast ? uint8_t(HorseFall) : uint8_t(Still);
-        o.born = float(now.tick - 1) + f, o.aim = turnBy(t.s[1].aim, t.s[2].aim, f) + (chance(hashOf(h, 5)) - 0.5f);
+        o.born = (float(from_) + f * secs_) / 60, o.aim = turnBy(t.s[1].aim, t.s[2].aim, f) + (chance(hashOf(h, 5)) - 0.5f);
         if (kind == Fallen::Man) o.heading += (chance(hashOf(h, 6)) - 0.5f) * 2;
         fallen.push_back(o);
     };
@@ -776,7 +843,7 @@ Party* Field::send(const sim::Battle& b, sim::Side side, std::vector<Member> who
     p.t.cast = p.cast.get(), p.t.out.assign(who.size(), 0);
     Stance& s = p.t.s[1];                                       // where they stood; walk() makes the first step
     s.x = s.mx = x, s.y = s.my = y, s.form = Line;
-    p.t.s[2] = s, p.t.s[0] = s, p.t.late = late;
+    p.t.s[2] = s, p.t.s[0] = s, p.t.late = late, p.t.secs = secs_;
     parties.push_back(std::move(p));
     return &parties.back();
 }
@@ -808,7 +875,7 @@ void Field::bail(const sim::Battle& b, int i, int item, float when, int crew) {
     }
     float tx = t.s[2].mx - std::cos(t.s[2].dir) * 900, ty = t.s[2].my - std::sin(t.s[2].dir) * 900;
     if (c.battalion >= 0) if (const auto& n = b.battalions[size_t(c.battalion)]; n.rallyX || n.rallyY) tx = float(n.rallyX), ty = float(n.rallyY);
-    send(b, c.side, who, -1, std::vector<int>(who.size(), -1), tx, ty, 78, false, std::min(when + 0.03f, 0.97f), 450);
+    send(b, c.side, who, -1, std::vector<int>(who.size(), -1), tx, ty, 78, false, std::min(when + 1.8f / secs_, 0.97f), 450);
 }
 // The nearest company of the other side with men to spare sends some along, back to its battalion's rallying point.
 void Field::captives(const sim::Battle& b, int i, const std::vector<int>& items) {
@@ -876,8 +943,9 @@ void Field::walk(const sim::Battle& b) {
         p.t.s[0] = std::move(p.t.s[1]), p.t.s[1] = std::move(p.t.s[2]), p.t.s[2] = Stance();
         Stance& s = p.t.s[2];
         if (p.t.cached >= 0 || p.gone > 40) p.t.late = 0;
-        p.gone = std::min(p.gone + (p.gone < p.haste ? 150 : p.pace) * (1 - p.t.late), p.length);
-        s.form = Column, s.moving = true, s.step = p.pace, s.way = p.way, s.here = p.gone;
+        const float pace = p.gone < p.haste ? 150 : p.pace;
+        p.t.secs = secs_, p.gone = std::min(p.gone + pace * span_ * (1 - p.t.late), p.length);
+        s.form = Column, s.moving = true, s.step = pace, s.way = p.way, s.here = p.gone;
         along(s.way, s.here, s.mx, s.my, s.face), s.dir = s.aim = s.face, s.x = s.mx, s.y = s.my;
     }
     std::erase_if(parties, [](const Party& p) { return p.over; });
@@ -887,9 +955,9 @@ void Field::walk(const sim::Battle& b) {
 // Who fires when, and at what, is src/sound's list. Shells on the way to a company are moved with its picture; the rest is
 // tied to figures only where somebody looks.
 void Field::shoot(const sim::Battle& before, const sim::Battle& now) {
-    if (volleys.size() > size_t(kSmokeLife * sound::kFastest / 60) + 2) volleys.pop_front();
+    while (!volleys.empty() && float(from_ - volleys.front().until) > kSmokeLife * sound::kFastest + 60) volleys.pop_front();
     Volley v;
-    v.tick = now.tick, v.placed.assign(now.companies.size(), 0);
+    v.from = from_, v.until = clock, v.placed.assign(now.companies.size(), 0);
     std::vector<sound::Shot> list;
     for (size_t i = 0; i < now.companies.size(); ++i) {
         v.first.push_back(uint32_t(v.shots.size()));
@@ -900,10 +968,10 @@ void Field::shoot(const sim::Battle& before, const sim::Battle& now) {
         for (sound::Shot& s : list) {
             if (t) s.tx += t->mx - float(now.companies[size_t(c.target)].x) / 10, s.ty += t->my - float(now.companies[size_t(c.target)].y) / 10;
             v.shots.push_back({s});
-            const uint32_t h = hashOf(uint32_t(i), uint32_t(now.tick), uint32_t(s.chance * 1e6f));
+            const uint32_t h = hashOf(uint32_t(i), uint32_t(from_), uint32_t(s.chance * 1e6f));
             const float size = s.arm == sound::Arm::Gun105 ? 1.0f : s.arm == sound::Arm::Gun75 || s.arm == sound::Arm::Gun75Short ? 0.8f : 0.62f;
             if (s.arm >= sound::Arm::Mortar && s.arm != sound::Arm::Gun20 && s.arm != sound::Arm::Gun37 && !s.smoke && !s.armour && chance(h) < 0.16f)     // a few leave a hole one can see
-                holes.push_back({s.tx, s.ty, (0.6f + 0.65f * chance(hashOf(h, 1))) * size, float(before.tick) + (s.at + s.flight) / 60});
+                holes.push_back({s.tx, s.ty, (0.6f + 0.65f * chance(hashOf(h, 1))) * size, (float(from_) + s.at + s.flight) / 60});
         }
     }
     v.first.push_back(uint32_t(v.shots.size()));
@@ -911,7 +979,7 @@ void Field::shoot(const sim::Battle& before, const sim::Battle& now) {
 }
 
 void Field::place(const sim::Battle& now, int i) {
-    if (volleys.empty() || volleys.back().tick != tick) return;
+    if (volleys.empty() || volleys.back().until != clock) return;
     Volley& v = volleys.back();
     if (v.placed[size_t(i)]) return;
     v.placed[size_t(i)] = 1;
@@ -936,7 +1004,7 @@ void Field::place(const sim::Battle& now, int i) {
     }
     for (uint32_t q = v.first[size_t(i)]; q < v.first[size_t(i) + 1]; ++q) {
         Round& r = v.shots[q];
-        const float f = r.s.at / 60;
+        const float f = r.s.at / t.secs;
         if (r.item >= 0 && f <= t.retimed) continue;            // fired already
         const auto& can = who[r.s.vehicle][std::clamp<int>(r.s.group, 0, sim::kGroups - 1)];
         float x, y, h;
@@ -947,7 +1015,7 @@ void Field::place(const sim::Battle& now, int i) {
         at(t, size_t(r.item), f, 0, r.s.x, r.s.y, h, go), at(t, size_t(r.item), f, 1, x, y, h, go);
         r.ox = x - r.s.x, r.oy = y - r.s.y;
         if (foe) {                                              // somebody or something in the other company
-            const float then = std::min(1.0f, f + r.s.flight / 60);
+            const float then = std::min(1.0f, f + r.s.flight / t.secs);
             for (uint32_t k = 0; k < 8; ++k) {
                 const uint32_t p = hashOf(uint32_t(r.s.chance * 1e6f), k, 5);
                 const size_t m = p % foe->bodies.size();
@@ -974,15 +1042,15 @@ void Field::place(const sim::Battle& now, int i) {
     }
 }
 
-void Field::minute(const sim::Battle& before, const sim::Battle& now) {
-    if (before.tick != tick || tracks.size() != now.companies.size()) begin(before, &now, false);
-    tick = now.tick;
+void Field::beat(const sim::Battle& before, const sim::Battle& now) {
+    if (before.seconds() != clock || tracks.size() != now.companies.size()) begin(before, &now, false);
+    from_ = before.seconds(), clock = now.seconds(), secs_ = float(std::max(1, clock - from_)), span_ = secs_ / 60;
     for (size_t i = 0; i < tracks.size(); ++i) {
         Track& t = tracks[i];
-        t.s[0] = std::move(t.s[1]), t.s[1] = std::move(t.s[2]), t.s[2] = Stance();
+        t.s[0] = std::move(t.s[1]), t.s[1] = std::move(t.s[2]), t.s[2] = Stance(), t.secs = secs_;
         if (now.companies[i].gone() && before.companies[i].gone()) continue;
         if (before.companies[i].gone()) {                       // back in the fight, with something repaired
-            t.quiet = 99, t.trail.clear(), t.push = {0, 0}, t.lag = 0;
+            t.quiet = 99, t.trail.clear(), t.push = {0, 0}, t.lag = 0, t.cached = -1;
             stand(now, nullptr, int(i), t.s[2]), t.s[0] = t.s[1] = t.s[2];
         } else stand(now, &before, int(i), t.s[2]);
     }
@@ -990,35 +1058,37 @@ void Field::minute(const sim::Battle& before, const sim::Battle& now) {
     for (size_t i = 0; i < tracks.size(); ++i) if (before.companies[i].gone()) tracks[i].s[0] = tracks[i].s[1] = tracks[i].s[2];
     for (size_t i = 0; i < tracks.size(); ++i) casualties(before, now, int(i));
     walk(now), shoot(before, now), sound::follow(raids, before, now);
-    for (const sound::Raid& r : raids) if (r.state == sound::Raid::Hits && std::any_of(now.bombed.begin(), now.bombed.end(), [&](auto& s) { return float(s.x) == r.x && float(s.y) == r.y; }))
+    if (!before.beat) for (const sound::Raid& r : raids) if (r.state == sound::Raid::Hits && std::any_of(now.bombed.begin(), now.bombed.end(), [&](auto& s) { return float(s.x) == r.x && float(s.y) == r.y; }))
         for (int k = 0; k < r.aircraft; ++k) holes.push_back({r.x + r.target(k).x, r.y + r.target(k).y, 3.4f, float(before.tick) + 0.9f});
     if (holes.size() > 6000) holes.erase(holes.begin(), holes.begin() + 1000);
     // The other side finds the dead when it comes near them, or when it can see the company they belong to beside them.
-    for (size_t k = 0, looked = 0; k < fallen.size() && looked < 400; ++k) {
+    for (size_t k = 0, looked = 0; k < fallen.size() && looked < size_t(400 * std::clamp(span_, 0.25f, 1.0f)); ++k) {
         Fallen& f = fallen[check_++ % fallen.size()];
         if (f.known) continue;
         ++looked;
         float x, y;
         lies(f, 1, x, y);
-        const auto& own = now.companies[size_t(f.company)];
-        f.known = own.seen >= 600 && !own.gone() && hyp(float(own.x) / 10 - x, float(own.y) / 10 - y) < 400;
+        const sim::Company* own_ = f.company >= 0 ? &now.companies[size_t(f.company)] : nullptr;
+        const sim::Company& own = own_ ? *own_ : now.companies[0];
+        f.known = own_ && own.seen >= 600 && !own.gone() && hyp(float(own.x) / 10 - x, float(own.y) / 10 - y) < 400;
         for (const auto& c : now.companies) if (!f.known && c.side != f.side && !c.gone()) f.known = hyp(float(c.x) / 10 - x, float(c.y) / 10 - y) < 700;
     }
 }
 
 void Field::sync(const sim::Battle&, const sim::Battle& now, bool restart) {
-    if (restart || now.tick != tick || tracks.size() != now.companies.size()) begin(now, nullptr, false);
+    if (restart || now.seconds() != clock || tracks.size() != now.companies.size()) begin(now, nullptr, false);
 }
 void Field::show(const sim::Battle& before, const sim::Battle& now) {
-    if (now.tick == tick && tracks.size() == now.companies.size()) return;
-    if (before.tick != tick || tracks.size() != before.companies.size()) begin(before, before.tick == now.tick ? nullptr : &now, tracks.size() == now.companies.size());
-    if (before.tick != now.tick) minute(before, now);
+    if (now.seconds() == clock && tracks.size() == now.companies.size()) return;
+    if (before.seconds() != clock || tracks.size() != before.companies.size()) begin(before, before.seconds() == now.seconds() ? nullptr : &now, tracks.size() == now.companies.size());
+    if (before.seconds() != now.seconds()) beat(before, now);
 }
 
 void Field::begin(const sim::Battle& now, const sim::Battle* after, bool keep) {
     tracks.assign(now.companies.size(), {}), volleys.clear(), parties.clear(), raids.clear();
-    if (!keep) fallen.clear(), holes.clear();
-    tick = -1;
+    if (!keep && !heir) fallen.clear(), holes.clear();
+    heir = false;
+    clock = -1, span_ = 1, secs_ = 60, from_ = now.seconds();
     for (size_t i = 0; i < tracks.size(); ++i) {
         const sim::Company& c = now.companies[i];
         Track& t = tracks[i];
@@ -1028,7 +1098,7 @@ void Field::begin(const sim::Battle& now, const sim::Battle* after, bool keep) {
         stand(now, nullptr, int(i), t.s[2], after);
     }
     spread(now);
-    tick = now.tick;
+    clock = now.seconds();
     for (size_t i = 0; i < tracks.size(); ++i) {
         Track& t = tracks[i];
         t.s[0] = t.s[1] = t.s[2];

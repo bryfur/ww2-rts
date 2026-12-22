@@ -2,6 +2,7 @@
 #pragma once
 #include "bridges.hpp"
 #include "gpu.hpp"
+#include "models.hpp"
 #include "shapes.hpp"
 #include "view.hpp"
 #include "map/weather.hpp"
@@ -32,6 +33,8 @@ struct FrameData {                      // matches `frame` in shaders/common.gls
 class Terrain {
 public:
     void init(Gpu& gpu, map::World& world, Format colour, Format depth, int samples);
+    // Houses and trees from the file of models, where it has them. Before the first prepare().
+    void plant(render::Models* m, const render::Planting* p) { models_ = m, planting_ = p; }
     void shutdown();
     ~Terrain() { shutdown(); }
     // Chooses tiles and copies newly loaded ones to the GPU. Call before rendering starts.
@@ -67,16 +70,18 @@ private:
         bool sea = false;
         uint32_t count[map::kThingKinds] = {};
         int things = -1;                // slot in the thing buffer
+        bool bare = false;              // it has houses and trees, and there was no slot for them
+        render::Planted planted;        // those of them drawn as models from Blender
         float coarse[33 * 33];          // heights for the CPU
     };
-    struct Gone { uint64_t key; std::unique_ptr<map::Tile> tile; };
+    struct Gone { uint64_t key; std::unique_ptr<map::Tile> tile; render::Planted planted; };
     struct Drawn {                      // matches Tile in shaders/common.glsl
         float origin[2]; float size, reach;
         int32_t world[2];
         uint32_t layer, parent;
         float parentOffset[2]; float fade; uint32_t level;
     };
-    struct ThingDraw { int slot; float x, y, size, fade, dist; };
+    struct ThingDraw { int slot; float x, y, size, fade, dist, z0, z1; };
     void visit(int level, uint32_t x, uint32_t y, int parent);
     void want(int level, uint32_t x, uint32_t y, float dist);
     void upload(double time);
@@ -88,10 +93,14 @@ private:
     float distance(float x0, float y0, float x1, float y1, float z0, float z1) const;
 
     static constexpr uint32_t kShadow = 4096;
-    static constexpr int kSlots = 640, kThingSlots = 112, kThingMax = int(map::kThingMost);
+    static constexpr int kSlots = 640,     // for tiles, or as many as the card has layers
+         kThingSlots = 112, kThingMax = int(map::kThingMost);
     Gpu* gpu_ = nullptr;
     map::World* world_ = nullptr;
     Bridges bridges_;
+    render::Models* models_ = nullptr;
+    const render::Planting* planting_ = nullptr;
+    std::vector<render::Models::ThingTile> plots_;
     Image heights_, covers_, lines_, marks_, lands_, skies_, owners_, noise_, shadow_;
     Buffer things_, meshes_, countries_, index_;
     ShapeRange mesh_[map::kThingKinds][2];

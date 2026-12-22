@@ -140,8 +140,12 @@ int main(int, char** argv) {
         g.threads = 1;
         const bool there = b.load(saved.find("theatre")->bytes) && g.load(saved);
         check(there && !g.list.empty(), "it can be opened from a file: battles", double(g.list.size()));
-        for (int h = 25; h < std::min(hours, 40); ++h) hour(b, g, 1);
-        check(hours > 40 || (b.hash() == a.hash() && g.hash(b) == fights->hash(a)), "and goes on to the same war with one thread", 1);
+        for (int h = 25; h < std::min(hours, 40); ++h) {        // and watched beat by beat, as somebody would who has zoomed in
+            for (auto& f : g.list) f.watched = true;
+            for (int s = 10; s <= 3600; s += 10) g.reach(b.hour * 3600 + s, 1);
+            b.step(), g.hour(b);
+        }
+        check(hours > 40 || (b.hash() == a.hash() && g.hash(b) == fights->hash(a)), "and goes on to the same war with one thread, watched beat by beat", 1);
     }
     printf("%d failures\n", failed);
     return failed != 0;

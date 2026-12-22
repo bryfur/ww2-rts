@@ -35,7 +35,7 @@ bool View::pick(float sx, float sy, double& x, double& y) const {
     return false;
 }
 
-double Game::minutes() const { return tick_ - 1 + fraction_; }
+double Game::minutes() const { return (seconds_ - span_ * (1 - fraction_)) / 60; }
 
 bool Game::adopt(int hq, size_t option) {
     if (settle) settle();
@@ -66,7 +66,7 @@ bool Game::startMokra(map::World& world) {
     return true;
 }
 void Game::enter(std::unique_ptr<sim::Battle> b, const scenario::Scene& where, std::string name) {
-    tick_ = b->tick, fraction_ = 1, stopped_ = -1;
+    seconds_ = b->seconds(), fraction_ = 1, stopped_ = -1;
     auto before = std::make_shared<sim::Battle>(*b);
     leave(), table(Stand::kBattle + battles + 1, std::move(before), std::move(b), where, name);
 }
@@ -147,17 +147,23 @@ bool Game::plan(int battalion, std::vector<sim::Task> p, std::vector<sim::Cue> c
 }
 void Game::advance(double real) {
     if (paused) return;
-    fraction_ += real * speed;
+    double left = real * speed;                                 // minutes to go
     // The clock slows before the picture does: half of a slow frame may go to the war, and 8 ms of a quick one.
     auto until = std::chrono::steady_clock::now() + std::chrono::microseconds(std::max(8000, int(real * 500000)));
-    while (fraction_ >= 1) {
-        if (now_ && tick_ == stopAt && stopped_ != stopAt) { stopped_ = stopAt, paused = true, fraction_ = 1; break; }
-        if (runner) { if (!runner(tick_ + 1)) { fraction_ = std::min(fraction_, 0.9999); break; } }
-        else if (now_) *before_ = *now_, now_->step();
-        ++tick_, fraction_ -= 1;
-        if (now_) for (auto& f : onMinute) f(*before_, *now_);
-        if (paused) { fraction_ = 0; break; }                   // something has happened that the player wants to see
-        if (std::chrono::steady_clock::now() > until) { fraction_ = std::min(fraction_, 0.999); break; }
+    for (;;) {
+        const double span = span_ / 60.0;
+        if (fraction_ * span + left < span) { fraction_ += left / span; break; }
+        left -= (1 - fraction_) * span, fraction_ = 1;
+        if (now_ && seconds_ == stopAt * 60 && stopped_ != stopAt) { stopped_ = stopAt, paused = true; break; }
+        // Nobody can follow a beat when a minute takes less than a second.
+        const int to = speed > 1 ? (seconds_ / 60 + 1) * 60 : seconds_ + 10;
+        if (runner) { if (!runner(to)) break; }                 // divisions are being placed: what is shown stands still for a moment
+        else if (now_) { *before_ = *now_; if (speed > 1) now_->step(); else now_->pulse(); }
+        span_ = to - seconds_, seconds_ = to, fraction_ = 0;
+        if (now_) for (auto& f : onBeat) f(*before_, *now_);
+        if (now_ && to % 60 == 0) for (auto& f : onMinute) f(*before_, *now_);
+        if (paused) break;                                      // something has happened that the player wants to see
+        if (std::chrono::steady_clock::now() > until) left = std::min(left, 0.999 * span_ / 60);
     }
     if (table_) stands[0].between = float(fraction_);
     reel.run(minutes() * 60, speed * 60);

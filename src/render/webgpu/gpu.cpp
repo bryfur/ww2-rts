@@ -141,11 +141,12 @@ void Gpu::init(SDL_Window* window, uint32_t width, uint32_t height, bool validat
     name = std::string(info.device.data, info.device.length) + " (WebGPU)", small = info.adapterType != wgpu::AdapterType::DiscreteGPU;
     // What we ask for beyond the least a browser offers. docs/webgpu.md says who has it. The same list is in web/index.html.
     std::vector<wgpu::FeatureName> want;
+    const bool least = std::getenv("WW2_LEAST");         // to test: as on a card with nothing beyond the default limits, and without BC7
     for (auto f : {wgpu::FeatureName::TextureFormatsTier1, wgpu::FeatureName::Float32Filterable, wgpu::FeatureName::RG11B10UfloatRenderable, wgpu::FeatureName::TextureCompressionBC, wgpu::FeatureName::TimestampQuery})
-        if (i.adapter.HasFeature(f)) want.push_back(f);
+        if (i.adapter.HasFeature(f) && !(least && f == wgpu::FeatureName::TextureCompressionBC)) want.push_back(f);
     wgpu::Limits have, need;
     i.adapter.GetLimits(&have);
-    need.maxTextureArrayLayers = std::min(have.maxTextureArrayLayers, 2048u);
+    need.maxTextureArrayLayers = std::min(have.maxTextureArrayLayers, least ? 256u : 2048u);
     need.maxTextureDimension2D = std::min(have.maxTextureDimension2D, 16384u);
     need.maxBufferSize = std::min<uint64_t>(have.maxBufferSize, 1u << 30), need.maxStorageBufferBindingSize = std::min<uint64_t>(have.maxStorageBufferBindingSize, 1u << 30);
     wgpu::DeviceDescriptor dd;
@@ -172,7 +173,7 @@ void Gpu::init(SDL_Window* window, uint32_t width, uint32_t height, bool validat
     i.timed = i.device.HasFeature(wgpu::FeatureName::TimestampQuery);
     wgpu::Limits got;
     i.device.GetLimits(&got);
-    mostLayers = got.maxTextureArrayLayers;
+    mostLayers = got.maxTextureArrayLayers, bc7 = i.device.HasFeature(wgpu::FeatureName::TextureCompressionBC);
 
     i.ring = {new WBuffer, kRing};
     wgpu::BufferDescriptor bd;
@@ -410,7 +411,8 @@ Pipeline Gpu::pipeline(const PipelineInfo& p) {
         i.bufferSet[p.buffers] = e.empty() ? i.nothing : i.layoutOf(e);
     }
     std::vector<wgpu::BindGroupLayout> sets{i.commonSet, i.bufferSet[p.buffers]};
-    for (auto& t : p.textures) if (t) sets.push_back(static_cast<WTextures*>(t.handle)->layout);
+    const int last = p.textures[1] ? 2 : p.textures[0] ? 1 : 0;
+    for (int k = 0; k < last; ++k) sets.push_back(p.textures[k] ? static_cast<WTextures*>(p.textures[k].handle)->layout : i.nothing);
     std::vector<WGPUBindGroupLayout> key;
     for (auto& s : sets) key.push_back(s.Get());
     auto& layout = i.layouts[key];
@@ -420,7 +422,7 @@ Pipeline Gpu::pipeline(const PipelineInfo& p) {
         layout = i.device.CreatePipelineLayout(&d);
     }
     wgpu::RenderPipelineDescriptor d;
-    d.layout = layout, d.vertex.module = m[0], d.vertex.entryPoint = "main", d.multisample.count = uint32_t(p.samples);
+    d.layout = layout, d.vertex.module = m[0], d.vertex.entryPoint = "main", d.multisample.count = uint32_t(p.samples), d.primitive.frontFace = wgpu::FrontFace::CW;
     wgpu::BlendState blend;                             // premultiplied alpha
     blend.color.srcFactor = blend.alpha.srcFactor = wgpu::BlendFactor::One, blend.color.dstFactor = blend.alpha.dstFactor = wgpu::BlendFactor::OneMinusSrcAlpha;
     wgpu::ColorTargetState colour;
@@ -480,7 +482,7 @@ void Gpu::use(const Pipeline& p, std::initializer_list<const Buffer*> buffers, s
         i.pass.SetBindGroup(1, g);
     } else i.pass.SetBindGroup(1, i.empty);
     uint32_t n = 2;
-    for (auto& t : textures) { if (t) i.pass.SetBindGroup(n, static_cast<WTextures*>(t.handle)->group); ++n; }
+    for (auto& t : textures) i.pass.SetBindGroup(n++, t ? static_cast<WTextures*>(t.handle)->group : i.empty);
 }
 void Gpu::constants(const void* data, size_t bytes) {
     const Raw r = take(kConstants, 256);

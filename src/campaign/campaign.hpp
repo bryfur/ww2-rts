@@ -107,8 +107,8 @@ struct Post {
     int32_t gone = 0;                                           // thousandths of the way to `next`; hours to load or unload a train
     bool same(const Post& o) const { return kind == o.kind && facing == o.facing && slot == o.slot && slots == o.slots && cell == o.cell && next == o.next && gone == o.gone; }
 };
-// Where a battle left a company. `number`: in its division, as deploy::unfold() counts them. Map metres; a unit vector in thousandths.
-struct Place { int16_t number = 0; int32_t x = 0, y = 0; int16_t men = 0, faceX = 1000, faceY = 0; };
+// Where a battle left a company. `number`: in its division, as deploy::unfold() counts them; or in the battalion `troop` lent to it. Map metres; a unit vector in thousandths.
+struct Place { int16_t number = 0; int32_t x = 0, y = 0; int16_t men = 0, faceX = 1000, faceY = 0; int32_t troop = -1; };
 
 struct Unit {                                                   // a division, or a brigade that fights by itself
     std::string id, name;

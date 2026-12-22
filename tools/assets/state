@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+# What the game asks for and what the file of models has: tools/assets/state [models.pack]
+# Reads the names of enum Model, data/units/looks.tsv, the map's kinds and regions; prints what is there, by level, and what is missing.
+import json, os, re, struct, subprocess, sys
+os.chdir(os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', '..'))
+f = sys.argv[1] if len(sys.argv) > 1 else 'out/assets/models.pack'
+names = subprocess.run(['tools/dev/run', 'out/test_pack', '--names', f], capture_output=True, text=True).stdout.split('\n')
+have = {l.split('\t')[0]: l.split('\t')[1:] for l in names if '\t' in l}
+src = open('src/units/models.hpp').read()
+enum = re.sub(r'//[^\n]*', '', src[src.index('enum Model'):src.index('kModels')])
+want = [n for n in re.findall(r'\b[A-Z][A-Za-z0-9]+\b', enum[enum.index('{'):]) if not n.endswith('Tow') and not (n.endswith('Turret') or n == 'T28Small')]
+looks = [n for l in open('data/units/looks.tsv').read().split('\n') if l and l[0] != '#' and not l.startswith('part\t') for n in l.split('\t')[2].split()]
+def missing(l): return [n for n in dict.fromkeys(l) if n not in have]
+print(f'{len(have)} models in {f}')
+print('of the enum missing:', ', '.join(missing(want)) or 'none')
+print('of looks.tsv missing:', ', '.join(missing(looks)) or 'none')
+rows = [l.split('\t') for l in open('data/map/regions.tsv').read().split('\n') if l and l[0] != '#'][1:]
+for kind in ('Cottage', 'Barn', 'TownHouse', 'Tenement', 'Church', 'Factory', 'Windmill', 'Castle', 'Bunker', 'Wall'):
+    bare = [r[0] for r in rows if not any(f'{kind}_{s}_1' in have for s in r[1].split(','))]
+    print(f'{kind}: ' + ('everywhere' if not bare else 'nowhere' if len(bare) == len(rows) else f'{len(rows) - len(bare)} of {len(rows)} regions; not in ' + ', '.join(bare)))
+known = set(want) | set(looks)
+print('in the pack but asked for by nobody by name:', ', '.join(sorted(n for n in have if n.split('.')[0] not in known and '_' not in n)))

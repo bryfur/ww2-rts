@@ -64,10 +64,10 @@ std::vector<uint8_t> camps(const Campaign& c) {
 }
 
 // ---- Time -----------------------------------------------------------------------------------------------------
-void Fights::until(int tick, int threads) {
+void Fights::reach(int seconds, int threads) {
     // The slowest first, so that nobody waits for one that was begun last.
-    work_.clear(), at_ = 0, to_ = tick;
-    for (size_t i = 0; i < list.size(); ++i) if (list[i].battle->tick < tick) work_.push_back({-list[i].battle->toil(), i});
+    work_.clear(), at_ = 0, to_ = seconds;
+    for (size_t i = 0; i < list.size(); ++i) if (list[i].battle->seconds() < seconds) work_.push_back({-list[i].battle->toil(), i});
     std::sort(work_.begin(), work_.end());
     const int hands = std::min(threads, int(work_.size())) - 1;
     if (hands > 0) {
@@ -86,9 +86,11 @@ void Fights::until(int tick, int threads) {
 void Fights::run() {
     for (size_t k; (k = at_++) < work_.size();) {
         Fight& f = list[work_[k].second];
-        while (f.battle->tick < to_) {
-            if (f.watched && f.battle->tick == to_ - 1) { if (f.before) *f.before = *f.battle; else f.before = std::make_shared<sim::Battle>(*f.battle); }
-            f.battle->step();
+        while (f.battle->seconds() < to_) {
+            const bool minute = !f.battle->beat && to_ - f.battle->seconds() >= 60;
+            if (f.watched && to_ - f.battle->seconds() <= (minute ? 60 : 60 / f.battle->beats)) { if (f.before) *f.before = *f.battle; else f.before = std::make_shared<sim::Battle>(*f.battle); }
+            if (minute) f.battle->step(); else f.battle->pulse();
+            if (f.battle->beat) continue;                       // counted by the minute, whoever watches
             f.contact += f.battle->inContact();
             int fired = 0;
             if (f.battle->inContact()) for (auto& m : f.battle->companies) fired += m.fired;
@@ -508,6 +510,7 @@ bool Fights::join(Campaign& c, std::shared_ptr<sim::Battle> mokra, const scenari
     Fight f;
     f.tie = joinMokra(c, *mokra, at);
     if (!f.tie.sector) return false;
+    deploy::recognise(f.tie, c, layout_, *mokra);               // which company of its division each of them is
     f.id = f.tie.sector, f.name = "Mokra", f.hour = c.hour, f.scene = at, f.battle = std::move(mokra), f.shot = f.battle->tick;
     f.battle->scene = f.tie.scene;
     for (auto& q : f.tie.forces) {

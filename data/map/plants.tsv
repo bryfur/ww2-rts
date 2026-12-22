@@ -1,0 +1,17 @@
+# Which trees stand for the plants of the map (src/render/planting.cpp). kind: as the map has them. where: wood (many together), field (alone, in a
+# hedge or an avenue), small (an orchard, a garden: under 0.56 of full size). stems: models Stem_1, Stem_2 ... of the pack, all that exist, by chance.
+kind	where	stems
+Spruce	wood	Spruce_wood
+Spruce	field	Spruce_field,Spruce_wood
+Pine	wood	Pine_wood
+Pine	field	Pine_field
+Pine	small	Pine_young
+Broadleaf	wood	Oak_wood,Beech_wood,Alder_wood
+Broadleaf	field	Oak_field,Lime_field,Oak_field
+Broadleaf	small	Apple,Cherry
+Birch	wood	Birch_wood
+Birch	field	Birch_field
+Birch	small	Birch_young
+Poplar	field	Poplar
+Olive	field	Olive
+Bush	field	Bush,Willow_bush

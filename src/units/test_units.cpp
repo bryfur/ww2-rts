@@ -10,13 +10,18 @@
 #include "../sound/fire.cpp"
 #include "../sound/raid.cpp"
 #include "cast.cpp"
+#include "eyes.hpp"
 #include "field.cpp"
 #include "land.cpp"
 #include "models.cpp"
+#include "relics.hpp"
 #include "roads.cpp"
 #include <chrono>
 #include <fstream>
 #include <sstream>
+
+// On by a beat, as the game goes when somebody can see it; every other hour by whole minutes, as it goes when the clock runs fast.
+static void onward(sim::Battle& b) { if (b.beat || b.tick / 60 % 2) b.pulse(); else b.step(); }
 
 int main() {
     const char *d = std::getenv("WW2_DATA"), *home = std::getenv("HOME");
@@ -111,7 +116,7 @@ int main() {
     std::string who;
     size_t dead = 0;
     int lost = 0;
-    std::vector<std::vector<units::Body>> last(b.companies.size());
+    std::vector<std::vector<units::Left>> last(b.companies.size());
     std::vector<uint32_t> shown;                                // the dead the other side has seen: they stay seen
     // Fire at a place falls there, and not on whoever the battery saw last.
     size_t planned = 0, smoke = 0;
@@ -146,7 +151,7 @@ int main() {
                 units::Field::at(p.t, k, 0, 1, x, y, h, go);
                 if (!first && std::hypot(was[k].first - x, was[k].second - y) > 0.06f) fail("somebody jumps on his way, minute " + std::to_string(b.tick));
                 units::Field::at(p.t, k, 1, 1, x, y, h, go);
-                if (!first && std::hypot(was[k].first - x, was[k].second - y) > std::max(p.pace, p.haste > 0 ? 150.0f : 0.0f) * 1.6f + 25) fail("a party runs, minute " + std::to_string(b.tick));
+                if (!first && std::hypot(was[k].first - x, was[k].second - y) > std::max(p.pace, p.haste > 0 ? 150.0f : 0.0f) * 1.6f * p.t.secs / 60 + 25) fail("a party runs, minute " + std::to_string(b.tick));
                 if (first) was.push_back({x, y}); else was[k] = {x, y};
                 if (p.lent[k] >= 0 && ++lent[{p.home, p.lent[k]}] > 1) fail("one man is in two places");
                 if (p.lent[k] >= 0 && f.tracks[size_t(p.home)].out[size_t(p.lent[k])] != units::Track::Away) fail("a man on his way is with his company too");
@@ -159,14 +164,18 @@ int main() {
         for (size_t i = 0; i < f.tracks.size(); ++i) for (size_t k = 0; k < f.tracks[i].out.size(); ++k)
             if (f.tracks[i].out[k] == units::Track::Away && !lent.count({int(i), int(k)})) fail(b.companies[i].name + " has lost sight of somebody, minute " + std::to_string(b.tick));
     };
-    for (int minute = 0; minute < 14 * 60; ++minute) {
+    const int began = b.seconds();
+    size_t lying = 0;
+    size_t count = 0;
+    while (b.seconds() < began + 14 * 3600) {
         sim::Battle before = b;
-        b.step();
-        one.minute(before, b), two.minute(before, b);
+        onward(b), ++count;
+        const float secs = float(b.seconds() - before.seconds());
+        one.beat(before, b), two.beat(before, b);
         // As long as smoke hangs in the air at the highest speed, the shot it comes from must be remembered.
-        if (one.volleys.front().tick > std::max(before.tick + 1 - minute, int(float(b.tick) - 1 - units::kSmokeLife * sound::kFastest / 60))) fail("shell smoke is cut off, minute " + std::to_string(b.tick));
+        if (float(one.volleys.front().from) > std::max(float(began), float(before.seconds()) - units::kSmokeLife * sound::kFastest)) fail("shell smoke is cut off, minute " + std::to_string(b.tick));
         // Every shot comes from somebody who has the weapon and is still there, the same one every time.
-        for (size_t i = size_t(b.tick) % 5; i < b.companies.size(); i += 5) {
+        for (size_t i = count % 5; i < b.companies.size(); i += 5) {
             one.place(b, int(i)), two.place(b, int(i));
             const units::Track& t = one.tracks[i];
             for (uint32_t q = one.volleys.back().first[i]; q < one.volleys.back().first[i + 1]; ++q) {
@@ -178,22 +187,25 @@ int main() {
                 const units::Item& it = t.cast->items[size_t(r.item)];
                 float x, y, h;
                 bool go;
-                one.at(int(i), size_t(r.item), r.s.at / 60, 1, x, y, h, go);
-                if (t.left(size_t(r.item), r.s.at / 60) || r.s.vehicle != (it.role == units::Item::Fighting) || (it.group >= 0 && it.group != r.s.group)) fail(b.companies[i].name + ": the wrong one fires, minute " + std::to_string(b.tick));
+                one.at(int(i), size_t(r.item), r.s.at / secs, 1, x, y, h, go);
+                if (t.left(size_t(r.item), r.s.at / secs) || r.s.vehicle != (it.role == units::Item::Fighting) || (it.group >= 0 && it.group != r.s.group)) fail(b.companies[i].name + ": the wrong one fires, minute " + std::to_string(b.tick));
                 if (std::hypot(r.s.x + r.ox - x, r.s.y + r.oy - y) > (t.cast->travel == units::Travel::Rail ? 8 : 6)) fail(b.companies[i].name + ": a flash " + std::to_string(std::hypot(r.s.x + r.ox - x, r.s.y + r.oy - y)) + " m from its gun");
             }
         }
         plannedFire(one, b), partiesGo(one, b);
-        for (auto& q : b.bombed) {
+        // Whoever falls, falls in the beat in which the battle lost him, and is not lying there earlier.
+        for (; lying < one.fallen.size(); ++lying) if (const float t = one.fallen[lying].born * 60; t < float(before.seconds()) - 0.5f || t > float(b.seconds()) + 0.5f) fail("somebody falls at another time than the battle has it, minute " + std::to_string(b.tick));
+        lying = one.fallen.size();
+        if (before.beat == 0) for (auto& q : b.bombed) {
             ++raids;
             auto r = std::find_if(one.raids.begin(), one.raids.end(), [&](auto& r) { return r.tick == q.tick && r.state == sound::Raid::Hits && r.x == float(q.x) && r.y == float(q.y); });
             if (r == one.raids.end() || r->aircraft != q.aircraft) fail("a raid is not seen");
             else if (std::count_if(one.holes.begin(), one.holes.end(), [&](auto& h) { return h.size > 3 && std::hypot(h.x - r->x, h.y - r->y) < 400; }) < q.aircraft) fail("bombs leave no holes");
             if (b.tick - 1 - scenario::kStart > 40 && !std::count(coming.begin(), coming.end(), std::pair{r->tick, r->px})) fail("a raid comes out of nowhere");
         }
-        coming.clear();
-        for (auto& r : one.raids) if (r.state == sound::Raid::Coming) coming.push_back({r.tick, r.px});
-        for (auto& r : one.raids) if (r.state == sound::Raid::Coming && r.tick < b.tick) fail("a raid is still coming when it is over");
+        if (!b.beat) coming.clear();
+        if (!b.beat) for (auto& r : one.raids) if (r.state == sound::Raid::Coming) coming.push_back({r.tick, r.px});
+        for (auto& r : one.raids) if (r.state == sound::Raid::Coming && r.tick * 60 < before.seconds()) fail("a raid is still coming when it is over");
         for (auto& f : one.fallen) {
             const sim::Side other = f.side == sim::Side::Germany ? sim::Side::Poland : sim::Side::Germany;
             const bool was = std::binary_search(shown.begin(), shown.end(), f.hash), is = one.shows(f, other);
@@ -201,14 +213,14 @@ int main() {
             if (!is || was) continue;
             shown.insert(std::upper_bound(shown.begin(), shown.end(), f.hash), f.hash);
             const auto& c = b.companies[size_t(f.company)];
-            bool near = c.seen >= 600 && (f.born > float(b.tick - 1) || std::hypot(float(c.x) / 10 - f.x, float(c.y) / 10 - f.y) < 500);
+            bool near = c.seen >= 600 && (f.born > float(before.seconds()) / 60 - 0.01f || std::hypot(float(c.x) / 10 - f.x, float(c.y) / 10 - f.y) < 500);
             for (auto& q : b.companies) near |= q.side == other && !q.gone() && std::hypot(float(q.x) / 10 - f.x, float(q.y) / 10 - f.y) < 760;
             if (!near) {
                 float x, y, e = 1e9f;
                 one.lies(f, 1, x, y);
                 for (auto& q : b.companies) if (q.side == other && !q.gone()) e = std::min(e, std::hypot(float(q.x) / 10 - x, float(q.y) / 10 - y));
                 char more[160];
-                snprintf(more, sizeof more, ": fell %.1f minutes ago, kind %d, its company located %d now and %d before, %.0f m away, the enemy %.0f m, drawn %.0f m from its place", float(b.tick) - f.born, int(f.kind), c.seen, before.companies[size_t(f.company)].seen, std::hypot(float(c.x) / 10 - x, float(c.y) / 10 - y), e, std::hypot(f.ox, f.oy));
+                snprintf(more, sizeof more, ": fell %.1f minutes ago, kind %d, its company located %d now and %d before, %.0f m away, the enemy %.0f m, drawn %.0f m from its place", float(b.seconds()) / 60 - f.born, int(f.kind), c.seen, before.companies[size_t(f.company)].seen, std::hypot(float(c.x) / 10 - x, float(c.y) / 10 - y), e, std::hypot(f.ox, f.oy));
                 fail("the dead of " + c.name + " give it away, minute " + std::to_string(b.tick) + more);
             }
         }
@@ -247,16 +259,19 @@ int main() {
                 if (p[k].x1 != q[k].x1 || p[k].y1 != q[k].y1 || p[k].clip1 != q[k].clip1) fail(c.name + " stands differently the second time");
                 if (!std::isfinite(p[k].x1 + p[k].y1 + p[k].h0 + p[k].hm + p[k].h1)) fail(c.name + " is nowhere");
                 if (last[i].empty() || t.out[k]) continue;
-                const units::Body& l = last[i][k];
-                if (std::hypot(l.x1 + l.ox1 - p[k].x0 - p[k].ox0, l.y1 + l.oy1 - p[k].y0 - p[k].oy0) > 0.05) fail(c.name + " jumps, minute " + std::to_string(b.tick));
-                if (t.s[1].form == units::Column && t.s[2].form == units::Column) if (double far = std::hypot(p[k].x1 - p[k].x0, p[k].y1 - p[k].y0) - t.s[2].step; far > worst) worst = far, who = c.name + ", minute " + std::to_string(b.tick);
+                const units::Left& l = last[i][k];
+                float x, y, h;
+                bool go;
+                one.at(int(i), k, 0, 1, x, y, h, go);
+                if (std::hypot(l.x + l.ox - x, l.y + l.oy - y) > 0.3) fail(c.name + " jumps, minute " + std::to_string(b.tick));
+                if (t.s[1].form == units::Column && t.s[2].form == units::Column) if (double far = std::hypot(p[k].x1 - p[k].x0, p[k].y1 - p[k].y0) - t.s[2].step * secs / 60; far > worst) worst = far, who = c.name + ", minute " + std::to_string(b.tick);
             }
             // The company is said to be where its men or vehicles are.
             double mx = 0, my = 0, n = 0;
-            for (size_t k = 0; k < p.size(); ++k) if (units::man(t.cast->items[k].model) || t.cast->items[k].role == units::Item::Fighting) mx += p[k].x1 + p[k].ox1, my += p[k].y1 + p[k].oy1, ++n;
+            for (size_t k = 0; k < p.size(); ++k) if (units::man(t.cast->items[k].model) || t.cast->items[k].role == units::Item::Fighting) mx += t.left_[k].x + t.left_[k].ox, my += t.left_[k].y + t.left_[k].oy, ++n;
             const units::Spot m = one.middle(int(i), 1);
             if (std::hypot(mx / n - m.x, my / n - m.y) > 110) fail(c.name + " is drawn " + std::to_string(int(std::hypot(mx / n - m.x, my / n - m.y))) + " m from where it is said to be, minute " + std::to_string(b.tick));
-            last[i] = p;
+            last[i] = t.left_;
         }
     }
     for (auto& f : one.fallen) dead += f.kind == units::Fallen::Man;
@@ -280,9 +295,9 @@ int main() {
         third.companies[i].state = sim::State::Withdrawing, third.companies[i].running[0] = 1, --third.companies[i].broken[0], ++third.tick;
         units::Field f;
         auto lying = [&] { return std::count_if(f.fallen.begin(), f.fallen.end(), [&](auto& q) { return q.company == int(i) && q.kind == units::Fallen::Broken; }); };
-        f.sync(first, first, false), f.minute(first, second);
+        f.sync(first, first, false), f.beat(first, second);
         const auto before = lying();
-        f.minute(second, third);
+        f.beat(second, third);
         int run = 0;
         for (size_t k = 0; k < f.tracks[i].out.size(); ++k) run += (!f.tracks[i].out[k] || f.tracks[i].out[k] == units::Track::Away) && f.tracks[i].cast->items[k].role == units::Item::Fighting;
         if (run != 1 || lying() != before - 1) fail(c.name + " comes back with " + std::to_string(run) + " vehicles, " + std::to_string(before - lying()) + " fewer on the field");
@@ -309,7 +324,7 @@ int main() {
             ++is.tick;
             auto& c = is.companies[size_t(loser)];
             if (k < 5) c.men = int16_t(c.men - 23), c.captured = int16_t(c.captured + 23), c.lost = 23;
-            f.minute(was, is), partiesGo(f, is);
+            f.beat(was, is), partiesGo(f, is);
             for (auto& p : f.parties) guards = std::max(guards, size_t(std::count_if(p.cast->items.begin(), p.cast->items.end(), [](auto& q) { return q.role == units::Item::Guard; })));
             int men = 0;
             for (size_t q = 0; q < f.tracks[size_t(winner)].out.size(); ++q) men += (!f.tracks[size_t(winner)].out[q] || f.tracks[size_t(winner)].out[q] == units::Track::Away) && units::man(f.tracks[size_t(winner)].cast->items[q].model);
@@ -336,7 +351,7 @@ int main() {
             f.sync(was, was, false);
             sim::Battle is = was;
             ++is.tick, is.companies[train].men = int16_t(is.companies[train].men - 40);
-            f.minute(was, is);
+            f.beat(was, is);
             for (auto& o : f.fallen) if (o.company == int(train)) {
                 float x, y;
                 f.lies(o, 1, x, y);
@@ -346,6 +361,67 @@ int main() {
         }
         printf("dead of a train: %zu, %zu seen, %zu of those further than 760 m from its middle; they lie up to %.0f m from it\n", dead, seen, middle, double(longest));
         if (wrong || !seen || seen == dead) fail("the dead of a train are seen by the wrong people, " + std::to_string(wrong));
+    }
+    {   // A battle grows: other ground, somebody new before the others in the list. What lay there lies there, and no wreck twice.
+        sim::Battle a;
+        scenario::mokra(world, a, scene, {});
+        units::Field f;
+        f.sync(a, a, false);
+        for (int k = 0; k < 400; ++k) { const sim::Battle was = a; a.step(), f.show(was, a); }
+        const size_t lay = f.fallen.size(), torn = f.holes.size(), n = a.companies.size();
+        std::vector<std::pair<double, double>> at;
+        for (auto& o : f.fallen) at.push_back({scene.x + o.x + o.ox, scene.y + o.y + o.oy});
+        std::vector<int32_t> ids(n), later(n);
+        for (size_t i = 0; i < n; ++i) ids[i] = 5000 + int32_t(i), later[i] = 5000 + int32_t(n - 1 - i);
+        sim::Battle b = a;                                      // the same companies, the last first, and everything 1600 m further in
+        for (size_t i = 0; i < n; ++i) b.companies[i] = a.companies[n - 1 - i], b.companies[i].x += 16000, b.companies[i].y += 16000;
+        b.battalions.clear(), b.volleys.clear(), b.landing.clear();
+        for (auto& c : b.companies) c.battalion = -1, c.target = -1;
+        units::Relics relics;
+        relics.bury(f, 1, scene.x, scene.y, ids);
+        units::Field g;
+        relics.adopt(g, 2, scene.x - 1600, scene.y - 1600, 60000, 60000, later, n);
+        g.show(b, b);
+        size_t moved = 0, wrong = 0;
+        for (size_t k = 0; k < std::min(lay, g.fallen.size()); ++k) moved += std::hypot(scene.x - 1600 + g.fallen[k].x + g.fallen[k].ox - at[k].first, scene.y - 1600 + g.fallen[k].y + g.fallen[k].oy - at[k].second) > 0.1;
+        for (size_t i = 0; i < n; ++i) {
+            int lie = 0, should = 0;
+            for (auto& o : g.fallen) lie += o.company == int(i) && o.kind == units::Fallen::Burnt;
+            for (int k = 0; k < sim::kKinds; ++k) should += b.companies[i].wrecked[k];
+            wrong += lie != should;
+        }
+        printf("a battle on new ground: %zu dead and wrecks, %zu craters; %zu lie elsewhere\n", g.fallen.size(), g.holes.size(), moved);
+        if (!lay || g.fallen.size() != lay || g.holes.size() != torn || moved || wrong || !relics.empty()) fail("a battle that grows loses its field: " + std::to_string(lay) + " lay there, " + std::to_string(wrong) + " companies have the wrong number of wrecks");
+    }
+    {   // Whoever is in no battle is shown only if his division is reported and somebody of ours has him before his eyes.
+        auto fight = std::make_shared<sim::Battle>(), away = std::make_shared<sim::Battle>();
+        scenario::mokra(world, *fight, scene, {});
+        fight->tick = 5 * 60;
+        const int far = fight->visibility();                    // the morning mist
+        away->ground = fight->ground, away->tick = fight->tick;
+        away->battalions.push_back({}), away->battalions[0].side = sim::Side::Poland;
+        int ours = 0;
+        while (fight->companies[size_t(ours)].side != sim::Side::Germany) ++ours;
+        for (auto& c : fight->companies) if (&c != &fight->companies[size_t(ours)] && c.side == sim::Side::Germany) c.state = sim::State::Gone;
+        const auto& me = fight->companies[size_t(ours)];
+        for (int d = 50; d < 4000; d += 50) away->add(sim::types[0].name, "somebody", 0, me.x / 10 + d, me.y / 10, 500, 0);
+        for (auto& c : away->companies) c.seen = 1000, c.moving = true;
+        const std::vector<units::Eyes::Place> stands{{fight, scene.x, scene.y, true}, {away, scene.x, scene.y, false}};
+        units::Eyes eyes;
+        eyes.open(stands, sim::Side::Germany);
+        int shown = 0, last = 1001, beyond = 0;
+        for (size_t i = 0; i < away->companies.size(); ++i) {
+            const int k = eyes.sees(stands[1], away->companies[i]);
+            shown += k >= 300, beyond += k >= 300 && int(i + 1) * 50 > far;
+            if (k > last) fail("somebody further off is seen better");
+            last = k;
+        }
+        if (far > 1500 || !shown || beyond) fail(std::to_string(beyond) + " companies are seen through the mist, " + std::to_string(shown) + " in all");
+        for (auto& c : away->companies) if (c.seen = 0; eyes.sees(stands[1], c)) fail("a company is shown whose division nobody has reported");
+        for (auto& c : away->companies) c.seen = 1000;
+        fight->companies[size_t(ours)].state = sim::State::Gone, eyes.open(stands, sim::Side::Germany);
+        for (auto& c : away->companies) if (eyes.sees(stands[1], c)) { fail("a company is shown that nobody of ours can see"); break; }
+        printf("at five in the mist one sees %d m: %d of 79 companies in a row are shown\n", far, shown);
     }
     if (std::vector<int> two_{3, 7}; units::speaker(two_, [](int i) { return i == 3; }) != 7 || units::speaker(two_, [](int) { return true; }) != 3) fail("the wrong battalion gives its name");
 
@@ -360,13 +436,13 @@ int main() {
     f.sync(w, w, false);
     size_t places = 0, stuck = 0, wet = 0, passes = 0, brushed = 0, jumps = 0, moved = 0, edges = 0;
     std::vector<std::vector<std::pair<float, float>>> ends(w.companies.size());
-    for (int minute = 0; minute < 360; ++minute) {
+    for (int minute = 0; minute < 700; ++minute) {               // 100 minutes, then by beats and minutes in turn
         sim::Battle before = w;
-        w.step();
-        if (minute < 100) { f.minute(before, w); continue; }
+        if (minute < 100) w.step(); else onward(w);
+        if (minute < 100) { f.beat(before, w); continue; }
         const int known = f.land.tiles();
         for (size_t i = 0; i < w.companies.size(); ++i) if (!w.companies[i].gone()) for (int q = 0; q < 9; ++q) f.land.load(world, scene.x + w.companies[i].x / 10 + (q % 3 - 1) * 450, scene.y + w.companies[i].y / 10 + (q / 3 - 1) * 450);
-        f.minute(before, w);
+        f.beat(before, w);
         for (size_t i = 0; i < w.companies.size(); ++i) {
             if (w.companies[i].gone() || f.tracks[i].cast->travel == units::Travel::Rail) { ends[i].clear(); continue; }
             const units::Track& t = f.tracks[i];
@@ -381,7 +457,7 @@ int main() {
             std::vector<std::pair<float, float>> now(bodies.size());
             for (size_t k = 0; k < bodies.size(); ++k) {
                 const auto& it = t.cast->items[k];
-                const float room = units::man(it.model) ? 0.4f : it.model == units::Horse ? 0.6f : 1.4f;
+                const float room = units::man(it.model) ? 0.4f : units::horse(it.model) ? 0.6f : 1.4f;
                 float x, y, h;
                 bool go;
                 f.at(int(i), k, 0, 1, x, y, h, go);
@@ -422,9 +498,12 @@ int main() {
         size_t marching = 0, onRoad = 0, jumped = 0, wet = 0, halted = 0, clear = 0, minutes = 0;
         double astray = 0, most = 0, farthest = 0, slowest = 0, spent = 0;
         std::string whoMost, whoFar;
-        for (int minute = 0; minute < 480; ++minute) {
+        size_t steps = 0;
+        std::vector<units::Spot> ago(r.companies.size());       // where everybody was when the minute began
+        for (const int until = r.seconds() + 480 * 60; r.seconds() < until; ++steps) {
             const sim::Battle was = r;
-            r.step(), ms(), g.minute(was, r);
+            if (!r.beat) for (size_t i = 0; i < ago.size(); ++i) ago[i] = {float(r.companies[i].x) / 10, float(r.companies[i].y) / 10};
+            onward(r), ms(), g.beat(was, r);
             const double took = ms();
             slowest = std::max(slowest, took), spent += took;
             for (size_t i = 0; i < r.companies.size(); ++i) {
@@ -447,23 +526,23 @@ int main() {
                     bool go;
                     g.at(int(i), k, 0, 1, x, y, h, go);
                     if (!ends[i].empty() && !t.out[k] && std::hypot(ends[i][k][0] - x, ends[i][k][1] - y) > 0.3f) { if (++jumped < 4) fail(r.companies[i].name + " jumps " + std::to_string(std::hypot(ends[i][k][0] - x, ends[i][k][1] - y)) + " m, minute " + std::to_string(r.tick)); }
-                    if (on && !(t.cast->items[k].hosted >> units::Column & 1) && !t.cast->items[k].inside) for (float f : {0.25f, 0.6f, 1.0f}) {
+                    if (on && !(t.cast->items[k].hosted >> units::Column & 1) && !t.cast->items[k].inside && !r.beat) for (float f : {0.25f, 0.6f, 1.0f}) {      // every minute counts once, in beats or whole
                         g.at(int(i), k, f, 1, x, y, h, go);
                         units::Spot q;
                         float half = 0;
                         const bool road = roads->near({x, y}, 12, q, &half) && std::hypot(q.x - x, q.y - y) < half + 1.2f;
                         if (t.s[2].off > 0) { if (f == 1) ++halted, clear += !road; }
-                        else if (roads->near({float(r.companies[i].x) / 10, float(r.companies[i].y) / 10}, 100, q) && roads->near({float(was.companies[i].x) / 10, float(was.companies[i].y) / 10}, 100, q)) ++marching, onRoad += road, wet += !road && r.ground.coverAt(int32_t(x), int32_t(y)) == sim::Water;
+                        else if (roads->near({float(r.companies[i].x) / 10, float(r.companies[i].y) / 10}, 100, q) && roads->near(ago[i], 100, q)) ++marching, onRoad += road, wet += !road && r.ground.coverAt(int32_t(x), int32_t(y)) == sim::Water;
                     }
                     g.at(int(i), k, 1, 1, x, y, h, go), now[k] = {x, y};
                 }
                 ends[i] = std::move(now);
             }
         }
-        printf("where a road is near, %.0f %% of those on the march keep to it; %.0f m from where the battle has them, at most %.0f (%s); %.0f %% of those who halt leave it free; a minute takes %.1f ms, at most %.0f\n",
-            100.0 * double(onRoad) / double(marching), astray / double(minutes), most, whoMost.c_str(), 100.0 * double(clear) / double(std::max<size_t>(1, halted)), spent / 480, slowest);
+        printf("where a road is near, %.0f %% of those on the march keep to it; %.0f m from where the battle has them, at most %.0f (%s); %.0f %% of those who halt leave it free; a step takes %.1f ms, at most %.0f\n",
+            100.0 * double(onRoad) / double(marching), astray / double(minutes), most, whoMost.c_str(), 100.0 * double(clear) / double(std::max<size_t>(1, halted)), spent / double(steps), slowest);
         printf("with the queues, nobody is drawn more than %.0f m from there (%s)\n", farthest, whoFar.c_str());
-        if (farthest > 600) fail("a company is drawn too far from where it is");
+        if (farthest > 1000) fail("a company is drawn too far from where it is");       // no queue may be longer, see Field::spread
         if (onRoad * 100 < marching * 80) fail("columns march across country");
         if (most > 420 || astray / double(minutes) > 130) fail("columns stray too far for the sake of a road");
         if (wet * 500 > marching) fail(std::to_string(wet) + " march through water");
@@ -480,7 +559,8 @@ int main() {
         size_t companies = 0, formed = 0, moving = 0, right = 0, jumped = 0, wrong = 0;
         for (int minute = 0; minute < 700; ++minute) {
             sim::Battle was = r;
-            r.step(), all.show(was, r);
+            if (minute % 45 == 44) r.pulse(); else r.step();     // to where there is no whole minute
+            all.show(was, r);
             if (minute % 45 != 44) continue;
             units::Field late;
             late.show(was, r);
@@ -497,13 +577,13 @@ int main() {
             }
             const sim::Battle then = r;
             sim::Battle next = r;
-            next.step();
-            std::vector<std::vector<units::Body>> ends;
-            for (size_t i = 0; i < r.companies.size(); ++i) ends.push_back(late.bodies(int(i)));
+            next.pulse();
+            std::vector<std::vector<units::Left>> ends;
+            for (size_t i = 0; i < r.companies.size(); ++i) late.bodies(int(i)), ends.push_back(late.tracks[i].left_);
             late.show(then, next);
             for (size_t i = 0; i < r.companies.size(); ++i) if (!next.companies[i].gone() && !then.companies[i].gone()) {
                 const auto& n = late.bodies(int(i));
-                for (size_t k = 0; k < n.size(); ++k) if (!late.tracks[i].out[k]) jumped += std::hypot(ends[i][k].x1 + ends[i][k].ox1 - n[k].x0 - n[k].ox0, ends[i][k].y1 + ends[i][k].oy1 - n[k].y0 - n[k].oy0) > 0.06f;
+                for (size_t k = 0; k < n.size(); ++k) if (!late.tracks[i].out[k]) { float x, y, h; bool go; late.at(int(i), k, 0, 1, x, y, h, go); jumped += std::hypot(ends[i][k].x + ends[i][k].ox - x, ends[i][k].y + ends[i][k].oy - y) > 0.3f; }
             }
             // Away for twenty minutes, and back: what lay there still lies there.
             const size_t lay = late.fallen.size();
@@ -594,8 +674,8 @@ int main() {
         for (int minute = 0; minute < 345; ++minute) {
             const bool keep = (minute >= 240 && minute < 248) || (minute >= 330 && minute < 338);
             if (keep && (minute == 240 || minute == 330)) from.push_back(days.size()), days.push_back(now);
-            now.step();
-            if (keep) days.push_back(now);
+            if (!keep) now.step();
+            else do now.pulse(), days.push_back(now); while (now.beat);
         }
         struct Speeds { std::vector<float> men, tanks, march, drive; } seen;
         auto film = [&](std::function<std::pair<double, double>(double)> view, bool steady) {       // times, metres of distance, by seconds
@@ -610,13 +690,14 @@ int main() {
                     const sim::Battle &was = days[k - 1], &is = days[k];
                     auto [times, dist] = view(t);
                     f.hurry = float(times) / units::drawnSize(float(dist));
-                    f.minute(was, is);
+                    f.beat(was, is);
+                    const double secs = is.seconds() - was.seconds();
                     std::map<std::pair<size_t, size_t>, std::array<float, 3>> last;
                     double share = 0;
                     float size = units::drawnSize(float(dist));
                     for (double step = 0; share < 1; share = std::min(1.0, share + step)) {
                         std::tie(times, dist) = view(t);
-                        step = times / 60 / 30, t += 1 / 30.0;
+                        step = times / secs / 30, t += 1 / 30.0;
                         size = units::drawnSize(float(dist)), f.hurry = float(times) / size;
                         for (size_t i = 0; i < is.companies.size(); ++i) {
                             const units::Track& c = f.tracks[i];
@@ -654,10 +735,10 @@ int main() {
                     if (!steady) for (size_t i = 0; i < is.companies.size(); ++i) if (f.volleys.back().placed[i])
                         for (uint32_t q = f.volleys.back().first[i]; q < f.volleys.back().first[i + 1]; ++q) {
                             const units::Round& r = f.volleys.back().shots[q];
-                            if (r.item < 0 || r.s.at / 60 < f.tracks[i].retimed || f.tracks[i].cast->travel == units::Travel::Rail) continue;
+                            if (r.item < 0 || r.s.at / float(secs) < f.tracks[i].retimed || f.tracks[i].cast->travel == units::Travel::Rail) continue;
                             float x, y, h;
                             bool go;
-                            f.at(int(i), size_t(r.item), r.s.at / 60, 1, x, y, h, go), ++rounds;
+                            f.at(int(i), size_t(r.item), r.s.at / float(secs), 1, x, y, h, go), ++rounds;
                             off += std::hypot(r.s.x + r.ox - x, r.s.y + r.oy - y) > 6;
                         }
                 }

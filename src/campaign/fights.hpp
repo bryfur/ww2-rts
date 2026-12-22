@@ -62,7 +62,8 @@ public:
     bool busy() const { return begun_; }
     void finish(campaign::Campaign& c);
     ~Fights();
-    void until(int tick, int threads);              // every battle on to this minute
+    void until(int tick, int threads) { reach(tick * 60, threads); }        // every battle on to this minute
+    void reach(int seconds, int threads);           // or beat
     int threads = 4;                                // for making fields
     int minute(int threads);                        // one minute of all; the tick they are at then
     Fight* find(int id) { for (auto& f : list) if (f.id == id) return &f; return nullptr; }

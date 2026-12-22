@@ -32,10 +32,27 @@ void Stage::stop() {
     wake_.notify_all();
     if (thread_.joinable()) thread_.join();
 }
+void Stage::dress(Stand& s, const battlefield::Tie& t, const campaign::Campaign& c) const {
+    const size_t n = s.now->companies.size();
+    s.ids.assign(n, -1), s.outfits.assign(n, -1), s.nations.assign(n, 0);
+    for (auto& h : t.shares) if (h.unit >= 0 && size_t(h.unit) < c.units.size()) {
+        std::vector<std::string> notes;
+        const deploy::Roll r = deploy::unfold(*layout_, c, h.unit, notes);
+        for (size_t k = 0; k < h.companies.size(); ++k) if (const int i = h.companies[k]; i >= 0 && size_t(i) < n) {
+            s.nations[size_t(i)] = c.units[size_t(h.unit)].nation;
+            if (k >= h.numbers.size()) continue;                // a battle made by hand
+            const int number = h.numbers[k];
+            if (number < 0) continue;
+            s.ids[size_t(i)] = h.troop >= 0 ? (Stand::kTroops + h.troop) * Stand::kIds + number : h.unit * Stand::kIds + number;
+            // Tanks burn by the kinds the battle knows, so they are drawn as those.
+            if (h.troop < 0 && size_t(number) < r.companies.size() && !machines(sim::types[s.now->companies[size_t(i)].type])) s.outfits[size_t(i)] = int16_t(r.companies[size_t(number)].kind);
+        }
+    }
+}
 void Stage::clear(Game& g) {
     std::lock_guard lock(mutex_);
     for (auto& s : shows_) s->over = true;
-    shows_.clear(), rails_.clear(), hour_ = -1;
+    shows_.clear(), rails_.clear(), fought_.clear(), hour_ = -1;
     g.transports.clear();
     std::erase_if(g.stands, [](const Stand& s) { return !s.fought; });
 }
@@ -96,19 +113,37 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
         if (hour_ != c.hour || r->unit.id.empty()) { std::lock_guard lock(mutex_); r->unit = u, r->motor = c.types[size_t(u.type)].motorised, r->armour = c.types[size_t(u.type)].tanks > 40; }
         rails.push_back(std::move(r));
     }
+    // Which divisions a stand has companies of.
+    auto holds = [](const Stand& s, int unit) { return std::any_of(s.ids.begin(), s.ids.end(), [&](int32_t id) { return id >= 0 && id / Stand::kIds == unit; }); };
     std::vector<std::shared_ptr<Show>> next;
+    int opened = 0;
     for (auto& n : near) {
-        std::shared_ptr<Show> s;
-        for (auto& o : shows_) if (o->unit == n.unit && o->type == c.units[size_t(n.unit)].type && o->away == fights(n.unit) && (hour_ == c.hour || o->lent == lent(c, n.unit))) s = o;
-        if (!s) s = open(c, n.unit, fights(n.unit));
+        const bool away = fights(n.unit);
+        const std::vector<int> with = lent(c, n.unit);
+        std::shared_ptr<Show> s, was;                           // the same picture going on; or another one of the same division
+        for (auto& o : shows_) if (o->unit == n.unit) {
+            if (!s && o->type == c.units[size_t(n.unit)].type && o->away == away && o->lent == with) s = o;
+            else was = o;
+        }
+        if (!s) {
+            if (opened >= 6) { if (was) next.push_back(was); g.loading = true; continue; }       // the others in the next frames
+            s = open(c, n.unit, away), ++opened;
+            // Until this one can be seen the division stays as it was: as it stood here, or in the battle it comes out of.
+            if (was) s->former = was->stand.now ? was->stand : was->former;
+            if (!away) for (auto& f : fought_) if (holds(f, n.unit) && std::none_of(g.stands.begin(), g.stands.end(), [&](const Stand& t) { return t.key == f.key; })) s->former = f;
+            s->former.fought = false;
+        }
         s->unwanted = 0, next.push_back(std::move(s));
     }
-    for (auto& o : shows_) if (std::find(next.begin(), next.end(), o) == next.end()) {       // stays a little, in case he comes back
+    const size_t wanted = next.size();
+    for (auto& o : shows_) if (std::none_of(next.begin(), next.end(), [&](auto& q) { return q->unit == o->unit; })) {        // stays a little, in case he comes back
         const campaign::Unit& u = c.units[size_t(o->unit)];
-        if ((o->unwanted += v.dt) < 6 && !u.gone_() && o->away == fights(o->unit) && u.type == o->type && next.size() < kMost + 8) next.push_back(o);
+        if ((o->unwanted += v.dt) < 6 && !u.gone_() && o->away == fights(o->unit) && u.type == o->type && next.size() < std::max(wanted, kMost) + 8) next.push_back(o);
     }
+    fought_.clear();
+    for (auto& s : g.stands) if (s.fought) fought_.push_back(s);
     std::erase_if(g.stands, [](const Stand& s) { return !s.fought; });
-    g.loading = false;
+    if (!opened) g.loading = false;
     {
         std::lock_guard lock(mutex_);
         for (auto& o : shows_) if (std::find(next.begin(), next.end(), o) == next.end()) o->over = true;
@@ -127,7 +162,7 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
             s->wanted = tick;
             // The pair around this moment; what was before it is not wanted any more.
             size_t at = s->ready.size();
-            for (size_t k = 0; k + 1 < s->ready.size(); ++k) if (s->ready[k].battle->tick == tick && s->ready[k + 1].battle->tick == tick + 1) at = k;
+            for (size_t k = 0; k + 1 < s->ready.size(); ++k) if (s->ready[k].battle->tick == tick && s->ready[k + 1].battle->tick == tick + 1 && s->ready[k].scene.x == s->ready[k + 1].scene.x && s->ready[k].scene.y == s->ready[k + 1].scene.y) at = k;
             if (at < s->ready.size()) {
                 if (at) s->ready.erase(s->ready.begin(), s->ready.begin() + long(at));
                 s->stand.before = s->ready[0].battle, s->stand.now = s->ready[1].battle, s->stand.scene = s->ready[1].scene, s->stand.between = float(minutes - tick), s->stand.contact = s->news.contact;
@@ -135,7 +170,12 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
                 while (s->ready.size() > 1 && s->ready.front().battle->tick < tick) s->ready.pop_front();
                 s->stand.between = 1, g.loading = true;         // not ready: whoever was shown stands still
             }
-            if (s->stand.now) g.stands.push_back(s->stand);
+            if (s->former.now) {                                // its battle may still be in the making
+                const bool drawn = !s->away || (s->waits += v.dt) > 15 || std::any_of(fought_.begin(), fought_.end(), [&](const Stand& f) { return holds(f, s->unit) || f.ids.empty(); });
+                if (s->stand.now && drawn) s->former = {};
+                else if (std::none_of(g.stands.begin(), g.stands.end(), [&](const Stand& t) { return t.key == s->former.key; })) g.stands.push_back(s->former), g.stands.back().between = 1;
+            }
+            if (s->stand.now && !s->former.now) g.stands.push_back(s->stand);
         }
     }
     wake_.notify_one();
@@ -169,8 +209,9 @@ void Stage::work() {
         if (late) {
             Rail r = *late;
             const int tick = tick_;
+            const auto ground = ground_;
             lock.unlock();
-            trains(r, tick);
+            trains(r, *ground, tick);
             lock.lock();
             late->made = std::move(r.made), late->tick = tick;
         }
@@ -188,16 +229,15 @@ void Stage::work() {
         std::vector<Frame> made;
         if (!s->division) s->division = std::make_unique<deploy::Division>(*chart_, s->ground, std::move(s->roll), s->now.unit);
         s->division->hear(s->now.unit);
-        auto keep = [&] { made.push_back({std::make_shared<const sim::Battle>(s->battle), s->scene}); };
+        auto keep = [&] { made.push_back({std::make_shared<const sim::Battle>(s->battle), s->scene}), s->last = made.back(); };
         // Whoever fell behind a fast clock goes there without showing every minute.
         int tick = last < 0 || last < wanted - 2 ? wanted : last + 1;
         for (int k = 0; k < 4 && tick <= s->division->until(s->now.hour); ++k, ++tick) {
             const scenario::Scene was = s->scene;
-            const bool begun = s->placed;
             minute(*s, tick);
-            if (begun && (was.x != s->scene.x || was.y != s->scene.y) && k) { // the same minute on the old ground closes the old pair
+            if (s->last.battle && s->last.battle->tick == tick - 1 && (was.x != s->scene.x || was.y != s->scene.y)) {        // the same minute on the old ground closes the old pair
                 sim::Battle there = s->battle;
-                there.ground = made.back().battle->ground;
+                there.ground = s->last.battle->ground, there.rail = s->last.battle->rail;
                 for (auto& m : there.companies) m.x += int32_t((s->scene.x - was.x) * 10), m.y += int32_t((s->scene.y - was.y) * 10);
                 made.push_back({std::make_shared<const sim::Battle>(std::move(there)), was});
             }
@@ -212,13 +252,13 @@ void Stage::work() {
     }
 }
 
-void Stage::trains(Rail& r, int tick) {
+void Stage::trains(Rail& r, const campaign::Ground& ground, int tick) {
     r.made.clear();
     uint32_t who = 2166136261u;
     for (unsigned char k : r.unit.id) who = (who ^ k) * 16777619u;
     std::shared_ptr<const deploy::Way> last;
     std::shared_ptr<const std::vector<std::pair<double, double>>> line;
-    for (auto& t : deploy::trains(*chart_, *ground_, r.unit, tick)) {
+    for (auto& t : deploy::trains(*chart_, ground, r.unit, tick)) {
         if (t.line != last) {
             auto l = std::make_shared<std::vector<std::pair<double, double>>>();
             for (auto& p : t.line->p) l->push_back({p.x, p.y});
@@ -283,7 +323,7 @@ void Stage::minute(Show& s, int tick) {
         // The hour's losses show one company after the other.
         if (back || int(luck % 60) == tick % 60) {
             const int men = c.kind >= 0 ? layout_->kinds[size_t(c.kind)].men : t.men;
-            m.men = m.start = int16_t(std::max(4.0f, std::round(float(men) * (c.troop >= 0 ? c.strength : have))));
+            m.men = m.start = q.men > 0 ? int16_t(std::min(q.men, men)) : int16_t(std::max(4.0f, std::round(float(men) * (c.troop >= 0 ? c.strength : have))));       // what a battle left of it, until it has been made up
             int kinds[sim::kKinds] = {};
             if (c.kind >= 0) {                                  // "Panzer II:5,Panzer III:6"
                 const std::string& w = layout_->kinds[size_t(c.kind)].vehicles;

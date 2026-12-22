@@ -137,6 +137,7 @@ def deck(h, x0, x1, hw=1.62, zt=.75, lod=3, beams=6, edge=1.36, mat='plank', iro
         n = int(round((x1 - x0) / .25)); w = (x1 - x0) / n
         for i in range(n): x = x0 + w * i; d = .035 * math.sin(i * 7.1); h.box(x + .008, x + w - .008, -hw + d, hw + d, zt - t, zt, mat, 0, 'z-')
         h.poly([(x0, -hw + .1, zt - t), (x1, -hw + .1, zt - t), (x1, hw - .1, zt - t), (x0, hw - .1, zt - t)], 'dark', 0)
+        h.poly([(x0, hw - .1, zt - t - .004), (x1, hw - .1, zt - t - .004), (x1, -hw + .1, zt - t - .004), (x0, -hw + .1, zt - t - .004)], mat, 0)        # and from below
     h.box(x0, x1, -hw, hw, zt - t, zt, mat, lod, '' if L else 'z+ x- x+ y- y+')
     if L < 3:
         for i in range(beams): y = -edge + 2 * edge * i / (beams - 1); h.box(x0, x1, y - .045, y + .045, zt - t - .16, zt - t, iron, 1 if 0 < i < beams - 1 else 2, 'z+')

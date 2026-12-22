@@ -212,6 +212,24 @@ The notices and credits must appear in the game before anyone else gets a copy. 
 in `europe.net` alone, and nothing from it goes into the other files: the size of towns in `europe.map`, for one, comes from GeoNames, not
 from OpenStreetMap's places. Railways with share-alike terms have their own two files for the same reason.
 
+## map42, half made (22 December 2026)
+
+Why: some 2,400 towns had a wrong number of people in 1939 and so the wrong size (Kiel and Hannover half, Wilhelmshaven a third); rivers' lines run on into the sea; railways dip to
+the water at bridges; motorways do not know when they were opened. The tables and programs for all of it are in the tree. On fpga, under `~/ww2-data`:
+
+- `map42/`: done are `europe.map` (heights and land cover, 16.93 GB), `europe.vec`, `rail-*.lin`, `names-1936.tsv`; `europe.areas`, `.land`, `.sky`, `.depth`, `font.bin` are those of map41.
+  **Missing: `europe.net`, `rail-gaps.lin`, `europe.squares`.** Nobody can play on it yet.
+- `hist42/`: `towns39.tsv`, `villages.npy`, `motorways.txt` with the quarters, `drained.bin`: what net needs. `work42b/`: the finished blocks; `build42.sh` makes `europe.map` from them.
+  To make a few blocks anew delete their four files there, then `map42/europe.map`, and start it: a minute for each block, one more to put it together.
+
+To go on: 12 GB of disk free above the 15 GB that should always stay (17 GB were free; `out/` there, 20 GB, is used by nobody), 17.4 GB of memory for a moment, no other heavy job, then
+
+    tools/dev/run bash tools/map/net42.sh         # 25 to 45 minutes; tried on a box round the Elbe's mouth, 9 minutes
+    tools/dev/run out/squares --data ~/ww2-data/map42
+    echo map42 > tools/dev/map; MAPS=map42 tools/dev/check
+
+and copy `map42/` to bryan-cc (`~/ww2-map42` there has all but the net already) and bryan-ld.
+
 ## Still not 1939, or not sure
 
 - **Roads** that are later but show no sign of it stay; a few old ones go with their by-pass. Nobody has checked them against

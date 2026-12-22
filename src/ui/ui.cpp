@@ -279,7 +279,7 @@ void Ui::fallBack(app::Game& g) {                               // each battalio
 }
 void Ui::release(app::Game& g) { g.release(g.selected); }
 
-void Ui::speed(app::Game& g, int step) { g.pace.set(g.pace.notch[g.pace.map] + step); }
+void Ui::speed(app::Game& g, int step) { g.pace.set(g.pace.notch[g.pace.row()] + step); }
 void Ui::lock_(app::Game& g) {                                  // the pace stays as the player set it, however close he looks
     g.pace.locked = !g.pace.locked;
     g.report(g.pace.locked ? "locked" : "unlocked");

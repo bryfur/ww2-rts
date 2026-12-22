@@ -104,7 +104,7 @@ void Ui::clockSheet(Paint& p, app::Game& g) {
     for (int i = 0; i < 4; ++i) {
         const Rect n{x + (262 + float(i) * 13) * s, 4 * s, x + (275 + float(i) * 13) * s, 40 * s};
         if (over(n)) show = i;
-        const bool set = i <= c.notch[c.map], runs = c.times() > Pace::kWish[c.map][i] * 0.7 || i == 0;
+        const bool set = i <= c.notch[c.row()], runs = c.times() > Pace::kWish[c.row()][i] * 0.7 || i == 0;
         p.t.box(n.x0 + 2 * s, (27 - 4.5f * float(i)) * s - 4 * s, n.x1 - 2 * s, 31 * s, set ? alpha(kInk, runs ? 1.0f : 0.42f) : alpha(kInk, over(n) ? 0.30f : 0.13f));
         hots_.push_back({n, [&g, i] { g.pace.set(i); }, [this, &g](int d) { speed(g, d); }, say("speed:%d", i + 1)});
     }
@@ -114,7 +114,7 @@ void Ui::clockSheet(Paint& p, app::Game& g) {
     paceWas_ = c.times();
     const Rect lock{x + 412 * s, 6 * s, x + 440 * s, 38 * s};
     const float mid = x + 363 * s;
-    p.type(mid, 20 * s, paceWords(show >= 0 ? Pace::kWish[c.map][show] : c.times()), 14, show >= 0 ? kFaint : why == Pace::Call ? kRed : kInk, Centre);
+    p.type(mid, 20 * s, paceWords(show >= 0 ? Pace::kWish[c.row()][show] : c.times()), 14, show >= 0 ? kFaint : why == Pace::Call ? kRed : kInk, Centre);
     p.sign(mid, 35 * s, show >= 0 ? "at most" : reasons[why][c.map], 11.5f, why == Pace::Call && show < 0 ? kRed : why == Pace::Locked ? kBlue : kFaint, Centre);
     const bool on = c.locked, near = over(lock);
     const uint32_t ink = on ? kBlue : alpha(kInk, near ? 0.75f : 0.35f);

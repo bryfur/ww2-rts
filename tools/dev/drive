@@ -44,7 +44,8 @@ while read -ra w; do
   until) for i in $(seq 600); do t=$(awk '$1 == "clock:now" { print $2 }' "$at"); [ "${t:-0}" -ge $((10#${w[0]%:*} * 60 + 10#${w[0]#*:})) ] && break; sleep 0.25; done ;;
   meet) for i in $(seq 1200); do awk -v n="${w[0]#@}" 'function hit(name) { return n ~ /\*$/ ? index(name, substr(n, 1, length(n) - 1)) == 1 : name == n } hit($1) { f = 1 } END { exit !f }' "$at" && break; sleep 0.25; done
         awk -v n="${w[0]#@}" 'function hit(name) { return n ~ /\*$/ ? index(name, substr(n, 1, length(n) - 1)) == 1 : name == n } hit($1) { f = 1 } END { exit !f }' "$at" || { echo "NEVER ${w[0]}"; bad=1; } ;;
-  no) sleep 0.7; if awk -v n="${w[0]#@}" 'function hit(name) { return n ~ /\*$/ ? index(name, substr(n, 1, length(n) - 1)) == 1 : name == n } hit($1) { f = 1 } END { exit !f }' "$at"; then echo "THERE ${w[0]}"; bad=1; else echo "ok      no ${w[0]}"; fi ;;
+  no) sleep 0.7; for i in $(seq 12); do awk -v n="${w[0]#@}" 'function hit(name) { return n ~ /\*$/ ? index(name, substr(n, 1, length(n) - 1)) == 1 : name == n } hit($1) { f = 1 } END { exit !f }' "$at" || break; sleep 0.5; done      # one picture may take seconds here
+      if awk -v n="${w[0]#@}" 'function hit(name) { return n ~ /\*$/ ? index(name, substr(n, 1, length(n) - 1)) == 1 : name == n } hit($1) { f = 1 } END { exit !f }' "$at"; then echo "THERE ${w[0]}"; bad=1; else echo "ok      no ${w[0]}"; fi ;;
   mousemove) place && xdotool mousemove $x $y; sleep 0.3 ;;
   wheel) k=4 c=${w[0]}; [ "$c" -lt 0 ] && k=5 c=$((-c)); xdotool click --repeat $c --delay 60 $k; sleep 0.5 ;;
   click) place && { xdotool mousemove $x $y; sleep 0.25; xdotool click "${w[0]:-1}"; sleep 0.4; } ;;

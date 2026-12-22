@@ -18,6 +18,26 @@ static bool lasts(const States::Crisis& k) { return k.stage > States::Quiet && k
 template <class C> static bool playerDecides() { if constexpr (requires { C::playerDecides; }) return C::playerDecides; else return true; }
 bool Ui::decides() { static const bool governed = std::getenv("WW2_GOVERNED") != nullptr; return !governed && playerDecides<Campaign>(); }       // the variable is for tests of the other way
 
+bool Ui::calm(const app::Game& g) {
+    const Campaign& c = *g.war;
+    if (c.war(g.nation)) return false;
+    if (!c.cabinets) return true;
+    const int me = c.cabinets.power[g.nation];
+    for (size_t i = 0; i < c.cabinets.data->questions.size(); ++i) if (const auto& k = c.cabinets.states.crisis(int(i)); k.stage >= States::Talks && lasts(k) && (k.claimant == me || c.cabinets.data->questions[i].target == me)) return false;
+    return true;
+}
+// The middle of the land it is about, on land of it; else the capital of whoever it is asked of.
+bool Ui::placeOf(const Campaign& c, int question, double& x, double& y) {
+    const auto& gives = c.cabinets.gives[size_t(question)];
+    double n = 0, sx = 0, sy = 0, best = 1e18;
+    auto ours = [&](int k) { return !c.ground->area.empty() && std::find(gives.begin(), gives.end(), c.ground->area[size_t(k)]) != gives.end(); };
+    if (!gives.empty()) for (int k : c.ground->landCells) if (ours(k)) sx += c.ground->mapX(k), sy += c.ground->mapY(k), ++n;
+    if (n > 0) { for (int k : c.ground->landCells) if (ours(k)) if (const double d = std::hypot(c.ground->mapX(k) - sx / n, c.ground->mapY(k) - sy / n); d < best) best = d, x = c.ground->mapX(k), y = c.ground->mapY(k); return true; }
+    const int target = c.cabinets.data->questions[size_t(question)].target;
+    if (target >= 0) for (auto& t : c.ground->cities) if (t.capital && t.country == c.cabinets.nation[size_t(target)]) return x = c.ground->mapX(t.cell), y = c.ground->mapY(t.cell), true;
+    return false;
+}
+
 // The papers that the governments bring, made anew every hour; answers go to where they are decided.
 void Ui::governments(app::Game& g) {
     Campaign& c = *g.war;
@@ -47,6 +67,8 @@ void Ui::governments(app::Game& g) {
         q.id = "ask:" + r.id + "@" + std::to_string(a.due), q.from = "Reich Chancellery", q.title = r.text, q.hour = c.hour, q.due = a.due * 24;
         if (r.what == states::Row::Claim) for (int about : r.about) {
             const auto& w = d.questions[size_t(about)];
+            if (!q.placed) q.placed = placeOf(c, about, q.x, q.y);
+            q.state = true;                                     // troops march, or a neighbour is threatened: that does not wait in a tray
             q.text += (q.text.empty() ? "" : "\n") + capital(w.title) + (w.target >= 0 ? ", in " + d.powers[size_t(w.target)].name + "." : ".");
             for (auto& line : reported(c, about)) q.text += "\n" + line;
         }
@@ -70,6 +92,7 @@ void Ui::governments(app::Game& g) {
         if (!mine || !g.front) continue;                                    // of what others have with one another the diary tells
         app::Paper q;
         q.id = "crisis:" + w.id + "@" + std::to_string(k.opened), q.kind = app::Paper::Notice, q.from = "Foreign Office", q.title = capital(w.title), q.hour = c.hour, q.due = c.hour + 48;
+        q.placed = placeOf(c, int(i), q.x, q.y);
         put(std::move(q));
         // A turn in it is worth a slip.
         const int turn = int(k.stage) * 100000 + (k.due < 0 ? 0 : k.due);
@@ -164,6 +187,7 @@ void Ui::crisisSheet(Paint& p, app::Game& g, const app::Paper& q) {
     }
     if (g.papers.size() > 1) for (size_t i = 0; i < g.papers.size(); ++i) if (g.papers[i].id == q.id)
         button(p, {e - 212 * s, y0 + high - 44 * s, e - 108 * s, y0 + high - 18 * s}, "Next paper", 0, false, [this, next = g.papers[(i + 1) % g.papers.size()].id] { open_ = next, choice_ = -1, readTop_ = 0; }, kBlue, "papers:next");
-    button(p, {e - 100 * s, y0 + high - 44 * s, e, y0 + high - 18 * s}, "Put away", 0, false, [this] { open_.clear(), forcing_ = -1; }, kInk, "read:away");
+    if (q.placed) button(p, {x, y0 + high - 44 * s, x + 104 * s, y0 + high - 18 * s}, "On the map", 0, false, [this, &g, at = Spot{q.x, q.y}] { open_.clear(), g.lookAt(at.x, at.y, 500e3); }, kBlue, "paper:where");
+    button(p, {e - 100 * s, y0 + high - 44 * s, e, y0 + high - 18 * s}, "Put away", 0, false, [this] { sound::play(sound::Cue::Slide), open_.clear(), forcing_ = -1; }, kInk, "read:away");
 }
 }  // namespace ui

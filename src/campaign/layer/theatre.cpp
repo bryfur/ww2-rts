@@ -553,6 +553,9 @@ void Theatre::counters(View& v, Game& g) {
         return n ? sum / n : 0.0;
     };
     opened_.resize(nh);
+    // Whoever has chosen a division wants to see it, not the corps it is in.
+    std::vector<uint8_t> chosen(nh);
+    if (dist < 900e3f) for (int k : g.formations) if (k < kStaff && size_t(k) < c.units.size() && place[size_t(k)].shown && !place[size_t(k)].told) for (int h = c.units[size_t(k)].hq, deep = 0; h >= 0 && deep < 8; h = c.hqs[size_t(h)].parent, ++deep) chosen[size_t(h)] = 1;
     auto show = [&](int h, auto&& self) -> void {
         const Hq& q = c.hqs[size_t(h)];
         std::vector<Spot> at;
@@ -562,7 +565,7 @@ void Theatre::counters(View& v, Game& g) {
         else if (!held[size_t(h)].empty()) at.push_back(middle(held[size_t(h)]));
         // One part only: as if its like stood a usual way off. Countries at peace open later: they are only the background.
         const double room = at.size() > 1 ? apart(at) : leaf ? 14e3 : 70e3, need = (leaf ? 42 : 60) * S * (c.war(q.nation) ? 1 : 1.5) * (opened_[size_t(h)] ? 0.84 : 1);
-        const bool open = room > need * pixel && (!leaf || dist < 900e3f);
+        const bool open = (room > need * pixel && (!leaf || dist < 900e3f)) || chosen[size_t(h)];
         opened_[size_t(h)] = open;
         if (!open) { staff(h, all[size_t(h)], 1); return; }
         if (leaf) { for (int i : held[size_t(h)]) division(i, 1); return; }

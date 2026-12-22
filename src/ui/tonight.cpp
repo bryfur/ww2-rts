@@ -105,6 +105,6 @@ void Ui::tonightSheet(Paint& p, app::Game& g) {
     p.sign(x, y + 14 * s, "The others as our staff reckons them. Whoever has not called up yet would begin tonight.", 12, kFaint), y += 34 * s;
     p.t.box(x, y - 10 * s, e, y - 10 * s + l, kRule);
     for (auto& [what, how] : lacks) p.sign(x, y + 8 * s, what, 13.5f), p.type(from, y + 8 * s, how, 13), y += 19 * s;
-    button(p, {e - 100 * s, y0 + h - 44 * s, e, y0 + h - 18 * s}, "Put away", 0, false, [this] { tonight_ = false; }, kInk, "tonight:away");
+    button(p, {e - 100 * s, y0 + h - 44 * s, e, y0 + h - 18 * s}, "Put away", 0, false, [this] { sound::play(sound::Cue::Slide), tonight_ = false; }, kInk, "tonight:away");
 }
 }  // namespace ui

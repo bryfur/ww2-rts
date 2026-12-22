@@ -221,6 +221,7 @@ void Ui::warUpdate(app::Game& g) {
     Campaign& c = *g.war;
     if (c.hour < warHour_ || c.events.size() < warHeard_) warBegin(g);         // it was begun again
     for (; warHeard_ < c.events.size(); ++warHeard_) hear(g, Event(c.events[warHeard_]));
+    g.pace.peace = calm(g);
     if (seenHour_ != c.hour) {
         seen_.clear(), seenHour_ = c.hour;
         for (auto& k : c.sightings(g.nation)) seen_[k.unit] = k;
@@ -233,8 +234,9 @@ void Ui::warUpdate(app::Game& g) {
     // Every hour that has passed.
     for (int h = std::max(warHour_ + 1, c.start); h <= c.hour; ++h) if (h % 24 == morningAt_) {
         mornings_.push_back({h, c.nations});
-        bool any = c.warAge() < 40 * 24;                            // in the quiet months only when there is something to say
-        for (auto& n : news_) any |= n.hour > h - 24 && n.hour <= h && n.weight > 0;
+        const bool war = c.war(g.nation);
+        bool any = war && c.warAge() < 40 * 24;                            // in the quiet months only when there is something to say
+        for (auto& n : news_) any |= war && n.hour > h - 24 && n.hour <= h && n.weight > 0;        // in peace the papers say what there is to say
         if (any && c.hour - h < 24) warHappens(g, MorningReport, "Morning report, " + dateOf(h / 24), {});
     }
     if (c.hour % 24 == 5 && c.since() > 24) autosave(g, say("auto-%d", c.hour / 24 % 3));

@@ -89,6 +89,15 @@ void Battle::hole(int j, float force, bool same) {
     h.noise += int32_t(std::min(3.0f, 0.5f + r) * kPart);
 }
 
+// For guns whose every shell has a place: one that fell so many metres from the middle of a company in works, the k-th of whoever is `key`. Very heavy ones break a wall three metres beside it
+// as well, like a bomb of 250 kg. Where a company has several works they lie within 130 m of its middle.
+void Battle::shellAt(int j, const Weapon& w, float off, uint32_t key, int k) {
+    const Company& t = companies[size_t(j)];
+    if (!t.works || without & Works) return;
+    const float reach = kSide * 0.564f + (w.shell > 100 ? 3.0f : 0.0f);       // a circle of the same size
+    if (t.posts == 1 ? off < reach : off < 130 && unit(key, pStrikes, k) < float(t.posts) * reach * reach / (130 * 130)) hole(j, punch(w) * (0.85f + 0.3f * unit(key, pThrough, k)), false);
+}
+
 // Bombs from the air, each dive bomber with one of 250 and four of 50 kg, spread as bomb() has it. What they break: one of 50 kg took a corner off guardhouse 5 with its 45 cm
 // (Dziewanowski and others, 2024); 120 and 220 mm are ours. The large one need not hit: within three metres of the wall it does the same.
 void Battle::bombs(int j, float near, uint32_t key) {

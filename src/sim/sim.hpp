@@ -459,6 +459,7 @@ private:
     float fired(const Volley& v) const;                         // rounds in this beat
     void pound(const Volley& v, float rounds);
     void hole(int company, float force, bool same);
+    void shellAt(int company, const Weapon& w, float metres, uint32_t key, int k);
     void bombs(int company, float near, uint32_t key);
     int bury(int company, const Harm& h);
     static void leaveWorks(Company& c);

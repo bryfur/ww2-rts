@@ -211,7 +211,8 @@ Without `--companies` there is one battle at a time, asked for by `lead()` and e
   if there is one next to theirs; **heavy batteries** that no division has at the moment near the staff that has them.
 - `Game::things` carries what only stands there and the aircraft, for `src/units/things.cpp`; the men are companies of the same stand as the traffic.
 - **Garrisons:** a fortress sector or a frontier guard is on one square for the war, but lies along its whole line (`data/map/forts.tsv`; the French great works by name from
-  `data/oob/positions_forts_1940-05-10.tsv`), and every company stands at one of the works the map draws (`map::pillboxes`). Divisions that defend there go into the works too. Who holds which piece says
+  `data/oob/positions_forts_1940-05-10.tsv`), and every company stands at one of the works the map draws (`map::pillboxes`). Divisions that defend there go into the works too. In a battle a company at such a work has its walls (`stands` in
+  `forts.tsv`, docs/design.md, "Works, wire and mines"), together with those within 350 m; a garrison among old forts has casemates to go to. Who holds which piece says
   `data/oob/sectors_1939-09.tsv`; without it, whoever is nearest. A battle before such a garrison takes in the companies whose works lie on its ground, the others stay in theirs: `out/test_garrison` sets two
   divisions before each of five of them.
 

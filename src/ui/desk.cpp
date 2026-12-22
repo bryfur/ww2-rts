@@ -200,7 +200,7 @@ void Ui::menuSheet(Paint& p, app::Game& g) {
 // Where one can begin: a leaf of the calendar each. One that is not ready yet lies there in pale ink.
 void Ui::startsPage(Paint& p, app::Game& g, Rect r) {
     struct Start { const char *month, *day, *weekday, *year, *title; bool ready; const char* name; };
-    static const Start all[] = {{"JANUARY", "1", "Wednesday", "1936", "The road to war", false, "menu:Before_the_war"}, {"SEPTEMBER", "1", "Friday", "1939", "The attack on Poland", true, "menu:New_war"}};
+    static const Start all[] = {{"JANUARY", "1", "Wednesday", "1936", "The road to war", true, "menu:Before_the_war"}, {"SEPTEMBER", "1", "Friday", "1939", "The attack on Poland", true, "menu:New_war"}};
     const float s = p.s, w = 138 * s, h = 172 * s, gap = std::min(40 * s, (r.x1 - r.x0 - 2 * w) / 2), x = (r.x0 + r.x1) / 2 - w - gap / 2, y = r.y0 + 14 * s;
     for (int i = 0; i < 2; ++i) {
         const Start& k = all[i];
@@ -216,7 +216,7 @@ void Ui::startsPage(Paint& p, app::Game& g, Rect r) {
         p.type(mid, t.y0 + 158 * s - up, k.year, 18, alpha(kInk, a), Centre);
         p.type(mid, t.y1 + 30 * s, k.title, 14, k.ready ? hot ? kBlue : kInk : alpha(kFaint, 0.7f), Centre);
         if (!k.ready) p.sign(mid, t.y1 + 47 * s, "not yet", 12.5f, alpha(kFaint, 0.8f), Centre);
-        hots_.push_back({{t.x0, t.y0, t.x1, t.y1 + 36 * s}, k.ready ? std::function<void()>([this, &g] { autosave(g, "auto-left"), begun_ = true, g.newWar(), menu_ = NoPage, saved_.clear(), savesTop_ = 0, overPoland(g), g.front = true, sound::play(sound::Cue::Paper); }) : std::function<void()>{}, {}, k.name});
+        hots_.push_back({{t.x0, t.y0, t.x1, t.y1 + 36 * s}, k.ready ? std::function<void()>([this, &g, i] { autosave(g, "auto-left"), begun_ = true, g.start = i ? "" : "1936-01-01", g.newWar(), menu_ = NoPage, saved_.clear(), savesTop_ = 0, overPoland(g), g.front = true, sound::play(sound::Cue::Paper); }) : std::function<void()>{}, {}, k.name});
     }
 }
 // Headings, paragraphs and lists are all it knows of the file's marks.

@@ -158,6 +158,7 @@ public:
     std::vector<Saved> saved() const;                           // the newest first
     bool save(const std::string& name, const std::string& line, std::string& error);
     bool load(const std::string& path, std::string& error);     // a file that is refused changes nothing
+    std::string start;                                          // which one: an id of data/starts.tsv; empty: the first
     void newWar();                                              // back to the eve of it
     void eve(int startHour) { begins = startHour / 24 * 1440, clock((startHour * 60 + 45) * 60); }      // of a war that begins at this hour of the calendar
     void clock(int seconds) { leave(), seconds_ = seconds, fraction_ = 1; }

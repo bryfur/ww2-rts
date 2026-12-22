@@ -33,6 +33,7 @@ struct Options {
     int width = 1920, height = 1080, samples = -1;       // -1: as the settings have it, else 4
     bool validate = false, trace = false, staff = false, front = false, bench = false, hud = true, bare = false, still = false, windowed = false, battle = true;
     double hour = -1;                                   // light and weather of this hour since midnight before the war's first day, for pictures; -2: a fair afternoon
+    std::string start;                                  // an id of data/starts.tsv
     int owners = -1;                                    // whose land it is, as history had it on this day (see src/calendar.hpp); -1: as the map has it
     bool companies = std::getenv("WW2_COMPANIES") != nullptr;      // the whole war as battles of companies
     double advance = 0;                                 // minutes to run the battle before a screenshot
@@ -71,6 +72,7 @@ private:
     SDL_Window* window_ = nullptr;
     map::World world_;
     map::Weather weather_;
+    int skyFrom_ = -1;                                  // the day the weather was begun for
     Gpu gpu_;
     Terrain terrain_;
     render::Models models_;
@@ -135,6 +137,7 @@ void App::render(float dt, bool text) {
     cam_.eye(ex, ey, ez);
     double floor = terrain_.groundAt(ex, ey) * cam_.exaggeration() + 6 + cam_.dist * 0.05;      // never inside a hill
     if (ez < floor) cam_.ground += floor - ez;
+    if (const int day = game_.begins / 1440; day != skyFrom_) weather_.start(1, 14, day), skyFrom_ = day;      // a war of another start has been begun or opened
     const double hours = opt_.hour >= 0 ? game_.begins / 60 + opt_.hour : game_.minutes() / 60;
     if (opt_.hour != -2) terrain_.fair = false, terrain_.sky = weather_.at(hours, cam_.x, cam_.y), terrain_.skies(weather_, hours), terrain_.season = map::Weather::month(hours);
     parts_.clear();
@@ -449,8 +452,13 @@ int App::run(const Options& o) {
     if (o.battle) scenario::villages(world_);
     labels_.init(world_);
     if (o.owners >= 0) world_.setOwners(world_.ownersOn(o.owners));
-    { const campaign::Start s = campaign::readStarts(campaign::findFiles("."))[0]; game_.eve(s.day * 24 + s.hour), weather_.start(1, 14, s.day); }
-    if (o.battle && !game_.startMokra(world_)) fprintf(stderr, "no battle: the map has no railway at Mokra\n");
+    {
+        const auto all = campaign::readStarts(campaign::findFiles("."));
+        campaign::Start s = all[0];
+        for (auto& x : all) if (x.id == o.start) s = x;
+        game_.start = s.id == all[0].id ? "" : s.id, game_.eve(s.day * 24 + s.hour), weather_.start(1, 14, s.day);
+    }
+    if (o.battle && game_.start.empty() && !game_.startMokra(world_)) fprintf(stderr, "no battle: the map has no railway at Mokra\n");
     if (!o.view.empty()) layers_.push_back(app::makeViewer(o.view));
     else layers_.push_back(app::makeCover()), layers_.push_back(app::makeEconomy()), layers_.push_back(app::makeUi()), layers_.push_back(app::makePhysics()), layers_.push_back(app::makeUnits()), layers_.push_back(app::makeSound()), layers_.push_back(app::makeCampaign());
     for (auto& l : layers_) game_.layers.push_back(l.get());
@@ -558,6 +566,7 @@ int main(int argc, char** argv) {
         else if (a == "--bench") o.bench = true;
         else if (a == "--seconds") o.seconds = std::atof(value());
         else if (a == "--no-hud") o.hud = false;
+        else if (a == "--start") o.start = value();
         else if (a == "--owners") { if (!calendar::read(value(), o.owners) || o.owners < 0) { fprintf(stderr, "--owners 1938-10-15\n"); return 2; } }        // borders as they were that day
         else if (a == "--bare") o.hud = false, o.bare = true;          // the land and its names, nothing of the interface
         else if (a == "--hour") o.hour = std::atof(value());

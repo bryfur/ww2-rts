@@ -1,4 +1,5 @@
 // Whole games on disk, and beginning one anew. Every layer writes what it owns as a part of one file; see savefile.hpp.
+#include "campaign/campaign.hpp"
 #include "campaign/savefile.hpp"
 #include "game.hpp"
 #include <SDL3/SDL.h>
@@ -62,7 +63,7 @@ void Game::newWar() {
     leave();
     clock((begins + 285) * 60), paused = true, formations.clear();
     for (size_t i = layers.size(); i-- > 0;) layers[i]->begin(*this);       // the campaign sets the clock to the eve of its start
-    if (world) startMokra(*world);
+    if (world && war && !war->timeline.empty()) startMokra(*world);         // a start in peace has no battle on the table
     report("new war");
 }
 }  // namespace app

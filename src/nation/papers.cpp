@@ -148,7 +148,7 @@ void write(Question& q, const Economy& e, const Demand& daily) {
         const int all = due(e, 0, end), next = due(e, end, dayOf({year + 2, 1, 1}));
         int begun = 0;
         for (size_t i = 0; i < d.plan.size(); ++i) begun += !d.plan[i].there && !d.plan[i].turns && !d.types[size_t(d.plan[i].type)].wave && e.begun(int(i)) >= 0 && dateOf(e.begun(int(i))).year == year;
-        q.from = "Army General Staff", q.title = "New divisions for the autumn of " + std::to_string(year);
+        q.from = "Army General Staff", q.title = "The autumn order of " + std::to_string(year);
         q.text = "The plan has " + std::to_string(all) + (all == 1 ? " new division" : " new divisions") + " to begin this year. Each takes officers and sergeants from those that stand; the army has " + std::to_string(e.led() / 10) + " in a hundred of the officers it needs.";
         q.answers.push_back({all == 1 ? "The one that is planned" : "The " + std::to_string(all) + " that are planned", "", {}, 0});
         if (all > 1) q.answers.push_back({"Half of them", "", {{"plan.most", begun + (all + 1) / 2}}, end});

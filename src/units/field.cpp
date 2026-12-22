@@ -1194,15 +1194,19 @@ void Field::place(const sim::Battle& now, int i) {
         const auto& can = who[r.s.vehicle][std::clamp<int>(r.s.group, 0, sim::kGroups - 1)];
         float x, y, h;
         bool go = false;
-        bool carried = false;                                   // nobody fires a mortar while he has it on his shoulder: another one does
-        for (size_t k = 0; k < can.size() && (r.item < 0 || carried); ++k) if (int m = can[(r.s.gun + k) % can.size()]; !t.left(size_t(m), f)) {
+        int best = -1;
+        // Whoever stands fires before one who walks towards the enemy, and nobody while he runs or has a mortar on his shoulder.
+        int ill = 3;
+        for (size_t k = 0; k < can.size() && r.item < 0 && ill; ++k) if (int m = can[(r.s.gun + k) % can.size()]; !t.left(size_t(m), f)) {
             const Item& it = cast.items[size_t(m)];
-            if (it.role == Item::Weapon) at(t, size_t(m), f, 0, x, y, h, go);
-            const bool moves = it.role == Item::Weapon && cast.travel != Travel::Rail && go;
-            if (r.item < 0 || !moves) r.item = int16_t(m), carried = moves;
+            const Body& o = t.bodies[size_t(m)];
+            at(t, size_t(m), f, 0, x, y, h, go);
+            const int now = !go || it.role == Item::Fighting || cast.travel == Travel::Rail ? 0 : it.role == Item::Weapon || o.clipMove == Run || o.far > 2.1f * o.dt * t.secs || std::fabs(std::remainder(turnBy(a.aim, b.aim, f) - h, 2 * kPi)) > 1.2f ? 2 : 1;
+            if (now < ill) ill = now, best = m;
         }
+        if (r.item < 0) r.item = int16_t(best);
         if (r.item < 0) continue;                               // his weapon has just fallen silent for good
-        if (carried && !r.s.kill) r.s.chance = 2;               // all of them are on the way: it is neither seen nor heard
+        if (ill == 2 && !r.s.kill) r.s.chance = 2;              // all of them are on the way: it is neither seen nor heard
         const Item& it = cast.items[size_t(r.item)];
         at(t, size_t(r.item), f, 0, r.s.x, r.s.y, h, go), at(t, size_t(r.item), f, 1, x, y, h, go);
         r.ox = x - r.s.x, r.oy = y - r.s.y;
@@ -1223,14 +1227,19 @@ void Field::place(const sim::Battle& now, int i) {
         // The muzzle: of the turret if there is one, else of the thing itself, else of a rifle at the shoulder.
         at(t, size_t(r.item), f, 1, x, y, h, go);
         r.aim = foe || c.aimed ? std::atan2(r.s.ty - y, r.s.tx - x) : turnBy(a.aim, b.aim, f);
-        Vec3 at{0.8f, 0, 0.4f};                                 // lying
+        Vec3 out{0.8f, 0, 0.4f};                                 // lying
         if (!man(it.model)) {
             bool turns;
-            at = muzzleAt(it.model, it.look, whoIs(t.seed, size_t(r.item)), r.aim - h, cast.travel == Travel::Rail ? r.s.gun / 2 % 2 : !sound::small(r.s.arm), turns);
+            out = muzzleAt(it.model, it.look, whoIs(t.seed, size_t(r.item)), r.aim - h, cast.travel == Travel::Rail ? r.s.gun / 2 % 2 : !sound::small(r.s.arm), turns);
             if (!turns && it.role == Item::Fighting) r.aim = h; // the whole vehicle points there
             else if (!turns) h = r.aim;
-        } else if (h = r.aim; posture(it, b, hashOf(t.seed, uint32_t(r.item), 17)) == Kneel) at.z = 1.05f;
-        r.up = at.z, r.ox += std::cos(h) * at.x - std::sin(h) * at.y, r.oy += std::sin(h) * at.x + std::cos(h) * at.y;
+        } else {
+            at(t, size_t(r.item), f, 0, x, y, h, go);
+            if (go) out = {0.7f, -0.1f, 1.3f}, r.aim = h + std::clamp(std::remainder(r.aim - h, 2 * kPi), -0.6f, 0.6f);      // as he walks, no further round than his chest turns
+            else if (posture(it, b, hashOf(t.seed, uint32_t(r.item), 17)) == Kneel) out.z = 1.05f;
+            h = r.aim;
+        }
+        r.up = out.z, r.ox += std::cos(h) * out.x - std::sin(h) * out.y, r.oy += std::sin(h) * out.x + std::cos(h) * out.y;
     }
 }
 

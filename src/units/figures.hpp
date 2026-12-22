@@ -113,6 +113,7 @@ private:
     void ride(const app::View& v, const Track& t, size_t item, const Moment& m, float size, float kick, float aim, bool fine, Body& o, Figure& f) const;
     physics::Pose poseOf(const Track& t, size_t item, float f, float size) const;
     std::vector<sound::Arm> arm_;               // of kick_
+    std::vector<float> at_;                     // where that shot goes, from east to the left
     std::vector<float> shot_, kick_;            // of the company being drawn, by item: Pose::shot, and the same for guns alone
 };
 }  // namespace units

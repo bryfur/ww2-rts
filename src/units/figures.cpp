@@ -160,7 +160,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
     const Cast& cast = *t.cast;
     const bool rail = cast.travel == Travel::Rail;
     // When each of them fires: the same shots that flash and are heard.
-    shot_.assign(cast.items.size(), kNoShot), kick_.assign(cast.items.size(), kNoShot), arm_.assign(cast.items.size(), sound::Arm::Gun37);
+    shot_.assign(cast.items.size(), kNoShot), kick_.assign(cast.items.size(), kNoShot), at_.assign(cast.items.size(), 0.0f), arm_.assign(cast.items.size(), sound::Arm::Gun37);
     if (const auto c = size_t(&t - field.tracks.data()); &t >= field.tracks.data() && c < field.tracks.size() && d - reach < 2500)
         for (size_t n = field.volleys.size(); n-- > 0;) {
             const Volley& w = field.volleys[n];
@@ -170,7 +170,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
                 const double at = w.from + double(r.s.at);
                 const auto age = float(m.reel->since(at));
                 if (r.item < 0 || size_t(r.item) >= shot_.size() || age < -4 || age > 5 || (!r.s.kill && r.s.chance >= sound::share(m.reel->times(at)))) continue;
-                if (float& s = shot_[size_t(r.item)]; std::fabs(age) < std::fabs(s)) s = age;
+                if (float& s = shot_[size_t(r.item)]; std::fabs(age) < std::fabs(s)) s = age, at_[size_t(r.item)] = r.aim;
                 if (float& s = kick_[size_t(r.item)]; !sound::small(r.s.arm) && age >= 0 && age < s) s = age, arm_[size_t(r.item)] = r.s.arm;
             }
         }
@@ -259,7 +259,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
                 if (hole == Hole && act == Digs) sink = 0.45f;
                 else if (hole == Hole) { const bool stands = b.suppression > 640 || chance(hashOf(h, 61)) < 0.45f; clip = b.suppression > 640 ? uint8_t(Kneel) : stands ? uint8_t(Stand) : uint8_t(Kneel), sink = stands ? 0.95f : 0.45f; }
             } else if (piece.role == Item::Weapon && digs > 300 && !piece.inside && gun(piece.model)) sink = 0.25f, hole = &piece == &it ? Pit : None;
-            else if (piece.role == Item::Weapon && digs > 300 && hmg(piece.model)) sink = &piece == &it ? -0.24f : 0.60f, hole = &piece == &it ? Nest : None;
+            else if (piece.role == Item::Weapon && digs > 300 && hmg(piece.model) && (&piece == &it || it.index < 3)) sink = &piece == &it ? -0.24f : 0.60f, hole = &piece == &it ? Nest : None;
             if (o.far > 0.6f && foot_) sink *= std::clamp(m.f <= o.t0 ? -float(m.reel->since(m.t - double(m.f * m.secs) + double(o.t0 * m.secs))) / 0.5f : float(m.reel->now() - t.memory[k].arrived) / 0.5f, 0.0f, 1.0f);       // in and out in half a second
         }
         // A rider moves with his horse: by one number, the rider's.
@@ -328,7 +328,19 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         }
        
         if (const float s = kick_[k]; s < 0.6f) p.recoil = s < 0.05f ? s / 0.05f : std::max(0.0f, 1 - (s - 0.05f) / 0.5f);
-        p.aims = a.alert || b.alert, p.aim = aim, p.nation = cast.nation, p.rides = o.rides;
+        p.aims = a.alert || b.alert, p.aim = aim;
+        if (foot && (it.role == Item::Rifleman || it.role == Item::Leader)) {
+            // He looks at whom he fires at. Chest and head turn by themselves, but not far; beyond that he shifts his feet, and
+            // whoever lies shifts himself whole. The rates are ours, in radians a second on the screen.
+            Memory& last = t.memory[k];
+            const float to = p.aims && shot_[k] > -2 && shot_[k] < 1.2f ? at_[k] : aim, off = std::remainder(to - last.aim, 2 * kPi);
+            last.aim = last.aims && p.aims ? last.aim + std::clamp(off, -3.5f * v.dt, 3.5f * v.dt) : to, last.aims = p.aims;
+            const float side = p.aims && still && b.form == Line ? std::remainder(last.aim - yaw, 2 * kPi) : 0, most = p.clip == Prone || p.clip == Hug ? 0.12f : 0.5f;
+            const float want = std::fabs(side) > most ? side - std::copysign(most, side) : 0;
+            last.turned = moving ? 0 : last.turned + std::clamp(want - last.turned, -2.5f * v.dt, 2.5f * v.dt);
+            p.aim = last.aim, f.yaw += last.turned;
+        }
+        p.nation = cast.nation, p.rides = o.rides;
         if (it.role == Item::Fighting && !rail && b.suppression < 140 && dist < 1500) p.outside = chance(h) < 0.5f ? 0 : 1;
         if (t.number && it.role == Item::Fighting && dist < 260) p.number = t.number * 100 + (it.index / 5 % 9 + 1) * 10 + it.index % 5 + 1;
         const float ground_ = f.z;

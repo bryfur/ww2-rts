@@ -27,7 +27,7 @@ const char* const kClipNames[kClips] = {
     "FallSide", "HandsUp", "Captive", "HorseStand", "HorseWalk", "HorseTrot", "HorseGallop", "HorseFall"};
 static_assert(sizeof kNames / sizeof *kNames == kModels && sizeof kClipNames / sizeof *kClipNames == kClips);
 
-struct Known { int id[16] = {}, many = 0, wreck = -1; bool folded = false; };       // Pz4, Pz4.1, Pz4.2 ...: one of them by chance
+struct Known { int id[16] = {}, wreck[16] = {}, many = 0; bool folded = false; };   // Pz4, Pz4.1, Pz4.2 ...: one of them by chance; and what each leaves when it has burnt out, -1 for none
 struct Table {
     const render::Pack* pack = nullptr;
     Known model[kModels];
@@ -63,14 +63,19 @@ const std::vector<int>& act(uint16_t a) {
     return m;
 }
 void find(const render::Pack& p, const std::string& name, Known& k) {
-    for (int i = 0; i < 16 && k.many < 16; ++i) if (const int id = p.find(i ? name + "." + std::to_string(i) : name); id >= 0) k.id[k.many++] = id;
-    if (k.wreck < 0) k.wreck = p.find(name + "_wreck");
+    const int any = p.find(name + "_wreck");
+    for (int i = 0; i < 16 && k.many < 16; ++i) {
+        const std::string tail = i ? "." + std::to_string(i) : "";
+        const int id = p.find(name + tail), own = p.find(name + "_wreck" + tail);
+        if (id >= 0) k.wreck[k.many] = own >= 0 ? own : any, k.id[k.many++] = id;
+    }
 }
 
 render::Pack::Pose standing(float aim, bool folded) { return {aim, 0, 0, folded ? 1.0f : 0.0f}; }
 // Which model somebody has: by the name in the orders of battle, else by what stands in for it; and of several marks always the same.
 const Known& kindOf(Model m, uint16_t look) { return look && look < table.looks.size() && table.looks[look].many ? table.looks[look] : known(m); }
-int markOf(const Known& k, uint32_t who) { return k.id[(hashOf(who) >> 16) % uint32_t(k.many)]; }
+uint32_t whichOf(const Known& k, uint32_t who) { return (hashOf(who) >> 16) % uint32_t(k.many); }
+int markOf(const Known& k, uint32_t who) { return k.id[whichOf(k, who)]; }
 bool muzzle(Model hull, uint16_t look, uint32_t who, float aim, int weapon, Vec3& out, bool& turns) {
     const Known& k = kindOf(hull, look);
     if (!k.many) return false;
@@ -148,8 +153,8 @@ bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
     const render::Pack& pack = pack_->pack();
     const uint32_t who = p.who ? p.who : f.tint, hash = hashOf(who);
     // Burnt out: a wreck of its own once the fire has done its work, if there is one.
-    const bool ruined = p.burnt && k.wreck >= 0 && (f.tint >> 24) > 150;
-    const int id = ruined ? k.wreck : markOf(k, who);
+    const bool ruined = p.burnt && k.wreck[whichOf(k, who)] >= 0 && (f.tint >> 24) > 150;
+    const int id = ruined ? k.wreck[whichOf(k, who)] : markOf(k, who);
     const auto& what = pack.models[size_t(id)];
     render::Models::Instance i{};
     i.at = {f.x, f.y, f.z}, i.yaw = f.yaw, i.up = f.up, i.scale = f.scale * pack.sizes[size_t(id)], i.model = uint32_t(id), i.roll = f.travel;

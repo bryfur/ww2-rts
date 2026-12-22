@@ -106,7 +106,8 @@ public:
                             const double in = g.heard[0].from + double(q.at) - g.minutes() * 60;
                             const bool heavy = !q.vehicle && sound::small(q.arm) && q.rounds > 1 && sim::types[g.now()->companies[size_t(q.company)].type].branch == sim::Branch::MachineGun;
                             const bool fits = who == "tank" ? q.vehicle : who == "hmg" ? heavy : who == "mortar" ? q.arm == sound::Arm::Mortar : who == "burst" ? !q.vehicle && sound::small(q.arm) && q.rounds > 1 : q.arm >= sound::Arm::Gun20;
-                            if (fits && in > 2 && in < 7 && q.chance < 0.3f && (!next || q.at < next->at)) next = &q;
+                            const auto& by = g.now()->companies[size_t(q.company)];
+                            if (fits && (by.side == g.player || by.seen >= 600) && in > 2 && in < 7 && q.chance < 0.3f && (!next || q.at < next->at)) next = &q;
                         }
                         if (!next) run(1 / 60.0);
                     }
@@ -115,7 +116,10 @@ public:
                     printf("%s fires\n", g.now()->companies[size_t(next->company)].name.c_str());
                     // Only near by it is known who of the company it is: go there, and then to him.
                     const int16_t company = next->company;
-                    const float at = next->at;
+                    float at = next->at;
+                    const sound::Arm arm = next->arm;
+                    run(1 / 60.0);                              // now they are tied to men, and those of men who run are not fired
+                    for (float first = 1e9f; auto& q : g.heard[0].shots) if (const double in = g.heard[0].from + double(q.at) - g.minutes() * 60; q.company == company && q.arm == arm && q.chance < 0.3f && in > 1.5 && q.at < first) first = at = q.at;
                     for (int twice = 0; twice < 3; ++twice) for (auto& q : g.heard[0].shots) if (q.company == company && q.at == at) { look(g.heard[0].x + double(q.x), g.heard[0].y + double(q.y), opt(1), opt(2), opt(3)); break; }
                     continue;
                 }

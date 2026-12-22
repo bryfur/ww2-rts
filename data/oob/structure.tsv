@@ -2660,6 +2660,56 @@ fra_ab75m_mot	company	French 75 mm battery, motorised	3			niehorster_org	high
 fra_rac_mot	support	fra_ar	1			niehorster_org	high
 fra_rac_mot	formation	fra_ab75m_mot	1			niehorster_org	high
 fra_rac_mot	formation	fra_ab105m	1			niehorster_org	high
+Italian infantry division, 1936	support	ita_div	1	staff		treccani; ours	low
+Italian infantry division, 1936	formation	ita36_r	3			treccani; ours	low
+Italian infantry division, 1936	formation	ita_art	1	artillery		treccani; ours	low
+Italian infantry division, 1936	company	Italian engineer company	1	engineers		treccani; ours	low
+Italian infantry division, 1936	support	ita_sig	1	signals		treccani; ours	low
+Italian infantry division, 1936	support	ita_sup	1	services		treccani; ours	low
+Italian infantry division, 1936	support	ita_med	1	services		treccani; ours	low
+Italian infantry division, 1936	support	ita_oth	1	services		treccani; ours	low
+Italian alpine division, 1936	support	ita_div	1	staff		enwiki; ours	low
+Italian alpine division, 1936	formation	ita36_a	2			enwiki; ours	low
+Italian alpine division, 1936	formation	ita_arta	1	artillery		enwiki; ours	low
+Italian alpine division, 1936	company	Italian engineer company	1	engineers		enwiki; ours	low
+Italian alpine division, 1936	support	ita_sig	1	signals		enwiki; ours	low
+Italian alpine division, 1936	support	ita_sup	2	services		enwiki; ours	low
+Italian alpine division, 1936	support	ita_med	2	services		enwiki; ours	low
+Italian alpine division, 1936	support	ita_oth	1	services		enwiki; ours	low
+Italian fast division, 1936	support	ita_div	1	staff		enwiki; ours	low
+Italian fast division, 1936	formation	ita36_cav	2	cavalry regiments		enwiki; ours	low
+Italian fast division, 1936	formation	ita36_brs	1	Bersaglieri regiment		enwiki; ours	low
+Italian fast division, 1936	support	ita_mbn	1	tank battalion		enwiki; ours	low
+Italian fast division, 1936	company	Italian tankette company	2	tank battalion		enwiki; ours	low
+Italian fast division, 1936	support	ita_mstaff	1	artillery		enwiki; ours	low
+Italian fast division, 1936	company	Italian field battery	4	artillery		enwiki; ours	low
+Italian fast division, 1936	company	Italian engineer company	1	engineers		enwiki; ours	low
+Italian fast division, 1936	support	ita_msup	1	services		enwiki; ours	low
+Italian motorised division, 1936	support	ita_mstaff	1	staff		ours	low
+Italian motorised division, 1936	formation	ita_mb	6	rifle battalions		ours	low
+Italian motorised division, 1936	support	ita_mstaff	2	rifle battalions		ours	low
+Italian motorised division, 1936	company	Italian tankette company	3	tank battalion		ours	low
+Italian motorised division, 1936	formation	ita_arm	1	artillery		ours	low
+Italian motorised division, 1936	company	Italian engineer company	1	engineers		ours	low
+Italian motorised division, 1936	support	ita_msup	2	services		ours	low
+ita36_b	support	ita_bn	1			treccani; ours	low
+ita36_b	company	Italian rifle company, 1936	3			treccani; ours	low
+ita36_b	company	Italian machine-gun company, 1936	1			treccani; ours	low
+ita36_r	support	ita_rgt	1	regiments		treccani; ours	low
+ita36_r	formation	ita36_b	3	rifle battalions		treccani; ours	low
+ita36_r	company	Italian infantry gun battery	1	regiments		treccani; ours	low
+ita36_ab	support	ita_bn	1			ours	low
+ita36_ab	company	Italian Alpine company, 1936	3			ours	low
+ita36_a	support	ita_rgt	1	regiments		ours	low
+ita36_a	formation	ita36_ab	3	Alpine battalions		ours	low
+ita36_cav	support	ita_bn	1			ours	low
+ita36_cav	company	Italian cavalry squadron	4			ours	low
+ita36_cav	company	Italian cavalry machine-gun squadron, 1936	1			ours	low
+ita36_bb	support	ita_mbn	1			ours	low
+ita36_bb	company	Italian Bersaglieri bicycle company	3			ours	low
+ita36_bb	company	Italian Bersaglieri machine-gun company, 1936	1			ours	low
+ita36_brs	support	ita_mstaff	1			ours	low
+ita36_brs	formation	ita36_bb	3			ours	low
 French infantry division, 1936	support	fra_div	1	staff		memory; ours	low
 French infantry division, 1936	support	fra_id	1	staff		memory; ours	low
 French infantry division, 1936	formation	fra36_rgt	3			memory; ours	low
@@ -2963,6 +3013,54 @@ ger36_mtb	company	German mountain machine-gun company, 1936	1			memory; ours	low
 ger36_lpb	support	ger_bn_staff	1			memory; ours	low
 ger36_lpb	company	German Landespolizei company, 1936	3			memory; ours	low
 ger36_lpb	company	German Landespolizei machine-gun company, 1936	1			memory; ours	low
+Spanish organic division, 1936	support	spa_div	1	staff		bellu36; ours	low
+Spanish organic division, 1936	formation	spa36_r	4			bellu36; ours	low
+Spanish organic division, 1936	formation	spa36_art	2	artillery		bellu36; ours	low
+Spanish organic division, 1936	company	Spanish engineer company	2	engineers		bellu36; ours	low
+Spanish organic division, 1936	support	spa_sig	1	signals		bellu36; ours	low
+Spanish organic division, 1936	support	spa_sup	1	services		bellu36; ours	low
+Spanish organic division, 1936	support	spa_med	1	services		bellu36; ours	low
+Spanish organic division, 1936	support	spa_oth	1	services		bellu36; ours	low
+Spanish cavalry division, 1936	support	spa_div	1	staff		bellu36; ours	low
+Spanish cavalry division, 1936	formation	spa36_cr	6	cavalry regiments		bellu36; ours	low
+Spanish cavalry division, 1936	company	Spanish armoured car squadron, 1936	2	reconnaissance		bellu36; ours	low
+Spanish cavalry division, 1936	support	spa_ab	1	artillery		bellu36; ours	low
+Spanish cavalry division, 1936	company	Spanish horse battery	3	artillery		bellu36; ours	low
+Spanish cavalry division, 1936	company	Spanish engineer company	1	engineers		bellu36; ours	low
+Spanish cavalry division, 1936	support	spa_sig	1	signals		bellu36; ours	low
+Spanish cavalry division, 1936	support	spa_med	1	services		bellu36; ours	low
+Spanish Moroccan district, 1936	support	spa_div	1	staff		bellu36; ours	low
+Spanish Moroccan district, 1936	formation	spa36_ban	3	Legion battalions		bellu36; ours	low
+Spanish Moroccan district, 1936	formation	spa36_tab	8	Regulares battalions		bellu36; ours	low
+Spanish Moroccan district, 1936	formation	spa36_b	3	battalions		bellu36; ours	low
+Spanish Moroccan district, 1936	support	spa_rgt	3	battalions		bellu36; ours	low
+Spanish Moroccan district, 1936	company	Spanish cavalry squadron	3	cavalry regiments		bellu36; ours	low
+Spanish Moroccan district, 1936	company	Spanish field battery	3	artillery		bellu36; ours	low
+Spanish Moroccan district, 1936	company	Spanish howitzer battery	3	artillery		bellu36; ours	low
+Spanish Moroccan district, 1936	company	Spanish engineer company	1	engineers		bellu36; ours	low
+Spanish Moroccan district, 1936	support	spa_sup	1	services		bellu36; ours	low
+Spanish Moroccan district, 1936	support	spa_med	1	services		bellu36; ours	low
+Spanish island command, 1936	support	spa_rgt	1	regiments		bellu36; ours	low
+Spanish island command, 1936	formation	spa36_b	4	rifle battalions		bellu36; ours	low
+Spanish island command, 1936	company	Spanish field battery	3	artillery		bellu36; ours	low
+Spanish island command, 1936	company	Spanish engineer company	1	engineers		bellu36; ours	low
+spa36_b	support	spa_bn	1			bellu36; elgran	low
+spa36_b	company	Spanish rifle company, 1936	4			bellu36; elgran	low
+spa36_b	company	Spanish machine-gun company, 1936	1			bellu36; elgran	low
+spa36_r	support	spa_rgt	1	regiments		bellu36; elgran	low
+spa36_r	formation	spa36_b	2	rifle battalions		bellu36; elgran	low
+spa36_art	support	spa_ar	1			bellu36; ours	low
+spa36_art	formation	spa_ab1	1			bellu36; ours	low
+spa36_art	formation	spa_ab3	1			bellu36; ours	low
+spa36_cr	support	spa_bn	1			bellu36; ours	low
+spa36_cr	company	Spanish cavalry squadron	4			bellu36; ours	low
+spa36_cr	company	Spanish cavalry machine-gun squadron, 1936	1			bellu36; ours	low
+spa36_ban	support	spa_bn	1			bellu36; ours	low
+spa36_ban	company	Spanish company of the Legion, 1936	3			bellu36; ours	low
+spa36_ban	company	Spanish machine-gun company, 1936	1			bellu36; ours	low
+spa36_tab	support	spa_bn	1			bellu36; ours	low
+spa36_tab	company	Spanish company of Regulares, 1936	3			bellu36; ours	low
+spa36_tab	company	Spanish machine-gun company, 1936	1			bellu36; ours	low
 Soviet rifle division, 1936	support	sov_div	1	staff		ruwiki; ours	medium
 Soviet rifle division, 1936	formation	sov36_rgt_	3			ruwiki; ours	medium
 Soviet rifle division, 1936	formation	sov36_ap	1	artillery		ruwiki; ours	medium
@@ -3014,7 +3112,7 @@ Soviet mechanised corps, 1936	support	sov_div	1	staff		ruwiki; ours	medium
 Soviet mechanised corps, 1936	formation	sov36_mbr	2			ruwiki; ours	medium
 Soviet mechanised corps, 1936	formation	sov36_rbr	1			ruwiki; ours	medium
 Soviet mechanised corps, 1936	company	BT tank company	4	tank battalions		ruwiki; ours	medium
-Soviet mechanised corps, 1936	company	Soviet flame tank company	1	tank battalions		ruwiki; ours	medium
+Soviet mechanised corps, 1936	company	Soviet flame tank company	1	flame tank battalion		ruwiki; ours	medium
 Soviet mechanised corps, 1936	company	T-37 amphibious company	2	reconnaissance		ruwiki; ours	medium
 Soviet mechanised corps, 1936	company	Soviet engineer company, motorised	2	engineers		ruwiki; ours	medium
 Soviet mechanised corps, 1936	support	sov_sig	1	signals		ruwiki; ours	medium
@@ -3024,7 +3122,7 @@ Soviet mechanised brigade, 1936	support	sov_tsup	1	services		ruwiki; ours	medium
 Soviet heavy tank brigade, 1936	support	sov_tbde	1	brigade		ruwiki; ours	medium
 Soviet heavy tank brigade, 1936	company	T-28 tank company	5	tank battalions		ruwiki; ours	medium
 Soviet heavy tank brigade, 1936	company	BT tank company	1	reconnaissance		ruwiki; ours	medium
-Soviet heavy tank brigade, 1936	company	T-26 tank company	1	tank battalions		ruwiki; ours	medium
+Soviet heavy tank brigade, 1936	company	T-26 tank company	1	light tank battalion		ruwiki; ours	medium
 Soviet heavy tank brigade, 1936	support	sov_tbn	2	tank battalions		ruwiki; ours	medium
 sov36_bn	support	sov36_bn_	1			ruwiki; ours	medium
 sov36_bn	company	Soviet rifle company, 1936	3			ruwiki; ours	medium
@@ -3056,107 +3154,9 @@ sov36_mrgt	company	Soviet machine-gun company, 1936	3	mountain battalions		ours	
 sov36_mrgt	support	sov36_bn_	3	mountain battalions		ours	medium
 sov36_mbr	support	sov_tbde	1	brigade		ruwiki; ours	medium
 sov36_mbr	formation	sov_tbn_bt	3	tank battalions		ruwiki; ours	medium
-sov36_mbr	company	Soviet flame tank company	2	tank battalions		ruwiki; ours	medium
+sov36_mbr	company	Soviet flame tank company	2	flame tank battalion		ruwiki; ours	medium
 sov36_mbr	company	T-37 amphibious company	1	reconnaissance		ruwiki; ours	medium
-sov36_mbr	company	Soviet motorised rifle company	3	motor rifle battalion		ruwiki; ours	medium
+sov36_mbr	company	Soviet motorised rifle company	3	brigade rifle battalions		ruwiki; ours	medium
 sov36_rbr	support	sov_tbde	1	motor rifle battalions		ruwiki; ours	medium
 sov36_rbr	formation	sov_mbn	3	motor rifle battalions		ruwiki; ours	medium
 sov36_rbr	company	76 mm field battery, motorised	5	artillery		ruwiki; ours	medium
-Italian infantry division, 1936	support	ita_div	1	staff		treccani; ours	low
-Italian infantry division, 1936	formation	ita36_r	3			treccani; ours	low
-Italian infantry division, 1936	formation	ita_art	1	artillery		treccani; ours	low
-Italian infantry division, 1936	company	Italian engineer company	1	engineers		treccani; ours	low
-Italian infantry division, 1936	support	ita_sig	1	signals		treccani; ours	low
-Italian infantry division, 1936	support	ita_sup	1	services		treccani; ours	low
-Italian infantry division, 1936	support	ita_med	1	services		treccani; ours	low
-Italian infantry division, 1936	support	ita_oth	1	services		treccani; ours	low
-Italian alpine division, 1936	support	ita_div	1	staff		enwiki; ours	low
-Italian alpine division, 1936	formation	ita36_a	2			enwiki; ours	low
-Italian alpine division, 1936	formation	ita_arta	1	artillery		enwiki; ours	low
-Italian alpine division, 1936	company	Italian engineer company	1	engineers		enwiki; ours	low
-Italian alpine division, 1936	support	ita_sig	1	signals		enwiki; ours	low
-Italian alpine division, 1936	support	ita_sup	2	services		enwiki; ours	low
-Italian alpine division, 1936	support	ita_med	2	services		enwiki; ours	low
-Italian alpine division, 1936	support	ita_oth	1	services		enwiki; ours	low
-Italian fast division, 1936	support	ita_div	1	staff		enwiki; ours	low
-Italian fast division, 1936	formation	ita36_cav	2	cavalry regiments		enwiki; ours	low
-Italian fast division, 1936	formation	ita36_brs	1	Bersaglieri regiment		enwiki; ours	low
-Italian fast division, 1936	support	ita_mbn	1	tank battalion		enwiki; ours	low
-Italian fast division, 1936	company	Italian tankette company	2	tank battalion		enwiki; ours	low
-Italian fast division, 1936	support	ita_mstaff	1	artillery		enwiki; ours	low
-Italian fast division, 1936	company	Italian field battery	4	artillery		enwiki; ours	low
-Italian fast division, 1936	company	Italian engineer company	1	engineers		enwiki; ours	low
-Italian fast division, 1936	support	ita_msup	1	services		enwiki; ours	low
-Italian motorised division, 1936	support	ita_mstaff	1	staff		ours	low
-Italian motorised division, 1936	formation	ita_mb	6	rifle battalions		ours	low
-Italian motorised division, 1936	support	ita_mstaff	2	rifle battalions		ours	low
-Italian motorised division, 1936	company	Italian tankette company	3	tank battalion		ours	low
-Italian motorised division, 1936	formation	ita_arm	1	artillery		ours	low
-Italian motorised division, 1936	company	Italian engineer company	1	engineers		ours	low
-Italian motorised division, 1936	support	ita_msup	2	services		ours	low
-ita36_b	support	ita_bn	1			treccani; ours	low
-ita36_b	company	Italian rifle company, 1936	3			treccani; ours	low
-ita36_b	company	Italian machine-gun company, 1936	1			treccani; ours	low
-ita36_r	support	ita_rgt	1	regiments		treccani; ours	low
-ita36_r	formation	ita36_b	3	rifle battalions		treccani; ours	low
-ita36_r	company	Italian infantry gun battery	1	regiments		treccani; ours	low
-ita36_ab	support	ita_bn	1			ours	low
-ita36_ab	company	Italian Alpine company, 1936	3			ours	low
-ita36_a	support	ita_rgt	1	regiments		ours	low
-ita36_a	formation	ita36_ab	3	Alpine battalions		ours	low
-ita36_cav	support	ita_bn	1			ours	low
-ita36_cav	company	Italian cavalry squadron	4			ours	low
-ita36_cav	company	Italian cavalry machine-gun squadron, 1936	1			ours	low
-ita36_bb	support	ita_mbn	1			ours	low
-ita36_bb	company	Italian Bersaglieri bicycle company	3			ours	low
-ita36_bb	company	Italian Bersaglieri machine-gun company, 1936	1			ours	low
-ita36_brs	support	ita_mstaff	1			ours	low
-ita36_brs	formation	ita36_bb	3			ours	low
-Spanish organic division, 1936	support	spa_div	1	staff		bellu36; ours	low
-Spanish organic division, 1936	formation	spa36_r	4			bellu36; ours	low
-Spanish organic division, 1936	formation	spa36_art	2	artillery		bellu36; ours	low
-Spanish organic division, 1936	company	Spanish engineer company	2	engineers		bellu36; ours	low
-Spanish organic division, 1936	support	spa_sig	1	signals		bellu36; ours	low
-Spanish organic division, 1936	support	spa_sup	1	services		bellu36; ours	low
-Spanish organic division, 1936	support	spa_med	1	services		bellu36; ours	low
-Spanish organic division, 1936	support	spa_oth	1	services		bellu36; ours	low
-Spanish cavalry division, 1936	support	spa_div	1	staff		bellu36; ours	low
-Spanish cavalry division, 1936	formation	spa36_cr	6	cavalry regiments		bellu36; ours	low
-Spanish cavalry division, 1936	company	Spanish armoured car squadron, 1936	2	reconnaissance		bellu36; ours	low
-Spanish cavalry division, 1936	support	spa_ab	1	artillery		bellu36; ours	low
-Spanish cavalry division, 1936	company	Spanish horse battery	3	artillery		bellu36; ours	low
-Spanish cavalry division, 1936	company	Spanish engineer company	1	engineers		bellu36; ours	low
-Spanish cavalry division, 1936	support	spa_sig	1	signals		bellu36; ours	low
-Spanish cavalry division, 1936	support	spa_med	1	services		bellu36; ours	low
-Spanish Moroccan district, 1936	support	spa_div	1	staff		bellu36; ours	low
-Spanish Moroccan district, 1936	formation	spa36_ban	3	rifle battalions		bellu36; ours	low
-Spanish Moroccan district, 1936	formation	spa36_tab	8	rifle battalions		bellu36; ours	low
-Spanish Moroccan district, 1936	formation	spa36_b	3	battalions		bellu36; ours	low
-Spanish Moroccan district, 1936	support	spa_rgt	3	battalions		bellu36; ours	low
-Spanish Moroccan district, 1936	company	Spanish cavalry squadron	3	cavalry regiments		bellu36; ours	low
-Spanish Moroccan district, 1936	company	Spanish field battery	3	artillery		bellu36; ours	low
-Spanish Moroccan district, 1936	company	Spanish howitzer battery	3	artillery		bellu36; ours	low
-Spanish Moroccan district, 1936	company	Spanish engineer company	1	engineers		bellu36; ours	low
-Spanish Moroccan district, 1936	support	spa_sup	1	services		bellu36; ours	low
-Spanish Moroccan district, 1936	support	spa_med	1	services		bellu36; ours	low
-Spanish island command, 1936	support	spa_rgt	1	regiments		bellu36; ours	low
-Spanish island command, 1936	formation	spa36_b	4	rifle battalions		bellu36; ours	low
-Spanish island command, 1936	company	Spanish field battery	3	artillery		bellu36; ours	low
-Spanish island command, 1936	company	Spanish engineer company	1	engineers		bellu36; ours	low
-spa36_b	support	spa_bn	1			bellu36; elgran	low
-spa36_b	company	Spanish rifle company, 1936	4			bellu36; elgran	low
-spa36_b	company	Spanish machine-gun company, 1936	1			bellu36; elgran	low
-spa36_r	support	spa_rgt	1	regiments		bellu36; elgran	low
-spa36_r	formation	spa36_b	2	rifle battalions		bellu36; elgran	low
-spa36_art	support	spa_ar	1			bellu36; ours	low
-spa36_art	formation	spa_ab1	1			bellu36; ours	low
-spa36_art	formation	spa_ab3	1			bellu36; ours	low
-spa36_cr	support	spa_bn	1			bellu36; ours	low
-spa36_cr	company	Spanish cavalry squadron	4			bellu36; ours	low
-spa36_cr	company	Spanish cavalry machine-gun squadron, 1936	1			bellu36; ours	low
-spa36_ban	support	spa_bn	1			bellu36; ours	low
-spa36_ban	company	Spanish company of the Legion, 1936	3			bellu36; ours	low
-spa36_ban	company	Spanish machine-gun company, 1936	1			bellu36; ours	low
-spa36_tab	support	spa_bn	1			bellu36; ours	low
-spa36_tab	company	Spanish company of Regulares, 1936	3			bellu36; ours	low
-spa36_tab	company	Spanish machine-gun company, 1936	1			bellu36; ours	low

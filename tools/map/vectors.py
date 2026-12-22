@@ -3,6 +3,8 @@
 
     vectors.py --src DIR --out FILE
 
+Railways under the ODbL or CC BY-SA go to rail-odbl.lin and rail-bysa.lin beside it ("WW2LIN1\\0", then lines as below).
+
 Layout (little endian): "WW2VEC1\\0", then
   countries  u32 n, n x {u8 id, u8 r, g, b, f32 x, y, reach, str name}
   places     u32 n, n x {f32 x, y, u32 people, u8 rank, u8 capital, u8 owner, str name}
@@ -183,6 +185,12 @@ def rivers(src):
     return out
 
 
+def terms(t):
+    """Which file a railway goes to: 0 free or credit only, 1 ODbL, 2 CC BY-SA. The last two want the data shared alike."""
+    s = " ".join(str(t.get(k, "")) for k in ("license", "licence", "source:license")).upper()
+    return 2 if "SA" in s.replace("-", " ").split() else 1 if "ODBL" in s else 0
+
+
 def rail_strip(path):
     out = []
     for e in json.load(open(path))["elements"]:
@@ -190,7 +198,7 @@ def rail_strip(path):
             pts = [(q["lon"], q["lat"]) for q in e["geometry"] if q]
             if len(pts) > 1:
                 g = to_map(LineString(pts))
-                out.append((e["id"], g.length, pack(RAIL, int(e["tags"].get("railway") == "narrow_gauge"), g, 3)))
+                out.append((e["id"], terms(e["tags"]), g.length, pack(RAIL, int(e["tags"].get("railway") == "narrow_gauge"), g, 3)))
     return out
 
 
@@ -247,8 +255,19 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--src", required=True)
     p.add_argument("--out", required=True)
+    p.add_argument("--towns", help="towns39.tsv from towns.py: people in 1939 instead of today")
     a = p.parse_args()
     src = a.src
+    then = {}
+    if a.towns:
+        for l in list(open(a.towns, encoding="utf-8"))[1:]:
+            lo, la, n39 = map(float, l.split("\t")[:3])
+            then.setdefault((math.floor(lo * 10), math.floor(la * 10)), []).append((lo, la, int(n39)))
+
+    def people39(lo, la, now):
+        """The town within 4 km with the most people then."""
+        near = [t for i in (-1, 0, 1) for j in (-1, 0, 1) for t in then.get((math.floor(lo * 10) + i, math.floor(la * 10) + j), ()) if math.hypot((t[0] - lo) * math.cos(math.radians(la)), t[1] - la) < 0.036]
+        return max((t[2] for t in near), default=now if not a.towns else round(now * 0.5))
 
     t0 = time.time()
     step = lambda what: print("[%5.1f s] %s" % (time.time() - t0, what), flush=True)
@@ -294,7 +313,7 @@ def main():
                 continue
             nx, ny, mid = -d[1] / n, d[0] / n, (s + e) / 2
             ok = False
-            for off_m in (1500, 3500):
+            for off_m in (600, 1500, 3500):             # the near one for salients narrower than the others
                 A, B = cell(mid[0] + nx * off_m, mid[1] + ny * off_m), cell(mid[0] - nx * off_m, mid[1] - ny * off_m)
                 ok |= A != B and A not in (0, 255) and B not in (0, 255)
             if ok:
@@ -311,14 +330,19 @@ def main():
     print("borders", len(lines), "lines, %.0f km" % (merged.length / 1000))
 
     lines += rivers_job.result()
-    seen, km, n0 = set(), 0, len(lines)
+    seen, km, shared = set(), [0, 0, 0], [lines, [], []]
     for j in rail_jobs:
-        for k, length, packed in j.result():
+        for k, t, length, packed in j.result():
             if k not in seen:                               # strips overlap: a line is in every strip it touches
                 seen.add(k)
-                km += length / 1000
-                lines += packed
-    print("rail", len(lines) - n0, "lines, %.0f km" % km)
+                km[t] += length / 1000
+                shared[t] += packed
+    print("rail: %.0f km free, %.0f km ODbL, %.0f km CC BY-SA" % tuple(km))
+    for name, ls in (("rail-odbl.lin", shared[1]), ("rail-bysa.lin", shared[2])):
+        with open(os.path.join(os.path.dirname(a.out), name), "wb") as o:
+            o.write(struct.pack("<8sI", b"WW2LIN1\0", len(ls)))
+            for kind, rank, q in ls:
+                o.write(struct.pack("<BBI", kind, min(rank, 255), len(q)) + q.tobytes())
     step('rail')
 
     # Places. The name is the one in the language of the 1939 owner.
@@ -372,7 +396,8 @@ def main():
         return other.get(max(best, key=lambda k: towns[k][4]), {}) if best else {}
 
     def rank_of(pop):
-        return 9 if pop >= 50000 else 10 if pop >= 20000 else 11 if pop >= 8000 else 12 if pop >= 3000 else 13
+        k = 0.5 if a.towns else 1                           # towns were smaller: the same number of names at each height
+        return 9 if pop >= 50000 * k else 10 if pop >= 20000 * k else 11 if pop >= 8000 * k else 12 if pop >= 3000 * k else 13
 
     taken = set()                                           # GeoNames towns that Natural Earth already gave
     cols = ["NAME", "NAMEASCII", "NAME_EN", "SCALERANK", "POP_MAX", "FEATURECLA", "ADM0CAP"] + ["NAME_" + l.upper() for l in langs]
@@ -398,7 +423,7 @@ def main():
         if n is None:
             continue
         rank = int(f["SCALERANK"]) if people is None else max(int(f["SCALERANK"]), rank_of(people))
-        places.append([x, y, int(f["POP_MAX"] or 0) if people is None else people, rank, 0, own, n])
+        places.append([x, y, people39(g.x, g.y, int(f["POP_MAX"] or 0)) if people is None else people, rank, 0, own, n])
         used.append((x, y))
     CAPITALS = {"Berlin", "Warszawa", "Moscow", "Paris", "London", "Roma", "Bratislava", "Danzig", "Dublin", "București", "Bucharest", "Riga",
                 "Tallinn", "Kaunas", "Helsinki", "Stockholm", "Oslo", "Copenhagen", "København", "Amsterdam", "Brussels", "Luxembourg", "Bern",
@@ -430,7 +455,7 @@ def main():
             nm, people = by_id[k] if k in by_id else (name39(n, own, other.get(k, {}), n), None)
             if nm is None:
                 continue
-            pop = pop if people is None else people
+            pop = people39(lo, la, pop) if people is None else people
             rank = rank_of(pop)
             places.append([x, y, pop, rank, 0, own, nm])
             grid.setdefault((cx, cy), []).append((x, y))

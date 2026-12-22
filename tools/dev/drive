@@ -14,7 +14,7 @@ n=$((1000 + RANDOM % 9000)); log=$(mktemp); at=$(mktemp); bad=0
 export DISPLAY=:$n SDL_VIDEO_DRIVER=x11 WW2_DATA=${WW2_DATA:-/home/bryan/ww2-data/$(cat tools/dev/map)}
 Xvfb :$n -screen 0 ${size}x24 > /dev/null 2>&1 & X=$!
 sleep 1
-out/ww2 --windowed --validate --samples 1 --trace --targets "$at" "$@" > "$log" 2>&1 & G=$!
+${WW2_BIN:-out/ww2} --windowed --validate --samples 1 --trace --targets "$at" "$@" > "$log" 2>&1 & G=$!
 W=
 for i in $(seq 40); do W=$(xdotool search --name '^ww2$' 2> /dev/null | tail -1); [ -n "$W" ] && break; sleep 0.5; done
 xdotool windowmove "$W" 0 0 windowsize "$W" ${size%x*} ${size#*x} windowfocus "$W"; sleep 3
@@ -44,7 +44,8 @@ while read -ra w; do
   until) for i in $(seq 600); do t=$(awk '$1 == "clock:now" { print $2 }' "$at"); [ "${t:-0}" -ge $((10#${w[0]%:*} * 60 + 10#${w[0]#*:})) ] && break; sleep 0.25; done ;;
   meet) for i in $(seq 1200); do awk -v n="${w[0]#@}" 'function hit(name) { return n ~ /\*$/ ? index(name, substr(n, 1, length(n) - 1)) == 1 : name == n } hit($1) { f = 1 } END { exit !f }' "$at" && break; sleep 0.25; done
         awk -v n="${w[0]#@}" 'function hit(name) { return n ~ /\*$/ ? index(name, substr(n, 1, length(n) - 1)) == 1 : name == n } hit($1) { f = 1 } END { exit !f }' "$at" || { echo "NEVER ${w[0]}"; bad=1; } ;;
-  no) sleep 0.7; if awk -v n="${w[0]#@}" 'function hit(name) { return n ~ /\*$/ ? index(name, substr(n, 1, length(n) - 1)) == 1 : name == n } hit($1) { f = 1 } END { exit !f }' "$at"; then echo "THERE ${w[0]}"; bad=1; else echo "ok      no ${w[0]}"; fi ;;
+  no) sleep 0.7; for i in $(seq 12); do awk -v n="${w[0]#@}" 'function hit(name) { return n ~ /\*$/ ? index(name, substr(n, 1, length(n) - 1)) == 1 : name == n } hit($1) { f = 1 } END { exit !f }' "$at" || break; sleep 0.5; done      # one picture may take seconds here
+      if awk -v n="${w[0]#@}" 'function hit(name) { return n ~ /\*$/ ? index(name, substr(n, 1, length(n) - 1)) == 1 : name == n } hit($1) { f = 1 } END { exit !f }' "$at"; then echo "THERE ${w[0]}"; bad=1; else echo "ok      no ${w[0]}"; fi ;;
   mousemove) place && xdotool mousemove $x $y; sleep 0.3 ;;
   wheel) k=4 c=${w[0]}; [ "$c" -lt 0 ] && k=5 c=$((-c)); xdotool click --repeat $c --delay 60 $k; sleep 0.5 ;;
   click) place && { xdotool mousemove $x $y; sleep 0.25; xdotool click "${w[0]:-1}"; sleep 0.4; } ;;

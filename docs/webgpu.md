@@ -66,7 +66,7 @@ Dawn's bindings for Emscripten (`emdawn/`), Emscripten 7.0.5 (`emsdk/`).
   Until its shape is there a model is not drawn, until its texture is there it stands in plain colours. Natively the shapes are read at the start.
 - **Small tables** (`tools/webgpu/less DIR` in the container, after every change of the map, into `DIR/less/`): `europe.vec`, the indexes of `europe.map` and `europe.net` packed so that they come back bit for bit (`src/map/less.hpp`),
   the weather in pieces of 64 days, each read when somebody asks for a day in it. Without them the page takes the great ones.
-- **`europe.squares`** (170 KB, `out/squares`, also for the native game): what the campaign knows of the tiles. Without it, or with one of another map, 5000 tiles are read at the start: 470 MB over the line.
+- **`europe.squares` and `europe.sea`** (170 and 150 KB, `out/squares --data DIR` after every change of the map, also for the native game): what the campaign knows of the tiles, and where ships can go. Without them, or with those of another map, some thousands of tiles are read at the start: 400 MB each over the line.
 - **Fewer pixels.** On a weak card or a very fine screen land and models are drawn at 50 to 100 % of the screen's pixels each way and drawn out finely, text and papers always at all of them (`src/app/sharp.hpp`; `--share PERCENT` fixes it). The same natively.
 - **Saves** lie in the browser's storage for that address (IndexedDB), and are gone when the player clears it.
 - **Maths.** `src/maths` gives the same sine everywhere, or a war would part from its twin after some days.
@@ -109,8 +109,8 @@ Over a line of 50 Mbit/s (`browse.py --line 50`, 30 ms to the server; the proces
 
 | | Until the first picture | Fetched by then |
 |---|---|---|
-| The front page over Europe | 10 s | 25 MB |
-| Straight to Mokra (`--trace`) | 13 s | 47 MB, of which 10 MB are roads and 17 MB land |
+| The front page over Europe (22 December, map41, four of its processors) | 14.5 s | 38 MB |
+| Straight to Mokra (`--trace`; map39, before the ships and cities came) | 13 s | 47 MB, of which 10 MB are roads and 17 MB land |
 
 The rest, 125 MB of models and weather, comes in the 30 seconds after. A war by companies then reads about 40 MB of land for each day of war.
 

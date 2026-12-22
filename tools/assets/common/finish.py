@@ -158,7 +158,7 @@ def check(m, raws):
     if name.startswith('Prop_'): return                         # what a man holds: drawn in his pose, one triangle from afar
     if kind in ('vehicle', 'gun', 'man', 'horse') and not (-0.6 if kind == 'gun' else -0.12) < lo[2] < 0.12: bad(f'{name}: stands {lo[2]:+.2f} m from the ground')
     if kind in ('vehicle', 'aircraft') and not m.get('aside') and abs(lo[1] + hi[1]) > 0.35: bad(f'{name}: not in the middle, sides at {lo[1]:.2f} and {hi[1]:.2f}')
-    if kind in ('vehicle', 'gun', 'aircraft', 'ship'):
+    if kind in ('vehicle', 'gun', 'aircraft', 'ship') and not m.get('net'):
         from . import backs                                     # what lies open must face the eye: the bake is black on the backs of faces
         share, where = backs.backs(r0 := raws[0]['p'].astype(np.float64), np.arange(len(r0)))
         if share > 0.07: bad(f'{name}: {share:.0%} of what one sees are the backs of faces, at ' + ' '.join(str(tuple(float(x) for x in k)) for k in where))
@@ -436,7 +436,7 @@ def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas
         for r in raws[1:]: lo, hi = np.minimum(lo, r['p'].min(0)), np.maximum(hi, r['p'].max(0))
         ext = np.maximum(hi - lo, 1e-3)
         m = {'name': coll.name, 'kind': q, 'lo': [float(v) for v in lo], 'hi': [float(v) for v in hi], 'skeleton': arm.name if arm else '',
-             'weight': int(coll.get('weight', 10)), 'thin': bool(coll.get('thin')), 'aside': bool(coll.get('aside')), 'depth': float(coll.get('depth', 0)), 'size': float(coll.get('size', 1)), 'footprint': [float(v) for v in raws[0]['p'].min(0)] + [float(v) for v in raws[0]['p'].max(0)], 'levels': [],
+             'weight': int(coll.get('weight', 10)), 'thin': bool(coll.get('thin')), 'aside': bool(coll.get('aside')), 'net': bool(coll.get('net')), 'depth': float(coll.get('depth', 0)), 'size': float(coll.get('size', 1)), 'footprint': [float(v) for v in raws[0]['p'].min(0)] + [float(v) for v in raws[0]['p'].max(0)], 'levels': [],
              'parts': [{'name': p.name, 'kind': p.kind, 'parent': p.parent, 'pivot': list(p.pivot), 'axis': list(p.axis), 'ahead': list(p.ahead), 'size': float(p.size),
                         'stow': [float(v) for v in p.stow], 'arc': [float(v) for v in p.arc]} for p in P], 'places': parts.places_of(coll, P)}
         for i, r in enumerate(raws):

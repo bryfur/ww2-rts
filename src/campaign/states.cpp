@@ -24,14 +24,17 @@ states::View Campaign::view() const {
         all[u.nation] += m;
         if (can) soon[u.nation] += worth;
     }
+    int whole[kNations] = {}, taken[kNations] = {};
+    for (int c : ground->landCells) if (const uint8_t n = law[size_t(c)]) ++whole[n], taken[n] += enemies(n, owner[size_t(c)]);
     for (size_t p = 0; p < k.nation.size(); ++p) {
         const uint8_t n = k.nation[p];
         states::Side& s = v.side[p];
         if (!n) { s.beaten = true; continue; }                  // no such country on this map today
         const Nation& a = nations[n];
-        s.day30 = int32_t(soon[n] * 10 / kDivision);
+        s.day30 = int32_t((soon[n] + listed(n, 30)) * 10 / kDivision);
         for (size_t q = 0; q < k.nation.size(); ++q) if (const uint8_t o = k.nation[q]; o && enemies(n, o) && !a.fallen && !nations[o].fallen) s.foes |= states::Bits(1) << q;
         s.beaten = a.fallen;
+        s.land = int16_t(whole[n] ? taken[n] * 1000 / whole[n] : 0);
         // What is gone of all who were ever under arms.
         const int64_t gone = int64_t(a.dead) + a.prisoners + a.interned + a.scattered;
         s.lost = a.foes ? int16_t(std::clamp<int64_t>(gone * 1000 / std::max<int64_t>(1, a.start), 0, 1000)) : int16_t(0);
@@ -41,6 +44,7 @@ states::View Campaign::view() const {
         for (auto& w : waves) most += w.nation == n;
         s.level = a.foes || (wave >= 0 && wave >= most) ? states::Level::General : wave >= 1 ? states::Level::Partial : wave == 0 ? states::Level::Cover : states::Level::Peace;
     }
+    if (home && k.power[home.nation] >= 0) v.side[k.power[home.nation]].purse = int16_t(home.economy.currency());       // the others tell nobody how theirs stands
     // Limited wars: one asked for so much land and has it.
     for (size_t q = 0; q < k.data->table; ++q) if (const auto& Q = k.data->questions[q]; Q.limited && Q.claimant >= 0) {
         const uint8_t him = k.nation[size_t(Q.claimant)], from = Q.target >= 0 ? k.nation[size_t(Q.target)] : uint8_t(0);
@@ -72,7 +76,8 @@ void Campaign::govern() {
     const auto& d = *k.data;
     k.states.player = player ? k.power[player] : -1;
     std::erase_if(acts, [&](const states::Act& a) { return a.day < hour / 24 - 7; });
-    for (const states::Act& a : k.states.morning(view())) {
+    const std::vector<states::Act> today = k.states.morning(view());
+    for (const states::Act& a : today) {
         acts.push_back(a);
         const uint8_t by = a.by >= 0 ? k.nation[size_t(a.by)] : uint8_t(0), about = a.about >= 0 ? k.nation[size_t(a.about)] : uint8_t(0);
         if (!by) continue;
@@ -84,7 +89,18 @@ void Campaign::govern() {
         auto note = [&](int weight) { auto& e = say(Event::Note, by, -1, weight, a.text); e.other = about; };
         switch (a.what) {
         case states::What::Told: case states::What::Vouch: case states::What::Confer: note(2); break;
-        case states::What::Demand: case states::What::March: case states::What::Refuse: case states::What::Yield: case states::What::CallOff: note(ours ? 3 : 2); break;
+        case states::What::Demand: case states::What::Refuse: case states::What::CallOff: note(ours ? 3 : 2); break;
+        case states::What::Yield:
+            note(ours ? 3 : 2);
+            if (q && q->form == states::Question::Attack && about && !enemies(by, about)) {        // attacked, and it will not fight: he marches in all the same
+                Turn t;
+                t.nation = about, t.against = by, t.choice = 1, t.what = Turn::Enter, t.hour = (hour / 24 + 1) * 24, t.text = "Occupies " + k.states.the(a.by);
+                timeline.push_back(std::move(t));
+            }
+            break;
+        case states::What::March:                               // where the other fights it is one deed, and the war tells it
+            if (std::none_of(today.begin(), today.end(), [&](const states::Act& w) { return w.what == states::What::War && w.by == a.by && w.about == a.about; })) note(ours ? 3 : 2);
+            break;
         case states::What::Protest: note(ours ? 1 : 0); break;
         case states::What::Cover: callUp(by, 0), note(ours ? 2 : 1); break;
         case states::What::Partial: callUp(by, 1), note(ours ? 2 : 1); break;
@@ -93,13 +109,16 @@ void Campaign::govern() {
         case states::What::War: {
             Turn t;
             t.nation = by, t.against = about, t.choice = 1, t.text = a.text;
-            if (const std::string& me = nations[by].name; t.text.rfind(me + " ", 0) == 0) t.text.erase(0, me.size() + 1), t.text[0] = char(std::toupper(static_cast<unsigned char>(t.text[0])));       // the event says whose it is
+            if (const std::string me = k.states.The(a.by); t.text.rfind(me + " ", 0) == 0) t.text.erase(0, me.size() + 1), t.text[0] = char(std::toupper(static_cast<unsigned char>(t.text[0])));       // the event says whose it is
             // An attack begins before the next dawn; a declaration is handed over in the course of the day.
             if (q && a.by == k.states.crisis(a.question).claimant) t.what = Turn::Enter, t.hour = (hour / 24 + 1) * 24;
             else t.what = Turn::War, t.hour = hour / 24 * 24 + int(unit(by, 90) * 9) - 2;          // 9 to 17 o'clock: history() adds eleven
             timeline.push_back(std::move(t));
             break;
         }
+        case states::What::Plea: note(3); break;
+        case states::What::Truce: stops(by, true, true, a.text); break;
+        case states::What::LayDown: stops(by, false, false, a.text); break;
         case states::What::Settle: {
             note(ours ? 3 : 2);
             const auto& c = k.states.crisis(a.question);
@@ -115,7 +134,7 @@ void Campaign::govern() {
             const auto& row = d.acts[size_t(a.row)];
             bool attack = row.what == states::Row::Claim;
             for (int x : row.about) attack &= row.what == states::Row::Claim && d.questions[size_t(x)].form == states::Question::Attack;
-            if (!attack) { note(2); break; }
+            if (!attack || !playerDecides) { note(2); break; }          // chancellery.cpp writes the paper
             for (int x : row.about) if (const uint8_t n = k.nation[size_t(d.questions[size_t(x)].target)]; n && !enemies(by, n)) propose(by, n, a.due, row.text);
             k.states.answer(a.row, states::Reply::No);          // asked again after some months, if he does not; the paper is a turn of the timeline
             break;

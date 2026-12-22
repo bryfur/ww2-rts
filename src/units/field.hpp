@@ -118,6 +118,8 @@ struct Track {
     float halted = 0;                           // minutes
     bool near = false;                          // somebody may be looking
     float lag = 0;                              // metres behind its place on the road, for those in front
+    bool arrived = false;                       // it has just been put on its road, see queued()
+    bool beside = false;                        // it marches in the field along the road, since another column has that
     float quiet = 99;                           // minutes since it was last in contact
     int men = 0;                                // as drawn
     float secs = 60;                            // how long the beat is
@@ -134,6 +136,7 @@ struct Track {
     uint32_t seed = 0;                          // what makes its men differ: from its name, so that it is the same company in any battle
     int shown = -2;                             // the beat its stances are for, by its end
     int cached = -1, tiles = -1;                // the beat the bodies are for, by its end; and how much of the land was known
+    int land = -1;                              // Land::seen then
     bool anew = true;                           // they were put in their places then, and did not come from where they were left
     int turn = 0;                               // of `kept`
     struct Kept { float ax = 1e9f, ay = 0, dir = 0, x = 0, y = 0; uint8_t by = 0; };
@@ -216,6 +219,7 @@ public:
     float roomAt(float x, float y) const;
     const Works& worksOf(Track& t);             // the trenches and the wire of a company, as it stands at the end of this beat
     void attend(const sim::Battle& before, const sim::Battle& now, int company, bool near);
+    void queued(const sim::Battle& now);                        // after attend(), once all have been: who has just come to a road takes his place behind the others there
     void place(const sim::Battle& now, int company);            // ties a company's newest shots to its figures; bodies of both sides are worked out
     static Spot middle(const Track& t, float f);                // of a company as drawn
     Spot middle(int company, float f) const { return middle(tracks[size_t(company)], f); }
@@ -276,6 +280,8 @@ private:
     size_t check_ = 0;
     uint32_t serial_ = 0;
     int from_ = 0;                              // when the beat began
+    float queue(const sim::Battle& b, int company);
+    bool arrives_ = false, anew_ = false;       // attend() is at work; somebody has come to his road since queued()
     int grown_ = 0;                             // roads looked for in this beat, see follow()
     float secs_ = 60, span_ = 1;                // how long it is, in seconds and minutes
 };

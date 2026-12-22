@@ -7,11 +7,13 @@
 #include "campaign/battlefield.hpp"
 #include "campaign/fights.hpp"
 #include "campaign/campaign.hpp"
+#include "campaign/chancellery.hpp"
 #include "campaign/savefile.hpp"
 #include <SDL3/SDL.h>
 #include <chrono>
 #include <cstdlib>
 #include <cstring>
+#include <set>
 #include <unordered_map>
 #include <utility>
 #include "campaign_counter_frag.h"
@@ -66,6 +68,7 @@ private:
     std::vector<std::pair<uint64_t, map::BridgeState>> spans_;
     void near(const View& v, Game& g);                          // battles that can be seen, among Game::stands
     void obey(Game& g);                                         // commands taken and given back
+    void chancellery(Game& g);                                  // what the player's own government wants, on the desk
     void list(Game& g);
     void afresh(Game& g);                                       // another war: forget what was drawn of the last
     void sighted();
@@ -85,8 +88,10 @@ private:
     std::vector<Corner> corners_;
     std::vector<Shown> shown_;
     std::unordered_map<int, Memory> memory_;
-    int version_ = -1;
+    int version_ = -1, desk_ = -1;                              // desk_: the day the papers of state were last written
+    std::set<std::string> told_;
     uint8_t player_ = 0;
+    std::string whose_;                                         // as whose player this war was begun: Game::country
     std::vector<Sighting> seen_;                                // by unit; `unit` -1 where nothing is known
     int seenHour_ = -1;
     bool all_ = false, supply_ = false;
@@ -105,6 +110,7 @@ void Theatre::init(View& v, Game& g) {
     counter_ = v.gpu.pipeline(p);
     p.vert = campaign_line_vert, p.frag = campaign_line_frag;
     line_ = v.gpu.pipeline(p);
+    if (std::getenv("WW2_GOVERNED")) Campaign::playerDecides = false;       // for tests of the other way
     all_ = std::getenv("WW2_SEE_ALL") != nullptr, supply_ = std::getenv("WW2_SUPPLY") != nullptr;
 
     std::string error;
@@ -122,11 +128,11 @@ bool Theatre::prepare(map::World& world, Game& g) {
     auto ground = std::make_shared<Ground>(*base_);
     auto war = std::make_unique<Campaign>();
     std::vector<std::string> notes;
-    if (!readStart(findFiles("."), world, ground, *war, error, notes, g.start)) { fprintf(stderr, "no campaign: %s\n", error.c_str()); return false; }
+    if (!readStart(findFiles("."), world, ground, *war, error, notes, g.start, g.country)) { fprintf(stderr, "no campaign: %s\n", error.c_str()); return false; }
     if (war_) still(g), fights_.reset(), stage_.clear(g), stage_.stop(), unfold_ = {};
-    ground_ = std::move(ground), which_ = g.start;
+    ground_ = std::move(ground), which_ = g.start, whose_ = g.country;
     if (const char* s = std::getenv("WW2_SEED")) war->seed = strtoull(s, nullptr, 10);
-    for (size_t i = 0; i < war->nations.size(); ++i) if (war->nations[i].name == "Germany") player_ = war->player = uint8_t(i);
+    player_ = war->player;
     if (!battlefield::readLayout(findFiles(".").oob, *war, unfold_, error)) fprintf(stderr, "no company battles out of the war: %s\n", error.c_str());
     else stage_.init(world, unfold_, g);
     war->companies = g.companies;                               // every fight is a battle, and the ratio of campaign/combat.cpp only the staffs' estimate; or not
@@ -158,7 +164,10 @@ void Theatre::update(View& v, Game& g) {
     if (fights_ && !(g.front && g.paused && eve_)) hours(g, g.tick() / 60);      // the eve lasts until the player lets the clock run
     if (fights_ && fights_->busy() && fights_->ready()) still(g);               // also while the clock stands
     if (fights_ && !fights_->busy()) obey(g);
+    // On which side of the battles his country stands follows from who is at war with whom, and changes with it.
+    if (const auto side = battlefield::camps(*war_)[player_] ? sim::Side::Poland : sim::Side::Germany; side != g.player) g.player = side, stage_.clear(g);
     lay(g), near(v, g), spans(g);
+    if (g.front && !(fights_ && fights_->busy())) chancellery(g);
     sighted(), g.everything = all_;
     stage_.update(v, g, *war_, [&](int i) {                     // what may be known of their companies: all of ours and our allies'; of an enemy only if he is where he is reported; of a country at peace with us nothing, it has its counter on the map
         const Unit& u = war_->units[size_t(i)];
@@ -171,15 +180,43 @@ void Theatre::update(View& v, Game& g) {
     borders_.follow(*war_, v.world, v.terrain, player_, g.patient || version_ < 0), version_ = war_->version;
 }
 
+// Answers first; then, once a day, whatever lies open. What was answered or came to nothing is taken away.
+void Theatre::chancellery(Game& g) {
+    auto his = [](const std::string& id) { return id.starts_with("act:") || id.starts_with("order:"); };
+    for (size_t k = 0; k < g.answers.size();) {
+        const app::PaperAnswer a = g.answers[k];
+        if (!his(a.id)) { ++k; continue; }
+        g.answers.erase(g.answers.begin() + long(k)), desk_ = -1;
+        if (sign(*war_, a.id, a.answer)) g.report("paper " + a.id + ": " + std::to_string(a.answer + 1));
+    }
+    if (desk_ == war_->hour / 24) return;
+    desk_ = war_->hour / 24;
+    const auto open = memos(*war_);
+    std::erase_if(g.papers, [&](auto& q) { return his(q.id) && std::none_of(open.begin(), open.end(), [&](auto& m) { return m.id == q.id; }); });
+    for (auto& m : open) {
+        app::Paper p;
+        p.kind = m.answers.empty() ? app::Paper::Notice : app::Paper::Question;
+        p.id = m.id, p.from = "Reich Chancellery", p.title = m.title, p.text = m.text, p.hour = war_->hour, p.due = m.due, p.standing = m.standing, p.state = true, p.placed = m.placed, p.x = m.x, p.y = m.y;
+        for (auto& a : m.answers) p.answers.push_back({a.word, a.price});
+        const auto old = std::find_if(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == m.id; });
+        if (old == g.papers.end()) {                            // what he has read and put away stays away
+            const bool fresh = told_.insert(p.id).second;
+            if (fresh) g.report("chancellery: " + p.title);
+            if (fresh || p.kind == app::Paper::Question) g.papers.push_back(std::move(p));
+        }
+        else p.hour = old->hour, *old = std::move(p);
+    }
+}
+
 // ---- On disk ---------------------------------------------------------------------------------------------------
 void Theatre::afresh(Game& g) {
-    version_ = -1, borders_.forget(), seenHour_ = -1, memory_.clear(), g.formations.clear(), stage_.clear(g), names_.clear();
+    version_ = desk_ = -1, told_.clear(), borders_.forget(), seenHour_ = -1, memory_.clear(), g.formations.clear(), stage_.clear(g), names_.clear();
     g.fights.clear(), g.commands.clear(), g.focus = -1, asked_ = false;
 }
 void Theatre::begin(Game& g) {
     if (!war_) return;
     still(g);
-    if (g.start != which_ && g.world && !prepare(*g.world, g)) g.start = which_;
+    if ((g.start != which_ || g.country != whose_) && g.world && !prepare(*g.world, g)) g.start = which_, g.country = whose_;
     war_->load(start_), fights_ = std::make_unique<battlefield::Fights>(*g.world, unfold_), fights_->threads = hands_;
     g.eve(war_->start), afresh(g), eve_ = !war_->timeline.empty();       // Mokra is laid on the table after this, where the war begins with it
     g.begins = war_->midnight() * 60;
@@ -190,6 +227,7 @@ void Theatre::save(Game& g, savefile::File& f) {
     const int now = g.seconds();
     f.parts.push_back({"theatre", war_->save()}), fights_->save(f);
     if (!which_.empty()) f.parts.push_back({"start", {which_.begin(), which_.end()}});
+    if (!whose_.empty()) f.parts.push_back({"country", {whose_.begin(), whose_.end()}});
     f.parts.push_back({"clock", {uint8_t(now), uint8_t(now >> 8), uint8_t(now >> 16), uint8_t(now >> 24)}});
     if (!eve_ && g.now()) if (const int id = g.tableKey() - Stand::kBattle; id > 0) f.parts.push_back({"table", {uint8_t(id), uint8_t(id >> 8), uint8_t(id >> 16), uint8_t(id >> 24)}});
     if (eve_ && g.now()) f.parts.push_back({"eve", {1}});       // Mokra stands ready, and the war has not begun
@@ -200,9 +238,10 @@ bool Theatre::load(Game& g, const savefile::File& f) {
     if (!clock || clock->bytes.size() != 4 || !g.world) return false;
     {
         const savefile::Part* of = f.find("start");
-        const std::string was = g.start;
-        g.start = of ? std::string(of->bytes.begin(), of->bytes.end()) : "";
-        if (g.start != which_ && !prepare(*g.world, g)) { g.start = was; return false; }
+        const savefile::Part* as = f.find("country");
+        const std::string was = g.start, who = g.country;
+        g.start = of ? std::string(of->bytes.begin(), of->bytes.end()) : "", g.country = as ? std::string(as->bytes.begin(), as->bytes.end()) : "";
+        if ((g.start != which_ || g.country != whose_) && !prepare(*g.world, g)) { g.start = was, g.country = who; return false; }
     }
     auto fights = std::make_unique<battlefield::Fights>(*g.world, unfold_);
     if (!fights->load(f)) return false;
@@ -576,6 +615,9 @@ void Theatre::counters(View& v, Game& g) {
         return n ? sum / n : 0.0;
     };
     opened_.resize(nh);
+    // Whoever has chosen a division wants to see it, not the corps it is in.
+    std::vector<uint8_t> chosen(nh);
+    if (dist < 900e3f) for (int k : g.formations) if (k < kStaff && size_t(k) < c.units.size() && place[size_t(k)].shown && !place[size_t(k)].told) for (int h = c.units[size_t(k)].hq, deep = 0; h >= 0 && deep < 8; h = c.hqs[size_t(h)].parent, ++deep) chosen[size_t(h)] = 1;
     auto show = [&](int h, auto&& self) -> void {
         const Hq& q = c.hqs[size_t(h)];
         std::vector<Spot> at;
@@ -585,7 +627,7 @@ void Theatre::counters(View& v, Game& g) {
         else if (!held[size_t(h)].empty()) at.push_back(middle(held[size_t(h)]));
         // One part only: as if its like stood a usual way off. Countries at peace open later: they are only the background.
         const double room = at.size() > 1 ? apart(at) : leaf ? 14e3 : 70e3, need = (leaf ? 42 : 60) * S * (c.war(q.nation) ? 1 : 1.5) * (opened_[size_t(h)] ? 0.84 : 1);
-        const bool open = room > need * pixel && (!leaf || dist < 900e3f);
+        const bool open = (room > need * pixel && (!leaf || dist < 900e3f)) || chosen[size_t(h)];
         opened_[size_t(h)] = open;
         if (!open) { staff(h, all[size_t(h)], 1); return; }
         if (leaf) { for (int i : held[size_t(h)]) division(i, 1); return; }

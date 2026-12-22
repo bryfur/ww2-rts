@@ -93,7 +93,23 @@ def tank(r, h, c=(.30, .295, .27)):
             g = random.Random(int(r * 9)); Z = [h * g.uniform(.25, .8) for _ in range(n)]; P = [(r * math.cos(6.283 * k / n) * g.uniform(.95, 1.03), r * math.sin(6.283 * k / n) * g.uniform(.95, 1.03)) for k in range(n)]
             for k in range(n): j = (k + 1) % n; q = [(*P[k], -1), (*P[j], -1), (*P[j], Z[j]), (*P[k], Z[k])]; m.poly(q, 'flat', RUSTY); m.poly([(x * .96, y * .96, z) for x, y, z in q][::-1], 'flat', (.02, .018, .016)); m.poly([q[3], q[2], tuple(v * w for v, w in zip(q[2], (.96, .96, 1))), tuple(v * w for v, w in zip(q[3], (.96, .96, 1)))], 'flat', dim(RUSTY, 1.2))
             m.poly([(p[0] * .97, p[1] * .97, .4) for p in P], 'flat', (.015, .014, .013))
-        else: m.pole((0, 0, -1), (0, 0, h * .93), r, r, n, 'flat', c, cap=False); m.pole((0, 0, h * .93), (0, 0, h), r * 1.01, .3, n, 'flat', dim(c, .9)); [m.pole((0, 0, z), (0, 0, z + .12), r + .07, r + .07, n, 'flat', dim(c, .7), cap=False) for z in (h * .3, h * .62, h * .92)] if l < 2 else None; [m.beam((r * math.cos(a) * 1.05, r * math.sin(a) * 1.05, h * a / 1.6), (r * math.cos(a + .2) * 1.05, r * math.sin(a + .2) * 1.05, h * (a + .2) / 1.6), .6, .10, 'flat', STEEL, ends=False) for a in np.arange(0, 1.5, .2)] if l == 0 else None
+        else:
+            n = (32, 20, 12, 8)[l]; g = random.Random(int(r * 9)); A = [6.2832 * k / n for k in range(n + 1)]; p = lambda a, z, o=0.0: ((r + o) * math.cos(a), (r + o) * math.sin(a), z); hs = h * .93; top = h * 1.0; out = lambda q: unit((q[0], q[1], 0)); courses = max(3, round(h / 1.6)) if l < 2 else 1
+            for i in range(courses):                                    # plates in courses, each of its own shade, the joints staggered
+                z0, z1 = hs * i / courses if i else -1, hs * (i + 1) / courses; w = 4 if l == 0 else 2; t = [g.uniform(.86, 1.12) for _ in range(n // w + 2)]
+                for k in range(n):
+                    q = ((k + (i % 2) * w // 2) % n) // w; m.poly([p(A[k], z0), p(A[k + 1], z0), p(A[k + 1], z1), p(A[k], z1)], 'flat', dim(c, t[q] if l < 2 else 1), smooth=out)
+                    if l == 0 and (k + (i % 2) * w // 2) % w == 0: e = .05 / r; m.poly([p(A[k] - e, max(0, z0), .02), p(A[k] + e, max(0, z0), .02), p(A[k] + e, z1, .02), p(A[k] - e, z1, .02)], 'flat', dim(c, .62)); [m.poly([p(A[k] + s * e * 2.6 - e * .5, z, .03), p(A[k] + s * e * 2.6 + e * .5, z, .03), p(A[k] + s * e * 2.6 + e * .5, z + .06, .03), p(A[k] + s * e * 2.6 - e * .5, z + .06, .03)], 'flat', dim(c, 1.5)) for s in (-1, 1) for z in np.linspace(max(0, z0) + .2, z1 - .2, 5)] if r < 6 else None
+                if l < 2 and i: [m.poly([p(A[k], z0 - .06, .03), p(A[k + 1], z0 - .06, .03), p(A[k + 1], z0 + .06, .03), p(A[k], z0 + .06, .03)], 'flat', dim(c, .68), smooth=out) for k in range(n)]
+            for k in range(n): m.poly([p(A[k], hs), p(A[k + 1], hs), (0, 0, top)], 'flat', dim(c, .88 + .16 * ((k // 2) % 2 if l < 2 else .5)))
+            if l < 2:
+                for k in range(n): m.poly([p(A[k], hs - .10, .10), p(A[k + 1], hs - .10, .10), p(A[k + 1], hs + .04, .10), p(A[k], hs + .04, .10)], 'flat', dim(c, .75), smooth=out); m.poly([p(A[k], hs + .04, .10), p(A[k + 1], hs + .04, .10), p(A[k + 1], hs + .04), p(A[k], hs + .04)], 'flat', dim(c, 1.1))
+                for _ in range((46, 14)[l]): a = g.uniform(0, 6.28); e = g.uniform(.05, .16) / r; b = hs - .10; q = b - h * g.uniform(.05, .30); k = g.uniform(.72, .95); m.poly([p(a - e * .45, q, .035), p(a + e * .45, q, .035), p(a + e, b, .035), p(a - e, b, .035)], 'flat', tuple(x * y * k for x, y in zip(c, (.95, .74, .58))))      # rust that ran down from the rim
+                m.pole((0, 0, top - .12), (0, 0, top + .35), .35, .30, 8, 'flat', dim(c, .8)); m.pole((r * .55, 0, hs), (r * .55, 0, hs + .5), .28, .28, 8, 'flat', dim(c, .7))
+            if l == 0:
+                X = [6.2832 * k / 16 for k in range(17)]; [m.beam(p(a, hs, -.15), p(a, hs + 1.05, -.15), .05, .05, 'flat', STEEL, ends=False) for a in X[:-1]]; [m.beam(p(a, z, -.15), p(b, z, -.15), .045, .045, 'flat', STEEL, ends=False) for a, b in zip(X, X[1:]) for z in (hs + .55, hs + 1.05)]
+                for s in (-.24, .24): m.beam((s, -r - .28, 0), (s, -r - .28, hs + 1.0), .06, .06, 'flat', STEEL, ends=False)
+                [m.beam((-.24, -r - .28, z), (.24, -r - .28, z), .035, .035, 'flat', STEEL, ends=False) for z in np.arange(.35, hs + .3, .35 if h < 8 else .5)]; [m.beam((s, -r - .28, z), (s, -r + .05, z), .05, .05, 'flat', STEEL, ends=False) for s in (-.24, .24) for z in (h * .25, h * .6, h * .9)]
         m.shadow(rays=12); return m
     return f
 def column(l, ruin=False):                                              # a still or washing tower: 4 x 4 x 24 with rungs and platforms

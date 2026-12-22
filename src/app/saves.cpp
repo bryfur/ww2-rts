@@ -52,8 +52,15 @@ bool Game::load(const std::string& path, std::string& error) {
     savefile::File f;
     if (!savefile::read(path, f, error)) return false;
     if (!f.find("theatre")) return error = "there is no war in it", false;
-    // The campaign comes first: if it refuses, nothing has been touched yet.
-    for (size_t i = layers.size(); i-- > 0;) if (!layers[i]->load(*this, f)) return error = "it is from another version", false;
+    // A file may be refused half way, or after the other start has been laid out for it. What was running is kept until all have taken the new one,
+    // and put back if one does not.
+    savefile::File was;
+    const auto* running = war;
+    if (war) for (Layer* l : layers) l->save(*this, was);
+    for (size_t i = layers.size(); i-- > 0;) if (!layers[i]->load(*this, f)) {
+        if (running && (war != running || i + 1 < layers.size())) for (size_t k = layers.size(); k-- > 0;) if (!layers[k]->load(*this, was)) report("the war that was running could not be put back");
+        return error = "it is from another version", false;
+    }
     paused = true;
     report("loaded, " + std::to_string(int(minutes()) - begins));
     return true;
@@ -63,7 +70,7 @@ void Game::newWar() {
     leave();
     clock((begins + 285) * 60), paused = true, formations.clear();
     for (size_t i = layers.size(); i-- > 0;) layers[i]->begin(*this);       // the campaign sets the clock to the eve of its start
-    if (world && war && !war->timeline.empty()) startMokra(*world);         // a start in peace has no battle on the table
+    if (world && war && country.empty() && !war->timeline.empty()) startMokra(*world);         // a start in peace has no battle on the table
     report("new war");
 }
 }  // namespace app

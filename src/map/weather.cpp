@@ -164,7 +164,33 @@ void Weather::sunAt(double hours, double lon, double lat, float& height, float& 
     turn = float(std::atan2(-std::cos(dip) * std::sin(a), std::sin(dip) * std::cos(l) - std::cos(dip) * std::cos(a) * std::sin(l)));
 }
 
-Sky Weather::look(double hours, double x, double y, int slip) const {
+namespace {
+// The table knows the rain of a day and of 256 km. Real rain falls in bands and showers, some tens of kilometres wide, that come over with the west wind.
+// This is how many times the mean falls here and now: nothing over most of the land, much in the core of a shower, and one in the mean. The lighter the rain
+// of the day, the less of the land gets any of it. Sizes and speed are ours.
+float shower(double hours, double x, double y, float mean, uint32_t seed) {
+    if (mean <= 0.01f) return 1;
+    auto knot = [&](int32_t i, int32_t j, int32_t k, uint32_t s) { return unit32(mix32(i, j, s ^ uint32_t(k) * 0x9e3779b1u)); };
+    auto noise = [&](double u, double v, double t, uint32_t s) {
+        const double fu = std::floor(u), fv = std::floor(v), ft = std::floor(t);
+        auto ease = [](double q) { return float(q * q * (3 - 2 * q)); };
+        const float a = ease(u - fu), b = ease(v - fv), c = ease(t - ft);
+        float sum = 0;
+        for (int k = 0; k < 2; ++k) for (int j = 0; j < 2; ++j) for (int i = 0; i < 2; ++i) sum += (i ? a : 1 - a) * (j ? b : 1 - b) * (k ? c : 1 - c) * knot(int32_t(fu) + i, int32_t(fv) + j, int32_t(ft) + k, s);
+        return sum;
+    };
+    const double east = x - hours * 38000, north = y - hours * 9000;        // some 10 m/s
+    // Two sizes of it, brought to a mean of 0 and a spread of 1.
+    const float z = ((noise(east / 70000, north / 110000, hours / 5, seed + 901) - 0.5f) * 0.62f + (noise(east / 21000, north / 24000, hours / 1.6, seed + 902) - 0.5f) * 0.38f) / 0.137f;
+    const float share = std::clamp(0.14f + 0.36f * mean, 0.14f, 0.7f);
+    // Above which z lies this share, and the mean of what stands out above it, for a normal spread.
+    const float p = std::min(share, 1 - share), t = std::sqrt(-2 * std::log(p)), q = t - (2.30753f + 0.27061f * t) / (1 + 0.99229f * t + 0.04481f * t * t), edge = share < 0.5f ? q : -q;
+    const float over = 0.398942f * std::exp(-edge * edge / 2) - edge * share;
+    return std::max(0.0f, z - edge) / over;
+}
+}  // namespace
+
+Sky Weather::look(double hours, double x, double y, int slip, bool bands) const {
     Sky s;
     double lon, lat;
     unproject(x, y, lon, lat);
@@ -193,16 +219,18 @@ Sky Weather::look(double hours, double x, double y, int slip) const {
     auto fall = [&](int q) { const int d = q < 0 ? day - 1 : q > 3 ? day + 1 : day; return over([&](int c) { return std::max(0.0f, value(Rain, d + slip, c) - 0.6f) * share(c, d, (q + 4) % 4) / 6; }); };
     const float in = h / 6 - float(quarter), here = fall(quarter);
     s.rain = in < 0.2f ? here + (fall(quarter - 1) - here) * (0.2f - in) * 2.5f : in > 0.8f ? here + (fall(quarter + 1) - here) * (in - 0.8f) * 2.5f : here;
+    if (bands) s.rain = std::min(14.0f, s.rain * shower(hours + slip * 24.0, x, y, s.rain, seed_));
     if (s.rain < 0.05f) s.rain = 0;
     s.cloud = std::clamp(smooth(Cloud) * 0.9f + std::min(0.5f, s.rain * 0.6f), 0.0f, 1.0f);
     s.base = s.cloud < 0.3f ? 9999 : std::max(120.0f, 1500 - 1100 * s.cloud - 260 * std::min(2.0f, s.rain));
     const float k = h / 24;
     auto lie = [&](auto Ground::*m) { return over([&](int c) { const float a = ((*g0).*m)[size_t(c)], b = ((*g1).*m)[size_t(c)]; return a + (b - a) * k; }); };
     s.mud = lie(&Ground::mud), s.frost = lie(&Ground::frost), s.snow = lie(&Ground::snow), s.ice = lie(&Ground::ice);
-    if (s.rain > 0 && s.frost < 2) s.mud = std::min(1.0f, s.mud + 0.05f * s.rain);           // slippery at once
+    if (s.rain > 0 && s.frost < 2) s.mud = std::min(1.0f, s.mud + 0.05f * std::min(3.0f, s.rain));           // slippery at once
     return s;
 }
 Sky Weather::at(double hours, double x, double y) const { return look(hours, x, y, 0); }
+Sky Weather::broad(double hours, double x, double y) const { return look(hours, x, y, 0, false); }
 
 Sky Weather::forecast(double now, double then, double x, double y) const {
     // A wrong forecast is the right weather a day or two early or late, which is how they mostly went wrong.

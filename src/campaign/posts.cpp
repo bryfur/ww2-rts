@@ -32,6 +32,7 @@ void Campaign::record() {
                 if (!hostileNear(u.cell, u.nation)) p.facing = int8_t(d);
             }
             // Whoever is to attack stays as close up between two attacks as he was.
+            if (!line && u.home && u.state == State::Mobilising) p.kind = Post::Garrison, p.facing = 0;
             if (line) p.kind = u.mission == Mission::Attack && hostileNear(u.cell, u.nation) > 0 ? Post::Assault : Post::Line;
         }
         // In a pocket, or with the enemy past it, there is no rear: its services cannot lie where the enemy is.
@@ -41,12 +42,12 @@ void Campaign::record() {
             if (last && last->cell == u.cell && last->shut && hour - last->hour < kWheel) p.shut = 1;
         }
         // Who stands on the same square: everybody keeps his part of it, whoever comes takes a free one.
-        if (p.kind != Post::March && u.inField() && u.state != State::Away) {
+        if (p.kind != Post::March && p.kind != Post::Garrison && u.inField() && u.state != State::Away) {
             here = at(u.cell);
             std::erase_if(here, [&](int j) { return units[size_t(j)].next >= 0 || !friends(u.nation, units[size_t(j)].nation); });
             uint32_t taken = 0;
-            for (int j : here) if (size_t(j) != i) if (const Unit& o = units[size_t(j)]; !o.been.empty() && o.been.back().cell == u.cell && o.been.back().kind != Post::March) taken |= 1u << std::min<int>(31, o.been.back().slot);
-            const bool stays = last && last->cell == u.cell && last->kind != Post::March && last->kind != Post::Riding;
+            for (int j : here) if (size_t(j) != i) if (const Unit& o = units[size_t(j)]; !o.been.empty() && o.been.back().cell == u.cell && o.been.back().kind != Post::March && o.been.back().kind != Post::Garrison) taken |= 1u << std::min<int>(31, o.been.back().slot);
+            const bool stays = last && last->cell == u.cell && last->kind != Post::March && last->kind != Post::Riding && last->kind != Post::Garrison;
             int slot = stays && !(taken >> last->slot & 1) ? last->slot : 0;
             while (slot < 31 && (taken >> slot & 1)) ++slot;
             uint32_t all = taken | 1u << slot;

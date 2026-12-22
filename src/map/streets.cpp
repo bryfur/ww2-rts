@@ -2,6 +2,7 @@
 // Each square of europe.net is mended once, when it is read, so everybody who asks for roads gets the same ones.
 #include "world.hpp"
 #include <algorithm>
+#include <cstdio>
 #include <cmath>
 #include <cstdlib>
 #include <fstream>
@@ -40,8 +41,7 @@ double beside(const std::vector<double>& p, double x, double y, double& ux, doub
 void World::openStreets(const std::string& path) {
     std::ifstream f(path, std::ios::binary);
     const std::string all(std::istreambuf_iterator<char>(f), {});
-    if (all.empty()) return;
-    add(all.data(), all.size());
+    if (all.empty()) return;                                    // not in sum(): what is kept beside the map knows no streets, and the table changes more often than the map
     std::istringstream in(all);
     uint32_t id = 0xE0000000u;                                  // europe.net counts from below
     for (std::string l; std::getline(in, l);) {
@@ -63,12 +63,14 @@ void World::openStreets(const std::string& path) {
         }
         if (m.line.size() < (m.what == Mend::Clear ? 3u : 2u)) continue;
         for (size_t i = 0; i < m.line.size(); ++i) m.x0 = std::min(m.x0, m.line.xy[2 * i]), m.x1 = std::max(m.x1, m.line.xy[2 * i]), m.y0 = std::min(m.y0, m.line.xy[2 * i + 1]), m.y1 = std::max(m.y1, m.line.xy[2 * i + 1]);
+        if (int y, q; c.size() > 11 && std::sscanf(c[11].c_str(), "%d-%d", &y, &q) == 2) m.line.opened = uint8_t(std::clamp((y - 1933) * 4 + (q - 1) / 3 + 1, 0, 255));
         if (m.what >= Mend::Span) {                             // how many spans, and how high above the sea the deck lies
             const auto& p = m.line.xy;
             const size_t n = p.size();
             m.deck = c.size() > 9 ? std::strtof(c[9].c_str(), nullptr) : 0;
             Landmark k;
             k.name = c[1], k.bridge = true, k.x = (p[0] + p[n - 2]) / 2, k.y = (p[1] + p[n - 1]) / 2, k.length = float(std::hypot(p[n - 2] - p[0], p[n - 1] - p[1]));
+            k.height = c.size() > 10 && c[10] == "timber";       // which kind: see World::shape()
             k.spans = c.size() > 8 ? std::atoi(c[8].c_str()) : 0, k.clear = m.deck, k.depth = m.what == Mend::Rails;
             spans_.push_back(std::move(k));
         }
@@ -171,7 +173,7 @@ void World::mend(int level, double X, double Y, Chunk& c) const {
         const size_t n = m.line.xy.size();
         const double mx = (m.line.xy[0] + m.line.xy[n - 2]) / 2, my = (m.line.xy[1] + m.line.xy[n - 1]) / 2, dx = m.line.xy[n - 2] - m.line.xy[0], dy = m.line.xy[n - 1] - m.line.xy[1];
         if (m.what == Mend::Span && mx >= X && my >= Y && mx < X + side && my < Y + side)
-            c.crossings.push_back({mx, my, CrossingKind::RoadBridge, m.line.cls, float(std::hypot(dx, dy)), m.line.width, float(std::atan2(dy, dx))});
+            c.crossings.push_back({mx, my, CrossingKind::RoadBridge, m.line.cls, float(std::hypot(dx, dy)), m.line.width, float(std::atan2(dy, dx)), m.line.opened});
     }
     // Crossings whose road is gone.
     if (removed) std::erase_if(c.crossings, [&](const Crossing& o) {

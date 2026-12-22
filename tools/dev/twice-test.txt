@@ -2,6 +2,10 @@
 wait 1
 click @menu:Before_the_war
 wait 1
+meet @read:away
+click @read:away
+meet @tonight:away
+click @tonight:away
 key 4
 key space
 until 400:00 later
@@ -21,6 +25,10 @@ click @menu:Begin_anew
 wait 0.1
 click @menu:Before_the_war
 wait 0.1
+meet @read:away
+click @read:away
+meet @tonight:away
+click @tonight:away
 key 4
 key space
 until 200:00 later

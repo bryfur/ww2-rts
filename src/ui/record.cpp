@@ -31,10 +31,27 @@ static std::string titles(const std::string& keys) {
 }
 static std::string monthWords(int month) { const calendar::Date d = calendar::dateOfMonth(month); return std::string(calendar::monthName(d.month)) + " " + std::to_string(d.year); }
 
+// What kind of state this is, before anything is played: data/openings.tsv.
+static void opening(app::Game& g, std::map<std::string, int>& put) {
+    const Campaign& c = *g.war;
+    const std::string start = say("%04d-%02d-%02d", calendar::dateOf(c.start / 24).year, calendar::dateOf(c.start / 24).month, calendar::dateOf(c.start / 24).day), id = "opening:" + start;
+    if (c.hour > c.start + 1 || put.count(id) || std::any_of(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == id; })) return;
+    app::Paper q;
+    std::ifstream in(nation::findData(SDL_GetBasePath() ? std::string(SDL_GetBasePath()) + "ww2" : "ww2") + "/../openings.tsv");
+    for (std::string line; std::getline(in, line);) if (line.starts_with(start + "\t")) {
+        const size_t a = line.find('\t') + 1, b = std::min(line.find('\t', a), line.size());
+        q.entries.push_back({line.substr(a, b - a), b + 1 < line.size() ? titles(line.substr(b + 1)) : ""});
+    }
+    if (q.entries.empty()) return;
+    q.id = id, q.kind = app::Paper::Notice, q.title = c.nations[g.nation].name, q.from = "Before you begin", q.hour = c.hour, q.due = c.hour + 24, q.state = true;
+    g.papers.push_back(std::move(q));
+}
+
 // One paper a month, on the first of the next. It waits in the tray until the one after it comes.
 void Ui::records(app::Game& g) {
     const Campaign& c = *g.war;
     if (!g.front || !c.home.files || !c.home.files->data) return;
+    opening(g, put_);
     const int month = calendar::monthOf(c.hour / 24) - 1;
     if (calendar::dayOf(calendar::dateOfMonth(month + 1)) <= c.start / 24) return;              // nothing of this war is over yet
     const std::string id = say("record:%d", month);
@@ -104,7 +121,8 @@ void Ui::readSheet(Paint& p, app::Game& g, const app::Paper& q) {
     if (g.papers.size() > 1) for (size_t i = 0; i < g.papers.size(); ++i) if (g.papers[i].id == q.id)
         button(p, {e - 226 * s, y0 + h - 44 * s, e - 118 * s, y0 + h - 18 * s}, "Next paper", 0, false, [this, next = g.papers[(i + 1) % g.papers.size()].id] { open_ = next, choice_ = -1, readTop_ = 0; }, kBlue, "papers:next");
     button(p, {e - 110 * s, y0 + h - 44 * s, e, y0 + h - 18 * s}, "Put away", 0, false, [this, &g, id = q.id] {
-        open_.clear(), std::erase_if(g.papers, [&](auto& k) { return k.id == id; });
+        if (id.starts_with("opening:")) tonight_ = true;      // and then how things stand
+        sound::play(sound::Cue::Slide), open_.clear(), std::erase_if(g.papers, [&](auto& k) { return k.id == id; });
     }, kInk, "read:away");
 }
 

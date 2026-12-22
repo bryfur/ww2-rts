@@ -99,6 +99,7 @@ void Economy::begin(std::shared_ptr<const Data> d) {
     for (auto& p : D.pipeline) if (const int m = p.month - monthOf(D.begins); m >= 1 && m < kAhead) coming_[m][p.plant] += p.amount;
     for (auto& r : D.regions) held_.push_back(r.held), work_.push_back(r.work);
     for (auto& r : D.routes) route_.push_back(r.open);
+    flow_.assign(D.routes.size(), -1);
     for (auto& c : D.cohorts) cohort_.push_back(c.men);
     for (int s = 0; s < kShops; ++s) {                          // each shop laid out as the first plan asks
         int64_t w = 0;
@@ -228,7 +229,12 @@ void Economy::seize(int i, int64_t pieces, int from) {
     if (from < 0) return;
     now_.robbed |= int64_t(1) << from;
     if (k == Wagon) now_.wagons += pieces, looted_[0] += pieces;
-    if (k == Locomotive) now_.locomotives += pieces, looted_[1] += pieces;
+    else if (k == Locomotive) now_.locomotives += pieces, looted_[1] += pieces;
+    else now_.arms[k] += pieces;
+}
+void Economy::gain(int64_t exchange, int from) {
+    peace_.exchange += exchange;
+    if (from >= 0) now_.gold += exchange, now_.robbed |= int64_t(1) << from;
 }
 void Economy::bomb(Plant p, int t) { bombed_[p] = std::min(950, bombed_[p] + t); }
 void Economy::bomb(Shop s, int t) { bombedShop_[s] = std::min(950, bombedShop_[s] + t); }
@@ -484,9 +490,10 @@ void Economy::materials(int dim) {
     paid_ += (paid - paid_ + (paid > paid_ ? 29 : -29)) / 30;
     for (size_t i = 0; i < D.routes.size(); ++i) {
         auto& r = D.routes[i];
-        if (!route_[i] || day_ < r.from || day_ >= r.until) continue;
+        if (!running(int(i))) continue;
         int64_t kg = part(r.month[date.month - 1], r.scale.at.empty() ? 1000 : r.scale(now_.month)) / dim;
         kg = peace_.on ? part(kg, bought(r)) : part(kg, 1000 - part(r.pay, 1000 - std::min(1000, paid_)));
+        if (flow_[i] >= 0) kg = part(kg, flow_[i]);
         stock_[r.mat] += kg, now_.imported[r.mat] += kg;
     }
 
@@ -1157,7 +1164,7 @@ template <class A> void Economy::visit(A& a) {
     all(men_, women_, foreign_, green_, service_, training_, ready_, hospital_, field_, railShare_, power_, comfort_, ration_, paid_, wagons_, locomotives_);
     all(homeCoal_, civilGoods_, civilPetrol_, civilDiesel_, machines_, stores_, transit_, raised_, looted_, onLeave_, reached_, quota_, given_, arrears_, order_, plan_, rationed_, over_);
     a.raw(&peace_, 1);
-    a.list(held_), a.list(work_), a.list(route_), a.list(cohort_), a.list(known_), a.list(begun_), a.list(settled_), a.list(his_);
+    a.list(held_), a.list(work_), a.list(route_), a.list(flow_), a.list(cohort_), a.list(known_), a.list(begun_), a.list(settled_), a.list(his_);
     std::vector<int64_t> flat;                                  // what has gaps goes out number by number
     for (auto& x : ::nation::list(policy, *data)) flat.push_back(x.second);
     a.list(flat);
@@ -1217,7 +1224,7 @@ bool Economy::load(const std::vector<uint8_t>& bytes, std::shared_ptr<const Data
     if (r.raw(&key, 1); !r.ok || key != tables(*e.data)) return false;
     e.visit(r), r.list(e.months_), r.raw(&e.now_, 1);
     if (!e.peace_.on && e.data->war) e.data = e.data->war;
-    if (!r.ok || r.at != bytes.size() || e.held_.size() != e.data->regions.size() || e.route_.size() != e.data->routes.size() || e.cohort_.size() != e.data->cohorts.size()) return false;
+    if (!r.ok || r.at != bytes.size() || e.held_.size() != e.data->regions.size() || e.route_.size() != e.data->routes.size() || e.flow_.size() != e.data->routes.size() || e.cohort_.size() != e.data->cohorts.size()) return false;
     *this = std::move(e);
     return true;
 }

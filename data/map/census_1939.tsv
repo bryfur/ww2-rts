@@ -1,0 +1,547 @@
+# People of the communities of 10,000 and more in the German Reich (with Austria and the Sudetenland) by the census of 17 May 1939. Written by tools/map/census.py
+# from Wirtschaft und Statistik, 20. Jahrgang 1940, Sonderbeilage 17 (final result) and two earlier ones; names and places from GeoNames (CC BY 4.0).
+name	lon	lat	people	source
+Munich	11.57549	48.13743	829318	census of 17 May 1939, one reading
+Köln	6.95	50.93333	769437	census of 17 May 1939
+Wrocław	17.03006	51.10286	629565	census of 17 May 1939, one reading
+Frankfurt am Main	8.68417	50.11552	548220	census of 17 May 1939
+Düsseldorf	6.77927	51.22319	541410	census of 17 May 1939, one reading
+Stuttgart	9.17702	48.78232	458429	census of 17 May 1939
+Essen	7.01228	51.45657	666743	census of 17 May 1939
+Dortmund	7.466	51.51494	542261	census of 17 May 1939
+Dresden	13.73832	51.05089	630664	census of 17 May 1939, one reading
+Bremen	8.80717	53.07582	354109	census of 17 May 1939
+Nuremberg	11.07752	49.45421	423383	census of 17 May 1939
+Leipzig	12.37129	51.33962	707365	census of 17 May 1939
+Duisburg	6.76516	51.43247	434646	census of 17 May 1939
+Kaliningrad	20.51102	54.70639	372270	census of 17 May 1939
+Szczecin	14.55302	53.42894	268421	census of 17 May 1939
+Bochum	7.21648	51.48165	305485	census of 17 May 1939
+Wuppertal	7.14816	51.25627	401672	census of 17 May 1939
+Bielefeld	8.53333	52.03333	129466	census of 17 May 1939
+Bonn	7.09549	50.73438	100882	census of 17 May 1939
+Münster	7.62571	51.96236	141059	census of 17 May 1939
+Mannheim	8.46694	49.4891	284957	census of 17 May 1939
+Graz	15.44197	47.06733	207747	census of 17 May 1939, one reading
+Augsburg	10.89851	48.37154	185374	census of 17 May 1939, one reading
+Wiesbaden	8.24435	50.08601	170354	census of 17 May 1939
+Karlsruhe	8.40444	49.00937	188241	census of 17 May 1939
+Gelsenkirchen	7.09654	51.50508	317568	census of 17 May 1939
+Aachen	6.08342	50.77664	11490	census of 17 May 1939
+Mönchengladbach	6.44172	51.18539	128418	census of 17 May 1939
+Kiel	10.13489	54.32133	273735	census of 17 May 1939
+Chemnitz	12.92922	50.8357	337645	census of 17 May 1939
+Braunschweig	10.52673	52.26594	189628	census of 17 May 1939
+Magdeburg	11.63189	52.13129	336838	census of 17 May 1939, one reading
+Halle (Saale)	11.97947	51.48158	220118	census of 17 May 1939, one reading
+Freiburg	7.85222	47.9959	110110	census of 17 May 1939
+Mainz	8.28008	49.98185	158303	census of 17 May 1939, one reading
+Oberhausen	6.8625	51.47805	191842	census of 17 May 1939
+Linz	14.28611	48.30639	131423	census of 17 May 1939, one reading
+Lübeck	10.68729	53.86893	154811	census of 17 May 1939
+Hagen	7.47168	51.36081	151760	census of 17 May 1939
+Gliwice	18.67658	50.29761	114048	census of 17 May 1939
+Rostock	12.14049	54.0887	121192	census of 17 May 1939
+Kassel	9.5	51.31667	216141	census of 17 May 1939
+Zabrze	18.78576	50.32492	126220	census of 17 May 1939
+Bytom	18.93282	50.34802	100842	census of 17 May 1939
+Potsdam	13.06566	52.39886	136165	census of 17 May 1939, one reading
+Hamm	7.82089	51.68033	59094	census of 17 May 1939, one reading
+Mülheim	6.87967	51.43218	137540	census of 17 May 1939
+Herne	7.22572	51.5388	94649	census of 17 May 1939
+Darmstadt	8.65027	49.87167	115156	census of 17 May 1939, one reading
+Osnabrück	8.05056	52.27411	99070	census of 17 May 1939, one reading
+Solingen	7.0845	51.17343	140466	census of 17 May 1939
+Ludwigshafen am Rhein	8.44641	49.48121	143417	census of 17 May 1939, one reading
+Leverkusen	6.98432	51.0303	50137	census of 17 May 1939
+Salzburg	13.04399	47.79941	77170	census of 17 May 1939
+Neuss	6.68504	51.19807	59654	census of 17 May 1939
+Regensburg	12.10161	49.01513	52251	census of 17 May 1939, one reading
+Heidelberg	8.69079	49.40768	86467	census of 17 May 1939
+Paderborn	8.75439	51.71905	42490	census of 17 May 1939
+Würzburg	9.95121	49.79391	107515	census of 17 May 1939
+Innsbruck	11.39454	47.26266	76526	census of 17 May 1939
+Fürth	10.98856	49.47593	82315	census of 17 May 1939
+Opole	17.92604	50.67119	50540	census of 17 May 1939
+Elbląg	19.40884	54.1522	85925	census of 17 May 1939
+Wałbrzych	16.28432	50.77141	64136	census of 17 May 1939, one reading
+Recklinghausen	7.19738	51.61379	86313	census of 17 May 1939
+Göttingen	9.93228	51.53443	51214	census of 17 May 1939
+Heilbronn	9.22054	49.13995	77569	census of 17 May 1939
+Ingolstadt	11.42372	48.76508	33394	census of 17 May 1939, one reading
+Ulm	9.99155	48.39841	75276	census of 17 May 1939, one reading
+Bottrop	6.9285	51.52392	83385	census of 17 May 1939
+Pforzheim	8.69892	48.88436	78784	census of 17 May 1939
+Offenbach	8.76647	50.10061	85163	census of 17 May 1939, one reading
+Bremerhaven	8.57553	53.55357	26790	census of 17 May 1939
+Remscheid	7.1925	51.17983	103915	census of 17 May 1939
+Gorzów Wielkopolski	15.22505	52.73371	48053	census of 17 May 1939, one reading
+Reutlingen	9.20427	48.49144	38885	census of 17 May 1939
+Koszalin	16.17222	54.19438	33479	census of 17 May 1939
+Koblenz	7.57883	50.35357	91098	census of 17 May 1939
+Siegen	8.02431	50.87481	40269	census of 17 May 1939
+Legnica	16.1619	51.21006	83681	census of 17 May 1939
+Jena	11.5899	50.92878	70573	census of 17 May 1939
+Gera	12.08187	50.88029	83375	census of 17 May 1939
+Moers	6.6326	51.45342	29651	census of 17 May 1939
+Hildesheim	9.95112	52.15077	72101	census of 17 May 1939
+Liberec	15.05619	50.76711	70567	census of 17 May 1939, one reading
+Erlangen	11.00783	49.59099	35964	census of 17 May 1939
+Klagenfurt am Wörthersee	14.30528	46.62472	56701	census of 17 May 1939, one reading
+Trier	6.63935	49.75565	81808	census of 17 May 1939, one reading
+Zwickau	12.48839	50.72724	85142	census of 17 May 1939
+Kaiserslautern	7.77161	49.443	70317	census of 17 May 1939, one reading
+Słupsk	17.02872	54.46405	50377	census of 17 May 1939
+Schwerin	11.41316	53.62937	64614	census of 17 May 1939
+Gütersloh	8.37853	51.90693	32842	census of 17 May 1939
+Düren	6.49299	50.80434	45321	census of 17 May 1939
+Tübingen	9.05222	48.52266	30418	census of 17 May 1939
+Iserlohn	7.70281	51.37547	40039	census of 17 May 1939
+Witten	7.35258	51.44362	73548	census of 17 May 1939
+Ratingen	6.84929	51.29724	20251	census of 17 May 1939
+Marl	7.09038	51.65671	35296	census of 17 May 1939
+Lünen	7.52872	51.61634	46310	census of 17 May 1939
+Ústí nad Labem	14.03227	50.6607	68277	census of 17 May 1939, one reading
+Gießen	8.67554	50.58727	46601	census of 17 May 1939, one reading
+Hanau am Main	8.91418	50.13423	42191	census of 17 May 1939
+Velbert	7.04348	51.33537	31903	census of 17 May 1939
+Ludwigsburg	9.19161	48.89731	43505	census of 17 May 1939
+Flensburg	9.43722	54.78805	70871	census of 17 May 1939
+Cottbus	14.32888	51.75769	55509	census of 17 May 1939
+Wilhelmshaven	8.10395	53.5476	113686	census of 17 May 1939
+Minden	8.91455	52.28953	30544	census of 17 May 1939
+Konstanz	9.17582	47.66033	37700	census of 17 May 1939
+Worms	8.35916	49.63278	50628	census of 17 May 1939, one reading
+Neumünster	9.98456	54.07399	54094	census of 17 May 1939
+Dorsten	6.96514	51.66166	10332	census of 17 May 1939
+Lüdenscheid	7.6273	51.21977	41710	census of 17 May 1939
+Marburg an der Lahn	8.77069	50.80904	27920	census of 17 May 1939
+Castrop-Rauxel	7.31155	51.55657	56610	census of 17 May 1939
+Lubin	16.20149	51.40089	10309	census of 17 May 1939, one reading
+Jelenia Góra	15.72899	50.89973	35296	census of 17 May 1939
+Rheine	7.44125	52.28222	35081	census of 17 May 1939
+Viersen	6.39441	51.25435	34062	census of 17 May 1939
+Delmenhorst	8.63091	53.0511	38261	census of 17 May 1939
+Piła	16.73782	53.15145	45791	census of 17 May 1939
+Gladbeck	6.98593	51.57077	58713	census of 17 May 1939
+Arnsberg	8.08333	51.38333	14683	census of 17 May 1939
+Bocholt	6.61531	51.83879	35233	census of 17 May 1939
+Detmold	8.87318	51.93855	23202	census of 17 May 1939
+Bayreuth	11.57893	49.94782	45028	census of 17 May 1939
+Landshut	12.16179	48.52961	19021	census of 17 May 1939, one reading
+Lüneburg	10.41548	53.25122	35239	census of 17 May 1939, one reading
+Stargard	15.0499	53.33672	39760	census of 17 May 1939
+Celle	10.08047	52.62264	35622	census of 17 May 1939
+Bamberg	10.90067	49.89873	59466	census of 17 May 1939
+Aschaffenburg	9.15214	49.97704	42916	census of 17 May 1939
+Neubrandenburg	13.26105	53.55735	21854	census of 17 May 1939
+Dessau	12.24555	51.83864	119099	census of 17 May 1939
+Lippstadt	8.34482	51.67369	23418	census of 17 May 1939
+Aalen	10.0933	48.83777	15890	census of 17 May 1939
+Dinslaken	6.7434	51.56227	26734	census of 17 May 1939
+Neuwied	7.47057	50.4336	21551	census of 17 May 1939
+Unna	7.68969	51.53795	19994	census of 17 May 1939
+Plauen	12.13782	50.4973	111872	census of 17 May 1939
+Głogów	16.0845	51.66361	33495	census of 17 May 1939
+Herten	7.14387	51.59638	32697	census of 17 May 1939
+Herford	8.67343	52.11457	42339	census of 17 May 1939
+Grevenbroich	6.5827	51.09102	12380	census of 17 May 1939
+Weimar	11.32903	50.9803	65340	census of 17 May 1939
+Fulda	9.67518	50.55162	33963	census of 17 May 1939
+Most	13.63617	50.50301	23758	census of 17 May 1939
+Wesel	6.62037	51.6669	24632	census of 17 May 1939
+Kempten (Allgäu)	10.31389	47.72674	29700	census of 17 May 1939, one reading
+Schwäbisch Gmünd	9.79809	48.79947	56998	census of 17 May 1939, one reading
+Świdnica	16.48859	50.84378	39052	census of 17 May 1939, one reading
+Rosenheim	12.12247	47.85637	21809	census of 17 May 1939, one reading
+Rüsselsheim am Main	8.42251	49.98955	15678	census of 17 May 1939
+Offenburg	7.94495	48.47377	20133	census of 17 May 1939
+Stralsund	13.0818	54.30911	52931	census of 17 May 1939
+Villach	13.85583	46.61028	25754	census of 17 May 1939, one reading
+Racibórz	18.21928	50.09195	50004	census of 17 May 1939
+Friedrichshafen	9.47554	47.65689	25041	census of 17 May 1939
+Göppingen	9.65209	48.70354	30322	census of 17 May 1939
+Görlitz	14.98853	51.15518	93808	census of 17 May 1939
+Stolberg	6.22595	50.77368	29511	census of 17 May 1939, one reading
+Frankfurt (Oder)	14.55062	52.34714	83573	census of 17 May 1939
+Baden-Baden	8.23975	48.7606	33134	census of 17 May 1939, one reading
+Hattingen	7.18557	51.39894	18063	census of 17 May 1939
+Hilden	6.93093	51.16818	22774	census of 17 May 1939
+Eschweiler	6.27184	50.81854	32404	census of 17 May 1939
+Ełk	22.36469	53.82824	16482	census of 17 May 1939
+Ahlen	7.8887	51.76338	25722	census of 17 May 1939
+Bad Salzuflen	8.74434	52.0862	11502	census of 17 May 1939
+Euskirchen	6.78722	50.66057	17083	census of 17 May 1939, one reading
+Opava	17.90257	49.93866	47551	census of 17 May 1939
+Wolfenbüttel	10.54095	52.16442	22766	census of 17 May 1939
+Hürth	6.86761	50.87079	30058	census of 17 May 1939
+Schweinfurt	10.22175	50.04937	49321	census of 17 May 1939
+Neustadt an der Weinstraße	8.13886	49.35009	9605	census of 17 May 1939, one reading
+Gummersbach	7.56473	51.02608	20982	census of 17 May 1939, one reading
+Waiblingen	9.31641	48.83241	10829	census of 17 May 1939, one reading
+Nordhorn	7.06833	52.43081	23479	census of 17 May 1939
+Universitäts- und Hansestadt Greifswald	13.40244	54.08905	37104	census of 17 May 1939
+Cuxhaven	8.69902	53.86828	33139	census of 17 May 1939
+Wetzlar	8.50495	50.56109	21018	census of 17 May 1939
+Menden	7.77825	51.44337	18520	census of 17 May 1939
+Frechen	6.8118	50.91485	15837	census of 17 May 1939
+Dornbirn	9.74195	47.41427	17572	census of 17 May 1939
+Bad Homburg vor der Höhe	8.61816	50.22683	20061	census of 17 May 1939, one reading
+Emden	7.20846	53.36592	35105	census of 17 May 1939
+Neu-Ulm	10.01112	48.39279	14571	census of 17 May 1939, one reading
+Lingen	7.32555	52.52269	14168	census of 17 May 1939
+Teplice	13.82451	50.6404	26281	census of 17 May 1939
+Lahr	7.86886	48.34042	18301	census of 17 May 1939
+Ibbenbueren	7.71457	52.27964	11588	census of 17 May 1939, one reading
+Passau	13.43122	48.5665	25716	census of 17 May 1939, one reading
+Gronau	7.02411	52.21159	18823	census of 17 May 1939
+Langenhagen	9.73651	52.44219	11438	census of 17 May 1939, one reading
+Schwerte	7.5675	51.44387	18648	census of 17 May 1939
+Speyer	8.43111	49.32083	30082	census of 17 May 1939, one reading
+Heidenheim an der Brenz	10.15162	48.67798	27178	census of 17 May 1939
+Peine	10.2352	52.31928	18297	census of 17 May 1939
+Neunkirchen	7.18045	49.34449	39351	census of 17 May 1939
+Bad Oeynhausen	8.80365	52.20699	10885	census of 17 May 1939
+Hof	11.91261	50.31297	44877	census of 17 May 1939, one reading
+Kleve	6.13865	51.78826	21784	census of 17 May 1939
+Ravensburg	9.61062	47.78198	31995	census of 17 May 1939
+Elmshorn	9.66176	53.74912	22230	census of 17 May 1939
+Soest	8.10619	51.57558	25116	census of 17 May 1939
+Rastatt	8.20965	48.85851	17415	census of 17 May 1939
+Bruchsal	8.59804	49.12426	18206	census of 17 May 1939
+Dülmen	7.28075	51.83149	10404	census of 17 May 1939
+Nysa	17.33437	50.47379	37859	census of 17 May 1939
+Lörrach	7.66457	47.61497	20107	census of 17 May 1939
+Oberursel	8.57747	50.20731	11481	census of 17 May 1939, one reading
+Gotha	10.70193	50.94823	51995	census of 17 May 1939
+Chomutov	13.41779	50.46048	33492	census of 17 May 1939
+Děčín	14.21478	50.78215	12647	census of 17 May 1939
+Alsdorf	6.16399	50.87673	18959	census of 17 May 1939, one reading
+Kamen	7.6638	51.59231	12887	census of 17 May 1939
+Hansestadt Stade	9.47302	53.59407	19570	census of 17 May 1939
+Karlovy Vary	12.87117	50.23271	53339	census of 17 May 1939, one reading
+Wismar	11.45563	53.89218	36054	census of 17 May 1939
+Chernyakhovsk	21.81557	54.63345	48711	census of 17 May 1939, one reading
+Straubing	12.57385	48.88126	29267	census of 17 May 1939, one reading
+Kołobrzeg	15.58342	54.17565	36617	census of 17 May 1939
+Memmingen	10.18527	47.98372	16191	census of 17 May 1939, one reading
+Brühl	6.90499	50.82928	23966	census of 17 May 1939
+Fellbach	9.27697	48.80912	14988	census of 17 May 1939
+Lehrte	9.97919	52.37193	11729	census of 17 May 1939
+Nordhausen	10.7957	51.5018	42316	census of 17 May 1939, one reading
+Freiberg	13.33881	50.91089	36157	census of 17 May 1939, one reading
+Pirmasens	7.60529	49.20145	51578	census of 17 May 1939, one reading
+Goslar	10.42766	51.90425	27081	census of 17 May 1939
+Suhl	10.69401	50.60911	23549	census of 17 May 1939
+Weinheim	8.66697	49.54887	18561	census of 17 May 1939, one reading
+Sovetsk	21.87851	55.08392	58468	census of 17 May 1939
+Bad Kreuznach	7.86713	49.8414	29681	census of 17 May 1939
+Rottenburg	8.93528	48.47629	19012	census of 17 May 1939, one reading
+Freising	11.74876	48.40351	19734	census of 17 May 1939, one reading
+Kaufbeuren	10.62192	47.88238	13381	census of 17 May 1939, one reading
+Eberswalde	13.81951	52.83492	40985	census of 17 May 1939, one reading
+Bautzen	14.43494	51.18035	41885	census of 17 May 1939, one reading
+Lemgo	8.89901	52.02786	14078	census of 17 May 1939
+Coburg	10.96384	50.25937	32552	census of 17 May 1939
+Bensheim	8.61839	49.68369	15631	census of 17 May 1939
+Völklingen	6.85873	49.25162	35150	census of 17 May 1939
+Świnoujście	14.24712	53.91053	30239	census of 17 May 1939
+Oranienburg	13.25194	52.748	29232	census of 17 May 1939
+Eisenach	10.31522	50.9807	53116	census of 17 May 1939
+Bolesławiec	15.5697	51.26418	21946	census of 17 May 1939
+Pinneberg	9.79698	53.65887	13866	census of 17 May 1939
+Nowa Sól	15.71702	51.80333	17326	census of 17 May 1939
+Pirna	13.93702	50.95843	36325	census of 17 May 1939, one reading
+Nürtingen	9.34203	48.62565	10532	census of 17 May 1939
+Hückelhoven	6.22658	51.0555	14204	census of 17 May 1939, one reading
+Dachau	11.43402	48.26	17684	census of 17 May 1939
+Halberstadt	11.05622	51.89562	57187	census of 17 May 1939, one reading
+Kehl	7.81523	48.57297	12199	census of 17 May 1939
+Neumarkt in der Oberpfalz	11.46278	49.28028	10486	census of 17 May 1939, one reading
+Mettmann	6.97536	51.2504	13822	census of 17 May 1939
+Kamp-Lintfort	6.54587	51.50467	22888	census of 17 May 1939, one reading
+Freital	13.6488	51.00166	37061	census of 17 May 1939, one reading
+Siegburg	7.20769	50.80019	21288	census of 17 May 1939
+Ilmenau	10.91858	50.68322	16306	census of 17 May 1939
+Backnang	9.43718	48.94743	11425	census of 17 May 1939
+Żary	15.13727	51.64205	25902	census of 17 May 1939
+Sankt Ingbert	7.11672	49.27697	22270	census of 17 May 1939
+Ettlingen	8.40763	48.94094	11162	census of 17 May 1939
+Altenburg	12.43684	50.98763	45849	census of 17 May 1939
+Schwabach	11.02346	49.33047	14518	census of 17 May 1939, one reading
+Szczecinek	16.69937	53.70791	19942	census of 17 May 1939
+Brzeg	17.4674	50.86079	31419	census of 17 May 1939, one reading
+Haltern am See	7.18163	51.74297	10106	census of 17 May 1939
+Weißenfels	11.96843	51.20148	42394	census of 17 May 1939, one reading
+Steyr	14.42127	48.04274	31706	census of 17 May 1939, one reading
+Beckum	8.04075	51.75571	12432	census of 17 May 1939
+Stendal	11.86091	52.60578	35896	census of 17 May 1939, one reading
+Kwidzyn	18.93114	53.72495	20484	census of 17 May 1939
+Hemer	7.77019	51.38707	14799	census of 17 May 1939
+Falkensee	13.08718	52.56261	24850	census of 17 May 1939, one reading
+Würselen	6.1347	50.81809	15542	census of 17 May 1939
+Oleśnica	17.38986	51.21338	18183	census of 17 May 1939
+Wermelskirchen	7.21583	51.1397	16400	census of 17 May 1939, one reading
+Feldkirch	9.59734	47.23645	13067	census of 17 May 1939
+Coesfeld	7.16809	51.94349	13542	census of 17 May 1939
+Bitterfeld-Wolfen	12.32395	51.62355	23948	census of 17 May 1939
+Schwäbisch Hall	9.73908	49.11127	14964	census of 17 May 1939, one reading
+Datteln	7.3453	51.65598	20307	census of 17 May 1939
+Emsdetten	7.52781	52.1734	17278	census of 17 May 1939
+Neu-Isenburg	8.69406	50.04832	15064	census of 17 May 1939
+Znojmo	16.0488	48.8555	24983	census of 17 May 1939
+Zweibrücken	7.36977	49.24686	33430	census of 17 May 1939, one reading
+Lębork	17.75012	54.53921	19114	census of 17 May 1939, one reading
+Uelzen	10.56704	52.96449	14440	census of 17 May 1939
+Bernau bei Berlin	13.58708	52.67982	15311	census of 17 May 1939
+Tuttlingen	8.8177	47.98464	18010	census of 17 May 1939, one reading
+Baltiysk	19.90929	54.65455	10404	census of 17 May 1939, one reading
+Dzierżoniów	16.65141	50.7282	31681	census of 17 May 1939
+Papenburg	7.41516	53.07769	11651	census of 17 May 1939
+Kornwestheim	9.18569	48.86158	14570	census of 17 May 1939
+Jülich	6.36267	50.92149	11573	census of 17 May 1939
+Leer	7.461	53.23157	15381	census of 17 May 1939
+Limburg an der Lahn	8.0503	50.3836	11781	census of 17 May 1939
+Schwedt (Oder)	14.28154	53.05963	10640	census of 17 May 1939, one reading
+Goch	6.15895	51.67873	13403	census of 17 May 1939, one reading
+Ostróda	19.96486	53.69671	19519	census of 17 May 1939
+Itzehoe	9.51529	53.92099	23094	census of 17 May 1939
+Oława	17.2926	50.9466	13136	census of 17 May 1939
+Radebeul	13.66047	51.10654	37649	census of 17 May 1939, one reading
+Cheb	12.37392	50.07963	36797	census of 17 May 1939, one reading
+Gevelsberg	7.3392	51.31971	22527	census of 17 May 1939
+Viernheim	8.5782	49.54033	12778	census of 17 May 1939
+Iława	19.56849	53.59601	13922	census of 17 May 1939
+Lampertheim	8.4725	49.59786	13793	census of 17 May 1939, one reading
+Weil am Rhein	7.62082	47.59331	11087	census of 17 May 1939, one reading
+Wernigerode	10.78216	51.83652	24437	census of 17 May 1939
+Werl	7.91403	51.55493	10867	census of 17 May 1939
+Bernburg	11.7401	51.79464	42007	census of 17 May 1939
+Neuruppin	12.80311	52.92815	26812	census of 17 May 1939
+Ansbach	10.5931	49.30481	25958	census of 17 May 1939
+Emmerich	6.24792	51.83933	16381	census of 17 May 1939
+Güstrow	12.17337	53.7972	28183	census of 17 May 1939
+Merzig	6.63874	49.44331	13858	census of 17 May 1939
+Deggendorf	12.96068	48.84085	12057	census of 17 May 1939, one reading
+Northeim	9.99997	51.70662	11926	census of 17 May 1939
+Werne	7.63421	51.66446	12616	census of 17 May 1939
+Bad Hersfeld	9.70891	50.87197	14608	census of 17 May 1939
+Forchheim	11.05877	49.71754	10988	census of 17 May 1939, one reading
+Schönebeck	11.7307	52.01682	39497	census of 17 May 1939
+Oer-Erkenschwick	7.26451	51.64198	15521	census of 17 May 1939, one reading
+Andernach	7.40425	50.43109	14144	census of 17 May 1939
+Schwelm	7.29388	51.28635	23556	census of 17 May 1939
+Waltrop	7.40238	51.62125	11453	census of 17 May 1939
+Wittenberg	12.64973	51.8661	37027	census of 17 May 1939, one reading
+Giżycko	21.76441	54.03811	14000	census of 17 May 1939, one reading
+Friedberg	10.98461	48.35693	12629	census of 17 May 1939
+Einbeck	9.86961	51.82018	10382	census of 17 May 1939
+Haan	7.0133	51.19382	11512	census of 17 May 1939
+Riesa	13.29168	51.30777	29963	census of 17 May 1939, one reading
+Trutnov	15.9127	50.56101	14811	census of 17 May 1939
+Bielawa	16.623	50.69075	20116	census of 17 May 1939
+Idar-Oberstein	7.30776	49.71443	25971	census of 17 May 1939
+Bregenz	9.7471	47.50311	18332	census of 17 May 1939
+Köthen	11.97093	51.75185	33655	census of 17 May 1939
+Gusev	22.19972	54.59222	24534	census of 17 May 1939
+Mühlheim am Main	8.83333	50.11667	10315	census of 17 May 1939, one reading
+Neuburg an der Donau	11.18709	48.73218	9616	census of 17 May 1939, one reading
+Zeitz	12.1369	51.04962	36229	census of 17 May 1939, one reading
+Rendsburg	9.67175	54.30182	24250	census of 17 May 1939
+Saalfeld	11.36536	50.64826	22915	census of 17 May 1939, one reading
+Ehingen	9.72749	48.28259	14722	census of 17 May 1939
+Kulmbach	11.45032	50.10068	12641	census of 17 May 1939, one reading
+Bad Zwischenahn	8.00286	53.18475	11286	census of 17 May 1939
+Selm	7.46809	51.69689	10552	census of 17 May 1939
+Grimma	12.71959	51.23367	14126	census of 17 May 1939
+Kętrzyn	21.37527	54.07676	19634	census of 17 May 1939
+Rathenow	12.33696	52.60659	33531	census of 17 May 1939, one reading
+Verden	9.23804	52.92334	12385	census of 17 May 1939
+Sankt Wendel	7.16814	49.46633	11874	census of 17 May 1939, one reading
+Strausberg	13.88741	52.57859	11674	census of 17 May 1939, one reading
+Bingen am Rhein	7.8992	49.96675	16547	census of 17 May 1939
+Hennigsdorf	13.20419	52.63598	12983	census of 17 May 1939
+Baden	16.234	48.007	22981	census of 17 May 1939, one reading
+Szczytno	20.98747	53.56259	14234	census of 17 May 1939
+Wałcz	16.47122	53.27787	14941	census of 17 May 1939
+Delitzsch	12.34284	51.52546	18019	census of 17 May 1939
+Nordenham	8.48965	53.50098	18512	census of 17 May 1939
+Břeclav	16.88203	48.75897	11292	census of 17 May 1939
+Żagań	15.31486	51.61759	22770	census of 17 May 1939
+Kłodzko	16.66145	50.43488	22000	census of 17 May 1939
+Arnstadt	10.95198	50.84048	22619	census of 17 May 1939
+Aschersleben	11.46084	51.75742	31646	census of 17 May 1939, one reading
+Herdecke	7.43584	51.39999	10738	census of 17 May 1939
+Übach-Palenberg	6.12336	50.91775	15796	census of 17 May 1939
+Helmstedt	11.00985	52.2279	18210	census of 17 May 1939
+Rottweil	8.62719	48.16783	12835	census of 17 May 1939
+Markkleeberg	12.36906	51.2755	18109	census of 17 May 1939
+Burg bei Magdeburg	11.85493	52.27152	29686	census of 17 May 1939, one reading
+Rudolstadt	11.34046	50.72043	18222	census of 17 May 1939
+Apolda	11.51638	51.02624	27936	census of 17 May 1939
+Norden	7.20615	53.59549	12306	census of 17 May 1939
+Nowa Ruda	16.50164	50.58008	10059	census of 17 May 1939
+Lindau	9.68431	47.54612	15766	census of 17 May 1939, one reading
+Litoměřice	14.1318	50.53348	17267	census of 17 May 1939, one reading
+Białogard	15.98751	54.00696	16456	census of 17 May 1939, one reading
+Greiz	12.19918	50.65778	38933	census of 17 May 1939
+Schleswig	9.56829	54.52021	26015	census of 17 May 1939
+Radevormwald	7.36027	51.20219	13861	census of 17 May 1939
+Sonneberg	11.17463	50.3592	20239	census of 17 May 1939
+Freudenstadt	8.41371	48.46695	10999	census of 17 May 1939
+Jawor	16.19347	51.05132	13817	census of 17 May 1939
+Döbeln	13.11027	51.1221	25330	census of 17 May 1939
+Limbach-Oberfrohna	12.76165	50.85882	17188	census of 17 May 1939, one reading
+Sangerhausen	11.29533	51.47221	12699	census of 17 May 1939
+Staßfurt	11.58508	51.85186	15753	census of 17 May 1939
+Quedlinburg	11.15006	51.78843	30320	census of 17 May 1939, one reading
+Stadthagen	9.20311	52.32333	28584	census of 17 May 1939, one reading
+Opladen	7.00387	51.06863	19783	census of 17 May 1939
+Nový Jičín	18.01028	49.59438	13486	census of 17 May 1939, one reading
+Lengerich	7.85937	52.18601	13996	census of 17 May 1939
+Schwetzingen	8.5823	49.38217	10983	census of 17 May 1939
+Goleniów	14.82854	53.56392	13740	census of 17 May 1939
+Eisleben Lutherstadt	11.54835	51.52754	23136	census of 17 May 1939
+Werder	12.934	52.37874	11849	census of 17 May 1939, one reading
+Coswig	13.58312	51.13204	12625	census of 17 May 1939
+Krnov	17.70385	50.08967	25522	census of 17 May 1939, one reading
+Neustrelitz	13.07261	53.36024	26094	census of 17 May 1939
+Lubań	15.28768	51.12014	17353	census of 17 May 1939
+Westerstede	7.92737	53.25682	10361	census of 17 May 1939, one reading
+Sondershausen	10.87011	51.36973	11609	census of 17 May 1939, one reading
+Świebodzin	15.53355	52.24751	10846	census of 17 May 1939, one reading
+Kamienna Góra	16.03037	50.78314	13688	census of 17 May 1939
+Luckenwalde	13.16772	52.09029	28813	census of 17 May 1939, one reading
+Guben	14.7055	51.94993	45773	census of 17 May 1939
+Meiningen	10.41521	50.56787	22272	census of 17 May 1939
+Eckernförde	9.83824	54.46854	13580	census of 17 May 1939
+Dillingen	6.72781	49.35557	15100	census of 17 May 1939, one reading
+Waren	12.68128	53.51986	15242	census of 17 May 1939
+Glauchau	12.54493	50.81987	33830	census of 17 May 1939
+Kitzingen	10.15072	49.73973	14453	census of 17 May 1939
+Auerbach	12.40083	50.51155	18656	census of 17 May 1939
+Bad Kissingen	10.07784	50.20228	9887	census of 17 May 1939
+Eschwege	10.05329	51.18386	16705	census of 17 May 1939
+Zerbst	12.08517	51.9662	23637	census of 17 May 1939
+Klotzsche	13.76862	51.11053	12269	census of 17 May 1939, one reading
+Hansestadt Salzwedel	11.15287	52.85297	19440	census of 17 May 1939
+Püttlingen	6.88723	49.2855	12920	census of 17 May 1939
+Holzminden	9.4455	51.82798	14447	census of 17 May 1939
+Prenzlau	13.86397	53.31702	26868	census of 17 May 1939
+Altena	7.67337	51.29472	17302	census of 17 May 1939
+Sömmerda	11.11524	51.15914	11781	census of 17 May 1939
+Husum	9.05239	54.4858	14447	census of 17 May 1939
+Haßloch	8.25806	49.36278	10788	census of 17 May 1939, one reading
+Wülfrath	7.03821	51.28195	12898	census of 17 May 1939
+Hockenheim	8.55194	49.32334	10000	census of 17 May 1939
+Heide	9.09742	54.19562	12676	census of 17 May 1939
+Werdau	12.37534	50.73604	21354	census of 17 May 1939
+Werdohl	7.76608	51.26011	13901	census of 17 May 1939
+Haldensleben I	11.40982	52.28906	18075	census of 17 May 1939
+Strzelce Opolskie	18.30056	50.5107	11523	census of 17 May 1939
+Wittenberge	11.74944	53.00005	28396	census of 17 May 1939, one reading
+Schmalkalden	10.44386	50.72136	10840	census of 17 May 1939
+Teltow	13.2762	52.39719	12139	census of 17 May 1939
+Mayen	7.22277	50.32797	15300	census of 17 May 1939
+Sulzbach-Rosenberg	11.74598	49.50126	21241	census of 17 May 1939
+Schifferstadt	8.3775	49.38417	11218	census of 17 May 1939, one reading
+Parchim	11.84875	53.42631	15387	census of 17 May 1939
+Žatec	13.54577	50.32717	16247	census of 17 May 1939
+Borna	12.49639	51.12416	14105	census of 17 May 1939
+Torgau	12.99617	51.56016	17726	census of 17 May 1939
+Radeberg	13.91199	51.11112	16200	census of 17 May 1939
+Międzyrzecz	15.57801	52.44461	12096	census of 17 May 1939
+Schramberg	8.38583	48.22399	16010	census of 17 May 1939, one reading
+Aue	12.70657	50.59034	25435	census of 17 May 1939
+Schkeuditz	12.22141	51.39678	15030	census of 17 May 1939
+Traunstein	12.64335	47.86825	11714	census of 17 May 1939, one reading
+Löbau	14.66738	51.09954	13937	census of 17 May 1939
+Crimmitschau	12.39045	50.81644	27225	census of 17 May 1939
+Marktredwitz	12.08593	50.00443	11791	census of 17 May 1939, one reading
+Großenhain	13.5335	51.28951	16374	census of 17 May 1939
+Wels	14.03333	48.16667	26610	census of 17 May 1939
+Kleinmachnow	13.22514	52.40786	12455	census of 17 May 1939, one reading
+Frankenberg	8.80077	51.0589	15366	census of 17 May 1939
+Bendorf	7.57924	50.42289	10669	census of 17 May 1939
+Bad Tölz	11.5589	47.76111	10440	census of 17 May 1939, one reading
+Meerane	12.46473	50.84688	24438	census of 17 May 1939
+Selb	12.13054	50.17058	13812	census of 17 May 1939, one reading
+Eutin	10.61148	54.13503	10210	census of 17 May 1939, one reading
+Kamenz	14.09374	51.26798	14483	census of 17 May 1939
+Bad Reichenhall	12.87819	47.72947	11538	census of 17 May 1939, one reading
+Bytów	17.49187	54.17057	10045	census of 17 May 1939
+Bad Langensalza	10.646	51.10771	14410	census of 17 May 1939
+Heidenau	13.86741	50.97221	17774	census of 17 May 1939
+Mittweida	12.97537	50.98622	18734	census of 17 May 1939
+Nauen	12.87374	52.60701	12117	census of 17 May 1939
+Lidzbark Warmiński	20.57954	54.12588	11787	census of 17 May 1939
+Stockerau	16.21667	48.38333	13754	census of 17 May 1939
+Eilenburg	12.63338	51.45984	20750	census of 17 May 1939
+Neuenhagen	13.68914	52.52985	11997	census of 17 May 1939
+Brake (Unterweser)	8.48333	53.33333	10227	census of 17 May 1939
+Strzegom	16.35006	50.96264	15918	census of 17 May 1939
+Svitavy	16.46829	49.75594	10413	census of 17 May 1939, one reading
+Oschatz	13.10984	51.30001	16438	census of 17 May 1939
+Amstetten	14.87206	48.1229	10591	census of 17 May 1939
+Wurzen	12.73939	51.3707	19767	census of 17 May 1939
+Weißwasser	14.64017	51.50403	14383	census of 17 May 1939
+Zehdenick	13.33165	52.97852	12741	census of 17 May 1939
+Bruntál	17.4647	49.98844	10126	census of 17 May 1939, one reading
+Anklam	13.68965	53.85637	19841	census of 17 May 1939
+Varnsdorf	14.61824	50.91154	21179	census of 17 May 1939
+Taucha	12.48333	51.38333	15667	census of 17 May 1939
+Chojnów	15.93661	51.27373	11114	census of 17 May 1939
+Gołdap	22.30362	54.30631	12786	census of 17 May 1939
+Zeulenroda	11.98377	50.65278	12687	census of 17 May 1939
+Głubczyce	17.82858	50.20086	13505	census of 17 May 1939, one reading
+Schmölln	12.35339	50.89678	13020	census of 17 May 1939
+Genthin	12.159	52.40903	12444	census of 17 May 1939
+Thale	11.041	51.74861	13520	census of 17 May 1939
+Jüterbog	13.07979	51.99607	13928	census of 17 May 1939
+Schöningen	10.96745	52.13802	10110	census of 17 May 1939, one reading
+Šternberk	17.29889	49.73044	12141	census of 17 May 1939, one reading
+Gmunden	13.79933	47.91839	10792	census of 17 May 1939
+Perleberg	11.8574	53.07518	13427	census of 17 May 1939
+Bad Freienwalde	14.0304	52.7873	12376	census of 17 May 1939, one reading
+Pyrzyce	14.89257	53.1462	11287	census of 17 May 1939
+Östringen	8.71192	49.21911	11196	census of 17 May 1939, one reading
+Szprotawa	15.53664	51.56563	12578	census of 17 May 1939
+Oelsnitz	12.1695	50.4147	18597	census of 17 May 1939
+Aš	12.19499	50.22387	23123	census of 17 May 1939
+Neman	22.02639	55.03111	10094	census of 17 May 1939
+Demmin	13.03142	53.90762	15996	census of 17 May 1939
+Burgstädt	12.806	50.91333	17906	census of 17 May 1939
+Strzelin	17.06477	50.78157	12307	census of 17 May 1939, one reading
+Zella-Mehlis	10.66046	50.65642	16535	census of 17 May 1939
+Pasewalk	13.98997	53.50627	12568	census of 17 May 1939
+Ludwigslust	11.49714	53.32451	10521	census of 17 May 1939
+Pößneck	11.59229	50.69358	16212	census of 17 May 1939
+Gardelegen	11.39523	52.5252	10759	census of 17 May 1939, one reading
+Węgorzewo	21.7372	54.21567	10922	census of 17 May 1939
+Wilkau-Haßlau	12.51482	50.67504	13729	census of 17 May 1939
+Knittelfeld	14.81667	47.21667	12161	census of 17 May 1939
+Bad Dürrenberg	12.06583	51.29545	10060	census of 17 May 1939, one reading
+Velten	13.17682	52.68852	10392	census of 17 May 1939
+Friedrichsthal	7.09622	49.32786	13600	census of 17 May 1939
+Eisenberg	11.90207	50.9686	11103	census of 17 May 1939
+Calbe	11.77478	51.90668	12493	census of 17 May 1939, one reading
+Olbernhau	13.3425	50.6587	10297	census of 17 May 1939
+Stollberg	12.78034	50.70999	10439	census of 17 May 1939
+Lichtenstein	12.63025	50.75659	12441	census of 17 May 1939
+Bischofswerda	14.17974	51.12771	10191	census of 17 May 1939, one reading
+Trzebiatów	15.26475	54.06147	10883	census of 17 May 1939, one reading
+Olesno	18.42094	50.87698	11953	census of 17 May 1939, one reading
+Meuselwitz	12.29935	51.04315	10660	census of 17 May 1939, one reading
+Tangermünde	11.97647	52.54463	13972	census of 17 May 1939
+Barth	12.72491	54.36346	11639	census of 17 May 1939
+Sebnitz	14.27579	50.9754	12082	census of 17 May 1939
+Waldheim	13.02004	51.07282	13170	census of 17 May 1939
+Berndorf	16.10973	47.94567	11010	census of 17 May 1939
+Weida	12.06028	50.77449	11150	census of 17 May 1939
+Langenberg	8.31809	51.77206	10749	census of 17 May 1939
+Lugau	12.74861	50.73843	10632	census of 17 May 1939
+Rodewisch	12.41329	50.53083	11237	census of 17 May 1939
+Mamonovo	19.93801	54.46427	12100	census of 17 May 1939
+Hallein	13.1	47.68333	11040	census of 17 May 1939
+Kraslice	12.51747	50.32372	12597	census of 17 May 1939
+Neugersdorf	14.60881	50.97729	11027	census of 17 May 1939

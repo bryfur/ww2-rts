@@ -19,13 +19,20 @@ class Card(Mesh):
     def __init__(s): super().__init__(0); s.solid = set()
     def quad(s, P, N, kind, part, tone, sway):
         s.fan([(p, n, tuv(kind, part, u, v), (*t, w)) for p, n, (u, v), t, w in zip(P, N, ((0, 0), (1, 0), (1, 1), (0, 1)), tone, sway)])
-    def tube(s, P, R, n, kind, tone=(1, 1, 1), sway=None, tall=3.2, part='bark'):
-        """A limb through the points P with the radii R. The bark runs once round it, and up and down again along it."""
+    def tube(s, P, R, n, kind, tone=(1, 1, 1), sway=None, tall=3.2, part='bark', warm=None):
+        """A limb through the points P with the radii R. The bark runs once round it, and up and down again along it. warm: for each point whether a pine wears its orange bark there."""
+        pine = kind == 'pine' and part == 'bark'; tall = 1.6 if pine else tall; sway = sway or [0.0] * len(P); warm = warm or [0] * len(P)
+        if n > 3 and max(R) > .13:                                      # a ring wherever the picture turns round, or it would be drawn out between two far ones
+            Q, v = [(tuple(P[0]), R[0], sway[0], warm[0])], 0.0
+            for i in range(1, len(P)):
+                L = math.dist(P[i], P[i - 1]); t = [(j * tall - v) / L for j in range(int(v / tall) + 1, int((v + L) / tall) + 1)] if min(R[i], R[i - 1]) > .08 else []
+                Q += [(tuple(a + (b - a) * f for a, b in zip(P[i - 1], P[i])), R[i - 1] + (R[i] - R[i - 1]) * f, sway[i - 1] + (sway[i] - sway[i - 1]) * f, warm[i - 1 if f < .5 else i]) for f in t if .02 < f < .98] + [(tuple(P[i]), R[i], sway[i], warm[i])]; v += L
+            P, R, sway, warm = (list(q) for q in zip(*Q))
         first = len(s.tri); ring, v, side = [], 0.0, (1.0, 0.0, 0.0); x, y, w, h = cellof(kind, part)
         for i, p in enumerate(P):
             d = unit(sub(P[min(i + 1, len(P) - 1)], P[max(i - 1, 0)])); up = cross(d, side); up = unit(up) if dot(up, up) > .02 else unit(cross(d, (0.0, 1.0, 0.0))); side = cross(up, d)
             if i: v += math.dist(p, P[i - 1]) / tall
-            f = v % 2; f = f if f <= 1 else 2 - f; row = []
+            f = v % 2; f = f if f <= 1 else 2 - f; f = (.51 if warm[i] else .02) + .47 * f if pine else f; row = []
             for k in range(n + 1): a = 6.283185 * k / n; o = add(tuple(c * math.cos(a) for c in side), up, math.sin(a)); row.append((add(p, o, R[i]), o, ((x + 2 + (w - 4) * k / n) / TW, (y + 3 + (h - 6) * f) / TH), (*tone, sway[i] if sway else 0.0)))
             ring.append(row)
         for a, b in zip(ring, ring[1:]):
@@ -56,12 +63,12 @@ def umbrella(h, base, wide, n=9, deep=.42):                              # a fla
     return lambda r: [(0, 0, h - 1.5, wide * .22, 1.3)] + [(math.cos(a) * d, math.sin(a) * d, h - 1.0 - deep * (d / wide * 2) ** 2 * (h - base) - r.uniform(0, .6), q, q * .62) for i in range(n) for a, d, q in ((i * 2.4 + r.uniform(-.3, .3), wide * (.16 + .26 * ((i * 5) % n) / n), wide * r.uniform(.13, .19)),)]
 def ragged(h, base, wide, n=8):                                          # an old tree that has lost its top and half its limbs: tufts with sky between
     return lambda r: [(math.cos(a) * d, math.sin(a) * d, z, q, q * r.uniform(.7, .95)) for i in range(n) for a, d, z, q in ((i * 2.4 + r.uniform(-.6, .6), wide * r.uniform(.12, .40), base + (h - base) * r.uniform(.08, .92), wide * r.uniform(.10, .20)),)]
-def grow(rng, L, trunk, lean=(0, 0), N=700, step=.55, reach=3.6, kill=.9, up=.12, shell=.35):
+def grow(rng, L, trunk, lean=(0, 0), N=700, step=.55, reach=3.6, kill=.9, up=.12, shell=.35, bend=.010):
     """Skeleton: nodes and their parents. The trunk goes straight to height `trunk`; from there it seeks points spread through the lumps."""
     V = np.array([l[3] ** 2 * l[4] for l in L]); V = V / V.sum(); r_ = np.random.default_rng(rng.randrange(1 << 30)); pts = []
     for _ in range(N):
         l = L[r_.choice(len(L), p=V)]; d = r_.standard_normal(3); d /= np.linalg.norm(d); q = (shell + (1 - shell) * r_.random()) ** .5; pts.append((l[0] + d[0] * l[3] * q, l[1] + d[1] * l[3] * q, l[2] + d[2] * l[4] * q))
-    A = np.array(pts); n = max(2, round(trunk / step)); P = [np.array([lean[0] * (i / n) ** 1.5, lean[1] * (i / n) ** 1.5, trunk * i / n - (.5 if i == 0 else 0)]) for i in range(n + 1)]; par = [-1] + list(range(n))
+    A = np.array(pts); n = max(2, round(trunk / step)); a = trunk * 7.3; sw = lambda t: (trunk * bend * math.sin(math.pi * t), trunk * bend * .5 * math.sin(6.283 * t)); P = [np.array([lean[0] * (i / n) ** 1.5 + math.cos(a) * u - math.sin(a) * v, lean[1] * (i / n) ** 1.5 + math.sin(a) * u + math.cos(a) * v, trunk * i / n - (.5 if i == 0 else 0)]) for i in range(n + 1) for u, v in (sw(i / n),)]; par = [-1] + list(range(n))
     while P[-1][2] < L[0][2] - L[0][4] * .3: P.append(P[-1] + np.array([rng.uniform(-.1, .1), rng.uniform(-.1, .1), step])); par.append(len(P) - 2)      # a leader into the crown
     for turn in range(90):
         Q = np.array(P); D = np.linalg.norm(A[:, None] - Q[None], axis=2); w = D.argmin(1); m = D[np.arange(len(A)), w]; ok = m < (reach if turn else 99); new = []
@@ -137,7 +144,7 @@ class Crown:
         new = np.cumsum(ok) - 1; s.par = np.array([-1] + [int(new[s.par[i]]) for i in range(1, len(s.P)) if ok[i]]); s.P, s.r = s.P[ok], s.r[ok]
     def skeleton(s, lum, trunk, lean, N, up, step, r0, shape):
         s.L = lum(s.rng) if lum else lumps(s.rng, s.h, s.base, s.wide, **shape)
-        s.P, s.par = grow(s.rng, s.L, trunk, lean, N, up=up, step=step); s.r, s.kids = radii(s.P, s.par, r0)
+        s.P, s.par = grow(s.rng, s.L, trunk, lean, N, up=up, step=step, bend=.022 if s.kind == 'pine' else .010); s.r, s.kids = radii(s.P, s.par, r0)
     def out(s, p):                                                      # away from the middle of the nearest lump, and of the whole crown
         q = (np.asarray(p) - s.LA[:, :3]) / s.LA[:, [3, 3, 4]]; d = np.linalg.norm(q, axis=1); w = np.exp(-(d - d.min()) * 7); v = (q / (d[:, None] + 1e-6) * w[:, None]).sum(0) / w.sum(); m = np.asarray(p) - s.mid
         v = v * .72 + m / (np.linalg.norm(m) + 1e-6) * .42 + np.array([0, 0, .22]); return tuple(float(x) for x in v / (np.linalg.norm(v) + 1e-9))
@@ -147,9 +154,9 @@ class Crown:
     def tone(s, p): return s.dark + (1 - s.dark) * s.light(p)
     def wood(s, m, least, n, tol):
         for run in limbs(s.P, s.par, s.r, least):
-            q = thin(run, s.P, tol); R = [float(s.r[i]) for i in q]
+            q = thin(run, s.P, tol * (.3 if run[0] == 0 and n > 3 else 1)); R = [float(s.r[i]) for i in q]
             if q[0] == 0: R[0] *= 1.45                                  # the foot of the trunk
-            m.tube([tuple(map(float, s.P[i])) for i in q], R, n if R[0] > .10 else max(3, n - 2), s.kind, (.92,) * 3, [max(0, .30 * s.sway * (s.P[i][2] / s.h - .25)) for i in q])
+            m.tube([tuple(map(float, s.P[i])) for i in q], R, n if run[0] == 0 else min(n, 6) if R[0] > .10 else max(3, min(n, 6) - 2), s.kind, (.92,) * 3, [max(0, .30 * s.sway * (s.P[i][2] / s.h - .25)) for i in q], warm=[q[0] > 0 or s.P[i][2] > s.h * .36 for i in q])
     def cards(s, m, count, size, parts, seed=5, apart=.55, bend=.55, clump=False):
         rng = random.Random(seed)
         seen = set()
@@ -176,7 +183,10 @@ class Crown:
         near, mid, far = s.count
         if s.torn: return s.wrecked()
         a, b, c, d = Card(), Card(), Card(), Card()
-        s.wood(a, s.limb, 6, .16); s.cards(a, near, s.card, ('spray0', 'spray1'))
+        s.wood(a, s.limb, 8 if s.kind == 'pine' else 6, .16); s.cards(a, near, s.card, ('spray0', 'spray1'))
+        if s.kind == 'spruce' and s.base > 1.5:                         # below the living crown: short dead boughs that hang
+            r = random.Random(11)
+            for k in range(16): z = s.base * r.uniform(.35, 1.25); g = k * 2.4 + r.uniform(-.4, .4); L = r.uniform(.7, 1.3); x, y = math.cos(g), math.sin(g); w = L * .32; e = z - L * r.uniform(.35, .75); a.quad([(y * w, -x * w, z), (-y * w, x * w, z), (x * L - y * w, y * L + x * w, e), (x * L + y * w, y * L - x * w, e)], [(x * .5, y * .5, .7)] * 4, s.kind, 'dead', [(.7,) * 3] * 4, [0, 0, .15, .15])
         s.wood(b, min(max(.09, s.limb * 2), s.r[1] * .7), 4, .30); s.cards(b, mid, s.card * 1.55, ('bough0', 'bough1'), 6, clump=s.clump)
         s.wood(c, min(max(.17, s.limb * 3), s.r[1] * .7), 3, .8); s.cards(c, far, s.card * (2.25 if s.clump else 2.8), ('bough0', 'bough1'), 7, .5, .4, clump=s.clump)
         s.dome(d); return [a, b, c, d]
@@ -195,7 +205,9 @@ class Crown:
 
 class Spire(Crown):
     """Spruce, fir and larch: one straight stem, whorls of boughs from it, each lower and longer than the one above. wide: across the lowest boughs."""
-    def __init__(s, seed, kind, h, base, wide, r0, sag=.35, gap=.75, boughs=6, **k): s.sag, s.gap, s.boughs = sag, gap, boughs; super().__init__(seed, kind, h, base, wide, r0, h, **{**dict(face=1.3, skirt=.02, clump=False), **k})
+    def __init__(s, seed, kind, h, base, wide, r0, sag=.35, gap=.75, boughs=6, **k):
+        s.sag, s.gap, s.boughs = sag, gap, boughs; super().__init__(seed, kind, h, base, wide, r0, h, **{**dict(face=1.3, skirt=.02, clump=False), **k})
+        if kind in ('spruce', 'fir', 'larch'): s.ends = [i for i in s.boughs_ if math.hypot(s.P[i][0], s.P[i][1]) > .22 * s.full(min(h, float(s.P[i][2])))]           # needles all along the bough, not only at its end: nobody looks through to the stem
     def skeleton(s, lum, trunk, lean, N, up, step, r0, shape):
         rng = s.rng; H = s.h; P = [np.array([0, 0, -.5])]; par = [-1]; r = [r0 * 1.0]; z = 0.0; n = round(H / .5)
         for i in range(1, n + 1): P.append(np.array([0, 0, H * i / n])); par.append(i - 1); r.append(max(.012, r0 * (1 - i / n) ** .9))
@@ -204,9 +216,9 @@ class Spire(Crown):
             m = s.boughs if z < H * .75 else max(3, s.boughs - 2)
             for b in range(m):
                 a += 6.283 / m + rng.gauss(0, .22); L = full(z) * rng.uniform(.72, 1.12); i = min(n, max(0, round(z / H * n))); k = max(1, round(L / .45)); q = P[i] * 1.0; q[2] = z + rng.uniform(-.2, .2); j = i
-                for t in range(1, k + 1): f = t / k; p = q + np.array([math.cos(a) * L * f, math.sin(a) * L * f, L * (-s.sag * f + s.sag * .75 * f ** 3)]); P.append(p); par.append(j); r.append(max(.012, .045 * L / 3 * (1 - f) + .012)); j = len(P) - 1
+                for t in range(1, k + 1): f = t / k; p = q + np.array([math.cos(a) * L * f, math.sin(a) * L * f, L * (-s.sag * f + s.sag * .75 * f ** 3)]); P.append(p); par.append(j); r.append(max(.012, (.034 if s.kind == 'spruce' else .045) * L / 3 * (1 - f) + .012)); j = len(P) - 1
             a += .9; z += s.gap * (1 - .45 * (z - s.base) / (H - s.base)) * rng.uniform(.85, 1.15)
-        s.P, s.par, s.r, s.kids = np.array(P), np.array(par), np.array(r), None; s.L = [(0, 0, s.base + (H - s.base) * t, full(s.base + (H - s.base) * t), (H - s.base) * .13) for t in (.06, .22, .4, .58, .76, .92)]
+        s.boughs_ = range(n + 1, len(P)); s.P, s.par, s.r, s.kids = np.array(P), np.array(par), np.array(r), None; s.L = [(0, 0, s.base + (H - s.base) * t, full(s.base + (H - s.base) * t), (H - s.base) * .13) for t in (.06, .22, .4, .58, .76, .92)]
     def full(s, z): return s.wide / 2 * max(.05, (1 - (z - s.base) / (s.h - s.base))) ** .85            # how far the boughs reach at height z
     rise = .62
     def out(s, p): d = math.hypot(p[0], p[1]) + 1e-6; k = min(1, d / .5); return unit((p[0] / d * k, p[1] / d * k, s.rise + .5 * (1 - k)))
@@ -240,13 +252,14 @@ def patch(seed, kind, w, d, h, count):
             m.quad([(x - c, y - q, -.1), (x + c, y + q, -.1), (x + c, y + q, z), (x - c, y - q, z)], N, kind, part, [(t * .72,) * 3] * 2 + [(t,) * 3] * 2, [0, 0, .9, .9])
         out.append(m)
     return out
-def litter(seed, things, wide, deep, size, near, mid, turn=.75):
+def litter(seed, things, wide, deep, size, near, mid, turn=.75, low=False):
     """Plants of the forest floor: a few cards rooted in the ground, leaning outwards. things: (kind, picture, share, height / width)."""
     out = []
     for l, n in enumerate((near, mid, 4, 2)):
         rng = random.Random(seed); m = Card()
         for i in range(n):
             u = rng.random(); k = next((t for t in things if (u := u - t[2]) <= 0), things[0]); a = rng.random() * 6.283; r = math.sqrt(rng.random()); x, y = (math.cos(a) * r * wide / 2, math.sin(a) * r * deep / 2) if l < 3 else ((i - .5) * wide * .3, 0); b = rng.random() * 6.283 if l < 3 else i * 1.57; s = size * rng.uniform(.75, 1.2) * (1, 1.25, 1.9, 2.2)[l]; h = s * k[3] * (1, 1, .8, .7)[l]; lean = turn * rng.uniform(.5, 1.2) * (1, 1, 1.3, 1.3)[l]
+            if low and i % 2 and l < 2: s *= .72; h *= .5; lean *= .6                                     # every second one small, close to the ground
             c, q = math.cos(b), math.sin(b); o = (-q, c); P = [(x - c * s / 2, y - q * s / 2, -.06), (x + c * s / 2, y + q * s / 2, -.06), (x + c * s / 2 + o[0] * h * math.sin(lean), y + q * s / 2 + o[1] * h * math.sin(lean), h * math.cos(lean)), (x - c * s / 2 + o[0] * h * math.sin(lean), y - q * s / 2 + o[1] * h * math.sin(lean), h * math.cos(lean))]
             t = rng.uniform(.80, 1.0); N = [unit((-o[0] * .35, -o[1] * .35, 1))] * 4; g = (1 + rng.uniform(-.10, .10), 1, 1 + rng.uniform(-.1, .1)); m.quad(P, N, k[0], k[1], [tuple(min(1, t * .60 * v) for v in g)] * 2 + [tuple(min(1, t * v) for v in g)] * 2, [0, 0, .5, .5])
         out.append(m)

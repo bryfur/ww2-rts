@@ -1069,7 +1069,20 @@ void railBeds() {
         xy.push_back(l.xy[l.xy.size() - 2]), xy.push_back(l.xy.back());
         const size_t n = xy.size() / 2;
         std::vector<double> g(n), z(n), s(n);
-        for (size_t i = 0; i < n; ++i) g[i] = world.height(xy[2 * i], xy[2 * i + 1]);
+        std::vector<uint8_t> water(n);
+        for (size_t i = 0; i < n; ++i) g[i] = world.height(xy[2 * i], xy[2 * i + 1]), water[i] = world.cover(xy[2 * i], xy[2 * i + 1]) == map::Water;
+        // Over a river the line keeps to the height of the banks: the lower of the two, or what lies between.
+        for (size_t i = 0; i < n; ++i) if (water[i]) {
+            size_t e = i;
+            while (e < n && water[e]) ++e;
+            if (i > 1 && e + 2 < n && e - i < 80) {              // up to 2.5 km; more is the sea or a lake
+                double a = g[i - 1], b = g[e];
+                for (size_t k = 1; k <= 3; ++k) a = std::max(a, i >= k ? g[i - k] : a), b = std::max(b, e + k - 1 < n ? g[e + k - 1] : b);
+                a = std::min(a, b + 6), b = std::min(b, a + 6);
+                for (size_t k = i; k < e; ++k) g[k] = std::max(g[k], a + (b - a) * double(k - i + 1) / double(e - i + 1));
+            }
+            i = e;
+        }
         auto level = [&](size_t i) {                            // at the ends: the mean of the ground around, the same for every line that meets here
             double m = 0;
             for (int k = 0; k < 8; ++k) m += world.height(xy[2 * i] + 70 * std::cos(k * 0.785398), xy[2 * i + 1] + 70 * std::sin(k * 0.785398));
@@ -1156,6 +1169,7 @@ void roads(const char* motorways) {
         std::istringstream in(s);
         Line l;
         l.kind = map::Road, l.cls = uint8_t(RoadClass::Highway), l.surface = uint8_t(map::Surface::Concrete), l.width = 24;
+        if (in.peek() == '=') { int q = 0; in.get(), in >> q; l.town = uint8_t(std::clamp(q, 0, 255)); }        // the quarter it was opened in: World::chunk() makes Line::opened of it
         double lon, lat, x, y, px = 0, py = 0;
         while (in >> lon >> lat) { map::project(lon, lat, x, y); if (l.size()) km[0] += std::hypot(x - px, y - py) / 1000; l.xy.push_back(x), l.xy.push_back(y), px = x, py = y; }
         if (l.size() > 1) thin(l, 2), lines.add(l);
@@ -1324,6 +1338,7 @@ void rivers(const char* drainedSquares) {
     let(ring);
     size_t n0 = lines.size();
     double wide = 0, km = 0;
+    std::atomic<size_t> atSea = 0;
     // Neighbours one after the other, so the land cover is read once and not a hundred times.
     std::iota(order.begin(), order.end(), 0u);
     auto square = [&](uint32_t e) { Pt p = P(edges[e].way, edges[e].from); return uint64_t(uint32_t((p.y + 40960000) / 80000)) << 32 | uint32_t((p.x + 40960000) / 80000); };
@@ -1366,7 +1381,26 @@ void rivers(const char* drainedSquares) {
         l.width = float(std::max(1.0, width));
         if (w.flags & osm::Intermittent) l.flags |= map::kSeasonal;
         if (w.cls == osm::Canal) l.flags |= map::kCanal;
-        thin(l, l.width < 8 ? 2 : 4);
+        // Mappers draw rivers on into the sea. There a line goes: where it is water for 600 m to both sides and lies as low as the sea.
+        if (how[j] == 1 && width > 500) {
+            auto sea = [&](size_t k) {
+                const size_t a = std::min(k, l.size() - 2);
+                const double dx = l.xy[2 * a + 2] - l.xy[2 * a], dy = l.xy[2 * a + 3] - l.xy[2 * a + 1], m = std::hypot(dx, dy) + 1e-9, x = l.xy[2 * k], y = l.xy[2 * k + 1];
+                if (world.height(x, y) > 0.6f) return false;
+                for (int side : {-1, 1}) for (int q = 100; q <= 600; q += 100) if (world.cover(x - dy / m * q * side, y + dx / m * q * side) != map::Water) return false;
+                return true;
+            };
+            size_t from = 0, to = l.size();
+            while (from < to && sea(from)) ++from;
+            while (to > from && sea(to - 1)) --to;
+            if (from) --from;                                   // a point beyond, or the river would end before it
+            if (to < l.size()) ++to;
+            if (from || to < l.size()) {
+                if (to - from < 2 || (from + 1 >= to - 1 && sea(from) && sea(to - 1))) to = from + 1, l.width = 0.5f, how[j] = 0;            // a line of one point is not written
+                l.xy = std::vector<double>(l.xy.begin() + ptrdiff_t(2 * from), l.xy.begin() + ptrdiff_t(2 * to)), ++atSea;
+            }
+        }
+        if (l.size() > 1) thin(l, l.width < 8 ? 2 : 4);
         got[j] = std::move(l);
     });
     for (size_t j = 0; j < got.size(); ++j) km += edges[order[b + j]].len / 1000, wide += got[j].width >= 20 ? edges[order[b + j]].len / 1000 : 0, lines.add(got[j]);
@@ -1397,7 +1431,7 @@ void rivers(const char* drainedSquares) {
     });
     for (auto& h : hidden) if (h.width > 0) lines.widen(h.line, h.width), back += h.len / 1000;
     say("%.0f km of rivers under drained reservoirs as wide as elsewhere, of %zu stretches", back, hidden.size());
-    say("%zu river lines, %.0f km, %.0f km of it 20 m or wider", lines.size() - n0, km, wide);
+    say("%zu river lines, %.0f km, %.0f km of it 20 m or wider; %zu ended where the sea begins", lines.size() - n0, km, wide, atSea.load());
 }
 
 // The part of a line inside a square, as pieces.

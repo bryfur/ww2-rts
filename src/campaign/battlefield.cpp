@@ -79,8 +79,11 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
     }
     // What does not fight: found by taking each division type apart down to its last part.
     std::map<std::string, std::vector<std::map<std::string, std::string>>> table;
-    for (auto* name : {"structure", "support_units", "positions"}) {
-        std::ifstream f(oob + "/" + name + ".tsv");
+    // The places of a start are those of its own file; those of peace are read for every start: the barracks stand, whoever has left them.
+    std::string places = "positions.tsv";
+    for (auto& s : readStarts({oob, oob + "/../campaign"})) if (s.day * 24 + s.hour == c.start) places = s.file("positions", places);
+    for (const std::string name : {"structure", "support_units", "positions", "peace"}) {
+        std::ifstream f(oob + "/" + (name == "positions" ? places : name == "peace" ? "positions_1936-01-01.tsv" : name + ".tsv"));
         std::vector<std::string> head;
         for (std::string l; std::getline(f, l);) {
             if (l.empty() || l[0] == '#') continue;
@@ -120,7 +123,7 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
     };
     for (auto& t : c.types) if (parts.count(t.id)) take(t.id, t.id, 1, 0);
     for (auto& r : table["positions"]) {
-        if (std::atof(r["km_from_unit"].c_str()) > 12 || r["job"].empty() || (r["regiment"].empty() && r["battalion"].empty())) continue;       // detached, or not said which part it is
+        if (r["mission"] == "garrison" || std::atof(r["km_from_unit"].c_str()) > 12 || r["job"].empty() || (r["regiment"].empty() && r["battalion"].empty())) continue;       // detached, or not said which part it is
         Part p;
         p.unit = r["unit"], p.job = r["job"], p.regiment = std::atoi(r["regiment"].c_str()), p.battalion = std::atoi(r["battalion"].c_str());
         map::project(std::atof(r["lon"].c_str()), std::atof(r["lat"].c_str()), p.x, p.y);
@@ -128,9 +131,40 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
         p.faceX = std::sin(a), p.faceY = std::cos(a);
         if (const double w = std::atof(r["width_km"].c_str()); w > 0) p.width = std::clamp(w, 1.0, 12.0) * 1000;
         const std::string& m = r["mission"];
-        p.line = m == "hold" || m == "attack" || m == "screen" || m == "garrison";
+        p.line = m == "hold" || m == "attack" || m == "screen";
         for (auto& u : c.units) if (u.id == p.unit) p.cell = u.cell;
         if (p.cell >= 0) out.parts.push_back(std::move(p));
+    }
+    if (std::ifstream f(oob + "/../map/barracks.tsv"); f) for (std::string l; std::getline(f, l);) {
+        const auto v = cut(l);
+        if (l.empty() || l[0] == '#' || v.size() < 5 || v[0] == "layout") continue;
+        out.plans[v[0]].push_back({v[1], std::atof(v[2].c_str()), std::atof(v[3].c_str()), std::atof(v[4].c_str()) * 0.017453292519943295});
+    }
+    // ---- Barracks. A town's are counted in the order of the file; three for a regiment of foot, one for any other part that is named. What is not named lives in the division's own town.
+    std::map<std::pair<int, int>, int> built;                   // [town, to three kilometres]
+    auto lodge = [&](const std::string& unit, const std::string& job, int number, double x, double y) {
+        int& n = built[{int(std::floor(x / 3000)), int(std::floor(y / 3000))}];
+        out.quarters[unit].push_back({job, number, x, y, n++});
+    };
+    std::map<std::string, std::map<std::string, int>> had;      // [division][job]
+    for (auto& r : table["peace"]) if (r["mission"] == "garrison" && !r["job"].empty() && !r["lat"].empty()) {
+        double x, y;
+        map::project(std::atof(r["lon"].c_str()), std::atof(r["lat"].c_str()), x, y);
+        int& n = had[r["unit"]][r["job"]];
+        for (int k = 0; k < (r["job"] == "line" && r["battalion"].empty() ? 3 : 1); ++k) lodge(r["unit"], r["job"], n++, x, y);
+    }
+    for (auto& u : c.units) {
+        const bool camps = u.home;               // at peace now; of the others only the houses of the file stand
+        if (u.cell < 0 || (!camps && !had.count(u.id))) continue;
+        const auto& t = c.types[size_t(u.type)];
+        const int at = camps && u.camp >= 0 ? u.camp : u.cell;
+        double x = c.ground->mapX(at), y = c.ground->mapY(at), least = 1e18;
+        const double cx = x, cy = y;
+        for (auto& q : out.quarters[u.id]) if (const double d = std::hypot(q.x - cx, q.y - cy); d < least) least = d, x = q.x, y = q.y;
+        auto& mine = had[u.id];
+        const bool horse = t.kind == campaign::Type::Cavalry;
+        for (auto [job, n] : {std::pair<const char*, int>{"line", std::clamp(t.battalions, 1, 9)}, {"guns", std::min(3, (t.guns + 11) / 24)}, {"anti_tank", t.antiTank > 8 ? 1 : 0}, {"engineers", horse || t.men < 6000 ? 0 : 1}, {"scouts", horse || t.men < 6000 ? 0 : 1}, {"tanks", std::min(4, (t.tanks + 40) / 80)}})
+            if (!mine.count(job) && (camps || std::string(job) != "line")) for (int k = 0; k < n; ++k) lodge(u.id, job, k, x, y);
     }
     // ---- Lines of concrete (data/map/forts.tsv), each half kilometre to the garrison nearest to it.
     struct Garrison { const campaign::Unit* u; double x, y; };
@@ -314,10 +348,10 @@ Field raise(map::World& world, deploy::Chart& chart, const Layout& layout, Campa
     c.lend(b->bridges, camps(c)), b->span();
     b->tick = minute >= 0 ? minute : c.hour * 60, b->begins = c.midnight() * 60, b->seed = c.seed ^ uint64_t(c.since()) * 1000003u ^ uint64_t(k.cell);
 
-    // Germany and its friends are the battle's first side, whoever attacks.
+    // Germany and its friends are the battle's first side, whoever attacks; in a war without them whoever camps() names first.
     const uint8_t a0 = c.units[size_t(k.attackers[0])].nation, d0 = c.units[size_t(k.defenders[0])].nation;
-    uint8_t first = a0;
-    for (size_t i = 0; i < c.nations.size(); ++i) if (c.nations[i].name == "Germany") first = c.friends(uint8_t(i), d0) ? d0 : a0;
+    const auto camp = camps(c);
+    const uint8_t first = camp[a0] && !camp[d0] ? d0 : a0;
     std::vector<int> who = k.attackers;
     who.insert(who.end(), k.defenders.begin(), k.defenders.end());
     const Sector s = c.open(who);

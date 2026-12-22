@@ -76,6 +76,7 @@ faster machine; there, `ssh bryan-ld` and `WW2_DATA=/mnt/games/ww2-data/map40 ou
     WW2_GOVERNED=1 out/ww2 --front --play tools/dev/govern-test.txt         # the same when war and peace are not the player's to decide
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/steel-test.txt   # the steel of a quarter as a paper, answered
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/before-test.txt  # from the leaf of January 1936 into its summer, saved and opened
+    WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/chancellery-test.txt  # 1936: a paper of the own government put off, and the page of the year
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/tonight-test.txt # what could march tonight, in 1936 and 1939; F8 in the game
     out/ww2 --play tools/dev/sea-test.txt                                  # squadrons, their orders, and ships from near
     out/ww2 --play tools/dev/air-test.txt                                  # the air commands and their orders

@@ -68,9 +68,15 @@ def manor(l, v=0):                                                      # dwor: 
     s = Mesh(page); Q = Roof(d + 5, w, 0, 26, ('gable', 'gable'), .35, .3, .10); q = House(s, max(1, l), d + 5, w, 0, *a, 1.0); q.base = 0; q.walls('l', roof=Q); Q.crisp(s, *rf, l); m.put(s, math.pi / 2, (0, -D / 2 - d + (d + 5) / 2, z + .5))
     for x in (-L * .22, L * .22): chimney(m, l, x, .12 * D, R.under(x, .12 * D) - .3, R.ridge + .9, .9, .7, 'plaster', 1.0)
     m.shadow(rays=30 if l < 2 else 16); return m
+def tinroof(m, l, R, z0, z1):                                           # sheet iron in narrow gores, a standing seam between every two
+    n = (24, 18, 12, 6)[l]; g = random.Random(4); A = [6.2832 * (k + .5) / n for k in range(n + 1)]; p = lambda a, q, up=0: (q * R * math.cos(a), q * R * math.sin(a), z0 + (z1 - z0) * (1 - q) + up)
+    for k in range(n):
+        a, b = A[k], A[k + 1]; c = g.uniform(.86, 1.10); t = (.60 * c, .62 * c, .60 * c) if g.random() > .2 else (.66 * c, .52 * c, .42 * c); T = [p(a, 1), p(b, 1), p(0, 0)]; m.poly(T, 'flat' if l < 3 else 'sheet', tuple(v * .27 for v in t) if l < 3 else t, .5, plain=l > 2)
+        if l == 0: s = (-math.sin(a) * .035, math.cos(a) * .035, 0); q = [add(p(a, 1.0), s, -1), add(p(a, 1.0), s), add(p(a, .06), s, .5), add(p(a, .06), s, -.5)]; m.poly([add(v, (0, 0, .07)) for v in q], 'flat', (.10, .10, .095)); m.poly([q[0], q[1], add(q[1], (0, 0, .07)), add(q[0], (0, 0, .07))], 'flat', (.09, .09, .085)); m.poly([q[1], q[2], add(q[2], (0, 0, .07)), add(q[1], (0, 0, .07))], 'flat', (.065, .065, .06)); m.poly([q[3], q[0], add(q[0], (0, 0, .07)), add(q[3], (0, 0, .07))], 'flat', (.12, .12, .115))
+    if l < 2: [m.poly([p(A[k], 1), p(A[k], 1, -.16), p(A[k + 1], 1, -.16), p(A[k + 1], 1)][::-1], 'flat', (.10, .10, .095)) or m.poly([p(A[k + 1], 1, -.1), p(A[k], 1, -.1), p(A[k], .72, -.75), p(A[k + 1], .72, -.75)], 'boards', .5) for k in range(n)]
 def watertower(l, v=0):                                                 # railway: a brick shaft and a wider tank house
     m = Mesh(1); m.coarse = l > 1; n = 8 if v else 12; h, r = [(11.0, 3.2), (13.0, 3.4)][v]; lathe(m, l, 0, 0, [(r + .15, -1.5), (r + .1, .6), (r, h)], n, 'brick', .98, 0, math.pi / n, v == 0)
-    lathe(m, l, 0, 0, [(r, h), (r + 1.0, h + 1.1)], n, 'brick', .85, 0, math.pi / n, False); lathe(m, l, 0, 0, [(r + 1.0, h + 1.1), (r + 1.0, h + 5.4)], n, ['boards', 'brick'][v], [.85, 1.0][v], 0, math.pi / n, v == 0); lathe(m, l, 0, 0, [(r + 1.4, h + 5.3), (0, h + 7.6)], n, ['felt', 'slate'][v], .95, .5, math.pi / n, False)
+    lathe(m, l, 0, 0, [(r, h), (r + 1.0, h + 1.1)], n, 'brick', .85, 0, math.pi / n, False); n = n if v else 24; lathe(m, l, 0, 0, [(r + 1.0, h + 1.1), (r + 1.0, h + 5.4)], n, ['boards', 'brick'][v], [.85, 1.0][v], 0, math.pi / n, v == 0); lathe(m, l, 0, 0, [(r + 1.4, h + 5.3), (0, h + 7.6)], n, 'slate', .95, .5, math.pi / n, False) if v else tinroof(m, l, r + 1.4, h + 5.3, h + 7.6)
     if l < 2:
         lathe(m, l, 0, 0, [(.5, h + 7.2), (.5, h + 8.2), (0, h + 8.8)], 8, 'sheet', .8)
         for a in range(4):

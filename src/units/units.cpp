@@ -23,7 +23,7 @@ public:
     void init(View& v, Game& g) override {
         figures_.init(v), fire_.init(v), counters_.init(v);
         // The open battle tells of every beat; the others are looked at when somebody looks.
-        g.onBeat.push_back([this](const sim::Battle& a, const sim::Battle& b) { if (!stages_.empty() && stages_[0]->open) stages_[0]->field.show(a, b); });
+        g.onBeat.push_back([this, &g](const sim::Battle& a, const sim::Battle& b) { if (!stages_.empty() && stages_[0]->open && stages_[0]->key == g.tableKey() && stages_[0]->ox == g.scene.x && stages_[0]->oy == g.scene.y) stages_[0]->field.show(a, b); });
     }
     void update(View& v, Game& g) override {
         gather(v, g);
@@ -33,7 +33,7 @@ public:
         people_ = std::clamp(people_ + (shown_ ? v.dt : -v.dt) * 3, 0.0f, 1.0f);
         for (auto& s : stages_) {
             s->m = base, s->m.people = people_, s->m.ox = s->ox, s->m.oy = s->oy, s->m.f = s->f, s->m.t = s->minutes() * 60, s->m.secs = float(std::max(1, s->now->seconds() - s->before->seconds()));
-            s->field.land.ox = s->ox, s->field.land.oy = s->oy, s->field.hurry = base.hurry;
+            s->field.land.ox = s->ox, s->field.land.oy = s->oy, s->field.land.left = &g.left, s->m.land = &s->field.land, s->field.hurry = base.hurry;
             s->field.show(*s->before, *s->now);
             roads(v, *s);
             s->drawn.clear();
@@ -241,13 +241,15 @@ private:
         // Finding its road takes a company a millisecond or two. When many come into sight at once, or the roads have just been read, they do it
         // over some frames: two milliseconds of each are for that.
         const auto began = std::chrono::steady_clock::now();
+        bool all = true;
         for (size_t i = 0; i < s.field.tracks.size(); ++i) {    // out of sight later than into it, so that nobody changes at the edge
             const auto& c = b.companies[i];
             const double d = std::max(v.camera.dist, std::hypot(s.ox + c.x / 10.0 - v.camera.x, s.oy + c.y / 10.0 - v.camera.y));
             const bool close = d < (s.field.tracks[i].near ? 16000 : 12000);
-            if (close && !s.field.tracks[i].near && std::chrono::steady_clock::now() - began > std::chrono::milliseconds(2)) continue;
+            if (close && !s.field.tracks[i].near && std::chrono::steady_clock::now() - began > std::chrono::milliseconds(2)) { all = false; continue; }
             s.field.attend(*s.before, b, int(i), close);
         }
+        if (all) s.field.queued(b);
     }
     // Shots start at the muzzles one can see.
     void fire(View& v, units::Stage& s) {

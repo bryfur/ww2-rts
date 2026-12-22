@@ -28,6 +28,12 @@ static void paint(Battle& b, int x0, int x1, Cover c) { for (int y = 0; y < b.gr
 static void bank(Battle& b, int x, int gapY) {
     for (int y = 0; y < b.ground.h; ++y) b.ground.edge[b.ground.at(x / 32, y)] = gapY >= 0 && std::abs(y * 32 - gapY) < 80 ? Crossing : Bank;
 }
+static void river(Battle& b, int x, int bridgeY) {              // two cells wide, over which only the bridge leads
+    for (int y = 0; y < b.ground.h; ++y) for (int k = 0; k < 2; ++k) {
+        const size_t c = b.ground.at(x / 32 + k, y);
+        b.ground.cover[c] = Water, b.ground.edge[c] = std::abs(y * 32 - bridgeY) < 80 ? Crossing : None;
+    }
+}
 static int tanksLost(const Battle& b, int c) { int n = 0; for (int k = 0; k < kKinds; ++k) n += b.companies[size_t(c)].broken[k] + b.companies[size_t(c)].wrecked[k]; return n; }
 
 static void ground() {
@@ -724,6 +730,77 @@ static void staffs() {
         for (int k = 1; k < 400; ++k) { b.step(); for (const Company& c : b.companies) if (!over[c.battalion] && c.x > 80500) over[c.battalion] = k; }
         printf("     over the crossing 6.5 km ahead: cars after %d minutes, motorised battalion %d, engineers %d, tanks %d\n", over[3], over[0], over[4], over[2]);
         check(over[3] && over[0] && over[2] && over[3] < over[2] && over[0] < over[2] && over[0] < over[6], "the forward detachment is over the crossing before the tanks");
+    }
+    // Raiders pick their mark before they are there: who moves off is missed, and nothing slides about at the last minute. And whoever has guns for it fires at them.
+    {
+        int hitStanding = 0, hitGone = 0, slid = 0;
+        for (uint64_t s = 1; s <= 20; ++s) for (int gone = 0; gone < 2; ++gone) {
+            b = field(384), b.seed = s;
+            b.add("Polish rifle company", "column", 1, 4000, 6000, 500, 0);
+            const int at = b.tick + 20;
+            b.strikes.push_back({Side::Germany, at, 4000, 6000, 12});
+            int32_t x = 0, y = 0;
+            for (int k = 0; k < 24; ++k) {
+                b.companies[0].seen = 1000;
+                if (gone && b.tick == at - 9) b.order(0, Order::Move, 9000, 6000, 0);
+                b.step();
+                if (b.tick > at - Strike::kPicks && b.tick <= at && b.strikes[0].picked) { if (x || y) slid += b.strikes[0].x != x || b.strikes[0].y != y; x = b.strikes[0].x, y = b.strikes[0].y; }
+            }
+            (gone ? hitGone : hitStanding) += b.companies[0].start - b.companies[0].men;
+        }
+        printf("     twenty raids on a company: %d men lost where it stood, %d when it had left ten minutes before\n", hitStanding, hitGone);
+        check(!slid && hitStanding > 20 && hitGone * 3 < hitStanding, "a raid keeps the mark it has picked");
+        int lost[2] = {};
+        for (uint64_t s = 1; s <= 200; ++s) for (int guns = 0; guns < 2; ++guns) {
+            b = field(384), b.seed = s;
+            b.add("Polish rifle company", "p", 1, 4000, 6000, 500, 500);
+            if (guns) b.add("cavalry machine-gun squadron", "mg", 1, 4200, 6000, 500, 500), b.add("cavalry machine-gun squadron", "mg", 1, 4200, 6200, 500, 500);
+            b.strikes.push_back({Side::Germany, b.tick + 12, 4000, 6000, 12});
+            for (int k = 0; k < 14; ++k) b.companies[0].seen = 1000, b.step();
+            lost[guns] += b.planes[0];
+        }
+        printf("     two hundred raids of 12: %d aircraft lost over a rifle company, %d with 24 heavy machine guns there\n", lost[0], lost[1]);
+        check(lost[1] > lost[0] && lost[1] < 40, "machine guns bring one down now and then");
+    }
+    // The player does it himself: nobody but engineers can, it takes them time, and it goes when he says.
+    {
+        b = field(512);
+        river(b, 8000, 6000), b.ground.prepare();
+        Bridge br;
+        br.id = 7, br.x = 8000, br.y = 6000, br.length = 40;
+        b.add({br}), b.span();
+        b.add("Polish rifle company", "p", 1, 9000, 6000, 500, 0);
+        check(b.charge(0, Side::Poland) == -1, "riflemen lay no charges");
+        b.add("Polish engineer company", "e", 1, 9500, 6300, 500, 0);
+        check(b.charge(0, Side::Poland) == 1 && b.bridges[0].state == Bridge::Whole && !b.fire(0, Side::Poland), "engineers are sent, and nothing is ready yet");
+        const Battle::Charging w = b.wouldCharge(0, Side::Poland);
+        printf("     charges at a bridge 1.5 km off: said to take %d minutes, %.0f m of way\n", w.minutes, double(w.metres));
+        check(w.company == 1 && w.metres > 1000 && w.metres < 2500 && w.minutes > 45 && w.minutes < 150, "and told beforehand how long they need");
+        for (int k = 0; k < 20; ++k) b.step();
+        const bool early = b.bridges[0].state != Bridge::Whole;
+        for (int k = 0; k < 400 && b.bridges[0].state == Bridge::Whole; ++k) b.step();
+        check(!early && b.bridges[0].state == Bridge::Prepared, "after a time the charges are laid");
+        for (int k = 0; k < 60; ++k) b.step();
+        check(b.bridges[0].state == Bridge::Prepared && !b.fire(0, Side::Germany), "it waits for his word, and not for the enemy's");
+        // What it would come to, said beforehand; and a bridge that is to stand, with the enemy before it.
+        b.add("Polish rifle company", "far bank", 1, 5000, 6000, 500, 0), b.add("light tank company", "tanks", 0, 7600, 6000, 500, 0);
+        for (Company& c : b.companies) { for (auto& a : c.ammo) a = 0; c.reserve = 0, c.seen = 1000; }
+        b.changed();
+        const uint64_t asked = b.hash();
+        const Battle::Firing f = b.wouldFire(0, Side::Poland);
+        printf("     before it is fired: %d, %zu cut off, %zu to go round\n", int(f.why), f.cutOff.size(), f.goRound.size());
+        check(f.why == Battle::Firing::Now && f.cutOff == std::vector<int>{2} && f.goRound.empty() && b.hash() == asked, "he is told who would be cut off, and asking changes nothing");
+        check(b.wouldFire(0, Side::Germany).why == Battle::Firing::NoCharges, "the enemy has no charges there");
+        check(b.spare(0, Side::Poland, true) && b.bridgesAs(Side::Poland)[0].spared && !b.bridgesAs(Side::Germany)[0].spared, "he has it spared, and the enemy does not learn it");
+        Battle again;
+        again.ground = b.ground;
+        check(again.load(b.save()) && again.bridges[0].spared && again.hash() == b.hash(), "which is saved");
+        for (int k = 0; k < 40; ++k) { for (Company& c : b.companies) c.seen = 1000; b.step(); }
+        check(b.bridges[0].state == Bridge::Prepared, "it stands though he is before it");
+        b.companies[3].state = State::Gone;
+        const bool lit = b.fire(0, Side::Poland);
+        b.step(), b.step();
+        check(lit && b.bridges[0].state == Bridge::Blown, "and goes when he says so");
     }
     // A division goes back over a bridge with tanks behind it. With engineers the bridge goes when they come, and not under our own feet; without them it stays, and an
     // attacker leaves his bridges alone.

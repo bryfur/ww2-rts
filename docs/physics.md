@@ -42,7 +42,9 @@ How it is built: `flight` (paths, tosses), `ride` and `drive` (standing, springs
 leaves everything whole; in scripts `look kill` goes where the next machine is about to be hit. What vehicles pressed flat is saved with the war, by its place on the map; what
 another map no longer has there is forgotten.
 
-Known gaps: men, houses and roads do not know of ruins yet (a ruin is still a house to walk round, a felled tree still a trunk at its foot); what vehicles press flat and the ruts they leave depend on somebody watching; bridges do not fall to shells.
+Ruins and felled trees as ground: `Heap` is the shape of a ruin's model from above, `Left` what is left in a tile (Game::left, written by the layer). Units' Land takes both over off the frame: men cross rubble and kneel behind its stumps, tracks may cross it where there is no other way, wheels go round, what still stands of a house stays closed. The battle knows nothing of it.
+
+Known gaps: the battle knows no ruins, neither as cover nor as slow ground; what vehicles press flat and the ruts they leave depend on somebody watching; bridges do not fall to shells; a tank on rubble has been tested and not looked at.
 
 ### B3 on paper: bridges by load (a proposal, nothing of it is built)
 

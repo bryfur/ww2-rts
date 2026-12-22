@@ -238,15 +238,14 @@ void Director::raiding(const Scene& s, Mixer& mix) {
     const double minute = s.t1 / 60;
     std::vector<Flown>& planes = s.p.planes;
     for (const Raid& r : s.g.raids ? *s.g.raids : s.p.raids) {
-        const Point c = r.aim(reel);
         for (int k = 0; k < r.aircraft; ++k) {
             const float t = r.since(k, reel);
             if (t < kComes || t > kGone) continue;
             auto it = std::find_if(planes.begin(), planes.end(), [&](const Flown& p) { return p.tick == r.tick && p.px == r.px && p.plane == k; });
             if (it == planes.end()) planes.push_back({r.tick, r.px, k, t > -6, t > 0.5f}), it = planes.end() - 1;
-            const Point g = r.target(k);
+            const Point g = r.over(k, reel);
             const Plane q = planeAt(t, r.state != Raid::Nothing), next = planeAt(t + 0.1f, r.state != Raid::Nothing);
-            const float cd = std::cos(r.dir), sd = std::sin(r.dir), x = c.x + g.x, y = c.y + g.y;
+            const float cd = std::cos(r.dir), sd = std::sin(r.dir), x = g.x, y = g.y;
             Play p = at(s.g, kBomber, x + cd * q.ahead, y + sd * q.ahead, -7, 1.1f);
             p.z += q.up, p.near = 90, p.variant = 0, p.gain *= r.there(k, reel);
             const float d = distance(p), dx = (p.x - ear_.x) / d, dy = (p.y - ear_.y) / d, dz = (p.z - ear_.z) / d;

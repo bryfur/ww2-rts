@@ -55,11 +55,16 @@ int main(int argc, char** argv) {
                 const auto news = deploy::glimpse(c, losses, x, y);
                 const auto q = deploy::camps(chart, news, layout, {}, world.bases, 5000);
                 double mx = 0, my = 0, lon, lat;
-                int n = 0, away = 0;
+                int n = 0, away = 0, soon = 1 << 30;
                 deploy::Flown f;
                 for (auto& p : q.planes) if (c.ground->cellAt(p.stand.x, p.stand.y) == cell) mx += p.stand.x, my += p.stand.y, ++n, away += !deploy::where(p, c.hour * 3600.0, f) || f.z > 0;
+                for (auto& p : q.planes) for (auto& [out, back] : p.flights) if (out >= c.hour * 60 && c.ground->cellAt(p.stand.x, p.stand.y) == cell) soon = std::min(soon, out);
                 if (n) map::unproject(mx / n, my / n, lon, lat), printf("--advance %d --shot FILE:%.4f:%.4f:900  %d of %d aircraft, %d in the air:", c.since() * 60 - 285, lon, lat, n, planes, away);
                 for (auto& w : c.wings) if (n && w.cell == cell && w.planes > 0) printf(" %s %s %d;", w.name.c_str(), w.plane.c_str(), w.planes);
+                if (n && soon < 1 << 30) printf(" next take-off --advance %d", soon - (c.hour - c.since()) * 60 - 285);
+                if (n && soon < 1 << 30) for (auto& p : q.planes) if (deploy::where(p, soon * 60.0 + 200, f) && std::hypot(f.at.x - p.stand.x, f.at.y - p.stand.y) > 20) {       // where the first ones are three minutes later
+                    map::unproject(f.at.x, f.at.y, lon, lat), printf(", then at %.4f:%.4f, %.0f m up", lon, lat, f.z);
+                }
                 if (n) puts("");
             }
             return 0;

@@ -42,7 +42,7 @@ void Field::judge(const sim::Battle& before, const sim::Battle& now) {
             for (Volley& v : volleys) for (uint32_t s = v.first[size_t(by)]; s < v.first[size_t(by) + 1]; ++s) {
                 Round& r = v.shots[s];
                 const double lands = v.from + double(r.s.at) + double(r.s.flight) - from_;
-                if (r.s.kill || r.s.smoke || !heavy(r.s) || lands < 0.06 * double(secs_) || lands > 0.94 * double(secs_)) continue;
+                if (r.s.kill || r.s.smoke || r.s.mark || !heavy(r.s) || lands < 0.06 * double(secs_) || lands > 0.94 * double(secs_)) continue;
                 if (const float rank = r.s.chance + (r.s.armour ? 0.0f : 1.0f); rank < low) low = rank, best = &r, when = lands;
             }
             if (!best) {

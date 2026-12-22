@@ -243,6 +243,9 @@ struct AirHq {                                                  // an air fleet,
     AirOrder order;
 };
 struct AirMove { int32_t hour = 0, wing = 0, cell = 0; bool done = false; };       // a squadron that goes abroad once its country is at war: data/oob/air_moves.tsv
+// What a group has done: aircraft sent out and lost, damaged so that they stand in the hangar, enemies destroyed on their fields (nobody counts those
+// shot down in the air: the losses of both sides there come from one rate), junctions put out of use, tonnes brought.
+struct AirToll { int32_t flown = 0, lost = 0, hurt = 0, shot = 0, cuts = 0, tons = 0; };
 struct Wing {                                                   // a Gruppe, a squadron
     std::string name, plane;                                    // "I./StG 2", "Ju 87B"
     int16_t air = -1;                                           // its command, in airHqs
@@ -253,6 +256,7 @@ struct Wing {                                                   // a Gruppe, a s
     int32_t cell = -1;                                          // airfield
     int32_t zone = -1;
     Sortie sortie = Sortie::Rest;
+    AirToll today, total;                                       // since five this morning; on all days before
 };
 constexpr int kSides = 4;                                       // groups of friends at war
 struct Zone { int16_t support[kSides] = {}, harm[kSides] = {}, planes[kSides] = {}; int8_t control = -1; };        // by the side that flies; per cent
@@ -281,7 +285,7 @@ struct Passage { int unit; int32_t hour, cell; };              // by sea, on a k
 struct Event {
     int32_t hour = 0, cell = -1;                                // -1: nowhere in particular
     std::string text;
-    enum What : uint8_t { Note, War, TownFalls, Lost, Interned, FallsBack, Strikes, Arrives, Garrison, Fallen, Asks, Done, Stuck, Demand, Fought } what = Note;
+    enum What : uint8_t { Note, War, TownFalls, Lost, Interned, FallsBack, Strikes, Arrives, Garrison, Fallen, Asks, Done, Stuck, Demand, Fought, Raid } what = Note;
     uint8_t nation = 0, other = 0;                              // whose news it is, and against whom
     int8_t weight = 1;                                          // 0 detail, 1 worth a line, 2 worth slowing down for, 3 worth stopping for
     int32_t unit = -1, hq = -1;
@@ -358,6 +362,9 @@ struct Terms {
 };
 // Mobilisation: a country's army comes in waves, each so many days after the order (data/oob/mobilise.tsv). No date brings anybody.
 struct Wave { uint8_t nation = 0; int16_t first = 0, last = 0, divisions = 0; std::string name; };       // half days until its first and its last division can march
+// Armies on their way to another border, by rail, for an attack that is planned or because their old enemy has fallen.
+struct Deployment { int32_t hour = -1; uint8_t nation = 0; uint64_t against = 0; std::vector<int32_t> hqs, place; };       // hour of the attack, -1: none; each army, and the square at the border it goes to
+struct Assembly { int wanted = 0, there = 0, riding = 0, byThen = 0; };         // divisions: planned for it, behind that border, on the way, there by that hour as the railways carry them
 struct Handover { int32_t hour = 0; uint8_t area = 0, from = 0, to = 0; Terms::Army army = Terms::Keeps; };      // still to come
 struct Guest { int32_t until = 0; uint8_t a = 0, b = 0; };      // each may cross the other's land for the time of a handover
 
@@ -382,6 +389,8 @@ public:
     // An air command: from the next morning on all it has does this. Fighters protect whatever the others are told to do.
     Answer fly(int airHq, const AirOrder& o);
     void releaseAir(int airHq);
+    std::pair<int, int> reach(int airHq, const AirOrder& o) const;              // how many of its aircraft that are fit to fly could go there from their fields, and how many are fit
+    std::vector<int> aims(const AirOrder& o) const;             // the zones it speaks of
     const AirHq* airOrder(const Wing& w) const;                 // the order it is under, null: its staffs choose
     std::vector<Turn> timeline;
     std::vector<Answers> answers;                               // never changes: who comes to whose help
@@ -435,6 +444,11 @@ public:
     Reply order(int unit, Mission m, int cell);
     void release(int unit);
     Reply entrain(int unit, int cell);                          // by rail
+    // Armies are brought to the border of these countries (bits by id) for an attack at that hour: the general staff takes those it can spare.
+    // Nation 0 is the player. Nations at war do that by themselves for what the timeline has them plan.
+    bool assemble(uint64_t against, int32_t hour, uint8_t nation = 0);          // false: it has nothing to send
+    Assembly assembly(uint64_t against, int32_t hour, uint8_t nation = 0) const;            // how far it is, or would be; changes nothing
+    void halt(uint64_t against, uint8_t nation = 0);
     // Out of the line for three to six weeks, to be made up again: men, guns, tanks and the establishment of the day. It must stand
     // by a railway of ours, well behind the front. march: hours until it is back, if the depots have what it lacks.
     Reply considerRest(int unit) const;
@@ -451,6 +465,7 @@ public:
     static constexpr uint8_t kAsBegun = 255;
     std::vector<Handover> handovers;
     std::vector<Guest> guests;
+    std::vector<Deployment> deployments;
     uint8_t country(const City& q) const { return law[size_t(q.cell)]; }
     // The order to mobilise, up to and with this wave of its country (0: the first); whoever is called already stays so. The days run from now.
     void callUp(uint8_t nation, int upTo);
@@ -514,6 +529,11 @@ private:
     void handOver();
     void barracks();
     void goHome(Unit& u);
+    // assemble.cpp
+    std::vector<int> borderWith(uint8_t n, uint64_t whom, std::vector<int16_t>& behind) const;
+    std::vector<int32_t> spare(uint8_t n, uint64_t whom, const std::vector<int>& border) const;
+    void assemblies();
+    void deploy(Deployment& d);
     void happen(size_t turn);
     void rest();
     bool firm(const Unit& u) const { return u.cut == 0 && u.state != State::Withdrawing && u.state != State::Routed; }
@@ -598,6 +618,8 @@ private:
     float worth(uint8_t nation, int cell) const;                // of what it believes stands on a square, with the ground's help
     // air.cpp
     void air();
+    double flight(const Wing& w, int zone) const;
+    bool spares(uint8_t a, uint8_t b) const;
     void bases();
 
     // All of this is worked out again from the state above, so it is not saved.

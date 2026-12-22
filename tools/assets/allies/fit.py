@@ -38,7 +38,7 @@ def box(m, x0, x1, y0, y1, h, straps=2, along='x', core=2):
 def hook(m, s=1.0):
     """a towing hook on its plate, opening along x"""
     m.panel(-.08 * s, .08 * s, -.06 * s, .06 * s, .018)
-    with m.fine(): m.tube([(-.05 * s, 0, 0), (-.05 * s, 0, .07 * s), (.03 * s, 0, .09 * s), (.06 * s, 0, .05 * s)], .016 * s, 5)
+    with m.fine(): m.tube([(-.05 * s, 0, 0), (-.05 * s, 0, .07 * s), (.03 * s, 0, .09 * s), (.06 * s, 0, .05 * s)], .016 * s, 4, False)
 
 
 def headlamp(m, x, y, z, r=.10, foot=None):
@@ -59,9 +59,8 @@ def round_hatch(m, r, t=.03, n=16, hinge=180, dome=0.0):
 
 def periscope(m, h=.13, r=.06):
     """a fixed periscope head looking along x"""
-    m.cyl(r, 0, h * .55, 8)
-    with m.at((0, 0, h * .55)): m.box(-r * .8, r * .8, -r * .7, r * .7, 0, h * .45, False, .008)
-    with m.of('glass'), m.drawn(): m.quad((r * .82, -r * .5, h * .62), (r * .82, r * .5, h * .62), (r * .74, r * .5, h * .9), (r * .74, -r * .5, h * .9))
+    m.box(-r, r, -r * .8, r * .8, 0, h, False, .012)
+    with m.of('glass'), m.drawn(): m.quad((r + .002, -r * .55, h * .45), (r + .002, r * .55, h * .45), (r - .006, r * .5, h * .88), (r - .006, -r * .5, h * .88))
 
 
 def vent(m, r=.11, h=.05):

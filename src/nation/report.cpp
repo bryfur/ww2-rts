@@ -134,7 +134,8 @@ std::vector<std::string> Economy::report(const Month& m) const {
     if (m.machines < 900) say("Industry got " + percent(m.machines) + " of the machines, tools and repairs it needs: the works are wearing out.");
     if (m.stores < 900) say("The forces and the weapon works got " + percent(m.stores) + " of the radios, optics, bearings, clothing and spare parts they need.");
     // Rations of a normal consumer in the first two years of the war: DHM. Later cuts follow the grain in this run.
-    say("A normal consumer's weekly ration: about " + number(2250 * m.ration / 1000 / 50 * 50) + " g of bread and " + number(500 * m.ration / 1000 / 25 * 25) + " g of meat. Civilian life stands at " + percent(m.comfort) + " of 1938.");
+    if (!N.german) say("Food and fodder stand at " + percent(m.ration) + " of what is eaten in peace, civilian life at " + percent(m.comfort) + " of 1938.");
+    else say("A normal consumer's weekly ration: about " + number(2250 * m.ration / 1000 / 50 * 50) + " g of bread and " + number(500 * m.ration / 1000 / 25 * 25) + " g of meat. Civilian life stands at " + percent(m.comfort) + " of 1938.");
     if (const int64_t food = total(m.food, kLands); food > 0) {
         std::string whose;
         for (size_t i = 0; i < D.lands.size(); ++i) if (m.food[i]) whose += (whose.empty() ? "" : ", ") + D.lands[i].name + " " + kt(m.food[i]);

@@ -89,7 +89,8 @@ int main(int argc, char** argv) {
         }
     };
     one(c);
-    if (list) for (auto& u : c.units) if (u.nation == c.player) printf("  %-10s %-45s %6d/%d men %3d tanks, formation %d, %s\n", u.id.c_str(), u.name.c_str(), u.men, u.start, u.tanks, u.formation, c.types[size_t(u.type)].id.c_str());
+    auto roll = [&] { for (auto& u : c.units) if (u.nation == c.player) printf("  %-10s %-45s %6d/%d men %3d tanks, formation %d, %s\n", u.id.c_str(), u.name.c_str(), u.men, u.start, u.tanks, u.formation, c.types[size_t(u.type)].id.c_str()); };
+    if (list) roll();
     std::set<std::string> seen;
     double longest = 0;
     auto desk = [&](Campaign& x, bool aloud) {
@@ -119,6 +120,7 @@ int main(int argc, char** argv) {
         for (; told < c.events.size(); ++told) if (const auto& e = c.events[told]; events || e.weight >= 3 || e.what == Event::War) printf("  %s %02d:00  %s: %s\n", dateOf(e.hour / 24).c_str(), e.hour % 24, c.nations[e.nation].name.c_str(), e.text.c_str());
         if (c.hour % 24 == 0) if (++days; calendar::dateOf(c.hour / 24).day == 1) one(c);
     }
+    if (list) roll();
     auto ledger = [&](const Country& k) {
         for (auto& m : k.economy.months()) {
             printf("books %s %s", c.nations[k.nation].name.c_str(), nation::monthName(m.month).c_str());

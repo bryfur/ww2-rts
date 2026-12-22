@@ -1,16 +1,40 @@
-# The war as Britain: its own books, its own words, and nothing of Germany's. For ww2 --front --country Britain --play with WW2_SAVES naming an empty folder.
+# The war as Britain: its own books, its own words, and nothing of Germany's. For ww2 --front --play with WW2_SAVES naming an empty folder.
 wait 1
 click @menu:New_war
-wait 3
+click @choose:GB
+click @choose:begin
+expect begins as United Kingdom, 1939
+wait 1
 try @read:away
-try @decide:no
+wait 0.3
+try @tonight:away
 key 4
 key space
-until 730:00 later
+until 6:30
+wait 0.5
+click @answer:1
+click @decide:yes
+key space
+until 60:00
+expect war held: We declare war on Germany
+# What comes of Poland stops the clock as well.
+key Return
+key space
+until 750:00
+key Return
+key space
+until 750:00
+key Return
+key space
+until 750:00
+key Return
+key space
+until 750:00
+key Return
 wait 0.3
 key e
 wait 0.8
-expect books of United Kingdom
+expect books of the United Kingdom
 shot britain1
 key Left
 wait 0.4
@@ -18,7 +42,8 @@ shot britain2
 key Escape
 wait 0.3
 key Escape
-wait 0.3
+wait 0.5
+shot britain4
 click @menu:Save
 expect saved war
 wait 0.3

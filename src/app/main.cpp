@@ -438,7 +438,13 @@ bool App::step() {                                      // of the real game, wit
     quit |= game_.quit;
     go(dt);
     render(float(dt), true);
-    if (opt_.share <= 0 && time_ > 2 && sharp_.step(wholeMs_ / 1000, gpu_.gpuMs / 1000, cpuMs_ / 1000) && opt_.tell > 0) printf("%.1f s: the land at %.0f %%\n", time_, share() * 100);
+    if (!shown_ && gpu_.frame > 3 && (terrain_.settled() || time_ > 15)) {
+        shown_ = true;
+#ifdef __EMSCRIPTEN__
+        puts("shown"), fflush(stdout);                  // the page takes its curtain away
+#endif
+    }
+    if (opt_.share <= 0 && shown_ && time_ > 2 && sharp_.step(wholeMs_ / 1000, gpu_.gpuMs / 1000, cpuMs_ / 1000) && opt_.tell > 0) printf("%.1f s: the land at %.0f %%\n", time_, share() * 100);
     if (!opt_.targets.empty() && time_ > told_ + 0.1) {
         told_ = time_;
         if (FILE* f = fopen((opt_.targets + ".new").c_str(), "w")) {
@@ -446,9 +452,6 @@ bool App::step() {                                      // of the real game, wit
             fclose(f), rename((opt_.targets + ".new").c_str(), opt_.targets.c_str());
         }
     }
-#ifdef __EMSCRIPTEN__
-    if (!shown_ && gpu_.frame > 3 && (terrain_.settled() || time_ > 15)) shown_ = true, puts("shown"), fflush(stdout);          // the page takes its curtain away
-#endif
     if (!later_.joinable() && gpu_.frame > 30 && weather_.far()) later_ = std::thread([this] { map::later = true, weather_.rest(); });
     if (opt_.tell > 0) tell();
     if (opt_.seconds > 0 && time_ > opt_.seconds) quit = true, printf("%llu frames in %.1f s, %d tiles, %d places waiting, %s video\n", (unsigned long long)gpu_.frame, time_, terrain_.stats.tiles, terrain_.stats.pending, SDL_GetCurrentVideoDriver());

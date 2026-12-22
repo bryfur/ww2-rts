@@ -49,7 +49,7 @@ Reply Campaign::consider(int i, Mission m, int cell) const {
     if (u.state == State::Mobilising) return no(Answer::Mobilising);
     if (cell < 0 || size_t(cell) >= ground->size() || !ground->land[size_t(cell)]) return no(Answer::Water);
     if (types[size_t(u.type)].kind == Type::Fortress && cell != u.cell) return no(Answer::Fortress);
-    if (uint8_t o = owner[size_t(cell)]; !friends(u.nation, o) && !against(u.nation, o)) return no(Answer::Neutral);
+    if (uint8_t o = owner[size_t(cell)]; !passes(u.nation, o) && !against(u.nation, o)) return no(Answer::Neutral);
     r.arrives = std::max<int>(1, nations[u.nation].planHours);
     if (u.nextTarget >= 0 && u.nextMission == m && ground->apart(u.nextTarget, cell) <= 2) r.arrives = std::min<int>(r.arrives, u.nextIn);       // a small change to what is already on the wire
     if (cell != u.cell) {
@@ -122,7 +122,7 @@ Reply Campaign::consider(int h, const Directive& d) const {
     if (d.objective >= 0) all.push_back(d.objective);
     for (int32_t c : all) {
         if (c < 0 || size_t(c) >= ground->size() || !ground->land[size_t(c)]) return no(Answer::Water);
-        if (uint8_t o = owner[size_t(c)]; !friends(q.nation, o) && !against(q.nation, o)) return no(Answer::Neutral);
+        if (uint8_t o = owner[size_t(c)]; !passes(q.nation, o) && !against(q.nation, o)) return no(Answer::Neutral);
     }
     r.arrives = std::max(1, nations[q.nation].planHours / 2);   // to its staff; as long again from there to the divisions
     if (d.objective >= 0 && d.stance == Stance::Attack && war(q.nation)) {

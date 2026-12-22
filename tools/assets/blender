@@ -16,8 +16,8 @@ cd $(printf %q "$PWD") && touch $mark && find tools/assets -name '*.py' -exec ca
 # On bryan-ld: 75 if there is no place, 76 if a game runs.
 L=/mnt/games/ww2-data/tmp
 # A game of the owner's: World of Warcraft, or our game where he has it (/mnt/games/WW2) or run without being polite. The tests of the other
-# agents run out/ww2 there too, all at nice 10 or more: they do not count, nor do commands that only speak of Wow.exe.
-desk="plays() { ps -eo ni=,comm=,args= | awk 'tolower(\$2) ~ /^wow/ || (\$2 !~ /^(bash|sh|ssh|sshd|sshd-session|pgrep|timeout|nice|awk|ps)\$/ && tolower(\$0) ~ /wow[^ ]*[.]exe/) || (\$2 == \"ww2\" && (\$1 < 10 || \$3 ~ /^.mnt.games.WW2/)) { found = 1 } END { exit !found }'; }
+# agents run out/ww2 there too: it does not count (only /mnt/games/WW2/ww2 is the owner's), nor do commands that only speak of Wow.exe.
+desk="plays() { ps -eo ni=,comm=,args= | awk 'tolower(\$2) ~ /^wow/ || (\$2 !~ /^(bash|sh|ssh|sshd|sshd-session|pgrep|timeout|nice|awk|ps)\$/ && tolower(\$0) ~ /wow[^ ]*[.]exe/) || (\$2 == \"ww2\" && \$3 ~ /^.mnt.games.WW2/) { found = 1 } END { exit !found }' || { for e in \$(pgrep -x ww2); do [ \"\$(readlink /proc/\$e/exe)\" = /mnt/games/WW2/ww2 ] && return 0; done; return 1; }; }
 if plays; then exit 76; fi; mkdir -p $L; for i in 1 2 3 4; do exec 9> $L/blender.\$i; if flock -n 9; then
 cd $(printf %q "$PWD") && touch $mark && find tools/assets -name '*.py' -exec cat {} + > /dev/null; exec nice -n 19 timeout 1500 taskset -c 2-7,10-15 /snap/bin/blender $line; fi; done; exit 75"
 [ "$(hostname)" = bryan-cc ] || BLENDER_HOST=fpga

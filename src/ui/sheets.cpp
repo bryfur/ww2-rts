@@ -467,7 +467,7 @@ void Ui::holdRow(Paint& p, float& y, const char* what, int& level, const std::st
 }
 // What may hold the clock, and how firmly.
 void Ui::eventsPage(Paint& p, app::Game&) {
-    static const char* const what[] = {"An attack goes in", "An objective is taken", "An attack is thrown back", "A company breaks", "An enemy is made out", "A battalion awaits orders"};
+    static const char* const what[] = {"An attack goes in", "An objective is taken", "An attack is thrown back", "A company breaks", "An enemy is made out", "A battalion has nothing to do"};
     float y = diary_.y0 + 42 * p.s;
     for (int i = 0; i < kHappenings; ++i) holdRow(p, y, what[i], holds_[i], say("hold:%d", i));
     diaryNeed_ = y - diary_.y0 + 8 * p.s;

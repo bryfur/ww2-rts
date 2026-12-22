@@ -1,6 +1,8 @@
 #include "models.hpp"
 #include <algorithm>
 #include <atomic>
+#include <chrono>
+#include <cstdlib>
 #include <cmath>
 #include <cstring>
 #include <thread>
@@ -40,12 +42,15 @@ bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colou
     if (pack_.models.empty() && !load(file, error)) return false;
     auto no = [&](const char* why) { error = std::string(why) + ": the simple shapes stay", raw_.clear(), pack_.close(); return false; };
     if (!gpu.bc7) return no("this graphics card cannot read the textures of the models (BC7)");
-    if (pack_.pages > gpu.mostLayers) return no("this graphics card cannot take that many pages of textures");
+    const char* few = std::getenv("WW2_PAGES");                          // for tests: how it goes with less room
+    room_ = std::min(pack_.pages, few ? uint32_t(std::max(2, std::atoi(few))) : kRoom);
+    if (room_ > gpu.mostLayers) return no("this graphics card cannot take that many pages of textures");
+    if (pack_.size(Pack::Vertices) > gpu.mostBytes) return no("this graphics card cannot take that many vertices in one buffer");
     skip = std::clamp(skip, 0, int(pack_.mips) - 1);
     gpu_ = &gpu;
     const uint32_t side = pack_.side >> skip, mips = pack_.mips - uint32_t(skip);
-    base_ = gpu.image({.width = side, .height = side, .layers = pack_.pages, .mips = mips, .format = Format::Bc7S, .array = true});
-    surface_ = gpu.image({.width = side, .height = side, .layers = pack_.pages, .mips = mips, .format = Format::Bc7, .array = true});
+    base_ = gpu.image({.width = side, .height = side, .layers = room_, .mips = mips, .format = Format::Bc7S, .array = true});
+    surface_ = gpu.image({.width = side, .height = side, .layers = room_, .mips = mips, .format = Format::Bc7, .array = true});
 
     std::vector<Shape> shapes;
     for (auto& m : pack_.models) {
@@ -93,6 +98,8 @@ bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colou
     count_.resize(pack_.models.size() * 8);
     skip_ = skip, missing_ = 0, stop_ = false;
     state_.assign(pack_.pages, State::Away), wish_.assign(pack_.pages, 0), asked_.assign(pack_.pages, 0);
+    layer_.assign(pack_.pages, kNoPage), seen_.assign(pack_.pages, -1e9), free_.clear(), used_ = spare_ = 0, now_ = last_ = 0;
+    for (uint32_t i = room_; i--;) free_.push_back(i);
     for (uint32_t i = 0; i < std::clamp(std::thread::hardware_concurrency() / 2, 1u, 4u); ++i) loaders_.emplace_back([this, i] { fetch(i == 0); });
     return true;
 }
@@ -122,12 +129,14 @@ void Models::fetch(bool first) {
             wake_.wait(l, [&] {
                 if (stop_) return true;
                 best = -1, left = false;
-                for (size_t i = 0; i < state_.size(); ++i) if (state_[i] == State::Away) if (left = true; (!far || first || asked_[i]) && (best < 0 || asked_[i] > asked_[size_t(best)])) best = int(i);
+                for (size_t i = 0; i < state_.size(); ++i) if (state_[i] == State::Away) if (left = true; (used_ < room_ ? !far || first || asked_[i] : asked_[i] && spare_) && (best < 0 || asked_[i] > asked_[size_t(best)])) best = int(i);
+                left |= pack_.pages > room_;                    // a page may have to come again
                 return !left || (best >= 0 && come_.size() < 2);       // unpacked pages are large
             });
             if (stop_ || !left) return;
             map::later = !asked_[size_t(best)];
             p.page = uint32_t(best), state_[size_t(best)] = State::Coming;
+            if (used_ < room_) ++used_; else --spare_;
         }
         p.base.resize(pack_.pageBytes()), p.surface.resize(pack_.pageBytes());
         p.good = pack_.read(Pack::Base, p.page, p.base.data()) && pack_.read(Pack::Surface, p.page, p.surface.data());
@@ -136,30 +145,64 @@ void Models::fetch(bool first) {
     }
 }
 
+void Models::place(Page& p) {
+    p.begun = true;
+    if (free_.empty()) {
+        size_t old = state_.size();
+        for (size_t i = 0; i < state_.size(); ++i) if (state_[i] == State::Here && layer_[i] != kNoPage && (old == state_.size() || seen_[i] < seen_[old])) old = i;
+        for (size_t i = 0; i < shown_.size(); ++i) if (pack_.levels[i].page == old) shown_[i].page = kNoPage;
+        gpu_->write(levels_, 0, shown_.data(), shown_.size() * sizeof(Pack::Level));
+        free_.push_back(layer_[old]), layer_[old] = kNoPage, state_[old] = State::Away;
+    }
+    layer_[p.page] = free_.back(), free_.pop_back();
+}
+
 void Models::arrive() {
-    Page p{};
-    {
-        std::lock_guard l(mutex_);
-        std::swap(asked_, wish_);
-        if (!shaped_ && !raw_.empty()) shape();
-        missing_ = wanted_ && !shaped_, ++frames_;
-        if (pack_.far()) wake_.notify_all();
-        for (size_t i = 0; i < state_.size(); ++i) missing_ += asked_[i] && state_[i] != State::Here;
-        std::fill(wish_.begin(), wish_.end(), 0u);
-        if (come_.empty()) return;
-        p = std::move(come_.front()), come_.erase(come_.begin()), state_[p.page] = State::Here;
+    now_ = std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
+    // 0.75 GB a second, so that no picture waits for it; a slow machine does not need more pictures for the same.
+    uint64_t budget = uint64_t(std::clamp((now_ - last_) * 750e6, 3e6, 23e6));
+    last_ = now_;
+    std::unique_lock l(mutex_);
+    std::swap(asked_, wish_);
+    if (!shaped_ && !raw_.empty()) shape();
+    missing_ = wanted_ && !shaped_, ++frames_, spare_ = 0;
+    uint32_t coming = 0, here = 0;
+    for (size_t i = 0; i < state_.size(); ++i) {
+        if (asked_[i]) seen_[i] = now_;
+        coming += state_[i] == State::Coming;
+        if (state_[i] == State::Here) ++here, spare_ += now_ - seen_[i] > kLinger;
+    }
+    const uint32_t promised = coming + here > room_ ? coming + here - room_ : 0;       // places already meant for one on its way
+    spare_ -= std::min(spare_, promised);
+    for (size_t i = 0; i < state_.size(); ++i) missing_ += asked_[i] && (state_[i] == State::Coming || (state_[i] == State::Away && (used_ < room_ || spare_)));
+    std::fill(wish_.begin(), wish_.end(), 0u);
+    if (pack_.far() || pack_.pages > room_) wake_.notify_all();
+    while (budget && !come_.empty()) {
+        // The loaders only add behind it, and wait while there are two.
+        Page p = std::move(come_.front());
+        come_.erase(come_.begin());
+        l.unlock();
+        if (!p.good) fprintf(stderr, "page %u of the models is damaged: they stay plain\n", p.page), p.mip = pack_.mips;
+        else if (!p.begun) { l.lock(), place(p), l.unlock(); }
+        while (budget && p.mip < pack_.mips) {
+            const uint32_t w = pack_.side >> p.mip, rows = std::min(w - p.row, 256u);
+            const uint64_t bytes = uint64_t(w) * rows;         // a byte a pixel, in rows of blocks four high
+            if (int(p.mip) >= skip_) {
+                const Part part{.layer = layer_[p.page], .mip = p.mip - uint32_t(skip_), .y = p.row, .width = w, .height = rows};
+                gpu_->write(base_, part, p.base.data() + p.at, bytes), gpu_->write(surface_, part, p.surface.data() + p.at, bytes);
+                budget -= std::min(budget, bytes * 2);
+            }
+            p.at += bytes, p.row += rows;
+            if (p.row == w) p.row = 0, ++p.mip;
+        }
+        l.lock();
+        if (p.mip < pack_.mips) { come_.insert(come_.begin(), std::move(p)); break; }
+        state_[p.page] = State::Here, seen_[p.page] = std::max(seen_[p.page], now_ - kLinger);
         wake_.notify_all();
+        if (!p.good) continue;
+        for (size_t i = 0; i < shown_.size(); ++i) if (pack_.levels[i].page == p.page) shown_[i].page = layer_[p.page];
+        gpu_->write(levels_, 0, shown_.data(), shown_.size() * sizeof(Pack::Level));
     }
-    if (!p.good) { fprintf(stderr, "page %u of the models is damaged: they stay plain\n", p.page); return; }
-    uint64_t at = 0;
-    for (uint32_t m = 0; m < pack_.mips; ++m) {
-        const uint32_t w = pack_.side >> m;
-        const Part part{.layer = p.page, .mip = m - uint32_t(skip_), .width = w, .height = w};
-        if (int(m) >= skip_) gpu_->write(base_, part, p.base.data() + at, uint64_t(w) * w), gpu_->write(surface_, part, p.surface.data() + at, uint64_t(w) * w);
-        at += uint64_t(w) * w;
-    }
-    for (size_t i = 0; i < shown_.size(); ++i) if (pack_.levels[i].page == p.page) shown_[i].page = p.page;
-    gpu_->write(levels_, 0, shown_.data(), shown_.size() * sizeof(Pack::Level));
 }
 
 void Models::shutdown() {

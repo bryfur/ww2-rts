@@ -148,7 +148,6 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
         printf("%02d:%02d %zu stands, %d companies, %d men; %d men within 7 km\n", tick / 60, tick % 60, g.stands.size(), companies, men, close);
     }
     if (tell && !g.loading && told != tick) for (const Stand& s : g.stands) {
-        told = tick;
         for (size_t i = 0; i < s.now->companies.size(); i += s.fought ? 1000 : 9) {
             const sim::Company& m = s.now->companies[i];
             double lon, lat;
@@ -158,6 +157,7 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
             printf("%02d:%02d %.4f:%.4f %s, %d men, %s%s\n", tick / 60, tick % 60, lon, lat, m.name.c_str(), m.men, m.gone() ? "gone" : m.moving ? "marching" : m.path.empty() ? "standing" : "halted", s.contact ? ", in contact" : "");
         }
     }
+    if (!g.loading) told = tick;
 }
 
 // ---- The thread ------------------------------------------------------------------------------------------------

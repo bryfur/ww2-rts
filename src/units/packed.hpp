@@ -38,4 +38,5 @@ uint16_t named(const std::string& name, const std::string& nation, int day);
 bool coveredBy(uint16_t look, float& x0, float& x1, float& y0, float& y1);
 // How long the thing is that a look stands for, metres; 0 if the file has none.
 float lengthOf(uint16_t look);
+bool placeOn(uint16_t look, uint32_t who, const char* name, Vec3& out);      // where its model has a place of that name, or false
 }  // namespace units

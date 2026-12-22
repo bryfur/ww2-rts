@@ -318,6 +318,6 @@ lit_sig	Signal units	Lithuania	signals	230	35	24	8	lit_rifle:172		ours	low
 lit_sup	Supply columns and trains	Lithuania	supply	900	560	60	6	lit_rifle:675		ours	low
 lit_med	Medical units	Lithuania	medical	400	84	24	2			ours	low
 lit_oth	Bakery, butchers, workshops, police, post	Lithuania	other	200	35	15	3	lit_rifle:150		ours	low
-sov36_rgt	Regiment staff, signals, scouts and supply, 1936	Soviet Union	staff	287	150	8	2	m9130:230	Штаб полка, рота связи, разведка, обоз	ruwiki; ours (what the regiment's 2,485 men leave over)	medium
-sov36_amm	Ammunition columns of the artillery regiment, 1936	Soviet Union	supply	700	650	20	2	m9130:560	Парки артиллерийского полка	ruwiki; ours (what the regiment's 2,491 men leave over)	low
+sov36_rgt	Regiment staff, signals, scouts and supply, 1936	Soviet Union	staff	308	150	8	2	m9130:245	Штаб полка, рота связи, разведка, обоз	ruwiki; ours (what the regiment's 2,485 men leave over)	medium
+sov36_amm	Ammunition columns of the artillery regiment, 1936	Soviet Union	supply	766	700	20	2	m9130:615	Парки артиллерийского полка	ruwiki; ours (what the regiment's 2,491 men leave over)	low
 sov36_bn_	Rifle battalion staff, signals and supply platoons, 1936	Soviet Union	staff	90	28	0	0	m9130:70	Штаб батальона, взводы связи и снабжения	ruwiki; ours	medium

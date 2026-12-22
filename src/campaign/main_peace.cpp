@@ -66,7 +66,7 @@ int main(int argc, char** argv) {
         const Country& own = x.books(x.player) ? *x.books(x.player) : x.home;
         const auto& e = own.economy;
         printf("%-18s %d of the player's on the map (%d in his economy, which has %d), %lld of %lld men; states", dateOf(x.hour / 24).c_str(), all, linked, x.home ? e.now().divisions : 0, static_cast<long long>(men), static_cast<long long>(full));
-        static const char* const name[] = {"mobilising", "ready", "withdrawing", "routed", "away", "on a train", "destroyed", "captured", "interned", "disbanded"};
+        static const char* const name[] = {"mobilising", "ready", "withdrawing", "routed", "away", "on a train", "on a ship", "destroyed", "captured", "interned", "disbanded"};
         for (auto& [s, n] : state) printf(" %s %d", name[s], n);
         printf("; at war %d countries; %s\n", wars, x.home ? e.peace() ? "peace" : "MOBILISED" : "");
         if (books) for (auto& n : x.nations) if (n.foes || x.books(uint8_t(&n - x.nations.data()))) {      // the armies in the field, and what they shoot with

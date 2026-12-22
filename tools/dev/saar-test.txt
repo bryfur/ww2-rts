@@ -1,0 +1,57 @@
+# start: --front
+# As France: on the morning of 4 September he sends three divisions against the enemy at Saarbrücken. The staff says what it thinks of it, and they attack all the same. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+click @choose:FR
+click @choose:begin
+expect begins as France, 1939
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+key 2
+key space
+until 6:30
+wait 0.5
+click @answer:1
+click @decide:yes
+key 4
+key space
+until 60:00
+key 4
+key space
+until 78:00
+key 4
+key space
+until 78:00
+wait 0.5
+key 2
+click @army:4th_Army
+click @army:4th_Army
+wait 3
+click @member:11th_Infantry_Division
+key c
+wait 3
+wheel 2
+wait 2
+key Escape
+click @division:42nd_Infantry_Division
+shot saar1
+clear
+key t
+mousemove 630 322
+wait 0.5
+shot saar2
+click 630 322
+expect division 42nd Infantry Division: attack
+key Escape
+wait 0.3
+click @division:42nd_Infantry_Division
+wait 0.5
+shot saar3
+key 4
+key space
+until 110:00
+wait 1
+shot saar4

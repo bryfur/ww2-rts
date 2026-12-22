@@ -163,7 +163,7 @@ void Campaign::fight() {
             }
             float shaken = 11.0f / std::pow(r, 0.7f) * tempo / (0.6f + float(u.experience) / 1300);
             u.cohesion = int16_t(std::max(0, u.cohesion - draw(std::min(shaken, 60.0f), i, 35)));
-            if (u.cohesion < 600) u.assault = -1;               // stalled
+            if (u.cohesion < kStalled) u.assault = -1;               // stalled
         }
         for (int j : defenders) {
             Unit& u = units[size_t(j)];

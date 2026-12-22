@@ -275,12 +275,12 @@ int main(int, char** argv) {
         const int32_t was = a.units[0].target;
         uint64_t before = a.hash();
         Reply r = a.consider(d, Mission::Withdraw, there);
-        check(r && r.arrives == 6 && r.march > 0 && !r.way.empty() && a.hash() == before, "asking what an order would do changes nothing; hours on the way", r.arrives);
+        check(r && r.arrives == 3 && r.march > 0 && !r.way.empty() && a.hash() == before, "asking what an order would do changes nothing; hours on the way", r.arrives);
         check(a.consider(d, Mission::Attack, 46 * 90 + 30).answer == Answer::Neutral, "neutral ground is refused", 1);
         check(a.consider(999, Mission::Hold, 0).answer == Answer::Gone, "so is a unit that does not exist", 1);
         a.order(d, Mission::Withdraw, there);
         bool kept = true;
-        for (int i = 0; i < 5; ++i) { a.step(); kept &= a.units[0].mission == had && a.units[0].target == was && a.progress(d).arrives > 0; }
+        for (int i = 0; i < 2; ++i) { a.step(); kept &= a.units[0].mission == had && a.units[0].target == was && a.progress(d).arrives > 0; }
         check(kept, "until it arrives the division goes on with the old order", a.progress(d).arrives);
         for (int i = 0; i < 2; ++i) a.step();
         check(a.units[0].mission == Mission::Withdraw && a.units[0].target == there, "then it obeys", 1);
@@ -514,6 +514,24 @@ int main(int, char** argv) {
         a.units[size_t(i)].men = a.units[size_t(i)].peace = 5000;
         a.begin();
         check(a.nations[2].start == a.units[size_t(i)].start, "an army in peace is reckoned by what it will be: men", a.nations[2].start);
+    }
+    {   // Attacked from two sides while its army is still being called up: nobody has been lost, so nobody runs for a neutral border.
+        Campaign a = land();
+        a.timeline.clear();
+        a.nations[4].name = "South";
+        for (int s = 0; s < 2; ++s) { Hq h; h.name = s ? "Second Army" : "First Army", h.nation = 1, h.level = 2, h.stance = Stance::Hold, h.cell = (20 + 10 * s) * 90 + 40; a.hqs.push_back(h); }
+        for (int k = 0; k < 10; ++k) {
+            Unit& u = a.units[size_t(add(a, 1, 40, 12 + 3 * k, 0))];
+            u.hq = int16_t(k / 5);
+            if (k % 5 > 1) u.peace = u.men = u.start * 3 / 10, u.home = true, u.ready = 24 * 30;
+        }
+        a.units[size_t(add(a, 2, 47, 20, 0))].mission = Mission::Hold;
+        a.units[size_t(add(a, 2, 47, 30, 0))].nation = 4;
+        a.begin();
+        for (int o : {2, 4}) { Turn t; t.hour = 0, t.nation = uint8_t(o), t.against = 1, t.what = Turn::Enter, t.text = "Attacks West", t.choice = 1; a.timeline.push_back(t); }
+        int fled = 0;
+        for (int i = 0; i < 24 * 6; ++i) { a.step(); for (auto& q : a.hqs) fled += q.plan == Hq::Flee; for (auto& u : a.units) fled += u.nation == 1 && u.mission == Mission::Refuge; }
+        check(a.enemies(1, 2) && a.enemies(1, 4) && !fled, "two enemies while the reserve is still coming: nobody flees over a neutral border", fled);
     }
     {   // Another order of battle: the file is refused, not read askew.
         Campaign a = war(), b = war();

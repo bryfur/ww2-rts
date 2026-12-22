@@ -1606,7 +1606,7 @@ def words(row, where, **allowed):
             errors.append(f"{where}: {k} is {row[k]!r}")
 
 
-BOX = {"1936-01-01": (25, 72, -30, 60), "1938-10-01": (33, 56, -9, 25), "": (47.5, 56.5, 13, 30), "1939-11-30": (59.5, 70.5, 22, 36), "1940-04-09": (54, 72, 4, 32), "1940-05-10": (43, 57.5, -6, 14), "1940": (43, 72, -5, 32)}   # south, north, west, east
+BOX = {"west": (42, 59, -6, 9), "1936-01-01": (25, 72, -30, 60), "1938-10-01": (33, 56, -9, 25), "": (47.5, 56.5, 13, 30), "1939-11-30": (59.5, 70.5, 22, 36), "1940-04-09": (54, 72, 4, 32), "1940-05-10": (43, 57.5, -6, 14), "1940": (43, 72, -5, 32)}   # south, north, west, east
 
 
 def inside(row, where, day="", lat="lat", lon="lon"):
@@ -1679,7 +1679,8 @@ def check_positions(units, keys, day=""):
         if r["unit"] not in where:
             errors.append(f"{w}: no such unit")
             continue
-        inside(r, w, day), inside(r, w, day, "target_lat", "target_lon")
+        box = day or ("west" if where[r["unit"]]["nation"] in ("France", "United Kingdom") else "")
+        inside(r, w, box), inside(r, w, box, "target_lat", "target_lon")
         number(r, "facing", w, 0, 359) if r["facing"] else None
         number(r, "width_km", w, 0, 170) if r["width_km"] else None
         for k in ("regiment", "battalion"):

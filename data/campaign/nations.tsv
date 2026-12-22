@@ -1,5 +1,6 @@
 # How nations fight. Everything here is invented and fitted by running the war; docs/campaign.md says how.
 # skill: per cent better than men and weapons say. plan_hours: from a decision at army headquarters to movement below.
+# The Soviet Union's -25 was fitted on the war of 1939, after the purge of 1937, and most likely holds that loss already: fitted, so it cannot be told apart. A war from 1936 begins better and comes down to it (data/oob/purge_effect.tsv).
 # boldness: attacks at this per cent of the strength it thinks it meets. replace: men a day a resting, supplied division gets back.
 # rear: army and corps troops, depots, airmen and others whom no division in data/oob has; they are captured, interned or scatter as the divisions do.
 # Poland: about 950,000 men mobilised (usual figure) less the 810,000 in data/oob.

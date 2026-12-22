@@ -44,7 +44,8 @@ states::View Campaign::view() const {
         for (auto& w : waves) most += w.nation == n;
         s.level = a.foes || (wave >= 0 && wave >= most) ? states::Level::General : wave >= 1 ? states::Level::Partial : wave == 0 ? states::Level::Cover : states::Level::Peace;
     }
-    if (home && k.power[home.nation] >= 0) v.side[k.power[home.nation]].purse = int16_t(home.economy.currency());       // the others tell nobody how theirs stands
+    if (home && k.power[home.nation] >= 0) v.side[k.power[home.nation]].purse = int16_t(home.economy.currency());
+    for (auto& q : lands) if (k.power[q.nation] >= 0) v.side[k.power[q.nation]].purse = int16_t(q.economy.currency());       // the others tell nobody how theirs stands
     // Limited wars: one asked for so much land and has it.
     for (size_t q = 0; q < k.data->table; ++q) if (const auto& Q = k.data->questions[q]; Q.limited && Q.claimant >= 0) {
         const uint8_t him = k.nation[size_t(Q.claimant)], from = Q.target >= 0 ? k.nation[size_t(Q.target)] : uint8_t(0);

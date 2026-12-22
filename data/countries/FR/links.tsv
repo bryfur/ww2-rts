@@ -1,0 +1,24 @@
+# How the economy of France lies on the map: which kind of division a type of data/oob is for the works, and the towns that decide who holds a region. Columns as in data/campaign/economy.tsv.
+what	key	value
+type	French infantry division	infantry
+type	French North African division	infantry
+type	French colonial division	infantry
+type	French alpine division	infantry
+type	French reserve division, A	seriesa
+type	French reserve division, B	seriesb
+type	French motorised infantry division	motor
+type	French cavalry division	cavalry
+type	French light mechanised division	dlm
+type	French armoured division	dcr
+type	French light cavalry division	dlc
+type	French light chasseur division	seriesa
+type	French light infantry division, June 1940	seriesb
+type	French fortress sector	fortress
+type	French fortress division	fortress
+region	north	Lille 3.06 50.63; Lens 2.83 50.43; Valenciennes 3.52 50.36
+region	lorraine	Longwy 5.76 49.52; Thionville 6.17 49.36; Nancy 6.18 48.69; Metz 6.18 49.12
+region	alsace	Mulhouse 7.34 47.75; Pechelbronn 7.85 48.93
+region	paris	Paris 2.35 48.86; Rouen 1.10 49.44; Le Havre 0.15 49.50
+region	centre	Le Creusot 4.43 46.80; St Etienne 4.39 45.44; Lyon 4.84 45.76; Bourges 2.40 47.08
+region	west	Caen -0.36 49.18; Le Mans 0.20 48.00; Nantes -1.55 47.22; St Nazaire -2.15 47.32
+region	south	Bordeaux -0.55 44.80; Toulouse 1.44 43.60; Marseille 5.42 43.32

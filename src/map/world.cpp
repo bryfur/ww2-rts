@@ -357,9 +357,9 @@ void World::setDay(int day) {
     if (day == day_) return;
     std::vector<int> before;
     for (auto& f : forts) before.push_back(int(built(f) * 12));
-    const uint8_t was = quarter_;
+    const uint8_t old = quarter_;
     day_ = day, quarter_ = quarter(day);
-    bool other = quarter_ != was;                               // bridges are made anew
+    bool other = quarter_ != old;                               // bridges are made anew
     for (auto& w : works) if (const bool was = w.built > 0; was != (w.from <= day)) for (auto& y : plainYards(w)) renew(w.x + y.x - 2100, w.y + y.y - 2100, w.x + y.x + 2100, w.y + y.y + 2100);        // begun
     for (auto& w : works) { const float was = w.built; w.built = w.from < -90000 ? 1.0f : day >= w.to ? 1.0f : day < w.from ? 0.0f : float(day - w.from + 1) / float(std::max(1, w.to - w.from)); other |= int(was * 8) != int(w.built * 8); }
     if (other) ++bridgeChanges_;
@@ -371,10 +371,10 @@ void World::setDay(int day) {
             renew(std::min(f.xy[k], f.xy[q]) - wide, std::min(f.xy[k + 1], f.xy[q + 1]) - wide, std::max(f.xy[k], f.xy[q]) + wide, std::max(f.xy[k + 1], f.xy[q + 1]) + wide);
         }
     }
-    if (quarter_ == quarter) return;
+    if (quarter_ == old) return;
     std::vector<Dated> roads;
     { std::lock_guard lock(netMutex_); roads = dated_; }        // a square read later is drawn by the new quarter
-    for (auto& r : roads) if (stands(r.opened) != (r.opened <= quarter)) renew(r.x0 - 100, r.y0 - 100, r.x1 + 100, r.y1 + 100);
+    for (auto& r : roads) if (stands(r.opened) != (!r.opened || r.opened <= old)) renew(r.x0 - 100, r.y0 - 100, r.x1 + 100, r.y1 + 100);
 }
 
 void World::renew(double x0, double y0, double x1, double y1) {

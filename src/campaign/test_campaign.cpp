@@ -302,8 +302,9 @@ int main(int, char** argv) {
     std::string why;
     if (!nation::load(nation::findData(argv[0]), files, why)) check(false, ("the war economy's files: " + why).c_str(), 0);
     else {
-        auto backed = [&](std::shared_ptr<const nation::Files> f) {
+        auto backed = [&](std::shared_ptr<const nation::Files> f, bool strong = false) {
             Campaign c = war();
+            for (int y = 14; strong && y < 38; y += 3) c.units[size_t(add(c, 2, 48, y, 350))].hq = 1;
             c.types[0].trucks = 1400, c.types[1].trucks = 600;
             c.home.files = std::move(f), c.home.nation = 1;
             const auto& d = *c.home.files->data;
@@ -333,7 +334,7 @@ int main(int, char** argv) {
             for (auto& v : bare->data->shells) v = 0;
             for (int k : {nation::Petrol, nation::Diesel}) bare->data->stock[k] = 0;
             for (auto& v : bare->data->floor) v /= 1000;
-            Campaign a = backed(shared), b = backed(bare);
+            Campaign a = backed(shared, true), b = backed(bare, true);       // against an enemy who stands
             for (auto& q : b.home.depot) q = {};
             run(a, 14), run(b, 14);
             int full = 0, empty = 0;

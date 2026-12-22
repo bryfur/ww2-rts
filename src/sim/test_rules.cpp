@@ -644,6 +644,41 @@ static void staffs() {
     int there = 0;
     for (const Company& c : b.companies) there += c.side == Side::Germany && !c.gone() && std::hypot(c.x / 10 - 8000, c.y / 10 - 6000) < 900;
     check(b.headquarters[0].decided >= 0 && there >= 3, "it plans an attack and takes the place");
+    // It takes what it has seen for as many as it saw.
+    {
+        int taken[2] = {};
+        for (int small = 0; small < 2; ++small) {
+            Battle v = field(384);
+            v.add("armoured car company", "eyes", 0, 7300, 6000, 500, 0), v.add("Polish rifle company", "post", 1, 8000, 6000, 500, 0);
+            if (small) v.companies[1].men = v.companies[1].start = 20;
+            for (Company& c : v.companies) { for (auto& a : c.ammo) a = 0; c.reserve = 0; }
+            Headquarters o;
+            o.name = "d", o.side = Side::Germany, o.battalions = {0}, o.goalX = 8000, o.goalY = 6000, o.automatic = false;
+            v.headquarters.push_back(o);
+            for (int k = 0; k < 12; ++k) v.step();
+            const Battle w = v.believed(Side::Germany);
+            for (const Company& c : w.companies) if (c.side == Side::Poland && !c.gone()) taken[small] += c.men;
+        }
+        printf("     a full company is taken for %d men, twenty men for %d\n", taken[0], taken[1]);
+        check(taken[0] > 120 && taken[1] > 0 && taken[1] < 60, "twenty men are not taken for a company");
+    }
+    // What a loss costs in heart depends on who suffers it.
+    {
+        double cost[2] = {};
+        for (int good = 0; good < 2; ++good) {
+            double fell = 0, lost = 0;
+            for (uint64_t s = 1; s <= 30; ++s) {
+                Battle v = field();
+                v.seed = s;
+                v.add("Polish rifle company", "p", 1, 4000, 4000, good ? 700 : 400, 0), v.add("German machine-gun company, on foot", "g", 0, 3500, 4000, 500, 500);
+                for (int k = 0; k < 6; ++k) { v.companies[0].seen = 1000, v.companies[0].suppression = 0; v.step(); }
+                lost += v.companies[0].start - v.companies[0].men, fell += 1000 - v.companies[0].cohesion;
+            }
+            cost[good] = fell / std::max(1.0, lost);
+        }
+        printf("     each man lost costs a company of recruits %.0f in heart, one of old soldiers %.0f\n", cost[0], cost[1]);
+        check(cost[1] * 1.4 < cost[0], "old soldiers bear more");
+    }
     // By rule of thumb it plans at once, and takes the same place.
     b = field(384);
     for (int k = 0; k < 4; ++k) b.add("light tank company", "t", 0, 1500, 5400 + 300 * k, 500, 0);

@@ -321,6 +321,7 @@ struct Company {
     int16_t works = 0;                                          // the calibre of which its works stand one hit, in millimetres; 0: a hole in the ground
     int8_t posts = 0;                                           // how many of them stand
     int16_t wire = 0, mines = 0;                                // before it, thousandths of what was laid
+    int8_t knownSize = 0;                                       // how many the enemy took it for when he saw it clearly: tenths of a full company; 0: he has not
     int16_t knownWorks = 0;                                     // what the enemy has seen of them
     struct Told { Order order = Order::Hold; int32_t x = 0, y = 0; int at = -1; std::vector<int32_t> path; } told;     // an order on its way: metres, tick
     int vehiclesRunning() const { return running[0] + running[1] + running[2]; }
@@ -600,7 +601,7 @@ private:
     void kindle(int32_t x, int32_t y);
     Torn& cell(int32_t x, int32_t y);
     // The staff at work: staff.cpp
-    struct Spot { float x, y, weight; int type, dug; bool hard; int works = 0; };          // an enemy as the staff's map has it, metres
+    struct Spot { float x, y, weight; int type, dug; bool hard; int works = 0; float size = 0.9f; };          // an enemy as the staff's map has it, metres
     void staff(int index);
     std::vector<Spot> picture(const Headquarters& h) const;
     void attackOptions(int index, const std::vector<int>& stay);        // stay: battalions that keep what they have

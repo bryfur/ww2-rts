@@ -452,7 +452,22 @@ int main(int argc, char** argv) {
     for (auto& s : spots) { double x, y; map::project(s.lon, s.lat, x, y); check(double(survey.around(x, y, 800).*s.share) >= s.least, s.what, double(survey.around(x, y, 800).*s.share)); }
 
     puts("-- who fires");
-    st.until(10 * 60 + 55);
+    // The minute between ten and half past eleven in which most companies fire close together: with every rule of battle the climax comes a little earlier or later.
+    int climax = 10 * 60 + 55;
+    {
+        sim::Battle look = st.now;
+        for (size_t most = 0; look.tick % 1440 < 11 * 60 + 30;) {
+            look.step();
+            if (look.tick % 1440 < 10 * 60) continue;
+            for (auto& c : look.companies) {
+                size_t n = 0;
+                for (auto& o : look.companies) n += c.fired && o.fired && std::hypot(o.x - c.x, o.y - c.y) < 7000;
+                if (n > most) most = n, climax = look.tick % 1440;
+            }
+        }
+    }
+    const std::string hour = std::to_string(climax / 60) + ":" + (climax % 60 < 10 ? "0" : "") + std::to_string(climax % 60);
+    st.until(climax);
     int companies = 0, silent = 0, wrong = 0;
     size_t shots = 0;
     const sim::Battle a = st.now;
@@ -467,7 +482,7 @@ int main(int argc, char** argv) {
     shots = plan.size();
     bool same = plan.size() == again.size(), inside = true;
     for (size_t i = 0; i < plan.size() && same; ++i) same = plan[i].at == again[i].at && plan[i].x == again[i].x, inside &= plan[i].at >= 0 && plan[i].at < 60 && plan[i].flight >= 0 && plan[i].flight < 60;
-    check(companies > 5 && !wrong, "companies firing at 10:55; only they shoot", companies);
+    check(companies > 5 && !wrong, ("companies firing at " + hour + "; only they shoot").c_str(), companies);
     check(silent * 5 <= companies, "of them without a single shot", silent);
     check(same && inside, "shots and bursts in the minute, the same when asked twice", double(shots));
 
@@ -475,7 +490,7 @@ int main(int argc, char** argv) {
     roundsTold(a);
     raidHoldsCourse(a, sim::Strike{});
 
-    puts("-- a minute of Mokra, 10:55");
+    printf("-- a minute of Mokra, %s\n", hour.c_str());
     // Where most of it happens in that minute: the rules of battle move it about.
     for (size_t i = 0, most = 0; i < b.companies.size(); ++i) {
         size_t n = 0;

@@ -13,7 +13,6 @@ constexpr int kThink = 25, kPrepare = 60;                      // minutes a staf
 constexpr int kRear = 30;                                       // minutes a rearguard stays when a line is given up. Ours
 constexpr int kHasty = 12, kWord = 15;                          // the head of a column needs so long to see what it has met, and to pass the word
 constexpr int kLead = 40;                                       // minutes the forward detachment has before the others set out. Ours
-constexpr int kDear = 5;                                        // a battalion of foot breaks its attack off after so many of a hundred. Ours
 constexpr int kWork = 1800;                                     // companies looked after on the staffs' maps in one minute
 
 Branch branchOf(const Battle& b, const Battalion& n) {          // of most of its companies
@@ -32,6 +31,13 @@ float worthOf(int type, float share, int cohesion) {
     for (int k = 0; k < kKinds; ++k) if (t.vehicles[k].vehicle >= 0) w += float(t.vehicles[k].count) * 0.10f;
     return w * share * float(cohesion) / 1000;
 }
+// After so many of a hundred a battalion of foot breaks its attack off. Ordinary troops at five; what they are worth doubles it or halves it for every
+// 125 points of experience: the sailors who went against the Westerplatte twice in one morning lost nearly a third. Ours.
+int dear(const Battle& b, const Battalion& n) {
+    int sum = 0, of = 0;
+    for (int i : n.companies) if (const Company& c = b.companies[size_t(i)]; !c.gone()) sum += c.experience, ++of;
+    return of ? std::clamp(int(5 * std::exp2((float(sum) / float(of) - 500) / 125) + 0.5f), 2, 30) : 5;
+}
 float share(const Company& c) {
     const CompanyType& t = types[c.type];
     const int all = t.vehicles[0].count + t.vehicles[1].count + t.vehicles[2].count;
@@ -42,6 +48,7 @@ float share(const Company& c) {
 // ---- What the staff's map shows ---------------------------------------------------------------------------------
 std::vector<Battle::Spot> Battle::picture(const Headquarters& h) const {
     std::vector<Spot> out;
+    std::vector<char> vague;                                    // for each: nobody has recognised him
     int plain = -1;                                             // an unidentified enemy is taken for his ordinary infantry
     for (const Guess& g : h.guesses) if (plain < 0 || !g.dropped) plain = plain < 0 ? g.type : plain;
     // Of which country he is one knows from those already recognised.
@@ -60,12 +67,19 @@ std::vector<Battle::Spot> Battle::picture(const Headquarters& h) const {
         const int type = c.knownAs >= 0 ? c.knownAs : plain;
         const Branch b = types[type].branch;
         const bool hard = b == Branch::Tank || b == Branch::ArmouredCar || b == Branch::Tankette || b == Branch::Train;
-        out.push_back({float(c.knownX) / 10, float(c.knownY) / 10, worthOf(type, 0.85f, 850), type, h.mission == Mission::Attack && !hard ? 500 : 0, hard, c.knownAs >= 0 ? c.knownWorks : 0});
+        // As many as were seen: a dozen men in a guardhouse are not a company, nor is what is left of one.
+        const float size = c.knownAs >= 0 && c.knownSize ? float(c.knownSize) / 10 : 0.9f;
+        out.push_back({float(c.knownX) / 10, float(c.knownY) / 10, worthOf(type, 0.95f * size, 850), type, h.mission == Mission::Attack && !hard ? 500 : 0, hard, c.knownAs >= 0 ? c.knownWorks : 0, size}), vague.push_back(c.knownAs < 0);
     }
     for (const Guess& g : h.guesses) if (!g.dropped) {
         const Branch b = types[g.type].branch;
         out.push_back({float(g.x), float(g.y), worthOf(g.type, 1, 1000), g.type, g.dug, b == Branch::Tank || b == Branch::ArmouredCar || b == Branch::Tankette});
     }
+    // Of whom nobody could say who he is there may be several reports: those from within 350 m of one another are taken for one company and not for one each.
+    vague.resize(out.size(), 0);                                // what intelligence told us to expect is no report
+    std::vector<int> alike(out.size(), 0);
+    for (size_t a = 0; a < out.size(); ++a) if (vague[a]) for (size_t b = 0; b < out.size(); ++b) alike[a] += vague[b] && std::hypot(out[a].x - out[b].x, out[a].y - out[b].y) < 350;
+    for (size_t a = 0; a < out.size(); ++a) if (alike[a] > 1) out[a].weight /= float(alike[a]), out[a].size /= float(alike[a]);
     // What has been reported is never all of it. Behind every four companies stands a battery, out of sight, and where he
     // attacks another company is coming up behind every three. Shares from our own division; the places are guesses.
     float ex = 0, ey = 0, guns = 0, others = 0;
@@ -111,7 +125,7 @@ Battle Battle::believed(Side side) const {
     for (const Spot& s : picture(any)) {
         const int i = b.add(types[s.type].name, {}, n, int32_t(s.x), int32_t(s.y), 550, s.dug);
         Company& c = b.companies[size_t(i)];
-        c.id = id++, c.men = int16_t(c.men * 9 / 10), c.updated = tick;
+        c.id = id++, c.men = int16_t(std::max(4.0f, float(c.men) * s.size)), c.updated = tick;
         if (s.works) shelter(c, s.works), c.knownWorks = c.works;
         c.knownX = c.x, c.knownY = c.y, c.knownTick = tick, c.knownAs = c.type;
     }
@@ -432,7 +446,7 @@ void Battle::attackOptions(int index, const std::vector<int>& stay) {
                 Task f = attack(x, m == TanksAlone ? T + 30 : T, t.front.size() == 1 ? 1300 : kFront + 200);
                 const float side = (float(k) - float(t.front.size() - 1) / 2) * float(kFront);
                 f.x += int32_t(-uy * side), f.y += int32_t(ux * side), f.fromX += int32_t(-uy * side), f.fromY += int32_t(ux * side);
-                f.limit = kDear;
+                f.limit = dear(*this, battalions[size_t(t.front[k])]);
                 o.tasks.push_back({t.front[k], f});
                 if (t.behind.size() >= 2) stay.push_back(t.front[k]);
             }
@@ -455,7 +469,7 @@ void Battle::attackOptions(int index, const std::vector<int>& stay) {
             const float back = spare ? 0.0f : 200.0f;
             t.fromX = t.x - int32_t(ux * back), t.fromY = t.y - int32_t(uy * back);
             t.mission = Mission::Attack, t.x = h.goalX, t.y = h.goalY;
-            t.start = T + (foot ? 80 : spare ? 95 : 100), t.end = std::min(h.end, t.start + 120), t.width = 1200, t.limit = foot ? kDear : 0;
+            t.start = T + (foot ? 80 : spare ? 95 : 100), t.end = std::min(h.end, t.start + 120), t.width = 1200, t.limit = foot ? dear(*this, battalions[size_t(o.tasks[k].first)]) : 0;
             if (t.start < h.end - 20) o.tasks.push_back({o.tasks[k].first, t});
         }
         o.quick = quick;

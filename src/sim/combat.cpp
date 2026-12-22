@@ -166,7 +166,14 @@ void Battle::look() {
         if (t.seen < 300 || !w.spotted[k]) continue;            // what the enemy remembers of it
         if (t.knownTick < 0) w.known.push_back(w.turn[k]);
         t.knownTick = tick;
-        if (t.seen >= 600) { t.knownWorks = t.works, t.knownX = t.x, t.knownY = t.y, t.knownAs = t.type; continue; }
+        if (t.seen >= 600) {
+            const CompanyType& ty = types[t.type];
+            int machines = 0;
+            for (auto& v : ty.vehicles) machines += v.vehicle >= 0 ? v.count : 0;
+            t.knownSize = int8_t(std::clamp(int(10.0f * (machines ? float(t.vehiclesRunning()) / float(machines) : float(t.men) / float(std::max(1, ty.men))) + 0.5f), 1, 10));
+            t.knownWorks = t.works, t.knownX = t.x, t.knownY = t.y, t.knownAs = t.type;
+            continue;
+        }
         const uint64_t h = mix(uint64_t(t.id) << 32 | uint64_t(since() / 30));     // suspected: within a few hundred metres
         t.knownX = t.x + int32_t(h % 5000) - 2500, t.knownY = t.y + int32_t((h >> 32) % 5000) - 2500;
     }
@@ -579,7 +586,9 @@ void Battle::strike(int i, const Harm& h) {
     const int all = machinesOf(ty);
     // A tenth lost stops an attack, a sixth breaks a company. The dozen in a post hold man by man: whoever falls was the only one at his loophole, not a sign that the company
     // melts away. They count as if they were a platoon of 60; ours.
-    float drop = 2200.0f / kBlood * float(lost) / float(std::max<int>(c.start, roofed(c) >= 0.5f ? 60 : 1));
+    // That is for ordinary troops. What each man lost costs the others in heart is half as much for every 250 points of experience more, and twice as much for
+    // as many less: recruits run from what a guard regiment bears. Ours; it was not there when the sailors at the Westerplatte broke off after twenty men.
+    float drop = 2200.0f / kBlood * float(lost) / float(std::max<int>(c.start, roofed(c) >= 0.5f ? 60 : 1)) * std::exp2(float(500 - c.experience) / 250);
     if (had) drop += 3000.0f * float(machines) / float(all);     // three burning tanks of twenty stop an attack, four or five end it
     drop *= 1.35f - 0.7f * float(c.experience) / 1000;
     if (without & Fear) drop = 0;
@@ -907,6 +916,7 @@ uint64_t Battle::hash(bool shelled) const {
         for (int k = 0; k < kKinds; ++k) in(c.running[k]), in(c.broken[k]), in(c.wrecked[k]);
         for (int g = 0; g < kGroups; ++g) in(c.arms[g]), in(c.ammo[g]);
         in(c.press), in(c.since.lost), in(c.since.machines), in(c.since.noise), in(c.since.flank), in(int(c.word)), in(c.wordUntil), in(c.wordAt), in(c.candles), in(c.call.at), in(int(c.call.word));
+        if (c.knownSize) in(c.knownSize);
         if (c.works || c.wire || c.mines || c.knownWorks) in(c.works), in(c.posts), in(c.wire), in(c.mines), in(c.knownWorks);
         sum += h;
     }

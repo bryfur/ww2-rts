@@ -43,7 +43,7 @@ private:
     void water(const Seen& q);
     void smoke(const Seen& q, Vec3 from, float radius, float dark, float thick, float life, uint32_t hash);
     void funnels(const Seen& q);
-    void fires(app::Game& g, const Seen& q);
+    void fires(const Seen& q);
     void salvo(app::View& v, app::Game& g, const Salvo& s, int number);
     void broadside(app::Game& g, const Salvo& s, int number, float age);
     void falls(app::View& v, app::Game& g, const Salvo& s, int number, float since);

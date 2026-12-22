@@ -173,26 +173,21 @@ void Hulls::funnels(const Seen& q) {
         smoke(q, q.k->funnels[i], radius * q.size, coal ? 0.20f : 0.42f, thick * (i % 2 ? 0.7f : 1.0f) * (1 - q.o->sunk), q.speed > 0.5f ? (coal ? 85.0f : 45.0f) : (coal ? 40.0f : 18.0f), hashOf(q.hash, uint32_t(i), 3));
 }
 
-// Where she burns, from the blows of the hour.
-void Hulls::fires(app::Game& g, const Seen& q) {
-    if (q.far > 30000) return;
-    int k = 0;
-    for (const Blow& b : g.war->sea.blows) {
-        if (b.ship != q.o->key || (b.what != Blow::Fire && b.what != Blow::Bombed) || b.second > second_ || k >= 3) continue;
-        const float old = float(second_ - b.second), burns = (b.what == Blow::Fire ? 2400 : 700) * (0.7f + 0.6f * chance(hashOf(q.hash, uint32_t(b.second), 8)));
-        if (old > burns) continue;
-        const uint32_t h = hashOf(q.hash, uint32_t(b.second), 9);
-        const float left = 1 - old / burns, much = ramp(0, 40, old) * (0.35f + 0.65f * left) * (1 - ramp(0.55f, 0.95f, q.o->sunk));
-        const Vec3 at{(chance(h) - 0.5f) * 0.55f * q.k->length, (chance(hashOf(h, 1)) - 0.5f) * q.k->half * 0.8f, q.k->side + 2 + 4 * chance(hashOf(h, 2))};
+// Where she burns: one to three seats of fire, always the same for a ship.
+void Hulls::fires(const Seen& q) {
+    if (q.far > 30000 || q.o->fire <= 0.01f) return;
+    for (uint32_t k = 0; k < 3; ++k) {
+        const uint32_t h = hashOf(q.hash, k, 9);
+        const float much = std::clamp(q.o->fire * 3 - float(k), 0.0f, 1.0f) * (1 - ramp(0.55f, 0.95f, q.o->sunk));
+        if (much < 0.02f) break;
+        const Vec3 at{((float(k) + 0.2f + 0.6f * chance(h)) / 3 - 0.5f) * 0.62f * q.k->length, (chance(hashOf(h, 1)) - 0.5f) * q.k->half * 0.8f, q.k->side + 2 + 4 * chance(hashOf(h, 2))};
         const float r = std::clamp(q.k->half * 0.28f, 0.8f, 3.2f);
-        smoke(q, at, r * q.size, 0.07f, 0.62f * much, 110, h);
+        smoke(q, at, r * q.size, 0.07f, 0.62f * (0.35f + 0.65f * much), 110, h);
         const Vec3 e = q.of(at);
-        if (m_.sees(e.x, e.y, e.z, 30)) {
-            if (q.far < 9000) fire_.flames(e, r * 1.15f * q.size * much, 4.0f, 11, h, m_.reel->now());
-            else fire_.add(units::Fire::Flash, e, 5 * q.size * much, 0, 0.7f, h);
-            if (fire_.dark() > 0.1f) fire_.add(units::Fire::Ground, {q.at.x, q.at.y, float(-m_.ez) + 0.4f}, 6 * q.k->half * q.size, rgba(1, 0.5f, 0.2f, 0.22f * fire_.dark() * much), 1, h);
-        }
-        ++k;
+        if (!m_.sees(e.x, e.y, e.z, 30)) continue;
+        if (q.far < 9000) fire_.flames(e, r * 1.15f * q.size * (0.4f + 0.6f * much), 4.0f, 3 + int(8 * much), h, m_.reel->now());
+        else fire_.add(units::Fire::Flash, e, 5 * q.size * much, 0, 0.7f, h);
+        if (fire_.dark() > 0.1f) fire_.add(units::Fire::Ground, {q.at.x, q.at.y, float(-m_.ez) + 0.4f}, 6 * q.k->half * q.size, rgba(1, 0.5f, 0.2f, 0.22f * fire_.dark() * much), 1, h);
     }
 }
 
@@ -407,7 +402,7 @@ void Hulls::update(app::View& v, app::Game& g) {
     }
     for (const Seen& q : seen_) if (m_.sees(q.at.x, q.at.y, q.at.z, 2800)) {
         if (!(q.o->sunk >= 1)) water(q);
-        funnels(q), fires(g, q);
+        funnels(q), fires(q);
     }
     if (v.camera.dist < fire_.reach && g.speed * 60 < 400) for (size_t i = 0; i < n.salvoes.size(); ++i) salvo(v, g, n.salvoes[i], int(i));
     if (!hulls_.empty()) {

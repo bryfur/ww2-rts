@@ -161,8 +161,7 @@ void Labels::follow(const campaign::Campaign* war) {
             for (char k : l) if (k == '\t') c.emplace_back(); else c.back() += k;
             int y, m, d;
             if (l[0] == '#' || c.size() < 6 || std::sscanf(c[3].c_str(), "%d-%d-%d", &y, &m, &d) != 3) continue;
-            static constexpr int before[] = {0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334};
-            Row r{c[0], c[1], c[2], (y - 1939) * 365 + (y > 1940 || (y == 1940 && m > 2)) + (y > 1944 || (y == 1944 && m > 2)) + before[(m + 11) % 12] + d - 244, 0, 0};
+            Row r{c[0], c[1], c[2], calendar::dayOf(y, m, d), 0, 0};
             map::project(std::strtod(c[4].c_str(), nullptr), std::strtod(c[5].c_str(), nullptr), r.x, r.y);
             out.push_back(r);
         }
@@ -193,7 +192,7 @@ void Labels::follow(const campaign::Campaign* war) {
         if (a.holder == a.home) {
             if (std::exchange(named[a.home], uint8_t(1))) continue;
             if (kept[a.home] * 100 < total[a.home] * 97) { put(home, "", a.all, 1e9f); continue; }
-            for (auto& k : world_->countries) if (k.id == a.home) lands.push_back({home, "", k.x, k.y, k.reach});          // as in 1939
+            for (auto& k : world_->countries) if (k.id == a.home) lands.push_back({home, "", k.x, k.y, k.reach});          // as at the start
             for (auto& l : lands_) if (l.name == home && l.under.empty() && l.x == lands.back().x && l.y == lands.back().y) lands.back() = l;
             continue;
         }

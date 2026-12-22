@@ -5,6 +5,7 @@
 #include "net.hpp"
 #include "source.hpp"
 #include <atomic>
+#include <condition_variable>
 #include <list>
 #include <map>
 #include <memory>
@@ -186,7 +187,7 @@ public:
 
 
     // Who holds the land in peace. An area belongs to a state because somebody set it so, never because a date has come; `ownersOn` only says how
-    // it was in history, for a start. Days are counted from 1 September 1939, so 1 January 1936 is -1339.
+    // it was in history, for a start. Days are those of src/calendar.hpp: 1 January 1936 is 0.
     std::vector<uint8_t> ownersOn(int day) const;                           // country by area, [0] unused; empty without europe.areas
     void setOwners(const std::vector<uint8_t>& byArea);                     // changes `owner`, and which borders are drawn in tiles loaded from now on. Not while others read `owner`
     bool holdsLand(uint8_t country) const;                                  // does it own any area now; without europe.areas every country does
@@ -259,6 +260,8 @@ private:
     struct Net { std::unique_ptr<Source> file; std::vector<uint8_t> index; const NetEntry* entries = nullptr; uint32_t count = 0; } net_;
     mutable std::mutex netMutex_;
     mutable std::list<uint64_t> netOrder_;
+    mutable std::vector<uint64_t> netComing_;           // being read
+    mutable std::condition_variable netCame_;
     mutable std::unordered_map<uint64_t, std::pair<std::shared_ptr<const Chunk>, std::list<uint64_t>::iterator>> netCache_;
     std::vector<Line> rails_;
     Bridge shape(const Chunk& c, const Crossing& o) const;

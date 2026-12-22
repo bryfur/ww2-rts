@@ -77,7 +77,7 @@ private:
     std::unique_ptr<Campaign> war_;
     std::shared_ptr<Ground> ground_;
     std::vector<uint8_t> drawn_;                                // owners already on the map's texture
-    std::vector<uint8_t> original_;                             // the map's own kilometre grid is World::owner, 1939
+    std::vector<uint8_t> original_;                             // the map's own kilometre grid is World::owner, as at the start
     std::vector<Line> lines_;
     std::vector<Corner> corners_;
     std::vector<Shown> shown_;
@@ -122,7 +122,7 @@ void Theatre::init(View& v, Game& g) {
     g.runner = [this, &g](int to) { return run(g, to); };
     g.settle = [this, &g] { still(g), lay(g); };
     drawn_ = ground_->home;
-    g.war = war_.get(), g.nation = player_;
+    g.war = war_.get(), g.nation = player_, g.begins = war_->midnight() * 60;
 }
 
 void Theatre::shutdown(Gpu& gpu) {
@@ -166,7 +166,7 @@ void Theatre::begin(Game& g) {
     if (!war_) return;
     still(g);
     war_->load(start_), fights_ = std::make_unique<battlefield::Fights>(*g.world, unfold_), fights_->threads = hands_;
-    afresh(g), eve_ = true;                                     // Mokra is laid on the table after this
+    g.eve(war_->start), afresh(g), eve_ = true;                 // Mokra is laid on the table after this
 }
 void Theatre::save(Game& g, savefile::File& f) {
     if (!war_) return;
@@ -188,6 +188,7 @@ bool Theatre::load(Game& g, const savefile::File& f) {
     fights_ = std::move(fights), fights_->threads = hands_;
     g.leave();                                                  // whatever was being fought belongs to the war that was on the table
     const auto& b = clock->bytes;
+    g.begins = war_->midnight() * 60;
     g.clock(b[0] | b[1] << 8 | b[2] << 16 | b[3] << 24);
     afresh(g), eve_ = f.find("eve") != nullptr;
     if (eve_) g.startMokra(*g.world);
@@ -208,7 +209,7 @@ bool Theatre::hours(Game& g, int hour) {
         if (fights_->busy()) { if (!fights_->ready() && !g.patient) return false; still(g); }
         if (c.hour >= hour) return true;
         c.step();
-        if (c.hour < 5) continue;                               // war is declared in the hour before
+        if (c.hour <= c.start) continue;                        // war is declared in the first hour
         if (eve_) {                                             // Mokra begins with the war, and is one of its battles from now on
             eve_ = false;
             if (auto b = g.laid()) {
@@ -336,7 +337,7 @@ void Theatre::list(Game& g) {
 
 // ---- Whose land -----------------------------------------------------------------------------------------------
 // The map keeps owners by the kilometre, the war by 8 km. Conquered squares are drawn with soft edges, and never spill
-// over a border of 1939 that has not been crossed.
+// over a border of the start that has not been crossed.
 void Theatre::owners(View& v) {
     const Ground& g = *ground_;
     const int side = int(v.world.ownerSide), k = kCell / 1000;

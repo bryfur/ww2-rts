@@ -67,8 +67,8 @@ A bridge named in `landmarks.tsv` has its real length, spans and parts of its ow
 
 **Owners.** Land is cut into 78 areas that always had one owner each; eleven of them changed hands between 1936 and 1939 (Austria, the Sudetenland,
 Teschen, southern Slovakia, Ruthenia, Bohemia and Moravia, Memel ...), others might have or did later (the Rhineland's zone, the Corridor, Wilno, Bessarabia ...: `data/map/cuts.tsv`). `ownersOn(day)` gives history's owners for a start, the day counted from
-1 September 1939; afterwards only `setOwners` changes them, called by whoever runs the peace or the war. Borders, names of countries and tints follow.
-`out/ww2 --owners -1339 --shot ...` shows January 1936. Places on such land have the name of their first owner back while he holds them (`names-1936.tsv`, made by `vectors.py --areas`).
+1 January 1936 (src/calendar.hpp); afterwards only `setOwners` changes them, called by whoever runs the peace or the war. Borders, names of countries and tints follow.
+`out/ww2 --owners 1936-01-01 --shot ...` shows January 1936. Places on such land have the name of their first owner back while he holds them (`names-1936.tsv`, made by `vectors.py --areas`).
 
 **Models.** Each `Thing` in a tile carries its kind, region, variant and state, enough to pick a model: `<Kind>_<stem>_<n>`, the stems from
 `regions.tsv`, best first. Bridges, works and airfields come as lists of parts (`src/map/parts.hpp`), each with a model name, a nominal size

@@ -1,7 +1,7 @@
 #include "world.hpp"
+#include "calendar.hpp"
 #include <algorithm>
 #include <array>
-#include <chrono>
 #include <cmath>
 #include <fstream>
 
@@ -213,7 +213,7 @@ void World::openAreas(const std::string& path, const std::string& table) {
         const auto c = columns(l);
         if (l.empty() || l[0] == '#' || c.size() < 3) continue;
         if (c[0] == "area") {
-            for (size_t i = 2; i < c.size(); ++i) { int y = 0, m = 0, d = 0; std::sscanf(c[i].c_str(), "%d-%d-%d", &y, &m, &d); areaDays.push_back(int((std::chrono::sys_days(std::chrono::year(y) / m / d) - std::chrono::sys_days(std::chrono::year(1939) / 9 / 1)).count())); }
+            for (size_t i = 2; i < c.size(); ++i) { int y = 0, m = 0, d = 0; std::sscanf(c[i].c_str(), "%d-%d-%d", &y, &m, &d); areaDays.push_back(calendar::dayOf(y, m, d)); }
             continue;
         }
         Area a{c[1], {}};
@@ -239,7 +239,7 @@ void World::openAreas(const std::string& path, const std::string& table) {
         for (size_t i = 0; i < area_.size(); i += 7) if (const uint8_t a = area_[i]; a && a != 255 && areas[a].owners[0] == c.id) sx += double(i % side), sy += double(i / side), ++n;
         if (n > 0) c.x = float(kX0 + (sx / n + 0.5) * 1000), c.y = float(kY0 + (sy / n + 0.5) * 1000), c.reach = float(std::sqrt(n * 7) * 300);
     }
-    setOwners(ownersOn(0));
+    setOwners(ownersOn(calendar::dayOf(1939, 9, 1)));                // the day europe.vec describes
     ownerChanges_ = 0;
 }
 
@@ -343,12 +343,18 @@ std::shared_ptr<const Chunk> World::chunk(int level, int64_t x, int64_t y) const
     if (!net_.count || x < 0 || y < 0 || x >= (1 << level) || y >= (1 << level)) return none;
     uint64_t k = key(level, uint32_t(x), uint32_t(y));
     {
-        std::lock_guard lock(netMutex_);
-        if (auto it = netCache_.find(k); it != netCache_.end()) {
-            netOrder_.splice(netOrder_.begin(), netOrder_, it->second.second);
-            return it->second.first;
+        std::unique_lock lock(netMutex_);
+        for (;;) {
+            if (auto it = netCache_.find(k); it != netCache_.end()) {
+                netOrder_.splice(netOrder_.begin(), netOrder_, it->second.second);
+                return it->second.first;
+            }
+            if (std::find(netComing_.begin(), netComing_.end(), k) == netComing_.end()) break;
+            netCame_.wait(lock);                        // another thread has it in hand: neighbouring tiles ask for the same square at once, and one may be of megabytes
         }
+        netComing_.push_back(k);
     }
+    struct Done { const World& w; uint64_t k; ~Done() { { std::lock_guard l(w.netMutex_); std::erase(w.netComing_, k); } w.netCame_.notify_all(); } } done{*this, k};
     auto* e = std::lower_bound(net_.entries, net_.entries + net_.count, k, [](const NetEntry& a, uint64_t v) { return a.key < v; });
     if (e == net_.entries + net_.count || e->key != k) return none;
     thread_local std::vector<uint8_t> room;

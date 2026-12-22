@@ -424,7 +424,7 @@ void Fights::build(const Campaign& c, Job& job) {
     std::vector<deploy::Extent> where;
     for (auto& [unit, aim] : job.aims) arrive.push_back(deploy::muster(chart_, c, layout_, unit, fresh ? c.hour * 60 : f.battle->tick, job.notes)), where.push_back(deploy::extent(arrive.back()));
     if (!stage(c, f, cells, where)) { job.notes.push_back("no ground for a battle " + f.name); if (fresh) return; }
-    if (fresh) f.battle->tick = c.hour * 60, f.battle->seed = c.seed ^ uint64_t(c.hour) * 1000003u ^ uint64_t(f.cell);
+    if (fresh) f.battle->tick = c.hour * 60, f.battle->begins = c.midnight() * 60, f.battle->seed = c.seed ^ uint64_t(c.since()) * 1000003u ^ uint64_t(f.cell);
     if (job.aims.empty()) return;
     for (size_t k = 0; k < job.aims.size(); ++k) for (auto& sh : deploy::put(chart_, *f.battle, f.scene, c, arrive[k], job.aims[k].first, job.aims[k].second)) f.tie.shares.push_back(std::move(sh));
     // A staff cannot go on weighing when the field has changed under its map: it looks again.
@@ -612,7 +612,7 @@ void Fights::serve(Campaign& c, Fight& f) {
         std::vector<int> marks;
         for (size_t i = 0; i < b.companies.size(); ++i) if (const auto& q = b.companies[i]; !q.gone() && int(q.side) != side && q.knownTick >= b.tick - 120) marks.push_back(int(i));
         for (int k = 0; k < std::min(4, have / 10) && !marks.empty(); ++k) {
-            const uint64_t r = (c.seed ^ uint64_t(c.hour) * 0x9e3779b97f4a7c15ull ^ uint64_t(f.id * 8 + side * 4 + k) * 0xbf58476d1ce4e5b9ull) * 0x94d049bb133111ebull;
+            const uint64_t r = (c.seed ^ uint64_t(c.since()) * 0x9e3779b97f4a7c15ull ^ uint64_t(f.id * 8 + side * 4 + k) * 0xbf58476d1ce4e5b9ull) * 0x94d049bb133111ebull;
             const auto& q = b.companies[size_t(marks[size_t((r >> 20) % marks.size())])];
             b.strikes.push_back({sim::Side(side), b.tick + 1 + int((r >> 52) % 58), q.knownX / 10, q.knownY / 10, 9});
         }

@@ -200,7 +200,6 @@ void World::openLandmarks(const std::string& path) {
 }
 
 void World::openAreas(const std::string& path, const std::string& table) {
-    asOf1939_ = owner;
     std::ifstream f(path, std::ios::binary), t(table);
     std::vector<uint8_t> b((std::istreambuf_iterator<char>(f)), {});
     if (b.size() < 20 || std::memcmp(b.data(), "WW2AREA1", 8) || !t) return;
@@ -299,7 +298,10 @@ uint8_t World::region(double x, double y) const {
     for (int ring = 0; ring < 7 && !whose && ownerSide; ++ring) for (int j = -ring; j <= ring && !whose; ++j) for (int i = -ring; i <= ring && !whose; ++i) {
         if (std::max(std::abs(i), std::abs(j)) != ring) continue;
         const double u = (x - kX0) / 1000 + i, v = (y - kY0) / 1000 + j;
-        if (u >= 0 && v >= 0 && u < ownerSide && v < ownerSide) if (uint8_t o = asOf1939_[size_t(v) * ownerSide + size_t(u)]; o != 255) whose = o;
+        if (u >= 0 && v >= 0 && u < ownerSide && v < ownerSide) {
+            const size_t at = size_t(v) * ownerSide + size_t(u);          // as of 1 September 1939, whoever has it now: houses do not change hands
+            if (const uint8_t o = area_.empty() || !area_[at] || area_[at] == 255 ? owner[at] : areas[area_[at]].owners.back(); o != 255) whose = o;
+        }
     }
     float mean = -1e9f;                                         // height of the country around, only if asked for
     for (size_t k = 0; k < regions.size(); ++k) {

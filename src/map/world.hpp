@@ -238,7 +238,7 @@ private:
     struct Earlier { uint32_t place; uint8_t area; std::string then, now; };
     std::vector<Earlier> earlier_;                                          // names of places on land that changed hands: its first owner's, and those of 1939
     void addLine(uint8_t kind, uint8_t rank, const std::vector<int32_t>& pts, uint8_t one, uint8_t other);
-    std::vector<uint8_t> area_, asOf1939_;                                  // by kilometre: area; the owner on 1 September 1939, for how people build
+    std::vector<uint8_t> area_;                                             // by kilometre; empty without europe.areas
     std::shared_ptr<const std::vector<uint8_t>> holders_;                   // owner by area, for the borders; under areaMutex_
     mutable std::mutex areaMutex_;
     std::atomic<uint32_t> ownerChanges_ = 0;

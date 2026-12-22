@@ -54,6 +54,8 @@ struct W {
 };
 enum Hint : uint8_t { Separated = 1, ByName = 2, Dual = 4, Fast = 8,         // signs of a road built after the war
                       Later = 16 };                                             // surely later: out from the start, but may mend a gap
+// Gives the memory back. (`v = {}` does not: it empties a vector and keeps its room.)
+template <class... V> void let(V&... v) { ((void)V().swap(v), ...); }
 std::string scratch = ".";
 // A great array that is filled, changed a little, and from then on only read. freeze() puts it into a nameless file, so that a build host short
 // of memory can let go of the parts nobody looks at. (Not before: every change in a mapped file is written to the disk again and again.)
@@ -72,12 +74,12 @@ public:
         const int fd = ::open(scratch.c_str(), O_TMPFILE | O_RDWR, 0600);
         const size_t bytes = n_ * sizeof(T);
         for (size_t at = 0; at < bytes;) { const auto k = fd < 0 ? -1 : ::write(fd, reinterpret_cast<const char*>(p_) + at, std::min<size_t>(bytes - at, 64u << 20)); if (k <= 0) { perror(scratch.c_str()); exit(1); } at += size_t(k); }
-        own_ = {};
+        let(own_);
         p_ = static_cast<T*>(mmap(nullptr, bytes, PROT_READ, MAP_SHARED, fd, 0));
         if (p_ == MAP_FAILED) { perror(scratch.c_str()); exit(1); }
         ::close(fd), frozen_ = true;
     }
-    void drop() { if (frozen_) munmap(p_, n_ * sizeof(T)); own_ = {}, p_ = nullptr, n_ = 0, frozen_ = false; }
+    void drop() { if (frozen_) munmap(p_, n_ * sizeof(T)); let(own_), p_ = nullptr, n_ = 0, frozen_ = false; }
 };
 Held<Pt> pos;
 Held<uint32_t> refs;
@@ -375,7 +377,7 @@ uint32_t vertices = 0;
 constexpr uint32_t kJoin = ~0u;                                 // Edge::way of a join
 
 void graph(uint8_t kind) {
-    edges.clear();
+    let(edges, adj, first, nodeOf);
     std::vector<uint8_t> count(pos.size(), 0);
     auto want = [&](const W& w) { return w.kind == kind && w.state == Kept; };
     for (auto& w : ways) if (want(w)) for (uint32_t i = 0; i < w.n; ++i) { uint8_t& c = count[refs[w.ref + i]]; c = uint8_t(std::min(2, c + (i == 0 || i + 1 == w.n ? 2 : 1))); }
@@ -1304,7 +1306,7 @@ void rivers(const char* drainedSquares) {
             if (low[v] == seen[v]) { uint32_t u; do u = stack.back(), stack.pop_back(), ring[u] = rings; while (u != v); ++rings; }
         }
     }
-    seen = {}, low = {}, next = {}, stack = {};
+    let(seen, low, next, stack, path);
     std::vector<double> flow(rings, 0);
     std::vector<uint32_t> out(rings, 0), order(edges.size());
     for (auto& e : edges) if (ring[e.a] != ring[e.b]) ++out[ring[e.a]]; else flow[ring[e.a]] += e.len / 1000;
@@ -1319,7 +1321,7 @@ void rivers(const char* drainedSquares) {
         const double f = flow[from] / out[from] + e.len / 1000;
         above[i] = float(f), flow[to] += f;
     }
-    ring = {};
+    let(ring);
     size_t n0 = lines.size();
     double wide = 0, km = 0;
     // Neighbours one after the other, so the land cover is read once and not a hundred times.
@@ -1328,7 +1330,7 @@ void rivers(const char* drainedSquares) {
     std::vector<uint64_t> where(edges.size());
     parallel(edges.size(), 65536, [&](size_t i, int) { where[i] = square(uint32_t(i)); });
     std::sort(order.begin(), order.end(), [&](uint32_t a, uint32_t b) { return where[a] != where[b] ? where[a] < where[b] : a < b; });
-    where = {};
+    let(where);
     const size_t batch = 1 << 20;
     for (size_t b = 0; b < edges.size(); b += batch) {
     std::vector<Line> got(std::min(batch, edges.size() - b));
@@ -1697,15 +1699,11 @@ int main(int argc, char** argv) {
             for (int k = 0; k <= n; ++k) (ways[w].flags & osm::Bridge ? railBridges : railTunnels).push_back({(a.x + (double(b.x) - a.x) * k / n) / 10, (a.y + (double(b.y) - a.y) * k / n) / 10});
         }
     for (auto* v : {&railBridges, &railTunnels}) std::sort(v->begin(), v->end(), [](auto& a, auto& b) { return a.x < b.x; });
-    for (auto* v : {&adj, &first}) *v = {};
-    vert = {};
-    edges = {}, joins = {}, roundabout = {};
+    let(adj, first, vert.bits, vert.before, edges, joins, roundabout);
     const std::string net = argv[5];
     railMend(net.substr(0, net.rfind('/') + 1) + "rail-gaps.lin");
     rivers(argv[9]);
-    edges = {}, ways = {}, refs.drop(), pos.drop();
-    for (auto* v : {&adj, &first, &nodeOf}) *v = {};
-    vert = {};
+    let(edges, ways, adj, first, nodeOf, vert.bits, vert.before), refs.drop(), pos.drop();
     railBeds();
     write(argv[5]);
 }

@@ -166,7 +166,6 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
     };
 
     // The ships. On 1 September 1939 the files say how each one was; on any other day it follows from their dates.
-    const bool known = day == calendar::dayOf(1939, 9, 1);
     auto hourOf = [&](const std::string& s, int otherwise) {     // "1938-05-21", or shorter
         int y = 0, m = 0, d = 0;
         const int n = std::sscanf(s.c_str(), "%d-%d-%d", &y, &m, &d);
@@ -179,24 +178,38 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
     std::map<std::string, Seat> flotilla;
     for (auto& r : flotillas.rows) flotilla[flotillas.text(r, "id")] = {flotillas.text(r, "name"), portOf(flotillas.text(r, "base"), flotillas.text(r, "lat"), flotillas.text(r, "lon"))};
     std::map<std::string, std::vector<int>> groups;             // nation, group, port: ships
+    // Another start may have a list of its own, of destroyers and larger ships and of submarines: it goes before the one of 1939, which then only gives those that
+    // are not launched yet, the smaller kinds, and a harbour where the older list knows none.
+    std::set<std::string> listed;
+    Table first39, boats39;
+    first39.read(f.oob + "/ships.tsv"), boats39.read(f.oob + "/submarines.tsv");
     std::set<std::string> nameless;
     int inland = 0;
     auto take = [&](const std::string& path, const char* table, bool must) {
         Table t;
         if (!t.read(path)) { if (must) error = "no " + path; return false; }
-        const bool boats = table == std::string("submarines");
+        const bool boats = table == std::string("submarines"), own = table == std::string("own"), known = own || day == calendar::dayOf(1939, 9, 1);
+        if (own) table = "ships";
         for (auto& r : t.rows) {
+            if (!own && listed.count(t.text(r, "id"))) continue;
             Ship s;
             const std::string who = t.text(r, "nation"), cls = t.text(r, "class"), kind = boats ? "submarine" : t.text(r, "kind"), state = t.text(r, "state");
             s.id = t.text(r, "id"), s.name = t.text(r, "name"), s.nation = nation(who);
             if (!s.nation) { if (nameless.insert(who).second) notes.push_back("no country " + who + " on the map for its ships"); continue; }
-            s.kind = kindOf(kind), s.type = int16_t(classOf(who, cls, s.name, kind)), s.look = int16_t(lookOf(table, who, cls, s.name, kind));
+            s.kind = kindOf(kind), s.type = int16_t(classOf(who, cls, s.name, kind)), s.look = int16_t(lookOf(own && s.kind == Kind::Submarine ? "submarines" : table, who, cls, s.name, kind));
             if (s.type < 0) { notes.push_back("no class for " + s.name); continue; }
             const Class& c = book->classes[size_t(s.type)];
             s.tons = std::max(20, int(t.number(r, "tons", c.men * 9)));
             const int joined = hourOf(t.text(r, "commissioned"), -1000000), lost = hourOf(t.text(r, "lost"), 1 << 30);
+            // The Soviet submarines are for the most part not in the list of 1936; every other ship of these kinds that is not in it was not there.
+            if (!own && !listed.empty() && joined <= now && (s.kind <= Kind::Destroyer || (s.kind == Kind::Submarine && who != "Soviet Union") || s.kind == Kind::CoastShip)) continue;
             std::string base = t.text(r, "base"), group = boats ? "" : t.text(r, "group");
+            if (own) listed.insert(s.id);
             int port = boats ? flotilla[t.text(r, "flotilla")].port : portOf(base, t.text(r, "lat"), t.text(r, "lon"));
+            if (own && base.empty()) {                          // where it lay in 1939, for want of something better
+                for (auto& o : first39.rows) if (first39.text(o, "id") == s.id) port = portOf(first39.text(o, "base"), first39.text(o, "lat"), first39.text(o, "lon"));
+                for (auto& o : boats39.rows) if (boats39.text(o, "id") == s.id) port = flotilla[boats39.text(o, "flotilla")].port;
+            }
             if (size_t cut = group.find(" , "); cut != std::string::npos) group.resize(cut);
             if (lost < now && !known) continue;
             // New ships work up for two months before they count [ours].
@@ -207,7 +220,7 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
             else if (state == "school") s.state = State::School;
             if (boats && s.state == State::Ready && flotilla[t.text(r, "flotilla")].group.find("Training") != std::string::npos && who != "Poland") s.state = State::School;       // schools stay schools
             if (t.text(r, "commissioned").empty() && s.state == State::Ready && (state == "building" || state == "planned" || state == "later")) continue;
-            if (port < 0 && !t.text(r, "lat").empty()) { ++inland; continue; }           // on rivers and lakes: not here
+            if (port < 0 && !own && !t.text(r, "lat").empty()) { ++inland; continue; }           // on rivers and lakes: not here
             if (port < 0) {                                     // the port of its kind and country, or any
                 int size = 0;
                 for (size_t i = 0; i < book->ports.size(); ++i) if (!book->ports[i].station && book->ports[i].nation == who && book->ports[i].size > size) size = book->ports[i].size, port = int(i);
@@ -225,6 +238,12 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
         }
         return true;
     };
+    {
+        const calendar::Date d = calendar::dateOf(day);
+        char own[64];
+        std::snprintf(own, sizeof own, "/ships_%04d-%02d-%02d.tsv", d.year, d.month, d.day);
+        if (Table t; t.read(f.oob + own) && t.column.count("id") && t.column.count("state")) take(f.oob + own, "own", false);
+    }
     if (!take(f.oob + "/ships.tsv", "ships", true) || !take(f.oob + "/submarines.tsv", "submarines", true)) return false;
     if (!take(f.oob + "/small_craft.tsv", "ships", false)) notes.push_back("no small craft: data/oob/small_craft.tsv is not there");
 

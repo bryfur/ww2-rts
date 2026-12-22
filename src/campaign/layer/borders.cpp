@@ -17,15 +17,13 @@ static void owners(const Borders::Held& war, const Ground& g, const map::World& 
     const int bx = int((g.x0 - map::kX0) / 1000), by = int((g.y0 - map::kY0) / 1000);
     int x0 = g.w, y0 = g.h, x1 = -1, y1 = -1;
     for (int c : g.landCells) if (war.owner[size_t(c)] != war.drawn[size_t(c)]) x0 = std::min(x0, g.x(c)), x1 = std::max(x1, g.x(c)), y0 = std::min(y0, g.y(c)), y1 = std::max(y1, g.y(c));
-    if (war.first || x1 < 0) {                              // the first time: Danzig, which the campaign counts as German
-        if (x1 < 0 && !war.first) return;
-        x0 = y0 = 1 << 20, x1 = y1 = -1;
+    if (war.first) {                                        // the first time also Danzig, which the campaign counts as German
         for (int y = 0; y < g.h * k; ++y) for (int x = 0; x < g.w * k; ++x) {
             uint8_t o = world.owner[size_t(y + by) * size_t(side) + size_t(x + bx)];
             if (o && o != 255 && o < war.nations.size() && war.nations[o].name == "Danzig") x0 = std::min(x0, x / k), x1 = std::max(x1, x / k), y0 = std::min(y0, y / k), y1 = std::max(y1, y / k);
         }
-        if (x1 < 0) return;
     }
+    if (x1 < 0) return;
     x0 = std::max(1, x0 - 1), y0 = std::max(1, y0 - 1), x1 = std::min(g.w - 2, x1 + 1), y1 = std::min(g.h - 2, y1 + 1);
     const int w = (x1 - x0 + 1) * k, h = (y1 - y0 + 1) * k;
     std::vector<uint8_t>& out = to.out;

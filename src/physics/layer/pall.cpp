@@ -29,7 +29,7 @@ public:
         pipeline_ = v.gpu.pipeline(p);
     }
     void shutdown(Gpu& gpu) override { if (pipeline_) gpu.destroy(pipeline_); }
-    void begin(app::Game&) override { hour_ = -1, columns_.clear(), homes_.clear(); }
+    void take(app::Game&, const app::Opening&) override { hour_ = -1, columns_.clear(), homes_.clear(); }
 
     void update(app::View& v, app::Game& g) override {
         list_.clear(), count_ = 0;

@@ -23,6 +23,7 @@ void Behind::stop() {
     { std::lock_guard lock(mutex_); quit_ = true; }
     wake_.notify_all();
     if (thread_.joinable()) thread_.join();
+    chart_ = nullptr, layout_ = nullptr;
 }
 void Behind::clear() {
     std::lock_guard lock(mutex_);

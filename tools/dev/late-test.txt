@@ -1,0 +1,45 @@
+# Papers whose matter is over do not lie on the desk any more, and an opened save has the list and the dates it was saved with. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:Before_the_war
+wait 1
+meet @read:away
+click @read:away
+meet @tonight:away
+click @tonight:away
+key 4
+key space
+# In this world (seed) the march into the Rhineland is asked for on 1 March and done on the 10th at six if nobody answers.
+until 1659:00 later
+key space
+wait 0.3
+click @papers
+wait 0.3
+meet @answer:1
+click @decide:later
+key space
+until 1665:00 later
+key space
+expect chancellery: over, Soldiers across the Rhine
+wait 0.3
+# The list of saved wars is read anew each time the menu opens.
+key Escape
+wait 0.3
+click @menu:Save
+expect saved war
+click @menu:Open
+wait 0.3
+meet @save:2
+click @button:Back
+key Escape
+key space
+until 1720:00 later
+key space
+key Escape
+wait 0.3
+click @menu:Save
+wait 0.3
+click @menu:Open
+wait 0.3
+clear
+click @save:1
+expect loaded, 103[0-9][0-9][0-9]

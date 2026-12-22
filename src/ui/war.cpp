@@ -405,7 +405,7 @@ bool Ui::warKey(int code, int k, app::View& v, app::Game& g) {
         else if (const int a = openAir(g); a >= 0) { if (!flights_.erase(a)) airHq_ = -1; }
         else if (!g.formations.empty()) g.formations.clear();
         else if (skies_ || waters_) skies_ = waters_ = false;
-        else menu_ = Menu;
+        else openMenu();
         return true;
     case SDLK_RETURN: return signSea(g) || signAir(g) || sign(g);
     case SDLK_O: plans_ = (plans_ + 1) % 3; return true;

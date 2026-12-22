@@ -17,7 +17,6 @@ public:
     void update(View& v, Game& g) override { gather(v, g), hulls_.update(v, g); }
     void draw(View& v, Game& g) override { hulls_.draw(v, g); }
     void under(View& v, Game& g) override { counters(v, g); }
-    void begin(Game& g) override { g.squadron = -1; }
     void shutdown(Gpu& gpu) override { hulls_.shutdown(gpu); }
 private:
     // The second of the hour that is laid out in the war's state.

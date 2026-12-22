@@ -599,6 +599,10 @@ int main(int, char** argv) {
         shut.route(oil, false);
         check(!shut.running(oil), "shut by an event"), shut.flow(oil, 50);
         check(shut.running(oil) && shut.sailed(oil) && D.routes[size_t(oil)].blockade && !D.routes[size_t(narvik)].blockade, "but the navies know better");
+        // What he settled for one autumn ends with it, though history has no line for it.
+        const auto once = [&](Economy& x) { if (x.today() == dayOf({1936, 10, 2})) x.policy.most = 3, x.hold("plan.most", dayOf({1937, 1, 1})); };
+        const Economy cut36 = run(p, dayOf({1936, 12, 20}), once), after = run(p, dayOf({1937, 1, 20}), once);
+        check(cut36.policy.most == 3 && after.policy.most == p.start.most, say("half an autumn's divisions, and the next year as planned: %.0f", after.policy.most));
         // The page of a year.
         const auto page = yearly(base, p, 1937), none37 = yearly(base, p, 1940);
         for (auto& r : page) if (r.name == "Raw steel") check(std::fabs(r.now - sum(base, "steel", 1937) / 1000) < .01 && std::fabs(r.before - sum(base, "steel", 1936) / 1000) < .01 && std::fabs(r.history - 19.356) < .01, say("steel of 1937 on the year's page: %.1f, in history %.1f", r.now, r.history));

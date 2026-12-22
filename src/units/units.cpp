@@ -25,11 +25,7 @@ public:
         // The open battle tells of every beat; the others are looked at when somebody looks.
         g.onBeat.push_back([this, &g](const sim::Battle& a, const sim::Battle& b) { if (!stages_.empty() && stages_[0]->open && stages_[0]->key == g.tableKey() && stages_[0]->ox == g.scene.x && stages_[0]->oy == g.scene.y) stages_[0]->field.show(a, b); });
     }
-    // Another war, or an earlier day of this one: nobody who fell in the last lies there.
-    void begin(Game&) override { stages_.clear(), relics_.clear(), looked_ = -1, another_ = true; }
-    bool load(Game& g, const savefile::File&) override { begin(g); return true; }
     void update(View& v, Game& g) override {
-        if (std::exchange(another_, false)) v.terrain.trodden.clear();
         gather(v, g);
         const units::Moment base = units::momentOf(v, g);
         // Figures while they can move believably, counters when the clock runs too fast for them; in between a third of a second.
@@ -115,6 +111,7 @@ private:
     void gather(View& v, Game& g) {
         std::vector<std::unique_ptr<units::Stage>> had = std::move(stages_);
         stages_.clear();
+        if (wars_ != g.wars) had.clear(), relics_.clear(), casts_.clear(), v.terrain.trodden.clear(), looked_ = -1, wars_ = g.wars;       // another war: nobody who lay there, and no track, belongs to this one
         bool anew = false;
         // Others on this ground than before, by number or by name: it begins anew.
         auto same = [](const units::Stage& s, const Stand& t) { return s.key == t.key && s.ox == t.scene.x && s.oy == t.scene.y && s.now->companies.size() == t.now->companies.size() && static_cast<const Ground&>(s).ids == t.ids; };
@@ -195,7 +192,7 @@ private:
     }
     units::Eyes eyes_;
     units::Relics relics_;
-    bool another_ = false;                                      // war than in the last picture
+    int wars_ = 0;                                              // Game::wars, when it was looked at last
     int looked_ = -1;
     size_t watched_ = 0;
     std::map<std::pair<int, int>, units::Cast> casts_;          // by outfit, or by type below 0; and by whose figures it wears, whose army it is, and the age of looks.tsv

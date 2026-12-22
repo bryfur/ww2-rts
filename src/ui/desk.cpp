@@ -13,7 +13,7 @@ namespace ui {
 using namespace campaign;
 
 // ---- The desk's own part of a save ---------------------------------------------------------------------------------
-void Ui::begin(app::Game& g) {
+void Ui::take(app::Game& g, const app::Opening& o) {
     // Battles are numbered from the beginning in every war: nothing written about the last one may lie under the same number.
     desks_.clear(), notes_.clear(), drafts_.clear(), known_.clear(), idle_.clear(), selection_.clear(), heard_ = 0;
     for (auto& s : groups_) s.clear();
@@ -21,19 +21,9 @@ void Ui::begin(app::Game& g) {
     wire_.clear(), wireSays_.clear(), callAt_ = {}, backDist_ = 0, onFrom_ = -1, g.pace.run = 0;
     g.selected.clear(), g.formations.clear(), step_ = -1, clashes_.clear(), seen_.clear(), weighedFor_ = -1;
     warBegin(g);
-    countries_ = false, page_ = 0, wroteAt_ = -1, open_.clear(), put_.clear(), westAt_ = -1, turns_.clear(), forcing_ = -1, g.papers.clear(), g.answers.clear(), attack_ = 0, decided_.clear(), day_ = false;
-}
-void Ui::save(app::Game&, savefile::File& f) {
-    std::ostringstream o;
-    o << "camera " << lookX_ << ' ' << lookY_ << ' ' << lookDist_ << "\nmorning " << morningAt_ << "\npoland " << reached_ << ' ' << fell_ << ' ' << endShown_ << "\ndecided";
-    for (int i : decided_) o << ' ' << i;
-    o << "\n";
-    const std::string s = o.str();
-    f.parts.push_back({"desk", {s.begin(), s.end()}});
-}
-bool Ui::load(app::Game& g, const savefile::File& f) {
-    begin(g);
-    if (const savefile::Part* p = f.find("desk")) {
+    countries_ = false, page_ = 0, wroteAt_ = -1, open_.clear(), put_.clear(), westAt_ = westFrom_ = -1, turns_.clear(), forcing_ = -1, g.papers.clear(), g.answers.clear(), attack_ = 0, decided_.clear(), day_ = false;
+    if (!o.file) return;
+    if (const savefile::Part* p = o.file->find("desk")) {
         std::istringstream in(std::string(p->bytes.begin(), p->bytes.end()));
         for (std::string line; std::getline(in, line);) {
             std::istringstream w(line);
@@ -43,13 +33,24 @@ bool Ui::load(app::Game& g, const savefile::File& f) {
             if (what == "camera" && w >> x >> y >> d) g.lookAt(x, y, std::clamp(d, 300.0, 6e6));
             if (what == "morning") w >> morningAt_;
             if (what == "poland") w >> reached_ >> fell_ >> endShown_;
+            if (what == "west") w >> westFrom_;
+            if (what == "put") if (std::string id; w >> id) w >> put_[id];
             if (what == "decided") for (int i; w >> i;) decided_.push_back(i);
         }
     }
     begun_ = true, menu_ = NoPage, saidSaved_.clear(), arrived_ = g.battles;
-    return true;
 }
-
+void Ui::save(app::Game& g, savefile::File& f) {
+    std::ostringstream o;
+    o << "camera " << lookX_ << ' ' << lookY_ << ' ' << lookDist_ << "\nmorning " << morningAt_ << "\npoland " << reached_ << ' ' << fell_ << ' ' << endShown_ << "\ndecided";
+    for (int i : decided_) o << ' ' << i;
+    o << "\n";
+    // When the paper on the west came, and what has been read and put away: papers that still lie there are written again, with their first date.
+    if (westFrom_ >= 0) o << "west " << westFrom_ << "\n";
+    for (auto& [id, n] : put_) if (std::none_of(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == id; })) o << "put " << id << ' ' << n << "\n";
+    const std::string s = o.str();
+    f.parts.push_back({"desk", {s.begin(), s.end()}});
+}
 std::string Ui::summary(const app::Game& g) const {
     const int m = int(g.minutes());
     std::string s = dateOf(m / 1440) + say(", %02d:%02d", m / 60 % 24, m % 60);
@@ -190,7 +191,7 @@ void Ui::menuSheet(Paint& p, app::Game& g) {
     auto open = [this, &g](const std::string& path) {
         std::string error;
         if (g.load(path, error)) sound::play(sound::Cue::Paper);
-        else saidSaved_ = "It cannot be opened: " + error, menu_ = Menu;      // also where the war that was running had to be put back
+        else saidSaved_ = "It cannot be opened: " + error, menu_ = Menu;
     };
     if (begun_) item("Carry on", "", [this] { menu_ = NoPage, saved_.clear(), savesTop_ = 0; }, kBlue);
     else item("Continue", saved_.empty() ? "" : saved_[0].line, saved_.empty() ? std::function<void()>{} : [open, path = saved_[0].path] { open(path); }, kBlue);
@@ -231,7 +232,7 @@ void Ui::startsPage(Paint& p, app::Game& g, Rect r) {
         p.type(mid, t.y0 + 158 * s - up, k.year, 18, alpha(kInk, a), Centre);
         p.type(mid, t.y1 + 30 * s, k.title, 14, k.ready ? hot ? kBlue : kInk : alpha(kFaint, 0.7f), Centre);
         if (!k.ready || i == 0) p.sign(mid, t.y1 + 47 * s, k.ready ? "a first attempt" : "not yet", 12.5f, alpha(kFaint, k.ready ? 1 : 0.8f), Centre);
-        hots_.push_back({{t.x0, t.y0, t.x1, t.y1 + 36 * s}, k.ready ? std::function<void()>([this, &g, i] { if (!parting(g)) return; begun_ = true, g.start = i ? "" : "1936-01-01", g.newWar(), g.pace.notch[1] = i ? 0 : 1, g.pace.notch[2] = 2, menu_ = NoPage, saved_.clear(), savesTop_ = 0, overPoland(g), g.front = true, sound::play(sound::Cue::Paper); }) : std::function<void()>{}, {}, k.name});
+        hots_.push_back({{t.x0, t.y0, t.x1, t.y1 + 36 * s}, k.ready ? std::function<void()>([this, &g, i] { if (!parting(g)) return; g.start = i ? "" : "1936-01-01"; if (std::string why; !g.newWar(&why)) { saidSaved_ = "It cannot be begun: " + why, menu_ = Menu; return; } begun_ = true, g.pace.notch[1] = i ? 0 : 1, g.pace.notch[2] = 2, menu_ = NoPage, saved_.clear(), savesTop_ = 0, overPoland(g), g.front = true, sound::play(sound::Cue::Paper); }) : std::function<void()>{}, {}, k.name});
     }
 }
 // Headings, paragraphs and lists are all it knows of the file's marks.
@@ -422,6 +423,7 @@ static std::vector<uint8_t> westward(const Campaign& c, uint8_t nation) {
 static bool planned(const Turn& t, uint8_t nation, uint8_t against) { return !t.done && !t.choice && t.nation == nation && t.what == Turn::Enter && t.against == against; }
 app::Paper Ui::westPaper(app::Game& g) {
     const Campaign& c = *g.war;
+    if (westFrom_ < 0) westFrom_ = c.hour;
     uint64_t whom = 0;
     const calendar::Date now_ = calendar::dateOf(c.hour / 24);
     int spring = calendar::dayOf(now_.year + (now_.month >= 5), 5, 10) * 24 + 5;        // when the ground is dry, if nobody has set a day
@@ -447,7 +449,7 @@ app::Paper Ui::westPaper(app::Game& g) {
     uint8_t france = 0;
     for (size_t i = 1; i < c.nations.size(); ++i) if (c.nations[i].name == "France") france = uint8_t(i);
     for (auto& k : c.sightings(g.nation)) foes += k.nation == france;
-    q.id = "west:1939", q.from = "Army High Command", q.title = "The army after Poland", q.hour = c.hour, q.due = c.hour + 14 * 24;
+    q.id = "west:1939", q.from = "Army High Command", q.title = "The army after Poland", q.hour = c.hour, q.due = westFrom_ + 14 * 24;
     q.text = say("The field army has %d divisions. %s of them %s lost more than a tenth of their men, and the columns are %d %% full of shells. We know of %d French divisions.",
                  all, weak ? std::to_string(weak).c_str() : "None", weak == 1 || !weak ? "has" : "have", int(shells / std::max(1, all) * 100 + 0.5), foes);
     q.text += "\nThe way into France leads through the Netherlands, Belgium and Luxembourg.";

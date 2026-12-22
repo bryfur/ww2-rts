@@ -25,7 +25,7 @@ namespace {
 using Clock = std::chrono::steady_clock;
 double seconds(Clock::duration d) { return std::chrono::duration<double>(d).count(); }
 
-constexpr double kField[2] = {18.9203, 50.9699};        // open fields south of Mokra, where --view shows models
+double kField[2] = {18.9203, 50.9699};            // open fields south of Mokra, where --view shows models; --field LON:LAT for another place, ships at sea
 struct Shot { std::string file; double lon, lat, dist, yaw = 0, tilt = 0; };
 struct Options {
     std::string data;
@@ -515,6 +515,7 @@ int main(int argc, char** argv) {
             if (sscanf(value(), "%lf:%lf:%lf:%lf:%lf", &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 3) { fprintf(stderr, "--look LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
             o.look = {s};
         }
+        else if (a == "--field") { if (sscanf(value(), "%lf:%lf", &kField[0], &kField[1]) != 2) { fprintf(stderr, "--field LON:LAT\n"); return 2; } }
         else if (a == "--view") { o.view = value(), o.battle = false; if (o.hour == -1) o.hour = -2; }
         else if (a == "--shot") {
             Shot s;

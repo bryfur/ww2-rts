@@ -695,7 +695,7 @@ void Director::ambience(const Moment& m, Mixer& mix) {
     ambient(2, kWindHigh, -45 - 5 * smooth(5, 6.5f, std::log10(dist)), high * (0.8f + 0.2f * gust));
     ambient(3, kGrasshoppers, -50, low * low * bugs * g.field * day * smooth(8, 11, hour) * std::max(0.3f, calm));
     ambient(4, kCrickets, -45, low * low * bugs * (1 - day) * std::min(1.0f, g.field + g.village + 0.4f * g.wood) * calm);
-    ambient(5, kSea, -36, std::sqrt(low) * std::min(1.0f, g.sea * 1.6f));
+    ambient(5, kSea, -43 + 7 * smooth(0, 0.25f, 1 - g.sea), std::sqrt(low) * std::min(1.0f, g.sea * 1.6f));      // surf where there is a shore, a swell where there is none
     ambient(6, kWater, -47, low * low * std::min(1.0f, 3 * g.water) * (sky_.ice > 3 ? 0.0f : 1.0f));
     if (!m.siege) ambient(10, kCity, -39, std::sqrt(low) * m.town * (0.12f + 0.88f * smooth(4.8f, 7, hour) * (1 - smooth(20, 23, hour))));
     if (rain > 0.05f) {

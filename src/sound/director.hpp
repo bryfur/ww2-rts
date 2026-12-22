@@ -13,7 +13,7 @@
 
 namespace sound {
 
-struct Land { float wood = 0, field = 1, village = 0, water = 0, sea = 0; };    // shares of the ground around the point looked at
+struct Land { float wood = 0, field = 1, village = 0, water = 0, sea = 0, town = 0; };    // shares of the ground around the point looked at; and 0 to 1, how great a town it is in
 
 struct Ground {                                                 // one ground with troops on it: a battle, or a division in none
     int key = -1;

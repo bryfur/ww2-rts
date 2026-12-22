@@ -98,7 +98,6 @@ public:
         }
         fronts(v, g), m.fronts = fronts_;
         for (const Game::Ember& e : g.embers) if (e.kind == Game::Ember::House) m.fires.push_back({e.id, e.x, e.y, e.size, e.strong});
-        town(v), m.town = town_;
         for (const sound::Front& f : fronts_) m.siege |= std::hypot(f.x - v.camera.x, f.y - v.camera.y) < 14000;
         ships(g, m), machines(g, m);
         for (const Transport& t : g.transports) if (t.line && t.line->size() > 1) {
@@ -112,8 +111,8 @@ public:
             m.trains.push_back({t.key, x0 + (x1 - x0) * f, y0 + (y1 - y0) * f, float(std::fabs(t.now - t.before))});
         }
         float k = 1 - std::exp(-v.dt / 0.8f);                   // land changes gently as the camera moves
-        for (float sound::Land::*f : {&sound::Land::wood, &sound::Land::field, &sound::Land::village, &sound::Land::water, &sound::Land::sea}) here_.*f += (land_.*f - here_.*f) * k;
-        m.land = here_;
+        for (float sound::Land::*f : {&sound::Land::wood, &sound::Land::field, &sound::Land::village, &sound::Land::water, &sound::Land::sea, &sound::Land::town}) here_.*f += (land_.*f - here_.*f) * k;
+        m.land = here_, m.town = here_.town;
         if (bank_.ready()) director_.update(m, mixer_);
         if (file_.empty()) return;
         const double took = std::chrono::duration<double>(std::chrono::steady_clock::now() - begun).count() * 1000;
@@ -142,14 +141,6 @@ private:
             if (std::hypot(x - v.camera.x, y - v.camera.y) < 130e3) fronts_.push_back({x, y, (u.assault >= 0 ? 0.6f : 0.0f) + std::min(0.6f, float(u.lost) / 150)});
         }
     }
-    // How much of a town there is around: from the people who lived there.
-    void town(View& v) {
-        if (std::hypot(v.camera.x - townX_, v.camera.y - townY_) < 400) return;
-        townX_ = v.camera.x, townY_ = v.camera.y;
-        double people = 0;
-        for (const map::Place& p : v.world.places) if (const double d = std::hypot(double(p.x) - townX_, double(p.y) - townY_) / 1000; d < 15) people += p.people / (1 + std::pow(d / (1.5 + std::sqrt(p.people / 1e5)), 4));
-        town_ = std::clamp((float(std::log10(people + 1)) - 4.4f) / 1.5f, 0.0f, 1.0f);
-    }
     // Ships and aircraft on the ground come from areas that may not be there yet: these compile either way.
     template <class G> static void ships(const G& g, sound::Moment& m) {
         if constexpr (requires { g.vessels; g.war->sea.salvoes; }) {
@@ -161,9 +152,9 @@ private:
                 const auto& s = n.salvoes[i];
                 const double at = hour + s.second;
                 if (at < now - 120 || at > now + 60) continue;
-                sound::Salvo o{sound::Salvo::What(int(s.what)), uint64_t(n.hour) << 20 | i, at, s.x.x, s.x.y, s.x.x, s.x.y, float(s.flight) / 10, s.calibre, s.shots, s.hits, true, s.at == -1 && s.what != 1};
+                sound::Salvo o{sound::Salvo::What(int(s.what)), uint64_t(n.hour) << 20 | i, at, double(s.x.x), double(s.x.y), double(s.x.x), double(s.x.y), float(s.flight) / 10, s.calibre, s.shots, s.hits, true, s.at == -1 && s.what != 1};
                 if (s.by >= 0) { const auto p = n.at(s.by, s.second); o.x = p.x, o.y = p.y, o.seen = std::any_of(m.ships.begin(), m.ships.end(), [&](const sound::Ship& q) { return q.id == s.by; }); }
-                else if (s.by <= -2 && size_t(-2 - s.by) < n.batteries.size()) o.x = n.batteries[size_t(-2 - s.by)].at.x, o.y = n.batteries[size_t(-2 - s.by)].at.y;
+                else if (s.by <= -2 && size_t(-2 - s.by) < n.batteries.size()) o.x = double(n.batteries[size_t(-2 - s.by)].at.x), o.y = double(n.batteries[size_t(-2 - s.by)].at.y);
                 m.salvos.push_back(o);
             }
         }
@@ -233,8 +224,7 @@ private:
     std::vector<int16_t> tape_;
     double due_ = 0, spent_ = 0, worst_ = 0;
     int pictures_ = 0, grounds_ = 0, fought_ = 0, singing_ = 0, loops_ = 0;
-    double frontX_ = 1e30, frontY_ = 0, townX_ = 1e30, townY_ = 0;
-    float town_ = 0;
+    double frontX_ = 1e30, frontY_ = 0;
 };
 }  // namespace
 std::unique_ptr<Layer> makeSound() { return std::make_unique<Sound>(); }

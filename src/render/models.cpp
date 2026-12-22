@@ -39,6 +39,7 @@ bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colou
     if (pack_.models.empty() && !load(file, error)) return false;
     auto no = [&](const char* why) { error = std::string(why) + ": the simple shapes stay", raw_.clear(), pack_.close(); return false; };
     if (!gpu.bc7) return no("this graphics card cannot read the textures of the models (BC7)");
+    if (pack_.size(Pack::Vertices) > gpu.mostBytes) return no("this graphics card cannot take that many vertices in one buffer");
     if (pack_.pages > gpu.mostLayers) return no("this graphics card cannot take that many pages of textures");
     skip = std::clamp(skip, 0, int(pack_.mips) - 1);
     gpu_ = &gpu;

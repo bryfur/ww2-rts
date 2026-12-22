@@ -263,7 +263,7 @@ void Gpu::init(SDL_Window* window, uint32_t width, uint32_t height, bool validat
         }
     }
     if (!i.physical) { fprintf(stderr, "no Vulkan 1.3 device\n"); std::exit(1); }
-    name = props.deviceName, small = props.deviceType != VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU, mostLayers = props.limits.maxImageArrayLayers;
+    name = props.deviceName, small = props.deviceType != VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU, mostLayers = props.limits.maxImageArrayLayers, mostBytes = props.limits.maxStorageBufferRange;
     i.tick = props.limits.timestampPeriod;
 
     float prio = 1;

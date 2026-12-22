@@ -256,6 +256,11 @@ made.aluminium	1941-01	1941-12	26.3	kt	WW2W	low
 made.aluminium	1942-01	1942-12	35.0	kt	WW2W	low	
 made.aluminium	1943-01	1943-12	36.0	kt	WW2W	low	
 made.aluminium	1944-01	1944-12	39.167	kt	WW2W	low	
+made.ore	1940-01	1940-12	614.4	kt	LONG_STEEL	high	Iron content: dug in the Reich, and in occupied countries for it
+made.ore	1941-01	1941-12	1114.9	kt	LONG_STEEL	high	
+made.ore	1942-01	1942-12	1095.2	kt	LONG_STEEL	high	
+made.ore	1943-01	1943-12	1201.5	kt	LONG_STEEL	high	
+made.ore	1944-01	1944-12	689.1	kt	LONG_STEEL	high	
 stock.ore	1939-12	1939-12	3000	kt	LONG_STEEL	high	
 stock.ore	1940-12	1940-12	3100	kt	LONG_STEEL	high	
 stock.ore	1941-12	1941-12	4800	kt	LONG_STEEL	high	
@@ -295,7 +300,10 @@ service.navy	1942-06	1942-06	0.58	million	WP_WEHR	medium
 service.army	1943-06	1943-06	6.55	million	WP_WEHR	medium	
 service.air	1943-06	1943-06	1.7	million	WP_WEHR	medium	
 service.navy	1943-06	1943-06	0.78	million	WP_WEHR	medium	
-service.army	1944-07	1944-07	7.4	million	SJB60	high	Peak strengths of July 1944: field army 4.4, replacement army 2.5 and Waffen-SS 0.5 counted together. Another series than the years before
+service.army	1944-06	1944-06	6.51	million	WP_WEHR	medium	
+service.air	1944-06	1944-06	1.5	million	WP_WEHR	medium	
+service.navy	1944-06	1944-06	0.81	million	WP_WEHR	medium	
+service.army	1944-07	1944-07	7.4	million	SJB60	high	Peak strengths of July 1944: field army 4.4, replacement army 2.5 and Waffen-SS 0.5 counted together. Another series than the years before, which leave the Waffen-SS out: 0.6 million in 1944
 service.air	1944-07	1944-07	2.0	million	SJB60	high	
 service.navy	1944-07	1944-07	0.82	million	SJB60	high	
 # Civilian consumption a head, 1938 = 1000

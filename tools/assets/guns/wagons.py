@@ -343,7 +343,7 @@ def browning(e):
     e.beam((.60, 0, .09), (.60, 0, .14), .008, .02, 'steel'); e.beam((-.18, 0, .14), (-.18, 0, .20), .03, .01, 'steel')
 
 
-ALL = dict(hf1=(hf1, lambda: hf1('Wagon.1', 'boxes'), lambda: hf1('Wagon.2', 'hay')), hf7=(hf7,), polish=(polish, lambda: polish('WagonPolish.1', 'boxes'), lambda: polish('WagonPolish.2', 'hay')),
-           peasant=(peasant, lambda: peasant('PeasantCart.1', 'hay'), lambda: peasant('PeasantCart.2', 'goods')), biedka=(biedka,), taczanka=(taczanka,))
+ALL = dict(hf1=hf1, hf1_1=lambda: hf1('Wagon.1', 'boxes'), hf1_2=lambda: hf1('Wagon.2', 'hay'), hf7=hf7, polish=polish, polish_1=lambda: polish('WagonPolish.1', 'boxes'), polish_2=lambda: polish('WagonPolish.2', 'hay'),
+           peasant=peasant, peasant_1=lambda: peasant('PeasantCart.1', 'hay'), peasant_2=lambda: peasant('PeasantCart.2', 'goods'), biedka=biedka, taczanka=taczanka)
 if __name__ == '__main__':
-    for f in [a for a in sys.argv if a in ALL] or ALL: check.run(*ALL[f], size=2048 if len(ALL[f]) > 1 else 1024, far=1024 if len(ALL[f]) > 1 else None)       # three carts on one texture want a larger one
+    for f in [a for a in sys.argv if a in ALL] or ALL: check.run(ALL[f])

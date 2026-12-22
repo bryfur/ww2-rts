@@ -1,4 +1,5 @@
 #include "cast.hpp"
+#include "looks.hpp"
 #include <cstring>
 #include <map>
 #include <string>
@@ -100,6 +101,8 @@ Cast make(const Kit& t, uint32_t seed) {
     c.service = !t.train.empty() && t.vehicles.empty() && std::all_of(t.weapons.begin(), t.weapons.end(), [](auto& w) { return has(w.name, "rifle"); });
     Maker k{c, seed};
     c.nation = t.nation;
+    const std::string country = !t.country.empty() ? t.country : t.nation == German ? "Germany" : t.nation == Polish ? "Poland" : "Soviet Union";
+    auto look = [&](const std::string& name) { return lookOf(name, country); };
     const bool german = t.nation == German, armour = !t.vehicles.empty();
     const bool rides = !armour && (t.branch == Branch::Cavalry || has(t.name, "cavalry") || has(t.name, "uhlan") || has(t.name, "sabre") || has(t.name, "horse artillery") || has(t.name, "mounted"));
     const Model rifle = german ? GermanRifle : t.nation == Polish ? (rides ? UhlanRifle : PolishRifle) : rides ? SovietRiderRifle : SovietRifle, lmgun = Model(rifle + 1), bare = Model(rifle + 2);
@@ -123,7 +126,7 @@ Cast make(const Kit& t, uint32_t seed) {
     }
     if (armour) {
         c.travel = Travel::Own;
-        struct One { Model m; int kind, index; };
+        struct One { Model m; int kind, index; uint16_t look; };
         std::vector<One> v, rear;
         std::vector<int> left;
         int total = 0;
@@ -133,7 +136,7 @@ Cast make(const Kit& t, uint32_t seed) {
             for (size_t i = 0; i < t.vehicles.size(); ++i) if (left[i] > 0) {
                 bool own;
                 const Model m = vehicleModel(t.vehicles[i].name, t.nation, own);
-                ((m == Pz4 || m == PzCommand) ? rear : v).push_back({m, t.vehicles[i].group, t.vehicles[i].count - left[i]--}), more = true;
+                ((m == Pz4 || m == PzCommand) ? rear : v).push_back({m, t.vehicles[i].group, t.vehicles[i].count - left[i]--, look(t.vehicles[i].name)}), more = true;
             }
         }
         v.insert(v.end(), rear.begin(), rear.end());
@@ -142,7 +145,7 @@ Cast make(const Kit& t, uint32_t seed) {
             const int r = i / row, q = i % row, n = std::min(row, total - r * row);
             const float u = (float(q) - float(n - 1) / 2 + (r % 2 ? 0.3f : 0)) * 33;
             Item it{Item::Fighting, v[size_t(i)].m, v[size_t(i)].m};
-            it.group = int8_t(v[size_t(i)].kind), it.index = int16_t(v[size_t(i)].index);
+            it.group = int8_t(v[size_t(i)].kind), it.index = int16_t(v[size_t(i)].index), it.look = v[size_t(i)].look;
             it.at[Line] = {40 - float(r) * 48 - std::fabs(u) * 0.16f + k.r(7), u + k.r(6)};
             it.at[Rest] = {14 - float(r) * 15 + k.r(1.2f), (float(q) - float(n - 1) / 2) * 11 + k.r(0.8f)};
             it.at[Column] = {float(total) * 8.5f - float(i) * 17, k.r(0.6f)};
@@ -162,12 +165,15 @@ Cast make(const Kit& t, uint32_t seed) {
     for (auto& w : t.weapons) { Heavy h; bool own; if (weaponModel(w.name, t.nation, h, own) && h.reach > 0) towing += w.count; }
     if (trucks || cycles) {
         int given = 0;
-        for (auto& v : t.train) if (!has(v.name, "motorcycle") && !has(v.name, "kitchen") && !has(v.name, "wagon")) given += v.count;
+        std::vector<const std::string*> called;                 // each by its name in the lists
+        for (auto& v : t.train) if (!has(v.name, "motorcycle") && !has(v.name, "kitchen") && !has(v.name, "wagon")) given += v.count, called.insert(called.end(), size_t(std::max(0, v.count)), &v.name);
+        // Three men ride on each motorcycle here, so only one with a sidecar will do.
+        const uint16_t cycle = look("motorcycle"), sidecar = lookName(cycle).find(' ') == std::string::npos ? cycle : uint16_t(0);
         const int n = trucks && given ? given : trucks ? std::max(2, (men + 12) / 14) : (men + 2) / 3, row = trucks ? 7 : 15;
         for (int i = 0; i < n; ++i) {
             const Model lorry = german ? (guns && i < towing ? HalfTrack : GermanTruck) : t.nation == Polish ? PolishTruck : SovietTruck;
             Item it{Item::Transport, trucks ? lorry : Motorcycle, trucks ? lorry : Motorcycle};
-            it.index = int16_t(i);
+            it.index = int16_t(i), it.look = !trucks ? sidecar : look(guns && i < towing ? "gun tractor" : size_t(i) < called.size() ? *called[size_t(i)] : "lorry");
             const float gap = trucks ? 14.0f : 4.5f;
             it.at[Line] = {(guns ? -170.0f : -215.0f) - float(i / row) * gap * 1.1f + k.r(2), (float(i % row) - float(row - 1) / 2) * gap + k.r(1.5f)};
             it.at[Rest] = {-32 - float(i / row) * gap * (trucks ? 0.8f : 1), (float(i % row) - float(row - 1) / 2) * (trucks ? 7.0f : 3.4f) + k.r(0.4f)};
@@ -194,7 +200,7 @@ Cast make(const Kit& t, uint32_t seed) {
         for (int i = 0; i < w.count && men > 0; ++i, ++placed) {
             const float u = heavies > 1 ? (float(placed) / float(heavies - 1) - 0.5f) * spanGuns : 0;
             Item it{Item::Weapon, m, tow};
-            it.group = int8_t(g), it.index = int16_t(i), it.direct = h.direct;
+            it.group = int8_t(g), it.index = int16_t(i), it.direct = h.direct, it.look = look(w.name);
             it.at[Line] = {(m == Mortar ? -85.0f : t.branch == Branch::Artillery ? 8.0f : placed % 2 ? -22.0f : 6.0f) + k.r(5), u + k.r(4)};
             if (m == Mortar) it.at[Line].y *= 0.4f;
             it.at[Rest] = guns ? it.at[Line] : Spot{16 + k.r(1), (float(placed) - float(heavies - 1) / 2) * 4.5f};

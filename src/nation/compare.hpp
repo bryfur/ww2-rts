@@ -10,6 +10,8 @@ std::string monthName(int month);                               // "1940-05"
 bool value(const Economy& e, const Month& m, const std::string& series, double& v);
 bool atEnd(const std::string& series);                          // a stock or a strength: the last month counts, not the mean
 
+bool follows(const std::string& series);                       // comes out of the rules, and was not put in or fitted
+
 struct Row { std::string series; int from, to; double history, run; const Series* source; };
 struct Comparison { std::vector<Row> rows; std::string text; };
 Comparison compare(const Economy& e, const Files& f);

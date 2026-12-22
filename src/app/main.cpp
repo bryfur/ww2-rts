@@ -7,8 +7,13 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <future>
 #include <stb_image_write.h>
 #include <thread>
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+void ww2Device(void (*then)());
+#endif
 #include "full_vert.h"
 #include "post_frag.h"
 
@@ -23,9 +28,12 @@ struct Options {
     int width = 1920, height = 1080, samples = 4;
     bool validate = false, trace = false, staff = false, front = false, bench = false, hud = true, bare = false, still = false, windowed = false, battle = true;
     double hour = -1;                                   // light and weather of this hour since midnight before 1 September 1939, for pictures; -2: a fair afternoon
+    bool companies = std::getenv("WW2_COMPANIES") != nullptr;      // the whole war as battles of companies
     double advance = 0;                                 // minutes to run the battle before a screenshot
     double seconds = 0;                                 // close the window by itself after this long
-    std::vector<Shot> shots;
+    std::vector<Shot> shots, look;                      // look: where to begin, one at most
+    int after = 90;                                     // with --still: frames drawn after everything has come in
+    double tell = 0;                                    // print how long frames take, every so many seconds
     std::string view;                                   // show these models instead of the war; see src/app/viewer.cpp
     std::string play, targets;                          // a script to play without a window; a file to keep the names of places on the screen in
 };
@@ -45,7 +53,10 @@ private:
     int shots();
     int bench();
     int play();
+    bool step();
+    void finish();
     void save(const std::string& file);
+    bool settled() const { return terrain_.settled() && models_.settled(); }       // everything in the picture has come in
 
     Options opt_;
     SDL_Window* window_ = nullptr;
@@ -67,10 +78,15 @@ private:
     Image colour_, depth_, hdr_;
     Textures postSet_;
     Pipeline post_;
-    double time_ = 0, goal_ = 5.2e6, cpuMs_ = 0, frameMs_ = 16;
+    double time_ = 0, goal_ = 5.2e6, cpuMs_ = 0, frameMs_ = 16, wholeMs_ = 0;
     double turnHeld_ = 0;                                       // seconds E has been down
     double anchorX_ = 0, anchorY_ = 0;                  // where the pointer was when the zoom began, -1..1
     bool details_ = false;
+    Clock::time_point last_{};
+    double told_ = 0;                                   // when `targets` was written
+    void tell();
+    std::vector<double> spent_[3];                      // of the frames since the last report: from one to the next, processor, graphics card; ms
+    double toldAt_ = 0;
 };
 
 void App::targets() {
@@ -215,7 +231,9 @@ void App::event(const SDL_Event& e, bool& quit) {
         if (e.key.key == SDLK_ESCAPE && !game_.now()) quit = true;    // in a battle the interface asks first
         if (e.key.key == SDLK_SPACE) game_.paused = !game_.paused;
         if (e.key.key == SDLK_F1) details_ = !details_;
+#ifndef __EMSCRIPTEN__                                  // there the page does it: a browser asks for the player's own hand
         if (e.key.key == SDLK_F11 && window_) SDL_SetWindowFullscreen(window_, !(SDL_GetWindowFlags(window_) & SDL_WINDOW_FULLSCREEN));
+#endif
         if (e.key.key == SDLK_P) terrain_.tint = terrain_.tint > 0 ? 0.0f : 1.0f;      // politics on or off
         if (e.key.key == SDLK_HOME) goal_ = 5.2e6, cam_.yaw = cam_.tilt = 0, anchorX_ = anchorY_ = 0, game_.look.wanted = false;
     }
@@ -240,13 +258,13 @@ int App::play() {                                       // sixty frames to the s
     p.run = [&](double s) { for (int i = 0; i < std::max(1, int(s * 60 + 0.5)); ++i) frame(true); };
     p.send = [&](const SDL_Event& e) { event(e, quit); };
     p.shot = [&](const std::string& n) {
-        for (int i = 0; i < 3000 && (i < 4 || !terrain_.settled() || game_.loading); ++i) frame(false);      // the land may take a while to come in
+        for (int i = 0; i < 3000 && (i < 4 || !settled() || game_.loading); ++i) frame(false);      // the land may take a while to come in
         save("shots/" + n + ".png");
     };
     p.look = [&](double x, double y, double dist, double yaw, double tilt) {
         cam_.x = x, cam_.y = y, cam_.dist = goal_ = dist, cam_.yaw = yaw * 0.0174533, cam_.tilt = tilt * 0.0174533, anchorX_ = anchorY_ = 0, game_.look.wanted = false;
         game_.pace.snap(dist), game_.speed = game_.pace.times() / 60;
-        for (int i = 0; i < 3000 && (i < 4 || !terrain_.settled() || game_.loading); ++i) frame(false);
+        for (int i = 0; i < 3000 && (i < 4 || !settled() || game_.loading); ++i) frame(false);
     };
     p.zoom = [&](double dist) { goal_ = dist, anchorX_ = anchorY_ = 0; };
     p.film = [&](const std::string& name, int n, int every) {
@@ -272,12 +290,18 @@ int App::shots() {
         auto t0 = Clock::now();
         int n = 0;
         double used = 0;
-        for (; n < 6000 && (n < 40 || !terrain_.settled() || game_.loading) && (used = seconds(Clock::now() - t0)) < 25; ++n) time_ += 1 / 60.0, render(opt_.still ? 0 : 1 / 60.0f, true);
-        if (opt_.still) { time_ = 1000; for (int i = 0; i < 90; ++i) time_ += 1 / 60.0, render(1 / 60.0f, true); }     // the same moment however long the land took to come in
+        for (; n < 6000 && (n < 40 || !settled() || game_.loading) && (used = seconds(Clock::now() - t0)) < 25; ++n) {
+            time_ += 1 / 60.0, render(opt_.still ? 0 : 1 / 60.0f, true);
+            if (n > 40 && game_.loading) std::this_thread::sleep_for(std::chrono::milliseconds(15));       // leave the processor to those who are being waited for: drawing may be in software
+        }
+        std::vector<double> ms;                                             // of the last sixty frames: one alone says little
+        if (opt_.still) { time_ = 1000; for (int i = 0; i < opt_.after; ++i) { time_ += 1 / 60.0, render(1 / 60.0f, true); if (i >= opt_.after / 3) ms.push_back(gpu_.gpuMs); } }     // the same moment however long the land took to come in
         save(s.file);
-        printf("%s: %d frames in %.2f s%s, gpu %.2f ms (", s.file.c_str(), n, used, terrain_.settled() ? "" : " (NOT SETTLED)", gpu_.gpuMs);
+        printf("%s: %d frames in %.2f s%s, gpu %.2f ms (", s.file.c_str(), n, used, settled() ? "" : " (NOT SETTLED)", gpu_.gpuMs);
+        if (!ms.empty()) std::sort(ms.begin(), ms.end()), printf("median %.2f, least %.2f; ", ms[ms.size() / 2], ms[0]);
         for (auto& t : gpu_.timings) printf("%s %.2f  ", t.name, t.ms);
         printf(") cpu %.2f ms, %d tiles, %d things, models %.2f + %.2f million triangles in %d + %d draws\n", cpuMs_, terrain_.stats.tiles, terrain_.stats.things, models_.stats.triangles / 1e6, models_.stats.mapTriangles / 1e6, models_.stats.draws, models_.stats.mapDraws);
+        if (!terrain_.fair) printf("   sun %.0f degrees, cloud %.0f%%, rain %.1f mm/h, snow %.0f cm\n", terrain_.sky.sun * 57.3f, terrain_.sky.cloud * 100, terrain_.sky.rain, terrain_.sky.snow);
         fflush(stdout);
     }
     return 0;
@@ -294,7 +318,7 @@ int App::bench() {
     bool ok = true;
     for (auto& l : legs) {
         cam_.x = mx, cam_.y = my, cam_.dist = l.d0;
-        for (int i = 0; i < 1500 && (i < 10 || !terrain_.settled()); ++i) time_ += 1 / 60.0, render(1 / 60.0f, true);
+        for (int i = 0; i < 1500 && (i < 10 || !settled()); ++i) time_ += 1 / 60.0, render(1 / 60.0f, true);
         std::vector<double> gpu, cpu;
         int n = int(l.secs * 60), waiting = 0, late = 0;
         auto next = Clock::now();
@@ -322,11 +346,12 @@ int App::bench() {
 
 int App::run(const Options& o) {
     opt_ = o;
-    std::string error;
-    namespace fs = std::filesystem;
-    std::string terrain = o.data + "/europe.map";
-    if (!fs::exists(terrain)) terrain = o.data + "/europe8.map";
-    if (!world_.open(terrain, o.data + "/europe.vec", error)) { fprintf(stderr, "%s\n", error.c_str()); return 1; }
+    std::string error, why;
+    // The models take as long to read as the map, and nobody else needs that thread or that line meanwhile.
+    const char* other = std::getenv("WW2_MODELS");               // another file of models: tools/assets/make leaves one in out/assets
+    const std::string models = other ? other : o.data + "/models.pack";
+    auto loaded = std::async(std::launch::async, [&] { return models_.load(models, why); });
+    if (!world_.open(o.data + "/europe.map", o.data + "/europe.vec", error) && !world_.open(o.data + "/europe8.map", o.data + "/europe.vec", error)) { fprintf(stderr, "%s\n", error.c_str()); return 1; }
     if (!weather_.open(o.data + "/europe.sky", error)) fprintf(stderr, "%s: the sky stays clear\n", error.c_str());
     bool screen = o.shots.empty() && !o.bench && o.play.empty();
     if (screen) {
@@ -341,15 +366,12 @@ int App::run(const Options& o) {
     post_ = gpu_.pipeline(p);
     terrain_.init(gpu_, world_, Format::Hdr, Format::Depth, o.samples);
     {
-        const char* file = std::getenv("WW2_MODELS");               // another file of models: tools/assets/make leaves one in out/assets
-        const auto t = Clock::now();
-        if (models_.init(gpu_, file ? file : o.data + "/models.pack", terrain_.land(), Format::Hdr, Format::Depth, o.samples, gpu_.small, error))
-            printf("%zu models of our own, %u texture pages, in %.0f ms\n", models_.pack().models.size(), models_.pack().pages, seconds(Clock::now() - t) * 1000);
-        else fprintf(stderr, "%s: drawn with the simple shapes\n", error.c_str());
+        if (loaded.get() && models_.init(gpu_, models, terrain_.land(), Format::Hdr, Format::Depth, o.samples, gpu_.small, why)) printf("%zu models of our own, %u texture pages to come\n", models_.pack().models.size(), models_.pack().pages);
+        else fprintf(stderr, "%s: drawn with the simple shapes\n", why.c_str());
         models_.fine = gpu_.small ? 0.6f : 1.6f;                    // finer levels reach further on a real graphics card
         if (planting_.init(models_.pack(), world_, "data/map/plants.tsv") && !std::getenv("WW2_OLD_TREES")) terrain_.plant(&models_, &planting_);
     }
-    game_.staff = o.staff;
+    game_.staff = o.staff, game_.companies = o.companies;
     game_.trace = o.trace || !o.play.empty() || !o.targets.empty();
     if (o.battle) scenario::villages(world_);
     labels_.init(world_);
@@ -359,9 +381,15 @@ int App::run(const Options& o) {
     for (auto& l : layers_) game_.layers.push_back(l.get());
     game_.world = &world_, game_.front = o.front || (screen && !o.trace && o.advance <= 0);
     { app::View v = view(0); for (auto& l : layers_) l->init(v, game_); }
+    game_.patient = o.advance > 0 || !o.play.empty() || !o.shots.empty();
     if (o.advance > 0) { game_.paused = false; for (int i = 0; i < int(o.advance * 4); ++i) game_.advance(0.25); game_.paused = true; }
     map::project(20, 52, cam_.x, cam_.y);
     cam_.dist = goal_ = 5.2e6;
+    if (!o.look.empty()) {
+        const Shot& s = o.look[0];
+        map::project(s.lon, s.lat, cam_.x, cam_.y), cam_.dist = goal_ = s.dist, cam_.yaw = s.yaw * 0.0174533, cam_.tilt = s.tilt * 0.0174533;
+        game_.pace.snap(s.dist), game_.speed = game_.pace.times() / 60;
+    }
     if (!o.view.empty()) map::project(kField[0], kField[1], cam_.x, cam_.y), cam_.dist = goal_ = 120;
 
     int result = 0;
@@ -369,33 +397,59 @@ int App::run(const Options& o) {
     else if (o.bench) result = bench();
     else if (!o.play.empty()) result = play();
     else {
-        bool quit = false;
-        double told = 0;
-        for (auto last = Clock::now(); !quit;) {
-            auto t = Clock::now();
-            double dt = std::min(0.1, seconds(t - last));
-            last = t, time_ += dt, frameMs_ += (dt * 1000 - frameMs_) * 0.05;
-            events(quit);
-            quit |= game_.quit;
-            go(dt);
-            render(float(dt), true);
-            if (!o.targets.empty() && time_ > told + 0.1) {
-                told = time_;
-                if (FILE* f = fopen((o.targets + ".new").c_str(), "w")) {
-                    for (auto& t : game_.targets) fprintf(f, "%s %.0f %.0f\n", t.name.c_str(), t.x, t.y);
-                    fclose(f), rename((o.targets + ".new").c_str(), o.targets.c_str());
-                }
-            }
-            if (o.seconds > 0 && time_ > o.seconds) quit = true, printf("%llu frames in %.1f s, %d tiles, %d places waiting, %s video\n", (unsigned long long)gpu_.frame, time_, terrain_.stats.tiles, terrain_.stats.pending, SDL_GetCurrentVideoDriver());
+#ifdef __EMSCRIPTEN__
+        puts("playing");                                // the page takes its curtain away
+        // The browser calls us for each frame, so that it can show the last one and hand over keys and clicks between them.
+        emscripten_set_main_loop_arg([](void* a) { if (static_cast<App*>(a)->step()) emscripten_cancel_main_loop(), puts("over"); }, this, 0, false);
+        return 0;
+#else
+        while (!step()) {}
+#endif
+    }
+    finish();
+    return result;
+}
+
+bool App::step() {                                      // of the real game, with its window; true when it is over
+    const auto t = Clock::now();
+    const double dt = last_ == Clock::time_point{} ? 0 : std::min(0.1, seconds(t - last_));
+    bool quit = false;
+    wholeMs_ = seconds(t - last_) * 1000, last_ = t, time_ += dt, frameMs_ += (dt * 1000 - frameMs_) * 0.05;
+    events(quit);
+    quit |= game_.quit;
+    go(dt);
+    render(float(dt), true);
+    if (!opt_.targets.empty() && time_ > told_ + 0.1) {
+        told_ = time_;
+        if (FILE* f = fopen((opt_.targets + ".new").c_str(), "w")) {
+            for (auto& t : game_.targets) fprintf(f, "%s %.0f %.0f\n", t.name.c_str(), t.x, t.y);
+            fclose(f), rename((opt_.targets + ".new").c_str(), opt_.targets.c_str());
         }
     }
+    if (opt_.tell > 0) tell();
+    if (opt_.seconds > 0 && time_ > opt_.seconds) quit = true, printf("%llu frames in %.1f s, %d tiles, %d places waiting, %s video\n", (unsigned long long)gpu_.frame, time_, terrain_.stats.tiles, terrain_.stats.pending, SDL_GetCurrentVideoDriver());
+    return quit;
+}
+
+void App::tell() {
+    spent_[0].push_back(wholeMs_), spent_[1].push_back(cpuMs_), spent_[2].push_back(gpu_.gpuMs);
+    if (time_ < toldAt_ + opt_.tell) return;
+    auto at = [](std::vector<double>& v, double q) { std::sort(v.begin(), v.end()); return v[size_t(q * double(v.size() - 1))]; };
+    printf("%.0f s, from %.0f m, %ux%u: %.1f frames a second; frame median %.1f ms, 99%% %.1f; processor %.1f, %.1f; graphics card %.1f, %.1f (", time_, cam_.dist, gpu_.target.width, gpu_.target.height, double(spent_[0].size()) / (time_ - toldAt_),
+           at(spent_[0], .5), at(spent_[0], .99), at(spent_[1], .5), at(spent_[1], .99), at(spent_[2], .5), at(spent_[2], .99));
+    for (auto& t : gpu_.timings) printf("%s %.1f  ", t.name, t.ms);
+    printf(") %d tiles, waiting for %d\n", terrain_.stats.tiles, terrain_.stats.pending), fflush(stdout);
+    for (auto& v : spent_) v.clear();
+    toldAt_ = time_;
+}
+
+void App::finish() {
     gpu_.waitIdle();
     for (auto& l : layers_) l->shutdown(gpu_);
     layers_.clear();
     models_.shutdown(), terrain_.shutdown(), text_.shutdown();
     for (auto* i : {&colour_, &depth_, &hdr_}) gpu_.destroy(*i);
     gpu_.destroy(post_), gpu_.destroy(postSet_);
-    return result;
 }
 }  // namespace
 
@@ -423,9 +477,17 @@ int main(int argc, char** argv) {
         else if (a == "--hour") o.hour = std::atof(value());
         else if (a == "--fair") o.hour = -2;
         else if (a == "--advance") o.advance = std::atof(value());
+        else if (a == "--companies") o.companies = true;
         else if (a == "--no-battle") o.battle = false;
         else if (a == "--still") o.still = true;                       // pictures that can be compared bit by bit
         else if (a == "--windowed") o.windowed = true;
+        else if (a == "--after") o.after = std::max(1, std::atoi(value()));
+        else if (a == "--tell") o.tell = std::atof(value());
+        else if (a == "--look") {
+            Shot s;
+            if (sscanf(value(), "%lf:%lf:%lf:%lf:%lf", &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 3) { fprintf(stderr, "--look LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
+            o.look = {s};
+        }
         else if (a == "--view") { o.view = value(), o.battle = false; if (o.hour == -1) o.hour = -2; }
         else if (a == "--shot") {
             Shot s;
@@ -436,11 +498,19 @@ int main(int argc, char** argv) {
             } else if (sscanf(value(), "%255[^:]:%lf:%lf:%lf:%lf:%lf", file, &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 4) { fprintf(stderr, "--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
             s.file = file, o.shots.push_back(s);
         } else {
-            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--seconds N] [--advance MINUTES] [--no-battle] [--no-hud] [--bare] [--hour N | --fair] [--still] [--validate] [--trace] [--staff] [--front] [--play SCRIPT] [--targets FILE]\n");
+            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--look LON:LAT:DISTANCE[:YAW[:TILT]]] [--tell SECONDS] [--seconds N] [--advance MINUTES] [--companies] [--no-battle] [--no-hud] [--bare] [--hour N | --fair] [--still [--after FRAMES]] [--validate] [--trace] [--staff] [--front] [--play SCRIPT] [--targets FILE]\n");
             return 2;
         }
     }
     if (o.samples != 1 && o.samples != 2 && o.samples != 4) o.samples = 4;
+#ifdef __EMSCRIPTEN__
+    // Asking for the graphics card takes turns of the browser's loop, so the game begins when it has come: src/web/device.cpp.
+    static App app;
+    static const Options given = o;
+    ww2Device([] { app.run(given); });
+    emscripten_exit_with_live_runtime();
+#else
     App app;
     return app.run(o);
+#endif
 }

@@ -45,7 +45,7 @@ void Fire::dust(const app::Game& g, Stage& stage, int i) {
         const bool vehicle = it.role == Item::Fighting;
         if (t.left(k, m.f) || it.model == Bicycle || !(vehicle || it.role == Item::Transport || (it.role == Item::Mount && k % 3 == 0)) || o.far <= 55 * m.secs / 60) continue;
         if (!visible(share, t.seed, uint32_t(k), it)) continue;
-        const uint32_t h = hashOf(t.seed, uint32_t(k), 41);
+        const uint32_t h = whoIs(t.seed, k);
         float x, y, yaw;
         bool moving;
         field.at(i, k, m.f, size, x, y, yaw, moving);
@@ -388,6 +388,32 @@ void Fire::add(app::View& v, const app::Game& g, Stage& stage) {
         dust(g, stage, int(i));
         if (chill_ > 0.05f && v.camera.dist < 500) cold(g, stage, int(i));
         if (dark_ > 0.05f) lights(g, stage, int(i));
+    }
+}
+void Fire::chimney(const Moment& m, float up, float size, bool moves, uint32_t hash, const std::function<void(double, float&, float&)>& at, double gone) {
+    float x, y;
+    if (moves) {
+        const double gap = 6.5 * double(size), whole = std::floor(gone / gap);
+        for (int q = 0; q < 34; ++q) {                          // a cloud for every so many metres, each the same as long as it is there
+            const double back = gone - (whole - q) * gap;
+            const float u = float(back / (34 * gap));
+            at(back, x, y);
+            const uint32_t h = hashOf(hash, uint32_t(int64_t(whole) - q));
+            Vec3 e = from(m, x, y, up);
+            e.x += wind_.x * u * 26 * size + (chance(h) - 0.5f) * (1 + 5 * u) * size, e.y += wind_.y * u * 26 * size + (chance(hashOf(h, 2)) - 0.5f) * (1 + 5 * u) * size, e.z += (1.5f + 13 * std::sqrt(u)) * size;
+            const float grey = 0.42f + 0.38f * u + 0.10f * chance(hashOf(h, 3));
+            puff(e, (1.0f + 8.5f * std::sqrt(u)) * size, grey, grey, grey * 1.02f, 0.62f * (1 - u) * (1 - u) * ramp(0, 0.02f, u), h);
+        }
+        return;
+    }
+    at(0, x, y);
+    for (int q = 0; q < 6; ++q) {
+        const double turn = m.reel->now() / 9 + double(q) / 6;
+        const float u = float(turn - std::floor(turn));
+        const uint32_t h = hashOf(hash, uint32_t(q), uint32_t(int64_t(turn)));
+        Vec3 e = from(m, x, y, up);
+        e.x += wind_.x * u * 7 * size, e.y += wind_.y * u * 7 * size, e.z += 9 * u * size;
+        puff(e, (0.7f + 3.2f * u) * size, 0.66f, 0.66f, 0.67f, 0.34f * (1 - u) * ramp(0, 0.1f, u), h);
     }
 }
 void Fire::end(app::View& v, const std::vector<Figures::Mark>& marks) {

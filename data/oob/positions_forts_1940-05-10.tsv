@@ -1,0 +1,142 @@
+name	units	lat	lon	points	class	planned	finished	begun	dummies	guns	state	since	source	confidence	note
+# Dutch and Belgian lines and forts and the French Maginot and Alpine lines on 10 May 1940. See README.md, "Works".
+Maas and IJssel lines	ned_peel,ned_bg,ned_bb	51.750	5.950	5.988 51.194;6.170 51.370;5.970 51.700;5.830 51.810;5.970 51.956;6.200 52.140;6.090 52.510	field		900				manned	1936	nlwiki,woh	medium	"Almost 900" small works along both rivers and the Maas-Waal canal, 80 of them on the canal; no artillery
+Peel-Raam line	ned_peel	51.550	5.790	5.830 51.750;5.780 51.687;5.820 51.450;5.700 51.250	field		370				manned	1939	nlwiki	medium	245 of a type for one light machine gun, 46 flanking works, 79 with a steel cupola; 200 m apart, trenches far behind them
+Kornwerderzand	ned_ghq	53.075	5.335		heavy		17			some of 47 mm	manned	1931	woh,nlwiki,enwiki	high	225 to 230 men; walls up to 3 m. Held to the end
+Fort Ében-Émael	bel_d7	50.798	5.679		heavy		1			2 of 120 mm; 16 of 75 mm	manned		enwiki,18daagse	high	New fort of 1935. Four of the 75 mm in two turrets, twelve in casemates. Blinded on 10 May by 71 to 85 men from gliders, gives up on the 11th
+Fort de Battice	bel_vl,bel_d3	50.647	5.834		heavy		1			4 of 120 mm; 6 of 75 mm	manned		enwiki	high	New fort, 939 men, 34 dead. Gives up on 22 May
+Fort d'Aubin-Neufchâteau	bel_vl,bel_d3	50.722	5.790		heavy		1			4 of 75 mm	manned		enwiki	high	New fort. Gives up on 21 or 22 May
+Fort de Tancrémont	bel_vl,bel_d2	50.553	5.791		heavy		1			4 of 75 mm	manned		enwiki	medium	New fort. Not taken; opens on 29 May, the day after the army gave up. The number of guns is from memory
+Fort de Pontisse	bel_vl,bel_d3	50.693	5.640		heavy		1			guns of 105 mm; 4 of 75 mm	manned		enwiki	medium	223 men. Gives up on 18 May after dive bombers. Old fort of 1888 to 1892, armed anew from 1929
+Fort de Barchon	bel_vl,bel_d3	50.673	5.691		heavy		1			2 of 150 mm; 4 of 105 mm; 5 of 75 mm	manned		enwiki	high	Gives up on 18 May after a shell of 420 mm. Old fort of 1888 to 1892, armed anew from 1929
+Fort d'Évegnée	bel_vl,bel_d3	50.646	5.713		heavy		1			guns of 150, 105 and 75 mm	manned		enwiki	medium	Gives up on 19 or 20 May. Old fort of 1888 to 1892, armed anew from 1929
+Fort de Fléron	bel_vl,bel_d3	50.618	5.692		heavy		1			2 of 150 mm; 4 of 105 mm; 3 of 75 mm	manned		enwiki	medium	Gives up on 17 May by other sources; ours has no date for 1940. Old fort of 1888 to 1892, armed anew from 1929
+Fort de Chaudfontaine	bel_vl,bel_d2	50.591	5.641		heavy		1			guns of 150, 105 and 75 mm	manned		enwiki	medium	Gives up on 17 May by other sources; attacked from the 16th. Old fort of 1888 to 1892, armed anew from 1929
+Fort d'Embourg	bel_vl,bel_d2	50.582	5.618		heavy		1			guns of 105 and 75 mm	manned		enwiki	medium	323 men. First fight on 12 May, gives up on the 17th by other sources. Old fort of 1888 to 1892, armed anew from 1929
+Fort de Boncelles	bel_vl,bel_d2	50.578	5.529		heavy		1			4 of 75 mm	manned		enwiki	high	Blown to pieces on 16 May; its commander Charlier and others dead; did not give up. Old fort of 1888 to 1892, armed anew from 1929
+Fort de Flémalle	bel_vl,bel_d2	50.608	5.465		heavy		1			guns of 150, 105 and 75 mm	manned		enwiki	medium	Gives up on 16 May. Old fort of 1888 to 1892, armed anew from 1929
+Fort de Marchovelette	bel_vn,bel_d8	50.507	4.937		heavy		1			guns of 75 mm	manned		enwiki	medium	Gives up on 18 May. Old fort of 1888 to 1892, armed anew from 1929
+Fort de Maizeret	bel_vn,bel_d8	50.464	4.987		heavy		1			guns of 75 mm	manned		enwiki	medium	Gives up on 23 May. Old fort of 1888 to 1892, armed anew from 1929
+Fort d'Andoy	bel_vn,bel_d8	50.441	4.942		heavy		1			guns of 75 mm	manned		enwiki	medium	215 men left. Gives up on 23 May. Old fort of 1888 to 1892, armed anew from 1929
+Fort de Dave	bel_vn,bel_d8	50.422	4.890		heavy		1			5 of 75 mm	manned		enwiki	high	Attacked from 15 May, gives up on the 24th. Old fort of 1888 to 1892, armed anew from 1929
+Fort de Saint-Héribert	bel_vn,bel_d8	50.414	4.832		heavy		1			guns of 75 mm	manned		enwiki	medium	160 men. Gives up on 21 May. Old fort of 1888 to 1892, armed anew from 1929
+Fort de Malonne	bel_vn,bel_d8	50.444	4.808		heavy		1			guns of 150, 105 and 75 mm	manned		enwiki	medium	Gives up on 21 May. Old fort of 1888 to 1892, armed anew from 1929
+Fort de Suarlée	bel_vn,bel_d8	50.486	4.801		heavy		1			6 of 75 mm	manned		enwiki	high	Gives up on 19 May. Old fort of 1888 to 1892, armed anew from 1929
+K.W. line, Koningshooikt to Wavre	bel_d10	50.900	4.700	4.620 51.100;4.700 50.880;4.610 50.720	field						ready	1939	enwiki,18daagse	medium	Bunkers for machine guns, steel obstacles, flooding, telephone net; no garrison of its own. The number of bunkers is not in our source. South of Wavre only pieces
+Ouvrage Anzeling	fra_sfbo	49.250	6.450		great		1			3 of 135 mm; 2 of 81 mm; 4 of 75 mm	manned		enwiki	high	Crew 632. Sector Boulay
+Ouvrage Arrondaz	fra_sfsav	45.145	6.659		small		1				manned		enwiki	medium	Sector Savoy
+Ouvrage Aumetz	fra_sfcr	49.414	5.959		small		1				manned		enwiki	high	Crew 114. Sector the Crusnes
+Ouvrage Baisse de Saint-Véran	fra_sfam	44.016	7.424		small		1				manned		enwiki	high	Crew 68. Sector the Maritime Alps
+Ouvrage Bambesch	fra_sffa	49.116	6.607		small		1				manned		enwiki	high	Crew 104. Sector Faulquemont
+Ouvrage Barbonnet	fra_sfam	43.862	7.445		great		1			2 of 81 mm; 2 of 75 mm	manned		enwiki	medium	Sector the Maritime Alps
+Ouvrage Berenbach	fra_sfbo	49.233	6.450		small		1				manned		enwiki	high	Crew 99. Sector Boulay
+Ouvrage Bersillies		50.327	4.006		small		1				manned		enwiki	high	Crew 100. Sector Maubeuge or the Escaut
+Ouvrage Billig	fra_sfth	49.350	6.317		great		1			2 of 81 mm; 6 of 75 mm	manned		enwiki	high	Crew 537. Sector Thionville
+Ouvrage Bois-Karre	fra_sfth	49.430	6.204		small		1				manned		enwiki	high	Crew 93. Sector Thionville
+Ouvrage Bois-du-Four	fra_sfcr	49.458	5.844		small		1			2 of 81 mm	manned		enwiki	high	Crew 137. Sector the Crusnes
+Ouvrage Bousse	fra_sfbo	49.250	6.433		small		1				manned		enwiki	high	Crew 149. Sector Boulay
+Ouvrage Boussois		50.296	4.053		small		1				manned		enwiki	high	Crew 200. Sector Maubeuge or the Escaut
+Ouvrage Bovenberg	fra_sfbo	49.225	6.504		small		1				manned		enwiki	high	Crew 235. Sector Boulay
+Ouvrage Bréhain	fra_sfcr	49.444	5.904		great		1			2 of 135 mm; 2 of 81 mm; 4 of 75 mm	manned		enwiki	high	Crew 637. Sector the Crusnes
+Ouvrage Cap Martin	fra_sfam	43.756	7.481		great		1			2 of 81 mm; 3 of 75 mm	manned		enwiki	high	Crew 354. Sector the Maritime Alps
+Ouvrage Castillon	fra_sfam	43.837	7.458		great		1			4 of 81 mm; 2 of 75 mm	manned		enwiki	high	Crew 344. Sector the Maritime Alps
+Ouvrage Cave-à-Canon	fra_sfsav	45.616	6.786		small		1				manned		enwiki	medium	Sector Savoy
+Ouvrage Champ de Tir	fra_sfam	43.891	7.451		small		1				manned		enwiki	medium	Sector the Maritime Alps
+Ouvrage Chatelard	fra_sfsav	45.628	6.783		small		1				manned		enwiki	medium	Sector Savoy
+Ouvrage Chesnois	fra_sfmo	49.577	5.333		great		1			2 of 75 mm	manned		enwiki	high	Crew 324. Sector Montmédy
+Ouvrage Col d'Agnon	fra_sfam	43.951	7.487		small		1				manned		enwiki	high	Crew 59. Sector the Maritime Alps
+Ouvrage Col de Brouis	fra_sfam	43.924	7.471		great		1			2 of 81 mm	manned		enwiki	medium	Sector the Maritime Alps
+Ouvrage Col de Crous	fra_sfam	44.161	6.906		small		1				manned		enwiki	medium	Sector the Maritime Alps
+Ouvrage Col de Garde	fra_sfam	43.757	7.480		small		1				manned		enwiki	high	Crew 115. Sector the Maritime Alps
+Ouvrage Col de Restefond	fra_sfdau	44.335	6.810		small		1				manned		enwiki	medium	Sector Dauphiné
+Ouvrage Col de la Buffère	fra_sfdau	44.990	6.560		small		1				manned		enwiki	medium	Sector Dauphiné
+Ouvrage Col des Banquettes	fra_sfam	43.816	7.446		small		1				manned		enwiki	high	Crew 74. Sector the Maritime Alps
+Ouvrage Col du Caire Gros	fra_sfam	44.046	7.208		small		1				manned		enwiki	medium	Sector the Maritime Alps
+Ouvrage Col du Fort	fra_sfam	44.021	7.260		small		1				manned		enwiki	medium	Sector the Maritime Alps
+Ouvrage Col du Granon	fra_sfdau	44.966	6.616		small		1				manned		enwiki	medium	Sector Dauphiné
+Ouvrage Coucou	fra_sfbo	49.333	6.393		small		1				manned		enwiki	high	Crew 116. Sector Boulay
+Ouvrage Coume	fra_sfbo	49.183	6.586		small		1				manned		enwiki	high	Crew 97. Sector Boulay
+Ouvrage Coume Annexe Nord	fra_sfbo	49.189	6.579		small		1				manned		enwiki	high	Crew 36. Sector Boulay
+Ouvrage Coume Annexe Sud	fra_sfbo	49.173	6.590		small		1			2 of 81 mm	manned		enwiki	high	Crew 199. Sector Boulay
+Ouvrage Croupe du Reservoir	fra_sfam	43.764	7.456		small		1				manned		enwiki	medium	Sector the Maritime Alps
+Ouvrage Denting	fra_sfbo	49.202	6.543		small		1				manned		enwiki	high	Crew 129. Sector Boulay
+Ouvrage Einseling	fra_sffa	49.101	6.626		small		1				manned		enwiki	high	Crew 69. Sector Faulquemont
+Ouvrage Eth		50.318	3.656		small		1				manned		enwiki	high	Crew 139. Sector Maubeuge or the Escaut
+Ouvrage Ferme Chappy	fra_sfcr	49.449	5.627		small		1				manned		enwiki	high	Crew 112. Sector the Crusnes
+Ouvrage Fermont	fra_sfcr	49.456	5.662		great		1			4 of 81 mm; 5 of 75 mm	manned		enwiki	high	Crew 572. Sector the Crusnes
+Ouvrage Flaut	fra_sfam	44.003	7.331		great		1			4 of 81 mm	manned		enwiki	medium	Sector the Maritime Alps
+Ouvrage Four-à-Chaux	fra_sfvo	48.997	7.797		great		1			2 of 135 mm; 2 of 81 mm; 2 of 75 mm	manned		enwiki	high	Crew 510. Sector the Vosges
+Ouvrage Fressinéa	fra_sfam	44.063	7.117		small		1				manned		enwiki	medium	Sector the Maritime Alps
+Ouvrage Galgenberg	fra_sfth	49.425	6.253		great		1			2 of 135 mm; 2 of 81 mm	manned		enwiki	high	Crew 460. Sector Thionville
+Ouvrage Gondran	fra_sfdau	44.892	6.721		small		1				manned		enwiki	medium	Sector Dauphiné
+Ouvrage Gordolon	fra_sfam	43.995	7.311		great		1			4 of 81 mm; 2 of 75 mm	manned		enwiki	medium	Sector the Maritime Alps
+Ouvrage Grand-Hohékirkel	fra_sfvo	49.053	7.505		great		1			1 of 75 mm	manned		enwiki	high	Crew 186. Sector the Vosges
+Ouvrage Granges Communes	fra_sfdau	44.338	6.830		small		1				manned		enwiki	medium	Sector Dauphiné
+Ouvrage Hackenberg	fra_sfbo	49.341	6.366		great		1			4 of 135 mm; 4 of 81 mm; 9 of 75 mm	manned		enwiki	high	Crew 981. Sector Boulay
+Ouvrage Haut-Poirier	fra_sfsa	49.050	7.167		small		1				manned		enwiki	high	Crew 161. Sector the Saar
+Ouvrage Hobling	fra_sfbo	49.283	6.417		small		1				manned		enwiki	high	Crew 119. Sector Boulay
+Ouvrage Hochwald	fra_sfha	48.984	7.834		great		1			6 of 135 mm; 2 of 81 mm; 11 of 75 mm	manned		enwiki	high	Crew 1063. Sector Haguenau
+Ouvrage Immerhof	fra_sfth	49.425	6.136		small		1			2 of 81 mm	manned		enwiki	medium	Sector Thionville
+Ouvrage Janus	fra_sfdau	44.893	6.747		great		1			2 of 81 mm; 2 of 75 mm	manned		enwiki	high	Crew 120. Sector Dauphiné
+Ouvrage Kerfent	fra_sffa	49.126	6.579		small		1				manned		enwiki	high	Crew 163. Sector Faulquemont
+Ouvrage Kobenbusch	fra_sfth	49.434	6.238		great		1			5 of 75 mm	manned		enwiki	high	Crew 527. Sector Thionville
+Ouvrage L'Agaisen	fra_sfam	43.887	7.454		great		1			2 of 81 mm; 4 of 75 mm	manned		enwiki	high	Crew 300. Sector the Maritime Alps
+Ouvrage La Béole	fra_sfam	43.991	7.470		small		1				manned		enwiki	high	Crew 94. Sector the Maritime Alps
+Ouvrage La Déa	fra_sfam	43.952	7.456		small		1				manned		enwiki	high	Crew 81. Sector the Maritime Alps
+Ouvrage La Ferté	fra_sfmo	49.585	5.233		small		1				manned		enwiki	high	Crew 100. Sector Montmédy
+Ouvrage La Moutière	fra_sfdau	44.315	6.796		small		1				manned		enwiki	medium	Sector Dauphiné
+Ouvrage La Salmagne		50.323	4.019		small		1				manned		enwiki	high	Crew 100. Sector Maubeuge or the Escaut
+Ouvrage La Séréna	fra_sfam	44.056	7.159		small		1				manned		enwiki	medium	Sector the Maritime Alps
+Ouvrage Latiremont	fra_sfcr	49.461	5.743		great		1			2 of 81 mm; 6 of 75 mm	manned		enwiki	high	Crew 601. Sector the Crusnes
+Ouvrage Laudrefang	fra_sffa	49.089	6.648		small		1			4 of 81 mm	manned		enwiki	high	Crew 275. Sector Faulquemont
+Ouvrage Le Lavoir	fra_sfsav	45.152	6.652		great		1			4 of 81 mm; 6 of 75 mm	manned		enwiki	medium	Sector Savoy
+Ouvrage Lembach	fra_sfvo	48.996	7.774		small		1				manned		enwiki	high	Crew 62. Sector the Vosges
+Ouvrage Les Aittes	fra_sfdau	44.876	6.745		small		1				manned		enwiki	medium	Sector Dauphiné
+Ouvrage Les Rochilles	fra_sfsav	45.085	6.470		small		1				manned		enwiki	medium	Sector Savoy
+Ouvrage Les Sarts	fra_sfdau	50.319	3.973		small		1				manned		enwiki	high	Crew 102. Sector Dauphiné
+Ouvrage Mauvais-Bois	fra_sfcr	49.465	5.796		small		1				manned		enwiki	high	Crew 137. Sector the Crusnes
+Ouvrage Michelsberg	fra_sfbo	49.303	6.419		great		1			2 of 135 mm; 2 of 81 mm; 2 of 75 mm	manned		enwiki	high	Crew 491. Sector Boulay
+Ouvrage Molvange	fra_sfth	49.411	6.084		great		1			2 of 135 mm; 2 of 81 mm; 6 of 75 mm	manned		enwiki	high	Crew 735. Sector Thionville
+Ouvrage Mont Agel	fra_sfam	43.771	7.420		great		1			8 of 75 mm	manned		enwiki	medium	Sector the Maritime Alps
+Ouvrage Mont des Welches	fra_sfbo	49.318	6.408		great		1			4 of 81 mm; 4 of 75 mm	manned		enwiki	high	Crew 507. Sector Boulay
+Ouvrage Monte Grosso	fra_sfam	43.914	7.463		great		1			2 of 135 mm; 4 of 81 mm; 4 of 75 mm	manned		enwiki	medium	Sector the Maritime Alps
+Ouvrage Mottenberg	fra_sfbo	49.148	6.594		small		1				manned		enwiki	high	Crew 148. Sector Boulay
+Ouvrage Métrich	fra_sfth	49.391	6.294		great		1			2 of 135 mm; 4 of 81 mm; 7 of 75 mm	manned		enwiki	high	Crew 821. Sector Thionville
+Ouvrage Oberheid	fra_sfth	49.434	6.253		small		1				manned		enwiki	high	Crew 78. Sector Thionville
+Ouvrage Otterbiel	fra_sfro	49.063	7.440		small		1			2 of 81 mm	manned		enwiki	high	Crew 105. Sector Rohrbach
+Ouvrage Pas du Roc	fra_sfsav	45.141	6.653		great		1			4 of 81 mm	manned		enwiki	medium	Sector Savoy
+Ouvrage Plan Caval	fra_sfam	43.997	7.443		small		1			2 of 81 mm	manned		enwiki	high	Crew 287. Sector the Maritime Alps
+Ouvrage Plate Lombard	fra_sfdau	44.515	6.825		small		1				manned		enwiki	medium	Sector Dauphiné
+Ouvrage Restefond	fra_sfdau	44.330	6.809		great		1			2 of 81 mm; 3 of 75 mm	manned		enwiki	medium	Sector Dauphiné
+Ouvrage Rimplas	fra_sfam	44.060	7.128		great		1			1 of 81 mm; 6 of 75 mm	manned		enwiki	medium	Sector the Maritime Alps
+Ouvrage Roche-la-Croix	fra_sfdau	44.469	6.801		great		1			1 of 81 mm; 4 of 75 mm	manned		enwiki	medium	Sector Dauphiné
+Ouvrage Rochonvillers	fra_sfth	49.402	6.037		great		1			5 of 135 mm; 7 of 75 mm	manned		enwiki	high	Crew 782. Sector Thionville
+Ouvrage Rohrbach	fra_sfro	49.061	7.270		small		1				manned		enwiki	high	Crew 176. Sector Rohrbach
+Ouvrage Roquebrune	fra_sfam	43.769	7.466		great		1			4 of 81 mm; 4 of 75 mm	manned		enwiki	high	Crew 293. Sector the Maritime Alps
+Ouvrage Saint Ours Bas	fra_sfdau	44.471	6.809		small		1				manned		enwiki	medium	Sector Dauphiné
+Ouvrage Saint Ours Haut	fra_sfdau	44.477	6.817		great		1			4 of 81 mm; 1 of 75 mm	manned		enwiki	medium	Sector Dauphiné
+Ouvrage Saint-Antoine	fra_sfsav	45.165	6.680		great		1			4 of 81 mm; 2 of 75 mm	manned		enwiki	medium	Sector Savoy
+Ouvrage Saint-Gobain	fra_sfsav	45.208	6.682		great		1			3 of 81 mm	manned		enwiki	medium	Sector Savoy
+Ouvrage Saint-Roch	fra_sfam	43.874	7.444		great		1			4 of 81 mm; 1 of 75 mm	manned		enwiki	medium	Sector the Maritime Alps
+Ouvrage Sainte-Agnès	fra_sfam	43.799	7.463		great		1			2 of 135 mm; 4 of 81 mm; 4 of 75 mm	manned		enwiki	medium	Sector the Maritime Alps
+Ouvrage Sapey	fra_sfsav	45.203	6.650		great		1			7 of 75 mm	manned		enwiki	medium	Sector Savoy
+Ouvrage Schiesseck	fra_sfro	49.060	7.399		great		1			2 of 135 mm; 4 of 81 mm; 2 of 75 mm	manned		enwiki	high	Crew 679. Sector Rohrbach
+Ouvrage Schoenenbourg	fra_sfha	48.967	7.912		great		1			2 of 81 mm; 4 of 75 mm	manned		enwiki	high	Crew 508. Sector Haguenau
+Ouvrage Sentzich	fra_sfth	49.420	6.261		small		1				manned		enwiki	high	Crew 66. Sector Thionville
+Ouvrage Simserhof	fra_sfro	49.062	7.349		great		1			4 of 135 mm; 4 of 81 mm; 8 of 75 mm	manned		enwiki	high	Crew 820. Sector Rohrbach
+Ouvrage Soetrich	fra_sfth	49.430	6.169		great		1			2 of 135 mm; 2 of 81 mm; 4 of 75 mm	manned		enwiki	high	Crew 603. Sector Thionville
+Ouvrage Thonnelle	fra_sfmo	49.550	5.392		small		1				manned		enwiki	high	Crew 189. Sector Montmédy
+Ouvrage Téting	fra_sffa	49.070	6.656		small		1				manned		enwiki	high	Crew 127. Sector Faulquemont
+Ouvrage Valdeblore	fra_sfam	44.072	7.151		small		1				manned		enwiki	medium	Sector the Maritime Alps
+Ouvrage Village Coume	fra_sfbo	49.198	6.561		small		1				manned		enwiki	high	Crew 137. Sector Boulay
+Ouvrage Vélosnes	fra_sfmo	49.499	5.453		great		1			4 of 75 mm	manned		enwiki	high	Crew 252. Sector Montmédy
+Ouvrage Welschhof	fra_sfro	49.057	7.223		small		1				manned		enwiki	high	Crew 161. Sector Rohrbach
+Casemates, sector Montmédy	fra_sfmo	49.580	5.370		heavy		12				manned		enwiki	medium	Names counted in the list; the place is the sector's
+Casemates, sector Crusnes	fra_sfcr	49.460	5.800		heavy		36				manned		enwiki	medium	Names counted in the list; the place is the sector's
+Casemates, sector Thionville	fra_sfth	49.450	6.150		heavy		17				manned		enwiki	medium	Names counted in the list; the place is the sector's
+Casemates, sector Boulay	fra_sfbo	49.300	6.400		heavy		19				manned		enwiki	medium	Names counted in the list; the place is the sector's
+Casemates, sector Faulquemont	fra_sffa	49.060	6.620		heavy		11				manned		enwiki	medium	Names counted in the list; the place is the sector's
+Casemates, sector Sarre	fra_sfsa	49.050	6.950		heavy		5				manned		enwiki	medium	Names counted in the list; the place is the sector's
+Casemates, sector Rohrbach	fra_sfro	49.050	7.270		heavy		27				manned		enwiki	medium	Names counted in the list; the place is the sector's
+Casemates, sector Vosges	fra_sfvo	48.950	7.620		heavy		21				manned		enwiki	medium	Names counted in the list; the place is the sector's
+Casemates, sector Haguenau	fra_sfha	48.900	7.880		heavy		47				manned		enwiki	medium	Names counted in the list; the place is the sector's

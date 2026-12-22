@@ -213,6 +213,7 @@ void makeShapes(std::vector<ShapeVertex>& out, ShapeRange (&range)[kThingKinds][
     };
     shape(Bunker, bunker, bunker);
     shape(Castle, [&] { castle(true); }, [&] { castle(false); });
+    for (int k = Stable; k < kThingKinds; ++k) for (int lod = 0; lod < 2; ++lod) range[k][lod] = kindInfo(ThingKind(k)).like == kThingKinds ? ShapeRange{0, 0} : range[kindInfo(ThingKind(k)).like][lod];     // until their models are there
 }
 
 void makeBridge(const Bridge& br, std::vector<ShapeVertex>& out) {

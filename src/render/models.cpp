@@ -14,14 +14,24 @@
 
 namespace render {
 namespace {
-struct Shape { float lo[3], ext[3]; uint32_t kind, part, bones, pose; float foot[6]; };        // matches Shape in shaders/models.glsl; bones 0: made of parts
+struct Shape { float lo[3], ext[3]; uint32_t kind, part, bones, pose; float foot[6]; uint32_t joints, spine, head; };        // matches Shape in shaders/models.glsl; bones 0: made of parts
 const float kPixel1080 = 2 * std::tan(float(Camera::kFov) / 2) / 1080;
 }  // namespace
 
-bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colour, Format depth, int samples, int skip, std::string& error) {
-    if (!gpu.bc7) return error = "this graphics card cannot read the textures of the models (BC7): the simple shapes stay", false;
+bool Models::load(const std::string& file, std::string& error) {
     if (!pack_.open(file, error)) return false;
-    if (pack_.pages > gpu.mostLayers) return error = "this graphics card cannot take that many pages of textures: the simple shapes stay", pack_.close(), false;
+    for (auto l : {Pack::Vertices, Pack::Indices, Pack::Poses}) {
+        raw_.emplace_back((pack_.size(l) + 3) / 4 * 4);
+        if (!raw_.back().empty() && !pack_.read(l, 0, raw_.back().data())) return error = file + ": damaged", raw_.clear(), pack_.close(), false;
+    }
+    return true;
+}
+
+bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colour, Format depth, int samples, int skip, std::string& error) {
+    if (raw_.empty() && !load(file, error)) return false;
+    auto no = [&](const char* why) { error = std::string(why) + ": the simple shapes stay", raw_.clear(), pack_.close(); return false; };
+    if (!gpu.bc7) return no("this graphics card cannot read the textures of the models (BC7)");
+    if (pack_.pages > gpu.mostLayers) return no("this graphics card cannot take that many pages of textures");
     skip = std::clamp(skip, 0, int(pack_.mips) - 1);
     gpu_ = &gpu;
     const uint32_t side = pack_.side >> skip, mips = pack_.mips - uint32_t(skip);
@@ -30,42 +40,30 @@ bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colou
 
     std::vector<Shape> shapes;
     for (auto& m : pack_.models) {
-        Shape s{{m.lo[0], m.lo[1], m.lo[2]}, {m.ext[0], m.ext[1], m.ext[2]}, m.kind, m.part, 0, 0, {m.foot[0], m.foot[1], m.foot[2], m.foot[3], m.foot[4], m.foot[5]}};
+        Shape s{{m.lo[0], m.lo[1], m.lo[2]}, {m.ext[0], m.ext[1], m.ext[2]}, m.kind, m.part, 0, 0, {m.foot[0], m.foot[1], m.foot[2], m.foot[3], m.foot[4], m.foot[5]}, 0, 0, 0};
         if (m.skeleton != 0xffff) s.bones = pack_.skeletons[m.skeleton].bones, s.pose = pack_.skeletons[m.skeleton].pose;
-        shapes.push_back(s);
-    }
-    std::atomic<bool> good = true;
-    auto table = [&](const void* data, size_t bytes) { Buffer b = gpu.buffer(std::max<size_t>(bytes, 16)); gpu.write(b, 0, data, bytes); return b; };
-    auto large = [&](Pack::Large l) {
-        std::vector<uint8_t> own((pack_.size(l) + 3) / 4 * 4);
-        good = good && (own.empty() || pack_.read(l, 0, own.data()));
-        return table(own.data(), own.size());
-    };
-    vertices_ = large(Pack::Vertices), indices_ = large(Pack::Indices), poses_ = large(Pack::Poses);
-    shapes_ = table(shapes.data(), shapes.size() * sizeof(Shape)), levels_ = table(pack_.levels.data(), pack_.levels.size() * sizeof(Pack::Level)), parts_ = table(pack_.parts.data(), pack_.parts.size() * sizeof(Pack::Part));
-
-    // The pages, a few at a time, by several threads.
-    const uint64_t room = pack_.pageBytes();
-    const uint32_t both = pack_.pages * 2, some = std::min(both, 16u);
-    std::vector<uint8_t> pages(room * some);
-    for (uint32_t from = 0; from < both && good; from += some) {
-        const uint32_t n = std::min(some, both - from);
-        std::atomic<uint32_t> next = 0;
-        auto work = [&] { for (uint32_t k; (k = next++) < n;) if (!pack_.read((from + k) & 1 ? Pack::Surface : Pack::Base, (from + k) / 2, pages.data() + room * k)) good = false; };
-        std::vector<std::thread> crew;
-        for (uint32_t i = 1; i < std::clamp(std::thread::hardware_concurrency() / 2, 1u, 8u); ++i) crew.emplace_back(work);
-        work();
-        for (auto& t : crew) t.join();
-        for (uint32_t k = 0; k < n && good; ++k) {
-            const uint8_t* at = pages.data() + room * k;
-            for (uint32_t m = 0; m < pack_.mips; ++m) {
-                const uint32_t w = pack_.side >> m;
-                if (int(m) >= skip) gpu.write((from + k) & 1 ? surface_ : base_, {.layer = (from + k) / 2, .mip = m - uint32_t(skip), .width = w, .height = w}, at, uint64_t(w) * w);
-                at += uint64_t(w) * w;
+        if (m.skeleton != 0xffff) {                                     // the joints lie behind the poses
+            uint32_t first = 0;
+            for (uint32_t k = 0; k < m.skeleton; ++k) first += pack_.skeletons[k].bones;
+            s.joints = uint32_t(raw_[2].size() / 16) + first;
+            for (uint32_t k = s.bones; k-- > 0;) {
+                const uint32_t g = pack_.joints[first + k].group;
+                if (g == 1) s.spine = k;
+                if (g == 2) s.head = k;
             }
         }
+        shapes.push_back(s);
     }
-    if (!good) { error = file + ": damaged", shutdown(); return false; }
+    for (auto& j : pack_.joints) {
+        const float v[4] = {j.at[0], j.at[1], j.at[2], float(j.group)};
+        raw_[2].insert(raw_[2].end(), reinterpret_cast<const uint8_t*>(v), reinterpret_cast<const uint8_t*>(v) + 16);
+    }
+    auto table = [&](const void* data, size_t bytes) { Buffer b = gpu.buffer(std::max<size_t>(bytes, 16)); gpu.write(b, 0, data, bytes); return b; };
+    vertices_ = table(raw_[0].data(), raw_[0].size()), indices_ = table(raw_[1].data(), raw_[1].size()), poses_ = table(raw_[2].data(), raw_[2].size());
+    raw_.clear();
+    shown_ = pack_.levels;
+    for (auto& l : shown_) l.page = kNoPage;
+    shapes_ = table(shapes.data(), shapes.size() * sizeof(Shape)), levels_ = table(shown_.data(), shown_.size() * sizeof(Pack::Level)), parts_ = table(pack_.parts.data(), pack_.parts.size() * sizeof(Pack::Part));
 
     set_ = gpu.textures({&base_, &surface_});
     PipelineInfo p{.vert = models_vert, .frag = models_frag, .buffers = 6, .textures = {land, set_}, .colour = colour, .depth = depth, .samples = samples};
@@ -84,11 +82,60 @@ bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colou
     p.frag = models_frag, d.frag = {};
     thing_[0][0] = gpu.pipeline(p), thing_[1][0] = gpu.pipeline(d);
     count_.resize(pack_.models.size() * 4);
+    skip_ = skip, missing_ = 0, stop_ = false;
+    state_.assign(pack_.pages, State::Away), wish_.assign(pack_.pages, 0), asked_.assign(pack_.pages, 0);
+    for (uint32_t i = 0; i < std::clamp(std::thread::hardware_concurrency() / 2, 1u, 4u); ++i) loaders_.emplace_back([this] { fetch(); });
     return true;
 }
 
+void Models::fetch() {
+    for (;;) {
+        Page p{};
+        {
+            std::unique_lock l(mutex_);
+            wake_.wait(l, [&] { return stop_ || come_.size() < 2; });       // unpacked pages are large
+            int best = -1;
+            for (size_t i = 0; i < state_.size(); ++i) if (state_[i] == State::Away && (best < 0 || asked_[i] > asked_[size_t(best)])) best = int(i);
+            if (stop_ || best < 0) return;
+            p.page = uint32_t(best), state_[size_t(best)] = State::Coming;
+        }
+        p.base.resize(pack_.pageBytes()), p.surface.resize(pack_.pageBytes());
+        p.good = pack_.read(Pack::Base, p.page, p.base.data()) && pack_.read(Pack::Surface, p.page, p.surface.data());
+        std::lock_guard l(mutex_);
+        come_.push_back(std::move(p));
+    }
+}
+
+void Models::arrive() {
+    Page p{};
+    {
+        std::lock_guard l(mutex_);
+        std::swap(asked_, wish_);
+        missing_ = 0;
+        for (size_t i = 0; i < state_.size(); ++i) missing_ += asked_[i] && state_[i] != State::Here;
+        std::fill(wish_.begin(), wish_.end(), 0u);
+        if (come_.empty()) return;
+        p = std::move(come_.front()), come_.erase(come_.begin()), state_[p.page] = State::Here;
+        wake_.notify_all();
+    }
+    if (!p.good) { fprintf(stderr, "page %u of the models is damaged: they stay plain\n", p.page); return; }
+    uint64_t at = 0;
+    for (uint32_t m = 0; m < pack_.mips; ++m) {
+        const uint32_t w = pack_.side >> m;
+        const Part part{.layer = p.page, .mip = m - uint32_t(skip_), .width = w, .height = w};
+        if (int(m) >= skip_) gpu_->write(base_, part, p.base.data() + at, uint64_t(w) * w), gpu_->write(surface_, part, p.surface.data() + at, uint64_t(w) * w);
+        at += uint64_t(w) * w;
+    }
+    for (size_t i = 0; i < shown_.size(); ++i) if (pack_.levels[i].page == p.page) shown_[i].page = p.page;
+    gpu_->write(levels_, 0, shown_.data(), shown_.size() * sizeof(Pack::Level));
+}
+
 void Models::shutdown() {
-    if (!gpu_) return;
+    if (!gpu_) { raw_.clear(), pack_.close(); return; }
+    { std::lock_guard l(mutex_); stop_ = true; }
+    wake_.notify_all();
+    for (auto& t : loaders_) t.join();
+    loaders_.clear(), come_.clear();
     for (auto* b : {&vertices_, &indices_, &shapes_, &levels_, &parts_, &poses_}) gpu_->destroy(*b);
     for (auto* i : {&base_, &surface_}) gpu_->destroy(*i);
     for (auto* p : {&solid_, &cut_, &solidShadow_, &cutShadow_, &contact_, &thing_[0][0], &thing_[0][1], &thing_[1][0], &thing_[1][1]}) gpu_->destroy(*p);
@@ -109,6 +156,7 @@ void Models::begin(float pixel) {
     list_.clear(), key_.clear(), batches_.clear(), stats = {};
     std::fill(count_.begin(), count_.end(), 0u);
     far_ = pixel / kPixel1080 / fine;
+    if (gpu_) arrive();
 }
 void Models::add(const Instance& i, float dist) {
     const Pack::Model& m = pack_.models[i.model];
@@ -149,7 +197,7 @@ void Models::draw(Textures land, bool sun) {
         gpu_->constants(push);
         for (const Batch& b : batches_) {
             const auto kind = pack_.models[b.model].kind;
-            if (b.level < 2 && kind != Pack::Aircraft && kind != Pack::House && kind != Pack::Tree) gpu_->draw(6, b.count, 0, b.first);
+            if (b.level < 2 && kind != Pack::Aircraft && kind != Pack::House && kind != Pack::Tree && kind != Pack::Ship) gpu_->draw(6, b.count, 0, b.first);
         }
     }
     for (int holes = 0; holes < 2; ++holes) {
@@ -160,6 +208,7 @@ void Models::draw(Textures land, bool sun) {
             const Pack::Level& l = pack_.levels[push.level];
             const uint32_t count = holes ? l.indices - l.solid : l.solid;
             if (!count) continue;
+            if (!sun) wish_[l.page] += b.count;
             if (!bound) use(sun ? holes ? cutShadow_ : solidShadow_ : holes ? cut_ : solid_, instances_, land), bound = true;
             gpu_->constants(push);
             gpu_->drawIndexed(count, b.count, l.index + (holes ? l.solid : 0), l.vertex, b.first);
@@ -180,27 +229,36 @@ void Models::things(const ThingView& v, std::span<const ThingTile> tiles) {
         // Beyond the last change of level a tile is one draw for each of its models; nearer it goes by squares.
         const bool whole = apart(t.x, t.y, t.size) * far_ > kHouse[2];
         float d[Planted::kSquares];
-        if (!whole) for (uint32_t q = 0; q < uint32_t(Planted::kSquares); ++q) {
+        // How far a square is, or -1: out of sight, with things in it that reach `by` metres beyond it.
+        auto visible = [&](uint32_t q, float by) {
             uint32_t i, j;
             Planting::corner(q, i, j);
             const float x = t.x + float(i) * cell, y = t.y + float(j) * cell;
-            d[q] = apart(x, y, cell);
-            if (d[q] > v.farthest) { d[q] = -1; continue; }
-            auto beyond = [&](const float* a, float by) { return a[0] * (a[0] > 0 ? x + cell + by : x - by) + a[1] * (a[1] > 0 ? y + cell + by : y - by) + a[2] * (a[2] > 0 ? t.z1 : t.z0) + a[3] < 0; };
-            for (int p = 0; p < 5 && d[q] >= 0; ++p) if (beyond(v.planes[p], v.sun ? v.shadow : 15)) d[q] = -1;       // out of sight, and its shadow too
-            for (int p = 0; v.sun && p < 4 && d[q] >= 0; ++p) if (beyond(v.light[p], 15)) d[q] = -1;
-        }
+            const float far = std::max(0.0f, apart(x, y, cell) - by + 15);
+            if (far > v.farthest) return -1.0f;
+            const float high = std::max(0.0f, by - 15);
+            auto beyond = [&](const float* a, float by) { return a[0] * (a[0] > 0 ? x + cell + by : x - by) + a[1] * (a[1] > 0 ? y + cell + by : y - by) + a[2] * (a[2] > 0 ? t.z1 + high : t.z0) + a[3] < 0; };
+            for (int p = 0; p < 5; ++p) if (beyond(v.planes[p], v.sun ? std::max(by, v.shadow) : by)) return -1.0f;       // and its shadow too
+            for (int p = 0; v.sun && p < 4; ++p) if (beyond(v.light[p], by)) return -1.0f;
+            return far;
+        };
+        if (!whole) for (uint32_t q = 0; q < uint32_t(Planted::kSquares); ++q) d[q] = visible(q, 15);
         for (const Planted::Group& g : t.plan->groups) {
             const Pack::Model& m = pack_.models[g.model];
+            if (whole && m.kind == Pack::Tree && m.foot[5] * g.fit < 1.6f) continue;
             if (whole) { runs_.push_back({uint32_t(k), g.model, m.levels - 1u, g.first, g.at[Planted::kSquares], g.fit}); continue; }
             const float* reach = m.kind == Pack::Tree ? kTree : kHouse;
+            // A landmark reaches far beyond its square; fern and reeds end where nobody can tell them any more.
+            const float wide = std::max({-m.foot[0], -m.foot[1], m.foot[3], m.foot[4]}) * 1.45f * g.fit, last = m.kind == Pack::Tree && m.foot[5] * g.fit < 1.6f ? 560.0f : 1e9f;
             int open = -1;                                              // the level of the run being gathered
             uint32_t from = 0;
             auto close = [&](uint32_t to) { if (open >= 0 && g.at[to] > g.at[from]) runs_.push_back({uint32_t(k), g.model, uint32_t(open), g.first + g.at[from], uint32_t(g.at[to] - g.at[from]), g.fit}); };
             for (uint32_t q = 0; q < uint32_t(Planted::kSquares); ++q) {
                 if (g.at[q + 1] == g.at[q]) continue;                   // nothing of it here: the run goes on
                 int level = -1;
-                if (d[q] >= 0) { const float e = d[q] * far_; level = int(e > reach[0]) + int(e > reach[1]) + int(e > reach[2]), level = std::min(level + (v.sun ? level && m.kind == Pack::Tree ? 2 : 1 : 0), int(m.levels) - 1); }
+                float near = d[q];
+                if (wide > 15) near = visible(q, wide);
+                if (near >= 0 && near * far_ < last) { const float e = near * far_; level = int(e > reach[0]) + int(e > reach[1]) + int(e > reach[2]), level = std::min(level + (v.sun ? level && m.kind == Pack::Tree ? 2 : 1 : 0), int(m.levels) - 1); }
                 if (level != open) close(q), open = level, from = q;
             }
             close(Planted::kSquares);
@@ -215,6 +273,7 @@ void Models::things(const ThingView& v, std::span<const ThingTile> tiles) {
             const Pack::Level& l = pack_.levels[pack_.models[r.model].level + r.level];
             const uint32_t count = holes ? l.indices - l.solid : l.solid;
             if (!count) continue;
+            if (!v.sun) wish_[l.page] += r.count;
             if (!bound) use(thing_[v.sun][holes], v.things, v.sun ? Textures{} : v.land), bound = true;
             const ThingTile& t = tiles[r.tile];
             push.x = t.x, push.y = t.y, push.size = t.size, push.fade = t.fade, push.level = pack_.models[r.model].level + r.level, push.model = r.model, push.fit = r.fit;

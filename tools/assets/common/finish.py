@@ -99,7 +99,7 @@ def skeleton(arm):
         a, b = act.frame_range
         loop = bool(act.get('loop', not act.name.startswith(('Fall', 'HorseFall'))))
         n = int(min(FRAMES, max(1, round(b - a) + (0 if loop else 1))))
-        clips.append({'name': act.name, 'first': len(mats), 'count': n, 'loop': loop, 'metres': float(act.get('metres', 0)), 'seconds': float(act.get('seconds', (b - a) / 24))})
+        clips.append({'name': act.name, 'first': len(mats), 'count': n, 'loop': loop, 'kick': float(act.get('kick', -1)), 'from': str(act.get('from', '')), 'to': str(act.get('to', '')), 'metres': float(act.get('metres', 0)), 'seconds': float(act.get('seconds', (b - a) / 24))})
         for i in range(n):
             f = a + (b - a) * (i / n if loop else i / max(1, n - 1))
             s.frame_set(int(math.floor(f)), subframe=f - math.floor(f))
@@ -107,7 +107,11 @@ def skeleton(arm):
     arm.animation_data.action = None
     for q in arm.pose.bones: q.matrix_basis = Matrix.Identity(4)
     parent = [index.get(b.parent.name, -1) if b.parent else -1 for b in bones]
-    return {'name': arm.name, 'bones': [b.name for b in bones], 'parent': parent, 'clips': clips}, np.array(mats or [[np.eye(4)[:3]] * len(bones)], np.float32)
+    def group(b):                                               # what turns with the chest, what with the head, what stays on the ground
+        g = b.get('group') or ('legs' if b.name.lower().startswith(('hips', 'pelvis', 'thigh', 'shin', 'foot', 'toe')) else 'head' if b.name.lower().startswith('head') else 'chest')
+        return {'legs': 0, 'chest': 1, 'head': 2}[g]
+    joints = [[*map(float, b.matrix_local.translation), group(b)] for b in bones]
+    return {'name': arm.name, 'bones': [b.name for b in bones], 'parent': parent, 'joints': joints, 'clips': clips}, np.array(mats or [[np.eye(4)[:3]] * len(bones)], np.float32)
 
 def silhouette(p, axis, lo, size, n=96):
     """Which of n x n cells a set of triangles covers, seen along an axis."""
@@ -179,6 +183,7 @@ def texture(arrays, i, base, surf, cut=False):
     """Compress a base and a surface map into the file. Rows from the top, as the graphics card wants them."""
     b8, s8 = [(np.clip(x, 0, 1) * 255 + 0.5).astype(np.uint8)[::-1] for x in (base, surf)]
     if not cut: b8[..., 3] = 255
+    if b8[..., :3].std() < 1 or (cut and (b8[..., 3] > 127).mean() < 0.01): bad('a texture with nothing on it')
     bm, sm = bc7.mips(b8, True, cut), bc7.mips(s8, False)
     for k, (b, s) in enumerate(zip(bm, sm)): arrays[f't{i}_base_{k}'], arrays[f't{i}_surf_{k}'] = bc7.compress(b), bc7.compress(s)
     return {'width': b8.shape[1], 'height': b8.shape[0], 'mips': len(bm), 'cut': cut}
@@ -344,7 +349,7 @@ def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas
             all_p = np.concatenate([bake.corners(T.data)[0].reshape(-1, 3)])
             tall = float(all_p[:, 2].max() - all_p[:, 2].min())
             cage = max([o.get('cage', 0) for o in coll.all_objects] + [0]) or 0.025
-            b, s = bake.bake(T, src, size, min(3.0, max(0.12, tall * 0.28)), cage, 8 if DRAFT else 24, ground and kind not in ('aircraft',))
+            b, s = bake.bake(T, src, size, min(3.0, max(0.12, tall * 0.28)), cage, 8 if DRAFT else 24, ground and kind not in ('aircraft', 'ship'))
             if near_base is None: near_base, near_surf = b, s
             else:
                 here = cover(T.data, size)

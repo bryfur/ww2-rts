@@ -11,9 +11,9 @@ except ImportError:
 
 VERSION = 2                                                     # a section more needs no new number: readers pass over what they do not know
 PAGE, MIPS = 2048, 7                                            # texture pages, and their levels: 2048 down to 32
-KINDS = {k: i for i, k in enumerate(('man', 'horse', 'gun', 'vehicle', 'aircraft', 'house', 'tree', 'small', 'big'))}
+KINDS = {k: i for i, k in enumerate(('man', 'horse', 'gun', 'vehicle', 'aircraft', 'house', 'tree', 'small', 'big', 'ship'))}
 KINDS['landmark'] = KINDS['big']
-NAMES, MODELS, LEVELS, PARTS, PLACES, SKELETONS, CLIPS, VERTICES, INDICES, POSES, PAGES, BASE, SURFACE, TASKS, DEPTHS = range(1, 16)
+NAMES, MODELS, LEVELS, PARTS, PLACES, SKELETONS, CLIPS, VERTICES, INDICES, POSES, PAGES, BASE, SURFACE, TASKS, DEPTHS, KICKS, CHAIN, JOINTS = range(1, 19)
 VERTEX = np.dtype([('p', '<u2', 3), ('b', 'u1', 2), ('n', '<i2', 2), ('uv', '<u2', 2), ('c', 'u1', 4)])
 
 def main(out, files):
@@ -38,7 +38,7 @@ def main(out, files):
             # The camera comes no nearer than 120 m, where a pixel of a large screen is 4 cm: a tank needs no more than 512 x 512, and its
             # far levels 256 x 256. What was baked finer stays in the .wm files (WW2_FINE=1 packs it as it is).
             t['drop'] = 0
-            while not os.environ.get('WW2_FINE') and not h.get('shared') and h['family'] != 'men' and t['width'] >> t['drop'] > (512 if i == 0 else 256): t['drop'] += 1
+            while not os.environ.get('WW2_FINE') and not h.get('shared') and h['family'] not in ('men', 'ships') and t['width'] >> t['drop'] > (512 if i == 0 else 256): t['drop'] += 1
             t['width'] >>= t['drop']
             squares.append((group(h), -t['width'], k, i)); less[k, i] = t['drop']
         if h.get('shared'): shared[h['atlas']] = k
@@ -60,7 +60,7 @@ def main(out, files):
             base[page][m][v:v + s, u:u + s] = files[k][1][f't{i}_base_{m + less[k, i]}']; surf[page][m][v:v + s, u:u + s] = files[k][1][f't{i}_surf_{m + less[k, i]}']
 
     skeletons, clips, poses, known, posed = bytearray(), bytearray(), [], {}, 0
-    nclips = 0
+    nclips, kicks, chain, joints = 0, bytearray(), bytearray(), bytearray()
     for k, h in enumerate(heads):
         for i, s in enumerate(h['skeletons']):
             if s['name'] in known:
@@ -69,7 +69,8 @@ def main(out, files):
             known[s['name']] = (len(known), k, i)
             m = files[k][1][f's{i}'].astype(np.float32)
             skeletons += struct.pack('<5I', name(s['name']), len(s['bones']), nclips, len(s['clips']), posed)
-            for c in s['clips']: clips += struct.pack('<4I2f', name(c['name']), c['first'], c['count'], c['loop'], c['metres'], c['seconds'])
+            for c in s['clips']: kicks += struct.pack('<f', c.get('kick', -1)); chain += struct.pack('<2I', name(c.get('from', '')), name(c.get('to', ''))); clips += struct.pack('<4I2f', name(c['name']), c['first'], c['count'], c['loop'], c['metres'], c['seconds'])
+            for j in s.get('joints') or [[0, 0, 0, 0]] * len(s['bones']): joints += struct.pack('<3fI', *j)
             nclips += len(s['clips']); posed += m.shape[0] * m.shape[1]; poses.append(m.reshape(-1, 12))
 
     models, levels, parts, places, vertices, indices = [], bytearray(), bytearray(), bytearray(), [], []
@@ -122,7 +123,7 @@ def main(out, files):
 
     sections = [(NAMES, 0, bytes(names)), (MODELS, 0, b''.join(b for _, b in models)), (LEVELS, 0, bytes(levels)), (PARTS, 0, bytes(parts)), (PLACES, 0, bytes(places)), (SKELETONS, 0, bytes(skeletons)),
                 (CLIPS, 0, bytes(clips)), (VERTICES, 0, b''.join(v.tobytes() for v in vertices)), (INDICES, 0, b''.join(i.tobytes() for i in indices)), (POSES, 0, b''.join(p.tobytes() for p in poses)),
-                (PAGES, 0, struct.pack('<3I', pages, PAGE, MIPS)), (TASKS, 0, bytes(tasks)), (DEPTHS, 0, bytes(depths))]
+                (PAGES, 0, struct.pack('<3I', pages, PAGE, MIPS)), (TASKS, 0, bytes(tasks)), (DEPTHS, 0, bytes(depths)), (KICKS, 0, bytes(kicks)), (CHAIN, 0, bytes(chain)), (JOINTS, 0, bytes(joints))]
     for p in range(pages): sections += [(BASE, p, b''.join(m.tobytes() for m in base[p])), (SURFACE, p, b''.join(m.tobytes() for m in surf[p]))]
     body = [pack(s) if s else b'' for _, _, s in sections]
     where = 32 + 32 * len(sections)

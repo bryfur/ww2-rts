@@ -1,0 +1,51 @@
+wait 1
+memory
+wheel 937 280 22
+wait 2
+hold w 0.4
+wheel 640 360 -22
+wait 0.6
+wheel 667 557 22
+wait 2
+hold w 0.4
+wheel 640 360 -22
+wait 0.6
+wheel 967 421 22
+wait 2
+hold w 0.4
+wheel 640 360 -22
+wait 0.6
+memory
+wheel 329 388 22
+wait 2
+hold w 0.4
+wheel 640 360 -22
+wait 0.6
+wheel 555 482 22
+wait 2
+hold w 0.4
+wheel 640 360 -22
+wait 0.6
+wheel 353 230 22
+wait 2
+hold w 0.4
+wheel 640 360 -22
+wait 0.6
+memory
+wheel 415 340 22
+wait 2
+hold w 0.4
+wheel 640 360 -22
+wait 0.6
+wheel 780 276 22
+wait 2
+hold w 0.4
+wheel 640 360 -22
+wait 0.6
+wheel 689 428 22
+wait 2
+hold w 0.4
+wheel 640 360 -22
+wait 0.6
+memory
+shot fly

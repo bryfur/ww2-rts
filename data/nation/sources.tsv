@@ -40,7 +40,84 @@ USHMM_POLES	USHMM, Holocaust Encyclopedia: Polish Victims	encyclopedia.ushmm.org
 USHMM_BERGA	USHMM, Holocaust Encyclopedia: Berga-Elster ("Schwalbe V"): prisoners in the Geilenberg programme. Encyclopedia of Camps and Ghettos (muse.jhu.edu/document/1981): about 15,000 in all	encyclopedia.ushmm.org/content/en/article/berga-elster-schwalbe-v	facts only	high
 USHMM_GHETTOS	USHMM, Holocaust Encyclopedia: Ghettos	encyclopedia.ushmm.org/content/en/article/ghettos	facts only	high
 USHMM_MARCHES	USHMM, Holocaust Encyclopedia: Death Marches	encyclopedia.ushmm.org/content/en/article/death-marches-1	facts only	high
+USHMM_BARB	USHMM, Holocaust Encyclopedia: Invasion of the Soviet Union, June 1941	encyclopedia.ushmm.org/content/en/article/invasion-of-the-soviet-union-june-1941	facts only	high
+USHMM_POW	USHMM, Holocaust Encyclopedia: Nazi Persecution of Soviet Prisoners of War	encyclopedia.ushmm.org/content/en/article/nazi-persecution-of-soviet-prisoners-of-war	facts only	high
+USHMM_POWTREAT	USHMM, Holocaust Encyclopedia: The Treatment of Soviet POWs: Starvation, Disease, and Shootings, June 1941-January 1942	encyclopedia.ushmm.org/content/en/article/the-treatment-of-soviet-pows-starvation-disease-and-shootings-june-1941january-1942	facts only	high
+USHMM_COMMISSAR	USHMM, Holocaust Encyclopedia: Commissar Order	encyclopedia.ushmm.org/content/en/article/commissar-order	facts only	high
+USHMM_WEHR	USHMM, Holocaust Encyclopedia: The German Military and the Holocaust	encyclopedia.ushmm.org/content/en/article/the-german-military-and-the-holocaust	facts only	high
+USHMM_GERJEWS	USHMM, Holocaust Encyclopedia: German Jews during the Holocaust	encyclopedia.ushmm.org/content/en/article/german-jews-during-the-holocaust	facts only	high
+USHMM_LIDICE	USHMM, Holocaust Encyclopedia: Lidice	encyclopedia.ushmm.org/content/en/article/lidice	facts only	high
+USHMM_ORADOUR	USHMM, Holocaust Encyclopedia: Oradour-sur-Glane	encyclopedia.ushmm.org/content/en/article/oradour-sur-glane	facts only	high
+USHMM_SALONIKA	USHMM, Holocaust Encyclopedia: Salonika	encyclopedia.ushmm.org/content/en/article/salonika	facts only	high
+USHMM_GREECE	USHMM, Holocaust Encyclopedia: Greece	encyclopedia.ushmm.org/content/en/article/greece	facts only	high
+USHMM_ARDEATINE	USHMM, Holocaust Encyclopedia: Ardeatine Caves Massacre	encyclopedia.ushmm.org/content/en/article/ardeatine-caves-massacre	facts only	high
+USHMM_FORCED	USHMM, Holocaust Encyclopedia: Forced Labor: An Overview	encyclopedia.ushmm.org/content/en/article/forced-labor-an-overview	facts only	high
+USHMM_DORA	USHMM, Holocaust Encyclopedia: Dora-Mittelbau: Overview	encyclopedia.ushmm.org/content/en/article/dora-mittelbau-overview	facts only	high
+USHMM_BELSEN	USHMM, Holocaust Encyclopedia: Bergen-Belsen	encyclopedia.ushmm.org/content/en/article/bergen-belsen	facts only	high
+USHMM_1939	USHMM, Holocaust Encyclopedia: 1939: Key Dates	encyclopedia.ushmm.org/content/en/article/1939-key-dates	facts only	high
+USHMM_1940	USHMM, Holocaust Encyclopedia: 1940: Key Dates	encyclopedia.ushmm.org/content/en/article/1940-key-dates	facts only	high
+USHMM_1941	USHMM, Holocaust Encyclopedia: 1941: Key Dates	encyclopedia.ushmm.org/content/en/article/1941-key-dates	facts only	high
+USHMM_1943	USHMM, Holocaust Encyclopedia: 1943: Key Dates	encyclopedia.ushmm.org/content/en/article/1943-key-dates	facts only	high
+USHMM_1944	USHMM, Holocaust Encyclopedia: 1944: Key Dates	encyclopedia.ushmm.org/content/en/article/1944-key-dates	facts only	high
+USHMM_KRAG	USHMM, photo archives: caption to the mass execution at Kragujevac, October 1941	collections.ushmm.org/search/catalog/pa1140017	facts only	high
+USHMM_CTX	USHMM: Resources on the German Military and the Holocaust, context sheets (after W. W. Beorn, Marching into Darkness, 2014)	ushmm.org/m/pdfs/German-military-context-sheets.pdf	facts only	high
+DHM_LENIN	Deutsches Historisches Museum, LeMO: Belagerung von Leningrad	dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/belagerung-von-leningrad	facts only	high
+DHM_WARSAW	DHM, LeMO: Der Warschauer Aufstand 1944; the lower counts for Wola as noted in our review, not opened	dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/warschauer-aufstand-1944	facts only	high
+DHM_EUROPE	DHM, LeMO: Europa unter deutscher Besatzung	dhm.de/lemo/kapitel/zweiter-weltkrieg/kriegsverlauf/europa-unter-deutscher-besatzung	facts only	high
+DHM_MURDER	DHM, LeMO: Völkermord	dhm.de/lemo/kapitel/zweiter-weltkrieg/voelkermord	facts only	high
+DHM_POLAND	DHM, LeMO: Das deutsche Besatzungsregime in Polen	dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/besatzungsregime-in-polen	facts only	high
+DHM_COLONY	DHM, LeMO: Kolonisierung und Vertreibung in Polen	dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/kolonisierung-und-vertreibung-in-polen	facts only	high
+DHM_POW	DHM, LeMO: Kriegsgefangenschaft	dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/kriegsgefangenschaft	facts only	high
+DHM_OST	DHM, LeMO: Der Partisanenkrieg im Osten	dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/partisanenkrieg-im-osten	facts only	high
+DHM_YUGO	DHM, LeMO: Der Partisanenkrieg in Jugoslawien	dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/partisanenkrieg-in-jugoslawien	facts only	high
+DHM_GREECE	DHM, LeMO: Der Partisanenkrieg in Griechenland	dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/partisanenkrieg-in-griechenland	facts only	high
+DHM_ZWANG	DHM, LeMO: Zwangsarbeit	dhm.de/lemo/kapitel/der-zweite-weltkrieg/industrie-und-wirtschaft/zwangsarbeit	facts only	high
+BARCH_ZWANG	Bundesarchiv: Zwangsarbeit im NS-Staat, Begriffe und Zahlen (after M. Spoerer, Zwangsarbeit unter dem Hakenkreuz)	bundesarchiv.de/zwangsarbeit/geschichte/auslaendisch/begriffe	facts only	high
+BPB_ZWANG	Bundeszentrale für politische Bildung: Kriegswirtschaft und Zwangsarbeit	bpb.de/themen/nationalsozialismus-zweiter-weltkrieg/der-zweite-weltkrieg/199405	facts only	high
+BPB_IZPB	Bundeszentrale für politische Bildung, Informationen zur politischen Bildung: foreigners were 46 per cent of those employed in farming, almost 40 per cent in industry	bpb.de/shop/zeitschriften/izpb/239456	facts only	high
+NSZA	Nazi Forced Labour Documentation Centre, Berlin: Italian military internees. Their dead: about 50,000, 50,000 to 60,000 or 25,000 in three German institutions, seen as search extracts	ns-zwangsarbeit.de/en/italian-military-internees	facts only	medium
+MONTESOLE	NS-Täter in Italien: the Monte Sole massacre	ns-taeter-italien.org/en/massacres/monte-sole	facts only	high
+KARLSHORST	Museum Berlin-Karlshorst and partners: burnt villages of Belarus, teaching material 2 (2022); quotes the jurisdiction decree of 13 May 1941	museum-karlshorst.de	facts only	high
+SIKORA	M. Sikora, Institute of National Remembrance: the army and the new rules of war, the massacre of civilians in Częstochowa (Polish)	ipn.gov.pl/pl/historia-z-ipn/229251	facts only	high
+BACHELIER	C. Bachelier: La SNCF sous l'Occupation allemande 1940-1944, documentary report (1996), summary	ahicf.com (Rails et histoire, online 2015)	facts only	high
 IPN_POMERANIA	Institute of National Remembrance: The Pomeranian Crime (exhibition book, Warsaw 2018); its figures by region after J. Böhler	przystanekhistoria.ipn.gov.pl/download/166/147596/Zbrodniapomorskaeng.pdf	facts only	high
+POHL	D. Pohl: Die Herrschaft der Wehrmacht, Institut für Zeitgeschichte, Munich 2008 (open access), pp. 53, 149-150, 256, 275, 328-329	open.ifz-muenchen.de/bitstreams/5c6c2db7-5499-448e-85ed-26990e3f9147	facts only	high
+IPN_EVENTS	Institute of National Remembrance: articles on Złoczew, Szczuczki and Częstochowa, the close of the inquiry into Katowice (2005), brochure on the defenders of the Polish post office; read by the armies agent, see data/oob/sources.tsv	ipn.gov.pl	facts only	high
+IPN_KATYN	S. Kalbarczyk, Institute of National Remembrance: The Katyn Massacre	eng.ipn.gov.pl/en/news/3996	facts only	high
+DZIEJE	Polish Museum of History and PAP: the deportations of Polish citizens into the Soviet Union (Polish), with the figures of the NKVD	dzieje.pl/node/9409	facts only	high
+MELTYUKHOV	M. Meltyukhov: The Soviet-Polish wars, part 3, from Soviet army files (Russian)	militera.lib.ru/research/meltyukhov2/03.html	facts only	high
+SCIENCESPO	Sciences Po, Mass Violence and Resistance: Babi Yar; read by the armies agent	sciencespo.fr/mass-violence-war-massacre-resistance	facts only	high
+ASTASHKIN	D. Astashkin: murders in psychiatric hospitals of north-west Russia, 2022; read by the armies agent	spbiiran.ru	facts only	high
+GEDENKORTE	Gedenkorte Europa 1939-1945: Nea Kerdyllia; read by the armies agent	gedenkorte-europa.eu	facts only	high
+DLF_SCHECK	Deutschlandfunk: Massaker an schwarzen französischen Soldaten, after R. Scheck; read by the armies agent	deutschlandfunk.de	facts only	high
+USHMM_SOBIBOR	USHMM, Holocaust Encyclopedia: Sobibor uprising; read by the armies agent	encyclopedia.ushmm.org	facts only	high
+UNWCC	United Nations War Crimes Commission: History (1948); read by the armies agent	phdn.org/archives/www.ess.uwe.ac.uk/WCC/warcrimgenrls.htm	facts only	high
+GODDI	F. Goddi on General Francesco Zani, Istorijski zapisi 1-2/2022	istorijskizapisi.me	facts only	high
+HYYTIA	MTV Uutiset, 2 September 2008, on O. Hyytiä, Suomalainen Itä-Karjala 1941-1944 (Finnish)	mtvuutiset.fi/artikkeli/1963640	facts only	high
+BPB_REDARMY	Bundeszentrale für politische Bildung: Verhalten der Roten Armee gegenüber der Bevölkerung	bpb.de/themen/deutsche-teilung/ddr-kompakt/521066	facts only	high
+GEBHARDT	M. Gebhardt: Als die Soldaten kamen (2015), reading sample	bpb.de/system/files/dokument_pdf/Leseprobe%20Gebhardt.pdf	facts only	medium
+USHMM_ODESSA	USHMM, Holocaust Encyclopedia: Odesa	encyclopedia.ushmm.org/content/en/article/odessa	facts only	high
+USHMM_POGROMS	USHMM, Holocaust Encyclopedia: Pogroms	encyclopedia.ushmm.org/content/en/article/pogroms	facts only	high
+USHMM_LVOV	USHMM, Holocaust Encyclopedia: Lvov	encyclopedia.ushmm.org/content/en/article/lvov	facts only	high
+USHMM_KOVNO	USHMM, Holocaust Encyclopedia: Kovno	encyclopedia.ushmm.org/content/en/article/kovno	facts only	high
+USHMM_BULGARIA	USHMM, Holocaust Encyclopedia: Bulgaria	encyclopedia.ushmm.org/content/en/article/bulgaria	facts only	high
+USHMM_JASENOVAC	USHMM, Holocaust Encyclopedia: Jasenovac	encyclopedia.ushmm.org/content/en/article/jasenovac	facts only	high
+JEDWABNE	Polish Radio, 10 July 2026, on the inquiry of the Institute of National Remembrance (R. Ignatiew, 2000 to 2003) and the work of A. Żbikowski	polskieradio.pl/395/7784/Artykul/3707179	facts only	medium
+IPN_VOLHYNIA	Institute of National Remembrance: Neighbours' blood. Genocide in Volhynia and Galicia 1943-1945 (exhibition, English)	bydgoszcz.ipn.gov.pl/download/324/881388	facts only	high
+IPN_LWOW	PAP on the closed inquiry of the Institute of National Remembrance, Katowice, into the NKVD's murders in the prisons of Lwów (Polish)	dzieje.pl/node/128161	facts only	high
+DZIEJE_TORZ	PAP: 70th and 73rd anniversary of the murders at Torzeniec, with a witness and the text of the monument (Polish)	dzieje.pl/node/2212; node/11165	facts only	high
+YAHAD_SZCZ	Yahad-In Unum, map of execution sites: Szczucin; 25 Jews shot after they had buried Polish soldiers whom Germans had murdered	yahadmap.org/en/szczucin-lesser-poland-poland/village-1239	facts only	medium
+YAHAD_BT	Yahad-In Unum, map of execution sites: Bila Tserkva, with the testimony of the SS officer in command	yahadmap.org/en/bila-tserkva-kyiv/village-1971	facts only	high
+EHRI	European Holocaust Research Infrastructure, online course: Lieutenant Groscurth's report of 21 August 1941	training.ehri-project.eu/node/78	facts only	high
+DH_VINKT	La Dernière Heure, 26 May 2015: Le massacre de Vinkt, with a German soldier who saw it	dhnet.be/archives-journal/2015/05/26	facts only	medium
+ROH	Roll-of-Honour: Le Paradis, the text of the Ministry of Defence	roll-of-honour.com/Overseas/leparadis.html	facts only	medium
+HISTORYNET	HistoryNet: the Wormhoudt massacre, 80 years ago	historynet.com/undying-bravery-the-wormhoudt-massacre-80-years-ago	facts only	medium
+ILPOST	Il Post, 16 February 2023: Domenikon, after V. Sinapi, Domenikon 1943 (Italian)	ilpost.it/2023/02/16/strage-domenikon-seconda-guerra-mondiale-grecia	facts only	medium
+KLATT	W. Klatt: Progress of Agricultural Recovery in Germany, 7th International Conference of Agricultural Economists (1949), pp. 202-203 and 212-213, from the statistical handbook of the German Minister of Food	ageconsearch.umn.edu/record/209441	facts only	high
+BRECHER	Zwangsarbeit in Worms (project of the University of Mainz on forced labour in Rhineland-Palatinate): official rations of Soviet workers from October 1942	zwangsarbeit.rlp.geschichte.uni-mainz.de/Forschung_Brecher.pdf	facts only	high
+GLAUNING	C. Glauning, Stiftung Saechsische Gedenkstaetten: rations of Soviet workers and prisoners raised to those of other prisoners in August 1944	stsg.de/cms/sites/default/files/dateien/texte/Glauning.pdf	facts only	high
+WP_NKVD	Wikipedia: NKVD prisoner massacres	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_EVENTS	Wikipedia, articles on the single massacres named in the text; read by the armies agent. A better source is wanted for each	en.wikipedia.org	CC BY-SA text, facts only	medium
 IPN_TANNENBERG	Institute of National Remembrance, Poznań: Operation Tannenberg, Einsatzgruppen in Poland 1939, five charts	eng.ipn.gov.pl/download/2/47692/INFOGRAPHICSOTEN05.pdf	facts only	high
 YV_EG	Yad Vashem, Shoah Resource Center: Einsatzgruppen	wwv.yadvashem.org/yv/pdf-drupal/Einsatzgruppen.pdf	facts only	high
 JEDYNAK	K. Jedynak: German repressions in the Częstochowa area during the Second World War, Totalitarian and 20th Century Studies (Pilecki Institute, 2019), pp. 404-420	totalitarianstudies.instytutpileckiego.pl	facts only	high

@@ -35,7 +35,7 @@ def run(folder):
     only, poor = [a for a in sheet.args() if a and a[0] != '-'], 0
     for line in open(os.path.join(folder, 'list')):
         w = line.split('#')[0].split()
-        if not w: continue
+        if not w or 'def make(' not in open(os.path.join(folder, w[0])).read(): continue        # those made with another family's kit are checked when they are made
         bpy.ops.wm.read_factory_settings(use_empty=True); told = io.StringIO()
         with contextlib.redirect_stdout(told): M = importlib.import_module(w[0][:-3]).make(*w[1:]); root = M.build() if not only or M.name in only else None
         if root: poor += bool(look(root))

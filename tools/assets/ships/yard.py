@@ -166,8 +166,8 @@ class Ship:
         if breakwater:
             q = breakwater; b = s.width(q, s.top(q)) * .85; z = s.top(q)
             for sg in (1, -1): p = [(q + 1.6, 0, z), (q, sg * b, z), (q, sg * b, z + .75), (q + 1.6, 0, z + .95)]; m.poly(p, flip=sg < 0); m.poly([(e - .1, f, g) for e, f, g in p[::-1]], flip=sg < 0)
-        mast(m, L * .488, s.top(L * .488), s.top(L * .488) + 3.2, .07, .04, n=4, core=1); e = -L * .49; z = s.top(e); e = s.h.end(e, z, .01) + .2; mast(m, e, z, z + 3.6, .07, .04, n=4, core=1, rake=.15)
-        s.M.place('ensign', (e - .5, 0, z + 3.2), turn=math.pi)
+        f = max(.3, min(1.0, L / 45)); mast(m, L * .488, s.top(L * .488), s.top(L * .488) + 3.2 * f, .07 * f, .04 * f, n=4, core=1); e = -L * .49; z = s.top(e); e = s.h.end(e, z, .01) + .2; mast(m, e, z, z + 3.6 * f, .07 * f, .04 * f, n=4, core=1, rake=.15)
+        s.M.place('ensign', (e - .5 * f, 0, z + 3.2 * f), turn=math.pi)
 
     def merged(s):
         """for the furthest level: what stands on each other becomes one block; the tallest and longest first"""

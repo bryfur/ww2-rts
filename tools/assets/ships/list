@@ -61,12 +61,16 @@ royal_navy.py Town
 royal_navy.py Leander
 royal_navy.py Arethusa
 royal_navy.py Danae
+royal_navy.py KingGeorgeV
+royal_navy.py York
+royal_navy.py Dido
 french_big.py Dunkerque
 french_big.py Bretagne
 french_big.py Courbet
 french_big.py Suffren
 french_big.py Galissonniere
 french_big.py DuguayTrouin
+french_big.py Richelieu
 other_big.py Gangut
 other_big.py Kirov
 other_big.py Cavour
@@ -77,6 +81,9 @@ other_big.py Eidsvold
 other_big.py NielsJuel
 other_big.py Vainamoinen
 other_big.py Sverige
+other_big.py Trento
+other_big.py Tordenskjold
+other_big.py PederSkram
 carriers.py ArkRoyal
 carriers.py Courageous
 carriers.py Illustrious
@@ -98,3 +105,80 @@ merchants.py RhineBarge
 merchants.py DanubeBarge
 merchants.py PaddleTug
 merchants.py Lighter
+naval_air.py swordfish
+naval_air.py skua
+deckload.py CarrierDeckload
+smallcraft.py BoatF
+smallcraft.py Bremse
+smallcraft.py BoatM15
+smallcraft.py Mazur
+smallcraft.py Nieuchwytny
+smallcraft.py CutterKU
+smallcraft.py Baltyk
+smallcraft.py Prahm
+smallcraft.py Galeas
+smallcraft.py Smack
+smallcraft.py Tjalk
+smallcraft.py ThamesBarge
+smallcraft.py Caique
+smallcraft.py BargeCoal
+smallcraft.py BargeTimber
+smallcraft.py BargeGrain
+smallcraft.py TankBarge
+smallcraft.py LogRaft
+smallcraft.py Lightship
+smallcraft.py BuoyCan
+smallcraft.py BuoyCone
+smallcraft.py BuoyLight
+smallcraft.py BuoyMooring
+smallcraft.py BuoySpar
+smallcraft.py SeaMine
+shipwreck.py poland Gryf sunk
+shipwreck.py destroyers Wicher side
+shipwreck.py poland MonitorPL sunk
+shipwreck.py poland Haller sunk
+shipwreck.py poland Jaskolka broken
+shipwreck.py smallcraft Mazur side
+shipwreck.py smallcraft Baltyk sunk
+shipwreck.py german_small BoatM35 broken
+shipwreck.py german_small BoatM35 sunk
+shipwreck.py german_small BoatT23 side
+shipwreck.py german_small BoatS sunk
+shipwreck.py destroyers Z1934 sunk
+shipwreck.py destroyers Z1934 side
+shipwreck.py destroyers Z1934 broken
+shipwreck.py destroyers Z1936 broken
+shipwreck.py destroyers ClassAI side
+shipwreck.py destroyers ClassAI broken
+shipwreck.py destroyers ClassVW sunk
+shipwreck.py destroyers Grom broken
+shipwreck.py destroyers Bourrasque broken
+shipwreck.py destroyers Sleipner sunk
+shipwreck.py german_big GrafSpee sunk
+shipwreck.py german_big Hipper side
+shipwreck.py german_big Konigsberg side
+shipwreck.py german_big Scharnhorst sunk
+shipwreck.py other_big Eidsvold broken
+shipwreck.py other_big Eidsvold side
+shipwreck.py french_big Bretagne side
+shipwreck.py french_big Dunkerque sunk
+shipwreck.py other_big Gangut sunk
+shipwreck.py other_big Cavour sunk
+shipwreck.py royal_navy Town side
+shipwreck.py merchants Tramp sunk
+shipwreck.py merchants Tramp side
+shipwreck.py merchants Tramp broken
+shipwreck.py merchants Coaster sunk
+shipwreck.py merchants Coaster side
+shipwreck.py merchants Collier broken
+shipwreck.py merchants Tanker broken
+shipwreck.py merchants Tanker sunk
+shipwreck.py merchants OreShip sunk
+shipwreck.py merchants Liner side
+shipwreck.py merchants Passenger sunk
+shipwreck.py merchants Passenger side
+shipwreck.py merchants Trawler sunk
+shipwreck.py merchants VBoot broken
+shipwreck.py merchants Tug sunk
+shipwreck.py merchants RhineBarge sunk
+shipwreck.py merchants DanubeBarge sunk

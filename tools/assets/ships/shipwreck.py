@@ -175,5 +175,17 @@ def wreck(M, state):
 def make(script='poland', name='Gryf', state='sunk'): return wreck(importlib.import_module(script).make(name), state)
 
 
+def table(out):
+    """data/units/ship_wrecks.tsv: which broken ships the list holds, and how deep the water must be there"""
+    rows = []
+    for l in open(os.path.join(H, 'list')):
+        w = l.split()
+        if w and w[0] == 'shipwreck.py': M = make(*w[1:]); rows.append(f'{w[2]}\t{w[3]}\t{M.name}\t{M.need:.1f}\t{M.ship.L:g}')
+    with open(out, 'w') as f:
+        f.write('model\tstate\twreck\tdepth\tlength\n# Broken ships (tools/assets/ships/shipwreck.py, which writes this table: shipwreck.py --table). model: the living ship, as in ship_looks.tsv. state: sunk upright, on her side, bow broken off.\n'
+                '# wreck: name of the model; its z = 0 is the surface of the water, x the way she pointed. depth: metres of water she needs there to lie on the bottom, or to float (broken). A state of a ship that is not here: add a line to tools/assets/ships/list.\n' + '\n'.join(rows) + '\n')
+
+
 if __name__ == '__main__':
+    if '--table' in sys.argv: table('data/units/ship_wrecks.tsv'); sys.exit()
     bpy.ops.wm.read_factory_settings(use_empty=True); a = [q for q in sheet.args() if q and q[0] != '-']; M = make(*a); done(M, M.ship.L * 1.15, 1024)

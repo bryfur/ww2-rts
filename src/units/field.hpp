@@ -134,6 +134,7 @@ struct Track {
     uint32_t seed = 0;                          // what makes its men differ: from its name, so that it is the same company in any battle
     int shown = -2;                             // the beat its stances are for, by its end
     int cached = -1, tiles = -1;                // the beat the bodies are for, by its end; and how much of the land was known
+    int land = -1;                              // Land::seen then
     bool anew = true;                           // they were put in their places then, and did not come from where they were left
     int turn = 0;                               // of `kept`
     struct Kept { float ax = 1e9f, ay = 0, dir = 0, x = 0, y = 0; uint8_t by = 0; };

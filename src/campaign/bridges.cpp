@@ -47,6 +47,9 @@ void Campaign::fell(Bridge& b, int minute, uint8_t by) {
 // of the delay, and 50 charges in a thousand that fail; both numbers are ours, without a source, written before the first run. After the first runs two things were changed: the delay
 // from 85 and 115 minutes to 88 for both, because the sources say that both bridges went together; and that only troops on its square take a bridge whole, not the front line having moved,
 // after that had happened in 5 of 40 wars at 5:00. What the war itself decides is whether a bridge goes at all, and when, where the enemy has to march to it first; nobody has compared that with history yet.
+// Tried on 22 December 2026 and left out (branch physics, fb51cd6, with its rules laid down beforehand and its 38 cases by oob): each war draws the delay of another bridge of 1939 or 1940. In 40 wars Tczew's
+// went at 4:45 in 32, and at Swidry Male, which the enemy has to march to, 35 of 36 within an hour of his coming, where history's stood for 11 hours 20 minutes. Far too early, both.
+// To be tried next, by oob's reading of the sources, on bridges not used so far: one is held open while troops of its own side are still beyond it, and goes soon after they are over. Battles do so already.
 void Campaign::demolitions() {
     const int now = hour * 60;
     for (const Charge& q : charges) {                           // from its day on it stands prepared, if its nation still holds it

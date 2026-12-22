@@ -7,6 +7,7 @@
 #include "paper.hpp"
 #include "render/terrain.hpp"
 #include "render/text.hpp"
+#include "physics/heap.hpp"
 #include "scenario/mokra.hpp"
 #include "sim/sim.hpp"
 #include "sound/break.hpp"
@@ -270,6 +271,8 @@ public:
     // Bridges that are blown now: by whoever has set their state in the world. src/physics takes them from here and lets them fall.
     struct Blown { uint64_t id; double at; };                   // map::Bridge::id; seconds of the calendar
     std::vector<Blown> blown;
+    // What the war has left of houses and trees round the camera, by tiles: src/physics writes it, whoever puts men and vehicles there reads it.
+    physics::Lefts left;
     // Where vehicles near the camera drive in the beat being shown, piece by piece: src/physics takes them from here, for what they press down.
     struct Track { double at, x0, y0, x1, y1; float half, tonnes, apart = 0.8f; bool chains = false, road = false; };        // seconds of the calendar; map metres; apart: from the middle to a wheel or chain
     std::vector<Track> tracks;

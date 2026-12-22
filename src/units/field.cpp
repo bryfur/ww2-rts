@@ -671,9 +671,15 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
     // their way and see the trees in the next beat.
     if (t.cached == clock && (t.tiles == land.tiles() || !t.anew || t.cast->travel == Travel::Rail)) return t.bodies;
     const bool fresh = t.cached != clock;
+    const int seen = land.seen(t.s[2].mx, t.s[2].my);            // a house that falls sends nobody anywhere before the next beat
     if (t.tiles != land.tiles()) for (auto& k : t.kept) k.clear();
+    // Something has fallen near by: whoever's place is still good keeps it, also behind the house that stands. The others look for a new one.
+    else if (t.land != seen) for (auto& k : t.kept) for (size_t i = 0; i < k.size(); ++i) {
+        const bool foot = i < t.cast->items.size() && man(t.cast->items[i].model), house = k[i].by == Land::Corner || k[i].by == Land::Wall;
+        if (land.clearance(k[i].x, k[i].y, 0.5f) < 0.4f || (!foot && land.rubble(k[i].x, k[i].y, 1.5f) < 1.4f) || (house && land.clearance(k[i].x, k[i].y, 4) > 3.5f && land.rubble(k[i].x, k[i].y, 2) > 1.5f)) k[i] = {};
+    }
     if (fresh) t.brisk = hurry, t.retimed = 0, t.anew = t.cached < 0 || clock - t.cached > 2 * int(t.secs) + 10 || t.left_.size() != t.cast->items.size(), ++t.turn;
-    t.cached = clock, t.tiles = land.tiles(), t.routes.clear(), t.driven = 0;
+    t.cached = clock, t.tiles = land.tiles(), t.land = seen, t.routes.clear(), t.driven = 0;
     const int m = t.turn % 3;
     if (t.anew) layout(t, t.s[0], seed, (m + 1) % 3), p0_.swap(places_), layout(t, t.s[1], seed, (m + 2) % 3), p1_.swap(places_);
     layout(t, t.s[2], seed, m);
@@ -745,12 +751,12 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
                 const float wide = std::max(room(it, a, c.travel), room(it, b, c.travel)), dx = o.x1 + o.ox1 - me.x, dy = o.y1 + o.oy1 - me.y, l = hyp(dx, dy);
                 static thread_local std::vector<physics::Point2> guide;
                 guide.assign(1, {me.x, me.y});
-                if (land.route(me.x, me.y, me.x + dx, me.y + dy, wide, way)) for (size_t q = 1; q + 1 < way.size(); ++q) { const float s = float(q) / float(way.size() - 1); guide.push_back({me.x + dx * s - dy / l * way[q], me.y + dy * s + dx / l * way[q]}); }
+                if (land.route(me.x, me.y, me.x + dx, me.y + dy, wide, way, spins)) for (size_t q = 1; q + 1 < way.size(); ++q) { const float s = float(q) / float(way.size() - 1); guide.push_back({me.x + dx * s - dy / l * way[q], me.y + dy * s + dx / l * way[q]}); }
                 guide.push_back({me.x + dx, me.y + dy});
                 if (size_t(t.driven) == t.drives.size()) t.drives.emplace_back();
                 physics::Drive& d = t.drives[size_t(t.driven)];
                 const bool known = land.tiles() > 0;
-                physics::plan({it.role == Item::Fighting && !spins ? 5.5f : 6.5f, spins, wide * 0.8f}, {me.x, me.y, w.h}, guide, !b.moving && !road, q.h, [&](float x, float y, float cap) { return known ? land.space(x, y, cap) : cap; }, d);
+                physics::plan({it.role == Item::Fighting && !spins ? 5.5f : 6.5f, spins, wide * 0.8f}, {me.x, me.y, w.h}, guide, !b.moving && !road, q.h, [&](float x, float y, float cap) { return known ? land.space(x, y, cap, spins) : cap; }, d);
                 if (!d.empty()) o.drive = int16_t(t.driven++), far = d.length;
             }
         }
@@ -822,7 +828,7 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
         if (host && host->reach > 0) o.host = it.host;
         else if (moving && !o.led && o.drive < 0 && c.travel != Travel::Rail) {
             const float wide = std::max(room(it, a, c.travel), room(it, b, c.travel));
-            if (land.route(w.x + w.ox, w.y + w.oy, o.x1 + o.ox1, o.y1 + o.oy1, wide, way)) o.route = int32_t(t.routes.size()), o.steps = int32_t(way.size()) - 1, t.routes.insert(t.routes.end(), way.begin(), way.end());
+            if (land.route(w.x + w.ox, w.y + w.oy, o.x1 + o.ox1, o.y1 + o.oy1, wide, way, tracked(it.model))) o.route = int32_t(t.routes.size()), o.steps = int32_t(way.size()) - 1, t.routes.insert(t.routes.end(), way.begin(), way.end());
         }
         const bool carried = towed_ && it.inside;
         o.hideMove = carried ? true : w.hide && q.hide;
@@ -932,13 +938,13 @@ void Field::at(const Track& t, size_t item, float f, float size, float& x, float
 }
 float Field::roomAt(float x, float y) const {
     if (land.tiles() <= 0 || !land.has(x, y)) return 1;
-    return land.water(x, y) ? -1 : land.clearance(x, y, 1);
+    return land.water(x, y) ? -1 : std::min(land.clearance(x, y, 1), land.rubble(x, y, 1));
 }
 const Works& Field::worksOf(Track& t) {
     const Stance& s = t.s[2];
     const int dug = s.form == Line && !s.moving && t.s[1].form == Line ? s.dug : 0;
     // It is looked at anew when the picture would change: another place, another stage, a hand deeper, more of the land known.
-    const std::array<float, 5> of{s.x, s.y, s.dir, float(dug < kLinked ? 0 : dug / 25 + 1), float(land.tiles())};
+    const std::array<float, 5> of{s.x, s.y, s.dir, float(dug < kLinked ? 0 : dug / 25 + 1), float(land.seen(s.x, s.y))};
     if (of != t.worksFor) t.worksFor = of, t.works = units::worksOf(*t.cast, s.x, s.y, s.dir, dug, t.seed, [&](float x, float y) { return roomAt(x, y); }), ++t.worksTurn;
     return t.works;
 }

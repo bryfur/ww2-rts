@@ -73,3 +73,8 @@ wizna_pop	Popławski, on the defence of Wizna, Białostockie Teki Historyczne 13
 geonames	GeoNames, licence CC BY 4.0: must be named in the game's credits	https://www.geonames.org	Coordinates of villages in positions.tsv, positions_forts.tsv and battles.tsv
 balsi	Balsi.de, pages on German divisions, with command posts by date and losses; for the 30th Division from captured files in Moscow (ZAMO, collection 500, inventory 12477, file 225)	https://www.balsi.de	Command posts and losses in September 1939
 okhit	okh.it, short histories of German divisions	http://www.okh.it	Assembly area of the 29th Division
+forczyk	Robert Forczyk, Case White, 2019; Polish edition Fall Weiss, Rebis 2020: the chapters on Mława, Mokra and the Bzura that the publisher let two sites print, without the notes	https://histmag.org/Armia-Modlin-i-bitwa-pod-Mlawa-21086	Losses after German returns (battles.tsv)
+zbiam	Bitwa nad Bzurą, Wojsko i Technika Historia, on the publisher's site	https://zbiam.pl/artykuly/bitwa-nad-bzura-3/	Losses on the Bzura (battles.tsv)
+tetragon14	Bitwa nad Bzurą 1939 w dokumentach i wspomnieniach, volume 1, 14 Wielkopolska Dywizja Piechoty, Tetragon 2019: introduction, with German war diaries	https://www.tetragon.com.pl/wp-content/uploads/2019/05/Fragment-Bzura-14-DP.pdf	Losses on the Bzura (battles.tsv)
+paciorek	Kronika Bitwy nad Bzurą, a private chronicle of the 26th Division	https://paciorek.org/bitwa/?page_id=43	Losses on the Bzura (battles.tsv)
+greszta	Piotr Greszta, Tomaszów Lubelski 1939, Bellona 2023: a chapter	https://histmag.org/Jak-przebiegala-pierwsza-faza-bitwy-pod-Tomaszowem-Lubelskim-26241	First battle of Tomaszów Lubelski (battles.tsv)

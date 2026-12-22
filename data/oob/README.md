@@ -37,7 +37,7 @@ ready on 1 September; outline: later).
 | `formations.tsv` | The regiments and battalions in that tree, as patterns with English and native names |
 | `support_units.tsv` | Staffs, signals, supply columns, workshops, medical units: men, horses, vehicles, weapons |
 | `equipment.tsv` | Weapons, tanks and cars by name, with the kind and design the economy knows them by and the name the battle uses |
-| `battles.tsv` | The battles of September 1939 by day and side: who fought, who held what at dusk, what it cost; 201 rows on 54 battles |
+| `battles.tsv` | The battles of September 1939 by day and side: who fought, who held what at dusk, what it cost; 220 rows on 55 battles |
 | `positions.tsv` | Where the regiments, and some battalions, stood in Poland on 1 September 1939 at 04:45; 290 rows for 131 units |
 | `positions_forts.tsv` | Poland's works of concrete on that day: how many were planned, finished, begun, and dummies; 78 rows |
 | `timeline.tsv` | Decisions of the nations to July 1941, with condition and fallback. Columns in `docs/areas.md` |
@@ -165,7 +165,9 @@ the losses of German divisions from 1 September to the end.
 - Numbers are one value or a range `a-b`. Empty means not known, never nought. `tanks_out` counts tanks that stood still that day, most of which ran again; `tanks_lost` those written off.
 - `figures` says what kind of number it is: `own` the side's own returns, `count` graves, names or a historian's count, `mixed` parts of both, `estimate` a guess, by a historian or by us (the note says which),
   `claim` what one side said of the other, or propaganda. Do not fit anything to a `claim`; check.py refuses one with confidence `high`.
-- German losses in Polish books of before 1990 are far above the German returns: Mława has 5,800 there and 900 to 970 in the returns. Where both are known the row has the returns and the note the other number.
+- German losses in Polish books of before 1990 are far above the German returns: Mława has 5,800 there and 900 to 1,000 by two authors who used the returns. Where both are known the row has the returns and the note the other number.
+- Best ground for a fit, because they come from returns or two sources agree: 3rd Army 1 to 4 September, I Corps 1 to 3 September, XIX Corps in the Corridor, XXI Corps on the Osa, the 30th and 19th Divisions and the
+  35th tank regiment on the Bzura, and the "Whole campaign" rows. Tomaszów Mazowiecki has one origin only.
 - Source `forum`: readers' copies of German returns, of which we saw only the extracts a search engine gives, because the sites let no program read them. A row that rests on it alone is never higher than `medium`; to be checked against T-314 and T-315.
 
 ## Positions

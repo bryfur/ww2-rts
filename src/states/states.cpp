@@ -695,9 +695,9 @@ void States::matters() {
     for (size_t r = 0; r < asked_.size(); ++r) if (asked_[r] >= 0 && data->acts[r].power == player) lastAsked_ = std::max(lastAsked_, today);        // something else lies there
     if (today - lastAsked_ < 14 || last_.side[player].beaten) return;
     for (auto& c : crises_) if (c.stage >= Talks && c.stage < Fighting && (c.claimant == player || c.rise || c.table == 1 || c.brief == 1)) return;
-    // Within two quarters of its own; and drawn forward by one, when nothing has been asked for two months.
+    // Within two quarters of its own; and drawn forward by one, when nothing has been asked for eighty days.
     int best = -1;
-    for (size_t i = 0; i < data->matters.size(); ++i) if (const auto& m = data->matters[i]; m.power == player && !settled_[i] && (books || !m.books) && today >= m.from - (today - lastAsked_ >= 60 ? 91 : 0) && today < m.from + 3 * 91 && holds(m.needs, last_))
+    for (size_t i = 0; i < data->matters.size(); ++i) if (const auto& m = data->matters[i]; m.power == player && !settled_[i] && (books || !m.books) && today >= m.from - (today - lastAsked_ >= 80 ? 91 : 0) && today < m.from + 3 * 91 && holds(m.needs, last_))
         if (best < 0 || m.from < data->matters[size_t(best)].from) best = int(i);
     if (best >= 0) matter_ = best, matterDue_ = today + 14, lastAsked_ = today;
 }

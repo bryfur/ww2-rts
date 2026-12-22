@@ -97,13 +97,13 @@ struct Desk {
         case E::Call: t += e.value >= 3 ? " Everybody is called up." : e.value == 2 ? " A part of the reservists is called up." : " The border is manned."; break;
         case E::Dial: {
             static const std::pair<const char*, const char*> names[] = {{"floor.tanks", "Works for tanks"}, {"floor.planes", "Works for aircraft"}, {"floor.guns", "Works for guns"}, {"floor.ammo", "Works for shells"}, {"floor.trucks", "Works for lorries"}, {"floor.ships", "Yards"},
-                {"steel.tanks", "Steel for tanks"}, {"steel.planes", "Metal for aircraft"}, {"steel.ammo", "Steel for shells"}, {"steel.guns", "Steel for guns"}, {"invest.floor", "New workshops"}, {"abroad.arms", "Weapons from abroad"}, {"comb", "Workers moved to the arms works"}, {"protect", "Skilled men kept from the army"}, {"spares", "Engines and spare parts"}, {"callup.army", "Recruits for the army"}};
+                {"steel.tanks", "Steel for tanks"}, {"steel.planes", "Metal for aircraft"}, {"steel.ammo", "Steel for shells"}, {"steel.guns", "Steel for guns"}, {"invest.floor", "New workshops"}, {"abroad.arms", "Weapons from abroad"}, {"comb", "Workers moved to the arms works"}, {"protect", "Skilled men kept from the army"}, {"spares", "Engines and spare parts"}, {"callup.army", "Recruits for the army"}, {"mix.leo45", "Modern bombers"}, {"mix.ms406", "Modern fighters"}};
             const std::string key = e.key.substr(e.key[0] == '=');
             std::string name = key;
             for (auto& [id, word] : names) if (key == id) name = word;
             if (key == "week") { t += " Men work " + std::to_string(e.value) + " hours a week" + time(e) + "."; break; }
             if (key == "money") { t += " Our money keeps " + (e.value >= 1000 ? std::string("its worth in gold") : std::to_string(e.value / 10) + " parts in a hundred of its worth in gold") + time(e) + "."; break; }
-            t += " " + name + ": " + (e.key[0] == '=' ? "set anew" : more(e.value - 100)) + time(e) + ".";
+            t += " " + name + ": " + (e.key[0] == '=' ? "a share of the works of their own" : more(e.value - 100)) + time(e) + ".";
         }
         }
         return t;

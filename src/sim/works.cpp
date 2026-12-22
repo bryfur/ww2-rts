@@ -204,7 +204,7 @@ void Battle::found(int i) {
         Bunker b;
         const float a = float(k) * 2.399963f, r = c.posts > 1 ? 130 * std::sqrt((float(k) + 0.5f) / float(c.posts)) : 0;
         b.x = c.x / 10 + int32_t(r * std::cos(a)), b.y = c.y / 10 + int32_t(r * std::sin(a));
-        b.id = 0x7full << 56 | uint64_t(c.id & 0xfffff) << 32 | uint64_t(uint32_t(tick) & 0xffffff) << 8 | uint64_t(k);        // byHand()
+        b.id = 0x7full << 56 | uint64_t(c.id & 0xffffff) << 32 | uint64_t(uint32_t(tick) & 0xffffff) << 8 | uint64_t(k);        // byHand()
         b.stands = b.built = c.works, b.wire = c.wire, b.mines = c.mines, b.side = c.side, b.holder = i;
         all.push_back(b);
     }
@@ -280,7 +280,7 @@ void Battle::add(const std::vector<Bunker>& more) {
     for (const Bunker& b : more) {
         const auto it = std::lower_bound(bunkers.begin(), bunkers.end(), b.id, [](const Bunker& a, uint64_t id) { return a.id < id; });
         if (it == bunkers.end() || it->id != b.id) bunkers.insert(it, b);
-        else if (b.gone() != it->gone() ? b.gone() : it->holder < 0 && (b.holder >= 0 || b.since > it->since || b.stands < it->stands)) *it = b;
+        else if (b.gone() != it->gone() ? b.gone() : it->holder < 0 && (b.holder >= 0 || std::max(b.since, b.left) > std::max(it->since, it->left) || (b.left == it->left && b.stands < it->stands))) *it = b;
     }
 }
 
@@ -335,7 +335,7 @@ void Battle::collapse() {
     for (size_t k = 0; k < bunkers.size(); ++k) if (const Bunker& b = bunkers[k]; b.state == Bunker::Prepared && !b.spared) {
         const int32_t x = b.x * 10, y = b.y * 10;
         if (b.laid <= 1000 && !(b.holder < 0 && hands(b, b.by) && nearby(x, y, 1500, 1500, [&](int, const Quick& q) { return q.side != uint8_t(b.by) && q.flags & fEffective && q.seen >= 300; }))) continue;
-        if (nearby(x, y, 600, 600, [&](int, const Quick& q) { return q.side == uint8_t(b.by) && !(q.flags & (fGone | fRouted)); })) continue;
+        if (b.holder >= 0 || nearby(x, y, 600, 600, [&](int, const Quick& q) { return q.side == uint8_t(b.by) && !(q.flags & (fGone | fRouted)); })) continue;
         const Side by = b.by;
         fall(k, Bunker::Blown, by), bunkers[k].known = uint8_t(1 << int(by));
         events.push_back({tick, "A work is blown up", -1, -1, int(by), b.x, b.y});
@@ -392,7 +392,7 @@ float Battle::tangled(const Company& c) const {
 
 void Battle::cut(int i, int j) {                                // riflemen, engineers or tanks before the wire and among the mines of another, for a beat
     const Company &a = companies[size_t(i)], &t = companies[size_t(j)];
-    if ((!t.wire && !t.mines) || without & Wire) return;
+    if ((!t.wire && !t.mines) || without & Wire || behind(t, a)) return;         // both lie on the side its works look to
     const bool tanks = armoured(a), sappers = types[a.type].branch == Branch::Engineer;
     const float bit = 1 / float(beats), many = tanks ? float(a.vehiclesRunning()) / 20 : float(a.men) / 130, able = 1 - float(a.suppression) / 1000;
     Harm& h = harm(j);

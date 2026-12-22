@@ -184,7 +184,7 @@ void Fights::bridges(Campaign& c, Fight& f, bool over) {
     uint8_t whose[2] = {};
     for (auto& m : f.members) if (!whose[size_t(m.side)]) whose[size_t(m.side)] = c.units[size_t(m.unit)].nation;
     c.giveBack(f.battle->bridges, f.scene.x, f.scene.y, whose[0], whose[1], over);
-    if (over) return c.wear(f.battle->bunkers, f.scene.x, f.scene.y);
+    if (over) return c.wear(f.battle->bunkers);
     const auto camp = camps(c);
     std::vector<sim::Bridge> now = f.battle->bridges;
     for (auto& b : now) b.state = sim::Bridge::Whole, b.fuse = -1;

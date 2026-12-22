@@ -4,7 +4,6 @@
 #include "campaign.hpp"
 #include "sim/sim.hpp"
 #include <algorithm>
-#include <cmath>
 
 namespace campaign {
 const Campaign::Worn* Campaign::wornAt(uint64_t id) const {
@@ -12,11 +11,11 @@ const Campaign::Worn* Campaign::wornAt(uint64_t id) const {
     return it != worn.end() && it->id == id ? &*it : nullptr;
 }
 
-// From a battle whose ground begins at (x, y), map metres. What was built there by hand, for that battle alone, is not the war's.
-void Campaign::wear(const std::vector<sim::Bunker>& from, double x, double y) {
+// From a battle. What was built there by hand, for that battle alone, is not the war's. Where a work stands is in its number: a crew among forts may have had it elsewhere, casemates().
+void Campaign::wear(const std::vector<sim::Bunker>& from) {
     for (const sim::Bunker& b : from) {
         if (sim::byHand(b.id) || (!b.gone() && b.stands >= b.built && b.wire >= 1000 && !b.mines)) continue;
-        Worn n{b.id, int32_t(std::lround(x + b.x)), int32_t(std::lround(y + b.y)), b.since, b.stands, b.wire, b.mines, uint8_t(!b.gone() ? Worn::Used : b.state == sim::Bunker::Blown ? Worn::Blown : Worn::Broken)};
+        Worn n{b.id, int32_t(uint32_t(b.id >> 32)), int32_t(uint32_t(b.id)), b.since, b.stands, b.wire, b.mines, uint8_t(!b.gone() ? Worn::Used : b.state == sim::Bunker::Blown ? Worn::Blown : Worn::Broken)};
         const auto it = std::lower_bound(worn.begin(), worn.end(), b.id, [](const Worn& a, uint64_t i) { return a.id < i; });
         if (it == worn.end() || it->id != b.id) worn.insert(it, n);
         else if (!it->gone()) *it = n;

@@ -488,7 +488,7 @@ public:
     };
     std::vector<Worn> worn;
     const Worn* wornAt(uint64_t id) const;                      // null: it is as it was
-    void wear(const std::vector<sim::Bunker>& from, double x, double y);        // a battle's, when it is over; its ground's south-west corner in map metres
+    void wear(const std::vector<sim::Bunker>& from);            // a battle's, when it is over
     const std::vector<Shelled::Spot>* shelledAt(int cell) const;                // null: nothing fell there
     void shell(const std::vector<sim::Torn>& from, double x, double y);         // a battle's, its ground's south-west corner in map metres
     int32_t hour = 0;                                           // on the one calendar, src/calendar.hpp: since midnight, 1 January 1936

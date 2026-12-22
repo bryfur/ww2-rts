@@ -390,7 +390,7 @@ inline bool byHand(uint64_t id) { return id >> 56 == 0x7f; }     // made for one
 struct Blown { uint64_t id; int when; };                        // for drawing: which, and in which second
 
 // Shelled ground, by cells of 64 m from the ground's corner; only those that were hit. It is remembered for whoever draws the
-// field and has no effect on the fighting. Where in its cell the n-th shell of a kind fell follows from the cell and n
+// field and this count has no effect on the fighting. Where in its cell the n-th shell of a kind fell follows from the cell and n
 // (src/physics), so whoever comes later sees the same craters and ruins as whoever watched.
 struct Torn {
     static constexpr int kCell = 64;

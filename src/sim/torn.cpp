@@ -1,5 +1,5 @@
 // What shells and bombs do to the ground, as far as a battle remembers it: how many fell in each cell of 64 m, and when houses
-// there caught fire. It has no effect on the fighting.
+// there caught fire. The count has no effect on the fighting; a single shell may break an empty work where it falls, stray().
 #include "sim.hpp"
 
 namespace sim {

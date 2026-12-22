@@ -1080,6 +1080,34 @@ static void places() {
         check(b.bunkers[1].state == Bunker::Blown && b.bunkers[0].state == Bunker::Whole, "then it goes, and the others stand");
         check(b.bunkersAs(Side::Germany)[1].state == Bunker::Whole && b.bunkersAs(Side::Poland)[1].gone(), "the enemy does not know it before he has seen it");
     }
+    {   // One of three works is to go while their company is in them: not before it has left, and nothing is wrong with it afterwards.
+        Battle b = line();
+        b.add("Polish fortress company", "crew", 1, 4110, 4000, 500, 900), b.add("German engineer company, on foot", "engineers", 1, 4500, 4000, 500, 0);
+        b.companies[0].men = b.companies[0].start = 40, b.garrison(true);
+        b.chargeWork(1, Side::Poland);
+        for (int k = 0; k < 120 && b.bunkers[1].state == Bunker::Whole; ++k) b.step();
+        b.fireWork(1, Side::Poland), b.order(1, Order::Move, 4450, 4300, 0), minutes(b, 15);
+        check(b.bunkers[1].state == Bunker::Prepared && b.companies[0].posts == 3, "a work with our own in it does not go");
+        b.order(0, Order::Move, 5200, 4400, 0), minutes(b, 30);
+        Battle c = field();
+        check(b.bunkers[1].state == Bunker::Blown && b.companies[0].posts == 0 && c.load(b.save()) && c.hash() == b.hash(), "it goes when they have left, and the battle can be saved");
+    }
+    {   // Whoever comes from behind finds neither wire nor mines.
+        int lost[2] = {}, wire[2] = {};
+        for (int back : {0, 1}) for (uint64_t s = 1; s <= 20; ++s) {
+            Battle b = field();
+            b.seed = s;
+            auto w = work(0, 4000, 4000);
+            w.mines = 1000, b.add({w});
+            b.add("Polish fortress company", "crew", 1, 4000, 4000, 600, 900), b.add("German rifle company", "storm", 0, back ? 4300 : 3700, 4000, 500, 0);
+            b.companies[0].men = b.companies[0].start = 12, silent(b.companies[0]), b.garrison(true);
+            b.order(1, Order::Assault, back ? 4060 : 3940, 4000, 0);
+            for (int k = 0; k < 12 && !b.companies[0].gone(); ++k) b.companies[0].suppression = 0, b.companies[0].cohesion = 1000, b.changed(), b.step();
+            lost[back] += b.companies[1].start - b.companies[1].men, wire[back] += b.bunkers[0].wire;
+        }
+        printf("     a storm on a mined and wired work: %.1f men lost and %d of the wire left from the front, %.1f and %d from behind\n", lost[0] / 20.0, wire[0] / 20, lost[1] / 20.0, wire[1] / 20);
+        check(wire[1] == 20000 && wire[0] < 20000 && lost[0] > lost[1], "wire and mines lie on the side a work looks to");
+    }
     {   // The order of the lists is nobody's advantage; and two battles that meet have each work once.
         auto fight = [&](bool turned) {
             Battle b = field();

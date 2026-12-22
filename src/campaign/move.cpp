@@ -228,19 +228,22 @@ Reply Campaign::entrain(int i, int cell) {
     if (u.state == State::Mobilising) return no(Answer::Mobilising);
     if (u.state == State::Away) return no(Answer::InBattle);
     if (u.train != Rail::None) return no(Answer::OnTrain);
-    // The nearest station that can load it, and the nearest to where it is going.
-    auto station = [&](int c) {
+    // The nearest station that can load it, and the nearest to where it is going; or the next one, where that lies on a line of its own.
+    auto stations = [&](int c, size_t most) {
+        std::vector<int> all;
         for (int r = 0; r < 7; ++r) for (int y = -r; y <= r; ++y) for (int x = -r; x <= r; ++x) {
             int qx = g.x(c) + x, qy = g.y(c) + y;
             if (std::max(std::abs(x), std::abs(y)) != r || qx < 0 || qy < 0 || qx >= g.w || qy >= g.h) continue;
             int q = qy * g.w + qx;
-            if (g.rail[size_t(q)] && track[size_t(q)] >= 100 && passes(u.nation, owner[size_t(q)]) && !hostileNear(q, u.nation)) return q;
+            if (g.rail[size_t(q)] && track[size_t(q)] >= 100 && passes(u.nation, owner[size_t(q)]) && !hostileNear(q, u.nation)) { all.push_back(q); if (all.size() >= most) return all; }
         }
-        return -1;
+        return all;
     };
-    int a = station(u.cell), b = station(cell);
+    const std::vector<int> from = stations(u.cell, 3), to = stations(cell, 6);
+    int a = -1, b = -1;
     std::vector<int32_t> p;
-    if (a < 0 || b < 0 || a == b || !lineTo(a, b, u.nation, p)) return no(Answer::NoRail);
+    for (size_t k = 0; k < from.size() && b < 0; ++k) for (size_t m = 0; m < to.size() && b < 0; ++m) if (from[k] != to[m] && lineTo(from[k], to[m], u.nation, p)) a = from[k], b = to[m];
+    if (b < 0) return no(Answer::NoRail);
     const Unit was = u;
     u.nextTarget = -1, u.target = b, u.assault = -1, u.next = -1, u.gone = 0, u.mission = Mission::Reserve, u.train = Rail::Marching;
     if (a != u.cell && !route(u, a, true)) { u = was; return no(Answer::NoWay); }

@@ -544,7 +544,7 @@ Do J Wal	Spain	DoWalSpanish
 Do J Wal	*	DoWal
 Breguet 19	*	Breguet19
 NiD 52	*	NiD52
-# Italy's aircraft (tools/assets/guns/planes7.py, planes8.py): the coloured rudder until the entry into the war, then the white cross of Savoy. Franco's CR.32 carried black discs.
+# Italy's aircraft (tools/assets/guns/planes7.py, planes8.py, planes11.py): the coloured rudder until the entry into the war, then the white cross of Savoy. Franco's CR.32 carried black discs.
 CR.32, G.50	Italy	CR32Italian CR32Italian G50		1940-06-11
 CR.32, G.50	Italy	CR32Italian_1940 CR32Italian_1940 G50_1940	1940-06-11	
 CR.32	Italy	CR32Italian		1940-06-11
@@ -570,6 +570,10 @@ Z.506	*	Z506		1940-06-11
 Z.506	*	Z506_1940	1940-06-11	
 Ca.133	*	Ca133		1940-06-11
 Ca.133	*	Ca133_1940	1940-06-11	
+Z.1007	*	Z1007		1940-06-11
+Z.1007	*	Z1007_1940	1940-06-11	
+CR.30	*	CR30
+Ca.111	*	Ca111
 MC.200	*	MC200		1940-06-11
 MC.200	*	MC200_1940	1940-06-11	
 Fokker G	*	FokkerG1

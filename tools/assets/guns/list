@@ -298,3 +298,8 @@ planes9.py z501_national
 planes9.py z506_national
 planes9.py ro37_national
 planes10.py wal
+# a-axis: Italy of 1936, and the Z.1007
+planes11.py cr30
+planes11.py ca111
+planes11.py z1007
+planes11.py z1007_1940

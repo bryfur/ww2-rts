@@ -186,7 +186,7 @@ public:
     std::vector<double> rail(double x0, double y0, double x1, double y1) const;     // segments near a box: x y x y, metres
     int leaf() const { return leaf_; }
     uint64_t terrain() const { return terrain_; }               // of europe.map alone: heights, sea and cover, without streets, rivers or works
-    uint64_t sum() const { return sum_; }                       // of the tables of all files that shape the land: another map, another number
+    uint64_t sum() const { return sum_; }                       // of the tables of all files beside the map that shape the land: another map, another number
     std::string streetsFrom = "data/map/streets_1939.tsv";      // set it before open(), for tools that want the net as it is
     std::string folder;                                         // where its files lie, with the slash
 

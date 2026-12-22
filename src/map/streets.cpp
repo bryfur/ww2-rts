@@ -41,8 +41,7 @@ double beside(const std::vector<double>& p, double x, double y, double& ux, doub
 void World::openStreets(const std::string& path) {
     std::ifstream f(path, std::ios::binary);
     const std::string all(std::istreambuf_iterator<char>(f), {});
-    if (all.empty()) return;
-    add(all.data(), all.size());
+    if (all.empty()) return;                                    // not in sum(): what is kept beside the map knows no streets, and the table changes more often than the map
     std::istringstream in(all);
     uint32_t id = 0xE0000000u;                                  // europe.net counts from below
     for (std::string l; std::getline(in, l);) {

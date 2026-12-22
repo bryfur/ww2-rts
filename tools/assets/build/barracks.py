@@ -66,7 +66,7 @@ def gate(l, ruin=False):                                                # guard 
 def square(l):                                                          # 40 x 40 of rolled cinders, for drill; several side by side
     m = Mesh(1); m.coarse = l > 1; n = (4, 2, 1, 1)[l]; r = random.Random(4)
     for i in range(n):
-        for j in range(n): x, y, s = -20 + 40 * i / n, -20 + 40 * j / n, 40 / n; m.poly([(x, y, .05), (x + s, y, .05), (x + s, y + s, .05), (x, y + s, .05)], 'dirt', dim((.80, .79, .77), r.uniform(.94, 1.06)), plain=l > 2)
+        for j in range(n): x, y, s = -20 + 40 * i / n, -20 + 40 * j / n, 40 / n; m.poly([(x, y, .05), (x + s, y, .05), (x + s, y + s, .05), (x, y + s, .05)], 'flat', dim((.155, .145, .135), r.uniform(.93, 1.07)))
     return m
 def butt(l):                                                            # end of a rifle range: 30 m of earth wall 5.5 m high, sleepers in front, the pit with targets on poles
     m = Mesh(0); m.coarse = l > 1; n = (12, 7, 4, 2)[l]; r = random.Random(8); X = [-15 + 30 * i / n for i in range(n + 1)]; P = [(-3.2, 0), (-1.6, 5.5), (1.2, 5.6), (7.5, 0)]; Z = [r.uniform(.94, 1.04) for _ in X]

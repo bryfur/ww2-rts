@@ -99,7 +99,7 @@ def portal(m, l, x, y0, y1, z, col=CRANE, w=.55):
     for y in (y0, y1): m.beam((-u, Y(y), z), (u, Y(y), z), w, w * 1.3, 'flat', col); m.beam((-x, y, 1.1), (x, y, 1.1), .3, .3, 'flat', col, ends=False) if l < 2 else None
 def cranequay(l, state=''):                                             # portal on the rails of Quay (y = -3.6 and 2.4), house and jib turn above it
     m = Mesh(1); m.coarse = l > 1
-    if state == 'Fallen': q = Mesh(1); portal(q, l, 4.2, -3.0, 3.0, 7.4, RUSTY); cranetop(q, l, 7.8, 17, 13, .5, RUSTY); tilted(m, q, (0, 1.0, 2.6), 0, math.radians(-82)); return fine(l, m, 10, 6)
+    if state == 'Fallen': q = Mesh(1); portal(q, l, 4.2, -3.0, 3.0, 7.4, RUSTY); cranetop(q, l, 7.8, 17, 9, 1.45, RUSTY); tilted(m, q, (0, 1.0, 2.9), .15, math.radians(-84)); return fine(l, m, 10, 6)
     if state == 'Ruin': portal(m, l, 4.2, -3.6, 2.4, 7.4, RUSTY); m.box(-1.7, -2.8, 7.8, 1.6, 2.6, 9.4, 'flat', BURNT); lattice(m, l, (0, -2, 8.6), (3, -13, -2.4), 1.7, .5, RUSTY, 7); return fine(l, m, 10, 6)
     portal(m, l, 4.2, -3.6, 2.4, 7.4); q = Mesh(1); cranetop(q, l, 7.8, turn=.18); m.put(q, 0, (0, -.6, 0)); return fine(l, m, 12, 6)
 def cranecoal(l, ruin=False):                                           # loading bridge over the heaps: 70 m from the quay's edge to the land, an arm over the ship
@@ -128,7 +128,7 @@ def cranehammer(l, state=''):                                           # hammer
             a, b, t = (sx * 3, 24, h + 4), (sx * 3, -48, h + 4), (sx * 3, 0, h + 14); q.beam(a, b, .8, 1.0, 'flat', col); q.beam(a, t, .6, .6, 'flat', col, ends=False); q.beam(t, (sx * 3, -46, h + 5.5), .6, .6, 'flat', col, ends=False)
             if l < 2: k = (10, 5)[l]; U = lambda i: (sx * 3, -46 * i / k, h + 14 - 8.5 * i / k); D = lambda i: (sx * 3, -46 * i / k, h + 4); [q.beam(D(i), U(i + .5), .3, .3, 'flat', dim(col, .9), ends=False) for i in range(k)]; [q.beam(U(i + .5), D(i + 1), .3, .3, 'flat', dim(col, .9), ends=False) for i in range(k)]
         if l < 2: q.box(-3, -32, h + 4.4, 3, -28, h + 6.4, 'flat', dim(col, .7), bottom=True); [q.beam((s, -30, h + 4), (s, -30, 16), .10, .10, 'flat', IRON, ends=False) for s in (-1, 1)]; q.box(-1.3, -30.7, 14, 1.3, -29.3, 16, 'flat', IRON, bottom=True)
-    if state == 'Fallen': tilted(m, q, (0, 0, 5.4), .4, math.radians(-86))
+    if state == 'Fallen': p = Mesh(1); p.put(q, 1.5708); tilted(m, p, (0, 0, 6.6), .4, math.radians(-86))
     else: m.put(q)
     if state == 'Ruin' and l < 3: r = random.Random(4); [m.beam((r.uniform(-12, 12), r.uniform(-12, 12), .4), (r.uniform(-9, 9), r.uniform(-9, 9), r.uniform(2, 9)), .6, .6, 'flat', RUSTY, ends=False) for _ in range((14, 8, 4)[l])]
     return fine(l, m, 10, 5)
@@ -168,7 +168,7 @@ def warehouse(l, ruin=False):                                           # brick,
     return fine(l, m, 18, 8)
 def silo(l, ruin=False):                                                # Gdynia: 66 x 21, tower 41 m
     m = Mesh(1); m.coarse = l > 1; H, T, c, pl = 30.0, 41.0, ('plaster', (.86, .83, .76)), l > 2
-    if ruin: shell(m, l, 66, 21, H, 'plaster', (.6, .57, .52), 35, thick=.8, low=.55); return fine(l, m, 12, 6)
+    if ruin: shell(m, 2 if l == 1 else l, 66, 21, H, 'plaster', (.6, .57, .52), 35, thick=.8, low=.55); return fine(l, m, 12, 6)
     m.box(-33, -10.5, -1.5, 33, 10.5, 4.6, 'brick', (.72, .60, .60), plain=pl); m.box(-34, -13.2, 4.6, 34, 13.2, 5.0, *CON, bottom=l < 2); h = H - 3.2
     for x0, x1 in ((-33, -6), (6, 33)): m.box(x0, -10.5, 5.0, x1, 10.5, h, *c, top='felt', plain=pl); m.box(x0 + 2.2 * (x0 < 0), -8.3, h, x1 - 2.2 * (x0 > 0), 8.3, H + .4, *c, top='felt', plain=pl)
     m.box(-6, -11.3, 5.0, 6, 11.3, T, *c, top='felt', plain=pl)
@@ -263,5 +263,7 @@ MODELS = {
  'Slip_1': slip, 'DryDock_1': drydock, 'Lock_1': lock, 'LandingStage_1': landing, 'FerryRamp_1': ferryramp, 'Buoy_1': buoy, 'Buoy_2': F(buoy, 1), 'MoleLight_1': molelight, 'MoleLight_2': F(molelight, 1),
  'Lighthouse_1': lighthouse, 'Lighthouse_Ruin_1': F(lighthouse, 0, True), 'Lighthouse_2': F(lighthouse, 1), 'Lighthouse_Ruin_2': F(lighthouse, 1, True)}
 THIN = ('Crane', 'Slip', 'Jetty', 'QuayTimber', 'Buoy', 'LandingStage', 'Floating')
-def build(only=None): return {n: model(n, [f(l) for l in range(4)], thin=int(n.startswith(THIN)), kind='big') for n, f in MODELS.items() if not only or n in only}
+LIFT = ('Quay', 'Jetty', 'Mole_', 'MoleHead')                             # a hand above the ground the map brings up to them, or the two would flicker
+def lifted(m, z=.06): m.tri = [tuple(((p[0], p[1], p[2] + z), n, uv, c) for p, n, uv, c in t) for t in m.tri]; return m
+def build(only=None): return {n: model(n, [lifted(f(l)) if n.startswith(LIFT) else f(l) for l in range(4)], thin=int(n.startswith(THIN)), kind='big', shown=14 if n.startswith(('DryDock', 'Lock', 'Breakwater', 'Mole_Ruin')) else 2.4 if n.startswith(LIFT) else 0) for n, f in MODELS.items() if not only or n in only}
 if __name__ == '__main__': start(); export('harbour', build().values(), 'big')

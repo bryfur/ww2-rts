@@ -16,8 +16,8 @@ def ring(m, l, L, D, h, w, seed, gap=True):                             # the ea
         for i in range(n):
             t0, t1 = q * i / n, q * (i + 1) / n; P = [(-w * .6, -.1), (w * .35, 1), (w * .95, .02)]
             for (d0, z0), (d1, z1) in zip(P, P[1:]): g = lambda t, d, z, k: f(t, d, z if z != 1 else H[k]); m.poly([g(t0, d0, z0, i), g(t1, d0, z0, i + 1), g(t1, d1, z1, i + 1), g(t0, d1, z1, i)], EARTH2[0], dim(EARTH2[1], r.uniform(.85, 1.1)), plain=l > 2)
-def cone(m, l, x, y, R, h, mat, tint, seed=1):
-    r = random.Random(seed); n = (11, 8, 6, 4)[l]; P = [(x + R * r.uniform(.88, 1.1) * math.cos(6.283 * i / n), y + R * r.uniform(.88, 1.1) * math.sin(6.283 * i / n), -.1) for i in range(n)]; Q = [((p[0] - x) * .5 + x, (p[1] - y) * .5 + y, h * r.uniform(.62, .74)) for p in P]
+def cone(m, l, x, y, R, h, mat, tint, seed=1, z0=-.1):
+    r = random.Random(seed); n = (11, 8, 6, 4)[l]; P = [(x + R * r.uniform(.88, 1.1) * math.cos(6.283 * i / n), y + R * r.uniform(.88, 1.1) * math.sin(6.283 * i / n), z0) for i in range(n)]; Q = [((p[0] - x) * .5 + x, (p[1] - y) * .5 + y, z0 + (h - z0) * r.uniform(.62, .74)) for p in P]
     for i in range(n): j = (i + 1) % n; m.poly([P[i], P[j], Q[j]], mat, tint); m.poly([P[i], Q[j], Q[i]], mat, tint); m.poly([Q[i], Q[j], (x, y, h)], mat, tint)
 def bars(m, l, x0, y0, x1, y1, z0, z1):                                   # reinforcement: a cage of rods
     w = (.05, .07, .12, .2)[l]; s = (.7, 1.2, 2.4, 9)[l]; nx, ny, nz = max(1, round((x1 - x0) / s)), max(1, round((y1 - y0) / s)), max(1, round((z1 - z0) / s))
@@ -88,7 +88,7 @@ def bricks(l):
 def timber_(l):                                                         # squared timber and boards in stacks, 6 x 3.4
     m = Mesh(1); m.coarse = l > 1; r = random.Random(3)
     for y, w, h in ((-1.0, 1.1, 1.0), (.7, 1.4, .7)):
-        if l < 2: k = round(h / .16); [m.box(-3 + r.uniform(-.2, .2), y - w / 2 + r.uniform(-.04, .04), .1 + .16 * i, 3 + r.uniform(-.2, .2), y + w / 2, .22 + .16 * i, 'boards', dim((1.25, 1.12, .85), r.uniform(.85, 1.1)), bottom=l == 0) for i in range(k)]; [m.box(x - .06, y - w / 2, 0, x + .06, y + w / 2, .1, 'boards', .7) for x in (-2, 2)]
+        if l < 2: k = round(h / .16); [m.beam((-3 + r.uniform(-.2, .2), y + r.uniform(-.04, .04), .16 + .16 * i), (3 + r.uniform(-.2, .2), y, .16 + .16 * i), w, .12, 'boards', dim((1.25, 1.12, .85), r.uniform(.8, 1.12))) for i in range(k)]; [m.box(x - .06, y - w / 2, 0, x + .06, y + w / 2, .1, 'boards', .7) for x in (-2, 2)]
         else: m.box(-3, y - w / 2, 0, 3, y + w / 2, h, *SHUT, plain=l > 2)
     m.shadow(rays=12); return m
 def rods(l):                                                            # reinforcement in bundles, and bent hoops
@@ -112,7 +112,7 @@ def tipper(l, full=False):                                              # tippin
     A, B = [(-.75, -.22, .66), (.75, -.22, .66), (.75, .22, .66), (-.75, .22, .66)], [(-.85, -.68, 1.4), (.85, -.68, 1.4), (.85, .68, 1.4), (-.85, .68, 1.4)]
     for i in range(4): j = (i + 1) % 4; m.poly([A[i], A[j], B[j], B[i]], 'flat', c); m.poly([B[i], B[j], tuple(v * .94 if k < 2 else v - .3 for k, v in enumerate(B[j])), tuple(v * .94 if k < 2 else v - .3 for k, v in enumerate(B[i]))], 'flat', dim(c, .5))
     m.poly([tuple(v * .94 if k < 2 else 1.1 for k, v in enumerate(p)) for p in B], *(('dirt', (.92, .82, .66)) if full else ('flat', dim(c, .35)))); m.poly(A[::-1], 'flat', c)
-    if full: cone(m, l, 0, 0, .62, 1.62, *EARTH2, 3)
+    if full: cone(m, l, 0, 0, .74, 1.62, *EARTH2, 3, 1.02)
     if l < 3: [m.pole((x, s * .26, .2 + .13), (x, s * .34, .2 + .13), .2, .2, n, 'flat', (.09, .075, .065), both=True) for x in (-.45, .45) for s in (-1, 1)]; [m.beam((x, 0, .5), (x, 0, .9), .12, .5, 'flat', STEEL, ends=False) for x in (-.88, .88)]
     m.shadow(rays=10, ground=False); return m
 def loco(l):                                                            # small motor locomotive of the field railways, 2.9 x 1.2 x 2.1
@@ -131,7 +131,7 @@ def barsite(l, v):                                                      # a comp
     [h.cell(k, -L * .48 + L * .96 * (i + .5) / 20, 1.0 + 3.3 * j, .95, 1.15 if (j + 1) * 3.3 < H else min(1.15, H - 1.2 - 3.3 * j), 'dark', 2 if j == 0 else 1, .03) for k in 'fb' for i in range(20) for j in range(3) if H - 1.2 - 3.3 * j > .5]
     if v == 1: m.poly([(-L / 2 + .4, -D / 2 + .4, 3.3), (L / 2 - .4, -D / 2 + .4, 3.3), (L / 2 - .4, D / 2 - .4, 3.3), (-L / 2 + .4, D / 2 - .4, 3.3)], *SHUT, plain=l > 2); tops = [(-L / 2, -D / 2, L / 2, -D / 2 + .4), (-L / 2, D / 2 - .4, L / 2, D / 2), (-L / 2, -D / 2, -L / 2 + .4, D / 2), (L / 2 - .4, -D / 2, L / 2, D / 2)]; [m.box(a, b, 3.3, c, d, H, 'brick', .9, sides='fbrl' if l < 3 else '') for a, b, c, d in tops]; [m.box(x - .2, -D / 2, 3.3, x + .2, D / 2, H - r.uniform(0, 1), 'brick', .95) for x in np.linspace(-20, 20, 5)] if l < 3 else None
     else:
-        z, t = H, math.tan(math.radians(46)); c = ('boards', (1.3, 1.12, .82)); m.poly([(-L / 2, -D / 2, z), (L / 2, -D / 2, z), (L / 2, D / 2, z), (-L / 2, D / 2, z)], *SHUT, plain=l > 2); n = (44, 22, 9, 6)[l]; w = (.14, .18, .3, .5)[l]; k = lambda x: min(D / 2, (L / 2 - abs(x)) * 1.22)
+        z, t = H, math.tan(math.radians(46)); c = ('boards', (1.3, 1.12, .82)); m.poly([(-L / 2, -D / 2, z), (L / 2, -D / 2, z), (L / 2, D / 2, z), (-L / 2, D / 2, z)], *SHUT, plain=l > 2); n = (44, 22, 8, 6)[l]; w = (.14, .18, .3, .5)[l]; k = lambda x: min(D / 2, (L / 2 - abs(x)) * 1.22)
         for i in range(n + 1): x = -L / 2 + L * i / n; q = k(x); [m.beam((x, s * (D / 2 + .3), z - .2), (x, s * (D / 2 - q), z + q * t), w * .7, w, *c, ends=False) for s in (-1, 1)] if q > .6 else None
         m.beam((-L / 2 + 5.7, 0, z + D / 2 * t), (L / 2 - 5.7, 0, z + D / 2 * t), .18, .2, *c); [m.beam((-L / 2 + 3, s * 3.6, z + 3.4 * t), (L / 2 - 3, s * 3.6, z + 3.4 * t), .16, .18, *c) for s in (-1, 1)] if l < 3 else None; [m.box(x - .3, -.3, z, x + .3, .3, z + D / 2 * t + .8, 'brick', 1.0, top='felt') for x in (-18, 0, 18)] if l < 3 else None
     if l < 3: scaffold(m, l, L + 2, H + 1.4, at=(0, -D / 2)); scaffold(m, l, L + 2, H + 1.4, at=(0, D / 2), turn=math.pi); [scaffold(m, l, D, H + 1.4, at=(s * L / 2, 0), turn=s * math.pi / 2) for s in (-1, 1)]

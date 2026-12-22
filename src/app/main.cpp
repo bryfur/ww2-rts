@@ -89,7 +89,7 @@ private:
     double time_ = 0, goal_ = 5.2e6, cpuMs_ = 0, frameMs_ = 16, wholeMs_ = 0;
     double turnHeld_ = 0;                                       // seconds E has been down
     double anchorX_ = 0, anchorY_ = 0;                  // where the pointer was when the zoom began, -1..1
-    bool details_ = false;
+    bool details_ = false, shown_ = false;
     Clock::time_point last_{};
     double told_ = 0;                                   // when `targets` was written
     void tell();
@@ -414,7 +414,7 @@ int App::run(const Options& o) {
     else if (!o.play.empty()) result = play();
     else {
 #ifdef __EMSCRIPTEN__
-        puts("playing");                                // the page takes its curtain away
+        puts("playing");
         // The browser calls us for each frame, so that it can show the last one and hand over keys and clicks between them.
         emscripten_set_main_loop_arg([](void* a) { if (static_cast<App*>(a)->step()) emscripten_cancel_main_loop(), puts("over"); }, this, 0, false);
         return 0;
@@ -443,7 +443,10 @@ bool App::step() {                                      // of the real game, wit
             fclose(f), rename((opt_.targets + ".new").c_str(), opt_.targets.c_str());
         }
     }
-    if (!later_.joinable() && gpu_.frame > 30 && weather_.far()) later_ = std::thread([this] { weather_.rest(); });
+#ifdef __EMSCRIPTEN__
+    if (!shown_ && gpu_.frame > 3 && (terrain_.settled() || time_ > 15)) shown_ = true, puts("shown"), fflush(stdout);          // the page takes its curtain away
+#endif
+    if (!later_.joinable() && gpu_.frame > 30 && weather_.far()) later_ = std::thread([this] { map::later = true, weather_.rest(); });
     if (opt_.tell > 0) tell();
     if (opt_.seconds > 0 && time_ > opt_.seconds) quit = true, printf("%llu frames in %.1f s, %d tiles, %d places waiting, %s video\n", (unsigned long long)gpu_.frame, time_, terrain_.stats.tiles, terrain_.stats.pending, SDL_GetCurrentVideoDriver());
     return quit;

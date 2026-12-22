@@ -58,6 +58,16 @@ struct Fetched : Source {
 
     // The war is worked out from the same map everywhere, so a piece that does not come may not be left out: ask again, then give up aloud.
     double fetch(uint64_t from, uint64_t to, uint8_t* into) const {
+        static std::atomic<int> urgent = 0;
+        if (!later) { ++urgent; const double n = whole(from, to, into); --urgent; return n; }
+        double n = 0;
+        for (constexpr uint64_t kStep = 1 << 20; from < to; into += std::min(kStep, to - from), from += std::min(kStep, to - from)) {
+            while (urgent) emscripten_thread_sleep(10);
+            n = whole(from, std::min(to, from + kStep), into);
+        }
+        return n;
+    }
+    double whole(uint64_t from, uint64_t to, uint8_t* into) const {
         for (int k = 0;; ++k) {
             const double n = fetched(path, from, to, into);
             if (n >= 0) return n;

@@ -36,6 +36,7 @@ struct Table {
     std::vector<int> fires[3];                          // kneeling, prone, with the machine gun: as `clips`
     std::vector<std::vector<int>> acts;                 // by number and skeleton * 4: up to four movements
     std::vector<Known> looks;                           // what the orders of battle name and enum Model does not
+    int digits[4][10], plate = -1;                      // Digit_<style>_<figure>, Plate_1: numbers on tanks
     std::vector<int> loads;                             // Load_*: what may lie on the bed of a lorry, at its place `load`
     Known tanker[3];                                    // who looks out of a tank, by nation
     Known mount[3];                                     // a rider's horse, by nation
@@ -126,6 +127,8 @@ void Figures::usePack(app::View& v) {
         if (n == of || (of.find('.') == std::string::npos && n.rfind(of + ".", 0) == 0)) { table.prop[c] = p.find(h.prop); break; }
     }
     for (size_t m = 0; m < p.models.size(); ++m) if (!std::strncmp(p.text(p.models[m].name), "Load_", 5)) table.loads.push_back(int(m));
+    for (int s = 0; s < 4; ++s) for (int d = 0; d < 10; ++d) table.digits[s][d] = p.find("Digit_" + std::to_string(s) + "_" + std::to_string(d));
+    table.plate = p.find("Plate_1");
     packedMuzzle = muzzle;
     static std::map<uint32_t, std::vector<Post>> posts;
     posts.clear();
@@ -192,6 +195,33 @@ bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
     if (what.skeleton == 0xffff) i.pose = p.rides;
     if (!body) i.use = uint8_t(2 + hash % 10u) | (p.outside >= 0 ? 0xf0 : 0);
     pack_->add(i, dist);
+    if (p.number && !p.burnt && !ruined && table.digits[0][0] >= 0) {
+        // Three figures wherever the model has a place for them: number_<letter>_<height in cm>_<style>, x out of the plate.
+        const float lx = float(int16_t(f.up & 0xffff)) / 32767, ly = float(int16_t(f.up >> 16)) / 32767;
+        for (uint32_t q = 0; q < what.places; ++q) {
+            const char* name = pack.text(pack.places[what.place + q].name);
+            int cm, style;
+            char letter;
+            if (std::sscanf(name, "number_%c_%d_%d", &letter, &cm, &style) != 3 || style < 0 || style > 3) continue;
+            float at[3], out[3];
+            const float turned = p.aims ? std::remainder(p.aim - f.yaw, 6.2831853f) : 0;
+            if (!pack.place(id, name, standing(turned, false), at, out)) continue;
+            const float c = std::cos(f.yaw), s = std::sin(f.yaw), high = float(cm) / 100, flat = std::max(1e-3f, std::hypot(out[0], out[1])), nx = out[0] / flat, ny = out[1] / flat;
+            render::Models::Instance n{};
+            n.yaw = f.yaw + std::atan2(ny, nx), n.scale = f.scale * high, n.tint = n.paint = 0x00808080;
+            // The plate leans back by as much as its outward direction points up.
+            const float back = -out[2], wx = (nx * c - ny * s) * back + lx, wy = (nx * s + ny * c) * back + ly;
+            n.up = uint32_t(uint16_t(int16_t(std::clamp(wx, -1.0f, 1.0f) * 32767))) | uint32_t(uint16_t(int16_t(std::clamp(wy, -1.0f, 1.0f) * 32767))) << 16;
+            const int figure[3] = {p.number / 100 % 10, p.number / 10 % 10, p.number % 10};
+            for (int k = style == 1 && table.plate >= 0 ? -1 : 0; k < 3; ++k) {
+                const float along = k < 0 ? 0 : (float(k) - 1) * 0.62f * high;      // from the left, as somebody reads who stands before it
+                const float x = at[0] - ny * along, y = at[1] + nx * along, side = x * c - y * s, front = x * s + y * c;
+                n.at = {f.x + (side + lx * at[2]) * f.scale, f.y + (front + ly * at[2]) * f.scale, f.z + (at[2] - lx * side - ly * front) * f.scale};
+                n.model = uint32_t(k < 0 ? table.plate : table.digits[style][figure[k]]);
+                pack_->add(n, dist);
+            }
+        }
+    }
     if (hands >= 0) {
         render::Models::Instance held = i;
         held.model = uint32_t(hands), held.tint = held.paint = 0x00808080;
@@ -263,6 +293,11 @@ std::vector<Post> postsOf(Model m, uint16_t look) {
         std::sort(out.begin() + long(from), out.end(), [](auto& a, auto& b) { return a.name.size() != b.name.size() ? a.name.size() < b.name.size() : a.name < b.name; });
     }
     return out;
+}
+float lengthOf(uint16_t look) {
+    if (!look || look >= table.looks.size() || !table.looks[look].many) return 0;
+    const auto& m = table.pack->models[size_t(table.looks[look].id[0])];
+    return m.foot[3] - m.foot[0];
 }
 const physics::Chassis& chassisOf(Model m, uint16_t look, uint32_t who) {
     if (const Known& k = kindOf(m, look); k.many) return chassisOf(*table.pack, markOf(k, who), towed(m));

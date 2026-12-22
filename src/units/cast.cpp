@@ -210,7 +210,7 @@ static void atWork(Cast& c, Maker& k, const std::string& service, const std::str
         return;
     }
     if (service == "staff") {
-        const uint16_t officer = lookOf("officer", country, day);
+        const uint16_t staff = lookOf("staff officer", country, day), officer = staff ? staff : lookOf("officer", country, day);
         for (int i = 0; i < 4; ++i) put(armed, 0, i / 2 ? 13.0f : -13.0f, i % 2 ? 9.0f : -9.0f, i / 2 ? 0 : kPi, "Sentry");
         pair(body, officer), one(body, officer, "Observe"), pair(body, officer);
         for (int i = 0; men > 0; ++i) if (i % 3 == 0) pair(body, 0); else one(body, 0, i % 3 == 1 ? "Write" : "StandEasy");
@@ -226,7 +226,41 @@ static void atWork(Cast& c, Maker& k, const std::string& service, const std::str
     }
 }
 
+// What the enum's few soldiers wear in other armies, other years, other trades: data/units/looks.tsv, "Dress". Without a line there,
+// or a model in the file, they stay as they are.
+static void dressUp(Cast& c, const Kit& t, const std::string& country) {
+    const bool own = country == "Germany" || country == "Poland" || country == "Soviet Union", engineers = has(t.name, "ngineer") || has(t.name, "ioneer"), signals = has(t.name, "ignal");
+    std::map<std::string, uint16_t> known;
+    auto wears = [&](const char* what) {
+        auto [it, fresh] = known.try_emplace(what);
+        if (fresh) it->second = lookOf(what, country, t.day);
+        return it->second;
+    };
+    for (Item& it : c.items) {
+        if (it.look || !man(it.model)) continue;
+        const int kind = int(it.model) % 3;                     // GermanRifle, GermanLmg, GermanBare and so on
+        static_assert(GermanRifle % 3 == 0 && PolishBare % 3 == 2 && SovietRiderLmg % 3 == 1);
+        const bool rider = (it.model >= UhlanRifle && it.model <= UhlanBare) || it.model >= SovietRiderRifle;
+        if (own && (rider || it.model != it.marching)) continue;
+        uint16_t l = 0;
+        if (t.service == "wounded") l = wears("wounded man");
+        else if (it.seat == Drive && it.role == Item::Holder) l = wears("driver in uniform");
+        else if (engineers) l = wears(kind == 2 ? "bare engineer" : "armed engineer");
+        else if (signals && kind == 2) l = wears("signaller");
+        else if (t.service == "medical" && kind == 2) l = wears("medic");
+        if (!l && t.winter && kind == 0) l = wears("winter rifleman");
+        if (!l) l = wears(it.model != it.marching ? "rifleman" : kind == 0 ? "rifleman" : kind == 1 ? "light gunner" : "unarmed soldier");
+        it.look = l;
+    }
+}
+
+static Cast put(const Kit& t, uint32_t seed);
 Cast make(const Kit& t, uint32_t seed) {
+    Cast c = put(t, seed);
+    dressUp(c, t, !t.country.empty() ? t.country : t.nation == German ? "Germany" : t.nation == Polish ? "Poland" : "Soviet Union");
+    return c;
+}
+static Cast put(const Kit& t, uint32_t seed) {
     Cast c;
     c.men = t.men;
     c.service = !t.train.empty() && t.vehicles.empty() && std::all_of(t.weapons.begin(), t.weapons.end(), [](auto& w) { return has(w.name, "rifle"); });
@@ -240,7 +274,9 @@ Cast make(const Kit& t, uint32_t seed) {
     const bool rides = !armour && (t.branch == Branch::Cavalry || has(t.name, "cavalry") || has(t.name, "uhlan") || has(t.name, "sabre") || has(t.name, "horse artillery") || has(t.name, "mounted"));
     const Model rifle = german ? GermanRifle : t.nation == Polish ? (rides ? UhlanRifle : PolishRifle) : rides ? SovietRiderRifle : SovietRifle, bare = Model(rifle + 2), carries = c.unarmed ? bare : rifle, lmgun = c.unarmed ? bare : Model(rifle + 1);
     const std::string army = t.nation == German ? "Germany" : t.nation == Polish ? "Poland" : "Soviet Union";       // whose cloth they wear
-    const uint16_t rests = c.unarmed ? uint16_t(0) : lookOf("man at rest", army, t.day);
+    const bool others = country != army && lookOf("rifleman", country, t.day);       // an army with a dress of its own, but not one of the three
+    const std::string& cloth = others ? country : army;
+    const uint16_t rests = c.unarmed ? uint16_t(0) : lookOf("man at rest", cloth, t.day);
     if (c.works) {
         atWork(c, k, t.service, country, t.day, t.men, bare, rifle);
         return c;
@@ -411,7 +447,7 @@ Cast make(const Kit& t, uint32_t seed) {
     const int squads = std::max(1, std::min(9, line / 6)), per = (line + squads - 1) / squads;
     for (int i = 0; i < leaders; ++i, --men) {
         Item n{Item::Leader, i ? carries : bare, carries};
-        n.index = int16_t(i), n.look = c.unarmed || rides ? uint16_t(0) : i ? lookOf("leader", army, t.day) : lookOf("officer", army, t.day), n.rests = n.look;
+        n.index = int16_t(i), n.look = c.unarmed || rides ? uint16_t(0) : i ? lookOf("leader", cloth, t.day) : lookOf(t.service == "staff" ? "staff officer" : "officer", cloth, t.day), n.rests = n.look;
         n.at[Line] = {-28 - float(i / 2) * 26 + k.r(4), (i % 2 ? 1.0f : -1.0f) * (12 + k.r(6))}, n.at[Rest] = {22 + k.r(2), k.r(6)};
         k.add(n);
     }
@@ -425,7 +461,7 @@ Cast make(const Kit& t, uint32_t seed) {
         const bool gunner = s * light / squads != (s + 1) * light / squads && p == per / 2;
         Item n{Item::Rifleman, gunner ? lmgun : carries, gunner ? lmgun : carries};
         n.index = int16_t(s), n.rests = rests, n.trench = !c.unarmed, n.front = pv, n.leads = p == std::max(0, per / 2 - 1) && !gunner && per > 4;
-        if (n.leads && !rides && !c.unarmed) n.look = lookOf("leader", army, t.day);
+        if (n.leads && !rides && !c.unarmed) n.look = lookOf("leader", cloth, t.day);
         n.at[Line] = {pv + (n.leads ? 5.5f : p % 2 ? -7.0f : 0.0f) - std::fabs(float(p) - float(per) / 2) * 0.35f + k.r(2.2f), u + k.r(0.9f)};
         const float a = float(p) / float(per) * 6.283f, rr = 2.6f + float(p % 3) * 0.9f;                  // sitting around in squads
         n.at[Rest] = {8 - float(s / 3) * 15 + std::cos(a) * rr + k.r(0.4f), (float(s % 3) - 1) * 17 + std::sin(a) * rr + k.r(0.4f)};

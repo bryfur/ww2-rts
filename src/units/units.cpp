@@ -160,6 +160,8 @@ private:
             return name.empty() && t.now->companies[i].side == sim::Side::Germany ? units::German : units::Polish;
         };
         const int day = int(std::floor(g.minutes() / 1440));
+        const int month = calendar::dateOf(day).month;
+        const bool winter = month == 12 || month <= 2;          // coats from December to February: ours
         f.dress.assign(t.now->companies.size(), nullptr);
         for (size_t i = 0; i < f.dress.size(); ++i) {
             const int look = i < t.outfits.size() ? t.outfits[i] : -1;
@@ -169,11 +171,11 @@ private:
             const units::Nation n = army(i);
             const uint8_t land = i < t.nations.size() ? t.nations[i] : 0;
             const int kind = own && g.outfits[size_t(look)].service == "refugees" ? int(i % 8) : 0;       // no two groups one behind the other are made up alike
-            auto [it, fresh] = casts_.try_emplace({(own ? look : -1 - c.type) + kind * 65536, units::looksAge(day) << 16 | int(n) << 8 | land});
+            auto [it, fresh] = casts_.try_emplace({(own ? look : -1 - c.type) + kind * 65536, (units::looksAge(day) * 2 + winter) << 16 | int(n) << 8 | land});
             if (fresh) {
                 units::Kit k = units::kitOf(c.type, c.side);
                 if (own) { const Outfit& o = g.outfits[size_t(look)]; k = units::kitOf(o.name, o.branch, n, o.men, o.weapons, o.vehicles), k.service = o.service; }
-                k.nation = n, k.day = day;
+                k.nation = n, k.day = day, k.winter = winter;
                 for (auto& q : v.world.countries) if (land && q.id == land) k.country = q.name;
                 it->second = units::make(k, units::hashOf(uint32_t(look), uint32_t(c.type), 99 + uint32_t(kind)));
                 if (own) for (auto& w : k.weapons) it->second.arms.push_back(w.name);

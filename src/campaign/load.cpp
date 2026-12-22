@@ -10,6 +10,7 @@
 #include <fstream>
 #include <functional>
 #include <map>
+#include <set>
 #include <sstream>
 
 namespace campaign {
@@ -128,9 +129,12 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     for (auto [a, b] : {std::pair{"ussr", "soviet union"}, {"great britain", "united kingdom"}, {"britain", "united kingdom"}, {"uk", "united kingdom"}, {"free city of danzig", "danzig"}})
         if (byName.count(b)) byName[a] = byName[b];
     auto nation = [&](const std::string& n) { auto it = byName.find(plain(n)); return it == byName.end() ? uint8_t(0) : it->second; };
-    auto open = [&](Table& t, const std::string& path) { if (t.read(path)) return true; error = "cannot read " + path; return false; };
+    auto open = [&](Table& t, const std::string& path) { if (path.empty() || t.read(path)) return true; error = "cannot read " + path; return false; };
     auto place = [&](double lon, double lat) { double x, y; map::project(lon, lat, x, y); return g->cellAt(x, y); };
 
+    // Before the war much land was another's: Austria, Bohemia, Memel. The map is that of September 1939.
+    if (at.day < calendar::dayOf(1939, 9, 1)) if (const auto by = world.ownersOn(at.day); !by.empty() && !g->area.empty())
+        for (int q : g->landCells) if (const size_t a = g->area[size_t(q)]; a && a < by.size() && by[a]) g->home[size_t(q)] = by[a];
     // The Free City joined Germany on the first morning.
     if (uint8_t a = nation("Danzig"), b = nation("Germany"); a && b && at.day >= calendar::dayOf(1939, 9, 1)) for (auto& o : g->home) if (o == a) o = b;
 
@@ -186,7 +190,16 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
 
     // Kinds of division.
     Table d;
-    if (!open(d, oob("types", "division_types.tsv"))) return false;
+    {   // more than one file, with a plus between: a start in peace has divisions of a later year too, when they are raised
+        std::istringstream names(at.file("types", "division_types.tsv"));
+        for (std::string one; std::getline(names, one, '+');) {
+            Table more;
+            if (!open(more, f.oob + "/" + one)) return false;
+            if (d.column.empty()) { d = std::move(more); continue; }
+            if (more.column != d.column) { error = one + " has other columns than the first file of types"; return false; }
+            for (auto& r : more.rows) d.rows.push_back(std::move(r));
+        }
+    }
     std::map<std::string, int> typeAt;
     for (auto& r : d.rows) {
         Type y;
@@ -248,10 +261,13 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     for (auto [q, n] : foothold) if (!g->land[size_t(q)]) g->land[size_t(q)] = uint8_t(Land::Plain), g->landCells.insert(std::lower_bound(g->landCells.begin(), g->landCells.end(), q), q);
     std::vector<int> crowd(g->size());                        // divisions placed on each square so far
     int unplaced = 0;
+    std::set<std::string> known;                                // a division that is there already does not come a second time
+    int twice = 0;
     auto divisions = [&](const Table& u, std::vector<Unit>& into, bool now) { for (auto& r : u.rows) {
         std::string lv = plain(u.text(r, "level"));
         if (levelOf(r) || (lv != "division" && lv != "brigade" && lv != "regiment" && !(lv == "battalion" && alone(u, r)))) continue;
         if (auto p = rowAt.find(u.text(r, "parent")); p != rowAt.end() && plain(u.text(*p->second, "level")) == "division") continue;      // counted in its division
+        if (!u.text(r, "id").empty() && !known.insert(u.text(r, "id")).second) { ++twice; continue; }
         Unit v;
         v.id = u.text(r, "id"), v.name = u.text(r, "name"), v.nation = nation(u.text(r, "nation")), v.hq = int16_t(above(u.text(r, "parent")));
         if (!v.nation) { notes.push_back(v.name + ": no country " + u.text(r, "nation")); continue; }
@@ -307,6 +323,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         for (size_t i = 0; i < c.units.size(); ++i) if (c.units[i].id == ships.text(r, "id"))
             if (int q = place(ships.number(r, "lon", 0), ships.number(r, "lat", 0)); q >= 0 && g->land[size_t(q)]) c.passages.push_back({int(i), hourOf(ships.text(r, "date"), -1), q});
     if (c.units.empty()) { error = "no divisions in " + oob("units", "units.tsv"); return false; }
+    if (twice) notes.push_back(std::to_string(twice) + " divisions stand in two files of this start and were taken once");
     if (unplaced) notes.push_back(std::to_string(unplaced) + " divisions have no position and were left out");
 
     // Troops of corps and armies.
@@ -536,7 +553,10 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         w.first = int16_t(std::lround(a * 2)), w.last = int16_t(std::lround((n > 1 ? b : a) * 2)), w.divisions = int16_t(most), w.name = m.text(r, "wave");
         c.waves.push_back(std::move(w));
     }
-    for (size_t n = 1; n < c.nations.size(); ++n) c.assignWaves(uint8_t(n), true);
+    // Nobody goes to war on the first day of a start in peace: the men that are there are the peace army, in its garrisons.
+    const bool peace = c.timeline.empty();
+    if (peace) for (Unit& v : c.units) if (const Type& y = c.types[size_t(v.type)]; v.men < y.men) v.peace = v.men, v.start = y.men, v.tanks = int16_t(y.tanks), v.guns = int16_t(y.guns);
+    for (size_t n = 1; n < c.nations.size(); ++n) c.assignWaves(uint8_t(n), !peace);
 
     // Germany's economy, and how its regions and divisions lie on this map. Without it the war runs on transport alone.
     auto files = std::make_shared<nation::Files>();
@@ -544,6 +564,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     Table link;
     if (const uint8_t de = nation("Germany"); !std::getenv("WW2_NO_ECONOMY") && de && nation::load(nation::findData(f.own), *files, why, at.id) && link.read(own("economy", "economy.tsv"))) {
         const auto& d = *files->data;
+        c.home.planHours = c.nations[de].planHours;
         c.home.nation = de, c.home.kinds.resize(c.types.size()), c.home.regions.resize(d.regions.size());
         for (auto& r : link.rows) {
             const std::string what = link.text(r, "what"), key = link.text(r, "key");

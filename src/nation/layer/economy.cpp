@@ -191,24 +191,26 @@ private:
     // What the player has not touched on the sheet goes on following the plan in force: history's new decisions come in, and
     // divisions already ordered are struck off.
     void keepUp() {
-        const auto was = list(seen_, *files_.data), is = list(eco().policy, *files_.data), drafted = list(draft_, *files_.data);
-        for (size_t i = 0; i < is.size(); ++i) if (drafted[i].second == was[i].second && drafted[i].second != is[i].second) set(draft_, *files_.data, is[i].first, is[i].second), stale_ = true;
+        const auto was = list(seen_, *book().data), is = list(eco().policy, *book().data), drafted = list(draft_, *book().data);
+        for (size_t i = 0; i < is.size(); ++i) if (drafted[i].second == was[i].second && drafted[i].second != is[i].second) set(draft_, *book().data, is[i].first, is[i].second), stale_ = true;
         seen_ = eco().policy;
         if (const int m = int(eco().months().size()); m != month_) month_ = m, stale_ = true;
     }
-    bool changed() const { return list(draft_, *files_.data) != list(eco().policy, *files_.data); }
+    // The figures his economy is reckoned by: a war may have begun on another day than the folder this program opened with.
+    const Files& book() const { return war_ ? *war_->home.files : files_; }
+    bool changed() const { return list(draft_, *book().data) != list(eco().policy, *book().data); }
     void sign() {
         if (!changed()) return;
         eco().policy = seen_ = draft_;
         follow(false), stale_ = true;                           // from here on the player decides
     }
     void followAgain() {                                        // back to what Germany did, as of today
-        Policy p = files_.start;                                // but divisions once raised are not raised again
+        Policy p = book().start;                                // but divisions once raised are not raised again
         std::fill(std::begin(p.raise), std::end(p.raise), 0), std::fill(std::begin(p.disband), std::end(p.disband), 0), std::fill(std::begin(p.convert), std::end(p.convert), 0);
-        for (auto& c : files_.choices) if (c.day <= eco().today() && c.key.rfind("raise.", 0) != 0 && c.key.rfind("disband.", 0) != 0 && c.key.rfind("convert.", 0) != 0) set(p, *files_.data, c.key, c.value);
+        for (auto& c : book().choices) if (c.day <= eco().today() && c.key.rfind("raise.", 0) != 0 && c.key.rfind("disband.", 0) != 0 && c.key.rfind("convert.", 0) != 0) set(p, *book().data, c.key, c.value);
         eco().policy = draft_ = seen_ = p, follow(true), stale_ = true;
     }
-    int64_t get(const Policy& p, const std::string& key) const { for (auto& x : list(p, *files_.data)) if (x.first == key) return x.second; return 0; }
+    int64_t get(const Policy& p, const std::string& key) const { for (auto& x : list(p, *book().data)) if (x.first == key) return x.second; return 0; }
 
     void forecast() {
         stale_ = false;
@@ -229,7 +231,7 @@ private:
 
     // ---- The pages of dials ---------------------------------------------------------------------------------------
     void build() {
-        const Data& d = *files_.data;
+        const Data& d = *book().data;
         static const char* const use[kUses] = {"ammo", "guns", "tanks", "trucks", "planes", "ships", "rail", "civil", "building", "export"};
         static const char* const plant[kPlants + 1] = {"mines", "oremines", "steelworks", "synthetic", "refinery", "buna", "smelters", "powder", "floor"};
         static const char* const shell[kShells] = {"small", "light", "heavy", "armour", "flak", "bombs"};
@@ -279,8 +281,8 @@ private:
 
     bool available(const std::string& key) const {
         if (key.rfind("mix.", 0) != 0) return true;
-        int i = files_.data->design(key.substr(4));
-        return i >= 0 && files_.data->designs[size_t(i)].from <= eco().today() && (get(draft_, key) > 0 || files_.data->designs[size_t(i)].from > -365 * 3 || files_.data->designs[size_t(i)].shop != TankShop);
+        int i = book().data->design(key.substr(4));
+        return i >= 0 && book().data->designs[size_t(i)].from <= eco().today() && (get(draft_, key) > 0 || book().data->designs[size_t(i)].from > -365 * 3 || book().data->designs[size_t(i)].shop != TankShop);
     }
 
     bool hidden(size_t tab) const { return std::string_view(tabs_[tab].name) == "Trade" && !eco().peace(); }
@@ -291,7 +293,7 @@ private:
 
     // Move one share; the others give or take in proportion.
     void move(const Group& g, const std::string& key, double to) {
-        const Data& d = *files_.data;
+        const Data& d = *book().data;
         if (!g.shares) {
             for (auto& x : g.dials) if (x.key == key) {
                 const int64_t low = floorOf(x), high = topOf(x);
@@ -373,7 +375,7 @@ private:
         // How people live, whose labour it is and what was done in Germany's name come first; what does not fit here is on
         // the page "Report", whole.
         std::vector<std::string> tell;
-        if (!first) for (auto* f : record(*files_.data, m.month)) if (f->by.empty()) tell.push_back(f->text + " [" + f->source + "]");
+        if (!first) for (auto* f : record(*book().data, m.month)) if (f->by.empty()) tell.push_back(f->text + " [" + f->source + "]");
         for (const char* w : {"Foreign exchange", "The forces cost", "Without work", "Plunder", "Forced labour", "Not counted", "Taken from", "At work", "The field army", "The fronts are", "Industry got", "The forces and", "A normal", "The army asked", "The air force asked"}) for (auto& l : lines) if (l.rfind(w, 0) == 0) tell.push_back(l);
         const float size = 11.5f;
         for (size_t i = 0; i < tell.size(); ++i) {
@@ -458,8 +460,8 @@ private:
         if (page < 0) {
             lines.push_back("What Germany and its helpers did in the war, in all");
             int end = 0;
-            for (auto& f : files_.data->facts) end = std::max(end, f.month);
-            for (auto* f : record(*files_.data, end)) lines.push_back(f->text + " [" + f->source + "]");
+            for (auto& f : book().data->facts) end = std::max(end, f.month);
+            for (auto* f : record(*book().data, end)) lines.push_back(f->text + " [" + f->source + "]");
         } else lines = eco().report(ms.empty() ? eco().now() : ms[size_t(last - page)]);
         // Written as large as it fits. A month too long for one page at a size that can be read has two leaves: the record, and the figures.
         const auto record = std::find_if(lines.begin(), lines.end(), [](auto& l) { return l.rfind("From the record of", 0) == 0; });
@@ -499,7 +501,7 @@ private:
         size_t rows = 0;
         for (auto& g : tab.groups) { rows += 2; for (auto& d : g.dials) rows += available(d.key); }
         const float step = std::min(33.0f, float(r.y1 - 60 * s - y) / s / float(std::max<size_t>(1, rows))) * s;
-        const auto drafted = list(draft_, *files_.data), signedNow = list(eco().policy, *files_.data);
+        const auto drafted = list(draft_, *book().data), signedNow = list(eco().policy, *book().data);
         auto look = [](auto& l, const std::string& k) { for (auto& q : l) if (q.first == k) return double(q.second); return 0.0; };
         for (auto& g : tab.groups) {
             double all = 0, before = 0;
@@ -555,12 +557,12 @@ private:
             const Rect b{x + (way < 0 ? 0 : 42) * s, y - 11 * s, x + (way < 0 ? 16 : 58) * s, y + 5 * s};
             const bool can = way < 0 ? v > 0 : v < most;
             p.type((b.x0 + b.x1) / 2, y + 1 * s, way < 0 ? "-" : "+", 15, alpha(b.has(mx_, my_) && can ? kRed : kInk, can ? 1 : 0.3f), Centre);
-            if (can) hots_.push_back({b, [this, key, to = v + way](float) { set(draft_, *files_.data, key, to), stale_ = true; }, ""});
+            if (can) hots_.push_back({b, [this, key, to = v + way](float) { set(draft_, *book().data, key, to), stale_ = true; }, ""});
         }
         p.type(x + 29 * s, y, std::to_string(v), 14, moved ? kBlue : v ? kInk : kFaint, Centre);
     }
     void divisions(ui::Paint& p, Rect r, float y) {
-        const Data& d = *files_.data;
+        const Data& d = *book().data;
         const float s = p.s, c1 = r.x0 + 236 * s, c2 = r.x0 + 296 * s, c3 = r.x0 + 312 * s, c4 = r.x0 + 384 * s;
         p.sign(c1, y, "in the field", 11, kFaint, Right), p.sign(c2, y, "at home", 11, kFaint, Right), p.sign(c3 + 29 * s, y, "raise", 11, kFaint, Centre), p.sign(c4 + 29 * s, y, "give up", 11, kFaint, Centre);
         for (size_t i = 0; i < d.types.size(); ++i) {
@@ -604,7 +606,7 @@ private:
             const bool is = get(draft_, key) > 0;
             const float w1 = p.t.width(name, {13 * s, 0, 0, 0, Text::Typewriter}) + 14 * s;
             if (is) p.t.box(choices_, y - 13 * s, choices_ + w1, y + 9 * s, alpha(kRed, 0.18f));
-            button(p, {choices_, y - 13 * s, choices_ + w1, y + 9 * s}, name, true, is ? kRed : kInk, [this, key = std::string(key), to = is ? int64_t(0) : on](float) { set(draft_, *files_.data, key, to), stale_ = true; });
+            button(p, {choices_, y - 13 * s, choices_ + w1, y + 9 * s}, name, true, is ? kRed : kInk, [this, key = std::string(key), to = is ? int64_t(0) : on](float) { set(draft_, *book().data, key, to), stale_ = true; });
             choices_ += w1 + 6 * s;
         };
         choices_ = r.x0;

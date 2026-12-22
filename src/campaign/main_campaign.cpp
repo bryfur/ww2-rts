@@ -106,9 +106,9 @@ void finish(const Campaign& c, const Places& p, Marks& m) {
         all += u.start;
         if (!u.gone_() || u.state == State::Interned) continue;
         const int far = std::min(c.ground->apart(u.endCell, p.warsaw), p.modlin >= 0 ? c.ground->apart(u.endCell, p.modlin) : 99);
-        if (u.endHour < 22 * 24 && far > 2 && west(c, p, u.endCell)) in += u.start;
-        if (u.endHour < 22 * 24 && far > 2 && c.ground->metres(u.endCell, p.bzura) < 75000) bz += u.start;
-        if (u.endHour < 16 * 24 && c.ground->metres(u.endCell, p.radom) < 60000) ra += u.start;
+        if (u.endHour - c.midnight() < 22 * 24 && far > 2 && west(c, p, u.endCell)) in += u.start;
+        if (u.endHour - c.midnight() < 22 * 24 && far > 2 && c.ground->metres(u.endCell, p.bzura) < 75000) bz += u.start;
+        if (u.endHour - c.midnight() < 16 * 24 && c.ground->metres(u.endCell, p.radom) < 60000) ra += u.start;
     }
     m.west = int(in * 100 / std::max<int64_t>(1, all)), m.bzura = int(bz / 1000), m.radom = int(ra / 1000);
     m.polishDead = po.dead, m.polishTaken = po.prisoners, m.polishOut = po.interned, m.scattered = po.scattered, m.germanDead = ge.dead, m.germanTanks = ge.tanksLost;

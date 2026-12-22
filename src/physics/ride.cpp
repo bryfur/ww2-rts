@@ -87,6 +87,35 @@ Pose drawn(const Chassis& t, Pose own, float hx, float hy, float size) {
     return {hx - dx / l * pole, hy - dy / l * pole, std::atan2(dy, dx)};
 }
 
+Ride rideOf(const Chassis& c, const std::function<Pose(float)>& where, float size, const Height& ground, std::span<const Push> pushes, std::span<const Kick> kicks, bool springs) {
+    Ride r;
+    const Pose now = where(0);
+    r.stand = standOf(c, now, size, ground);
+    if (!springs) return r;
+    Lean was[kLooks] = {r.stand.lean};
+    bool moved = false;
+    for (size_t k = 1; k < kLooks; ++k) {
+        const Pose p = where(kAgo[k]);
+        const bool there = std::fabs(p.x - now.x) + std::fabs(p.y - now.y) > 0.01f || std::fabs(p.yaw - now.yaw) > 1e-3f;
+        was[k] = there ? standOf(c, p, size, ground).lean : was[0], moved |= there;
+        // Earth is not smooth: small bumps and stones that the map does not know, felt only on the way.
+        if (there) {
+            auto bump = [&](float x, float y) { return std::sin(x * 2.9f + y * 1.3f) * std::sin(y * 2.3f - x * 0.7f); };
+            const float side = c.half * size, cy = std::cos(p.yaw), sy = std::sin(p.yaw), rough = c.tracks ? 0.010f : 0.014f;
+            was[k].up += rough * bump(p.x + cy * c.front * size, p.y + sy * c.front * size), was[k].roll += rough * bump(p.x - sy * side, p.y + cy * side);
+        }
+    }
+    if (moved) r.body = follow(c, was);
+    const Lean s = swing(c, pushes, kicks);
+    r.body.up += s.up, r.body.roll += s.roll;
+    if (c.steers) {
+        const Pose a = where(0.15f), b = where(-0.15f);
+        const float way = std::hypot(b.x - a.x, b.y - a.y) / size;
+        if (way > 0.05f) r.steer = steerOf(c, std::remainder(b.yaw - a.yaw, 2 * kPi), way);
+    }
+    return r;
+}
+
 float eased(float u, float up, float down) {
     u = std::clamp(u, 0.0f, 1.0f);
     if (up + down > 1) { const float k = 1 / (up + down); up *= k, down *= k; }

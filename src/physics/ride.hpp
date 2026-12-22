@@ -55,6 +55,11 @@ float steerOf(const Chassis& c, float turn, float metres);
 Pose drawn(const Chassis& trailer, Pose own, float hookX, float hookY, float size);
 inline Pose hookOf(const Chassis& c, const Pose& p, float size) { return {p.x + std::cos(p.yaw) * c.hitch * size, p.y + std::sin(p.yaw) * c.hitch * size, p.yaw}; }
 
+// All of that together. `where`: its place and heading `ago` seconds ago on the screen, below 0 in time to come. `springs`: false
+// from far away, where nobody would see them.
+struct Ride { Stand stand; Lean body; float steer = 0; };       // body: against what stands on the ground
+Ride rideOf(const Chassis& c, const std::function<Pose(float ago)>& where, float size, const Height& ground, std::span<const Push> pushes, std::span<const Kick> kicks, bool springs);
+
 // Speeding up and slowing down. Of a way made in the time 0..1 at an even pace this gives the share made at u when it begins or
 // ends at rest: `up` and `down` are the shares of the time it takes for that.
 float eased(float u, float up, float down);

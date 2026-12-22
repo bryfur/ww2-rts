@@ -22,7 +22,7 @@ public:
         float scale = 1;
         uint32_t tint = 0x00808080;     // colours all of it: 0x80 a channel leaves it as it is; the highest byte takes the colour out
         uint32_t paint = 0x00808080;    // the same, only where the model may be recoloured
-        uint32_t pose = 0;              // for a skeleton: step, step, share of the second (12, 12, 8 bits); see step()
+        uint32_t pose = 0;              // for a skeleton: step, step, share of the second (12, 12, 8 bits); see step(). For anything else how it rides: see rides()
         float roll = 0;                 // metres made, or radians for a propeller
         int16_t aim = 0, pitch = 0;     // of turrets and guns, 32767 is half a circle
         uint8_t recoil = 0, stow = 0, burnt = 0;     // 255: all the way back; on the road; burnt out
@@ -42,6 +42,8 @@ public:
     int find(std::string_view name) const { return pack_.find(name); }
     // A movement (a place in pack().clips) at a moment: phase 0..1 of a round. Blends between the steps.
     uint32_t step(int clip, float phase) const;
+    // Of a thing on wheels or tracks: its front wheels turned so far to the left, its body on the springs nose up, left side up (radians) and up (metres).
+    static uint32_t rides(float steer, float up, float roll, float rise);
 
     // Each frame: begin, add whatever stands about, end; then the shadows inside the shadow pass and draw inside the main one.
     void begin(float pixel);                            // radians per pixel

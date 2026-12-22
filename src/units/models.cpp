@@ -839,7 +839,7 @@ Models::Models() {
         b.part = 0, b.at = {0, 0, 0};
         if (man(Model(m))) b.soldier(m / 3, m % 3 == 2 ? 0 : m % 3 + 1, near);
         else switch (Model(m)) {
-        case Horse: b.horse(near); break;
+        case Horse: case HorseDraught: b.horse(near); break;
         case Pz1: b.panzer1(near, false); break;
         case PzCommand: b.panzer1(near, true); break;
         case Pz1Turret: b.panzer1Turret(near); break;
@@ -964,6 +964,14 @@ bool turretOf(Model hull, int k, Mount& out) {
     case TrainGuns: out = {TrainTurret, {k ? -3.4f : 3.4f, 0, 2.05f}}; return k < 2;
     default: return false;
     }
+}
+bool (*packedMuzzle)(Model, float, int, Vec3&, bool&) = nullptr;
+Vec3 muzzleAt(Model hull, float aim, int turret, bool& turns) {
+    if (Vec3 own; packedMuzzle && packedMuzzle(hull, aim, turret, own, turns)) return own;
+    Mount on;
+    if (turns = turretOf(hull, turret, on); !turns) return muzzleOf(hull);
+    const Vec3 m = muzzleOf(on.turret);
+    return {on.at.x + std::cos(aim) * m.x - std::sin(aim) * m.y, on.at.y + std::sin(aim) * m.x + std::cos(aim) * m.y, on.at.z + m.z};
 }
 Vec3 muzzleOf(Model m) {
     switch (m) {

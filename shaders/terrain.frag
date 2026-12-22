@@ -1,17 +1,9 @@
 #version 460
 #extension GL_GOOGLE_include_directive : require
 #include "common.glsl"
+#include "land.glsl"
+#include "tiles.glsl"
 #include "fields.glsl"
-layout(push_constant, scalar) uniform Push { Frame frame; Tiles tiles; };
-layout(set = 0, binding = 1) uniform sampler2DArray heights;
-layout(set = 0, binding = 2) uniform usampler2DArray covers;
-layout(set = 0, binding = 3) uniform sampler2DArray lines;
-layout(set = 0, binding = 4) uniform usampler2D owners;
-layout(set = 0, binding = 5) uniform sampler2D noises;              // 256 knots a side, repeating, with mips
-layout(set = 0, binding = 6) uniform sampler2DShadow shadows;
-layout(set = 0, binding = 7) uniform usampler2DArray marks;         // the nearest road: class | surface << 3 | bridge << 6; half width in 1/8 m
-layout(set = 0, binding = 8) uniform usampler2D lands;                // building style | field layout << 3 | hedges << 5; conifer share
-layout(set = 0, binding = 9) uniform sampler2D skies;                // by 256 km squares: snow (cm / 60), mud, frost (cm / 40), rain
 layout(location = 0) in vec2 vP;
 layout(location = 1) in vec3 vPos;
 layout(location = 2) in float vMorph;
@@ -44,13 +36,13 @@ float noise(ivec2 w, vec2 f, int cell, uint s, float foot) {
     int period = cell * 256;
     ivec2 q = w + int(s) * ivec2(7919, 4241);
     vec2 uv = (vec2(q - ivec2(floorDiv(q.x, period), floorDiv(q.y, period)) * period) + f) / float(period);
-    return textureLod(noises, uv, log2(max(foot * 4.0 / float(cell), 1.0))).r;
+    return textureLod(sampler2D(noises, REPEAT), uv, log2(max(foot * 4.0 / float(cell), 1.0))).r;
 }
 vec2 slope(uint layer, vec2 p, float size) {                        // metres of rise per metre east and north
     vec2 uv = (p * 256.0 + 1.5) / 259.0;
     const float e = 1.0 / 259.0;
-    float r = texture(heights, vec3(uv + vec2(e, 0), layer)).r - texture(heights, vec3(uv - vec2(e, 0), layer)).r;
-    float u = texture(heights, vec3(uv + vec2(0, e), layer)).r - texture(heights, vec3(uv - vec2(0, e), layer)).r;
+    float r = texture(sampler2DArray(heights, SMOOTH), vec3(uv + vec2(e, 0), layer)).r - texture(sampler2DArray(heights, SMOOTH), vec3(uv - vec2(e, 0), layer)).r;
+    float u = texture(sampler2DArray(heights, SMOOTH), vec3(uv + vec2(0, e), layer)).r - texture(sampler2DArray(heights, SMOOTH), vec3(uv - vec2(0, e), layer)).r;
     return vec2(r, u) * 6553.5 / (2.0 * size / 256.0);
 }
 
@@ -103,7 +95,7 @@ vec3 tilled(Field field, ivec2 w, vec2 f, float foot, int style, float n3, float
 }
 
 vec4 edges(uint layer, vec2 p, float size) {                        // metres to the edge of border, river, rail, road; below 0 inside
-    return (texture(lines, vec3((p * 256.0 + 1.0) / 258.0, layer)) * 12.0 - 4.0) * size / 256.0;
+    return (texture(sampler2DArray(lines, SMOOTH), vec3((p * 256.0 + 1.0) / 258.0, layer)) * 12.0 - 4.0) * size / 256.0;
 }
 const int HIGHWAY = 0, MAIN = 1, SECONDARY = 2, MINOR = 3, STREET = 4, TRACK = 5;
 const int CONCRETE = 0, ASPHALT = 1, SETTS = 2, MACADAM = 3, DIRT = 4;
@@ -220,10 +212,11 @@ void main() {
     }
 
     // What the weather has done. Snow lies thinner on the plough's ridges, under trees and on steep slopes, and thicker up the hills.
-    vec4 sky = texture(skies, (vec2(w - MAP_ORIGIN) + f) / 8192000.0);
+    vec2 stray = vec2(noise(w, f, 90000, 41u, foot) + 0.5 * noise(w, f, 31000, 42u, foot), noise(w, f, 90000, 43u, foot) + 0.5 * noise(w, f, 31000, 44u, foot)) - 0.75;      // the squares it is known by should not show
+    vec4 sky = texture(sampler2D(skies, SMOOTH), (vec2(w - MAP_ORIGIN) + f) / 8192000.0 + stray * 0.03);
     float hill = clamp((high_ - 400.0) / 900.0, 0.0, 2.5);
-    float depth_ = sky.r * 60.0 * (1.0 + hill) - 6.0 * steep - 2.0 * (n2 - 0.4) - 1.5 * (n3 - 0.5);
-    float white = smoothstep(0.0, 5.0, depth_) * step(0.004, sky.r);
+    float depth_ = sky.r * 60.0 * (1.0 + hill) - 6.0 * steep - 2.0 * (n2 - 0.4) - 1.5 * (n3 - 0.5) + 6.0 * (n0 - 0.5) * smoothstep(20.0, 200.0, foot);
+    float white = smoothstep(0.0, 6.0, depth_) * step(0.004, sky.r);
     white *= 1.0 - 0.55 * a.y * smoothstep(0.7, 2.0, foot);                          // from above, dark crowns show through
     float mud = sky.g * (1.0 - smoothstep(0.1, 0.3, sky.b));
     ground *= 1.0 - (0.30 * mud + 0.12 * min(1.0, sky.a * 4.0)) * (1.0 - a.y);
@@ -239,11 +232,11 @@ void main() {
     float high = smoothstep(1.0, 5.5, log(max(foot, 0.1)));
     vec3 sun = normalize(mix(frame.sun, normalize(vec3(-0.55, 0.55, 0.62)), high));
     float lit = max(dot(nrm, sun), 0.0) / max(sun.z, 0.2);
-    lit *= sunlight(shadows, frame.sunView, vPos, vec3(0, 0, 1), frame.shadeTexel, frame.shade) * cloudShade(frame, vPos);
+    lit *= sunlight(vPos, vec3(0, 0, 1), frame.shadeTexel, frame.shade) * cloudShade(vPos);
     vec3 light = frame.sunlit * vec3(0.62, 0.64, 0.69) * lit + frame.skylit * (0.55 + 0.45 * nrm.z);
     vec3 col = ground * light;
 
-    if (puddle > 0.0) { vec3 r = reflect(normalize(vPos), vec3(0, 0, 1)); col = mix(col, mix(srgb(vec3(0.27, 0.23, 0.18)) * light, skyColour(r, frame), 0.45), puddle * (1.0 - white)); }
+    if (puddle > 0.0) { vec3 r = reflect(normalize(vPos), vec3(0, 0, 1)); col = mix(col, mix(srgb(vec3(0.27, 0.23, 0.18)) * light, skyColour(r), 0.45), puddle * (1.0 - white)); }
 
     // Water.
     if (a.x > 0.001) {
@@ -264,10 +257,10 @@ void main() {
             }
         }
         vec3 r = reflect(view, wn);
-        float fres = 0.02 + 0.98 * pow(1.0 - max(dot(-view, wn), 0.0), 5.0);
+        float fres = 0.02 + 0.98 * pow(max(1.0 - max(dot(-view, wn), 0.0), 0.0), 5.0);
         vec3 deep = sea ? srgb(mix(vec3(0.17, 0.29, 0.36), vec3(0.20, 0.34, 0.40), n0)) : srgb(mix(vec3(0.20, 0.27, 0.28), vec3(0.24, 0.30, 0.27), n1));      // rivers carry silt
         deep = mix(deep, srgb(mix(vec3(0.21, 0.33, 0.41), vec3(0.24, 0.37, 0.44), n0)), smoothstep(12.0, 60.0, foot));
-        vec3 sky_ = skyColour(normalize(vec3(r.xy, abs(r.z) + 0.02)), frame);
+        vec3 sky_ = skyColour(normalize(vec3(r.xy, abs(r.z) + 0.02)));
         vec3 water = mix(deep * (0.45 + 0.55 * light), min(sky_, vec3(1.6)), fres * (1.0 - high));
         water = mix(water, vec3(0.80, 0.84, 0.86) * light, foam);
         float frozen = smoothstep(0.35, 0.8, sky.b) * float(!sea || abs(high_) > 0.6);          // rivers and lakes under ice, with snow on it
@@ -277,7 +270,7 @@ void main() {
 
     float px = max(foot, 0.02);
     // Politics: a wash of the owner's colour from high up, and the border itself.
-    vec3 nation = srgb(frame.countries.colour[own].rgb);
+    vec3 nation = srgb(countries.colour[own].rgb);
     bool owned = own != 0u && own != 255u;
     float far = smoothstep(180.0, 900.0, foot);
     float lum = dot(col, vec3(0.3, 0.6, 0.1));
@@ -305,15 +298,15 @@ void main() {
             if (foot < 0.6) {
                 float fine = 1.0 - smoothstep(0.2, 0.6, foot);
                 if (surface == DIRT || surface == MACADAM) {        // wheel tracks, and grass between them
-                    float rut = exp(-pow((out_ - 0.75) / 0.28, 2.0));
+                    float rut = exp(-square((out_ - 0.75) / 0.28));
                     c *= 1.0 - (0.28 + 0.3 * mud) * rut * fine;
-                    if (surface == DIRT && mud > 0.2) c = mix(c, skyColour(reflect(normalize(vPos), vec3(0, 0, 1)), frame) * 0.5, rut * fine * smoothstep(0.62 - 0.3 * mud, 0.70 - 0.3 * mud, n3) * 0.7);        // water stands in the ruts
+                    if (surface == DIRT && mud > 0.2) c = mix(c, skyColour(reflect(normalize(vPos), vec3(0, 0, 1))) * 0.5, rut * fine * smoothstep(0.62 - 0.3 * mud, 0.70 - 0.3 * mud, n3) * 0.7);        // water stands in the ruts
                     if (kind == TRACK) c = mix(c, ground, fine * (1.0 - smoothstep(0.2, 0.45, out_)) * 0.75);
                 }
                 if (surface == SETTS) c *= 1.0 - 0.18 * fine * step(0.5, noise(w, f, 1, 31u, foot));
                 if (kind == HIGHWAY) c = mix(c, ground, fine * (1.0 - smoothstep(1.9, 2.3, out_)));      // the green strip
             }
-            c = mix(c, vec3(0.74, 0.76, 0.80), white * (0.75 - 0.35 * exp(-pow((out_ - 0.75) / 0.35, 2.0))));      // trodden snow, with tracks
+            c = mix(c, vec3(0.74, 0.76, 0.80), white * (0.75 - 0.35 * exp(-square((out_ - 0.75) / 0.35))));      // trodden snow, with tracks
             vec3 chart = srgb(kind <= MAIN ? vec3(0.86, 0.80, 0.64) : kind == SECONDARY ? vec3(0.78, 0.73, 0.60) : vec3(0.66, 0.61, 0.49));
             c = mix(c * light, chart * (0.55 + 0.45 * light), smoothstep(1.5, 9.0, foot));
             // A worn verge, and from higher up a dark edge that lifts the road off light fields.
@@ -329,12 +322,9 @@ void main() {
         col = mix(col, srgb(vec3(0.24, 0.38, 0.49)), river * 0.85 * smoothstep(40.0, 60.0, foot));
         float half_ = max(2.6, px * 0.55);
         float rail = (1.0 - smoothstep(half_, half_ + px * 0.9, near.z)) * (1.0 - smoothstep(0.3, 0.7, a.x) * (1.0 - smoothstep(4.0, 9.0, foot)));
-        vec3 railCol = srgb(foot < 0.8 ? vec3(0.38, 0.35, 0.32) : vec3(0.17, 0.15, 0.14));
-        col = mix(col, railCol * (foot < 0.8 ? light : vec3(1)), rail * mix(0.95, 0.45, smoothstep(60.0, 260.0, foot)) * (1.0 - smoothstep(420.0, 900.0, foot)));
-        if (foot < 0.35) {                                          // the two rails themselves
-            float r = abs(near.z - 0.72);
-            col = mix(col, vec3(0.10), (1.0 - smoothstep(0.06, 0.06 + px, r)) * 0.8);
-        }
+        float chartRail = smoothstep(0.5, 2.5, foot);               // close up the ballast, from higher up a dark line; sleepers and rails: src/render/bridges.cpp
+        vec3 railCol = mix(srgb(vec3(0.38, 0.35, 0.32)) * light, srgb(vec3(0.17, 0.15, 0.14)), chartRail);
+        col = mix(col, railCol, rail * mix(0.95, 0.45, smoothstep(60.0, 260.0, foot)) * (1.0 - smoothstep(420.0, 900.0, foot)));
     }
 
     float line = 1.0 - smoothstep(0.8, 1.7, near.x / px);
@@ -344,5 +334,5 @@ void main() {
         vec3 paper = srgb(vec3(0.23, 0.22, 0.20)) * (0.94 + 0.06 * n0);
         col = mix(col, paper, 0.94);
     }
-    outColour = vec4(haze(col, vPos, frame), 1.0);
+    outColour = vec4(haze(col, vPos), 1.0);
 }

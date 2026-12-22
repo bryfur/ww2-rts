@@ -17,21 +17,19 @@ namespace {
 constexpr int kGrid = 64;
 }  // namespace
 
-void Terrain::init(Gpu& gpu, World& world, VkFormat colour, VkFormat depth, VkSampleCountFlagBits samples) {
+void Terrain::init(Gpu& gpu, World& world, Format colour, Format depth, int samples) {
     gpu_ = &gpu, world_ = &world;
     bridges_.init(gpu, world);
-    constexpr auto usage = VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
-    heights_ = gpu.image(kHeightN, kHeightN, kSlots, VK_FORMAT_R16_UNORM, usage, VK_SAMPLE_COUNT_1_BIT, true);
-    covers_ = gpu.image(kCoverN, kCoverN, kSlots, VK_FORMAT_R8G8_UINT, usage, VK_SAMPLE_COUNT_1_BIT, true);
-    lines_ = gpu.image(kCoverN, kCoverN, kSlots, VK_FORMAT_R8G8B8A8_UNORM, usage, VK_SAMPLE_COUNT_1_BIT, true);
-    marks_ = gpu.image(kCoverN, kCoverN, kSlots, VK_FORMAT_R8G8_UINT, usage, VK_SAMPLE_COUNT_1_BIT, true);
-    owners_ = gpu.image(world.ownerSide, world.ownerSide, 1, VK_FORMAT_R8_UINT, usage);
+    // Fewer places for tiles on a card that takes fewer layers: they are read again more often when the camera turns back.
+    slots_.resize(size_t(std::min<uint32_t>(kSlots, gpu.mostLayers)));
+    auto layered = [&](uint32_t side, Format f) { return gpu.image({.width = side, .height = side, .layers = uint32_t(slots_.size()), .format = f, .array = true}); };
+    auto square = [&](uint32_t side, Format f, uint32_t mips = 1) { return gpu.image({.width = side, .height = side, .mips = mips, .format = f}); };
+    heights_ = layered(kHeightN, Format::R16), covers_ = layered(kCoverN, Format::RG8U), lines_ = layered(kCoverN, Format::RGBA8), marks_ = layered(kCoverN, Format::RG8U);
     const uint32_t landSide = std::max(1u, world.landSide);
-    skies_ = gpu.image(Weather::kSide, Weather::kSide, 1, VK_FORMAT_R8G8B8A8_UNORM, usage);
-    lands_ = gpu.image(landSide, landSide, 1, VK_FORMAT_R8G8_UINT, usage);
+    owners_ = square(world.ownerSide, Format::R8U), skies_ = square(Weather::kSide, Format::RGBA8), lands_ = square(landSide, Format::RG8U);
     std::vector<uint8_t> land(size_t(landSide) * landSide * 2, 0);
     for (size_t i = 0, n = world.land.size() / 2; i < n; ++i) land[2 * i] = world.land[i], land[2 * i + 1] = world.land[i + n];
-    things_ = gpu.buffer(VkDeviceSize(kThingSlots) * kThingMax * sizeof(Thing), VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT, false);
+    things_ = gpu.buffer(uint64_t(kThingSlots) * kThingMax * sizeof(Thing));
 
     std::vector<ShapeVertex> shapes;
     makeShapes(shapes, mesh_);
@@ -69,59 +67,32 @@ void Terrain::init(Gpu& gpu, World& world, VkFormat colour, VkFormat depth, VkSa
             noise.push_back(uint8_t((at(2 * x, 2 * y) + at(2 * x + 1, 2 * y) + at(2 * x, 2 * y + 1) + at(2 * x + 1, 2 * y + 1) + 2) / 4));
         }
     }
-    noise_ = gpu.image(NS, NS, 1, VK_FORMAT_R8_UNORM, usage, VK_SAMPLE_COUNT_1_BIT, false, NM);
+    noise_ = square(NS, Format::R8, NM);
+    shadow_ = gpu.image({.width = kShadow, .height = kShadow, .format = Format::Depth, .target = true});
 
-    shadow_ = gpu.image(kShadow, kShadow, 1, VK_FORMAT_D32_SFLOAT, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT);
+    // Everything that never changes.
+    const size_t vb = shapes.size() * sizeof(ShapeVertex), ib = idx.size() * 4;
+    meshes_ = gpu.buffer(vb), index_ = gpu.buffer(ib), countries_ = gpu.buffer(sizeof pal);
+    gpu.write(meshes_, 0, shapes.data(), vb), gpu.write(index_, 0, idx.data(), ib), gpu.write(countries_, 0, pal, sizeof pal);
+    auto fill = [&](const Image& i, const void* data, uint32_t mip = 0) { const uint32_t n = i.width >> mip; gpu.write(i, {.mip = mip, .width = n, .height = n}, data, uint64_t(n) * n * bytesOf(i.format)); };
+    fill(owners_, world.owner.data()), fill(lands_, land.data()), fill(skies_, std::vector<uint8_t>(4 * Weather::kSide * Weather::kSide).data());
+    for (uint32_t m = 0; m < NM; ++m) fill(noise_, noise.data() + mipAt[m], m);
 
-    // One staging buffer for everything that never changes.
-    size_t vb = shapes.size() * sizeof(ShapeVertex), ib = idx.size() * 4, ob = world.owner.size();
-    meshes_ = gpu.buffer(vb, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT, false);
-    index_ = gpu.buffer(ib, VK_BUFFER_USAGE_INDEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT, false);
-    countries_ = gpu.buffer(sizeof pal, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT, false);
-    Buffer s = gpu.buffer(vb + ib + sizeof pal + ob + noise.size() + land.size() + 64 + 4 * Weather::kSide * Weather::kSide, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, true);
-    size_t oi = vb, op = oi + ib, oo = (op + sizeof pal + 15) / 16 * 16, on = oo + ob, ol = (on + noise.size() + 15) / 16 * 16;
-    std::memcpy(s.map, shapes.data(), vb), std::memcpy(s.map + oi, idx.data(), ib), std::memcpy(s.map + op, pal, sizeof pal), std::memcpy(s.map + oo, world.owner.data(), ob), std::memcpy(s.map + on, noise.data(), noise.size()), std::memcpy(s.map + ol, land.data(), land.size());
-    const size_t os = (ol + land.size() + 15) / 16 * 16;
-    std::memset(s.map + os, 0, 4 * Weather::kSide * Weather::kSide);
-    gpu.now([&](VkCommandBuffer c) {
-        for (auto* i : {&heights_, &covers_, &lines_, &marks_, &lands_, &skies_, &owners_, &noise_, &shadow_}) gpu.toGeneral(*i);
-        VkBufferCopy r1{0, 0, vb}, r2{oi, 0, ib}, r3{op, 0, sizeof pal};
-        vkCmdCopyBuffer(c, s.handle, meshes_.handle, 1, &r1), vkCmdCopyBuffer(c, s.handle, index_.handle, 1, &r2), vkCmdCopyBuffer(c, s.handle, countries_.handle, 1, &r3);
-        VkBufferImageCopy r{};
-        r.bufferOffset = oo, r.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1}, r.imageExtent = {world.ownerSide, world.ownerSide, 1};
-        vkCmdCopyBufferToImage(c, s.handle, owners_.handle, VK_IMAGE_LAYOUT_GENERAL, 1, &r);
-        r.bufferOffset = ol, r.imageExtent = {landSide, landSide, 1};
-        vkCmdCopyBufferToImage(c, s.handle, lands_.handle, VK_IMAGE_LAYOUT_GENERAL, 1, &r);
-        r.bufferOffset = os, r.imageExtent = {uint32_t(Weather::kSide), uint32_t(Weather::kSide), 1};
-        vkCmdCopyBufferToImage(c, s.handle, skies_.handle, VK_IMAGE_LAYOUT_GENERAL, 1, &r);
-        for (int m = 0; m < NM; ++m) {
-            r.bufferOffset = on + mipAt[size_t(m)], r.imageSubresource.mipLevel = uint32_t(m), r.imageExtent = {uint32_t(NS >> m), uint32_t(NS >> m), 1};
-            vkCmdCopyBufferToImage(c, s.handle, noise_.handle, VK_IMAGE_LAYOUT_GENERAL, 1, &r);
-        }
-    });
-    gpu.destroy(s);
-
-    setLayout_ = gpu.setLayout(10);
-    set_ = gpu.set(setLayout_);
-    gpu.write(set_, 0, heights_, Gpu::Nearest), gpu.write(set_, 1, heights_, Gpu::Linear), gpu.write(set_, 2, covers_, Gpu::Nearest);
-    gpu.write(set_, 3, lines_, Gpu::Linear), gpu.write(set_, 4, owners_, Gpu::Nearest), gpu.write(set_, 5, noise_, Gpu::Repeat), gpu.write(set_, 6, shadow_, Gpu::Compare), gpu.write(set_, 7, marks_, Gpu::Nearest), gpu.write(set_, 8, lands_, Gpu::Nearest), gpu.write(set_, 9, skies_, Gpu::Linear);
-    groundLayout_ = gpu.layout(16, setLayout_);
-    thingLayout_ = gpu.layout(40, setLayout_);
-    PipelineInfo p{terrain_vert, terrain_frag, groundLayout_, colour, depth, samples};
+    land_ = gpu.textures({&heights_, &covers_, &lines_, &owners_, &noise_, &shadow_, &marks_, &lands_, &skies_});       // as in shaders/land.glsl
+    PipelineInfo p{.vert = terrain_vert, .frag = terrain_frag, .buffers = 2, .textures = {land_}, .colour = colour, .depth = depth, .samples = samples};
     ground_ = gpu.pipeline(p);
-    p.vert = things_vert, p.frag = things_frag, p.layout = thingLayout_;
+    p.vert = things_vert, p.frag = things_frag;
     thing_ = gpu.pipeline(p);
-    p.vert = full_vert, p.frag = sky_frag, p.write = false, p.compare = VK_COMPARE_OP_EQUAL;   // only where nothing was drawn
+    p.vert = full_vert, p.frag = sky_frag, p.buffers = 0, p.write = false, p.compare = Compare::Equal;   // only where nothing was drawn
     sky_ = gpu.pipeline(p);
-    p.frag = rain_frag, p.blend = true, p.compare = VK_COMPARE_OP_ALWAYS;
+    p.frag = rain_frag, p.blend = true, p.compare = Compare::Always;
     rain_ = gpu.pipeline(p);
-    PipelineInfo d{terrain_shadow, {}, groundLayout_, VK_FORMAT_UNDEFINED, VK_FORMAT_D32_SFLOAT};
-    d.compare = VK_COMPARE_OP_LESS_OR_EQUAL, d.bias = 1.5f;
+    sunless_ = gpu.textures({&heights_});
+    PipelineInfo d{.vert = terrain_shadow, .buffers = 2, .textures = {sunless_}, .depth = Format::Depth, .compare = Compare::Less, .bias = 1.5f};
     groundShadow_ = gpu.pipeline(d);
-    d.vert = things_shadow, d.layout = thingLayout_;
+    d.vert = things_shadow, d.textures[0] = {};
     thingShadow_ = gpu.pipeline(d);
 
-    slots_.resize(kSlots);
     std::fill(std::begin(thingOwner_), std::end(thingOwner_), -1);
     int n = std::clamp(int(std::thread::hardware_concurrency()) / 2 - 1, 1, 6);
     for (int i = 0; i < n; ++i) workers_.emplace_back([this] { work(); });
@@ -129,14 +100,7 @@ void Terrain::init(Gpu& gpu, World& world, VkFormat colour, VkFormat depth, VkSa
 
 void Terrain::own(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint8_t* cells) {
     if (!w || !h) return;
-    Slice s = gpu_->alloc(VkDeviceSize(w) * h);
-    std::memcpy(s.map, cells, size_t(w) * h);
-    VkBufferImageCopy r{};
-    r.bufferOffset = s.offset, r.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
-    r.imageOffset = {int32_t(x), int32_t(y), 0}, r.imageExtent = {w, h, 1};
-    gpu_->barrier(VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, VK_ACCESS_2_SHADER_READ_BIT, VK_PIPELINE_STAGE_2_TRANSFER_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT);
-    vkCmdCopyBufferToImage(gpu_->cmd, s.buffer, owners_.handle, VK_IMAGE_LAYOUT_GENERAL, 1, &r);
-    gpu_->barrier(VK_PIPELINE_STAGE_2_TRANSFER_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, VK_ACCESS_2_SHADER_READ_BIT);
+    gpu_->write(owners_, {.x = x, .y = y, .width = w, .height = h}, cells, uint64_t(w) * h);
 }
 
 void Terrain::shutdown() {
@@ -145,13 +109,11 @@ void Terrain::shutdown() {
     wake_.notify_all();
     for (auto& t : workers_) t.join();
     workers_.clear();
-    gpu_->waitIdle();
     bridges_.shutdown();
     for (auto* i : {&heights_, &covers_, &lines_, &marks_, &lands_, &skies_, &owners_, &noise_, &shadow_}) gpu_->destroy(*i);
     for (auto* b : {&things_, &meshes_, &countries_, &index_}) gpu_->destroy(*b);
-    for (auto p : {ground_, thing_, sky_, rain_, groundShadow_, thingShadow_}) vkDestroyPipeline(gpu_->device, p, nullptr);
-    for (auto l : {groundLayout_, thingLayout_}) vkDestroyPipelineLayout(gpu_->device, l, nullptr);
-    vkDestroyDescriptorSetLayout(gpu_->device, setLayout_, nullptr);
+    for (auto* q : {&ground_, &thing_, &sky_, &rain_, &groundShadow_, &thingShadow_}) gpu_->destroy(*q);
+    gpu_->destroy(land_), gpu_->destroy(sunless_);
     gpu_ = nullptr;
 }
 
@@ -169,8 +131,10 @@ void Terrain::work() {
         }
         if (!t) t = std::make_unique<Tile>();
         world_->load(int(key >> 48), uint32_t(key & 0xffffff), uint32_t(key >> 24 & 0xffffff), *t);
+        render::Planted planted;
+        if (planting_ && !t->things.empty()) planting_->sort(*t, planted);
         std::lock_guard l(mutex_);
-        done_.push_back({key, std::move(t)});
+        done_.push_back({key, std::move(t), std::move(planted)});
         busy_.erase(std::find(busy_.begin(), busy_.end(), key));
     }
 }
@@ -201,7 +165,7 @@ void Terrain::visit(int level, uint32_t x, uint32_t y, int parent) {
     const float dist = distance(x0, y0, x1, y1, z0, z1);
     const float fade = std::clamp(float((now_ - t.born) / 0.35), 0.0f, 1.0f);
     if (fade < 1) ++fading_;
-    if (level == kThings && t.things >= 0) thingDraws_.push_back({s, x0, y0, float(size), fade, dist});
+    if (level == kThings && t.things >= 0) thingDraws_.push_back({s, x0, y0, float(size), fade, dist, z0, z1});
 
     if (level < kFinest && dist < reach_[level + 1] && !t.sea) {
         bool ready = true, need[4];
@@ -210,6 +174,7 @@ void Terrain::visit(int level, uint32_t x, uint32_t y, int parent) {
             const float h = float(size) / 2, u0 = x0 + (k & 1 ? h : 0), v0 = y0 + (k & 2 ? h : 0);
             need[k] = !outside(u0, v0, u0 + h, v0 + h, z0, z1);
             auto it = resident_.find(key(level + 1, cx, cy));
+            if (it != resident_.end() && slots_[size_t(it->second)].bare && slots_[size_t(it->second)].used + 3 <= tick_) slots_[size_t(it->second)] = Slot{}, resident_.erase(it), it = resident_.end();
             if (it != resident_.end()) { slots_[size_t(it->second)].used = tick_; continue; }
             float d = distance(u0, v0, u0 + h, v0 + h, z0, z1);
             want(level + 1, cx, cy, need[k] ? d : d + float(size) * 4);         // out of sight comes last
@@ -238,12 +203,11 @@ void Terrain::upload(double time) {
     }
     stats.uploads = int(take.size());
     if (take.empty()) return;
-    gpu_->barrier(VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT, VK_ACCESS_2_MEMORY_READ_BIT, VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT);
     for (auto& g : take) {
         if (resident_.count(g.key)) continue;
         // The slot unused for longest; never one from this frame or the one still being drawn.
         int s = 0;
-        for (int i = 1; i < kSlots; ++i) if (slots_[size_t(i)].used < slots_[size_t(s)].used) s = i;
+        for (int i = 1; i < int(slots_.size()); ++i) if (slots_[size_t(i)].used < slots_[size_t(s)].used) s = i;
         Slot& t = slots_[size_t(s)];
         if (t.used && t.used + 3 > tick_) break;
         if (t.key != ~0ull) resident_.erase(t.key);
@@ -253,13 +217,7 @@ void Terrain::upload(double time) {
         for (int y = 0; y <= 32; ++y) for (int x = 0; x <= 32; ++x)
             t.coarse[y * 33 + x] = g.tile->height[(y * 8 + 1) * kHeightN + x * 8 + 1] * kHeightScale + kHeightBase;
         resident_[g.key] = s;
-        auto copy = [&](const Image& im, const void* p, size_t bytes, uint32_t side) {
-            Slice m = gpu_->alloc(bytes);
-            std::memcpy(m.map, p, bytes);
-            VkBufferImageCopy r{};
-            r.bufferOffset = m.offset, r.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, uint32_t(s), 1}, r.imageExtent = {side, side, 1};
-            vkCmdCopyBufferToImage(gpu_->cmd, m.buffer, im.handle, VK_IMAGE_LAYOUT_GENERAL, 1, &r);
-        };
+        auto copy = [&](const Image& im, const void* p, size_t bytes, uint32_t side) { gpu_->write(im, {.layer = uint32_t(s), .width = side, .height = side}, p, bytes); };
         copy(heights_, g.tile->height, sizeof g.tile->height, kHeightN);
         copy(covers_, g.tile->cover, sizeof g.tile->cover, kCoverN);
         copy(lines_, g.tile->lines, sizeof g.tile->lines, kCoverN);
@@ -272,18 +230,18 @@ void Terrain::upload(double time) {
                 if (u + 3 <= tick_ && (f < 0 || u < slots_[size_t(thingOwner_[f])].used)) f = i;
             }
             if (f >= 0) {
-                if (thingOwner_[f] >= 0) slots_[size_t(thingOwner_[f])].things = -1;
+                if (thingOwner_[f] >= 0) {                      // whoever gives up his houses and trees is loaded again when he comes back into sight
+                    Slot& o = slots_[size_t(thingOwner_[f])];
+                    resident_.erase(o.key), o = Slot{};
+                }
                 thingOwner_[f] = s, t.things = f;
                 size_t bytes = std::min<size_t>(g.tile->things.size(), kThingMax) * sizeof(Thing);
-                Slice m = gpu_->alloc(bytes);
-                std::memcpy(m.map, g.tile->things.data(), bytes);
-                VkBufferCopy r{m.offset, VkDeviceSize(f) * kThingMax * sizeof(Thing), bytes};
-                vkCmdCopyBuffer(gpu_->cmd, m.buffer, things_.handle, 1, &r);
+                gpu_->write(things_, uint64_t(f) * kThingMax * sizeof(Thing), g.tile->things.data(), bytes);
                 std::copy(std::begin(g.tile->count), std::end(g.tile->count), t.count);
-            }
+                t.planted = std::move(g.planted);
+            } else t.bare = true;                               // no room for them now
         }
     }
-    gpu_->barrier(VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT, VK_ACCESS_2_MEMORY_READ_BIT);
     std::lock_guard l(mutex_);
     for (auto& g : take) if (spare_.size() < 48) spare_.push_back(std::move(g.tile));
     wake_.notify_all();
@@ -314,6 +272,7 @@ void Terrain::light(const Camera& cam, double dt) {
     frame.sunlit = {1.35f, 1.22f, 1.0f}, frame.skylit = {0.32f, 0.38f, 0.46f}, frame.zenith = {0.17f, 0.33f, 0.62f}, frame.horizon = {0.62f, 0.70f, 0.78f};
     frame.fog = float(32000 + cam.dist * 28), frame.snow = frame.wet = frame.cloud = frame.rain = 0, frame.season = season;
     frame.eye[0] = float(std::fmod(camX_ + 4194304, 65536)), frame.eye[1] = float(std::fmod(camY_ + 4194304, 65536));
+    frame.mist = mist.much * (1 - step(9000, 26000, float(cam.dist))), frame.mistZ = float(mist.floor * cam.exaggeration() - camZ_), frame.mistDeep = float(mist.deep * cam.exaggeration());
     if (fair) return;
     const float map_ = step(40000, 300000, float(cam.dist));                            // 1: a map, lit like one
     const float up = sky.sun, day = step(-0.14f, 0.06f, up), low = 1 - step(0.02f, 0.45f, up), cloud = sky.cloud * (1 - map_);
@@ -342,18 +301,14 @@ void Terrain::skies(const Weather& w, double hours) {
     if (!w.ready() || hour == skyHour_) return;
     skyHour_ = hour;
     constexpr int N = Weather::kSide;
-    Slice m = gpu_->alloc(size_t(N) * N * 4);
+    std::vector<uint8_t> pixels(size_t(N) * N * 4);
     auto byte = [](float v) { return uint8_t(std::clamp(v * 255, 0.0f, 255.0f)); };
     for (int y = 0; y < N; ++y) for (int x = 0; x < N; ++x) {
         const Sky s = w.at(double(hour), kX0 + (x + 0.5) * kRoot / N, kY0 + (y + 0.5) * kRoot / N);
-        uint8_t* o = m.map + (y * N + x) * 4;
+        uint8_t* o = pixels.data() + (y * N + x) * 4;
         o[0] = byte(s.snow / 60), o[1] = byte(s.mud), o[2] = byte(s.ice / 40), o[3] = byte(s.rain / 4);
     }
-    VkBufferImageCopy r{};
-    r.bufferOffset = m.offset, r.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1}, r.imageExtent = {uint32_t(N), uint32_t(N), 1};
-    gpu_->barrier(VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT, VK_ACCESS_2_MEMORY_READ_BIT, VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT);
-    vkCmdCopyBufferToImage(gpu_->cmd, m.buffer, skies_.handle, VK_IMAGE_LAYOUT_GENERAL, 1, &r);
-    gpu_->barrier(VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT, VK_ACCESS_2_MEMORY_READ_BIT);
+    gpu_->write(skies_, {.width = uint32_t(N), .height = uint32_t(N)}, pixels.data(), pixels.size());
 }
 
 void Terrain::prepare(const Camera& cam, float aspect, float height, double time, double dt) {
@@ -365,7 +320,6 @@ void Terrain::prepare(const Camera& cam, float aspect, float height, double time
     frame.screen[0] = height * aspect, frame.screen[1] = height;
     frame.pixel = float(2 * std::tan(Camera::kFov / 2) / height), frame.dist = float(cam.dist);
     light(cam, dt);
-    frame.countries = countries_.address;
     // A level is good until its cells grow past about 1.4 pixels.
     for (int l = 0; l <= kFinest + 1; ++l) reach_[l] = float(tileSize(l) / kCells / (1.4 * frame.pixel));
     frame.reach13 = reach_[kThings];
@@ -376,7 +330,7 @@ void Terrain::prepare(const Camera& cam, float aspect, float height, double time
         const Vec3 u = frame.sun;                                                       // towards the sun
         const float l = std::sqrt(u.x * u.x + u.y * u.y);
         const Vec3 r{-u.y / l, u.x / l, 0}, v{-u.z * r.y, u.z * r.x, u.x * r.y - u.y * r.x};    // across, and up the map
-        const double R = std::clamp(cam.dist * 1.9, 300.0, 9000.0), texel = 2 * R / kShadow, deep = R * 2 + 3000;
+        const double R = std::clamp(cam.dist * 1.9, 130.0, 9000.0), texel = 2 * R / kShadow, deep = R * 2 + 3000;
         const double cx = cam.x + std::sin(cam.yaw) * R * 0.45, cy = cam.y + std::cos(cam.yaw) * R * 0.45, cz = cam.ground;
         auto snap = [&](Vec3 a) { return std::floor((cx * a.x + cy * a.y + cz * a.z) / texel) * texel - (camX_ * a.x + camY_ * a.y + camZ_ * a.z); };
         const double a = snap(r), b = snap(v), c = (cx - camX_) * u.x + (cy - camY_) * u.y + (cz - camZ_) * u.z;
@@ -415,89 +369,79 @@ void Terrain::prepare(const Camera& cam, float aspect, float height, double time
     wake_.notify_all();
     std::sort(drawn_.begin(), drawn_.end(), [](const Drawn& a, const Drawn& b) { return a.level > b.level; });      // near ones first
     stats.tiles = int(drawn_.size()), stats.resident = int(resident_.size()), stats.pending = pending_;
-    Slice f = gpu_->alloc(sizeof frame);
-    std::memcpy(f.map, &frame, sizeof frame);
-    frameAddress = f.address;
+    gpu_->frameBlock(&frame, sizeof frame);
     bridges_.prepare(cam.x, cam.y, cam.dist);
 }
 
-void Terrain::bind(VkPipeline p, VkPipelineLayout l) {
-    vkCmdBindPipeline(gpu_->cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, p);
-    vkCmdBindDescriptorSets(gpu_->cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, l, 0, 1, &set_, 0, nullptr);
-}
-
-void Terrain::drawThings(VkPipeline p, float farthest) {
-    VkCommandBuffer c = gpu_->cmd;
+void Terrain::drawThings(const Pipeline& p, Textures land, float farthest) {
     if (thingDraws_.empty()) return;
-    bind(p, thingLayout_);
+    gpu_->use(p, {&things_, &meshes_}, {land});
     for (auto& d : thingDraws_) {
         Slot& t = slots_[size_t(d.slot)];
         if (d.dist > farthest) continue;
         int lod = d.dist > frame.reach13 * 0.16f;
-        struct { VkDeviceAddress frame, things, mesh; float x, y, size, fade; } push{
-            frameAddress, things_.address + VkDeviceSize(t.things) * kThingMax * sizeof(Thing), meshes_.address, d.x, d.y, d.size, d.fade};
-        vkCmdPushConstants(c, thingLayout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof push, &push);
+        const struct { float x, y, size, fade; } push{d.x, d.y, d.size, d.fade};
+        gpu_->constants(push);
+        const auto from = uint32_t(t.things) * uint32_t(kThingMax);
         uint32_t first = 0;
         for (int k = 0; k < kThingKinds; ++k) {
-            if (t.count[k]) vkCmdDraw(c, mesh_[k][lod].count, t.count[k], mesh_[k][lod].first, first);
+            if (t.count[k]) gpu_->draw(mesh_[k][lod].count, t.count[k], mesh_[k][lod].first, from + first);
             first += t.count[k];
         }
         stats.things += int(first);
     }
+    if (!planting_) return;
+    plots_.clear();
+    for (auto& d : thingDraws_) if (const Slot& t = slots_[size_t(d.slot)]; d.dist <= farthest)
+        plots_.push_back({uint32_t(t.things) * uint32_t(kThingMax), &t.planted, d.x, d.y, d.size, d.fade, d.z0, d.z1});
+    float light[4][4];
+    const float* m = frame.sunView.m;
+    for (int i = 0; i < 4; ++i) {
+        const float w = i == 3 ? 1.0f : 0.0f, x = m[i * 4], y = m[i * 4 + 1];
+        light[0][i] = w + x, light[1][i] = w - x, light[2][i] = w + y, light[3][i] = w - y;
+    }
+    const float slope = std::sqrt(frame.sun.x * frame.sun.x + frame.sun.y * frame.sun.y) / std::max(frame.sun.z, 0.05f);
+    models_->things({things_, land_, planes_, farthest, p.handle == thingShadow_.handle, light, 15 + 20 * std::min(slope, 9.0f)}, plots_);
 }
 
-void Terrain::drawGround(VkPipeline p, int finerThan) {
-    VkCommandBuffer c = gpu_->cmd;
+void Terrain::drawGround(const Pipeline& p, Textures land, int finerThan) {
     uint32_t n = 0;                                                     // tiles are sorted, finest first
     while (n < drawn_.size() && int(drawn_[n].level) > finerThan) ++n;
     if (!n) return;
-    Slice s = gpu_->alloc(n * sizeof(Drawn));
+    auto s = gpu_->alloc<Drawn>(n);
     std::memcpy(s.map, drawn_.data(), n * sizeof(Drawn));
-    VkDeviceAddress push[2] = {frameAddress, s.address};
-    bind(p, groundLayout_);
-    vkCmdPushConstants(c, groundLayout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof push, push);
-    vkCmdBindIndexBuffer(c, index_.handle, 0, VK_INDEX_TYPE_UINT32);
-    vkCmdDrawIndexed(c, indexCount_, n, 0, 0, 0);
+    gpu_->use(p, {&s.buffer, &countries_}, {land});
+    gpu_->indices(index_);
+    gpu_->drawIndexed(indexCount_, n, 0, 0, s.first);
 }
 
 void Terrain::shadows(const std::function<void()>& more) {
     std::sort(thingDraws_.begin(), thingDraws_.end(), [](auto& a, auto& b) { return a.dist < b.dist; });
     if (frame.shade <= 0) return;
-    VkCommandBuffer c = gpu_->cmd;
-    gpu_->toGeneral(shadow_);
-    VkRenderingAttachmentInfo dep{VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};
-    dep.imageView = shadow_.view, dep.imageLayout = VK_IMAGE_LAYOUT_GENERAL;
-    dep.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR, dep.storeOp = VK_ATTACHMENT_STORE_OP_STORE, dep.clearValue.depthStencil.depth = 1;
-    VkRenderingInfo ri{VK_STRUCTURE_TYPE_RENDERING_INFO};
-    ri.renderArea = {{0, 0}, {kShadow, kShadow}}, ri.layerCount = 1, ri.pDepthAttachment = &dep;
-    VkViewport vp{0, 0, float(kShadow), float(kShadow), 0, 1};
-    vkCmdSetViewport(c, 0, 1, &vp), vkCmdSetScissor(c, 0, 1, &ri.renderArea);
-    vkCmdBeginRendering(c, &ri);
-    drawThings(thingShadow_, frame.shadeTexel * kShadow);
-    bind(thingShadow_, thingLayout_), bridges_.draw(thingLayout_, frameAddress, camX_, camY_, frame.shadeTexel * kShadow);
-    drawGround(groundShadow_, 10);
+    gpu_->pass({.depth = &shadow_, .far = 1, .keepDepth = true});
+    drawThings(thingShadow_, {}, frame.shadeTexel * kShadow);
+    bridges_.draw(thingShadow_, {}, camX_, camY_, frame.shadeTexel * kShadow);
+    drawGround(groundShadow_, sunless_, 10);
     if (more) more();
-    vkCmdEndRendering(c);
-    gpu_->barrier(VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT, VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT, VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, VK_ACCESS_2_SHADER_READ_BIT);
+    gpu_->endPass();
 }
 
 void Terrain::draw(const std::function<void()>& more) {
     stats.things = 0;
-    drawThings(thing_, frame.reach13);
-    bind(thing_, thingLayout_), bridges_.draw(thingLayout_, frameAddress, camX_, camY_, 16000);
-    drawGround(ground_, -1);
-    bind(sky_, thingLayout_);
-    vkCmdPushConstants(gpu_->cmd, thingLayout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, 8, &frameAddress);
-    vkCmdDraw(gpu_->cmd, 3, 1, 0, 0);
+    drawThings(thing_, land_, frame.reach13);
+    bridges_.draw(thing_, land_, camX_, camY_, 16000);
+    drawGround(ground_, land_, -1);
+    gpu_->use(sky_, {}, {land_});
+    gpu_->draw(3);
     if (more) more();                                                   // after the sky, so that smoke can stand against it
     const float heavy = std::min(1.0f, std::fabs(frame.rain) / 2.0f) * std::clamp(2 - frame.dist / 2500, 0.0f, 1.0f);
     if (heavy > 0.02f) {
         // How the wind leans it, seen from where the camera looks.
         const float* m = frame.viewProj.m;
         const float right = m[0] * sky.windX + m[4] * sky.windY, l = std::sqrt(m[0] * m[0] + m[4] * m[4]) + 1e-9f;
-        struct { VkDeviceAddress frame; float strength, lean; } push{frameAddress, heavy, std::clamp(right / l / (sky.snowing() ? 3.0f : 14.0f), -0.8f, 0.8f)};
-        bind(rain_, thingLayout_);
-        vkCmdPushConstants(gpu_->cmd, thingLayout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof push, &push);
-        vkCmdDraw(gpu_->cmd, 3, 1, 0, 0);
+        const struct { float strength, lean; } push{heavy, std::clamp(right / l / (sky.snowing() ? 3.0f : 14.0f), -0.8f, 0.8f)};
+        gpu_->use(rain_, {}, {land_});
+        gpu_->constants(push);
+        gpu_->draw(3);
     }
 }

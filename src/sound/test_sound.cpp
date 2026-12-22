@@ -353,6 +353,12 @@ int main(int argc, char** argv) {
     check(same && inside, "shots and bursts in the minute, the same when asked twice", double(shots));
 
     puts("-- a minute of Mokra, 10:55");
+    // Where most of it happens in that minute: the rules of battle move it about.
+    for (size_t i = 0, most = 0; i < b.companies.size(); ++i) {
+        size_t n = 0;
+        for (auto& o : b.companies) n += b.companies[i].fired && o.fired && std::hypot(o.x - b.companies[i].x, o.y - b.companies[i].y) < 7000;
+        if (n > most) most = n, mx = st.scene.x + b.companies[i].x / 10.0, my = st.scene.y + b.companies[i].y / 10.0;
+    }
     const Land here = survey.around(mx, my, 600);
     auto play = [&](double secs, double times, double dist, bool paused = false) { return st.run(secs, times, paused, mx, my, dist, 0, here, nothing); };
     Pcm minute = play(60, 1, 900);

@@ -14,6 +14,7 @@ terrain is modern, four seam tests and two reservoir tests in `out/maptest` fail
 | `europe.map` | Heights every 32 m and land cover every 16 m, with coarser copies up to the whole continent | `build.py` | Credits only |
 | `europe.vec` | 1939 borders and ownership, railways, coarse rivers, 65,801 places, country labels | `vectors.py` | Credits only |
 | `rail-odbl.lin`, `rail-bysa.lin` | The railways whose licence wants the data shared alike: 8,776 km and 497 km | `vectors.py` | ODbL; CC BY-SA |
+| `rail-gaps.lin` | Missing links of the dated railways, up to 3 km each, along today's or abandoned rails | `net.cpp`, with `europe.net` | ODbL |
 | `europe.net` | Roads, rivers and brooks, railway beds, bridges and crossings, churches, mills, villages | `osm.cpp`, `net.cpp` | ODbL |
 | `europe.land` | By 2 km square: building style, how fields lie, hedges or walls, share of conifers | `land.py` | Credits only |
 | `forts.tsv` | Fortified lines and works (a copy of `data/map/forts.tsv`) | by hand | Ours |
@@ -25,7 +26,9 @@ All the tools are in `tools/map/`. `europe8.map` is a draft at 128 m, used only 
 
 `data/nation/works.tsv` (industry) and `data/map/bases.tsv` (airfields and ports) are read from the working folder.
 
-Also in `data/map/`: `bridges_1939.tsv` (road bridges over the Vistula and the Rhine that stood), `people_1939.tsv`, `mines.tsv`, `keep_woods.tsv` (hand corrections).
+`data/map/regions.tsv` (who builds how, and which models that means) and `occupied.tsv` (names an occupier gave) are read there too.
+
+Also in `data/map/`: `borders_1939.tsv` (the border by Hyrsylä), `bridges_1939.tsv` (road bridges over the Vistula and the Rhine that stood), `people_1939.tsv`, `mines.tsv`, `keep_woods.tsv` (hand corrections).
 
 ## Asking the map
 
@@ -46,6 +49,7 @@ Also in `data/map/`: `bridges_1939.tsv` (road bridges over the Vistula and the R
 | `setBridge(id, state)`, `bridgeStates()`, `setBridgeStates(all)` | Blow one, lay charges, build a bridge of boats; save and restore |
 | `works`, `setWork(index, output, damage)` | Great works and coalfields, their smoke and their ruins |
 | `bases` | Airfields and ports of 1939; an airfield is a meadow with its sheds on the map too |
+| `region(x, y)`, `regions` | How people build there: 31 regions, each with the names of its models |
 
 A long line comes in pieces, cut at 8 km squares; pieces of one line share an `id`, and `start` says how far along it a piece begins.
 
@@ -57,6 +61,14 @@ midnight before 1 September 1939 by German time. `start(seed)`: two weeks as the
 as long as the same `europe.net` is used. `Prepared` has charges on it, `Damaged` lets men and carts over, `Blown` nobody, `Military` is a blown bridge with a
 bridge of boats beside it (16 t). `carries()` gives tonnes for the state. Type and load are rules by length, class and region, not records.
 Over the Vistula below Kraków and the Rhine below Basel only road bridges of 1939 stand (`data/map/bridges_1939.tsv`); elsewhere later ones may.
+
+**Models.** Each `Thing` in a tile carries its kind, region, variant and state, enough to pick a model: `<Kind>_<stem>_<n>`, the stems from
+`regions.tsv`, best first. Bridges, works and airfields come as lists of parts (`src/map/parts.hpp`), each with a model name, a nominal size
+and a stretch. The shapes in `src/render/shapes.cpp` stand in until there are models.
+
+**Names of countries** follow the war (`src/app/labels.cpp`): a country's name stands on the land it still holds; land held by another is named
+after `occupied.tsv` (General Government, Annexed by Germany, each with the country it was taken from), or the country's own name with "occupied by".
+The lines between two such names are not known to the map: each name simply stands at its place. The border lines stay those of 1939.
 
 ## How it works
 
@@ -84,6 +96,11 @@ fork), and with enough of them the main road goes back through the place. Street
 1939 go, except long ones, which are old village streets. Last, each town is joined to its neighbours along the shortest good
 road: those roads become main or secondary roads, and express roads no such route needs go. The 3,107 km of
 Autobahn and autostrade open on the day come from OpenHistoricalMap. Surfaces are a guess by country and class.
+
+**Railways** (`vectors.py`, `net.cpp`) carry their dates in OpenHistoricalMap, but have gaps, often at the great bridges. Where a line
+stops and today's rails or an old bed lead on to another dated line within 3 km, that stretch is added.
+
+**Borders** come from OpenHistoricalMap. `borders_1939.tsv` puts one stretch right by hand, to about 2 km: Hyrsylä is Finnish, Veshkelitsa Soviet.
 
 **Reservoirs** (`reservoirs.py`): 3,004 of them, 50,000 km², drained. The dam database gives the year; natural lakes a dam
 only raised stay. The shape of each drowned valley is an estimate: a floor falling from the head of the lake to the river below
@@ -132,7 +149,7 @@ On the build host. About 135 GB of downloads, of which 42 GB (OpenStreetMap) can
 `net` must run after `build.py`: it measures rivers and railway beds on the land. `build.py --only x0,y0,x1,y1` builds a few blocks for a look.
 `netview` draws a piece of the network as a picture, `preview.py` the borders and names, and `check_data.py` checks `data/map/`.
 Check the result with `out/maptest O/europe.map O/europe.vec` and `out/test_weather`.
-Pictures of any hour: `out/ww2 --hour N --shot ...`; `--fair` gives a clear afternoon at the end of August.
+Pictures of any hour: `out/ww2 --bare --hour N --shot ...`; `--fair` gives a clear afternoon at the end of August.
 
 ## Sources
 
@@ -144,7 +161,7 @@ Pictures of any hour: `out/ww2 --hour N --shot ...`; `--fair` gives a clear afte
 | 1939 borders, railways, motorways | OpenHistoricalMap | CC0; 287 of 4,893 border lines CC BY 4.0; railways mixed, see the files above |
 | Dams and reservoirs | Global Dam Watch 1.0 (Lehner et al. 2024) | CC BY 4.0 |
 | Land use 1939 and 2019, kinds of forest | HILDA+ 1.0 (Winkler et al. 2020) | CC BY 4.0 |
-| Built-up ground in 1975 | GHSL GHS-BUILT-S R2023A (European Commission) | CC BY 4.0 |
+| Built-up ground in 1975 | GHSL GHS-BUILT-S R2023A (European Commission) | Reuse with the source named (European Commission) |
 | Weather 1939–1945 | Twentieth Century Reanalysis 3 (NOAA, CIRES, DOE) | Public domain; rain cut to 65 % by us, as the model rains too much |
 | Peat | PEATMAP (Xu et al. 2018, University of Leeds) | CC BY 4.0 |
 | People 1925–1950, great works of the Maginot line, airfields | Wikidata | CC0 |

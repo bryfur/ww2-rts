@@ -21,7 +21,7 @@ void Campaign::send(Unit& u, Mission m, int cell, int delay) {
 
 void Campaign::command() {
     auto deliver = [&] {
-        for (Unit& u : units) if (u.nextTarget >= 0 && u.nextIn <= 0 && !u.gone_() && u.train == Rail::None && u.state != State::Away) {
+        for (Unit& u : units) if (u.nextTarget >= 0 && u.nextIn <= 0 && !u.gone_() && u.train == Rail::None && (companies || u.state != State::Away)) {
             if (u.mission != u.nextMission || u.target != u.nextTarget) u.path.clear(), u.assault = u.nextMission == Mission::Attack ? u.assault : -1;
             u.mission = u.nextMission, u.target = u.nextTarget, u.nextTarget = -1, u.reason = Reason::None;
         }
@@ -53,7 +53,7 @@ void Campaign::command() {
     deliver();                                                  // orders without delay, on the first morning
     for (size_t i = 0; i < units.size(); ++i) {
         const Unit& u = units[i];
-        if (war(u.nation) && u.inField() && u.train == Rail::None && u.state != State::Mobilising && u.state != State::Away && (hour + int(i)) % 3 == 0) drill(int(i));
+        if (war(u.nation) && u.inField() && u.train == Rail::None && u.state != State::Mobilising && (companies || u.state != State::Away) && (hour + int(i)) % 3 == 0) drill(int(i));
     }
 }
 
@@ -85,7 +85,7 @@ Campaign::Force Campaign::gather(int index) const {
     std::vector<int> all;
     for (int i : under_[size_t(index)]) {
         const Unit& u = units[size_t(i)];
-        if (!u.inField() || u.held || u.state == State::Mobilising || u.state == State::Away || u.train != Rail::None || types[size_t(u.type)].kind == Type::Fortress) continue;
+        if (!u.inField() || u.held || u.state == State::Mobilising || (u.state == State::Away && !companies) || u.train != Rail::None || types[size_t(u.type)].kind == Type::Fortress) continue;
         if (u.hq != index && u.hq >= 0 && hqs[size_t(u.hq)].held) continue;             // the player leads that corps himself
         all.push_back(i);
         if (hour >= u.detached) f.units.push_back(i);
@@ -452,7 +452,7 @@ void Campaign::defend(int index) {
     const uint8_t me = q.nation;
     const Nation& nation = nations[me];
     std::vector<int> mine;
-    for (int i : under_[size_t(index)]) if (const Unit& u = units[size_t(i)]; u.inField() && u.state != State::Mobilising && u.state != State::Away && u.train == Rail::None && !u.held && hour >= u.detached && (u.hq == index || u.hq < 0 || !hqs[size_t(u.hq)].held)) mine.push_back(i);
+    for (int i : under_[size_t(index)]) if (const Unit& u = units[size_t(i)]; u.inField() && u.state != State::Mobilising && (companies || u.state != State::Away) && u.train == Rail::None && !u.held && hour >= u.detached && (u.hq == index || u.hq < 0 || !hqs[size_t(u.hq)].held)) mine.push_back(i);
     q.until = hour + 6;
     q.options.clear();
     if (mine.empty()) return;
@@ -605,7 +605,7 @@ int Campaign::breakout(const Unit& u) const {
     const Ground& g = *ground;
     int best = -1;
     float far = 45;
-    for (auto& t : g.cities) if (t.country == u.nation && t.people >= 80 && friends(u.nation, owner[size_t(t.cell)]) && t.cell != u.cell)
+    for (auto& t : g.cities) if (t.country == u.nation && (t.people >= 80 || t.strong) && friends(u.nation, owner[size_t(t.cell)]) && t.cell != u.cell)
         if (float v = float(g.apart(u.cell, t.cell)) - (t.capital ? 10.0f : 0.0f) + 0.15f * expected(u.nation, t.cell, 2); v < far) far = v, best = t.cell;
     return best;
 }
@@ -622,7 +622,7 @@ void Campaign::drill(int i) {
     // Cut off: hold a town with stores in it, or try to get out.
     const int town = g.city[size_t(u.cell)] >= 0 ? g.cities[size_t(g.city[size_t(u.cell)])].people : 0;
     if (u.cut >= 24 && !u.held && u.mission != Mission::Refuge && u.nation == g.home[size_t(u.cell)]) {
-        if (town >= 80) { u.mission = Mission::Hold, u.target = u.cell, u.assault = -1, u.path.clear(); return; }
+        if (town >= 80 || stronghold(u.cell)) { u.mission = Mission::Hold, u.target = u.cell, u.assault = -1, u.path.clear(); return; }
         int c = breakout(u);
         if (c >= 0 && u.mission != Mission::Attack) u.mission = Mission::Attack, u.target = c, u.path.clear();
         if (c < 0) if (int r = refuge(u); r >= 0) { u.mission = Mission::Refuge, u.target = r, u.path.clear(); return; }
@@ -651,7 +651,7 @@ void Campaign::drill(int i) {
             float with = 0;
             for (int e = 0; e < 8; ++e) if (int q = g.step(c, e); q >= 0) for (int j : at(q)) {
                 const Unit& o = units[size_t(j)];
-                if (friends(u.nation, o.nation) && o.state == State::Ready && o.cohesion > 600 && (o.mission == Mission::Attack || j == i) && types[size_t(o.type)].kind != Type::Fortress) {
+                if (friends(u.nation, o.nation) && (o.state == State::Ready || (companies && o.state == State::Away)) && o.cohesion > 600 && (o.mission == Mission::Attack || j == i) && types[size_t(o.type)].kind != Type::Fortress) {
                     float p = power(o, true);
                     with += g.great[size_t(c)] >> e & 1 ? 0.5f * p : g.river[size_t(c)] >> e & 1 ? 0.75f * p : p;
                 }
@@ -662,13 +662,13 @@ void Campaign::drill(int i) {
             float need = float(nation.boldness) / 100;
             if (!attacking) need *= u.hq >= 0 && hqs[size_t(u.hq)].plan == Hq::Line ? 2.6f : 1.8f;
             if (u.cut) need *= 0.6f;
-            if (int k = g.city[size_t(c)]; k >= 0 && (g.cities[size_t(k)].capital || g.cities[size_t(k)].garrison)) {
-                // A town with a garrison of its own is starved before it is stormed: the besieger wants twice the usual odds on the first day, and a
-                // tenth less than usual once it has been shut in for twelve days, as Warsaw had been when it was stormed, or its stores are gone.
+            if (stronghold(c)) {
+                // A town with a garrison and stores is starved before it is stormed: the besieger wants nearly three times the usual odds for the first week,
+                // and a tenth less than usual once his troops have stood round it for twelve days, as they had round Warsaw when it was stormed, or its stores are gone.
                 int shut = 0;
                 bool empty = true;
-                for (int j : at(c)) if (enemies(u.nation, units[size_t(j)].nation)) shut = std::max<int>(shut, units[size_t(j)].cut), empty &= units[size_t(j)].supply < 150;
-                need *= empty ? 0.9f : 2.0f - 1.1f * std::min(1.0f, float(shut) / 300);
+                for (int j : at(c)) if (enemies(u.nation, units[size_t(j)].nation)) shut = std::max<int>(shut, units[size_t(j)].siege), empty &= std::min(units[size_t(j)].supply, units[size_t(j)].ammo) < 150;
+                need *= empty ? 0.9f : 2.8f - 1.9f * std::clamp(float(shut - 150) / 140, 0.0f, 1.0f);
             }
             if (c == u.assault) need *= 0.7f;                   // do not break off what is going well
             if (odds < need) { if (c == ahead || ahead < 0) u.reason = Reason::TooStrong; continue; }

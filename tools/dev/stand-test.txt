@@ -1,0 +1,22 @@
+# A division in no battle, down to its companies: pointed at, clicked, its paper and its orders. For ww2 --play.
+wait 2
+key Home
+wait 3
+key space
+until 08:00
+key space
+click @army:14th_Army
+click @member:8th_Infantry_Division
+click @button:Companies
+wait 6
+key Escape
+meet @other:*
+mousemove @other:*
+wait 0.5
+shot stand1
+click @other:*
+expect company .* of .* Division
+wait 0.5
+shot stand2
+key h
+expect division .* Division: hold

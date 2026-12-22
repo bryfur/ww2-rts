@@ -22,8 +22,24 @@ clear
 key l
 expect division 8th Infantry Division: released
 clear
-# An army: its objective moved in pencil and signed; a course its staff proposes; a line to hold; and given back.
+key space
+until 5:10
+key space
+# Two divisions of the enemy: a report of each, never a sum of what they really have.
 key Escape
+click @army:10th_Army
+click @army:10th_Army
+wait 3
+key Escape
+click @foe:1
+shot war12
+keydown shift
+click @foe:2
+click @foe:3
+keyup shift
+no @member:*
+key Escape
+# An army: its objective moved in pencil and signed; a course its staff proposes; a line to hold; and given back.
 click @army:10th_Army
 click @army:10th_Army
 wait 3

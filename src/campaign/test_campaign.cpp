@@ -263,6 +263,33 @@ int main(int, char** argv) {
         }
         check(!own && !exact, "sightings are of others, dated, and in round numbers", double(a.sightings(1).size()));
     }
+    {   // Troops of a corps: lent, on the road, adding their weight, lost with the division.
+        Campaign a = war();
+        TroopType y;
+        y.id = "howitzers", y.men = 500, y.guns = 12, y.calibre = 150;
+        a.troopTypes.push_back(y);
+        y = {}, y.id = "sappers", y.arm = TroopType::Engineer, y.men = 650, a.troopTypes.push_back(y);
+        for (int i = 0; i < 2; ++i) { Troop t; t.id = t.name = y.id, t.type = int16_t(i), t.nation = 1, t.hq = 0, t.men = a.troopTypes[size_t(i)].men, t.guns = int16_t(a.troopTypes[size_t(i)].guns), t.cell = 25 * 90 + 40, a.troops.push_back(t); }
+        a.begin();
+        for (int i = 0; i < 3; ++i) a.step();
+        check(a.troops[0].with >= 0 && a.aid(a.troops[0].with).guns > 20, "on the first morning the staff has lent its heavy guns to a division", a.aid(a.troops[0].with).guns);
+        for (int i = 0; i < 10; ++i) a.step();                  // the first moves were prepared; from now on the road takes time
+        int other = a.troops[0].with == 0 ? 1 : 0;
+        const float alone = a.power(a.units[size_t(other)], true);
+        check(a.lendTo(0, other) && a.aid(other).guns == 0, "sent to another, they are on the road first: hours", a.troops[0].there - a.hour);
+        a.hour = a.troops[0].there, a.lendTo(1, other);
+        a.step();
+        check(a.aid(other).guns > 20 && a.power(a.units[size_t(other)], true) > alone + 1, "then they add to its strength, per cent", 100 * a.power(a.units[size_t(other)], true) / alone - 100);
+        Campaign b = war();
+        b.troopTypes = a.troopTypes, b.troops = a.troops;
+        check(b.load(a.save()) && b.hash() == a.hash(), "and are saved with the rest", 1);
+        const int was = a.troops[0].men;
+        for (int i = 0; i < 3 && !a.units[size_t(other)].gone_(); ++i) {                     // the division is shut in and at its end
+            a.units[size_t(other)].men = 100, a.units[size_t(other)].cohesion = 0, a.units[size_t(other)].cut = 200, a.units[size_t(other)].supply = 0;
+            a.step();
+        }
+        check(a.units[size_t(other)].gone_() && a.troops[0].men < was / 2, "when it lays down its arms, so do they: men left", a.troops[0].men);
+    }
     {   // Formations change: one becomes another, one goes home, one is lost before its day.
         Campaign a = war();
         a.units[0].id = "light", a.units[1].id = "guards", a.units[2].id = "gone";
@@ -311,6 +338,12 @@ int main(int, char** argv) {
         check(a.declare(1, 3) == Answer::Yes, "the player attacks another country", 1);
         for (int i = 0; i < 100; ++i) a.step();
         check(a.enemies(1, 3) && a.enemies(1, 2), "and its guarantor comes to its help", 1);
+        Campaign d = b;                                         // the guarantor is at war with its equal already: a second one attacks
+        d.nations[4].name = "North", d.nations[4].start = d.nations[2].start * 2, d.nations[1].start = std::max(d.nations[1].start, d.nations[2].start);
+        t.nation = 4, t.against = 3, t.hour = d.hour, t.what = Turn::Enter, t.choice = 1, t.text = "Enters East", t.condition = "";
+        d.timeline.push_back(t);
+        for (int i = 0; i < 100; ++i) d.step();
+        check(d.enemies(4, 3) && !d.enemies(2, 4), "who fights one great power does not take on a second for a third country", 1);
     }
     {   // A sector handed to the company battle and back.
         Campaign a = war();

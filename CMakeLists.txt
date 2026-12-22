@@ -3,6 +3,7 @@ project(ww2 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)               # we have no modules; the scan doubles a build's steps and has crashed ninja
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE RelWithDebInfo)
 endif()
@@ -30,6 +31,7 @@ FetchContent_MakeAvailable(SDL3 VulkanHeaders volk vma stb)
 # Shaders become headers holding SPIR-V, so the game is a single file plus its data.
 find_program(GLSLANG glslangValidator REQUIRED)
 # Sources are found by folder, so adding a file never touches this one.
+file(GLOB SHARED CONFIGURE_DEPENDS shaders/*.glsl)
 file(GLOB SHADERS RELATIVE ${CMAKE_SOURCE_DIR}/shaders CONFIGURE_DEPENDS shaders/*.vert shaders/*.frag shaders/*.comp)
 set(SPV ${CMAKE_BINARY_DIR}/spv)
 file(MAKE_DIRECTORY ${SPV})
@@ -37,19 +39,20 @@ foreach(s ${SHADERS})
   string(REPLACE "." "_" n ${s})
   add_custom_command(OUTPUT ${SPV}/${n}.h
     COMMAND ${GLSLANG} -V --target-env vulkan1.3 -I${CMAKE_SOURCE_DIR}/shaders --vn ${n} -o ${SPV}/${n}.h ${CMAKE_SOURCE_DIR}/shaders/${s}
-    DEPENDS shaders/${s} shaders/common.glsl shaders/fields.glsl VERBATIM)
+    DEPENDS shaders/${s} ${SHARED} VERBATIM)
   list(APPEND SPV_H ${SPV}/${n}.h)
 endforeach()
 
 foreach(s terrain things)                      # the same vertices, seen from the sun
   add_custom_command(OUTPUT ${SPV}/${s}_shadow.h
     COMMAND ${GLSLANG} -V --target-env vulkan1.3 -DSHADOW -I${CMAKE_SOURCE_DIR}/shaders --vn ${s}_shadow -o ${SPV}/${s}_shadow.h ${CMAKE_SOURCE_DIR}/shaders/${s}.vert
-    DEPENDS shaders/${s}.vert shaders/common.glsl shaders/fields.glsl VERBATIM)
+    DEPENDS shaders/${s}.vert ${SHARED} VERBATIM)
   list(APPEND SPV_H ${SPV}/${s}_shadow.h)
 endforeach()
 
-add_library(worldmap STATIC src/map/world.cpp src/map/things.cpp src/map/bridges.cpp src/map/weather.cpp)
-target_link_libraries(worldmap PUBLIC libzstd.a)
+include(src/maths/maths.cmake)                   # before all that works out the war
+add_library(worldmap STATIC src/map/world.cpp src/map/things.cpp src/map/bridges.cpp src/map/parts.cpp src/map/weather.cpp)
+target_link_libraries(worldmap PUBLIC maths libzstd.a)
 
 function(area name)                             # a library from src/<name>/
   file(GLOB f CONFIGURE_DEPENDS src/${name}/*.cpp)
@@ -57,10 +60,12 @@ function(area name)                             # a library from src/<name>/
   add_library(${name} STATIC ${f})
   target_include_directories(${name} PUBLIC src)
 endfunction()
-area(sim)                                       # the battle: depends on nothing
+area(sim)                                       # the battle: depends on nothing but maths
+target_link_libraries(sim PUBLIC maths)
 area(scenario)                                  # joins the battle to the map
 target_link_libraries(scenario PUBLIC sim worldmap)
-area(nation)                                    # an economy: depends on nothing
+area(nation)                                    # an economy: depends on nothing but maths
+target_link_libraries(nation PUBLIC maths)
 area(campaign)                                  # the whole theatre
 target_link_libraries(campaign PUBLIC scenario sim nation worldmap)
 area(sound)                                     # the mixer and what feeds it; the layer that needs SDL is part of the game
@@ -82,7 +87,7 @@ foreach(m ${mains})
   list(APPEND PROGRAMS ${p}_program)
 endforeach()
 
-file(GLOB APP CONFIGURE_DEPENDS src/app/*.cpp src/render/*.cpp src/ui/*.cpp src/units/*.cpp src/sound/sound.cpp src/nation/layer/*.cpp src/campaign/layer/*.cpp)
+file(GLOB APP CONFIGURE_DEPENDS src/app/*.cpp src/render/*.cpp src/render/vulkan/*.cpp src/ui/*.cpp src/units/*.cpp src/sound/sound.cpp src/nation/layer/*.cpp src/campaign/layer/*.cpp)
 list(FILTER APP EXCLUDE REGEX "/main_[^/]*\\.cpp$|/test_[^/]*\\.cpp$")
 add_executable(ww2 ${APP} ${SPV_H})
 target_include_directories(ww2 PRIVATE src ${SPV} ${stb_SOURCE_DIR} ${volk_SOURCE_DIR} ${vma_SOURCE_DIR}/include)
@@ -93,4 +98,47 @@ foreach(t worldmap sim scenario nation campaign sound ww2 ${PROGRAMS})
   target_compile_options(${t} PRIVATE -Wall -Wextra -Wno-missing-field-initializers -O2)
 endforeach()
 install(TARGETS ww2 ${PROGRAMS} DESTINATION .)
-set_source_files_properties(src/render/vma.cpp PROPERTIES COMPILE_OPTIONS -w)
+
+# The same game drawn through WebGPU (docs/webgpu.md): out/ww2-webgpu, with WW2_WEBGPU=1 tools/dev/build. Dawn stands in for the browser.
+option(WW2_WEBGPU "also build the game for WebGPU" OFF)
+if(WW2_WEBGPU)
+  set(DAWN "/home/bryan/ww2-data/web/dawn-20261218" CACHE PATH "Dawn's release, unpacked")
+  file(GLOB TINT ${DAWN}/lib64/libtint*.a)
+  add_executable(wgsl tools/webgpu/wgsl.cpp)
+  target_compile_definitions(wgsl PRIVATE NDEBUG DAWN_HAVE_UTILS_BUILD_CONFIG TINT_BUILD_SPV_READER=1 TINT_BUILD_WGSL_WRITER=1)
+  target_compile_options(wgsl PRIVATE -w -fno-rtti)
+  target_include_directories(wgsl SYSTEM PRIVATE ${DAWN}/include ${DAWN}/include/src ${DAWN}/include/src/tint)
+  find_package(Threads REQUIRED)
+  target_link_libraries(wgsl PRIVATE -Wl,--start-group ${TINT} ${DAWN}/lib64/libwebgpu_dawn.a -Wl,--end-group Threads::Threads ${CMAKE_DL_LIBS})
+  set(WGSL ${CMAKE_BINARY_DIR}/wgsl_h)
+  file(MAKE_DIRECTORY ${WGSL})
+  function(to_wgsl name file)                   # GLSL to SPIR-V as above but with WEB, then Tint
+    if(file MATCHES "\\.vert$")
+      list(APPEND ARGN -DVERTEX)
+    endif()
+    add_custom_command(OUTPUT ${WGSL}/${name}.h
+      COMMAND ${GLSLANG} -V --quiet --target-env vulkan1.1 -DWEB ${ARGN} -I${CMAKE_SOURCE_DIR}/shaders -o ${WGSL}/${name}.spv ${CMAKE_SOURCE_DIR}/shaders/${file}
+      COMMAND wgsl ${WGSL}/${name}.spv ${WGSL}/${name}.h ${name} ${WGSL}/${name}.wgsl
+      DEPENDS shaders/${file} ${SHARED} wgsl VERBATIM)
+  endfunction()
+  foreach(s ${SHADERS})
+    string(REPLACE "." "_" n ${s})
+    to_wgsl(${n} ${s})
+    list(APPEND WGSL_H ${WGSL}/${n}.h)
+  endforeach()
+  foreach(s terrain things)
+    to_wgsl(${s}_shadow ${s}.vert -DSHADOW)
+    list(APPEND WGSL_H ${WGSL}/${s}_shadow.h)
+  endforeach()
+  file(GLOB WEBGPU CONFIGURE_DEPENDS src/render/webgpu/*.cpp)
+  set(WAPP ${APP} ${WEBGPU})
+  list(FILTER WAPP EXCLUDE REGEX "/render/vulkan/")
+  add_executable(ww2-webgpu ${WAPP} ${WGSL_H})
+  target_include_directories(ww2-webgpu PRIVATE src ${WGSL} ${stb_SOURCE_DIR})
+  target_include_directories(ww2-webgpu SYSTEM PRIVATE ${DAWN}/include)
+  target_link_libraries(ww2-webgpu PRIVATE sound campaign nation scenario sim worldmap SDL3::SDL3 ${DAWN}/lib64/libwebgpu_dawn.a ${CMAKE_DL_LIBS} Threads::Threads)
+  target_link_options(ww2-webgpu PRIVATE -static-libstdc++ -static-libgcc)
+  target_compile_options(ww2-webgpu PRIVATE -Wall -Wextra -Wno-missing-field-initializers -O2)
+  install(TARGETS ww2-webgpu DESTINATION .)
+endif()
+set_source_files_properties(src/render/vulkan/vma.cpp src/render/png.cpp PROPERTIES COMPILE_OPTIONS -w)

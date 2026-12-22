@@ -3,9 +3,9 @@ wait 2
 mousemove 640 400
 wheel -8
 key space
-until 10:45
+meet @option:2
 key space
-click @option:3
+click @option:2
 shot staff1
 click @button:Adopt
 expect adopt 

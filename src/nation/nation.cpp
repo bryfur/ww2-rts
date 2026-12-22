@@ -1006,7 +1006,7 @@ struct Reader {
     const std::vector<uint8_t>& in;
     size_t at = 0;
     bool ok = true;
-    template <class T> void raw(T* p, size_t n) { if (!ok || n * sizeof(T) > in.size() - at) { ok = false; return; } std::memcpy(p, in.data() + at, n * sizeof(T)), at += n * sizeof(T); }
+    template <class T> void raw(T* p, size_t n) { if (!ok || n * sizeof(T) > in.size() - at) { ok = false; return; } if (n) std::memcpy(p, in.data() + at, n * sizeof(T)), at += n * sizeof(T); }
     template <class T> void list(std::vector<T>& v) { uint64_t n = 0; raw(&n, 1); if (!ok || n > (in.size() - at) / sizeof(T)) { ok = false; return; } v.resize(size_t(n)), raw(v.data(), v.size()); }
 };
 }  // namespace

@@ -135,6 +135,7 @@ public:
     struct Look { bool wanted = false; double x = 0, y = 0, dist = 0; } look;
     // For tests: the player's orders as they are given, and where things are on the screen by name ("unit:3./Pz_36").
     bool trace = false;
+    bool hashes = false;                                        // print the war's hash at every full hour: tools/webgpu/same-page
     std::vector<std::string> log;
     void report(const std::string& line);
     struct Target { std::string name; float x, y; };

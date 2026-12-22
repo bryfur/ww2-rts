@@ -40,7 +40,10 @@ private:
         void was(double metres, float& x, float& y) const;      // her middle so many metres ago
     };
     const Look& lookOf(app::View& v, int model, const std::string& name);
-    void lay(const Navy& n, Seen& q, double t) const;           // her guns
+    struct Laid { float aim = 0, pitch = 0, ready = 0, kick = 0; };
+    Laid lay(const Navy& n, const std::vector<int>& salvoes, int calibre, int range, double x0, double y0, float heading, double t) const;
+    Pose pit(const Navy& n, const Battery& b, int gun) const;   // where a gun of a battery on the shore stands
+    void batteries(app::View& v, const Navy& n);
     void water(const Seen& q);
     void smoke(const Seen& q, Vec3 from, float radius, float dark, float thick, float life, uint32_t hash);
     void funnels(const Seen& q);
@@ -65,7 +68,7 @@ private:
     std::vector<Hull> hulls_;
     std::vector<Way> ways_;
     std::vector<Splash> splashes_;
-    std::vector<std::vector<int>> by_;                          // [ship]: her salvoes, in order; those of the hour before as ~number
+    std::vector<std::vector<int>> by_;                          // [ship, then battery]: the salvoes, in order; those of the hour before as ~number
     int hour_ = -1; size_t many_ = 0, past_ = 0;
     units::Fire fire_;
     units::Moment m_;

@@ -85,37 +85,65 @@ const Hulls::Look& Hulls::lookOf(app::View& v, int model, const std::string& nam
 
 // Her guns at this second: laid on what the next salvo is meant for, or the last one was; between them they go round. They are trained in time
 // before the first and go back some time after the last.
-void Hulls::lay(const Navy& n, Seen& q, double t) const {
-    if (size_t(q.o->key) >= by_.size() || q.ship->gone()) return;
-    const int16_t main = n.book->classes[size_t(q.ship->type)].guns.calibre;
+Hulls::Laid Hulls::lay(const Navy& n, const std::vector<int>& salvoes, int calibre, int range, double x0, double y0, float heading, double t) const {
+    Laid o;
     const Salvo *last = nullptr, *next = nullptr;
     double at0 = 0, at1 = 0;                                    // seconds of the hour laid out, below zero for the one before
-    for (int i : by_[size_t(q.o->key)]) {
+    for (int i : salvoes) {
         const Salvo& s = fired(n, i);
         const double second = s.second - (i < 0 ? 3600 : 0);
-        if (s.what != Salvo::Gun || s.calibre != main) continue;
+        if (s.what != Salvo::Gun || s.calibre != calibre) continue;
         if (second <= t) last = &s, at0 = second;
         else { next = &s, at1 = second; break; }
     }
     auto bearing = [&](const Salvo& s, float& far) {
         double x = s.x.x, y = s.x.y;
         if (s.at >= 0) { const Pose p = n.at(s.at, t); x = p.x, y = p.y; }
-        far = float(std::hypot(x - q.o->x, y - q.o->y));
-        return wrap(float(std::atan2(y - q.o->y, x - q.o->x)) - q.o->heading);
+        far = float(std::hypot(x - x0, y - y0));
+        return wrap(float(std::atan2(y - y0, x - x0)) - heading);
     };
     const float in = next ? 1 - ramp(12, 60, float(at1 - t)) : 0, out = last ? 1 - ramp(420, 500, float(t - at0)) : 0;     // a ship before a coast fires every few minutes, and keeps her guns on it
-    q.ready = last && next && at1 - at0 < 900 ? 1 : std::max(in, out);
-    if (q.ready <= 0) return;
+    o.ready = last && next && at1 - at0 < 900 ? 1 : std::max(in, out);
+    if (o.ready <= 0) return o;
     float a = 0, b = 0, fa = 0, fb = 0;
     if (last) a = bearing(*last, fa);
     if (next) b = bearing(*next, fb);
     const float go = !last ? 1 : !next ? 0 : ramp(3, std::clamp(float(at1 - at0) * 0.8f, 3.5f, 40.0f), float(t - at0));
-    q.aim = last && next ? wrap(a + wrap(b - a) * go) : last ? a : b;
-    const float far = fa + (fb - fa) * go, reach = float(std::max(4000, n.book->classes[size_t(q.ship->type)].guns.range));
-    q.pitch = 0.015f + 0.5f * std::pow(std::min(far / reach, 1.0f), 1.6f);
+    o.aim = last && next ? wrap(a + wrap(b - a) * go) : last ? a : b;
+    o.pitch = 0.015f + 0.5f * std::pow(std::min((fa + (fb - fa) * go) / float(std::max(4000, range)), 1.0f), 1.6f);
     if (last) {
         const float age = float(m_.reel->since(n.hour * 3600.0 + at0));
-        q.kick = age < 0 ? 0 : age < 0.07f ? age / 0.07f : std::exp(-(age - 0.07f) * 2.4f);
+        o.kick = age < 0 ? 0 : age < 0.07f ? age / 0.07f : std::exp(-(age - 0.07f) * 2.4f);
+    }
+    return o;
+}
+
+// The guns of a battery stand in a row along the shore and look out to sea.
+Pose Hulls::pit(const Navy& n, const Battery& b, int gun) const {
+    double sx = 0, sy = 0;
+    const Water& w = n.book->water;
+    for (int y = -3; y <= 3; ++y) for (int x = -3; x <= 3; ++x) if ((x || y) && w.sea(w.at({b.at.x + x * Water::kSquare, b.at.y + y * Water::kSquare}))) sx += x / double(x * x + y * y), sy += y / double(x * x + y * y);
+    const double front = sx || sy ? std::atan2(sy, sx) : 0, along = (gun - (b.guns.number - 1) * 0.5) * (b.guns.calibre > 180 ? 60 : b.guns.calibre > 130 ? 45 : 28), back = gun & 1 ? 0 : -6;
+    return {b.at.x - std::sin(front) * along + std::cos(front) * back, b.at.y + std::cos(front) * along + std::sin(front) * back, float(front), 0, true};
+}
+void Hulls::batteries(app::View& v, const Navy& n) {
+    for (size_t k = 0; k < n.batteries.size(); ++k) {
+        const Battery& b = n.batteries[k];
+        const double far = std::hypot(b.at.x - m_.ex, b.at.y - m_.ey);
+        if (far > 9000 || b.guns.number <= 0) continue;
+        const bool heavy = b.guns.calibre > 180;
+        const int model = v.models.find(heavy ? "CoastGunHeavy" : "CoastGun");
+        if (model < 0) return;
+        const int whole = (b.guns.number * b.left + 999) / 1000;
+        for (int gun = 0; gun < std::min<int>(b.guns.number, 8); ++gun) {
+            const Pose p = pit(n, b, gun);
+            const Laid l = gun < whole && !b.given && n.ships.size() + k < by_.size() ? lay(n, by_[n.ships.size() + k], b.guns.calibre, b.guns.range, p.x, p.y, p.heading, second_) : Laid{};
+            render::Models::Instance i;
+            i.at = {float(p.x - m_.ex), float(p.y - m_.ey), land_->groundAt(p.x, p.y) * land_->frame.exag - float(m_.ez)};
+            i.yaw = p.heading, i.scale = std::clamp(float(b.guns.calibre) / (heavy ? 280 : 152), 0.62f, 1.1f), i.model = uint32_t(model), i.burnt = gun < whole ? 0 : 200;
+            i.aim = int16_t(l.aim / kPi_ * 32767), i.pitch = int16_t(l.pitch / kPi_ * 32767), i.stow = uint8_t((1 - l.ready) * 255 + 0.5f), i.recoil = uint8_t(l.kick * 255);
+            if (m_.sees(i.at.x, i.at.y, i.at.z, 20)) v.models.add(i, length(i.at));
+        }
     }
 }
 
@@ -247,10 +275,14 @@ void Hulls::broadside(app::Game& g, const Salvo& s, double second, int number, f
 
     } else if (s.by <= -2 && size_t(-2 - s.by) < n.batteries.size()) {
         const Battery& b = n.batteries[size_t(-2 - s.by)];
-        const double dx = s.x.x - b.at.x, dy = s.x.y - b.at.y, d = std::max(1.0, std::hypot(dx, dy));
-        for (int i = 0; i < std::min<int>(s.shots, 4); ++i) {
-            const double along = (i - 1.5) * 40, x = b.at.x - dy / d * along + dx / d * 6, y = b.at.y + dx / d * along + dy / d * 6;
-            shots[many++] = {{float(x - m_.ex), float(y - m_.ey), land_->groundAt(x, y) * land_->frame.exag + 3 - float(m_.ez)}, float(dx / d), float(dy / d), 0.2f};
+        const float barrel = std::clamp(float(b.guns.calibre) / (b.guns.calibre > 180 ? 280 : 152), 0.62f, 1.1f) * (b.guns.calibre > 180 ? 11.7f : 8.1f);
+        for (int i = 0; i < std::min<int>({s.shots, b.guns.number, 8}); ++i) {
+            const Pose p = pit(n, b, i);
+            double x = s.x.x, y = s.x.y;
+            if (s.at >= 0) { const Pose o = then(n, s.at, second); x = o.x, y = o.y; }
+            const double d = std::max(1.0, std::hypot(x - p.x, y - p.y)), up = 0.15 + 0.4 * std::min(1.0, d / std::max(4000, b.guns.range));
+            const auto ux = float((x - p.x) / d), uy = float((y - p.y) / d), out = barrel * float(std::cos(up));
+            shots[many++] = {{float(p.x - m_.ex) + ux * out, float(p.y - m_.ey) + uy * out, land_->groundAt(p.x, p.y) * land_->frame.exag + 2 + barrel * float(std::sin(up)) - float(m_.ez)}, ux * float(std::cos(up)), uy * float(std::cos(up)), float(std::sin(up))};
         }
     }
     const float size = std::max(k, 0.12f), cal = size * (many && length(shots[0].at) > 4000 ? 1.5f : 1.0f);
@@ -365,7 +397,7 @@ void Hulls::lamp(Vec3 at, float size, Vec3 colour, float strength) {
 void Hulls::stars(const Navy& n) {
     const float dark = fire_.dark();
     if (dark < 0.15f) return;
-    for (size_t who = 0; who < by_.size(); ++who) for (int i : by_[who]) {
+    for (size_t who = 0; who < std::min(by_.size(), n.ships.size()); ++who) for (int i : by_[who]) {
         const Salvo& s = fired(n, i);
         const double second = s.second - (i < 0 ? 3600 : 0);
         if (s.what != Salvo::Gun || s.calibre < 90 || second > second_ + 8 || second < second_ - 45) continue;
@@ -457,11 +489,12 @@ void Hulls::update(app::View& v, app::Game& g) {
     const map::Sky& sky = v.terrain.sky;
     wind_[0] = v.terrain.fair ? 3.2f : sky.windX, wind_[1] = v.terrain.fair ? 1.4f : sky.windY, blow_ = std::hypot(wind_[0], wind_[1]);
     if (blow_ < 1) wind_[0] += 0.9f, wind_[1] += 0.4f;
-    if (hour_ != n.hour || many_ != n.salvoes.size() || past_ != n.before.salvoes.size() || by_.size() != n.ships.size()) {
-        hour_ = n.hour, many_ = n.salvoes.size(), past_ = n.before.salvoes.size(), by_.assign(n.ships.size(), {});
+    if (hour_ != n.hour || many_ != n.salvoes.size() || past_ != n.before.salvoes.size() || by_.size() != n.ships.size() + n.batteries.size()) {
+        hour_ = n.hour, many_ = n.salvoes.size(), past_ = n.before.salvoes.size(), by_.assign(n.ships.size() + n.batteries.size(), {});
+        auto of = [&](int by) -> std::vector<int>* { const size_t i = by >= 0 ? size_t(by) : by <= -2 ? n.ships.size() + size_t(-2 - by) : by_.size(); return i < by_.size() ? &by_[i] : nullptr; };
         if (std::getenv("WW2_SALVOES")) for (const Salvo& s : n.salvoes) printf("salvo %d s %d: %d mm x %d (%d hit) by %s at %d, flight %.1f\n", n.hour, s.second, s.calibre, s.shots, s.hits, s.by >= 0 ? n.ships[size_t(s.by)].name.c_str() : "?", s.at, s.flight / 10.0);
-        for (size_t i = 0; i < n.before.salvoes.size(); ++i) if (n.before.salvoes[i].by >= 0 && n.before.salvoes[i].second > 3300) by_[size_t(n.before.salvoes[i].by)].push_back(~int(i));
-        for (size_t i = 0; i < n.salvoes.size(); ++i) if (n.salvoes[i].by >= 0) by_[size_t(n.salvoes[i].by)].push_back(int(i));
+        for (size_t i = 0; i < n.before.salvoes.size(); ++i) if (auto* l = of(n.before.salvoes[i].by); l && n.before.salvoes[i].second > 2700) l->push_back(~int(i));
+        for (size_t i = 0; i < n.salvoes.size(); ++i) if (auto* l = of(n.salvoes[i].by)) l->push_back(int(i));
     }
     static const char* const follow = std::getenv("WW2_FOLLOW");       // for pictures: the camera stays with the ship of this name
     if (follow) for (size_t i = 0; i < n.ships.size(); ++i) if (n.ships[i].name == follow && n.there(int(i))) { const Pose p = n.at(int(i), second_); v.camera.x = p.x, v.camera.y = p.y; if (static int k = 0; ++k % 60 == 0) printf("follow %s: second %.1f, %.1f m/s, %.1f times\n", follow, second_, p.speed, g.speed * 60); break; }
@@ -508,7 +541,11 @@ void Hulls::update(app::View& v, app::Game& g) {
                 q.lag[i][0] = (p.x - m_.ex) * in + double(q.at.x - q.c * back) * (1 - in), q.lag[i][1] = (p.y - m_.ey) * in + double(q.at.y - q.s * back) * (1 - in);
             }
         }
-        lay(n, q, second_);
+        if (known && !ship.gone() && size_t(o.key) < by_.size()) {
+            const Guns& guns = n.book->classes[size_t(ship.type)].guns;
+            const Laid l = lay(n, by_[size_t(o.key)], guns.calibre, guns.range, o.x, o.y, o.heading, second_);
+            q.aim = l.aim, q.pitch = l.pitch, q.ready = l.ready, q.kick = l.kick;
+        }
         render::Models::Instance i;
         i.at = q.at, i.yaw = o.heading, i.scale = o.size;
         if (q.wreck) q.ready = q.kick = 0;
@@ -524,7 +561,7 @@ void Hulls::update(app::View& v, app::Game& g) {
     for (const Seen& q : seen_) if (m_.sees(q.at.x, q.at.y, q.at.z, 2800)) {
         water(q), funnels(q), fires(q), night(g, q), signals(g, q);
     }
-    stars(n);
+    stars(n), batteries(v, n);
     for (const Torn& t : torn_) {                               // a magazine, or the boilers
         const Vec3 e{t.at.x + t.c * t.length * 0.24f, t.at.y + t.s * t.length * 0.24f, float(-m_.ez) + 3};
         fire_.blast(e, t.age, t.length * 0.055f, 2.6f, t.hash), splash({e.x, e.y, float(-m_.ez)}, 0.45f * t.length + 15, 0.10f * t.length, t.age, hashOf(t.hash, 5));

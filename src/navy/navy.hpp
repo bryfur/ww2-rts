@@ -107,6 +107,7 @@ struct Port {
     std::vector<Berth> berths;                                  // quays first, then anchorages
     bool station = false;                                       // beyond the map: at is the gate
     int miles = 0;                                              // from there
+    uint8_t power = 0;                                          // whose it is while the war on land has nothing to say of it: the country that uses it
 };
 struct Battery {                                                // guns on the shore that can hit ships
     std::string name, unit;                                     // unit: the troops it belongs to, as the orders of battle call them
@@ -285,7 +286,7 @@ private:
     int tail(const Squadron& q) const;                          // metres from the leader's end of the way until the last ship lies still
     bool within(const Squadron& q, Point p, int reach) const { return apart(along(q, q.gone), p) < reach; }
     bool friendly(const Shore& s, uint8_t nation, int port) const;
-    uint8_t holder(const Shore& s, Point p) const { const uint8_t o = s.owner(p); return o < kNations && book->power[o] ? book->power[o] : o; }
+    uint8_t holder(const Shore& s, const Port& p) const { const uint8_t o = s.owner(p.at); return !o ? p.power : o < kNations && book->power[o] ? book->power[o] : o; }
     void join(const Shore& s);                                  // ships that become ready, bases that are lost
     void give(int ship, State end, Cause c, uint8_t by, Point at, int second, const std::string& fate);
     void look(const Shore& s);                                  // who sees whom
@@ -317,9 +318,8 @@ private:
     bool sound() const;                                         // every index in range
 };
 
-// Files and folders of data/: load.cpp. zero: the day of src/calendar.hpp on which the war's hour 0 lies; day: the first of this war, by the
-// same calendar. Ships that come later join on their day. Nations by the map's ids.
+// Files and folders of data/: load.cpp. day: the first of this war, by src/calendar.hpp; ships that come later join on theirs. Nations by the map's ids.
 struct Files { std::string navy, oob, units; };
-bool read(const Files& f, map::World& world, int zero, int day, Navy& out, std::string& error, std::vector<std::string>& notes);
+bool read(const Files& f, map::World& world, int day, Navy& out, std::string& error, std::vector<std::string>& notes);
 Files findFiles();
 }  // namespace navy

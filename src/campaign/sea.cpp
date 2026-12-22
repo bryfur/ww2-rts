@@ -41,7 +41,7 @@ template <class F> void Campaign::ashore(F f) {
         }
     }
     View v(*this, coast_);
-    v.hour = hour, v.seed = seed, v.player = player, v.start = 4 * 60 + 45;
+    v.hour = hour, v.seed = seed, v.player = player, v.start = start * 60 + 45;
     for (int n = 1; n < kNations; ++n) {
         v.foes[size_t(n)] = nations[size_t(n)].foes | (size_t(n) < eve_.size() ? eve_[size_t(n)] : 0), v.friends[size_t(n)] = nations[size_t(n)].friends, v.fallen[size_t(n)] = nations[size_t(n)].fallen;
         for (int m = 1; m < kNations && size_t(m) < eve_.size(); ++m) if (eve_[size_t(m)] >> n & 1) v.threats[size_t(n)] |= 1ull << m, v.foes[size_t(n)] |= 1ull << m;

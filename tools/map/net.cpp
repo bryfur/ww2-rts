@@ -17,6 +17,7 @@
 #include "osm.hpp"
 #include <array>
 #include <atomic>
+#include <bit>
 #include <chrono>
 #include <cmath>
 #include <fstream>
@@ -53,15 +54,36 @@ struct W {
 };
 enum Hint : uint8_t { Separated = 1, ByName = 2, Dual = 4, Fast = 8,         // signs of a road built after the war
                       Later = 16 };                                             // surely later: out from the start, but may mend a gap
-std::vector<Pt> pos;
-std::vector<uint32_t> refs;
-std::vector<W> ways;
+// The largest arrays live in nameless files, so that a build host short of memory writes them out instead of killing somebody.
+std::string scratch = ".";
+template <class T> struct Filed {
+    using value_type = T;
+    static constexpr size_t kLeast = 64u << 20;
+    Filed() = default;
+    template <class U> Filed(const Filed<U>&) {}
+    T* allocate(size_t n) {
+        if (n * sizeof(T) < kLeast) return static_cast<T*>(::operator new(n * sizeof(T)));
+        const int fd = ::open(scratch.c_str(), O_TMPFILE | O_RDWR, 0600);
+        void* p = fd < 0 || ftruncate(fd, off_t(n * sizeof(T))) ? MAP_FAILED : mmap(nullptr, n * sizeof(T), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+        if (p == MAP_FAILED) { perror(scratch.c_str()); exit(1); }
+        ::close(fd);
+        return static_cast<T*>(p);
+    }
+    void deallocate(T* p, size_t n) { if (n * sizeof(T) < kLeast) ::operator delete(p); else munmap(p, n * sizeof(T)); }
+    template <class U> bool operator==(const Filed<U>&) const { return true; }
+};
+template <class T> using Big = std::vector<T, Filed<T>>;
+Big<Pt> pos;
+Big<uint32_t> refs;
+Big<W> ways;
 std::vector<std::pair<uint32_t, uint32_t>> joins;               // nodes that became one place
 std::vector<uint8_t> roundabout;                                // bit per node
 map::World world;
 auto t0 = std::chrono::steady_clock::now();
 void say(const char* f, auto... a) {
-    printf("[%6.1f s] ", std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
+    long pages = 0, held = 0, shared = 0;                       // what is ours alone, not the files we have open
+    if (FILE* m = fopen("/proc/self/statm", "r")) { if (fscanf(m, "%ld %ld %ld", &pages, &held, &shared) != 3) held = shared = 0; fclose(m); }
+    printf("[%6.1f s, %4.1f GB] ", std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(), double(held - shared) * 4096 / 1e9);
     printf(f, a...), puts(""), fflush(stdout);
 }
 
@@ -87,6 +109,9 @@ void load(const std::string& dir) {
     // WW2_BOX="west south east north": only the ways that begin there, to try something out in a minute.
     double box[4] = {-999, -999, 999, 999};
     if (const char* t = getenv("WW2_BOX")) sscanf(t, "%lf %lf %lf %lf", box, box + 1, box + 2, box + 3);
+    size_t all = 0, total = 0;
+    for (const uint8_t *p = file.p, *e = p + file.n; p < e; ++all) { Way_ w; std::memcpy(&w, p, sizeof w), p += sizeof w + w.n * 4ull + w.text, total += w.n; }
+    if (box[0] <= -999) ways.reserve(all), refs.reserve(total);
     for (const uint8_t *p = file.p, *e = p + file.n; p < e;) {
         Way_ w;
         std::memcpy(&w, p, sizeof w), p += sizeof w;
@@ -115,6 +140,7 @@ void load(const std::string& dir) {
         ways.push_back(o);
         if (o.kind == osm::Way && o.state == Kept && !(o.hint & Later)) { double l = 0; for (uint32_t i = 1; i < o.n; ++i) l += dist(pos[refs[o.ref + i - 1]], pos[refs[o.ref + i]]); km[o.cls] += size_t(l); }
     }
+    munmap(const_cast<uint8_t*>(nodes.p), nodes.n), munmap(const_cast<uint8_t*>(file.p), file.n);
     say("%zu ways, %zu points, %zu dated later than 1939", ways.size(), refs.size(), late);
     const char* names[] = {"motorway", "trunk", "primary", "secondary", "tertiary", "minor", "street", "track"};
     for (int i = 0; i < osm::kClasses; ++i) printf("    %-10s %8zu km\n", names[i], km[i] / 1000);
@@ -161,37 +187,36 @@ void roundabouts() {
 
 // Pieces of ways by square, for finding neighbours.
 struct Grid {
-    struct Item { uint64_t cell; uint32_t way, seg; };
-    std::vector<Item> items;
-    std::vector<uint64_t> start;                                // hash of the cell -> first item
+    struct Item { uint32_t way, seg; };
+    Big<Item> items;
+    Big<uint32_t> start;                                        // hash of the cell -> first item
     int32_t side;
     uint64_t mask = 0;
-    uint64_t cellOf(int32_t x, int32_t y) const { return uint64_t(uint32_t(x)) << 32 | uint32_t(y); }
-    static uint64_t mix(uint64_t v) { v *= 0x9E3779B97F4A7C15ull; return v ^ v >> 31; }
+    struct Span { int x0, y0, x1, y1; };
+    uint64_t hash(int32_t x, int32_t y) const { uint64_t v = (uint64_t(uint32_t(x)) << 32 | uint32_t(y)) * 0x9E3779B97F4A7C15ull; return (v ^ v >> 31) & mask; }
+    Span span(uint32_t w, uint32_t i) const { const Pt a = pos[refs[ways[w].ref + i]], b = pos[refs[ways[w].ref + i + 1]]; return {cell(std::min(a.x, b.x)), cell(std::min(a.y, b.y)), cell(std::max(a.x, b.x)), cell(std::max(a.y, b.y))}; }
+    template <class F> static void each(const Span& s, F f) { if (int64_t(s.x1 - s.x0) * (s.y1 - s.y0) <= 4000) for (int y = s.y0; y <= s.y1; ++y) for (int x = s.x0; x <= s.x1; ++x) f(x, y); }
     Grid(int32_t metres, const std::function<bool(const W&)>& want) : side(metres * 10) {
-        for (uint32_t w = 0; w < ways.size(); ++w) {
-            if (!want(ways[w])) continue;
-            for (uint32_t i = 0; i + 1 < ways[w].n; ++i) {
-                Pt a = pos[refs[ways[w].ref + i]], b = pos[refs[ways[w].ref + i + 1]];
-                int x0 = cell(std::min(a.x, b.x)), x1 = cell(std::max(a.x, b.x)), y0 = cell(std::min(a.y, b.y)), y1 = cell(std::max(a.y, b.y));
-                if (int64_t(x1 - x0) * (y1 - y0) > 4000) continue;
-                for (int y = y0; y <= y1; ++y) for (int x = x0; x <= x1; ++x) items.push_back({cellOf(x, y), w, i});
-            }
-        }
-        uint64_t n = 16;
-        while (n < items.size()) n *= 2;
-        mask = n - 1;
-        std::sort(items.begin(), items.end(), [&](auto& a, auto& b) { uint64_t p = mix(a.cell) & mask, q = mix(b.cell) & mask; return p != q ? p < q : a.cell < b.cell; });
-        start.assign(n + 1, 0);
-        for (auto& i : items) ++start[(mix(i.cell) & mask) + 1];
-        for (size_t i = 0; i < n; ++i) start[i + 1] += start[i];
+        size_t segs = 0, n = 16;
+        for (auto& w : ways) if (want(w) && w.n) segs += w.n - 1;
+        while (n < segs / 2) n *= 2;
+        mask = n - 1, start.assign(n + 1, 0);
+        for (uint32_t w = 0; w < ways.size(); ++w) if (want(ways[w])) for (uint32_t i = 0; i + 1 < ways[w].n; ++i) each(span(w, i), [&](int x, int y) { ++start[hash(x, y)]; });
+        uint64_t sum = 0;
+        for (auto& v : start) sum += v, v = uint32_t(sum);      // the end of each; filled backwards it becomes the start
+        if (sum > 0xffffffffull) { puts("too many pieces for a grid"); exit(1); }
+        items.resize(sum);
+        for (uint32_t w = uint32_t(ways.size()); w--;) if (want(ways[w])) for (uint32_t i = ways[w].n; i-- > 1;) each(span(w, i - 1), [&](int x, int y) { items[--start[hash(x, y)]] = {w, i - 1}; });
     }
     int cell(int32_t v) const { return v >= 0 ? v / side : -((-v + side - 1) / side); }
     template <class F> void near(double x, double y, double reach, F f) const {
         for (int j = cell(int32_t(y - reach)); j <= cell(int32_t(y + reach)); ++j)
             for (int i = cell(int32_t(x - reach)); i <= cell(int32_t(x + reach)); ++i) {
-                uint64_t c = cellOf(i, j), h = mix(c) & mask;
-                for (uint64_t k = start[h]; k < start[h + 1]; ++k) if (items[k].cell == c) f(items[k].way, items[k].seg);
+                const uint64_t h = hash(i, j);
+                for (uint32_t k = start[h]; k < start[h + 1]; ++k) {        // other squares may share the hash
+                    const Span s = span(items[k].way, items[k].seg);
+                    if (i >= s.x0 && i <= s.x1 && j >= s.y0 && j <= s.y1) f(items[k].way, items[k].seg);
+                }
             }
     }
 };
@@ -330,9 +355,15 @@ void separations() {
 
 // ---- The network as a graph. A vertex is a node where roads meet or end; an edge the stretch between two.
 struct Edge { uint32_t a, b, way, from, to; float len; };
-std::vector<Edge> edges;
+Big<Edge> edges;
 std::vector<uint8_t> cls, off, quiet;                           // per edge: class now; removed; no town needs it
-std::vector<uint32_t> vert, nodeOf, first, adj;                 // node -> vertex + 1; vertex -> node; adjacency (edge numbers)
+std::vector<uint32_t> nodeOf, first, adj;                       // vertex -> node; adjacency (edge numbers)
+// Node -> vertex + 1, or 0. Vertices are numbered in the order of the nodes, so a bit for each node and a running count do.
+struct Vert {
+    std::vector<uint64_t> bits;
+    std::vector<uint32_t> before;
+    uint32_t operator[](size_t i) const { const uint64_t b = bits[i / 64], m = 1ull << (i % 64); return b & m ? before[i / 64] + uint32_t(std::popcount(b & (m - 1))) + 1 : 0; }
+} vert;
 uint32_t vertices = 0;
 constexpr uint32_t kJoin = ~0u;                                 // Edge::way of a join
 
@@ -342,9 +373,15 @@ void graph(uint8_t kind) {
     auto want = [&](const W& w) { return w.kind == kind && w.state == Kept; };
     for (auto& w : ways) if (want(w)) for (uint32_t i = 0; i < w.n; ++i) { uint8_t& c = count[refs[w.ref + i]]; c = uint8_t(std::min(2, c + (i == 0 || i + 1 == w.n ? 2 : 1))); }
     if (kind == osm::Way) for (auto& [a, b] : joins) if (count[a] && count[b]) count[a] = count[b] = 2;
-    vert.assign(pos.size(), 0), nodeOf.clear();
-    for (uint32_t i = 0; i < pos.size(); ++i) if (count[i] == 2) nodeOf.push_back(i), vert[i] = uint32_t(nodeOf.size());
+    vert.bits.assign(pos.size() / 64 + 1, 0), vert.before.assign(pos.size() / 64 + 1, 0), nodeOf.clear();
+    for (uint32_t i = 0; i < pos.size(); ++i) {
+        if (i % 64 == 0) vert.before[i / 64] = uint32_t(nodeOf.size());
+        if (count[i] == 2) nodeOf.push_back(i), vert.bits[i / 64] |= 1ull << (i % 64);
+    }
     vertices = uint32_t(nodeOf.size());
+    size_t most = joins.size();
+    for (auto& w : ways) if (want(w)) for (uint32_t i = 1; i < w.n; ++i) most += count[refs[w.ref + i]] == 2;
+    edges.shrink_to_fit(), edges.reserve(most);
     for (uint32_t k = 0; k < ways.size(); ++k) {
         const W& w = ways[k];
         if (!want(w)) continue;
@@ -438,19 +475,33 @@ double inPlace(double x, double y) {
     return best;
 }
 
+// A value for each vertex a search has come to; a searcher only ever sees a small part of the map.
+struct Reached {
+    struct Slot { uint32_t v = ~0u, from = ~0u; float d = 1e30f; };
+    std::vector<Slot> slots = std::vector<Slot>(1024);
+    size_t used = 0;
+    size_t at(uint32_t v) const { size_t k = (v * 2654435769u >> 7) & (slots.size() - 1); while (slots[k].v != v && slots[k].v != ~0u) k = (k + 1) & (slots.size() - 1); return k; }
+    Slot& make(uint32_t v) {
+        if (used * 2 > slots.size()) { std::vector<Slot> old(slots.size() * 2); old.swap(slots); for (auto& s : old) if (s.v != ~0u) slots[at(s.v)] = s; }
+        Slot& s = slots[at(v)];
+        if (s.v == ~0u) s.v = v, ++used;
+        return s;
+    }
+    void clear() { if (used) { if (slots.size() > 1 << 16 && used * 16 < slots.size()) slots = std::vector<Slot>(1024); else std::fill(slots.begin(), slots.end(), Slot{}); used = 0; } }
+};
 struct Search {                                                 // one thread's shortest paths
-    std::vector<float> d;
-    std::vector<uint32_t> from, touched;
+    Reached all;
+    float d(uint32_t v) const { return all.slots[all.at(v)].d; }
+    uint32_t from(uint32_t v) const { return all.slots[all.at(v)].from; }
     std::priority_queue<std::pair<float, uint32_t>, std::vector<std::pair<float, uint32_t>>, std::greater<>> q;
-    void ready() { if (d.size() != vertices) d.assign(vertices, 1e30f), from.assign(vertices, ~0u), touched.clear(); }
-    void clear() { for (uint32_t v : touched) d[v] = 1e30f, from[v] = ~0u; touched.clear(), q = {}; }
-    void add(uint32_t v, float c, uint32_t e) { if (c < d[v]) { if (d[v] > 9e29f) touched.push_back(v); d[v] = c, from[v] = e, q.push({c, v}); } }
+    void clear() { all.clear(), q = {}; }
+    void add(uint32_t v, float c, uint32_t e) { if (c < d(v)) { auto& s = all.make(v); s.d = c, s.from = e, q.push({c, v}); } }
     // cost(edge) < 0: not that way. stop(vertex, cost): true ends the search there; done: true ends it all.
     template <class C, class S> void run(C cost, S stop) {
         while (!q.empty()) {
             auto [c, v] = q.top();
             q.pop();
-            if (c > d[v]) continue;
+            if (c > d(v)) continue;
             int s = stop(v, c);
             if (s == 2) return;
             if (s) continue;
@@ -529,7 +580,7 @@ void bypasses(const char* log) {
                 for (auto& o : groups) if (o.id == id) return o.cls <= osm::Primary && o.near >= inner;
                 return false;
             };
-            q.ready(), r.ready(), q.clear();
+            q.clear();
             q.add(at, 0, ~0u);
             std::vector<std::pair<float, uint32_t>> entry;
             q.run([&](uint32_t e) { return on(e) ? -1.0f : edges[e].len * (cls[e] == osm::Track ? 2.5f : 1.0f); },
@@ -546,7 +597,7 @@ void bypasses(const char* log) {
                 r.clear(), r.add(entry[i].second, 0, ~0u);
                 r.run([&](uint32_t e) { return on(e) || edges[e].way == kJoin ? edges[e].len : -1.0f; }, [&](uint32_t, float c) { return c > reach * 3 ? 2 : 0; });
                 for (size_t j = 0; j < entry.size(); ++j) {
-                    double l = r.d[entry[j].second];
+                    double l = r.d(entry[j].second);
                     if (i == j || l > 1e29 || l < 350) continue;
                     double x = (entry[i].first + entry[j].first) / l;
                     // Longer stretches win unless clearly worse, so a by-pass goes as a whole.
@@ -557,8 +608,8 @@ void bypasses(const char* log) {
             r.clear(), r.add(A, 0, ~0u);
             r.run([&](uint32_t e) { return on(e) || edges[e].way == kJoin ? edges[e].len : -1.0f; }, [&](uint32_t v, float) { return v == B ? 2 : 0; });
             std::vector<uint32_t> round, through;
-            for (uint32_t v = B; v != A && r.from[v] != ~0u;) { uint32_t e = r.from[v]; round.push_back(e), v = edges[e].a == v ? edges[e].b : edges[e].a; }
-            for (uint32_t end : {A, B}) for (uint32_t v = end; v != at && q.from[v] != ~0u;) { uint32_t e = q.from[v]; through.push_back(e), v = edges[e].a == v ? edges[e].b : edges[e].a; }
+            for (uint32_t v = B; v != A && r.from(v) != ~0u;) { uint32_t e = r.from(v); round.push_back(e), v = edges[e].a == v ? edges[e].b : edges[e].a; }
+            for (uint32_t end : {A, B}) for (uint32_t v = end; v != at && q.from(v) != ~0u;) { uint32_t e = q.from(v); through.push_back(e), v = edges[e].a == v ? edges[e].b : edges[e].a; }
             // Evidence that the way round is the newer road. Tuned.
             double sep = 0, fast = 0, named = 0, dual = 0, lit = 0, built = 0, straight = 0, byName = 0;
             int circles = wasRoundabout(A) + wasRoundabout(B);
@@ -643,7 +694,6 @@ void streets() {
 void mend() {
     auto degree = [&](uint32_t v) { int n = 0; for (uint32_t i = first[v]; i < first[v + 1]; ++i) n += !off[adj[i]] && edges[adj[i]].way != kJoin; return n; };
     Search s;
-    s.ready();
     size_t n = 0;
     for (uint32_t v = 0; v < vertices; ++v) {
         uint32_t own = ~0u;
@@ -657,13 +707,13 @@ void mend() {
         while (!s.q.empty() && goal == ~0u) {
             auto [c, u] = s.q.top();
             s.q.pop();
-            if (c > s.d[u] || u == v) continue;
+            if (c > s.d(u) || u == v) continue;
             if (c > 1200) break;
             if (degree(u) > 0) { goal = u; break; }
             for (uint32_t k = first[u]; k < first[u + 1]; ++k) if (uint32_t e = adj[k]; off[e] || edges[e].way == kJoin) s.add(edges[e].a == u ? edges[e].b : edges[e].a, c + edges[e].len, e);
         }
         if (goal == ~0u) continue;
-        for (uint32_t u = goal; u != v && s.from[u] != ~0u;) { uint32_t e = s.from[u]; if (edges[e].way != kJoin) off[e] = 0, cls[e] = cls[own]; u = edges[e].a == u ? edges[e].b : edges[e].a; }
+        for (uint32_t u = goal; u != v && s.from(u) != ~0u;) { uint32_t e = s.from(u); if (edges[e].way != kJoin) off[e] = 0, cls[e] = cls[own]; u = edges[e].a == u ? edges[e].b : edges[e].a; }
         ++n;
     }
     say("%zu gaps mended", n);
@@ -745,7 +795,7 @@ void routes() {
                 if (clear) goals.push_back(k);
             }
             Search& s = S[size_t(t)];
-            s.ready(), s.clear();
+            s.clear();
             if (goals.empty()) return;
             double far = 0;
             for (uint32_t o : goals) far = std::max(far, std::hypot(list[o].x - a.x, list[o].y - a.y));
@@ -761,8 +811,8 @@ void routes() {
                       for (uint32_t o : goals) if (list[o].v == v && !--left) return 2;
                       return c > far * 3 ? 2 : 0;
                   });
-            for (uint32_t o : goals) for (uint32_t v = list[o].v; v != a.v && s.from[v] != ~0u;) {
-                uint32_t e = s.from[v];
+            for (uint32_t o : goals) for (uint32_t v = list[o].v; v != a.v && s.from(v) != ~0u;) {
+                uint32_t e = s.from(v);
                 if (rank[e] < value) rank[e] = value;
                 v = edges[e].a == v ? edges[e].b : edges[e].a;
             }
@@ -819,8 +869,9 @@ void bridges(const std::string& path) {
                 const double x = (p.x + rx * k) / 10, y = (p.y + ry * k) / 10;
                 double lon, lat;
                 map::unproject(x, y, lon, lat);
-                River& r = rivers[size_t(which(ways[v]))];
-                if (lon < r.w || lon > r.e || lat < r.s || lat > r.n) return;
+                const auto at = std::find_if(rivers.begin(), rivers.end(), [&](const River& o) { return std::find(o.names.begin(), o.names.end(), ways[v].name) != o.names.end() && lon >= o.w && lon <= o.e && lat >= o.s && lat <= o.n; });
+                if (at == rivers.end()) return;                 // a river may have several rows, each with a box of its own
+                River& r = *at;
                 for (size_t b = 0; b < r.stood.size(); ++b) if (std::hypot(r.stood[b][0] - x, r.stood[b][1] - y) < r.stood[b][2]) { r.found[b].push_back({lon, lat}); return; }
                 off[e] = 1, edges[e].len += 1e6f, r.gone.push_back({lon, lat});                     // so long that no gap is ever mended with it
             });
@@ -1117,7 +1168,6 @@ void railMend(const std::string& out) {
     };
     Grid g(200, [](const W& w) { return w.kind == osm::Rail && w.state == Kept; });
     Search s;
-    s.ready();
     std::unordered_map<uint64_t, bool> done;
     size_t loose = 0;
     double km = 0;
@@ -1161,7 +1211,7 @@ void railMend(const std::string& out) {
         Line l;
         l.kind = map::Rail, l.width = 1.4f;
         std::vector<uint32_t> path;
-        for (uint32_t v = goal; v != from && s.from[v] != ~0u;) { const uint32_t d = s.from[v]; path.push_back(d), v = edges[d].a == v ? edges[d].b : edges[d].a; }
+        for (uint32_t v = goal; v != from && s.from(v) != ~0u;) { const uint32_t d = s.from(v); path.push_back(d), v = edges[d].a == v ? edges[d].b : edges[d].a; }
         l.xy = {x, y};
         uint32_t v = from;
         for (size_t k = path.size(); k--;) {
@@ -1357,6 +1407,19 @@ void crossings(map::Chunk& c, const std::vector<Vec>& over, const std::vector<Ve
         }
         all.push_back(o);
     }
+    // A road on a bridge over water that has no line of its own there: a lake, a reservoir's reach, an arm of the sea.
+    for (auto& l : c.lines) {
+        if (l.kind != map::Road || !(l.flags & map::kBridge) || l.size() < 2) continue;
+        const double full = length(l), x = (l.xy[0] + l.xy[2 * l.size() - 2]) / 2, y = (l.xy[1] + l.xy.back()) / 2;
+        const double ex = (l.xy[2 * l.size() - 2] - l.xy[0]) / full, ey = (l.xy.back() - l.xy[1]) / full;
+        auto wet = [&](double d) { return world.cover(x - ey * d, y + ex * d) == map::Water; };
+        if (full < 60 || full > 4000 || !(wet(0) || (wet(60) && wet(-60)))) continue;           // the land cover may see the deck
+        if (std::any_of(all.begin(), all.end(), [&](auto& o) { return o.kind == map::CrossingKind::RoadBridge && std::hypot(o.x - x, o.y - y) < full / 2 + 30; })) continue;
+        map::Crossing o{};
+        o.x = x, o.y = y, o.cls = l.cls, o.width = l.width + 1, o.kind = map::CrossingKind::RoadBridge, o.length = float(full);
+        o.turn = float(std::atan2(l.xy.back() - l.xy[1], l.xy[2 * l.size() - 2] - l.xy[0]));
+        all.push_back(o);
+    }
     std::sort(all.begin(), all.end(), [](auto& a, auto& b) { return std::tie(a.x, a.y) < std::tie(b.x, b.y); });
     for (auto& o : all) {                                       // double lines and double tracks give one crossing
         bool seen = false;
@@ -1471,6 +1534,7 @@ int main(int argc, char** argv) {
     if (argc < 9) return puts("net PICKED europe.map europe.vec MOTORWAYS.txt OUT.net THREADS TOWNS.tsv BRIDGES.tsv"), 2;
     const std::string dir = argv[1];
     threads = std::max(1, atoi(argv[6]));
+    if (const size_t k = std::string(argv[5]).rfind('/'); k != std::string::npos) scratch = std::string(argv[5]).substr(0, k);
     // An older rail-gaps.lin would be taken for dated railways if it lay beside the vectors.
     std::remove((std::string(argv[5]).substr(0, std::string(argv[5]).rfind('/') + 1) + "rail-gaps.lin").c_str());
     std::string error;
@@ -1510,13 +1574,15 @@ int main(int argc, char** argv) {
             for (int k = 0; k <= n; ++k) (ways[w].flags & osm::Bridge ? railBridges : railTunnels).push_back({(a.x + (double(b.x) - a.x) * k / n) / 10, (a.y + (double(b.y) - a.y) * k / n) / 10});
         }
     for (auto* v : {&railBridges, &railTunnels}) std::sort(v->begin(), v->end(), [](auto& a, auto& b) { return a.x < b.x; });
-    for (auto* v : {&adj, &first, &vert}) *v = {};
+    for (auto* v : {&adj, &first}) *v = {};
+    vert = {};
     edges = {}, joins = {}, roundabout = {};
     const std::string net = argv[5];
     railMend(net.substr(0, net.rfind('/') + 1) + "rail-gaps.lin");
     rivers();
     edges = {}, ways = {}, refs = {}, pos = {};
-    for (auto* v : {&adj, &first, &vert, &nodeOf}) *v = {};
+    for (auto* v : {&adj, &first, &nodeOf}) *v = {};
+    vert = {};
     railBeds();
     write(argv[5]);
 }

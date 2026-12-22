@@ -1,5 +1,5 @@
-// Who fires when. The simulation says that a company fired during a minute; this spreads the single shots and bursts of
-// that minute over its sixty seconds and over the company's front. A function of the battle alone, so whoever draws
+// Who fires when. The simulation says that a company is firing; this spreads the single shots and bursts
+// over the minute and over the company's front. A function of the battle alone, so whoever draws
 // muzzle flashes can ask for the same list and be in step with what is heard.
 #pragma once
 #include "sim/sim.hpp"
@@ -9,7 +9,7 @@ namespace sound {
 enum class Arm : uint8_t { Rifle, Mg34, Mg13, Wz30, Wz28, Hotchkiss, AtRifle, Mortar, Gun20, Gun37, Gun75Short, Gun75, Gun105, Count };
 
 struct Shot {
-    float at;                                                   // seconds into the minute, 0..60
+    float at;                                                   // seconds since `before`
     float x, y;                                                 // metres on the battle's ground: the muzzle
     float tx, ty;                                               // and where it goes
     float flight;                                               // seconds until it arrives
@@ -30,6 +30,6 @@ bool small(Arm a);                                              // bullets, not 
 // is then nine times as busy. `times`: game seconds in a real one.
 float share(double times);
 
-// Adds the shots of one company in the minute from `before` to `now`, in no particular order.
+// Adds the shots of one company in the time from `before` to `now`, a beat, a minute or several, in no particular order.
 void fire(const sim::Battle& before, const sim::Battle& now, int company, std::vector<Shot>& out);
 }  // namespace sound

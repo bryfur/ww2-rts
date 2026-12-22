@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', '5'};
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', '6'};
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -77,7 +77,7 @@ template <class A> void Campaign::visit(A& a) {
         all(u.nextMission, u.nextTarget, u.nextIn, u.reason, u.was, u.sector, u.home);
         a.list(u.path, [&](int32_t& c) { a.number(c); });
         a.list(u.been, [&](Post& p) { all(p.kind, p.facing, p.slot, p.slots, p.hour, p.cell, p.next, p.gone); });
-        a.list(u.stood, [&](Place& p) { all(p.number, p.x, p.y, p.men, p.faceX, p.faceY); });
+        a.list(u.stood, [&](Place& p) { all(p.troop, p.number, p.x, p.y, p.men, p.faceX, p.faceY); });
     });
     a.runs2(changed), a.runs2(joined);
     a.words(left);

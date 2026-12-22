@@ -17,7 +17,7 @@ def shell_boxes(h, spots, mat='wood'):
 
 
 def pak36():
-    g = Model('Pak36', mats.coats(mats.GREY, mats.BROWN), crew=5)
+    g = Model('Pak36', mats.coats(mats.GREY, mats.BROWN, size=1.0, seed=3), crew=5)
     R, TR, Z = .37, .70, .69
     h = g.part('hull')
     h.tube((.02, -.62, R), (.02, .62, R), .040, 'steel', n=8)

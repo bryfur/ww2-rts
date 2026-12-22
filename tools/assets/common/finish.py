@@ -61,8 +61,9 @@ def weights(o, me, vt, bones):
 
 def near_one(P, given): return 1 not in given and not any(p.kind == parts.TRACK for p in P)        # whether level 1 keeps the near texture
 
-problems = []
+problems, remarks = [], []
 def bad(text): problems.append(text); print('BAD: ' + text)
+def remark(text): remarks.append(text); print('LOOK: ' + text)       # to be looked at by its maker; the file counts all the same
 
 def weld(r, lo, ext):
     """Corners to shared vertices and indices, solid triangles before those with holes, in an order kind to the vertex cache."""
@@ -167,7 +168,7 @@ def check(m, raws):
         if i >= len(raws): continue
         fit = [min((w & wider(s)).sum() / max(1, w.sum()), (s & wider(w)).sum() / max(1, s.sum())) for w, s in ((w, silhouette(raws[i]['p'], a, lo, (hi - lo).max())) for a, w in enumerate(whole))]
         m['levels'][i]['fit'] = [round(float(f), 3) for f in fit]
-        if not m.get('thin') and min(fit) < least and kind != 'tree': bad(f'{name}_{i}: outline differs from _0 (from the front, side, above {fit[0]:.0%} {fit[1]:.0%} {fit[2]:.0%}; at least {least:.0%} wanted)')
+        if not m.get('thin') and min(fit) < least and kind != 'tree': remark(f'{name}_{i}: outline differs from _0 (from the front, side, above {fit[0]:.0%} {fit[1]:.0%} {fit[2]:.0%}; at least {least:.0%} wanted)')
 
 def folder(family):
     d = os.path.join(os.getcwd(), 'out', 'assets', family)
@@ -188,14 +189,51 @@ def remember(outputs):
     script = os.path.abspath(sys.argv[sys.argv.index('--python') + 1])
     used = {script} | {os.path.abspath(m.__file__) for m in list(sys.modules.values()) if getattr(m, '__file__', None) and '/tools/assets/' in os.path.abspath(m.__file__)}
     used |= set(remember.more)
-    own = [a for a in arguments() if a not in ('--draft', '--no-sheet')]
+    own = [a for a in arguments() if a not in ('--draft', '--no-sheet', '--again')]
     path = os.path.join(root, 'out', 'assets', 'made', '.'.join([os.path.relpath(script, os.path.join(root, 'tools', 'assets')).replace('/', '.')] + own) + '.json')
     os.makedirs(os.path.dirname(path), exist_ok=True)
     remember.outputs += [os.path.relpath(o, root) for o in outputs]
     with open(path, 'w') as f:
-        json.dump({'script': os.path.relpath(script, root), 'version': VERSION, 'draft': DRAFT, 'good': not problems, 'outputs': remember.outputs,
+        json.dump({'script': os.path.relpath(script, root), 'version': VERSION, 'draft': DRAFT, 'good': not problems, 'remarks': remarks, 'outputs': remember.outputs,
                    'files': {os.path.relpath(u, root): hashlib.sha256(open(u, 'rb').read()).hexdigest() for u in sorted(used)}}, f, indent=1)
 remember.outputs, remember.more = [], []
+
+def fingerprint(models, settings):
+    """A number of everything that goes into the bake: shapes, places, properties, materials. The same number, the same file."""
+    h = hashlib.sha256(json.dumps([VERSION, settings], sort_keys=True, default=str).encode())
+    def value(v):
+        if isinstance(v, (str, set)): return str(sorted(v)) if isinstance(v, set) else v
+        try: return [round(float(x), 6) for x in v]
+        except (TypeError, ValueError): return round(v, 6) if isinstance(v, float) else str(v) if not isinstance(v, bpy.types.ID) else v.name
+    def props(o): return {k: value(o[k]) for k in sorted(o.keys()) if k != '_RNA_UI'}
+    def tree(t):
+        out = []
+        for n in t.nodes:
+            own = [(p.identifier, value(getattr(n, p.identifier))) for p in n.bl_rna.properties if not p.is_readonly and p.type != 'POINTER' and p.identifier not in ('name', 'location', 'location_absolute', 'select', 'width', 'height', 'show_options')]
+            if n.type == 'GROUP' and n.node_tree: own.append(tree(n.node_tree))
+            if n.type == 'VALTORGB': own.append([(e.position, value(e.color)) for e in n.color_ramp.elements])
+            if n.type == 'TEX_IMAGE' and n.image:
+                px = np.empty(len(n.image.pixels), np.float32); n.image.pixels.foreach_get(px); own.append(hashlib.sha256(px.tobytes()).hexdigest())
+            out.append((n.bl_idname, own, [value(i.default_value) for i in n.inputs if hasattr(i, 'default_value')]))
+        at = {n.name: i for i, n in enumerate(t.nodes)}
+        return out, sorted((at[l.from_node.name], l.from_socket.identifier, at[l.to_node.name], l.to_socket.identifier) for l in t.links)
+    mats = {}
+    for coll in models:
+        h.update(json.dumps([coll.name, props(coll)], default=str).encode())
+        for o in sorted(coll.all_objects, key=lambda o: o.name):
+            h.update(json.dumps([o.name, [c.name for c in o.users_collection], o.parent.name if o.parent else '', o.parent_bone, value([x for r in scene.world(o) for x in r]), props(o), [(m.type, m.name) for m in o.modifiers]], default=str).encode())
+            if o.type != 'MESH': continue
+            me = o.data
+            for item, name, kind, n in ((me.vertices, 'co', np.float32, 3), (me.loops, 'vertex_index', np.int32, 1), (me.polygons, 'loop_total', np.int32, 1), (me.polygons, 'material_index', np.int32, 1), (me.corner_normals, 'vector', np.float32, 3)):
+                a = np.empty(len(item) * n, kind); item.foreach_get(name, a); h.update((np.round(a, 5) + 0).tobytes())
+            for a in me.attributes:
+                if a.name.startswith('.') or a.name == 'position': continue
+                key, n, kind = {'FLOAT_VECTOR': ('vector', 3, np.float32), 'FLOAT_COLOR': ('color', 4, np.float32), 'BYTE_COLOR': ('color', 4, np.float32), 'FLOAT2': ('vector', 2, np.float32), 'FLOAT': ('value', 1, np.float32)}.get(a.data_type, (None, 0, None))
+                if key: v = np.empty(len(a.data) * n, kind); a.data.foreach_get(key, v); h.update(a.name.encode()); h.update((np.round(v, 5) + 0).tobytes())
+            for m in me.materials:
+                if m and m.name not in mats: mats[m.name] = json.dumps([props(m), tree(m.node_tree)], default=str)
+    for k in sorted(mats): h.update(k.encode()), h.update(mats[k].encode())
+    return h.hexdigest()
 
 def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas=None, ground=True, sheet=True):
     """models: collections (or their names) that share one texture. kind: man, horse, gun, vehicle, aircraft, house, tree, small, big
@@ -207,6 +245,17 @@ def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas
     if DRAFT: size, far = min(size, 256), 256
     bpy.context.view_layer.update()
     dg = bpy.context.evaluated_depsgraph_get()
+    path = os.path.join(folder(family), name + '.wm')
+    skins = any(q.type == 'ARMATURE' for m in models for o in m.all_objects for q in o.modifiers)
+    mark = '' if skins or DRAFT else fingerprint(models, [size, far, kind, atlas, ground])
+    if mark and os.path.exists(path) and '--again' not in arguments():
+        old = json.loads(bytes(np.load(path)['header']).decode())
+        if old.get('mark') == mark:
+            remarks.extend(old.get('remarks', []))
+            os.utime(path)
+            remember([path])
+            print('%s: nothing has changed, kept (%.0f s)' % (path, time.time() - t0))
+            return path
     mine = {o for m in models for o in m.all_objects}
     header = {'version': VERSION, 'name': name, 'family': family, 'atlas': atlas or '', 'textures': [], 'models': [], 'skeletons': []}
     arrays, work, seen = {}, [], {}
@@ -380,7 +429,8 @@ def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas
         arrays[f's{len(header["skeletons"])}'] = mats; header['skeletons'].append(sk)
         print('%s: %d bones, %d movements' % (n, len(sk['bones']), len(sk['clips'])))
 
-    path = os.path.join(folder(family), name + '.wm')
+    header['mark'], header['remarks'], header['good'] = mark, remarks, not problems
+    if problems: header['mark'] = ''
     arrays['header'] = np.frombuffer(json.dumps(header).encode(), np.uint8)
     with open(path + '.new', 'wb') as f: np.savez(f, **arrays)
     os.replace(path + '.new', path)

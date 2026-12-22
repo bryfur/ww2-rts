@@ -2,7 +2,7 @@
 # Run a Blender script without a window, in the current directory (all machines share it):
 #   tools/assets/blender tools/assets/axis/panzer4.py [ARGS...]
 # Here on bryan-cc, or on fpga when this machine has no place or too little memory free; BLENDER_HOST=fpga or bryan-cc says which. Never on bryan-ld.
-# Four threads each and two runs at once on either machine, for the whole team, in order of arrival. No run longer than 25 minutes: cut long ones up.
+# Four threads each and two runs at once on either machine (three here between midnight and seven, if it has room), for the whole team, in order of arrival. No run longer than 25 minutes: cut long ones up.
 # Cycles on the processor, on both: few samples and denoising. Eevee works on bryan-cc only and is no faster there.
 s=$1; shift
 D=/home/bryan/ww2-data/blender; B=$D/blender-5.3.1-linux-x64/blender; Q=$D/queue
@@ -10,7 +10,7 @@ line="--background --factory-startup --threads 4 --python-exit-code 1 --python $
 free() { awk '/^MemAvailable/ { print int($2 / 1024) }' /proc/meminfo; }
 mark=out/.started.$(hostname).$$
 # On fpga: 75 if there is no place, or if it is swamped. (Opening every script first makes the shared disk ask for its latest state.)
-there="for i in 1 2; do exec 9> $D/lock.\$i; if flock -n 9; then read l _ < /proc/loadavg; [ \${l%.*} -lt 24 ] || exit 75
+there="for i in 1 2; do exec 9> $D/lock.\$i; if flock -n 9; then read l _ < /proc/loadavg; [ \${l%.*} -lt 30 ] || exit 75
 cd $(printf %q "$PWD") && touch $mark && find tools/assets -name '*.py' -exec cat {} + > /dev/null; exec nice -n 10 timeout 1500 $B $line; fi; done; exit 75"
 [ "$(hostname)" = bryan-cc ] || BLENDER_HOST=fpga
 mkdir -p "$Q" out; me=$Q/$(date +%s%N).$$; echo "$PWD $s $*" > "$me"
@@ -19,7 +19,9 @@ first() { local t; for t in "$Q"/*; do if kill -0 "${t##*.}" 2> /dev/null; then 
 for ((n = 0;; ++n)); do
   if first; then
     if [ "${BLENDER_HOST:-bryan-cc}" = bryan-cc ] && [ "$(free)" -ge 2500 ]; then
-      for i in 1 2; do exec 9> $D/lock.$i; if flock -n 9; then rm -f "$me"; eval "nice -n 10 timeout 1500 $B $line"; exit; fi; done
+      places='1 2'; read l _ < /proc/loadavg            # a third one at night, while the machine has room
+      case $(date +%H) in 00|01|02|03|04|05|06) [ "$(free)" -lt 5000 ] || [ "${l%.*}" -ge 8 ] || places='1 2 3' ;; esac
+      for i in $places; do exec 9> $D/lock.$i; if flock -n 9; then rm -f "$me"; eval "nice -n 10 timeout 1500 $B $line"; exit; fi; done
       exec 9>&-
     fi
     if [ "${BLENDER_HOST:-fpga}" = fpga ]; then

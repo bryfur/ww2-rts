@@ -169,8 +169,8 @@ struct Headquarters {                                           // of a regiment
     std::vector<int> battalions;                                // everything below it
     bool automatic = true;                                      // false: somebody else gives the orders
     bool asks = false;                                          // thinks, but leaves the choice to the player: see options
-    bool plays = true;                                          // plays its plans through on the map; false: decides by rule of thumb,
-                                                                // for hundreds of battles at once. Set by the war, never by who is watching
+    bool plays = false;                                         // plays its plans through on the map, as one that asks always does; else
+                                                                // it decides by rule of thumb, no worse and at no cost. Never set by who is watching
     Mission mission = Mission::Hold;                            // Attack: take the goal. Hold: keep the enemy from it
     int32_t goalX = 0, goalY = 0;
     int start = 0, end = 0;                                     // when it may begin, when it must be done
@@ -313,6 +313,9 @@ public:
     void release(const std::vector<int>& companies);
     void replan(int battalion, std::vector<Task> plan, std::vector<Cue> cues, int delay);       // a whole new plan; what has not changed goes on
     void adopt(int headquarters, const Option& plan);           // carry out what the staff has proposed
+    // The player takes a headquarters over, or gives it back. While he has it the battalions go on with the plans they have;
+    // given back, its staff thinks afresh in the next minute, round the battalions and companies he still holds.
+    void take(int headquarters, bool player);
     // For whoever runs the war above this battle, between two minutes. A new task for a headquarters: it drops what it was
     // weighing and thinks again. The same task as before changes nothing, so it can be given every hour.
     void direct(int headquarters, Mission m, int32_t goalX, int32_t goalY, const std::vector<Line>& lines, int start, int end);

@@ -558,7 +558,7 @@ void Battle::staff(int index) {
         std::stable_sort(h.options.begin(), h.options.end(), [](const Option& a, const Option& b) { return a.score - a.price > b.score - b.price; });
         h.study = {};
         const Option& best = h.options[0];
-        if (h.mission == Mission::Attack && best.score < (h.plays ? -250 : -60)) {        // nothing looks worth it: gather and think again
+        if (h.mission == Mission::Attack && best.score < (h.plays || h.asks ? -250 : -60)) {        // nothing looks worth it: gather and think again
             h.step = Headquarters::Watching, h.look = tick + 40;
             events.push_back({tick, h.name + " sees no good way and waits", -1, -1, int(h.side), h.goalX, h.goalY});
             return;
@@ -606,7 +606,7 @@ void Battle::staff(int index) {
         holdOptions(index);
     }
     if (h.options.empty() || (h.options.size() == 1 && h.options[0].tasks.empty())) { h.look = tick + 20; return; }
-    if (!h.plays) {                                             // the rule of thumb has to do
+    if (!h.plays && !h.asks) {                                             // the rule of thumb has to do
         for (Option& o : h.options) o.score = o.quick;
         h.step = Headquarters::Weighing, h.look = tick + kThink / 2;
         return;

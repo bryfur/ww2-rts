@@ -181,6 +181,13 @@ void Battle::adopt(int index, const Option& plan) {
     h.options.clear(), h.study = {};
 }
 
+void Battle::take(int index, bool player) {
+    Headquarters& h = headquarters[size_t(index)];
+    if (h.automatic == !player) return;
+    h.automatic = !player, h.study = {}, h.options.clear(), h.look = tick, h.decided = -1;
+    if (h.step != Headquarters::Leaving) h.step = Headquarters::Watching;       // orders still on their way down are called back
+}
+
 void Battle::direct(int index, Mission m, int32_t x, int32_t y, const std::vector<Line>& lines, int start, int end) {
     Headquarters& h = headquarters[size_t(index)];
     auto same = [&] {

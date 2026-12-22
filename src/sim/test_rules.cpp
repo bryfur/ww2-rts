@@ -384,7 +384,7 @@ static void saving() {
     b.scene = "brawl";
     for (Side side : {Side::Germany, Side::Poland}) {
         Headquarters h;
-        h.name = "staff", h.side = side, h.mission = side == Side::Germany ? Mission::Attack : Mission::Hold, h.goalX = 9500, h.goalY = 6000, h.start = b.tick, h.end = b.tick + 600, h.delay = 15;
+        h.name = "staff", h.side = side, h.mission = side == Side::Germany ? Mission::Attack : Mission::Hold, h.goalX = 9500, h.goalY = 6000, h.start = b.tick, h.end = b.tick + 600, h.delay = 15, h.plays = true;
         h.lines = {{6500, 2000, 6500, 10000}};
         for (int k = 2; k < 10; ++k) if (b.battalions[size_t(k)].side == side) h.battalions.push_back(k);
         b.headquarters.push_back(h);
@@ -451,6 +451,14 @@ static void staffs() {
     check(b.headquarters[0].decided == decided && b.headquarters[0].end == b.tick + 500, "the same task given again changes nothing but the hour");
     b.direct(0, Mission::Attack, 8000, 2000, {}, b.tick, b.tick + 500);
     check(b.headquarters[0].decided == -1 && b.headquarters[0].goalY == 2000, "a new one makes it think again");
+    b.take(0, true);
+    const size_t lines = b.battalions[0].plan.size();
+    for (int k = 0; k < 90; ++k) b.step();
+    b.direct(0, Mission::Attack, 8000, 2500, {}, b.tick, b.tick + 500);
+    check(b.battalions[0].plan.size() == lines && b.headquarters[0].goalY == 2500, "taken over by the player it plans nothing, but hears what is wanted of it");
+    b.take(0, false);
+    for (int k = 0; k < 60; ++k) b.step();
+    check(b.battalions[0].plan.size() > lines, "given back it plans again");
     b.leave({0, 1});
     const int men = b.companies[0].men, x = b.companies[0].x;
     for (int k = 0; k < 60; ++k) b.step();

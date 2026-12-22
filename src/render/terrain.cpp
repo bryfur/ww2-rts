@@ -149,7 +149,7 @@ void Terrain::work() {
         }
         if (!t) t = std::make_unique<Tile>();
         const uint32_t owners = world_->ownerChanges();
-        world_->load(int(key >> 48), uint32_t(key & 0xffffff), uint32_t(key >> 24 & 0xffffff), *t);
+        world_->drawn(int(key >> 48), uint32_t(key & 0xffffff), uint32_t(key >> 24 & 0xffffff), *t);
         render::Planted planted;
         if (planting_ && !t->things.empty()) planting_->sort(*t, planted);
         std::lock_guard l(mutex_);

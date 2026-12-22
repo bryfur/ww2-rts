@@ -21,7 +21,7 @@ std::shared_ptr<Land::Tile> Land::read(map::World& world, int64_t tx, int64_t ty
     if (old) out->things = old->things, out->cover = old->cover;
     else {
         auto t = std::make_unique<map::Tile>();
-        world.load(map::kThings, uint32_t(tx), uint32_t(ty), *t);
+        world.drawn(map::kThings, uint32_t(tx), uint32_t(ty), *t);
         out->cover.resize(size_t(map::kCells) * map::kCells);
         for (int y = 0; y < map::kCells; ++y) for (int x = 0; x < map::kCells; ++x)
             out->cover[size_t(y) * map::kCells + size_t(x)] = uint8_t(map::plain(t->cover[(size_t(y + 1) * map::kCoverN + size_t(x) + 1) * 2] & 15));

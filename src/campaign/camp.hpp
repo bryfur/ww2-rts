@@ -3,9 +3,8 @@
 // out is ours. Aircraft fly by the clock: when their group has a task that day they taxi out, take off one after the other, and
 // come back, as many as the war says are left.
 #pragma once
+#include "map/world.hpp"
 #include "rear.hpp"
-
-namespace map { struct Base; }
 
 namespace deploy {
 
@@ -20,7 +19,7 @@ struct Plane {
     int turn = 0;                                               // the how manieth to take off
     std::vector<std::pair<int, int>> flights;                   // minutes: the first of the group rolls, and the first touches down again
 };
-struct Camps { std::vector<Fixed> things; std::vector<Crew> crews; std::vector<Plane> planes; };
+struct Camps { std::vector<Fixed> things; std::vector<Crew> crews; std::vector<Plane> planes; std::vector<map::Plot> plots; };        // plots: the ground under it, mown and level in the picture
 // Within reach of the place asked for. In any thread.
 Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const std::vector<Stream>& streams, const std::vector<map::Base>& bases, double reach);
 

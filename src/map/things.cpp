@@ -73,7 +73,7 @@ struct Taken {
 };
 }  // namespace
 
-void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
+void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plots* plots) const {
     const auto size = float(tileSize(level));
     const double ox = tx * tileSize(level), oy = ty * tileSize(level), X = kX0 + ox, Y = kY0 + oy;       // ox, oy: counted from the map's corner, never below 0
     std::vector<Thing> kinds[kThingKinds];
@@ -549,6 +549,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         }
     }
 
+    if (plots) for (int k = 0; k < kThingKinds; ++k) if (k != Monument && k != Fixture) std::erase_if(kinds[k], [&](const Thing& q) { return cleared(*plots, X + q.x / 65535.0 * size, Y + q.y / 65535.0 * size); });
     t.things.clear();
     size_t room = kThingMost;
     for (bool plants : {false, true}) for (int k = kThingKinds; k--;) if (kindInfo(ThingKind(k)).plant == plants && k != Fern && k != Reed && k != Thicket && k != Stook && k != Haycock && k != Hayrack) {     // buildings before trees, should there ever be too many

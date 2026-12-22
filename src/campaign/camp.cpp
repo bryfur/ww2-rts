@@ -103,12 +103,15 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
                 std::vector<std::pair<double, Point>> places;
                 for (int j = -5; j <= 5; ++j) for (int i = -5; i <= 5; ++i) {      // inside its square: the next one may have a field too
                     const Point p{q.at.x + i * 550, q.at.y + j * 550};
-                    double w = std::hypot(i, j);
+                    double w = std::hypot(i, j), low = 1e9, high = -1e9;
                     for (int k = 0; k < 80; ++k) {
                         const double a = k * 2.399963, d = 420 * std::sqrt(k / 80.0);
                         const Point s{p.x + std::cos(a) * d, p.y + std::sin(a) * d};
                         w += (chart.cover(s.x, s.y) == sim::Open ? 0 : 5) + (chart.road(s.x, s.y) || chart.barred(s.x, s.y) ? 9 : 0);
+                        const double z = chart.height(s.x, s.y);
+                        low = std::min(low, z), high = std::max(high, z);
                     }
+                    w += std::max(0.0, high - low - 8) * 3;     // a slope of one in a hundred costs nothing
                     places.push_back({w, p});
                 }
                 std::stable_sort(places.begin(), places.end(), [](auto& a, auto& b) { return a.first < b.first; });
@@ -122,10 +125,12 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
         }
         it->groups.push_back(&f);
     }
+    for (auto& b : bases) if (!b.port && off({b.x, b.y}, asked) < reach + 6000) out.plots.push_back({map::Plot::Field, b.x, b.y, 0, b.reach() * 0.74f + 55, b.reach() * 0.74f + 55});        // whether anybody is there today or not
     for (auto& f : fields) {
         int most = 0;
         for (auto* q : f.groups) most += q->planes;
         if (!f.sheds) f.half = 330 + std::clamp(most - 30, 0, 80) * 2.5;       // a meadow is as large as it has to be
+        if (!f.sheds) out.plots.push_back({map::Plot::Field, f.at.x, f.at.y, float(f.axis), float(f.half + 40), float(f.half + 40)});
         // Into the wind, as far as the strip lets them: one way or the other, by the day.
         const uint32_t day = uint32_t(c.hour / 24);
         const double wind = f.axis + (mix(f.seed, day, 3) & 1 ? kPi : 0);
@@ -293,7 +298,13 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
         const bool motors = w.job == "tanks" || w.job == "anti_tank" || (home != c.homes.end() && home->motor), horse = !motors && (w.job == "guns" || w.job == "scouts" || (home != c.homes.end() && home->horse));
         Layer q{out, chart, seed, nation, y.at, y.ahead, 0};
         auto lay = [&](Layer& at, const char* plan, auto each) {
-            if (const auto it = l.plans.find(plan); it != l.plans.end()) for (auto& p : it->second) {
+            const auto it = l.plans.find(plan);
+            if (it == l.plans.end() || it->second.empty()) return;
+            double f0 = 1e9, f1 = -1e9, l0 = 1e9, l1 = -1e9;
+            for (auto& p : it->second) f0 = std::min(f0, p.forward), f1 = std::max(f1, p.forward), l0 = std::min(l0, p.left), l1 = std::max(l1, p.left);
+            const Point m = turned({(f0 + f1) / 2, (l0 + l1) / 2}, at.ahead);
+            out.plots.push_back({map::Plot::Yard, at.at.x + m.x, at.at.y + m.y, yawOf(at.ahead), float((f1 - f0) / 2 + 8), float((l1 - l0) / 2 + 8)});
+            for (auto& p : it->second) {
                 std::string name = p.model;
                 if (name.rfind("HOUSE_", 0) == 0) name = style + (name == "HOUSE_3" && !three ? "_2" : name.substr(5));
                 at.put(name.c_str(), p.forward, p.left, p.turn, 0), each(p);

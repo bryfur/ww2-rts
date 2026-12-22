@@ -7,6 +7,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 using namespace map;
 
 int failures = 0;
@@ -237,6 +238,35 @@ int main(int argc, char** argv) {
             for (auto& c : w.countries) if (c.id == o) who = c.name;
             check(who.find(q.of) != std::string::npos, (std::string(q.n) + ": " + who).c_str(), o);
         }
+    }
+    {   // Plots: only drawn() has them, their ground is level and mown, and neighbouring tiles agree about them.
+        double x, y;
+        project(18.905, 50.975, x, y);
+        const uint32_t tx = uint32_t((x - kX0) / tileSize(13)), ty = uint32_t((y - kY0) / tileSize(13));
+        const double mx = kX0 + (tx + 1) * tileSize(13), my = kY0 + (ty + 0.5) * tileSize(13);        // on the seam of two tiles
+        w.load(13, tx, ty, *b);
+        w.setPlots(w.plan({{Plot::Yard, mx, my, 0.5f, 140, 110}, {Plot::Field, mx + 900, my + 700, 0.2f, 400, 400}}, nullptr));
+        w.load(13, tx, ty, *a);
+        check(!std::memcmp(a->height, b->height, sizeof a->height) && !std::memcmp(a->cover, b->cover, sizeof a->cover) && a->things.size() == b->things.size(), "load() knows nothing of plots", double(a->things.size()));
+        w.drawn(13, tx, ty, *a), w.drawn(13, tx + 1, ty, *b);
+        double edge = 0, lo = 1e9, hi = -1e9;
+        int turf = 0, off = 0, grown = 0;
+        const double c = tileSize(13) / kCells;
+        for (int j = 1; j < kHeightN - 1; ++j) edge = std::max(edge, std::fabs(double(a->height[j * kHeightN + kCells + 1]) - b->height[j * kHeightN + 1]) * kHeightScale);
+        auto in = [&](double u, double v, double by) { return std::fabs(u * std::cos(0.5) + v * std::sin(0.5)) < 140 - by && std::fabs(v * std::cos(0.5) - u * std::sin(0.5)) < 110 - by; };
+        for (int j = 1; j <= kCells; ++j) for (int i = 1; i <= kCells; ++i) {
+            const double u = kX0 + tx * tileSize(13) + (i - 0.5) * c - mx, v = kY0 + ty * tileSize(13) + (j - 0.5) * c - my;
+            if (!in(u, v, 12)) continue;
+            const double z = a->height[size_t(j + 1) * kHeightN + size_t(i)] * kHeightScale;
+            ++turf, off += (a->cover[(size_t(j) * kCoverN + size_t(i)) * 2] & 15) != Turf, lo = std::min(lo, z), hi = std::max(hi, z);
+        }
+        for (auto& t : a->things) grown += in(kX0 + tx * tileSize(13) + t.x / 65535.0 * tileSize(13) - mx, kY0 + ty * tileSize(13) + t.y / 65535.0 * tileSize(13) - my, 3);
+        check(turf > 500 && !off && !grown, "a yard is mown, and nothing grows there: cells", turf);
+        check(hi - lo < 0.15, "and level, metres", hi - lo);
+        check(edge < 0.11, "worst step between the two tiles it lies in, m", edge);
+        w.setPlots(nullptr);
+        w.drawn(13, tx, ty, *a), w.load(13, tx, ty, *b);
+        check(!std::memcmp(a->height, b->height, sizeof a->height) && !std::memcmp(a->cover, b->cover, sizeof a->cover), "without plots drawn() is load()", 0);
     }
     for (bool city : {false, true}) for (int level : {4, 7, w.leaf(), 11, 13, 14}) {
         double x, y;

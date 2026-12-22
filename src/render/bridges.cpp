@@ -68,10 +68,10 @@ void Bridges::prepare(double x, double y, double dist) {
     }
     const bool off = dist > 14000;
     const double reach = std::clamp(dist * 2.2, 1500.0, 14000.0);
-    if (off || (now_.reach > 0 && std::hypot(x - now_.x, y - now_.y) < now_.reach * 0.25 && reach < now_.reach * 1.3 && reach > now_.reach * 0.4 && now_.changes == world_->bridgeChanges())) return;
+    if (off || (now_.reach > 0 && std::hypot(x - now_.x, y - now_.y) < now_.reach * 0.25 && reach < now_.reach * 1.3 && reach > now_.reach * 0.4 && now_.changes == world_->bridgeChanges() + world_->ownerChanges())) return;
     busy_ = std::async(std::launch::async, [world = world_, x, y, reach] {
         Built b;
-        b.x = x, b.y = y, b.reach = reach, b.changes = world->bridgeChanges();
+        b.x = x, b.y = y, b.reach = reach, b.changes = world->bridgeChanges() + world->ownerChanges();
         auto all = world->bridges(x - reach, y - reach, x + reach, y + reach, reach > 7000 ? 25 : reach > 4000 ? 10 : 0);
         std::sort(all.begin(), all.end(), [&](auto& p, auto& q) { return std::hypot(p.x - x, p.y - y) - p.length * 20 < std::hypot(q.x - x, q.y - y) - q.length * 20; });
         for (auto& r : all) {
@@ -98,7 +98,7 @@ void Bridges::prepare(double x, double y, double dist) {
         for (auto& f : world->bases) {
             if (f.port || std::hypot(f.x - x, f.y - y) > reach) continue;
             const auto first = uint32_t(b.vertices.size());
-            makeAirfield(f, [&](float u, float v) { return world->height(f.x + u, f.y + v); }, b.vertices);
+            makeAirfield(f, [&](float u, float v) { return world->drawnHeight(f.x + u, f.y + v); }, b.vertices);
             b.items.push_back({f.x, f.y, 60, first, uint32_t(b.vertices.size()) - first});
             b.things.push_back({0, 0, 0, 128, 0, uint8_t(map::mix32(int32_t(f.x), int32_t(f.y), 98) >> 24), kBridgeKind});
         }

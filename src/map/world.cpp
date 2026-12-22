@@ -1016,12 +1016,18 @@ std::vector<double> World::rail(double x0, double y0, double x1, double y1) cons
     return out;
 }
 
-void World::load(int level, uint32_t x, uint32_t y, Tile& t) {
+void World::load(int level, uint32_t x, uint32_t y, Tile& t) { load(level, x, y, t, nullptr); }
+void World::drawn(int level, uint32_t x, uint32_t y, Tile& t) {
+    const auto all = plots();
+    load(level, x, y, t, level >= 9 && all && !all->beds.empty() ? all.get() : nullptr);         // on coarser tiles a plot is less than a few cells
+}
+void World::load(int level, uint32_t x, uint32_t y, Tile& t, const Plots* plots) {
     bare(level, x, y, t);
     if (!t.sea) {
+        if (plots) layPlots(*plots, level, x, y, t);
         pave(level, kX0 + x * tileSize(level), kY0 + y * tileSize(level), t, City);
         drawLines(level, x, y, t);
-        if (level == kThings) placeThings(level, x, y, t);
+        if (level == kThings) placeThings(level, x, y, t, plots);
         raiseWoods(level, x, y, t);
     }
     auto [a, b] = std::minmax_element(std::begin(t.height), std::end(t.height));

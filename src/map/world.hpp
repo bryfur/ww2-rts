@@ -4,6 +4,7 @@
 #include "land.hpp"
 #include "net.hpp"
 #include "source.hpp"
+#include <algorithm>
 #include <atomic>
 #include <cmath>
 #include <condition_variable>
@@ -167,6 +168,14 @@ struct Work {
     int from = -100000, to = -100000;   // building begun and finished, days
     float built = 1;                    // how much of it stands: World::setDay()
     uint8_t output = 100, damage = 0;   // per cent; set by whoever runs the economy, drawn as smoke and ruins
+    int yards() const { return std::clamp(1 + share / 170, 1, 4); }     // the greatest works are several such yards side by side, about 400 by 270 m each
+};
+// Where one of them lies: its middle from the works' point, metres east and north, how it is turned, and whether it is laid out the other way round.
+struct WorkYard {
+    float x = 0, y = 0;
+    uint8_t eighth = 0;                 // eighths of a turn, from east
+    bool mirrored = false;
+    void place(float& px, float& py) const;                             // from the yard's own axes to metres from the works' point
 };
 
 // Airfields and ports of 1939 (data/map/bases.tsv).
@@ -242,13 +251,22 @@ public:
     uint32_t ownerSide = 0;
     std::vector<Fort> forts;
     // What was built in these years stands from its day on: motorways, fortifications, great works. Without a call everything of 1 September 1939 is there.
-    // The tiles and bridges that show it are made anew when something has changed, at most once in a month of the calendar. Not while others read `works`.
+    // Not while others read `works`. For the picture alone: a battle or a campaign must not ask what stands on this day.
     void setDay(int day);
+    // Goes up when something in this tile has changed since it was loaded: who holds the land, a road opened, bunkers built. Read it before load(). For the picture alone.
+    uint32_t changes(int level, uint32_t x, uint32_t y) const {
+        const int up = std::max(0, level - kRenewed), l = level - up;
+        return renewed_[(((size_t(1) << 2 * l) - 1) / 3) + (size_t(y >> up) << l) + (x >> up)].load(std::memory_order_acquire);
+    }
     int day() const { return day_; }
     float built(const Fort& f) const { return share(f.from, f.to); }        // 0 to 1: times `strength`
     bool stands(uint8_t quarter) const { return !quarter || quarter <= quarter_; }       // of Line::opened
     std::vector<Base> bases;
     std::vector<Work> works;                    // change them only through setWork()
+    // The yards of such works, on dry land: side by side where the table puts them, or else turned, mirrored or moved to the nearest place that will do
+    // (the table is good to 2 km). Always the same for the same map. Any thread; worked out when first asked for.
+    std::vector<WorkYard> yards(const Work& w) const;
+    bool dry(double x, double y) const;         // land to build on: no water, no river, and not on a quay
     std::vector<uint8_t> land;                  // two layers, Look::bits then Look::conifer
     uint32_t landSide = 0;
 
@@ -292,6 +310,7 @@ private:
     std::vector<const Core*> coresIn(double x0, double y0, double x1, double y1) const;
     static const Core* coreAt(const std::vector<const Core*>& near, double x, double y);
     void pave(int level, double x0, double y0, Tile& t, Cover as) const;
+    void workGround(int level, double x0, double y0, Tile& t) const;        // the trodden ground of works that are begun: for the picture, so in load() and not in bare()
     std::vector<Front> fronts(double x0, double y0, double size, const std::vector<const Core*>& near) const;
     void openHarbours(const std::string& path);
     void openStreets(const std::string& path);
@@ -326,7 +345,15 @@ private:
     std::shared_ptr<const std::vector<uint8_t>> holders_;                   // owner by area, for the borders; under areaMutex_
     mutable std::mutex areaMutex_;
     std::atomic<uint32_t> ownerChanges_ = 0;
+    static constexpr int kRenewed = 10;                                     // finer tiles have the number of theirs of this level, 8 km wide
+    std::vector<std::atomic<uint32_t>> renewed_ = std::vector<std::atomic<uint32_t>>(((size_t(1) << 2 * (kRenewed + 1)) - 1) / 3);         // level by level, row by row
+    void renew(double x0, double y0, double x1, double y1);                 // the tiles that show this box, of every level; to be called when the change has been made
+    struct Dated { uint8_t opened; double x0, y0, x1, y1; };
+    mutable std::vector<Dated> dated_;                                      // the roads with an opening day that any tile can have shown: those of the squares read. Under netMutex_
+    mutable std::vector<uint64_t> datedOf_;                                 // from these squares
     void openLandmarks(const std::string& path);
+    mutable std::mutex yardMutex_;
+    mutable std::unordered_map<std::string, std::vector<WorkYard>> yards_;  // by Work::id
     std::shared_ptr<const Chunk> chunk(int level, int64_t x, int64_t y) const;     // never null
     template <class F> void chunks(double x0, double y0, double x1, double y1, F f) const;
 

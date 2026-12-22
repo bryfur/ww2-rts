@@ -231,15 +231,6 @@ def turret(M):
     M.place('seat_commander', (cx - .02, cy - .19, zb + .1), 'turret'); M.place('hatch_1', (cx - .02, cy + .19, zb + .58), 'turret'); M.place('hatch_2', (cx - .02, cy - .19, zb + .58), 'turret')
 
 
-def prism_flat(self, outline2, t):
-    """a flat plate of any outline lying on the surface"""
-    a = self.add([(x, y, 0) for x, y in outline2]); c = V((sum(p[0] for p in outline2) / len(a), sum(p[1] for p in outline2) / len(a)))
-    b = self.add([(x + (c.x - x) * .04, y + (c.y - y) * .04, t) for x, y in outline2]); n = len(a)
-    for i in range(n): self.face([a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]])
-    self.face(b)
-Mesh.prism_flat = prism_flat
-
-
 def make():
     M = Model('T26', mats.common({'paint': mats.paint(GREEN, wear=.45, dust=.5)}))
     h = hull(M); stowage(h); h.mark('stowage'); running_gear(M); turret(M)

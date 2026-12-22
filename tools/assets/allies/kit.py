@@ -207,6 +207,13 @@ class Mesh:
 
     def drawn(self): return self.core(-1)      # what is made inside is only baked into the plate below, at most 2.5 cm high
 
+    def prism_flat(self, outline, t, taper=.04):
+        """a flat plate of any outline (anticlockwise) lying on the surface"""
+        c = V((sum(p[0] for p in outline) / len(outline), sum(p[1] for p in outline) / len(outline)))
+        a = self.add([(x, y, 0) for x, y in outline]); b = self.add([(x + (c.x - x) * taper, y + (c.y - y) * taper, t) for x, y in outline]); n = len(a)
+        for i in range(n): self.face([a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]])
+        self.face(b)
+
     # Fittings, in the frame of the plate they sit on (z = 0)
     def panel(self, x0, x1, y0, y1, t=.012, chamfer=.006):
         """a plate laid on another: hatch, cover, patch"""
@@ -340,7 +347,7 @@ class Model:
         n = {k: m.triangles() for k, m in self.parts.items()}
         return sum(n.values()) + sum(n[of] for _, of, *_ in self.copies)
 
-    FAR = {1: {'hull': 900, 'turret': 400, 'gun': 80, 'barrel': 40, 'track': 30, 'wheel': 8}, 2: {'hull': 270, 'turret': 130, 'track': 14}, 3: {'hull': 46, 'turret': 26, 'track': 8}}
+    FAR = {1: {'hull': 900, 'turret': 400, 'gun': 80, 'barrel': 40, 'track': 30, 'wheel': 8}, 2: {'hull': 270, 'turret': 130, 'track': 14}, 3: {'hull': 58, 'turret': 26, 'track': 8}}
 
     def build(self):
         root = bpy.data.collections.new(self.name); root['kind'] = 'vehicle'; bpy.context.scene.collection.children.link(root)
@@ -385,7 +392,7 @@ class Model:
         """a disc as large as the wheel; the picture of the wheel is baked on it"""
         q = [p - m.origin for p in m.v]; r = max(math.hypot(p.x, p.z) for p in q); y0, y1 = min(p.y for p in q), max(p.y for p in q)
         big = r > .24; w = Mesh(m.name)
-        with w.at(m.origin): w.lathe([(r, y0), (r, y1 - .02), (r * .8, y1 - .02), (r * .7, y1 - .05), (0, y1 - .01)] if big and r < .6 and len(self.copies) < 16 else [(r, y0), (r, y1 - .02), (0, y1)], n + (4 if big else 0), 'y', caps=False)
+        with w.at(m.origin): w.lathe([(r, y0), (r, y1 - .02), (r * .74, y1 - .05), (0, y1 - .01)] if big and len(self.copies) < 16 else [(r, y0), (r, y1 - .02), (0, y1)], n + (3 if big else 0), 'y', caps=False)
         return Mesh.moved(w, m.origin)
 
     def far_band(self, name, n, side):

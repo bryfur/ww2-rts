@@ -21,10 +21,10 @@ def road_wheel(m, r, width, tyre=.04, dish=.03, hub=.3, hub_out=.02, n=16, doubl
     if not double: m.lathe([(0, y1 - w), (r - .01, y1 - w)], n, 'y', caps=False)
     for i in range(holes):
         a = TAU * (i + .5) / holes; q = ri * .62
-        with m.of('dark'), m.at((q * math.sin(a), y1 - dish + .003, q * math.cos(a)), rx=-90): m.lathe([(ri * .15, 0), (0, .0003)], 8, caps=False)
+        with m.of('dark'), m.drawn(), m.at((q * math.sin(a), y1 - dish + .006, q * math.cos(a)), rx=-90): m.lathe([(ri * .15, 0), (0, .0003)], 8, caps=False)
     for i in range(bolts):
         a = TAU * i / bolts; q = r * hub * .62
-        with m.at((q * math.sin(a), y1 + hub_out, q * math.cos(a)), rx=-90): m.lathe([(.013, -.001), (.011, .012)], 4, smooth=False)
+        with m.drawn(), m.at((q * math.sin(a), y1 + hub_out, q * math.cos(a)), rx=-90): m.lathe([(.013, -.001), (.011, .012)], 4, smooth=False)
 
 
 def spokes(m, r0, r1, y0, y1, count, w0, w1, turn=0.0, back=False):
@@ -58,6 +58,13 @@ def idler_or_sprocket(m, r, width, rim=.06, hub=.09, hub_out=.05, count=6, n=20,
         if plate: m.lathe([(r - rim, e - thick * .3), (hub, e - thick * .3)] if e > 0 else [(hub, e - thick * .7), (r - rim, e - thick * .7)], n, 'y', caps=False)
         elif k == 0: spokes(m, hub * .8, r - rim + .004, e - thick * 1.4, e - thick * .1, count, *spoke, back=True)
     m.lathe([(hub, -y * .8), (hub, y - thick * .2), (hub * .75, y + hub_out * .5), (hub * .5, y + hub_out), (0, y + hub_out)], max(8, n // 2), 'y', caps=False)
+
+
+def holes(m, at, r, count, y, turn=0.0, n=7):
+    """dark round holes in a wheel's face"""
+    for i in range(count):
+        a = TAU * i / count + turn
+        with m.of('dark'), m.drawn(), m.at((at * math.sin(a), y, at * math.cos(a)), rx=-90): m.lathe([(r, 0), (0, .0005)], n, caps=False)
 
 
 def track(m, outline, width, pitch, thick=.035, horn=0.0, horn_y=(0,), horn_w=.03, side=1, inner=.4):

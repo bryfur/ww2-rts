@@ -16,6 +16,9 @@ clocks; only `load.cpp` reads files, and the sheet on screen is in `src/nation/l
     out/test_economy                         the checks
     out/ww2, then tap E                      the sheet; WW2_ECONOMY=1940-06:1 opens it at a month and page, for pictures
 
+The files of `data/nation` are made by the scripts in `tools/nation`: change those, then run `tools/nation/make` (`--fit` to look for the shares of steel and floor again, `--check` to see whether files and scripts agree). The figures are typed in there from the works that
+`sources.tsv` names; each row says which.
+
 ## How it works
 
 - **Coal** comes from regions, by rail. It feeds the railway, power, steelworks, synthetic oil, exports and stoves.

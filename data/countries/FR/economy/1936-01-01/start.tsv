@@ -1,0 +1,265 @@
+# France on 1 January 1936. Written by tools/nation/country_FR36.py; keys as in data/nation/1936-01-01/start.tsv. source: a key of ../../sources.tsv; ours; borrowed: Germany's figure.
+key	value	unit	source	confidence	note
+stock.coal	4154	kt	STJB55	medium	At the mines
+stock.ore	900	kt	ours	low	
+stock.steel	240	kt	ours	low	
+stock.copper	35	kt	ours	low	
+stock.aluminium	5	kt	ours	low	
+stock.rubber	10	kt	ours	low	
+stock.explosive	12	kt	ours	low	
+stock.avgas	40	kt	ours	low	Of 1,570 kt of oil that importers had to hold by law (accounts_more.tsv); how it divides is ours
+stock.petrol	700	kt	ours	low	
+stock.diesel	230	kt	ours	low	
+stock.fueloil	600	kt	ours	low	
+stock.grain	12600	kt	ours	low	7,700 of wheat (accounts_more.tsv) and the oats and barley of 1935
+shells.small	60	kt	ours	low	Shells in store in 1936 nobody has found; here the stock of 1939 less what was made until then
+shells.light	105	kt	ours	low	
+shells.heavy	205	kt	ours	low	
+shells.armour	1	kt	ours	low	
+shells.flak	8	kt	ours	low	
+shells.bombs	12	kt	ours	low	
+capacity.mines	4300	kt	NBER_COAL	medium	4,172 in January 1936, at 48 hours
+capacity.oremines	480	kt	ASF45	medium	As in 1939
+capacity.steelworks	808	kt	ours	low	9,700 kt a year (accounts_more.tsv: capacity.steel): most of it stood idle for want of orders
+capacity.synthetic	0.6	kt	ours	low	
+capacity.refinery	6	kt	BGS	medium	Own wells
+capacity.buna	0.01	kt	ours	low	None
+capacity.smelters	2.9	kt	BGS	medium	29.7 kt in 1936, 45.3 in 1938
+capacity.powder	2	kt	ours	low	
+floor.ammo	7	MRM	ours	low	From what was made, as all floors here
+floor.guns	7	MRM	ours	low	
+floor.tanks	5	MRM	ours	low	
+floor.trucks	6	MRM	ours	low	
+floor.planes	12	MRM	ours	low	
+floor.ships	24	MRM	ours	low	
+floor.rail	7	MRM	ours	low	
+floor.civil	300	MRM	ours	low	
+men.farm	4222	thousand	ASF45	medium	Census of 1936
+men.base	470	thousand	ours	low	276 thousand in mines and 130 in ironworks (ASF45, ASF51), chemicals and power
+men.arms	1126	thousand	ASF45	medium	1,386 thousand in metal less the ironworks and 130 thousand women
+men.build	735	thousand	ASF45	medium	
+men.transport	900	thousand	ASF45	medium	1,036 with the women
+men.civil	4600	thousand	ours	low	What is left of 20.3 million with an occupation
+women.farm	2919	thousand	ASF45	medium	
+women.base	20	thousand	ours	low	
+women.arms	130	thousand	ASF45	medium	
+women.build	10	thousand	ours	low	
+women.transport	136	thousand	ours	low	
+women.civil	4105	thousand	ours	low	
+foreign.farm	460		borrowed	low	As in Germany
+foreign.base	160		borrowed	low	As in Germany
+foreign.arms	250		borrowed	low	As in Germany
+foreign.build	70		borrowed	low	As in Germany
+foreign.transport	40		borrowed	low	As in Germany
+foreign.civil	20		borrowed	low	As in Germany
+service.army	545	thousand	ASF34	medium	At home and overseas
+service.air	31.9	thousand	ASF34	medium	
+service.navy	67.4	thousand	ASF34	medium	
+rm_per_worker	290		borrowed	low	As in Germany
+shell_price	3300		borrowed	low	As in Germany
+powder_per_shell	260		borrowed	low	As in Germany
+copper_home	2	kt	ours	low	
+copper_civil	5.5	kt	ours	low	So that what came in is used
+rubber_civil	4.2	kt	ours	low	
+ore_per_steel	600		borrowed	low	As in Germany
+lean_ore	1000		ours	low	The furnaces of Lorraine are built for their own poor ore
+lean_loss	600		borrowed	low	As in Germany
+rolled	720		borrowed	low	As in Germany
+ore_flow	480	kt	ours	low	
+ore_days	450		borrowed	low	As in Germany
+steel_returned	700		borrowed	low	As in Germany
+steel_buffer_days	35		borrowed	low	As in Germany
+export_steel	105	kt	IBRD49	medium	1,260 kt in 1936
+synthetic_liquid	833		borrowed	low	As in Germany
+refinery_avgas	12		borrowed	low	As in Germany
+refinery_petrol	215		borrowed	low	As in Germany
+refinery_diesel	115		borrowed	low	As in Germany
+refinery_fueloil	250		borrowed	low	As in Germany
+mines_own_coal	80		ours	low	
+coal_railway	850	kt	ours	low	
+coal_power	1700	kt	ours	low	Power, gas and industry
+coal_homes	1450	kt	ours	low	
+coal_export	90	kt	ours	low	
+coal_per_steel	1700		borrowed	low	As in Germany
+coal_per_oil	4500		borrowed	low	As in Germany
+miners_per_mt	56000		ours	low	
+steelmen_per_mt	177000		borrowed	low	As in Germany
+chemists	150000		ours	low	
+chemists_more	15000		ours	low	
+wagons	505000		ours	low	accounts_more.tsv
+locomotives	19618		ASF51	medium	
+wagon_turn	5000		borrowed	low	As in Germany
+loads_per_locomotive	5250		borrowed	low	As in Germany
+loads_army	40000		ours	low	
+loads_industry	288000		borrowed	low	Germany's by size, 0.4
+loads_food	360000		borrowed	low	Germany's by size, 0.4
+coal_by_rail	560		borrowed	low	As in Germany
+front_turn	4600		borrowed	low	As in Germany
+transport_workers	1036	thousand	ASF45	medium	
+wagon_wear	1500		borrowed	low	As in Germany
+locomotive_wear	2000		borrowed	low	As in Germany
+rail_metres_per_1000	500		borrowed	low	As in Germany
+region_recovery	80		borrowed	low	As in Germany
+avgas_reserve	1400		borrowed	low	As in Germany
+diesel_reserve	800		borrowed	low	As in Germany
+bomb_repair	12		borrowed	low	As in Germany
+steel_per_builder	150		ours	low	
+upkeep_steel	55	kt	ours	low	
+cost_mines	900		borrowed	low	As in Germany
+cost_oremines	2500		borrowed	low	As in Germany
+cost_steelworks	7000		borrowed	low	As in Germany
+cost_synthetic	11000		borrowed	low	As in Germany
+cost_refinery	3000		borrowed	low	As in Germany
+cost_buna	45000		borrowed	low	As in Germany
+cost_smelters	18000		borrowed	low	As in Germany
+cost_powder	9000		borrowed	low	As in Germany
+cost_floor	3300		borrowed	low	As in Germany
+lead_mines	12		borrowed	low	As in Germany
+lead_oremines	10		borrowed	low	As in Germany
+lead_steelworks	18		borrowed	low	As in Germany
+lead_synthetic	18		borrowed	low	As in Germany
+lead_refinery	9		borrowed	low	As in Germany
+lead_buna	15		borrowed	low	As in Germany
+lead_smelters	12		borrowed	low	As in Germany
+lead_powder	10		borrowed	low	As in Germany
+lead_floor	9		borrowed	low	As in Germany
+floor_grow_most	80		borrowed	low	As in Germany
+floor_grow_least	4000		borrowed	low	As in Germany
+floor_useful_most	380		borrowed	low	As in Germany
+machine_wear	22		borrowed	low	As in Germany
+machine_need	50		borrowed	low	As in Germany
+stores_per_man	12		borrowed	low	As in Germany
+parts_share	420		borrowed	low	As in Germany
+floor_move_most	90		borrowed	low	As in Germany
+floor_move_kept	880		borrowed	low	As in Germany
+floor_move_months	4		borrowed	low	As in Germany
+retool_months	2		borrowed	low	As in Germany
+ships_under_construction	420		borrowed	low	As in Germany
+comfort_floor	760		borrowed	low	As in Germany
+civil_fuel_least	190		borrowed	low	As in Germany
+civil_fuel_loss	160		borrowed	low	As in Germany
+farm_diesel_least	270		borrowed	low	As in Germany
+farm_diesel_loss	250		borrowed	low	As in Germany
+armed_enough	800		borrowed	low	As in Germany
+supplied_enough	800		borrowed	low	As in Germany
+new_men	1000		ours	low	
+farm_exempt	560		borrowed	low	As in Germany
+farm_workers	7141	thousand	ASF45	medium	
+shells_wasted	12		borrowed	low	As in Germany
+urgent_share	500		borrowed	low	As in Germany
+grain_head	31		borrowed	low	As in Germany
+foreign_peace	0	thousand	ours	low	Counted among the workers of France
+foreign_food	650		borrowed	low	As in Germany
+forces_food	500		borrowed	low	As in Germany
+asked_over	1150		borrowed	low	As in Germany
+training_months	3		borrowed	low	As in Germany
+trades_need	120		borrowed	low	As in Germany
+trained_reserve	45000		ours	low	Men with the colours who are in no division
+recruits_in_training	60000		ours	low	
+comb_to_base	250		borrowed	low	As in Germany
+wounded_return	700		borrowed	low	As in Germany
+wounded_discharged	87		borrowed	low	As in Germany
+civil_workers	8705	thousand	ours	low	
+civil_goods_1939	190000		ours	low	
+cohort_fit	400		ours	low	
+grain_need	1330	kt	ours	low	Bread and fodder, 16 Mt a year
+harvest	15500	kt	ours	low	
+nitrogen_to_powder	90		borrowed	low	As in Germany
+petrol_home_army	6	kt	ours	low	
+diesel_home_army	1	kt	ours	low	
+petrol_air_force	2	kt	ours	low	
+avgas_training	3	kt	ours	low	
+fueloil_navy	25	kt	ours	low	
+diesel_navy	1	kt	ours	low	
+petrol_civil	228	kt	BGS	medium	2,390 kt refined and 542 brought in in 1938
+diesel_civil	66	kt	ours	low	
+fueloil_civil	120	kt	ours	low	
+avgas_per_sortie	1100		borrowed	low	As in Germany
+sorties_per_plane	500		borrowed	low	As in Germany
+squadrons_fighters	437		KIRKLAND	medium	
+squadrons_heavy_fighters	0		ours	low	
+squadrons_bombers	357		KIRKLAND	medium	
+squadrons_dive_bombers	0		ours	low	
+squadrons_transports	60		ours	low	
+idle	466	thousand	LON_SY40	medium	Who asked the labour offices for work; 864 thousand said at the census that they had none
+reserve	900	thousand	ours	low	Soldiers of the war of 1914 under 48
+reserve_served	3400	thousand	ours	low	accounts_more.tsv: men trained since the war
+officers	29000		ours	low	So that an army of 545,000 has what the German staff reckoned that it needs
+reserve_officers	110000		ours	low	
+cadets	1500		ours	low	
+officers_other	60		ours	low	
+officers_lost	150		ours	low	
+officers_of_class	35		borrowed	low	As in Germany
+officers_joined	29		borrowed	low	As in Germany
+officers_peace	44		borrowed	low	As in Germany
+officers_war	22		borrowed	low	As in Germany
+winter_build	800		borrowed	low	As in Germany
+trades_hire	8.75		borrowed	low	Germany's by size, 0.25
+aircraft_worn	32		borrowed	low	As in Germany
+aircraft_retired	45		borrowed	low	As in Germany
+fit_least	450		borrowed	low	As in Germany
+peace_strength	600		OOB	medium	
+ration_at	30000		ours	low	Steel was not rationed before the war
+winter_other	4.5		borrowed	low	Germany's by size, 0.25
+hired_of	9		borrowed	low	As in Germany
+export_free	640		ours	low	What did not go to the empire (ASF51: 33 per cent did in 1936)
+export_dumped	300		ours	low	
+free_metals	700		ours	low	
+free_food	300		ours	low	Most of it comes from the empire
+free_fibres	800		ours	low	
+free_rest	850		ours	low	
+swap_dearer	1200		borrowed	low	
+swap_food	700		ours	low	
+swap_fibres	200		ours	low	
+swap_ore	300		ours	low	
+swap_oil	0		ours	low	
+swap_metals	200		ours	low	
+swap_rubber	300		ours	low	
+swap_rest	300		ours	low	
+class_serving	90	thousand	ours	low	The classes of 1935, less those who serve longer by their own will
+class_age	3		ours	low	
+exchange	10940	MRM	BMS41	medium	66,296 million francs of gold on 27 December 1935, 4,376 million dollars
+exchange_kept	2500	MRM	ours	low	What the Bank of France will not touch
+abroad_metals	35	MRM	ours	low	
+abroad_food	78	MRM	ours	low	
+abroad_fibres	72	MRM	ours	low	
+abroad_rest	62	MRM	ours	low	So that with the routes 3,880 million Reichsmark are bought in 1936 (ASF51: 25,398 million francs)
+abroad_grows	0		ours	low	
+soldier_costs	170		ours	low	So that the forces of 1936 cost some 15,000 million francs (LON_ARMS40)
+fort_costs	500		ours	low	Reichsmark of work for the forces with each tonne of steel for building: one of many builders
+credit	60	MRM	ours	low	
+price_weight	30000000		borrowed	low	As in Germany
+war.copper_home	2	kt	ours	low	Once war has come: ../start.tsv
+war.copper_civil	4.5	kt	ours	low	Once war has come: ../start.tsv
+war.rubber_civil	3	kt	ours	low	Once war has come: ../start.tsv
+war.ore_per_steel	279		borrowed	low	Germany's by size, 0.45
+war.ore_flow	480	kt	ours	low	Once war has come: ../start.tsv
+war.ore_days	9		borrowed	low	Germany's by size, 0.45
+war.export_steel	45	kt	ours	low	Once war has come: ../start.tsv
+war.coal_power	1350	kt	ours	low	Once war has come: ../start.tsv
+war.coal_homes	1000	kt	ours	low	Once war has come: ../start.tsv
+war.coal_export	60	kt	ours	low	Once war has come: ../start.tsv
+war.loads_army	170000		ours	low	Once war has come: ../start.tsv
+war.loads_industry	372000		borrowed	low	Germany's by size, 0.4
+war.loads_food	412000		borrowed	low	Germany's by size, 0.4
+war.upkeep_steel	55	kt	ours	low	Once war has come: ../start.tsv
+war.new_men	1000		ours	low	Once war has come: ../start.tsv
+war.civil_goods_1939	150000		ours	low	Once war has come: ../start.tsv
+war.petrol_home_army	18	kt	ours	low	Once war has come: ../start.tsv
+war.diesel_home_army	3	kt	ours	low	Once war has come: ../start.tsv
+war.petrol_air_force	6	kt	ours	low	Once war has come: ../start.tsv
+war.avgas_training	9	kt	ours	low	Once war has come: ../start.tsv
+war.fueloil_navy	50	kt	ours	low	Once war has come: ../start.tsv
+war.diesel_navy	2	kt	ours	low	Once war has come: ../start.tsv
+war.petrol_civil	170	kt	ours	low	Once war has come: ../start.tsv
+war.diesel_civil	50	kt	ours	low	Once war has come: ../start.tsv
+war.squadrons_fighters	640		ours	low	Once war has come: ../start.tsv
+war.squadrons_heavy_fighters	100		ours	low	Once war has come: ../start.tsv
+war.squadrons_bombers	420		ours	low	Once war has come: ../start.tsv
+war.squadrons_dive_bombers	110		ours	low	Once war has come: ../start.tsv
+war.squadrons_transports	80		ours	low	Once war has come: ../start.tsv
+norm.synthetic	0.6	kt	ours	low	The works of 1939
+norm.powder	6.5	kt	ours	low	The works of 1939
+buys_in_war	1		ours	low	The sea stays open
+fit_until	193909		ours	low	
+flight	550	MRM	ours	low	What leaves in a month, or comes back, when the franc is dearer or cheaper by the whole of its worth than it was in history that month

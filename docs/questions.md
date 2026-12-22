@@ -1,12 +1,15 @@
 # Something to decide every quarter
 
-Proposal of 22 December 2026, before anything of it is built. The texts lie in `data/countries/<ID>/questions.tsv` (quarter, topic, text, choices with what each costs; read by a second person). This page says which of them the game can make true.
+Agreed on 22 December 2026. **Built for France, 1936 to 1940; the others not begun.** The texts lie in `data/countries/<ID>/questions.tsv` (quarter, topic, text, choices with what each costs; read by a second person). This page says which of them the game can make true.
 
 **The rule.** A question is asked only if **each** of its answers changes something the war is reckoned with, and the paper names that change. What has no effect is not asked.
 
 ## 1. How
 
-`data/countries/<ID>/effects.tsv` (prewar): one row for each answer: `quarter topic choice needs effects`. The text stays where it is; the star (what history chose) stays out of sight: it holds if he is silent, and for a state nobody leads.
+`data/countries/<ID>/effects.tsv` (prewar): one row for each answer: `quarter topic choice needs effects note`. The text stays where it is.
+
+**What history chose does nothing here.** The world as it is reckoned without a player is already the one in which it was chosen, and the aims were fitted to that. So silence, and a state nobody leads, are the same world; every other answer says by how much it differs. The star stays out of sight. Where the text has no star, a last answer "Leave it as it is" stands for silence.
+An answer the program cannot make true is left out, with the reason in `note`; a question that would keep fewer than two is not asked. *This is looser than the rule above: by it a question with one such answer would go out whole. Of France's fourteen it would leave five.*
 
 | Word in `effects` | What it does | Whose |
 |---|---|---|
@@ -19,7 +22,7 @@ Proposal of 22 December 2026, before anything of it is built. The texts lie in `
 | `fact F` | a decision that other files wait for in `needs`: raising of divisions, later acts | is there |
 | `buy KIND N` | weapons from abroad against currency | nation has it on its branch for France |
 
-**When.** Each question has `needs` in the words of `acts.tsv`, and its quarter is a leaning, not a date: it comes within two quarters of it if the world still looks like its text, and otherwise never. At most one a fortnight, none while a crisis of his is open. If a quarter would pass with nothing to sign, the next one that fits is drawn forward.
+**When.** Each question has `needs` in the words of `acts.tsv`: it comes within two quarters of its own if the world still looks like its text, and otherwise never. At most one a fortnight, none while a crisis of his is open or he is asked about a war. After eighty days with nothing to sign the next one that fits is drawn forward by up to a quarter.
 **What he can begin himself:** a list "What we could do" with every act of his state whose needs hold, with its price; he may take one up any day (`States::undertake`). Never on it: a `deed`.
 **Test:** as each of the five from 1936 to the end of 1940, 8 seeds, answers by chance: no quarter without something to sign; and for each answer, that the war is another one thirty days later than with silence.
 
@@ -51,6 +54,15 @@ Proposal of 22 December 2026, before anything of it is built. The texts lie in `
 **Spain**
 - *Franco's, from April 1939:* there: size of the army, wheat, petrol, cotton, trade with London, public works, wolfram; act: neutral or not, Tangier, Hendaye, the volunteers of 1941. These need accounts of Spain first.
 - *The Republic, 1936 to March 1939:* a civil war on its own land is not in the game: the rising is a line of text. **Most of its questions cannot be made true before that.** I would not let 1936 be chosen for Spain yet.
+
+## 2b. France as it stands
+
+Asked: the strikes, the gold franc, credits for arms, the loan to Poland, the loan for defence, aircraft or workshops, which aircraft, the word to Prague, American aircraft, the forty hours, beyond the plan, Moscow, skilled hands, shells. Beside them the first paper of every crisis of others that concerns him, the steps before war, and his own acts.
+Each of the 23 answers that differ from silence is tested to make another world within thirty days: in the pace at which somebody arms, in a word given, in trust, in what Moscow is offered, or in a dial of the economy (`out/test_states`).
+
+On the map, nobody answering (`out/govern --start 1936-01-01 --country France --papers`, seeds 1 to 3, 1 January 1936 to 23 August 1939): 17, 22 and 19 papers, the longest time without one 249, 186 and 256 days. Before this it was 4 papers and 595 days. **The third quarter of 1937 is empty in all three, and so are one or two more.** The mark, no quarter without something to sign, is not reached.
+
+**Missing for France:** works on the Belgian border and concrete for the credits (campaign, map, ground); an attack in the Saar as a plan; a number of American aircraft with a date (nation); the winter of 1939 (campaign: training against digging). Out for good: one command or three, Spain, submarines, Finland, Baku.
 
 ## 3. What this gives
 

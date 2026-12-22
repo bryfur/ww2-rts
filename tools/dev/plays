@@ -1,6 +1,6 @@
 #!/bin/bash
 # Play every script of tools/dev/*-test.txt with this tree's out/ww2 on bryan-ld's graphics card, four at a time. plays [NAME...]: only these.
-# One line each, and what was missing where one fails. Stays away while somebody plays a game there. HERE=1: on this machine, one at a time.
+# A script begins the game as its line "# start: NAME=VALUE --option" says. One line each, and what was missing where one fails. Stays away while somebody plays a game there. HERE=1: on this machine, one at a time.
 # PROGRAM=out/asan/ww2 plays another build, MORE="--validate" gives it options, AT=2 so many at a time, WAIT=3600 the seconds each may take; ENVS="A=1 B=2" for it.
 cd "$(dirname "$(readlink -f "$0")")/../.."
 [ $# -gt 0 ] || set -- $(for f in tools/dev/*-test.txt; do f=${f##*/}; echo "${f%-test.txt}"; done)
@@ -11,8 +11,8 @@ busy=$([ ! -d /mnt/games/WW2 ] || tools/dev/playing)
 [ -z "$busy" ] || { echo "somebody is playing there: not now"; exit 3; }
 export T=$(mktemp -d -p $T plays.XXXX) WW2_DATA=$D; [ -f out/assets/models.pack ] && export WW2_MODELS=$PWD/out/assets/models.pack
 cp $program $T/game
-run() { f=; case $1 in desk|chancellery|paper|first|lesson|record|crisis|steel|before|twice|tonight|hand|late|wars|choose|word|france|britain|neutral) f=--front;; staff) f=--staff;; poland) f="--country Poland";; account) f=--front; export WW2_LAST_DAY=1939-09-06;; govern) f=--front; export WW2_GOVERNED=1;; companies|fights|many|bridge) f=--companies;; esac
-  mkdir $T/$1; env WW2_SAVES=$T/$1 $envs timeout $wait nice -n 19 $T/game --size 1280x720 $f $more --play tools/dev/$1-test.txt > $T/$1/log 2>&1; r=$?
+run() { f=$(sed -n "s/^# start: //p" tools/dev/$1-test.txt); e=; while case $f in [A-Z]*=*) :;; *) false;; esac; do e="$e ${f%% *}"; f=${f#* }; done      # "# start: NAME=VALUE --option": how this script begins
+  mkdir $T/$1; env WW2_SAVES=$T/$1 $envs $e timeout $wait nice -n 19 $T/game --size 1280x720 $f $more --play tools/dev/$1-test.txt > $T/$1/log 2>&1; r=$?
   [ $r = 0 ] && echo "ok    $1" || { echo "FAIL  $1 ($r)"; grep -E "MISSING|NOWHERE|UNWANTED|NEVER|error" $T/$1/log | head -6 | cut -c1-160 | sed "s/^/      /"; }; return $r; }
 export -f run; printf "%s\n" "$@" | xargs -P $one -I{} bash -c "run {}"; r=$?; echo "logs: $(hostname):$T"; rm -f $T/game; exit $r'
 if [ -n "$HERE" ]; then exec flock /tmp/ww2-gpu bash -c "$in" - "$PWD" 1 "${PROGRAM:-out/ww2}" "${WAIT:-900}" "$MORE" "$ENVS" "$@"

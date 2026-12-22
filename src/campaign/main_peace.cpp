@@ -1,9 +1,10 @@
 // A start before the war on the real map, run without a window: what the files say that the program cannot use, how the army and the economy go on
 // month by month, who goes to war, how long a day takes, and whether a saved peace goes on the same. Germany's staff decides; nobody plays.
-//   peace [--start 1936-01-01] [--until 1936-07-01] [--seed S] [--notes N] [--events] [--units] [--papers] [--answer N] [--told] [--armies] [--why] [--country NAME] [--books]
+//   peace [--start 1936-01-01] [--until 1936-07-01] [--seed S] [--notes N] [--events] [--units] [--papers] [--answer N] [--told] [--armies] [--why] [--country NAME] [--books] [--west DATE]
 // --papers shows what the own government lays on the player's desk; --answer gives the same answer to all of it (1 the first), otherwise nobody
 // answers; --told: he is told and not asked. --armies: every quarter who has how many
 // divisions, and what he could have thirty days after an order;
+// --west DATE: that morning Germany goes to war with Belgium, the Netherlands and Luxembourg; nobody else begins the campaign of 1940 here.
 // --why: how much the own government wants what. --country: who plays; --books: what the economy made, month by month.
 #include "campaign.hpp"
 #include "chancellery.hpp"
@@ -19,7 +20,7 @@ using namespace campaign;
 
 int main(int argc, char** argv) {
     std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".", start = "1936-01-01", country;
-    int until = calendar::dayOf(1936, 7, 1), notes = 12;
+    int until = calendar::dayOf(1936, 7, 1), notes = 12, west = -1;
     uint64_t seed = 1;
     bool events = false, list = false, papers = false, armies = false, why = false, books = false;
     int reply = 0;
@@ -37,9 +38,10 @@ int main(int argc, char** argv) {
         else if (a == "--why") why = true;
         else if (a == "--country") country = value();
         else if (a == "--books") books = true;
+        else if (a == "--west") { if (!calendar::read(value().c_str(), west)) return fprintf(stderr, "bad date\n"), 2; }
         else if (a == "--answer") reply = std::atoi(value().c_str());
         else if (a == "--told") Campaign::playerDecides = false;
-        else return fprintf(stderr, "peace [--start ID] [--until DATE] [--seed S] [--notes N] [--events] [--units] [--papers] [--answer N] [--told] [--armies] [--why] [--country NAME] [--books]\n"), 2;
+        else return fprintf(stderr, "peace [--start ID] [--until DATE] [--seed S] [--notes N] [--events] [--units] [--papers] [--answer N] [--told] [--armies] [--why] [--country NAME] [--books] [--west DATE]\n"), 2;
     }
     map::World world;
     std::string error;
@@ -93,6 +95,11 @@ int main(int argc, char** argv) {
     if (list) roll();
     std::set<std::string> seen;
     double longest = 0;
+    auto march = [&](Campaign& x) {
+        if (x.hour != west * 24) return;
+        auto id = [&](const char* name) { for (size_t i = 0; i < x.nations.size(); ++i) if (x.nations[i].name == name) return uint8_t(i); return uint8_t(0); };
+        for (const char* n : {"Belgium", "Netherlands", "Luxembourg"}) x.declare(id("Germany"), id(n));
+    };
     auto desk = [&](Campaign& x, bool aloud) {
         if (x.hour % 24 != 7 || (!papers && !reply)) return;
         const auto t = std::chrono::steady_clock::now();
@@ -115,7 +122,7 @@ int main(int argc, char** argv) {
     auto begun = std::chrono::steady_clock::now();
     int days = 0;
     while (c.hour < until * 24) {
-        c.step(), desk(c, true);
+        march(c), c.step(), desk(c, true);
         if (c.hour == mid * 24) { if (!half.ground) half = c; }
         for (; told < c.events.size(); ++told) if (const auto& e = c.events[told]; events || e.weight >= 3 || e.what == Event::War) printf("  %s %02d:00  %s: %s\n", dateOf(e.hour / 24).c_str(), e.hour % 24, c.nations[e.nation].name.c_str(), e.text.c_str());
         if (c.hour % 24 == 0) if (++days; calendar::dateOf(c.hour / 24).day == 1) one(c);
@@ -135,7 +142,7 @@ int main(int argc, char** argv) {
     // The same from the middle on, out of a file.
     Campaign again = half;
     const bool read = again.load(half.save());
-    while (read && again.hour < until * 24) again.step(), desk(again, false);
+    while (read && again.hour < until * 24) march(again), again.step(), desk(again, false);
     const bool same = read && again.hash() == c.hash();
     printf("%s\n", same ? "ok    saved in the middle it goes on the same" : read ? "FAIL  saved in the middle it goes another way" : "FAIL  a saved peace is not read");
     return !same;

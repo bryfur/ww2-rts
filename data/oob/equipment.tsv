@@ -307,3 +307,27 @@ wz78	120 mm wz. 78/09/31	Poland	field_gun		105 mm guns	120	counted as a 105 mm g
 train76	Guns of an armoured train	Soviet Union	field_gun		train guns	76		niehorster
 ger_train	Guns of an armoured train	Germany	field_gun		train guns	75		ours
 flak36	8.8 cm Flak 18 and 36	Germany	flak_heavy		88 mm anti-aircraft guns	88		enwiki
+lebel	Lebel and Berthier rifles	France	rifle		rifles	8	before the MAS-36	memory
+tr37	37 mm infantry gun 1916 TRP	France	infantry_gun		37 mm infantry guns	37		enwiki
+amr33	AMR 33	France	light_tank		AMR 33	7.5	123 built from 1934 to 1935	enwiki
+p16	AMC Schneider P 16	France	light_tank		Schneider P 16	37	half-track, 100 built from 1928 to 1931	enwiki
+laffly	White-Laffly AMD 50 and AMD 80	France	carrier		White-Laffly car	37	98 and 28 built from 1931 to 1934 on old White cars and new frames	enwiki
+lewis	Lewis gun	United Kingdom	mg		light machine guns	7.7	until the Bren came from September 1937 on	enwiki
+g18pdr	18-pounder	United Kingdom	field_gun		18-pounder guns	83.8		enwiki
+h45	4.5-inch howitzer	United Kingdom	field_gun		114 mm howitzers	114		enwiki
+aa3in	3-inch 20 cwt	United Kingdom	flak_heavy		76 mm anti-aircraft guns	76.2		enwiki
+vmed	Vickers Medium Mark I and II	United Kingdom	medium_tank		Vickers Medium	47	in service until 1938	enwiki
+mk2l	Light tanks Mk II to V	United Kingdom	light_tank		light tank Mk II	7.7	two men and one machine gun; the Mk V, of 1935, had three men and two guns	memory
+mg13	MG 13	Germany	mg		light machine guns	7.92	standard light machine gun until 1935, then slowly replaced by the MG 34	enwiki
+mg08	MG 08	Germany	mg		heavy machine guns	7.92		enwiki
+lemw	7.58 cm leichter Minenwerfer	Germany	mortar		76 mm trench mortars	75.8		enwiki
+mmw	17 cm mittlerer Minenwerfer	Germany	mortar		170 mm trench mortars	170		tacnote; memory
+lefh16	10.5 cm leFH 16	Germany	field_gun		105 mm howitzers	105	replaced by the leFH 18 from 1937 on	enwiki
+k19	45 mm gun 1932 (19-K)	Soviet Union	at_gun		45 mm anti-tank guns	45		ruwiki
+ba3	BA-3, BA-6, BA-27 and BA-I	Soviet Union	carrier		BA-10	45	the older ones with the 37 mm gun	ruwiki
+ita_fiat14	Fiat 14 and Schwarzlose	Italy	mg		heavy machine guns	6.5	the conversion to the Fiat 14/35 began in 1935	itwiki; memory
+spa_lmg36	Hotchkiss 1922 and 1925	Spain	mg		light machine guns	7		elgran
+spa_hot	Hotchkiss 1914	Spain	mg		heavy machine guns	7		enwiki; memory
+spa_50	50 mm mortar Valero 1932	Spain	mortar		50 mm mortars	50		elgran
+spa_70	70 mm infantry gun Schneider	Spain	infantry_gun		75 mm infantry guns	70	taken for the 75 mm piece of the battle	memory
+spa_bilbao	Armoured car Bilbao 1932	Spain	carrier		Bilbao car	7		memory

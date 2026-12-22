@@ -96,7 +96,7 @@ c.extra([
 ('abroad_grows', 0, '', OURS, L, ''), ('free_metals', 400, '', OURS, L, ''), ('free_food', 340, '', OURS, L, 'Chosen so that the gold goes as it went: a thousand million Reichsmark left in December 1940'), ('free_fibres', 300, '', OURS, L, ''), ('free_rest', 350, '', OURS, L, ''), ('swap_dearer', 1150, '', OURS, L, 'From the sterling area in place of America, dearer or farther'),
 *[(f'swap_{k}', v, '', OURS, L, '') for k, v in (('food', 700), ('fibres', 400), ('ore', 500), ('oil', 350), ('metals', 400), ('rubber', 900), ('rest', 300))],
 ])
-c.names('How the books of the United Kingdom are written. rate: pounds for a Reichsmark, 4.03 dollars and 40 cents.', land='the United Kingdom', people='British men and women', books='the United Kingdom', money='pounds', bank='The Bank of England', boats='Submarines', builders='Builders', rate=0.0993)
+c.names('How the books of the United Kingdom are written. rate: pounds for a Reichsmark, 4.03 dollars and 40 cents.', land='the United Kingdom', people='British men and women', books='the United Kingdom', money='pounds', bank='The Bank of England', boats='Submarines', builders='Builders', rate=0.0993, weak="Much in these books is borrowed from Germany's or estimated. What America lends from March 1941 on comes as history had it, whatever this war has become.")
 
 R = [   # mines oremines steelworks synthetic refinery buna smelters powder floor
 ('south', 'London and the south', 17, 0, 0, 0, 300, 500, 0, 250, 364), ('midlands', 'The Midlands and Lincolnshire', 222, 787, 270, 0, 100, 500, 0, 150, 217), ('yorkshire', 'Yorkshire', 193, 18, 134, 0, 100, 0, 0, 100, 85), ('northwest', 'Lancashire and Cumberland', 70, 67, 30, 0, 250, 0, 0, 200, 144),

@@ -1,3 +1,4 @@
+# start: --front
 # The record: a paper on the first of the month that is read and put away, with nothing on it to press but the places. For ww2 --front
 # --play with WW2_SAVES naming an empty folder.
 wait 1

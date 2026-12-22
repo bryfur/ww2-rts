@@ -368,6 +368,7 @@ def check(m):
                 d["guns"] += int(v)
         d["cars" if r["branch"] == "ArmouredCar" else "tanks"] = sum(int(v) for k, v in re.findall(r"([^:,]+):(\d+)", r["vehicles"]) if not k.endswith("carrier"))
         brings[n] = d
+    types.update({r["type"]: r for r in table("division_types_1936", True)})
     layout = {}
     for r in table("company_layout", True):
         w = f"layout of {r['type']}, {r['company_type']}"

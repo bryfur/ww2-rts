@@ -39,18 +39,22 @@ void Counters::shutdown(Gpu& gpu) {
     layout_ = VK_NULL_HANDLE;
 }
 
-void Counters::draw(app::View& v, app::Game& g, Field& field, const Moment& m) {
-    g.marks.clear(), nodes_.clear();
+// The counters of one stage, before they look for a place.
+void Counters::gather(app::View& v, const app::Game& g, const Stage& stage) {
     const float dist = float(v.camera.dist);
-    if (!g.now() || dist > app::Game::kHandOverFar) return;
-    const sim::Battle &a = *g.before(), &b = *g.now();
+    const Field& field = stage.field;
+    const Moment& m = stage.m;
+    const sim::Battle &a = *stage.before, &b = *stage.now;
+    const bool open = stage.key < 0;                            // only there can the player choose companies
+    std::vector<uint8_t>& merged_ = merged[stage.key];
     merged_.resize(b.battalions.size(), 0);
+    const int64_t of = int64_t(stage.key + 1) << 32;
     const float S = v.scale, high = 25.0f * S, wide = high * kWide, outer = 1 - ramp(float(app::Game::kHandOverNear), float(app::Game::kHandOverFar), dist);     // then divisions take over
 
     // Where every company the player knows of is on the screen.
     struct Seen { bool shown = false, vague = false; float x = 0, y = 0, hx = 0; bool moving = false; };
     std::vector<Seen> seen(b.companies.size());
-    auto chosen = [&](int i) { return std::find(g.selected.begin(), g.selected.end(), i) != g.selected.end(); };
+    auto chosen = [&](int i) { return open && std::find(g.selected.begin(), g.selected.end(), i) != g.selected.end(); };
     const bool all = seeAll();
     for (size_t i = 0; i < seen.size(); ++i) {
         const sim::Company &p = a.companies[i], &c = b.companies[i];
@@ -58,7 +62,7 @@ void Counters::draw(app::View& v, app::Game& g, Field& field, const Moment& m) {
         const float knows = float(p.seen) + float(c.seen - p.seen) * m.f;
         if (c.side != g.player && !all && knows < 300) continue;
         const Stance &s = field.tracks[i].s[1], &t = field.tracks[i].s[2];
-        const double x = g.drawn[i].x, y = g.drawn[i].y;
+        const double x = stage.drawn[i].x, y = stage.drawn[i].y;
         const float z = v.terrain.groundAt(x, y);
         Seen& o = seen[i];
         o.shown = v.project(x, y, z, o.x, o.y), o.vague = c.side != g.player && !all && knows < 600, o.moving = t.moving && m.f < 1;
@@ -101,9 +105,9 @@ void Counters::draw(app::View& v, app::Game& g, Field& field, const Moment& m) {
         else merged_[n] = dist > 16000;
         auto alone = [&](int i) {
             const Seen& s = seen[size_t(i)];
-            const bool sel = chosen(i), hov = g.hovered == i;
+            const bool sel = chosen(i), hov = open && g.hovered == i;
             float alpha = sel || hov ? 1 : std::max(1 - m.people, s.vague ? ramp(450, 700, dist) : ramp(1200, 1900, dist));
-            Node o{i, s.x, s.y, 0, 0, alpha * outer, 0, 0, {}, {i}};
+            Node o{of | i, s.x, s.y, 0, 0, alpha * outer, 0, 0, {}, {i}, &stage, i};
             const float size = high * (0.70f + 0.30f * ramp(1300, 5000, dist)) * (sel || hov ? 1.12f : 1.0f);
             const sim::Company& c = b.companies[size_t(i)];
             o.chit = {0, 0, s.x, s.y, size, 1, colour(i), signOf(sim::types[c.type].branch) | 1 << 8 | (s.vague ? 0 : stateOf(i)) << 12 | uint32_t(sel) << 16 | uint32_t(hov) << 17 | uint32_t(s.vague) << 18 | uint32_t(s.moving) << 19, strengthNow(i), s.hx, s.vague ? 0 : alarmOf(i), 0};
@@ -120,7 +124,7 @@ void Counters::draw(app::View& v, app::Game& g, Field& field, const Moment& m) {
         }
         for (size_t k = 0; k < parts.size(); ++k)
             if (parts[k].size() == 1 && here.size() > 1) alone(parts[k][0]);
-            else groups.push_back({kBattalions + int(n + (k << 18)), 0, 0, 0, 0, outer, 0, 0, {}, parts[k]});
+            else groups.push_back({of | (kBattalions + int64_t(n + (k << 18))), 0, 0, 0, 0, outer, 0, 0, {}, parts[k], &stage, speaker(parts[k], [&](int q) { return seen[size_t(q)].vague; })});
     }
     // Battalions that would hide one another share a counter.
     std::vector<Node> clusters;
@@ -131,7 +135,7 @@ void Counters::draw(app::View& v, app::Game& g, Field& field, const Moment& m) {
         if (dist > 20000) for (Node& c : clusters)
             if (b.companies[size_t(c.companies[0])].side == side && std::fabs(c.fx - o.fx) < wide * 0.75f && std::fabs(c.fy - o.fy) < high * 0.85f) { into = &c; break; }
         if (!into) { o.chit.pad = 1, clusters.push_back(o); continue; }
-        into->chit.pad += 1, into->key = kClusters + (into->key & (kBattalions - 1));
+        into->chit.pad += 1, into->key = of | (kClusters + (into->key & (kBattalions - 1)));
         const float k = 1 / into->chit.pad;                     // the pin stands in the middle of them
         into->fx += (o.fx - into->fx) * k, into->fy += (o.fy - into->fy) * k;
         into->companies.insert(into->companies.end(), o.companies.begin(), o.companies.end());
@@ -143,7 +147,7 @@ void Counters::draw(app::View& v, app::Game& g, Field& field, const Moment& m) {
         for (int i : o.companies) {
             const sim::Company& c = b.companies[size_t(i)];
             const Seen& s = seen[size_t(i)];
-            sel |= chosen(i), hov |= g.hovered == i, vague += s.vague;
+            sel |= chosen(i), hov |= open && g.hovered == i, vague += s.vague;
             if (s.moving) ++moving, hx += std::cos(s.hx), hy += std::sin(s.hx);
             if (s.vague) continue;
             const uint32_t sign = signOf(sim::types[c.type].branch);
@@ -160,6 +164,13 @@ void Counters::draw(app::View& v, app::Game& g, Field& field, const Moment& m) {
                   sign | rank << 8 | state << 12 | uint32_t(sel) << 16 | uint32_t(hov) << 17 | uint32_t(unknown) << 18 | uint32_t(moving * 2 > int(o.companies.size())) << 19, full > 0 ? men / full : 0, std::atan2(hy, hx), alarm, 0};
         nodes_.push_back(std::move(o));
     }
+}
+
+void Counters::draw(app::View& v, app::Game& g, const std::vector<std::unique_ptr<Stage>>& stages) {
+    g.marks.clear(), others.clear(), nodes_.clear();
+    if (v.camera.dist > app::Game::kHandOverFar) return;
+    for (auto& s : stages) gather(v, g, *s);
+    const float S = v.scale;
 
     // Find each a place: close above its pin, but not on another. Places are kept from frame to frame, so they glide.
     const uint64_t frame = v.gpu.frame + 1;
@@ -198,7 +209,11 @@ void Counters::draw(app::View& v, app::Game& g, Field& field, const Moment& m) {
         Chit c = n.chit;
         c.x = n.fx + k.ox, c.y = n.fy - n.h * 1.05f + k.oy, c.alpha = k.alpha;
         chits.push_back(c);
-        if (k.alpha > 0.4f) for (int i : n.companies) g.marks.push_back({i, c.x - n.w / 2, c.y - n.h / 2, c.x + n.w / 2, c.y + n.h / 2});
+        if (k.alpha > 0.4f) for (int i : n.companies) {
+            const app::Game::Mark mark{i, c.x - n.w / 2, c.y - n.h / 2, c.x + n.w / 2, c.y + n.h / 2};
+            if (n.stage->key < 0) g.marks.push_back(mark);
+            else others.push_back({n.stage->key, mark});
+        }
     }
     if (memory_.size() > 4000) std::erase_if(memory_, [&](const auto& e) { return e.second.used + 200 < frame; });
     if (chits.empty()) return;
@@ -224,10 +239,12 @@ void Counters::draw(app::View& v, app::Game& g, Field& field, const Moment& m) {
         const Node& n = nodes_[i];
         const Chit& o = chits[i];
         if (!(o.look & (g.selected.size() == 1 ? 0x30000u : 0x20000u)) || o.alpha < 0.3f) continue;
-        const sim::Company& co = b.companies[size_t(speaker(n.companies, [&](int k) { return seen[size_t(k)].vague; }))];
-        std::string name = o.look & 0x40000u ? "unknown" : n.key < kBattalions ? co.name : co.battalion >= 0 ? b.battalions[size_t(co.battalion)].name : "";
-        if (n.key >= kClusters) name += " and others";
-        if (n.key < kBattalions && !(o.look & 0x40000u)) name += "   " + (co.vehiclesRunning() ? std::to_string(co.vehiclesRunning()) + " vehicles" : std::to_string(co.men) + " men");
+        const sim::Battle& b = *n.stage->now;
+        const sim::Company& co = b.companies[size_t(n.speaks)];
+        const auto key = int(n.key & 0xffffffff);
+        std::string name = o.look & 0x40000u ? "unknown" : key < kBattalions ? co.name : co.battalion >= 0 ? b.battalions[size_t(co.battalion)].name : "";
+        if (key >= kClusters) name += " and others";
+        if (key < kBattalions && !(o.look & 0x40000u)) name += "   " + (co.vehiclesRunning() ? std::to_string(co.vehiclesRunning()) + " vehicles" : std::to_string(co.men) + " men");
         Text::Style t{13 * S, 0xf0f0f4f6u, 0, 0};
         const float w = v.text.width(name, t), x = o.x - w / 2, y = o.y + o.size * 0.5f + 17 * S;
         v.text.box(x - 7 * S, y - 13.5f * S, x + w + 7 * S, y + 5 * S, 0xc8201c18u), v.text.add(x, y, name, t);

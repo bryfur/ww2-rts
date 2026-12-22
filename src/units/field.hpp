@@ -81,6 +81,7 @@ struct Track {
     std::vector<float> routes;
     float brisk = 1, retimed = 0;               // how much the bodies' moves are drawn out; since when in this minute
     float late = 0;                             // of somebody who sets out in the middle of a minute: when
+    uint32_t seed = 0;                          // what makes its men differ: from its name, so that it is the same company in any battle
     int cached = -1, tiles = -1;                // the minute the bodies are for, and how much of the land was known
     struct Kept { float ax = 1e9f, ay = 0, dir = 0, x = 0, y = 0; };
     std::vector<Kept> kept[3];                  // places found for each item in the last minutes, so as not to look again
@@ -133,8 +134,13 @@ struct Hole { float x, y, size, born; float z = 0; int placed = -100; };
 class Field {
 public:
     void sync(const sim::Battle& before, const sim::Battle& now, bool restart);      // make sure it fits these two
+    // The minute between these two, wherever in the battle that is. If it is not the one after the last, everybody is put in
+    // his place anew, on the move if he is, and only the dead, wrecks and craters seen so far remain.
+    void show(const sim::Battle& before, const sim::Battle& now);
+    // What each company is dressed as, if not as its type in the battle; set before the first minute. May be empty, or hold nulls.
+    std::vector<const Cast*> dress;
     void minute(const sim::Battle& before, const sim::Battle& now);
-    const std::vector<Body>& bodies(int company) { return bodies(tracks[size_t(company)], uint32_t(company)); }
+    const std::vector<Body>& bodies(int company) { return bodies(tracks[size_t(company)], tracks[size_t(company)].seed); }
     std::vector<Body>& bodies(Track& t, uint32_t seed);
     // Game seconds in one on screen, over how much larger than life things are drawn there: how much too fast the natural
     // speed of a man would look. A rush takes more of the minute then, up to nearly all of it. The way and the minute's
@@ -176,7 +182,8 @@ private:
     void captives(const sim::Battle& b, int company, const std::vector<int>& items);
     int recall(int company, const std::function<bool(const Item&)>& fits);           // a lent item is wanted back
     void release(Party& p);
-    void stand(const sim::Battle& b, const sim::Battle* before, int company, Stance& out);
+    void stand(const sim::Battle& b, const sim::Battle* before, int company, Stance& out, const sim::Battle* after = nullptr);
+    void begin(const sim::Battle& b, const sim::Battle* after, bool keep);
     void spread(const sim::Battle& b);
     bool follow(const sim::Battle& b, const sim::Company& c, Track& t, Stance& o, const Stance* p);
     void casualties(const sim::Battle& before, const sim::Battle& now, int company);

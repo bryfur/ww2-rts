@@ -408,6 +408,77 @@ int main() {
         if (jumped) fail(std::to_string(jumped) + " figures jump on the road");
     }
 
+    // Somebody looks for the first time in the middle of the battle, or again after a while: everybody is where he should be,
+    // on the move if he is, and goes on without a jump. The same company looks the same whatever battle or place in it it has.
+    {
+        sim::Battle r;
+        scenario::mokra(world, r, scene, {});
+        units::Field all;
+        all.sync(r, r, false);
+        size_t companies = 0, formed = 0, moving = 0, right = 0, jumped = 0, wrong = 0;
+        for (int minute = 0; minute < 700; ++minute) {
+            sim::Battle was = r;
+            r.step(), all.show(was, r);
+            if (minute % 45 != 44) continue;
+            units::Field late;
+            late.show(was, r);
+            for (size_t i = 0; i < r.companies.size(); ++i) {
+                const auto& c = r.companies[i];
+                if (c.gone() || was.companies[i].gone()) continue;
+                const units::Track &t = late.tracks[i], &u = all.tracks[i];
+                ++companies, formed += t.s[2].form == u.s[2].form && t.s[1].form == u.s[1].form;
+                if (u.s[2].moving) ++moving, right += t.s[2].moving && t.s[1].moving;
+                int men = 0, machines = 0;
+                for (size_t k = 0; k < t.out.size(); ++k) if (!t.out[k] || t.out[k] == units::Track::Away) men += units::man(t.cast->items[k].model), machines += t.cast->items[k].role == units::Item::Fighting;
+                const bool armour = t.cast->travel == units::Travel::Own || t.cast->travel == units::Travel::Rail;
+                wrong += armour ? machines != c.vehiclesRunning() : men != c.men;
+            }
+            const sim::Battle then = r;
+            sim::Battle next = r;
+            next.step();
+            std::vector<std::vector<units::Body>> ends;
+            for (size_t i = 0; i < r.companies.size(); ++i) ends.push_back(late.bodies(int(i)));
+            late.show(then, next);
+            for (size_t i = 0; i < r.companies.size(); ++i) if (!next.companies[i].gone() && !then.companies[i].gone()) {
+                const auto& n = late.bodies(int(i));
+                for (size_t k = 0; k < n.size(); ++k) if (!late.tracks[i].out[k]) jumped += std::hypot(ends[i][k].x1 + ends[i][k].ox1 - n[k].x0 - n[k].ox0, ends[i][k].y1 + ends[i][k].oy1 - n[k].y0 - n[k].oy0) > 0.06f;
+            }
+            // Away for twenty minutes, and back: what lay there still lies there.
+            const size_t lay = late.fallen.size();
+            for (int k = 0; k < 20; ++k) next.step();
+            const sim::Battle much = next;
+            next.step(), late.show(much, next);
+            if (late.fallen.size() < lay) fail("the dead are gone when one comes back");
+            for (size_t i = 0; i < next.companies.size(); ++i) for (int kind = 0; kind < 2; ++kind) {
+                const auto& c = next.companies[i];
+                int lie = 0, should = 0;
+                for (auto& f : late.fallen) lie += f.company == int(i) && f.kind == (kind ? units::Fallen::Broken : units::Fallen::Burnt);
+                for (int k = 0; k < sim::kKinds; ++k) should += kind ? c.broken[k] : c.wrecked[k];
+                if (!kind && lie != should) fail(c.name + ": " + std::to_string(lie) + " wrecks lie there after a gap, " + std::to_string(should) + " were lost");
+            }
+        }
+        printf("seen for the first time in the middle: %.0f %% stand as if one had always looked, %zu of %zu that move are moving\n", 100.0 * double(formed) / double(companies), right, moving);
+        if (formed * 100 < companies * 90 || right * 100 < moving * 95) fail("whoever is seen for the first time stands wrong");
+        if (wrong) fail(std::to_string(wrong) + " companies have the wrong strength when first seen");
+        if (jumped) fail(std::to_string(jumped) + " figures jump in the minute after they are first seen");
+        // Dressed as what it was: the men and guns of the outfit, and the shots of the battle's rules come from them.
+        units::Field f;
+        const units::Cast ranger = units::make(units::kitOf("Polish machine-gun company of 1939", sim::Branch::MachineGun, units::Polish, 200, "rifles:120,heavy machine guns:12,81 mm mortars:2", ""), 1);
+        sim::Battle g;
+        scenario::mokra(world, g, scene, {});
+        for (auto& c : g.companies) f.dress.push_back(sim::types[c.type].branch == sim::Branch::MachineGun ? &ranger : nullptr);
+        size_t shots = 0, from = 0;
+        for (int minute = 0; minute < 400; ++minute) {
+            const sim::Battle was = g;
+            g.step(), f.show(was, g);
+            for (size_t i = 0; i < g.companies.size(); ++i) if (f.dress[i]) {
+                f.place(g, int(i));
+                for (uint32_t q = f.volleys.back().first[i]; q < f.volleys.back().first[i + 1]; ++q) ++shots, from += f.volleys.back().shots[q].item >= 0;
+            }
+        }
+        if (!shots || from * 100 < shots * 95) fail("only " + std::to_string(from) + " of " + std::to_string(shots) + " shots of a company in other dress come from its weapons");
+    }
+
     // Nobody skates: whoever is drawn at a pace between life and twenty times that seems to move as fast as such a thing can,
     // from any height. And while the pace and the height change nobody jumps, turns back or is late.
     {

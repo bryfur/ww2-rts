@@ -34,9 +34,10 @@ Moment momentOf(const app::View& v, const app::Game& g) {
     }
     return m;
 }
-float known(const app::Game& g, int company, float f) {
-    const sim::Company &a = g.before()->companies[size_t(company)], &b = g.now()->companies[size_t(company)];
-    if (seeAll() || b.side == g.player) return 1;
+float known(const Stage& s, sim::Side player, int company) {
+    const sim::Company &a = s.before->companies[size_t(company)], &b = s.now->companies[size_t(company)];
+    const float f = s.f;
+    if (seeAll() || b.side == player) return 1;
     return std::clamp((float(a.seen) + float(b.seen - a.seen) * f - 300) / 300, 0.0f, 1.0f);
 }
 
@@ -211,21 +212,26 @@ void Figures::aircraft(app::View& v, Field& field, const Moment& m) {
     }
 }
 
-void Figures::update(app::View& v, app::Game& g, Field& field, const Moment& m) {
+void Figures::begin(app::View& v, const Moment& m) {
     for (auto& l : list_) l[0].clear(), l[1].clear();
     batches_.clear(), count = 0, ++frame_;
     pixel_ = v.terrain.frame.pixel;
     static const bool review = std::getenv("WW2_PARADE");
-    if (review) parade(v, m);
-    if (g.now() && !review && v.camera.dist < kFigureReach * 1.6) {
+    if (review_ = review; review) parade(v, m);
+}
+void Figures::add(app::View& v, const app::Game& g, Stage& stage) {
+    if (review_) return;
+    Field& field = stage.field;
+    const Moment& m = stage.m;
+    if (v.camera.dist < kFigureReach * 1.6) {
         const float exag = v.terrain.frame.exag;
         auto fade = [](float d) { return std::clamp((kFigureReach - d) / 2200, 0.0f, 1.0f); };
         for (size_t i = 0; i < field.tracks.size(); ++i)
-            if (!g.before()->companies[i].gone()) draw(v, field, m, field.tracks[i], uint32_t(i), known(g, int(i), m.f));
+            if (!stage.before->companies[i].gone()) draw(v, field, m, field.tracks[i], field.tracks[i].seed, known(stage, g.player, int(i)));
         for (Party& p : field.parties) draw(v, field, m, p.t, p.id, 1);
 
         // The dead, the wrecks and the holes in the ground.
-        const float minute = float(g.minutes());
+        const float minute = float(stage.minutes());
         for (Fallen& o : field.fallen) {
             if (o.born > minute || !field.shows(o, g.player)) continue;
             Figure f{float(m.ox + o.x - m.ex), float(m.oy + o.y - m.ey), 0, o.heading, 0, 0, 1, 0};
@@ -276,8 +282,10 @@ void Figures::update(app::View& v, app::Game& g, Field& field, const Moment& m) 
         }
     }
 
-    if (g.now() && !review) aircraft(v, field, m);
+    aircraft(v, field, m);
+}
 
+void Figures::end(app::View& v) {
     size_t n = 0;
     for (auto& l : list_) n += l[0].size() + l[1].size();
     count = int(n);

@@ -23,8 +23,22 @@ struct Moment {
     }
 };
 Moment momentOf(const app::View& v, const app::Game& g);
+
+// Troops on a piece of ground: a battle, or a division somewhere else. Each has a field of its own, and all are drawn alike.
+struct Stage {
+    virtual ~Stage() = default;
+    int key = -1;                               // -1: the open battle; else whatever the game calls it
+    std::shared_ptr<const sim::Battle> before, now;     // a minute apart
+    float f = 1;                                // how much of it has been shown
+    double ox = 0, oy = 0;                      // the ground's corner on the map
+    bool fought = true;                         // by the battle's rules
+    Field field;
+    std::vector<app::Game::Spot> drawn;         // where each company is seen, map metres
+    Moment m;                                   // this frame, for this ground
+    double minutes() const { return before->tick + double(f) * (now->tick - before->tick); }
+};
 // How much of a company the player sees: 0 none, 1 all of it.
-float known(const app::Game& g, int company, float f);
+float known(const Stage& s, sim::Side player, int company);
 
 constexpr float kSkyReach = 14000;
 
@@ -32,7 +46,9 @@ class Figures {
 public:
     void init(app::View& v);
     void shutdown(Gpu& gpu);
-    void update(app::View& v, app::Game& g, Field& field, const Moment& m);
+    void begin(app::View& v, const Moment& m);  // then add() every stage, then end()
+    void add(app::View& v, const app::Game& g, Stage& s);
+    void end(app::View& v);
     void shadow(app::View& v) { draw(v, true); }
     void draw(app::View& v, bool sun = false);
     void parade(app::View& v, const Moment& m); // all models in rows, to look at them; WW2_PARADE=1
@@ -55,5 +71,6 @@ private:
     VkDeviceAddress figures_ = 0;
     float pixel_ = 0.001f;
     int frame_ = 0;
+    bool review_ = false;
 };
 }  // namespace units

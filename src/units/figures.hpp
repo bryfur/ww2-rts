@@ -75,6 +75,7 @@ private:
     void usePack(app::View& v);                 // packed.cpp: what the file of models from Blender has
     bool packed(Model m, float dist, const Figure& f, const Pose& p);        // drawn from there; false if it is not in it
     render::Models* pack_ = nullptr;
+    double clock_ = 0;                          // seconds on screen
     void add(Model m, float dist, const Figure& f);
     void draw(app::View& v, Field& field, const Moment& m, Track& t, uint32_t seed, float share);
     void aircraft(app::View& v, Field& field, const Moment& m);
@@ -83,12 +84,11 @@ private:
     static uint32_t frameOf(uint8_t clip, float phase) { return uint32_t(clip) * kFrames + uint32_t(phase * kFrames) % kFrames; }
     Models models_;
     Buffer mesh_, bones_;
-    VkPipelineLayout layout_ = VK_NULL_HANDLE;
-    VkPipeline pipeline_ = VK_NULL_HANDLE, shadow_ = VK_NULL_HANDLE;
+    Pipeline pipeline_, shadow_;
     std::vector<Figure> list_[kModels][2];
     struct Batch { uint32_t vertex, vertices, first, count; };
     std::vector<Batch> batches_;
-    VkDeviceAddress figures_ = 0;
+    Buffer figures_;                            // of this frame
     float pixel_ = 0.001f;
     int frame_ = 0;
     bool review_ = false;

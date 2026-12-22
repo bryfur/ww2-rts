@@ -1,38 +1,41 @@
 #include "common.glsl"
-#include "models.glsl"
-layout(set = 0, binding = 6) uniform sampler2DShadow shadows;
-layout(set = 1, binding = 0) uniform sampler2DArray base;   // colour, opacity
-layout(set = 1, binding = 1) uniform sampler2DArray surface;    // roughness, metal, shadow in the corners, how far it may be recoloured
+#include "land.glsl"
+layout(set = 3, binding = 0) uniform texture2DArray base;   // colour, opacity
+layout(set = 3, binding = 1) uniform texture2DArray surface;    // roughness, metal, shadow in the corners, how far it may be recoloured
 layout(location = 0) in vec3 vPos;
 layout(location = 1) in vec3 vNormal;
 layout(location = 2) in vec3 vUv;
 layout(location = 3) in vec4 vTone;
-layout(location = 4) flat in uint vWho;
+layout(location = 4) flat in uvec4 vWhat;                   // kind | burnt << 8, tint, paint
 layout(location = 0) out vec4 outColour;
 
+const uint HOUSE = 5u, TREE = 6u;
 vec3 dyed(vec3 c, vec4 t) { return mix(c, vec3(dot(c, vec3(0.30, 0.59, 0.11))), t.a) * pow(t.rgb * (255.0 / 128.0), vec3(2.2)); }
 
 void main() {
-    Instance i = instances.i[vWho];
-    uint kind = tables.shapes.s[i.model].kind;
-    vec4 b = texture(base, vUv), s = texture(surface, vUv);
+    uint kind = vWhat.x & 0xffu;
+    vec4 b = texture(sampler2DArray(base, SLANTED), vUv), s = texture(sampler2DArray(surface, SLANTED), vUv);
     vec3 n = normalize(vNormal);
     vec3 v = -normalize(vPos);
     if (gl_FrontFacing && kind != TREE) n = -n;            // seen from behind (in our pictures y runs down): the inside of a shield or a tilt
 #ifdef CUT
     if (kind == TREE) {                                     // leaves fall in their order; what is left are twigs
-        float bare = 1.0 - leaves(frame.season + 0.25 * (float(i.tint & 0xffu) / 255.0 - 0.5));
+        float bare = 1.0 - leaves(frame.season + 0.25 * (float(vWhat.y & 0xffu) / 255.0 - 0.5));
         if (s.g > 0.004 && s.g < bare * 1.02) b = vec4(vec3(0.13, 0.105, 0.085) * (0.7 + b.g), s.a);
+        else if (s.g > 0.004) {                             // and turn before they fall
+            float k = float(vWhat.y & 0xffu) / 255.0, pale = dot(b.rgb, vec3(0.3, 0.6, 0.1));
+            b.rgb = mix(b.rgb, mix(vec3(0.62, 0.44, 0.06), vec3(0.42, 0.15, 0.03), fract(k * 5.1)) * (0.25 + 3.0 * pale), 0.85 * turned(frame.season + 0.5 * (k - 0.5) + 0.3 * (s.g - 0.5)));
+        }
         s.a = 1.0, s.g = 0.0;
     }
     if (b.a < 0.5) discard;
 #endif
     float mask = kind == HOUSE ? vTone.a : s.a;
     vec3 c = b.rgb * (kind < 2u ? mix(vec3(1.0), vTone.rgb, mask) : vTone.rgb);         // men share one picture: cloth takes its colour from the vertex
-    c = mix(c, dyed(c, unpackUnorm4x8(i.paint)), mask);
-    c = dyed(c, unpackUnorm4x8(i.tint)) * (kind >= HOUSE && kind <= TREE ? 0.80 : 0.62);        // the game's picture is brighter than the light they are painted in
+    c = mix(c, dyed(c, unpackUnorm4x8(vWhat.z)), mask);
+    c = dyed(c, unpackUnorm4x8(vWhat.y)) * (kind == TREE ? 1.25 : kind == HOUSE ? 0.85 : 0.62);        // the game's picture is brighter than the light they are painted in
     float rough = clamp(s.r, 0.08, 1.0), metal = s.g, corner = s.b;
-    float burnt = float(i.state >> 16 & 0xffu) / 255.0;
+    float burnt = float(vWhat.x >> 8 & 0xffu) / 255.0;
     if (burnt > 0.0) {                                      // soot, and rust where the fire took the paint
         float k = smoothstep(0.35, 0.75, corner * 0.6 + rough * 0.4);
         c = mix(c, mix(vec3(0.012, 0.011, 0.010), vec3(0.085, 0.045, 0.028), k * 0.7), burnt * 0.93);
@@ -46,7 +49,7 @@ void main() {
     }
 
     // The same light as shaders/things.frag, and what a surface throws back of it.
-    float reached = cloudShade(frame, vPos) * sunlight(shadows, frame.sunView, vPos, n, frame.shadeTexel, frame.shade * 0.85);
+    float reached = cloudShade(vPos) * sunlight(vPos, n, frame.shadeTexel, frame.shade * (kind == TREE ? 0.65 : 0.85));
     float nl = dot(n, frame.sun), lit = max(nl * 0.8 + 0.2, 0.0) * reached * mix(1.0, corner, 0.45);
     vec3 col = c * (1.0 - metal) * (frame.sunlit * lit + frame.skylit * (0.55 + 0.45 * n.z) * corner);
     vec3 h = normalize(v + frame.sun), f0 = mix(vec3(0.035), c, metal);
@@ -56,9 +59,9 @@ void main() {
     col += frame.sunlit * reached * l * f * min(a2 / (d * d) * g, 4.0);
     vec3 mirror = reflect(-v, n);
     vec3 above = mix(frame.skylit * 1.1, mix(frame.horizon, frame.zenith, 0.5 * max(mirror.z, 0.0)), 0.7 - 0.7 * rough) * mix(0.35, 1.0, smoothstep(-0.3, 0.3, mirror.z));
-    col += above * (f0 + (max(vec3(1.0 - rough), f0) - f0) * pow(1.0 - nv, 5.0)) * corner * 0.8;
+    if (kind != TREE) col += above * (f0 + (max(vec3(1.0 - rough), f0) - f0) * pow(1.0 - nv, 5.0)) * corner * 0.8;
 #ifdef CUT
     if (kind == TREE) col += c * vec3(0.40, 0.42, 0.12) * pow(max(dot(-v, frame.sun), 0.0), 3.0) * lit;     // sun through leaves
 #endif
-    outColour = vec4(haze(col, vPos, frame, kind >= HOUSE ? 1.0 : 0.45), 1.0);
+    outColour = vec4(haze(col, vPos, kind >= HOUSE ? 1.0 : 0.45), 1.0);
 }

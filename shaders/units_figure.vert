@@ -2,20 +2,21 @@
 #extension GL_GOOGLE_include_directive : require
 #include "common.glsl"
 // Men, horses, guns and vehicles. One set of vertices per model; each part of a body has its own bone.
-struct Figure { vec3 at; float yaw; uint up; uint pose; float scale; uint tint; float travel; };
-struct Vertex { vec3 p; vec3 n; vec3 c; uint part; vec2 axle; };
+struct Figure { V3 at; float yaw; uint up; uint pose; float scale; uint tint; float travel; };
+struct Vertex { V3 p, n, c; uint part; vec2 axle; };
 struct Bone { vec4 x, y, z; };                  // rows
-layout(buffer_reference, scalar) readonly buffer Figures { Figure f[]; };
-layout(buffer_reference, scalar) readonly buffer Mesh { Vertex v[]; };
-layout(buffer_reference, scalar) readonly buffer Bones { Bone b[]; };
-layout(push_constant, scalar) uniform Push { Frame frame; Figures figures; Mesh mesh; Bones bones; uint sun; };
+layout(set = 1, binding = 0, std430) readonly buffer Figures { Figure f[]; } figures;
+layout(set = 1, binding = 1, std430) readonly buffer Mesh { Vertex v[]; } mesh;
+layout(set = 1, binding = 2, std430) readonly buffer Bones { Bone b[]; } bones;
+CONSTANTS { uint sun; };
 layout(location = 0) out vec3 vColour;
 layout(location = 1) out vec3 vPos;
 layout(location = 2) out vec3 vNormal;
 layout(location = 3) out float vTread;           // metres along a track, links and all; below 0 elsewhere
 void main() {
     Figure f = figures.f[gl_InstanceIndex];
-    Vertex v = mesh.v[gl_VertexIndex];
+    Vertex w = mesh.v[gl_VertexIndex];
+    struct { vec3 p, n, c; uint part; vec2 axle; } v = { v3(w.p), v3(w.n), v3(w.c), w.part, w.axle };
     vTread = -1.0;
     if (v.part == 100u) {                       // a wheel: it rolls as far as the thing has gone
         vec2 a = vec2(v.p.x, v.p.z) - v.axle;
@@ -34,7 +35,7 @@ void main() {
     up.z = sqrt(max(0.05, 1.0 - dot(up.xy, up.xy)));
     vec3 left = normalize(cross(up, vec3(cos(f.yaw), sin(f.yaw), 0.0)));
     mat3 r = mat3(cross(left, up), left, up);
-    vPos = f.at + r * p * f.scale;
+    vPos = v3(f.at) + r * p * f.scale;
     vNormal = r * n;
     vec4 t = unpackUnorm4x8(f.tint);
     vColour = mix(v.c, vec3(dot(v.c, vec3(0.34))), t.a) * t.rgb * 2.0;

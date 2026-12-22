@@ -2,7 +2,7 @@
 from kit import *
 
 
-def far_wheel(p, r, w, mat, tread, deep, hub, spokes=12, wide=.06, disc=False):
+def far_wheel(p, r, w, mat, tread, deep, hub, spokes=12, wide=.06, disc=False, four=False):
     """The coarser levels of any wheel. deep: how far tyre and rim reach in."""
     c = p.origin
     M = look(c, c + V((0, 1, 0)))
@@ -14,7 +14,8 @@ def far_wheel(p, r, w, mat, tread, deep, hub, spokes=12, wide=.06, disc=False):
             d, t = V((cos(a), 0, sin(a))), V((-sin(a), 0, cos(a))) * wd / 2
             n = len(v)
             a0, a1 = c + d * (-q if two else hub * .8), c + d * q
-            v += [a0 - t, a1 - t, a1 + t, a0 + t]; f += [(n, n + 1, n + 2, n + 3), (n + 3, n + 2, n + 1, n)]
+            o = d.cross(t).normalized() * h * .8 if two else V((0, 0, 0))                                       # on the outer sides, where the paint is to be taken from
+            v += [a0 - t + o, a1 - t + o, a1 + t + o, a0 + t + o, a0 - t - o, a1 - t - o, a1 + t - o, a0 + t - o]; f += [(n, n + 1, n + 2, n + 3), (n + 7, n + 6, n + 5, n + 4)]
         return v, f
     with p.levels(1):
         p.item(lambda l: ring([(-h, q), (-h * .9, r), (h * .9, r), (h, q)], 15, True), tread, M, True)
@@ -25,13 +26,13 @@ def far_wheel(p, r, w, mat, tread, deep, hub, spokes=12, wide=.06, disc=False):
         p.item(lambda l: ring([(-h, q), (0, r), (h, q)], 9), tread, M, True)
         if disc: p.item(lambda l: ring([(-h * .4, 0), (-h * .4, q)], 6), mat, M, True); p.item(lambda l: ring([(h * .4, q), (h * .4, 0)], 6), mat, M, True)
         else: p.item(lambda l: arms(4, wide * 1.6, True), mat, None, False)
-    with p.levels(3): p.item(lambda l: plate8(h * .3, r), tread if disc else mat, M, True)
+    with p.levels(3): p.item(lambda l: plate(h, r, 6 if four else 8, 2 if four or h < .1 * r else 4), tread if disc else mat, M, False)
 
 
-def plate8(h, r):
-    """An upright eight-cornered plate, all that is left of a wheel at two kilometres."""
-    v = [(x, r * cos(tau * (k + .5) / 8), r * sin(tau * (k + .5) / 8)) for x in (-h, h) for k in range(8)]
-    return v, [tuple(range(8))[::-1], tuple(range(8, 16))]
+def plate(h, r, n, rim):
+    """An upright plate with n corners, all that is left of a wheel at two kilometres; `rim` pieces of the tread, those that face forward and up first."""
+    v = [(x, r * cos(tau * (k + .5) / n), r * sin(tau * (k + .5) / n)) for x in (-h, h) for k in range(n)]
+    return v, [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(k, (k + 1) % n, (k + 1) % n + n, k + n)[::-1] for k in ((7, 0, 1, 6) if n == 8 else (5, 0, 1))[:rim]]
 
 
 def ring(pr, n, closed=False):
@@ -82,33 +83,33 @@ def cast_wheel(p, r, w, mat='wheel', spokes=12, tyre=.055, hub=.21, cap=.13, n=2
 
 
 @near_only
-def wood_wheel(p, r, w, mat='wheel', spokes=12, hub=.085, long=.32, n=None, felloe=.075, tyre='steel', spoke=.05):
+def wood_wheel(p, r, w, mat='wheel', spokes=12, hub=.085, long=.32, n=None, felloe=.075, tyre='steel', spoke=.05, four=False):
     """Wooden artillery or cart wheel: iron tyre, felloes, spokes, nave with its iron bands."""
     c = p.origin
     M = look(c, c + V((0, 1, 0)))
     h, n = w / 2, n or spokes * 2
-    p.lathe([(-h, r - .014), (-h, r), (h, r), (h, r - .014)], n, tyre, M, closed=True)
-    p.lathe([(-h * .92, r - felloe - .012), (-h * .96, r - .012), (h * .96, r - .012), (h * .92, r - felloe - .012)], n, mat, M, closed=True)
+    p.lathe([(-h, r - .016), (-h, r), (h, r), (h, r - .016)], n, tyre, M, caps=(0, 0))
+    p.lathe([(h, r - .016), (h * .92, r - felloe - .012), (-h * .92, r - felloe - .012), (-h, r - .016)], n, mat, M, caps=(0, 0))
     for k in range(spokes):
         a = tau * (k + .5) / spokes
         d = V((cos(a), 0, sin(a)))
         p.beam(c + d * hub * .7, c + d * (r - felloe), spoke, spoke * .8, mat, spoke * .8, spoke * .62, up=(0, 1, 0))
     l = long / 2
-    p.lathe([(-l, 0), (-l, hub * .72), (-l * .45, hub), (l * .45, hub), (l, hub * .72), (l, .035), (l + .035, .03), (l + .035, 0)], 12, mat, M)
-    for x in (-l * .8, l * .8): p.lathe([(x - .02, hub * .8), (x - .02, hub * .9), (x + .02, hub * .9), (x + .02, hub * .8)], 12, tyre, M, closed=True)
-    far_wheel(p, r, w, mat, mat, felloe + .012, hub, spokes, spoke)
+    p.lathe([(-l, 0), (-l, hub * .72), (-l * .45, hub), (l * .45, hub), (l, hub * .72), (l, .035), (l + .035, 0)], 10, mat, M)
+    for x in (-l * .8, l * .8): p.lathe([(x - .02, hub * .86), (x + .02, hub * .86)], 10, tyre, M, caps=(0, 0))
+    far_wheel(p, r, w, mat, mat, felloe + .012, hub, spokes, spoke, four=four)
     return p
 
 
 @near_only
-def tyre_wheel(p, r, w, mat='wheel', rim=.55, n=24, holes=6, dish=.03, cap=.05, bolts=0):
+def tyre_wheel(p, r, w, mat='wheel', rim=.55, n=20, holes=6, dish=.03, cap=.05, bolts=0, four=False):
     """A pneumatic (or foam-filled) tyre on a pressed disc. rim: its radius as a part of the whole."""
     c = p.origin
     M = look(c, c + V((0, 1, 0)))
     h, q = w / 2, r * rim
-    p.lathe([(-h * .72, q), (-h, r - (r - q) * .55), (-h * .82, r - .018), (-h * .45, r), (h * .45, r), (h * .82, r - .018), (h, r - (r - q) * .55), (h * .72, q)], n, 'rubber', M, closed=True)
-    p.lathe([(-h * .45, 0), (-h * .45, q * .55), (-h * .1, q * .72), (-h * .7, q * .93), (-h * .78, q + .012), (h * .78, q + .012), (h * .7, q * .93), (h * .3 - dish, q * .8), (h * .45 + dish, q * .45),
-             (h * .5 + dish, q * .32), (h * .5 + cap, q * .26), (h * .5 + cap, 0)], max(12, n - 8), mat, M)
+    p.lathe([(-h * .72, q), (-h, r - (r - q) * .55), (-h * .62, r - .008), (h * .62, r - .008), (h, r - (r - q) * .55), (h * .72, q)], n, 'rubber', M, caps=(0, 0))
+    p.lathe([(-h * .4, 0), (-h * .4, q * .8), (-h * .74, q + .01)], 14, mat, M, caps=(0, 0))
+    p.lathe([(h * .74, q + .01), (h * .7, q * .92), (h * .3 - dish, q * .8), (h * .45 + dish, q * .45), (h * .5 + dish, q * .32), (h * .5 + cap, q * .26), (h * .5 + cap, 0)], 14, mat, M, caps=(0, 0))
     for k in range(holes):                                      # dark, just proud of the disc: holes would cost far more
         a = tau * k / holes
         o = V((h * .3 - dish + .5 * (.15 * h + 2 * dish) + .006, cos(a) * q * .62, sin(a) * q * .62))
@@ -117,7 +118,7 @@ def tyre_wheel(p, r, w, mat='wheel', rim=.55, n=24, holes=6, dish=.03, cap=.05, 
     for k in range(bolts):
         a = tau * (k + .5) / bolts
         p.lathe([(0, .014), (.02, .012)], 5, 'steel', M @ Matrix.Translation((h * .5 + dish, cos(a) * q * .38, sin(a) * q * .38)))
-    far_wheel(p, r, w, mat, 'rubber', r - q, q * .3, disc=True)
+    far_wheel(p, r, w, mat, 'rubber', r - q, q * .3, disc=True, four=four)
     return p
 
 
@@ -139,3 +140,58 @@ def stow(fired, road, move=(0, 0, 0)):
     """The property `stow` for a part modelled with rotation `fired` that lies with rotation `road` on the march."""
     e = (road @ fired.inverted()).to_euler('XYZ')
     return [*move, *(math.degrees(a) for a in e)]
+
+
+def split_trail(g, hinge, length, splay, leg, spade=None, foot=.10, close=None, level=0., pivot=None, swing=-172, eye=None, eye_on='l'):
+    """Two trail legs that open for firing and close for the road, in frames whose x runs forward along the leg from the hinge (so a leg lies on -x).
+    leg(p, s): draws one, s is +1 left, -1 right; spade(p, s): draws its spade about `pivot` (in the leg's frame), which swings by `swing` degrees onto the leg.
+    foot: height of the leg's end when firing; close: degrees the leg turns in past straight, by itself such that the ends meet; level: degrees the closed leg slopes up;
+    eye: the towing eye in the leg's frame."""
+    hinge = V(hinge)
+    down = math.degrees(math.asin((hinge.z - foot) / length))
+    if close is None: close = math.degrees(math.asin(max(0, hinge.y - .07) / length))
+    for s, n in ((1, 'l'), (-1, 'r')):
+        o = V((hinge.x, s * hinge.y, hinge.z))
+        fired = Matrix.Rotation(radians(-s * splay), 3, 'Z') @ Matrix.Rotation(radians(-down), 3, 'Y')
+        road = Matrix.Rotation(radians(s * close), 3, 'Z') @ Matrix.Rotation(radians(level), 3, 'Y')
+        T = Matrix.Translation(o) @ fired.to_4x4()
+        t = g.part('trail_' + n, o, 'hull', stow=stow(fired, road))
+        with t.at(T): leg(t, s)
+        if spade:
+            p = g.part('spade_' + n, T @ V(pivot), 'trail_' + n, stow=stow(Matrix.Identity(3), fired @ Matrix.Rotation(radians(swing), 3, 'Y') @ fired.inverted()))
+            with p.at(T): spade(p, s)
+        if eye and n == eye_on: g.place('hitch', T @ V(eye), T.to_3x3() @ V((-1, 0, 0)), 'trail_' + n)
+
+
+def dished(p, x, z, w, h, mat='paint', back=.18, t=.012):
+    """A spade blade: from (x, z) it goes back and down by h, bulging backwards. w: half width."""
+    v = [(x - back * a, y * w * b, z - h * c) for a, b, c in ((0, 1, 0), (.75, 1, .24), (1, 1, .62), (.8, .92, 1)) for y in (-1, 1)]
+    p.sheet(v, [(1, 0, 2, 3), (3, 2, 4, 5), (5, 4, 6, 7)], t, mat)
+
+
+def crew(g, *spots):
+    """Where men stand: (x, y) or (x, y, heading in degrees); without a heading they look at the breech."""
+    for i, q in enumerate(spots):
+        a = radians(q[2]) if len(q) > 2 else math.atan2(-q[1], -.35 - q[0])
+        g.place(f'crew_{i + 1}', (q[0], q[1], 0), (cos(a), sin(a), 0))
+
+
+def wheels(g, draw, track, r, turn=True):
+    w = g.part('wheel_l1', (0, track, r), 'hull'); draw(w); return g.copy(w, 'wheel_r1', (0, -track, r), 180)
+
+
+def boltline(p, a, b, n, axis, r, mat='paint'):
+    p.rivets([mix(a, b, (k + .5) / n) for k in range(n)], axis, r, mat)
+
+
+def one_trail(g, r, length, draw, foot=.06, rise=.58, eye=None, x=0.):
+    """A trail in one piece: draw(t) makes it as it stands when firing, its end on the ground; on the road it turns about the axle until the eye is `rise` high.
+    eye: (x, y, z) when firing."""
+    e = V(eye or (-length, 0, foot))
+    d = V((e.x - x, 0, e.z - r))
+    want = math.asin(max(-1, min(1, (rise - r) / d.length)))
+    have = math.asin(d.z / d.length)
+    t = g.part('trail', (x, 0, r), 'hull', stow=[0, 0, 0, 0, math.degrees(want - have), 0])
+    draw(t)
+    g.place('hitch', e, (-1, 0, 0), 'trail')
+    return t

@@ -1,0 +1,72 @@
+name	range	soft	noise	shots	hit500	p100	p500	p1000	indirect	minutes	min_range	smoke	air_range	air	calibre_mm	shell_kg	velocity_ms	basis	source	note
+# What the battle knows of a weapon. range, min_range, air_range in metres; soft: men put out of action by one weapon in one minute against men in the open; noise: what its fire does to nerves;
+# shots and hit500: aimed rounds a minute at a tank, and the share that hits it at 500 m; p100 p500 p1000: millimetres of plate pierced at 30 degrees; minutes: how long its ammunition lasts;
+# smoke: has smoke shells; air: effect of one gun in a minute on aircraft within air_range (no rule uses it yet). calibre_mm, shell_kg and velocity_ms are for reading.
+# basis: s = from the source named, d = derived by a rule, i = invented by us. Rules: soft of guns = 0.2 x (rounds a minute kept up / 2.5) x (shell kg / 6.2)^0.8, which gives both the 75 mm and the 105 mm of the first
+# battles; the rounds kept up are 2.5 a minute to 16 kg, 2 to 25 kg, 1.5 at 40 kg, 1.2 where the piece is slow, 4 for light mortars. Plate given upright is taken less a fifth.
+# The first fifteen rows are those the battle was fitted with, in its order: do not move them. New rows go to the end.
+rifles	500	0.0045	2	0	0	0	0	0	0	240	0	0	0	0	7.92			range s; p s; rest i; min_range, smoke and air i	ours	the numbers of src/sim/data.cpp, whose comments name the pages; soft, noise, shots, hit500 and minutes are fitted by its author
+light machine guns	800	0.045	3	0	0	0	0	0	0	150	0	0	600	0.0005	7.92			range s; p s; rest i; min_range, smoke and air i	ours	as in src/sim/data.cpp
+heavy machine guns	1800	0.095	3.4	0	0	0	0	0	0	180	0	0	1000	0.001	7.92			range s; p s; rest i; min_range, smoke and air i	ours	as in src/sim/data.cpp
+81 mm mortars	2800	0.2	2.4	0	0	0	0	0	1	70	60	1	0	0	81	3.5	174	range s; p s; rest i; min_range, smoke and air i	ours	as in src/sim/data.cpp
+37 mm Bofors	1200	0.025	1.5	3	0.2	47	38	29	0	60	0	0	0	0	37	0.71	800	range s; p s; rest i; min_range, smoke and air i	ours	as in src/sim/data.cpp
+37 mm Pak 36	1200	0.025	1.5	3	0.19	39	32	24	0	60	0	0	0	0	37	0.685	745	range s; p s; rest i; min_range, smoke and air i	ours	as in src/sim/data.cpp
+anti-tank rifles	300	0.002	1	3	0.05	26	10	0	0	50	0	0	0	0	7.92		1275	range s; p s; rest i; min_range, smoke and air i	ours	as in src/sim/data.cpp
+75 mm field guns	8000	0.2	3	3	0.08	62	54	44	1	110	700	1	0	0	75	6.2	500	range s; p s; rest i; min_range, smoke and air i	ours	as in src/sim/data.cpp
+105 mm howitzers	9500	0.4	3	2	0.1	46	42	38	1	90	700	1	0	0	105	14.8	470	range s; p s; rest i; min_range, smoke and air i	ours	as in src/sim/data.cpp
+tank machine guns	800	0.05	3.4	0	0	0	0	0	0	30	0	0	0	0	7.92			range s; p s; rest i; min_range, smoke and air i	ours	as in src/sim/data.cpp
+20 mm tank guns	900	0.06	3	8	0.2	23	14	8	0	25	0	0	0	0	20	0.148	780	range s; p s; rest i; min_range, smoke and air i	ours	as in src/sim/data.cpp
+75 mm tank guns	1600	0.3	2.4	4	0.3	41	38	35	0	30	0	1	0	0	75	6.8	385	range s; p s; rest i; min_range, smoke and air i	ours	as in src/sim/data.cpp
+37 mm car guns	900	0.03	2	5	0.23	21	15	10	0	20	0	0	0	0	37	0.5	388	range s; p s; rest i; min_range, smoke and air i	ours	as in src/sim/data.cpp
+train guns	7000	0.59	3	6	0.2	58	50	42	1	100	700	1	0	0				range s; p s; rest i; min_range, smoke and air i	ours	as in src/sim/data.cpp
+tankette machine guns	1000	0.07	3.4	0	0	0	0	0	0	20	0	0	0	0	7.92			range s; p s; rest i; min_range, smoke and air i	ours	as in src/sim/data.cpp
+50 mm mortars	600	0.068	1.8	0	0	0	0	0	1	40	50	0	0	0	50	0.9	85	soft d; range d; min_range s; rest i	enwiki	one line for the 5 cm GrW 36 (520 m), the Polish wz. 36 (800 m), the RM-38 (800 m) and the 2-inch (460 m)
+60 mm mortars	1700	0.092	2	0	0	0	0	0	1	40	100	0	0	0	60.7	1.3	158	soft d; range, min_range s; rest i	enwiki	Brandt 1935, light shell
+120 mm mortars	5700	0.427	3.2	0	0	0	0	0	1	50	500	1	0	0	120	16	272	soft d; range, min_range s; rest i	enwiki	
+25 mm anti-tank guns	1000	0.008	1.3	4	0.2	35	29	20	0	50	0	0	0	0	25	0.32	918	range, p s; rest i	gva,enwiki	no high-explosive shell
+40 mm anti-tank guns	1370	0.01	1.5	3	0.2	55	47	37	0	60	0	0	0	0	40	1.08	792	range, p s; rest i	gva,enwiki	2-pounder; no high-explosive shell; penetration at 91, 457 and 914 m
+45 mm anti-tank guns	1500	0.068	1.7	3	0.18	43	35	28	0	60	0	0	0	0	45	1.43	760	p s; soft d; rest i	gva,enwiki	53-K; high-explosive shell of 2.1 kg (memory)
+47 mm anti-tank guns	1500	0.049	1.7	3	0.21	57	50	42	0	60	0	0	0	0	47	1.7	855	p s; soft d; rest i	gva,enwiki	French SA 37
+47 mm Böhler guns	1200	0.076	1.7	3	0.18	39	35	30	0	60	0	0	0	0	47	1.44	630	p s; soft d; rest i	gva,enwiki	Austrian design, in Italy the 47/32, in the Netherlands and Romania also the anti-tank gun
+47 mm FRC guns	1300	0.055	1.7	3	0.19	47	40	33	0	60	0	0	0	0	47	1.5	720	p d (between the Böhler and the SA 37, by speed); soft d; rest i	gva	Belgian
+50 mm Pak 38	1500	0.06	1.7	3	0.21	69	59	47	0	60	0	0	0	0	50	2.06	835	p s; soft d; rest i	gva,enwiki	
+20 mm anti-tank rifles	500	0.02	1.3	5	0.08	19	11	6	0	40	0	0	0	0	20	0.138	750	p at 100 and 500 m s; rest i	gva,enwiki	Solothurn S-18; Hungary, Italy, the Netherlands, Finland's Lahti alike
+75 mm infantry guns	3500	0.195	2.8	2	0.06	20	18	16	1	80	250	0	0	0	75	6	222	soft d; range s; rest i	enwiki	leIG 18; no armour-piercing shell in 1939: penetration is a guess for the shell's burst
+150 mm infantry guns	4700	0.409	3.6	1	0.03	35	35	35	1	50	500	0	0	0	150	38	240	soft d; range s; rest i	enwiki	sIG 33; penetration is a guess for the shell's burst
+76 mm regimental guns	4200	0.2	2.9	3	0.07	28	25	23	1	90	300	0	0	0	76.2	6.2	387	soft d; range, p s; rest i	gva,enwiki	
+75 mm mountain guns	7500	0.173	2.9	2	0.06	35	32	28	1	90	700	1	0	0	75	5.75	475	soft d; range d; rest i	enwiki	Geb.G 36 9,250 m, older pieces 6 to 8 km; French 75 of 1928 9,000 m
+65 mm mountain guns	5500	0.137	2.6	2	0.06	25	22	19	1	90	300	0	0	0	65	4.3	345	soft d; range d; rest i	enwiki	Italian 65/17, infantry gun of the regiments; page gives 6,800 m
+76 mm field guns	10500	0.2	3	3	0.09	65	59	51	1	110	700	1	0	0	76.2	6.2	662	soft d; p s; range d; rest i	gva,enwiki	76 mm 1902/30, greatest range 13,290 m
+100 mm howitzers	7800	0.384	3	2	0.09	42	38	34	1	90	700	1	0	0	100	14	407	soft d; range d; p i	enwiki	Skoda vz. 14 and 14/19: 8,400 to 9,800 m
+122 mm howitzers	9000	0.437	3.3	2	0.07	45	42	38	1	90	700	1	0	0	122	21.8	364	soft d; range d; p i	enwiki	122 mm 1910/30 8,900 m (memory), M-30 11,800 m; shell weight from memory
+150 mm howitzers	11500	0.57	3.8	1	0.05	50	50	50	1	90	1000	1	0	0	150	43.5	520	soft d; range d; p i	enwiki	sFH 18, greatest range 13,250 m
+152 mm howitzers	9500	0.533	3.8	1	0.05	50	50	50	1	90	1000	1	0	0	152.4	40	432	soft d; range d; p i	enwiki	152 mm 1909/30 8,850 m, M-10 12,400 m
+155 mm howitzers	9800	0.452	3.8	1	0.04	50	50	50	1	90	1000	1	0	0	155	43	450	soft d; range d; p i	enwiki	Schneider C 1917, 11,200 m, 3 rounds a minute at most
+105 mm guns	16500	0.326	3.2	2	0.09	110	95	80	1	90	1000	1	0	0	105	15.1	835	soft d; range d; p i	enwiki	10 cm K 18, 19 km; the Polish wz. 29 15.5 km
+25-pounder guns	10500	0.323	3.1	3	0.12	60	54	48	1	100	500	1	0	0	87.6	11.3	532	soft d; range d; p from memory	enwiki	greatest range 12,253 m with supercharge; good against tanks for its shot and its turntable
+20 mm anti-aircraft guns	2000	0.15	3.6	20	0.12	20	14	8	0	30	0	0	2000	0.01	20	0.132	780	p s; rest i	gva,enwiki	
+25 mm anti-aircraft guns	2000	0.15	3.6	18	0.12	30	25	18	0	30	0	0	3000	0.012	25	0.3	900	i	ours	French Hotchkiss
+37 mm anti-aircraft guns	3000	0.18	3.8	15	0.12	32	25	18	0	30	0	0	4000	0.02	37	0.732	880	p and air_range s; rest i	gva,enwiki	61-K; upright plate 40 and 31 mm, less a fifth
+40 mm anti-aircraft guns	3000	0.2	3.8	15	0.13	45	38	30	0	30	0	0	4000	0.025	40	0.9	860	i	enwiki	
+76 mm anti-aircraft guns	8000	0.249	3.2	5	0.12	62	54	47	0	90	0	0	8500	0.015	76.2	6.5	815	soft d; p s; rest i	gva,enwiki	upright plate 78 and 68 mm, less a fifth
+88 mm anti-aircraft guns	9000	0.384	3.6	5	0.22	98	93	87	0	80	0	0	8000	0.02	88	9.2	820	soft d; range d; p from memory	enwiki	greatest range on the ground 14,860 m
+75 mm anti-aircraft guns	8000	0.249	3.2	5	0.1	55	48	41	0	90	0	0	7500	0.013	75	6.5	750	soft d; i	ours	Bofors, Skoda and Vickers pieces of the smaller armies
+37 mm tank guns	1200	0.035	2.4	4	0.28	35	30	23	0	40	0	0	0	0	37	0.7	700	p s; rest i	gva	3.7 cm KwK 36, Skoda A3 and A7
+50 mm tank guns	1500	0.07	2.4	4	0.3	55	47	37	0	40	0	0	0	0	50	2.06	685	p s; rest i	gva	KwK 38
+45 mm tank guns	1500	0.06	2.4	4	0.22	43	35	28	0	40	0	0	0	0	45	1.43	760	p s; rest i	gva	
+76 mm short tank guns	1500	0.3	2.4	3	0.2	25	22	19	0	35	0	1	0	0	76.2	6.2	370	p s; rest i	gva	KT-28; upright plate 31 and 28 mm, less a fifth
+76 mm long tank guns	2000	0.3	2.6	3	0.28	66	55	47	0	35	0	1	0	0	76.2	6.3	640	p s; rest i	gva	L-11, F-32 and F-34; upright plate, less a fifth
+37 mm short tank guns	800	0.03	2	3	0.13	25	19	13	0	35	0	0	0	0	37	0.45	500	p at 100 and 500 m s; rest i	gva	SA 18 with the shot of 1935; one man loads, aims and commands
+47 mm tank guns	1200	0.06	2.3	3	0.22	39	33	26	0	35	0	0	0	0	47	1.6	670	p s; rest i	gva	SA 35; one-man turret
+B1 tank guns	1200	0.26	2.8	4	0.22	39	33	26	0	30	0	0	0	0	75	5.55	470	p s (of the 47 mm); rest i	gva	the 75 mm howitzer in the hull for men, the 47 mm in the turret for tanks, as one weapon
+25 mm car guns	900	0.008	2	4	0.22	35	29	20	0	30	0	0	0	0	25	0.32	920	p s; rest i	gva	
+40 mm tank guns	1200	0.01	2.3	4	0.26	55	47	37	0	40	0	0	0	0	40	1.08	792	p s; rest i	gva	2-pounder; no high-explosive shell
+47 mm Vickers guns	1000	0.05	2.2	3	0.2	28	22	17	0	30	0	0	0	0	47	1.5	488	p d from the shell's speed; rest i	memory	Vickers 6-ton
+47 mm Italian tank guns	1200	0.07	2.3	4	0.22	39	35	30	0	40	0	0	0	0	47	1.44	630	p s; rest i	gva	
+37 mm Italian tank guns	1000	0.03	2.2	3	0.18	29	24	18	0	35	0	0	0	0	37	0.7	620	i	ours	Vickers-Terni 37/40
+heavy tank machine guns	1000	0.055	3.4	6	0.12	11	9	6	0	30	0	0	0	0	12.7	0.038	785	p s; rest i	gva	.50 Vickers, 13.2 mm Hotchkiss and 12.7 mm DShK
+37 mm Skoda guns	1200	0.025	1.5	3	0.19	36	31	24	0	60	0	0	0	0	37	0.85	741	p s; rest as the Pak 36	gva	KPÚV vz. 34 and vz. 37
+57 mm infantry guns	2600	0.123	2	2	0.06	20	16	12	1	70	200	0	0	0	57	2.7	400	soft d; i	ours	Dutch 6-veld
+37 mm infantry guns	1500	0.025	1.4	3	0.12	16	12	8	0	60	0	0	0	0	37	0.5	367	i	ours	Puteaux 1916 and its like
+120 mm howitzers	9200	0.415	3.3	2	0.07	45	42	38	1	90	700	1	0	0	120	20.4	430	soft d; range d; shell s; p i	enwiki	Norwegian M/32 10,300 m; the older Dutch and Swiss pieces 6 to 8 km (memory)
+flame-throwers	60	1.5	12	0	0	0	0	0	0	8	0	0	0	0				i	ours	a jet reached 35 to 50 m

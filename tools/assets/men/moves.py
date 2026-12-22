@@ -57,6 +57,20 @@ K = lambda t: math.cos(TAU * t)
 
 
 # ---- Feet ----
+def rolled(pitch):
+    """How far the sole under the ankle has moved ahead and up when the heel rises by so many degrees: the foot rolls from the ball on to the
+    toes without sliding (there is no bone for the toes, so the boot stays stiff)."""
+    x, z, n = 0.0, 0.0, 30
+    if pitch <= 0:
+        return 0.0, 0.0
+    for i in range(n):
+        a = math.radians(pitch) * (i + 0.5) / n
+        q = BALL + (TOE - 0.008 - BALL) * min(1.0, a / math.radians(40))
+        d = math.radians(pitch) / n
+        x, z = x + q * math.sin(a) * d, z + q * math.cos(a) * d
+    return x, z
+
+
 def plant(p, s, x, y, pitch=0.0, yaw=None, on='flat', z=0.0, roll=0.0):
     """Puts a foot down: `x`, `y` is where the sole under the ankle would be if the foot were flat; it is turned about the heel or the ball."""
     yaw = (10 if s == 0 else -10) if yaw is None else yaw
@@ -64,6 +78,9 @@ def plant(p, s, x, y, pitch=0.0, yaw=None, on='flat', z=0.0, roll=0.0):
     c = V(x, y, z) + rot(yaw) @ q
     p.footr[s] = V(yaw, pitch, roll)
     p.foot[s] = c - rot(yaw, pitch, roll) @ q
+    if on == 'ball' and pitch > 0:
+        dx, dz = rolled(pitch)
+        p.foot[s] = V(x, y, z) + rot(yaw) @ V(dx, 0, 0) + V(0, 0, dz)
 
 
 def step(t, metres, duty, ahead, strike=18, push=50, lift=0.05, heel=0.10, rise=0.55):
@@ -76,7 +93,9 @@ def step(t, metres, duty, ahead, strike=18, push=50, lift=0.05, heel=0.10, rise=
         elif k < rise:
             pitch, q = 0.0, 0.0
         else:
-            pitch, q = push * ((k - rise) / (1 - rise)) ** 1.6, BALL
+            pitch = push * ((k - rise) / (1 - rise)) ** 1.6
+            dx, dz = rolled(pitch)
+            return x + dx, dz, pitch
         a = math.radians(pitch)
         return x + q - q * math.cos(a), q * math.sin(a), pitch
     if t < duty:
@@ -88,7 +107,8 @@ def step(t, metres, duty, ahead, strike=18, push=50, lift=0.05, heel=0.10, rise=
     h = lambda a, b, va, vb, w: (2 * w**3 - 3 * w**2 + 1) * a + (w**3 - 2 * w**2 + w) * va + (3 * w**2 - 2 * w**3) * b + (w**3 - w**2) * vb
     z = z0 + (z1 - z0) * float(smooth(0, 1, w)) + lift * math.sin(math.pi * min(1, w * 1.15)) ** 1.0 * (1 - 0.35 * w)
     pitch = p0 * (1 - float(smooth(0.05, 0.75, w))) + p1 * float(smooth(0.25, 1.0, w)) + 12 * math.sin(math.pi * w) * (1 - w)
-    return h(x0, x1, v0, v1, w), max(z, 0.0), pitch
+    toe = (TOE - 0.02) * math.sin(math.radians(max(0.0, pitch)))        # the toes clear the ground by two fingers
+    return h(x0, x1, v0, v1, w), max(z, toe + 0.018 * math.sin(math.pi * w)), pitch
 
 
 def gait(poses, metres, duty, ahead, apart=0.085, crouch=0.0, slack=0.996, yaws=6, chest=6, sway=0.016, tip=2.5, lean=4, hop=None, **foot):
@@ -1333,8 +1353,26 @@ for end in (0, 1):                              # a stretcher: the man in front,
             g = 1 - 2 * s
             p.hand[s] = (V(-0.06 if end == 0 else 0.12, 0.27 * g, 0.855), V(-0.08 if end == 0 else 0.15, 0, -1), V(1, 0, 0))
             p.elbow[s] = V(-1, 0.3 * g, 0)
+        p.prop = V(-1.12 if end == 0 else 1.14, 0, 0.855)       # the middle of the stretcher
         sling(p, 1)
     add('StretcherCarry', a, 1.15, 1.30)
+
+def on_stretcher(t):
+    """The man on it: played at the same place and phase as the man in front."""
+    p = Pose()
+    z = 0.855 + 0.008 * K(2 * t)
+    p.hips, p.hipr, p.spine = V(-1.22, 0, z + 0.115), rot(180, -90), V(0, 3, 0)
+    p.headr = rot(180, -84) @ rot(18 + 2 * S(t), 0, 0)
+    for s in (0, 1):
+        g = 1 - 2 * s
+        lay_leg(p, s, V(-1, -0.10 * g, 0), 0.03 + 0.03 * s, toes=V(-0.4, -0.7 * g, 0.6), sole=V(-1, 0, -0.2), z=z + 0.055, knee=V(0, -0.4 * g, 1))
+    p.hand = [(V(-1.10, -0.02, z + 0.26), V(-0.5, 0.8, -0.1), V(0.3, 0, 1)), (V(-1.18, 0.20, z + 0.05), V(-1, 0.1, 0), V(0, 0, 1))]
+    p.elbow = [V(0.2, -1, -0.3), V(0.2, 1, -0.3)]
+    p.weapon = V(0, 0, -3)
+    return p
+
+
+MOVES['OnStretcher'] = [Move([on_stretcher(i / N) for i in range(N)], 1.15, 1.30)]
 
 a = marching(lean=12, crouch=0.035, duty=0.63, ahead=0.37, metres=1.40, sway=0.022, chest=3)
 for i, p in enumerate(a):                       # a machine gun, a tube or a base plate on the right shoulder (`weapon` lies along x there), the left arm out for balance
@@ -1369,3 +1407,29 @@ def pointing():
 
 
 pointing()
+
+
+def emplacing():
+    """Brings a light machine gun into action: out of a run down on the knees, the gun set on its legs, then flat behind it."""
+    run = MOVES['Run'][0].poses[2]
+    a = kneeling(26)
+    a.hips = V(0.02, 0, 0.44)
+    c, r = chest_point(a, V(0.28, -0.10, 1.02))
+    hold(a, c, 20, -12, 4)
+    a.elbow = [V(-0.2, 0.8, -1), V(-0.4, -1, -0.5)]
+    a.head = V(0, 8, 0)
+    d = MOVES['FireLmg'][0].poses[12].copy()
+    b = d.copy()                                # on hands and knees over the gun
+    b.hips, b.hipr = V(-0.40, 0, 0.36), rot(-4, 62)
+    b.spine = V(0, 4, 0)
+    b.headr = rot(0, 6, 4)
+    for s in (0, 1):
+        g = 1 - 2 * s
+        b.footm[s] = None
+        plant(b, s, -0.98, 0.15 * g, pitch=78, yaw=8 * g, on='ball')
+        b.knee[s] = V(1, 0.1 * g, -0.8)
+    b.bipod = 1.0
+    keyed('Emplace', 3.4, [(0, run), (0.22, a, 'fall'), (0.42, a), (0.60, b), (0.68, b), (0.88, d), (1, d)])
+
+
+emplacing()

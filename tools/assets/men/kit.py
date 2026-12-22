@@ -232,10 +232,15 @@ def ribbon(m, pts, normals, width, chart, tint, weight, thick=0.004, sides=True)
 
 
 # ---- Towards Blender ----
-def occlusion(a, normals, rays=40, reach=0.45, bias=0.45):
+def occlusion(a, normals, rays=28, reach=0.45, bias=0.45):
     """How open every corner lies to its surroundings, in the pose the mesh is built in; more light comes from above."""
+    import hashlib, os, tempfile
     from mathutils.bvhtree import BVHTree
     from mathutils import Vector
+    key = hashlib.md5(np.round(a['p'], 5).tobytes() + a['f'].tobytes() + np.round(normals, 3).tobytes() + repr((rays, reach, bias)).encode()).hexdigest()
+    kept = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'out', 'men-shadows', key + '.npy')      # worked out once for every shape
+    if os.path.exists(kept):
+        return np.load(kept).astype(float)
     tree = BVHTree.FromPolygons(a['p'].tolist(), a['f'].tolist())
     i = np.arange(rays) + 0.5
     r, th = np.sqrt(i / rays), i * math.pi * (3 - math.sqrt(5))
@@ -244,15 +249,19 @@ def occlusion(a, normals, rays=40, reach=0.45, bias=0.45):
     for fi, t in enumerate(a['f']):
         for k, c in enumerate(t):
             n, p = normals[fi, k], a['p'][c]
-            key = (*np.round(p * 1e3).astype(int), *np.round(n * 5).astype(int))
-            if key not in seen:
+            at = (*np.round(p * 1e3).astype(int), *np.round(n * 5).astype(int))
+            if at not in seen:
                 s = unit(np.cross(n, V(1, 0, 0) if abs(n[0]) < 0.7 else V(0, 1, 0)))
                 d = local @ np.stack([s, np.cross(n, s), n])
                 wt, o = 1 + bias * d[:, 2], Vector(p + n * 0.006)
                 hit = [tree.ray_cast(o, Vector(q), reach)[3] for q in d]
                 free = np.array([1.0 if h is None else min(1.0, h / reach) ** 0.7 for h in hit])
-                seen[key] = float((free * wt).sum() / wt.sum())
-            out[fi, k] = seen[key]
+                seen[at] = float((free * wt).sum() / wt.sum())
+            out[fi, k] = seen[at]
+    os.makedirs(os.path.dirname(kept), exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=os.path.dirname(kept), suffix='.part', delete=False) as t:
+        np.save(t, out.astype(np.float16))
+    os.replace(t.name, kept)
     return out
 
 

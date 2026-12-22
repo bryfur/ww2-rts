@@ -5,6 +5,7 @@
 //   campaign [--runs N] [--seed S] [--days D] [--log] [--units] [--watch NAME] [--map PREFIX] [--save FILE] [--load FILE] [--data DIR] [--oob DIR] [--threads T]
 #include "battlefield.hpp"
 #include "campaign.hpp"
+#include "fights.hpp"
 #include "deploy.hpp"
 #include "savefile.hpp"
 #include "map/world.hpp"
@@ -173,7 +174,7 @@ int main(int argc, char** argv) {
     uint64_t seed = 1;
     bool log = false, list = false;
     int sectors = 0, hours = 12, why = 0;
-    bool mokra = false;
+    bool mokra = false, companies = false;
     std::string eye;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
@@ -188,13 +189,14 @@ int main(int argc, char** argv) {
         else if (a == "--units") list = true;
         else if (a == "--why") why = atoi(value()), log = true;
         else if (a == "--mokra") mokra = true;
+        else if (a == "--companies") companies = true;
         else if (a == "--sectors") sectors = std::max(1, atoi(value()));
         else if (a == "--hours") hours = std::max(1, atoi(value()));
         else if (a == "--watch") eye = value(), log = true;
         else if (a == "--map") pictures = value(), log = true;
         else if (a == "--save") save = value(), log = true;
         else if (a == "--load") load = value(), log = true;
-        else return fprintf(stderr, "campaign [--runs N] [--seed S] [--days D] [--log] [--units] [--watch NAME] [--map PREFIX] [--save FILE] [--load FILE] [--data DIR] [--oob DIR] [--threads T]\n"), 2;
+        else return fprintf(stderr, "campaign [--runs N] [--seed S] [--days D] [--log] [--units] [--watch NAME] [--map PREFIX] [--save FILE] [--load FILE] [--data DIR] [--oob DIR] [--threads T] [--companies]\n"), 2;
     }
     using Clock = std::chrono::steady_clock;
     auto since = [](Clock::time_point t) { return std::chrono::duration<double>(Clock::now() - t).count(); };
@@ -222,9 +224,16 @@ int main(int argc, char** argv) {
     for (auto& w : start.wings) planes[w.nation] += w.planes;
     printf(", %zu notes\n%zu groups of aircraft: Germany %d, Poland %d, Soviet Union %d, France %d, United Kingdom %d\n", notes.size(), start.wings.size(), planes[places.germany], planes[places.poland], planes[places.soviet], planes[places.france], planes[places.britain]);
 
-    auto run = [&](uint64_t s, Marks& m, Campaign* keep, bool draw) {
+    // With --companies every fight is a battle, and --threads go to the battles of one war after another.
+    battlefield::Layout unfold;
+    if (companies && !battlefield::readLayout(files.oob, start, unfold, error)) return fprintf(stderr, "%s\n", error.c_str()), 1;
+    auto run = [&](uint64_t s, Marks& m, Campaign* keep, bool draw, int crew = 0, uint64_t* whole = nullptr) {
         Campaign c = start;
         c.seed = s;
+        std::unique_ptr<battlefield::Fights> fights;
+        if (companies) fights = std::make_unique<battlefield::Fights>(world, unfold), c.companies = true, fights->threads = crew ? crew : threads;
+        double inBattles = 0, inTheatre = 0;
+        auto began = Clock::now();
         if (!load.empty()) {
             savefile::File f;
             std::string why = "it holds no theatre, or one of another map";
@@ -258,9 +267,27 @@ int main(int argc, char** argv) {
                         mi[int(u.mission)], c.place(u.target).c_str(), words(p.doing), words(p.reason), p.hours, u.cohesion, u.supply, u.fatigue, u.cut, c.hostileNear(u.cell, u.nation), c.at(u.cell).size());
                 }
             }
-            c.step();
+            if (fights) {
+                auto t = Clock::now();
+                fights->until(c.hour * 60 + 60, crew ? crew : threads);
+                inBattles += since(t), t = Clock::now();
+                c.step(), fights->hour(c);
+                inTheatre += since(t);
+                if (draw && c.hour % 24 == 0) {
+                    int n = 0;
+                    for (auto& f : fights->list) for (auto& q : f.battle->companies) n += !q.gone();
+                    const Nation &de = c.nations[places.germany], &pl = c.nations[places.poland];
+                    printf("%s: %zu battles, %d companies; day %.1f s, battles %.1f, war and openings %.1f; Germany %d dead and wounded, %d tanks, Poland %d and %d prisoners; opened %d, joined %d, merged %d, closed %d, no room %d\n", dateOf(c.hour / 24).c_str(), fights->list.size(), n, since(began), inBattles, inTheatre,
+                        de.dead, de.tanksLost, pl.dead, pl.prisoners, fights->tally.opened, fights->tally.joined, fights->tally.merged, fights->tally.closed, fights->tally.refused);
+                    for (auto& w : fights->notes) printf("    %s\n", w.c_str());
+                    for (auto& w : fights->journal) printf("    %s\n", w.c_str());
+                    fights->journal.clear(), fights->notes.clear(), inBattles = inTheatre = 0, began = Clock::now();
+                    fflush(stdout);
+                }
+            } else c.step();
             watch(c, places, m);
         }
+        if (whole) *whole = fights ? fights->hash(c) : c.hash();
         finish(c, places, m);
         if (keep) *keep = std::move(c);
     };
@@ -389,7 +416,7 @@ int main(int argc, char** argv) {
     std::vector<Marks> r(static_cast<size_t>(runs));
     std::atomic<int> next{0};
     std::vector<std::thread> pool;
-    for (int t = 0; t < std::min(threads, runs); ++t) pool.emplace_back([&] { for (int i; (i = next++) < runs;) run(seed + uint64_t(i), r[size_t(i)], nullptr, false); });
+    for (int t = 0; t < (companies ? 1 : std::min(threads, runs)); ++t) pool.emplace_back([&] { for (int i; (i = next++) < runs;) run(seed + uint64_t(i), r[size_t(i)], nullptr, false); });
     for (auto& t : pool) t.join();
     printf("%d campaigns of %d days in %.1f s\n", runs, days, since(t0));
     auto all = [&](auto f) { std::vector<int> v; for (auto& m : r) if (int x = f(m); x >= 0) v.push_back(x); return v; };
@@ -434,10 +461,10 @@ int main(int argc, char** argv) {
     for (int i = 0; i < kTownCount; ++i) printf(" %s %d (%d)%s", kTowns[i].name, median(when(i)), kTowns[i].day, i + 1 < kTownCount ? "," : "\n");
     // The same seed must give the same war, whatever else the machine is doing.
     Marks a, b;
-    Campaign c1, c2;
-    std::thread other([&] { run(seed, a, &c1, false); });
-    run(seed, b, &c2, false), other.join();
-    bool same = c1.hash() == c2.hash();
+    uint64_t h1 = 0, h2 = 1;
+    std::thread other([&] { run(seed, a, nullptr, false, 1, &h1); });
+    run(seed, b, nullptr, false, 6, &h2), other.join();
+    bool same = h1 == h2;
     printf("  %s\n", same ? "ok   the same seed gives the same war" : "OFF  the same seed gave two different wars");
     return bad || !same;
 }

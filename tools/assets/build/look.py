@@ -3,14 +3,14 @@
 import sys, os, math, importlib; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 from mathutils import Vector
-from kit import Mesh, material
+from kit import Mesh, material, cycles
 OUT = os.getcwd() + '/shots/look'
 
 def stage(sky=.75, sun=3.6):
     s = bpy.context.scene
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
-    s.render.engine = 'BLENDER_EEVEE'; s.eevee.taa_render_samples = 32; s.eevee.use_raytracing = False; s.view_settings.view_transform = 'Standard'; s.render.film_transparent = False
-    s.eevee.shadow_ray_count = 2; s.render.image_settings.file_format = 'PNG'; s.render.resolution_percentage = 100
+    cycles(14, 1); s.view_settings.view_transform = 'Standard'; s.render.film_transparent = False
+    s.render.image_settings.file_format = 'PNG'; s.render.resolution_percentage = 100
     w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; b = w.node_tree.nodes['Background']; b.inputs[0].default_value = (.60, .72, .90, 1); b.inputs[1].default_value = sky
     l = bpy.data.lights.new('sun', 'SUN'); l.energy = sun; l.color = (1, .945, .85); l.angle = .012; o = bpy.data.objects.new('sun', l); o.rotation_euler = (math.radians(48), 0, math.radians(38)); s.collection.objects.link(o)
     c = bpy.data.cameras.new('cam'); o = bpy.data.objects.new('cam', c); s.collection.objects.link(o); s.camera = o; c.clip_end = 20000
@@ -53,11 +53,19 @@ def parade(M, name, gap, across, tilt=30, yaw=-20, w=1900, h=1100, level=0, dist
     with open(f'{OUT}/{name}.txt', 'w') as f:
         for c, q in zip(M, at): v = world_to_camera_view(bpy.context.scene, cam, Vector((q[0], q[1] - gap * .42, 0))); f.write(f'{v.x:.4f} {1 - v.y:.4f} {c.name} {len(bpy.data.objects[c.name + "_0"].data.polygons)}\n')
     clear()
-if __name__ == '__main__':
-    a = sys.argv[sys.argv.index('--') + 1:]; stage(); ground(); os.makedirs(OUT, exist_ok=True); M = importlib.import_module(a[0]).build(a[1].split(',') if a[1] != 'all' else None)
+def job(module, names, what):
+    stage(); ground(); os.makedirs(OUT, exist_ok=True); M = importlib.import_module(module).build(names.split(',') if names != 'all' else None)
     for c in M.values():
         for o in c.all_objects: o.hide_render = True
-    if 'parade' in a[2]: g = a[2].split(':'); parade(list(M.values()), g[1], float(g[2]), int(g[3]), *(float(x) for x in g[4:6]))
+    if 'parade' in what: g = what.split(':'); parade(list(M.values()), g[1], float(g[2]), int(g[3]), *(float(x) for x in g[4:6]))
     for c in M.values():
-        if 'views' in a[2]: views(c)
-        if 'levels' in a[2]: levels(c)
+        if 'views' in what: views(c)
+        if 'levels' in what: levels(c)
+if __name__ == '__main__':                                              # several jobs in one run: MODULE MODELS WHAT + MODULE MODELS WHAT ...
+    a = ' '.join(sys.argv[sys.argv.index('--') + 1:])
+    for q in a.split('+'):
+        w = q.split()
+        if w[0] == 'paint': import tex; tex.paint(os.getcwd() + '/out/assets/build'); [bpy.data.images.remove(i) for i in list(bpy.data.images) if i.name.startswith('build')]
+        elif w[0] == 'run': sys.argv[sys.argv.index('--') + 1:] = w[2:]; exec(compile(open(os.path.dirname(os.path.abspath(__file__)) + '/' + w[1]).read(), w[1], 'exec'), {'__file__': os.path.abspath(__file__), '__name__': '__main__'})
+        else: bpy.ops.wm.read_factory_settings(use_empty=True); job(*w)
+        print('done', q, flush=True)

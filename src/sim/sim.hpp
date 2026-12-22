@@ -171,7 +171,7 @@ struct Headquarters {                                           // of a regiment
     bool asks = false;                                          // thinks, but leaves the choice to the player: see options
     bool plays = false;                                         // plays its plans through on the map, as one that asks always does; else
                                                                 // it decides by rule of thumb, no worse and at no cost. Never set by who is watching
-    Mission mission = Mission::Hold;                            // Attack: take the goal. Hold: keep the enemy from it
+    Mission mission = Mission::Hold;                            // Attack: take the goal. Hold: keep the enemy from it. Withdraw: go there
     int32_t goalX = 0, goalY = 0;
     int start = 0, end = 0;                                     // when it may begin, when it must be done
     int delay = 45;                                             // minutes from a decision to the battalions' orders
@@ -183,6 +183,7 @@ struct Headquarters {                                           // of a regiment
     enum Step : uint8_t { Watching, Weighing, Telling, Leaving } step = Watching;     // Telling: the orders are on their way down
     Study study;
     int line = 0, look = 0, decided = -1, rounds = 0;
+    int failed = 0;                                             // attacks in a row that took nothing
 };
 
 // ---- Weather, smoke, and what is left on the field --------------------------------------------------------------
@@ -321,6 +322,10 @@ public:
     // weighing and thinks again. The same task as before changes nothing, so it can be given every hour.
     void direct(int headquarters, Mission m, int32_t goalX, int32_t goalY, const std::vector<Line>& lines, int start, int end);
     void leave(const std::vector<int>& companies);              // they march off the field with what is left of them
+    // join.cpp. The same battle on other ground, every place shifted by so many metres; and another battle, on the same ground at
+    // the same minute, whose troops come behind ours. False if it cannot be done; both drop what the staffs were weighing.
+    bool move(Ground to, int32_t dx, int32_t dy);
+    bool absorb(Battle&& other);
     float light() const;                                        // 0 night .. 1 day
     int visibility() const;                                     // metres, for mist and haze
     // The battle as this side imagines it: its own troops as they are, the enemy as last seen or guessed. Nothing else.
@@ -413,12 +418,12 @@ private:
     struct Spot { float x, y, weight; int type, dug; bool hard; };          // an enemy as the staff's map has it, metres
     void staff(int index);
     std::vector<Spot> picture(const Headquarters& h) const;
-    void attackOptions(int index);
+    void attackOptions(int index, const std::vector<int>& stay);        // stay: battalions that keep what they have
     void holdOptions(int index);
     int lay(const Headquarters& h, int index, const Option& plan, int game);    // puts a plan on this map; when to stop playing
     void weigh(int index);
     void carryOut(int index, const Option& o);
-    void retire(int index);
+    void retire(int index, int32_t x, int32_t y);
     const Fire* planned(const Company& battery) const;
     bool serves(const Company& battery) const;                  // is it one of those that fire for the attacks now?
     bool wanted(Side side, int32_t x, int32_t y) const;          // is somebody about to attack there? Decimetres

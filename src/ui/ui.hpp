@@ -259,6 +259,7 @@ private:
     void runOn(app::Game&);
     void stopRun(app::Game&, const std::string& why);
     void watchRun(app::Game&);
+    double calledAt_ = -100;                                    // the last slip from the field that did not hold the clock
     std::string wireSays_;                                      // who does what about it
     Spot callAt_{}, back_{};                                    // of the last call; where one was before following it
     double backDist_ = 0, onFrom_ = -1;                         // onFrom_: the minute N was pressed

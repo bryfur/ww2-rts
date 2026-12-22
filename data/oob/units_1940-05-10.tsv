@@ -14,7 +14,7 @@ ger_d256	ger_c26	Germany	division	German infantry division, 4th wave	256th Infan
 ger_pz9	ger_c26	Germany	division	German panzer division, 1940 pattern	9th Panzer Division	Alfred von Hubicki	51.600	6.330	95	1940-01-03	niehorster,dewiki,ours	medium
 ger_bcav1	ger_a5	Germany	brigade	German cavalry division	1st Cavalry Division	Kurt Feldt	52.680	7.100	95	1939-09-01	niehorster,dewiki,ours	medium
 ger_ssv	ger_a5	Germany	division	German SS motorised division	SS Special Duty Division (motorised)	Paul Hausser	51.950	7.640	95	1940-05-12	niehorster,dewiki	high
-ger_d208	ger_a5	Germany	division	German infantry division, 3rd wave	208th Infantry Division	Moritz Andreas	51.900	7.100	95	1939-09-03	niehorster,dewiki,ours	medium
+ger_d208	ger_a5	Germany	division	German infantry division, 3rd wave	208th Infantry Division	Moritz Andreas	51.900	7.100	95	1939-09-02	niehorster,dewiki,ours	medium
 ger_d225	ger_a5	Germany	division	German infantry division, 3rd wave	225th Infantry Division	Ernst Schaumburg	51.780	7.000	95	1939-09-04	niehorster,dewiki,ours	medium
 ger_d526	ger_a5	Germany	division	German garrison division, 9th wave	526th Infantry Division		51.420	6.400	95	1939-11-01	niehorster,dewiki,ours	medium
 ger_fl7	ger_ag_n	Germany	division	German airborne division	7th Air Division	Kurt Student	51.710	8.720	80	1939-09-01	niehorster,memory,ours	medium
@@ -25,9 +25,9 @@ ger_d30	ger_c9	Germany	division	German infantry division, 1st wave	30th Infantry
 ger_d56	ger_c9	Germany	division	German infantry division, 2nd wave	56th Infantry Division	Karl Kriebel	51.430	6.290	95	1939-09-04	niehorster,dewiki,ours	medium
 ger_d216	ger_c9	Germany	division	German infantry division, 3rd wave	216th Infantry Division	Hermann Boettcher	51.540	6.230	95	1939-09-06	niehorster,dewiki,ours	medium
 ger_c11	ger_a10	Germany	corps		XI Corps	Joachim von Kortzfleisch	51.170	6.300			niehorster,dewiki	high
-ger_d14	ger_c11	Germany	division	German infantry division, 1st wave	14th Infantry Division	Peter Weyer	51.230	6.130	95	1939-09-01	niehorster,dewiki,ours	medium
-ger_d19	ger_c11	Germany	division	German infantry division, 1st wave	19th Infantry Division	Otto von Knobelsdorff	51.180	6.230	95	1939-09-01	niehorster,dewiki,ours	medium
-ger_d31	ger_c11	Germany	division	German infantry division, 1st wave	31st Infantry Division	Rudolf Kaempfe	51.120	6.280	95	1939-09-01	niehorster,dewiki,ours	medium
+ger_d14	ger_c11	Germany	division	German infantry division, 1st wave	14th Infantry Division	Peter Weyer	51.110	6.080	95	1939-09-01	woh,niehorster	high
+ger_d19	ger_c11	Germany	division	German infantry division, 1st wave	19th Infantry Division	Otto von Knobelsdorff	51.210	6.180	95	1939-09-01	woh,niehorster	high
+ger_d31	ger_c11	Germany	division	German infantry division, 1st wave	31st Infantry Division	Rudolf Kaempfe	51.060	6.030	95	1939-09-01	woh,niehorster	high
 ger_c4	ger_a10	Germany	corps		IV Corps	Viktor von Schwedler	51.000	6.200			niehorster,dewiki	high
 ger_d7	ger_c4	Germany	division	German infantry division, 1st wave	7th Infantry Division	Eccard von Gablenz	50.950	6.020	95	1939-09-01	niehorster,dewiki,ours	medium
 ger_d18	ger_c4	Germany	division	German infantry division, 1st wave	18th Infantry Division	Friedrich-Carl Cranz	51.030	6.020	95	1939-09-01	niehorster,dewiki,ours	medium

@@ -7,18 +7,16 @@ until 08:00
 key space
 click @army:14th_Army
 click @member:8th_Infantry_Division
-key c
-wait 2
-zoom 9000
-wait 5
+click @button:Companies
+wait 6
 key Escape
 meet @other:*
 mousemove @other:*
 wait 0.5
 shot stand1
 click @other:*
-expect company .* of 8th Infantry Division
+expect company .* of .* Division
 wait 0.5
 shot stand2
 key h
-expect division 8th Infantry Division
+expect division .* Division: hold

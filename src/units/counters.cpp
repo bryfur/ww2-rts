@@ -49,17 +49,16 @@ void Counters::gather(app::View& v, const app::Game& g, const Stage& stage) {
     struct Seen { bool shown = false, vague = false; float x = 0, y = 0, hx = 0; bool moving = false; };
     std::vector<Seen> seen(b.companies.size());
     auto chosen = [&](int i) { return open && std::find(g.selected.begin(), g.selected.end(), i) != g.selected.end(); };
-    const bool all = seeAll();
     for (size_t i = 0; i < seen.size(); ++i) {
         const sim::Company &p = a.companies[i], &c = b.companies[i];
         if (m.f < 1 ? p.gone() : c.gone()) continue;             // it goes when the picture has shown it go
-        const float knows = float(p.seen) + float(c.seen - p.seen) * m.f;
-        if (c.side != g.player && !all && knows < 300) continue;
+        const float known = knows(stage, g.player, int(i));
+        if (known < 300) continue;
         const Stance &s = field.tracks[i].s[1], &t = field.tracks[i].s[2];
         const double x = stage.drawn[i].x, y = stage.drawn[i].y;
         const float z = v.terrain.groundAt(x, y);
         Seen& o = seen[i];
-        o.shown = v.project(x, y, z, o.x, o.y), o.vague = c.side != g.player && !all && knows < 600, o.moving = t.moving && m.f < 1;
+        o.shown = v.project(x, y, z, o.x, o.y), o.vague = known < 600, o.moving = t.moving && m.f < 1;
         float hx, hy;
         if (t.moving && v.project(x + (t.mx - s.mx) * 5, y + (t.my - s.my) * 5, z, hx, hy)) o.hx = std::atan2(hy - o.y, hx - o.x);
         o.shown = o.shown && o.x > -200 && o.y > -200 && o.x < v.w + 200 && o.y < v.h + 200;

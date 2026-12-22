@@ -646,8 +646,6 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         }
     }
     std::vector<float> cut;                                                                 // metres to dig, per height sample
-    std::vector<uint8_t> before;
-    auto cell = [&](std::vector<uint8_t>& from, int x, int y) { return from[(size_t(std::clamp(y, 0, kCoverN - 1)) * kCoverN + size_t(std::clamp(x, 0, kCoverN - 1))) * 2] & 15; };
     std::vector<const Line*> water, beds;
     std::vector<std::shared_ptr<const Chunk>> hold;                                         // keeps the lines alive
     const int l0 = level >= kNetLevels[0] ? kNetLevels[0] : kNetLevels[1];
@@ -660,7 +658,6 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                 if (l.kind == River && (fine || l.width >= c * 0.75)) water.push_back(&l);
                 else if (l.kind == Rail && fine) beds.push_back(&l);
                 else if (l.kind == Erased) {
-                    if (before.empty()) before.assign(std::begin(t.cover), std::end(t.cover));
                     const float half = float((l.width / 2 + 14) / c), out = float(60 / c);
                     for (size_t i = 0; i + 1 < l.size(); ++i) {
                         const auto x0 = float((l.xy[2 * i] - X) / c) + 0.5f, y0 = float((l.xy[2 * i + 1] - Y) / c) + 0.5f, x1 = float((l.xy[2 * i + 2] - X) / c) + 0.5f, y1 = float((l.xy[2 * i + 3] - Y) / c) + 0.5f;
@@ -672,7 +669,8 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                             const float s = (float(u) - x0) * nx + (float(v) - y0) * ny < 0 ? -1.0f : 1.0f;
                             int best = Grass;                                                // what lies beyond the verge, on this side
                             const float d = (float(u) - x0) * nx + (float(v) - y0) * ny;
-                            auto beyond = [&](float at) { return cell(before, int(float(u) - (d - at) * nx), int(float(v) - (d - at) * ny)); };
+                            // From the stored cover, not this tile's: the neighbour must come to the same answer.
+                            auto beyond = [&](float at) { return int(cover(X + (double(u) - 0.5 - double(d - at) * nx) * c, Y + (double(v) - 0.5 - double(d - at) * ny) * c)); };
                             if (beyond(half + out) == Water && beyond(-half - out) == Water) best = Water;       // it was a bridge
                             else for (float k : {1.0f, 1.5f, 2.2f}) if (int q = beyond(s * (half + out * k)); q != Built && q != Bare && q != Water) { best = q; break; }
                             o[0] = uint8_t(best | best << 4), o[1] = 0;

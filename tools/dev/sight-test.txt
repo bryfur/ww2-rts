@@ -1,0 +1,8 @@
+# At five in the morning of 1 September, in the mist: nobody of the enemy's outside the battle is shown whom our side does not see.
+# For ww2 --advance 15 --play. "look" takes a company's name, the distance and the angles.
+look 1./AA_7 9000 0 20 0 0
+wait 1
+unseen
+look 1./AA_7 20000 0 0 0 0
+wait 1
+unseen

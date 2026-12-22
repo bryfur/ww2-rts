@@ -129,11 +129,14 @@ void Theatre::update(View& v, Game& g) {
     auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(10);
     while (war_->hour < due && (jump || std::chrono::steady_clock::now() < until)) war_->step();
     battles(v, g);
-    sighted();
+    sighted(), g.everything = all_;
     stage_.update(v, g, *war_, [&](int i) {                     // what one may see of them: ours and neutrals; of an enemy, those who are where he is reported
         const Unit& u = war_->units[size_t(i)];
         if (all_ || war_->friends(player_, u.nation) || !war_->enemies(player_, u.nation)) return 1000;
         return seen_[size_t(i)].unit >= 0 && war_->ground->apart(seen_[size_t(i)].cell, u.cell) == 0 ? 1000 : 0;
+    }, [&](int i) {                                             // Mokra stands on the table before the war has begun and its two divisions are told
+        const Unit& u = war_->units[size_t(i)];
+        return u.state == State::Away || (g.now() && tied_ != g.battles && g.place == "Mokra" && (u.name == "4th Panzer Division" || u.name == "Volhynian Cavalry Brigade"));
     });
     if (version_ != war_->version || version_ < 0) version_ = war_->version, owners(v), fronts();
 }
@@ -196,6 +199,7 @@ void Theatre::battles(View& v, Game& g) {
     auto finish = [&](const char* why) {
         if (g.now() && tie_.sector && tied_ == g.battles) {
             const Outcome o = battlefield::settle(c, tie_, *g.now());
+            deploy::leave(c, unfold_, tie_, *g.now());
             c.close(o);
             std::string line = "battle " + g.place + " over, " + why;
             for (auto& l : o.lines) line += "; " + c.units[size_t(l.unit)].name + " " + std::to_string(l.men) + " men, " + std::to_string(l.tanks) + " tanks";
@@ -221,7 +225,7 @@ void Theatre::battles(View& v, Game& g) {
             if (!in(k.attackers) && !in(k.defenders)) continue;
             if (g.now()) finish("left");
             std::string error;
-            battlefield::Field f = battlefield::raise(v.world, stage_.chart(), unfold_, c, k, error);
+            battlefield::Field f = battlefield::raise(v.world, stage_.chart(), unfold_, c, k, error, int(g.minutes()));
             if (!f.battle) { g.report("no battle: " + error); return; }
             f.battle->tick = int(g.minutes());                  // the theatre counts hours, the clock on the table minutes
             tie_ = std::move(f.tie), shot_ = f.battle->tick;

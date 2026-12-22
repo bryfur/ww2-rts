@@ -72,6 +72,7 @@ public:
     static uint64_t key(double x, double y);                    // y << 32 | x, tile numbers
 
     const std::vector<Broken>& all() const { return all_; }
+    const std::vector<uint32_t>& in(uint64_t tile) const { static const std::vector<uint32_t> none; const auto it = where_.find(tile); return it == where_.end() ? none : it->second; }       // those of one tile, as places in all()
     void undrawn(size_t which) { std::lock_guard l(mutex_); all_[which].drawn = false; }
     // Those that gave way last, oldest first, as places in all(); kept for a minute or so.
     struct Fall { size_t which; double at; };

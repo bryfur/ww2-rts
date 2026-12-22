@@ -191,6 +191,26 @@ public:
                     if (!found) printf("NOBODY thrown\n"), good_ = false;
                     continue;
                 }
+                if (who == "ruins" || who == "rubble") {        // a company that lies among ruins; rubble: that drives there on tracks. Three hours of the game at most
+                    const double until = g.minutes() + 180, side = map::tileSize(map::kThings);
+                    float best = 1e9f;
+                    double x = 0, y = 0, cx_ = 0, cy_ = 0;
+                    std::string found;
+                    while (best > 1e8f && g.minutes() < until && !g.paused) {
+                        for (int q = 0; q < 30; ++q) run(1 / 60.0);
+                        for (const Stand& t : g.stands) for (const auto& c : t.now->companies) {
+                            if (c.gone() || (c.side != g.player && !g.everything && c.seen < 600) || (who == "rubble") != (sim::types[c.type].branch == sim::Branch::Tank) || (who == "rubble" && !c.moving) || (who == "ruins" && c.moving)) continue;
+                            const double cx = t.scene.x + c.x / 10.0, cy = t.scene.y + c.y / 10.0;
+                            for (const auto& [k, l] : g.left) for (const auto& r : l->ruins) {
+                                const double rx = map::kX0 + double(uint32_t(k)) * side + double(r.x), ry = map::kY0 + double(k >> 32) * side + double(r.y);
+                                if (const float d = float(std::hypot(rx - cx, ry - cy)); d < (a.size() > 4 ? std::atof(a[4].c_str()) : 60) && d < best) best = d, x = rx, y = ry, found = c.name + ", " + std::to_string(c.men) + " men, state " + std::to_string(int(c.state));
+                            }
+                        }
+                    }
+                    if (best > 1e8f) printf("NOBODY among ruins\n"), good_ = false;
+                    else map::unproject(x, y, cx_, cy_), printf("%s, %.0f m from a ruin, at %.4f:%.4f\n", found.c_str(), double(best), cx_, cy_), look(x, y, opt(1), opt(2), opt(3));
+                    continue;
+                }
                 if (who == "bridge") {                          // where a bridge has just been blown; a day of the game at most
                     const double until = g.minutes() + 1440;
                     std::vector<std::pair<uint64_t, map::BridgeState>> had = g.world->bridgeStates();

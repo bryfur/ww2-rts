@@ -8,6 +8,8 @@
 #include "record.hpp"
 #include "physics/earth.hpp"
 #include "physics/harm.hpp"
+#include "physics/heap.hpp"
+#include <future>
 #include "render/planting.hpp"
 #include <cstring>
 #include <chrono>
@@ -43,7 +45,7 @@ public:
         };
         if (on_) v.terrain.worn = [this](uint32_t x, uint32_t y, std::vector<map::Thing>& t) { harm_.wear(x, y, t); };
     }
-    void begin(Game&) override { harm_.clear(), looks_.clear(), done_.clear(), blows_.clear(), cells_.clear(), coming_.clear(), landing_.clear(), seen_ = {}, dug_.clear(), todo_.clear(), again_.clear(), trials_.clear(), ruts_.clear(), rutted_.clear(), dugX_ = 1e18, emptied_ = true; }
+    void begin(Game&) override { harm_.clear(), looks_.clear(), done_.clear(), blows_.clear(), cells_.clear(), coming_.clear(), landing_.clear(), seen_ = {}, dug_.clear(), todo_.clear(), again_.clear(), trials_.clear(), ruts_.clear(), rutted_.clear(), dugX_ = 1e18, emptied_ = true, another_ = true; }
     void save(Game&, savefile::File& f) override { if (on_) f.parts.push_back({"broken", harm_.save()}); }
     bool load(Game& g, const savefile::File& f) override {
         begin(g), last_ = g.minutes() * 60, heardTo_ = last_;
@@ -52,12 +54,12 @@ public:
     }
     void update(View& v, Game& g) override {
         g.embers.clear(), chunks_.begin(v);
-        if (on_) hear(v, g), record(v, g), work(v, g), bridges(v, g), dig(v, g), things(v, g);
+        if (on_) hear(v, g), record(v, g), work(v, g), leave(v, g), bridges(v, g), dig(v, g), things(v, g);
         chunks_.end(v);
     }
     void shadow(View& v, Game&) override { chunks_.draw(v, true); }
     void draw(View& v, Game&) override { chunks_.draw(v, false); }
-    void shutdown(Gpu& gpu) override { chunks_.shutdown(gpu); }
+    void shutdown(Gpu& gpu) override { if (leaving_.valid()) leaving_.wait(); chunks_.shutdown(gpu); }
 
 private:
     Harm harm_;
@@ -96,12 +98,13 @@ private:
         g.tracks.clear();
         // To look at it: WW2_SHELL=LONGITUDE:LATITUDE:RADIUS:SHELLS:KILOGRAMS lets so many fall there over half a minute.
         static const char* const trial = std::getenv("WW2_SHELL");
-        if (trial && !shelled_ && v.camera.dist < 1000) {        // once somebody looks closely
+        if (trial && !shelled_ && v.camera.dist < (trial[0] == '0' ? 100 : 1000)) {        // once somebody looks closely; 0:0: there, from 100 m
             double lon = 0, lat = 0, radius = 60, x, y;
             float kilos = 1.4f;
             int many = 40;
             std::sscanf(trial, "%lf:%lf:%lf:%d:%f", &lon, &lat, &radius, &many, &kilos);
             map::project(lon, lat, x, y), shelled_ = true;
+            if (lon == 0) x = v.camera.x, y = v.camera.y;
             for (int i = 0; i < many; ++i) { const double a = 6.2832 * double(chance(uint32_t(i), 1)), r = radius * std::sqrt(double(chance(uint32_t(i), 2))); burst(now + 2 + 28.0 * i / many, x + std::cos(a) * r, y + std::sin(a) * r, kilos), trials_.push_back(blows_.back()); }
         }
         while (!blows_.empty() && (blows_.size() > 3000 || blows_.front().at < now - 90 * 60)) blows_.pop_front();
@@ -117,7 +120,9 @@ private:
     std::vector<std::pair<double, uint64_t>> todo_;             // and those that are to be, the nearest last
     std::vector<uint64_t> again_;                               // something new in them
     std::vector<Blow> trials_;
-    static constexpr uint64_t kRuts = uint64_t(1) << 61;
+    static constexpr uint64_t kRuts = uint64_t(1) << 61, kFloor = uint64_t(1) << 60;
+    std::unordered_map<uint64_t, std::pair<uint64_t, std::vector<Dig>>> floors_;       // of ruins, by cell, and the tile they are of
+    std::unordered_set<uint64_t> laid_;
     std::vector<Game::Track> ruts_;                             // vehicles on their way
     std::deque<uint64_t> rutted_;                               // owners in the earth, the oldest first
     double dugX_ = 1e18, dugY_ = 0;
@@ -215,6 +220,11 @@ private:
         if (std::hypot(x - dugX_, y - dugY_) > 60 || fresh_) {
             dugX_ = x, dugY_ = y, fresh_ = false, todo_.clear();
             for (auto it = dug_.begin(); it != dug_.end();) if (farOf(*it, x, y) > reach + 200) earth.set(*it, {}), it = dug_.erase(it); else ++it;
+            for (auto it = laid_.begin(); it != laid_.end();) if (!floors_.count(*it)) earth.set(*it, {}), it = laid_.erase(it); else ++it;
+            for (const auto& [owner, f] : floors_) {
+                const Dig& d = f.second[0];
+                if (std::hypot(d.x - x, d.y - y) < reach) earth.set(owner, f.second), laid_.insert(owner); else if (laid_.erase(owner)) earth.set(owner, {});
+            }
             for (const auto& [cell, c] : cells_) if (!dug_.count(cell)) if (const double d = farOf(cell, x, y); d < reach) todo_.push_back({d, cell});
             std::sort(todo_.begin(), todo_.end(), std::greater<>());
         }
@@ -307,7 +317,7 @@ private:
             return Harm::Land(std::move(t->things), std::move(water));
         }, g.patient);
         for (size_t i = looks_.size(); i < harm_.all().size(); ++i) { looks_.push_back(find(v, harm_.all()[i])); if (looks_.back().whole < 0) harm_.undrawn(i); }
-        for (const uint64_t k : harm_.changed()) v.terrain.reworn(k);
+        for (const uint64_t k : harm_.changed()) v.terrain.reworn(k), stale_.insert(k);
         // For the ear: what has given way since the last picture.
         for (auto& h : g.heard) std::erase_if(h.breaks, [&](auto& b) { return b.at < last_ - 60; });
         for (const auto& f : harm_.falls()) {
@@ -324,6 +334,76 @@ private:
     }
     double heardTo_ = 0;
 
+    // ---- What is left, for whoever walks there -------------------------------------------------------------------
+    struct Piece { Broken b; int ruin, whole; float scale; };
+    struct Tile { uint64_t key; std::shared_ptr<const Left> now; };
+    std::set<uint64_t> stale_;                                  // tiles in which something changed
+    std::future<Tile> leaving_;
+    std::unordered_map<int, std::shared_ptr<const Heap>> heaps_;       // by model; only the thread that works out a tile touches them
+    uint64_t turns_ = 0;
+    bool another_ = false;
+    std::shared_ptr<const Heap> heapOf(const render::Pack& p, int model) {
+        auto& h = heaps_[model];
+        if (h) return h;
+        const auto& m = p.models[size_t(model)];
+        const auto& l = p.levels[m.level];
+        size_t c = 0;
+        while (c + 1 < p.chunks.size() && !(uint32_t(l.vertex) >= p.chunks[c].vertex && uint32_t(l.vertex) < p.chunks[c].vertex + p.chunks[c].vertices)) ++c;
+        std::vector<render::Pack::Vertex> v(p.chunks[c].vertices);
+        std::vector<uint16_t> i(p.chunks[c].indices);
+        std::vector<float> corners;
+        if (p.read(render::Pack::Vertices, uint32_t(c), v.data()) && p.read(render::Pack::Indices, uint32_t(c), i.data()))
+            for (uint32_t k = 0; k < l.indices; ++k) for (int a = 0; a < 3; ++a) corners.push_back(m.lo[a] + m.ext[a] * float(v[size_t(uint32_t(l.vertex) - p.chunks[c].vertex) + i[l.index - p.chunks[c].index + k]].p[a]) / 65535);
+        return h = std::make_shared<Heap>(physics::heapOf(corners));
+    }
+    void leave(View& v, Game& g) {
+        if (std::exchange(another_, false)) { if (leaving_.valid()) leaving_.get(); g.left.clear(), floors_.clear(), laid_.clear(); }
+        if (leaving_.valid() && (g.patient || leaving_.wait_for(std::chrono::seconds(0)) == std::future_status::ready)) {
+            Tile t = leaving_.get();
+            auto& had = g.left[t.key];
+            // Only what matters to those who walk there: a hole in a roof does not.
+            if (!had || had->gone != t.now->gone || had->ruins.size() != t.now->ruins.size()) {
+                had = t.now;
+                // Nothing grows on the floor of a house: laid bare as under a track, by cells of 64 m.
+                std::erase_if(floors_, [&](const auto& f) { return f.second.first == t.key; });
+                const double side = map::tileSize(map::kThings), ox = map::kX0 + double(uint32_t(t.key)) * side, oy = map::kY0 + double(t.key >> 32) * side;
+                for (const auto& r : had->ruins) {
+                    const float l = float(r.heap->w) * Heap::kCell * 0.5f * r.scale - 1.2f, w = float(r.heap->h) * Heap::kCell * 0.5f * r.scale - 1.2f, half = std::min(l, w), on = std::max(l, w) - half;
+                    if (half < 0.5f) continue;
+                    const bool along = l >= w;
+                    const double x = ox + double(r.x), y = oy + double(r.y);
+                    floors_[kFloor | uint64_t(uint32_t(cellOf(x, false))) << 20 | uint32_t(cellOf(y, true))].first = t.key;
+                    floors_[kFloor | uint64_t(uint32_t(cellOf(x, false))) << 20 | uint32_t(cellOf(y, true))].second.push_back({.x = x, .y = y, .ax = on * (along ? r.c : -r.s), .ay = on * (along ? r.s : r.c), .r = half * 0.55f, .depth = 0, .rim = 0, .bare = 1});
+                }
+                fresh_ = true;
+            }
+        }
+        if (stale_.empty() || leaving_.valid()) return;
+        const uint64_t k = *stale_.begin();
+        stale_.erase(stale_.begin());
+        std::vector<Piece> all;
+        for (const uint32_t i : harm_.in(k)) if (const Broken& b = harm_.all()[i]; b.state & (Ruin | Flat) && b.sure && looks_[i].whole >= 0) all.push_back({b, looks_[i].ruin, looks_[i].whole, float(b.thing.scale) / 128 * looks_[i].fit * (b.state & Ruin ? looks_[i].ruinFit : 1)});
+        const render::Pack& pack = v.models.pack();
+        leaving_ = std::async(std::launch::async, [this, &pack, k, all = std::move(all), turn = ++turns_] {
+            auto out = std::make_shared<Left>();
+            out->turn = turn;
+            const auto side = float(map::tileSize(map::kThings));
+            for (const Piece& p : all) {
+                const map::Thing& t = p.b.thing;
+                const float x = float(t.x) / 65535 * side, y = float(t.y) / 65535 * side, turned = float(t.turn) * (2 * kPi / 256);
+                if (p.b.state & Ruin && !(p.b.state & Flat)) {
+                    if (p.ruin < 0) continue;                   // drawn as the house, sunk: it is still in the way
+                    if (const auto h = heapOf(pack, p.ruin); h->w) out->ruins.push_back({x, y, std::cos(turned), std::sin(turned), p.scale, h}); else continue;
+                }
+                out->gone.push_back({t.x, t.y, t.kind});
+                const float tall = pack.models[size_t(p.whole)].foot[5] * p.scale;
+                if (map::kindInfo(map::kindOf(t)).plant && tall > 5) out->trunks.push_back({x, y, p.b.turn, tall});
+            }
+            std::sort(out->gone.begin(), out->gone.end());
+            return Tile{k, out};
+        });
+    }
+
     // Bridges that go down now. The world knows them as blown already; until its picture of that is ready they are drawn from here.
     struct Down { map::Bridge b; double at; float lasts; uint32_t wet; };       // wet: which of the spans that fall do so into water
     std::vector<Down> down_;
@@ -337,7 +417,8 @@ private:
             uint64_t id = 0;
             std::sscanf(trial, "%lf:%lf", &lon, &lat), map::project(lon, lat, x, y), tried_ = true;
             for (const map::Bridge& b : v.world.bridges(x - 1500, y - 1500, x + 1500, y + 1500, 15)) if (const double d = std::hypot(b.x - x, b.y - y); d < best) best = d, id = b.id;
-            if (id) g.blown.push_back({id, last_ + 2 * g.reel.stretch(last_)}), v.world.setBridge(id, map::BridgeState::Blown);
+            if (id) g.blown.push_back({id, last_ + 2}), v.world.setBridge(id, map::BridgeState::Blown);
+            printf(id ? "WW2_BLOW: a bridge goes in two seconds of the game\n" : "WW2_BLOW: no bridge near there\n");
         }
         for (const Game::Blown& o : std::exchange(g.blown, {})) {
             Down d{};

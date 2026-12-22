@@ -33,7 +33,7 @@ public:
         people_ = std::clamp(people_ + (shown_ ? v.dt : -v.dt) * 3, 0.0f, 1.0f);
         for (auto& s : stages_) {
             s->m = base, s->m.people = people_, s->m.ox = s->ox, s->m.oy = s->oy, s->m.f = s->f, s->m.t = s->minutes() * 60, s->m.secs = float(std::max(1, s->now->seconds() - s->before->seconds()));
-            s->field.land.ox = s->ox, s->field.land.oy = s->oy, s->field.hurry = base.hurry;
+            s->field.land.ox = s->ox, s->field.land.oy = s->oy, s->field.land.left = &g.left, s->m.land = &s->field.land, s->field.hurry = base.hurry;
             s->field.show(*s->before, *s->now);
             roads(v, *s);
             s->drawn.clear();

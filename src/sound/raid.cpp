@@ -62,13 +62,21 @@ Plane planeAt(float t, bool dives) {
 
 void follow(std::vector<Raid>& raids, const sim::Battle& before, const sim::Battle& now) {
     const int ahead = int((2.5f - kComes) * kFastest / 60) + 1;        // seen coming
-    auto heading = [](sim::Side s, int tick) { return (s == sim::Side::Germany ? 0.0f : 3.14159f) + (chance(uint32_t(tick), 5, 3) - 0.5f) * 1.1f; };       // the Germans come from the west
+    // From their own side of the field, not quite straight: from where the middle of their companies is to where they are sent.
+    auto heading = [&](sim::Side side, int tick, Point to) {
+        double x[2] = {}, y[2] = {};
+        int n[2] = {};
+        for (const auto& c : now.companies) if (!c.gone()) x[c.side == side] += c.x / 10.0, y[c.side == side] += c.y / 10.0, ++n[c.side == side];
+        for (int q : {0, 1}) if (n[q]) x[q] /= n[q], y[q] /= n[q];
+        const double dx = n[0] && n[1] ? x[0] - x[1] : n[1] ? to.x - x[1] : 0, dy = n[0] && n[1] ? y[0] - y[1] : n[1] ? to.y - y[1] : 0;
+        return (std::hypot(dx, dy) > 1 ? float(std::atan2(dy, dx)) : side == sim::Side::Germany ? 0.0f : 3.14159f) + (chance(uint32_t(tick), 5, 3) - 0.5f) * 1.1f;
+    };
     for (const auto& s : now.strikes) {
         if (s.tick < now.tick || s.tick > now.tick + ahead) continue;
         const Point o = sent(s);
         const auto it = std::find_if(raids.begin(), raids.end(), [&](const Raid& r) { return r.tick == s.tick && r.side == s.side && r.px == o.x && r.py == o.y; });
         if (it == raids.end()) {                                // picked before anybody looked: they come straight at it
-            raids.push_back({o.x, o.y, float(s.x), float(s.y), heading(s.side, s.tick), s.tick, s.aircraft, s.side});
+            raids.push_back({o.x, o.y, float(s.x), float(s.y), heading(s.side, s.tick, o), s.tick, s.aircraft, s.side});
             if (picked(s)) raids.back().found = 1;
         } else if (picked(s) && it->state == Raid::Coming && !(it->found > 0)) it->x = float(s.x), it->y = float(s.y), it->found = now.seconds() / 60.0;
     }
@@ -78,7 +86,7 @@ void follow(std::vector<Raid>& raids, const sim::Battle& before, const sim::Batt
         Raid* best = nullptr;
         auto off = [&](const Raid& r) { return std::hypot(r.px - sent(s).x, r.py - sent(s).y); };
         for (Raid& r : raids) if (r.tick == s.tick && r.side == s.side && r.state == Raid::Nothing && (!best || off(r) < off(*best))) best = &r;
-        if (!best) raids.push_back({sent(s).x, sent(s).y, 0, 0, heading(s.side, s.tick), std::min(s.tick, before.tick), s.aircraft, s.side}), best = &raids.back();
+        if (!best) raids.push_back({sent(s).x, sent(s).y, 0, 0, heading(s.side, s.tick, sent(s)), std::min(s.tick, before.tick), s.aircraft, s.side}), best = &raids.back();
         best->x = float(s.x), best->y = float(s.y), best->state = Raid::Hits;
     }
     std::erase_if(raids, [&](const Raid& r) { return float(now.seconds() / 60.0 - 1 - r.tick) > (2.5f + kGone + float(r.aircraft) * 0.28f) * kFastest / 60 + 1.2f; });

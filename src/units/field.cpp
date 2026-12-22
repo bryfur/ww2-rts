@@ -1376,7 +1376,7 @@ void Field::shoot(const sim::Battle& before, const sim::Battle& now) {
     std::vector<sound::Shot> list;
     for (size_t i = 0; i < now.companies.size(); ++i) {
         v.first.push_back(uint32_t(v.shots.size()));
-        list.clear(), sound::fire(before, now, int(i), list), mark(now, int(i), list);
+        list.clear(), sound::fire(before, now, int(i), list, tracks[i].cast->country), mark(now, int(i), list);
         const sim::Company& c = now.companies[i];
         const bool at = c.target >= 0 && !c.aimed;
         const Stance* t = at ? &tracks[size_t(c.target)].s[2] : nullptr;

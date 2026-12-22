@@ -15,6 +15,7 @@
 #include <cmath>
 #include <future>
 #include <map>
+#include <tuple>
 
 namespace app {
 namespace {
@@ -178,12 +179,15 @@ private:
             const uint8_t land = i < t.nations.size() ? t.nations[i] : 0;
             const bool road = own && g.outfits[size_t(look)].service == "refugees", winter = road ? cold : frost;
             const int kind = road ? int(i % 8) : 0;             // no two groups one behind the other are made up alike
-            auto [it, fresh] = casts_.try_emplace({(own ? look : -1 - c.type) + kind * 65536, (units::looksAge(day) * 2 + winter) << 16 | int(n) << 8 | land});
+            const std::string* country = nullptr;
+            for (auto& q : v.world.countries) if (land && q.id == land) country = &q.name;
+            const std::string special = country ? units::specialDress((own ? g.outfits[size_t(look)].name + " " : "") + c.name, *country) : "";
+            auto [it, fresh] = casts_.try_emplace({(own ? look : -1 - c.type) + kind * 65536, (units::looksAge(day) * 2 + winter) << 16 | int(n) << 8 | land, special});
             if (fresh) {
                 units::Kit k = units::kitOf(c.type, c.side);
                 if (own) { const Outfit& o = g.outfits[size_t(look)]; k = units::kitOf(o.name, o.branch, n, o.men, o.weapons, o.vehicles), k.service = o.service; }
-                k.nation = n, k.day = day, k.winter = winter;
-                for (auto& q : v.world.countries) if (land && q.id == land) k.country = q.name;
+                k.nation = n, k.day = day, k.winter = winter, k.special = special;
+                if (country) k.country = *country;
                 it->second = units::make(k, units::hashOf(uint32_t(look), uint32_t(c.type), 99 + uint32_t(kind)));
                 if (own) for (auto& w : k.weapons) it->second.arms.push_back(w.name);
             }
@@ -195,7 +199,7 @@ private:
     int wars_ = 0;                                              // Game::wars, when it was looked at last
     int looked_ = -1;
     size_t watched_ = 0;
-    std::map<std::pair<int, int>, units::Cast> casts_;          // by outfit, or by type below 0; and by whose figures it wears, whose army it is, and the age of looks.tsv
+    std::map<std::tuple<int, int, std::string>, units::Cast> casts_;        // by outfit, or by type below 0; by whose figures it wears, whose army it is, and the age of looks.tsv; and by a dress of its own
 
     // Morning mist, as thick as the battle says one can see; it lies on the lower part of the ground. The land draws it.
     void mist(View& v) {

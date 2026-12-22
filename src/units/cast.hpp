@@ -62,6 +62,7 @@ struct Kit {
     struct Part { std::string name; int count, group; };        // group: of the weapons, or kind of the vehicles
     std::string name;
     Nation nation = German;
+    std::string special;                                        // specialDress()
     bool winter = false;                                        // coats, if the file has them
     std::string service;                                        // as Outfit::service: "wounded", "prisoners", "refugees" and so on
     int day = kWarDay;                                          // of the calendar, for looks
@@ -77,6 +78,9 @@ Kit kitOf(const std::string& name, sim::Branch branch, Nation nation, int men, c
 Cast make(const Kit& kit, uint32_t seed);
 // Armies without models of their own yet have what is nearest. [ours]
 Nation likeness(const std::string& country);
+// Troops with a dress of their own, by a company's name or its division's: "alpine ", "blackshirt " and so on, put before the role when looks.tsv is
+// asked. It finds the plain role where there is no line with the word. Empty for all others.
+const char* specialDress(const std::string& name, const std::string& country);
 // The model for a name. `own`: false if it is only a stand-in for something we have no model of.
 Model vehicleModel(const std::string& name, Nation nation, bool& own);
 struct Heavy { Model model; int crew; float reach; bool direct; };         // reach: from the wheels to the end of the trail, 0 if it is carried

@@ -128,6 +128,10 @@ void Figures::usePack(app::View& v) {
         std::istringstream some(lookName(uint16_t(l)));
         for (std::string n; some >> n;) find(p, n, table.looks[size_t(l)]);
     }
+    std::vector<bool> there;
+    there.resize(size_t(looks()));
+    for (size_t l = 0; l < there.size(); ++l) there[l] = table.looks[l].many > 0;
+    looksMade(std::move(there));
     // What the hands hold besides the weapon; these pieces hang on the same skeleton, so they take the same pose.
     static const struct { const char *clip, *prop; } kHeld[] = {{"Dig", "Prop_Spade"}, {"Load", "Prop_Shell"}, {"Serve.1", "Prop_Shell"}, {"Observe", "Prop_Glasses"}, {"Throw", "Prop_Grenade"}, {"Eat.2", "Prop_Bottle"},
         {"Eat", "Prop_Tin"}, {"PullGun", "Prop_Rope"}, {"CarryHeavy", "Prop_Tube"}, {"StretcherCarry.0", "Prop_Stretcher"}, {"MapTable", "Prop_Map"}, {"MapRead", "Prop_Map"}, {"Phone", "Prop_Phone"}, {"LayMine", "Prop_Mine"}, {"CutWire", "Prop_Cutter"},
@@ -159,7 +163,7 @@ void Figures::usePack(app::View& v) {
 static uint32_t snorm(float v) { return uint32_t(uint16_t(int16_t(std::clamp(v, -1.0f, 1.0f) * 32767))); }
 bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
     const Known& own = known(m);
-    const Known& k = m == Horse && table.mount[p.nation].many ? table.mount[p.nation] : kindOf(m, p.look);
+    const Known& k = m == Horse && !p.look && table.mount[p.nation].many ? table.mount[p.nation] : kindOf(m, p.look);
     if (!k.many) return false;
     const render::Pack& pack = pack_->pack();
     const uint32_t who = p.who ? p.who : f.tint, hash = hashOf(who);

@@ -59,6 +59,15 @@ Nation likeness(const std::string& country) {
     return country == "Soviet Union" ? Soviet : Polish;
 }
 
+const char* specialDress(const std::string& name, const std::string& country) {
+    static const struct { const char *country, *part, *word; } known[] = {
+        {"Italy", "Blackshirt", "blackshirt "}, {"Italy", "Bersaglieri", "bersaglieri "}, {"Italy", "Alpine", "alpine "}, {"France", "Alpine", "alpine "}, {"France", "ortress", "fortress "}, {"France", "Fortified", "fortress "},
+        {"France", "African", "african "}, {"France", "Moroccan", "african "}, {"France", "Algerian", "african "}, {"France", "Tunisian", "african "}, {"France", "Senegalese", "african "}, {"France", "pahi", "african "},
+        {"Spain", "Moroccan", "moroccan "}, {"Spain", "Regulares", "moroccan "}, {"Spain", "Requet", "requete "}, {"Spain", "Navarr", "requete "}, {"Spain", "Civil Guard", "civil guard "}, {"Spain", "Assault Guard", "assault guard "}};
+    for (auto& k : known) if (country == k.country && has(name, k.part)) return k.word;
+    return "";
+}
+
 Kit kitOf(int type, sim::Side side) {
     const sim::CompanyType& t = sim::types[type];
     Kit k;
@@ -267,12 +276,13 @@ static void atWork(Cast& c, Maker& k, const std::string& service, const std::str
 static void dressUp(Cast& c, const Kit& t, const std::string& country) {
     const bool own = country == "Germany" || country == "Poland" || country == "Soviet Union", engineers = has(t.name, "ngineer") || has(t.name, "ioneer"), signals = has(t.name, "ignal");
     std::map<std::string, uint16_t> known;
-    auto wears = [&](const char* what) {
+    auto wears = [&](const std::string& what) {
         auto [it, fresh] = known.try_emplace(what);
-        if (fresh) it->second = lookOf(what, country, t.day);
+        if (fresh) it->second = lookOf(t.special + what, country, t.day);
         return it->second;
     };
     for (Item& it : c.items) {
+        if (it.role == Item::Mount && horse(it.model) && !own) it.look = wears("riding horse");
         if (it.look || !man(it.model)) continue;
         const int kind = int(it.model) % 3;                     // GermanRifle, GermanLmg, GermanBare and so on
         static_assert(GermanRifle % 3 == 0 && PolishBare % 3 == 2 && SovietRiderLmg % 3 == 1);
@@ -285,7 +295,7 @@ static void dressUp(Cast& c, const Kit& t, const std::string& country) {
         else if (signals && kind == 2) l = wears("signaller");
         else if (t.service == "medical" && kind == 2) l = wears("medic");
         if (!l && t.winter && kind == 0) l = wears("winter rifleman");
-        if (!l) l = wears(it.model != it.marching ? "rifleman" : kind == 0 ? "rifleman" : kind == 1 ? "light gunner" : "unarmed soldier");
+        if (!l) l = wears(std::string(rider ? "riding " : "") + (it.model != it.marching ? "rifleman" : kind == 0 ? "rifleman" : kind == 1 ? "light gunner" : "unarmed soldier"));
         it.look = l;
     }
 }
@@ -428,6 +438,7 @@ static Cast put(const Kit& t, uint32_t seed) {
             if (reach > 0 && trucks) it.host = int16_t(carriers[size_t(i) % carriers.size()]), it.hosted = 1 << Column, it.at[Column] = {-2.95f - reach, 0};
             if (reach > 0 && !trucks) {               // six horses to a gun, whoever else walks
                 Item l{Item::Transport, Limber, Limber};
+                l.look = look("limber");
                 l.at[Line] = {-145 + k.r(4), u * 0.7f + k.r(3)}, l.at[Rest] = {-34, u * 0.5f};
                 l.at[Column] = {-tail - 8, 0}, tail += 20;
                 limber = k.add(l);
@@ -488,7 +499,7 @@ static Cast put(const Kit& t, uint32_t seed) {
     const int squads = std::max(1, std::min(9, line / 6)), per = (line + squads - 1) / squads;
     for (int i = 0; i < leaders; ++i, --men) {
         Item n{Item::Leader, i ? carries : bare, carries};
-        n.index = int16_t(i), n.look = c.unarmed || rides ? uint16_t(0) : i ? lookOf("leader", cloth, t.day) : lookOf(t.service == "staff" ? "staff officer" : "officer", cloth, t.day), n.rests = n.look;
+        n.index = int16_t(i), n.look = c.unarmed || rides ? uint16_t(0) : i ? lookOf(t.special + "leader", cloth, t.day) : lookOf(t.special + (t.service == "staff" ? "staff officer" : "officer"), cloth, t.day), n.rests = n.look;
         n.at[Line] = {-28 - float(i / 2) * 26 + k.r(4), (i % 2 ? 1.0f : -1.0f) * (12 + k.r(6))}, n.at[Rest] = {22 + k.r(2), k.r(6)};
         k.add(n);
     }
@@ -502,7 +513,7 @@ static Cast put(const Kit& t, uint32_t seed) {
         const bool gunner = s * light / squads != (s + 1) * light / squads && p == per / 2;
         Item n{Item::Rifleman, gunner ? lmgun : carries, gunner ? lmgun : carries};
         n.index = int16_t(s), n.rests = rests, n.trench = !c.unarmed, n.front = pv, n.leads = p == std::max(0, per / 2 - 1) && !gunner && per > 4;
-        if (n.leads && !rides && !c.unarmed) n.look = lookOf("leader", cloth, t.day);
+        if (n.leads && !rides && !c.unarmed) n.look = lookOf(t.special + "leader", cloth, t.day);
         n.at[Line] = {pv + (n.leads ? 5.5f : p % 2 ? -7.0f : 0.0f) - std::fabs(float(p) - float(per) / 2) * 0.35f + k.r(2.2f), u + k.r(0.9f)};
         const float a = float(p) / float(per) * 6.283f, rr = 2.6f + float(p % 3) * 0.9f;                  // sitting around in squads
         n.at[Rest] = {8 - float(s / 3) * 15 + std::cos(a) * rr + k.r(0.4f), (float(s % 3) - 1) * 17 + std::sin(a) * rr + k.r(0.4f)};

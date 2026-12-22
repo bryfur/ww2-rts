@@ -2,6 +2,7 @@
 // over the minute and over the company's front. A function of the battle alone, so whoever draws
 // muzzle flashes can ask for the same list and be in step with what is heard.
 #pragma once
+#include "physics/mark.hpp"
 #include "sim/sim.hpp"
 #include <vector>
 
@@ -22,6 +23,7 @@ struct Shot {
     bool vehicle;                                               // fired by one
     int8_t group;                                               // of the company's weapons, or kind of its vehicles
     uint8_t gun;                                                // which one of those: whoever draws them can say where it stands
+    physics::Mark mark{};                                       // the one of the record that it is, when it leaves its trace on the ground
     bool kill = false;                                          // puts a vehicle out of action: set by whoever draws the battle
 };
 Arm armOf(const sim::Weapon& w, sim::Side side, const char* vehicle);       // vehicle: its name, or null for men on foot

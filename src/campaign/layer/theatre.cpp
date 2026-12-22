@@ -206,6 +206,7 @@ bool Theatre::hours(Game& g, int hour) {
     for (;;) {
         if (fights_->busy()) { if (!fights_->ready() && !g.patient) return false; still(g); }
         if (c.hour >= hour) return true;
+        if (g.hashes) printf("hash %d %016llx\n", c.hour, static_cast<unsigned long long>(fights_->hash(c)));
         c.step(), stage_.heard(c);
         if (c.hour <= c.start) continue;                        // war is declared in the first hour
         if (eve_) {                                             // Mokra begins with the war, and is one of its battles from now on

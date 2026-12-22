@@ -94,6 +94,23 @@ vec3 tilled(Field field, ivec2 w, vec2 f, float foot, int style, float n3, float
     return srgb(col);
 }
 
+// White horses: on the crests, which lie across the wind and run before it; none below 4 m/s, a hundredth of the sea at 10, more in a gale.
+float whitecaps(float foot) {
+    float U = length(frame.wind);
+    if (U < 4.0) return 0.0;
+    vec2 e = frame.wind / U, p = frame.eye + vPos.xy;
+    float L = 5.0 + 1.3 * U;                                        // from crest to crest, metres
+    vec2 q = vec2(dot(p, e) - frame.time * 0.55 * sqrt(L), dot(p, vec2(-e.y, e.x)));      // along the wind and across it
+    #define SEA(x, y, o) textureLod(sampler2D(noises, REPEAT), q / (256.0 * vec2(x, y)) + o, log2(max(foot * 3.0 / min(x, y), 1.0))).r
+    float h = SEA(L * 0.5, L * 1.7, vec2(0.0)) * 0.6 + SEA(L * 0.23, L * 0.9, vec2(0.37, 0.61)) * 0.4;
+    float gusts = SEA(150.0, 90.0, vec2(0.13, 0.29));
+    float least = mix(0.90, 0.66, smoothstep(4.0, 17.0, U)) - 0.10 * (gusts - 0.5);
+    float white = smoothstep(least, least + 0.07, h);
+    // Close up a crest breaks into lace, with a tail of thinner foam behind it.
+    float lace = SEA(0.7, 1.1, vec2(0.71, 0.17)) * 0.6 + SEA(0.28, 0.4, vec2(0.43, 0.83)) * 0.4;
+    white *= mix(smoothstep(0.38, 0.62, lace + 0.22 * white), 0.75, smoothstep(0.35, 1.2, foot));
+    return white * 0.75;
+}
 vec4 edges(uint layer, vec2 p, float size) {                        // metres to the edge of border, river, rail, road; below 0 inside
     return (texture(sampler2DArray(lines, SMOOTH), vec3((p * 256.0 + 1.0) / 258.0, layer)) * 12.0 - 4.0) * size / 256.0;
 }
@@ -225,6 +242,36 @@ void main() {
         ground = mix(ground, srgb(mix(vec3(0.36, 0.33, 0.22), vec3(0.31, 0.37, 0.17), step(0.45, n2))), bank * 0.7 * (1.0 - smoothstep(1.5, 5.0, foot)));
     }
 
+    // What was dug or blown out of it: earth from below, blacker where it burned.
+    float bare_ = 0.0, deep_ = 0.0;
+    vec2 crumbs = vec2(0);
+    if (foot < 9.0) {
+        for (int l = foot < 0.35 ? 0 : foot < 1.6 ? 1 : 2; l < 3; ++l) {
+            vec2 q = abs(vPos.xy - frame.earth[l].xy);
+            float in_ = frame.earth[l].z, share = 1.0 - smoothstep(0.88 * in_, in_, max(q.x, q.y));
+            if (share <= 0.0) continue;
+            vec2 uv = digAt(vPos.xy, l);
+            vec2 soil = textureLod(sampler2DArray(soils, REPEAT), vec3(uv, l), 0.0).rg * share * (1.0 - smoothstep(4.0, 9.0, foot));
+            if (soil.r + soil.g < 0.004) break;
+            if (l < 2) {
+                float e = 1.0 / float(textureSize(digs, 0).x);
+                #define H(o) textureLod(sampler2DArray(digs, REPEAT), vec3(uv + (o) * e, l), 0.0).r
+                vec2 rise = vec2(H(vec2(1, 0)) - H(vec2(-1, 0)), H(vec2(0, 1)) - H(vec2(0, -1))) * 15.99976 / (2.0 * e * frame.earth[l].w);
+                g += rise * share;
+                deep_ = (H(vec2(0)) * 15.99976 - 8.0) * share;
+            }
+            bare_ = soil.r;
+            vec3 below = style == RUSSIAN ? mix(vec3(0.23, 0.18, 0.14), vec3(0.31, 0.25, 0.19), n3) : style == SOUTH ? mix(vec3(0.50, 0.36, 0.24), vec3(0.58, 0.45, 0.32), n3) : mix(vec3(0.33, 0.26, 0.18), vec3(0.45, 0.36, 0.26), n3);
+            float clods = noise(w, f, 1, 51u, foot);
+            below *= 0.80 + 0.4 * clods;
+            crumbs = vec2(clods - noise(w, f + vec2(0.18, 0), 1, 51u, foot), clods - noise(w, f + vec2(0, 0.18), 1, 51u, foot)) * 1.6 * min(1.0, bare_ * 2.0) * (1.0 - smoothstep(0.1, 0.4, foot));
+            ground = mix(ground, srgb(below), smoothstep(0.10, 0.60, bare_ + (0.8 * (clods - 0.5) + 0.3 * (n3 - 0.5)) * step(0.02, bare_)) * (1.0 - 0.6 * step(0.5, a.x)));
+            ground *= 1.0 - 0.75 * soil.g;
+            furrow *= 1.0 - bare_;
+            break;
+        }
+    }
+
     // What the weather has done. Snow lies thinner on the plough's ridges, under trees and on steep slopes, and thicker up the hills.
     vec2 stray = vec2(noise(w, f, 90000, 41u, foot) + 0.5 * noise(w, f, 31000, 42u, foot), noise(w, f, 90000, 43u, foot) + 0.5 * noise(w, f, 31000, 44u, foot)) - 0.75;      // the squares it is known by should not show
     vec4 sky = texture(sampler2D(skies, SMOOTH), (vec2(w - MAP_ORIGIN) + f) / 8192000.0 + stray * 0.03);
@@ -232,22 +279,25 @@ void main() {
     float depth_ = sky.r * 60.0 * (1.0 + hill) - 6.0 * steep - 2.0 * (n2 - 0.4) - 1.5 * (n3 - 0.5) + 6.0 * (n0 - 0.5) * smoothstep(20.0, 200.0, foot);
     float white = smoothstep(0.0, 6.0, depth_) * step(0.004, sky.r);
     white *= 1.0 - 0.55 * a.y * smoothstep(0.7, 2.0, foot);                          // from above, dark crowns show through
-    float mud = sky.g * (1.0 - smoothstep(0.1, 0.3, sky.b));
+    white *= 1.0 - 0.9 * smoothstep(0.2, 0.7, bare_);
+    float mud = sky.g;                                               // frost in the ground is reckoned with already; sky.b is the ice on lakes, which lies long into the thaw
     ground *= 1.0 - (0.30 * mud + 0.12 * min(1.0, sky.a * 4.0)) * (1.0 - a.y);
     float puddle = 0.0;
     if (mud > 0.15 && foot < 1.5) puddle = smoothstep(0.78 - 0.22 * mud, 0.84 - 0.22 * mud, n3 * 0.55 + n2 * 0.45) * (1.0 - smoothstep(0.02, 0.10, steep)) * (1.0 - foot / 1.5) * (a.z * smoothstep(0.0, 0.3, abs(furrow)) + 0.6 * a.w);
+    if (mud > 0.3 && deep_ < 0.0) puddle = max(puddle, smoothstep(0.03, -0.03, deep_ + mix(1.6, 0.30, smoothstep(0.3, 0.8, mud))));         // water stands in the holes
     ground = mix(ground, vec3(0.80, 0.83, 0.88) * (0.94 + 0.10 * n1), white * 0.96);
 
     // Light. From high up relief is drawn stronger, lit from the north-west as maps are.
     float relief = mix(1.0, 9.0, smoothstep(3.0, 11.0, log(max(foot, 1.0)) * 1.4));
     vec3 nrm = normalize(vec3(-g * relief, 1.0));
     if (close > 0.0) nrm = normalize(nrm + vec3(0.12 * furrow * a.z, 0, 0));
+    nrm = normalize(nrm + vec3(crumbs, 0));
     if (foot < 1.0) nrm = normalize(nrm + vec3(noise(w, f, 2, 35u, foot) - 0.5, noise(w, f, 2, 36u, foot) - 0.5, 0) * 0.16 * (1.0 - foot));
     float high = smoothstep(1.0, 5.5, log(max(foot, 0.1)));
     vec3 sun = normalize(mix(frame.sun, normalize(vec3(-0.55, 0.55, 0.62)), high));
     float lit = max(dot(nrm, sun), 0.0) / max(sun.z, 0.2);
     lit *= sunlight(vPos, vec3(0, 0, 1), frame.shadeTexel, frame.shade) * cloudShade(vPos);
-    vec3 light = frame.sunlit * vec3(0.62, 0.64, 0.69) * lit + frame.skylit * (0.55 + 0.45 * nrm.z);
+    vec3 light = frame.sunlit * vec3(0.62, 0.64, 0.69) * lit + frame.skylit * (0.55 + 0.45 * nrm.z) / (1.0 + 0.7 * max(-deep_, 0.0));
     vec3 col = ground * light;
 
     if (puddle > 0.0) { vec3 r = reflect(normalize(vPos), vec3(0, 0, 1)); col = mix(col, mix(srgb(vec3(0.27, 0.23, 0.18)) * light, skyColour(r), 0.45), puddle * (1.0 - white)); }
@@ -266,15 +316,15 @@ void main() {
             float k = 1.0 - foot / 6.0;
             wn = normalize(vec3((e * (sea ? 0.14 : 0.06) + big * (sea ? 0.16 : 0.03)) * k, 1.0));
             if (sea) {
-                // White horses: small, in patches where the wind is fresher.
-                foam = smoothstep(0.69, 0.87, noise(w + drift, f + fract(vec2(s, s * 0.6)), 4, 24u, foot) * 0.55 + noise(w - drift, f, 11, 25u, foot) * 0.45)
-                     * smoothstep(0.30, 0.95, noise(w + drift, f, 170, 26u, foot)) * 0.42 * k;
+                foam = whitecaps(foot) * k;
                 foam = max(foam, (1.0 - smoothstep(0.75, 0.98, a.x)) * smoothstep(0.35, 0.6, n3 * 0.5 + 0.5 * fract(s * 0.12 + n1)) * 0.8 * k);         // surf
             }
         }
         vec3 r = reflect(view, wn);
         float fres = 0.02 + 0.98 * pow(max(1.0 - max(dot(-view, wn), 0.0), 0.0), 5.0);
-        vec3 deep = sea ? srgb(mix(vec3(0.17, 0.29, 0.36), vec3(0.20, 0.34, 0.40), n0)) : srgb(mix(vec3(0.20, 0.27, 0.28), vec3(0.24, 0.30, 0.27), n1));      // rivers carry silt
+        // Rivers carry silt; where one meets the sea it thins out over some hundred metres.
+        float silt = abs(high_) > 0.6 ? 1.0 : 0.45 * (1.0 - smoothstep(0.0, min(20.0, t.size * 7.9 / 256.0), near.y)) * (0.6 + 0.8 * n1);
+        vec3 deep = mix(srgb(mix(vec3(0.17, 0.29, 0.36), vec3(0.20, 0.34, 0.40), n0)), srgb(mix(vec3(0.20, 0.27, 0.28), vec3(0.24, 0.30, 0.27), n1)), min(silt, 1.0));
         deep = mix(deep, srgb(mix(vec3(0.21, 0.33, 0.41), vec3(0.24, 0.37, 0.44), n0)), smoothstep(12.0, 60.0, foot));
         vec3 sky_ = skyColour(normalize(vec3(r.xy, abs(r.z) + 0.02)));
         vec3 water = mix(deep * (0.45 + 0.55 * light), min(sky_, vec3(1.6)), fres * (1.0 - high));
@@ -331,7 +381,7 @@ void main() {
             if (foot < 2.0) col = mix(col, srgb(vec3(0.50, 0.46, 0.31)) * light, verge * 0.6 * (1.0 - smoothstep(0.8, 2.0, foot)));
             float casing = dry * (1.0 - smoothstep(0.4, 1.5, e / px)) * smoothstep(2.0, 6.0, foot) * (kind <= SECONDARY ? 0.45 : 0.2);
             col = mix(col, srgb(vec3(0.20, 0.17, 0.13)), casing * seen);
-            on *= dry;
+            on *= dry * (1.0 - smoothstep(0.15, 0.6, bare_));
             col = mix(col, c, on * seen * (kind == TRACK ? 0.85 : 0.96));
         }
         float river = 1.0 - smoothstep(0.55, 1.5, near.y / px);

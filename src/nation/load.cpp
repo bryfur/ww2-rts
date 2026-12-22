@@ -490,17 +490,22 @@ std::string findData(const std::string& program) {
 }
 
 // ---- The war as it went ---------------------------------------------------------------------------------------
-// What was his for a time goes back to what history had by then, or to what held on the first day where history never touched it.
-static void freed(const Files& f, Economy& e) {
-    for (auto& key : e.release()) {
+// What was his for a time goes back to what history had by then; or, where history never touched it or he goes his own way, to what it was before.
+static void freed(const Files& f, Economy& e, bool history) {
+    for (auto& [key, before] : e.release()) {
         const Change* last = nullptr;
-        for (auto& c : f.choices) if (c.key == key && c.day <= e.today()) last = &c;
-        if (last) { set(e.policy, *e.data, key, last->value); continue; }
-        for (auto& [name, value] : list(f.start, *e.data)) if (name == key) set(e.policy, *e.data, key, value);
+        if (history) for (auto& c : f.choices) if (c.key == key && c.day <= e.today()) last = &c;
+        set(e.policy, *e.data, key, last ? last->value : before);
     }
 }
+void lapse(const Files& f, Economy& e) { freed(f, e, false); }
+void decree(Economy& e, const std::string& key, int64_t value, int until) {
+    int64_t before = 0;
+    for (auto& [name, v] : list(e.policy, *e.data)) if (name == key) before = v;
+    if (set(e.policy, *e.data, key, value)) e.hold(key, until, before);
+}
 void decide(const Files& f, Economy& e) {
-    freed(f, e);
+    freed(f, e, true);
     for (auto& c : f.choices) if (c.day == e.today() && !e.his(c.key)) set(e.policy, *e.data, c.key, c.value);
 }
 bool happen(const Change& c, Economy& e) { return event(&e, nullptr, *e.data, c.key, c.value, c.from); }
@@ -523,7 +528,7 @@ void ask(const Economy& e, Demand& q, const int64_t (&weight)[kFronts]) {
 Demand Replay::day(Economy& e) {
     const Data& d = *e.data;
     const int today = e.today();
-    if (choices) freed(files, e);
+    if (choices) freed(files, e, true); else lapse(files, e);
     for (; choice < files.choices.size() && files.choices[choice].day <= today; ++choice)
         if (choices && !e.his(files.choices[choice].key)) nation::set(e.policy, d, files.choices[choice].key, files.choices[choice].value);
     for (; event < files.events.size() && files.events[event].day <= today; ++event) nation::event(&e, this, d, files.events[event].key, files.events[event].value, files.events[event].from);

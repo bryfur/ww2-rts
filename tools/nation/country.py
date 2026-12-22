@@ -64,6 +64,85 @@ class Country:
         if left: raise SystemExit(f'{self.id}: Germany has no such rows: {", ".join(left)}')
         self.write('start.tsv', about, head, out)
 
+    def extra(self, rows):                                      # rows that Germany's start of 1939 does not have
+        with open(self.out + '/start.tsv', 'a', encoding='utf8') as f:
+            for r in rows: f.write('\t'.join(map(str, r)) + '\n')
+
+    def designs(self, rows, about):
+        self.price = {d[0]: d[5] for d in rows}
+        self.write('designs.tsv', about, ['id', 'name', 'kind', 'shop', 'from', 'price_rm', 'steel_kg', 'aluminium_kg', 'rubber_kg', 'build_months', 'learn', 'stock', 'fielded', 'source', 'note'], rows)
+
+    def regions(self, rows, about):                             # id, name, eight plants and the floor in thousandths
+        self.write('regions.tsv', about, ['id', 'name', *PLANTS, 'floor', 'held', 'working', 'taken_from', 'own_ore', 'source', 'note'], [[*r, 1000, 1000, '', 0, 'ours', ''] for r in rows])
+
+    # id, name, good, tonnes or pieces a month, price, thousandths in free currency, route at sea, source, note, from, until; `blockade`: ids that nothing but a blockade shuts.
+    def routes(self, rows, about, shut=()):
+        out = []
+        for i, name, good, v, price, free, sea, source, note, *when in rows:
+            start, until = (when + ['', ''])[:2]
+            out.append([i, name, good, start, until, *(v if isinstance(v, (list, tuple)) else [v] * 12), price, free, 0, 0 if i in shut else 1, sea, '', source, note])
+        self.write('routes.tsv', about, ['id', 'name', 'good', 'from', 'until', 'jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec', 'price', 'free', 'pay', 'open', 'sea', 'blockade', 'source', 'note'], out)
+
+    # Curves of its own; metal in shells and arms and the weather on the railways are Germany's, and nobody is brought to work by force.
+    def curves(self, own, at='1939-09'):
+        have = {r[0] for r in own}
+        base = [('productivity', at, 1000, '', 'ours', ''), ('steel_shell', at, 3400, '', 'borrowed', ''), ('copper_shell', at, 40, '', 'borrowed', ''), ('copper_arms', at, 21.4, '', 'borrowed', ''), ('foreign', at, 0, 'million', 'ours', 'Nobody is brought by force in these books'),
+                ('camps', at, 0, 'thousand', 'ours', ''), ('invisibles', at, 0, 'MRM', 'ours', ''), ('invisibles_free', at, 0, 'MRM', 'ours', '')]
+        rows = [r for r in base if r[0] not in have] + list(own) + [(r['id'], r['month'], r['value'], r['unit'], 'borrowed', '') for r in self.germany('curves.tsv')[1] if r['id'] == 'rail_weather' and 'rail_weather' not in have]
+        self.write('curves.tsv', 'Columns as in data/nation/curves.tsv.', ['id', 'month', 'value', 'unit', 'source', 'note'], rows)
+
+    def types(self, rows, about):                               # id, name, men, horses, weeks, equipment, start, note
+        self.write('types.tsv', about, ['id', 'name', 'men', 'horses', 'weeks', 'equipment', 'start', 'division', 'service', 'becomes', 'source', 'note'], [[*t[:7], 1, 'army', '', 'OOB', t[7]] for t in rows])
+        self.write('establishments.tsv', 'None by date yet.', ['type', 'pattern', 'from', 'start', 'tractor', 'source', 'note'], [])
+        self.write('food.tsv', 'Nothing is taken from others.', ['id', 'name', 'region', '1939', '1940', '1941', '1942', '1943', '1944', 'workers', 'since', 'source', 'note'], [])
+
+    def pipeline(self, rows, about):
+        self.write('pipeline.tsv', about, ['plant', 'month', 'value', 'unit', 'source', 'confidence', 'note'], rows)
+
+    def cohorts(self, births, serving, about, source='ours'):   # births by year, thousands
+        self.write('cohorts.tsv', about, ['born', 'births', 'serving', 'source', 'note'], [[y, round(b * 1000), serving(y), source, ''] for y, b in sorted(births.items())])
+
+    # What history decided. dials: {key: value} on the first day; made: {design: pieces a month} in the months given: times its price they are the shares of the models. Steel and floor stay as
+    # out/economy --fit left them; `first`: where it begins to look.
+    def choices(self, dials, made, months, first, more=()):
+        day = self.start
+        rows = [(day, k, v, '', 'borrowed', '') for k, v in COMMON.items() if k not in dials] + [(day, k, v, '', 'ours', '') for k, v in dials.items()]
+        last = {}
+        for i, m in enumerate(months):
+            for k, v in made.items():
+                rm = round(v[i] * self.price[k] / 1000)
+                if rm != last.get(k): rows.append((f'{m}-01', f'mix.{k}', rm, '', 'ours', '')); last[k] = rm
+        rows += [(day, 'mix.civil', 1, '', 'borrowed', ''), *more]
+        path, fitted = self.out + '/choices_history.tsv', ''
+        if os.path.exists(path):
+            t = open(path, encoding='utf8').read()
+            if '# Fitted by' in t: fitted = t[t.index('# Fitted by'):]
+        if not fitted: fitted = ''.join(f'{day}\t{k}\t{v}\t\tfit\t\n' for k, v in first.items())
+        self.write('choices_history.tsv', 'What the country decided, month by month; keys as in data/nation/choices_history.tsv. The shares of the models are what was made times its price; steel and floor are fitted to it by out/economy --fit.', ['date', 'key', 'value', 'unit', 'source', 'note'], sorted(rows, key=lambda r: r[0]))
+        open(path, 'a', encoding='utf8').write(fitted)
+
+    def events(self, rows):
+        self.write('events_history.tsv', 'What the war did, for running the economy alone.', ['date', 'key', 'value', 'unit', 'source', 'note', 'needs', 'from', 'war'], [[*r, *([''] * (9 - len(r)))] for r in rows])
+
+    def history(self, rows, about):                             # series, from, to, a month, unit, source, note
+        self.write('history.tsv', about, ['series', 'from', 'to', 'per_month', 'unit', 'source', 'confidence', 'note'], [[r[0], r[1], r[2], round(r[3], 2), r[4], r[5], 'medium', r[6] if len(r) > 6 else ''] for r in rows])
+
+    def names(self, about, **words):
+        self.write('names.tsv', about, ['key', 'text'], list(words.items()))
+
+    def record(self, mine, since='1939-09'):                    # out of record.tsv; whoever is not in `mine` is named
+        path = os.path.join(self.root, 'data/countries', self.id, 'record.tsv')
+        if not os.path.exists(path): path = os.path.join(self.root, '../countries/data/countries', self.id, 'record.tsv')
+        self.write('facts.tsv', f'The record of data/countries/{self.id}/record.tsv from {since} on, in the form of data/nation/facts.tsv.', ['month', 'text', 'source', 'confidence', 'place', 'by'],
+            [[r['month'][:7], r['text'], r['source'], '', '', '' if r['by'] in mine else r['by']] for r in read(path)[1] if r['month'] >= since])
+
+PLANTS = ['mines', 'oremines', 'steelworks', 'synthetic', 'refinery', 'buna', 'smelters', 'powder']
+FRONTS = ('east', 'west', 'north', 'south', 'home')
+COMMON = {'fuel.avgas.air': 1000, 'fuel.petrol.army': 480, 'fuel.petrol.air': 40, 'fuel.petrol.civil': 480, 'fuel.diesel.army': 300, 'fuel.diesel.navy': 60, 'fuel.diesel.civil': 640, 'fuel.fueloil.navy': 500, 'fuel.fueloil.civil': 500,
+    **{f'fuel.{a}.{b}': 0 for a, bs in (('avgas', 'army navy civil'), ('petrol', 'navy'), ('diesel', 'air'), ('fueloil', 'army air')) for b in bs.split()},
+    'release': 70, 'avgas': 0, 'petrol': 600, 'rail.army': 400, 'rail.coal': 250, 'rail.industry': 200, 'rail.food': 150, 'railtroops': 5,
+    **{f'air.{f}.{m}': v for f in FRONTS for m, v in zip(('superiority', 'support', 'interdiction', 'strategic'), (1000, 0, 0, 0) if f == 'home' else (450, 250, 250, 50))}}
+
 def fig(v):
     if isinstance(v, str): return v
     if v == int(v): return str(int(v))

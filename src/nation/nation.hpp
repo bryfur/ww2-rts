@@ -346,9 +346,9 @@ public:
     // Questions he has answered (papers.hpp), and the decisions that are his until a day: history's leave them alone.
     bool answered(int code) const { return std::find(settled_.begin(), settled_.end(), code) != settled_.end(); }
     void settle(int code) { settled_.push_back(code); }
-    void hold(const std::string& key, int until);
+    void hold(const std::string& key, int until, int64_t before);
     bool his(const std::string& key) const;
-    std::vector<std::string> release();         // those whose day has come: they follow history again
+    std::vector<std::pair<std::string, int64_t>> release();         // those whose day has come: they follow history again
     void gain(int64_t exchange, int from = -1);                 // gold and foreign exchange, thousands of RM; from: whose, in Data::robbed
     void join(int64_t workers, int64_t idle, int64_t trained);              // the people who come with it: at work, without work, soldiers
     void furlough(int64_t men);                 // soldiers of the field army sent home to work; negative: called back
@@ -431,7 +431,7 @@ private:
     int64_t homeCoal_ = 1000, civilGoods_ = 1000, civilPetrol_ = 400, civilDiesel_ = 600, machines_ = 1000, stores_ = 1000;
     int64_t field_ = 0;
     int32_t raised_[16] = {};
-    std::vector<int32_t> settled_, his_;        // his_: pairs of a decision's place in list() and a day
+    std::vector<int32_t> settled_, his_;        // his_: three by three: a decision's place in list(), a day, and what it was before
     std::vector<int32_t> known_, begun_;        // by Data::causes and Data::plan: the day, -1
     void plan(int year);
     int formationOf(int planned) const;
@@ -531,6 +531,9 @@ std::string findData(const std::string& program);               // data/nation b
 
 // History's decisions of today, and one event. The campaign uses these; what the fronts do and which regions are held it knows itself.
 void decide(const Files& f, Economy& e);
+void lapse(const Files& f, Economy& e);         // the same for one who follows his own plan: what he settled for a time only goes back to what it was
+// An answer from the desk: a dial by the name set() knows, on any day, until that day; then decide() or lapse() takes it back.
+void decree(Economy& e, const std::string& key, int64_t value, int until);
 bool happen(const Change& c, Economy& e);
 std::vector<const Fact*> record(const Data& d, int month);      // what was done in a month
 // The closing reckoning, for the end of the war: what was done in all, as history has it, and what this economy took. Lines that begin

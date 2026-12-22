@@ -108,6 +108,8 @@ public:
     void update(app::View&, app::Game& g) override {
         g.sheet = open_;
         if (!history_) return;
+        if (open_ && !told_) g.report("books of " + (others_.empty() ? names().land : others_));
+        told_ = open_;
         campaign::Campaign* war = !alone_ && g.war && g.war->home ? g.war : nullptr;
         // Whoever leads another country has his own books, if they are kept yet; of Germany's he knows nothing: its staff keeps them by itself, by its plan, and signs its own papers.
         nation_ = war ? g.nation : uint8_t(0);
@@ -227,6 +229,7 @@ public:
 
 private:
     std::vector<Question> asked_;                               // on the desk, with their prices
+    bool told_ = false;                                         // the log has it that the sheet is open
     std::string others_;                                        // the player's country, if it is not the one these books are of
     static std::string the(const std::string& n) { return n.starts_with("United ") || n.starts_with("Soviet ") || n == "Netherlands" ? "the " + n : n; }
     int paperDay_ = -1;
@@ -634,7 +637,7 @@ private:
         float x = r.x0, y = r.y0 + 10 * s;
         int row = 0;
         for (size_t i = 0; i < tabs_.size(); ++i) {             // index tabs, two rows
-            const float w = p.t.width(tabs_[i].name, {14 * s, 0, 0, 0, Text::Typewriter}) + (eco().peace() ? 11 : 14) * s;
+            const float w = p.t.width(tabs_[i].name, {14 * s, 0, 0, 0, Text::Typewriter}) + (eco().trades() ? 11 : 14) * s;
             if (hidden(i)) continue;
             if (row++ == 7) x = r.x0, y += 27 * s;
             Rect t{x, y - 15 * s, x + w, y + 7 * s};
@@ -642,7 +645,7 @@ private:
             if (here || over) p.t.box(t.x0, t.y0, t.x1, t.y1, alpha(kInk, here ? 0.85f : 0.12f));
             p.type(x + 7 * s, y, tabs_[i].name, 14, here ? ui::kPaper : kInk);
             hots_.push_back({t, [this, i](float) { tab_ = i; }, ""});
-            x += w + (eco().peace() ? 1 : 3) * s;
+            x += w + (eco().trades() ? 1 : 3) * s;
         }
         y += 28 * s;
         if (hidden(tab_)) tab_ = 0;

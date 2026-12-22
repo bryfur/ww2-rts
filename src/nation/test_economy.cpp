@@ -600,9 +600,13 @@ int main(int, char** argv) {
         check(!shut.running(oil), "shut by an event"), shut.flow(oil, 50);
         check(shut.running(oil) && shut.sailed(oil) && D.routes[size_t(oil)].blockade && !D.routes[size_t(narvik)].blockade, "but the navies know better");
         // What he settled for one autumn ends with it, though history has no line for it.
-        const auto once = [&](Economy& x) { if (x.today() == dayOf({1936, 10, 2})) x.policy.most = 3, x.hold("plan.most", dayOf({1937, 1, 1})); };
+        const auto once = [&](Economy& x) { if (x.today() == dayOf({1936, 10, 2})) decree(x, "plan.most", 3, dayOf({1937, 1, 1})); };
         const Economy cut36 = run(p, dayOf({1936, 12, 20}), once), after = run(p, dayOf({1937, 1, 20}), once);
         check(cut36.policy.most == 3 && after.policy.most == p.start.most, say("half an autumn's divisions, and the next year as planned: %.0f", after.policy.most));
+        Economy signed_ = quiet;                                // and with it for one who follows no history any more
+        signed_.policy.most = 7, decree(signed_, "plan.most", 2, signed_.today() + 30), decree(signed_, "plan.most", 1, signed_.today() + 40);
+        for (int i = 0; i < 45; ++i) { lapse(p, signed_); if (i == 35) check(signed_.policy.most == 1, "his second answer takes the place of the first"); signed_.day({}); }
+        check(signed_.policy.most == 7, say("then it is what it was in his own plan: %.0f", signed_.policy.most));
         // The page of a year.
         const auto page = yearly(base, p, 1937), none37 = yearly(base, p, 1940);
         for (auto& r : page) if (r.name == "Raw steel") check(std::fabs(r.now - sum(base, "steel", 1937) / 1000) < .01 && std::fabs(r.before - sum(base, "steel", 1936) / 1000) < .01 && std::fabs(r.history - 19.356) < .01, say("steel of 1937 on the year's page: %.1f, in history %.1f", r.now, r.history));

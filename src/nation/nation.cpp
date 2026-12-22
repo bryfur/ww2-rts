@@ -1334,26 +1334,26 @@ double Powers::at(std::string_view nation, std::string_view what, int month) con
     return before ? before->value : -1;
 }
 
-void Economy::hold(const std::string& key, int until) {
+void Economy::hold(const std::string& key, int until, int64_t before) {
     const auto all = ::nation::list(policy, *data);
     for (size_t i = 0; i < all.size(); ++i) if (all[i].first == key) {
-        for (size_t k = 0; k + 1 < his_.size(); k += 2) if (his_[k] == int32_t(i)) { his_[k + 1] = until; return; }
-        his_.push_back(int32_t(i)), his_.push_back(until);
+        for (size_t k = 0; k + 2 < his_.size(); k += 3) if (his_[k] == int32_t(i)) { his_[k + 1] = until; return; }       // what it was before the first of his answers
+        his_.push_back(int32_t(i)), his_.push_back(until), his_.push_back(int32_t(before));
     }
 }
 bool Economy::his(const std::string& key) const {
     if (his_.empty()) return false;
     const auto all = ::nation::list(policy, *data);
-    for (size_t k = 0; k + 1 < his_.size(); k += 2) if (all[size_t(his_[k])].first == key) return true;
+    for (size_t k = 0; k + 2 < his_.size(); k += 3) if (all[size_t(his_[k])].first == key) return true;
     return false;
 }
-std::vector<std::string> Economy::release() {
-    std::vector<std::string> out;
+std::vector<std::pair<std::string, int64_t>> Economy::release() {
+    std::vector<std::pair<std::string, int64_t>> out;
     if (his_.empty()) return out;
     const auto all = ::nation::list(policy, *data);
-    for (size_t k = 0; k + 1 < his_.size();) {
-        if (his_[k + 1] > day_) { k += 2; continue; }
-        out.push_back(all[size_t(his_[k])].first), his_.erase(his_.begin() + long(k), his_.begin() + long(k) + 2);
+    for (size_t k = 0; k + 2 < his_.size();) {
+        if (his_[k + 1] > day_) { k += 3; continue; }
+        out.push_back({all[size_t(his_[k])].first, his_[k + 2]}), his_.erase(his_.begin() + long(k), his_.begin() + long(k) + 3);
     }
     return out;
 }

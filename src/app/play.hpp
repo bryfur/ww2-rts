@@ -20,6 +20,7 @@ public:
     std::function<void(double x, double y, double dist, double yaw, double tilt)> look;     // be there
     std::function<void(double dist)> zoom;                      // glide
     std::function<void(const std::string&, int, int, double, double)> film;
+    std::function<void(const std::string&, double x, double y, double dist, double yaw, double tilt, double from)> arrive;
 
     // True if every expectation was met.
     bool play(const std::string& file, Game& g) {
@@ -157,11 +158,11 @@ public:
                         if (d < best) best = d, bx = l[k - 1].first + (l[k].first - l[k - 1].first) * left / len, by = l[k - 1].second + (l[k].second - l[k - 1].second) * left / len, name = "a train of " + t.name + ", " + (t.now == t.before ? "standing" : "under way");
                     }
                     if (best > 1e17) { printf("NOBODY %s\n", who.c_str()), good_ = false; continue; }
-                    printf("%s\n", name.c_str()), look(bx + opt(4), by + opt(5), opt(1), opt(2), opt(3));
+                    printf("%s\n", name.c_str()), look(bx + opt(4), by + opt(5), opt(1), opt(2), opt(3)), there_[0] = bx, there_[1] = by;
                     // From near by they keep to the road, which may be 300 m from where the war has them.
                     for (int twice = 0; twice < 2 && company >= 0; ++twice) {
                         run(0.3);
-                        for (auto& h : g.heard) if (h.key == stand && size_t(company) < h.troops.size() && h.troops[size_t(company)].id >= 0) look(h.x + double(h.troops[size_t(company)].x) + opt(4), h.y + double(h.troops[size_t(company)].y) + opt(5), opt(1), opt(2), opt(3));
+                        for (auto& h : g.heard) if (h.key == stand && size_t(company) < h.troops.size() && h.troops[size_t(company)].id >= 0) there_[0] = h.x + double(h.troops[size_t(company)].x), there_[1] = h.y + double(h.troops[size_t(company)].y), look(h.x + double(h.troops[size_t(company)].x) + opt(4), h.y + double(h.troops[size_t(company)].y) + opt(5), opt(1), opt(2), opt(3));
                     }
                     continue;
                 }
@@ -264,7 +265,14 @@ public:
                 printf("unseen: %d companies of the enemy's outside a battle, %d shown, %d of them that nobody sees\n", there, shown, wrong);
                 if (wrong || !there || (!a.empty() && a[0] == "none" && shown)) good_ = false;       // none: while there is no war
             } else if (what == "pace") g.pace.test = std::atof(a.at(0).c_str());        // so many times real time; 0: as the player has it
-            else if (what == "film") film(a.at(0), std::atoi(a.at(1).c_str()), std::atoi(a.at(2).c_str()), a.size() > 3 ? std::atof(a[3].c_str()) : 0, a.size() > 4 ? std::atof(a[4].c_str()) : 0);      // so many pictures, one every so many sixtieths of a second
+            else if (what == "arrive") {                        // there at one stroke, and what the player sees of it in the next seconds, by the clock on the wall: NAME LONGITUDE:LATITUDE DISTANCE BEARING TILT [FROM]; "there" is the company looked at last. FROM: glides in from that distance
+                double lon = 0, lat = 0, x_, y_;
+                if (a.size() > 1 && (a[1] == "there" || std::sscanf(a[1].c_str(), "%lf:%lf", &lon, &lat) == 2)) {
+                    auto opt = [&](size_t k) { return k < a.size() ? std::atof(a[k].c_str()) : 0.0; };
+                    if (a[1] == "there") x_ = there_[0], y_ = there_[1]; else map::project(lon, lat, x_, y_);
+                    at_[0] = x_, at_[1] = y_, arrive(a[0], x_, y_, opt(2), opt(3), opt(4), opt(5));
+                }
+            } else if (what == "film") film(a.at(0), std::atoi(a.at(1).c_str()), std::atoi(a.at(2).c_str()), a.size() > 3 ? std::atof(a[3].c_str()) : 0, a.size() > 4 ? std::atof(a[4].c_str()) : 0);      // so many pictures, one every so many sixtieths of a second
             else if (what == "mousemove") { if (place(x, y)) move(x, y); }
             else if (what == "click" || what == "double" || what == "try") {               // try: a click, if the interface shows it
                 if (what == "try" && std::none_of(g.targets.begin(), g.targets.end(), [&](auto& t) { return called(t.name, a.at(0).substr(1)); })) continue;
@@ -337,7 +345,7 @@ private:
     float x_ = 0, y_ = 0;
     SDL_MouseButtonFlags buttons_ = 0;
     SDL_Keymod held_ = SDL_KMOD_NONE;
-    double at_[2] = {};                                         // where "look LONGITUDE:LATITUDE" went last
+    double there_[2] = {}, at_[2] = {};                                         // where "look LONGITUDE:LATITUDE" went last
     bool good_ = true;
 };
 }  // namespace app

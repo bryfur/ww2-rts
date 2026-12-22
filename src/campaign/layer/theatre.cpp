@@ -563,7 +563,7 @@ void Theatre::counters(View& v, Game& g) {
     struct Place { bool shown = false, vague = false, told = false; double x = 0, y = 0; float alpha = 1, size = 1; };
     std::vector<Place> place(c.units.size());
     std::vector<uint8_t> below(c.units.size());                 // its companies are on the map themselves
-    for (auto& t : g.stands) if (t.key >= 0 && t.key < Stand::kBattle) below[size_t(t.key)] = 1;
+    for (auto& t : g.stands) if (t.key >= 0 && size_t(t.key) < below.size()) below[size_t(t.key)] = 1;
     for (auto& f : g.fights) for (auto* side : {&f.ours, &f.theirs}) for (int i : *side) below[size_t(i)] = 1;
     for (size_t i = 0; i < c.units.size(); ++i) {
         const Unit& u = c.units[i];

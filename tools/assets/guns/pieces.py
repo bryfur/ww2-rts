@@ -26,7 +26,7 @@ def far_wheel(p, r, w, mat, tread, deep, hub, spokes=12, wide=.06, disc=False, f
         p.item(lambda l: ring([(-h, q), (0, r), (h, q)], 9), tread, M, True)
         if disc: p.item(lambda l: ring([(-h * .4, 0), (-h * .4, q)], 6), mat, M, True); p.item(lambda l: ring([(h * .4, q), (h * .4, 0)], 6), mat, M, True)
         else: p.item(lambda l: arms(4, wide * 1.6, True), mat, None, False)
-    with p.levels(3): p.item(lambda l: plate(h, r, 6 if four else 8, 2 if four or h < .1 * r else 4), tread if disc else mat, M, False)
+    with p.levels(3): p.item(lambda l: plate(h, r, 6 if four else 8, 2 if four else 3 if h < .1 * r else 4), tread if disc else mat, M, False)
 
 
 def plate(h, r, n, rim):

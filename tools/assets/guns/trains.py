@@ -231,7 +231,7 @@ def tatra():
     for s in (-1, 1): h.box(-.32, .32, s * .80, s * .88, .62, 1.20, 'paint2', .012); h.rivets([(-1.6 + .4 * k, s * .862, z) for k in range(9) for z in (.60, .96)], (0, s, 0), .014, 'paint'); h.box(.88 * 1.0, 1.0, s * .30 - .10, s * .30 + .10, 1.40, 1.46, 'bore', M=at(.10, 0, 0))
     for q in (-1, 1): h.lathe([(0, .10), (.12, .10), (.13, 0)], 9, 'glass', look((q * 1.78, .5, .92), (q * 2.78, .5, .92))); h.beam((q * 1.78, -.6, .62), (q * 1.86, .6, .62), .10, .12, 'paint2')
     t = g.part('turret', (0, 0, 1.60), 'hull', arc=[-180, 180]); t.lathe([(0, .60), (.42, .57), (.50, .40), (.51, 0)], 16, 'paint', at(0, 0, 1.60, ry=-90)); e = g.part('gun', (.55, 0, 1.84), 'turret', arc=[-10, 40]); e.lathe([(0, .13), (.10, .11), (.12, .045), (.52, .045)], 8, 'steel', at(.55, 0, 1.84)); t.lathe([(0, .13), (.10, .11), (.12, .045), (.52, .045)], 8, 'steel', at(-.55, 0, 1.84, rz=180)); g.place('muzzle_mg', (1.1, 0, 1.84), parent='gun')
-    return g.build('vehicle')
+    return g.build('big')
 
 
 ALL = dict(guns=guns, assault=assault, engine=engine, flat=flat, boxcar=boxcar, locomotive=locomotive, german=german, tatra=tatra)

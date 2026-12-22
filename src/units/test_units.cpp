@@ -157,7 +157,7 @@ int main() {
         }
     };
     // Prisoners walk off, guards and mended vehicles come back; nobody is in two places, nobody jumps.
-    size_t shells = 0, led = 0, homewards = 0, raids = 0, bailed = 0, fired = 0, tied = 0;
+    size_t shells = 0, led = 0, homewards = 0, raids = 0, bailed = 0, fired = 0, tied = 0, held = 0;
     int crews = 0, crewsDead = 0;
     std::vector<std::pair<int, float>> coming;
     int captured = 0;
@@ -216,7 +216,7 @@ int main() {
             const units::Track& t = one.tracks[i];
             for (uint32_t q = one.volleys.back().first[i]; q < one.volleys.back().first[i + 1]; ++q) {
                 const units::Round &r = one.volleys.back().shots[q], &r2 = two.volleys.back().shots[q];
-                ++fired, tied += r.item >= 0;
+                ++fired, tied += r.item >= 0, held += r.s.chance > 1;
                 if (r.item != r2.item || r.s.tx != r2.s.tx || r.ox != r2.ox) fail(b.companies[i].name + " fires differently the second time");
                 if (!std::isfinite(r.s.x + r.ox + r.s.tx + r.aim + r.up)) fail(b.companies[i].name + " fires from nowhere");
                 if (r.item < 0) continue;
@@ -875,7 +875,7 @@ int main() {
         film([](double t) { const double d = 1000 * std::exp(1.6 * std::sin(t * 0.7)); return std::pair{std::min(10.0, std::max(3.0, d / 120)), d}; }, false);
         film([](double t) { return std::pair{std::exp(1.5 * (1 + std::sin(t * 0.9))), 700.0}; }, false);
     }
-    printf("%zu bombardments of a place, %zu smoke shells, %zu raids; %d captured, %zu parties home; %zu men got out of their vehicles; %zu of %zu shots have a man or gun behind them\n", planned, smoke, raids, captured, homewards, bailed, tied, fired);
+    printf("%zu bombardments of a place, %zu smoke shells, %zu raids; %d captured, %zu parties home; %zu men got out of their vehicles; %zu of %zu shots have a man or gun behind them, %zu were not fired because everybody ran\n", planned, smoke, raids, captured, homewards, bailed, tied, fired, held);
     printf("%d men lost, %zu on the field, %zu fallen in all; %zu shells of the record seen to fall; on the march nobody goes more than %.0f m further in a minute than his company (%s)\n", lost, dead, one.fallen.size(), shells, worst, who.c_str());
     for (auto& [kind, n] : kinds) if (n > 8) printf("%d faults like \"%s\"\n", n, kind.c_str());
     if (bad) printf("units FAILED, %d faults, %d of them missing models\n", bad, lacking);

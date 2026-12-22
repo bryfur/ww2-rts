@@ -200,6 +200,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         y.motorised = yes(m), y.armoured = yes(a);
         y.kind = y.armoured || has({"panzer", "tank", "armoured", "armored", "light div", "mechanised div", "mechanized div"}) ? Type::Panzer : y.motorised ? Type::Motor : has({"cavalry", "mounted", "kawaler"}) ? Type::Cavalry
                : has({"mountain", "gebirg", "alpine", "alpin"}) ? Type::Mountain : has({"garrison", "fortress", "fortif", "coast"}) ? Type::Fortress : Type::Infantry;
+        y.local = has({"frontier guard", "home guard", "ss battalion", "naval assault"});
         if (!y.men) y.men = y.kind == Type::Panzer ? 10000 : 14000, notes.push_back("no men given for " + y.name);
         y.speed = int(d.number(r, "speed_km_day", y.motorised ? 100 : y.kind == Type::Cavalry ? 45 : 25));
         typeAt[plain(d.text(r, "type"))] = int(c.types.size());
@@ -471,16 +472,19 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         auto has = [&](std::initializer_list<const char*> w) { for (auto* z : w) if (s.find(z) != std::string::npos) return true; return false; };
         // timeline_actions.tsv says exactly what a line does; without it, the words have to do.
         bool told = false;
+        std::vector<Turn> more;                                 // against each of several countries one: Belgium, the Netherlands and Luxembourg in May 1940
         for (auto& y : acts.rows) if (acts.text(y, "date") == e.text(r, "date") && nation(acts.text(y, "nation")) == q.nation) {
             std::string what = acts.text(y, "action"), target = acts.text(y, "target");
             uint8_t to = nation(target);
             if ((what != "war" && what != "mobilise" && what != "enter") || (to && s.find(plain(target)) == std::string::npos)) continue;
             if (acts.text(y, "note").find("player's choice") != std::string::npos) q.condition = "Player's choice";
-            told = true, q.against = to;
-            q.what = what == "mobilise" ? Turn::Mobilise : what == "enter" ? Turn::Note : has({"declares war"}) ? Turn::War : Turn::Enter;
-            break;
+            Turn& one = told ? more.emplace_back(q) : q;
+            one.against = to;
+            one.what = what == "mobilise" ? Turn::Mobilise : what == "enter" ? Turn::Note : has({"declares war"}) ? Turn::War : Turn::Enter;
+            if (told && one.what != Turn::War && one.what != Turn::Enter) more.pop_back();
+            told = true;
         }
-        if (told || !acts.rows.empty()) { c.timeline.push_back(q); continue; }
+        if (told || !acts.rows.empty()) { c.timeline.push_back(q), c.timeline.insert(c.timeline.end(), more.begin(), more.end()); continue; }
         size_t at = std::string::npos;
         for (auto& [name, id] : byName) if (id != q.nation && name.size() > 3) if (size_t w = s.find(name); w < at) at = w, q.against = id;
         if (q.against && has({"declares war", "war on", "at war with"}) && !has({"not declare", "does not"})) q.what = Turn::War;

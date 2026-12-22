@@ -504,6 +504,7 @@ German Landwehr brigade	105 mm battery, horse-drawn	6	artillery	ours
 German SS battalion	German rifle company	4	rifle battalions	ours; dewiki
 German SS battalion	German anti-tank company	1	battalion	ours; dewiki
 German SS battalion	German infantry gun company	1	battalion	ours; dewiki
+German naval assault company	German engineer company	1	battalion	ours
 German fortress garrison	German Landwehr company	40	fortress battalions	ours
 German fortress garrison	105 mm battery, horse-drawn	12	artillery	ours
 German fortress garrison	German anti-tank company	2	regiments	ours
@@ -521,6 +522,12 @@ Polish coastal defence	Polish machine-gun company	5	rifle battalions	ours
 Polish coastal defence	Polish National Defence company	36	National Defence battalions	ours
 Polish coastal defence	75 mm field battery	6	artillery	ours
 Polish coastal defence	Polish reserve anti-tank platoon	4	division	ours
+Polish garrison of Westerplatte	Polish fortress company	1	rifle battalions	ours
+Polish garrison of Westerplatte	Polish reserve anti-tank platoon	1	battalion	ours
+Polish garrison of Hel	Polish fortress company	8	rifle battalions	ours
+Polish garrison of Hel	Polish marine rifle company	4	rifle battalions	ours
+Polish garrison of Hel	40 mm anti-aircraft battery	2	anti-aircraft	ours
+Polish garrison of Hel	Polish engineer company	1	battalion	ours
 Soviet mountain rifle division	Soviet mountain rifle company	20	mountain battalions	ours
 Soviet mountain rifle division	Soviet machine-gun company	4	mountain battalions	ours
 Soviet mountain rifle division	Soviet regimental gun battery	4	regiments	ours
@@ -1090,6 +1097,11 @@ Turkish cavalry division	Turkish cavalry squadron	16	cavalry regiments	ours
 Turkish cavalry division	Turkish cavalry machine-gun squadron	4	cavalry regiments	ours
 Turkish cavalry division	Turkish horse battery	3	artillery	ours
 Turkish cavalry division	Turkish engineer company	1	engineers	ours
+Turkish mountain brigade	Turkish rifle company	18	rifle battalions	ours
+Turkish mountain brigade	Turkish machine-gun company	6	rifle battalions	ours
+Turkish mountain brigade	Turkish regimental gun company	2	regiments	ours
+Turkish mountain brigade	Turkish field battery	3	artillery	ours
+Turkish mountain brigade	Turkish engineer company	1	engineers	ours
 Turkish armoured brigade	Turkish tank company	6	tank battalions	ours
 Turkish armoured brigade	Turkish rifle company, motorised	6	motorised battalions	ours
 Turkish armoured brigade	Turkish anti-tank company	1	brigade	ours

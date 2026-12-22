@@ -6,6 +6,7 @@
 #include "looks.hpp"
 #include "relics.hpp"
 #include "packed.hpp"
+#include "things.hpp"
 #include "trains.hpp"
 #include <algorithm>
 #include <chrono>
@@ -62,7 +63,7 @@ public:
         if (!stages_.empty() && stages_[0]->open) g.drawn = stages_[0]->drawn;
         figures_.begin(v, base), fire_.begin(v), fire_.embers(g, base);
         for (auto& s : stages_) figures_.add(v, g, *s), fire_.add(v, g, *s);
-        trains_.draw(v, g, base, figures_, fire_);
+        trains_.draw(v, g, base, figures_, fire_), things_.draw(v, g, base, figures_);
         for (auto& s : stages_) {
             for (const size_t i : s->field.driven) {
                 const units::Track& t = s->field.tracks[i];
@@ -168,13 +169,14 @@ private:
             if (!own && t.nations.empty()) continue;
             const units::Nation n = army(i);
             const uint8_t land = i < t.nations.size() ? t.nations[i] : 0;
-            auto [it, fresh] = casts_.try_emplace({own ? look : -1 - c.type, units::looksAge(day) << 16 | int(n) << 8 | land});
+            const int kind = own && g.outfits[size_t(look)].service == "refugees" ? int(i % 8) : 0;       // no two groups one behind the other are made up alike
+            auto [it, fresh] = casts_.try_emplace({(own ? look : -1 - c.type) + kind * 65536, units::looksAge(day) << 16 | int(n) << 8 | land});
             if (fresh) {
                 units::Kit k = units::kitOf(c.type, c.side);
                 if (own) { const Outfit& o = g.outfits[size_t(look)]; k = units::kitOf(o.name, o.branch, n, o.men, o.weapons, o.vehicles), k.service = o.service; }
                 k.nation = n, k.day = day;
                 for (auto& q : v.world.countries) if (land && q.id == land) k.country = q.name;
-                it->second = units::make(k, units::hashOf(uint32_t(look), uint32_t(c.type), 99));
+                it->second = units::make(k, units::hashOf(uint32_t(look), uint32_t(c.type), 99 + uint32_t(kind)));
                 if (own) for (auto& w : k.weapons) it->second.arms.push_back(w.name);
             }
             f.dress[i] = &it->second;
@@ -223,10 +225,15 @@ private:
             for (auto& t : s.field.tracks) t.near = false;
         }
         if (!s.field.roads) return;
+        // Finding its road takes a company a millisecond or two. When many come into sight at once, or the roads have just been read, they do it
+        // over some frames: two milliseconds of each are for that.
+        const auto began = std::chrono::steady_clock::now();
         for (size_t i = 0; i < s.field.tracks.size(); ++i) {    // out of sight later than into it, so that nobody changes at the edge
             const auto& c = b.companies[i];
             const double d = std::max(v.camera.dist, std::hypot(s.ox + c.x / 10.0 - v.camera.x, s.oy + c.y / 10.0 - v.camera.y));
-            s.field.attend(*s.before, b, int(i), d < (s.field.tracks[i].near ? 16000 : 12000));
+            const bool close = d < (s.field.tracks[i].near ? 16000 : 12000);
+            if (close && !s.field.tracks[i].near && std::chrono::steady_clock::now() - began > std::chrono::milliseconds(2)) continue;
+            s.field.attend(*s.before, b, int(i), close);
         }
     }
     // Shots start at the muzzles one can see.
@@ -243,6 +250,7 @@ private:
     units::Figures figures_;
     units::Fire fire_;
     units::Trains trains_;
+    units::Things things_;
     units::Counters counters_;
     bool shown_ = true;
     float people_ = 1;

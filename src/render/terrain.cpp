@@ -148,11 +148,12 @@ void Terrain::work() {
             if (!spare_.empty()) t = std::move(spare_.back()), spare_.pop_back();
         }
         if (!t) t = std::make_unique<Tile>();
+        const uint32_t owners = world_->ownerChanges();
         world_->load(int(key >> 48), uint32_t(key & 0xffffff), uint32_t(key >> 24 & 0xffffff), *t);
         render::Planted planted;
         if (planting_ && !t->things.empty()) planting_->sort(*t, planted);
         std::lock_guard l(mutex_);
-        done_.push_back({key, std::move(t), std::move(planted)});
+        done_.push_back({owners, key, std::move(t), std::move(planted)});
         busy_.erase(std::find(busy_.begin(), busy_.end(), key));
     }
 }
@@ -175,6 +176,7 @@ void Terrain::visit(int level, uint32_t x, uint32_t y, int parent) {
     int s = resident_.at(key(level, x, y));
     Slot& t = slots_[size_t(s)];
     t.used = tick_;
+    if (t.owners != owners_seen_) want(level, x, y, 1e6f), ++pending_;                       // its borders are out of date; everything else comes first
     const double size = tileSize(level);
     const auto x0 = float(kX0 + x * size - camX_), y0 = float(kY0 + y * size - camY_);
     const float x1 = x0 + float(size), y1 = y0 + float(size), ex = frame.exag;
@@ -223,7 +225,13 @@ void Terrain::upload(double time) {
     stats.uploads = int(take.size());
     if (take.empty()) return;
     for (auto& g : take) {
-        if (resident_.count(g.key)) continue;
+        if (const auto it = resident_.find(g.key); it != resident_.end()) {     // here already: only its borders may have moved
+            Slot& t = slots_[size_t(it->second)];
+            if (t.owners == g.owners) continue;
+            t.owners = g.owners;
+            gpu_->write(lines_, {.layer = uint32_t(it->second), .width = kCoverN, .height = kCoverN}, g.tile->lines, sizeof g.tile->lines);
+            continue;
+        }
         // The slot unused for longest; never one from this frame or the one still being drawn.
         int s = 0;
         for (int i = 1; i < int(slots_.size()); ++i) if (slots_[size_t(i)].used < slots_[size_t(s)].used) s = i;
@@ -232,7 +240,7 @@ void Terrain::upload(double time) {
         if (t.key != ~0ull) resident_.erase(t.key);
         if (t.things >= 0) thingOwner_[t.things] = -1;
         t = Slot{};
-        t.key = g.key, t.used = tick_, t.born = time, t.sea = g.tile->sea, t.lo = g.tile->lo, t.hi = g.tile->hi;
+        t.key = g.key, t.owners = g.owners, t.used = tick_, t.born = time, t.sea = g.tile->sea, t.lo = g.tile->lo, t.hi = g.tile->hi;
         for (int y = 0; y < kSide; ++y) for (int x = 0; x < kSide; ++x)
             t.ground[y * kSide + x] = g.tile->height[(y * 4 + 1) * kHeightN + x * 4 + 1] * kHeightScale + kHeightBase;
         resident_[g.key] = s;
@@ -277,6 +285,15 @@ void Terrain::reworn(uint64_t tile) {
     const size_t n = std::min<size_t>(now.size(), size_t(kThingMax));
     for (size_t i = 0; i < n; ++i) if (std::memcmp(&now[i], &t.shown[i], sizeof(Thing))) gpu_->write(things_, (uint64_t(t.things) * kThingMax + i) * sizeof(Thing), &now[i], sizeof(Thing));
     t.shown = std::move(now);
+}
+
+bool Terrain::under(double x, double y, Under& u) const {
+    for (int l = kFinest; l >= 0; --l) {
+        const double s = tileSize(l), i = std::floor((x - kX0) / s), j = std::floor((y - kY0) / s);
+        if (i < 0 || j < 0 || i >= (1 << l) || j >= (1 << l)) return false;
+        if (auto it = resident_.find(key(l, uint32_t(i), uint32_t(j))); it != resident_.end()) return u = {uint32_t(it->second), kX0 + i * s, kY0 + j * s, float(s)}, true;
+    }
+    return false;
 }
 
 float Terrain::groundAt(double x, double y) const { return landAt(x, y) + earth.at(x, y); }
@@ -381,6 +398,10 @@ void Terrain::prepare(const Camera& cam, float width, float height, float share,
     for (int i = 0; i < 4; ++i) {
         float w = m[i * 4 + 3], x = m[i * 4], y = m[i * 4 + 1];
         planes_[0][i] = w + x, planes_[1][i] = w - x, planes_[2][i] = w + y, planes_[3][i] = w - y, planes_[4][i] = w;
+    }
+    if (const uint32_t now = world_->ownerChanges(); now != owners_seen_) {     // land has changed hands in peace: the tint at once, the borders tile by tile
+        owners_seen_ = now;
+        for (uint32_t y = 0; y < world_->ownerSide; y += 512) own(0, y, world_->ownerSide, std::min(512u, world_->ownerSide - y), world_->owner.data() + size_t(y) * world_->ownerSide);
     }
     upload(time);
     drawn_.clear(), thingDraws_.clear(), wanted_.clear();

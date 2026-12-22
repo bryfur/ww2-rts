@@ -289,7 +289,7 @@ void main() {
     if (a.x > 0.001) {
         vec3 view = normalize(vPos);
         vec3 wn = vec3(0, 0, 1);
-        bool sea = abs(high_) < 0.6 && near.y > 20.0;
+        bool sea = abs(high_) < 0.6 && near.y > min(20.0, t.size * 7.9 / 256.0);         // distances to rivers end at 8 cells, 16 m close up
         float foam = 0.0;
         if (foot < 6.0) {
             float s = frame.time;
@@ -299,7 +299,9 @@ void main() {
             float k = 1.0 - foot / 6.0;
             wn = normalize(vec3((e * (sea ? 0.14 : 0.06) + big * (sea ? 0.16 : 0.03)) * k, 1.0));
             if (sea) {
-                foam = smoothstep(0.76, 0.86, noise(w + drift, f + fract(vec2(s, s * 0.6)), 11, 24u, foot) * 0.6 + noise(w - drift, f, 23, 25u, foot) * 0.4) * 0.4 * k;
+                // White horses: small, in patches where the wind is fresher.
+                foam = smoothstep(0.69, 0.87, noise(w + drift, f + fract(vec2(s, s * 0.6)), 4, 24u, foot) * 0.55 + noise(w - drift, f, 11, 25u, foot) * 0.45)
+                     * smoothstep(0.30, 0.95, noise(w + drift, f, 170, 26u, foot)) * 0.42 * k;
                 foam = max(foam, (1.0 - smoothstep(0.75, 0.98, a.x)) * smoothstep(0.35, 0.6, n3 * 0.5 + 0.5 * fract(s * 0.12 + n1)) * 0.8 * k);         // surf
             }
         }

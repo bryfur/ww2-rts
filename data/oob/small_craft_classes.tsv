@@ -1,0 +1,50 @@
+class	nation	kind	tons	speed_kn	men	guns	light_guns	torpedo_tubes	mines	depth_charge_throwers	source	confidence
+# What the bigger classes of small_craft.tsv carry. tons: standard; mines: how many it can take; depth_charge_throwers: throwers and racks, 0: none known to us.
+Type 23	Germany	torpedo boat	923	33	127	3x 105 mm	2x 20 mm	6x 500 mm	30	0	enwiki	high
+Type 24	Germany	torpedo boat	933	34	127	3x 105 mm	2x 20 mm	6x 500 mm	30	0	enwiki	high
+Type 35	Germany	torpedo boat	844	35	119	1x 105 mm	1x 37 mm, 8x 20 mm	6x 533 mm	60	4	memory	medium
+Type 1935	Germany	minesweeper	682	18	100	2x 105 mm	2x 37 mm, 2x 20 mm		30	4	memory	medium
+Type 1916	Germany	minesweeper	506	16	74	1x 105 mm	2x 20 mm		30	0	memory	medium
+R 17	Germany	motor minesweeper	120	21	18		2x 20 mm		12	0	enwiki,memory	medium
+R 25	Germany	motor minesweeper	110	23	18		2x 20 mm		10	0	enwiki,memory	medium
+S 6 / S 14	Germany	motor torpedo boat	95	36	21		1x 20 mm	2x 533 mm	0	0	enwiki,memory	medium
+S 10 / S 18	Germany	motor torpedo boat	93	38	24		2x 20 mm	2x 533 mm	0	0	enwiki	medium
+F (Flottenbegleiter)	Germany	escort ship	833	28	121	2x 105 mm	4x 37 mm, 4x 20 mm		62	4	memory	medium
+Bremse	Germany	training ship	1435	29	192	4x 127 mm	8x 20 mm		156	0	memory	medium
+Brummer	Germany	training ship	2410	20	182	4x 105 mm	2x 88 mm, 4x 37 mm		450	0	memory	medium
+Gryf	Poland	minelayer	2250	20	162	6x 120 mm	4x 40 mm		600	0	enwiki	high
+Jaskółka	Poland	minesweeper	183	17	30	1x 75 mm	2 machine guns		20	2	enwiki	high
+Filin	Poland	gunboat	342	15	60	2x 75 mm	4 machine guns		30	1	plwiki,memory	medium
+Warszawa	Poland	river monitor	110	9	34	3x 75 mm or 1x 100 mm	5 machine guns		0	0	ruwiki,memory	medium
+Kraków	Poland	river monitor	90	9	34	1x 100 mm, 2x 75 mm	3 machine guns		0	0	ruwiki,memory	medium
+Zuchwała	Poland	river gunboat	35	9	12	1x 100 mm	1 machine gun		0	0	memory	low
+KU	Poland	armoured boat	5	20	5	1x 37 mm or a machine gun			0	0	memory	low
+La Melpomène	France	torpedo boat	610	34	99	2x 100 mm	2x 37 mm	2x 550 mm	0	2	enwiki	high
+Bougainville	France	sloop	1969	16	135	3x 138 mm	4x 37 mm		50	2	enwiki	high
+old sloops	France	sloop	600	17	100	2x 100 mm	1x 65 mm		0	2	memory	low
+Halcyon	United Kingdom	minesweeper	815	17	80	2x 102 mm	8 machine guns		0	2	enwiki	high
+Hunt (1916)	United Kingdom	minesweeper	710	16	74	1x 102 mm	1x 76 mm		0	0	enwiki	high
+Kingfisher	United Kingdom	patrol vessel	510	20	60	1x 102 mm	8 machine guns		0	2	enwiki	high
+sloop	United Kingdom	sloop	1000	16	100	2x 102 to 120 mm	1x 76 mm		0	2	memory	medium
+trawler	United Kingdom	anti-submarine trawler	500	11	35	1x 102 mm	2 machine guns		0	2	memory	low
+MTB 1 (BPB 60 ft)	United Kingdom	motor torpedo boat	22	33	9		8 machine guns	2x 457 mm	0	0	memory	medium
+MA/SB 1	United Kingdom	submarine chaser	19	25	9		8 machine guns		0	1	memory	low
+Trygg	Norway	torpedo boat	220	25	33	2x 76 mm	1x 12.7 mm	4x 457 mm	0	0	memory	medium
+1st class	Norway	torpedo boat	107	21	20	2x 37 mm	1 machine gun	2x 450 mm	0	0	enwiki	high
+Olav Tryggvason	Norway	minelayer	1596	20	175	4x 120 mm	1x 76 mm	4x 460 mm	280	0	enwiki	high
+fishery protection	Norway	patrol vessel	578	12	62	4x 76 mm	2x 37 mm		0	0	enwiki	medium
+Dragen	Denmark	torpedo boat	290	27	51	2x 75 mm	2x 20 mm	6 to 8x 450 mm	0	0	memory	medium
+Søløven	Denmark	minesweeper	274	18	47	2x 75 mm	2x 20 mm		30	2	memory	medium
+Karjala	Finland	gunboat	342	15	48	2x 75 mm	2x 20 mm		12	2	enwiki	high
+Uusimaa	Finland	gunboat	400	15	73	2x 102 mm	1x 40 mm		12	2	enwiki	high
+Sisu and Thornycroft types	Finland	motor torpedo boat	13	40	5		1 machine gun	2x 450 mm	0	0	memory	medium
+VMV	Finland	submarine chaser	35	23	11		1x 20 mm		4	2	enwiki	medium
+Louhi	Finland	minelayer	776	12	41	2x 75 mm	2x 20 mm		140	0	enwiki	high
+Uragan	Soviet Union	patrol vessel	490	21	110	2x 102 mm	2x 45 mm	3x 450 mm	20	2	enwiki	high
+Fugas	Soviet Union	minesweeper	441	17	56	1x 100 mm	1x 45 mm		30	2	enwiki	high
+G-5	Soviet Union	motor torpedo boat	16	50	6		1 machine gun	2x 533 mm	0	0	enwiki	high
+MO-2 / MO-4	Soviet Union	submarine chaser	56	26	21		2x 45 mm		6	2	memory	medium
+Khrabry	Soviet Union	gunboat	1735	14	197	5x 130 mm	2x 76 mm		0	0	ruwiki,memory	medium
+Marti	Soviet Union	minelayer	5980	14	390	4x 130 mm	7x 76 mm		320	0	memory	medium
+Zheleznyakov	Soviet Union	river monitor	230	9	72	2x 102 mm	4x 45 mm		0	0	memory	medium
+Arholma	Sweden	minesweeper	365	17	37	2x 105 mm	2x 25 mm		20	2	memory	medium

@@ -234,8 +234,10 @@ void Ui::tile(Paint& p, app::Game& g, int b, Rect t, bool on) {
     const bool weak = share < 0.55f || (alive && fine / float(alive) < 0.5f);
     p.gauge({x, y + 21 * s, t.x1 - 5 * s, y + 27 * s}, share, weak ? kRed : alpha(kInk, 0.75f));
     std::string name = tiny(Words::bare(g, n));
-    while (name.size() > 3 && p.t.width(name, {12 * s, 0, 0, 0.012f, Text::Sign}) > t.x1 - x - 3 * s) chop(name);
-    p.sign(x, y + 39 * s, name, 12, ink);
+    float size = 12;                                            // a long name in a smaller hand, before anything is cut off
+    while (size > 10 && p.t.width(name, {size * s, 0, 0, 0.012f, Text::Sign}) > t.x1 - x - 1 * s) size -= 0.5f;
+    while (name.size() > 3 && p.t.width(name, {size * s, 0, 0, 0.012f, Text::Sign}) > t.x1 - x - 1 * s) chop(name);
+    p.sign(x, y + 39 * s, name, size, ink);
     if (drafts_.count(b)) p.t.box(t.x0, t.y0 + 3 * s, t.x0 + 3 * s, t.y1 - 3 * s, kRed);          // changed and not approved
     hots_.push_back({t, [this, &g, b] {
         const bool add = (mod_ & SDL_KMOD_SHIFT) != 0;
@@ -433,11 +435,11 @@ Rect Ui::diaryPaper(Paint& p) {
     p.sheet(r, 5);
     return r;
 }
-// Small signs at the head of a paper that turn its page: 0 a list of losses, 1 a watch, 2 the fights, 3 a flag: other countries.
+// Small signs at the head of a paper that turn its page: 0 a list of losses, 1 a watch, 2 the fights, 3 a flag: other countries, 4 an aircraft.
 bool Ui::pageIcon(Paint& p, float x, float y, int icon, bool on, std::function<void()> click, const std::string& name) {
     const float s = p.s;
     const Rect r{x - 12 * s, y - 11 * s, x + 12 * s, y + 11 * s};
-    if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.10f)), hint_ = name == "losses" ? "The losses" : name == "holds" ? "What the clock heeds" : name == "fights" ? "Where they fight" : "Other countries";
+    if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.10f)), hint_ = name == "losses" ? "The losses" : name == "holds" ? "What the clock heeds" : name == "fights" ? "Where they fight" : name == "skies" ? "The air force" : "Other countries";
     const uint32_t ground = on ? kBlue : kPaper, ink = on ? kPaper : kInk;
     if (icon == 1) {
         p.t.disc(x, y, 7.5f * s, kInk, 0), p.t.disc(x, y, 6 * s, ground, 0);
@@ -445,6 +447,9 @@ bool Ui::pageIcon(Paint& p, float x, float y, int icon, bool on, std::function<v
     } else if (icon == 3) {
         if (on) p.t.disc(x, y, 9 * s, ground, 0);
         p.t.box(x - 5 * s, y - 7 * s, x - 3.4f * s, y + 7 * s, ink), p.t.box(x - 3.4f * s, y - 6.5f * s, x + 6 * s, y + 0.5f * s, alpha(ink, 0.8f));
+    } else if (icon == 4) {
+        if (on) p.t.disc(x, y, 9 * s, ground, 0);
+        p.t.line(x, y - 7 * s, x, y + 7 * s, 2.6f * s, ink), p.t.box(x - 7.5f * s, y - 3 * s, x + 7.5f * s, y - 0.4f * s, ink), p.t.box(x - 3 * s, y + 4.6f * s, x + 3 * s, y + 6.4f * s, ink);
     } else if (icon == 2) {
         if (on) p.t.disc(x, y, 9 * s, ground, 0);
         p.cross(x, y, 6 * s, 2.2f * s, on ? ink : kRed);
@@ -467,7 +472,7 @@ void Ui::holdRow(Paint& p, float& y, const char* what, int& level, const std::st
 }
 // What may hold the clock, and how firmly.
 void Ui::eventsPage(Paint& p, app::Game&) {
-    static const char* const what[] = {"An attack goes in", "An objective is taken", "An attack is thrown back", "A company breaks", "An enemy is made out", "A battalion awaits orders"};
+    static const char* const what[] = {"An attack goes in", "An objective is taken", "An attack is thrown back", "A company breaks", "An enemy is made out", "A battalion has nothing to do"};
     float y = diary_.y0 + 42 * p.s;
     for (int i = 0; i < kHappenings; ++i) holdRow(p, y, what[i], holds_[i], say("hold:%d", i));
     diaryNeed_ = y - diary_.y0 + 8 * p.s;

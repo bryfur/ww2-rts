@@ -30,6 +30,7 @@ void Campaign::begin() {
         u.target = u.cell, u.wait = 0;
         u.state = u.ready > hour ? State::Mobilising : State::Ready;
         nations[u.nation].start += u.men;
+        if (types[size_t(u.type)].local && u.camp < 0) u.camp = u.cell;
         if (const uint8_t o = owner[size_t(u.cell)]; o && !friends(u.nation, o) && u.state == State::Ready) owner[size_t(u.cell)] = u.nation;      // a garrison in another country
     }
     for (auto& w : wings) w.zone = -1;
@@ -133,6 +134,7 @@ void Campaign::step() {
     if (!handovers.empty() || !guests.empty()) handOver();
     if (hour % 24 == 6) barracks();
     history();
+    if (hour % 24 == 7) assemblies();
     if (hour % 12 == 6) garrisons();
     arrivals();
     if (hour % 24 == 5 || zones_.empty()) air();
@@ -263,7 +265,7 @@ void Campaign::hold() {
         for (int y = -3; y <= 3 && !kept; ++y) for (int x = -3; x <= 3 && !kept; ++x) {
             int qx = ground->x(c) + x, qy = ground->y(c) + y;
             if (qx < 0 || qy < 0 || qx >= ground->w || qy >= ground->h) continue;
-            for (int j : at(qy * ground->w + qx)) if (const Unit& u = units[size_t(j)]; friends(o, u.nation) && u.state != State::Mobilising) kept |= firm(u) || std::max(std::abs(x), std::abs(y)) == 0;
+            for (int j : at(qy * ground->w + qx)) if (const Unit& u = units[size_t(j)]; friends(o, u.nation) && u.state != State::Mobilising) kept |= firm(u) || u.next == c || std::max(std::abs(x), std::abs(y)) == 0;
         }
         if (kept) continue;
         uint8_t who = owner[size_t(sides[int(unit(c, 4) * float(n)) % n])];
@@ -375,14 +377,16 @@ void Campaign::rest() {
             u.front = int8_t(f);
         }
     }
-    // A nation falls when its army in the field is gone.
+    // A nation falls when its army in the field is gone: when what still fights is no more than a division or two, of a million men that is two
+    // in a hundred. In Poland the last were Group Polesie, some 17,000 men, by Kock on 6 October. With five in a hundred, as it was before,
+    // whole pockets that still fought were written off.
     if (hour % 6 == 0) for (int n : at_war_) {
         Nation& k = nations[size_t(n)];
         if (k.fallen || k.start <= 0) continue;
         int64_t men = 0;
         for (auto& u : units) if (u.nation == n && !u.gone_()) men += types[size_t(u.type)].kind == Type::Fortress && ground->city[size_t(u.cell)] < 0 ? u.men / 4 : u.men;
         int lost = k.dead + k.prisoners + k.interned;
-        if (men * 100 < int64_t(k.start) * 5 && lost * 2 > k.start) k.fallen = true, rearGoes(uint8_t(n), k.rearLeft, false), say(Event::Fallen, uint8_t(n), -1, 3, k.name + ": the last organised resistance ends");
+        if (men * 100 < int64_t(k.start) * 2 && lost * 2 > k.start) k.fallen = true, rearGoes(uint8_t(n), k.rearLeft, false), say(Event::Fallen, uint8_t(n), -1, 3, k.name + ": the last organised resistance ends");
     }
     for (auto& u : units) if (!u.gone_() && u.inField() && u.state != State::Away && nations[u.nation].fallen && !(owner[size_t(u.cell)] != u.nation && friends(u.nation, owner[size_t(u.cell)]))) u.endCell = u.cell, u.endHour = hour, u.state = State::Captured, u.toll += u.men, nations[u.nation].prisoners += u.men, u.men = 0;
 }

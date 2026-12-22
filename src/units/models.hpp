@@ -59,12 +59,13 @@ Vec3 muzzleOf(Model m);
 // a turret did the aiming; else the whole thing has to point there. Everything that needs a muzzle asks here.
 // What somebody does that only the men from Blender can show: a movement of the file by its name, and the Clip that stands in for it.
 // Where a name has several kinds (Eat, Eat.1 ...) each man has his own of them.
-enum Act : uint8_t { NoAct, Eats, LiesDown, LiesAsleep, Talks, Smokes, Sleeps, Sentry, Warms, Grooms, Digs, PullsGun, Trots, Gallops, Grazes, Cleans, Mends, Writes, GetsUp, GoesProne, KneelsUp, KneelsDown, FiresHmg, FeedsHmg, LaysMortar, DropsBomb, Loads, kActs };
+enum Act : uint8_t { NoAct, Eats, LiesDown, LiesAsleep, Talks, Smokes, Sleeps, Sentry, Warms, Grooms, Digs, PullsGun, Trots, Gallops, Grazes, Cleans, Mends, Writes, GetsUp, GoesProne, KneelsUp, KneelsDown, FiresHmg, FeedsHmg, LaysMortar, DropsBomb, Loads, Carries, SetsMount, SetsGun, SetsBelt, kActs };
 struct ActIs { const char* name; Clip like; };                  // for packed.hpp: actOf()
 const ActIs& actIs(uint8_t act);
 
 // look, who: as in Figures::Pose. weapon: of a vehicle, 0 its machine guns, 1 its gun; of a train the how manieth turret.
-Vec3 muzzleAt(Model hull, uint16_t look, uint32_t who, float aim, int weapon, bool& turns);
-extern bool (*packedMuzzle)(Model hull, uint16_t look, uint32_t who, float aim, int weapon, Vec3& out, bool& turns);     // asked first, if set: the model from Blender, if there is one
+// lift: how far the barrel is raised.
+Vec3 muzzleAt(Model hull, uint16_t look, uint32_t who, float aim, int weapon, bool& turns, float lift = 0);
+extern bool (*packedMuzzle)(Model hull, uint16_t look, uint32_t who, float aim, int weapon, Vec3& out, bool& turns, float lift);     // asked first, if set: the model from Blender, if there is one
 
 }  // namespace units

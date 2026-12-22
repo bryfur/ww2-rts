@@ -1,0 +1,53 @@
+id	parent	nation	level	role	name	commander	base	lat	lon	aircraft	strength	serviceable	as_of	supports	source	confidence	note
+# Air forces of the landing in Denmark and Norway on 9 April 1940, columns and words as in air_units.tsv. Germany: Niehorster's chart; strength empty where he has none: 527 combat and 582 transport aircraft in all were set aside for the operation (measure.tsv).
+# Norway and Denmark: the squadrons are sure, most numbers from memory.
+ger_l40n_fk10		Germany	command	command	X Air Corps	Hans Geisler	Hamburg	53.551	9.993				1940-04-09	ger_c21	niehorster	high	
+ger_l_stabkg4	ger_l40n_fk10	Germany	unit	bomber	Stab/KG 4	Fiebig	Faßberg	52.920	10.180	He 111P			1940-04-09	ger_c21	niehorster	high	
+ger_l_ikg4	ger_l40n_fk10	Germany	unit	bomber	I./KG 4	Rath	Perleberg	53.075	11.857	He 111P			1940-04-09	ger_c21	niehorster	high	
+ger_l_iikg4	ger_l40n_fk10	Germany	unit	bomber	II./KG 4	von Massenbach	Faßberg	52.920	10.180	He 111P			1940-04-09	ger_c21	niehorster	high	
+ger_l_iiikg4	ger_l40n_fk10	Germany	unit	bomber	III./KG 4	Neudörfer	Lüneburg	53.251	10.415	He 111P			1940-04-09	ger_c21	niehorster	high	
+ger_l_stabkg26	ger_l40n_fk10	Germany	unit	bomber	Stab/KG 26	Fuchs	Varel	53.400	8.130	He 111H			1940-04-09	ger_c21	niehorster	high	
+ger_l_ikg26	ger_l40n_fk10	Germany	unit	bomber	I./KG 26	Alefeld	Varel	53.400	8.130	He 111H			1940-04-09	ger_c21	niehorster	high	
+ger_l_iikg26	ger_l40n_fk10	Germany	unit	bomber	II./KG 26	Vetter	Marx	53.420	7.890	He 111H			1940-04-09	ger_c21	niehorster	high	
+ger_l_iiikg26	ger_l40n_fk10	Germany	unit	bomber	III./KG 26	von Lossberg	Westerland	54.910	8.340	He 111H			1940-04-09	ger_c21	niehorster	high	
+ger_l_stabkg30	ger_l40n_fk10	Germany	unit	bomber	Stab/KG 30	Loebel	Westerland	54.910	8.340	Ju 88A			1940-04-09	ger_c21	niehorster	high	
+ger_l_ikg30	ger_l40n_fk10	Germany	unit	bomber	I./KG 30	Doench	Westerland	54.910	8.340	Ju 88A			1940-04-09	ger_c21	niehorster	high	
+ger_l_iikg30	ger_l40n_fk10	Germany	unit	bomber	II./KG 30	Hinkelbein	Westerland	54.910	8.340	Ju 88A			1940-04-09	ger_c21	niehorster	high	
+ger_l_iiikg30	ger_l40n_fk10	Germany	unit	bomber	III./KG 30		Marx	53.420	7.890	Ju 88A			1940-04-09	ger_c21	niehorster	high	
+ger_l_kgr100	ger_l40n_fk10	Germany	unit	bomber	KGr 100	von Casimir	Lüneburg	53.251	10.415	He 111H			1940-04-09	ger_c21	niehorster	high	
+ger_l_stabkuflgr506	ger_l40n_fk10	Germany	unit	naval	Stab/Kü.Fl.Gr. 506	Eisenbeck	List	55.020	8.430	He 115			1940-04-09	ger_c21	niehorster	high	
+ger_l_1m506	ger_l40n_fk10	Germany	unit	naval	1.(M)/506		List	55.020	8.430	He 115			1940-04-09	ger_c21	niehorster	high	
+ger_l_2m506	ger_l40n_fk10	Germany	unit	naval	2.(M)/506		List	55.020	8.430	He 115			1940-04-09	ger_c21	niehorster	high	
+ger_l_1m106	ger_l40n_fk10	Germany	unit	naval	1.(M)/106		Norderney	53.710	7.230	He 115			1940-04-09	ger_c21	niehorster	high	
+ger_l_istg1	ger_l40n_fk10	Germany	unit	dive bomber	I./StG 1	Hozzel	Kiel-Holtenau	54.380	10.150	Ju 87R			1940-04-09	ger_c21	niehorster	high	
+ger_l_iijg77	ger_l40n_fk10	Germany	unit	fighter	II./JG 77	Hentschel	Husum	54.486	9.052	Bf 109E			1940-04-09	ger_c21	niehorster	high	
+ger_l_izg76	ger_l40n_fk10	Germany	unit	heavy fighter	I./ZG 76	Reinecke	Westerland	54.910	8.340	Bf 110C			1940-04-09	ger_c21	niehorster	high	
+ger_l_1f120	ger_l40n_fk10	Germany	unit	reconnaissance	1.(F)/120		Neuhausen	54.740	20.640	Do 17P, He 111H			1940-04-09	ger_c21	niehorster	high	
+ger_l_1f122	ger_l40n_fk10	Germany	unit	reconnaissance	1.(F)/122		Goslar	51.904	10.428	Do 17P, He 111H			1940-04-09	ger_c21	niehorster	high	
+ger_l_kgrzbv101	ger_l40n_fk10	Germany	unit	transport	KGrzbV 101	Mundt	Neumünster	54.080	9.940	Ju 52	53		1940-04-09	ger_c21	niehorster	high	
+ger_l_kgrzbv102	ger_l40n_fk10	Germany	unit	transport	KGrzbV 102	von Betaz	Oldenburg	53.180	8.160	Ju 52	53		1940-04-09	ger_c21	niehorster	high	
+ger_l_kgrzbv103	ger_l40n_fk10	Germany	unit	transport	KGrzbV 103	Wagner	Schleswig	54.520	9.568	Ju 52	53		1940-04-09	ger_c21	niehorster	high	
+ger_l_kgrzbv104	ger_l40n_fk10	Germany	unit	transport	KGrzbV 104	von Jena	Stade	53.594	9.473	Ju 52	53		1940-04-09	ger_c21	niehorster	high	
+ger_l_kgrzbv105	ger_l40n_fk10	Germany	unit	transport	KGrzbV 105	Dannenberg	Kiel-Holtenau	54.380	10.150	Ju 90 (6), G 38 (1), Fw 200 (4)	11		1940-04-09	ger_c21	niehorster	high	
+ger_l_kgrzbv106	ger_l40n_fk10	Germany	unit	transport	KGrzbV 106	Stolt	Uetersen	53.650	9.700	Ju 52	51		1940-04-09	ger_c21	niehorster	high	
+ger_l_kgrzbv107	ger_l40n_fk10	Germany	unit	transport	KGrzbV 107		Hamburg-Fuhlsbüttel	53.630	9.990	Ju 52	59		1940-04-09	ger_c21	niehorster	high	
+ger_l_kgrzbv108	ger_l40n_fk10	Germany	unit	transport	KGrzbV 108	Förster	Rantum	54.800	8.300	He 59D (22), Ju 52	22		1940-04-09	ger_c21	niehorster	high	
+ger_l_ikgzbv1	ger_l40n_fk10	Germany	unit	transport	I./KGzbV 1	Witt	Uetersen	53.650	9.700	Ju 52	53		1940-04-09	ger_c21	niehorster	high	
+ger_l_iikgzbv1	ger_l40n_fk10	Germany	unit	transport	II./KGzbV 1	Drewes	Uetersen	53.650	9.700	Ju 52	53		1940-04-09	ger_c21	niehorster	high	
+ger_l_iiikgzbv1	ger_l40n_fk10	Germany	unit	transport	III./KGzbV 1	Zeidler	Hagenow	53.430	11.190	Ju 52			1940-04-09	ger_c21	niehorster	high	
+ger_l_ivkgzbv1	ger_l40n_fk10	Germany	unit	transport	IV./KGzbV 1	Beckmann	Hagenow	53.430	11.190	Ju 52			1940-04-09	ger_c21	niehorster	high	
+nor_l40		Norway	command	command	Army and Navy Air Service	Thomas Gulliksen	Oslo-Fornebu	59.895	10.620				1940-04-09	nor_hq	memory	high	
+nor_l_jv	nor_l40	Norway	unit	fighter	Fighter Flight	Erling Munthe Dahl	Oslo-Fornebu	59.895	10.620	Gladiator I	10		1940-04-09	nor_d2	enwiki,memory	high	Seven could fly; five German aircraft shot down over Oslo on 9 April
+nor_l_bv	nor_l40	Norway	unit	bomber	Bomber Flight		Stavanger	58.880	5.640	Ca.310 (4), Fokker C.V (4)	8		1940-04-09	nor_d3	memory	medium	
+nor_l_sv	nor_l40	Norway	unit	observation	Reconnaissance Flight Kjeller		Kjeller	59.970	11.040	Fokker C.V	11		1940-04-09	nor_d2	memory	low	
+nor_l_tr	nor_l40	Norway	unit	observation	Trøndelag Flying Section		Trondheim-Værnes	63.460	10.920	Fokker C.V	7		1940-04-09	nor_d5	memory	medium	
+nor_l_hav	nor_l40	Norway	unit	observation	Hålogaland Air Group		Bardufoss	69.060	18.540	Fokker C.V (3), Tiger Moth (3)	6		1940-04-09	nor_d6	memory	medium	Another three C.V at Seida in Finnmark
+nor_l_n1	nor_l40	Norway	unit	maritime reconnaissance	1st Naval Air Wing		Horten	59.420	10.490	M.F.11	12		1940-04-09	nor_hq	enwiki,memory	low	
+nor_l_n2	nor_l40	Norway	unit	maritime reconnaissance	2nd Naval Air Wing		Bergen	60.390	5.320	He 115N (2), M.F.11 (8)	10		1940-04-09	nor_d4	enwiki,memory	low	
+nor_l_n3	nor_l40	Norway	unit	maritime reconnaissance	3rd Naval Air Wing		Tromsø	69.650	18.960	He 115N (3), M.F.11 (4)	7		1940-04-09	nor_d6	enwiki,memory	low	
+den_l40		Denmark	command	command	Army Flying Troops	C. C. J. Førslev	Værløse	55.770	12.320				1940-04-09	den_hq	memory	high	
+den_l_1	den_l40	Denmark	unit	fighter	1st Squadron		Værløse	55.770	12.320	Gauntlet	13		1940-04-09	den_ds	finsted,memory	medium	
+den_l_2	den_l40	Denmark	unit	fighter	2nd Squadron		Værløse	55.770	12.320	Fokker D.XXI	10		1940-04-09	den_ds	enwiki,memory	medium	Destroyed on the ground on 9 April
+den_l_3	den_l40	Denmark	unit	observation	3rd Squadron		Værløse	55.770	12.320	Fokker C.V	12		1940-04-09	den_dj	memory	medium	One shot down as it took off
+den_l_5	den_l40	Denmark	unit	observation	5th Squadron		Værløse	55.770	12.320	Fokker C.V	13		1940-04-09	den_ds	memory	medium	
+den_l_n	den_l40	Denmark	unit	maritime reconnaissance	Naval Flying Service		København	55.690	12.620	Heinkel H.E.8 (14), Nimrod (8)	22		1940-04-09	den_hq	memory	low	

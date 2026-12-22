@@ -9,12 +9,12 @@ except ImportError:
     import zstandard
     def pack(b): return zstandard.ZstdCompressor(level=9, write_checksum=True).compress(b)
 
-VERSION = 2                                                     # a section more needs no new number: readers pass over what they do not know
+VERSION = 3                                                     # a section more needs no new number: readers pass over what they do not know
 PAGE, MIPS = 2048, 7                                            # texture pages, and their levels: 2048 down to 32
 KINDS = {k: i for i, k in enumerate(('man', 'horse', 'gun', 'vehicle', 'aircraft', 'house', 'tree', 'small', 'big', 'ship'))}
 KINDS['landmark'] = KINDS['big']
 KINDS['broken'] = KINDS['house']                                  # takes the colour of the house that was hit
-NAMES, MODELS, LEVELS, PARTS, PLACES, SKELETONS, CLIPS, VERTICES, INDICES, POSES, PAGES, BASE, SURFACE, TASKS, DEPTHS, KICKS, CHAIN, JOINTS, SIZES, SHADES = range(1, 21)
+NAMES, MODELS, LEVELS, PARTS, PLACES, SKELETONS, CLIPS, VERTICES, INDICES, POSES, PAGES, BASE, SURFACE, TASKS, DEPTHS, KICKS, CHAIN, JOINTS, SIZES, SHADES, CHUNKS = range(1, 22)
 VERTEX = np.dtype([('p', '<u2', 3), ('b', 'u1', 2), ('n', '<i2', 2), ('uv', '<u2', 2), ('c', 'u1', 4)])
 
 def shade(p, idx, kind, height=0.8, cell=0.12):
@@ -55,7 +55,9 @@ def main(out, files):
             # The camera comes no nearer than 120 m, where a pixel of a large screen is 4 cm: a tank needs no more than 512 x 512, and its
             # far levels 256 x 256. What was baked finer stays in the .wm files (WW2_FINE=1 packs it as it is).
             t['drop'] = 0
-            while not os.environ.get('WW2_FINE') and not h.get('shared') and h['family'] not in ('men', 'ships') and t['width'] >> t['drop'] > (512 if i == 0 else 256): t['drop'] += 1
+            # A ship is baked at 2048 x 2048, 11 MB of the card's memory: half of that a side, and boats a quarter.
+            near = 512 if h['family'] != 'ships' or max(h['models'][0]['footprint'][3:5]) - min(h['models'][0]['footprint'][:2]) < 60 else 1024
+            while not os.environ.get('WW2_FINE') and not h.get('shared') and h['family'] != 'men' and t['width'] >> t['drop'] > (near if i == 0 else 256): t['drop'] += 1
             t['width'] >>= t['drop']
             squares.append((group(h), -t['width'], k, i)); less[k, i] = t['drop']
         if h.get('shared'): shared[h['atlas']] = k
@@ -90,10 +92,24 @@ def main(out, files):
             for j in s.get('joints') or [[0, 0, 0, 0]] * len(s['bones']): joints += struct.pack('<3fI', *j)
             nclips += len(s['clips']); posed += m.shape[0] * m.shape[1]; poses.append(m.reshape(-1, 12))
 
-    models, levels, parts, places, vertices, indices = [], bytearray(), bytearray(), bytearray(), [], []
+    models, levels, parts, places = [], bytearray(), bytearray(), bytearray()
     nl = np_ = npl = nv = ni = 0
     tasks, depths, shades, sizes = bytearray(), bytearray(), bytearray(), bytearray()
     seen = {}
+    # Shapes in pieces, for a reader at the end of a line: first the far levels of everything, then the near ones of what is met together.
+    pieces, piece = [[[], [], 0, 0]], {}
+    MOST = 400000                                           # vertices in a piece, 8 MB: the graphics card has room for so many and changes them as they are wanted
+    for g in range(len(groups) + 1):
+        fresh = True
+        for k, h in enumerate(heads):
+            if group(h) != g: continue
+            for j, m in enumerate(h['models']):
+                n = [(len(files[k][1][f'm{j}_v{i}']), len(files[k][1][f'm{j}_i{i}'])) for i in range(len(m['levels']))]
+                near = [i for i in range(len(n)) if i < 2 and i < len(n) - 1]
+                if near and (fresh or pieces[-1][2] + sum(n[i][0] for i in near) > MOST): pieces.append([[], [], 0, 0]); fresh = False
+                for i in range(len(n)): w = piece[k, j, i] = len(pieces) - 1 if i in near else 0; pieces[w][2] += n[i][0]; pieces[w][3] += n[i][1]
+    chunks, start = bytearray(), []
+    for q in pieces: q[3] += q[3] & 1; start.append([nv, ni]); chunks += struct.pack('<4I', nv, q[2], ni, q[3]); nv += q[2]; ni += q[3]
     for k, h in enumerate(heads):
         a = files[k][1]
         for j, m in enumerate(h['models']):
@@ -120,8 +136,9 @@ def main(out, files):
                 q = np.zeros(len(v), VERTEX)
                 for f in ('p', 'b', 'n', 'c'): q[f] = v[f]
                 q['uv'] = np.round((uv - o) / s * 65535)
-                levels += struct.pack('<3Ii2I4f', ni, len(idx), l['solid'], nv, len(v), page, *o, *s)
-                vertices.append(q); indices.append(idx.astype('<u2')); nl += 1; nv += len(v); ni += len(idx)
+                w = piece[k, j, i]; to = start[w]
+                levels += struct.pack('<3Ii2I4f', to[1], len(idx), l['solid'], to[0], len(v), page, *o, *s)
+                pieces[w][0].append(q); pieces[w][1].append(idx.astype('<u2')); nl += 1; to[0] += len(v); to[1] += len(idx)
             for p in m['parts']:
                 rx, ry, rz = [math.radians(v) / 2 for v in p['stow'][3:]]
                 cx, sx, cy, sy, cz, sz = math.cos(rx), math.sin(rx), math.cos(ry), math.sin(ry), math.cos(rz), math.sin(rz)      # turn about x, then y, then z
@@ -140,8 +157,10 @@ def main(out, files):
         sys.exit(1)
 
     sections = [(NAMES, 0, bytes(names)), (MODELS, 0, b''.join(b for _, b in models)), (LEVELS, 0, bytes(levels)), (PARTS, 0, bytes(parts)), (PLACES, 0, bytes(places)), (SKELETONS, 0, bytes(skeletons)),
-                (CLIPS, 0, bytes(clips)), (VERTICES, 0, b''.join(v.tobytes() for v in vertices)), (INDICES, 0, b''.join(i.tobytes() for i in indices)), (POSES, 0, b''.join(p.tobytes() for p in poses)),
+                (CLIPS, 0, bytes(clips)), (POSES, 0, b''.join(p.tobytes() for p in poses)),
                 (PAGES, 0, struct.pack('<3I', pages, PAGE, MIPS)), (TASKS, 0, bytes(tasks)), (DEPTHS, 0, bytes(depths)), (KICKS, 0, bytes(kicks)), (CHAIN, 0, bytes(chain)), (JOINTS, 0, bytes(joints)), (SIZES, 0, bytes(sizes)), (SHADES, 0, bytes(shades))]
+    sections.append((CHUNKS, 0, bytes(chunks)))
+    for i, q in enumerate(pieces): sections += [(VERTICES, i, b''.join(v.tobytes() for v in q[0])), (INDICES, i, b''.join(v.tobytes() for v in q[1]).ljust(q[3] * 2, b'\0'))]
     for p in range(pages): sections += [(BASE, p, b''.join(m.tobytes() for m in base[p])), (SURFACE, p, b''.join(m.tobytes() for m in surf[p]))]
     body = [pack(s) if s else b'' for _, _, s in sections]
     where = 32 + 32 * len(sections)

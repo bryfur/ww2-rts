@@ -15,7 +15,7 @@ Now: the map, and the Battle of Mokra on it.
 | Right drag, WASD, arrows | Move the map; Shift is faster |
 | Middle drag, Q and E (held), R and F | Turn and tilt |
 | E (tapped) | Germany's war economy |
-| Home, C | Back to all of Europe; to the units selected |
+| Home, C | To the front, and again to all of Europe; to the units selected |
 | Space, 1 to 4, + and - | Pause; your speed. Below 20 km it is the field's (1, 3, 10 or 60 times real time), above 30 km the map's (a day in 2 minutes, 30, 10 or 5 seconds); each is remembered. Looking closely slows the clock, and it says so |
 | K | Lock the clock at your speed, however close you look |
 | Left click, left drag, double click | Select a company, all in a box, a battalion; Shift adds or takes out |
@@ -53,7 +53,7 @@ The watch on the war diary opens the list of events that slow or stop the clock.
     tools/dev/build             # compile; programs land in out/
 
 `tools/dev/run CMD` runs anything in that container. `WW2_BUILD_HOST=bryan-ld` in front of either uses the
-faster machine; there, `ssh bryan-ld` and `WW2_DATA=/mnt/games/ww2-data/out out/ww2 ...` runs the game on its RTX 5090. Building the map data is described in [docs/map.md](docs/map.md).
+faster machine; there, `ssh bryan-ld` and `WW2_DATA=/mnt/games/ww2-data/map39 out/ww2 ...` runs the game on its RTX 5090. Building the map data is described in [docs/map.md](docs/map.md).
 
 `tools/dev/release` puts a playable copy of the last commit on bryan-ld: `/mnt/games/WW2/play`, also in its menu.
 
@@ -71,6 +71,8 @@ faster machine; there, `ssh bryan-ld` and `WW2_DATA=/mnt/games/ww2-data/out out/
     out/ww2 --size 1280x720 --play tools/dev/war-test.txt       # the same for the war above the battles
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/desk-test.txt    # front page, saved wars, decisions of state; an empty folder
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/paper-test.txt   # Poland to its end, and the papers after it
+    WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/record-test.txt  # the monthly record, read and put away; an older save opened
+    out/ww2 --play tools/dev/air-test.txt                                  # the air commands and their orders
     tools/dev/run tools/dev/ui-test                             # the same script with a real mouse and keyboard, in a window
     tools/dev/run tools/dev/window-test                         # the real window, mouse and keyboard, under validation
     out/test_sound                                              # the mix without a sound device; --wav and --bank write files to look at or hear

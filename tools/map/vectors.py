@@ -228,7 +228,7 @@ LANGS = ["de", "pl", "fr", "en", "it", "sv", "nl", "hu", "tr", "es", "pt", "ru"]
 
 def town_names(src):
     """GeoNames towns inside the map: {id: (name, ascii, lon, lat, people)} and {id: {language: name}}."""
-    towns, other, want = {}, {}, {l.encode() for l in LANGS}
+    towns, other, want = {}, {}, {l.encode() for l in LANGS + ["cs", "sk", "lt"]}
     with zipfile.ZipFile(f"{src}/vectors/cities1000.zip") as z:
         for row in io.TextIOWrapper(z.open("cities1000.txt"), "utf-8"):
             c = row.rstrip("\n").split("\t")
@@ -276,6 +276,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--src", required=True)
     p.add_argument("--out", required=True)
+    p.add_argument("--areas", help="europe.areas: write names-1936.tsv too")
     p.add_argument("--towns", help="towns39.tsv from towns.py: people in 1939 instead of today")
     a = p.parse_args()
     src = a.src
@@ -373,6 +374,25 @@ def main():
     lang = {ids[c[0][0]]: c[0][2] for c in cs}
     short = {ids[c[0][0]]: c[0][0] for c in cs}
     places, used = [], []
+    earlier = []                                            # number of a place, its name before the land changed hands
+    areas, first = None, {}
+    if a.areas:                                             # made by areas.py from an earlier run of this program: the borders of 1939 do not depend on it
+        b = open(a.areas, "rb").read()
+        areas = np.frombuffer(zstandard.decompress(b[16:16 + struct.unpack("<I", b[12:16])[0]]), np.uint8).reshape(SIDE, SIDE)
+        rows = [l.rstrip("\n").split("\t") for l in open("data/map/areas.tsv", encoding="utf-8") if l[0] != "#"]
+        first = {int(q[0]): q[2] for q in rows[1:] if q[2] != q[-1]}
+
+    def before(x, y, k, local, now):
+        """The name in the language of the state that had the place on 1 January 1936."""
+        if areas is None:
+            return
+        was = first.get(int(areas[min(max(int((y - Y0) / r), 0), SIDE - 1), min(max(int((x - X0) / r), 0), SIDE - 1)]))
+        if was in ("Czechoslovakia", "Lithuania"):
+            by = other.get(k, {})
+            n = (by.get("cs") or by.get("sk") if short.get(now) in ("Germany", "Poland") else local or by.get("sk")) if was == "Czechoslovakia" else by.get("lt")
+            n = n or local
+            if n and n != places[-1][6]:
+                earlier.append((len(places) - 1, n))
 
     def near(x, y, reach=4500):
         return any(abs(x - u) < reach and abs(y - v) < reach for u, v in used)
@@ -445,6 +465,7 @@ def main():
             continue
         rank = int(f["SCALERANK"]) if people is None else max(int(f["SCALERANK"]), rank_of(people))
         places.append([x, y, people39(g.x, g.y, int(f["POP_MAX"] or 0)) if people is None else people, rank, 0, own, n])
+        before(x, y, k, towns[k][0] if k in towns else f["NAME"], own)
         used.append((x, y))
     CAPITALS = {"Berlin", "Warszawa", "Moscow", "Paris", "London", "Roma", "Bratislava", "Danzig", "Dublin", "București", "Bucharest", "Riga",
                 "Tallinn", "Kaunas", "Helsinki", "Stockholm", "Oslo", "Copenhagen", "København", "Amsterdam", "Brussels", "Luxembourg", "Bern",
@@ -479,12 +500,17 @@ def main():
             pop = people39(lo, la, pop) if people is None else people
             rank = rank_of(pop)
             places.append([x, y, pop, rank, 0, own, nm])
+            before(x, y, k, n, own)
             grid.setdefault((cx, cy), []).append((x, y))
             added += 1
         print("towns", added)
     else:
         print("  no GeoNames yet")
-    print("places", len(places))
+    print("places", len(places), " with another name in 1936:", len(earlier), earlier[:0] or [(places[i][6], n) for i, n in earlier[:12]])
+    if a.areas:
+        with open(os.path.join(os.path.dirname(a.out), "names-1936.tsv"), "w", encoding="utf-8") as o:
+            o.write("# Names of places on land that changed hands, as the state wrote them that had it on 1 January 1936. By vectors.py, for the europe.vec beside it.\n")
+            o.writelines(f"{i}\t{places[i][6]}\t{n}\n" for i, n in earlier)
     for want in ("Kłobuck", "Częstochowa", "Breslau", "Danzig", "Wilno", "Stalingrad", "Königsberg", "Prag"):
         hit = [q for q in places if q[6] == want]
         print("  ", want, [(round(q[0]), round(q[1]), short.get(q[5])) for q in hit][:2])

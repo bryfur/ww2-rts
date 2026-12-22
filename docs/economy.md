@@ -11,6 +11,8 @@ clocks; only `load.cpp` reads files, and the sheet on screen is in `src/nation/l
     out/economy --conference                 what each office asked for each quarter, got, and could not do
     out/economy --set floor.tanks=120        hold a decision from the first day; --keys lists them all
     out/economy --fit                        find again the shares that follow history (rewrites the rows marked `fit` in choices_history.tsv)
+    out/economy --start 1936-01-01           begin in peace, and go on into the war
+    out/economy --start 1936-01-01 --wait 1938-11-01 --orders 11   nothing of history after that day: Germany waits, and orders divisions each autumn
     out/test_economy                         the checks
     out/ww2, then tap E                      the sheet; WW2_ECONOMY=1940-06:1 opens it at a month and page, for pictures
 
@@ -64,10 +66,49 @@ may grow twice as fast. The others slip. With two urgent each gets a quarter of 
 From July 1940, half a year on: ammunition 63,000 t a month becomes 88,000, beside urgent tanks 75,000; tanks 229 become 268, beside ammunition
 238; wagons fall from 3,000 to 2,600 when ammunition is urgent.
 
+## Before the war
+
+`data/nation/1936-01-01/` holds the Germany of that day; files it lacks are the war's. `load(folder, files, error, "1936-01-01")` reads it. A start is one in peace
+when its `start.tsv` has an `exchange`. The plants, people and rules are the same. `src/nation/peace.cpp` adds what bound Germany then, and all of it ends with `mobilise()`:
+
+- **Two purses** (`trade.cpp`). About a tenth of the exports is paid in free currency, which buys anywhere; the rest is goods against goods, land by land (clearing). Seven wants (food, fibres, ore, oil, metals, rubber,
+  the rest) each need some of both: `free` in `routes.tsv`, `free_*` in `start.tsv`. The plan's shares divide both purses (page Trade); what one want does not need goes round again. What free currency lacks can in part be had
+  in clearing, dearer (`swap_*`): the New Plan. More can be sold for free currency, each extra mark at the cost of another (`freeexport`). Gold that is left over buys for the stores. How the wants divide between the purses is ours;
+  one figure stands behind it, 6 to 7 % of the trade in free currency (FRUS35).
+- **Work.** 2.5 million are without work. The branches hire what they lack, one in ten of those who look finds what fits in a month. Frost stops the building sites from December to February. The count is that of the labour exchanges, and the
+  report says who is not in it: men in the labour service (SJB39), in the army's short courses, soldiers, women who gave up work for a marriage loan, Jews driven out of theirs.
+- **Service.** Each October a class is called up; it serves `term` months, then belongs to the reserve. Three sorts of reserve: men who have served, men taught for ten weeks (`courses`; 808,000 until 1939), soldiers of the old war.
+  Reserve and Landwehr divisions are only weapons in a store and lists of names until `mobilise()`; `wave` in `types.tsv` says whether the younger or the older men fill them, and that and the officers make their quality.
+- **Officers.** 9,900 with the recalled ones, against 44 for a thousand men that the General Staff reckoned with. A cadet is a lieutenant after two years (`cadets`), whatever is ordered later. Below 70 % of the need divisions learn
+  more slowly, at worst at half speed. In a war the reserve's officers come to them, and the measure is the mobilisation plan's 22.
+- **Steel is not rationed at first**: half of it goes to whoever has ordered. When for two months a tenth more is ordered than there is, quotas begin for good; by history's decisions that is January 1937, with a fifth less capacity June 1936.
+  Then, as in the war, a quota is a promise: what does not come is owed, office by office, and is made good before new steel is given out, as far as a third more goes.
+- **Aircraft** crash and wear out without a war, and a model no longer built goes to the schools.
+- **Money.** What the forces cost above the taxes is owed. What savings and bills cannot take up drives prices, and dear goods sell badly abroad.
+- **Countries that are annexed** are regions like any other: `hold()` gives their works, and rows of `events_history.tsv` that need the region bring workers, soldiers, gold and arms
+  (`gain.*`, `seize.*`). Nothing comes because a date has come.
+
+Rows `war.KEY` of `start.tsv` take the place of KEY with mobilisation: rationing, blockade stocks, the needs of the forces.
+
+**What was robbed from Jews is in no sum here.** The real budget had it and the report says so; imports of 1938 are 9 % too low in the run, and that may be why.
+
+By history's decisions, 1936 to 1938 come within 10 % for steel, exports, imports (1938: -9 %), aircraft and the cost of the forces; the ore dug in 1938 is 14 % too much. The mean of the unemployed is 6 % too high in 1936 and 14 % too low in 1937: the winters
+are too mild. The bridge of `docs/prewar.md`: on 1 October 1938 46 divisions (46), 2,607 tanks (2,608), 2,850 combat aircraft (3,194); on 1 September 1939 105 divisions (103), 3.83 million men (3.74), 2,030,000 t of steel a month (1,975,000), 970,000 t of
+ammunition (1,154,000), tanks by model within 17 %. Nothing was pulled at the end: what was wrong was a rule (hands in the chemical works were measured by the works of 1936). Going on into the war without a new fit it makes 97 % of the other start's steel in 1940
+and 90 % in 1942, tanks 95 and 87, aircraft 92 and 86.
+
+**Who waits** (`--wait 1938-11-01`): free currency stays at the floor where it has been since 1936, and exports fall from 430 to 330 million RM a month as prices rise. From September 1938 to September 1941 steel goes from 1,955,000 to 1,800,000 t a month, for
+want of hands and not of ore; civilian life from 85 to 74 of 100, for want of food and fibres from abroad; and eleven divisions ordered each autumn give 67 where conquest and call-up gave 105. It wears down, it does not break.
+
+`might()` is Germany as others see it, and `powers.tsv` what the others had, 1933 to 1939: for the governments of `src/states`, whose alarm and programmes turn on it.
+
+The record from January 1936 is in `1936-01-01/facts.tsv`, a line for every month; the war's record follows it.
+
 ## Forced labour, plunder and persecution
 
 Foreign workers and prisoners of war were part of this labour force, most by force. Their number is read from
-`curves.tsv` by the calendar. No decision, conquest or loss changes it, no key sets it, and a test makes sure of that.
+`curves.tsv` by the calendar. No decision changes it and no key sets it, and a test makes sure of that. Only where Germany never came nobody was taken:
+`food.tsv` says what part of them came from which land. No conquest brings more than history had.
 
 Every monthly report says what was taken and from whom (fuel, rubber, metals, wagons, engines, and the share of steel, ore and coal that comes from seized
 works), and what share of the hours in each trade foreigners and prisoners worked. That share is their part of the hands; how they divide between trades
@@ -143,6 +184,8 @@ is better than another in everything.
 - How ore, fuel and steel of 1944 come out is partly put in: French ore that stops coming (`bomb.oremines`), the share of aviation spirit, and fuel saved in the autumn.
 - Steel from July 1944 on is pressed down by our own figures for the bombing. Each of those rows in `events_history.tsv` says what it was before and why it was changed.
 - `history.tsv` has two series for the army's strength in 1944. 7.4 million counts the Waffen-SS, 6.5 million does not. We compare with both, and the run lies between them.
+- The start of 1936 is ours in much: how floor, workers and stocks stood. Sourced are unemployment, steel, metals, trade, the exchange, the balance of payments and what the forces cost. Officers and sergeants do not limit
+  the growth of the army yet (data/oob/officers.tsv has them). Unemployment falls too fast in 1937 (0.63 million against 0.91) and is too high in 1938. Bribes, taxes and wages are not reckoned.
 - Grain is largely our invention: harvests are set so that Germans eat nine tenths of what they ate before the war (KLATT).
 - The prisoners of the concentration camps are not in the labour figures. The report gives their number.
 - The record is weak in places: rows with the source `WP_EVENTS` or `WP_NKVD` rest on Wikipedia alone. Lower counts for Wola and the number of Italian internees who died were seen only as others quote them. The bombing of cities, by either side, is not in it.

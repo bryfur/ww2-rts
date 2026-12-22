@@ -1,7 +1,110 @@
 # Which model made in Blender a weapon or vehicle has, by its name in the orders of battle (data/oob). The first line that fits is taken: `part` is a piece of the
 # name, `nation` the army it serves in, by the map's name, or * for any. Without a line, or while the pack lacks the model, src/units/cast.cpp picks a shape by itself.
 # Several models, with a space between them: one of them by chance for each vehicle, since a row of the orders of battle often stands for a mixture (its note in vehicles.tsv says of what).
-part	nation	model
+# from, until: the days between which a line holds, 1940-05-01; empty: no limit; until is the first day it no longer holds. The line of September 1939 stands first in each group, for readers that know only three columns.
+part	nation	model	from	until
+# Traffic of the towns and roads, building sites: no army's. Before the armies' lorries, since 'lorry' is found in 'civil lorry' too.
+civil car	Poland	CivilCarPolish
+civil car	*	CivilCar
+taxi	Poland	TaxiPolish
+taxi	*	Taxi
+town bus	Poland	BusPolish
+town bus	*	Bus
+post bus	*	PostBus
+tram trailer	Poland	TramPolishTrailer
+tram trailer	*	TramTrailer
+tram	Poland	TramPolish
+tram	*	Tram
+civil lorry	Poland	CivilTruckPolish
+civil lorry	*	CivilTruck
+tank lorry	*	TankTruck
+delivery van	*	DeliveryTrike
+fire engine	Poland	FireEnginePolish
+fire engine	Germany	FireEngine		1938-07-01
+fire engine	Germany	FireEngine_1938 FireEngine_1938 FireEngine	1938-07-01	
+tractor of a farm	Poland	TractorPolish
+tractor of a farm	*	Tractor
+civil motorcycle	*	CivilMotorcycle
+coal cart	*	CoalCart
+milk cart	*	MilkCart
+beer cart	*	BeerCart
+excavator	*	Excavator ExcavatorSteam
+tower crane	*	TowerCrane
+derrick	*	Derrick
+steam roller	*	SteamRoller
+concrete mixer	*	ConcreteMixer
+tip wagon	*	TipWagon
+field locomotive	*	FieldLoco
+# Germany. All dates from memory. 1937-07-12: the order that ended the coat of three colours. 1939-08-26: the white crosses, painted on in the last days of August. 1940-03-01: black crosses edged with white were general by the spring.
+# New marks come some two months after the factories began: Panzer III G April 1940, H October 1940, J March 1941; IV D October 1939, E September 1940, F April 1941; 38(t) B January 1940, E November 1940.
+Panzer IV	Germany	Pz4	1939-08-26	1940-03-01
+Panzer IV	Germany	Pz4_1937		1939-08-26
+Panzer IV	Germany	Pz4D	1940-03-01	1940-10-01
+Panzer IV	Germany	Pz4D Pz4D Pz4E	1940-10-01	1941-05-01
+Panzer IV	Germany	Pz4D Pz4E Pz4E Pz4F	1941-05-01	
+Panzer III (5 cm)	Germany	Pz3G		1940-11-01
+Panzer III (5 cm)	Germany	Pz3G Pz3H	1940-11-01	1941-04-01
+Panzer III (5 cm)	Germany	Pz3G Pz3H Pz3H Pz3J	1941-04-01	
+Panzer III	Germany	Pz3	1939-08-26	1940-03-01
+Panzer III	Germany	Pz3_1937		1939-08-26
+Panzer III	Germany	Pz3F	1940-03-01	
+Panzer II	Germany	Pz2	1939-08-26	1940-03-01
+Panzer II	Germany	Pz2_1937		1939-08-26
+Panzer II	Germany	Pz2_1940	1940-03-01	
+Panzer I	Germany	Pz1	1939-08-26	1940-03-01
+Panzer I	Germany	Pz1_1936		1937-07-12
+Panzer I	Germany	Pz1_1937	1937-07-12	1939-08-26
+Panzer I	Germany	Pz1_1940	1940-03-01	
+command tank	Germany	PzCommand	1939-08-26	1940-03-01
+command tank	Germany	PzCommand_1936		1937-07-12
+command tank	Germany	PzCommand_1937	1937-07-12	1939-08-26
+command tank	Germany	PzCommand_1940	1940-03-01	
+35(t)	Germany	Pz35	1939-08-26	1940-03-01
+35(t)	Germany	Pz35_1937		1939-08-26
+35(t)	Germany	Pz35_1940	1940-03-01	
+38(t)	Germany	Pz38	1939-08-26	1940-03-01
+38(t)	Germany	Pz38_1937		1939-08-26
+38(t)	Germany	Pz38B	1940-03-01	1940-12-01
+38(t)	Germany	Pz38B Pz38E	1940-12-01	
+assault gun	Germany	StuG3
+self-propelled 47 mm	Germany	PzJager1
+self-propelled 150 mm	Germany	SIG33
+dummy tank	Germany	DummyTank
+armoured car	Germany	Car222 Car222 Car222 Car231 Kfz13	1939-08-26	1940-03-01
+armoured car	Germany	Car222_1936 Car231_1936 Kfz13_1936		1937-07-12
+armoured car	Germany	Car222_1937 Car222_1937 Car231_1937 Kfz13	1937-07-12	1939-08-26
+armoured car	Germany	Car222_1940 Car222_1940 Car222_1940 Car231_1940 Kfz13	1940-03-01	1941-01-01
+armoured car	Germany	Car222_1940 Car222_1940 Car231_1940	1941-01-01	
+lorry	Germany	GermanTruck GermanTruck GermanTruck GermanTruck SixWheeler	1937-07-12	
+lorry	Germany	GermanTruck_1936		1937-07-12
+gun tractor	Germany	HalfTrack SdKfz10 SdKfz7	1937-07-12	
+gun tractor	Germany	HalfTrack_1936 SdKfz7_1936		1937-07-12
+infantry carrier	Germany	SdKfz251	1939-08-26	1940-03-01
+infantry carrier	Germany	SdKfz251_1937		1939-08-26
+infantry carrier	Germany	SdKfz251_1940 SdKfz251_1940 SdKfz251_1940 SdKfz251_10 SdKfz251_3	1940-03-01	1941-05-01
+infantry carrier	Germany	SdKfz251_1940 SdKfz251_1940 SdKfz251_10 SdKfz250	1941-05-01	
+staff car	Germany	Kfz15 Kfz15 Kubelwagen CrewCar StaffCar	1937-07-12	1940-07-01
+staff car	Germany	CrewCar_1936 StaffCar		1937-07-12
+staff car	Germany	Kfz15 Kubelwagen Kubelwagen82 Kubelwagen82 StaffCar	1940-07-01	
+machine-gun wagon	Germany	WagonMg	1937-07-12	
+machine-gun wagon	Germany	WagonMg_1936		1937-07-12
+LT vz. 35	*	Pz35_1937
+R-2 tank	*	Pz35_1937
+Swiss Panzerwagen	*	Pz38_1937
+rubber boat, small	*	BoatSmall
+rubber boat	*	BoatLarge
+assault boat	*	AssaultBoat
+towing boat	*	TowBoat
+pontoon ferry	Poland	FerryPolish
+pontoon ferry	*	FerryB
+rubber ferry	*	RaftRubber
+pontoon wagon	Poland	WagonPontoonPolish
+pontoon wagon	*	WagonPontoon
+pontoon trailer	*	TrailerPontoon TrailerPontoon TrailerTrestle
+boat trailer	*	TrailerBoats
+pontoon	Poland	PontoonPolish
+pontoon	*	PontoonHalf
+pile driver	*	PileDriver
 T-34	*	T34
 KV-1	*	KV1
 flame tank	Soviet Union	Ot130
@@ -48,22 +151,13 @@ gun tractor	France	LafflyS15
 gun tractor	United Kingdom	MorrisC8
 light gun tractor	France	P17
 supply carrier	France	UE
-armoured car	Germany	Car222 Car222 Car231
-lorry	Germany	GermanTruck
-gun tractor	Germany	HalfTrack SdKfz10 SdKfz7
-infantry carrier	Germany	SdKfz251
 ambulance	Germany	Ambulance
 ambulance	Poland	AmbulancePolish
-staff car	Germany	Kfz15 Kubelwagen StaffCar
 motorcycle	Germany	Motorcycle MotorcycleSolo
 lorry	Poland	PolishTruck
 gun tractor	Poland	C4P C2P
 staff car	Poland	Fiat508
 motorcycle	Poland	Sokol1000
-LT vz. 35	*	Pz35
-R-2 tank	*	Pz35
-Swiss Panzerwagen	*	Pz38
-Panzer III (5 cm)	*	Pz3G Pz3H Pz3J
 50 mm Pak 38	*	Pak38
 25 mm anti-tank	*	AntiTank25
 47 mm anti-tank	France	AntiTank47
@@ -105,3 +199,109 @@ scrape	*	Scrape_1
 foxhole	*	Foxhole_1
 gun nest	*	Nest_1
 gun pit	*	GunPit_1
+# People of the invaded country on the roads: src/units/cast.cpp, onFoot().
+fleeing man	Poland	PolishFarmMan PolishTownMan
+fleeing man	Soviet Union	EasternFarmMan
+fleeing man	Germany	GermanFarmMan GermanTownMan
+fleeing man	*	FrenchFarmMan FrenchTownMan
+fleeing woman	Poland	PolishFarmWoman PolishTownWoman
+fleeing woman	Soviet Union	EasternFarmWoman
+fleeing woman	Germany	GermanFarmWoman GermanTownWoman
+fleeing woman	*	FrenchFarmWoman FrenchTownWoman
+fleeing old man	*	PolishOldMan
+fleeing old woman	*	PolishOldWoman
+fleeing boy	Germany	GermanBoy
+fleeing boy	*	PolishBoy
+fleeing girl	Germany	GermanGirl
+fleeing girl	*	PolishGirl
+cart of a family	*	PeasantCart.2 PeasantCart
+# Those who work behind the front: src/units/cast.cpp, atWork().
+groundman	Poland	PolishGroundman
+groundman	France	FrenchGroundman
+groundman	Belgium	FrenchGroundman
+groundman	Netherlands	FrenchGroundman
+groundman	United Kingdom	BritishGroundman
+groundman	Soviet Union	SovietGroundman
+groundman	*	GermanGroundman
+nurse	Poland	PolishNurse
+nurse	France	FrenchNurse
+nurse	Belgium	FrenchNurse
+nurse	Netherlands	FrenchNurse
+nurse	United Kingdom	BritishNurse
+nurse	Soviet Union	SovietNurse
+nurse	*	GermanNurse
+railwayman	Poland	PolishRailwayman
+railwayman	*	GermanRailwayman
+# Aircraft on their fields, by the types of data/oob/air_units.tsv. A type without a model of its own stands there as the nearest one there is (ours): the Mureaux as
+# another high-winged army aircraft, French twin-engined bombers as the LeO 451, the DB-3 as the SB, Anson, Hudson and Hampden as Blenheims, the He 45 and 46 as the Hs 126.
+PZL.23	*	P23
+PZL.37	*	P37
+PZL P.	*	P11
+RWD-14	*	Rwd14
+Lublin R	*	Rwd14
+Do 17P Ju 87	*	Ju87 Ju87 Ju87 Do17
+Ju 87	*	Ju87
+Ju 88	*	He111
+Ju 52	*	Ju52
+He 111	*	He111
+He 45	*	Hs126
+He 46	*	Hs126
+He46	*	Hs126
+Do 17	*	Do17
+Bf 109	*	Bf109
+Bf 110	*	Bf110
+Hs 123	*	Hs123
+Hs 126	*	Hs126
+Fi 156	*	Fi156
+Ar 68	*	He51
+I-15bis and	*	I15bis R5
+SB and I-15	*	SB SB I15bis
+SB and R-5	*	SB SB R5
+I-16	*	I16 I16 I15bis
+I-15bis	*	I15bis
+DI-6	*	I15
+DB-3	*	SB
+TB-3	*	TB3
+R-10	*	R5
+R-5	*	R5
+SB	*	SB
+Morane	*	MS406
+Curtiss	*	H75
+Bloch 15	*	Bloch152
+Dewoitine	*	MS406
+Nieuport 62	*	MS406
+Potez 63	*	Potez63
+Mureaux	*	Lysander
+Breguet 27	*	R5
+Potez 25	*	R5
+Potez 39	*	Lysander
+Potez 540	*	LeO451
+Amiot 143	*	LeO451
+Bloch 131	*	LeO451
+Bloch 2	*	LeO451
+Farman 22	*	LeO451
+LeO 25	*	LeO451
+Anson I and Battle	*	Battle Battle Blenheim1
+Anson I and Hampden	*	Blenheim Blenheim Blenheim1
+Anson I and Wellington	*	Wellington Wellington Blenheim1
+Anson I and Whitley	*	Whitley Whitley Blenheim1
+Heyford	*	Whitley
+Harrow	*	Wellington
+Hind and Spitfire	*	Spitfire
+Gladiator II and	*	Gladiator Hurricane
+Battle I and Gaunt	*	Battle Gladiator
+Hurricane	*	Hurricane
+Spitfire	*	Spitfire
+Blenheim IV	*	Blenheim
+Blenheim I	*	Blenheim1
+Battle	*	Battle
+Wellington	*	Wellington
+Whitley	*	Whitley
+Hampden	*	Blenheim
+Hudson	*	Blenheim
+Anson	*	Blenheim1
+Lysander	*	Lysander
+Gladiator	*	Gladiator
+Hector	*	Gladiator
+Hind	*	Gladiator
+Vildebeest	*	Gladiator

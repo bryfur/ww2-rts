@@ -38,7 +38,7 @@ Swiss cavalry brigade, 1936	Switzerland	Swiss cavalry brigade, 1936	3000	3000	40
 Swiss fortress garrison, 1936	Switzerland	Swiss fortress garrison, 1936	7000	600	40	0	40	0	5	12	0	0	memory; ours
 British infantry division, 1936	United Kingdom	British infantry division, 1936	14000	3500	500	0	54	0	12	28	0	0	memory; ours (three brigades of four battalions; horse and motor mixed; no anti-tank gun before 1938)
 British cavalry division, 1936	United Kingdom	British cavalry division, 1936	6500	5500	350	0	16	0	6	60	0	0	memory; ours
-British tank brigade, 1936	United Kingdom	British tank brigade, 1936	2800	0	450	200	0	0	4	90	1	1	memory; ours (four battalions of medium and light tanks, two men in three of the engines worn out)
+British tank brigade, 1936	United Kingdom	British tank brigade, 1936	2800	0	450	200	0	0	4	90	1	1	memory; ours (four battalions of medium and light tanks, nearly all of them obsolete)
 British territorial division, 1936	United Kingdom	British territorial division, 1936	14000	3500	250	0	54	0	12	22	0	0	enwiki; ours (as the regular division, with weapons of 1918 for a part of it)
 British anti-aircraft division, 1936	United Kingdom	British anti-aircraft division, 1936	9000	0	400	0	72	0	10	20	1	0	enwiki; ours (guns of 76 mm, searchlights)
 British garrison brigade, 1936	United Kingdom	British garrison brigade, 1936	4000	300	120	0	12	0	4	20	0	0	ours
@@ -72,8 +72,9 @@ Bulgarian infantry division, 1936	Bulgaria	Bulgarian infantry division, 1936	150
 Bulgarian cavalry division, 1936	Bulgaria	Bulgarian cavalry division, 1936	5000	4500	20	0	12	0	4	45	0	0	ours
 Greek infantry division, 1936	Greece	Greek infantry division, 1936	16000	4500	5	0	24	0	9	24	0	0	niehorster_org; memory; ours
 Greek cavalry division, 1936	Greece	Greek cavalry division, 1936	5000	4500	10	0	8	0	4	45	0	0	memory; ours
-Turkish infantry division, 1936	Turkey	Turkish infantry division, 1936	12500	4500	10	0	32	0	9	24	0	0	niehorster_org; ours
-Turkish cavalry division, 1936	Turkey	Turkish cavalry division, 1936	5000	5000	5	0	12	0	4	45	0	0	ours
+Turkish infantry division, 1936	Turkey	Turkish infantry division, 1936	12500	4500	10	0	24	0	9	24	0	0	yuksel; ours
+Turkish cavalry division, 1936	Turkey	Turkish cavalry division, 1936	5000	5000	5	0	12	0	4	45	0	0	yuksel; ours
+Turkish mountain brigade, 1936	Turkey	Turkish mountain brigade, 1936	5000	2000	0	0	8	0	6	22	0	0	ours
 Albanian group, 1936	Albania	Albanian group, 1936	7000	1200	10	0	16	0	6	20	0	0	ours
 Norwegian division, 1936	Norway	Norwegian division, 1936	8500	1800	20	0	20	0	6	24	0	0	memory; ours
 Swedish infantry division, 1936	Sweden	Swedish infantry division, 1936	13000	3200	150	0	36	0	9	27	0	0	svwiki (four infantry regiments, a cavalry and an artillery regiment); ours

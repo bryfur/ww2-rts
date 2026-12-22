@@ -12,13 +12,19 @@ layout(location = 0) out vec4 outColour;
 const uint HOUSE = 5u, TREE = 6u;
 #ifdef CUT
 // Twigs are thinner than a point of the picture from some distance on. Close by they are cut out; farther off the texture says what share of a point they cover, and
-// that share of the points is drawn, so that a bare crown becomes a grey haze through which the ground shows. Returns 1 or 0.
-float twigs(float a, vec2 uv) {
+// that share is drawn: of the four samples of a point, and over neighbouring points, so that a bare crown becomes a grey haze through which the ground shows.
+// Returns the samples that are covered, a bit each; 0: nothing is there.
+int twigs(float a, vec2 uv) {
     float coarse = log2(max(length(dFdx(uv)), length(dFdy(uv))) * 2048.0);
-    vec2 p = floor(gl_FragCoord.xy) + 5.0 * floor(uv * 8.0);         // an even grain, not a random one, which looks like pepper; another on each of the pictures behind one another
-    float grain = fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
+    float grain = unit(hash(ivec2(gl_FragCoord.xy) + 5 * ivec2(floor(uv * 8.0)), 6u));        // another on each of the pictures behind one another
     float far = smoothstep(0.3, 1.6, coarse);
-    return step(mix(0.5, 0.04 + 0.92 * grain, far), mix(a, min(a * 1.5, 0.66), far));       // never a closed crown
+    a = mix(a, min(a * 1.5, 0.66), far);                            // never a closed crown
+    int seen = 0;
+    for (int i = 0; i < 4; ++i) {
+        float g = fract(grain + float((i & 1) * 2 + (i >> 1)) * 0.25);
+        if (a >= mix(0.5, 0.04 + 0.92 * g, far)) seen |= 1 << i;
+    }
+    return seen;
 }
 #endif
 #ifdef BROKEN
@@ -56,11 +62,12 @@ void main() {
     if (gl_FrontFacing && kind != TREE) n = -n;            // seen from behind (in our pictures y runs down): the inside of a shield or a tilt
     float boughs = 1.0;                                     // bare twigs hold less snow
 #ifdef CUT
+    int seen = -1;                                          // samples
     if (kind == TREE) {
         // Leaves turn and fall in their order (surface.g, 0 for wood); what is left are twigs (surface.a). Trees do not go together: some are weeks ahead.
         float k = float(vWhat.y & 0xffu) / 255.0, way = fract(k * 5.1), ahead = fract(k * 11.7) - 0.5;
         float bare = 1.0 - leaves(frame.season + 0.45 * ahead);
-        if (s.g > 0.004 && s.g < bare * 1.02) boughs = 0.4, b = vec4(vec3(0.12, 0.100, 0.082) * (0.7 + b.g), twigs(s.a, vUv.xy));
+        if (s.g > 0.004 && s.g < bare * 1.02) boughs = 0.4, seen = twigs(s.a, vUv.xy), b = vec4(vec3(0.12, 0.100, 0.082) * (0.7 + b.g), seen == 0 ? 0.0 : 1.0);
         else if (s.g > 0.004) {
             vec3 gold = way < 0.45 ? mix(vec3(0.40, 0.285, 0.055), vec3(0.30, 0.175, 0.040), way / 0.45) : mix(vec3(0.30, 0.175, 0.040), vec3(0.150, 0.082, 0.032), (way - 0.45) / 0.55);     // lime and birch yellow, beech and oak rust and brown
             float light = clamp(dot(b.rgb, vec3(0.3, 0.6, 0.1)) / 0.14, 0.25, 1.3);
@@ -69,6 +76,7 @@ void main() {
         s.a = 1.0, s.g = 0.0;
     }
     if (b.a < 0.5) discard;
+    gl_SampleMask[0] = seen;
 #endif
     float mask = kind == HOUSE ? vTone.a : s.a;
     vec3 c = b.rgb * (kind < 2u ? mix(vec3(1.0), vTone.rgb, mask) : vTone.rgb);         // men share one picture: cloth takes its colour from the vertex

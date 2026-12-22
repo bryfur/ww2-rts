@@ -302,9 +302,14 @@ float Field::queue(const sim::Battle& b, int i) {
     auto ahead = [&](size_t v, float need, float& on) {
         const Track& q = tracks[v];
         if (int(v) == i || t.cast->escort || q.cast->escort || q.s[2].form != Column || !q.s[2].led || b.companies[v].side != b.companies[size_t(i)].side || std::cos(q.s[2].face - s.face) <= 0 || hyp(q.s[2].x - s.x, q.s[2].y - s.y) > need + 400) return false;
-        float off = 0;
-        on = s.road.nearest(q.s[2].road.point(q.mid), std::max(0.0f, t.mid - need - 50), t.mid + need + 50, &off) - t.mid;
-        return off < 10;
+        // They may share it for a part only: its middle, its ends or a place between them must be on it.
+        for (const float part : {0.0f, 0.5f, -0.5f, 0.25f, -0.25f}) {
+            const float k = part * q.cast->column;
+            float off = 0;
+            on = s.road.nearest(q.s[2].road.point(q.mid + k), std::max(0.0f, t.mid - need - 50), t.mid + need + 50, &off) - k - t.mid;
+            if (off < 10) return true;
+        }
+        return false;
     };
     auto behind = [&](bool beside) {
         float w = 0, on;

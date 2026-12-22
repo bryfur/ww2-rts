@@ -7,11 +7,11 @@
 
 namespace sim {
 namespace {
-constexpr char kMagic[7] = {'W', 'W', '2', 'B', 'A', 'T', 'T'};      // and the version, a digit: 2 has beats, words and fire in the air
+constexpr char kMagic[7] = {'W', 'W', '2', 'B', 'A', 'T', 'T'};      // and the version, a digit: 2 has beats, words and fire in the air, 3 any number of weapons
 
 struct Writer {
     std::vector<uint8_t> out;
-    int version = 2;
+    int version = 3;
     bool ok = true;
     template <class T> void number(T& v) { static_assert(std::is_arithmetic_v<T> || std::is_enum_v<T>); auto* p = reinterpret_cast<const uint8_t*>(&v); out.insert(out.end(), p, p + sizeof v); }
     void text(std::string& s) { auto n = uint32_t(s.size()); number(n), out.insert(out.end(), s.begin(), s.end()); }
@@ -40,7 +40,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
     auto all = [&](auto&... v) { (a.number(v), ...); };
     auto way = [&](std::vector<int32_t>& v) { a.list(v, [&](int32_t& c) { a.number(c); }); };
     auto indices = [&](std::vector<int>& v) { a.list(v, [&](int& c) { a.number(c); }); };
-    auto task = [&](Task& t) { all(t.start, t.mission, t.x, t.y, t.fromX, t.fromY, t.width, t.end, t.go, t.by); };
+    auto task = [&](Task& t) { all(t.start, t.mission, t.x, t.y, t.fromX, t.fromY, t.width, t.end, t.go, t.by); if (a.version >= 3) a.number(t.limit); };
     auto plan = [&](std::vector<Task>& v) { a.list(v, task); };
     auto cues = [&](std::vector<Cue>& v) { a.list(v, [&](Cue& q) { all(q.when, q.x, q.y, q.reach, q.battalion, q.since, q.used), task(q.then); }); };
     auto shells = [&](std::vector<FireTask>& v) { a.list(v, [&](FireTask& f) { all(f.side, f.start, f.end, f.x, f.y, f.smoke); }); };
@@ -59,6 +59,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
     a.list(battalions, [&](Battalion& b) {
         a.text(b.name), indices(b.companies), plan(b.plan), plan(b.coming), cues(b.cues), cues(b.comingCues);
         all(b.side, b.rallyX, b.rallyY, b.delay, b.task, b.phase, b.since, b.tries, b.heart, b.faceX, b.faceY, b.taken, b.stopped, b.hq, b.wake, b.held, b.arrives);
+        if (a.version >= 3) a.number(b.began);
         a.list(b.triggers, [&](Trigger& t) { all(t.x, t.y, t.reach, t.used), task(t.then); });
     });
     a.list(headquarters, [&](Headquarters& h) {
@@ -102,7 +103,11 @@ template <class A> void Battle::visit(A& a, bool studies) {
         a.list(volleys, [&](Volley& v) { all(v.shooter, v.target, v.weapon, v.men, v.noise, v.flank, v.left, v.x, v.y, v.spread); });
         a.list(landing, [&](Hit& t) { all(t.shooter, t.target, t.weapon, t.kind, t.wrecked, t.crew, t.in); });
     }
-    for (Tally& t : tally) all(t.men[0], t.men[1], t.machines[0], t.machines[1]);
+    auto count = [&](Tally& t) { all(t.men[0], t.men[1], t.machines[0], t.machines[1]); };
+    if (a.version >= 3) { a.list(tally, count); for (Tally& t : besides) count(t); return; }
+    tally.assign(17, {});                                       // room for seventeen weapons and three others
+    for (Tally& t : tally) count(t);
+    for (Tally& t : besides) count(t);
 }
 
 // Nothing in it points outside.
@@ -113,8 +118,8 @@ bool Battle::sound() const {
     auto task = [](const Task& t) { return uint8_t(t.mission) <= uint8_t(Mission::Withdraw); };
     auto fire = [&](const FireTask& f) { return side(f.side); };
     bool ok = tick >= 0 && in(beats, 1, 61) && in(beat, 0, beats) && in(asked_, 0, int(wanted_.size()) + 1);
-    for (const Volley& v : volleys) ok &= in(v.shooter, 0, nc) && in(v.target, -1, nc) && in(v.weapon, 0, 17) && in(v.left, 1, beats + 1) && v.men >= 0 && v.noise >= 0;
-    for (const Hit& t : landing) ok &= in(t.shooter, 0, nc) && in(t.target, 0, nc) && in(t.weapon, 0, 17) && in(t.kind, 0, kKinds);
+    for (const Volley& v : volleys) ok &= in(v.shooter, 0, nc) && in(v.target, -1, nc) && in(v.weapon, 0, weaponCount()) && in(v.left, 1, beats + 1) && v.men >= 0 && v.noise >= 0;
+    for (const Hit& t : landing) ok &= in(t.shooter, 0, nc) && in(t.target, 0, nc) && in(t.weapon, 0, weaponCount()) && in(t.kind, 0, kKinds);
     for (const Company& c : companies) {
         ok &= in(c.type, 0, nt) && in(c.battalion, -1, nb) && side(c.side) && in(c.knownAs, -1, nt) && in(c.target, -1, nc) && uint8_t(c.state) <= uint8_t(State::Left) && uint8_t(c.order) <= uint8_t(Order::FallBack);
         ok &= uint8_t(c.word) <= uint8_t(Word::Back) && uint8_t(c.call.word) <= uint8_t(Word::Back) && uint8_t(c.resume.order) <= uint8_t(Order::FallBack) && in(c.wordAt, -1, nc);
@@ -152,13 +157,13 @@ std::vector<uint8_t> Battle::save() const {
 }
 std::string Battle::sceneOf(const std::vector<uint8_t>& b) {
     std::string s;
-    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '2') return s;
+    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '3') return s;
     Reader r{b.data() + 8, b.data() + b.size() - 8, b[7] - '0'};
     r.text(s);
     return s;
 }
 bool Battle::load(const std::vector<uint8_t>& b) {
-    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '2') return false;
+    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '3') return false;
     uint64_t check = 0;
     std::memcpy(&check, b.data() + b.size() - 8, 8);
     if (check != sum(b.data(), b.size() - 8)) return false;

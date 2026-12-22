@@ -1,0 +1,4 @@
+# Which countries but Germany keep the books of a war economy (docs/accounts.md): a folder data/countries/<id>/economy and its links to the map.
+# when: player: only when he plays it; always: whoever plays. A country without a line here gets men back at a rate a day, and no weapons.
+start	id	nation	when
+1939-09-01	FR	France	player

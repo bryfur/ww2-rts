@@ -1,0 +1,19 @@
+# When the garrisons of a country in peace do not work: src/campaign/barracks.cpp, camp.cpp. Only seen, nothing is reckoned with it.
+# week: sunday (and only till noon on Saturday), or sixth: the Soviet week of six days, one rest day for all on the 6th, 12th, 18th, 24th and 30th, no Sunday and no short Saturday.
+# days: month-day. Feasts that move with Easter are left out. from, until: days between which a line holds, empty: no limit. The first line that fits is taken; * for whoever has none.
+# Sources: enwiki:Soviet_calendar (the week, its end in June 1940, and that Lenin's death, two days in May and two in November were free); 21 April in place of 1 May in Italy, 28 October: laverita.info
+# (Natale di Roma, 2657190189) and it. summaries of the decree of 1923. Everything else is from memory and not looked up; so are the days round Christmas on which nobody drills.
+# camp: from which day to which its regiments go under canvas in summer; turn: weeks of one regiment of three, the others wait for theirs; 0: all of them the whole summer. That the Red Army spent the summer in
+# camps and that others sent their regiments out by turns is from memory; the days and the weeks are ours.
+country	from	until	week	days	source	confidence	camp	turn
+Germany			sunday	01-01 05-01 12-24 12-25 12-26 12-27	memory,ours	medium	05-01 09-15	3
+France			sunday	01-01 07-14 08-15 11-01 11-11 12-25	memory	medium	05-01 09-30	3
+United Kingdom			sunday	12-25 12-26	memory	medium	06-01 09-15	3
+Soviet Union		1937-01-01	sixth	01-22 05-01 05-02 11-07 11-08	enwiki,memory (22 January, 1, 2 May, 7, 8 November)	medium	05-15 09-10	0
+Soviet Union	1937-01-01	1940-06-27	sixth	01-22 05-01 05-02 11-07 11-08 12-05	enwiki,memory (5 December since the constitution of 1936)	medium	05-15 09-10	0
+Soviet Union	1940-06-27		sunday	01-22 05-01 05-02 11-07 11-08 12-05	enwiki,memory	medium	05-15 09-10	0
+Italy			sunday	01-01 01-06 04-21 08-15 10-28 11-01 11-04 12-08 12-25	laverita,memory	medium	07-01 08-31	2
+Spain		1939-04-01	sunday	01-01 04-14 05-01 10-12 12-25	memory (the Republic's 14 April)	low	06-15 09-15	3
+Spain	1939-04-01		sunday	01-01 01-06 07-18 08-15 10-12 11-01 12-08 12-25	memory	low	06-15 09-15	3
+Poland			sunday	01-01 01-06 05-03 08-15 11-01 11-11 12-25 12-26	memory	medium	06-01 08-31	3
+*			sunday	01-01 12-25 12-26	ours	low		

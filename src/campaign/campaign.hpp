@@ -347,6 +347,10 @@ struct Country {
     std::vector<std::vector<int32_t>> regions;                  // [region]: squares that decide who holds it
     std::vector<std::vector<int16_t>> kinds;                    // [Type]: divisions of the economy it stands for
     uint8_t nation = 0;
+    std::string id = "DE";                                      // as in data/states/powers.tsv and data/countries
+    bool raises = true;                                         // new divisions come out of it. Not yet for the others (docs/accounts.md, step A): they come as the calendar or their causes have them, and it mans and arms them
+    std::vector<uint8_t> front;                                 // [cell]: of its fronts, the one this square belongs to
+    float share[nation::kFronts][2] = {};                       // this hour: how much of what is wanted its depots can give, shells and fuel
     nation::Economy economy;
     int8_t planHours = 0;                                       // of its staffs when they have officers enough; from the files
     uint8_t following = 1;                                      // history's decisions, until the player signs his own
@@ -365,6 +369,7 @@ struct Country {
     int32_t metres = 0;                                         // of track the railway troops can relay in a day
     nation::Demand asked;                                       // on a usual day lately; for forecasts
     explicit operator bool() const { return files != nullptr; }
+    nation::Front frontOf(int cell) const { return nation::Front(front.empty() ? 0 : front[size_t(cell)]); }
 };
 
 // A treaty that moves a border. Areas are those of map::World::areas.
@@ -441,7 +446,10 @@ public:
     std::vector<uint8_t> flow;                                  // supply that reaches a square, 0..100
     std::vector<int16_t> haul;                                  // kilometres from the nearest working railhead by road; -1: cut off
     std::vector<std::vector<Report>> known;                     // [nation][unit], empty for nations at peace
-    Country home;
+    Country home;                                               // Germany's, always
+    std::vector<Country> lands;                                 // the others that have one: data/countries/economies.tsv
+    Country* books(uint8_t nation) { if (home && home.nation == nation) return &home; for (auto& k : lands) if (k.nation == nation) return &k; return nullptr; }
+    const Country* books(uint8_t nation) const { return const_cast<Campaign*>(this)->books(nation); }
     navy::Navy sea;                                             // every warship: sea.cpp joins it to the rest. Empty when there is no data/navy
     // Squares fought over by companies: who stands there alone, and for how many hours. The square is his after kClaim of them, and for as
     // many hours after that (counted below zero) nobody takes it by standing beside it.
@@ -596,7 +604,6 @@ public:
     bool friends(uint8_t a, uint8_t b) const { return a == b || (nations[a].friends >> b & 1); }
     float power(const Unit& u, bool attacking) const;           // before ground; a full German infantry division is about 28
     int stores(const Unit& u) const { const int s = std::min(u.supply, u.ammo); return types[size_t(u.type)].motorised ? std::min<int>(s, u.fuel) : s; }      // the shortest of what it needs
-    nation::Front frontOf(int cell) const { return nation::Front(front_.empty() ? 0 : front_[size_t(cell)]); }
     float shield(const Unit& u) const;                          // what the ground and digging multiply a defender by
     const std::vector<int>& at(int cell) const { static const std::vector<int> none; return slot_[size_t(cell)] < 0 ? none : piles_[size_t(slot_[size_t(cell)])]; }     // units holding ground there
     int hostileNear(int cell, uint8_t nation) const { return threat_[nation].empty() ? 0 : threat_[nation][size_t(cell)]; }
@@ -676,19 +683,19 @@ private:
     void bombard(int unit, int from, int target);               // an hour's shells by the theatre's rules, from one square at the next
     // supply.cpp
     void supplies();
-    void feed(Unit& u, float points, const float (&share)[nation::kFronts][2]);
-    void rations(float (&share)[nation::kFronts][2]) const;
+    void feed(Unit& u, float points);
+    void rations(Country& home) const;
     // economy.cpp
-    void muster();                                              // ties the divisions of the first morning to the economy's
-    void account();                                             // once a day
-    bool recruit(int formation, int quality);                   // false: no place for it today
-    void equip(Unit& u, const nation::Formation& f) const;      // men, weapons and training as the economy gave them
+    void muster(Country& home);                                              // ties the divisions of the first morning to the economy's
+    void account(Country& home);                                             // once a day
+    bool recruit(Country& home, int formation, int quality);                   // false: no place for it today
+    void equip(const Country& home, Unit& u, const nation::Formation& f) const;      // men, weapons and training as the economy gave them
     bool ends(Unit& u, const Change& c);                        // before a division of home.nation is given up; false: not yet
     void inherit();                                             // those that go on under another name
     std::vector<std::pair<int, int>> heirs_;                    // [later], formation; within one call of arrivals()
     bool besieged(const Unit& u) const;                         // enemy troops on six of the eight sides
     bool stronghold(int cell) const { const int k = ground->city[size_t(cell)]; return k >= 0 && ground->cities[size_t(k)].strong; }
-    bool raised(const Unit& u) const { return home && u.nation == home.nation && !home.kinds[size_t(u.type)].empty(); }      // by the economy, not by the calendar
+    bool raised(const Unit& u) const { const Country* k = books(u.nation); return k && k->raises && !k->kinds[size_t(u.type)].empty(); }      // by the economy, not by the calendar
     // command.cpp
     void look();
     void command();
@@ -749,7 +756,6 @@ private:
     std::vector<int> at_war_;                                   // countries at war
     std::vector<uint8_t> forts_;                                // [square], of today; follows from the date
     std::vector<std::vector<int>> under_;                       // units below each headquarters, at any depth
-    std::vector<uint8_t> front_;                                // [cell]: the economy's front it belongs to
     std::vector<Zone> zones_;
     int zonesWide_ = 0, zonesHigh_ = 0;
     uint8_t soviet_ = 0;

@@ -36,7 +36,8 @@ void Campaign::begin() {
     }
     for (auto& w : wings) w.zone = -1;
     rebuild();
-    if (home) muster();
+    if (home) muster(home);
+    for (auto& k : lands) muster(k);
     record(), record();
     if (player) for (int n = 1; n < kNations; ++n) if (!nations[size_t(n)].name.empty() && !friends(player, uint8_t(n))) peacetime(player, uint8_t(n));
     sail(true);
@@ -153,7 +154,8 @@ void Campaign::step() {
     move();
     hold();
     rest();
-    if (home && hour % 24 == 23) account();
+    if (home && hour % 24 == 23) account(home);
+    if (hour % 24 == 23) for (auto& k : lands) account(k);
     if (hour % 24 == 23) for (int n : at_war_) {
         const Nation& k = nations[size_t(n)];
         tolls.push_back({hour / 24, uint8_t(n), k.dead, k.prisoners, k.interned, k.scattered, k.tanksLost, k.planesLost});
@@ -358,8 +360,8 @@ void Campaign::rest() {
         if (u.broken > 0 && !fighting) { int r = std::min<int>(u.broken, draw(float(u.broken) * 0.014f, int(i), 7)); u.broken = int16_t(u.broken - r), u.tanks = int16_t(u.tanks + r); }
         if (hour % 24 == 23 && at_war && !touched && u.state != State::Mobilising && u.cut == 0 && u.supply > 400 && u.men < u.start) {
             int n = std::min<int>(u.start - u.men, nations[u.nation].replace);
-            if (home && u.nation == home.nation) {              // those the depots of his front have sent
-                auto& d = home.depot[frontOf(u.cell)];
+            if (Country* k = books(u.nation)) {                 // those the depots of his front have sent
+                auto& d = k->depot[k->frontOf(u.cell)];
                 n = int(std::min<int64_t>(n, d.men)), d.men -= n;
             }
             u.men += n;

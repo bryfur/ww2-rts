@@ -3,10 +3,13 @@
 #include "world.hpp"
 #include "calendar.hpp"
 #include "parts.hpp"
+#include <memory>
+#include <map>
 #include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 using namespace map;
 
 int failures = 0;
@@ -175,13 +178,25 @@ int main(int argc, char** argv) {
     }
     {   // What was built in the years before the war.
         const auto fort = [&](const char* n) -> const Fort& { return *std::find_if(w.forts.begin(), w.forts.end(), [&](auto& f) { return f.name.starts_with(n); }); };
-        const uint32_t before = w.ownerChanges();
+        const Fort& saar = fort("Westwall, Saar");
+        auto number = [&](int level, double x, double y) { return w.changes(level, uint32_t((x - kX0) / tileSize(level)), uint32_t((y - kY0) / tileSize(level))); };
+        const uint32_t before = number(kThings, saar.xy[0], saar.xy[1]), coarse = number(3, saar.xy[0], saar.xy[1]), far = number(kThings, 0, 0), owned = w.ownerChanges();
         w.setDay(0);
-        check(w.built(fort("Westwall, Saar")) == 0 && w.built(fort("Hackenberg")) == 1 && w.ownerChanges() != before, "January 1936: no Westwall, a Maginot line", w.built(fort("Hackenberg")));
+        check(w.built(fort("Westwall, Saar")) == 0 && w.built(fort("Hackenberg")) == 1 && number(kThings, saar.xy[0], saar.xy[1]) != before && number(3, saar.xy[0], saar.xy[1]) != coarse && number(kThings, 0, 0) == far && w.ownerChanges() == owned, "January 1936: no Westwall, a Maginot line", w.built(fort("Hackenberg")));
         const float half = (w.setDay(calendar::dayOf(1939, 1, 1)), w.built(fort("Westwall, Saar")));
         check(half > 0.3f && half < 0.7f && !w.stands(40), "January 1939: half of the Westwall on the Saar", half);
         w.setDay(calendar::dayOf(1939, 9, 1));
         check(w.built(fort("Westwall, Saar")) == 1 && w.stands(27), "September 1939: all of it", 1);
+        const Pillbox b = pillboxes(saar)[pillboxes(saar).size() / 2];
+        double lo, la;
+        unproject(b.x, b.y, lo, la);
+        printf("      one of them stands at %.4f %.4f\n", lo, la);
+        auto count = [&] { w.load(kThings, uint32_t((b.x - kX0) / tileSize(kThings)), uint32_t((b.y - kY0) / tileSize(kThings)), *a); return std::count_if(a->things.begin(), a->things.end(), [](auto& t) { return t.kind == Bunker; }); };
+        const auto now = count();
+        w.setDay(0);
+        const auto then = count();
+        w.setDay(calendar::dayOf(1939, 9, 1));
+        check(now > 0 && !then, "    bunkers in its square kilometre in September 1939, none in 1936", double(now));
     }
     {   // Harbours and depths.
         check(w.berths.size() > 25 && std::all_of(w.berths.begin(), w.berths.end(), [](auto& b) { return b.base >= 0; }), "berths, each of a port", double(w.berths.size()));
@@ -209,9 +224,44 @@ int main(int argc, char** argv) {
             gap = std::max(gap, std::fabs(run - b.length));
         }
         check(gap < 0.1 && odd == 0, "bridges in parts are as long as they should be, m", gap + double(odd));
-        for (auto& k : w.works) n += parts(k, [](float, float) { return 0.0f; }).size();
+        for (auto& k : w.works) n += parts(k, plainYards(k), [](float, float) { return 0.0f; }).size();
         for (auto& k : w.bases) n += parts(k, [](float, float) { return 0.0f; }).size();
         check(n > 5000, "parts of bridges, works and airfields", double(n));
+        // No part of a works stands in water, by the tiles that are drawn.
+        std::map<std::pair<uint32_t, uint32_t>, std::unique_ptr<Tile>> tiles;
+        const double side = tileSize(kThings), c = side / kCells;
+        auto water = [&](double x, double y) {
+            const auto i = uint32_t((x - kX0) / side), j = uint32_t((y - kY0) / side);
+            auto& t = tiles[{i, j}];
+            if (!t) t = std::make_unique<Tile>(), w.bare(kThings, i, j, *t);
+            const int u = int((x - kX0 - i * side) / c) + 1, v = int((y - kY0 - j * side) / c) + 1;
+            return t->sea || (t->cover[(size_t(v) * kCoverN + size_t(u)) * 2] & 15) == Water;
+        };
+        size_t all = 0, was = 0, is = 0, moved = 0, sites = 0;
+        double secs = 0;
+        for (Work k : w.works) {
+            k.built = 1, k.damage = k.output = 0;
+            const auto t0 = std::chrono::steady_clock::now();
+            const auto yards = w.yards(k), plain = plainYards(k);
+            secs += std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+            auto wet = [&](const std::vector<WorkYard>& in) {
+                size_t m = 0;
+                for (auto& p : parts(k, in, [](float, float) { return 0.0f; })) {
+                    bool any = false;
+                    for (int q = 0; q < 9; ++q) { const float a = float(q % 3 - 1) * p.along / 2, b = float(q / 3 - 1) * p.across / 2, cs = std::cos(p.turn), sn = std::sin(p.turn); any |= water(k.x + p.x + a * cs - b * sn, k.y + p.y + a * sn + b * cs); }
+                    m += any;
+                }
+                return m;
+            };
+            const size_t a = wet(plain), b = wet(yards);
+            all += parts(k, yards, [](float, float) { return 0.0f; }).size(), was += a, is += b, sites += a > 0;
+            float far = 0;
+            for (size_t q = 0; q < yards.size(); ++q) far = std::max(far, std::hypot(yards[q].x - plain[q].x, yards[q].y - plain[q].y)), moved += yards[q].x != plain[q].x || yards[q].y != plain[q].y || yards[q].eighth || yards[q].mirrored;
+            if (a || b || far > 0) printf("      %-34s in water %3zu, now %zu; %zu yards, moved up to %.0f m\n", k.id.c_str(), a, b, yards.size(), far);
+            tiles.clear();
+        }
+        printf("      %zu works, %zu parts; %zu parts at %zu works stood in water, now %zu; %zu yards laid out anew; %.2f s\n", w.works.size(), all, was, sites, is, moved, secs);
+        check(is == 0, "parts of works in water", double(is));
     }
     {   // How people build: known places against data/map/regions.tsv.
         struct { double lon, lat; const char* of; } spot[] = {{18.9, 50.97, "central Poland"}, {20.0, 49.3, "Carpathians"}, {24.0, 52.7, "eastern Poland"}, {25.3, 50.75, "Galicia and Volhynia"}, {17.0, 52.4, "Pomerelia and Posen"},
@@ -243,6 +293,35 @@ int main(int argc, char** argv) {
             for (auto& c : w.countries) if (c.id == o) who = c.name;
             check(who.find(q.of) != std::string::npos, (std::string(q.n) + ": " + who).c_str(), o);
         }
+    }
+    {   // Plots: only drawn() has them, their ground is level and mown, and neighbouring tiles agree about them.
+        double x, y;
+        project(18.905, 50.975, x, y);
+        const uint32_t tx = uint32_t((x - kX0) / tileSize(13)), ty = uint32_t((y - kY0) / tileSize(13));
+        const double mx = kX0 + (tx + 1) * tileSize(13), my = kY0 + (ty + 0.5) * tileSize(13);        // on the seam of two tiles
+        w.load(13, tx, ty, *b);
+        w.setPlots(w.plan({{Plot::Yard, mx, my, 0.5f, 140, 110}, {Plot::Field, mx + 900, my + 700, 0.2f, 400, 400}}, nullptr));
+        w.load(13, tx, ty, *a);
+        check(!std::memcmp(a->height, b->height, sizeof a->height) && !std::memcmp(a->cover, b->cover, sizeof a->cover) && a->things.size() == b->things.size(), "load() knows nothing of plots", double(a->things.size()));
+        w.drawn(13, tx, ty, *a), w.drawn(13, tx + 1, ty, *b);
+        double edge = 0, lo = 1e9, hi = -1e9;
+        int turf = 0, off = 0, grown = 0;
+        const double c = tileSize(13) / kCells;
+        for (int j = 1; j < kHeightN - 1; ++j) edge = std::max(edge, std::fabs(double(a->height[j * kHeightN + kCells + 1]) - b->height[j * kHeightN + 1]) * kHeightScale);
+        auto in = [&](double u, double v, double by) { return std::fabs(u * std::cos(0.5) + v * std::sin(0.5)) < 140 - by && std::fabs(v * std::cos(0.5) - u * std::sin(0.5)) < 110 - by; };
+        for (int j = 1; j <= kCells; ++j) for (int i = 1; i <= kCells; ++i) {
+            const double u = kX0 + tx * tileSize(13) + (i - 0.5) * c - mx, v = kY0 + ty * tileSize(13) + (j - 0.5) * c - my;
+            if (!in(u, v, 12)) continue;
+            const double z = a->height[size_t(j + 1) * kHeightN + size_t(i)] * kHeightScale;
+            ++turf, off += (a->cover[(size_t(j) * kCoverN + size_t(i)) * 2] & 15) != Turf, lo = std::min(lo, z), hi = std::max(hi, z);
+        }
+        for (auto& t : a->things) grown += in(kX0 + tx * tileSize(13) + t.x / 65535.0 * tileSize(13) - mx, kY0 + ty * tileSize(13) + t.y / 65535.0 * tileSize(13) - my, 3);
+        check(turf > 500 && !off && !grown, "a yard is mown, and nothing grows there: cells", turf);
+        check(hi - lo < 0.15, "and level, metres", hi - lo);
+        check(edge < 0.11, "worst step between the two tiles it lies in, m", edge);
+        w.setPlots(nullptr);
+        w.drawn(13, tx, ty, *a), w.load(13, tx, ty, *b);
+        check(!std::memcmp(a->height, b->height, sizeof a->height) && !std::memcmp(a->cover, b->cover, sizeof a->cover), "without plots drawn() is load()", 0);
     }
     for (bool city : {false, true}) for (int level : {4, 7, w.leaf(), 11, 13, 14}) {
         double x, y;

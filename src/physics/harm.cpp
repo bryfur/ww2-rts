@@ -22,6 +22,7 @@ float tinder(map::ThingKind k) { return k == map::Fixture ? 0 : stook(k) ? 0.35f
 }  // namespace
 
 // Ours: that two or three shells of a field howitzer finish a cottage and a dozen a block of flats.
+// Whoever changes these, or harmOf, runs out/harmtable and tells the battle's owner: Battle::ruin() is made from its numbers.
 float strengthOf(map::ThingKind k) {
     switch (k) {
     case map::Fence: case map::Yard: case map::Rick: case map::Hedge: case map::Bush: case map::Thicket: case map::Fern: case map::Reed: return 0.15f;

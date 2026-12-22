@@ -18,9 +18,9 @@ float bayAt(float u, uint32_t seed, int dug) {
     return b - kIn * in;
 }
 
-Works worksOf(const Cast& c, float x, float y, float dir, int dug, uint32_t seed, const std::function<float(float, float)>& room) {
+Works worksOf(const Cast& c, float x, float y, float dir, int dug, bool wired, uint32_t seed, const std::function<float(float, float)>& room) {
     Works o;
-    if (dug < kLinked) return o;
+    if (dug < kLinked && !wired) return o;
     const float cd = std::cos(dir), sd = std::sin(dir);
     auto at = [&](float ahead, float left) { return Spot{x + cd * ahead - sd * left, y + sd * ahead + cd * left}; };
     // A line of points becomes trenches wherever there is room for one.
@@ -45,16 +45,16 @@ Works worksOf(const Cast& c, float x, float y, float dir, int dug, uint32_t seed
             if (k < us.size()) from = us[k];
         }
     }
-    for (const Line_& l : lines) {
+    if (dug >= kLinked) for (const Line_& l : lines) {
         std::vector<Spot> line;
         const int n = std::max(2, int((l.to - l.from) / each));
         for (int k = 0; k <= n; ++k) { const float u = l.from + (l.to - l.from) * float(k) / float(n); line.push_back(at(l.front + bayAt(u, seed, dug), u)); }
         dig(line, depth, half);
     }
-    if (!full || lines.empty()) return o;
+    if (lines.empty()) return o;
     // Ways to the rear, in zigzag: from every platoon in front to the one behind it, or some way back out of sight.
     const Line_ rear = *std::min_element(lines.begin(), lines.end(), [](auto& a, auto& b) { return a.front < b.front; });
-    for (size_t q = 0; q < lines.size(); ++q) {
+    if (full) for (size_t q = 0; q < lines.size(); ++q) {
         const Line_& l = lines[q];
         const bool last = l.front <= rear.front + 5;
         const float u0 = (l.from + l.to) / 2 + 6 * (chance(hashOf(seed, uint32_t(q), 74)) - 0.5f), u1 = last ? u0 : std::clamp(u0 * 0.3f, rear.from + 2, rear.to - 2);
@@ -68,7 +68,7 @@ Works worksOf(const Cast& c, float x, float y, float dir, int dug, uint32_t seed
         }
         dig(line, 1.0f, 0.42f);
     }
-    if (dug < kWired) return o;
+    if (!wired) return o;
     // Wire some forty metres before the foremost line, beyond the throw of a grenade, in lengths of 25 m.
     const float foremost = std::max_element(lines.begin(), lines.end(), [](auto& a, auto& b) { return a.front < b.front; })->front;
     float from = 1e9f, to = -1e9f;

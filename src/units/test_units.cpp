@@ -357,7 +357,7 @@ int main() {
         size_t men = 0, off = 0, jumps = 0, near = 0, wires = 0;
         for (int type = 0; type < sim::typeCount(); ++type) for (const int dug : {600, 700, 880, 1000}) {
             const units::Cast& c = units::castOf(type, sim::Side::Germany);
-            const units::Works w = units::worksOf(c, 500, 700, 0.7f, dug, 1234, {});
+            const units::Works w = units::worksOf(c, 500, 700, 0.7f, dug, dug >= 950, 1234, {});
             if (dug < units::kLinked && !w.empty()) fail("a trench after an hour");
             if (dug < units::kLinked) continue;
             const float cd = std::cos(0.7f), sd = std::sin(0.7f);
@@ -837,6 +837,29 @@ int main() {
             yard.service = "hospital", yard.country = "Germany", yard.day = on.day;
             const units::Cast hurt = units::make(yard, 1);
             if (named(hurt, "Wounded") + named(hurt, "Nurse") + named(hurt, "Medic") != count(hurt, men)) fail("soldiers in full gear among a hospital's wounded");
+        }
+        // Mules in the mountains: one man to each, no carts and no teams, and a gun in a column is nowhere but on them. Not in Germany, and not for howitzers.
+        {
+            auto made = [](const char* name, sim::Branch branch, units::Nation nation, const char* country, int men, const char* weapons) {
+                units::Kit k = units::kitOf(name, branch, nation, men, weapons, "");
+                k.country = country, k.special = units::specialDress(name, country);
+                if (branch == sim::Branch::Artillery) k.march = 130;
+                return units::make(k, 1);
+            };
+            auto check = [&](const units::Cast& c, int men, int mules, int carts, const char* what) {
+                int has = 0, on = 0, packs = 0;
+                for (auto& it : c.items) {
+                    has += units::man(it.model), on += it.role == units::Item::Transport;
+                    if (it.role == units::Item::Team && it.host >= 0 && units::man(c.items[size_t(it.host)].model)) ++packs;
+                    if (it.packed && std::fabs(it.at[units::Column].x) > c.column / 2 + 1) fail(std::string(what) + ": a gun lies beyond its column");
+                }
+                if (has != men || packs != mules || on != carts) fail(std::string(what) + ": " + std::to_string(has) + " men, " + std::to_string(packs) + " mules, " + std::to_string(on) + " carts and limbers");
+            };
+            check(made("Italian mountain battery", sim::Branch::Artillery, units::Polish, "Italy", 145, "75 mm mountain guns:4,light machine guns:2"), 145, 36, 0, "a mountain battery");
+            check(made("Italian Alpine company", sim::Branch::Rifle, units::Polish, "Italy", 220, "rifles:155,light machine guns:9,heavy machine guns:3,50 mm mortars:3"), 220, 20, 0, "an Alpine company");
+            check(made("Italian rifle company", sim::Branch::Rifle, units::Polish, "Italy", 145, "rifles:100,light machine guns:12"), 145, 4, 1, "an Italian rifle company");
+            check(made("75 mm mountain battery", sim::Branch::Artillery, units::German, "Germany", 140, "75 mm mountain guns:4,light machine guns:2"), 140, 0, 7, "a German mountain battery");
+            check(made("Greek mountain howitzer battery", sim::Branch::Artillery, units::Polish, "Greece", 175, "105 mm howitzers:4"), 175, 0, 7, "a battery of howitzers");
         }
         // Dressed as what it was: the men and guns of the outfit, and the shots of the battle's rules come from them.
         units::Field f;

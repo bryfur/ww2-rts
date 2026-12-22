@@ -38,8 +38,10 @@ struct Part {
 };
 
 std::vector<Part> parts(const Bridge& b);
-// `ground` gives the height above sea level at a place, metres east and north of the middle.
-std::vector<Part> parts(const Work& w, const std::function<float(float, float)>& ground);
+// `ground` gives the height above sea level at a place, metres east and north of the middle. `yards`: World::yards(w).
+std::vector<Part> parts(const Work& w, const std::vector<WorkYard>& yards, const std::function<float(float, float)>& ground);
+// The layout as the tables have it, whatever the ground is like; World::yards() begins with it.
+std::vector<WorkYard> plainYards(const Work& w);
 std::vector<Part> parts(const Base& airfield, const std::function<float(float, float)>& ground);       // empty for ports
 
 }  // namespace map

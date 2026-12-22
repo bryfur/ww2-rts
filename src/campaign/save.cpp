@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', 'w'};
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', 'x'};
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -65,10 +65,7 @@ template <class A> void Campaign::visit(A& a) {
     a.number(were);
     if (were != files) a.ok = false;
     a.list(nations, [&](Nation& n) { a.text(n.name), all(n.skill, n.planHours, n.boldness, n.replace, n.foes, n.friends, n.opens, n.warSince, n.dead, n.prisoners, n.interned, n.scattered, n.tanksLost, n.planesLost, n.start, n.rear, n.rearLeft, n.fallen); });
-    bool backed = bool(home);
-    a.number(backed);
-    if (backed != bool(home)) a.ok = false;                     // begun with an economy, or without one
-    if (home && a.ok) {
+    auto country = [&](Country& home) {
         std::vector<uint8_t> bytes;
         if (!A::reading) bytes = home.economy.save();
         a.list(bytes, [&](uint8_t& b) { a.number(b); });
@@ -87,6 +84,18 @@ template <class A> void Campaign::visit(A& a) {
             for (auto& x : f.lost) a.number(x);
             all(f.men, f.dead, f.hurt, f.trains);
         }
+    };
+    bool backed = bool(home);
+    a.number(backed);
+    if (backed != bool(home)) a.ok = false;                     // begun with an economy, or without one
+    if (home && a.ok) country(home);
+    uint8_t others = uint8_t(lands.size());
+    a.number(others);
+    if (others != lands.size()) a.ok = false;                   // begun with other countries' books
+    for (auto& k : lands) if (a.ok) {
+        uint8_t whose = k.nation;
+        a.number(whose);
+        if (whose != k.nation) a.ok = false; else country(k);
     }
     bool ships = bool(sea);
     a.number(ships);

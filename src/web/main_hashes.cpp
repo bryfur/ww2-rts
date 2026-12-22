@@ -1,7 +1,8 @@
 // The same war everywhere: prints the state's hash hour by hour, for Mokra with its staffs, for battles cut from the war, and for the
 // theatre. Run natively and in WebAssembly, the lines that begin with a letter must be the same (tools/webgpu/same-war).
-//   hashes [--data DIR] [--days N] [--seed S] [--clashes N] [--companies DAYS] [--threads N]
+//   hashes [--data DIR] [--days N] [--seed S] [--clashes N] [--companies DAYS] [--threads N] [--plots 1]
 // --companies: so many days of the war with every fight fought by companies, on N threads.
+// --plots 1: with airfields mown and levelled all over the field at Mokra and across Poland. They belong to the picture: every hash must be the same.
 #include "campaign/battlefield.hpp"
 #include "campaign/campaign.hpp"
 #include "campaign/deploy.hpp"
@@ -21,7 +22,7 @@ using namespace campaign;
 
 int main(int argc, char** argv) {
     std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".";
-    int days = 5, wanted = 3, companies = 0, threads = 4;
+    int days = 5, wanted = 3, companies = 0, threads = 4, plots = 0;
     uint64_t seed = 1;
     for (int i = 1; i + 1 < argc; i += 2) {
         const std::string a = argv[i];
@@ -30,6 +31,7 @@ int main(int argc, char** argv) {
         else if (a == "--seed") seed = std::strtoull(argv[i + 1], nullptr, 10);
         else if (a == "--companies") companies = std::atoi(argv[i + 1]);
         else if (a == "--threads") threads = std::atoi(argv[i + 1]);
+        else if (a == "--plots") plots = std::atoi(argv[i + 1]);
         else if (a == "--clashes") wanted = std::atoi(argv[i + 1]);
     }
     setvbuf(stdout, nullptr, _IOLBF, 0);
@@ -42,6 +44,16 @@ int main(int argc, char** argv) {
     std::string error;
     if (!world.open(data + "/europe.map", data + "/europe.vec", error)) return fprintf(stderr, "%s\n", error.c_str()), 1;
     took("map opened");
+    if (plots) {
+        std::vector<map::Plot> all;
+        double x, y;
+        map::project(18.905, 50.975, x, y);
+        for (int j = -4; j <= 4; ++j) for (int i = -4; i <= 4; ++i) all.push_back({map::Plot::Field, x + i * 1500, y + j * 1500, 0.3f, 700, 700});
+        map::project(19.5, 52, x, y);
+        for (int j = -20; j <= 20; ++j) for (int i = -20; i <= 20; ++i) all.push_back({map::Plot::Yard, x + i * 12e3 + 400, y + j * 12e3 + 400, 0.7f, 900, 900});
+        world.setPlots(world.plan(all, nullptr));
+        took("plots laid");
+    }
     sim::Battle b;
     scenario::Scene scene;
     scenario::Options o;

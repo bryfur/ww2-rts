@@ -1,0 +1,10 @@
+#!/bin/bash
+# The installed game and the one of this tree by turns on the card of bryan-ld, the war flight twice each: worst frame and late frames. No hand-in that touches the picture without it.
+#   tools/dev/playing || ssh bryan-ld bash $PWD/tools/dev/pair $PWD
+exec 9>/tmp/ww2-gpu; flock 9
+W=$(mktemp -d -p /mnt/games/ww2-data/tmp bench.XXXX); J=${1:-/home/bryan/devel/git/ww2-trees/join}
+for i in 1 2; do for k in old new; do
+  if [ $k = old ]; then cd /mnt/games/WW2; X=./ww2; export WW2_DATA=$PWD/map; unset WW2_MODELS; else cd $J; X=out/ww2; export WW2_DATA=/mnt/games/ww2-data/$(cat $J/tools/dev/map) WW2_MODELS=$J/out/assets/models.pack; fi
+  echo "== $k $i"; WW2_TRIAL=1 WW2_SAVES=$W nice -n 5 timeout 100 $X --size 2560x1440 --bench --advance 6075 2>&1 | grep "^Lodz\|^along\|^Europe" | cut -c1-150
+  WW2_FLIGHT=20.96:52.02:21.02:52.53 WW2_TRIAL=1 WW2_SAVES=$W nice -n 5 timeout 100 $X --size 2560x1440 --no-battle --bench --advance 6075 2>&1 | grep "^Lodz" | sed "s/^Lodz to Warsaw/over airfields  /" | cut -c1-150
+done; done

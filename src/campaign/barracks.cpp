@@ -17,7 +17,7 @@ double chance(uint32_t h) { return double(h >> 8) / 16777216.0; }
 
 // From the middle of the town outwards, each in a direction of its own, until the houses end; then the best ground about there. The more a town has, the further out.
 Chart::Yard Chart::yard(double townX, double townY, int place) {
-    const std::array<int, 3> key{int(std::lround(townX / 10)), int(std::lround(townY / 10)), place};
+    const std::array<int, 4> key{int(std::lround(townX / 10)), int(std::lround(townY / 10)), place, world_.quarter(day_)};
     {
         std::lock_guard lock(mutex_);
         if (auto it = yards_.find(key); it != yards_.end()) return it->second;
@@ -61,7 +61,7 @@ Point before(const Chart::Yard& y, int n) {                     // data/map/barr
 }
 
 Chart::Yard Chart::camp(const Yard& y) {
-    const std::pair<int, int> key{int(y.at.x / 10), int(y.at.y / 10)};
+    const std::array<int, 3> key{int(y.at.x / 10), int(y.at.y / 10), world_.quarter(day_)};
     {
         std::lock_guard lock(mutex_);
         if (auto it = camps_.find(key); it != camps_.end()) return it->second;

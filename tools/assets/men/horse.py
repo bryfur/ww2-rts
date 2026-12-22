@@ -484,6 +484,65 @@ def grazing(t):
 add('HorseGraze', [grazing(i / N) for i in range(N)], 7.0)
 
 
+def shying(t):
+    """Startled: throws the head up, sits back on its hocks with the forefeet lifted, comes down and stands tense."""
+    p = standing(t, 0.05)
+    a = float(smooth(0.02, 0.16, t) * smooth(0.52, 0.30, t))
+    b = float(smooth(0.10, 0.24, t) * smooth(0.48, 0.34, t))        # the forefeet off the ground
+    c = float(smooth(0.0, 0.10, t) * smooth(1.0, 0.75, t))
+    p.back = p.back + V(-0.16 * a, 0.03 * a, -0.07 * a)
+    p.backr = rot(6 * a, -13 * b, 0)
+    p.bend = V(8 * a, -4 * b, 0)
+    p.neck = [V(10 * c, 8 - 26 * c, 0), V(8 * c, 4 - 12 * c, 0), V(6 * c, 4 + 22 * c, 0)]
+    for k in (0, 1):
+        p.hoof[k] = p.hoof[k] + V(-0.10 * a + 0.05 * b, 0.05 * a, (0.26 - 0.08 * k) * b)
+        p.pitch[k], p.swing[k] = (55 - 14 * k) * b, 20 * b
+    p.tail = [V(12 * c, -14 * c, 0), V(18 * c, -10 * c, 0)]
+    return p
+
+
+add('HorseShy', [shying(i / (N - 1)) for i in range(N)], 1.9, loop=False)
+
+
+def shaking(t):
+    """Shakes head and neck, then blows out."""
+    p = standing(t, 0.30)
+    a = float(smooth(0.05, 0.18, t) * smooth(0.62, 0.48, t))
+    w = S(7 * t) * a
+    p.neck = [V(5 * w, 20 + 6 * a, 12 * w), V(6 * w, 10, 20 * w), V(-4 * w, 2 + 10 * float(smooth(0.60, 0.72, t) * smooth(0.95, 0.82, t)), 24 * w)]
+    return p
+
+
+add('HorseShake', [shaking(i / 31) for i in range(32)], 2.6, loop=False)
+
+
+def pawing(t):
+    """Scrapes the ground with the right forefoot, twice, impatient."""
+    p = standing(t, 0.22)
+    u = (2 * t) % 1
+    k = float(smooth(0.0, 0.08, t) * smooth(1.0, 0.92, t))
+    up = math.sin(math.pi * min(1.0, u / 0.45)) if u < 0.45 else 0.0
+    x = 0.24 * float(smooth(0.0, 0.45, u)) if u < 0.45 else 0.24 - 0.40 * float(smooth(0.45, 0.80, u)) if u < 0.80 else -0.16 + 0.16 * float(smooth(0.80, 1.0, u))
+    p.hoof[1] = p.hoof[1] + V(x * k, 0, (0.20 * up + (0.05 * math.sin(math.pi * (u - 0.80) / 0.20) if u > 0.80 else 0)) * k)
+    p.pitch[1], p.swing[1] = (50 * up + (24 if 0.45 < u < 0.8 else 0)) * k, (20 * up + 24 * x) * k
+    p.back = p.back + V(0, 0.022 * k, 0)
+    p.neck[0] = p.neck[0] + V(0, 5 * S(2 * t), 0)
+    return p
+
+
+add('HorsePaw', [pawing(i / 32) for i in range(32)], 2.8)
+
+
+def feeding(t):
+    """Eats from a manger, a nosebag held up or hay on a wagon: the muzzle at about 0.95 m."""
+    p = standing(t, 0.0)
+    p.neck = [V(4 * S(t), 44 + 2 * S(6 * t), 0), V(3 * S(t), 16, 0), V(2 * S(t), -10 + 4 * S(6 * t), 0)]
+    return p
+
+
+add('HorseFeed', [feeding(i / N) for i in range(N)], 5.0)
+
+
 def falling(t):
     """The forehand gives way, then it goes over on its side and lies still, the legs away from it, the neck stretched out."""
     p = Pose()

@@ -15,7 +15,7 @@ a = a.parse_args()
 page = root / ("out/play" if a.kept else "out/web")
 if a.kept: root = page
 PIECES = {"europe.map", "europe8.map", "europe.net", "models.pack", "europe.sky.parts"}            # read by ranges; the other files of the map go to the browser whole
-WHOLE = {"europe.squares", "europe.vec", "europe.sky", "europe.land", "font.bin", "forts.tsv", "rail-odbl.lin", "rail-bysa.lin", "rail-gaps.lin"}
+WHOLE = {"europe.squares", "europe.areas", "europe.vec", "europe.sky", "europe.land", "font.bin", "forts.tsv", "rail-odbl.lin", "rail-bysa.lin", "rail-gaps.lin"}
 
 lock, free, spent, packed = threading.Lock(), 0.0, collections.Counter(), {}
 def pack(f):

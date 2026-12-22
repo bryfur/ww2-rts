@@ -12,7 +12,9 @@ up = (1, 0, 0)
 def tub(p, rows, mat='paint', wall=.03, floor=.30, lod=3):
     """An open car body: rows = [(x, half width, z of the foot, z of the rim)] from the stern forward; the inside is lined and has a floor."""
     L = p.v.level; n = len(rows); v = []; f = []; m = []
-    for x, w, z0, z1 in rows: v += [(x, w * .90, z0), (x, w, z0 + (z1 - z0) * .45), (x, w, z1), (x, w - wall, z1), (x, w - wall, floor), (x, -w + wall, floor), (x, -w + wall, z1), (x, -w, z1), (x, -w, z0 + (z1 - z0) * .45), (x, -w * .90, z0)]
+    for x, w, z0, z1 in rows:
+        i = w * (.90 + .10 * max(0, min(1, (floor - z0) / (z1 - z0) / .45))) - wall                    # the lining stays inside the slanting foot
+        v += [(x, w * .90, z0), (x, w, z0 + (z1 - z0) * .45), (x, w, z1), (x, w - wall, z1), (x, i, floor), (x, -i, floor), (x, -w + wall, z1), (x, -w, z1), (x, -w, z0 + (z1 - z0) * .45), (x, -w * .90, z0)]
     k = 10; paints = [mat, mat, mat, 'leather', 'boards', 'leather', mat, mat, mat, 'dark']
     if L >= 2:
         k = 4; paints = [mat, 'dark', mat, 'dark']; v = [(x, y, z) for x, w, z0, z1 in rows for y, z in ((w * .9, z0), (w, z1), (-w, z1), (-w * .9, z0))]
@@ -93,6 +95,53 @@ KSTAFF = dict(fx=1.55, rx=-1.40, y=.72, r=.36, w=.16, z0=.40, hw=.80, bonnet=[(.
 K508 = dict(fx=1.16, rx=-1.14, y=.60, r=.335, w=.13, z0=.42, hw=.66, bonnet=[(.50, .48, .38, .58, .94, 1.08), (1.0, .98, .28, .58, .92, 1.05), (1.50, 1.45, .21, .50, .90, 1.02)], grille=(1.505, 1.46, .18, .17, .54, .95), bar='paint',
     wing=[(.80, .56), (.62, .40)], lamp=(1.42, .38, .82), nose=1.74, tub=[(-1.62, .60, .50, 1.02), (-1.5, .64, .46, 1.03), (.20, .66, .42, 1.03), (.50, .56, .44, 1.02), (.54, .42, .46, 1.02)], screen=.42, screenw=.56,
     seats=[(.02, .30, .42), (.02, -.30, .42), (-.86, .29, .46), (-.86, -.29, .46)], top=(-1.22, 1.06, .58, .46), doors=[(-.42, .22), (-1.24, -.58)], cut=True, spare=[(-1.70, 0, .82, '-x')], louvres=12)
+
+
+# Volkswagen Type 82 (Kfz. 1), from 1940: 3.74 by 1.60 by 1.65 m (1.11 with top and windscreen down), wheelbase 2.40 m (Wikipedia, Volkswagen Kuebelwagen). Places measured on a side view (truck-encyclopedia.com), widths after photographs.
+def vw82(v, top=False):
+    """The Volkswagen of the army; top: with its canvas roof up."""
+    h = v.part('hull'); L = v.level; fx, rx, y, r = 1.23, -1.17, .68, .33; hw = .68; z0 = .38
+    wheels(v, [(fx, y, 0), (rx, y, 0)], r, .14, sides=16, holes=5, rim=.64)
+    h.box(-1.5, 1.45, -.34, .34, z0 - .10, z0 + .02, 'dark', 1); h.tube([(fx, -y, r), (fx, y, r)], .035, 4, 'dark', 0, caps=False); h.tube([(rx, -y, r), (rx, y, r)], .04, 4, 'dark', 0, caps=False)
+    # Flat, folded sheets: a hood falling to a blunt nose with no grille, a stern over the engine falling likewise
+    front = [(.67, [(.42, 1.09), (.62, 1.03), (.64, .42)]), (.875, [(.40, 1.05), (.58, .98), (.60, .42)]), (1.62, [(.27, .82), (.38, .75), (.42, .42)]), (1.75, [(.24, .70), (.32, .66), (.34, .48)])]
+    back = [(-1.79, [(.40, .74), (.50, .70), (.50, .44)]), (-1.71, [(.44, .88), (.56, .82), (.56, .40)]), (-1.28, [(.56, 1.08), (.66, 1.04), (.66, .40)])]
+    if L == 3: front = [front[0], front[3]]; back = [back[0], back[2]]
+    faceted(h, front); faceted(h, back)
+    tub(h, [(-1.30, .65, .42, 1.07), (-1.1, hw, .40, 1.08), (.45, hw, .40, 1.08), (.69, .64, .42, 1.09)], floor=z0 + .04)
+    windscreen(h, .66, 1.08, .56, .46, .10)
+    for s in h.mirror():
+        a = r + .10
+        mudguard(h, [(fx + a, r + .06)] + over(fx, a, 25, 125, 5, r + .02) + [(.76, .52), (.60, .36)], .40, .80, .06, keep=(0, 2, 4, 6)); mudguard(h, over(rx, a, 5, 175, 6, r + .02), .50, .80, .06, keep=(0, 2, 3, 5))
+        h.box(rx + a, .62, .60, .78, .33, .36, 'paint', 1)
+    if L < 2:
+        steering(h, (.42, .32, z0 + .70), .19, 45)
+        for x, yy, w in ((.02, .32, .44), (.02, -.32, .44), (-.86, .31, .50), (-.86, -.31, .50)): seat(h, x, yy, z0 + .36, w, .44, .44, 'canvas')
+    if top: h.prism([(-1.40, 1.08), (-1.36, 1.44), (-1.05, 1.60), (-.2, 1.65), (.42, 1.60), (.56, 1.54), (.42, 1.57), (-.2, 1.62), (-1.0, 1.57), (-1.30, 1.42), (-1.34, 1.08)] if L < 2 else [(-1.40, 1.08), (-1.36, 1.44), (-1.05, 1.60), (.0, 1.65), (.56, 1.54), (.0, 1.58), (-1.0, 1.54), (-1.30, 1.08)], -.60, .60, 'y', 'canvas', 3)
+    else: folded_top(h, -1.22, 1.10, .60, .52)
+    # Spare wheel on the hood, lamps on the fenders, the Notek lamp, the silencers under the stern
+    with h.at(frame((1.24, 0, .945), (.31, 0, 1), (1, 0, 0))): h.lathe([(0, r * .55), (0, r * .94), (.06, r), (.13, r * .94), (.13, r * .62), (.10, r * .3), (.12, 0)] if L == 0 else [(0, r), (.13, r), (.12, 0)], v.seg(16), (0, 0, 0), 'z', ['rubber'] * 4 + ['paint'] * 2 if L == 0 else ['rubber', 'paint'], 2)
+    for s in (1, -1): headlamp(h, (1.36, s * .60, .90), .085, stalk=.07, lod=1)
+    bumper(h, 1.86, .52, .46, .06, .03, .03); h.tube([(1.86, .42, .50), (1.80, .42, .66), (1.80, -.42, .66), (1.86, -.42, .50)], .018, 5, 'paint', 0)
+    for s in h.mirror():
+        h.lathe([(0, .055), (.30, .055), (.30, 0)], v.seg(7), (-1.92, .32, .36), 'x', 'rust', 0)
+        # doors: four, each pressed with a rib along and one round; hinges between them
+        for x0, x1 in ((.02, .58), (-.92, -.36)):
+            with h.at(frame(((x0 + x1) / 2, hw + .001, .76), (0, 1, 0))):
+                w = x1 - x0; h.rect(w, .60)
+                for a, b in ((-.20, -.17), (.13, .16)): h.box(-w * .40, w * .40, a, b, 0, .012, 'paint', -1, 'z-')
+                for a, b in ((-w * .40, -w * .34), (w * .34, w * .40)): h.box(a, b, -.17, .13, 0, .012, 'paint', -1, 'z-')
+                h.box(w * .28, w * .42, .20, .22, 0, .025, 'steel', 0, 'z-')
+        with h.at(frame((-.17, hw + .001, .76), (0, 1, 0))): h.box(-.012, .012, -.29, .29, 0, .014, 'paint', -1, 'z-')
+        with on(h, (1.62, .42, .42), (.875, .60, .42), (1.62, .38, .75), (.5, .65)): h.box(-.30, .30, .02, .045, 0, .010, 'paint', -1, 'z-')
+    if L == 0:
+        with on(h, (-1.79, .50, .50), (-1.79, -.50, .50), (-1.79, .42, .72), (.5, .5)): h.rect(.76, .20); louvres(h, .5, .12, 4, t=.012)
+        with on(h, (-1.71, .44, .88), (-1.71, -.44, .88), (-1.28, .56, 1.08), (.5, .5)): h.rect(.70, .36); [h.box(x - .012, x + .012, -.14, .14, 0, .010, 'paint', -1, 'z-') for x in (-.2, 0, .2)]
+        with h.at(frame((1.752, 0, .60), (1, 0, 0))): number_plate(h, .34, .08)
+        with h.at(frame((.12, .69, .36), (0, 0, 1), (0, 1, 0))): shovel(h)
+    with h.at(frame((-1.795, .34, .58), (-1, 0, 0))): number_plate(h, .26, .13)
+    v.place('hitch', (-1.82, 0, z0), (-1, 0, 0)); v.place('exhaust', (-1.94, -.32, .34), (-1, 0, 0))
+    for n, x, yy in (('seat_driver', .02, .32), ('seat_1', .02, -.32), ('seat_2', -.86, .31), ('seat_3', -.86, -.31)): v.place(n, (x, yy, z0 + .36))
 
 
 # ---- Two wheels -----------------------------------------------------------------------------------------------------------------------
@@ -208,7 +257,8 @@ def bicycle(v):
         h.lathe([(-.05, 0), (-.04, .03), (.01, .042), (.02, 0)], v.seg(7), (.42, 0, .84), 'x', ['black', 'black', 'lamp'], 0)
 
 
-KINDS = {
+KINDS = {'Kubelwagen82': (vw82, 'german1940', (1, 7, 2)), 'Kubelwagen82.1': (lambda v: vw82(v, True), 'german1940', (5, 3, 8)),
+    
     'Motorcycle': (lambda v: motorcycle(v), 'german1940', (1, 2, 3)), 'MotorcycleSolo': (lambda v: motorcycle(v, False), 'german1940', (3, 2, 1)),
     'Sokol1000': (lambda v: motorcycle(v, True, True), 'polish_green', (2, 2, 2)), 'Bicycle': (bicycle, 'german1940', (0, 0, 0)),
     'Kubelwagen': (lambda v: car(v, K170), 'german1939', (4.2, 8.8, .3)), 'Kfz15': (lambda v: car(v, K15), 'german1939', (9.6, 1.4, .8)), 'StaffCar': (lambda v: car(v, KSTAFF), 'field', (5.1, 3.6, .9)),

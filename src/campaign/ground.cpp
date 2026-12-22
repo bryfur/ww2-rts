@@ -113,15 +113,20 @@ void survey(map::World& world, Ground& g, int bx, int by) {
 // The same out of europe.squares, a little file beside the map that `out/squares` makes after every change of it. It says which map it is
 // of, and one of another map is not looked at. kSurvey goes up whenever survey() or `home` comes to say something else: "squares --check"
 // tells. Then the war is the same with the file and without.
-constexpr uint32_t kSurvey = 1;
-struct SquaresHead { char magic[8]; uint32_t version, w, h, packed; uint64_t map; };
+constexpr uint32_t kSurvey = 2;
+struct SquaresHead { char magic[8]; uint32_t version, w, h, packed; uint64_t map, dry; };
+uint64_t dry(const Ground& g) {                                 // where any country is, whichever: that is all survey() asks of `home`
+    uint64_t s = 0;
+    for (uint8_t o : g.home) s = (s ^ (o != 0)) * 0x9e3779b97f4a7c15u, s ^= s >> 29;
+    return s;
+}
 bool stored(const map::World& world, Ground& g) {
     std::ifstream f(world.folder + "europe.squares", std::ios::binary);
     const std::vector<uint8_t> b((std::istreambuf_iterator<char>(f)), {});
     SquaresHead h;
     if (b.size() < sizeof h) return false;
     std::memcpy(&h, b.data(), sizeof h);
-    if (std::memcmp(h.magic, "WW2SQRS1", 8) || h.version != kSurvey || int(h.w) != g.w || int(h.h) != g.h || h.map != world.sum() || h.packed != b.size() - sizeof h) return false;
+    if (std::memcmp(h.magic, "WW2SQRS1", 8) || h.version != kSurvey || int(h.w) != g.w || int(h.h) != g.h || h.map != world.sum() || h.dry != dry(g) || h.packed != b.size() - sizeof h) return false;
     const size_t n = g.size();
     std::vector<uint8_t> all(n * 4);
     if (ZSTD_decompress(all.data(), all.size(), b.data() + sizeof h, h.packed) != all.size()) return false;
@@ -135,7 +140,7 @@ bool writeSquares(const map::World& world, const Ground& g) {
     std::vector<uint8_t> all, z;
     for (auto* v : {&g.land, &g.wood, &g.river, &g.great}) all.insert(all.end(), v->begin(), v->end());
     z.resize(ZSTD_compressBound(all.size())), z.resize(ZSTD_compress(z.data(), z.size(), all.data(), all.size(), 19));
-    const SquaresHead h{{'W', 'W', '2', 'S', 'Q', 'R', 'S', '1'}, kSurvey, uint32_t(g.w), uint32_t(g.h), uint32_t(z.size()), world.sum()};
+    const SquaresHead h{{'W', 'W', '2', 'S', 'Q', 'R', 'S', '1'}, kSurvey, uint32_t(g.w), uint32_t(g.h), uint32_t(z.size()), world.sum(), dry(g)};
     const std::string path = world.folder + "europe.squares";
     std::ofstream f(path + ".new", std::ios::binary);
     f.write(reinterpret_cast<const char*>(&h), sizeof h), f.write(reinterpret_cast<const char*>(z.data()), long(z.size())), f.close();

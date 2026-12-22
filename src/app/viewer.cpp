@@ -11,7 +11,7 @@
 
 namespace app {
 namespace {
-struct Item { int model; int count = 1; float yaw = -2.4f, aim = 0, pitch = 0, stow = 0, recoil = 0, burnt = 0, dirt = 0, hatch = 0, roll = 0, drive = 0, phase = 0, scale = 1, gap = 1.5f; int clip = -1; double x = 0, y = 0; };
+struct Item { int model; int count = 1; float yaw = -2.4f, aim = 0, pitch = 0, stow = 0, recoil = 0, burnt = 0, dirt = 0, hatch = 0, fade = 0, roll = 0, drive = 0, phase = 0, scale = 1, gap = 1.5f; int clip = -1; double x = 0, y = 0; std::string lost; };
 
 class Viewer : public Layer {
 public:
@@ -36,6 +36,9 @@ public:
                 else if (k == "recoil") i.recoil = f;
                 else if (k == "burnt") i.burnt = f;
                 else if (k == "dirt") i.dirt = f;
+                else if (k == "lean") i.pitch = r;
+                else if (k == "fade") i.fade = f;
+                else if (k == "lost") i.lost = a;
                 else if (k == "hatch") i.hatch = f;
                 else if (k == "roll") i.roll = f;
                 else if (k == "drive") i.drive = f;
@@ -100,6 +103,8 @@ public:
                     const auto& c = p.clips[size_t(i.clip)];
                     o.pose = v.models.step(i.clip, i.phase + float(k) * 0.37f * float(i.count > 1) + (i.drive > 0 || c.loop ? float(std::fmod(v.time, 600)) / std::max(0.2f, c.seconds) : 0));
                 }
+                if (!i.lost.empty()) o.lost = p.under(i.model, p.part(i.model, i.lost));
+                if (i.clip >= 0 && i.fade > 0) o.pose2 = v.models.step(int(p.skeletons[p.models[size_t(i.model)].skeleton].clip), 0), o.recoil = uint8_t(i.fade * 255);        // half way to its first movement
                 v.models.add(o, std::sqrt(o.at.x * o.at.x + o.at.y * o.at.y + o.at.z * o.at.z));
             }
         }

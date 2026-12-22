@@ -1,0 +1,18 @@
+nation	where	men	what	source	confidence	note
+# Troops on 1 January 1936 that stand off the game's map. They count in peace_men of armies_1936.tsv unless the note says otherwise, not in units_1936-01-01.tsv.
+France	Morocco: regions of Meknes, Marrakesh and Taza	30000-45000	Three or four brigades of Moroccan and Algerian rifles, Foreign Legion, goums	memory,ours	low	The fighting for the Atlas ended in 1934; most of these troops can go to France in war
+France	Syria and Lebanon	20000-30000	Troops of the Levant, about a division, and the Special Troops raised there	memory,ours	low	
+France	Indochina and West Africa	50000-60000	Colonial infantry, Tonkinese and Senegalese rifles	memory,ours	low	
+Netherlands	Dutch East Indies	38000	The Royal Army of the Indies, most of it of the peoples of the islands	memory	medium	Not counted in peace_men of the Netherlands
+United Kingdom	Egypt and the Sudan	15000-20000	Three brigades, a tank battalion, reinforced since September 1935 because of Ethiopia	memory,ours	low	
+United Kingdom	Palestine and Transjordan	2000-3000	Two battalions until the revolt of April 1936; the 1st Division in September	memory,ours	medium	
+United Kingdom	India and Burma	55000	45 British battalions, cavalry and guns, beside some 160,000 men of the Indian Army	memory	medium	Paid by India. Their relief takes half of every regiment at home
+United Kingdom	Far East	10000-12000	Singapore, Hong Kong, Shanghai, Tientsin	memory,ours	low	
+Soviet Union	Far East: Special Red Banner Army	88379	11 rifle divisions (12, 21, 26, 32, 34, 35, 39, 40, 59, 66, 69); cavalry, tanks and aircraft are not counted here	rkka	high	Establishments of 1 January 1936; the men of the divisions only
+Soviet Union	Transbaikal Military District	16493	3 rifle divisions (36, 57, 93); cavalry, tanks and aircraft are not counted here	rkka	high	Establishments of 1 January 1936; the men of the divisions only
+Soviet Union	Urals beyond the map	6697	2 rifle divisions (65, 85); cavalry, tanks and aircraft are not counted here	rkka	high	Establishments of 1 January 1936; the men of the divisions only
+Soviet Union	Central Asian Military District	7198	2 rifle divisions (68, 83); cavalry, tanks and aircraft are not counted here	rkka	high	Establishments of 1 January 1936; the men of the divisions only
+Soviet Union	Siberian Military District	8577	4 rifle divisions (71, 73, 78, 94); cavalry, tanks and aircraft are not counted here	rkka	high	Establishments of 1 January 1936; the men of the divisions only
+Italy	Eritrea and northern Ethiopia	180000-220000	Infantry divisions Sabauda (since June 1935), Gavinana (March), Gran Sasso, Sila (September), Assietta; Cosseria landing from Libya; alpine division Pusteria sailing from 6 January 1936; Blackshirt divisions 23 Marzo, 28 Ottobre, 21 Aprile, 3 Gennaio, 1 Febbraio; two Eritrean divisions. Pietro Badoglio commands	enwiki,itwiki,memory	medium	
+Italy	Somalia and the Ogaden	50000-60000	Infantry division Peloritana (since March 1935), Blackshirt division Tevere, Libyan division. Rodolfo Graziani commands	enwiki,memory	medium	
+Italy	Libya	40000-60000	Division Trento (since December 1935) against the British in Egypt, Libyan battalions, coast guns	enwiki,memory	medium	The Metauro and Cosseria divisions were there in autumn

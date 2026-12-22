@@ -56,8 +56,9 @@ Vec3 muzzleOf(Model m);
 // Where a shot leaves a gun or vehicle, along its own axes, when it aims that far to the left of straight ahead. `turns`:
 // a turret did the aiming; else the whole thing has to point there. Everything that needs a muzzle asks here.
 // What somebody does that only the men from Blender can show: a movement of the file by its name, and the Clip that stands in for it.
-enum Act : uint8_t { NoAct, EatSitting, EatStanding, Drinks, LiesOnBack, LiesAsleep, LiesOnBelly, Speaks, Listens, Smokes, Sleeps, Sentry, Warms, Grooms, Digs, PullsGun, Trots, Gallops, Grazes, kActs };
-struct ActIs { const char* name; Clip like; };
+// Where a name has several kinds (Eat, Eat.1 ...) each man has his own of them.
+enum Act : uint8_t { NoAct, Eats, LiesDown, LiesAsleep, Talks, Smokes, Sleeps, Sentry, Warms, Grooms, Digs, PullsGun, Trots, Gallops, Grazes, kActs };
+struct ActIs { const char* name; Clip like; };                  // for packed.hpp: actOf()
 const ActIs& actIs(uint8_t act);
 
 // look, who: as in Figures::Pose. weapon: of a vehicle, 0 its machine guns, 1 its gun; of a train the how manieth turret.

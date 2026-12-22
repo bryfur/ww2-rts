@@ -29,6 +29,18 @@ std::string Words::near(double x, double y) const {
     int k = int(std::lround(std::atan2(y - best->y, x - best->x) / 0.785398)) & 7;
     return d < 950 ? say("%d m %s of %s", int(std::lround(d / 100)) * 100, way[k], name.c_str()) : say("%.1f km %s of %s", d / 1000, way[k], name.c_str());
 }
+static std::string without(std::string name, const app::Game& g, int hq) {
+    if (hq < 0 || !g.now() || size_t(hq) >= g.now()->headquarters.size()) return name;
+    const std::string& all = g.now()->headquarters[size_t(hq)].name;
+    for (const std::string& of : {all, all.substr(0, all.find(" ("))}) if (size_t i = name.find(of); !of.empty() && i != std::string::npos && i > 1) {
+        name.erase(i);
+        while (!name.empty() && (name.back() == ' ' || name.back() == ',')) name.pop_back();
+        break;
+    }
+    return name;
+}
+std::string Words::bare(const app::Game& g, const sim::Battalion& b) { return without(b.name, g, b.hq); }
+std::string Words::bare(const app::Game& g, const sim::Company& c) { return without(c.name, g, c.battalion >= 0 && g.now() ? g.now()->battalions[size_t(c.battalion)].hq : -1); }
 std::string Words::at(double x, double y) const { auto s = near(x, y); return s[0] <= '9' ? s : "at " + s; }
 std::string Words::goal(const app::Game& g, int32_t x, int32_t y) const { auto s = near(g, x, y); return s[0] <= '9' ? "a point " + s : s; }
 const char* state(const sim::Company& c) {

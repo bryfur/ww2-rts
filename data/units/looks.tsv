@@ -52,6 +52,8 @@ armoured car	Germany	Car222 Car222 Car231
 lorry	Germany	GermanTruck
 gun tractor	Germany	HalfTrack SdKfz10 SdKfz7
 infantry carrier	Germany	SdKfz251
+ambulance	Germany	Ambulance
+ambulance	Poland	AmbulancePolish
 staff car	Germany	Kfz15 Kubelwagen StaffCar
 motorcycle	Germany	Motorcycle MotorcycleSolo
 lorry	Poland	PolishTruck
@@ -61,6 +63,7 @@ motorcycle	Poland	Sokol1000
 LT vz. 35	*	Pz35
 R-2 tank	*	Pz35
 Swiss Panzerwagen	*	Pz38
+Panzer III (5 cm)	*	Pz3G Pz3H Pz3J
 50 mm Pak 38	*	Pak38
 25 mm anti-tank	*	AntiTank25
 47 mm anti-tank	France	AntiTank47
@@ -72,11 +75,14 @@ Swiss Panzerwagen	*	Pz38
 75 mm field	Poland	Field75 Field75Putilov
 75 mm field	*	Field75
 76 mm anti-aircraft	*	Flak76
-75 mm anti-aircraft	Poland	Flak75
+75 mm anti-aircraft	Poland	Flak75Platform Flak75Platform Flak75
 105 mm gun	Poland	Gun105Polish
 105 mm gun	France	Canon105
 105 mm gun	*	Gun105
 210 mm	*	Mortar210
+goods engine	*	Locomotive
+covered wagon	*	Boxcar
+flat wagon	*	Flatcar
 105 mm howitzer	France	Canon105C
 155 mm howitzer	France	Howitzer155French
 76 mm field	Soviet Union	Field76 Gun76F22
@@ -88,3 +94,10 @@ Swiss Panzerwagen	*	Pz38
 40 mm anti-aircraft	United Kingdom	Flak40British
 field kitchen	Poland	KitchenPolish
 horse wagon	Poland	WagonPolish
+officer	Germany	GermanOfficer
+leader	Germany	GermanLeader GermanNco
+leader	Poland	PolishLeader
+leader	Soviet Union	SovietLeader
+man at rest	Germany	GermanRest
+man at rest	Poland	PolishRest
+man at rest	Soviet Union	SovietRest

@@ -165,6 +165,7 @@ class Part:
     def rect(s, a, b, x=0, y=0, **k): s.line([(x - a / 2, y - b / 2), (x + a / 2, y - b / 2), (x + a / 2, y + b / 2), (x - a / 2, y + b / 2)], **k)
     def cross(s, size, style='white', z=.004):
         """The German cross, in a plate's frame."""
+        if style == 'white' and s.v.year >= 1940: style = 'black'
         def bars(w, mat, zz, l=size / 2):
             for a, b in ((l, w), (w, l)): s.poly([(-a, -b, zz), (a, -b, zz), (a, b, zz), (-a, b, zz)], mat, -1); zz += .0004
         if style == 'white': bars(size * .16, 'white', z)                              # Poland 1939: plain, all white
@@ -181,8 +182,11 @@ class Part:
 
 class Vehicle:
     def __init__(s, name, level):
-        s.name, s.level, s.parts, s.places, s.copies, s.tracks, s.stretch, s.props = name, level, {}, [], [], [], None, {}
+        s.name, s.level, s.parts, s.places, s.copies, s.tracks, s.stretch, s.props = name, level, {}, [], [], [], None, {}; s.mark, s.year = '', 1939
 
+    def of(s, mark, year=1940):
+        """Which mark of the vehicle, and of what year its markings are."""
+        s.mark, s.year = mark, year; return s
     def seg(s, n):
         """Sides of a round thing that has n at level 0."""
         return max((5, 4, 4, 3)[s.level], int(round(n * (1, .75, .6, .4)[s.level])))
@@ -273,6 +277,11 @@ def collection(name, parent=None):
 def raise_level(build, name, level, parent):
     """Runs the build function for one level; gives the collection, its objects by name, and the triangles."""
     v = Vehicle(name, level); build(v)
+    for i, (n, at, d, q) in enumerate(v.places if level == 0 else ()):     # numbers lie on their plate exactly
+        if not n.startswith('number_') or q not in v.parts: continue
+        h = v.parts[q].heap['main']; hit = BVHTree.FromPolygons([tuple(x) for x in h['verts']], [tuple(f) for f in h['faces']]).ray_cast(at + d.normalized() * .25, -d.normalized(), .5)
+        if hit[0]: v.places[i] = (n, hit[0] + hit[1] * .002, hit[1] if hit[1].dot(d) > 0 else -hit[1], q)
+        else: print(f'  {name}: no plate under {n}')
     if v.stretch:
         k = v.stretch; f = lambda q: Vector((q[0] * k[0], q[1] * k[1], q[2] * k[2]))
         for p in v.parts.values():

@@ -6,7 +6,7 @@
 
 namespace render {
 namespace {
-enum : uint32_t { kNames = 1, kModels, kLevels, kParts, kPlaces, kSkeletons, kClips, kPages = 11 };
+enum : uint32_t { kNames = 1, kModels, kLevels, kParts, kPlaces, kSkeletons, kClips, kPages = 11, kTasks = 14, kDepths = 15, kKicks = 16, kChain = 17, kJoints = 18 };
 struct V3 { float x, y, z; };
 V3 turned(V3 v, const float a[3], float angle) {                    // about an axis of length 1
     const float c = std::cos(angle), s = std::sin(angle), d = (v.x * a[0] + v.y * a[1] + v.z * a[2]) * (1 - c);
@@ -16,7 +16,7 @@ V3 turned(V3 v, const float a[3], float angle) {                    // about an 
 
 void Pack::close() {
     file_.reset();
-    names.clear(), models.clear(), levels.clear(), parts.clear(), places.clear(), skeletons.clear(), clips.clear(), sections_.clear(), byName_.clear();
+    names.clear(), models.clear(), levels.clear(), parts.clear(), places.clear(), skeletons.clear(), clips.clear(), tasks.clear(), depths.clear(), kicks.clear(), chain.clear(), joints.clear(), sections_.clear(), byName_.clear();
     pages = side = mips = 0;
 }
 
@@ -67,6 +67,15 @@ bool Pack::open(const std::string& file, std::string& error) {
     std::vector<uint32_t> p;
     if (!table(kNames, names) || !table(kModels, models) || !table(kLevels, levels) || !table(kParts, parts) || !table(kPlaces, places) || !table(kSkeletons, skeletons) || !table(kClips, clips) || !table(kPages, p) || p.size() != 3) return no("damaged");
     pages = p[0], side = p[1], mips = p[2];
+    if (!section(kTasks, 0) || !table(kTasks, tasks)) tasks.clear();    // older files have neither
+    if (!section(kDepths, 0) || !table(kDepths, depths)) depths.clear();
+    if (!section(kKicks, 0) || !table(kKicks, kicks)) kicks.clear();
+    if (!section(kChain, 0) || !table(kChain, chain)) chain.clear();
+    if (!section(kJoints, 0) || !table(kJoints, joints)) joints.clear();
+    size_t bones = 0;
+    for (auto& s : skeletons) bones += s.bones;
+    chain.resize(clips.size(), {0, 0}), joints.resize(bones, {{0, 0, 0}, 0});
+    kicks.resize(clips.size(), -1), tasks.resize(places.size(), 0), depths.resize(models.size(), 0);
 
     // Whatever points somewhere must point inside.
     const uint64_t nv = size(Vertices) / sizeof(Vertex), ni = size(Indices) / 2, np = size(Poses) / 48;
@@ -84,6 +93,8 @@ bool Pack::open(const std::string& file, std::string& error) {
     }
     for (auto& s : parts) named(s.name);
     for (auto& s : places) named(s.name);
+    for (auto& s : tasks) named(s);
+    for (auto& s : chain) named(s.from), named(s.to);
     for (uint32_t k = 0; k < pages; ++k) for (Large l : {Base, Surface}) { auto* s = section(l, k); good &= s && s->full == pageBytes(); }
     if (!good) return no("damaged");
     for (size_t i = 0; i < models.size(); ++i) byName_[text(models[i].name)] = int(i);
@@ -93,6 +104,19 @@ bool Pack::open(const std::string& file, std::string& error) {
 int Pack::find(std::string_view name) const {
     auto it = byName_.find(std::string(name));
     return it == byName_.end() ? -1 : it->second;
+}
+int Pack::part(int model, std::string_view name) const {
+    if (model < 0) return -1;
+    const Model& m = models[size_t(model)];
+    for (uint32_t k = 0; k < m.parts; ++k) if (name == text(parts[m.part + k].name)) return int(k);
+    return -1;
+}
+uint32_t Pack::under(int model, int part) const {
+    if (model < 0 || part < 0) return 0;
+    const Model& m = models[size_t(model)];
+    uint32_t bits = 0;
+    for (uint32_t k = 0; k < m.parts; ++k) for (int up = int(k); up >= 0; up = parts[m.part + uint32_t(up)].parent) if (up == part) bits |= 1u << std::min(k, 31u);
+    return bits;
 }
 int Pack::clip(int skeleton, std::string_view name) const {
     if (skeleton < 0 || size_t(skeleton) >= skeletons.size()) return -1;

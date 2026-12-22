@@ -90,6 +90,9 @@ def build(v):
     with h.at(frame((1.0, 1.02, FENDER), (0, 0, 1), (0, 1, 0))): axe(h); clamps(h, (-.2, .2))
     with h.at(frame((.32, .905, 1.33), (0, .5, 1), (0, 1, 0))): h.box(-1.0, 1.0, -.03, .03, 0, .05, 'wood', 0, 'z-')          # the trough into which the aerial folds
     antenna(v, 'antenna', (-.66, .90, 1.36), 1.9)
+    # Places for the game's numbers (digits.py): height in cm, style 1 = the small black plate of 1939. That every tank had it on both sides and behind is an assumption
+    for a, s in (('a', 1), ('b', -1)): v.place(f'number_{a}_12_1', (-.98, s * .772, 1.345), (0, s, .15))
+    v.place('number_c_14_1', (-2.203, .12, .98), (-1, 0, 0))
     v.place('exhaust', (-2.40, -.80, 1.14), (-1, 0, .3)); v.place('smoke', (-1.4, 0, 1.36), (0, 0, 1)); v.place('hitch', (-2.24, 0, .75), (-1, 0, 0)); v.place('seat_driver', (.95, .25, ROOF), (1, 0, 0))
     turret(v)
 
@@ -128,6 +131,7 @@ def turret(v):
         with t.at(frame((TX + x, TY + y, z(.468)), (.2, 0, 1), up)): t.box(-.05, .05, -.05, .05, 0, .055, 'paint', 0, 'z-', top=(-.04, .04, -.045, .02))
     for x, y in ((.60, .42), (-.30, .42)):
         for s in (1, -1): t.lathe([(0, .018), (.05, .016), (.05, .028), (.062, .028), (.062, 0)], 6, (TX + x, TY + s * y, z(.44)), lod=-1)
+    v.place('number_d_16_0', (TX - .565, TY, z(.075)), (-1, 0, .30), 'turret')
     v.place('hatch_commander', (TX - .08, TY, z(.50)), (1, 0, 0), 'turret')
 
 

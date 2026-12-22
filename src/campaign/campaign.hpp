@@ -266,7 +266,7 @@ struct Event {
 struct Toll { int32_t day = 0; uint8_t nation = 0; int32_t dead = 0, prisoners = 0, interned = 0, scattered = 0, tanks = 0, planes = 0; };
 
 // ---- Answers to the player ------------------------------------------------------------------------------------
-enum class Answer : uint8_t { Yes, Gone, InBattle, OnTrain, Mobilising, Fortress, Water, Neutral, NoWay, NoRail, Foreign, NoForces, NotNow, kAnswers };
+enum class Answer : uint8_t { Yes, Gone, InBattle, OnTrain, Mobilising, Fortress, Water, Neutral, NoWay, NoRail, Foreign, NoForces, NotNow, TooNear, NoStation, kAnswers };
 const char* words(Answer a);                                    // "neutral ground", for the pointer
 struct Reply {                                                  // to an order, or to the question what an order would do
     Answer answer = Answer::Yes;
@@ -370,6 +370,11 @@ public:
     Reply order(int unit, Mission m, int cell);
     void release(int unit);
     Reply entrain(int unit, int cell);                          // by rail
+    // Out of the line for three to six weeks, to be made up again: men, guns, tanks and the establishment of the day. It must stand
+    // by a railway of ours, well behind the front. march: hours until it is back, if the depots have what it lacks.
+    Reply considerRest(int unit) const;
+    Reply rest(int unit);
+    bool resting(int unit) const;                               // at that, or being turned into another kind
     Progress progress(int unit) const;
     bool lendTo(int troop, int unit);                           // corps troops to a division; -1: back to the staff
     const Aid& aid(int unit) const { static const Aid none; return size_t(unit) < aid_.size() ? aid_[size_t(unit)] : none; }

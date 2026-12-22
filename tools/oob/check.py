@@ -62,6 +62,7 @@ COLUMNS = {
     "division_types": "type nation name men horses trucks tanks guns at_guns battalions speed_km_day motorised armoured source",
     "units": "id parent nation level type name commander lat lon strength_pct available source confidence",
     "unit_changes": "id date change into name type ready source confidence note",
+    "rebuilt": "id date when made_of becomes source confidence note",
     "ships": "id nation name kind class tons launched commissioned group base lat lon state note lost fate source confidence",
     "submarines": "id nation name class tons launched commissioned flotilla state note lost fate source confidence",
     "submarine_flotillas": "id nation name commander base lat lon boats classes source confidence note",
@@ -89,8 +90,15 @@ COLUMNS = {
     "battles": "id battle day until hours place lat lon radius_km side units holds losses_of dead wounded missing prisoners total tanks_out tanks_lost guns figures source confidence note",
     "positions": "unit part level job regiment battalion place lat lon facing width_km mission target target_lat target_lon prepared source confidence km_from_unit note",
     "battles_1940": "id battle day until hours place lat lon radius_km side units holds losses_of dead wounded missing prisoners total tanks_out tanks_lost guns figures source confidence note",
-    **{"positions_" + d: "unit part level job regiment battalion place lat lon facing width_km mission target target_lat target_lon prepared source confidence km_from_unit note" for d in ("1940-04-09", "1940-05-10")},
-    **{"positions_forts" + d: "name units lat lon points class planned finished begun dummies guns state since source confidence note" for d in ("_1940-04-09", "_1940-05-10")},
+    "battles_1939-11-30": "id battle day until hours place lat lon radius_km side units holds losses_of dead wounded missing prisoners total tanks_out tanks_lost guns figures source confidence note",
+    **{"positions_" + d: "unit part level job regiment battalion place lat lon facing width_km mission target target_lat target_lon prepared source confidence km_from_unit note" for d in ("1939-11-30", "1940-04-09", "1940-05-10")},
+    **{"positions_forts" + d: "name units lat lon points class planned finished begun dummies guns state since source confidence note" for d in ("_1939-11-30", "_1940-04-09", "_1940-05-10")},
+    "units_1936-01-01": "id parent nation level type name commander lat lon strength_pct available source confidence",
+    "positions_1936-01-01": "unit part level job regiment battalion place lat lon facing width_km mission target target_lat target_lon prepared source confidence km_from_unit note",
+    "division_types_1936": "type nation name men horses trucks tanks guns at_guns battalions speed_km_day motorised armoured source",
+    "spain_1936-07": "place lat lon unit kind side how day source confidence",
+    "overseas_1936": "nation where men what source confidence note",
+    "armies_1936": "nation peace_men service_months class trained war_men war_divisions days tanks aircraft source confidence note",
     "positions_forts": "name units lat lon points class planned finished begun dummies guns state since source confidence note",
 }
 
@@ -554,6 +562,26 @@ def check_changes(units):
     return over
 
 
+def check_rebuilt(units):
+    """Units formed only because others were lost: the ids exist, and a new one is ready on the day this table names."""
+    keys, types = {r["key"] for r in table("sources")}, {r["type"] for r in table("division_types")}
+    by = {r["id"]: r for r in units}
+    for r in table("rebuilt"):
+        w = f"rebuilt.tsv, {r['id']}"
+        date(r, "date", w)
+        words(r, w, when="lost invaded", confidence=" ".join(CONFIDENCE))
+        sources_known(r, keys, w)
+        for i in [r["id"], *r["made_of"].split()]:
+            if i not in by:
+                errors.append(f"{w}: no unit {i}")
+        if (r["when"] == "lost") != bool(r["made_of"]):
+            errors.append(f"{w}: 'lost' and the units it is made of go together")
+        if r["becomes"] and r["becomes"] not in types:
+            errors.append(f"{w}: type {r['becomes']!r}")
+        if not r["becomes"] and r["id"] in by and by[r["id"]].get("available") != r["date"]:
+            errors.append(f"{w}: units_later.tsv has it on {by[r['id']].get('available')}")
+
+
 def check_day(m, day, known, over):
     """The map of one day: the same ids as units.tsv and units_later.tsv; only staffs and parts of a division may be new."""
     keys, types = {r["key"] for r in table("sources")}, {r["type"]: r for r in table("division_types")}
@@ -605,6 +633,88 @@ def check_day(m, day, known, over):
         if r["level"] == "division":
             n[r["nation"]] = n.get(r["nation"], 0) + 1
     print(f"{day}: {len(rows)} rows; divisions: " + ", ".join(f"{k} {v}" for k, v in sorted(n.items(), key=lambda q: -q[1])))
+    return rows
+
+
+# The borders of 1936 on the map of 1939: whose land it was then, and in which box (west, south, east, north).
+LAND_1936 = {
+    "Austria": [("Germany", 9.5, 46.3, 17.2, 49.1)],
+    "Czechoslovakia": [("Germany", 12, 48.5, 19, 51.1), ("Slovakia", 16.8, 47.7, 22.6, 49.7), ("Hungary", 17, 47.7, 24.6, 49.1), ("Poland", 18.3, 49.4, 18.9, 50)],
+    "Lithuania": [("Germany", 20.9, 55.2, 22, 55.95)],
+}
+
+
+def check_1936(m):
+    """The start of 1936: files of their own, with their own types and on the borders of that year."""
+    day, keys, types = "1936-01-01", {r["key"] for r in table("sources")}, {}
+    for r in table("division_types_1936"):
+        w = f"1936, type {r['type']}"
+        if (r["type"], r["nation"]) in types:
+            errors.append(f"{w}: twice")
+        types[r["type"], r["nation"]] = r
+        for k, high in (("men", 36000), ("horses", 9000), ("trucks", 3000), ("tanks", 600), ("guns", 130), ("at_guns", 80), ("battalions", 20), ("speed_km_day", 160), ("motorised", 1), ("armoured", 1)):
+            number(r, k, w, 1 if k in ("men", "battalions", "speed_km_day") else 0, high)
+        sources_known(r, keys, w)
+    rows, here, count = table("units_1936-01-01"), {}, {}
+    for r in rows:
+        w = f"1936, {r['id']} ({r['name']})"
+        if r["id"] in here:
+            errors.append(f"{w}: twice")
+        here[r["id"]] = r
+        if r["level"] not in LEVELS or r["confidence"] not in CONFIDENCE:
+            errors.append(f"{w}: level {r['level']!r}, confidence {r['confidence']!r}")
+        sources_known(r, keys, w)
+        if r["level"] in ("division", "brigade") + PARTS:
+            if (r["type"], r["nation"]) not in types:
+                errors.append(f"{w}: type {r['type']!r}")
+            number(r, "strength_pct", w, 1, 160)
+            date(r, "available", w)
+            c = count.setdefault(r["nation"], {})
+            c[r["level"]] = c.get(r["level"], 0) + 1
+        lon, lat = number(r, "lon", w, -30, 60), number(r, "lat", w, 25, 72)
+        r["x"], r["y"] = FWD.transform(lon, lat)
+        land = m.at(r["x"], r["y"])
+        ok = {r["nation"]} | SAME_LAND.get(r["nation"], set()) | {a for a, w0, s0, e0, n0 in LAND_1936.get(r["nation"], ()) if w0 <= lon <= e0 and s0 <= lat <= n0}
+        if land not in ok and not (land == "sea" and m.near(r["x"], r["y"], 3) & ok):
+            errors.append(f"{w}: lies in {land}")
+    low = [r for r in rows if r["level"] in ("division", "brigade")]
+    for i, a in enumerate(low):
+        p = here.get(a["parent"])
+        if a["parent"] and not p or p and (p["nation"] != a["nation"] or LEVELS.index(p["level"]) > LEVELS.index(a["level"])):
+            errors.append(f"1936, {a['id']}: cannot stand under {a['parent']!r}")
+        for b in low[i + 1:]:
+            if math.hypot(a["x"] - b["x"], a["y"] - b["y"]) < 1000 * CLOSEST_KM:
+                errors.append(f"1936: {a['id']} and {b['id']} stand on one spot")
+    check_positions(rows, keys, day)
+    men = {}
+    for r in low:
+        if (r["type"], r["nation"]) in types:
+            men[r["nation"]] = men.get(r["nation"], 0) + float(types[r["type"], r["nation"]]["men"]) * float(r["strength_pct"]) / 100
+    for r in table("armies_1936"):
+        w = f"1936, army of {r['nation']}"
+        if r["nation"] not in count:
+            errors.append(f"{w}: it has no units")
+        v = {k: span(r, k, w, high) for k, high in (("peace_men", 2e6), ("service_months", 60), ("class", 1.6e6), ("trained", 1e7), ("war_men", 1e7), ("war_divisions", 200), ("days", 200), ("tanks", 12000), ("aircraft", 7000))}
+        words(r, w, confidence=" ".join(CONFIDENCE))
+        sources_known(r, keys, w)
+        if v["peace_men"] and men.get(r["nation"], 0) > v["peace_men"][1]:
+            errors.append(f"{w}: {men[r['nation']]:.0f} men in its divisions and brigades, the whole army is {r['peace_men']}")
+        if v["peace_men"] and v["war_men"] and v["war_men"][1] < v["peace_men"][0]:
+            errors.append(f"{w}: smaller at war than in peace")
+    for r in table("overseas_1936"):
+        w = f"1936, {r['nation']} overseas, {r['where']}"
+        span(r, "men", w)
+        words(r, w, confidence=" ".join(CONFIDENCE))
+        sources_known(r, keys, w)
+    for r in table("spain_1936-07"):
+        w = f"Spain in July 1936, {r['place']}"
+        date(r, "day", w)
+        words(r, w, kind="infantry cavalry artillery engineers tanks air navy school police africa", side="government rebels", confidence=" ".join(CONFIDENCE))
+        sources_known(r, keys, w)
+        x, y = FWD.transform(number(r, "lon", w, -19, 5), number(r, "lat", w, 27, 44))
+        if not m.near(x, y, 3) & {"Spain"}:
+            errors.append(f"{w}: lies in {m.at(x, y)}")
+    print("1936: " + "; ".join(f"{n} {c.get('division', 0)} div {c.get('brigade', 0)} bde {men[n] / 1000:.0f}k" for n, c in count.items()))
     return rows
 
 
@@ -993,7 +1103,7 @@ def check_commanders(keys):
           + ", ".join(f"{sum(r['war_crimes'] == m for r in men)} {m}" for m in MARKS))
 
 
-def span(row, key, where, high=1e6):
+def span(row, key, where, high=2e6):
     """A number, a range "a-b" or nothing; gives (low, high) or None."""
     if not row[key]:
         return None
@@ -1016,7 +1126,7 @@ def words(row, where, **allowed):
             errors.append(f"{where}: {k} is {row[k]!r}")
 
 
-BOX = {"": (47.5, 56.5, 13, 30), "1940-04-09": (54, 72, 4, 32), "1940-05-10": (43, 54.5, -5, 14), "1940": (43, 72, -5, 32)}   # south, north, west, east
+BOX = {"1936-01-01": (25, 72, -30, 60), "": (47.5, 56.5, 13, 30), "1939-11-30": (59.5, 70.5, 22, 36), "1940-04-09": (54, 72, 4, 32), "1940-05-10": (43, 54.5, -5, 14), "1940": (43, 72, -5, 32)}   # south, north, west, east
 
 
 def inside(row, where, day="", lat="lat", lon="lon"):
@@ -1091,7 +1201,7 @@ def check_positions(units, keys, day=""):
     for r in forts:
         w = f"works {r['name']}"
         inside(r, w, day)
-        words(r, w, **{"class": "field heavy coast guardhouse command oldfort"}, state="ready manned armed unfitted partly raw begun trenches stripped empty", confidence=" ".join(CONFIDENCE))
+        words(r, w, **{"class": "field heavy coast guardhouse command oldfort great small"}, state="ready manned armed unfitted partly raw begun trenches stripped empty", confidence=" ".join(CONFIDENCE))
         for u in filter(None, r["units"].split(",")):
             if u not in where:
                 errors.append(f"{w}: no unit {u}")
@@ -1103,7 +1213,7 @@ def check_positions(units, keys, day=""):
             n[0] += v["finished"][0]
             n[1] += v["finished"][1]
         for p in filter(None, r["points"].split(";")):
-            if not re.fullmatch(r"\d+\.\d+ \d+\.\d+", p) or km(float(p.split()[1]), float(p.split()[0]), float(r["lat"]), float(r["lon"])) > 25:
+            if not re.fullmatch(r"\d+\.\d+ \d+\.\d+", p) or km(float(p.split()[1]), float(p.split()[0]), float(r["lat"]), float(r["lon"])) > (130 if r["class"] == "field" and "ine" in r["name"] else 25):
                 errors.append(f"{w}: point {p}")
         sources_known(r, keys, w)
     if forts:
@@ -1123,14 +1233,19 @@ def main():
     units = check(m)
     air = check_attached(m, units)
     over = check_changes(units)
+    check_rebuilt(units)
     days = {d: check_day(m, d, units, over) for d in DAYS if os.path.exists(DATA + "units_" + d + ".tsv")}
+    check_1936(m)
     check_ships(m)
     check_navy(m)
     keys = {r["key"] for r in table("sources")}
     check_battles(units, keys)
     check_positions(units, keys)
     north, west = (days.get(d, []) for d in ("1940-04-09", "1940-05-10"))
-    check_battles(list({u["id"]: u for u in north + west}.values()), keys, "battles_1940", "1940", datetime.date(1940, 4, 9), datetime.date(1940, 6, 25))
+    check_battles(list({u["id"]: u for u in units + north + west}.values()), keys, "battles_1940", "1940", datetime.date(1940, 4, 9), datetime.date(1940, 6, 25))
+    winter = days.get("1939-11-30", [])
+    check_battles(list({u["id"]: u for u in units + winter}.values()), keys, "battles_1939-11-30", "1939-11-30", datetime.date(1939, 11, 30), datetime.date(1940, 3, 13))
+    check_positions(winter, keys, "1939-11-30")
     check_positions(north, keys, "1940-04-09")
     check_positions(west, keys, "1940-05-10")
     for n in notes:

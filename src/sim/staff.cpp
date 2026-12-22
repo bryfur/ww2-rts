@@ -677,8 +677,13 @@ void Battle::staff(int index) {
         if (h.decided >= 0) {
             bool gained = false;
             for (int n : h.battalions) { const Battalion& b = battalions[size_t(n)]; gained |= b.tries && b.heart && b.task >= 0 && size_t(b.task) < b.plan.size() && b.plan[size_t(b.task)].by == index; }
+            // A division on foot makes one great attack a day, two at the most: afterwards it digs in, feeds its guns and brings up the
+            // next regiment for some hours. Tanks go again as soon as they are filled up.
+            bool wheels = false;
+            for (int n : h.battalions) wheels |= branchOf(*this, battalions[size_t(n)]) == Branch::Tank;
             h.failed = gained ? 0 : h.failed + 1, h.decided = -1;
-            if (h.failed) { h.look = tick + (h.failed == 1 ? 45 : 150); return; }
+            const int pause = wheels ? h.failed > 1 ? 150 : h.failed ? 45 : 0 : h.failed > 1 ? 480 : h.failed ? 300 : 180;
+            if (pause) { h.look = tick + pause; return; }
         }
         const int32_t gx = h.goalX, gy = h.goalY;
         if (next) h.goalX = int32_t(next->x), h.goalY = int32_t(next->y);

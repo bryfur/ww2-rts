@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstring>
 #include <fstream>
+#include <functional>
 #include <map>
 #include <sstream>
 
@@ -63,6 +64,48 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
             else out.kinds.push_back({at("company_type"), at("branch"), at("weapons"), at("vehicles"), std::atoi(at("men").c_str()), nation(at("nation")), at("status") == "in game"});
         }
     }
+    // What does not fight: found by taking each division type apart down to its last part.
+    std::map<std::string, std::vector<std::map<std::string, std::string>>> table;
+    for (auto* name : {"structure", "support_units"}) {
+        std::ifstream f(oob + "/" + name + ".tsv");
+        std::vector<std::string> head;
+        for (std::string l; std::getline(f, l);) {
+            if (l.empty() || l[0] == '#') continue;
+            auto v = cut(l);
+            if (head.empty()) { head = v; continue; }
+            std::map<std::string, std::string> r;
+            for (size_t i = 0; i < head.size() && i < v.size(); ++i) r[head[i]] = v[i];
+            table[name].push_back(std::move(r));
+        }
+    }
+    struct Cut { int kind, count; };
+    std::map<std::string, Cut> made;                            // [support unit]: companies of about 150 men
+    for (auto& r : table["support_units"]) {
+        const int men = std::atoi(r["men"].c_str()), horses = std::atoi(r["horses"].c_str()), lorries = std::atoi(r["vehicles"].c_str()), cycles = std::atoi(r["motorcycles"].c_str()), n = std::max(1, (men + 75) / 150);
+        Kind k;
+        k.name = r["name"], k.branch = "Rifle", k.men = men / n, k.nation = nation(r["nation"]), k.service = r["kind"], k.horses = horses / n;
+        k.weapons = "rifles:" + std::to_string(k.men * 2 / 3);
+        auto add = [&](const char* what, int count) { if (count > 0) k.vehicles += (k.vehicles.empty() ? "" : ",") + std::string(what) + ":" + std::to_string(count); };
+        // Of a unit's horses some are ridden; the rest draw wagons, two and four to one. Invented, as the numbers in the file say they are.
+        add("horse wagon", horses * 3 / 10 / n), add(k.service == "medical" ? "ambulance" : k.service == "staff" ? "staff car" : "lorry", lorries / n), add("motorcycle", cycles / n);
+        if (k.men >= 90) add("field kitchen", 1);
+        made[r["id"]] = {int(out.kinds.size()), n}, out.kinds.push_back(std::move(k));
+    }
+    std::map<std::string, std::vector<const std::map<std::string, std::string>*>> parts;
+    for (auto& r : table["structure"]) parts[r["owner"]].push_back(&r);
+    std::function<void(const std::string&, const std::string&, int, int)> take = [&](const std::string& type, const std::string& owner, int count, int depth) {
+        for (auto* r : parts[owner]) {
+            const int n = count * std::atoi(r->at("count").c_str());
+            if (r->at("part_kind") == "formation" && depth < 9) take(type, r->at("part"), n, depth + 1);
+            else if (auto m = made.find(r->at("part")); r->at("part_kind") == "support" && m != made.end() && r->at("part").find("repl") == std::string::npos) {
+                const int all = n * m->second.count;
+                auto same = std::find_if(out.services.begin(), out.services.end(), [&](const Support& s) { return s.type == type && s.kind == m->second.kind; });
+                if (same != out.services.end()) same->count += all;
+                else out.services.push_back({type, m->second.kind, all});
+            }
+        }
+    };
+    for (auto& t : c.types) if (parts.count(t.id)) take(t.id, t.id, 1, 0);
     return true;
 }
 

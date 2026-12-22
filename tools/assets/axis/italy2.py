@@ -16,7 +16,7 @@ paint.SCHEMES['italian'] = dict(c=((.330, .358, .312), (0, 0, 0), (0, 0, 0)), sh
 
 def cleated(v, name, at, r, w, out=1):
     """A tall steel wheel on solid rubber, its cleats folded in between the spokes."""
-    p = v.part(name, at, radius=r); L = v.level; n = v.seg(26) if L < 3 else 6
+    p = v.part(name, at, radius=r); L = v.level; n = v.seg(26) if L < 3 else 5
     with p.at(T(*at)):
         if L >= 2: p.lathe([(-w / 2, 0), (-w / 2, r), (w / 2, r), (w / 2, 0)], n, axis='y', mat=['paint', 'rubber', 'paint'], lod=3); return
         p.lathe([(-w / 2, r - .08), (-w / 2, r), (w / 2, r), (w / 2, r - .08), (-w / 2, r - .08)], n, axis='y', mat=['rubber', 'rubber', 'paint', 'dark'], lod=1); p.lathe([(-w * .2, r - .07), (-w * .2, r - .17), (w * .30, r - .17), (w * .30, r - .07)], n, axis='y', mat='steel', lod=1); p.lathe([(-w * .35, 0), (-w * .35, .15), (w * .6, .12), (w * .75, .08), (w * .75, 0)], v.seg(12), axis='y', mat='paint', lod=1)
@@ -32,7 +32,7 @@ def pavesi(v, sheet=False):
     for i, (x, s) in enumerate(((f, 1), (b, 1), (f, -1), (b, -1))): n = f"wheel_{'l' if s > 0 else 'r'}{i % 2 + 1}"; cleated(v, n, (x, y, r), r, .22) if i == 0 else v.copy(n, 'wheel_l1', (x, s * y, r), s < 0)
     # the front half: engine, tank across the dash, two seats before a high back plate
     h.box(.20, 2.0, -.44, .44, .62, .92, 'paint', 2); h.tube([(f, -.78, r), (f, .78, r)], .09, v.seg(8), 'dark', 2, caps=False)
-    bonnet(h, [(1.10, 1.10, .56, .90, 1.38, 1.56), (1.94, 1.94, .52, .90, 1.36, 1.52)], louvres=14); h.box(1.92, 2.03, -.50, .50, .82, 1.60, 'paint', 3, top=(1.92, 2.01, -.46, .46)); grille(h, 2.032, 2.025, .40, .40, .88, 1.50, 13, bar='steel')
+    bonnet(h, [(1.10, 1.10, .56, .90, 1.38, 1.56), (1.94, 1.94, .52, .90, 1.36, 1.52)], louvres=14); h.box(1.92, 2.03, -.50, .50, .82, 1.60, 'paint', 2, top=(1.92, 2.01, -.46, .46)); grille(h, 2.032, 2.025, .40, .40, .88, 1.50, 13, bar='steel')
     h.lathe([(-.50, 0), (-.50, .13), (.50, .13), (.50, 0)], v.seg(12), (1.36, 0, 1.66), 'y', 'paint', 2); h.box(.95, 1.12, -.58, .58, 1.05, 1.58, 'paint', 2, top=(1.05, 1.12, -.54, .54))
     h.box(.14, .30, -.66, .66, .72, 1.73, 'paint', 3, top=(.12, .26, -.62, .62))
     for s in h.mirror():
@@ -106,7 +106,7 @@ def guzzi(v):
     v.place('seat_driver', (-.20, 0, .80)); v.place('seat_1', (-.80, 0, .80)); v.place('exhaust', (-1.0, -.16, .45), (-1, 0, 0))
 
 
-KINDS = {'Pavesi': (pavesi, 'italian', (3, 1, 8)), 'TL37': (tl37, 'italian', (3, 2, 8)), 'Guzzi': (guzzi, 'italian', (3, 3, 8), 'small')}
+KINDS = {'Pavesi': (pavesi, 'italian', (3, 1, 8)), 'TL37': (tl37, 'italian', (3, 2, 8)), 'Guzzi': (guzzi, 'italian', (3, 3, 8))}
 if __name__ == '__main__':
     args = sys.argv[sys.argv.index('--') + 1:]
     for n in [a for a in args if a in KINDS]:

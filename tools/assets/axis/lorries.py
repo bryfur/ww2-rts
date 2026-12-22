@@ -16,7 +16,7 @@ def wheels(v, axles, r, w, sides=18, **k):
 
 
 def underside(h, k):
-    ax = [a[0] for a in k['axles']]; r = k['r']; chassis(h, k['bed'][0] + .1, ax[0] + .75, k.get('frame', .74))
+    ax = [a[0] for a in k['axles']]; r = k['r']; chassis(h, k['bed'][0] + .1, k.get('nose', ax[0] + .97), k.get('frame', .74), .36)
     for i, x in enumerate(ax): axle(h, x, r, k['axles'][i][1] - .05, ball=i > 0)
     h.tube([(ax[0] - .6, 0, .62), (ax[-1] + .1, 0, r)], .035, 5, 'dark', 0, caps=False)
 
@@ -32,7 +32,7 @@ def blitz(v, load='tilt', slats=False):
     bonnet(h, [(1.18, 1.14, .60, .72, 1.42, 1.68), (2.0, 1.98, .43, .72, 1.42, 1.66), (2.76, 2.64, .30, .62, 1.38, 1.60)], louvres=20)
     grille(h, 2.768, 2.655, .25, .235, .72, 1.42, 13)
     with h.at(frame((2.70, 0, 1.52), (1, 0, .12))): h.box(-.20, .20, -.022, .022, 0, .012, 'chrome', -1)
-    cab(h, [(.12, 1.20, .86, .56), (.12, 1.20, .86, 1.64), (.16, .98, .75, 2.10), (.20, .90, .66, 2.21), (.34, .74, .46, 2.27)], corner=.20)
+    cab(h, [(.12, 1.20, .86, .56), (.12, 1.20, .86, 1.64), (.15, 1.02, .76, 2.10), (.18, .97, .69, 2.20), (.27, .84, .54, 2.28)], corner=.20)
     for s in h.mirror():
         path = [(2.60, .62)] + over(ax, .60, 25, 135, 6, .56) + [(1.36, .74), (1.16, .56)]
         mudguard(h, path, .42, 1.02, .07, keep=(0, 2, 4, 6, 8) if L == 1 else (0, 2, 5, 8))
@@ -151,15 +151,15 @@ def old(v, load='sheet'):
     v.place('hitch', (-3.0, 0, .74), (-1, 0, 0)); v.place('exhaust', (-1.0, -.6, .5), (-1, -.3, 0)); v.place('seat_driver', (.85, .38, 1.34)); v.place('seat_1', (.85, -.38, 1.34))
 
 
-KINDS = {
+KINDS = {        # the game picks among GermanTruck, .1, .2 ... by chance
     'GermanTruck': (lambda v: blitz(v, 'tilt'), 'german1939', (2.2, 3.3, .1)),
-    'GermanTruckOpen': (lambda v: blitz(v, 'men'), 'german1939', (7.7, 1.3, .4)),
-    'GermanTruckLoaded': (lambda v: blitz(v, 'crates'), 'field', (4.1, 8.3, .2)),
-    'MercedesL3000': (lambda v: mercedes(v, 'tilt'), 'field', (3.1, 6.3, .6)),
-    'MercedesDrums': (lambda v: mercedes(v, 'drums'), 'german1939', (11.1, 2.3, .6)),
-    'FordG917': (lambda v: ford(v, 'tilt_open'), 'civil_brown', (6.6, 4.4, .9)),
-    'OldTruck': (lambda v: old(v, 'sheet'), 'civil_green', (1.9, 5.4, .3)),
-    'OldTruckTilt': (lambda v: old(v, 'tilt'), 'civil_blue', (8.9, 5.0, .7)),
+    'GermanTruck.1': (lambda v: blitz(v, 'crates'), 'field', (4.1, 8.3, .2)),
+    'GermanTruck.2': (lambda v: mercedes(v, 'tilt'), 'field', (3.1, 6.3, .6)),
+    'GermanTruck.3': (lambda v: ford(v, 'tilt_open'), 'civil_brown', (6.6, 4.4, .9)),
+    'GermanTruck.4': (lambda v: old(v, 'sheet'), 'civil_green', (1.9, 5.4, .3)),
+    'GermanTruck.5': (lambda v: blitz(v, 'men'), 'german1939', (7.7, 1.3, .4)),
+    'GermanTruck.6': (lambda v: mercedes(v, 'drums'), 'german1939', (11.1, 2.3, .6)),
+    'GermanTruck.7': (lambda v: old(v, 'tilt'), 'civil_blue', (8.9, 5.0, .7)),
 }
 if __name__ == '__main__':
     for n in [a for a in sys.argv if a in KINDS] or ['GermanTruck']: make(n, *KINDS[n][:2], seed=KINDS[n][2])

@@ -35,7 +35,7 @@ def arch(hw, zb, zs, zt, r=.5, n=4):
     return [(hw, zb), (hw, zs)] + [(hw * (1 - r) + hw * r * math.cos(math.pi / 2 * k / n), zs + (zt - zs) * math.sin(math.pi / 2 * k / n)) for k in range(1, n)] + [(0, zt)]
 
 
-def shell(p, stations, mat='paint', lod=2, caps='both', smooth=True):
+def shell(p, stations, mat='paint', lod=3, caps='both', smooth=True):
     """A skin over arches: stations = [(x of the foot, x of the top, half width, z foot, z shoulder, z top)], from the back forward."""
     n = {0: 5, 1: 3}.get(p.v.level, 2); rings = []
     for x0, x1, hw, zb, zs, zt in stations:
@@ -71,9 +71,10 @@ def grille(p, x0, x1, hw0, hw1, z0, z1, bars=13, mat='gap', bar='chrome', frame_
         p.box(-hw1, hw1, l / 2 - .02, l / 2 + .02, 0, .012, frame_, -1, 'z-')
 
 
-def cab(p, rings, windows=True, corner=.16, front=(.42, .30), doors=True, back=True, split=True, mat='paint', glass=True, sill=1, lod=2):
+def cab(p, rings, windows=True, corner=.16, front=(.42, .30), doors=True, back=True, split=True, mat='paint', glass=True, sill=1, lod=3):
     """A closed cab. rings: [(x back, x front, half width, z)] from the bottom to the crown; windows sit between ring `sill` and the next."""
-    n = {0: 3, 1: 2}.get(p.v.level, 1); out = []
+    n = {0: 4, 1: 2}.get(p.v.level, 1); out = []
+    if p.v.level == 3: rings = [rings[0], rings[sill], rings[-2]]
     for x0, x1, hw, z in rings:
         c = min(corner, hw * .5, (x1 - x0) * .4); q = []
         for cx, cy, a0 in ((x1 - c, hw - c, 0), (x0 + c, hw - c, 90), (x0 + c, -hw + c, 180), (x1 - c, -hw + c, 270)):
@@ -125,12 +126,13 @@ def axle(p, x, r, half, mat='dark', ball=True):
     for s in (1, -1): p.box(x - .48, x + .48, s * half * .56 - .03, s * half * .56 + .03, r + .10, r + .17, mat, 0)
 
 
-def body(p, x0, x1, hw, z, h, boards=3, posts=4, mat='boards', post='paint', tail=True, floor='boards', beams=4, lod=2, t=.035, front=True, stakes=0.0):
+def body(p, x0, x1, hw, z, h, boards=3, posts=4, mat='boards', post='paint', tail=True, floor='boards', beams=4, lod=3, t=.035, front=True, stakes=0.0):
     """An open lorry body: floor, sideboards of `boards` planks between posts. x0 rear, x1 front; z floor, h height of the sides."""
     L = p.v.level
-    p.box(x0, x1, -hw, hw, z - .05, z, floor, lod)
+    if L < 3: p.box(x0, x1, -hw, hw, z - .05, z, floor, lod)
     walls = [((x0, x1), (hw - t, hw)), ((x0, x1), (-hw, -hw + t))] + ([((x1 - t, x1), (-hw + t, hw - t))] if front else []) + ([((x0, x0 + t), (-hw + t, hw - t))] if tail else [])
-    for (a, b), (c, d) in walls: p.box(a, b, c, d, z - .02, z + h, mat, lod, 'z-')
+    if L == 3: p.box(x0, x1, -hw, hw, z - .05, z + h, mat, 3)
+    for (a, b), (c, d) in walls if L < 3 else (): p.box(a, b, c, d, z - .02, z + h, mat, lod, 'z-')
     if L == 0:
         for i in range(beams): x = x0 + (x1 - x0) * (i + .5) / beams; p.box(x - .04, x + .04, -hw * .92, hw * .92, z - .16, z - .05, 'dark', 0, 'z+')
         for i in range(1, boards):
@@ -146,7 +148,7 @@ def body(p, x0, x1, hw, z, h, boards=3, posts=4, mat='boards', post='paint', tai
             for i in range(posts - 1): x = x0 + (x1 - x0) * (i + .5) / (posts - 1); p.box(x - .05, x + .05, min(s * hw, s * (hw + .015)), max(s * hw, s * (hw + .015)), z + h - .07, z + h - .03, 'steel', -1)
 
 
-def tilt(p, x0, x1, hw, z0, z1, zt, bows=4, mat='tilt', sag=.035, r=.55, lod=2, open_back=False, windows=False):
+def tilt(p, x0, x1, hw, z0, z1, zt, bows=4, mat='tilt', sag=.035, r=.55, lod=3, open_back=False, windows=False):
     """A canvas over bows, from z0 at the sides to zt in the middle; between the bows it hangs in a little."""
     L = p.v.level; k = {0: 5, 1: 3}.get(L, 2); xs = []
     for i in range(bows):

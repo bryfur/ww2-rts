@@ -77,6 +77,8 @@ def material(name):
     if name not in ('gap', 'glass', 'lamp', 'dark'):
         streak = n.noise(n.vec('MULTIPLY', pos, (9, 9, .9)), 1.0, 3)             # uneven fading, and streaks down the sides
         col = n.scale(col, n.add(.76, n.add(n.mul(big, .18), n.add(n.mul(mid, .14), n.mul(streak, .16)))))
+        if name in ('tilt', 'canvas'):                                          # folds, stains where the water runs
+            f = n.noise(n.vec('MULTIPLY', pos, (3.0, 1.2, .8)), 1.6, 4, .55, 1.2); col = n.scale(col, n.add(.62, n.mul(f, .74)))
         if name in ('wood', 'boards', 'crate'):                                  # grain along the boards
             col = n.scale(col, n.add(.82, n.mul(n.noise(n.vec('MULTIPLY', pos, (2.5, 34, 34)), 1.0, 4), .36)))
         near = n.node('ShaderNodeAmbientOcclusion', 1, {'samples': 12}, {'Distance': .10})

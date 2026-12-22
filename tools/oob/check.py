@@ -77,6 +77,7 @@ COLUMNS = {
     "equipment": "id name nation kind design battle_name calibre_mm note source",
     "support_units": "id name nation kind men horses vehicles motorcycles equipment native_name source confidence",
     "formations": "id nation level name native_name note source confidence",
+    "commanders": "id name also nation rank_1939 rank_1940 rank_highest born died posts_1939 posts_1940 posts_other war_crimes note wikidata source confidence",
     "structure": "owner part_kind part count role note source confidence",
     "sources": "key title where used_for",
     "corps_troops": "id parent nation type name lat lon available source confidence note",
@@ -342,6 +343,7 @@ def check(m):
                 errors.append(f"layout of {t}: {have:.0f} {k}, its type has {want:.0f}")
 
     check_structure(types, keys)
+    check_commanders(keys)
 
     last, known = None, set()
     for r in table("timeline", True):
@@ -794,6 +796,48 @@ def check_structure(types, keys):
     worst.sort(reverse=True)
     print(f"structure: {len(worst)} division types out of {len(s.formations)} formations, {len(s.companies)} company types and {len(s.support)} support units; "
           f"men within {worst[len(worst) // 2][0]:.0%} of the published strength for half of them, furthest off: " + ", ".join(f"{t} {o:+.0%}" for _, t, o in worst[:4]))
+
+
+def check_commanders(keys):
+    """Every commander named in the unit files has one row, with the posts the unit files give him and dates that can be true."""
+    men, posts, named = table("commanders"), {}, set()
+    where = {}
+    for name in ["units"] + ["units_" + d for d in DAYS] + ["units_later"]:
+        for r in table(name):
+            where.setdefault(r["id"], set()).add(r["commander"])
+            if r["commander"] and r["level"] in ("army_group", "front", "army", "corps", "division", "brigade"):
+                named.add((r["nation"], r["commander"]))
+    seen, ids = {}, set()
+    for r in men:
+        w = f"commander {r['id']}"
+        if r["id"] in ids:
+            errors.append(f"{w}: twice")
+        ids.add(r["id"])
+        names = [r["name"]] + [n for n in r["also"].split("; ") if n]
+        for n in names:
+            if (r["nation"], n) in seen:
+                errors.append(f"{w}: {n} is also {seen[r['nation'], n]}")
+            seen[r["nation"], n] = r["id"]
+        units = r["posts_1939"].split() + r["posts_1940"].split() + [p.split(":")[1] for p in r["posts_other"].split()]
+        for u in units:
+            if not where.get(u, set()) & set(names):
+                errors.append(f"{w}: no file has him at {u}")
+        if not units:
+            errors.append(f"{w}: no post")
+        for k in ("born", "died"):
+            if r[k] and not re.fullmatch(r"1[89]\d\d(-\d\d(-\d\d)?)?", r[k]):
+                errors.append(f"{w}: {k} {r[k]!r}")
+        if r["born"] and not "1855" <= r["born"][:4] <= "1915" or r["died"] and r["died"] < "1939":
+            errors.append(f"{w}: born {r['born']}, died {r['died']}")
+        if r["war_crimes"] not in ("", "convicted", "charged", "implicated") or r["war_crimes"] and not r["note"]:
+            errors.append(f"{w}: war_crimes {r['war_crimes']!r} without a note, or an unknown word")
+        if r["confidence"] not in CONFIDENCE:
+            errors.append(f"{w}: confidence {r['confidence']!r}")
+        sources_known(r, keys, w)
+    for n in sorted(named - set(seen)):
+        errors.append(f"commanders.tsv: nobody called {n[1]} ({n[0]})")
+    print(f"{len(men)} commanders, {sum(bool(r['born']) for r in men)} with dates of life, {sum(bool(r['rank_1939'] or r['rank_1940']) for r in men)} with a rank, "
+          f"{sum(bool(r['note']) for r in men)} with a note, {sum(bool(r['war_crimes']) for r in men)} of them on war crimes")
 
 
 def main():

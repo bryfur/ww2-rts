@@ -36,7 +36,7 @@ struct Table {
     std::vector<int> fires[3];                          // kneeling, prone, with the machine gun: as `clips`
     std::vector<std::vector<int>> acts;                 // by number and skeleton * 4: up to four movements
     std::vector<Known> looks;                           // what the orders of battle name and enum Model does not
-    int digits[4][10], plate = -1;                      // Digit_<style>_<figure>, Plate_1: numbers on tanks
+    int digits[4][10], plate = -1, mounted[2] = {-1, -1};                      // Digit_<style>_<figure>, Plate_1: numbers on tanks
     std::vector<int> loads;                             // Load_*: what may lie on the bed of a lorry, at its place `load`
     Known tanker[3];                                    // who looks out of a tank, by nation
     Known mount[3];                                     // a rider's horse, by nation
@@ -120,7 +120,7 @@ void Figures::usePack(app::View& v) {
     }
     // What the hands hold besides the weapon; these pieces hang on the same skeleton, so they take the same pose.
     static const struct { const char *clip, *prop; } kHeld[] = {{"Dig", "Prop_Spade"}, {"Load", "Prop_Shell"}, {"Serve.1", "Prop_Shell"}, {"Observe", "Prop_Glasses"}, {"Throw", "Prop_Grenade"}, {"Eat.2", "Prop_Bottle"},
-        {"Eat", "Prop_Tin"}, {"PullGun", "Prop_Rope"}, {"CarryHeavy", "Prop_Tube"}, {"StretcherCarry.0", "Prop_Stretcher"}};
+        {"Eat", "Prop_Tin"}, {"PullGun", "Prop_Rope"}, {"CarryHeavy", "Prop_Tube"}, {"StretcherCarry.0", "Prop_Stretcher"}, {"HmgSetMount", "Prop_Tripod"}, {"HmgSetGun", "Prop_Gun"}};
     table.prop.assign(p.clips.size(), -1);
     for (size_t c = 0; c < p.clips.size(); ++c) for (auto& h : kHeld) {
         const std::string n = p.text(p.clips[c].name), of = h.clip;
@@ -129,6 +129,7 @@ void Figures::usePack(app::View& v) {
     for (size_t m = 0; m < p.models.size(); ++m) if (!std::strncmp(p.text(p.models[m].name), "Load_", 5)) table.loads.push_back(int(m));
     for (int s = 0; s < 4; ++s) for (int d = 0; d < 10; ++d) table.digits[s][d] = p.find("Digit_" + std::to_string(s) + "_" + std::to_string(d));
     table.plate = p.find("Plate_1");
+    table.mounted[0] = p.find("Prop_Tripod"), table.mounted[1] = p.find("Prop_Gun");
     packedMuzzle = muzzle;
     static std::map<uint32_t, std::vector<Post>> posts;
     posts.clear();
@@ -188,7 +189,7 @@ bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
             o->phase = phase;
             if (const double t = clock_ - o->since; o->was >= 0 && t >= 0 && t < kFade) i.pose2 = pack_->step(o->was, o->wasPhase), fade = float(1 - t / kFade);
         }
-        if (clip >= 0 && dist < 400 * f.scale) hands = table.prop[size_t(clip)];
+        if (clip >= 0 && dist < 400 * f.scale) hands = p.holds && table.mounted[p.holds - 1] >= 0 ? table.mounted[p.holds - 1] : table.prop[size_t(clip)];
     }
     const float heading = f.yaw, aim = p.aims ? std::remainder(p.aim - heading, 6.2831853f) : 0;
     i.aim = int16_t(aim / 3.14159265f * 32767), i.recoil = uint8_t((body ? fade : std::clamp(p.recoil, 0.0f, 1.0f)) * 255), i.stow = own.folded || towed(m) ? 255 : 0;

@@ -669,6 +669,10 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
             o.led = true, o.a0 = w.a, o.a1 = b.moving && !t.anew ? std::max(q.arc, w.a) : q.arc, o.l0 = w.l, o.l1 = q.left, o.hx = q.hx, o.hy = q.hy;
             far = hyp(o.a1 - o.a0, o.l1 - o.l0);
         }
+        if (hosted && b.form == Line && a.form == Line && !o.led && c.items[size_t(it.host)].role == Item::Weapon) if (const Body& piece = t.bodies[size_t(it.host)]; b.moving && piece.reach <= 0) {       // their weapon stays, so they do
+            o.x1 = piece.x0, o.y1 = piece.y0;
+            far = hyp(o.x1 + o.ox1 - w.x - w.ox, o.y1 + o.oy1 - w.y - w.oy);
+        }
         // A vehicle across country drives: bends it can take, round what stands in the way. Where it stands it does not turn like a top.
         if (drives && !o.led && !hosted) {
             const bool spins = tracked(it.model);
@@ -687,10 +691,14 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
             }
         }
         // Everybody goes at his own pace, faster if his company is ahead of him; and gets there when he gets there.
-        const float own = foot ? (b.alert || b.fleeing ? 3.2f : 1.5f) : animal ? 3.0f : b.alert ? 6.0f : 4.0f, pace = std::max(own, b.moving ? std::max(company * 1.4f + 0.4f, foot && b.form == Column ? 2.2f : 0.0f) : 0.0f);
+        // A gun is pushed by its crew, a machine gun or a mortar goes on their shoulders.
+        const bool heavy = towed_ && b.form == Line && c.travel != Travel::Rail;
+        const float own = heavy ? (!it.inside ? 1.2f : b.alert || b.fleeing ? 2.2f : 1.5f) : foot ? (b.alert || b.fleeing ? 3.2f : 1.5f) : animal ? 3.0f : b.alert ? 6.0f : 4.0f, pace = std::max(own, b.moving ? std::max(company * 1.4f + 0.4f, foot && b.form == Column ? 2.2f : 0.0f) : 0.0f);
         const bool bounds = b.assault && b.moving && foot && b.suppression > 60 && !o.led && b.form == Line, going = w.going || t.late > 0;
         o.reach = far > 0.6f ? std::min(1.0f, pace * secs / far) : 0;
         if (!b.moving && !t.anew && !going && b.form == a.form && !q.hide && !o.led && far < (foot ? 1.4f : 2.5f) && !hosted) o.reach = 0;      // not worth getting up for
+        // While the company goes forward the heavy weapons stand and fire, and follow in bounds, not all of them at once. How far they let it get ahead is ours.
+        if (heavy && a.form == Line && b.moving && !b.fleeing && !t.anew && !w.going && t.late <= 0 && far < (it.model == Mortar || !it.inside ? 90.0f : 50.0f) + 60.0f * float(it.index % 2) + 25 * chance(h)) o.reach = 0;
         o.lot = chance(h);
         const Body* host = hosted ? &t.bodies[size_t(it.host)] : nullptr;
         if (host && host->reach > 0) o.reach = host->reach, o.t0 = host->t0, o.dt = host->dt, o.up = host->up, o.down = host->down, o.timing = Body::Whole;
@@ -758,7 +766,7 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
         at(t, i, 1, 0, w.x, w.y, h, go), at(t, i, 1, 1, x, y, w.h, go);
         w.ox = x - w.x, w.oy = y - w.y, w.led = o.led;
         if (o.led) w.a = o.a0 + (o.a1 - o.a0) * o.reach, w.l = o.l0 + (o.l1 - o.l0) * o.reach, w.hx = o.hx, w.hy = o.hy;
-        w.going = o.reach > 0 && o.far > 0.6f && (o.reach < 1 || b.moving), w.hide = w.going && o.reach < 1 ? o.hideMove : o.reach > 0 || o.far <= 0.6f ? o.hide1 : o.hide0;
+        w.going = o.reach > 0 && o.far > 0.6f && (o.reach < 1 || (b.moving && c.items[i].role != Item::Weapon)), w.hide = w.going && o.reach < 1 ? o.hideMove : o.reach > 0 || o.far <= 0.6f ? o.hide1 : o.hide0;
         w.clip = o.clip1;
     }
     // Where one sees the company: whoever has just left the road is still on his way to his place.
@@ -1174,9 +1182,16 @@ void Field::place(const sim::Battle& now, int i) {
         if (r.item >= 0 && f <= t.retimed) continue;            // fired already
         const auto& can = who[r.s.vehicle][std::clamp<int>(r.s.group, 0, sim::kGroups - 1)];
         float x, y, h;
-        bool go;
-        for (size_t k = 0; k < can.size() && r.item < 0; ++k) if (int m = can[(r.s.gun + k) % can.size()]; !t.left(size_t(m), f)) r.item = int16_t(m);
+        bool go = false;
+        bool carried = false;                                   // nobody fires a mortar while he has it on his shoulder: another one does
+        for (size_t k = 0; k < can.size() && (r.item < 0 || carried); ++k) if (int m = can[(r.s.gun + k) % can.size()]; !t.left(size_t(m), f)) {
+            const Item& it = cast.items[size_t(m)];
+            if (it.role == Item::Weapon) at(t, size_t(m), f, 0, x, y, h, go);
+            const bool moves = it.role == Item::Weapon && cast.travel != Travel::Rail && go;
+            if (r.item < 0 || !moves) r.item = int16_t(m), carried = moves;
+        }
         if (r.item < 0) continue;                               // his weapon has just fallen silent for good
+        if (carried && !r.s.kill) r.s.chance = 2;               // all of them are on the way: it is neither seen nor heard
         const Item& it = cast.items[size_t(r.item)];
         at(t, size_t(r.item), f, 0, r.s.x, r.s.y, h, go), at(t, size_t(r.item), f, 1, x, y, h, go);
         r.ox = x - r.s.x, r.oy = y - r.s.y;

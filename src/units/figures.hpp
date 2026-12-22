@@ -83,6 +83,7 @@ private:
         uint16_t look = 0;                      // looks.hpp: a model of the pack that enum Model has no name for
         int number = 0;                         // painted on a tank: company, platoon, vehicle; 0: none
         uint32_t rides = 0;                     // how a vehicle's body and front wheels stand: Models::rides()
+        uint8_t holds = 0;                      // what he carries, if the movement does not say: 1 a machine gun's mount, 2 the gun itself
         bool timed = false;                     // phase is meant as it is, also for what goes round and round
         Memory* memory = nullptr;               // of this man; without it movements change at a stroke
         uint32_t who = 0;                       // a number of his own, the same for ever: which face, load or number he has

@@ -96,16 +96,20 @@ public:
                     printf("%s\n", name.c_str()), look(bx + opt(4), by + opt(5), opt(1), opt(2), opt(3));
                     continue;
                 }
-                if (who == "shot" || who == "burst" || who == "tank") {          // the next gun, or machine gun, to fire: be there two seconds of the game before it does
+                if (who == "shot" || who == "burst" || who == "tank" || who == "hmg" || who == "mortar") {          // the next gun, or machine gun, to fire: be there two seconds of the game before it does
                     const sound::Shot* next = nullptr;
-                    for (int tries = 0; tries < 600 && !next; ++tries) {
+                    const double pace = g.pace.test;
+                    g.pace.test = std::max(pace, 6.0);          // while it looks for one
+                    for (int tries = 0; tries < 60 * 100 && !next; ++tries) {
                         if (!g.heard.empty()) for (auto& q : g.heard[0].shots) {
                             const double in = g.heard[0].from + double(q.at) - g.minutes() * 60;
-                            const bool fits = who == "tank" ? q.vehicle : who == "burst" ? !q.vehicle && sound::small(q.arm) && q.rounds > 1 : q.arm >= sound::Arm::Gun20;
-                            if (fits && in > 1.5 && in < 4 && q.chance < 0.3f && (!next || q.at < next->at)) next = &q;
+                            const bool heavy = !q.vehicle && sound::small(q.arm) && q.rounds > 1 && sim::types[g.now()->companies[size_t(q.company)].type].branch == sim::Branch::MachineGun;
+                            const bool fits = who == "tank" ? q.vehicle : who == "hmg" ? heavy : who == "mortar" ? q.arm == sound::Arm::Mortar : who == "burst" ? !q.vehicle && sound::small(q.arm) && q.rounds > 1 : q.arm >= sound::Arm::Gun20;
+                            if (fits && in > 2 && in < 7 && q.chance < 0.3f && (!next || q.at < next->at)) next = &q;
                         }
                         if (!next) run(1 / 60.0);
                     }
+                    g.pace.test = pace;
                     if (!next) { printf("NOBODY %s\n", who.c_str()), good_ = false; continue; }
                     printf("%s fires\n", g.now()->companies[size_t(next->company)].name.c_str());
                     // Only near by it is known who of the company it is: go there, and then to him.
@@ -115,11 +119,13 @@ public:
                     continue;
                 }
                 while (g.now() && i < g.now()->companies.size() && g.now()->companies[i].name != who) ++i;
-                if (g.now() && (who == "attack" || who == "tanks" || who == "march" || who == "dug")) {       // wherever foot soldiers, or tanks, attack under the heaviest fire in open country; or the fastest are on the move out of it
+                if (g.now() && (who == "attack" || who == "tanks" || who == "march" || who == "dug" || who == "ride" || who == "digs")) {       // wherever foot soldiers, or tanks, attack under the heaviest fire in open country; or the fastest are on the move out of it
                     int best = -1;
                     for (size_t k = 0; k < g.now()->companies.size(); ++k) {
                         const auto &c = g.now()->companies[k], &b = g.before()->companies[k];
                         const int far = (std::abs(c.x - b.x) + std::abs(c.y - b.y)) * 60 / std::max(1, g.now()->seconds() - g.before()->seconds());       // decimetres a minute
+                        if (who == "ride") { if (!c.gone() && sim::types[c.type].branch == sim::Branch::Cavalry && far > 500 && far > best && g.now()->ground.coverAt(c.x / 10, c.y / 10) == sim::Open) best = far, i = k; continue; }
+                        if (who == "digs") { if (!c.gone() && !c.moving && !c.fired && c.suppression < 30 && c.dug > 60 && c.dug < 700 && c.men > 100 && c.dug > best) best = c.dug, i = k; continue; }
                         if (who == "dug") { if (!c.gone() && !c.moving && (sim::types[c.type].branch == sim::Branch::Rifle || sim::types[c.type].branch == sim::Branch::Cavalry || sim::types[c.type].branch == sim::Branch::MachineGun) && c.dug > best) best = c.dug, i = k; continue; }
                         if (who == "march") { if (!c.gone() && !c.fired && c.suppression < 20 && c.order != sim::Order::Assault && far > 500 && far > best) best = far, i = k; continue; }
                         const bool tanks = sim::types[c.type].vehicles[0].vehicle >= 0;

@@ -127,7 +127,10 @@ public:
     void begin(std::shared_ptr<const Data> d, int day, uint64_t seed);
     std::vector<Act> morning(const View& v);
     void answer(int row, Reply r, int days = 0);                // of the player to an Ask
+    struct Paper { int row; int32_t due; };
+    std::vector<Paper> asks() const;                            // what lies on his desk: rows of acts.tsv, and the day on which silence is yes
     // The player's own hand in a crisis of his state: the day set is moved, the claim dropped, force used at once. What governments do about it follows.
+    void set(int question, int32_t day);                        // not before three days from now
     void drop(int question);
     void force(int question);
     // Somebody attacked somebody, and it was not this library's doing: the player's state, or a war the map brought about. Who stands by the victim follows.
@@ -146,6 +149,9 @@ public:
     Urge urge(int row) const;
     int chance(int urge) const;                                 // of a week, in millionths
     int expected(int power, int question, int deed, bool pressed, const View& v);        // the firmness an outsider would reckon with in such a case, tenths: for tests
+    // What our diplomats report of it: nobody abroad knows its temper, so it is said how sure they are. This is what a player may see.
+    struct Report { uint8_t stand = 0; enum Sure : uint8_t { Guess, Likely, Certain } sure = Guess; std::string text; };       // stand: as Crisis::stand
+    Report report(int power, int question) const;
     std::string says(int power, int question) const;            // "France waits for Britain; a caretaker cabinet"
     std::string why(int power, int question) const;             // every term
     std::string whyRow(int row) const;                          // of an act: its urge, and for a claim who would come in
@@ -180,6 +186,7 @@ private:
     bool vouched(int p, int question, int by) const;            // has it given its word to whom `by` asks?
     int stake(int power, int question) const;
     int trouble(int power) const;
+    std::string words(int power, int question, const Sum& s) const;
     Sum sum(int power, int question, const Crisis& c, int deed, const uint8_t* stands, bool quiet) const;       // quiet: without its temper, which nobody outside knows
     void judge(int question, const Crisis& c, int deed, bool quiet, uint8_t* first, uint8_t* stands, int* firm) const;
     void expect(int question, const Crisis& c, bool asking, uint8_t* first, uint8_t* stands, int* firm) const;

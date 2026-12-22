@@ -477,6 +477,12 @@ public:
     std::vector<uint8_t> wouldFight(uint8_t by, uint8_t against) const;         // who would go to war with `by` for it, as the diplomats reckon today
     void propose(uint8_t by, uint8_t against, int32_t day, std::string text);   // an attack for the player to decide on: decisions(), decide()
     states::View view() const;                                  // what governments are shown
+    std::vector<states::Act> acts;                              // what governments did in the last week, the newest last
+    std::vector<states::States::Paper> asks() const { return cabinets ? cabinets.states.asks() : std::vector<states::States::Paper>(); }        // what the player's own state wants of him
+    void answer(int row, states::Reply r, int days = 0) { if (cabinets) cabinets.states.answer(row, r, days); }
+    void setDay(int question, int32_t day) { if (cabinets) cabinets.states.set(question, day); }       // his moves in a crisis of his state; what comes of them is seen in the morning
+    void drop(int question) { if (cabinets) cabinets.states.drop(question); }
+    void force(int question) { if (cabinets) cabinets.states.force(question); }
     std::string place(int cell) const;                          // "Radom", "north of Radom"
 
     // Open a sector as a company battle: its units stand still here until the result comes back.

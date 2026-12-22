@@ -56,6 +56,7 @@ template <class A> void Campaign::visit(A& a) {
         if (!A::reading) bytes = cabinets.states.save();
         a.list(bytes, [&](uint8_t& b) { a.number(b); });
         if (A::reading && !cabinets.states.load(bytes, cabinets.data)) a.ok = false;
+        a.list(acts, [&](states::Act& q) { all(q.day, q.by, q.about, q.what, q.question, q.row, q.due), a.text(q.text); });
     }
     bool backed = bool(home);
     a.number(backed);

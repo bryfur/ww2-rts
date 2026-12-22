@@ -33,19 +33,18 @@ award	HU	claim	southslovakia	0	settled:sudetenland		1938-10	50	0	Hungary asks fo
 prague	DE	claim	prague	0	settled:sudetenland	settled:sudetenland,held:southslovakia	1939-03	25	14	March to Prague	Fitted: 15 March 1939
 ruthenia	HU	claim	ruthenia	0	held:prague		1939-03	60	0	Hungary marches into Carpathian Ruthenia	14 March 1939
 memel	DE	claim	memel	0	held:austria	held:prague	1939-03	12	8	Demand the Memel land	22 March 1939
-guarantee	GB	vouch	PL	20	broken:DE,!war:GB	broken:DE,open:danzig	1939-03	50	0	Britain gives its word to Poland	31 March 1939, sixteen days after Prague. Its will has changed with the broken signature (shifts.tsv)
-guarantee2	GB	vouch	PL	20	open:danzig,!broken:DE,!guarantee,!war:GB	fought:sudetenland	1939-03	30	0	Britain gives its word to Poland	The same without a broken signature: seldom
+guarantee	GB	vouch	PL	20	!war:GB	broken:DE,open:danzig	1939-03	6	0	Britain gives its word to Poland	31 March 1939, sixteen days after Prague. Bound to no event: it comes out of alarm (the sum adds 1.2 points for each point of it), which a broken signature raises most, and sooner when Poland is being pressed
 conscription	GB	mark		0	broken:DE	broken:DE,guarantee	1939-04	52	0	Britain calls up its young men, for the first time in peace	26 April 1939; the Territorials had been doubled on 29 March
 conscription2	GB	mark		0	war:GB-DE,!conscription		1939-09	75	0	Britain calls up its young men	3 September 1939
-guaranteefr	FR	vouch	GB	20	guarantee		1939-03	60	0	France and Britain bind themselves to each other	Staff talks from 29 March 1939
-guaranteero	GB	vouch	RO	20	guarantee	held:albania	1939-04	52	0	Britain gives its word to Romania	13 April 1939
-guaranteegr	GB	vouch	GR	20	held:albania	guarantee	1939-04	54	0	Britain gives its word to Greece	13 April 1939
+guaranteefr	FR	vouch	GB	20	guarantee		1939-03	10	0	France and Britain bind themselves to each other	Staff talks from 29 March 1939
+guaranteero	GB	vouch	RO	20	guarantee	held:albania	1939-04	0	0	Britain gives its word to Romania	13 April 1939
+guaranteegr	GB	vouch	GR	20	held:albania	guarantee	1939-04	2	0	Britain gives its word to Greece	13 April 1939
 albania	IT	claim	albania	0	held:austria,!war:IT	held:prague	1939-04	30	0	Italy lands in Albania	7 April 1939
-danzig	DE	claim	danzig	0	tried:sudetenland	held:prague,held:austria	1939-04	18	20	Claim Danzig and a road through the Corridor	Raised in talks from October 1938, as a demand from 21 March 1939. Fitted: war on 1 September 1939
+danzig	DE	claim	danzig	0	tried:sudetenland	held:prague,held:austria	1939-04	16	20	Claim Danzig and a road through the Corridor	Raised in talks from October 1938, as a demand from 21 March 1939. Fitted: war on 1 September 1939
 moscow	SU	choose		0	open:danzig	open:danzig,purge,broken:DE	1939-08	42	0	Moscow makes up its mind	23 August 1939. What it weighs: offers.tsv
 moscow2	SU	choose		0	broken:DE,!pactberlin,!alliance,!moscow	guarantee	1939-07	30	0	Moscow makes up its mind	The same without a crisis over Danzig
 # ---- The war
-polandeast	SU	claim	polandeast	0	pactberlin,war:DE-PL	losing:PL	1939-09	5	0	The Red Army enters eastern Poland	17 September 1939. It wants others to have done the fighting: the chance grows with what Poland has lost. Fitted to that
+polandeast	SU	claim	polandeast	0	pactberlin,war:DE-PL	losing:PL	1939-09	8	0	The Red Army enters eastern Poland	17 September 1939. It wants others to have done the fighting: the chance grows with what Poland has lost. Fitted to that
 bases	SU	claim	estonia,latvia,lithuania	0	pactberlin,held:polandeast	beaten:PL	1939-09	76	0	Moscow asks Estonia, Latvia and Lithuania for bases	24 September to 10 October 1939
 karelia	SU	claim	karelia	0	pactberlin,held:polandeast	held:estonia	1939-10	62	0	Moscow asks Finland to move the border before Leningrad	Talks from 12 October, attack on 30 November 1939
 norway	DE	claim	on:NO,on:DK	0	war:DE-GB,!losing:DE	war:SU-FI,beaten:PL	1940-04	22	21	Occupy Denmark and Norway	The ore of Kiruna goes through Narvik. 9 April 1940
@@ -62,4 +61,4 @@ finlandjoins	FI	join	SU	0	war:DE-SU,held:karelia	held:karelia	1941-06	58	0	Finla
 romaniajoins	RO	join	SU	0	war:DE-SU,held:bessarabia	held:bessarabia	1941-06	62	0	Romania fights to get Bessarabia back	22 June 1941
 hungaryjoins	HU	join	SU	0	war:DE-SU,held:transylvania	held:transylvania	1941-06	54	0	Hungary declares war on the Soviet Union	27 June 1941
 italyjoins	IT	join	SU	0	war:DE-SU,war:IT-GB		1941-06	60	0	Italy declares war on the Soviet Union	22 June 1941
-britainjoins	GB	vouch	SU	15	war:DE-SU,war:DE-GB		1941-07	60	0	Britain and the Soviet Union act together	12 July 1941
+britainjoins	GB	vouch	SU	15	war:DE-SU,war:DE-GB		1941-07	5	0	Britain and the Soviet Union act together	12 July 1941

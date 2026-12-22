@@ -473,6 +473,10 @@ Urge States::urge(int r) const {
         const bool war = std::any_of(a.needs.begin(), a.needs.end(), [](const Fact& f) { return f.kind == Fact::War || f.kind == Fact::AtWar || f.kind == Fact::Beaten || f.kind == Fact::Losing; });
         if (me.foes && !war) u.burden += 250;
     }
+    if (a.what == Row::Vouch) {                                 // it gives its word out of alarm, a step beyond that when he who is to have it is being asked for something
+        for (int o = 0; o < n; ++o) if (o != a.power && o != a.about[0] && !last_.side[o].beaten) u.want = std::max(u.want, int(alarm_[a.power][o]) * 12 / 10);
+        for (size_t q = 0; q < crises_.size(); ++q) if (data->questions[q].target == a.about[0] && crises_[q].stage >= Talks && crises_[q].stage < Settled) u.chance = 80;
+    }
     // A leaning towards history: twelve points at most, near its month, and only while the world looks as it did then.
     int hold = 0;
     for (auto& f : a.like) hold += holds(f, last_) != f.no;
@@ -554,6 +558,12 @@ void States::answer(int r, Reply reply, int days) {
     if (reply == Reply::Later) asked_[size_t(r)] = -1, wait_[size_t(r)] = last_.day + std::max(7, days);
     if (reply == Reply::No) asked_[size_t(r)] = -1, wait_[size_t(r)] = last_.day + 120 + int(roll(data->acts[size_t(r)].power, 10, r * 4096 + (last_.day & 4095)) % 150);
 }
+std::vector<States::Paper> States::asks() const {
+    std::vector<Paper> out;
+    if (player >= 0) for (size_t i = 0; i < asked_.size(); ++i) if (asked_[i] >= 0 && data->acts[i].power == player) out.push_back({int(i), asked_[i]});
+    return out;
+}
+void States::set(int q, int32_t day) { if (Crisis& c = crises_[size_t(q)]; c.stage == Talks) c.due = std::max(day, last_.day + 3); }
 void States::drop(int q) {
     Crisis& c = crises_[size_t(q)];
     if (c.stage < Talks || c.stage >= Settled || c.stage == Fighting) return;
@@ -609,8 +619,19 @@ int States::pace(int p) const {
 }
 
 // ---- In words -------------------------------------------------------------------------------------------------------------------------------
-std::string States::says(int p, int q) const {
-    const Sum s = sum(p, q);
+std::string States::says(int p, int q) const { return words(p, q, sum(p, q)); }
+States::Report States::report(int p, int q) const {
+    const Crisis& c = crises_[size_t(q)];
+    Sum s = sum(p, q, c, c.deed, c.first, true);
+    Report r;
+    r.stand = std::max(c.did[p], rung(s.firm(), c.deed >= 2));  // what it has done can be seen
+    int near = 10000;                                           // how far its temper would have to carry it to another stand
+    for (int step : {kProtest, kCover, kPartial, kGeneral, kFight, kWar}) near = std::min(near, std::abs(s.firm() - step));
+    r.sure = near >= 120 || (last_.side[p].foes & bit(c.claimant)) ? Report::Certain : near >= 60 ? Report::Likely : Report::Guess;
+    r.text = words(p, q, s);
+    return r;
+}
+std::string States::words(int p, int q, const Sum& s) const {
     const Crisis& c = crises_[size_t(q)];
     const Question& k = data->questions[size_t(q)];
     const Power& self = data->powers[size_t(p)];

@@ -5,7 +5,7 @@
 //   states --road NAME                   a scripted player instead of the Chancellery: history, refuse, munich, strike38, noprague. With --runs too
 //   states --leaning 0                   without the leaning towards history's months
 //   states --start 1939-09-01            the other start
-//   states --cases                       the worked cases of section 5.1
+//   states --shake 8                      every aim moved by up to so many points, anew for each world: how much hangs on the fitting
 #include "rough.hpp"
 #include <array>
 #include <atomic>
@@ -83,7 +83,7 @@ std::string date(int day) { const auto d = calendar::dateOf(day); return std::to
 
 int main(int argc, char** argv) {
     std::string folder = "data/states", start = "1936-01-01", why;
-    int runs = 0, threads = 4, until = calendar::dayOf(1942, 1, 1), leaning = 100;
+    int shake = 0, runs = 0, threads = 4, until = calendar::dayOf(1942, 1, 1), leaning = 100;
     uint64_t seed = 1;
     bool all = false, series = false;
     Road road;
@@ -99,6 +99,7 @@ int main(int argc, char** argv) {
         else if (a == "--leaning") leaning = std::atoi(value().c_str());
         else if (a == "--start") start = value();
         else if (a == "--data") folder = value();
+        else if (a == "--shake") shake = std::atoi(value().c_str());
         else if (a == "--all") all = true;
         else if (a == "--series") series = true;
         else return fprintf(stderr, "states [--runs N [--threads T] [--series]] [--seed S] [--until DATE] [--why DATE] [--road history|refuse|munich|strike38|noprague] [--leaning P] [--start ID] [--all] [--data DIR]\n"), 2;
@@ -134,12 +135,21 @@ int main(int argc, char** argv) {
     std::vector<Marks> m(static_cast<size_t>(runs));
     std::atomic<int> next{0};
     std::vector<std::thread> crew;
-    for (int t = 0; t < threads; ++t) crew.emplace_back([&] { for (int i; (i = next++) < runs;) m[size_t(i)] = run(d, from, until, seed + uint64_t(i), road, leaning, strong, grows); });
+    for (int t = 0; t < threads; ++t) crew.emplace_back([&] { for (int i; (i = next++) < runs;) {
+        auto mine = d;
+        if (shake) {
+            auto x = std::make_shared<Data>(*d);
+            uint64_t h = (seed + uint64_t(i)) * 0x9e3779b97f4a7c15ull;
+            for (auto& a : x->acts) h ^= h >> 31, h *= 0xbf58476d1ce4e5b9ull, a.aim += int((h >> 33) % uint64_t(2 * shake + 1)) - shake;
+            mine = x;
+        }
+        m[size_t(i)] = run(mine, from, until, seed + uint64_t(i), road, leaning, strong, grows);
+    } });
     for (auto& t : crew) t.join();
     auto share = [&](auto f) { int n = 0; for (auto& x : m) n += f(x); return 100.0 * n / runs; };
     printf("%d worlds from %s, road: %s, leaning %d %%\n%-46s %6s  %-7s %-7s %-7s %s\n", runs, start.c_str(), road.name.empty() ? "the Chancellery's own" : road.name.c_str(), leaning, "", "in %", "10 %", "middle", "90 %", "history");
     static const std::pair<const char*, const char*> lines[] = {{"chamber", "27 Feb 36"}, {"open:rhineland", "7 Mar 36"}, {"held:rhineland", "Mar 36"}, {"FR mobilises:rhineland", "no"}, {"rising", "17 Jul 36"}, {"axis", "Oct 36"}, {"open:austria", "12 Mar 38"}, {"held:austria", "Mar 38"}, {"war:DE-AT", "no"}, {"open:sudetenland", "summer 38"},
-        {"conference:sudetenland", "Sep 38"}, {"settled:sudetenland", "30 Sep 38"}, {"war:DE-CZ", "no"}, {"called off:sudetenland", "no"}, {"held:teschen", "2 Oct 38"}, {"held:southslovakia", "2 Nov 38"}, {"held:prague", "15 Mar 39"}, {"held:memel", "23 Mar 39"}, {"guarantee", "31 Mar 39"}, {"guarantee2", "no"}, {"held:albania", "7 Apr 39"},
+        {"conference:sudetenland", "Sep 38"}, {"settled:sudetenland", "30 Sep 38"}, {"war:DE-CZ", "no"}, {"called off:sudetenland", "no"}, {"held:teschen", "2 Oct 38"}, {"held:southslovakia", "2 Nov 38"}, {"held:prague", "15 Mar 39"}, {"held:memel", "23 Mar 39"}, {"guarantee", "31 Mar 39"}, {"held:albania", "7 Apr 39"},
         {"open:danzig", "21 Mar 39"}, {"settled:danzig", "no"}, {"called off:danzig", "no"}, {"war:DE-PL", "1 Sep 39"}, {"moscow", "Aug 39"}, {"pactberlin", "23 Aug 39"}, {"alliance", "no"}, {"alone", "no"}, {"war:FR-DE", "3 Sep 39"}, {"war:GB-DE", "3 Sep 39"}, {"open:polandeast", "17 Sep 39"}, {"open:estonia", "24 Sep 39"}, {"open:karelia", "12 Oct 39"},
         {"war:SU-FI", "30 Nov 39"}, {"open:on:NO", "9 Apr 40"}, {"open:on:BE", "10 May 40"}, {"war:IT-FR", "10 Jun 40"}, {"open:baltics", "15 Jun 40"}, {"open:bessarabia", "26 Jun 40"}, {"open:transylvania", "Aug 40"}, {"open:on:GR", "28 Oct 40"}, {"open:on:YU", "6 Apr 41"}, {"open:on:SU", "22 Jun 41"}};
     for (auto& [id, was] : lines) {

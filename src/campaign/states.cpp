@@ -71,7 +71,9 @@ void Campaign::govern() {
     Cabinets& k = cabinets;
     const auto& d = *k.data;
     k.states.player = player ? k.power[player] : -1;
+    std::erase_if(acts, [&](const states::Act& a) { return a.day < hour / 24 - 7; });
     for (const states::Act& a : k.states.morning(view())) {
+        acts.push_back(a);
         const uint8_t by = a.by >= 0 ? k.nation[size_t(a.by)] : uint8_t(0), about = a.about >= 0 ? k.nation[size_t(a.about)] : uint8_t(0);
         if (!by) continue;
         const states::Question* q = a.question >= 0 ? &d.questions[size_t(a.question)] : nullptr;

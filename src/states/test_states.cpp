@@ -110,7 +110,7 @@ int main(int argc, char** argv) {
             const int until = calendar::dayOf(1939, 6, 30);
             while (w.view.day < until) for (auto& a : w.day()) if (a.what == What::Ask) { const std::string& id = d->acts[size_t(a.row)].id; if (id == "prague" || id == "danzig" || id == "memel") w.states.answer(a.row, Reply::No); }
             if (w.states.crisis(q("sudetenland")).stage != States::Settled) continue;
-            ++kept, bound += w.states.since("guarantee") >= 0 || w.states.since("guarantee2") >= 0;
+            ++kept, bound += w.states.since("guarantee") >= 0;
         }
         check(kept > 60 && bound * 100 < kept * 25, "an agreement kept and no new claim: a British guarantee to Poland by June 1939, per cent of " + std::to_string(kept), 100.0 * bound / std::max(1, kept));
     }

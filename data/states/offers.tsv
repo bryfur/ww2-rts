@@ -1,0 +1,14 @@
+# What lies on the table when a power makes up its mind (acts.tsv, choose). Each offer has its points; a row with `if` adds points to the offer named when all its facts hold. It takes one by chance, in proportion to
+# e to the power of points divided by ten: 55 against 42 and 37 makes 70, 19 and 11 in a hundred. Sizes ours (docs/prewar.md, section 5.2).
+act	id	points	if	text	reason
+moscow	pactberlin	45		A pact with Germany; in secret eastern Europe is divided	What Berlin alone could offer: land and time
+moscow	pactberlin	10	open:danzig		Berlin needs it now, and pays
+moscow	pactberlin	-25	war:DE-FR		Too late to be bought out of a war
+moscow	alone	42		It binds itself to nobody	
+moscow	alliance	32		An alliance with Britain and France	Their envoys came by ship and without powers to sign
+moscow	alliance	5	broken:DE		Prague has shown what Berlin's word is worth
+moscow	alliance	8	word:FR-CZ,fought:sudetenland		The West has shown that it fights
+moscow	alliance	-6	settled:sudetenland		It was not asked to Munich
+moscow2	pactberlin	45		A pact with Germany; in secret eastern Europe is divided	
+moscow2	alone	50		It binds itself to nobody	No hurry without a crisis
+moscow2	alliance	37		An alliance with Britain and France	

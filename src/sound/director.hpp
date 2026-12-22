@@ -89,6 +89,7 @@ private:
         int from = 0, until = -1;                               // the shots planned are those between these two, seconds
         bool planned = false, seen = true;                      // planned: `plan` is made; not for one too far away
         double time = 0;                                        // seconds shown up to
+        float waited = 0;                                       // real seconds a new beat has waited for its turn
         std::vector<Shot> plan;                                 // in order of time
         size_t next = 0;
         std::vector<Impact> flying;
@@ -148,6 +149,7 @@ private:
     std::vector<Wanted> wanted_;
     std::vector<uint64_t> on_;                                  // loops asked for in the last frame
     double real_ = 0, minutes_ = -1;                            // real seconds since the start
+    size_t work_ = 0;                                           // done for new beats in this picture, in companies
     float times_ = 1, dt_ = 0, day_ = 1, fear_ = 0;             // speed against real time; what the birds make of the noise
     float rate_ = 0, guns_ = 0, rattle_ = 0;                    // small arms, guns and rattles asked for lately, about twice the number a second
     sim::Weather weather_;

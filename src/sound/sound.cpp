@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <ctime>
 #include <filesystem>
 #include <mutex>
 #include <thread>
@@ -17,6 +18,11 @@ namespace {
 sound::Mixer* playing = nullptr;                                // set while there is a device; main thread only
 float volumes[size_t(sound::Bus::Count)] = {1, 1, 0.5f, 1, 0}, overall = 1;
 uint8_t turn = 0;
+#ifdef __EMSCRIPTEN__
+constexpr sound::Bank::Size kSize = sound::Bank::Small;
+#else
+constexpr sound::Bank::Size kSize = sound::Bank::Usual;
+#endif
 uint64_t last[size_t(sound::Cue::Count)] = {};                                          // when each cue was heard, milliseconds
 }  // namespace
 
@@ -50,7 +56,7 @@ public:
         // For --play and its films, which have no window.
         if (const char* f = std::getenv("WW2_HEAR")) {
             if (std::getenv("WW2_VOICES")) volumes[size_t(sound::Bus::Voices)] = 1;
-            file_ = f, bank_.make(3, volumes[size_t(sound::Bus::Voices)] > 0), mixer_.master(overall);
+            file_ = f, bank_.make(3, volumes[size_t(sound::Bus::Voices)] > 0, kSize), mixer_.master(overall);
             for (size_t b = 0; b < size_t(sound::Bus::Count); ++b) mixer_.volume(sound::Bus(b), volumes[b]);
             survey_ = std::make_unique<sound::Survey>(v.world), playing = &mixer_;
             return;
@@ -83,7 +89,7 @@ public:
             if (l && !file_.empty()) found_ = survey_->around(x, y, r), asked_ = false;
         }
         if (std::unique_lock l(mutex_, std::try_to_lock); l) land_ = found_;
-        const auto begun = std::chrono::steady_clock::now();
+        const double begun = worked();
         sound::Moment m;
         m.speed = g.speed, m.paused = g.paused, m.reel = &g.reel, m.player = g.player, m.minutes = g.minutes(), m.begins = g.begins, m.camera = v.camera, m.dt = v.dt, m.sky = v.terrain.fair ? nullptr : &v.terrain.sky;
         // Who is near and what he fires, as src/units draws it. Whoever it does not draw is not heard.
@@ -115,7 +121,7 @@ public:
         m.land = here_, m.town = here_.town;
         if (bank_.ready()) director_.update(m, mixer_);
         if (file_.empty()) return;
-        const double took = std::chrono::duration<double>(std::chrono::steady_clock::now() - begun).count() * 1000;
+        const double took = worked() - begun;
         spent_ += took, worst_ = std::max(worst_, took), grounds_ = std::max(grounds_, director_.stats.grounds), fought_ = std::max(fought_, int(std::count_if(m.grounds.begin(), m.grounds.end(), [](const sound::Ground& a) { return a.fought; }))), singing_ += director_.stats.singing > 0, loops_ = std::max(loops_, director_.stats.loops), ++pictures_;
         due_ += double(v.dt) * sound::kRate;
         std::vector<float> now(size_t(due_) * 2);
@@ -181,8 +187,15 @@ private:
             more -= n * frame;
         }
     }
+    static double worked() {                                    // milliseconds this thread has had a processor: on a busy machine the clock on the wall says nothing
+#ifdef CLOCK_THREAD_CPUTIME_ID
+        timespec t{};
+        if (!clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t)) return double(t.tv_sec) * 1e3 + double(t.tv_nsec) / 1e6;
+#endif
+        return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count();
+    }
     void help(bool men) {                                               // makes the sounds, then looks at the land when asked
-        bank_.make(3, men);
+        bank_.make(3, men, kSize);
         std::unique_lock l(mutex_);
         while (true) {
             wake_.wait(l, [&] { return asked_ || stop_; });
@@ -198,7 +211,7 @@ private:
         if (FILE* f = file_.empty() ? nullptr : fopen(file_.c_str(), "wb")) {
             const uint32_t bytes = uint32_t(tape_.size() * 2), head[] = {0x46464952, bytes + 36, 0x45564157, 0x20746d66, 16, 0x00020001, sound::kRate, sound::kRate * 4, 0x00100004, 0x61746164, bytes};
             fwrite(head, 1, sizeof head, f), fwrite(tape_.data(), 2, tape_.size(), f), fclose(f);
-            printf("%s: %.1f s; at most %d grounds, %d of them fought over, singing in %d pictures, %d loops, %d voices; %.3f ms a picture, at worst %.2f\n", file_.c_str(), double(tape_.size()) / 2 / sound::kRate, grounds_, fought_, singing_, loops_, mixer_.stats().most, spent_ / std::max(1, pictures_), worst_);
+            printf("%s: %.1f s; at most %d grounds, %d of them fought over, singing in %d pictures, %d loops, %d voices; %.3f ms of processor a picture, at worst %.2f\n", file_.c_str(), double(tape_.size()) / 2 / sound::kRate, grounds_, fought_, singing_, loops_, mixer_.stats().most, spent_ / std::max(1, pictures_), worst_);
         }
         file_.clear(), tape_.clear();
     }

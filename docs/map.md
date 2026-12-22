@@ -230,13 +230,14 @@ On fpga, under `~/ww2-data`:
 - `work44/`: the finished blocks, most of them hard links to `work42b/`. Never write into one: delete the link first, as `some.py` does.
 - `map-src44/`: the programs and tables as they were for this set, so that nobody's edits reach into a run.
 
-The run: 22 GB of disk free are enough for a moment, 17.4 GB of memory, no other heavy job, then
+The run is started by `hist44/night.sh` at 04:30 UTC on 23 December (23:30 at bryan-cc) if the load is at most 10 and 18 GB of disk and 20 GB of memory are free; it gives up at 07:00 UTC.
+`log/night44.log` says `ended with 0` when all is well, `log/net44.log` has the road program's own words. By hand: `tools/dev/run bash tools/map/net44.sh`, 25 to 45 minutes. After it, in this tree:
 
-    tools/dev/run bash tools/map/net44.sh         # 25 to 45 minutes
-    tools/dev/run out/squares --data ~/ww2-data/map44
-    echo map44 > tools/dev/map; MAPS=map44 tools/dev/check
+    tools/dev/run out/squares --data /home/bryan/ww2-data/map44      # europe.squares and europe.sea; again after every change of data/map/cores*.tsv, shores_1939.tsv or streets_1939.tsv
+    echo map44 > tools/dev/map; tools/dev/check
+    rsync -a fpga:ww2-data/map44/ ~/ww2-map44/                       # bryan-cc; everything but the net, rail-gaps, squares and sea is there already
 
-and copy `map44/` to bryan-cc (`~/ww2-map44` there has all but the net already) and bryan-ld.
+and the same to bryan-ld. `~/ww2-map44-look` on bryan-cc is map44 with the roads of map43, for looking only. When map44 is proven, `work42b/` and `map42/` can go; `work44/` is what `europe.map` can be put together from.
 
 ## What the map lacks where France, Britain, the Soviet Union, Italy and Spain are played
 

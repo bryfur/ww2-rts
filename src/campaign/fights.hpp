@@ -12,6 +12,8 @@
 #include "battlefield.hpp"
 #include "deploy.hpp"
 #include "savefile.hpp"
+#include <atomic>
+#include <thread>
 
 namespace battlefield {
 
@@ -43,8 +45,16 @@ public:
     Fights(map::World& world, const Layout& layout) : world_(world), layout_(layout), chart_(world) {}
     std::vector<Fight> list;                        // in order of id
     void hour(campaign::Campaign& c);               // all battles stand at c.hour * 60
+    // The same in two steps, for a program that draws meanwhile: begin() books and decides, at once; the fields are then made
+    // by threads of their own, on copies; when ready(), or by waiting for it, finish() puts them in place. In between nobody
+    // steps, saves or loads; orders may be given to the war.
+    void begin(campaign::Campaign& c);
+    bool ready() const { return done_ == jobs_.size(); }
+    bool busy() const { return begun_; }
+    void finish(campaign::Campaign& c);
+    ~Fights();
     void until(int tick, int threads);              // every battle on to this minute
-    int threads = 4;                                // for hour(): fields are made at the same time
+    int threads = 4;                                // for making fields
     int minute(int threads);                        // one minute of all; the tick they are at then
     Fight* find(int id) { for (auto& f : list) if (f.id == id) return &f; return nullptr; }
     int of(int unit) const { for (auto& f : list) for (auto& m : f.members) if (m.here && m.unit == unit) return f.id; return 0; }
@@ -61,19 +71,28 @@ public:
 private:
     void book(campaign::Campaign& c);
     void part(campaign::Campaign& c);               // who has nothing left to do in a battle goes; empty battles close
-    void meet(campaign::Campaign& c);               // open, join, merge
+    void meet(campaign::Campaign& c);               // open, join, merge: decides
     void serve(campaign::Campaign& c, Fight& f);    // orders, shells and aircraft for the next hour
     void recount(const campaign::Campaign& c, Fight& f);
+    bool roomy(const Fight& f) const;
     bool stage(const campaign::Campaign& c, Fight& f, const std::vector<int>& cells);        // the ground under it, or a larger one
     struct Job {                                    // a field to be made or enlarged this hour
-        Fight* f = nullptr;
-        std::vector<Fight*> others;                 // battles that become part of it
+        Fight f;                                    // as it will be
+        std::vector<std::shared_ptr<const sim::Battle>> others;      // battles that become part of it, and what ties them to the war
+        std::vector<Tie> ties;
+        std::vector<int> shots;
+        bool changed = false;
         std::vector<int> cells;
         std::vector<std::pair<int, deploy::Aim>> aims;       // the divisions that come
         std::vector<std::string> notes;
     };
     void enlist(campaign::Campaign& c, Job& job, const std::vector<int>& units);
     void build(const campaign::Campaign& c, Job& job);
+    std::vector<Job> jobs_;
+    std::atomic<size_t> next_{0}, done_{0};
+    std::vector<std::thread> pool_;
+    std::shared_ptr<const campaign::Campaign> then_;            // the war as it was when the fields were begun
+    bool begun_ = false;
     void dismiss(campaign::Campaign& c, Fight& f, Fight::Member& m, campaign::Outcome& home);
     map::World& world_;
     const Layout& layout_;

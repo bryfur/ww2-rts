@@ -94,19 +94,41 @@ int Fights::minute(int threads) {
     return tick + 1;
 }
 
-void Fights::hour(Campaign& c) {
-    static const bool tell = getenv("WW2_FIGHTS");
-    auto at = [&](const char* w) { if (tell) fprintf(stderr, "%d %s\n", c.hour, w); };
-    at("book"), book(c);
-    at("part"), part(c);
-    at("meet"), meet(c);
-    at("serve");
+void Fights::hour(Campaign& c) { begin(c), finish(c); }
+
+void Fights::begin(Campaign& c) {
+    book(c);
+    part(c);
+    meet(c);
+    done_ = jobs_.size(), next_ = 0, begun_ = true;
+    size_t heavy = 0;
+    for (auto& j : jobs_) heavy += j.changed;
+    if (!heavy) return;
+    then_ = std::make_shared<const Campaign>(c), done_ = 0;
+    for (int t = 0; t < std::clamp(int(heavy), 1, std::max(1, threads)); ++t) pool_.emplace_back([this] { for (size_t k; (k = next_++) < jobs_.size(); ++done_) build(*then_, jobs_[k]); });
+}
+
+void Fights::finish(Campaign& c) {
+    for (auto& t : pool_) t.join();
+    pool_.clear(), then_.reset(), begun_ = false;
+    for (auto& j : jobs_) {
+        notes.insert(notes.end(), j.notes.begin(), j.notes.end());
+        if (!j.f.battle) {                                      // no field, no battle
+            for (auto& m : j.f.members) if (Unit& u = c.units[size_t(m.unit)]; u.state == State::Away) u.state = u.was;
+            continue;
+        }
+        if (j.changed) recount(c, j.f);
+        if (Fight* f = find(j.f.id)) *f = std::move(j.f); else list.push_back(std::move(j.f));
+    }
+    jobs_.clear(), done_ = 0;
+    std::erase_if(list, [](const Fight& f) { return f.members.empty(); });
+    std::sort(list.begin(), list.end(), [](const Fight& a, const Fight& b) { return a.id < b.id; });
     for (auto& f : list) serve(c, f);
-    at("done");
     int companies = 0;
     for (auto& f : list) for (auto& m : f.battle->companies) companies += !m.gone();
     tally.most = std::max(tally.most, int(list.size())), tally.companies = std::max(tally.companies, companies);
 }
+Fights::~Fights() { for (auto& t : pool_) t.join(); }
 
 // ---- Books ----------------------------------------------------------------------------------------------------
 void Fights::recount(const Campaign& c, Fight& f) {
@@ -260,7 +282,7 @@ void Fights::enlist(Campaign& c, Job& job, const std::vector<int>& units) {
     const auto camp = camps(c);
     for (auto& q : c.open(units).forces) {
         Unit& u = c.units[size_t(q.unit)];
-        u.sector = job.f->id;
+        u.sector = job.f.id;
         // The foe: whom it attacks, or who comes at it, or the nearest.
         int foe = q.assault;
         double far = 1e18;
@@ -269,24 +291,28 @@ void Fights::enlist(Campaign& c, Job& job, const std::vector<int>& units) {
         job.aims.push_back({q.unit, {q.assault >= 0, c.ground->mapX(foe), c.ground->mapY(foe), camp[u.nation] ? sim::Side::Poland : sim::Side::Germany}});
         Fight::Member m;
         m.unit = q.unit, m.side = job.aims.back().second.side, m.came = c.hour, m.men = m.menNow = q.men, m.tanks = m.tanksNow = q.tanks;
-        std::erase_if(job.f->members, [&](const Fight::Member& o) { return o.unit == q.unit && !o.here && (m.men = o.men, m.tanks = o.tanks, true); });      // back again: one account
-        job.f->members.push_back(m);
+        std::erase_if(job.f.members, [&](const Fight::Member& o) { return o.unit == q.unit && !o.here && (m.men = o.men, m.tanks = o.tanks, true); });      // back again: one account
+        job.f.members.push_back(m);
     }
 }
 
-// Makes or enlarges the field, brings two battles together and puts the newcomers on it. Reads the war and changes only this battle.
+// Makes or enlarges the field, brings two battles together and puts the newcomers on it. Reads the war and changes only its own copy.
 void Fights::build(const Campaign& c, Job& job) {
-    Fight& f = *job.f;
+    if (!job.changed && job.cells.empty()) return;
+    Fight& f = job.f;
     std::vector<int> cells = job.cells;
-    for (Fight* o : job.others) {
+    if (f.battle) f.battle = std::make_shared<sim::Battle>(*f.battle);
+    for (size_t k = 0; k < job.others.size(); ++k) {
         // The older battle keeps its number, and its ground grows; the other's troops come over as they stand.
-        for (auto& m : o->battle->companies) if (!m.gone()) cells.push_back(std::max(0, c.ground->cellAt(o->scene.x + m.x / 10.0, o->scene.y + m.y / 10.0)));
+        sim::Battle o = *job.others[k];
+        const Tie& t = job.ties[k];
+        for (auto& m : o.companies) if (!m.gone()) cells.push_back(std::max(0, c.ground->cellAt(t.x + m.x / 10.0, t.y + m.y / 10.0)));
         stage(c, f, cells);
-        o->battle->move(f.battle->ground, int32_t(std::lround(o->scene.x - f.scene.x)), int32_t(std::lround(o->scene.y - f.scene.y)));
+        o.move(f.battle->ground, int32_t(std::lround(t.x - f.scene.x)), int32_t(std::lround(t.y - f.scene.y)));
         const int nc = int(f.battle->companies.size()), nh = int(f.battle->headquarters.size());
-        f.battle->absorb(std::move(*o->battle));
-        for (auto s : o->tie.shares) { for (int& i : s.companies) i += nc; if (s.hq >= 0) s.hq += nh; f.tie.shares.push_back(std::move(s)); }
-        f.shot = std::max(f.shot, o->shot);
+        f.battle->absorb(std::move(o));
+        for (auto s : t.shares) { for (int& i : s.companies) i += nc; if (s.hq >= 0) s.hq += nh; f.tie.shares.push_back(std::move(s)); }
+        f.shot = std::max(f.shot, job.shots[k]);
     }
     const bool fresh = !f.battle;
     if (!stage(c, f, cells)) { job.notes.push_back("no ground for a battle " + f.name); if (fresh) return; }
@@ -340,50 +366,39 @@ void Fights::meet(Campaign& c) {
             y = {{}, {}, 0, 1 << 20, 1 << 20, -1, -1};
         }
     }
-    // The war decides, one after another and always in the same order; then the fields are made, each by itself.
-    std::vector<Fight> made;
-    made.reserve(groups.size());
-    std::vector<Job> jobs;
+    // The war decides, one after another and always in the same order; the fields are made afterwards.
     for (auto& g : groups) {
         std::sort(g.units.begin(), g.units.end()), std::sort(g.fights.begin(), g.fights.end());
         if (g.fights.empty() && g.units.size() < 2) continue;
         Job job;
         for (int i : g.units) { job.cells.push_back(c.units[size_t(i)].cell); if (c.units[size_t(i)].assault >= 0) job.cells.push_back(c.units[size_t(i)].assault); }
         if (g.fights.empty()) {
-            Fight q;
+            Fight& q = job.f;
             q.id = ++c.sectors, q.hour = c.hour, q.cell = c.units[size_t(g.units[0])].cell;
             for (int i : g.units) if (c.units[size_t(i)].assault >= 0) { q.cell = c.units[size_t(i)].assault; break; }
-            q.name = c.place(q.cell), q.tie.sector = q.id;
-            made.push_back(std::move(q)), job.f = &made.back(), ++tally.opened;
+            q.name = c.place(q.cell), q.tie.sector = q.id, ++tally.opened;
         } else {
-            job.f = &list[size_t(g.fights[0])];
+            job.f = list[size_t(g.fights[0])];
             for (size_t k = 1; k < g.fights.size(); ++k) {
                 Fight& o = list[size_t(g.fights[k])];
-                for (auto& m : o.members) { if (m.here) c.units[size_t(m.unit)].sector = job.f->id; job.f->members.push_back(m); }
-                o.members.clear(), job.others.push_back(&o), ++tally.merged;
+                for (auto& m : o.members) { if (m.here) c.units[size_t(m.unit)].sector = job.f.id; job.f.members.push_back(m); }
+                job.others.push_back(o.battle), job.ties.push_back(o.tie), job.shots.push_back(o.shot), ++tally.merged;
+                o.members.clear();                              // it goes when the hour is finished
             }
             if (!g.units.empty()) ++tally.joined;
+            else if (g.fights.size() < 2 && roomy(job.f)) continue;             // nobody new, nobody near the edge
         }
         if (!g.units.empty()) enlist(c, job, g.units);
-        jobs.push_back(std::move(job));
+        job.changed = true;
+        jobs_.push_back(std::move(job));
     }
-    std::atomic<size_t> next{0};
-    auto work = [&] { for (size_t k; (k = next++) < jobs.size();) build(c, jobs[k]); };
-    std::vector<std::thread> pool;
-    size_t heavy = 0;
-    for (auto& j : jobs) heavy += !j.aims.empty() || !j.others.empty();
-    for (int t = 1; t < std::min(threads, int(heavy)); ++t) pool.emplace_back(work);
-    work();
-    for (auto& t : pool) t.join();
-    for (auto& j : jobs) {
-        notes.insert(notes.end(), j.notes.begin(), j.notes.end());
-        if (j.f->battle) { if (!j.aims.empty() || !j.others.empty()) recount(c, *j.f); continue; }
-        for (auto& m : j.f->members) if (Unit& u = c.units[size_t(m.unit)]; u.state == State::Away) u.state = u.was;        // no field, no battle
-        j.f->members.clear();
-    }
-    std::erase_if(list, [](const Fight& f) { return f.members.empty(); });
-    for (auto& f : made) if (!f.members.empty()) list.push_back(std::move(f));
-    std::sort(list.begin(), list.end(), [](const Fight& a, const Fight& b) { return a.id < b.id; });
+}
+
+// Nobody has come near the edge of the ground.
+bool Fights::roomy(const Fight& f) const {
+    const double w = f.battle->ground.w * 32.0, h = f.battle->ground.h * 32.0;
+    for (auto& m : f.battle->companies) if (!m.gone() && (m.x < kEdge * 10 || m.y < kEdge * 10 || m.x > (w - kEdge) * 10 || m.y > (h - kEdge) * 10)) return false;
+    return true;
 }
 
 bool Fights::join(Campaign& c, std::shared_ptr<sim::Battle> mokra, const scenario::Scene& at) {

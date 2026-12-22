@@ -44,5 +44,5 @@ rows = ['# How cities were built about 1939: ellipses in which the map builds as
         '# old: narrow streets and gabled houses; inner: closed blocks of four to six storeys; rows: houses in rows; works; villas; square: kept free and paved, half_length its radius. bearing, grid: degrees counter-clockwise from the map\'s x axis; grid empty: as the streets lie. stem: whose houses stand there, Lot_STEM_1 ..., whatever the region has.',
         'kind\tcity\tlon\tlat\thalf_length\thalf_width\tbearing\tgrid\tpeople\tsource\tstem']
 for city, L in C.items():
-    for kind, lon, lat, a, b, az, grid in L: rows.append('\t'.join(str(x) for x in (kind, city, lon, lat, a, b, turn(lon, lat, az), '' if grid is None or kind == 'square' else turn(lon, lat, grid), '', f'{K}: {grid}' if kind == 'square' else K, STEM[city])))
+    for kind, lon, lat, a, b, az, grid in L: rows.append('\t'.join(str(x) for x in (kind, city, lon, lat, a, b, turn(lon, lat, az), '' if grid is None or kind == 'square' else turn(lon, lat, grid), '', f'{K}: {grid}' if kind == 'square' else K, {'Polish': 'Old', 'Prussian': 'Hanse'}.get(STEM[city], 'Hanse' if city in ('Breslau', 'Hamburg', 'Köln', 'Riga', 'Leipzig') else STEM[city]) if kind == 'old' else STEM[city])))
 open(OUT, 'w').write('\n'.join(rows) + '\n'); print(len(rows) - 3, 'rows')

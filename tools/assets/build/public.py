@@ -120,6 +120,6 @@ MODELS = {
  'Firestation_1': (table(page=1, size=(12.0, 8.6, 4.6), pitch=34, over=(.4, .3), wall=('plaster', (1.0, .90, .76), 1), roof=('pan', .92), front='A A A', back='w w w', left='w', right='w', chimneys=(), seed=605), None),
  'Goodsshed_1': (table(page=1, size=(24.0, 10.0, 5.0), pitch=24, over=(1.6, .5), wall=('brick', .92, 0), roof=('felt', 1.0), front='A . A . A', back='A . A . A', left='o o', right='o o', chimneys=(), extra=(('cornice', (), 'brick', .85, .1, .25),), seed=606, plinth=('ashlar', 1.1)), None),
 }
-BIG = ('Station', 'Townhall', 'Manor', 'Inn', 'School', 'Goodsshed', 'Windmill', 'Watermill', 'Watertower')
+BIG = ('Station', 'Townhall', 'Manor', 'Inn', 'School', 'Goodsshed', 'Windmill', 'Watermill', 'Watertower', 'Signalbox')
 def build(only=None): return {n: model(n, [f(l) if v is None else f(l, v) for l in range(4)], kind='big' if n.split('_')[0] in BIG else 'house') for n, (f, v) in MODELS.items() if not only or n in only}
 if __name__ == '__main__': start(); export('public', build().values(), 'house')

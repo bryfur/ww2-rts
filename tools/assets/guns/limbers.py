@@ -30,7 +30,7 @@ def seat_on_top(h, x0, x1, y, z, iron='steel', cushion='leather', back=True):
     for s in (-1, 1):
         h.sweep([(x1 - .04, s * (y + .03), z), (x1 - .06, s * (y + .05), z + .22), (x0 + .02, s * (y + .05), z + .26), (x0 - .04, s * (y + .03), z + .06)], .013, iron, 5)
         h.beam((x0 + .01, s * y * .92, z), (x0 - .03, s * y * .92, z + .34), .025, .02, iron)
-    h.beam((x0 - .03, -y - .04, z + .30), (x0 - .03, y + .04, z + .30), .02, .09, 'oldwood')
+    h.beam((x0 - .03, -y - .04, z + .30), (x0 - .03, y + .04, z + .30), .02, .09, 'oldwoody')
 
 
 def axle(h, r, track, wood):
@@ -53,8 +53,8 @@ def limber(name, rgb, wheel, r, track, wood, chest):
     for s in (-1, 1): h.sweep([(x0 + .12, s * (y + .005), z1 - .12), (x0 + .14, s * (y + .05), z1 - .13), (x1 - .14, s * (y + .05), z1 - .13), (x1 - .12, s * (y + .005), z1 - .12)], .010, 'steel', 4)
     h.rivets([(x0 + .001, s * y * k, q) for s in (-1, 1) for k in (.3, .9) for q in (z0 + .06, z1 - .16)], (-1, 0, 0), .012, 'paint')
     seat_on_top(h, x0 + .10, x1 - .08, y - .05, z1 + .035)
-    h.box(x1 + .02, x1 + .30, -.52, .52, r + .10, r + .125, 'oldwood')                                           # footboard
-    h.hexa([(x1 + .30, -.52, r + .125), (x1 + .325, -.52, r + .125), (x1 + .325, .52, r + .125), (x1 + .30, .52, r + .125)], [(x1 + .40, -.52, r + .33), (x1 + .425, -.52, r + .33), (x1 + .425, .52, r + .33), (x1 + .40, .52, r + .33)], 'oldwood')
+    h.box(x1 + .02, x1 + .30, -.52, .52, r + .10, r + .125, 'oldwoody')                                           # footboard
+    h.hexa([(x1 + .30, -.52, r + .125), (x1 + .325, -.52, r + .125), (x1 + .325, .52, r + .125), (x1 + .30, .52, r + .125)], [(x1 + .40, -.52, r + .33), (x1 + .425, -.52, r + .33), (x1 + .425, .52, r + .33), (x1 + .40, .52, r + .33)], 'oldwoody')
     w = g.part('wheel_l1', (0, track, r), 'hull'); wheel(w, r); g.copy(w, 'wheel_r1', (0, -track, r), 180)
     g.place('tow', (-.70, 0, r - .04), (-1, 0, 0))
     for i, q in enumerate((.36, 0, -.36)): g.place(f'seat_{i + 1}', ((x0 + x1) / 2 + .04, q, z1 + .085))
@@ -129,13 +129,13 @@ def kitchen(name='Kitchen', rgb=mats.GREY, polish=False):
         h.box(x0 + .20, x1 - .15, y + .01, y + .13, 1.02, 1.30, 'paint2', .012)
     h.box(x0 - .02, x0, -.40, .40, .78, 1.06, 'stove', .008); h.box(x0 - .035, x0 - .02, -.06, .06, .90, .93, 'steel')                 # fire door, behind
     h.box(x0 + .10, x1 - .10, -.42, .42, .50, .70, 'stove')                                                      # grate and ash pan
-    h.box(x0 - .36, x0 - .04, -.45, .45, .60, .625, 'oldwood')
+    h.box(x0 - .36, x0 - .04, -.45, .45, .60, .625, 'oldwoody')
     for s in (-1, 1): h.beam((x0 + .1, s * .40, .66), (x0 - .36, s * .40, .60), .03, .04, 'steel')               # step for the cook
     h.tube((x0 + .05, -y - .03, 1.22), (x1 + .1, -y - .03, 1.22), .016, 'wood', n=5); h.lathe([(0, .07), (.02, .10), (.07, .10)], 8, 'steel', at(x0 + .02, -y - .03, 1.22))      # ladle
     h.box(.62, 1.30, -.54, .54, .80, 1.24, 'paint', .02); h.box(.61, 1.31, -.55, .55, 1.24, 1.27, 'paint2', .008)                      # fore cart: chests, the seat, sacks and kindling
     for q in (-.3, .3): h.box(1.30, 1.312, q - .03, q + .03, 1.12, 1.26, 'steel')
     bench(h, 1.12, 1.30, .50, mat='leather')
-    h.box(.30, .60, -.50, .50, .80, .84, 'oldwood'); h.box(1.32, 1.62, -.46, .46, .84, .865, 'oldwood')
+    h.box(.30, .60, -.50, .50, .80, .84, 'oldwood'); h.box(1.32, 1.62, -.46, .46, .84, .865, 'oldwoody')
     for k in range(5): h.tube((.36 + .05 * (k % 3), -.42, .88 + .045 * (k // 3)), (.38 + .05 * (k % 3), .40, .89 + .045 * (k // 3)), .022, 'oldwood', n=5)
     g.place('seat_1', (1.12, .25, 1.34)); g.place('seat_2', (1.12, -.25, 1.34)); g.place('smoke', (x1 + .1, 0, 2.32) if polish else (x1 - .02, -.20, 2.42), (0, 0, 1))
     g.place('crew_1', (x0 - .55, .15, 0)); g.place('crew_2', (-1.0, -1.35, 0), (0, 1, 0))
@@ -159,8 +159,8 @@ def ambulance():
         h.box(-.48, -.32, s * (q + .012), s * (q + .018), 1.48, 1.94, 'red'); h.box(-.63, -.17, s * (q + .012), s * (q + .018), 1.63, 1.79, 'red')
     h.box(-.70, -.10, -.30, .30, 2.262, 2.268, 'white'); h.box(-.48, -.32, -.23, .23, 2.268, 2.273, 'red'); h.box(-.63, -.17, -.08, .08, 2.268, 2.273, 'red')
     bench(h, 1.20, 1.28, .54)
-    h.box(1.38, 1.62, -.46, .46, .86, .885, 'oldwood')
-    h.box(-2.02, -1.80, -.40, .40, .60, .625, 'oldwood')
+    h.box(1.38, 1.62, -.46, .46, .86, .885, 'oldwoody')
+    h.box(-2.02, -1.80, -.40, .40, .60, .625, 'oldwoody')
     for s in (-1, 1): h.beam((-1.70, s * .36, .86), (-2.02, s * .36, .60), .03, .03, 'steel')
     g.place('seat_1', (1.20, .26, 1.315)); g.place('seat_2', (1.20, -.26, 1.315))
     return g.build()

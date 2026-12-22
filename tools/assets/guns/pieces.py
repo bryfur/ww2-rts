@@ -87,15 +87,15 @@ def wood_wheel(p, r, w, mat='wheel', spokes=12, hub=.085, long=.32, n=None, fell
     c = p.origin
     M = look(c, c + V((0, 1, 0)))
     h, n = w / 2, n or spokes * 2
-    p.lathe([(-h, r - .014), (-h, r), (h, r), (h, r - .014)], n, tyre, M, closed=True)
-    p.lathe([(-h * .92, r - felloe - .012), (-h * .96, r - .012), (h * .96, r - .012), (h * .92, r - felloe - .012)], n, mat, M, closed=True)
+    p.lathe([(-h, r - .016), (-h, r), (h, r), (h, r - .016)], n, tyre, M, caps=(0, 0))
+    p.lathe([(h, r - .016), (h * .92, r - felloe - .012), (-h * .92, r - felloe - .012), (-h, r - .016)], n, mat, M, caps=(0, 0))
     for k in range(spokes):
         a = tau * (k + .5) / spokes
         d = V((cos(a), 0, sin(a)))
         p.beam(c + d * hub * .7, c + d * (r - felloe), spoke, spoke * .8, mat, spoke * .8, spoke * .62, up=(0, 1, 0))
     l = long / 2
-    p.lathe([(-l, 0), (-l, hub * .72), (-l * .45, hub), (l * .45, hub), (l, hub * .72), (l, .035), (l + .035, .03), (l + .035, 0)], 12, mat, M)
-    for x in (-l * .8, l * .8): p.lathe([(x - .02, hub * .8), (x - .02, hub * .9), (x + .02, hub * .9), (x + .02, hub * .8)], 12, tyre, M, closed=True)
+    p.lathe([(-l, 0), (-l, hub * .72), (-l * .45, hub), (l * .45, hub), (l, hub * .72), (l, .035), (l + .035, 0)], 10, mat, M)
+    for x in (-l * .8, l * .8): p.lathe([(x - .02, hub * .86), (x + .02, hub * .86)], 10, tyre, M, caps=(0, 0))
     far_wheel(p, r, w, mat, mat, felloe + .012, hub, spokes, spoke)
     return p
 

@@ -102,13 +102,20 @@ def tilt(h, x0, x1, y, z0, z1, mat='canvas', bows=4, sag=.03, skirt=.16, square=
     h_ = z1 - z0
     if purse:                                                   # drawn together before and behind, dark where it stays open
         for x, q in ((x0, -1), (x1, 1)):
-            h.lathe([(0, y * .34), (.012, y * .30)], 8, 'bore', at(x + .001 * q, 0, z0 + h_ * .45, rz=0 if q > 0 else 180), caps=(0, 1), smooth=False)
+            o = [(-y * .20, z0 + .02), (y * .20, z0 + .02), (y * .27, z0 + h_ * .22), (y * .20, z0 + h_ * .48), (y * .03, z0 + h_ * .66), (-y * .03, z0 + h_ * .66), (-y * .20, z0 + h_ * .48), (-y * .27, z0 + h_ * .22)]
+            h.prism(o, x - .01, x + .006 * q, 'shade', 'x')
+            with h.levels(0):                                   # folds that run to the drawstring
+                for k in range(9):
+                    a = pi * (k + .5) / 9
+                    h.beam((x + .012 * q, cos(a) * y * .28, z0 + h_ * (.20 + .46 * sin(a))), (x + .004 * q, cos(a) * y * .86, z0 + h_ * (.12 + .80 * sin(a))), .035, .014, mat, .07, .010, up=(1, 0, 0))
 
 
 def load(h, x0, x1, y, z, seed=1, mats_=('wood', 'canvas', 'oldwood'), layers=1):
     """Boxes and sacks in the body, not quite in line."""
     import random
     r = random.Random(seed)
+    with h.levels(2, 3): h.box(x0 + .05, x1, -y * .95, y * .95, z, z + .27 * layers, mats_[0])
+    was, h.shown = h.shown, (0, 1)
     for k in range(layers):
         x = x0 + .1 * k
         while x < x1 - .25 - .2 * k:
@@ -119,9 +126,10 @@ def load(h, x0, x1, y, z, seed=1, mats_=('wood', 'canvas', 'oldwood'), layers=1)
                 if m == 'canvas': h.lathe([(0, .10), (.05, .17), (l * .8, .18), (l * .95, .09)], 8, m, at(x, s * y * .5, z + .17 + .27 * k, rz=r.uniform(-9, 9)))
                 else: h.box(0, min(l, x1 - x) - .03, -y * .46, y * .46, 0, hh, m, .008, at(x, s * y * .5, z + .27 * k, rz=r.uniform(-4, 4)))
             x += l
+    h.shown = was
 
 
-def bench(h, x, z, y, iron='steel', back=True, mat='oldwood', deep=.32):
+def bench(h, x, z, y, iron='steel', back=True, mat='oldwoody', deep=.32):
     h.box(x - deep / 2, x + deep / 2, -y, y, z, z + .035, mat)
     for s in (-1, 1): h.beam((x - .02, s * y * .85, z - .22), (x, s * y * .85, z), .03, .03, iron)
     if back:
@@ -164,8 +172,8 @@ def hf1(name='Wagon', cargo='tilt'):
         if cargo == 'boxes': load(h, -1.60, .95, .54, .86, 7, ('wood', 'wood', 'oldwood', 'canvas'), 2)
         else: heap(h, -1.72, 1.02, .70, 1.24, .62, 'straw', 8, .07, 2)
     bench(h, 1.24, 1.30, .56)
-    h.box(1.40, 1.62, -.46, .46, .84, .865, 'oldwood')                                                          # footboard
-    h.hexa([(1.60, -.46, .865), (1.625, -.46, .865), (1.625, .46, .865), (1.60, .46, .865)], [(1.70, -.46, 1.08), (1.725, -.46, 1.08), (1.725, .46, 1.08), (1.70, .46, 1.08)], 'oldwood')
+    h.box(1.40, 1.62, -.46, .46, .84, .865, 'oldwoody')                                                          # footboard
+    h.hexa([(1.60, -.46, .865), (1.625, -.46, .865), (1.625, .46, .865), (1.60, .46, .865)], [(1.70, -.46, 1.08), (1.725, -.46, 1.08), (1.725, .46, 1.08), (1.70, .46, 1.08)], 'oldwoody')
     h.box(-1.98, -1.72, -.42, .42, .84, 1.06, 'canvas', .04)                                                    # fodder rack behind, with a sack
     for s in (-1, 1): h.beam((-1.68, s * .38, .82), (-2.00, s * .38, .82), .03, .04, 'steel')
     h.lathe([(0, .11), (.26, .14)], 9, 'steel', at(-.18, -.66, .52, ry=-90))                                     # bucket under the box
@@ -212,7 +220,7 @@ def polish(name='WagonPolish', cargo='tarp'):
     elif cargo == 'boxes': load(h, -1.56, .95, .52, .82, 11, ('wood', 'canvas', 'canvas', 'oldwood'), 2)
     else: heap(h, -1.70, .98, .74, 1.16, .70, 'straw', 9, .08, 2)
     bench(h, 1.18, 1.25, .54, back=False)
-    h.box(1.36, 1.62, -.44, .44, .82, .845, 'oldwood')
+    h.box(1.36, 1.62, -.44, .44, .82, .845, 'oldwoody')
     for s in (-1, 1): h.beam((-1.62, s * .40, .80), (-1.92, s * .40, .84), .03, .04, 'steel')
     h.box(-1.94, -1.66, -.44, .44, .84, 1.02, 'straw', .05)
     g.place('seat_1', (1.18, .26, 1.285)); g.place('seat_2', (1.18, -.26, 1.285))
@@ -244,7 +252,7 @@ def peasant(name='PeasantCart', cargo='straw'):
         h.box(-.62, -.05, -.45, .45, 1.05, 1.42, 'chest', .02); h.lathe([(0, .10), (.05, .20), (.55, .22), (.68, .10)], 8, 'blanket', at(-.40, -.35, 1.60, rz=88))
         h.lathe([(0, .13), (.04, .20), (.34, .20), (.40, .12)], 9, 'steel', at(.30, .24, 1.05, ry=-90))
         for s in (0, 1): h.box(.10, .14, -.42 + .32 * s, -.38 + .32 * s, 1.05, 1.95, 'wood'); h.box(.10, .50, -.42, -.06, 1.45, 1.49, 'wood') if s else None        # a chair
-    h.box(1.00, 1.30, -.50, .50, 1.14, 1.18, 'oldwood')
+    h.box(1.00, 1.30, -.50, .50, 1.14, 1.18, 'oldwoody')
     g.materials.update(linen=lambda: mats.mat.cloth((.74, .71, .64), 'linen'), blanket=lambda: mats.mat.cloth((.46, .22, .19), 'blanket'), chest=lambda: mats.mat.wood((.33, .36, .30), 'chest'))
     g.place('seat_1', (1.15, .15, 1.18)); g.place('seat_2', (.75, .25, 1.15))
     return g.build()

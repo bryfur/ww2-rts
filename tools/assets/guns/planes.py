@@ -44,6 +44,7 @@ def ju87():
         loft(h, [(-.82, .47, .04, .04, .04), (-.45, .48, .16, .16, .18), (.10, .50, .21, .30, .26), (.42, .50, .17, .22, .20), (.56, .50, .06, .08, .08)], 'paint', 10, T)
         wheel_of(h, (1.02, s * 1.98, .40), .40, .20)
         h.lathe([(0, .045), (.10, .05), (.16, .03), (.17, 0)], 7, 'steel', at(1.30, s * 1.98, .98)); h.beam((1.42, s * 1.84, .98), (1.42, s * 2.12, .98), .05, .02, 'red')           # siren with its little screw
+        with h.levels(3): h.box(.45, 1.45, s * 1.98 - .20, s * 1.98 + .20, .12, 1.12, 'paint')
         # bombs: one under the body, two small ones under each wing
         for y in (3.15, 3.65): bomb(h, (.35, s * y, Z - 1.12 + (y - 3.1) * .12), .10, 1.05)
         cross_(h, lambda o, m, k, s=s: body_mark(h, hw, o, m, k, s), (-3.7, Z + .15), .34, wide=.42, rim=.11)
@@ -181,6 +182,7 @@ def bf110():
 
 def spat(h, x, y, top, r=.36, w=.16, mat='paint'):
     """A fixed leg in a trouser with a wheel in its spat."""
+    with h.levels(3): h.box(x - r, x + r, y - w, y + w, .05, r * 1.9, mat)
     T = Matrix.Translation((x, y, 0))
     h.beam((x - .02, y, r + .1), (x - .10, y * top[1], top[0]), .10, .26, mat, .10, .34)
     loft(h, [(-.62, r + .06, .03, .03, .03), (-.30, r + .06, w * .75, r * .42, r * .42), (.10, r + .10, w, r * .82, r * .55), (.36, r + .08, w * .7, r * .5, r * .4), (.46, r + .06, w * .2, .08, .08)], mat, 10, T); wheel_of(h, (x + .04, y, r), r, w * 1.1)
@@ -289,6 +291,7 @@ def pzl11():
     poland(h, w, .30, 3.35, .44); poland(h, w, .30, -4.35, .44)
     for s in (-1, 1):
         for q in (0, 1): h.beam((.55 - q * .75, s * .42, Z - .30), (.55 - q * .75, s * 2.35, Z + .82), .12, .04, 'paint2')
+        with h.levels(3): h.box(.52, 1.18, s * .97, s * 1.13, .02, .72, 'rubber'); h.beam((.85, s * .95, .5), (.4, s * .38, Z - .38), .12, .12, 'paint2')
         h.beam((.85, s * .95, .36), (.55, s * .38, Z - .38), .10, .06, 'paint2'); h.beam((.85, s * .95, .36), (-.25, s * .36, Z - .36), .08, .05, 'paint2'); wheel_of(h, (.85, s * 1.05, .37), .37, .15)
     fin(h, [(-3.65, Z + .40), (-4.15, Z + 1.05), (-4.5, Z + 1.2), (-4.9, Z + 1.05), (-5.08, Z + .6), (-4.95, Z + .05), (-4.0, Z + .3)], .09, 'paint')
     for s in (-1, 1):

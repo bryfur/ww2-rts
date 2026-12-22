@@ -62,8 +62,15 @@ class Wing:
     def draw(s, p, mat, sides=(1, -1), M=None):
         for sd in sides:
             def go(level, sd=sd):
-                foil = (FOIL, [FOIL[i] for i in (0, 2, 3, 5)], [FOIL[i] for i in (0, 3, 5)], [FOIL[i] for i in ((0, 3, 5) if s.st[0][2] > 1.7 else (0, 5))])[level]
-                st = s.st if level < 2 else [q for i, q in enumerate(s.st) if i in (0, len(s.st) - 1) or max(abs(s.st[i - 1][k] + (s.st[i + 1][k] - s.st[i - 1][k]) * (q[0] - s.st[i - 1][0]) / (s.st[i + 1][0] - s.st[i - 1][0]) - q[k]) for k in (1, 2, 3)) > (.12, .25)[level - 2]]
+                foil = (FOIL, [FOIL[i] for i in (0, 2, 3, 5)], [FOIL[i] for i in (0, 3, 5)], [FOIL[i] for i in ((0, 3, 5) if max(q[2] for q in s.st) > 1.6 else (0, 5))])[level]
+                st = s.st
+                if level > 1:                                   # leave out the stations that a straight line passes near enough
+                    keep, i = [0], 0
+                    while i < len(st) - 1:
+                        j = len(st) - 1
+                        while j > i + 1 and any(abs(st[i][k] + (st[j][k] - st[i][k]) * (q[0] - st[i][0]) / (st[j][0] - st[i][0]) - q[k]) > (.12, .22)[level - 2] * (1 if k < 3 else .6) for q in st[i + 1:j] for k in (1, 2, 3)): j -= 1
+                        keep.append(j); i = j
+                    st = [st[i] for i in keep]
                 loop = foil + [(u, -h * s.under) for u, h in foil[-2:0:-1] if level < 3]
                 n, v, f = len(loop), [], []
                 for y, le, c, z, t in st: v += [(le - u * c, sd * y, z + h * t * c * .62) for u, h in loop]
@@ -160,8 +167,8 @@ def propeller(g, at_, r, blades=3, mat='blade', hub='paint2', spin=(.42, .19), t
                 o = d * r * q
                 v += [o - w, o + n, o + w, o - n]
             for i in range(len(rs) - 1):
-                for j in range(4): m = (j + 1) % 4; f.append((4 * i + j, 4 * i + m, 4 * i + 4 + m, 4 * i + 4 + j))
-            f += [(3, 2, 1, 0), tuple(4 * (len(rs) - 1) + j for j in range(4))]
+                for j in range(4): m = (j + 1) % 4; f.append((4 * i + j, 4 * i + 4 + j, 4 * i + 4 + m, 4 * i + m))
+            f += [(0, 1, 2, 3), tuple(4 * (len(rs) - 1) + j for j in range(4))[::-1]]
             return v, f
         p.item(blade, mat, M, True)
     return p

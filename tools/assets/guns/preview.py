@@ -65,6 +65,8 @@ def turned_in(m):
                 v, f = draw(level)
                 if not f: continue
                 w = [F @ V(x) for x in v]; mid = sum(w, V((0, 0, 0))) / len(w); flip = -1 if F.determinant() < 0 else 1
+                edges = {(g[k - 1], g[k]) for g in f for k in range(len(g))}
+                if any((b, a) not in edges for a, b in edges): continue
                 vol, area, open_ = 0, 0, V((0, 0, 0))
                 for g in f:
                     for k in range(1, len(g) - 1): n = (w[g[k]] - w[g[0]]).cross(w[g[k + 1]] - w[g[0]]) * flip; vol += (w[g[0]] - mid).dot(n); area += n.length; open_ += n

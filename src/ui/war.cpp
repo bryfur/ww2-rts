@@ -124,7 +124,7 @@ bool Ui::commanded(const app::Game& g, int key) const {
 
 // ---- What happens ---------------------------------------------------------------------------------------------------
 void Ui::warBegin(app::Game& g) {
-    pencils_.clear(), course_ = asking_ = -1;
+    pencils_.clear(), painted_.clear(), undo_.clear(), live_ = {}, course_ = asking_ = -1;
     skies_ = waters_ = tonight_ = couldOpen_ = false, couldDay_ = -1, couldAt_ = 0, helpsAt_ = -1, airHq_ = -1, flights_.clear(), harbour_.clear(), offers_.clear();
     if (g.squadron >= 0) g.squadron = -1;
     news_.clear(), mornings_.clear(), warHeard_ = 0, reached_ = fell_ = -1, morning_ = end_ = endShown_ = over_all_ = accountDue_ = false, account_ = {}, warScroll_ = 0;
@@ -172,7 +172,10 @@ void Ui::hear(app::Game& g, const Event& e) {
         break;
     case Event::FallsBack: case Event::Stuck: n.mark = 2; break;
     case Event::Fallen: n.mark = foe ? 1 : 2, t = whose + (c.nations[e.nation].foes ? " lays down its arms" : " signs an armistice"); break;
-    case Event::Done: n.mark = 1, kind = OrderDone; break;
+    case Event::Done:                                           // an army where he sent it: always a slip, whatever he has set for the rest
+        n.mark = 1, kind = OrderDone;
+        if (e.hq >= 0 && e.nation == me && c.hqs[size_t(e.hq)].level > 0 && t.find(" has reached ") != std::string::npos && !warHolds_[OrderDone]) kind = -1, told = true;
+        break;
     case Event::Asks: kind = StaffAsks, asking_ = e.hq; break;
     case Event::Demand: n.mark = 2, kind = WarDeclared; break;
     default: break;
@@ -299,6 +302,11 @@ int Ui::counterAt(const app::Game& g, float x, float y) const {
     return -1;
 }
 bool Ui::warDown(float x, float y, int button, app::View& v, app::Game& g) {
+    if (tool_ == Tool::WarAttack || tool_ == Tool::WarLine) {   // with a tool in hand both buttons paint
+        Spot at;
+        if (!drawing_ && v.pick(x, y, at.x, at.y)) paintBegin(g, at);
+        return true;
+    }
     if (button == SDL_BUTTON_RIGHT) return rightDown_ = true;
     if (tool_ == Tool::Air) { airPoint(g, x, y, airWhat_), tool_ = Tool::None, onPaper_ = true; return true; }
     Spot at;
@@ -308,16 +316,13 @@ bool Ui::warDown(float x, float y, int button, app::View& v, app::Game& g) {
         tool_ = Tool::None, onPaper_ = true;
         return true;
     }
-    if (tool_ == Tool::WarAttack || tool_ == Tool::WarLine) {
-        if (land) drawing_ = true, from_ = to_ = at;
-        return true;
-    }
-    if (const Grip k = warGripAt(v, g, x, y)) { grip_ = k; return true; }
+    if (const Grip k = warGripAt(v, g, x, y)) { remember(), grip_ = k; return true; }
     return boxing_ = true;
 }
 bool Ui::warUp(float x, float y, int button, int clicks, app::View& v, app::Game& g) {
     Campaign& c = *g.war;
     const int on = counterAt(g, x, y);
+    if (drawing_) { paintEnd(g); return true; }
     if (button == SDL_BUTTON_RIGHT) {
         if (!rightDown_) return onPaper_;
         rightDown_ = false;
@@ -332,6 +337,7 @@ bool Ui::warUp(float x, float y, int button, int clicks, app::View& v, app::Game
         const bool enemy = (mod_ & SDL_KMOD_CTRL) || (cell >= 0 && c.against(g.nation, c.owner[size_t(cell)]));
         if (const int h = openHq(g); h >= 0) {                  // for a headquarters it is a pencil mark, to be signed
             if (cell < 0) { refusal_ = "No land there", refusedAt_ = -1; return true; }
+            remember();
             Directive& d = pencil(g, h);
             if (enemy) { const double wide = width(g, d); d.stance = Stance::Attack, d.objective = cell, d.axis.clear(), d.line.clear(), bounds(g, h, d, wide); }
             else {
@@ -343,22 +349,11 @@ bool Ui::warUp(float x, float y, int button, int clicks, app::View& v, app::Game
             sound::play(sound::Cue::Pencil);
             return true;
         }
+        if (inHand(g).size() > 1) { refusal_ = "One line for all of them: X attacks, C holds", refusedAt_ = -1; return true; }
         sendDivisions(g, enemy ? Mission::Attack : Mission::Hold, to, false);
         return true;
     }
     if (button == SDL_BUTTON_LEFT && grip_) { grip_ = NoGrip; return true; }
-    if (button == SDL_BUTTON_LEFT && drawing_) {
-        drawing_ = false;
-        const int h = openHq(g), a = square(g, from_), b = square(g, to_);
-        const Tool t = tool_;
-        tool_ = Tool::None;
-        if (h < 0 || b < 0) return true;
-        Directive& d = pencil(g, h);
-        if (t == Tool::WarAttack) { const double wide = width(g, d); d.stance = Stance::Attack, d.objective = b, d.axis.clear(), d.line.clear(), bounds(g, h, d, wide); }
-        else if (moved_ && a >= 0) { if (!(d.stance == Stance::Delay || d.stance == Stance::Withdraw)) d.stance = Stance::Hold; d.line = {a, b}; }
-        sound::play(sound::Cue::Pencil);
-        return true;
-    }
     if (button != SDL_BUTTON_LEFT) return false;
     if (!boxing_) return onPaper_;
     boxing_ = false;
@@ -435,12 +430,13 @@ bool Ui::toFront(app::Game& g) {
 }
 bool Ui::warKey(int code, int k, app::View& v, app::Game& g) {
     if (code >= SDL_SCANCODE_1 && code <= SDL_SCANCODE_9 && (mod_ & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT))) return true;
-    if (mod_ & SDL_KMOD_CTRL) return false;
+    if (mod_ & SDL_KMOD_CTRL) return k == SDLK_Z && undo();
     switch (k) {
     case SDLK_HOME: return toFront(g);
     case SDLK_ESCAPE:
-        if (tool_ != Tool::None || drawing_) tool_ = Tool::None, drawing_ = false;
-        else if (const int h = openHq(g); h >= 0 && (pencils_.count(h) || course_ >= 0)) pencils_.erase(h), course_ = -1, grip_ = NoGrip;
+        if (tool_ != Tool::None || drawing_) tool_ = Tool::None, drawing_ = false, live_ = {};
+        else if (course_ >= 0) course_ = -1;
+        else if (dropHand(g)) {}
         else if (openSea(g) >= 0) { if (offers_.empty()) chooseSea(g, -1); else offers_.clear(); }
         else if (const int a = openAir(g); a >= 0) { if (!flights_.erase(a)) airHq_ = -1; }
         else if (!g.formations.empty()) g.formations.clear();
@@ -448,7 +444,8 @@ bool Ui::warKey(int code, int k, app::View& v, app::Game& g) {
         else if (skies_ || waters_) skies_ = waters_ = false;
         else openMenu();
         return true;
-    case SDLK_RETURN: return signSea(g) || signAir(g) || sign(g);
+    case SDLK_RETURN: return signSea(g) || signAir(g) || (course_ < 0 && signHand(g)) || sign(g);
+    case SDLK_X: if (inHand(g).empty()) return false; tool_ = tool_ == Tool::WarAttack ? Tool::None : Tool::WarAttack; return true;
     case SDLK_O: plans_ = (plans_ + 1) % 3; return true;
     case SDLK_M: case SDLK_T: case SDLK_H: {
         bool any = false;
@@ -460,6 +457,7 @@ bool Ui::warKey(int code, int k, app::View& v, app::Game& g) {
     case SDLK_TAB: papers_ = !papers_; return true;
     case SDLK_L: case SDLK_BACKSPACE: return letGo(g);
     case SDLK_C: {
+        if (!(mod_ & SDL_KMOD_SHIFT) && !inHand(g).empty()) { tool_ = tool_ == Tool::WarLine ? Tool::None : Tool::WarLine; return true; }        // with armies in hand it is a tool, and Shift goes to them
         std::vector<int> all;
         for (int i : g.formations) if (i < kStaff) all.push_back(i); else for (int u : under(g, i - kStaff)) all.push_back(u);
         if (all.empty()) return false;
@@ -498,11 +496,15 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
         p.t.line(x0, y1, x1, y1, 1.6f * s, 1.6f * s, pen), p.t.line(x0, y0, x0, y1, 1.6f * s, 1.6f * s, pen);
     }
     drawOthers(p, g), drawWarGrips(p, g);
+    if (drawing_) hint_ = live_.why.empty() ? live_.say : live_.why;
     clockSheet(p, g), traySheet(p, g), couldSlip(p, g), telegram(p, g);
     if (papers_) {
         armySheet(p, g), warDiary(p, g);
         if (!g.formations.empty()) formationSheet(p, g);
-        if (openHq(g) >= 0) orderSheet(p, g);
+        const auto hand = inHand(g);
+        if (hand.size() > 1 && (drawing_ || g.formations.size() > 1 || std::any_of(hand.begin(), hand.end(), [&](auto& w) { return pencils_.count(w.hq) || paintedFor(g, w.hq); }))) handSheet(p, g);
+        else if (openHq(g) >= 0) orderSheet(p, g);
+        brushStrip(p, g);
         airSheet(p, g), flightSheet(p, g);
         seaSheet(p, g), seaOrderSheet(p, g);
         if (aims_) aimsSheet(p, g);
@@ -608,6 +610,12 @@ void Ui::armySheet(Paint& p, app::Game& g) {
             p.gauge({bx, cy - 4 * s, bx + 36 * s, cy + 4 * s}, part, part < 0.6f || sound < float(all.size()) * 450 ? kRed : alpha(kInk, 0.75f));
         }
         hots_.push_back({r, [this, &g, h = w.hq, view = p.v.camera.dist] {
+            if (mod_ & SDL_KMOD_SHIFT) {                        // one more, or one less, as on the map
+                std::erase_if(g.formations, [&](int k) { return !commanded(g, k); });
+                if (!std::erase(g.formations, kStaff + h)) g.formations.push_back(kStaff + h);
+                sound::play(sound::Cue::Paper);
+                return;
+            }
             const bool again = g.formations == std::vector<int>{kStaff + h};
             g.formations = {kStaff + h};
             if (again) { const Spot m = middle(g, under(g, h)); if (m.x != 0) g.lookAt(m.x, m.y, view > 1.2e6 ? 700e3 : 0); }
@@ -861,6 +869,7 @@ void Ui::fightsPage(Paint& p, app::Game& g) {
         const int lost = f.us.men - f.us.menNow;
         const std::string when = lost > 0 ? thousands(lost) + " lost" : "";
         row((f.mine ? "\u25a0 " : "") + capital(f.name), names(f.ours), when, true, [this, &g, key = f.key] { for (auto& q : g.fights) if (q.key == key) { goTo(g, q); break; } }, say("battle:%d", ++k_));
+        if (!hots_.empty()) { Hot again = hots_.back(); again.name = "battle:" + capital(f.name), hots_.push_back(std::move(again)); }          // for scripts: by its name, wherever it stands in the list
     }
     if (g.now() && g.fights.empty()) {
         std::vector<int> ours;
@@ -1106,7 +1115,9 @@ void Ui::warTag(Paint& p, app::Game& g) {
     else if (remembered_ >= 0) recordTag(g, a, b);
     if (a.empty()) return;
     const float wa = p.t.width(a, {13 * s, 0, 0, 0, Text::Typewriter}), wb = b.empty() ? 0 : p.t.width(b, {12 * s, 0, 0, 0.012f, Text::Sign}) + 8 * s;
-    const float x = std::min(mx_ + 16 * s, p.v.w - wa - wb - 20 * s), y = std::min(my_ + 18 * s, p.v.h - 30 * s);
+    const float wide = wa + wb + 14 * s, y = std::min(my_ + 18 * s, p.v.h - 30 * s), right = std::min(mx_ + 16 * s, p.v.w - wide - 6 * s);
+    const bool over_ = drawing_ && right + wide > slip_.x0 && y + 21 * s > slip_.y0;             // while he draws it does not lie on the slip that answers him
+    const float x = over_ ? mx_ - 16 * s - wide : right;
     p.t.paper(std::floor(x), std::floor(y), std::floor(x + wa + wb + 14 * s), std::floor(y + 21 * s), kPaper, 8 * s, s, 7);
     p.type(x + 7 * s, y + 15 * s, a, 13, ink);
     if (!b.empty()) p.sign(x + 7 * s + wa + 8 * s, y + 15 * s, b, 12, kFaint);

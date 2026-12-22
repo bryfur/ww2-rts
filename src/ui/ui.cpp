@@ -691,8 +691,8 @@ bool Ui::event(const SDL_Event& e, app::View& v, app::Game& g) {
         if (rightDown_) return !moved_;                         // the map follows once the hand has really moved
         Spot at;
         if (grip_ && moved_ && v.pick(mx_, my_, at.x, at.y)) aloft_ ? warDrag(g, at) : drag(g, at);
-        if (drawing_ && v.pick(mx_, my_, at.x, at.y)) to_ = at;
-        return mine_ && (e.motion.state & SDL_BUTTON_LMASK) != 0;
+        if (drawing_ && v.pick(mx_, my_, at.x, at.y)) { if (aloft_ && (tool_ == Tool::WarAttack || tool_ == Tool::WarLine)) paintOn(v, g, at); else to_ = at; }
+        return drawing_ || (mine_ && (e.motion.state & SDL_BUTTON_LMASK) != 0);
     }
     case SDL_EVENT_MOUSE_BUTTON_DOWN: return mine_ = down(e.button.x * k, e.button.y * k, e.button.button, v, g);
     case SDL_EVENT_MOUSE_BUTTON_UP: return up(e.button.x * k, e.button.y * k, e.button.button, e.button.clicks, v, g);
@@ -966,7 +966,10 @@ void Ui::publish(app::View& v, app::Game& g) {
         if (q.ok && free(q.x, q.y)) put("unit:" + c.name, q.x, q.y);
     }
     for (auto& k : words_.places) if (Pixel q = p.at({k.x, k.y}); q.ok && free(q.x, q.y)) put("place:" + k.name, q.x, q.y);
-    for (auto& k : spans_) if (free((k.r.x0 + k.r.x1) / 2, (k.r.y0 + k.r.y1) / 2)) put(say("span:%zu", k.bridge), (k.r.x0 + k.r.x1) / 2, (k.r.y0 + k.r.y1) / 2);
+    for (auto& k : spans_) if (const float x = (k.r.x0 + k.r.x1) / 2, y = (k.r.y0 + k.r.y1) / 2; free(x, y) && k.bridge < g.now()->bridges.size()) {
+        put(say("span:%zu", k.bridge), x, y);
+        put("span:" + words_.near(g, g.now()->bridges[k.bridge].x, g.now()->bridges[k.bridge].y), x, y);
+    }
     const auto fires = guns(g);
     if (artillery(g) && fire_ >= 0 && fire_ < int(fires.size()))
         if (Pixel q = p.at({g.scene.x + fires[size_t(fire_)].x, g.scene.y + fires[size_t(fire_)].y}); q.ok && free(q.x, q.y)) put("grip:fire", q.x, q.y);

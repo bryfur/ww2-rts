@@ -626,6 +626,8 @@ void Theatre::counters(View& v, Game& g) {
     // Whoever has chosen a division wants to see it, not the corps it is in.
     std::vector<uint8_t> chosen(nh);
     if (dist < 900e3f) for (int k : g.formations) if (k < kStaff && size_t(k) < c.units.size() && place[size_t(k)].shown && !place[size_t(k)].told) for (int h = c.units[size_t(k)].hq, deep = 0; h >= 0 && deep < 8; h = c.hqs[size_t(h)].parent, ++deep) chosen[size_t(h)] = 1;
+    // And whoever has armies in hand sees them, though his height would show only their army group: the arrows of their orders begin there.
+    if (dist < 3.4e6f) for (int k : g.formations) if (k >= kStaff && size_t(k - kStaff) < nh && c.friends(g.nation, c.hqs[size_t(k - kStaff)].nation)) for (int h = c.hqs[size_t(k - kStaff)].parent, deep = 0; h >= 0 && deep < 8; h = c.hqs[size_t(h)].parent, ++deep) chosen[size_t(h)] = 1;
     auto show = [&](int h, auto&& self) -> void {
         const Hq& q = c.hqs[size_t(h)];
         std::vector<Spot> at;

@@ -22,6 +22,9 @@ Now: the map, and the Battle of Mokra on it.
 | Ctrl and Shift with 1 to 9 | Make a control group; select it |
 | Right click | Move there, or attack an enemy there; with Ctrl attack in any case |
 | M, T, H, B | Move and attack (then click the place), hold here, fall back |
+| X, C | With armies in hand, on the map of the war: paint a goal line or an arrow; paint a line to hold. Either button. Shift keeps the tool |
+| Ctrl+Z | Take back the last stroke | 
+| Return | Send what is in pencil, for all armies in hand (the button says Start) |
 | L | Give the companies back to their battalion; until then it leaves them alone |
 | Return, Delete | Approve the battalion's changed orders; strike out the chosen line |
 | O, Tab | The other battalions' plans: faint, full, none; the papers around the map: on or off |
@@ -71,6 +74,8 @@ faster machine; there, `ssh bryan-ld` and `WW2_DATA=/mnt/games/ww2-data/map40 ou
     out/ww2 --size 1280x720 --play tools/dev/war-test.txt       # the same for the war above the battles
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/desk-test.txt    # front page, saved wars, decisions of state; an empty folder
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/choose-test.txt  # every country from the front page, in both starts
+    WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/paint-test.txt  # orders painted over the map: goal line, arrow, line, undo, saved in pencil
+    WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/border-test.txt # as France: a line along a neutral border, and one goal line for two armies
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/neutral-test.txt # others go to war: told once, and not again when the war is opened from a file
     WW2_LAST_DAY=1939-09-06 out/ww2 --front --play tools/dev/account-test.txt   # the record of what was done opens on the last day, though the war goes on
     out/ww2 --country Poland --play tools/dev/poland-test.txt   # a war that is lost, its account, and a new one from there

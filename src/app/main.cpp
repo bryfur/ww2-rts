@@ -308,6 +308,7 @@ int App::play() {                                       // sixty frames to the s
         game_.pace.snap(dist), game_.speed = game_.pace.times() / 60;
         for (int i = 0; i < 3000 && (i < 4 || !settled() || game_.loading); ++i) frame(false);
     };
+    p.project = [&](double x, double y, float& sx, float& sy) { app::View v = view(0); return v.project(x, y, v.terrain.groundAt(x, y), sx, sy); };
     p.rooms = [&](int& a, int& b, int& c) { a = models_.stats.pieces, b = models_.stats.pages, c = models_.stats.starved; };
     p.zoom = [&](double dist) { goal_ = dist, anchorX_ = anchorY_ = 0; };
     p.film = [&](const std::string& name, int n, int every, double dx, double dy) {      // and flies so many metres east and north meanwhile

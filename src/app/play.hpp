@@ -98,6 +98,11 @@ public:
                     run(i % 2 ? 0.5 : 1 / 60.0);                // slow pictures and fast ones
                 }
                 printf("%s still: %s by %.2f\n", most < 0.6f ? "ok     " : "MOVES  ", worst.c_str(), most), good_ &= most < 0.6f;
+            } else if (what == "there") {                       // there NAME HOW_MANY METRES: so many things whose names begin like that stand about the place last looked at, once all is worked out
+                int n = 0;
+                for (int tries = 0; tries < 300 && (g.loading || tries < 3); ++tries) run(1 / 60.0);
+                for (auto& t : g.things) n += t.name.rfind(a.at(0), 0) == 0 && std::hypot(t.x - at_[0], t.y - at_[1]) < std::atof(a.at(2).c_str());
+                printf("%s there: %d %s%s\n", n >= std::atoi(a.at(1).c_str()) ? "ok     " : "NOBODY ", n, a[0].c_str(), g.paused ? ", the clock stands" : ""), good_ &= n >= std::atoi(a.at(1).c_str());
             } else if (what == "shot") shot(a.at(0));
             else if (what == "models") {                        // all in the picture is as fine as it should be; `models loose` only says it
                 int pieces = 0, pages = 0, starved = 0;

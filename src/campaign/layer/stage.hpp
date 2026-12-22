@@ -37,8 +37,9 @@ private:
         std::vector<int> lent;                                  // Campaign::troops with it
         double unwanted = 0;                                    // seconds since the camera left it
         Stand stand;                                            // as last shown
-        Stand former;                                           // how the division was shown before this: until this one is ready, and its battle is drawn
+        std::vector<Stand> former;                              // how the division was shown before this: until this one is ready, and its battle is drawn
         double waits = 0;                                       // seconds of that
+        bool parted = false;                                    // only those who do not fight are left in it
         // Under the lock:
         News news;
         bool fresh = false;                                     // news not yet looked at

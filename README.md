@@ -74,6 +74,7 @@ faster machine; there, `ssh bryan-ld` and `WW2_DATA=/mnt/games/ww2-data/map40 ou
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/record-test.txt  # the monthly record, read and put away; an older save opened
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/steel-test.txt   # the steel of a quarter as a paper, answered
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/before-test.txt  # from the leaf of January 1936 into its summer, saved and opened
+    WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/crisis-test.txt  # a crisis between governments on the desk, and how a war is told
     out/ww2 --play tools/dev/air-test.txt                                  # the air commands and their orders
     tools/dev/run tools/dev/ui-test                             # the same script with a real mouse and keyboard, in a window
     tools/dev/run tools/dev/window-test                         # the real window, mouse and keyboard, under validation

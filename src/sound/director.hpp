@@ -76,7 +76,7 @@ class Director {
 public:
     explicit Director(const Bank& bank) : bank_(bank) {}
     void update(const Moment& m, Mixer& mix);
-    struct Stats { int grounds = 0, rumbles = 0, loops = 0, singing = 0; } stats;
+    struct Stats { int grounds = 0, rumbles = 0, loops = 0, singing = 0, work = 0; } stats;       // work: for beats begun in this picture, in companies
 
 private:
     struct Impact { double due; Shot shot; bool whistled; float speed; };       // speed: when it strikes, metres a second

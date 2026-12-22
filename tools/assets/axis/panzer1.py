@@ -11,8 +11,9 @@ B = dict(road=[-1.02, -.46, .10, .66, 1.20], idler=(-1.74, .47, .245), drive=(1.
 Y, FENDER, ROOF = .835, .985, 1.415
 
 
-def build(v, k, command=False):
-    top = command_room if command else turret
+def build(v, k, command=False, top=None, room=True):
+    """top: what stands on the hull in place of the turret; room=False: without the fighting room's plates."""
+    top = top or (command_room if command else turret)
     L = v.level; h = v.part('hull'); b = k is B; n = k['nose']
     running_gear(v, Y, (k['road'], .265 + .045, lambda a, at: road_wheel(v, a, at, .265, .115, rubber=.17, dish=.028, hub=.22, sides=12, holes=5, hole_at=.58, hole_r=.20, wedge=.42, bolts=5, hub_out=.0)),
         (*k['drive'], .285, lambda a, at: sprocket(v, a, at, .315, .20, 20, windows=0, hub=.45, sides=14, face=.02, tooth=.032)),
@@ -27,7 +28,7 @@ def build(v, k, command=False):
     h.convex([(-.72, s * wide, z0) for s in (1, -1)] + [(-.72, s * wide, .97) for s in (1, -1)] + [(k['tail'] + .02, s * (wide - .02), z1) for s in (1, -1)] + [(k['tail'] - .04, s * (wide - .02), .97) for s in (1, -1)], lod=3, skip=lambda q, c: q.z < -.9)
     # The fighting room: eight sides, all leaning in
     lo = [(.56, .42), (.20, .88), (-.50, .88), (-.93, .44)]; hi = [(.43, .38), (.12, .75), (-.42, .75), (-.77, .40)]
-    h.convex([(x, s * y, FENDER) for x, y in lo for s in (1, -1)] + [(x, s * y, ROOF) for x, y in hi for s in (1, -1)], lod=3, skip=lambda q, c: q.z < -.9)
+    if room: h.convex([(x, s * y, FENDER) for x, y in lo for s in (1, -1)] + [(x, s * y, ROOF) for x, y in hi for s in (1, -1)], lod=3, skip=lambda q, c: q.z < -.9)
     # Fenders, curling down in front
     f = 1.545 + n
     way_ = [(k['flap'], .70), (k['tail'] + .02, .96), (k['tail'] + .12, FENDER), (f + .12, FENDER), (f + .33, .93), (f + .43, .80), (f + .46, .61)]
@@ -51,22 +52,23 @@ def build(v, k, command=False):
             h.lathe([(0, .22), (.06, .20), (.06, 0)], v.seg(10), (k['drive'][0], .62, k['drive'][1]), 'y', lod=0)
             for x, z in k['tops']: h.tube([(x, .62, z), (x, .80, z)], .028, 4, 'paint', 0, caps=False)
             for i in range(3): x = k['road'][0] + .25 + i * .42; h.box(x - .16, x + .16, .80, .88, .44, .50, 'steel', 0, 'z-', top=(x - .05, x + .05, .80, .88))
-    # Front plate: the driver's flap on the left, the cross beside it
-    with h.at(plate((.56, -.42, FENDER), (.56, .42, FENDER), (.43, -.38, ROOF), (.5, .62))):
-        with h.at(T(.18, .0, 0)): visor(h, .30, .13, .035)
-        with h.at(T(-.17, .01, 0)): h.cross(.21)
-        h.row((-.36, .13), (.36, .13), 9, r=.008)
-    for s in h.mirror():
-        for a, c, d in (((.56, .42), (.20, .88), (.43, .38)), ((-.50, .88), (-.93, .44), (-.42, .75))):
-            with h.at(plate((*a, FENDER), (*c, FENDER), (*d, ROOF), (.55, .56))): visor(h, .22, .13, .03)
-        if s > 0:                                                # the driver's door
-            with h.at(plate((.20, .88, FENDER), (-.50, .88, FENDER), (.12, .75, ROOF), (.50, .60))): hatch(h, .50, .28, .012, .03, 'down', handle=False)
-        with h.at(plate((.20, .88, FENDER), (-.50, .88, FENDER), (.12, .75, ROOF), (.50, .60))):
-            with h.at(T(0, 0, .012)): h.cross(.25)
-            h.row((-.31, -.20), (.31, -.20), 9, r=.008); h.row((-.31, .16), (.31, .16), 7, r=.007)
-    # Roof before and beside the turret: joints; the doors above the driver (left)
     up = (1, 0, 0)
-    with h.at(frame((-.17, 0, ROOF), (0, 0, 1), up)): h.line([(-.16, .30), (-.72, .28), (-.72, -.22), (-.30, -.24)], .008, closed=False); h.row((-.70, .2), (-.70, -.2), 5, r=.007)
+    # Front plate: the driver's flap on the left, the cross beside it
+    if room:
+        with h.at(plate((.56, -.42, FENDER), (.56, .42, FENDER), (.43, -.38, ROOF), (.5, .62))):
+            with h.at(T(.18, .0, 0)): visor(h, .30, .13, .035)
+            with h.at(T(-.17, .01, 0)): h.cross(.21)
+            h.row((-.36, .13), (.36, .13), 9, r=.008)
+        for s in h.mirror():
+            for a, c, d in (((.56, .42), (.20, .88), (.43, .38)), ((-.50, .88), (-.93, .44), (-.42, .75))):
+                with h.at(plate((*a, FENDER), (*c, FENDER), (*d, ROOF), (.55, .56))): visor(h, .22, .13, .03)
+            if s > 0:                                                # the driver's door
+                with h.at(plate((.20, .88, FENDER), (-.50, .88, FENDER), (.12, .75, ROOF), (.50, .60))): hatch(h, .50, .28, .012, .03, 'down', handle=False)
+            with h.at(plate((.20, .88, FENDER), (-.50, .88, FENDER), (.12, .75, ROOF), (.50, .60))):
+                with h.at(T(0, 0, .012)): h.cross(.25)
+                h.row((-.31, -.20), (.31, -.20), 9, r=.008); h.row((-.31, .16), (.31, .16), 7, r=.007)
+        # Roof before and beside the turret: joints; the doors above the driver (left)
+        with h.at(frame((-.17, 0, ROOF), (0, 0, 1), up)): h.line([(-.16, .30), (-.72, .28), (-.72, -.22), (-.30, -.24)], .008, closed=False); h.row((-.70, .2), (-.70, -.2), 5, r=.007)
     # Nose: door to the brakes, cover of the gears, tow hooks, horn, lamps
     d = normal(((1.55 + n, 0, .93), (.50, 0, 1.16)))
     with h.at(frame((1.08 + n * .5, 0, 1.033 - n * .01), d, (-1, 0, .22))):
@@ -112,6 +114,10 @@ def build(v, k, command=False):
     with h.at(frame((1.25 + n, -.90, FENDER), (0, 0, 1), (0, -1, 0))): jack(h)
     cable(h, [(.95, -.66, 1.07), (.55, -.95, 1.02), (-.6, -.97, 1.02), (-1.0, -.90, 1.02)], .010)
     antenna(v, 'antenna', (.62, -.80, 1.02), 1.9)
+    # Places for the game's numbers (digits.py): height in cm, style 1 = the small black plate of 1939. That every tank had it on both sides and behind is an assumption
+    y = .702 if not b else .742; x = -.97 if not b else -.92
+    for a, s in (('a', 1), ('b', -1)): v.place(f'number_{a}_12_1', (x, s * y, 1.13 if not b else 1.27), (0, s, 0))
+    v.place('number_c_14_1', (k['tail'] - .005, -.30, (z1 + .97) / 2), (-1, 0, .05))
     v.place('smoke', (-1.3, 0, z0), (0, 0, 1)); v.place('hitch', (k['tail'] - .05, 0, .6), (-1, 0, 0)); v.place('seat_driver', (.05, .42, ROOF), (1, 0, 0))
     top(v)
 

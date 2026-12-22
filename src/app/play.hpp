@@ -137,6 +137,17 @@ public:
                     else printf("NOBODY kill\n"), good_ = false;
                     continue;
                 }
+                if (who == "thrown") {                          // where a shell of the record is about to come down among men; two hours of the game at most
+                    const double until = g.minutes() + 120;
+                    bool found = false;
+                    while (!found && g.minutes() < until && !g.paused) {
+                        for (auto& h : g.heard) for (auto& q : h.shots) if (const double in = h.from + double(q.at) + double(q.flight) - g.minutes() * 60; !found && q.mark && in > 1.5 && in < 9 && g.now())
+                            for (auto& c : g.now()->companies) if (!found && !c.gone() && !c.vehiclesRunning() && c.men > 40 && std::hypot(h.x + double(q.tx) - g.scene.x - c.x / 10.0, h.y + double(q.ty) - g.scene.y - c.y / 10.0) < 14) { found = true, look(h.x + double(q.tx), h.y + double(q.ty), opt(1), opt(2), opt(3)); break; }
+                        if (!found) run(1 / 60.0);
+                    }
+                    if (!found) printf("NOBODY thrown\n"), good_ = false;
+                    continue;
+                }
                 if (who == "raid") {                            // where dive bombers are about to drop, two seconds before they do; three hours of the game at most
                     const double until = g.minutes() + 180;
                     bool found = false;

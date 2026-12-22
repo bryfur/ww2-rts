@@ -424,7 +424,7 @@ Cast make(const Kit& t, uint32_t seed) {
         const float u = pu + (float(inP) - float(squadsHere - 1) / 2) * 39 + (float(p) - float(per - 1) / 2) * 2.5f;
         const bool gunner = s * light / squads != (s + 1) * light / squads && p == per / 2;
         Item n{Item::Rifleman, gunner ? lmgun : carries, gunner ? lmgun : carries};
-        n.index = int16_t(s), n.rests = rests, n.leads = p == std::max(0, per / 2 - 1) && !gunner && per > 4;
+        n.index = int16_t(s), n.rests = rests, n.trench = !c.unarmed, n.front = pv, n.leads = p == std::max(0, per / 2 - 1) && !gunner && per > 4;
         if (n.leads && !rides && !c.unarmed) n.look = lookOf("leader", army, t.day);
         n.at[Line] = {pv + (n.leads ? 5.5f : p % 2 ? -7.0f : 0.0f) - std::fabs(float(p) - float(per) / 2) * 0.35f + k.r(2.2f), u + k.r(0.9f)};
         const float a = float(p) / float(per) * 6.283f, rr = 2.6f + float(p % 3) * 0.9f;                  // sitting around in squads

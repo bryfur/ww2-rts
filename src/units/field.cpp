@@ -537,6 +537,11 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
                 continue;
             }
         }
+        // Those who have dug for hours stand in their trench, wherever there was room for one.
+        if (it.trench && s.form == Line && !s.moving && s.dug >= kLinked) {
+            const float ahead = it.front + bayAt(a.y, seed, s.dug), x = s.x + cd * ahead - sd * a.y, y = s.y + sd * ahead + cd * a.y;
+            if (roomAt(x, y) > 0.75f) { p.x = x, p.y = y, p.h = (s.alert ? s.aim : s.dir) + wobble * (s.alert ? 0.3f : 0.6f), p.by = 0; continue; }
+        }
         switch (it.role) {
         case Item::Fighting: p.h = s.dir + wobble * (s.form == Rest ? 0.05f : 0.22f); break;
         case Item::Weapon: p.h = (s.alert ? s.aim : s.dir) + wobble * 0.06f; break;
@@ -911,6 +916,18 @@ void Field::at(const Track& t, size_t item, float f, float size, float& x, float
         at(t, size_t(b.host), f, size, ax, ay, ah, go);
         x += ax - (o.x0 + (o.x1 - o.x0) * w + (o.ox0 + (o.ox1 - o.ox0) * w) * size), y += ay - (o.y0 + (o.y1 - o.y0) * w + (o.oy0 + (o.oy1 - o.oy0) * w) * size);
     }
+}
+float Field::roomAt(float x, float y) const {
+    if (land.tiles() <= 0 || !land.has(x, y)) return 1;
+    return land.water(x, y) ? -1 : land.clearance(x, y, 1);
+}
+const Works& Field::worksOf(Track& t) {
+    const Stance& s = t.s[2];
+    const int dug = s.form == Line && !s.moving && t.s[1].form == Line ? s.dug : 0;
+    // It is looked at anew when the picture would change: another place, another stage, a hand deeper, more of the land known.
+    const std::array<float, 5> of{s.x, s.y, s.dir, float(dug < kLinked ? 0 : dug / 25 + 1), float(land.tiles())};
+    if (of != t.worksFor) t.worksFor = of, t.works = units::worksOf(*t.cast, s.x, s.y, s.dir, dug, t.seed, [&](float x, float y) { return roomAt(x, y); }), ++t.worksTurn;
+    return t.works;
 }
 Spot Field::middle(const Track& t, float f) {
     const Stance &a = t.s[1], &b = t.s[2];

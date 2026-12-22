@@ -1,6 +1,7 @@
 // Fills a Campaign from the text files. Formats: docs/areas.md for data/oob, the head of each file for data/campaign.
 // The files are written by several hands, so this reads what it can, guesses where it must, and says what it guessed.
 #include "campaign.hpp"
+#include "calendar.hpp"
 #include "map/world.hpp"
 #include <algorithm>
 #include <cmath>
@@ -480,6 +481,9 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         }
         c.home.files = std::move(files);
     } else if (!why.empty()) notes.push_back("no war economy: " + why);
+    // The navies: data/navy, beside this area's folder. Without them the sea is empty, as it was.
+    std::string dry;
+    if (navy::Files at{f.own + "/../navy", f.oob, f.own + "/../units"}; !std::getenv("WW2_NO_NAVY") && std::filesystem::exists(at.navy + "/classes.tsv") && !navy::read(at, world, calendar::dayOf(1939, 9, 1), calendar::dayOf(1939, 9, 1), c.sea, dry, notes)) notes.push_back("no navies: " + dry), c.sea = {};
     c.player = nation("Germany");
     c.begin();
     return true;

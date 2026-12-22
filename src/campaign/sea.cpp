@@ -1,0 +1,104 @@
+// Between the war on land and the war at sea (src/navy): what the ships must know of the land, and what they do to it. The rules at sea are
+// all over there; nothing here decides anything.
+#include "campaign.hpp"
+#include <cmath>
+
+namespace campaign {
+namespace {
+constexpr double kCoast = 26000;                                // how far inland a need for ships' guns is still told them
+
+struct View : navy::Shore {
+    const Campaign& c;
+    const std::vector<int32_t>& shore;                          // [square]: the nearest one with land
+    View(const Campaign& war, const std::vector<int32_t>& near) : c(war), shore(near) {}
+    int square(navy::Point p) const { const int k = c.ground->cellAt(p.x, p.y); return k < 0 ? -1 : shore[size_t(k)]; }
+    uint8_t owner(navy::Point p) const override { const int k = square(p); return k < 0 ? uint8_t(0) : c.owner[size_t(k)]; }
+    bool stands(const std::string& unit, uint8_t nation, navy::Point p) const override {
+        const int k = square(p);
+        for (auto& u : c.units) if (u.id == unit) {
+            if (u.gone_()) return false;
+            return k < 0 || !c.enemies(nation, c.owner[size_t(k)]) || c.ground->apart(u.cell, k) <= 1;
+        }
+        return k >= 0 && (c.owner[size_t(k)] == nation || c.friends(nation, c.owner[size_t(k)]));
+    }
+};
+}  // namespace
+
+// What the navies may know at this hour. `coast_`: for every square the nearest land within 40 km, itself if it is land.
+template <class F> void Campaign::ashore(F f) {
+    const Ground& g = *ground;
+    if (coast_.size() != g.size()) {
+        coast_.assign(g.size(), -1);
+        std::vector<int> queue;
+        for (int c : g.landCells) coast_[size_t(c)] = c, queue.push_back(c);
+        size_t k = 0;
+        for (int round = 0; round < 5; ++round) for (const size_t end = queue.size(); k < end; ++k) for (int d : {0, 2, 4, 6, 1, 3, 5, 7}) if (const int o = g.step(queue[k], d); o >= 0 && coast_[size_t(o)] < 0) coast_[size_t(o)] = coast_[size_t(queue[k])], queue.push_back(o);
+        beach_.assign(g.size(), 0);
+        const int far = int(kCoast / kCell) + 1;
+        for (int c : g.landCells) for (int y = -far; y <= far && !beach_[size_t(c)]; ++y) for (int x = -far; x <= far; ++x) {
+            const int nx = g.x(c) + x, ny = g.y(c) + y;
+            if (nx >= 0 && ny >= 0 && nx < g.w && ny < g.h && !g.land[size_t(ny * g.w + nx)]) { beach_[size_t(c)] = 1; break; }
+        }
+    }
+    View v(*this, coast_);
+    v.hour = hour, v.seed = seed, v.player = player, v.start = 4 * 60 + 45;
+    for (int n = 1; n < kNations; ++n) {
+        v.foes[size_t(n)] = nations[size_t(n)].foes | (size_t(n) < eve_.size() ? eve_[size_t(n)] : 0), v.friends[size_t(n)] = nations[size_t(n)].friends, v.fallen[size_t(n)] = nations[size_t(n)].fallen;
+        for (int m = 1; m < kNations && size_t(m) < eve_.size(); ++m) if (eve_[size_t(m)] >> n & 1) v.threats[size_t(n)] |= 1ull << m, v.foes[size_t(n)] |= 1ull << m;
+    }
+    for (auto& a : answers) if (a.war) v.pledged[a.nation] |= 1ull << a.victim;
+    // Where the armies on the coast would like ships' guns: enemies they know of, by whom their own divisions stand.
+    for (int n = 1; n < kNations; ++n) if (v.foes[size_t(n)] && !known[size_t(n)].empty()) for (size_t i = 0; i < units.size(); ++i) {
+        const Unit& u = units[i];
+        const Report& r = known[size_t(n)][i];
+        if (r.cell < 0 || !beach_[size_t(r.cell)] || u.gone_() || !against(uint8_t(n), u.nation) || (hour - r.hour > 24 && !(r.flags & Report::Peace))) continue;
+        int worth = 0;
+        for (int d = -1; d < 8; ++d) if (const int q = d < 0 ? r.cell : ground->step(r.cell, d); q >= 0) for (int j : at(q)) if (friends(uint8_t(n), units[size_t(j)].nation)) worth += units[size_t(j)].assault == r.cell ? 600 : 150;
+        if (worth) v.needs.push_back({uint8_t(n), {int32_t(ground->mapX(r.cell)), int32_t(ground->mapY(r.cell))}, worth});
+    }
+    // Bombers by day. Those the armies have work for spare a third of their aircraft.
+    if (!night()) for (size_t i = 0; i < wings.size(); ++i) {
+        const Wing& w = wings[i];
+        if ((w.role != Role::Dive && w.role != Role::Bomber) || !v.foes[w.nation] || w.planes < 5 || w.cell < 0) continue;
+        const int spare = w.sortie == Sortie::Rest ? w.planes : w.planes / 3;
+        if (spare >= 4) v.planes.push_back({int32_t(i), w.nation, {int32_t(ground->mapX(w.cell)), int32_t(ground->mapY(w.cell))}, w.reach, int16_t(spare), w.quality, w.role == Role::Dive, false});
+    }
+    f(v);
+}
+
+void Campaign::sail(bool first) {                               // lays out the hour that begins
+    if (sea) ashore([&](navy::Shore& v) { if (first) sea.begin(v); sea.plan(v); });
+}
+
+void Campaign::broadside() {                                    // the hour that ends: shells on the land, and what is told
+    fromSea_.clear();
+    if (!sea) return;
+    for (auto& f : sea.falls) {
+        const int k = coast_.empty() ? -1 : [&] { const int q = ground->cellAt(f.at.x, f.at.y); return q < 0 ? -1 : coast_[size_t(q)]; }();
+        if (k < 0) continue;
+        const double kg = f.shells * 45.3 * std::pow(f.calibre / 150.0, 3);
+        fromSea_.push_back({k, f.nation, int32_t(kg), f.calibre});
+        // Who lies under it without being attacked loses some sleep and some men. As much as the company battle's shells do, about.
+        for (int j : std::vector<int>(at(k))) if (Unit& u = units[size_t(j)]; enemies(f.nation, u.nation) && u.state != State::Away) {
+            const int dead = std::min<int>(u.men / 20, draw(float(kg / 900), j, 91, f.calibre));
+            u.men -= dead, u.lost += dead, nations[u.nation].dead += dead, u.cohesion = int16_t(std::max(150, u.cohesion - draw(float(std::min(12.0, kg / 700)), j, 92, f.calibre)));
+        }
+    }
+    ashore([&](navy::Shore& v) {
+        const auto shot = sea.shot;
+        sea.settle(v);
+        for (auto& [i, n] : shot) if (size_t(i) < wings.size()) { const int lost = std::min<int>(n, wings[size_t(i)].planes); wings[size_t(i)].planes = int16_t(wings[size_t(i)].planes - lost), nations[wings[size_t(i)].nation].planesLost += lost; }
+    });
+    for (auto& n : sea.news) {
+        auto& e = say(Event::Sea, n.nation, ground->cellAt(n.at.x, n.at.y), n.weight, n.text, n.secret);
+        e.other = n.other, e.minute = int8_t(n.second / 60);
+    }
+    sea.news.clear();
+}
+// Guns of ships beside a side's own on a square, as many field guns as would throw that weight in an hour; and the heavy ones among them.
+Aid Campaign::fromSea(int cell, uint8_t nation) const {
+    Aid a;
+    for (auto& f : fromSea_) if (f.cell == cell && friends(nation, f.nation)) { a.guns += float(f.kilograms) / 300; if (f.calibre >= 145) a.heavy += float(f.kilograms) / 300; }
+    return a;
+}
+}  // namespace campaign

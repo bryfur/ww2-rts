@@ -25,14 +25,28 @@ Kind kindOf(const std::string& k) {
     static const std::map<std::string, Kind> names = {{"battleship", Kind::Battleship}, {"battlecruiser", Kind::Battleship}, {"aircraft carrier", Kind::Carrier}, {"escort carrier", Kind::Carrier}, {"seaplane carrier", Kind::Auxiliary},
         {"heavy cruiser", Kind::Cruiser}, {"light cruiser", Kind::Cruiser}, {"cruiser", Kind::Cruiser}, {"armoured cruiser", Kind::Cruiser}, {"minelaying cruiser", Kind::Minelayer}, {"coastal defence ship", Kind::CoastShip},
         {"destroyer", Kind::Destroyer}, {"escort destroyer", Kind::Destroyer}, {"torpedo boat", Kind::TorpedoBoat}, {"submarine", Kind::Submarine}, {"motor torpedo boat", Kind::FastBoat}, {"motor gunboat", Kind::FastBoat},
-        {"escort", Kind::Escort}, {"sloop", Kind::Escort}, {"corvette", Kind::Escort}, {"patrol vessel", Kind::Escort}, {"minesweeper", Kind::Minesweeper}, {"motor minesweeper", Kind::Minesweeper}, {"minelayer", Kind::Minelayer},
-        {"gunboat", Kind::Gunboat}, {"river monitor", Kind::Gunboat}, {"monitor", Kind::Gunboat}, {"merchant", Kind::Merchant}};
+        {"escort", Kind::Escort}, {"sloop", Kind::Escort}, {"corvette", Kind::Escort}, {"patrol vessel", Kind::Escort}, {"minesweeper", Kind::Minesweeper}, {"motor minesweeper", Kind::Minesweeper}, {"minesweeping trawler", Kind::Minesweeper}, {"minelayer", Kind::Minelayer},
+        {"escort ship", Kind::Escort}, {"submarine chaser", Kind::Escort}, {"anti-submarine trawler", Kind::Escort},
+        {"gunboat", Kind::Gunboat}, {"river monitor", Kind::Gunboat}, {"river gunboat", Kind::Gunboat}, {"monitor", Kind::Gunboat}, {"merchant", Kind::Merchant}};
     auto it = names.find(k);
     return it == names.end() ? Kind::Auxiliary : it->second;
+}
+const char* usual(Kind k) {                                     // the row of classes.tsv for a kind
+    static const char* w[] = {"battleship", "aircraft carrier", "light cruiser", "destroyer", "torpedo boat", "submarine", "motor torpedo boat", "escort", "minesweeper", "minelayer", "gunboat", "coastal defence ship", "auxiliary", "merchant"};
+    return w[std::min(int(k), 13)];
 }
 uint32_t mix(const std::string& s) { uint32_t h = 2166136261u; for (unsigned char c : s) h = (h ^ c) * 16777619u; return h; }
 }  // namespace
 
+int Book::basin(Point p) const {
+    for (size_t k = 0; k < basins.size(); ++k) {
+        const auto& o = basins[k].outline;
+        bool in = false;
+        for (size_t i = 0, j = o.size() - 1; i < o.size(); j = i++) if ((o[i].y > p.y) != (o[j].y > p.y) && p.x < o[i].x + (double(o[j].x) - o[i].x) * (double(p.y) - o[i].y) / (double(o[j].y) - o[i].y)) in = !in;
+        if (in) return int(k);
+    }
+    return -1;
+}
 int Book::port(const std::string& name) const { for (size_t i = 0; i < ports.size(); ++i) if (ports[i].name == name) return int(i); return -1; }
 
 Files findFiles() {
@@ -50,7 +64,7 @@ bool read(const Files& f, map::World& world, int zero, int day, Navy& out, std::
 
     if (!book->water.read(world)) { error = "no sea on the map"; return false; }
     Table lanes, passages, bases, ports, berths;
-    if (!open(lanes, f.navy + "/lanes.tsv") || !open(passages, f.navy + "/passages.tsv") || !open(bases, f.oob + "/../map/bases.tsv") || !open(ports, f.navy + "/ports.tsv") || !open(berths, f.navy + "/berths.tsv")) return false;
+    if (!open(lanes, f.navy + "/lanes.tsv") || !open(passages, f.navy + "/passages.tsv") || !open(bases, f.navy + "/../map/bases.tsv") || !open(ports, f.navy + "/ports.tsv") || !open(berths, f.navy + "/berths.tsv")) return false;
     std::map<std::string, const Row*> lane;
     for (auto& r : lanes.rows) lane[lanes.text(r, "kind") + ":" + lanes.text(r, "name")] = &r;
     std::vector<Passage> ways;
@@ -63,6 +77,9 @@ bool read(const Files& f, map::World& world, int zero, int day, Navy& out, std::
         ways.push_back(std::move(p));
     }
     book->water.join(std::move(ways));
+    Table basins;
+    if (!open(basins, f.navy + "/basins.tsv")) return false;
+    for (auto& r : basins.rows) book->basins.push_back({basins.text(r, "name"), int(basins.number(r, "closed")), all(basins.text(r, "outline"))});
     for (auto* t : {&bases, &ports}) for (auto& r : t->rows) {
         const std::string kind = t->text(r, "kind");
         if (kind != "port" && kind != "station") continue;
@@ -94,6 +111,8 @@ bool read(const Files& f, map::World& world, int zero, int day, Navy& out, std::
         return best;
     };
 
+    if (Table t; open(t, f.navy + "/powers.tsv")) { for (auto& r : t.rows) if (const uint8_t c = nation(t.text(r, "country")), p = nation(t.text(r, "power")); c && p) book->power[c] = p; } else return false;
+
     // Classes and what stands for them on the map.
     Table classes, looks, more;
     if (!open(classes, f.navy + "/classes.tsv") || !open(looks, f.units + "/ship_looks.tsv") || !open(more, f.navy + "/looks.tsv")) return false;
@@ -106,9 +125,28 @@ bool read(const Files& f, map::World& world, int zero, int day, Navy& out, std::
         c.tubes = std::atoi(t.c_str()), c.torpedoes = t.find('/') == std::string::npos ? c.tubes : std::atoi(t.c_str() + t.find('/') + 1);
         book->classes.push_back(std::move(c));
     }
+    // The small ones, as the orders of battle describe them; what is not said there is that of their kind.
+    if (Table t; t.read(f.oob + "/small_craft_classes.tsv")) for (auto& r : t.rows) {
+        const std::string who = t.text(r, "nation"), name = t.text(r, "class"), kind = t.text(r, "kind");
+        if (std::any_of(book->classes.begin(), book->classes.end(), [&](const Class& c) { return c.nation == who && c.name == name; })) continue;
+        const Class* like = nullptr;
+        for (auto& c : book->classes) if (c.nation == "*" && (c.name == kind || (!like && c.name == usual(kindOf(kind))))) like = &c;
+        if (!like) { notes.push_back("small_craft_classes.tsv: nothing is known of the kind " + kind); continue; }
+        Class c = *like;
+        const double tons = t.number(r, "tons", 300);
+        c.nation = who, c.name = name, c.knots = int(t.number(r, "speed_kn", c.knots)), c.cruise = std::min(c.cruise, std::max(6, c.knots * 6 / 10)), c.men = int(t.number(r, "men", c.men)), c.mines = int(t.number(r, "mines")), c.asw = int(std::min(4.0, t.number(r, "depth_charge_throwers") * 1.5));
+        // Length, beam and draught follow from the tons well enough for a place at a quay [ours]: 183 t are 45 m, 923 t 88 m.
+        c.length = int(std::lround(7.6 * std::pow(tons, 0.345) * (c.knots > 30 && tons > 200 ? 1.1 : 1))), c.beam = std::max(3, c.length / 9), c.draught = std::max(6, int(std::lround(3.2 * std::pow(tons, 0.31))));
+        int n = 0, mm = 0;
+        c.guns = std::sscanf(t.text(r, "guns").c_str(), "%dx %d", &n, &mm) == 2 ? guns(std::to_string(n) + "x" + std::to_string(mm)) : Guns{};
+        c.flak = mm > 0 ? 3 : 1;
+        c.tubes = c.torpedoes = std::atoi(t.text(r, "torpedo_tubes").c_str());
+        book->classes.push_back(std::move(c));
+    }
     auto classOf = [&](const std::string& nation, const std::string& cls, const std::string& name, const std::string& kind) {
         for (const std::string& n : {name, cls}) if (!n.empty()) for (size_t i = 0; i < book->classes.size(); ++i) if (book->classes[i].nation == nation && book->classes[i].name == n) return int(i);
         for (size_t i = 0; i < book->classes.size(); ++i) if (book->classes[i].nation == "*" && book->classes[i].name == kind) return int(i);
+        for (size_t i = 0; i < book->classes.size(); ++i) if (book->classes[i].nation == "*" && book->classes[i].name == usual(kindOf(kind))) return int(i);
         return -1;
     };
     auto model = [&](const std::string& name, double length, double draught) {
@@ -123,7 +161,7 @@ bool read(const Files& f, map::World& world, int zero, int day, Navy& out, std::
             if (!found && looks.text(r, "name").empty() && looks.text(r, "class") == cls) found = &r;
         }
         if (found) return model(looks.text(*found, "model"), looks.number(*found, "length", 100), looks.number(*found, "draught", 4));
-        for (const std::string& k : {cls, kind}) for (auto& r : more.rows) if (more.text(r, "class") == k) return model(more.text(r, "model"), more.number(r, "length", 100), more.number(r, "draught", 4));
+        for (const std::string& k : {cls, kind, std::string(usual(kindOf(kind)))}) for (auto& r : more.rows) if (more.text(r, "class") == k) return model(more.text(r, "model"), more.number(r, "length", 100), more.number(r, "draught", 4));
         return -1;
     };
 
@@ -142,6 +180,7 @@ bool read(const Files& f, map::World& world, int zero, int day, Navy& out, std::
     for (auto& r : flotillas.rows) flotilla[flotillas.text(r, "id")] = {flotillas.text(r, "name"), portOf(flotillas.text(r, "base"), flotillas.text(r, "lat"), flotillas.text(r, "lon"))};
     std::map<std::string, std::vector<int>> groups;             // nation, group, port: ships
     std::set<std::string> nameless;
+    int inland = 0;
     auto take = [&](const std::string& path, const char* table, bool must) {
         Table t;
         if (!t.read(path)) { if (must) error = "no " + path; return false; }
@@ -167,12 +206,13 @@ bool read(const Files& f, map::World& world, int zero, int day, Navy& out, std::
             else if (state == "reserve") s.state = State::Reserve;
             else if (state == "school") s.state = State::School;
             if (t.text(r, "commissioned").empty() && s.state == State::Ready && (state == "building" || state == "planned" || state == "later")) continue;
+            if (port < 0 && !t.text(r, "lat").empty()) { ++inland; continue; }           // on rivers and lakes: not here
             if (port < 0) {                                     // the port of its kind and country, or any
                 int size = 0;
                 for (size_t i = 0; i < book->ports.size(); ++i) if (!book->ports[i].station && book->ports[i].nation == who && book->ports[i].size > size) size = book->ports[i].size, port = int(i);
                 if (port < 0) { notes.push_back("no port for " + s.name); continue; }
             }
-            s.home = int16_t(port), s.miles = c.range, s.torpedoes = int16_t(c.torpedoes), s.mines = int16_t(s.kind == Kind::Minelayer || s.name == "Gryf" ? c.mines : 0);
+            s.home = int16_t(port), s.miles = c.range, s.torpedoes = int16_t(c.torpedoes), s.mines = int16_t(s.kind == Kind::Minelayer ? c.mines : 0);
             // How good a crew is: years in service, up to three. Invented, as the steps between the navies are.
             const int years = joined > -900000 ? std::clamp((now - joined) / 8766, 0, 3) : 3;
             s.skill = int16_t(420 + 70 * years + (who == "United Kingdom" || who == "Germany" ? 60 : 0));
@@ -185,8 +225,9 @@ bool read(const Files& f, map::World& world, int zero, int day, Navy& out, std::
         return true;
     };
     if (!take(f.oob + "/ships.tsv", "ships", true) || !take(f.oob + "/submarines.tsv", "submarines", true)) return false;
-    if (!take(f.oob + "/small_craft.tsv", "ships", false) && !take(f.navy + "/small_until_oob.tsv", "ships", false)) notes.push_back("no small craft");
+    if (!take(f.oob + "/small_craft.tsv", "ships", false)) notes.push_back("no small craft: data/oob/small_craft.tsv is not there");
 
+    if (inland) notes.push_back(std::to_string(inland) + " craft of rivers and lakes left out");
     auto found = [&](uint8_t who, const std::string& name) { for (size_t i = 0; i < out.ships.size(); ++i) if (out.ships[i].nation == who && out.ships[i].name == name) return int(i); return -1; };
     auto rank = [&](int i) { const Ship& s = out.ships[size_t(i)]; return std::pair(-s.tons, i); };
     auto form = [&](std::string name, std::vector<int> list) {
@@ -227,13 +268,13 @@ bool read(const Files& f, map::World& world, int zero, int day, Navy& out, std::
     // Two or more destroyers or cruisers of one port without a flotilla of their own go together, four at a time.
     for (size_t i = 0; i < out.squadrons.size(); ++i) {
         Squadron& q = out.squadrons[i];
-        if (q.ships.size() != 1 || q.sea() || (q.kind != Kind::Destroyer && q.kind != Kind::Cruiser && q.kind != Kind::TorpedoBoat && q.kind != Kind::Minesweeper && q.kind != Kind::Escort) || q.name != out.ships[size_t(q.ships[0])].name) continue;
+        if (q.ships.size() != 1 || q.sea() || (q.kind != Kind::Destroyer && q.kind != Kind::Cruiser && q.kind != Kind::TorpedoBoat && q.kind != Kind::Minesweeper && q.kind != Kind::Escort && q.kind != Kind::Gunboat) || q.name != out.ships[size_t(q.ships[0])].name) continue;
         for (size_t j = i + 1; j < out.squadrons.size() && q.ships.size() < 4; ++j) {
             Squadron& o = out.squadrons[j];
             if (o.nation != q.nation || o.kind != q.kind || o.home != q.home || o.sea() || o.ships.size() != 1 || o.name != out.ships[size_t(o.ships[0])].name) continue;
             q.ships.push_back(o.ships[0]), out.ships[size_t(o.ships[0])].squadron = int(i), o.ships.clear();
         }
-        if (q.ships.size() > 1) q.name = std::string(q.kind == Kind::Destroyer ? "Destroyers" : q.kind == Kind::Cruiser ? "Cruisers" : q.kind == Kind::TorpedoBoat ? "Torpedo boats" : q.kind == Kind::Minesweeper ? "Minesweepers" : "Escorts") + " at " + book->ports[size_t(q.home)].name;
+        if (q.ships.size() > 1) q.name = std::string(q.kind == Kind::Destroyer ? "Destroyers" : q.kind == Kind::Cruiser ? "Cruisers" : q.kind == Kind::TorpedoBoat ? "Torpedo boats" : q.kind == Kind::Minesweeper ? "Minesweepers" : q.kind == Kind::Gunboat ? "Gunboats" : "Escorts") + " at " + book->ports[size_t(q.home)].name;
     }
     std::vector<Squadron> kept;
     for (auto& q : out.squadrons) if (!q.ships.empty()) { for (int i : q.ships) out.ships[size_t(i)].squadron = int(kept.size()); kept.push_back(std::move(q)); }

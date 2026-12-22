@@ -91,7 +91,8 @@ struct Squadron {
     int32_t sailed = -1;                                        // hour it left port; -1: in port
     int32_t rest = 0;                                           // hour until which it stays in port, to coal and mend
     int16_t knots = 0;                                          // in the hour laid out
-    int32_t seen = -1;                                          // hour an enemy last saw it, and knows that he did
+    int32_t war = -1;                                           // hour its country went to war, as it was told
+    int32_t seen = -1;                                          // hour an enemy last saw it, and it knows that he did
     bool sea() const { return port < 0 && station < 0; }
 };
 enum class Why : int16_t { None, Peace, Plan, Land, Enemy, Mines, Trade, Home, Fuel, Harm, BaseLost, TooStrong, Player, kWhys };
@@ -171,14 +172,20 @@ public:
     int hour = 0;
     uint64_t seed = 1;
     uint8_t player = 0;
+    int start = 0;                                              // minute the war began, from its hour 0: the first shots of ships fall then
+    int first() const { return start / 60; }
+    int firstMinute() const { return start % 60; }
     std::array<uint64_t, kNations> foes{}, friends{};           // by country id; foes: at war, or about to attack
+    std::array<uint64_t, kNations> threats{};                   // who stands ready to attack it, war or not
     std::array<bool, kNations> fallen{};                        // no army left in the field
     virtual uint8_t owner(Point p) const = 0;                   // who holds the land there, or the land nearest to it; 0 nobody
+    std::array<uint64_t, kNations> pledged{};                   // whose ships it lets in though it is not at war yet: allies and those it has given its word
     virtual bool stands(const std::string& unit, uint8_t nation, Point p) const = 0;       // whether the troops a battery belongs to still hold it
     std::vector<Need> needs;
     std::vector<Planes> planes;
     bool enemies(uint8_t a, uint8_t b) const { return foes[a] >> b & 1 || foes[b] >> a & 1; }
     bool allied(uint8_t a, uint8_t b) const { return a == b || (friends[a] >> b & 1); }
+    bool lets(uint8_t a, uint8_t b) const { return allied(a, b) || (pledged[a] >> b & 1) || (pledged[b] >> a & 1); }
     bool war(uint8_t n) const { return foes[n] != 0; }
 };
 
@@ -194,7 +201,10 @@ struct Plan {                                                   // data/navy/pla
     std::string port;
 };
 
+struct Basin { std::string name; int closed = 0; std::vector<Point> outline; };
 struct Book {                                                   // never changes during a war
+    std::vector<Basin> basins;                                  // data/navy/basins.tsv
+    int basin(Point p) const;                                   // -1: none
     Water water;
     std::vector<Class> classes;
     std::vector<Model> models;
@@ -202,6 +212,7 @@ struct Book {                                                   // never changes
     std::vector<Plan> plans;
     std::vector<std::string> nations;                           // by country id
     std::shared_ptr<const map::Weather> weather;                // null: fair everywhere
+    std::array<uint8_t, kNations> power{};                      // [country]: whose fleet uses its harbours: Britain's at Gibraltar, Malta and Alexandria
     int port(const std::string& name) const;
 };
 
@@ -224,6 +235,7 @@ public:
     std::vector<Fall> falls;
     std::vector<News> coming;                                   // told by settle(), when it has been seen
     std::vector<News> news;                                     // told, until somebody takes them
+    std::vector<std::pair<int32_t, int16_t>> shot;              // aircraft lost over ships in this hour: Planes::group, how many
 
     explicit operator bool() const { return book != nullptr && !ships.empty(); }
     void begin(const Shore& s);                                 // once, before the first plan()
@@ -250,6 +262,7 @@ public:
     int length(const Squadron& q) const;                        // of its line, metres
     int fit(const Squadron& q) const;                           // ships that can fight
     int miles(const Squadron& q) const;                         // fuel of the shortest legged
+    double worth(const Ship& s) const;
     double strength(const Squadron& q) const;                   // in gunfire; a destroyer is about 10
     std::string place(Point p) const;                           // "off Hel"
     static int gap(Kind k) { return k == Kind::Battleship || k == Kind::Carrier ? 700 : k == Kind::Cruiser || k == Kind::CoastShip ? 500 : k == Kind::FastBoat ? 120 : 300; }
@@ -264,6 +277,14 @@ private:
     bool head(const Shore& s, int q, Point to, int port);       // a new path
     void lay(const Shore& s, int q);                            // its hour, from what is left of the path
     void pack(int q);                                           // drops what lies far behind it
+    void moor(int ship, int port);                              // finds it a berth
+    void bend(Squadron& q, Point to, uint8_t limit) const;      // goes on to a place, with room to turn
+    double span(const Squadron& q) const;                       // metres of its path
+    Point along(const Squadron& q, double way) const;
+    int tail(const Squadron& q) const;                          // metres from the leader's end of the way until the last ship lies still
+    bool within(const Squadron& q, Point p, int reach) const { return apart(along(q, q.gone), p) < reach; }
+    bool friendly(const Shore& s, uint8_t nation, int port) const;
+    uint8_t holder(const Shore& s, Point p) const { const uint8_t o = s.owner(p); return o < kNations && book->power[o] ? book->power[o] : o; }
     void join(const Shore& s);                                  // ships that become ready, bases that are lost
     void give(int ship, State end, Cause c, uint8_t by, Point at, int second, const std::string& fate);
     void look(const Shore& s);                                  // who sees whom
@@ -282,11 +303,13 @@ private:
     void bombard(const Shore& s);
     void minefields(const Shore& s);
     void raids(const Shore& s);
+    std::vector<std::vector<int32_t>> needs_;                   // [nation][sea]: the enemy's strength at home there, looked at twice a day
     std::vector<std::pair<int32_t, Ship>> after_;               // ships as they will be when the hour is over
     std::vector<std::pair<int32_t, Battery>> works_;            // and batteries
     Ship& will(int ship);
     Battery& stays(int battery);
     template <class A> void visit(A& a);
+    bool sound() const;                                         // every index in range
 };
 
 // Files and folders of data/: load.cpp. zero: the day of src/calendar.hpp on which the war's hour 0 lies; day: the first of this war, by the

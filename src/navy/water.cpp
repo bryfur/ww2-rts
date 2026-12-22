@@ -14,7 +14,7 @@ namespace navy {
 namespace {
 constexpr int kDx[8] = {1, 1, 0, -1, -1, -1, 0, 1}, kDy[8] = {0, 1, 1, 1, 0, -1, -1, -1};
 constexpr int kParts = 8, kFine = Water::kSide * kParts;        // parts of 500 m
-constexpr uint32_t kSurvey = 1;                                 // goes up when read() comes to say something else
+constexpr uint32_t kSurvey = 2;                                 // goes up when read() comes to say something else
 struct Head { char magic[8]; uint32_t version, packed; uint64_t map; };
 }  // namespace
 
@@ -88,14 +88,14 @@ bool Water::read(map::World& world, bool afresh) {
         for (int k = 0; k <= steps && ok; ++k) ok = wet(int(std::lround(ax + double(bx - ax) * k / steps)), int(std::lround(ay + double(by - ay) * k / steps)));
         if (ok) links_[size_t(s)] |= uint8_t(1 << d);
     }
-    // Both ways or not at all; and no ponds: whatever has fewer than sixty squares together is left out.
+    // Both ways or not at all; and no ponds: whatever has fewer than 250 squares together is left out, lagoons behind their spits too.
     for (int s = 0; s < int(n); ++s) for (int d = 0; d < 8; ++d) if (links_[size_t(s)] >> d & 1) if (const int o = s + kDy[d] * kSide + kDx[d]; !(links_[size_t(o)] >> (d ^ 4) & 1)) links_[size_t(s)] &= uint8_t(~(1 << d));
     std::vector<uint8_t> seen(n, 0);
     for (int s = 0; s < int(n); ++s) if (links_[size_t(s)] && !seen[size_t(s)]) {
         std::vector<int> all{s};
         seen[size_t(s)] = 1;
         for (size_t k = 0; k < all.size(); ++k) for (int d = 0; d < 8; ++d) if (links_[size_t(all[k])] >> d & 1) if (const int o = all[k] + kDy[d] * kSide + kDx[d]; !seen[size_t(o)]) seen[size_t(o)] = 1, all.push_back(o);
-        if (all.size() < 60) for (int o : all) links_[size_t(o)] = 0;
+        if (all.size() < 250) for (int o : all) links_[size_t(o)] = 0;
     }
     return true;
 }
@@ -166,15 +166,22 @@ std::vector<Point> Water::way(Point from, Point to, const Ship& s, std::vector<i
     thread_local uint32_t round = 0;
     if (marks.empty()) marks.assign(size_t(kSide) * kSide, {0, -1, 0, 0});
     ++round;
+    thread_local std::vector<uint32_t> shy;                     // squares to keep away from, by round
+    if (shy.empty()) shy.assign(size_t(kSide) * kSide, 0);
+    if (s.avoid) for (auto& [c, r] : *s.avoid) if (const int o = at(c); o >= 0) {
+        const int far = (r + 2000) / kSquare + 1;
+        for (int y = std::max(0, o / kSide - far); y <= std::min(kSide - 1, o / kSide + far); ++y) for (int x = std::max(0, o % kSide - far); x <= std::min(kSide - 1, o % kSide + far); ++x) if (const int q = y * kSide + x; shy[size_t(q)] != round && links_[size_t(q)] && apart(middle(q), c) < r + 2000) shy[size_t(q)] = round;
+    }
+    bool deep = false;
+    for (auto& c : shoals) deep |= s.draught > c.draught;
     auto extra = [&](int q) {
         int e = place_[size_t(q)] == kClear ? 0 : 900;          // rather not along the coast
-        if (s.avoid) { const Point p = middle(q); for (auto& [c, r] : *s.avoid) if (std::abs(double(p.x) - c.x) < r + 3000 && std::abs(double(p.y) - c.y) < r + 3000 && apart(p, c) < r + 2000) e += 60000; }
-        for (auto& c : shoals) if (s.draught > c.draught) if (const Point p = middle(q); std::abs(double(p.x) - c.at.x) < c.radius && std::abs(double(p.y) - c.at.y) < c.radius && apart(p, c.at) < c.radius) e += 400000;
+        if (shy[size_t(q)] == round) e += 60000;
+        if (deep) for (auto& c : shoals) if (s.draught > c.draught) if (const Point p = middle(q); std::abs(double(p.x) - c.at.x) < c.radius && std::abs(double(p.y) - c.at.y) < c.radius && apart(p, c.at) < c.radius) e += 400000;
         return e;
     };
     const int bx = b % kSide, by = b / kSide;
-    // A canal may be shorter than the way round, so the guess of what is still to come must not be too high: straight lines, less a little.
-    auto rest = [&](int q) { const double dx = q % kSide - bx, dy = q / kSide - by; return int(std::sqrt(dx * dx + dy * dy) * 3950); };
+    auto rest = [&](int q) { const int dx = std::abs(q % kSide - bx), dy = std::abs(q / kSide - by); return std::max(dx, dy) * 4000 + std::min(dx, dy) * 1657; };
     using Entry = std::pair<int, int>;
     std::priority_queue<Entry, std::vector<Entry>, std::greater<>> queue;
     marks[size_t(a)] = {0, -1, 0, round}, queue.push({rest(a), a});

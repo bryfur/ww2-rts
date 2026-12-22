@@ -1,23 +1,25 @@
 # Model of a class that data/units/ship_looks.tsv does not name: a class of data/navy/classes.tsv, else a kind.
 class	model	length	draught
-Type 1923	T23	87.7	2.8
-Type 1924	T24	92.6	2.8
-Type 1935	T35	84.3	2.6
-S-boat	SBoot	34.6	1.7
-R-boat	RBoot	37	1.5
-M35	M35	68.4	2.6
-M15	M35	68.4	2.6
-F-boat	T35	84.3	2.6
+Type 23	T23	87.7	2.8
+Type 24	T24	92.6	2.8
+Type 35	T35	84.3	2.6
+S 10 / S 18	SBoot	34.6	1.7
+R 25	RBoot	37	1.5
+Type 1935	M35	68.4	2.6
+Type 1916	M35	68.4	2.6
+F (Flottenbegleiter)	T35	84.3	2.6
 Gryf	Gryf	103.2	3.6
-Haller	Haller	55	2.9
+Filin	Haller	55	2.9
 Jaskółka	Jaskolka	45	1.7
 Mazur	T23	87.7	2.8
-old torpedo boat	T23	87.7	2.8
+G 7 (1911)	T23	87.7	2.8
 Brummer	Grille	135	4.2
 Bremse	Grille	135	4.2
 Grille	Grille	135	4.2
-tender	Grille	135	4.2
+Hela / Grille	Grille	135	4.2
+depot ship	Passenger	130	5.2
 tanker	Uckermark	176	9.3
+merchant ship	Passenger	130	5.2
 minelayer	Passenger	130	5.2
 torpedo boat	T24	92.6	2.8
 motor torpedo boat	SBoot	34.6	1.7
@@ -29,3 +31,4 @@ gunboat	Haller	55	2.9
 auxiliary	Passenger	130	5.2
 training ship	Passenger	130	5.2
 merchant	Tramp	120	7
+river monitor	MonitorPL	36	1

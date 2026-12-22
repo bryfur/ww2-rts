@@ -5,7 +5,7 @@ Destroyer Wicher	Poland	Wicher	18.62	54.53	Patrol		18.70 54.56	6	plwiki	high	on 
 Destroyer Flotilla 1	Germany	Z15 Erich Steinbrinck|Z2 Georg Thiele|Z4 Richard Beitzen|Z14 Friedrich Ihn	18.95	54.98	Block		18.95 54.95	25	navhist	medium	at sea under the officer commanding torpedo boats; the place, north of Hel, is ours
 Destroyer Flotilla 4, first half	Germany	Z9 Wolfgang Zenker|Z11 Bernd von Arnim	19.25	54.70	Block		19.2 54.68	15	navhist	medium	in the bay of Danzig; the place is ours
 Reconnaissance Forces	Germany	Nürnberg|Leipzig|Köln	17.6	55.35	Patrol		17.6 55.35	40	navhist	medium	in the Baltic, ordered to the North Sea on 1 September; the place is ours
-1st Minesweeping Flotilla	Germany	T.196|M.1|M.3|M.4|M.5|M.7|M.8|M.111|M.132	19.2	54.85	Hunt		19.1 54.88	20	navhist	medium	off the bay of Danzig; the place is ours
+Minesweeping Flotilla 1	Germany	M 1|M 3|M 4|M 5|M 7|M 8|M 111|M 132	19.2	54.85	Hunt		19.1 54.88	20	navhist	medium	off the bay of Danzig; the place is ours
 U-boats off Danzig	Germany	U-31|U-32|U-35	19.05	55.10	Patrol		19.05 55.05	25	navhist	high	to lay mines before the bay
 U-14	Germany	U-14	19.3	54.95	Patrol		19.3 54.95	20	navhist	high	off the bay of Danzig
 U-18	Germany	U-18	18.6	55.05	Patrol		18.6 55.05	20	navhist	high	off the bay of Danzig
@@ -29,3 +29,6 @@ U-46	Germany	U-46	-14.0	46.0	Raid		-14.0 46.0	80	navhist	medium
 U-47	Germany	U-47	-9.8	45.7	Raid		-9.8 45.7	80	navhist	medium	
 U-48	Germany	U-48	-13.0	48.8	Raid		-13.0 48.8	80	navhist	medium	
 U-52	Germany	U-52	-14.5	44.5	Raid		-14.5 44.5	80	navhist	medium	
+Motor Torpedo Boat Flotilla 1	Germany	S 10|S 11|S 12|S 13|S 18|S 19	19.35	54.70	Patrol		19.10 54.62	12	navhist	medium	blockades the Bay of Danzig, from Pillau; the place is ours
+Motor Minesweeper Flotilla 3	Germany	R 33|R 35|R 36	19.40	54.66	Sweep		19.05 54.55	12	navhist	medium	in the Bay of Danzig; the place is ours
+Escort Flotilla, eastern half	Germany	F 7|F 8|F 9|F 10	18.55	55.05	Hunt		18.60 54.98	18	navhist	medium	with the minesweepers off the Bay of Danzig; the place is ours

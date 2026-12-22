@@ -48,7 +48,7 @@ foreach(s terrain things)                      # the same vertices, seen from th
   list(APPEND SPV_H ${SPV}/${s}_shadow.h)
 endforeach()
 
-add_library(worldmap STATIC src/map/world.cpp src/map/things.cpp src/map/bridges.cpp)
+add_library(worldmap STATIC src/map/world.cpp src/map/things.cpp src/map/bridges.cpp src/map/weather.cpp)
 target_link_libraries(worldmap PUBLIC libzstd.a)
 
 function(area name)                             # a library from src/<name>/

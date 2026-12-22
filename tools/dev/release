@@ -21,3 +21,12 @@ mkdir -p ~/.local/share/applications
 printf '[Desktop Entry]\nType=Application\nName=WW2 (working title)\nComment=Europe, 1 September 1939\nExec=%s/play\nPath=%s\nCategories=Game;StrategyGame;\nTerminal=false\n' "$to" "$to" > ~/.local/share/applications/ww2-rts.desktop
 echo "installed $v in $to"; ls -la "$to" "$to/map"
 R
+# The installed copy plays five scripts, as the owner would start it.
+ssh bryan-ld "bash -s" -- "$(printf %q "$PWD")" <<'R'
+T=$(mktemp -d -p /mnt/games/ww2-data/tmp trial.XXXX); bad=0
+for f in first battle war desk stand; do
+  x=; case $f in first|desk) x=--front;; esac; mkdir "$T/$f"
+  WW2_TRIAL=1 WW2_SAVES=$T/$f timeout 300 nice -n 19 /mnt/games/WW2/play --size 1280x720 $x --play "$1/tools/dev/$f-test.txt" > "$T/$f/log" 2>&1 && echo "installed copy: $f ok" || { echo "installed copy: $f FAILED, $T/$f/log"; bad=1; }
+done
+exit $bad
+R

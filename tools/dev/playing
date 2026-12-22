@@ -1,0 +1,10 @@
+#!/bin/bash
+# Is the owner of bryan-ld at a game there? Ends with 0 and says which if so, else with 1. Our own programs do not count: what runs from out/, and the
+# installed copy while tools/dev/release tries it (WW2_TRIAL is set then). Every script that starts something there asks this first.
+[ "$(hostname)" = bryan-ld ] || exec ssh -o ControlMaster=no -o ControlPath=none bryan-ld bash -s < "$(readlink -f "$0")"
+for p in $(pgrep -x Wow.exe) $(ps -eo pid=,comm=,args= | awk '$2 !~ /^(bash|sh|ssh|sshd|sshd-session|pgrep|timeout|nice|awk|ps|grep)$/ && index($0, "Warcraft\\") {print $1}'); do echo "World of Warcraft ($p)"; exit 0; done
+for p in $(pgrep -x ww2); do
+  [ "$(readlink /proc/$p/exe)" = /mnt/games/WW2/ww2 ] || continue
+  tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -q '^WW2_TRIAL=' || { echo "the installed game ($p)"; exit 0; }
+done
+exit 1

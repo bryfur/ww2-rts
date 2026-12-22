@@ -1,0 +1,175 @@
+unit	parent	nation	name	model	number	note	source	confidence
+# Tanks and armoured cars with guns of the armies in the west and in Norway on 10 May 1940, unit by unit. unit: id in units_1940-05-10.tsv, or a battalion of its own under the army in parent. The measure for the campaign.
+# Germany: tanks with the troops as counted for that day (Jentz). France: establishments (45 light, 35 B1 bis in a battalion), without depots, North Africa and Syria. Not here: the 1st Armoured Division, which landed from 15 May with 114 light and 143 cruiser tanks, the Dutch, who had 39 armoured cars and no tank.
+ger_pz1		Germany	1st Panzer Division	Panzer I	52		jentz	high
+ger_pz1		Germany	1st Panzer Division	Panzer II	98		jentz	high
+ger_pz1		Germany	1st Panzer Division	Panzer III	58		jentz	high
+ger_pz1		Germany	1st Panzer Division	Panzer IV	40		jentz	high
+ger_pz1		Germany	1st Panzer Division	Panzerbefehlswagen	8		jentz	high
+ger_pz2		Germany	2nd Panzer Division	Panzer I	45		jentz	high
+ger_pz2		Germany	2nd Panzer Division	Panzer II	115		jentz	high
+ger_pz2		Germany	2nd Panzer Division	Panzer III	58		jentz	high
+ger_pz2		Germany	2nd Panzer Division	Panzer IV	32		jentz	high
+ger_pz2		Germany	2nd Panzer Division	Panzerbefehlswagen	16		jentz	high
+ger_pz3		Germany	3rd Panzer Division	Panzer I	117		jentz	high
+ger_pz3		Germany	3rd Panzer Division	Panzer II	129		jentz	high
+ger_pz3		Germany	3rd Panzer Division	Panzer III	42		jentz	high
+ger_pz3		Germany	3rd Panzer Division	Panzer IV	26		jentz	high
+ger_pz3		Germany	3rd Panzer Division	Panzerbefehlswagen	27		jentz	high
+ger_pz4		Germany	4th Panzer Division	Panzer I	135		jentz	high
+ger_pz4		Germany	4th Panzer Division	Panzer II	105		jentz	high
+ger_pz4		Germany	4th Panzer Division	Panzer III	40		jentz	high
+ger_pz4		Germany	4th Panzer Division	Panzer IV	24		jentz	high
+ger_pz4		Germany	4th Panzer Division	Panzerbefehlswagen	10		jentz	high
+ger_pz5		Germany	5th Panzer Division	Panzer I	97		jentz	high
+ger_pz5		Germany	5th Panzer Division	Panzer II	120		jentz	high
+ger_pz5		Germany	5th Panzer Division	Panzer III	52		jentz	high
+ger_pz5		Germany	5th Panzer Division	Panzer IV	30		jentz	high
+ger_pz5		Germany	5th Panzer Division	Panzerbefehlswagen	16		jentz	high
+ger_pz6		Germany	6th Panzer Division	Panzer II	60		jentz	high
+ger_pz6		Germany	6th Panzer Division	Panzer 35(t)	118		jentz	high
+ger_pz6		Germany	6th Panzer Division	Panzer IV	31		jentz	high
+ger_pz6		Germany	6th Panzer Division	Panzerbefehlswagen	14		jentz	high
+ger_pz7		Germany	7th Panzer Division	Panzer I	34		jentz	high
+ger_pz7		Germany	7th Panzer Division	Panzer II	68		jentz	high
+ger_pz7		Germany	7th Panzer Division	Panzer 38(t)	91		jentz	high
+ger_pz7		Germany	7th Panzer Division	Panzer IV	24		jentz	high
+ger_pz7		Germany	7th Panzer Division	Panzerbefehlswagen	8		jentz	high
+ger_pz8		Germany	8th Panzer Division	Panzer II	58		jentz	high
+ger_pz8		Germany	8th Panzer Division	Panzer 38(t)	116		jentz	high
+ger_pz8		Germany	8th Panzer Division	Panzer IV	23		jentz	high
+ger_pz8		Germany	8th Panzer Division	Panzerbefehlswagen	15		jentz	high
+ger_pz9		Germany	9th Panzer Division	Panzer I	30		jentz	high
+ger_pz9		Germany	9th Panzer Division	Panzer II	54		jentz	high
+ger_pz9		Germany	9th Panzer Division	Panzer III	41		jentz	high
+ger_pz9		Germany	9th Panzer Division	Panzer IV	16		jentz	high
+ger_pz9		Germany	9th Panzer Division	Panzerbefehlswagen	12		jentz	high
+ger_pz10		Germany	10th Panzer Division	Panzer I	44		jentz	high
+ger_pz10		Germany	10th Panzer Division	Panzer II	113		jentz	high
+ger_pz10		Germany	10th Panzer Division	Panzer III	58		jentz	high
+ger_pz10		Germany	10th Panzer Division	Panzer IV	32		jentz	high
+ger_pz10		Germany	10th Panzer Division	Panzerbefehlswagen	18		jentz	high
+ger_pzabt40	ger_c21	Germany	40th Tank Battalion for special duty	Panzer I	29	In Norway	jentz	high
+ger_pzabt40	ger_c21	Germany	40th Tank Battalion for special duty	Panzer II	18	In Norway	jentz	high
+ger_pzabt40	ger_c21	Germany	40th Tank Battalion for special duty	Panzerbefehlswagen	4	In Norway	jentz	high
+ger_pzabt40	ger_c21	Germany	40th Tank Battalion for special duty	Neubaufahrzeug	3	In Norway	jentz	high
+fra_dcr1		France	1st Armoured Division	Hotchkiss H 39	90	Establishment, not a count	niehorster	high
+fra_dcr1		France	1st Armoured Division	Char B1 bis	68	Establishment, not a count	niehorster	high
+fra_dcr2		France	2nd Armoured Division	Hotchkiss H 39	90	Establishment, not a count	niehorster	high
+fra_dcr2		France	2nd Armoured Division	Char B1 bis	70	Establishment, not a count	niehorster	high
+fra_dcr3		France	3rd Armoured Division	Hotchkiss H 39	90	Establishment, not a count	niehorster	high
+fra_dcr3		France	3rd Armoured Division	Char B1 bis	70	Establishment, not a count	niehorster	high
+fra_dcr4x	fra_gqg	France	Battalions of the later 4th Armoured Division	Renault R 35	135	The division was put together only from 15 May; its battalions were in training on this day	niehorster	high
+fra_dcr4x	fra_gqg	France	Battalions of the later 4th Armoured Division	Renault D2	45	The division was put together only from 15 May; its battalions were in training on this day	niehorster	high
+fra_dcr4x	fra_gqg	France	Battalions of the later 4th Armoured Division	Char B1 bis	50	The division was put together only from 15 May; its battalions were in training on this day	niehorster	high
+fra_dlm1		France	1st Light Mechanised Division	Hotchkiss H 35	80	Establishment, not a count	niehorster	high
+fra_dlm1		France	1st Light Mechanised Division	Somua S 35	80	Establishment, not a count	niehorster	high
+fra_dlm1		France	1st Light Mechanised Division	Panhard 178	40	Establishment, not a count	niehorster	high
+fra_dlm1		France	1st Light Mechanised Division	Renault AMR	60	Establishment, not a count	niehorster	high
+fra_dlm2		France	2nd Light Mechanised Division	Hotchkiss H 35	80	Establishment, not a count	niehorster	high
+fra_dlm2		France	2nd Light Mechanised Division	Somua S 35	80	Establishment, not a count	niehorster	high
+fra_dlm2		France	2nd Light Mechanised Division	Renault FT	60	Establishment, not a count	niehorster	high
+fra_dlm2		France	2nd Light Mechanised Division	Panhard 178	40	Establishment, not a count	niehorster	high
+fra_dlm3		France	3rd Light Mechanised Division	Hotchkiss H 35	60	Establishment, not a count	niehorster	high
+fra_dlm3		France	3rd Light Mechanised Division	Hotchkiss H 39	80	Establishment, not a count	niehorster	high
+fra_dlm3		France	3rd Light Mechanised Division	Somua S 35	80	Establishment, not a count	niehorster	high
+fra_dlm3		France	3rd Light Mechanised Division	Panhard 178	40	Establishment, not a count	niehorster	high
+fra_dlc1		France	1st Light Cavalry Division	Hotchkiss H 35	12	Establishment, not a count	niehorster	high
+fra_dlc1		France	1st Light Cavalry Division	Panhard 178	12	Establishment, not a count	niehorster	high
+fra_dlc1		France	1st Light Cavalry Division	Renault AMR	20	Establishment, not a count	niehorster	high
+fra_dlc2		France	2nd Light Cavalry Division	Hotchkiss H 35	12	Establishment, not a count	niehorster	high
+fra_dlc2		France	2nd Light Cavalry Division	Panhard 178	12	Establishment, not a count	niehorster	high
+fra_dlc2		France	2nd Light Cavalry Division	Renault AMR	20	Establishment, not a count	niehorster	high
+fra_dlc3		France	3rd Light Cavalry Division	Hotchkiss H 35	12	Establishment, not a count	niehorster	high
+fra_dlc3		France	3rd Light Cavalry Division	Somua S 35	3	Establishment, not a count	niehorster	high
+fra_dlc3		France	3rd Light Cavalry Division	Panhard 178	12	Establishment, not a count	niehorster	high
+fra_dlc4		France	4th Light Cavalry Division	Hotchkiss H 35	12	Establishment, not a count	niehorster	high
+fra_dlc4		France	4th Light Cavalry Division	Panhard 178	12	Establishment, not a count	niehorster	high
+fra_dlc4		France	4th Light Cavalry Division	Renault AMR	20	Establishment, not a count	niehorster	high
+fra_dlc5		France	5th Light Cavalry Division	Hotchkiss H 39	12	Establishment, not a count	niehorster	high
+fra_dlc5		France	5th Light Cavalry Division	Panhard 178	12	Establishment, not a count	niehorster	high
+fra_dlc5		France	5th Light Cavalry Division	Renault AMR	20	Establishment, not a count	niehorster	high
+fra_bcc1	fra_a4	France	Tank Battalion 1	Renault R 35	45	Its army is from memory	niehorster,memory	medium
+fra_bcc3	fra_a2	France	Tank Battalion 3	Renault R 35	45	Its army is from memory	niehorster,memory	medium
+fra_bcc4	fra_a2	France	Tank Battalion 4	FCM 36	45		niehorster,france1940	high
+fra_bcc5	fra_a3	France	Tank Battalion 5	Renault R 35	45		niehorster,france1940	high
+fra_bcc6	fra_a9	France	Tank Battalion 6	Renault R 35	45	Its army is from memory	niehorster,memory	medium
+fra_bcc7	fra_a2	France	Tank Battalion 7	FCM 36	45		niehorster,france1940	high
+fra_bcc9	fra_a7	France	Tank Battalion 9	Renault R 35	45		niehorster,france1940	high
+fra_bcc10	fra_gqg	France	Tank Battalion 10	Renault R 35	45	Its army is not known to us	niehorster,memory	medium
+fra_bcc11	fra_a4	France	Tank Battalion 11	Renault FT	63		niehorster,france1940	high
+fra_bcc12	fra_a3	France	Tank Battalion 12	Renault R 35	45		niehorster,france1940	high
+fra_bcc13	fra_a1	France	Tank Battalion 13	Hotchkiss H 35	45		niehorster,france1940	high
+fra_bcc16	fra_a8	France	Tank Battalion 16	Renault R 35	45	Its army is from memory	niehorster,memory	medium
+fra_bcc17	fra_a8	France	Tank Battalion 17	Renault R 35	45	Its army is from memory	niehorster,memory	medium
+fra_bcc18	fra_a8	France	Tank Battalion 18	Renault FT	63		niehorster,france1940	high
+fra_bcc20	fra_a4	France	Tank Battalion 20	Renault R 35	45		niehorster,france1940	high
+fra_bcc21	fra_a5	France	Tank Battalion 21	Renault R 35	45		niehorster,france1940	high
+fra_bcc22	fra_a7	France	Tank Battalion 22	Renault R 35	45		niehorster,france1940	high
+fra_bcc23	fra_a3	France	Tank Battalion 23	Renault R 35	45		niehorster,france1940	high
+fra_bcc29	fra_a3	France	Tank Battalion 29	Renault FT	63		niehorster,france1940	high
+fra_bcc30	fra_a3	France	Tank Battalion 30	Renault FT	63		niehorster,france1940	high
+fra_bcc31	fra_a5	France	Tank Battalion 31	Renault FT	63		niehorster,france1940	high
+fra_bcc32	fra_a9	France	Tank Battalion 32	Renault R 35	45	Its army is from memory	niehorster,memory	medium
+fra_bcc33	fra_a9	France	Tank Battalion 33	Renault FT	63		niehorster,france1940	high
+fra_bcc34	fra_a5	France	Tank Battalion 34	Renault R 35	45	Its army is from memory	niehorster,memory	medium
+fra_bcc35	fra_a1	France	Tank Battalion 35	Renault R 35	45		niehorster,france1940	high
+fra_bcc36	fra_a8	France	Tank Battalion 36	Renault FT	63	Its army is from memory	niehorster,memory	medium
+fra_bcc38	fra_a1	France	Tank Battalion 38	Hotchkiss H 35	45		niehorster,france1940	high
+fra_bcc39	fra_a1	France	Tank Battalion 39	Renault R 35	45		niehorster,france1940	high
+fra_bcc40	fra_gqg	France	Tank Battalion 40	Renault R 35	45	Its army is not known to us	niehorster,memory	medium
+fra_bcc43	fra_a3	France	Tank Battalion 43	Renault R 35	45		niehorster,france1940	high
+fra_bcc48	fra_gqg	France	Tank Battalion 48	Renault R 35	45	Its army is not known to us	niehorster,memory	medium
+fra_bcc51	fra_a3	France	Tank Battalion 51	FCM 2C	6	Another list has eight	niehorster,memory	high
+fra_bctc	fra_a6	France	Tank Battalion of the Colonial Troops	Renault FT	63		niehorster,france1940	high
+fra_cac342	fra_gqg	France	Independent Tank Company 342	Hotchkiss H 39	15		niehorster,france1940	high
+fra_cac343	fra_gqg	France	Independent Tank Company 343	Renault FT	10		niehorster,france1940	high
+fra_cac344	fra_gqg	France	Independent Tank Company 344	Renault FT	10		niehorster,france1940	high
+fra_cac345	fra_gqg	France	Independent Tank Company 345	Renault D2	15		niehorster,france1940	high
+fra_cac346	fra_gqg	France	Independent Tank Company 346	Renault D2	15		niehorster,france1940	high
+fra_cac347	fra_gqg	France	Independent Tank Company 347	Char B1 bis	11		niehorster,france1940	high
+fra_cac348	fra_gqg	France	Independent Tank Company 348	Char B1 bis	11		niehorster,france1940	high
+fra_cac349	fra_gqg	France	Independent Tank Company 349	Char B1 bis	11		niehorster,france1940	high
+fra_cac350	fra_gqg	France	Independent Tank Company 350	Renault FT	10		niehorster,france1940	high
+fra_cac351	fra_gqg	France	Independent Tank Company 351	Hotchkiss H 39	15		niehorster,france1940	high
+fra_cac352	fra_gqg	France	Independent Tank Company 352	Char B1 bis	11		niehorster,france1940	high
+fra_cac353	fra_gqg	France	Independent Tank Company 353	Char B1 bis	11		niehorster,france1940	high
+fra_d5m		France	1e GRDI, reconnaissance group of the motorised division	Panhard 178	12		niehorster,france1940	high
+fra_d5m		France	1e GRDI, reconnaissance group of the motorised division	Renault AMR	20		niehorster,france1940	high
+fra_d9m		France	2e GRDI, reconnaissance group of the motorised division	Hotchkiss H 35	20		niehorster,france1940	high
+fra_d9m		France	2e GRDI, reconnaissance group of the motorised division	Panhard 178	12		niehorster,france1940	high
+fra_d12m		France	3e GRDI, reconnaissance group of the motorised division	Panhard 178	12		niehorster,france1940	high
+fra_d12m		France	3e GRDI, reconnaissance group of the motorised division	Renault AMR	20		niehorster,france1940	high
+fra_d15m		France	4e GRDI, reconnaissance group of the motorised division	Panhard 178	12		niehorster,france1940	high
+fra_d15m		France	4e GRDI, reconnaissance group of the motorised division	Renault AMR	20		niehorster,france1940	high
+fra_d25m		France	5e GRDI, reconnaissance group of the motorised division	Hotchkiss H 35	20		niehorster,france1940	high
+fra_d25m		France	5e GRDI, reconnaissance group of the motorised division	Panhard 178	12		niehorster,france1940	high
+fra_d3m		France	6e GRDI, reconnaissance group of the motorised division	Panhard 178	12		niehorster,france1940	high
+fra_d3m		France	6e GRDI, reconnaissance group of the motorised division	Renault AMR	20		niehorster,france1940	high
+fra_d1m		France	7e GRDI, reconnaissance group of the motorised division	Panhard 178	12		niehorster,france1940	high
+fra_d1m		France	7e GRDI, reconnaissance group of the motorised division	Renault AMR	20		niehorster,france1940	high
+gbr_at1		United Kingdom	1st Army Tank Brigade	Matilda I	77	4th and 7th Royal Tank Regiment	enwiki,ellis	high
+gbr_at1		United Kingdom	1st Army Tank Brigade	Matilda II	23	7th Royal Tank Regiment	enwiki,ellis	high
+gbr_at1		United Kingdom	1st Army Tank Brigade	Light Mk VI	12	Split of the light tanks is ours	ellis,ours	medium
+gbr_arb1		United Kingdom	1st Armoured Reconnaissance Brigade	Light Mk VI	56	Fife and Forfar Yeomanry, East Riding Yeomanry; 28 light tanks a regiment by establishment	enwiki,memory	medium
+gbr_arb2		United Kingdom	2nd Armoured Reconnaissance Brigade	Light Mk VI	56	5th Royal Inniskilling Dragoon Guards, 15th/19th Hussars; 28 light tanks a regiment by establishment	enwiki,memory	medium
+gbr_d1		United Kingdom	1st Infantry Division	Light Mk VI	28	13th/18th Hussars; 28 light tanks a regiment by establishment	enwiki,memory	medium
+gbr_d2		United Kingdom	2nd Infantry Division	Light Mk VI	28	4th/7th Dragoon Guards; 28 light tanks a regiment by establishment	enwiki,memory	medium
+gbr_d51		United Kingdom	51st (Highland) Division	Light Mk VI	28	Lothians and Border Horse; 28 light tanks a regiment by establishment	enwiki,memory	medium
+bel_d1		Belgium	1st Infantry Division	T-13	12	A company of tank hunters	enwiki	high
+bel_d2		Belgium	2nd Infantry Division	T-13	12	A company of tank hunters	enwiki	high
+bel_d3		Belgium	3rd Infantry Division	T-13	12	A company of tank hunters	enwiki	high
+bel_d4		Belgium	4th Infantry Division	T-13	12	A company of tank hunters	enwiki	high
+bel_d7		Belgium	7th Infantry Division	T-13	12	A company of tank hunters	enwiki	high
+bel_d8		Belgium	8th Infantry Division	T-13	12	A company of tank hunters	enwiki	high
+bel_d9		Belgium	9th Infantry Division	T-13	12	A company of tank hunters	enwiki	high
+bel_d10		Belgium	10th Infantry Division	T-13	12	A company of tank hunters	enwiki	high
+bel_d11		Belgium	11th Infantry Division	T-13	12	A company of tank hunters	enwiki	high
+bel_d18		Belgium	18th Infantry Division	T-13	12	A company of tank hunters	enwiki	high
+bel_ca1		Belgium	1st Division of Ardennes Rifles	T-13	48	Four companies	enwiki,memory	medium
+bel_ca2		Belgium	2nd Division of Ardennes Rifles	T-13	3		memory	low
+bel_k1		Belgium	1st Cavalry Division	T-15	18		enwiki,memory	medium
+bel_k1		Belgium	1st Cavalry Division	T-13	18		enwiki,memory	medium
+bel_k2		Belgium	2nd Cavalry Division	T-15	18		enwiki,memory	medium
+bel_k2		Belgium	2nd Cavalry Division	T-13	18		enwiki,memory	medium
+bel_acg1	bel_cc	Belgium	Squadron of armoured cars of the Cavalry Corps	ACG1	8		memory	medium

@@ -481,7 +481,7 @@ void Director::moving(const Scene& s, Mixer& mix) {
         }
         if (rolling && t.carts) say(2, kWagon, -20, -30 + 5 * std::log10(float(t.carts) / 4), std::clamp(0.8f + v / 500, 0.8f, 1.15f), 40);
         // Behind the front some sing, a third of an hour at a time. How many is ours.
-        if (rolling && t.length > 0 && !s.g.fought && t.way == Troop::Foot && v > 40 && t.men > 90 && day_ > 0.3f && sky_.rain < 1 && (uint64_t(t.id) * 2654435761u + uint64_t(s.m.minutes / 20) * 40503u) % 97 % 7 == 0) {
+        if (rolling && t.length > 0 && !s.g.fought && t.way == Troop::Foot && v > 12 && t.men > 90 && day_ > 0.3f && sky_.rain < 1 && (uint64_t(t.id) * 2654435761u + uint64_t(s.m.minutes / 20) * 40503u) % 97 % 7 == 0) {
             Play p = at(s.g, kSong, t.x + lx * near, t.y + ly * near, -19 + many);
             p.bus = Bus::Voices, p.near = 40, p.gain *= still * (t.ours ? 1.0f : t.known), p.variant = uint8_t(uint64_t(t.id) % 251);
             want(kSongId | (uint64_t(t.id) & 0xffffffffffffull), p), ++stats.singing;

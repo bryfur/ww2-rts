@@ -45,7 +45,7 @@ void Fire::dust(const app::Game& g, Stage& stage, int i) {
         const bool vehicle = it.role == Item::Fighting;
         if (t.left(k, m.f) || it.model == Bicycle || !(vehicle || it.role == Item::Transport || (it.role == Item::Mount && k % 3 == 0)) || o.far <= 55 * m.secs / 60) continue;
         if (!visible(share, t.seed, uint32_t(k), it)) continue;
-        const uint32_t h = hashOf(t.seed, uint32_t(k), 41);
+        const uint32_t h = whoIs(t.seed, k);
         float x, y, yaw;
         bool moving;
         field.at(i, k, m.f, size, x, y, yaw, moving);

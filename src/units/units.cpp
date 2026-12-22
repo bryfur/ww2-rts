@@ -139,11 +139,13 @@ private:
             const auto& c = t.now->companies[i];
             if (!own && t.nations.empty()) continue;
             const units::Nation n = army(i);
-            auto [it, fresh] = casts_.try_emplace({own ? look : -1 - c.type, int(n)});
+            const uint8_t land = i < t.nations.size() ? t.nations[i] : 0;
+            auto [it, fresh] = casts_.try_emplace({own ? look : -1 - c.type, int(n) << 8 | land});
             if (fresh) {
                 units::Kit k = units::kitOf(c.type, c.side);
                 if (own) { const Outfit& o = g.outfits[size_t(look)]; k = units::kitOf(o.name, o.branch, n, o.men, o.weapons, o.vehicles); }
                 k.nation = n;
+                for (auto& q : v.world.countries) if (land && q.id == land) k.country = q.name;
                 it->second = units::make(k, units::hashOf(uint32_t(look), uint32_t(c.type), 99));
                 if (own) for (auto& w : k.weapons) it->second.arms.push_back(w.name);
             }
@@ -155,7 +157,7 @@ private:
     double last_ = 0;                                           // minutes, when it was looked at last
     int looked_ = -1;
     size_t watched_ = 0;
-    std::map<std::pair<int, int>, units::Cast> casts_;          // by outfit, or by type below 0; and by nation
+    std::map<std::pair<int, int>, units::Cast> casts_;          // by outfit, or by type below 0; and by whose figures it wears and whose army it is
 
     // Morning mist, as thick as the battle says one can see; it lies on the lower part of the ground. The land draws it.
     void mist(View& v) {

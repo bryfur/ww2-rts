@@ -7,12 +7,14 @@
 #include <cstdlib>
 #include <filesystem>
 #include <map>
+#include "../render/pack.cpp"
 #include "../sound/fire.cpp"
 #include "../sound/raid.cpp"
 #include "cast.cpp"
 #include "eyes.hpp"
 #include "field.cpp"
 #include "land.cpp"
+#include "looks.cpp"
 #include "models.cpp"
 #include "relics.hpp"
 #include "roads.cpp"
@@ -68,13 +70,30 @@ int main() {
         std::string line;
         int kits = 0, own = 0;
         std::vector<std::string> missing;
+        // A thing has a model of its own if C++ builds it, or if the file from Blender holds all that looks.tsv names for it.
+        render::Pack pack;
+        std::string why;
+        const char* file = std::getenv("WW2_MODELS");
+        const bool packed = pack.open(file ? file : data + "/models.pack", why);
+        if (!packed) printf("no file of models (%s): only names are checked\n", why.c_str());
+        int looked = 0;
+        std::vector<std::string> awaited;                       // named in looks.tsv, and not in the file yet
+        std::string country;
+        auto looks = [&](const std::string& name) {
+            const uint16_t l = units::lookOf(name, country);
+            if (!l) return false;
+            std::istringstream some(units::lookName(l));
+            bool any = !packed;
+            for (std::string n; some >> n;) if (packed) { if (pack.find(n) >= 0) any = true; else if (std::find(awaited.begin(), awaited.end(), n) == awaited.end()) awaited.push_back(n); }
+            return looked += any, any;
+        };
         while (std::getline(table, line)) {
             if (line.empty() || line[0] == '#' || line.rfind("company_type\t", 0) == 0) continue;
             std::vector<std::string> cell;
             for (std::stringstream in(line); std::getline(in, line, '\t');) cell.push_back(line);
             if (cell.size() < 7 || cell[2] == "in game") continue;     // those are checked above, as the battle has them
             units::Kit k;
-            k.name = cell[0], k.nation = cell[1] == "Germany" ? units::German : cell[1] == "Poland" ? units::Polish : units::Soviet, k.men = std::atoi(cell[4].c_str());
+            k.country = country = cell[1], k.name = cell[0], k.nation = cell[1] == "Germany" ? units::German : cell[1] == "Poland" ? units::Polish : units::Soviet, k.men = std::atoi(cell[4].c_str());
             static const std::pair<const char*, sim::Branch> branches[] = {{"Rifle", sim::Branch::Rifle}, {"Cavalry", sim::Branch::Cavalry}, {"MotorRifle", sim::Branch::MotorRifle}, {"MachineGun", sim::Branch::MachineGun}, {"AntiTank", sim::Branch::AntiTank},
                 {"Artillery", sim::Branch::Artillery}, {"AntiAir", sim::Branch::Artillery}, {"Tank", sim::Branch::Tank}, {"ArmouredCar", sim::Branch::ArmouredCar}, {"Tankette", sim::Branch::Tankette}, {"Engineer", sim::Branch::Engineer}};
             bool known = false;
@@ -92,16 +111,18 @@ int main() {
             for (auto& it : c.items) men += units::man(it.model);
             if (k.vehicles.empty() && men != k.men) fail(k.name + " has " + std::to_string(men) + " figures for " + std::to_string(k.men) + " men");
             auto count = [&](units::Item::Role role, int group) { return int(std::count_if(c.items.begin(), c.items.end(), [&](auto& it) { return it.role == role && it.group == group; })); };
-            for (auto& v : k.vehicles) { bool yes; units::vehicleModel(v.name, k.nation, yes); own += yes; if (!yes) missing.push_back(v.name); if (count(units::Item::Fighting, v.group) != v.count) fail(k.name + " has the wrong number of " + v.name); }
-            for (auto& w : k.weapons) { bool yes; units::Heavy h; if (!units::weaponModel(w.name, k.nation, h, yes)) continue; own += yes; if (!yes) missing.push_back(w.name); if (count(units::Item::Weapon, w.group) != w.count) fail(k.name + " has the wrong number of " + w.name); }
+            for (auto& v : k.vehicles) { bool yes; units::vehicleModel(v.name, k.nation, yes), yes |= looks(v.name); own += yes; if (!yes) missing.push_back(v.name); if (count(units::Item::Fighting, v.group) != v.count) fail(k.name + " has the wrong number of " + v.name); }
+            for (auto& w : k.weapons) { bool yes; units::Heavy h; if (!units::weaponModel(w.name, k.nation, h, yes)) continue; yes |= looks(w.name); own += yes; if (!yes) missing.push_back(w.name); if (count(units::Item::Weapon, w.group) != w.count) fail(k.name + " has the wrong number of " + w.name); }
         }
         lacking = int(missing.size());
         bad += lacking;                                         // on a line of their own, or they would hide everything else
-        printf("no model of their own:");
+        printf("named in looks.tsv, not in the file:");
+        for (auto& n : awaited) printf(" %s", n.c_str());
+        printf("\nno model of their own:");
         for (size_t k = 0; k < missing.size(); ++k) printf("%s %s", k ? "," : "", missing[k].c_str());
         puts("");
         if (kits < 40) fail("data/oob/company_types.tsv is not there, or has shrunk");
-        printf("%d company types to come, %d weapons and vehicles in them with models of their own, %zu without\n", kits, own, missing.size());
+        printf("%d company types to come, %d weapons and vehicles in them with models of their own, %zu without; %d go by a look\n", kits, own, missing.size(), looked);
         // Names without a model get something of the same side and sort.
         bool yes;
         units::Heavy h;

@@ -65,16 +65,19 @@ private:
     struct Figure { float x, y, z, yaw; uint32_t up, pose; float scale; uint32_t tint; float travel = 0; };
     // What a thing on the ground is doing, beyond where it stands. Everything that is drawn goes through show(): whoever has
     // other models for it takes over there.
+    static constexpr float kNoShot = 1e9f;
     struct Pose {
         uint8_t clip = Still;
         float phase = 0;                        // of the movement, 0..1 and round again
         float aim = 0;                          // where turrets point, from east to the left; if `aims`. Else straight ahead
         bool aims = false;
         float recoil = 0;                       // 1 at the shot, 0 at rest
+        float shot = kNoShot;                   // seconds on screen since his own shot that is nearest in time; below 0: it is still to come
         int8_t outside = -1;                    // the commander looks out: 0 through his glasses, 1 with his hands on the hatch; -1 not
         Nation nation = German;                 // his, and that of whoever serves it
         bool burnt = false, thrown = false;     // a wreck; its turret knocked off its ring
         uint16_t look = 0;                      // looks.hpp: a model of the pack that enum Model has no name for
+        uint8_t act = NoAct;                    // what he does more exactly than `clip`, which stands in for it
         uint32_t who = 0;                       // a number of his own, the same for ever: which face, load or number he has
     };
     void show(Model m, float dist, Figure f, const Pose& p);
@@ -98,5 +101,6 @@ private:
     float pixel_ = 0.001f;
     int frame_ = 0;
     bool review_ = false;
+    std::vector<float> shot_, kick_;            // of the company being drawn, by item: Pose::shot, and the same for guns alone
 };
 }  // namespace units

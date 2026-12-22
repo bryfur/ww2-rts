@@ -239,19 +239,19 @@ pol_kop_snow	Border Regiment "Wilejka"	regiment	line	2		Wilejka	54.490	26.910			
 pol_kop_pol	Border Regiment "Sarny"	regiment	line	1		Sarny	51.339	26.607			garrison				none	plwiki	medium	104	
 pol_kop_czort	Border Regiment "Czortków"	regiment	line	1		Czortków	49.020	25.800			garrison				none	plwiki	medium	0	
 cze_d1	Infantry Regiment 5	regiment	line	1		Praha	50.088	14.421			garrison				none	cswiki,memory	medium	0	Of T. G. Masaryk
-cze_d1	Infantry Regiment 28	regiment	line	2		Praha	50.088	14.421			garrison				none	cswiki,memory	medium	0	
+cze_d1	Infantry Regiment 28	regiment	line	2		Praha	50.088	14.421			garrison				none	cswiki	high	0	
 cze_d2	Infantry Regiment 18	regiment	line	1		Plzeň	49.747	13.378			garrison				none	cswiki,memory	medium	0	
-cze_d2	Infantry Regiment 35	regiment	line	2		Plzeň	49.747	13.378			garrison				none	cswiki,memory	medium	0	
+cze_d2	Infantry Regiment 35	regiment	line	2		Plzeň	49.747	13.378			garrison				none	cswiki	high	0	
 cze_d2	Infantry Regiment 38	regiment	line	3		Beroun	49.964	14.072			garrison				none	cswiki,memory	low	55	
 cze_d3	Infantry Regiment 2	regiment	line	1		Litoměřice	50.533	14.132			garrison				none	cswiki,memory	medium	0	
 cze_d3	Infantry Regiment 9	regiment	line	2		Most	50.503	13.636			garrison				none	cswiki,memory	low	35	
 cze_d3	Infantry Regiment 46	regiment	line	3		Chomutov	50.460	13.418			garrison				none	cswiki,memory	low	51	
 cze_d3	Infantry Regiment 47	regiment	line	4		Mladá Boleslav	50.411	14.903			garrison				none	cswiki,memory	low	56	
-cze_d4	Infantry Regiment 4	regiment	line	1		Hradec Králové	50.209	15.833			garrison				none	cswiki,memory	medium	0	
+cze_d4	Infantry Regiment 4	regiment	line	1		Hradec Králové	50.209	15.833			garrison				none	cswiki	high	0	
 cze_d4	Infantry Regiment 22	regiment	line	2		Jičín	50.437	15.352			garrison				none	cswiki,memory	medium	43	
 cze_d4	Infantry Regiment 30	regiment	line	3		Vysoké Mýto	49.953	16.162			garrison				none	cswiki,memory	medium	37	
 cze_d4	Infantry Regiment 44	regiment	line	4		Liberec	50.767	15.056			garrison				none	cswiki,memory	low	83	
-cze_d5	Infantry Regiment 1	regiment	line	1		České Budějovice	48.974	14.474			garrison				none	cswiki,memory	medium	0	Of Jan Hus
+cze_d5	Infantry Regiment 1	regiment	line	1		České Budějovice	48.974	14.474			garrison				none	cswiki	high	0	Of Jan Hus
 cze_d5	Infantry Regiment 11	regiment	line	2		Písek	49.309	14.148			garrison				none	cswiki,memory	medium	44	
 cze_d5	Infantry Regiment 29	regiment	line	3		Jindřichův Hradec	49.144	15.003			garrison				none	cswiki,memory	medium	43	
 cze_d6	Infantry Regiment 10	regiment	line	1		Brno	49.195	16.608			garrison				none	cswiki,memory	medium	0	
@@ -278,7 +278,7 @@ cze_d12	Infantry Regiment 36	regiment	line	1		Užhorod	48.620	22.290			garrison	
 cze_d12	Infantry Regiment 45	regiment	line	2		Chust	48.180	23.290			garrison				none	cswiki,memory	low	89	
 cze_m1	Mountain Regiment 1	regiment	line	1		Ružomberok	49.075	19.308			garrison				none	cswiki,memory	low	0	
 cze_k1	Dragoon Regiment 1	regiment	scouts	1		Terezín	50.511	14.151			garrison				none	cswiki,fidler,memory	medium	52	
-cze_k2	Dragoon Regiment 8	regiment	scouts	1		Pardubice	50.041	15.777			garrison				none	cswiki,fidler,memory	medium	0	
+cze_k2	Dragoon Regiment 8	regiment	scouts	1		Pardubice	50.041	15.777			garrison				none	cswiki	high	0	
 cze_k3	Dragoon Regiment 6	regiment	scouts	1		Brno	49.195	16.608			garrison				none	cswiki,fidler,memory	medium	3	
 cze_k3	Dragoon Regiment 2	regiment	scouts	2		Olomouc	49.596	17.252			garrison				none	cswiki,fidler,memory	medium	62	
 cze_k4	Dragoon Regiment 3	regiment	scouts	1		Nové Zámky	47.985	18.162			garrison				none	cswiki,fidler,memory	medium	77	
@@ -316,12 +316,12 @@ fra_d3m	51st Infantry Regiment	regiment	line	1		Amiens	49.900	2.300			garrison		
 fra_d3m	67th Infantry Regiment	regiment	line	2		Soissons	49.382	3.324			garrison				none	frwiki	high	94	Also Compiègne
 fra_d3m	91st Infantry Regiment	regiment	line	3		Charleville-Mézières	49.769	4.725			garrison				none	frwiki	high	175	Also Givet
 fra_d5m	8th Infantry Regiment	regiment	line	1		Cherbourg	49.640	-1.616			garrison				none	frwiki,memory	medium	104	
-fra_d5m	39th Infantry Regiment	regiment	line	2		Rouen	49.443	1.099			garrison				none	frwiki,memory	medium	110	
+fra_d5m	39th Infantry Regiment	regiment	line	2		Rouen	49.443	1.099			garrison				none	frwiki	high	110	
 fra_d5m	129th Infantry Regiment	regiment	line	3		Le Havre	49.493	0.108			garrison				none	frwiki,memory	medium	48	
 fra_d9m	13th Infantry Regiment	regiment	line	1		Nevers	46.990	3.159			garrison				none	frwiki,memory	medium	58	
 fra_d9m	95th Infantry Regiment	regiment	line	2		Bourges	47.083	2.400			garrison				none	frwiki	high	0	
-fra_d9m	131st Infantry Regiment	regiment	line	3		Orléans	47.902	1.904			garrison				none	frwiki,memory	medium	98	
-fra_d12m	8th Zouaves	regiment	line	1		Mourmelon-le-Grand	49.133	4.364			garrison				none	frwiki,memory	medium	20	
+fra_d9m	131st Infantry Regiment	regiment	line	3		Orléans	47.902	1.904			garrison				none	frwiki	high	98	
+fra_d12m	8th Zouaves	regiment	line	1		Mourmelon-le-Grand	49.133	4.364			garrison				none	frwiki	high	20	Motorised, there since 1934
 fra_d12m	106th Infantry Regiment	regiment	line	2		Reims	49.265	4.029			garrison				none	frwiki,memory	medium	43	
 fra_d12m	150th Infantry Regiment	regiment	line	3		Verdun	49.160	5.383			garrison				none	frwiki,memory	medium	77	
 fra_d15m	4th Infantry Regiment	regiment	line	1		Auxerre	47.800	3.570			garrison				none	frwiki	high	121	Also Sens
@@ -334,7 +334,7 @@ fra_d10	5th Infantry Regiment	regiment	line	1		Courbevoie	48.897	2.257			garriso
 fra_d10	24th Infantry Regiment	regiment	line	2		Paris	48.853	2.349			garrison				none	frwiki,memory	medium	0	
 fra_d10	46th Infantry Regiment	regiment	line	3		Paris	48.853	2.349			garrison				none	frwiki,memory	medium	0	
 fra_d11	26th Infantry Regiment	regiment	line	1		Nancy	48.684	6.185			garrison				none	frwiki,memory	medium	0	
-fra_d11	170th Infantry Regiment	regiment	line	2		Épinal	48.183	6.453			garrison				none	frwiki,memory	medium	59	
+fra_d11	170th Infantry Regiment	regiment	line	2		Épinal	48.183	6.453			garrison				none	frwiki	high	59	And Remiremont, Gérardmer
 fra_d11	5th Half-Brigade of Chasseurs	regiment	line	3		Lunéville	48.593	6.494			garrison				none	memory	low	25	
 fra_d13	21st Infantry Regiment	regiment	line	1		Chaumont	48.111	5.141			garrison				none	frwiki	high	116	Also Langres
 fra_d13	60th Infantry Regiment	regiment	line	2		Besançon	47.249	6.018			garrison				none	frwiki	high	0	Also Lons-le-Saunier
@@ -349,7 +349,7 @@ fra_d21	48th Infantry Regiment	regiment	line	1		Fontenay-le-Comte	46.467	-0.806	
 fra_d21	65th Infantry Regiment	regiment	line	2		Nantes	47.217	-1.553			garrison				none	frwiki	high	0	
 fra_d21	137th Infantry Regiment	regiment	line	3		Lorient	47.748	-3.372			garrison				none	frwiki	high	149	
 fra_d23	32nd Infantry Regiment	regiment	line	1		Tours	47.395	0.704			garrison				none	memory	medium	0	
-fra_d23	107th Infantry Regiment	regiment	line	2		Angoulême	45.650	0.153			garrison				none	memory	medium	199	
+fra_d23	107th Infantry Regiment	regiment	line	2		Angoulême	45.650	0.153			garrison				none	frwiki	high	199	
 fra_d23	126th Infantry Regiment	regiment	line	3		Brive-la-Gaillarde	45.159	1.533			garrison				none	memory	medium	257	
 fra_d36	14th Infantry Regiment	regiment	line	1		Toulouse	43.604	1.444			garrison				none	frwiki	high	235	
 fra_d36	18th Infantry Regiment	regiment	line	2		Bayonne	43.493	-1.473			garrison				none	frwiki	high	0	
@@ -357,17 +357,16 @@ fra_d36	57th Infantry Regiment	regiment	line	3		Bordeaux	44.841	-0.580			garriso
 fra_d42	80th Infantry Regiment	regiment	line	1		Metz	49.119	6.173			garrison				none	frwiki	high	0	
 fra_d42	94th Infantry Regiment	regiment	line	2		Bar-le-Duc	48.773	5.161			garrison				none	frwiki	high	83	
 fra_d42	151st Infantry Regiment	regiment	line	3		Commercy	48.761	5.591			garrison				none	frwiki	high	58	
-fra_d43	158th Infantry Regiment	regiment	line	1		Strasbourg	48.584	7.746			garrison				none	frwiki,memory	medium	0	
+fra_d43	158th Infantry Regiment	regiment	line	1		Strasbourg	48.584	7.746			garrison				none	frwiki	high	0	
 fra_d43	10th, 12th and 29th Battalions of Chasseurs	group	line	2		Saverne	48.742	7.362			garrison				none	memory	low	33	In several towns of Alsace
 fra_d43	3rd Moroccan Rifles	regiment	line	3		Saint-Dié	48.284	6.949			garrison				none	frwiki	high	68	There since October 1935
-fra_d27a	140th Alpine Infantry Regiment	regiment	line	1		Grenoble	45.179	5.715			garrison				none	memory	medium	0	
-fra_d27a	159th Alpine Infantry Regiment	regiment	line	2		Briançon	44.900	6.642			garrison				none	memory	medium	79	
+fra_d27a	159th Alpine Infantry Regiment	regiment	line	2		Briançon	44.900	6.642			garrison				none	frwiki	high	79	
 fra_d27a	7th Half-Brigade of Alpine Chasseurs	regiment	line	3		Chambéry	45.566	5.921			garrison				none	memory	low	46	
-fra_d29a	3rd Alpine Infantry Regiment	regiment	line	1		Hyères	43.120	6.129			garrison				none	memory	medium	112	
-fra_d29a	141st Alpine Infantry Regiment	regiment	line	2		Marseille	43.297	5.381			garrison				none	memory	medium	159	
+fra_d29a	3rd Alpine Infantry Regiment	regiment	line	1		Hyères	43.120	6.129			garrison				none	frwiki	high	112	And Sospel, Nice
+fra_d29a	141st Alpine Infantry Regiment	regiment	line	2		Marseille	43.297	5.381			garrison				none	frwiki	high	159	And Draguignan
 fra_d29a	6th Half-Brigade of Alpine Chasseurs	regiment	line	3		Nice	43.703	7.266			garrison				none	memory	low	0	
-fra_d31a	15th Alpine Infantry Regiment	regiment	line	1		Albi	43.930	2.148			garrison				none	memory	medium	143	
-fra_d31a	81st Alpine Infantry Regiment	regiment	line	2		Montpellier	43.611	3.876			garrison				none	memory	medium	0	
+fra_d31a	15th Alpine Infantry Regiment	regiment	line	1		Albi	43.930	2.148			garrison				none	frwiki	high	143	Battalions at Castelnaudary and Rodez too
+fra_d31a	81st Alpine Infantry Regiment	regiment	line	2		Montpellier	43.611	3.876			garrison				none	frwiki	high	0	
 fra_d31a	96th Alpine Infantry Regiment	regiment	line	3		Béziers	43.341	3.214			garrison				none	memory	medium	61	
 fra_d1na	5th Moroccan Rifles	regiment	line	1		Bourg-en-Bresse	46.206	5.226			garrison				none	frwiki	high	59	III at Valence
 fra_d1na	28th Tunisian Rifles	regiment	line	2		Sathonay-Camp	45.825	4.875			garrison				none	frwiki	high	9	Also Chambéry
@@ -376,13 +375,13 @@ fra_d2na	21st Algerian Rifles	regiment	line	1		Épinal	48.183	6.453			garrison		
 fra_d2na	22nd Algerian Rifles	regiment	line	2		Toul	48.681	5.891			garrison				none	frwiki	high	0	
 fra_d2na	23rd Algerian Rifles	regiment	line	3		Morhange	48.924	6.642			garrison				none	frwiki	high	61	
 fra_d2na	25th Algerian Rifles	regiment	line	4		Sarrebourg	48.736	7.057			garrison				none	frwiki	high	86	
-fra_d3na	14th Algerian Rifles	regiment	line	1		Châteauroux	46.812	1.694			garrison				none	frwiki	medium	106	As in 1939
-fra_d3na	15th Algerian Rifles	regiment	line	2		Périgueux	45.187	0.714			garrison				none	frwiki	medium	158	As in 1939
-fra_d3na	24th Tunisian Rifles	regiment	line	3		La Roche-sur-Yon	46.670	-1.428			garrison				none	frwiki	medium	136	As in 1939
-fra_d1c	3rd Colonial Infantry Regiment	regiment	line	1		Rochefort	45.943	-0.968			garrison				none	memory	low	126	
-fra_d1c	12th Senegalese Rifles	regiment	line	2		Saintes	45.747	-0.635			garrison				none	memory	low	101	
-fra_d2c	4th Senegalese Rifles	regiment	line	1		Toulon	43.124	5.928			garrison				none	memory	medium	0	
-fra_d2c	8th Senegalese Rifles	regiment	line	2		Toulon	43.124	5.928			garrison				none	memory	medium	0	
+fra_d3na	14th Algerian Rifles	regiment	line	1		Châteauroux	46.812	1.694			garrison				none	frwiki	high	106	And Châtellerault
+fra_d3na	15th Algerian Rifles	regiment	line	2		Périgueux	45.187	0.714			garrison				none	frwiki	high	158	And Bergerac
+fra_d3na	24th Tunisian Rifles	regiment	line	3		La Roche-sur-Yon	46.670	-1.428			garrison				none	frwiki	high	136	As in 1939
+fra_d1c	3rd Colonial Infantry Regiment	regiment	line	1		Rochefort	45.943	-0.968			garrison				none	frwiki	high	126	
+fra_d1c	12th Senegalese Rifles	regiment	line	2		Saintes	45.747	-0.635			garrison				none	frwiki	high	101	And La Rochelle
+fra_d2c	4th Senegalese Rifles	regiment	line	1		Toulon	43.124	5.928			garrison				none	frwiki	medium	0	
+fra_d2c	8th Senegalese Rifles	regiment	line	2		Toulon	43.124	5.928			garrison				none	frwiki	high	0	
 fra_d3c	2nd Colonial Infantry Regiment	regiment	line	1		Brest	48.390	-4.486			garrison				none	frwiki	high	508	
 fra_d3c	21st Colonial Infantry Regiment	regiment	line	2		Paris	48.853	2.349			garrison				none	frwiki	high	3	
 fra_d3c	23rd Colonial Infantry Regiment	regiment	line	3		Paris	48.853	2.349			garrison				none	frwiki	high	3	

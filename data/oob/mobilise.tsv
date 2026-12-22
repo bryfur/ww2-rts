@@ -9,23 +9,31 @@ Germany	1939-09-01	4th wave	10-20	14	Replacement battalions	dewiki,memory	medium
 Austria	1936-01-01	Whole army	7-14	7-8	Long-service men and militia	dewiki,ours	low	
 Poland	1936-01-01	Standing divisions and cavalry	6-10	37	Classes since 1920	plwiki,ours	low	Plan S, out of date
 Poland	1936-01-01	Reserve divisions	14-20	7-9		plwiki,ours	low	
-Poland	1939-09-01	Alarm mobilisation, by letters	1.5-3	24-28	Three quarters of the army	plwiki,memory	medium	Quietly, district by district from 23 March and 24 August 1939
-Poland	1939-09-01	General mobilisation, first echelon	5-7	8-10		plwiki,memory	medium	
-Poland	1939-09-01	General mobilisation, second echelon	10-15	5-7	Reserve divisions	plwiki,memory	medium	Ordered on 30 and 31 August; most of these were never whole
+Poland	1939-09-01	Alarm mobilisation, by letters	0.5-3	26-28	Three quarters of the army, reservists called by name	plwiki	high	Plan W, in force since 1 May 1938. Border troops in 12 to 48 hours. District by district on 23 March, 13 August and 24 August 1939
+Poland	1939-09-01	General mobilisation, first echelon	3-5	6	Reserve and the last two active divisions	plwiki	high	Trains run from the fourth day
+Poland	1939-09-01	General mobilisation, second echelon	10-12	4-5	Reserve divisions	plwiki	high	Begun on the seventh day. Ordered on 30 August for the 31st; most of these were never whole
 Czechoslovakia	1936-01-01	First divisions	4-6	12-14		cswiki,ours	low	
 Czechoslovakia	1936-01-01	Second and third divisions	8-12	15-20		cswiki,ours	low	
+Czechoslovakia	1938-05-20	Partial call-up of May	0.5-2	0	One class and specialists, 180,000 men	cswiki	high	Army from 200,000 to 371,000 or 380,000 men; the guard of the borders was withdrawn on 13 June
 Czechoslovakia	1938-09-23	Border troops and State Defence Guard	0.5-1	0	Called out before	cswiki	high	
-Czechoslovakia	1938-09-23	Field army	3-6	38		cswiki,memory	medium	
+Czechoslovakia	1938-09-23	Field army	3-6	38	18 classes, 1,250,000 men with those already in	cswiki	medium	Called at 22.15. 34 infantry divisions, 4 fast, 3 groups. Of the Germans in the land 40 of 100 came. The days are from memory
 France	1936-01-01	Cover: fortress troops and frontier divisions	1-6	12-15	Active men and reservists of the border villages	frwiki,ours	medium	
 France	1936-01-01	Standing divisions	8-12	25-30		frwiki,ours	medium	
 France	1936-01-01	Reserve divisions A and B	14-25	35-45		frwiki,ours	low	
-France	1939-09-01	Cover	2-6	15-20		frwiki,memory	medium	Without a call-up of the nation
-France	1939-09-01	Standing divisions and series A	10-14	45-50		frwiki,memory	medium	
+France	1939-09-01	Cover: works manned	1-3	0	Reservists of the border villages	frwiki	high	Measure 10 on 21 August, stronger alert on the 24th, the whole position in three days
+France	1939-09-01	General cover: active divisions	6	25-30	Young reservists of the active units	frwiki	high	Ordered on 27 August for midnight, without a public call
+France	1939-09-01	Series A	10-14	20	Half reservists	frwiki,memory	medium	From 2 September
 France	1939-09-01	Series B	16-25	17-20		frwiki,memory	medium	
 Belgium	1936-01-01	First eight divisions	3-5	8		memory,ours	low	
 Belgium	1936-01-01	Second and third reserve	7-12	10-12		memory,ours	low	
+Belgium	1939-09-01	Phase A, active divisions	2-4	9	The youngest classes	nlwiki	high	26 August 1939: 6 infantry divisions, cavalry corps, Ardennes rifles, frontier cyclists
+Belgium	1939-09-01	Phases B and C, first reserve	3-7	6		nlwiki	high	28 August and 1 September
+Belgium	1939-09-01	Phase D, second reserve	14-60	6		nlwiki,18daagse	high	From 11 September to January: called one after the other because nothing pressed
 Netherlands	1936-01-01	Whole army	3-6	8-9		memory,ours	low	
+Netherlands	1939-09-01	Whole army	3-6	9	280,000 men	nlwiki,enwiki	high	Pre-mobilisation 24 August, general 28 August, at their posts within a few days
 Switzerland	1936-01-01	Whole army	3-4	6-9		memory,ours	medium	
+Switzerland	1939-09-01	Border brigades	0.5-1	0	The men of the border themselves	dewiki	high	29 August
+Switzerland	1939-09-01	Whole army	2-4	12-15	450,000 men	dewiki	high	2 September; rifle and cartridges are at home
 United Kingdom	1936-01-01	First two divisions in France	14-20	2-3		enwiki,memory	low	
 United Kingdom	1936-01-01	Rest of the regular divisions	45-120	3		enwiki,memory	low	
 United Kingdom	1939-09-01	First corps in France	12-20	2		memory	medium	First men on 4 September, in the line on 3 October
@@ -33,22 +41,31 @@ United Kingdom	1939-09-01	Second corps	28-40	2		memory	medium
 United Kingdom	1939-09-01	Territorial divisions	140-240	9-12		enwiki	high	The first three by February 1940; eight months of training was the rule
 Soviet Union	1936-01-01	Divisions of the borders	5-8	30-35		rkka,ours	low	
 Soviet Union	1936-01-01	Territorial divisions	12-25	50-55	Men of four or five years of short drill	rkka,ours	low	
+Soviet Union	1936-01-01	Second line, a new division out of each standing one	15-25	57	Older reservists, 300 men of cadre each at best	nelzin,ours	medium	The number is the plan's of 1934/35 (150 divisions out of 84), the days are ours. Tukhachevsky asked for 207 to 248, the staff thought even these too weak
+Soviet Union	1936-01-01	Third line	25-40	9		nelzin,ours	medium	
 Soviet Union	1939-09-01	Divisions at the borders	7-10	40-60		rkka,ruwiki	medium	Secret call-up from 7 September, march on the 17th
 Soviet Union	1939-09-01	New divisions of the threefold deployment	14-30	74		rkka,ruwiki	medium	
 Italy	1936-01-01	Divisions at home	10-20	30		memory,ours	low	
+Italy	1939-09-01	Divisions at home	10-20	64-67	19 of them whole	enwiki,memory	medium	
 Hungary	1936-01-01	Brigades	6-10	7		huwiki,ours	low	
+Hungary	1939-09-01	Brigades	5-10	24		huwiki,memory	low	
 Romania	1936-01-01	Whole army	15-25	27-34		memory,ours	low	
 Yugoslavia	1936-01-01	Whole army	25-30	27-30		enwiki	medium	Told to the British attaché in 1936
 Bulgaria	1936-01-01	Whole army	15-25	8-12		memory,ours	low	
 Greece	1936-01-01	Whole army	15-25	13-15		memory,ours	low	
 Turkey	1936-01-01	Whole army	20-40	23-30		memory,ours	low	
+Turkey	1939-09-01	Whole army	20-40	30-40	Classes called back quietly from spring	enwiki	medium	
 Spain	1936-01-01	Whole army	20-40	16-20		ours	low	
 Portugal	1936-01-01	Whole army	20-40	4-5		ours	low	
 Norway	1936-01-01	Field brigades	10-14	6		memory	medium	
+Norway	1939-09-01	Field brigades	10-14	6	56,000 men	nowiki,memory	medium	Never called: letters by post on 9 April 1940
 Sweden	1936-01-01	Field army	10-20	4-6		memory,ours	low	
 Finland	1936-01-01	Field army	7-10	9		enwiki,memory	medium	
+Finland	1939-09-01	Cover troops	3-4	2	Standing army and first reservists	fiwiki	high	6 to 9 October 1939
+Finland	1939-09-01	Field army	6-11	9	Districts of the Civil Guard	fiwiki	high	14 October, in position by the 20th; letters to each man, so that nobody abroad saw it at once
 Denmark	1936-01-01	Both divisions	5-8	2		memory,ours	low	
 Estonia	1936-01-01	Whole army	3-6	3		memory,ours	low	
 Latvia	1936-01-01	Whole army	5-8	6-8		memory,ours	low	
 Lithuania	1936-01-01	Whole army	3-6	4-6		memory,ours	low	
+Lithuania	1939-09-01	Partial mobilisation	4-10	3-4	From 37,000 to 89,000 men	enwiki	high	17 September to 30 September 1939
 Albania	1936-01-01	Whole army	10-20	2-3		memory,ours	low	

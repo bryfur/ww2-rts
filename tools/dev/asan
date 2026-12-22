@@ -14,11 +14,16 @@ while [ "${1#--}" != "$1" ]; do case $1 in --thread) S=thread K=tsan ;; --built)
 export WW2_BUILD_HOST=${day:+fpga}; export WW2_BUILD_HOST=${WW2_BUILD_HOST:-bryan-ld}
 N=$(basename "$PWD") D=/home/bryan/ww2-data H=/mnt/games/ww2-data
 B=$D/build-$N-$K L=$(for l in SDL3 VulkanHeaders volk vma stb; do echo "-DFETCHCONTENT_SOURCE_DIR_${l^^}=$D/build/_deps/${l,,}-src"; done)
+only=; put="cmake --install $B --prefix out/$K > /dev/null"
+if [ -n "$day" ]; then                                  # without the game itself, whose building takes longest
+  only=${*:-$(cd src && ls */test_*.cpp | sed 's|.*/||; s|\.cpp$||') hashes}
+  put="mkdir -p out/$K && cd $B && cp $only $PWD/out/$K/ && cd $PWD"; only="--target $(for t in $only; do echo -n "${t}_program "; done)"
+fi
 if [ -z "$built" ]; then
   tools/dev/run env CCACHE_BASEDIR="$PWD" CCACHE_NOHASHDIR=1 bash -c "find src shaders CMakeLists.txt -type f -exec cat {} + > /dev/null
 [ -f $B/build.ninja ] || cmake -DWW2_SANITIZE=$S -G Ninja -S . -B $B -Wno-dev $(echo $L) > $B.log 2>&1 || { tail -20 $B.log; exit 1; }
-cmake --build $B -j ${JOBS:-6} 2>&1 | grep -avE '^\[[0-9]+/' | grep -aE 'error|undefined ref|FAILED' | head -40; [ \${PIPESTATUS[0]} = 0 ] || exit 1
-cmake --install $B --prefix out/$K > /dev/null
+cmake --build $B $only -j ${JOBS:-6} 2>&1 | grep -avE '^\[[0-9]+/' | grep -aE 'error|undefined ref|FAILED' | head -40; [ \${PIPESTATUS[0]} = 0 ] || exit 1
+$put
 [ -d $D/layers ] || { mkdir -p $D/layers && cp /usr/share/vulkan/explicit_layer.d/VkLayer_khronos_validation.json /usr/lib/x86_64-linux-gnu/libVkLayer_khronos_validation.so $D/layers/ && sed -i 's|\"library_path\": \".*\"|\"library_path\": \"./libVkLayer_khronos_validation.so\"|' $D/layers/VkLayer_khronos_validation.json; }" || { echo "FAIL  build"; exit 1; }
 fi
 tests= plays=

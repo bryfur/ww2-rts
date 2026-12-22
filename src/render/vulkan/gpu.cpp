@@ -197,7 +197,7 @@ struct Gpu::Impl {
     VkPipelineLayout layout(uint32_t a, uint32_t b) {
         auto& l = layouts[{a, b}];
         if (l) return l;
-        VkDescriptorSetLayout s[4] = {commonSet, bufferSet, a ? textureSet(a) : VK_NULL_HANDLE, b ? textureSet(b) : VK_NULL_HANDLE};
+        VkDescriptorSetLayout s[4] = {commonSet, bufferSet, a || b ? textureSet(a) : VK_NULL_HANDLE, b ? textureSet(b) : VK_NULL_HANDLE};
         VkPushConstantRange r{kStages, 0, kConstants};
         VkPipelineLayoutCreateInfo c{VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO};
         c.setLayoutCount = b ? 4 : a ? 3 : 2, c.pSetLayouts = s, c.pushConstantRangeCount = 1, c.pPushConstantRanges = &r;
@@ -274,7 +274,10 @@ void Gpu::init(SDL_Window* window, uint32_t width, uint32_t height, bool validat
     VkPhysicalDeviceVulkan12Features f12{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES, &f13};
     f12.timelineSemaphore = f12.hostQueryReset = VK_TRUE;
     VkPhysicalDeviceFeatures2 f{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2, &f12};
-    f.features.samplerAnisotropy = f.features.textureCompressionBC = VK_TRUE;
+    VkPhysicalDeviceFeatures can;
+    vkGetPhysicalDeviceFeatures(i.physical, &can);
+    bc7 = can.textureCompressionBC;                     // some small cards lack it
+    f.features.samplerAnisotropy = VK_TRUE, f.features.textureCompressionBC = can.textureCompressionBC;
     VkDeviceCreateInfo dci{VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO, &f};
     const char* need[] = {VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME, VK_KHR_SWAPCHAIN_EXTENSION_NAME};
     dci.queueCreateInfoCount = 1, dci.pQueueCreateInfos = &qci;
@@ -625,7 +628,7 @@ Pipeline Gpu::pipeline(const PipelineInfo& p) {
     VkPipelineViewportStateCreateInfo vp{VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO};
     vp.viewportCount = vp.scissorCount = 1;
     VkPipelineRasterizationStateCreateInfo rs{VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO};
-    rs.cullMode = VK_CULL_MODE_NONE, rs.lineWidth = 1;
+    rs.cullMode = VK_CULL_MODE_NONE, rs.frontFace = VK_FRONT_FACE_CLOCKWISE, rs.lineWidth = 1;
     rs.depthBiasEnable = p.bias != 0, rs.depthBiasConstantFactor = p.bias, rs.depthBiasSlopeFactor = p.bias;
     VkPipelineMultisampleStateCreateInfo ms{VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO};
     ms.rasterizationSamples = VkSampleCountFlagBits(p.samples);

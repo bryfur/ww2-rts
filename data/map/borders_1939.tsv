@@ -1,4 +1,4 @@
-# Corrections by hand to the borders of 1 September 1939 taken from OpenHistoricalMap (ODbL).
+# Corrections by hand to the borders of 1 September 1939 taken from OpenHistoricalMap (CC0; some lines CC BY 4.0).
 # The way's line between its points nearest to the first and the last point given here is replaced by the points given.
 # way: OpenHistoricalMap id.  points: lon lat, separated by semicolons, in the direction of the way.
 way	name	points	reason

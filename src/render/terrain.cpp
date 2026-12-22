@@ -20,7 +20,9 @@ constexpr int kGrid = 64;
 void Terrain::init(Gpu& gpu, World& world, Format colour, Format depth, int samples) {
     gpu_ = &gpu, world_ = &world;
     bridges_.init(gpu, world);
-    auto layered = [&](uint32_t side, Format f) { return gpu.image({.width = side, .height = side, .layers = kSlots, .format = f, .array = true}); };
+    // Fewer places for tiles on a card that takes fewer layers: they are read again more often when the camera turns back.
+    slots_.resize(size_t(std::min<uint32_t>(kSlots, gpu.mostLayers)));
+    auto layered = [&](uint32_t side, Format f) { return gpu.image({.width = side, .height = side, .layers = uint32_t(slots_.size()), .format = f, .array = true}); };
     auto square = [&](uint32_t side, Format f, uint32_t mips = 1) { return gpu.image({.width = side, .height = side, .mips = mips, .format = f}); };
     heights_ = layered(kHeightN, Format::R16), covers_ = layered(kCoverN, Format::RG8U), lines_ = layered(kCoverN, Format::RGBA8), marks_ = layered(kCoverN, Format::RG8U);
     const uint32_t landSide = std::max(1u, world.landSide);
@@ -91,7 +93,6 @@ void Terrain::init(Gpu& gpu, World& world, Format colour, Format depth, int samp
     d.vert = things_shadow, d.textures[0] = {};
     thingShadow_ = gpu.pipeline(d);
 
-    slots_.resize(kSlots);
     std::fill(std::begin(thingOwner_), std::end(thingOwner_), -1);
     int n = std::clamp(int(std::thread::hardware_concurrency()) / 2 - 1, 1, 6);
     for (int i = 0; i < n; ++i) workers_.emplace_back([this] { work(); });
@@ -130,8 +131,10 @@ void Terrain::work() {
         }
         if (!t) t = std::make_unique<Tile>();
         world_->load(int(key >> 48), uint32_t(key & 0xffffff), uint32_t(key >> 24 & 0xffffff), *t);
+        render::Planted planted;
+        if (planting_ && !t->things.empty()) planting_->sort(*t, planted);
         std::lock_guard l(mutex_);
-        done_.push_back({key, std::move(t)});
+        done_.push_back({key, std::move(t), std::move(planted)});
         busy_.erase(std::find(busy_.begin(), busy_.end(), key));
     }
 }
@@ -162,7 +165,7 @@ void Terrain::visit(int level, uint32_t x, uint32_t y, int parent) {
     const float dist = distance(x0, y0, x1, y1, z0, z1);
     const float fade = std::clamp(float((now_ - t.born) / 0.35), 0.0f, 1.0f);
     if (fade < 1) ++fading_;
-    if (level == kThings && t.things >= 0) thingDraws_.push_back({s, x0, y0, float(size), fade, dist});
+    if (level == kThings && t.things >= 0) thingDraws_.push_back({s, x0, y0, float(size), fade, dist, z0, z1});
 
     if (level < kFinest && dist < reach_[level + 1] && !t.sea) {
         bool ready = true, need[4];
@@ -171,6 +174,7 @@ void Terrain::visit(int level, uint32_t x, uint32_t y, int parent) {
             const float h = float(size) / 2, u0 = x0 + (k & 1 ? h : 0), v0 = y0 + (k & 2 ? h : 0);
             need[k] = !outside(u0, v0, u0 + h, v0 + h, z0, z1);
             auto it = resident_.find(key(level + 1, cx, cy));
+            if (it != resident_.end() && slots_[size_t(it->second)].bare && slots_[size_t(it->second)].used + 3 <= tick_) slots_[size_t(it->second)] = Slot{}, resident_.erase(it), it = resident_.end();
             if (it != resident_.end()) { slots_[size_t(it->second)].used = tick_; continue; }
             float d = distance(u0, v0, u0 + h, v0 + h, z0, z1);
             want(level + 1, cx, cy, need[k] ? d : d + float(size) * 4);         // out of sight comes last
@@ -203,7 +207,7 @@ void Terrain::upload(double time) {
         if (resident_.count(g.key)) continue;
         // The slot unused for longest; never one from this frame or the one still being drawn.
         int s = 0;
-        for (int i = 1; i < kSlots; ++i) if (slots_[size_t(i)].used < slots_[size_t(s)].used) s = i;
+        for (int i = 1; i < int(slots_.size()); ++i) if (slots_[size_t(i)].used < slots_[size_t(s)].used) s = i;
         Slot& t = slots_[size_t(s)];
         if (t.used && t.used + 3 > tick_) break;
         if (t.key != ~0ull) resident_.erase(t.key);
@@ -226,12 +230,16 @@ void Terrain::upload(double time) {
                 if (u + 3 <= tick_ && (f < 0 || u < slots_[size_t(thingOwner_[f])].used)) f = i;
             }
             if (f >= 0) {
-                if (thingOwner_[f] >= 0) slots_[size_t(thingOwner_[f])].things = -1;
+                if (thingOwner_[f] >= 0) {                      // whoever gives up his houses and trees is loaded again when he comes back into sight
+                    Slot& o = slots_[size_t(thingOwner_[f])];
+                    resident_.erase(o.key), o = Slot{};
+                }
                 thingOwner_[f] = s, t.things = f;
                 size_t bytes = std::min<size_t>(g.tile->things.size(), kThingMax) * sizeof(Thing);
                 gpu_->write(things_, uint64_t(f) * kThingMax * sizeof(Thing), g.tile->things.data(), bytes);
                 std::copy(std::begin(g.tile->count), std::end(g.tile->count), t.count);
-            }
+                t.planted = std::move(g.planted);
+            } else t.bare = true;                               // no room for them now
         }
     }
     std::lock_guard l(mutex_);
@@ -322,7 +330,7 @@ void Terrain::prepare(const Camera& cam, float aspect, float height, double time
         const Vec3 u = frame.sun;                                                       // towards the sun
         const float l = std::sqrt(u.x * u.x + u.y * u.y);
         const Vec3 r{-u.y / l, u.x / l, 0}, v{-u.z * r.y, u.z * r.x, u.x * r.y - u.y * r.x};    // across, and up the map
-        const double R = std::clamp(cam.dist * 1.9, 300.0, 9000.0), texel = 2 * R / kShadow, deep = R * 2 + 3000;
+        const double R = std::clamp(cam.dist * 1.9, 130.0, 9000.0), texel = 2 * R / kShadow, deep = R * 2 + 3000;
         const double cx = cam.x + std::sin(cam.yaw) * R * 0.45, cy = cam.y + std::cos(cam.yaw) * R * 0.45, cz = cam.ground;
         auto snap = [&](Vec3 a) { return std::floor((cx * a.x + cy * a.y + cz * a.z) / texel) * texel - (camX_ * a.x + camY_ * a.y + camZ_ * a.z); };
         const double a = snap(r), b = snap(v), c = (cx - camX_) * u.x + (cy - camY_) * u.y + (cz - camZ_) * u.z;
@@ -382,6 +390,18 @@ void Terrain::drawThings(const Pipeline& p, Textures land, float farthest) {
         }
         stats.things += int(first);
     }
+    if (!planting_) return;
+    plots_.clear();
+    for (auto& d : thingDraws_) if (const Slot& t = slots_[size_t(d.slot)]; d.dist <= farthest)
+        plots_.push_back({uint32_t(t.things) * uint32_t(kThingMax), &t.planted, d.x, d.y, d.size, d.fade, d.z0, d.z1});
+    float light[4][4];
+    const float* m = frame.sunView.m;
+    for (int i = 0; i < 4; ++i) {
+        const float w = i == 3 ? 1.0f : 0.0f, x = m[i * 4], y = m[i * 4 + 1];
+        light[0][i] = w + x, light[1][i] = w - x, light[2][i] = w + y, light[3][i] = w - y;
+    }
+    const float slope = std::sqrt(frame.sun.x * frame.sun.x + frame.sun.y * frame.sun.y) / std::max(frame.sun.z, 0.05f);
+    models_->things({things_, land_, planes_, farthest, p.handle == thingShadow_.handle, light, 15 + 20 * std::min(slope, 9.0f)}, plots_);
 }
 
 void Terrain::drawGround(const Pipeline& p, Textures land, int finerThan) {

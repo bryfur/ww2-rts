@@ -1,0 +1,71 @@
+// Draws the models made in Blender: a whole tank, turret, wheels and all, is one instance, and its parts move in the vertex
+// shader. Everything of one model at one level of detail goes to the graphics card as one draw. Without a file of models, find()
+// says -1 to everything and nothing here draws.
+#pragma once
+#include "gpu.hpp"
+#include "pack.hpp"
+#include "planting.hpp"
+#include "view.hpp"
+#include <span>
+#include <vector>
+
+namespace render {
+
+class Models {
+public:
+    struct Instance {                   // matches Instance in shaders/models.glsl
+        Vec3 at; float yaw;             // metres from the eye; 0 looks east, to the left
+        uint32_t up = 0;                // the ground's lean, two snorm16
+        float scale = 1;
+        uint32_t tint = 0x00808080;     // colours all of it: 0x80 a channel leaves it as it is; the highest byte takes the colour out
+        uint32_t paint = 0x00808080;    // the same, only where the model may be recoloured
+        uint32_t pose = 0;              // for a skeleton: step, step, share of the second (12, 12, 8 bits); see step()
+        float roll = 0;                 // metres made, or radians for a propeller
+        int16_t aim = 0, pitch = 0;     // of turrets and guns, 32767 is half a circle
+        uint8_t recoil = 0, stow = 0, burnt = 0, spare = 0;     // 255: all the way back; on the road; burnt out
+        uint32_t model = 0;
+    };
+    // False with a reason if there are no models. `skip`: leave out so many of the finest texture levels, for small graphics cards.
+    bool init(Gpu& gpu, const std::string& file, Textures land, Format colour, Format depth, int samples, int skip, std::string& error);
+    void shutdown();
+    ~Models() { shutdown(); }
+
+    const Pack& pack() const { return pack_; }
+    int find(std::string_view name) const { return pack_.find(name); }
+    // A movement (a place in pack().clips) at a moment: phase 0..1 of a round. Blends between the steps.
+    uint32_t step(int clip, float phase) const;
+
+    // Each frame: begin, add whatever stands about, end; then the shadows inside the shadow pass and draw inside the main one.
+    void begin(float pixel);                            // radians per pixel
+    void add(const Instance& i, float dist);
+    void end();
+    void draw(Textures land, bool sun = false);         // land: Terrain::land(); not bound in the sun's pass
+    // The houses and trees of the map: tiles of Things on the graphics card, as Planting::sort left them.
+    struct ThingTile { uint32_t first; const Planted* plan; float x, y, size, fade, z0, z1; };      // its first Thing in the buffer; corner and heights from the eye
+    struct ThingView { const Buffer& things; Textures land; const float (*planes)[4]; float farthest; bool sun; const float (*light)[4]; float shadow; };        // light: the four sides of the shadow map; shadow: how long that of a tree is
+    void things(const ThingView& v, std::span<const ThingTile> tiles);
+    // Levels of detail change at these distances for something life-sized on a screen 1080 lines high, times `fine`.
+    static constexpr float kReach[3] = {150, 500, 2000};
+    float fine = 1;
+    struct Stats { int things = 0, triangles = 0, draws = 0, mapTriangles = 0, mapDraws = 0; } stats;
+
+private:
+    struct Batch { uint32_t model, level, first, count; };
+    Pack pack_;
+    Gpu* gpu_ = nullptr;
+    Buffer vertices_, indices_, shapes_, levels_, parts_, poses_;
+    Image base_, surface_;
+    Textures set_;                                      // the two above
+    Pipeline solid_, cut_, solidShadow_, cutShadow_, contact_;
+    Pipeline thing_[2][2];                              // [sun][with holes]
+    struct Run { uint32_t tile, model, level, first, count; float fit; };
+    std::vector<Run> runs_;
+    std::vector<Instance> list_;
+    std::vector<uint32_t> key_, count_;                 // model * 4 + level of each; how many of each key
+    std::vector<Batch> batches_;
+    Buffer instances_;                                  // of this frame
+    void use(const Pipeline& p, const Buffer& instances, Textures land) const;
+    float far_ = 1;                                     // metres at 1080 lines for a metre here
+};
+static_assert(sizeof(Models::Instance) == 52);
+}  // namespace render

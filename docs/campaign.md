@@ -19,6 +19,9 @@
 | `save.cpp` | The state to bytes and back |
 | `savefile.hpp` | One file for a whole game: header, parts, hashes |
 | `battlefield.hpp` | A sector as a company battle on the real ground, and its result carried back |
+| `deploy.hpp`, `deploy.cpp`, `chart.cpp` | Where every company of every division is at any minute |
+| `posts.cpp` | What each division did hour by hour, as far back as deploy needs it |
+| `layer/stage.cpp` | The divisions near the camera, company by company, for the units layer |
 | `ground.cpp`, `load.cpp` | A start made from the map and the text files |
 | `layer/theatre.cpp` | The map layer of the game (built into `ww2`, not into the library) |
 
@@ -154,6 +157,33 @@ clock.** Any number of sectors may be open, for any time; each result names its 
 Panzer Division goes on from where the battle left it, with the tanks it has left.
 
 `Tie` ties a battle to its sector and is saved beside it. `Tie::scene` names the ground; `ground(world, scene, ...)` makes it again after loading.
+
+## Where the companies are
+
+`deploy::Division` says where every company of a division stands or marches at a given minute; `deploy::put()` puts a division into a battle at just those places,
+so that a fight opens around the troops one has been looking at. Both know nothing but the war's state: `Unit::been` (what the division did, hour by hour) and `Unit::stood`
+(where a battle left its companies). Who looks, from where, how often and at what speed changes nothing; `out/test_deploy` holds it to that.
+
+**Who.** `unfold()` makes a division out of `company_layout.tsv`; behind the fighting companies come staffs, signals, columns, hospitals and workshops from `structure.tsv` and
+`support_units.tsv`, cut into companies of about 150 men, and then the battalions its corps or army has lent it. The n-th company is always the n-th. Staffs, columns and
+aircraft guns are drawn and march with the rest, but take no part in a battle: meanwhile they stand behind the line.
+**Stand-ins:** 51 types of the smaller armies and Italy have no layout. They get companies of their kind from other armies, by their own numbers of battalions, guns and
+tanks (`standIn()`), and no services; `test_deploy` lists them.
+
+**When.** The theatre moves by the hour, companies by the minute. The picture is an hour and 6 to 19 minutes behind the theatre (by division, always the same), so that it knows where
+the next hour leads. When something changes, companies walk over at their own pace; whoever is still late after six hours hurries. Nobody is ever put somewhere.
+
+**Where.**
+- *In line* (an enemy or his border next to it, or an attack going on): as in a battle, front line 2.5 km before the middle of the square, for an attack 2 km from the enemy's; guns behind, columns in
+  the villages behind the guns. Up to so many divisions as stand on a square share its width.
+- *On the first morning*: where history had them. `data/oob/positions.tsv` gives regiments and battalions a place, front and width; they keep it until the division leaves its square,
+  and the rest lines up behind them. Parts more than 12 km from their division are left out.
+- *At rest*: in and around the villages of the square, along their streets.
+- *Marching*: on one, two or three roads by its size, scouts first, guns between the battalions, columns last. A first-wave infantry division takes 12 to 15 km of each of three roads, 39 km in all, columns included. The
+  theatre's place is where a third of the fighting troops has passed. Ways are found over cells of 31 or 62 m, roads far cheaper than fields; near the camera `src/units` follows the bends.
+- *By rail*: companies walk to the station as the loading goes on; then `trains()` has a train every half hour, following one another along the line the division has come.
+
+All distances, times and the order of march are invented, after what field manuals of the time say in general. Squares are 8 km: two divisions that share one may use the same road.
 
 ## Saving
 

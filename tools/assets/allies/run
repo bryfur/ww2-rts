@@ -1,0 +1,4 @@
+#!/bin/bash
+# tools/assets/allies/run t26 [ARGS]: run a vehicle's script on bryan-ld and show only what matters
+cd "$(dirname "$0")/../../.."; s=$1; shift
+tools/assets/blender tools/assets/allies/$s.py "$@" 2>&1 | grep -v "Saved\|HIPEW\|UR adapter\|^Blender\|^$"

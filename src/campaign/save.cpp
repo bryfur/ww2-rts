@@ -87,7 +87,7 @@ template <class A> void Campaign::visit(A& a) {
         all(u.nextMission, u.nextTarget, u.nextIn, u.reason, u.was, u.sector, u.home);
         a.list(u.path, [&](int32_t& c) { a.number(c); });
         a.list(u.been, [&](Post& p) { all(p.kind, p.facing, p.slot, p.slots, p.hour, p.cell, p.next, p.gone); });
-        a.list(u.stood, [&](Place& p) { all(p.number, p.x, p.y, p.men, p.faceX, p.faceY); });
+        a.list(u.stood, [&](Place& p) { all(p.troop, p.number, p.x, p.y, p.men, p.faceX, p.faceY); });
     });
     a.runs2(changed), a.runs2(joined);
     a.words(left);

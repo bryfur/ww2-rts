@@ -72,7 +72,7 @@ public:
         sound::Moment m;
         m.before = g.before(), m.now = g.now(), m.between = g.between(), m.speed = g.speed, m.paused = g.paused, m.reel = &g.reel;
         m.sceneX = g.scene.x, m.sceneY = g.scene.y, m.minutes = g.minutes(), m.camera = v.camera, m.dt = v.dt;
-        if (g.now() && g.shotsTick == g.now()->tick) m.shots = &g.shots, m.raids = &g.raids;
+        if (g.now() && g.shotsUntil == g.now()->seconds()) m.shots = &g.shots, m.raids = &g.raids;
         for (auto& s : g.drawn) m.drawn.push_back({s.x, s.y});
         float k = 1 - std::exp(-v.dt / 0.8f);                   // land changes gently as the camera moves
         for (float sound::Land::*f : {&sound::Land::wood, &sound::Land::field, &sound::Land::village, &sound::Land::water, &sound::Land::sea}) here_.*f += (land_.*f - here_.*f) * k;

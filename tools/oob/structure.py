@@ -20,7 +20,7 @@ def rows(name):
 
 class Structure:
     def __init__(self):
-        self.types = {r["type"]: r for r in rows("division_types")}
+        self.types = {r["type"]: r for r in rows("division_types") + rows("division_types_1936")}
         self.companies = {r["company_type"]: r for r in rows("company_types")}
         self.support = {r["id"]: r for r in rows("support_units")}
         self.formations = {r["id"]: r for r in rows("formations")}

@@ -246,26 +246,26 @@ gbr_cnor	gbr_hq	United Kingdom	corps		Northern Command		53.958	-1.083			enwiki,m
 gbr_cwes	gbr_hq	United Kingdom	corps		Western Command		53.191	-2.892			enwiki,memory	medium
 gbr_csco	gbr_hq	United Kingdom	corps		Scottish Command		55.952	-3.196			enwiki,memory	medium
 gbr_clon	gbr_hq	United Kingdom	corps		London District		51.509	-0.126			enwiki,memory	medium
-gbr_d1	gbr_cald	United Kingdom	division	British infantry division, 1936	1st Infantry Division		51.248	-0.764	65	1936-01-01	enwiki,memory	medium
-gbr_d2	gbr_cald	United Kingdom	division	British infantry division, 1936	2nd Infantry Division	Archibald Wavell	51.248	-0.719	65	1936-01-01	enwiki,memory	medium
-gbr_d3	gbr_csou	United Kingdom	division	British infantry division, 1936	3rd Infantry Division		51.189	-1.760	60	1936-01-01	enwiki,memory	medium
-gbr_d4	gbr_ceas	United Kingdom	division	British infantry division, 1936	4th Infantry Division		51.889	0.904	60	1936-01-01	enwiki,memory	medium
-gbr_d5	gbr_cnor	United Kingdom	division	British infantry division, 1936	5th Infantry Division		54.377	-1.722	60	1936-01-01	enwiki,memory	medium
+gbr_d1	gbr_cald	United Kingdom	division	British infantry division, 1936	1st Infantry Division		51.248	-0.764	55	1936-01-01	enwiki,memory	medium
+gbr_d2	gbr_cald	United Kingdom	division	British infantry division, 1936	2nd Infantry Division	Archibald Wavell	51.248	-0.719	55	1936-01-01	enwiki,memory	medium
+gbr_d3	gbr_csou	United Kingdom	division	British infantry division, 1936	3rd Infantry Division		51.189	-1.760	51	1936-01-01	enwiki,memory	medium
+gbr_d4	gbr_ceas	United Kingdom	division	British infantry division, 1936	4th Infantry Division		51.889	0.904	51	1936-01-01	enwiki,memory	medium
+gbr_d5	gbr_cnor	United Kingdom	division	British infantry division, 1936	5th Infantry Division		54.377	-1.722	51	1936-01-01	enwiki,memory	medium
 gbr_dc	gbr_csou	United Kingdom	division	British cavalry division, 1936	Cavalry Division		51.231	-1.663	70	1936-01-01	enwiki,memory	medium
 gbr_at1	gbr_csou	United Kingdom	brigade	British tank brigade, 1936	1st Tank Brigade	Percy Hobart	51.256	-1.622	80	1936-01-01	enwiki,memory	medium
-gbr_d42	gbr_cwes	United Kingdom	division	British territorial division, 1936	42nd (East Lancashire) Division	Kenneth Buchanan	53.481	-2.237	55	1936-01-01	enwiki	high
-gbr_d43	gbr_csou	United Kingdom	division	British territorial division, 1936	43rd (Wessex) Division	Baptist Crozier	51.069	-1.796	55	1936-01-01	enwiki	medium
-gbr_d44	gbr_ceas	United Kingdom	division	British territorial division, 1936	44th (Home Counties) Division	John Minshull-Ford	51.491	0.065	55	1936-01-01	enwiki	medium
-gbr_d46	gbr_cnor	United Kingdom	division	British territorial division, 1936	46th (North Midland) Division		52.923	-1.477	50	1936-01-01	enwiki,memory	medium
-gbr_d48	gbr_csou	United Kingdom	division	British territorial division, 1936	48th (South Midland) Division	Stephen Butler	51.752	-1.256	55	1936-01-01	enwiki	medium
-gbr_d49	gbr_cnor	United Kingdom	division	British territorial division, 1936	49th (West Riding) Division	George Kelly	53.958	-1.083	55	1936-01-01	enwiki	medium
-gbr_d50	gbr_cnor	United Kingdom	division	British territorial division, 1936	50th (Northumbrian) Division	William Herbert	54.524	-1.550	55	1936-01-01	enwiki	medium
-gbr_d51	gbr_csco	United Kingdom	division	British territorial division, 1936	51st (Highland) Division	Douglas Brownrigg	56.395	-3.431	55	1936-01-01	enwiki	high
-gbr_d52	gbr_csco	United Kingdom	division	British territorial division, 1936	52nd (Lowland) Division	Victor Fortune	55.865	-4.258	55	1936-01-01	enwiki	high
-gbr_d53	gbr_cwes	United Kingdom	division	British territorial division, 1936	53rd (Welsh) Division	Gervase Thorpe	52.710	-2.752	55	1936-01-01	enwiki	medium
-gbr_d54	gbr_ceas	United Kingdom	division	British territorial division, 1936	54th (East Anglian) Division	Russell Luckock	51.796	-0.079	55	1936-01-01	enwiki	medium
-gbr_d55	gbr_cwes	United Kingdom	division	British territorial division, 1936	55th (West Lancashire) Division		53.411	-2.978	55	1936-01-01	enwiki	high
-gbr_d56	gbr_clon	United Kingdom	division	British territorial division, 1936	The London Division	Percy Commings	51.509	-0.126	60	1936-01-01	enwiki	high
+gbr_d42	gbr_cwes	United Kingdom	division	British territorial division, 1936	42nd (East Lancashire) Division	Kenneth Buchanan	53.481	-2.237	47	1936-01-01	enwiki	high
+gbr_d43	gbr_csou	United Kingdom	division	British territorial division, 1936	43rd (Wessex) Division	Baptist Crozier	51.069	-1.796	47	1936-01-01	enwiki	medium
+gbr_d44	gbr_ceas	United Kingdom	division	British territorial division, 1936	44th (Home Counties) Division	John Minshull-Ford	51.491	0.065	47	1936-01-01	enwiki	medium
+gbr_d46	gbr_cnor	United Kingdom	division	British territorial division, 1936	46th (North Midland) Division		52.923	-1.477	42	1936-01-01	enwiki,memory	medium
+gbr_d48	gbr_csou	United Kingdom	division	British territorial division, 1936	48th (South Midland) Division	Stephen Butler	51.752	-1.256	47	1936-01-01	enwiki	medium
+gbr_d49	gbr_cnor	United Kingdom	division	British territorial division, 1936	49th (West Riding) Division	George Kelly	53.958	-1.083	47	1936-01-01	enwiki	medium
+gbr_d50	gbr_cnor	United Kingdom	division	British territorial division, 1936	50th (Northumbrian) Division	William Herbert	54.524	-1.550	47	1936-01-01	enwiki	medium
+gbr_d51	gbr_csco	United Kingdom	division	British territorial division, 1936	51st (Highland) Division	Douglas Brownrigg	56.395	-3.431	47	1936-01-01	enwiki	high
+gbr_d52	gbr_csco	United Kingdom	division	British territorial division, 1936	52nd (Lowland) Division	Victor Fortune	55.865	-4.258	47	1936-01-01	enwiki	high
+gbr_d53	gbr_cwes	United Kingdom	division	British territorial division, 1936	53rd (Welsh) Division	Gervase Thorpe	52.710	-2.752	47	1936-01-01	enwiki	medium
+gbr_d54	gbr_ceas	United Kingdom	division	British territorial division, 1936	54th (East Anglian) Division	Russell Luckock	51.796	-0.079	47	1936-01-01	enwiki	medium
+gbr_d55	gbr_cwes	United Kingdom	division	British territorial division, 1936	55th (West Lancashire) Division		53.411	-2.978	47	1936-01-01	enwiki	high
+gbr_d56	gbr_clon	United Kingdom	division	British territorial division, 1936	The London Division	Percy Commings	51.509	-0.126	51	1936-01-01	enwiki	high
 gbr_aa1	gbr_clon	United Kingdom	division	British anti-aircraft division, 1936	1st Anti-Aircraft Division		51.549	-0.482	50	1936-01-01	enwiki (made of the 47th Division on 15 December 1935)	high
 gbr_malta	gbr_hq	United Kingdom	brigade	British garrison brigade, 1936	Garrison of Malta		35.900	14.515	120	1936-01-01	memory,ours	medium
 gbr_gib	gbr_hq	United Kingdom	brigade	British garrison brigade, 1936	Garrison of Gibraltar		36.145	-5.353	70	1936-01-01	memory,ours	medium

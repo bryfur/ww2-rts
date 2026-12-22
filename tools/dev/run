@@ -7,10 +7,11 @@
 set -e
 HOST=${WW2_BUILD_HOST:-fpga}
 root=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)
-case $HOST in bryan-ld) D=/mnt/games/ww2-data ;; *) D=/home/bryan/ww2-data ;; esac
+# bryan-ld is somebody's desktop: our work gives way to his and leaves two cores alone. Heavy work belongs on fpga.
+case $HOST in bryan-ld) D=/mnt/games/ww2-data; polite="--cpu-shares 64 --cpuset-cpus 2-7,10-15" ;; *) D=/home/bryan/ww2-data; polite= ;; esac
 if [ "$1" = --image ]; then cmd="docker build -t ww2-dev $root/tools/dev"
 else
-  cmd="mkdir -p $D/ccache && docker run --rm --init --network host -u 1000:1000 \
+  cmd="mkdir -p $D/ccache && docker run --rm --init $polite --network host -u 1000:1000 \
 -v /home/bryan/devel:/home/bryan/devel -v $D:/home/bryan/ww2-data \
 -e CCACHE_DIR=/home/bryan/ww2-data/ccache -e GDAL_NUM_THREADS=1 -w $(printf %q "$PWD") ww2-dev $(printf '%q ' "$@")"
 fi

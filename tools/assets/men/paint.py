@@ -329,6 +329,19 @@ def _(ch):
     return stuff(ch, 51, 5, 0.12, 0.05)
 
 
+@chart('kerchief', 512, 256)
+def _(ch):                                      # a printed kerchief: small sprigs, and a border of two lines along its edge, which is below
+    out = stuff(ch, 57, 5, 0.12, 0.05)
+    h, w = out.shape[:2]
+    x, y = np.meshgrid((np.arange(w) + 0.5) / w * 22, 1 - (np.arange(h) + 0.5) / h)
+    b = y * 13
+    r, a = np.hypot((x + 0.5 * (np.floor(b) % 2)) % 1 - 0.5, b % 1 - 0.5), np.arctan2(b % 1 - 0.5, (x + 0.5 * (np.floor(b) % 2)) % 1 - 0.5)
+    k = smooth(0.30, 0.22, r / (0.72 + 0.28 * np.cos(4 * a))) * (y > 0.17)
+    line = np.maximum(smooth(0.012, 0.006, np.abs(y - 0.055)), smooth(0.020, 0.012, np.abs(y - 0.110)))
+    out[..., :3] *= (0.90 + 0.55 * np.maximum(k, line))[..., None]
+    return np.clip(out, 0, 1)
+
+
 @chart('canvas', 256, 256)
 def _(ch):
     out = stuff(ch, 52, 6, 0.14, 0.07)

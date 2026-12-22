@@ -469,7 +469,7 @@ int main(int argc, char** argv) {
         struct Case { const char* what; Troop::Way way; float pace; int light, carts; } cases[] = {{"a company on foot", Troop::Foot, 75, 0, 0}, {"with its carts", Troop::Foot, 75, 0, 8}, {"cavalry", Troop::Horse, 130, 0, 0}, {"lorries", Troop::Truck, 350, 0, 0}, {"motorcycles", Troop::Cycle, 400, 0, 0}, {"tanks", Troop::Own, 200, 15, 0}, {"at rest", Troop::Foot, 0, 0, 0}};
         for (auto& c : cases) {
             const double l = db(measure(troop(c.way, 1, c.pace, c.light, c.carts), 2).all);
-            check(l > -68 && l < -22, (std::string("marching past, or lying there: ") + c.what).c_str(), l, "dBFS");
+            check(l > -70 && l < -28, (std::string("marching past, or lying there: ") + c.what).c_str(), l, "dBFS");
             check(hash(troop(c.way, 0, c.pace, c.light, c.carts)) == hash(empty), "   unseen: not a sound", 1);
         }
         // Forty battles in every direction, each the busiest minute of Mokra.

@@ -52,7 +52,7 @@ public:
                 for (const units::Round& r : last->shots) h.shots.push_back(r.s), h.shots.back().x += r.ox, h.shots.back().y += r.oy;
                 if (s->open) g.shots = h.shots, g.shotsUntil = h.until;
             }
-            own.news = false, h.raids = s->field.raids, g.heard.push_back(std::move(h));
+            own.news = false, h.raids = s->field.raids, units::troops(*s, g.player, h.troops), g.heard.push_back(std::move(h));
         }
         if (!stages_.empty() && stages_[0]->open) g.drawn = stages_[0]->drawn, g.raids = stages_[0]->field.raids;
         figures_.begin(v, base), fire_.begin(v);

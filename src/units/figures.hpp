@@ -45,6 +45,8 @@ struct Stage {
 float knows(const Stage& s, sim::Side player, int company);
 // How much of it he sees: 0 none, 1 all of it.
 float known(const Stage& s, sim::Side player, int company);
+// Every company as it is drawn, for src/sound: hearing.cpp.
+void troops(const Stage& s, sim::Side player, std::vector<sound::Troop>& out);
 
 constexpr float kSkyReach = 14000;
 

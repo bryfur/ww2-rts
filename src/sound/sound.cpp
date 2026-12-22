@@ -4,7 +4,9 @@
 #include "campaign/campaign.hpp"
 #include "ground.hpp"
 #include <SDL3/SDL.h>
+#include <chrono>
 #include <condition_variable>
+#include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <mutex>
@@ -43,6 +45,14 @@ class Sound : public Layer {
 public:
     ~Sound() override { close(); }
     void init(View& v, Game&) override {
+        // WW2_HEAR=FILE.wav: what would be heard goes into a file, picture by picture, whatever the machine takes to draw them.
+        // For --play and its films, which have no window.
+        if (const char* f = std::getenv("WW2_HEAR")) {
+            file_ = f, bank_.make(), mixer_.master(overall);
+            for (size_t b = 0; b < size_t(sound::Bus::Count); ++b) mixer_.volume(sound::Bus(b), volumes[b]);
+            survey_ = std::make_unique<sound::Survey>(v.world), playing = &mixer_;
+            return;
+        }
         // Only the real game has a window, and only then is the video part of SDL running.
         if (!SDL_WasInit(SDL_INIT_VIDEO)) return;
 #ifdef __linux__
@@ -63,13 +73,15 @@ public:
         SDL_ResumeAudioStreamDevice(stream_);
     }
     void update(View& v, Game& g) override {
-        if (!stream_) return;
+        if (!stream_ && file_.empty()) return;
         const double x = v.camera.x, y = v.camera.y, r = std::clamp(v.camera.dist * 0.5, 250.0, 3000.0);
         if (v.camera.dist < 60000 && (std::hypot(x - askedX_, y - askedY_) > r * 0.2 || std::fabs(r / askedR_ - 1) > 0.3)) {
             std::unique_lock l(mutex_, std::try_to_lock);
             if (l && !asked_) askedX_ = x, askedY_ = y, askedR_ = r, asked_ = true, wake_.notify_one();
+            if (l && !file_.empty()) found_ = survey_->around(x, y, r), asked_ = false;
         }
         if (std::unique_lock l(mutex_, std::try_to_lock); l) land_ = found_;
+        const auto begun = std::chrono::steady_clock::now();
         sound::Moment m;
         m.speed = g.speed, m.paused = g.paused, m.reel = &g.reel, m.player = g.player, m.minutes = g.minutes(), m.camera = v.camera, m.dt = v.dt;
         // Who is near and what he fires, as src/units draws it. Whoever it does not draw is not heard.
@@ -96,6 +108,13 @@ public:
         for (float sound::Land::*f : {&sound::Land::wood, &sound::Land::field, &sound::Land::village, &sound::Land::water, &sound::Land::sea}) here_.*f += (land_.*f - here_.*f) * k;
         m.land = here_;
         if (bank_.ready()) director_.update(m, mixer_);
+        if (file_.empty()) return;
+        const double took = std::chrono::duration<double>(std::chrono::steady_clock::now() - begun).count() * 1000;
+        spent_ += took, worst_ = std::max(worst_, took), grounds_ = std::max(grounds_, director_.stats.grounds), loops_ = std::max(loops_, director_.stats.loops), ++pictures_;
+        due_ += double(v.dt) * sound::kRate;
+        std::vector<float> now(size_t(due_) * 2);
+        due_ -= double(now.size() / 2), mixer_.render(now.data(), now.size() / 2);
+        for (float s : now) tape_.push_back(int16_t(std::lround(std::clamp(s, -1.0f, 1.0f) * 32767)));
     }
     void shutdown(Gpu&) override { close(); }
     bool event(const SDL_Event& e, View&, Game&) override {     // Ctrl+M: sound off and on
@@ -138,8 +157,16 @@ private:
             found_ = f, asked_ = false;
         }
     }
+    void write() {
+        if (FILE* f = file_.empty() ? nullptr : fopen(file_.c_str(), "wb")) {
+            const uint32_t bytes = uint32_t(tape_.size() * 2), head[] = {0x46464952, bytes + 36, 0x45564157, 0x20746d66, 16, 0x00020001, sound::kRate, sound::kRate * 4, 0x00100004, 0x61746164, bytes};
+            fwrite(head, 1, sizeof head, f), fwrite(tape_.data(), 2, tape_.size(), f), fclose(f);
+            printf("%s: %.1f s; at most %d grounds, %d loops, %d voices; %.3f ms a picture, at worst %.2f\n", file_.c_str(), double(tape_.size()) / 2 / sound::kRate, grounds_, loops_, mixer_.stats().most, spent_ / std::max(1, pictures_), worst_);
+        }
+        file_.clear(), tape_.clear();
+    }
     void close() {
-        playing = nullptr;
+        playing = nullptr, write();
         if (stream_) SDL_DestroyAudioStream(stream_), stream_ = nullptr;
         if (helper_.joinable()) { { std::lock_guard l(mutex_); stop_ = true; } bank_.stop(), wake_.notify_one(), helper_.join(); }
         if (on_) SDL_QuitSubSystem(SDL_INIT_AUDIO), on_ = false;
@@ -159,6 +186,10 @@ private:
     sound::Land found_, land_, here_;
     std::vector<sound::Front> fronts_;
     int hour_ = -1;
+    std::string file_;                                          // instead of a device
+    std::vector<int16_t> tape_;
+    double due_ = 0, spent_ = 0, worst_ = 0;
+    int pictures_ = 0, grounds_ = 0, loops_ = 0;
     double frontX_ = 1e30, frontY_ = 0;
 };
 }  // namespace

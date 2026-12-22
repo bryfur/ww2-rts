@@ -383,7 +383,8 @@ void Director::moving(const Scene& s, Mixer& mix) {
         const float range = t.way == Troop::Own || t.way == Troop::Rail ? 3500 : t.way == Troop::Truck || t.way == Troop::Cycle ? 2600 : 1500;
         if (ex * ex + ey * ey > (range + t.length) * (range + t.length)) continue;
         const uint64_t id = kTroopId | (uint64_t(t.id) & 0xffffffffffffull) * 8;
-        const float heard = still * (t.ours ? 1.0f : t.known), v = t.pace;
+        const float heard = still * (t.ours ? 1.0f : t.known) * (s.g.fought ? 1.0f : 0.5f), v = t.pace;       // away from the fighting softly: there may be hours of it
+        const float own = 0.95f + 0.1f * float(uint64_t(t.id) * 2654435761u >> 16 & 255) / 255;      // no two columns hum the same note
         // Along a column its nearest part is heard; `side` is from there: along the road, or along the front.
         float lx = t.length > 0 ? t.dirX : -t.dirY, ly = t.length > 0 ? t.dirY : t.dirX, near = 0;
         if (t.length > 0) near = std::clamp(-(ex * lx + ey * ly), -t.length / 2, t.length / 2);
@@ -414,13 +415,13 @@ void Director::moving(const Scene& s, Mixer& mix) {
         }
         if (rolling) switch (t.way) {
             case Troop::Horse: say(0, kHooves, 40, -25 + many, std::clamp(0.75f + v / 700, 0.80f, 1.25f)), say(1, kHooves, -60, -27 + many, std::clamp(0.71f + v / 700, 0.76f, 1.2f)); break;
-            case Troop::Cycle: say(0, kMotorcycle, 50, -22 + many, 0.9f + v / 2500), say(1, kMotorcycle, -50, -23 + many, 0.97f + v / 2500); break;
-            case Troop::Truck: say(0, kEngineCar, 40, -24 + many, 0.74f), say(1, kEngineCar, -70, -26 + many, 0.80f); break;
+            case Troop::Cycle: say(0, kMotorcycle, 50, -22 + many, (0.9f + v / 2500) * own), say(1, kMotorcycle, -50, -23 + many, (0.97f + v / 2500) * own); break;
+            case Troop::Truck: say(0, kEngineCar, 40, -24 + many, 0.74f * own), say(1, kEngineCar, -70, -26 + many, 0.82f * own); break;
             case Troop::Bicycle: say(0, kMarch, 0, -40 + many, 1.1f, 40); break;       // tyres on gravel; nearly nothing
             default: say(0, kMarch, 0, -33 + many, 0.9f + std::min(v, 180.0f) / 600, 40);
         }
         if (rolling && t.carts) say(2, kWagon, -20, -30 + 5 * std::log10(float(t.carts) / 4), std::clamp(0.8f + v / 500, 0.8f, 1.15f), 40);
-        if (!rolling && !t.firing && t.men > 40) say(3, kCamp, 0, -37 + 0.5f * many, 1, 40);
+        if (!rolling && !t.firing && t.men > 40) say(3, kCamp, 0, -21 + 0.5f * many, 1, 40);
         if (!s.m.paused && (t.way == Troop::Horse || t.carts) && chance(0.010f)) { Play p = at(s.g, kNeigh, t.x + lx * near, t.y + ly * near, -27); p.rate = 0.88f + 0.25f * u(), p.gain *= heard; if (level(p) > 0.002f) mix.play(p); }
     }
 }

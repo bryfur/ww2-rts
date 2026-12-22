@@ -65,6 +65,11 @@ public:
                     }
                     run(1 / 60.0);
                 }
+            } else if (what == "through") {                     // the same, but where the war stops for some news it is let go on, and at the end it stands still
+                int h = 0, m = 0;
+                sscanf(a.at(0).c_str(), "%d:%d", &h, &m);
+                for (int i = 0; i < 60 * 1200 && g.minutes() - g.begins < h * 60 + m; ++i) { if (g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false); run(1 / 60.0); }
+                if (!g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false);
             } else if (what == "meet") {                        // run until the interface shows this, at most ten minutes at sixty pictures a second
                 const std::string n = a.at(0).substr(1);
                 auto there = [&] { return std::any_of(g.targets.begin(), g.targets.end(), [&](auto& t) { return called(t.name, n); }); };

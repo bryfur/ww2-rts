@@ -26,7 +26,7 @@ def wing(l, length, wide, n, st, wall, roof=(FE, .95), seed=1):         # its ro
     return m
 def paving(m, l, x0, y0, x1, y1, seed=1):
     if l > 2: return
-    m.poly([(x0, y0, .05), (x1, y0, .05), (x1, y1, .05), (x0, y1, .05)], 'dirt', .82 if seed % 2 else 1.05)
+    m.poly([(x0, y0, .05), (x1, y0, .05), (x1, y1, .05), (x0, y1, .05)], 'rubble', (.60, .575, .54) if seed % 2 else (.72, .68, .62))
     if l: return
     r = random.Random(seed); X, Y = lambda: r.uniform(x0 + 1.2, x1 - 1.2), lambda: r.uniform(y0 + 1.2, y1 - 1.2)
     x, y = X(), Y(); m.box(x - 1.1, y - .7, 0, x + 1.1, y + .7, 1.3, 'boards', .5)                       # the ash bin

@@ -94,10 +94,11 @@ K508 = dict(fx=1.16, rx=-1.14, y=.60, r=.335, w=.13, z0=.42, hw=.66, bonnet=[(.5
 def spoked_wheel(v, name, at, r, w, spokes=10, rim_mat='paint', hub=.07):
     p = v.part(name, at, radius=r); L = v.level; n = v.seg(16)
     with p.at(T(*at)):
-        if L == 3: p.lathe([(-w / 2, 0), (-w / 2, r), (w / 2, r), (w / 2, 0)] if w > .06 else [(-.01, 0), (-.01, r), (.01, r), (.01, 0)], 6 if w > .06 else 7, axis='y', mat='rubber', lod=3); return p
+        if L == 3: p.lathe([(-w / 2, 0), (-w / 2, r), (w / 2, r), (w / 2, 0)] if w > .06 else [(-.01, 0), (-.01, r), (.01, r), (.01, 0)], 5 if w > .06 else 12, axis='y', mat='rubber', lod=3); return p
         if L == 2:
-            q = r - w * .95; p.lathe([(w / 2, q), (0, r), (-w / 2, q)][::-1], 11, axis='y', mat='rubber', lod=2, smooth=False); p.lathe([(-w * .2, q), (w * .2, q)][::-1], 11, axis='y', mat='rubber', lod=2, smooth=False)
-            for i in range(7): a = 2 * math.pi * i / 7; p.tube([(0, 0, 0), (math.cos(a) * q, 0, math.sin(a) * q)], .014, 3, 'steel', 2, caps=False)
+            q = r - w * .95; p.lathe([(w / 2, q), (0, r), (-w / 2, q)][::-1], 11 if w > .06 else 16, axis='y', mat='rubber', lod=2, smooth=False); p.lathe([(-w * .2, q), (w * .2, q)][::-1], 11 if w > .06 else 16, axis='y', mat='rubber', lod=2, smooth=False)
+            n = spokes * 3 // 4 if w > .06 else spokes
+            for i in range(n): a = 2 * math.pi * i / n; p.tube([(0, 0, 0), (math.cos(a) * q, 0, math.sin(a) * q)], .014, 3, 'steel', 2, caps=False)
             return p
         p.lathe([(-w * .32, r - w * .95), (-w / 2, r - w * .5), (0, r), (w / 2, r - w * .5), (w * .32, r - w * .95), (-w * .32, r - w * .95)], n, axis='y', mat=['rubber'] * 4 + [rim_mat], lod=1)
         p.lathe([(-.06, 0), (-.06, hub), (.06, hub), (.06, 0)], v.seg(8), axis='y', mat=rim_mat, lod=1)
@@ -111,6 +112,7 @@ def motorcycle(v, sidecar=True, polish=False):
     """BMW R 12: 2.10 m long, 0.94 high, wheelbase 1.38 m, wheels 3.50-19 (0.66 m); pressed steel frame, flat twin of 745 cc (Wikipedia, BMW R 12).
     Sokol 1000 (CWS M 111): a V twin of 995 cc in a tubular frame, wheels 4.00-19, 2.25 by 0.80 m (Wikipedia). Seats at x 0 and -0.62, sidecar at y -0.72: where the game puts the men."""
     h = v.part('hull'); L = v.level; f, r = .69, .33; w = .10
+    if sidecar: v.props['aside'] = 1                             # its middle is the machine's, not the whole's
     spoked_wheel(v, 'wheel_l1', (f, 0, r), r, w); v.copy('wheel_l2', 'wheel_l1', (-f, 0, r))
     if L >= 2:
         h.convex([(x, s * y, z) for s in (1, -1) for x, y, z in ((.46, .05, .94), (.28, .13, .74), (-.12, .10, .80), (-.18, .12, .60), (.36, .06, .28), (-.45, .06, .24), (-.62, .06, .36))], lod=3, skip=lambda q, c: q.z < -.7)
@@ -120,7 +122,7 @@ def motorcycle(v, sidecar=True, polish=False):
         for x, s0, s1 in ((f, 150, 40), (-f, 170, 25)): mudguard(h, over(x, r + .05, s0, s1, 4, r)[::-1], -.075, .075, .0, lod=2)
         for s in (1, -1): h.tube([(f, s * .08, r), (f - .25, s * .06, .96)], .025, 3, 'paint', 2, caps=False); h.tube([(-.05, s * .17, .22), (-1.02, s * .15, .26)], .035, 3, 'steel', 2, caps=False) if s > 0 or not sidecar else None
         if not sidecar: h.box(-.95, -.55, -.24, .24, .39, .73, 'leather', 3)
-        h.box(-1.09, -1.05, -.10, .10, .45, .62, 'white', 2)
+        h.box(-1.09, -1.05, -.10, .10, .45, .62, 'white', 2); h.box(.12, .32, -.30, .30, .24, .26, 'rubber', 2); h.box(-.95, -.40, .10, .22, .22, .28, 'steel', 2)
     else:
         # Mudguards, forks, bars
         for x in (f, -f): mudguard(h, over(x, r + .05, 168 if x > 0 else 185, 40 if x > 0 else 20, 7, r)[::-1], -.075, .075, .02, keep=(0, 2, 4, 6), lod=1)
@@ -159,7 +161,7 @@ def motorcycle(v, sidecar=True, polish=False):
             rings.append([(x, y + a * hw, z0 + b * (z1 - z0)) for a, b in c])
         h.loft(rings, 'paint', 3, 'both', True)
         if L >= 2:
-            mudguard(h, over(-.35, r + .05, 170, 10, 4, r)[::-1], -1.24, -1.08, .0, lod=2); h.lathe([(-.05, r), (.05, r), (.05, 0)], 8, (-.93, y, .66), '-x', 'rubber', 2); h.box(-.63, -.52, y - .18, y + .18, .78, .98, 'leather', 3); h.tube([(.08, y - .05, 1.0), (.82, y - .05, 1.02)], .025, 3, 'steel', 2); h.tube([(-.45, -1.08, .30), (-.45, -.08, .30)], .03, 3, 'paint', 2, caps=False)
+            mudguard(h, over(-.35, r + .05, 170, 10, 4, r)[::-1], -1.24, -1.08, .0, lod=2); h.lathe([(-.05, r), (.05, r), (.05, 0)], 8, (-.93, y, .66), '-x', 'rubber', 2); h.poly([(-1.0, y - .3, .70), (-.86, y - .3, .70), (-.86, y + .3, .70), (-1.0, y + .3, .70)], 'rubber', 3) if L == 3 else None; h.box(-.63, -.52, y - .18, y + .18, .78, .98, 'leather', 3); h.tube([(.08, y - .05, 1.0), (.82, y - .05, 1.02)], .025, 3, 'steel', 2); h.tube([(-.45, -1.08, .30), (-.45, -.08, .30)], .03, 3, 'paint', 2, caps=False)
         if L < 2:
             with h.at(frame((-.22, y, .802), (0, 0, 1), up)): h.poly([(-.19, -.30, .002), (.19, -.30, .002), (.20, .24, .002), (-.20, .24, .002)], 'dark', 1); h.line([(-.19, -.30), (.19, -.30), (.20, .24), (-.20, .24)], .035, 'leather', z=.012)
             h.box(-.60, -.50, y - .19, y + .19, .78, .98, 'leather', 0, 'z-', top=(-.66, -.58, y - .17, y + .17))
@@ -186,8 +188,10 @@ def bicycle(v):
     for s in (1, -1): h.tube([(.18, s * .27, .98), (.09, s * .28, .975)], .016, 4 if L == 0 else 3, 'rubber', 2)
     h.convex([(-.24 + a, q * b, z) for q in (1, -1) for a, b, z in ((.14, .02, .91), (-.10, .10, .92), (-.13, .07, .90), (-.10, .08, .87))] if L < 2 else [(-.10, 0, .91), (-.36, .09, .91), (-.36, -.09, .91), (-.33, 0, .84)], 'leather', 3)
     if L >= 2: h.box(-.75, -.45, -.05, .05, .735, .85, 'canvas', 3, 'z-'); h.tube([(.25, -.27, .985), (.25, .27, .985)], .022, 3, 'steel', 3, caps=False) if L == 3 else None; h.tube([(-.10, -.15, .29), (-.10, .15, .29)], .03, 3, 'steel', 3, caps=False); h.tube([(.33, 0, .98), (x, 0, r)], .022, 3, m, 3, caps=False)
+    if L == 3: h.tube([(-.10, 0, .29), (-x, 0, r)], .02, 3, m, 3, caps=False); h.tube([(-.23, 0, .80), (-x, 0, r)], .02, 3, m, 3, caps=False); h.box(-.18, -.02, -.02, .02, .21, .37, 'steel', 3)
+    if L < 3:
+        for cx in (x, -x): mudguard(h, over(cx, r + .025, 150 if cx > 0 else 170, 30 if cx > 0 else 40, 6, r)[::-1], -.03, .03, .008, mat='black', keep=(0, 2, 3, 5), lod=2, t=.005)
     if L < 2:
-        for cx in (x, -x): mudguard(h, over(cx, r + .025, 150 if cx > 0 else 170, 30 if cx > 0 else 40, 6, r)[::-1], -.03, .03, .008, mat='black', keep=(0, 2, 3, 5), lod=1, t=.005)
         h.lathe([(0, .085), (.006, .085), (.006, 0)], v.seg(12), (B[0], -.035, B[2]), '-y', 'steel', 0)
         for s, a in ((1, 60), (-1, 240)):
             c, q = math.cos(math.radians(a)) * .17, math.sin(math.radians(a)) * .17; h.tube([(B[0], s * .05, B[2]), (B[0] + c, s * .07, B[2] + q)], .009, 3, 'steel', 1); h.box(B[0] + c - .04, B[0] + c + .04, *sorted((s * .07, s * .16)), B[2] + q - .012, B[2] + q + .012, 'rubber', 1)

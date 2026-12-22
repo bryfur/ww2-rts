@@ -50,6 +50,7 @@ projects their small far texture from the near model, checks everything, writes 
 - `Pz4_wreck`: burnt out; shown in place of `Pz4` once the fire has died down.
 - A place may carry `clip`, the movement a man does there (`Serve`, `LoadHigh`, `LaySeat`); a field work `depth`, metres below the ground at which one stands in it.
 - Variants: `GermanTruck`, `GermanTruck.1`, `GermanTruck.2` (one or two digits): the game picks one by chance and stays with it.
+- Ships (kind `ship`): origin amidships at the waterline, the hull below it; textures are packed as fine as they are made (up to 2048).
 - `thin` = 1 on a collection: fences, wire, railings; the outlines of its levels are not compared.
 - `aside` = 1: a thing that rightly does not stand in the middle, such as a motorcycle with its sidecar.
 - `weight` on a collection (10 if none): how often the map takes this house or tree among its like; 1 is rare.

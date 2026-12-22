@@ -183,6 +183,7 @@ def texture(arrays, i, base, surf, cut=False):
     """Compress a base and a surface map into the file. Rows from the top, as the graphics card wants them."""
     b8, s8 = [(np.clip(x, 0, 1) * 255 + 0.5).astype(np.uint8)[::-1] for x in (base, surf)]
     if not cut: b8[..., 3] = 255
+    if b8[..., :3].std() < 1 or (cut and (b8[..., 3] > 127).mean() < 0.01): bad('a texture with nothing on it')
     bm, sm = bc7.mips(b8, True, cut), bc7.mips(s8, False)
     for k, (b, s) in enumerate(zip(bm, sm)): arrays[f't{i}_base_{k}'], arrays[f't{i}_surf_{k}'] = bc7.compress(b), bc7.compress(s)
     return {'width': b8.shape[1], 'height': b8.shape[0], 'mips': len(bm), 'cut': cut}
@@ -348,7 +349,7 @@ def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas
             all_p = np.concatenate([bake.corners(T.data)[0].reshape(-1, 3)])
             tall = float(all_p[:, 2].max() - all_p[:, 2].min())
             cage = max([o.get('cage', 0) for o in coll.all_objects] + [0]) or 0.025
-            b, s = bake.bake(T, src, size, min(3.0, max(0.12, tall * 0.28)), cage, 8 if DRAFT else 24, ground and kind not in ('aircraft',))
+            b, s = bake.bake(T, src, size, min(3.0, max(0.12, tall * 0.28)), cage, 8 if DRAFT else 24, ground and kind not in ('aircraft', 'ship'))
             if near_base is None: near_base, near_surf = b, s
             else:
                 here = cover(T.data, size)

@@ -262,3 +262,6 @@ early_guns.py k18
 early_guns.py fk16
 early_guns.py flak30
 early_guns.py flak18
+hmg.py hotchkiss
+hmg.py vickers
+hmg.py breda37

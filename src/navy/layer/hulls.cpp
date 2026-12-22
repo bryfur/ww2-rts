@@ -222,13 +222,13 @@ void Hulls::broadside(app::Game& g, const Salvo& s, int number, float age) {
         const float aim = wrap(float(std::atan2(y - p.y, x - p.x)) - p.heading);
         const auto& type = n.book->classes[size_t(q->ship->type)];
         const bool main = s.calibre == type.guns.calibre;
-        for (const Muzzle& z : q->k->muzzles) {
-            if (z.main != main || z.turret < 0 || many >= std::min(16, main ? int(s.shots) : 5)) continue;
-            const float off = wrap(aim - z.rest);
-            if (off < z.least || off > z.most) continue;
-            render::Pack::Pose pose{aim, q->pitch, 0, 0, 0};
+        const Muzzle* bears[24];
+        int can = 0;
+        for (const Muzzle& z : q->k->muzzles) if (const float off = wrap(aim - z.rest); z.main == main && z.turret >= 0 && can < 24 && off >= z.least && off <= z.most) bears[can++] = &z;
+        const int fire = std::min({can, main ? int(s.shots) : 5, 16});
+        for (int i = 0; i < fire; ++i) {                        // half a broadside: a gun from each turret
             float at[3], ahead[3];
-            if (!pack_->place(q->o->model, z.name, pose, at, ahead)) continue;
+            if (!pack_->place(q->o->model, bears[(i * can + number % can) / fire % can]->name, {aim, q->pitch, 0, 0, 0}, at, ahead)) continue;
             shots[many++] = {then.of({at[0], at[1], at[2]}), then.c * ahead[0] - then.s * ahead[1], then.s * ahead[0] + then.c * ahead[1], ahead[2]};
         }
         if (!many) for (int i = 0; i < std::min<int>(main ? 2 : 4, s.shots); ++i) {        // from her side: guns in casemates, or a model that does not know them
@@ -256,7 +256,7 @@ void Hulls::broadside(app::Game& g, const Salvo& s, int number, float age) {
             fire_.add(units::Fire::Blaze, {o.at.x + o.x * reach, o.at.y + o.y * reach, o.at.z + o.z * reach}, (7 + 30 * a) * cal, rgba(1, 1, 1, 1), 1 - a * 4, p);
             fire_.add(units::Fire::Blaze, {o.at.x + o.x * reach * 0.3f, o.at.y + o.y * reach * 0.3f, o.at.z + o.z * reach * 0.3f}, (4 + 14 * a) * cal, rgba(1, 1, 1, 1), 1 - a * 3, hashOf(p, 1));
         }
-        if (a < 0.3f) fire_.add(units::Fire::Ground, {o.at.x + o.x * 20 * size, o.at.y + o.y * 20 * size, float(-m_.ez) + 0.5f}, 75 * size, rgba(1, 0.68f, 0.32f, (0.10f + 0.5f * fire_.dark()) * (1 - a / 0.3f)), 1, p);
+        if (a < 0.3f) fire_.add(units::Fire::Ground, {o.at.x + o.x * 20 * size, o.at.y + o.y * 20 * size, float(-m_.ez) + 1.6f}, 75 * size, rgba(1, 0.68f, 0.32f, (0.10f + 0.5f * fire_.dark()) * (1 - a / 0.3f)), 1, p);
         const float life = kSmoke * (0.5f + 0.5f * std::min(k, 1.0f));
         for (uint32_t c = 0; c < (k > 0.45f ? 6u : 3u); ++c) {  // brown, blown out along the barrel, then with the wind
             const uint32_t w = hashOf(p, c, 73);
@@ -283,7 +283,7 @@ void Hulls::falls(app::View& v, app::Game& g, const Salvo& s, int number, float 
     const float cal = float(s.calibre);
     const bool bomb = s.what == Salvo::Bomb, charge = s.what == Salvo::Charge, torpedo = s.what == Salvo::Torpedo;
     const float high = charge ? 24.0f : bomb ? 48.0f : torpedo ? 58.0f : std::max(3.0f, 0.205f * cal), wide = charge ? 11.0f : bomb || torpedo ? 12.0f : std::max(0.9f, 0.032f * cal);
-    const float heavy = bomb ? 2.4f : torpedo ? 3.2f : 1.15f * std::pow(cal / 105, 0.95f);       // against a 105 mm shell
+    const float heavy = bomb ? 2.4f : torpedo ? 3.2f : 1.15f * std::pow(cal / 105, 1.25f);       // against a 105 mm shell
     const int hits = std::min<int>(s.hits, 4), misses = std::min(torpedo ? 0 : s.shots - s.hits, 12);
     for (int i = 0; i < misses; ++i) {
         const uint32_t p = hashOf(h, uint32_t(i), 75);
@@ -295,7 +295,7 @@ void Hulls::falls(app::View& v, app::Game& g, const Salvo& s, int number, float 
         const float up = v.terrain.groundAt(x, y);
         const Vec3 e{float(x - m_.ex), float(y - m_.ey), up * v.terrain.frame.exag - float(m_.ez)};
         if (up < 0.35f) splash({e.x, e.y, float(-m_.ez)}, high * (0.8f + 0.4f * chance(hashOf(p, 4))), wide * (0.85f + 0.3f * chance(hashOf(p, 5))), late, p);
-        else if (late < 12 && m_.sees(e.x, e.y, e.z, 150)) fire_.blast(e, late, heavy, 1.5f, p);
+        else if (late < 12 && m_.sees(e.x, e.y, e.z, 150)) fire_.blast(e, late, heavy, 1.5f + 0.2f * heavy, p);
     }
     for (int i = 0; i < hits; ++i) {
         const uint32_t p = hashOf(h, uint32_t(i), 76);

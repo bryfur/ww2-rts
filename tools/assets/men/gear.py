@@ -590,7 +590,8 @@ def plume(m, q, at=V(-0.008, -0.090, 1.755)):
         w = V(0.024, 0, 0.004)
         P = [p0, p1 + w, p1 - w, p2 + w * 0.8, p2 - w * 0.8, p2 + V(-0.01, 0, -0.022)]
         F = [(0, 1, 2), (1, 3, 4, 2), (3, 5, 4)]
-        m.add(P, C['hair'].at(np.array([0.5, 0.7, 0.3, 0.7, 0.3, 0.5]), np.array([1, 0.7, 0.7, 0.2, 0.2, 0])), F + [f[::-1] for f in F], dark * (0.9 + 0.35 * r.uniform()), ON, 60, close=False)
+        u, c = C['hair'].at(np.array([0.5, 0.7, 0.3, 0.7, 0.3, 0.5]), np.array([1, 0.7, 0.7, 0.2, 0.2, 0])), dark * (0.9 + 0.35 * r.uniform())
+        m.add(P, u, F, c, ON, 60, close=False), m.add([k + V(0, 0.003, 0) for k in P], u, [f[::-1] for f in F], c, ON, 60, close=False)      # two sheets back to back
 
 
 def m33_plume(m, q, tint):
@@ -657,7 +658,8 @@ def tricorne(m, q, tint):
         hi[:, 2] = 1.775 + 0.030 * np.clip(-np.cos(a), 0, 1) - 0.020 * np.abs(np.sin(a))
         P = np.concatenate([lo, hi])
         F = [(j, j + 1, n + j + 1, n + j) for j in range(n - 1)]
-        m.add(P, C['leather'].at(np.tile(np.linspace(0, 1, n), 2), np.repeat((0.0, 1.0), n)), F + [f[::-1] for f in F], tint, ON, 60, close=False)
+        u = C['leather'].at(np.tile(np.linspace(0, 1, n), 2), np.repeat((0.0, 1.0), n))
+        m.add(P, u, F, tint, ON, 60, close=False), m.add(P + V(0.003, 0, 0), u, [f[::-1] for f in F], tint, ON, 60, close=False)
         if q == 0:                              # the narrow brim before
             peak(m, q, tint, 1.702, 0.030, 0.006)
 

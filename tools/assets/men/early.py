@@ -50,7 +50,7 @@ LOOKS.update(
     CzechOfficer=[look(dict(CZECH, boots=('tall', P_BOOT, None), flare=0.030), None, (pistol_r, glasses, maps, bandolier(1)), ('peaked_cap', tone('#726c4c'), tone('#726c4c'), tone('#3a2c22')), 2, 1)])
 
 # ---- Spain ----
-SHOE, RED = tone('#b9b2a0'), tone('#8e3a33')
+SHOE, RED = tone('#a49d8b'), tone('#8e3a33')
 SPANISH = dict(POLISH, hat=('tassel_cap', tone('#77734f'), RED), coat=tone('#77734f'), upper='soviet_upper', skirt='soviet_skirt', collar=(tone('#77734f'), 'cloth'), straps=None, legs=tone('#726e4c'), flare=0.022, boots=('wrapped', P_BOOT, tone('#726e4c')), belt=(tone('#64452f'), '#8a7a55'),
                leather=tone('#64452f'), canvas=tone('#8b8060'), roll=tone('#7b5f45'))
 S_HELMET = ('m26', tone('#5c615a'))

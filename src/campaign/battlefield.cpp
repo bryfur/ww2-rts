@@ -127,7 +127,7 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
     return true;
 }
 
-bool ground(map::World& world, const std::string& scene, sim::Battle& b, scenario::Scene& at) {
+bool ground(map::World& world, const std::string& scene, sim::Battle& b, scenario::Scene& at, deploy::Chart* chart) {
     if (scene == "mokra") return scenario::mokra(world, b, at, {});       // a war saved during its first battle
     double lat, lon;
     int tiles, tx, ty, wide, high;
@@ -135,8 +135,8 @@ bool ground(map::World& world, const std::string& scene, sim::Battle& b, scenari
     if (std::sscanf(scene.c_str(), "tiles:%d:%d:%d:%d", &tx, &ty, &wide, &high) == 4) {       // so many whole tiles of the map: Fights
         if (wide < 1 || high < 1 || wide > 16 || high > 16 || tx < 0 || ty < 0) return false;
         const double tile = map::tileSize(10);
-        map::unproject(map::kX0 + (tx + wide / 2.0) * tile, map::kY0 + (ty + high / 2.0) * tile, lon, lat);
-        f.cut(lat, lon, wide, high);
+        if (chart) chart->cut(tx, ty, wide, high, b.ground, at);
+        else map::unproject(map::kX0 + (tx + wide / 2.0) * tile, map::kY0 + (ty + high / 2.0) * tile, lon, lat), f.cut(lat, lon, wide, high);
         if (std::abs(at.x - (map::kX0 + tx * tile)) > 1 || std::abs(at.y - (map::kY0 + ty * tile)) > 1) return false;
     } else if (std::sscanf(scene.c_str(), "sector:%lf:%lf:%d", &lat, &lon, &tiles) == 3 && tiles >= 1 && tiles <= 8) f.cut(lat, lon, tiles, tiles);
     else return false;

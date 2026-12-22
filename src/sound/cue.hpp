@@ -3,10 +3,12 @@
 #pragma once
 
 namespace sound {
-enum class Cue { Paper, Pencil, Stamp, Telephone };             // a sheet turned; a mark on the map; an order signed; a report comes in
+enum class Cue { Paper, Pencil, Stamp, Telephone, Typewriter, Count };      // a sheet turned; a mark on the map; an order signed; a report comes in; words just typed
 void play(Cue c, float gain = 1);                               // too soon after the last of its kind, it is left out
 
-enum class Bus { Battle, Ambience, Interface, Count };
+// Battle: fire and what it breaks. Troops: engines, horses, boots, trains. Voices: men, made by program; 0 until somebody has
+// judged them by ear, and only made at the start if they are not 0 then.
+enum class Bus { Battle, Ambience, Interface, Troops, Voices, Count };
 void volume(Bus b, float v);                                    // 0..1, loudness as the ear judges it; 0 is off
 float volume(Bus b);
 void master(float v);

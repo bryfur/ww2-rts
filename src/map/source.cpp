@@ -1,4 +1,17 @@
 #include "source.hpp"
+#include "less.hpp"
+#include <fstream>
+#include <iterator>
+
+namespace map {
+std::vector<uint8_t> readWhole(const std::string& path) {
+    auto get = [](const std::string& p) { std::ifstream f(p, std::ios::binary); return std::vector<uint8_t>((std::istreambuf_iterator<char>(f)), {}); };
+    std::vector<uint8_t> b = get(path), out;
+    if (b.empty() && !less::restore(get(path + ".less"), out)) out.clear();
+    return b.empty() ? out : b;
+}
+}  // namespace map
+
 #ifndef __EMSCRIPTEN__                                  // in a browser: src/web/source.cpp
 #include <fcntl.h>
 #include <sys/mman.h>

@@ -63,6 +63,7 @@ motorcycle	Poland	Sokol1000
 LT vz. 35	*	Pz35
 R-2 tank	*	Pz35
 Swiss Panzerwagen	*	Pz38
+Panzer III (5 cm)	*	Pz3G Pz3H Pz3J
 50 mm Pak 38	*	Pak38
 25 mm anti-tank	*	AntiTank25
 47 mm anti-tank	France	AntiTank47
@@ -74,7 +75,7 @@ Swiss Panzerwagen	*	Pz38
 75 mm field	Poland	Field75 Field75Putilov
 75 mm field	*	Field75
 76 mm anti-aircraft	*	Flak76
-75 mm anti-aircraft	Poland	Flak75
+75 mm anti-aircraft	Poland	Flak75Platform Flak75Platform Flak75
 105 mm gun	Poland	Gun105Polish
 105 mm gun	France	Canon105
 105 mm gun	*	Gun105

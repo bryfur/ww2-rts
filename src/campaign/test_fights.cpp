@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <map>
 #include <set>
 using namespace campaign;
 
@@ -104,6 +105,8 @@ int main(int, char** argv) {
     auto fights = std::make_unique<battlefield::Fights>(world, layout);
     fights->hour(a);
     const int hours = std::getenv("WW2_WEEK") ? 170 : 40;       // a week takes some minutes
+    std::map<int, std::vector<int>> falls;                      // [square]: hours at which it changed hands
+    std::vector<uint8_t> owned = a.owner;
     int twice = 0, lost = 0, apart = 0, holes = 0, zero = 0, most = 0, shut = 0, leaps = 0;
     double balance = 0;
     std::set<int> ids;
@@ -135,6 +138,8 @@ int main(int, char** argv) {
             if (std::getenv("WW2_FIGHTS") && less != written(n) - gone[n]) printf("      hour %d %s: missing %lld, written %lld\n", a.hour, a.nations[n].name.c_str(), (long long)less, (long long)(written(n) - gone[n]));
             balance = std::max(balance, double(std::abs(less - (written(n) - gone[n]))));
         }
+        for (int q : ground->landCells) if (a.owner[size_t(q)] != owned[size_t(q)]) falls[q].push_back(a.hour);
+        owned = a.owner;
         std::vector<int> in(a.units.size());
         for (auto& f : fights->list) {
             ids.insert(f.id), zero += f.id <= 0;
@@ -154,6 +159,9 @@ int main(int, char** argv) {
     check(!holes, "no battle goes on with one side", holes);
     check(!zero && ids.size() > 3, "every battle has a number of its own", double(ids.size()));
     check(balance == 0, "what is written down as lost is what is missing: men, at worst in an hour", balance);
+    int flips = 0;
+    for (auto& [q, at] : falls) for (size_t k = 1; k < at.size(); ++k) flips += at[k] - at[k - 1] < Campaign::kClaim;
+    check(!falls.empty() && !flips, "no square goes to and fro within three hours", flips);
     check(!apart, "enemies on one square are in one battle: pairs that are not", apart);
     check(a.nations[germany].dead > 500, "Germans dead and wounded", a.nations[germany].dead);
     {   // Saved after 25 hours, opened, and run on with one thread instead of four.

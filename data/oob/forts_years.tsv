@@ -1,0 +1,49 @@
+nation	line	section	lat	lon	lat2	lon2	date	class	planned	finished	begun	workers	note	source	confidence
+# How fast the fortified lines grew: what was planned, finished and begun on a date, summed over the section, which runs from the first point to the second. classes as in positions_forts.tsv. The works themselves, one by one: positions_forts*.tsv.
+# A rise between two dates of one section is the speed of building. workers: men at work on that day.
+Germany	Westwall	Whole line	51.76	6.10	47.59	7.60	1936-12-31	light					Single bunkers at bridges and roads between Moselle and Rhine, on the Upper Rhine and in the mouths of the Black Forest valleys; one real position, the Ettlingen barrier	dewiki	high
+Germany	Westwall	Pioneer programme	49.90	6.40	48.97	8.20	1938-05-27	light		500-1000			Small bunkers of the frontier watch, walls of 30 cm, three loopholes in front, no gas lock: out of date when built	dewiki,memory	low
+Germany	Westwall	Limes programme	51.76	6.10	47.59	7.60	1938-05-28	heavy	11800				Ordered that day, to be ready on 1 October 1938 because of the attack on Czechoslovakia. Walls and roofs of 1.5 m; Regelbau 10 was built 3,471 times	dewiki	high
+Germany	Westwall	Limes programme	51.76	6.10	47.59	7.60	1938-07-20	heavy	11800			35000	Todt has just taken over from the fortress engineers	memory	low
+Germany	Westwall	Limes programme	51.76	6.10	47.59	7.60	1938-10-01	heavy	11800	4000-6000		342000	Not half of them ready, most without doors, armour or telephones	memory	low
+Germany	Westwall	Aachen-Saar programme	50.78	6.00	49.23	7.00	1939-02-01	heavy	1000-2000				Decided on 9 October 1938, begun early in 1939: the two towns are taken inside, casemates with walls of 2 to 3.5 m	dewiki	medium
+Germany	Westwall	Whole line	51.76	6.10	47.59	7.60	1939-09-01	heavy	18000	11000-14000	3000-5000	300000-400000	A building site, said Jodl after the war. 630 km, over 18,000 bunkers in the end, 3.5 milliard RM; 5,600 farms with 120,000 hectares cleared; wages three times those of the farms emptied the land	dewiki,enwiki,memory	low
+Germany	Westwall	Air defence zone West	50.92	6.36	49.32	8.43	1938-12-31	light	60				60 batteries of light and heavy guns in concrete from Jülich to Speyer, 1939 lengthened to Lake Constance	dewiki	medium
+Germany	Oder-Warthe line	From the Warthe to the Oder	52.62	15.40	52.05	15.40	1934-07-01	great	160				Allowed by the treaty, as the west was not. Seven years and 600 million RM were reckoned, by the time armour takes to make	dewiki	high
+Germany	Oder-Warthe line	From the Warthe to the Oder	52.62	15.40	52.05	15.40	1939-07-01	great	160	60			Stopped for the Westwall; its crews and armour went west	dewiki	high
+Germany	Heilsberg triangle	East Prussia south of Königsberg	54.60	20.30	54.45	21.20	1939-08-31	light		900-1100			Built from 1932 on	memory	low
+France	Maginot line	Alps	44.10	7.10	44.10	7.10	1928-08-01	great	1		1		Rimplas above Nice, the first work of all, after a speech of Mussolini; plans still sketches	frwiki	high
+France	Maginot line	North-east	49.35	6.35	48.98	7.92	1930-02-01	great	20-50		22		Three great works (Rochonvillers or Hackenberg, Hochwald) and twenty casemates begun. Law of 18 January 1930: 2.9 milliard francs in five years, cut from 3.76	frwiki	high
+France	Maginot line	North-east	49.50	5.90	48.98	7.92	1931-12-31	great				19440	The height of the work in 1931 and 1932: 19,440 men of private firms in huts, a third of the engineer officers of the army	frwiki	high
+France	Maginot line	North-east	49.50	5.90	48.98	7.92	1935-12-31	great	53	44				frwiki (53 works, 323 casemates and shelters taken over by the Germans in 1940); memory	medium
+France	Maginot line	New fronts: Saar and Montmédy	49.52	5.36	49.05	7.40	1934-07-06	heavy					Second law; the money runs for two years and buys single works and casemates	frwiki	high
+France	Maginot line	North-east	49.52	5.36	48.98	7.92	1936-03-08	great	53	45-50			Manned for the first time, with a part of the guns: 13 fortress regiments. After that the military regions build on, more and thinner	frwiki	high
+France	Maginot line	Alps	45.60	6.75	43.77	7.50	1939-09-01	great	50	40-46			Programme of 362 million francs from 1931; a part put off in 1933	frwiki,memory	medium
+France	Works of the field army	From the North Sea to the Rhine	51.03	2.55	48.98	8.20	1940-05-10	field		2700	820	248000	Blockhouses built from September 1939 on by 180,000 men of the troops, 52,000 of labour battalions, 16,500 Spaniards and North Africans	frwiki	high
+Czechoslovakia	Border works	Bridgehead of Bratislava	48.12	17.08	48.12	17.08	1933-12-31	heavy					The first of all, at Petržalka	dewiki	high
+Czechoslovakia	Border works	Bohumín to the Elbe	49.90	18.35	50.60	15.85	1935-12-22	heavy					Order of 21 July 1934, Council and Direction of Fortification of 20 March 1935, first programme of 12 December: two lines of heavy works from the Oder to the Elbe. The first, MO-S 8 at Bohumín, was cast on 15 to 22 December 1935	cswiki	high
+Czechoslovakia	Border works	All borders, light works 36	50.90	14.30	48.80	17.00	1937-01-31	light		864			One to five frontal loopholes, walls of 30 to 50 cm; given up because they could not cover one another	dewiki	high
+Czechoslovakia	Border works	All borders	49.90	18.35	48.75	16.50	1937-11-09	heavy	1276				Third programme. End of the first stage reckoned for 1941 or 1942, of the whole for the early fifties	cswiki,enwiki	high
+Czechoslovakia	Border works	All borders, light works 37	49.90	18.35	48.75	16.50	1937-11-09	light	15463				Fire to the sides, walls that stand a 10.5 cm shell; built by private firms in lots, each cast in a day	cswiki	high
+Czechoslovakia	Border works	All borders	49.90	18.35	48.75	16.50	1938-09-30	heavy	1276	262-264			229 of them fitted out. Nine artillery forts begun, none with its guns. After Austria the open south got six in haste	cswiki,enwiki,dewiki	high
+Czechoslovakia	Border works	All borders, light works 37	49.90	18.35	48.75	16.50	1938-09-30	light	15463	9500-10014			Seven tenths. So about 450 a month over the 20 months from the winter of 1936; a month of 1938 made far more	cswiki,enwiki,dewiki	high
+Poland	Silesia	Silesian fortified area	50.41	19.00	50.19	18.86	1933-12-31	heavy		10			Dąbrówka Wielka	plwiki,fortpl	high
+Poland	Silesia	Silesian fortified area	50.41	19.00	50.19	18.86	1934-12-31	heavy		37			Szyb Artura, Bobrowniki	plwiki,fortpl	high
+Poland	Silesia	Silesian fortified area	50.41	19.00	50.19	18.86	1936-12-31	heavy		54			Two new points: Kamień, Łagiewniki	plwiki,fortpl	high
+Poland	Silesia	Silesian fortified area	50.41	19.00	50.19	18.86	1937-12-31	heavy		95			Three more and a second line	plwiki,fortpl	high
+Poland	Silesia	Silesian fortified area with its wings	50.45	18.99	50.13	18.90	1939-08-31	heavy	130	116	12		The wings at Niezdara, Mikołów and Wyry are of 1939, some raw	fortpl	high
+Poland	Sarny	Sectors Czudel and Bereźne	51.25	26.73	51.05	26.60	1939-08-31	heavy	358	180-250			Begun in 1936, stopped and stripped for the west in 1939	plwiki,memory	low
+Poland	Narew and Hel	Wizna, Nowogród, Hel	53.20	22.49	54.71	18.64	1939-08-31	heavy		30-40			Begun in June 1939, unfitted when war came; Hel by the navy from 1936	wizna_pop,schrony	medium
+Belgium	Liège	Fort Eben-Emael	50.80	5.68	50.80	5.68	1935-12-31	great	1	1			Wanted in 1929, built 1932 to 1935	frwiki	high
+Belgium	Liège	New forts east of the Meuse	50.72	5.79	50.56	5.80	1939-09-01	great	6	4			Eben-Emael, Aubin-Neufchâteau, Battice, Tancrémont; Les Waides, Sougné-Remouchamps never built	frwiki	high
+Belgium	Liège and Namur	Old forts made new	50.63	5.57	50.46	4.86	1935-12-31	oldfort	16	15			Eight at Liège and seven of nine at Namur given gas filters, shielded shafts and machine guns, proposal of 1929	frwiki	medium
+Belgium	Albert Canal	Antwerp to the Meuse	51.22	4.50	50.85	5.69	1939-05-01	light		150-200			Canal of 1930 to 1939 as a ditch 60 m wide; bunkers with two machine guns at the water's level	frwiki,memory	medium
+Belgium	KW line	Koningshooikt to Wavre	51.09	4.61	50.72	4.61	1940-05-10	light		400			Built from September 1939 on, with a steel fence against tanks; 38 more south of Wavre	enwiki	high
+Soviet Union	Line of fortified areas	From the Isthmus to the Black Sea	60.20	29.60	46.84	29.62	1938-01-01	heavy		2962			13 areas begun from 1928 on: 1,850 km, of which 1,200 covered; 142 works for 76 mm guns, 248 for 45 mm, 2,572 for machine guns by German count of 1941 (Karelia left out). Letichev cost 16 million roubles, as much as 300 T-26	ruwiki	high
+Soviet Union	Line of fortified areas	Eight areas in the gaps	57.35	28.35	48.68	26.58	1939-09-17	heavy					Ostrov, Sebezh, Slutsk, Shepetovka, Izyaslav, Starokonstantinov, Ostropol, Kamenets begun in 1938, left raw when the border moved west	ruwiki	high
+Italy	Alpine wall	Against France, Switzerland, Yugoslavia, Germany	43.79	7.53	45.33	14.45	1939-12-31	heavy		1000			Circular 200 of 6 January 1931; 20,000 men of the frontier guard, 6,000 machine guns. Against Germany most in 1939 to 1942, called the line of no trust	itwiki	medium
+Italy	Alpine wall	All fronts	43.79	7.53	45.33	14.45	1942-10-03	heavy	1925	1475	450			enwiki	high
+Finland	Mannerheim line	Karelian Isthmus	60.33	28.75	60.90	30.45	1924-12-31	light		100-168			Concrete without iron	enwiki	medium
+Finland	Mannerheim line	Karelian Isthmus	60.33	28.75	60.90	30.45	1937-12-31	heavy		110-120			Large bunkers of 1932 to 1937 added	enwiki,memory	low
+Greece	Metaxas line	Bulgarian border	41.30	23.00	41.15	24.90	1940-10-28	great	21	21			Plans of 1935, work from 1936 at Kerkini	enwiki	medium
+Yugoslavia	Rupnik line	Italian border	46.40	13.90	45.40	14.60	1939-09-01	heavy					Decree of 1936, building from 1937 or 1938 with Czech and French advice	enwiki,cswiki	high

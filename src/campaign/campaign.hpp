@@ -354,6 +354,10 @@ public:
     std::vector<int16_t> haul;                                  // kilometres from the nearest working railhead by road; -1: cut off
     std::vector<std::vector<Report>> known;                     // [nation][unit], empty for nations at peace
     Country home;
+    // Squares fought over by companies: who stands there alone, and for how many hours. The square is his after kClaim of them.
+    struct Claim { int32_t cell = -1; uint8_t nation = 0; int16_t hours = 0; };
+    static constexpr int kClaim = 3;
+    std::vector<Claim> claims;
     int32_t hour = 0;                                           // on the one calendar, src/calendar.hpp: since midnight, 1 January 1936
     int32_t start = 0;                                          // the hour this war's files begin at. Chance and rhythms count from midnight of that day
     int32_t version = 0;                                        // counts changes of ownership, for drawing
@@ -460,6 +464,8 @@ private:
     bool route(Unit& u, int to, bool avoid, int slack = 0) const;
     bool lineTo(int from, int to, uint8_t nation, std::vector<int32_t>& path) const;
     void arrive(Unit& u, int index);
+    bool crowded(int cell, const Unit& u, int most = 3) const;  // three divisions of its side fill a square; brigades count half
+    bool provided(int hq, int cell) const;                      // other armies of ours are after it already, and strong enough
     // combat.cpp
     void fight();
     void retreat(int index, int from);
@@ -539,7 +545,8 @@ private:
 inline std::string dateOf(int day) { return calendar::words(day); }      // "1 September 1939", from a day of the calendar
 
 // ---- Preparing a start (ground.cpp, load.cpp) -----------------------------------------------------------------
-std::shared_ptr<Ground> readGround(map::World& world, std::string& error);
+std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool afresh = false);       // afresh: not from europe.squares
+bool writeSquares(const map::World& world, const Ground& g);     // that file, beside the map
 struct Files { std::string oob, own; };                         // folders: data/oob and data/campaign
 struct Start {                                                  // one line of data/starts.tsv
     std::string id, title;                                      // "1939-09-01"

@@ -70,9 +70,9 @@ vehicle.py StuG3
 vehicle.py StuG3.1
 vehicle.py PzJager1
 vehicle.py SIG33
-vehicle.py SdKfz251.1
-vehicle.py SdKfz251.2
-vehicle.py SdKfz251.3
+vehicle.py SdKfz251_10
+vehicle.py SdKfz251_3
+vehicle.py SdKfz251_1940
 vehicle.py SdKfz250
 vehicle.py SdKfz250.1
 vehicle.py SdKfz250.2

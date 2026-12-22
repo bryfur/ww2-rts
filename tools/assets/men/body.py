@@ -18,8 +18,12 @@ TORSO = np.array([
 POWER = 2.35
 
 
+SHAPE = None                                    # another trunk than the usual one: (height, factor of front, back and width); a woman's, a stooped man's
+
+
 def girth(z, grow=0.0):
-    return [np.interp(z, TORSO[:, 0], TORSO[:, k]) + grow for k in (1, 2, 3)]
+    f = (1, 1, 1) if SHAPE is None else [np.interp(z, SHAPE[:, 0], SHAPE[:, k]) for k in (1, 2, 3)]
+    return [np.interp(z, TORSO[:, 0], TORSO[:, k]) * f[k - 1] + grow for k in (1, 2, 3)]
 
 
 def torso_ring(z, phis, grow=0.0, table=None, tilt=0.0):
@@ -94,7 +98,7 @@ def pelvis(m, q, cloth, full=False):
     """The seat of the trousers, seen when he sits or kneels; full: under a jacket that ends at the waist."""
     m.kind = 'cloth'
     if full and q < 3:
-        rows = [(0.80, 0.06, 0.06, 0.10), (0.84, 0.125, 0.130, 0.178), (0.93, 0.132, 0.145, 0.186), (1.03, 0.122, 0.124, 0.170)] if q <= 1 else [(0.82, 0.12, 0.13, 0.17), (1.04, 0.13, 0.13, 0.17)]
+        rows = [(0.78, 0.03, 0.03, 0.05), (0.83, 0.088, 0.118, 0.150), (0.92, 0.112, 0.143, 0.180), (1.03, 0.120, 0.124, 0.170)] if q <= 1 else [(0.82, 0.12, 0.13, 0.17), (1.04, 0.13, 0.13, 0.17)]
         n = (10, 7, 5, 4)[q]
         r = [ring(V(0, 0, z), X, Y, f, w, back=b, phis=around(n)) for z, f, b, w in (rows if q != 1 else rows[1:])]
         return loft(m, r, C['cloth'] if q <= 1 else C['plain'], cloth * (1 if q <= 1 else 0.88), (HIPS, HIPS, 1), (q == 0, q == 3))
@@ -208,6 +212,7 @@ NOSE = {1.602: 0.004, 1.618: 0.019, 1.640: 0.014, 1.668: 0.006}
 # What sets one man's face off from another's: width of jaw, length of nose, depth of chin
 FACES = [(1.0, 1.0, 0.0), (1.07, 0.80, -0.003), (0.93, 1.25, 0.004), (1.03, 1.10, 0.002)]
 FACE = FACES[0]
+FACE_CHART = 'head'                             # or 'head_soft'
 
 
 def head(m, q, skin, covered=1.0, hair=None):
@@ -242,7 +247,7 @@ def head(m, q, skin, covered=1.0, hair=None):
         rings.append(r), zs.append(z), ws.append((HEAD, HEAD, 1))
     keep = [i for i, z in enumerate(zs) if z <= covered or i < 4]
     us = np.append((ph - math.pi) / TAU, 1)
-    loft(m, [rings[i] for i in keep], C['head'], skin, [ws[i] for i in keep], (False, len(keep) == len(zs)), us=us, vs=[(zs[i] - HEAD_Z[0]) / (HEAD_Z[1] - HEAD_Z[0]) for i in keep], crease=70)
+    loft(m, [rings[i] for i in keep], C[FACE_CHART], skin, [ws[i] for i in keep], (False, len(keep) == len(zs)), us=us, vs=[(zs[i] - HEAD_Z[0]) / (HEAD_Z[1] - HEAD_Z[0]) for i in keep], crease=70)
     if q == 0:
         for s in (1, -1):                       # ears
             c = V(0.010, s * 0.0745, 1.655)
@@ -286,6 +291,11 @@ def trousers(m, q, cloth, low=0.388, grow=1.0, chart='trouser', shins=None, flar
 
 
 BOOT = np.array([(0.402, 0.056, 0.054), (0.405, 0.064, 0.061), (0.34, 0.066, 0.061), (0.25, 0.060, 0.055), (0.165, 0.050, 0.045), (0.115, 0.050, 0.042), (0.07, 0.048, 0.036)])
+
+
+def legs_bare(m, q, tint, grow=0.66):
+    """Stockinged or bare legs under a skirt, down to the shoe."""
+    trousers(m, q, tint, low=0.10, grow=grow, chart='sleeve')
 
 
 def boots(m, q, leather, shaft=0.405, chart='boot', shin=None, shin_kind='leather'):

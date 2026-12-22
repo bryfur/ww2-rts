@@ -196,11 +196,32 @@ void Campaign::garrisons() {
 }
 
 void Campaign::hold() {
+    // Under a battle of companies both sides may have men on a square, and its middle wanders. It changes hands when one side has been
+    // alone there for some hours, and not each time somebody looks.
+    std::vector<Claim> now;
+    if (companies) for (size_t k = 0; k < used_.size(); ++k) {
+        int who = -1;
+        bool alone = true;
+        for (int i : piles_[k]) if (const Unit& u = units[size_t(i)]; u.state == State::Away) {
+            alone &= who < 0 || !enemies(u.nation, units[size_t(who)].nation);
+            if (who < 0 && enemies(u.nation, owner[size_t(u.cell)])) who = i;
+        }
+        for (int i : piles_[k]) alone &= who < 0 || !enemies(units[size_t(i)].nation, units[size_t(who)].nation);
+        if (who < 0 || !alone) continue;
+        Claim c{units[size_t(who)].cell, units[size_t(who)].nation, 1};
+        for (auto& o : claims) if (o.cell == c.cell && friends(o.nation, c.nation)) c.hours = int16_t(o.hours + 1);
+        if (c.hours >= kClaim) take(c.cell, c.nation); else now.push_back(c);
+    }
+    claims = std::move(now);
     // Where a division stands is its own, and the squares around it unless an enemy is as near.
     for (size_t k = 0; k < used_.size(); ++k) for (int i : piles_[k]) {
         const Unit& u = units[size_t(i)];
         if (!u.inField() || !war(u.nation) || u.state == State::Mobilising) continue;
-        if (enemies(u.nation, owner[size_t(u.cell)])) take(u.cell, u.nation);
+        if (enemies(u.nation, owner[size_t(u.cell)]) && !(companies && u.state == State::Away)) {
+            bool foe = false;
+            for (int j : piles_[k]) foe |= enemies(u.nation, units[size_t(j)].nation);
+            if (!foe) take(u.cell, u.nation);
+        }
         if (hour % 3) continue;
         if (types[size_t(u.type)].kind == Type::Fortress || (u.hq >= 0 && hqs[size_t(u.hq)].stance == Stance::Demonstrate)) continue;
         if (!firm(u)) continue;                                 // shut in or on the run, it holds the ground under its feet and no more
@@ -223,10 +244,10 @@ void Campaign::hold() {
     for (int c : ground->landCells) {
         uint8_t o = owner[size_t(c)];
         const bool over = nations[o].fallen;                    // works without a garrison, and rivers, stop nobody then
-        if (!o || !war(o) || threat_[o].empty() || (ground->fort[size_t(c)] > 20 && !over)) continue;
+        if (!o || !war(o) || threat_[o].empty()) continue;
         int sides[8], n = 0;
         for (int d = 0; d < 8; ++d) if (int q = ground->step(c, d); q >= 0 && enemies(o, owner[size_t(q)]) && (over || !(ground->great[size_t(c)] >> d & 1))) sides[n++] = q;
-        if (!n) continue;
+        if (!n || (ground->fort[size_t(c)] > 20 && !over && n < 6)) continue;            // works stop police and border guards, until they are left behind
         // Any defender within 24 km keeps it; the taker must have troops within 50 km, unless it is a corner left behind.
         bool kept = false;
         for (int y = -3; y <= 3 && !kept; ++y) for (int x = -3; x <= 3 && !kept; ++x) {

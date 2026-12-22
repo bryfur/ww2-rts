@@ -43,24 +43,25 @@ public:
     std::shared_ptr<const Way> line(Point a, Point b);          // the same by rail, between two stations
     // The ground around (x, y) made of so many whole sheets of 8 km each way. For drawing; not prepared for finding ways.
     void ground(double x, double y, int tiles, sim::Ground& g, scenario::Scene& at);
+    // Height and cover of so many whole sheets, just as scenario::Field::cut() has them, but from what has been read already.
+    void cut(int tileX, int tileY, int wide, int high, sim::Ground& g, scenario::Scene& at);
 
     std::vector<int32_t> trainLine(const sim::Ground& g, const scenario::Scene& at) const;       // x y pairs, metres on that ground; empty if there is none
 
 private:
     static constexpr int N = 256;                               // cells along a sheet: a map tile of 8 km
     struct Piece { float x0, y0, x1, y1; uint8_t cls; };        // from the sheet's corner
-    // Small enough to keep the whole front: a quarter of a megabyte.
+    // Small enough to keep the whole front: some 400 kilobytes.
     struct Sheet {
+        std::vector<int16_t> height;                            // decimetres
         std::vector<uint8_t> cover;
         std::vector<uint16_t> piece;                            // the best road in a cell, or kNone
         std::vector<Piece> pieces;
         std::vector<uint16_t> cost, best;                       // of crossing four cells in one, for the longer ways; and their piece
     };
     static constexpr uint16_t kNone = 65535;
-    using Heights = std::vector<int16_t>;
     std::shared_ptr<const Way> find(Point a, Point b, bool rails);
     std::shared_ptr<const Sheet> sheet(int x, int y);
-    std::shared_ptr<const Heights> heights(int x, int y);
     const Sheet& here(double x, double y, size_t& cell);
     static std::atomic<uint64_t> made_;
     map::World& world_;
@@ -68,7 +69,6 @@ private:
     std::mutex mutex_;
     struct Kept { std::shared_ptr<const Sheet> sheet; uint64_t used; };
     std::unordered_map<uint64_t, Kept> sheets_;
-    std::unordered_map<uint64_t, std::shared_ptr<const Heights>> heights_;
     std::unordered_map<uint64_t, Point> crossroads_;            // [place, rounded]
     struct Walk { int64_t ax, ay, bx, by; bool rails; bool operator==(const Walk&) const = default; };
     struct Hash { size_t operator()(const Walk& w) const { return size_t(((uint64_t(w.ax) * 0x9e3779b97f4a7c15ull ^ uint64_t(w.ay)) * 0xbf58476d1ce4e5b9ull) ^ (uint64_t(w.bx) * 0x94d049bb133111ebull ^ uint64_t(w.by) ^ uint64_t(w.rails) << 40)); } };
@@ -181,6 +181,9 @@ struct Aim { bool attacks = false; double x = 0, y = 0; sim::Side side = sim::Si
 // minute b.tick, where they are then, and the troops its corps and army have lent it, a share for each. Whoever is outside
 // the battle's ground comes in at the edge.
 std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario::Scene& at, const campaign::Campaign& c, const battlefield::Layout& l, int unit, const Aim& aim, std::vector<std::string>& notes);
+// The same in two steps, for whoever has to know where they are before he can cut the ground: extent(muster(...)), then put().
+Division muster(Chart& chart, const campaign::Campaign& c, const battlefield::Layout& l, int unit, int minute, std::vector<std::string>& notes);
+std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario::Scene& at, const campaign::Campaign& c, const Division& d, int unit, const Aim& aim);
 // A battle made by hand knows nothing of numbers: its companies are taken for the first of their kind in their division, Share::numbers says which.
 void recognise(battlefield::Tie& t, const campaign::Campaign& c, const battlefield::Layout& l, const sim::Battle& b);
 // When a battle ends: its companies stay where it left them, until the war sends them on. Writes Unit::stood; call it before Campaign::close().
@@ -188,5 +191,5 @@ void leave(campaign::Campaign& c, const battlefield::Layout& l, const battlefiel
 // Where its companies are at a minute, from corner to corner, for choosing the ground of a battle: whoever is outside it when
 // put() is called appears at its edge, and that can be seen.
 struct Extent { double x0, y0, x1, y1; };
-Extent extent(Chart& chart, const campaign::Campaign& c, const battlefield::Layout& l, int unit, int minute);
+Extent extent(const Division& d);
 }  // namespace deploy

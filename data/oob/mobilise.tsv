@@ -1,0 +1,54 @@
+nation	start	wave	days	divisions	men_from	source	confidence	note
+# Mobilisation in days from the order until the wave can march or fight, for the start of 1936 and the army of 1938 or 1939 (start). divisions: two brigades count as one.
+Germany	1936-01-01	Standing divisions	3-6	27-30	Barracks, and what was trained in 1934 and 1935	dewiki,ours	low	
+Germany	1936-01-01	Reserve and Landwehr divisions	10-20	9-15	Men who fought in the World War, short courses	dewiki,ours	low	Weapons for a part of them only
+Germany	1939-09-01	1st wave and fast divisions	2-4	51-53	78 of 100 active	dewiki,memory	medium	
+Germany	1939-09-01	2nd wave	6	16	83 of 100 trained reservists	dewiki,memory	medium	
+Germany	1939-09-01	3rd wave	6-10	20-21	46 half-trained and 42 Landwehr of 100	dewiki,memory	medium	Fit for quiet fronts
+Germany	1939-09-01	4th wave	10-20	14	Replacement battalions	dewiki,memory	medium	
+Austria	1936-01-01	Whole army	7-14	7-8	Long-service men and militia	dewiki,ours	low	
+Poland	1936-01-01	Standing divisions and cavalry	6-10	37	Classes since 1920	plwiki,ours	low	Plan S, out of date
+Poland	1936-01-01	Reserve divisions	14-20	7-9		plwiki,ours	low	
+Poland	1939-09-01	Alarm mobilisation, by letters	1.5-3	24-28	Three quarters of the army	plwiki,memory	high	Quietly, district by district from 23 March and 24 August 1939
+Poland	1939-09-01	General mobilisation, first echelon	5-7	8-10		plwiki,memory	medium	
+Poland	1939-09-01	General mobilisation, second echelon	10-15	5-7	Reserve divisions	plwiki,memory	medium	Ordered on 30 and 31 August; most of these were never whole
+Czechoslovakia	1936-01-01	First divisions	4-6	12-14		cswiki,ours	low	
+Czechoslovakia	1936-01-01	Second and third divisions	8-12	15-20		cswiki,ours	low	
+Czechoslovakia	1938-09-23	Border troops and State Defence Guard	0.5-1	0	Called out before	cswiki	high	
+Czechoslovakia	1938-09-23	Field army	3-6	38		cswiki,memory	high	
+France	1936-01-01	Cover: fortress troops and frontier divisions	1-6	12-15	Active men and reservists of the border villages	frwiki,ours	medium	
+France	1936-01-01	Standing divisions	8-12	25-30		frwiki,ours	medium	
+France	1936-01-01	Reserve divisions A and B	14-25	35-45		frwiki,ours	low	
+France	1939-09-01	Cover	2-6	15-20		frwiki,memory	medium	Without a call-up of the nation
+France	1939-09-01	Standing divisions and series A	10-14	45-50		frwiki,memory	medium	
+France	1939-09-01	Series B	16-25	17-20		frwiki,memory	medium	
+Belgium	1936-01-01	First eight divisions	3-5	8		memory,ours	low	
+Belgium	1936-01-01	Second and third reserve	7-12	10-12		memory,ours	low	
+Netherlands	1936-01-01	Whole army	3-6	8-9		memory,ours	low	
+Switzerland	1936-01-01	Whole army	3-4	6-9		memory,ours	medium	
+United Kingdom	1936-01-01	First two divisions in France	14-20	2-3		enwiki,memory	low	
+United Kingdom	1936-01-01	Rest of the regular divisions	45-120	3		enwiki,memory	low	
+United Kingdom	1939-09-01	First corps in France	12-20	2		memory	high	First men on 4 September, in the line on 3 October
+United Kingdom	1939-09-01	Second corps	28-40	2		memory	high	
+United Kingdom	1939-09-01	Territorial divisions	140-240	9-12		enwiki	high	The first three by February 1940; eight months of training was the rule
+Soviet Union	1936-01-01	Divisions of the borders	5-8	30-35		rkka,ours	low	
+Soviet Union	1936-01-01	Territorial divisions	12-25	50-55	Men of four or five years of short drill	rkka,ours	low	
+Soviet Union	1939-09-01	Divisions at the borders	7-10	40-60		rkka,ruwiki	medium	Secret call-up from 7 September, march on the 17th
+Soviet Union	1939-09-01	New divisions of the threefold deployment	14-30	74		rkka,ruwiki	medium	
+Italy	1936-01-01	Divisions at home	10-20	30		memory,ours	low	
+Hungary	1936-01-01	Brigades	6-10	7		huwiki,ours	low	
+Romania	1936-01-01	Whole army	15-25	27-34		memory,ours	low	
+Yugoslavia	1936-01-01	Whole army	25-30	27-30		enwiki	medium	Told to the British attaché in 1936
+Bulgaria	1936-01-01	Whole army	15-25	8-12		memory,ours	low	
+Greece	1936-01-01	Whole army	15-25	13-15		memory,ours	low	
+Turkey	1936-01-01	Whole army	20-40	23-30		memory,ours	low	
+Spain	1936-01-01	Whole army	20-40	16-20		ours	low	
+Portugal	1936-01-01	Whole army	20-40	4-5		ours	low	
+Norway	1936-01-01	Field brigades	10-14	6		memory	medium	
+Sweden	1936-01-01	Field army	10-20	4-6		memory,ours	low	
+Finland	1936-01-01	Field army	7-10	9		enwiki,memory	medium	
+Denmark	1936-01-01	Both divisions	5-8	2		memory,ours	low	
+Estonia	1936-01-01	Whole army	3-6	3		memory,ours	low	
+Latvia	1936-01-01	Whole army	5-8	6-8		memory,ours	low	
+Lithuania	1936-01-01	Whole army	3-6	4-6		memory,ours	low	
+Albania	1936-01-01	Whole army	10-20	2-3		memory,ours	low	

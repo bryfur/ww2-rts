@@ -287,6 +287,7 @@ class Part:
         return s.lathe(pr, n, mat, M, closed=True)
 
     def handwheel(s, c, axis, r, mat, spokes=4, n=12, handle=True, rod=.012):
+        if handle: s.model.hubs.append(s.frame @ V(c))           # what a man's hands look for
         s.ring(c, axis, r, rod, mat, n, 4)
         M = look(c, V(c) + V(axis))
         s.lathe([(-.03, .025), (.03, .025)], 6, mat, M)
@@ -331,7 +332,7 @@ class Part:
 class Model:
     """One Blender collection; parts and places in it. materials: name -> function that makes it."""
     def __init__(s, name, materials, **props):
-        s.name, s.parts, s.places, s.clips, s.made, s.materials, s.props = name, [], [], {}, {}, materials, props
+        s.hubs = []; s.name, s.parts, s.places, s.clips, s.made, s.materials, s.props = name, [], [], {}, {}, materials, props
 
     def material(s, name):
         if name not in s.made: s.made[name] = s.materials[name]()
@@ -384,7 +385,7 @@ class Model:
                 if p.same: continue
                 twins = [q for q in s.parts if q.same is p]
                 for i, (draw, mat, T, smooth, shown) in enumerate(p.items):
-                    if level not in shown: continue
+                    if level not in shown or mat == 'wire': continue            # wires are drawn close by and never count in the outline
                     v, f = draw(level)
                     if not f: continue
                     w = np.array([T @ V(x) for x in v], 'f4')
@@ -445,6 +446,7 @@ class Model:
 
     def coarse(s, level, limit):
         keep = s.choose(level, limit)
+        if any(q[1] == 'wire' for p in s.parts for q in p.items): s.collection['thin'] = True
         col = bpy.data.collections.new(f'{s.name}_{level}'); s.collection.children.link(col)
         col.hide_render = True
         mesh = {}

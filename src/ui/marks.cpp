@@ -91,8 +91,10 @@ void Ui::drawPlans(Paint& p, app::Game& g) {
     }
     if (open >= 0) {
         const Plan l = plan(g, open);
+        p.drawn = pencilled(say("bn:%d:%d", open, int(drafts_.count(open))));
         for (int i = 0; i < int(l.size()); ++i) if (!locked(g, open, i) && i != task_) drawTask(p, g, open, l, i, 1);
         if (task_ >= 0 && task_ < int(l.size()) && !locked(g, open, task_)) drawTask(p, g, open, l, task_, 2);
+        p.drawn = 1;
     }
     if (tool_ == Tool::PlanAttack && drawing_ && moved_) {
         p.arrow(p.path({from_, to_}), 3 * p.s, 7 * p.s, 20 * p.s, {kBlue, kHalo, 1.6f * p.s, 0, true});

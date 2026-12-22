@@ -400,7 +400,8 @@ static void promises() {
 static void beats() {
     // Six short steps make a minute, and a minute of six beats comes to much the same as a minute at once.
     double men[2] = {}, tanks[2] = {}, scared[2] = {};
-    for (uint64_t s = 1; s <= 24; ++s) for (int six = 0; six < 2; ++six) {
+    constexpr int kFights = 120;
+    for (uint64_t s = 1; s <= kFights; ++s) for (int six = 0; six < 2; ++six) {
         Battle b = brawl(s);
         b.beats = six ? 6 : 1;
         for (int k = 0; k < 200; ++k) {
@@ -409,7 +410,7 @@ static void beats() {
         }
         for (const Company& c : b.companies) { men[six] += c.start - c.men - c.captured; for (int k = 0; k < kKinds; ++k) tanks[six] += c.broken[k] + c.wrecked[k]; }
     }
-    printf("     24 fights in minutes and in beats: men hit %.0f and %.0f, vehicles %.0f and %.0f, suppression %.0f and %.0f\n", men[0] / 24, men[1] / 24, tanks[0] / 24, tanks[1] / 24, scared[0] / 1e5, scared[1] / 1e5);
+    printf("     %d fights in minutes and in beats: men hit %.0f and %.0f, vehicles %.0f and %.0f, suppression %.0f and %.0f\n", kFights, men[0] / kFights, men[1] / kFights, tanks[0] / kFights, tanks[1] / kFights, scared[0] / 1e5, scared[1] / 1e5);
     check(std::fabs(men[1] / men[0] - 1) < 0.2 && std::fabs(tanks[1] / tanks[0] - 1) < 0.2, "beats change little of what a fight costs");
 
     Battle b = field();
@@ -458,13 +459,14 @@ static void words() {
     check(east(b) > x + 500, "ten minutes later it goes on by itself");
 
     int up = 0, down = 0;
-    for (uint64_t s = 1; s <= 12; ++s) for (Word w : {Word::Halt, Word::Down}) {
+    for (uint64_t s = 1; s <= 60; ++s) for (Word w : {Word::Halt, Word::Down}) {
         b = near(Order::Move), b.seed = s;
         b.add("cavalry machine-gun squadron", "guns", 1, 3850, 4100, 600, 800);
         b.call(0, w);
         for (int k = 0; k < 9; ++k) b.step();
         (w == Word::Down ? down : up) += b.companies[0].start - b.companies[0].men;
     }
+    printf("     sixty times nine minutes before machine guns: %d men hit standing, %d lying\n", up, down);
     check(down * 4 < up * 3, "men who lie down lose fewer");
 
     b = near(Order::Move);

@@ -88,7 +88,7 @@ def woodpile(l, v=0):
         for i in range((14, 7)[l]): a = 6.283 * i / (14, 7)[l]; m.pole((1.15 * math.cos(a), 1.15 * math.sin(a), -.1), (r.uniform(-.12, .12), r.uniform(-.12, .12), r.uniform(2.6, 3.4)), .07, .035, 4 if l == 0 else 3, 'boards', r.uniform(.75, 1.05), cap=False)
     m.shadow(rays=16, dirt=.1); return m
 def dung(l):                                                            # straw and dung, forked up square and steaming
-    m = Mesh(0); mound(m, l, [(2.05, -.15), (1.95, .30), (1.55, .85), (.8, 1.1), (.02, 1.15)], 12, 'thatch', (.36, .29, .22), 21, .16, 1.35)
+    m = Mesh(0); mound(m, l, [(2.05, -.15), (1.95, .30), (1.55, .85), (.8, 1.1), (.02, 1.15)], 14, 'thatch', (.36, .29, .22), 21, .16, 1.35)
     if l == 0: r = random.Random(5); [mound(m, 1, [(.55, .2), (.35, 1.0 + .3 * i), (.02, 1.15 + .3 * i)], 7, 'thatch', (.62, .54, .38), 30 + i, .10) for i in range(1)]
     m.shadow(rays=16, dirt=0); return m
 def cellar(l):                                                          # a root cellar under turf, its front of logs

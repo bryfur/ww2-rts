@@ -90,8 +90,8 @@ def tank(r, h, c=(.30, .295, .27)):
     def f(l, ruin=False):
         m = Mesh(1); n = (24, 16, 9, 6)[l]
         if ruin:
-            g = random.Random(int(r * 9)); Z = [h * g.uniform(.25, .8) for _ in range(n)]; P = [(r * math.cos(6.283 * k / n) * g.uniform(.88, 1.06), r * math.sin(6.283 * k / n) * g.uniform(.88, 1.06)) for k in range(n)]
-            for k in range(n): j = (k + 1) % n; q = [(*P[k], -1), (*P[j], -1), (*P[j], Z[j]), (*P[k], Z[k])]; m.poly(q, 'flat', RUSTY); m.poly([(x * .96, y * .96, z) for x, y, z in q][::-1], 'flat', (.02, .018, .016))
+            g = random.Random(int(r * 9)); Z = [h * g.uniform(.25, .8) for _ in range(n)]; P = [(r * math.cos(6.283 * k / n) * g.uniform(.95, 1.03), r * math.sin(6.283 * k / n) * g.uniform(.95, 1.03)) for k in range(n)]
+            for k in range(n): j = (k + 1) % n; q = [(*P[k], -1), (*P[j], -1), (*P[j], Z[j]), (*P[k], Z[k])]; m.poly(q, 'flat', RUSTY); m.poly([(x * .96, y * .96, z) for x, y, z in q][::-1], 'flat', (.02, .018, .016)); m.poly([q[3], q[2], tuple(v * w for v, w in zip(q[2], (.96, .96, 1))), tuple(v * w for v, w in zip(q[3], (.96, .96, 1)))], 'flat', dim(RUSTY, 1.2))
             m.poly([(p[0] * .97, p[1] * .97, .4) for p in P], 'flat', (.015, .014, .013))
         else: m.pole((0, 0, -1), (0, 0, h * .93), r, r, n, 'flat', c, cap=False); m.pole((0, 0, h * .93), (0, 0, h), r * 1.01, .3, n, 'flat', dim(c, .9)); [m.pole((0, 0, z), (0, 0, z + .12), r + .07, r + .07, n, 'flat', dim(c, .7), cap=False) for z in (h * .3, h * .62, h * .92)] if l < 2 else None; [m.beam((r * math.cos(a) * 1.05, r * math.sin(a) * 1.05, h * a / 1.6), (r * math.cos(a + .2) * 1.05, r * math.sin(a + .2) * 1.05, h * (a + .2) / 1.6), .6, .10, 'flat', STEEL, ends=False) for a in np.arange(0, 1.5, .2)] if l == 0 else None
         m.shadow(rays=12); return m

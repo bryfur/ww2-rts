@@ -41,7 +41,7 @@ class Layer;
 
 // A kind of company as history had it: a line of data/oob/company_types.tsv. The battle's rules know fewer kinds than the
 // armies had, so a company fights as the nearest one they know (sim::Company::type) and is drawn as what it was.
-struct Outfit { std::string name, weapons, vehicles; sim::Branch branch = sim::Branch::Rifle; int men = 0; uint8_t nation = 0; };      // weapons "rifles:120,81 mm mortars:6"; vehicles likewise; nation by the map's ids
+struct Outfit { std::string name, weapons, vehicles; sim::Branch branch = sim::Branch::Rifle; int men = 0; uint8_t nation = 0; std::string service; };      // weapons "rifles:120,81 mm mortars:6"; vehicles likewise; nation by the map's ids; service: "staff", "supply", "medical" and so on, empty for those who fight
 
 // Troops to be seen on the ground, company by company: a battle that is being fought, led by the player or not, or one division
 // that is in no battle, where it lines up, rests or marches. All are drawn by the same code. Divisions in no battle are never

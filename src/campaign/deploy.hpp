@@ -4,7 +4,7 @@
 // from a camera, from who asked before, or from chance.
 //
 //   Chart chart(world);                                 // what the ground is like; one for everybody
-//   Division d(chart, war, unfold(layout, war, unit, notes), index);
+//   Division d(chart, war, unfold(layout, war, unit, notes), war.units[unit]);
 //   d.to(minute);                                       // then d.roll().companies and d.bodies()
 //
 // The theatre moves by the hour. A division is shown an hour and some minutes behind it, so that where it will be next is
@@ -38,6 +38,7 @@ public:
     Point station(double x, double y);                          // the nearest place on a railway; the place itself if there is none within 12 km
     Point crossroads(double x, double y);                       // where a column through here would pass: on the best road near by
     Point dry(double x, double y, double reach, bool open);     // the nearest dry place; open: neither in a wood nor on a road or among houses
+    Point street(double x, double y, double reach);            // the nearest place on a road; the nearest dry one, if there is no road that near
     std::shared_ptr<const Way> way(Point a, Point b);           // by road if there is one, over bridges, else across country. Never empty
     // The ground around (x, y) made of so many whole sheets of 8 km each way. For drawing; not prepared for finding ways.
     void ground(double x, double y, int tiles, sim::Ground& g, scenario::Scene& at);
@@ -70,20 +71,25 @@ struct Company {
     int kind = -1;                                              // Layout::kinds: what it is; -1: its type says it all
     int group = 0;                                              // battalion
     float guns = 1;                                             // times those of its type
-    bool fights = true;                                         // false: the battle has no use for it (aircraft guns)
+    bool fights = true;                                         // false: the battle has no use for it: aircraft guns, staffs, columns
     double length = 100, pace = 75;                             // metres on the road, metres a minute
+    int troop = -1, number = 0;                                 // of lent troops: which, and its number among them. `number` else is its place in Roll::companies
+    float strength = 1;                                         // of lent troops: men there of those that should be; the division's own go by the division's
 };
 struct Group {
     std::string name;
     std::vector<int> companies;
-    enum Job : uint8_t { Line, Guns, AntiTank, Scouts, Engineers, Tanks } job = Line;
+    enum Job : uint8_t { Line, Guns, AntiTank, Scouts, Engineers, Tanks, Services, Machine } job = Line;     // Machine: a corps' machine gunners
+    int troop = -1;                                             // Campaign::troops: lent by its corps or army
 };
-struct Roll {                                                   // the n-th company is always the n-th, whoever is left of it
+// The n-th company is always the n-th, whoever is left of it. Those who fight come first, then staffs and columns, then what
+// corps and army have lent it at the moment.
+struct Roll {
     std::vector<Group> groups;
     std::vector<Company> companies;
     int men = 0, tanks = 0;                                     // of those that fight, at full strength
 };
-Roll unfold(const battlefield::Layout& l, const campaign::Campaign& c, const campaign::Unit& u, std::vector<std::string>& notes);
+Roll unfold(const battlefield::Layout& l, const campaign::Campaign& c, int unit, std::vector<std::string>& notes);
 
 // ---- Where they are ------------------------------------------------------------------------------------------
 class Division {
@@ -109,7 +115,7 @@ public:
 
 private:
     // column: marches with the others once it has come to the road, at `enter` along it. wait: minutes before it sets out.
-    struct Walker { std::shared_ptr<const Way> way; double gone = 0, enter = 0; int wait = 0; bool column = false; int since = -1; };      // since: when it set out, if it had to wait
+    struct Walker { std::shared_ptr<const Way> way; double gone = 0, enter = 0; int wait = 0; bool column = false; int since = -1; };      // since: when it set out, or was last where it should be
     struct Lane {                                               // one of the roads it marches on
         std::vector<int> cells, which;                          // squares, and which crossroads of each: see crossing()
         std::vector<std::shared_ptr<const Way>> legs;           // between them

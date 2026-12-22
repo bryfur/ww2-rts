@@ -274,7 +274,9 @@ void main() {
         }
         vec3 r = reflect(view, wn);
         float fres = 0.02 + 0.98 * pow(max(1.0 - max(dot(-view, wn), 0.0), 0.0), 5.0);
-        vec3 deep = sea ? srgb(mix(vec3(0.17, 0.29, 0.36), vec3(0.20, 0.34, 0.40), n0)) : srgb(mix(vec3(0.20, 0.27, 0.28), vec3(0.24, 0.30, 0.27), n1));      // rivers carry silt
+        // Rivers carry silt; where one meets the sea it thins out over some hundred metres.
+        float silt = abs(high_) > 0.6 ? 1.0 : 0.45 * (1.0 - smoothstep(0.0, min(20.0, t.size * 7.9 / 256.0), near.y)) * (0.6 + 0.8 * n1);
+        vec3 deep = mix(srgb(mix(vec3(0.17, 0.29, 0.36), vec3(0.20, 0.34, 0.40), n0)), srgb(mix(vec3(0.20, 0.27, 0.28), vec3(0.24, 0.30, 0.27), n1)), min(silt, 1.0));
         deep = mix(deep, srgb(mix(vec3(0.21, 0.33, 0.41), vec3(0.24, 0.37, 0.44), n0)), smoothstep(12.0, 60.0, foot));
         vec3 sky_ = skyColour(normalize(vec3(r.xy, abs(r.z) + 0.02)));
         vec3 water = mix(deep * (0.45 + 0.55 * light), min(sky_, vec3(1.6)), fres * (1.0 - high));

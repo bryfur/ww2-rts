@@ -80,6 +80,11 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         return true;
     };
 
+    // The first 140 m behind a quay are the harbour's: no homes there, only what the table puts there.
+    bool port = false;
+    for (auto& s : shores_) port |= s.quay && s.x1 + 200 > X && s.y1 + 200 > Y && s.x0 - 200 < X + size && s.y0 - 200 < Y + size;
+    auto docks = [&](float x, float y) { if (!port) return false; const double d = fromQuay(X + x, Y + y, 140); return d < 140; };
+
     std::vector<std::shared_ptr<const Chunk>> near;
     if (net_.count) {
         const double side = tileSize(kNetLevels[0]);
@@ -116,6 +121,20 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         const Footprint z = footprint(k);
         taken.take(x, y, turn, z.x * scale + 4, z.y * scale + 4);
         put(k, x, y, k == Church || k == EastChurch || k == Castle ? scale : 1, turn, uint8_t(h >> 24));
+    }
+
+    // Harbours: the quays first, or a shed would keep them away.
+    for (auto& f : fixtures) {
+        const auto x = float(f.x - X), y = float(f.y - Y);
+        if (!inside(x, y, std::max(f.length, f.across) / 2 + 30)) continue;
+        taken.take(x, y, f.turn, f.length + 2, f.across + (f.on == 0 ? 16.0f : 4.0f));
+        if (!inside(x, y, 0) || x >= size || y >= size) continue;
+        const size_t before = kinds[Fixture].size();
+        put(Fixture, x, y, 1, f.turn, 128, 0);
+        if (kinds[Fixture].size() == before) continue;
+        Thing& t_ = kinds[Fixture].back();
+        t_.region = f.model;
+        if (f.on != 1) t_.z = f.on == 0 ? kPaving : 0;
     }
 
     // Bunkers of the fortified lines: as many as there were, but each one's place is made up.
@@ -251,7 +270,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                 const float deep = (gable ? z.x : z.y) * scale;
                 const float off = float(side) * (l.width / 2 + set + deep / 2), along = s + (T <= 2 ? (r2 - 0.5f) * step * 0.4f : 0);
                 const float x = x0 + ux * along - uy * off, y = y0 + uy * along + ux * off;
-                if (!inside(x, y, 24)) continue;
+                if (!inside(x, y, 24) || docks(x, y)) continue;
                 // Is this built-up ground? The land cover knows to some 10 m; looked at only inside the tile.
                 bool built = false, wood = false, crop = false;
                 for (int a = -1; a <= 1; ++a) for (int b = -1; b <= 1; ++b) { int q = coverAt(std::clamp(x + float(a) * 13, 0.0f, size - 1), std::clamp(y + float(b) * 13, 0.0f, size - 1)); built |= q == Built, wood |= q == Tree, crop |= q == Crop; }
@@ -307,7 +326,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
     for (int j = 0; j < H; ++j) for (int i = 0; i < H; ++i) {
         const uint32_t h = mix32(int32_t(tx * H + uint32_t(i)), int32_t(ty * H + uint32_t(j)), 50), g = mix32(int32_t(h), j, 51);
         const float x = (float(i) + 0.2f + 0.6f * unit32(h)) / H * size, y = (float(j) + 0.2f + 0.6f * unit32(g)) / H * size;
-        if (coverAt(x, y) != Built) continue;
+        if (coverAt(x, y) != Built || docks(x, y)) continue;
         const int T = townAt(x, y);
         // Round the great works the land cover's buildings are sheds and halls, not homes.
         bool plant = false;
@@ -376,6 +395,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                 if (rim || u < 0.09f) put(rim ? Thicket : Fern, x, y, 0.8f + 0.4f * unit32(low * 5), unit32(low * 3) * 6.28f, uint8_t(low >> 24));
             } else if ((c == Wetland && u < 0.22f) || ((c == Grass || c == Crop) && u < 0.35f && beside(9, Water))) put(Reed, x, y, 0.8f + 0.4f * unit32(low * 5), unit32(low * 3) * 6.28f, uint8_t(low >> 24));
         }
+        if (c != Tree && docks(x, y)) continue;                  // no shade trees among the cranes
         const float p = c == Tree ? 0.92f : c == Shrub ? 0.30f : c == Crop ? 0.0012f : c == Grass ? 0.007f : c == Built ? 0.045f : c == Wetland ? 0.06f : c == Moss ? 0.01f : 0.0f;
         if (unit32(mix32(int32_t(g), j, 42)) >= p || edge(Rail, x, y) < 8 || edge(Road, x, y) < 1.8f || edge(River, x, y) < 0.8f || taken.at(x, y)) continue;
         const double wx = ox + x, wy = oy + y;

@@ -94,7 +94,7 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
     auto slash = vectors.rfind('/');
     const std::string dir = slash == std::string::npos ? "" : vectors.substr(0, slash + 1);
     folder = dir;
-    openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(dir + "forts.tsv"), openWorks("data/nation/works.tsv"), openBases("data/map/bases.tsv"), openAreas(dir + "europe.areas", "data/map/areas.tsv"), openEarlier(dir + "names-1936.tsv"), openRegions("data/map/regions.tsv"), openLandmarks("data/map/landmarks.tsv");
+    openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(dir + "forts.tsv"), openWorks("data/nation/works.tsv"), openBases("data/map/bases.tsv"), openHarbours("data/map/harbours.tsv"), openDepth(dir + "europe.depth"), openAreas(dir + "europe.areas", "data/map/areas.tsv"), openEarlier(dir + "names-1936.tsv"), openRegions("data/map/regions.tsv"), openLandmarks("data/map/landmarks.tsv");
     return true;
 }
 
@@ -837,6 +837,9 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                         if (spanned(wx, wy, ux, uy)) o[0] = Water | Water << 4, o[1] = 0;
                     });
                 }
+    // A brook that runs on into a wide river is not dug into its bed there.
+    std::vector<uint8_t> wet;
+    if (fine && !water.empty()) { wet.resize(size_t(kCoverN) * kCoverN); for (size_t i = 0; i < wet.size(); ++i) wet[i] = (t.cover[2 * i] & 15) == Water && t.cover[2 * i + 1] < 128; }
     for (auto* p : water) {
         const Line& l = *p;
         const float half = float(l.width / 2 / c);
@@ -847,6 +850,7 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
             if (!fine || l.width >= 25) continue;               // the heights already have the wide ones
             if (cut.empty()) cut.assign(size_t(kHeightN) * kHeightN, 0.0f);
             around<kHeightN>(x0 + 1, y0 + 1, x1 + 1, y1 + 1, half + bank, [&](int x, int y, float e) {    // height samples sit on cell corners
+                if (wet[size_t(std::min(y, kCoverN - 1)) * kCoverN + size_t(std::min(x, kCoverN - 1))]) return;
                 float k = std::clamp(1 - (e - half) / bank, 0.0f, 1.0f);
                 float& o = cut[size_t(y) * kHeightN + size_t(x)];
                 o = std::max(o, deep * k * k * (3 - 2 * k));
@@ -875,6 +879,7 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
     if (fine && l0 == kNetLevels[0])
         approaches(X, Y, c, hold, int64_t(std::floor((X - reach - kX0) / side)), int64_t(std::floor((Y - reach - kY0) / side)), int64_t(std::floor((X + size + reach - kX0) / side)), int64_t(std::floor((Y + size + reach - kY0) / side)), t);
     for (size_t i = 0; i < cut.size(); ++i) if (cut[i] > 0) t.height[i] = uint16_t(std::max(0.0f, float(t.height[i]) - cut[i] / kHeightScale));
+    shapeHarbours(level, X, Y, t);
 }
 
 void World::bare(int level, uint32_t x, uint32_t y, Tile& t) {

@@ -322,7 +322,7 @@ int main(int argc, char** argv) {
         double secs = since(t0);
         for (auto& e : c.events) printf("%-18s %02d:00  %s\n", dateOf(e.hour / 24).c_str(), e.hour % 24, e.text.c_str());
         if (list) for (auto& u : c.units) if (c.war(u.nation)) {
-            const char* st[] = {"mobilising", "ready", "withdrawing", "routed", "away", "on train", "destroyed", "captured", "interned"};
+            const char* st[] = {"mobilising", "ready", "withdrawing", "routed", "away", "on train", "destroyed", "captured", "interned", "disbanded"};
             const char* mi[] = {"stand", "hold", "attack", "reserve", "withdraw", "refuge"};
             double lon, lat;
             map::unproject(ground->mapX(u.cell), ground->mapY(u.cell), lon, lat);
@@ -331,6 +331,16 @@ int main(int argc, char** argv) {
         printf("%.1f s for %d days. Warsaw reached %d (%s), fell %d, end %d September; Soviet entry %d; %d %% of the Polish army lost west of Vistula and San by the 22nd\n", secs, days, day(m.reached), m.first.c_str(), day(m.fell()), day(m.ended), day(m.soviets), m.west);
         printf("Poland: %d killed and wounded, %d prisoners, %d interned, %d scattered. Germany: %d killed and wounded, %d tanks and %d aircraft lost. France and Britain: %d men; held %d German squares, lost %d\n",
                m.polishDead, m.polishTaken, m.polishOut, m.scattered, m.germanDead, m.germanTanks, m.germanPlanes, m.westLost, m.saar, m.alsace);
+        // Formations that became others: never both at once.
+        int twice = 0, done = 0, waiting = 0, came = 0, never = 0;
+        for (size_t i = 0; i < c.changes.size(); ++i) {
+            const uint8_t w = i < c.changed.size() ? c.changed[i] : 0;
+            done += w == 1, waiting += w == 0 && c.changes[i].hour < c.hour;
+            if (list && w == 0 && c.changes[i].hour < c.hour) printf("  still to change: %s\n", c.changes[i].id.c_str());
+            if (c.changes[i].what == Change::Into) for (auto& a : c.units) if (a.id == c.changes[i].id && !a.gone_()) for (auto& b : c.units) if (!b.gone_() && std::find(c.changes[i].into.begin(), c.changes[i].into.end(), b.id) != c.changes[i].into.end()) ++twice, printf("  both exist: %s and %s\n", a.name.c_str(), b.name.c_str());
+        }
+        for (size_t k = 0; k < c.later.size(); ++k) { const uint8_t w = k < c.joined.size() ? c.joined[k] : 0; came += w == 1, never += w == 2; if (list && w != 1 && c.later[k].ready < c.hour) printf("  %s: %s\n", w ? "not raised" : "no place yet", c.later[k].name.c_str()); }
+        printf("%d changes made, %d overdue, %d formations twice; %d new divisions, %d not raised\n", done, waiting, twice, came, never);
         printf("Bzura %d and Radom %d thousand men of divisions lost in time; most divisions on one square %d (%s, day %d); towns taken for good:", m.bzura, m.radom, m.crowd, c.place(m.crowdCell).c_str(), day(m.crowdHour));
         for (int i = 0; i < kTownCount; ++i) printf(" %s %d (%d)", kTowns[i].name, day(m.town[i]), kTowns[i].day);
         puts("");

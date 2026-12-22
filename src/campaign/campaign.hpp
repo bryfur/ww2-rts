@@ -6,6 +6,7 @@
 // load.cpp prepare a start from the map and the text files; layer/ draws it.
 #pragma once
 #include <cstdint>
+#include <map>
 #include <memory>
 #include <string>
 #include <vector>
@@ -73,7 +74,7 @@ struct Nation {
 };
 
 enum class Mission : uint8_t { Stand, Hold, Attack, Reserve, Withdraw, Refuge };        // Refuge: to a neutral border, and be interned
-enum class State : uint8_t { Mobilising, Ready, Withdrawing, Routed, Away, OnTrain, Destroyed, Captured, Interned };   // Away: in a sector opened as a company battle
+enum class State : uint8_t { Mobilising, Ready, Withdrawing, Routed, Away, OnTrain, Destroyed, Captured, Interned, Disbanded };   // Away: in a sector opened as a company battle. Disbanded: by its own side
 enum class Rail : uint8_t { None, Marching, Loading, Riding, Unloading };
 enum class Reason : uint8_t { None, Worn, Tired, NoSupply, TooStrong, NoWay, Neighbours, Surrounded, Overrun };       // why a division does not get on
 
@@ -85,6 +86,7 @@ struct Unit {                                                   // a division, o
     Mission mission = Mission::Stand;
     Rail train = Rail::None;
     bool held = false;                                          // the player commands it: its headquarters leaves it alone
+    bool home = false;                                          // on furlough: a cadre until `ready`
     int32_t cell = -1, next = -1;                               // on the way to `next`
     int32_t gone = 0;                                           // metres towards it
     int32_t target = -1;                                        // where it has been told to go or stand
@@ -205,6 +207,13 @@ struct Turn {                                                   // one line of d
     int8_t done = 0;                                            // 1 happened, 2 did not
 };
 struct Answers { uint8_t nation = 0, victim = 0, by = 0; int days = 0; bool war = true; std::string text; };       // one line of data/campaign/answers.tsv
+struct Change {                                                 // one line of data/oob/unit_changes.tsv
+    int32_t hour = 0, ready = 0;
+    enum What : uint8_t { Rename, Convert, Into, Furlough, Disband } what = Rename;
+    std::string id, name;                                       // of a division or a headquarters
+    std::vector<std::string> into;
+    int type = -1;
+};
 struct Passage { int unit; int32_t hour, cell; };              // by sea, on a known date: the British Expeditionary Force
 struct Event {
     int32_t hour = 0, cell = -1;                                // -1: nowhere in particular
@@ -252,6 +261,9 @@ public:
     std::shared_ptr<const Ground> ground;
     std::vector<Type> types;                                    // never changes either
     std::vector<Passage> passages;                              // nor these two: what is still to come
+    std::vector<Change> changes;                                // what became of formations, in order of date
+    std::vector<uint8_t> changed, joined;                       // [changes], [later]: 0 to come, 1 done, 2 not any more
+    std::map<std::string, int32_t> left;                        // strength of units at the end of their life, thousandths, for those raised from them
     std::vector<Unit> later;                                    // divisions raised after 1 September; they join `units` when ready
     std::vector<Nation> nations;                                // by country id
     std::vector<Hq> hqs;

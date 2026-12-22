@@ -18,7 +18,7 @@ float px;                                       // one pixel, in heights of the 
 float ink(float d, float w) { return clamp(0.5 - (d - w) / px, 0.0, 1.0); }
 void over(inout vec4 c, vec3 rgb, float a) { c = vec4(rgb * a + c.rgb * (1.0 - a), a + c.a * (1.0 - a)); }
 
-// Map signs as on staff maps: a cross for infantry, one stroke for cavalry, a lozenge for armour, a ball for guns.
+// Map signs as on staff maps: a cross for infantry, one stroke for cavalry, a track for armour, a ball for guns.
 float sign_(uint kind, vec2 p) {
     const vec2 h = vec2(0.60, 0.33);            // half of the field the sign stands in
     float w = max(0.042, px * 0.75), a = 0.0;
@@ -29,12 +29,11 @@ float sign_(uint kind, vec2 p) {
     if (kind == 3u) a = max(ink(line(p, vec2(0, 0.20), vec2(0, -0.22)), w), max(ink(line(m, vec2(0, -0.24), vec2(0.13, -0.08)), w), ink(line(m, vec2(0, 0.20), vec2(0.15, 0.20)), w)));      // machine guns
     if (kind == 4u) a = ink(line(m, vec2(0, -0.27), vec2(h.x * 0.72, h.y * 0.8)), w);                                               // anti-tank
     if (kind == 5u) a = ink(length(p), 0.15);                                                                                     // artillery
-    if (kind == 6u || kind == 7u || kind == 8u) {                                                                                  // tanks, armoured cars, tankettes: a lozenge, as in the interface
-        vec2 s = kind == 8u ? vec2(0.27, 0.18) : vec2(0.42, 0.27), q = m - vec2(0, kind == 7u ? -0.04 : 0.0);
-        q.y = abs(q.y);
-        a = ink(line(q, vec2(s.x, 0), vec2(0, s.y)), w);
-        if (kind == 6u) a = max(a, ink(box(p, vec2(0.15, 0.035), 0.0), 0.012));
-        if (kind == 7u) a = max(a, ink(abs(length(m - vec2(0.20, h.y - 0.075)) - 0.05), w * 0.8));
+    if (kind == 6u || kind == 7u || kind == 8u) {                                                                                  // tanks, armoured cars, tankettes; src/ui/paint.cpp draws the same signs
+        vec2 s = kind == 8u ? vec2(0.24, 0.12) : vec2(0.38, 0.19);
+        a = ink(abs(box(p, s, s.y)), w);
+        if (kind == 7u) a = max(a, ink(line(p, vec2(-h.x, h.y), vec2(h.x, -h.y)), w));
+        if (kind == 8u) a = max(a, ink(length(p), 0.045));
     }
     if (kind == 9u) a = max(ink(line(m, vec2(0, -0.13), vec2(0.30, -0.13)), w), max(ink(line(p, vec2(0, -0.13), vec2(0, 0.14)), w), ink(line(m, vec2(0.30, -0.13), vec2(0.30, 0.14)), w)));        // engineers
     if (kind == 10u) {                                                                                                           // armoured train

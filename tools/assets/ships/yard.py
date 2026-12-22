@@ -161,8 +161,8 @@ class Ship:
         if breakwater:
             q = breakwater; b = s.width(q, s.top(q)) * .85; z = s.top(q)
             for sg in (1, -1): p = [(q + 1.6, 0, z), (q, sg * b, z), (q, sg * b, z + .75), (q + 1.6, 0, z + .95)]; m.poly(p, flip=sg < 0); m.poly([(e - .1, f, g) for e, f, g in p[::-1]], flip=sg < 0)
-        mast(m, L * .488, s.top(L * .488), s.top(L * .488) + 3.2, .07, .04, n=4, core=1); mast(m, -L * .49, s.top(-L * .49), s.top(-L * .49) + 3.6, .07, .04, n=4, core=1, rake=.15)
-        s.M.place('ensign', (-L * .495, 0, s.top(-L * .49) + 3.2), turn=math.pi)
+        mast(m, L * .488, s.top(L * .488), s.top(L * .488) + 3.2, .07, .04, n=4, core=1); e = -L * .49; z = s.top(e); e = s.h.end(e, z, .01) + .2; mast(m, e, z, z + 3.6, .07, .04, n=4, core=1, rake=.15)
+        s.M.place('ensign', (e - .5, 0, z + 3.2), turn=math.pi)
 
     def merged(s):
         """for the furthest level: what stands on each other becomes one block; the tallest and longest first"""
@@ -187,7 +187,7 @@ class Ship:
         M, m, L, T = s.M, s.m, s.L, s.T; r = min(T * .28, 2.2)
         s.h.keel(m, [(-L * (.455 if y == 0 else .435), y, -T * .62) for y in screws], (-L * .475, -L * .455, -T * .9, -T * .25), r)
         M.place('wake', (-L / 2 + 1.0, 0, 0), turn=math.pi)
-        lim2, lim3 = (780, 146) if s.big else (390, 74); best = [b for _, b in sorted(s.rough, key=lambda q: -q[0])]; tall = s.merged(); poles = sorted(s.poles, key=lambda p: -(p[2] - p[1]))
+        lim2, lim3 = (780, 146) if s.big else (390, 74 if len(s.stacks) < 3 else 90); best = [b for _, b in sorted(s.rough, key=lambda q: -q[0])]; tall = s.merged(); poles = sorted(s.poles, key=lambda p: -(p[2] - p[1]))
         for level, lim, ks in ((2, lim2, (0, .05, .17, .33, .5, .67, .82, .93, 1.0)), (3, lim3, (0, .17, .5, .82, 1.0))):
             steps = [x for x, w in s.at_ if w < 0]; xs = sorted([(-L / 2 + L * k, 0) for k in ks if all(abs(-L / 2 + L * k - x) > L * (.03 if level == 2 else .10) for x in steps)] + [(x, w) for x in steps for w in (-1, 1)]); P = []
             for x, w in xs: z = s.top(x, w >= 0); k = (x + L / 2) / L; P.append((s.h.end(x, -.4, k), at(s.h.water, x) if k < 1 else 0.0, s.h.end(x, z, k), at(s.h.deck, x) if k < 1 else .05, z, x))
@@ -201,7 +201,10 @@ class Ship:
                     with m.of('hull'): m.quad((b[0], b[1], -.4), (a[0], a[1], -.4), (a[2], a[3], a[4]), (b[2], b[3], b[4])); m.quad((a[0], -a[1], -.4), (b[0], -b[1], -.4), (b[2], -b[3], b[4]), (a[2], -a[3], a[4]))
                     with m.of(s.deck): m.quad((a[2], -a[3], a[4]), (b[2], -b[3], b[4]), (b[2], b[3], b[4]), (a[2], a[3], a[4]))
                     used += 6
-                for x, a, b, z0, z1, k, cap in s.stacks:
+                S = [list(q) for q in s.stacks]
+                while level == 3 and not s.big and len(S) > 3:            # pairs of funnels become one
+                    i = min(range(len(S) - 1), key=lambda i: abs(S[i][0] - S[i + 1][0])); p, q = S[i], S.pop(i + 1); l, h = min(p[0] - p[1], q[0] - q[1]), max(p[0] + p[1], q[0] + q[1]); p[0], p[1] = (l + h) / 2, (h - l) / 2
+                for x, a, b, z0, z1, k, cap in S:
                     zc = z1 - max(1.0, (z1 - z0) * .16); c = lambda z: x - k * (z - z0)
                     for lo, hi, q in ((z0, zc, 'paint'), (zc, z1, cap)) if level == 2 else ((z0, z1, 'paint'),):
                         with m.of(q): m.hexa([(c(lo) - a, -b, lo), (c(lo) + a, -b, lo), (c(lo) + a, b, lo), (c(lo) - a, b, lo)], [(c(hi) - a, -b, hi), (c(hi) + a, -b, hi), (c(hi) + a, b, hi), (c(hi) - a, b, hi)], False)

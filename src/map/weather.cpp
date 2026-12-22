@@ -90,6 +90,13 @@ std::shared_ptr<const Weather::Ground> Weather::ground(int day) const {
     return g;
 }
 
+float Weather::month(double hours) {
+    double d = std::fmod(hours / 24 + 243, 365.25);
+    static constexpr int length[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    for (int m = 0; m < 12; ++m) { if (d < length[m]) return float(m + 1 + d / length[m]); d -= length[m]; }
+    return 12.99f;
+}
+
 void Weather::sunAt(double hours, double lon, double lat, float& height, float& turn) {
     const double rad = 3.14159265358979 / 180, date = 243 + hours / 24, dip = -23.44 * std::cos((date + 10) * 360 / 365.25 * rad) * rad;
     const double b = (date - 81) * 360 / 364 * rad, late = 9.87 * std::sin(2 * b) - 7.53 * std::cos(b) - 1.5 * std::sin(b);       // minutes the sundial is fast

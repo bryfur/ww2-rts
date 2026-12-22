@@ -4,6 +4,7 @@
 #include "gpu.hpp"
 #include "shapes.hpp"
 #include "view.hpp"
+#include "map/weather.hpp"
 #include "map/world.hpp"
 #include <condition_variable>
 #include <deque>
@@ -19,6 +20,12 @@ struct FrameData {                      // matches Frame in shaders/common.glsl
     float camZ, exag, fog, tint;
     float reach13, shade, shadeTexel, pad;
     Mat4 sunView;
+    Vec3 sunlit; float snow;
+    Vec3 skylit; float wet;
+    Vec3 zenith; float cloud;
+    Vec3 horizon; float rain;
+    float eye[2], drift[2];
+    float season, pad2;                 // the month and how far it has gone: 8.5 is the middle of August
     VkDeviceAddress countries;
 };
 
@@ -43,6 +50,12 @@ public:
     VkDeviceAddress frameAddress = 0;
     struct Stats { int tiles = 0, resident = 0, pending = 0, things = 0, uploads = 0; } stats;
     float tint = 1;
+    // The hour and the weather where the camera looks; set before prepare(). As it stands: a fair afternoon.
+    map::Sky sky;
+    bool fair = true;                               // ignore it and draw that afternoon
+    // Snow, mud, frost and rain for the whole map, from a weather and an hour. Call outside a pass; does work once an hour of war.
+    void skies(const map::Weather& w, double hours);
+    float season = 8.98f;                           // see FrameData; with `fair`, the end of August
 
 private:
     struct Slot {
@@ -66,6 +79,7 @@ private:
     void visit(int level, uint32_t x, uint32_t y, int parent);
     void want(int level, uint32_t x, uint32_t y, float dist);
     void upload(double time);
+    void light(const Camera& cam, double dt);
     void work();
     void drawThings(VkPipeline p, float farthest);
     void drawGround(VkPipeline p, int finerThan);
@@ -78,14 +92,14 @@ private:
     Gpu* gpu_ = nullptr;
     map::World* world_ = nullptr;
     Bridges bridges_;
-    Image heights_, covers_, lines_, marks_, lands_, owners_, noise_, shadow_;
+    Image heights_, covers_, lines_, marks_, lands_, skies_, owners_, noise_, shadow_;
     Buffer things_, meshes_, countries_, index_;
     ShapeRange mesh_[map::kThingKinds][2];
     uint32_t indexCount_ = 0;
     VkDescriptorSetLayout setLayout_ = VK_NULL_HANDLE;
     VkDescriptorSet set_ = VK_NULL_HANDLE;
     VkPipelineLayout groundLayout_ = VK_NULL_HANDLE, thingLayout_ = VK_NULL_HANDLE;
-    VkPipeline ground_ = VK_NULL_HANDLE, thing_ = VK_NULL_HANDLE, sky_ = VK_NULL_HANDLE, groundShadow_ = VK_NULL_HANDLE, thingShadow_ = VK_NULL_HANDLE;
+    VkPipeline ground_ = VK_NULL_HANDLE, thing_ = VK_NULL_HANDLE, sky_ = VK_NULL_HANDLE, rain_ = VK_NULL_HANDLE, groundShadow_ = VK_NULL_HANDLE, thingShadow_ = VK_NULL_HANDLE;
 
     std::vector<Slot> slots_;
     std::unordered_map<uint64_t, int> resident_;
@@ -95,6 +109,8 @@ private:
     float planes_[5][4];
     uint64_t tick_ = 0;
     int pending_ = 0, fading_ = 0;
+    int64_t skyHour_ = INT64_MIN;
+    double drift_[2] = {};
     std::vector<Drawn> drawn_;
     std::vector<ThingDraw> thingDraws_;
     std::vector<std::pair<float, uint64_t>> wanted_;

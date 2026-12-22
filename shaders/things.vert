@@ -83,7 +83,15 @@ void main() {
         p *= vec3(0.80 + 0.45 * fract(k * 7.3), 0.80 + 0.45 * fract(k * 3.7), 0.78 + 0.44 * fract(k * 13.1));
         p.xy += v.sway * scale * 0.05 * vec2(sin(frame.time * 1.3 + at.x * 0.05), cos(frame.time * 1.1 + at.y * 0.05));
         vColour = v.c * mix(vec3(0.72, 0.82, 0.80), vec3(1.18, 1.10, 0.95), k) * (0.88 + 0.24 * fract(k * 23.7));
-        vWall = vec4(v.c.g > v.c.r ? 0.0 : -1.0, p + 37.0 * k);
+        float bare = 0.0;
+        if (v.c.g > v.c.r && (kind == 2 || kind == 3 || kind == 4 || kind == 6)) {      // what drops its leaves
+            bare = 1.0 - leaves(frame.season + 0.35 * (k - 0.5));
+            vec3 gold = mix(vec3(0.62, 0.50, 0.15), vec3(0.50, 0.29, 0.12), fract(k * 5.1)) * (0.55 + 0.9 * v.c.g);
+            vColour = mix(vColour, gold, turned(frame.season + 0.5 * (k - 0.5)) * 0.85);
+            vColour = mix(vColour, vec3(0.40, 0.36, 0.32) * (0.8 + 0.4 * fract(k * 9.7)), smoothstep(0.3, 0.9, bare));
+            if (frame.season > 4.0 && frame.season < 6.2) vColour *= mix(vec3(1), vec3(1.15, 1.25, 0.9), 1.0 - smoothstep(5.0, 6.2, frame.season));     // fresh green
+        }
+        vWall = vec4(v.c.g > v.c.r ? 0.45 * bare : -1.0, p + 37.0 * k);
     }
     p.xy = r * p.xy;
     vPos = at + p;

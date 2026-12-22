@@ -16,3 +16,5 @@ void makeShapes(std::vector<ShapeVertex>& out, ShapeRange (&range)[map::kThingKi
 void makeBridge(const map::Bridge& b, std::vector<ShapeVertex>& out);
 // A works with its halls, stacks and smoke around (0, 0); `ground` gives the height at a place, metres from the middle of the works.
 void makeWork(const map::Work& w, const std::function<float(float, float)>& ground, std::vector<ShapeVertex>& out);
+// The sheds, tower and huts of an airfield, along its northern edge.
+void makeAirfield(const map::Base& f, const std::function<float(float, float)>& ground, std::vector<ShapeVertex>& out);

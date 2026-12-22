@@ -88,7 +88,7 @@ bool Navy::sound() const {
     for (auto* all : {&salvoes, &before.salvoes}) for (auto& v : *all) ok &= v.by < n && v.at < n && (v.by > -2 || size_t(-2 - v.by) < batteries.size()) && (v.at > -2 || size_t(-2 - v.at) < batteries.size());
     for (auto* all : {&blows, &before.blows}) for (auto& b : *all) ok &= b.ship < n;
     for (auto& k : known) ok &= k.size() <= squadrons.size();
-    ok &= (shy.empty() || shy.size() == size_t(kNations);
+    ok &= shy.empty() || shy.size() == size_t(kNations);
     for (auto& f : flights) ok &= f.nation < kNations;
     for (auto& k : needs_) ok &= k.size() == book->basins.size();
     ok &= traffic.size() == book->routes.size();

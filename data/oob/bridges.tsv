@@ -1,0 +1,5 @@
+name	lon	lat	kind	nation	from	delay	sure	blown	source	note
+# Bridges that were prepared for demolition, or that somebody meant to take whole. No date decides here: a bridge goes when its nation is at war and the enemy is
+# at it or next to it, `delay` minutes later, drawn round that number; sure: of a thousand. blown is what happened in history, for comparison.
+Tczew road bridge	18.8122	54.0926	road	Poland		88	950	1939-09-01 06:10	plwiki, dewiki	which of the two went at 6:10 and which at 6:40 is not known to us; sure is ours
+Tczew railway bridge	18.8122	54.0930	rail	Poland		88	950	1939-09-01 06:40	plwiki, dewiki	as above

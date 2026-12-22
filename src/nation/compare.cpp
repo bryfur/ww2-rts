@@ -15,7 +15,7 @@ const std::map<std::string, std::pair<int, int>> kGroups = {{"kind.rifle", {Rifl
     {"kind.locomotive", {Locomotive, Locomotive}}, {"kind.wagon", {Wagon, Wagon}}, {"tanks", {LightTank, TankHunter}}, {"aircraft", {Fighter, OtherPlane}}};
 }  // namespace
 
-std::string monthName(int m) { char b[32]; std::snprintf(b, sizeof b, "%04d-%02d", 1939 + (m + 8) / 12, (m + 8) % 12 + 1); return b; }
+std::string monthName(int m) { char b[32]; std::snprintf(b, sizeof b, "%04d-%02d", dateOfMonth(m).year, dateOfMonth(m).month); return b; }
 
 bool atEnd(const std::string& s) { return s.rfind("stock.", 0) == 0 || s.rfind("people.", 0) == 0 || s.rfind("service.", 0) == 0 || s.rfind("held.", 0) == 0 || s == "divisions"; }
 
@@ -46,6 +46,8 @@ bool value(const Economy& e, const Month& m, const std::string& s, double& v) {
     else if (s == "people.foreign") for (int p = 0; p < kPools; ++p) v += double(m.foreign[p]) / 1e6;
     else if (s == "called") v = double(m.called) / 1e3;
     else if (s == "comfort") v = m.comfort;
+    else if (s == "ration") v = m.ration;
+    else if (s == "food.taken") { for (int64_t x : m.food) v += double(x) / 1e6; }
     else if (s == "divisions") v = m.divisions;
     else if (s == "power") v = m.power;
     else if (s == "manned") v = m.manned / 10.0;
@@ -74,11 +76,12 @@ Comparison compare(const Economy& e, const Files& f) {
     std::string last;
     c.text = "The run beside the sourced figures: means by month, or the value at the end of the period for stocks and strengths.\n";
     for (auto& h : f.history) {
-        int to = std::min(h.to, int(e.months().size()) - 1), from = atEnd(h.id) ? to : h.from;
-        if (h.to >= int(e.months().size()) && (atEnd(h.id) || h.from > to)) continue;
+        const int ends = e.months().empty() ? h.from - 1 : e.months().back().month;
+        int to = std::min(h.to, ends), from = atEnd(h.id) ? to : h.from;
+        if (h.from < monthOf(e.data->begins) || (h.to > ends && (atEnd(h.id) || h.from > to))) continue;
         double sum = 0, v = 0;
         bool known = true;
-        for (int m = from; m <= to && known; ++m) known = value(e, e.months()[size_t(m)], h.id, v), sum += v;
+        for (int m = from; m <= to && known; ++m) known = value(e, *e.month(m), h.id, v), sum += v;
         if (!known) { c.text += "no such series: " + h.id + "\n"; continue; }
         Row r{h.id, h.from, h.to, h.value, sum / std::max(1, to - from + 1), &h};
         c.rows.push_back(r);
@@ -185,7 +188,7 @@ bool fit(const std::string& folder, const Files& f) {
         });
         double worst = 0, off = 0;
         for (int m = 0; m < months; ++m) {
-            auto& b = e.months()[size_t(m)];
+            auto& b = *e.month(m);
             double all = 0;
             for (int64_t x : b.floor) all += double(x);
             under[size_t(m)] = double(b.service[0] + b.service[1] + b.service[2]), total[size_t(m)] = all, made[size_t(m)] = double(b.made[Steel]) * double(D.get("rolled")) / 1000;

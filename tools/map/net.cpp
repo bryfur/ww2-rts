@@ -106,6 +106,7 @@ void load(const std::string& dir) {
         pos[i] = {int32_t(std::lround(x * 10)), int32_t(std::lround(y * 10))};
     });
     size_t km[osm::kClasses] = {}, late = 0;
+    const bool water = getenv("WW2_WATER");                    // rivers alone, to try them out
     // WW2_BOX="west south east north": only the ways that begin there, to try something out in a minute.
     double box[4] = {-999, -999, 999, 999};
     if (const char* t = getenv("WW2_BOX")) sscanf(t, "%lf %lf %lf %lf", box, box + 1, box + 2, box + 3);
@@ -136,7 +137,7 @@ void load(const std::string& dir) {
             if (w.flags & osm::Fast) o.hint |= Fast;
         }
         if (w.kind == osm::Water && (w.flags & osm::Tunnel)) o.state = Dropped;                 // piped streams
-        if (o.n < 2) o.state = Dropped;
+        if (o.n < 2 || (water && w.kind != osm::Water)) o.state = Dropped;
         ways.push_back(o);
         if (o.kind == osm::Way && o.state == Kept && !(o.hint & Later)) { double l = 0; for (uint32_t i = 1; i < o.n; ++i) l += dist(pos[refs[o.ref + i - 1]], pos[refs[o.ref + i]]); km[o.cls] += size_t(l); }
     }
@@ -905,15 +906,16 @@ using map::Line;
 // All lines, packed: there are some 60 million.
 class Lines {
     struct Head { uint64_t xy, z; uint32_t n; float width, start; uint8_t kind, cls, surface, flags, town, high; };
-    std::vector<Head> heads;
-    std::vector<int32_t> xy;                                    // decimetres
-    std::vector<float> z;
+    Big<Head> heads;
+    Big<int32_t> xy;                                            // decimetres
+    Big<float> z;
 public:
     size_t size() const { return heads.size(); }
     size_t points(size_t i) const { return heads[i].n; }
     uint8_t kind(size_t i) const { return heads[i].kind; }
     uint8_t cls(size_t i) const { return heads[i].cls; }
     float width(size_t i) const { return heads[i].width; }
+    void widen(size_t i, float w) { heads[i].width = w; }
     double x(size_t i, size_t k) const { return xy[heads[i].xy + 2 * k] / 10.0; }
     double y(size_t i, size_t k) const { return xy[heads[i].xy + 2 * k + 1] / 10.0; }
     void add(const Line& l) {
@@ -1079,9 +1081,12 @@ void roads(const char* motorways) {
     std::vector<size_t> cuts{0};
     for (size_t e = 1; e < edges.size(); ++e) if (e - cuts.back() >= 20000 && edges[e].way != edges[e - 1].way) cuts.push_back(e);
     cuts.push_back(edges.size());
-    std::vector<std::vector<Line>> made(cuts.size());
     std::mutex sum;
-    parallel(cuts.size() - 1, 1, [&](size_t part, int) {
+    // A hundred runs at a time: unpacked, all the roads together would need 20 GB.
+    for (size_t first = 0; first + 1 < cuts.size(); first += 100) {
+    std::vector<std::vector<Line>> made(std::min<size_t>(100, cuts.size() - 1 - first));
+    parallel(made.size(), 1, [&](size_t slot, int) {
+    const size_t part = first + slot;
     double here[int(RoadClass::Count)] = {};
     for (size_t e = cuts[part]; e < cuts[part + 1];) {
         if (off[e] || edges[e].way == kJoin) { ++e; continue; }
@@ -1117,12 +1122,13 @@ void roads(const char* motorways) {
         if (in >= 1 && (h < odds || w.flags & osm::TreeLined)) l.flags |= map::kAvenue;
         thin(l, c == RoadClass::Track ? 3 : 1.5);
         here[int(c)] += len / 1000;
-        made[part].push_back(std::move(l));
+        made[slot].push_back(std::move(l));
     }
     std::lock_guard lock(sum);
     for (int i = 0; i < int(RoadClass::Count); ++i) km[i] += here[i];
     });
-    for (auto& m : made) { for (auto& l : m) lines.add(l); m = {}; }
+    for (auto& m : made) for (auto& l : m) lines.add(l);
+    }
     // The motorways of 1939, already merged into one line each (tools/map/motorways.py).
     std::ifstream f(motorways);
     for (std::string s; std::getline(f, s);) {
@@ -1248,30 +1254,56 @@ void railMend(const std::string& out) {
     say("%zu loose ends of railway; %zu gaps filled, %.0f km", loose, railGaps.size(), km);
 }
 
-void rivers() {
+void rivers(const char* drainedSquares) {
     graph(osm::Water);
-    // Kilometres of stream above each vertex, following the direction the lines are drawn in (downstream).
-    std::vector<double> flow(vertices, 0);
-    std::vector<uint32_t> in(vertices, 0), out(vertices, 0), ready;
-    for (auto& e : edges) ++in[e.b], ++out[e.a];
-    std::vector<float> above(edges.size(), 0);
-    std::vector<uint32_t> left = in;
-    for (uint32_t v = 0; v < vertices; ++v) if (!in[v]) ready.push_back(v);
-    while (!ready.empty()) {
-        uint32_t v = ready.back();
-        ready.pop_back();
-        for (uint32_t k = first[v]; k < first[v + 1]; ++k) {
-            const Edge& e = edges[adj[k]];
-            if (e.a != v) continue;
-            double f = flow[v] / out[v] + e.len / 1000;
-            above[adj[k]] = float(f), flow[e.b] += f;
-            if (!--left[e.b]) ready.push_back(e.b);
+    // Where reservoirs were drained the land cover shows no river any more. See below.
+    std::vector<uint32_t> drained;
+    if (std::ifstream f(drainedSquares, std::ios::binary | std::ios::ate); f) drained.resize(size_t(f.tellg()) / 4), f.seekg(0), f.read(reinterpret_cast<char*>(drained.data()), std::streamsize(drained.size() * 4));
+    if (drained.empty()) { printf("no drained squares in %s\n", drainedSquares); exit(1); }
+    auto dry = [&](double x, double y) { return std::binary_search(drained.begin(), drained.end(), uint32_t((y - map::kY0) / 250) * 32768 + uint32_t((x - map::kX0) / 250)); };
+    struct Reach { uint32_t name; float x, y, width, len; uint32_t line; };                 // a stretch of a named river
+    std::vector<Reach> known, hidden;
+    // Kilometres of stream above each stretch, following the direction the lines are drawn in (downstream). Rivers are drawn in rings here and
+    // there, an arm the wrong way round; all that can be reached in a ring counts as one place, or nothing below it would ever be counted.
+    std::vector<uint32_t> ring(vertices, ~0u), seen(vertices, 0), low(vertices, 0), next(vertices), stack;
+    uint32_t rings = 0, count = 0;
+    std::vector<uint32_t> path;
+    for (uint32_t v0 = 0; v0 < vertices; ++v0) {
+        if (seen[v0]) continue;
+        auto enter = [&](uint32_t v) { seen[v] = low[v] = ++count, next[v] = first[v], stack.push_back(v), path.push_back(v); };
+        enter(v0);
+        while (!path.empty()) {
+            const uint32_t v = path.back();
+            if (next[v] < first[v + 1]) {
+                const Edge& e = edges[adj[next[v]++]];
+                if (e.a != v) continue;
+                if (!seen[e.b]) enter(e.b); else if (ring[e.b] == ~0u) low[v] = std::min(low[v], seen[e.b]);
+                continue;
+            }
+            path.pop_back();
+            if (!path.empty()) low[path.back()] = std::min(low[path.back()], low[v]);
+            if (low[v] == seen[v]) { uint32_t u; do u = stack.back(), stack.pop_back(), ring[u] = rings; while (u != v); ++rings; }
         }
     }
+    seen = {}, low = {}, next = {}, stack = {};
+    std::vector<double> flow(rings, 0);
+    std::vector<uint32_t> out(rings, 0), order(edges.size());
+    for (auto& e : edges) if (ring[e.a] != ring[e.b]) ++out[ring[e.a]]; else flow[ring[e.a]] += e.len / 1000;
+    std::vector<float> above(edges.size(), 0);
+    // Rings were numbered from the sea upwards.
+    std::iota(order.begin(), order.end(), 0u);
+    std::sort(order.begin(), order.end(), [&](uint32_t a, uint32_t b) { return ring[edges[a].a] > ring[edges[b].a]; });
+    for (uint32_t i : order) {
+        const Edge& e = edges[i];
+        const uint32_t from = ring[e.a], to = ring[e.b];
+        if (from == to) { above[i] = float(flow[from]); continue; }
+        const double f = flow[from] / out[from] + e.len / 1000;
+        above[i] = float(f), flow[to] += f;
+    }
+    ring = {};
     size_t n0 = lines.size();
     double wide = 0, km = 0;
     // Neighbours one after the other, so the land cover is read once and not a hundred times.
-    std::vector<uint32_t> order(edges.size());
     std::iota(order.begin(), order.end(), 0u);
     auto square = [&](uint32_t e) { Pt p = P(edges[e].way, edges[e].from); return uint64_t(uint32_t((p.y + 40960000) / 80000)) << 32 | uint32_t((p.x + 40960000) / 80000); };
     std::vector<uint64_t> where(edges.size());
@@ -1281,6 +1313,7 @@ void rivers() {
     const size_t batch = 1 << 20;
     for (size_t b = 0; b < edges.size(); b += batch) {
     std::vector<Line> got(std::min(batch, edges.size() - b));
+    std::vector<uint8_t> how(got.size(), 0);                    // 1: measured across the water; 2: under a drained reservoir
     parallel(got.size(), 512, [&](size_t j, int) {
         const size_t i = order[b + j];
         const Edge& e = edges[i];
@@ -1293,6 +1326,8 @@ void rivers() {
         if (w.cls == osm::River) guess = std::max(guess, 4.0);
         if (w.cls == osm::Canal) guess = std::min(std::max(guess, 6.0), 18.0);
         double width = w.width ? w.width / 10.0 : guess;
+        size_t under = 0;
+        for (size_t k = 0; k < l.size(); ++k) under += dry(l.xy[2 * k], l.xy[2 * k + 1]);
         if (guess > 10 || w.cls == osm::River) {
             // Where the land cover sees the water, measure across it.
             std::vector<double> seen;
@@ -1303,8 +1338,10 @@ void rivers() {
                 for (int side : {0, 1}) { double q = 8; for (; q < 800 && world.cover(x - dy / m * q * (side ? 1 : -1), y + dx / m * q * (side ? 1 : -1)) == map::Water; q += 8); s[side] = q; }
                 seen.push_back(2 * std::min(s[0], s[1]));        // the line may run off centre: what surely is water
             }
-            if (!seen.empty()) { std::nth_element(seen.begin(), seen.begin() + ptrdiff_t(seen.size() / 2), seen.end()); double m = seen[seen.size() / 2]; if (m > 16) width = std::clamp(m, 14.0, 1200.0); else if (guess < 70) width = std::min(width, 22.0); }     // a great river that the cover does not show ran where a reservoir was
+            if (!seen.empty()) { std::nth_element(seen.begin(), seen.begin() + ptrdiff_t(seen.size() / 2), seen.end()); double m = seen[seen.size() / 2]; if (m > 16) width = std::clamp(m, 14.0, 1200.0), how[j] = 1; else if (!under || guess < 70) width = std::min(width, 22.0); }     
         }
+        if (under * 2 >= l.size()) how[j] = 2;
+        else if (under) how[j] = 0;                             // half in, half out: no measure for others
         l.width = float(std::max(1.0, width));
         if (w.flags & osm::Intermittent) l.flags |= map::kSeasonal;
         if (w.cls == osm::Canal) l.flags |= map::kCanal;
@@ -1312,7 +1349,33 @@ void rivers() {
         got[j] = std::move(l);
     });
     for (size_t j = 0; j < got.size(); ++j) km += edges[order[b + j]].len / 1000, wide += got[j].width >= 20 ? edges[order[b + j]].len / 1000 : 0, lines.add(got[j]);
+    for (size_t j = 0; j < got.size(); ++j) if (const uint32_t e = order[b + j]; how[j] && ways[edges[e].way].cls == osm::River && ways[edges[e].way].name) {
+        const Line& l = got[j];
+        const size_t mid = l.size() / 2;
+        (how[j] == 1 ? known : hidden).push_back({ways[edges[e].way].name, float(l.xy[2 * mid]), float(l.xy[2 * mid + 1]), l.width, edges[e].len, uint32_t(lines.size() - got.size() + j)});
     }
+    }
+    // A river under a reservoir is as wide as the river of the same name is elsewhere: the middle width of the nearest 40 km of it that can be seen.
+    std::sort(known.begin(), known.end(), [](auto& a, auto& b) { return a.name < b.name; });
+    double back = 0;
+    parallel(hidden.size(), 16, [&](size_t i, int) {
+        Reach& h = hidden[i];
+        auto [k0, k1] = std::equal_range(known.begin(), known.end(), h, [](auto& a, auto& b) { return a.name < b.name; });
+        std::vector<std::pair<float, const Reach*>> near;
+        for (auto k = k0; k != k1; ++k) if (const float d = std::hypot(k->x - h.x, k->y - h.y); d < 400000) near.push_back({d, &*k});
+        std::sort(near.begin(), near.end());
+        double sum = 0;
+        size_t n = 0;
+        while (n < near.size() && sum < 40000) sum += near[n++].second->len;
+        h.width = 0;
+        if (sum < 5000) return;                                 // too little to go by
+        near.resize(n);
+        std::sort(near.begin(), near.end(), [](auto& a, auto& b) { return a.second->width < b.second->width; });
+        double half = 0;
+        for (auto& [_, k] : near) if ((half += k->len) >= sum / 2) { h.width = k->width; break; }
+    });
+    for (auto& h : hidden) if (h.width > 0) lines.widen(h.line, h.width), back += h.len / 1000;
+    say("%.0f km of rivers under drained reservoirs as wide as elsewhere, of %zu stretches", back, hidden.size());
     say("%zu river lines, %.0f km, %.0f km of it 20 m or wider", lines.size() - n0, km, wide);
 }
 
@@ -1364,7 +1427,7 @@ Pieces squares(int level, const Lines& from) {
 }
 
 // Where lines in one square meet.
-void crossings(map::Chunk& c, const std::vector<Vec>& over, const std::vector<Vec>& under) {
+void crossings(map::Chunk& c, double x0, double y0, double side, const std::vector<Vec>& over, const std::vector<Vec>& under) {
     struct Seg { double x0, y0, x1, y1; uint32_t line; };
     std::unordered_map<uint64_t, std::vector<Seg>> cells;
     const double S = 120;
@@ -1410,6 +1473,8 @@ void crossings(map::Chunk& c, const std::vector<Vec>& over, const std::vector<Ve
     // A road on a bridge over water that has no line of its own there: a lake, a reservoir's reach, an arm of the sea.
     for (auto& l : c.lines) {
         if (l.kind != map::Road || !(l.flags & map::kBridge) || l.size() < 2) continue;
+        auto edge = [&](size_t i) { return std::min({l.xy[i] - x0, l.xy[i + 1] - y0, x0 + side - l.xy[i], y0 + side - l.xy[i + 1]}) < 0.5; };
+        if (edge(0) || edge(2 * l.size() - 2)) continue;        // cut in two by the square's edge: the crossing may be in the next one
         const double full = length(l), x = (l.xy[0] + l.xy[2 * l.size() - 2]) / 2, y = (l.xy[1] + l.xy.back()) / 2;
         const double ex = (l.xy[2 * l.size() - 2] - l.xy[0]) / full, ey = (l.xy.back() - l.xy[1]) / full;
         auto wet = [&](double d) { return world.cover(x - ey * d, y + ex * d) == map::Water; };
@@ -1490,7 +1555,7 @@ void write(const std::string& path) {
                     std::vector<Vec> over, under;
                     auto close = [&](const std::vector<Vec>& v, std::vector<Vec>& o) { for (auto it = std::lower_bound(v.begin(), v.end(), x0 - 100, [](auto& a, double x) { return a.x < x; }); it != v.end() && it->x < x0 + side + 100; ++it) if (it->y > y0 - 100 && it->y < y0 + side + 100) o.push_back(*it); };
                     close(railBridges, over), close(railTunnels, under);
-                    crossings(c, over, under);
+                    crossings(c, x0, y0, side, over, under);
                     if (auto it = sites.find(k); it != sites.end()) c.sites = it->second;
                     for (auto& o : c.crossings) ++counts[i][size_t(o.kind)];
                 }
@@ -1531,7 +1596,7 @@ void look(const char* when) {
 }
 
 int main(int argc, char** argv) {
-    if (argc < 9) return puts("net PICKED europe.map europe.vec MOTORWAYS.txt OUT.net THREADS TOWNS.tsv BRIDGES.tsv"), 2;
+    if (argc < 10) return puts("net PICKED europe.map europe.vec MOTORWAYS.txt OUT.net THREADS TOWNS.tsv BRIDGES.tsv DRAINED.bin"), 2;
     const std::string dir = argv[1];
     threads = std::max(1, atoi(argv[6]));
     if (const size_t k = std::string(argv[5]).rfind('/'); k != std::string::npos) scratch = std::string(argv[5]).substr(0, k);
@@ -1579,7 +1644,7 @@ int main(int argc, char** argv) {
     edges = {}, joins = {}, roundabout = {};
     const std::string net = argv[5];
     railMend(net.substr(0, net.rfind('/') + 1) + "rail-gaps.lin");
-    rivers();
+    rivers(argv[9]);
     edges = {}, ways = {}, refs = {}, pos = {};
     for (auto* v : {&adj, &first, &nodeOf}) *v = {};
     vert = {};

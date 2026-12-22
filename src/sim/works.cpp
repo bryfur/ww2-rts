@@ -204,7 +204,7 @@ void Battle::found(int i) {
         Bunker b;
         const float a = float(k) * 2.399963f, r = c.posts > 1 ? 130 * std::sqrt((float(k) + 0.5f) / float(c.posts)) : 0;
         b.x = c.x / 10 + int32_t(r * std::cos(a)), b.y = c.y / 10 + int32_t(r * std::sin(a));
-        b.id = 1ull << 63 | uint64_t(c.id & 0xffffff) << 32 | uint64_t(uint32_t(tick) & 0xffffff) << 8 | uint64_t(k);        // no place of a map has this
+        b.id = 0x7full << 56 | uint64_t(c.id & 0xfffff) << 32 | uint64_t(uint32_t(tick) & 0xffffff) << 8 | uint64_t(k);        // byHand()
         b.stands = b.built = c.works, b.wire = c.wire, b.mines = c.mines, b.side = c.side, b.holder = i;
         all.push_back(b);
     }
@@ -215,6 +215,8 @@ void Battle::garrison(bool now) {
     if (without & Works) return;
     const bool hand = std::any_of(companies.begin(), companies.end(), [](const Company& c) { return c.works && !c.gone(); });
     if (bunkers.empty() && !hand) return;
+    auto enter = [&](Company& c, const Bunker& b) { c.wire = std::max(c.wire, b.wire), c.mines = std::max(c.mines, b.mines), c.dug = std::max<int16_t>(c.dug, 900); };
+    if (now) for (const Bunker& b : bunkers) if (b.holder >= 0 && !companies[size_t(b.holder)].works) enter(companies[size_t(b.holder)], b), house(b.holder);        // put into them with their place
     std::vector<int> has(companies.size(), 0);
     for (const Bunker& b : bunkers) if (b.holder >= 0) ++has[size_t(b.holder)];
     if (hand) for (size_t i = 0; i < companies.size(); ++i) if (const Company& c = companies[i]; c.works && c.posts > 0 && !has[i] && !c.gone()) found(int(i)), has[i] = c.posts;
@@ -268,7 +270,7 @@ void Battle::garrison(bool now) {
             events.push_back({tick, c.name + " takes a work of the enemy", c.battalion, w.company, int(c.side), b.x, b.y});
         }
         b.holder = w.company, ++n;
-        c.wire = std::max(c.wire, b.wire), c.mines = std::max(c.mines, b.mines), c.dug = std::max<int16_t>(c.dug, 900);
+        enter(c, b);
         if (std::find(in.begin(), in.end(), w.company) == in.end()) in.push_back(w.company);
     }
     for (const int i : in) house(i);

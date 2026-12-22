@@ -18,7 +18,7 @@
 
 namespace map { class World; }
 
-namespace sim { struct Torn; struct Bridge; }
+namespace sim { struct Torn; struct Bridge; struct Bunker; }
 namespace campaign {
 
 // ---- The ground: squares of 8 km ------------------------------------------------------------------------------
@@ -476,6 +476,19 @@ public:
     std::vector<Charge> charges;
     void lend(std::vector<sim::Bridge>& to, const std::vector<uint8_t>& camp) const;         // what is known of the bridges on a battle's ground; camp: battlefield::camps()
     void giveBack(const std::vector<sim::Bridge>& from, double x, double y, uint8_t first, uint8_t second, bool over);         // hourly, and at its end; whose bridges its two sides blow
+    // Works that are not as they were built, by id: src/campaign/works.cpp.
+    struct Worn {
+        enum State : uint8_t { Used, Broken, Blown, kStates };
+        uint64_t id = 0;                                        // sim::placeId() of where it was built
+        int32_t x = 0, y = 0;                                   // map metres
+        int32_t since = -1;                                     // minutes of the calendar
+        int16_t stands = 0, wire = 0, mines = 0;                // as sim::Bunker has them
+        uint8_t state = Used;
+        bool gone() const { return state != Used; }
+    };
+    std::vector<Worn> worn;
+    const Worn* wornAt(uint64_t id) const;                      // null: it is as it was
+    void wear(const std::vector<sim::Bunker>& from, double x, double y);        // a battle's, when it is over; its ground's south-west corner in map metres
     const std::vector<Shelled::Spot>* shelledAt(int cell) const;                // null: nothing fell there
     void shell(const std::vector<sim::Torn>& from, double x, double y);         // a battle's, its ground's south-west corner in map metres
     int32_t hour = 0;                                           // on the one calendar, src/calendar.hpp: since midnight, 1 January 1936

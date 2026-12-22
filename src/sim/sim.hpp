@@ -386,6 +386,7 @@ struct Bunker {
     bool gone() const { return state >= Broken; }
 };
 uint64_t placeId(double x, double y);                           // of a place on the map, metres
+inline bool byHand(uint64_t id) { return id >> 56 == 0x7f; }     // made for one battle, by shelter(): no place of the map lies so far east
 struct Blown { uint64_t id; int when; };                        // for drawing: which, and in which second
 
 // Shelled ground, by cells of 64 m from the ground's corner; only those that were hit. It is remembered for whoever draws the

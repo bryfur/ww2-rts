@@ -37,7 +37,7 @@ struct Works { struct At { double x, y, faceX, faceY; int stands = 0; Built when
     int cell = -1; std::vector<At> line, great; };
 struct Layout { std::map<std::string, Works> works;
     std::map<uint8_t, std::shared_ptr<std::vector<Works::At>>> concrete;        // [nation]: every single work of its lines, for whoever holds the front there
-    struct Ring { double x, y, reach; int stands, posts; Built when = {}; };      // works round a place: old forts whose casemates still stand something, or a few new ones; posts: for a company
+    struct Ring { double x, y, reach; int stands, posts; Built when = {}; std::vector<Works::At> all; };      // works round a place: old forts whose casemates still stand something, or a few new ones; posts: for a company; all: each of them
     std::map<uint8_t, std::shared_ptr<std::vector<Ring>>> rings;                 // [nation]
     std::map<std::string, std::vector<Quarter>> quarters;       // [division], for every one there is at the start, and for those whose barracks stand empty; for all: quartersOf()
     std::map<std::pair<int, int>, int> yards;                   // [town, to three kilometres]: how many barracks those have there
@@ -87,6 +87,9 @@ Field raise(map::World& world, deploy::Chart& chart, const Layout& layout, campa
 Tie joinMokra(campaign::Campaign& c, const sim::Battle& b, const scenario::Scene& scene);
 // The ground of a scene, for a battle loaded from a file. False if the name says nothing to this program.
 bool ground(map::World& world, const std::string& scene, sim::Battle& b, scenario::Scene& at, int day, deploy::Chart* chart = nullptr);       // chart: quicker, and the same
+// The works on a piece of ground, map metres, as the war has left them: for a battle there. By whoever holds the land.
+std::vector<sim::Bunker> works(const Layout& l, const campaign::Campaign& c, double x, double y, double wide, double high);
+sim::Bunker bunker(const Works::At& a, const campaign::Campaign& c, double x, double y, sim::Side side);      // one of them, on ground that begins at (x, y)
 // At any time, also in the middle. The divisions' men behind the line are counted in.
 campaign::Outcome settle(const campaign::Campaign& c, const Tie& t, const sim::Battle& b);
 

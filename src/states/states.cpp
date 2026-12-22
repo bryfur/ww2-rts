@@ -149,7 +149,8 @@ Sum States::sum(int p, int q, const Crisis& c, int deed, const uint8_t* stands, 
     if (by < 0 || by == p) return s;
     s.will = will_[p] - (p == k.target ? 0 : (me.will - me.abroad) * 10), s.stake = stake(p, q), s.alarm = alarm_[p][by], s.deed = kDeed[deed];
     // Its word. Who is asked himself stands on what others have promised him: half of it, and no more than an alliance.
-    if (p == k.target) { for (int a : me.leans) s.word += promised(a, p, by) * 5; s.word = std::min(s.word, 200); }
+    // Friends who are losing a war themselves, or have lost it, help nobody; who is busy with another war helps half.
+    if (p == k.target) { for (int a : me.leans) if (const Side& f = last_.side[a]; !f.beaten && !(f.foes && (f.lost >= 333 || !f.capital))) s.word += promised(a, p, by) * (f.foes & ~bit(by) ? 3 : 5); s.word = std::min(s.word, 200); }
     else if (k.target >= 0) s.word = promised(p, k.target, by) * 10;
     else s.word = k.word[p] * 10;                               // nobody lives there: what it has signed
     for (auto& w : data->promises) if (w.size < 0 && w.by == p && w.to == by && (w.needs < 0 || holds(data->conditions[size_t(w.needs)], last_))) s.word += w.size * 10;        // it has bound itself to keep out of what he does
@@ -431,14 +432,14 @@ void States::go(int q) {
             if (!chosen(q, Choice::Back, nerve(q, false) >= kFight)) { callOff(); return; }
             c.warned = 2, c.deed = uint8_t(std::min(3, c.deed + 1)), c.due = today + 6, look();          // he ignores the day
         }
-        for (int p = 0; p < n; ++p) if (p != by && c.stand[p] == Fights && !(last_.side[p].foes & bit(by))) c.fought = 1, war(p, by, q, name(p) + " declares war on " + the(by) + because(p, q));
+        for (int p = 0; p < n; ++p) if (p != by && p != player && c.stand[p] == Fights && !(last_.side[p].foes & bit(by))) c.fought = 1, war(p, by, q, name(p) + " declares war on " + the(by) + because(p, q));
         if (c.fought) { c.stage = Fighting, c.moved = today; return; }
         if (today >= c.due) taken(q), home();
         return;
     case Fighting: {
         look();
         const int gone = today - c.moved;
-        if (gone >= 2) for (int p = 0; p < n; ++p) if (p != by && p != t && c.stand[p] == Fights && !(last_.side[p].foes & bit(by))) war(p, by, q, name(p) + " declares war on " + the(by) + because(p, q));
+        if (gone >= 2) for (int p = 0; p < n; ++p) if (p != by && p != t && p != player && c.stand[p] == Fights && !(last_.side[p].foes & bit(by))) war(p, by, q, name(p) + " declares war on " + the(by) + because(p, q));
         if (gone == 10) for (int p = 0; p < n; ++p) if (p != by && vouched(p, q, by) && !(last_.side[p].foes & bit(by))) backed_[p] = today;
         if ((t >= 0 && last_.side[t].beaten) || (last_.held >> q & 1)) taken(q);
         else if ((t >= 0 && !(last_.side[by].foes & bit(t)) && gone > 2)) event("fought:" + k.id, by), c.stage = Dropped, c.moved = today, c.from = today + 365;       // peace without it

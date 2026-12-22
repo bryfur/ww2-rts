@@ -94,6 +94,23 @@ vec3 tilled(Field field, ivec2 w, vec2 f, float foot, int style, float n3, float
     return srgb(col);
 }
 
+// White horses: on the crests, which lie across the wind and run before it; none below 4 m/s, a hundredth of the sea at 10, more in a gale.
+float whitecaps(float foot) {
+    float U = length(frame.wind);
+    if (U < 4.0) return 0.0;
+    vec2 e = frame.wind / U, p = frame.eye + vPos.xy;
+    float L = 5.0 + 1.3 * U;                                        // from crest to crest, metres
+    vec2 q = vec2(dot(p, e) - frame.time * 0.55 * sqrt(L), dot(p, vec2(-e.y, e.x)));      // along the wind and across it
+    #define SEA(x, y, o) textureLod(sampler2D(noises, REPEAT), q / (256.0 * vec2(x, y)) + o, log2(max(foot * 3.0 / min(x, y), 1.0))).r
+    float h = SEA(L * 0.5, L * 1.7, vec2(0.0)) * 0.6 + SEA(L * 0.23, L * 0.9, vec2(0.37, 0.61)) * 0.4;
+    float gusts = SEA(150.0, 90.0, vec2(0.13, 0.29));
+    float least = mix(0.90, 0.66, smoothstep(4.0, 17.0, U)) - 0.10 * (gusts - 0.5);
+    float white = smoothstep(least, least + 0.07, h);
+    // Close up a crest breaks into lace, with a tail of thinner foam behind it.
+    float lace = SEA(0.7, 1.1, vec2(0.71, 0.17)) * 0.6 + SEA(0.28, 0.4, vec2(0.43, 0.83)) * 0.4;
+    white *= mix(smoothstep(0.38, 0.62, lace + 0.22 * white), 0.75, smoothstep(0.35, 1.2, foot));
+    return white * 0.75;
+}
 vec4 edges(uint layer, vec2 p, float size) {                        // metres to the edge of border, river, rail, road; below 0 inside
     return (texture(sampler2DArray(lines, SMOOTH), vec3((p * 256.0 + 1.0) / 258.0, layer)) * 12.0 - 4.0) * size / 256.0;
 }
@@ -266,9 +283,7 @@ void main() {
             float k = 1.0 - foot / 6.0;
             wn = normalize(vec3((e * (sea ? 0.14 : 0.06) + big * (sea ? 0.16 : 0.03)) * k, 1.0));
             if (sea) {
-                // White horses: small, in patches where the wind is fresher.
-                foam = smoothstep(0.69, 0.87, noise(w + drift, f + fract(vec2(s, s * 0.6)), 4, 24u, foot) * 0.55 + noise(w - drift, f, 11, 25u, foot) * 0.45)
-                     * smoothstep(0.30, 0.95, noise(w + drift, f, 170, 26u, foot)) * 0.42 * k;
+                foam = whitecaps(foot) * k;
                 foam = max(foam, (1.0 - smoothstep(0.75, 0.98, a.x)) * smoothstep(0.35, 0.6, n3 * 0.5 + 0.5 * fract(s * 0.12 + n1)) * 0.8 * k);         // surf
             }
         }

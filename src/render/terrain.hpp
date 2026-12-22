@@ -28,6 +28,7 @@ struct FrameData {                      // matches `frame` in shaders/common.gls
     float eye[2], drift[2];
     float season;                       // the month and how far it has gone: 8.5 is the middle of August
     float mist, mistZ, mistDeep;
+    float wind[2], pad2[2];
 };
 
 class Terrain {

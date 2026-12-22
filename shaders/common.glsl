@@ -18,6 +18,7 @@ layout(set = 0, binding = 0, std140) uniform Frame {        // matches FrameData
     vec2 eye, drift;                            // where the camera is, metres, going round every 65,536; how far the clouds have gone
     float season;                               // the month and how far it has gone: 8.5 is the middle of August
     float mist, mistZ, mistDeep;                // how much of it one looks through from straight above; height of its floor from the camera; metres in which it thins to a third
+    vec2 wind;                                  // metres a second, towards the east and north
 } frame;
 // To be joined with a texture where it is read: texture(sampler2D(atlas, SMOOTH), uv).
 layout(set = 0, binding = 1) uniform sampler NEAREST;

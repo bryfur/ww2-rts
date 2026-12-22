@@ -1,0 +1,122 @@
+id	name	nation	kind	men	horses	vehicles	motorcycles	equipment	native_name	source	confidence
+# The parts of a division that do not fight as companies: staffs, signals, supply, medical services, workshops. kind: staff signals supply medical maintenance engineers other.
+# Most men, horses and vehicles are ours: chosen so that the whole division comes to its published strength. equipment: ids of equipment.tsv.
+ger_div_staff	Division staff, map section and motorcycle messengers	Germany	staff	163	20	24	26	k98k:110 smg34:2	Divisionsstab, Kartenstelle, Kradmeldezug	niehorster_org; ours (men)	medium
+ger_div_staff_m	Division staff, motorised	Germany	staff	165	0	34	40	k98k:111 smg34:2	Divisionsstab (mot.)	niehorster_org; ours (men)	medium
+ger_rgt_staff	Regimental staff with signal and mounted platoons	Germany	staff	135	95	5	4	k98k:110 mg34:3	Stab eines Infanterieregiments, Nachrichtenzug, Reiterzug	niehorster_org (KStN 101, 221, 181)	high
+ger_rgt_staff_m	Regimental staff with signal platoon, motorised	Germany	staff	120	0	25	20	k98k:95 mg34:3	Stab eines Schützenregiments, Nachrichtenzug	niehorster_org; ours (men)	medium
+ger_mc_platoon	Motorcycle platoon	Germany	staff	45	0	1	18	k98k:36 mg34:3	Kradzug	niehorster_org; ours (men)	medium
+ger_bn_staff	Infantry battalion staff	Germany	staff	77	28	3	5	k98k:61	Stab eines Infanteriebataillons	niehorster_org (KStN 111)	high
+ger_bn_staff_m	Motorised battalion staff	Germany	staff	72	0	18	12	k98k:55 mg34:3	Stab eines Schützenbataillons (mot.)	niehorster_org; ours (men)	medium
+ger_mc_staff	Motorcycle battalion staff	Germany	staff	60	0	12	20	k98k:45	Stab eines Kradschützenbataillons	niehorster_org; ours (men)	medium
+ger_inf_col	Light infantry column	Germany	supply	99	86	0	2	k98k:92	leichte Infanteriekolonne	niehorster_org (KStN 201)	high
+ger_inf_col_m	Light infantry column, motorised	Germany	supply	60	0	20	4	k98k:55	leichte Infanteriekolonne (mot.)	niehorster_org; ours (men)	medium
+ger_mtn_col	Mountain pack column	Germany	supply	220	190	0	2	k98k:190	leichte Gebirgsjägerkolonne	niehorster_org; ours (men)	medium
+ger_art_staff	Artillery regiment staff	Germany	staff	110	70	6	6	k98k:90	Stab eines Artillerieregiments	niehorster_org; ours (men)	medium
+ger_art_staff_m	Artillery regiment staff, motorised	Germany	staff	95	0	18	12	k98k:75	Stab eines Artillerieregiments (mot.), KStN 411	niehorster_org; ours (men)	medium
+ger_art_bn	Artillery battalion staff with signals and survey	Germany	staff	150	110	4	6	k98k:125	Stab einer Artillerieabteilung	niehorster_org; ours (men)	medium
+ger_art_bn_m	Artillery battalion staff, motorised	Germany	staff	130	0	28	16	k98k:105	Stab einer Artillerieabteilung (mot.)	niehorster_org; ours (men)	medium
+ger_obs	Artillery observation battalion	Germany	staff	410	0	95	30	k98k:340 mg34:6	Beobachtungsabteilung: Vermessungs-, Schall- und Lichtmessbatterie	niehorster_org; ours (men)	medium
+ger_at_staff	Anti-tank battalion staff	Germany	staff	55	0	12	12	k98k:35	Stab einer Panzerabwehrabteilung	niehorster_org; ours (men)	medium
+ger_rec_staff	Reconnaissance battalion staff	Germany	staff	70	30	10	12	k98k:55	Stab einer Aufklärungsabteilung	niehorster_org; ours (men)	medium
+ger_rec_staff_m	Reconnaissance battalion staff, motorised	Germany	staff	110	0	24	24	k98k:80 mg34:3 sdkfz221:4	Stab, Nachrichtenzug und Kolonne einer Aufklärungsabteilung (mot.)	niehorster_org; ours (men)	medium
+ger_rec_heavy	Heavy platoons: anti-tank guns, infantry guns, armoured cars	Germany	staff	105	30	14	12	k98k:75 mg34:2 pak36:3 leig18:2 sdkfz221:3	schwere Züge der Aufklärungsabteilung	niehorster_org; ours (men)	medium
+ger_eng_staff	Engineer battalion staff and light column	Germany	staff	107	30	16	12	k98k:80	Stab und leichte Pionierkolonne, KStN 703 und 741	niehorster_org (KStN)	high
+ger_bridge	Bridge column	Germany	engineers	102	0	35	7	k98k:90	Brückenkolonne B, KStN 733	niehorster_org (KStN)	high
+ger_sig	Signal battalion	Germany	signals	420	30	95	30	k98k:320	Nachrichtenabteilung: Fernsprech- und Funkkompanie, leichte Kolonne	niehorster_org; ours (men)	medium
+ger_sig_m	Signal battalion of a panzer division	Germany	signals	422	0	100	35	k98k:326 mg34:15 pzbef:6	Panzer-Nachrichtenabteilung	niehorster_org; ours (men)	medium
+ger_sig_co	Signal company	Germany	signals	180	0	40	10	k98k:150	Nachrichtenkompanie	niehorster_org; ours (men)	medium
+ger_repl	Field replacement battalion staff	Germany	staff	60	20	1	1	k98k:50	Stab eines Feldersatzbataillons	niehorster_org; ours (men)	medium
+ger_sup_h	Horse-drawn supply columns, supply and workshop companies	Germany	supply	1010	560	150	45	k98k:900	Divisions-Nachschubtruppen: Fahrkolonnen, Kraftwagenkolonnen, Nachschubkompanie, Werkstatt	niehorster_org; ours (men)	medium
+ger_sup_m	Motorised supply columns, supply and workshop companies	Germany	supply	930	0	330	70	k98k:830	Divisions-Nachschubtruppen (mot.)	niehorster_org; ours (men)	medium
+ger_sup_s	Supply columns of a guard division	Germany	supply	420	320	30	10	k98k:380	Divisions-Nachschubtruppen, schwach	niehorster_org; ours (men)	medium
+ger_sup_mtn	Mountain supply columns and porter battalion	Germany	supply	2100	900	190	45	k98k:1900	Gebirgs-Nachschubtruppen, Trägerbataillon	niehorster_org; ours (men)	medium
+ger_adm	Bakery, butchery, field post and military police	Germany	other	300	40	45	30	k98k:230	Bäckerei- und Schlächtereikompanie, Feldpostamt, Feldgendarmerie	niehorster_org; ours (men)	medium
+ger_med	Two medical companies, field hospital, ambulance platoons	Germany	medical	560	170	75	25	k98k:120	Sanitätskompanien, Feldlazarett, Krankenkraftwagenzüge	niehorster_org; ours (men)	medium
+ger_med_m	Two motorised medical companies and ambulance platoons	Germany	medical	400	0	115	30	k98k:90	Sanitätskompanien (mot.), Krankenkraftwagenzüge	niehorster_org; ours (men)	medium
+ger_med_s	Medical company and ambulance platoon	Germany	medical	220	60	20	8	k98k:50	Sanitätskompanie	niehorster_org; ours (men)	medium
+ger_vet	Veterinary company	Germany	medical	235	170	3	3	k98k:190	Veterinärkompanie	niehorster_org; ours (men)	medium
+ger_pz_bde	Panzer brigade staff	Germany	staff	60	0	14	12	k98k:30 pzbef:2 pz3:1	Stab einer Panzerbrigade	niehorster_org; ours (men)	medium
+ger_pz_rgt	Panzer regiment staff, signal, light and motorcycle platoons	Germany	staff	105	0	20	18	k98k:50 pz2:5 pzbef:3	Stab eines Panzerregiments	niehorster_org; ours (men)	medium
+ger_pz_bn	Panzer battalion staff, column and reserve section	Germany	staff	140	0	45	14	k98k:70 pz2:5 pzbef:2	Stab einer Panzerabteilung, Kolonne, Staffel	niehorster_org; ours (men)	medium
+ger_pz_wks	Panzer workshop company	Germany	maintenance	190	0	55	12	k98k:150	Panzer-Werkstattkompanie	niehorster_org; ours (men)	medium
+ger_pz_wks_s	Panzer workshop platoon	Germany	maintenance	55	0	18	4	k98k:45	Panzer-Werkstattzug	niehorster_org; ours (men)	medium
+ger_rifle_bde	Rifle brigade staff	Germany	staff	40	0	10	12	k98k:28	Stab einer Schützenbrigade	niehorster_org; ours (men)	medium
+pol_div_staff	Division staff and staff company	Poland	staff	250	90	8	8	wz98a:200	Dowództwo dywizji	niehorster_org; ours (men)	medium
+pol_bn	Infantry battalion staff	Poland	staff	95	40	0	0	wz98a:70	Dowództwo batalionu	niehorster_org; ours (men)	medium
+pol_rgt	Regimental staff, signal company, pioneers, gas platoon and train	Poland	staff	310	170	0	2	wz98a:260 wz28:3	Dowództwo pułku, kompania łączności, pluton pionierów, tabory	niehorster_org; ours (men)	medium
+pol_ab	Artillery battalion staff	Poland	staff	130	120	0	2	wz98a:110	Dowództwo dywizjonu	niehorster_org; ours (men)	medium
+pol_ar	Artillery regiment staff	Poland	staff	90	70	0	2	wz98a:75	Dowództwo pułku artylerii	niehorster_org; ours (men)	medium
+pol_eng	Engineer battalion staff and bridge train	Poland	engineers	140	110	0	1	wz98a:120	Dowództwo batalionu saperów, kolumna pontonowa	niehorster_org; ours (men)	medium
+pol_sig	Signal company	Poland	signals	230	80	8	8	wz98a:200	Kompania telefoniczna	niehorster_org; ours (men)	medium
+pol_sup	Supply columns	Poland	supply	1150	1150	40	4	wz98a:900	Kolumny taborowe	niehorster_org; ours (men)	medium
+pol_sup_s	Supply columns of a brigade	Poland	supply	350	420	6	2	wz98a:280	Tabory	niehorster_org; ours (men)	medium
+pol_med	Medical company and field hospitals	Poland	medical	300	120	6	0		Kompania sanitarna, szpital polowy	niehorster_org; ours (men)	medium
+pol_med_s	Medical detachment	Poland	medical	70	40	2	0		Kolumna sanitarna	niehorster_org; ours (men)	medium
+pol_oth	Police, post, court and workshops	Poland	other	130	40	4	4	wz98a:100	Żandarmeria, poczta, sąd, warsztaty	niehorster_org; ours (men)	medium
+pol_cav_staff	Cavalry brigade staff and staff squadron	Poland	staff	120	110	6	8	wz98a:95	Dowództwo brygady kawalerii	niehorster_org; ours (men)	medium
+pol_cav_rgt	Cavalry regiment staff, bicycle and signal platoons, train	Poland	staff	150	130	2	2	wz98a:125	Dowództwo pułku, pluton kolarzy, pluton łączności	niehorster_org; ours (men)	medium
+pol_arm	Armoured battalion staff and train	Poland	staff	100	0	20	12	wz98a:80	Dowództwo dywizjonu pancernego	niehorster_org; ours (men)	medium
+pol_cav_sig	Signal squadron	Poland	signals	130	120	4	4	wz98a:110	Szwadron łączności	niehorster_org; ours (men)	medium
+pol_mot_staff	Motorised brigade staff, traffic company	Poland	staff	260	0	40	45	wz98a:200	Dowództwo brygady, kompania regulacji ruchu	niehorster_org; ours (men)	medium
+pol_mot_rgt	Motorised regiment staff and train	Poland	staff	175	0	35	15	wz98a:150	Dowództwo pułku	niehorster_org; ours (men)	medium
+pol_mot_bn	Motorised battalion staff	Poland	staff	60	0	12	8	wz98a:45	Dowództwo dywizjonu	niehorster_org; ours (men)	medium
+pol_mot_sup	Supply columns and workshops, motorised	Poland	supply	380	0	120	15	wz98a:300	Kolumny samochodowe	niehorster_org; ours (men)	medium
+pol_mot_sig	Signal company, motorised	Poland	signals	87	0	16	10	wz98a:70	Kompania łączności	niehorster_org	high
+sov_div	Division staff and headquarters company	Soviet Union	staff	200	20	20	10	m9130:160	Управление дивизии	ours	low
+sov_rgt	Regiment staff, signal, scout, engineer and supply companies	Soviet Union	staff	360	150	6	4	m9130:300 dp27:6	Штаб полка, рота связи, разведка, сапёрная, транспортная роты	ours	low
+sov_bn	Rifle battalion staff, 45 mm and supply platoons	Soviet Union	staff	95	30	0	0	m9130:80 53k:2	Штаб батальона, взвод 45-мм пушек, хозяйственный взвод	ours	low
+sov_ab	Artillery battalion staff	Soviet Union	staff	90	50	6	2	m9130:75	Штаб дивизиона	ours	low
+sov_ar	Artillery regiment staff and columns	Soviet Union	staff	180	90	20	4	m9130:150	Штаб артиллерийского полка, парк	ours	low
+sov_sbn	Special battalion staff and train	Soviet Union	staff	70	15	10	3	m9130:60	Штаб батальона	ours	low
+sov_sig	Signal battalion	Soviet Union	signals	280	40	30	6	m9130:240	Батальон связи	ours	low
+sov_sup	Motor transport battalion and artillery park	Soviet Union	supply	300	20	140	5	m9130:320	Автотранспортный батальон, парк	ours	low
+sov_med	Medical battalion and field hospitals	Soviet Union	medical	330	30	35	0		Медико-санитарный батальон	ours	low
+sov_oth	Bakery, veterinary hospital, post and workshops	Soviet Union	other	170	40	25	0	m9130:120	Хлебозавод, ветлазарет, почта	ours	low
+sov_tbde	Tank brigade staff, signals and scouts	Soviet Union	staff	250	0	50	30	m9130:270	Управление бригады, рота связи	ours	low
+sov_tbn	Tank battalion staff and train	Soviet Union	staff	130	0	25	6	m9130:100	Штаб танкового батальона	ours	low
+sov_tsup	Transport, repair and medical companies of a tank brigade	Soviet Union	supply	440	0	170	10	m9130:340	Автотранспортная, ремонтная и медицинская части	ours	low
+sov_cav	Cavalry regiment staff and train	Soviet Union	staff	230	240	2	2	m9130:200	Штаб кавалерийского полка	ours	low
+sov_csup	Cavalry supply and medical units	Soviet Union	supply	350	260	60	2	m9130:250	Тыловые части	ours	low
+sov_msup	Transport, repair and medical battalions of a tank division	Soviet Union	supply	1000	0	420	40	m9130:800	Автотранспортный, ремонтно-восстановительный, медсанбат	ours	low
+sov_mrgt	Motor rifle regiment staff and companies	Soviet Union	staff	350	0	80	30	m9130:280	Штаб мотострелкового полка	ours	low
+sov_trgt	Tank regiment staff, transport and repair companies	Soviet Union	staff	330	0	70	30	m9130:250 ba10:6	Штаб танкового полка	ours	low
+sov_pont	Pontoon and bridge battalion columns	Soviet Union	engineers	300	0	80	4	m9130:260	Понтонно-мостовой батальон	ours	low
+fra_div	Division staff and headquarters	France	staff	280	60	30	25	mas36:200	Quartier général	niehorster_org; ours (men)	medium
+fra_rgt	Regimental staff, command and supply companies	France	staff	335	130	8	10	mas36:270 fm2429:3	Compagnie de commandement, compagnie hors rang	niehorster_org; ours (horses, vehicles)	medium
+fra_bn	Battalion staff and section	France	staff	80	20	0	0	mas36:65	État-major et section de commandement	niehorster_org; ours (horses, vehicles)	medium
+fra_id	Divisional infantry staff	France	staff	40	10	4	4	mas36:25	État-major de l'infanterie divisionnaire	niehorster_org; ours (men)	medium
+fra_ab	Artillery battalion staff and supply column	France	staff	190	140	6	4	mas36:160	État-major de groupe, colonne de ravitaillement	niehorster_org; ours (men)	medium
+fra_ar	Artillery regiment staff	France	staff	110	60	8	6	mas36:85	État-major de régiment d'artillerie	niehorster_org; ours (men)	medium
+fra_park	Divisional artillery park	France	supply	560	120	110	8	mas36:450	Parc d'artillerie divisionnaire	niehorster_org; ours (men)	medium
+fra_eng	Engineer staff and park	France	engineers	110	50	6	3	mas36:90	État-major du génie, parc	niehorster_org; ours (men)	medium
+fra_sig	Telephone and radio companies	France	signals	430	110	45	20	mas36:340	Compagnies télégraphique et radio	niehorster_org; ours (men)	medium
+fra_train	Horsed and motor transport companies	France	supply	620	320	130	10	mas36:500	Compagnies hippomobile et automobile du train	niehorster_org; ours (men)	medium
+fra_adm	Quartermaster group	France	supply	220	40	30	2	mas36:160	Groupe d'exploitation divisionnaire	niehorster_org; ours (men)	medium
+fra_med	Divisional medical group	France	medical	420	90	55	4		Groupe sanitaire divisionnaire	niehorster_org; ours (men)	medium
+fra_rec	Reconnaissance group staff squadron	France	staff	120	40	14	14	mas36:90	Escadron hors rang	niehorster_org; ours (men)	medium
+fra_mdiv	Division staff, motorised	France	staff	280	0	50	40	mas36:200	Quartier général	niehorster_org; ours (men)	medium
+fra_mrgt	Regimental staff, motorised or mechanised	France	staff	260	0	60	30	mas36:200	État-major et escadron hors rang	niehorster_org; ours (men)	medium
+fra_mbn	Battalion or squadron group staff, motorised	France	staff	60	0	12	10	mas36:45	État-major de groupe	niehorster_org; ours (men)	medium
+fra_msig	Signal companies, motorised	France	signals	330	0	75	25	mas36:260	Compagnie mixte de transmissions	niehorster_org; ours (men)	medium
+fra_msup	Transport, park and workshops	France	supply	820	0	330	25	mas36:620	Compagnies du train, parc, atelier	niehorster_org; ours (men)	medium
+fra_mmed	Medical group, motorised	France	medical	230	0	55	5		Groupe sanitaire	niehorster_org; ours (men)	medium
+fra_tbn	Tank battalion staff and supply company	France	staff	170	0	50	20	mas36:120	Compagnie d'échelon et état-major	niehorster_org; ours (men)	medium
+fra_sup_s	Transport and quartermaster units, reduced	France	supply	420	180	60	5	mas36:330	Compagnie mixte du train	niehorster_org; ours (men)	medium
+uk_div	Division headquarters, defence and employment platoon	United Kingdom	staff	230	0	30	30	smle:170 bren:4	Divisional headquarters	niehorster_org; ours (men)	medium
+uk_bde	Brigade headquarters	United Kingdom	staff	64	0	12	12	smle:45	Brigade headquarters	niehorster_org; ours (vehicles)	medium
+uk_bn	Battalion headquarters	United Kingdom	staff	47	0	4	4	smle:35	Battalion headquarters	niehorster_org; ours (vehicles)	medium
+uk_ra	Artillery headquarters	United Kingdom	staff	32	0	6	4	smle:20	Headquarters, Royal Artillery	niehorster_org; ours (vehicles)	medium
+uk_rgt	Regimental headquarters, artillery	United Kingdom	staff	53	0	10	8	smle:35	Regimental headquarters	niehorster_org; ours (vehicles)	medium
+uk_cav	Regimental headquarters, tanks	United Kingdom	staff	140	0	26	14	smle:70 cruiser:4	Regimental headquarters	niehorster_org; ours (men)	medium
+uk_cavl	Regimental headquarters, light tanks	United Kingdom	staff	120	0	20	12	smle:60 mk6:5	Regimental headquarters	niehorster_org; ours (men)	medium
+uk_itb	Battalion headquarters, infantry tanks	United Kingdom	staff	190	0	40	16	smle:90 mat2:2 mk6:4	Battalion headquarters	niehorster_org; ours (men)	medium
+uk_abde	Armoured brigade headquarters	United Kingdom	staff	140	0	22	16	smle:70 cruiser:10	Armoured brigade headquarters	niehorster_org; ours (men)	medium
+uk_eng	Engineer headquarters and field park company	United Kingdom	engineers	195	0	45	10	smle:160	Field park company	niehorster_org; ours (men)	medium
+uk_sig	Divisional signals	United Kingdom	signals	490	0	85	120	smle:400	Divisional signals	niehorster_org; ours (men)	medium
+uk_sig_s	Brigade signals	United Kingdom	signals	110	0	20	20	smle:90	Brigade signals section	niehorster_org; ours (men)	medium
+uk_sup	Ammunition, petrol and supply companies	United Kingdom	supply	930	0	400	50	smle:800	Royal Army Service Corps	niehorster_org; ours (men)	medium
+uk_sup_s	Transport of a brigade	United Kingdom	supply	210	0	90	10	smle:180	Royal Army Service Corps	niehorster_org; ours (men)	medium
+uk_med	Three field ambulances and field hygiene section	United Kingdom	medical	720	0	110	20		Royal Army Medical Corps	niehorster_org; ours (men)	medium
+uk_med_s	Field ambulance	United Kingdom	medical	230	0	32	6		Field ambulance	niehorster_org; ours (men)	medium
+uk_ord	Workshops, provost, postal	United Kingdom	maintenance	330	0	60	40	smle:220	Ordnance workshops, provost, postal	niehorster_org; ours (men)	medium

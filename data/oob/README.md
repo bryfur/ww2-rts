@@ -30,7 +30,11 @@ ready on 1 September; outline: later).
 | `air_moves.tsv` | British squadrons that went to France in September 1939 |
 | `division_types.tsv` | Establishments. Columns in `docs/areas.md` |
 | `company_layout.tsv` | Which companies a division type has: `type company_type count role source` |
-| `company_types.tsv` | Those companies: `in game` (in `src/sim/data.cpp`) or `proposed`, with men, weapons and vehicles |
+| `company_types.tsv` | Those companies: `in game` (in `src/sim/data.cpp`) or `proposed`, with men, weapons and vehicles for the battle; then what they had on paper: `establishment`, `horses`, `vehicles_all`, `motorcycles`, `equipment` by name, native name and source |
+| `structure.tsv` | What each division type consists of, as a tree: `owner part_kind part count role note source confidence` |
+| `formations.tsv` | The regiments and battalions in that tree, as patterns with English and native names |
+| `support_units.tsv` | Staffs, signals, supply columns, workshops, medical units: men, horses, vehicles, weapons |
+| `equipment.tsv` | Weapons, tanks and cars by name, with the kind and design the economy knows them by and the name the battle uses |
 | `timeline.tsv` | Decisions of the nations to July 1941, with condition and fallback. Columns in `docs/areas.md` |
 | `timeline_actions.tsv` | Their effects in fixed words, for the program: `date nation action target amount note` |
 | `sources.tsv` | What the source keys mean |
@@ -120,6 +124,24 @@ ready on 1 September; outline: later).
 - Soviet companies: numbers per company are ours, fitted to the known totals of a division.
 - Conditions and fallbacks of the timeline are design, not history.
 
+## Divisions as they are built
+
+`python3 tools/oob/structure.py "German panzer division, 1st"` prints a division down to its companies and adds it up. The same file has the functions a design
+screen needs: `leaves()` takes a division apart, `totals()` gives men, horses, vehicles and equipment.
+
+- A division is a list of parts with a count: formations (which have parts of their own), companies and support units. To change a division, change a row: add a
+  tank battalion, take a company from each battalion, put another gun into a company's `equipment`. A pattern in `formations.tsv` is shared, so a design screen
+  should copy a formation before it changes it.
+- The economy reads `equipment` through `equipment.tsv`: `kind` is the kind of `data/nation/types.tsv`, `design` the row of `data/nation/designs.tsv`. The battle
+  reads `company_layout.tsv` and the `weapons` and `vehicles` of `company_types.tsv`. check.py takes every division apart and fails if its companies are not
+  exactly those of `company_layout.tsv`, or if men, guns, anti-tank guns or tanks are far from `division_types.tsv` (men 13 %, or 26 % where that number is ours).
+- Sourced: which companies and battalions a division had (organisation charts), and the men and weapons of the companies marked KStN (the German tables of
+  organisation). Ours: the men, horses and vehicles of most staffs, columns and services, chosen so that the sum meets the published strength.
+- Soviet, and the lesser French, British and Polish types, are mostly memory and our own (`low`). The Soviet structures of 1941 are the paper ones; hardly any
+  tank division had its KV and T-34.
+- Two simplifications: in a motorised division a company's horses are left out and a vehicle counts for eight of them; pistols are not counted. An infantry gun
+  company is always shown with 6 light and 2 heavy guns, though the 2nd to 4th waves had 8 light ones.
+
 ## Where the sources disagree
 
 - **XI, XIV and XVI Corps**, 10th Army: Niehorster's chart has the 18th and 19th Infantry and 4th Panzer Divisions under XIV Corps, and
@@ -135,7 +157,7 @@ ready on 1 September; outline: later).
 - Torpedo boats, escorts, minesweepers and smaller craft of the navies; the boats of the Soviet Black Sea and Pacific Fleets by name; naval aviation of the Soviet Union, France and Britain; air forces of the neutrals and Italy; anti-aircraft regiments.
 - Corps troops of Britain and the neutrals, Soviet artillery outside the two fronts, French army artillery, and most of the French tank
   battalions: only those nine whose corps in September is known are listed.
-- Company layouts for France, Britain, Slovakia and the neutrals. Proposed company types still need adding to `src/sim/data.cpp`,
+- Company layouts and structures for Slovakia, Hungary, Romania, Italy and the neutrals. Proposed company types still need adding to `src/sim/data.cpp`,
   with some weapons it does not have (mortars of 50 mm, infantry guns, howitzers of 122 to 155 mm, anti-aircraft guns).
 - Later formations: Italy (only the Littorio Armoured Division), Yugoslavia, Bulgaria, Spain, Sweden and Switzerland; the German 10th wave, broken up while it
   was being formed; Soviet divisions raised or stationed east of the Urals; what became of the Soviet tank brigades whose successor no source names.

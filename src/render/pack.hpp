@@ -3,7 +3,9 @@
 // Layout: "WW2MODEL", version, number of sections, length of the file, 0; then for each section its kind, index, place, packed
 // and full length; then the sections, each packed by zstd with a checksum. All numbers little-endian.
 #pragma once
+#include "map/source.hpp"
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -62,14 +64,13 @@ struct Pack {
     bool read(Large l, uint32_t index, void* to) const;
 
     // How a thing stands that has no skeleton: what shaders/models.vert does, for one place on it.
-    struct Pose { float aim = 0, pitch = 0, recoil = 0, stow = 0; };    // aim: from straight ahead to the left, radians
+    struct Pose { float aim = 0, pitch = 0, recoil = 0, stow = 0, hatch = 0; };    // aim: from straight ahead to the left, radians
     bool place(int model, std::string_view name, const Pose& p, float at[3], float ahead[3]) const;
 
 private:
     const Section* section(uint32_t kind, uint32_t index) const;
     template <class T> bool table(uint32_t kind, std::vector<T>& out);
-    const uint8_t* data_ = nullptr;
-    uint64_t length_ = 0;
+    std::unique_ptr<map::Source> file_;
     std::vector<Section> sections_;
     std::unordered_map<std::string, int> byName_;
 };

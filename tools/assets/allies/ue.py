@@ -52,7 +52,7 @@ def make():
     wheels(M, lambda q: road_wheel(q, .10, .13, .018, dish=.012, hub=.4, hub_out=.015, n=9), [(i + 1, x, .14) for i, x in enumerate(W)], .735)
     wheels(M, lambda q: idler_or_sprocket(q, .235, .13, .04, .06, .03, 6, 16, tooth=16, tooth_out=.03, spoke=(.07, .05)), [(7, 1.10, .42)], .735)
     wheels(M, lambda q: idler_or_sprocket(q, .15, .13, .03, .05, .02, 5, 12, spoke=(.05, .04)), [(8, -1.16, .33)], .735)
-    M.place('exhaust', (-1.0, -.8, .8), turn=math.pi); M.place('hitch', (-1.42, 0, .52), turn=math.pi); M.place('smoke', (.3, 0, 1.1)); M.place('seat_driver', (0, .32, .70)); M.place('seat_2', (0, -.32, .70))
+    M.place('exhaust', (-1.0, -.8, .8), turn=math.pi); M.place('hitch', (-1.42, 0, .52), turn=math.pi); M.place('smoke', (.3, 0, 1.1)); 
     return M
 
 

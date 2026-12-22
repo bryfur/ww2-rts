@@ -11,7 +11,7 @@ turret 0.18 left of the middle: measured on the photograph from behind; hull wid
 Red stars: the tank at Saumur has one, repainted; photographs of 1939 rarely show any, so none here.
 """
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kit import *; from gear import *; from fit import mg; import mats, sheet
+from kit import *; from gear import *; from fit import mg, lid, opening; import mats, sheet
 
 GREEN = (.375, .405, .255)          # 4BO, a little lighter than fresh paint so that it stands out from the ground
 WHEELS = [1.47, 1.09, .67, .28, -.12, -.52, -.95, -1.33]
@@ -138,7 +138,7 @@ def deck(m):
             m.quad((x1 - .03, y0, z + .02), (x1 + .01, y0, z), (x1 + .01, y1, z), (x1 - .03, y1, z + .02))
         m.panel(1.16, 1.25, -.70, -.08, .01)
     with m.of('rust'):                                              # exhaust: silencer in a perforated jacket
-        with m.at((-2.03, 0, .97)): m.cyl(.075, -.34, .42, 9, 'y', .02)
+        with m.at((-2.03, 0, .97)): m.cyl(.075, -.34, .42, 8, 'y', .02)
         m.tube([(-1.88, .58, 1.02), (-1.97, .58, 1.03), (-2.03, .52, .98), (-2.03, .40, .97)], .035, 5)
         m.tube([(-2.03, -.33, .97), (-2.05, -.62, .95), (-2.12, -.68, .94)], .028, 5)
     for y in (-.25, .05, .34):
@@ -186,10 +186,10 @@ def turret(M):
                 with t.frame((-.45, .565 * s, .30), (1, 0, 0), (-.08, s, .29)): t.handle(0, 0, .16, .04)
         # roof: two hatches in front, ventilator behind, sight on the left, commander's periscope on the right
         with t.at((0, 0, .575)):
-            with t.at((-.02, .19, 0)): t.prism_flat(rounded([(-.24, -.165), (.22, -.165), (.22, .165), (-.24, .165)], [0, 0, .1, .16], 2), .016)
+            with t.at((-.02, .19, 0)): o = rounded([(-.24, -.165), (.22, -.165), (.22, .165), (-.24, .165)], [0, 0, .1, .16], 2); opening(t, [(x * .92, y * .92) for x, y in o]); lid(t, o, -.25, -100, .016, more=lambda h: h.handle(.08, 0, rz=90))
             with t.at((-.02, -.19, 0)): t.prism_flat(rounded([(-.24, -.165), (.22, -.165), (.22, .165), (-.24, .165)], [.16, .1, 0, 0], 2), .016)
             for y in (.10, .28, -.10, -.28): t.hinge(-.27, y, .08, .012, 90)
-            t.handle(.06, .19, rz=90); t.handle(.06, -.19, rz=90)
+            t.handle(.06, -.19, rz=90)
             with t.at((-.55, 0, 0)): t.disc(.10, .03, 10); t.dome(.075, .05, 10, 2, .03)
             for x, y in ((.30, .27), (.30, -.24)):
                 with t.at((x, y, 0)): t.cyl(.05, 0, .10, 8); t.cyl(.035, .10, .15, 6) 
@@ -237,7 +237,7 @@ def make(kind='T26'):
     h = hull(M, old); stowage(h); h.mark('stowage'); running_gear(M)
     if not old: turret(M)
     else:
-        t, gz = soviet.cyl_turret(M, .03, .18, 1.60, 2.20, .64, 1.02, .38, 1.66, open_='r' if kind == 'T26_1933' else None)
+        t, gz = soviet.cyl_turret(M, .03, .18, 1.60, 2.20, .64, 1.02, .38, 1.66, open_='r' if kind == 'T26_1933' else 'l')
         if kind == 'Ot130':
             flame(M, .03 + .45, .18, gz)
             with h.at((-1.05, .30, 1.13)): h.lathe([(.05, -.02), (.05, .05), (0, .05)], 8)      # filler of the fuel for the thrower

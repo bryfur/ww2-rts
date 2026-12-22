@@ -1,0 +1,31 @@
+# The war fought by companies, for ww2 --companies --play and tools/dev/drive SIZE tools/dev/companies-test.txt --companies. Every fight of the war is one, whether anybody looks or not.
+wait 2
+key Home
+wait 2
+# Mokra becomes one of them when the war is declared; others open and end by themselves.
+key 4
+key space
+until 5:10
+expect battle Mokra joined
+until 32:05
+key space
+expect battle .* over, quiet; .*company-hours
+clear
+# The next one: gone to from the list, led in person down to its companies and given back. It goes on without the player.
+click @fights
+wait 0.5
+click @battle:1
+wait 4
+shot war8
+click @takeover
+expect command taken: .*
+wait 4
+shot war9
+key 3
+key space
+wait 5
+key space
+click @handover
+expect command given back: .*
+wait 3
+shot war10

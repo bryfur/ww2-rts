@@ -34,15 +34,15 @@ def flat_bonnet(m, x0, x1, w0, w1, zb, z0, z1):
                 m.poly([(xa, ya, h), (xb, yb, h), (xb, yb, h + .022), (xa, ya, h + .022)], flip=s < 0)
 
 
-def oy(M):
+def oy(M, up=True):
     m = M.part('hull'); R = .47; XF, XR = 2.10, -1.89
     chassis(m, -2.95, 2.75, .74, [(XF, R), (XR, R)], 1.5)
     flat_bonnet(m, 2.72, 1.62, .66, .72, .80, 1.34, 1.46)
-    cab(m, 1.62, .62, .90, .80, 1.50, 2.12, lean=.14); bed(m, -3.10, .50, 1.09, 1.12, .55, 3, posts=4); tilt(m, -3.10, .50, 1.06, 1.67, 3.08, hoops=5, back=False)
+    cab(m, 1.62, .62, .90, .80, 1.50, 2.12, lean=.14); bed(m, -3.10, .50, 1.09, 1.12, .55, 3, posts=4); tilt(m, -3.10, .50, 1.06, 1.67, 3.08, hoops=5, back=False) if up else open_bed(m, -3.10, .50, 1.09, 1.12, .55)
     with m.both():
         arch(m, XF, R + .03, R + .12, .66, 1.08, 8, 150, 7, .06, [(XF - .78, .62)]); m.box(.60, XF - .84, .80, 1.05, .54, .58); m.box(XR - .66, XR - .63, .60, 1.06, .52, 1.0)
     m.box(2.92, 3.0, -.95, .95, .58, .72); m.box(2.70, 2.94, .36, .44, .60, .70); m.box(2.70, 2.94, -.44, -.36, .60, .70)
-    crates(m, -1.0, 0, 1.12, [(0, .3, .8, .6, .5, 0), (-1.2, -.2, .7, .6, .5, 4), (-1.6, .5, .6, .5, .4, 0)])
+    if up: crates(m, -1.0, 0, 1.12, [(0, .3, .8, .6, .5, 0), (-1.2, -.2, .7, .6, .5, 4), (-1.6, .5, .6, .5, .4, 0)])
     m.box(-.35, .45, .62, .98, .58, .92); m.box(-.35, .45, -.98, -.62, .58, .92)
     with m.at((-2.75, 0, .74)): hook(m, 1.2)
     with m.frame((3.003, .55, .65), (0, 1, 0), (1, 0, 0)), m.of('white'), m.drawn(): m.poly([(x, y, .004) for x, y in ((-.25, -.05), (.25, -.05), (.25, .05), (-.25, .05))])
@@ -51,7 +51,7 @@ def oy(M):
     M.place('hitch', (-2.85, 0, .74), turn=math.pi); M.place('seat_driver', (1.05, -.4, 1.15)); M.place('smoke', (2.1, 0, 1.5)); M.place('exhaust', (-2.5, -.38, .56), turn=math.pi)
 
 
-def mw(M):
+def mw(M, up=True):
     m = M.part('hull'); R = .445; XF, XR = 1.42, -1.09
     chassis(m, -1.95, 2.02, .72, [(XF, R), (XR, R)], 1.45)
     flat_bonnet(m, 2.02, 1.02, .66, .74, .78, 1.28, 1.36)
@@ -68,13 +68,13 @@ def mw(M):
         arch(m, XF, R + .03, R + .12, .64, .99, 6, 150, 7, .06, [(XF - .76, .62)]); m.box(XR - .64, XR - .61, .56, .97, .50, .88)
         m.box(-.42, .40, .74, .98, .56, .84)
     m.box(2.12, 2.19, -.90, .90, .56, .68); m.box(1.98, 2.14, .34, .42, .58, .66); m.box(1.98, 2.14, -.42, -.34, .58, .66)
-    tilt(m, -2.13, -.02, .94, 1.42, 2.27, hoops=3, back=False)
-    crates(m, -1.0, 0, .98, [(0, .3, .7, .5, .4, 0), (-.5, -.3, .6, .5, .3, 3)])
+    tilt(m, -2.13, -.02, .94, 1.42, 2.27, hoops=3, back=False) if up else open_bed(m, -2.13, -.02, .96, .98, .44)
+    if up: crates(m, -1.0, 0, .98, [(0, .3, .7, .5, .4, 0), (-.5, -.3, .6, .5, .3, 3)])
     with m.at((-1.98, 0, .72)): hook(m, 1.1)
     tarp(m, 1.52, .0, .9, .09, 'y', z=1.31)
     pipe(m, [(.6, -.40, .52), (-1.9, -.42, .54)], .03, 6)
     wheels(M, lambda q: tyre(q, R, .22, .54, 16, disc='dish', bolts=8), [(1, XF, R)], .80); wheels(M, lambda q: tyre(q, R, .22, .54, 16, disc='dish', bolts=8), [(2, XR, R)], .75)
-    M.place('hitch', (-2.08, 0, .72), turn=math.pi); M.place('seat_driver', (.46, -.38, 1.04)); M.place('seat_2', (.46, .38, 1.04)); M.place('smoke', (1.5, 0, 1.4)); M.place('exhaust', (-1.9, -.42, .54), turn=math.pi)
+    M.place('hitch', (-2.08, 0, .72), turn=math.pi); M.place('seat_driver', (.40, -.38, 1.04)); M.place('seat_2', (.40, .38, 1.04)); M.place('smoke', (1.5, 0, 1.4)); M.place('exhaust', (-1.9, -.42, .54), turn=math.pi)
 
 
 def quad(M):
@@ -122,13 +122,13 @@ def quad(M):
     pipe(m, [(.6, -.40, .56), (-1.9, -.46, .58)], .035, 6)
     m.mark('fittings')
     wheels(M, lambda q: tyre(q, R, .27, .50, 18, disc='deep'), [(1, XF, R), (2, XR, R)], .86)
-    M.place('hitch', (-2.2, 0, .76), turn=math.pi); M.place('seat_driver', (.35, -.4, 1.15)); M.place('smoke', (1.5, 0, 1.4)); M.place('exhaust', (-1.9, -.46, .58), turn=math.pi); M.place('hatch_commander', (.1, 0, 2.2))
+    M.place('hitch', (-2.2, 0, .76), turn=math.pi); M.place('seat_driver', (.35, -.4, 1.15)); M.place('smoke', (1.5, 0, 1.4)); M.place('exhaust', (-1.9, -.46, .58), turn=math.pi)
 
 
 def make(kind='BedfordOY'):
-    kind = {'MW': 'BedfordMW', 'Quad': 'MorrisC8'}.get(kind, 'BedfordOY')
-    M = Model(kind, mats.common({'paint': paint({'BedfordOY': 131.0, 'BedfordMW': 137.0, 'MorrisC8': 139.0}[kind], 1.5, mud_top=.85)}))
-    {'BedfordOY': oy, 'BedfordMW': mw, 'MorrisC8': quad}[kind](M)
+    name, _, opened = kind.partition('.'); kind = {'MW': 'BedfordMW', 'Quad': 'MorrisC8', 'BedfordMW': 'BedfordMW'}.get(name, 'BedfordOY')      # .1: the canvas down
+    M = Model(kind + ('.1' if opened else ''), mats.common({'paint': paint({'BedfordOY': 131.0, 'BedfordMW': 137.0, 'MorrisC8': 139.0}[kind], 1.5, mud_top=.85)}))
+    {'BedfordOY': oy, 'BedfordMW': mw, 'MorrisC8': quad}[kind](M, *([False] if opened else []))
     M.most = {('hull', 1): 1600, ('hull', 2): 440}
     return M
 

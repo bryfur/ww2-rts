@@ -287,13 +287,14 @@ def taczanka():
     h = g.part('hull'); R, TR = .54, .70
     def guard(x):                                               # a broad arch over the wheel with a side wall inside
         for s in (-1, 1):
-            for n, levels in ((7, (0, 1)), (4, (2,)), (3, (3,))):
+            for n, levels in ((7, (0, 1)), (4, (2,))):
                 r = R + .09
                 a = [(x + r * cos(radians(8 + 164 * k / n)), R + r * sin(radians(8 + 164 * k / n))) for k in range(n + 1)]
                 v = [(q[0], s * y, q[1]) for q in a for y in (TR - .10, TR + .13)]
                 with h.levels(*levels):
                     h.sheet(v, [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) if s < 0 else (2 * i + 1, 2 * i + 3, 2 * i + 2, 2 * i) for i in range(n)], .010, 'paint')
-                    if n > 3: h.prism(a, s * (TR - .11), s * (TR - .095), 'paint')
+                    h.prism(a, s * (TR - .11), s * (TR - .095), 'paint')
+    with h.levels(3): h.box(-1.70, 1.55, -.46, .46, R - .10, R + .02, 'paint'); h.box(.62, 1.10, -.50, .50, R + .02, 1.34, 'paint')
     # hind cart: a low frame of channel iron, footboards, the bench
     X = -.75
     h.tube((X, -TR + .08, R), (X, TR - .08, R), .035, 'steel', n=7)
@@ -345,4 +346,4 @@ def browning(e):
 ALL = dict(hf1=(hf1, lambda: hf1('Wagon.1', 'boxes'), lambda: hf1('Wagon.2', 'hay')), hf7=(hf7,), polish=(polish, lambda: polish('WagonPolish.1', 'boxes'), lambda: polish('WagonPolish.2', 'hay')),
            peasant=(peasant, lambda: peasant('PeasantCart.1', 'hay'), lambda: peasant('PeasantCart.2', 'goods')), biedka=(biedka,), taczanka=(taczanka,))
 if __name__ == '__main__':
-    for f in [a for a in sys.argv if a in ALL] or ALL: check.run(*ALL[f], size=2048 if len(ALL[f]) > 1 else 1024)       # three carts on one texture want a larger one
+    for f in [a for a in sys.argv if a in ALL] or ALL: check.run(*ALL[f], size=2048 if len(ALL[f]) > 1 else 1024, far=1024 if len(ALL[f]) > 1 else None)       # three carts on one texture want a larger one

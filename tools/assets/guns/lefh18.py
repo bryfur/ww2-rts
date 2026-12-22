@@ -12,7 +12,7 @@ LEG, SPLAY = 3.30, 27
 
 
 def make():
-    g = Model('Howitzer105', mats.coats(mats.GREY, mats.BROWN), crew=7)
+    g = Model('Howitzer105', mats.coats(mats.GREY, mats.BROWN, size=1.6, seed=2), crew=7)
     h = g.part('hull')
     # axle, lower carriage and the pivot under it
     h.tube((0, -.80, R), (0, .80, R), .055, 'steel', n=8)

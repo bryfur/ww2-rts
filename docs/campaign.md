@@ -15,13 +15,17 @@
 | `intel.cpp` | What each nation knows of the others |
 | `player.cpp` | What a player can ask and order |
 | `history.cpp` | The timeline, answers to an attack, the German-Soviet line |
-| `sector.cpp` | Divisions handed to a company battle and back |
+| `changes.cpp` | Formations that change, end and come on their dates |
+| `troops.cpp` | Troops of corps and armies, lent to divisions |
+| `sector.cpp` | Divisions handed to a company battle, booked and back |
 | `save.cpp` | The state to bytes and back |
 | `savefile.hpp` | One file for a whole game: header, parts, hashes |
 | `battlefield.hpp` | A sector as a company battle on the real ground, and its result carried back |
 | `deploy.hpp`, `deploy.cpp`, `chart.cpp` | Where every company of every division is at any minute |
 | `posts.cpp` | What each division did hour by hour, as far back as deploy needs it |
 | `layer/stage.cpp` | The divisions near the camera, company by company, for the units layer |
+| `fights.hpp` | The war fought by companies: all battles at once |
+| `deploy.hpp`, `posts.cpp` | Where the companies of a division are (area ground) |
 | `ground.cpp`, `load.cpp` | A start made from the map and the text files |
 | `layer/theatre.cpp` | The map layer of the game (built into `ww2`, not into the library) |
 
@@ -33,6 +37,9 @@
     out/campaign --map shots/m          # pictures of the front (PPM), on eight days
     out/campaign --save FILE, --load FILE
     out/campaign --sectors 4 --hours 12 # clashes as company battles, beside what the theatre makes of them
+    out/campaign --companies --log --days 8 --threads 4    # every fight as a battle: a line for each day and each battle
+    out/campaign --why 5                # what every staff weighed and every division does on that day at noon
+    out/test_fights                     # the books of the war by companies, on the real map; WW2_WEEK=1 looks at a whole week
     out/campaign --mokra                # Mokra as a sector of the war, and what follows from it
     out/test_campaign                   # the rules, on an invented land; no map needed
     out/ww2 --no-battle --advance 10515 --shot a.png:20.5:51.8:1000000       # 8 September at noon
@@ -42,7 +49,7 @@ Backspace gives it back to its staff. `WW2_OOB=DIR` reads other orders of battle
 
 ## For the interface
 
-Everything is a member of `Campaign`; `campaign.hpp` has the types. `player` is the player's country. **Asking changes nothing, and
+Everything about divisions is a member of `Campaign`; `campaign.hpp` has the types. `player` is the player's country. **Asking changes nothing, and
 an order starts nothing before it has arrived.** Texts: `words(Answer)`, `words(Reason)`, `words(Progress::Doing)`, `place(square)`.
 
 | To | Call |
@@ -52,6 +59,7 @@ an order starts nothing before it has arrived.** Texts: `words(Answer)`, `words(
 | Know how it gets on | `progress(unit)`: doing, target, hours left, the order still on its way and when it arrives, why it rests or is stuck |
 | Command a corps, army or army group | `Directive` {stance, objective, axis, line, left and right boundary}: `consider(hq, d)`, `direct(hq, d)`. `Attack` needs an objective or leaves it to the staff; `Hold`, `Delay` and `Withdraw` take a line of squares; `Halt` stops |
 | See the plans a staff weighs | `Hq::options`, best first, as of its last look; `weigh(hq)` for now. Each has a name, score, chance, days and one arrow for each corps |
+| Move corps troops | `lendTo(troop, unit)`, -1 back to the staff; `aid(unit)`: what they add there |
 | Decide | `approve(hq, option)`, as it is or with other squares in its arrows. `ask(hq, true)`: from then on the staff asks (`Event::Asks`) before it changes its plan |
 | Give a headquarters back | `releaseHq(hq)`: its staff returns to what it had in mind before |
 | Show foreign troops | `sightings(player)` and nothing else: place, hour, estimate of men, kind and name if known, from peace files or seen. True for everybody who is not a friend, in peace too. `Sighting::unit` is only a key for the counter |
@@ -93,10 +101,12 @@ fell, which weapons are gone and what the depots of each front lack, and gets ba
 - *Men* sent to a front fill its resting divisions, at most `replace` a day. *Tanks, guns and aircraft* go where they are missing.
   Squadrons without spirit stay on the ground; the shares of the sheet's page Air weigh their tasks.
 - *Divisions* the economy has formed take the names of `units_later.tsv` in turn, whatever date stands there, then new ones. One
-  broken up leaves the map. One destroyed is struck off, and its men are lost to the economy.
+  given up in history or on the sheet leaves the map, and its men and weapons go back to the depots; one sent home on leave gives its men to the works until they are called again; neither counts as losses. The light
+  divisions of 1939 become the 6th to 9th Panzer Divisions from October. One destroyed is struck off, and its men are lost to the economy.
 - *Railway troops* set how fast lines are repaired.
-- What is taken with a country (`needs` in `data/nation/events_history.tsv`) is taken when its region falls. Trade and bombing still
+- What is taken with a country (`needs` in `data/nation/events_history.tsv`) is taken over some weeks when its region falls. Trade and bombing still
   follow the calendar.
+- *The diary* says each quarter how the steel was divided and who comes away worst, and each month that the record of what was done behind the fronts is on the page Report.
 
 Until the player signs a plan of his own on the sheet (key E), history's decisions are taken day by day. `out/campaign --log` ends with the
 economy's books by month. `WW2_NO_ECONOMY=1` leaves it out.
@@ -106,11 +116,17 @@ digging, works and towns multiply the defender. Three divisions fill a square; a
 Losses follow the other side's strength; cohesion falls much faster than men. An attack stalls below 600, a division gives
 way below 400 and runs below 200: the company battle's thresholds. With no way out it holds until it lays down its arms.
 
-**Sieges.** A town with a garrison of its own is starved before it is stormed: the attacker wants twice his usual odds on the first day, and a tenth less than
-usual once it has been shut in for twelve days or its stores are gone. A division shut in for three days, without supply and past caring, gives up whether attacked or not.
+**Sieges.** Towns with a garrison, stores or the government in them are starved before they are stormed (`City::strong`). The siege counts from the hour enemy
+troops stand on six of the eight sides, not from when the land around changes hands. The besieger wants nearly three times his usual odds for the first week, and a
+tenth less than usual after twelve days, as at Warsaw, or once the stores are gone. A garrison gives up when bread, cartridges or men run out, not for low
+spirit alone. Remains of divisions beaten within 70 km gather in it, and divisions that are cut off make for such a town. Into a pocket nothing comes from outside.
 
 **Land.** A square belongs to who stands on it, then to who stands beside it unopposed, unless he is shut in or on the run. Land with no defender within 24 km goes
 to the attacker slowly: border troops and police follow the army.
+
+**Formations** change, end and come on the dates of `unit_changes.tsv` and `units_later.tsv`, when the war allows: out of contact, on land of their own side, and only after those they are made from have ended.
+
+**Corps troops** go every day to the divisions with the main task, march there, add their guns, tanks and engineers, and share the division's losses and fate.
 
 **Command.** Every nation has its own reports: what stands within 16 to 24 km of its troops, what aircraft find, and guesses that
 grow old. Armies plan on those only. An attacking army weighs driving on its next objective, closing a pocket behind each of the
@@ -128,89 +144,57 @@ and a war saved and loaded at a dozen hours with one that was not.
 
 ## Agreement with the company battle
 
-The two never call each other. They share the thresholds above and one battle: `test_campaign` fights 4th Panzer Division
+The theatre's rules and the battle's share the thresholds above and one battle: `test_campaign` fights 4th Panzer Division
 against the Volhynian brigade at Mokra a hundred times with this area's rules and holds it to the same marks as
 `out/battle`: Polish men lost 350 to 750, German 250 to 1,200, tanks out of action 40 to 120, the brigade still there at dusk. When the battle's rules
 change so that those marks move, change `hurtD`, `hurtA` and `hit` in `combat.cpp` to follow.
 
-The company battle has since become bloodier: about 700 Polish and 800 German men and 100 tanks at Mokra, near the top of the marks,
-where the theatre gives 380, 250 and 40, near the bottom. In twelve hours of six clashes in the first days (`--sectors 6`)
-attackers lost fourteen times as many men in the battles as by the theatre's rules (7,800 against 560), defenders almost twice as many, and the defence gave way in all six, by
-the theatre's rules in four. A player who fights his
-sectors himself pays more for them than a staff would. The two need one more fit, when the battle's rules stand still.
+## The war by companies
 
-## Sectors
+`ww2 --companies`, `out/campaign --companies`. Then `Campaign::companies` is set, `combat.cpp` is only the staffs' estimate, and `battlefield::Fights` runs every fight as a battle:
 
-`battlefield::clashes(war, nation)` lists where divisions fight now or will within hours. `raise(world, layout, war, clash, error)` cuts 32 km of
-ground out of the map around it, opens the sector, and builds the battle at the theatre's hour: every division becomes the
-companies of `data/oob/company_layout.tsv`, in battalions with a staff above them, at its present strength, spirit, digging and supply.
-Company types the battle does not have yet are played by the nearest it has; what it has no use for is left out. `settle(war, tie, battle)` can
-be called at any time and gives the `Outcome` for `Campaign::close()`: losses, prisoners, broken and lost tanks, guns, spirit, supply, and the square each
-division stands on now. The rest of the division, behind the line, is counted in.
+- **Opens** when a division assaults another. Whoever attacks or is attacked by somebody in a battle joins it. Two battles merge when a division would be in both. None grows
+  beyond some eight divisions or five squares; whoever finds no room waits.
+- **Every full hour,** in order of the battles' numbers: losses, spirit, shells and places are booked; the beaten, and those with nothing left to do, leave; new fields are made;
+  each staff gets its division's task (`Battle::direct`), its companies the shells that came up, the side its aircraft. Hunger and days in a pocket tell on companies as on divisions.
+- **A division is beaten** when its companies' mean spirit is under 250, lost ones counting as none, or a four times stronger enemy stands on its square. It goes back as in `retreat()`, or lays down its arms.
+- **A battle is over** when one side has left, or after five hours of daylight without a shot.
+- **Same seed, same war:** battles do not touch each other within the hour, so threads and the order of work change nothing. `test_fights` compares hashes with one thread and four, and with a war saved and loaded.
 
-While a sector is open its divisions are `State::Away`: they hold their square, but the theatre can neither move nor hurt them. **Nothing here runs a
-clock.** Any number of sectors may be open, for any time; each result names its own.
+`begin()` books and decides at once, the fields are made by threads on copies, `finish()` puts them in place: the picture goes on meanwhile, and the clock waits only if they are not
+ready a minute later. In the game `Game::runner` brings everything to a minute; `Game::focus`, `fights` and `commands` say which battle lies on the table and who commands.
+Without `--companies` there is one battle at a time, asked for by `lead()` and ended by `give()`.
 
-`joinMokra(war, battle, scene)` makes the hand-made battle of Mokra such a sector: open it when the battle starts, `settle` and `close` when it ends, and 4th
-Panzer Division goes on from where the battle left it, with the tanks it has left.
+**Not good enough yet, so it is off:** see below.
 
-`Tie` ties a battle to its sector and is saved beside it. `Tie::scene` names the ground; `ground(world, scene, ...)` makes it again after loading.
-
-## Where the companies are
-
-`deploy::Division` says where every company of a division stands or marches at a given minute; `deploy::put()` puts a division into a battle at just those places,
-so that a fight opens around the troops one has been looking at. Both know nothing but the war's state: `Unit::been` (what the division did, hour by hour) and `Unit::stood`
-(where a battle left its companies). Who looks, from where, how often and at what speed changes nothing; `out/test_deploy` holds it to that.
-
-**Who.** `unfold()` makes a division out of `company_layout.tsv`; behind the fighting companies come staffs, signals, columns, hospitals and workshops from `structure.tsv` and
-`support_units.tsv`, cut into companies of about 150 men, and then the battalions its corps or army has lent it. The n-th company is always the n-th. Staffs, columns and
-aircraft guns are drawn and march with the rest, but take no part in a battle: meanwhile they stand behind the line.
-**Stand-ins:** 51 types of the smaller armies and Italy have no layout. They get companies of their kind from other armies, by their own numbers of battalions, guns and
-tanks (`standIn()`), and no services; `test_deploy` lists them.
-
-**When.** The theatre moves by the hour, companies by the minute. The picture is an hour and 6 to 19 minutes behind the theatre (by division, always the same), so that it knows where
-the next hour leads. When something changes, companies walk over at their own pace; whoever is still late after six hours hurries. Nobody is ever put somewhere.
-
-**Where.**
-- *In line* (an enemy or his border next to it, or an attack going on): as in a battle, front line 2.5 km before the middle of the square, for an attack 2 km from the enemy's; guns behind, columns in
-  the villages behind the guns. Up to so many divisions as stand on a square share its width.
-- *On the first morning*: where history had them. `data/oob/positions.tsv` gives regiments and battalions a place, front and width; they keep it until the division leaves its square,
-  and the rest lines up behind them. Parts more than 12 km from their division are left out.
-- *At rest*: in and around the villages of the square, along their streets.
-- *Marching*: on one, two or three roads by its size, scouts first, guns between the battalions, columns last. A first-wave infantry division takes 12 to 15 km of each of three roads, 39 km in all, columns included. The
-  theatre's place is where a third of the fighting troops has passed. Ways are found over cells of 31 or 62 m, roads far cheaper than fields; near the camera `src/units` follows the bends.
-- *By rail*: companies walk to the station as the loading goes on; then `trains()` has a train every half hour, following one another along the line the division has come.
-
-All distances, times and the order of march are invented, after what field manuals of the time say in general. Squares are 8 km: two divisions that share one may use the same road.
+`raise()`, `settle()` and `joinMokra()` still make and book single battles; `--sectors` and `--mokra` use them.
 
 ## Saving
 
-`savefile::write(path, file)` takes named parts: `theatre` (`Campaign::save`), `economy`, and for each open battle the battle and its tie. The header (date in the war, a line for the
+`savefile::write(path, file)` takes named parts: `theatre` (`Campaign::save`, with the economy inside), `clock`, and `fight:N` for each open battle. The header (date in the war, a line for the
 list, commit) can be read alone with `peek`. It writes a new file and renames it. Damaged, cut short or from a newer
 program: refused, and what is running stays as it is.
 
 ## How close it is
 
-`out/campaign --runs 60` prints the middle run, the spread, history and the ratio of the two for 26 marks. The ranges are set around history. The rules were
-fitted on seeds 1 to 60; on others (`--seed 1000`, 60 runs) 22 marks hold and four fail:
+`out/campaign --runs 60` prints the middle run, the spread, history and the ratio of the two for 26 marks. The ranges are set around history.
 
-- **Radom.** Hardly any of the reserve army is lost around Radom by 16 September; about 60,000 men were taken there. It is still marching up when the
-  Germans pass it, and most of it is destroyed later.
-- **Bzura.** The pocket forms where it did, but is reduced some days too late: about 100,000 men by 22 September, against 180,000. In a tenth of the runs almost nobody
-  is caught there.
-- **Towns.** The middle one of 18 is taken for good 4 days off. Late: Gdynia, Lublin, Łódź. Kraków two days early.
-- **Crowding.** Ten divisions on one square at the worst moment of the middle run.
+**By the theatre's rules** (30 runs from seed 3000; fitted on seeds 1 to 60) 23 marks hold. Warsaw falls on the 26th (28th), Modlin on the 23rd (29th), resistance ends on the 30th (6 October), in
+weeks 4 to 7 in 80 % of runs. Germany 42,000 dead and wounded (45,000) and 304 tanks lost for good (227), Poland 197,000 (200,000). Three fail:
 
-German dead and wounded are 1.3 times what they were, tanks lost 1.3 times.
+- **Radom.** Hardly anybody is lost there by 16 September; about 60,000 men were taken. The pocket closes, but its divisions are destroyed later and farther east.
+- **First Germans before Warsaw** between the 8th and 15th in half of the runs instead of 60 %.
+- **Crowding.** Fourteen divisions on one square at the worst moment, round Warsaw.
+
+**By companies** (one run, seed 3000, rules of the battle as of 21 December): the front moves too slowly and at too high a price. Germany 111,000 dead and wounded by 1 October, 408 tanks;
+Poland 230,000 and 284,000 prisoners; Łódź on the 27th (9th), Warsaw still holding. Companies fire in 1 to 6 % of the hours they are in contact.
 
 ## Not there yet
 
-
+- The air: wings with their bases, losses and missions given by the player; `air_units.tsv` is read, `air_moves.tsv` is not.
+- Weather, winter and mud in marching, supply and air.
 - No navies. Troops cross the sea only on the dates in `moves.tsv`; nobody can order it.
-- No weather.
-- Only Germany has an economy. The calendar of the other powers (`data/nation/nations.tsv`) is not used yet: they get `replace` men a day and `units_later.tsv`.
-- Italy, the Balkans and Africa share Germany's front "south", the Soviet Union and all neighbours not named in `economy.cpp` the front "east".
 - The Soviet gauge is only a slower repair of lines.
 - Timeline actions other than `war` and `mobilise` (annexations, bases, cessions, peace) are told, not carried out.
 - Countries fight with one skill for everyone; training differs only by kind of division.
-- Corps and army troops (`corps_troops.tsv`) do not fight yet; they are only counted, for Poland, in the men who share the army's fate (`rear`).
+- An army has no courses to show on the eve of war, before the first hour has passed.

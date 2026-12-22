@@ -33,6 +33,7 @@ struct Table {
     std::vector<int> acts[kActs];                       // one of each for every skeleton
     std::vector<int> fires[3];                          // kneeling, prone, with the machine gun: as `clips`
     std::vector<Known> looks;                           // what the orders of battle name and enum Model does not
+    std::vector<int> loads;                             // Load_*: what may lie on the bed of a lorry, at its place `load`
     Known tanker[3];                                    // who looks out of a tank, by nation
     Known mount[3];                                     // a rider's horse, by nation
 } table;
@@ -108,6 +109,7 @@ void Figures::usePack(app::View& v) {
         const std::string n = p.text(p.clips[c].name), of = h.clip;
         if (n == of || (of.find('.') == std::string::npos && n.rfind(of + ".", 0) == 0)) { table.prop[c] = p.find(h.prop); break; }
     }
+    for (size_t m = 0; m < p.models.size(); ++m) if (!std::strncmp(p.text(p.models[m].name), "Load_", 5)) table.loads.push_back(int(m));
     packedMuzzle = muzzle;
     printf("%d of %d things on the field have models of our own\n", found, int(kModels));
 }
@@ -157,7 +159,18 @@ bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
     }
     const float heading = f.yaw, aim = p.aims ? std::remainder(p.aim - heading, 6.2831853f) : 0;
     i.aim = int16_t(aim / 3.14159265f * 32767), i.recoil = uint8_t(std::clamp(p.recoil, 0.0f, 1.0f) * 255), i.stow = own.folded || towed(m) ? 255 : 0;
+    if (!body) i.use = uint8_t(2 + hash % 10u) | (p.outside >= 0 ? 0xf0 : 0);
     pack_->add(i, dist);
+    if (!body && !table.loads.empty() && !p.burnt && dist < 900 * f.scale && hash % 5u) {
+        float at[3];
+        if (pack.place(id, "load", {}, at, nullptr)) {      // leaned with the lorry, to first order
+            const float c = std::cos(f.yaw), s = std::sin(f.yaw), side = at[0] * c - at[1] * s, along = at[0] * s + at[1] * c, nx = float(int16_t(f.up & 0xffff)) / 32767, ny = float(int16_t(f.up >> 16)) / 32767;
+            render::Models::Instance l = i;
+            l.at = {f.x + (side + nx * at[2]) * f.scale, f.y + (along + ny * at[2]) * f.scale, f.z + (at[2] - nx * side - ny * along) * f.scale};
+            l.model = uint32_t(table.loads[(hash >> 9) % table.loads.size()]), l.roll = 0, l.aim = 0, l.stow = 0, l.use = 0, l.tint = l.paint = 0x00808080;
+            pack_->add(l, dist);
+        }
+    }
     if (body || p.outside < 0) return true;
 
     // The commander looks out of his hatch.

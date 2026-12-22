@@ -80,7 +80,7 @@ void Ui::drawPlans(Paint& p, app::Game& g) {
     const int open = openBattalion(g);
     auto& all = g.now()->battalions;
     for (int b = 0; b < int(all.size()); ++b) {                 // the others: only what they are at, or what comes next
-        if (all[size_t(b)].side != g.player || b == open) continue;
+        if (!ownBattalion(g, int(b)) || b == open) continue;
         bool led = false;                                       // nobody follows the plan of a battalion under direct orders
         for (int i : all[size_t(b)].companies) led |= !g.now()->companies[size_t(i)].gone() && !g.now()->companies[size_t(i)].held;
         if (!led) continue;
@@ -199,7 +199,7 @@ void Ui::drawOrders(Paint& p, app::Game& g) {
     for (int i = 0; i < int(b.companies.size()); ++i) {
         const Company& c = b.companies[size_t(i)];
         const bool chosen = std::find(g.selected.begin(), g.selected.end(), i) != g.selected.end(), told = c.told.at >= 0;
-        if (c.side != g.player || c.gone() || (!chosen && !c.held)) continue;
+        if (!own(g, i) || c.gone() || (!chosen && !c.held)) continue;
         auto draw = [&](const std::vector<int32_t>& path, Order o, float strength) {
             if (path.empty()) return;
             std::vector<Spot> way{where(g, i)};

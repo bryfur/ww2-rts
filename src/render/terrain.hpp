@@ -70,6 +70,7 @@ private:
         bool sea = false;
         uint32_t count[map::kThingKinds] = {};
         int things = -1;                // slot in the thing buffer
+        bool bare = false;              // it has houses and trees, and there was no slot for them
         render::Planted planted;        // those of them drawn as models from Blender
         float coarse[33 * 33];          // heights for the CPU
     };

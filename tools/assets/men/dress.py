@@ -8,7 +8,15 @@ What each army wore in September 1939, and where that is from:
             in the crested French helmet, breeches and high brown boots, spurs (Warlord Games' uniform guide; Wikipedia, "Helm wz. 31"). Sabres hung on the saddle.
   Soviets   the shirt-tunic of 1935, wide breeches, helmet SSh-36 or side cap, boots with puttees, a greatcoat rolled over the shoulder (Plastic Soldier Review on sets of
             1939-41; Wikipedia, "SSh-36"). The pointed cap was a winter cap by then and is kept for the winter dress.
-  Others    from general knowledge, not checked against a source yet.
+  French    single-breasted greatcoat of 1938, breeches, puttees to the knee; a third had the leather gear of 1935 by June 1940 (reviews of figures and Gun Mart's article, found by search);
+            old Lebel and Berthier rifles for most (Wikipedia). Pack, bags and their places: a guess.
+  British   battledress and the web gear of 1937, the gas mask high on the breast (film of the BEF described by the Imperial War Museum; Wikipedia, "1937 pattern web equipment"). Some still had
+            the older service dress. Pack and tones: a guess.
+  Slovaks   the Czechoslovak helmet of 1932 (Wikipedia, "Czechoslovak M32 helmet"); arms from Czechoslovak stocks, vz. 24 and ZB (general knowledge); the rest of the dress after the Polish one: a guess.
+  Hungarians  the helmet a copy of the German one, painted field brown (Royal Hungarian Army, Osprey, introduction); the rest a guess.
+  Italians  helmet of 1933 and puttees of 1928 (Wikipedia, "M33 helmet"; a supplier of re-enactors); grey-green tone and gear a guess.
+  Romanians rifle vz. 24, ZB 30, khaki near the British (Goonhammer, North Star Figures); helmet from memory.
+Guesses for all: the girth of clothes, exact places on the belt, every tone.
 All tones are judged by eye, a little lighter than cloth in a cupboard, so that men stand out from the ground. No insignia of the German regime anywhere."""
 import numpy as np
 from kit import Mesh, V, srgb
@@ -25,8 +33,9 @@ SKINS = [tone('#c79a7c'), tone('#b98a69'), tone('#d0a88c')]
 def settle(m):
     """Sets the head a little deeper between the shoulders, and what the hands hold where its bone rests."""
     p = np.concatenate(m.p)
-    for k in (WEAPON, PROP):
-        p[np.array(m.b0) == k] += JOINT[k]
+    bone = np.array(m.b0)
+    for k in (WEAPON, PROP, STRAP, STRAP + 1, STRAP + 2, BILEG, BILEG + 1):
+        p[bone == k] += JOINT[WEAPON] if STRAP <= k < BILEG else JOINT[k]
     on = np.array(m.b0) == HEAD
     p[on, 2] -= 0.014 * np.array(m.w)[on]
     m.p = [p]
@@ -176,21 +185,21 @@ S_GUNNER = (tools, gas_bag(96, 0.97), webbing(-1), s_pans, rolled_coat)
 
 # ---- France, Britain, Slovakia ----  first versions
 F_BOOT = tone('#4a3527')
-FRENCH = dict(hat=('adrian', tone('#565a41'), tone('#565a41')), coat=tone('#776b4d'), upper='coat_upper', skirt='coat_skirt', cut=dict(hem=0.44, z0=0.34, flare=0.055, thick=0.010), sleeve=1.10, collar=(tone('#776b4d'), 'patches'), straps=None,
+FRENCH = dict(hat=('adrian', tone('#565a41'), tone('#565a41')), coat=tone('#776b4d'), upper='capote_upper', skirt='coat_skirt', cut=dict(hem=0.44, z0=0.34, flare=0.055, thick=0.010), sleeve=1.10, collar=(tone('#776b4d'), 'patches'), straps=None,
               legs=tone('#746a4f'), flare=0.030, boots=('wrapped', F_BOOT, tone('#6c6248')), belt=(tone('#7a5536'), '#8a7a55'), leather=tone('#7a5536'), canvas=tone('#8a8260'), tin=tone('#5a5d45'), felt=tone('#7a7152'), roll=tone('#6e6348'))
 F_KIT = (three, bread, bottle, gas_bag(98), webbing(-1), ystraps, pack('#8a8260', '#766b4e', wide=0.30, high=0.30))
 BRITISH = dict(hat=('mk1', tone('#585b42')), coat=tone('#6d6146'), upper='battle_upper', skirt=None, collar=(tone('#6d6146'), 'cloth'), straps=(tone('#6d6146'), 'cloth'), legs=tone('#6a5f45'), boots=('wrapped', S_BOOT, tone('#8f8863')),
-               belt=(tone('#8f8863'), '#a08d5a'), leather=tone('#8f8863'), canvas=tone('#8f8863'), tin=tone('#585b42'), felt=tone('#7a704f'), roll=tone('#6d6146'))
+               belt=(tone('#8a8760'), '#a08d5a'), leather=tone('#8a8760'), canvas=tone('#8a8760'), tin=tone('#585b42'), felt=tone('#7a704f'), roll=tone('#6d6146'))
 b_pouch = lambda m, q, d: [on(lambda q, d: g.pouch(q, d['canvas'], 0.12, 0.20, 0.07, (0.95, 1)), s * 36, 1.10, 0.008)(m, q, d) for s in (1, -1)]
-b_mask = on(lambda q, d: g.side_bag(q, d['canvas'], 0.26, 0.24, 0.09), 6, 1.33, 0.004, weight=(CHEST, CHEST, 1))         # the respirator worn high on the breast
-B_KIT = (b_pouch, b_mask, ystraps, s_bottle, on(lambda q, d: g.side_bag(q, d['canvas'], 0.28, 0.25, 0.10), 180, 1.36, 0.004, weight=(CHEST, SPINE, 0.8)))
-SLOVAK = dict(POLISH, hat=('wz31', tone('#545a41')), coat=tone('#6f6e50'), legs=tone('#6c6a4d'), collar=(tone('#6f6e50'), 'patches'), straps=(tone('#6f6e50'), 'cloth'), boots=('wrapped', P_BOOT, tone('#66644a')))
+b_mask = on(lambda q, d: g.side_bag(q, d['canvas'], 0.26, 0.24, 0.09), 6, 1.33, 0.004, weight=(CHEST, CHEST, 1), far=2)         # the respirator worn high on the breast
+B_KIT = (b_pouch, b_mask, ystraps, s_bottle, on(lambda q, d: g.side_bag(q, d['canvas'], 0.28, 0.25, 0.10), 180, 1.36, 0.004, weight=(CHEST, SPINE, 0.8), far=2))
+SLOVAK = dict(POLISH, hat=('vz32', tone('#545a41')), coat=tone('#6f6e50'), legs=tone('#6c6a4d'), collar=(tone('#6f6e50'), 'patches'), straps=(tone('#6f6e50'), 'cloth'), boots=('wrapped', P_BOOT, tone('#66644a')))
 
 
 # ---- Romania, Hungary, Italy ----  first versions: Romanian khaki close to the British (Goonhammer's painting guide), rifle vz. 24 and ZB 30 (North Star Figures);
 # all the rest from general knowledge, not checked against a source
 ROMANIAN = dict(POLISH, hat=('m27', tone('#5a5c42')), coat=tone('#75694a'), legs=tone('#6f6446'), collar=(tone('#75694a'), 'patches'), straps=(tone('#75694a'), 'cloth'), boots=('wrapped', P_BOOT, tone('#6b6045')), roll=tone('#6e6349'))
-HUNGARIAN = dict(POLISH, hat=('stahlhelm', tone('#575a42')), coat=tone('#7a6b4b'), legs=tone('#75674a'), collar=(tone('#7a6b4b'), 'patches'), straps=(tone('#7a6b4b'), 'cloth'), boots=('wrapped', P_BOOT, tone('#6e6247')), roll=tone('#6e6249'))
+HUNGARIAN = dict(POLISH, hat=('stahlhelm', tone('#625a43')), coat=tone('#7a6b4b'), legs=tone('#75674a'), collar=(tone('#7a6b4b'), 'patches'), straps=(tone('#7a6b4b'), 'cloth'), boots=('wrapped', P_BOOT, tone('#6e6247')), roll=tone('#6e6249'))
 ITALIAN = dict(POLISH, hat=('m33', tone('#5b6054')), coat=tone('#6b7062'), legs=tone('#696e61'), flare=0.025, collar=(tone('#6b7062'), 'patches'), straps=(tone('#6b7062'), 'cloth'), belt=(tone('#6f7460'), '#85806a'), leather=tone('#6f7460'),
                boots=('wrapped', P_BOOT, tone('#666b5e')), canvas=tone('#7c7d68'), roll=tone('#6a6f62'))
 
@@ -213,13 +222,29 @@ armed('Polish', POLISH, 'Kb29', 'Wz28', [P_FIGHT, P_MARCH, P_FIGHT + (bottle,)],
 armed('Uhlan', UHLAN, 'Kbk29', 'Wz28', [U_KIT, U_KIT + (bottle,)], (tools, pistol_l, bread, gas_bag(98), bandolier(1)))
 armed('Soviet', SOVIET, 'Mosin', 'DP', [S_FIGHT, S_FIGHT, S_PACK, S_BELT], S_GUNNER, [S_BELT, S_BELT, S_BELT], [None, S_CAP, None, S_CAP])
 armed('SovietRider', S_RIDER, 'Mosin', 'DP', [(twin, webbing(-1), bandolier(1)), (twin, webbing(-1), bandolier(1))], (tools, webbing(-1), s_pans), None, [None, S_CAP])
-armed('French', FRENCH, 'Mas36', 'Fm2429', [F_KIT, F_KIT], F_KIT[1:])
+armed('French', FRENCH, 'Lebel86', 'Fm2429', [F_KIT] * 4, F_KIT[1:])
+for i, rifle in enumerate(('Lebel86', 'Berthier07', 'Berthier07', 'Mas36')):         # old rifles for most, the new one for some
+    LOOKS['FrenchRifle'][i] = look(FRENCH, rifle, F_KIT, None, i % 3, i)
+LOOKS['FrenchBare'] = LOOKS['FrenchBare'][:3]
 armed('British', BRITISH, 'LeeEnfield', 'Bren', [B_KIT, B_KIT], B_KIT)
-armed('Slovak', SLOVAK, 'Kar98k', 'Wz28', [P_FIGHT, P_MARCH], P_GUNNER)
+armed('Slovak', SLOVAK, 'Vz24', 'Zb30', [P_FIGHT, P_MARCH], P_GUNNER)
 armed('Romanian', ROMANIAN, 'Vz24', 'Zb30', [P_FIGHT, P_MARCH], P_GUNNER)
 armed('Hungarian', HUNGARIAN, 'Mannlicher35', 'Solothurn31', [P_FIGHT, P_MARCH], P_GUNNER)
 armed('Italian', ITALIAN, 'Carcano91', 'Breda30', [P_FIGHT, P_MARCH], P_GUNNER)
+
+def winter(d, colour, hem=0.36):
+    """The same man in his greatcoat."""
+    return dict(d, coat=tone(colour), upper='coat_upper', skirt='coat_skirt', cut=dict(hem=hem, z0=0.34, flare=0.045, thick=0.012), sleeve=1.12, collar=(tone(colour), 'patches'))
+
+
+for name, d, rifle, colour, kit in (('Slovak', SLOVAK, 'Vz24', '#6c6a4d', P_FIGHT), ('Romanian', ROMANIAN, 'Vz24', '#716548', P_FIGHT), ('Hungarian', HUNGARIAN, 'Mannlicher35', '#766748', P_FIGHT), ('Italian', ITALIAN, 'Carcano91', '#676c5f', P_FIGHT),
+                                    ('British', BRITISH, 'LeeEnfield', '#6f6349', (three, b_mask, s_bottle)), ('French', dict(FRENCH, roll=tone('#6e6348')), 'Berthier07', '#6f6449', F_KIT[:-1] + (rolled_coat,))):
+    LOOKS[name + 'Winter'] = [look(winter(d, colour), rifle, kit, None, i, i) for i in (0, 1)]
 LOOKS.update(
+    GermanAtRifle=[look(GERMAN, 'PzB38', G_GUNNER)],
+    GermanLeader=[look(G_OFFICER, 'P08', (pistol_l, glasses, maps), ('stahlhelm', tone('#4b5044')), i, i) for i in (0, 1)],          # officers in the fight, pistol in hand
+    PolishLeader=[look(UHLAN, 'Vis35', (pistol_r, glasses, maps, bandolier(1)), ('wz31', tone('#626044')), i, i) for i in (0, 1)],
+    SovietLeader=[look(S_RIDER, 'Nagant95', (pistol_r, glasses, maps, bandolier(1)), S_CAP if i else None, i, i) for i in (0, 1)],
     GermanOfficer=[look(G_OFFICER, None, (pistol_l, glasses, maps, bandolier(-1))), look(G_OFFICER, None, (pistol_l, maps), ('stahlhelm', tone('#4b5044')), 1)],
     GermanNco=[look(GERMAN, 'MP38', (tools, glasses, maps, bread, tin, ystraps), None, 1)],
     GermanMedic=[look(GERMAN, None, (tools, glasses, bread, bottle, tin, armband('#cfcabd')), None, 2)],        # a plain white band; the red cross itself is protected and left off

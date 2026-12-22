@@ -158,7 +158,7 @@ def y_straps(m, q, leather, wide=0.026):
     for s in (1, -1):
         line = [(28, 1.075), (30, 1.18), (31, 1.28), (30, 1.37), (31, 1.425)]
         pts = [surf(s * a, z, 0.006) for a, z in line]
-        over = [(V(0.03, s * 0.098, 1.480), V(0.2, 0, 1)), (V(-0.03, s * 0.094, 1.4865), V(-0.1, 0, 1)), (V(-0.090, s * 0.076, 1.462), V(-0.6, 0, 0.8))]
+        over = [(V(0.083, s * 0.090, 1.452), V(0.7, s * 0.2, 0.7)), (V(0.03, s * 0.098, 1.484), V(0.2, 0, 1)), (V(-0.03, s * 0.094, 1.4865), V(-0.1, 0, 1)), (V(-0.090, s * 0.076, 1.462), V(-0.6, 0, 0.8))]
         back = [surf(s * a, z, 0.006) for a, z in ((158, 1.40), (166, 1.33), (175, 1.26))]
         pts = pts + [(p + unit(n) * body_.THICK, n) for p, n in over] + back
         ribbon(m, [p for p, _ in pts], [n for _, n in pts], wide, C['strap'], leather, (0, 0, 1), 0.004, sides=False)
@@ -187,7 +187,7 @@ def comb(m, q, tint, x0, x1, z0, zt, high, wide=0.010):
 
 
 def wz31(m, q, tint):
-    """Polish wz. 31: a deep smooth bowl, drawn down over ears and nape, with only a slight lip; rough khaki paint."""
+    """Polish wz. 31: a deep smooth bowl with a slight peak and a slight skirt (Wikipedia); rough khaki paint. No measures found: the size is a guess."""
     def rim(a):
         f, b = max(0.0, math.cos(a)), max(0.0, -math.cos(a))
         return (0.142 if f else 0.146, 0.1165, 1.658 + 0.040 * f ** 1.3 - 0.006 * b)
@@ -197,7 +197,7 @@ def wz31(m, q, tint):
 
 
 def adrian(m, q, tint, plate=None):
-    """Adrian: a bowl, a separate brim that slopes before and behind, and a crest."""
+    """Adrian: a bowl, a separate brim that slopes before and behind, and a crest. A seller gives one of 1926 as 32 by 23.5 by 16.5 cm (Proantic); this one is 31.8 by 23.8."""
     def rim(a):
         f, b = max(0.0, math.cos(a)), max(0.0, -math.cos(a))
         return (0.160 if f else 0.158, 0.119, 1.682 - 0.006 * f - 0.016 * b)
@@ -211,12 +211,13 @@ def adrian(m, q, tint, plate=None):
 
 
 def ssh36(m, q, tint):
-    """SSh-36: wide flares over the ears, a broad front rim and a small comb on top (as reviews of figures of 1939-41 describe it)."""
+    """SSh-36: flares over the ears, a broad front rim and a small comb on top (shape: Plastic Soldier Review). 270 by 255 by 145 mm: the only figure found, from a seller
+    of models who measured museum photographs, so weak."""
     def rim(a):
         c, s = math.cos(a), abs(math.sin(a))
-        return (0.156 if c > 0 else 0.146, 0.150, 1.704 - 0.044 * s ** 1.5 - 0.036 * max(0.0, -c) ** 1.3)
+        return (0.139 if c > 0 else 0.133, 0.1285, 1.704 - 0.042 * s ** 1.5 - 0.036 * max(0.0, -c) ** 1.3)
     def step(a):
-        return (0.120 if math.cos(a) > 0 else 0.125, 0.102, 1.716)
+        return (0.116 if math.cos(a) > 0 else 0.121, 0.100, 1.714)
     shell(m, q, tint, 1.808, rim, step, 0.70)
     comb(m, q, tint, -0.055, 0.050, 1.770, 1.806, 0.013)
 
@@ -248,6 +249,17 @@ def m33(m, q, tint):
     def step(a):
         return (0.121 if math.cos(a) > 0 else 0.126, 0.101, 1.708)
     shell(m, q, tint, 1.806, rim, step, 0.62)
+
+
+def vz32(m, q, tint):
+    """The Czechoslovak helmet of 1932 the Slovaks kept: smooth as half an egg shell, almost without a rim (shape: Wikipedia, collectors; size a guess). Later in the war it
+    had a blue band along the rim; whether already in September 1939 is not known to us, so it is left off."""
+    def rim(a):
+        f, b = max(0.0, math.cos(a)), max(0.0, -math.cos(a))
+        return (0.136 if f else 0.140, 0.112, 1.664 + 0.032 * f ** 1.3 - 0.006 * b)
+    def step(a):
+        return (0.131 if math.cos(a) > 0 else 0.135, 0.108, rim(a)[2] + 0.034)
+    shell(m, q, tint, 1.816, rim, step, 0.58)
 
 
 def upward(m):
@@ -337,7 +349,7 @@ def ushanka(m, q, tint, fur):
 
 
 # hat -> (function, height above which the head need not be built)
-HATS = dict(stahlhelm=(stahlhelm, 1.70), wz31=(wz31, 1.70), adrian=(adrian, 1.71), ssh36=(ssh36, 1.72), mk1=(mk1, 1.74), m27=(m27, 1.70), m33=(m33, 1.70), side_cap=(side_cap, 1.74), peaked_cap=(peaked_cap, 1.74), rogatywka=(rogatywka, 1.74),
+HATS = dict(stahlhelm=(stahlhelm, 1.70), wz31=(wz31, 1.70), adrian=(adrian, 1.71), ssh36=(ssh36, 1.72), mk1=(mk1, 1.74), m27=(m27, 1.70), vz32=(vz32, 1.70), m33=(m33, 1.70), side_cap=(side_cap, 1.74), peaked_cap=(peaked_cap, 1.74), rogatywka=(rogatywka, 1.74),
             budenovka=(budenovka, 1.70), beret=(beret, 1.74), ushanka=(ushanka, 1.74))
 
 

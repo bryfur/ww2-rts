@@ -65,6 +65,8 @@ Support for the NOAA-CIRES-DOE Twentieth Century Reanalysis Project version 3 da
 
 **Zstandard.** Copyright (c) Meta Platforms, Inc. and affiliates. All rights reserved. BSD License, below.
 
+**musl.** Copyright © 2005-2020 Rich Felker, et al.; parts Copyright (C) 1993 and 2004 Sun Microsystems, Inc., and Copyright (c) 2017-2018 Arm Limited. Its mathematical functions, so that a war comes out the same on every machine (`src/maths`). MIT License, below.
+
 With thanks also to SDL, stb, the Khronos Group's Vulkan headers, Wikidata and Natural Earth, which ask for nothing.
 
 ## The licences

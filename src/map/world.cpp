@@ -2,11 +2,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include <fcntl.h>
 #include <fstream>
-#include <sys/mman.h>
-#include <sys/stat.h>
-#include <unistd.h>
 
 namespace map {
 namespace {
@@ -80,26 +76,17 @@ void unproject(double x, double y, double& lon, double& lat) {
     lat = t / DEG;
 }
 
-World::~World() {
-    if (file_) munmap(const_cast<uint8_t*>(file_), size_);
-    if (net_.file) munmap(const_cast<uint8_t*>(net_.file), net_.size);
-}
-
 bool World::open(const std::string& terrain, const std::string& vectors, std::string& error) {
-    int fd = ::open(terrain.c_str(), O_RDONLY);
-    struct stat st{};
-    if (fd < 0 || fstat(fd, &st) || size_t(st.st_size) < sizeof(Header)) { error = "cannot read " + terrain; if (fd >= 0) close(fd); return false; }
-    size_ = size_t(st.st_size);
-    void* m = mmap(nullptr, size_, PROT_READ, MAP_PRIVATE, fd, 0);
-    close(fd);
-    if (m == MAP_FAILED) { error = "cannot map " + terrain; return false; }
-    file_ = static_cast<const uint8_t*>(m);
-    auto* h = reinterpret_cast<const Header*>(file_);
-    if (std::memcmp(h->magic, "WW2MAP1", 8) || h->index + h->count * sizeof(Entry) > size_) { error = terrain + " is not a terrain file"; return false; }
-    leaf_ = int(h->leaf), count_ = h->count;
+    file_ = openSource(terrain);
+    std::vector<uint8_t> room;
+    const uint8_t* p = file_ ? file_->read(0, sizeof(Header), room) : nullptr;
+    if (!p) { error = "cannot read " + terrain; return false; }
+    Header h;
+    std::memcpy(&h, p, sizeof h);
     // The index follows data of any length, so it may be unaligned; every supported CPU reads it fine.
-    entries_ = reinterpret_cast<const Entry*>(file_ + h->index);
-    madvise(m, size_, MADV_RANDOM);
+    entries_ = std::memcmp(h.magic, "WW2MAP1", 8) ? nullptr : reinterpret_cast<const Entry*>(file_->read(h.index, h.count * sizeof(Entry), index_));
+    if (!entries_) { error = terrain + " is not a terrain file"; return false; }
+    leaf_ = int(h.leaf), count_ = h.count;
     if (!readVectors(vectors, error)) return false;
     auto slash = vectors.rfind('/');
     const std::string dir = slash == std::string::npos ? "" : vectors.substr(0, slash + 1);
@@ -109,21 +96,15 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
 
 // Roads and rivers are optional: without the file the map simply has none.
 void World::openNet(const std::string& path) {
-    int fd = ::open(path.c_str(), O_RDONLY);
-    struct stat st{};
-    if (fd < 0) return;
-    if (fstat(fd, &st) || size_t(st.st_size) < sizeof(NetHeader)) { close(fd); return; }
-    void* m = mmap(nullptr, size_t(st.st_size), PROT_READ, MAP_PRIVATE, fd, 0);
-    close(fd);
-    if (m == MAP_FAILED) return;
-    auto* p = static_cast<const uint8_t*>(m);
-    auto* h = reinterpret_cast<const NetHeader*>(p);
-    if (std::memcmp(h->magic, "WW2NET3", 8) || h->index + h->count * sizeof(NetEntry) > size_t(st.st_size)) {
-        fprintf(stderr, "%s is not a road file of this version; drawing no roads\n", path.c_str());
-        munmap(m, size_t(st.st_size));
-        return;
-    }
-    net_ = {p, size_t(st.st_size), reinterpret_cast<const NetEntry*>(p + h->index), h->count};
+    auto f = openSource(path);
+    std::vector<uint8_t> room;
+    const uint8_t* p = f ? f->read(0, sizeof(NetHeader), room) : nullptr;
+    if (!p) return;
+    NetHeader h;
+    std::memcpy(&h, p, sizeof h);
+    const uint8_t* e = std::memcmp(h.magic, "WW2NET3", 8) ? nullptr : f->read(h.index, h.count * sizeof(NetEntry), net_.index);
+    if (!e) { fprintf(stderr, "%s is not a road file of this version; drawing no roads\n", path.c_str()); return; }
+    net_.entries = reinterpret_cast<const NetEntry*>(e), net_.count = h.count, net_.file = std::move(f);
 }
 
 void World::openLand(const std::string& path) {
@@ -251,10 +232,13 @@ std::shared_ptr<const Chunk> World::chunk(int level, int64_t x, int64_t y) const
         }
     }
     auto* e = std::lower_bound(net_.entries, net_.entries + net_.count, k, [](const NetEntry& a, uint64_t v) { return a.key < v; });
-    if (e == net_.entries + net_.count || e->key != k || e->offset + e->size > net_.size) return none;
+    if (e == net_.entries + net_.count || e->key != k) return none;
+    thread_local std::vector<uint8_t> room;
+    const uint8_t* bytes = net_.file->read(e->offset, e->size, room);
+    if (!bytes) return none;
     auto c = std::make_shared<Chunk>();
     const double side = tileSize(level);
-    if (!decodeChunk(net_.file + e->offset, e->size, e->raw, kX0 + double(x) * side, kY0 + double(y) * side, *c)) return none;
+    if (!decodeChunk(bytes, e->size, e->raw, kX0 + double(x) * side, kY0 + double(y) * side, *c)) return none;
     std::lock_guard lock(netMutex_);
     if (!netCache_.count(k)) {
         netOrder_.push_front(k);
@@ -404,12 +388,15 @@ const Entry* World::find(int level, int64_t x, int64_t y) const {
 }
 
 void World::decode(const Entry* e, Leaf& o) const {
-    decodeHeights(file_ + e->offset, e->heightSize, o.height, kHeightN);
+    thread_local std::vector<uint8_t> room;
+    const uint8_t* bytes = file_->read(e->offset, size_t(e->heightSize) + e->coverSize, room);
+    if (!bytes || !decodeHeights(bytes, e->heightSize, o.height, kHeightN)) std::fill(std::begin(o.height), std::end(o.height), kSea);      // cannot be had: sea
     o.n = e->coverN - 2;
     size_t cells = size_t(e->coverN) * e->coverN;
     thread_local std::vector<uint8_t> raw;
     raw.resize(cells * 2);
-    ZSTD_decompress(raw.data(), raw.size(), file_ + e->offset + e->heightSize, e->coverSize);
+    if (bytes) ZSTD_decompress(raw.data(), raw.size(), bytes + e->heightSize, e->coverSize);
+    else std::fill(raw.begin(), raw.end(), uint8_t(0));
     o.pair.assign(raw.begin(), raw.begin() + ptrdiff_t(cells));
     o.frac.assign(raw.begin() + ptrdiff_t(cells), raw.end());
 }

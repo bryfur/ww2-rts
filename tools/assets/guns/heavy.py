@@ -54,6 +54,7 @@ def eighteen(name, length, profile, bore, muzzle):
     e = g.part('gun', (TX, 0, Z - .02), 'hull', arc=[0, 45])
     e.box(-2.05, 1.30, -.17, .17, Z - .36, Z - .20, 'paint', .02)                                                # long cradle: the breech runs back on it
     for s in (-1, 1): e.box(-2.05, 1.30, s * .17, s * .205, Z - .22, Z - .175, 'steel'); e.rivets([(-1.95 + .30 * k, s * .172, Z - .30) for k in range(10)], (0, s, 0), .016, 'paint')
+    with e.levels(3): e.prism([(-2.05, Z - .36), (1.45, Z - .42), (1.05, Z + .38), (-.95, Z + .38)], -.15, .15, 'paint')      # cradle and both cylinders as one lump
     e.lathe([(-1.0, .08), (1.34, .08), (1.36, .11), (1.50, .115), (1.58, .09), (1.62, .04)], 10, 'paint', at(0, 0, Z - .32))
     e.lathe([(-.98, .10), (-.94, .13), (.05, .13), (.07, .115), (.98, .115), (1.02, .125), (1.08, .115), (1.12, .07)], 12, 'paint', at(0, 0, Z + .30))
     e.box(-.80, -.30, -.15, .15, Z + .10, Z + .28, 'paint', .03); e.box(-.05, .12, -.16, .16, Z + .08, Z + .28, 'paint', .03)
@@ -62,6 +63,7 @@ def eighteen(name, length, profile, bore, muzzle):
 
     b = g.part('barrel', (0, 0, Z), 'gun', recoil=1.10, stow=[-.95, 0, 0, 0, 0, 0])
     barrel(b, 0, Z, profile, 'paint', bore, 18)
+    with b.levels(3): b.beam((BACK, 0, Z), (muzzle, 0, Z), .36, .36, 'paint', bore * 3.2, bore * 3.2)
     b.box(BACK, BACK + .62, -.24, .24, Z - .22, Z + .23, 'paint', .05); b.box(BACK + .10, BACK + .42, -.29, .25, Z - .13, Z + .13, 'steel', .015)
     b.lathe([(-.004, bore * 1.5), (0, bore * 1.2)], 12, 'bore', at(BACK, 0, Z, rz=180)); b.box(BACK + .62, .6, -.12, .12, Z - .19, Z - .12, 'paint2')
     b.beam((BACK + .25, -.28, Z + .10), (BACK + .05, -.36, Z + .30), .035, .04, 'steel')
@@ -146,7 +148,7 @@ def mrs18():
     def wheel(w): disc_wheel(w, R, .24, 0, .82); hole_ring(w, R, .24, 8, R * .60, .065)
     wheels(g, wheel, TR, R)
     g.place('hitch', (-6.46, 0, .42), (-1, 0, 0), 'hull')
-    crew(g, (-1.9, 1.35), (-1.9, -1.35), (-3.6, .75), (-3.7, -.8), (-4.8, 1.1), (-5.2, -1.1), (-4.4, 3.0, 0))
+    crew(g, (-1.75, .98, -90, .525), (-1.75, -.98, 90, .525), (-3.35, .78, -73, .525), (-3.35, -.78, 73, .525), (-4.8, 1.1), (-5.2, -1.1), (-4.4, 3.0, 0))
     return g.build('big')
 
 

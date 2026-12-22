@@ -202,12 +202,12 @@ def hs123():
     lo = Wing([(.35, .75, 1.35, Z - .42, .12), (3.3, .62, 1.15, Z - .20, .11), (3.85, .45, .85, Z - .16, .10), (4.0, .28, .5, Z - .15, .09)]); lo.draw(h, 'paint')
     for s in (-1, 1):
         balken(h, up, .72, s * 3.7, .52); balken(h, lo, .08, s * 2.75, .40, -1)
-        with h.levels(3): h.box(.75, 1.05, s * .82, s * 1.0, .5, Z - .35, 'paint')
         with h.levels(3): h.beam((.30, s * 2.55, Z - .20), (.95, s * 2.95, Z + 1.27), .26, .10, 'paint')
         h.beam((.30, s * 2.55, Z - .20), (.95, s * 2.95, Z + 1.27), .26, .05, 'paint'); h.beam((1.2, s * .30, Z + .48), (1.1, s * .62, Z + 1.22), .16, .04, 'paint'); h.beam((.4, s * .30, Z + .5), (.5, s * .62, Z + 1.24), .12, .04, 'paint')
         spat(h, .95, s * 1.05, (Z - .36, .75)); cross_(h, lambda o, m, k, s=s: body_mark(h, hw, o, m, k, s), (-3.0, Z + .16), .29, wide=.42, rim=.11)
         for y in (2.0, 2.4): bomb(h, (.15, s * y, Z - .62 + y * .05), .10, 1.0)
     fin(h, [(-3.9, Z + .42), (-4.55, Z + 1.15), (-4.95, Z + 1.30), (-5.35, Z + 1.18), (-5.55, Z + .8), (-5.5, Z + .1), (-4.4, Z + .3)], .10, 'paint'); tailplane(h, 1.65, -3.95, 1.25, .8, Z + .42, struts=-.35)
+    with h.levels(3): h.box(-5.1, -3.95, -1.6, 1.6, Z + .39, Z + .45, 'paint')
     wheel_of(h, (-4.6, 0, Z - .42), .15, .09); h.beam((-4.4, 0, Z), (-4.6, 0, Z - .40), .05, .05, 'paint2'); propeller(g, (3.06, 0, Z), 1.45, blades=2, spin=(.24, .14), chord=.24); stands(h, 1.0, 11)
     g.place('muzzle_mg', (2.6, .2, Z + .58)); g.place('bomb', (.15, 2.0, Z - .55)); g.place('seat_1', (-.8, 0, Z + .1))
     return g.build('aircraft')
@@ -338,6 +338,7 @@ def pzl37():
         with h.at(Matrix.Translation((0, s * 2.3, 0))):
             fin(h, [(-6.5, Z + .05), (-6.7, Z + .95), (-7.0, Z + 1.28), (-7.45, Z + 1.28), (-7.7, Z + .95), (-7.75, Z + .1), (-7.55, Z - .38), (-7.1, Z - .45), (-6.65, Z - .25)], .11, 'paint')
             with h.levels(0, 1): chequer(lambda o, m, k, s=s: h.shell([(x, s * (.062 + .003 * k), z) for x, z in o], [list(range(4)) if s < 0 else list(range(4))[::-1]], m, None, False), (-7.12, Z + .55), .20)
+    with h.levels(3): h.box(-7.5, -6.05, -2.3, 2.3, Z + .24, Z + .31, 'paint')
     Wing([(.03, -5.95, 1.55, Z + .28, .10), (2.3, -6.15, 1.35, Z + .28, .09)]).draw(h, 'paint'); h.beam((-6.3, 0, Z), (-6.5, 0, Z - .45), .06, .06, 'paint2'); wheel_of(h, (-6.52, 0, Z - .5), .19, .11); stands(h, 1.15, 10)
     g.place('muzzle_mg', (5.8, 0, Z - .24)); g.place('bomb', (0, 0, Z - .8)); g.place('seat_1', (2.0, 0, Z + .2))
     return g.build('aircraft')

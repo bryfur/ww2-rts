@@ -82,12 +82,14 @@ bool Navy::sound() const {
     for (auto& [i, b] : works_) ok &= i >= 0 && size_t(i) < batteries.size() && b.nation < kNations;
     for (auto& q : squadrons) {
         ok &= q.nation < kNations && q.kind < Kind::kKinds && port(q.home) && port(q.port) && port(q.station) && q.path.size() == q.limit.size();
-        for (auto* t : {&q.task, &q.next}) ok &= t->order < Order::kOrders && port(t->port) && t->squadron >= -1 && t->squadron < m;
+        for (auto* t : {&q.task, &q.next}) ok &= t->order < Order::kOrders && port(t->port) && t->squadron < m && (t->squadron >= -1 || (t->order == Order::Escort && convoy(t->squadron).route < int(book->routes.size())));
         for (int i : q.ships) ok &= i >= 0 && i < n;
     }
     for (auto* all : {&salvoes, &before.salvoes}) for (auto& v : *all) ok &= v.by < n && v.at < n && (v.by > -2 || size_t(-2 - v.by) < batteries.size()) && (v.at > -2 || size_t(-2 - v.at) < batteries.size());
     for (auto* all : {&blows, &before.blows}) for (auto& b : *all) ok &= b.ship < n;
     for (auto& k : known) ok &= k.size() <= squadrons.size();
+    ok &= (shy.empty() || shy.size() == size_t(kNations);
+    for (auto& f : flights) ok &= f.nation < kNations;
     for (auto& k : needs_) ok &= k.size() == book->basins.size();
     ok &= traffic.size() == book->routes.size();
     return ok && (needs_.empty() || needs_.size() == size_t(kNations));

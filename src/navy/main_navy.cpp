@@ -85,6 +85,7 @@ static int wars(const std::string& data, const std::string& id, int days, int ru
     std::vector<double> spent(size_t(runs), 0.0);
     std::vector<std::map<int, std::map<std::string, double>>> means(static_cast<size_t>(runs));       // by month: what was done, beside what came of it
     std::atomic<int> next{0};
+    std::atomic<bool> back{true};                                // the first war, saved and opened
     auto one = [&](int r) {
         campaign::Campaign c = start;
         c.seed = seed + uint64_t(r);
@@ -110,7 +111,7 @@ static int wars(const std::string& data, const std::string& id, int days, int ru
         spent[size_t(r)] = std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count();
         all[size_t(r)] = books(c.sea, end);
         for (auto& s : c.sea.ships) if (c.nations[s.nation].name == "Poland" || (runs == 1 && s.gone())) fates[size_t(r)][s.name] = s.gone() ? s.fate.substr(0, s.fate.find(',')) + (runs == 1 ? ", " + calendar::words(s.endHour / 24) : "") : s.squadron >= 0 && c.sea.squadrons[size_t(s.squadron)].port >= 0 ? "at " + c.sea.book->ports[size_t(c.sea.squadrons[size_t(s.squadron)].port)].name : "afloat";
-        if (r == 0) { campaign::Campaign again = start; const auto bytes = c.save(); printf("a save of %zu bytes, %zu of them the sea's%s\n", bytes.size(), c.sea.save().size(), again.load(bytes) && again.hash() == c.hash() ? "" : ": IT DOES NOT COME BACK"); }
+        if (r == 0) { campaign::Campaign again = start; const auto bytes = c.save(); back = again.load(bytes) && again.hash() == c.hash(); printf("a save of %zu bytes, %zu of them the sea's%s\n", bytes.size(), c.sea.save().size(), back ? "" : ": IT DOES NOT COME BACK"); }
     };
     std::vector<std::thread> pool;
     for (int t = 0; t < std::min(threads, runs); ++t) pool.emplace_back([&] { for (int r; (r = next++) < runs;) one(r); });
@@ -154,7 +155,7 @@ static int wars(const std::string& data, const std::string& id, int days, int ru
     std::map<std::string, std::map<std::string, int>> of;
     for (auto& f : fates) for (auto& [name, fate] : f) ++of[name][fate];
     for (auto& [name, f] : of) { printf("  %-28s", name.c_str()); for (auto& [w, k] : f) if (runs > 1) printf("  %s %d", w.c_str(), k); else printf("  %s", w.c_str()); printf("\n"); }
-    return 0;
+    return back ? 0 : 1;
 }
 
 int main(int argc, char** argv) {

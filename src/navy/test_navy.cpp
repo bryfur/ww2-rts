@@ -143,6 +143,10 @@ int main() {
         for (size_t k = 0; k < c.sea.squadrons.size(); ++k) if (const Squadron& q = c.sea.squadrons[k]; q.sea() && !q.ships.empty() && c.sea.fit(q) && (q.task.order == Order::Stay || q.task.order == Order::Move)) { ++moving; still[k] = c.sea.lead(int(k), 1800).speed < 0.3 ? still[k] + 1 : 0; if (still[k] > 3) ++idle; } else still[k] = 0;
     }
     check(moving > 200 && idle * 100 < moving, "hours stopped on the way home, of so many", double(idle));
+    campaign::Campaign later_ = war, on = c;
+    check(later_.load(c.save()) && later_.hash() == c.hash(), "a war with convoys at sea is saved and opened again");
+    for (int h = 0; h < 30; ++h) later_.step(), on.step();
+    check(later_.hash() == on.hash(), "and goes the same way");
     check(most >= 15 && most <= 40, "ships in the largest convoy", double(most));
     check(spread < 14000, "they keep together: metres between two at most", spread);
     check(leap < 5, "and do not leap at the full hour: metres", leap);

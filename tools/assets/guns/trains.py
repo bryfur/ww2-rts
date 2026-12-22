@@ -187,7 +187,7 @@ def boxcar():
 def locomotive():
     """A heavy goods engine of the Ty23 or German 44 to 57 sort: ten coupled wheels, tall boiler, four-axled tender. 21 m over buffers with it."""
     g = Model('Locomotive', coat((.17, .17, .17))); h = g.part('hull'); half = 10.4
-    for i, x in enumerate((1.0, 2.5, 4.0, 5.5, 7.0)): axle_pair(g, i + 1, x, .72, mat='redgear', spokes=11)
+    for i, x in enumerate((1.0, 2.5, 4.0, 5.5, 7.0)): axle_pair(g, i + 1, x, .72, mat='redgear', spokes=10)
     axle_pair(g, 6, 8.9, .45, mat='redgear', spokes=8)
     for i, x in enumerate((-8.9, -7.4, -4.9, -3.4)): axle_pair(g, i + 7, x, .48)
     with h.levels(3): h.box(.3, 7.7, -.85, .85, .15, 1.55, 'grime')
@@ -195,7 +195,7 @@ def locomotive():
     for q, x in ((1, 9.86), (-1, -9.86)):
         for s in (-1, 1): h.lathe([(0, .10), (.30, .085), (.31, .055), (.50, .055), (.51, .20), (.55, .19)], 10, 'grime', look((x, s * .88, BUFFER), (x + q, s * .88, BUFFER)))
     B = at(0, 0, 2.95); h.lathe([(.3, .92), (3.2, .92), (3.3, .86), (7.6, .84)], 20, 'black', B, caps=(1, 0)); h.lathe([(7.55, .84), (7.6, .90), (9.25, .90), (9.32, .82), (9.40, .40), (9.41, 0)], 20, 'smokebox', B, caps=(0, 0))
-    for x, q in ((.42, .93), (1.35, .93), (2.3, .93), (3.12, .93), (4.1, .862), (5.0, .858), (5.9, .854), (6.8, .850), (7.52, .846), (9.22, .905)): h.lathe([(x - .035, q), (x - .034, q + .010), (x + .034, q + .010), (x + .035, q)], 20, 'band', B, caps=(0, 0))      # bands that hold the lagging
+    for x, q in ((.42, .93), (1.35, .93), (2.3, .93), (3.12, .93), (4.1, .862), (5.0, .858), (5.9, .854), (6.8, .850), (7.52, .846), (9.22, .905)): h.lathe([(x - .035, q + .008), (x + .035, q + .008)], 20, 'band', B, caps=(0, 0))      # bands that hold the lagging
     h.lathe([(9.405, .30), (9.46, .28), (9.47, 0)], 12, 'band', B, caps=(0, 0)); h.beam((9.47, -.24, 2.95), (9.47, .24, 2.95), .03, .05, 'tyre'); h.beam((9.38, .74, 2.70), (9.38, .74, 3.20), .05, .07, 'band')      # the door's middle, its handle and hinge
     h.box(.2, 3.1, -.85, .85, 1.45, 2.6, 'black', .05); h.box(7.9, 9.0, -.55, .55, 1.25, 2.2, 'black')
     for s in (-1, 1):

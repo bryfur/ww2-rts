@@ -269,6 +269,8 @@ int64_t Economy::needBase() const {
     return mul(capacity(Mines), D.get("miners_per_mt"), 1000000000) + mul(capacity(Steelworks), D.get("steelmen_per_mt"), 1000000000) + D.get("chemists")
         + mul(D.get("chemists_more"), capacity(Powder) * 1000 / std::max<int64_t>(1, D.norm[Powder]) + capacity(Synthetic) * 1000 / std::max<int64_t>(1, D.norm[Synthetic]), 1000);
 }
+// What a week of so many hours gets done, thousandths of one of 48. Of an hour less a fifth is made up by working faster: ours.
+int64_t Economy::hours() const { return 1000 + (policy.week - 48) * 1000 / 60; }
 int64_t Economy::needFloor() const {                            // machines being moved keep half their men
     return (part(sum(floor_, kShops), std::min(1000, region(kPlants))) + moving() / 2) * 1000 / std::max<int64_t>(1, data->get("rm_per_worker"));
 }
@@ -290,7 +292,7 @@ void Economy::monthBegins() {
 
     // The month's building: steel, and hands to put it up. First what keeps the works standing, then new ones.
     if (day_ > D.begins) {
-        int64_t hands = part(workers(Build), 1000 - policy.railTroops) * D.get("steel_per_builder");
+        int64_t hands = part(part(workers(Build), 1000 - policy.railTroops), hours()) * D.get("steel_per_builder");
         int64_t s = std::min(use_[ForBuilding], hands), upkeep = D.get("upkeep_steel");
         use_[ForBuilding] -= s, now_.steelTo[ForBuilding] = s;
         if (s < upkeep) for (int p = 0; p < kPlants; ++p) capacity_[p] -= mul(capacity_[p] / 250, upkeep - s, upkeep);
@@ -504,7 +506,7 @@ void Economy::materials(int dim) {
     }
 
     // Hands in the mines, steelworks and chemical works.
-    int64_t hands = part(std::min<int64_t>(1000, mul(1000, workers(Base), std::max<int64_t>(1, needBase()))), 1000 - slack());
+    int64_t hands = part(std::min<int64_t>(std::max<int64_t>(1000, hours()), mul(hours(), workers(Base), std::max<int64_t>(1, needBase()))), 1000 - slack());
 
     // Coal goes to whoever keeps the rest moving, then to industry, then to stoves.
     int64_t mined = part(part(capacity(Mines) / dim, hands), railShare_[LoadCoal]);
@@ -597,7 +599,7 @@ void Economy::materials(int dim) {
 void Economy::shops(int dim) {
     const Data& D = *data;
     int64_t skilled = workers(Arms) - green_ / 2;
-    int64_t hands = std::min<int64_t>(1000, mul(1000, skilled, std::max<int64_t>(1, needFloor())));
+    int64_t hands = std::min<int64_t>(std::max<int64_t>(1000, hours()), mul(hours(), skilled, std::max<int64_t>(1, needFloor())));       // a longer week is more from the same bench
     int64_t pace = part(part(part(hands, 1000 - slack()), power_), haul());
     pace = part(part(pace, D.productivity(now_.month)), std::min(1000, region(kPlants)));
     const int64_t all = sum(floor_, kShops);
@@ -960,6 +962,7 @@ void Economy::monthEnds() {
     int64_t c = part(ration_, 400) + part(std::min<int64_t>(1000, civilGoods_), 200) + part(trades, 250) + part(homeCoal_, 100) + part(std::min<int64_t>(1000, (civilPetrol_ + civilDiesel_) / 2), 50);
     // In peace much of what people eat and wear is bought abroad, and who has no work lives on little.
     if (peace_.on) c -= part(1000 - met(FromFood), 250) + part(1000 - met(FromFibres), 200) + mul(peace_.idle, 1, 60000);
+    c += (48 - policy.week) * 4;                                // an hour at home is worth something too. Ours
     comfort_ = int32_t(std::clamp<int64_t>(c, 0, 1000));
     for (int u = 0; u < kUses; ++u) {                           // who has all he can work is owed nothing
         const bool full = use_[u] * 10 >= mul(given_[u], D.get("steel_buffer_days") * 9, std::max(1, now_.days));
@@ -982,7 +985,7 @@ void Economy::fill(Month& m) const {
     std::copy(service_, service_ + kServices, m.service);
     m.railWant /= 1000, m.railDone /= 1000, m.ration = ration_, m.comfort = comfort_, m.machines = int32_t(machines_), m.stores = int32_t(stores_);
     m.hands[0] = needFloor(), m.hands[1] = needBase();
-    m.earned = trades() ? peace_.earned : 0, m.exchange = peace_.exchange, m.idle = peace_.idle, m.reserve = reserve(), m.outlay = peace_.outlay, m.debt = peace_.debt, m.prices = peace_.prices;
+    m.earned = trades() ? peace_.earned : 0, m.exchange = peace_.exchange, m.money = policy.money, m.idle = peace_.idle, m.reserve = reserve(), m.outlay = peace_.outlay, m.debt = peace_.debt, m.prices = peace_.prices;
     for (int k = 0; k < kAbroad; ++k) {
         m.spent[k] = peace_.spent[k][Free] + peace_.spent[k][Clearing], m.wanted[k] = peace_.want[k][Free] + peace_.want[k][Clearing];
         m.freeSpent[k] = peace_.spent[k][Free], m.freeWanted[k] = peace_.want[k][Free];
@@ -1294,7 +1297,7 @@ template <class F> void walk(Policy& p, const Data& d, F&& f) {
     static const char* const abroad[kAbroad] = {"food", "fibres", "ore", "oil", "metals", "rubber", "rest", "arms"};
     for (int i = 0; i < kAbroad; ++i) f(std::string("abroad.") + abroad[i], p.abroad[i], 0, kMost);
     f("freeexport", p.dollars, 0, 1000);
-    f("term", p.term, 6, 36), f("courses", p.courses, 0, 100000), f("cadets", p.cadets, 0, 6000), f("spares", p.spares, 0, 300);
+    f("term", p.term, 6, 36), f("courses", p.courses, 0, 100000), f("cadets", p.cadets, 0, 6000), f("spares", p.spares, 0, 300), f("week", p.week, 36, 66), f("money", p.money, 200, 1500);
 }
 }  // namespace
 bool set(Policy& p, const Data& d, std::string_view key, int64_t value) {

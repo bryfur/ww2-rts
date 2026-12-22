@@ -84,7 +84,7 @@ bool curve(Files& f, const std::string& id, int month, int64_t v) {
     Data& d = *f.data;
     Curve* c = id == "productivity" ? &d.productivity : id == "copper_shell" ? &d.copperShell : id == "copper_arms" ? &d.copperArms : id == "steel_shell" ? &d.steelShell
         : id == "foreign" ? &d.foreign : id == "harvest" ? &d.harvest : id == "rail_weather" ? &d.railWeather : id == "camps" ? &d.camps
-        : id == "exports" ? &d.exports : id == "invisibles" ? &d.invisibles : id == "invisibles_free" ? &d.invisiblesFree : id == "labour_service" ? &d.labour : id == "income" ? &d.income : nullptr;
+        : id == "money" ? &d.money : id == "exports" ? &d.exports : id == "invisibles" ? &d.invisibles : id == "invisibles_free" ? &d.invisiblesFree : id == "labour_service" ? &d.labour : id == "income" ? &d.income : nullptr;
     if (!c && id.rfind("route.", 0) == 0) { int r = d.route(std::string_view(id).substr(6)); if (r >= 0) c = &d.routes[size_t(r)].scale; }
     if (!c) return false;
     c->at.push_back({month, v});

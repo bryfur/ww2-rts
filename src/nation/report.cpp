@@ -27,9 +27,9 @@ std::string number(int64_t n);
 std::string million(int64_t n) { if (n < 95000) return number(n / 100 * 100); char b[32]; std::snprintf(b, sizeof b, "%.1f million", double(n) / 1e6); return b; }
 std::string low(std::string s) { if (!s.empty()) s[0] = char(std::tolower(static_cast<unsigned char>(s[0]))); return s; }
 // Weapons and gold that belonged to others, added to a list of what was taken.
-void booty(std::string& what, const int64_t* arms, int64_t gold, const Names& n) {
+void booty(std::string& what, const int64_t* arms, int64_t gold, const Names& n, double rate) {
     for (int k = 0; k < kKinds; ++k) if (arms[k]) what += (what.empty() ? "" : ", ") + number(arms[k]) + " " + low(kKindName[k]);
-    if (gold) what += (what.empty() ? "" : ", ") + std::string("gold and foreign currency worth ") + number(int64_t(double(gold / 1000) * n.rate)) + " million " + n.money;
+    if (gold) what += (what.empty() ? "" : ", ") + std::string("gold and foreign currency worth ") + number(int64_t(double(gold / 1000) * rate)) + " million " + n.money;
 }
 template <class T> int64_t total(const T* v, int n) { int64_t s = 0; for (int i = 0; i < n; ++i) s += v[i]; return s; }
 }  // namespace
@@ -37,7 +37,8 @@ template <class T> int64_t total(const T* v, int n) { int64_t s = 0; for (int i 
 std::vector<std::string> Economy::report(const Month& m) const {
     const Data& D = *data;
     const Names& N = D.names;
-    auto money = [&](int64_t thousands) { return number(int64_t(double(thousands) * N.rate / 1000)); };      // in millions
+    const double rate = N.rate * 1000 / double(m.money);
+    auto money = [&](int64_t thousands) { return number(int64_t(double(thousands) * rate / 1000)); };      // in millions, by the money of that month
     std::vector<std::string> out;
     auto say = [&](std::string s) { out.push_back(std::move(s)); };
     const int year = dateOfMonth(m.month).year, mon = dateOfMonth(m.month).month;
@@ -69,7 +70,7 @@ std::vector<std::string> Economy::report(const Month& m) const {
         for (int k = 0; k < kMats; ++k) if (m.seized[k]) what += (what.empty() ? "" : ", ") + kt(m.seized[k], m.seized[k] < 20000000) + " thousand tonnes of " + low(kMatName[k]);
         if (m.wagons) what += (what.empty() ? "" : ", ") + number(m.wagons) + " goods wagons";
         if (m.locomotives) what += (what.empty() ? "" : ", ") + number(m.locomotives) + " locomotives";
-        booty(what, m.arms, m.gold, D.names);
+        booty(what, m.arms, m.gold, D.names, rate);
         for (size_t i = 0; i < D.robbed.size(); ++i) if (m.robbed >> i & 1) whose += (whose.empty() ? "" : "; ") + D.robbed[i];
         say("Plunder: this month " + N.land + " took " + what + " from " + whose + ". They are in the figures of this report.");
     }
@@ -120,7 +121,7 @@ std::vector<std::string> Economy::report(const Month& m) const {
             + " paid. " + N.bank + " has " + money(m.exchange) + " in gold and foreign money" + (m.clearing || N.german ? "; " + std::string(m.clearing >= 0 ? "other countries owe us " : "we owe other countries ") + money(std::llabs(m.clearing)) + " in clearing" : std::string()) + "." + (lacking.empty() ? "" : " Of every hundred parts that were wanted nothing came for: " + lacking + "."));
     }
     if (peace) {
-        say("The forces cost " + money(m.outlay) + " million " + N.money + ". What they have cost above the taxes since the start, in bills and loans: " + number(int64_t(double(m.debt / 1000000) * N.rate)) + " thousand million. Prices stand at " + std::to_string(m.prices / 10) + " per cent of the start, held down by decree.");
+        say("The forces cost " + money(m.outlay) + " million " + N.money + ". What they have cost above the taxes since the start, in bills and loans: " + number(int64_t(double(m.debt / 1000000) * rate)) + " thousand million. Prices stand at " + std::to_string(m.prices / 10) + " per cent of the start, held down by decree.");
         if (N.german && m.month >= monthOf(dayOf({1938, 4, 1}))) say("What the state and its helpers take from Jews in these months, the fine, the businesses, the savings of those who flee, is in no figure of this report. The real budget had it, and the arms it paid for were bought with it as well.");
         say("Without work, by the count of the labour exchanges: " + million(m.idle) + ". Not in the count: " + number(m.labour) + " men in the labour service, " + number(m.courses) + " in the short courses of the army, and the soldiers; the women who gave up their work for a marriage loan; and the Jews who were driven out of theirs.");
         say("At home and to be called up: " + million(m.reserves[Served]) + " who have served, " + million(m.reserves[Half]) + " who had ten weeks, " + million(m.reserves[Old]) + " soldiers of the old war. The army has " + number(m.officers) + " officers, " + percent(m.led) + " of what the General Staff reckons with" + (m.led < 700 ? "; new divisions learn slowly for want of them." : ".") + " Of a hundred combat aircraft " + std::to_string(m.fit / 10) + " can fly.");
@@ -243,7 +244,7 @@ std::vector<std::string> reckoning(const Economy& e, bool others) {
     out.push_back("Of every hundred hours worked for it, foreign workers and prisoners of war did " + std::to_string(100 * foreign / std::max<int64_t>(1, all)) + ", most of them by force. At the highest there were " + million(most) + " of them. The prisoners of the concentration camps are not counted in this.");
     std::string what, from;
     for (int k = 0; k < kMats; ++k) if (kg[k]) what += (what.empty() ? "" : ", ") + kt(kg[k], kg[k] < 20000000) + " thousand tonnes of " + low(kMatName[k]);
-    booty(what, arms, gold, D.names);
+    booty(what, arms, gold, D.names, D.names.rate * 1000 / double(e.policy.money));
     for (size_t i = 0; i < D.robbed.size(); ++i) if (whose >> i & 1) from += (from.empty() ? "" : "; ") + D.robbed[i];
     if (!what.empty() || wagons) out.push_back("It took " + what + (wagons ? (what.empty() ? "" : ", ") + number(wagons) + " goods wagons and " + number(engines) + " locomotives" : std::string()) + " from " + from + ". Steel, coal and ore from works that Germany had seized come on top. In part our estimate.");
     int64_t food = 0, eaten = 0;

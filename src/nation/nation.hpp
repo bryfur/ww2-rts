@@ -159,6 +159,7 @@ struct Data {
     std::vector<std::string> robbed;            // whose goods are seized: Economy::seize() names one by its place here
     std::vector<Pipeline> pipeline;
     std::vector<Cohort> cohorts;
+    Curve money;                                // history's Policy::money, which exports and invisibles were earned with
     Curve exports, invisibles, invisiblesFree, income;      // before the war, thousands of Reichsmark a month: what exports earn, what debts and services take (in clearing, in free currency), what the state has for its forces
     Curve productivity, copperShell, copperArms, steelShell, foreign, harvest, railWeather, camps, labour;    // camps: prisoners held, for the report alone; labour: young men in the labour service
     int64_t stock[kMats] = {}, shells[kShells] = {}, capacity[kPlants] = {}, floor[kShops] = {};
@@ -207,6 +208,8 @@ struct Policy {
     int term = 12;                              // months a recruit serves, before the war
     int64_t courses = 0;                        // men a month who never served and are taught for ten weeks
     int cadets = 1600;                          // a year, to be officers two years later
+    int week = 48;                              // hours a worker is at the works
+    int money = 1000;                           // what the country's money is worth in gold, thousandths of the first day's
     int spares = 100;                           // thousandths of the aircraft works that make engines and parts for machines that fly already
     int olds = 0;                               // thousandths of what the field army lacks that is kept back from new divisions
     bool cadre = false;                         // a new division gets a tenth of its men from old ones: it learns faster, they lose their best
@@ -273,6 +276,7 @@ struct Month {                                  // the books of one month, the s
     int64_t seized[kMats] = {}, wagons = 0, locomotives = 0;    // taken from others this month; railway stock in pieces
     int64_t arms[kKinds] = {}, gold = 0;        // the same: weapons in pieces; gold and foreign currency, thousands of Reichsmark
     int64_t robbed = 0;                         // from whom: bits by Data::robbed
+    int64_t money = 1000;                       // Policy::money of that month: what turns Reichsmark into the money of the day
     int64_t lootedWagons = 0, lootedLocomotives = 0;            // since the war began
     int64_t occupied[kPlants] = {};             // thousandths of the capacity that stands in works taken from others
     int64_t food[kLands] = {}, mouths = 0;     // taken from others this month, by Data::lands; what Germany, its forces and its workers would eat
@@ -398,6 +402,8 @@ private:
     int64_t workers(Pool p) const { return men_[p] + women_[p] + foreign_[p]; }
     int64_t issue(Kind k, int64_t want, int64_t* byDesign);     // newest models first, from the depots; returns how much
     int region(int plant) const;                // thousandths of the 1939 plants in regions held and working
+    int64_t hours() const;                      // what the working week gets done, thousandths
+    int64_t dear() const;                       // the money against what history made of it that month, thousandths: over a thousand it is dearer
     int64_t needFloor() const;                  // workers the shops need
     int64_t needBase() const;                   // and the mines, steelworks and chemical works
     int64_t slack() const;                      // thousandths of work lost because life has become too hard

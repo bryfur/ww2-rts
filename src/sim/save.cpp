@@ -7,11 +7,11 @@
 
 namespace sim {
 namespace {
-constexpr char kMagic[7] = {'W', 'W', '2', 'B', 'A', 'T', 'T'};      // and the version, a digit: 2 has beats, words and fire in the air, 3 any number of weapons, 4 the day the war began, 5 shelled ground
+constexpr char kMagic[7] = {'W', 'W', '2', 'B', 'A', 'T', 'T'};      // and the version, a digit: 2 has beats, words and fire in the air, 3 any number of weapons, 4 the day the war began, 5 shelled ground, 6 guns from outside
 
 struct Writer {
     std::vector<uint8_t> out;
-    int version = 5;
+    int version = 6;
     bool ok = true;
     template <class T> void number(T& v) { static_assert(std::is_arithmetic_v<T> || std::is_enum_v<T>); auto* p = reinterpret_cast<const uint8_t*>(&v); out.insert(out.end(), p, p + sizeof v); }
     void text(std::string& s) { auto n = uint32_t(s.size()); number(n), out.insert(out.end(), s.begin(), s.end()); }
@@ -107,6 +107,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
     }
     auto count = [&](Tally& t) { all(t.men[0], t.men[1], t.machines[0], t.machines[1]); };
     if (a.version >= 5) a.list(torn, [&](Torn& t) { for (uint16_t& n : t.count) a.number(n); all(t.x, t.y, t.lit); });
+    if (a.version >= 6) a.list(outside, [&](Outside& g) { all(g.id, g.side, g.weapon, g.guns, g.x, g.y, g.rounds, g.start, g.end, g.aimX, g.aimY, g.spread, g.heavy); });
     if (a.version >= 3) { a.list(tally, count); for (Tally& t : besides) count(t); return; }
     tally.assign(17, {});                                       // room for seventeen weapons and three others
     for (Tally& t : tally) count(t);
@@ -122,6 +123,7 @@ bool Battle::sound() const {
     auto fire = [&](const FireTask& f) { return side(f.side); };
     bool ok = tick >= 0 && in(beats, 1, 61) && in(beat, 0, beats) && in(asked_, 0, int(wanted_.size()) + 1);
     for (const Volley& v : volleys) ok &= in(v.shooter, 0, nc) && in(v.target, -1, nc) && in(v.weapon, 0, weaponCount()) && in(v.left, 1, beats + 1) && v.men >= 0 && v.noise >= 0;
+    for (const Outside& g : outside) ok &= side(g.side) && in(g.weapon, 0, weaponCount()) && g.rounds >= 0 && g.guns >= 0 && g.spread >= 0;
     for (const Hit& t : landing) ok &= in(t.shooter, 0, nc) && in(t.target, 0, nc) && in(t.weapon, 0, weaponCount()) && in(t.kind, 0, kKinds);
     for (const Company& c : companies) {
         ok &= in(c.type, 0, nt) && in(c.battalion, -1, nb) && side(c.side) && in(c.knownAs, -1, nt) && in(c.target, -1, nc) && uint8_t(c.state) <= uint8_t(State::Left) && uint8_t(c.order) <= uint8_t(Order::FallBack);
@@ -161,13 +163,13 @@ std::vector<uint8_t> Battle::save() const {
 }
 std::string Battle::sceneOf(const std::vector<uint8_t>& b) {
     std::string s;
-    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '5') return s;
+    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '6') return s;
     Reader r{b.data() + 8, b.data() + b.size() - 8, b[7] - '0'};
     r.text(s);
     return s;
 }
 bool Battle::load(const std::vector<uint8_t>& b) {
-    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '5') return false;
+    if (b.size() < 16 || std::memcmp(b.data(), kMagic, 7) || b[7] < '1' || b[7] > '6') return false;
     uint64_t check = 0;
     std::memcpy(&check, b.data() + b.size() - 8, 8);
     if (check != sum(b.data(), b.size() - 8)) return false;

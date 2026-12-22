@@ -308,6 +308,22 @@ struct Torn {
 void addTorn(std::vector<Torn>& to, const std::vector<Torn>& from, int dx, int dy);
 struct Burst { int shooter, weapon; Torn::Kind kind; int32_t x, y; uint16_t number; int when; };       // for drawing: a shell on its way to that cell, there the how manieth; -1 -1: a load of bombs; seconds
 
+// Guns that take part from outside: a ship's, on water and often off this ground. It is told where to fire, or finds itself a mark among what its
+// side knows of; nothing here can hit it. Who runs the war fills the list, hour by hour, and settles what was fired. outside.cpp
+struct Outside {
+    uint32_t id = 0;                                            // its own chance, never a company's number: kOutside + anything
+    Side side = Side::Germany;
+    int weapon = 0, guns = 0;                                   // a row of weapons.tsv: see shipGun()
+    int32_t x = 0, y = 0;                                       // metres on this ground's axes, may lie beyond its edge
+    int rounds = 0;                                             // still to be fired
+    int start = 0, end = 0;                                     // tick
+    int32_t aimX = 0, aimY = 0;                                 // metres; 0 0: whatever is known
+    int spread = 150;                                           // metres
+    int heavy = 0;                                              // men it has put out of action, thousandths: for whoever books it
+};
+constexpr uint32_t kOutside = 1u << 30;
+int shipGun(int calibre);                                       // the row of weapons.tsv for a ship's or a coast battery's gun of so many millimetres
+
 class Battle {
 public:
     Ground ground;
@@ -316,6 +332,7 @@ public:
     std::vector<Headquarters> headquarters;
     std::vector<FireTask> fires;
     std::vector<Strike> strikes;
+    std::vector<Outside> outside;
     std::vector<Strike> bombed;                                 // for drawing: those that flew this minute, where the bombs really fell
     Weather weather;
     std::vector<Smoke> smokes;
@@ -456,6 +473,7 @@ private:
     bool cutOff(const Company& c) const;
     std::pair<int32_t, int32_t> haven(const Company& c) const;      // where it goes when it breaks
     void bomb(const Strike& s);
+    void offshore();                                            // a beat of the guns outside
     void sky();
     void salvage();
     void forget(int company);

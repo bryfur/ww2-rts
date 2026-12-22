@@ -106,7 +106,8 @@ def coat(m, q, body, points, mane, heavy=0.0):
         P, U, F, W = [], [], [], []
         for i, (c, w) in enumerate(zip(crest, ww)):
             k = i / (len(crest) - 1)
-            P += [c + Y * 0.018 - Z * 0.01, c + Z * 0.035, c - Y * 0.085 - Z * 0.02, c - Y * (0.115 + 0.02 * heavy) - Z * (0.19 + 0.05 * heavy) + X * 0.02]
+            h = 1 + 0.32 * heavy
+            P += [c + Y * 0.018 - Z * 0.01, c + Z * 0.035, c - Y * 0.092 * h - Z * 0.02, c - Y * 0.125 * h - Z * (0.19 + 0.05 * heavy) + X * 0.02]
             U += list(C['mane'].at([0, 0.2, 0.5, 1], [k] * 4))
             W += [w] * 4
         for i in range(len(crest) - 1):

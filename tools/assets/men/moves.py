@@ -386,6 +386,7 @@ def lying(turn=12, up=20, spread=1.0):
 
 
 def prone_aim(p, yaw=0.0, pitch=0.0, **more):
+    p.bipod = 1.0
     shoulder(p, yaw, pitch, at=V(0.095, 0.05, 0.035), left=(V(0.235, 0, -0.022), V(1, 0, 0), unit(V(0, 0.15, 1))), **more)
 
 

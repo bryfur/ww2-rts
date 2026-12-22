@@ -188,4 +188,4 @@ def turret(v):
 def build(v): gear_4(v); hull(v); turret(v)
 
 
-if __name__ == '__main__': make('Pz4', build, 'german1939', seed=(3.1, .7, 0))
+KINDS = {'Pz4': (build, 'german1939', (3.1, .7, 0))}

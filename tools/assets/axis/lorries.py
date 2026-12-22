@@ -84,7 +84,7 @@ def loads(v, h, load, bed, top, bows=4, mat='tilt'):
 # Mercedes-Benz L 3000: 6.24 by 2.35 by 2.60 m, wheelbase 3.80 m, upright radiator, high wooden body over its own mudguards
 # (truck-encyclopedia.com; proportions from a side and front view there).
 def mercedes(v, load='tilt'):
-    h = v.part('hull'); L = v.level; ax = 2.24; k = dict(axles=[(ax, .84, 0), (-1.56, .82, .25)], r=.475, bed=(-3.1, .46), frame=.78)
+    h = v.part('hull'); L = v.level; ax = 2.24; k = dict(axles=[(ax, .84, 0), (-1.56, .82, .25)], r=.475, bed=(-3.1, .46), frame=.78, nose=3.09)
     wheels(v, k['axles'], .475, .20, holes=8, rim=.64); underside(h, k)
     bonnet(h, [(1.36, 1.36, .62, .80, 1.44, 1.72), (2.0, 2.0, .42, .80, 1.40, 1.60), (2.62, 2.62, .33, .74, 1.36, 1.53)], louvres=18)
     grille(h, 2.63, 2.63, .28, .28, .80, 1.42, 11)
@@ -94,7 +94,7 @@ def mercedes(v, load='tilt'):
         path = [(2.78, .60)] + over(ax, .60, 22, 150, 6, .60) + [(1.50, .62)]
         mudguard(h, path, .42, 1.06, .06, keep=(0, 2, 4, 6, 7) if L == 1 else (0, 2, 5, 7))
         mudguard(h, over(-1.56, .62, 15, 165, 6, .56), .60, 1.12, .04, keep=(0, 2, 3, 5) if L == 1 else (0, 2, 3, 5))
-        h.box(.58, 1.46, .84, 1.06, .44, .48, 'dark', 0)
+        h.box(.58, 1.50, .80, 1.06, .57, .61, 'dark', 1)
         h.box(-.32, .10, .74, 1.02, .58, .90, 'paint', 1)
         if L == 0: h.poly([(2.78, .43, .62), (2.6, .43, .98), (2.24, .43, 1.18), (1.8, .43, 1.02), (1.6, .43, .7)][::-1], 'paint', 0)
     for s in (1, -1): headlamp(h, (2.66, s * .56, 1.13), .105, stalk=.10, lod=1); h.tube([(2.98, s * 1.05, .70), (2.98, s * 1.05, 1.25)], .010, 3, 'white', 0)
@@ -112,7 +112,7 @@ def mercedes(v, load='tilt'):
 
 # Ford G 917 T (3 t, 1939): 6.4 by 2.25 m, wheelbase 3.99 m: numbers from memory of the V 3000 family, unchecked; the oval front from photographs.
 def ford(v, load='tilt'):
-    h = v.part('hull'); L = v.level; ax = 2.16; k = dict(axles=[(ax, .80, 0), (-1.74, .80, .24)], r=.46, bed=(-3.15, .28))
+    h = v.part('hull'); L = v.level; ax = 2.16; k = dict(axles=[(ax, .80, 0), (-1.74, .80, .24)], r=.46, bed=(-3.15, .28), nose=3.01)
     wheels(v, k['axles'], .46, .19, holes=10, rim=.62); underside(h, k)
     bonnet(h, [(1.42, 1.38, .60, .74, 1.36, 1.68), (2.05, 2.02, .44, .72, 1.36, 1.64), (2.62, 2.54, .34, .66, 1.24, 1.56), (2.80, 2.70, .22, .66, 1.14, 1.42)], louvres=6)
     grille(h, 2.806, 2.735, .15, .17, .74, 1.28, 13, horizontal=True)
@@ -134,7 +134,7 @@ def ford(v, load='tilt'):
 
 # An older lorry of about 1930 (the kind of a Magirus M 30 or Hansa-Lloyd): square cab, upright screen, flat mudguards. 5.9 by 2.2 m. No single type: a free composition.
 def old(v, load='sheet'):
-    h = v.part('hull'); L = v.level; ax = 2.0; k = dict(axles=[(ax, .78, 0), (-1.60, .80, .24)], r=.46, bed=(-2.95, .34))
+    h = v.part('hull'); L = v.level; ax = 2.0; k = dict(axles=[(ax, .78, 0), (-1.60, .80, .24)], r=.46, bed=(-2.95, .34), nose=2.92)
     wheels(v, k['axles'], .46, .19, holes=5, rim=.66); underside(h, k)
     bonnet(h, [(1.36, 1.36, .50, .80, 1.42, 1.60), (2.42, 2.42, .36, .80, 1.36, 1.52)], louvres=14)
     h.box(2.42, 2.50, -.38, .38, .74, 1.56, 'chrome', 1); grille(h, 2.502, 2.502, .32, .32, .80, 1.48, 9, bar='steel', frame_='chrome')
@@ -161,5 +161,3 @@ KINDS = {        # the game picks among GermanTruck, .1, .2 ... by chance
     'GermanTruck.6': (lambda v: mercedes(v, 'drums'), 'german1939', (11.1, 2.3, .6)),
     'GermanTruck.7': (lambda v: old(v, 'tilt'), 'civil_blue', (8.9, 5.0, .7)),
 }
-if __name__ == '__main__':
-    for n in [a for a in sys.argv if a in KINDS] or ['GermanTruck']: make(n, *KINDS[n][:2], seed=KINDS[n][2])

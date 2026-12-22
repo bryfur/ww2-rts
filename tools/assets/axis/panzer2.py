@@ -132,4 +132,4 @@ def turret(v):
     v.place('seat_commander', (TX - .08, TY, z(.48)), (1, 0, 0), 'turret')
 
 
-if __name__ == '__main__': make('Pz2', build, 'german1939', seed=(1.4, 6.1, .2))
+KINDS = {'Pz2': (build, 'german1939', (1.4, 6.1, .2))}

@@ -152,6 +152,4 @@ def normal(line):
     a, b = Vector(line[0]), Vector(line[1]); d = b - a; return (d.z, 0, -d.x) if d.x < 0 else (-d.z, 0, d.x)
 
 
-if __name__ == '__main__':
-    if 'B' in sys.argv: make('Pz1B', lambda v: build(v, B), 'german1939', seed=(9.4, 2.2, .3))
-    else: make('Pz1', lambda v: build(v, A), 'german1939', seed=(5.2, 1.1, 0))
+KINDS = {'Pz1': (lambda v: build(v, A), 'german1939', (5.2, 1.1, 0)), 'Pz1.1': (lambda v: build(v, B), 'german1939', (9.4, 2.2, .3))}

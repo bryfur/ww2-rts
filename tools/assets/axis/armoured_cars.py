@@ -179,6 +179,4 @@ def eight(v):
     heavy_turret(v, .72, 1.885, [(.72, .56, .27, .50), (.05, .72, .48, .46), (-.42, .66, .48, .42), (-.76, .40, .48, .36)], .165)
 
 
-KINDS = {'Car222': (lambda v: light(v, '222'), (2.0, 7.1, .5)), 'Car221': (lambda v: light(v, '221'), (6.0, 2.2, .1)), 'Car231': (six, (4.4, 9.1, .8)), 'Car231_8': (eight, (8.0, 3.7, .2))}
-if __name__ == '__main__':
-    for n in [a for a in sys.argv if a in KINDS] or ['Car222']: make(n, KINDS[n][0], 'german1939', seed=KINDS[n][1])
+KINDS = {'Car222': (lambda v: light(v, '222'), 'german1939', (2.0, 7.1, .5)), 'Car222.1': (lambda v: light(v, '221'), 'german1939', (6.0, 2.2, .1)), 'Car231': (six, 'german1939', (4.4, 9.1, .8)), 'Car231.1': (eight, 'german1939', (8.0, 3.7, .2))}

@@ -164,6 +164,5 @@ def room(p, rim, floor_z):
     p.line(rim, .03, 'paint', z=.006)
 
 
-KINDS = {'HalfTrack': (lambda v: tractor(v, KZ11), (3.2, 5.5, .4)), 'SdKfz10': (lambda v: tractor(v, KZ10), (7.4, 2.8, .1)), 'SdKfz7': (lambda v: tractor(v, KZ7), (1.1, 9.3, .7)), 'SdKfz251': (spw, (5.9, 6.4, .2))}
-if __name__ == '__main__':
-    for n in [a for a in sys.argv if a in KINDS] or ['HalfTrack']: make(n, KINDS[n][0], 'german1939', seed=KINDS[n][1])
+KINDS = {'HalfTrack': (lambda v: tractor(v, KZ11), 'german1939', (3.2, 5.5, .4)), 'SdKfz10': (lambda v: tractor(v, KZ10), 'german1939', (7.4, 2.8, .1)), 'SdKfz7': (lambda v: tractor(v, KZ7), 'german1939', (1.1, 9.3, .7)),
+    'SdKfz251': (spw, 'german1939', (5.9, 6.4, .2))}

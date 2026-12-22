@@ -188,5 +188,3 @@ KINDS = {
     'Kubelwagen': (lambda v: car(v, K170), 'german1939', (4.2, 8.8, .3)), 'Kfz15': (lambda v: car(v, K15), 'german1939', (9.6, 1.4, .8)), 'StaffCar': (lambda v: car(v, KSTAFF), 'field', (5.1, 3.6, .9)),
     'Fiat508': (lambda v: car(v, K508), 'polish_green', (2.7, 4.6, .4)),
 }
-if __name__ == '__main__':
-    for n in [a for a in sys.argv if a in KINDS] or ['Motorcycle']: make(n, *KINDS[n][:2], seed=KINDS[n][2])

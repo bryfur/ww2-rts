@@ -1,4 +1,34 @@
-panzer4.py
-panzer1.py
-panzer1.py B
-panzer2.py
+vehicle.py Pz4
+vehicle.py Pz1
+vehicle.py Pz1.1
+vehicle.py Pz2
+vehicle.py Pz3
+vehicle.py Pz3.1
+vehicle.py PzCommand
+vehicle.py PzCommand.1
+vehicle.py Pz35
+vehicle.py Pz38
+vehicle.py Car222
+vehicle.py Car222.1
+vehicle.py Car231
+vehicle.py Car231.1
+vehicle.py HalfTrack
+vehicle.py SdKfz10
+vehicle.py SdKfz7
+vehicle.py SdKfz251
+vehicle.py GermanTruck
+vehicle.py GermanTruck.1
+vehicle.py GermanTruck.2
+vehicle.py GermanTruck.3
+vehicle.py GermanTruck.4
+vehicle.py GermanTruck.5
+vehicle.py GermanTruck.6
+vehicle.py GermanTruck.7
+vehicle.py Motorcycle
+vehicle.py MotorcycleSolo
+vehicle.py Bicycle
+vehicle.py Kubelwagen
+vehicle.py Kfz15
+vehicle.py StaffCar
+vehicle.py Sokol1000
+vehicle.py Fiat508

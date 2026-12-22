@@ -2,6 +2,8 @@
 #pragma once
 #include "paint.hpp"
 #include "words.hpp"
+#include "campaign/campaign.hpp"
+#include <unordered_map>
 #include <functional>
 #include <map>
 
@@ -68,6 +70,50 @@ private:
     void addFire(app::Game&, Spot, bool smoke);
     void shiftFire(app::Game&, bool end, int minutes);
 
+    // war.cpp: the war above the battles. The same table, other papers.
+    struct News { int hour; std::string text; int mark, weight; bool placed; Spot at; };       // weight: 1 for those near, 2 for the theatre, 3 for all Europe
+    struct Morning { int hour; std::vector<campaign::Nation> nations; };                        // the books as they stood
+    enum WarHappening { WarDeclared, TownTaken, TownLost, FormationLost, EnemyLost, OrderDone, StaffAsks, MorningReport, kWarHappenings };
+    void warBegin(app::Game&);
+    void warUpdate(app::Game&);
+    void hear(app::Game&, const campaign::Event&);
+    void warHappens(app::Game&, WarHappening, const std::string& text, Spot at);
+    bool warDown(float x, float y, int button, app::View&, app::Game&);
+    bool warUp(float x, float y, int button, int clicks, app::View&, app::Game&);
+    bool letGo(app::Game&);
+    bool warKey(int code, int key, app::View&, app::Game&);
+    int counterAt(const app::Game&, float x, float y) const;   // index into Game::counters, or -1
+    bool commanded(const app::Game&, int key) const;           // ours, and still there
+    std::string near(const app::Game&, double x, double y) const;               // "Radom", "30 km W of Radom"
+    std::string doing(const app::Game&, const campaign::Unit&) const;
+    std::string doing(const app::Game&, int hq) const;
+    std::vector<int> under(const app::Game&, int hq) const;    // its divisions, at any depth
+    Spot middle(const app::Game&, const std::vector<int>& units) const;
+    void warOverlay(Paint&, app::Game&);
+    void armySheet(Paint&, app::Game&);
+    void warDiary(Paint&, app::Game&);
+    void lossesPage(Paint&, app::Game&);
+    void warEventsPage(Paint&, app::Game&);
+    void formationSheet(Paint&, app::Game&);
+    void morningSheet(Paint&, app::Game&);
+    void endSheet(Paint&, app::Game&);
+    void warTag(Paint&, app::Game&);
+    void division(Paint&, float x, float y, float h, int unit, const app::Game&, uint32_t c) const;          // its sign
+    const campaign::Sighting* sighted(int unit) const { auto it = seen_.find(unit); return it == seen_.end() ? nullptr : &it->second; }       // all we know of a foreign division
+    std::unordered_map<int, campaign::Sighting> seen_;
+    int seenHour_ = -2;
+    int warScroll_ = 0, page_ = 0;                             // of the diary: 0 news, 1 losses, 2 the clock
+    bool aloft_ = false;                                       // the papers are the war's, not the battle's
+    std::vector<News> news_;
+    size_t warHeard_ = 0;
+    std::vector<Morning> mornings_;
+    int morningAt_ = 6, warHour_ = -1;
+    int warHolds_[kWarHappenings] = {2, 0, 0, 1, 0, 0, 1, 0};
+    enum Open { Nothing, DayReport, MorningPaper, EndPaper } wireOpens_ = Nothing;             // what the slip under the clock leads to
+    bool morning_ = false, end_ = false, endShown_ = false;
+    int reached_ = -1, fell_ = -1;                             // hour the first of ours stood before the enemy's capital; that it fell
+    Rect army_{};
+
     // marks.cpp: drawn on the map
     void drawFires(Paint&, app::Game&);
     void drawStrikes(Paint&, app::Game&);
@@ -91,6 +137,8 @@ private:
     void diarySheet(Paint&, app::Game&);
     void eventsPage(Paint&, app::Game&);                       // which events hold the clock
     void telegram(Paint&, app::Game&);
+    bool pageIcon(Paint&, float x, float y, int icon, bool on, std::function<void()> click, const std::string& name);
+    void holdRow(Paint&, float& y, const char* what, int& level, const std::string& name);
     void planSheet(Paint&, app::Game&);
     void fireSheet(Paint&, app::Game&);
     void staffSheet(Paint&, app::Game&);                       // what the staff proposes, if it does
@@ -126,7 +174,7 @@ private:
     size_t heard_ = 0;
     std::vector<int16_t> known_;
     int scroll_ = 0;
-    int holds_[kHappenings] = {0, 1, 1, 0, 0, 0};                // 0 go on, 1 slow down, 2 stop
+    int holds_[kHappenings] = {};                // 0 go on, 1 slow down, 2 stop
     bool choosing_ = false;                                     // the diary shows the page for that
     std::vector<uint8_t> idle_;
     std::string wire_;                                          // why the clock was held

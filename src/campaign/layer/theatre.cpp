@@ -1,6 +1,6 @@
 // The war on the map: who holds the land, the front, divisions, corps and armies, where they are going, and on request
 // their supply. Draws what the player's side knows of the enemy, not what is true (F7 shows the truth, for testing).
-//   F6 supply   F7 everything   left click on a counter: details   right click: orders to it   Backspace: back to its staff
+//   F6 supply   F7 everything. The mouse and the papers are the interface's: src/ui/war.cpp
 #include "app/game.hpp"
 #include "campaign/campaign.hpp"
 #include <SDL3/SDL.h>
@@ -43,7 +43,7 @@ private:
         std::vector<int> units;
     };
     struct Memory { float ox = 0, oy = 0; bool fresh = true; };
-    static constexpr int kStaff = 1 << 20;
+    static constexpr int kStaff = Game::kStaffKey;
 
     void owners(View& v);
     void fronts();
@@ -51,7 +51,6 @@ private:
     void arrows(View& v);
     void ribbon(const std::vector<std::pair<float, float>>& p, float half, uint32_t a, uint32_t b, uint32_t kind, bool taper = false);
     void flush(View& v);
-    void card(View& v, const Shown& s);
     uint32_t fill(uint8_t nation) const;
     bool project(View& v, double x, double y, float& sx, float& sy) const { return v.project(x, y, v.terrain.groundAt(x, y), sx, sy); }
     std::string shortName(const std::string& n) const;
@@ -66,14 +65,15 @@ private:
     std::unordered_map<int, Memory> memory_;
     int version_ = -1;
     uint8_t player_ = 0;
+    std::vector<Sighting> seen_;                                // by unit; `unit` -1 where nothing is known
+    int seenHour_ = -1;
     bool all_ = false, supply_ = false;
-    int selected_ = -1, hovered_ = -1;
-    float mx_ = -1, my_ = -1;
+    std::vector<uint8_t> start_;                                // the war as it began, for fighting it again
     VkPipelineLayout layout_ = VK_NULL_HANDLE;
     VkPipeline counter_ = VK_NULL_HANDLE, line_ = VK_NULL_HANDLE;
 };
 
-void Theatre::init(View& v, Game&) {
+void Theatre::init(View& v, Game& g) {
     layout_ = v.gpu.layout(16);
     PipelineInfo p{campaign_counter_vert, campaign_counter_frag, layout_, v.gpu.target.format};
     p.write = false, p.blend = true;
@@ -88,9 +88,11 @@ void Theatre::init(View& v, Game&) {
     std::vector<std::string> notes;
     if (!ground_ || !readStart(findFiles("."), v.world, ground_, *war, error, notes)) { fprintf(stderr, "no campaign: %s\n", error.c_str()); return; }
     if (const char* s = std::getenv("WW2_SEED")) war->seed = strtoull(s, nullptr, 10);
+    for (size_t i = 0; i < war->nations.size(); ++i) if (war->nations[i].name == "Germany") player_ = war->player = uint8_t(i);
+    start_ = war->save();
     war_ = std::move(war);
     drawn_ = ground_->home;
-    for (size_t i = 0; i < war_->nations.size(); ++i) if (war_->nations[i].name == "Germany") player_ = uint8_t(i);
+    g.war = war_.get(), g.nation = player_;
 }
 
 void Theatre::shutdown(Gpu& gpu) {
@@ -99,28 +101,10 @@ void Theatre::shutdown(Gpu& gpu) {
     layout_ = VK_NULL_HANDLE;
 }
 
-bool Theatre::event(const SDL_Event& e, View& v, Game&) {
-    if (!war_) return false;
-    if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat) {
-        if (e.key.key == SDLK_F6) return supply_ = !supply_, true;
-        if (e.key.key == SDLK_F7) return all_ = !all_, true;
-        if (e.key.key == SDLK_BACKSPACE && selected_ >= 0 && selected_ < kStaff) return war_->release(selected_), true;
-    }
-    int ww = 1, wh = 1;
-    if (SDL_Window* w = SDL_GetWindowFromEvent(&e)) SDL_GetWindowSize(w, &ww, &wh);
-    if (e.type == SDL_EVENT_MOUSE_MOTION) mx_ = e.motion.x * v.w / float(ww), my_ = e.motion.y * v.h / float(wh);
-    if (e.type == SDL_EVENT_MOUSE_BUTTON_DOWN && e.button.button == SDL_BUTTON_LEFT) {
-        selected_ = hovered_;
-        return hovered_ >= 0;
-    }
-    if (e.type == SDL_EVENT_MOUSE_BUTTON_DOWN && e.button.button == SDL_BUTTON_RIGHT && selected_ >= 0 && selected_ < kStaff) {
-        const Unit& u = war_->units[size_t(selected_)];
-        double x, y;
-        if (!war_->friends(player_, u.nation) || !v.pick(mx_, my_, x, y)) return false;
-        int c = ground_->cellAt(x, y);
-        if (c < 0) return false;
-        return war_->order(selected_, war_->enemies(u.nation, war_->owner[size_t(c)]) ? Mission::Attack : Mission::Withdraw, c);
-    }
+bool Theatre::event(const SDL_Event& e, View&, Game&) {
+    if (!war_ || e.type != SDL_EVENT_KEY_DOWN || e.key.repeat) return false;
+    if (e.key.key == SDLK_F6) return supply_ = !supply_, true;
+    if (e.key.key == SDLK_F7) return all_ = !all_, true;
     return false;
 }
 
@@ -129,6 +113,7 @@ void Theatre::update(View& v, Game& g) {
     if (!war_) return;
     // Catch up with the clock: at once when far behind (a screenshot, a long jump), a slice of a frame at a time otherwise.
     const int due = int(g.minutes() / 60);
+    if (due < war_->hour - 1) war_->load(start_), version_ = -1, memory_.clear(), g.formations.clear();       // the clock was put back: begin again
     const bool jump = due - war_->hour > 24;
     auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(10);
     while (war_->hour < due && (jump || std::chrono::steady_clock::now() < until)) war_->step();
@@ -330,7 +315,10 @@ uint32_t Theatre::fill(uint8_t n) const {
 std::string Theatre::shortName(const std::string& n) const {
     size_t d = 0;
     while (d < n.size() && std::isdigit(static_cast<unsigned char>(n[d]))) ++d;
-    if (d) return n.substr(0, d);
+    if (d) {                                                    // the same number stands on divisions of every kind
+        for (auto [w, l] : {std::pair{" Panzer", " Pz"}, {" Light", " L"}, {" Mountain", " Mt"}, {" Motor", " M"}, {" Cavalry", " C"}}) if (n.find(w) != std::string::npos) return n.substr(0, d) + l;
+        return n.substr(0, d);
+    }
     std::string o = n;
     for (const char* w : {"Independent Operational Group ", "Operational Group ", "Field Army ", "Army ", "Corps ", "Group ", "Frontier Guard Command "}) if (o.rfind(w, 0) == 0) { o = o.substr(std::strlen(w)); break; }
     size_t cut = std::string::npos;
@@ -344,24 +332,31 @@ void Theatre::counters(View& v, Game& g) {
     const float dist = float(v.camera.dist), S = v.scale;
     shown_.clear();
     // How high up each size is drawn: divisions to about 550 km, corps to 1,300 km, armies above.
-    const float divisions = 1 - ramp(480e3f, 620e3f, dist), corps = ramp(480e3f, 620e3f, dist) * (1 - ramp(1150e3f, 1450e3f, dist)), armies = ramp(1150e3f, 1450e3f, dist) * (1 - ramp(4.2e6f, 5.0e6f, dist));
-    const auto& reports = c.known[player_];
-    struct Place { bool shown = false, vague = false; double x = 0, y = 0; float alpha = 1; };
+    const float divisions = 1 - ramp(480e3f, 620e3f, dist), corps = ramp(480e3f, 620e3f, dist) * (1 - ramp(1150e3f, 1450e3f, dist)), armies = ramp(1150e3f, 1450e3f, dist) * (1 - ramp(5.8e6f, 6.8e6f, dist));
+    // Foreign troops stand where they were last seen, as strong as they looked, and nothing more is told of them.
+    if (seenHour_ != c.hour || seen_.size() != c.units.size()) {
+        seen_.assign(c.units.size(), {}), seenHour_ = c.hour;
+        for (auto& k : c.sightings(player_)) seen_[size_t(k.unit)] = k;
+    }
+    struct Place { bool shown = false, vague = false, told = false; double x = 0, y = 0; float alpha = 1, size = 1; };
     std::vector<Place> place(c.units.size());
     for (size_t i = 0; i < c.units.size(); ++i) {
         const Unit& u = c.units[i];
-        if (u.gone_()) continue;
         Place& p = place[i];
-        int cell = u.cell;
-        if (!all_ && c.enemies(player_, u.nation)) {
-            if (i >= reports.size() || reports[i].cell < 0) continue;
-            cell = reports[i].cell, p.vague = c.hour - reports[i].hour > 9, p.alpha = 1 - 0.6f * ramp(12, 60, float(c.hour - reports[i].hour));
-        }
+        int cell = u.cell, next = u.next;
+        if (!all_ && !c.friends(player_, u.nation)) {
+            const Sighting& k = seen_[i];
+            if (k.unit < 0) continue;
+            const int age = c.hour - k.hour;
+            p.told = true, cell = k.cell, next = -1, p.vague = !k.known || (!k.peacetime && age > 9);
+            p.size = k.men > 0 ? std::clamp(float(k.men) / 16000, 0.1f, 1.0f) : 0.5f, p.alpha = k.peacetime ? 0.8f : 1 - 0.6f * ramp(12, 60, float(age));
+        } else if (u.gone_()) continue;
+        if (cell < 0) continue;
         p.x = gr.mapX(cell), p.y = gr.mapY(cell), p.shown = true;
-        if (cell == u.cell && u.next >= 0) { double f = double(u.gone) / 1000; p.x += (gr.mapX(u.next) - p.x) * f, p.y += (gr.mapY(u.next) - p.y) * f; }
+        if (next >= 0) { double f = double(u.gone) / 1000; p.x += (gr.mapX(next) - p.x) * f, p.y += (gr.mapY(next) - p.y) * f; }
     }
-    auto kindOf = [&](const Unit& u) -> uint32_t {
-        switch (c.types[size_t(u.type)].kind) { case Type::Cavalry: return 1; case Type::Mountain: return 2; case Type::Motor: return 3; case Type::Panzer: return 4; case Type::Fortress: return 5; default: return 0; }
+    auto kindOf = [&](size_t i) -> uint32_t {
+        switch (place[i].told ? seen_[i].kind : c.types[size_t(c.units[i].type)].kind) { case Type::Cavalry: return 1; case Type::Mountain: return 2; case Type::Motor: return 3; case Type::Panzer: return 4; case Type::Fortress: return 5; default: return 0; }
     };
     if (divisions > 0.01f) {
         std::unordered_map<int64_t, size_t> square;             // several on one square share a stack
@@ -373,7 +368,7 @@ void Theatre::counters(View& v, Game& g) {
             if (g.now()) a *= std::max(ramp(float(Game::kHandOverNear), float(Game::kHandOverFar), dist), ramp(30e3f, 45e3f, float(std::hypot(place[i].x - g.scene.x - 11000, place[i].y - g.scene.y - 11000))));
             if (a < 0.01f) continue;
             int64_t key = int64_t(gr.cellAt(place[i].x, place[i].y)) << 8 | u.nation;
-            if (auto it = square.find(key); it != square.end() && u.next < 0) { shown_[it->second].units.push_back(int(i)); continue; }
+            if (auto it = square.find(key); it != square.end() && (place[i].told || u.next < 0)) { shown_[it->second].units.push_back(int(i)); continue; }
             Shown s{int(i), place[i].x, place[i].y};
             s.alpha = a, s.units = {int(i)}, square[key] = shown_.size();
             shown_.push_back(std::move(s));
@@ -381,28 +376,41 @@ void Theatre::counters(View& v, Game& g) {
         for (Shown& s : shown_) {
             const Unit& u = c.units[size_t(s.key)];
             const Type& t = c.types[size_t(u.type)];
-            const bool vague = place[size_t(s.key)].vague;
-            uint32_t state = vague ? 0 : u.state == State::OnTrain || u.train >= Rail::Loading ? 5 : u.cut >= 24 ? 4 : u.state == State::Routed ? 3 : u.state == State::Withdrawing ? 2 : c.war(u.nation) && u.cohesion < 560 && u.state == State::Ready ? 1 : 0;
+            const Place& at = place[size_t(s.key)];
+            const Sighting& k = seen_[size_t(s.key)];
+            const bool fresh = at.told && !k.peacetime && c.hour - k.hour <= 3;
+            uint32_t state = at.told ? 0 : u.state == State::OnTrain || u.train >= Rail::Loading ? 5 : u.cut >= 24 ? 4 : u.state == State::Routed ? 3 : u.state == State::Withdrawing ? 2 : c.war(u.nation) && u.cohesion < 560 && u.state == State::Ready ? 1 : 0;
             float hx = 0;
-            const int to = u.next >= 0 ? u.next : -1;
-            bool moving = to >= 0 && !vague && c.war(u.nation);
-            if (moving) { float ax, ay, bx, by; if (project(v, gr.mapX(u.cell), gr.mapY(u.cell), ax, ay) && project(v, gr.mapX(to), gr.mapY(to), bx, by)) hx = std::atan2(by - ay, bx - ax); }
-            const bool big = t.men >= 9000 || t.name.find("ivision") != std::string::npos;
-            s.piece.look = kindOf(u) | (big ? 2u : 1u) << 8 | state << 12 | uint32_t(vague) << 18 | uint32_t(moving) << 19 | uint32_t(supply_) << 20 | uint32_t(!c.war(u.nation)) << 21 | uint32_t(std::min<size_t>(2, s.units.size() - 1)) << 24;
-            s.piece.strength = float(u.men) / float(std::max(1, u.start)) * (0.4f + 0.6f * float(u.cohesion) / 1000), s.piece.supply = float(c.stores(u)) / 1000, s.piece.heading = hx;
+            const int from = at.told ? k.cell : u.cell, to = at.told ? (fresh && k.heading >= 0 ? gr.step(k.cell, k.heading) : -1) : u.next;
+            const bool moving = to >= 0 && c.war(u.nation);
+            if (moving) { float ax, ay, bx, by; if (project(v, gr.mapX(from), gr.mapY(from), ax, ay) && project(v, gr.mapX(to), gr.mapY(to), bx, by)) hx = std::atan2(by - ay, bx - ax); }
+            const bool big = at.told ? !k.brigade : t.men >= 9000 || t.name.find("ivision") != std::string::npos;
+            s.piece.look = kindOf(size_t(s.key)) | (big ? 2u : 1u) << 8 | state << 12 | uint32_t(at.vague) << 18 | uint32_t(moving) << 19 | uint32_t(supply_) << 20 | uint32_t(!c.war(u.nation)) << 21 | uint32_t(std::min<size_t>(2, s.units.size() - 1)) << 24;
+            s.piece.strength = at.told ? at.size : float(u.men) / float(std::max(1, u.start)) * (0.4f + 0.6f * float(u.cohesion) / 1000), s.piece.supply = at.told ? 1 : float(c.stores(u)) / 1000, s.piece.heading = hx;
             s.piece.size = 25 * S * (0.72f + 0.28f * (1 - ramp(220e3f, 480e3f, dist)));
-            if (dist < 380e3f || !c.war(u.nation)) s.label = shortName(u.name);
+            if (dist < 380e3f || !c.war(u.nation)) s.label = shortName(at.told ? k.name : u.name);
             if (!c.war(u.nation)) s.alpha *= 0.7f, s.piece.size *= 0.85f, s.label = dist < 250e3f ? s.label : "";
         }
     }
     auto staffs = [&](int level, float alpha) {
         std::unordered_map<int, size_t> at;
+        std::unordered_map<int64_t, size_t> strangers;
         for (size_t i = 0; i < c.units.size(); ++i) {
             const Unit& u = c.units[i];
             if (!place[i].shown) continue;
-            int h = u.hq;                                       // the corps, or the army over it; divisions held by an army show as that army's group
+            int h = place[i].told ? seen_[i].hq : u.hq;         // the corps, or the army over it; divisions held by an army show as that army's group
             while (h >= 0 && c.hqs[size_t(h)].level < level && c.hqs[size_t(h)].parent >= 0 && c.hqs[size_t(c.hqs[size_t(h)].parent)].level <= level) h = c.hqs[size_t(h)].parent;
-            if (h < 0) continue;
+            if (h < 0) {                                        // somebody, but nobody knows whose: neighbours share a counter
+                if (!place[i].told || !c.war(u.nation)) continue;
+                const int64_t area = int64_t(place[i].x / 90e3 + 1000) << 20 | int64_t(place[i].y / 90e3 + 1000) << 8 | u.nation;
+                if (auto [it, fresh] = strangers.try_emplace(area, shown_.size()); fresh) {
+                    Shown s{int(i), place[i].x, place[i].y};
+                    s.alpha = alpha * place[i].alpha, s.units = {int(i)};
+                    s.piece.look = 2u << 8 | 1u << 18, s.piece.strength = place[i].size, s.piece.supply = 1, s.piece.size = 19 * S;
+                    shown_.push_back(std::move(s));
+                } else shown_[it->second].units.push_back(int(i)), shown_[it->second].piece.look = 3u << 8 | 1u << 18;
+                continue;
+            }
             if (c.hqs[size_t(h)].level > 2 && c.war(u.nation)) continue;
             auto [it, fresh] = at.try_emplace(h, shown_.size());
             if (fresh) shown_.push_back({kStaff + h, 0, 0});
@@ -411,12 +419,12 @@ void Theatre::counters(View& v, Game& g) {
         for (auto& [h, k] : at) {
             Shown& s = shown_[k];
             const Hq& q = c.hqs[size_t(h)];
-            double w = 0; float men = 0, start = 0, sup = 0, coh = 0; int votes[7] = {}, vague = 0, moving = 0;
+            double w = 0; float men = 0, start = 0, sup = 0, coh = 0; int votes[7] = {}, vague = 0;
             for (int i : s.units) {
                 const Unit& u = c.units[size_t(i)];
-                double m = std::max(1.0f, c.power(u, false));
+                double m = place[size_t(i)].told ? place[size_t(i)].size * 28 : std::max(1.0f, c.power(u, false));
                 s.x += place[size_t(i)].x * m, s.y += place[size_t(i)].y * m, w += m;
-                men += float(u.men), start += float(u.start), sup += float(c.stores(u)) * float(m), coh += float(u.cohesion) * float(m), ++votes[kindOf(u)], vague += place[size_t(i)].vague, moving += u.next >= 0;
+                men += float(u.men), start += float(u.start), sup += float(c.stores(u)) * float(m), coh += float(u.cohesion) * float(m), ++votes[kindOf(size_t(i))], vague += place[size_t(i)].vague;
             }
             s.x /= w, s.y /= w;
             // On its strongest division's ground rather than in the empty middle.
@@ -425,10 +433,11 @@ void Theatre::counters(View& v, Game& g) {
             s.x = s.x * 0.5 + bx * 0.5, s.y = s.y * 0.5 + by * 0.5;
             int kind = int(std::max_element(votes, votes + 6) - votes);
             if ((votes[4] + votes[3]) * 2 >= int(s.units.size())) kind = votes[4] ? 4 : 3;
+            if (place[size_t(s.units[0])].told) { men = 0, start = float(s.units.size()), sup = coh = float(w) * 1000; for (int i : s.units) men += place[size_t(i)].size; }
             const bool calm = !c.war(q.nation), dim = vague * 2 > int(s.units.size());
             s.piece.look = uint32_t(kind) | uint32_t(q.level + 2) << 8 | uint32_t(dim) << 18 | uint32_t(supply_) << 20 | uint32_t(calm) << 21;
             s.piece.strength = men / std::max(1.0f, start) * (0.4f + 0.6f * coh / float(w) / 1000), s.piece.supply = sup / float(w) / 1000;
-            s.piece.size = (level == 2 ? 27.0f : 24.0f) * S, s.alpha = alpha * (calm ? 0.75f : 1);
+            s.piece.size = (level == 2 ? 27.0f : 24.0f) * S, s.alpha = alpha * (calm ? 0.75f * (1 - ramp(3.6e6f, 4.6e6f, dist)) : 1);
             if (!calm || dist < 1.6e6f) s.label = shortName(q.name);         // from far up, only those at war are named
             if (s.label.size() > 22) s.label.clear();
         }
@@ -490,17 +499,20 @@ void Theatre::counters(View& v, Game& g) {
     }
     memory_ = std::move(next);
 
-    hovered_ = -1;
-    for (const Shown& s : shown_) if (std::fabs(mx_ - s.px) < s.piece.size * 0.72f && std::fabs(my_ - s.py) < s.piece.size * 0.5f) hovered_ = s.key;
     std::sort(shown_.begin(), shown_.end(), [&](const Shown& a, const Shown& b) {        // whoever is at war, and nearer, on top
         bool wa = !(a.piece.look >> 21 & 1), wb = !(b.piece.look >> 21 & 1);
         return wa != wb ? wb : a.py != b.py ? a.py < b.py : a.key < b.key;
     });
     std::vector<Piece> pieces;
+    g.counters.clear();
     for (Shown& s : shown_) {
+        if (s.alpha > 0.4f) g.counters.push_back({s.key, s.units, s.px - s.piece.size * 0.72f, s.py - s.piece.size * 0.5f, s.px + s.piece.size * 0.72f, s.py + s.piece.size * 0.5f});
+        // A stack is chosen when one of its divisions is.
+        auto chosen = [&](int k) { return std::find(g.formations.begin(), g.formations.end(), k) != g.formations.end(); };
+        const bool ours = s.key >= kStaff ? chosen(s.key) : std::any_of(s.units.begin(), s.units.end(), chosen);
         Piece& p = s.piece;
         p.x = s.px, p.y = s.py, p.fx = s.sx, p.fy = s.sy, p.alpha = s.alpha, p.fill = fill(s.key >= kStaff ? c.hqs[size_t(s.key - kStaff)].nation : c.units[size_t(s.key)].nation);
-        p.look |= uint32_t(s.key == selected_) << 16 | uint32_t(s.key == hovered_) << 17;
+        p.look |= uint32_t(ours) << 16 | uint32_t(s.key == g.pointed) << 17;
         pieces.push_back(p);
     }
     if (!pieces.empty()) {
@@ -528,7 +540,7 @@ void Theatre::arrows(View& v) {
         const Hq& q = c.hqs[h];
         if (q.level < 1 || q.level > 2 || !c.war(q.nation) || c.nations[q.nation].fallen || q.objective < 0) continue;
         const bool ours = c.friends(player_, q.nation), third = !ours && !c.enemies(player_, q.nation);
-        if (!ours && !third && !all_) continue;                 // the enemy's plans are his own
+        if (!ours && !all_) continue;                           // the plans of others are their own
         if (q.stance != Stance::Attack && q.plan != Hq::Strike && q.plan != Hq::FallBack) continue;
         if (q.plan == Hq::Halt || q.plan == Hq::Line || q.plan == Hq::None) continue;
         // Its divisions on the attack: from their middle towards the objective, no further than three days would take them.
@@ -570,44 +582,6 @@ void Theatre::arrows(View& v) {
     }
 }
 
-// Details of the counter under the pointer, or of the chosen one.
-void Theatre::card(View& v, const Shown& s) {
-    const Campaign& c = *war_;
-    const float S = v.scale;
-    std::vector<std::string> l;
-    char b[160];
-    auto add = [&] { l.push_back(b); };
-    static const char* mission[] = {"standing", "holding", "attacking", "in reserve", "withdrawing", "making for the border"};
-    static const char* plan[] = {"no plan yet", "driving on its objective", "closing a pocket", "pressing on a broad front", "halted to rest and refill", "holding its line", "striking back", "falling back", "making for the border"};
-    if (s.key >= kStaff) {
-        const Hq& q = c.hqs[size_t(s.key - kStaff)];
-        l.push_back(q.name);
-        if (!q.commander.empty()) l.push_back(q.commander);
-        int men = 0, tanks = 0;
-        for (int i : s.units) men += c.units[size_t(i)].men, tanks += c.units[size_t(i)].tanks;
-        snprintf(b, sizeof b, "%zu divisions, %d men, %d tanks", s.units.size(), men / 100 * 100, tanks), add();
-        if (c.war(q.nation) && (c.friends(player_, q.nation) || all_)) l.push_back(plan[q.plan]);
-    } else for (size_t k = 0; k < std::min<size_t>(3, s.units.size()); ++k) {
-        const Unit& u = c.units[size_t(s.units[k])];
-        const bool ours = !c.enemies(player_, u.nation) || all_;
-        l.push_back(u.name);
-        if (!ours) { l.push_back(c.nations[u.nation].name + ", as last reported"); continue; }
-        l.push_back(std::to_string(u.men) + " men, " + (u.tanks ? std::to_string(u.tanks) + " tanks, " : "") + std::to_string(u.guns) + " guns");
-        if (!c.war(u.nation)) { l.push_back(u.state == State::Mobilising ? "mobilising" : c.nations[u.nation].name + ", neutral"); continue; }
-        snprintf(b, sizeof b, "cohesion %d %%, fatigue %d %%", u.cohesion / 10, u.fatigue / 10), add();
-        snprintf(b, sizeof b, "food %d %%, shells %d %%, fuel %d %%", u.supply / 10, u.ammo / 10, u.fuel / 10), add();
-        l.push_back(u.state == State::Mobilising ? "mobilising" : u.train != Rail::None ? "moving by rail" : u.state == State::Routed ? "in flight" : u.state == State::Withdrawing ? "giving way" : mission[int(u.mission)]);
-        if (u.cut >= 24) l.back() += ", surrounded for " + std::to_string(u.cut / 24) + (u.cut >= 48 ? " days" : " day");
-        if (u.held) l.back() += ", under your orders";
-    }
-    Text::Style big{15 * S, 0xfff0f4f6u}, small{12.5f * S, 0xe0d8dfe4u};
-    float w = 0;
-    for (auto& t : l) w = std::max(w, v.text.width(t, big));
-    float x = std::min(s.px + 26 * S, v.w - w - 34 * S), y = std::min(s.py + 20 * S, v.h - float(l.size()) * 18 * S - 30 * S);
-    v.text.box(x, y, x + w + 22 * S, y + float(l.size()) * 18 * S + 12 * S, 0xd8201c18u);
-    for (size_t i = 0; i < l.size(); ++i) v.text.add(x + 11 * S, y + (20 + 18 * float(i)) * S, l[i], i ? small : big);
-}
-
 void Theatre::overlay(View& v, Game& g) {
     if (!war_) return;
     const Campaign& c = *war_;
@@ -646,8 +620,6 @@ void Theatre::overlay(View& v, Game& g) {
     flush(v);
     v.text.draw(v.w, v.h);                                      // names go under the counters
     counters(v, g);
-    g.campaignHover = hovered_ >= 0, g.campaignSelected = selected_ >= 0;       // the interface lets such clicks through
-    for (const Shown& s : shown_) if (s.key == hovered_ || (hovered_ < 0 && s.key == selected_)) card(v, s);
     v.text.draw(v.w, v.h);
 }
 }  // namespace

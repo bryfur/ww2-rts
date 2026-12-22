@@ -155,6 +155,19 @@ void Campaign::move() {
             arrive(u, int(i));
         }
     }
+    // Too many on one square: those with nothing to do there make room.
+    if (hour % 6 == 3) for (size_t k = 0; k < used_.size(); ++k) if (piles_[k].size() > 4) {
+        const std::vector<int> here = piles_[k];
+        int stay = 0;
+        for (int i : here) {
+            Unit& u = units[size_t(i)];
+            if (!war(u.nation) || u.state != State::Ready || u.held || u.next >= 0 || !u.path.empty() || u.assault >= 0 || u.train != Rail::None || types[size_t(u.type)].kind == Type::Fortress || ++stay <= 4) continue;
+            int to = -1;
+            size_t least = 3;
+            for (int d = 0; d < 8; ++d) if (int c = g.step(u.cell, d); c >= 0 && cost(u, u.cell, d) >= 0 && friends(u.nation, owner[size_t(c)]) && at(c).size() < least) least = at(c).size(), to = c;
+            if (to >= 0) { u.path = {to}; if (u.target == u.cell) u.target = to; }
+        }
+    }
     // Trains clear the line: two an hour on every square.
     if (!at_war_.empty()) for (int c : g.landCells) if (trains[size_t(c)] > 0) trains[size_t(c)] = int16_t(std::max(0, trains[size_t(c)] - 3));
 }

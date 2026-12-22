@@ -1,0 +1,57 @@
+#include "raid.hpp"
+#include <cmath>
+
+namespace sound {
+namespace {
+float chance(uint32_t a, uint32_t b, uint32_t c) {
+    uint32_t h = (a * 0x9e3779b1u + 7) ^ (b * 0x85ebca77u + 0x2545f491u) ^ (c * 0xc2b2ae3du);
+    for (int k = 0; k < 2; ++k) h ^= h >> 15, h *= 0x2c1b3c6du, h ^= h >> 12, h *= 0x297a2d39u, h ^= h >> 15;
+    return float(h >> 8) * (1.0f / 16777216.0f);
+}
+}  // namespace
+
+Point Raid::target(int plane) const {
+    const float a = chance(uint32_t(tick), uint32_t(plane), 1) * 6.28318f, r = 105 * std::sqrt(-2 * std::log(std::max(0.03f, chance(uint32_t(tick), uint32_t(plane), 2))));
+    return {std::cos(a) * r, std::sin(a) * r};
+}
+Point Raid::aim(double minute, float hurry) const {
+    const float k = state == Hits ? std::clamp(float((minute - tick) * 60 / hurry) / 2.2f, 0.0f, 1.0f) : 0, s = k * k * (3 - 2 * k);
+    return {px + (x - px) * s, py + (y - py) * s};
+}
+
+// In level at 760 m, down at nearly seventy degrees, bombs away at 200, and off over the trees. Real dives began at
+// several thousand metres and released at about 450 [from memory]; this is lower and shorter, so that it can be seen.
+Plane planeAt(float t, bool dives) {
+    if (!dives) return {t * 85, 760, 0};
+    static const float key[][3] = {{-24, -1780, 760}, {-15, -1010, 760}, {-7.2f, -345, 758}, {-6, -262, 700}, {-1.4f, -62, 205}, {-0.2f, 10, 92}, {1.4f, 150, 62}, {4, 395, 100}, {9, 850, 290}, {18, 1650, 620}};
+    constexpr int n = int(sizeof key / sizeof *key);
+    auto at = [&](float u, int c) {                             // smooth through the keys, however they are spaced
+        int i = 0;
+        while (i < n - 2 && u > key[i + 1][0]) ++i;
+        auto slope = [&](int k) { const int p = std::max(k - 1, 0), q = std::min(k + 1, n - 1); return (key[q][c] - key[p][c]) / (key[q][0] - key[p][0]); };
+        const float h = key[i + 1][0] - key[i][0], s = (u - key[i][0]) / h, s2 = s * s, s3 = s2 * s;
+        return (2 * s3 - 3 * s2 + 1) * key[i][c] + (s3 - 2 * s2 + s) * h * slope(i) + (3 * s2 - 2 * s3) * key[i + 1][c] + (s3 - s2) * h * slope(i + 1);
+    };
+    const float dx = at(t + 0.1f, 1) - at(t - 0.1f, 1), dz = at(t + 0.1f, 2) - at(t - 0.1f, 2);
+    return {at(t, 1), at(t, 2), std::atan2(-dz, dx)};
+}
+
+void follow(std::vector<Raid>& raids, const sim::Battle& before, const sim::Battle& now) {
+    const int ahead = int((2.5f - kComes) * kFastest / 60) + 1;        // seen coming
+    auto heading = [](sim::Side s, int tick) { return (s == sim::Side::Germany ? 0.0f : 3.14159f) + (chance(uint32_t(tick), 5, 3) - 0.5f) * 1.1f; };       // the Germans come from the west
+    for (const auto& s : now.strikes) {
+        if (s.tick < now.tick || s.tick > now.tick + ahead) continue;
+        if (std::any_of(raids.begin(), raids.end(), [&](const Raid& r) { return r.tick == s.tick && r.side == s.side && r.px == float(s.x) && r.py == float(s.y); })) continue;
+        raids.push_back({float(s.x), float(s.y), float(s.x), float(s.y), heading(s.side, s.tick), s.tick, s.aircraft, s.side});
+    }
+    for (Raid& r : raids) if (r.tick <= before.tick && r.state == Raid::Coming) r.state = Raid::Nothing;                 // unless they flew
+    for (const auto& s : now.bombed) {
+        Raid* best = nullptr;
+        auto off = [&](const Raid& r) { return std::hypot(r.px - float(s.x), r.py - float(s.y)); };
+        for (Raid& r : raids) if (r.tick == s.tick && r.side == s.side && r.state == Raid::Nothing && (!best || off(r) < off(*best))) best = &r;
+        if (!best) raids.push_back({float(s.x), float(s.y), 0, 0, heading(s.side, s.tick), std::min(s.tick, before.tick), s.aircraft, s.side}), best = &raids.back();
+        best->x = float(s.x), best->y = float(s.y), best->state = Raid::Hits;
+    }
+    std::erase_if(raids, [&](const Raid& r) { return float(now.tick - 1 - r.tick) > (2.5f + kGone + float(r.aircraft) * 0.28f) * kFastest / 60 + 1.2f; });
+}
+}  // namespace sound

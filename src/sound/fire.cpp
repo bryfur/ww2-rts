@@ -39,6 +39,7 @@ struct Dice {
 
 }  // namespace
 
+float share(double times) { return times > 1 ? float(std::pow(times, -0.65)) : 1.0f; }
 bool small(Arm a) { return a <= Arm::AtRifle; }
 
 Arm armOf(const Weapon& w, Side side, const char* vehicle) {
@@ -81,7 +82,7 @@ void fire(const Battle& before, const Battle& now, int index, std::vector<Shot>&
 
     if (c.aimed) tx = float(c.aimX), ty_ = float(c.aimY), reach = 1e9f, blind = true, armour = false;        // a battery firing where it was told
 
-    auto volley = [&](Arm a, int guns, int slot, float range, float spread) {
+    auto volley = [&](Arm a, int guns, int slot, float range, float spread, bool vehicle, int group) {
         if (guns <= 0) return;
         const Habit& h = habits[size_t(a)];
         Dice d{now.seed * 0x9e3779b97f4a7c15ull ^ (uint64_t(now.tick) << 32) ^ (uint64_t(index) << 8) ^ uint64_t(slot)};
@@ -118,7 +119,7 @@ void fire(const Battle& before, const Battle& now, int index, std::vector<Shot>&
             s.tx = gx + (d.u() + d.u() - 1) * scatter, s.ty = gy + (d.u() + d.u() - 1) * scatter;
             float dist = std::hypot(s.tx - s.x, s.ty - s.y);
             s.flight = a == Arm::Mortar ? 21.0f + 3 * d.u() : dist / h.speed * (battery && dist > 3000 ? 1.25f : 1.0f);
-            s.chance = d.u(), s.arm = a, s.rounds = uint8_t(rounds), s.company = int16_t(index), s.armour = armour && !battery, s.smoke = c.aimSmoke && battery;
+            s.chance = d.u(), s.arm = a, s.rounds = uint8_t(rounds), s.company = int16_t(index), s.armour = armour && !battery, s.smoke = c.aimSmoke && battery, s.vehicle = vehicle, s.group = int8_t(group), s.gun = uint8_t(gun);
             out.push_back(s);
         }
     };
@@ -127,7 +128,7 @@ void fire(const Battle& before, const Battle& now, int index, std::vector<Shot>&
     for (int g = 0; g < kGroups; ++g, ++slot) {
         int w = ty.group[g].weapon;
         if (w < 0 || old.arms[g] <= 0 || old.ammo[g] <= c.ammo[g]) continue;        // ammunition used tells which weapons fired
-        volley(armOf(weapons[w], c.side, nullptr), old.arms[g], slot, float(weapons[w].range), 240);
+        volley(armOf(weapons[w], c.side, nullptr), old.arms[g], slot, float(weapons[w].range), 240, false, g);
     }
     for (int k = 0; k < kKinds; ++k, slot += 2) {
         int v = ty.vehicles[k].vehicle;
@@ -137,7 +138,7 @@ void fire(const Battle& before, const Battle& now, int index, std::vector<Shot>&
         for (int gun = 0; gun < 2; ++gun) {
             int w = gun ? m.gun : m.weapon;
             if (w < 0 || old.ammo[gun] <= c.ammo[gun]) continue;        // vehicles keep count too: machine guns, then guns
-            volley(armOf(weapons[w], c.side, m.name), old.running[k] * (train && !gun ? 4 : 1), slot + gun, float(weapons[w].range), train ? 90 : 300);
+            volley(armOf(weapons[w], c.side, m.name), old.running[k] * (train && !gun ? 4 : 1), slot + gun, float(weapons[w].range), train ? 90 : 300, true, k);
         }
     }
 }

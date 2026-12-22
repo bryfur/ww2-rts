@@ -51,7 +51,7 @@ struct Ground {                                                 // never changes
 
 // ---- Who fights -----------------------------------------------------------------------------------------------
 struct Type {                                                   // data/oob/division_types.tsv
-    std::string name;
+    std::string name, id;                                       // id: the column `type`, which names its companies in company_layout.tsv
     uint8_t nation = 0;
     int men = 0, horses = 0, trucks = 0, tanks = 0, guns = 0, antiTank = 0, battalions = 0, speed = 25;    // km a day
     bool motorised = false, armoured = false;

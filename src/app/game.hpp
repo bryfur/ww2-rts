@@ -5,12 +5,13 @@
 #include "render/text.hpp"
 #include "scenario/mokra.hpp"
 #include "sim/sim.hpp"
+#include "sound/fire.hpp"
+#include "sound/raid.hpp"
 #include <functional>
 #include <memory>
 #include <vector>
 
 union SDL_Event;
-
 namespace campaign { class Campaign; }
 
 namespace app {
@@ -85,10 +86,23 @@ public:
     // columns stand off the battle's own position, so pick and mark companies here and not at toMap().
     struct Spot { double x, y; };
     std::vector<Spot> drawn;
-    campaign::Campaign* war = nullptr;                          // the war above the battle, once the theatre layer has it
     bool sheet = false;                                         // a paper covers the map: the keys do not move it
-    // The theatre layer's claim on the mouse: a division under the pointer, a division selected.
-    bool campaignHover = false, campaignSelected = false;
+    // The war above the battles. The campaign layer runs it and sets this; null without one. The player's orders go straight to it.
+    campaign::Campaign* war = nullptr;
+    uint8_t nation = 0;                                         // the player's country, by the map's ids
+    // Divisions' and headquarters' counters as drawn last frame, topmost last. Key: a division, or a headquarters + kStaffKey.
+    static constexpr int kStaffKey = 1 << 20;
+    struct Counter { int key; std::vector<int> units; float x0, y0, x1, y1; };
+    std::vector<Counter> counters;
+    std::vector<int> formations;                                // selected, by key
+    int pointed = -1;                                           // key of the counter under the pointer
+    // Whether the camera is down at the battle, or looks at the war.
+    bool atBattle(const Camera& c) const { return now_ && c.dist < 100000 && std::hypot(c.x - scene.x - 11000, c.y - scene.y - 11000) < 45000; }
+    // The shots of the minute shown, with muzzles and targets where the units layer draws them, and the dive bombers, so
+    // that what is seen and what is heard are the same thing. For the minute that ends at shotsTick.
+    std::vector<sound::Shot> shots;
+    std::vector<sound::Raid> raids;
+    int shotsTick = -1;
     // Camera distance, metres, over which battalions give way to divisions.
     static constexpr double kHandOverNear = 70000, kHandOverFar = 130000;
     struct Mark { int company; float x0, y0, x1, y1; };         // counters as drawn last frame, in pixels, topmost last; for picking.

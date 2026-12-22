@@ -305,7 +305,7 @@ def boots(m, q, leather, shaft=0.405, chart='boot', shin=None, shin_kind='leathe
         sh, fo = SHIN + LEG[s], FOOT + LEG[s]
         if q <= 1:
             m.kind = 'leather' if shin is None else shin_kind
-            rows = [r for r in BOOT[[1, 3, 4, 6]] if r[0] <= shaft + 0.001] if q == 0 else [BOOT[1], (0.09, 0.052, 0.042)]
+            rows = [r for r in BOOT[[1, 3, 4, 6]] if r[0] <= shaft + 0.001] if q == 0 else [BOOT[1] if shaft > 0.4 else (shaft, *(np.interp(shaft, BOOT[::-1, 0], BOOT[::-1, k]) for k in (1, 2))), (0.09, 0.052, 0.042)]
             r = [ring(o + V(-0.004 if z < 0.2 else 0, 0, z), -X, Y, a, b, 8 if q == 0 else 5) for z, a, b in rows]
             loft(m, r[::-1], C[chart], leather if shin is None else shin, [(sh, fo, float(smooth(0.07, 0.17, z))) for z, _, _ in rows][::-1], vs=[z / 0.42 for z, _, _ in rows][::-1])
         m.kind = 'leather'

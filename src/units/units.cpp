@@ -96,7 +96,7 @@ public:
     }
     void shadow(View& v, Game&) override { figures_.shadow(v); }
     void draw(View& v, Game&) override { figures_.draw(v), fire_.draw(v); }
-    void overlay(View& v, Game& g) override { counters_.draw(v, g, stages_); }
+    void overlay(View& v, Game& g) override { counters_.draw(v, g, stages_); if (units::Figures::trial('o')) figures_.outline(v, stages_); }
     void shutdown(Gpu& gpu) override { figures_.shutdown(gpu), fire_.shutdown(gpu), counters_.shutdown(gpu); }
 private:
     // A stage, and what belongs to its ground.

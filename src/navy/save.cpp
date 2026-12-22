@@ -5,7 +5,7 @@
 
 namespace navy {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'N', 'A', 'V', 'Y', '1'};
+constexpr char kMagic[8] = {'W', 'W', '2', 'N', 'A', 'V', 'Y', '2'};
 struct Writer {
     std::vector<uint8_t> out;
     static constexpr bool reading = false;
@@ -45,9 +45,11 @@ template <class A> void Navy::visit(A& a) {
     });
     a.list(batteries, battery);
     a.list(mines, [&](Mines& m) { all(m.nation), point(m.a), point(m.b), all(m.magnetic, m.number, m.left, m.hour, m.known, m.drawn); });
+    a.list(shy, [&](uint64_t& v) { a.number(v); });
+    a.list(flights, [&](Flight& f) { a.text(f.name), all(f.nation), point(f.at), all(f.planes, f.reach, f.load); });
     a.list(known, [&](std::vector<Sight>& k) { a.list(k, [&](Sight& f) { all(f.hour), point(f.at), all(f.heading, f.ships, f.kind, f.flags); }); });
     a.list(atFirst, [&](uint8_t& v) { a.number(v); });
-    a.list(traffic, [&](Traffic& t) { all(t.open, t.why, t.sunk, t.passed); });
+    a.list(traffic, [&](Traffic& t) { all(t.open, t.why, t.sunk, t.passed, t.convoys); });
     a.list(gone, [&](Gone& g) { all(g.route, g.number, g.hour, g.back); });
     a.list(losses, [&](Loss& l) { all(l.hour, l.nation, l.by, l.kind, l.tons, l.ship, l.cause); });
     auto salvo = [&](Salvo& v) { all(v.what, v.second, v.by, v.at), point(v.x), all(v.calibre, v.shots, v.hits, v.flight); };
@@ -80,12 +82,14 @@ bool Navy::sound() const {
     for (auto& [i, b] : works_) ok &= i >= 0 && size_t(i) < batteries.size() && b.nation < kNations;
     for (auto& q : squadrons) {
         ok &= q.nation < kNations && q.kind < Kind::kKinds && port(q.home) && port(q.port) && port(q.station) && q.path.size() == q.limit.size();
-        for (auto* t : {&q.task, &q.next}) ok &= t->order < Order::kOrders && port(t->port) && t->squadron >= -1 && t->squadron < m;
+        for (auto* t : {&q.task, &q.next}) ok &= t->order < Order::kOrders && port(t->port) && t->squadron < m && (t->squadron >= -1 || (t->order == Order::Escort && convoy(t->squadron).route < int(book->routes.size())));
         for (int i : q.ships) ok &= i >= 0 && i < n;
     }
     for (auto* all : {&salvoes, &before.salvoes}) for (auto& v : *all) ok &= v.by < n && v.at < n && (v.by > -2 || size_t(-2 - v.by) < batteries.size()) && (v.at > -2 || size_t(-2 - v.at) < batteries.size());
     for (auto* all : {&blows, &before.blows}) for (auto& b : *all) ok &= b.ship < n;
     for (auto& k : known) ok &= k.size() <= squadrons.size();
+    ok &= shy.empty() || shy.size() == size_t(kNations);
+    for (auto& f : flights) ok &= f.nation < kNations;
     for (auto& k : needs_) ok &= k.size() == book->basins.size();
     ok &= traffic.size() == book->routes.size();
     return ok && (needs_.empty() || needs_.size() == size_t(kNations));

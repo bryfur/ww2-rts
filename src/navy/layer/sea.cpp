@@ -52,7 +52,7 @@ SeaPaper seaPaper(const Game& g, int k) {
     case Order::Strike: p.doing = "Against the ships at " + name(t.port); break;
     case Order::Lay: p.doing = "To lay mines " + n.place(t.at); break;
     case Order::Sweep: p.doing = "Sweeping mines " + n.place(t.at); break;
-    case Order::Escort: p.doing = t.squadron >= 0 ? "Escorting " + n.squadrons[size_t(t.squadron)].name : "On escort"; break;
+    case Order::Escort: p.doing = t.squadron >= 0 ? "Escorting " + n.squadrons[size_t(t.squadron)].name : !n.convoyed(q).empty() ? (q.sea() ? "With " : "To go with ") + n.convoyed(q) + (q.sea() ? ", now " + here : "") : "On escort"; break;
     case Order::Move: case Order::Escape: p.doing = "On the way to " + name(t.port) + ", " + here; break;
     case Order::Raid: p.doing = q.station >= 0 ? "Raiding trade in the Atlantic" : "Lying in wait for ships " + n.place(t.at); break;
     default: break;

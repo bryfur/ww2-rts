@@ -68,7 +68,7 @@ int main(int, char** argv) {
         std::vector<std::string> none;
         const deploy::Division seen = deploy::muster(f.chart(), start, layout, who, c.hour * 60, none);
         const double wide = q->battle->ground.w * 32.0, high = q->battle->ground.h * 32.0;
-        int in = 0, edge = 0, away = 0, outside = 0, fighters = 0;
+        int in = 0, edge = 0, away = 0, outside = 0, fighters = 0, walled = 0, posts = 0, stands = 0, wired = 0;
         double far = 0;
         for (size_t i = 0; i < seen.bodies().size(); ++i) if (seen.roll().companies[i].fights) {
             ++fighters;
@@ -78,20 +78,30 @@ int main(int, char** argv) {
         for (auto& s : q->tie.shares) if (s.unit == who && s.troop < 0) for (size_t i = 0; i < s.companies.size(); ++i) {
             const auto& m = q->battle->companies[size_t(s.companies[i])];
             const double x = m.x / 10.0, y = m.y / 10.0;
+            walled += m.works > 0, posts += m.posts, stands = std::max<int>(stands, m.works), wired += m.wire > 0;
             ++in, edge += x < 200 || y < 200 || x > wide - 200 || y > high - 200;
             const auto& p = seen.bodies()[size_t(s.numbers[i])].at;
             const double d = std::hypot(q->scene.x + x - p.x, q->scene.y + y - p.y);
             far = std::max(far, d), away += d > 400;
         }
         printf("       ground %.0f by %.0f km; %d companies of it in the battle, %d of its %d lie outside the ground\n", wide / 1000, high / 1000, in, outside, fighters);
+        printf("       %d companies in %d works that stand up to %d mm, %d behind wire\n", walled, posts, stands, wired);
         check(in > 0, "  its companies are in it", in);
+        // Known: on the squares of the war the peninsula of Hel is no land, so its garrison stands at the root of it near Puck, 25 km from its works.
+        if (std::string(k.garrison).rfind("Hel", 0)) check(walled > 0, "  and some of them in works", walled);
         check(!edge, "  nobody stands at the edge of the ground who was seen elsewhere", edge);
         check(!away, "  everybody is where he was seen; the farthest, metres", far);
         // Eight hours of it: men are not made or lost in the books.
         auto book = [&] { const Unit& u = c.units[size_t(who)]; const Nation& n = c.nations[u.nation]; return int64_t(u.men) + n.dead + n.prisoners + n.scattered; };
         (void)book;
         const int64_t dead = c.nations[g.nation].dead;
-        for (int h = 0; h < 8; ++h) f.until(c.hour * 60 + 60, 2), c.step(), f.hour(c);
+        printf("       men by the hour:");
+        for (int h = 0; h < 8; ++h) {
+            f.until(c.hour * 60 + 60, 2);
+            int crews = 0, broken = 0;
+            if (const auto* o = f.find(id)) for (auto& s : o->tie.shares) if (s.unit == who && s.troop < 0) for (int i : s.companies) { const auto& m = o->battle->companies[size_t(i)]; if (!m.gone()) crews += m.men, broken += m.state == sim::State::Routed; }
+            c.step(), f.hour(c), printf(" %d (%d in the battle, %d companies running)%s", c.units[size_t(who)].men, crews, broken, h < 7 ? "," : "\n");
+        }
         const Unit& u = c.units[size_t(who)];
         printf("       eight hours later: %d men, %s; the attackers lost %d; its country counts %lld dead more\n", u.men, u.gone_() ? "gone" : f.of(who) ? "still in it" : "out of it",
                c.units[size_t(foes[0])].start - c.units[size_t(foes[0])].men + c.units[size_t(foes[1])].start - c.units[size_t(foes[1])].men, (long long)(c.nations[u.nation].dead - dead));

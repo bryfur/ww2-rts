@@ -11,7 +11,7 @@
 
 namespace ui {
 using namespace campaign;
-struct Who { std::string id, name, start, line, lacks; };
+struct Who { std::string id, name, start, line, lacks, later; };          // later: why it cannot be begun yet
 static const char* const kIds[] = {"1936-01-01", "1939-09-01"};
 
 static const std::vector<Who>& whos() {
@@ -21,10 +21,10 @@ static const std::vector<Who>& whos() {
         for (std::string l; std::getline(in, l);) if (!l.empty() && l[0] != '#' && !l.starts_with("id\t")) {
             Who w;
             size_t at = 0;
-            for (std::string* t : {&w.id, &w.name, &w.start, &w.line, &w.lacks}) { const size_t e = std::min(l.find('\t', at), l.size()); *t = at < l.size() ? l.substr(at, e - at) : "", at = e + 1; }
+            for (std::string* t : {&w.id, &w.name, &w.start, &w.line, &w.lacks, &w.later}) { const size_t e = std::min(l.find('\t', at), l.size()); *t = at < l.size() ? l.substr(at, e - at) : "", at = e + 1; }
             v.push_back(std::move(w));
         }
-        if (v.empty()) for (const char* start : kIds) v.push_back({"DE", "Germany", start, "", "data/countries/choose.tsv is missing."});           // never a page on which nothing can be begun
+        if (v.empty()) for (const char* start : kIds) v.push_back({"DE", "Germany", start, "", "data/countries/choose.tsv is missing.", ""});           // never a page on which nothing can be begun
         return v;
     }();
     return all;
@@ -41,10 +41,10 @@ static bool owns(const Campaign& c, int cell, const std::string& name, bool earl
         if (std::find(c.cabinets.gives[q].begin(), c.cabinets.gives[q].end(), gr.area[size_t(cell)]) != c.cabinets.gives[q].end()) return false;
     return true;
 }
-static void card(Paint& p, float x, float y, float h, uint32_t c) {            // its counter on the map
+static void card(Paint& p, float x, float y, float h, uint32_t c, float a = 1) {            // its counter on the map; a: pale, where it cannot be begun yet
     const float w = h * 1.42f, b = std::max(1.0f, h * 0.06f);
-    p.t.box(x - b, y - b, x + w + b, y + h + b, 0xff1a1e21u), p.t.box(x, y, x + w, y + h, 0xffd4ebf2u), p.t.box(x + b, y + b, x + w - b, y + h - b, c);
-    p.t.line(x + b, y + b, x + w - b, y + h - b, b * 1.4f, 0xffd4ebf2u), p.t.line(x + b, y + h - b, x + w - b, y + b, b * 1.4f, 0xffd4ebf2u);
+    p.t.box(x - b, y - b, x + w + b, y + h + b, alpha(0xff1a1e21u, a)), p.t.box(x, y, x + w, y + h, alpha(0xffd4ebf2u, a)), p.t.box(x + b, y + b, x + w - b, y + h - b, alpha(c, a));
+    p.t.line(x + b, y + b, x + w - b, y + h - b, b * 1.4f, alpha(0xffd4ebf2u, a)), p.t.line(x + b, y + h - b, x + w - b, y + b, b * 1.4f, alpha(0xffd4ebf2u, a));
 }
 static uint32_t cloth(const std::string& id) {                  // as src/campaign/layer/theatre.cpp has them
     return id == "DE" ? 0xff4b5548u : id == "SU" ? 0xff24247au : id == "FR" ? 0xff8a4a2cu : id == "GB" ? 0xff3f6c8cu : id == "IT" ? 0xff4a6e3au : id == "ES" ? 0xff2f6fb0u : 0xff5e6468u;
@@ -69,8 +69,10 @@ void Ui::overOwn(app::Game& g) const {
 }
 void Ui::beginAs(app::Game& g) {
     const auto six = of(year_);
-    if (six.empty() || !parting(g)) return;
+    if (six.empty()) return;
     const Who& w = *six[size_t(std::clamp(who_, 0, int(six.size()) - 1))];
+    if (!w.later.empty()) { sound::play(sound::Cue::Paper); return; }
+    if (!parting(g)) return;
     g.start = year_ ? "" : kIds[0], g.country = w.name == "Germany" ? "" : w.name;
     if (std::string why; !g.newWar(&why)) { saidSaved_ = "It cannot be begun: " + why; return; }
     g.report("begins as " + w.name + ", " + (year_ ? "1939" : "1936"));
@@ -110,15 +112,16 @@ void Ui::choosePage(Paint& p, app::Game& g) {
         const Pixel q = p.at({gr.mapX(t.cell), gr.mapY(t.cell)});
         if (!q.ok) continue;
         const bool sel = int(i) == who_;
+        const float pale = six[i]->later.empty() ? 1 : 0.45f;
         const float h = (sel ? 27 : int(i) == over_ ? 25 : 21) * map, y = q.y - 11 * map - h;                // above the dot; the name of the town lies to the right of it
-        p.t.line(q.x, q.y, q.x, y + h, 1.6f * map, 0xff1a1e21u);
-        card(p, q.x - h * 0.71f, y, h, cloth(six[i]->id));
+        p.t.line(q.x, q.y, q.x, y + h, 1.6f * map, alpha(0xff1a1e21u, pale));
+        card(p, q.x - h * 0.71f, y, h, cloth(six[i]->id), pale);
         // Its name to the right, or to the left if a town's stands there.
         const float size = (sel ? 16 : 13.5f) * map / p.s, w = p.t.width(six[i]->name, {size * p.s, 0, 0, 0, Text::Typewriter}), rx = q.x + h * 0.71f + 6 * map, ly = q.x - h * 0.71f - 6 * map - w;
         auto free = [&](float x) { return std::none_of(g.names.begin(), g.names.end(), [&](auto& n) { return n.x0 < x + w && n.x1 > x && n.y0 < y + h * 0.9f && n.y1 > y + h * 0.15f; }); };
         const bool under = ly < 24 * s + 2 * 118 * s + 24 * s;      // the papers at the left lie over it there: then above the sign
         const float nx = free(rx) ? rx : under ? q.x - w / 2 : free(ly) ? ly : rx, ny = free(rx) || !under ? y + h * 0.66f : y - 5 * map;
-        p.type(nx, ny, six[i]->name, size, sel || int(i) == over_ ? kBlue : kInk, Left, kHalo);
+        p.type(nx, ny, six[i]->name, size, alpha(sel || int(i) == over_ ? kBlue : kInk, pale < 1 ? 0.6f : 1), Left, kHalo);
         hots_.push_back({{std::min(nx, q.x - h * 0.8f), std::min(y - 3 * map, ny - 14 * map), std::max(nx + w, q.x + h * 0.8f), y + h + 3 * map}, [this, &g, i] {
             const bool again = who_ == int(i) && time_ - choseAt_ < 0.45;
             who_ = int(i), choseAt_ = time_, sound::play(sound::Cue::Pencil);
@@ -168,22 +171,23 @@ void Ui::choosePage(Paint& p, app::Game& g) {
     p.sign(lx + 18 * s, y + 14 * s, "Sources and licences", 11.5f * z, cr.has(mx_, my_) ? kBlue : kFaint), hots_.push_back({cr, [this] { menu_ = Credits, creditsTop_ = 0; }, {}, "menu:Sources"});
     // As whom.
     const float w = 440 * s, inner = w - 52 * s;
-    const auto words = p.wrap(on.line, 15 * z, inner), lacks = on.lacks.empty() ? std::vector<std::string>{} : p.wrap(on.lacks, 11.5f * z, inner);
+    const auto words = p.wrap(on.line, 15 * z, inner), lacks = on.lacks.empty() && on.later.empty() ? std::vector<std::string>{} : p.wrap(on.later.empty() ? on.lacks : on.later, 11.5f * z, inner);
     const std::string bad = saidSaved_ == "saved" ? "" : saidSaved_;
-    const float h = (78 + float(words.size()) * 20 + (lacks.empty() ? 0 : 6 + float(lacks.size()) * 15) + (bad.empty() ? 0 : 18) + 52) * s, x0 = p.v.w - 24 * s - w, y0 = p.v.h - 24 * s - h, x = x0 + 26 * s;
+    const float h = (78 + float(words.size()) * 20 + (lacks.empty() ? 0 : 6 + float(lacks.size()) * 15) + (bad.empty() ? 0 : 18) + (on.later.empty() ? 52 : 14)) * s, x0 = p.v.w - 24 * s - w, y0 = p.v.h - 24 * s - h, x = x0 + 26 * s;
     p.sheet({x0, y0, x0 + w, y0 + h}, 14);
     hots_.push_back({{x0, y0, x0 + w, y0 + h}, {}, {}});
-    card(p, x, y0 + 24 * s, 24 * s, cloth(on.id)), p.type(x + 46 * s, y0 + 44 * s, on.name, 24 * z), p.type(x0 + w - 26 * s, y0 + 44 * s, year_ ? "1939" : "1936", 15 * z, kFaint, Right);
+    card(p, x, y0 + 24 * s, 24 * s, cloth(on.id), on.later.empty() ? 1 : 0.45f), p.type(x + 46 * s, y0 + 44 * s, on.name, 24 * z), p.type(x0 + w - 26 * s, y0 + 44 * s, year_ ? "1939" : "1936", 15 * z, kFaint, Right);
     p.t.box(x, y0 + 60 * s, x0 + w - 26 * s, y0 + 60 * s + l, alpha(kInk, 0.7f));
     y = y0 + 84 * s;
     for (auto& t : words) p.type(x, y, t, 15 * z), y += 20 * s;
     y += 4 * s;
     for (auto& t : lacks) p.type(x, y, t, 11.5f * z, kFaint), y += 15 * s;
     if (!bad.empty()) p.sign(x, y + 6 * s, bad, 12.5f * z, kRed);
+    p.type(p.v.w - 26 * s, 52 * s, "The War in Europe", 30 * z, kPaper, Right);
+    if (!on.later.empty()) return;                              // nothing to begin
     const Rect ok{x0 + w - 176 * s, y0 + h - 48 * s, x0 + w - 26 * s, y0 + h - 18 * s};
     p.t.box(ok.x0, ok.y0, ok.x1, ok.y1, alpha(kRed, ok.has(mx_, my_) ? 0.18f : 0.07f)), p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, 2 * s, kRed);
     p.type((ok.x0 + ok.x1) / 2, ok.y0 + 20 * s, "Begin", 16 * z, kRed, Centre);
     hots_.push_back({ok, [this, &g] { beginAs(g); }, {}, "choose:begin"});
-    p.type(p.v.w - 26 * s, 52 * s, "The War in Europe", 30 * z, kPaper, Right);
 }
 }  // namespace ui

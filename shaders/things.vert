@@ -72,6 +72,7 @@ void main() {
         if (m == 8) col = vec3(.44,.42,.39);
         if (m == 9) col = vec3(.33,.27,.23);
         if (m == 11) col = mix(vec3(.20,.19,.19), vec3(.33,.29,.26), k);
+        if (m >= 12) col = vec3(.38,.35,.32);                          // railway track, painted in things.frag
         if (kind == BRIDGE && m == 1) col = (tint & 1u) != 0u ? vec3(.50,.29,.23) : vec3(.55,.41,.32);
         if (kind == BRIDGE && m == 2) col = vec3(.36,.35,.35);
         if (kind == BRIDGE && m == 6) col = mix(vec3(.55,.51,.43), vec3(.50,.47,.42), k);

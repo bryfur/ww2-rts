@@ -45,6 +45,7 @@ bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colou
     const char* few = std::getenv("WW2_PAGES");                          // for tests: how it goes with less room
     room_ = std::min(pack_.pages, few ? uint32_t(std::max(2, std::atoi(few))) : kRoom);
     if (room_ > gpu.mostLayers) return no("this graphics card cannot take that many pages of textures");
+    if (pack_.size(Pack::Vertices) > gpu.mostBytes) return no("this graphics card cannot take that many vertices in one buffer");
     skip = std::clamp(skip, 0, int(pack_.mips) - 1);
     gpu_ = &gpu;
     const uint32_t side = pack_.side >> skip, mips = pack_.mips - uint32_t(skip);

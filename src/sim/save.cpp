@@ -70,6 +70,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
             a.text(o.name), all(o.quick, o.score, o.games, o.start, o.price), shells(o.fires);
             a.list(o.tasks, [&](std::pair<int, Task>& t) { a.number(t.first), task(t.second); });
         });
+        if (a.version >= 2) a.number(h.plays);
         if (!studies) return;
         // What the staff is in the middle of: whole battles, on the same ground.
         all(h.study.option, h.study.until);
@@ -114,7 +115,7 @@ bool Battle::sound() const {
     for (const Volley& v : volleys) ok &= in(v.shooter, 0, nc) && in(v.target, -1, nc) && in(v.weapon, 0, 17) && in(v.left, 1, beats + 1) && v.men >= 0 && v.noise >= 0;
     for (const Hit& t : landing) ok &= in(t.shooter, 0, nc) && in(t.target, 0, nc) && in(t.weapon, 0, 17) && in(t.kind, 0, kKinds);
     for (const Company& c : companies) {
-        ok &= in(c.type, 0, nt) && in(c.battalion, -1, nb) && side(c.side) && in(c.knownAs, -1, nt) && in(c.target, -1, nc) && uint8_t(c.state) <= uint8_t(State::Gone) && uint8_t(c.order) <= uint8_t(Order::FallBack);
+        ok &= in(c.type, 0, nt) && in(c.battalion, -1, nb) && side(c.side) && in(c.knownAs, -1, nt) && in(c.target, -1, nc) && uint8_t(c.state) <= uint8_t(State::Left) && uint8_t(c.order) <= uint8_t(Order::FallBack);
         ok &= uint8_t(c.word) <= uint8_t(Word::Back) && uint8_t(c.call.word) <= uint8_t(Word::Back) && uint8_t(c.resume.order) <= uint8_t(Order::FallBack) && in(c.wordAt, -1, nc);
         ok &= c.path.size() % 2 == 0 && c.told.path.size() % 2 == 0 && c.men >= 0 && (c.gone() || (c.updated >= tick - 200 && c.updated <= tick + 1));
     }
@@ -127,7 +128,7 @@ bool Battle::sound() const {
     }
     for (const Headquarters& h : headquarters) {
         ok &= side(h.side) && task({0, h.mission, 0, 0, 0, 0, 0, 0}) && uint8_t(h.step) <= Headquarters::Leaving && h.line >= 0;
-        ok &= !(h.step == Headquarters::Weighing && !h.study.base) && !(h.step == Headquarters::Telling && h.options.empty()) && !(h.study.map && (!h.study.before || !in(h.study.option, 0, int(h.options.size()))));
+        ok &= !(h.step == Headquarters::Weighing && !h.study.base && h.plays) && !(h.step == Headquarters::Telling && h.options.empty()) && !(h.study.map && (!h.study.before || !in(h.study.option, 0, int(h.options.size()))));
         for (int n : h.battalions) ok &= in(n, 0, nb);
         for (const Guess& g : h.guesses) ok &= in(g.type, 0, nt);
         for (const Option& o : h.options) { for (auto& [n, t] : o.tasks) ok &= in(n, 0, nb) && task(t); for (auto& f : o.fires) ok &= fire(f); }

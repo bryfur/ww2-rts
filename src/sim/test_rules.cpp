@@ -434,6 +434,28 @@ static void staffs() {
     int there = 0;
     for (const Company& c : b.companies) there += c.side == Side::Germany && !c.gone() && std::hypot(c.x / 10 - 8000, c.y / 10 - 6000) < 900;
     check(b.headquarters[0].decided >= 0 && there >= 3, "it plans an attack and takes the place");
+    // By rule of thumb it plans at once, and takes the same place.
+    b = field(384);
+    for (int k = 0; k < 4; ++k) b.add("light tank company", "t", 0, 1500, 5400 + 300 * k, 500, 0);
+    b.add("uhlan squadron", "hidden", 1, 8000, 6000, 500, 500);
+    h.battalions = {0}, h.plays = false, h.start = b.tick, h.end = b.tick + 400;
+    b.headquarters.push_back(h);
+    int slowest = 0;
+    for (int k = 0; k < 300; ++k) b.step(), slowest = std::max(slowest, b.headquarters[0].study.base ? 1 : 0);
+    there = 0;
+    for (const Company& c : b.companies) there += c.side == Side::Germany && !c.gone() && std::hypot(c.x / 10 - 8000, c.y / 10 - 6000) < 1200;
+    check(there >= 2 && !slowest, "by rule of thumb too, without playing anything");
+    // The war above gives it another goal; the same goal again changes nothing; some of its companies are called away.
+    const int decided = b.headquarters[0].decided;
+    b.direct(0, Mission::Attack, 8000, 6000, {}, 0, b.tick + 500);
+    check(b.headquarters[0].decided == decided && b.headquarters[0].end == b.tick + 500, "the same task given again changes nothing but the hour");
+    b.direct(0, Mission::Attack, 8000, 2000, {}, b.tick, b.tick + 500);
+    check(b.headquarters[0].decided == -1 && b.headquarters[0].goalY == 2000, "a new one makes it think again");
+    b.leave({0, 1});
+    const int men = b.companies[0].men, x = b.companies[0].x;
+    for (int k = 0; k < 60; ++k) b.step();
+    check(b.companies[0].state == State::Left && b.companies[0].gone() && b.companies[0].men == men && b.companies[0].x == x, "who has left is neither lost nor in the way");
+    h.plays = true;
     // A battalion the player holds is left alone.
     b = field(384);
     for (int k = 0; k < 4; ++k) b.add("light tank company", "t", 0, 1500, 5400 + 300 * k, 500, 0);

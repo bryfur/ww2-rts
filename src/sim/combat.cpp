@@ -352,7 +352,7 @@ void Battle::shoot() {
     grapple();
 
     // What is in the air comes down: this beat's part of it.
-    auto silent = [&](int i) { const State s = companies[size_t(i)].state; return s == State::Gone || s == State::Routed; };
+    auto silent = [&](int i) { const Company& c = companies[size_t(i)]; return c.gone() || c.state == State::Routed; };
     std::erase_if(volleys, [&](const Volley& v) { return silent(v.shooter); });
     std::erase_if(landing, [&](const Hit& t) { return silent(t.shooter); });
     for (Volley& v : volleys) {

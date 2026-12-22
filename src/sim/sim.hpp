@@ -169,6 +169,8 @@ struct Headquarters {                                           // of a regiment
     std::vector<int> battalions;                                // everything below it
     bool automatic = true;                                      // false: somebody else gives the orders
     bool asks = false;                                          // thinks, but leaves the choice to the player: see options
+    bool plays = true;                                          // plays its plans through on the map; false: decides by rule of thumb,
+                                                                // for hundreds of battles at once. Set by the war, never by who is watching
     Mission mission = Mission::Hold;                            // Attack: take the goal. Hold: keep the enemy from it
     int32_t goalX = 0, goalY = 0;
     int start = 0, end = 0;                                     // when it may begin, when it must be done
@@ -195,7 +197,7 @@ struct Smoke { int32_t x, y; int radius, until; bool fixed = false; };          
 struct Hulk { int32_t x, y; int company, kind, number, since; bool wrecked; };     // decimetres; a tank lying where it was hit
 
 // ---- A company ------------------------------------------------------------------------------------------------
-enum class State : uint8_t { Ready, Stalled, Withdrawing, Routed, Gone };
+enum class State : uint8_t { Ready, Stalled, Withdrawing, Routed, Gone, Left };      // Left: off this field, alive, and somebody else's concern
 // Words called to a company on the spot. They reach it in seconds, change how it does what it is doing, and wear off by
 // themselves after ten minutes: it does not have to be released.
 enum class Word : uint8_t { None, Halt, Down, Push, FireAt, Smoke, Back };       // Back: to the nearest cover behind it
@@ -246,7 +248,7 @@ struct Company {
     bool held = false;                                          // under direct orders: its headquarters leaves it alone
     struct Told { Order order = Order::Hold; int32_t x = 0, y = 0; int at = -1; std::vector<int32_t> path; } told;     // an order on its way: metres, tick
     int vehiclesRunning() const { return running[0] + running[1] + running[2]; }
-    bool gone() const { return state == State::Gone; }
+    bool gone() const { return state >= State::Gone; }           // it takes no more part, lost or not
 };
 
 bool armoured(const Company& c);
@@ -311,6 +313,10 @@ public:
     void release(const std::vector<int>& companies);
     void replan(int battalion, std::vector<Task> plan, std::vector<Cue> cues, int delay);       // a whole new plan; what has not changed goes on
     void adopt(int headquarters, const Option& plan);           // carry out what the staff has proposed
+    // For whoever runs the war above this battle, between two minutes. A new task for a headquarters: it drops what it was
+    // weighing and thinks again. The same task as before changes nothing, so it can be given every hour.
+    void direct(int headquarters, Mission m, int32_t goalX, int32_t goalY, const std::vector<Line>& lines, int start, int end);
+    void leave(const std::vector<int>& companies);              // they march off the field with what is left of them
     float light() const;                                        // 0 night .. 1 day
     int visibility() const;                                     // metres, for mist and haze
     // The battle as this side imagines it: its own troops as they are, the enemy as last seen or guessed. Nothing else.

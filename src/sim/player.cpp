@@ -180,4 +180,27 @@ void Battle::adopt(int index, const Option& plan) {
     carryOut(index, chosen);
     h.options.clear(), h.study = {};
 }
+
+void Battle::direct(int index, Mission m, int32_t x, int32_t y, const std::vector<Line>& lines, int start, int end) {
+    Headquarters& h = headquarters[size_t(index)];
+    auto same = [&] {
+        if (h.mission != m || std::abs(h.goalX - x) + std::abs(h.goalY - y) > 300 || h.lines.size() != lines.size()) return false;
+        for (size_t k = 0; k < lines.size(); ++k) if (std::abs(h.lines[k].x0 - lines[k].x0) + std::abs(h.lines[k].y0 - lines[k].y0) + std::abs(h.lines[k].x1 - lines[k].x1) + std::abs(h.lines[k].y1 - lines[k].y1) > 600) return false;
+        return true;
+    };
+    h.end = end;
+    if (same()) return;
+    h.mission = m, h.goalX = x, h.goalY = y, h.lines = lines, h.start = start, h.line = 0;
+    h.step = Headquarters::Watching, h.study = {}, h.options.clear(), h.look = tick, h.decided = -1;
+}
+
+void Battle::leave(const std::vector<int>& who) {
+    for (int i : who) {
+        Company& c = companies[size_t(i)];
+        if (c.gone()) continue;
+        c.state = State::Left, c.path.clear(), c.moving = c.fired = false, c.target = -1, c.held = false, c.told.at = c.call.at = -1, c.word = Word::None;
+        forget(i);
+    }
+    changed();                                                  // fire of theirs, or at them, ends by itself
+}
 }  // namespace sim

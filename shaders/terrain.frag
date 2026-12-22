@@ -246,6 +246,7 @@ void main() {
     if (a.w > 0.0) {
         float fine = foot < 0.5 ? grain(w, f, foot) - 0.5 : 0.0, yard = foot < 8.0 ? smoothstep(0.38, 0.56, n2 * 0.7 + n3 * 0.3 + 0.35 * fine) : 0.45;
         town = mix(srgb(vec3(0.50, 0.46, 0.39)) * (0.85 + 0.3 * n3 + 0.25 * fine), srgb(vec3(0.38, 0.41, 0.22)) * (0.9 + 0.2 * n3 + 0.45 * fine), yard);
+        if (foot > 1.2 && city < a.w) town = mix(town, suburb(w, f, foot, n1, n2, n3, style, town), smoothstep(1.2, 2.6, foot));
         if (city > 0.0) {                                           // paving and yards; from afar roofs: shaders/city.glsl
             vec3 c = foot < 5.0 ? pavement(w, f, near.w, n2, n3, foot) : vec3(0);
             if (foot > 2.0) c = mix(c, roofs(w, f, foot, n1, n2, n0, style), smoothstep(2.0, 5.0, foot));

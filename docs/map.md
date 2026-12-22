@@ -215,23 +215,43 @@ The notices and credits must appear in the game before anyone else gets a copy. 
 in `europe.net` alone, and nothing from it goes into the other files: the size of towns in `europe.map`, for one, comes from GeoNames, not
 from OpenStreetMap's places. Railways with share-alike terms have their own two files for the same reason.
 
-## map42, half made (22 December 2026)
+## map44, all but the roads (22 December 2026)
 
-Why: some 2,400 towns had a wrong number of people in 1939 and so the wrong size (Kiel and Hannover half, Wilhelmshaven a third); rivers' lines run on into the sea; railways dip to
-the water at bridges; motorways do not know when they were opened. The tables and programs for all of it are in the tree. On fpga, under `~/ww2-data`:
+Why a new set: some 2,400 towns had a wrong number of people in 1939 and so the wrong size (Kiel and Hannover half, Dmitrov four times); rivers' lines run on into the sea; railways dip to
+the water at bridges; motorways do not know when they were opened. What was called map42 was never finished; its `europe.map` is gone, map44 takes its place.
 
-- `map42/`: done are `europe.map` (heights and land cover, 16.93 GB), `europe.vec`, `rail-*.lin`, `names-1936.tsv`; `europe.areas`, `.land`, `.sky`, `.depth`, `font.bin` are those of map41.
-  **Missing: `europe.net`, `rail-gaps.lin`, `europe.squares`.** Nobody can play on it yet.
-- `hist42/`: `towns39.tsv`, `villages.npy`, `motorways.txt` with the quarters, `drained.bin`: what net needs. `work42b/`: the finished blocks; `build42.sh` makes `europe.map` from them.
-  To make a few blocks anew delete their four files there, then `map42/europe.map`, and start it: a minute for each block, one more to put it together.
+On fpga, under `~/ww2-data`:
 
-To go on: 12 GB of disk free above the 15 GB that should always stay (17 GB were free; `out/` there, 20 GB, is used by nobody), 17.4 GB of memory for a moment, no other heavy job, then
+- `map44/`: done are `europe.map` (heights and land cover, 16.93 GB), `europe.vec`, `names-1936.tsv`, `rail-*.lin`; `europe.areas`, `.land`, `.sky`, `.depth`, `font.bin` are those of map43.
+  **Missing until the road run: `europe.net`, `rail-gaps.lin`; then `europe.squares`, `europe.sea`.**
+- `hist44/`: `towns39.tsv`, `villages.npy`, `motorways.txt` with the quarters, `drained.bin`: what net needs. `some.py` makes only the blocks anew whose towns have changed, `all.sh` that and `europe.map`.
+- `work44/`: the finished blocks, most of them hard links to `work42b/`. Never write into one: delete the link first, as `some.py` does.
+- `map-src44/`: the programs and tables as they were for this set, so that nobody's edits reach into a run.
 
-    tools/dev/run bash tools/map/net42.sh         # 25 to 45 minutes; tried on a box round the Elbe's mouth, 9 minutes
-    tools/dev/run out/squares --data ~/ww2-data/map42
-    echo map42 > tools/dev/map; MAPS=map42 tools/dev/check
+The run: 22 GB of disk free are enough for a moment, 17.4 GB of memory, no other heavy job, then
 
-and copy `map42/` to bryan-cc (`~/ww2-map42` there has all but the net already) and bryan-ld.
+    tools/dev/run bash tools/map/net44.sh         # 25 to 45 minutes
+    tools/dev/run out/squares --data ~/ww2-data/map44
+    echo map44 > tools/dev/map; MAPS=map44 tools/dev/check
+
+and copy `map44/` to bryan-cc (`~/ww2-map44` there has all but the net already) and bryan-ld.
+
+## What the map lacks where France, Britain, the Soviet Union, Italy and Spain are played
+
+Looked at on 22 December 2026, on map43 and on map44 with map43's roads. Worst first.
+
+| | Where | What is wrong | Mended by |
+|---|---|---|---|
+| 1 | Toulon, Brest, Portsmouth, Plymouth, Chatham, Rosyth, Scapa Flow, Taranto, La Spezia, Kronstadt, Sevastopol, Cartagena, El Ferrol | No dockyard: quays, basins, docks, slips and cranes stand only at Hamburg, Kiel, Wilhelmshaven, Neufahrwasser, Gdynia and Hel and, roughly, at Dunkirk, Calais, Boulogne and Dover. The basins are there as water, with houses beside them; at Barcelona, Marseille and Genoa also those dug after the war | A table for each as `harbours.tsv`, half a day of work each from an old plan. Portsmouth and Toulon first |
+| 2 | Every town | Up to map43 a wrong number of people: Toulon, Portsmouth, Genoa, Trieste, Valencia, Liverpool, Sheffield far too small, Bristol, Málaga, Bilbao and Toulouse far too large, dormitory towns of today round Madrid with 45,000 people instead of 1,000 | map44 |
+| 3 | London south of the river, the north of Madrid, all suburbs | Looked like meadow from above 2 km, because only the inner city had roofs from afar | Mended with this version (`suburb()` in `shaders/city.glsl`) |
+| 4 | London, Paris, Moscow, Madrid, Milan, Barcelona, Rome, Leningrad | Streets of today. The inner city is one ellipse, or a few; the shape is ours. Moscow's boulevards and Kremlin, Milan's cathedral, the Eiffel Tower, St Paul's, the Winter Palace are missing: the buildings known by name all stand in Poland or Danzig | Old plans for the quarters (`cores.tsv`), models for the buildings |
+| 5 | Maginot line | Six great works have their place; the others in the north-east (22 in all, by general knowledge) are only strength on a line, and no fort looks like one: they are bunkers like the Westwall's, without turrets, barracks above ground, rails or the anti-tank rails before them. No casemates of the Rhine by name | Places from Wikidata, models |
+| 6 | Alpine line and Alpine Wall, Mareth, Bizerta | The Alps are two lines with one to two works to the kilometre; Africa is not on the map | Places of the great works |
+| 7 | British coast | No forts, batteries, radar masts (Chain Home 1937 to 1939), no stop lines of 1940; Dover's castle and harbour forts missing | Table and one model for the masts |
+| 8 | Works | France 10, Britain 9, the Soviet Union 15, Italy 4, Spain none, Germany 92 | nation's `works.tsv` |
+| 9 | Spain | No bridges, forts or trenches of the civil war, no Iron Ring of Bilbao, no front of 1936 | With campaign: only if the war there is fought by companies |
+| 10 | Canals and lakes made by dams | Not looked at: the Moscow canal (1937), the White Sea canal (1933), the Dnieper dam at Zaporozhye, French and Spanish dams, each against both starts | Looking |
 
 ## Still not 1939, or not sure
 

@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', 'v'};
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', 'x'};
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -241,7 +241,7 @@ bool Campaign::load(const std::vector<uint8_t>& b) {
     for (auto& s : c.seen_) s.clear();
     for (auto& t : c.threat_) t.clear();
     *this = std::move(c);
-    rights(), rebuild(), believe();
+    forts_.clear(), raiseWorks(), rights(), rebuild(), believe();
     return true;
 }
 

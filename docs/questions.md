@@ -1,0 +1,62 @@
+# Something to decide every quarter
+
+Proposal of 22 December 2026, before anything of it is built. The texts lie in `data/countries/<ID>/questions.tsv` (quarter, topic, text, choices with what each costs; read by a second person). This page says which of them the game can make true.
+
+**The rule.** A question is asked only if **each** of its answers changes something the war is reckoned with, and the paper names that change. What has no effect is not asked.
+
+## 1. How
+
+`data/countries/<ID>/effects.tsv` (prewar): one row for each answer: `quarter topic choice needs effects`. The text stays where it is; the star (what history chose) stays out of sight: it holds if he is silent, and for a state nobody leads.
+
+| Word in `effects` | What it does | Whose |
+|---|---|---|
+| `eco KEY=V [for N quarters]` | a dial of nation's `Policy`, by the names `nation::set` knows; afterwards back to what it was | is there |
+| `call N`, `home` | calls up to wave N, or sends home | is there (`callUp`, `standDown`) |
+| `alarm X +3` | X trusts us less, or more | is there |
+| `word X 20`, `press X` | gives X our word; or leaves it alone in talks (`pressed`) | is there, inside `src/states` |
+| `arms X 20` | X builds its army so many per cent faster for two years; our own dials pay for it | small: `States::pace` |
+| `offer O +8` | points for an offer when Moscow chooses | small: `offers.tsv` with a fact |
+| `fact F` | a decision that other files wait for in `needs`: raising of divisions, later acts | is there |
+| `buy KIND N` | weapons from abroad against currency | nation has it on its branch for France |
+
+**When.** Each question has `needs` in the words of `acts.tsv`, and its quarter is a leaning, not a date: it comes within two quarters of it if the world still looks like its text, and otherwise never. At most one a fortnight, none while a crisis of his is open. If a quarter would pass with nothing to sign, the next one that fits is drawn forward.
+**What he can begin himself:** a list "What we could do" with every act of his state whose needs hold, with its price; he may take one up any day (`States::undertake`). Never on it: a `deed`.
+**Test:** as each of the five from 1936 to the end of 1940, 8 seeds, answers by chance: no quarter without something to sign; and for each answer, that the war is another one thirty days later than with silence.
+
+## 2. Which questions
+
+*Crisis* means: the step before war becomes his to sign (call up, mobilise, name a day, press the one who is asked, call a conference). It is one piece of work in `src/states` and answers the first question of nearly every country.
+
+**France** (30 until June 1940; 12 later ones belong to Vichy and Free France)
+- *With what is there, 11:* credits for arms (tanks, aircraft, workshops, concrete: shares of the floor and of building steel); aircraft or workshops; fighters or bombers; Austria; what the word to Prague is worth; American aircraft; beyond the plan; Poland's first, third and fifteenth day (`word`; the attack itself he must order); skilled hands; shells; the pact with Moscow (an act already).
+- *Crisis, 2:* the Rhineland; Czechoslovakia.
+- *With a small thing from another area, 9:* the strikes and the forty hours (nation: hours of work); the franc and the defence loan (nation: a devaluation, a loan); the loan to Poland (`arms`); Moscow 1939 (`offer`); Belgium 1936 (works that stand from a decision on: campaign, map); the winter (campaign: training against digging); go on or ask for terms (prewar: his own state asks).
+- *Not:* the staff's questions of 1939 and 1940 (Saar, Breda, the corridor, the Somme): he gives those orders on the map. One command or three, Spain, submarines, Finland, Baku: nothing in the game would change. Everything after the armistice: France is out of the war then.
+
+**United Kingdom** (45 to the end of 1941)
+- *There, 13:* arm with or without disturbing trade; factories; the loan; air defence; radar as priority of a branch; one fighter or two; the army's size and task; priorities 1937; aircraft 1938; fighters 1938; one year or three; aircraft of summer 1940; promises 1939 (guarantees: acts already).
+- *Crisis, 3:* the Rhineland, Czechoslovakia, Munich. *Small, 7:* the fleet and small ships (navy: building list), Moscow 1939, call-up 1939, women and men (nation), rations, dollars, aid to the Soviet Union (`arms`). The expeditionary force: campaign and navy.
+- *Not:* India, Ireland, Japan, evacuation, shelters, Iraq and Egypt until there is a map for them.
+
+**Soviet Union** (49)
+- *There, 14:* money for the army 1936, filling the divisions, call-up at nineteen, tanks or aircraft, armour, shells, territorial divisions, weak or full divisions, tank corps, mechanised corps, size of the army 1940, new tanks, battleships stopped, trade with Berlin.
+- *Crisis or act, 6:* Prague, Berlin 1939, the pact, Poland, Finland, peace with Finland. *Small, 4:* help to Spain and China (weapons that are missing at home: nation), talks with Paris, works to the east.
+- *Not:* Mongolia, Khasan, Khalkhin (off the map), front orders of 1941. **1937: no question touches the terror, and the paper on officers names its cause.**
+
+**Italy** (49)
+- *There, 13:* oil, gold and imports 1936, guns or empire, aircraft 1937 and 1939, steel, who pays, two regiments or three, which fighter, size of the army, selling to those at war, whose coal, petrol, the oil of the fleet.
+- *Crisis or act, 7:* the Brenner, the conference of 1938, after Prague (Albania), words of the alliance, what we tell Berlin, whom to call up, entering the war. *Small, 4:* men and guns for Spain (nation: what is gone), London, levies and loans, coal for men.
+- *Not:* Ethiopia (off the map), orders in Libya and the Alps, Taranto.
+
+**Spain**
+- *Franco's, from April 1939:* there: size of the army, wheat, petrol, cotton, trade with London, public works, wolfram; act: neutral or not, Tangier, Hendaye, the volunteers of 1941. These need accounts of Spain first.
+- *The Republic, 1936 to March 1939:* a civil war on its own land is not in the game: the rising is a line of text. **Most of its questions cannot be made true before that.** I would not let 1936 be chosen for Spain yet.
+
+## 3. What this gives
+
+By my count of the lists above, with all the small things done: France 22 questions, Britain 23, the Soviet Union 24, Italy 24, and beside them the acts of `acts.tsv` and those taken from `new_acts.tsv`. Without the small things: 13, 16, 20 and 20. That is roughly one a quarter, unevenly spread: 1937 is thin in every country, and there "What we could do" has to carry.
+
+## 4. Persons and offices in another war
+
+`words.tsv` follows history's days. Until 31 August 1939 that stays, elections and all; the first page says so. From the war on **an office changes hands only for a cause:** a row that begins after 1 September 1939 needs a line in `effects.tsv`'s neighbour `causes.tsv` (`key from needs`), otherwise the one before it stays in office. Churchill: Britain at war and Norway or France attacked, not before
+the day of history less six months. Reynaud: at war half a year. Pétain and everything Vichy: France losing, and an armistice signed. Weygand: France losing. The names are then those of history because nobody else is known to the program; that is said, too.

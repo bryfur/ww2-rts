@@ -162,11 +162,15 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         std::vector<std::pair<double, double>> m;
         for (size_t i = 0; i + 1 < p.size(); i += 2) { double x, y; map::project(p[i], p[i + 1], x, y); m.push_back({x, y}); }
         if (!pact) {
+            Ground::Works w;
+            w.strength = uint8_t(l.number(r, "strength", 0));
+            calendar::span(l.text(r, "built"), w.from, w.to);
             for (size_t i = 0; i < m.size(); ++i) for (int s = 0; s <= 40; ++s) {
                 auto a = m[i], b = m[std::min(i + 1, m.size() - 1)];
                 int q = g->cellAt(a.first + (b.first - a.first) * s / 40, a.second + (b.second - a.second) * s / 40);
-                if (q >= 0 && g->land[size_t(q)] && g->home[size_t(q)] == n) g->fort[size_t(q)] = std::max(g->fort[size_t(q)], uint8_t(l.number(r, "strength", 0)));
+                if (q >= 0 && g->land[size_t(q)] && g->home[size_t(q)] == n) g->fort[size_t(q)] = std::max(g->fort[size_t(q)], w.strength), w.cells.push_back(q);
             }
+            if (!w.cells.empty()) g->works.push_back(std::move(w));
         } else for (int q : g->landCells) if (g->home[size_t(q)] == n) {        // east of the line at this northing
             double y = g->mapY(q), at = m.empty() ? 1e9 : y > m.front().second ? m.front().first : m.back().first;
             for (size_t i = 0; i + 1 < m.size(); ++i) if (y <= m[i].second && y > m[i + 1].second) at = m[i].first + (m[i + 1].first - m[i].first) * (y - m[i].second) / (m[i + 1].second - m[i].second);

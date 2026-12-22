@@ -14,7 +14,7 @@ LIMIT=800 run webgpu-test tools/dev/webgpu-test
 run squares out/squares --data $D --check                # europe.squares says what the map says; if not, out/squares --data DIR makes it
 run hashes out/hashes --days 2                          # that it runs; against WebAssembly: tools/webgpu/same-war
 wait
-run window-test tools/dev/window-test                      # alone: it draws every model in software, which takes minutes beside the others
+LIMIT=700 run window-test tools/dev/window-test                      # alone: it draws every model in software, which takes minutes beside the others
 wait
 bad=0
 for e in "$L"/*.exit; do

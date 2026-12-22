@@ -13,11 +13,39 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np, zstandard
 from scipy import ndimage as nd
 from shapely.geometry import LineString, Point
-from vectors import SIDE, ROOT, X0, Y0, WINDOW, COUNTRIES, outline, rasterize, to_map, mend_borders
+from shapely.ops import linemerge, unary_union
+from vectors import lines_of, shapes, SIDE, ROOT, X0, Y0, WINDOW, COUNTRIES, outline, rasterize, to_map, mend_borders
 from land import read_vec
 DATES = ["1936-01-01", "1938-03-13", "1938-10-01", "1938-11-02", "1939-03-16", "1939-03-23", "1939-04-12", "1939-09-01"]
 MORE = {"Czechoslovakia": "Czechoslovakia", "Austria": "Austria", "Slovak State": "Slovakia", "Hatay State": "Hatay", "Alawite State": "Syria", "Irish Free State": "Ireland",
-        "Albanian Kingdom": "Albania", "Revolutionary Catalonia": None}
+        "Albanian Kingdom": "Albania", "Revolutionary Catalonia": None,
+        # Only for the cuts, after 1 September 1939.
+        "Estonia SSR": "Estonia", "Latvian Soviet Socialist Republic": "Latvia", "Lithuanian SSR": "Lithuania", "French State": "France"}
+
+
+def tidy(earlier, later):
+    """`earlier` where it differs from `later` over 40 km2 in one piece that is somewhere 4 km wide; the rest is a line drawn twice."""
+    diff = earlier != later
+    solid = nd.binary_opening(diff, np.ones((4, 4), bool))
+    lab, n = nd.label(diff, np.ones((3, 3), int))
+    size, core = np.bincount(lab.ravel(), minlength=n + 1), np.bincount(lab.ravel(), solid.ravel(), minlength=n + 1)
+    real = (size >= 40) & (core >= 16)
+    real[0] = False
+    return np.where(real[lab], earlier, later), int(real.sum()), int(size[real].sum())
+
+
+def rhine(src, km):
+    """Everything left of the Rhine and so many kilometres beyond, as a mask. The river from Natural Earth."""
+    line = unary_union([to_map(g) for g, f in shapes(src, "ne_10m_rivers_lake_centerlines", ("name_en",)) if f["name_en"] == "Rhine"])
+    r = ROOT / SIDE
+    river = rasterize([(line, 1)], touched=True) > 0
+    near = nd.distance_transform_edt(~river) * r < km * 1000
+    # Left of it: west of the river's easternmost point in each row, between the Alps and the sea.
+    rows = np.nonzero(river.any(axis=1))[0]
+    left = np.zeros_like(near)
+    for j in rows:
+        left[j, :np.nonzero(river[j])[0].min()] = True
+    return near | left
 
 
 def main():
@@ -48,23 +76,77 @@ def main():
         g = rasterize([(to_map(o), n) for o, n in now])
         grids.append(np.where((last == 0) | (last == 255), 0, np.where(g == 0, last, g)).astype(np.uint8))
     grids.append(np.where(last == 255, 0, last))
-    # Slivers: what differs from the later owner over less than 40 km2 in one piece, or is nowhere 3 km wide, is a line drawn twice.
     for k in range(len(grids) - 2, -1, -1):
-        diff = grids[k] != grids[k + 1]
-        solid = nd.binary_opening(diff, np.ones((4, 4), bool))
-        lab, n = nd.label(diff, np.ones((3, 3), int))
-        size, core = np.bincount(lab.ravel(), minlength=n + 1), np.bincount(lab.ravel(), solid.ravel(), minlength=n + 1)
-        real = (size >= 40) & (core >= 16)
-        real[0] = False
-        grids[k] = np.where(real[lab], grids[k], grids[k + 1])
-        print(DATES[k], "->", DATES[k + 1], ":", int(real.sum()), "pieces,", int(size[real].sum()), "km2")
-    code = np.zeros((SIDE, SIDE), np.uint64)
-    for g in grids:
-        code = code * 256 + g
-    kinds, where, count = np.unique(code, return_inverse=True, return_counts=True)
-    where = where.reshape(SIDE, SIDE)
+        grids[k], n, km2 = tidy(grids[k], grids[k + 1])
+        print(DATES[k], "->", DATES[k + 1], ":", n, "pieces,", km2, "km2")
+    # Cuts through land that did not change hands yet: a layer each, in which only the cut differs.
+    more = {e["id"]: e for e in json.load(open(a.src + "/vectors/ohm_cuts.json"))["elements"]}
+    mend_borders(more.values())
+    cuts, final = [], grids[-1]
+    both = {**{e["id"]: e for e in els}, **more}
+    drawn_out = {}
+
+    def outlines(want):
+        want = [i for i in want if i not in drawn_out]
+        with ProcessPoolExecutor(4) as ex:
+            drawn_out.update(zip(want, ex.map(outline, [both[i] for i in want])))
+    for l in open("data/map/cuts.tsv", encoding="utf-8"):
+        name, of, how = (l.rstrip("\n").split("\t") + ["", ""])[:3]
+        if l[0] == "#" or name == "name":
+            continue
+        if how.startswith("states "):
+            day = how[7:]
+            now = []
+            for e in both.values():
+                n = e["tags"].get("name:en", e["tags"].get("name"))
+                n = MORE[n] if n in MORE else COUNTRIES[n][0] if n in COUNTRIES else None
+                if n in number and e["tags"].get("start_date", "0000") <= day < e["tags"].get("end_date", "9999").ljust(10, "9"):
+                    now.append((e["id"], number[n]))
+                    states.append(("9998", "0000", n, e))   # for its lines
+            outlines([i for i, _ in now])
+            now = sorted(((drawn_out[i], n) for i, n in now), key=lambda q: -q[0].area)
+            g = rasterize([(to_map(o), n) for o, n in now if not o.is_empty])
+            g = np.where((final == 0) | (g == 0), final, g).astype(np.uint8)
+            g, n, km2 = tidy(g, final)
+            # A state that went whole, to one other, is no cut.
+            for c in np.unique(final[g != final]):
+                if np.bincount(np.where(g[final == c] == c, 0, g[final == c])).max() > 0.97 * (final == c).sum() and c != np.bincount(g[final == c]).argmax():
+                    g[final == c] = c
+        else:
+            mask = rhine(a.src, float(how.split()[1])) if how.startswith("rhine") else rasterize([(to_map(outline(more[int(how)])), 1)]) > 0
+            if not how.startswith("rhine"):
+                states.append(("9998", "0000", name, more[int(how)]))
+            g, n, km2 = tidy(np.where(mask & (final == number[of]) & (grids[0] == final), 251, final).astype(np.uint8), final)
+        cuts.append((name, how, g))
+        print("cut", name, how, ":", int((g != final).sum()), "km2")
+    # Every combination of owners and cuts is an area. Combinations too small to matter go to the greater one with the same owners beside them.
+    layers = grids + [c[2] for c in cuts]
+    code = np.zeros((SIDE, SIDE), np.int64)
+    for g in layers:
+        code = np.unique(code * 256 + g, return_inverse=True)[1].reshape(SIDE, SIDE)
+    count = np.bincount(code.ravel())
+    first = np.zeros(len(count), np.int64)
+    first[code.ravel()[::-1]] = np.arange(code.size)[::-1]
+    kinds = np.stack([g.ravel()[first] for g in layers], 1)
+    owned = [tuple(k[:len(grids)]) for k in kinds]
+    small = [i for i in range(len(count)) if count[i] < 400 and kinds[i][0] and sum(o == owned[i] for o in owned) > 1]
+    boxes = nd.find_objects(code + 1)
+    print(len(count), "combinations,", len(small), "small")
+    for i in sorted(small, key=lambda i: count[i]):
+        w = tuple(slice(max(q.start - 3, 0), q.stop + 3) for q in boxes[i])
+        part = code[w]
+        m = part == i
+        ring = part[nd.binary_dilation(m, iterations=2) & ~m]
+        ring = [j for j in ring if owned[j] == owned[i]]
+        if ring:
+            j = np.bincount(ring).argmax()
+            part[m] = j
+            boxes[j] = tuple(slice(min(a.start, b.start), max(a.stop, b.stop)) for a, b in zip(boxes[i], boxes[j]))
+            count[j] += count[i]
+            count[i] = 0
+    where = code
     order = np.argsort(-count)
-    order = [i for i in order if kinds[i] != 0]
+    order = [i for i in order if count[i] and kinds[i][0] != 0]
     assert len(order) < 250, len(order)
     rank = np.zeros(len(kinds), np.uint8)
     for i, k in enumerate(order):
@@ -73,21 +155,26 @@ def main():
     who = {v: k for k, v in number.items()}
     rows = []
     for i, k in enumerate(order):
-        owners = [who[int(kinds[k] >> np.uint64(8 * (len(grids) - 1 - j))) & 255] for j in range(len(grids))]
-        rows.append((i + 1, count[k], owners))
+        owners = [who[int(v)] for v in kinds[k][:len(grids)]]
+        cut = [(c[0] if c[0] != "*" else "to " + who[int(v)]) for c, v in zip(cuts, kinds[k][len(grids):]) if v != kinds[k][len(grids) - 1]]
+        rows.append((i + 1, count[k], owners, cut))
+        if cut:
+            y, x = np.nonzero(grid == i + 1)
+            print(i + 1, count[k], "km2 of", owners[-1], cut, "middle", int(x.mean()), int(y.mean()))
         if len(set(owners)) > 1:
             y, x = np.nonzero(grid == i + 1)
             print(i + 1, count[k], "km2", owners, "middle", int(x.mean()), int(y.mean()))
     if a.table:
         with open(a.table, "w", encoding="utf-8") as f:
             f.write("area\tname\t" + "\t".join(DATES) + "\n")
-            for i, n, o in rows:
-                f.write(f"{i}\t{o[-1]}\t" + "\t".join(o) + "\n")
+            for i, n, o, c in rows:
+                f.write(f"{i}\t{' / '.join([o[-1]] + list(dict.fromkeys(c)))}\t" + "\t".join(o) + "\n")
     # The lines. The newest version of a border first; an older one only where no line between the same two areas runs yet.
     r = ROOT / SIDE
     cell = lambda x, y: int(grid[min(max(int((y - Y0) / r), 0), SIDE - 1), min(max(int((x - X0) / r), 0), SIDE - 1)])
     lines, seen, drawn = [], set(), {}
     cells = lambda p: [(int(p[0] // 5000) + i, int(p[1] // 5000) + j) for i in (0, 1) for j in (0, 1)]
+    # Those of the cuts come last. Where a cut has no line of anybody's (the zone along the Rhine), its edge is drawn along the squares.
     for st in sorted(states, key=lambda s: s[1], reverse=True):
         for m in st[3]["members"]:
             if m["type"] != "way" or m["ref"] in seen or m.get("role") in ("label", "admin_centre"):
@@ -123,6 +210,26 @@ def main():
             for now, l in mine:
                 for k in {c for p in l.segmentize(1000).coords for c in cells(p)}:
                     drawn.setdefault((now, k), []).append(l)
+    have = np.zeros((SIDE, SIDE), bool)
+    for (x, y), q in lines:
+        for u, v in np.asarray(LineString(q / 10.0).segmentize(500).coords)[:, :2]:
+            have[min(max(int((v - Y0) / r), 0), SIDE - 1), min(max(int((u - X0) / r), 0), SIDE - 1)] = True
+    have = nd.binary_dilation(have, iterations=4)
+    bare = {}
+    for dy, dx in ((0, 1), (1, 0)):                         # edges between two squares of different areas with no line near
+        A, B = grid[:SIDE - dy, :SIDE - dx], grid[dy:, dx:]
+        jj, ii = np.nonzero((A != B) & (A != 0) & (B != 0) & (A != 255) & (B != 255) & ~have[:SIDE - dy, :SIDE - dx])
+        for j, i in zip(jj, ii):
+            one, two = (i + 1, j), (i + 1, j + 1)
+            if dy:
+                one, two = (i, j + 1), (i + 1, j + 1)
+            pair = tuple(sorted((int(A[j, i]), int(B[j, i]))))
+            bare.setdefault(pair, []).append(LineString([(X0 + one[0] * r, Y0 + one[1] * r), (X0 + two[0] * r, Y0 + two[1] * r)]))
+    for pair, ls in bare.items():
+        for l in lines_of(linemerge(unary_union(ls))):
+            if l.length > 8000:
+                q = np.asarray(l.simplify(1500).coords)
+                lines.append((pair, np.rint(q[:, :2] * 10).astype("<i4")))
     print(len(lines), "lines,", round(sum(np.hypot(*(np.diff(q, axis=0).T)).sum() for _, q in lines) / 1e4), "km")
     z = zstandard.compress(grid.tobytes(), 19)
     with open(a.out, "wb") as f:

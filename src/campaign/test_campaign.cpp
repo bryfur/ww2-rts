@@ -703,6 +703,35 @@ int main(int, char** argv) {
             for (auto& u : b.units) gone += u.state == State::Disbanded;
             check(gone >= 1 && b.nations[1].dead + b.nations[1].prisoners >= lost, "a division given up leaves the map", gone);
         }
+        nation::Files early;
+        if (!nation::load(nation::findData(argv[0]), early, why, "1936-01-01")) check(false, ("the economy of 1936: " + why).c_str(), 0);
+        else {   // A war that comes to a Germany at peace: the reserve is called up on the day it comes, by the war and not by the calendar.
+            auto files36 = std::make_shared<const nation::Files>(early);
+            auto from = [&](int day) {
+                Campaign c = land(0);
+                add(c, 1, 30, 25, 0), add(c, 1, 30, 20, 0), add(c, 2, 60, 25, 0);
+                c.timeline[0].hour = day * 24;
+                c.home.files = files36, c.home.nation = 1;
+                const auto& d = *files36->data;
+                c.home.kinds = {{int16_t(d.type("panzer"))}, {int16_t(d.type("infantry"))}, {}, {}}, c.home.regions.resize(d.regions.size());
+                c.begin();
+                return c;
+            };
+            Campaign a = from(60), b = from(5000);
+            run(a, 59), run(b, 59);
+            check(a.home.economy.peace() && b.home.economy.peace(), "peace in January 1936, and the books are kept", a.home.economy.today());
+            const int64_t before = a.home.economy.trained(), listed = a.home.economy.reserve();
+            const Campaign saved = a;
+            run(a, 63), run(b, 63);
+            check(!a.home.economy.peace() && b.home.economy.peace(), "the reserve is called up when the war comes, not before", 1);
+            check(listed > 0 && a.home.economy.trained() - before > listed / 2, "and its men are with the depots: per cent of the lists", 100.0 * double(a.home.economy.trained() - before) / double(std::max<int64_t>(1, listed)));
+            Campaign c = from(60);
+            check(c.load(saved.save()) && c.hash() == saved.hash(), "peace is saved with the war", 1);
+            run(c, 63);
+            check(c.hash() == a.hash(), "and goes the same way", 1);
+            run(b, 1200);
+            check(b.home.economy.peace(), "nobody goes to war because it is April 1939", b.home.economy.today());
+        }
     }
     printf("%d failures\n", failures);
     return failures != 0;

@@ -16,6 +16,7 @@
 
 namespace map { class World; }
 
+namespace sim { struct Torn; }
 namespace campaign {
 
 // ---- The ground: squares of 8 km ------------------------------------------------------------------------------
@@ -410,6 +411,17 @@ public:
     struct Claim { int32_t cell = -1; uint8_t nation = 0; int16_t hours = 0; };
     static constexpr int kClaim = 3;
     std::vector<Claim> claims;
+    // What shells and bombs have done to the ground, square by square: how many fell in each cell of 64 m, 125 a side, and when houses there caught
+    // fire. A battle that goes on keeps its own (sim::Battle::torn) and adds it here when it is over: whoever draws adds the two. It decides nothing.
+    struct Shelled {
+        static constexpr int kSide = 125;
+        struct Spot { uint16_t at = 0, count[4] = {}; int32_t lit = -1; };      // at: row from the south * 125 + column; count by sim::Torn::Kind; lit: minute
+        int32_t cell = -1;
+        std::shared_ptr<const std::vector<Spot>> spots;         // by `at`. Shared by copies of the war, never changed, only replaced
+    };
+    std::vector<Shelled> shelled;                               // by cell
+    const std::vector<Shelled::Spot>* shelledAt(int cell) const;                // null: nothing fell there
+    void shell(const std::vector<sim::Torn>& from, double x, double y);         // a battle's, its ground's south-west corner in map metres
     int32_t hour = 0;                                           // on the one calendar, src/calendar.hpp: since midnight, 1 January 1936
     int32_t start = 0;                                          // the hour this war's files begin at. Chance and rhythms count from midnight of that day
     int32_t version = 0;                                        // counts changes of ownership, for drawing
@@ -555,6 +567,9 @@ private:
     // combat.cpp
     void fight();
     void retreat(int index, int from);
+    // shelled.cpp
+    void shell(int cell, std::vector<Shelled::Spot> more);
+    void bombard(int unit, int from, int target);               // an hour's shells by the theatre's rules, from one square at the next
     // supply.cpp
     void supplies();
     void feed(Unit& u, float points, const float (&share)[nation::kFronts][2]);

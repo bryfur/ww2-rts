@@ -123,6 +123,7 @@ bool Ui::commanded(const app::Game& g, int key) const {
 // ---- What happens ---------------------------------------------------------------------------------------------------
 void Ui::warBegin(app::Game& g) {
     pencils_.clear(), course_ = asking_ = -1;
+    skies_ = false, airHq_ = -1, flights_.clear();
     news_.clear(), mornings_.clear(), warHeard_ = 0, reached_ = fell_ = -1, morning_ = end_ = endShown_ = false, warScroll_ = 0;
     warHour_ = g.war ? g.war->hour : -1, seenHour_ = -2;
 }
@@ -159,6 +160,7 @@ void Ui::hear(app::Game& g, const Event& e) {
     n.text = t;
     news_.push_back(n);
     if (n.mark == 2 && n.weight > 1 && aloft_) sound::play(sound::Cue::Telephone);
+    else if (n.weight > 1 && aloft_ && c.hour - e.hour < 24) typed();
     if (kind >= 0) warHappens(g, WarHappening(kind), t, n.at);
 }
 
@@ -219,6 +221,7 @@ int Ui::counterAt(const app::Game& g, float x, float y) const {
 }
 bool Ui::warDown(float x, float y, int button, app::View& v, app::Game& g) {
     if (button == SDL_BUTTON_RIGHT) return rightDown_ = true;
+    if (tool_ == Tool::Air) { airPoint(g, x, y, airWhat_), tool_ = Tool::None, onPaper_ = true; return true; }
     Spot at;
     const bool land = v.pick(x, y, at.x, at.y);
     if (tool_ == Tool::Move || tool_ == Tool::Attack || tool_ == Tool::Rail) {
@@ -241,6 +244,7 @@ bool Ui::warUp(float x, float y, int button, int clicks, app::View& v, app::Game
         rightDown_ = false;
         if (moved_) return true;
         if (tool_ != Tool::None) { tool_ = Tool::None; return true; }
+        if (openAir(g) >= 0) return airPoint(g, x, y, Sortie::Rest);
         Spot to;
         if (!v.pick(x, y, to.x, to.y)) return true;
         if (on >= 0) if (auto& k = g.counters[size_t(on)]; k.key < kStaff && sighted(k.units[0])) to = spot(g, sighted(k.units[0])->cell);
@@ -317,6 +321,11 @@ bool Ui::warUp(float x, float y, int button, int clicks, app::View& v, app::Game
 bool Ui::letGo(app::Game& g) {                                  // back to their staffs
     bool any = false;
     Campaign& c = *g.war;
+    if (const int h = openAir(g); h >= 0) {
+        flights_.erase(h);
+        if (c.airHqs[size_t(h)].held) c.releaseAir(h), g.report("air " + c.airHqs[size_t(h)].name + ": released");
+        return true;
+    }
     for (int k : g.formations) if (k >= kStaff && commanded(g, k) && c.hqs[size_t(k - kStaff)].held) c.releaseHq(k - kStaff), pencils_.erase(k - kStaff), any = true, g.report("directive " + c.hqs[size_t(k - kStaff)].name + ": released");
     for (int k : g.formations) for (int i : k < kStaff ? std::vector<int>{k} : under(g, k - kStaff))
         if (commanded(g, i) && c.units[size_t(i)].held) c.release(i), any = true, g.report("division " + c.units[size_t(i)].name + ": released");
@@ -341,10 +350,12 @@ bool Ui::warKey(int code, int k, app::View& v, app::Game& g) {
     case SDLK_ESCAPE:
         if (tool_ != Tool::None || drawing_) tool_ = Tool::None, drawing_ = false;
         else if (const int h = openHq(g); h >= 0 && (pencils_.count(h) || course_ >= 0)) pencils_.erase(h), course_ = -1;
+        else if (const int a = openAir(g); a >= 0) { if (!flights_.erase(a)) airHq_ = -1; }
         else if (!g.formations.empty()) g.formations.clear();
+        else if (skies_) skies_ = false;
         else menu_ = Menu;
         return true;
-    case SDLK_RETURN: return sign(g);
+    case SDLK_RETURN: return signAir(g) || sign(g);
     case SDLK_O: plans_ = (plans_ + 1) % 3; return true;
     case SDLK_M: case SDLK_T: case SDLK_H: {
         bool any = false;
@@ -399,6 +410,7 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
         armySheet(p, g), warDiary(p, g);
         if (!g.formations.empty()) formationSheet(p, g);
         if (openHq(g) >= 0) orderSheet(p, g);
+        airSheet(p, g), flightSheet(p, g);
     }
     if (hot(mx_, my_)) g.pointed = -1;
     // What an order would do, while it waits for its place.
@@ -453,15 +465,18 @@ void Ui::armySheet(Paint& p, app::Game& g) {
         for (size_t i = 1; i < c.nations.size(); ++i) n += int(i) != g.nation && !c.nations[i].name.empty() && c.nations[i].start > 0;
         tall = std::min(float(n) * 22 * s, std::floor((p.v.h - 200 * s) / (22 * s)) * 22 * s);
     }
+    if (skies_ && !countries_) tall = float(std::min(airRows(g).size(), most)) * step;
     army_ = {e, e, e + kWide * s, e + 46 * s + tall};
     const Laid laid = lay(p, 2);
     p.sheet(army_, 2);
     hots_.push_back({army_, {}, {}});
     const float x = army_.x0 + 12 * s;
-    p.type(x, army_.y0 + 26 * s, c.nations[g.nation].name, 16);
-    pageIcon(p, army_.x1 - 22 * s, army_.y0 + 21 * s, 3, countries_, [this] { countries_ = !countries_; }, "countries");
+    p.type(x, army_.y0 + 26 * s, skies_ ? "In the air" : c.nations[g.nation].name, 16);
+    pageIcon(p, army_.x1 - 22 * s, army_.y0 + 21 * s, 3, countries_, [this] { countries_ = !countries_, skies_ = false; }, "countries");
+    if (std::any_of(c.airHqs.begin(), c.airHqs.end(), [&](auto& q) { return q.nation == g.nation; })) pageIcon(p, army_.x1 - 46 * s, army_.y0 + 21 * s, 4, skies_, [this, &g] { skies_ = !skies_, countries_ = false, tool_ = Tool::None; if (skies_) g.formations.clear(); }, "skies");
     p.t.box(x, army_.y0 + 34 * s, army_.x1 - 12 * s, army_.y0 + 34 * s + l, alpha(kInk, 0.6f));
     if (countries_) return countriesPage(p, g, army_);
+    if (skies_) return airList(p, g, army_);
     float y = army_.y0 + 38 * s;
     for (auto& w : rows) {
         const Hq& q = c.hqs[size_t(w.hq)];
@@ -897,6 +912,7 @@ void Ui::warTag(Paint& p, app::Game& g) {
             if (preview_.odds > 0) b += ", " + odds(preview_.odds);
         }
     }
+    else if (tool_ == Tool::Air && inside_ && !hot(mx_, my_) && (airTag(g, a, b), !a.empty())) {}
     else if (const int on = g.pointed < 0 ? -1 : counterAt(g, mx_, my_); on >= 0) {
         const Campaign& c = *g.war;
         const auto& k = g.counters[size_t(on)];
@@ -910,6 +926,8 @@ void Ui::warTag(Paint& p, app::Game& g) {
         }
         if (c.against(g.nation, k.key >= kStaff ? c.hqs[size_t(k.key - kStaff)].nation : c.units[size_t(k.units[0])].nation)) ink = kRed;
     } else if (over_.stand >= 0) otherTag(g, over_, a, b, ink);
+    else if (skies_ && inside_ && !hot(mx_, my_) && (airTag(g, a, b), !a.empty())) {}
+    else if (remembered_ >= 0) recordTag(g, a, b);
     if (a.empty()) return;
     const float wa = p.t.width(a, {13 * s, 0, 0, 0, Text::Typewriter}), wb = b.empty() ? 0 : p.t.width(b, {12 * s, 0, 0, 0.012f, Text::Sign}) + 8 * s;
     const float x = std::min(mx_ + 16 * s, p.v.w - wa - wb - 20 * s), y = std::min(my_ + 18 * s, p.v.h - 30 * s);

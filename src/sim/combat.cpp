@@ -12,7 +12,7 @@
 namespace sim {
 namespace {
 uint64_t mix(uint64_t v) { v ^= v >> 30, v *= 0xbf58476d1ce4e5b9ull, v ^= v >> 27, v *= 0x94d049bb133111ebull; return v ^ v >> 31; }
-enum Purpose { pMen = 1, pHits, pPierce, pResult, pKind, pOverrun, pAssault, pCrew, pYield, pStorm, pWhen, pPatrol };
+enum Purpose { pMen = 1, pHits, pPierce, pResult, pKind, pOverrun, pAssault, pCrew, pYield, pStorm, pWhen, pPatrol, pRounds, pFallX, pFallY, pLight };
 // How far a weapon's hits on tanks fall off with distance.
 // Of the men a minute's fire would hit if it all went where it was meant to, so many are really hit; the rest is noise, and
 // that they fear. Fitted to what divisions lost in a day of fighting in 1939: a few men in a hundred.
@@ -29,7 +29,7 @@ bool armoured(const Company& c) {
 bool crewed(const Company& c) { Branch b = types[c.type].branch; return b == Branch::Artillery || b == Branch::AntiTank || b == Branch::AntiAir; }
 
 uint32_t Battle::rule(const std::string& n) {
-    static const std::pair<const char*, uint32_t> names[] = {{"gaps", Gaps}, {"digging", Digging}, {"woods", Woods}, {"stealth", Stealth}, {"fear", Fear}, {"ammunition", Ammunition}, {"weariness", Weariness}, {"recovery", Recovery}, {"shells", Shells}, {"racks", Racks}};
+    static const std::pair<const char*, uint32_t> names[] = {{"gaps", Gaps}, {"patrols", Patrols}, {"digging", Digging}, {"woods", Woods}, {"stealth", Stealth}, {"fear", Fear}, {"ammunition", Ammunition}, {"weariness", Weariness}, {"recovery", Recovery}, {"shells", Shells}, {"racks", Racks}};
     for (auto& [name, bit] : names) if (n == name) return bit;
     return 0;
 }
@@ -381,6 +381,7 @@ void Battle::shoot() {
     std::erase_if(volleys, [&](const Volley& v) { return silent(v.shooter); });
     std::erase_if(landing, [&](const Hit& t) { return silent(t.shooter); });
     for (Volley& v : volleys) {
+        if (beats > 1 && weapons[v.weapon].shell > 0.8f) tear(v);           // not on a staff's map
         const int32_t men = v.men / v.left, noise = v.noise / v.left, flank = v.flank / v.left;
         v.men -= men, v.noise -= noise, v.flank -= flank, --v.left;
         if (v.spread) {                                         // on whoever is there now
@@ -807,7 +808,40 @@ void Battle::pulse() {
     beat = 0, ++tick;
 }
 
-uint64_t Battle::hash() const {
+// ---- What it does to the ground -------------------------------------------------------------------------------
+// How many rounds one gun keeps up in a minute: as in data/oob/weapons.tsv, where its effect was worked out from the same.
+static float rounds(const Weapon& w) { return w.shell < 5 ? 4 : w.shell <= 16 ? 2.5f : w.shell <= 25 ? 2 : 1.5f; }
+
+void Battle::tear(const Volley& v) {
+    const Weapon& w = weapons[v.weapon];
+    if (!w.indirect && w.shell < 3) return;                     // solid shot, and shells too small to leave a mark
+    const Company& a = companies[size_t(v.shooter)];
+    const CompanyType& ty = types[a.type];
+    int32_t x = v.x, y = v.y;
+    float spread = float(v.spread);
+    if (!v.spread) {
+        if (v.target < 0) return;
+        const Company& t = companies[size_t(v.target)];
+        if (!w.indirect && armoured(t)) return;                 // direct fire at tanks is solid shot
+        x = t.x / 10, y = t.y / 10, spread = w.indirect ? 130 : 40;
+    }
+    int guns = 0;
+    for (int g = 0; g < kGroups; ++g) if (ty.group[g].weapon == v.weapon) guns += a.arms[g];
+    for (int k = 0; k < kKinds; ++k) if (ty.vehicles[k].vehicle >= 0 && (vehicles[ty.vehicles[k].vehicle].gun == v.weapon || vehicles[ty.vehicles[k].vehicle].weapon == v.weapon)) guns += a.running[k];
+    // Who is under fire himself fires less.
+    const float all = float(guns) * rounds(w) * (1 - 0.75f * float(a.suppression) / 1000) * (a.moving ? 0.6f : 1.0f) / float(beats);
+    const int salt = (v.weapon << 14) ^ int((v.target < 0 ? 0 : companies[size_t(v.target)].id + 1) & 0xff) << 6, n = int(all) + (unit(a.id, pRounds, salt) < all - float(int(all)));
+    for (int k = 0; k < std::min(n, 64); ++k) {
+        auto off = [&](int purpose) { return (unit(a.id, purpose, salt | k) + unit(a.id, purpose, salt | k | 1 << 22) - 1) * spread; };
+        const auto u = x + int32_t(off(pFallX)), q = y + int32_t(off(pFallY));
+        const Torn::Kind kind = w.shell <= 10 ? Torn::Light : w.shell <= 100 ? Torn::Heavy : Torn::Huge;
+        tear(v.shooter, v.weapon, kind, u, q);
+        // One in so many hits a house that burns: ours, from what of a village is roofs.
+        if (ground.coverAt(u, q) == Buildings && unit(a.id, pLight, salt | k) < (kind == Torn::Light ? 0.012f : 0.02f)) kindle(u, q);
+    }
+}
+
+uint64_t Battle::hash(bool shelled) const {
     uint64_t sum = uint64_t(tick);
     for (const Company& c : companies) {
         uint64_t h = c.id + 1;
@@ -827,6 +861,11 @@ uint64_t Battle::hash() const {
     for (const Hit& t : landing) {
         uint64_t h = 2;
         for (int64_t x : {int64_t(id(t.shooter)), int64_t(id(t.target)), int64_t(t.weapon), int64_t(t.kind), int64_t(t.wrecked), int64_t(t.crew), int64_t(t.in)}) h = mix(h ^ uint64_t(x)) + 0x9e3779b97f4a7c15ull;
+        sum += h;
+    }
+    if (shelled) for (const Torn& t : torn) {
+        uint64_t h = 3;
+        for (int64_t x : {int64_t(t.x), int64_t(t.y), int64_t(t.count[0]), int64_t(t.count[1]), int64_t(t.count[2]), int64_t(t.count[3]), int64_t(t.lit)}) h = mix(h ^ uint64_t(x)) + 0x9e3779b97f4a7c15ull;
         sum += h;
     }
     return mix(sum + uint64_t(beat));

@@ -53,9 +53,12 @@ ready on 1 September; outline: later).
 | `air_units_1936-01-01.tsv`, `corps_troops_1936-01-01.tsv`, `corps_troop_types_1936.tsv` | Air units and corps troops of that day for Germany, France, Britain, the Soviet Union, Czechoslovakia and Poland; columns as in the files of 1939 |
 | `armies_1936.tsv`, `overseas_1936.tsv` | Each army as a whole: men, service, classes, what mobilisation makes of it, tanks, aircraft; the troops that stand off the map |
 | `spain_1936-07.tsv` | The garrisons of Spain in July 1936 by regiment, the brigade or division above each (`parent`), and the side each ended on |
-| `spain_armies.tsv`, `spain_aid.tsv` | The two armies of the civil war at seven moments; foreign help, giver by giver |
-| `raising.tsv` | Every German division and infantry regiment to September 1939: when raised, where, and which formations gave the cadre |
-| `growth_1936_1939.tsv` | What the armies took to grow, step by step: men, officers, arms, months, law |
+| `spain_armies.tsv`, `spain_aid.tsv`, `spain_contingents.tsv` | The two armies of the civil war at seven moments; foreign help, giver by giver; the 45 foreign units one by one (Legion Condor, Italian corps, Soviet airmen and tanks, International Brigades). Each waits for its act in `needs` |
+| `raising.tsv` | Every German division and infantry regiment, and every division and brigade of the other armies that did not stand on 1 January 1936: when raised, where, out of what, and `step`, `needs`, `months`; 647 rows |
+| `decisions.tsv` | 27 decisions of governments about their own armies, columns as in `data/states/acts.tsv`. The words of every `needs` are those acts, the questions and powers there, and these ids; `check.py` knows them all |
+| `air_raising_1936_1939.tsv` | The Luftwaffe from 1934 to September 1939, 180 staffs, groups and squadrons: day, place, out of what, later names, the row of `air_units.tsv` it became |
+| `reserves_1936-01-01.tsv` | The divisions a call-up makes in 1936 out of the standing ones; 176 rows, the Soviet ones by the war plan of 1934/35 |
+| `growth_1936_1939.tsv` | What the armies took to grow, 99 steps with an id: men, officers, arms, months, law, and the cause in `needs` |
 | `mobilise.tsv` | Days from the order to readiness, wave by wave, for 1936 and for 1938 or 1939 |
 | `officers.tsv`, `purge_1937.tsv` | Officers and sergeants of the armies and what the schools gave; the Soviet purge by rank |
 | `forts_years.tsv` | The fortified lines by date: planned, finished, begun; the Czechoslovak works zone by zone |
@@ -263,9 +266,14 @@ Files of their own beside those of 1939; no program reads them yet. `tools/oob/c
   `peace_men`: the rest are corps troops, schools, air force and overseas.
 - **How sure.** Germany: garrisons and cadres of every regiment from the Lexikon der Wehrmacht. Soviet Union: district and establishment of the rifle divisions from the archive's table for that very day; corps, staffs and the garrison of every regiment
   from the army's own list of 1 July 1935 (`rkka35`). What moved in the half year between is known for the 18th Rifle and the 11th and 16th Cavalry Divisions only. Poland, Austria: Wikipedia's pages of the units, good.
-  France: the peace lists of about half the divisions, the rest from memory. Italy: names and seats of 1936, and which divisions were in Africa, good; regiments not given. Czechoslovakia: divisions sure, most regiments' towns from memory.
-  Romania, Bulgaria, Greece, Turkey, Portugal: the garrisons of 1939 set back, `low`. Peace strengths are in `peace_men` with a span where sources differ.
-- **Dates in `raising.tsv` and `growth_1936_1939.tsv` are history's and only the measure.** A game raises a division by an order, out of parents, with men, officers and arms at hand.
+  France: the peace lists of about half the divisions, most other garrisons from the regiments' pages; a dozen from memory. Italy: names and seats of 1936, and which divisions were in Africa, good; regiments not given. Czechoslovakia: divisions sure, most regiments' towns from memory.
+  Bulgaria, Greece: checked against the divisions' pages (Bulgarian divisions called themselves regiments until 1938). Romania, Turkey, Portugal: the garrisons of 1939 set back, `low`. Peace strengths are in `peace_men` with a span where sources differ.
+- **Dates in `raising.tsv`, `air_raising_1936_1939.tsv` and `growth_1936_1939.tsv` are history's and only the measure.** A game raises a division by an order, out of parents, with men, officers and arms at hand, when `needs` holds; `months` is the time from the order.
+  Empty `needs`: law or under way on 1 January 1936. Sure in these files: German divisions, regiments and air groups with day, place and parents; Polish reserve divisions; British second line. **Ours:** the months of single units, the cause of a single
+  air group, the split of men between two steps, the parents marked so (Italian, Turkish, Finnish, Yugoslav, most new Soviet divisions of 1939), French regions of the reserve divisions partly (`low`).
+- **`reserves_1936-01-01.tsv`.** The Soviet war plan is the archive's (Nelzin), with its numbers; eight standing divisions of it cannot be found under a number of 1936 and are missing. French, Belgian, Dutch and Finnish divisions are those of 1939 set back.
+  Germany, Poland, Czechoslovakia, Yugoslavia, Romania, Hungary: how many is known roughly (`armies_1936.tsv`), which and where is ours. Not there: Italy, Britain (had none), and small armies whose peace formations are their war formations.
+- **Spain.** Foreign units: day, place and kind are sure, strength at the start is ours or from memory where the note says so. The mixed brigades and divisions of the two Spanish armies are not there by name.
 - **Air units.** `strength` is what a unit of its kind should have, not a count. Germany: base, commander and aircraft of every group and squadron from the unit histories of ww2.dk. Poland: the squadrons of each regiment, sure.
   Britain: squadrons and aircraft from Wikipedia, a dozen stations from memory (`medium`, `low`). France: fighter, bomber and most reconnaissance groups from the pages of the aircraft types; observation and Africa in sums. Czechoslovakia: `low`, by the numbers
   the squadrons had in 1938. **Soviet Union: only six of 32 brigades are in a source by name**; of the others the number of each kind is known for the whole country (63 brigades, 1 January 1937), the places are airfields of 1939 and the share of the west is ours.

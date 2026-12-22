@@ -91,12 +91,25 @@ int main(int, char** argv) {
         battlefield::Fights g(world, layout);
         check(b.load(s.find("theatre")->bytes) && g.load(s) && g.find(id) && g.hash(b) == f.hash(a), "saved between two beats it comes back as it was", id);
         size_t most = 0;
+        std::vector<sim::Torn> torn;                            // where shells fell in it
+        scenario::Scene at;
         for (int h = 0; h < 7; ++h) {
-            for (auto [w, q] : {std::pair<Campaign*, battlefield::Fights*>{&a, &f}, {&b, &g}}) q->until(w->hour * 60 + 60, 2), w->step(), q->hour(*w);
+            for (auto [w, q] : {std::pair<Campaign*, battlefield::Fights*>{&a, &f}, {&b, &g}}) {
+                q->until(w->hour * 60 + 60, 2);
+                if (q == &f && !f.list.empty()) torn = f.list[0].battle->torn, at = f.list[0].scene;
+                w->step(), q->hour(*w);
+            }
             most = std::max(most, f.list.size());
         }
         check(g.hash(b) == f.hash(a) && most == 1, "and goes on the same for seven hours, the only one of the war", double(most));
         f.give(a, id);
+        size_t there = 0;
+        for (auto& t : torn) {
+            const double x = at.x + (t.x + 0.5) * 64, y = at.y + (t.y + 0.5) * 64;
+            const int square = ground->cellAt(x, y), k = int((y - ground->y0) / 64) % 125 * 125 + int((x - ground->x0) / 64) % 125;
+            if (auto* s = a.shelledAt(square)) for (auto& p : *s) there += p.at == k && p.count[0] >= t.count[0] && p.count[1] >= t.count[1] && (t.lit < 0 || (p.lit >= 0 && p.lit <= t.lit));
+        }
+        check(!torn.empty() && there == torn.size(), "what was shelled in it is on the map now, at the same places: cells", double(there));
         check(f.list.empty() && std::none_of(a.units.begin(), a.units.end(), [](const Unit& u) { return u.state == State::Away; }), "given back, nobody is away any more", 1);
     }
     // Two days of the war, looked at every hour.

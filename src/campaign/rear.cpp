@@ -49,60 +49,103 @@ void Losses::hear(const Campaign& c) {
     }
 }
 
-std::vector<Stream> behind(const Campaign& c, const battlefield::Layout& l, const Losses& losses, double x, double y, double reach) {
-    std::vector<Stream> out;
+Glimpse glimpse(const Campaign& c, const Losses& losses, double x, double y, const std::function<int(int)>& known) {
+    Glimpse o;
     const Ground& g = *c.ground;
     const int here = g.cellAt(x, y);
+    o.ground = c.ground, o.hour = c.hour, o.x = x, o.y = y;
+    if (here < 0) return o;
+    constexpr int W = Glimpse::kW;
+    o.x0 = g.x(here) - Glimpse::kR, o.y0 = g.y(here) - Glimpse::kR;
+    o.owner.assign(size_t(W * W), 0), o.flow.assign(size_t(W * W), 0), o.haul.assign(size_t(W * W), -1);
+    uint64_t names = 0;                                         // nations met
+    auto row = [&](auto f) {                                    // f(first square on the map, first in the window, how many)
+        const int i0 = std::max(0, -o.x0), i1 = std::min(W, g.w - o.x0);
+        for (int j = std::max(0, -o.y0); j < std::min(W, g.h - o.y0); ++j) if (i1 > i0) f(size_t((o.y0 + j) * g.w + o.x0 + i0), size_t(j * W + i0), size_t(i1 - i0));
+    };
+    row([&](size_t from, size_t to, size_t n) {
+        std::copy_n(c.owner.begin() + long(from), n, o.owner.begin() + long(to)), std::copy_n(c.flow.begin() + long(from), n, o.flow.begin() + long(to)), std::copy_n(c.haul.begin() + long(from), n, o.haul.begin() + long(to));
+        for (size_t k = 0; k < n; ++k) names |= uint64_t(1) << g.home[from + k] | uint64_t(1) << c.owner[from + k];
+    });
+    for (size_t i = 0; i < c.units.size(); ++i) {
+        const Unit& u = c.units[i];
+        Glimpse::Troops t{};
+        const bool gone = u.gone_();
+        t.cell = gone ? u.endCell : u.cell;
+        if (t.cell < 0) continue;
+        const double off = std::hypot(g.mapX(t.cell) - x, g.mapY(t.cell) - y);
+        if (gone ? (u.state != State::Captured && u.state != State::Destroyed) || u.endHour < 0 || c.hour > u.endHour + 60 || off > 110e3
+                 : !u.inField() || !c.war(u.nation) || u.cut || c.haul[size_t(u.cell)] < 0 || off > 160e3 || (known && known(int(i)) < 600)) continue;
+        t.who = name(u.id), t.unit = int(i), t.nation = u.nation, t.type = c.types[size_t(u.type)], t.ammo = u.ammo, t.fuel = u.fuel, t.facing = u.facing, t.taken = gone, t.hour = u.endHour;
+        t.men = !gone ? u.men : u.lost > 500 ? u.lost * 6 / 10 : u.start * 4 / 10;
+        t.lost = i < losses.lately.size() ? losses.lately[i] : 0;
+        t.line = !u.been.empty() && (u.been.back().kind == Post::Line || u.been.back().kind == Post::Assault || u.been.back().kind == Post::Battle);
+        names |= uint64_t(1) << u.nation;
+        o.troops.push_back(std::move(t));
+    }
+    for (int n = 1; n < kNations && size_t(n) < c.nations.size(); ++n) if (names >> n & 1 && c.war(uint8_t(n))) {
+        Glimpse::Side s{uint8_t(n), flight(c.nations[size_t(n)].name), c.nations[size_t(n)].foes, c.nations[size_t(n)].friends, std::vector<uint8_t>(size_t(W * W), 0), std::vector<uint8_t>(size_t(W * W), 0)};
+        row([&](size_t from, size_t to, size_t many) { for (size_t k = 0; k < many; ++k) s.threat[to + k] = uint8_t(std::min(255, c.hostileNear(int(from + k), uint8_t(n)))), s.harm[to + k] = uint8_t(std::clamp(c.harried(int(from + k), uint8_t(n)), 0, 100)); });
+        o.sides.push_back(std::move(s));
+    }
+    return o;
+}
+
+std::vector<Stream> behind(const Glimpse& c, const battlefield::Layout& l, double reach) {
+    std::vector<Stream> out;
+    const Ground& g = *c.ground;
+    const double x = c.x, y = c.y;
+    const int here = c.owner.empty() ? -1 : g.cellAt(x, y);
     if (here < 0) return out;
+    auto haul = [&](int cell) { const int k = c.at(cell); return k < 0 ? -1 : int(c.haul[size_t(k)]); };
+    auto owner = [&](int cell) { const int k = c.at(cell); return k < 0 ? uint8_t(0) : c.owner[size_t(k)]; };
+    auto threat = [&](int cell, const Glimpse::Side* s) { const int k = c.at(cell); return s && k >= 0 && s->threat[size_t(k)] > 0; };
     auto near = [&](const std::vector<int32_t>& v) { return std::any_of(v.begin(), v.end(), [&](int32_t k) { return std::hypot(g.mapX(k) - x, g.mapY(k) - y) < reach; }); };
     auto add = [&](Stream s) {
         if (s.cells.size() < 2 || !near(s.cells)) return;
-        for (int k : s.cells) s.harm.push_back(uint8_t(std::clamp(c.harried(k, s.nation), 0, 100)));
+        const Glimpse::Side* side = c.side(s.nation);
+        for (int k : s.cells) s.harm.push_back(side && c.at(k) >= 0 ? side->harm[size_t(c.at(k))] : uint8_t(0));
         out.push_back(std::move(s));
     };
     // From a square to the railhead that feeds it: supply.cpp has reckoned the kilometres.
     auto home = [&](int cell, uint8_t nation, size_t most) {
         std::vector<int32_t> v{cell};
-        while (v.size() < most && c.haul[size_t(v.back())] > 0) {
-            int best = -1, km = c.haul[size_t(v.back())];
-            for (int d = 0; d < 8; ++d) if (const int q = g.step(v.back(), d); q >= 0 && g.land[size_t(q)] && c.haul[size_t(q)] >= 0 && c.haul[size_t(q)] < km && c.friends(nation, c.owner[size_t(q)])) best = q, km = c.haul[size_t(q)];
+        while (v.size() < most && haul(v.back()) > 0) {
+            int best = -1, km = haul(v.back());
+            for (int d = 0; d < 8; ++d) if (const int q = g.step(v.back(), d); q >= 0 && g.land[size_t(q)] && haul(q) >= 0 && haul(q) < km && c.friends(nation, owner(q))) best = q, km = haul(q);
             if (best < 0) break;
             v.push_back(best);
         }
         return v;
     };
-    for (size_t i = 0; i < c.units.size(); ++i) {
-        const Unit& u = c.units[i];
-        const Type& t = c.types[size_t(u.type)];
-        const uint32_t who = name(u.id);
-        if (u.gone_()) {
+    for (const Glimpse::Troops& u : c.troops) {
+        const Type& t = u.type;
+        const uint32_t who = u.who;
+        if (u.taken) {
             // Whoever laid down his arms goes to the victor's railhead on foot, for a day, under a small guard.
-            if ((u.state != State::Captured && u.state != State::Destroyed) || u.endCell < 0 || u.endHour < 0 || c.hour > u.endHour + 60 || std::hypot(g.mapX(u.endCell) - x, g.mapY(u.endCell) - y) > 90e3 + reach) continue;
-            const uint8_t by = c.owner[size_t(u.endCell)];
+            const uint8_t by = owner(u.cell);
             if (!c.enemies(u.nation, by)) continue;
-            const int men = u.lost > 500 ? u.lost * 6 / 10 : u.start * 4 / 10;
             Stream s;
-            s.kind = Stream::Prisoners, s.id = mix(who ^ 0x51ed27u ^ uint32_t(u.endHour)), s.cells = home(u.endCell, by, 14), s.nation = u.nation, s.guards = by, s.folk = Captives, s.unit = int(i);
-            s.together = std::clamp(men / 700, 1, 5), s.length = 45, s.pace = 65;
-            s.from = u.endHour * 60 + 120, s.until = s.from + 24 * 60, s.every = std::max(20.0, 24.0 * 60 * 100 * s.together / std::max(100, men));
+            s.kind = Stream::Prisoners, s.id = mix(who ^ 0x51ed27u ^ uint32_t(u.hour)), s.cells = home(u.cell, by, 14), s.nation = u.nation, s.guards = by, s.folk = Captives, s.unit = u.unit;
+            s.together = std::clamp(u.men / 700, 1, 5), s.length = 45, s.pace = 65;
+            s.from = u.hour * 60 + 120, s.until = s.from + 24 * 60, s.every = std::max(20.0, 24.0 * 60 * 100 * s.together / std::max(100, u.men));
             add(std::move(s));
             continue;
         }
-        if (!u.inField() || u.cell < 0 || !c.war(u.nation) || u.cut || c.haul[size_t(u.cell)] < 0 || std::hypot(g.mapX(u.cell) - x, g.mapY(u.cell) - y) > 160e3) continue;
         std::vector<int32_t> way = home(u.cell, u.nation, 26);
-        const bool line = !u.been.empty() && (u.been.back().kind == Post::Line || u.been.back().kind == Post::Assault || u.been.back().kind == Post::Battle);
+        const bool line = u.line;
         // Trains are not unloaded in the line, even where one runs: railheads lay 10 to 50 miles behind it, usually 25 (TM-E 30-451, below).
-        while (line && way.size() < 4 && c.haul[size_t(way.back())] == 0) {
+        while (line && way.size() < 4 && haul(way.back()) == 0) {
             int best = -1;
-            for (const int turn : {0, 1, 7}) if (const int q = g.step(way.back(), (u.facing + 4 + turn) & 7); best < 0 && q >= 0 && g.land[size_t(q)] && c.haul[size_t(q)] == 0 && c.friends(u.nation, c.owner[size_t(q)]) && !c.hostileNear(q, u.nation)) best = q;
+            for (const int turn : {0, 1, 7}) if (const int q = g.step(way.back(), (u.facing + 4 + turn) & 7); best < 0 && q >= 0 && g.land[size_t(q)] && haul(q) == 0 && c.friends(u.nation, owner(q)) && !threat(q, c.side(u.nation))) best = q;
             if (best < 0) break;
             way.push_back(best);
         }
-        const int km = std::max<int>(c.haul[size_t(u.cell)], int(way.size() - 1) * 9);
-        if (way.size() >= 2 && c.haul[size_t(way.back())] == 0) {
+        const int km = std::max<int>(haul(u.cell), int(way.size() - 1) * 9);
+        if (way.size() >= 2 && haul(way.back()) == 0) {
             // In a quiet day five kilograms a man: an infantry division needs 80 tonnes even when it does nothing, and as much as 1,100 in heavy
             // fighting (US War Department, TM-E 30-451, Handbook on German Military Forces, 1945, chapter VI). Besides, what the war says it lacks.
-            const double tonnes = std::min(1100.0, u.men * 0.005 + (double(shellLoad(t)) * (1000 - u.ammo) + double(fuelLoad(t)) * (1000 - u.fuel)) / 1e6) * std::clamp(int(c.flow[size_t(u.cell)]), 10, 100) / 100;
+            const double tonnes = std::min(1100.0, u.men * 0.005 + (double(shellLoad(t)) * (1000 - u.ammo) + double(fuelLoad(t)) * (1000 - u.fuel)) / 1e6) * std::clamp(int(c.flow[size_t(c.at(u.cell))]), 10, 100) / 100;
             // Horses for short ways, lorries for long ones, both in between, as far as it has them: horses go 20 to 30 km a day, lorries 200
             // (same handbook). A small column of horses carried 17 t, with two-horse wagons some 39 of them; one of lorries 30 t.
             int wagons = 0, lorries = 0;
@@ -112,7 +155,7 @@ std::vector<Stream> behind(const Campaign& c, const battlefield::Layout& l, cons
             if (line && to.size() > 2) to.pop_back();           // they unload some kilometres behind the line
             for (const bool cars : {false, true}) if (cars ? motor : horse) {
                 Stream s;
-                s.kind = Stream::Supply, s.id = mix(who ^ (cars ? 0x9e3779b1u : 0x3c6ef372u)), s.cells = to, s.nation = u.nation, s.folk = cars ? Lorries : Wagons, s.unit = int(i), s.rail = true, s.returns = true;
+                s.kind = Stream::Supply, s.id = mix(who ^ (cars ? 0x9e3779b1u : 0x3c6ef372u)), s.cells = to, s.nation = u.nation, s.folk = cars ? Lorries : Wagons, s.unit = u.unit, s.rail = true, s.returns = true;
                 s.every = std::clamp(24 * 60 * (cars ? 30 : 17) / std::max(1.0, tonnes * (horse && motor ? 0.5 : 1.0)), 12.0, 24.0 * 60), s.pace = cars ? 350 : 75;
                 s.together = cars ? 1 : 3, s.length = cars ? 240 : 160;
                 add(std::move(s));
@@ -121,9 +164,9 @@ std::vector<Stream> behind(const Campaign& c, const battlefield::Layout& l, cons
         // Of those a division loses about three in four are wounded, and half of these can walk. Usual proportions, not of this war's records.
         if (way.size() >= 2) {
             way.resize(std::min<size_t>(way.size(), 3));
-            const double lost = i < losses.lately.size() ? double(losses.lately[i]) : 0;
+            const double lost = u.lost;
             Stream s;
-            s.kind = Stream::Wounded, s.id = mix(who ^ 0x77073096u), s.cells = way, s.nation = u.nation, s.folk = Walking, s.unit = int(i), s.pace = 50, s.length = 30;
+            s.kind = Stream::Wounded, s.id = mix(who ^ 0x77073096u), s.cells = way, s.nation = u.nation, s.folk = Walking, s.unit = u.unit, s.pace = 50, s.length = 30;
             s.every = lost >= 3 ? std::max(6.0, 60 * 20 / (lost * 0.37)) : 0;
             Stream a = s;
             const bool cars = std::any_of(l.services.begin(), l.services.end(), [&](const battlefield::Support& q) { return q.type == t.id && count(l.kinds[size_t(q.kind)].vehicles, "ambulance") > 0; });
@@ -140,8 +183,9 @@ std::vector<Stream> behind(const Campaign& c, const battlefield::Layout& l, cons
     auto cellOf = [&](int k) { const int cx = g.x(here) + k % W - R, cy = g.y(here) + k / W - R; return cx < 0 || cy < 0 || cx >= g.w || cy >= g.h ? -1 : cy * g.w + cx; };
     auto step = [&](int k, int d) { const int i = k % W + kDx[d], j = k / W + kDy[d]; return i < 0 || j < 0 || i >= W || j >= W ? -1 : j * W + i; };
     std::vector<uint8_t> lands;
-    for (int k = 0; k < W * W; ++k) if (const int q = cellOf(k); q >= 0 && g.home[size_t(q)] && c.war(g.home[size_t(q)]) && std::find(lands.begin(), lands.end(), g.home[size_t(q)]) == lands.end()) lands.push_back(g.home[size_t(q)]);
+    for (int k = 0; k < W * W; ++k) if (const int q = cellOf(k); q >= 0 && g.home[size_t(q)] && c.side(g.home[size_t(q)]) && std::find(lands.begin(), lands.end(), g.home[size_t(q)]) == lands.end()) lands.push_back(g.home[size_t(q)]);
     for (const uint8_t n : lands) {
+        const Glimpse::Side* const side = c.side(n);
         auto spread = [&](std::vector<int16_t>& v, auto source, auto through, int most) {
             std::fill(v.begin(), v.end(), int16_t(-1)), queue.clear();
             for (int k = 0; k < W * W; ++k) if (const int q = cellOf(k); q >= 0 && g.land[size_t(q)] && source(q)) v[size_t(k)] = 0, queue.push_back(k);
@@ -151,17 +195,17 @@ std::vector<Stream> behind(const Campaign& c, const battlefield::Layout& l, cons
             }
             return !queue.empty();
         };
-        auto held = [&](int q) { return g.home[size_t(q)] == n && c.owner[size_t(q)] == n; };
+        auto held = [&](int q) { return g.home[size_t(q)] == n && owner(q) == n; };
         // Only the enemy's troops in the country itself, or at its border, send people away.
-        if (!spread(far, [&](int q) { return c.hostileNear(q, n) > 0 || (g.home[size_t(q)] == n && c.enemies(n, c.owner[size_t(q)])); }, held, 22)) continue;
+        if (!spread(far, [&](int q) { return threat(q, side) || (g.home[size_t(q)] == n && c.enemies(n, owner(q))); }, held, 22)) continue;
         if (std::none_of(queue.begin(), queue.end(), [&](int k) { return held(cellOf(k)); })) continue;
         // And whoever finds himself behind the enemy's front turns round and goes home.
-        spread(after, [&](int q) { return held(q); }, [&](int q) { return g.home[size_t(q)] == n && c.enemies(n, c.owner[size_t(q)]); }, 10);
-        const double share = flight(c.nations[n].name);
+        spread(after, [&](int q) { return held(q); }, [&](int q) { return g.home[size_t(q)] == n && c.enemies(n, owner(q)); }, 10);
+        const double share = side->flight;
         for (int pass = 0; pass < 2; ++pass) {
             const auto& v = pass ? after : far;
             const int most = pass ? 4 : 18;
-            auto lives = [&](int k) { const int q = v[size_t(k)] < pass || v[size_t(k)] > most ? -1 : cellOf(k); return q >= 0 && g.home[size_t(q)] == n && (pass ? c.enemies(n, c.owner[size_t(q)]) : held(q)) ? q : -1; };
+            auto lives = [&](int k) { const int q = v[size_t(k)] < pass || v[size_t(k)] > most ? -1 : cellOf(k); return q >= 0 && g.home[size_t(q)] == n && (pass ? c.enemies(n, owner(q)) : held(q)) ? q : -1; };
             auto people = [&](int q) { const int z = g.city[size_t(q)]; return 64 * 60 + (z >= 0 ? g.cities[size_t(z)].people * 1000.0 : 0.0); };       // villages: sixty to a square kilometre, about Poland's countryside
             // Where from each square: on by a good road, over no great river if it can be helped, and where the others go. For that they
             // are counted, and choose again.

@@ -462,13 +462,13 @@ yug_d30	yug_a2	Yugoslavia	division	Yugoslav infantry division, 1936	Osijek Divis
 yug_d15	yug_a3	Yugoslavia	division	Yugoslav infantry division, 1936	Zeta Division		42.390	18.920	22	1936-01-01	enwiki,memory	low
 yug_d25	yug_a3	Yugoslavia	division	Yugoslav infantry division, 1936	Vardar Division		41.030	21.340	22	1936-01-01	enwiki,memory	low
 yug_d31	yug_a3	Yugoslavia	division	Yugoslav infantry division, 1936	Kosovo Division		42.660	20.300	22	1936-01-01	enwiki,memory	low
-yug_d27	yug_a4	Yugoslavia	division	Yugoslav infantry division, 1936	Sava Division		45.830	15.970	22	1936-01-01	enwiki,memory	low
+yug_d27	yug_a4	Yugoslavia	division	Yugoslav infantry division, 1936	Sava Division		45.830	15.970	22	1936-01-01	enwiki,memory	medium
 yug_d9	yug_a5	Yugoslavia	division	Yugoslav infantry division, 1936	Timok Division		43.904	22.264	22	1936-01-01	enwiki,memory	low
 yug_dsum	yug_a1	Yugoslavia	division	Yugoslav infantry division, 1936	Šumadija Division		44.017	20.917	22	1936-01-01	enwiki,memory	low
 yug_djad	yug_a2	Yugoslavia	division	Yugoslav infantry division, 1936	Adriatic Division		43.734	15.894	22	1936-01-01	enwiki,memory	low
 yug_dbre	yug_a3	Yugoslavia	division	Yugoslav infantry division, 1936	Bregalnica Division		41.746	22.196	22	1936-01-01	enwiki,memory	low
 yug_dmor	yug_a5	Yugoslavia	division	Yugoslav infantry division, 1936	Morava Division		43.325	21.903	22	1936-01-01	enwiki,memory	low
-yug_ddra	yug_a4	Yugoslavia	division	Yugoslav infantry division, 1936	Drava Division		46.051	14.505	22	1936-01-01	enwiki,memory	low
+yug_ddra	yug_a4	Yugoslavia	division	Yugoslav infantry division, 1936	Drava Division		46.051	14.505	22	1936-01-01	enwiki,memory	medium
 yug_gar	yug_gs	Yugoslavia	division	Yugoslav guards division, 1936	Royal Guard Division		44.790	20.450	80	1936-01-01	enwiki,memory	medium
 yug_mt1	yug_a4	Yugoslavia	brigade	Yugoslav mountain brigade, 1936	Triglav Mountain Detachment		46.166	14.306	50	1936-01-01	enwiki,memory	low
 yug_mt2	yug_a4	Yugoslavia	brigade	Yugoslav mountain brigade, 1936	Risnjak Mountain Detachment		45.401	14.800	50	1936-01-01	enwiki,memory	low
@@ -535,33 +535,32 @@ por_r2	por_hq	Portugal	division	Portuguese military region, 1936	2nd Military Re
 por_r3	por_hq	Portugal	division	Portuguese military region, 1936	3rd Military Region		39.602	-8.409	42	1936-01-01	enwiki,memory	low
 por_r4	por_hq	Portugal	division	Portuguese military region, 1936	4th Military Region		38.560	-7.906	42	1936-01-01	enwiki,memory	low
 bul_gs		Bulgaria	army_group		Army Headquarters		42.685	23.315			bgwiki,memory	medium
-bul_d1	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	1st Sofia Infantry Division	Konstantin Lukash	42.660	23.300	28	1936-01-01	bgwiki,memory	low
-bul_d2	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	2nd Thracian Infantry Division		42.160	24.720	28	1936-01-01	bgwiki,memory	low
-bul_d3	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	3rd Balkan Infantry Division		42.679	26.330	28	1936-01-01	bgwiki,memory	low
-bul_d4	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	4th Preslav Infantry Division		43.270	26.929	28	1936-01-01	bgwiki,memory	low
-bul_d5	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	5th Danube Infantry Division		43.854	25.973	28	1936-01-01	bgwiki,memory	low
-bul_d6	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	6th Bdin Infantry Division		43.210	23.563	28	1936-01-01	bgwiki,memory	low
-bul_d7	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	7th Rila Infantry Division		42.265	23.117	28	1936-01-01	bgwiki,memory	low
-bul_d8	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	8th Tundzha Infantry Division		42.423	25.623	28	1936-01-01	bgwiki,memory	low
+bul_d1	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	1st Sofia Infantry Division	Konstantin Lukash	42.660	23.300	28	1936-01-01	bgwiki,memory	medium
+bul_d2	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	2nd Thracian Infantry Division		42.160	24.720	28	1936-01-01	bgwiki,memory	medium
+bul_d3	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	3rd Balkan Infantry Division		42.679	26.330	28	1936-01-01	bgwiki,memory	medium
+bul_d4	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	4th Preslav Infantry Division		43.270	26.929	28	1936-01-01	bgwiki,memory	medium
+bul_d5	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	5th Danube Infantry Division		43.854	25.973	28	1936-01-01	bgwiki,memory	medium
+bul_d6	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	6th Bdin Infantry Division		43.210	23.563	28	1936-01-01	bgwiki,memory	medium
+bul_d7	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	7th Rila Infantry Division		42.265	23.117	28	1936-01-01	bgwiki,memory	medium
+bul_d8	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	8th Tundzha Infantry Division		42.423	25.623	28	1936-01-01	bgwiki,memory	medium
 bul_k1	bul_gs	Bulgaria	division	Bulgarian cavalry division, 1936	1st Cavalry Division		42.680	23.400	50	1936-01-01	bgwiki,memory	low
-gre_gs		Greece	army_group		General Staff		37.985	23.731			niehorster_org,memory	medium
-gre_ca	gre_gs	Greece	corps		A Corps		37.950	23.750			niehorster_org,memory	medium
-gre_cb	gre_gs	Greece	corps		B Corps		39.640	22.420			niehorster_org,memory	medium
-gre_cc	gre_gs	Greece	corps		C Corps		40.698	22.883			niehorster_org,memory	medium
-gre_cd	gre_gs	Greece	corps		D Corps		40.941	24.402			niehorster_org,memory	medium
-gre_d1	gre_cb	Greece	division	Greek infantry division, 1936	I Infantry Division		39.620	22.440	30	1936-01-01	niehorster_org,memory	low
-gre_d2	gre_ca	Greece	division	Greek infantry division, 1936	II Infantry Division		38.000	23.700	30	1936-01-01	niehorster_org,memory	low
-gre_d3	gre_ca	Greece	division	Greek infantry division, 1936	III Infantry Division		38.230	21.730	30	1936-01-01	niehorster_org,memory	low
-gre_d4	gre_ca	Greece	division	Greek infantry division, 1936	IV Infantry Division		37.570	22.810	30	1936-01-01	niehorster_org,memory	low
-gre_d5	gre_gs	Greece	division	Greek infantry division, 1936	V Infantry Division Crete		35.510	24.020	30	1936-01-01	niehorster_org,memory	low
-gre_d6	gre_cd	Greece	division	Greek infantry division, 1936	VI Infantry Division		41.090	23.550	30	1936-01-01	niehorster_org,memory	low
-gre_d8	gre_gs	Greece	division	Greek infantry division, 1936	VIII Infantry Division		39.670	20.850	30	1936-01-01	niehorster_org,memory	low
-gre_d9	gre_cb	Greece	division	Greek infantry division, 1936	IX Infantry Division		40.300	21.790	30	1936-01-01	niehorster_org,memory	low
-gre_d10	gre_cc	Greece	division	Greek infantry division, 1936	X Infantry Division		40.520	22.200	30	1936-01-01	niehorster_org,memory	low
-gre_d11	gre_cc	Greece	division	Greek infantry division, 1936	XI Infantry Division		40.670	22.980	30	1936-01-01	niehorster_org,memory	low
-gre_d12	gre_cd	Greece	division	Greek infantry division, 1936	XII Infantry Division		41.120	25.410	30	1936-01-01	niehorster_org,memory	low
-gre_d13	gre_cd	Greece	division	Greek infantry division, 1936	XIII Infantry Division		41.350	26.490	30	1936-01-01	niehorster_org,memory	low
-gre_k1	gre_gs	Greece	division	Greek cavalry division, 1936	Cavalry Division		40.680	22.900	50	1936-01-01	niehorster_org,memory	low
+gre_gs		Greece	army_group		General Staff		37.985	23.731			niehorster_org,enwiki,memory	medium
+gre_ca	gre_gs	Greece	corps		A Corps		37.950	23.750			niehorster_org,enwiki,memory	medium
+gre_cb	gre_gs	Greece	corps		B Corps		39.640	22.420			niehorster_org,enwiki,memory	medium
+gre_cc	gre_gs	Greece	corps		C Corps		40.698	22.883			niehorster_org,enwiki,memory	medium
+gre_cd	gre_gs	Greece	corps		D Corps		40.941	24.402			niehorster_org,enwiki,memory	medium
+gre_d1	gre_cb	Greece	division	Greek infantry division, 1936	I Infantry Division		39.620	22.440	30	1936-01-01	niehorster_org,enwiki,memory	low
+gre_d2	gre_ca	Greece	division	Greek infantry division, 1936	II Infantry Division		38.000	23.700	30	1936-01-01	niehorster_org,enwiki,memory	low
+gre_d3	gre_ca	Greece	division	Greek infantry division, 1936	III Infantry Division		38.230	21.730	30	1936-01-01	niehorster_org,enwiki,memory	low
+gre_d4	gre_ca	Greece	division	Greek infantry division, 1936	IV Infantry Division		37.570	22.810	30	1936-01-01	niehorster_org,enwiki,memory	medium
+gre_d5	gre_gs	Greece	division	Greek infantry division, 1936	V Infantry Division Crete		35.510	24.020	30	1936-01-01	niehorster_org,enwiki,memory	medium
+gre_d6	gre_cd	Greece	division	Greek infantry division, 1936	VI Infantry Division		41.090	23.550	30	1936-01-01	niehorster_org,enwiki,memory	low
+gre_d8	gre_gs	Greece	division	Greek infantry division, 1936	VIII Infantry Division		39.670	20.850	30	1936-01-01	niehorster_org,enwiki,memory	medium
+gre_d9	gre_cb	Greece	division	Greek infantry division, 1936	IX Infantry Division		40.300	21.790	30	1936-01-01	niehorster_org,enwiki,memory	low
+gre_d10	gre_cc	Greece	division	Greek infantry division, 1936	X Infantry Division		40.520	22.200	30	1936-01-01	niehorster_org,enwiki,memory	medium
+gre_d11	gre_cc	Greece	division	Greek infantry division, 1936	XI Infantry Division		40.670	22.980	30	1936-01-01	niehorster_org,enwiki,memory	low
+gre_d12	gre_cd	Greece	division	Greek infantry division, 1936	XII Infantry Division		41.120	25.410	30	1936-01-01	niehorster_org,enwiki,memory	medium
+gre_k1	gre_gs	Greece	division	Greek cavalry division, 1936	Cavalry Division		40.680	22.900	50	1936-01-01	niehorster_org,enwiki,memory	medium
 tur_gs		Turkey	army_group		General Staff	Fevzi Çakmak	39.929	32.862			niehorster_org,memory	medium
 tur_a1	tur_gs	Turkey	army		1st Army		41.030	28.980			niehorster_org,memory	low
 tur_a2	tur_gs	Turkey	army		2nd Army		39.650	27.890			niehorster_org,memory	low

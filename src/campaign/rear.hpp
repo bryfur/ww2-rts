@@ -2,7 +2,8 @@
 // ambulances, wounded on foot, prisoners, and in an invaded country the people on the roads. All of it follows from the war's
 // state and changes nothing in it: it is there to be seen, by whoever comes near enough.
 //
-//   auto s = behind(war, layout, losses, x, y, reach);  // who goes where within reach of a place; once an hour
+//   auto g = glimpse(war, losses, x, y);                // in the thread of the war, quickly
+//   auto s = behind(g, layout, reach);                  // in any: who goes where within reach of a place; once an hour
 //   Rear r(chart, war.ground);
 //   r.hear(s, minute), r.to(minute), r.place(x, y, reach);      // then r.parties()
 //
@@ -10,6 +11,7 @@
 // game has anything to do with them.
 #pragma once
 #include "deploy.hpp"
+#include <functional>
 
 namespace deploy {
 
@@ -38,7 +40,32 @@ struct Losses {
     std::vector<int32_t> toll;
     void hear(const campaign::Campaign& c);
 };
-std::vector<Stream> behind(const campaign::Campaign& c, const battlefield::Layout& l, const Losses& losses, double x, double y, double reach);
+// What the war says round a place at an hour, taken out of it in a moment, so that a thread can go on with it while the war does.
+struct Glimpse {
+    static constexpr int kR = 48, kW = 2 * kR + 1;              // squares: whoever may be of interest and his way to the railhead
+    std::shared_ptr<const campaign::Ground> ground;
+    int x0 = 0, y0 = 0, hour = 0;                               // of its south-west corner
+    double x = 0, y = 0;                                        // asked for
+    std::vector<uint8_t> owner, flow;                           // [square of the window]
+    std::vector<int16_t> haul;
+    struct Side { uint8_t nation; double flight; uint64_t foes, friends; std::vector<uint8_t> threat, harm; };        // threat, harm: [square]
+    std::vector<Side> sides;                                    // those who live or fight here
+    struct Troops {
+        uint32_t who; int unit; uint8_t nation; campaign::Type type;
+        int cell, men, ammo, fuel, facing; float lost;
+        bool line, taken;                                       // taken: laid down its arms at `cell`, at `hour`; `men` of them
+        int hour;
+    };
+    std::vector<Troops> troops;
+    // The square's place in the window; -1 outside.
+    int at(int cell) const { const int i = ground->x(cell) - x0, j = ground->y(cell) - y0; return i < 0 || j < 0 || i >= kW || j >= kW ? -1 : j * kW + i; }
+    const Side* side(uint8_t nation) const { for (auto& s : sides) if (s.nation == nation) return &s; return nullptr; }
+    bool enemies(uint8_t a, uint8_t b) const { const Side* s = side(a); return s && (s->foes >> b & 1); }
+    bool friends(uint8_t a, uint8_t b) const { const Side* s = side(a); return a == b || (s && (s->friends >> b & 1)); }
+};
+// `known`: how well the player knows of a division, 0 to 1000; null: everybody is looked at.
+Glimpse glimpse(const campaign::Campaign& c, const Losses& losses, double x, double y, const std::function<int(int)>& known = {});
+std::vector<Stream> behind(const Glimpse& c, const battlefield::Layout& l, double reach);
 
 class Rear {
 public:

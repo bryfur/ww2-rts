@@ -275,6 +275,7 @@ def make(kind='M13'):
     m13(M) if kind == 'M13' else m11(M)
     gear(M, K[kind])
     M.place('hitch', (-2.06, 0, .76), turn=math.pi); M.place('smoke', (-1.7, 0, 1.36))
+    M.most = {('hull', 1): 860, ('hull', 3): 56}
     return M
 
 

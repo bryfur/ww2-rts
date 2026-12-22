@@ -13,8 +13,8 @@ WHEELS = [.86, .08, -.62]
 def make():
     M = Model('Carrier', mats.common({'paint': paint(111.0, 1.1, mud_top=.5)}))
     m = M.part('hull'); w = .70; t = .018
-    low = [(-1.55, .38), (1.45, .34), (1.70, .46), (1.72, .64), (.92, .86), (-1.52, .86), (-1.62, .60)]
-    with m.core(): m.shell(low, w, {1: .08, 2: .08, 3: .08, 6: .09}, skip=(4,))
+    low = [(-1.55, .38), (1.45, .34), (1.70, .46), (1.72, .64), (.92, .86), (.90, .795), (-1.52, .795), (-1.62, .60)]
+    with m.core(): m.shell(low, w, {1: .08, 2: .08, 3: .08, 7: .09}, skip=(5,))
     # floor low between the tracks, sponsons over them; the walls are thin and seen from both sides
     with m.core():
         m.poly([(.92, -.70, .50), (.92, .70, .50), (-1.52, .70, .50), (-1.52, -.70, .50)])
@@ -22,7 +22,7 @@ def make():
     m.box(-1.58, -1.51, -.70, .70, .50, .82, False); m.box(.90, .95, -.70, .70, .50, .86, False)
     def wall(a, b, z0a, z0b, z1a, z1b, rv=.09):
         """a plate from a to b (x, y), foot heights and top heights at either end, with thickness"""
-        A, B = V((a[0], a[1], 0)), V((b[0], b[1], 0)); n = V((0, 0, 1)).cross(B - A).normalized() * t
+        A, B = V((a[0], a[1], 0)), V((b[0], b[1], 0)); n = V((0, 0, 1)).cross(B - A).normalized() * t; D = (B - A).normalized() * t / 2; A, B = A - D, B + D
         P = lambda p, z, k: (p.x + n.x * k, p.y + n.y * k, z)
         with m.core(2):
             with m.of(rivet=rv): m.quad(P(A, z0a, -.5), P(B, z0b, -.5), P(B, z1b, -.5), P(A, z1a, -.5))
@@ -31,6 +31,7 @@ def make():
     pts = [(.92, -1.02), (.92, -.04), (1.18, -.04), (1.18, .52), (.92, .52), (.92, 1.02), (-1.36, 1.02), (-1.62, .74), (-1.62, -.74), (-1.36, -1.02), (.92, -1.02)]
     top = [1.42, 1.42, 1.36, 1.36, 1.42, 1.42, 1.28, 1.28, 1.28, 1.28, 1.42]; foot = [.80, .80, .78, .78, .80, .80, .80, .80, .80, .80, .80]
     for i in range(10): wall(pts[i], pts[i + 1], foot[i], foot[i + 1], top[i], top[i + 1])
+    with m.last(): m.hexa([(-1.62, -1.02, .80), (1.0, -1.02, .80), (1.0, 1.02, .80), (-1.62, 1.02, .80)], [(-1.62, -1.02, 1.28), (1.0, -1.02, 1.42), (1.0, 1.02, 1.42), (-1.62, 1.02, 1.28)], False); m.hexa([(-1.60, -.70, .36), (1.70, -.70, .36), (1.70, .70, .36), (-1.60, .70, .36)], [(-1.60, -.70, .80), (1.0, -.70, .84), (1.0, .70, .84), (-1.60, .70, .80)], False)
     m.mark('body')
     # driver's visor right, the gunner's slot
     with m.frame((.93, -.55, 1.26), (0, 1, 0), (1, 0, 0)):

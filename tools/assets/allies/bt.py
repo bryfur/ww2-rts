@@ -64,6 +64,9 @@ def hull(M, kind, s):
         for i in range(4):
             (x0, z0), (x1, z1) = g[i], g[i + 1]; dr = .10
             with m.core(): m.quad((x1, yi[i + 1], z1 - (dr if i < 3 else 0)), (x0, yi[i], z0 - dr), (x0, yo - (.10 if i == 0 else 0), z0), (x1, yo, z1))
+            e = dr if i < 3 else 0; m.quad((x1, yi[i + 1], z1 - e - .035), (x0, yi[i], z0 - dr - .035), (x0, yi[i], z0 - dr), (x1, yi[i + 1], z1 - e))
+            o0 = yo - (.10 if i == 0 else 0); m.poly([(x0, o0, z0 - .035), (x1, yo, z1 - .035), (x1, yo, z1), (x0, o0, z0)])
+            if i == 0: m.poly([(x0, yi[0], z0 - dr - .035), (x0, o0, z0 - .035), (x0, o0, z0), (x0, yi[0], z0 - dr)])
             m.quad((x0, yi[i], z0 - dr - .035), (x1, yi[i + 1], z1 - (dr if i < 3 else 0) - .035), (x1, yo, z1 - .035), (x0, yo - (.10 if i == 0 else 0), z0 - .035))
         fender(m, [(xs + .1 if new else xs, zf), (-2.25, zf - .02), (-2.52 if new else -2.45, 1.16), (-2.74, .92 if new else .85)], w - .01, yo, lip=.035)
         if new:                                                       # shelves full of boxes and track links along the sides
@@ -106,7 +109,7 @@ def hull(M, kind, s):
     rope(m, [(tail - .03 if not new else -2.66, .55, .72), (tail - .09 if not new else -2.72, .2, .60), (tail - .09 if not new else -2.72, -.2, .60), (tail - .03 if not new else -2.66, -.55, .72)], .015)
     with m.both():
         with m.at((s['sprocket'][0], 0, s['sprocket'][1])): m.cyl(.23, w - .01, w + .09, 10, 'y')
-        for x in s['wheels']: m.prism([(x - .05, .42), (x + .05, .42), (x + .40, .50), (x + .38, .60)], w, w + .05, (False, True))
+        for x in s['wheels']: m.prism([(x - .05, .42), (x + .05, .42), (x + .40, .50), (x + .38, .60)], w, w + .05)
     for y in (.45, -.45): shackle(m, y, .74, tail if not new else -2.63, -1)
     m.mark('deck')
 
@@ -118,7 +121,7 @@ def make(kind='Bt7'):
     ix, iz, ir = s['idler']; sx, sz, sr = s['sprocket']; W = s['wheels']; r, zw = s['r'], s['zw']
     path = belt([(sx, sz, sr)] + [(x, zw, r + .01) for x in W[::-1]] + [(ix, iz, ir)] + [(x, zw, r) for x in W])
     tracks(M, path, s['yt'], .26, .163, thick=.04, horn=.10)
-    wheels(M, lambda m: (road_wheel(m, r, .20, .065, dish=.04, hub=.24, hub_out=.02, n=18), holes(m, r * .52, .02, 8, .064), holes(m, r * .16, .012, 6, .122)), [(i + 1, x, zw) for i, x in enumerate(W)], s['yt'])
+    wheels(M, lambda m: (road_wheel(m, r, .20, .065, dish=.04, hub=.24, hub_out=.02, n=18, back=True), holes(m, r * .52, .02, 8, .064), holes(m, r * .16, .012, 6, .122)), [(i + 1, x, zw) for i, x in enumerate(W)], s['yt'])
     wheels(M, lambda m: idler_or_sprocket(m, ir, .18, .05, .08, .03, 5, 14, spoke=(.09, .05)), [(5, ix, iz)], s['yt'])
     wheels(M, lambda m: (idler_or_sprocket(m, sr, .20, .05, .10, .03, 6, 14, plate=True), holes(m, sr * .62, .055, 6, .10)), [(6, sx, sz)], s['yt'])
     if kind == 'Bt7':

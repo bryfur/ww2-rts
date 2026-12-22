@@ -44,6 +44,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
     const Look here = look(X + size / 2, Y + size / 2);
     const Style style = here.style();
     const uint8_t home = region(X + size / 2, Y + size / 2);
+    const bool silesia = home < regions.size() && regions[home].stems[0] == "Silesian";
     auto cellAt = [&](float x, float y) {
         int i = std::clamp(int(x / size * kCells) + 1, 0, kCoverN - 1), j = std::clamp(int(y / size * kCells) + 1, 0, kCoverN - 1);
         return size_t(j) * kCoverN + size_t(i);
@@ -51,7 +52,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
     auto coverAt = [&](float x, float y) { return t.cover[cellAt(x, y) * 2] & 15; };
     const float cell = size / kCells;
     auto edge = [&](LineKind k, float x, float y) { return (float(t.lines[cellAt(x, y) * 4 + k]) * (float(kLineReach + kLineInside) / 255.0f) - kLineInside) * cell; };     // metres to the edge of the nearest road, ...
-    auto put = [&](ThingKind k, float x, float y, float scale, float turn, uint8_t tint) {
+    auto put = [&](ThingKind k, float x, float y, float scale, float turn, uint8_t tint, int variant = -1) {
         if (x < 0 || y < 0 || x >= size || y >= size) return;
         float fx = x / size * kCells + 1, fy = y / size * kCells + 1;
         int i = std::clamp(int(fx), 0, kHeightN - 2), j = std::clamp(int(fy), 0, kHeightN - 2);
@@ -60,7 +61,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         float a = p[0] + (p[1] - p[0]) * fx, b = p[kHeightN] + (p[kHeightN + 1] - p[kHeightN]) * fx;
         kinds[k].push_back({uint16_t(x / size * 65535), uint16_t(y / size * 65535), (a + (b - a) * fy) * kHeightScale + kHeightBase,
                             uint8_t(std::clamp(scale * 128, 1.0f, 255.0f)), uint8_t(int(std::floor(turn / (2 * kPi) * 256 + 0.5f)) & 255), tint, uint8_t(k),
-                            home, uint8_t(mix32(int32_t(ox + x), int32_t(oy + y), 72) >> 24), 0, uint8_t(style)});
+                            home, uint8_t(variant < 0 ? mix32(int32_t(ox + x), int32_t(oy + y), 72) >> 24 : uint32_t(variant)), 0, uint8_t(style)});
     };
     Taken taken;
     auto inside = [&](float x, float y, float m) { return x > -m && y > -m && x < size + m && y < size + m; };
@@ -90,20 +91,30 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         const float r = b.reach() * 0.86f;                      // nothing grows on an airfield
         for (int k = 0; k < 4; ++k) taken.take(float(b.x - X), float(b.y - Y), float(k) * kPi / 4, 2.0f * r, 0.8f * r);
     }
-    // Landmarks first: they stand where they stand.
+    // Buildings known by name, then the churches, mills and castles of the network: they stand where they stand.
+    for (size_t i = 0; i < landmarks.size(); ++i) {
+        const Landmark& m = landmarks[i];
+        const auto x = float(m.x - X), y = float(m.y - Y);
+        const float w = std::max(m.length + 8, 1.8f * m.clear), d = std::max(m.depth + 8, 1.8f * m.clear), reach = std::hypot(w, d) / 2;       // clear: from the middle
+        if (m.bridge || !inside(x, y, reach)) continue;
+        taken.take(x, y, m.turn, w, d);
+        put(Monument, x, y, 1, m.turn, 0, int(i));
+    }
     for (auto& c : near) for (auto& s : c->sites) {
         const auto x = float(s.x - X), y = float(s.y - Y);
         if (!inside(x, y, 40)) continue;
         const uint32_t h = mix32(int32_t(s.x), int32_t(s.y), 60);
         const float turn = (s.kind == SiteKind::Mosque ? -0.9f : 0.0f) + (unit32(h) - 0.5f) * 0.5f;        // churches face east
         const float scale = 0.6f + 0.35f * unit32(h * 31);
-        ThingKind k = s.kind == SiteKind::Mosque ? EastChurch : s.kind == SiteKind::Windmill ? Windmill : s.kind == SiteKind::Castle ? Castle : s.kind == SiteKind::Synagogue ? Tenement
+        ThingKind k = s.kind == SiteKind::Mosque ? Mosque : s.kind == SiteKind::Castle ? Castle : s.kind == SiteKind::Synagogue ? Synagogue : s.kind == SiteKind::Watermill ? Watermill
+                    // Post mills on the plains from Brandenburg to the Volga, tower mills elsewhere.
+                    : s.kind == SiteKind::Windmill ? (style == Style::Polish || style == Style::Russian || (style == Style::German && h & 1) ? PostMill : Windmill)
                     : style == Style::Russian ? EastChurch : Church;
-        if (s.kind == SiteKind::Village || s.kind == SiteKind::Town || s.kind == SiteKind::Watermill) continue;
+        if (s.kind == SiteKind::Village || s.kind == SiteKind::Town) continue;
         if (!taken.free(x, y, turn, 8, 8)) continue;
         const Footprint z = footprint(k);
         taken.take(x, y, turn, z.x * scale + 4, z.y * scale + 4);
-        put(k, x, y, k == Windmill ? 1 : scale, turn, uint8_t(h >> 24));
+        put(k, x, y, k == Church || k == EastChurch || k == Castle ? scale : 1, turn, uint8_t(h >> 24));
     }
 
     // Bunkers of the fortified lines: as many as there were, but each one's place is made up.
@@ -136,6 +147,50 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         }
     }
 
+    // A town hall in each town, a manor by one village in four, a station where the railway passes a place. Where exactly is made up.
+    const auto places = net_.count ? sites(X - 1700, Y - 1700, X + size + 1700, Y + size + 1700) : std::vector<Site>{};
+    for (auto& p : places) {
+        const uint32_t h = mix32(int32_t(p.x), int32_t(p.y), 73);
+        const auto px = float(p.x - X), py = float(p.y - Y);
+        if (p.kind == SiteKind::Town && inside(px, py, 150)) {
+            const float turn = std::round(smooth((ox + px) / 400, (oy + py) / 400, 66) * 8) * 0.39f;
+            bool up = false;
+            for (int k = 0; k < 40 && !up; ++k) { const float a = float(k) * 2.4f, r = 14 * std::sqrt(float(k)); up = build(TownHall, px + r * std::cos(a), py + r * std::sin(a), turn, 1, uint8_t(h >> 24), 3); }
+        }
+        if (p.kind == SiteKind::Village && !(h & 3) && style != Style::Russian && inside(px, py, 450)) {
+            const float a = unit32(h * 7) * 6.28f, r = 170 + 200 * unit32(h * 31), x = px + r * std::cos(a), y = py + r * std::sin(a);
+            if (inside(x, y, 0) && coverAt(x, y) != Built && build(Manor, x, y, a + kPi / 2, 1, uint8_t(h >> 24), 14))
+                for (int k = 0; k < 22; ++k) {                  // its park
+                    const uint32_t g = mix32(int32_t(h), k, 74);
+                    const float b = unit32(g) * 6.28f, q = 20 + 38 * unit32(g * 31), u = x + q * std::cos(b), v = y + q * std::sin(b);
+                    if (inside(u, v, 0) && !taken.at(u, v) && edge(Road, u, v) > 3 && edge(Rail, u, v) > 7 && coverAt(u, v) != Water) put(k % 3 ? Lime : Broadleaf, u, v, 0.8f + 0.3f * unit32(g * 5), unit32(g * 3) * 6.28f, uint8_t(g >> 24));
+                }
+        }
+    }
+    if (net_.count && !railBeds(X - 260, Y - 260, X + size + 260, Y + size + 260).empty()) for (auto& p : places) {
+        if (!(p.kind == SiteKind::Town || (p.kind == SiteKind::Village && p.people >= 900))) continue;
+        double best = 1500, bx = 0, by = 0, ux = 1, uy = 0;
+        for (auto& l : railBeds(p.x - best, p.y - best, p.x + best, p.y + best)) for (size_t i = 0; i + 1 < l.size(); ++i) {
+            const double ax = l.xy[2 * i], ay = l.xy[2 * i + 1], dx = l.xy[2 * i + 2] - ax, dy = l.xy[2 * i + 3] - ay, m = dx * dx + dy * dy, k = m > 0 ? std::clamp(((p.x - ax) * dx + (p.y - ay) * dy) / m, 0.0, 1.0) : 0;
+            const double qx = ax + k * dx, qy = ay + k * dy, d = std::hypot(p.x - qx, p.y - qy);
+            if (m > 1 && d < best) best = d, bx = qx, by = qy, ux = dx / std::sqrt(m), uy = dy / std::sqrt(m);
+        }
+        if (best >= 1500) continue;
+        if ((p.x - bx) * -uy + (p.y - by) * ux < 0) ux = -ux, uy = -uy;             // the place lies to the left of the line
+        const auto h = uint8_t(mix32(int32_t(p.x), int32_t(p.y), 75) >> 24);
+        // At `along` metres down the line and `off` to its left. The side with the platform is the +y side.
+        auto by_ = [&](ThingKind k, float along, float off) {
+            const Footprint z = footprint(k);
+            const auto x = float(bx + ux * along - uy * off - X), y = float(by + uy * along + ux * off - Y);
+            const float turn = std::atan2(float(uy), float(ux)) + (off > 0 ? kPi : 0);
+            if (!inside(x, y, 40) || !taken.free(x, y, turn, z.x + 2, z.y)) return;
+            if (inside(x, y, 0) && (coverAt(x, y) == Water || edge(Road, x, y) < z.y / 2 || edge(Rail, x, y) < z.y / 2)) return;
+            taken.take(x, y, turn, z.x, z.y), put(k, x, y, 1, turn, h);
+        };
+        by_(Station, 0, 13), by_(GoodsShed, 48, 12), by_(SignalBox, -140, 7), by_(SignalBox, 170, -7);
+        if (p.people >= 4000) by_(WaterTower, -62, 16);
+    }
+
     // Along the streets. How closely depends on the kind of place the road runs through.
     std::vector<uint8_t> town(64 * 64, 0);                      // the greatest Line::town near each 16 m square
     struct Step { const Line* l; };
@@ -153,10 +208,17 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                 int u = int((x0 + ux * s) / 16) + a, v = int((y0 + uy * s) / 16) + b;
                 if (u >= 0 && v >= 0 && u < 64 && v < 64) town[size_t(v * 64 + u)] = std::max(town[size_t(v * 64 + u)], l.town);
             }
+            // Crosses and shrines by the roads of catholic and orthodox country outside the villages.
+            if (!l.town && l.cls >= uint8_t(RoadClass::Secondary) && !(l.flags & (kBridge | kTunnel)) && (style == Style::Polish || style == Style::Alpine || (style == Style::French && l.id % 3 == 0) || (style == Style::German && l.id % 4 == 0)))
+                for (auto n = int64_t(std::ceil(from / 700)); double(n) * 700 < from + len; ++n) {
+                    const uint32_t h = mix32(int32_t(l.id), int32_t(n), 76);
+                    const float side = h & 1 ? 1.0f : -1.0f, off = side * (l.width / 2 + 3), s = float(double(n) * 700 - from), x = x0 + ux * s - uy * off, y = y0 + uy * s + ux * off;
+                    if (unit32(h) < 0.4f && inside(x, y, 0) && !taken.at(x, y) && coverAt(x, y) != Water && edge(Road, x, y) > 1 && edge(Rail, x, y) > 6) put(Cross, x, y, 1, turn + (side > 0 ? 0 : kPi), uint8_t(h >> 24));
+                }
             // Trees along the road.
             if (l.flags & kAvenue && !(l.flags & (kBridge | kTunnel))) {
                 const float step = style == Style::French ? 10.0f : 13.0f;
-                const ThingKind k = style == Style::French && (l.id & 3) ? Poplar : (style == Style::Polish || style == Style::Russian) && (l.id & 1) ? Birch : Broadleaf;
+                const ThingKind k = style == Style::French && (l.id & 3) ? Poplar : (style == Style::Polish || style == Style::Russian) && (l.id & 1) ? Birch : l.id % 5 < 3 ? Lime : Broadleaf;
                 for (auto n = int64_t(std::ceil(from / step)); double(n) * step < from + len; ++n) for (int side : {-1, 1}) {
                     const auto s = float(double(n) * step - from), off = float(side) * (l.width / 2 + 2.2f), x = x0 + ux * s - uy * off, y = y0 + uy * s + ux * off;
                     const uint32_t h = mix32(int32_t(l.id), int32_t(n * 2 + (side > 0)), 61);
@@ -178,8 +240,15 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                 else if (T == 3) k = unit32(block) < 0.12f ? Tenement : TownHouse, set = 2 + 3 * unit32(block * 5), scale = 1.0f;
                 else if (T == 2) k = unit32(block) < 0.45f ? TownHouse : Cottage, set = 3 + 3 * r1, scale = 0.9f + 0.2f * r2;
                 else set = 5 + 7 * r1, scale = 0.85f + 0.3f * r2;
+                if ((T == 1 || T == 2) && k == Cottage) {       // one house in so many is the school, the inn, the fire station
+                    const float u = unit32(mix32(int32_t(h), T, 77));
+                    if (u < 0.030f) k = u < 0.010f ? School : u < 0.022f ? Inn : FireStation, scale = 1;
+                }
+                // Villages in the east stand gable to the street, on narrow plots.
+                const bool gable = T <= 1 && k == Cottage && (style == Style::Polish || style == Style::Russian || silesia || (style == Style::German && block & 1));
                 const Footprint z = footprint(k);
-                const float off = float(side) * (l.width / 2 + set + z.y * scale / 2), along = s + (T <= 2 ? (r2 - 0.5f) * step * 0.4f : 0);
+                const float deep = (gable ? z.x : z.y) * scale;
+                const float off = float(side) * (l.width / 2 + set + deep / 2), along = s + (T <= 2 ? (r2 - 0.5f) * step * 0.4f : 0);
                 const float x = x0 + ux * along - uy * off, y = y0 + uy * along + ux * off;
                 if (!inside(x, y, 24)) continue;
                 // Is this built-up ground? The land cover knows to some 10 m; looked at only inside the tile.
@@ -189,18 +258,31 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                 if (T >= 2 && !built) p *= crop ? 0.35f : wood ? 0.45f : 0.75f;
                 if (T <= 1 && !built && wood) p = 0;
                 if (r0 > p) continue;
-                // Villages in the east stand gable to the street, on narrow plots.
-                const bool gable = T <= 1 && (style == Style::Polish || style == Style::Russian || (style == Style::German && block & 1));
                 float dir = turn + (side > 0 ? 0 : kPi) + (gable ? kPi / 2 : 0) + (T <= 1 ? (r1 - 0.5f) * 0.12f : 0);
                 if (!build(k, x, y, dir, scale, uint8_t(h >> 24), T >= 3 ? -1.5f : 2.0f)) continue;
-                const float back = float(side) * (l.width / 2 + set + z.y * scale);
+                const float back = float(side) * (l.width / 2 + set + deep);
                 auto behind = [&](ThingKind w, float extra, float shift, float turned, float sc) {
                     const float o = back + float(side) * extra;
                     return build(w, x0 + ux * (along + shift) - uy * o, y0 + uy * (along + shift) + ux * o, dir + turned, sc, uint8_t(h >> 16), 1);
                 };
                 if (T >= 4 && r1 < 0.6f) behind(k == Tenement ? Tenement : TownHouse, 20, 0, kPi, 0.8f);                    // courtyards
                 else if (T == 3 && r1 < 0.4f) behind(Barn, 14, 2, 0, 0.6f);
-                else if (T <= 2 && r1 < (T == 2 ? 0.45f : 0.75f)) behind(Barn, 14 + 6 * r2, 4 * (r2 - 0.5f), gable ? kPi / 2 : r2 < 0.5f ? kPi / 2 : 0, 0.65f + 0.35f * r2);
+                else if (T <= 2 && k == Cottage && r1 < (T == 2 ? 0.45f : 0.75f)) {
+                    behind(Barn, 14 + 6 * r2, 4 * (r2 - 0.5f), gable ? kPi / 2 : r2 < 0.5f ? kPi / 2 : 0, 0.65f + 0.35f * r2);
+                    // The rest of the farm, round the yard between house and barn.
+                    const uint32_t g = mix32(int32_t(h), T, 78);
+                    const float hand = g & 1 ? 1.0f : -1.0f;
+                    if (unit32(g * 3) < (T == 2 ? 0.25f : 0.55f)) behind(Stable, 9, hand * 9.5f, kPi / 2, 0.9f);
+                    if (unit32(g * 5) < 0.6f) behind(Yard, 4.5f, 0, 0, 1);
+                    if (unit32(g * 7) < 0.35f) behind(Well, 3, -hand * 6, 0, 1);
+                    if (unit32(g * 11) < 0.35f) behind(Shed, 9, -hand * 7, kPi / 2, 1);
+                    if (T <= 1 && unit32(g * 13) < 0.4f) behind(Rick, 29, hand * 5, 0, 1);
+                }
+                if (T <= 2 && unit32(block * 7) < 0.55f && l.cls != uint8_t(RoadClass::Track))          // a fence to the road, with a gate
+                    for (int a = 0; a < 4; ++a) {
+                        const float o = float(side) * (l.width / 2 + 1.4f), m = along + (float(a) - 1.5f) * 5, u = x0 + ux * m - uy * o, v = y0 + uy * m + ux * o;
+                        if (a != int(h >> 9 & 3) && inside(u, v, 0) && !taken.at(u, v) && edge(Road, u, v) > 0.7f && edge(Rail, u, v) > 5 && edge(River, u, v) > 1.5f) put(Fence, u, v, 1, turn + (side > 0 ? 0 : kPi), uint8_t(block >> 24), int(block >> 16 & 255));
+                    }
                 if (T <= 2 && r2 < 0.6f)                        // a few fruit trees in the garden
                     for (int a = 0; a < 6; ++a) {
                         const uint32_t g = mix32(int32_t(h), a, 64);
@@ -235,21 +317,44 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         build(T >= 5 ? Tenement : T >= 3 ? TownHouse : unit32(h * 3) < 0.35f ? Barn : Cottage, x, y, turn, 0.8f + 0.25f * unit32(g * 13), uint8_t(h >> 24), 2);
     }
 
+    // Willows and alders along the brooks.
+    if (style != Style::South) for (auto& c : near) for (auto& l : c->lines) {
+        if (l.kind != River || l.width > 30 || l.flags & (kCanal | kTunnel)) continue;
+        double run = l.start;
+        for (size_t i = 0; i + 1 < l.size(); ++i) {
+            const auto x0 = float(l.xy[2 * i] - X), y0 = float(l.xy[2 * i + 1] - Y), x1 = float(l.xy[2 * i + 2] - X), y1 = float(l.xy[2 * i + 3] - Y);
+            const float len = std::hypot(x1 - x0, y1 - y0);
+            const double from = run;
+            run += len;
+            if (len < 0.5f || std::max(x0, x1) < -20 || std::max(y0, y1) < -20 || std::min(x0, x1) > size + 20 || std::min(y0, y1) > size + 20) continue;
+            const float ux = (x1 - x0) / len, uy = (y1 - y0) / len;
+            for (auto n = int64_t(std::ceil(from / 10)); double(n) * 10 < from + len; ++n) {
+                const uint32_t h = mix32(int32_t(l.id), int32_t(n), 79);
+                const float s = float(double(n) * 10 - from), off = (h & 1 ? 1.0f : -1.0f) * (l.width / 2 + 1.6f + 2 * unit32(h * 5)), x = x0 + ux * s - uy * off, y = y0 + uy * s + ux * off;
+                if (!inside(x, y, 0) || smooth((ox + x) / 260, (oy + y) / 260, 80) + 0.35f * unit32(h) < 0.62f) continue;
+                const int c0 = coverAt(x, y);
+                if ((c0 != Crop && c0 != Grass && c0 != Wetland && c0 != Shrub) || taken.at(x, y) || edge(Road, x, y) < 2 || edge(Rail, x, y) < 7) continue;
+                const bool alder = style == Style::North || style == Style::Alpine || smooth((ox + x) / 900, (oy + y) / 900, 81) < 0.5f;
+                put(alder ? Alder : Willow, x, y, 0.75f + 0.35f * unit32(h * 7), unit32(h * 13) * 6.28f, uint8_t(h >> 24));
+            }
+        }
+    }
+
     // Hedges and dry walls round the fields, with a tree here and there.
     const Divider divider = here.divider();
     if (divider != Divider::None) {
-        const int N = 256;
+        const int N = divider == Divider::Hedges ? 320 : 256;
         for (int j = 0; j < N; ++j) for (int i = 0; i < N; ++i) {
             const uint32_t h = mix32(int32_t(tx * uint32_t(N) + uint32_t(i)), int32_t(ty * uint32_t(N) + uint32_t(j)), 67);
             const float x = (float(i) + unit32(h)) / N * size, y = (float(j) + unit32(h * 31)) / N * size;
             const int c = coverAt(x, y);
             if (c != Crop && c != Grass) continue;
             const Field f = fieldAt(X + x, Y + y, here.layout());
-            if (f.edge > (divider == Divider::Walls ? 1.0f : 1.7f) || edge(Road, x, y) < 1.5f || edge(Rail, x, y) < 5 || edge(River, x, y) < 1.5f || taken.at(x, y)) continue;
+            if (f.edge > (divider == Divider::Walls ? 1.0f : 1.1f) || edge(Road, x, y) < 1.5f || edge(Rail, x, y) < 5 || edge(River, x, y) < 1.5f || taken.at(x, y)) continue;
             if (smooth((ox + x) / 170, (oy + y) / 170, 68) < 0.24f) continue;               // gaps, and hedges grubbed up
             if (divider == Divider::Walls) put(Wall, x, y, 0.9f + 0.3f * unit32(h * 5), f.turn, uint8_t(h >> 24));
             else if (unit32(h * 11) < 0.045f) put(Broadleaf, x, y, 0.65f + 0.35f * unit32(h * 5), unit32(h * 3) * 6.28f, uint8_t(h >> 24));
-            else put(Bush, x, y, 0.75f + 0.5f * unit32(h * 5), unit32(h * 3) * 6.28f, uint8_t(h >> 24));
+            else put(Hedge, x, y, 0.85f + 0.35f * unit32(h * 5), f.turn, uint8_t(h >> 24));          // a piece of 5 m along the field's edge
         }
     }
 
@@ -260,6 +365,16 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         const uint32_t h = mix32(int32_t(tx * uint32_t(G) + uint32_t(i)), int32_t(ty * uint32_t(G) + uint32_t(j)), 40), g = mix32(int32_t(h), i, 41);
         const float x = (float(i) + unit32(h)) / G * size, y = (float(j) + unit32(g)) / G * size;
         const int c = coverAt(x, y);
+        // Undergrowth: thickets at the edge of woods, fern and dead wood inside, reeds where the ground is wet.
+        const uint32_t low = mix32(int32_t(g), i, 82);
+        if (!taken.at(x, y) && edge(Road, x, y) > 1.5f && edge(Rail, x, y) > 6 && edge(River, x, y) > 0.5f) {
+            const float u = unit32(low);
+            auto beside = [&](float d, Cover q) { return coverAt(std::max(x - d, 0.0f), y) == q || coverAt(std::min(x + d, size - 1), y) == q || coverAt(x, std::max(y - d, 0.0f)) == q || coverAt(x, std::min(y + d, size - 1)) == q; };
+            if (c == Tree && u < 0.4f) {
+                const bool rim = beside(12, Crop) || beside(12, Grass) || beside(12, Shrub);
+                if (rim || u < 0.09f) put(rim ? Thicket : Fern, x, y, 0.8f + 0.4f * unit32(low * 5), unit32(low * 3) * 6.28f, uint8_t(low >> 24));
+            } else if ((c == Wetland && u < 0.22f) || ((c == Grass || c == Crop) && u < 0.35f && beside(9, Water))) put(Reed, x, y, 0.8f + 0.4f * unit32(low * 5), unit32(low * 3) * 6.28f, uint8_t(low >> 24));
+        }
         const float p = c == Tree ? 0.92f : c == Shrub ? 0.30f : c == Crop ? 0.0012f : c == Grass ? 0.007f : c == Built ? 0.045f : c == Wetland ? 0.06f : c == Moss ? 0.01f : 0.0f;
         if (unit32(mix32(int32_t(g), j, 42)) >= p || edge(Rail, x, y) < 8 || edge(Road, x, y) < 1.8f || edge(River, x, y) < 0.8f || taken.at(x, y)) continue;
         const double wx = ox + x, wy = oy + y;
@@ -283,10 +398,11 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
 
     t.things.clear();
     size_t room = kThingMost;
-    for (int k = kThingKinds; k--;) {                           // buildings before trees, should there ever be too many
+    for (bool plants : {false, true}) for (int k = kThingKinds; k--;) if (kindInfo(ThingKind(k)).plant == plants && (k != Fern && k != Reed && k != Thicket)) {     // buildings before trees, should there ever be too many
         if (kinds[k].size() > room) kinds[k].resize(room);
         room -= kinds[k].size();
     }
+    for (int k : {int(Thicket), int(Reed), int(Fern)}) { if (kinds[k].size() > room) kinds[k].resize(room); room -= kinds[k].size(); }
     for (int k = 0; k < kThingKinds; ++k) {
         t.count[k] = uint32_t(kinds[k].size());
         t.things.insert(t.things.end(), kinds[k].begin(), kinds[k].end());

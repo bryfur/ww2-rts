@@ -119,6 +119,8 @@ machine-gun wagon	Germany	WagonMg	1939-01-01
 machine-gun wagon	Germany	WagonMg_1936		1937-07-12
 machine-gun wagon	Germany	WagonMg_1936 WagonMg	1937-07-12	1939-01-01
 # Engineers' gear and what other armies had of these types: no dates known.
+# Polish tankettes: both kinds served side by side; two to one is assumed.
+TKS tankette	Poland	Tks Tks Tk3
 # Slovakia's and Germany's guns. The mountain gun 36 was made from 1938 on (W); the month is assumed. The three last names are for units that carried just these; no company asks for them yet.
 heavy machine	Slovakia	SlovakHmg
 lorry	Slovakia	SlovakTruck

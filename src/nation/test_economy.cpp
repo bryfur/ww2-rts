@@ -563,6 +563,15 @@ int main(int, char** argv) {
         for (const char* n : {"Poland", "France", "United Kingdom", "Soviet Union"}) check(!f.others.on(n, first + 5, 1000).empty(), std::string(n) + " has a calendar");
     }
 
+    // What governments look at.
+    {
+        const Powers& w = f.powers;
+        check(std::fabs(w.at("United Kingdom", "steel", monthOf(dayOf({1936, 7, 1}))) - 12210 / 12.0) < 1 && w.at("Atlantis", "steel", 0) < 0, "British steel of 1936");
+        check(w.at("France", "steel", monthOf(dayOf({1937, 1, 1}))) > 6708 / 12.0 && w.at("France", "steel", monthOf(dayOf({1937, 1, 1}))) < 7920 / 12.0, "a year's end lies between two years");
+        const Might m = might(run(f, first + 40));
+        check(m.divisions > 90 && m.steel > 1200000000 && m.men > 4000000 && m.armour > 2500 && m.squadrons > 2500 && m.reserve == 0, say("Germany as others see it: %.0f divisions, %.0f tanks", m.divisions, double(m.armour)));
+    }
+
     // Every figure names a source that is listed.
     {
         std::set<std::string> keys;
@@ -580,7 +589,7 @@ int main(int, char** argv) {
         };
         rows("sources.tsv", [&](const std::string& h, const std::string& v, const std::string&) { if (h == "key") keys.insert(v); });
         int figures = 0;
-        for (const char* n : {"start.tsv", "designs.tsv", "regions.tsv", "routes.tsv", "types.tsv", "curves.tsv", "pipeline.tsv", "cohorts.tsv", "history.tsv", "nations.tsv", "events_history.tsv", "choices_history.tsv"})
+        for (const char* n : {"start.tsv", "designs.tsv", "regions.tsv", "routes.tsv", "types.tsv", "curves.tsv", "pipeline.tsv", "cohorts.tsv", "history.tsv", "nations.tsv", "powers.tsv", "events_history.tsv", "choices_history.tsv"})
             rows(n, [&](const std::string& h, const std::string& v, const std::string& s) { if (h == "source") ++figures, check(v == "fit" || v == "history.tsv" || keys.count(v), std::string(n) + " names no known source: " + s); });
         std::printf("%d figures, each with a source or marked as ours.\n", figures);
     }

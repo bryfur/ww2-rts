@@ -1196,6 +1196,31 @@ std::vector<std::pair<std::string, int64_t>> list(const Policy& p, const Data& d
     return out;
 }
 
+// ---- What others see ------------------------------------------------------------------------------------------
+Might might(const Economy& e) {
+    const Data& D = *e.data;
+    const Month last = e.months().empty() ? e.now() : e.months().back(), now = e.now();
+    Might m;
+    m.steel = last.made[Steel], m.reserve = e.reserve(), m.divisions = now.divisions, m.forming = now.forming, m.fit = now.power;
+    for (int s = 0; s < kServices; ++s) m.men += e.strength(Service(s));
+    for (size_t i = 0; i < D.designs.size(); ++i) {
+        const Kind k = D.designs[i].kind;
+        if (k >= Fighter && k <= OtherPlane) m.aircraft += last.built[i];
+        if (k >= Fighter && k <= DiveBomber) m.squadrons += now.held[i];
+        if (k >= LightTank && k <= TankHunter) m.tanks += last.built[i], m.armour += now.held[i];
+    }
+    for (int64_t* v : {&m.aircraft, &m.squadrons, &m.tanks, &m.armour}) *v /= 1000;
+    return m;
+}
+double Powers::at(std::string_view nation, std::string_view what, int month) const {
+    const Point* before = nullptr;
+    for (auto& p : points) if (p.nation == nation && p.what == what) {
+        if (p.month >= month) return !before ? p.value : before->value + (p.value - before->value) * (month - before->month) / (p.month - before->month);
+        before = &p;
+    }
+    return before ? before->value : -1;
+}
+
 // ---- The other powers -----------------------------------------------------------------------------------------
 std::vector<Schedule::Arrival> Schedule::on(std::string_view nation, int day, int held) const {
     std::vector<Arrival> out;

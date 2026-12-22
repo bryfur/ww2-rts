@@ -371,6 +371,13 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
         l.nation = t.at(i, "nation"), l.what = t.at(i, "what"), l.amount = int64_t(t.number(i, "amount")), l.note = t.at(i, "note"), l.source = t.at(i, "source");
         f.others.lines.push_back(l);
     }
+    if (!open("powers.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        int day;
+        if (!readDate(t.at(i, "month"), day)) return fail(t, i, "bad date");
+        f.powers.points.push_back({t.at(i, "nation"), t.at(i, "what"), monthOf(day), t.number(i, "value"), t.at(i, "source"), t.at(i, "note")});
+        if (auto& p = f.powers.points; p.size() > 1 && p[p.size() - 2].nation == p.back().nation && p[p.size() - 2].what == p.back().what && p[p.size() - 2].month >= p.back().month) return fail(t, i, "the points of one line must follow each other in time");
+    }
     if (!open("")) return false;
     std::stable_sort(f.others.lines.begin(), f.others.lines.end(), [](auto& a, auto& b) { return a.day < b.day; });
 

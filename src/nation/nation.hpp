@@ -423,6 +423,22 @@ struct Schedule {                               // data/nation/nations.tsv
     std::vector<Arrival> on(std::string_view nation, int day, int held) const;
 };
 
+// How strong a power looks to the governments of the others: what their alarm and their programmes turn on. In a month for steel, aircraft and tanks.
+struct Might {
+    int64_t steel = 0, men = 0;                 // raw steel, kilograms; with the colours, all forces
+    int64_t aircraft = 0, squadrons = 0;        // made in a month; those that fight and are with the forces
+    int64_t tanks = 0, armour = 0;              // the same
+    int64_t reserve = 0;                        // trained men who can be called up
+    int divisions = 0, forming = 0;             // at home and in the field; not yet fit
+    int fit = 0;                                // of the first, in full divisions by men, weapons and training
+};
+Might might(const Economy& e);                  // Germany as it is; the campaign's other nations count their own divisions
+struct Powers {                                 // data/nation/powers.tsv: how strong they were, year by year, where nobody simulates it
+    struct Point { std::string nation, what; int month; double value; std::string source, note; };
+    std::vector<Point> points;                  // by nation, thing and month
+    double at(std::string_view nation, std::string_view what, int month) const;         // a straight line between two points; -1: not known
+};
+
 // ---- Reading the files (load.cpp) -----------------------------------------------------------------------------
 struct Change { int day; std::string key; int64_t value; std::string source, needs; int from = -1; std::string war{}; };      // war: comes of the war with that country
 // One line of events_history.tsv. `needs` names a region: what is taken with a country is only taken once it is held.
@@ -433,6 +449,7 @@ struct Files {
     std::vector<Change> choices, events;        // what Germany decided, and what the war did, as history went
     std::vector<Series> history;
     Schedule others;
+    Powers powers;
 };
 // start: the day it begins. What is different then is in a folder of that name, "1936-01-01"; all else is the same for every start. The files
 // in the folder itself describe 1 September 1939.

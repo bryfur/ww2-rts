@@ -197,7 +197,7 @@ struct Gpu::Impl {
     VkPipelineLayout layout(uint32_t a, uint32_t b) {
         auto& l = layouts[{a, b}];
         if (l) return l;
-        VkDescriptorSetLayout s[4] = {commonSet, bufferSet, a ? textureSet(a) : VK_NULL_HANDLE, b ? textureSet(b) : VK_NULL_HANDLE};
+        VkDescriptorSetLayout s[4] = {commonSet, bufferSet, a || b ? textureSet(a) : VK_NULL_HANDLE, b ? textureSet(b) : VK_NULL_HANDLE};
         VkPushConstantRange r{kStages, 0, kConstants};
         VkPipelineLayoutCreateInfo c{VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO};
         c.setLayoutCount = b ? 4 : a ? 3 : 2, c.pSetLayouts = s, c.pushConstantRangeCount = 1, c.pPushConstantRanges = &r;
@@ -625,7 +625,7 @@ Pipeline Gpu::pipeline(const PipelineInfo& p) {
     VkPipelineViewportStateCreateInfo vp{VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO};
     vp.viewportCount = vp.scissorCount = 1;
     VkPipelineRasterizationStateCreateInfo rs{VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO};
-    rs.cullMode = VK_CULL_MODE_NONE, rs.lineWidth = 1;
+    rs.cullMode = VK_CULL_MODE_NONE, rs.frontFace = VK_FRONT_FACE_CLOCKWISE, rs.lineWidth = 1;
     rs.depthBiasEnable = p.bias != 0, rs.depthBiasConstantFactor = p.bias, rs.depthBiasSlopeFactor = p.bias;
     VkPipelineMultisampleStateCreateInfo ms{VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO};
     ms.rasterizationSamples = VkSampleCountFlagBits(p.samples);

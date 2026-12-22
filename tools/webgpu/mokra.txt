@@ -1,0 +1,6 @@
+wait 12
+shot mokra-1
+wheel 640 330 6
+wait 12
+shot mokra-2
+memory

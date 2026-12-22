@@ -57,6 +57,7 @@ struct PipelineInfo {
     bool write = true, blend = false;   // depth; premultiplied alpha
     Compare compare = Compare::Greater;
     float bias = 0;                     // of depth
+    // Triangles that run clockwise on the screen are gl_FrontFacing. Both sides are drawn.
 };
 struct Pass {
     const Image* colour = nullptr;

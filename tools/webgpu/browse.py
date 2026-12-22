@@ -30,6 +30,9 @@ def hear(m):
     said.append(t)
     if "validation:" in t or t.startswith("ww2: ") or "is lost" in t or "Uncaught" in t: bad.append(t)
     if len(said) < 400: print(f"{time.time() - t0:6.1f}  {t[:400]}", flush=True)
+PARTS = """async () => { const m = await performance.measureUserAgentSpecificMemory(); const by = {};
+  for (const b of m.breakdown) { const k = (b.attribution[0] ? b.attribution[0].scope.replace('GlobalScope', '') : 'shared') + ' ' + b.types.join('+'); by[k] = (by[k] || 0) + b.bytes / 1048576; }
+  return Object.entries(by).filter(e => e[1] >= 1).sort((a, b) => b[1] - a[1]).map(e => e[0] + ' ' + e[1].toFixed(0)).join(', '); }"""
 def memory(cdp):
     """What the browser's processes hold, MB: resident, and what is theirs alone."""
     out = {}
@@ -44,6 +47,7 @@ try:
         cdp = c.browser.new_browser_cdp_session() if c.browser else None
         page = c.pages[0]
         page.on("console", hear)
+        page.on("response", lambda r: r.status >= 400 and print(f"{r.status} {r.url}"))
         page.on("pageerror", lambda e: hear(type("M", (), {"text": "Uncaught " + str(e)})))
         page.on("crash", lambda *_: bad.append("the page crashed"))
         url = f"http://127.0.0.1:{a.port}/" + ("?" + urllib.parse.quote(a.args) if a.args else "")
@@ -74,7 +78,9 @@ try:
                 page.mouse.move(n[2], n[3], steps=12); page.mouse.up(button=s[5] if len(s) > 5 else "left")
             elif s[0] == "key": page.keyboard.press(s[1])
             elif s[0] == "hold": page.keyboard.down(s[1]); page.wait_for_timeout(n[1] * 1000); page.keyboard.up(s[1])
-            elif s[0] == "memory": print(f"{time.time() - t0:6.1f}  memory, MB: {memory(cdp) if cdp else '?'}; game's heap {page.evaluate('Module.HEAPU8 ? Module.HEAPU8.length / 1048576 : wasmMemory.buffer.byteLength / 1048576'):.0f}")
+            elif s[0] == "memory":
+                print(f"{time.time() - t0:6.1f}  memory, MB: {memory(cdp) if cdp else '?'}; game's heap {page.evaluate('Module.HEAPU8 ? Module.HEAPU8.length / 1048576 : wasmMemory.buffer.byteLength / 1048576'):.0f}")
+                print(f"{time.time() - t0:6.1f}  the page by its own account, MB: {page.evaluate(PARTS)}")
             elif s[0] == "reload": start()
         page.screenshot(path=str(a.out / "last.png"))
         c.close()

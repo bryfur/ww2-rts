@@ -28,7 +28,8 @@ struct Options {
     double hour = -1;                                   // light and weather of this hour since midnight before 1 September 1939, for pictures; -2: a fair afternoon
     double advance = 0;                                 // minutes to run the battle before a screenshot
     double seconds = 0;                                 // close the window by itself after this long
-    std::vector<Shot> shots;
+    std::vector<Shot> shots, look;                      // look: where to begin, one at most
+    double tell = 0;                                    // print how long frames take, every so many seconds
     std::string play, targets;                          // a script to play without a window; a file to keep the names of places on the screen in
 };
 
@@ -69,12 +70,15 @@ private:
     Image colour_, depth_, hdr_;
     Textures postSet_;
     Pipeline post_;
-    double time_ = 0, goal_ = 5.2e6, cpuMs_ = 0, frameMs_ = 16;
+    double time_ = 0, goal_ = 5.2e6, cpuMs_ = 0, frameMs_ = 16, wholeMs_ = 0;
     double turnHeld_ = 0;                                       // seconds E has been down
     double anchorX_ = 0, anchorY_ = 0;                  // where the pointer was when the zoom began, -1..1
     bool details_ = false;
     Clock::time_point last_{};
     double told_ = 0;                                   // when `targets` was written
+    void tell();
+    std::vector<double> spent_[3];                      // of the frames since the last report: from one to the next, processor, graphics card; ms
+    double toldAt_ = 0;
 };
 
 void App::targets() {
@@ -350,6 +354,11 @@ int App::run(const Options& o) {
     if (o.advance > 0) { game_.paused = false; for (int i = 0; i < int(o.advance * 4); ++i) game_.advance(0.25); game_.paused = true; }
     map::project(20, 52, cam_.x, cam_.y);
     cam_.dist = goal_ = 5.2e6;
+    if (!o.look.empty()) {
+        const Shot& s = o.look[0];
+        map::project(s.lon, s.lat, cam_.x, cam_.y), cam_.dist = goal_ = s.dist, cam_.yaw = s.yaw * 0.0174533, cam_.tilt = s.tilt * 0.0174533;
+        game_.pace.snap(s.dist), game_.speed = game_.pace.times() / 60;
+    }
 
     int result = 0;
     if (!o.shots.empty()) result = shots();
@@ -373,7 +382,7 @@ bool App::step() {                                      // of the real game, wit
     const auto t = Clock::now();
     const double dt = last_ == Clock::time_point{} ? 0 : std::min(0.1, seconds(t - last_));
     bool quit = false;
-    last_ = t, time_ += dt, frameMs_ += (dt * 1000 - frameMs_) * 0.05;
+    wholeMs_ = seconds(t - last_) * 1000, last_ = t, time_ += dt, frameMs_ += (dt * 1000 - frameMs_) * 0.05;
     events(quit);
     quit |= game_.quit;
     go(dt);
@@ -385,8 +394,21 @@ bool App::step() {                                      // of the real game, wit
             fclose(f), rename((opt_.targets + ".new").c_str(), opt_.targets.c_str());
         }
     }
+    if (opt_.tell > 0) tell();
     if (opt_.seconds > 0 && time_ > opt_.seconds) quit = true, printf("%llu frames in %.1f s, %d tiles, %d places waiting, %s video\n", (unsigned long long)gpu_.frame, time_, terrain_.stats.tiles, terrain_.stats.pending, SDL_GetCurrentVideoDriver());
     return quit;
+}
+
+void App::tell() {
+    spent_[0].push_back(wholeMs_), spent_[1].push_back(cpuMs_), spent_[2].push_back(gpu_.gpuMs);
+    if (time_ < toldAt_ + opt_.tell) return;
+    auto at = [](std::vector<double>& v, double q) { std::sort(v.begin(), v.end()); return v[size_t(q * double(v.size() - 1))]; };
+    printf("%.0f s, from %.0f m, %ux%u: %.1f frames a second; frame median %.1f ms, 99%% %.1f; processor %.1f, %.1f; graphics card %.1f, %.1f (", time_, cam_.dist, gpu_.target.width, gpu_.target.height, double(spent_[0].size()) / (time_ - toldAt_),
+           at(spent_[0], .5), at(spent_[0], .99), at(spent_[1], .5), at(spent_[1], .99), at(spent_[2], .5), at(spent_[2], .99));
+    for (auto& t : gpu_.timings) printf("%s %.1f  ", t.name, t.ms);
+    printf(") %d tiles, waiting for %d\n", terrain_.stats.tiles, terrain_.stats.pending), fflush(stdout);
+    for (auto& v : spent_) v.clear();
+    toldAt_ = time_;
 }
 
 void App::finish() {
@@ -426,13 +448,19 @@ int main(int argc, char** argv) {
         else if (a == "--no-battle") o.battle = false;
         else if (a == "--still") o.still = true;                       // pictures that can be compared bit by bit
         else if (a == "--windowed") o.windowed = true;
+        else if (a == "--tell") o.tell = std::atof(value());
+        else if (a == "--look") {
+            Shot s;
+            if (sscanf(value(), "%lf:%lf:%lf:%lf:%lf", &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 3) { fprintf(stderr, "--look LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
+            o.look = {s};
+        }
         else if (a == "--shot") {
             Shot s;
             char file[256] = "";
             if (sscanf(value(), "%255[^:]:%lf:%lf:%lf:%lf:%lf", file, &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 4) { fprintf(stderr, "--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
             s.file = file, o.shots.push_back(s);
         } else {
-            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--seconds N] [--advance MINUTES] [--no-battle] [--no-hud] [--bare] [--hour N | --fair] [--still] [--validate] [--trace] [--staff] [--front] [--play SCRIPT] [--targets FILE]\n");
+            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--look LON:LAT:DISTANCE[:YAW[:TILT]]] [--tell SECONDS] [--seconds N] [--advance MINUTES] [--no-battle] [--no-hud] [--bare] [--hour N | --fair] [--still] [--validate] [--trace] [--staff] [--front] [--play SCRIPT] [--targets FILE]\n");
             return 2;
         }
     }

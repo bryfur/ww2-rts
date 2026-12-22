@@ -138,7 +138,7 @@ void Ui::hear(app::Game& g, const Event& e) {
     const bool ours = c.friends(me, e.nation), foe = c.enemies(me, e.nation);
     int kind = -1;
     switch (e.what) {
-    case Event::War: n.weight = 3, n.mark = e.other == me ? 2 : 0, kind = e.nation == me ? -1 : WarDeclared; break;
+    case Event::War: n.weight = 3, n.mark = e.other == me ? 2 : 0, kind = e.other == me || (!ours && c.enemies(me, e.other)) ? WarDeclared : -1; break;       // wars among others go into the diary only
     case Event::TownFalls: n.mark = ours ? 1 : foe ? 2 : 0, kind = ours ? TownTaken : foe ? TownLost : -1; break;
     case Event::Lost: case Event::Interned:
         n.mark = ours ? 2 : foe ? 1 : 0, kind = e.nation == me ? FormationLost : foe ? EnemyLost : -1;
@@ -185,7 +185,9 @@ void Ui::warUpdate(app::Game& g) {
     // Every hour that has passed.
     for (int h = warHour_ + 1; h <= c.hour; ++h) if (h % 24 == morningAt_) {
         mornings_.push_back({h, c.nations});
-        if (c.hour - h < 24) warHappens(g, MorningReport, "Morning report, " + dateOf(h / 24), {});
+        bool any = c.hour < 40 * 24;                            // in the quiet months only when there is something to say
+        for (auto& n : news_) any |= n.hour > h - 24 && n.hour <= h && n.weight > 0;
+        if (any && c.hour - h < 24) warHappens(g, MorningReport, "Morning report, " + dateOf(h / 24), {});
     }
     if (c.hour % 24 == 5 && c.hour > 24) autosave(g, say("auto-%d", c.hour / 24 % 3));
     warHour_ = c.hour;
@@ -414,7 +416,9 @@ void Ui::armySheet(Paint& p, app::Game& g) {
         for (size_t i = 0; i < c.hqs.size(); ++i) {
             const Hq& q = c.hqs[i];
             if (q.nation != g.nation || q.parent != parent || q.level < level) continue;
+            const size_t at = rows.size();
             rows.push_back({int(i), depth});
+            if (under(g, int(i)).empty()) { rows.resize(at); continue; }                         // dissolved, or not formed yet
             if (q.level == 3) self(int(i), 2, depth + 1, self);
             else if (int(i) == open) self(int(i), 1, depth + 1, self);
         }

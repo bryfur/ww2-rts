@@ -41,5 +41,6 @@ key space
 until 34:40
 key space
 wait 0.4
+expect bridge blown
 no @bridge:blow
 shot bridge4

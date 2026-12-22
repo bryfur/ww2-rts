@@ -2,7 +2,9 @@
 // requests to the mixer. Nothing here may give away what the player does not know: whoever is unseen is heard only as
 // fire from his direction, and not at all while he is quiet.
 #pragma once
+#include "break.hpp"
 #include "fire.hpp"
+#include "map/weather.hpp"
 #include "mixer.hpp"
 #include "raid.hpp"
 #include "render/view.hpp"
@@ -23,6 +25,7 @@ struct Ground {                                                 // one ground wi
     int from = 0, until = -1;                                   // that fire's time, seconds
     const std::vector<Raid>* raids = nullptr;                   // likewise
     const std::vector<Troop>* troops = nullptr;                 // likewise: one for each company
+    const std::vector<Break>* breaks = nullptr;                 // what gives way, if anybody tells
 };
 struct Front { double x, y; float weight; };                    // fighting beyond the troops near the camera: map metres; 1 is a division's attack
 struct Train { int64_t id; double x, y; float pace; };          // of the railways, near the camera and known to the player
@@ -38,6 +41,7 @@ struct Moment {                                                 // what is shown
     double minutes = 300;                                       // since midnight, 1 September 1939
     Camera camera;
     Land land;
+    const map::Sky* sky = nullptr;                              // the weather where one looks; null: a fair day, as light as the battle says
     float dt = 1 / 60.0f;                                       // real seconds
 };
 
@@ -45,10 +49,11 @@ class Director {
 public:
     explicit Director(const Bank& bank) : bank_(bank) {}
     void update(const Moment& m, Mixer& mix);
-    struct Stats { int grounds = 0, rumbles = 0, loops = 0; } stats;
+    struct Stats { int grounds = 0, rumbles = 0, loops = 0, singing = 0; } stats;
 
 private:
-    struct Impact { double due; Shot shot; bool whistled; };
+    struct Impact { double due; Shot shot; bool whistled; float speed; };       // speed: when it strikes, metres a second
+    struct Pass { double due; float x, y, z, rate; };           // a shell going over: map metres
     struct Flown { int tick; float px; int plane; bool dive, bombs; };
     struct Square { int x, y; double ax, ay; float weight; };   // of the map, 3 km wide: the fire from it in this beat, rounds a minute
     struct Place {                                              // what is remembered of a ground, by its key
@@ -60,6 +65,7 @@ private:
         std::vector<Shot> plan;                                 // in order of time
         size_t next = 0;
         std::vector<Impact> flying;
+        std::vector<Pass> passing;
         std::vector<Raid> raids;                                // when nobody draws them
         std::vector<Flown> planes;
         std::vector<Square> squares;
@@ -75,6 +81,8 @@ private:
     void battle(const Scene& s, Mixer& mix);
     void raiding(const Scene& s, Mixer& mix);
     void moving(const Scene& s, Mixer& mix);
+    void over(const Scene& c, const Shot& s, double when);
+    void breaking(const Scene& s, Mixer& mix);
     void fires(const Scene& s);
     void shoot(const Scene& c, const Shot& s, float after, Mixer& mix);
     void land(const Scene& c, const Shot& s, float after, Mixer& mix, float louder = 0, float rate = 1);
@@ -105,6 +113,8 @@ private:
     float times_ = 1, dt_ = 0, day_ = 1, fear_ = 0;             // speed against real time; what the birds make of the noise
     float rate_ = 0, guns_ = 0, rattle_ = 0;                    // small arms, guns and rattles asked for lately, about twice the number a second
     sim::Weather weather_;
+    map::Sky sky_;
+    bool sure_ = false;                                         // sky_ is the real one
     double wing_ = 45;                                          // when the next aircraft pass, or passed
     float wingX_ = 0, wingY_ = 0, wingDx_ = 0, wingDy_ = 0;
     bool wingUp_ = false;

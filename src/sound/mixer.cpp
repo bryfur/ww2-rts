@@ -10,6 +10,8 @@ namespace sound {
 namespace {
 constexpr float kDt = float(Mixer::kBlock) / kRate;
 constexpr size_t kBattle = size_t(Bus::Battle);
+// Troops and men share the battle's way: they stand still with it, echo with it, and the ear gets used to all of them at once.
+constexpr size_t wayOf(Bus b) { return b == Bus::Troops || b == Bus::Voices ? kBattle : size_t(b); }
 float toward(float a, float b, float seconds) { return b + (a - b) * std::exp(-kDt / seconds); }
 }  // namespace
 
@@ -59,7 +61,7 @@ void Mixer::begin(const Command& c) {
     if (list.empty()) return;
     Voice n;
     n.sound = &list[c.play.variant % list.size()], n.p = c.play, n.id = c.op == Command::Loop ? c.id : 0;
-    n.start = clock_[size_t(c.play.bus)] + double(std::max(0.0f, c.play.after));
+    n.start = clock_[wayOf(c.play.bus)] + double(std::max(0.0f, c.play.after));
     n.rate = c.play.rate, n.gain = n.id ? 0 : c.play.gain;
     if (n.id) n.at = double((uint32_t(c.id) ^ uint32_t(c.id >> 32) * 7919u) * 2654435761u >> 8) / 16777216.0 * double(n.sound->pcm.size());        // two of a kind never in step
     float loud = 0;
@@ -87,7 +89,7 @@ void Mixer::begin(const Command& c) {
 // How a voice reaches the two ears now.
 Mixer::Heard Mixer::hear(const Voice& v) const {
     Heard h{};
-    float pan = v.p.x, g = v.gain;
+    float pan = v.p.x, g = v.gain * own_[size_t(v.p.bus)];
     h.cut = 1;
     if (v.p.placed) {
         float dx = v.p.x - ear_.x, dy = v.p.y - ear_.y, dz = v.p.z - ear_.z, d = std::sqrt(dx * dx + dy * dy + dz * dz);
@@ -209,6 +211,10 @@ void Mixer::finish(float* out) {
 }
 
 void Mixer::block(float* out) {
+    for (size_t b = 0; b < size_t(Bus::Count); ++b) {
+        const float w = b == size_t(Bus::Ambience) || b == size_t(Bus::Interface) ? 1 : volume_[b].load(std::memory_order_relaxed);
+        own_[b] = count_ ? toward(own_[b], w, 0.05f) : w;
+    }
     take();
     float bus[size_t(Bus::Count)][kBlock * 2] = {}, wet[kBlock] = {}, nowhere[kBlock];
     const float wasHeld = held_ * held_ * (3 - 2 * held_);
@@ -217,7 +223,7 @@ void Mixer::block(float* out) {
     int n = 0;
     for (Voice& v : voice_) {
         if (!v.sound) continue;
-        size_t b = size_t(v.p.bus);
+        size_t b = wayOf(v.p.bus);
         if (b == kBattle && silent) { ++n; continue; }
         mix(v, bus[b], b == kBattle ? wet : nowhere, clock_[b]);     // only the battle echoes
         n += v.sound != nullptr;
@@ -235,10 +241,11 @@ void Mixer::block(float* out) {
     for (size_t i = 0; i < kBlock * 2; ++i) e += double(bus[kBattle][i]) * double(bus[kBattle][i]);
     float p = float(e / double(kBlock * 2)) * heldNow;
     power_ = toward(power_, p, p > power_ ? 0.4f : 2.5f);
-    float rms = std::sqrt(power_), want = rms > 0.06f ? std::pow(0.06f / rms, 0.55f) : rms > 1e-5f ? std::min(2.0f, std::pow(0.06f / rms, 0.25f)) : 1.0f;
+    // What the player has turned down is not brought up again: it is judged as if it were not.
+    float rms = std::sqrt(power_) / std::max(0.05f, own_[kBattle]), want = rms > 0.06f ? std::pow(0.06f / rms, 0.55f) : rms > 1e-5f ? std::min(2.0f, std::pow(0.06f / rms, 0.25f)) : 1.0f;
     if (!riding_.load(std::memory_order_relaxed)) want = 1;
     ride_ = toward(ride_, want, want < ride_ ? 0.25f : 1.5f);
-    level_ = toward(level_, volume_[kBattle].load(std::memory_order_relaxed), 0.05f), busGain_[kBattle] = level_ * ride_;
+    busGain_[kBattle] = ride_;
     // Holding acts before the echo, so that what is in the air dies away by itself.
     float dry[kBlock * 2] = {};
     echo(wet, dry);

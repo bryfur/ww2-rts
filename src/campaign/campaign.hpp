@@ -353,6 +353,10 @@ public:
     std::vector<int16_t> haul;                                  // kilometres from the nearest working railhead by road; -1: cut off
     std::vector<std::vector<Report>> known;                     // [nation][unit], empty for nations at peace
     Country home;
+    // Squares fought over by companies: who stands there alone, and for how many hours. The square is his after kClaim of them.
+    struct Claim { int32_t cell = -1; uint8_t nation = 0; int16_t hours = 0; };
+    static constexpr int kClaim = 3;
+    std::vector<Claim> claims;
     int32_t hour = 0;                                           // since midnight, 1 September 1939
     int32_t version = 0;                                        // counts changes of ownership, for drawing
     uint64_t seed = 1;
@@ -454,6 +458,8 @@ private:
     bool route(Unit& u, int to, bool avoid, int slack = 0) const;
     bool lineTo(int from, int to, uint8_t nation, std::vector<int32_t>& path) const;
     void arrive(Unit& u, int index);
+    bool crowded(int cell, const Unit& u, int most = 3) const;  // three divisions of its side fill a square; brigades count half
+    bool provided(int hq, int cell) const;                      // other armies of ours are after it already, and strong enough
     // combat.cpp
     void fight();
     void retreat(int index, int from);
@@ -533,7 +539,8 @@ private:
 std::string dateOf(int day);                                    // 0 is 1 September 1939: "1 September 1939"
 
 // ---- Preparing a start (ground.cpp, load.cpp) -----------------------------------------------------------------
-std::shared_ptr<Ground> readGround(map::World& world, std::string& error);
+std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool afresh = false);       // afresh: not from europe.squares
+bool writeSquares(const map::World& world, const Ground& g);     // that file, beside the map
 struct Files { std::string oob, own; };                         // folders: data/oob and data/campaign
 bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Campaign& c, std::string& error, std::vector<std::string>& notes);
 Files findFiles(const std::string& program);                    // looks beside the program and up from the current folder

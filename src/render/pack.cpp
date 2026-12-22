@@ -103,8 +103,42 @@ bool Pack::open(const std::string& file, std::string& error) {
     for (auto& s : chain) named(s.from), named(s.to);
     for (uint32_t k = 0; k < pages; ++k) for (Large l : {Base, Surface}) { auto* s = section(l, k); good &= s && s->full == pageBytes(); }
     if (!good) return no("damaged");
+    sides();
     for (size_t i = 0; i < models.size(); ++i) byName_[text(models[i].name)] = int(i);
     return true;
+}
+
+bool Pack::feet(int model, Feet& out) const {
+    if (model < 0) return false;
+    const Model& m = models[size_t(model)];
+    float low = 1e9f, n = 0;
+    auto wheels = [&](auto&& f) { for (uint32_t k = 0; k < m.parts; ++k) if (const Part& p = parts[m.part + k]; p.moves == Wheel) f(p); };
+    out = {-1e9f, 1e9f, 0, false, false};
+    for (uint32_t k = 0; k < m.parts; ++k) out.tracks |= parts[m.part + k].moves == Track;
+    wheels([&](const Part& p) { low = std::min(low, p.pivot[2] - p.size); });
+    wheels([&](const Part& p) { if (p.pivot[2] - p.size < low + 0.12f) out.front = std::max(out.front, p.pivot[0]), out.rear = std::min(out.rear, p.pivot[0]), out.half += std::fabs(p.pivot[1]), ++n; });
+    if (!n) return false;
+    out.half = std::max(out.half / n, 0.12f);
+    // Front wheels steer. Of what has tracks only those that stand well ahead of them and are larger: a half-track's.
+    if (m.kind != Vehicle || out.front - out.rear < 0.8f) return true;
+    if (!out.tracks) return out.steers = true;
+    float next = -1e9f, big = 0, small = 0;
+    wheels([&](const Part& p) { if (p.pivot[2] - p.size >= low + 0.12f) return; if (p.pivot[0] > out.front - 0.1f) big = p.size; else if (p.pivot[0] > next) next = p.pivot[0], small = p.size; });
+    out.steers = out.front - next > 0.9f && big > small * 1.15f;
+    return true;
+}
+void Pack::sides() {
+    for (Model& m : models) {
+        Feet b;
+        const bool some = feet(int(&m - models.data()), b);
+        for (uint32_t k = 0; k < m.parts; ++k) {
+            Part& p = parts[m.part + k];
+            p.steers = p.side = 0;
+            const char* n = text(p.name);
+            if (p.moves == Wheel) p.side = p.pivot[1], p.steers = some && b.steers && p.pivot[0] > b.front - 0.1f && p.pivot[2] < 0.8f ? 1.0f : 0.0f;
+            if (p.moves == Track) p.side = std::strstr(n, "_l") ? b.half : std::strstr(n, "_r") ? -b.half : 0;
+        }
+    }
 }
 
 int Pack::find(std::string_view name) const {

@@ -1,0 +1,8 @@
+#!/bin/bash
+# The map's tables in fewer bytes for browsers, into less/ of the map's folder, after every change of the map: less DIR. Through tools/dev/run,
+# or anywhere out/less runs. serve.py and same-war take them from there. The squares of the campaign too, if the map's build has not.
+set -e
+cd "$(dirname "$(readlink -f "$0")")/../.."
+D=${1:?less DIR}
+out/squares --data "$D" --check || out/squares --data "$D"
+mkdir -p "$D/less"; out/less "$D" "$D/less"

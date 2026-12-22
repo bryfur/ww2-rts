@@ -22,7 +22,7 @@ public:
         float scale = 1;
         uint32_t tint = 0x00808080;     // colours all of it: 0x80 a channel leaves it as it is; the highest byte takes the colour out
         uint32_t paint = 0x00808080;    // the same, only where the model may be recoloured
-        uint32_t pose = 0;              // for a skeleton: step, step, share of the second (12, 12, 8 bits); see step()
+        uint32_t pose = 0;              // for a skeleton: step, step, share of the second (12, 12, 8 bits); see step(). For anything else how it rides: see rides()
         float roll = 0;                 // metres made, or radians for a propeller
         int16_t aim = 0, pitch = 0;     // of turrets and guns, 32767 is half a circle
         uint8_t recoil = 0, stow = 0, burnt = 0;     // 255: all the way back; on the road; burnt out
@@ -34,17 +34,20 @@ public:
     };
     // False with a reason if there are no models. `skip`: leave out so many of the finest texture levels, for small graphics cards.
     // load() reads the shapes and tables and may run on any thread, once; init() waits for nothing if it has. The pages of textures come
-    // later, while one plays, whatever stands in the picture first; until its page is there a model shows in plain colours.
+    // later, while one plays, whatever stands in the picture first; until its page is there a model shows in plain colours. From a server
+    // the shapes come later too, once one plays, and until then nothing is drawn.
     bool load(const std::string& file, std::string& error);
     bool init(Gpu& gpu, const std::string& file, Textures land, Format colour, Format depth, int samples, int skip, std::string& error);
     void shutdown();
     ~Models() { shutdown(); }
 
     const Pack& pack() const { return pack_; }
-    bool settled() const { return missing_ == 0; }     // nothing in the last picture lacked its textures
+    bool settled() const { return missing_ == 0; }     // nothing in the last picture lacked its textures, or its shape
     int find(std::string_view name) const { return pack_.find(name); }
     // A movement (a place in pack().clips) at a moment: phase 0..1 of a round. Blends between the steps.
     uint32_t step(int clip, float phase) const;
+    // Of a thing on wheels or tracks: its front wheels turned so far to the left, its body on the springs nose up, left side up (radians) and up (metres).
+    static uint32_t rides(float steer, float up, float roll, float rise);
 
     // Each frame: begin, add whatever stands about, end; then the shadows inside the shadow pass and draw inside the main one.
     void begin(float pixel);                            // radians per pixel
@@ -67,9 +70,15 @@ private:
     // Pages of textures on their way: loaders take the one most wanted.
     enum class State : uint8_t { Away, Coming, Here };
     struct Page { uint32_t page; bool good; std::vector<uint8_t> base, surface; };
-    void fetch();                                       // a loader
+    void fetch(bool first);                             // a loader; from a server only the first one takes pages that nobody has asked for
     void arrive();                                      // one page a frame goes to the graphics card
-    std::vector<std::vector<uint8_t>> raw_;             // from load() to init(): vertices, indices, poses
+    void shape();                                       // the shapes go there
+    bool here();
+    bool readShapes(std::vector<std::vector<uint8_t>>& raw) const;
+    std::vector<std::vector<uint8_t>> raw_;             // from load() to init(), or from a loader to arrive(): vertices, indices, poses
+    bool shaped_ = false, wanted_ = false;              // the shapes are on the graphics card; were missed in this frame
+    int frames_ = 0;
+    static constexpr int kFirst = 30;                   // frames before anything is fetched that is not in the picture
     std::vector<Pack::Level> shown_;                    // levels as the graphics card has them: page kNoPage until it is there
     static constexpr uint32_t kNoPage = ~0u;
     std::vector<State> state_;

@@ -4,6 +4,17 @@ shot desk1
 click @menu:Settings
 wait 0.2
 shot desk2
+click @set:Speed_of_the_map+
+click @menu:Keys
+wait 0.2
+shot desk13
+# G takes the place of N, and N that of G; and back.
+click @key:next
+key g
+wait 0.2
+shot desk14
+click @keys:usual
+click @button:Back
 click @button:Back
 click @menu:Sources
 wait 0.2
@@ -53,6 +64,7 @@ wait 0.3
 shot desk5
 click @save:1
 expect loaded, (3[1-9]|[4-9][0-9])[0-9]
+expect on the table: Mokra
 wait 2
 shot desk6
 # Down to the fighting: the paper that says what it is for lies on the table, and comes back with a click on the name.
@@ -73,6 +85,7 @@ wait 3
 key Escape
 wait 0.3
 # Called off: no war, and the countries are asked one by one.
+click @menu:Begin_anew
 click @menu:New_war
 expect new war
 wait 3

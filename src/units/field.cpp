@@ -671,7 +671,7 @@ void Field::casualties(const sim::Battle& before, const sim::Battle& now, int i)
     if (cast.travel == Travel::Own) for (size_t q = 0; q < hit.size(); ++q) for (auto& [item, f] : t.leaving) if (item == hit[q])
         bail(now, i, item, f, sim::vehicles[std::max(0, sim::types[c.type].vehicles[std::min<int>(cast.items[size_t(item)].group, sim::kKinds - 1)].vehicle)].crew - dead[q]);
     t.men = c.men;
-    if (c.gone() && !armour) for (size_t k = 0; k < cast.items.size(); ++k) if (!t.out[k] && cast.items[k].role == Item::Weapon && !cast.items[k].inside) leave(int(k), Fallen::Gun);
+    if (c.state == State::Gone && !armour) for (size_t k = 0; k < cast.items.size(); ++k) if (!t.out[k] && cast.items[k].role == Item::Weapon && !cast.items[k].inside) leave(int(k), Fallen::Gun);
     if (fallen.size() > 12000) fallen.erase(fallen.begin(), fallen.begin() + 2000);
 }
 
@@ -895,14 +895,14 @@ void Field::place(const sim::Battle& now, int i) {
         // The muzzle: of the turret if there is one, else of the thing itself, else of a rifle at the shoulder.
         at(t, size_t(r.item), f, 1, x, y, h, go);
         r.aim = foe || c.aimed ? std::atan2(r.s.ty - y, r.s.tx - x) : turnBy(a.aim, b.aim, f);
-        Mount on;
-        float bx = 0, by = 0, along = 0.8f;
-        r.up = 0.4f;
-        const bool turret = it.role == Item::Fighting && turretOf(it.model, cast.travel == Travel::Rail ? r.s.gun / 2 % 2 : 0, on);
-        if (turret) bx = on.at.x, by = on.at.y, r.up = on.at.z + muzzleOf(on.turret).z, along = muzzleOf(on.turret).x;
-        else if (!man(it.model)) r.up = muzzleOf(it.model).z, along = muzzleOf(it.model).x, r.aim = it.role == Item::Fighting ? h : r.aim;
-        else if (posture(it, b, hashOf(t.seed, uint32_t(r.item), 17)) == Kneel) r.up = 1.05f;
-        r.ox += std::cos(h) * bx - std::sin(h) * by + std::cos(r.aim) * along, r.oy += std::sin(h) * bx + std::cos(h) * by + std::sin(r.aim) * along;
+        Vec3 at{0.8f, 0, 0.4f};                                 // lying
+        if (!man(it.model)) {
+            bool turns;
+            at = muzzleAt(it.model, r.aim - h, cast.travel == Travel::Rail ? r.s.gun / 2 % 2 : 0, turns);
+            if (!turns && it.role == Item::Fighting) r.aim = h; // the whole vehicle points there
+            else if (!turns) h = r.aim;
+        } else if (h = r.aim; posture(it, b, hashOf(t.seed, uint32_t(r.item), 17)) == Kneel) at.z = 1.05f;
+        r.up = at.z, r.ox += std::cos(h) * at.x - std::sin(h) * at.y, r.oy += std::sin(h) * at.x + std::cos(h) * at.y;
     }
 }
 

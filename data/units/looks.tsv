@@ -255,6 +255,21 @@ fleeing boy	Germany	GermanBoy
 fleeing boy	*	PolishBoy
 fleeing girl	Germany	GermanGirl
 fleeing girl	*	PolishGirl
+# The same in the cold, November to March.
+winter fleeing man	Poland	PolishFarmManWinter PolishTownManWinter
+winter fleeing man	Soviet Union	EasternFarmManWinter
+winter fleeing man	Germany	GermanFarmManWinter GermanTownManWinter
+winter fleeing man	*	FrenchFarmManWinter FrenchTownManWinter
+winter fleeing woman	Poland	PolishFarmWomanWinter PolishTownWomanWinter
+winter fleeing woman	Soviet Union	EasternFarmWomanWinter
+winter fleeing woman	Germany	GermanFarmWomanWinter GermanTownWomanWinter
+winter fleeing woman	*	FrenchFarmWomanWinter FrenchTownWomanWinter
+winter fleeing old man	*	PolishOldManWinter
+winter fleeing old woman	*	PolishOldWomanWinter
+winter fleeing boy	Germany	GermanBoyWinter
+winter fleeing boy	*	PolishBoyWinter
+winter fleeing girl	Germany	GermanGirlWinter
+winter fleeing girl	*	PolishGirlWinter
 cart of a family	*	PeasantCart.2 PeasantCart
 75 mm mountain	Slovakia	Mountain75Slovak
 100 mm howitzer	Slovakia	Howitzer100Slovak
@@ -302,10 +317,10 @@ RWD-14	*	Rwd14
 Lublin R	*	LublinR13
 Do 17P Ju 87	*	Ju87 Ju87 Ju87 Do17
 Ju 87	*	Ju87
+He 111	*	He111
 Ju 88	*	He111
 Ju 52 bomber	*	Ju52Bomber
 Ju 52	*	Ju52
-He 111	*	He111
 He 45	*	Hs126
 He 46	*	Hs126
 He46	*	Hs126

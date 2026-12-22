@@ -9,6 +9,8 @@ Known:
   Schleswig-Holstein's assault company was more an assault engineer unit than infantry (Wikipedia, "Marinestosstruppkompanie"); its dress was not found: field grey with the army's gear is assumed
             for it, blue pea jacket and helmet for sailors sent ashore. The garrison of Westerplatte were soldiers of the army: PolishRifle.
   Hel, Gdynia  the dress of the naval rifle battalions and of sailors ashore was not found: army khaki with a dark blue beret for the first, blue jackets and the army's helmet for the others are guesses.
+  10th Motorised Cavalry Brigade of Poland: German helmets of the World War (Wikipedia, "Stahlhelm": M1918 in September 1939); a photograph of October 1938 shows officers of its anti-tank squadron in
+            black leather jackets and black helmets "wz. 16" (article in Krzysztofory, journals.akademicka.pl). That all wore the helmet black, and khaki cloth under it, is assumed.
 White bands without the cross, no eagles, no emblems."""
 from kit import V, srgb
 import body as b
@@ -93,3 +95,6 @@ names('PolishBorderGuard', GUARD, 'Kbk29', None, [(three, bandolier(1)), (three,
 P_POLICE = dict(POLISH, coat=tone('#454a59'), legs=tone('#454a59'), collar=(tone('#454a59'), 'cloth'), straps=None, boots=('tall', BLACK_BOOT, None), flare=0.026, leather=BLACK_BOOT, belt=(BLACK_BOOT, '#8e8f88'))
 names('PolishPolice', P_POLICE, 'Kbk29', None, [(three, bandolier(1)), (three, gas_bag(98))], (), [('peaked_cap', tone('#454a59'), tone('#3c4150'), tone('#1d1b1a')), None])
 names('GermanPolice', dict(GERMAN, coat=tone('#646b5a'), collar=(tone('#54483c'), 'cloth'), legs=tone('#646b5a')), 'Kar98k', 'MP38', [(three, bread, tin), (three, bandolier(-1))], (three, bread))
+names('PolishMotor', dict(POLISH, hat=('m18', tone('#3d3d3b')), boots=('low', P_BOOT, None)), 'Kb29', 'Wz28', [(three, bread, gas_bag(98), ystraps), P_FIGHT, (three, bread, gas_bag(98))], P_GUNNER)
+LOOKS['PolishMotorOfficer'] = [look(dict(UHLAN, coat=tone('#32302e'), upper='coat_upper', skirt='suit_skirt', cut=dict(hem=0.70, thick=0.008), collar=(tone('#32302e'), 'cloth'), straps=None), None, (pistol_r, glasses, maps, bandolier(1)), ('m18', tone('#3d3d3b')) if i == 0 else ('beret', tone('#2f2e2c'), False), i, i)
+                               for i in (0, 1)]

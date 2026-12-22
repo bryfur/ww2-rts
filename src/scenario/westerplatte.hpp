@@ -1,0 +1,9 @@
+#pragma once
+#include "mokra.hpp"
+
+namespace scenario {
+// The transit depot on the Westerplatte and those before it, 04:45 on 1 September 1939: westerplatte.cpp. Without the battleship's guns, which are not on the ground.
+bool westerplatte(map::World& world, sim::Battle& battle, Scene& scene, const Options& o);
+struct Depot { int germans = 0, poles = 0, prisoners = 0, posts = 0, men = 0; };       // lost, dead and wounded together; posts and men still fighting
+Depot depot(const sim::Battle& b);
+}  // namespace scenario

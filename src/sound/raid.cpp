@@ -3,6 +3,15 @@
 
 namespace sound {
 namespace {
+// Where a raid was sent, and whether it has picked its mark: in battles that say so.
+template <class S> Point sent(const S& s) {
+    if constexpr (requires { s.picked; }) if (s.picked) return {float(s.sentX), float(s.sentY)};
+    return {float(s.x), float(s.y)};
+}
+template <class S> bool picked(const S& s) {
+    if constexpr (requires { s.picked; }) return s.picked;
+    else return false;
+}
 float chance(uint32_t a, uint32_t b, uint32_t c) {
     uint32_t h = (a * 0x9e3779b1u + 7) ^ (b * 0x85ebca77u + 0x2545f491u) ^ (c * 0xc2b2ae3du);
     for (int k = 0; k < 2; ++k) h ^= h >> 15, h *= 0x2c1b3c6du, h ^= h >> 12, h *= 0x297a2d39u, h ^= h >> 15;
@@ -29,7 +38,8 @@ Point Raid::over(int plane, const app::Reel& reel) const {
     return {a.x + g.x + (t.x - g.x) * s, a.y + g.y + (t.y - g.y) * s};
 }
 Point Raid::aim(const app::Reel& reel) const {
-    const float k = state == Hits ? std::clamp(float(reel.since(tick * 60.0)) / 2.2f, 0.0f, 1.0f) : 0, s = k * k * (3 - 2 * k);
+    // They turn to it as soon as it is known. That is long before anybody sees them, unless the clock flies.
+    const float k = found > 0 || state == Hits ? std::clamp(float(reel.since((found > 0 ? found : tick) * 60.0)) / 2.2f, 0.0f, 1.0f) : 0, s = k * k * (3 - 2 * k);
     return {px + (x - px) * s, py + (y - py) * s};
 }
 
@@ -55,16 +65,20 @@ void follow(std::vector<Raid>& raids, const sim::Battle& before, const sim::Batt
     auto heading = [](sim::Side s, int tick) { return (s == sim::Side::Germany ? 0.0f : 3.14159f) + (chance(uint32_t(tick), 5, 3) - 0.5f) * 1.1f; };       // the Germans come from the west
     for (const auto& s : now.strikes) {
         if (s.tick < now.tick || s.tick > now.tick + ahead) continue;
-        if (std::any_of(raids.begin(), raids.end(), [&](const Raid& r) { return r.tick == s.tick && r.side == s.side && r.px == float(s.x) && r.py == float(s.y); })) continue;
-        raids.push_back({float(s.x), float(s.y), float(s.x), float(s.y), heading(s.side, s.tick), s.tick, s.aircraft, s.side});
+        const Point o = sent(s);
+        const auto it = std::find_if(raids.begin(), raids.end(), [&](const Raid& r) { return r.tick == s.tick && r.side == s.side && r.px == o.x && r.py == o.y; });
+        if (it == raids.end()) {                                // picked before anybody looked: they come straight at it
+            raids.push_back({o.x, o.y, float(s.x), float(s.y), heading(s.side, s.tick), s.tick, s.aircraft, s.side});
+            if (picked(s)) raids.back().found = 1;
+        } else if (picked(s) && it->state == Raid::Coming && !(it->found > 0)) it->x = float(s.x), it->y = float(s.y), it->found = now.seconds() / 60.0;
     }
     for (Raid& r : raids) if (r.tick <= before.tick && r.state == Raid::Coming) r.state = Raid::Nothing;                 // unless they flew
     for (const auto& s : now.bombed) {
         if (std::any_of(raids.begin(), raids.end(), [&](const Raid& r) { return r.state == Raid::Hits && r.tick == s.tick && r.side == s.side && r.x == float(s.x) && r.y == float(s.y); })) continue;       // seen in an earlier beat
         Raid* best = nullptr;
-        auto off = [&](const Raid& r) { return std::hypot(r.px - float(s.x), r.py - float(s.y)); };
+        auto off = [&](const Raid& r) { return std::hypot(r.px - sent(s).x, r.py - sent(s).y); };
         for (Raid& r : raids) if (r.tick == s.tick && r.side == s.side && r.state == Raid::Nothing && (!best || off(r) < off(*best))) best = &r;
-        if (!best) raids.push_back({float(s.x), float(s.y), 0, 0, heading(s.side, s.tick), std::min(s.tick, before.tick), s.aircraft, s.side}), best = &raids.back();
+        if (!best) raids.push_back({sent(s).x, sent(s).y, 0, 0, heading(s.side, s.tick), std::min(s.tick, before.tick), s.aircraft, s.side}), best = &raids.back();
         best->x = float(s.x), best->y = float(s.y), best->state = Raid::Hits;
     }
     std::erase_if(raids, [&](const Raid& r) { return float(now.seconds() / 60.0 - 1 - r.tick) > (2.5f + kGone + float(r.aircraft) * 0.28f) * kFastest / 60 + 1.2f; });

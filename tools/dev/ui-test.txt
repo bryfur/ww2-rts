@@ -123,3 +123,15 @@ key 4
 key space
 until 18:45
 shot ui7
+# The day once more, with its war: the battle lies there again and runs.
+meet @day:again
+clear
+click @day:again
+wait 1
+expect new war
+no @day:again
+key 3
+key space
+until 6:00
+expect battle Mokra joined
+shot ui8

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Half a minute each of what the game sounds like, into shots/clip_*.wav, with a picture of where one looks: out of the game
 # itself, played by script, so without a window. On a machine with a graphics card, from the tree's folder:
-#   WW2_DATA=... tools/sound/clips [NAME...]        dawn march village rumble battle voices refugees city siege, and with ships and airfields guns field
+#   WW2_DATA=... tools/sound/clips [NAME...]        dawn march village rumble battle voices refugees city siege, guns field fire
 cd "$(dirname "$(readlink -f "$0")")/../.."
 clip() {                                                        # NAME, then the script up to the half minute
   local n=$1 s; s=$(mktemp)
@@ -79,6 +79,18 @@ until 478:00
 pace 1
 look 20.99:52.225 1500
 wait 5" ;;
+  fire) BARE= clip fire <<< "wait 2
+key Home
+wait 3
+click @holds
+click @warhold:0
+click @holds
+key 4
+key space
+until 390:00
+pace 1
+look 20.7956:52.2024 110
+wait 5" ;;
   guns) clip guns <<< "wait 1
 look 18.6715:54.4043 500 60
 key space
@@ -87,7 +99,7 @@ until 04:46
 pace 2
 wait 24
 pace 1
-wait 18" ;;
+wait 32" ;;
   field) clip field <<< "$begin
 until 7:18
 pace 1

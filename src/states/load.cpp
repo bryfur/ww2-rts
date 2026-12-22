@@ -136,13 +136,27 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
     for (size_t i = 0; i < t.rows.size(); ++i) {
         Row r;
         const std::string what = t.at(i, "do");
-        static const std::map<std::string, Row::Do> does = {{"mark", Row::Mark}, {"claim", Row::Claim}, {"vouch", Row::Vouch}, {"join", Row::Join}, {"choose", Row::Choose}};
-        r.id = t.at(i, "id"), r.text = t.at(i, "text"), r.power = d.power(t.at(i, "power")), r.size = t.number(i, "size"), r.aim = t.number(i, "aim"), r.lead = t.number(i, "lead");
+        static const std::map<std::string, Row::Do> does = {{"mark", Row::Mark}, {"deed", Row::Mark}, {"claim", Row::Claim}, {"vouch", Row::Vouch}, {"join", Row::Join}, {"choose", Row::Choose}};
+        r.id = t.at(i, "id"), r.text = t.at(i, "text"), r.power = d.power(t.at(i, "power")), r.size = t.number(i, "size"), r.aim = t.number(i, "aim"), r.lead = t.number(i, "lead"), r.told = what == "deed";
+        if (r.told && r.lead) return fail(i, "a deed has no lead: nobody is asked about it");
         if (r.power < 0 || !does.count(what) || d.row(r.id) >= 0 || !month(t.at(i, "month"), r.month)) return fail(i, "power, deed or month, or an id that is there twice");
         r.what = does.at(what);
         for (auto& w : split(t.at(i, "about"), ',')) { const int x = r.what == Row::Claim ? d.question(w) : d.power(w); if (x < 0) return fail(i, "about what: " + w); r.about.push_back(x); }
         if (r.about.empty() != (r.what == Row::Mark || r.what == Row::Choose)) return fail(i, "about whom or what?");
         d.acts.push_back(r);
+    }
+    // What governments resolve about their own armies, and what the raising of divisions waits for. Only before the war: later it has all happened, or never will.
+    // How much each wants it is not known: 35 points, so that by itself it comes about once in three years, and within some months when the world and the season are as they were. Ours. Germany's are the player's.
+    Table armies;
+    const size_t own = d.acts.size();
+    if (start < "1939") {
+        if (!armies.read(folder + "/../oob/decisions.tsv", error)) return false;
+        for (size_t i = 0; i < armies.rows.size(); ++i) if (const int p = d.power(armies.at(i, "power")); p >= 0) {
+            Row r;
+            r.id = armies.at(i, "id"), r.text = armies.at(i, "what"), r.power = p, r.aim = armies.at(i, "power") == "DE" ? -900 : 35;
+            if (d.row(r.id) >= 0 || !month(armies.at(i, "month"), r.month)) { error = armies.where(i) + "month, or an id that is there twice"; return false; }
+            d.acts.push_back(r);
+        }
     }
     for (size_t i = 0; i < offers.rows.size(); ++i) if (offers.at(i, "if").empty()) {
         Offer o;
@@ -151,6 +165,11 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         d.offers.push_back(o);
     }
     for (size_t i = 0; i < t.rows.size(); ++i) if (!facts(i, t.at(i, "needs"), d.acts[i].needs) || !facts(i, t.at(i, "like"), d.acts[i].like)) return false;
+    for (size_t i = 0, k = own; i < armies.rows.size(); ++i) if (d.power(armies.at(i, "power")) >= 0) {
+        std::string why;
+        if (!parse(d, armies.at(i, "needs"), d.acts[k].needs, why) || !parse(d, armies.at(i, "like"), d.acts[k].like, why)) { error = armies.where(i) + why; return false; }
+        ++k;
+    }
     for (size_t i = 0; i < offers.rows.size(); ++i) if (!offers.at(i, "if").empty()) {
         Facts f;
         std::string why;
@@ -188,6 +207,24 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         if (x.power < 0 || !calendar::read(t.at(i, "from").c_str(), x.from) || !calendar::read(t.at(i, "until").c_str(), x.until)) return fail(i, "power or dates");
         if (!facts(i, t.at(i, "needs"), x.needs)) return false;
         d.troubles.push_back(x);
+    }
+    if (!open("terms.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        static const std::map<std::string, Data::Ending::Kind> kinds = {{"title", Data::Ending::Title}, {"truce", Data::Ending::Truce}, {"arms", Data::Ending::Arms}, {"nothing", Data::Ending::Nothing}};
+        const std::string v = t.at(i, "victor"), l = t.at(i, "loser"), k = t.at(i, "kind"), q = t.at(i, "question");
+        Data::Ending e{v == "*" ? -1 : d.power(v), l == "*" ? -1 : d.power(l), Data::Ending::Nothing, q.empty() ? -1 : d.question(q), t.number(i, "after"), t.number(i, "price")};
+        if (!kinds.count(k) || (e.victor < 0 && v != "*") || (e.loser < 0 && l != "*")) return fail(i, "victor, loser or kind");
+        e.kind = kinds.at(k);
+        if ((e.kind == Data::Ending::Title) != (e.question >= 0)) return fail(i, "peace over which question?");
+        d.endings.push_back(e);
+    }
+    if (d.endings.size() > 255) { error = "too many endings"; return false; }
+    if (!open("papers.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        const std::string id = t.at(i, "id");
+        if (d.row(id) < 0 && id != "order.day" && id != "order.offer" && id != "order.back" && id != "order.terms") return fail(i, "a paper about no act");
+        if (t.at(i, "title").empty() || t.at(i, "text").empty()) return fail(i, "a paper without a title or a text");
+        d.papers.push_back({id, t.at(i, "title"), t.at(i, "text")});
     }
     if (!open("done.tsv")) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) if (t.at(i, "start") == start) {

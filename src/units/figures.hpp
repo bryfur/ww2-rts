@@ -17,6 +17,7 @@ struct Moment {
     const app::Reel* reel;                      // seconds on screen: everything with an age or a beat runs by this
     float hurry;                                // game seconds in one on screen, over how much larger than life things are drawn here
     float secs = 60;                            // how long the beat is, game seconds
+    const Land* land = nullptr;                 // what lies on this ground: a heap of rubble lifts whoever stands on it
     float people = 1;                           // 0 when the clock runs so fast that counters stand for men and vehicles, 1 when they are drawn
     // Seconds on screen since a minute of the game's clock.
     float since(double minute) const { return float(reel->since(minute * 60)); }
@@ -115,7 +116,7 @@ private:
     double ex_ = 0, ey_ = 0;                    // the eye, map metres
     void draw(app::View& v, Field& field, const Moment& m, Track& t, uint32_t seed, float share);
     void aircraft(app::View& v, Field& field, const Moment& m);
-    float ground(const app::View& v, const Moment& m, float x, float y) const { return v.terrain.groundAt(m.ox + x, m.oy + y); }
+    float ground(const app::View& v, const Moment& m, float x, float y) const { return v.terrain.groundAt(m.ox + x, m.oy + y) + (m.land ? m.land->heap(x, y) : 0); }
     void slope(const app::View& v, const Moment& m, float x, float y, float r, float& nx, float& ny) const;
     static uint32_t frameOf(uint8_t clip, float phase) { return uint32_t(clip) * kFrames + uint32_t(phase * kFrames) % kFrames; }
     Models models_;

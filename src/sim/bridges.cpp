@@ -79,7 +79,7 @@ bool Battle::blow(size_t i, Side by) {
 
 // Once a minute: what is due goes, and whoever comes near enough sees that it is gone.
 void Battle::notice() {
-    for (size_t i = 0; i < bridges.size(); ++i) if (const Bridge& b = bridges[i]; b.state == Bridge::Prepared && b.fuse >= 0 && tick >= b.fuse) blow(i, b.by);
+    for (size_t i = 0; i < bridges.size(); ++i) if (const Bridge& b = bridges[i]; b.state == Bridge::Prepared && b.fuse >= 0 && tick >= b.fuse && !b.spared) blow(i, b.by);
     for (Bridge& b : bridges) if (b.state == Bridge::Blown && b.known != 3)
         for (const Company& c : companies) if (!(b.known >> int(c.side) & 1) && !c.gone() && std::abs(c.x - b.x * 10) < kSees && std::abs(c.y - b.y * 10) < kSees) { b.known = 3; break; }
 }
@@ -88,7 +88,7 @@ void Battle::notice() {
 std::vector<Bridge> Battle::bridgesAs(Side side) const {
     std::vector<Bridge> out = bridges;
     for (Bridge& b : out) {
-        if (b.state == Bridge::Prepared && b.by != side) b.state = Bridge::Whole, b.since = b.fuse = -1;
+        if (b.state == Bridge::Prepared && b.by != side) b.state = Bridge::Whole, b.since = b.fuse = -1, b.spared = false;
         if (b.state == Bridge::Blown && !(b.known >> int(side) & 1)) b.state = Bridge::Whole, b.since = -1;
     }
     return out;

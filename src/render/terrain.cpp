@@ -357,7 +357,7 @@ void Terrain::skies(const Weather& w, double hours) {
     std::vector<uint8_t> pixels(size_t(N) * N * 4);
     auto byte = [](float v) { return uint8_t(std::clamp(v * 255, 0.0f, 255.0f)); };
     for (int y = 0; y < N; ++y) for (int x = 0; x < N; ++x) {
-        const Sky s = w.at(double(hour), kX0 + (x + 0.5) * kRoot / N, kY0 + (y + 0.5) * kRoot / N);
+        const Sky s = w.broad(double(hour), kX0 + (x + 0.5) * kRoot / N, kY0 + (y + 0.5) * kRoot / N);
         uint8_t* o = pixels.data() + (y * N + x) * 4;
         o[0] = byte(s.snow / 60), o[1] = byte(s.mud), o[2] = byte(s.ice / 40), o[3] = byte(s.rain / 4);
     }

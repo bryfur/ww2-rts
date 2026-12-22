@@ -1,5 +1,5 @@
 # What a power may come to by itself. Every week the chance follows from the sum of its urge (docs/prewar.md, section 5.2): at 60 a half, at 50 one in eight, at 40 one in fifty.
-# do      mark: it happens and is a fact, no more. claim: opens a question (questions.tsv, or on:POWER, an attack; several by commas). vouch: gives its word to a power, `size` points. join: goes to war with a
+# do      mark: it happens and is a fact, no more. deed: the same, and a crime of the state: it is told, and no player is ever asked (docs/countries.md, section 3); no lead. claim: opens a question (questions.tsv, or on:POWER, an attack; several by commas). vouch: gives its word to a power, `size` points. join: goes to war with a
 #         power that is at war already. choose: weighs the offers of offers.tsv that name this row, and takes one
 # needs   what must be so. Facts, all of them, separated by commas; ! before one: not. Words: the id of a row or an offer that came true; open: tried: (it was open, and is not now) settled: held: fought: dropped: QUESTION; war:A-B; war:A; beaten:A;
 #         losing:A (a third of its army or its capital lost); lost:A-40 (per cent of its army); broken:A (it broke a signed agreement); word:A-B; level:A-2 (called up in part, 3: in full); short:A (currency for three months or
@@ -22,7 +22,7 @@ britishprogramme	GB	mark		0	from:1936-02-01	held:rhineland	1936-03	46	0	Britain 
 neutrality	BE	mark		0	held:rhineland	held:rhineland	1936-10	46	0	Belgium goes back to neutrality	The King's speech of 14 October 1936
 axis	IT	mark		0	ethiopia,rising	ethiopia,rising,legion	1936-10	38	0	Rome and Berlin come to terms; Mussolini speaks of an axis	History: 23 October and 1 November 1936. Until then Italy wavers over Austria
 # ---- 1937
-purge	SU	mark		0			1937-06	33	0	The heads of the Red Army are shot	Its own act, bound to nothing outside. History: 12 June 1937. How far it weakens the army is oob's: purge_1937.tsv
+purge	SU	deed		0			1937-06	33	0	The heads of the Red Army are shot	Its own act, bound to nothing outside. History: 12 June 1937. How far it weakens the army is oob's: purge_1937.tsv
 # ---- 1938
 austria	DE	claim	austria	0	held:rhineland	axis,held:rhineland	1938-03	7	20	March into Austria	Fitted: 12 March 1938. Without the axis Italy may stand on the Brenner, and the sum of the risk says so
 mayalarm	CZ	mark		0	held:austria,!settled:sudetenland,!open:sudetenland	held:austria	1938-05	46	0	Prague believes that German troops are gathering and calls up a class	20 May 1938. Nobody has shown that they were
@@ -49,7 +49,7 @@ bases	SU	claim	estonia,latvia,lithuania	0	pactberlin,held:polandeast	beaten:PL	1
 karelia	SU	claim	karelia	0	pactberlin,held:polandeast	held:estonia	1939-10	62	0	Moscow asks Finland to move the border before Leningrad	Talks from 12 October, attack on 30 November 1939
 norway	DE	claim	on:NO,on:DK	0	war:DE-GB,!war:DE-PL,!losing:DE	war:SU-FI,beaten:PL	1940-04	6	21	Occupy Denmark and Norway	The ore of Kiruna goes through Narvik. 9 April 1940
 west	DE	claim	on:BE,on:NL,on:LU	0	war:DE-FR,beaten:PL,season:4-9	beaten:PL,pactberlin	1940-05	18	21	Attack in the west	Put off 29 times over the winter; 10 May 1940
-italyenters	IT	join	FR	0	war:DE-FR,losing:FR,!war:IT	losing:FR	1940-06	50	0	Italy declares war on France and Britain	10 June 1940, when France was already beaten. Only then
+italyenters	IT	join	FR	0	war:DE-FR,losing:FR,!war:IT	losing:FR	1940-06	56	0	Italy declares war on France and Britain	10 June 1940, when France was already beaten. Only then
 baltics	SU	claim	baltics	0	held:estonia,losing:FR	losing:FR	1940-06	55	0	Soviet troops occupy Estonia, Latvia and Lithuania	14 to 17 June 1940
 bessarabia	SU	claim	bessarabia	0	pactberlin,losing:FR	losing:FR,held:baltics	1940-06	54	0	Moscow demands Bessarabia	26 June 1940
 transylvania	HU	claim	transylvania	0	held:bessarabia		1940-07	52	0	Hungary asks for Transylvania	Award of 30 August 1940

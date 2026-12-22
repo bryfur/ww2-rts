@@ -1,5 +1,6 @@
 // Dive bombers: when each one comes, dives, lets go and leaves. Drawn by src/units, heard through src/sound, both from
-// here. The battle knows beforehand when and where they are sent, but only in the minute itself where the bombs fall.
+// here. The battle knows beforehand when and where they are sent. Ten minutes before their time they pick their mark; where a battle
+// does not say so, it is known only in the minute itself where the bombs fall.
 #pragma once
 #include "app/pace.hpp"
 #include "physics/mark.hpp"
@@ -15,6 +16,7 @@ struct Raid {
     int tick, aircraft;
     sim::Side side;
     enum State : uint8_t { Coming, Hits, Nothing } state = Coming;      // Nothing: they saw nothing, and fly on
+    double found = 0;                                           // the minute in which (x, y) became known; 0: when the bombs fall
     std::vector<physics::Mark> marks;                           // where the record of shelled ground has each plane's bombs; empty: nobody has looked it up
     std::vector<Point> falls;                                   // the same from (x, y), five for a plane
     // Real seconds since the bombs of one aircraft struck. They dive one after another over most of a minute.

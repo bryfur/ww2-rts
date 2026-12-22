@@ -130,7 +130,7 @@ public:
                     }
                     continue;
                 }
-                const bool life = who == "refugees" || who == "prisoners" || who == "guards" || who == "wounded" || who == "medical" || who == "supply" || who == "airfield" || who == "hospital" || who == "dump" || who == "railhead" || who == "staff";      // behind the front, whoever is nearest
+                const bool life = who == "refugees" || who == "prisoners" || who == "guards" || who == "wounded" || who == "medical" || who == "supply" || who == "airfield" || who == "hospital" || who == "dump" || who == "railhead" || who == "staff" || who == "gate" || who == "drill" || who == "stables" || who == "garage" || who == "range";      // behind the front and in the barracks, whoever is nearest
                 if (who == "rest" || who == "horses" || who == "riders" || who == "battery" || who == "trench" || who == "train" || life || who.rfind("battery:", 0) == 0) {      // of our own near the camera: a company at rest on foot, or with horses; riders or a battery on the march; a train, its middle. The nearest
                     double best = 1e18, bx = 0, by = 0;
                     std::string name;
@@ -156,7 +156,7 @@ public:
                         }
                         if ((who == "riders" || who == "battery") && (branch != (who == "riders" ? sim::Branch::Cavalry : sim::Branch::Artillery) || !c.moving || c.men < 60)) continue;
                         if (!life && ((c.side != g.player && !g.everything) || c.gone() || ((c.moving || !c.path.empty() || c.dug) && who != "riders" && who != "battery") || (who == "rest" ? branch != sim::Branch::Rifle : branch != sim::Branch::Cavalry && branch != sim::Branch::Artillery))) continue;
-                        const double x_ = t.scene.x + c.x / 10.0, y_ = t.scene.y + c.y / 10.0, d = std::hypot(x_ - at_[0], y_ - at_[1]);
+                        const double x_ = t.scene.x + c.x / 10.0, y_ = t.scene.y + c.y / 10.0, d = std::hypot(x_ - at_[0], y_ - at_[1]) + (c.men ? 0 : 1e6);       // who is indoors only if nobody is out
                         if (d < best) best = d, bx = x_, by = y_, stand = t.key, company = int(k), name = c.name + ", " + t.name;
                     } } else for (auto& t : g.transports) if (t.line) {
                         double left = t.before + (t.now - t.before) * double(t.between) - 100;
@@ -196,6 +196,26 @@ public:
                         if (!found) run(1 / 60.0);
                     }
                     if (!found) printf("NOBODY thrown\n"), good_ = false;
+                    continue;
+                }
+                if (who == "ruins" || who == "rubble") {        // a company that lies among ruins; rubble: that drives there on tracks. Three hours of the game at most
+                    const double until = g.minutes() + 180, side = map::tileSize(map::kThings);
+                    float best = 1e9f;
+                    double x = 0, y = 0, cx_ = 0, cy_ = 0;
+                    std::string found;
+                    while (best > 1e8f && g.minutes() < until && !g.paused) {
+                        for (int q = 0; q < 30; ++q) run(1 / 60.0);
+                        for (const Stand& t : g.stands) for (const auto& c : t.now->companies) {
+                            if (c.gone() || (c.side != g.player && !g.everything && c.seen < 600) || (who == "rubble") != (sim::types[c.type].branch == sim::Branch::Tank) || (who == "rubble" && !c.moving) || (who == "ruins" && c.moving)) continue;
+                            const double cx = t.scene.x + c.x / 10.0, cy = t.scene.y + c.y / 10.0;
+                            for (const auto& [k, l] : g.left) for (const auto& r : l->ruins) {
+                                const double rx = map::kX0 + double(uint32_t(k)) * side + double(r.x), ry = map::kY0 + double(k >> 32) * side + double(r.y);
+                                if (const float d = float(std::hypot(rx - cx, ry - cy)); d < (a.size() > 4 ? std::atof(a[4].c_str()) : 60) && d < best) best = d, x = rx, y = ry, found = c.name + ", " + std::to_string(c.men) + " men, state " + std::to_string(int(c.state));
+                            }
+                        }
+                    }
+                    if (best > 1e8f) printf("NOBODY among ruins\n"), good_ = false;
+                    else map::unproject(x, y, cx_, cy_), printf("%s, %.0f m from a ruin, at %.4f:%.4f\n", found.c_str(), double(best), cx_, cy_), look(x, y, opt(1), opt(2), opt(3));
                     continue;
                 }
                 if (who == "bridge") {                          // where a bridge has just been blown; a day of the game at most

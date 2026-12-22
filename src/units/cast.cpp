@@ -217,6 +217,36 @@ static void atWork(Cast& c, Maker& k, const std::string& service, const std::str
         for (int i = 0; men > 0; ++i) if (i % 3 == 0) pair(body, 0); else one(body, i % 3 == 1 ? officer : wire, i % 3 == 1 ? "MapRead" : i % 6 == 2 ? "Phone" : "StandEasy");
         return;
     }
+    if (service == "gate") {                                    // two at the posts, one who walks up and down in thought, the sergeant of the guard with whoever wants in
+        put(armed, 0, 5.5f, 4.2f, 0, "Sentry"), put(armed, 0, 5.5f, -4.2f, 0, "Sentry");
+        put(body, lookOf("leader", country, day), 1.5f, -6.5f, kPi / 2, "Talk"), put(body, 0, 1.5f, -5.4f, -kPi / 2, "StandEasy"), put(armed, 0, -3, 5, kPi, "Sentry");
+        return;
+    }
+    if (service == "drill") {                                   // three ranks of ten, an arm's length apart, and the corporal before them
+        c.room = 10;
+        for (int i = 0; i < 30; ++i) put(armed, 0, -1.6f * float(i / 10), (float(i % 10) - 4.5f) * 0.85f, 0, "");
+        put(armed, lookOf("leader", country, day), 4.2f, 0, kPi, "Talk");
+        return;
+    }
+    if (service == "stables") {                                 // each with his horse at the rail before the stable
+        for (int i = 0; men > 1; ++i) {
+            const float x = 2 + float(i / 7) * 6, y = (float(i % 7) - 3) * 3.4f;       // the rail runs across at 0
+            Item h{Item::Transport, Horse, Horse};
+            for (Spot& p : h.at) p = {x, y};
+            h.faces = kPi, k.add(h), put(body, 0, x + 0.2f, y - 0.85f, kPi / 2, "Groom");
+        }
+        return;
+    }
+    if (service == "garage") {
+        for (int i = 0; men > 2; ++i) put(body, 0, float(i % 2) * 2.2f - 1, (float(i / 2) - 1.5f) * 7.0f, 0, i % 2 ? "Mend" : "LoadLow");
+        pair(body, 0);
+        return;
+    }
+    if (service == "range") {                                   // twelve lie on the line, two stand behind them
+        for (int i = 0; i < 12; ++i) put(armed, 0, 0, (float(i) - 5.5f) * 2.0f, kPi, "LieDown");
+        put(body, lookOf("leader", country, day), 3, -3, kPi, "Observe"), put(body, lookOf("officer", country, day), 4, 3, kPi, "StandEasy");
+        return;
+    }
     if (service == "dump") for (int i = 0; i < 2; ++i) put(armed, 0, i ? 14.0f : -14.0f, 0, i ? 0 : kPi, "Sentry");
     for (int i = 0; men > 0; ++i) switch (i % 6) {
         case 0: pair(body, hand); break;
@@ -265,7 +295,7 @@ static Cast put(const Kit& t, uint32_t seed) {
     Cast c;
     c.men = t.men;
     c.service = !t.train.empty() && t.vehicles.empty() && std::all_of(t.weapons.begin(), t.weapons.end(), [](auto& w) { return has(w.name, "rifle"); });
-    c.unarmed = t.service == "wounded" || t.service == "prisoners" || t.service == "refugees", c.escort = t.service == "guards", c.works = t.service == "airfield" || t.service == "hospital" || t.service == "dump" || t.service == "railhead" || (t.service == "staff" && t.vehicles.empty() && t.train.empty());
+    c.unarmed = t.service == "wounded" || t.service == "prisoners" || t.service == "refugees", c.escort = t.service == "guards", c.works = t.service == "airfield" || t.service == "hospital" || t.service == "dump" || t.service == "gate" || t.service == "drill" || t.service == "stables" || t.service == "garage" || t.service == "range" || t.service == "railhead" || (t.service == "staff" && t.vehicles.empty() && t.train.empty());
     c.nameless = c.escort || c.works || (c.unarmed && t.service != "wounded");
     Maker k{c, seed};
     c.nation = t.nation;

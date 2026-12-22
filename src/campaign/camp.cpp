@@ -1,4 +1,5 @@
 #include "camp.hpp"
+#include "calendar.hpp"
 #include "map/world.hpp"
 #include <algorithm>
 #include <cmath>
@@ -29,9 +30,9 @@ struct Layer {
         const Point q = turned({forward, left}, ahead), p{at.x + q.x, at.y + q.y};
         if (clear(p)) out.things.push_back({uint64_t(seed) << 32 | n, p, yawOf(ahead) + float(turn + (unit(h) - 0.5) * loose * 2), name, nation});
     }
-    void men(Folk f, double forward, double left, int kind = -1) {
+    void men(Folk f, double forward, double left, int kind = -1, double turn = 0) {
         const Point q = turned({forward, left}, ahead);
-        out.crews.push_back({uint64_t(seed) << 32 | 0x80000000u | ++n, {at.x + q.x, at.y + q.y}, ahead, f, kind, nation});
+        out.crews.push_back({uint64_t(seed) << 32 | 0x80000000u | ++n, {at.x + q.x, at.y + q.y}, turned({std::cos(turn), std::sin(turn)}, ahead), f, kind, nation});
     }
 };
 // The nearest place to p with room for something so long and so wide, whichever way it lies: most of it open, off the road.
@@ -265,6 +266,68 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
             q.men(Airmen, 0, 0, kind);
             for (int g = 0; g < 4; ++g) q.put("ShellBaskets", -14, (g - 1.5) * 32), q.put("ShellCases", -17, (g - 1.5) * 32 + 3);
         }
+    }
+
+    // ---- Barracks. The houses stand whoever has left them; what is done there goes by the hour and the day: barracks.cpp has the companies that march out.
+    const int day = c.hour >= 0 ? c.hour / 24 : 0, hour = c.hour - day * 24, week = (day + 2) % 7;
+    const calendar::Date date = calendar::dateOf(day);
+    const bool rests = week == 6 || (date.month == 1 && date.day == 1) || (date.month == 5 && date.day == 1) || (date.month == 12 && date.day >= 24 && date.day <= 27), young = date.month >= 11 || date.month <= 2;
+    const bool morning = hour >= 8 && hour < 12, work = !rests && (morning || (hour >= 14 && hour < 17 && week != 5));
+    for (auto& [id, list] : l.quarters) for (auto& w : list) {
+        if (std::fabs(w.x - asked.x) > reach + 6000 || std::fabs(w.y - asked.y) > reach + 6000) continue;
+        const Chart::Yard y = chart.yard(w.x, w.y, w.place);
+        if (off(y.at, asked) > reach) continue;
+        const auto home = std::find_if(c.homes.begin(), c.homes.end(), [&](const Glimpse::Home& q) { return q.id == id; });
+        const int cell = g.cellAt(y.at.x, y.at.y);
+        const uint8_t whose = cell >= 0 ? g.home[size_t(cell)] : uint8_t(0), nation = home != c.homes.end() ? home->nation : whose;
+        const std::string land = whose < c.names.size() ? c.names[whose] : "";
+        const uint32_t seed = mix(uint32_t(int(y.at.x)), uint32_t(int(y.at.y)), 95);
+        // Old brick of the Emperor's time, or one of the new ones that were being built everywhere in Germany; elsewhere what its own army or the empire before it built. Who had what is ours.
+        static const std::pair<const char*, const char*> styles[] = {{"Poland", "Polish"}, {"Lithuania", "Russian"}, {"Latvia", "Russian"}, {"Estonia", "Russian"}, {"Finland", "Russian"}, {"Soviet Union", "Russian"}, {"France", "French"},
+            {"Belgium", "French"}, {"Switzerland", "French"}, {"Italy", "French"}, {"Spain", "French"}, {"Romania", "French"}, {"Czechoslovakia", "Czech"}, {"Austria", "Czech"}, {"Hungary", "Czech"}, {"Yugoslavia", "Czech"}};
+        const bool fresh = land == "Germany" && unit(seed) < 0.35;
+        std::string style = fresh ? "Barracks_German" : "Barracks_Prussian";
+        for (auto& s : styles) if (land == s.first) style = std::string("Barracks_") + s.second;
+        const bool three = fresh || style == "Barracks_French";
+        const bool motors = w.job == "tanks" || w.job == "anti_tank" || (home != c.homes.end() && home->motor), horse = !motors && (w.job == "guns" || w.job == "scouts" || (home != c.homes.end() && home->horse));
+        Layer q{out, chart, seed, nation, y.at, y.ahead, 0};
+        auto lay = [&](Layer& at, const char* plan, auto each) {
+            if (const auto it = l.plans.find(plan); it != l.plans.end()) for (auto& p : it->second) {
+                std::string name = p.model;
+                if (name.rfind("HOUSE_", 0) == 0) name = style + (name == "HOUSE_3" && !three ? "_2" : name.substr(5));
+                at.put(name.c_str(), p.forward, p.left, p.turn, 0), each(p);
+            }
+        };
+        const bool lives = home != c.homes.end(), beasts = hour == 6 || hour == 11 || hour == 17;       // fed and groomed three times a day, on Sundays too
+        lay(q, motors ? "motor" : horse ? "horse" : "foot", [&](const battlefield::Piece& p) {
+            if (!lives) return;
+            const Point front{std::sin(p.turn), -std::cos(p.turn)}, side{std::cos(p.turn), std::sin(p.turn)};
+            if (p.model == "HorseRail_1" && beasts) q.men(Grooms, p.forward, p.left, -1, p.turn - kPi / 2);
+            if (p.model != "BarracksGarage_1" || !motors) return;
+            for (int k = 0; k < 4; ++k) {                       // some stand before the doors, the others are inside
+                const bool tank = w.job == "tanks" && home->tanks > 0;
+                q.put(tank ? (land == "Germany" ? "Panzer I" : land == "Poland" ? "TK-3" : "lorry") : "lorry", p.forward + front.x * 15 + side.x * (k * 13.0 - 20), p.left + front.y * 15 + side.y * (k * 13.0 - 20), p.turn - kPi / 2);
+            }
+            if (work) q.men(Mechanics, p.forward + front.x * 22, p.left + front.y * 22, -1, p.turn - kPi / 2);
+        });
+        // One rifle range for three battalions, straight out behind the houses, where nothing stands for four hundred metres; one magazine for a town, further off.
+        const Point out_{-y.ahead.x, -y.ahead.y};
+        bool range = w.place % 3 == 0 && w.job == "line";
+        for (int k = 0; k < 12 && range; ++k) { const double d = 175 + k * 33; range = chart.cover(y.at.x + out_.x * d, y.at.y + out_.y * d) == sim::Open && !chart.road(y.at.x + out_.x * d, y.at.y + out_.y * d); }
+        Layer r{out, chart, mix(seed, 3), nation, {y.at.x + out_.x * 175, y.at.y + out_.y * 175}, out_, 0};
+        if (range) lay(r, "range", [](const battlefield::Piece&) {});
+        if (w.place == 0) {
+            Layer m{out, chart, mix(seed, 4), nation, roomy(chart, {y.at.x + out_.x * 900, y.at.y + out_.y * 900}, 450, 130, 130), y.ahead, 0};
+            lay(m, "ammunition", [](const battlefield::Piece&) {});
+            if (lives) m.men(Gate, 66, 0);
+        }
+        if (!lives) continue;                                   // empty, or nobody may look
+        q.men(Gate, horse || motors ? 160 : 142, 0);
+        if (!work) continue;
+        // Recruits by squads, three to six on the square; from March on one or two, the others are in the field.
+        const uint32_t today = mix(seed, uint32_t(day), uint32_t(hour / 6));
+        for (int k = 0; k < (young ? 3 + int(today % 3) : 1 + int(today % 2)); ++k) q.men(Squad, 40 - (k / 2) * 34.0, k % 2 ? -11 : 11);
+        if (range && today / 7 % (young ? 2 : 3) == 0) r.men(Marksmen, -3, 0);
     }
 
     // ---- Headquarters: in the houses of the largest village near by, with their cars before them

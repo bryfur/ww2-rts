@@ -177,7 +177,7 @@ bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
             }
         }
         // What is done on the spot has a time of its own, each man's another.
-        if (p.act && clip >= 0) if (const auto& c = pack.clips[size_t(clip)]; c.metres <= 0 && c.loop) phase = float(std::fmod(clock_ / std::max(0.5f, c.seconds) + double(chance(hash)), 1.0));
+        if (p.act && !p.timed && clip >= 0) if (const auto& c = pack.clips[size_t(clip)]; c.metres <= 0 && c.loop) phase = float(std::fmod(clock_ / std::max(0.5f, c.seconds) + double(chance(hash)), 1.0));
         i.pose = pack_->step(clip, phase);
         if (Memory* o = p.memory) {                             // a quarter of a second from one movement to the next
             constexpr double kFade = 0.25;

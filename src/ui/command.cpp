@@ -336,7 +336,11 @@ void Ui::drawWar(Paint& p, app::Game& g) {
                 d.stance = Stance::Attack, d.objective = a.to;
                 if (a.to >= 0) drawDirective(p, g, h, d, 1, false);
             }
-        } else if (open >= 0) drawDirective(p, g, open, directive(g, open), 2, !pencils_.count(open) && c.hqs[size_t(open)].orderIn < 0);
+        } else if (open >= 0) {
+            p.drawn = pencilled(say("hq:%d:%d", open, int(pencils_.count(open))));               // anew when it is signed
+            drawDirective(p, g, open, directive(g, open), 2, !pencils_.count(open) && c.hqs[size_t(open)].orderIn < 0);
+            p.drawn = 1;
+        }
     }
     drawDivisions(p, g);
     if (dist < 900e3) for (auto& k : clashes_) {                // where they fight now
@@ -417,6 +421,7 @@ void Ui::orderSheet(Paint& p, app::Game& g) {
     const float h1 = (46 + 27 + float(words.size()) * 16 + 4 + float(notes.size()) * 15 + 8 + (attack || lines ? 30 : 0) + (show ? 26 + float(show) * 21 + 6 : 0) + 26 + 38) * s;
     const float x1 = p.v.w - kEdge * s, y1 = p.v.h - 62 * s;
     slip_ = {x1 - w, y1 - h1, x1, y1};
+    const Laid laid = lay(p, 6);
     p.sheet(slip_, 6);
     hots_.push_back({slip_, {}, {}});
     const float x = slip_.x0 + 12 * s, r = x1 - 12 * s;

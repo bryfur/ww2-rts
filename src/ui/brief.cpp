@@ -106,6 +106,7 @@ void Ui::briefSheet(Paint& p, app::Game& g) {
     add(task(g, h), kBlue), add(above, kInk), add(way(b, h), kInk), add(enemy(b, g.player), kInk), add(with + ".", kInk);
     const float height = 54 * s + tall + 38 * s, x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h - kEdge * s - height);
     const Rect box{x0, y0, x0 + w, y0 + height};
+    const Laid laid = lay(p, 17);
     p.sheet(box, 17);
     hots_.push_back({box, {}, {}});
     const float x = x0 + 16 * s, r = box.x1 - 16 * s;

@@ -75,7 +75,7 @@ Act pastime(const Item& it, uint32_t who, uint32_t squad, bool first, bool groom
     if (it.role == Item::Rifleman && first) return Sentry;      // one of every squad keeps watch
     if (night) return r < 0.45f ? LiesAsleep : r < 0.72f ? Sleeps : r < 0.84f ? Warms : r < 0.9f ? Talks : r < 0.93f ? Smokes : NoAct;
     if (meal) return r < 0.6f ? Eats : r < 0.76f ? Talks : r < 0.81f ? Smokes : NoAct;
-    return r < 0.2f ? Talks : r < 0.27f ? Smokes : r < 0.47f ? LiesDown : r < 0.54f ? Sleeps : r < 0.6f ? Eats : NoAct;
+    return r < 0.2f ? Talks : r < 0.27f ? Smokes : r < 0.47f ? LiesDown : r < 0.54f ? Sleeps : r < 0.6f ? Eats : r < 0.7f ? (it.role == Item::Rifleman ? Cleans : NoAct) : r < 0.75f ? Writes : r < 0.79f ? Mends : NoAct;
 }
 
 // `after`: when it is seen for the first time. Whoever moves in the next minute was moving already.

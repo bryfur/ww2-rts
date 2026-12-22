@@ -66,7 +66,7 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
     }
     // What does not fight: found by taking each division type apart down to its last part.
     std::map<std::string, std::vector<std::map<std::string, std::string>>> table;
-    for (auto* name : {"structure", "support_units"}) {
+    for (auto* name : {"structure", "support_units", "positions"}) {
         std::ifstream f(oob + "/" + name + ".tsv");
         std::vector<std::string> head;
         for (std::string l; std::getline(f, l);) {
@@ -106,6 +106,19 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
         }
     };
     for (auto& t : c.types) if (parts.count(t.id)) take(t.id, t.id, 1, 0);
+    for (auto& r : table["positions"]) {
+        if (std::atof(r["km_from_unit"].c_str()) > 12 || r["job"].empty() || (r["regiment"].empty() && r["battalion"].empty())) continue;       // detached, or not said which part it is
+        Part p;
+        p.unit = r["unit"], p.job = r["job"], p.regiment = std::atoi(r["regiment"].c_str()), p.battalion = std::atoi(r["battalion"].c_str());
+        map::project(std::atof(r["lon"].c_str()), std::atof(r["lat"].c_str()), p.x, p.y);
+        const double a = std::atof(r["facing"].c_str()) * 0.017453292519943295;
+        p.faceX = std::sin(a), p.faceY = std::cos(a);
+        if (const double w = std::atof(r["width_km"].c_str()); w > 0) p.width = std::clamp(w, 1.0, 12.0) * 1000;
+        const std::string& m = r["mission"];
+        p.line = m == "hold" || m == "attack" || m == "screen" || m == "garrison";
+        for (auto& u : c.units) if (u.id == p.unit) p.cell = u.cell;
+        if (p.cell >= 0) out.parts.push_back(std::move(p));
+    }
     return true;
 }
 

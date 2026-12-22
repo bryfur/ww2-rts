@@ -97,10 +97,13 @@ struct Group {
 };
 // The n-th company is always the n-th, whoever is left of it. Those who fight come first, then staffs and columns, then what
 // corps and army have lent it at the moment.
+struct Station { Point at, face; double width = 0; bool line = false; };        // width 0: nothing known
 struct Roll {
     std::vector<Group> groups;
     std::vector<Company> companies;
     int men = 0, tanks = 0;                                     // of those that fight, at full strength
+    int origin = -1;                                            // the square it was on when the war began; there its groups have
+    std::vector<Station> stations;                              // the places they had in history, as far as they are known: [group], or empty
 };
 Roll unfold(const battlefield::Layout& l, const campaign::Campaign& c, int unit, std::vector<std::string>& notes);
 
@@ -125,7 +128,7 @@ public:
     const campaign::Post& post() const { return post_; }        // what it is about at that minute
     void ahead(int company, double metres, std::vector<Point>& out) const;      // the way it goes on, from where it is
     // The places of its battalions and companies when it stands: `centres` one for each group.
-    static void places(Chart& chart, const campaign::Ground& g, const Roll& r, const campaign::Post& p, std::vector<Point>& companies, std::vector<Point>& centres);
+    static void places(Chart& chart, const campaign::Ground& g, const Roll& r, const campaign::Post& p, std::vector<Point>& companies, std::vector<Point>& centres, std::vector<Point>& faces);
 
 private:
     // column: marches with the others once it has come to the road, at `enter` along it. wait: minutes before it sets out.
@@ -156,6 +159,7 @@ private:
     campaign::Post post_;
     int hold_ = -1;                                             // until this minute they stay where a battle left them
     std::vector<Body> now_;
+    std::vector<Point> faces_;                                  // of each company in its place
     std::vector<Walker> walk_;
     std::vector<Lane> lanes_;
     std::vector<int> lane_;                                     // of each company

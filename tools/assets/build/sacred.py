@@ -232,5 +232,5 @@ def build(only=None):
     J |= {'EastChurch_Log_1': (east, (), {}), 'EastChurch_Log_2': (east, (), dict(wall=('brick', 1.02), roof=('sheet', (.62, .66, .72)), five=False, big=2.4)), 'EastChurch_Russian_1': (east, (), dict(wall=('plaster', (1.05, 1.05, 1.03)), roof=('sheet', (.50, .62, .85)), size=11.4, h=9.2)),
           'EastChurch_Russian_2': (east, (), dict(page=0, wall=('boards', (1.12, 1.05, .92)), roof=('shingle', (.70, .86, .76)), size=9.0, h=6.0, five=False, big=1.8)), 'EastChurch_Ukrainian_1': (tserkva, (1,), {}), 'EastChurch_Ukrainian_2': (east, (), dict(wall=('plaster', (1.0, .92, .72)), roof=('sheet', (.55, .82, .66)), big=2.3, five=False)),
           'EastChurch_Carpathian_1': (tserkva, (0,), {}), 'EastChurch_Carpathian_2': (tserkva, (2,), {}), 'Synagogue_Polish_1': (synagogue, (0,), {}), 'Synagogue_Log_1': (synagogue, (1,), {}), 'Synagogue_Polish_2': (synagogue, (2,), {}), 'Synagogue_Polish_3': (synagogue, (3,), {}), 'Mosque_Log_1': (mosque, (), {})}
-    return {n: model(n, one(f, *a, **k), kind='big') for n, (f, a, k) in J.items() if not only or n in only}
+    return {n: model(n, one(f, *a, **k), thin=int(n == 'EastChurch_Carpathian_1'), kind='big') for n, (f, a, k) in J.items() if not only or n in only}
 if __name__ == '__main__': start(); export('sacred', build().values(), 'big')

@@ -48,7 +48,7 @@ def fence(l, kind):
 
 def mound(m, l, prof, n, mat, tint, seed=1, rough=.05, stretch=1.0):
     """A turned heap; with fewer sides it still covers the same ground: prof = [(radius, height) ...] from the ground up."""
-    m.coarse = l > 1; r = random.Random(seed); n0 = n; n = max(5, round(n * (1, .7, .5, .4)[l])); fat = math.sqrt(n0 * math.sin(6.2832 / n0) / (n * math.sin(6.2832 / n))); prof = prof if l < 2 else [prof[0], prof[len(prof) // 2], prof[-1]]
+    m.coarse = l > 1; r = random.Random(seed); n0 = n; n = max(5, round(n * (1, .7, .5, .4)[l])); fat = math.sqrt(n0 * math.sin(6.2832 / n0) / (n * math.sin(6.2832 / n))); prof = prof if l < 2 else [prof[0], prof[1], prof[-3], prof[-1]] if l == 2 and len(prof) > 4 else [prof[0], prof[len(prof) // 2], prof[-1]]
     ring = [[(q * fat * (1 + rough * r.uniform(-1, 1)) * math.cos(6.283 * k / n) * stretch, q * fat * (1 + rough * r.uniform(-1, 1)) * math.sin(6.283 * k / n), z + rough * r.uniform(-.5, .5) * (z > .1)) for k in range(n)] for q, z in prof]
     for a, b, (q0, z0), (q1, z1) in zip(ring, ring[1:], prof, prof[1:]):
         for k in range(n):
@@ -150,5 +150,5 @@ def shed(l, v=0):
 MODELS = [('Stable_Polish_1', stable, 0), ('Stable_Polish_2', stable, 1), ('Stable_Polish_3', stable, 2), ('Shed_Polish_1', shed, 0), ('Shed_Polish_2', shed, 1), ('Well_sweep_1', well_sweep, None), ('Well_roof_1', well_roof, None),
           ('Fence_wattle_1', fence, 'wattle'), ('Fence_picket_1', fence, 'picket'), ('Fence_board_1', fence, 'board'), ('Fence_rail_1', fence, 'rail'), ('Haystack_1', haystack, 0), ('Haystack_2', haystack, 1), ('Rick_1', haystack, 2), ('Hayroof_1', brog, None),
           ('Woodpile_1', woodpile, 0), ('Woodpile_2', woodpile, 1), ('Dungheap_1', dung, None), ('Cellar_1', cellar, None), ('Cross_1', cross, 0), ('Shrine_1', cross, 1), ('Yard_1', yard, 0), ('Yard_2', yard, 1)]
-def build(only=None): return {n: model(n, [f(l) if v is None else f(l, v) for l in range(4)], thin=int(n.split('_')[0] in ('Fence', 'Cross', 'Well', 'Woodpile')), kind='house' if n.split('_')[0] in ('Stable', 'Shed', 'Rick', 'Hayroof', 'Cellar', 'Yard') else 'small') for n, f, v in MODELS if not only or n in only}
+def build(only=None): return {n: model(n, [f(l) if v is None else f(l, v) for l in range(4)], thin=int(n.split('_')[0] in ('Fence', 'Cross', 'Well', 'Woodpile', 'Yard')), kind='house' if n.split('_')[0] in ('Stable', 'Shed', 'Rick', 'Hayroof', 'Cellar', 'Yard') else 'small') for n, f, v in MODELS if not only or n in only}
 if __name__ == '__main__': start(); export('yard', build().values(), 'small')

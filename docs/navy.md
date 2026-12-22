@@ -66,18 +66,26 @@ fields are laid was chosen while looking at the losses. So was how often bombers
 
 **Measured apart from the losses**
 
-| September to December 1939 | History | Game, 8 wars |
+| September to December 1939 | History | Game, 8 wars never looked at while the rules were made (seeds 101 to 108) |
 |---|---|---|
-| Ocean submarines at sea on an average day (Dönitz's log; a few gaps from memory) | 14.7, 6.1, 10.1, 5.1 | 13.5, 6.3, 9.1, 6.6 |
+| Ocean submarines at sea on an average day (Dönitz's log; a few gaps from memory) | 14.7, 6.1, 10.1, 5.1 | 13.3, 5.9, 9.6, 6.6 |
 | Ships that sailed in convoy (Roskill) | 5,756 | about 7,000 |
-| Of those sunk by submarines (Roskill) | 4 | about 19 |
-| Convoys met by ocean boats, to the end of November | about 15 named in the log | about 38 |
+| Of those sunk by submarines (Roskill) | 4 | about 13 |
+| Convoys met by ocean boats, to the end of November | about 15 named in the log | about 30 |
 
-**The losses themselves**, merchant ships, history and game: by submarines 44, 27, 21, 26 and 38, 22, 20, 17; by mines 8, 11, 27, 33 and 7, 17, 27, 30; all 53, 46, 50, 73 and 47, 41, 50, 57.
+**The losses themselves**, merchant ships by month:
+
+| | History | The seeds the rules were made with (1 to 8) | Fresh seeds (101 to 108) |
+|---|---|---|---|
+| By submarines | 44, 27, 21, 26 | 38, 22, 20, 17 | 38, 14, 17, 16 |
+| By mines | 8, 11, 27, 33 | 7, 17, 27, 30 | 7, 18, 24, 25 |
+| All | 53, 46, 50, 73 | 47, 41, 50, 57 | 47, 33, 43, 51 |
+
+The fresh ones are the better measure, and they say: about a quarter too few, submarines in October by half. Whoever changes these rules takes other seeds for the last look.
 
 ## Known to be wrong
 
-- Submarines find convoys too often and sink about five times too many ships in them; ships that sail alone fare a little too well for that.
+- Submarines find convoys too often and sink about three times too many ships in them; of ships that sail alone they sink too few from October on.
 - Germany loses destroyers on mining raids, about one a month; history none before February 1940.
 - Trade at sea does not reach the war economies.
 - No transport of troops, no landings, no wrecked harbours.

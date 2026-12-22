@@ -31,6 +31,11 @@ static std::atomic<int> taken{0};
 
 namespace {
 int failures = 0;
+#if defined(__SANITIZE_ADDRESS__) || defined(__SANITIZE_THREAD__)
+constexpr double kPatience = 30;                                // a watched program is that much slower: tools/dev/asan
+#else
+constexpr double kPatience = 1;
+#endif
 void check(bool ok, const char* what, double got, const char* unit = "") {
     printf("%s  %-66s %10.3f %s\n", ok ? "ok  " : "FAIL", what, got, unit);
     failures += !ok;
@@ -210,7 +215,7 @@ void mixerAlone(const Bank& bank) {
     auto t = std::chrono::steady_clock::now();
     renderOnly(full, 5);
     double load = seconds(t) / 5 * 100;
-    check(full.stats().voices == Mixer::kVoices && load < 60, "all 256 voices at once take, of one processor", load, "%");
+    check(full.stats().voices == Mixer::kVoices && load < 60 * kPatience, "all 256 voices at once take, of one processor", load, "%");
     // Two threads, as in the game, and an eye on the heap.
     {
         Mixer two(bank);
@@ -454,8 +459,8 @@ int main(int argc, char** argv) {
     check(db(m.all) > -40 && db(m.all) < -12, "level", db(m.all), "dBFS");
     check(st.most > 10, "most voices", st.most);
     check(hash(minute) == hash(play(60, 1, 900)), "the same input gives the same sound, to the last bit", 1);
-    check(heavy < 25, "mixing takes, of one processor", heavy, "%");
-    check(thinking < 2, "deciding takes, a frame", thinking, "ms");
+    check(heavy < 25 * kPatience, "mixing takes, of one processor", heavy, "%");
+    check(thinking < 2 * kPatience, "deciding takes, a frame", thinking, "ms");
     // The limiter saves the ear from a peak; if it had to work all the time one would hear it breathe.
     {
         int held = 0, hard = 0, frames = 0;

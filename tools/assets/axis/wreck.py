@@ -29,7 +29,7 @@ def materials():
 def wreck(build, seed):
     def burnt(v):
         materials()
-        build(v); rnd = random.Random(seed); tracked = bool(v.tracks) or any(n.startswith('track') for n in v.parts); sink = 0
+        build(v); v.props['aside'] = 1; rnd = random.Random(seed); tracked = bool(v.tracks) or any(n.startswith('track') for n in v.parts); sink = 0
         v.parts.pop('antenna', None)
         for p in v.parts.values():
             for h in p.heap.values():
@@ -59,4 +59,4 @@ def wreck(build, seed):
 if __name__ == '__main__':
     import vehicle_names as V
     for n in V.asked():
-        b, scheme, seed, *kind = V.find(n); kit.make(n + '_wreck', wreck(b, n), scheme, seed, *kind, size=512)
+        b, scheme, seed, *kind = V.find(n); kit.make(n.split('.')[0] + '_wreck' + n[len(n.split('.')[0]):], wreck(b, n), scheme, seed, *kind, size=512)

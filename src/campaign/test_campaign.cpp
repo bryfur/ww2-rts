@@ -194,6 +194,38 @@ int main(int, char** argv) {
         there.since = 160, e.giveBack({there}, 0, 0, 1, 2, false);
         check(stands && e.bridges[0].state == Campaign::Bridge::Spent, "charges that failed in a battle are gone in the war too", e.bridges[0].state);
     }
+    {   // The enemy blows a bridge: the player hears of it when somebody of his is there, and not before (findings 41, 44).
+        Campaign c = war();
+        c.player = 1, c.step(), c.step();                       // the war has begun
+        int far = -1, near = -1;
+        for (int q : c.ground->landCells) if (c.owner[size_t(q)] == 2) {
+            bool close = false, free = c.at(q).empty();
+            for (int d = 0; d < 8; ++d) if (const int o = c.ground->step(q, d); o >= 0) {
+                close |= c.owner[size_t(o)] == 1;
+                for (int i : c.at(o)) close |= c.friends(1, c.units[size_t(i)].nation);
+            }
+            if (free && !close && far < 0) far = q;
+            if (close && near < 0) near = q;
+        }
+        for (int where = 0; where < 2; ++where) {
+            Campaign w = c;
+            Campaign::Bridge b;
+            b.id = 5, b.cell = where ? near : far, b.nation = 2, b.length = 50, b.battle = true;
+            w.bridges = {b};
+            const size_t had = w.events.size();
+            sim::Bridge there;
+            there.id = 5, there.state = sim::Bridge::Blown, there.since = w.hour * 60 + 5, there.by = sim::Side::Poland, there.known = 2;
+            w.giveBack({there}, 0, 0, 1, 2, false);
+            int heard = 0;
+            for (size_t i = had; i < w.events.size(); ++i) heard += w.hears(1, w.events[i]);
+            check(far >= 0 && near >= 0 && w.bridges[0].state == Campaign::Bridge::Blown && w.knows(w.bridges[0], 1) == bool(where) && heard == where, where ? "    next to his troops he hears of it at once, and once" : "a bridge the enemy blows far from everybody of his: he hears nothing", heard);
+            if (!where) {
+                there.known = 3, w.giveBack({there}, 0, 0, 1, 2, false);
+                for (size_t i = had; i < w.events.size(); ++i) heard += w.hears(1, w.events[i]);
+                check(w.knows(w.bridges[0], 1) && heard == 1, "    until somebody in the battle has seen it", heard);
+            }
+        }
+    }
     {   // Saved, loaded, and run on: no difference, at any hour.
         Campaign a = war();
         bool same = true, on = true;
@@ -243,12 +275,12 @@ int main(int, char** argv) {
         const int32_t was = a.units[0].target;
         uint64_t before = a.hash();
         Reply r = a.consider(d, Mission::Withdraw, there);
-        check(r && r.arrives == 6 && r.march > 0 && !r.way.empty() && a.hash() == before, "asking what an order would do changes nothing; hours on the way", r.arrives);
+        check(r && r.arrives == 3 && r.march > 0 && !r.way.empty() && a.hash() == before, "asking what an order would do changes nothing; hours on the way", r.arrives);
         check(a.consider(d, Mission::Attack, 46 * 90 + 30).answer == Answer::Neutral, "neutral ground is refused", 1);
         check(a.consider(999, Mission::Hold, 0).answer == Answer::Gone, "so is a unit that does not exist", 1);
         a.order(d, Mission::Withdraw, there);
         bool kept = true;
-        for (int i = 0; i < 5; ++i) { a.step(); kept &= a.units[0].mission == had && a.units[0].target == was && a.progress(d).arrives > 0; }
+        for (int i = 0; i < 2; ++i) { a.step(); kept &= a.units[0].mission == had && a.units[0].target == was && a.progress(d).arrives > 0; }
         check(kept, "until it arrives the division goes on with the old order", a.progress(d).arrives);
         for (int i = 0; i < 2; ++i) a.step();
         check(a.units[0].mission == Mission::Withdraw && a.units[0].target == there, "then it obeys", 1);
@@ -482,6 +514,24 @@ int main(int, char** argv) {
         a.units[size_t(i)].men = a.units[size_t(i)].peace = 5000;
         a.begin();
         check(a.nations[2].start == a.units[size_t(i)].start, "an army in peace is reckoned by what it will be: men", a.nations[2].start);
+    }
+    {   // Attacked from two sides while its army is still being called up: nobody has been lost, so nobody runs for a neutral border.
+        Campaign a = land();
+        a.timeline.clear();
+        a.nations[4].name = "South";
+        for (int s = 0; s < 2; ++s) { Hq h; h.name = s ? "Second Army" : "First Army", h.nation = 1, h.level = 2, h.stance = Stance::Hold, h.cell = (20 + 10 * s) * 90 + 40; a.hqs.push_back(h); }
+        for (int k = 0; k < 10; ++k) {
+            Unit& u = a.units[size_t(add(a, 1, 40, 12 + 3 * k, 0))];
+            u.hq = int16_t(k / 5);
+            if (k % 5 > 1) u.peace = u.men = u.start * 3 / 10, u.home = true, u.ready = 24 * 30;
+        }
+        a.units[size_t(add(a, 2, 47, 20, 0))].mission = Mission::Hold;
+        a.units[size_t(add(a, 2, 47, 30, 0))].nation = 4;
+        a.begin();
+        for (int o : {2, 4}) { Turn t; t.hour = 0, t.nation = uint8_t(o), t.against = 1, t.what = Turn::Enter, t.text = "Attacks West", t.choice = 1; a.timeline.push_back(t); }
+        int fled = 0;
+        for (int i = 0; i < 24 * 6; ++i) { a.step(); for (auto& q : a.hqs) fled += q.plan == Hq::Flee; for (auto& u : a.units) fled += u.nation == 1 && u.mission == Mission::Refuge; }
+        check(a.enemies(1, 2) && a.enemies(1, 4) && !fled, "two enemies while the reserve is still coming: nobody flees over a neutral border", fled);
     }
     {   // Another order of battle: the file is refused, not read askew.
         Campaign a = war(), b = war();

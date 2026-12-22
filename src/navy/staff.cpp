@@ -197,6 +197,24 @@ void Navy::think(const Shore& s, int k) {
             if (port) { int at_ = -1; for (size_t p = 0; p < book->ports.size(); ++p) if (!book->ports[p].station && apart(book->ports[p].at, f.at) < 8000) at_ = int(p); if (at_ >= 0 && s.enemies(me, holder(s, book->ports[size_t(at_)]))) idea(Order::Strike, f.at, 0, Why::Enemy, value - 8, at_); }
             else idea(Order::Patrol, f.at, 25000, Why::Enemy, value);
         }
+        // Troopships that have been seen: worth more than any warship of their size, to a cruiser as to a submarine that can be there in time.
+        if (c.knots >= 20 || q.kind == Kind::Submarine) for (auto& v : voyages) if (v.open() && s.enemies(me, v.what.nation) && (v.seen >> me & 1) && hour - v.seenHour < 12) {
+            // Headed off where it will be when he can be there, by the course that was reported; off a shore they lie for days. A submarine does not go far for them.
+            const Convoy t{kTroops, v.id, false};
+            const int most = q.kind == Kind::Submarine ? 6 : v.leg == Voyage::Landing ? std::min(40, v.until - hour) : 18;
+            for (int h = 1; h <= most; ++h) {
+                const Pose p = station(t, std::clamp(made(t, hour + h), 0.0, v.line.length), 0);
+                const Point there{int32_t(p.x), int32_t(p.y)};
+                if (apart(here, there) * 1.1 / 1852 > h * c.knots * (q.kind == Kind::Submarine ? 0.5 : 0.75)) continue;
+                idea(Order::Patrol, there, 15000, Why::Enemy, 72 - h * 1.2 - danger(there) * (q.kind == Kind::Submarine ? 0 : 0.7));
+                break;
+            }
+        }
+        // His own army on an open shore: ships that are near lie off it until everybody is on land.
+        if (q.kind == Kind::Destroyer || q.kind == Kind::Cruiser || q.kind == Kind::TorpedoBoat || q.kind == Kind::Escort) for (auto& v : voyages) if (v.leg == Voyage::Landing && v.what.shore && s.allied(me, v.what.nation)) if (const double d = apart(here, v.what.to) / 1852; d < 120) {
+            const int w = book->water.nearest(v.what.to, 6);
+            if (w >= 0) idea(Order::Patrol, book->water.middle(w), 8000, Why::Land, 72 - d * 0.2);
+        }
         // Who is much the weaker in his sea does not show himself by day.
         const double open = std::max(0.0, share(sea) - 0.6) / 0.4 * (dark(here, 1800) ? 5 : 45);
         if (q.kind != Kind::Submarine) for (auto& i : ideas) if (i.task.order != Order::Stay && i.task.order != Order::Escape && i.task.order != Order::Move) i.value -= open;

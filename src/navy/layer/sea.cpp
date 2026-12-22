@@ -1,8 +1,10 @@
 #include "sea.hpp"
 #include "calendar.hpp"
 #include "campaign/campaign.hpp"
+#include <bit>
 #include <cmath>
 #include <map>
+#include <tuple>
 
 namespace app {
 using namespace navy;
@@ -120,7 +122,7 @@ std::vector<SeaOrder> seaOrders(const Game& g, int k, double x, double y) {
         if (p.name == "Atlantic Ocean") offer(Order::Move, "Go out into the Atlantic to look for raiders", int(i), 0, at);
         else if (ours) offer(Order::Move, "Go to the station of " + p.name, int(i), 0, at);
     }
-    if (std::string name; q.station < 0 && q.kind != Kind::Submarine) if (const int32_t whom = n.convoyNear(at, 15000, &name)) offer(Order::Escort, "Go with " + name, -1, 0, at, whom);
+    if (std::string name; q.station < 0 && q.kind != Kind::Submarine) if (const int32_t whom = n.convoyNear(at, 15000, c.nations[g.nation].friends | 1ull << g.nation, &name)) offer(Order::Escort, "Go with " + name, -1, 0, at, whom);
     if (q.station < 0 && (sea || out.empty())) {
         const std::string there = n.place(at);
         const int wide = q.kind == Kind::Submarine ? 25000 : q.kind <= Kind::Cruiser ? 40000 : 15000;
@@ -146,9 +148,18 @@ std::vector<SeaRow> seaRows(const Game& g) {
     std::vector<SeaRow> out;
     if (!g.war || !g.war->sea) return out;
     const Navy& n = g.war->sea;
-    std::map<std::string, std::vector<int>> stations;
-    for (int k = 0; k < int(n.squadrons.size()); ++k) if (const Squadron& q = n.squadrons[size_t(k)]; q.nation == g.nation && !q.ships.empty()) stations[q.station >= 0 ? "Overseas" : q.home >= 0 ? n.book->ports[size_t(q.home)].name : "At sea"].push_back(k);
-    for (auto& [name, list] : stations) {
+    const std::string overseas = "Overseas";
+    std::map<std::string, std::pair<double, std::vector<int>>> stations;
+    for (int k = 0; k < int(n.squadrons.size()); ++k) if (const Squadron& q = n.squadrons[size_t(k)]; q.nation == g.nation && !q.ships.empty()) {
+        auto& s = stations[q.station >= 0 ? overseas : q.home >= 0 ? n.book->ports[size_t(q.home)].name : "At sea"];
+        s.first += n.strength(q), s.second.push_back(k);
+    }
+    // The strongest harbour first: there is the fleet. What is beyond the map comes last.
+    std::vector<std::pair<std::string, std::vector<int>>> order;
+    for (auto& [name, s] : stations) order.push_back({name, s.second});
+    std::stable_sort(order.begin(), order.end(), [&](auto& a, auto& b) { return (a.first == overseas) != (b.first == overseas) ? b.first == overseas : stations[a.first].first > stations[b.first].first; });
+    auto fights = [&](int k) { return std::any_of(n.clashes.begin(), n.clashes.end(), [&](const Clash& c) { return std::find(c.squadrons.begin(), c.squadrons.end(), k) != c.squadrons.end(); }) || std::any_of(n.falls.begin(), n.falls.end(), [&](const Fall& f) { return f.squadron == k; }); };
+    for (auto& [name, list] : order) {
         SeaRow head;
         head.name = name;
         std::stable_sort(list.begin(), list.end(), [&](int a, int b) { return n.strength(n.squadrons[size_t(a)]) > n.strength(n.squadrons[size_t(b)]); });
@@ -157,10 +168,111 @@ std::vector<SeaRow> seaRows(const Game& g) {
             const Squadron& q = n.squadrons[size_t(k)];
             SeaRow r;
             r.depth = 1, r.name = q.name, r.ready = n.fit(q), r.all = int(q.ships.size()), r.held = q.held, r.key = k;
-            head.ready += r.ready, head.all += r.all, rows.push_back(std::move(r));
+            r.where = q.station >= 0 ? n.book->ports[size_t(q.station)].name : q.port < 0 ? n.place(where(n, k)) : q.port != q.home ? n.book->ports[size_t(q.port)].name : "";
+            r.doing = fights(k) ? SeaDoing::Fighting : q.sea() ? SeaDoing::AtSea : SeaDoing::Harbour;
+            head.ready += r.ready, head.all += r.all, head.doing = std::max(head.doing, r.doing), rows.push_back(std::move(r));
         }
         out.push_back(std::move(head)), out.insert(out.end(), rows.begin(), rows.end());
     }
     return out;
+}
+
+std::vector<SeaConvoy> seaConvoys(const Game& g) {
+    std::vector<SeaConvoy> out;
+    if (!g.war || !g.war->sea) return out;
+    for (auto& v : g.war->sea.convoys()) if (std::any_of(std::begin(v.nations), std::end(v.nations), [&](uint8_t n) { return n && (n == g.nation || g.war->friends(g.nation, n)); })) out.push_back({v.name, v.at.x, v.at.y, v.at.heading, v.ships, v.escorts, v.code});
+    return out;
+}
+
+std::vector<SeaChoice> seaChoices(const Game& g, int k) {
+    std::vector<SeaChoice> out;
+    if (!g.war || k < 0 || size_t(k) >= g.war->sea.squadrons.size()) return out;
+    const auto& c = *g.war;
+    const Navy& n = c.sea;
+    const Squadron& q = n.squadrons[size_t(k)];
+    if (q.nation != g.nation || q.ships.empty()) return out;
+    const Point here = where(n, k);
+    std::vector<std::pair<double, SeaChoice>> far;
+    auto place = [&](const std::string& text, Point p) { far.push_back({apart(p, here), {text, double(p.x), double(p.y), false}}); };
+    const bool boat = q.kind == Kind::Submarine;
+    if (q.station < 0) {
+        int mines = 0, asw = 0, guns = 0;
+        bool sweeper = false;
+        for (int i : q.ships) { const Ship& s = n.ships[size_t(i)]; const Class& t = n.book->classes[size_t(s.type)]; mines += s.mines + (q.port >= 0 ? t.mines : 0), asw += t.asw, sweeper |= s.kind == Kind::Minesweeper, guns = std::max(guns, t.guns.range); }
+        out.push_back({boat ? "Lie in wait on open water" : "Patrol on open water", 0, 0, true});
+        if (asw > 1 && !boat) out.push_back({"Hunt submarines on open water", 0, 0, true});
+        if (mines) out.push_back({"Lay mines on open water", 0, 0, true});
+        if (sweeper) out.push_back({"Sweep mines on open water", 0, 0, true});
+        const double reach = n.miles(q) * 0.45 * 1852;
+        for (auto& p : n.book->ports) if (!p.station && p.size >= 3 && apart(p.at, here) < reach) {
+            const int cell = c.ground->cellAt(p.at.x, p.at.y);
+            const uint8_t holds = cell >= 0 && c.owner[size_t(cell)] ? c.owner[size_t(cell)] : p.power;
+            if (c.against(g.nation, holds) && !boat && guns > 0) place("Watch or attack " + p.name, p.at);
+        }
+        if (!boat) for (auto& v : seaConvoys(g)) if (std::hypot(v.x - here.x, v.y - here.y) < reach) place("Go with the convoy " + v.name, {int32_t(v.x), int32_t(v.y)});
+    }
+    for (auto& p : n.book->ports) if (p.station && (p.name == "Atlantic Ocean" || (p.power && (p.power == g.nation || c.friends(g.nation, p.power))))) {
+        if (q.station >= 0 && &p == &n.book->ports[size_t(q.station)]) continue;
+        if (std::none_of(far.begin(), far.end(), [&](auto& o) { return o.second.x == p.at.x && o.second.y == p.at.y; })) place(p.at.x < 0 ? "Stations across the ocean" : "Stations beyond Suez", p.at);
+    }
+    if (q.station >= 0) for (auto& p : n.book->ports) if (!p.station && p.size >= 4 && p.power == g.nation) place("Come home to " + p.name, p.at);
+    std::stable_sort(far.begin(), far.end(), [](auto& a, auto& b) { return a.first < b.first; });
+    for (auto& [d, v] : far) if (out.size() < 12) out.push_back(std::move(v));
+    return out;
+}
+
+std::vector<SeaLoss> seaLosses(const Game& g) {
+    std::map<std::tuple<int, bool, int>, SeaLoss> all;
+    if (g.war) for (auto& l : g.war->sea.losses) if (l.kind == Kind::Merchant) {
+        const Cause c = Cause(l.cause);
+        const int cause = c == Cause::Torpedo ? 0 : c == Cause::Mine ? 1 : c == Cause::Bombs ? 2 : 3;
+        static const char* names[] = {"torpedoes", "mines", "aircraft", "guns"};
+        for (bool ours : {true, false}) if (ours ? l.nation == g.nation : l.by == g.nation) {
+            const int month = calendar::monthOf(l.hour / 24);
+            auto& e = all[{month, !ours, cause}];
+            e.month = month, e.cause = names[cause], ++e.ships, e.tons += l.tons, e.ours = ours;
+        }
+    }
+    std::vector<SeaLoss> out;
+    for (auto& [k, v] : all) out.push_back(v);
+    return out;
+}
+
+static Crossing told(const Game& g, const Navy::Passage_& r) {
+    Crossing c;
+    const auto& book = *g.war->sea.book;
+    auto time = [](int h) { return h < 48 ? std::to_string(h) + " hours" : std::to_string((h + 12) / 24) + " days"; };
+    c.ok = r.ok, c.no = r.no, c.lands = r.lands;
+    if (!r.ok) return c;
+    c.title = r.to < 0 ? "By sea to this shore" : "By sea to " + book.ports[size_t(r.to)].name;
+    c.words = std::to_string(r.ships) + (r.ships > 1 ? " ships from " : " ship from ") + book.ports[size_t(r.from)].name + ", ashore in " + time(r.lands);
+    if (r.risk >= 10) c.words += r.risk >= 800 ? ", hardly a ship will come back" : ", " + std::to_string((r.risk + 5) / 10) + " ships in 100 may be lost";
+    return c;
+}
+Crossing crossing(const Game& g, int unit, int cell) { return g.war ? told(g, g.war->considerVoyage(unit, cell)) : Crossing{}; }
+Crossing giveCrossing(Game& g, int unit, int cell) { return g.war ? told(g, g.war->orderVoyage(unit, cell)) : Crossing{}; }
+bool aboard(const Game& g, int unit, double& x, double& y) {
+    if (!g.war || g.war->units[size_t(unit)].state != campaign::State::OnShip) return false;
+    const Voyage* v = g.war->sea.voyage(unit);
+    if (!v) return false;
+    const Merchant m = g.war->sea.steamer(*v, std::min(v->ships - 1, std::countr_one(v->sunk)), g.minutes() / 60);
+    return x = m.x, y = m.y, true;
+}
+std::string crossingNow(const Game& g, int unit) {
+    const Voyage* v = g.war && g.war->sea ? g.war->sea.voyage(unit) : nullptr;
+    if (!v) return "";
+    const auto& ports = g.war->sea.book->ports;
+    const std::string from = ports[size_t(v->from)].name, to = v->to < 0 ? "an open shore" : ports[size_t(v->to)].name;
+    const int left = std::popcount(v->sunk), h = g.war->hour;
+    auto time = [](int n) { n = std::max(1, n); return n < 48 ? std::to_string(n) + (n > 1 ? " hours" : " hour") : std::to_string((n + 12) / 24) + " days"; };
+    std::string s;
+    switch (v->leg) {
+    case Voyage::Gathering: s = "On the way to " + from + ", where " + std::to_string(v->ships) + (v->ships > 1 ? " ships wait" : " ship waits") + " for it."; break;
+    case Voyage::Loading: s = "Going on board at " + from + ", sails in " + time(v->sails - h) + "."; break;
+    case Voyage::Sailing: s = v->home ? "Called back, at sea to " + to + "." : "At sea to " + to + "."; break;
+    default: s = v->to < 0 ? "Going ashore, all on land in " + time(v->until - h) + "." : "Landing at " + to + ", all ashore in " + time(v->until - h) + "."; break;
+    }
+    if (left) s += " " + std::to_string(left) + " of " + std::to_string(v->ships) + " ships lost.";
+    return s;
 }
 }  // namespace app

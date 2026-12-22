@@ -257,31 +257,26 @@ int main(int, char** argv) {
             // What he orders comes: the numbers in its books are numbers in Germany's as well, and its new divisions were taken for those and lost.
             Country& books = *f.books(me);
             const size_t had = books.economy.formations().size();
-            if (me == fr) check(nation::set(books.economy.policy, *books.files->data, "raise.seriesb", 3) && nation::set(books.economy.policy, *books.files->data, "half", 1), "three divisions are ordered, to be sent half trained", 3);
+            check(nation::set(books.economy.policy, *books.files->data, me == fr ? "raise.seriesb" : "raise.garrison", 3) && nation::set(books.economy.policy, *books.files->data, "half", 1), "three divisions are ordered, to be sent half trained", 3);
             while (f.since() < 45 * 24) f.step();
             check(f.units[size_t(hurt)].men > men + 1000, "a division that lost men gets them out of the depots", f.units[size_t(hurt)].men - men);
             check(own->economy.shells(nation::LightGun) != before && own->economy.months().size() == 1 && own->economy.now().divisions >= first, "its works and depots move; divisions that joined are in its books", own->economy.now().divisions);
             Campaign again = saved;
             const bool read = again.load(f.save());
             check(read && again.hash() == f.hash(), "saved with both books", 1);
-            {                                                   // A division he raises comes besides those the calendar brings.
-                Campaign more = f;
-                Country* its = more.books(me);
-                const int type = its->files->data->type(me == fr ? "seriesb" : "garrison");
-                its->following = false, its->economy.policy.raise[type] = 1;
-                while (f.since() < 45 * 24 + 24 * 160) f.step(), more.step();
-                auto count = [&](const Campaign& c, bool raised) { return std::count_if(c.units.begin(), c.units.end(), [&](auto& u) { return u.nation == me && (!raised || u.id.starts_with("raised:")); }); };
-                tell("      raised %d, in all %d and %d\n", int(count(more, true)), int(count(more, false)), int(count(f, false)));
-                check(count(more, true) == 1 && count(f, true) == 0 && count(more, false) == count(f, false) + 1, "a division he raises comes besides those that were coming anyway", double(count(more, false)));
-            }
             Campaign g2 = start;
             check(!g2.load(f.save()), "a war with other books is not opened as Germany's", 1);
             if (me != fr) return;
             int ready = 0, there = 0;
             auto look = [&] { ready = there = 0; for (size_t i = had; i < books.economy.formations().size(); ++i) if (books.economy.formations()[i].stage == nation::Formation::Field) {
-                ++ready, there += std::any_of(f.units.begin(), f.units.end(), [&](auto& x) { return x.nation == fr && x.formation == int(i); }); } };
+                ++ready, there += std::any_of(f.units.begin(), f.units.end(), [&](auto& x) { return x.nation == me && x.formation == int(i); }); } };
             for (look(); ready < int(books.economy.formations().size() - had) && f.since() < 85 * 24; look()) for (int h = 0; h < 24; ++h) f.step();
-            check(ready >= 3 && there + int(books.waiting.size()) == ready, "the divisions France orders are on the map: new ones", ready), check(there > 0, "so many of them are", there);
+            check(ready >= 3 && there + int(books.waiting.size()) == ready, "the divisions he orders are on the map: new ones", ready), check(there > 0, "so many of them are", there);
+            // And they come besides those that the calendar brings, not in their place.
+            Campaign plain = saved;
+            while (plain.since() < f.since()) plain.step();
+            auto count = [&](const Campaign& c, bool raised) { return std::count_if(c.units.begin(), c.units.end(), [&](auto& x) { return x.nation == me && (!raised || x.id.starts_with("raised:")); }); };
+            check(count(f, true) == 3 && count(plain, true) == 0 && count(f, false) == count(plain, false) + 3, "and nobody who was coming anyway stays away for them: in all", double(count(f, false)));
         }
     });
     parts.push_back([&] {      // France in 1936 with its own books: in peace, and a war that comes three years too early.

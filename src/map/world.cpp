@@ -1057,19 +1057,21 @@ void World::workGround(int level, double X, double Y, Tile& t) const {
     }
 }
 
-void World::load(int level, uint32_t x, uint32_t y, Tile& t) { load(level, x, y, t, nullptr); }
+void World::load(int level, uint32_t x, uint32_t y, Tile& t) { load(level, x, y, t, nullptr, nullptr); }
 void World::drawn(int level, uint32_t x, uint32_t y, Tile& t) {
     const auto all = plots();
-    load(level, x, y, t, level >= 9 && all && !all->beds.empty() ? all.get() : nullptr);         // on coarser tiles a plot is less than a few cells
+    std::shared_ptr<const std::vector<uint64_t>> broken;
+    { std::lock_guard lock(plotMutex_); broken = ruins_; }
+    load(level, x, y, t, level >= 9 && all && !all->beds.empty() ? all.get() : nullptr, broken && !broken->empty() ? broken.get() : nullptr);         // on coarser tiles a plot is less than a few cells
 }
-void World::load(int level, uint32_t x, uint32_t y, Tile& t, const Plots* plots) {
+void World::load(int level, uint32_t x, uint32_t y, Tile& t, const Plots* plots, const std::vector<uint64_t>* ruins) {
     bare(level, x, y, t);
     if (!t.sea) {
         if (plots) layPlots(*plots, level, x, y, t);
         pave(level, kX0 + x * tileSize(level), kY0 + y * tileSize(level), t, City);
         workGround(level, kX0 + x * tileSize(level), kY0 + y * tileSize(level), t);
         drawLines(level, x, y, t);
-        if (level == kThings) placeThings(level, x, y, t, plots);
+        if (level == kThings) placeThings(level, x, y, t, plots, ruins);
         raiseWoods(level, x, y, t);
     }
     auto [a, b] = std::minmax_element(std::begin(t.height), std::end(t.height));

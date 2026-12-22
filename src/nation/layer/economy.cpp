@@ -114,7 +114,7 @@ public:
         auto lay = [&](int year) { open_ = true, leaf_ = 0, year_ = year, g.paused = true, mine_ = false, grip_.clear(); };
         const int now = dateOf(eco().today()).year;
         if (!others_.empty()) {}
-        else if (!closed_ && over() && g.reckoned) closed_ = true, lay(0);         // and again when a war that is over is opened from a file
+        else if (!closed_ && over() && (g.reckoned || !fell())) closed_ = true, lay(0), g.report("the long account");         // and again when a war that is over is opened from a file
         else if (lived_ && now > lived_ && eco().peace() && g.front) lay(now - 1), g.report("the year " + std::to_string(now - 1));       // on New Year's morning, once
         lived_ = now;
         if (war != war_ || whose_ != nation_) war_ = war, whose_ = nation_, asked_.clear(), paperDay_ = -1, kind_ = 0, draft_ = seen_ = eco().policy, stale_ = true, build();
@@ -480,7 +480,12 @@ private:
     static constexpr int kLeaves = 3;
     // Without a war the account is offered in January 1942 (docs/prewar.md, section 7), and he may play on.
     bool calm() const { return eco().peace() && !(war_ && war_->nations[mine().nation].fallen); }
-    bool over() const { return (calm() && dateOf(eco().today()).year == 1942 && dateOf(eco().today()).month == 1) || eco().today() > dayOf({1945, 5, 8}) || (war_ && war_->nations[mine().nation].fallen); }
+    bool over() const { return (calm() && dateOf(eco().today()).year == 1942 && dateOf(eco().today()).month == 1) || eco().today() > last() || fell(); }
+    bool fell() const { return war_ && war_->nations[mine().nation].fallen; }           // then the interface's short account comes first: Game::reckoned
+    static int last() {                                         // the day after which nothing more is told, whoever still fights. WW2_LAST_DAY=1939-09-06: another, for account-test
+        static const int day = [] { int d = dayOf({1945, 5, 8}); if (const char* t = std::getenv("WW2_LAST_DAY")) calendar::read(t, d); return d; }();
+        return day;
+    }
     int leaves() const { return year_ ? 2 : calm() ? 4 : kLeaves; }        // the record of 1936 to 1939 takes two
     int leaf() const { return calm() ? std::max(0, leaf_ - 1) : leaf_; }        // 0: what Germany did, 1: what others did, 2: how it went
     void turn() { if (++leaf_ >= leaves()) open_ = false, leaf_ = -1, year_ = 0; }

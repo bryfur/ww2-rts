@@ -2,6 +2,7 @@
 # (A game older than e5c96ec4 does not know WW2_FLIGHT and says nothing over the airfields.)
 # The installed game and the one of this tree by turns on the card of bryan-ld, the war flight twice each: worst frame and late frames. No hand-in that touches the picture without it.
 #   tools/dev/playing || ssh bryan-ld bash $PWD/tools/dev/pair $PWD
+for f in "${1:-/home/bryan/devel/git/ww2-trees/join}"/out/{ww2,assets/models.pack}; do [ -f "$f" ] || { echo "no $f: without it the numbers say nothing"; exit 1; }; done
 exec 9>/tmp/ww2-gpu; flock 9
 W=$(mktemp -d -p /mnt/games/ww2-data/tmp bench.XXXX); J=${1:-/home/bryan/devel/git/ww2-trees/join}
 for i in 1 2; do for k in old new; do

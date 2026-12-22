@@ -8,6 +8,7 @@ key space
 until 1400:00 later
 wait 0.5
 expect war over: it has laid down its arms
+expect the account
 shot poland1
 click @over:anew
 wait 0.5

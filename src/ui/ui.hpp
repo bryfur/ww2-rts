@@ -2,6 +2,7 @@
 #pragma once
 #include "paint.hpp"
 #include "words.hpp"
+#include "account.hpp"
 #include "campaign/battlefield.hpp"
 #include "campaign/campaign.hpp"
 #include "navy/layer/sea.hpp"
@@ -162,6 +163,7 @@ private:
     int asking_ = -1;                                          // the headquarters the slip under the clock speaks for
     int previewCell_ = -1, previewUnit_ = -1;
     campaign::Reply preview_;
+    app::Crossing oversea_;                                     // what it would be by sea, where no way leads by land
     int warScroll_ = 0, page_ = 0;                             // of the diary: 0 news, 1 losses, 2 the clock, 3 the fights
     bool aloft_ = false;                                       // the papers are the war's, not the battle's
     std::vector<News> news_;
@@ -172,10 +174,10 @@ private:
     enum Open { Nothing, DayReport, MorningPaper, EndPaper, StaffPaper, DeskPaper } wireOpens_ = Nothing;             // what the slip under the clock leads to
     bool morning_ = false, end_ = false, endShown_ = false;
     size_t warOld_ = 0;                                         // so many of the war's events had happened when it was opened
-    uint64_t foesHad_ = 0;                                     // against whom his war was, by country; warFrom_: since which hour
-    int warFrom_ = -1;
+    Account account_;                                          // of the war he fights, or the last one he fought
+    bool accountDue_ = false;                                   // it has just ended, and he has not been told
     void toStarts(app::Game&);                                  // the front page, from inside a war
-    bool overShown_ = false, over_all_ = false;                // his own war is at an end, by his fall or his enemies'; over_all_: that is what the end sheet speaks of
+    bool over_all_ = false;                                    // the end sheet speaks of his whole war, not of Poland
     int reached_ = -1, fell_ = -1;                             // hour the first of ours stood before the enemy's capital; that it fell
     Rect army_{};
 
@@ -371,7 +373,6 @@ private:
     // bridges.cpp: charges laid, fired and held back, in a battle he leads
     struct Span { Rect r; uint64_t id; size_t bridge; };
     std::vector<Span> spans_;                                   // the signs as they were last drawn
-    std::set<uint64_t> wishes_;                                 // bridges that are to stand, though the battle knows better how it is with them: he must not learn it from us
     int spanSent_ = -1;                                         // who was on his way to the open one
     std::string scrolled_;                                      // which paper readTop_ belongs to, of those with answers
     uint64_t span_ = 0;                                         // whose slip is open

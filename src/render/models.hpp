@@ -22,7 +22,8 @@ public:
         uint32_t pose = 0;              // for a skeleton: step, step, share of the second (12, 12, 8 bits); see step()
         float roll = 0;                 // metres made, or radians for a propeller
         int16_t aim = 0, pitch = 0;     // of turrets and guns, 32767 is half a circle
-        uint8_t recoil = 0, stow = 0, burnt = 0, spare = 0;     // 255: all the way back; on the road; burnt out
+        uint8_t recoil = 0, stow = 0, burnt = 0;     // 255: all the way back; on the road; burnt out
+        uint8_t use = 0;                // low four bits: dirt of the road, 15 is plastered; high four: hatches, 15 is open
         uint32_t model = 0;
     };
     // False with a reason if there are no models. `skip`: leave out so many of the finest texture levels, for small graphics cards.
@@ -42,7 +43,7 @@ public:
     void draw(Textures land, bool sun = false);         // land: Terrain::land(); not bound in the sun's pass
     // The houses and trees of the map: tiles of Things on the graphics card, as Planting::sort left them.
     struct ThingTile { uint32_t first; const Planted* plan; float x, y, size, fade, z0, z1; };      // its first Thing in the buffer; corner and heights from the eye
-    struct ThingView { const Buffer& things; Textures land; const float (*planes)[4]; float farthest; bool sun; };
+    struct ThingView { const Buffer& things; Textures land; const float (*planes)[4]; float farthest; bool sun; const float (*light)[4]; float shadow; };        // light: the four sides of the shadow map; shadow: how long that of a tree is
     void things(const ThingView& v, std::span<const ThingTile> tiles);
     // Levels of detail change at these distances for something life-sized on a screen 1080 lines high, times `fine`.
     static constexpr float kReach[3] = {150, 500, 2000};

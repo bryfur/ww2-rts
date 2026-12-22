@@ -80,6 +80,7 @@ def watertower(l, v=0):                                                 # railwa
 def signalbox(l):
     m = Mesh(1); H = House(m, l, 7.2, 3.8, 3.4, 'brick', .98, 0); H.walls(); m.box(-3.9, -2.2, 3.4, 3.9, 2.2, 3.65, 'boards', .7, bottom=True); K = House(m, l, 7.2, 3.8, 6.3, 'boards', .95, 0); R = Roof(7.2, 3.8, 6.3, 28, (('hip', 28), ('hip', 28)), .7, .7, .08); K.walls(z0=3.6); R.crisp(m, 'slate', .95, l)
     [K.cell('f', u, 4.45, 1.05, 1.35, 'window6', 2) for u in (-2.9, -1.75, -.6, .6, 1.75, 2.9)]; [K.cell(s, u, 4.45, 1.05, 1.35, 'window6', 2) for s in 'lr' for u in (-1.1, .1)]; H.cell('f', -1.8, .9, .95, 1.15, 'window6', 1); H.cell('f', 1.8, .9, .95, 1.15, 'window6', 1); H.cell('b', 1.0, .1, 1.0, 2.0, 'doorp', 1); chimney(m, l, 2.6, .9, 6.6, 8.6, .5, .5)
+    if l == 1: m.poly([(3.65, 1.0, 3.5), (6.95, 1.0, .2), (6.95, 1.9, .2), (3.65, 1.9, 3.5)], 'boards', .8); m.poly([(3.65, 1.0, 0), (6.95, 1.0, 0), (6.95, 1.0, .2), (3.65, 1.0, 3.5)], 'boards', .7); m.poly([(6.95, 1.9, 0), (3.65, 1.9, 0), (3.65, 1.9, 3.5), (6.95, 1.9, .2)], 'boards', .7)
     if l == 0: [m.box(3.65 + i * .3, 1.0, 0, 3.95 + i * .3, 1.9, 3.5 - i * .3, 'boards', .8) for i in range(11)]
     m.shadow(rays=24); return m
 def station(l, v=0):

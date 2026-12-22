@@ -55,9 +55,9 @@ def make(kind='SovietTruck'):
     wheels(M, lambda q: tyre(q, r, tw, .60, 16, dual=True, disc='deep'), [(2, xr, r)], s['yr'])
     M.place('exhaust', (-2.2, -.34, .52), turn=math.pi); M.place('hitch', (b0 - .08, 0, .66), turn=math.pi); M.place('smoke', (1.7, 0, 1.4)); M.place('seat_driver', ((cx0 + cx1) / 2, .33, 1.05)); M.place('seat_2', ((cx0 + cx1) / 2, -.33, 1.05))
     n = 3
-    for sgn in (1, -1):
+    for sgn in (1, -1) if not zis else ():
         for i in range(6): M.place(f'seat_{n}', (b1 - .35 - i * (b1 - b0 - .5) / 6, sgn * (bw - .20), bz + .40), turn=-sgn * math.pi / 2); n += 1
-    M.most = {('hull', 1): 1700, ('hull', 2): 420, ('hull', 3): 70}
+    M.most = {('hull', 1): 1700, ('hull', 2): 460, ('hull', 3): 74}
     return M
 
 

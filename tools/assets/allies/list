@@ -26,7 +26,7 @@ amc35.py
 ue.py
 trucks_fr.py
 trucks_fr.py Citroen23
-trucks_fr.py P19
+trucks_fr.py P17
 cruisers.py
 cruisers.py A10
 cruisers.py A13
@@ -43,3 +43,7 @@ tractors_su.py STZ5
 m13.py M13
 m13.py M11
 l3.py
+belgian.py
+belgian.py T15
+cars_eu.py
+cars_eu.py Csaba

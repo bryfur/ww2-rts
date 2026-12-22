@@ -38,6 +38,7 @@ def hull(M):
     with m.frame((1.45, 0, 1.185), (0, 1, 0), (.205, 0, .26)): m.lathe([(.10, 0), (.10, .03), (.06, .06), (0, .06)], 10)
     with m.at((1.15, 0, 1.285)): m.panel(-.28, .18, -.30, .30, .02); m.handle(.0, .1); m.hinge(-.29, .2, .1, .014, 90); m.hinge(-.29, -.2, .1, .014, 90)
     with m.frame((1.95, 0, .886), (-.66, 0, .17), (.17, 0, .66)): m.panel(-.26, .20, -.26, .26, .015)
+    for s in (1, -1): m.far_tube((1.08, s * .86, 1.17), (1.08, s * .86, 1.44), .11, .11)      # the lamps stand out so far that one misses them
     m.mark('front')
     with m.at((-.38, 0, 1.295)): m.box(-.18, .16, -.42, .42, 0, .05, False, .015)
     with m.frame((-1.15, 0, 1.128), (-1.18, 0, -.37), (-.37, 0, 1.18)):  # engine covers; x to the rear, y to the right
@@ -104,6 +105,7 @@ def make():
     wheels(M, lambda q: (idler_or_sprocket(q, .25, .20, .05, .10, .03, 6, 14, tooth=14, tooth_out=.035, plate=True), holes(q, .15, .03, 8, .102)), [(12, -2.03, .60)], .97)
     turret(M)
     M.place('exhaust', (-2.24, -.42, 1.0), turn=math.pi); M.place('hitch', (-2.25, 0, .6), turn=math.pi); M.place('smoke', (-1.1, 0, 1.25))
+    M.most = {('hull', 2): 330, ('hull', 3): 46}
     return M
 
 

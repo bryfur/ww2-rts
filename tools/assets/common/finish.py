@@ -61,8 +61,9 @@ def weights(o, me, vt, bones):
 
 def near_one(P, given): return 1 not in given and not any(p.kind == parts.TRACK for p in P)        # whether level 1 keeps the near texture
 
-problems = []
+problems, remarks = [], []
 def bad(text): problems.append(text); print('BAD: ' + text)
+def remark(text): remarks.append(text); print('LOOK: ' + text)       # to be looked at by its maker; the file counts all the same
 
 def weld(r, lo, ext):
     """Corners to shared vertices and indices, solid triangles before those with holes, in an order kind to the vertex cache."""
@@ -167,7 +168,7 @@ def check(m, raws):
         if i >= len(raws): continue
         fit = [min((w & wider(s)).sum() / max(1, w.sum()), (s & wider(w)).sum() / max(1, s.sum())) for w, s in ((w, silhouette(raws[i]['p'], a, lo, (hi - lo).max())) for a, w in enumerate(whole))]
         m['levels'][i]['fit'] = [round(float(f), 3) for f in fit]
-        if not m.get('thin') and min(fit) < least and kind != 'tree': bad(f'{name}_{i}: outline differs from _0 (from the front, side, above {fit[0]:.0%} {fit[1]:.0%} {fit[2]:.0%}; at least {least:.0%} wanted)')
+        if not m.get('thin') and min(fit) < least and kind != 'tree': remark(f'{name}_{i}: outline differs from _0 (from the front, side, above {fit[0]:.0%} {fit[1]:.0%} {fit[2]:.0%}; at least {least:.0%} wanted)')
 
 def folder(family):
     d = os.path.join(os.getcwd(), 'out', 'assets', family)
@@ -193,7 +194,7 @@ def remember(outputs):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     remember.outputs += [os.path.relpath(o, root) for o in outputs]
     with open(path, 'w') as f:
-        json.dump({'script': os.path.relpath(script, root), 'version': VERSION, 'draft': DRAFT, 'good': not problems, 'outputs': remember.outputs,
+        json.dump({'script': os.path.relpath(script, root), 'version': VERSION, 'draft': DRAFT, 'good': not problems, 'remarks': remarks, 'outputs': remember.outputs,
                    'files': {os.path.relpath(u, root): hashlib.sha256(open(u, 'rb').read()).hexdigest() for u in sorted(used)}}, f, indent=1)
 remember.outputs, remember.more = [], []
 

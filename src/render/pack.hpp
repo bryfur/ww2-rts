@@ -62,7 +62,7 @@ struct Pack {
     bool read(Large l, uint32_t index, void* to) const;
 
     // How a thing stands that has no skeleton: what shaders/models.vert does, for one place on it.
-    struct Pose { float aim = 0, pitch = 0, recoil = 0, stow = 0; };    // aim: from straight ahead to the left, radians
+    struct Pose { float aim = 0, pitch = 0, recoil = 0, stow = 0, hatch = 0; };    // aim: from straight ahead to the left, radians
     bool place(int model, std::string_view name, const Pose& p, float at[3], float ahead[3]) const;
 
 private:

@@ -151,6 +151,7 @@ def make():
     turret(M)
     M.place('exhaust', (-2.85, .48, 1.15), turn=math.pi); M.place('exhaust_2', (-2.85, -.48, 1.15), turn=math.pi); M.place('hitch', (-2.9, 0, .8), turn=math.pi)
     M.place('smoke', (-1.2, 0, 1.7)); M.place('muzzle_hull', (2.35, -.48, 1.33))
+    M.most = {('hull', 1): 850}
     return M
 
 

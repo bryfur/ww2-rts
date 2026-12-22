@@ -2,7 +2,8 @@
 Run: tools/assets/blender tools/assets/allies/trucks_uk.py [MW|Quad]
 
 Bedford OY: length 6.22, width 2.18, height 3.09 with the cover          en.wikipedia (Bedford OY); wheelbase 3.99 from memory
-Bedford MW: 4.38 x 1.99 x 2.29 with the hood, wheelbase 2.51             from memory, to be checked
+Bedford MW: 4.37 x 1.98 x 2.29, wheelbase 2.51, track 1.60 and 1.50, body 1.96 long inside, tyres 9.00-16    rafweb.org (AP 2782A), en.wikipedia;
+  as built to 1942: open seats behind two little screens (armyvehicles.dk); shape after photographs of three (en.wikipedia, dday-overlord.com)
 Morris C8 Quad: 4.49 x 2.28 x 2.36                                       tanksinworldwar2.com; wheelbase 2.55 from memory
 shape: photographs in en.wikipedia (an OY in peace-time colours, an MW of the KRRC in Africa, a Quad on a pontoon bridge); +-8 cm
 """
@@ -15,6 +16,7 @@ def flat_bonnet(m, x0, x1, w0, w1, zb, z0, z1):
     with m.core(2):
         for s in (1, -1): m.poly([(x0, s * w0, zb), (x1, s * w1, zb), (x1, s * w1, z1), (x0, s * w0, z0)], flip=s < 0)
         m.quad((x0, -w0, z0), (x0, w0, z0), (x1, w1, z1), (x1, -w1, z1)); m.quad((x0, -w0, zb), (x0, w0, zb), (x0, w0, z0), (x0, -w0, z0))
+    with m.last(): m.hexa([(x0, -w0, zb), (x0, w0, zb), (x1, w1, zb), (x1, -w1, zb)], [(x0, -w0, z0), (x0, w0, z0), (x1, w1, z1), (x1, -w1, z1)], False)
     with m.frame((x0, 0, (zb + z0) / 2), (0, 1, 0), (1, 0, 0)):
         h = (z0 - zb) / 2; m.box(-w0 * .56, w0 * .56, -h * .86, h * .80, 0, .02, False, .008)
         with m.of('steel'): m.poly([(-w0 * .53, -h * .80, .024), (w0 * .53, -h * .80, .024), (w0 * .53, h * .74, .024), (-w0 * .53, h * .74, .024)])
@@ -27,7 +29,9 @@ def flat_bonnet(m, x0, x1, w0, w1, zb, z0, z1):
     m.quad((x0 + .0, -.005, z0 + .004), (x0 + .0, .005, z0 + .004), (x1, .005, z1 + .004), (x1, -.005, z1 + .004))
     with m.drawn(), m.of('dark'):
         for s in (1, -1):
-            for i in range(7): x = x0 + (x1 - x0) * (.35 + .07 * i); y = s * (w0 + (w1 - w0) * (.35 + .07 * i) + .005); m.poly([(x, y, zb + (z0 - zb) * .45), (x - .014, y, zb + (z0 - zb) * .45), (x - .014, y, zb + (z0 - zb) * .80), (x, y, zb + (z0 - zb) * .80)], flip=s < 0)
+            for i in range(4):                                          # four long slits, one above the other
+                h = zb + (z0 - zb) * (.42 + .13 * i); P = lambda t: (x0 + (x1 - x0) * t, s * (w0 + (w1 - w0) * t + .005)); (xa, ya), (xb, yb) = P(.38), P(.84)
+                m.poly([(xa, ya, h), (xb, yb, h), (xb, yb, h + .022), (xa, ya, h + .022)], flip=s < 0)
 
 
 def oy(M):
@@ -48,14 +52,15 @@ def oy(M):
 
 
 def mw(M):
-    m = M.part('hull'); R = .47; XF, XR = 1.42, -1.09
+    m = M.part('hull'); R = .445; XF, XR = 1.42, -1.09
     chassis(m, -1.95, 2.02, .72, [(XF, R), (XR, R)], 1.45)
     flat_bonnet(m, 2.02, 1.02, .66, .74, .78, 1.28, 1.36)
     with m.core(2):                                                      # open front seats between low sides, then the body
-        for s in (1, -1): m.box(.18, 1.02, *sorted((s * .76, s * .72)), .70, 1.02); m.box(1.0, 1.04, *sorted((s * .74, s * .0)), .70, 1.34)
-        m.box(.14, 1.02, -.74, .74, .66, .70)
-    bed(m, -2.05, .12, .98, .98, .42, 3, posts=3)
-    for y in (.38, -.38): seat(m, .46, y, .92)
+        for s in (1, -1): m.box(.02, 1.02, *sorted((s * .76, s * .72)), .70, 1.02); m.box(1.0, 1.04, *sorted((s * .74, s * .0)), .70, 1.34)
+        m.box(.0, 1.02, -.74, .74, .66, .70)
+    with m.last(): m.box(-.02, 1.02, -.75, .75, .64, 1.02, False)
+    bed(m, -2.13, -.02, .96, .98, .44, 3, posts=3)
+    for y in (.38, -.38): seat(m, .40, y, .92)
     with m.at((.80, -.38, 1.26), ry=-60), m.of('black'), m.fine(): m.lathe([(.17, -.01), (.185, .0), (.17, .012), (.155, .0), (.17, -.01)], 12, caps=False); m.tube([(0, 0, 0), (0, 0, -.35)], .015, 4)
     for y in (.36, -.36):                                                # two little folding screens
         with m.of('glass'): m.poly([(1.0, y - .22, 1.40), (1.0, y + .22, 1.40), (.97, y + .22, 1.64), (.97, y - .22, 1.64)]); m.poly([(.998, y + .22, 1.40), (.998, y - .22, 1.40), (.968, y - .22, 1.64), (.968, y + .22, 1.64)])
@@ -63,19 +68,19 @@ def mw(M):
         arch(m, XF, R + .03, R + .12, .64, .99, 6, 150, 7, .06, [(XF - .76, .62)]); m.box(XR - .64, XR - .61, .56, .97, .50, .88)
         m.box(-.42, .40, .74, .98, .56, .84)
     m.box(2.12, 2.19, -.90, .90, .56, .68); m.box(1.98, 2.14, .34, .42, .58, .66); m.box(1.98, 2.14, -.42, -.34, .58, .66)
-    tilt(m, -2.05, .12, .95, 1.40, 2.24, hoops=3, back=False)
+    tilt(m, -2.13, -.02, .94, 1.42, 2.27, hoops=3, back=False)
     crates(m, -1.0, 0, .98, [(0, .3, .7, .5, .4, 0), (-.5, -.3, .6, .5, .3, 3)])
     with m.at((-1.98, 0, .72)): hook(m, 1.1)
     tarp(m, 1.52, .0, .9, .09, 'y', z=1.31)
     pipe(m, [(.6, -.40, .52), (-1.9, -.42, .54)], .03, 6)
-    wheels(M, lambda q: tyre(q, R, .22, .54, 16, disc='dish'), [(1, XF, R), (2, XR, R)], .80)
-    M.place('hitch', (-2.08, 0, .72), turn=math.pi); M.place('seat_driver', (.46, -.38, 1.04)); M.place('seat_2', (.46, .38, 1.04)); M.place('smoke', (1.5, 0, 1.4)); M.place('exhaust', (-1.9, -.42, .54), turn=math.pi)
+    wheels(M, lambda q: tyre(q, R, .22, .54, 16, disc='dish', bolts=8), [(1, XF, R)], .80); wheels(M, lambda q: tyre(q, R, .22, .54, 16, disc='dish', bolts=8), [(2, XR, R)], .75)
+    M.place('hitch', (-2.08, 0, .72), turn=math.pi); M.place('seat_driver', (.40, -.38, 1.04)); M.place('seat_2', (.40, .38, 1.04)); M.place('smoke', (1.5, 0, 1.4)); M.place('exhaust', (-1.9, -.42, .54), turn=math.pi)
 
 
 def quad(M):
     """the beetle-backed tractor of the 25-pounder"""
     m = M.part('hull'); R = .52; XF, XR = 1.25, -1.30
-    chassis(m, -1.95, 1.95, .80, [(XF, R + .02), (XR, R + .02)], 1.5)
+    chassis(m, -1.95, 1.95, .80, [(XF, R + .02), (XR, R + .02)], 1.5, far=False)
     S = [(1.98, (.40, .84), (.46, 1.20), (.38, 1.32)), (1.06, (.62, .84), (.74, 1.24), (.60, 1.42)), (.86, (.92, .80), (.98, 1.42), (.94, 1.46)), (.62, (.92, .80), (.98, 1.44), (.80, 2.16)), (-.55, (.92, .80), (.98, 1.44), (.80, 2.20)), (-2.05, (.88, .84), (.94, 1.36), (.82, 1.52))]
 
     def O(pts):
@@ -88,7 +93,7 @@ def quad(M):
                 for k in (0, 1): O([(x0, s * a[k][0], a[k][1]), (x0, s * a[k + 1][0], a[k + 1][1]), (x1, s * b[k + 1][0], b[k + 1][1]), (x1, s * b[k][0], b[k][1])])
             O([(x0, a[2][0], a[2][1]), (x0, -a[2][0], a[2][1]), (x1, -b[2][0], b[2][1]), (x1, b[2][0], b[2][1])])
         for (x, *a), d in ((S[0], 1), (S[-1], -1)): m.poly([(x, y, z) for y, z in a] + [(x, -y, z) for y, z in a[::-1]], flip=d < 0)
-        m.quad((1.02, .92, .80), (1.02, -.92, .80), (-2.05, -.88, .82), (-2.05, .88, .82))
+        m.quad((1.02, .92, .80), (1.02, -.92, .80), (-.55, -.92, .80), (-.55, .92, .80)); m.quad((-.55, .92, .80), (-.55, -.92, .80), (-2.05, -.88, .84), (-2.05, .88, .84))
     m.mark('body')
     with m.frame((1.985, 0, 1.05), (0, 1, 0), (1, 0, 0)):
         with m.of('steel'): m.poly([(-.30, -.17, .004), (.30, -.17, .004), (.30, .20, .004), (-.30, .20, .004)])
@@ -124,7 +129,7 @@ def make(kind='BedfordOY'):
     kind = {'MW': 'BedfordMW', 'Quad': 'MorrisC8'}.get(kind, 'BedfordOY')
     M = Model(kind, mats.common({'paint': paint({'BedfordOY': 131.0, 'BedfordMW': 137.0, 'MorrisC8': 139.0}[kind], 1.5, mud_top=.85)}))
     {'BedfordOY': oy, 'BedfordMW': mw, 'MorrisC8': quad}[kind](M)
-    M.most = {('hull', 1): 1600, ('hull', 2): 430}
+    M.most = {('hull', 1): 1600, ('hull', 2): 440}
     return M
 
 

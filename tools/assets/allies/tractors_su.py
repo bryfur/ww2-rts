@@ -69,9 +69,9 @@ def t20(M):
     tracks(M, path, .80, .20, .087, thick=.028, horn=.05)
     wheels(M, road, [(i + 1, x, .225) for i, x in enumerate(W)], .80); wheels(M, lambda m: road_wheel(m, .07, .12, .015, dish=.01, hub=.4, hub_out=.02, n=8), [(5, .55, .74), (6, -.55, .73)], .80)
     wheels(M, lambda m: (idler_or_sprocket(m, .24, .14, .05, .07, .03, 6, 14, tooth=14, tooth_out=.035, plate=True), holes(m, .15, .04, 6, .072)), [(7, 1.30, .57)], .80); wheels(M, lambda m: idler_or_sprocket(m, .19, .14, .035, .05, .03, 6, 12, spoke=(.05, .04)), [(8, -1.40, .46)], .80)
-    M.place('hitch', (-1.8, 0, .70), turn=math.pi); M.place('hatch_commander', (.25, -.27, 1.45)); M.place('seat_driver', (.3, .27, .85)); M.place('exhaust', (-1.74, .52, .56), turn=math.pi); M.place('smoke', (-1.0, 0, 1.25)); M.place('muzzle_mg', (1.36, -.28, 1.26)); k = 2
+    M.place('hitch', (-1.8, 0, .70), turn=math.pi); M.place('hatch_commander', (.25, -.27, 1.45)); M.place('exhaust', (-1.74, .52, .56), turn=math.pi); M.place('smoke', (-1.0, 0, 1.25)); M.place('muzzle_mg', (1.36, -.28, 1.26)); k = 2
     for s in (1, -1):
-        for i in range(3): M.place(f'seat_{k}', (-.42 - .43 * i, s * .62, 1.24), turn=s * math.pi / 2); k += 1
+        for i in range(3): M.place(f'seat_{k}', (-.42 - .43 * i, s * .53, 1.24), turn=s * math.pi / 2); k += 1
 
 
 def stz5(M):
@@ -82,11 +82,12 @@ def stz5(M):
     with m.core():                                                       # the cab over the engine, rounded at its front corners
         o = [(f, .62), (f - .12, w), (.82, w)]; r0 = plan(o, zf); r1 = plan(o, 1.52); r2 = plan([(f - .10, .58), (f - .20, w * .95), (.84, w * .95)], 2.10); r3 = plan([(f - .16, .52), (f - .26, w * .88), (.88, w * .88)], 2.18)
         m.loft([r0, r1, r2, r3], (True, True), False)
+    with m.last(): m.hexa([(.82, -w, .60), (f, -w, .60), (f, w, .60), (.82, w, .60)], [(.86, -w * .9, 2.17), (f - .18, -w * .9, 2.17), (f - .18, w * .9, 2.17), (.86, w * .9, 2.17)], False)
     with m.of('glass'):
         X = lambda z: f - .10 * (z - 1.52) / .58 + .006
         for a, b in ((-.56, -.03), (.03, .56)): m.poly([(X(1.58), a, 1.58), (X(1.58), b, 1.58), (X(2.03), b * .95, 2.03), (X(2.03), a * .95, 2.03)])
         for s in (1, -1): m.poly([(1.68, s * (w + .004), 1.56), (1.00, s * (w + .004), 1.56), (1.00, s * (w * .955 + .004), 2.04), (1.66, s * (w * .955 + .004), 2.04)], flip=s < 0)
-        m.poly([(.815, -.5, 1.62), (.815, .5, 1.62), (.835, .5, 1.98), (.835, -.5, 1.98)], flip=True)
+        m.poly([(.812, -.5, 1.62), (.812, .5, 1.62), (.825, .5, 1.98), (.825, -.5, 1.98)], flip=True)
     with m.frame((f, 0, 1.18), (0, 1, 0), (1, 0, 0)):                     # the narrow radiator
         m.prism_flat(rounded([(-.27, -.44), (.27, -.44), (.27, .36), (-.27, .36)], [0, 0, .08, .08], 2), .05, .05)
         with m.of('steel'): m.poly([(-.21, -.38, .054), (.21, -.38, .054), (.21, .29, .054), (-.21, .29, .054)])
@@ -123,7 +124,7 @@ def stz5(M):
 def make(kind='Komsomolets'):
     kind = 'STZ5' if kind == 'STZ5' else 'Komsomolets'
     M = Model(kind, mats.common({'paint': paint(mud_top=.6, dust=.55)})); (stz5 if kind == 'STZ5' else t20)(M)
-    if kind == 'STZ5': M.most = {('hull', 1): 1300, ('hull', 2): 330}
+    if kind == 'STZ5': M.most = {('hull', 1): 1300, ('hull', 2): 360}
     return M
 
 

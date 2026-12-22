@@ -16,13 +16,13 @@ const char* const kNames[kModels] = {
     "Mountain75", "Mountain75Tow", "Howitzer105", "Howitzer105Tow", "Gun105", "Gun105Tow", "Howitzer150", "Howitzer150Tow", "Howitzer100", "Howitzer100Tow",
     "Howitzer155", "Howitzer155Tow", "Regimental76", "Regimental76Tow", "Field76", "Field76Tow", "Howitzer122", "Howitzer122Tow", "Howitzer152", "Howitzer152Tow",
     "Flak20", "Flak20Tow", "Flak40", "Flak40Tow", "Flak76", "Flak76Tow", "GermanHmg", "PolishHmg", "SovietHmg", "Mortar", "Mortar50", "TrainGuns", "TrainTurret",
-    "TrainAssault", "TrainEngine", "TrainFlat", "Foxhole", "GunPit", "Crater", "Crates", "ArmsStack", "Ju87", "Bomb"};
+    "TrainAssault", "TrainEngine", "TrainFlat", "Foxhole", "GunPit", "Crater", "Crates", "ArmsStack", "Ju87", "Bomb", "HorseDraught"};
 const char* const kClipNames[kClips] = {
     "Still", "Stand", "March", "Advance", "Run", "Kneel", "Prone", "Hug", "SitDown", "Ride", "Drive", "Pedal", "Serve", "Load", "Observe", "FallBack_", "FallFront",
     "FallSide", "HandsUp", "Captive", "HorseStand", "HorseWalk", "HorseTrot", "HorseGallop", "HorseFall"};
 static_assert(sizeof kNames / sizeof *kNames == kModels && sizeof kClipNames / sizeof *kClipNames == kClips);
 
-struct Known { int id = -1; bool folded = false; };
+struct Known { int id[16] = {}, many = 0; bool folded = false; };       // Pz4, Pz4.1, Pz4.2 ...: one of them by chance
 struct Table {
     const render::Pack* pack = nullptr;
     Known model[kModels];
@@ -30,15 +30,19 @@ struct Table {
 } table;
 
 const Known& known(Model m) { return table.model[m]; }
+void find(const render::Pack& p, const std::string& name, Known& k) {
+    for (int i = 0; i < 16; ++i) if (const int id = p.find(i ? name + "." + std::to_string(i) : name); id >= 0) k.id[k.many++] = id;
+}
 
 render::Pack::Pose standing(float aim, bool folded) { return {aim, 0, 0, folded ? 1.0f : 0.0f}; }
 bool muzzle(Model hull, float aim, int turret, Vec3& out, bool& turns) {
     const Known& k = known(hull);
-    if (k.id < 0) return false;
+    if (!k.many) return false;
+    const int id = k.id[0];                                     // variants have their muzzles in the same place
     float at[3];
-    if (!table.pack->place(k.id, turret ? "muzzle_2" : "muzzle", standing(aim, k.folded), at, nullptr) && !table.pack->place(k.id, "muzzle", standing(aim, k.folded), at, nullptr) &&
-        !table.pack->place(k.id, "muzzle_mg", standing(aim, k.folded), at, nullptr)) return false;
-    const auto& m = table.pack->models[size_t(k.id)];
+    if (!table.pack->place(id, turret ? "muzzle_2" : "muzzle", standing(aim, k.folded), at, nullptr) && !table.pack->place(id, "muzzle", standing(aim, k.folded), at, nullptr) &&
+        !table.pack->place(id, "muzzle_mg", standing(aim, k.folded), at, nullptr)) return false;
+    const auto& m = table.pack->models[size_t(id)];
     turns = false;
     for (uint32_t i = 0; i < m.parts; ++i) turns |= table.pack->parts[m.part + i].moves == render::Pack::Turret;
     out = {at[0], at[1], at[2]};
@@ -56,8 +60,10 @@ void Figures::usePack(app::View& v) {
     for (int m = 0; m < kModels; ++m) {
         const std::string n = kNames[m];
         Known& k = table.model[m];
-        if (k.id = p.find(n); k.id < 0 && towed(Model(m))) k = {p.find(n.substr(0, n.size() - 3)), true};
-        found += k.id >= 0;
+        find(p, n, k);
+        if (!k.many && towed(Model(m))) find(p, n.substr(0, n.size() - 3), k), k.folded = true;
+        if (!k.many && horse(m)Draught) find(p, "Horse", k);
+        found += k.many > 0;
     }
     for (int c = 0; c < kClips; ++c) for (size_t s = 0; s < p.skeletons.size(); ++s) {
         const std::string n = kClipNames[c];
@@ -71,20 +77,21 @@ void Figures::usePack(app::View& v) {
 
 bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
     const Known& k = known(m);
-    if (k.id < 0) return false;
+    if (!k.many) return false;
     const render::Pack& pack = pack_->pack();
-    const auto& what = pack.models[size_t(k.id)];
-    const uint32_t hash = f.tint * 0x9e3779b1u;                 // the same for a man all his life
+    const uint32_t hash = hashOf(f.tint & 0xffffff);            // the same for a man all his life
+    const int id = k.id[(hash >> 16) % uint32_t(k.many)];
+    const auto& what = pack.models[size_t(id)];
     render::Models::Instance i{};
-    i.at = {f.x, f.y, f.z}, i.yaw = f.yaw, i.up = f.up, i.scale = f.scale, i.model = uint32_t(k.id), i.roll = f.travel;
-    const bool body = man(m) || m == Horse;
-    i.tint = 0x00808080, i.paint = f.tint;                      // the shade that sets one apart from the next colours cloth, coat and paint
+    i.at = {f.x, f.y, f.z}, i.yaw = f.yaw, i.up = f.up, i.scale = f.scale, i.model = uint32_t(id), i.roll = f.travel;
+    const bool body = man(m) || horse(m);
+    i.tint = 0x00808080, i.paint = horse(m) && k.many > 1 ? 0x00808080 : f.tint;                      // the shade that sets one apart from the next colours cloth, coat and paint
     if (p.burnt) i.burnt = uint8_t(std::min(255u, (f.tint >> 24) * 146 / 100)), i.paint = 0x00808080;
     if (what.skeleton != 0xffff) {
         const int* some = &table.clips[p.clip][what.skeleton * 4u];
         int n = 0;
         while (n < 4 && some[n] >= 0) ++n;
-        if (!n) some = &table.clips[m == Horse ? HorseStand : Stand][what.skeleton * 4u], n = 1;
+        if (!n) some = &table.clips[horse(m) ? HorseStand : Stand][what.skeleton * 4u], n = 1;
         const bool falls = p.clip == FallBack_ || p.clip == FallFront || p.clip == FallSide || p.clip == HorseFall;
         i.pose = pack_->step(some[hash % uint32_t(n)], falls ? p.phase * 1.45f : p.phase);       // they used to lie still after two thirds
     }
@@ -96,7 +103,7 @@ bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
     // The commander looks out of his hatch.
     float at[3];
     const render::Pack::Pose pose = standing(aim, k.folded);
-    if (!pack.place(k.id, "hatch_commander", pose, at, nullptr)) return true;
+    if (!pack.place(id, "hatch_commander", pose, at, nullptr)) return true;
     const float c = std::cos(f.yaw), s = std::sin(f.yaw), up = at[2] - 1.22f, side = at[0] * c - at[1] * s, along = at[0] * s + at[1] * c;
     const float nx = float(int16_t(f.up & 0xffff)) / 32767, ny = float(int16_t(f.up >> 16)) / 32767;
     Figure u = f;

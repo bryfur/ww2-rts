@@ -69,8 +69,8 @@ void Figures::shutdown(Gpu& gpu) {
 }
 
 void Figures::add(Model m, float dist, const Figure& f) {
-    const float tall = (man(m) ? 1.8f : m == Horse ? 2.2f : 3.5f) * f.scale / (dist * pixel_);         // pixels
-    list_[m][tall < (man(m) || m == Horse ? 13.0f : 20.0f)].push_back(f);
+    const float tall = (man(m) ? 1.8f : horse(m) ? 2.2f : 3.5f) * f.scale / (dist * pixel_);         // pixels
+    list_[m][tall < (man(m) || horse(m) ? 13.0f : 20.0f)].push_back(f);
 }
 
 // A thing with all that belongs to it. `up` leans the parts with the whole, to first order.
@@ -78,7 +78,7 @@ void Figures::show(Model m, float dist, Figure f, const Pose& p) {
     if (packed(m, dist, f, p)) return;
     f.pose = frameOf(p.clip, p.phase);
     add(m, dist, f);
-    if (man(m) || m == Horse) return;
+    if (man(m) || horse(m)) return;
     const float yaw = towed(m) ? f.yaw + kPi : f.yaw, c = std::cos(yaw), s = std::sin(yaw), nx = float(int16_t(f.up & 0xffff)) / 32767, ny = float(int16_t(f.up >> 16)) / 32767;
     auto part = [&](Vec3 at) {                                  // a place on it
         const float side = at.x * c - at.y * s, up = at.x * s + at.y * c;
@@ -139,7 +139,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         if (still ? (m.f <= o.t0 ? o.hide0 : o.hide1) : o.hideMove) continue;
         if (moving || !o.placed || (uint32_t(frame_) + uint32_t(k)) % 12 == 0) {
             o.z = ground(v, m, x, y), o.placed = !moving;
-            if (!man(it.model)) slope(v, m, x, y, it.model == Horse ? 1.0f : 2.4f, o.nx, o.ny);
+            if (!man(it.model)) slope(v, m, x, y, horse(it.model) ? 1.0f : 2.4f, o.nx, o.ny);
         }
         Figure f{float(m.ox + x - m.ex), float(m.oy + y - m.ey), o.z * exag - float(m.ez), yaw, 0, 0, size, 0};
         const float dist = std::sqrt(f.x * f.x + f.y * f.y + f.z * f.z);
@@ -167,7 +167,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             f.travel = o.roll * (towed ? -1.0f : rail && std::cos(o.hm - std::atan2(o.y1 - o.y0, o.x1 - o.x0)) < 0 ? -1.0f : 1.0f);
         }
         if (!foot) f.up = snorm2(o.nx * exag, o.ny * exag);
-        f.tint = it.model == Horse ? coat(h) : shade(h, foot ? 0.30f : 0.16f);
+        f.tint = horse(it.model) ? coat(h) : shade(h, foot ? 0.30f : 0.16f);
         // Turrets follow the target; the commander looks out unless somebody shoots at him.
         Pose p{clip, phase};
         p.aims = a.alert || b.alert, p.aim = turnBy(a.aim, b.aim, m.f) + (chance(hashOf(h, 3)) - 0.5f) * 0.12f, p.nation = cast.nation;

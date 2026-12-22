@@ -330,12 +330,9 @@ void main() {
         col = mix(col, srgb(vec3(0.24, 0.38, 0.49)), river * 0.85 * smoothstep(40.0, 60.0, foot));
         float half_ = max(2.6, px * 0.55);
         float rail = (1.0 - smoothstep(half_, half_ + px * 0.9, near.z)) * (1.0 - smoothstep(0.3, 0.7, a.x) * (1.0 - smoothstep(4.0, 9.0, foot)));
-        vec3 railCol = srgb(foot < 0.8 ? vec3(0.38, 0.35, 0.32) : vec3(0.17, 0.15, 0.14));
-        col = mix(col, railCol * (foot < 0.8 ? light : vec3(1)), rail * mix(0.95, 0.45, smoothstep(60.0, 260.0, foot)) * (1.0 - smoothstep(420.0, 900.0, foot)));
-        if (foot < 0.35) {                                          // the two rails themselves
-            float r = abs(near.z - 0.72);
-            col = mix(col, vec3(0.10), (1.0 - smoothstep(0.06, 0.06 + px, r)) * 0.8);
-        }
+        float chartRail = smoothstep(0.5, 2.5, foot);               // close up the ballast, from higher up a dark line; sleepers and rails: src/render/bridges.cpp
+        vec3 railCol = mix(srgb(vec3(0.38, 0.35, 0.32)) * light, srgb(vec3(0.17, 0.15, 0.14)), chartRail);
+        col = mix(col, railCol, rail * mix(0.95, 0.45, smoothstep(60.0, 260.0, foot)) * (1.0 - smoothstep(420.0, 900.0, foot)));
     }
 
     float line = 1.0 - smoothstep(0.8, 1.7, near.x / px);

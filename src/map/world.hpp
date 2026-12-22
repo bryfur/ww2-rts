@@ -26,13 +26,18 @@ enum ThingKind : uint8_t { Spruce, Pine, Broadleaf, Birch, Poplar, Olive, Bush, 
 constexpr size_t kThingMost = 26000;    // per tile
 
 struct Reader;
-struct Thing {                          // 12 bytes, read as is by the vertex shader
+struct Thing {                          // 16 bytes, read as is by the shaders
     uint16_t x, y;                      // position in the tile, 0..65535
     float z;                            // ground height, metres
-    uint8_t scale, turn, tint, kind;    // scale in 1/128; 256 turns to the circle; kind | Style << 5
+    uint8_t scale, turn, tint, kind;    // scale in 1/128; 256 turns to the circle; ThingKind
+    uint8_t region = 0;                 // index into World::regions: which models are built there
+    uint8_t variant = 0;                // any number: which of the models of that kind and region, modulo how many there are
+    uint8_t state = 0;                  // bit 0: a ruin (nobody sets it yet)
+    uint8_t style = 0;                  // Style, for the colours of the shapes in src/render/shapes.cpp
 };
+static_assert(sizeof(Thing) == 16);
 
-inline ThingKind kindOf(const Thing& t) { return ThingKind(t.kind & 31); }
+inline ThingKind kindOf(const Thing& t) { return ThingKind(t.kind); }
 struct Footprint { float x, y; };       // whole length and width on the ground at scale 1, metres, along the shape's own axes
 // What a shape in src/render/shapes.cpp covers; {0, 0} for trees and hedges, which only have a trunk.
 constexpr Footprint footprint(ThingKind k) {
@@ -63,6 +68,16 @@ struct Fort {
     float strength = 0;                 // concrete works to the kilometre of line, or in the area
     float doubt = 1;                    // how far the position may be out, km
     std::vector<double> xy;             // map metres
+};
+
+// How people build, by region (data/map/regions.tsv). `stems` are the names under which its models go, best first: a
+// cottage of this region is Cottage_<stem>_1, _2, ...; the next stem is taken where the first has none.
+struct Region {
+    std::string name;
+    std::vector<std::string> stems;
+    std::vector<uint8_t> countries;     // of 1 September 1939; empty: any
+    double west = -180, south = -90, east = 180, north = 90;
+    float above = -1000;                // the country around is at least this high, metres
 };
 
 // A bridge as it stands on the map. Made from a Crossing and the ground; only `state` ever changes.
@@ -132,6 +147,9 @@ public:
 
     Look look(double x, double y) const;                                    // building style, field layout, trees; from europe.land
 
+    uint8_t region(double x, double y) const;                               // index into regions; 0 where nothing fits
+
+    std::vector<Region> regions;                                            // in the file's order; the first that fits a place is its region
     std::vector<Country> countries;
     std::vector<Place> places;                  // most important first
     std::vector<uint8_t> owner;                 // country id per kilometre
@@ -167,6 +185,7 @@ private:
     void openForts(const std::string& path);
     void openWorks(const std::string& path);
     void openBases(const std::string& path);
+    void openRegions(const std::string& path);
     std::shared_ptr<const Chunk> chunk(int level, int64_t x, int64_t y) const;     // never null
     template <class F> void chunks(double x0, double y0, double x1, double y1, F f) const;
 

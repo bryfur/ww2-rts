@@ -839,7 +839,7 @@ Models::Models() {
         b.part = 0, b.at = {0, 0, 0};
         if (man(Model(m))) b.soldier(m / 3, m % 3 == 2 ? 0 : m % 3 + 1, near);
         else switch (Model(m)) {
-        case Horse: b.horse(near); break;
+        case Horse: case HorseDraught: b.horse(near); break;
         case Pz1: b.panzer1(near, false); break;
         case PzCommand: b.panzer1(near, true); break;
         case Pz1Turret: b.panzer1Turret(near); break;

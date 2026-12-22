@@ -18,7 +18,7 @@ void main() {
     vec4 b = texture(base, vUv), s = texture(surface, vUv);
     vec3 n = normalize(vNormal);
     vec3 v = -normalize(vPos);
-    if (!gl_FrontFacing && kind != TREE) n = -n;            // the inside of a shield or a tilt
+    if (gl_FrontFacing && kind != TREE) n = -n;            // seen from behind (in our pictures y runs down): the inside of a shield or a tilt
 #ifdef CUT
     if (kind == TREE) {                                     // leaves fall in their order; what is left are twigs
         float bare = 1.0 - leaves(frame.season + 0.25 * (float(i.tint & 0xffu) / 255.0 - 0.5));

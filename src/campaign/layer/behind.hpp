@@ -16,6 +16,7 @@ public:
     void init(deploy::Chart& chart, const battlefield::Layout& layout, Game& g);        // adds its outfits to Game::outfits
     // Once a frame, after the divisions have been put among Game::stands. `known`: as for Stage.
     void update(View& v, Game& g, const campaign::Campaign& c, const std::function<int(int)>& known);
+    void heard(const campaign::Campaign& c) { losses_.hear(c); }
     void clear();
     void stop();
 private:
@@ -33,7 +34,7 @@ private:
     // Under the lock:
     std::mutex mutex_;
     std::condition_variable wake_;
-    std::vector<deploy::Stream> streams_;
+    std::shared_ptr<const deploy::Glimpse> news_;               // what the war says round the camera
     std::shared_ptr<const campaign::Ground> ground_;
     uint8_t player_ = 0;
     uint64_t friends_ = 0;

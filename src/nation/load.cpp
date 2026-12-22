@@ -83,7 +83,8 @@ const char* const kNeedId[NPart] = {"shells", "petrol", "diesel", "avgas", "dead
 bool curve(Files& f, const std::string& id, int month, int64_t v) {
     Data& d = *f.data;
     Curve* c = id == "productivity" ? &d.productivity : id == "copper_shell" ? &d.copperShell : id == "copper_arms" ? &d.copperArms : id == "steel_shell" ? &d.steelShell
-        : id == "foreign" ? &d.foreign : id == "harvest" ? &d.harvest : id == "rail_weather" ? &d.railWeather : id == "camps" ? &d.camps : nullptr;
+        : id == "foreign" ? &d.foreign : id == "harvest" ? &d.harvest : id == "rail_weather" ? &d.railWeather : id == "camps" ? &d.camps
+        : id == "exports" ? &d.exports : id == "invisibles" ? &d.invisibles : id == "invisibles_free" ? &d.invisiblesFree : id == "labour_service" ? &d.labour : id == "income" ? &d.income : nullptr;
     if (!c && id.rfind("route.", 0) == 0) { int r = d.route(std::string_view(id).substr(6)); if (r >= 0) c = &d.routes[size_t(r)].scale; }
     if (!c) return false;
     c->at.push_back({month, v});
@@ -99,6 +100,11 @@ bool event(Economy* e, Replay* r, const Data& d, const std::string& key, int64_t
         if (e && m >= 0) e->seize(Mat(m), v * 1000, from); else if (e && g >= 0) e->seize(g, v, from);
         return m >= 0 || g >= 0;
     }
+    if (a == "gain") {                                          // what a country brings: thousands of RM, or thousands of people
+        if (e) b == "exchange" ? e->gain(v) : e->join(b == "workers" ? v * 1000 : 0, b == "men" ? v * 1000 : 0, b == "trained" ? v * 1000 : 0);
+        return b == "exchange" || b == "workers" || b == "men" || b == "trained";
+    }
+    if (a == "war") { if (e) e->mobilise(); return true; }
     if (a == "bomb") {
         int p = pick(kPlantId, b), s = pick(kShopId, b);
         if (e && p >= 0 && p < kPlants) e->bomb(Plant(p), int(v)); else if (e && s >= 0) e->bomb(Shop(s), int(v));
@@ -162,7 +168,7 @@ bool patterns(const std::string& folder, const std::string& own, Data& d, Table&
         add(w.name, 1, 0);
         if (!missing.empty()) { error = t.where(i) + ": " + w.name + " has equipment the economy does not know: " + missing; return false; }
         w.need[Tractor] = int(t.number(i, "tractor")), w.need[Truck] = std::max(0, of->second[2] - w.need[Tractor]);
-        if (!real[size_t(w.type)]) {                            // the real ones take the place of ours
+        if (!real[size_t(w.type)] && w.from <= d.begins + 31) {  // the real ones take the place of ours; one that comes later stands beside it
             real[size_t(w.type)] = 1;
             std::erase_if(d.army, [&](auto& a) { return a.first == w.type; });
             d.patterns[size_t(w.type)] = w;
@@ -179,7 +185,7 @@ bool patterns(const std::string& folder, const std::string& own, Data& d, Table&
 
 bool load(const std::string& folder, Files& f, std::string& error, const std::string& start) {
     Data& d = *f.data;
-    if (!start.empty() && !readDate(start, d.begins)) { error = "no such start: " + start; return false; }
+    if (!readDate(start, d.begins)) { error = "no such start: " + start; return false; }
     auto at = [&](const std::string& name) { const std::string own = folder + "/" + start + "/" + name; return !start.empty() && std::filesystem::exists(own) ? own : folder + "/" + name; };
     auto fail = [&](const Table& t, size_t row, const std::string& why) { error = t.where(row) + ": " + why; return false; };
     Table t;
@@ -198,13 +204,14 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
         if (a == "stock" && (n = pick(kMatId, b)) >= 0) to = &d.stock[n];
         if (a == "shells" && (n = pick(kShellId, b)) >= 0) to = &d.shells[n];
         if (a == "capacity" && (n = pick(kPlantId, b)) >= 0 && n < kPlants) to = &d.capacity[n];
+        if (a == "norm" && (n = pick(kPlantId, b)) >= 0 && n < kPlants) to = &d.norm[n];
         if (a == "floor" && (n = pick(kShopId, b)) >= 0) to = &d.floor[n];
         if (a == "men" && (n = pick(kPoolId, b)) >= 0) to = &d.men[n];
         if (a == "women" && (n = pick(kPoolId, b)) >= 0) to = &d.women[n];
         if (a == "foreign" && (n = pick(kPoolId, b)) >= 0) to = &d.foreignShare[n];
         if (a == "service" && (n = pick(kServiceId, b)) >= 0) to = &d.service[n];
         if (to) *to = v, given.push_back(to);
-        else if (dot == std::string::npos) d.tune.push_back({key, v});
+        else if (dot == std::string::npos || a == "war") d.tune.push_back({key, v});
         else return fail(t, i, "unknown key " + key);
     }
 
@@ -215,6 +222,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
     if (!all("stock", d.stock, kMats) || !all("shells", d.shells, kShells) || !all("capacity", d.capacity, kPlants) || !all("floor", d.floor, kShops) || !all("men", d.men, kPools) || !all("women", d.women, kPools)
         || !all("foreign", d.foreignShare, kPools) || !all("service", d.service, kServices)) return false;
     for (int i = 0; i < kPlants; ++i) if (d.capacity[i] <= 0) { error = folder + "/start.tsv: capacity of " + kPlantId[i] + " must be more than nothing"; return false; }
+    for (int i = 0; i < kPlants; ++i) if (!d.norm[i]) d.norm[i] = d.capacity[i];
 
     if (!open("designs.tsv")) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
@@ -249,7 +257,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
         if (!t.at(i, "from").empty() && !readDate(t.at(i, "from"), r.from)) return fail(t, i, "bad date");
         if (!t.at(i, "until").empty() && !readDate(t.at(i, "until"), r.until)) return fail(t, i, "bad date");
         for (int k = 0; k < 12; ++k) r.month[k] = int64_t(std::llround(t.number(i, months[k]) * 1e6));
-        r.pay = int(t.number(i, "pay")), r.open = t.number(i, "open") != 0;
+        r.pay = int(t.number(i, "pay")), r.open = t.number(i, "open") != 0, r.price = int64_t(t.number(i, "price")), r.free = int(t.number(i, "free"));
         d.routes.push_back(r);
     }
 
@@ -263,7 +271,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
     if (!open("types.tsv")) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
         Type y;
-        y.id = t.at(i, "id"), y.name = t.at(i, "name"), y.men = int(t.number(i, "men")), y.horses = int(t.number(i, "horses")), y.weeks = int(t.number(i, "weeks")), y.division = t.number(i, "division") != 0, y.air = t.at(i, "service") == "air";
+        y.id = t.at(i, "id"), y.name = t.at(i, "name"), y.men = int(t.number(i, "men")), y.horses = int(t.number(i, "horses")), y.weeks = int(t.number(i, "weeks")), y.division = t.number(i, "division") != 0, y.wave = int(t.number(i, "wave")), y.air = t.at(i, "service") == "air";
         std::istringstream in(t.at(i, "equipment"));
         for (std::string w; in >> w;) {
             size_t eq = w.find('=');
@@ -303,11 +311,17 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
         Land l{t.at(i, "name"), d.region(t.at(i, "region")), {}};
         if (l.region < 0) return fail(t, i, "no such region");
         static const char* const year[kHarvests] = {"1939", "1940", "1941", "1942", "1943", "1944"};
+        l.workers = int(t.number(i, "workers"));
+        if (int day = 0; l.workers) { if (!readDate(t.at(i, "since"), day)) return fail(t, i, "bad date"); l.since = monthOf(day); }
         for (int k = 0; k < kHarvests; ++k) l.month[k] = int64_t(t.number(i, year[k]) * 1e6);
         d.lands.push_back(l);
     }
 
-    if (!open("facts.tsv")) return false;
+    // The record of the war, and for a start before it that of the years between.
+    if (!open("")) return false;
+    for (const std::string& file : {start.empty() ? std::string() : folder + "/" + start + "/facts.tsv", folder + "/facts.tsv"}) if (!file.empty()) {
+    if (!std::filesystem::exists(file) && file != folder + "/facts.tsv") continue;
+    if (t = Table(); !t.read(file, error)) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
         int day;
         if (!readDate(t.at(i, "month"), day)) return fail(t, i, "bad date");
@@ -316,6 +330,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
         if (place >> x.lon >> x.lat) x.placed = true; else if (!t.at(i, "place").empty()) return fail(t, i, "place is not a longitude and a latitude");
         x.by = t.at(i, "by");
         d.facts.push_back(x);
+    }
     }
 
     for (int which = 0; which < 2; ++which) {
@@ -328,6 +343,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
                 c.from = int(at - d.robbed.begin());
                 if (at == d.robbed.end()) d.robbed.push_back(whose);
             }
+            if (which) c.war = t.at(i, "war");
             if (!c.needs.empty() && d.region(c.needs) < 0) return fail(t, i, "unknown region " + c.needs);
             if (!readDate(t.at(i, "date"), c.day)) return fail(t, i, "bad date");
             Policy probe;
@@ -355,8 +371,22 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
         l.nation = t.at(i, "nation"), l.what = t.at(i, "what"), l.amount = int64_t(t.number(i, "amount")), l.note = t.at(i, "note"), l.source = t.at(i, "source");
         f.others.lines.push_back(l);
     }
+    if (!open("powers.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        int day;
+        if (!readDate(t.at(i, "month"), day)) return fail(t, i, "bad date");
+        f.powers.points.push_back({t.at(i, "nation"), t.at(i, "what"), monthOf(day), t.number(i, "value"), t.at(i, "source"), t.at(i, "note")});
+        if (auto& p = f.powers.points; p.size() > 1 && p[p.size() - 2].nation == p.back().nation && p[p.size() - 2].what == p.back().what && p[p.size() - 2].month >= p.back().month) return fail(t, i, "the points of one line must follow each other in time");
+    }
     if (!open("")) return false;
     std::stable_sort(f.others.lines.begin(), f.others.lines.end(), [](auto& a, auto& b) { return a.day < b.day; });
+
+    d.peace = std::any_of(d.tune.begin(), d.tune.end(), [](auto& x) { return x.first == "exchange"; });
+    if (d.peace) {                                              // rows "war.KEY" take the place of KEY with mobilisation
+        auto war = std::make_shared<Data>(d);
+        for (auto& x : war->tune) if (auto w = std::find_if(d.tune.begin(), d.tune.end(), [&](auto& y) { return y.first == "war." + x.first; }); w != d.tune.end()) x.second = w->second;
+        d.war = war;
+    }
 
     // A dry month names every figure the rules ask for, so that a missing one is an error here and not a silent zero.
     Economy e;

@@ -1,0 +1,40 @@
+type	company_type	count	role	source
+# Companies of the Czechoslovak divisions of 1938, columns as in company_layout.tsv. On paper: many divisions lacked their anti-tank guns, most of them given to the border sectors, and a tenth to a half of their men; units_1938-10-01.tsv has it by division.
+Czechoslovak infantry division, 1938	Czechoslovak rifle company	27	rifle battalions	cswiki; haugland; fidler; ours
+Czechoslovak infantry division, 1938	Czechoslovak machine-gun company	9	rifle battalions	cswiki; haugland; fidler; ours
+Czechoslovak infantry division, 1938	Czechoslovak heavy weapons company	3	regiments	cswiki; haugland; fidler; ours
+Czechoslovak infantry division, 1938	Czechoslovak cavalry squadron	1	reconnaissance	cswiki; haugland; fidler; ours
+Czechoslovak infantry division, 1938	Czechoslovak bicycle company	1	reconnaissance	cswiki; haugland; fidler; ours
+Czechoslovak infantry division, 1938	Czechoslovak light tank platoon	1	reconnaissance	cswiki; haugland; fidler; ours
+Czechoslovak infantry division, 1938	Czechoslovak field gun battery	5	artillery	cswiki; haugland; fidler; ours
+Czechoslovak infantry division, 1938	Czechoslovak howitzer battery	4	artillery	cswiki; haugland; fidler; ours
+Czechoslovak infantry division, 1938	Czechoslovak engineer company	1	engineers	cswiki; haugland; fidler; ours
+Czechoslovak border sector, 1938	Czechoslovak rifle company	27	rifle battalions	cswiki; haugland; fidler; ours
+Czechoslovak border sector, 1938	Czechoslovak machine-gun company	9	rifle battalions	cswiki; haugland; fidler; ours
+Czechoslovak border sector, 1938	Czechoslovak heavy weapons company	4	regiments	cswiki; haugland; fidler; ours
+Czechoslovak border sector, 1938	Czechoslovak works garrison company	12	works	cswiki; haugland; fidler; ours
+Czechoslovak border sector, 1938	Czechoslovak cavalry squadron	1	reconnaissance	cswiki; haugland; fidler; ours
+Czechoslovak border sector, 1938	Czechoslovak light tank platoon	2	reconnaissance	cswiki; haugland; fidler; ours
+Czechoslovak border sector, 1938	Czechoslovak field gun battery	6	artillery	cswiki; haugland; fidler; ours
+Czechoslovak border sector, 1938	Czechoslovak howitzer battery	4	artillery	cswiki; haugland; fidler; ours
+Czechoslovak border sector, 1938	Czechoslovak engineer company	1	engineers	cswiki; haugland; fidler; ours
+Czechoslovak group for securing works, 1938	Czechoslovak rifle company	18	rifle battalions	cswiki; haugland; fidler; ours
+Czechoslovak group for securing works, 1938	Czechoslovak machine-gun company	6	rifle battalions	cswiki; haugland; fidler; ours
+Czechoslovak group for securing works, 1938	Czechoslovak works garrison company	8	works	cswiki; haugland; fidler; ours
+Czechoslovak group for securing works, 1938	Czechoslovak field gun battery	4	artillery	cswiki; haugland; fidler; ours
+Czechoslovak group for securing works, 1938	Czechoslovak engineer company	1	engineers	cswiki; haugland; fidler; ours
+Czechoslovak fast division, 1938	Czechoslovak cavalry squadron	8	cavalry brigade	cswiki; haugland; fidler; ours
+Czechoslovak fast division, 1938	Czechoslovak machine-gun squadron	2	cavalry brigade	cswiki; haugland; fidler; ours
+Czechoslovak fast division, 1938	Czechoslovak bicycle company	3	cavalry brigade	cswiki; haugland; fidler; ours
+Czechoslovak fast division, 1938	Czechoslovak machine-gun company	1	cavalry brigade	cswiki; haugland; fidler; ours
+Czechoslovak fast division, 1938	Czechoslovak howitzer battery	3	cavalry brigade	cswiki; haugland; fidler; ours
+Czechoslovak fast division, 1938	Czechoslovak motorised rifle company	6	motorised brigade	cswiki; haugland; fidler; ours
+Czechoslovak fast division, 1938	Czechoslovak motorised machine-gun company	2	motorised brigade	cswiki; haugland; fidler; ours
+Czechoslovak fast division, 1938	Czechoslovak light tank company	6	motorised brigade	cswiki; haugland; fidler; ours
+Czechoslovak fast division, 1938	Czechoslovak motorised battery	3	motorised brigade	cswiki; haugland; fidler; ours
+Czechoslovak fast division, 1938	Czechoslovak light tank company	1	reconnaissance	cswiki; haugland; fidler; ours
+Czechoslovak fast division, 1938	Czechoslovak armoured car company	1	reconnaissance	cswiki; haugland; fidler; ours
+Czechoslovak fast division, 1938	Czechoslovak motorcycle company	1	reconnaissance	cswiki; haugland; fidler; ours
+Czechoslovak fast division, 1938	Czechoslovak motorised gun company	3	division	cswiki; haugland; fidler; ours
+Czechoslovak fast division, 1938	Czechoslovak anti-aircraft company	2	division	cswiki; haugland; fidler; ours
+Czechoslovak fast division, 1938	Czechoslovak engineer company	1	engineers	cswiki; haugland; fidler; ours

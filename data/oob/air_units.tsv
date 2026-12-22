@@ -26,7 +26,7 @@ ger_l_ivkgzbv2	ger_air_tr	Germany	unit	transport	IV./KGzbV 2	Alefeld	Breslau-Gan
 ger_l_stabkgzbv172	ger_air_tr	Germany	unit	staff	Stab/KGzbV 172	von Gablenz	Berlin-Tempelhof	52.473	13.403				1939-09-01		ww2dk	high	
 ger_l_ikgzbv172	ger_air_tr	Germany	unit	transport	I./KGzbV 172	Krause	Berlin-Tempelhof	52.473	13.403	Ju 52	26	16	1939-09-01		ww2dk	high	
 ger_l_iikgzbv172	ger_air_tr	Germany	unit	transport	II./KGzbV 172	Babekuhl	Berlin-Tempelhof	52.473	13.403	Ju 52	26	0	1939-09-01		ww2dk	high	
-ger_air_lf2	ger_air	Germany	command	command	Luftflotte 2	Felmy	Braunschweig	52.250	10.500				1939-09-01		ww2dk	high	
+ger_air_lf2	ger_air	Germany	command	command	Luftflotte 2	Felmy	Braunschweig	52.250	10.500				1939-09-01	ger_ag_c	ww2dk,memory (supports)	high	
 ger_l_1f122	ger_air_lf2	Germany	unit	reconnaissance	1.(F)/122	Wappenhaus	Goslar	51.904	10.428	Do 17P	12	10	1939-09-01		ww2dk	high	
 ger_l_2f122	ger_air_lf2	Germany	unit	reconnaissance	2.(F)/122		Münster	51.970	7.620	He 111H	11	10	1939-09-01		ww2dk	high	
 ger_l_wekusta26	ger_air_lf2	Germany	unit	weather	Wekusta 26	von Rotberg	Braunschweig	52.250	10.500	Do 17P	6	6	1939-09-01		ww2dk	high	
@@ -57,7 +57,7 @@ ger_l_iijg26	ger_air_lg6	Germany	unit	fighter	II./JG26	Knüppel	Bönninghardt	51
 ger_l_11nlg2	ger_air_lg6	Germany	unit	night fighter	11.(N)/LG2	Bascilla	Köln-Ostheim	50.940	7.050	Bf 109D	9	9	1939-09-01		ww2dk	high	
 ger_l_ijg52	ger_air_lg6	Germany	unit	fighter	I./JG52	von Pfeil und Ellguth	Bonn-Hangelar	50.769	7.163	Bf 109E	48	38	1939-09-01		ww2dk	high	
 ger_l_iizg26	ger_air_lg6	Germany	unit	heavy fighter	II./ZG26	Vollbracht	Werl	51.555	7.914	Bf 109D	48	45	1939-09-01		ww2dk	high	
-ger_air_lf3	ger_air	Germany	command	command	Luftflotte 3	Sperrle	Roth bei Nürnberg	49.248	11.091				1939-09-01		ww2dk	high	
+ger_air_lf3	ger_air	Germany	command	command	Luftflotte 3	Sperrle	Roth bei Nürnberg	49.248	11.091				1939-09-01	ger_ag_c	ww2dk,memory (supports)	high	
 ger_l_1f123	ger_air_lf3	Germany	unit	reconnaissance	1.(F)/123		Ansbach	49.305	10.593	Do 17P	12	11	1939-09-01		ww2dk	high	
 ger_l_2f123	ger_air_lf3	Germany	unit	reconnaissance	2.(F)/123	von Normann	Würzburg	49.800	9.950	Do 17P	12	12	1939-09-01		ww2dk	high	
 ger_l_wekusta51	ger_air_lf3	Germany	unit	weather	Wekusta 51	Nissen	Roth	49.248	11.091	He 111J	6	6	1939-09-01		ww2dk	high	
@@ -83,11 +83,11 @@ ger_l_ijg53	ger_air_lg12	Germany	unit	fighter	I./JG53	von Janson	Kirchberg	49.94
 ger_l_iijg53	ger_air_lg12	Germany	unit	fighter	II./JG53	Frhr. von Maltzahn	Mannheim-Sandhofen	49.560	8.460	Bf 109E	44	38	1939-09-01		ww2dk	high	
 ger_air_lg13	ger_air_lf3	Germany	command	command	Air District XIII	Heilingbrunner	Nürnberg	49.450	11.080				1939-09-01		ww2dk	high	
 ger_l_ijg70	ger_air_lg13	Germany	unit	fighter	I./JG70	Kithil	Herzogenaurach	49.568	10.886	Bf 109D	50	21	1939-09-01		ww2dk	high	
-ger_air_lf1	ger_air	Germany	command	command	Luftflotte 1	Kesselring	Stettin-Henningsholm	53.460	14.640				1939-09-01		ww2dk	high	
+ger_air_lf1	ger_air	Germany	command	command	Luftflotte 1	Kesselring	Stettin-Henningsholm	53.460	14.640				1939-09-01	ger_ag_n	ww2dk,memory (supports)	high	
 ger_l_1f121	ger_air_lf1	Germany	unit	reconnaissance	1.(F)/121	Klinkicht	Stargard-Klützow	53.280	14.980	Do 17P/F	12	10	1939-09-01		ww2dk	high	
 ger_l_3f121	ger_air_lf1	Germany	unit	reconnaissance	3.(F)/121		Stargard-Klützow	53.280	14.980	Do 17P/F	12	7	1939-09-01		ww2dk	high	
 ger_l_wekusta1	ger_air_lf1	Germany	unit	weather	Wekusta 1	Woyna	Stargard	53.337	15.050	He 111J	3	3	1939-09-01		ww2dk	high	
-ger_air_fd1	ger_air_lf1	Germany	command	command	1st Air Division	Grauert	Schönfeld/Crössinsee	53.500	16.000				1939-09-01		ww2dk	high	
+ger_air_fd1	ger_air_lf1	Germany	command	command	1st Air Division	Grauert	Schönfeld/Crössinsee	53.500	16.000				1939-09-01	ger_a4	ww2dk,memory (supports)	high	Works for the 4th Army over the Corridor, then for the whole of Army Group North
 ger_l_stabkg1	ger_air_fd1	Germany	unit	bomber	Stab/KG1	Kessler	Kolberg	54.176	15.583	He 111H	9	9	1939-09-01		ww2dk	high	
 ger_l_ikg1	ger_air_fd1	Germany	unit	bomber	I./KG1	Krauss	Kolberg	54.176	15.583	He 111H	38	34	1939-09-01		ww2dk	high	
 ger_l_ikg152	ger_air_fd1	Germany	unit	bomber	I./KG152	Kosch	Pinnow-Plathe	53.800	15.250	He 111H	37	34	1939-09-01		ww2dk	high	
@@ -102,13 +102,13 @@ ger_l_izg1	ger_air_fd1	Germany	unit	heavy fighter	I./ZG1	Huth	Mühlen I	53.550	1
 ger_l_ijlg2	ger_air_fd1	Germany	unit	fighter	I.(J)/LG2	Trübenbach	Malzkow	54.420	17.170	Bf 109E	42	33	1939-09-01		ww2dk	medium	the position of the airfield is our reading
 ger_l_2f121	ger_air_fd1	Germany	unit	reconnaissance	2.(F)/121	Wenz	Schönfeld/Crössinsee	53.500	16.000	Do 17P/F	11	10	1939-09-01		ww2dk	high	
 ger_l_jgr101iizg1	ger_air_fd1	Germany	unit	heavy fighter	JGr.101 (II./ZG1)	Reichardt	Lichtenau	53.550	16.900	Bf 109E	48	48	1939-09-01		ww2dk	medium	the position of the airfield is our reading
-ger_air_op	ger_air_lf1	Germany	command	command	Luftwaffe Command East Prussia	Wimmer	Königsberg-Ballith	54.760	20.420				1939-09-01		ww2dk	high	
+ger_air_op	ger_air_lf1	Germany	command	command	Luftwaffe Command East Prussia	Wimmer	Königsberg-Ballith	54.760	20.420				1939-09-01	ger_a3	ww2dk,memory (supports)	high	Works for the 3rd Army
 ger_l_stabkg3	ger_air_op	Germany	unit	bomber	Stab/KG3	von Chamier-Glisczinski	Elbing	54.154	19.403	Do 17Z	9	7	1939-09-01		ww2dk	high	
 ger_l_iikg3	ger_air_op	Germany	unit	bomber	II./KG3	Munske	Heiligenbeil	54.464	19.938	Do 17Z	38	36	1939-09-01		ww2dk	high	
 ger_l_iiikg3	ger_air_op	Germany	unit	bomber	III./KG3	Neuhüttler	Heiligenbeil	54.464	19.938	Do 17Z	39	30	1939-09-01		ww2dk	high	
 ger_l_istg1	ger_air_op	Germany	unit	dive bomber	I./St.G.1	Hozzel	Elbing	54.154	19.403	Do 17P Ju 87B	41	40	1939-09-01		ww2dk	high	
 ger_l_1f120	ger_air_op	Germany	unit	reconnaissance	1.(F)/120	Schub	Neuhausen	54.773	20.605	Do 17P	12	11	1939-09-01		ww2dk	high	
-ger_air_ld	ger_air_lf1	Germany	command	command	Luftwaffe Demonstration Division	Förster	Gut Wickbold/Jesau	54.630	20.500				1939-09-01		ww2dk	high	
+ger_air_ld	ger_air_lf1	Germany	command	command	Luftwaffe Demonstration Division	Förster	Gut Wickbold/Jesau	54.630	20.500				1939-09-01	ger_a3	ww2dk,memory (supports)	high	Works for the 3rd Army, from the first days against Warsaw too
 ger_l_stablg1	ger_air_ld	Germany	unit	bomber	Stab/LG1	Dr. Knauss	Neuhausen	54.773	20.605	He 111H	9	8	1939-09-01		ww2dk	high	
 ger_l_iilg1	ger_air_ld	Germany	unit	bomber	II./LG1	Dobratz	Powunden	54.897	20.580	He 111H	39	34	1939-09-01		ww2dk	high	
 ger_l_iiilg1	ger_air_ld	Germany	unit	bomber	III./LG1	Bormann	Prowehren	54.760	20.330	He 111H	39	32	1939-09-01		ww2dk	high	
@@ -128,10 +128,10 @@ ger_air_lg4	ger_air_lf1	Germany	command	command	Air District IV	Mayer	Dresden	51
 ger_l_stabjg3	ger_air_lg4	Germany	unit	fighter	Stab/JG3	Ibel	Zerbst	51.966	12.085	Bf 109E	3	3	1939-09-01		ww2dk	high	
 ger_l_ijg3	ger_air_lg4	Germany	unit	fighter	I./JG3	von Houwald	Brandis	51.336	12.610	Bf 109E	44	38	1939-09-01		ww2dk	high	
 ger_l_ijg20	ger_air_lg4	Germany	unit	fighter	I./JG20	Lehmann	Sprottau	51.566	15.537	Bf 109E	37	36	1939-09-01		ww2dk	high	
-ger_air_lf4	ger_air	Germany	command	command	Luftflotte 4	Löhr	Reichenbach	50.730	16.650				1939-09-01		ww2dk	high	
+ger_air_lf4	ger_air	Germany	command	command	Luftflotte 4	Löhr	Reichenbach	50.730	16.650				1939-09-01	ger_ag_s	ww2dk,memory (supports)	high	
 ger_l_3f123	ger_air_lf4	Germany	unit	reconnaissance	3.(F)/123	Liebe-Piderit	Schweidnitz	50.844	16.489	Do 17P	12	12	1939-09-01		ww2dk	high	
 ger_l_wekusta76	ger_air_lf4	Germany	unit	weather	Wekusta 76	Dr. Dubois	Schweidnitz	50.844	16.489	He 111J	3	3	1939-09-01		ww2dk	high	
-ger_air_fd2	ger_air_lf4	Germany	command	command	2nd Air Division	Loerzer	Grottkau	50.698	17.384				1939-09-01		ww2dk	high	
+ger_air_fd2	ger_air_lf4	Germany	command	command	2nd Air Division	Loerzer	Grottkau	50.698	17.384				1939-09-01	ger_a10	ww2dk,memory (supports)	high	Airfields and railways ahead of the whole of Army Group South first, then the 10th and the 14th Army
 ger_l_stabkg4	ger_air_fd2	Germany	unit	bomber	Stab/KG4	Fiebig	Oels	51.213	17.390	He 111P	6	6	1939-09-01		ww2dk	high	
 ger_l_ikg4	ger_air_fd2	Germany	unit	bomber	I./KG4	Maier	Langenau	51.150	17.200	He 111P	27	27	1939-09-01		ww2dk	medium	the position of the airfield is our reading
 ger_l_iikg4	ger_air_fd2	Germany	unit	bomber	II./KG4	Erdmann	Oels	51.213	17.390	He 111P	30	30	1939-09-01		ww2dk	high	
@@ -146,7 +146,7 @@ ger_l_iiikg77	ger_air_fd2	Germany	unit	bomber	III./KG77	von Stutterheim	Brieg	50
 ger_l_istg2	ger_air_fd2	Germany	unit	dive bomber	I./St.G.2	Dinort	Nieder-Ellguth	50.500	18.100	Do 17P Ju 87B	41	40	1939-09-01		ww2dk	high	
 ger_l_izg76	ger_air_fd2	Germany	unit	heavy fighter	I./ZG76	Reinecke	Ohlau	50.947	17.293	Bf 110C	35	31	1939-09-01		ww2dk	high	
 ger_l_3f122	ger_air_fd2	Germany	unit	reconnaissance	3.(F)/122	Schneider	Woisselsdorf	50.660	17.420	Do 17P	12	10	1939-09-01		ww2dk	high	
-ger_air_ff	ger_air_lf4	Germany	command	command	Air Commander for Special Duties	von Richthofen	Oppeln	50.685	17.931				1939-09-01		ww2dk	high	
+ger_air_ff	ger_air_lf4	Germany	command	command	Air Commander for Special Duties	von Richthofen	Oppeln	50.685	17.931				1939-09-01	ger_a10	ww2dk,enwiki	high	Close support of the 10th Army, its dive bombers and ground attack aircraft move up behind it from 8 September
 ger_l_stabstg77	ger_air_ff	Germany	unit	dive bomber	Stab/St.G.77	Schwartzkopf	Neudorf	50.640	17.970	Ju 87B	3	3	1939-09-01		ww2dk	high	
 ger_l_istg77	ger_air_ff	Germany	unit	dive bomber	I./St.G.77	von Dalwigk	Ottmuth	50.480	17.980	Do 17P Ju 87B	42	37	1939-09-01		ww2dk	high	
 ger_l_iistg77	ger_air_ff	Germany	unit	dive bomber	II./St.G.77	von Schönborn	Neudorf	50.640	17.970	Do 17P Ju 87B	42	41	1939-09-01		ww2dk	high	

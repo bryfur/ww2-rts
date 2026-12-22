@@ -8,6 +8,7 @@
 // Never a paper about persecution, the treatment of prisoners or forced labour, and none whose answers do not differ in
 // something the player can see later.
 #pragma once
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -15,6 +16,9 @@ namespace app {
 
 struct Paper {
     std::string id;                                             // "steel:1939-10"; never used twice in a war. What stands before the colon is whose it is
+    // A question has answers. A notice is read and put away. The record says what the regime did, with the source under every
+    // entry: it has no answers and never will.
+    enum Kind : uint8_t { Question, Notice, Record } kind = Question;
     std::string from, title;                                    // "Army Ordnance Office"; "Steel for the fourth quarter"
     std::string text;                                           // what there is to decide, in a few sentences; a line break begins a paragraph
     int hour = 0, due = 0;                                      // of the war: when it came, and when the standing answer holds
@@ -22,7 +26,9 @@ struct Paper {
         std::string word;                                       // on the button, a few words: "Give it to the railway"
         std::string price;                                      // "40,000 t of steel, 900 lorries less by March". Never empty: an answer without a price is no decision
     };
-    std::vector<Answer> answers;                                // two to four
+    std::vector<Answer> answers;                                // two to four; none for a notice and the record
+    struct Entry { std::string text, source; bool placed = false; double x = 0, y = 0; };
+    std::vector<Entry> entries;                                 // of a notice or the record: below the text, each with where it is known from and, if it is one place, where that lies
     int standing = 0;                                           // the answer that holds without one
     bool state = false;                                         // war and peace: it stops the clock and lies on top. All others wait in the tray
     bool placed = false;                                        // it is about a place

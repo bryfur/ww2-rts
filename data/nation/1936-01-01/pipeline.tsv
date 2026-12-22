@@ -1,0 +1,16 @@
+# Works being built on 1 January 1936.
+plant	month	value	unit	source	confidence	note
+synthetic	1936-06	10	kt	ours	low	Works begun in 1934 and 1935: Leuna, Boehlen, Magdeburg, Scholven
+synthetic	1936-12	14	kt	ours	low	
+synthetic	1937-06	14	kt	ours	low	
+smelters	1936-05	1.2	kt	ours	low	
+smelters	1936-10	1.2	kt	ours	low	
+smelters	1937-04	1.2	kt	ours	low	
+powder	1936-05	1.2	kt	ours	low	
+powder	1936-10	1.5	kt	ours	low	
+powder	1937-04	1.5	kt	ours	low	
+oremines	1936-07	15	kt	ours	low	
+oremines	1937-01	20	kt	ours	low	
+oremines	1937-07	30	kt	ours	low	
+oremines	1937-11	40	kt	ours	low	Salzgitter
+buna	1937-03	0.25	kt	ours	low	Schkopau

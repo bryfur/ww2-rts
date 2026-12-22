@@ -63,6 +63,7 @@ struct Type {                                                   // data/oob/divi
     uint8_t nation = 0;
     int men = 0, horses = 0, trucks = 0, tanks = 0, guns = 0, antiTank = 0, battalions = 0, speed = 25;    // km a day
     bool motorised = false, armoured = false;
+    bool local = false;                                         // frontier guards, home guards: older men of the district, without a train of supplies. They stay near home
     enum Kind : uint8_t { Infantry, Cavalry, Mountain, Motor, Panzer, Fortress } kind = Infantry;          // read from the name
 };
 
@@ -611,6 +612,7 @@ private:
     void pact();
     void drill(int unit);
     void reserves();
+    void guards();
     void defend(int hq);
     int breakout(const Unit& u) const;
     int refuge(const Unit& u) const;

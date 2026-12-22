@@ -1,0 +1,21 @@
+# What could march tonight, in both years. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:Before_the_war
+wait 3
+key F8
+meet @tonight:away
+shot tonight1
+key Escape
+no @tonight:away
+key Escape
+wait 0.3
+click @menu:Begin_anew
+click @menu:New_war
+wait 3
+click @decide:yes
+wait 0.5
+click @tonight
+meet @tonight:away
+shot tonight2
+click @tonight:away
+no @tonight:away

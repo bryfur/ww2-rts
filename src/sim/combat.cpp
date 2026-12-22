@@ -487,7 +487,7 @@ void Battle::grapple() {
 // Can the carts and lorries come up to it? Not under fire, on the move, or in front of the enemy.
 bool Battle::supplied(int i) const {
     const Company& c = companies[size_t(i)];
-    if (roofed(c) >= 0.5f) return !c.moving && !c.fired && c.suppression <= 100 && !full(c);      // it lies in the cellar
+    if (roofed(c) >= 0.5f) return !c.moving && (!c.fired || types[c.type].branch == Branch::Artillery) && c.suppression <= 100 && !full(c);      // it lies in the cellar
     if (c.cut || c.moving || (c.fired && types[c.type].branch != Branch::Artillery) || c.suppression > 100 || full(c)) return false;      // a battery is fed while it fires
     return !nearby(c.x, c.y, 9000, 9000, [&](int, const Quick& q) { return q.side != uint8_t(c.side) && q.flags & fEffective; });
 }

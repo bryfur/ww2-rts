@@ -32,7 +32,7 @@ struct Works { struct At { double x, y, faceX, faceY; int stands = 0; };       /
     int cell = -1; std::vector<At> line, great; };
 struct Layout { std::map<std::string, Works> works;
     std::map<uint8_t, std::shared_ptr<std::vector<Works::At>>> concrete;        // [nation]: every single work of its lines, for whoever holds the front there
-    struct Ring { double x, y, reach; int stands; };             // old forts round a town, whose casemates still stand something
+    struct Ring { double x, y, reach; int stands, posts; };      // works round a place: old forts whose casemates still stand something, or a few new ones; posts: for a company
     std::map<uint8_t, std::shared_ptr<std::vector<Ring>>> rings;                 // [nation]
     std::vector<Row> rows; std::vector<Kind> kinds; std::vector<Support> services; std::vector<Part> parts;
     // For finding things: rows of a division type; a kind by its name; the kinds the battle knows.

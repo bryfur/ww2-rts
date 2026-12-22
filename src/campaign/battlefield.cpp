@@ -177,7 +177,10 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
             fort.kind = map::Fort::Area, fort.width = float(std::atof(v[3].c_str())), fort.strength = float(std::atof(v[4].c_str())), fort.xy = {0, 0};
             if (!stands || std::sscanf(v[7].c_str(), "%lf %lf", &lon, &lat) != 2) continue;
             map::project(lon, lat, fort.xy[0], fort.xy[1]);
-            if (v[5] == "old") { auto& r = out.rings[who]; if (!r) r = std::make_shared<std::vector<Layout::Ring>>(); r->push_back({fort.xy[0], fort.xy[1], fort.width * 1000.0, stands}); continue; }
+            auto& r = out.rings[who];
+            if (!r) r = std::make_shared<std::vector<Layout::Ring>>();
+            r->push_back({fort.xy[0], fort.xy[1], fort.width * 1000.0, stands, v[5] == "old" ? 4 : 1});
+            if (v[5] == "old") continue;
             auto& each = out.concrete[who];
             if (!each) each = std::make_shared<std::vector<Works::At>>();
             for (auto& q : map::pillboxes(fort)) {

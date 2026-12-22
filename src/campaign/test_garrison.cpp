@@ -94,7 +94,13 @@ int main(int, char** argv) {
         auto book = [&] { const Unit& u = c.units[size_t(who)]; const Nation& n = c.nations[u.nation]; return int64_t(u.men) + n.dead + n.prisoners + n.scattered; };
         (void)book;
         const int64_t dead = c.nations[g.nation].dead;
-        for (int h = 0; h < 8; ++h) f.until(c.hour * 60 + 60, 2), c.step(), f.hour(c);
+        printf("       men by the hour:");
+        for (int h = 0; h < 8; ++h) {
+            f.until(c.hour * 60 + 60, 2);
+            int crews = 0, broken = 0;
+            if (const auto* o = f.find(id)) for (auto& s : o->tie.shares) if (s.unit == who && s.troop < 0) for (int i : s.companies) { const auto& m = o->battle->companies[size_t(i)]; if (!m.gone()) crews += m.men, broken += m.state == sim::State::Routed; }
+            c.step(), f.hour(c), printf(" %d (%d in the battle, %d companies running)%s", c.units[size_t(who)].men, crews, broken, h < 7 ? "," : "\n");
+        }
         const Unit& u = c.units[size_t(who)];
         printf("       eight hours later: %d men, %s; the attackers lost %d; its country counts %lld dead more\n", u.men, u.gone_() ? "gone" : f.of(who) ? "still in it" : "out of it",
                c.units[size_t(foes[0])].start - c.units[size_t(foes[0])].men + c.units[size_t(foes[1])].start - c.units[size_t(foes[1])].men, (long long)(c.nations[u.nation].dead - dead));

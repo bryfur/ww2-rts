@@ -386,6 +386,7 @@ def lying(turn=12, up=20, spread=1.0):
 
 
 def prone_aim(p, yaw=0.0, pitch=0.0, **more):
+    p.bipod = 1.0
     shoulder(p, yaw, pitch, at=V(0.095, 0.05, 0.035), left=(V(0.235, 0, -0.022), V(1, 0, 0), unit(V(0, 0.15, 1))), **more)
 
 
@@ -411,7 +412,7 @@ def _(t):                                       # one knee drawn up, head raised
 @move('Prone', 6.5)
 def _(t):                                       # nearly straight behind the rifle, legs wide
     p = lying(3, 22, 1.9)
-    prone_aim(p, -4 + 2.5 * S(t), 0.4 * S(2 * t))
+    prone_aim(p, 2 + 2.5 * S(t), 0.4 * S(2 * t))
     p.headr = rot(-8, 8, 11)
     return p
 
@@ -770,7 +771,7 @@ def rider(t, bob=0.0, lean=2.0, rock=0.0, reins=0.0):
     return p
 
 
-@move('Ride', 1.35, 2.0)
+@move('Ride', 1.15, 1.75)
 def _(t):                                       # at a walk, the right hand on the thigh
     p = rider(t, 0.012 * K(2 * t), 2, 1.0, 0.015 * S(2 * t))
     p.head = V(8 * S(t), 2, 0)
@@ -779,7 +780,7 @@ def _(t):                                       # at a walk, the right hand on t
     return p
 
 
-@move('Ride', 1.35, 2.0)
+@move('Ride', 1.15, 1.75)
 def _(t):                                       # both hands at the reins, looking round
     p = rider(t, 0.012 * K(2 * t), 5, 1.0, 0.015 * S(2 * t))
     p.head = V(-20 + 26 * S(t), 3, 0)
@@ -788,7 +789,7 @@ def _(t):                                       # both hands at the reins, looki
     return p
 
 
-@move('RideTrot', 0.80, 2.6)
+@move('RideTrot', 0.72, 2.6)
 def _(t):                                       # rising to the trot
     p = rider(t, 0.035 + 0.045 * S(t), 10, 0.4, 0.01 * S(2 * t))
     p.hand[1] = (V(0.33, -0.06, 1.84), V(0.75, 0.65, 0.05), V(0.25, -0.25, 1))
@@ -796,7 +797,7 @@ def _(t):                                       # rising to the trot
     return p
 
 
-@move('RideGallop', 0.50, 4.6)
+@move('RideGallop', 0.46, 4.6)
 def _(t):                                       # out of the saddle, bent over the neck
     p = rider(t, 0.075 + 0.030 * K(t), 34, 0.8, 0.10 + 0.05 * S(t))
     p.hips[0] -= 0.07
@@ -1156,7 +1157,7 @@ def surrender():
     low = stand(0.2)                            # bends and lets the rifle go
     low.hips, low.hipr, low.spine = V(-0.05, 0, 0.80), rot(0, 14), V(0, 26, 0)
     low.head = V(0, -4, 0)
-    hold(low, V(0.34, -0.12, 0.62), 62, -4, 0)
+    hold(low, V(0.26, -0.14, 0.66), 66, -4, 0)
     low.elbow = ready.elbow
     free = low.copy()
     free.hips, free.spine = V(-0.03, 0, 0.88), V(0, 14, 0)
@@ -1304,3 +1305,67 @@ for i, p in enumerate(a):                       # leads a horse that walks on hi
     sling(p, 1)
 arms(a, (0,), 20)
 add('LeadHorse', a, 1.10, 1.55)
+
+
+# ---- Hauling, carrying, signs ----
+a = marching(lean=30, crouch=0.07, duty=0.66, ahead=0.30, metres=1.20, push=58, strike=8, sway=0.02, chest=3)
+for i, p in enumerate(a):                       # on the drag rope of a gun, which runs over the shoulder: the rope's end is `prop`, x backwards
+    t = i / N
+    p.head = V(0, 12, 0)
+    c, r = chest_point(p, V(0.16, -0.05, 1.30))
+    p.hand[0] = (c, unit(r @ V(0.2, -0.6, 0.6)), r @ V(-0.3, 0.3, 0.8))
+    c, r = chest_point(p, V(0.17, -0.15, 1.16))
+    p.hand[1] = (c, unit(r @ V(0.2, 0.6, 0.6)), r @ V(-0.3, -0.3, 0.8))
+    p.elbow = [V(-0.5, 0.9, -0.8), V(-0.5, -0.9, -0.8)]
+    p.prop, r = chest_point(p, V(-0.02, -0.17, 1.47))
+    p.propr = about(180, -14)
+    sling(p, 1)
+add('PullGun', a, 1.35, 1.20)
+
+for end in (0, 1):                              # a stretcher: the man in front, the man behind; the poles are at 0.72 m, 1.05 m from each man's middle to the cloth
+    a = marching(lean=6 if end == 0 else 4, crouch=0.02, duty=0.64, ahead=0.34, metres=1.30, chest=0, yaws=3)
+    if end:                                     # out of step, so that it does not swing
+        a = a[N // 2:] + a[:N // 2]
+    for i, p in enumerate(a):
+        t = i / N
+        p.head = V(6 * S(t), 4 if end == 0 else 14, 0)
+        for s in (0, 1):
+            g = 1 - 2 * s
+            p.hand[s] = (V(-0.06 if end == 0 else 0.12, 0.27 * g, 0.855), V(-0.08 if end == 0 else 0.15, 0, -1), V(1, 0, 0))
+            p.elbow[s] = V(-1, 0.3 * g, 0)
+        sling(p, 1)
+    add('StretcherCarry', a, 1.15, 1.30)
+
+a = marching(lean=12, crouch=0.035, duty=0.63, ahead=0.37, metres=1.40, sway=0.022, chest=3)
+for i, p in enumerate(a):                       # a machine gun, a tube or a base plate on the right shoulder (`weapon` lies along x there), the left arm out for balance
+    t = i / N
+    p.head = V(8, 6, -8)
+    c, r = chest_point(p, V(0.02, -0.175, 1.565))
+    p.weapon, p.weaponr = c, about(4, 6)
+    p.hand[1] = (c + V(0.20, -0.02, -0.03), V(0.2, 0.3, 0.9), V(-0.9, 0, 0.3))
+    p.elbow[1] = V(0.2, -0.6, -1)
+arms(a, (0,), 18, 6, 26)
+add('CarryHeavy', a, 1.12, 1.40)
+
+
+def pointing():
+    r = stand(0.3)
+    sling(r, 1)
+    r.hand[1] = (V(0.135, -0.20, 1.00), V(0.45, 0.6, -0.5), V(0.3, 0.2, 0.9))
+    r.elbow[1] = V(-0.5, -1, -0.2)
+    swing(r, 0, 3, 14)
+    a = r.copy()
+    a.spine, a.head = V(-12, 4, -2), V(6, 0, 0)
+    a.hipr = rot(-4, 4)
+    c, _ = chest_point(a, SHOULDER)
+    d = unit(V(1, 0.10, 0.10))
+    a.hand[0], a.elbow[0] = (c + d * 0.545, d, V(0.1, -0.2, 1)), V(-0.1, 0.8, -1)
+    keyed('Point', 3.2, [(0, r), (0.18, a), (0.36, a), (0.42, mix(r, a, 0.90)), (0.48, a), (0.72, a), (1, r)])
+    b = r.copy()                                # the arm straight up, then dropped: the sign to go
+    b.spine, b.head = V(0, -2, 4), V(-14, -2, 0)
+    c, _ = chest_point(b, SHOULDER)
+    b.hand[0], b.elbow[0] = (c + V(0.02, 0.05, 0.56), V(0, 0, 1), V(0, -1, 0)), V(0.3, 1, 0)
+    keyed('RaiseArm', 2.4, [(0, r), (0.22, b), (0.60, b), (0.80, r, 'fall'), (1, r)])
+
+
+pointing()

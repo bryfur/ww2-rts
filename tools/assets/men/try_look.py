@@ -10,7 +10,7 @@ view.scene(1800, 1000, 48)
 rest = (np.repeat(np.eye(3)[None], 20, 0), skel.JOINT.copy())
 rest[1][skel.WEAPON] = (0.3, 0, 1.0)
 v = [float(x) for x in a[2:]] or [20, 10, 1.9, 1.45, 60, 0]
-o = kit.to_blender(dress.LOOKS[a[0]](int(v[5])), a[0], mats, skel.BONES)
+o = kit.to_blender(dress.LOOKS[a[0]][0](int(v[5])), a[0], mats, skel.BONES)
 o.hide_render = True
 n = 3
 import math

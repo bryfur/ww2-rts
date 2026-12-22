@@ -83,7 +83,9 @@ ita_ss82_mas	Italy	82nd Submarine Squadron		Massawa			4	Brin 2, Adua 1, Perla 1	
 sov_bs1	Soviet Union	1st Submarine Brigade, Baltic Fleet	K. M. Kuznetsov	Kronshtadt	59.99	29.77	8	Srednyaya (IX series) 3, Srednyaya (IX-bis series) 3, Leninets 1	niehorster	medium	as on 30 November 1939
 sov_bs2	Soviet Union	2nd Submarine Brigade, Baltic Fleet	D. M. Kosmin	Kronshtadt	59.99	29.77	10	Shchuka 10	niehorster	medium	as on 30 November 1939
 sov_bs3	Soviet Union	3rd Submarine Brigade, Baltic Fleet	N. I. Vinogradov	Kronshtadt	59.99	29.77	16	Malyutka 16	niehorster	medium	as on 30 November 1939
-sov_cs	Soviet Union	Submarines of the Black Sea Fleet		Sevastopol	44.62	33.53	32		memory,ours	low	classes L, D, Shch, M and A in two brigades; the number is a guess
+sov_cs	Soviet Union	Submarines of the Black Sea Fleet		Sevastopol	44.62	33.53	30	Shchuka 15, AG (Holland 602) 5, Malyutka 4, Dekabrist 3, Leninets 3	ruwiki,ours	low	several brigades; the boats after the class tables, all at one base is ours
+sov_ps	Soviet Union	Submarines of the Pacific Fleet		Vladivostok			79	Malyutka 35, Shchuka 33, Leninets 11	ruwiki,ours	low	several brigades; Vladivostok is off the map
+sov_bst	Soviet Union	Baltic Fleet boats outside the brigades		Kronshtadt	59.99	29.77	15	Shchuka 8, Pravda 3, Leninets 2, British L 1, Malyutka 1	ruwiki,ours	low	boats the chart of 30 November 1939 does not name: refit or training is our reading
 sov_ns	Soviet Union	Submarine Brigade, Northern Fleet		Polyarny	69.20	33.45	16	Shchuka 7, Malyutka 6, Dekabrist 3	niehorster	medium	D-2 and D-3 under overhaul at Leningrad; as on 30 November 1939
 den_ss	Denmark	Submarine groups		København	55.69	12.60	12		niehorster	medium	
 est_ss	Estonia	Submarines		Tallinn	59.45	24.77	2	Kalev 2	enwiki	high	

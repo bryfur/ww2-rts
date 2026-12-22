@@ -1,0 +1,4 @@
+# What the war did, for running the economy alone.
+date	key	value	unit	source	note	needs	from	war
+1939-09-03	war	1		ours	The reserve is called up			
+1939-09-03	route.coal_ruhr	0		ours	The border is shut			Germany

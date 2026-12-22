@@ -100,6 +100,28 @@ std::vector<Quarter> quartersOf(const Layout& l, const Campaign& c, int unit) {
     return out;
 }
 
+Layout::Day Layout::dayOff(const std::vector<Rest>& rests, int day) {
+    const calendar::Date d = calendar::dateOf(day);
+    const int week = ((day + 2) % 7 + 7) % 7;                   // Monday is 0: 1 January 1936 was a Wednesday
+    for (auto& r : rests) if (day >= r.from && day < r.until) {
+        if (std::find(r.days.begin(), r.days.end(), d.month * 100 + d.day) != r.days.end()) return Off;
+        if (r.sixth) return d.day % 6 == 0 ? Off : Work;        // the 31st belongs to no week, and is worked
+        break;
+    }
+    return week == 6 ? Off : week == 5 ? Short : Work;
+}
+
+bool Layout::inCamp(const std::vector<Rest>& rests, const Quarter& q, int day) {
+    if (q.job != "line") return false;
+    const calendar::Date d = calendar::dateOf(day);
+    for (auto& r : rests) if (day >= r.from && day < r.until) {
+        const int now = d.month * 100 + d.day;
+        if (!r.camp || now < r.camp || now > r.home) return false;
+        return !r.turn || (day - calendar::dayOf(d.year, r.camp / 100, r.camp % 100)) / (7 * r.turn) % 3 == q.number / 3 % 3;
+    }
+    return false;
+}
+
 bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::string& error) {
     auto nation = [&](const std::string& n) { for (size_t i = 0; i < c.nations.size(); ++i) if (c.nations[i].name == n) return uint8_t(i); return uint8_t(0); };
     for (auto* name : {"company_layout.tsv", "company_types.tsv"}) {
@@ -189,6 +211,22 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
         const auto v = cut(l);
         if (l.empty() || l[0] == '#' || v.size() < 5 || v[0] == "layout") continue;
         out.plans[v[0]].push_back({v[1], std::atof(v[2].c_str()), std::atof(v[3].c_str()), std::atof(v[4].c_str()) * 0.017453292519943295});
+    }
+    if (std::ifstream f(oob + "/../map/garrisons.tsv"); f) for (std::string l; std::getline(f, l);) {
+        const auto v = cut(l);
+        if (l.empty() || l[0] == '#' || v.size() < 6 || v[0] == "country") continue;
+        out.looks[v[0]] = {v[1], v[2], v[4], v[5], std::atoi(v[3].c_str())};
+    }
+    if (std::ifstream f(oob + "/days_off.tsv"); f) for (std::string l; std::getline(f, l);) {
+        const auto v = cut(l);
+        if (l.empty() || l[0] == '#' || v.size() < 5 || v[0] == "country") continue;
+        Layout::Rest r;
+        if (!v[1].empty()) calendar::read(v[1].c_str(), r.from);
+        if (!v[2].empty()) calendar::read(v[2].c_str(), r.until);
+        r.sixth = v[3] == "sixth";
+        for (size_t at = 0; at + 5 <= v[4].size(); at += 6) r.days.push_back(std::atoi(v[4].c_str() + at) * 100 + std::atoi(v[4].c_str() + at + 3));
+        if (int a, b, x, y; v.size() > 8 && std::sscanf(v[7].c_str(), "%d-%d %d-%d", &a, &b, &x, &y) == 4) r.camp = a * 100 + b, r.home = x * 100 + y, r.turn = std::atoi(v[8].c_str());
+        out.rests[v[0]].push_back(std::move(r));
     }
     // ---- Barracks. A town's are counted in the order of the file; three for a regiment of foot, one for any other part that is named. What is not named lives in the division's own town.
     auto lodge = [&](const std::string& unit, const std::string& job, int number, double x, double y) {
@@ -322,7 +360,7 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
     return true;
 }
 
-bool ground(map::World& world, const std::string& scene, sim::Battle& b, scenario::Scene& at, deploy::Chart* chart) {
+bool ground(map::World& world, const std::string& scene, sim::Battle& b, scenario::Scene& at, int day, deploy::Chart* chart) {
     if (scene == "mokra") return scenario::mokra(world, b, at, {});       // a war saved during its first battle
     double lat, lon;
     int tiles, tx, ty, wide, high;
@@ -371,7 +409,7 @@ bool ground(map::World& world, const std::string& scene, sim::Battle& b, scenari
     g.prepare();
     // Whole, all of them: who has the war at hand knows better, Campaign::lend().
     std::vector<sim::Bridge> all;
-    for (const map::Bridge& q : world.bridges(at.x, at.y, at.x + g.w * g.cell, at.y + g.h * g.cell, 6)) if (q.kind == map::CrossingKind::RoadBridge || q.kind == map::CrossingKind::RailBridge)
+    for (const map::Bridge& q : world.bridges(at.x, at.y, at.x + g.w * g.cell, at.y + g.h * g.cell, 6, day)) if (q.kind == map::CrossingKind::RoadBridge || q.kind == map::CrossingKind::RailBridge)
         all.push_back({.id = q.id, .x = int32_t(q.x - at.x), .y = int32_t(q.y - at.y), .length = int32_t(q.length), .rail = q.kind == map::CrossingKind::RailBridge});
     b.add(all);
     return true;
@@ -393,7 +431,7 @@ Field raise(map::World& world, deploy::Chart& chart, const Layout& layout, Campa
     char scene[64];
     std::snprintf(scene, sizeof scene, "sector:%.4f:%.4f:4", lat, lon);
     auto b = std::make_unique<sim::Battle>();
-    if (!ground(world, scene, *b, f.scene)) return error = "no ground for " + std::string(scene), std::move(f);
+    if (!ground(world, scene, *b, f.scene, c.hour / 24)) return error = "no ground for " + std::string(scene), std::move(f);
     c.lend(b->bridges, camps(c)), b->span();
     b->tick = minute >= 0 ? minute : c.hour * 60, b->begins = c.midnight() * 60, b->seed = c.seed ^ uint64_t(c.since()) * 1000003u ^ uint64_t(k.cell);
 

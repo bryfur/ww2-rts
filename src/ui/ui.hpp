@@ -8,6 +8,7 @@
 #include <unordered_map>
 #include <functional>
 #include <map>
+#include <set>
 
 namespace ui {
 std::string odds(int percent);                                  // of our strength against his, in words
@@ -170,6 +171,10 @@ private:
     int warHolds_[kWarHappenings] = {2, 0, 0, 1, 0, 0, 1, 0};
     enum Open { Nothing, DayReport, MorningPaper, EndPaper, StaffPaper, DeskPaper } wireOpens_ = Nothing;             // what the slip under the clock leads to
     bool morning_ = false, end_ = false, endShown_ = false;
+    size_t warOld_ = 0;                                         // so many of the war's events had happened when it was opened
+    uint64_t foesHad_ = 0;                                     // against whom his war was, by country; warFrom_: since which hour
+    int warFrom_ = -1;
+    void toStarts(app::Game&);                                  // the front page, from inside a war
     bool overShown_ = false, over_all_ = false;                // his own war is at an end, by his fall or his enemies'; over_all_: that is what the end sheet speaks of
     int reached_ = -1, fell_ = -1;                             // hour the first of ours stood before the enemy's capital; that it fell
     Rect army_{};
@@ -363,6 +368,19 @@ private:
     bool unfought(const app::Game&, int unit) const;           // in touch with the enemy, and the theatre decides it by the hour
     void otherTag(const app::Game&, Other, std::string& a, std::string& b, uint32_t& ink) const;
     void drawOthers(Paint&, const app::Game&);
+    // bridges.cpp: charges laid, fired and held back, in a battle he leads
+    struct Span { Rect r; uint64_t id; size_t bridge; };
+    std::vector<Span> spans_;                                   // the signs as they were last drawn
+    std::set<uint64_t> wishes_;                                 // bridges that are to stand, though the battle knows better how it is with them: he must not learn it from us
+    int spanSent_ = -1;                                         // who was on his way to the open one
+    std::string scrolled_;                                      // which paper readTop_ belongs to, of those with answers
+    uint64_t span_ = 0;                                         // whose slip is open
+    int spanAt_ = -1, spanWas_ = 0;                             // the minute in which its consequences were asked for; the state it had then
+    sim::Battle::Charging charging_;
+    sim::Battle::Firing firing_;
+    int sappers(const app::Game&, size_t bridge, bool chosen) const;
+    bool layCharges(app::Game&, size_t bridge, int company), bridgeOrder(app::Game&, float x, float y), bridgeOpen(float x, float y);
+    void drawBridges(Paint&, app::Game&), bridgeSlip(Paint&, app::Game&);
     Other over_, stood_;                                        // pointed at, clicked
     int want_ = -1;                                             // Stand::ids of the company to choose once its battle is on the table
     bool apart_ = false;                                        // beside the battle, looking at a division that is not in it: the war's papers

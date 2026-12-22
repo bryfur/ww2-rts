@@ -33,7 +33,7 @@ states::View Campaign::view() const {
         const Nation& a = nations[n];
         s.day30 = int32_t((soon[n] + listed(n, 30)) * 10 / kDivision);
         for (size_t q = 0; q < k.nation.size(); ++q) if (const uint8_t o = k.nation[q]; o && enemies(n, o) && !a.fallen && !nations[o].fallen) s.foes |= states::Bits(1) << q;
-        s.beaten = a.fallen;
+        s.beaten = a.fallen || !whole[n];                       // or there is no such country any more: Austria in 1939
         s.land = int16_t(whole[n] ? taken[n] * 1000 / whole[n] : 0);
         // What is gone of all who were ever under arms.
         const int64_t gone = int64_t(a.dead) + a.prisoners + a.interned + a.scattered;
@@ -44,7 +44,8 @@ states::View Campaign::view() const {
         for (auto& w : waves) most += w.nation == n;
         s.level = a.foes || (wave >= 0 && wave >= most) ? states::Level::General : wave >= 1 ? states::Level::Partial : wave == 0 ? states::Level::Cover : states::Level::Peace;
     }
-    if (home && k.power[home.nation] >= 0) v.side[k.power[home.nation]].purse = int16_t(home.economy.currency());       // the others tell nobody how theirs stands
+    if (home && k.power[home.nation] >= 0) v.side[k.power[home.nation]].purse = int16_t(home.economy.currency());
+    for (auto& q : lands) if (k.power[q.nation] >= 0) v.side[k.power[q.nation]].purse = int16_t(q.economy.currency());       // the others tell nobody how theirs stands
     // Limited wars: one asked for so much land and has it.
     for (size_t q = 0; q < k.data->table; ++q) if (const auto& Q = k.data->questions[q]; Q.limited && Q.claimant >= 0) {
         const uint8_t him = k.nation[size_t(Q.claimant)], from = Q.target >= 0 ? k.nation[size_t(Q.target)] : uint8_t(0);
@@ -74,7 +75,7 @@ void Campaign::propose(uint8_t by, uint8_t against, int32_t day, std::string tex
 void Campaign::govern() {
     Cabinets& k = cabinets;
     const auto& d = *k.data;
-    k.states.player = player ? k.power[player] : -1;
+    k.states.player = player ? k.power[player] : -1, k.states.books = player && books(player);
     std::erase_if(acts, [&](const states::Act& a) { return a.day < hour / 24 - 7; });
     const std::vector<states::Act> today = k.states.morning(view());
     for (const states::Act& a : today) {
@@ -116,6 +117,15 @@ void Campaign::govern() {
             timeline.push_back(std::move(t));
             break;
         }
+        case states::What::Decree:                              // an answer of the player's turns a dial of his economy
+            if (Country* mine = books(by)) {
+                const bool whole = a.text[0] == '=';
+                const std::string key = a.text.substr(whole);
+                int64_t now = -1;
+                for (auto& [name, value] : nation::list(mine->economy.policy, *mine->economy.data)) if (name == key) now = value;
+                if (now >= 0) nation::decree(mine->economy, key, whole ? a.row : now * a.row / 100, a.due == INT32_MAX ? INT32_MAX : a.due);
+            }
+            break;
         case states::What::Plea: note(3); break;
         case states::What::Truce: stops(by, true, true, a.text); break;
         case states::What::LayDown: stops(by, false, false, a.text); break;

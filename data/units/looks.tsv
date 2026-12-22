@@ -204,6 +204,24 @@ FCM	*	FCM36
 AMC 35	*	AMC35
 AMR	*	AMR35
 Panhard	*	P178
+# The armies of 1936: stand-ins, each the nearest thing the file has, until the own model comes. What the real ones looked like:
+# White-Laffly: a White armoured car of 1918 on a Laffly chassis: engine before, square riveted body, a round turret with a gun at one end and a machine gun at the other, spoked wheels, 6 t. The Polish Ursus car is as old and as square.
+White-Laffly car	*	Wz29
+# Schneider P 16: a tall half-track of Citroen-Kegresse with rubber tracks behind, two steered wheels and small rollers before them, a small round turret with a 37 mm gun, 6.8 t. The AMC 35 is what followed it.
+Schneider P 16	*	AMC35
+# Vickers Medium: 5.3 m long, the engine beside the driver, skirts over many small wheels, a round turret with a hood on top. Its own model is on its way; until then the tank Vickers sold to others.
+Vickers Medium	*	VickersMedium
+Vickers Medium	*	Vickers47
+# Light tanks Mk II to V: the forerunners of the Mk VI, shorter by the wireless at the back of the turret; up to the Mk IV one machine gun and two men, square turret on the Mk II.
+light tank Mk II	*	Mk6
+# Bilbao of 1932: a tall smooth box on a lorry's four wheels, driver in front under it, a low round turret with a machine gun, 4.8 t. The Polish wz. 34 is a small square car of its time.
+Bilbao car	*	Wz34
+# 18-pounder: wooden wheels, a single pole trail, a tall shield. 4.5-inch howitzer: the same carriage's look, a short thick barrel, box trail. Their own models are ready in a-guns' branch.
+18-pounder	*	Gun25pdr
+114 mm howitzer	*	Howitzer122
+# Trench mortars of 1916, on a flat bed with small wheels at the side, the 17 cm as high as a man's hip. The mortar of today stands in for both.
+76 mm trench mortar	*	Mortar
+170 mm trench mortar	*	Mortar
 light tank Mk VI	*	Mk6
 cruiser	*	A13 A9 A10
 Matilda II	*	Matilda2
@@ -629,6 +647,44 @@ Stranraer	*	London
 Hector	*	Hind
 Hind	*	Hind
 Vildebeest	*	Gladiator
+# Barracks, tents and hangars (data/map/garrisons.tsv) of countries that have none of their own in the pack yet: what stands in. As soon as the pack has a model of the name itself, that is taken.
+Barracks_Prussian_3	*	Barracks_Prussian_2
+Barracks_Polish_3	*	Barracks_Polish_2
+Barracks_Russian_3	*	Barracks_Russian_2
+Barracks_Czech_3	*	Barracks_Czech_2
+Barracks_British_1	*	Barracks_Prussian_1
+Barracks_British_2	*	Barracks_Prussian_2
+Barracks_British_3	*	Barracks_Prussian_2
+Barracks_Italian_1	*	Barracks_French_1
+Barracks_Italian_2	*	Barracks_French_2
+Barracks_Italian_3	*	Barracks_French_3
+Barracks_Spanish_1	*	Barracks_French_1
+Barracks_Spanish_2	*	Barracks_French_2
+Barracks_Spanish_3	*	Barracks_French_3
+Barracks_Soviet_1	*	Barracks_Russian_1
+Barracks_Soviet_2	*	Barracks_Russian_2
+Barracks_Soviet_3	*	Barracks_Russian_2
+TentFrench	*	Tent
+TentBritish	*	Tent
+TentItalian	*	Tent
+TentSoviet	*	Tent
+TentSpanish	*	Tent
+HangarFrench_1	*	Hangar_1
+HangarBritish_1	*	Hangar_1
+HangarItalian_1	*	Hangar_1
+HangarSoviet_1	*	Hangar_1
+HangarSpanish_1	*	Hangar_1
+# Aircraft of 1936 without a model of their own: the nearest there is of the same family. Last in the file, so that a line for the type itself goes before them.
+Hawker	United Kingdom	Hind
+Demon	United Kingdom	Hind
+Westland Wa	United Kingdom	Hind
+Bulldog	United Kingdom	Gladiator
+Gauntlet	United Kingdom	Gladiator
+NiD 	*	NiD62
+CR.30	*	CR32
+I-5	*	I15
+SSS	*	R5
+TB-1	*	TB3
 # Mules, led by a man (cast.cpp, mulesOf). Before the pack has them they are horses in harness. The one word "mule" stands last: it is in all the others.
 mule with a gun barrel	*	MulePack.2
 mule with gun wheels	*	MulePack.3

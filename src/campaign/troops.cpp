@@ -59,7 +59,7 @@ void Campaign::allot() {
         if (!u.inField() || u.state == State::Mobilising || u.state == State::Away || !war(u.nation) || types[size_t(u.type)].kind == Type::Fortress) continue;
         float n = u.mission == Mission::Attack ? 8.0f : 3.0f;
         float foe = 0;
-        for (int d = 0; d < 8; ++d) if (int c = ground->step(u.cell, d); c >= 0) foe = std::max(foe, worth(u.nation, c) + (ground->fort[size_t(c)] > 20 && enemies(u.nation, owner[size_t(c)]) ? 10.0f : 0.0f));
+        for (int d = 0; d < 8; ++d) if (int c = ground->step(u.cell, d); c >= 0) foe = std::max(foe, worth(u.nation, c) + (fort(c) > 20 && enemies(u.nation, owner[size_t(c)]) ? 10.0f : 0.0f));
         n += std::min(40.0f, foe) + (u.assault >= 0 ? 15.0f : 0.0f) - (u.cut > 0 ? 30.0f : 0.0f);
         need[i] = n;
     }

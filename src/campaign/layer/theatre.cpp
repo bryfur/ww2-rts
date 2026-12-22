@@ -157,7 +157,7 @@ void Theatre::update(View& v, Game& g) {
 
 // Answers first; then, once a day, whatever lies open. What was answered or came to nothing is taken away.
 void Theatre::chancellery(Game& g) {
-    auto his = [](const std::string& id) { return id.starts_with("act:") || id.starts_with("order:"); };
+    auto his = [](const std::string& id) { return id.starts_with("act:") || id.starts_with("order:") || id.starts_with("matter:"); };        // chancellery.cpp
     for (size_t k = 0; k < g.answers.size();) {
         const app::PaperAnswer a = g.answers[k];
         if (!his(a.id)) { ++k; continue; }
@@ -170,6 +170,7 @@ void Theatre::chancellery(Game& g) {
     auto mix = [&](int64_t v) { stamp = (stamp ^ uint64_t(v)) * 1099511628211ull; };
     if (war_->cabinets) {
         for (auto& a : war_->asks()) mix(a.row), mix(a.due);
+        mix(war_->cabinets.states.before().matter), mix(war_->cabinets.states.before().due);
         for (auto& a : war_->cabinets.states.choices()) mix(a.question), mix(a.kind), mix(a.with), mix(a.due);        // also what others begin: a war he may stand by
         for (size_t i = 0; i < war_->cabinets.data->questions.size(); ++i) if (const auto& k = war_->cabinets.states.crisis(int(i)); k.stage) mix(int64_t(i) << 8 | k.stage), mix(k.due), mix(k.deed);
     }
@@ -570,7 +571,18 @@ void Theatre::counters(View& v, Game& g) {
     for (size_t h = 0; h < nh; ++h) for (int k = int(h), deep = 0; k >= 0 && deep < 8; k = c.hqs[size_t(k)].parent, ++deep) all[size_t(k)].insert(all[size_t(k)].end(), held[h].begin(), held[h].end());
     for (size_t h = 0; h < nh; ++h) if (const int k = c.hqs[h].parent; k >= 0 && !all[h].empty()) parts[size_t(k)].push_back(int(h));
     struct Spot { double x = 0, y = 0; };
-    auto middle = [&](const std::vector<int>& units) { Spot m; for (int i : units) m.x += place[size_t(i)].x / double(units.size()), m.y += place[size_t(i)].y / double(units.size()); return m; };
+    // Without those that stand far from the rest: a brigade on Malta does not draw the staff in London over the Channel.
+    auto middle = [&](const std::vector<int>& units) {
+        auto mean = [&](const std::vector<int>& of) { Spot m; for (int i : of) m.x += place[size_t(i)].x / double(of.size()), m.y += place[size_t(i)].y / double(of.size()); return m; };
+        if (units.size() < 3) return mean(units);
+        std::vector<double> xs, ys;
+        for (int i : units) xs.push_back(place[size_t(i)].x), ys.push_back(place[size_t(i)].y);
+        for (auto* v : {&xs, &ys}) std::nth_element(v->begin(), v->begin() + long(v->size() / 2), v->end());
+        const double x = xs[xs.size() / 2], y = ys[ys.size() / 2];
+        std::vector<int> near;
+        for (int i : units) if (std::hypot(place[size_t(i)].x - x, place[size_t(i)].y - y) < 700e3) near.push_back(i);
+        return mean(near.empty() ? units : near);
+    };
     // How far apart things lie: each to its nearest, on average. Those that share a square count once.
     auto apart = [&](const std::vector<Spot>& at) {
         double sum = 0; int n = 0;

@@ -40,6 +40,8 @@ struct Question {                                               // something one
     bool signs = false;                                         // an agreement over it bears others' signatures: breaking it is felt
     std::vector<std::string> gives;                             // areas of the map
     int stake[kPowers] = {}, word[kPowers] = {};                // points: what it is worth to whom; who has signed for it, where there is no target
+    int limited = 0;                                            // 1: a war over it is over when he holds it. 2: then he has what he wanted, but nobody makes peace
+    int zones = 0;                                              // days in which it is handed over
     int want = 0;                                               // points for the claimant when he has to choose between force and letting it be
 };
 struct Promise { int by, to, against, size; int needs = -1; }; // against -1: anybody; needs: a condition
@@ -130,6 +132,10 @@ public:
     void force(int question);
     // Somebody attacked somebody, and it was not this library's doing: the player's state, or a war the map brought about. Who stands by the victim follows.
     void attacked(int by, int target);
+    void refused(int by, int target);                           // the player does not want what was planned against this one: whatever is open between them rests
+    void show(const View& v) { last_ = v; }                     // for questions between two mornings
+    std::vector<int> wouldFight(int by, int target) const;      // who would, for the target, if it were attacked now: nobody's temper is known
+    bool stands(int p, int with, int against) const { return with != against && (promised(p, with, against) >= 12 || promised(with, p, against) >= 12 || stake(p, data->on(with)) >= 250); }      // are they on one side against him?
     // He can also begin one himself, whatever the Chancellery thinks. What has to be so still has to be so.
     bool claim(int question);
 

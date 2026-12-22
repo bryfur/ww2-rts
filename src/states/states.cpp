@@ -350,7 +350,7 @@ bool States::fights(int q, int deed) {                          // would the tar
 void States::strike(int q, int deed) {                          // force, with or without a fight. Where nobody resists the others see a march, not a war
     Crisis& c = crises_[size_t(q)];
     const int t = data->questions[size_t(q)].target, by = c.claimant;
-    const bool war_ = fights(q, deed);
+    const bool war_ = fights(q, deed) || (t >= 0 && last_.side[t].foes);        // a country at war already is not asked again
     c.moved = last_.day, c.deed = uint8_t(war_ ? deed : 1);
     if (war_) c.stage = Fighting, c.fought = 1, war(by, t, q, data->powers[size_t(by)].name + " attacks " + data->powers[size_t(t)].name);
     else act(What::Yield, t, by, q, -1, data->powers[size_t(t)].name + " does not resist. " + says(t, q)), c.stage = Marched, c.due = last_.day + 12;
@@ -583,6 +583,24 @@ void States::attacked(int by, int target) {
     if (c.claimant != by || c.stage >= Settled || c.stage == Quiet) c = Crisis{}, c.claimant = int8_t(by), c.opened = last_.day;
     c.stage = Fighting, c.deed = uint8_t(deed), c.fought = 1, c.moved = last_.day;
     last_.side[by].foes |= bit(target), last_.side[target].foes |= bit(by);
+}
+void States::refused(int by, int target) {
+    for (size_t q = 0; q < crises_.size(); ++q) if (crises_[q].claimant == by && data->questions[q].target == target && crises_[q].stage >= Talks && crises_[q].stage < Fighting) {
+        Crisis& c = crises_[q];
+        c.stage = Dropped, c.moved = last_.day, c.from = last_.day + 9999;
+    }
+}
+std::vector<int> States::wouldFight(int by, int target) const {
+    int q = data->on(target);
+    for (size_t i = 0; i < data->table; ++i) if (crises_[i].claimant == by && data->questions[i].target == target && crises_[i].stage >= Talks && crises_[i].stage < Settled) q = int(i);
+    Crisis c = crises_[size_t(q)];
+    if (c.claimant != by) c = Crisis{};
+    c.claimant = int8_t(by);
+    uint8_t first[kPowers] = {}, stands[kPowers] = {};
+    judge(q, c, 2, true, first, stands, nullptr);
+    std::vector<int> out;
+    for (int p = 0; p < int(data->powers.size()); ++p) if (p != target && stands[p] == Fights && !(last_.side[p].foes & bit(by))) out.push_back(p);
+    return out;
 }
 int States::pace(int p) const {
     int alarm = 0;

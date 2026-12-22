@@ -46,7 +46,7 @@ moscow	SU	choose		0	open:danzig	open:danzig,purge,broken:DE	1939-08	42	0	Moscow 
 moscow2	SU	choose		0	broken:DE,!pactberlin,!alliance,!moscow	guarantee	1939-07	30	0	Moscow makes up its mind	The same without a crisis over Danzig
 # ---- The war
 polandeast	SU	claim	polandeast	0	pactberlin,war:DE-PL	losing:PL	1939-09	5	0	The Red Army enters eastern Poland	17 September 1939. It wants others to have done the fighting: the chance grows with what Poland has lost. Fitted to that
-bases	SU	claim	estonia,latvia,lithuania	0	pactberlin,held:polandeast	beaten:PL	1939-09	68	0	Moscow asks Estonia, Latvia and Lithuania for bases	24 September to 10 October 1939
+bases	SU	claim	estonia,latvia,lithuania	0	pactberlin,held:polandeast	beaten:PL	1939-09	76	0	Moscow asks Estonia, Latvia and Lithuania for bases	24 September to 10 October 1939
 karelia	SU	claim	karelia	0	pactberlin,held:polandeast	held:estonia	1939-10	62	0	Moscow asks Finland to move the border before Leningrad	Talks from 12 October, attack on 30 November 1939
 norway	DE	claim	on:NO,on:DK	0	war:DE-GB,!losing:DE	war:SU-FI,beaten:PL	1940-04	22	21	Occupy Denmark and Norway	The ore of Kiruna goes through Narvik. 9 April 1940
 west	DE	claim	on:BE,on:NL,on:LU	0	war:DE-FR,beaten:PL,season:4-9	beaten:PL,pactberlin	1940-05	38	21	Attack in the west	Put off 29 times over the winter; 10 May 1940

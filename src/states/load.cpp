@@ -112,7 +112,7 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
     for (size_t i = 0; i < t.rows.size(); ++i) {
         Question q;
         const std::string form = t.at(i, "form");
-        q.id = t.at(i, "id"), q.title = t.at(i, "title"), q.claimant = d.power(t.at(i, "claimant")), q.target = d.power(t.at(i, "target")), q.days = t.number(i, "days"), q.signs = t.number(i, "signs") != 0, q.want = t.number(i, "want"), q.gives = split(t.at(i, "gives"), ';');
+        q.id = t.at(i, "id"), q.title = t.at(i, "title"), q.claimant = d.power(t.at(i, "claimant")), q.target = d.power(t.at(i, "target")), q.days = t.number(i, "days"), q.signs = t.number(i, "signs") != 0, q.limited = t.number(i, "limited"), q.zones = t.number(i, "zones"), q.want = t.number(i, "want"), q.gives = split(t.at(i, "gives"), ';');
         if (q.claimant < 0 || (q.target < 0 && !t.at(i, "target").empty()) || (form != "march" && form != "demand") || (form == "demand" && (q.days < 1 || q.target < 0))) return fail(i, "claimant, target, form or days");
         q.form = form == "march" ? Question::March : Question::Demand;
         d.questions.push_back(q);

@@ -1,0 +1,16 @@
+# What tools/assets/make runs for this family. The two atlases first; the models only need their layout.
+tex.py
+leaves.py
+trees.py
+farm_pl.py
+yard.py
+farm_east.py
+farm_west.py
+farm_rest.py
+towns.py
+sacred.py
+public.py
+parts.py
+works.py
+ruins.py
+field.py

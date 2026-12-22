@@ -132,8 +132,11 @@ void Theatre::update(View& v, Game& g) {
     sighted(), g.everything = all_;
     stage_.update(v, g, *war_, [&](int i) {                     // what may be known of their companies: all of ours and our allies'; of an enemy only if he is where he is reported; of a country at peace with us nothing, it has its counter on the map
         const Unit& u = war_->units[size_t(i)];
-        if (all_ || war_->friends(player_, u.nation)) return 1000;
-        return war_->enemies(player_, u.nation) && seen_[size_t(i)].unit >= 0 && war_->ground->apart(seen_[size_t(i)].cell, u.cell) == 0 ? 1000 : 0;
+        if (all_ || war_->friends(player_, u.nation) || !war_->enemies(player_, u.nation)) return 1000;
+        return seen_[size_t(i)].unit >= 0 && war_->ground->apart(seen_[size_t(i)].cell, u.cell) == 0 ? 1000 : 0;
+    }, [&](int i) {                                             // Mokra stands on the table before the war has begun and its two divisions are told
+        const Unit& u = war_->units[size_t(i)];
+        return u.state == State::Away || (g.now() && tied_ != g.battles && g.place == "Mokra" && (u.name == "4th Panzer Division" || u.name == "Volhynian Cavalry Brigade"));
     });
     if (version_ != war_->version || version_ < 0) version_ = war_->version, owners(v), fronts();
 }
@@ -184,7 +187,7 @@ bool Theatre::load(Game& g, const savefile::File& f) {
     version_ = -1, seenHour_ = -1, memory_.clear(), g.formations.clear(), tie_ = {}, tied_ = -1, stage_.clear(g);
     if (battle) {
         const savefile::Part* name = f.find("place");
-        shot_ = battle->tick, tie_ = std::move(tie), g.enter(std::move(battle), at, name ? std::string(name->bytes.begin(), name->bytes.end()) : ""), tied_ = g.battles;
+        shot_ = battle->tick, tie_ = std::move(tie), g.enter(std::move(battle), at, name ? std::string(name->bytes.begin(), name->bytes.end()) : ""), tied_ = g.battles, stage_.dress(g.stands[0], tie_, *war_);
     } else if (f.find("eve") && g.world) g.startMokra(*g.world);
     return true;
 }
@@ -196,6 +199,7 @@ void Theatre::battles(View& v, Game& g) {
     auto finish = [&](const char* why) {
         if (g.now() && tie_.sector && tied_ == g.battles) {
             const Outcome o = battlefield::settle(c, tie_, *g.now());
+            deploy::leave(c, unfold_, tie_, *g.now());
             c.close(o);
             std::string line = "battle " + g.place + " over, " + why;
             for (auto& l : o.lines) line += "; " + c.units[size_t(l.unit)].name + " " + std::to_string(l.men) + " men, " + std::to_string(l.tanks) + " tanks";
@@ -205,7 +209,7 @@ void Theatre::battles(View& v, Game& g) {
     };
     if (g.now() && tied_ != g.battles) {                        // Mokra begins with the war; joined as soon as that is declared
         if (c.hour < 5) return;
-        tie_ = battlefield::joinMokra(c, *g.now(), g.scene), tied_ = g.battles, shot_ = g.now()->tick;
+        tie_ = battlefield::joinMokra(c, *g.now(), g.scene), deploy::recognise(tie_, c, unfold_, *g.now()), stage_.dress(g.stands[0], tie_, c), tied_ = g.battles, shot_ = g.now()->tick;
         g.report("battle " + g.place + " joined");
     }
     if (g.now()) {
@@ -221,11 +225,12 @@ void Theatre::battles(View& v, Game& g) {
             if (!in(k.attackers) && !in(k.defenders)) continue;
             if (g.now()) finish("left");
             std::string error;
-            battlefield::Field f = battlefield::raise(v.world, stage_.chart(), unfold_, c, k, error);
+            battlefield::Field f = battlefield::raise(v.world, stage_.chart(), unfold_, c, k, error, int(g.minutes()));
             if (!f.battle) { g.report("no battle: " + error); return; }
             f.battle->tick = int(g.minutes());                  // the theatre counts hours, the clock on the table minutes
             tie_ = std::move(f.tie), shot_ = f.battle->tick;
             g.enter(std::move(f.battle), f.scene, c.place(k.cell)), tied_ = g.battles;
+            stage_.dress(g.stands[0], tie_, c);
             g.report("battle " + g.place + ": " + std::to_string(g.now()->companies.size()) + " companies");
             return;
         }

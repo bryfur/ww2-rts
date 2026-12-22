@@ -457,7 +457,7 @@ int main() {
             std::vector<std::pair<float, float>> now(bodies.size());
             for (size_t k = 0; k < bodies.size(); ++k) {
                 const auto& it = t.cast->items[k];
-                const float room = units::man(it.model) ? 0.4f : it.model == units::Horse ? 0.6f : 1.4f;
+                const float room = units::man(it.model) ? 0.4f : units::horse(it.model) ? 0.6f : 1.4f;
                 float x, y, h;
                 bool go;
                 f.at(int(i), k, 0, 1, x, y, h, go);

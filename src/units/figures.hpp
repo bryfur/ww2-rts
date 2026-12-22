@@ -74,8 +74,14 @@ private:
         int8_t outside = -1;                    // the commander looks out: 0 through his glasses, 1 with his hands on the hatch; -1 not
         Nation nation = German;                 // his, and that of whoever serves it
         bool burnt = false, thrown = false;     // a wreck; its turret knocked off its ring
+        uint16_t look = 0;                      // looks.hpp: a model of the pack that enum Model has no name for
+        uint32_t who = 0;                       // a number of his own, the same for ever: which face, load or number he has
     };
     void show(Model m, float dist, Figure f, const Pose& p);
+    void usePack(app::View& v);                 // packed.cpp: what the file of models from Blender has
+    bool packed(Model m, float dist, const Figure& f, const Pose& p);        // drawn from there; false if it is not in it
+    render::Models* pack_ = nullptr;
+    double clock_ = 0;                          // seconds on screen
     void add(Model m, float dist, const Figure& f);
     void draw(app::View& v, Field& field, const Moment& m, Track& t, uint32_t seed, float share);
     void aircraft(app::View& v, Field& field, const Moment& m);

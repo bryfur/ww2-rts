@@ -57,6 +57,7 @@ struct PipelineInfo {
     bool write = true, blend = false;   // depth; premultiplied alpha
     Compare compare = Compare::Greater;
     float bias = 0;                     // of depth
+    // Triangles that run clockwise on the screen are gl_FrontFacing. Both sides are drawn.
 };
 struct Pass {
     const Image* colour = nullptr;
@@ -127,6 +128,7 @@ public:
     std::string name;
     bool small = false;                                 // no graphics card of its own: spare it
     uint32_t mostLayers = 256;                          // in an image
+    bool bc7 = false;                                   // it can read Format::Bc7 and Bc7S; without, no such image may be made
     static constexpr size_t kConstants = 64;
 
 private:

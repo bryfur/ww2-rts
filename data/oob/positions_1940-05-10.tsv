@@ -1,0 +1,55 @@
+unit	part	level	job	regiment	battalion	place	lat	lon	facing	width_km	mission	target	target_lat	target_lon	prepared	source	confidence	km_from_unit	note
+# Where the parts of divisions stood in the west on 10 May 1940 at 05:35 German time, or where they landed. See README.md, "Positions".
+ger_bcav1	1st Cavalry Division, main columns	division	line	1		Coevorden	52.661	6.740	300	60	attack	Kornwerderzand	53.075	5.335	none	woh,nlwiki	medium	24	Through Drenthe and Groningen in several columns, with the train for Groningen; at the dike across the Zuiderzee on the 12th. The place is the southern column's
+ger_d227	Infantry Regiments 328, 366, 412	group	line	1		Gronau	52.212	7.024	270	30	attack	Zutphen	52.138	6.201	none	woh,ldw	high	24	Crosses the IJssel at Zutphen
+ger_lssah	I and II battalions	group	line	1		Nordhorn	52.431	7.068	270	10	attack	Zwolle	52.513	6.094	none	woh	high	21	Finds the IJssel bridges at Zwolle blown and turns south
+ger_lssah	III battalion	battalion	line	1	3	Gronau	52.212	7.024	270	5	attack	Zutphen	52.138	6.201	none	woh	high	11	With a regiment of the 227th Division
+ger_ssv	SS Regiment Der Führer	regiment	line	3		Elten	51.872	6.160	270	6	attack	Westervoort	51.956	5.972	none	woh,nlwiki	high	102	Under the 207th Division; its III battalion goes over the IJssel at Westervoort in rubber boats, then Wageningen by night
+ger_d207	Infantry Regiment 368	regiment	line	2		Emmerich	51.839	6.248	270	8	attack	Doesburg	52.013	6.139	none	woh	high	3	With the II battalion of Der Führer
+ger_d207	Infantry Regiments 322 and 374	group	line	1		Emmerich	51.839	6.248	270	8	reserve	Arnhem	51.980	5.911	none	woh	high	3	At Arnhem on the 11th; before the Grebbeberg on the 12th and 13th
+ger_d254	Infantry Regiment 474	regiment	line	2		Goch	51.679	6.159	270	6	attack	Mook	51.752	5.882	none	woh	high	7	Whole regiment against the railway bridge at Mook
+ger_d254	Infantry Regiment 454	regiment	line	1		Goch	51.679	6.159	270	5	attack	Sint Agatha	51.712	5.912	none	woh	high	7	
+ger_d254	Infantry Regiment 484, I battalion	battalion	line	3	1	Kranenburg	51.783	6.017	290	6	attack	Nijmegen	51.843	5.853	none	woh	high	8	Group N with armoured cars of the SS, for the bridges over the Waal and the canal
+ger_d256	Infantry Regiment 481	regiment	line	3		Hassum	51.680	6.072	270	4	attack	Gennep	51.698	5.974	none	woh,nlwiki	high	10	Its III battalion comes in a train behind an armoured train over the captured bridge and is behind the Dutch line at Mill by 05:00
+ger_d256	Infantry Regiment 456	regiment	line	1		Weeze	51.627	6.198	270	8	attack	Boxmeer	51.647	5.947	none	woh	medium	1	Which regiment went over at Boxmeer our source does not say; 456 follows 481 at Mill in the evening
+ger_d256	Reconnaissance battalion 256	battalion	scouts			Weeze	51.627	6.198	270	4	attack	Afferden	51.634	6.011	none	woh	high	1	
+ger_pz9	9th Panzer Division	division	tanks	1		Geldern	51.519	6.324	270		reserve	Gennep	51.698	5.974	none	woh	medium	9	Moves on the 11th when the bridge at Gennep is free, Moerdijk on the 12th
+ger_d56	Infantry Regiment 234	regiment	line	3		Straelen	51.442	6.266	270	8	attack	Venlo	51.370	6.168	none	woh	high	2	A battalion in a train for the bridge at Venlo, which is blown up in time
+ger_d56	Infantry Regiments 171 and 192	group	line	1		Walbeck	51.495	6.236	270	8	attack	Arcen	51.477	6.181	none	woh,ldw	medium	8	Two battalions over at Arcen by noon
+ger_d30	Infantry Regiments 6, 26, 46	group	line	1		Kaldenkirchen	51.320	6.198	250	18	attack	Kessel	51.292	6.054	none	woh	high	6	Four attempts at Tegelen, Kessel and Neer fail on the first morning
+ger_d19	Infantry Regiment 59	regiment	line	1		Elmpt	51.210	6.153	250	6	attack	Roermond	51.194	5.987	none	woh	high	2	A battalion in a train; the II battalion loses 11 dead to one mine or gun
+ger_d19	Infantry Regiments 73 and 74	group	line	2		Elmpt	51.210	6.153	250	6	attack	Buggenum	51.233	5.982	none	woh	medium	2	
+ger_d14	Infantry Regiment 53 with the reconnaissance battalion	regiment	line	2		Karken	51.103	6.076	250	8	attack	Wessem	51.160	5.881	none	woh	high	1	
+ger_d31	Infantry Regiment 82	regiment	line	3		Waldfeucht	51.066	5.988	250	8	attack	Illikhoven	51.030	5.795	none	woh	high	3	
+ger_d7	7th Infantry Division	division	line	1		Geilenkirchen	50.967	6.118	250	10	attack	Maastricht	50.848	5.689	none	woh	medium	7	South Limburg north of Maastricht; Special Battalion 100 goes ahead for the bridges
+ger_fl7	1st Parachute Regiment, II battalion	battalion	line	1	2	Moerdijk	51.702	4.626	0	4	airborne	the Moerdijk bridges	51.717	4.638	none	woh	high	282	Both ends at once, about 05:40; bridges taken whole
+ger_fl7	1st Parachute Regiment, I battalion and staff	battalion	line	1	1	Dordrecht	51.810	4.674	0	4	airborne	the bridge at Dordrecht	51.808	4.645	none	woh	high	279	Three companies, some 400 men; the 3rd is nearly all lost
+ger_fl7	1st Parachute Regiment, III battalion	battalion	line	1	3	Waalhaven	51.880	4.450	0	2	airborne	Waalhaven airfield			none	woh	high	294	650 men; airfield open to transports within the hour
+ger_fl7	2nd Parachute Regiment, I battalion less a company	battalion	line	2	1	Ypenburg	52.040	4.365	0	4	airborne	Ypenburg airfield			none	woh	high	301	Scattered from Overschie to Pijnacker
+ger_fl7	2nd Parachute Regiment, 3rd company	battalion	line	2	1	Ockenburg	52.053	4.225	0	2	airborne	Ockenburg airfield			none	woh	high	311	135 men; two of its platoons come down at Wassenaar and Hook of Holland
+ger_fl7	2nd Parachute Regiment, 6th company	battalion	line	2	2	Valkenburg	52.170	4.420	0	2	airborne	Valkenburg airfield			none	woh	high	299	
+ger_fl7	Assault Battalion Koch	battalion	engineers			Eben-Emael	50.797	5.680	0	10	airborne	the fort, and the bridges at Veldwezelt, Vroenhoven and Kanne			none	enwiki	high	235	Some 400 men in 42 gliders at 05:25: 85 on the fort, three groups of about 100 at the bridges. Kanne is blown up
+ger_d22	Infantry Regiment 16	regiment	line	1		Waalhaven	51.880	4.450	0	8	airborne	Rotterdam	51.922	4.479	none	woh	high	287	Half of the 11th company with engineers in twelve seaplanes beside the bridges in the town, 05:00
+ger_d22	Infantry Regiment 47	regiment	line	2		Valkenburg	52.170	4.420	180	6	airborne	Den Haag	52.077	4.299	none	woh	high	291	2,600 men planned with parts of the division; only the first waves get down, the soft field stays blocked with aircraft
+ger_d22	Infantry Regiment 65, less a battalion	regiment	line	3		Ypenburg	52.040	4.365	300	6	airborne	Den Haag	52.077	4.299	none	woh	high	293	Many aircraft shot down or turned away to the motorway at Delft
+ger_d22	Infantry Regiment 65, II battalion with the 13th company	battalion	line	3	2	Ockenburg	52.053	4.225	60	3	airborne	Den Haag	52.077	4.299	none	woh	high	303	Some 800 men were planned for this field with the parachutists
+ned_bg	Brigade G, IJssel line	division	line	1		Deventer	52.255	6.164	90	90	screen	the IJssel			bunkers	woh	medium	24	Some 5,000 men, about seven battalions, on nearly 120 km from Hattem to Westervoort
+ned_d4	8th Infantry Regiment	regiment	line	1		Grebbeberg	51.954	5.602	90	3	hold	the Grebbeberg			bunkers	woh,nlwiki	high	3	2,500 men in three lines; two companies of the III battalion as outposts
+ned_d4	19th Infantry Regiment	regiment	line	2		Achterberg	51.972	5.588	90	3	hold	Achterberg	51.972	5.588	bunkers	woh	high	1	
+ned_d2	15th, 22nd and 10th Infantry Regiments	group	line	1		Renswoude	52.073	5.540	90	14	hold	Scherpenzeel, Renswoude, Ederveen	52.080	5.489	bunkers	woh	high	3	From north to south; flooded ground on much of the front
+ned_ba	Brigade A	division	line	1		Ochten	51.910	5.569	90	10	hold	the Betuwe line			bunkers	woh	high	13	Two regiments in the line with three battalions of guns, two frontier battalions in front
+ned_bb	11th Frontier Battalion and I battalion, 26th Regiment	group	line	1		Hatert	51.806	5.831	90	14	hold	the Maas-Waal canal			bunkers	woh	high	20	Almost 80 small bunkers on the west bank
+ned_peel	Maas line, seven battalions	group	line	2		Boxmeer	51.647	5.947	90	110	screen	the Maas from Mook to Roermond			bunkers	woh	high	22	Frontier battalions among them; no guns
+ned_peel	Peel-Raam line, fifteen battalions	group	line	1		Mill	51.688	5.779	90	70	hold	the Peel-Raam line			bunkers	woh,nlwiki	high	20	Three battalions of guns with 36 pieces of 84 mm of 1880; at Mill two battalions where the Germans break in
+ned_peel	37th Infantry Regiment, South Limburg	regiment	line	3		Maastricht	50.848	5.689	90	35	screen	the canal and the Maas			bunkers	woh	high	75	With the 13th and 37th Frontier Battalions
+ned_d7	7th Division	division	line	1		Woudenberg	52.081	5.417	90	12	hold	the Grebbe line to Amersfoort			bunkers	nlwiki,enwiki	low	6	IV Corps; place inside the line is ours, not attacked
+ned_d8	8th Division	division	line	1		Hoevelaken	52.175	5.458	90	18	hold	the Grebbe line to the Zuiderzee			bunkers	nlwiki,enwiki	low	4	The same
+ned_d5	5th Division	division	line	1		Sint-Michielsgestel	51.642	5.353	90		reserve	the Waal			none	woh,enwiki	medium	7	Part of its infantry left with the Peel Division; ordered back behind the Waal in the night to the 11th
+ned_d6	6th Division	division	line	1		Oss	51.765	5.518	90		reserve	the Waal			none	woh,nlwiki	medium	11	The same
+ned_ld	Light Division	division	scouts	1		Vught	51.653	5.287	0		reserve	Alblasserdam	51.866	4.661	none	woh,nlwiki	high	11	Its motorcycle hussars go to Mill, the rest back over the rivers on the first evening and against Waalhaven on the 11th
+ned_d1	Grenadier Regiment, III battalion	battalion	line	1	3	Ypenburg	52.040	4.365	120	3	garrison	Ypenburg airfield			field	woh	high	2	With two platoons of armoured cars. The other Grenadiers and the Rifles at The Hague take Ypenburg and Ockenburg back in the afternoon
+ned_d1	4th Infantry Regiment	regiment	line	3		Katwijk	52.194	4.422	0	12	garrison	the coast, Valkenburg airfield			field	woh	high	16	III battalion on the airfield, the others at Katwijk. Shuts in the Germans at Valkenburg.
+ned_ghq	Garrison of Rotterdam	garrison	line			Rotterdam	51.922	4.479	180		garrison				none	woh	high	21	III battalion of the 39th regiment, recruits of the engineers and the marines
+ned_ghq	28th Infantry Regiment, Group Kil	group	line			Dordrecht	51.810	4.674	180	12	garrison	the Kil			bunkers	woh	high	39	Five batteries and two companies on the island, most guns without men
+ned_ghq	45th Infantry Regiment and 21st Frontier Battalion	group	line			Den Helder	52.960	4.759	0	15	garrison	Den Helder, Texel, Terschelling	52.960	4.759	bunkers	woh	high	102	
+ned_ghq	Garrison of Kornwerderzand	garrison	line			Kornwerderzand	53.075	5.335	60	1	hold	the dike			bunkers	woh,nlwiki	high	130	225 to 230 men in 17 works of concrete up to 3 m thick; never taken

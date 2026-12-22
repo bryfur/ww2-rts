@@ -2,6 +2,7 @@
 // listen. Layers never talk to each other directly; they go through Game.
 #pragma once
 #include "pace.hpp"
+#include "render/models.hpp"
 #include "paper.hpp"
 #include "render/terrain.hpp"
 #include "render/text.hpp"
@@ -23,6 +24,7 @@ namespace app {
 struct View {                               // valid during one frame
     Gpu& gpu;
     Terrain& terrain;                       // terrain.frame holds the matrices, as shaders see them
+    render::Models& models;                 // made in Blender; add() to it in Layer::update, it draws by itself
     Text& text;
     Camera& camera;
     map::World& world;
@@ -233,6 +235,7 @@ public:
 // One factory per area, each in its own file. main.cpp calls them in this order; the first to take an event keeps it.
 std::unique_ptr<Layer> makeUi();                                // src/ui/
 std::unique_ptr<Layer> makeUnits();                             // src/units/
+std::unique_ptr<Layer> makeViewer(const std::string& what);     // models on a field instead of the war: src/app/viewer.cpp
 std::unique_ptr<Layer> makeSound();                             // src/sound/
 std::unique_ptr<Layer> makeCampaign();                          // src/campaign/layer/
 std::unique_ptr<Layer> makeEconomy();                           // src/nation/layer/; first, since its sheet covers the others

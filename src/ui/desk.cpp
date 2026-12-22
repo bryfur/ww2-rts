@@ -21,13 +21,16 @@ void Ui::begin(app::Game& g) {
     wire_.clear(), wireSays_.clear(), callAt_ = {}, backDist_ = 0, onFrom_ = -1, g.pace.run = 0;
     g.selected.clear(), g.formations.clear(), step_ = -1, clashes_.clear(), seen_.clear(), weighedFor_ = -1;
     warBegin(g);
-    countries_ = false, page_ = 0, wroteAt_ = -1, open_.clear(), put_.clear(), westAt_ = -1, turns_.clear(), forcing_ = -1, g.papers.clear(), g.answers.clear(), attack_ = 0, decided_.clear(), day_ = false;
+    countries_ = false, page_ = 0, wroteAt_ = -1, open_.clear(), put_.clear(), westAt_ = westFrom_ = -1, turns_.clear(), forcing_ = -1, g.papers.clear(), g.answers.clear(), attack_ = 0, decided_.clear(), day_ = false;
 }
-void Ui::save(app::Game&, savefile::File& f) {
+void Ui::save(app::Game& g, savefile::File& f) {
     std::ostringstream o;
     o << "camera " << lookX_ << ' ' << lookY_ << ' ' << lookDist_ << "\nmorning " << morningAt_ << "\npoland " << reached_ << ' ' << fell_ << ' ' << endShown_ << "\ndecided";
     for (int i : decided_) o << ' ' << i;
     o << "\n";
+    // When the paper on the west came, and what has been read and put away: papers that still lie there are written again, with their first date.
+    if (westFrom_ >= 0) o << "west " << westFrom_ << "\n";
+    for (auto& [id, n] : put_) if (std::none_of(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == id; })) o << "put " << id << ' ' << n << "\n";
     const std::string s = o.str();
     f.parts.push_back({"desk", {s.begin(), s.end()}});
 }
@@ -43,6 +46,8 @@ bool Ui::load(app::Game& g, const savefile::File& f) {
             if (what == "camera" && w >> x >> y >> d) g.lookAt(x, y, std::clamp(d, 300.0, 6e6));
             if (what == "morning") w >> morningAt_;
             if (what == "poland") w >> reached_ >> fell_ >> endShown_;
+            if (what == "west") w >> westFrom_;
+            if (what == "put") if (std::string id; w >> id) w >> put_[id];
             if (what == "decided") for (int i; w >> i;) decided_.push_back(i);
         }
     }
@@ -422,6 +427,7 @@ static std::vector<uint8_t> westward(const Campaign& c, uint8_t nation) {
 static bool planned(const Turn& t, uint8_t nation, uint8_t against) { return !t.done && !t.choice && t.nation == nation && t.what == Turn::Enter && t.against == against; }
 app::Paper Ui::westPaper(app::Game& g) {
     const Campaign& c = *g.war;
+    if (westFrom_ < 0) westFrom_ = c.hour;
     uint64_t whom = 0;
     const calendar::Date now_ = calendar::dateOf(c.hour / 24);
     int spring = calendar::dayOf(now_.year + (now_.month >= 5), 5, 10) * 24 + 5;        // when the ground is dry, if nobody has set a day
@@ -447,7 +453,7 @@ app::Paper Ui::westPaper(app::Game& g) {
     uint8_t france = 0;
     for (size_t i = 1; i < c.nations.size(); ++i) if (c.nations[i].name == "France") france = uint8_t(i);
     for (auto& k : c.sightings(g.nation)) foes += k.nation == france;
-    q.id = "west:1939", q.from = "Army High Command", q.title = "The army after Poland", q.hour = c.hour, q.due = c.hour + 14 * 24;
+    q.id = "west:1939", q.from = "Army High Command", q.title = "The army after Poland", q.hour = c.hour, q.due = westFrom_ + 14 * 24;
     q.text = say("The field army has %d divisions. %s of them %s lost more than a tenth of their men, and the columns are %d %% full of shells. We know of %d French divisions.",
                  all, weak ? std::to_string(weak).c_str() : "None", weak == 1 || !weak ? "has" : "have", int(shells / std::max(1, all) * 100 + 0.5), foes);
     q.text += "\nThe way into France leads through the Netherlands, Belgium and Luxembourg.";

@@ -28,6 +28,9 @@ static Could army(const Campaign& c, uint8_t n) {
         o.all += s;
         for (int k = 0; k < 4; ++k) if (days <= kDays[k]) o.by[k] += s;
     }
+    // Divisions that are only lists of names until the call, by the same count as the governments' own (Campaign::view).
+    for (int k = 0; k < 4; ++k) o.by[k] += float(c.listed(n, kDays[k])) / 15000;
+    o.all += float(c.listed(n, 999)) / 15000;
     return o;
 }
 void Ui::tonightSheet(Paint& p, app::Game& g) {

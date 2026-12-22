@@ -164,6 +164,7 @@ public:
     bool hashes = false;                                        // print the war's hash at every full hour: tools/webgpu/same-page
     std::vector<std::string> log;
     void report(const std::string& line);
+    std::string word;                                           // of another layer to the player, a sentence: the interface shows it once and empties it
     struct Target { std::string name; float x, y; };
     std::vector<Target> targets;
     bool quit = false;                                          // the player wants to leave

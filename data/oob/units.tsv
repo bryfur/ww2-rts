@@ -44,7 +44,7 @@ ger_d23	ger_a4	Germany	division	German infantry division, 1st wave	23rd Infantry
 ger_d218	ger_a4	Germany	division	German infantry division, 3rd wave	218th Infantry Division	Woldemar von Grote	53.708	16.699	100	1939-09-01	niehorster,ldw,tessin	low
 ger_d73	ger_ag_n	Germany	division	German infantry division, 2nd wave	73rd Infantry Division	Friedrich von Rabenau	53.265	16.470	100	1939-09-01	niehorster,ldw,tessin	medium
 ger_d206	ger_ag_n	Germany	division	German infantry division, 3rd wave	206th Infantry Division	Hugo Höfl	54.632	21.811	100	1939-09-01	niehorster,ldw	medium
-ger_d208	ger_ag_n	Germany	division	German infantry division, 3rd wave	208th Infantry Division	Moritz von Andreas	53.089	16.121	100	1939-09-03	ldw,niehorster,tessin	medium
+ger_d208	ger_ag_n	Germany	division	German infantry division, 3rd wave	208th Infantry Division	Moritz von Andreas	53.089	16.121	100	1939-09-02	ldw,niehorster,tessin	medium
 ger_pz10	ger_ag_n	Germany	division	German panzer division, 10th	10th Panzer Division	Ferdinand Schaal	54.030	17.000	100	1939-09-01	niehorster,dewiki,tessin	low
 ger_ag_s		Germany	army_group		Army Group South	Gerd von Rundstedt	50.474	17.334			niehorster	high
 ger_a8	ger_ag_s	Germany	army		8th Army	Johannes Blaskowitz	51.110	17.030			niehorster	high

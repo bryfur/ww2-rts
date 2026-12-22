@@ -207,9 +207,8 @@ int main() {
         t.order = Order::Move, t.port = uk.sea.book->port("Plymouth");
         const auto r = away >= 0 ? uk.orderSea(away, t) : Navy::Reply{};
         check(r.ok && r.hours > 48 && r.hours < 24 * 14, "ships on a station overseas can be called home: hours", r.hours);
-        // He goes to war of his own accord, on the day of history.
+        // He is asked by his government, says nothing, and is at war.
         const uint8_t foe = war.player;
-        if (!uk.enemies(uk.player, foe)) uk.propose(uk.player, foe, uk.start / 24 + 2, "for Poland"), uk.decide(int(uk.timeline.size()) - 1, true);
         while (uk.hour < uk.start + 24 * 12) uk.step();
         check(uk.enemies(uk.player, foe), "Britain is at war");
         check(away >= 0 && uk.sea.squadrons[size_t(away)].port == t.port, "and come");

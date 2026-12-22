@@ -94,7 +94,6 @@ static int wars(const std::string& data, const std::string& id, int days, int ru
         c.seed = seed + uint64_t(r);
         const auto t = std::chrono::steady_clock::now();
         size_t told = 0, heard = 0;
-        if (country == "United Kingdom" || country == "France") for (int n = 1; n < kNations; ++n) if (c.nations[size_t(n)].name == "Germany") c.propose(c.player, uint8_t(n), c.start / 24 + 2, "for Poland"), c.decide(int(c.timeline.size()) - 1, true);       // until his government asks him
         std::map<std::array<int, 3>, std::pair<int, int>> seen;  // German minefields: when and where laid; mines, merchant ships sunk
         while (c.hour < end) {
             if (log && !country.empty() && c.hour % 24 == 9) for (auto& paper : c.asks()) printf("%s  -- asked: row %d, done on %s\n", calendar::words(c.hour / 24).c_str(), paper.row, calendar::words(paper.due).c_str());

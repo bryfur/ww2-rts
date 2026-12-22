@@ -1,5 +1,7 @@
 // What docs/physics.md claims, as far as it needs neither map nor graphics card.
+#include "drive.hpp"
 #include "flight.hpp"
+#include "going.hpp"
 #include "ride.hpp"
 #include <chrono>
 #include <cstdio>
@@ -111,10 +113,82 @@ void riding() {
     check(back < 1e-3f && behind.yaw < 1.5f && behind.yaw > 0.9f, "a gun hangs on its hook and points at it, degrees behind the lorry", (1.5708 - behind.yaw) * 57.3);
     check(std::fabs(steerOf(lorry, 1 / 12.0f, 1) - std::atan(3.8f / 12)) < 1e-4f && steerOf(tank, 1, 1) == 0, "the lorry's front wheels, degrees", steerOf(lorry, 1 / 12.0f, 1) * 57.3);
 }
+
+void driving() {
+    using namespace physics;
+    // A farmyard: houses with gaps between them. The guide is a coarse way round, as Land::route gives it.
+    struct House { float x, y, l, w; } houses[] = {{30, 0, 6, 4}, {30, 16, 6, 4}, {55, 6, 5, 5}};
+    const Room room = [&](float x, float y, float cap) {
+        float c = cap;
+        for (auto& h : houses) { const float a = std::fabs(x - h.x) - h.l, b = std::fabs(y - h.y) - h.w; c = std::min(c, std::hypot(std::max(a, 0.0f), std::max(b, 0.0f)) + std::min(std::max(a, b), 0.0f)); }
+        return c;
+    };
+    const Driver lorry{.bend = 7.5f, .half = 1.25f}, tank{.bend = 3, .spins = true, .half = 1.3f};
+    int hit = 0, off = 0, jerk = 0, sharp = 0, skid = 0, wrong = 0;
+    double longest = 0;
+    Drive way;
+    for (int k = 0; k < 720; ++k) for (const Driver* d : {&lorry, &tank}) {
+        const Pose from{0, 8, float(k % 72) * 0.0873f};
+        const float facing = float(k / 72) * 0.628f;
+        const std::vector<Point2> guide{{0, 8}, {20, 8}, {40, 8}, {46, 14}, {58, 16}, {80, 8}};
+        plan(*d, from, guide, true, facing, room, way);
+        const Pose a = way.pose(0), z = way.pose(way.length);
+        off += std::hypot(a.x - from.x, a.y - from.y) > 1e-3f || std::fabs(std::remainder(a.yaw - from.yaw, 6.28318f)) > 1e-3f || std::hypot(z.x - 80, z.y - 8) > 1e-2f;
+        wrong += d->spins && std::fabs(std::remainder(z.yaw - facing, 6.28318f)) > 0.02f;
+        bool in = false;
+        Pose was = a;
+        for (float s = 0.1f; s <= way.length; s += 0.1f) {
+            const Pose p = way.pose(s);
+            const float gone = std::hypot(p.x - was.x, p.y - was.y), turn = std::fabs(std::remainder(p.yaw - was.yaw, 6.28318f));
+            in |= room(p.x, p.y, 1) < 0;
+            jerk += gone > 0.12f, sharp += !d->spins && turn > 0.1f / 7.5f * 2.2f;
+            if (gone > 0.05f) skid += std::fabs(std::remainder(std::atan2(p.y - was.y, p.x - was.x) - p.yaw, 6.28318f)) > 0.35f;
+            was = p;
+        }
+        hit += in, longest = std::max(longest, double(way.length));
+    }
+    check(off == 0, "every way begins as it stands and ends in its place, of 1,440 wrong", off);
+    check(wrong == 0, "    tracks face where they should", wrong);
+    check(hit == 0, "    none leads through a house", hit);
+    check(jerk == 0 && longest < 200, "    none jumps, or is a detour, m", longest);
+    check(sharp == 0, "    no lorry bends more sharply than it can, places", sharp);
+    check(skid == 0, "    and nobody slides sideways, places", skid);
+}
+
+void ground() {
+    using namespace physics;
+    const char* const names[] = {"Panzer I", "Panzer II", "Panzer III", "Panzer IV", "Panzer 35(t)", "Panzer 38(t)", "command tank", "TKS tankette", "armoured car", "wz. 34 car", "T-26", "BT-7", "T-34", "KV-1", "Matilda II", "Renault R35", "Renault FT", "BA-10"};
+    const int cross[] = {18, 19, 20, 18, 18, 15, 18, 20, 20, 14, 16, 30, 30, 15, 14, 11, 5, 20};
+    bool plain = true, falls = true;
+    int i = 0;
+    for (const char* n : names) {
+        const int m = machineOf(n);
+        plain &= m >= 0 && going(m, true, cross[i], 40, {}) == 1000 && going(m, true, cross[i], 40, {.road = true}) == 1000;
+        int was = 1000;
+        for (int s = 0; s <= 900; s += 10) { const int v = going(m, true, cross[i], 40, {.slope = s}); falls &= v <= was && v >= 25, was = v; }
+        was = 1000;
+        for (int k = 0; k <= 1000; k += 10) { const int v = going(m, true, cross[i], 40, {.mud = k}); falls &= v <= was, was = v; }
+        ++i;
+    }
+    for (Goer g : {Goer::Foot, Goer::Rider, Goer::Team, Goer::Lorry, Goer::Halftrack}) plain &= going(g, {}) == 1000 && going(g, {.road = true}) == 1000;
+    plain &= going(-1, true, 18, 40, {}) == 1000 && going(-1, false, 18, 40, {}) == 1000;
+    check(plain, "on dry, level, open ground and roads everybody goes at his full pace");
+    check(falls, "steeper or muddier is never faster");
+    const Under hill{.slope = 100}, mud{.mud = 700}, deep{.snow = 400}, frozen{.mud = 700, .frost = 200}, wall{.slope = 700};
+    printf("      thousandths:            1 in 10    mud   snow  frozen  7 in 10\n");
+    auto row = [&](const char* n, auto f) { printf("      %-22s %8d %6d %6d %7d %8d\n", n, f(hill), f(mud), f(deep), f(frozen), f(wall)); };
+    i = 0;
+    for (const char* n : names) row(n, [&, c = cross[i++]](const Under& u) { return going(machineOf(n), true, c, 40, u); });
+    row("men", [](const Under& u) { return going(Goer::Foot, u); }), row("riders", [](const Under& u) { return going(Goer::Rider, u); }), row("teams", [](const Under& u) { return going(Goer::Team, u); });
+    row("lorries", [](const Under& u) { return going(Goer::Lorry, u); }), row("half-tracks", [](const Under& u) { return going(Goer::Halftrack, u); });
+    check(going(Goer::Lorry, mud) < 150 && going(Goer::Foot, mud) > 600, "in deep mud lorries stick and men get through", going(Goer::Lorry, mud));
+    check(30 * going(machineOf("T-34"), true, 30, 53, mud) > 27 * going(machineOf("Panzer III"), true, 20, 40, mud), "in it a T-34 is a third faster than a Panzer III, km/h", 0.03 * going(machineOf("T-34"), true, 30, 53, mud));
+    check(going(machineOf("Panzer IV"), true, 18, 40, frozen) > 900, "frost makes mud a road", going(machineOf("Panzer IV"), true, 18, 40, frozen));
+}
 }  // namespace
 
 int main() {
-    flights(), riding();
+    flights(), riding(), driving(), ground();
     printf(failures ? "%d FAILED\n" : "all well\n", failures);
     return failures != 0;
 }

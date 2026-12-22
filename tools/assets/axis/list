@@ -167,13 +167,10 @@ vehicle.py BeerCart
 vehicle.py Excavator
 vehicle.py ExcavatorSteam
 vehicle.py TowerCrane
-vehicle.py Derrick
 vehicle.py SteamRoller
 vehicle.py ConcreteMixer
 vehicle.py TipWagon
 vehicle.py TipWagon.1
-vehicle.py FieldLoco
-vehicle.py FieldRail
 vehicle.py SandHeap
 vehicle.py GravelHeap
 # The army before the war

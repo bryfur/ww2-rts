@@ -1,0 +1,40 @@
+# The governments that decide (docs/prewar.md, section 5). All sizes are ours unless a source is named; they are points, argued on the cases of 1934 to 1939 in section 5.1.
+# will    how ready it is to fight for its own land
+# abroad  and for somebody else's
+# dread   how much it dreads a general war: who has 60 or more offers to mediate when two others are about to fight
+# alarm   what it has learnt of others on 1 January 1936, as POWER:points; whoever is not named: 5
+# weight  what sea, air, money and empire add to its divisions, in its own reckoning and in others', in divisions
+# sees    per cent: how its staff reckons the strength of others. Over 100 it overrates them
+# bold    tenths: how much of the risk its diplomats report it takes to heart
+# haste   points a year by which it grows more impatient while nothing is gained. Hitler on 5 November 1937: it had to be done while he lived, by 1943 to 1945 at the latest
+# leans   the powers whose stand it waits for, the first most
+id	name	will	abroad	dread	alarm	weight	sees	bold	haste	leans	reason
+DE	Germany	55	55	0		5	100	6	6		Used only where another state's deed is judged. That it hears six tenths of a warning: its air force counts for five divisions in the fears of others, ours. Hitler overrode his generals and diplomats in 1936 and 1938 and was right about the West until 1939
+FR	France	25	25	50	DE:10 IT:4	0	145	10	0	GB	Did not act in January 1923's way again; acts with Britain or hardly. Its staff counted 295,000 Germans in the Rhineland, police and labour service among them (USNI, seen)
+GB	United Kingdom	5	5	80	DE:6 IT:6	42	108	10	0	FR	No army for the continent in 1936; navy, air force and money weigh as much as forty divisions. The Ten Year Rule had ended only in 1932
+IT	Italy	10	10	60	DE:8	0	100	8	2		On the Brenner in July 1934; since Ethiopia it bargains with both sides. Mediated on 28 September 1938
+SU	Soviet Union	45	5	30	DE:14	0	100	10	0	FR	Acts with France or not at all, and only if Poland or Romania let it through; far from the crises of 1938
+PL	Poland	40	10	20	DE:12 SU:18 LT:6	0	80	10	0	FR GB	Won its independence by war in 1920; its staff thought well of itself
+CZ	Czechoslovakia	33	10	20	DE:10 PL:6 HU:8	0	100	10	0	FR	Mobilised in May and September 1938, and gave way when its friends did
+AT	Austria	20	0	10	DE:14	0	100	10	0	IT	Put down the rising of July 1934; Schuschnigg would not shed German blood in 1938
+BE	Belgium	40	5	30	DE:14	0	100	10	0		Fought in 1914; would fight again for its own soil only
+NL	Netherlands	45	5	30	DE:8	0	100	10	0		The same, without a war behind it
+LU	Luxembourg	0	0	10	DE:8	0	100	10	0		No army
+DK	Denmark	0	0	10	DE:8	0	100	10	0		The government of Stauning thought defence hopeless
+NO	Norway	40	5	10	DE:5	0	100	10	0		Unready, and yet it refused on 9 April 1940
+SE	Sweden	40	5	20	DE:5 SU:8	0	100	10	0		
+FI	Finland	70	0	10	SU:18	0	60	10	0	SE	Refused in autumn 1939 with the mobilised army at its back, and did not believe that Moscow meant it
+EE	Estonia	5	0	10	SU:14	0	100	10	0		
+LV	Latvia	5	0	10	SU:14	0	100	10	0		
+LT	Lithuania	5	0	10	SU:8 DE:8 PL:14	0	100	10	0		
+RO	Romania	15	0	20	SU:16 HU:10	0	100	10	0	FR GB	Lives between two great neighbours; gave up a third of its land in 1940 without a shot
+HU	Hungary	20	5	20	SU:10	0	100	10	0	DE IT	
+YU	Yugoslavia	40	10	20	IT:12 DE:6 HU:8	0	100	10	0		
+BG	Bulgaria	5	0	20		0	100	10	0		
+GR	Greece	50	5	20	IT:10	0	80	10	0	GB	
+TR	Turkey	35	10	20	IT:12 SU:8	0	100	10	0	GB	
+CH	Switzerland	60	0	20	DE:10 IT:6	0	100	10	0		
+AL	Albania	10	0	10	IT:12	0	100	10	0		
+SK	Slovakia	0	0	10		0	100	10	0	DE	From March 1939 on; before that no power
+ES	Spain	10	0	20		0	100	10	0		Its own war comes first
+DZ	Danzig	0	0	0		0	100	10	0		The Free City: no power, governed from Berlin since 1933

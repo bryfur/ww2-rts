@@ -1,0 +1,210 @@
+// Governments that decide. What each may know goes in as a View, what it does comes out as Acts; whoever runs the war carries them out.
+// No graphics, files, clocks or map here, integers only, and nothing happens because its date has come: the same seed and the same views
+// give the same acts. Rules and numbers: docs/prewar.md, section 5; the data: data/states/*.tsv, each with its reasons.
+//
+//   states::Data d;  states::read("data/states", d, error);            // load.cpp, the only part that touches files
+//   states::States s;  s.begin(data, day, seed);
+//   for (const Act& a : s.morning(view)) ...                            // once a day, at six
+//   s.why(who, question)                                                // every sum behind a stand, for us; s.says() is the sentence for the player
+//
+// Points are kept in tenths. A government that is asked something adds up nine terms (Sum); that is `firm`, and firm decides what it does.
+#pragma once
+#include "calendar.hpp"
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
+
+namespace states {
+
+constexpr int kPowers = 32;
+using Bits = uint32_t;                                          // powers
+
+// ---- What never changes: data/states --------------------------------------------------------------------------------
+struct Power {
+    std::string id, name;                                       // "FR"; the country's name on the map
+    int will = 0, abroad = 0, dread = 0;                        // points: ready to fight for its own land, and for another's; fears a general war
+    int weight = 0;                                             // tenths of a division: what sea, air and money add to it in others' eyes and its own
+    int sees = 100;                                             // per cent: how its staff reckons others' strength
+    int haste = 0;                                              // points a year by which it grows more impatient
+    int bold = 10;                                              // tenths: how much of the risk it is told of it takes to heart
+    std::vector<std::pair<int, int>> wary;                      // power, points: what it has learnt of others by the start; of whoever is not named, 5
+    std::vector<int> leans;                                     // the powers it looks to, the first most
+};
+struct Question {                                               // something one power can want of another
+    std::string id, title;
+    int claimant = -1, target = -1;                             // target -1: nobody lives there who could resist (the Rhineland)
+    // March: troops walk in, and one sees who resists. Demand: talks with a day set, and force after it. Attack: war, no talks.
+    enum Form : uint8_t { March, Demand, Attack } form = Demand;
+    int days = 30;                                              // Demand: until the day it sets
+    bool signs = false;                                         // an agreement over it bears others' signatures: breaking it is felt
+    std::vector<std::string> gives;                             // areas of the map
+    int stake[kPowers] = {}, word[kPowers] = {};                // points: what it is worth to whom; who has signed for it, where there is no target
+    int want = 0;                                               // points for the claimant when he has to choose between force and letting it be
+};
+struct Promise { int by, to, against, size; int needs = -1; }; // against -1: anybody; needs: a condition
+// A condition: facts that must hold all together. A fact is read from words, and a word nobody knows is an error when the file is read.
+struct Fact {
+    enum Kind : uint8_t { Done, Chosen, Open, Tried, Settled, Held, Fought, Dropped, War, AtWar, Beaten, Losing, Lost, Broken, Word, Level, Short, Season, From } kind = Done;
+    bool no = false;                                            // it must not hold
+    int16_t a = -1, b = -1;
+};
+using Facts = std::vector<Fact>;
+struct Shift { std::string event; int power, about, alarm, will, dread; };       // what an event does to a government, points
+struct Row {                                                    // an act a power may come to by itself: acts.tsv
+    std::string id, text;
+    int power = -1;
+    enum Do : uint8_t { Mark, Claim, Vouch, Join, Choose } what = Mark;     // a fact and no more; opens a question; gives its word; goes to war; weighs offers
+    std::vector<int> about;                                     // questions for Claim, a power for Vouch and Join
+    int size = 0;                                               // Vouch: points of the word
+    Facts needs, like;
+    int month = 0;                                              // the likeliest, months of the calendar
+    int aim = 0;
+    int lead = 0;                                               // days from the decision to the deed: so long it lies on the player's desk, if it is his state
+};
+struct Offer { std::string id, text; int row; int points; std::vector<std::pair<Facts, int>> more; };        // offers.tsv
+struct Trouble { int power, from, until, size; std::string text; Facts needs; };          // days; elections, caretakers, strikes: calendars that are real
+struct Data {
+    std::vector<Power> powers;
+    std::vector<Question> questions;
+    std::vector<Promise> promises;
+    std::vector<Facts> conditions;
+    std::vector<Shift> shifts;
+    std::vector<Row> acts;
+    std::vector<Offer> offers;
+    std::vector<Trouble> troubles;
+    struct Begun { std::string fact; int day; };
+    std::vector<Begun> done;                                    // what has happened already on the first day
+    std::string start;                                          // "1936-01-01"
+    size_t table = 0;                                           // questions of the table; behind them one for each power, an open attack on it
+    int on(int power) const { return int(table) + power; }
+    int power(const std::string& id) const, question(const std::string& id) const, row(const std::string& id) const, offer(const std::string& id) const;
+};
+bool read(const std::string& folder, const std::string& start, Data& d, std::string& error);        // load.cpp. start: whose rows of promises and done facts count
+bool parse(const Data& d, const std::string& text, Facts& out, std::string& error);
+
+// ---- What a government may know -------------------------------------------------------------------------------------
+enum class Level : uint8_t { Peace, Cover, Partial, General };  // called up
+struct Side {                                                   // of one power, as things are: its neighbours see it through their own staffs
+    int32_t day30 = 0;                                          // strength thirty days after an order, tenths of a division
+    Level level = Level::Peace;
+    Bits foes = 0;                                              // at war with
+    int16_t lost = 0;                                           // thousandths of its army lost in the war it is in
+    bool capital = true;                                        // still holds it
+    bool beaten = false;                                        // no army in the field
+    int16_t purse = 99;                                         // months until foreign currency is gone; its own government only
+};
+struct View {
+    int32_t day = 0;                                            // of the calendar
+    Side side[kPowers];
+    int32_t seen[kPowers][kPowers] = {};                        // [by][of]: day30 as by's reports have it; 0: from Side, by the eyes of Power::sees
+    int16_t border[kPowers] = {};                               // tenths of divisions the player's state shows at each power's border
+    uint64_t held = 0;                                          // questions whose land the claimant holds, by number
+};
+
+// ---- What comes out -------------------------------------------------------------------------------------------------
+enum class What : uint8_t { Told, Protest, Cover, Partial, General, StandDown, Demand, March, Confer, Yield, Refuse, Settle, CallOff, Vouch, War, Ask, Again };
+// Told: a row of acts.tsv without a deed of its own. Settle: land changes hands as `question` says. March: troops of `by` are to walk in.
+// Ask: the player's own state wants to do this row in Act::due days; answer() says yes, not yet or no, and silence is yes.
+struct Act { int32_t day = 0; int8_t by = -1, about = -1; What what = What::Told; int16_t question = -1, row = -1; int32_t due = 0; std::string text; };
+enum class Reply : uint8_t { None, Go, Later, No };
+
+struct Sum {                                                    // tenths of points
+    int will = 0, stake = 0, word = 0, alarm = 0, deed = 0, company = 0, fear = 0, trouble = 0, temper = 0;
+    int firm() const { return will + stake + word + alarm + deed + company - fear - trouble + temper; }
+};
+struct Urge { int aim = 0, want = 0, chance = 0, fear = 0, unready = 0, burden = 0, leaning = 0; int all() const { return aim + want + chance - fear - unready - burden + leaning; } };
+constexpr int kProtest = 100, kCover = 250, kPartial = 420, kGeneral = 550, kFight = 600, kWar = 750;       // firm at which it does so
+
+class States {
+public:
+    std::shared_ptr<const Data> data;
+    int32_t player = -1;                                            // whose acts are asked for and not simply done; -1: nobody's
+    int32_t leaning = 100;                                          // per cent of the leaning towards history's month. 0 in a test: the rules must carry it alone
+
+    void begin(std::shared_ptr<const Data> d, int day, uint64_t seed);
+    std::vector<Act> morning(const View& v);
+    void answer(int row, Reply r, int days = 0);                // of the player to an Ask
+    // The player's own hand in a crisis of his state: the day set is moved, the claim dropped, force used at once. What governments do about it follows.
+    void drop(int question);
+    void force(int question);
+    // Somebody attacked somebody, and it was not this library's doing: the player's state, or a war the map brought about. Who stands by the victim follows.
+    void attacked(int by, int target);
+    // He can also begin one himself, whatever the Chancellery thinks. What has to be so still has to be so.
+    bool claim(int question);
+
+    bool holds(const Facts& f) const { return holds(f, last_); }
+    int alarm(int by, int of) const { return alarm_[by][of]; }
+    int pace(int power) const;                                  // per cent at which it runs its programmes: 70 to 150
+    Sum sum(int power, int question) const;                     // as it stands today
+    Urge urge(int row) const;
+    int chance(int urge) const;                                 // of a week, in millionths
+    std::string says(int power, int question) const;            // "France waits for Britain; a caretaker cabinet"
+    std::string why(int power, int question) const;             // every term
+    std::string whyRow(int row) const;                          // of an act: its urge, and for a claim who would come in
+    enum Stage : uint8_t { Quiet, Asked, Talks, Conference, Agreed, Marched, Fighting, Settled, Taken, Dropped };
+    struct Crisis {
+        Stage stage = Quiet;
+        uint8_t deed = 0;                                       // 0 a demand; 1 a day set, or a march nobody resists; 2 force; 3 force in spite of an accepted offer
+        int8_t claimant = -1;                                   // who asks: of the question, or whoever attacks
+        int8_t host = -1;                                       // who called the conference
+        uint8_t pressed = 0, warned = 0, fought = 0, called = 0;       // the target's friends ask it to give way; the claimant has been told to go back by a day
+        int32_t opened = -1, due = -1, moved = -1;              // moved: the day of the last change of stage
+        int32_t from = 0;                                       // it may not begin again before this day
+        uint32_t news = 0;                                      // what everybody last judged by
+        uint8_t stand[kPowers] = {}, first[kPowers] = {}, did[kPowers] = {};       // 0 nothing .. 5 war: what each is ready for, what it had seen of the others when it decided, and what it has done
+    };
+    const Crisis& crisis(int question) const { return crises_[size_t(question)]; }
+    int since(const std::string& fact) const;                   // the day a row or an offer came true, -1
+
+    std::vector<uint8_t> save() const;
+    bool load(const std::vector<uint8_t>& bytes, std::shared_ptr<const Data> d);
+    uint64_t hash() const;
+
+private:
+    template <class A> void visit(A& a);
+    uint32_t roll(int who, int purpose, int k = 0) const;       // a function of seed, arguments and nothing else
+    int spread(int who, int purpose, int k, int size) const;    // normal, tenths
+    bool holds(const Facts& f, const View& v) const;
+    bool holds(const Fact& f, const View& v) const;
+    int seen(int by, int of) const;                             // tenths of divisions
+    int fear(int by, int of, Bits with) const;
+    int promised(int by, int to, int against) const;
+    bool vouched(int p, int question, int by) const;            // has it given its word to whom `by` asks?
+    int stake(int power, int question) const;
+    int trouble(int power) const;
+    Sum sum(int power, int question, const Crisis& c, int deed, const uint8_t* stands, bool quiet) const;       // quiet: without its temper, which nobody outside knows
+    void judge(int question, const Crisis& c, int deed, bool quiet, uint8_t* first, uint8_t* stands, int* firm) const;
+    void expect(int question, const Crisis& c, bool asking, uint8_t* first, uint8_t* stands, int* firm) const;
+    uint32_t news(int question) const;
+    void event(const std::string& id, int about);
+    void act(What w, int by, int about, int question, int row, std::string text, int due = 0);
+    void open(int question, int claimant, int row);
+    void go(int question);                                      // a crisis, one day on
+    void settle(int question);
+    void taken(int question);
+    void war(int by, int against, int question, const std::string& text);
+    int nerve(int question, bool offered) const;                // of the claimant, tenths: from kFight on he uses force
+    int risk(int claimant, int question, bool asking) const;    // what he is told he would meet, tenths: if he puts his demand, or if he goes at it
+    int heeds(int claimant, int risk) const;
+    int unready(int claimant, int question) const;
+    int calm(int by, int of) const;
+    void row(int r);
+    void carry(int r);
+
+    int32_t begins_ = 0;
+    uint64_t seed_ = 1;
+    View last_;
+    std::vector<int32_t> done_;                                 // [row]: the day it happened last, -1
+    std::vector<int32_t> chosen_;                               // [offer]
+    std::vector<int32_t> asked_, wait_;                         // [row]: the day an Ask is due; not before this day
+    std::vector<Crisis> crises_;
+    int16_t alarm_[kPowers][kPowers] = {}, will_[kPowers] = {}, dread_[kPowers] = {};
+    int16_t word_[kPowers][kPowers] = {};                       // given since the start
+    int32_t backed_[kPowers] = {};                              // the day it last let somebody down
+    Bits released_[kPowers] = {};                               // those whose old alliance with it is worth nothing any more
+    uint8_t broken_[kPowers] = {};                              // signatures broken
+    int32_t signed_[kPowers] = {};              // the day of the last agreement it signed over a claim of its own, until it breaks it
+    std::vector<Act> out_;
+};
+}  // namespace states

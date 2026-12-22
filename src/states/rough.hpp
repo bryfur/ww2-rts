@@ -1,0 +1,126 @@
+// A world of rough numbers for governments to look at, so that they can be run without a map, by the thousand: out/states and the tests.
+// Its armies are data/states/rough.tsv and grow by the pace the governments themselves give their programmes. Germany's orders, its purse and how
+// long a small war lasts are guessed here, in plain sight; what they were guessed after is said beside them. In the game the campaign and the
+// economy take their place. So months that come out of this world prove little; what governments answer to a move uses none of the dates in it.
+#pragma once
+#include "states.hpp"
+#include <algorithm>
+#include <cstdlib>
+#include <fstream>
+#include <sstream>
+
+namespace states {
+struct Rough {
+    std::shared_ptr<const Data> data;
+    States states;
+    View view;
+    int64_t strength[kPowers] = {}, growth[kPowers] = {};       // thousandths of a division; the same a year
+    int64_t purse = 150000, order = 0;                          // thousands of RM; thousandths of a division still to come from the last autumn order
+    int64_t effort = 1000;                                      // thousandths of what the stand-in would like to raise
+    bool arms = true;                                           // false: the player raises nothing new
+    uint64_t seed = 1;
+    std::vector<Act> diary;
+    int DE = 0;
+
+    static bool numbers(const std::string& folder, const Data& d, int64_t (&s)[kPowers], int64_t (&g)[kPowers], std::string& error) {
+        std::ifstream in(folder + "/rough.tsv");
+        if (!in) return error = "cannot read rough.tsv", false;
+        for (std::string l; std::getline(in, l);) {
+            if (l.empty() || l[0] == '#') continue;
+            std::istringstream w(l);
+            std::string id;
+            int a = 0, b = 0;
+            if (!(w >> id >> a >> b)) continue;                 // the head
+            const int p = d.power(id);
+            if (p < 0) return error = "rough.tsv: no power " + id, false;
+            s[p] = a * 1000, g[p] = b * 1000;
+        }
+        return true;
+    }
+    void begin(std::shared_ptr<const Data> d, int day, uint64_t s, const int64_t (&strong)[kPowers], const int64_t (&grows)[kPowers]) {
+        data = d, seed = s, DE = d->power("DE");
+        std::copy(strong, strong + kPowers, strength), std::copy(grows, grows + kPowers, growth);
+        states.begin(d, day, s);
+        view = {}, view.day = day, diary.clear();
+        if (day > 1000) {                                       // a start in 1939: grown at a hundred per cent, and Germany as it stood
+            for (size_t p = 0; p < d->powers.size(); ++p) strength[p] += growth[p] * day / 365;
+            strength[DE] = 103000, strength[d->power("AT")] = 0, strength[d->power("CZ")] = 0, purse = 30000;
+            view.side[d->power("AT")].beaten = view.side[d->power("CZ")].beaten = true;
+        }
+        show();
+    }
+    int p(const char* id) const { return data->power(id); }
+    int luck(int k) const { uint64_t h = seed * 0x9e3779b97f4a7c15ull ^ uint64_t(uint32_t(k)) * 0xbf58476d1ce4e5b9ull; h ^= h >> 29, h *= 0x94d049bb133111ebull, h ^= h >> 32; return int(h % 1000); }
+    void show() {
+        for (size_t i = 0; i < data->powers.size(); ++i) view.side[i].day30 = int32_t(strength[i] / 100);
+        const int64_t gap = need() - 36000;
+        view.side[DE].purse = int16_t(gap <= 0 ? 24 : std::clamp<int64_t>(purse / gap, 0, 24));
+    }
+    // Free currency asked and earned in a month, thousands of RM: 45 and 36 million (docs/prewar.md, section 4.4). It asks for more as the army
+    // grows, less as synthetic oil and ore of its own come in from 1938 on. Ours.
+    int64_t need() const { return (38000 + strength[DE] / 6) * effort / 1000 - std::max(0, view.day - 730) * 4; }
+    // What the stand-in raises from each October on, thousandths of divisions, as far as men and currency go. Set after what nation's economy of 1936 gives
+    // under history's allotments: some 75 that can march in a month in October 1938, 105 in September 1939.
+    int64_t wish(int year) const { return year <= 1936 ? 16000 : year == 1937 ? 16000 : year == 1938 ? 40000 : year == 1939 ? 30000 : 24000; }
+    std::vector<Act> day() {
+        const calendar::Date d = calendar::dateOf(view.day);
+        for (size_t i = 0; i < data->powers.size(); ++i) if (int(i) != DE && !view.side[i].beaten) strength[i] += growth[i] * states.pace(int(i)) / 100 / 365;
+        if (d.month == 10 && d.day == 1 && arms) order += wish(d.year) * effort / 1000;
+        const int64_t come = std::min(order, order / 200 + 20);
+        order -= come, strength[DE] += come;
+        if (d.day == 1) {
+            purse = std::max<int64_t>(0, purse + 36000 - need());
+            effort = purse == 0 ? std::max<int64_t>(550, effort - 60) : purse > 60000 ? std::min<int64_t>(1000, effort + 30) : effort;          // nothing left: he buys less and raises less
+        }
+        // Wars. The weaker loses its army at a pace that follows the odds: Poland's was gone in five weeks.
+        for (size_t a = 0; a < data->powers.size(); ++a) for (size_t b = 0; b < data->powers.size(); ++b) if ((view.side[a].foes >> b & 1) && !view.side[a].beaten && !view.side[b].beaten) fight(int(a), int(b));
+        show();
+        auto acts = states.morning(view);
+        for (auto& x : acts) apply(x);
+        diary.insert(diary.end(), acts.begin(), acts.end());
+        ++view.day;
+        return acts;
+    }
+    Bits contact(int a) const {                                 // whom it can reach at all
+        Bits b = 0;
+        static const std::pair<const char*, const char*> near[] = {{"DE", "PL FR CZ AT BE NL LU DK NO LT YU GR SU"}, {"SU", "PL FI EE LV LT RO DE"}, {"IT", "FR AL GR YU"}, {"HU", "CZ RO YU"}, {"PL", "CZ LT"}, {"BG", "RO GR"}};
+        for (auto& [x, l] : near) { std::istringstream w(l); for (std::string y; w >> y;) { if (p(x) == a) b |= Bits(1) << p(y.c_str()); if (p(y.c_str()) == a) b |= Bits(1) << p(x); } }
+        return b;
+    }
+    void fight(int a, int b) {                                  // a attacks b
+        if (!(contact(a) >> b & 1)) return;
+        const bool west = a == DE && (b == p("FR") || b == p("GB"));
+        if (west && !(view.side[p("BE")].beaten || view.side[p("BE")].foes >> DE & 1)) return;            // nobody gets through the works
+        int64_t mine = strength[a], his = strength[b];
+        for (size_t o = 0; o < data->powers.size(); ++o) if (int(o) != a && (view.side[o].foes >> b & 1) && (contact(int(o)) >> b & 1)) mine += strength[o];
+        if (west) his += strength[p("GB")];
+        const int64_t odds = mine * 1000 / std::max<int64_t>(1, his);
+        if (odds < 1050) return;
+        const int days = std::clamp<int>(int(60000 / odds) + 12 + luck(a * 64 + b + 7) / 50, 3, 400);
+        Side& s = view.side[b];
+        s.lost = int16_t(std::min(1000, s.lost + 1000 / days));
+        if (s.lost >= 550) s.capital = false;
+        if (s.lost >= 990) s.beaten = true, view.side[a].foes &= ~(Bits(1) << b), s.foes = 0;
+    }
+    void apply(const Act& a) {
+        auto level = [&](int who, Level l) { if (who >= 0 && view.side[who].level < l) view.side[who].level = l; };
+        switch (a.what) {
+        case What::Cover: level(a.by, Level::Cover); break;
+        case What::Partial: level(a.by, Level::Partial); break;
+        case What::General: level(a.by, Level::General); break;
+        case What::StandDown: view.side[a.by].level = Level::Peace; break;
+        case What::War: view.side[a.by].foes |= Bits(1) << a.about, view.side[a.about].foes |= Bits(1) << a.by, level(a.by, Level::General), level(a.about, Level::General); break;
+        case What::Settle: {
+            const std::string& q = data->questions[size_t(a.question)].id;
+            const int cz = p("CZ"), at = p("AT");
+            if (q == "austria") strength[DE] += strength[at] * 8 / 10, strength[at] = 0, view.side[at].beaten = true;
+            if (q == "sudetenland") strength[cz] = strength[cz] * 45 / 100;          // the works are lost, and a third of the men
+            if (q == "prague" || q == "on:CZ") strength[cz] = 0, view.side[cz].beaten = true;
+            if (a.about >= 0 && data->questions[size_t(a.question)].form == Question::Attack) view.side[a.about].beaten = true;
+            break;
+        }
+        default: break;
+        }
+    }
+};
+}  // namespace states

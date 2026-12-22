@@ -1,0 +1,203 @@
+// Reads data/states/*.tsv: the only part of this library that touches files. A name or a fact nobody knows stops the program: it would be a
+// condition that is never met, and nobody would notice.
+#include "states.hpp"
+#include <algorithm>
+#include <cctype>
+#include <cstdio>
+#include <cstdlib>
+#include <fstream>
+#include <map>
+#include <sstream>
+
+namespace states {
+namespace {
+struct Table {
+    std::string file;
+    std::vector<std::string> columns;
+    std::vector<std::vector<std::string>> rows;
+    std::vector<int> line;
+    bool read(const std::string& path, std::string& error) {
+        *this = {};
+        std::ifstream in(path);
+        if (!in) { error = "cannot read " + path; return false; }
+        file = path;
+        std::string s;
+        for (int n = 1; std::getline(in, s); ++n) {
+            if (!s.empty() && s.back() == '\r') s.pop_back();
+            if (s.empty() || s[0] == '#') continue;
+            std::vector<std::string> cells;
+            for (size_t at = 0;;) { const size_t e = s.find('\t', at); cells.push_back(s.substr(at, e - at)); if (e == std::string::npos) break; at = e + 1; }
+            if (columns.empty()) { columns = cells; continue; }
+            if (cells.size() != columns.size()) { error = file + ":" + std::to_string(n) + ": " + std::to_string(cells.size()) + " columns instead of " + std::to_string(columns.size()); return false; }
+            rows.push_back(cells), line.push_back(n);
+        }
+        return true;
+    }
+    const std::string& at(size_t row, const char* column) const {
+        static const std::string none;
+        auto c = std::find(columns.begin(), columns.end(), column);
+        return c == columns.end() ? none : rows[row][size_t(c - columns.begin())];
+    }
+    int number(size_t row, const char* column) const { return std::atoi(at(row, column).c_str()); }
+    std::string where(size_t row) const { return file + ":" + std::to_string(line[row]) + ": "; }
+};
+std::vector<std::string> split(const std::string& s, char by) {
+    std::vector<std::string> out;
+    std::string one;
+    for (std::istringstream in(s); std::getline(in, one, by);) if (!one.empty()) out.push_back(one);
+    return out;
+}
+bool month(const std::string& s, int& m) { int y = 0, k = 0; if (std::sscanf(s.c_str(), "%d-%d", &y, &k) != 2 || k < 1 || k > 12) return false; m = calendar::monthOf(calendar::dayOf(y, k, 1)); return true; }
+}  // namespace
+
+bool parse(const Data& d, const std::string& text, Facts& out, std::string& error) {
+    out.clear();
+    for (std::string w : split(text, ',')) {
+        Fact f;
+        if (w[0] == '!') f.no = true, w.erase(0, 1);
+        const size_t colon = w.find(':');
+        const std::string word = colon == std::string::npos ? "" : w.substr(0, colon), of = colon == std::string::npos ? w : w.substr(colon + 1);
+        const size_t dash = of.find('-');
+        const std::string a = of.substr(0, dash), b = dash == std::string::npos ? "" : of.substr(dash + 1);
+        auto bad = [&] { error = "nobody knows the fact '" + w + "'"; return false; };
+        static const std::map<std::string, Fact::Kind> crises = {{"open", Fact::Open}, {"tried", Fact::Tried}, {"settled", Fact::Settled}, {"held", Fact::Held}, {"fought", Fact::Fought}, {"dropped", Fact::Dropped}};
+        static const std::map<std::string, Fact::Kind> sides = {{"war", Fact::AtWar}, {"beaten", Fact::Beaten}, {"losing", Fact::Losing}, {"lost", Fact::Lost}, {"broken", Fact::Broken}, {"word", Fact::Word}, {"level", Fact::Level}, {"short", Fact::Short}};
+        if (word.empty()) {
+            if (const int r = d.row(of); r >= 0) f.kind = Fact::Done, f.a = int16_t(r);
+            else if (const int o = d.offer(of); o >= 0) f.kind = Fact::Chosen, f.a = int16_t(o);
+            else return bad();
+        } else if (auto c = crises.find(word); c != crises.end()) {
+            if ((f.a = int16_t(d.question(of))) < 0) return bad();
+            f.kind = c->second;
+        } else if (auto s = sides.find(word); s != sides.end()) {
+            f.kind = s->second;
+            if ((f.a = int16_t(d.power(a))) < 0) return bad();
+            if (f.kind == Fact::AtWar && !b.empty()) f.kind = Fact::War;
+            if (f.kind == Fact::War || f.kind == Fact::Word) { if ((f.b = int16_t(d.power(b))) < 0) return bad(); }
+            else if (f.kind == Fact::Lost || f.kind == Fact::Level) { if (b.empty() || !std::isdigit(static_cast<unsigned char>(b[0]))) return bad(); f.b = int16_t(std::atoi(b.c_str())); }
+            else if (!b.empty()) return bad();
+        } else if (word == "season") {
+            f.kind = Fact::Season, f.a = int16_t(std::atoi(a.c_str())), f.b = int16_t(std::atoi(b.c_str()));
+            if (f.a < 1 || f.b > 12 || f.a > f.b) return bad();
+        } else if (word == "from") {
+            int day;
+            if (!calendar::read(of.c_str(), day) || day < 0 || day > 32000) return bad();
+            f.kind = Fact::From, f.a = int16_t(day);
+        } else return bad();
+        out.push_back(f);
+    }
+    return true;
+}
+
+bool read(const std::string& folder, const std::string& start, Data& d, std::string& error) {
+    d = {};
+    d.start = start;
+    Table t;
+    auto open = [&](const char* name) { return t.read(folder + "/" + name, error); };
+    auto fail = [&](size_t row, const std::string& what) { error = t.where(row) + what; return false; };
+    auto facts = [&](size_t row, const std::string& text, Facts& out) { std::string why; if (parse(d, text, out, why)) return true; return fail(row, why); };
+
+    if (!open("powers.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        Power p;
+        p.id = t.at(i, "id"), p.name = t.at(i, "name"), p.will = t.number(i, "will"), p.abroad = t.number(i, "abroad"), p.dread = t.number(i, "dread"), p.weight = t.number(i, "weight") * 10, p.sees = t.number(i, "sees"), p.bold = t.number(i, "bold"), p.haste = t.number(i, "haste");
+        d.powers.push_back(p);
+    }
+    if (d.powers.size() > size_t(kPowers)) { error = "more powers than there is room for"; return false; }
+    for (size_t i = 0; i < t.rows.size(); ++i) {                // these name each other
+        for (auto& w : split(t.at(i, "leans"), ' ')) { const int p = d.power(w); if (p < 0) return fail(i, "no power " + w); d.powers[i].leans.push_back(p); }
+        for (auto& w : split(t.at(i, "alarm"), ' ')) { const size_t c = w.find(':'); const int p = d.power(w.substr(0, c)); if (p < 0 || c == std::string::npos) return fail(i, "alarm of whom: " + w); d.powers[i].wary.push_back({p, std::atoi(w.c_str() + c + 1)}); }
+    }
+    if (!open("questions.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        Question q;
+        const std::string form = t.at(i, "form");
+        q.id = t.at(i, "id"), q.title = t.at(i, "title"), q.claimant = d.power(t.at(i, "claimant")), q.target = d.power(t.at(i, "target")), q.days = t.number(i, "days"), q.signs = t.number(i, "signs") != 0, q.want = t.number(i, "want"), q.gives = split(t.at(i, "gives"), ';');
+        if (q.claimant < 0 || (q.target < 0 && !t.at(i, "target").empty()) || (form != "march" && form != "demand") || (form == "demand" && (q.days < 1 || q.target < 0))) return fail(i, "claimant, target, form or days");
+        q.form = form == "march" ? Question::March : Question::Demand;
+        d.questions.push_back(q);
+    }
+    d.table = d.questions.size();
+    for (size_t p = 0; p < d.powers.size(); ++p) {              // an open attack, on anybody by anybody
+        Question q;
+        q.id = "on:" + d.powers[p].id, q.title = d.powers[p].name, q.target = int(p), q.form = Question::Attack, q.want = 25;
+        d.questions.push_back(q);
+    }
+    if (d.questions.size() > 64) { error = "more questions than View::held has bits"; return false; }
+    if (!open("stakes.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        const int q = d.question(t.at(i, "question")), p = d.power(t.at(i, "power"));
+        if (q < 0 || p < 0) return fail(i, "no such question or power");
+        d.questions[size_t(q)].stake[p] = t.number(i, "size"), d.questions[size_t(q)].word[p] = t.number(i, "word");
+    }
+    // Acts and offers name each other in their conditions, so the names come first.
+    Table offers;
+    if (!open("acts.tsv") || !offers.read(folder + "/offers.tsv", error)) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        Row r;
+        const std::string what = t.at(i, "do");
+        static const std::map<std::string, Row::Do> does = {{"mark", Row::Mark}, {"claim", Row::Claim}, {"vouch", Row::Vouch}, {"join", Row::Join}, {"choose", Row::Choose}};
+        r.id = t.at(i, "id"), r.text = t.at(i, "text"), r.power = d.power(t.at(i, "power")), r.size = t.number(i, "size"), r.aim = t.number(i, "aim"), r.lead = t.number(i, "lead");
+        if (r.power < 0 || !does.count(what) || d.row(r.id) >= 0 || !month(t.at(i, "month"), r.month)) return fail(i, "power, deed or month, or an id that is there twice");
+        r.what = does.at(what);
+        for (auto& w : split(t.at(i, "about"), ',')) { const int x = r.what == Row::Claim ? d.question(w) : d.power(w); if (x < 0) return fail(i, "about what: " + w); r.about.push_back(x); }
+        if (r.about.empty() != (r.what == Row::Mark || r.what == Row::Choose)) return fail(i, "about whom or what?");
+        d.acts.push_back(r);
+    }
+    for (size_t i = 0; i < offers.rows.size(); ++i) if (offers.at(i, "if").empty()) {
+        Offer o;
+        o.id = offers.at(i, "id"), o.text = offers.at(i, "text"), o.points = offers.number(i, "points"), o.row = d.row(offers.at(i, "act"));
+        if (o.row < 0 || d.acts[size_t(o.row)].what != Row::Choose) { error = offers.where(i) + "no such act"; return false; }
+        d.offers.push_back(o);
+    }
+    for (size_t i = 0; i < t.rows.size(); ++i) if (!facts(i, t.at(i, "needs"), d.acts[i].needs) || !facts(i, t.at(i, "like"), d.acts[i].like)) return false;
+    for (size_t i = 0; i < offers.rows.size(); ++i) if (!offers.at(i, "if").empty()) {
+        Facts f;
+        std::string why;
+        bool any = false;
+        if (!parse(d, offers.at(i, "if"), f, why)) { error = offers.where(i) + why; return false; }
+        for (auto& o : d.offers) if (o.id == offers.at(i, "id") && o.row == d.row(offers.at(i, "act"))) o.more.push_back({f, offers.number(i, "points")}), any = true;
+        if (!any) { error = offers.where(i) + "adds to an offer that is not there"; return false; }
+    }
+    if (!open("promises.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        const auto of = split(t.at(i, "start"), ',');
+        Promise p{d.power(t.at(i, "by")), d.power(t.at(i, "to")), t.at(i, "against").empty() ? -1 : d.power(t.at(i, "against")), t.number(i, "size")};
+        if (p.by < 0 || p.to < 0 || (p.against < 0 && !t.at(i, "against").empty())) return fail(i, "whose word, to whom?");
+        if (!t.at(i, "while").empty()) {
+            Facts f;
+            if (!facts(i, t.at(i, "while"), f)) return false;
+            p.needs = int(d.conditions.size()), d.conditions.push_back(f);
+        }
+        if (std::find(of.begin(), of.end(), start) != of.end()) d.promises.push_back(p);
+    }
+    if (!open("shifts.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        const std::string who = t.at(i, "power"), about = t.at(i, "about"), id = t.at(i, "event");
+        Shift s{id, who == "*" ? -1 : d.power(who), about.empty() ? -1 : d.power(about), t.number(i, "alarm"), t.number(i, "will"), t.number(i, "dread")};
+        const size_t colon = id.find(':');
+        const std::string word = id.substr(0, colon), of = colon == std::string::npos ? "" : id.substr(colon + 1);
+        const bool known = colon == std::string::npos ? d.row(id) >= 0 || d.offer(id) >= 0 : word == "broken" || word == "newclaim" ? d.power(of) >= 0 : (word == "demand" || word == "march" || word == "fought" || word == "settled") && d.question(of) >= 0;
+        if (!known || (s.power < 0 && who != "*") || (s.about < 0 && !about.empty())) return fail(i, "nobody knows this event or power");
+        d.shifts.push_back(s);
+    }
+    if (!open("troubles.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        Trouble x;
+        x.power = d.power(t.at(i, "power")), x.size = t.number(i, "size"), x.text = t.at(i, "text");
+        if (x.power < 0 || !calendar::read(t.at(i, "from").c_str(), x.from) || !calendar::read(t.at(i, "until").c_str(), x.until)) return fail(i, "power or dates");
+        if (!facts(i, t.at(i, "needs"), x.needs)) return false;
+        d.troubles.push_back(x);
+    }
+    if (!open("done.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) if (t.at(i, "start") == start) {
+        Facts f;
+        Data::Begun b{t.at(i, "fact"), 0};
+        if (!facts(i, b.fact, f)) return false;
+        if (!calendar::read(t.at(i, "day").c_str(), b.day)) return fail(i, "bad date");
+        d.done.push_back(b);
+    }
+    std::stable_sort(d.done.begin(), d.done.end(), [](auto& a, auto& b) { return a.day < b.day; });
+    return true;
+}
+}  // namespace states

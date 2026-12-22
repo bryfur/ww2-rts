@@ -16,7 +16,7 @@ scene.clean()
 arm = skel.armature()
 for name, variants in moves.MOVES.items():
     for i, m in enumerate(variants):
-        skel.action(arm, name if i == 0 else f'{name}.{i}', m.solve(), {'metres': m.metres, 'seconds': m.seconds, 'of': 'Man'}, loop=m.loop)
+        skel.action(arm, name if i == 0 else f'{name}.{i}', m.solve(), {'metres': m.metres, 'seconds': m.seconds, 'of': 'Man', **m.more}, loop=m.loop)
 mat = bpy.data.materials.new('men')
 
 

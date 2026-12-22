@@ -277,11 +277,14 @@ private:
     int lastTick_ = -1;
     bool fought_ = false;
     // desk.cpp: the front page, saving and opening, settings, and decisions of state
-    enum Page { NoPage, Menu, Saves, Settings };
+    enum Page { NoPage, Menu, Saves, Settings, Credits };
     void modals(Paint&, app::Game&);                           // whatever waits for an answer, on top of everything
     void menuSheet(Paint&, app::Game&);
     void savesPage(Paint&, app::Game&, Rect);
     void settingsPage(Paint&, app::Game&, Rect);
+    void creditsPage(Paint&, Rect);                            // data/CREDITS.md: whoever's licence asks to be named
+    std::vector<std::string> credits_;
+    int creditsTop_ = 0;
     bool menuKey(int key, app::Game&);
     bool modal() const { return menu_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
     std::string summary(const app::Game&) const;               // of this moment, for the list of saves

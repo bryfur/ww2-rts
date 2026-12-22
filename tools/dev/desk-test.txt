@@ -5,6 +5,12 @@ click @menu:Settings
 wait 0.2
 shot desk2
 click @button:Back
+click @menu:Sources
+wait 0.2
+mousemove @credits
+wheel -3
+shot desk12
+click @button:Back
 click @menu:New_war
 wait 3
 shot desk3

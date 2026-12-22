@@ -196,7 +196,11 @@ void Campaign::retreat(int i, int from) {
     // Fortress troops and garrisons do not leave; nor does a unit whose only way out leads past the enemy, until it must.
     const bool caught = to >= 0 && hostileNear(to, u.nation) > 1 && hostileNear(from, u.nation) > 2;
     if (to < 0 || t.kind == Type::Fortress || (city && u.cut > 24)) {
-        if (u.cohesion < 130 || (u.supply == 0 && u.cohesion < 250)) leave(u, State::Captured, 85);
+        // A garrison with bread, cartridges and men holds on from house to house, however shaken. It gives up when one of the three runs
+        // out: Warsaw on the 28th with 140,000 men, after three days of storm, for want of water and food.
+        const bool holds = stronghold(from) && std::min(u.supply, u.ammo) > 100 && u.men * 100 > u.start * 40;
+        if (holds) u.cohesion = int16_t(std::max<int>(u.cohesion, 130));
+        else if (u.cohesion < 130 || (u.supply == 0 && u.cohesion < 250)) leave(u, State::Captured, 85);
         return;
     }
     if (u.cohesion < 60) { leave(u, State::Destroyed, 60); return; }

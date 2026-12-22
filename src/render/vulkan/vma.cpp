@@ -8,5 +8,3 @@
 #pragma GCC diagnostic ignored "-Wextra"
 #include <vk_mem_alloc.h>
 #pragma GCC diagnostic pop
-#define STB_IMAGE_WRITE_IMPLEMENTATION
-#include <stb_image_write.h>

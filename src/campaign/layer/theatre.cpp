@@ -81,14 +81,11 @@ private:
     battlefield::Tie tie_;                                      // the open battle and its sector of the war; sector 0: none
     int tied_ = -1, shot_ = 0;                                  // Game::battles it belongs to; the last minute somebody fired
     std::vector<uint8_t> start_;                                // the war as it began, for fighting it again
-    VkPipelineLayout layout_ = VK_NULL_HANDLE;
-    VkPipeline counter_ = VK_NULL_HANDLE, line_ = VK_NULL_HANDLE;
+    Pipeline counter_, line_;
 };
 
 void Theatre::init(View& v, Game& g) {
-    layout_ = v.gpu.layout(16);
-    PipelineInfo p{campaign_counter_vert, campaign_counter_frag, layout_, v.gpu.target.format};
-    p.write = false, p.blend = true;
+    PipelineInfo p{.vert = campaign_counter_vert, .frag = campaign_counter_frag, .buffers = 1, .colour = v.gpu.target.format, .write = false, .blend = true};
     counter_ = v.gpu.pipeline(p);
     p.vert = campaign_line_vert, p.frag = campaign_line_frag;
     line_ = v.gpu.pipeline(p);
@@ -111,9 +108,7 @@ void Theatre::init(View& v, Game& g) {
 
 void Theatre::shutdown(Gpu& gpu) {
     stage_.stop();
-    if (!layout_) return;
-    vkDestroyPipeline(gpu.device, counter_, nullptr), vkDestroyPipeline(gpu.device, line_, nullptr), vkDestroyPipelineLayout(gpu.device, layout_, nullptr);
-    layout_ = VK_NULL_HANDLE;
+    gpu.destroy(counter_), gpu.destroy(line_);
 }
 
 bool Theatre::event(const SDL_Event& e, View&, Game&) {
@@ -412,12 +407,12 @@ void Theatre::ribbon(const std::vector<std::pair<float, float>>& p, float half, 
 }
 void Theatre::flush(View& v) {
     if (corners_.empty()) return;
-    Slice s = v.gpu.alloc(corners_.size() * sizeof(Corner));
+    auto s = v.gpu.alloc<Corner>(corners_.size());
     std::memcpy(s.map, corners_.data(), corners_.size() * sizeof(Corner));
-    struct { VkDeviceAddress at; float w, h; } push{s.address, v.w, v.h};
-    vkCmdBindPipeline(v.gpu.cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, line_);
-    vkCmdPushConstants(v.gpu.cmd, layout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof push, &push);
-    vkCmdDraw(v.gpu.cmd, uint32_t(corners_.size()), 1, 0, 0);
+    const struct { float w, h; } push{v.w, v.h};
+    v.gpu.use(line_, {&s.buffer});
+    v.gpu.constants(push);
+    v.gpu.draw(uint32_t(corners_.size()), 1, s.first);
     corners_.clear();
 }
 
@@ -640,12 +635,12 @@ void Theatre::counters(View& v, Game& g) {
         pieces.push_back(p);
     }
     if (!pieces.empty()) {
-        Slice s = v.gpu.alloc(pieces.size() * sizeof(Piece));
+        auto s = v.gpu.alloc<Piece>(pieces.size());
         std::memcpy(s.map, pieces.data(), pieces.size() * sizeof(Piece));
-        struct { VkDeviceAddress at; float w, h; } push{s.address, v.w, v.h};
-        vkCmdBindPipeline(v.gpu.cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, counter_);
-        vkCmdPushConstants(v.gpu.cmd, layout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof push, &push);
-        vkCmdDraw(v.gpu.cmd, 6, uint32_t(pieces.size()) * 2, 0, 0);
+        const struct { float w, h; } push{v.w, v.h};
+        v.gpu.use(counter_, {&s.buffer});
+        v.gpu.constants(push);
+        v.gpu.draw(6, uint32_t(pieces.size()) * 2, 0, s.first * 2);
     }
     for (const Shown& s : shown_) if (!s.label.empty()) {
         Text::Style st{11.5f * S, fade(0xff14110eu, s.alpha), fade(0xd8ecf2f5u, s.alpha)};

@@ -498,7 +498,9 @@ void Ui::watch(app::Game& g) {
 void Ui::update(app::View& v, app::Game& g) {
     time_ = v.time, lookX_ = v.camera.x, lookY_ = v.camera.y, lookDist_ = v.camera.dist;
     const bool was = aloft_;
-    aloft_ = g.war && !g.atBattle(v.camera);
+    if (!g.atBattle(v.camera) || g.formations.empty()) apart_ = false;
+    aloft_ = g.war && (apart_ || !g.atBattle(v.camera));
+    over_ = inside_ && !busy() && !hot(mx_, my_) ? otherAt(v, g, mx_, my_) : Other{};
     if (menu_ && !g.paused) g.paused = true;
     if (was != aloft_) tool_ = Tool::None, boxing_ = drawing_ = false, grip_ = NoGrip;
     warUpdate(g), watchRun(g);
@@ -509,6 +511,7 @@ void Ui::update(app::View& v, app::Game& g) {
     if (!g.now()) return;
     if (table(g) != battle_ || g.now()->tick < lastTick_) reset(v, g);
     lastTick_ = g.now()->tick;
+    wanted(g);
     if (g.front && !aloft_ && g.war && g.war->hour > 4 && !briefed_) briefed_ = briefing_ = true, brief_ = -1;       // the first time one comes down to it
     if (notes_.empty() && heard_ < g.before()->events.size()) watch(g);            // it had begun before we were here
     std::erase_if(g.selected, [&](int i) { return g.before()->companies[size_t(i)].gone(); });
@@ -632,6 +635,7 @@ bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g
     if (!moved_) {
         auto under = unitsAt(v, g, x, y);
         int on = under.empty() ? -1 : under[0];
+        if (on < 0) if (const Other o = otherAt(v, g, x, y); o.stand >= 0 && takeOther(g, o, add)) return true;
         if (on < 0 || g.now()->companies[size_t(on)].side != g.player) { if (!add) g.selected.clear(); }
         else if (clicks >= 2) { if (!add) g.selected.clear(); else std::erase(g.selected, on); selectBattalion(g, g.now()->companies[size_t(on)].battalion, add); }
         else select(g, under, add);
@@ -740,6 +744,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
         if (g.trace) publish(v, g);
         return;
     }
+    drawOthers(p, g);
     if (g.now()) drawGrips(p, g), drawSelection(p, g);
     clockSheet(p, g), traySheet(p, g);
     if (g.now()) {
@@ -772,6 +777,10 @@ void Ui::publish(app::View& v, app::Game& g) {
         if (!aloft_ || x < 0 || y < 0 || x > v.w || y > v.h || hot(x, y)) continue;
         if (k.key >= app::Game::kStaffKey) put("staff:" + g.war->hqs[size_t(k.key - app::Game::kStaffKey)].name, x, y);
         else for (int i : k.units) if (g.war->friends(g.nation, g.war->units[size_t(i)].nation)) put("division:" + g.war->units[size_t(i)].name, x, y);
+    }
+    for (auto& o : g.others) if (const app::Stand* s = stand(g, o.stand); s && s->before && size_t(o.mark.company) < s->before->companies.size()) {
+        const float x = (o.mark.x0 + o.mark.x1) / 2, y = (o.mark.y0 + o.mark.y1) / 2;
+        if (x > 0 && y > 0 && x < v.w && y < v.h && !hot(x, y)) put("other:" + s->before->companies[size_t(o.mark.company)].name, x, y);
     }
     Paint p(v);
     if (aloft_) for (auto& k : g.war->ground->cities) if (k.people >= 100)

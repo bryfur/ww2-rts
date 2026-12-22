@@ -1,4 +1,6 @@
 #version 460
+#extension GL_GOOGLE_include_directive : require
+#include "common.glsl"
 layout(location = 0) out vec2 vUv;
 void main() {
     vUv = vec2((gl_VertexIndex << 1) & 2, gl_VertexIndex & 2);

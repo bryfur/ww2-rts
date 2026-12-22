@@ -3,11 +3,11 @@ id	nation	level	name	native_name	note	source	confidence
 ger_bn_1	Germany	battalion	Infantry battalion, 1st wave	Infanteriebataillon, 1. Welle		niehorster_org	high
 ger_rgt_1	Germany	regiment	Infantry regiment, 1st wave	Infanterieregiment, 1. Welle		niehorster_org	high
 ger_bn_2	Germany	battalion	Infantry battalion, 2nd and 4th wave	Infanteriebataillon, 2. und 4. Welle		niehorster_org	high
-ger_rgt_2	Germany	regiment	Infantry regiment, 2nd and 4th wave	Infanterieregiment, 2. und 4. Welle	its guns were 8 light ones	niehorster_org	high
+ger_rgt_2	Germany	regiment	Infantry regiment, 2nd and 4th wave	Infanterieregiment, 2. und 4. Welle		niehorster_org	high
 ger_bn_3	Germany	battalion	Infantry battalion, 3rd wave	Infanteriebataillon, 3. Welle		niehorster_org	high
-ger_rgt_3	Germany	regiment	Infantry regiment, 3rd wave	Infanterieregiment, 3. Welle	its guns were 8 light ones; no pioneer company in all of them	niehorster_org	high
+ger_rgt_3	Germany	regiment	Infantry regiment, 3rd wave	Infanterieregiment, 3. Welle	no pioneer company in all of them	niehorster_org	high
 ger_bn_m	Germany	battalion	Motorised infantry battalion	Infanteriebataillon (mot.)		niehorster_org	high
-ger_rgt_m	Germany	regiment	Motorised infantry regiment	Infanterieregiment (mot.)	its guns were 8 light ones	niehorster_org	high
+ger_rgt_m	Germany	regiment	Motorised infantry regiment	Infanterieregiment (mot.)		niehorster_org	high
 ger_rgt_m1	Germany	regiment	Motorised infantry regiment, of a panzer division	Infanterieregiment (mot.) einer Panzerdivision		niehorster_org	high
 ger_ab_l	Germany	battalion	Light artillery battalion	leichte Artillerieabteilung		niehorster_org	high
 ger_ab_s	Germany	battalion	Heavy artillery battalion	schwere Artillerieabteilung		niehorster_org	high
@@ -166,24 +166,24 @@ sov_mbn	Soviet Union	battalion	Motorised rifle battalion	Мотострелко�
 sov_tbn_t26	Soviet Union	battalion	Tank battalion, T-26	Танковый батальон		ours	low
 sov_tbn_bt	Soviet Union	battalion	Tank battalion, BT	Танковый батальон		ours	low
 sov_tbn_t28	Soviet Union	battalion	Tank battalion, T-28	Танковый батальон Т-28		ours	low
-sov_bn_41	Soviet Union	battalion	Rifle battalion, 1941	Стрелковый батальон, 1941	with 2 guns of 45 mm of its own	memory; ours	low
-sov_rgt_41	Soviet Union	regiment	Rifle regiment, 1941	Стрелковый полк, 1941		memory; ours	low
-sov_lap41	Soviet Union	regiment	Artillery regiment, 1941	Артиллерийский полк		memory; ours	low
-sov_gap41	Soviet Union	regiment	Howitzer regiment, 1941	Гаубичный полк		memory; ours	low
-sov_aa41	Soviet Union	battalion	Anti-aircraft battalion, 1941	Зенитный дивизион		memory; ours	low
-sov_rec41	Soviet Union	battalion	Reconnaissance battalion, 1941	Разведывательный батальон		memory; ours	low
-sov_hbn	Soviet Union	battalion	Heavy tank battalion	Тяжёлый танковый батальон		memory; ours	low
-sov_t34bn	Soviet Union	battalion	Medium tank battalion	Средний танковый батальон		memory; ours	low
-sov_flbn	Soviet Union	battalion	Flame tank battalion	Огнемётный танковый батальон		memory; ours	low
-sov_trg	Soviet Union	regiment	Tank regiment, 1941	Танковый полк		memory; ours	low
-sov_msr	Soviet Union	regiment	Motor rifle regiment, 1941	Мотострелковый полк		memory; ours	low
-sov_tgap	Soviet Union	regiment	Howitzer regiment of a tank division	Гаубичный полк танковой дивизии		memory; ours	low
-sov_taa	Soviet Union	battalion	Light anti-aircraft battalion	Зенитный дивизион		memory; ours	low
-sov_trec	Soviet Union	battalion	Reconnaissance battalion of a tank division	Разведывательный батальон		memory; ours	low
-sov_tpont	Soviet Union	battalion	Pontoon battalion	Понтонно-мостовой батальон		memory; ours	low
-sov_mtk	Soviet Union	regiment	Light tank regiment	Танковый полк моторизованной дивизии		memory; ours	low
-sov_map	Soviet Union	regiment	Artillery regiment of a motorised division	Артиллерийский полк		memory; ours	low
-sov_pbn	Soviet Union	battalion	Parachute battalion	Парашютно-десантный батальон		ours	low
+sov_bn_41	Soviet Union	battalion	Rifle battalion, 1941	Стрелковый батальон, 1941	with 2 guns of 45 mm of its own	askey (establishment 04/400 of 5 April 1941)	low
+sov_rgt_41	Soviet Union	regiment	Rifle regiment, 1941	Стрелковый полк, 1941		askey (establishment 04/400 of 5 April 1941)	low
+sov_lap41	Soviet Union	regiment	Artillery regiment, 1941	Артиллерийский полк		askey (establishment 04/400 of 5 April 1941)	low
+sov_gap41	Soviet Union	regiment	Howitzer regiment, 1941	Гаубичный полк		askey (establishment 04/400 of 5 April 1941)	low
+sov_aa41	Soviet Union	battalion	Anti-aircraft battalion, 1941	Зенитный дивизион		askey (establishment 04/400 of 5 April 1941)	low
+sov_rec41	Soviet Union	battalion	Reconnaissance battalion, 1941	Разведывательный батальон		askey (establishment 04/400 of 5 April 1941)	low
+sov_hbn	Soviet Union	battalion	Heavy tank battalion	Тяжёлый танковый батальон		ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_t34bn	Soviet Union	battalion	Medium tank battalion	Средний танковый батальон		ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_flbn	Soviet Union	battalion	Flame tank battalion	Огнемётный танковый батальон		ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_trg	Soviet Union	regiment	Tank regiment, 1941	Танковый полк		ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_msr	Soviet Union	regiment	Motor rifle regiment, 1941	Мотострелковый полк		ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_tgap	Soviet Union	regiment	Howitzer regiment of a tank division	Гаубичный полк танковой дивизии		ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_taa	Soviet Union	battalion	Light anti-aircraft battalion	Зенитный дивизион		ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_trec	Soviet Union	battalion	Reconnaissance battalion of a tank division	Разведывательный батальон		ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_tpont	Soviet Union	battalion	Pontoon battalion	Понтонно-мостовой батальон		ruwiki; askey (tank division, July 1940 to June 1941)	high
+sov_mtk	Soviet Union	regiment	Light tank regiment	Танковый полк моторизованной дивизии		ruwiki (establishment of 22 May 1940); ours	medium
+sov_map	Soviet Union	regiment	Artillery regiment of a motorised division	Артиллерийский полк		ruwiki (establishment of 22 May 1940); ours	medium
+sov_pbn	Soviet Union	battalion	Parachute battalion	Парашютно-десантный батальон		ruwiki (four parachute battalions from November 1940); ours	medium
 fra_bn_1	France	battalion	Infantry battalion	Bataillon d'infanterie		niehorster_org	high
 fra_rgt_1	France	regiment	Infantry regiment	Régiment d'infanterie		niehorster_org	high
 fra_ab_75	France	battalion	75 mm battalion	Groupe de 75		niehorster_org	high
@@ -218,6 +218,7 @@ fra_fbn	France	battalion	Fortress battalion	Bataillon de forteresse		ours	low
 fra_frgt	France	regiment	Fortress infantry regiment	Régiment d'infanterie de forteresse		ours	low
 fra_rsp	France	regiment	Spahi regiment	Régiment de spahis		ours	low
 fra_bca	France	battalion	Chasseur battalion	Bataillon de chasseurs		ours	low
+uk_fb	United Kingdom	battery	Field battery	Field battery, Royal Artillery		niehorster_org	high
 uk_bn_1	United Kingdom	battalion	Infantry battalion	Infantry battalion		niehorster_org	high
 uk_bde_1	United Kingdom	brigade	Infantry brigade	Infantry brigade		niehorster_org	high
 uk_bde_t	United Kingdom	brigade	Infantry brigade without anti-tank company	Infantry brigade		niehorster_org	high
@@ -232,3 +233,212 @@ uk_laa	United Kingdom	regiment	Light anti-aircraft and anti-tank regiment	Light 
 uk_atb	United Kingdom	battalion	Army tank battalion	Battalion, Royal Tank Regiment		niehorster_org	high
 uk_ltr	United Kingdom	regiment	Light tank regiment	Cavalry regiment, light tanks		niehorster_org	high
 uk_bn_c	United Kingdom	battalion	Battalion of a county division	Infantry battalion		ours	low
+svk_b	Slovakia	battalion	Slovak infantry battalion			niehorster_org	high
+svk_r	Slovakia	regiment	Slovak infantry regiment			niehorster_org	high
+svk_ab1	Slovakia	battalion	Slovak artillery battalion 1			niehorster_org	high
+svk_ab2	Slovakia	battalion	Slovak artillery battalion 2			niehorster_org	high
+svk_ab3	Slovakia	battalion	Slovak artillery battalion 3			niehorster_org	high
+svk_art	Slovakia	regiment	Slovak artillery regiment			niehorster_org	high
+svk_mob_c	Slovakia	battalion	Slovak cavalry battalion	Jazdecký oddiel		niehorster_org	high
+svk_mob_b	Slovakia	battalion	Slovak bicycle battalion	Cyklistický prápor		niehorster_org	high
+svk_mob_t	Slovakia	battalion	Slovak tank battalion	Prápor útočnej vozby		niehorster_org	high
+ita_b	Italy	battalion	Italian infantry battalion			niehorster_org	high
+ita_r	Italy	regiment	Italian infantry regiment			niehorster_org	high
+ita_leg_b	Italy	battalion	Blackshirt battalion	Battaglione CC.NN.		niehorster_org	high
+ita_leg	Italy	regiment	Blackshirt legion	Legione CC.NN.		niehorster_org	high
+ita_mor	Italy	battalion	Mortar battalion	Battaglione mortai		niehorster_org	high
+ita_ab1	Italy	battalion	Italian artillery battalion 1			niehorster_org	high
+ita_ab2	Italy	battalion	Italian artillery battalion 2			niehorster_org	high
+ita_ab3	Italy	battalion	Italian artillery battalion 3			niehorster_org	high
+ita_art	Italy	regiment	Italian artillery regiment			niehorster_org	high
+ita_alp_b	Italy	battalion	Alpine battalion	Battaglione alpini		niehorster_org	high
+ita_alp	Italy	regiment	Alpine regiment	Reggimento alpini		niehorster_org	high
+ita_aba1	Italy	battalion	Italian artillery battalion 1			niehorster_org	high
+ita_aba2	Italy	battalion	Italian artillery battalion 2			niehorster_org	high
+ita_arta	Italy	regiment	Italian artillery regiment			niehorster_org	high
+ita_cav	Italy	regiment	Cavalry regiment	Reggimento di cavalleria		niehorster_org	high
+ita_brs_b	Italy	battalion	Bersaglieri bicycle battalion	Battaglione bersaglieri ciclisti		niehorster_org	high
+ita_brs_c	Italy	regiment	Bersaglieri bicycle regiment	Reggimento bersaglieri ciclisti		niehorster_org	high
+ita_l	Italy	battalion	Light tank group	Gruppo carri veloci		niehorster_org	high
+ita_arc	Italy	regiment	Artillery regiment of a fast division	Reggimento artiglieria celere		niehorster_org	high
+ita_trb	Italy	battalion	Tankette battalion	Battaglione carri L		niehorster_org	high
+ita_tr	Italy	regiment	Tank regiment, 1940	Reggimento carristi		niehorster_org	high
+ita_brm	Italy	regiment	Bersaglieri regiment, motorised	Reggimento bersaglieri motorizzato		niehorster_org	high
+ita_mb	Italy	battalion	Motorised infantry battalion	Battaglione motorizzato		niehorster_org	high
+ita_mr	Italy	regiment	Motorised infantry regiment	Reggimento fanteria motorizzata		niehorster_org	high
+ita_arm	Italy	regiment	Artillery regiment, motorised	Reggimento artiglieria motorizzata		niehorster_org	high
+hun_b	Hungary	battalion	Hungarian infantry battalion	Gyalogzászlóalj		niehorster_org	high
+hun_r	Hungary	regiment	Hungarian infantry regiment	Gyalogezred		niehorster_org	high
+hun_ab1	Hungary	battalion	I. artillery battalion	I. tüzérosztály		niehorster_org	high
+hun_ab2	Hungary	battalion	II. artillery battalion	II. tüzérosztály		niehorster_org	high
+hun_mb	Hungary	battalion	Mountain battalion	Hegyivadász-zászlóalj		niehorster_org	high
+hun_motb	Hungary	battalion	Motorised battalion	Gépkocsizó lövészzászlóalj		niehorster_org	high
+hun_motr	Hungary	regiment	Motorised regiment	Gépkocsizó lövészezred		niehorster_org	high
+hun_bic	Hungary	battalion	Bicycle battalion	Kerékpáros zászlóalj		niehorster_org	high
+hun_rec	Hungary	battalion	Armoured reconnaissance battalion	Felderítő zászlóalj		niehorster_org	high
+hun_mart	Hungary	battalion	Motorised artillery battalion	Gépvontatású tüzérosztály		niehorster_org	high
+hun_hus	Hungary	regiment	Hussar regiment	Huszárezred		niehorster_org	high
+hun_cart	Hungary	battalion	Artillery of the cavalry brigade	Lovastüzérség		niehorster_org	high
+rom_b	Romania	battalion	Romanian infantry battalion			niehorster_org	high
+rom_r	Romania	regiment	Romanian infantry regiment			niehorster_org	high
+rom_ab1	Romania	battalion	Romanian artillery battalion 1			niehorster_org	high
+rom_ab2	Romania	battalion	Romanian artillery battalion 2			niehorster_org	high
+rom_ab3	Romania	battalion	Romanian artillery battalion 3			niehorster_org	high
+rom_ab4	Romania	battalion	Romanian artillery battalion 4			niehorster_org	high
+rom_art	Romania	regiment	Romanian artillery regiment			niehorster_org	high
+rom_mb	Romania	battalion	Mountain battalion	Batalion de vânători de munte		niehorster_org	high
+rom_mr	Romania	regiment	Mountain regiment	Grup de vânători de munte		niehorster_org	high
+rom_abm1	Romania	battalion	Romanian artillery battalion 1			niehorster_org	high
+rom_abm2	Romania	battalion	Romanian artillery battalion 2			niehorster_org	high
+rom_artm	Romania	regiment	Romanian artillery regiment			niehorster_org	high
+rom_cr	Romania	regiment	Cavalry regiment	Regiment de cavalerie		niehorster_org	high
+rom_cm	Romania	regiment	Motorised cavalry regiment	Regiment de cavalerie motorizat		niehorster_org	high
+rom_ca	Romania	regiment	Horse artillery regiment	Regiment de artilerie călăreață		niehorster_org	high
+rom_tb	Romania	battalion	Tank battalion	Batalion de care de luptă		niehorster_org	high
+rom_tr	Romania	regiment	1st Tank Regiment	Regimentul 1 care de luptă		niehorster_org	high
+rom_vb	Romania	battalion	Motorised Vânători battalion	Batalion de vânători moto		niehorster_org	high
+rom_vr	Romania	regiment	Motorised Vânători regiment	Regiment de vânători moto		niehorster_org	high
+rom_ma	Romania	regiment	Motorised artillery regiment	Regiment de artilerie moto		niehorster_org	high
+net_b	Netherlands	battalion	Dutch infantry battalion			niehorster_org	high
+net_r	Netherlands	regiment	Dutch infantry regiment			niehorster_org	high
+net_ab1	Netherlands	battalion	Dutch artillery battalion 1			niehorster_org	high
+net_ab2	Netherlands	battalion	Dutch artillery battalion 2			niehorster_org	high
+net_ab3	Netherlands	battalion	Dutch artillery battalion 3			niehorster_org	high
+net_art	Netherlands	regiment	Dutch artillery regiment			niehorster_org	high
+net_wb	Netherlands	battalion	Bicycle battalion	Bataljon wielrijders		memory; ours	low
+net_wr	Netherlands	regiment	Bicycle regiment	Regiment wielrijders		memory; ours	low
+net_hr	Netherlands	regiment	Hussar motorcycle regiment	Regiment huzaren-motorrijder		memory; ours	low
+bel_b	Belgium	battalion	Infantry battalion	Bataillon		niehorster_org	high
+bel_hv	Belgium	battalion	Heavy weapons battalion	IVe bataillon		niehorster_org	high
+bel_r	Belgium	regiment	Infantry regiment	Régiment d'infanterie		niehorster_org	high
+bel_r2	Belgium	regiment	Infantry regiment, second reserve	Régiment d'infanterie de deuxième réserve		niehorster_org	high
+bel_ab1	Belgium	battalion	Belgian artillery battalion 1			niehorster_org	high
+bel_ab2	Belgium	battalion	Belgian artillery battalion 2			niehorster_org	high
+bel_ab3	Belgium	battalion	Belgian artillery battalion 3			niehorster_org	high
+bel_ab4	Belgium	battalion	Belgian artillery battalion 4			niehorster_org	high
+bel_art	Belgium	regiment	Belgian artillery regiment			niehorster_org	high
+bel_bicb	Belgium	battalion	Bicycle battalion	Bataillon cycliste		niehorster_org	high
+bel_cab	Belgium	battalion	Ardennes battalion	Bataillon de Chasseurs ardennais		niehorster_org	high
+bel_ca	Belgium	regiment	Ardennes Rifles regiment	Régiment de Chasseurs ardennais		niehorster_org	high
+bel_mb	Belgium	battalion	Motorcycle battalion	Groupe motocycliste		niehorster_org	high
+bel_mr	Belgium	regiment	Motorcycle cavalry regiment	Régiment motocycliste		niehorster_org	high
+bel_cb	Belgium	battalion	Carabiniers Cyclistes battalion	Bataillon de carabiniers cyclistes		niehorster_org	high
+bel_cr	Belgium	regiment	Carabiniers Cyclistes regiment	Régiment de carabiniers cyclistes		niehorster_org	high
+bel_acv	Belgium	regiment	Artillery regiment of a cavalry division	Régiment d'artillerie motorisé		niehorster_org	high
+bel_fb	Belgium	battalion	Fortress battalion	Bataillon de forteresse		ours	low
+den_b	Denmark	battalion	Infantry battalion	Bataljon		niehorster_org	high
+den_r	Denmark	regiment	Infantry regiment	Regiment		niehorster_org	high
+den_ab1	Denmark	battalion	Danish artillery battalion 1			niehorster_org	high
+den_ab2	Denmark	battalion	Danish artillery battalion 2			niehorster_org	high
+den_ab3	Denmark	battalion	Danish artillery battalion 3			niehorster_org	high
+den_art	Denmark	regiment	Danish artillery regiment			niehorster_org	high
+den_cav	Denmark	regiment	Cavalry regiment	Rytterregiment		niehorster_org	high
+nor_b	Norway	battalion	Norwegian infantry battalion			memory; ours	low
+nor_r	Norway	regiment	Norwegian infantry regiment			memory; ours	low
+nor_ab1	Norway	battalion	Norwegian artillery battalion 1			memory; ours	low
+nor_ab2	Norway	battalion	Norwegian artillery battalion 2			memory; ours	low
+nor_art	Norway	regiment	Norwegian artillery regiment			memory; ours	low
+nor_dr	Norway	regiment	Dragoon regiment	Dragonregiment		memory; ours	low
+fin_b	Finland	battalion	Finnish infantry battalion			niehorster_org	high
+fin_r	Finland	regiment	Finnish infantry regiment			niehorster_org	high
+fin_ab1	Finland	battalion	Finnish artillery battalion 1			niehorster_org	high
+fin_ab2	Finland	battalion	Finnish artillery battalion 2			niehorster_org	high
+fin_ab3	Finland	battalion	Finnish artillery battalion 3			niehorster_org	high
+fin_art	Finland	regiment	Finnish artillery regiment			niehorster_org	high
+fin_lt	Finland	battalion	Light detachment	Kevyt osasto		niehorster_org	high
+gre_b	Greece	battalion	Greek infantry battalion			niehorster_org	high
+gre_r	Greece	regiment	Greek infantry regiment			niehorster_org	high
+gre_ab1	Greece	battalion	Greek artillery battalion 1			niehorster_org	high
+gre_ab2	Greece	battalion	Greek artillery battalion 2			niehorster_org	high
+gre_ab3	Greece	battalion	Greek artillery battalion 3			niehorster_org	high
+gre_art	Greece	regiment	Greek artillery regiment			niehorster_org	high
+gre_cr	Greece	regiment	Cavalry regiment			niehorster_org	high
+gre_cm	Greece	regiment	Mechanised cavalry regiment			niehorster_org	high
+gre_mgb	Greece	battalion	Cavalry machine-gun battalion			niehorster_org	high
+yug_b	Yugoslavia	battalion	Yugoslav infantry battalion			niehorster_org	high
+yug_r	Yugoslavia	regiment	Yugoslav infantry regiment			niehorster_org	high
+yug_ab1	Yugoslavia	battalion	Yugoslav artillery battalion 1			niehorster_org	high
+yug_ab2	Yugoslavia	battalion	Yugoslav artillery battalion 2			niehorster_org	high
+yug_ab3	Yugoslavia	battalion	Yugoslav artillery battalion 3			niehorster_org	high
+yug_ab4	Yugoslavia	battalion	Yugoslav artillery battalion 4			niehorster_org	high
+yug_art	Yugoslavia	regiment	Yugoslav artillery regiment			niehorster_org	high
+yug_cb	Yugoslavia	battalion	Divisional cavalry battalion	Konjički divizion		niehorster_org	high
+yug_cr	Yugoslavia	regiment	Cavalry regiment	Konjički puk		niehorster_org	high
+yug_bb	Yugoslavia	battalion	Bicycle battalion	Biciklistički bataljon		niehorster_org	high
+bul_b	Bulgaria	battalion	Bulgarian infantry battalion			niehorster_org	high
+bul_r	Bulgaria	regiment	Bulgarian infantry regiment			niehorster_org	high
+bul_ab1	Bulgaria	battalion	Bulgarian artillery battalion 1			niehorster_org	high
+bul_ab2	Bulgaria	battalion	Bulgarian artillery battalion 2			niehorster_org	high
+bul_ab3	Bulgaria	battalion	Bulgarian artillery battalion 3			niehorster_org	high
+bul_ab4	Bulgaria	battalion	Bulgarian artillery battalion 4			niehorster_org	high
+bul_art	Bulgaria	regiment	Bulgarian artillery regiment			niehorster_org	high
+bul_cr	Bulgaria	regiment	Cavalry regiment			niehorster_org	high
+bul_mi	Bulgaria	regiment	Motorised infantry regiment			niehorster_org	high
+tur_b	Turkey	battalion	Turkish infantry battalion			ours	low
+tur_r	Turkey	regiment	Turkish infantry regiment			ours	low
+tur_ab1	Turkey	battalion	Turkish artillery battalion 1			ours	low
+tur_ab2	Turkey	battalion	Turkish artillery battalion 2			ours	low
+tur_ab3	Turkey	battalion	Turkish artillery battalion 3			ours	low
+tur_art	Turkey	regiment	Turkish artillery regiment			ours	low
+tur_cr	Turkey	regiment	Cavalry regiment			ours	low
+tur_tb	Turkey	battalion	Tank battalion			ours	low
+spa_b	Spain	battalion	Spanish infantry battalion			ours	low
+spa_r	Spain	regiment	Spanish infantry regiment			ours	low
+spa_ab1	Spain	battalion	Spanish artillery battalion 1			ours	low
+spa_ab2	Spain	battalion	Spanish artillery battalion 2			ours	low
+spa_ab3	Spain	battalion	Spanish artillery battalion 3			ours	low
+spa_art	Spain	regiment	Spanish artillery regiment			ours	low
+spa_cr	Spain	regiment	Cavalry regiment	Regimiento de caballería		ours	low
+por_b	Portugal	battalion	Portuguese infantry battalion			niehorster_org	high
+por_r	Portugal	regiment	Portuguese infantry regiment			niehorster_org	high
+por_ab1	Portugal	battalion	Portuguese artillery battalion 1			niehorster_org; ours (men, horses, vehicles)	medium
+por_ab2	Portugal	battalion	Portuguese artillery battalion 2			niehorster_org; ours (men, horses, vehicles)	medium
+por_ab3	Portugal	battalion	Portuguese artillery battalion 3			niehorster_org; ours (men, horses, vehicles)	medium
+por_art	Portugal	regiment	Portuguese artillery regiment			niehorster_org; ours (men, horses, vehicles)	medium
+swe_b	Sweden	battalion	Swedish infantry battalion			ours	low
+swe_r	Sweden	regiment	Swedish infantry regiment			ours	low
+swe_ab1	Sweden	battalion	Swedish artillery battalion 1			ours	low
+swe_ab2	Sweden	battalion	Swedish artillery battalion 2			ours	low
+swe_ab3	Sweden	battalion	Swedish artillery battalion 3			ours	low
+swe_art	Sweden	regiment	Swedish artillery regiment			ours	low
+swe_cb	Sweden	battalion	Mounted and bicycle battalion			ours	low
+swi_b	Switzerland	battalion	Swiss infantry battalion			ours	low
+swi_r	Switzerland	regiment	Swiss infantry regiment			ours	low
+swi_ab1	Switzerland	battalion	Swiss artillery battalion 1			ours	low
+swi_ab2	Switzerland	battalion	Swiss artillery battalion 2			ours	low
+swi_ab3	Switzerland	battalion	Swiss artillery battalion 3			ours	low
+swi_ab4	Switzerland	battalion	Swiss artillery battalion 4			ours	low
+swi_art	Switzerland	regiment	Swiss artillery regiment			ours	low
+swi_lb	Switzerland	battalion	Light battalion			ours	low
+ire_b	Ireland	battalion	Infantry battalion			ours	low
+est_b	Estonia	battalion	Estonian infantry battalion			ours	low
+est_r	Estonia	regiment	Estonian infantry regiment			ours	low
+est_ab1	Estonia	battalion	Estonian artillery battalion 1			ours	low
+est_ab2	Estonia	battalion	Estonian artillery battalion 2			ours	low
+est_ab3	Estonia	battalion	Estonian artillery battalion 3			ours	low
+est_art	Estonia	regiment	Estonian artillery regiment			ours	low
+lat_b	Latvia	battalion	Latvian infantry battalion			ours	low
+lat_r	Latvia	regiment	Latvian infantry regiment			ours	low
+lat_ab1	Latvia	battalion	Latvian artillery battalion 1			ours	low
+lat_ab2	Latvia	battalion	Latvian artillery battalion 2			ours	low
+lat_ab3	Latvia	battalion	Latvian artillery battalion 3			ours	low
+lat_art	Latvia	regiment	Latvian artillery regiment			ours	low
+lat_mb	Latvia	battalion	Mobile battalion			ours	low
+lit_b	Lithuania	battalion	Lithuanian infantry battalion			ours	low
+lit_r	Lithuania	regiment	Lithuanian infantry regiment			ours	low
+lit_ab1	Lithuania	battalion	Lithuanian artillery battalion 1			ours	low
+lit_ab2	Lithuania	battalion	Lithuanian artillery battalion 2			ours	low
+lit_ab3	Lithuania	battalion	Lithuanian artillery battalion 3			ours	low
+lit_art	Lithuania	regiment	Lithuanian artillery regiment			ours	low
+lit_cr	Lithuania	regiment	Cavalry regiment			ours	low
+ger_eng_foot	Germany	battalion	Engineer battalion, on foot	Pionierbataillon		niehorster_org	high
+ger_ab_sm_mot	Germany	battalion	Heavy artillery battalion, motorised, motorised	schwere Artillerieabteilung (mot.)		niehorster_org	high
+sov_at_mot	Soviet Union	battalion	Anti-tank battalion, motorised	Противотанковый дивизион		ours	low
+sov_eng_mot	Soviet Union	battalion	Engineer battalion, motorised	Сапёрный батальон		ours	low
+fra_ab_75_mot	France	battalion	75 mm battalion, motorised	Groupe de 75		niehorster_org	high
+fra_ral47_mot	France	regiment	Light artillery regiment with 47 mm battery, motorised	Régiment d'artillerie divisionnaire		niehorster_org	high
+fra_ab_155_mot	France	battalion	155 mm battalion, motorised	Groupe de 155 court		niehorster_org	high
+fra_rald_mot	France	regiment	Heavy artillery regiment, motorised	Régiment d'artillerie lourde divisionnaire		niehorster_org	high
+fra_geni_mot	France	battalion	Engineers, motorised	Génie divisionnaire		niehorster_org	high
+fra_ab75m_mot	France	battalion	75 mm battalion, motorised, motorised	Groupe de 75 porté		niehorster_org	high
+fra_rac_mot	France	regiment	Artillery regiment of a light division, motorised	Régiment d'artillerie de division légère		niehorster_org	high

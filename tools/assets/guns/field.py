@@ -19,10 +19,9 @@ def shield(h, rows, slot, join, bend=None, t=.006, mat='paint', far=True, studs=
     def put(x, y, z): return (x - (max(0, y - bend[0]) * bend[1] if bend else 0), y, z)
     for s in (-1, 1):
         def half(rs, inner):
-            cols = [inner] + ([bend[0]] if bend and all(w > bend[0] + .01 for _, _, w in rs) else [])
-            v, n = [], len(cols) + 1
+            v, n = [], 3 if bend else 2
             for z, x, w in rs:
-                for y in cols + [w]: p = put(x, y, z); v.append((p[0], s * p[1], p[2]))
+                for y in [inner] + ([min(bend[0], w * .85)] if bend else []) + [w]: p = put(x, y, z); v.append((p[0], s * p[1], p[2]))
             f = [(n * i + k, n * i + k + 1, n * i + k + 1 + n, n * i + k + n) for i in range(len(rs) - 1) for k in range(n - 1)]
             h.sheet(v, f if s > 0 else [q[::-1] for q in f], t, mat)
         with h.levels(0, 1, 2) if far else h.levels(0, 1, 2, 3):
@@ -130,7 +129,7 @@ def putilov(name, rgb, muzzle, length, prof):
     h.box(0, .006, -.05, .05, -.05, .05, 'bore', M=look((x(1.16) + .004, .30, 1.16), (x(1.16) + 1.004, .30, 1.38)))
     wheels_of_hand(h, -.44, .30, Z - .26, .10); sight(h, -.34, .24, Z + .0, Z + .36)
     e = g.part('gun', (-.02, 0, Z - .12), 'hull', arc=[-5, 37])
-    e.box(-.66, 1.05, -.105, .105, Z - .25, Z - .09, 'paint', .025); e.lathe([(1.0, .085), (1.12, .085), (1.16, .06), (1.18, .03)], 10, 'paint', at(0, 0, Z - .17))
+    e.lathe([(-.70, .08), (-.68, .095), (1.06, .095), (1.08, .105), (1.14, .105), (1.15, .085), (1.18, .085), (1.19, .03)], 14, 'paint', at(0, 0, Z - .19)); e.box(-.62, 1.02, -.07, .07, Z - .13, Z - .07, 'paint', .01)      # the round recoil cylinder of the 1902
     b = g.part('barrel', (0, 0, Z), 'gun', recoil=.95)
     barrel(b, 0, Z, prof, 'paint', .038, 14)
     b.box(muzzle - length, muzzle - length + .30, -.125, .125, Z - .12, Z + .12, 'paint', .03); b.beam((muzzle - length + .05, -.12, Z + .03), (muzzle - length - .04, -.20, Z + .12), .03, .03, 'steel'); b.lathe([(-.004, .06), (0, .05)], 10, 'bore', at(muzzle - length, 0, Z, rz=180))
@@ -153,14 +152,14 @@ def fk16():
     h = g.part('hull')
     axle(h, R, TR, .05); h.box(-.18, .16, -.22, .22, R - .09, R + .10, 'paint', .02)
     for s in (-1, 1): h.prism([(-.36, R + .05), (.18, R + .05), (.08, Z - .04), (-.12, Z - .04), (-.34, Z - .22)], s * .165, s * .19, 'paint'); h.tube((-.02, s * .15, Z - .10), (-.02, s * .23, Z - .10), .055, 'steel', n=8)
-    x = lambda z: .30 - (z - .52) * .16 - max(0, z - 1.22) * .55
-    shield(h, [(z, x(z), w) for z, w in ((.52, .57), (1.0, .60), (1.24, .60), (1.42, .57), (1.56, .44), (1.61, .22))], .18, 1.24, bend=(.36, .22), studs=(.35, .85))
+    x = lambda z: .30 - (z - .52) * .16 - max(0, z - 1.22) * .55 - max(0, z - 1.40) * 1.3
+    shield(h, [(z, x(z), w) for z, w in ((.52, .57), (1.0, .60), (1.24, .60), (1.40, .64), (1.52, .64), (1.60, .63))], .18, 1.24, studs=(.35, .85))
     h.sheet([(.40, -.55, .24), (.40, .55, .24), (.30, .56, .515), (.30, -.56, .515)], [(0, 1, 2, 3)], .006, 'paint')
     for s in (-1, 1): h.beam((x(1.2) - .01, s * .40, 1.2), (-.14, s * .24, R + .06), .028, .028, 'paint'); h.beam((.0, s * (TR - .13), R + .03), (-.85, s * .16, .52), .035, .035, 'steel')
     h.box(0, .006, -.05, .05, -.05, .05, 'bore', M=look((x(1.14) + .004, .28, 1.14), (x(1.14) + 1.004, .28, 1.30)))
     wheels_of_hand(h, -.46, .32, Z - .26, .11); sight(h, -.36, .25, Z + .02, Z + .38)
     e = g.part('gun', (-.02, 0, Z - .10), 'hull', arc=[-9, 44])
-    e.box(-.72, 1.08, -.12, .12, Z - .27, Z - .09, 'paint', .025); e.lathe([(1.06, .09), (1.16, .09), (1.20, .05)], 10, 'paint', at(0, 0, Z - .18))
+    e.lathe([(-.74, .09), (-.72, .115), (1.08, .115), (1.12, .125), (1.17, .125), (1.18, .10), (1.21, .04)], 14, 'paint', at(0, 0, Z - .20)); e.box(-.70, 1.04, -.09, .09, Z - .14, Z - .08, 'paint', .01)
     for s in (-1, 1): e.box(-.70, 1.04, s * .12, s * .14, Z - .12, Z - .09, 'steel')
     b = g.part('barrel', (0, 0, Z), 'gun', recoil=1.0)
     barrel(b, 0, Z, [(-.42, .115), (.55, .110), (.60, .090), (1.86, .060), (1.89, .072), (2.04, .072), (2.06, .064)], 'paint', .0375, 14)
@@ -180,7 +179,7 @@ def skoda():
     axle(h, R, TR, .055); h.box(-.20, .18, -.24, .24, R - .10, R + .12, 'paint', .02)
     for s in (-1, 1): h.prism([(-.44, R + .02), (.20, R + .02), (.12, Z - .02), (-.10, Z + .03), (-.40, Z - .20)], s * .20, s * .23, 'paint'); h.tube((-.02, s * .18, Z - .02), (-.02, s * .27, Z - .02), .06, 'steel', n=8)
     x = lambda z: .36 - (z - .50) * .24
-    shield(h, [(z, x(z), w) for z, w in ((.50, .57), (.95, .61), (1.38, .61), (1.60, .60), (1.68, .52))], .23, 1.38, studs=(.35, .85))
+    shield(h, [(z, x(z), w) for z, w in ((.50, .57), (.95, .61), (1.36, .61), (1.47, .60), (1.52, .54))], .23, 1.36, studs=(.35, .85))
     h.sheet([(.46, -.55, .24), (.46, .55, .24), (.36, .56, .495), (.36, -.56, .495)], [(0, 1, 2, 3)], .006, 'paint')
     for s in (-1, 1): h.beam((x(1.3) - .01, s * .46, 1.3), (-.16, s * .26, R + .06), .03, .03, 'paint'); h.beam((.0, s * (TR - .13), R + .03), (-.95, s * .20, .52), .04, .04, 'steel')
     h.box(0, .006, -.055, .055, -.05, .05, 'bore', M=look((x(1.22) + .004, .34, 1.22), (x(1.22) + 1.004, .34, 1.46)))
@@ -206,16 +205,19 @@ def schneider(name, rgb, R, TR, Z, muzzle, length, prof, bore, L, top, breech, c
     h = g.part('hull')
     axle(h, R, TR, .06); h.box(-.24, .20, -.30, .30, R - .12, R + .12, 'paint', .03)
     for s in (-1, 1): h.prism([(-.50, R), (.24, R), (.14, Z - .10), (-.08, Z - .02), (-.24, Z - .02), (-.48, Z - .26)], s * .25, s * .285, 'paint'); h.tube((-.12, s * .22, Z - .08), (-.12, s * .32, Z - .08), .07, 'steel', n=8)
-    x = lambda z: .44 - (z - .45) * .26
-    w0 = TR - .17
-    shield(h, [(.45, x(.45), w0 - .02), (1.0, x(1.0), w0), (Z + .32, x(Z + .32), w0), (top, x(top), w0 - .05)], slot, Z + .32, studs=(.35, .85))
+    w0 = TR - .17                                               # the plate goes up between the wheels, then leans far back and spreads over them
+    kn = min(1.12, Z + .02)
+    x = lambda z: .44 - (z - .45) * .06 - max(0, z - kn) * .72
+    shield(h, [(.45, x(.45), w0 - .02), (kn - .15, x(kn - .15), w0), (kn + .06, x(kn + .06), w0), (2 * R + .02, x(2 * R + .02), w0 + .02), (2 * R + .09, x(2 * R + .09), TR + .02), (top, x(top), TR + .02)], slot, 2 * R + .09, studs=(.35, .85))
     h.sheet([(.50, -w0 + .04, .22), (.50, w0 - .04, .22), (.44, w0 - .02, .445), (.44, -w0 + .02, .445)], [(0, 1, 2, 3)], .007, 'paint')
-    for s in (-1, 1): h.beam((x(1.3) - .01, s * (w0 - .12), 1.3), (-.22, s * .32, R + .05), .035, .035, 'paint')
-    h.box(0, .006, -.06, .06, -.06, .06, 'bore', M=look((x(1.24) + .004, slot + .12, 1.24), (x(1.24) + 1.004, slot + .12, 1.50)))
+    for s in (-1, 1): h.beam((x(1.3) - .02, s * (w0 - .12), 1.3), (-.30, s * .32, R + .05), .035, .035, 'paint')
+    h.box(0, .006, -.06, .06, -.06, .06, 'bore', M=look((x(1.24) + .006, slot + .12, 1.24), (x(1.24) + 1.006, slot + .12, 1.96)))
     wheels_of_hand(h, -.56, .42, Z - .28, .15); sight(h, -.44, .36, Z + .02, Z + .44)
     c0, c1, cw, cd = cradle
     e = g.part('gun', (-.12, 0, Z - .08), 'hull', arc=list(arc))
     for s in (-1, 1): e.box(c0 * .8, c1 * .8, s * (cw + .005), s * (cw + .04), Z - cd - .02, Z - .10, 'paint', .015); e.rivets([(c0 * .7 + (c1 - c0) * .72 * k / 5, s * (cw + .04), Z - .16) for k in range(6)], (0, s, 0), .014, 'paint')
+    for s in (-1, 1): e.box(-1.30, c0 * .8, s * (cw - .01), s * (cw + .03), Z - cd - .02, Z - cd + .10, 'paint', .01)            # the slide goes on behind the breech
+    e.box(-1.30, c0 * .8, -cw, cw, Z - cd - .03, Z - cd - .01, 'paint2')
     b = g.part('barrel', (0, 0, Z), 'gun', recoil=.90)
     b.box(c0, c1, -cw, cw, Z - cd, Z - bore * 1.2, 'paint', .035)
     for q in (-cw * .5, cw * .5): b.lathe([(c1 - .02, cw * .36), (c1 + .05, cw * .36), (c1 + .07, cw * .2)], 8, 'steel', at(0, q, Z - cd * .62))
@@ -225,8 +227,9 @@ def schneider(name, rgb, R, TR, Z, muzzle, length, prof, bore, L, top, breech, c
     g.place('muzzle', (muzzle, 0, Z), parent='barrel')
     wheels(g, lambda w: wood_wheel(w, R, wide, 'woodpaint', spokes, .12, .40, spoke=.066, felloe=.085), TR, R)
     def extra(t, mid, wid):
+        for x in (-1.0, -1.4): t.box(x - .06, x + .06, -wid(x) + .02, wid(x) - .02, mid(x) - .13, mid(x) - .09, 'paint')
         t.box(-1.35, -.95, -wid(-1.1) - .16, -wid(-1.1), mid(-1.1) - .08, mid(-1.1) + .10, 'paint2', .012); t.box(-L + .6, -L + 1.2, -wid(-L + .9), wid(-L + .9), mid(-L + .9) + .06, mid(-L + .9) + .12, 'paint2', .01)
-    box_trail(g, R, -.08, L, .29, .17, .28, .16, rise=.62, open_=1.0, spade=(.34, .34), seats=False, extra=extra)
+    box_trail(g, R, -.08, L, .29, .17, .28, .16, rise=.62, open_=1.75, spade=(.34, .34), seats=False, extra=extra)
     crew(g, *crew_)
     return g.build()
 
@@ -237,7 +240,45 @@ def wz13(name='Gun105Polish', rgb=mats.POLISH):
     return schneider(name, rgb, .665, .79, 1.08, 2.22, 2.99, [(-.50, .135), (.40, .130), (.46, .108), (2.04, .076), (2.07, .090), (2.20, .090), (2.22, .080)], .0525, 2.95, 1.55, (.28, .165), (-.70, 1.15, .155, .29), wide=.085, arc=(-5, 37))
 
 
-ALL = dict(m1897=m1897, f1897=lambda: m1897('Canon75', mats.FRENCH), t1897=lambda: m1897('Canon75Tyres', mats.FRENCH, True), wz0226=wz0226, m0230=m0230, fk16=fk16, skoda=skoda, wz17=wz17, wz13=wz13,
+def m1910(): return schneider('Howitzer122', mats.SOVIET, .61, .765, 1.00, .98, 1.56, [(-.45, .135), (.0, .130), (.05, .112), (.86, .094), (.88, .106), (.97, .106), (.98, .098)], .061, 2.45, 1.50, (.26, .17), (-.55, .82, .165, .28), wide=.08, arc=(-3, 43))
+def m1909(): return schneider('Howitzer152', mats.SOVIET, .665, .80, 1.10, 1.36, 2.16, [(-.58, .165), (-.05, .16), (.0, .142), (1.20, .114), (1.22, .128), (1.34, .128), (1.36, .118)], .076, 2.75, 1.62, (.30, .21), (-.75, .95, .195, .33), arc=(0, 41))
+
+
+def small_gun(name, coat, R, TR, Z, muzzle, length, prof, bore, L, rows, bend, wheel, cradle, arc, seats=False, join=None, spade=(.18, .20)):
+    """Regimental and mountain guns: the same bones, shorter."""
+    g = Model(name, coat, crew=7)
+    h = g.part('hull')
+    axle(h, R, TR, .038); h.box(-.14, .12, -.18, .18, R - .06, R + .09, 'paint', .02)
+    for s in (-1, 1): h.prism([(-.28, R + .04), (.14, R + .04), (.07, Z - .03), (-.10, Z - .03), (-.26, Z - .16)], s * .14, s * .16, 'paint'); h.tube((-.02, s * .12, Z - .08), (-.02, s * .19, Z - .08), .045, 'steel', n=8)
+    shield(h, rows, .16, join or rows[-2][0], bend=bend, studs=(.35, .85))
+    x1, z1 = rows[0][1], rows[0][0]
+    h.sheet([(x1 + .10, -rows[0][2] + .03, .16), (x1 + .10, rows[0][2] - .03, .16), (x1, rows[0][2] - .01, z1 - .005), (x1, -rows[0][2] + .01, z1 - .005)], [(0, 1, 2, 3)], .006, 'paint')
+    for s in (-1, 1): h.beam((rows[-2][1] - .015, s * .36, rows[-2][0] - .1), (-.12, s * .20, R + .06), .024, .024, 'paint')
+    wheels_of_hand(h, -.36, .27, Z - .22, .09); sight(h, -.28, .21, Z - .02, Z + .30)
+    e = g.part('gun', (-.02, 0, Z - .08), 'hull', arc=list(arc))
+    c0, c1, cw, z0, z1 = cradle
+    e.box(c0, c1, -cw, cw, Z + z0, Z + z1, 'paint', .02); e.lathe([(c1 - .02, cw * .7), (c1 + .05, cw * .7), (c1 + .07, cw * .4)], 8, 'steel', at(0, 0, Z + (z0 + z1) / 2))
+    b = g.part('barrel', (0, 0, Z), 'gun', recoil=.55)
+    barrel(b, 0, Z, prof, 'paint', bore, 14); k = muzzle - length
+    b.box(k, k + .26, -.115, .115, Z - .115, Z + .115, 'paint', .025); b.box(k + .04, k + .18, -.14, .12, Z - .06, Z + .06, 'steel', .008); b.lathe([(-.004, bore * 1.5), (0, bore * 1.25)], 10, 'bore', at(k, 0, Z, rz=180))
+    g.place('muzzle', (muzzle, 0, Z), parent='barrel')
+    wheels(g, wheel, TR, R)
+    box_trail(g, R, -.05, L, .17, .10, .17, .10, rise=.60, open_=.5, spade=spade, seats=seats)
+    crew(g, (-.62, .52), (-.66, -.52), (-1.2, -.45), (-1.55, .45), (-2.2, -.6), (-2.7, .5, 0), (-2.3, 2.0, 0))
+    return g.build()
+
+
+def m1927():
+    R = .60
+    return small_gun('Regimental76', stuffs(mats.SOVIET), R, .74, .98, .78, 1.25, [(-.22, .085), (.10, .082), (.14, .068), (.74, .054), (.78, .056)], .038, 2.35, [(.42, .30, .55), (.80, .26, .60), (1.08, .21, .60), (1.30, .13, .56)], (.34, .30),
+                     lambda w: tyre_wheel(w, R, .09, rim=.86, holes=10, cap=.10), (-.50, .52, .09, -.25, -.08), (-6, 25))
+def geb15():
+    R = .46
+    return small_gun('Mountain75', stuffs(mats.GREY, [(mats.BROWN, .33, 1.4)], seed=8), R, .50, .74, .68, 1.155, [(-.20, .082), (.12, .080), (.16, .066), (.62, .054), (.64, .062), (.68, .060)], .0375, 2.0, [(.34, .32, .42), (.66, .26, .52), (.95, .16, .54), (1.14, .04, .46)], (.26, .40),
+                     lambda w: wood_wheel(w, R, .055, 'woodpaint', 10, .075, .26, felloe=.06, spoke=.045), (-.45, .50, .095, -.23, -.08), (-10, 50), spade=(.16, .18))
+
+
+ALL = dict(m1910=m1910, m1909=m1909, m1927=m1927, geb15=geb15, m1897=m1897, f1897=lambda: m1897('Canon75', mats.FRENCH), t1897=lambda: m1897('Canon75Tyres', mats.FRENCH, True), wz0226=wz0226, m0230=m0230, fk16=fk16, skoda=skoda, wz17=wz17, wz13=wz13,
            c155=lambda: wz17('Howitzer155French', mats.FRENCH), c105=lambda: wz13('Canon105', mats.FRENCH))
 if __name__ == '__main__':
     for f in [a for a in sys.argv if a in ALL] or ALL: check.run(ALL[f])

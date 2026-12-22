@@ -148,5 +148,6 @@ def show(m, elev=20, man=(-1.3, 1.5), **k):
 if __name__ == '__main__':
     check.run = lambda *makers, **k: [show(mk(), **{a: b for a, b in k.items() if a in ('elev', 'man')}) for mk in makers]
     script = sys.argv[1]
+    import air; air.skin = lambda rgb, *a, **k: rgb
     src = open(os.path.join(here, script)).read()
     exec(compile(src, os.path.join(here, script), 'exec'), {'__name__': '__main__', '__file__': os.path.join(here, script)})

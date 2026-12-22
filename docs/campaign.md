@@ -71,7 +71,7 @@ Backspace gives it back to its staff. `WW2_OOB=DIR` reads other orders of battle
 - `types=` names three files, for the divisions of 1936 and those raised later.
 - `out/peace --until 1940-01-01` runs it without a window, tells who does what, measures it (some 15 ms a day) and checks that a saved peace goes on the same. `--papers` shows every paper, `--answer N` signs them all alike, `--armies` counts divisions.
 
-Not yet: the others' tanks, guns and aircraft do not grow with their divisions; a government that arms pays nothing for it; two small units (the Ardennes cavalry of Belgium, a Norwegian brigade) that wait for more than a call-up are left out.
+Not yet: the others' tanks, guns and aircraft do not grow with their divisions; a government that arms pays nothing for it; two small units (a unit of the Belgian Ardennes Rifles, a Norwegian brigade) that wait for more than a call-up are left out.
 
 ## For the interface
 

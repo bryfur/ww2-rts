@@ -14,6 +14,15 @@ shot before2
 click @answer:2
 wait 0.3
 click @decide:yes
+# A paper of the Chancellery that lies there too is on top: then the order is the second.
+wait 0.3
+try @papers
+wait 0.3
+try @answer:2
+wait 0.3
+try @decide:yes
+wait 0.3
+try @read:away
 expect paper autumn:1936
 until 3300:00 later
 wait 0.5

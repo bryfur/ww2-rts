@@ -97,6 +97,7 @@ void Campaign::account() {
             if (c.key.rfind("bomb.", 0) == 0) { if (now && !at) home.taken[i] = 1; now = now && at; }
             else now = at;
         }
+        if (c.key.rfind("route.", 0) == 0) if (const int r = data.route(c.key.substr(6)); r >= 0 && data.routes[size_t(r)].blockade && e.sailed(r)) { home.taken[i] = now; continue; }        // the navies keep the blockade now
         if (c.key == "war") now = nations[home.nation].foes != 0;      // the reserve is called up when there is a war, or somebody has called it before
         if (c.key == "war" && !e.peace()) now = false;
         if (!c.needs.empty()) {

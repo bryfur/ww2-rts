@@ -249,8 +249,11 @@ RT=[
 ('africa_ore','Ore from Spain and North Africa by sea','ore',None,None,*flat(130),500,0,'LONG_STEEL','Closed by the blockade'),
 ('minette','French and Luxemburg ore','ore',None,None,*flat(110),500,0,'LONG_STEEL','1.3 Mt of iron in 1939; closed by the war in the west, then dug by the Germans (regions.tsv)'),
 ]
-w('routes.tsv',"What comes in, by the way it comes. Thousand tonnes a month, January to December; ore as iron content. curves.tsv scales some routes over the years.\nfrom, until: dates between which it can run. open: 1 if it runs on 1 September 1939. pay: thousandths of it that fail when German steel for export falls short.",
- ['id','name','good','from','until','jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec','pay','open','source','note'],RT)
+# The route of data/oob/sea_routes.tsv on which it sails, and whether it is the blockade that shuts it.
+SEA={'lulea':('ore_lulea',''),'narvik':('ore_narvik',''),'oxelosund':('ore_oxelosund',''),'africa_ore':('ore_spain',1),'overseas_oil':('ger_caribbean',1),'overseas_diesel':('ger_caribbean',1),'overseas_copper':('ger_usa',1),'overseas_rubber':('ger_usa',1)}
+RT=[r[:-2]+SEA.get(r[0],('',''))+r[-2:] for r in RT]
+w('routes.tsv',"What comes in, by the way it comes. Thousand tonnes a month, January to December; ore as iron content. curves.tsv scales some routes over the years.\nfrom, until: dates between which it can run. open: 1 if it runs on 1 September 1939. pay: thousandths of it that fail when German steel for export falls short.\nsea: the route of data/oob/sea_routes.tsv on which the ships sail; when the navies say how much of it gets through, so much comes. blockade: 1 where nothing but the blockade shuts it: then the navies' word takes the place of `open` and of the events of history.",
+ ['id','name','good','from','until','jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec','pay','open','sea','blockade','source','note'],RT)
 # ---------------------------------------------------------------- types
 T=[
 ('infantry','Infantry division',17500,4800,16,'rifle=12600 mg=500 mortar=138 infantry_gun=26 at_gun=75 field_gun=36 heavy_howitzer=12 truck=600 tractor=20',35,'OOB','First wave; also the eleventh and twelfth. Men, horses, lorries, guns and anti-tank guns: data/oob/division_types.tsv. Small arms ours'),

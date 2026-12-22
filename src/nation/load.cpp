@@ -311,6 +311,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
         if (!t.at(i, "until").empty() && !readDate(t.at(i, "until"), r.until)) return fail(t, i, "bad date");
         for (int k = 0; k < 12; ++k) r.month[k] = int64_t(std::llround(t.number(i, months[k]) * 1e6));
         r.pay = int(t.number(i, "pay")), r.open = t.number(i, "open") != 0, r.price = int64_t(t.number(i, "price")), r.free = int(t.number(i, "free"));
+        r.sea = t.at(i, "sea"), r.blockade = t.number(i, "blockade") != 0;
         d.routes.push_back(r);
     }
 

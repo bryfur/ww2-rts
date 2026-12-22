@@ -86,6 +86,12 @@ COLUMNS = {
     "corps_troop_types": "type arm moves men horses lorries guns gun tanks tank source confidence note",
     "air_units": "id parent nation level role name commander base lat lon aircraft strength serviceable as_of supports source confidence note",
     "air_moves": "id date lat lon place condition source",
+    "battles": "id battle day until hours place lat lon radius_km side units holds losses_of dead wounded missing prisoners total tanks_out tanks_lost guns figures source confidence note",
+    "positions": "unit part level job regiment battalion place lat lon facing width_km mission target target_lat target_lon prepared source confidence km_from_unit note",
+    "battles_1940": "id battle day until hours place lat lon radius_km side units holds losses_of dead wounded missing prisoners total tanks_out tanks_lost guns figures source confidence note",
+    **{"positions_" + d: "unit part level job regiment battalion place lat lon facing width_km mission target target_lat target_lon prepared source confidence km_from_unit note" for d in ("1940-04-09", "1940-05-10")},
+    **{"positions_forts" + d: "name units lat lon points class planned finished begun dummies guns state since source confidence note" for d in ("_1940-04-09", "_1940-05-10")},
+    "positions_forts": "name units lat lon points class planned finished begun dummies guns state since source confidence note",
 }
 
 errors, notes = [], []
@@ -987,6 +993,123 @@ def check_commanders(keys):
           + ", ".join(f"{sum(r['war_crimes'] == m for r in men)} {m}" for m in MARKS))
 
 
+def span(row, key, where, high=1e6):
+    """A number, a range "a-b" or nothing; gives (low, high) or None."""
+    if not row[key]:
+        return None
+    if not re.fullmatch(r"\d+(\.\d+)?(-\d+(\.\d+)?)?", row[key]):
+        errors.append(f"{where}: {key} is {row[key]!r}, neither a number nor a range")
+        return None
+    v = [float(x) for x in row[key].split("-")]
+    if v[0] > v[-1] or v[-1] > high:
+        errors.append(f"{where}: {key} is {row[key]}")
+    return v[0], v[-1]
+
+
+def km(a, b, c, d):
+    return math.hypot((a - c) * 111.2, (b - d) * 111.2 * math.cos(math.radians((a + c) / 2)))
+
+
+def words(row, where, **allowed):
+    for k, v in allowed.items():
+        if row[k] not in v.split(" "):
+            errors.append(f"{where}: {k} is {row[k]!r}")
+
+
+BOX = {"": (47.5, 56.5, 13, 30), "1940-04-09": (54, 72, 4, 32), "1940-05-10": (43, 54.5, -5, 14), "1940": (43, 72, -5, 32)}   # south, north, west, east
+
+
+def inside(row, where, day="", lat="lat", lon="lon"):
+    s, n, w, e = BOX[day]
+    if row[lat] or row[lon]:
+        number(row, lat, where, s, n), number(row, lon, where, w, e)
+
+
+def check_battles(units, keys, name="battles", box="", first=datetime.date(1939, 9, 1), last=datetime.date(1939, 10, 6)):
+    """The battles of September 1939, or of 1940: known units, days in order, numbers that can be true, and no claim called sure."""
+    rows, seen = table(name, optional=bool(box)), set()
+    nation = {u["id"]: u["nation"] for u in units}
+    for r in rows:
+        w = f"battle {r['id']}"
+        if r["id"] in seen:
+            errors.append(f"{w}: twice")
+        seen.add(r["id"])
+        a, b = date(r, "day", w), date(r, "until", w)
+        if a and b and not first <= a <= b <= last:
+            errors.append(f"{w}: {a} to {b}")
+        inside(r, w, box)
+        words(r, w, figures=" own count estimate mixed claim", confidence=" ".join(CONFIDENCE))
+        if bool(r["figures"]) != any(r[k] for k in ("dead", "wounded", "missing", "prisoners", "total", "tanks_out", "tanks_lost", "guns")):
+            errors.append(f"{w}: numbers without their kind, or a kind without numbers")
+        if r["side"] not in {u["nation"] for u in units}:
+            errors.append(f"{w}: side {r['side']!r}")
+        for u in r["units"].split():
+            if u not in nation:
+                errors.append(f"{w}: no unit {u}")
+            elif nation[u] != r["side"]:
+                errors.append(f"{w}: {u} is not of {r['side']}")
+        v = {k: span(r, k, w) for k in ("dead", "wounded", "missing", "prisoners", "total", "tanks_out", "tanks_lost", "guns")}
+        if v["total"] and v["dead"] and v["dead"][0] > v["total"][1]:
+            errors.append(f"{w}: more dead than losses in all")
+        if v["tanks_out"] and v["tanks_lost"] and v["tanks_lost"][0] > v["tanks_out"][1]:
+            errors.append(f"{w}: more tanks lost than out")
+        if r["figures"] == "claim" and r["confidence"] == "high":
+            errors.append(f"{w}: a claim with confidence high")
+        sources_known(r, keys, w)
+    if rows:
+        kind = {f: sum(r["figures"] == f for r in rows) for f in "own count estimate mixed claim".split()}
+        print(f"{name}: {len(rows)} rows on {len({r['battle'] for r in rows})} battles, figures " + ", ".join(f"{n} {f}" for f, n in kind.items()) + f", {sum(not r['figures'] for r in rows)} rows without numbers")
+
+
+def check_positions(units, keys, day=""):
+    """Where the parts stood on the first morning, and the works of concrete."""
+    tail = "_" + day if day else ""
+    where, far, rows = {u["id"]: u for u in units}, {}, table("positions" + tail, optional=bool(day))
+    for r in rows:
+        w = f"position {r['unit']} {r['part']}"
+        if r["unit"] not in where:
+            errors.append(f"{w}: no such unit")
+            continue
+        inside(r, w, day), inside(r, w, day, "target_lat", "target_lon")
+        number(r, "facing", w, 0, 359) if r["facing"] else None
+        number(r, "width_km", w, 0, 170) if r["width_km"] else None
+        for k in ("regiment", "battalion"):
+            if r[k] and not re.fullmatch("[1-6]", r[k]):
+                errors.append(f"{w}: {k} is {r[k]!r}")
+        words(r, w, level="division group regiment battalion garrison", mission="attack hold screen reserve march assembling garrison landing airborne", prepared="none field obstacles bunkers",
+              job=" line tanks guns scouts anti_tank engineers services", confidence=" ".join(CONFIDENCE))
+        u = where[r["unit"]]
+        d = km(float(r["lat"]), float(r["lon"]), float(u["lat"]), float(u["lon"]))
+        if abs(d - number(r, "km_from_unit", w)) > 1.5:
+            errors.append(f"{w}: {d:.0f} km from its unit, the file says {r['km_from_unit']}")
+        if d > 12:
+            far[r["unit"]] = far.get(r["unit"], 0) + 1
+        sources_known(r, keys, w)
+    if rows:
+        print(f"positions{tail}: {len(rows)} rows of {len({r['unit'] for r in rows})} units; {sum(far.values())} parts of {len(far)} units more than 12 km from their unit")
+    forts, count = table("positions_forts" + tail, optional=bool(day)), {}
+    for r in forts:
+        w = f"works {r['name']}"
+        inside(r, w, day)
+        words(r, w, **{"class": "field heavy coast guardhouse command oldfort"}, state="ready manned armed unfitted partly raw begun trenches stripped empty", confidence=" ".join(CONFIDENCE))
+        for u in filter(None, r["units"].split(",")):
+            if u not in where:
+                errors.append(f"{w}: no unit {u}")
+        v = {k: span(r, k, w, 1000) for k in ("planned", "finished", "begun", "dummies")}
+        if v["planned"] and v["finished"] and v["finished"][0] > v["planned"][1]:
+            errors.append(f"{w}: more finished than planned")
+        if v["finished"]:
+            n = count.setdefault(r["class"], [0, 0])
+            n[0] += v["finished"][0]
+            n[1] += v["finished"][1]
+        for p in filter(None, r["points"].split(";")):
+            if not re.fullmatch(r"\d+\.\d+ \d+\.\d+", p) or km(float(p.split()[1]), float(p.split()[0]), float(r["lat"]), float(r["lon"])) > 25:
+                errors.append(f"{w}: point {p}")
+        sources_known(r, keys, w)
+    if forts:
+        print(f"{len(forts)} rows of works: " + ", ".join(f"{a:.0f}" + (f"-{b:.0f}" if b > a else "") + f" {c}" for c, (a, b) in sorted(count.items())))
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--vec", default=os.path.join(os.environ.get("WW2_DATA", os.path.expanduser("~/ww2-data/out")), "europe.vec"))
@@ -1003,6 +1126,13 @@ def main():
     days = {d: check_day(m, d, units, over) for d in DAYS if os.path.exists(DATA + "units_" + d + ".tsv")}
     check_ships(m)
     check_navy(m)
+    keys = {r["key"] for r in table("sources")}
+    check_battles(units, keys)
+    check_positions(units, keys)
+    north, west = (days.get(d, []) for d in ("1940-04-09", "1940-05-10"))
+    check_battles(list({u["id"]: u for u in north + west}.values()), keys, "battles_1940", "1940", datetime.date(1940, 4, 9), datetime.date(1940, 6, 25))
+    check_positions(north, keys, "1940-04-09")
+    check_positions(west, keys, "1940-05-10")
     for n in notes:
         print("note:", n)
     for e in errors:

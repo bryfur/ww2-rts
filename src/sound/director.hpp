@@ -67,7 +67,7 @@ private:
     std::vector<Wanted> wanted_;
     std::vector<uint32_t> on_;                                  // loops asked for in the last frame
     const sim::Battle* battle_ = nullptr;
-    int tick_ = -1;
+    int until_ = -1, from_ = 0;                                 // the shots planned are those between these two, seconds
     double time_ = 0, real_ = 0, minutes_ = -1;                 // battle seconds shown up to; real seconds since the start
     float times_ = 1, dt_ = 0, day_ = 1, fear_ = 0, rate_ = 0;            // speed against real time; what the birds make of it; small arms a second
     double wing_ = 45;                                          // when the next aircraft pass, or passed

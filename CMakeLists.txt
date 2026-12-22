@@ -3,6 +3,7 @@ project(ww2 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)               # we have no modules; the scan doubles a build's steps and has crashed ninja
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE RelWithDebInfo)
 endif()
@@ -49,8 +50,9 @@ foreach(s terrain things)                      # the same vertices, seen from th
   list(APPEND SPV_H ${SPV}/${s}_shadow.h)
 endforeach()
 
+include(src/maths/maths.cmake)                   # before all that works out the war
 add_library(worldmap STATIC src/map/world.cpp src/map/things.cpp src/map/bridges.cpp src/map/parts.cpp src/map/weather.cpp)
-target_link_libraries(worldmap PUBLIC libzstd.a)
+target_link_libraries(worldmap PUBLIC maths libzstd.a)
 
 function(area name)                             # a library from src/<name>/
   file(GLOB f CONFIGURE_DEPENDS src/${name}/*.cpp)
@@ -58,10 +60,12 @@ function(area name)                             # a library from src/<name>/
   add_library(${name} STATIC ${f})
   target_include_directories(${name} PUBLIC src)
 endfunction()
-area(sim)                                       # the battle: depends on nothing
+area(sim)                                       # the battle: depends on nothing but maths
+target_link_libraries(sim PUBLIC maths)
 area(scenario)                                  # joins the battle to the map
 target_link_libraries(scenario PUBLIC sim worldmap)
-area(nation)                                    # an economy: depends on nothing
+area(nation)                                    # an economy: depends on nothing but maths
+target_link_libraries(nation PUBLIC maths)
 area(campaign)                                  # the whole theatre
 target_link_libraries(campaign PUBLIC scenario sim nation worldmap)
 area(sound)                                     # the mixer and what feeds it; the layer that needs SDL is part of the game

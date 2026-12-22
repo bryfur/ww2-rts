@@ -30,5 +30,5 @@ struct Plane { float ahead, up, pitch; };
 Plane planeAt(float since, bool dives);
 constexpr float kComes = -22, kGone = 16;                       // seconds before and after its bombs that it is about
 
-void follow(std::vector<Raid>& raids, const sim::Battle& before, const sim::Battle& now);      // once a minute
+void follow(std::vector<Raid>& raids, const sim::Battle& before, const sim::Battle& now);      // once a beat or a minute
 }  // namespace sound

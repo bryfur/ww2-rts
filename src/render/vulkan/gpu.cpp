@@ -274,7 +274,10 @@ void Gpu::init(SDL_Window* window, uint32_t width, uint32_t height, bool validat
     VkPhysicalDeviceVulkan12Features f12{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES, &f13};
     f12.timelineSemaphore = f12.hostQueryReset = VK_TRUE;
     VkPhysicalDeviceFeatures2 f{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2, &f12};
-    f.features.samplerAnisotropy = f.features.textureCompressionBC = VK_TRUE;
+    VkPhysicalDeviceFeatures can;
+    vkGetPhysicalDeviceFeatures(i.physical, &can);
+    bc7 = can.textureCompressionBC;                     // some small cards lack it
+    f.features.samplerAnisotropy = VK_TRUE, f.features.textureCompressionBC = can.textureCompressionBC;
     VkDeviceCreateInfo dci{VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO, &f};
     const char* need[] = {VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME, VK_KHR_SWAPCHAIN_EXTENSION_NAME};
     dci.queueCreateInfoCount = 1, dci.pQueueCreateInfos = &qci;

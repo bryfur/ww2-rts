@@ -70,6 +70,7 @@ private:
         bool sea = false;
         uint32_t count[map::kThingKinds] = {};
         int things = -1;                // slot in the thing buffer
+        bool bare = false;              // it has houses and trees, and there was no slot for them
         render::Planted planted;        // those of them drawn as models from Blender
         float coarse[33 * 33];          // heights for the CPU
     };
@@ -92,7 +93,8 @@ private:
     float distance(float x0, float y0, float x1, float y1, float z0, float z1) const;
 
     static constexpr uint32_t kShadow = 4096;
-    static constexpr int kSlots = 640, kThingSlots = 112, kThingMax = int(map::kThingMost);
+    static constexpr int kSlots = 640,     // for tiles, or as many as the card has layers
+         kThingSlots = 112, kThingMax = int(map::kThingMost);
     Gpu* gpu_ = nullptr;
     map::World* world_ = nullptr;
     Bridges bridges_;

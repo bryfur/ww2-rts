@@ -38,6 +38,12 @@ private:
     static bool marked(const app::Game&, int company);        // shown by a counter now
     Spot where(const app::Game&, int company) const;           // now, between two ticks
     bool visible(const app::Game&, const sim::Company&) const;
+    // A side of a battle is not a country: whoever fights Poland stands on Germany's side there, the Red Army too. Selected,
+    // ordered and written about as ours are only those of the player's own country.
+    static bool own(const app::Game&, int company);
+    static bool ownBattalion(const app::Game&, int battalion);
+    static bool ownStaff(const app::Game&, int headquarters);
+    static bool ownFight(const app::Game&, const app::Game::Fight&);
     std::vector<int> able(const app::Game&) const;             // of those selected, the ones that can take an order
     void command(app::Game&, sim::Order, Spot);
     void halt(app::Game&);
@@ -229,7 +235,10 @@ private:
     std::map<int, Desk> desks_;
     bool late_ = false;                                         // what is being read out happened a while ago
     bool briefed_ = false;                                      // this one has shown its paper
-    static int table(const app::Game& g) { return g.fights.empty() ? g.battles : g.focus; }
+    static int table(const app::Game& g) { return g.now() && !g.stands.empty() && g.stands[0].now.get() == g.now() ? g.stands[0].key : -1; }       // the one that lies there, not the one asked for
+    std::vector<int> selection_;                                // as it was when the papers were last looked after
+    size_t tableSize_ = 0;                                      // companies of the battle these papers are about
+    std::string tableName_;
     void focus(app::View&, app::Game&);                        // the battle one is at, on the table
     void goTo(app::Game&, const app::Game::Fight&);
     const app::Game::Fight* battle(const app::Game&, int unit) const;           // the open one a division is in
@@ -259,11 +268,13 @@ private:
     void runOn(app::Game&);
     void stopRun(app::Game&, const std::string& why);
     void watchRun(app::Game&);
+    double calledAt_ = -100;                                    // the last slip from the field that did not hold the clock
     std::string wireSays_;                                      // who does what about it
     Spot callAt_{}, back_{};                                    // of the last call; where one was before following it
     double backDist_ = 0, onFrom_ = -1;                         // onFrom_: the minute N was pressed
     size_t onNotes_ = 0, onNews_ = 0, onPapers_ = 0;
-    int onOrders_ = 0, onLosses_ = 0;
+    int onOrders_ = 0, onLosses_ = 0, onTable_ = -1;
+    size_t onSize_ = 0;
     std::string wire_;                                          // why the clock was held
     Spot wireAt_{};
     double wiredAt_ = -100, time_ = 0;
@@ -276,11 +287,14 @@ private:
     int lastTick_ = -1;
     bool fought_ = false;
     // desk.cpp: the front page, saving and opening, settings, and decisions of state
-    enum Page { NoPage, Menu, Saves, Settings };
+    enum Page { NoPage, Menu, Saves, Settings, Credits };
     void modals(Paint&, app::Game&);                           // whatever waits for an answer, on top of everything
     void menuSheet(Paint&, app::Game&);
     void savesPage(Paint&, app::Game&, Rect);
     void settingsPage(Paint&, app::Game&, Rect);
+    void creditsPage(Paint&, Rect);                            // data/CREDITS.md: whoever's licence asks to be named
+    std::vector<std::string> credits_;
+    int creditsTop_ = 0;
     bool menuKey(int key, app::Game&);
     bool modal() const { return menu_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
     std::string summary(const app::Game&) const;               // of this moment, for the list of saves

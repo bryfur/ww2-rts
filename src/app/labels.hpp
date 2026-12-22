@@ -13,8 +13,9 @@ public:
     // Names of countries where the war has put them: over the land each still holds, and over what others hold of it. Null: as in 1939.
     void follow(const campaign::Campaign* war);
     void draw(Text& text, const Terrain& terrain, const Camera& cam, float w, float h, float dt);
-private:
     struct Rect { float x0, y0, x1, y1; };
+    const std::vector<Rect>& taken() const { return taken_; }  // by the names of this picture
+private:
     bool take(Rect r);
     void peace();
     const map::World* world_ = nullptr;

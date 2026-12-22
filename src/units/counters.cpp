@@ -41,8 +41,6 @@ void Counters::gather(app::View& v, const app::Game& g, const Stage& stage) {
     const Moment& m = stage.m;
     const sim::Battle &a = *stage.before, &b = *stage.now;
     const bool open = stage.open;                            // only there can the player choose companies
-    std::vector<uint8_t>& merged_ = merged[stage.key];
-    merged_.resize(b.battalions.size(), 0);
     const int64_t of = int64_t(stage.key + 1) << 32;
     const float S = v.scale, high = 25.0f * S, wide = high * kWide, outer = 1 - ramp(float(app::Game::kHandOverNear), float(app::Game::kHandOverFar), dist);     // then divisions take over
 
@@ -95,11 +93,10 @@ void Counters::gather(app::View& v, const app::Game& g, const Stage& stage) {
             float best = 1e9f;                                  // to the next counter of the same side, whoever's it is
             for (size_t j = 0; j < seen.size(); ++j)
                 if (seen[j].shown && int(j) != i && b.companies[j].side == b.companies[size_t(i)].side) best = std::min(best, std::max(std::fabs(seen[size_t(i)].x - seen[j].x) / kWide, std::fabs(seen[size_t(i)].y - seen[j].y)));
-            near += std::min(best, high * 3), crowded += best < high * (merged_[n] ? 1.15f : 0.95f);
+            near += std::min(best, high * 3), crowded += best < high * (whole_ ? 1.15f : 0.95f);
         }
         near /= float(here.size());
-        if (here.size() > 1) merged_[n] = dist > 3500 && (near < high * (merged_[n] ? 1.3f : 1.0f) || crowded * 2 > int(here.size()));
-        else merged_[n] = dist > 16000;
+        if (here.size() > 1) all_ += int(here.size()), close_ += near < high * (whole_ ? 1.3f : 1.0f) || crowded * 2 > int(here.size()) ? int(here.size()) : 0;
         auto alone = [&](int i) {
             const Seen& s = seen[size_t(i)];
             const bool sel = chosen(i), hov = open && g.hovered == i;
@@ -110,7 +107,7 @@ void Counters::gather(app::View& v, const app::Game& g, const Stage& stage) {
             o.chit = {0, 0, s.x, s.y, size, 1, colour(i), (field.tracks[size_t(i)].cast->service ? 11u : signOf(sim::types[c.type].branch)) | 1 << 8 | (s.vague ? 0 : stateOf(i)) << 12 | uint32_t(sel) << 16 | uint32_t(hov) << 17 | uint32_t(s.vague) << 18 | uint32_t(s.moving) << 19, strengthNow(i), s.hx, s.vague ? 0 : alarmOf(i), 0};
             nodes_.push_back(o);
         };
-        if (!merged_[n]) { for (int i : here) alone(i); continue; }
+        if (!whole_) { for (int i : here) alone(i); continue; }
         // Only companies that are together share a counter: one that has fallen back stands where it is.
         std::vector<std::vector<int>> parts;
         for (int i : here) {
@@ -168,7 +165,9 @@ void Counters::gather(app::View& v, const app::Game& g, const Stage& stage) {
 void Counters::draw(app::View& v, app::Game& g, const std::vector<std::unique_ptr<Stage>>& stages) {
     g.marks.clear(), g.others.clear(), nodes_.clear();
     if (v.camera.dist > app::Game::kHandOverFar) return;
+    close_ = all_ = 0;
     for (auto& s : stages) gather(v, g, *s);
+    whole_ = v.camera.dist > 3500 && (v.camera.dist > 20000 || float(close_) > float(all_) * (whole_ ? 0.3f : 0.45f));       // for the next picture
     const float S = v.scale;
 
     // Find each a place: close above its pin, but not on another. Places are kept from frame to frame, so they glide.

@@ -66,7 +66,7 @@ class Wing:
         for sd in (1, -1):
             v = [(q, sd * y, z) for y, le, ch, z in ((a[0], a[1], a[2], a[3]), (b[0], b[1], b[2], b[3]), (c[0], b[1] * .4 + c[1] * .6, b[2] * .55, c[3])) for q in (le, le - ch)]
             f = [(0, 2, 3, 1), (2, 4, 5, 3)]
-            with p.levels(3): p.shell(v + v, f + [tuple(k + 6 for k in q[::-1]) for q in f], mat, None, False)
+            with p.levels(3): p.shell([(x, y, z + .05) for x, y, z in v] + [(x, y, z - .02) for x, y, z in v], [q if sd > 0 else q[::-1] for q in f] + [tuple(k + 6 for k in (q[::-1] if sd > 0 else q)) for q in f], mat, None, False)
         return s
     def draw(s, p, mat, sides=(1, -1), M=None):
         for sd in sides:
@@ -85,8 +85,9 @@ class Wing:
                 for y, le, c, z, t in st: v += [(le - u * c, sd * y, z + h * t * c * .62) for u, h in loop]
                 if n == 2:                                      # two sides of a sheet
                     k = len(v)                                  # each side has its own points: Blender throws away a face that has the same points as another
-                    for i in range(len(st) - 1): q = (i * 2, i * 2 + 2, i * 2 + 3, i * 2 + 1); f += [q, tuple(k + j for j in q[::-1])]
-                    return v + v, f
+                    for i in range(len(st) - 1): q = (i * 2, i * 2 + 2, i * 2 + 3, i * 2 + 1); f += [q if sd > 0 else q[::-1], tuple(k + j for j in (q[::-1] if sd > 0 else q))]      # the first set of points is the upper side
+                    c = st[0][2] * st[0][4] * .22
+                    return [(x, y, z + c) for x, y, z in v] + [(x, y, z - c * s.under) for x, y, z in v], f
                 for i in range(len(st) - 1):
                     for k in range(n): j = (k + 1) % n; q = (i * n + k, i * n + j, (i + 1) * n + j, (i + 1) * n + k); f.append(q[::-1] if sd > 0 else q)
                 e = list(range((len(st) - 1) * n, len(st) * n)); f.append(e[::-1] if sd > 0 else e)
@@ -113,7 +114,7 @@ def fin(p, pts, t, mat, M=None):
         if sum(o[i - 1][0] * o[i][1] - o[i][0] * o[i - 1][1] for i in range(len(o))) < 0: o.reverse()
         m = len(o)
         inner = [(cx + (x - cx) * .62, cz + (z - cz) * .80) for x, z in o]
-        if level > 1: return [(x, 0, z) for x, z in o] * 2, [list(range(m)), list(range(m, 2 * m))[::-1]]
+        if level > 1: return [(x, -t * .45, z) for x, z in o] + [(x, t * .45, z) for x, z in o], [list(range(m)), list(range(m, 2 * m))[::-1]]        # apart: in one plane, inside the near one, the bake finds no paint for them
         v = [(x, 0, z) for x, z in o] + [(x, t / 2, z) for x, z in inner] + [(x, -t / 2, z) for x, z in inner]
         f = [list(range(m, 2 * m))[::-1], list(range(2 * m, 3 * m))]
         for i in range(m): j = (i + 1) % m; f += [(i, m + i, m + j, j), (i, j, 2 * m + j, 2 * m + i)]

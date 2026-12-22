@@ -154,7 +154,7 @@ PISTOL = (V(0, 0, -0.012), unit(V(0.28, 0, 0.96)), unit(V(0, 1, 0.1)))        # 
 
 def bipod(m, q, length=0.30, spread=0.15, tint=BLUED, dx=0.0):
     """Two legs that hang on the bone `prop`, straight down from the pivot when they stand."""
-    if q > 1:
+    if q > 0:
         return
     m.kind = 'steel'
     for s in (1, -1):
@@ -165,6 +165,8 @@ def bipod(m, q, length=0.30, spread=0.15, tint=BLUED, dx=0.0):
 
 
 def pistol_grip(m, q, z, tint, chart='wood', kind='wood', long=0.10):
+    if q > 0:
+        return
     m.kind = kind
     loft(m, [ring(V(0.28 * d, 0, z + d), X, Y, 0.021, w, 6 if q == 0 else 4, power=2.6) for d, w in ((0.0, 0.016), (-long, 0.0135))], C[chart], tint, W, (False, True))
 
@@ -194,7 +196,7 @@ def _(m, q):
             pipe(m, V(x, 0, b), V(x + 0.045, 0, b), 0.0252, 0.0252, 7, BLUED * 0.30, caps=(False, False))
         block(m, V(0.70, -0.004, b + 0.02), V(0.715, 0.004, b + 0.060), skip='d'), block(m, V(0.23, -0.006, b + 0.02), V(0.27, 0.006, b + 0.050), skip='d')
     m.kind = 'helmet'                           # the drum of 50 rounds on the left
-    tube(m, V(0.10, 0.028, b - 0.035), V(0.10, 0.125, b - 0.045), 0.072, 0.066, 9 if q == 0 else 5, C['helmet'], srgb('#4c5346'), W)
+    tube(m, V(0.10, 0.028, b - 0.035), V(0.10, 0.125, b - 0.045), 0.072, 0.066, 9 if q == 0 else 4, C['helmet'], srgb('#4c5346'), W)
     bipod(m, q, 0.315, 0.16)
 
 
@@ -224,7 +226,7 @@ def _(m, q):
         far(m, q, -0.38, 0.89, wood)
         if q == 2:
             m.kind = 'steel'
-            tube(m, V(0.12, 0, b + 0.030), V(0.12, 0, b + 0.055), 0.14, 0.12, 5, C['plain'], BLUED * 0.8, W, (False, True))
+            loft(m, [ring(V(0.12, 0, b + 0.035), X, Y, 0.145, 0.145, 5)], C['plain'], BLUED * 0.8, W, (False, True), tips=(None, V(0.12, 0, b + 0.07)))
         return
     body(m, q, [(-0.380, b - 0.040, b - 0.175, 0.021), (-0.350, b - 0.036, b - 0.180, 0.023), (-0.190, b - 0.028, b - 0.125, 0.022), (-0.080, b - 0.018, b - 0.070, 0.021), (0.0, b - 0.012, b - 0.052, 0.020)], wood, 'wood', 'wood')
     body(m, q, [(-0.015, b + 0.022, b - 0.048, 0.024), (0.270, b + 0.022, b - 0.040, 0.026)], BLUED)

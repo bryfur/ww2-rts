@@ -412,7 +412,7 @@ def _(t):                                       # one knee drawn up, head raised
 @move('Prone', 6.5)
 def _(t):                                       # nearly straight behind the rifle, legs wide
     p = lying(3, 22, 1.9)
-    prone_aim(p, -4 + 2.5 * S(t), 0.4 * S(2 * t))
+    prone_aim(p, 2 + 2.5 * S(t), 0.4 * S(2 * t))
     p.headr = rot(-8, 8, 11)
     return p
 
@@ -1157,7 +1157,7 @@ def surrender():
     low = stand(0.2)                            # bends and lets the rifle go
     low.hips, low.hipr, low.spine = V(-0.05, 0, 0.80), rot(0, 14), V(0, 26, 0)
     low.head = V(0, -4, 0)
-    hold(low, V(0.34, -0.12, 0.62), 62, -4, 0)
+    hold(low, V(0.26, -0.14, 0.66), 66, -4, 0)
     low.elbow = ready.elbow
     free = low.copy()
     free.hips, free.spine = V(-0.03, 0, 0.88), V(0, 14, 0)
@@ -1331,7 +1331,7 @@ for end in (0, 1):                              # a stretcher: the man in front,
         p.head = V(6 * S(t), 4 if end == 0 else 14, 0)
         for s in (0, 1):
             g = 1 - 2 * s
-            p.hand[s] = (V(-0.10 if end == 0 else 0.16, 0.285 * g, 0.80), V(-0.12 if end == 0 else 0.25, 0, -1), V(1, 0, 0))
+            p.hand[s] = (V(-0.06 if end == 0 else 0.12, 0.27 * g, 0.855), V(-0.08 if end == 0 else 0.15, 0, -1), V(1, 0, 0))
             p.elbow[s] = V(-1, 0.3 * g, 0)
         sling(p, 1)
     add('StretcherCarry', a, 1.15, 1.30)

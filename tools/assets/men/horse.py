@@ -295,12 +295,16 @@ COATS = {'bay': (srgb('#76523a'), srgb('#2e2520'), srgb('#241d19')), 'chestnut':
 LEATHER, WOOL_G, WOOL_P, WOOL_S = srgb('#5d4331'), srgb('#6e6f69'), srgb('#7a7050'), srgb('#6b6a55')
 
 
-def riding(q, colour='bay', wool=WOOL_G, roll_=srgb('#6d6f5a'), bags=True, tack=True):
+def riding(q, colour='bay', wool=WOOL_G, roll_=srgb('#6d6f5a'), bags=True, tack=True, blade=False):
     m = Mesh()
     coat(m, q, *[c / 0.8 for c in COATS[colour]])
     if tack:
         saddle(m, q, LEATHER / 0.72, wool / 0.8, bags, roll_)
         bridle(m, q, LEATHER / 0.72)
+        if blade and q <= 1:                    # a sabre on the left of the saddle
+            from gear import sabre
+            p, n = over(-0.10, 58, 0.055)
+            m.join(sabre(q, LEATHER / 0.72), np.stack([V(0, 1, 0), V(-1, 0, 0), Z], 1), p + V(0, 0.01, -0.05), (BARREL, BARREL, 1))
     return m
 
 
@@ -311,6 +315,15 @@ def draught(q, colour='chestnut', tack=True):
         harness(m, q, srgb('#4c382b') / 0.72)
         bridle(m, q, srgb('#4c382b') / 0.72, hands=V(-0.55, 0, 1.62))
     return m
+
+
+def look(f, *a, **k):
+    return lambda q: f(q, *a, **k)
+
+
+ORDER = ('bay', 'chestnut', 'black', 'dun', 'grey')
+LOOKS = {'Horse': [look(riding, c) for c in ORDER], 'HorseDraught': [look(draught, c) for c in ('chestnut', 'bay', 'black', 'dun', 'grey')], 'HorseBare': [look(riding, c, tack=False) for c in ORDER],
+         'HorsePolish': [look(riding, c, WOOL_P, srgb('#6f6549'), blade=True) for c in ORDER], 'HorseSoviet': [look(riding, c, WOOL_S, srgb('#726a5c'), blade=True) for c in ORDER]}
 
 
 # ---- Movements ----

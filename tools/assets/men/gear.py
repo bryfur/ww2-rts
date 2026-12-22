@@ -292,7 +292,7 @@ def rogatywka(m, q, tint, visor=None):
     k = np.where(np.arange(n) % 2 == 0, 1.0, 0.72) if n == 8 else np.ones(4)
     band = lambda z, g=0.0: np.array([V(0.008 + (0.103 + g) * math.cos(t), (0.083 + g) * math.sin(t), z) for t in a])
     top = np.array([V(0.008 + 0.140 * math.cos(t) * r, 0.132 * math.sin(t) * r, 1.786 + 0.010 * (r == 1.0)) for t, r in zip(a, k)])
-    loft(m, [band(1.692), band(1.735, 0.002), top] if q <= 1 else [band(1.70), top], C['cloth'] if q <= 1 else C['plain'], tint * (1 if q <= 1 else 0.88), ON, (False, True), tips=(None, V(0.008, 0, 1.786)), crease=30, close=False)
+    loft(m, [band(1.692), band(1.735, 0.002), top] if q <= 1 else [band(1.70), top] if q == 2 else [top - V(0, 0, 0.06)], C['cloth'] if q <= 1 else C['plain'], tint * (1 if q <= 1 else 0.88), ON, (False, True), tips=(None, V(0.008, 0, 1.786)), crease=30, close=False)
     upward(m)
     peak(m, q, tint * 0.9 if visor is None else visor, 1.700, 0.050, kind='cloth' if visor is None else 'leather')
 
@@ -387,7 +387,7 @@ def coat_roll(m, q, tint, side=1):
     """The skatka: a greatcoat rolled into a ring, from one shoulder (1: the left) to the other hip."""
     m.kind = 'gear'
     pts = []
-    for k in {0: range(10), 1: range(0, 10, 2), 2: (0, 3, 5, 8), 3: (0, 5)}[q]:
+    for k in {0: range(10), 1: (0, 3, 5, 8), 2: (0, 4, 7), 3: ()}[q]:
         a = TAU * k / 10
         up, x = math.cos(a), math.sin(a)        # a slanting ring round the trunk
         z = 1.245 + 0.275 * up

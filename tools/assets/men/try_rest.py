@@ -14,7 +14,7 @@ J = skel.JOINT if man else horse.JOINT
 rest = (np.repeat(np.eye(3)[None], len(J), 0), J.copy())
 obs = []
 for q in range(4):
-    m = (dress.LOOKS[name] if man else getattr(horse, name))(q)
+    m = (dress.LOOKS[name][0] if man else getattr(horse, name))(q)
     print(name, q, m.triangles())
     o = kit.to_blender(m, f'{name}_{q}', mats, skel.BONES if man else horse.BONES)
     obs.append(o)

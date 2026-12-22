@@ -7,7 +7,7 @@ import numpy as np, view, paint, dress, kit, skel, moves, horse
 a = sys.argv[sys.argv.index('--') + 1:]
 mats = paint.materials(paint.to_blender())
 view.scene(1900, 1500, 48, sun=(48, 300), sky=0.75, ground='#6d6b48')
-make = {'man': (dress.LOOKS['GermanRifle'], skel.BONES), 'riding': (horse.riding, horse.BONES), 'draught': (horse.draught, horse.BONES), 'grey': (lambda q: horse.riding(q, 'grey'), horse.BONES), 'black': (lambda q: horse.riding(q, 'black'), horse.BONES), 'bare': (lambda q: horse.riding(q, 'dun', tack=False), horse.BONES), 'dbay': (lambda q: horse.draught(q, 'bay'), horse.BONES)}
+make = {'man': (dress.LOOKS['GermanRifle'][0], skel.BONES), 'riding': (horse.riding, horse.BONES), 'draught': (horse.draught, horse.BONES), 'grey': (lambda q: horse.riding(q, 'grey'), horse.BONES), 'black': (lambda q: horse.riding(q, 'black'), horse.BONES), 'bare': (lambda q: horse.riding(q, 'dun', tack=False), horse.BONES), 'dbay': (lambda q: horse.draught(q, 'bay'), horse.BONES)}
 obs = {}
 
 

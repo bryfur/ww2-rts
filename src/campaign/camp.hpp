@@ -23,6 +23,7 @@ struct Camps { std::vector<Fixed> things; std::vector<Crew> crews; std::vector<P
 // Within reach of the place asked for. In any thread.
 Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const std::vector<Stream>& streams, const std::vector<map::Base>& bases, double reach);
 
+double span(const std::string& plane);                          // metres from wing tip to wing tip, by the name of its type
 struct Flown { Point at; float yaw, z, pitch, roll; };
 bool where(const Plane& p, double seconds, Flown& out);         // seconds on the calendar. False: it is in the air and out of sight
 }  // namespace deploy

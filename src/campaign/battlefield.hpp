@@ -42,6 +42,9 @@ struct Layout { std::map<std::string, Works> works;
     std::map<std::string, std::vector<Quarter>> quarters;       // [division], for every one there is at the start, and for those whose barracks stand empty; for all: quartersOf()
     std::map<std::pair<int, int>, int> yards;                   // [town, to three kilometres]: how many barracks those have there
     std::map<std::string, std::vector<Piece>> plans;            // foot, horse, motor, range, ammunition
+    struct Look { std::string old, fresh, tent, hangar; int share = 0; };        // by country, * for all others: data/map/garrisons.tsv
+    std::map<std::string, Look> looks;
+    const Look& look(const std::string& country) const { static const Look none; auto it = looks.find(country); if (it == looks.end()) it = looks.find("*"); return it == looks.end() ? none : it->second; }
     std::vector<Row> rows; std::vector<Kind> kinds; std::vector<Support> services; std::vector<Part> parts;
     // For finding things: rows of a division type; a kind by its name; the kinds the battle knows.
     std::map<std::string, std::vector<int>> rowsOf;

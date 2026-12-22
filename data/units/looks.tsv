@@ -597,3 +597,41 @@ Stranraer	*	London
 Hector	*	Hind
 Hind	*	Hind
 Vildebeest	*	Gladiator
+# Barracks, tents and hangars (data/map/garrisons.tsv) of countries that have none of their own in the pack yet: what stands in. As soon as the pack has a model of the name itself, that is taken.
+Barracks_Prussian_3	*	Barracks_Prussian_2
+Barracks_Polish_3	*	Barracks_Polish_2
+Barracks_Russian_3	*	Barracks_Russian_2
+Barracks_Czech_3	*	Barracks_Czech_2
+Barracks_British_1	*	Barracks_Prussian_1
+Barracks_British_2	*	Barracks_Prussian_2
+Barracks_British_3	*	Barracks_Prussian_2
+Barracks_Italian_1	*	Barracks_French_1
+Barracks_Italian_2	*	Barracks_French_2
+Barracks_Italian_3	*	Barracks_French_3
+Barracks_Spanish_1	*	Barracks_French_1
+Barracks_Spanish_2	*	Barracks_French_2
+Barracks_Spanish_3	*	Barracks_French_3
+Barracks_Soviet_1	*	Barracks_Russian_1
+Barracks_Soviet_2	*	Barracks_Russian_2
+Barracks_Soviet_3	*	Barracks_Russian_2
+TentFrench	*	Tent
+TentBritish	*	Tent
+TentItalian	*	Tent
+TentSoviet	*	Tent
+TentSpanish	*	Tent
+HangarFrench_1	*	Hangar_1
+HangarBritish_1	*	Hangar_1
+HangarItalian_1	*	Hangar_1
+HangarSoviet_1	*	Hangar_1
+HangarSpanish_1	*	Hangar_1
+# Aircraft of 1936 without a model of their own: the nearest there is of the same family. Last in the file, so that a line for the type itself goes before them.
+Hawker	United Kingdom	Hind
+Demon	United Kingdom	Hind
+Westland Wa	United Kingdom	Hind
+Bulldog	United Kingdom	Gladiator
+Gauntlet	United Kingdom	Gladiator
+NiD 	*	NiD62
+CR.30	*	CR32
+I-5	*	I15
+SSS	*	R5
+TB-1	*	TB3

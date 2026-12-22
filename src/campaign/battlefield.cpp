@@ -190,6 +190,11 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
         if (l.empty() || l[0] == '#' || v.size() < 5 || v[0] == "layout") continue;
         out.plans[v[0]].push_back({v[1], std::atof(v[2].c_str()), std::atof(v[3].c_str()), std::atof(v[4].c_str()) * 0.017453292519943295});
     }
+    if (std::ifstream f(oob + "/../map/garrisons.tsv"); f) for (std::string l; std::getline(f, l);) {
+        const auto v = cut(l);
+        if (l.empty() || l[0] == '#' || v.size() < 6 || v[0] == "country") continue;
+        out.looks[v[0]] = {v[1], v[2], v[4], v[5], std::atoi(v[3].c_str())};
+    }
     // ---- Barracks. A town's are counted in the order of the file; three for a regiment of foot, one for any other part that is named. What is not named lives in the division's own town.
     auto lodge = [&](const std::string& unit, const std::string& job, int number, double x, double y) {
         int& n = out.yards[townOf(x, y)];

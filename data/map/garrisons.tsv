@@ -1,0 +1,23 @@
+# What the barracks, tents and hangars of a country look like: stems of models, src/campaign/camp.cpp sets them up. By whose land it was before the war: old barracks stay where a border moves.
+# old: houses of the empires and of the years before 1914; new: those being built in the 1930s; share: how many of a hundred are new. All of it ours: which army had which house is not looked up.
+# Each stem has _1 a company's house, _2 the staff's, _3 the canteen. While the pack lacks one of these models data/units/looks.tsv names one that stands in for it.
+country	old	new	share	tent	hangar
+*	Barracks_Prussian	Barracks_Prussian	0	Tent	Hangar
+Germany	Barracks_Prussian	Barracks_German	35	Tent	Hangar
+Poland	Barracks_Polish	Barracks_Polish	0	TentPolish	Hangar
+Lithuania	Barracks_Russian	Barracks_Russian	0	Tent	Hangar
+Latvia	Barracks_Russian	Barracks_Russian	0	Tent	Hangar
+Estonia	Barracks_Russian	Barracks_Russian	0	Tent	Hangar
+Finland	Barracks_Russian	Barracks_Russian	0	Tent	Hangar
+Soviet Union	Barracks_Russian	Barracks_Soviet	30	TentSoviet	HangarSoviet
+France	Barracks_French	Barracks_French	0	TentFrench	HangarFrench
+Belgium	Barracks_French	Barracks_French	0	TentFrench	Hangar
+Switzerland	Barracks_French	Barracks_French	0	Tent	Hangar
+Romania	Barracks_French	Barracks_French	0	Tent	Hangar
+United Kingdom	Barracks_British	Barracks_British	0	TentBritish	HangarBritish
+Italy	Barracks_Italian	Barracks_Italian	0	TentItalian	HangarItalian
+Spain	Barracks_Spanish	Barracks_Spanish	0	TentSpanish	HangarSpanish
+Czechoslovakia	Barracks_Czech	Barracks_Czech	0	Tent	Hangar
+Austria	Barracks_Czech	Barracks_Czech	0	Tent	Hangar
+Hungary	Barracks_Czech	Barracks_Czech	0	Tent	Hangar
+Yugoslavia	Barracks_Czech	Barracks_Czech	0	Tent	Hangar

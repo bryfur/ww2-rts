@@ -394,7 +394,18 @@ The three dates are those of the worlds in which it happens. That war begins ove
 
 **From 1 September 1939 on the real map** (`out/govern`; 40 wars from seed 2000, 150 days, the governments deciding, the player's Germany doing only what it began with):
 
-@TABLE39@
+| Event | By the timeline, as before | Governments, leaning 100 % | Governments, leaning 0 | History |
+|---|---|---|---|---|
+| Britain and France at war with Germany | 3 Sep | 3 Sep in all 40 | 3 Sep in all 40 | 3 Sep |
+| The Soviet Union attacks Poland | 17 Sep, always | 16 / 18 / 22 Sep | 18 / 21 / 24 Sep | 17 Sep |
+| Poland's last resistance ends | 28 / 30 Sep / 2 Oct | 30 Sep / 2 / 5 Oct | 1 / 4 / 8 Oct | 6 Oct |
+| Moscow asks the Baltic states for bases | not in it | 29 Sep / 3 / 6 Oct | 2 / 5 / 11 Oct | 24 Sep to 10 Oct |
+| Moscow asks Finland | not in it | 2 / 7 / 10 Oct | 2 / 7 / 14 Oct | 12 Oct |
+| War between them | 30 Nov, always | 82 %: 21 / 25 / 28 Nov | 82 %: 22 / 25 Nov / 1 Dec | 30 Nov |
+| Karelia lost: overrun, or given up in a peace | not in it | 42 %, 4 Jan; 22 %, 22 Jan | 52 %, 6 Jan; 25 %, 22 Jan | peace on 12 March |
+
+10 % / middle / 90 % of the wars in which it happens. The column of the timeline was measured some hours earlier, on the map before this one. The declarations and the Soviet entry lie where they lay; what was one day now has a spread, and nobody marches because a date has come. Poland holds out two days longer than with the timeline,
+since the Soviet Union comes a day later in the middle. The leaning moves the Soviet entry by three days and hardly anything else. **Finland falls too fast:** that is the theatre's winter, forest and works (campaign), not the governments. For the same reason Moscow seldom comes to the point of talks.
 
 **What this proves, and what not**
 
@@ -438,7 +449,7 @@ who comes in, and that a state which goes on claiming meets it sooner or later. 
 Losses alone do not end a war: Denmark did not fight, France asked for an armistice with half an army left, Finland made peace unbeaten. `data/states/terms.tsv` says what the stronger side is content with, and `States::ends()` who asks for it and when.
 
 **Going on.** firmness = will + stake + what friends in the war give − fear − other wars at home and abroad, as in 5.1, but without alarm and deed: that he cannot be trusted was a reason to take up arms, it is none for believing that they still help. From this goes what the war has done: 6 points for each tenth of the army lost,
-12 for the capital [ours]. Nobody asks before a tenth of his army is gone or his capital lost, or while no enemy stands in his country. No die is thrown; the losses are the news.
+12 for the capital [ours]. Nobody asks before a tenth of his army is gone or his capital lost, nor while no enemy stands in his country. No die is thrown; the losses are the news.
 
 | What is to be had | Who asks below | Example |
 |---|---|---|
@@ -451,7 +462,19 @@ A province costs less pride than a country, so for that one asks sooner. A count
 
 On rough armies, 1 September 1939 onwards: the Netherlands and Belgium lay down their arms three to four weeks after the attack, France signs three weeks after that. Finland is mostly overrun there within a month, before Moscow is content with less: rough.hpp has no winter and no forest.
 
-@TABLEWEST@
+On the real map (`out/govern --west 252`: 12 wars of 350 days, the attack in the west on 10 May 1940; Germany's staff leads, and nobody answers the pleas, so they are granted on the third day):
+
+| Event | In | 10 % / middle / 90 % | History |
+|---|---|---|---|
+| Karelia overrun / given up in a peace | 42 % / 42 % | 7 Jan / 30 Jan in the middle | 12 March 1940 |
+| Belgium lays down its arms | 100 % | 28 May / 4 / 10 June | 28 May |
+| The Netherlands | 58 %; the others are beaten first | 23 / 26 May / 24 June | 14 May |
+| Italy at war with France | 83 % | 8 / 28 June / 9 Aug | 10 June |
+| Armistice with France | 50 % | 15 June / 2 / 28 July | 22 June |
+| Bessarabia given up without a war / war over it | 58 % / 25 % | 1 July in the middle | 28 June |
+
+In the other half of the wars France still holds in the middle of August. Why the attack stops there so often is a question to the theatre (campaign), not to this rule. Two mistakes came out in the first of these runs, and are mended: the player's own state declared war on Moscow for Estonia's sake in 58 % of the wars
+(it never declares war by itself now, and the secret protocol binds Berlin as well as Moscow), and Romania trusted in the word of a France that was losing its own war (a friend who is losing helps nobody).
 
 **Not there yet.** Peace offered by the stronger side, as in October 1939, and Britain's answer. A line through France: the armistice leaves each where he stands, so the coast is Germany's only as far as its troops have come. The fleet and the empire of France. A player whose own state is beaten: it never asks for him.
 

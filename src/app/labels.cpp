@@ -169,13 +169,14 @@ void Labels::follow(const campaign::Campaign* war) {
     }();
     auto name = [&](uint8_t id) { for (auto& c : world_->countries) if (c.id == id) return c.name; return std::string(); };
     std::vector<Land> lands;
-    // A name among the cells `in`: at the widest place, and among equals near their middle.
-    auto put = [&](const std::string& n, const std::string& under, const std::vector<int32_t>& in, float limit) {
+    // A name among the cells `in`: at the widest place, and among equals near their middle; or by `where`, if the row says so.
+    auto put = [&](const std::string& n, const std::string& under, const std::vector<int32_t>& in, float limit, const Row* where = nullptr) {
         double mx = 0, my = 0, most = -1e9;
         for (int32_t c : in) mx += g.mapX(c), my += g.mapY(c);
         mx /= double(in.size()), my /= double(in.size());
+        if (where) mx = where->x, my = where->y;
         int32_t best = in[0];
-        for (int32_t c : in) if (const double v = depth[size_t(c)] - std::hypot(g.mapX(c) - mx, g.mapY(c) - my) / 60000; v > most) most = v, best = c;
+        for (int32_t c : in) if (const double v = depth[size_t(c)] - std::hypot(g.mapX(c) - mx, g.mapY(c) - my) / (where ? 12000 : 60000); v > most) most = v, best = c;
         const float reach = std::min(limit, float(depth[size_t(best)]) * float(campaign::kCell) * 1.25f);
         for (auto& l : lands_) if (l.name == n && l.under == under && std::hypot(l.x - g.mapX(best), l.y - g.mapY(best)) < 60000) { lands.push_back(l), lands.back().reach = reach; return; }      // no jumping about with every square
         lands.push_back({n, under, g.mapX(best), g.mapY(best), reach});
@@ -205,7 +206,7 @@ void Labels::follow(const campaign::Campaign* war) {
                 const double d = std::hypot(g.mapX(c) - r.x, g.mapY(c) - r.y);
                 if (std::none_of(rows.begin(), rows.end(), [&](const Row& o) { return &o != &r && fits(o) && std::hypot(g.mapX(c) - o.x, g.mapY(c) - o.y) < d; })) mine.push_back(c);
             }
-            if (!mine.empty()) put(r.name, home, mine, 260000), told = true;
+            if (!mine.empty()) put(r.name, home, mine, 260000, mine.size() < a.all.size() ? &r : nullptr), told = true;
         }
         // A country that lives on elsewhere has lost ground; one that does not is occupied, and still a country.
         if (!told && kept[a.home] * 100 < total[a.home] * 35) put(home, "occupied by " + (holder == "Soviet Union" ? "the Soviet Union" : holder), a.all, 1e9f);

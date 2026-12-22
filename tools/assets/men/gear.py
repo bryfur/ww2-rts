@@ -288,6 +288,21 @@ def m26(m, q, tint):
     shell(m, q, tint, 1.810, rim, step, 0.66)
 
 
+def chin_strap(m, q, tint):
+    """From the rim down the cheeks and under the chin."""
+    if q > 0:
+        return
+    m.kind = 'leather'
+    pts = [V(0.018, 0.092, 1.690), V(0.030, 0.0855, 1.630), V(0.050, 0.066, 1.572), V(0.072, 0.034, 1.538), V(0.078, 0.0, 1.530)]
+    pts += [p * V(1, -1, 1) for p in pts[-2::-1]]
+    nrm = [V(0.1, 1, 0), V(0.2, 1, -0.1), V(0.4, 0.8, -0.5), V(0.4, 0.4, -0.8), V(0.5, 0, -0.85)]
+    nrm += [n * V(1, -1, 1) for n in nrm[-2::-1]]
+    ribbon(m, pts, nrm, 0.015, C['strap'], tint, ON, 0.002, sides=False)
+
+
+HELMETS = ('stahlhelm', 'wz31', 'adrian', 'ssh36', 'mk1', 'm27', 'm33', 'vz32', 'm18', 'm26')
+
+
 # ---- Caps of services ----
 def stiff_cap(m, q, tint, visor, band=None):
     """The Austrian cap: a stiff drum with a small peak, its flaps buttoned in front."""

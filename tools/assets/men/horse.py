@@ -575,3 +575,5 @@ add('HorseFall', [falling(i / (N - 1)) for i in range(N)], 1.6, loop=False)
 
 import cattle                                   # noqa: E402  cows, on the same skeleton
 LOOKS.update(cattle.LOOKS)
+import yard                                     # noqa: E402  a dog on the same skeleton; geese and hens on their own
+SIZE = {**cattle.SIZE, **yard.SIZE}

@@ -29,7 +29,14 @@ int main() {
     if (!scenario::mokra(world, b, scene, {})) return 1;
 
     int bad = 0, lacking = 0;
-    auto fail = [&](const std::string& what) { if (++bad < 20) printf("%s\n", what.c_str()); };
+    // Twenty of each kind, going by how the text ends or begins: the first words, or what is left without names and numbers.
+    std::map<std::string, int> kinds;
+    auto fail = [&](const std::string& what) {
+        std::string kind;
+        for (size_t k = 0; k < what.size() && what[k] != ':' && what.compare(k, 8, ", minute"); ++k) if (std::islower(uint8_t(what[k])) || what[k] == ' ') kind += what[k];
+        if (kind.size() > 24) kind = kind.substr(kind.size() - 24);
+        if (++bad; ++kinds[kind] <= 8) printf("FAULT %s\n", what.c_str());
+    };
     for (const auto& c : b.companies) {
         int men = 0;
         int machines[sim::kKinds] = {};
@@ -84,7 +91,10 @@ int main() {
             for (auto& w : k.weapons) { bool yes; units::Heavy h; if (!units::weaponModel(w.name, k.nation, h, yes)) continue; own += yes; if (!yes) missing.push_back(w.name); if (count(units::Item::Weapon, w.group) != w.count) fail(k.name + " has the wrong number of " + w.name); }
         }
         lacking = int(missing.size());
-        for (auto& m : missing) fail("no model of its own: " + m);
+        bad += lacking;                                         // on a line of their own, or they would hide everything else
+        printf("no model of their own:");
+        for (size_t k = 0; k < missing.size(); ++k) printf("%s %s", k ? "," : "", missing[k].c_str());
+        puts("");
         if (kits < 40) fail("data/oob/company_types.tsv is not there, or has shrunk");
         printf("%d company types to come, %d weapons and vehicles in them with models of their own, %zu without\n", kits, own, missing.size());
         // Names without a model get something of the same side and sort.
@@ -193,7 +203,14 @@ int main() {
             const auto& c = b.companies[size_t(f.company)];
             bool near = c.seen >= 600 && (f.born > float(b.tick - 1) || std::hypot(float(c.x) / 10 - f.x, float(c.y) / 10 - f.y) < 500);
             for (auto& q : b.companies) near |= q.side == other && !q.gone() && std::hypot(float(q.x) / 10 - f.x, float(q.y) / 10 - f.y) < 760;
-            if (!near) fail("the dead of " + c.name + " give it away, minute " + std::to_string(b.tick));
+            if (!near) {
+                float x, y, e = 1e9f;
+                one.lies(f, 1, x, y);
+                for (auto& q : b.companies) if (q.side == other && !q.gone()) e = std::min(e, std::hypot(float(q.x) / 10 - x, float(q.y) / 10 - y));
+                char more[160];
+                snprintf(more, sizeof more, ": fell %.1f minutes ago, kind %d, its company located %d now and %d before, %.0f m away, the enemy %.0f m, drawn %.0f m from its place", float(b.tick) - f.born, int(f.kind), c.seen, before.companies[size_t(f.company)].seen, std::hypot(float(c.x) / 10 - x, float(c.y) / 10 - y), e, std::hypot(f.ox, f.oy));
+                fail("the dead of " + c.name + " give it away, minute " + std::to_string(b.tick) + more);
+            }
         }
         for (size_t i = 0; i < b.companies.size(); ++i) {
             const sim::Company& c = b.companies[i];
@@ -374,8 +391,8 @@ int main() {
         for (size_t i = 0; i < r.companies.size(); ++i) g.attend(r, r, int(i), true);
         std::vector<std::vector<std::array<float, 2>>> ends(r.companies.size());
         size_t marching = 0, onRoad = 0, jumped = 0, wet = 0, halted = 0, clear = 0, minutes = 0;
-        double astray = 0, most = 0, slowest = 0, spent = 0;
-        std::string whoMost;
+        double astray = 0, most = 0, farthest = 0, slowest = 0, spent = 0;
+        std::string whoMost, whoFar;
         for (int minute = 0; minute < 480; ++minute) {
             const sim::Battle was = r;
             r.step(), ms(), g.minute(was, r);
@@ -390,7 +407,9 @@ int main() {
                 if (on && !t.s[2].led) fail(r.companies[i].name + " does not look for a road");
                 if (on) {
                     const units::Spot m = g.middle(int(i), 1);
-                    const double d = std::hypot(m.x - float(r.companies[i].x) / 10, m.y - float(r.companies[i].y) / 10) - double(t.lag);
+                    // Queueing for the road is not straying. Whoever turns about while he queues has his place behind him: a lag below nothing.
+                    const double away = std::hypot(m.x - float(r.companies[i].x) / 10, m.y - float(r.companies[i].y) / 10), d = away - std::fabs(double(t.lag));
+                    if (away > farthest) farthest = away, whoFar = r.companies[i].name + ", minute " + std::to_string(r.tick);
                     ++minutes, astray += std::max(0.0, d);
                     if (d > most) most = d, whoMost = r.companies[i].name + ", minute " + std::to_string(r.tick);
                 }
@@ -414,6 +433,8 @@ int main() {
         }
         printf("where a road is near, %.0f %% of those on the march keep to it; %.0f m from where the battle has them, at most %.0f (%s); %.0f %% of those who halt leave it free; a minute takes %.1f ms, at most %.0f\n",
             100.0 * double(onRoad) / double(marching), astray / double(minutes), most, whoMost.c_str(), 100.0 * double(clear) / double(std::max<size_t>(1, halted)), spent / 480, slowest);
+        printf("with the queues, nobody is drawn more than %.0f m from there (%s)\n", farthest, whoFar.c_str());
+        if (farthest > 600) fail("a company is drawn too far from where it is");
         if (onRoad * 100 < marching * 80) fail("columns march across country");
         if (most > 420 || astray / double(minutes) > 130) fail("columns stray too far for the sake of a road");
         if (wet * 500 > marching) fail(std::to_string(wet) + " march through water");
@@ -633,6 +654,7 @@ int main() {
     }
     printf("%zu bombardments of a place, %zu smoke shells, %zu raids; %d captured, %zu parties home; %zu men got out of their vehicles; %zu of %zu shots have a man or gun behind them\n", planned, smoke, raids, captured, homewards, bailed, tied, fired);
     printf("%d men lost, %zu on the field, %zu fallen in all, %zu holes; on the march nobody goes more than %.0f m further in a minute than his company (%s)\n", lost, dead, one.fallen.size(), one.holes.size(), worst, who.c_str());
+    for (auto& [kind, n] : kinds) if (n > 8) printf("%d faults like \"%s\"\n", n, kind.c_str());
     if (bad) printf("units FAILED, %d faults, %d of them missing models\n", bad, lacking);
     else puts("units passed");
     return bad != 0;

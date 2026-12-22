@@ -37,7 +37,7 @@ public:
             size_t at = 0;
             auto place = [&](float& x, float& y) {
                 if (at < a.size() && a[at][0] == '@') {
-                    for (auto& t : g.targets) if (t.name == a[at].substr(1)) { x = t.x, y = t.y, ++at; return true; }
+                    for (auto& t : g.targets) if (called(t.name, a[at].substr(1))) { x = t.x, y = t.y, ++at; return true; }
                     printf("NOWHERE %s\n", a[at].c_str()), good_ = false;
                     return false;
                 }
@@ -54,7 +54,7 @@ public:
                 for (int i = 0; i < 60 * 600 && g.minutes() < h * 60 + m && !g.paused; ++i) run(1 / 60.0);
             } else if (what == "meet") {                        // run until the interface shows this, at most ten minutes at sixty pictures a second
                 const std::string n = a.at(0).substr(1);
-                auto there = [&] { return std::any_of(g.targets.begin(), g.targets.end(), [&](auto& t) { return t.name == n; }); };
+                auto there = [&] { return std::any_of(g.targets.begin(), g.targets.end(), [&](auto& t) { return called(t.name, n); }); };
                 for (int i = 0; i < 60 * (g.paused ? 10 : 600) && !there(); ++i) run(1 / 60.0);
                 if (!there()) printf("NEVER %s\n", a[0].c_str()), good_ = false;
             } else if (what == "shot") shot(a.at(0));
@@ -128,6 +128,7 @@ public:
     }
 
 private:
+    static bool called(const std::string& name, const std::string& n) { return n.ends_with('*') ? name.starts_with(n.substr(0, n.size() - 1)) : name == n; }       // "other:*": the first of them
     void move(float x, float y) {
         SDL_Event e{};
         e.type = SDL_EVENT_MOUSE_MOTION, e.motion.x = x, e.motion.y = y, e.motion.xrel = x - x_, e.motion.yrel = y - y_, e.motion.state = buttons_;

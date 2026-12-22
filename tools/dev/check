@@ -1,7 +1,7 @@
 #!/bin/bash
 # Build, then run every test at the same time (started half a second apart: ssh turns away many logins at once). Prints one line each, and the end of whatever failed.
 cd "$(dirname "$(readlink -f "$0")")/../.."
-tools/dev/build || { echo "FAIL  build: nothing was tested"; exit 1; }
+WW2_WEBGPU=1 tools/dev/build || { echo "FAIL  build: nothing was tested"; exit 1; }
 D=/home/bryan/ww2-data/${MAPS:-out}                  # MAPS=other tries another set of map files
 L=$(mktemp -d); R="tools/dev/run env WW2_DATA=$D"
 run() { local n=$1; shift; sleep 0.5; { $R timeout "${LIMIT:-170}" "$@" > "$L/$n" 2>&1; echo $? > "$L/$n.exit"; } & }
@@ -11,6 +11,8 @@ run maptest out/maptest $D/europe.map $D/europe.vec
 LIMIT=400 run ui-test env WW2_MODELS=/none tools/dev/ui-test                  # draws in software: slow when the machine is busy
 run window-test tools/dev/window-test
 run same-maths tools/dev/same-maths                       # nobody uses the system's sine
+run webgpu-test tools/dev/webgpu-test
+run hashes out/hashes --days 2                          # that it runs; against WebAssembly: tools/webgpu/same-war
 wait
 bad=0
 for e in "$L"/*.exit; do

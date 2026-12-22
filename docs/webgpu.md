@@ -42,7 +42,7 @@ WGSL is never written or changed by hand; read it in the build folder, `wgsl_h/`
 | What | How | Gives |
 |---|---|---|
 | The game for WebGPU, natively | `WW2_WEBGPU=1 tools/dev/build` | `out/ww2-webgpu`: the same options as `out/ww2`; Dawn stands in for the browser. `WW2_LEAST=1` runs it as on a card with nothing beyond WebGPU's default limits and without BC7 |
-| The game for a browser | the line above, then `tools/dev/build-web` | `out/web/`: `index.html`, `ww2.js`, `ww2.wasm` (5 MB) |
+| The game for a browser | `tools/dev/build-web` | `out/web/`: `index.html`, `ww2.js`, `ww2.wasm` (5 MB) |
 | Play it here | `tools/webgpu/play` | A server on 127.0.0.1 and a Chromium or Chrome window with a profile of its own; both end when the window is closed. Arguments go to the game |
 | Test it without a screen | `uv run --with playwright tools/webgpu/browse.py --script tools/webgpu/mokra.txt --args "--trace"` | Orders, saves, reloads and opens again, with pictures in `shots/web/` |
 | The same in Firefox | `tools/webgpu/firefox.py` | What the page says, and a picture |

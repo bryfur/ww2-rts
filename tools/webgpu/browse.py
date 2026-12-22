@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Play the browser build without a screen:  uv run --with playwright tools/webgpu/browse.py [--args "..."] [--software] [--script FILE] [--out DIR]
 Starts tools/webgpu/serve.py and a Chromium with a profile of its own, waits for the game, then follows a script, a step a line:
-  wait SECONDS | shot NAME | move X Y | click X Y [left|right|middle] | wheel X Y NOTCHES | drag X Y X2 Y2 [button] | key NAME | hold KEY SECONDS | memory | reload
+  wait SECONDS | shot NAME | move X Y | click X Y [left|right|middle] | wheel X Y NOTCHES | drag X Y X2 Y2 [button] | key NAME | hold KEY SECONDS | size W H | canvas | memory | reload
 Prints what the game says. Ends with 1 if the game stops, does not start, or WebGPU complains."""
 import argparse, glob, os, pathlib, subprocess, sys, tempfile, time, urllib.parse
 from playwright.sync_api import sync_playwright
@@ -10,6 +10,7 @@ here = pathlib.Path(__file__).resolve().parent
 a = argparse.ArgumentParser()
 a.add_argument("--args", default="")
 a.add_argument("--script")
+a.add_argument("--density", type=float, default=1, help="real pixels to one of the page's")
 a.add_argument("--software", action="store_true", help="draw on the processor (SwiftShader)")
 a.add_argument("--size", default="1280x720")
 a.add_argument("--out", type=pathlib.Path, default=pathlib.Path("shots/web"))
@@ -50,7 +51,7 @@ def memory(cdp):
     return ", ".join(f"{k} {v[0]} resident ({v[1]} its share)" for k, v in out.items())
 try:
     with sync_playwright() as p, tempfile.TemporaryDirectory() as home:
-        c = p.chromium.launch_persistent_context(home, executable_path=browser, headless=True, args=flags, viewport={"width": w, "height": h}, device_scale_factor=1)
+        c = p.chromium.launch_persistent_context(home, executable_path=browser, headless=True, args=flags, viewport={"width": w, "height": h}, device_scale_factor=a.density)
         cdp = c.browser.new_browser_cdp_session() if c.browser else None
         page = c.pages[0]
         page.on("console", hear)
@@ -88,6 +89,8 @@ try:
             elif s[0] == "memory":
                 print(f"{time.time() - t0:6.1f}  memory, MB: {memory(cdp) if cdp else '?'}; game's heap {page.evaluate('Module.HEAPU8 ? Module.HEAPU8.length / 1048576 : wasmMemory.buffer.byteLength / 1048576'):.0f}")
 
+            elif s[0] == "size": page.set_viewport_size({"width": int(n[0]), "height": int(n[1])})
+            elif s[0] == "canvas": print(f"{time.time() - t0:6.1f}  canvas {page.evaluate('(() => { const r = canvas.getBoundingClientRect(); return [canvas.width, canvas.height, r.width, r.height, devicePixelRatio, !!document.fullscreenElement].join(\' \') })()')}")
             elif s[0] == "reload": start()
         page.screenshot(path=str(a.out / "last.png"))
         c.close()

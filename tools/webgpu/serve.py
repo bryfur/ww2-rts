@@ -9,8 +9,8 @@ a.add_argument("--port", type=int, default=8900)
 a.add_argument("--map", type=pathlib.Path, default=pathlib.Path(os.environ.get("WW2_DATA", pathlib.Path.home() / "ww2-data")))
 a.add_argument("--models", type=pathlib.Path, help="another file of models than the map folder's models.pack")
 a = a.parse_args()
-PIECES = {"europe.map", "europe8.map", "europe.net"}            # read by ranges; the other files of the map go to the browser whole
-WHOLE = {"europe.vec", "europe.sky", "europe.land", "font.bin", "forts.tsv", "rail-odbl.lin", "rail-bysa.lin", "rail-gaps.lin", "models.pack"}
+PIECES = {"europe.map", "europe8.map", "europe.net", "models.pack"}            # read by ranges; the other files of the map go to the browser whole
+WHOLE = {"europe.vec", "europe.sky", "europe.land", "font.bin", "forts.tsv", "rail-odbl.lin", "rail-bysa.lin", "rail-gaps.lin"}
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
@@ -34,8 +34,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/files.json":
             some = [{"path": f.relative_to(root).as_posix(), "size": f.stat().st_size} for f in sorted((root / "data").rglob("*")) if f.is_file()]
-            some += [{"path": "map/" + n, "size": (a.map / n).stat().st_size} for n in sorted(WHOLE) if (a.map / n).is_file() and not (a.models and n == "models.pack")]
-            if a.models: some.append({"path": "map/models.pack", "size": a.models.stat().st_size})
+            some += [{"path": "map/" + n, "size": (a.map / n).stat().st_size} for n in sorted(WHOLE) if (a.map / n).is_file()]
             b = json.dumps(some).encode()
             self.send(200, "application/json", len(b)); self.wfile.write(b)
             return

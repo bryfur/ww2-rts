@@ -14,12 +14,22 @@
 <script>
 'use strict';
 const word = document.getElementById('word'), canvas = document.getElementById('canvas');
-let stopped = false;
+let stopped = false, playing = false;
 window.ww2Said = [];                    // the game's first words, for whoever tests this page
 const note = t => { if (ww2Said.length < 300) ww2Said.push(t); };
 const tell = t => { word.textContent = t; word.classList.toggle('gone', !t); };
 const stop = t => { stopped = true; tell(t); };
 canvas.addEventListener('contextmenu', e => e.preventDefault());
+// The game hears keys and the wheel in its worker, too late to keep the browser from acting on them as well; so that is done here. The
+// browser keeps what is needed to leave, to reload and to look inside: F5, F12, and with Ctrl R, T, N, W, L, J, U, C, V and what goes with Shift.
+const browsers = e => ['F5', 'F12'].includes(e.key) || e.altKey || e.metaKey || (e.ctrlKey && (e.shiftKey || 'rtnwljucv'.includes(e.key.toLowerCase())));
+addEventListener('keydown', e => {
+    if (stopped || !playing || browsers(e)) return;
+    e.preventDefault();
+    if (e.key == 'F11' && !e.repeat) document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
+}, { capture: true });
+addEventListener('wheel', e => e.preventDefault(), { passive: false, capture: true });
+canvas.addEventListener('mousedown', e => { if (e.button == 1) e.preventDefault(); canvas.focus(); });
 // ?arguments for the game, separated by spaces: index.html?--no-battle%20--samples%201
 const given = decodeURIComponent(location.search.slice(1)).split(' ').filter(a => a);
 
@@ -44,7 +54,7 @@ async function files(FS) {
 var Module = {
     canvas,
     arguments: ['--data', '/map', ...given],
-    print: t => { console.log(t); note(t); if (/^WebGPU:/.test(t)) tell('Reading the war'); if (/^playing/.test(t)) tell(''); if (t == 'over') stop('The war rests.\nReload the page to go back to it.'); },
+    print: t => { console.log(t); note(t); if (/^WebGPU:/.test(t)) tell('Reading the war'); if (/^playing/.test(t)) playing = true, tell(''), canvas.focus(); if (t == 'over') stop('The war rests.\nReload the page to go back to it.'); },
     printErr: t => { console.error(t); note(t); if (/^ww2: /.test(t)) stop(t.slice(5).split('\n')[0].split('Error:')[0]); },
     ww2Lost: f => stop('The connection to the server is lost.\n' + f),
     onAbort: w => stop('The game has stopped: ' + w),

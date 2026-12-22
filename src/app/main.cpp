@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <future>
 #include <stb_image_write.h>
 #include <thread>
 #ifdef __EMSCRIPTEN__
@@ -53,6 +54,7 @@ private:
     bool step();
     void finish();
     void save(const std::string& file);
+    bool settled() const { return terrain_.settled() && models_.settled(); }       // everything in the picture has come in
 
     Options opt_;
     SDL_Window* window_ = nullptr;
@@ -227,7 +229,9 @@ void App::event(const SDL_Event& e, bool& quit) {
         if (e.key.key == SDLK_ESCAPE && !game_.now()) quit = true;    // in a battle the interface asks first
         if (e.key.key == SDLK_SPACE) game_.paused = !game_.paused;
         if (e.key.key == SDLK_F1) details_ = !details_;
+#ifndef __EMSCRIPTEN__                                  // there the page does it: a browser asks for the player's own hand
         if (e.key.key == SDLK_F11 && window_) SDL_SetWindowFullscreen(window_, !(SDL_GetWindowFlags(window_) & SDL_WINDOW_FULLSCREEN));
+#endif
         if (e.key.key == SDLK_P) terrain_.tint = terrain_.tint > 0 ? 0.0f : 1.0f;      // politics on or off
         if (e.key.key == SDLK_HOME) goal_ = 5.2e6, cam_.yaw = cam_.tilt = 0, anchorX_ = anchorY_ = 0, game_.look.wanted = false;
     }
@@ -252,13 +256,13 @@ int App::play() {                                       // sixty frames to the s
     p.run = [&](double s) { for (int i = 0; i < std::max(1, int(s * 60 + 0.5)); ++i) frame(true); };
     p.send = [&](const SDL_Event& e) { event(e, quit); };
     p.shot = [&](const std::string& n) {
-        for (int i = 0; i < 3000 && (i < 4 || !terrain_.settled() || game_.loading); ++i) frame(false);      // the land may take a while to come in
+        for (int i = 0; i < 3000 && (i < 4 || !settled() || game_.loading); ++i) frame(false);      // the land may take a while to come in
         save("shots/" + n + ".png");
     };
     p.look = [&](double x, double y, double dist, double yaw, double tilt) {
         cam_.x = x, cam_.y = y, cam_.dist = goal_ = dist, cam_.yaw = yaw * 0.0174533, cam_.tilt = tilt * 0.0174533, anchorX_ = anchorY_ = 0, game_.look.wanted = false;
         game_.pace.snap(dist), game_.speed = game_.pace.times() / 60;
-        for (int i = 0; i < 3000 && (i < 4 || !terrain_.settled() || game_.loading); ++i) frame(false);
+        for (int i = 0; i < 3000 && (i < 4 || !settled() || game_.loading); ++i) frame(false);
     };
     p.zoom = [&](double dist) { goal_ = dist, anchorX_ = anchorY_ = 0; };
     p.film = [&](const std::string& name, int n, int every) {
@@ -284,10 +288,10 @@ int App::shots() {
         auto t0 = Clock::now();
         int n = 0;
         double used = 0;
-        for (; n < 6000 && (n < 40 || !terrain_.settled() || game_.loading) && (used = seconds(Clock::now() - t0)) < 25; ++n) time_ += 1 / 60.0, render(opt_.still ? 0 : 1 / 60.0f, true);
+        for (; n < 6000 && (n < 40 || !settled() || game_.loading) && (used = seconds(Clock::now() - t0)) < 25; ++n) time_ += 1 / 60.0, render(opt_.still ? 0 : 1 / 60.0f, true);
         if (opt_.still) { time_ = 1000; for (int i = 0; i < 90; ++i) time_ += 1 / 60.0, render(1 / 60.0f, true); }     // the same moment however long the land took to come in
         save(s.file);
-        printf("%s: %d frames in %.2f s%s, gpu %.2f ms (", s.file.c_str(), n, used, terrain_.settled() ? "" : " (NOT SETTLED)", gpu_.gpuMs);
+        printf("%s: %d frames in %.2f s%s, gpu %.2f ms (", s.file.c_str(), n, used, settled() ? "" : " (NOT SETTLED)", gpu_.gpuMs);
         for (auto& t : gpu_.timings) printf("%s %.2f  ", t.name, t.ms);
         printf(") cpu %.2f ms, %d tiles, %d things, models %.2f + %.2f million triangles in %d + %d draws\n", cpuMs_, terrain_.stats.tiles, terrain_.stats.things, models_.stats.triangles / 1e6, models_.stats.mapTriangles / 1e6, models_.stats.draws, models_.stats.mapDraws);
         fflush(stdout);
@@ -306,7 +310,7 @@ int App::bench() {
     bool ok = true;
     for (auto& l : legs) {
         cam_.x = mx, cam_.y = my, cam_.dist = l.d0;
-        for (int i = 0; i < 1500 && (i < 10 || !terrain_.settled()); ++i) time_ += 1 / 60.0, render(1 / 60.0f, true);
+        for (int i = 0; i < 1500 && (i < 10 || !settled()); ++i) time_ += 1 / 60.0, render(1 / 60.0f, true);
         std::vector<double> gpu, cpu;
         int n = int(l.secs * 60), waiting = 0, late = 0;
         auto next = Clock::now();
@@ -334,7 +338,11 @@ int App::bench() {
 
 int App::run(const Options& o) {
     opt_ = o;
-    std::string error;
+    std::string error, why;
+    // The models take as long to read as the map, and nobody else needs that thread or that line meanwhile.
+    const char* other = std::getenv("WW2_MODELS");               // another file of models: tools/assets/make leaves one in out/assets
+    const std::string models = other ? other : o.data + "/models.pack";
+    auto loaded = std::async(std::launch::async, [&] { return models_.load(models, why); });
     if (!world_.open(o.data + "/europe.map", o.data + "/europe.vec", error) && !world_.open(o.data + "/europe8.map", o.data + "/europe.vec", error)) { fprintf(stderr, "%s\n", error.c_str()); return 1; }
     if (!weather_.open(o.data + "/europe.sky", error)) fprintf(stderr, "%s: the sky stays clear\n", error.c_str());
     bool screen = o.shots.empty() && !o.bench && o.play.empty();
@@ -350,11 +358,8 @@ int App::run(const Options& o) {
     post_ = gpu_.pipeline(p);
     terrain_.init(gpu_, world_, Format::Hdr, Format::Depth, o.samples);
     {
-        const char* file = std::getenv("WW2_MODELS");               // another file of models: tools/assets/make leaves one in out/assets
-        const auto t = Clock::now();
-        if (models_.init(gpu_, file ? file : o.data + "/models.pack", terrain_.land(), Format::Hdr, Format::Depth, o.samples, gpu_.small, error))
-            printf("%zu models of our own, %u texture pages, in %.0f ms\n", models_.pack().models.size(), models_.pack().pages, seconds(Clock::now() - t) * 1000);
-        else fprintf(stderr, "%s: drawn with the simple shapes\n", error.c_str());
+        if (loaded.get() && models_.init(gpu_, models, terrain_.land(), Format::Hdr, Format::Depth, o.samples, gpu_.small, why)) printf("%zu models of our own, %u texture pages to come\n", models_.pack().models.size(), models_.pack().pages);
+        else fprintf(stderr, "%s: drawn with the simple shapes\n", why.c_str());
         models_.fine = gpu_.small ? 0.6f : 1.6f;                    // finer levels reach further on a real graphics card
         if (planting_.init(models_.pack(), world_, "data/map/plants.tsv") && !std::getenv("WW2_OLD_TREES")) terrain_.plant(&models_, &planting_);
     }

@@ -134,6 +134,7 @@ if(WW2_WEBGPU)
     to_wgsl(${s}_shadow ${s}.vert -DSHADOW)
     list(APPEND WGSL_H ${WGSL}/${s}_shadow.h)
   endforeach()
+  add_custom_target(wgsl_headers DEPENDS ${WGSL_H})              # all that the browser's build takes from this one
   file(GLOB WEBGPU CONFIGURE_DEPENDS src/render/webgpu/*.cpp)
   set(WAPP ${APP} ${WEBGPU})
   list(FILTER WAPP EXCLUDE REGEX "/render/vulkan/")

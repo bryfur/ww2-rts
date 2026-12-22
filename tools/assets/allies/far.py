@@ -37,5 +37,5 @@ if __name__ == '__main__':
         if not w: continue
         bpy.ops.wm.read_factory_settings(use_empty=True); told = io.StringIO()
         with contextlib.redirect_stdout(told): M = importlib.import_module(w[0][:-3]).make(*w[1:]); root = M.build() if not only or M.name in only else None
-        if root: poor += bool(look(root, 'vehicle'))
+        if root: poor += bool(look(root))
     print('FAR', poor, 'to mend'); sys.exit(poor > 0)

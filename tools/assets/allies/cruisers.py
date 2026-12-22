@@ -171,9 +171,10 @@ def a13(M):
 
 
 def make(kind='A9'):
-    kind = kind if kind in ('A10', 'A13') else 'A9'
-    M = Model(kind, mats.common({'paint': paint({'A9': 61.0, 'A10': 67.0, 'A13': 73.0}[kind], mud_top=.7)}))
+    kind, _, rich = kind.partition('.'); kind = kind if kind in ('A10', 'A13') else 'A9'
+    M = Model(kind + _ + rich, mats.common({'paint': paint({'A9': 61.0, 'A10': 67.0, 'A13': 73.0}[kind], mud_top=.7)}))
     a13(M) if kind == 'A13' else heavy_hull(M, kind)
+    if rich: import stow; stow.more(M, kind)
     return M
 
 

@@ -127,7 +127,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
             for (auto i = int64_t(std::floor((X - 60 - kX0) / side)); i <= int64_t(std::floor((X + size + 60 - kX0) / side)); ++i) near.push_back(chunk(kNetLevels[0], i, j));
     }
     if (net_.count) for (auto& b : bridges(X - 300, Y - 300, X + size + 300, Y + size + 300, 6)) taken.take(float(b.x - X), float(b.y - Y), b.turn, b.length + 8, b.width + 5);
-    for (auto& w : works) if (std::fabs(w.x - X - size / 2) < size * 1.3 && std::fabs(w.y - Y - size / 2) < size * 1.3) for (int k = 0; k < std::clamp(1 + w.share / 170, 1, 4); ++k) taken.take(float(w.x - X) + (k & 1 ? 390.0f : 0.0f), float(w.y - Y) - (k & 2 ? 270.0f : 0.0f), 0, 400, 270);    // drawn by src/render/bridges.cpp
+    for (auto& w : works) if (std::fabs(w.x - X - size / 2) < size * 3.2 && std::fabs(w.y - Y - size / 2) < size * 3.2) for (auto& y : yards(w)) taken.take(float(w.x - X) + y.x, float(w.y - Y) + y.y, float(y.eighth) * kPi / 4, 400, 270);    // drawn by src/render/bridges.cpp
     for (auto& b : bases) if (!b.port && std::fabs(b.x - X - size / 2) < size * 1.4 && std::fabs(b.y - Y - size / 2) < size * 1.4) {
         const float r = b.reach() * 0.86f;                      // nothing grows on an airfield
         for (int k = 0; k < 4; ++k) taken.take(float(b.x - X), float(b.y - Y), float(k) * kPi / 4, 2.0f * r, 0.8f * r);

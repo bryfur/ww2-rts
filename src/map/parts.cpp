@@ -2,6 +2,7 @@
 #include "parts.hpp"
 #include <algorithm>
 #include <cmath>
+#include <tuple>
 
 namespace map {
 
@@ -76,16 +77,30 @@ std::vector<Part> parts(const Bridge& b) {
     return out;
 }
 
-std::vector<Part> parts(const Work& w, const std::function<float(float, float)>& ground) {
+void WorkYard::place(float& px, float& py) const {
+    static constexpr float h = 0.70710678f, c[8] = {1, h, 0, -h, -1, -h, 0, h};
+    const float u = mirrored ? -px : px, v = py, a = c[eighth & 7], b = c[(eighth + 6) & 7];
+    px = x + u * a - v * b, py = y + u * b + v * a;
+}
+
+std::vector<WorkYard> plainYards(const Work& w) {
+    std::vector<WorkYard> out;
+    for (int k = 0; k < w.yards(); ++k) out.push_back({k & 1 ? 390.0f : 0.0f, k & 2 ? -270.0f : 0.0f});
+    return out;
+}
+
+std::vector<Part> parts(const Work& w, const std::vector<WorkYard>& yards, const std::function<float(float, float)>& ground) {
     std::vector<Part> out;
-    if (w.built <= 0) return out;                               // not begun yet
+    if (w.built <= 0 || yards.empty()) return out;                               // not begun yet
     const uint32_t seed = mix32(int32_t(w.x), int32_t(w.y), 95);
     int throws = 0;
     auto dice = [&] { return unit32(mix32(int32_t(seed), throws++, 96)); };
     const float live = float(w.output) / 100, harm = float(w.damage) / 100;
-    float ox = 0, oy = 0;                                       // the greatest works are several such yards side by side
+    WorkYard at;
     auto put = [&](PartKind k, float x, float y, float along, float across, float high) -> Part& {
-        Part p = sized(k, x + ox, y + oy, 0, along, across, high);
+        at.place(x, y);
+        Part p = sized(k, x, y, 0, along, across, high);
+        p.turn = (float(at.eighth) / 4 + (at.mirrored ? 1.0f : 0.0f)) * 3.14159265f;
         p.z = ground(p.x, p.y), p.variant = uint8_t(dice() * 255);
         if (dice() < harm * 0.9f) p.state = PartState::Ruin;
         out.push_back(p);
@@ -95,9 +110,9 @@ std::vector<Part> parts(const Work& w, const std::function<float(float, float)>&
     auto stack = [&](float x, float y, float high, float r, float dark) { const Part p = put(PartKind::Stack, x, y, 2 * r, 2 * r, high); if (p.state == PartState::Whole && dice() < live) smoke(p, high + 1, r * 1.5f + 2, dark); };
     auto hall = [&](float x, float y, float l, float d, float h) { const int n = std::max(2, int(l / 11)); for (int i = 0; i < n; ++i) put(PartKind::HallBay, x - l / 2 + l * (float(i) + 0.5f) / float(n), y, l / float(n), d, h); };
     auto heap = [&](float x, float y, float r, float h) { put(PartKind::Heap, x, y, 2 * r, 2 * r, h).state = PartState::Whole; };
-    const int size = std::clamp(int((2 + float(w.share) / 90) * (0.3f + 0.7f * w.built)), 1, 6), yards = std::clamp(int(float(1 + w.share / 170) * w.built + 0.7f), 1, 4);
-    for (int yard = 0; yard < yards; ++yard) {
-        ox = yard & 1 ? 390.0f : 0.0f, oy = yard & 2 ? -270.0f : 0.0f;
+    const int size = std::clamp(int((2 + float(w.share) / 90) * (0.3f + 0.7f * w.built)), 1, 6), n = std::clamp(int(float(w.yards()) * w.built + 0.7f), 1, int(yards.size()));
+    for (int yard = 0; yard < n; ++yard) {
+        at = yards[size_t(yard)];
         switch (w.kind) {
         case Work::Steelworks:
             for (int i = 0; i < size; ++i) if (const Part p = put(PartKind::BlastFurnace, -150 + 42 * float(i), 60, 38, 24, 36); p.state == PartState::Whole && dice() < live) smoke(p, 34, 7, 0.45f);
@@ -124,6 +139,80 @@ std::vector<Part> parts(const Work& w, const std::function<float(float, float)>&
         }
     }
     return out;
+}
+
+bool World::dry(double x, double y) const {
+    if (cover(x, y) == Water || fromQuay(x, y, 60) < 40) return false;
+    for (auto& l : rivers(x - 700, y - 700, x + 700, y + 700)) if (!(l.flags & kTunnel) && distance(l, x, y) < l.width / 2 + 4) return false;
+    return true;
+}
+
+std::vector<WorkYard> World::yards(const Work& w) const {
+    {
+        std::lock_guard l(yardMutex_);
+        if (auto it = yards_.find(w.id); it != yards_.end()) return it->second;
+    }
+    Work whole = w;
+    whole.built = 1, whole.damage = whole.output = 0;
+    const std::vector<Part> yard = parts(whole, {WorkYard{}}, [](float, float) { return 0.0f; });
+    std::vector<Line> water = rivers(w.x - 3000, w.y - 3000, w.x + 3000, w.y + 3000);
+    std::erase_if(water, [](const Line& l) { return (l.flags & kTunnel) != 0; });
+    std::unordered_map<int64_t, bool> known;                    // by squares of 8 m
+    auto land = [&](float x, float y) {
+        const auto i = int64_t(std::floor(x / 8)), j = int64_t(std::floor(y / 8));
+        const auto [it, fresh] = known.try_emplace(i * 65536 + j, false);
+        if (fresh) {
+            const double px = w.x + (double(i) + 0.5) * 8, py = w.y + (double(j) + 0.5) * 8;
+            it->second = cover(px, py) != Water && fromQuay(px, py, 60) >= 40 && std::none_of(water.begin(), water.end(), [&](const Line& l) { return distance(l, px, py) < l.width / 2 + 10; });
+        }
+        return it->second;
+    };
+    // How many parts stand in water, but no more than `most`. The tiles draw a shore up to 12 m from where the cover has it.
+    auto wet = [&](const WorkYard& y, int most) {
+        int n = 0;
+        for (auto& p : yard) {
+            bool ok = true;
+            for (int k = 0; k < 25 && ok; ++k) { float u = p.x + float(k % 5 - 2) * (p.along / 4 + 6), v = p.y + float(k / 5 - 2) * (p.across / 4 + 6); y.place(u, v), ok = land(u, v); }
+            if (!ok && ++n >= most) break;
+        }
+        return n;
+    };
+    // Not on another yard, an old town, a building known by name or an airfield. What the tables put there is let be.
+    auto room = [&](const WorkYard& y, const std::vector<WorkYard>& taken) {
+        for (auto& o : taken) if (const float dx = std::fabs(o.x - y.x), dy = std::fabs(o.y - y.y); y.eighth || o.eighth ? std::hypot(dx, dy) < 400 : dx < 390 && dy < 270) return false;
+        const double X = w.x + y.x, Y = w.y + y.y;
+        for (auto& o : works) if (o.id != w.id && std::fabs(o.x - X) < 2000 && std::fabs(o.y - Y) < 2000) for (auto& q : plainYards(o)) if (std::hypot(o.x + q.x - X, o.y + q.y - Y) < 400) return false;
+        for (auto& l : landmarks) if (!l.bridge && std::hypot(l.x - X, l.y - Y) < l.clear + 230) return false;
+        for (auto& b : bases) if (!b.port && std::hypot(b.x - X, b.y - Y) < b.reach() + 230) return false;
+        const Core* c = coreAt(coresIn(X - 1, Y - 1, X + 1, Y + 1), X, Y);
+        return !c || (c->kind != Core::Old && c->kind != Core::Square);
+    };
+    static const std::vector<std::pair<int, int>> places = [] {  // from near to far, in steps of 50 m
+        std::vector<std::pair<int, int>> v;
+        for (int j = -36; j <= 36; ++j) for (int i = -36; i <= 36; ++i) if (i * i + j * j <= 36 * 36) v.push_back({i, j});
+        std::sort(v.begin(), v.end(), [](auto a, auto b) { return std::tuple(a.first * a.first + a.second * a.second, a.second, a.first) < std::tuple(b.first * b.first + b.second * b.second, b.second, b.first); });
+        return v;
+    }();
+    std::vector<WorkYard> out;
+    for (WorkYard plain : plainYards(w)) {
+        int least = wet(plain, 1000);
+        const bool clear = std::none_of(out.begin(), out.end(), [&](auto& o) { return std::hypot(o.x - plain.x, o.y - plain.y) < 400 && (o.eighth || std::fabs(o.x - plain.x) < 390) && (o.eighth || std::fabs(o.y - plain.y) < 270); });
+        WorkYard best = plain;
+        if (!clear) least = 1000;
+        for (auto [i, j] : places) {
+            if (!least) break;
+            WorkYard y{plain.x + float(i) * 50, plain.y + float(j) * 50};
+            if (!room(y, out)) continue;
+            for (int k = 0; k < 16 && least; ++k) {
+                y.eighth = uint8_t(k / 2), y.mirrored = k & 1;
+                if (y.eighth && !room(y, out)) break;
+                if (const int n = wet(y, least); n < least) least = n, best = y;
+            }
+        }
+        out.push_back(best);
+    }
+    std::lock_guard l(yardMutex_);
+    return yards_.try_emplace(w.id, std::move(out)).first->second;
 }
 
 std::vector<Part> parts(const Base& f, const std::function<float(float, float)>& ground) {

@@ -148,12 +148,14 @@ void Terrain::work() {
             if (!spare_.empty()) t = std::move(spare_.back()), spare_.pop_back();
         }
         if (!t) t = std::make_unique<Tile>();
-        const uint32_t owners = world_->ownerChanges();
-        world_->load(int(key >> 48), uint32_t(key & 0xffffff), uint32_t(key >> 24 & 0xffffff), *t);
+        const auto level = int(key >> 48);
+        const auto x = uint32_t(key & 0xffffff), y = uint32_t(key >> 24 & 0xffffff);
+        const uint32_t made = world_->changes(level, x, y);     // before it is read: what changes meanwhile makes it anew
+        world_->load(level, x, y, *t);
         render::Planted planted;
         if (planting_ && !t->things.empty()) planting_->sort(*t, planted);
         std::lock_guard l(mutex_);
-        done_.push_back({owners, key, std::move(t), std::move(planted)});
+        done_.push_back({made, key, std::move(t), std::move(planted)});
         busy_.erase(std::find(busy_.begin(), busy_.end(), key));
     }
 }
@@ -176,7 +178,7 @@ void Terrain::visit(int level, uint32_t x, uint32_t y, int parent) {
     int s = resident_.at(key(level, x, y));
     Slot& t = slots_[size_t(s)];
     t.used = tick_;
-    if (t.owners != owners_seen_) want(level, x, y, 1e6f), ++pending_;                       // its borders are out of date; everything else comes first
+    if (t.made != world_->changes(level, x, y)) want(level, x, y, 1e6f), ++pending_;        // everything else comes first
     const double size = tileSize(level);
     const auto x0 = float(kX0 + x * size - camX_), y0 = float(kY0 + y * size - camY_);
     const float x1 = x0 + float(size), y1 = y0 + float(size), ex = frame.exag;
@@ -225,11 +227,8 @@ void Terrain::upload(double time) {
     stats.uploads = int(take.size());
     if (take.empty()) return;
     for (auto& g : take) {
-        if (const auto it = resident_.find(g.key); it != resident_.end()) {     // here already: only its borders may have moved
-            Slot& t = slots_[size_t(it->second)];
-            if (t.owners == g.owners) continue;
-            t.owners = g.owners;
-            gpu_->write(lines_, {.layer = uint32_t(it->second), .width = kCoverN, .height = kCoverN}, g.tile->lines, sizeof g.tile->lines);
+        if (const auto it = resident_.find(g.key); it != resident_.end()) {     // here already: something on it has changed
+            if (slots_[size_t(it->second)].made != g.made) fill(it->second, g);
             continue;
         }
         // The slot unused for longest; never one from this frame or the one still being drawn.
@@ -240,39 +239,46 @@ void Terrain::upload(double time) {
         if (t.key != ~0ull) resident_.erase(t.key);
         if (t.things >= 0) thingOwner_[t.things] = -1;
         t = Slot{};
-        t.key = g.key, t.owners = g.owners, t.used = tick_, t.born = time, t.sea = g.tile->sea, t.lo = g.tile->lo, t.hi = g.tile->hi;
-        for (int y = 0; y < kSide; ++y) for (int x = 0; x < kSide; ++x)
-            t.ground[y * kSide + x] = g.tile->height[(y * 4 + 1) * kHeightN + x * 4 + 1] * kHeightScale + kHeightBase;
+        t.key = g.key, t.used = tick_, t.born = time;
         resident_[g.key] = s;
-        auto copy = [&](const Image& im, const void* p, size_t bytes, uint32_t side) { gpu_->write(im, {.layer = uint32_t(s), .width = side, .height = side}, p, bytes); };
-        copy(heights_, g.tile->height, sizeof g.tile->height, kHeightN);
-        copy(covers_, g.tile->cover, sizeof g.tile->cover, kCoverN);
-        copy(lines_, g.tile->lines, sizeof g.tile->lines, kCoverN);
-        copy(marks_, g.tile->marks, sizeof g.tile->marks, kCoverN);
-        if (!g.tile->things.empty()) {
-            int f = -1;
-            for (int i = 0; i < kThingSlots; ++i) {
-                if (thingOwner_[i] < 0) { f = i; break; }
-                uint64_t u = slots_[size_t(thingOwner_[i])].used;
-                if (u + 3 <= tick_ && (f < 0 || u < slots_[size_t(thingOwner_[f])].used)) f = i;
-            }
-            if (f >= 0) {
-                if (thingOwner_[f] >= 0) {                      // whoever gives up his houses and trees is loaded again when he comes back into sight
-                    Slot& o = slots_[size_t(thingOwner_[f])];
-                    resident_.erase(o.key), o = Slot{};
-                }
-                thingOwner_[f] = s, t.things = f;
-                if (worn) t.kept = g.tile->things, worn(uint32_t(g.key & 0xffffff), uint32_t(g.key >> 24 & 0xffffff), g.tile->things), t.shown = g.tile->things;
-                size_t bytes = std::min<size_t>(g.tile->things.size(), kThingMax) * sizeof(Thing);
-                gpu_->write(things_, uint64_t(f) * kThingMax * sizeof(Thing), g.tile->things.data(), bytes);
-                std::copy(std::begin(g.tile->count), std::end(g.tile->count), t.count);
-                t.planted = std::move(g.planted);
-            } else t.bare = true;                               // no room for them now
-        }
+        fill(s, g);
     }
     std::lock_guard l(mutex_);
     for (auto& g : take) if (spare_.size() < 48) spare_.push_back(std::move(g.tile));
     wake_.notify_all();
+}
+
+void Terrain::fill(int s, Gone& g) {
+    Slot& t = slots_[size_t(s)];
+    t.made = g.made, t.sea = g.tile->sea, t.lo = g.tile->lo, t.hi = g.tile->hi;
+    for (int y = 0; y < kSide; ++y) for (int x = 0; x < kSide; ++x)
+        t.ground[y * kSide + x] = g.tile->height[(y * 4 + 1) * kHeightN + x * 4 + 1] * kHeightScale + kHeightBase;
+    auto copy = [&](const Image& im, const void* p, size_t bytes, uint32_t side) { gpu_->write(im, {.layer = uint32_t(s), .width = side, .height = side}, p, bytes); };
+    copy(heights_, g.tile->height, sizeof g.tile->height, kHeightN);
+    copy(covers_, g.tile->cover, sizeof g.tile->cover, kCoverN);
+    copy(lines_, g.tile->lines, sizeof g.tile->lines, kCoverN);
+    copy(marks_, g.tile->marks, sizeof g.tile->marks, kCoverN);
+    if (g.tile->things.empty()) std::fill(std::begin(t.count), std::end(t.count), 0u), t.planted = {};
+    else {
+        int f = t.things;
+        for (int i = 0; t.things < 0 && i < kThingSlots; ++i) {
+            if (thingOwner_[i] < 0) { f = i; break; }
+            uint64_t u = slots_[size_t(thingOwner_[i])].used;
+            if (u + 3 <= tick_ && (f < 0 || u < slots_[size_t(thingOwner_[f])].used)) f = i;
+        }
+        if (f >= 0) {
+            if (thingOwner_[f] >= 0 && thingOwner_[f] != s) {         // whoever gives up his houses and trees is loaded again when he comes back into sight
+                Slot& o = slots_[size_t(thingOwner_[f])];
+                resident_.erase(o.key), o = Slot{};
+            }
+            thingOwner_[f] = s, t.things = f;
+            if (worn) t.kept = g.tile->things, worn(uint32_t(g.key & 0xffffff), uint32_t(g.key >> 24 & 0xffffff), g.tile->things), t.shown = g.tile->things;
+            size_t bytes = std::min<size_t>(g.tile->things.size(), kThingMax) * sizeof(Thing);
+            gpu_->write(things_, uint64_t(f) * kThingMax * sizeof(Thing), g.tile->things.data(), bytes);
+            std::copy(std::begin(g.tile->count), std::end(g.tile->count), t.count);
+            t.planted = std::move(g.planted);
+        } else t.bare = true;                       // no room for them now
+    }
 }
 
 void Terrain::reworn(uint64_t tile) {
@@ -400,7 +406,7 @@ void Terrain::prepare(const Camera& cam, float width, float height, float share,
         float w = m[i * 4 + 3], x = m[i * 4], y = m[i * 4 + 1];
         planes_[0][i] = w + x, planes_[1][i] = w - x, planes_[2][i] = w + y, planes_[3][i] = w - y, planes_[4][i] = w;
     }
-    if (const uint32_t now = world_->ownerChanges(); now != owners_seen_) {     // land has changed hands in peace: the tint at once, the borders tile by tile
+    if (const uint32_t now = world_->ownerChanges(); now != owners_seen_) {     // land has changed hands in peace: the tint at once; the tiles with their borders have numbers of their own
         owners_seen_ = now;
         for (uint32_t y = 0; y < world_->ownerSide; y += 512) own(0, y, world_->ownerSide, std::min(512u, world_->ownerSide - y), world_->owner.data() + size_t(y) * world_->ownerSide);
     }
@@ -476,7 +482,7 @@ void Terrain::dig(const Camera& cam) {
             const size_t row = (size_t(f.y) + y) * n + size_t(f.x);
             std::memcpy(&h[size_t(y) * block], &earth.heights(f.level)[row], block * 2), std::memcpy(&c[size_t(y) * block], &earth.skin(f.level)[row], block * 4);
         }
-        const Part p{.layer = uint32_t(f.level), .x = uint32_t(f.x), .y = uint32_t(f.y), .width = block, .height = block};
+        const ::Part p{.layer = uint32_t(f.level), .x = uint32_t(f.x), .y = uint32_t(f.y), .width = block, .height = block};
         gpu_->write(digs_, p, h.data(), h.size() * 2), gpu_->write(soils_, p, c.data(), c.size() * 4);
     }
     for (int l = 0; l < physics::Earth::kLevels; ++l) {

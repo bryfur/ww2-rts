@@ -164,7 +164,7 @@ void Ui::warHappens(app::Game& g, WarHappening k, const std::string& text, Spot 
     if (hold == 2) g.paused = true;
     else if (hold == 1 && g.pace.hold(60)) {}                   // a minute a second for a moment, and on
     else if (k != MorningReport && k != StaffAsks) return;
-    wire_ = text, wireAt_ = at, wiredAt_ = time_, wireTick_ = int(g.minutes()), wireOpens_ = k == MorningReport ? MorningPaper : k == StaffAsks ? StaffPaper : Nothing;
+    call(g, text, k == StaffAsks && asking_ >= 0 ? "It goes on with its own plan until you answer." : "", at, k == MorningReport ? MorningPaper : k == StaffAsks ? StaffPaper : Nothing);
     sound::play(sound::Cue::Telephone);
     g.report((hold ? "war held: " : "slip: ") + text);
 }
@@ -202,7 +202,7 @@ void Ui::warUpdate(app::Game& g) {
     if (!endShown_ && c.nations[size_t(foe)].fallen) {
         endShown_ = true, g.paused = true, wire_.clear();
         if (aloft_) end_ = true;
-        else wire_ = "The campaign in Poland is over", wiredAt_ = time_, wireOpens_ = EndPaper;
+        else wireSays_.clear(), wire_ = "The campaign in Poland is over", wiredAt_ = time_, wireOpens_ = EndPaper;
         sound::play(sound::Cue::Paper);
         g.report("campaign over");
     }
@@ -288,6 +288,8 @@ bool Ui::warUp(float x, float y, int button, int clicks, app::View& v, app::Game
         return true;
     }
     if (on < 0) {
+        if (apart_ && !unitsAt(v, g, x, y).empty()) { apart_ = false; return true; }        // back to the battle beside it
+        if (const Other o = otherAt(v, g, x, y); o.stand >= 0 && takeOther(g, o, add)) return true;
         if (!add) chosen.clear();
         Paint p(v);                                             // a cross on the map: whoever of ours fights there
         if (v.camera.dist < 900e3) for (auto& k : clashes_) if (const Pixel q = p.at(spot(g, k.cell)); q.ok && std::hypot(q.x - x, q.y - y) < 14 * v.scale)
@@ -374,8 +376,8 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
         p.t.line(x0, y0, x1, y0, 1.6f * s, 1.6f * s, pen), p.t.line(x1, y0, x1, y1, 1.6f * s, 1.6f * s, pen);
         p.t.line(x0, y1, x1, y1, 1.6f * s, 1.6f * s, pen), p.t.line(x0, y0, x0, y1, 1.6f * s, 1.6f * s, pen);
     }
-    drawWarGrips(p, g);
-    clockSheet(p, g), telegram(p, g);
+    drawOthers(p, g), drawWarGrips(p, g);
+    clockSheet(p, g), traySheet(p, g), telegram(p, g);
     if (papers_) {
         armySheet(p, g), warDiary(p, g);
         if (!g.formations.empty()) formationSheet(p, g);
@@ -397,7 +399,7 @@ void Ui::modals(Paint& p, app::Game& g) {
     if (morning_) morningSheet(p, g);
     if (end_) endSheet(p, g);
     if (day_) daySheet(p, g);
-    if (decision_ >= 0) decisionSheet(p, g);
+    if (!open_.empty()) paperSheet(p, g);
     if (attack_ > 0) attackSheet(p, g);
     if (menu_) menuSheet(p, g);
 }
@@ -494,6 +496,8 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
             for (int h = one->hq; h >= 0; h = c.hqs[size_t(h)].parent) if (c.hqs[size_t(h)].level < 3) small += (small.empty() ? "" : ", ") + c.hqs[size_t(h)].name;
             if (one->nation != g.nation) small = c.nations[one->nation].name;
             words = p.wrap(doing(g, *one), 13.5f, inner), held = one->held;
+            if (unfought(g, first)) for (auto& q : p.wrap("In touch with the enemy; not fought company by company.", 13.5f, inner)) words.push_back(q);
+            if (const std::string who = standing(g, first); !who.empty()) for (auto& q : p.wrap(who, 13.5f, inner)) words.push_back(q);
         }
     } else if (g.formations.size() == 1) {
         const Hq& q = c.hqs[size_t(first - kStaff)];
@@ -515,7 +519,8 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
     // A division that fights can be led in person: down to its companies.
     const bool away = one && !foe && one->state == State::Away;
     const battlefield::Clash* clash = one && !foe && one->nation == g.nation && !away ? fight(g, first) : nullptr;
-    const bool battle = away || clash;
+    const auto* open = one && !foe ? this->battle(g, first) : nullptr;
+    const bool battle = open || (g.fights.empty() && (away || clash));
     const float space = (p.v.h - army_.y1) / s - 24 - (54 + float(words.size()) * 16 + 8 + (foe ? 6 : 5 * 16 + 38 + 44)) - 20;        // under the list of armies
     const size_t show = one ? 0 : std::min<size_t>(all.size(), size_t(std::clamp(space / 20, 0.0f, 8.0f))), more = all.size() - (one ? 0 : show);
     const float h = (54 + float(words.size()) * 16 + 8 + (foe ? 0 : 5 * 16 + 38 + (one ? 16 : 0) + (battle ? 30 : 0)) + float(show + (!one && more)) * 20 + (foe ? 6 : 44)) * s;
@@ -559,7 +564,10 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
     }
     if (!one && more) p.sign(x + 25 * s, y + 1.5f * s, say("and %zu more", more), 12, kFaint);
     if (foe) return;
-    if (battle) {
+    if (open) button(p, {x, y0 + h - 62 * s, r, y0 + h - 40 * s}, "Down to its companies", 0, false, [this, &g, key = open->key] {
+        for (auto& q : g.fights) if (q.key == key) { goTo(g, q); break; }
+    }, kRed, "button:Lead");
+    else if (battle) {
         const std::string word = away ? "Down to the battle" : clash->hours > 0 ? "Lead it " + at(c.place(clash->cell)) + say(", in %d h", clash->hours) : "Lead it " + at(c.place(clash->cell));
         const Rect lead{x, y0 + h - 62 * s, r, y0 + h - 40 * s};
         if (!away && g.now() && lead.has(mx_, my_)) hint_ = g.place + " goes back to its staff";       // one battle at a time
@@ -691,7 +699,14 @@ void Ui::fightsPage(Paint& p, app::Game& g) {
             if (fits || k <= 1) return t;
         }
     };
-    if (g.now()) {
+    int k_ = 0;
+    for (auto& f : g.fights) {                                  // every one goes on, whether we look or not
+        const int lost = f.us.men - f.us.menNow, tanks = f.us.tanks - f.us.tanksNow;
+        std::string when = lost > 0 ? thousands(lost) + " men" : "";
+        if (tanks > 0) when += (when.empty() ? "" : ", ") + say("%d tanks", tanks);
+        row((f.mine ? "\u25a0 " : "") + capital(f.name), names(f.ours), when.empty() ? "" : when + " lost", true, [this, &g, key = f.key] { for (auto& q : g.fights) if (q.key == key) { goTo(g, q); break; } }, say("battle:%d", ++k_));
+    }
+    if (g.now() && g.fights.empty()) {
         std::vector<int> ours;
         for (size_t i = 0; i < c.units.size(); ++i) if (c.units[i].state == State::Away) ours.push_back(int(i));
         row(g.place, names(ours), "open", true, [&g] { g.lookAt(g.scene.x + 11000, g.scene.y + 11000, 14000); }, "fight:here");
@@ -700,7 +715,7 @@ void Ui::fightsPage(Paint& p, app::Game& g) {
     for (auto& k : clashes_) {
         std::vector<int> ours;
         for (auto* side : {&k.attackers, &k.defenders}) for (int i : *side) if (commanded(g, i)) ours.push_back(i);
-        if (ours.empty()) continue;
+        if (ours.empty() || (!g.fights.empty() && !k.hours)) continue;                  // those going on stand above
         const Spot at = spot(g, k.cell);
         row(c.place(k.cell), names(ours), k.hours ? say("in %d hours", k.hours) : "now", !k.hours, [&g, at, one = ours[0]] { g.formations = {one}, g.lookAt(at.x, at.y, 180e3); }, say("clash:%d", ++n));
     }
@@ -855,7 +870,7 @@ void Ui::warTag(Paint& p, app::Game& g) {
             else if (u.nation != g.nation) b = c.nations[u.nation].name;
         }
         if (c.against(g.nation, k.key >= kStaff ? c.hqs[size_t(k.key - kStaff)].nation : c.units[size_t(k.units[0])].nation)) ink = kRed;
-    }
+    } else if (over_.stand >= 0) otherTag(g, over_, a, b, ink);
     if (a.empty()) return;
     const float wa = p.t.width(a, {13 * s, 0, 0, 0, Text::Typewriter}), wb = b.empty() ? 0 : p.t.width(b, {12 * s, 0, 0, 0.012f, Text::Sign}) + 8 * s;
     const float x = std::min(mx_ + 16 * s, p.v.w - wa - wb - 20 * s), y = std::min(my_ + 18 * s, p.v.h - 30 * s);

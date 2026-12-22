@@ -3,7 +3,7 @@
 #   drive SIZE SCRIPT [ww2 options]
 # The game plays the same scripts without a window, faster and on any GPU: ww2 --size SIZE --play SCRIPT.
 # A place is two numbers or a name the interface gives, spaces as underscores: @unit:3./Pz_36 @place:Mokra_II
-# @row:II./Panzer_36 @button:Approve @grip:objective ... (ww2 --targets FILE keeps a list of them.) Lines:
+# @row:II./Panzer_36 @button:Approve @grip:objective ... or @other:* for the first of them (ww2 --targets FILE keeps a list). Lines:
 #   shot NAME (shots/NAME.png)    wait SECONDS    until HH:MM    meet @NAME (until it is on the screen)    mousemove PLACE    click PLACE [BUTTON]    double PLACE
 #   drag PLACE PLACE [BUTTON]    wheel NOTCHES    key KEY    keydown KEY    keyup KEY
 #   expect TEXT (a pattern, in what the game has reported since the last clear)    refuse TEXT    clear
@@ -26,7 +26,7 @@ place() {                                       # sets x and y, and drops the wo
     local q= n=0
     for i in $(seq 24); do
       seen=$(stat -c %Y.%y "$at"); for j in $(seq 20); do [ "$(stat -c %Y.%y "$at")" != "$seen" ] && break; sleep 0.1; done
-      p=$(awk -v n="${w[0]#@}" '$1 == n { print $2, $3; exit }' "$at")
+      p=$(awk -v n="${w[0]#@}" 'function hit(name) { return n ~ /\*$/ ? index(name, substr(n, 1, length(n) - 1)) == 1 : name == n } hit($1) { print $2, $3; exit }' "$at")
       [ -n "$p" ] && [ "$p" = "$q" ] && break
       q=$p; [ -z "$p" ] && [ $((++n)) -ge 10 ] && break
     done
@@ -42,8 +42,8 @@ while read -ra w; do
   shot) sleep 0.5; import -window root shots/"${w[0]}".png ;;
   wait) sleep "${w[0]}" ;;
   until) for i in $(seq 600); do t=$(awk '$1 == "clock:now" { print $2 }' "$at"); [ "${t:-0}" -ge $((10#${w[0]%:*} * 60 + 10#${w[0]#*:})) ] && break; sleep 0.25; done ;;
-  meet) for i in $(seq 1200); do awk -v n="${w[0]#@}" '$1 == n { f = 1 } END { exit !f }' "$at" && break; sleep 0.25; done
-        awk -v n="${w[0]#@}" '$1 == n { f = 1 } END { exit !f }' "$at" || { echo "NEVER ${w[0]}"; bad=1; } ;;
+  meet) for i in $(seq 1200); do awk -v n="${w[0]#@}" 'function hit(name) { return n ~ /\*$/ ? index(name, substr(n, 1, length(n) - 1)) == 1 : name == n } hit($1) { f = 1 } END { exit !f }' "$at" && break; sleep 0.25; done
+        awk -v n="${w[0]#@}" 'function hit(name) { return n ~ /\*$/ ? index(name, substr(n, 1, length(n) - 1)) == 1 : name == n } hit($1) { f = 1 } END { exit !f }' "$at" || { echo "NEVER ${w[0]}"; bad=1; } ;;
   mousemove) place && xdotool mousemove $x $y; sleep 0.3 ;;
   wheel) k=4 c=${w[0]}; [ "$c" -lt 0 ] && k=5 c=$((-c)); xdotool click --repeat $c --delay 60 $k; sleep 0.5 ;;
   click) place && { xdotool mousemove $x $y; sleep 0.25; xdotool click "${w[0]:-1}"; sleep 0.4; } ;;

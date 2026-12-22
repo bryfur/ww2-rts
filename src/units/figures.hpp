@@ -84,12 +84,11 @@ private:
     static uint32_t frameOf(uint8_t clip, float phase) { return uint32_t(clip) * kFrames + uint32_t(phase * kFrames) % kFrames; }
     Models models_;
     Buffer mesh_, bones_;
-    VkPipelineLayout layout_ = VK_NULL_HANDLE;
-    VkPipeline pipeline_ = VK_NULL_HANDLE, shadow_ = VK_NULL_HANDLE;
+    Pipeline pipeline_, shadow_;
     std::vector<Figure> list_[kModels][2];
     struct Batch { uint32_t vertex, vertices, first, count; };
     std::vector<Batch> batches_;
-    VkDeviceAddress figures_ = 0;
+    Buffer figures_;                            // of this frame
     float pixel_ = 0.001f;
     int frame_ = 0;
     bool review_ = false;

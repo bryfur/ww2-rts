@@ -13,7 +13,7 @@
 #include <thread>
 #include <unordered_map>
 
-struct FrameData {                      // matches Frame in shaders/common.glsl
+struct FrameData {                      // matches `frame` in shaders/common.glsl
     Mat4 viewProj, invViewProj;
     Vec3 sun; float time;
     float screen[2]; float pixel, dist;
@@ -27,12 +27,11 @@ struct FrameData {                      // matches Frame in shaders/common.glsl
     float eye[2], drift[2];
     float season;                       // the month and how far it has gone: 8.5 is the middle of August
     float mist, mistZ, mistDeep;
-    VkDeviceAddress countries;
 };
 
 class Terrain {
 public:
-    void init(Gpu& gpu, map::World& world, VkFormat colour, VkFormat depth, VkSampleCountFlagBits samples);
+    void init(Gpu& gpu, map::World& world, Format colour, Format depth, int samples);
     void shutdown();
     ~Terrain() { shutdown(); }
     // Chooses tiles and copies newly loaded ones to the GPU. Call before rendering starts.
@@ -42,13 +41,12 @@ public:
     void draw(const std::function<void()>& more = {});
     // New owners for a rectangle of the kilometre grid, rows from the south. Call between frames' passes, as in Layer::update.
     void own(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint8_t* cells);
-    VkDescriptorSetLayout setLayout() const { return setLayout_; }     // binding 6 is the shadow map
-    VkDescriptorSet set() const { return set_; }
+    Textures land() const { return land_; }         // the set of shaders/land.glsl: the shadow map is in it
+    Textures sunless() const { return sunless_; }   // for the sun's own pass, where the shadow map may not be bound: binding 0 only, the heights
     float groundAt(double x, double y) const;       // metres, from the finest tile loaded there
     bool settled() const { return pending_ == 0 && fading_ == 0 && bridges_.settled(); }     // everything wanted is in
 
     FrameData frame{};
-    VkDeviceAddress frameAddress = 0;
     struct Stats { int tiles = 0, resident = 0, pending = 0, things = 0, uploads = 0; } stats;
     float tint = 1;
     // The hour and the weather where the camera looks; set before prepare(). As it stands: a fair afternoon.
@@ -56,7 +54,7 @@ public:
     bool fair = true;                               // ignore it and draw that afternoon
     // Snow, mud, frost and rain for the whole map, from a weather and an hour. Call outside a pass; does work once an hour of war.
     void skies(const map::Weather& w, double hours);
-    // Morning mist, set by whoever knows of any: see Frame in shaders/common.glsl. floor: metres above the sea.
+    // Morning mist, set by whoever knows of any: see `frame` in shaders/common.glsl. floor: metres above the sea.
     struct { float much = 0, floor = 0, deep = 22; } mist;
     float season = 8.98f;                           // see FrameData; with `fair`, the end of August
 
@@ -84,9 +82,8 @@ private:
     void upload(double time);
     void light(const Camera& cam, double dt);
     void work();
-    void drawThings(VkPipeline p, float farthest);
-    void drawGround(VkPipeline p, int finerThan);
-    void bind(VkPipeline p, VkPipelineLayout l);
+    void drawThings(const Pipeline& p, Textures land, float farthest);
+    void drawGround(const Pipeline& p, Textures land, int finerThan);
     bool outside(float x0, float y0, float x1, float y1, float z0, float z1) const;
     float distance(float x0, float y0, float x1, float y1, float z0, float z1) const;
 
@@ -99,10 +96,8 @@ private:
     Buffer things_, meshes_, countries_, index_;
     ShapeRange mesh_[map::kThingKinds][2];
     uint32_t indexCount_ = 0;
-    VkDescriptorSetLayout setLayout_ = VK_NULL_HANDLE;
-    VkDescriptorSet set_ = VK_NULL_HANDLE;
-    VkPipelineLayout groundLayout_ = VK_NULL_HANDLE, thingLayout_ = VK_NULL_HANDLE;
-    VkPipeline ground_ = VK_NULL_HANDLE, thing_ = VK_NULL_HANDLE, sky_ = VK_NULL_HANDLE, rain_ = VK_NULL_HANDLE, groundShadow_ = VK_NULL_HANDLE, thingShadow_ = VK_NULL_HANDLE;
+    Textures land_, sunless_;
+    Pipeline ground_, thing_, sky_, rain_, groundShadow_, thingShadow_;
 
     std::vector<Slot> slots_;
     std::unordered_map<uint64_t, int> resident_;

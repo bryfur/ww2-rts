@@ -1,0 +1,47 @@
+# Poland to its end and what comes after: papers with a price and a date, for ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+wait 3
+click @decide:yes
+wait 0.5
+click @holds
+click @warhold:0
+click @holds
+key 4
+key space
+until 2400:00
+expect campaign over
+wait 0.5
+shot paper1
+key Return
+expect paper: The army after Poland
+wait 0.5
+# Read and put off: it waits in the tray, also in a saved war.
+click @papers
+wait 0.3
+click @decide:later
+key Escape
+wait 0.3
+click @menu:Save
+expect saved war
+wait 0.3
+click @menu:Open
+wait 0.3
+click @save:1
+expect loaded
+clear
+wait 1
+click @papers
+wait 0.3
+click @answer:2
+wait 0.3
+shot paper2
+click @decide:yes
+expect paper west: November
+key space
+until 1700:00
+meet @decide:yes
+wait 0.5
+shot paper3
+click @decide:yes
+expect decision yes

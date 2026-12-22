@@ -46,27 +46,15 @@ float known(const Stage& s, sim::Side player, int company) { return std::clamp((
 void Figures::init(app::View& v) {
     Gpu& gpu = v.gpu;
     const size_t vb = models_.vertices.size() * sizeof(Vertex), bb = models_.bones.size() * sizeof(Bone);
-    mesh_ = gpu.buffer(vb, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT, false);
-    bones_ = gpu.buffer(bb, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT, false);
-    Buffer s = gpu.buffer(vb + bb, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, true);
-    std::memcpy(s.map, models_.vertices.data(), vb), std::memcpy(s.map + vb, models_.bones.data(), bb);
-    gpu.now([&](VkCommandBuffer c) {
-        VkBufferCopy a{0, 0, vb}, b{vb, 0, bb};
-        vkCmdCopyBuffer(c, s.handle, mesh_.handle, 1, &a), vkCmdCopyBuffer(c, s.handle, bones_.handle, 1, &b);
-    });
-    gpu.destroy(s);
-    layout_ = gpu.layout(40, v.terrain.setLayout());
-    PipelineInfo p{units_figure_vert, units_figure_frag, layout_, v.colour, v.depth, v.samples};
+    mesh_ = gpu.buffer(vb), bones_ = gpu.buffer(bb);
+    gpu.write(mesh_, 0, models_.vertices.data(), vb), gpu.write(bones_, 0, models_.bones.data(), bb);
+    PipelineInfo p{.vert = units_figure_vert, .frag = units_figure_frag, .buffers = 3, .textures = {v.terrain.land()}, .colour = v.colour, .depth = v.depth, .samples = v.samples};
     pipeline_ = gpu.pipeline(p);
-    PipelineInfo d{units_figure_vert, {}, layout_, VK_FORMAT_UNDEFINED, VK_FORMAT_D32_SFLOAT};
-    d.compare = VK_COMPARE_OP_LESS_OR_EQUAL, d.bias = 1.5f;
+    PipelineInfo d{.vert = units_figure_vert, .buffers = 3, .depth = Format::Depth, .compare = Compare::Less, .bias = 1.5f};
     shadow_ = gpu.pipeline(d);
 }
 void Figures::shutdown(Gpu& gpu) {
-    if (!layout_) return;
-    gpu.destroy(mesh_), gpu.destroy(bones_);
-    vkDestroyPipeline(gpu.device, pipeline_, nullptr), vkDestroyPipeline(gpu.device, shadow_, nullptr), vkDestroyPipelineLayout(gpu.device, layout_, nullptr);
-    layout_ = VK_NULL_HANDLE;
+    gpu.destroy(mesh_), gpu.destroy(bones_), gpu.destroy(pipeline_), gpu.destroy(shadow_);
 }
 
 void Figures::add(Model m, float dist, const Figure& f) {
@@ -294,27 +282,24 @@ void Figures::end(app::View& v) {
     for (auto& l : list_) n += l[0].size() + l[1].size();
     count = int(n);
     if (!n) return;
-    Slice s = v.gpu.alloc(n * sizeof(Figure));
-    figures_ = s.address;
+    auto s = v.gpu.alloc<Figure>(n);
+    figures_ = s.buffer;
     uint32_t at = 0;
     for (int k = 0; k < kModels; ++k) for (int far = 0; far < 2; ++far) {
         auto& l = list_[k][far];
         if (l.empty()) continue;
-        std::memcpy(s.map + at * sizeof(Figure), l.data(), l.size() * sizeof(Figure));
-        batches_.push_back({models_.range[k][far].first, models_.range[k][far].count, at, uint32_t(l.size())});
+        std::memcpy(s.map + at, l.data(), l.size() * sizeof(Figure));
+        batches_.push_back({models_.range[k][far].first, models_.range[k][far].count, s.first + at, uint32_t(l.size())});
         at += uint32_t(l.size());
     }
 }
 
 void Figures::draw(app::View& v, bool sun) {
     if (batches_.empty()) return;
-    VkCommandBuffer c = v.gpu.cmd;
-    VkDescriptorSet set = v.terrain.set();
-    vkCmdBindPipeline(c, VK_PIPELINE_BIND_POINT_GRAPHICS, sun ? shadow_ : pipeline_);
-    vkCmdBindDescriptorSets(c, VK_PIPELINE_BIND_POINT_GRAPHICS, layout_, 0, 1, &set, 0, nullptr);
-    struct { VkDeviceAddress frame, figures, mesh, bones; uint32_t sun; } push{v.terrain.frameAddress, figures_, mesh_.address, bones_.address, sun};
-    vkCmdPushConstants(c, layout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, 36, &push);
-    for (auto& b : batches_) vkCmdDraw(c, b.vertices, b.count, b.vertex, b.first);
+    const uint32_t light = sun;
+    v.gpu.use(sun ? shadow_ : pipeline_, {&figures_, &mesh_, &bones_}, {sun ? Textures{} : v.terrain.land()});
+    v.gpu.constants(light);
+    for (auto& b : batches_) v.gpu.draw(b.vertices, b.count, b.vertex, b.first);
 }
 
 void Figures::parade(app::View& v, const Moment& m) {

@@ -64,15 +64,15 @@ pol_mot_bn	Motorised battalion staff	Poland	staff	60	0	12	8	wz98a:45	Dowództwo 
 pol_mot_sup	Supply columns and workshops, motorised	Poland	supply	380	0	120	15	wz98a:300	Kolumny samochodowe	niehorster_org; ours (men)	medium
 pol_mot_sig	Signal company, motorised	Poland	signals	87	0	16	10	wz98a:70	Kompania łączności	niehorster_org	high
 sov_div	Division staff and headquarters company	Soviet Union	staff	200	20	20	10	m9130:160	Управление дивизии	ours	low
-sov_rgt	Regiment staff, signal, scout, engineer and supply companies	Soviet Union	staff	360	150	6	4	m9130:300 dp27:6	Штаб полка, рота связи, разведка, сапёрная, транспортная роты	ours	low
-sov_bn	Rifle battalion staff, 45 mm and supply platoons	Soviet Union	staff	95	30	0	0	m9130:80 53k:2	Штаб батальона, взвод 45-мм пушек, хозяйственный взвод	ours	low
-sov_ab	Artillery battalion staff	Soviet Union	staff	90	50	6	2	m9130:75	Штаб дивизиона	ours	low
-sov_ar	Artillery regiment staff and columns	Soviet Union	staff	180	90	20	4	m9130:150	Штаб артиллерийского полка, парк	ours	low
+sov_rgt	Regiment staff, signals, scouts, engineers, anti-aircraft and supply companies	Soviet Union	staff	534	190	17	4	m9130:440 dp27:6 maxim:24	Штаб полка, рота связи, разведка, сапёрная, транспортная роты	ours	low
+sov_bn	Rifle battalion staff, 45 mm and supply platoons	Soviet Union	staff	97	30	0	0	m9130:80 53k:2	Штаб батальона, взвод 45-мм пушек, хозяйственный взвод	ours	low
+sov_ab	Artillery battalion staff	Soviet Union	staff	70	40	6	2	m9130:60	Штаб дивизиона	ours	low
+sov_ar	Artillery regiment staff and columns	Soviet Union	staff	130	50	20	4	m9130:110	Штаб артиллерийского полка, парк	ours	low
 sov_sbn	Special battalion staff and train	Soviet Union	staff	70	15	10	3	m9130:60	Штаб батальона	ours	low
 sov_sig	Signal battalion	Soviet Union	signals	280	40	30	6	m9130:240	Батальон связи	ours	low
-sov_sup	Motor transport battalion and artillery park	Soviet Union	supply	300	20	140	5	m9130:320	Автотранспортный батальон, парк	ours	low
-sov_med	Medical battalion and field hospitals	Soviet Union	medical	330	30	35	0		Медико-санитарный батальон	ours	low
-sov_oth	Bakery, veterinary hospital, post and workshops	Soviet Union	other	170	40	25	0	m9130:120	Хлебозавод, ветлазарет, почта	ours	low
+sov_sup	Motor transport battalion and artillery park	Soviet Union	supply	370	20	200	5	m9130:320	Автотранспортный батальон, парк	ours	low
+sov_med	Medical battalion and field hospitals	Soviet Union	medical	272	30	35	0		Медико-санитарный батальон	ours	low
+sov_oth	Bakery, veterinary hospital, post and workshops	Soviet Union	other	240	40	25	0	m9130:120	Хлебозавод, ветлазарет, почта	ours	low
 sov_tbde	Tank brigade staff, signals and scouts	Soviet Union	staff	250	0	50	30	m9130:270	Управление бригады, рота связи	ours	low
 sov_tbn	Tank battalion staff and train	Soviet Union	staff	130	0	25	6	m9130:100	Штаб танкового батальона	ours	low
 sov_tsup	Transport, repair and medical companies of a tank brigade	Soviet Union	supply	440	0	170	10	m9130:340	Автотранспортная, ремонтная и медицинская части	ours	low
@@ -107,6 +107,7 @@ uk_div	Division headquarters, defence and employment platoon	United Kingdom	staf
 uk_bde	Brigade headquarters	United Kingdom	staff	64	0	12	12	smle:45	Brigade headquarters	niehorster_org; ours (vehicles)	medium
 uk_bn	Battalion headquarters	United Kingdom	staff	47	0	4	4	smle:35	Battalion headquarters	niehorster_org; ours (vehicles)	medium
 uk_ra	Artillery headquarters	United Kingdom	staff	32	0	6	4	smle:20	Headquarters, Royal Artillery	niehorster_org; ours (vehicles)	medium
+uk_fbty	Field battery headquarters	United Kingdom	staff	42	0	9	6	smle:35	Battery headquarters	niehorster_org; ours (men)	medium
 uk_rgt	Regimental headquarters, artillery	United Kingdom	staff	53	0	10	8	smle:35	Regimental headquarters	niehorster_org; ours (vehicles)	medium
 uk_cav	Regimental headquarters, tanks	United Kingdom	staff	140	0	26	14	smle:70 cruiser:4	Regimental headquarters	niehorster_org; ours (men)	medium
 uk_cavl	Regimental headquarters, light tanks	United Kingdom	staff	120	0	20	12	smle:60 mk6:5	Regimental headquarters	niehorster_org; ours (men)	medium
@@ -120,3 +121,200 @@ uk_sup_s	Transport of a brigade	United Kingdom	supply	210	0	90	10	smle:180	Royal
 uk_med	Three field ambulances and field hygiene section	United Kingdom	medical	720	0	110	20		Royal Army Medical Corps	niehorster_org; ours (men)	medium
 uk_med_s	Field ambulance	United Kingdom	medical	230	0	32	6		Field ambulance	niehorster_org; ours (men)	medium
 uk_ord	Workshops, provost, postal	United Kingdom	maintenance	330	0	60	40	smle:220	Ordnance workshops, provost, postal	niehorster_org; ours (men)	medium
+svk_div	Division staff and headquarters company	Slovakia	staff	180	36	36	12	svk_rifle:135		ours	low
+svk_rgt	Regimental staff, signals, scouts and train	Slovakia	staff	230	99	8	4	svk_rifle:172		ours	low
+svk_bn	Battalion staff and train	Slovakia	staff	80	25	4	2	svk_rifle:60		ours	low
+svk_ab	Artillery battalion staff and column	Slovakia	staff	130	81	8	2	svk_rifle:97		ours	low
+svk_ar	Artillery regiment staff	Slovakia	staff	90	40	12	4	svk_rifle:67		ours	low
+svk_sig	Signal units	Slovakia	signals	230	45	32	8	svk_rifle:172		ours	low
+svk_sup	Supply columns and trains	Slovakia	supply	600	720	80	6	svk_rifle:450		ours	low
+svk_med	Medical units	Slovakia	medical	400	108	32	2			ours	low
+svk_oth	Bakery, butchers, workshops, police, post	Slovakia	other	200	45	20	3	svk_rifle:150		ours	low
+ita_div	Division staff and headquarters company	Italy	staff	250	30	36	12	ita_rifle:187		ours	low
+ita_rgt	Regimental staff, signals, scouts and train	Italy	staff	480	82	8	4	ita_rifle:360		ours	low
+ita_bn	Battalion staff and train	Italy	staff	110	21	4	2	ita_rifle:82		ours	low
+ita_ab	Artillery battalion staff and column	Italy	staff	130	67	8	2	ita_rifle:97		ours	low
+ita_ar	Artillery regiment staff	Italy	staff	90	33	12	4	ita_rifle:67		ours	low
+ita_sig	Signal units	Italy	signals	230	37	32	8	ita_rifle:172		ours	low
+ita_sup	Supply columns and trains	Italy	supply	800	600	80	6	ita_rifle:600		ours	low
+ita_med	Medical units	Italy	medical	450	90	32	2			ours	low
+ita_oth	Bakery, butchers, workshops, police, post	Italy	other	250	37	20	3	ita_rifle:187		ours	low
+ita_mstaff	Regimental or divisional staff, motorised	Italy	staff	240	0	40	40	ita_rifle:180		ours	low
+ita_mbn	Battalion staff, motorised	Italy	staff	90	0	12	12	ita_rifle:67		ours	low
+ita_mab	Artillery battalion staff, motorised	Italy	staff	120	0	28	10	ita_rifle:90		ours	low
+ita_msup	Supply, medical and signal units, motorised	Italy	supply	750	0	130	30	ita_rifle:562		ours	low
+hun_div	Division staff and headquarters company	Hungary	staff	180	28	27	12	hun_rifle:135		ours	low
+hun_rgt	Regimental staff, signals, scouts and train	Hungary	staff	280	77	6	4	hun_rifle:210		ours	low
+hun_bn	Battalion staff and train	Hungary	staff	90	19	3	2	hun_rifle:67		ours	low
+hun_ab	Artillery battalion staff and column	Hungary	staff	130	62	6	2	hun_rifle:97		ours	low
+hun_ar	Artillery regiment staff	Hungary	staff	90	31	9	4	hun_rifle:67		ours	low
+hun_sig	Signal units	Hungary	signals	230	35	24	8	hun_rifle:172		ours	low
+hun_sup	Supply columns and trains	Hungary	supply	500	560	60	6	hun_rifle:375		ours	low
+hun_med	Medical units	Hungary	medical	250	84	24	2			ours	low
+hun_oth	Bakery, butchers, workshops, police, post	Hungary	other	150	35	15	3	hun_rifle:112		ours	low
+hun_mstaff	Brigade or regimental staff, motorised	Hungary	staff	180	0	40	40	hun_rifle:135		ours	low
+hun_mbn	Battalion staff, motorised	Hungary	staff	80	0	16	14	hun_rifle:60		ours	low
+hun_msup	Supply, medical and signal units, motorised	Hungary	supply	800	0	230	40	hun_rifle:600		ours	low
+rom_div	Division staff and headquarters company	Romania	staff	180	44	18	12	rom_rifle:135		ours	low
+rom_rgt	Regimental staff, signals, scouts and train	Romania	staff	400	121	4	4	rom_rifle:300		ours	low
+rom_bn	Battalion staff and train	Romania	staff	100	30	2	2	rom_rifle:75		ours	low
+rom_ab	Artillery battalion staff and column	Romania	staff	130	99	4	2	rom_rifle:97		ours	low
+rom_ar	Artillery regiment staff	Romania	staff	90	49	6	4	rom_rifle:67		ours	low
+rom_sig	Signal units	Romania	signals	230	55	16	8	rom_rifle:172		ours	low
+rom_sup	Supply columns and trains	Romania	supply	1000	880	40	6	rom_rifle:750		ours	low
+rom_med	Medical units	Romania	medical	500	132	16	2			ours	low
+rom_oth	Bakery, butchers, workshops, police, post	Romania	other	300	55	10	3	rom_rifle:225		ours	low
+rom_mstaff	Staff, motorised	Romania	staff	180	0	45	30	rom_rifle:135		ours	low
+rom_mbn	Battalion staff and workshop, motorised	Romania	staff	150	0	34	12	rom_rifle:112		ours	low
+rom_msup	Supply, medical and signal units, motorised	Romania	supply	1100	0	300	30	rom_rifle:825		ours	low
+net_div	Division staff and headquarters company	Netherlands	staff	100	14	54	12	net_rifle:75		ours	low
+net_rgt	Regimental staff, signals, scouts and train	Netherlands	staff	150	38	12	4	net_rifle:112		ours	low
+net_bn	Battalion staff and train	Netherlands	staff	50	9	6	2	net_rifle:37		ours	low
+net_ab	Artillery battalion staff and column	Netherlands	staff	100	31	12	2	net_rifle:75		ours	low
+net_ar	Artillery regiment staff	Netherlands	staff	90	15	18	4	net_rifle:67		ours	low
+net_sig	Signal units	Netherlands	signals	180	17	48	8	net_rifle:135		ours	low
+net_sup	Supply columns and trains	Netherlands	supply	150	280	120	6	net_rifle:112		ours	low
+net_med	Medical units	Netherlands	medical	200	42	48	2			ours	low
+net_oth	Bakery, butchers, workshops, police, post	Netherlands	other	60	17	30	3	net_rifle:45		ours	low
+bel_div	Division staff and headquarters company	Belgium	staff	215	18	54	12	bel_rifle:161		ours	low
+bel_rgt	Regimental staff, signals, scouts and train	Belgium	staff	250	49	12	4	bel_rifle:187		ours	low
+bel_bn	Battalion staff and train	Belgium	staff	100	12	6	2	bel_rifle:75		ours	low
+bel_ab	Artillery battalion staff and column	Belgium	staff	190	40	12	2	bel_rifle:142		ours	low
+bel_ar	Artillery regiment staff	Belgium	staff	90	20	18	4	bel_rifle:67		ours	low
+bel_sig	Signal units	Belgium	signals	300	22	48	8	bel_rifle:225		ours	low
+bel_sup	Supply columns and trains	Belgium	supply	350	360	120	6	bel_rifle:262		ours	low
+bel_med	Medical units	Belgium	medical	700	54	48	2			ours	low
+bel_oth	Bakery, butchers, workshops, police, post	Belgium	other	350	22	30	3	bel_rifle:262		ours	low
+den_div	Division staff and headquarters company	Denmark	staff	180	14	54	12	den_rifle:135		ours	low
+den_rgt	Regimental staff, signals, scouts and train	Denmark	staff	180	38	12	4	den_rifle:135		ours	low
+den_bn	Battalion staff and train	Denmark	staff	70	9	6	2	den_rifle:52		ours	low
+den_ab	Artillery battalion staff and column	Denmark	staff	90	31	12	2	den_rifle:67		ours	low
+den_ar	Artillery regiment staff	Denmark	staff	90	15	18	4	den_rifle:67		ours	low
+den_sig	Signal units	Denmark	signals	200	17	48	8	den_rifle:150		ours	low
+den_sup	Supply columns and trains	Denmark	supply	250	280	120	6	den_rifle:187		ours	low
+den_med	Medical units	Denmark	medical	200	42	48	2			ours	low
+den_oth	Bakery, butchers, workshops, police, post	Denmark	other	100	17	30	3	den_rifle:75		ours	low
+nor_div	Division staff and headquarters company	Norway	staff	100	18	27	12	nor_rifle:75		ours	low
+nor_rgt	Regimental staff, signals, scouts and train	Norway	staff	200	49	6	4	nor_rifle:150		ours	low
+nor_bn	Battalion staff and train	Norway	staff	100	12	3	2	nor_rifle:75		ours	low
+nor_ab	Artillery battalion staff and column	Norway	staff	110	40	6	2	nor_rifle:82		ours	low
+nor_ar	Artillery regiment staff	Norway	staff	90	20	9	4	nor_rifle:67		ours	low
+nor_sig	Signal units	Norway	signals	180	22	24	8	nor_rifle:135		ours	low
+nor_sup	Supply columns and trains	Norway	supply	450	360	60	6	nor_rifle:337		ours	low
+nor_med	Medical units	Norway	medical	350	54	24	2			ours	low
+nor_oth	Bakery, butchers, workshops, police, post	Norway	other	120	22	15	3	nor_rifle:90		ours	low
+fin_div	Division staff and headquarters company	Finland	staff	180	28	36	12	fin_rifle:135		ours	low
+fin_rgt	Regimental staff, signals, scouts and train	Finland	staff	230	77	8	4	fin_rifle:172		ours	low
+fin_bn	Battalion staff and train	Finland	staff	165	19	4	2	fin_rifle:123		ours	low
+fin_ab	Artillery battalion staff and column	Finland	staff	140	62	8	2	fin_rifle:105		ours	low
+fin_ar	Artillery regiment staff	Finland	staff	100	31	12	4	fin_rifle:75		ours	low
+fin_sig	Signal units	Finland	signals	230	35	32	8	fin_rifle:172		ours	low
+fin_sup	Supply columns and trains	Finland	supply	500	560	80	6	fin_rifle:375		ours	low
+fin_med	Medical units	Finland	medical	450	84	32	2			ours	low
+fin_oth	Bakery, butchers, workshops, police, post	Finland	other	200	35	20	3	fin_rifle:150		ours	low
+gre_div	Division staff and headquarters company	Greece	staff	180	40	10	12	gre_rifle:135		ours	low
+gre_rgt	Regimental staff, signals, scouts and train	Greece	staff	450	110	2	4	gre_rifle:337		ours	low
+gre_bn	Battalion staff and train	Greece	staff	130	28	1	2	gre_rifle:97		ours	low
+gre_ab	Artillery battalion staff and column	Greece	staff	130	90	2	2	gre_rifle:97		ours	low
+gre_ar	Artillery regiment staff	Greece	staff	90	45	3	4	gre_rifle:67		ours	low
+gre_sig	Signal units	Greece	signals	300	50	9	8	gre_rifle:225		ours	low
+gre_sup	Supply columns and trains	Greece	supply	1900	800	24	6	gre_rifle:1425		ours	low
+gre_med	Medical units	Greece	medical	700	120	9	2			ours	low
+gre_oth	Bakery, butchers, workshops, police, post	Greece	other	400	50	6	3	gre_rifle:300		ours	low
+yug_div	Division staff and headquarters company	Yugoslavia	staff	180	52	10	12	yug_rifle:135		ours	low
+yug_rgt	Regimental staff, signals, scouts and train	Yugoslavia	staff	800	143	2	4	yug_rifle:600		ours	low
+yug_bn	Battalion staff and train	Yugoslavia	staff	60	36	1	2	yug_rifle:45		ours	low
+yug_ab	Artillery battalion staff and column	Yugoslavia	staff	190	117	2	2	yug_rifle:142		ours	low
+yug_ar	Artillery regiment staff	Yugoslavia	staff	90	58	3	4	yug_rifle:67		ours	low
+yug_sig	Signal units	Yugoslavia	signals	300	65	9	8	yug_rifle:225		ours	low
+yug_sup	Supply columns and trains	Yugoslavia	supply	3200	1040	24	6	yug_rifle:2400		ours	low
+yug_med	Medical units	Yugoslavia	medical	900	156	9	2			ours	low
+yug_oth	Bakery, butchers, workshops, police, post	Yugoslavia	other	500	65	6	3	yug_rifle:375		ours	low
+bul_div	Division staff and headquarters company	Bulgaria	staff	180	40	18	12	bul_rifle:135		ours	low
+bul_rgt	Regimental staff, signals, scouts and train	Bulgaria	staff	250	110	4	4	bul_rifle:187		ours	low
+bul_bn	Battalion staff and train	Bulgaria	staff	70	28	2	2	bul_rifle:52		ours	low
+bul_ab	Artillery battalion staff and column	Bulgaria	staff	130	90	4	2	bul_rifle:97		ours	low
+bul_ar	Artillery regiment staff	Bulgaria	staff	90	45	6	4	bul_rifle:67		ours	low
+bul_sig	Signal units	Bulgaria	signals	230	50	16	8	bul_rifle:172		ours	low
+bul_sup	Supply columns and trains	Bulgaria	supply	700	800	40	6	bul_rifle:525		ours	low
+bul_med	Medical units	Bulgaria	medical	400	120	16	2			ours	low
+bul_oth	Bakery, butchers, workshops, police, post	Bulgaria	other	200	50	10	3	bul_rifle:150		ours	low
+tur_div	Division staff and headquarters company	Turkey	staff	180	40	10	12	tur_rifle:135		ours	low
+tur_rgt	Regimental staff, signals, scouts and train	Turkey	staff	330	110	2	4	tur_rifle:247		ours	low
+tur_bn	Battalion staff and train	Turkey	staff	100	28	1	2	tur_rifle:75		ours	low
+tur_ab	Artillery battalion staff and column	Turkey	staff	130	90	2	2	tur_rifle:97		ours	low
+tur_ar	Artillery regiment staff	Turkey	staff	90	45	3	4	tur_rifle:67		ours	low
+tur_sig	Signal units	Turkey	signals	230	50	9	8	tur_rifle:172		ours	low
+tur_sup	Supply columns and trains	Turkey	supply	900	800	24	6	tur_rifle:675		ours	low
+tur_med	Medical units	Turkey	medical	500	120	9	2			ours	low
+tur_oth	Bakery, butchers, workshops, police, post	Turkey	other	200	50	6	3	tur_rifle:150		ours	low
+spa_div	Division staff and headquarters company	Spain	staff	180	24	27	12	spa_rifle:135		ours	low
+spa_rgt	Regimental staff, signals, scouts and train	Spain	staff	230	66	6	4	spa_rifle:172		ours	low
+spa_bn	Battalion staff and train	Spain	staff	90	16	3	2	spa_rifle:67		ours	low
+spa_ab	Artillery battalion staff and column	Spain	staff	130	54	6	2	spa_rifle:97		ours	low
+spa_ar	Artillery regiment staff	Spain	staff	90	27	9	4	spa_rifle:67		ours	low
+spa_sig	Signal units	Spain	signals	220	30	24	8	spa_rifle:165		ours	low
+spa_sup	Supply columns and trains	Spain	supply	500	480	60	6	spa_rifle:375		ours	low
+spa_med	Medical units	Spain	medical	350	72	24	2			ours	low
+spa_oth	Bakery, butchers, workshops, police, post	Spain	other	200	30	15	3	spa_rifle:150		ours	low
+por_div	Division staff and headquarters company	Portugal	staff	180	24	27	12	por_rifle:135		ours	low
+por_rgt	Regimental staff, signals, scouts and train	Portugal	staff	200	66	6	4	por_rifle:150		ours	low
+por_bn	Battalion staff and train	Portugal	staff	80	16	3	2	por_rifle:60		ours	low
+por_ab	Artillery battalion staff and column	Portugal	staff	130	54	6	2	por_rifle:97		ours	low
+por_ar	Artillery regiment staff	Portugal	staff	90	27	9	4	por_rifle:67		ours	low
+por_sig	Signal units	Portugal	signals	150	30	24	8	por_rifle:112		ours	low
+por_sup	Supply columns and trains	Portugal	supply	250	480	60	6	por_rifle:187		ours	low
+por_med	Medical units	Portugal	medical	200	72	24	2			ours	low
+por_oth	Bakery, butchers, workshops, police, post	Portugal	other	100	30	15	3	por_rifle:75		ours	low
+swe_div	Division staff and headquarters company	Sweden	staff	180	22	54	12	swe_rifle:135		ours	low
+swe_rgt	Regimental staff, signals, scouts and train	Sweden	staff	200	60	12	4	swe_rifle:150		ours	low
+swe_bn	Battalion staff and train	Sweden	staff	80	15	6	2	swe_rifle:60		ours	low
+swe_ab	Artillery battalion staff and column	Sweden	staff	130	49	12	2	swe_rifle:97		ours	low
+swe_ar	Artillery regiment staff	Sweden	staff	90	24	18	4	swe_rifle:67		ours	low
+swe_sig	Signal units	Sweden	signals	230	27	48	8	swe_rifle:172		ours	low
+swe_sup	Supply columns and trains	Sweden	supply	500	440	120	6	swe_rifle:375		ours	low
+swe_med	Medical units	Sweden	medical	400	66	48	2			ours	low
+swe_oth	Bakery, butchers, workshops, police, post	Sweden	other	200	27	30	3	swe_rifle:150		ours	low
+swi_div	Division staff and headquarters company	Switzerland	staff	180	32	36	12	swi_rifle:135		ours	low
+swi_rgt	Regimental staff, signals, scouts and train	Switzerland	staff	500	88	8	4	swi_rifle:375		ours	low
+swi_bn	Battalion staff and train	Switzerland	staff	150	22	4	2	swi_rifle:112		ours	low
+swi_ab	Artillery battalion staff and column	Switzerland	staff	230	72	8	2	swi_rifle:172		ours	low
+swi_ar	Artillery regiment staff	Switzerland	staff	90	36	12	4	swi_rifle:67		ours	low
+swi_sig	Signal units	Switzerland	signals	500	40	32	8	swi_rifle:375		ours	low
+swi_sup	Supply columns and trains	Switzerland	supply	1500	640	80	6	swi_rifle:1125		ours	low
+swi_med	Medical units	Switzerland	medical	1100	96	32	2			ours	low
+swi_oth	Bakery, butchers, workshops, police, post	Switzerland	other	700	40	20	3	swi_rifle:525		ours	low
+ire_div	Division staff and headquarters company	Ireland	staff	80	12	36	12	ire_rifle:60		ours	low
+ire_bn	Battalion staff and train	Ireland	staff	90	8	4	2	ire_rifle:67		ours	low
+ire_ab	Artillery battalion staff and column	Ireland	staff	60	27	8	2	ire_rifle:45		ours	low
+ire_sig	Signal units	Ireland	signals	100	15	32	8	ire_rifle:75		ours	low
+ire_sup	Supply columns and trains	Ireland	supply	150	240	80	6	ire_rifle:112		ours	low
+ire_med	Medical units	Ireland	medical	150	36	32	2			ours	low
+ire_oth	Bakery, butchers, workshops, police, post	Ireland	other	60	15	20	3	ire_rifle:45		ours	low
+est_div	Division staff and headquarters company	Estonia	staff	180	28	27	12	est_rifle:135		ours	low
+est_rgt	Regimental staff, signals, scouts and train	Estonia	staff	330	77	6	4	est_rifle:247		ours	low
+est_bn	Battalion staff and train	Estonia	staff	100	19	3	2	est_rifle:75		ours	low
+est_ab	Artillery battalion staff and column	Estonia	staff	130	62	6	2	est_rifle:97		ours	low
+est_ar	Artillery regiment staff	Estonia	staff	90	31	9	4	est_rifle:67		ours	low
+est_sig	Signal units	Estonia	signals	230	35	24	8	est_rifle:172		ours	low
+est_sup	Supply columns and trains	Estonia	supply	600	560	60	6	est_rifle:450		ours	low
+est_med	Medical units	Estonia	medical	400	84	24	2			ours	low
+est_oth	Bakery, butchers, workshops, police, post	Estonia	other	200	35	15	3	est_rifle:150		ours	low
+lat_div	Division staff and headquarters company	Latvia	staff	180	28	27	12	lat_rifle:135		ours	low
+lat_rgt	Regimental staff, signals, scouts and train	Latvia	staff	330	77	6	4	lat_rifle:247		ours	low
+lat_bn	Battalion staff and train	Latvia	staff	100	19	3	2	lat_rifle:75		ours	low
+lat_ab	Artillery battalion staff and column	Latvia	staff	130	62	6	2	lat_rifle:97		ours	low
+lat_ar	Artillery regiment staff	Latvia	staff	90	31	9	4	lat_rifle:67		ours	low
+lat_sig	Signal units	Latvia	signals	230	35	24	8	lat_rifle:172		ours	low
+lat_sup	Supply columns and trains	Latvia	supply	900	560	60	6	lat_rifle:675		ours	low
+lat_med	Medical units	Latvia	medical	400	84	24	2			ours	low
+lat_oth	Bakery, butchers, workshops, police, post	Latvia	other	200	35	15	3	lat_rifle:150		ours	low
+lit_div	Division staff and headquarters company	Lithuania	staff	180	28	27	12	lit_rifle:135		ours	low
+lit_rgt	Regimental staff, signals, scouts and train	Lithuania	staff	330	77	6	4	lit_rifle:247		ours	low
+lit_bn	Battalion staff and train	Lithuania	staff	100	19	3	2	lit_rifle:75		ours	low
+lit_ab	Artillery battalion staff and column	Lithuania	staff	130	62	6	2	lit_rifle:97		ours	low
+lit_ar	Artillery regiment staff	Lithuania	staff	90	31	9	4	lit_rifle:67		ours	low
+lit_sig	Signal units	Lithuania	signals	230	35	24	8	lit_rifle:172		ours	low
+lit_sup	Supply columns and trains	Lithuania	supply	900	560	60	6	lit_rifle:675		ours	low
+lit_med	Medical units	Lithuania	medical	400	84	24	2			ours	low
+lit_oth	Bakery, butchers, workshops, police, post	Lithuania	other	200	35	15	3	lit_rifle:150		ours	low

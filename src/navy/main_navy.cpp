@@ -11,6 +11,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <array>
 #include <cstdlib>
 #include <map>
 #include <thread>
@@ -162,6 +163,7 @@ int main(int argc, char** argv) {
     std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".", error, watch, which;
     int days = 35, runs = 1, threads = 5;
     uint64_t seed = 1;
+    std::string fleets;
     bool log = false, routes = false, alone = false;
     for (int i = 1; i < argc; ++i) {
         const std::string a = argv[i];
@@ -173,8 +175,30 @@ int main(int argc, char** argv) {
         else if (a == "--threads" && i + 1 < argc) threads = std::atoi(argv[++i]);
         else if (a == "--start" && i + 1 < argc) which = argv[++i];
         else if (a == "--routes") routes = true;
+        else if (a == "--fleets" && i + 1 < argc) fleets = argv[++i];
         else if (a == "--squadron" && i + 1 < argc) watch = argv[++i];
         else return fprintf(stderr, "navy [--alone] [--days N] [--seed N] [--runs N] [--threads N] [--start ID] [--log] [--squadron NAME] [--routes]\n"), 2;
+    }
+    if (!fleets.empty()) {                                      // --fleets all, or a country: what each navy has at the start, and where
+        map::World world;
+        std::string error_;
+        if (!world.open(data + "/europe.map", data + "/europe.vec", error_)) return fprintf(stderr, "%s\n", error_.c_str()), 1;
+        auto ground = campaign::readGround(world, error_);
+        campaign::Campaign c;
+        std::vector<std::string> notes;
+        if (!ground || !campaign::readStart(campaign::findFiles("."), world, ground, c, error_, notes, which)) return fprintf(stderr, "%s\n", error_.c_str()), 1;
+        for (auto& n : notes) if (n.find("no class") == 0 || n.find("no port") == 0 || n.find("ship") != std::string::npos) printf("note: %s\n", n.c_str());
+        for (int n = 1; n < kNations; ++n) {
+            const std::string& name = c.nations[size_t(n)].name;
+            std::map<Kind, std::array<int, 3>> count;
+            for (auto& s : c.sea.ships) if (s.nation == n) ++count[s.kind][s.state == State::Ready ? 0 : s.state == State::Building ? 2 : 1];
+            if (count.empty() || (fleets != "all" && fleets != name)) continue;
+            printf("%s:", name.c_str());
+            for (auto& [k, v] : count) printf(" %s %d (+%d in hand, +%d building),", words(k), v[0], v[1], v[2]);
+            printf("\n");
+            if (fleets == name) for (auto& q : c.sea.squadrons) if (q.nation == n && !q.ships.empty()) { printf("  %-34s %-20s %s:", q.name.c_str(), words(q.kind), q.port >= 0 ? c.sea.book->ports[size_t(q.port)].name.c_str() : q.station >= 0 ? c.sea.book->ports[size_t(q.station)].name.c_str() : "at sea"); for (int i : q.ships) printf(" %s;", c.sea.ships[size_t(i)].name.c_str()); printf("\n"); }
+        }
+        return 0;
     }
     if (!alone && !routes) return wars(data, which, days, runs, threads, seed, log, watch);
     map::World world;

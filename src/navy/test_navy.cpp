@@ -186,6 +186,17 @@ int main() {
     check(spread < 14000, "they keep together: metres between two at most", spread);
     check(leap < 5, "and do not leap at the full hour: metres", leap);
     check(coast > 40 && watched * 10 > coast * 6, "hours of convoys off the east coast of England with escorts in sight, per cent", double(watched) * 100 / double(std::max<size_t>(1, coast)));
+    // The other start has the ships of its own year.
+    campaign::Campaign early;
+    notes.clear();
+    if (campaign::readStart(campaign::findFiles("."), world, ground, early, error, notes, "1936-01-01")) {
+        auto count = [&](const char* who, Kind kind) { int n = 0; for (auto& s : early.sea.ships) n += early.nations[s.nation].name == who && s.kind == kind && s.state == State::Ready; return n; };
+        check(count("Germany", Kind::Destroyer) == 0 && count("Germany", Kind::Submarine) == 14, "January 1936: Germany has no destroyer yet, and submarines", count("Germany", Kind::Submarine));
+        check(count("United Kingdom", Kind::Destroyer) > 120 && count("France", Kind::Submarine) > 55 && count("Spain", Kind::Submarine) == 14, "the others have theirs", count("United Kingdom", Kind::Destroyer));
+        for (int h = 0; h < 24 * 20; ++h) early.step();
+        campaign::Campaign again = early;
+        check(again.load(early.save()) && again.hash() == early.hash(), "twenty days of peace at sea, saved and opened");
+    } else check(false, error.c_str());
     printf("%d failures\n", failed);
     return failed != 0;
 }

@@ -45,7 +45,7 @@ through, ours) and when a harbour is lost. From the days of `convoys.tsv` ships 
 
 | What | Where it stands | How sure |
 |---|---|---|
-| Names, builders' data, harbours of ships | `data/oob/ships.tsv`, `submarines.tsv`, `small_craft.tsv` | with a source in each row |
+| Names, builders' data, harbours of ships | `data/oob/ships.tsv`, `submarines.tsv`, `small_craft.tsv`; a list of its own, `ships_1936-01-01.tsv`, for the other start | with a source in each row |
 | Speed, range, guns, armour, torpedoes by class | `classes.tsv` | **mostly from memory of the usual handbooks, to be checked** |
 | Places at sea on 1 September 1939 | `at_sea_1939-09-01.tsv` | who was at sea: sourced; where exactly: often ours, and said so |
 | Intentions | `plans.tsv` | sourced; the weights are ours |
@@ -66,6 +66,7 @@ mines are laid, how wide a mine reaches, how far a known field is shunned; how o
   the torpedo's own failures, which is not finished.
 - Trade at sea does not reach the war economies.
 - No transport of troops, no landings, no wrecked harbours.
-- The start of 1936 uses the fleets of 1939 less what was not yet built; `data/oob/ships_1936-01-01.tsv` is not read.
+- Soviet submarines of 1936: some 50 of about 126 are there, the lists have no more. Many ships of 1936 lie where they lay in 1939, for want of a source.
+- Warships are finished on the days on which history finished them, whatever a country orders and whatever it lacks.
 - Aircraft of navies only lay mines. Scouting is a chance by distance from the nearest field.
 - Wrecks lie at no particular depth.

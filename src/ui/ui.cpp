@@ -571,7 +571,7 @@ void Ui::watch(app::Game& g) {
         heardTick_ = e.tick;
         late_ = e.tick + 3 < b.tick;                            // read up on afterwards: no call for that
         if (e.company < 0 && e.battalion < 0) {                 // a staff or aircraft of ours; the enemy's are not ours to know
-            if (e.side == int(g.player)) note(e.tick, e.text + (e.text.find("bombers") != std::string::npos ? ", " + words_.near(g, e.x, e.y) : ""), 0, {g.scene.x + e.x, g.scene.y + e.y});
+            if (e.side == int(g.player)) note(e.tick, e.text + (e.text.find("bombers") != std::string::npos || e.text.find("bridge") != std::string::npos ? ", " + words_.near(g, e.x, e.y) : ""), 0, {g.scene.x + e.x, g.scene.y + e.y});
             continue;
         }
         if (e.company >= 0) {
@@ -581,7 +581,10 @@ void Ui::watch(app::Game& g) {
             if (own(g, e.company)) {
                 std::string text = e.text;                      // whose it is stands above the order of battle
                 if (text.starts_with(c.name)) text.replace(0, c.name.size(), Words::bare(g, c));
-                note(e.tick, text, 2, at), happens(g, CompanyBreaks, text, at, c.battalion);
+                const bool laid = text.find("at a bridge") != std::string::npos;
+                if (laid) text += ", " + words_.near(g, e.x, e.y);
+                if (laid) note(e.tick, text, 0, {g.scene.x + e.x, g.scene.y + e.y});
+                else note(e.tick, text, 2, at), happens(g, CompanyBreaks, text, at, c.battalion);
             }
             else if (c.side != g.player && c.seen >= 600 && !late_) note(e.tick, "Enemy: " + article(types[c.type].name) + e.text.substr(std::min(c.name.size(), e.text.size())), 1, at);
             continue;

@@ -1,12 +1,12 @@
 # Lines of a country's record.tsv that are true only in a world in which something came about. A line none of these rows fits is told as it stands; of several rows that fit one line, one that holds is enough.
-# id country. from, until months. words: what stands in the line, in its text or among those who did it; * every line. told: with which month's paper instead, empty: its own.
+# id country. from, until months. words: what stands in the line, in its text or among those who did it; * every line. told: the act of data/states/acts.tsv with whose month it comes, whenever that is (its dates stay history's); empty: its own month.
 # needs: conditions as in data/states/acts.tsv, all of them, or never. Judged on the day the paper is written, the first of the next month.
 # Which lines need what is ours, after the remarks at the head of each record.tsv; not yet read by a second person. Lines of France, Britain, Italy and Spain from September 1939 on that speak of the war are not sorted yet.
 id	from	until	words	told	needs	note
 FR	1940-06	1941-12	France (Vichy)		never	the state after an armistice; until this program knows one
 FR	1940-06	1941-12	Free France		never	as above
-SU	1937-05	1937-05	Tukhachevsky	1937-06	purge	told with the act
-SU	1937-06	1937-06	Tukhachevsky		purge	
+SU	1937-05	1937-05	Tukhachevsky	purge	purge	told with the act
+SU	1937-06	1937-06	Tukhachevsky	purge	purge	
 SU	1939-02	1939-02	Yegorov		purge	
 SU	1939-09	1941-05	eastern Poland		fought:polandeast	Red Army in eastern Poland
 SU	1939-09	1941-05	marches into Poland		fought:polandeast	

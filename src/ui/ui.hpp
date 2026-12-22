@@ -367,6 +367,7 @@ private:
     struct Span { Rect r; uint64_t id; size_t bridge; };
     std::vector<Span> spans_;                                   // the signs as they were last drawn
     std::map<uint64_t, int> sent_;                              // which company he has sent to which bridge, until it is done
+    std::string scrolled_;                                      // which paper readTop_ belongs to, of those with answers
     uint64_t span_ = 0;                                         // whose slip is open
     int spanAt_ = -1, spanWas_ = 0;                             // the minute in which its consequences were asked for; the state it had then
     sim::Battle::Charging charging_;

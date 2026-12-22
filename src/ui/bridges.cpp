@@ -41,7 +41,8 @@ void Ui::drawBridges(Paint& p, app::Game& g) {
     spans_.clear();
     const float s = p.s;
     const Battle& b = *g.now();
-    if (b.bridges.empty()) return;
+    const auto* f = battle(g);
+    if (b.bridges.empty() || (f && !f->mine)) { span_ = 0; return; }          // whoever only looks on gives no orders
     bool engineers = false;
     for (int i : g.selected) engineers |= size_t(i) < b.companies.size() && types[b.companies[size_t(i)].type].branch == Branch::Engineer;
     const auto known = b.bridgesAs(g.player);
@@ -51,7 +52,7 @@ void Ui::drawBridges(Paint& p, app::Game& g) {
         const bool plain = q.state == sim::Bridge::Whole && !q.spared && !sent_.count(q.id) && q.id != span_;
         if (plain && !engineers && p.v.camera.dist > 9000) continue;
         const Pixel at = p.at({g.scene.x + q.x, g.scene.y + q.y});
-        if (!at.ok || at.x < 0 || at.y < 0 || at.x > p.v.w || at.y > p.v.h) continue;
+        if (!at.ok || at.x < 0 || at.y < 0 || at.x > p.v.w || at.y > p.v.h) { if (q.id == span_) span_ = 0; continue; }
         const float x = at.x, y = at.y - 20 * s, h = 9 * s;
         const Rect r{x - 13 * s, y - 11 * s, x + 13 * s, y + 11 * s};
         const bool on = over(r) || q.id == span_;
@@ -74,7 +75,7 @@ void Ui::drawBridges(Paint& p, app::Game& g) {
 void Ui::bridgeSlip(Paint& p, app::Game& g) {
     if (!span_) return;
     const Battle& b = *g.now();
-    size_t k = 0;
+    size_t k = 0;                                               // it lies below what is called from above
     while (k < b.bridges.size() && b.bridges[k].id != span_) ++k;
     if (k == b.bridges.size()) { span_ = 0; return; }
     const sim::Bridge q = b.bridgesAs(g.player)[k];
@@ -129,7 +130,7 @@ void Ui::bridgeSlip(Paint& p, app::Game& g) {
     if (q.state != sim::Bridge::Blown && q.fuse < 0) acts.push_back({q.spared ? "Leave it to them" : "Let it stand", "bridge:spare", kInk, spare(!q.spared)});
     const float h = (46 + float(lines.size()) * 16 + (acts.empty() ? 6 : 36)) * s;
     const Pixel at = p.at({g.scene.x + q.x, g.scene.y + q.y});
-    const float x0 = std::floor(std::clamp(at.ok ? at.x + 22 * s : p.v.w / 2, 300 * s, std::max(300 * s, p.v.w - w - 300 * s))), y0 = std::floor(std::clamp(at.ok ? at.y - h / 2 : p.v.h / 2, 52 * s, std::max(52 * s, p.v.h - h - 40 * s)));
+    const float x0 = std::floor(std::clamp(at.ok ? at.x + 22 * s : p.v.w / 2, 300 * s, std::max(300 * s, p.v.w - w - 300 * s))), y0 = std::floor(std::clamp(at.ok ? at.y - h / 2 : p.v.h / 2, 90 * s, std::max(90 * s, p.v.h - h - 40 * s)));
     p.sheet({x0, y0, x0 + w, y0 + h}, 19);
     hots_.push_back({{x0, y0, x0 + w, y0 + h}, {}, {}});
     const float x = x0 + 14 * s, e = x0 + w - 14 * s;

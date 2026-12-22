@@ -436,8 +436,9 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             if (builds >= 0) p.act = called[it.index == 0 ? SetsMount : it.index == 1 ? SetsGun : SetsBelt], p.phase = builds, p.timed = true;
         }
        
-        // Kneel is a rifleman's, ready to fire. Whoever has no weapon kneels as one does who waits.
-        static const uint16_t easy = actOf("KneelEasy"), aims = actOf("Kneel.0");
+        // Kneel and Stand are a rifleman's, ready to fire. Whoever has no weapon kneels and stands as one does who waits.
+        static const uint16_t easy = actOf("KneelEasy"), aims = actOf("Kneel.0"), stands = actOf("StandEasy");
+        if (foot && !p.act && p.clip == Stand && it.seat == kClips && !(o.march0 && o.march1 && cast.travel != Travel::Foot) && bareAs(it.model) == it.model) p.act = stands;
         if (foot && (p.act == aims || (!p.act && p.clip == Kneel)) && bareAs(it.model) == it.model) p.act = easy;
         if (const float s = kick_[k]; s < 0.6f) p.recoil = s < 0.05f ? s / 0.05f : std::max(0.0f, 1 - (s - 0.05f) / 0.5f);
         p.aims = a.alert || b.alert, p.aim = aim;

@@ -468,9 +468,14 @@ std::string findData(const std::string& program) {
 }
 
 // ---- The war as it went ---------------------------------------------------------------------------------------
-// What was his for a time goes back to what history had by then.
+// What was his for a time goes back to what history had by then, or to what held on the first day where history never touched it.
 static void freed(const Files& f, Economy& e) {
-    for (auto& key : e.release()) for (size_t i = f.choices.size(); i-- > 0;) if (f.choices[i].key == key && f.choices[i].day <= e.today()) { set(e.policy, *e.data, key, f.choices[i].value); break; }
+    for (auto& key : e.release()) {
+        const Change* last = nullptr;
+        for (auto& c : f.choices) if (c.key == key && c.day <= e.today()) last = &c;
+        if (last) { set(e.policy, *e.data, key, last->value); continue; }
+        for (auto& [name, value] : list(f.start, *e.data)) if (name == key) set(e.policy, *e.data, key, value);
+    }
 }
 void decide(const Files& f, Economy& e) {
     freed(f, e);

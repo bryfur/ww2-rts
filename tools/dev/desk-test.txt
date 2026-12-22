@@ -23,6 +23,7 @@ wheel -3
 shot desk12
 click @button:Back
 click @menu:New_war
+click @choose:begin
 wait 3
 shot desk3
 # Saved before the answer is given: Mokra still stands ready when the file is opened again.
@@ -87,6 +88,7 @@ wait 0.3
 # Called off: no war, and the countries are asked one by one.
 click @menu:Begin_anew
 click @menu:New_war
+click @choose:begin
 expect new war
 wait 3
 # What was prepared for the last war is not in this one.

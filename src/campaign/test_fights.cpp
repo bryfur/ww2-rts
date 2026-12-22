@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <map>
 #include <set>
+#include <tuple>
 using namespace campaign;
 
 static int failed = 0;
@@ -79,6 +80,38 @@ int main(int, char** argv) {
         int off = 0;
         for (size_t i = 0; i < a.units.size(); ++i) off += !same(a.units[i], was.units[i], 1);
         check(!off, "booking twice changes nothing: divisions that differ", off);
+    }
+    {   // Tanks lent by a corps come as many as there are left; and what breaks down is booked by halves, however it falls into the hours.
+        Campaign a = c;
+        a.companies = true;
+        for (auto& t : a.troops) if (a.troopTypes[size_t(t.type)].arm == TroopType::Tank) t.tanks = std::min<int16_t>(t.tanks, 3);
+        // Poland's battalions stand far back that morning: each goes to a division of its own country that is about to fight.
+        auto tank = [&](const Troop& t) { return a.troopTypes[size_t(t.type)].arm == TroopType::Tank; };
+        for (auto& k : battlefield::clashes(a, germany)) for (auto* side : {&k.attackers, &k.defenders}) for (int d : *side) {
+            if (std::any_of(a.troops.begin(), a.troops.end(), [&](auto& t) { return tank(t) && t.with == d; })) continue;
+            for (auto& t : a.troops) if (tank(t) && t.nation == a.units[size_t(d)].nation && t.there != a.hour) { t.with = d, t.there = a.hour, t.cell = a.units[size_t(d)].cell; break; }
+        }
+        battlefield::Fights f(world, layout);
+        f.hour(a);
+        int seen = 0, more = 0;
+        auto lentShare = [&]() -> std::pair<battlefield::Fight*, size_t> { for (auto& q : f.list) for (size_t k = 0; k < q.tie.shares.size(); ++k) if (const int t = q.tie.shares[k].troop; t >= 0 && tank(a.troops[size_t(t)])) return {&q, k}; return {nullptr, 0}; };
+        for (auto& q : f.list) for (auto& s : q.tie.shares) if (s.troop >= 0 && tank(a.troops[size_t(s.troop)])) {
+            int n = 0;
+            for (int i : s.companies) n += q.battle->companies[size_t(i)].vehiclesRunning();
+            ++seen, more += n != a.troops[size_t(s.troop)].tanks;
+        }
+        check(seen > 0 && !more, "lent tank battalions, worn down to three, that come with another number", more);
+        printf("      of %d\n", seen);
+        if (auto [q, k] = lentShare(); q) {
+            const int t = q->tie.shares[k].troop;
+            for (int h = 0; h < 2; ++h) {                       // one breaks down in each hour, both are still there to be mended
+                auto& m = q->battle->companies[size_t(q->tie.shares[k].companies[0])];
+                for (int v = 0; v < sim::kKinds; ++v) if (m.running[v] > 0) { --m.running[v], ++m.broken[v]; break; }
+                q->battle->changed(), f.hour(a), std::tie(q, k) = lentShare();
+                if (!q) break;
+            }
+            check(a.troops[size_t(t)].tanks == 2, "two of its three break down in two hours: one is booked as lost, left", a.troops[size_t(t)].tanks);
+        }
     }
     {   // What comes up by road reaches the companies.
         Campaign a = c;

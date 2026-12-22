@@ -82,6 +82,20 @@ std::shared_ptr<const Chart::Sheet> Chart::sheet(int x, int y) {
             }
         }
     }
+    s->bar.assign(size_t(N) * N, false);
+    if (x >= 0 && y >= 0 && x < 1 << 10 && y < 1 << 10) {
+        const double x0 = map::kX0 + x * kSheet, y0 = map::kY0 + y * kSheet;
+        auto along = [&](double ax, double ay, double bx, double by) {
+            const int m = int(std::hypot(bx - ax, by - ay) / 12) + 1;
+            for (int q = 0; q <= m; ++q) {
+                const int u = int(std::floor((ax + (bx - ax) * q / m - x0) / kCell)), v = int(std::floor((ay + (by - ay) * q / m - y0) / kCell));
+                if (u >= 0 && v >= 0 && u < N && v < N) s->bar[size_t(v * N + u)] = true;
+            }
+        };
+        const auto rails = world_.rail(x0, y0, x0 + kSheet, y0 + kSheet);
+        for (size_t i = 0; i + 3 < rails.size(); i += 4) along(rails[i], rails[i + 1], rails[i + 2], rails[i + 3]);
+        for (const map::Line& l : world_.rivers(x0, y0, x0 + kSheet, y0 + kSheet)) for (size_t i = 0; i + 1 < l.size(); ++i) along(l.xy[2 * i], l.xy[2 * i + 1], l.xy[2 * i + 2], l.xy[2 * i + 3]);
+    }
     s->cost.resize(size_t(N / 2) * (N / 2)), s->best.assign(size_t(N / 2) * (N / 2), kNone);
     for (int j = 0; j < N / 2; ++j) for (int i = 0; i < N / 2; ++i) {
         int sum = 0, wet = 0, dry = 0, way = 1 << 20;
@@ -115,6 +129,7 @@ const Chart::Sheet& Chart::here(double x, double y, size_t& cell) {
 }
 sim::Cover Chart::cover(double x, double y) { size_t c; const Sheet& s = here(x, y, c); return sim::Cover(s.cover[c]); }
 double Chart::height(double x, double y) { size_t c; const Sheet& s = here(x, y, c); return s.height[c] / 10.0; }
+bool Chart::barred(double x, double y) { size_t c; const Sheet& s = here(x, y, c); return s.bar[c]; }
 bool Chart::road(double x, double y) { size_t c; const Sheet& s = here(x, y, c); return s.piece[c] != kNone; }
 void Chart::cut(int tx, int ty, int wide, int high, sim::Ground& g, scenario::Scene& at) {
     at.x = map::kX0 + tx * kSheet, at.y = map::kY0 + ty * kSheet;

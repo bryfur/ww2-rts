@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <unordered_map>
+#include <utility>
 
 namespace app {
 namespace {
@@ -23,10 +24,11 @@ void Behind::stop() {
     { std::lock_guard lock(mutex_); quit_ = true; }
     wake_.notify_all();
     if (thread_.joinable()) thread_.join();
+    chart_ = nullptr, layout_ = nullptr;
 }
 void Behind::clear() {
     std::lock_guard lock(mutex_);
-    news_.reset(), camps_.reset(), ready_.clear(), fresh_ = anew_ = true, wanted_ = -1, hour_ = -1, x_ = 1e18, losses_ = {}, stand_ = {};
+    news_.reset(), camps_.reset(), ready_.clear(), fresh_ = anew_ = true, leapt_ = false, wanted_ = -1, hour_ = -1, x_ = 1e18, losses_ = {}, stand_ = {};
 }
 
 void Behind::update(View& v, Game& g, const campaign::Campaign& c, const std::function<int(int)>& known) {
@@ -43,9 +45,9 @@ void Behind::update(View& v, Game& g, const campaign::Campaign& c, const std::fu
     const int tick = int(std::floor(minutes));
     const bool moved = std::hypot(v.camera.x - x_, v.camera.y - y_) > 4000;
     std::shared_ptr<const deploy::Glimpse> news;                // only taken down here: who goes where is worked out by the thread
-    if (hour || moved) news = std::make_shared<const deploy::Glimpse>(deploy::glimpse(c, losses_, v.camera.x, v.camera.y, known, g.everything)), x_ = v.camera.x, y_ = v.camera.y;
+    if (hour || moved) news = std::make_shared<const deploy::Glimpse>(deploy::glimpse(c, losses_, v.camera.x, v.camera.y, known, g.everything, layout_)), x_ = v.camera.x, y_ = v.camera.y;
     std::lock_guard lock(mutex_);
-    if (news) news_ = std::move(news), fresh_ = true;
+    if (news) news_ = std::move(news), fresh_ = true, leapt_ |= moved;
     ground_ = c.ground, player_ = c.player, friends_ = c.nations[c.player].friends, wanted_ = tick, atX_ = v.camera.x, atY_ = v.camera.y;
     size_t at = ready_.size();
     for (size_t k = 0; k + 1 < ready_.size(); ++k) if (ready_[k].battle->tick == tick && ready_[k + 1].battle->tick == tick + 1 && ready_[k].made == ready_[k + 1].made) at = k;
@@ -55,9 +57,10 @@ void Behind::update(View& v, Game& g, const campaign::Campaign& c, const std::fu
         stand_.key = Stand::kLife, stand_.before = a.battle, stand_.now = b.battle, stand_.scene = b.scene, stand_.ids = b.ids, stand_.outfits = b.outfits, stand_.nations = b.nations;
         stand_.between = float(minutes - tick);
     } else {
-        stand_.between = 1, g.loading = true;                   // whoever was shown stands still
+        stand_.between = stand_.now ? float(std::clamp(minutes - (stand_.now->tick - 1), 0.0, 1.0)) : 1.0f, g.loading = true;       // whoever was shown finishes his minute and stands still
         while (ready_.size() > 1 && ready_.front().battle->tick < tick - 1) ready_.pop_front();
     }
+    if (leapt_ || serving_) g.loading = true;                   // those shown are of another place
     if (stand_.now) g.stands.push_back(stand_);
     if (camps_) {
         auto close = [&](deploy::Point p) { return std::fabs(p.x - v.camera.x) < kThings && std::fabs(p.y - v.camera.y) < kThings; };
@@ -75,24 +78,29 @@ void Behind::work() {
     while (!quit_) {
         const int last = ready_.empty() ? -1 : ready_.back().battle->tick;
         // The minutes of an hour are worked out when the war has come to it: later ones might know of other columns.
-        const int next = last < 0 || last < wanted_ - 2 || last > wanted_ + kAhead + 2 ? wanted_ : last + 1;
-        if (wanted_ < 0 || !ground_ || (next > wanted_ + kAhead && !anew_)) { wake_.wait(lock); continue; }
+        const int next = leapt_ || last < 0 || last < wanted_ - 2 || last > wanted_ + kAhead + 2 ? wanted_ : last + 1;
+        if (wanted_ < 0 || !ground_ || (next > wanted_ + kAhead && !anew_ && !leapt_)) { wake_.wait(lock); continue; }
         const bool fresh = fresh_, anew = anew_ || !rear_;
         const auto news = news_;
         const auto ground = ground_;
         const double x = atX_, y = atY_;
-        fresh_ = anew_ = false;
+        fresh_ = anew_ = false, serving_ = std::exchange(leapt_, false);
         lock.unlock();
-        if (anew) rear_ = std::make_unique<deploy::Rear>(*chart_, ground);
+        if (anew) rear_ = std::make_unique<deploy::Rear>(*chart_, ground), past_.clear();
+        while (!past_.empty() && past_.front().first < next - 2) past_.pop_front();
+        for (auto& [minute, was] : past_) if (minute == next) { rear_ = std::make_unique<deploy::Rear>(*was); break; }
+        while (!past_.empty() && past_.back().first >= next) past_.pop_back();
         if ((fresh || anew) && news) {
             auto streams = deploy::behind(*news, *layout_, kReach + 9000);
             camps = std::make_shared<const deploy::Camps>(deploy::camps(*chart_, *news, *layout_, streams, world_->bases, kReach));
             rear_->hear(std::move(streams), next);
         }
         minute(next, x, y, camps ? *camps : none);
+        past_.emplace_back(next, std::make_unique<deploy::Rear>(*rear_));
         Frame f{std::make_shared<const sim::Battle>(battle_), scene_, made_, {}, {}, {}};
         for (auto& q : slots_) f.ids.push_back(-1 - made_), f.outfits.push_back(int16_t(q.look < 0 ? outfit_ : outfitOf(q.look))), f.nations.push_back(uint8_t(q.look < 0 ? 0 : q.look % 256));
         lock.lock();
+        serving_ = false;
         if (wanted_ < 0 || anew_) continue;
         camps_ = camps;
         if (!ready_.empty() && ready_.back().battle->tick != next - 1) ready_.clear();

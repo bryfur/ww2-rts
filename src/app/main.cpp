@@ -365,7 +365,7 @@ int App::shots() {
         auto t0 = Clock::now();
         int n = 0;
         double used = 0;
-        for (; n < 6000 && (n < 40 || !settled() || game_.loading) && (used = seconds(Clock::now() - t0)) < 25; ++n) {
+        for (; n < 6000 && (n < 40 || !settled() || game_.loading) && (used = seconds(Clock::now() - t0)) < (opt_.still ? 150 : 25); ++n) {        // a still picture is for comparing: on a busy machine it needs its time
             time_ += 1 / 60.0, render(opt_.still ? 0 : 1 / 60.0f, true);
             if (n > 40 && game_.loading) std::this_thread::sleep_for(std::chrono::milliseconds(15));       // leave the processor to those who are being waited for: drawing may be in software
         }

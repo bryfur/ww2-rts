@@ -342,12 +342,12 @@ void Ui::desk(app::Game& g) {
         if (q.state && open_.empty() && !menu_ && !end_ && !put_.count(q.id)) open_ = q.id, put_[q.id] = 1, choice_ = -1, g.paused = true, sound::play(sound::Cue::Paper);
         if (!put_.count(q.id)) {
             put_[q.id] = 1, sound::play(sound::Cue::Paper), g.report("paper: " + q.title);
-            wire_ = q.from + ": " + q.title, wireAt_ = {}, wiredAt_ = time_, wireTick_ = int(g.minutes()), wireOpens_ = DeskPaper, wirePaper_ = q.id;
+            call(g, q.from + ": " + q.title, "Answer by " + dateOf(q.due / 24) + ".", {}, DeskPaper), wirePaper_ = q.id;
         } else if (put_[q.id] == 1 && q.due - g.war->hour <= 24 && q.due - q.hour > 48) {
             put_[q.id] = 2;
             if (!g.paused && open_ != q.id) {
                 g.pace.hold(60);
-                wire_ = q.from + " waits until " + clock((q.due % 24) * 60), wireAt_ = {}, wiredAt_ = time_, wireTick_ = int(g.minutes()), wireOpens_ = DeskPaper, wirePaper_ = q.id;
+                call(g, q.from + " waits until " + clock((q.due % 24) * 60), "After that: " + q.answers[size_t(q.standing)].word + ".", {}, DeskPaper), wirePaper_ = q.id;
                 sound::play(sound::Cue::Telephone), g.report("paper due: " + q.title);
             }
         }

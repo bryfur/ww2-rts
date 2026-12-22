@@ -164,7 +164,7 @@ void Ui::warHappens(app::Game& g, WarHappening k, const std::string& text, Spot 
     if (hold == 2) g.paused = true;
     else if (hold == 1 && g.pace.hold(60)) {}                   // a minute a second for a moment, and on
     else if (k != MorningReport && k != StaffAsks) return;
-    wire_ = text, wireAt_ = at, wiredAt_ = time_, wireTick_ = int(g.minutes()), wireOpens_ = k == MorningReport ? MorningPaper : k == StaffAsks ? StaffPaper : Nothing;
+    call(g, text, k == StaffAsks && asking_ >= 0 ? "It goes on with its own plan until you answer." : "", at, k == MorningReport ? MorningPaper : k == StaffAsks ? StaffPaper : Nothing);
     sound::play(sound::Cue::Telephone);
     g.report((hold ? "war held: " : "slip: ") + text);
 }
@@ -202,7 +202,7 @@ void Ui::warUpdate(app::Game& g) {
     if (!endShown_ && c.nations[size_t(foe)].fallen) {
         endShown_ = true, g.paused = true, wire_.clear();
         if (aloft_) end_ = true;
-        else wire_ = "The campaign in Poland is over", wiredAt_ = time_, wireOpens_ = EndPaper;
+        else wireSays_.clear(), wire_ = "The campaign in Poland is over", wiredAt_ = time_, wireOpens_ = EndPaper;
         sound::play(sound::Cue::Paper);
         g.report("campaign over");
     }

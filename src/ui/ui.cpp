@@ -421,13 +421,18 @@ void Ui::note(int tick, std::string text, int mark, Spot at) {
     notes_.push_back({tick, std::move(text), mark, at}), scroll_ = 0;
 }
 
-void Ui::happens(app::Game& g, Happening k, const std::string& text, Spot at) {
+void Ui::happens(app::Game& g, Happening k, const std::string& text, Spot at, int battalion) {
     // A battalion does not slow the whole war: only for someone who is there. The clock lets go again by itself.
-    if (late_ || !holds_[k] || g.paused || (holds_[k] == 1 && aloft_)) return;
+    if (!holds_[k]) {                                           // the clock goes on, but he may want to know who does what about it
+        if (late_ || aloft_ || g.paused || time_ - wiredAt_ < 20 || (k != AttackBegins && k != ThrownBack && k != ObjectiveTaken && k != NothingToDo)) return;
+        call(g, text, follows(g, battalion), at), g.report("slip: " + text + " / " + wireSays_);
+        return;
+    }
+    if (late_ || g.paused || (holds_[k] == 1 && aloft_)) return;
     if (holds_[k] == 2) g.paused = true;
     else if (!g.pace.hold(3)) return;
     sound::play(sound::Cue::Telephone);
-    wire_ = text, wireAt_ = at, wiredAt_ = time_, wireTick_ = int(g.minutes()), wireOpens_ = Nothing;
+    call(g, text, follows(g, battalion), at);
     g.report("held: " + text);
 }
 
@@ -453,7 +458,7 @@ void Ui::watch(app::Game& g) {
             const Company& c = b.companies[size_t(e.company)];
             Spot at{};
             g.toMap(c, at.x, at.y);
-            if (c.side == g.player) note(e.tick, e.text, 2, at), happens(g, CompanyBreaks, e.text, at);
+            if (c.side == g.player) note(e.tick, e.text, 2, at), happens(g, CompanyBreaks, e.text, at, c.battalion);
             else if (c.seen >= 600) note(e.tick, "Enemy: " + article(types[c.type].name) + e.text.substr(std::min(c.name.size(), e.text.size())), 1, at);
             continue;
         }
@@ -465,9 +470,9 @@ void Ui::watch(app::Game& g) {
         std::string text = e.text;                              // "2. Tanks, 1st Panzer Division attacks"
         if (n.hq >= 0) if (const std::string& h = b.headquarters[size_t(n.hq)].name; n.name.size() > h.size() + 1 && n.name.compare(n.name.size() - h.size(), h.size(), h) == 0) text.insert(n.name.size() - h.size() - 1, ",");
         note(e.tick, text, bad ? 2 : good ? 1 : 0, at);
-        if (has("attacks")) happens(g, AttackBegins, e.text, at);
-        if (bad) happens(g, ThrownBack, e.text, at);
-        if (good) happens(g, ObjectiveTaken, e.text, at);
+        if (has("attacks")) happens(g, AttackBegins, e.text, at, e.battalion);
+        if (bad) happens(g, ThrownBack, e.text, at, e.battalion);
+        if (good) happens(g, ObjectiveTaken, e.text, at, e.battalion);
     }
     late_ = false;
     known_.resize(b.companies.size(), 0), idle_.resize(b.battalions.size(), 1);
@@ -485,7 +490,7 @@ void Ui::watch(app::Game& g) {
         if (n.side != g.player || n.plan.empty() || n.task < 0) continue;
         const Task& t = n.plan[size_t(n.task)];
         const bool idle = size_t(n.task) + 1 == n.plan.size() && n.arrives < 0 && t.mission == Mission::Attack && (n.phase == Holding || (n.phase > Attacking && b.tick >= t.end));
-        if (idle && !idle_[i]) note(b.tick - 1, n.name + " awaits orders", 0, middle(n)), happens(g, NothingToDo, n.name + " awaits orders", middle(n));
+        if (idle && !idle_[i]) note(b.tick - 1, n.name + " awaits orders", 0, middle(n)), happens(g, NothingToDo, n.name + " awaits orders", middle(n), int(i));
         idle_[i] = idle;
     }
 }
@@ -496,7 +501,7 @@ void Ui::update(app::View& v, app::Game& g) {
     aloft_ = g.war && !g.atBattle(v.camera);
     if (menu_ && !g.paused) g.paused = true;
     if (was != aloft_) tool_ = Tool::None, boxing_ = drawing_ = false, grip_ = NoGrip;
-    warUpdate(g);
+    warUpdate(g), watchRun(g);
     if (refusedAt_ < 0) refusedAt_ = v.time;
     focus(v, g);
     if (!g.now() && fought_ && g.fights.empty() && g.war && v.camera.dist < 100000) g.lookAt(v.camera.x, v.camera.y, 160000);       // the battle is over: back up to the war
@@ -520,7 +525,7 @@ void Ui::update(app::View& v, app::Game& g) {
         if (c.side == g.player && !c.gone() && c.state != State::Routed && c.x / 10 > scenario::railAt(*g.now(), c.y / 10) + 120) crossed_ = true;
     if (!dayShown_ && g.minutes() >= scenario::kEnd) {
         dayShown_ = true, result_ = {}, scenario::finish(*g.now(), result_);
-        if (aloft_) wire_ = "Mokra, report of the day", wiredAt_ = time_, wireTick_ = g.now()->tick, wireOpens_ = DayReport, sound::play(sound::Cue::Telephone);     // the war goes on
+        if (aloft_) wireSays_.clear(), wire_ = "Mokra, report of the day", wiredAt_ = time_, wireTick_ = g.now()->tick, wireOpens_ = DayReport, sound::play(sound::Cue::Telephone);     // the war goes on
         else day_ = true, g.paused = true, sound::play(sound::Cue::Paper);
     }
     g.stopAt = dayShown_ || aloft_ ? 0 : scenario::kEnd;
@@ -670,6 +675,9 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     }
     if (mod & SDL_KMOD_CTRL) return false;
     if (k == SDLK_K) { lock_(g); return true; }
+    if (k == SDLK_G) return goToCall(v, g);
+    if (k == SDLK_Z) return goBack(g);
+    if (k == SDLK_N) { runOn(g); return true; }
     if (k == SDLK_PLUS || k == SDLK_EQUALS || k == SDLK_KP_PLUS) { speed(g, 1); return true; }
     if (k == SDLK_MINUS || k == SDLK_KP_MINUS) { speed(g, -1); return true; }
     if (!g.now() || aloft_) return false;

@@ -99,7 +99,7 @@ void Ui::clockSheet(Paint& p, app::Game& g) {
         hots_.push_back({n, [&g, i] { g.pace.set(i); }, [this, &g](int d) { speed(g, d); }, say("speed:%d", i + 1)});
     }
     // How fast it goes, and why: what the clock does by itself must never be a riddle.
-    static const char* const reasons[][2] = {{"on the field", "on the map"}, {"close", "close"}, {"a call", "a call"}, {"locked", "locked"}};
+    static const char* const reasons[][2] = {{"on the field", "on the map"}, {"close", "close"}, {"a call", "a call"}, {"locked", "locked"}, {"on to the next", "on to the next"}};
     if (const std::string now = say("clock: %.0f %s", c.times(), reasons[why][c.map]); g.trace && std::fabs(c.times() / paceWas_ - 1) < 1e-4 && now != paceSaid_) g.report(paceSaid_ = now);       // once it has settled
     paceWas_ = c.times();
     const Rect lock{x + 412 * s, 6 * s, x + 440 * s, 38 * s};
@@ -430,12 +430,13 @@ void Ui::eventsPage(Paint& p, app::Game&) {
 // Why the clock was held: a slip under it, for a while.
 void Ui::telegram(Paint& p, app::Game& g) {
     if (wire_.empty() || p.v.time - wiredAt_ > (g.paused ? 60 : 9) || (wireOpens_ == Nothing && int(g.minutes()) > wireTick_ + (aloft_ ? 600 : 15))) return;
-    const float s = p.s, w = p.t.width(wire_, {14 * s, 0, 0, 0, Text::Typewriter}) + 44 * s, x = std::floor(p.v.w / 2 - w / 2);
-    const Rect r{x, 50 * s, x + w, 76 * s};
+    const float s = p.s, w = std::max(p.t.width(wire_, {14 * s, 0, 0, 0, Text::Typewriter}), p.t.width(wireSays_, {13 * s, 0, 0, 0.012f, Text::Sign})) + 44 * s, x = std::floor(p.v.w / 2 - w / 2);
+    const Rect r{x, 50 * s, x + w, (wireSays_.empty() ? 76 : 93) * s};
     p.t.paper(r.x0, r.y0, r.x1, r.y1, kPaper, 10 * s, s, 11);
     if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.07f));
     p.t.box(r.x0, r.y0, r.x0 + 4 * s, r.y1, kRed);
     p.type(x + 14 * s, 68 * s, wire_, 14);
+    if (!wireSays_.empty()) p.sign(x + 14 * s, 85 * s, wireSays_, 13, kBlue);
     const float ax = r.x1 - 20 * s, ay = 63 * s;
     p.t.line(ax, ay, ax + 7 * s, ay, 1.8f * s, kBlue), p.t.line(ax + 6 * s, ay, ax + 13 * s, ay, 8 * s, 0, {kBlue});
     hots_.push_back({r, [this, &g, far = aloft_ ? (p.v.camera.dist > 400e3 ? 250e3 : 0.0) : p.v.camera.dist > 9000 ? 6000.0 : 0.0] {

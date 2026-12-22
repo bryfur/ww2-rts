@@ -48,7 +48,7 @@ private:
     void note(int tick, std::string text, int mark, Spot at);
     // What may hold the clock: nothing, slower, stop.
     enum Happening { AttackBegins, ObjectiveTaken, ThrownBack, CompanyBreaks, EnemySeen, NothingToDo, kHappenings };
-    void happens(app::Game&, Happening, const std::string& text, Spot at);
+    void happens(app::Game&, Happening, const std::string& text, Spot at, int battalion = -1);
     void publish(app::View&, app::Game&);                       // names of places on the screen, for tests
     void watch(app::Game&);
     void speed(app::Game&, int step);
@@ -237,6 +237,19 @@ private:
     int holds_[kHappenings] = {};                // 0 go on, 1 slow down, 2 stop
     bool choosing_ = false;                                     // the diary shows the page for that
     std::vector<uint8_t> idle_;
+    // calls.cpp
+    void call(app::Game&, const std::string& what, const std::string& answer, Spot at, Open opens = Nothing);
+    std::string follows(const app::Game&, int battalion) const;                 // "It tries again at 10:20."
+    bool goToCall(app::View&, app::Game&);
+    bool goBack(app::Game&);
+    void runOn(app::Game&);
+    void stopRun(app::Game&, const std::string& why);
+    void watchRun(app::Game&);
+    std::string wireSays_;                                      // who does what about it
+    Spot callAt_{}, back_{};                                    // of the last call; where one was before following it
+    double backDist_ = 0, onFrom_ = -1;                         // onFrom_: the minute N was pressed
+    size_t onNotes_ = 0, onNews_ = 0, onPapers_ = 0;
+    int onOrders_ = 0, onLosses_ = 0;
     std::string wire_;                                          // why the clock was held
     Spot wireAt_{};
     double wiredAt_ = -100, time_ = 0;

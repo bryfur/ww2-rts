@@ -2,6 +2,7 @@
 #include "figures.hpp"
 #include "looks.hpp"
 #include "packed.hpp"
+#include "rides.hpp"
 #include "render/models.hpp"
 #include <cstring>
 #include <map>
@@ -176,7 +177,7 @@ bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
             }
         }
         // What is done on the spot has a time of its own, each man's another.
-        if (p.act && clip >= 0) if (const auto& c = pack.clips[size_t(clip)]; c.metres <= 0 && c.loop) phase = float(std::fmod(clock_ / std::max(0.5f, c.seconds) + double(chance(hash)), 1.0));
+        if (p.act && !p.timed && clip >= 0) if (const auto& c = pack.clips[size_t(clip)]; c.metres <= 0 && c.loop) phase = float(std::fmod(clock_ / std::max(0.5f, c.seconds) + double(chance(hash)), 1.0));
         i.pose = pack_->step(clip, phase);
         if (Memory* o = p.memory) {                             // a quarter of a second from one movement to the next
             constexpr double kFade = 0.25;
@@ -188,6 +189,7 @@ bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
     }
     const float heading = f.yaw, aim = p.aims ? std::remainder(p.aim - heading, 6.2831853f) : 0;
     i.aim = int16_t(aim / 3.14159265f * 32767), i.recoil = uint8_t((body ? fade : std::clamp(p.recoil, 0.0f, 1.0f)) * 255), i.stow = own.folded || towed(m) ? 255 : 0;
+    if (what.skeleton == 0xffff) i.pose = p.rides;
     if (!body) i.use = uint8_t(2 + hash % 10u) | (p.outside >= 0 ? 0xf0 : 0);
     pack_->add(i, dist);
     if (hands >= 0) {
@@ -261,6 +263,13 @@ std::vector<Post> postsOf(Model m, uint16_t look) {
         std::sort(out.begin() + long(from), out.end(), [](auto& a, auto& b) { return a.name.size() != b.name.size() ? a.name.size() < b.name.size() : a.name < b.name; });
     }
     return out;
+}
+const physics::Chassis& chassisOf(Model m, uint16_t look, uint32_t who) {
+    if (const Known& k = kindOf(m, look); k.many) return chassisOf(*table.pack, markOf(k, who), towed(m));
+    static physics::Chassis plain[kModels];
+    static bool known_[kModels] = {};
+    if (!known_[m]) known_[m] = true, plain[m] = chassisOf(int(m));
+    return plain[m];
 }
 float depthOf(Model m) {
     const Known& k = known(m);

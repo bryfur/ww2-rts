@@ -2,16 +2,18 @@
 //   out/ww2 --view Pz4,T26 --shot a.png:60 --shot b.png:250:30     (pictures: file, distance, turn, tilt)
 //   out/ww2 --view 'Pz4/aim=40/pitch=10/drive=5,Howitzer105/stow=1,GermanRifle/clip=March/count=100'     (a window)
 // Names may end in *; "all" is everything. After a name: yaw, aim, pitch (degrees), stow, recoil, burnt, dirt, hatch (0..1), roll (metres),
-// drive (metres a second), clip and phase, scale, gap (metres), count (a block of so many).
+// drive (metres a second), steer, nose, lean (degrees), clip and phase, scale, gap (metres), count (a block of so many).
+// circle=R: it drives round a circle of that radius at `drive`, on the ground and on its springs; tow=NAME: with that behind it.
 #include "game.hpp"
 #include "render/models.hpp"
+#include "units/rides.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <sstream>
 
 namespace app {
 namespace {
-struct Item { int model; int count = 1; float yaw = -2.4f, aim = 0, pitch = 0, stow = 0, recoil = 0, burnt = 0, dirt = 0, hatch = 0, fade = 0, roll = 0, drive = 0, phase = 0, scale = 1, gap = 1.5f; int clip = -1; double x = 0, y = 0; std::string lost; };
+struct Item { int model; int count = 1; float yaw = -2.4f, aim = 0, pitch = 0, stow = 0, recoil = 0, burnt = 0, dirt = 0, hatch = 0, fade = 0, roll = 0, drive = 0, phase = 0, scale = 1, gap = 1.5f; int clip = -1, tow = -1; double x = 0, y = 0; float steer = 0, nose = 0, lean = 0, circle = 0; std::string lost; };
 
 class Viewer : public Layer {
 public:
@@ -42,6 +44,11 @@ public:
                 else if (k == "hatch") i.hatch = f;
                 else if (k == "roll") i.roll = f;
                 else if (k == "drive") i.drive = f;
+                else if (k == "steer") i.steer = r;
+                else if (k == "nose") i.nose = r;
+                else if (k == "lean") i.lean = r;
+                else if (k == "circle") i.circle = f;
+                else if (k == "tow") i.tow = p.find(a);
                 else if (k == "phase") i.phase = f;
                 else if (k == "scale") i.scale = f;
                 else if (k == "gap") i.gap = f;
@@ -66,7 +73,7 @@ public:
         // Rows that together are about twice as wide as deep; whoever is alone stands in the middle.
         auto reach = [&](const Item& i) {
             const auto& f = p.models[size_t(i.model)].foot;
-            return std::max(f[3] - f[0], f[4] - f[1]) * i.scale + i.gap;
+            return std::max(f[3] - f[0], f[4] - f[1]) * i.scale + i.gap + 2 * i.circle;
         };
         auto side = [&](const Item& i) { return reach(i) * std::ceil(std::sqrt(float(i.count))); };
         float area = 0, x = 0, y = 0, deep = 0;
@@ -88,6 +95,7 @@ public:
         v.camera.eye(ex, ey, ez);
         if (!placed_) placed_ = true, x_ = v.camera.x, y_ = v.camera.y;
         for (const Item& i : items_) {
+            if (i.circle > 0) { rides(v, i); continue; }
             const auto& f = p.models[size_t(i.model)].foot;
             const float step = std::max(f[3] - f[0], f[4] - f[1]) * i.scale + i.gap;
             const int n = int(std::ceil(std::sqrt(float(i.count))));
@@ -99,6 +107,7 @@ public:
                 o.roll = i.roll + i.drive * float(std::fmod(v.time, 600));
                 o.aim = int16_t(std::clamp(i.aim / 3.14159265f, -1.0f, 1.0f) * 32767), o.pitch = int16_t(std::clamp(i.pitch / 3.14159265f, -1.0f, 1.0f) * 32767);
                 o.recoil = uint8_t(i.recoil * 255), o.stow = uint8_t(i.stow * 255), o.burnt = uint8_t(i.burnt * 255), o.use = uint8_t(uint8_t(i.dirt * 15) | uint8_t(i.hatch * 15) << 4);
+                if (p.models[o.model].skeleton == 0xffff) o.pose = render::Models::rides(i.steer, i.nose, i.lean, 0);
                 if (i.clip >= 0) {
                     const auto& c = p.clips[size_t(i.clip)];
                     o.pose = v.models.step(i.clip, i.phase + float(k) * 0.37f * float(i.count > 1) + (i.drive > 0 || c.loop ? float(std::fmod(v.time, 600)) / std::max(0.2f, c.seconds) : 0));
@@ -110,6 +119,48 @@ public:
         }
     }
 private:
+    // Round and round; every ten seconds it stops for three, and a tank fires twice while it stands.
+    void rides(View& v, const Item& i) {
+        const render::Pack& p = v.models.pack();
+        double ex, ey, ez;
+        v.camera.eye(ex, ey, ez);
+        const double cx = x_ + i.x, cy = y_ + i.y;
+        const float speed = std::max(i.drive, 1.0f), size = i.scale;
+        auto gone = [&](double t) {                             // metres after t seconds
+            const double turn = std::floor(t / 10), u = t - turn * 10;
+            return float((turn + double(physics::eased(float(u) / 7, 0.2f, 0.12f))) * 7) * speed;
+        };
+        auto at = [&](float s) { const float a = s / i.circle; return physics::Pose{std::cos(a) * i.circle, std::sin(a) * i.circle, a + 1.5707963f}; };
+        const physics::Height ground = [&](float x, float y) { return v.terrain.groundAt(cx + double(x), cy + double(y)) * v.terrain.frame.exag; };
+        const physics::Chassis& c = units::chassisOf(p, i.model);
+        const double t = v.time, u = t - std::floor(t / 10) * 10, before = t - u;
+        const float even = 7 * speed / 7 / (1 - 0.16f);
+        const physics::Push pushes[] = {{float(u), 1.4f, even / 1.4f, 0}, {float(u) - 6.16f, 0.84f, -even / 0.84f, 0}, {float(u) + 3.84f, 0.84f, before > 0 ? -even / 0.84f : 0, 0}};
+        const float kick = c.tracks && !c.steers ? physics::kickOf(0.05f, 400, 6.8f, c.tonnes) : 0, aim = i.aim;
+        const physics::Kick kicks[] = {{float(u) - 7.8f, -kick * std::cos(aim), -kick * std::sin(aim)}, {float(u) - 9, -kick * std::cos(aim), -kick * std::sin(aim)}};
+        auto put = [&](int model, const physics::Pose& q, const physics::Ride& r, float roll, float stow) {
+            render::Models::Instance o{};
+            o.at = {float(cx + double(q.x) - ex), float(cy + double(q.y) - ey), r.stand.z - float(ez)}, o.yaw = q.yaw, o.scale = size, o.tint = o.paint = 0x00808080, o.model = uint32_t(model);
+            o.up = units::leanOf(r.stand.nx, r.stand.ny), o.roll = roll / size, o.pose = units::ridesOf(r), o.stow = uint8_t(stow * 255);
+            o.aim = int16_t(aim / 3.14159265f * 32767);
+            for (auto& k : kicks) if (kick > 0 && k.ago > 0 && k.ago < 0.6f) o.recoil = uint8_t(255 * std::max(0.0f, 1 - k.ago / 0.5f));
+            v.models.add(o, std::sqrt(o.at.x * o.at.x + o.at.y * o.at.y + o.at.z * o.at.z));
+        };
+        const physics::Ride r = physics::rideOf(c, [&](float ago) { return at(gone(t - double(ago))); }, size, ground, pushes, kicks, true);
+        const physics::Pose now = at(gone(t));
+        put(i.model, now, r, gone(t), i.stow);
+        if (i.tow < 0) return;
+        const physics::Chassis& g = units::chassisOf(p, i.tow, true);
+        const float pole = std::fabs(g.hitch) * size;
+        auto hung = [&](float ago) {
+            const physics::Pose h = physics::hookOf(c, at(gone(t - double(ago))), size);
+            return physics::drawn(g, at(gone(t - double(ago)) + c.hitch * size - pole), h.x, h.y, size);
+        };
+        const physics::Ride b = physics::rideOf(g, hung, size, ground, {}, {}, true);
+        physics::Pose q = hung(0);
+        q.yaw += 3.14159265f;                                   // a gun hangs on its trail, muzzle to the rear
+        put(i.tow, q, b, -gone(t), 1);
+    }
     std::string what_;
     std::vector<Item> items_;
     bool placed_ = false;

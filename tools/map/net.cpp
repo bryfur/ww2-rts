@@ -54,28 +54,34 @@ struct W {
 };
 enum Hint : uint8_t { Separated = 1, ByName = 2, Dual = 4, Fast = 8,         // signs of a road built after the war
                       Later = 16 };                                             // surely later: out from the start, but may mend a gap
-// The largest arrays live in nameless files, so that a build host short of memory writes them out instead of killing somebody.
 std::string scratch = ".";
-template <class T> struct Filed {
-    using value_type = T;
-    static constexpr size_t kLeast = 64u << 20;
-    Filed() = default;
-    template <class U> Filed(const Filed<U>&) {}
-    T* allocate(size_t n) {
-        if (n * sizeof(T) < kLeast) return static_cast<T*>(::operator new(n * sizeof(T)));
+// A great array that is filled, changed a little, and from then on only read. freeze() puts it into a nameless file, so that a build host short
+// of memory can let go of the parts nobody looks at. (Not before: every change in a mapped file is written to the disk again and again.)
+template <class T> class Held {
+    std::vector<T> own_;
+    T* p_ = nullptr;
+    size_t n_ = 0;
+    bool frozen_ = false;
+public:
+    void reserve(size_t n) { own_.reserve(n), p_ = own_.data(); }
+    void resize(size_t n) { own_.resize(n), p_ = own_.data(), n_ = n; }
+    size_t size() const { return n_; }
+    T& operator[](size_t i) { return p_[i]; }
+    const T& operator[](size_t i) const { return p_[i]; }
+    void freeze() {
         const int fd = ::open(scratch.c_str(), O_TMPFILE | O_RDWR, 0600);
-        void* p = fd < 0 || ftruncate(fd, off_t(n * sizeof(T))) ? MAP_FAILED : mmap(nullptr, n * sizeof(T), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
-        if (p == MAP_FAILED) { perror(scratch.c_str()); exit(1); }
-        ::close(fd);
-        return static_cast<T*>(p);
+        const size_t bytes = n_ * sizeof(T);
+        for (size_t at = 0; at < bytes;) { const auto k = fd < 0 ? -1 : ::write(fd, reinterpret_cast<const char*>(p_) + at, std::min<size_t>(bytes - at, 64u << 20)); if (k <= 0) { perror(scratch.c_str()); exit(1); } at += size_t(k); }
+        own_ = {};
+        p_ = static_cast<T*>(mmap(nullptr, bytes, PROT_READ, MAP_SHARED, fd, 0));
+        if (p_ == MAP_FAILED) { perror(scratch.c_str()); exit(1); }
+        ::close(fd), frozen_ = true;
     }
-    void deallocate(T* p, size_t n) { if (n * sizeof(T) < kLeast) ::operator delete(p); else munmap(p, n * sizeof(T)); }
-    template <class U> bool operator==(const Filed<U>&) const { return true; }
+    void drop() { if (frozen_) munmap(p_, n_ * sizeof(T)); own_ = {}, p_ = nullptr, n_ = 0, frozen_ = false; }
 };
-template <class T> using Big = std::vector<T, Filed<T>>;
-Big<Pt> pos;
-Big<uint32_t> refs;
-Big<W> ways;
+Held<Pt> pos;
+Held<uint32_t> refs;
+std::vector<W> ways;
 std::vector<std::pair<uint32_t, uint32_t>> joins;               // nodes that became one place
 std::vector<uint8_t> roundabout;                                // bit per node
 map::World world;
@@ -189,8 +195,8 @@ void roundabouts() {
 // Pieces of ways by square, for finding neighbours.
 struct Grid {
     struct Item { uint32_t way, seg; };
-    Big<Item> items;
-    Big<uint32_t> start;                                        // hash of the cell -> first item
+    std::vector<Item> items;
+    std::vector<uint32_t> start;                                        // hash of the cell -> first item
     int32_t side;
     uint64_t mask = 0;
     struct Span { int x0, y0, x1, y1; };
@@ -356,7 +362,7 @@ void separations() {
 
 // ---- The network as a graph. A vertex is a node where roads meet or end; an edge the stretch between two.
 struct Edge { uint32_t a, b, way, from, to; float len; };
-Big<Edge> edges;
+std::vector<Edge> edges;
 std::vector<uint8_t> cls, off, quiet;                           // per edge: class now; removed; no town needs it
 std::vector<uint32_t> nodeOf, first, adj;                       // vertex -> node; adjacency (edge numbers)
 // Node -> vertex + 1, or 0. Vertices are numbered in the order of the nodes, so a bit for each node and a running count do.
@@ -906,9 +912,9 @@ using map::Line;
 // All lines, packed: there are some 60 million.
 class Lines {
     struct Head { uint64_t xy, z; uint32_t n; float width, start; uint8_t kind, cls, surface, flags, town, high; };
-    Big<Head> heads;
-    Big<int32_t> xy;                                            // decimetres
-    Big<float> z;
+    std::vector<Head> heads;
+    std::vector<int32_t> xy;                                            // decimetres
+    std::vector<float> z;
 public:
     size_t size() const { return heads.size(); }
     size_t points(size_t i) const { return heads[i].n; }
@@ -1616,6 +1622,7 @@ int main(int argc, char** argv) {
     spotGrid = std::make_unique<SpotGrid>();
     roundabouts();
     carriageways();
+    pos.freeze(), refs.freeze();                                // nothing moves any more
     separations();
     graph(osm::Way);
     look("graph");
@@ -1645,7 +1652,7 @@ int main(int argc, char** argv) {
     const std::string net = argv[5];
     railMend(net.substr(0, net.rfind('/') + 1) + "rail-gaps.lin");
     rivers(argv[9]);
-    edges = {}, ways = {}, refs = {}, pos = {};
+    edges = {}, ways = {}, refs.drop(), pos.drop();
     for (auto* v : {&adj, &first, &nodeOf}) *v = {};
     vert = {};
     railBeds();

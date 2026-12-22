@@ -1,0 +1,26 @@
+# The first minutes of a war begun from the front page: Mokra is still on the table when it has been declared, with what was
+# prepared there. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+wait 3
+click @decide:yes
+wait 1
+click @fights
+wait 0.3
+click @fight:here
+wait 5
+click @row:I./Panzer_35
+key ctrl+1
+meet @group:1
+key 4
+key space
+until 05:20
+expect battle Mokra joined
+key space
+wait 1
+meet @group:1
+meet @row:I./Panzer_35
+key shift+1
+key h
+expect 1./Pz 35
+shot first1

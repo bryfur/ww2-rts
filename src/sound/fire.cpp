@@ -1,4 +1,5 @@
 #include "fire.hpp"
+#include "physics/flight.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -9,21 +10,21 @@ using namespace sim;
 // Bursts or single rounds a minute from one weapon that has a target, averaged over a company in action. Ours: about a
 // quarter of what a trained man can do, since most of a company is not shooting at any moment. The upper limits and the
 // muzzle velocities they are set against are in data/sound/README.md.
-struct Habit { float rate; int least, most; float speed; };     // speed: metres a second on the way, average
+struct Habit { float rate; int least, most; };                  // how long they fly: src/physics/flight.cpp
 const Habit habits[] = {
-    /* Rifle      */ {2.2f, 1, 1, 600},
-    /* Mg34       */ {6, 5, 13, 600},
-    /* Mg13       */ {5, 3, 8, 600},
-    /* Wz30       */ {6, 6, 18, 600},
-    /* Wz28       */ {6, 2, 6, 600},
-    /* Hotchkiss  */ {4, 4, 10, 600},
-    /* AtRifle    */ {3, 1, 1, 900},
-    /* Mortar     */ {5, 1, 1, 0},                              // 81 mm: some twenty seconds in the air at any range
-    /* Gun20      */ {5, 1, 4, 650},
-    /* Gun37      */ {5, 1, 1, 650},
-    /* Gun75Short */ {3, 1, 1, 340},
-    /* Gun75      */ {4, 1, 1, 400},
-    /* Gun105     */ {3, 1, 1, 360},
+    /* Rifle      */ {2.2f, 1, 1},
+    /* Mg34       */ {6, 5, 13},
+    /* Mg13       */ {5, 3, 8},
+    /* Wz30       */ {6, 6, 18},
+    /* Wz28       */ {6, 2, 6},
+    /* Hotchkiss  */ {4, 4, 10},
+    /* AtRifle    */ {3, 1, 1},
+    /* Mortar     */ {5, 1, 1},
+    /* Gun20      */ {5, 1, 4},
+    /* Gun37      */ {5, 1, 1},
+    /* Gun75Short */ {3, 1, 1},
+    /* Gun75      */ {4, 1, 1},
+    /* Gun105     */ {3, 1, 1},
 };
 static_assert(sizeof habits / sizeof *habits == size_t(Arm::Count));
 
@@ -120,7 +121,7 @@ void fire(const Battle& before, const Battle& now, int index, std::vector<Shot>&
                 float scatter = battery ? 130.0f : small(a) ? 110.0f : 40.0f;
                 s.tx = gx + (d.u() + d.u() - 1) * scatter, s.ty = gy + (d.u() + d.u() - 1) * scatter;
                 float dist = std::hypot(s.tx - s.x, s.ty - s.y);
-                s.flight = a == Arm::Mortar ? 21.0f + 3 * d.u() : dist / h.speed * (battery && dist > 3000 ? 1.25f : 1.0f);
+                s.flight = physics::flightOf(a, dist).seconds;
                 s.chance = d.u(), s.arm = a, s.rounds = uint8_t(rounds), s.company = int16_t(index), s.armour = armour && !battery, s.smoke = c.aimSmoke && battery, s.vehicle = vehicle, s.group = int8_t(group), s.gun = uint8_t(gun);
                 out.push_back(s);
             }

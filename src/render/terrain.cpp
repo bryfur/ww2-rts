@@ -14,7 +14,7 @@
 using namespace map;
 
 namespace {
-constexpr int kGrid = 64;
+constexpr int kGrid = 64;                       // squares along a tile
 }  // namespace
 
 void Terrain::init(Gpu& gpu, World& world, Format colour, Format depth, int samples) {
@@ -215,8 +215,8 @@ void Terrain::upload(double time) {
         if (t.things >= 0) thingOwner_[t.things] = -1;
         t = Slot{};
         t.key = g.key, t.used = tick_, t.born = time, t.sea = g.tile->sea, t.lo = g.tile->lo, t.hi = g.tile->hi;
-        for (int y = 0; y <= 32; ++y) for (int x = 0; x <= 32; ++x)
-            t.coarse[y * 33 + x] = g.tile->height[(y * 8 + 1) * kHeightN + x * 8 + 1] * kHeightScale + kHeightBase;
+        for (int y = 0; y < kSide; ++y) for (int x = 0; x < kSide; ++x)
+            t.ground[y * kSide + x] = g.tile->height[(y * 4 + 1) * kHeightN + x * 4 + 1] * kHeightScale + kHeightBase;
         resident_[g.key] = s;
         auto copy = [&](const Image& im, const void* p, size_t bytes, uint32_t side) { gpu_->write(im, {.layer = uint32_t(s), .width = side, .height = side}, p, bytes); };
         copy(heights_, g.tile->height, sizeof g.tile->height, kHeightN);
@@ -254,11 +254,13 @@ float Terrain::groundAt(double x, double y) const {
         if (u < 0 || v < 0 || u >= (1 << l) || v >= (1 << l)) return 0;
         auto it = resident_.find(key(l, uint32_t(u), uint32_t(v)));
         if (it == resident_.end()) continue;
-        const float* c = slots_[size_t(it->second)].coarse;
-        double fx = (u - std::floor(u)) * 32, fy = (v - std::floor(v)) * 32;
-        int i = std::min(31, int(fx)), j = std::min(31, int(fy));
-        fx -= i, fy -= j;
-        return float((c[j * 33 + i] * (1 - fx) + c[j * 33 + i + 1] * fx) * (1 - fy) + (c[(j + 1) * 33 + i] * (1 - fx) + c[(j + 1) * 33 + i + 1] * fx) * fy);
+        // On the triangle that is drawn there: each square is cut from its south-east to its north-west corner.
+        const float* c = slots_[size_t(it->second)].ground;
+        const double fx = (u - std::floor(u)) * kGrid, fy = (v - std::floor(v)) * kGrid;
+        const int i = std::min(kGrid - 1, int(fx)), j = std::min(kGrid - 1, int(fy));
+        const auto p = float(fx - i), q = float(fy - j);
+        const float a = c[j * kSide + i], e = c[j * kSide + i + 1], n = c[(j + 1) * kSide + i], z = c[(j + 1) * kSide + i + 1];
+        return p + q <= 1 ? a + (e - a) * p + (n - a) * q : z + (n - z) * (1 - p) + (e - z) * (1 - q);
     }
     return 0;
 }
@@ -312,17 +314,17 @@ void Terrain::skies(const Weather& w, double hours) {
     gpu_->write(skies_, {.width = uint32_t(N), .height = uint32_t(N)}, pixels.data(), pixels.size());
 }
 
-void Terrain::prepare(const Camera& cam, float aspect, float height, double time, double dt) {
+void Terrain::prepare(const Camera& cam, float width, float height, float share, double time, double dt) {
     ++tick_, now_ = time;
     cam.eye(camX_, camY_, camZ_);
-    cam.matrices(aspect, frame.viewProj, frame.invViewProj);
+    cam.matrices(width / height, frame.viewProj, frame.invViewProj);
     double ex = cam.exaggeration();
     frame.exag = float(ex), frame.camZ = float(camZ_), frame.time = float(std::fmod(time, 3600.0));
-    frame.screen[0] = height * aspect, frame.screen[1] = height;
-    frame.pixel = float(2 * std::tan(Camera::kFov / 2) / height), frame.dist = float(cam.dist);
+    frame.screen[0] = width * share, frame.screen[1] = height * share;
+    frame.pixel = float(Camera::pixel(height * share)), frame.dist = float(cam.dist);
     light(cam, dt);
-    // A level is good until its cells grow past about 1.4 pixels.
-    for (int l = 0; l <= kFinest + 1; ++l) reach_[l] = float(tileSize(l) / kCells / (1.4 * frame.pixel));
+    // A level is good until its cells grow past about 1.4 pixels of the screen: nothing may jump when the share changes.
+    for (int l = 0; l <= kFinest + 1; ++l) reach_[l] = float(tileSize(l) / kCells / (1.4 * Camera::pixel(height)));
     frame.reach13 = reach_[kThings];
 
     // The shadow map: a square around what the camera looks at, in steps of whole texels so shadows don't crawl.

@@ -5,6 +5,8 @@
 #include "world.hpp"
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <fstream>
 
 namespace map {
@@ -13,6 +15,19 @@ namespace { constexpr int kPool = 7 * 365; }                // days of the table
 bool Weather::open(const std::string& path, std::string& error) {
     std::ifstream f(path, std::ios::binary);
     std::vector<uint8_t> b((std::istreambuf_iterator<char>(f)), {});
+    if (b.empty() && (file_ = openSource(path + ".parts"))) {
+        std::vector<uint8_t> room;
+        uint32_t h[6];                                  // two words of magic, the side, the days, the first of them, days to a part
+        const uint8_t* p = file_->read(0, sizeof h, room);
+        if (p) std::memcpy(h, p, sizeof h);
+        if (!p || std::memcmp(h, "WW2SKYP", 8) || h[2] != uint32_t(kSide) || h[4] != 19390101 || h[3] < 2500 || h[3] > 100000 || h[5] != kPart) { file_.reset(), error = path + ".parts is not a weather file of this version"; return false; }
+        parts_.resize((h[3] + kPart - 1) / kPart);
+        if (!(p = file_->read(sizeof h, parts_.size() * sizeof(Part), room))) { file_.reset(), error = path + ".parts is cut short"; return false; }
+        std::memcpy(parts_.data(), p, parts_.size() * sizeof(Part));
+        data_.resize(size_t(h[3]) * kSide * kSide * kFields), here_ = std::make_unique<std::atomic<bool>[]>(parts_.size());
+        days_ = int(h[3]), first_ = -calendar::dayOf(1939, 1, 1);
+        return true;
+    }
     if (b.size() < 24 || std::memcmp(b.data(), "WW2SKY1", 8)) { error = "cannot read " + path; return false; }
     uint32_t h[4];
     std::memcpy(h, b.data() + 8, 16);
@@ -21,12 +36,51 @@ bool Weather::open(const std::string& path, std::string& error) {
     days_ = int(h[1]), first_ = -calendar::dayOf(1939, 1, 1);
     return true;
 }
+bool Weather::split(const std::string& path, const std::string& to, std::string& error) {
+    Weather w;
+    if (!w.open(path, error) || w.file_) return false;
+    const size_t day = size_t(kSide) * kSide, n = size_t(w.days_ + kPart - 1) / kPart;
+    std::vector<Part> parts(n);
+    std::vector<uint8_t> all;
+    const uint32_t h[4] = {uint32_t(kSide), uint32_t(w.days_), 19390101, kPart};
+    for (size_t k = 0; k < n; ++k) {
+        const size_t from = k * kPart, days = std::min<size_t>(kPart, size_t(w.days_) - from);
+        std::vector<uint8_t> raw, z;
+        for (int f = 0; f < kFields; ++f) { const auto a = w.data_.begin() + long((size_t(f) * size_t(w.days_) + from) * day); raw.insert(raw.end(), a, a + long(days * day)); }
+        z.resize(ZSTD_compressBound(raw.size())), z.resize(ZSTD_compress(z.data(), z.size(), raw.data(), raw.size(), 19));
+        parts[k] = {8 + sizeof h + n * sizeof(Part) + all.size(), uint32_t(z.size()), 0}, all.insert(all.end(), z.begin(), z.end());
+    }
+    std::ofstream f(to, std::ios::binary);
+    f.write("WW2SKYP", 8), f.write(reinterpret_cast<const char*>(h), sizeof h), f.write(reinterpret_cast<const char*>(parts.data()), long(n * sizeof(Part))), f.write(reinterpret_cast<const char*>(all.data()), long(all.size())), f.close();
+    Weather back;
+    const auto end = to.rfind(".parts");
+    if (!f || end == std::string::npos || !back.open(to.substr(0, end), error) || !back.file_) return false;
+    back.rest();
+    return back.data_ == w.data_;
+}
+void Weather::need(int k) const {
+    if (here_[size_t(k)].load(std::memory_order_acquire)) return;
+    const size_t day = size_t(kSide) * kSide, from = size_t(k) * kPart, days = std::min<size_t>(kPart, size_t(days_) - from);
+    std::vector<uint8_t> room, raw(days * day * kFields);
+    const Part& p = parts_[size_t(k)];
+    const uint8_t* b = file_->read(p.at, p.packed, room);
+    if (!b || ZSTD_decompress(raw.data(), raw.size(), b, p.packed) != raw.size()) { fprintf(stderr, "the weather of days %zu to %zu is damaged\n", from, from + days); abort(); }       // a war with other weather would be another war
+    static std::mutex one;
+    std::lock_guard l(one);
+    if (here_[size_t(k)]) return;
+    for (size_t f = 0; f < kFields; ++f) std::memcpy(data_.data() + (f * size_t(days_) + from) * day, raw.data() + f * days * day, days * day);
+    here_[size_t(k)].store(true, std::memory_order_release);
+}
+void Weather::rest() const {
+    if (file_) for (size_t k = 0; k < parts_.size(); ++k) need(int(k));
+}
 void Weather::start(uint32_t seed, int real, int day) {
     std::lock_guard l(mutex_);
     seed_ = seed, real_ = real, begin_ = day, grounds_.clear();
 }
 
 float Weather::raw(Field f, int day, int cell) const {
+    if (file_) need(std::clamp(day, 0, days_ - 1) / kPart);
     const auto v = float(data_[size_t(f) * size_t(days_) * kSide * kSide + size_t(std::clamp(day, 0, days_ - 1)) * kSide * kSide + size_t(cell)]);
     switch (f) {
         case Mean: case Least: return v / 2 - 60;

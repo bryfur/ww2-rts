@@ -1,4 +1,5 @@
 #include "fire.hpp"
+#include "physics/flight.hpp"
 #include <cstring>
 #include "units_fire_vert.h"
 #include "units_fire_frag.h"
@@ -51,7 +52,7 @@ void Fire::dust(const app::Game& g, Stage& stage, int i) {
         field.at(i, k, m.f, size, x, y, yaw, moving);
         if (!moving) continue;
         // It hangs over the road where it was raised.
-        const float far = o.far, gone = far * std::clamp((m.f - o.t0) / o.dt, 0.0f, 1.0f), gap = (vehicle ? 3.0f : 3.4f) * std::exp2(std::floor(std::log2(size)));      // in steps, or every cloud would be another as the camera glides
+        const float far = o.far, gone = far * o.share(m.f), gap = (vehicle ? 3.0f : 3.4f) * std::exp2(std::floor(std::log2(size)));      // in steps, or every cloud would be another as the camera glides
         const double phase = double(o.gone + gone) / gap, whole = std::floor(phase);
         const int n = int(float(vehicle ? 10 : it.role == Item::Transport ? 9 : 6) * (vehicle ? 3.0f : 3.4f) * size / gap);
         float sx, sy, sh, qx, qy, qh;
@@ -144,7 +145,7 @@ void Fire::shots(const app::Game& g, Stage& stage) {
     using sound::Arm;
     for (const Volley& v : field.volleys) {
         const double start = v.from;
-        if (m.reel->since(start) < 0 || m.reel->since(double(v.until)) > double(kSmokeLife) * 1.1 + 1) continue;
+        if (m.reel->since(start) < 0 || m.reel->since(double(v.until) + 45) > double(kSmokeLife) + 1) continue;      // a shell may be in the air for 45 seconds
         for (size_t c = 0; c + 1 < v.first.size(); ++c) {
             if (v.first[c] == v.first[c + 1] || c >= field.tracks.size()) continue;
             const Track& t = field.tracks[c];
@@ -154,18 +155,20 @@ void Fire::shots(const app::Game& g, Stage& stage) {
                 const sound::Shot& s = r.s;
                 const double fired = start + double(s.at);
                 const float age = float(m.reel->since(fired));  // seconds on screen
-                if (age < 0 || s.chance >= sound::share(m.reel->times(fired))) continue;
-                const float stretch = float(m.reel->stretch(fired)), flight = std::clamp(s.flight / stretch, 0.3f, s.arm == Arm::Mortar ? 30.0f : 25.0f);      // by the pace it was fired at
-                const float since = sound::small(s.arm) ? age - std::min(flight, 1.6f) : float(m.reel->since(fired + double(s.flight)));
+                if (age < 0 || (!s.kill && s.chance >= sound::share(m.reel->times(fired)))) continue;
+                const auto since = float(m.reel->since(fired + double(s.flight)));        // it struck
+                if (since > kSmokeLife) continue;
                 const uint32_t h = hashOf(uint32_t(c), uint32_t(v.from), uint32_t(s.chance * 1.6e7f) + s.gun);
-                if (age < 3.2f && m.people > 0.3f) muzzle(r, t, m, age, flight, h, share > 0 && r.item >= 0 && visible(share, t.seed, size_t(r.item), t.cast->items[size_t(r.item)]));
+                const bool seen = share > 0 && r.item >= 0 && visible(share, t.seed, size_t(r.item), t.cast->items[size_t(r.item)]);
+                if (age < 3.2f && m.people > 0.3f) muzzle(r, t, m, age, h, seen);
+                if (since < 2.2f && m.people > 0.3f) path(r, t, m, fired, h, seen);
                 if (since >= 0 && since < kSmokeLife) strike(s, m, since, h);
             }
         }
     }
 }
 
-void Fire::muzzle(const Round& r, const Track& t, const Moment& m, float age, float flight, uint32_t h, bool seen) {
+void Fire::muzzle(const Round& r, const Track& t, const Moment& m, float age, uint32_t h, bool seen) {
     using sound::Arm;
     const sound::Shot& s = r.s;
     const Vec3 base = from(m, s.x, s.y, 0);
@@ -191,23 +194,64 @@ void Fire::muzzle(const Round& r, const Track& t, const Moment& m, float age, fl
             if (s.arm >= Arm::Gun75Short) puff({at.x - ca * w, at.y - sa * w, at.z - r.up * size * 0.8f}, (1 + 2 * std::sqrt(u)) * w, 0.78f, 0.69f, 0.52f, 0.35f * (1 - u), hashOf(h, 7));
         }
     }
-    // Tracers: of direct fire, one bullet in three. Of somebody unseen only the last part of the way.
-    const bool direct = small ? burst || chance(h) < 0.2f : s.arm <= Arm::Gun37 && s.arm != Arm::Mortar ? true : s.armour || s.arm == Arm::Gun75Short;
-    if (!direct || r.item < 0) return;
-    const Vec3 end = from(m, s.tx, s.ty, 0.6f + 1.4f * chance(hashOf(h, 13)));
-    const Vec3 way{end.x - at.x, end.y - at.y, end.z - at.z};
-    const float far = length(way), quick = std::min(flight, 1.6f), len = std::min(far * 0.4f, (small ? 24.0f : 30.0f) * std::sqrt(size));
+}
+
+// Everything flies as src/physics has worked it out for its gun and range, by the game's clock, and lands when the battle says.
+// One bullet in three is a tracer; a shell is seen as a glint, near its ends and at the top of its arc. Of somebody unseen only
+// the last part of the way, for nobody shall learn from it where he stands.
+void Fire::path(const Round& r, const Track& t, const Moment& m, double fired, uint32_t h, bool seen) {
+    using sound::Arm;
+    const sound::Shot& s = r.s;
+    const bool small = sound::small(s.arm), burst = s.rounds > 1, direct = small ? burst || chance(h) < 0.2f : s.arm != Arm::Mortar && s.arm < Arm::Gun75;
+    if (!direct && small) return;
+    const Vec3 end = from(m, s.tx, s.ty, s.armour ? 0.6f + 1.2f * chance(hashOf(h, 13)) : small ? 1.2f * chance(hashOf(h, 13)) : 0.1f), rough = from(m, s.x, s.y, 1);
+    const float near_ = std::min(length(end), length(rough)), off = length({(end.x + rough.x) / 2, (end.y + rough.y) / 2, (end.z + rough.z) / 2});
+    if (std::min(near_, off) > kFigureReach) return;
+    const float size = r.item >= 0 ? Field::drawnAs(t, size_t(r.item), m.f, drawnSize(length(rough))) : 1;
+    const Vec3 at = from(m, s.x + r.ox * size, s.y + r.oy * size, r.up * size), way{end.x - at.x, end.y - at.y, end.z - at.z};
+    const float far = std::hypot(way.x, way.y), stretch = float(m.reel->stretch(m.t)), gone = float(m.t - fired);
     if (far < 5) return;
-    for (int q = 0; q < std::min<int>(small ? s.rounds : 1, 14); q += 3) {
-        const float a = age - 0.075f * float(q);
-        if (a < 0 || a > quick + 0.2f) continue;
-        const float head = std::min(a / quick * far, far), tail = std::max(0.0f, std::min(a / quick * far - len, far));
-        if (head - tail < 1 || (!seen && tail < far * 0.55f)) continue;
-        const float thick = small ? 0.05f : 0.09f, wide = thick * std::sqrt(size) / (land_->frame.pixel * d), k = tail / far, l = (head - tail) / far;
+    const float ux = way.x / far, uy = way.y / far;
+    const physics::Flight f = physics::flightOf(s.arm, far);
+    const float eye = 0.034f * stretch;                         // so long a thing in flight leaves its mark on the eye, seconds of the game
+    auto streak = [&](Vec3 a, Vec3 b, float thick, float r_, float g_, float b_, float strength) {     // from tail to head
+        const Vec3 mid{(a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2};
+        const float d = length(mid), wide = thick * std::sqrt(drawnSize(d)) / (land_->frame.pixel * std::max(d, 1.0f));
+        if (d > kFigureReach || !m.sees(mid.x, mid.y, mid.z, length({b.x - a.x, b.y - a.y, b.z - a.z}))) return;
         // It is drawn a pixel wide at least; thinner ones fade instead.
-        const float bright = (small ? 7.0f : 10.0f) * std::clamp(wide * 1.6f, 0.16f, 1.0f) * (1 - 0.85f * ramp(2500, 5500, d));
-        const float jx = (chance(hashOf(h, uint32_t(q), 3)) - 0.5f) * far * 0.012f;
-        add(Streak, {at.x + (way.x - sa * jx) * k, at.y + (way.y + ca * jx) * k, at.z + way.z * k}, thick * std::sqrt(size), rgba(1, small ? 0.62f : 0.75f, small ? 0.28f : 0.45f, 1), bright, h, {(way.x - sa * jx) * l, (way.y + ca * jx) * l, way.z * l});
+        add(Streak, a, thick * std::sqrt(drawnSize(d)), rgba(r_, g_, b_, 1), strength * std::clamp(wide * 1.6f, 0.16f, 1.0f) * (1 - 0.85f * ramp(2500, 5500, d)), h, {b.x - a.x, b.y - a.y, b.z - a.z});
+    };
+    for (int q = 0; q < std::min<int>(small ? s.rounds : 1, 14); q += 3) {
+        const float a = gone - 0.075f * stretch * float(q), over = a - s.flight;
+        if (a < 0) break;
+        const float jx = small ? (chance(hashOf(h, uint32_t(q), 3)) - 0.5f) * far * 0.012f : 0;
+        if (over < 0 || over < eye) {
+            const float head = std::min(a / s.flight, 1.0f), tail = std::max(0.0f, std::min((a - std::max(eye, 5 / f.end)) / s.flight, 1.0f));
+            if (head - tail < 1e-4f || (!seen && tail < (direct ? 0.55f : 0.72f))) continue;
+            // A long streak bends with the path.
+            const int parts = (head - tail) * f.top > 1.5f ? 4 : 1;
+            auto point = [&](float u) {
+                const physics::Point p = physics::pointOf(s.arm, far, u);
+                return Vec3{at.x + way.x * p.along - uy * jx * p.along, at.y + way.y * p.along + ux * jx * p.along, at.z + way.z * p.along + p.up};
+            };
+            Vec3 was = point(tail);
+            for (int k = 1; k <= parts; ++k) {
+                const Vec3 b = point(tail + (head - tail) * float(k) / float(parts));
+                const float part = float(k) / float(parts);
+                if (direct && !(s.arm == Arm::Gun75Short && !s.armour)) streak(was, b, small ? 0.05f : 0.09f, 1, small ? 0.62f : 0.75f, small ? 0.28f : 0.45f, (small ? 7.0f : 10.0f) * part);
+                else streak(was, b, s.arm == Arm::Gun105 ? 0.10f : 0.075f, 1, 0.93f, 0.82f, 1.6f * part * (0.35f + (1 - dark_)));
+                was = b;
+            }
+            continue;
+        }
+        // What glances off.
+        const uint32_t p = hashOf(h, uint32_t(q), 71);
+        if (s.kill || (s.armour ? small ? chance(p) > 0.35f : chance(p) > 0.75f : !physics::glances(s.arm, far, p))) continue;
+        const float past = float(m.reel->since(fired + double(s.flight))) - 0.075f * float(q);          // on the screen: it is a flourish of its own
+        physics::Bounce b, c;
+        if (!physics::bounceOf(p, past, b) || !physics::bounceOf(p, std::max(0.0f, past - 0.045f), c)) continue;
+        auto place = [&](const physics::Bounce& o) { return Vec3{end.x + ux * o.ahead - uy * o.side, end.y + uy * o.ahead + ux * o.side, end.z + 0.2f + o.up}; };
+        streak(place(c), place(b), small ? 0.045f : 0.08f, 1, 0.55f, 0.25f, (small ? 5.0f : 7.0f) * std::max(0.0f, 1 - past / 1.6f));
     }
 }
 

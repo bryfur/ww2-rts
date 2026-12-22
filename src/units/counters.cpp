@@ -78,7 +78,7 @@ void Counters::gather(app::View& v, const app::Game& g, const Stage& stage) {
     auto stateOf = [&](int i) -> uint32_t {
         switch ((m.f < 1 ? a : b).companies[size_t(i)].state) { case sim::State::Stalled: return 1; case sim::State::Withdrawing: return 2; case sim::State::Routed: return 3; default: return 0; }
     };
-    auto colour = [&](int i) { const Nation n = field.tracks[size_t(i)].cast->nation; return n == German ? kFieldGrey : n == Polish ? kPolishRed : kSovietRed; };
+    auto colour = [&](int i) { const Nation n = field.tracks[size_t(i)].cast->nation; return g.shade(n == German ? kFieldGrey : n == Polish ? kPolishRed : kSovietRed); };
 
     std::vector<Node> groups;                                   // battalions first, then clusters of them
     for (size_t n = 0; n < b.battalions.size(); ++n) {

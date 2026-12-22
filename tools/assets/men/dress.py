@@ -261,3 +261,6 @@ LOOKS.update(
     SovietRest=[look(SOVIET, None, (), S_CAP), look(SOVIET, None, (s_bottle,), S_CAP, 1), look(dict(SOVIET, belt=None), None, (), S_CAP, 2)],
     SovietWinter=[look(S_WINTER, 'Mosin', S_BELT), look(S_QUILT, 'Mosin', S_BELT, None, 1)])
 LOOKS.update({name: [lambda q, f=f: settle(f(q))] for name, f in g.PROPS.items()})
+import civil                                    # noqa: E402  people without uniform
+LOOKS.update(civil.LOOKS)
+SIZE = civil.SIZE                               # how large the game draws a model, where it is not 1

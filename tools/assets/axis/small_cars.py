@@ -12,7 +12,9 @@ up = (1, 0, 0)
 def tub(p, rows, mat='paint', wall=.03, floor=.30, lod=3):
     """An open car body: rows = [(x, half width, z of the foot, z of the rim)] from the stern forward; the inside is lined and has a floor."""
     L = p.v.level; n = len(rows); v = []; f = []; m = []
-    for x, w, z0, z1 in rows: v += [(x, w * .90, z0), (x, w, z0 + (z1 - z0) * .45), (x, w, z1), (x, w - wall, z1), (x, w - wall, floor), (x, -w + wall, floor), (x, -w + wall, z1), (x, -w, z1), (x, -w, z0 + (z1 - z0) * .45), (x, -w * .90, z0)]
+    for x, w, z0, z1 in rows:
+        i = w * (.90 + .10 * max(0, min(1, (floor - z0) / (z1 - z0) / .45))) - wall                    # the lining stays inside the slanting foot
+        v += [(x, w * .90, z0), (x, w, z0 + (z1 - z0) * .45), (x, w, z1), (x, w - wall, z1), (x, i, floor), (x, -i, floor), (x, -w + wall, z1), (x, -w, z1), (x, -w, z0 + (z1 - z0) * .45), (x, -w * .90, z0)]
     k = 10; paints = [mat, mat, mat, 'leather', 'boards', 'leather', mat, mat, mat, 'dark']
     if L >= 2:
         k = 4; paints = [mat, 'dark', mat, 'dark']; v = [(x, y, z) for x, w, z0, z1 in rows for y, z in ((w * .9, z0), (w, z1), (-w, z1), (-w * .9, z0))]
@@ -136,7 +138,7 @@ def vw82(v, top=False):
         with on(h, (-1.79, .50, .50), (-1.79, -.50, .50), (-1.79, .42, .72), (.5, .5)): h.rect(.76, .20); louvres(h, .5, .12, 4, t=.012)
         with on(h, (-1.71, .44, .88), (-1.71, -.44, .88), (-1.28, .56, 1.08), (.5, .5)): h.rect(.70, .36); [h.box(x - .012, x + .012, -.14, .14, 0, .010, 'paint', -1, 'z-') for x in (-.2, 0, .2)]
         with h.at(frame((1.752, 0, .60), (1, 0, 0))): number_plate(h, .34, .08)
-        with h.at(frame((.92, .79, .46), (0, 0, 1), (0, 1, 0))): shovel(h)
+        with h.at(frame((.12, .69, .36), (0, 0, 1), (0, 1, 0))): shovel(h)
     with h.at(frame((-1.795, .34, .58), (-1, 0, 0))): number_plate(h, .26, .13)
     v.place('hitch', (-1.82, 0, z0), (-1, 0, 0)); v.place('exhaust', (-1.94, -.32, .34), (-1, 0, 0))
     for n, x, yy in (('seat_driver', .02, .32), ('seat_1', .02, -.32), ('seat_2', -.86, .31), ('seat_3', -.86, -.31)): v.place(n, (x, yy, z0 + .36))

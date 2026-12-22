@@ -1,6 +1,7 @@
 // What the rest of the units' code may ask of the models made in Blender. Everything answers sensibly without a file of models too.
 #pragma once
 #include "models.hpp"
+#include "physics/ride.hpp"
 #include <string>
 #include <vector>
 
@@ -15,6 +16,8 @@ Gait gaitOf(uint16_t act, bool horse = false);
 // Where men stand and sit at a gun or vehicle, from its own origin: x ahead, y left, z up; in the order of the names (crew_1, crew_2 ... then seat_...).
 struct Post { std::string name; float x, y, z, yaw; uint16_t act; bool seat; };      // act: what he does there, 0 if it is not said
 std::vector<Post> postsOf(Model m, uint16_t look = 0);
+// What it stands on; look, who: as in Figures::Pose. A towed gun hangs on its hook with its trail closed.
+const physics::Chassis& chassisOf(Model m, uint16_t look, uint32_t who);
 // Those of the crew alone, worked out once; none without a file of models. Set by packed.cpp, so that tests can do without it.
 extern const std::vector<Post>& (*crewPosts)(Model m, uint16_t look);
 // How far below the ground men and guns stand in a field work, metres.

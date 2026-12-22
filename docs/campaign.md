@@ -233,7 +233,7 @@ Without `--companies` there is one battle at a time, asked for by `lead()` and e
 - **From the air:** where the enemy's aircraft attack traffic, people leave the road and lie down for some minutes. Nobody is
   hit in the picture, nothing is counted, and no order or goal of the player has to do with it.
 
-`camp.cpp` adds what stands there. The war says which and where, the lay-out is ours.
+`camp.cpp` adds what stands there. The war says which and where, the lay-out is ours. What barracks, tents and hangars a country has is in `data/map/garrisons.tsv`, when its garrisons rest and when they lie in summer camps in `data/oob/days_off.tsv`; a model the pack does not have yet is stood in for by a line of `data/units/looks.tsv`. The ground under all of it is mown and level in the picture only (`src/map/plots.cpp`): no battle and no campaign can see it, `out/hashes --plots 1` shows it.
 
 - **Airfields:** every group of `Campaign::wings` on its field: a field of `data/map/bases.tsv` in its square, else the most open meadow there. Machines fit to fly
   stand round the edge, apart from one another, the others before the sheds, with crews, tents, fuel, bombs and light guns. A group with a task that day
@@ -248,7 +248,7 @@ Without `--companies` there is one battle at a time, asked for by `lead()` and e
   `data/oob/sectors_1939-09.tsv`; without it, whoever is nearest. A battle before such a garrison takes in the companies whose works lie on its ground, the others stay in theirs: `out/test_garrison` sets two
   divisions before each of five of them.
 
-Where to look: `out/test_rear --find airfields Germany`, `--find camps`, `--find prisoners`; what it costs: `out/ww2 --bench --no-battle --advance 6075`, with `WW2_SLOW=1` for the parts of each slow frame.
+Where to look: `out/test_rear --find airfields Germany`, `--find camps`, `--find prisoners`; what it costs: `out/ww2 --bench --no-battle --advance 6075`, with `WW2_SLOW=1` for the parts of each slow frame and `WW2_FLIGHT=LON:LAT:LON:LAT` for another way. In peace: `out/test_peace --find France` lists barracks, camps and airfields.
 
 An airfield's strip lies where no house or wood is in the way, within the square the war gives the group.
 

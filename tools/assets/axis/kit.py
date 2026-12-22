@@ -181,7 +181,7 @@ class Part:
 
 class Vehicle:
     def __init__(s, name, level):
-        s.name, s.level, s.parts, s.places, s.copies, s.tracks = name, level, {}, [], [], []
+        s.name, s.level, s.parts, s.places, s.copies, s.tracks, s.stretch = name, level, {}, [], [], [], None
 
     def seg(s, n):
         """Sides of a round thing that has n at level 0."""
@@ -272,7 +272,15 @@ def collection(name, parent=None):
 
 def raise_level(build, name, level, parent):
     """Runs the build function for one level; gives the collection, its objects by name, and the triangles."""
-    v = Vehicle(name, level); build(v); col = collection(f'{name}_{level}', parent); obs = {}; fine = {}
+    v = Vehicle(name, level); build(v)
+    if v.stretch:
+        k = v.stretch; f = lambda q: Vector((q[0] * k[0], q[1] * k[1], q[2] * k[2]))
+        for p in v.parts.values():
+            p.pivot = f(p.pivot)
+            if 'radius' in p.props: p.props['radius'] *= k[2]
+            for h in p.heap.values(): h['verts'] = [f(q) for q in h['verts']]
+        v.places = [(n, f(at), d, q) for n, at, d, q in v.places]; v.copies = [(n, of, f(at), t, q) for n, of, at, t, q in v.copies]
+    col = collection(f'{name}_{level}', parent); obs = {}; fine = {}
     def put(ob, n, at, props):
         col.objects.link(ob); ob.location = at; ob['part'] = n
         for k, x in props.items(): ob[k] = x

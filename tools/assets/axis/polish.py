@@ -195,17 +195,17 @@ def turret_mg(v, name, TX, TY, Z):
 def turret_b(v, TX, TY, Z):
     """The single turret of the Vickers Mk E type B, round, with a 47 mm gun of low velocity in a flat shield and a bustle for the wireless."""
     t = v.part('turret', (TX, TY, Z), 'hull'); L = v.level; r = .66; n = v.seg(16)
-    t.lathe([(0, r), (.56, r - .10), (.60, 0)] if L < 2 else [(0, r), (.58, r - .10), (.58, 0)], n, (TX, TY, Z), lod=3); t.box(TX - .98, TX - .40, TY - .34, TY + .34, Z + .16, Z + .54, 'paint', 2, 'x+')
+    t.lathe([(0, r), (.66, r - .10), (.70, 0)] if L < 2 else [(0, r), (.68, r - .10), (.68, 0)], n, (TX, TY, Z), lod=3); t.box(TX - .98, TX - .40, TY - .34, TY + .34, Z + .16, Z + .54, 'paint', 2, 'x+')
     gx, gz = TX + r - .04, Z + .30; g = v.part('gun', (gx, TY, gz), 'turret'); b = v.part('barrel', (gx + .1, TY, gz), 'gun', recoil=.2)
     if L < 2: t.box(TX + .35, gx + .04, TY - .36, TY + .30, Z + .06, Z + .52, 'paint', 1, 'x-', top=(TX + .35, gx - .02, TY - .34, TY + .28)); g.tube([(gx + .02, TY, gz), (gx + .22, TY, gz)], .085, v.seg(8), 'paint', 1); g.tube([(gx + .02, TY - .22, gz), (gx + .34, TY - .22, gz)], .036, 6, 'steel', 1)
-    b.lathe([(.20, .050), (.72, .042), (.72, 0)], v.seg(7), (gx, TY, gz), 'x', 'steel', 3); v.place('muzzle', (gx + .74, TY, gz), (1, 0, 0), 'barrel'); v.place('muzzle_mg', (gx + .36, TY - .22, gz), (1, 0, 0), 'gun'); v.place('hatch_commander', (TX - .1, TY, Z + .6), (1, 0, 0), 'turret')
+    b.lathe([(.20, .050), (.72, .042), (.72, 0)], v.seg(7), (gx, TY, gz), 'x', 'steel', 3); v.place('muzzle', (gx + .74, TY, gz), (1, 0, 0), 'barrel'); v.place('muzzle_mg', (gx + .36, TY - .22, gz), (1, 0, 0), 'gun'); v.place('hatch_commander', (TX - .1, TY, Z + .7), (1, 0, 0), 'turret')
     if L > 1: return
     for a in range(0, 360, 30):
         if 330 > a > 30:
             with t.at(T(TX, TY, Z), R('Z', a), frame((r - .052, 0, .28), (1, 0, .18))): t.row((0, -.24), (0, .22), 6, r=.009)
     for s in (90, 270):
         with t.at(T(TX, TY, Z), R('Z', s), frame((r - .055, 0, .36), (1, 0, .18))): slit(t, .12)
-    with t.at(frame((TX - .10, TY, Z + .592), (0, 0, 1), up)): hatch(t, .60, .50, .016, .04, 'left'); t.line([(0, -.25), (0, .25)], z=.018, closed=False)
+    with t.at(frame((TX - .10, TY, Z + .692), (0, 0, 1), up)): hatch(t, .60, .50, .016, .04, 'left'); t.line([(0, -.25), (0, .25)], z=.018, closed=False)
 
 
 # ---- Armoured cars -------------------------------------------------------------------------------------------------------------------
@@ -258,6 +258,7 @@ def turret_8(v, TX, Z, r0, r1, H, cup, gun, tail):
 
 # wz. 29 'Ursus': 5.49 by 1.85 by 2.475 m, wheelbase 3.5 m ... (Wikipedia, Samochod pancerny wz. 29); slab-sided, guns in front and behind; 7 were left in 1939, all with the Mazovian cavalry.
 def wz29(v):
+    v.stretch = (1.09, 1.0, 1.09)                               # measured with its rear gun as part of the length; so drawn out to the height and length of the books
     h = v.part('hull'); L = v.level
     tyre(v, 'wheel_l1', (1.87, .74, .43), .43, .16, holes=0, rim=.62, sides=16, dish=.03, hub=.24)
     for n, x, s in (('wheel_r1', 1.87, -1), ('wheel_l2', -1.40, 1), ('wheel_r2', -1.40, -1)): v.copy(n, 'wheel_l1', (x, s * .74, .43), s < 0)
@@ -323,7 +324,7 @@ def fiat(v, load='tilt', half=False):
         y = .80
         running_gear(v, y, ([-2.06, -1.66, -1.18, -.78], .20, lambda a, at: road_wheel(v, a, at, .165, .20, gap=.06, rubber=.2, dish=.012, hub=.32, sides=10, holes=0, bolts=5)),
             (-.42, .50, .24, lambda a, at: sprocket(v, a, at, .27, .20, 18, windows=0, hub=.34, sides=14, tooth=.026)), (-2.46, .46, .23, lambda a, at: disc_idler(v, a, at, .23, .18, windows=5, sides=13)),
-            ([(-1.42, .72)], .07, lambda a, at: roller(v, a, at, .07, .14, 7)), (.30, .10, .04))
+            ([(-1.42, .72)], .07, lambda a, at: roller(v, a, at, .07, .14, 7)), (.30, .10, .04), first=2)
         if L < 2:
             for s in h.mirror(): h.box(-2.2, -.65, .52, .62, .24, .40, 'paint', 1)
     else: axle(h, -1.62, .43, .72)

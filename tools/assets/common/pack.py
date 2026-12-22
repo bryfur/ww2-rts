@@ -13,6 +13,7 @@ VERSION = 2                                                     # a section more
 PAGE, MIPS = 2048, 7                                            # texture pages, and their levels: 2048 down to 32
 KINDS = {k: i for i, k in enumerate(('man', 'horse', 'gun', 'vehicle', 'aircraft', 'house', 'tree', 'small', 'big', 'ship'))}
 KINDS['landmark'] = KINDS['big']
+KINDS['broken'] = KINDS['house']                                  # takes the colour of the house that was hit
 NAMES, MODELS, LEVELS, PARTS, PLACES, SKELETONS, CLIPS, VERTICES, INDICES, POSES, PAGES, BASE, SURFACE, TASKS, DEPTHS, KICKS, CHAIN, JOINTS, SIZES, SHADES = range(1, 21)
 VERTEX = np.dtype([('p', '<u2', 3), ('b', 'u1', 2), ('n', '<i2', 2), ('uv', '<u2', 2), ('c', 'u1', 4)])
 
@@ -20,7 +21,7 @@ def shade(p, idx, kind, height=0.8, cell=0.12):
     """Where a thing darkens the ground under it: a box, and how much of the box is really covered by what lies low."""
     t = p[idx.reshape(-1, 3)]
     low = t[(t[:, :, 2].min(1) < height)]
-    if kind in ('man', 'horse', 'aircraft', 'ship', 'house', 'tree', 'landmark') or not len(low): return (0, 0, 0, 0, 0)
+    if kind in ('man', 'horse', 'aircraft', 'ship', 'house', 'broken', 'tree', 'landmark') or not len(low): return (0, 0, 0, 0, 0)
     a, b = low[:, :, :2].min((0, 1)), low[:, :, :2].max((0, 1))
     n = np.clip(np.ceil((b - a) / cell).astype(int), 1, 400)
     grid = np.zeros(n + 1, bool)

@@ -170,10 +170,10 @@ void Ui::reset(app::View& v, app::Game& g) {
         moved(v, g);                                            // what has happened to it since
     } else extent_ = extent(g), ids_ = g.stands.empty() ? std::vector<int32_t>{} : g.stands[0].ids, heardTick_ = -1;
     gather(g);
-    lastTick_ = g.now()->tick, g.stopAt = dayShown_ ? 0 : scenario::kEnd;
+    lastTick_ = g.now()->tick, g.stopAt = dayShown_ ? 0 : g.begins + scenario::kEnd;
     double x = 0, y = 0, n = 0;
     for (auto& c : g.now()->companies) if (!c.gone()) { double a, b; g.toMap(c, a, b), x += a, y += b, ++n; }
-    if (n > 0 && begun_ && g.fights.empty() && arrived_ != g.battles && !(g.front && g.war && g.war->hour <= 4)) g.lookAt(x / n, y / n, 14000);       // a new war begins above Poland, not at Mokra
+    if (n > 0 && begun_ && g.fights.empty() && arrived_ != g.battles && !(g.front && g.war && g.war->hour <= g.war->start)) g.lookAt(x / n, y / n, 14000);       // a new war begins above Poland, not at Mokra
 }
 
 // ---- What is under the pointer ----------------------------------------------------------------------------------
@@ -618,7 +618,7 @@ void Ui::update(app::View& v, app::Game& g) {
     if (table(g) != battle_ || g.now()->tick < lastTick_) reset(v, g);
     lastTick_ = g.now()->tick;
     gather(g), land(g), wanted(g);
-    if (g.front && !aloft_ && g.war && g.war->hour > 4 && !briefed_) briefed_ = briefing_ = true, brief_ = -1;       // the first time one comes down to it
+    if (g.front && !aloft_ && g.war && g.war->hour > g.war->start && !briefed_) briefed_ = briefing_ = true, brief_ = -1;       // the first time one comes down to it
     if (notes_.empty() && heard_ < g.before()->events.size()) watch(g);            // it had begun before we were here
     if (extent(g) != extent_ || tableSize_ != g.now()->companies.size()) moved(v, g);
     tableSize_ = g.now()->companies.size();                     // it grows when somebody joins
@@ -637,12 +637,12 @@ void Ui::update(app::View& v, app::Game& g) {
     g.hovered = under.empty() ? -1 : under[0];
     if (g.place == "Mokra") for (auto& c : g.now()->companies)
         if (c.side == g.player && !c.gone() && c.state != State::Routed && c.x / 10 > scenario::railAt(*g.now(), c.y / 10) + 120) crossed_ = true;
-    if (!dayShown_ && g.minutes() >= scenario::kEnd) {
+    if (!dayShown_ && g.minutes() >= g.begins + scenario::kEnd) {
         dayShown_ = true, result_ = {}, scenario::finish(*g.now(), result_);
         if (aloft_) wireSays_.clear(), wire_ = "Mokra, report of the day", wiredAt_ = time_, wireTick_ = g.now()->tick, wireOpens_ = DayReport, sound::play(sound::Cue::Telephone);     // the war goes on
         else day_ = true, g.paused = true, sound::play(sound::Cue::Paper);
     }
-    g.stopAt = dayShown_ || aloft_ ? 0 : scenario::kEnd;
+    g.stopAt = dayShown_ || aloft_ ? 0 : g.begins + scenario::kEnd;
 }
 
 // ---- Mouse and keys -----------------------------------------------------------------------------------------------
@@ -881,7 +881,7 @@ void Ui::publish(app::View& v, app::Game& g) {
         for (char& c : name) if (c == ' ') c = '_';
         g.targets.push_back({std::move(name), x, y});
     };
-    g.targets.push_back({"clock:now", float(g.minutes()), 0});
+    g.targets.push_back({"clock:now", float(g.minutes() - g.begins), 0});
     for (auto& h : hots_) if (!h.name.empty()) put(h.name, (h.r.x0 + h.r.x1) / 2, (h.r.y0 + h.r.y1) / 2);
     int foes = 0;
     for (auto& k : g.counters) {

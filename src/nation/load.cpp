@@ -185,7 +185,7 @@ bool patterns(const std::string& folder, const std::string& own, Data& d, Table&
 
 bool load(const std::string& folder, Files& f, std::string& error, const std::string& start) {
     Data& d = *f.data;
-    if (!start.empty() && !readDate(start, d.begins)) { error = "no such start: " + start; return false; }
+    if (!readDate(start, d.begins)) { error = "no such start: " + start; return false; }
     auto at = [&](const std::string& name) { const std::string own = folder + "/" + start + "/" + name; return !start.empty() && std::filesystem::exists(own) ? own : folder + "/" + name; };
     auto fail = [&](const Table& t, size_t row, const std::string& why) { error = t.where(row) + ": " + why; return false; };
     Table t;
@@ -318,6 +318,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
     // The record of the war, and for a start before it that of the years between.
     if (!open("")) return false;
     for (const std::string& file : {start.empty() ? std::string() : folder + "/" + start + "/facts.tsv", folder + "/facts.tsv"}) if (!file.empty()) {
+    if (!std::filesystem::exists(file) && file != folder + "/facts.tsv") continue;
     if (t = Table(); !t.read(file, error)) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
         int day;
@@ -371,7 +372,8 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
     if (!open("")) return false;
     std::stable_sort(f.others.lines.begin(), f.others.lines.end(), [](auto& a, auto& b) { return a.day < b.day; });
 
-    if (d.begins < 0) {                                         // rows "war.KEY" take the place of KEY with mobilisation
+    d.peace = std::any_of(d.tune.begin(), d.tune.end(), [](auto& x) { return x.first == "exchange"; });
+    if (d.peace) {                                              // rows "war.KEY" take the place of KEY with mobilisation
         auto war = std::make_shared<Data>(d);
         for (auto& x : war->tune) if (auto w = std::find_if(d.tune.begin(), d.tune.end(), [&](auto& y) { return y.first == "war." + x.first; }); w != d.tune.end()) x.second = w->second;
         d.war = war;

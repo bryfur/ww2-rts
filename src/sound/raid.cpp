@@ -53,6 +53,6 @@ void follow(std::vector<Raid>& raids, const sim::Battle& before, const sim::Batt
         if (!best) raids.push_back({float(s.x), float(s.y), 0, 0, heading(s.side, s.tick), std::min(s.tick, before.tick), s.aircraft, s.side}), best = &raids.back();
         best->x = float(s.x), best->y = float(s.y), best->state = Raid::Hits;
     }
-    std::erase_if(raids, [&](const Raid& r) { return float(now.seconds()) / 60 - 1 - float(r.tick) > (2.5f + kGone + float(r.aircraft) * 0.28f) * kFastest / 60 + 1.2f; });
+    std::erase_if(raids, [&](const Raid& r) { return float(now.seconds() / 60.0 - 1 - r.tick) > (2.5f + kGone + float(r.aircraft) * 0.28f) * kFastest / 60 + 1.2f; });
 }
 }  // namespace sound

@@ -68,7 +68,7 @@ class EconomyLayer : public app::Layer {
 
 public:
     void init(app::View&, app::Game&) override {
-        if (!nation::load(findData(SDL_GetBasePath() ? std::string(SDL_GetBasePath()) + "ww2" : "ww2"), files_, error_, SDL_getenv("WW2_START") ? SDL_getenv("WW2_START") : "")) { SDL_Log("war economy: %s", error_.c_str()); return; }
+        if (!nation::load(findData(SDL_GetBasePath() ? std::string(SDL_GetBasePath()) + "ww2" : "ww2"), files_, error_, SDL_getenv("WW2_START") ? SDL_getenv("WW2_START") : "1939-09-01")) { SDL_Log("war economy: %s", error_.c_str()); return; }
         own_.policy = files_.start;
         own_.begin(files_.data);
         history_ = std::make_unique<Replay>(files_);
@@ -367,7 +367,7 @@ private:
             p.type(r.x1, y, days > 700 ? "years" : say("%.0f days", days), 13, days < 30 ? kRed : kInk, Right);
         }
         y += 32 * s;
-        p.type(r.x0, y, first ? "From the report" : m.month < 0 ? "From the record of these years" : "From the record of the war as it was", 17);
+        p.type(r.x0, y, first ? "From the report" : m.month < kBase ? "From the record of these years" : "From the record of the war as it was", 17);
         y += 4 * s;
         auto lines = eco().report(m);
         // How people live, whose labour it is and what was done in Germany's name come first; what does not fit here is on

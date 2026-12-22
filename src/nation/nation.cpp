@@ -23,14 +23,7 @@ const char* const kOfficeName[kOffices] = {"Army", "Air force", "Navy", "Railway
 const char* const kProgrammeName[kProgrammes] = {"Ammunition", "Tanks", "Aircraft", "U-boats", "Railway"};
 const char* const kLimitName[kLimits] = {"factory floor", "steel", "copper", "aluminium", "rubber", "powder and explosives", "coal", "workers", "iron ore", "the railway", "nothing on order"};
 
-// ---- Calendar -------------------------------------------------------------------------------------------------
 namespace {
-int serial(int y, int m, int d) {               // days since some fixed day, by the Gregorian rules
-    y -= m <= 2;
-    int era = y / 400, yoe = y - era * 400, doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1;
-    return era * 146097 + yoe * 365 + yoe / 4 - yoe / 100 + doy;
-}
-const int kStart = serial(1939, 9, 1);
 int64_t mul(int64_t a, int64_t b, int64_t c) { return c == 0 ? 0 : int64_t(static_cast<__int128>(a) * b / c); }
 int64_t part(int64_t a, int64_t thousandths) { return mul(a, thousandths, 1000); }
 template <class T> int64_t sum(const T* v, int n) { int64_t s = 0; for (int i = 0; i < n; ++i) s += v[i]; return s; }
@@ -51,16 +44,6 @@ void divide(const int64_t* want, const int* weight, int n, int64_t have, int64_t
 }
 }  // namespace
 
-int dayOf(Date d) { return serial(d.year, d.month, d.day) - kStart; }
-int daysIn(int y, int m) { return serial(m == 12 ? y + 1 : y, m == 12 ? 1 : m + 1, 1) - serial(y, m, 1); }
-Date dateOf(int day) {
-    Date d{1939, 9, day + 1};
-    while (d.day < 1) { if (--d.month < 1) d.month = 12, --d.year; d.day += daysIn(d.year, d.month); }
-    while (d.day > daysIn(d.year, d.month)) { d.day -= daysIn(d.year, d.month); if (++d.month > 12) d.month = 1, ++d.year; }
-    return d;
-}
-int monthOf(int day) { Date d = dateOf(day); return (d.year - 1939) * 12 + d.month - 9; }
-Date dateOfMonth(int m) { m += 8 + 12 * 200; return {1939 - 200 + m / 12, m % 12 + 1, 1}; }
 bool readDate(std::string_view t, int& day) {
     auto num = [&](size_t at, size_t n) { int v = 0; for (size_t i = at; i < at + n && i < t.size(); ++i) { if (t[i] < '0' || t[i] > '9') return -1; v = v * 10 + t[i] - '0'; } return v; };
     if ((t.size() != 7 && (t.size() != 10 || t[7] != '-')) || t[4] != '-') return false;
@@ -141,7 +124,7 @@ void Economy::begin(std::shared_ptr<const Data> d) {
         formations_.push_back(f);
     }
     for (int p = 0; p < kPools; ++p) foreign_[p] = part(taken(monthOf(D.begins)), D.foreignShare[p]);
-    if (D.begins < 0) peaceBegins();
+    if (D.peace) peaceBegins();
 }
 
 int Economy::region(int plant) const {
@@ -405,7 +388,7 @@ void Economy::materials(int dim) {
     const Date date = dateOf(day_);
     for (size_t r = 0; r < held_.size(); ++r) {                 // a region taken over comes back to work slowly; one lost is lost at once
         if (work_[r] > held_[r]) work_[r] = held_[r];
-        else if (work_[r] < held_[r] && day_ % 3 == 0) work_[r] = std::min<int32_t>(held_[r], work_[r] + int32_t(D.get("region_recovery")) / 10);
+        else if (work_[r] < held_[r] && (day_ - D.begins) % 3 == 0) work_[r] = std::min<int32_t>(held_[r], work_[r] + int32_t(D.get("region_recovery")) / 10);
     }
     for (auto& b : bombed_) b -= (b * int32_t(D.get("bomb_repair")) + 999) / 1000;
     for (auto& b : bombedShop_) b -= (b * int32_t(D.get("bomb_repair")) + 999) / 1000;
@@ -517,7 +500,7 @@ void Economy::shops(int dim) {
         if (s >= GunShop && s <= Shipyard) rm = part(rm, 1000 - part(1000 - stores_, D.get("parts_share")));
         if (s == AmmoShop) {
             // Less metal to cut away is less work: the price follows the steel a round takes.
-            int64_t per = D.steelShell(now_.month), price = mul(D.get("shell_price"), per, D.steelShell(0)), kg = rm * 1000 / std::max<int64_t>(1, price), full = kg;
+            int64_t per = D.steelShell(now_.month), price = mul(D.get("shell_price"), per, D.steelShell(kBase)), kg = rm * 1000 / std::max<int64_t>(1, price), full = kg;
             int64_t copper = part(per, D.copperShell(now_.month)), powder = D.get("powder_per_shell");
             Limit why = idle;
             auto cap = [&](int64_t have, int64_t each, Limit l) { if (each > 0 && part(kg, each) > have) kg = mul(have, 1000, each), why = l; };
@@ -707,7 +690,7 @@ void Economy::troops(const Demand&, Supply& s, int) {
         Formation& f = formations_[n];
         const Type& t = D.types[size_t(f.type)];
         const Pattern& w = D.patterns[size_t(f.pattern)];
-        if (f.stage == Formation::Field && day_ % 5 == 0 && f.trained < t.weeks * 7) ++f.trained;    // what the front teaches, at a price: see Replay
+        if (f.stage == Formation::Field && (day_ - D.begins) % 5 == 0 && f.trained < t.weeks * 7) ++f.trained;    // what the front teaches, at a price: see Replay
         if (f.stage != Formation::Forming && f.stage != Formation::Refit) continue;
         const bool stored = peace_.on && t.wave;
         int64_t men = stored ? 0 : std::max<int64_t>(0, std::min<int64_t>({w.men - f.men, t.air ? w.men : std::max<int64_t>(0, ready_ - menKept) / 3, std::max(1, w.men / 10)}));
@@ -809,7 +792,7 @@ Supply Economy::day(const Demand& demand) {
     // as the land is held; nobody orders it here.
     for (size_t i = 0; i < data->lands.size(); ++i) {
         const Land& l = data->lands[i];
-        const int harvest = std::clamp((date.year - 1939) * 12 + date.month - 8, 0, kHarvests * 12 - 1) / 12;
+        const int harvest = std::clamp((date.year - kHarvest) * 12 + date.month - 8, 0, kHarvests * 12 - 1) / 12;
         reached_[i] = std::max<int64_t>(reached_[i], held_[size_t(l.region)] >= 700 ? 1000 : held_[size_t(l.region)]);
         const int64_t kg = part(l.month[harvest] / dim, held_[size_t(l.region)]);
         now_.food[i] += kg, stock_[Grain] += kg, daily += kg;
@@ -882,7 +865,7 @@ void Economy::fill(Month& m) const {
     // The field army against its establishment. Weapons count by their price, so that a tank weighs more than a rifle.
     int64_t full[kKinds] = {}, have[kKinds] = {}, worth[kKinds] = {}, need = 0, there = 0;
     const int64_t men = establishment(full);
-    for (size_t i = 0; i < D.designs.size(); ++i) have[D.designs[i].kind] += fielded_[i], worth[D.designs[i].kind] = std::max(worth[D.designs[i].kind], D.designs[i].from <= 0 ? D.designs[i].price : 1);
+    for (size_t i = 0; i < D.designs.size(); ++i) have[D.designs[i].kind] += fielded_[i], worth[D.designs[i].kind] = std::max(worth[D.designs[i].kind], D.designs[i].from <= D.begins ? D.designs[i].price : 1);
     for (int k = 0; k < kKinds; ++k) need += part(full[k], worth[k]), there += part(std::min(full[k], have[k]), worth[k]);
     m.lacking = std::max<int64_t>(0, men - field_);
     m.manned = int32_t(men > 0 ? std::min<int64_t>(1000, mul(1000, field_, men)) : 1000);
@@ -929,7 +912,7 @@ int64_t Economy::appetite(Shop s) const {
     if (!months_.empty()) return mul(months_.back().steelCould[s], floor, std::max<int64_t>(1, floor_[s]));
     // Before the first month is over there is only the floor to go by.
     const int64_t rm = part(floor, D.productivity(month)) * 1000;                   // Reichsmark of work a month
-    if (s == AmmoShop) return mul(rm * 1000 / std::max<int64_t>(1, mul(D.get("shell_price"), D.steelShell(month), D.steelShell(0))), D.steelShell(month), 1000);
+    if (s == AmmoShop) return mul(rm * 1000 / std::max<int64_t>(1, mul(D.get("shell_price"), D.steelShell(month), D.steelShell(kBase))), D.steelShell(month), 1000);
     int64_t kg = 0;
     for (size_t i = 0; i < D.designs.size(); ++i) if (D.designs[i].shop == s && tooled_[i] > 0) kg += mul(mul(rm, tooled_[i], 1000), D.designs[i].steel, std::max<int64_t>(1, D.designs[i].price));
     return kg;

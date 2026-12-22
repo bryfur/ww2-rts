@@ -13,7 +13,8 @@ int failures = 0;
 void check(bool ok, const char* what, double got) { printf("%s  %-66s %.0f\n", ok ? "ok  " : "FAIL", what, got), failures += !ok; }
 
 // 90 by 50 squares: country 1 in the west, 2 in the east, neutral 3 along the north. A railway runs through the middle.
-Campaign land() {
+// `day` of the calendar: when its war begins. Nothing but dates may hang on that.
+Campaign land(int day = 0) {
     auto g = std::make_shared<Ground>();
     g->w = 90, g->h = 50;
     const size_t n = 90 * 50;
@@ -39,8 +40,9 @@ Campaign land() {
     type("infantry division", 2, 16500, 0, 48, 27, 30, false, false, Type::Infantry);
     type("cavalry brigade", 2, 7184, 21, 16, 18, 50, false, false, Type::Cavalry);
     c.stock.assign(g->cities.size(), 240);
+    c.start = day * 24 + 4;
     Turn t;
-    t.nation = 1, t.against = 2, t.what = Turn::Enter, t.text = "Invades East";
+    t.hour = day * 24, t.nation = 1, t.against = 2, t.what = Turn::Enter, t.text = "Invades East";
     c.timeline.push_back(t);
     return c;
 }
@@ -113,8 +115,8 @@ int main(int, char** argv) {
         while (c.hour < 400 && !(c.units[size_t(d)].train == Rail::None && c.units[size_t(d)].cell == 25 * 90 + 40)) c.step();
         check(c.hour > 24 && c.hour < 110, "an infantry division goes 300 km by rail in (hours)", c.hour);
     }
-    auto war = [] {                                             // a small war run by its own staffs
-        Campaign c = land();
+    auto war = [](int day = 0) {                                        // a small war run by its own staffs
+        Campaign c = land(day);
         for (int s = 0; s < 2; ++s) {
             Hq h;
             h.name = s ? "Army East" : "Army West", h.nation = uint8_t(s + 1), h.level = 2, h.stance = s ? Stance::Hold : Stance::Attack, h.cell = 25 * 90 + (s ? 50 : 40);
@@ -145,6 +147,20 @@ int main(int, char** argv) {
         int taken = 0;
         for (int c : a.ground->landCells) taken += a.ground->home[size_t(c)] == 2 && a.owner[size_t(c)] == 1;
         check(taken > 60, "the stronger army gains ground in twelve days: squares", taken);
+    }
+    {   // Whenever it is dated: chance and rhythms count from its first day. 1339 is 1 September 1939; 17 divides by nothing.
+        auto told = [](const Campaign& c) {
+            std::vector<int64_t> v;
+            for (auto& u : c.units) v.insert(v.end(), {u.cell, u.men, u.tanks, u.guns, u.cohesion, u.supply, u.ammo, u.fatigue, u.dug, u.cut, int64_t(u.state), int64_t(u.mission), u.endHour < 0 ? -1 : u.endHour - c.midnight()});
+            for (auto& w : c.wings) v.insert(v.end(), {w.planes, w.cell, w.zone});
+            for (auto& e : c.events) v.push_back(e.hour - c.midnight()), v.push_back(int64_t(e.text.size()));
+            for (uint8_t o : c.owner) v.push_back(o);
+            return v;
+        };
+        Campaign a = war(0), b = war(1339), d = war(17);
+        for (int i = 0; i < 24 * 12; ++i) a.step(), b.step(), d.step();
+        check(told(a) == told(b) && told(a) == told(d), "the same war whenever it is dated: numbers compared", double(told(a).size()));
+        check(b.hour == 1339 * 24 + 4 + 24 * 12 && dateOf(b.hour / 24) == "13 September 1939", "twelve days after 1 September 1939 it is the 13th", b.hour / 24);
     }
     {   // Saved, loaded, and run on: no difference, at any hour.
         Campaign a = war();

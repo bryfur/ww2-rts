@@ -1,4 +1,5 @@
 #include "weather.hpp"
+#include "calendar.hpp"
 #include "codec.hpp"
 #include "land.hpp"
 #include "world.hpp"
@@ -17,12 +18,12 @@ bool Weather::open(const std::string& path, std::string& error) {
     std::memcpy(h, b.data() + 8, 16);
     data_.resize(size_t(h[1]) * kSide * kSide * kFields);
     if (h[0] != uint32_t(kSide) || h[2] != 19390101 || h[1] < 2500 || ZSTD_decompress(data_.data(), data_.size(), b.data() + 24, h[3]) != data_.size()) { data_.clear(), error = path + " is not a weather file of this version"; return false; }
-    days_ = int(h[1]), first_ = 243;
+    days_ = int(h[1]), first_ = -calendar::dayOf(1939, 1, 1);
     return true;
 }
-void Weather::start(uint32_t seed, int real) {
+void Weather::start(uint32_t seed, int real, int day) {
     std::lock_guard l(mutex_);
-    seed_ = seed, real_ = real, grounds_.clear();
+    seed_ = seed, real_ = real, begin_ = day, grounds_.clear();
 }
 
 float Weather::raw(Field f, int day, int cell) const {
@@ -39,16 +40,17 @@ float Weather::raw(Field f, int day, int cell) const {
 
 // Weeks of eight days, each from a year of its own, run into each other over two days.
 int Weather::source(int day, int& other, float& mix) const {
-    const int own = first_ + day;
+    const int own = first_ + day, late = day - begin_;
+    const bool known = own >= 0 && own < days_;
     other = own, mix = 0;
-    if (day < real_ && own < days_) return own;
+    if (late < real_ && known) return own;
     auto drawn = [&](int week) {
         const uint32_t h = mix32(week, 0, seed_ * 2 + 1);
-        const int season = own % 365 + int(h >> 8) % 11 - 5;
+        const int season = (own % 365 + 365) % 365 + int(h >> 8) % 11 - 5;
         return ((int(h % 7) * 365 + season) % kPool + kPool) % kPool;
     };
-    const int since = day - real_, week = since / 8, in = since % 8;
-    if (in < 2) other = week ? drawn(week - 1) : own < days_ ? own : drawn(week), mix = in ? 0.33f : 0.67f;
+    const int since = late - real_, week = since >= 0 ? since / 8 : -((7 - since) / 8), in = since - week * 8;
+    if (in < 2) other = week ? drawn(week - 1) : known ? own : drawn(week), mix = in ? 0.33f : 0.67f;
     return drawn(week);
 }
 float Weather::value(Field f, int day, int cell) const {
@@ -67,7 +69,7 @@ std::shared_ptr<const Weather::Ground> Weather::ground(int day) const {
         for (auto& g : grounds_) if (g.first == day) return g.second;
     }
     auto g = std::make_shared<Ground>();
-    const int from = std::max(day - 100, -first_);
+    const int from = day - begin_ > 100 || begin_ < -first_ ? day - 100 : std::max(day - 100, -first_);        // not from before the table, unless the war itself begins there
     for (size_t c = 0; c < g->mud.size(); ++c) {
         const int cell = int(c);
         float wet = std::clamp((value(Soil, from, cell) - 0.27f) * 220, 0.0f, 30.0f), frost = 0, cold = 0, snow = value(Snow, from, cell);
@@ -91,14 +93,13 @@ std::shared_ptr<const Weather::Ground> Weather::ground(int day) const {
 }
 
 float Weather::month(double hours) {
-    double d = std::fmod(hours / 24 + 243, 365.25);
-    static constexpr int length[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
-    for (int m = 0; m < 12; ++m) { if (d < length[m]) return float(m + 1 + d / length[m]); d -= length[m]; }
-    return 12.99f;
+    const int day = int(std::floor(hours / 24));
+    const calendar::Date d = calendar::dateOf(day);
+    return float(d.month + (d.day - 1 + hours / 24 - day) / calendar::daysIn(d.year, d.month));
 }
 
 void Weather::sunAt(double hours, double lon, double lat, float& height, float& turn) {
-    const double rad = 3.14159265358979 / 180, date = 243 + hours / 24, dip = -23.44 * std::cos((date + 10) * 360 / 365.25 * rad) * rad;
+    const double rad = 3.14159265358979 / 180, date = calendar::dayOfYear(int(std::floor(hours / 24))) + hours / 24 - std::floor(hours / 24), dip = -23.44 * std::cos((date + 10) * 360 / 365.25 * rad) * rad;
     const double b = (date - 81) * 360 / 364 * rad, late = 9.87 * std::sin(2 * b) - 7.53 * std::cos(b) - 1.5 * std::sin(b);       // minutes the sundial is fast
     const double noon = hours - 1 + lon / 15 + late / 60, a = (noon - 12) * 15 * rad, l = lat * rad;                             // German time is an hour ahead of Greenwich
     const double s = std::sin(l) * std::sin(dip) + std::cos(l) * std::cos(dip) * std::cos(a);
@@ -129,7 +130,7 @@ Sky Weather::look(double hours, double x, double y, int slip) const {
     const int quarter = std::clamp(int(h / 6), 0, 3);
     auto share = [&](int c, int d, int q) {
         float sum = 0, mine = 0;
-        for (int k = 0; k < 4; ++k) { const float r = unit32(mix32(c, (d + slip) * 4 + k, seed_ + 77)); const float w = r * r * r; sum += w, mine = k == q ? w : mine; }
+        for (int k = 0; k < 4; ++k) { const float r = unit32(mix32(c, (d + slip - begin_) * 4 + k, seed_ + 77)); const float w = r * r * r; sum += w, mine = k == q ? w : mine; }
         return mine / (sum + 1e-4f);
     };
     auto fall = [&](int q) { const int d = q < 0 ? day - 1 : q > 3 ? day + 1 : day; return over([&](int c) { return std::max(0.0f, value(Rain, d + slip, c) - 0.6f) * share(c, d, (q + 4) % 4) / 6; }); };
@@ -149,7 +150,7 @@ Sky Weather::at(double hours, double x, double y) const { return look(hours, x, 
 Sky Weather::forecast(double now, double then, double x, double y) const {
     // A wrong forecast is the right weather a day or two early or late, which is how they mostly went wrong.
     const int lead = std::max(0, int(std::ceil((then - now) / 24)));
-    const auto issued = int(std::floor(now / 24));
+    const auto issued = int(std::floor(now / 24)) - begin_;
     const int region = int((x - kX0) / kRoot * 8) * 8 + int((y - kY0) / kRoot * 8);
     const uint32_t h = mix32(issued * 16 + lead, region, seed_ + 501);
     static constexpr float right[] = {1, 0.8f, 0.65f, 0.5f, 0.4f, 0.33f};

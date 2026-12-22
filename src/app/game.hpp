@@ -88,7 +88,8 @@ public:
     const sim::Battle* now() const { return now_.get(); }
     const sim::Battle* before() const { return before_.get(); }
     float between() const { return float(fraction_); }          // 0 = before(), 1 = now()
-    double minutes() const;                                     // since midnight, 1 September 1939, for display
+    double minutes() const;                                     // on the one calendar (src/calendar.hpp): since midnight, 1 January 1936
+    int begins = 0;                                             // midnight of the war's first day, in those minutes; the campaign layer keeps it
 
     // Time. What the player sets is the pace; main.cpp works out the speed from it once a frame, by how close one looks.
     Pace pace;
@@ -147,6 +148,7 @@ public:
     bool save(const std::string& name, const std::string& line, std::string& error);
     bool load(const std::string& path, std::string& error);     // a file that is refused changes nothing
     void newWar();                                              // back to the eve of it
+    void eve(int startHour) { begins = startHour / 24 * 1440, clock((startHour * 60 + 45) * 60); }      // of a war that begins at this hour of the calendar
     void clock(int seconds) { leave(), seconds_ = seconds, fraction_ = 1; }
     bool front = false;                                         // begin with the front page
     float paper = 1;                                            // size of papers, counters and letters
@@ -235,7 +237,7 @@ private:
     std::shared_ptr<sim::Battle> now_, before_;
     double fraction_ = 1;
     int stopped_ = -1;
-    int seconds_ = 285 * 60, span_ = 60, key_ = -1;             // it began at a quarter to five; the last step was a minute, or a beat
+    int seconds_ = 285 * 60, span_ = 60, key_ = -1;             // the last step was a minute, or a beat
 };
 
 class Layer {

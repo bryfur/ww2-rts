@@ -54,13 +54,13 @@ void Game::guns(std::vector<sim::FireTask> fires) {
 void Game::report(const std::string& line) {
     if (!trace) return;
     log.push_back(line);
-    printf("%d %s\n", int(minutes()), line.c_str()), fflush(stdout);
+    printf("%d %s\n", int(minutes()) - begins, line.c_str()), fflush(stdout);
 }
 
 bool Game::startMokra(map::World& world) {
     auto b = std::make_unique<sim::Battle>();
     scenario::Scene s;
-    if (!scenario::mokra(world, *b, s, {})) return false;
+    if (!scenario::mokra(world, *b, s, {.day = begins / 1440})) return false;
     if (staff) for (auto& h : b->headquarters) if (h.side == player) h.automatic = h.asks = true;
     enter(std::move(b), s, "Mokra");
     return true;

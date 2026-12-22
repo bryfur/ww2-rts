@@ -726,7 +726,7 @@ void Campaign::reserves() {
             Unit& u = units[i];
             if (u.nation != me || !u.inField() || u.state != State::Ready || u.held || u.train != Rail::None || types[size_t(u.type)].kind == Type::Fortress) continue;
             if (u.hq >= 0 && hqs[size_t(u.hq)].level < 3) continue;
-            if (hour < 26) continue;
+            if (warAge() < 26) continue;
             int best = -1;
             float need = -1e9f;
             for (int h : armies) {
@@ -786,7 +786,7 @@ void Campaign::reserves() {
         std::vector<int> quiet, needy;
         float beaten = 0;
         for (int h : armies) (hqs[size_t(h)].stance == Stance::Attack ? quiet : needy).push_back(h);
-        if (quiet.empty() || needy.empty() || hour < 24 * 12) continue;
+        if (quiet.empty() || needy.empty() || warAge() < 24 * 12) continue;
         for (int h : quiet) beaten = std::max(beaten, expected(me, hqs[size_t(h)].cell, 15));
         float own = 0;
         for (int h : quiet) for (int j : under_[size_t(h)]) own += power(units[size_t(j)], true);

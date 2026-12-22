@@ -132,10 +132,10 @@ std::vector<std::string> Economy::report(const Month& m) const {
     // What was done is told by the calendar of the real war, whatever this one has become.
     if (m.month < monthOf(day_)) {
         const auto told = record(D, m.month);
-        say(m.month < 0 ? "From the record of these years as they were:" : "From the record of the war as it was:");
+        say(m.month < kBase ? "From the record of these years as they were:" : "From the record of the war as it was:");
         auto tell = [&](bool others) { for (auto* f : told) if (f->by.empty() != others) say(f->text + (f->confidence.empty() || f->confidence == "high" ? "" : " (The figures are uncertain.)") + " [" + f->source + "]"); };
         tell(false);
-        say(m.month < 0 ? "This record is not complete. In every month German officials, police, party men and SS persecuted, locked up and robbed people in their own country, and many others looked on or gained by it." : "This record is not complete. In every month of the war Germans murdered, starved, deported and robbed people in the lands they held.");
+        say(m.month < kBase ? "This record is not complete. In every month German officials, police, party men and SS persecuted, locked up and robbed people in their own country, and many others looked on or gained by it." : "This record is not complete. In every month of the war Germans murdered, starved, deported and robbed people in the lands they held.");
         if (std::any_of(told.begin(), told.end(), [](auto* f) { return !f->by.empty(); })) say("What the forces and the police of others did:"), tell(true);
     }
     return out;

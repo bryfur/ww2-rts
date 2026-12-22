@@ -9,6 +9,7 @@
 #include <SDL3/SDL.h>
 #include <fstream>
 #include <sstream>
+#include <set>
 
 namespace ui {
 using namespace campaign;
@@ -68,9 +69,33 @@ static std::vector<std::vector<std::string>> rows(const std::string& file, const
     }
     return out;
 }
+static std::string iso(int day) { const calendar::Date d = calendar::dateOf(day); return say("%04d-%02d-%02d", d.year, d.month, d.day); }
+// Whether a line of the record belongs to this world, and with which month's paper it comes: record_needs.tsv.
+static const std::vector<std::vector<std::string>>& needs() {
+    static const auto all_ = [] {
+        std::vector<std::vector<std::string>> all;
+        for (const char* k : {"FR", "GB", "SU", "IT", "ES"}) for (auto& f : rows(countries() + "/record_needs.tsv", k)) if (f.size() > 5) all.push_back(f);
+        return all;
+    }();
+    return all_;
+}
+static bool belongs(const Campaign& c, const std::string& id, const std::string& of, const std::vector<std::string>& line, std::string& told) {
+    told = of;
+    bool any = false, yes = false;
+    for (auto& f : needs()) {
+        if (f[0] != id || of < f[1] || of > f[2] || (f[3] != "*" && line[1].find(f[3]) == std::string::npos && line[2].find(f[3]) == std::string::npos)) continue;
+        any = true;
+        if (!f[4].empty()) { const int day = c.cabinets ? c.cabinets.states.since(f[4]) : -1; told = day < 0 ? "" : iso(day).substr(0, 7); }
+        states::Facts facts;
+        std::string error;
+        if (f[5] == "never" || !c.cabinets) continue;
+        if (!states::parse(*c.cabinets.data, f[5], facts, error)) { fprintf(stderr, "record_needs.tsv: %s\n", error.c_str()); continue; }
+        yes |= c.cabinets.states.holds(facts);
+    }
+    return !any || yes;
+}
 static std::string monthWords(int month) { const calendar::Date d = calendar::dateOfMonth(month); return std::string(calendar::monthName(d.month)) + " " + std::to_string(d.year); }
 
-static std::string iso(int day) { const calendar::Date d = calendar::dateOf(day); return say("%04d-%02d-%02d", d.year, d.month, d.day); }
 
 // What kind of state this is, before anything is played: opening.tsv of his country.
 static void opening(app::Game& g, std::map<std::string, int>& put) {
@@ -101,14 +126,18 @@ void Ui::records(app::Game& g) {
     const std::string me = idOf(c, g.nation);
     if (me != "DE") {                                           // month, by, text, source
         const std::string of = iso(calendar::dayOf(calendar::dateOfMonth(month))).substr(0, 7);
-        for (auto& f : rows(countries() + "/" + me + "/record.tsv", of)) if (f.size() > 2) q.entries.push_back({(f[1].empty() ? "" : f[1] + ". ") + f[2], f.size() > 3 ? titles(f[3], me) : ""});
+        std::string told;
+        auto put = [&](const std::string& from) { for (auto& f : rows(countries() + "/" + me + "/record.tsv", from)) if (f.size() > 2 && belongs(c, me, from, f, told) && told == of) q.entries.push_back({(f[1].empty() ? "" : f[1] + ". ") + f[2], f.size() > 3 ? titles(f[3], me) : ""}); };
+        std::set<std::string> waiting{of};                      // and lines of other months that come with an act of this one
+        for (auto& f : needs()) if (f[0] == me && !f[4].empty()) waiting.insert(f[1]);
+        for (auto& k : waiting) put(k);
     } else if (c.home.files && c.home.files->data) for (auto* f : nation::record(*c.home.files->data, month)) {
         app::Paper::Entry e{f->text + (f->confidence.empty() || f->confidence == "high" ? "" : " The figures are uncertain."), titles(f->source, me)};
         if (!f->by.empty()) e.text = f->by + ". " + e.text;
         if (f->placed) e.placed = true, map::project(f->lon, f->lat, e.x, e.y);
         q.entries.push_back(std::move(e));
     }
-    if (!q.entries.empty()) g.papers.push_back(std::move(q));
+    if (!q.entries.empty()) g.report(say("record of %s: %zu lines", q.title.c_str(), q.entries.size())), g.papers.push_back(std::move(q));
 }
 
 void Ui::readSheet(Paint& p, app::Game& g, const app::Paper& q) {
@@ -158,6 +187,11 @@ void Ui::readSheet(Paint& p, app::Game& g, const app::Paper& q) {
         for (int i = 0; i < readTop_; ++i) above += rows[size_t(i)].high;
         const float room = bottom - top;
         p.t.box(x0 + w - 14 * s, top + room * above / all, x0 + w - 12 * s, top + room * std::min(1.0f, (above + room) / all), alpha(kInk, 0.35f));
+    }
+    if (readTop_ < last) {                                      // there is more below: nobody has to know that the wheel turns a paper
+        int next = readTop_;
+        for (float room = bottom - top - 40 * s; next < last && (room -= rows[size_t(next)].high) > 0;) ++next;
+        button(p, {x, y0 + h - 44 * s, x + 108 * s, y0 + h - 18 * s}, "Read on", 0, false, [this, next] { readTop_ = next, sound::play(sound::Cue::Paper); }, kBlue, "read:on");
     }
     if (g.papers.size() > 1) for (size_t i = 0; i < g.papers.size(); ++i) if (g.papers[i].id == q.id)
         button(p, {e - 226 * s, y0 + h - 44 * s, e - 118 * s, y0 + h - 18 * s}, "Next paper", 0, false, [this, next = g.papers[(i + 1) % g.papers.size()].id] { open_ = next, choice_ = -1, readTop_ = 0; }, kBlue, "papers:next");

@@ -162,7 +162,7 @@ void Ui::reset(app::View& v, app::Game& g) {
     }
     notes_.clear(), drafts_.clear(), first_.clear(), g.selected.clear(), known_.clear(), briefed_ = false;
     for (auto& s : groups_) s.clear();
-    heard_ = 0, task_ = planOf_ = fire_ = declined_ = -1, option_ = 0, tool_ = Tool::None, day_ = crossed_ = false, dayShown_ = g.place != "Mokra", scroll_ = forceTop_ = 0;
+    heard_ = 0, task_ = planOf_ = fire_ = declined_ = -1, option_ = 0, tool_ = Tool::None, day_ = crossed_ = false, dayShown_ = g.place != "Mokra" || (g.war && idOf(*g.war, g.nation) != "DE"), scroll_ = forceTop_ = 0;
     wire_.clear(), idle_.clear(), battle_ = key, briefing_ = false;
     tableSize_ = g.now() ? g.now()->companies.size() : 0, tableName_ = g.place, selection_.clear();
     if (!g.now()) return;
@@ -571,7 +571,7 @@ void Ui::watch(app::Game& g) {
         heardTick_ = e.tick;
         late_ = e.tick + 3 < b.tick;                            // read up on afterwards: no call for that
         if (e.company < 0 && e.battalion < 0) {                 // a staff or aircraft of ours; the enemy's are not ours to know
-            if (e.side == int(g.player)) note(e.tick, e.text + (e.text.find("bombers") != std::string::npos ? ", " + words_.near(g, e.x, e.y) : ""), 0, {g.scene.x + e.x, g.scene.y + e.y});
+            if (e.side == int(g.player)) note(e.tick, e.text + (e.text.find("bombers") != std::string::npos || e.text.find("bridge") != std::string::npos ? ", " + words_.near(g, e.x, e.y) : ""), 0, {g.scene.x + e.x, g.scene.y + e.y});
             continue;
         }
         if (e.company >= 0) {
@@ -581,7 +581,10 @@ void Ui::watch(app::Game& g) {
             if (own(g, e.company)) {
                 std::string text = e.text;                      // whose it is stands above the order of battle
                 if (text.starts_with(c.name)) text.replace(0, c.name.size(), Words::bare(g, c));
-                note(e.tick, text, 2, at), happens(g, CompanyBreaks, text, at, c.battalion);
+                const bool laid = text.find("at a bridge") != std::string::npos;
+                if (laid) text += ", " + words_.near(g, e.x, e.y);
+                if (laid) note(e.tick, text, 0, {g.scene.x + e.x, g.scene.y + e.y});
+                else note(e.tick, text, 2, at), happens(g, CompanyBreaks, text, at, c.battalion);
             }
             else if (c.side != g.player && c.seen >= 600 && !late_) note(e.tick, "Enemy: " + article(types[c.type].name) + e.text.substr(std::min(c.name.size(), e.text.size())), 1, at);
             continue;
@@ -740,6 +743,7 @@ bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g
         rightDown_ = false;
         if (moved_) return true;
         if (tool_ != Tool::None) { tool_ = Tool::None; return true; }
+        if (bridgeOrder(g, x, y)) return true;
         Spot at;
         auto under = unitsAt(v, g, x, y);
         int on = under.empty() ? -1 : under[0];
@@ -770,6 +774,7 @@ bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g
     if (!boxing_) return onPaper_;
     boxing_ = false;
     bool add = (mod_ & SDL_KMOD_SHIFT) != 0;
+    if (!moved_ && bridgeOpen(x, y)) return true;
     if (!moved_) {
         auto under = unitsAt(v, g, x, y);
         int on = under.empty() ? -1 : under[0];
@@ -891,11 +896,11 @@ void Ui::overlay(app::View& v, app::Game& g) {
         return;
     }
     drawOthers(p, g);
-    if (g.now()) drawGrips(p, g), drawSelection(p, g);
+    if (g.now()) drawBridges(p, g), drawGrips(p, g), drawSelection(p, g);
     clockSheet(p, g), traySheet(p, g);
     if (g.now()) {
         pointed_ = g.hovered >= 0 && own(g, g.hovered) ? g.now()->companies[size_t(g.hovered)].battalion : -1;
-        telegram(p, g);
+        bridgeSlip(p, g), telegram(p, g);
         if (papers_) {
             forceSheet(p, g), diarySheet(p, g);
             if (briefing_) briefSheet(p, g);
@@ -952,6 +957,7 @@ void Ui::publish(app::View& v, app::Game& g) {
         if (q.ok && free(q.x, q.y)) put("unit:" + c.name, q.x, q.y);
     }
     for (auto& k : words_.places) if (Pixel q = p.at({k.x, k.y}); q.ok && free(q.x, q.y)) put("place:" + k.name, q.x, q.y);
+    for (auto& k : spans_) if (free((k.r.x0 + k.r.x1) / 2, (k.r.y0 + k.r.y1) / 2)) put(say("span:%zu", k.bridge), (k.r.x0 + k.r.x1) / 2, (k.r.y0 + k.r.y1) / 2);
     const auto fires = guns(g);
     if (artillery(g) && fire_ >= 0 && fire_ < int(fires.size()))
         if (Pixel q = p.at({g.scene.x + fires[size_t(fire_)].x, g.scene.y + fires[size_t(fire_)].y}); q.ok && free(q.x, q.y)) put("grip:fire", q.x, q.y);

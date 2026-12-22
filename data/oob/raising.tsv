@@ -408,14 +408,9 @@ bul_k2	division	2nd Cavalry Division	1936-03-15			42.482	26.500	bul_k1	0	Regimen
 gre_d7	division	VII Infantry Division	1939-09-20		Drama	41.150	24.150	gre_d6,gre_d11	0	26th, 71st, 92nd Infantry	gre_works	greekworks	6	memory	low	
 gre_d13	division	XIII Infantry Division	1939-12-31		Mytilene	39.107	26.555	gre_d12	0	Reservists of the islands	gre_works	greekworks	1	enwiki	high	Broken up between the wars; back with the mobilisation plan of December 1939, on its feet in October 1940
 gre_d14	division	XIV Infantry Division	1939-12-31		Xanthi	41.142	24.884	gre_d12	0	41st, 80th, 93rd Infantry	gre_works	greekworks	1	enwiki,memory	medium	Broken up between the wars; back with the mobilisation plan of December 1939
-tur_d8	division	8th Infantry Division	1939-10-01			41.150	28.460	tur_c5	0	Regiments given by the corps	tur_more	montreux	9	enwiki,ours	low	
-tur_d22	division	22nd Infantry Division	1939-10-01			41.074	28.246	tur_c12	0	Regiments given by the corps	tur_more	montreux	9	enwiki,ours	low	
-tur_d23	division	23rd Infantry Division	1939-10-01			41.407	27.355	tur_c5	0	Regiments given by the corps	tur_more	montreux	9	enwiki,ours	low	
-tur_d24	division	24th Infantry Division	1939-10-01			40.855	26.633	tur_c3	0	Regiments given by the corps	tur_more	montreux	9	enwiki,ours	low	
-tur_d33	division	33rd Infantry Division	1939-10-01			41.670	26.570	tur_c3	0	Regiments given by the corps	tur_more	montreux	9	enwiki,ours	low	
-tur_d16	division	16th Infantry Division	1939-10-01			40.146	26.406	tur_c6	0	Regiments given by the corps	tur_more	montreux	9	enwiki,ours	low	
-tur_d57	division	57th Infantry Division	1939-10-01			39.790	26.340	tur_c12	0	Regiments given by the corps	tur_more	montreux	9	enwiki,ours	low	
-tur_d4	division	4th Infantry Division	1939-10-01			40.408	26.672	tur_c6	0	Regiments given by the corps	tur_more	montreux	9	enwiki,ours	low	
+tur_d28	division	28th Infantry Division	1938-06-01			41.670	26.570	tur_d61,tur_c3	0	Regiments given by the corps in Thrace	tur_more	montreux	9	yuksel,ours	medium	Not in the lists of 1933 and 1934, at Edirne on 27 April 1939; the day is ours
+tur_mb39	brigade	39th Mountain Brigade	1938-06-01			37.025	36.632	tur_d7,tur_c5	0	48th Mountain Regiment and others	tur_more	montreux	9	yuksel,ours	medium	Before Hatay; in the list of 27 April 1939, the day is ours
+tur_mb20	brigade	20th Mountain Brigade	1938-06-01			37.940	40.260	tur_d17,tur_c7	0	Regiments given by the corps	tur_more	montreux	9	yuksel,ours	low	In the list of 27 April 1939, the day is ours
 fin_d4	division	4th Infantry Division	1939-10-20			60.500	28.800	fin_p2	0	Reservists of three districts of the Civil Guard	fin_call	level:FI-3	0.4	fiwiki,wwar,ours	medium	The staff's parent is ours; men and arms come from the districts, not from the garrisons
 fin_d5	division	5th Infantry Division	1939-10-20			60.620	29.050	fin_p2	0	Reservists of three districts of the Civil Guard	fin_call	level:FI-3	0.4	fiwiki,wwar,ours	medium	The staff's parent is ours; men and arms come from the districts, not from the garrisons
 fin_d6	division	6th Infantry Division	1939-10-20			60.920	27.560	fin_p1	0	Reservists of three districts of the Civil Guard	fin_call	level:FI-3	0.4	fiwiki,wwar,ours	medium	The staff's parent is ours; men and arms come from the districts, not from the garrisons

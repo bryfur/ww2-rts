@@ -1,0 +1,275 @@
+date	side	army	corps	unit	kind	place	lat	lon	commander	units	men	as_of	source	confidence	note
+# The two armies of the civil war in Spain by division at the turn of each year (July 1936 is in spain_1936-07.tsv). History's course, the measure: the game's own war makes its own armies.
+# units: the brigades of a government division, numbers as in spain_brigades.tsv; a rebel division had half brigades or groups of battalions, eleven to thirteen battalions in all, told only where known.
+# as_of: the last table of the division before the day; empty: told of the day itself or of the whole life of the division. place: the sector of the division, put by hand into the sector the source names for its corps or front, a day's march wrong at worst where confidence is high or medium.
+# men only where told. A mixed brigade had 3,900 men on paper and 2,000 to 3,000 in the field; the Army of the East and of the Ebro had 260 battalions with 150,000 men in December 1938 (rovira).
+1936-12-31	government	Centre (Miaja and Pozas)	I	1st Division	division	Buitrago	40.997	-3.638		26,27,28		1936-12-15	eswiki	high	
+1936-12-31	government	Centre (Miaja and Pozas)	I	2nd Division	division	Cercedilla	40.741	-4.056		29,30,31		1936-12-15	eswiki	high	
+1936-12-31	government	Centre (Miaja and Pozas)	I	3rd Division	division	El Escorial	40.583	-4.127		32,33,34		1936-12-15	eswiki	high	
+1936-12-31	government	Centre (Miaja and Pozas)	I	8th Division	division	El Pardo	40.522	-3.775		35,37,44		1936-12-15	eswiki	high	
+1936-12-31	government	Centre (Miaja and Pozas)	Madrid	4th Division	division	Usera	40.383	-3.707		1,36,41		1936-12-31	eswiki	high	
+1936-12-31	government	Centre (Miaja and Pozas)	Madrid	5th Division	division	Pozuelo	40.435	-3.813		5,38,39		1936-12-15	eswiki	high	
+1936-12-31	government	Centre (Miaja and Pozas)	Madrid	6th Division	division	Madrid	40.417	-3.703		4,42,43		1936-12-31	eswiki	high	
+1936-12-31	government	Centre (Miaja and Pozas)	Madrid	7th Division	division	Casa de Campo	40.419	-3.753		2,40,68		1936-12-15	eswiki	high	
+1936-12-31	government	Centre (Miaja and Pozas)	Tajo-Jarama	9th Division	division	Aranjuez	40.031	-3.602		45,46,47		1936-12-15	eswiki	high	
+1936-12-31	government	Centre	Guadalajara	Troops of Guadalajara	brigades	Guadalajara	40.633	-3.167	Lacalle	65,66,71,72			eswiki	low	The 12th Division from 28 February 1937
+1936-12-31	government	Centre	reserve	International Brigades before Madrid	brigades	Valdemorillo	40.502	-4.067		XI,XII	3500		eswiki,memory	medium	On the Corunna road at the turn of the year
+1936-12-31	government	Centre	Extremadura	Troops of Extremadura	brigades	Don Benito	38.955	-5.862		62,63	10000		eswiki,memory	low	
+1936-12-31	government	South	Córdoba	Troops of the Córdoba front	brigades	Andújar	38.039	-4.051		16,20,24,25,XIV	12000		eswiki,memory	low	XIVth Brigade at Lopera from 24 December
+1936-12-31	government	South	Málaga	Columns of the Málaga sector	columns	Málaga	36.720	-4.420	Villalba	the later 51,52,55	12000		eswiki,memory	low	Fell on 8 February 1937
+1936-12-31	government	South	Granada	Columns of the Jaén and Granada fronts	columns	Guadix	37.300	-3.136		Maroto and others, the later 76 to 80	8000		eswiki,memory	low	
+1936-12-31	government	Levante	Teruel	Columns before Teruel	columns	Teruel front	40.420	-1.100		Iron Column, Torres-Benedito, Eixea-Uribe, Peire, Del Rosal; 22, XIII	15000		eswiki,memory	medium	Attacked the town on 27 December in vain
+1936-12-31	government	Catalonia	Aragon front	Ascaso column	column	Huesca front	42.090	-0.320	Jover	the later 28th Division	6000		eswiki,memory	medium	
+1936-12-31	government	Catalonia	Aragon front	Red and Black column	column	Huesca front	42.090	-0.320		the later 127	2000		eswiki,memory	medium	
+1936-12-31	government	Catalonia	Aragon front	Lenin column of the POUM	column	Huesca front	42.090	-0.320	Rovira	the later 29th Division	3500		eswiki,memory	medium	
+1936-12-31	government	Catalonia	Aragon front	Karl Marx column	column	Tardienta	41.977	-0.538	del Barrio	the later 27th Division	5000		eswiki,memory	medium	
+1936-12-31	government	Catalonia	Aragon front	Durruti column	column	Bujaraloz	41.498	-0.153	Sanz	the later 26th Division	6000		eswiki,memory	medium	Part of it before Madrid, where Durruti was killed on 20 November
+1936-12-31	government	Catalonia	Aragon front	Ortiz and Carod-Ferrer columns	column	Alcañiz	41.050	-0.133	Ortiz	the later 25th Division	5000		eswiki,memory	medium	
+1936-12-31	government	Catalonia	Aragon front	Macià-Companys column	column	Alcañiz	41.050	-0.133		the later 131, 132	2500		eswiki,memory	medium	
+1936-12-31	government	Catalonia	home	1st to 3rd divisions of the Catalan army	staffs	Barcelona	41.387	2.170	de la Peña	on paper nine regiments of 6,500	40000		eswiki	high	Decree of 6 December, more in theory than in fact
+1936-12-31	government	North	Basque army	Euzko Gudarostea	battalions	Bilbao	43.263	-2.935	Montaud	about 40 battalions of the parties and unions	25000		eswiki,memory	medium	45,000 in the line of 75,000 called up at the end of March 1937
+1936-12-31	government	North	Santander	Battalions of Santander	battalions	Santander	43.462	-3.810	García Vayas	about 25 battalions	15000		eswiki,memory	low	
+1936-12-31	government	North	Asturias	Battalions of Asturias	battalions	Gijón	43.541	-5.664	Linares	about 60 battalions before Oviedo	35000		eswiki,memory	low	
+1936-12-31	rebels	North	I (Madrid)	Reinforced Division of Madrid	division	Getafe	40.305	-3.731	Orgaz	I (Rada), II (Sáenz de Buruaga), III (Barrón), IV (Asensio)	40000		eswiki	high	Set up on 5 December, four brigades over the whole front of Madrid and the Tagus, more men than a corps; 19,000 in the five brigades of attack in February
+1936-12-31	rebels	North	I (Madrid)	Division Soria	division	Sigüenza	41.069	-2.643	Moscardó	three brigades and a sector	20000		eswiki	high	Set up on 3 October; 20,000 men in March 1937
+1936-12-31	rebels	North	I (Madrid)	Division Ávila	division	Ávila	40.657	-4.681	Serrador		20027		eswiki	high	Men of March 1937, 89 guns
+1936-12-31	rebels	North	V	5th Division of Zaragoza	territorial division	Zaragoza	41.649	-0.889	Ponte	sectors of Huesca, Zaragoza, Teruel and Calatayud	30000		eswiki,memory	medium	Became the V Corps with divisions 50 to 52 in spring 1937
+1936-12-31	rebels	North	VI	6th Division, first group	brigades	Vergara	43.118	-2.414	Solchaga	the later brigades I to IV of Navarre	27914		eswiki	high	Order of 6 December; men of the four brigades at the end of March 1937, 32 battalions
+1936-12-31	rebels	North	VI	6th Division, second group	territorial division	Burgos	42.344	-3.697	López-Pinto	front of Santander, the later brigades of Castile	15000		eswiki,memory	low	
+1936-12-31	rebels	North	VII	7th Division of Valladolid	territorial division	Valladolid	41.652	-4.725	Saliquet	garrisons and the front of León	10000		eswiki,memory	low	Saliquet led the I Corps too
+1936-12-31	rebels	North	VIII	8th Division of Galicia	territorial division	Oviedo	43.362	-5.849	Aranda	columns of Galicia and the garrison of Oviedo	30000		eswiki,memory	medium	
+1936-12-31	rebels	South	Seville	2nd Division of Seville	territorial division	Sevilla	37.389	-5.984	Queipo de Llano	columns of the Córdoba, Granada and Málaga fronts, among them Varela, Redondo, Borbón	35000		eswiki,memory	medium	
+1936-12-31	rebels	South	Extremadura	Troops of Extremadura	brigades	Mérida	38.916	-6.344	Cañizares		8000		memory	low	
+1936-12-31	rebels	Africa	Africa	Garrison of Morocco	garrison	Tetuán	35.590	-5.330	Orgaz	what stayed behind, new tabors in training	20000		memory	low	
+1936-12-31	rebels	islands	islands	Garrisons of the Balearics and Canaries	garrison	Palma	39.570	2.650		infantry regiments 36, 38 and 39, new battalions	15000		memory	low	
+1936-12-31	rebels	Italian corps	Italian corps	First blackshirt battalions	brigades	Cádiz	36.527	-6.289	Roatta		3000		enwiki,memory	medium	Landed on 22 December; the rows of spain_contingents.tsv tell the rest
+1937-12-31	government	Centre (Miaja)	I	1st Division	division	Buitrago	40.997	-3.638		26,27		1937-12-15	eswiki	high	
+1937-12-31	government	Centre (Miaja)	I	2nd Division	division	Cercedilla	40.741	-4.056		29,30,31		1937-12-15	eswiki	high	
+1937-12-31	government	Centre (Miaja)	I	3rd Division	division	El Escorial	40.583	-4.127		XIV,33,34		1937-12-15	eswiki	high	
+1937-12-31	government	Centre (Miaja)	I	69th Division	division	Guadarrama	40.673	-4.089		28,99,105		1937-12-15	eswiki	high	
+1937-12-31	government	Centre (Miaja)	II	4th Division	division	Usera	40.383	-3.707		41		1937-06-15	eswiki	medium	its table names the 36 too, which a later one has with the 65; its table names the 57 too, which a later one has with the 41
+1937-12-31	government	Centre (Miaja)	II	6th Division	division	Madrid	40.417	-3.703		43,75,149		1937-12-15	eswiki	high	
+1937-12-31	government	Centre (Miaja)	II	7th Division	division	Casa de Campo	40.419	-3.753		4,40,53		1937-12-15	eswiki	high	
+1937-12-31	government	Centre (Miaja)	II	18th Division	division	Vallecas	40.380	-3.660		8,19,150		1937-12-15	eswiki	high	
+1937-12-31	government	Centre (Miaja)	II	65th Division	division	Carabanchel	40.383	-3.735		36,42		1937-12-15	eswiki	high	
+1937-12-31	government	Centre (Miaja)	III	9th Division	division	Aranjuez	40.031	-3.602		24,45		1937-12-15	eswiki	high	
+1937-12-31	government	Centre (Miaja)	III	13th Division	division	Arganda	40.301	-3.438	Hilario Fernández Recio	5,107,110		1937-12-15	eswiki	high	
+1937-12-31	government	Centre (Miaja)	III	15th Division	division	Morata de Tajuña	40.228	-3.437		17,18		1937-12-15	eswiki	high	
+1937-12-31	government	Centre (Miaja)	III	16th Division	division	Tarancón	40.008	-3.007		23,66,77,1st Cavalry Brigade		1937-12-15	eswiki	high	
+1937-12-31	government	Centre (Miaja)	IV	12th Division	division	Guadalajara	40.633	-3.167	Francisco Jiménez Durán	35,50,90		1937-12-15	eswiki	high	
+1937-12-31	government	Centre (Miaja)	IV	14th Division	division	Cifuentes	40.784	-2.622		70,98		1937-12-15	eswiki	high	
+1937-12-31	government	Centre (Miaja)	IV	17th Division	division	Brihuega	40.760	-2.871	Esteban Rovira Pacheco	38,71		1937-10-15	eswiki	medium	
+1937-12-31	government	Centre (Miaja)	VI	5th Division	division	El Pardo	40.522	-3.775		39,48,112		1937-12-15	eswiki	high	
+1937-12-31	government	Centre (Miaja)	VI	8th Division	division	El Pardo	40.522	-3.775		37,44		1937-04-04	eswiki	medium	
+1937-12-31	government	Centre (Miaja)	VI	10th Division	division	Valdemorillo	40.502	-4.067		2,7,111		1937-08-10	eswiki	medium	
+1937-12-31	government	Levante (Hernández Saravia)	XIII	39th Division	division	Mora de Rubielos	40.251	-0.752		22,64,96		1937-12-15	eswiki	high	
+1937-12-31	government	Levante (Hernández Saravia)	XIII	42nd Division	division	Alfambra	40.548	-1.033		59,61,151		1937-12-15	eswiki	high	
+1937-12-31	government	Levante (Hernández Saravia)	XVIII	34th Division	division	Teruel front	40.420	-1.100		3,68		1937-12-15	eswiki	high	
+1937-12-31	government	Levante (Hernández Saravia)	XVIII	64th Division	division	Villastar	40.278	-1.153		16,81,83		1937-12-15	eswiki	high	
+1937-12-31	government	Levante (Hernández Saravia)	XIX	41st Division	division	Guadalaviar	40.385	-1.718		57,58,97		1937-12-15	eswiki	high	
+1937-12-31	government	Levante (Hernández Saravia)	XX	40th Division	division	Teruel	40.345	-1.106	Andrés Nieto Carmona	82,84,87		1937-12-15	eswiki	high	Took the town house by house until 8 January 1938
+1937-12-31	government	Levante (Hernández Saravia)	XX	68th Division	division	Castralvo	40.306	-1.087	Rafael Trigueros Sánchez-Rojas	218,219,220		1937-12-15	eswiki	high	
+1937-12-31	government	Levante (Hernández Saravia)	XXII	11th Division	division	Concud	40.383	-1.149	Enrique Líster Forján	1,9,100		1937-12-15	eswiki	high	
+1937-12-31	government	Levante (Hernández Saravia)	XXII	25th Division	division	San Blas	40.345	-1.178		116,117,118		1937-12-15	eswiki	high	
+1937-12-31	government	Manoeuvre	V	35th Division	division	Alcañiz	41.050	-0.133	Karol Świerczewski	XI,XV,32		1937-12-15	eswiki	high	
+1937-12-31	government	Manoeuvre	V	46th Division	division	Alcañiz	41.050	-0.133	Valentín González González	10,101,209		1937-08-15	eswiki	medium	
+1937-12-31	government	Manoeuvre	V	47th Division	division	Alfambra	40.548	-1.033		49,69		1937-12-15	eswiki	high	
+1937-12-31	government	Manoeuvre	XVIII	70th Division	division	Híjar	41.175	-0.451	Nilamón Toral	95,92		1937-11-15	eswiki	high	
+1937-12-31	government	Manoeuvre	XVIII	72nd Division	division	Híjar	41.175	-0.451		94,224			eswiki	medium	
+1937-12-31	government	Manoeuvre	XX	66th Division	division	Tarancón	40.008	-3.007		212,213,214		1937-11-15	eswiki	high	
+1937-12-31	government	Manoeuvre	XX	67th Division	division	Tarancón	40.008	-3.007	Fulgencio González Gómez	215,216,217		1937-11-15	eswiki	high	
+1937-12-31	government	Manoeuvre	XXI	27th Division	division	Perales del Alfambra	40.635	-1.000		122,123,124			eswiki	high	
+1937-12-31	government	Manoeuvre	XXI	28th Division	division	Montalbán	40.833	-0.801	Gregorio Jover	125,126,127		1937-12-15	eswiki	high	
+1937-12-31	government	Manoeuvre	XXI	45th Division	division	Caspe	41.234	-0.040	Hans Kahle	XII,XIII		1937-12-15	eswiki	high	
+1937-12-31	government	East (Pozas)	X	31st Division	division	Barbastro	42.036	0.127		133,134,135		1937-06-15	eswiki	medium	
+1937-12-31	government	East (Pozas)	X	43rd Division	division	Boltaña	42.446	0.067	José Escassi Cerrada	72,102,130			eswiki	high	
+1937-12-31	government	East (Pozas)	XI	26th Division	division	Bujaraloz	41.498	-0.153	Ricardo Sanz García	119,120,121			eswiki	high	
+1937-12-31	government	East (Pozas)	XI	32nd Division	division	Sariñena	41.792	-0.158		137,140,141		1937-06-15	eswiki	medium	
+1937-12-31	government	East (Pozas)	XII	24th Division	division	Azaila	41.290	-0.489	Miguel Yoldi Beroiz	6,153		1937-12-15	eswiki	high	
+1937-12-31	government	East (Pozas)	XII	30th Division	division	Belchite	41.306	-0.755	Jesús Pérez Salas	131,132,146		1937-12-15	eswiki	high	
+1937-12-31	government	East (Pozas)	XII	44th Division	division	Quinto	41.423	-0.497	Primitivo Peire Cabaleiro	143,144,145		1937-12-15	eswiki	high	
+1937-12-31	government	East (Pozas)	reserve	33rd Division	division	Caspe	41.234	-0.040		136,138,139		1937-06-15	eswiki	medium	
+1937-12-31	government	Extremadura (Burillo)	VII	36th Division	division	Don Benito	38.955	-5.862		47,62,104,113		1937-12-15	eswiki	high	
+1937-12-31	government	Extremadura (Burillo)	VII	37th Division	division	Castuera	38.723	-5.545		20,63,91,109		1937-06-15	eswiki	medium	
+1937-12-31	government	Extremadura (Burillo)	VIII	19th Division	division	Pozoblanco	38.379	-4.848		52,88		1937-12-15	eswiki	high	its table names the 114 too, which a later one has with the 63
+1937-12-31	government	Extremadura (Burillo)	VIII	38th Division	division	Pozoblanco	38.379	-4.848	Francisco Blanco Pedraza	103,115		1937-06-15	eswiki	medium	its table names the 6 too, which a later one has with the 24; its table names the 114 too, which a later one has with the 63
+1937-12-31	government	Extremadura (Burillo)	VIII	63rd Division	division	Hinojosa del Duque	38.502	-5.148		25,86,114		1937-12-15	eswiki	high	
+1937-12-31	government	Andalusia	IX	20th Division	division	Martos	37.722	-3.967		89		1937-04-15	eswiki	medium	its table names the 92 too, which a later one has with the 70; its table names the 52 too, which a later one has with the 19
+1937-12-31	government	Andalusia	IX	21st Division	division	Jaén	37.770	-3.790		76,79,80		1937-04-15	eswiki	medium	
+1937-12-31	government	Andalusia	IX	22nd Division	division	Guadix	37.300	-3.136	Francisco Menoyo Baños	51,78,93		1937-06-15	eswiki	medium	
+1937-12-31	government	Andalusia	XXIII	23rd Division	division	Berja	36.847	-2.949		85,54,147		1937-12-15	eswiki	high	
+1937-12-31	government	Andalusia	XXIII	71st Division	division	Albuñol	36.791	-3.204		55,221		1937-12-15	eswiki	high	
+1937-12-31	rebels	North	Moroccan (Yagüe)	4th Division of Navarre	division	Teruel front	40.420	-1.100	Alonso Vega	three groups, out of the IV Brigade of Navarre			eswiki	high	Set up on 6 November in Vitoria
+1937-12-31	rebels	North	Moroccan (Yagüe)	3rd Division of Navarre	division	Teruel front	40.420	-1.100	Iruretagoyena	three groups			eswiki	high	
+1937-12-31	rebels	North	Moroccan (Yagüe)	82nd Division	division	Teruel front	40.420	-1.100	Delgado Serrano				eswiki,memory	medium	Commander from memory
+1937-12-31	rebels	North	Moroccan (Yagüe)	105th Division	division	Zaragoza	41.649	-0.889	Santiago Guerrero				eswiki	high	Set up on 5 July 1937 near Zaragoza as a reserve
+1937-12-31	rebels	North	Moroccan (Yagüe)	108th Division	division	Vivel del Río	40.871	-0.938	Lafuente				eswiki	high	Set up in Galicia, number of 21 May 1937
+1937-12-31	rebels	North	Galicia (Aranda)	13th Division	division	Teruel front	40.420	-1.100	Barrón	Moroccans, Foreign Legion			eswiki	high	The Black Hand
+1937-12-31	rebels	North	Galicia (Aranda)	83rd Division	division	Teruel front	40.420	-1.100	Martín Alonso				eswiki	high	
+1937-12-31	rebels	North	Galicia (Aranda)	84th Division	division	Teruel front	40.420	-1.100	Galera	troops of Galicia			eswiki	high	Set up at the end of 1937
+1937-12-31	rebels	North	Galicia (Aranda)	150th Division	division	Celadas	40.476	-1.154	Sáenz de Buruaga	Moroccans, Foreign Legion			eswiki	high	Set up in Morocco at the end of May 1937
+1937-12-31	rebels	North	Castile (Varela)	1st Division of Navarre	division	Teruel front	40.420	-1.100	García Valiño	three groups, out of the I Brigade of Navarre			eswiki,memory	medium	Corps from memory
+1937-12-31	rebels	North	Castile (Varela)	54th Division	division	Teruel front	40.420	-1.100	Marzo				memory	low	Corps from memory
+1937-12-31	rebels	North	Castile (Varela)	61st Division	division	Teruel front	40.420	-1.100	Muñoz Grandes	out of the VI Brigade of Navarre			memory	medium	Corps from memory
+1937-12-31	rebels	North	Castile (Varela)	81st Division	division	Teruel front	40.420	-1.100	Ollo				memory	low	Corps from memory
+1937-12-31	rebels	North	Navarre (Solchaga)	5th Division of Navarre	division	Calatayud	41.353	-1.643	Sánchez González	three groups, out of the V Brigade of Navarre			eswiki	high	
+1937-12-31	rebels	North	Navarre (Solchaga)	62nd Division	division	Calatayud	41.353	-1.643	Sagardía	brigades of Castile			eswiki,memory	medium	Corps from memory
+1937-12-31	rebels	North	Navarre (Solchaga)	63rd Division	division	Calatayud	41.353	-1.643	Tella				memory	low	Corps from memory
+1937-12-31	rebels	North	Aragon (Moscardó)	51st Division	division	Zaragoza	41.649	-0.889	Urrutia				eswiki	high	
+1937-12-31	rebels	North	Aragon (Moscardó)	52nd Division	division	Teruel	40.345	-1.106	Muñoz Castellanos	3,000 to 4,000 of it shut in Teruel under Rey d'Harcourt			eswiki	high	The town gave up on 8 January 1938
+1937-12-31	rebels	North	Aragon (Moscardó)	53rd Division	division	Almudévar	42.038	-0.579	Sueiro	out of the Division Soria			eswiki	high	
+1937-12-31	rebels	North	Aragon (Moscardó)	55th Division	division	Zaragoza	41.649	-0.889	Adrados				eswiki	medium	Set up on 20 April 1937 out of the garrison brigade
+1937-12-31	rebels	North	reserve	1st Cavalry Division	cavalry division	Calamocha	40.919	-1.299	Monasterio	ten regiments of squadrons			eswiki	high	Set up on 10 November 1937; rode the last great charge of the war at the Alfambra
+1937-12-31	rebels	North	Italian corps	Divisions Littorio, 23 March and Arrows	Italian divisions	Zaragoza	41.649	-0.889	Berti		35000		enwiki,memory	medium	Unit by unit in spain_contingents.tsv
+1937-12-31	rebels	North	VIII	85th Division	division	Oviedo	43.362	-5.849					memory	low	Garrison of the north against the men in the hills
+1937-12-31	rebels	Centre (Saliquet)	I	11th Division	division	Getafe	40.305	-3.731					eswiki	medium	
+1937-12-31	rebels	Centre (Saliquet)	I	12th Division	division	Navalcarnero	40.284	-4.013	Asensio				eswiki	medium	Set up for Brunete, July 1937
+1937-12-31	rebels	Centre (Saliquet)	I	14th Division	division	Toledo	39.863	-4.027					eswiki	medium	
+1937-12-31	rebels	Centre (Saliquet)	I	15th Division	division	Pinto	40.241	-3.700	García Escámez				eswiki,memory	medium	
+1937-12-31	rebels	Centre (Saliquet)	I	16th Division	division	Madrid front	40.440	-3.780					memory	low	
+1937-12-31	rebels	Centre (Saliquet)	I	17th Division	division	Toledo	39.863	-4.027					memory	low	
+1937-12-31	rebels	Centre (Saliquet)	I	18th Division	division	Brunete	40.405	-3.999					memory	low	
+1937-12-31	rebels	Centre (Saliquet)	I	20th Division	division	Madrid front	40.440	-3.780					memory	low	
+1937-12-31	rebels	Centre (Saliquet)	I	107th Division	division	Talavera	39.963	-4.831					memory	low	Reserve
+1937-12-31	rebels	Centre (Saliquet)	I	152nd Division	division	Cáceres	39.476	-6.372	Rada	Moroccans	9008		eswiki	high	Set up in Morocco in June 1937, 9,008 men in August
+1937-12-31	rebels	Centre (Saliquet)	VII	71st Division	division	Segovia	40.948	-4.118					eswiki	medium	Number of 23 May 1937
+1937-12-31	rebels	Centre (Saliquet)	VII	72nd Division	division	Segovia	40.948	-4.118					eswiki	medium	Number of 23 May 1937
+1937-12-31	rebels	Centre (Saliquet)	VII	73rd Division	division	Sigüenza	41.069	-2.643					eswiki	medium	Number of 23 May 1937
+1937-12-31	rebels	Centre (Saliquet)	VII	74th Division	division	Talavera	39.963	-4.831	Arias				eswiki	high	Number of 23 May 1937
+1937-12-31	rebels	Centre (Saliquet)	VII	75th Division	division	Ávila	40.657	-4.681	Los Arcos	out of the Division Ávila			eswiki	medium	Number of 23 May 1937, commander of 1939
+1937-12-31	rebels	South (Queipo de Llano)	II	21st Division	division	Mérida	38.916	-6.344					eswiki,memory	medium	
+1937-12-31	rebels	South (Queipo de Llano)	II	22nd Division	division	Peñarroya	38.300	-5.272	Álvarez-Rementería				eswiki	high	Set up on 22 May 1937
+1937-12-31	rebels	South (Queipo de Llano)	II	24th Division	division	Peñarroya	38.300	-5.272		split off the 22nd			eswiki	high	Being set up until February 1938
+1937-12-31	rebels	South (Queipo de Llano)	II	25th Division	division	Córdoba	37.888	-4.779		split off the 22nd			eswiki	medium	Set up on 9 June 1937
+1937-12-31	rebels	South (Queipo de Llano)	III	31st Division	division	Córdoba	37.888	-4.779					memory	low	
+1937-12-31	rebels	South (Queipo de Llano)	III	32nd Division	division	Granada	37.177	-3.599					memory	low	
+1937-12-31	rebels	South (Queipo de Llano)	III	33rd Division	division	Granada	37.177	-3.599					memory	low	
+1937-12-31	rebels	South (Queipo de Llano)	III	34th Division	division	Motril	36.745	-3.520					memory	low	
+1937-12-31	rebels	South (Queipo de Llano)	reserve	102nd Division	division	Sevilla	37.389	-5.984	Castejón		10800		eswiki	high	Being set up until October 1937
+1937-12-31	rebels	South (Queipo de Llano)	reserve	112th Division	division	Sevilla	37.389	-5.984					eswiki	high	Since September 1937
+1938-12-31	government	Centre (Casado)	I	1st Division	division	Buitrago	40.997	-3.638		26,27		1938-11-15	eswiki	high	
+1938-12-31	government	Centre (Casado)	I	2nd Division	division	Cercedilla	40.741	-4.056		29,30,34		1938-04-15	eswiki	medium	
+1938-12-31	government	Centre (Casado)	I	69th Division	division	Guadarrama	40.673	-4.089		7,99,108		1938-12-15	eswiki	high	
+1938-12-31	government	Centre (Casado)	II	4th Division	division	Usera	40.383	-3.707		41,67,152		1938-04-15	eswiki	medium	
+1938-12-31	government	Centre (Casado)	II	7th Division	division	Casa de Campo	40.419	-3.753		40,53		1937-12-15	eswiki	medium	The brigades of December 1937; in March 1939 it had the 40th, 42nd and 53rd; its table names the 4 too, which a later one has with the 37
+1938-12-31	government	Centre (Casado)	II	8th Division	division	El Pardo	40.522	-3.775		44,111		1938-11-15	eswiki	high	
+1938-12-31	government	Centre (Casado)	III	9th Division	division	Aranjuez	40.031	-3.602		45,77		1938-04-15	eswiki	medium	
+1938-12-31	government	Centre (Casado)	III	13th Division	division	Arganda	40.301	-3.438	Hilario Fernández Recio	5,110			eswiki	medium	Brigades of December 1937 without the 107th, then with the 6th Division
+1938-12-31	government	Centre (Casado)	III	18th Division	division	Morata de Tajuña	40.228	-3.437		8,150		1938-11-15	eswiki	high	
+1938-12-31	government	Centre (Casado)	IV	12th Division	division	Guadalajara	40.633	-3.167	Liberino González González	50,90		1938-11-15	eswiki	high	
+1938-12-31	government	Centre (Casado)	IV	17th Division	division	Brihuega	40.760	-2.871	Francisco Valverde López	71		1938-04-30	eswiki	medium	its table names the 65 too, which a later one has with the 33; its table names the 70 too, which a later one has with the 14
+1938-12-31	government	Centre (Casado)	IV	33rd Division	division	Cifuentes	40.784	-2.622		65,136,138		1938-11-15	eswiki	high	
+1938-12-31	government	Centre (Casado)	reserve	14th Division	division	Tarancón	40.008	-3.007		35,70		1938-11-15	eswiki	high	its table names the 50 too, which a later one has with the 12; its table names the 21 too, which a later one has with the 73
+1938-12-31	government	Levante (Menéndez López)	XIII	54th Division	division	Ademuz	40.063	-1.286		180,181,182		1938-08-15	eswiki	medium	
+1938-12-31	government	Levante (Menéndez López)	XIII	67th Division	division	Utiel	39.567	-1.207	Fulgencio González Gómez	16,215,217		1938-08-15	eswiki	medium	In the XIII Corps by March 1939
+1938-12-31	government	Levante (Menéndez López)	XVI	39th Division	division	Jérica	39.913	-0.571		64,96,CXXIX		1938-08-15	eswiki	medium	
+1938-12-31	government	Levante (Menéndez López)	XVI	48th Division	division	Segorbe	39.852	-0.489	Inocencio Fernández López	63,201,202		1938-08-15	eswiki	medium	
+1938-12-31	government	Levante (Menéndez López)	XIX	5th Division	division	Viver	39.921	-0.598		2,28,39		1938-06-18	eswiki	medium	
+1938-12-31	government	Levante (Menéndez López)	XIX	66th Division	division	Alcublas	39.799	-0.706		212,214,216		1938-08-15	eswiki	medium	
+1938-12-31	government	Levante (Menéndez López)	XX	15th Division	division	Almenara	39.754	-0.226		75,48,190		1938-10-15	eswiki	medium	
+1938-12-31	government	Levante (Menéndez López)	XX	49th Division	division	Sagunto	39.680	-0.278	Francisco Jiménez Durán	128,221		1938-08-15	eswiki	medium	its table names the 75 too, which a later one has with the 15
+1938-12-31	government	Levante (Menéndez López)	XX	53rd Division	division	Vall de Uxó	39.823	-0.232		36,203,208		1938-08-15	eswiki	medium	
+1938-12-31	government	Levante (Menéndez López)	XXI	50th Division	division	Liria	39.626	-0.596		195,204,205		1938-08-15	eswiki	medium	
+1938-12-31	government	Levante (Menéndez López)	reserve	65th Division	division	Utiel	39.567	-1.207		18,112,200			eswiki	medium	The brigades of February 1939, when it was the reserve of the group of armies; in June 1938 it had the 43rd and 61st
+1938-12-31	government	Levante (Menéndez López)	XVII	25th Division	division	Chelva	39.749	-0.997		116,117,118		1938-07-15	eswiki	medium	
+1938-12-31	government	Levante (Menéndez López)	XVII	40th Division	division	Chelva	39.749	-0.997	Andrés Nieto Carmona	87,211,222		1938-11-15	eswiki	high	
+1938-12-31	government	Extremadura (Escobar)	VI	29th Division	division	Navahermosa	39.634	-4.472	José Cirac Laiglesia	46,109,194		1938-11-15	eswiki	high	
+1938-12-31	government	Extremadura (Escobar)	VI	36th Division	division	Navahermosa	39.634	-4.472		47,113		1938-12-15	eswiki	high	
+1938-12-31	government	Extremadura (Escobar)	VI	71st Division	division	Puerto de San Vicente	39.517	-5.123		73,198,199		1938-08-16	eswiki	medium	
+1938-12-31	government	Extremadura (Escobar)	VII	37th Division	division	Siruela	38.977	-5.050		4,20		1938-10-23	eswiki	medium	its table names the 109 too, which a later one has with the 29
+1938-12-31	government	Extremadura (Escobar)	VII	41st Division	division	Agudo	38.980	-4.871		81,91,193		1938-12-15	eswiki	high	
+1938-12-31	government	Extremadura (Escobar)	VII	51st Division	division	Almadén	38.776	-4.835	Antonio García Molina	66		1938-10-23	eswiki	medium	its table names the 21 too, which a later one has with the 73; its table names the 115 too, which a later one has with the 38
+1938-12-31	government	Extremadura (Escobar)	VII	68th Division	division	Herrera del Duque	39.169	-5.049	Rafael Trigueros Sánchez-Rojas	189,191		1938-10-15	eswiki	medium	its table names the 194 too, which a later one has with the 29
+1938-12-31	government	Extremadura (Escobar)	VIII	38th Division	division	Pozoblanco	38.379	-4.848	Bartolomé Fernández Sánchez	88,103,115		1938-11-15	eswiki	high	
+1938-12-31	government	Extremadura (Escobar)	VIII	63rd Division	division	Hinojosa del Duque	38.502	-5.148		61,86,114		1938-08-15	eswiki	medium	
+1938-12-31	government	Extremadura (Escobar)	XVII	19th Division	division	Hinojosa del Duque	38.502	-5.148		6,58,16th Assault Group		1938-06-15	eswiki	medium	Sent for the attack of 5 January 1939
+1938-12-31	government	Extremadura (Escobar)	XVII	64th Division	division	Hinojosa del Duque	38.502	-5.148		97,225		1938-07-15	eswiki	medium	Sent for the attack of 5 January 1939; its table names the 16 too, which a later one has with the 67
+1938-12-31	government	Extremadura (Escobar)	XVII	73rd Division	division	Hinojosa del Duque	38.502	-5.148		21,83,219			eswiki	high	Sent for the attack of 5 January 1939
+1938-12-31	government	Extremadura (Escobar)	XXII	10th Division	division	Belalcázar	38.577	-5.166		206,207,223		1938-07-15	eswiki	medium	Sent for the attack of 5 January 1939
+1938-12-31	government	Extremadura (Escobar)	XXII	47th Division	division	Belalcázar	38.577	-5.166		49,69,74		1938-08-15	eswiki	medium	Sent for the attack of 5 January 1939
+1938-12-31	government	Extremadura (Escobar)	XXII	70th Division	division	Belalcázar	38.577	-5.166	Miguel Gallo Martínez	32,79		1938-11-15	eswiki	high	Sent for the attack of 5 January 1939
+1938-12-31	government	Extremadura (Escobar)	Toral	6th Division	division	Hinojosa del Duque	38.502	-5.148		107,209,220		1938-11-15	eswiki	high	Sent for the attack of 5 January 1939
+1938-12-31	government	Extremadura (Escobar)	Toral	28th Division	division	Hinojosa del Duque	38.502	-5.148	Juan Mayordomo Moreno	125,126,127		1938-08-15	eswiki	medium	Sent for the attack of 5 January 1939
+1938-12-31	government	Extremadura (Escobar)	Toral	52nd Division	division	Hinojosa del Duque	38.502	-5.148		43,175,197		1938-08-11	eswiki	medium	Sent for the attack of 5 January 1939
+1938-12-31	government	Andalusia (Moriones)	IX	20th Division	division	Martos	37.722	-3.967		89,148		1938-04-15	eswiki	medium	its table names the 106 too, which a later one has with the 21
+1938-12-31	government	Andalusia (Moriones)	IX	21st Division	division	Jaén	37.770	-3.790		76,80,106		1938-12-15	eswiki	high	
+1938-12-31	government	Andalusia (Moriones)	XXIII	22nd Division	division	Guadix	37.300	-3.136	Eusebio Sanz Asensio	51,55		1938-12-15	eswiki	high	
+1938-12-31	government	Andalusia (Moriones)	XXIII	23rd Division	division	Berja	36.847	-2.949		85,54,147		1937-12-15	eswiki	medium	
+1938-12-31	government	East (Perea)	X	31st Division	division	Seo de Urgel	42.358	1.463		62,104,134		1938-04-19	eswiki,rovira	medium	Its 104th Brigade alone in the line at the French border
+1938-12-31	government	East (Perea)	XI	55th Division	division	Noguera Pallaresa front	42.080	0.960		176,177,178			eswiki,rovira	high	
+1938-12-31	government	East (Perea)	XI	32nd Division	division	Folquer	42.010	1.090		137,141,142		1938-02-15	eswiki,rovira	medium	
+1938-12-31	government	East (Perea)	XI	26th Division	division	Vilanova de Meyá	41.998	1.024	Ricardo Sanz García	119,120,121			eswiki,rovira	high	
+1938-12-31	government	East (Perea)	X	34th Division	division	Artesa de Segre	41.895	1.047		68,94,218		1938-04-15	eswiki,rovira	medium	
+1938-12-31	government	East (Perea)	XVIII	27th Division	division	Bellcaire de Urgel	41.754	0.913		122,123,124		1938-05-15	eswiki,rovira	medium	
+1938-12-31	government	East (Perea)	XVIII	60th Division	division	Pons	41.915	1.185	Manuel Ferrándiz Martín	95,84,224		1938-12-15	eswiki,rovira	high	
+1938-12-31	government	East (Perea)	XVIII	72nd Division	division	Bellcaire de Urgel	41.754	0.913		38,93,213		1938-04-30	eswiki,rovira	medium	
+1938-12-31	government	Ebro (Modesto)	XII	16th Division	division	Granadella	41.358	0.668		23,24,149		1938-08-15	eswiki,rovira	medium	
+1938-12-31	government	Ebro (Modesto)	XII	44th Division	division	Borjas Blancas	41.522	0.869	Ramón Pastor Llorens	140,144,145		1938-10-15	eswiki,rovira	medium	
+1938-12-31	government	Ebro (Modesto)	XII	56th Division	division	Mayals	41.374	0.502		3,56,179			eswiki,rovira	high	Its line was broken on 23 December
+1938-12-31	government	East (Perea)	X	30th Division	division	La Palma de Ebro	41.283	0.656	Nicanor Felipe Martínez	131,146,153		1938-04-15	eswiki,rovira	medium	Under the X Corps by the table of the group of armies, in the line between Mequinenza and Fayón by Rovira
+1938-12-31	government	Ebro (Modesto)	V	11th Division	division	Borjas Blancas	41.522	0.869	Joaquín Rodríguez López	1,9,100		1938-12-15	eswiki,rovira	high	Thrown in against the Italians from 25 December
+1938-12-31	government	Ebro (Modesto)	V	45th Division	division	Borjas Blancas	41.522	0.869	Ramón Soliva Vidal	XII,XIV,139		1938-04-30	eswiki,rovira	medium	
+1938-12-31	government	Ebro (Modesto)	V	46th Division	division	Borjas Blancas	41.522	0.869	Vicente López Tovar	10,101,37		1938-07-24	eswiki,rovira	medium	
+1938-12-31	government	Ebro (Modesto)	XV	3rd Division	division	Flix	41.231	0.550		31,33,60		1938-07-15	eswiki,rovira	medium	1,150 of its men had been taken on the Ebro
+1938-12-31	government	Ebro (Modesto)	XV	35th Division	division	Falset	41.146	0.820	Pedro Mateo Merino	XI,XIII,XV		1938-12-23	eswiki,rovira	high	The foreign volunteers had gone home in the autumn, Spaniards kept the numbers
+1938-12-31	government	Ebro (Modesto)	XV	42nd Division	division	Falset	41.146	0.820		226,227,59		1938-07-25	eswiki,rovira	medium	2,205 of its men had been taken on the Ebro
+1938-12-31	government	Ebro (Modesto)	XXIV	24th Division	division	El Perelló	40.874	0.712	Hermenegildo Roca Oliver	19,133,143		1938-12-15	eswiki,rovira	high	
+1938-12-31	government	Ebro (Modesto)	XXIV	43rd Division	division	La Palma de Ebro	41.283	0.656	Antonio Beltrán Casaña	72,102,130			eswiki,rovira	high	
+1938-12-31	government	Ebro (Modesto)	XXIV	62nd Division	division	Tarragona	41.119	1.245	Pedro Sugrañes Español	135,173,174		1938-07-15	eswiki,rovira	medium	
+1938-12-31	government	Ebro (Modesto)	XXIV	77th Division	division	Barcelona	41.387	2.170		245			eswiki,rovira	high	Set up on this day, one brigade
+1938-12-31	rebels	North (Dávila)	Urgel (Muñoz Grandes)	61st Division	division	Vilanova de Meyá	41.998	1.024	Rodrigo				eswiki,rovira	high	
+1938-12-31	rebels	North (Dávila)	Urgel (Muñoz Grandes)	62nd Division	division	Tremp	42.167	0.895	Sagardía				eswiki,rovira	high	
+1938-12-31	rebels	North (Dávila)	Urgel (Muñoz Grandes)	63rd Division	division	Sort	42.413	1.130					rovira	high	
+1938-12-31	rebels	North (Dávila)	Urgel (Muñoz Grandes)	150th Division	division	Isona	42.118	1.046	Alonso				eswiki,rovira	high	
+1938-12-31	rebels	North (Dávila)	Maestrazgo (García Valiño)	1st Division of Navarre	division	Baldomar	41.910	1.000	Mizzian	three groups			eswiki,rovira	high	Lost 6,692 men on the Ebro
+1938-12-31	rebels	North (Dávila)	Maestrazgo (García Valiño)	82nd Division	division	Baldomar	41.910	1.000					eswiki,rovira	high	
+1938-12-31	rebels	North (Dávila)	Maestrazgo (García Valiño)	84th Division	division	Baldomar	41.910	1.000	Galera				eswiki,rovira	high	
+1938-12-31	rebels	North (Dávila)	Aragon (Moscardó)	51st Division	division	Balaguer	41.791	0.811	Urrutia				eswiki,rovira	high	
+1938-12-31	rebels	North (Dávila)	Aragon (Moscardó)	53rd Division	division	Balaguer	41.791	0.811	Sueiro				eswiki,rovira	high	
+1938-12-31	rebels	North (Dávila)	Aragon (Moscardó)	54th Division	division	Balaguer	41.791	0.811	Marzo				eswiki,rovira	high	
+1938-12-31	rebels	North (Dávila)	Aragon (Moscardó)	40th Division	division	Lérida	41.617	0.622	González Badía				eswiki,rovira	high	To Extremadura in January 1939
+1938-12-31	rebels	North (Dávila)	Italian corps (Gambara)	Divisions Littorio, Black, Green and Blue Arrows	Italian and mixed divisions	Serós	41.464	0.411	Gambara		55000		rovira,memory	high	Unit by unit in spain_contingents.tsv; men from memory
+1938-12-31	rebels	North (Dávila)	Navarre (Solchaga)	4th Division of Navarre	division	Serós	41.464	0.411	Alonso Vega	three groups			eswiki,rovira	high	
+1938-12-31	rebels	North (Dávila)	Navarre (Solchaga)	5th Division of Navarre	division	Serós	41.464	0.411	Sánchez González	three groups			eswiki,rovira	high	
+1938-12-31	rebels	North (Dávila)	Navarre (Solchaga)	12th Division	division	Serós	41.464	0.411	Asensio				rovira	high	
+1938-12-31	rebels	North (Dávila)	Moroccan (Yagüe)	13th Division	division	Gandesa	41.053	0.437	Barrón	Moroccans, Foreign Legion			eswiki,rovira	high	
+1938-12-31	rebels	North (Dávila)	Moroccan (Yagüe)	50th Division	division	Mequinenza	41.373	0.302	Campos-Guereta	twelve battalions and one of machine guns, called-up men			eswiki,rovira	high	Overrun on 25 July 1938 at the Ebro
+1938-12-31	rebels	North (Dávila)	Moroccan (Yagüe)	105th Division	division	Cherta	40.908	0.490	López Bravo				eswiki,rovira	high	
+1938-12-31	rebels	North (Dávila)	reserve	1st Cavalry Division	cavalry division	Lérida	41.617	0.622	Monasterio				eswiki	high	
+1938-12-31	rebels	Levante (Orgaz)	Castile (Varela)	3rd Division of Navarre	division	Teruel	40.345	-1.106	Iruretagoyena				eswiki	high	Order of February 1939
+1938-12-31	rebels	Levante (Orgaz)	Castile (Varela)	15th Division	division	Barracas	40.019	-0.688	García Escámez				eswiki	high	Order of February 1939
+1938-12-31	rebels	Levante (Orgaz)	Castile (Varela)	52nd Division	division	Teruel	40.345	-1.106	Cremades				eswiki	high	Order of February 1939
+1938-12-31	rebels	Levante (Orgaz)	Castile (Varela)	85th Division	division	Barracas	40.019	-0.688	Cuervo				eswiki	high	Order of February 1939
+1938-12-31	rebels	Levante (Orgaz)	Castile (Varela)	152nd Division	division	Barracas	40.019	-0.688	Rada	Moroccans			eswiki	high	Order of February 1939
+1938-12-31	rebels	Levante (Orgaz)	Galicia (Aranda)	55th Division	division	Nules	39.853	-0.157	Adrados				eswiki	high	Order of February 1939
+1938-12-31	rebels	Levante (Orgaz)	Galicia (Aranda)	83rd Division	division	Nules	39.853	-0.157	Martín Alonso				eswiki	high	Order of February 1939
+1938-12-31	rebels	Levante (Orgaz)	Galicia (Aranda)	108th Division	division	Castellón de la Plana	39.986	-0.051	Amado				eswiki	high	Order of February 1939
+1938-12-31	rebels	Levante (Orgaz)	reserve group	58th Division	division	Castellón de la Plana	39.986	-0.051	García Navarro				eswiki	high	Order of February 1939
+1938-12-31	rebels	Levante (Orgaz)	reinforced group	57th Division	division	Barracas	40.019	-0.688	Izquierdo				eswiki	high	Order of February 1939
+1938-12-31	rebels	Levante (Orgaz)	Albarracín	56th Division	division	Albarracín	40.408	-1.444	Latorre				eswiki	medium	Order of March 1939
+1938-12-31	rebels	Centre (Saliquet)	I	11th Division	division	Getafe	40.305	-3.731					eswiki,memory	medium	
+1938-12-31	rebels	Centre (Saliquet)	I	14th Division	division	Toledo	39.863	-4.027					memory	low	
+1938-12-31	rebels	Centre (Saliquet)	I	16th Division	division	Madrid front	40.440	-3.780					memory	low	
+1938-12-31	rebels	Centre (Saliquet)	I	17th Division	division	Toledo	39.863	-4.027					memory	low	
+1938-12-31	rebels	Centre (Saliquet)	I	18th Division	division	Brunete	40.405	-3.999					memory	low	
+1938-12-31	rebels	Centre (Saliquet)	I	20th Division	division	Madrid front	40.440	-3.780					memory	low	
+1938-12-31	rebels	Centre (Saliquet)	I	74th Division	division	Salamanca	40.970	-5.663	Arias				eswiki,rovira	high	Back from the Ebro since 20 December, reserve
+1938-12-31	rebels	Centre (Saliquet)	I	107th Division	division	Talavera	39.963	-4.831					memory	low	
+1938-12-31	rebels	Centre (Saliquet)	VII	71st Division	division	Segovia	40.948	-4.118					memory	low	
+1938-12-31	rebels	Centre (Saliquet)	VII	72nd Division	division	Sigüenza	41.069	-2.643	Abriat				eswiki	medium	In the group of Guadalajara by March 1939
+1938-12-31	rebels	Centre (Saliquet)	VII	73rd Division	division	Segovia	40.948	-4.118					memory	low	
+1938-12-31	rebels	Centre (Saliquet)	VII	75th Division	division	Sigüenza	41.069	-2.643	Los Arcos				eswiki	medium	In the group of Guadalajara by March 1939
+1938-12-31	rebels	Centre (Saliquet)	VII	81st Division	division	Ávila	40.657	-4.681	Ollo				eswiki	medium	To Extremadura in January 1939
+1938-12-31	rebels	South (Queipo de Llano)	II	21st Division	division	Mérida	38.916	-6.344					eswiki,memory	medium	
+1938-12-31	rebels	South (Queipo de Llano)	II	22nd Division	division	Peñarroya	38.300	-5.272	Álvarez-Rementería				eswiki	high	
+1938-12-31	rebels	South (Queipo de Llano)	II	24th Division	division	Peñarroya	38.300	-5.272					eswiki	medium	
+1938-12-31	rebels	South (Queipo de Llano)	II	60th Division	division	Mérida	38.916	-6.344					eswiki	medium	In the fight for Peñarroya, January 1939
+1938-12-31	rebels	South (Queipo de Llano)	III	31st Division	division	Córdoba	37.888	-4.779					memory	low	
+1938-12-31	rebels	South (Queipo de Llano)	III	32nd Division	division	Granada	37.177	-3.599					memory	low	
+1938-12-31	rebels	South (Queipo de Llano)	III	33rd Division	division	Granada	37.177	-3.599					memory	low	
+1938-12-31	rebels	South (Queipo de Llano)	III	34th Division	division	Motril	36.745	-3.520					memory	low	
+1938-12-31	rebels	South (Queipo de Llano)	reserve	80th Division	division	Sevilla	37.389	-5.984					eswiki	medium	Since May 1938
+1938-12-31	rebels	South (Queipo de Llano)	reserve	102nd Division	division	Mérida	38.916	-6.344	Castejón				eswiki	high	Back from the Ebro
+1938-12-31	rebels	South (Queipo de Llano)	reserve	112th Division	division	Peñarroya	38.300	-5.272					eswiki	high	
+1938-12-31	rebels	South (Queipo de Llano)	reserve	122nd Division	division	Córdoba	37.888	-4.779	Redondo				eswiki	high	Set up in January 1938
+1938-12-31	rebels	South (Queipo de Llano)	reserve	2nd Cavalry Division	cavalry division	Sevilla	37.389	-5.984					eswiki	high	In the army's reserve since 31 October 1938, set up in July

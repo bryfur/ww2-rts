@@ -417,27 +417,27 @@ rom_c5	rom_gs	Romania	corps		V Corps		45.648	25.607			niehorster_org,memory	low
 rom_c6	rom_gs	Romania	corps		VI Corps		46.760	23.600			niehorster_org,memory	low
 rom_c7	rom_gs	Romania	corps		VII Corps		45.790	24.150			niehorster_org,memory	low
 rom_dg	rom_c2	Romania	division	Romanian infantry division, 1936	Guard Division		44.470	26.050	42	1936-01-01	niehorster_org,memory	medium
-rom_d1	rom_c7	Romania	division	Romanian infantry division, 1936	1st Infantry Division		45.759	21.223	33	1936-01-01	niehorster_org,memory	low
-rom_d2	rom_c1	Romania	division	Romanian infantry division, 1936	2nd Infantry Division		44.326	23.826	33	1936-01-01	niehorster_org,memory	low
-rom_d3	rom_c1	Romania	division	Romanian infantry division, 1936	3rd Infantry Division		44.856	24.876	33	1936-01-01	niehorster_org,memory	low
-rom_d4	rom_c2	Romania	division	Romanian infantry division, 1936	4th Infantry Division		44.390	26.170	33	1936-01-01	niehorster_org,memory	low
-rom_d5	rom_c5	Romania	division	Romanian infantry division, 1936	5th Infantry Division		45.157	26.807	33	1936-01-01	niehorster_org,memory	low
-rom_d6	rom_c5	Romania	division	Romanian infantry division, 1936	6th Infantry Division		45.697	27.187	33	1936-01-01	niehorster_org,memory	low
-rom_d7	rom_c4	Romania	division	Romanian infantry division, 1936	7th Infantry Division		46.921	26.926	33	1936-01-01	niehorster_org,memory	low
-rom_d8	rom_c4	Romania	division	Romanian infantry division, 1936	8th Infantry Division		48.270	25.950	33	1936-01-01	niehorster_org,memory	low
-rom_d9	rom_c2	Romania	division	Romanian infantry division, 1936	9th Infantry Division		44.203	28.610	33	1936-01-01	niehorster_org,memory	low
-rom_d10	rom_c2	Romania	division	Romanian infantry division, 1936	10th Infantry Division		45.280	27.950	33	1936-01-01	niehorster_org,memory	low
-rom_d11	rom_c1	Romania	division	Romanian infantry division, 1936	11th Infantry Division		44.435	24.371	33	1936-01-01	niehorster_org,memory	low
-rom_d12	rom_c3	Romania	division	Romanian infantry division, 1936	12th Infantry Division		45.350	28.830	33	1936-01-01	niehorster_org,memory	low
-rom_d13	rom_c5	Romania	division	Romanian infantry division, 1936	13th Infantry Division		44.947	26.036	33	1936-01-01	niehorster_org,memory	low
-rom_d14	rom_c4	Romania	division	Romanian infantry division, 1936	14th Infantry Division		47.190	27.560	33	1936-01-01	niehorster_org,memory	low
-rom_d15	rom_c3	Romania	division	Romanian infantry division, 1936	15th Infantry Division		47.050	28.860	33	1936-01-01	niehorster_org,memory	low
-rom_d16	rom_c6	Romania	division	Romanian infantry division, 1936	16th Infantry Division		47.350	22.333	33	1936-01-01	niehorster_org,memory	low
-rom_d17	rom_c6	Romania	division	Romanian infantry division, 1936	17th Infantry Division		47.230	22.800	33	1936-01-01	niehorster_org,memory	low
-rom_d18	rom_c7	Romania	division	Romanian infantry division, 1936	18th Infantry Division		45.810	24.180	33	1936-01-01	niehorster_org,memory	low
-rom_d19	rom_c7	Romania	division	Romanian infantry division, 1936	19th Infantry Division		44.646	22.666	33	1936-01-01	niehorster_org,memory	low
-rom_d20	rom_c6	Romania	division	Romanian infantry division, 1936	20th Infantry Division		47.640	23.490	33	1936-01-01	niehorster_org,memory	low
-rom_d21	rom_c3	Romania	division	Romanian infantry division, 1936	21st Infantry Division		45.456	28.046	33	1936-01-01	niehorster_org,memory	low
+rom_d1	rom_c7	Romania	division	Romanian infantry division, 1936	1st Infantry Division		45.759	21.223	33	1936-01-01	rra,memory	medium
+rom_d2	rom_c1	Romania	division	Romanian infantry division, 1936	2nd Infantry Division		44.326	23.826	33	1936-01-01	rra,memory	medium
+rom_d3	rom_c1	Romania	division	Romanian infantry division, 1936	3rd Infantry Division		44.856	24.876	33	1936-01-01	rra,memory	medium
+rom_d4	rom_c2	Romania	division	Romanian infantry division, 1936	4th Infantry Division		44.390	26.170	33	1936-01-01	rra,memory	medium
+rom_d5	rom_c5	Romania	division	Romanian infantry division, 1936	5th Infantry Division		45.157	26.807	33	1936-01-01	rra,memory	medium
+rom_d6	rom_c5	Romania	division	Romanian infantry division, 1936	6th Infantry Division		46.577	26.924	33	1936-01-01	rra	medium
+rom_d7	rom_c4	Romania	division	Romanian infantry division, 1936	7th Infantry Division		46.921	26.926	33	1936-01-01	rra,memory	medium
+rom_d8	rom_c4	Romania	division	Romanian infantry division, 1936	8th Infantry Division		48.270	25.950	33	1936-01-01	rra,memory	medium
+rom_d9	rom_c2	Romania	division	Romanian infantry division, 1936	9th Infantry Division		44.203	28.610	33	1936-01-01	rra,memory	medium
+rom_d10	rom_c2	Romania	division	Romanian infantry division, 1936	10th Infantry Division		45.280	27.950	33	1936-01-01	rra,memory	medium
+rom_d11	rom_c1	Romania	division	Romanian infantry division, 1936	11th Infantry Division		44.435	24.371	33	1936-01-01	rra,memory	medium
+rom_d12	rom_c3	Romania	division	Romanian infantry division, 1936	12th Infantry Division		45.350	28.830	33	1936-01-01	rra,memory	medium
+rom_d13	rom_c5	Romania	division	Romanian infantry division, 1936	13th Infantry Division		44.947	26.036	33	1936-01-01	rra,memory	medium
+rom_d14	rom_c4	Romania	division	Romanian infantry division, 1936	14th Infantry Division		47.190	27.560	33	1936-01-01	rra,memory	medium
+rom_d15	rom_c3	Romania	division	Romanian infantry division, 1936	15th Infantry Division		47.050	28.860	33	1936-01-01	rra,memory	medium
+rom_d16	rom_c6	Romania	division	Romanian infantry division, 1936	16th Infantry Division		47.152	23.885	33	1936-01-01	rra	medium
+rom_d17	rom_c6	Romania	division	Romanian infantry division, 1936	17th Infantry Division		47.057	21.929	33	1936-01-01	rra	medium
+rom_d18	rom_c7	Romania	division	Romanian infantry division, 1936	18th Infantry Division		45.810	24.180	33	1936-01-01	rra,memory	medium
+rom_d19	rom_c7	Romania	division	Romanian infantry division, 1936	19th Infantry Division		44.646	22.666	33	1936-01-01	rra,memory	medium
+rom_d20	rom_c6	Romania	division	Romanian infantry division, 1936	20th Infantry Division		46.555	24.572	33	1936-01-01	rra	medium
+rom_d21	rom_c3	Romania	division	Romanian infantry division, 1936	21st Infantry Division		45.456	28.046	33	1936-01-01	rra,memory	medium
 rom_mt1	rom_gs	Romania	brigade	Romanian mountain brigade, 1936	1st Mountain Brigade		45.350	25.550	50	1936-01-01	niehorster_org,memory	low
 rom_mt2	rom_gs	Romania	brigade	Romanian mountain brigade, 1936	2nd Mountain Brigade		47.930	23.900	50	1936-01-01	niehorster_org,memory	low
 rom_mt3	rom_gs	Romania	brigade	Romanian mountain brigade, 1936	3rd Mountain Brigade		46.670	22.350	50	1936-01-01	niehorster_org,memory	low
@@ -528,12 +528,12 @@ esp_k1	esp_hq	Spain	division	Spanish cavalry division, 1936	Cavalry Division		40
 esp_mw	esp_hq	Spain	division	Spanish Moroccan district, 1936	Western District of Morocco		35.880	-5.330	100	1936-01-01	eswiki,enwiki	medium
 esp_me	esp_hq	Spain	division	Spanish Moroccan district, 1936	Eastern District of Morocco		35.294	-2.938	95	1936-01-01	eswiki,enwiki	medium
 esp_bal	esp_hq	Spain	brigade	Spanish island command, 1936	Balearic Islands Command		39.569	2.650	70	1936-01-01	eswiki,enwiki	medium
-por_hq		Portugal	army		Portuguese Army		38.725	-9.147			enwiki,memory	medium
-por_r0	por_hq	Portugal	division	Portuguese military region, 1936	Lisbon Military Government		38.750	-9.160	42	1936-01-01	enwiki,memory	low
-por_r1	por_hq	Portugal	division	Portuguese military region, 1936	1st Military Region		41.152	-8.622	42	1936-01-01	enwiki,memory	low
-por_r2	por_hq	Portugal	division	Portuguese military region, 1936	2nd Military Region		40.200	-8.417	42	1936-01-01	enwiki,memory	low
-por_r3	por_hq	Portugal	division	Portuguese military region, 1936	3rd Military Region		39.602	-8.409	42	1936-01-01	enwiki,memory	low
-por_r4	por_hq	Portugal	division	Portuguese military region, 1936	4th Military Region		38.560	-7.906	42	1936-01-01	enwiki,memory	low
+por_hq		Portugal	army		Portuguese Army		38.725	-9.147			niehorster_org,enwiki,memory	medium
+por_r0	por_hq	Portugal	division	Portuguese military region, 1936	Lisbon Military Government		38.750	-9.160	42	1936-01-01	niehorster_org,enwiki,memory	medium
+por_r1	por_hq	Portugal	division	Portuguese military region, 1936	1st Military Region		41.152	-8.622	42	1936-01-01	niehorster_org,enwiki,memory	medium
+por_r2	por_hq	Portugal	division	Portuguese military region, 1936	2nd Military Region		40.200	-8.417	42	1936-01-01	niehorster_org,enwiki,memory	medium
+por_r3	por_hq	Portugal	division	Portuguese military region, 1936	3rd Military Region		39.602	-8.409	42	1936-01-01	niehorster_org,enwiki,memory	medium
+por_r4	por_hq	Portugal	division	Portuguese military region, 1936	4th Military Region		38.560	-7.906	42	1936-01-01	niehorster_org,enwiki,memory	medium
 bul_gs		Bulgaria	army_group		Army Headquarters		42.685	23.315			bgwiki,memory	medium
 bul_d1	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	1st Sofia Infantry Division	Konstantin Lukash	42.660	23.300	28	1936-01-01	bgwiki,memory	medium
 bul_d2	bul_gs	Bulgaria	division	Bulgarian infantry division, 1936	2nd Thracian Infantry Division		42.160	24.720	28	1936-01-01	bgwiki,memory	medium
@@ -561,44 +561,46 @@ gre_d10	gre_cc	Greece	division	Greek infantry division, 1936	X Infantry Division
 gre_d11	gre_cc	Greece	division	Greek infantry division, 1936	XI Infantry Division		40.670	22.980	30	1936-01-01	niehorster_org,enwiki,memory	low
 gre_d12	gre_cd	Greece	division	Greek infantry division, 1936	XII Infantry Division		41.120	25.410	30	1936-01-01	niehorster_org,enwiki,memory	medium
 gre_k1	gre_gs	Greece	division	Greek cavalry division, 1936	Cavalry Division		40.680	22.900	50	1936-01-01	niehorster_org,enwiki,memory	medium
-tur_gs		Turkey	army_group		General Staff	Fevzi Çakmak	39.929	32.862			niehorster_org,memory	medium
-tur_a1	tur_gs	Turkey	army		1st Army		41.030	28.980			niehorster_org,memory	low
-tur_a2	tur_gs	Turkey	army		2nd Army		39.650	27.890			niehorster_org,memory	low
-tur_a3	tur_gs	Turkey	army		3rd Army		39.753	39.493			niehorster_org,memory	low
-tur_c3	tur_a1	Turkey	corps		III Corps		41.180	27.830			niehorster_org,memory	low
-tur_c5	tur_a2	Turkey	corps		V Corps		40.190	29.050			niehorster_org,memory	low
-tur_c12	tur_a2	Turkey	corps		XII Corps		38.420	27.130			niehorster_org,memory	low
-tur_c6	tur_gs	Turkey	corps		VI Corps		40.770	29.920			niehorster_org,memory	low
-tur_c17	tur_gs	Turkey	corps		XVII Corps		37.590	36.930			niehorster_org,memory	low
-tur_c7	tur_a3	Turkey	corps		VII Corps		37.910	40.210			niehorster_org,memory	low
-tur_c8	tur_a3	Turkey	corps		VIII Corps		40.870	35.470			niehorster_org,memory	low
-tur_c9	tur_a3	Turkey	corps		IX Corps		40.340	42.600			niehorster_org,memory	low
-tur_c18	tur_a3	Turkey	corps		XVIII Corps		40.600	43.100			niehorster_org,memory	low
-tur_d1	tur_c3	Turkey	division	Turkish infantry division, 1936	1st Infantry Division		41.161	27.801	48	1936-01-01	niehorster_org,memory	low
-tur_d61	tur_c3	Turkey	division	Turkish infantry division, 1936	61st Infantry Division		40.991	27.510	48	1936-01-01	niehorster_org,memory	low
-tur_d28	tur_c3	Turkey	division	Turkish infantry division, 1936	28th Infantry Division		41.428	27.097	48	1936-01-01	niehorster_org,memory	low
-tur_d11	tur_a1	Turkey	division	Turkish infantry division, 1936	11th Infantry Division		41.000	29.100	48	1936-01-01	niehorster_org,memory	low
-tur_d5	tur_c5	Turkey	division	Turkish infantry division, 1936	5th Infantry Division		40.202	29.068	48	1936-01-01	niehorster_org,memory	low
-tur_d6	tur_c5	Turkey	division	Turkish infantry division, 1936	6th Infantry Division		40.352	27.977	48	1936-01-01	niehorster_org,memory	low
-tur_d25	tur_c5	Turkey	division	Turkish infantry division, 1936	25th Infantry Division		39.620	27.920	48	1936-01-01	niehorster_org,memory	low
-tur_d63	tur_c12	Turkey	division	Turkish infantry division, 1936	63rd Infantry Division		38.438	27.150	48	1936-01-01	niehorster_org,memory	low
-tur_d70	tur_c12	Turkey	division	Turkish infantry division, 1936	70th Infantry Division		37.850	27.850	48	1936-01-01	niehorster_org,memory	low
-tur_d7	tur_c6	Turkey	division	Turkish infantry division, 1936	7th Infantry Division		40.776	29.931	48	1936-01-01	niehorster_org,memory	low
-tur_d17	tur_c6	Turkey	division	Turkish infantry division, 1936	17th Infantry Division		39.795	30.530	48	1936-01-01	niehorster_org,memory	low
-tur_d41	tur_c6	Turkey	division	Turkish infantry division, 1936	41st Infantry Division		37.877	32.473	48	1936-01-01	niehorster_org,memory	low
-tur_d20	tur_c17	Turkey	division	Turkish infantry division, 1936	20th Infantry Division		37.610	36.945	48	1936-01-01	niehorster_org,memory	low
-tur_d39	tur_c17	Turkey	division	Turkish infantry division, 1936	39th Infantry Division		37.077	37.383	48	1936-01-01	niehorster_org,memory	low
-tur_d2	tur_c7	Turkey	division	Turkish infantry division, 1936	2nd Infantry Division		37.920	40.230	48	1936-01-01	niehorster_org,memory	low
-tur_d10	tur_c7	Turkey	division	Turkish infantry division, 1936	10th Infantry Division		38.680	39.220	48	1936-01-01	niehorster_org,memory	low
-tur_d12	tur_c8	Turkey	division	Turkish infantry division, 1936	12th Infantry Division		40.873	35.463	48	1936-01-01	niehorster_org,memory	low
-tur_d15	tur_c8	Turkey	division	Turkish infantry division, 1936	15th Infantry Division		41.280	36.344	48	1936-01-01	niehorster_org,memory	low
-tur_d3	tur_c9	Turkey	division	Turkish infantry division, 1936	3rd Infantry Division		40.328	42.587	48	1936-01-01	niehorster_org,memory	low
-tur_d9	tur_c9	Turkey	division	Turkish infantry division, 1936	9th Infantry Division		39.920	41.290	48	1936-01-01	niehorster_org,memory	low
-tur_d29	tur_c9	Turkey	division	Turkish infantry division, 1936	29th Infantry Division		39.720	43.051	48	1936-01-01	niehorster_org,memory	low
-tur_d48	tur_c18	Turkey	division	Turkish infantry division, 1936	48th Infantry Division		40.608	43.097	48	1936-01-01	niehorster_org,memory	low
-tur_k1	tur_c9	Turkey	division	Turkish cavalry division, 1936	1st Cavalry Division		39.750	43.200	65	1936-01-01	niehorster_org,memory	low
-tur_k2	tur_a1	Turkey	division	Turkish cavalry division, 1936	2nd Cavalry Division		41.743	27.226	65	1936-01-01	niehorster_org,memory	low
-tur_k14	tur_c17	Turkey	division	Turkish cavalry division, 1936	14th Cavalry Division		37.170	38.795	65	1936-01-01	niehorster_org,memory	low
+tur_gs		Turkey	army_group		General Staff	Fevzi Çakmak	39.929	32.862			yuksel	high
+tur_a1	tur_gs	Turkey	army		1st Army Inspectorate	Fahrettin Altay	39.929	32.862			yuksel,memory	medium
+tur_a2	tur_gs	Turkey	army		2nd Army Inspectorate	İzzettin Çalışlar	37.871	32.485			yuksel,memory	medium
+tur_a3	tur_gs	Turkey	army		3rd Army Inspectorate	Kâzım Orbay	37.914	40.230			yuksel,enwiki	medium
+tur_c1	tur_a2	Turkey	corps		I Corps		38.757	30.540			yuksel	medium
+tur_c2	tur_a1	Turkey	corps		II Corps		39.648	27.886			yuksel	medium
+tur_c3	tur_a1	Turkey	corps		III Corps		41.030	28.980			yuksel	medium
+tur_c4	tur_a1	Turkey	corps		IV Corps		39.776	30.520			yuksel	medium
+tur_c5	tur_a2	Turkey	corps		V Corps		37.880	32.500			yuksel	medium
+tur_c6	tur_a3	Turkey	corps		VI Corps		40.314	36.554			yuksel	medium
+tur_c7	tur_a3	Turkey	corps		VII Corps		37.900	40.210			yuksel	medium
+tur_c8	tur_a3	Turkey	corps		VIII Corps		39.750	39.493			yuksel	medium
+tur_c9	tur_a3	Turkey	corps		IX Corps		40.330	42.587			yuksel	medium
+tur_ist	tur_a1	Turkey	corps		İstanbul Command		41.045	29.000			yuksel	medium
+tur_d4	tur_c2	Turkey	division	Turkish infantry division, 1936	4th Infantry Division		39.596	27.024	48	1936-01-01	yuksel	medium
+tur_d11	tur_c2	Turkey	division	Turkish infantry division, 1936	11th Infantry Division		40.202	29.068	48	1936-01-01	yuksel	medium
+tur_d1	tur_c3	Turkey	division	Turkish infantry division, 1936	1st Infantry Division		41.022	29.040	48	1936-01-01	yuksel	medium
+tur_d61	tur_c3	Turkey	division	Turkish infantry division, 1936	61st Infantry Division		41.161	27.801	48	1936-01-01	yuksel	medium
+tur_d46	tur_c3	Turkey	division	Turkish infantry division, 1936	46th Infantry Division		41.735	27.225	48	1936-01-01	yuksel	low
+tur_d52	tur_c3	Turkey	division	Turkish infantry division, 1936	52nd Infantry Division		41.573	27.766	48	1936-01-01	yuksel	medium
+tur_d8	tur_c4	Turkey	division	Turkish infantry division, 1936	8th Infantry Division		39.950	32.900	48	1936-01-01	yuksel	medium
+tur_d23	tur_c4	Turkey	division	Turkish infantry division, 1936	23rd Infantry Division		40.776	29.931	48	1936-01-01	yuksel	medium
+tur_d33	tur_ist	Turkey	division	Turkish infantry division, 1936	33rd Infantry Division		41.003	29.020	48	1936-01-01	yuksel	medium
+tur_d20	tur_gs	Turkey	division	Turkish infantry division, 1936	20th Infantry Division		39.785	26.340	48	1936-01-01	yuksel	medium
+tur_d6	tur_c1	Turkey	division	Turkish infantry division, 1936	6th Infantry Division		37.783	29.094	48	1936-01-01	yuksel	medium
+tur_d57	tur_c1	Turkey	division	Turkish infantry division, 1936	57th Infantry Division		38.438	27.150	48	1936-01-01	yuksel	medium
+tur_mb18	tur_a2	Turkey	brigade	Turkish mountain brigade, 1936	18th Mountain Brigade		37.215	28.364	48	1936-01-01	yuksel	medium
+tur_d7	tur_c5	Turkey	division	Turkish infantry division, 1936	7th Infantry Division		37.000	35.321	48	1936-01-01	yuksel	medium
+tur_d41	tur_c5	Turkey	division	Turkish infantry division, 1936	41st Infantry Division		37.966	34.680	48	1936-01-01	yuksel	medium
+tur_d5	tur_c6	Turkey	division	Turkish infantry division, 1936	5th Infantry Division		39.750	37.015	48	1936-01-01	yuksel	medium
+tur_d15	tur_c6	Turkey	division	Turkish infantry division, 1936	15th Infantry Division		41.280	36.344	48	1936-01-01	yuksel	medium
+tur_d2	tur_c7	Turkey	division	Turkish infantry division, 1936	2nd Infantry Division		38.745	41.490	48	1936-01-01	yuksel	medium
+tur_d17	tur_c7	Turkey	division	Turkish infantry division, 1936	17th Infantry Division		38.680	39.220	48	1936-01-01	yuksel	medium
+tur_k14	tur_c7	Turkey	division	Turkish cavalry division, 1936	14th Cavalry Division		37.170	38.795	65	1936-01-01	yuksel	medium
+tur_d3	tur_c8	Turkey	division	Turkish infantry division, 1936	3rd Infantry Division		41.003	39.717	48	1936-01-01	yuksel	medium
+tur_d16	tur_c8	Turkey	division	Turkish infantry division, 1936	16th Infantry Division		39.740	39.510	48	1936-01-01	yuksel	medium
+tur_d9	tur_c9	Turkey	division	Turkish infantry division, 1936	9th Infantry Division		40.608	43.097	48	1936-01-01	yuksel	medium
+tur_d12	tur_c9	Turkey	division	Turkish infantry division, 1936	12th Infantry Division		40.340	42.560	48	1936-01-01	yuksel	medium
+tur_k1	tur_c9	Turkey	division	Turkish cavalry division, 1936	1st Cavalry Division		39.720	43.051	65	1936-01-01	yuksel	medium
+tur_k2	tur_a1	Turkey	division	Turkish cavalry division, 1936	2nd Cavalry Division		41.406	27.356	65	1936-01-01	yuksel	medium
 alb_hq		Albania	army		Royal Albanian Army		41.327	19.819			memory	medium
 alb_g1	alb_hq	Albania	brigade	Albanian group, 1936	Tirana Group		41.327	19.819	60	1936-01-01	memory	low
 alb_g2	alb_hq	Albania	brigade	Albanian group, 1936	Northern Group		42.068	19.513	45	1936-01-01	memory	low

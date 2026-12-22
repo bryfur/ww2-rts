@@ -92,7 +92,7 @@ def mercedes(v, load='tilt'):
         for i in range(11): x = -.27 + .054 * i; h.box(x - .005, x + .005, -.35, .35, .002, .007, 'steel', -1, 'z-')
         for i in range(13): y = -.33 + .055 * i; h.box(-.29, .29, y - .005, y + .005, .002, .0085, 'steel', -1, 'z-')
         h.line([(math.cos(a / 20 * 6.2832) * .15, math.sin(a / 20 * 6.2832) * .15 + .10) for a in range(20)], .018, 'chrome', z=.014)
-        for a in (90, 210, 330): q = math.radians(a); h.line([(0, .10), (math.cos(q) * .15, math.sin(q) * .15 + .10)], .020, 'chrome', False, .015 + a * 2e-6)
+        h.box(-.15, .15, .09, .11, .002, .015, 'chrome', -1, 'z-')            # a plain badge: the maker's star is his trade mark
         h.rect(.66, .80, w=.022, mat='chrome', z=.010)
     cab(h, [(.50, 1.46, .88, .80), (.50, 1.46, .88, 1.58), (.50, 1.38, .85, 2.16), (.50, 1.44, .84, 2.22), (.52, 1.40, .78, 2.29), (.62, 1.28, .55, 2.33)], corner=.09)
     for s in h.mirror():
@@ -121,7 +121,7 @@ def ford(v, load='tilt'):
     bonnet(h, [(1.40, 1.34, .66, .74, 1.24, 1.68), (1.95, 1.92, .50, .72, 1.18, 1.63), (2.50, 2.46, .37, .66, 1.10, 1.54), (2.80, 2.72, .27, .62, 1.04, 1.42), (2.92, 2.82, .14, .64, .98, 1.26)], louvres=0, seam=False)
     with h.at(plate((2.93, -.3, .64), (2.93, .3, .64), (2.80, -.3, 1.36), (.5, .5))):                    # the egg, broad end up
         egg = [(math.sin(q) * (.235 + .045 * math.cos(q)), math.cos(q) * .36) for q in [2 * math.pi * i / 22 for i in range(22)]][::-1]
-        h.poly([(x, y, .010) for x, y in egg], 'gap', -1); h.line(egg, .024, 'chrome', z=.018)
+        h.loft([[(x, y, -.16) for x, y in egg], [(x, y, .010) for x, y in egg]] if L == 0 else [[(x, y, -.16) for x, y in egg[::3]], [(x, y, .010) for x, y in egg[::3]]], 'gap', 1, 'hi'); h.line(egg, .024, 'chrome', z=.018)
         for i in range(12):
             y = -.31 + .054 * i; w = math.sqrt(max(0, 1 - (y / .36) ** 2)) * (.235 + .045 * y / .36) - .012; h.box(-w, w, y - .010, y + .010, .010, .017, 'chrome', -1, 'z-')
         h.box(-.012, .012, -.35, .35, .012, .024, 'chrome', -1, 'z-')

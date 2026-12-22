@@ -53,6 +53,9 @@ vehicle.py Pz4.1
 vehicle.py Pz4.2
 vehicle.py Tks.1
 vehicle.py Tp7.1
+vehicle.py Ambulance
+vehicle.py AmbulancePolish
+digits.py
 # Burnt out
 wreck.py Pz1
 wreck.py Pz2

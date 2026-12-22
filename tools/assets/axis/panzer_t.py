@@ -124,7 +124,7 @@ def t38(v):
         antenna(v, 'antenna', (1.05, .72, 1.44), 1.7)
     # Places for the game's numbers (digits.py): height in cm, style 1 = the small black plate of 1939. That every tank had it on both sides and behind is an assumption
     for a, s in (('a', 1), ('b', -1)): v.place(f'number_{a}_14_1', (-.25, s * .862, 1.27), (0, s, .02))
-    v.place('number_c_14_1', (-2.03, .55, 1.06), (-1, 0, .1))
+    v.place('number_c_14_1', (-2.03, 0, .80), (-1, 0, 0))
     v.place('exhaust', (-2.2, -.3, 1.3), (-1, 0, .4)); v.place('smoke', (-1.3, 0, 1.45), (0, 0, 1)); v.place('hitch', (-2.1, 0, .6), (-1, 0, 0)); v.place('seat_driver', (.92, -.38, 1.44))
     t_turret(v, .02, 1.455, [(.86, .46), (.60, .62), (-.30, .66), (-.87, .46)], [(.78, .44), (.55, .56), (-.30, .60), (-.76, .42)], .53, (.16, .20), .34, .22, .245, 1.32, 'ckd')
 

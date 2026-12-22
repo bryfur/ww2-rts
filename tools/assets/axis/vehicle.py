@@ -8,6 +8,7 @@ WHERE = {
     'panzer1': 'Pz1 Pz1.1 Pz1.2 PzCommand', 'panzer2': 'Pz2 Pz2.1 Pz2.2', 'panzer3': 'Pz3 Pz3.1 PzCommand.1', 'panzer4': 'Pz4 Pz4.1 Pz4.2', 'panzer_t': 'Pz35 Pz38',
     'armoured_cars': 'Car222 Car222.1 Car231 Car231.1', 'halftracks': 'HalfTrack SdKfz10 SdKfz7 SdKfz251',
     'lorries': 'GermanTruck GermanTruck.1 GermanTruck.2 GermanTruck.3 GermanTruck.4 GermanTruck.5 GermanTruck.6 GermanTruck.7 GermanTruck.8 GermanTruck.9',
+    'ambulances': 'Ambulance AmbulancePolish',
     'small_cars': 'Motorcycle MotorcycleSolo Bicycle Kubelwagen Kfz15 StaffCar Sokol1000 Fiat508',
     'polish': 'Tks Tks.1 Tk3 Tp7 Tp7.1 VickersTwin Vickers47 Wz34 Wz29 C2P C4P PolishTruck PolishTruck.1 PolishTruck.2'}
 

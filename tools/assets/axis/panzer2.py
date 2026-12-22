@@ -92,7 +92,7 @@ def build(v):
     antenna(v, 'antenna', (-.66, .90, 1.36), 1.9)
     # Places for the game's numbers (digits.py): height in cm, style 1 = the small black plate of 1939. That every tank had it on both sides and behind is an assumption
     for a, s in (('a', 1), ('b', -1)): v.place(f'number_{a}_12_1', (-.98, s * .772, 1.345), (0, s, .15))
-    v.place('number_c_14_1', (-2.203, .02, .98), (-1, 0, 0))
+    v.place('number_c_14_1', (-2.203, .12, .98), (-1, 0, 0))
     v.place('exhaust', (-2.40, -.80, 1.14), (-1, 0, .3)); v.place('smoke', (-1.4, 0, 1.36), (0, 0, 1)); v.place('hitch', (-2.24, 0, .75), (-1, 0, 0)); v.place('seat_driver', (.95, .25, ROOF), (1, 0, 0))
     turret(v)
 

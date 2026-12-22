@@ -24,10 +24,10 @@ def stroke(p, pts, closed, t, x, mat):
     n = len(pts); P = [Vector(q) for q in pts]; side = []
     for i in range(n):
         a = (P[i] - P[i - 1]).normalized() if closed or i else None; b = (P[(i + 1) % n] - P[i]).normalized() if closed or i < n - 1 else None
-        a = a or b; b = b or a; m = Vector((-(a + b).y, (a + b).x)).normalized(); k = t / 2 / max(.45, m.dot(Vector((-a.y, a.x)))); e = Vector((0, 0)) if closed or 0 < i < n - 1 else (-a if i == 0 else b) * 0
+        a = a or b; b = b or a; m = Vector((-(a + b).y, (a + b).x)).normalized(); k = t / 2 / max(.80, m.dot(Vector((-a.y, a.x)))); e = Vector((0, 0)) if closed or 0 < i < n - 1 else (-a if i == 0 else b) * 0
         side.append((P[i] + m * k + e, P[i] - m * k + e))
     for i in range(n if closed else n - 1):
-        (a, b), (c, d) = side[i], side[(i + 1) % n]; p.poly([(x, *a), (x, *b), (x, *d), (x, *c)], mat)
+        (a, b), (c, d) = side[i], side[(i + 1) % n]; x += .00012; p.poly([(x, *a), (x, *b), (x, *d), (x, *c)], mat)
 
 
 def plain(name, rgb):
@@ -44,13 +44,21 @@ def main():
     for style, mat in enumerate(('white', 'white', 'red', 'yellow')):
         for d, strokes in SHAPES.items():
             def draw(p):
-                for q, closed in strokes:
-                    if style == 2: stroke(p, q, closed, .235, .005, 'white')
-                    stroke(p, q, closed, .15 if style != 1 else .13, .0065 if style == 2 else .005, mat)
+                for j, (q, closed) in enumerate(strokes):
+                    e = j * .0025                                # strokes that cross lie a hair apart, or the crossing bakes black
+                    if style == 2: stroke(p, q, closed, .235, .003 + e * .3, 'white')
+                    stroke(p, q, closed, .15 if style != 1 else .13, .0065 + e if style == 2 else .005 + e, mat)
             model(f'Digit_{style}_{d}', draw)
     model('Plate_1', lambda p: p.poly([(0, y, z) for y, z in ((-1.1, -.5), (.80, -.5), (1.1, .5), (-.80, .5))], 'black'))
+    if 'look' in sys.argv:
+        import looks
+        looks.stage(); out = os.path.abspath('out/assets/axis/look/digits.png')
+        for i, c in enumerate(cols):
+            for o in c.objects: o.location = (.01, -4 + (i % 10) * .85, 3.6 - (i // 10) * 1.15) if i < 40 else (0, .0, 6)
+        b = bpy.data.objects.new('board', bpy.data.meshes.new('board')); b.data.from_pydata([(0, -6, -2), (0, 6, -2), (0, 6, 8), (0, -6, 8)], [], [(0, 1, 2, 3)]); bpy.context.scene.collection.objects.link(b); plain('board', (.36, .38, .39)); b.data.materials.append(paint._mats['board'])
+        return looks.shot(out, (30, -.2, 3), (0, -.2, 3), 1000, 800, ortho=9.5)
     from common import finish
-    finish(cols, family='axis', name='digits', kind='small', size=256, ground=False)
+    finish(cols, family='axis', name='digits', kind='small', size=256, ground=False, sheet=False)
 
 
 main()

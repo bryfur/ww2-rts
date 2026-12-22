@@ -52,6 +52,8 @@ armoured car	Germany	Car222 Car222 Car231
 lorry	Germany	GermanTruck
 gun tractor	Germany	HalfTrack SdKfz10 SdKfz7
 infantry carrier	Germany	SdKfz251
+ambulance	Germany	Ambulance
+ambulance	Poland	AmbulancePolish
 staff car	Germany	Kfz15 Kubelwagen StaffCar
 motorcycle	Germany	Motorcycle MotorcycleSolo
 lorry	Poland	PolishTruck

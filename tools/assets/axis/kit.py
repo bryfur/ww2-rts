@@ -273,6 +273,11 @@ def collection(name, parent=None):
 def raise_level(build, name, level, parent):
     """Runs the build function for one level; gives the collection, its objects by name, and the triangles."""
     v = Vehicle(name, level); build(v)
+    for i, (n, at, d, q) in enumerate(v.places if level == 0 else ()):     # numbers lie on their plate exactly
+        if not n.startswith('number_') or q not in v.parts: continue
+        h = v.parts[q].heap['main']; hit = BVHTree.FromPolygons([tuple(x) for x in h['verts']], [tuple(f) for f in h['faces']]).ray_cast(at + d.normalized() * .25, -d.normalized(), .5)
+        if hit[0]: v.places[i] = (n, hit[0] + hit[1] * .002, hit[1] if hit[1].dot(d) > 0 else -hit[1], q)
+        else: print(f'  {name}: no plate under {n}')
     if v.stretch:
         k = v.stretch; f = lambda q: Vector((q[0] * k[0], q[1] * k[1], q[2] * k[2]))
         for p in v.parts.values():

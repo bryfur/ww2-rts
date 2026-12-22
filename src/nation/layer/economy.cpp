@@ -357,7 +357,7 @@ private:
         Rect r = a;
         for (auto& l : eco().report(m)) {
             auto wrapped = p.wrap(l, size, r.x1 - r.x0);
-            if (y + float(wrapped.size()) * (size + 3.5f) * s > r.y1 - 40 * s && r.x0 == a.x0) r = b, y = std::min(top, b.y0 + 12 * s), wrapped = p.wrap(l, size, r.x1 - r.x0);
+            if ((l.rfind("From the record", 0) == 0 || y + float(wrapped.size()) * (size + 3.5f) * s > r.y1 - 40 * s) && r.x0 == a.x0) r = b, y = std::min(top, b.y0 + 12 * s), wrapped = p.wrap(l, size, r.x1 - r.x0);
             for (auto& q : wrapped) p.type(r.x0, y += (size + 3.5f) * s, q, size, kInk);
             y += 6 * s;
         }

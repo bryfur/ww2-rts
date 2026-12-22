@@ -8,9 +8,9 @@ namespace campaign {
 // What the columns of a division carry when they are full, and for it those of corps, flak and bombers: kilograms. Ours, set so that the campaign in Poland uses about the
 // 61,000 t of shells the sources give (data/nation/sources.tsv, LONG_AMMO).
 int64_t shellLoad(const Type& t) { return t.men * 20 + t.guns * 12000 + t.tanks * 800; }
-int64_t fuelLoad(const Type& t) { return t.trucks * 110 + t.tanks * 450; }
+int64_t fuelLoad(const Type& t) { return t.trucks * 145 + t.tanks * 600; }
 namespace {
-constexpr float kFood = 0.3f, kAmmo = 0.4f, kFuel = 0.3f, kLittleFuel = 0.1f;       // parts of the columns, in tenths of a per cent to a point
+constexpr float kFood = 0.3f, kAmmo = 0.4f, kFuel = 0.41f, kLittleFuel = 0.1f;       // points that fill a thousandth of each
 constexpr int kMetres = 600;                                    // of track a day for each point of repair, above what the troops do themselves
 }  // namespace
 

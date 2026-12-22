@@ -168,11 +168,13 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
                 const Round& r = w.shots[q];
                 const double at = w.from + double(r.s.at);
                 const auto age = float(m.reel->since(at));
-                if (r.item < 0 || size_t(r.item) >= shot_.size() || age < -1.6f || age > 5 || (!r.s.kill && r.s.chance >= sound::share(m.reel->times(at)))) continue;
+                if (r.item < 0 || size_t(r.item) >= shot_.size() || age < -4 || age > 5 || (!r.s.kill && r.s.chance >= sound::share(m.reel->times(at)))) continue;
                 if (float& s = shot_[size_t(r.item)]; std::fabs(age) < std::fabs(s)) s = age;
                 if (float& s = kick_[size_t(r.item)]; !sound::small(r.s.arm) && age >= 0 && age < s) s = age, arm_[size_t(r.item)] = r.s.arm;
             }
         }
+    t.memory.resize(cast.items.size());
+    const double began = m.t - double(m.f * m.secs);            // of the beat, game seconds
     for (size_t k = 0; k < cast.items.size(); ++k) {
         if (t.left(k, m.f)) continue;
         const Item& it = cast.items[k];
@@ -225,8 +227,8 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         if (idle && (man(it.model) || horse(it.model))) {
             const uint32_t squad = hashOf(seed, uint32_t(it.role) * 64 + uint32_t(it.index));
             const bool first = k > 0 && (cast.items[k - 1].role != it.role || cast.items[k - 1].index != it.index);
-            act = pastime(it, h, squad, first && b.form == Rest, o.grooms, stage_);
-        } else if (still && b.form == Line && !b.alert && it.role == Item::Rifleman && b.dug > 60 && b.dug < 800 && chance(hashOf(h, uint32_t(stage_ / 25), 23)) < 0.4f) act = Digs;
+            act = pastime(it, h, squad, first && b.form == Rest && !cast.unarmed, o.grooms, stage_);
+        } else if (still && b.form == Line && !b.alert && it.role == Item::Rifleman && b.dug > 60 && b.dug < 800 && !cast.unarmed && chance(hashOf(h, uint32_t(stage_ / 25), 23)) < 0.4f) act = Digs;
         else if (moving && it.role == Item::Crew && b.form == Line && it.host >= 0 && gun(cast.items[size_t(it.host)].model) && !b.fleeing) act = PullsGun;
         else if (moving && clip == Ride) act = rate < 1.9f ? NoAct : rate < 4.8f ? Trots : Gallops;
         if (act) clip = actIs(act).like;
@@ -260,7 +262,39 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         // Turrets follow the target; the commander looks out unless somebody shoots at him.
         Pose p{clip, phase};
         static const std::vector<uint16_t> called = [] { std::vector<uint16_t> n(kActs, 0); for (int q = 1; q < kActs; ++q) n[size_t(q)] = actOf(actIs(uint8_t(q)).name); return n; }();
-        p.act = called[act], p.who = h, p.look = it.look, p.shot = shot_[k];
+        p.act = called[act], p.who = h, p.look = idle && act != Sentry && it.rests ? it.rests : it.look;
+        if (still && !act && it.role == Item::Crew && b.form != Column && b.alert && b.suppression <= 550)
+            if (const auto& posts = crewPosts(cast.items[size_t(it.host)].model, cast.items[size_t(it.host)].look); size_t(it.index) < posts.size() && posts[size_t(it.index)].act && it.index != 2) p.act = posts[size_t(it.index)].act;
+        p.shot = shot_[k], p.memory = &t.memory[k];
+        if (foot && !p.act && it.seat == kClips) {
+            // Down and up. The movements last about a second on the screen, whatever the clock does: he is up when he must run, and
+            // throws himself down in the last strides (docs of a-men: GetUp runs from 52 % on, GoProne until 55 %).
+            Memory& last = t.memory[k];
+            if (moving) last.moved = true;
+            else if (last.moved) last.moved = false, last.arrived = m.reel->now();
+            auto low = [](uint8_t c) { return c == Prone || c == Hug; };
+            auto does = [&](Act a, float at) { if (at >= 0 && at < 1) p.act = called[a], p.phase = at, p.timed = true; };
+            const bool goes = o.far > 0.6f && !b.fleeing;
+            const auto set = goes ? float(m.reel->since(began + double(o.t0 * m.secs))) : -99.0f, end = goes && o.t0 + o.dt < 0.999f ? float(m.reel->since(began + double((o.t0 + o.dt) * m.secs))) : -99.0f;
+            if (still && m.f > o.t0) {
+                const auto e = float(m.reel->now() - last.arrived);
+                if (low(clip)) does(GoesProne, 0.55f + e);
+                else if (clip == Kneel) does(KneelsDown, e / 0.9f);
+            } else if (still && set < 0) {
+                if (low(clip)) does(GetsUp, (set + 0.57f) / 1.1f);
+                else if (clip == Kneel) does(KneelsUp, (set + 0.9f) / 0.9f);
+            } else if (moving && low(o.clip0) && o.t0 > 0 && set < 0.53f) does(GetsUp, (set + 0.57f) / 1.1f);
+            else if (moving && low(o.clip1) && end > -0.55f) does(GoesProne, 0.55f + end);
+        }
+        if (still && !act && it.role == Item::Crew && b.form == Line && it.host >= 0) {      // each does his part at the moment of the shot
+            const Item& piece = cast.items[size_t(it.host)];
+            const float shot = shot_[size_t(it.host)];
+            auto does = [&](Act a, float at, float until) { if (shot < 9 && at >= 0 && at < until) p.act = called[a], p.phase = at, p.timed = true; };
+            if (piece.model == GermanHmg || piece.model == PolishHmg || piece.model == SovietHmg) { if (it.index < 2) does(it.index ? FeedsHmg : FiresHmg, 0.05f + shot / 3, 0.5f); }
+            else if (piece.model == Mortar || piece.model == Mortar50) { if (it.index == 0 || it.index == 2) does(it.index ? DropsBomb : LaysMortar, 0.5f + shot / 4.6f, 1); }
+            else if (it.index == 2) does(Loads, 0.52f + (shot + 1.6f) / 4, 1);          // the round is home a breath before
+        }
+       
         if (const float s = kick_[k]; s < 0.6f) p.recoil = s < 0.05f ? s / 0.05f : std::max(0.0f, 1 - (s - 0.05f) / 0.5f);
         p.aims = a.alert || b.alert, p.aim = aim, p.nation = cast.nation, p.rides = o.rides;
         if (it.role == Item::Fighting && !rail && b.suppression < 140 && dist < 1500) p.outside = chance(h) < 0.5f ? 0 : 1;
@@ -313,7 +347,7 @@ void Figures::aircraft(app::View& v, Field& field, const Moment& m) {
 void Figures::begin(app::View& v, const Moment& m) {
     for (auto& l : list_) l[0].clear(), l[1].clear();
     batches_.clear(), marks.clear(), count = 0, ++frame_;
-    pixel_ = v.terrain.frame.pixel, clock_ = m.reel ? m.reel->now() : v.time;
+    pixel_ = float(Camera::pixel(v.h)), clock_ = m.reel ? m.reel->now() : v.time;
     static const bool review = std::getenv("WW2_PARADE");
     if (review_ = review; review) parade(v, m);
 }

@@ -399,6 +399,7 @@ void Fire::embers(const app::Game& g, const Moment& m) {
         const Vec3 e = from(here, 0, 0, o.up);
         const float d = length(e);
         if (d > kReach || !m.sees(e.x, e.y, e.z, 200)) continue;
+        if (o.kind == app::Game::Ember::Burst) { blast(e, o.age, o.size * std::min(drawnSize(d), 3.2f), 1, o.id); continue; }
         if (o.kind == app::Game::Ember::Dust) {
             for (uint32_t q = 0; q < 7; ++q) {
                 const uint32_t p = hashOf(o.id, q, 81);

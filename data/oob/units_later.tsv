@@ -91,16 +91,22 @@ ger_pz20		Germany	division	German panzer division, 1940 pattern	20th Panzer Divi
 fra_dcr1		France	division	French armoured division	1st Armoured Division		49.130	4.530	90	1940-02-15	memory	low
 fra_dcr2		France	division	French armoured division	2nd Armoured Division		49.130	4.360	90	1940-02-15	memory	low
 fra_dcr3		France	division	French armoured division	3rd Armoured Division		49.290	4.080	90	1940-05-10	memory	low
-fra_dcr4		France	division	French armoured division	4th Armoured Division		49.560	3.620	60	1940-05-17	memory	low
+fra_dcr4		France	division	French armoured division	4th Armoured Division	Charles de Gaulle	49.560	3.620	60	1940-05-17	frwiki,enwiki,ours	high
 fra_dlm3		France	division	French light mechanised division	3rd Light Mechanised Division		49.430	2.080	90	1940-04-01	memory	low
+fra_dlm4		France	division	French light mechanised division	4th Light Mechanised Division		48.850	2.900	20	1940-06-10	frwiki,ours	medium
+fra_dlm7		France	division	French light mechanised division	7th Light Mechanised Division		48.640	2.270	35	1940-06-05	frwiki,ours	high
+fra_dlm1r		France	division	French light mechanised division	1st Light Mechanised Division (rebuilt)		48.640	2.270	35	1940-06-10	frwiki,ours	low
+fra_dlm2r		France	division	French light mechanised division	2nd Light Mechanised Division (rebuilt)	Gabriel Bougrain	48.530	2.010	35	1940-06-10	frwiki,ours	medium
+fra_dlm3r		France	division	French light mechanised division	3rd Light Mechanised Division (rebuilt)	Jean Langlois	49.090	0.970	30	1940-06-10	frwiki,memory,ours	low
 fra_d68		France	division	French reserve division, B	68th Infantry Division	Beaufrère	51.020	2.380	95	1940-02-06	nafziger,grca	high
 fra_d5c		France	division	French colonial division	5th Colonial Infantry Division	Séchet	49.170	6.900	95	1939-11-25	grca	medium
 fra_d5na		France	division	French North African division	5th North African Infantry Division	Vieillard	49.180	6.490	95	1939-10-04	nafziger,grca	medium
 fra_d6na		France	division	French North African division	6th North African Infantry Division	Antoine de Verdilhac	49.530	4.250	95	1939-11-01	grca	medium
 fra_dmar1		France	division	French North African division	1st Moroccan Division	Audet	49.100	6.200	95	1939-12-15	grca,nafziger	medium
 fra_d44		France	division	French alpine division	44th Infantry Division	Boissau	48.540	4.140	95	1940-03-12	nafziger,grca	medium
-gbr_can1		United Kingdom	division	British infantry division	1st Canadian Infantry Division	Andrew McNaughton	51.270	-0.820	80	1940-03-01	memory	medium
+gbr_can1		United Kingdom	division	British infantry division	1st Canadian Infantry Division	Andrew McNaughton	51.270	-0.820	80	1940-03-01	enwiki,memory	medium
 gbr_ad2		United Kingdom	division	British armoured division	2nd Armoured Division	Frederick Hotblack	52.240	-0.900	60	1940-07-01	memory	low
+gbr_beau		United Kingdom	division	British second-line division	Beauman Division	Archibald Beauman	49.440	1.090	70	1940-05-31	ellis,enwiki,ours	high
 ger_c26		Germany	corps		XXVI Corps	Albert Wodrig	54.710	20.500		1939-10-01	tessin	high
 ger_c23		Germany	corps		XXIII Corps	Albrecht Schubert	49.980	6.890		1939-09-17	tessin	medium
 ger_c31		Germany	corps		XXXI Corps Command	Leonhard Kaupisch	54.350	18.650		1939-11-07	tessin	high
@@ -383,17 +389,19 @@ fra_d182af		France	division	French North African division	182nd African Infantry
 fra_d183af		France	division	French North African division	183rd African Infantry Division	Duclos	36.350	6.640	70	1940-05-01	grca,ours	low
 fra_dlch1		France	division	French light chasseur division	1st Light Division of Chasseurs	Antoine Béthouart	48.390	-4.490	95	1940-04-10	france1940,memory	medium
 fra_dlch2		France	division	French light chasseur division	2nd Light Division of Chasseurs	Durand	48.410	-4.520	90	1940-04-25	france1940,memory	low
-fra_dli3		France	division	French light infantry division, June 1940	3rd Light Infantry Division	Duchemin	48.110	-1.680	90	1940-04-25	france1940,memory	low
-fra_dli17		France	division	French light infantry division, June 1940	17th Light Infantry Division	Darde	49.090	1.480	75	1940-06-07	memory,ours	low
-fra_dli40		France	division	French light infantry division, June 1940	40th Light Infantry Division	Durand	49.930	1.630	75	1940-06-01	memory,ours	low
-fra_dli59		France	division	French light infantry division, June 1940	59th Light Infantry Division	Lascroux	49.140	2.290	75	1940-06-08	memory,ours	low
+fra_dli3		France	division	French light infantry division, June 1940	3rd Light Infantry Division	Duchemin	48.390	-4.490	90	1940-04-25	frwiki,ours	medium
+fra_dli1		France	division	French light infantry division, June 1940	1st Light Infantry Division		49.090	0.600	50	1940-06-12	frwiki,ours	low
+fra_dlina1		France	division	French light infantry division, June 1940	1st North African Light Infantry Division		49.090	0.600	35	1940-06-14	frwiki,ours	high
+fra_dli17		France	division	French light infantry division, June 1940	17th Light Infantry Division	Darde	49.090	1.480	40	1940-06-07	frwiki,ours	medium
+fra_dli40		France	division	French light infantry division, June 1940	40th Infantry Division	Durand	49.005	1.910	75	1940-06-01	frwiki,ours	medium
+fra_dli59		France	division	French light infantry division, June 1940	59th Light Infantry Division	Lascroux	49.140	2.290	75	1940-06-08	frwiki,memory,ours	low
 fra_dli235		France	division	French light infantry division, June 1940	235th Light Infantry Division	Trolley de Prévaux	47.900	1.910	75	1940-06-07	memory,ours	low
-fra_dli236		France	division	French light infantry division, June 1940	236th Light Infantry Division	Deligne	49.290	1.000	75	1940-06-08	memory,ours	low
-fra_dli237		France	division	French light infantry division, June 1940	237th Light Infantry Division	François	49.100	1.500	75	1940-06-07	memory,ours	low
-fra_dli238		France	division	French light infantry division, June 1940	238th Light Infantry Division	Debailleul	48.960	2.880	75	1940-06-08	memory,ours	low
-fra_dli239		France	division	French light infantry division, June 1940	239th Light Infantry Division	Dunoyer	48.870	3.540	75	1940-06-07	memory,ours	low
-fra_dli240		France	division	French light infantry division, June 1940	240th Light Infantry Division		48.490	3.500	75	1940-06-10	memory,ours	low
-fra_dli241		France	division	French light infantry division, June 1940	241st Light Infantry Division	Lhéritier	48.860	2.400	75	1940-06-10	memory,ours	low
+fra_dli236		France	division	French light infantry division, June 1940	236th Light Infantry Division	Deligne	49.290	1.000	40	1940-06-08	frwiki,memory,ours	low
+fra_dli237		France	division	French light infantry division, June 1940	237th Light Infantry Division	François	49.100	1.500	75	1940-06-07	frwiki,memory,ours	low
+fra_dli238		France	division	French light infantry division, June 1940	238th Light Infantry Division	Victor Debeney	47.950	5.005	75	1940-06-08	frwiki,ours	medium
+fra_dli239		France	division	French light infantry division, June 1940	239th Light Infantry Division	Dunoyer de Segonzac	48.870	3.540	75	1940-06-07	frwiki,memory,ours	low
+fra_dli240		France	division	French light infantry division, June 1940	240th Light Infantry Division	Jean-Noël Boucher	48.120	4.370	60	1940-06-13	frwiki,ours	medium
+fra_dli241		France	division	French light infantry division, June 1940	241st Light Infantry Division	Lhéritier	48.860	2.400	75	1940-06-08	frwiki,memory,ours	medium
 fra_a10		France	army		10th Army	Robert Altmayer	49.400	1.480		1940-05-30	frwiki,memory	medium
 fra_a6n		France	army		6th Army	Robert Touchon	49.250	4.030		1940-05-15	frwiki,memory	low
 fra_c41		France	corps		XLI Fortress Corps	Emmanuel Libaud	49.700	4.420		1940-03-15	france1940,memory	low

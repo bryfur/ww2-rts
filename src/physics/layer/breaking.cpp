@@ -84,7 +84,7 @@ private:
             if (o.fixed) harm_.burn({now, double(o.until) * 60, s.scene.x + o.x, s.scene.y + o.y, float(o.radius)});
         // To look at it: WW2_SHELL=LONGITUDE:LATITUDE:RADIUS:SHELLS:KILOGRAMS lets so many fall there over half a minute.
         static const char* const trial = std::getenv("WW2_SHELL");
-        if (trial && !shelled_) {
+        if (trial && !shelled_ && v.camera.dist < 1000) {        // once somebody looks closely
             double lon = 0, lat = 0, radius = 60, x, y;
             float kilos = 1.4f;
             int many = 40;
@@ -94,7 +94,6 @@ private:
         }
         while (!blows_.empty() && (blows_.size() > 3000 || blows_.front().at < now - 90 * 60)) blows_.pop_front();
         while (done_.size() > 4000) done_.erase(done_.begin());
-        (void)v;
     }
     void work(View& v, Game& g) {
         map::World& w = v.world;
@@ -258,6 +257,7 @@ private:
             const auto age = float(g.reel.since(b->at));
             if (age < 0 || age > 14) continue;
             const float s = std::cbrt(b->kilos / 1.4f);
+            if (shelled_ && age < 7) g.embers.push_back({b->x, b->y, 0, s, 1, age, uint32_t(n), Game::Ember::Burst});     // nobody else knows of these
             chunks_.add(v, {b->x, b->y, 0, 0.5f * s, 0.5f * s, 0.1f, 0.4f, 0, kPi, 11 * std::pow(s, 0.45f), age, scramble(uint32_t(int64_t(b->x * 8)) ^ uint32_t(int64_t(b->y * 8)) * 31u)}, Chunks::Clod, int(22 * std::min(s, 3.0f)));
         }
         (void)chance;

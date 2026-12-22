@@ -69,8 +69,6 @@ private:
     // What a thing on the ground is doing, beyond where it stands. Everything that is drawn goes through show(): whoever has
     // other models for it takes over there.
     static constexpr float kNoShot = 1e9f;
-    // What a man did last, kept by whoever keeps the man, so that one movement can fade into the next.
-    struct Memory { int16_t clip = -1, was = -1; float phase = 0, wasPhase = 0; double since = -1; };
     struct Pose {
         uint8_t clip = Still;
         float phase = 0;                        // of the movement, 0..1 and round again
@@ -84,6 +82,7 @@ private:
         uint16_t act = 0;                       // packed.hpp: a movement of the pack, in place of clip where it is there
         uint16_t look = 0;                      // looks.hpp: a model of the pack that enum Model has no name for
         uint32_t rides = 0;                     // how a vehicle's body and front wheels stand: Models::rides()
+        bool timed = false;                     // phase is meant as it is, also for what goes round and round
         Memory* memory = nullptr;               // of this man; without it movements change at a stroke
         uint32_t who = 0;                       // a number of his own, the same for ever: which face, load or number he has
     };

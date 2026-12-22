@@ -17,7 +17,8 @@ float twigs(float a, vec2 uv) {
     float coarse = log2(max(length(dFdx(uv)), length(dFdy(uv))) * 2048.0);
     vec2 p = floor(gl_FragCoord.xy) + 5.0 * floor(uv * 8.0);         // an even grain, not a random one, which looks like pepper; another on each of the pictures behind one another
     float grain = fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
-    return step(mix(0.5, 0.04 + 0.92 * grain, smoothstep(0.3, 1.6, coarse)), a * (1.0 + 0.5 * smoothstep(0.3, 1.6, coarse)));
+    float far = smoothstep(0.3, 1.6, coarse);
+    return step(mix(0.5, 0.04 + 0.92 * grain, far), mix(a, min(a * 1.5, 0.66), far));       // never a closed crown
 }
 #endif
 #ifdef BROKEN

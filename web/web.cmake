@@ -16,7 +16,7 @@ target_include_directories(zstd SYSTEM PUBLIC ${zstd_SOURCE_DIR}/lib)
 
 set(WARN -Wall -Wextra -Wno-missing-field-initializers)
 include(src/maths/maths.cmake)
-add_library(worldmap STATIC src/map/world.cpp src/map/things.cpp src/map/bridges.cpp src/map/parts.cpp src/map/weather.cpp)
+add_library(worldmap STATIC src/map/world.cpp src/map/things.cpp src/map/bridges.cpp src/map/parts.cpp src/map/weather.cpp src/map/source.cpp src/map/less.cpp)
 target_link_libraries(worldmap PUBLIC maths zstd)
 target_include_directories(worldmap PUBLIC src)
 function(area name)

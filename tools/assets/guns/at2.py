@@ -1,5 +1,5 @@
 """Anti-tank guns, light guns and mortars of the countries that have no model in the game yet, and Poland's new 105.
-  25 mm Hotchkiss mle 1934: barrel 1.80 m (72 calibres), length 3.71, height 1.10, width 1.05, 480 kg, -5 to +21, traverse 60 (wikipedia).   47 mm SA mle 1937: 2.49 m (53 calibres), 1070 kg, length 4.10, width 1.60, height 1.10, -13 to +16.5 (wikipedia).
+  25 mm Hotchkiss mle 1934: barrel 1.80 m (72 calibres), 480 kg, -5 to +21, traverse 60 (wikipedia); length 3.71, height 1.10, width 1.05 (remembered).   47 mm SA mle 1937: 2.49 m (53 calibres), 1070 kg, length 4.10, width 1.60, height 1.10, -13 to +16.5 (wikipedia).
   45 mm M1937 (53-K): 2.07 m (46 calibres), 560 kg, -8 to +25 (wikipedia).   2-pounder: 2.08 m (52 calibres), 800 kg, width 1.505, height 1.401, -13 to +15 (wikipedia).
   25-pounder: 2.47 m, 1633 kg, 4.6 m from muzzle to eye, 2.13 wide at the hubs, trunnions 1.16 high, -5 to +45 (wikipedia).   105 mm wz. 29 (Schneider): 3.24 m, split trail, 2880 kg (remembered).
   120 mm mortar M1938: tube 1.86 m, 170 kg in action, round base plate 1.0 m (remembered).
@@ -195,6 +195,7 @@ def f22():
         h.beam((.10, s * .42, 1.45), (-.22, s * .22, R + .10), .03, .03, 'paint'); h.handwheel((-.52, s * .40, Z - .12), (-.2, s, 0), .15, 'steel', 4, 12, rod=.010); h.tube((-.50, s * .38, Z - .12), (-.30, s * .15, Z - .06), .018, 'steel', n=6)
     h.box(-.24, -.10, .30, .42, Z + .06, Z + .22, 'steel', .01); h.tube((-.16, .36, Z + .22), (-.16, .36, Z + .48), .020, 'steel', n=6); h.box(-.21, -.12, .32, .40, Z + .46, Z + .56, 'steel', .008)
     h.box(-.06, -.03, -.46, -.26, 1.28, 1.52, 'paint2', .01)
+    g.places = [q for q in g.places if not q[0].startswith('crew')]; crew(g, (-.62, .62), (-.62, -.62), (-1.35, -.35), (-1.7, .35), (-2.5, -1.2, 0), clips=('ServeHigh', 'ServeHigh', 'Load'))
     e = next(p for p in g.parts if p.name == 'gun')
     e.sheet([(.10, -.23, Z + .13), (.10, .23, Z + .13), (.02, .23, 1.66), (.0, .13, 1.80), (.0, -.13, 1.80), (.02, -.23, 1.66)], [(0, 1, 2, 3, 4, 5)], .006, 'paint')
     return g.build()

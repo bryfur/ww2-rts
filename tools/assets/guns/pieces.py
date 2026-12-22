@@ -169,6 +169,22 @@ def dished(p, x, z, w, h, mat='paint', back=.18, t=.012):
     p.sheet(v, [(1, 0, 2, 3), (3, 2, 4, 5), (5, 4, 6, 7)], t, mat)
 
 
+def within(g, x, y, a, clip):
+    """Moves a man along so that the hand wheel he turns lies .38 m ahead of him, or his round ends at the breech, .6 m ahead, from the side, out of the way of the recoil: the reach of the movements in tools/assets/men/moves.py."""
+    if clip.startswith('Load') and abs(math.sin(a)) < .7: a = -math.copysign(radians(45), y)
+    d = V((cos(a), sin(a)))
+    if clip.startswith('Serve'):
+        hubs = [V(q[:2]) for q in g.hubs if q.y * y >= 0]
+        if not hubs: return x, y, a
+        c = min(hubs, key=lambda q: (q - V((x, y)) - d * .38).length); return *(c - d * .38), a
+    if clip.startswith('Load'):
+        b = next((p for p in g.parts if p.name == 'barrel'), None)
+        if not b: return x, y, a
+        end = V((min((T @ V(v)).x for draw, _, T, _, shown in b.items if 0 in shown for v in draw(0)[0]) - .12, 0))
+        return (*(end - d * .6), a) if (end - V((x, y)) - d * .6).length < .8 else (x, y, a)
+    return x, y, a
+
+
 def crew(g, *spots, clips=None):
     """Where men stand: (x, y) or (x, y, heading in degrees); without a heading they look at the breech. (x, y, heading, z) stands on the mount, and turns with it;
     (x, y, heading, z, 'seat') sits there. Number 1 lays the gun, 2 is the man on its other side, 3 loads; at the low guns 2 loads and 3 hands him the rounds.
@@ -180,7 +196,8 @@ def crew(g, *spots, clips=None):
         if len(q) > 3:
             a = radians(q[2]); g.place(('seat_' if len(q) > 4 else 'crew_') + str(i + 1), (q[0], q[1], q[3]), (cos(a), sin(a), 0), 'turret' if any(p.name == 'turret' for p in g.parts) else None, clip); continue
         a = radians(q[2]) if len(q) > 2 else math.atan2(-q[1], -.35 - q[0])
-        g.place(f'crew_{i + 1}', (q[0], q[1], 0), (cos(a), sin(a), 0), None, clip)
+        x, y, a = within(g, q[0], q[1], a, clip)
+        g.place(f'crew_{i + 1}', (x, y, 0), (cos(a), sin(a), 0), None, clip)
 
 
 def wheels(g, draw, track, r, turn=True):

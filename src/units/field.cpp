@@ -1,5 +1,7 @@
 #include "field.hpp"
+#include "packed.hpp"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -74,7 +76,7 @@ Act pastime(const Item& it, uint32_t who, uint32_t squad, bool first, bool groom
     if (it.role == Item::Rifleman && first) return Sentry;      // one of every squad keeps watch
     if (night) return r < 0.45f ? LiesAsleep : r < 0.72f ? Sleeps : r < 0.84f ? Warms : r < 0.9f ? Talks : r < 0.93f ? Smokes : NoAct;
     if (meal) return r < 0.6f ? Eats : r < 0.76f ? Talks : r < 0.81f ? Smokes : NoAct;
-    return r < 0.2f ? Talks : r < 0.27f ? Smokes : r < 0.47f ? LiesDown : r < 0.54f ? Sleeps : r < 0.6f ? Eats : NoAct;
+    return r < 0.2f ? Talks : r < 0.27f ? Smokes : r < 0.47f ? LiesDown : r < 0.54f ? Sleeps : r < 0.6f ? Eats : r < 0.7f ? (it.role == Item::Rifleman ? Cleans : NoAct) : r < 0.75f ? Writes : r < 0.79f ? Mends : NoAct;
 }
 
 // `after`: when it is seen for the first time. Whoever moves in the next minute was moving already.
@@ -395,8 +397,10 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
     int parked = 0;
     // Two squads to a yard. In a hamlet the others find themselves a place outside, apart from one another and under trees if there are any.
     std::vector<std::pair<int, Spot>> camps;
-    auto camp = [&](int squad) {
-        for (auto& [who, at] : camps) if (who == squad) return at;
+    std::vector<int> there;                                     // how many are in each already
+    auto camp = [&](int squad, int& number) {
+        for (size_t k = 0; k < camps.size(); ++k) if (camps[k].first == squad) { number = there[k]++; return camps[k].second; }
+        number = 0, there.push_back(1);
         Spot at;
         if (camps.size() < yards.size() * 2) {
             const Land::Yard& y = yards[(camps.size() + size_t(seed % 5)) % yards.size()];
@@ -427,10 +431,17 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
                 p.x = u.x, p.y = u.y, p.ox = v.x - u.x, p.oy = v.y - u.y;
                 continue;
             }
+            // The crew stands where the gun has its wheels, breech and trail, if its model says so.
+            float turned = 0;
+            bool post = false;
+            if (it.role == Item::Crew && s.form != Column) if (const auto& posts = crewPosts(c.items[size_t(it.host)].model, c.items[size_t(it.host)].look); size_t(it.index) < posts.size()) {
+                const Post& to = posts[size_t(it.index)];
+                a = {to.x, to.y}, turned = to.yaw, post = true;
+            }
             const float ch = std::cos(q.h), sh = std::sin(q.h);
             p.x = q.x, p.y = q.y, p.ox = q.ox + ch * a.x - sh * a.y, p.oy = q.oy + sh * a.x + ch * a.y;
-            p.h = q.h + (it.role == Item::Crew && it.index > 2 && s.form != Column ? wobble * 1.2f : 0);
-            if (known && s.form != Column && it.role == Item::Crew) {
+            p.h = q.h + turned + (it.role == Item::Crew && it.index > 2 && !post && s.form != Column ? wobble * 1.2f : 0);
+            if (known && !post && s.form != Column && it.role == Item::Crew) {
                 float x = p.x + p.ox, y = p.y + p.oy;
                 stand(i, x, y, 0, false, false);
                 p.ox = x - p.x, p.oy = y - p.y;
@@ -471,8 +482,10 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
             // A squad to a yard; without houses, spread out and in among the trees.
             const int squad = it.role == Item::Mount ? 40 + it.index / 10 : it.role == Item::Rifleman ? it.index : it.role == Item::Leader ? 30 : it.role == Item::Holder ? 31 + it.index / 6 : it.role == Item::Weapon ? 34 : -1;
             if (squad >= 0) {
-                const float turn = chance(hashOf(h, 11)) * 6.2832f, out = (it.role == Item::Mount ? 1.8f : 1.5f) + 3.9f * std::sqrt(chance(hashOf(h, 12)));
-                const Spot at = camp(squad);
+                // Round the middle like the seeds of a sunflower: nobody sits on another. Horses need twice the room.
+                int number;
+                const Spot at = camp(squad, number);
+                const float turn = chance(hashOf(seed, uint32_t(squad), 11)) * 6.2832f + float(number) * 2.39996f + wobble * 0.15f, out = it.role == Item::Mount ? 1.8f + 1.75f * std::sqrt(float(number)) : 1.3f + 0.95f * std::sqrt(float(number));
                 p.x = at.x + std::cos(turn) * out, p.y = at.y + std::sin(turn) * out, p.h = it.role == Item::Mount ? turn : turn + kPi;
                 stand(i, p.x, p.y, 0, false, false);
                 continue;
@@ -538,6 +551,51 @@ bool Field::retime(Track& t, float f) {
     }
     if (any) t.retimed = f;
     return any;
+}
+
+// Where the ways of two vehicles of a company would cross at the same time, the later one in the list drives more slowly, or
+// waits, and makes the rest of its way in the next beat.
+void Field::giveWay(Track& t) {
+    constexpr int kLooks = 13;
+    constexpr float kNear = 2.9f;
+    struct Way { size_t item; std::array<Spot, kLooks> at; };
+    static thread_local std::vector<Way> ways;
+    ways.clear();
+    auto look = [&](size_t k, std::array<Spot, kLooks>& out) {
+        float h;
+        bool go;
+        for (int q = 0; q < kLooks; ++q) at(t, k, float(q) / (kLooks - 1), 1, out[size_t(q)].x, out[size_t(q)].y, h, go);
+    };
+    auto meets = [&](const std::array<Spot, kLooks>& w) {       // not those who stand in one another already: they must get apart
+        for (const Way& o : ways) if (hyp(o.at[0].x - w[0].x, o.at[0].y - w[0].y) >= kNear)
+            for (size_t q = 1; q < kLooks; ++q) if (std::fabs(o.at[q].x - w[q].x) < kNear && hyp(o.at[q].x - w[q].x, o.at[q].y - w[q].y) < kNear) return true;
+        return false;
+    };
+    for (size_t k = 0; k < t.bodies.size(); ++k) {
+        const Item& it = t.cast->items[k];
+        Body& b = t.bodies[k];
+        if (t.out[k] || (it.role != Item::Fighting && it.role != Item::Transport) || it.model == Bicycle || it.model == Motorcycle || b.host >= 0 || b.led) continue;
+        Way w{k, {}};
+        look(k, w.at);
+        if (b.reach > 0 && b.far > 0.6f && meets(w.at)) {
+            const Body was = b;
+            const float far = b.far / b.reach;
+            bool good = false;
+            for (const auto& [share, wait] : {std::pair{0.75f, 0.0f}, {0.5f, 0.0f}, {0.6f, 0.35f}, {0.3f, 0.0f}, {0.35f, 0.6f}, {0.0f, 0.0f}}) {
+                b = was, b.reach = was.reach * share, b.far = far * b.reach, b.down = 0, b.timing = Body::Whole;
+                if (wait > 0) b.t0 = was.t0 + was.dt * wait, b.dt = was.dt * (1 - wait);
+                look(k, w.at);
+                if ((good = !meets(w.at))) break;
+            }
+            if (!good) b = was, look(k, w.at);                  // it cannot be helped
+            for (size_t q = k + 1; q < t.bodies.size(); ++q) if (Body& o = t.bodies[q]; o.host == int16_t(k)) {        // and what belongs to it
+                if (o.reach > 0) o.far = o.far / o.reach * b.reach;
+                o.reach = b.reach, o.t0 = b.t0, o.dt = b.dt, o.up = b.up, o.down = b.down;
+                for (size_t r = q + 1; r < t.bodies.size(); ++r) if (Body& n = t.bodies[r]; n.host == int16_t(q)) { if (n.reach > 0) n.far = n.far / n.reach * b.reach; n.reach = b.reach, n.t0 = b.t0, n.dt = b.dt, n.up = b.up, n.down = b.down; }
+            }
+        }
+        ways.push_back(w);
+    }
 }
 
 std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
@@ -686,6 +744,7 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
         const bool carried = towed_ && it.inside;
         o.hideMove = carried ? true : w.hide && q.hide;
     }
+    if (fresh) giveWay(t);
     // Where this leaves them.
     for (size_t i = 0; i < c.items.size(); ++i) {
         const Body& o = t.bodies[i];

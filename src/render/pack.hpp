@@ -15,7 +15,7 @@ namespace render {
 
 struct Pack {
     static constexpr uint32_t kVersion = 2;
-    enum Class : uint8_t { Man, Horse, Gun, Vehicle, Aircraft, House, Tree, Small, Big };
+    enum Class : uint8_t { Man, Horse, Gun, Vehicle, Aircraft, House, Tree, Small, Big, Ship };
     enum Moves : uint32_t { Fixed, Turret, Elevates, Barrel, Wheel, Track, Screw, Trail, Hatch };
     struct Model {
         uint32_t name; uint8_t kind, levels; uint16_t skeleton;         // name: a place in `names`; skeleton 0xffff: none
@@ -62,6 +62,7 @@ struct Pack {
     // Reads the tables. False with a reason if there is no such file or it is not ours; then nothing is in it.
     bool open(const std::string& file, std::string& error);
     void close();
+    bool far() const { return file_ && file_->far(); }                  // see map::Source
     int find(std::string_view name) const;                              // -1: not here
     const char* text(uint32_t name) const { return names.data() + name; }
     int clip(int skeleton, std::string_view name) const;                // counted from 0 in `clips`; -1: none

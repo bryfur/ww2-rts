@@ -43,7 +43,7 @@ public:
     void shutdown();
     ~Terrain() { shutdown(); }
     // Chooses tiles and copies newly loaded ones to the GPU. Call before rendering starts.
-    void prepare(const Camera& cam, float aspect, float height, double time, double dt);
+    void prepare(const Camera& cam, float width, float height, float share, double time, double dt);
     // Its own pass, before the main one, and the land itself inside the main pass. `more` adds to the same pass.
     void shadows(const std::function<void()>& more = {});
     void draw(const std::function<void()>& more = {});

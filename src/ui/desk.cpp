@@ -16,9 +16,9 @@ void Ui::begin(app::Game& g) {
     // Battles are numbered from the beginning in every war: nothing written about the last one may lie under the same number.
     desks_.clear(), notes_.clear(), drafts_.clear(), known_.clear(), idle_.clear(), selection_.clear(), heard_ = 0;
     for (auto& s : groups_) s.clear();
-    battle_ = -2, lastTick_ = -1, arrived_ = -1, want_ = picked_ = heardTick_ = -1, extent_ = {}, ids_.clear(), first_.clear(), tableName_.clear(), stood_ = over_ = {}, apart_ = briefed_ = briefing_ = false, brief_ = -1;
+    battle_ = -2, lastTick_ = -1, arrived_ = -1, want_ = picked_ = landing_ = heardTick_ = -1, extent_ = {}, ids_.clear(), first_.clear(), tableName_.clear(), stood_ = over_ = {}, apart_ = briefed_ = briefing_ = false, brief_ = -1;
     wire_.clear(), wireSays_.clear(), callAt_ = {}, backDist_ = 0, onFrom_ = -1, g.pace.run = 0;
-    g.selected.clear(), g.formations.clear(), clashes_.clear(), seen_.clear(), weighedFor_ = -1;
+    g.selected.clear(), g.formations.clear(), step_ = -1, clashes_.clear(), seen_.clear(), weighedFor_ = -1;
     warBegin(g);
     countries_ = false, page_ = 0, wroteAt_ = -1, open_.clear(), put_.clear(), g.papers.clear(), g.answers.clear(), attack_ = 0, decided_.clear(), day_ = false;
 }
@@ -74,9 +74,16 @@ static SDL_Window* window() {
 void Ui::readSettings(app::Game& g) {
     std::ifstream in(settingsFile(g));
     std::string what;
-    for (float v; in >> what >> v;) {
+    for (double v_; in >> what >> v_;) {
+        const float v = float(v_);
         if (what == "master") sound::master(v);
         for (int i = 0; i < int(sound::Bus::Count); ++i) if (what == say("volume%d", i)) sound::volume(sound::Bus(i), v);
+        if (what == "moves" && !g.trace) moves_ = v > 0;
+        if (what == "taught" && !g.trace) taught_ = v > 0;
+        if (what == "travel") g.travel = std::clamp(v, 0.3f, 2.5f);
+        if (what == "quality") g.quality = std::clamp(int(v), -1, 2);
+        if (what == "yellow") g.clearColours = v > 0;
+        for (int i = 0; i < app::Keys::kAll; ++i) if (what == std::string("key-") + app::Keys::of(i).id) g.keys.now[i] = SDL_Keycode(int64_t(v_));
         if (what == "paper") g.paper = std::clamp(v, 0.7f, 1.6f);
         if (what == "screen" && v > 0) if (SDL_Window* w = window()) SDL_SetWindowFullscreen(w, true);
         if (what == "morning") morningAt_ = int(v);
@@ -89,7 +96,8 @@ void Ui::writeSettings(const app::Game& g) const {
     std::error_code e;
     std::filesystem::create_directories(g.folder(), e);
     std::ofstream o(settingsFile(g));
-    o << "master " << sound::master() << "\npaper " << g.paper << "\nmorning " << morningAt_ << "\n";
+    o << "master " << sound::master() << "\npaper " << g.paper << "\nmorning " << morningAt_ << "\ntaught " << taught_ << "\nmoves " << moves_ << "\ntravel " << g.travel << "\nquality " << g.quality << "\nyellow " << g.clearColours << "\n";
+    for (int i = 0; i < app::Keys::kAll; ++i) if (g.keys.now[i] != app::Keys::of(i).usual) o << "key-" << app::Keys::of(i).id << ' ' << int64_t(g.keys.now[i]) << "\n";
     for (int i = 0; i < int(sound::Bus::Count); ++i) o << "volume" << i << ' ' << sound::volume(sound::Bus(i)) << "\n";
     if (SDL_Window* w = window()) o << "screen " << ((SDL_GetWindowFlags(w) & SDL_WINDOW_FULLSCREEN) != 0) << "\n";
     for (int i = 0; i < kWarHappenings; ++i) o << "warhold" << i << ' ' << warHolds_[i] << "\n";
@@ -104,25 +112,37 @@ static void overPoland(app::Game& g) {
 }
 // ---- The front page, which is also the menu ---------------------------------------------------------------------------------
 bool Ui::menuKey(int k, app::Game& g) {
+    if (menu_ == KeyPage && asks_ >= 0) {                       // whichever it is; Escape leaves it as it was
+        if (k != SDLK_ESCAPE && !app::Keys::free(SDL_Keycode(k))) return true;
+        if (k != SDLK_ESCAPE) g.keys.put(asks_, SDL_Keycode(k)), sound::play(sound::Cue::Pencil);
+        asks_ = -1, g.asksKey = false;
+        return true;
+    }
     if (k == SDLK_ESCAPE) {
-        if (menu_ == Settings) writeSettings(g);
-        if (menu_ != Menu) menu_ = Menu;
+        if (menu_ == Settings || menu_ == KeyPage) writeSettings(g);
+        if (menu_ == KeyPage) menu_ = Settings;
+        else if (menu_ != Menu) menu_ = Menu;
         else if (begun_) menu_ = NoPage;
     }
     if (k == SDLK_Q && menu_ == Menu) autosave(g, "auto-left"), g.quit = true;
     return k != SDLK_F11 && k != SDLK_F1;
 }
 void Ui::menuSheet(Paint& p, app::Game& g) {
-    const float s = p.s, l = std::max(1.0f, s), w = (menu_ == Credits ? 680 : 460) * s, h = menu_ == Credits ? std::min(760 * s, p.v.h - 40 * s) : (menu_ != Menu ? 430 : begun_ ? 380 : 340) * s, x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
+    const bool menu = menu_ == Menu, starts = menu_ == Starts || (menu && !begun_);
+    const float s = p.s, l = std::max(1.0f, s), room = p.v.h - 32 * s;
+    const float w = (starts ? 660 : menu_ == Credits || menu_ == KeyPage ? 680 : menu_ == Settings ? 560 : 460) * s;
+    const float h = std::min(room, (menu_ == Credits ? 760 : menu_ == KeyPage ? 470 : menu_ == Settings ? 134 + 26 * (10 + int(sound::Bus::Count)) : menu_ == Saves ? 430 : starts ? 380 : 380) * s);
+    const float x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, begun_ ? 80 : 40));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
+    const Laid laid = lay(p, 14);
     p.sheet({x0, y0, x0 + w, y0 + h}, 14);
     const float x = x0 + 36 * s, e = x0 + w - 36 * s;
-    float y = y0 + 58 * s;
-    const bool menu = menu_ == Menu;
-    p.type(x, y, menu ? begun_ ? "The war stands still" : "The War in Europe" : menu_ == Saves ? "Saved wars" : menu_ == Credits ? "Sources and licences" : "Settings", menu && !begun_ ? 30 : 24);
-    if (menu) p.sign(x, y + 21 * s, begun_ ? dateOf(int(g.minutes()) / 1440) : "from 1 September 1939", 14, kFaint);
-    y += 36 * s, p.t.box(x, y, e, y + l, alpha(kInk, 0.7f)), y += 14 * s;
+    float y = y0 + 56 * s;
+    static const char* const titles[] = {"", "", "Saved wars", "Settings", "Sources and licences", "Keys", "Begin a war"};
+    p.type(x, y, menu ? begun_ ? "The war stands still" : "The War in Europe" : titles[menu_], menu && !begun_ ? 30 : 24);
+    if (menu && begun_) p.sign(x, y + 21 * s, dateOf(int(g.minutes()) / 1440), 14, kFaint);
+    y += (menu && begun_ ? 34 : 22) * s, p.t.box(x, y, e, y + l, alpha(kInk, 0.7f)), y += 14 * s;
     if (!saidSaved_.empty() && saidSaved_ != "saved" && menu_ != Settings) {
         std::string t = saidSaved_;
         while (t.size() > 4 && p.t.width(t, {12.5f * s, 0, 0, 0.012f, Text::Sign}) > e - x - (menu ? 0 : 120) * s) chop(t);
@@ -132,20 +152,24 @@ void Ui::menuSheet(Paint& p, app::Game& g) {
     if (menu_ == Saves) savesPage(p, g, body);
     if (menu_ == Settings) settingsPage(p, g, body);
     if (menu_ == Credits) creditsPage(p, body);
+    if (menu_ == KeyPage) keysPage(p, g, body);
+    if (starts) startsPage(p, g, {menu ? x + 262 * s : x, y, e, y0 + h - 40 * s});
     if (!menu) {
-        button(p, {e - 110 * s, y0 + h - 48 * s, e, y0 + h - 22 * s}, "Back", 0, false, [this, &g] { if (menu_ == Settings) writeSettings(g); menu_ = Menu; }, kBlue);
+        button(p, {e - 110 * s, y0 + h - 46 * s, e, y0 + h - 20 * s}, "Back", 0, false, [this, &g] { if (menu_ == Settings || menu_ == KeyPage) writeSettings(g); menu_ = menu_ == KeyPage ? Settings : Menu, asks_ = -1, g.asksKey = false; }, kBlue);
         return;
     }
+    const float right = starts ? x + 236 * s : e;               // beside the leaves of the calendar
     auto item = [&](const char* word, const std::string& small, std::function<void()> click, uint32_t ink = kInk) {
-        const Rect r{x - 10 * s, y, e + 10 * s, y + 40 * s};
+        const Rect r{x - 10 * s, y, right + 10 * s, y + 40 * s};
         const bool live = bool(click);
         if (live && r.has(mx_, my_)) p.t.box(r.x0, r.y0, r.x1, r.y1, kWash);
-        p.type(x, y + 27 * s, word, 18, live ? ink : alpha(kFaint, 0.5f));
+        const bool two = starts && !small.empty();              // what it is about on a line below, or at the end of the line
+        p.type(x, y + (two ? 20 : 27) * s, word, 18, live ? ink : alpha(kFaint, 0.5f));
         std::string t = small;
-        while (t.size() > 4 && p.t.width(t, {12.5f * s, 0, 0, 0.012f, Text::Sign}) > e - x - 150 * s) chop(t);
-        p.sign(e, y + 26 * s, t, 12.5f, kFaint, Right);
+        while (t.size() > 4 && p.t.width(t, {12.5f * s, 0, 0, 0.012f, Text::Sign}) > right - x - (two ? 0 : 150) * s) chop(t);
+        if (two) p.sign(x, y + 35 * s, t, 12.5f, kFaint); else p.sign(right, y + 26 * s, t, 12.5f, kFaint, Right);
         hots_.push_back({r, std::move(click), {}, std::string("menu:") + word});
-        y += 42 * s;
+        y += (starts ? 46 : 42) * s;
     };
     if (saved_.empty() && savesTop_ == 0) saved_ = g.saved(), savesTop_ = 1;                // looked up once, when the page opens
     auto open = [this, &g](const std::string& path) {
@@ -155,7 +179,7 @@ void Ui::menuSheet(Paint& p, app::Game& g) {
     };
     if (begun_) item("Carry on", "", [this] { menu_ = NoPage, saved_.clear(), savesTop_ = 0; }, kBlue);
     else item("Continue", saved_.empty() ? "" : saved_[0].line, saved_.empty() ? std::function<void()>{} : [open, path = saved_[0].path] { open(path); }, kBlue);
-    item("New war", "", [this, &g] { autosave(g, "auto-left"), begun_ = true, g.newWar(), menu_ = NoPage, saved_.clear(), savesTop_ = 0, overPoland(g), g.front = true; });
+    if (begun_) item("Begin anew", "", [this] { menu_ = Starts; });
     if (begun_) item("Save", saidSaved_ == "saved" ? saidSaved_ : "", g.folder().empty() ? std::function<void()>{} : [this, &g] {
         std::string error;
         long long name = std::time(nullptr);
@@ -166,14 +190,34 @@ void Ui::menuSheet(Paint& p, app::Game& g) {
     });
     item("Open", "", saved_.empty() ? std::function<void()>{} : [this] { menu_ = Saves; });
     item("Settings", "", [this] { menu_ = Settings; });
-    {                                                           // out of the way, but always there
-        const char* word = "Sources and licences";
-        const float wide = p.t.width(word, {11.5f * s, 0, 0, 0.012f, Text::Sign});
-        const Rect r{e - wide - 4 * s, y0 + h - 24 * s, e + 4 * s, y0 + h - 7 * s};
-        p.sign(e, y0 + h - 12 * s, word, 11.5f, r.has(mx_, my_) ? kBlue : kFaint, Right);
-        hots_.push_back({r, [this] { menu_ = Credits, creditsTop_ = 0; }, {}, "menu:Sources"});
-    }
     item("Leave", "", [this, &g] { autosave(g, "auto-left"), writeSettings(g), g.quit = true; }, kRed);
+    const char* word = "Sources and licences";                  // out of the way, but always there
+    const float wide = p.t.width(word, {12 * s, 0, 0, 0.012f, Text::Sign});
+    const Rect r{e - wide - 4 * s, y0 + h - 25 * s, e + 4 * s, y0 + h - 7 * s};
+    p.sign(e, y0 + h - 12 * s, word, 12, r.has(mx_, my_) ? kBlue : kFaint, Right);
+    hots_.push_back({r, [this] { menu_ = Credits, creditsTop_ = 0; }, {}, "menu:Sources"});
+}
+// Where one can begin: a leaf of the calendar each. One that is not ready yet lies there in pale ink.
+void Ui::startsPage(Paint& p, app::Game& g, Rect r) {
+    struct Start { const char *month, *day, *weekday, *year, *title; bool ready; const char* name; };
+    static const Start all[] = {{"JANUARY", "1", "Wednesday", "1936", "The road to war", false, "menu:Before_the_war"}, {"SEPTEMBER", "1", "Friday", "1939", "The attack on Poland", true, "menu:New_war"}};
+    const float s = p.s, w = 138 * s, h = 172 * s, gap = std::min(40 * s, (r.x1 - r.x0 - 2 * w) / 2), x = (r.x0 + r.x1) / 2 - w - gap / 2, y = r.y0 + 14 * s;
+    for (int i = 0; i < 2; ++i) {
+        const Start& k = all[i];
+        const Rect t{std::floor(x + float(i) * (w + gap)), std::floor(y), std::floor(x + float(i) * (w + gap) + w), std::floor(y + h)};
+        const bool hot = k.ready && t.has(mx_, my_);
+        const float up = hot ? 3 * s : 0, a = k.ready ? 1 : 0.34f, mid = (t.x0 + t.x1) / 2;
+        for (int d = 2; d > 0; --d) p.t.paper(t.x0 + float(d) * 2 * s, t.y0 + float(d) * 2.5f * s, t.x1 + float(d) * 2 * s, t.y1 + float(d) * 2.5f * s, kPaper, 4 * s, s, 30 + float(i * 3 + d));      // the leaves below it
+        p.t.paper(t.x0, t.y0 - up, t.x1, t.y1 - up, kPaper, (hot ? 12 : 6) * s, s, 30 + float(i * 3));
+        p.t.box(t.x0, t.y0 - up, t.x1, t.y0 + 30 * s - up, alpha(kRed, a));
+        p.sign(mid, t.y0 + 20 * s - up, k.month, 14, kPaper, Centre);
+        p.type(mid, t.y0 + 108 * s - up, k.day, 76, alpha(kInk, a), Centre);
+        p.sign(mid, t.y0 + 134 * s - up, k.weekday, 13, alpha(kFaint, k.ready ? 1 : 0.6f), Centre);
+        p.type(mid, t.y0 + 158 * s - up, k.year, 18, alpha(kInk, a), Centre);
+        p.type(mid, t.y1 + 30 * s, k.title, 14, k.ready ? hot ? kBlue : kInk : alpha(kFaint, 0.7f), Centre);
+        if (!k.ready) p.sign(mid, t.y1 + 47 * s, "not yet", 12.5f, alpha(kFaint, 0.8f), Centre);
+        hots_.push_back({{t.x0, t.y0, t.x1, t.y1 + 36 * s}, k.ready ? std::function<void()>([this, &g] { autosave(g, "auto-left"), begun_ = true, g.newWar(), menu_ = NoPage, saved_.clear(), savesTop_ = 0, overPoland(g), g.front = true, sound::play(sound::Cue::Paper); }) : std::function<void()>{}, {}, k.name});
+    }
 }
 // Headings, paragraphs and lists are all it knows of the file's marks.
 void Ui::creditsPage(Paint& p, Rect r) {
@@ -235,26 +279,55 @@ void Ui::savesPage(Paint& p, app::Game& g, Rect r) {
     }
 }
 void Ui::settingsPage(Paint& p, app::Game& g, Rect r) {
-    const float s = p.s, l = std::max(1.0f, s);
-    float y = r.y0;
+    const float s = p.s, l = std::max(1.0f, s), step_ = 26 * s;
+    float y = r.y0 - 4 * s;
     auto line = [&](const char* name, const std::string& value, float share, std::function<void(int)> change) {
-        p.sign(r.x0, y + 19 * s, name, 14);
-        if (share >= 0) p.gauge({r.x1 - 210 * s, y + 9 * s, r.x1 - 62 * s, y + 18 * s}, share, alpha(kInk, 0.75f));
-        else p.type(r.x1 - 62 * s, y + 19 * s, value, 13.5f, kInk, Right);
-        hots_.push_back({{r.x0, y, r.x1, y + 27 * s}, {}, change});
-        for (int d : {-1, 1}) button(p, {r.x1 - (d < 0 ? 50 : 24) * s, y + 4 * s, r.x1 - (d < 0 ? 28 : 2) * s, y + 23 * s}, d < 0 ? "-" : "+", 0, false, [change, d] { change(d); }, kInk, std::string("set:") + name + (d < 0 ? "-" : "+"));
-        p.t.box(r.x0, y + 28 * s, r.x1, y + 28 * s + l, kRule);
-        y += 29 * s;
+        const bool under = name[0] == ' ';
+        p.sign(r.x0 + (under ? 14 : 0) * s, y + 17 * s, under ? name + 1 : name, 14, under ? kFaint : kInk);
+        if (share >= 0) p.gauge({r.x1 - 210 * s, y + 8 * s, r.x1 - 62 * s, y + 17 * s}, share, alpha(kInk, 0.75f));
+        else p.type(r.x1 - 62 * s, y + 17.5f * s, value, 13.5f, kInk, Right);
+        hots_.push_back({{r.x0, y, r.x1, y + step_}, {}, change});
+        for (int d : {-1, 1}) button(p, {r.x1 - (d < 0 ? 50 : 24) * s, y + 3 * s, r.x1 - (d < 0 ? 28 : 2) * s, y + 22 * s}, d < 0 ? "-" : "+", 0, false, [change, d] { change(d); }, kInk, std::string("set:") + (under ? name + 1 : name) + (d < 0 ? "-" : "+"));
+        y += step_;
     };
+    auto rule = [&] { p.t.box(r.x0, y + 2 * s, r.x1, y + 2 * s + l, kRule), y += 6 * s; };
     auto step = [](float v, int d) { return std::clamp(std::round(v * 10 + float(d)) / 10, 0.0f, 1.0f); };
     line("Sound", "", sound::master(), [step](int d) { sound::master(step(sound::master(), d)); });
-    static const char* const bus[] = {"  of battle", "  of the land", "  of the staff room"};
-    for (int i = 0; i < int(sound::Bus::Count) && i < 3; ++i) line(bus[i], "", sound::volume(sound::Bus(i)), [step, i](int d) { sound::volume(sound::Bus(i), step(sound::volume(sound::Bus(i)), d)); if (i == 2) sound::play(sound::Cue::Paper); });
-    line("Size of papers and counters", say("%d %%", int(g.paper * 100 + 0.5f)), -1, [&g](int d) { g.paper = std::clamp(std::round(g.paper * 20 + float(d)) / 20, 0.7f, 1.6f); });
+    static const char* const bus[] = {" Battle", " Weather and land", " Staff room", " Troops", " Voices"};
+    for (int i = 0; i < int(sound::Bus::Count) && i < int(std::size(bus)); ++i) line(bus[i], "", sound::volume(sound::Bus(i)), [step, i](int d) { sound::volume(sound::Bus(i), step(sound::volume(sound::Bus(i)), d)); if (i == 2) sound::play(sound::Cue::Paper); });
+    rule();
+    line("Size of text and papers", say("%d %%", int(g.paper * 100 + 0.5f)), -1, [&g](int d) { g.paper = std::clamp(std::round(g.paper * 20 + float(d)) / 20, 0.7f, 1.6f); });
+    line("Papers that move", moves_ ? "yes" : "no", -1, [this](int) { moves_ = !moves_; });
+    line("Enemy counters", g.clearColours ? "yellow" : "red", -1, [&g](int) { g.clearColours = !g.clearColours; });
     SDL_Window* w = window();
     const bool full = w && (SDL_GetWindowFlags(w) & SDL_WINDOW_FULLSCREEN);
     line("Full screen", full ? "yes" : "no", -1, [w, full](int) { if (w) SDL_SetWindowFullscreen(w, !full); });
+    static const char* const fine[] = {"by the card", "plain", "middle", "fine"};
+    line("Picture", fine[std::clamp(g.quality + 1, 0, 3)], -1, [this, &g](int d) { g.quality = std::clamp(g.quality + d, -1, 2), fresh_ = true; });
+    if (fresh_) p.sign(r.x0 + 60 * s, y - 9 * s, "smooth edges from the next start", 12.5f, kFaint);
+    rule();
+    line("Speed of the map", say("%d %%", int(g.travel * 100 + 0.5f)), -1, [&g](int d) { g.travel = std::clamp(std::round(g.travel * 10 + float(d)) / 10, 0.3f, 2.5f); });
     line("Morning report", morningAt_ < 0 ? "never" : say("%02d:00", morningAt_), -1, [this](int d) { morningAt_ = (morningAt_ + 1 + d + 25) % 25 - 1; });
+    button(p, {r.x0, r.y1 + 14 * s, r.x0 + 110 * s, r.y1 + 40 * s}, "Keys", 0, false, [this] { menu_ = KeyPage; }, kInk, "menu:Keys");
+    if (begun_) button(p, {r.x0 + 122 * s, r.y1 + 14 * s, r.x0 + 242 * s, r.y1 + 40 * s}, "Show me round", 0, false, [this, &g] { writeSettings(g), menu_ = NoPage, teach(g, 1); }, kInk, "menu:Lesson");
+}
+// Every key and what it is for. Click one and press another: they change places if that one was taken.
+void Ui::keysPage(Paint& p, app::Game& g, Rect r) {
+    using app::Keys;
+    const float s = p.s, l = std::max(1.0f, s), wide = (r.x1 - r.x0 - 36 * s) / 2, high = 27 * s;
+    const int half = (Keys::kAll + 1) / 2;
+    for (int i = 0; i < Keys::kAll; ++i) {
+        const float x = r.x0 + float(i / half) * (wide + 36 * s), y = r.y0 + float(i % half) * high;
+        const Rect row{x - 6 * s, y, x + wide + 6 * s, y + high};
+        const bool on = asks_ == i;
+        if (on || row.has(mx_, my_)) p.t.box(row.x0, row.y0, row.x1, row.y1, on ? kWash : alpha(kInk, 0.07f));
+        p.sign(x, y + 18 * s, Keys::of(i).name, 14);
+        const char* key = SDL_GetKeyName(g.keys.now[i]);
+        p.type(x + wide, y + 18 * s, on ? "press a key" : key && *key ? key : "none", 13.5f, on ? kRed : g.keys.now[i] == Keys::of(i).usual ? kInk : kBlue, Right);
+        p.t.box(x, y + high, x + wide, y + high + l, alpha(kRule, 0.7f));
+        hots_.push_back({row, [this, &g, i] { asks_ = asks_ == i ? -1 : i, g.asksKey = asks_ >= 0; }, {}, std::string("key:") + Keys::of(i).id});
+    }
+    button(p, {r.x0, r.y1 + 14 * s, r.x0 + 150 * s, r.y1 + 40 * s}, "As they were", 0, false, [this, &g] { g.keys.usual(), asks_ = -1, g.asksKey = false; }, kInk, "keys:usual");
 }
 
 // ---- Papers ---------------------------------------------------------------------------------------------------------------------
@@ -404,6 +477,7 @@ void Ui::traySheet(Paint& p, app::Game& g) {
     const float s = p.s, x = std::floor(p.v.w / 2 + 231 * s), w = 86 * s;
     const Rect r{x, 6 * s, x + w, 34 * s};
     const int soonest = std::min_element(g.papers.begin(), g.papers.end(), [](auto& a, auto& b) { return a.due < b.due; })->due - g.war->hour;
+    const Laid laid = lay(p, 20);
     for (int i = std::min(3, int(g.papers.size())); i-- > 0;) p.t.paper(r.x0 + float(i) * 3 * s, r.y0 + float(i) * 3 * s, r.x1 - 6 * s + float(i) * 3 * s, r.y1 - 6 * s + float(i) * 3 * s, kPaper, 5 * s, s, 20 + float(i));
     if (over(r)) p.t.box(r.x0, r.y0, r.x1 - 6 * s, r.y1 - 6 * s, kWash);
     p.type(r.x0 + 9 * s, r.y0 + 16 * s, g.papers.size() == 1 ? "1 paper" : say("%zu papers", g.papers.size()), 13, soonest <= 24 ? kRed : kInk);
@@ -433,6 +507,7 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
     const float h = (168 + float(body.size()) * 19) * s + rows, x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, q.state ? 70 : 45));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
+    const Laid laid = lay(p, 15);
     p.sheet({x0, y0, x0 + w, y0 + h}, 15);
     const float x = x0 + 36 * s, e = x0 + w - 36 * s;
     float y = y0 + 50 * s;
@@ -523,6 +598,7 @@ void Ui::attackSheet(Paint& p, app::Game& g) {
     const float h = (156 + float(body.size()) * 18) * s, x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, 70));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
+    const Laid laid = lay(p, 16);
     p.sheet({x0, y0, x0 + w, y0 + h}, 16);
     const float x = x0 + 32 * s, e = x0 + w - 32 * s;
     p.type(x, y0 + 44 * s, victim, 22), p.sign(e, y0 + 44 * s, "neutral", 13, kFaint, Right);

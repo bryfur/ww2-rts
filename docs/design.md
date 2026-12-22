@@ -332,6 +332,18 @@ must clearly help Germany. Removing the train must clearly hurt Poland.
 
 And the test that matters most: **is it fun to play twice?** If not, we redesign before going on.
 
+### What the pass is worth
+
+`out/battle --runs 200` passes, but it is not proof that the rules are right. Read it with this in mind:
+
+- **Fitted:** `kBlood` in `src/sim/combat.cpp`, the share of men really hit by the fire meant for them, is 0.5. It was chosen so that Mokra and
+  the clashes of the first days cost about what such days cost in history. It has no source of its own yet; `data/oob/battles.tsv` is to give it one.
+- **Fitted too:** the effects of the first fifteen weapons, and the weights by which a staff weighs ground against losses.
+- **Done by the script, not by the rules:** the 19th Uhlans' mounted group rides against Izbiska when the Germans reach the crossing, because the
+  regiment's history says so. Without that line the railway was held in 57 % of battles instead of 89 %.
+- **Low:** about 410 Polish and 290 German losses, where the encyclopaedias give 500 to 530 and "several hundred".
+- **Assumed:** dawn mist, the hours of the second train, and where each company stood.
+
 ### Conflicts in the sources
 
 - German tank losses differ by a factor of two or more, partly because many tanks were repaired.

@@ -83,7 +83,7 @@ Losses follow the other side's strength; cohesion falls much faster than men. An
 way below 400 and runs below 200: the company battle's thresholds. With no way out it holds until it lays down its arms.
 
 **Sieges.** A town with a garrison of its own is starved before it is stormed: the attacker wants twice his usual odds on the first day, and a tenth less than
-usual once it has been shut in for ten days or its stores are gone. A division shut in for three days, without supply and past caring, gives up whether attacked or not.
+usual once it has been shut in for twelve days or its stores are gone. A division shut in for three days, without supply and past caring, gives up whether attacked or not.
 
 **Land.** A square belongs to who stands on it, then to who stands beside it unopposed, unless he is shut in or on the run. Land with no defender within 24 km goes
 to the attacker slowly: border troops and police follow the army.

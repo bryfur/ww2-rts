@@ -199,31 +199,6 @@ void Campaign::garrisons() {
         say(Event::Garrison, c.country, c.cell, 1, c.name + " prepares to defend itself");
     }
 }
-void Campaign::enlist(Unit u) {
-    units.push_back(std::move(u));
-    for (auto& k : known) if (!k.empty()) k.resize(units.size());
-    rebuild();
-}
-
-// New divisions, and those that cross the sea. Both have a date in the data, and happen if the land is still theirs.
-void Campaign::arrivals() {
-    if (hour % 24 != 6) return;
-    for (auto& u : later) {
-        if (hour / 24 != u.ready / 24 || nations[u.nation].fallen || !friends(u.nation, owner[size_t(u.cell)])) continue;
-        nations[u.nation].start += u.men;
-        enlist(u);
-        if (war(u.nation)) say(Event::Arrives, u.nation, u.cell, 1, u.name + " is ready for the field", true).unit = int(units.size()) - 1;
-    }
-    for (auto& p : passages) {
-        if (hour / 24 != p.hour / 24) continue;
-        Unit& u = units[size_t(p.unit)];
-        const uint8_t there = owner[size_t(p.cell)];
-        if (!u.inField() || u.state == State::Away || u.held || !war(u.nation) || !friends(u.nation, there) || nations[there].fallen) continue;
-        put(p.unit, p.cell);
-        u.target = p.cell, u.next = -1, u.path.clear(), u.mission = Mission::Hold, u.state = State::Ready, u.dug = 0;
-        say(Event::Arrives, u.nation, p.cell, 1, u.name + " has crossed to " + nations[there].name, true).unit = p.unit;
-    }
-}
 
 void Campaign::hold() {
     // Where a division stands is its own, and the squares around it unless an enemy is as near.
@@ -296,9 +271,9 @@ void Campaign::rest() {
     for (size_t i = 0; i < units.size(); ++i) {
         Unit& u = units[i];
         if (u.gone_() || u.state == State::Away) continue;
-        if (u.state == State::Mobilising && hour >= u.ready) u.state = State::Ready;
+        if (u.state == State::Mobilising && hour >= u.ready) { u.state = State::Ready; if (u.home) u.home = false, u.men = u.start; }
         // The date in the data is when it can fight, at the front: it leaves its garrison by rail some days before.
-        if (u.state == State::Mobilising && hour >= u.ready - 60 && u.hq >= 0 && war(u.nation) && !u.held) {
+        if (u.state == State::Mobilising && !u.home && hour >= u.ready - 60 && u.hq >= 0 && war(u.nation) && !u.held) {
             int army = -1;
             for (int h = u.hq; h >= 0 && army < 0; h = hqs[size_t(h)].parent) if (hqs[size_t(h)].level <= 2 && hqs[size_t(h)].cell >= 0) army = h;
             if (army >= 0 && ground->apart(hqs[size_t(army)].cell, u.cell) > 10) { u.state = State::Ready; if (!entrain(int(i), hqs[size_t(army)].cell)) u.state = State::Mobilising; }
@@ -316,8 +291,10 @@ void Campaign::rest() {
         else u.fatigue = int16_t(std::max(0, u.fatigue - (fighting ? 0 : touched ? 12 : 22)));
         if (fighting) u.fatigue = int16_t(std::min(1000, u.fatigue + 8));
         // Cohesion comes back with rest and food, faster in good troops, and leaks away without supply.
-        const int most = at_war ? spirit_[u.nation] - (u.cut > 48 ? 150 : 0) : 1000;
-        if (u.cohesion > most && hour % 2) --u.cohesion;
+        // Shut in, it loses heart day by day: slowly behind walls with stores, soon in the open.
+        const bool walls = ground->fort[size_t(u.cell)] > 20 || (ground->city[size_t(u.cell)] >= 0 && stock[size_t(ground->city[size_t(u.cell)])] > 0 && ground->cities[size_t(ground->city[size_t(u.cell)])].people >= 80);
+        const int most = at_war ? std::max(150, spirit_[u.nation] - (walls ? (u.cut > 48 ? 150 : 0) : std::clamp((u.cut - 24) * 3, 0, 450))) : 1000;
+        if (u.cohesion > most) u.cohesion = int16_t(std::max(most, u.cohesion - (walls ? hour % 2 : 3)));
         if (!fighting && u.cohesion < most) {
             float back = (touched ? 4.0f : moving ? 7.0f : 15.0f) * (0.6f + float(u.experience) / 1300) * std::min(1.0f, float(u.supply) / 350);
             if (u.cut > 24) back *= 0.5f;
@@ -359,7 +336,7 @@ void Campaign::rest() {
         int lost = k.dead + k.prisoners + k.interned;
         if (men * 100 < int64_t(k.start) * 5 && lost * 2 > k.start) k.fallen = true, rearGoes(uint8_t(n), k.rearLeft, false), say(Event::Fallen, uint8_t(n), -1, 3, k.name + ": the last organised resistance ends");
     }
-    for (auto& u : units) if (!u.gone_() && u.inField() && u.state != State::Away && nations[u.nation].fallen) u.endCell = u.cell, u.endHour = hour, u.state = State::Captured, nations[u.nation].prisoners += u.men, u.men = 0;
+    for (auto& u : units) if (!u.gone_() && u.inField() && u.state != State::Away && nations[u.nation].fallen && !(owner[size_t(u.cell)] != u.nation && friends(u.nation, owner[size_t(u.cell)]))) u.endCell = u.cell, u.endHour = hour, u.state = State::Captured, nations[u.nation].prisoners += u.men, u.men = 0;
 }
 
 void Campaign::rearGoes(uint8_t who, int men, bool interned) {

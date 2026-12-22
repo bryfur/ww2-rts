@@ -263,6 +263,38 @@ int main() {
         }
         check(!own && !exact, "sightings are of others, dated, and in round numbers", double(a.sightings(1).size()));
     }
+    {   // Formations change: one becomes another, one goes home, one is lost before its day.
+        Campaign a = war();
+        a.units[0].id = "light", a.units[1].id = "guards", a.units[2].id = "gone";
+        Unit u;
+        u.id = "panzer", u.name = "6th Panzer Division", u.nation = 1, u.men = u.start = 11800, u.tanks = 200, u.cell = 25 * 90 + 20, u.ready = 24 * 4;
+        a.later = {u};
+        u.id = "abroad", u.name = "raised in the east", u.cell = 25 * 90 + 85;            // an address the enemy holds
+        a.later.push_back(u);
+        Change c;
+        c.hour = 24 * 2, c.id = "light", c.what = Change::Into, c.into = {"panzer"}, a.changes.push_back(c);
+        c = {}, c.hour = 24 * 2, c.id = "guards", c.what = Change::Furlough, c.ready = 24 * 60, a.changes.push_back(c);
+        c = {}, c.hour = 24 * 2, c.id = "gone", c.what = Change::Rename, c.name = "Nobody", a.changes.push_back(c);
+        for (size_t i = 0; i < 3; ++i) a.units[i].cell = a.units[i].target = int(20 + i) * 90 + 5, a.units[i].hq = -1;                // in the rear
+        a.step();
+        a.units[2].state = State::Destroyed, a.units[2].men = 0;
+        bool both = false;
+        for (int i = 0; i < 24 * 8; ++i) {
+            a.step();
+            bool fresh = false;
+            for (auto& k : a.units) fresh |= k.id == "panzer" && !k.gone_();
+            both |= fresh && !a.units[0].gone_();
+        }
+        int found = 0;
+        for (auto& k : a.units) if (k.id == "panzer" || k.id == "abroad") found += a.friends(1, a.owner[size_t(k.cell)]);
+        check(!both && a.units[0].state == State::Disbanded, "a division that becomes another is never there twice", 1);
+        check(found == 2, "new divisions stand on their own side's land, wherever their depot was", found);
+        check(a.units[1].state == State::Mobilising && a.units[1].men * 5 < a.units[1].start, "one on furlough leaves a cadre: men", a.units[1].men);
+        check(a.units[2].name != "Nobody", "one that was lost does not change", 1);
+        Campaign b = war();
+        b.changes = a.changes, b.later = a.later;
+        check(b.load(a.save()) && b.hash() == a.hash(), "and all this survives saving", 1);
+    }
     {   // Leaving history: a war called off, a war declared, and who comes to help.
         Campaign a = war();
         a.player = 1;

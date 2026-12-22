@@ -241,7 +241,7 @@ public:
     // counted from `from`; both ends in seconds of the calendar. A new `until` is a new beat; within a beat the
     // muzzles may move once more, when somebody comes near enough to see them, but no shot comes or goes.
     // Everybody's fire is in it, seen or not: sound may come from where it comes from, but must not say who fires.
-    struct Heard { int key = -1; double x = 0, y = 0; int from = 0, until = 0; std::vector<sound::Shot> shots; std::vector<sound::Raid> raids; std::vector<sound::Troop> troops; std::vector<sound::Break> breaks; };       // troops: one for each company
+    struct Heard { int key = -1; double x = 0, y = 0; int from = 0, until = 0; std::vector<sound::Shot> shots; std::vector<sound::Raid> raids; std::vector<sound::Troop> troops; std::vector<sound::Break> breaks; std::vector<sound::Fire> fires; };       // troops: one for each company; fires: vehicles
     std::vector<Heard> heard;
     // Fires and clouds of dust that belong to houses and trees: src/physics says where, the units layer draws them with the rest of its smoke.
     struct Ember { double x, y; float up, size, strong, age; uint32_t id; enum Kind : uint8_t { House, Dust, Burst } kind; };      // map metres; metres over the ground and across; 0 to 1; seconds on the screen

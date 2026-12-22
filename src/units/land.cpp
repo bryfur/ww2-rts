@@ -28,9 +28,10 @@ std::shared_ptr<Land::Tile> Land::read(map::World& world, int64_t tx, int64_t ty
     for (const map::Thing& h : t->things) {
         const float x = float(h.x) / 65535 * side, y = float(h.y) / 65535 * side;
         auto cell = [&](int n) { return size_t(std::min(n - 1, int(y / side * float(n)))) * size_t(n) + size_t(std::min(n - 1, int(x / side * float(n)))); };
-        if (h.kind != map::House) { trees[cell(kGrid)].push_back({x, y}); continue; }
+        const map::Footprint f = map::footprint(map::kindOf(h));
+        if (f.x <= 0) { trees[cell(kGrid)].push_back({x, y}); continue; }
         const float s = float(h.scale) / 128, a = float(h.turn) * (6.28318f / 256);                   // as in shaders/things.vert
-        houses[cell(kBlocks)].push_back({x, y, 6.65f * s, 4.35f * s, std::cos(a), std::sin(a)});
+        houses[cell(kBlocks)].push_back({x, y, f.x * 0.5f * s + 0.4f, f.y * 0.5f * s + 0.4f, std::cos(a), std::sin(a)});
     }
     for (auto& c : trees) out->first.push_back(uint32_t(out->trees.size())), out->trees.insert(out->trees.end(), c.begin(), c.end());
     for (auto& c : houses) out->block.push_back(uint32_t(out->houses.size())), out->houses.insert(out->houses.end(), c.begin(), c.end());

@@ -1,6 +1,7 @@
 // Checks the campaign's rules on a small invented land, without the map: a day at Mokra, a siege, trains, saving and
 // loading, the hand-over of a sector, and that the same seed gives the same war.
 #include "campaign.hpp"
+#include "savefile.hpp"
 #include <algorithm>
 #include <cstdio>
 #include <functional>
@@ -64,7 +65,7 @@ int main() {
             c.seed = s;
             c.begin();
             c.nations[2].warSince = 0;
-            c.order(p, Mission::Attack, 20 * 90 + 45), c.units[size_t(p)].wait = 0;
+            c.order(p, Mission::Attack, 20 * 90 + 45), c.units[size_t(p)].nextIn = 0;
             c.units[size_t(b)].mission = Mission::Hold;
             while (c.hour < 19) c.step();
             held += c.units[size_t(b)].cell == 20 * 90 + 45;
@@ -83,7 +84,7 @@ int main() {
             Campaign c = land();
             int a = add(c, 1, 44, 19, 0), b = add(c, 1, 44, 20, 0), e = add(c, 1, 44, 21, 0), d = add(c, 2, 45, 20, 350);
             c.seed = s, c.begin();
-            for (int i : {a, b, e}) c.order(i, Mission::Attack, 20 * 90 + 45), c.units[size_t(i)].wait = 0;
+            for (int i : {a, b, e}) c.order(i, Mission::Attack, 20 * 90 + 45), c.units[size_t(i)].nextIn = 0;
             c.units[size_t(d)].mission = Mission::Hold;
             while (c.hour < 400 && c.units[size_t(d)].cell == 20 * 90 + 45 && !c.units[size_t(d)].gone_()) c.step();
             days.push_back(c.hour);
@@ -108,7 +109,7 @@ int main() {
         Campaign c = land();
         int d = add(c, 1, 3, 25, 0);
         c.begin(), c.step();
-        check(c.entrain(d, 25 * 90 + 40), "a train can be ordered", 1);
+        check(bool(c.entrain(d, 25 * 90 + 40)), "a train can be ordered", 1);
         while (c.hour < 400 && !(c.units[size_t(d)].train == Rail::None && c.units[size_t(d)].cell == 25 * 90 + 40)) c.step();
         check(c.hour > 24 && c.hour < 110, "an infantry division goes 300 km by rail in (hours)", c.hour);
     }
@@ -164,6 +165,120 @@ int main() {
         uint64_t before = a.hash();
         bytes.resize(bytes.size() / 2);
         check(!a.load(bytes) && a.hash() == before, "half a file is refused and changes nothing", double(bytes.size()));
+        bool caught = true;
+        bytes = a.save();
+        for (size_t i = 0; i < bytes.size(); i += bytes.size() / 97) { auto bad = bytes; bad[i] ^= 0x7f; caught &= !a.load(bad) && a.hash() == before; }
+        check(caught, "so is one with a single byte changed, wherever it is", 97);
+    }
+    {   // The file: several parts, a header by itself, damage found wherever it is.
+        savefile::File f, g;
+        std::string why;
+        f.head.commit = "abc", f.head.minutes = 23400, f.head.line = "17 September 1939";
+        Campaign a = war();
+        f.parts = {{"theatre", a.save()}, {"economy", {1, 2, 3}}, {"battle:Mokra", {}}};
+        const char* path = "/tmp/test_campaign.save";
+        savefile::Header h;
+        check(savefile::write(path, f, why) && savefile::read(path, g, why) && g.parts.size() == 3 && g.parts[0].bytes == f.parts[0].bytes && g.find("economy"), "a file of three parts comes back whole", double(savefile::pack(f).size()));
+        check(savefile::peek(path, h, why) && h.line == f.head.line && h.minutes == 23400 && h.parts.size() == 3, "its header can be read alone", double(h.minutes));
+        auto b = savefile::pack(f);
+        bool caught = true;
+        for (size_t i = 0; i < b.size(); i += 1 + b.size() / 211) { auto bad = b; bad[i] ^= 0x10; savefile::File x; caught &= !savefile::unpack(bad, x, why) && x.parts.empty(); }
+        for (size_t n = 0; n < b.size(); n += 1 + b.size() / 53) { savefile::File x; caught &= !savefile::unpack({b.begin(), b.begin() + ptrdiff_t(n)}, x, why); }
+        check(caught, "changed or cut short, it is refused", 264);
+        std::remove(path);
+    }
+    {   // Orders: asked about first, on their way for hours, then carried out; refused with a reason.
+        Campaign a = war();
+        a.step();
+        const int d = 0, there = 20 * 90 + 35;                  // a panzer division sent back to the west
+        const Mission had = a.units[0].mission;
+        const int32_t was = a.units[0].target;
+        uint64_t before = a.hash();
+        Reply r = a.consider(d, Mission::Withdraw, there);
+        check(r && r.arrives == 6 && r.march > 0 && !r.way.empty() && a.hash() == before, "asking what an order would do changes nothing; hours on the way", r.arrives);
+        check(a.consider(d, Mission::Attack, 46 * 90 + 30).answer == Answer::Neutral, "neutral ground is refused", 1);
+        check(a.consider(999, Mission::Hold, 0).answer == Answer::Gone, "so is a unit that does not exist", 1);
+        a.order(d, Mission::Withdraw, there);
+        bool kept = true;
+        for (int i = 0; i < 5; ++i) { a.step(); kept &= a.units[0].mission == had && a.units[0].target == was && a.progress(d).arrives > 0; }
+        check(kept, "until it arrives the division goes on with the old order", a.progress(d).arrives);
+        for (int i = 0; i < 2; ++i) a.step();
+        check(a.units[0].mission == Mission::Withdraw && a.units[0].target == there, "then it obeys", 1);
+        for (int i = 0; i < 72 && a.units[0].cell != there; ++i) a.step();
+        for (int i = 0; i < 4; ++i) a.step();
+        check(a.units[0].cell == there && a.progress(d).doing == Progress::Arrived, "and gets there (hour)", a.hour);
+        for (int i = 0; i < 48; ++i) a.step();
+        check(a.units[0].cell == there, "its staff leaves it alone until it is released", 1);
+        a.release(d);
+        for (int i = 0; i < 40; ++i) a.step();
+        check(a.units[0].cell != there || a.units[0].target != there, "and takes it back then", 1);
+    }
+    {   // The staff's options, approved, changed, and an army under orders of the player.
+        Campaign a = war();
+        for (int i = 0; i < 20; ++i) a.step();
+        auto o = a.weigh(0);
+        check(o.size() >= 3 && !o[0].name.empty() && !o[0].arrows.empty(), "a staff weighs several courses", double(o.size()));
+        a.ask(0, true);
+        for (auto& k : o) if (k.plan == Hq::Halt) a.approve(0, k);
+        for (int i = 0; i < 14; ++i) a.step();
+        int stopped = 0, all = 0;
+        for (auto& u : a.units) if (u.nation == 1) ++all, stopped += u.mission == Mission::Hold;
+        check(a.hqs[0].plan == Hq::Halt && stopped == all, "it does the one approved: divisions halted", stopped);
+        Hq::Option mine = o[0];
+        mine.plan = Hq::Drive, mine.objective = 25 * 90 + 52;
+        for (auto& w : mine.arrows) w.to = 15 * 90 + 52;        // the player bends the arrow to the south
+        a.approve(0, mine);
+        for (int i = 0; i < 14; ++i) a.step();
+        int south = 0;
+        for (auto& u : a.units) if (u.nation == 1 && u.target >= 0) south += u.mission == Mission::Attack && a.ground->y(u.target) < 24;
+        check(south * 2 > all, "and one he has changed: divisions going his way", south);
+        Directive d;
+        d.stance = Stance::Attack, d.objective = 35 * 90 + 60, d.axis = {35 * 90 + 50}, d.left = {44 * 90 + 40, 44 * 90 + 70}, d.right = {28 * 90 + 40, 28 * 90 + 70};
+        check(bool(a.direct(0, d)), "a directive is accepted", a.consider(0, d).odds);
+        for (int i = 0; i < 24; ++i) a.step();
+        int inside = 0, given = 0;
+        for (auto& u : a.units) if (u.nation == 1 && !u.gone_() && u.mission == Mission::Attack) ++given, inside += a.ground->y(u.target) >= 27;
+        check(a.hqs[0].held && given > 0 && inside == given, "its divisions are given targets between the boundaries", inside);
+        d = {}, d.stance = Stance::Withdraw, d.line = {10 * 90 + 36, 40 * 90 + 36};
+        a.direct(0, d);
+        for (int i = 0; i < 96; ++i) a.step();
+        int back = 0;
+        for (auto& u : a.units) if (u.nation == 1 && !u.gone_()) back += a.ground->x(u.cell) <= 38;
+        check(back * 3 >= all * 2, "and go back to a line when told", back);
+        a.releaseHq(0);
+        for (int i = 0; i < 48; ++i) a.step();
+        check(!a.hqs[0].held && a.hqs[0].stance == Stance::Attack, "released, the staff attacks again", 1);
+    }
+    {   // What is known: never the whole, never live.
+        Campaign a = war();
+        a.player = 1, a.begin();
+        auto s = a.sightings(1);
+        int there = 0;
+        for (auto& u : a.units) there += u.nation == 2;
+        check(s.size() < size_t(there) || there < 3, "before the war the files do not hold every division: known", double(s.size()));
+        bool own = false, exact = false;
+        for (int i = 0; i < 100; ++i) {
+            a.step();
+            for (auto& k : a.sightings(1)) own |= k.nation == 1, exact |= k.hour > a.hour || (k.men && k.men % 1000);
+        }
+        check(!own && !exact, "sightings are of others, dated, and in round numbers", double(a.sightings(1).size()));
+    }
+    {   // Leaving history: a war called off, a war declared, and who comes to help.
+        Campaign a = war();
+        a.player = 1;
+        Turn t;
+        t.nation = 3, t.against = 1, t.hour = 48, t.what = Turn::War, t.text = "Declares war on West", t.condition = "West has invaded East";
+        a.timeline.push_back(t);
+        a.answers.push_back({2, 3, 0, 2, true, ""});
+        Campaign b = a;
+        check(a.decisions().size() == 1 && a.decide(a.decisions()[0].turn, false), "the first step is the player's to refuse", 1);
+        for (int i = 0; i < 80; ++i) a.step();
+        check(!a.war(1) && !a.war(3), "then there is no war, and nobody declares one over it", 1);
+        for (int i = 0; i < 80; ++i) b.step();
+        check(b.enemies(1, 2) && b.enemies(1, 3), "otherwise both come as history had them", 1);
+        check(a.declare(1, 3) == Answer::Yes, "the player attacks another country", 1);
+        for (int i = 0; i < 100; ++i) a.step();
+        check(a.enemies(1, 3) && a.enemies(1, 2), "and its guarantor comes to its help", 1);
     }
     {   // A sector handed to the company battle and back.
         Campaign a = war();

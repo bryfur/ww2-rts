@@ -126,7 +126,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         uint8_t n = nation(t.text(r, "nation"));
         if (!n) { notes.push_back("nations.tsv: no country " + t.text(r, "nation")); continue; }
         auto& k = c.nations[n];
-        k.skill = int8_t(t.number(r, "skill", 0)), k.planHours = int8_t(t.number(r, "plan_hours", 24)), k.boldness = int16_t(t.number(r, "boldness", 150)), k.replace = int16_t(t.number(r, "replace", 0));
+        k.skill = int8_t(t.number(r, "skill", 0)), k.planHours = int8_t(t.number(r, "plan_hours", 24)), k.boldness = int16_t(t.number(r, "boldness", 150)), k.replace = int16_t(t.number(r, "replace", 0)), k.rear = k.rearLeft = int32_t(t.number(r, "rear", 0));
         std::string a;
         for (std::istringstream s(t.text(r, "allies")); std::getline(s, a, ',');) if (uint8_t o = nation(a)) k.friends |= 1ull << o;
     }
@@ -158,6 +158,9 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     Table k;
     if (!open(k, f.own + "/cities.tsv")) return false;
     for (auto& q : g->cities) q.people = q.people * 2 / 3;
+    // Places the map's towns leave out, a fortress for one, are given with their position.
+    for (auto& r : k.rows) if (double lon = k.number(r, "lon", 999); lon < 900) if (int q = place(lon, k.number(r, "lat", 0)); q >= 0 && g->land[size_t(q)] && g->city[size_t(q)] < 0)
+        g->city[size_t(q)] = int16_t(g->cities.size()), g->cities.push_back({k.text(r, "name"), q, 0, g->home[size_t(q)], false});
     c.stock.assign(g->cities.size(), 0);
     for (size_t i = 0; i < g->cities.size(); ++i) {
         auto& q = g->cities[i];
@@ -171,6 +174,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     std::map<std::string, int> typeAt;
     for (auto& r : d.rows) {
         Type y;
+        y.id = d.text(r, "type");
         y.name = d.text(r, "name").empty() ? d.text(r, "type") : d.text(r, "name"), y.nation = nation(d.text(r, "nation"));
         y.men = int(d.number(r, "men", 0)), y.horses = int(d.number(r, "horses", 0)), y.trucks = int(d.number(r, "trucks", 0)), y.tanks = int(d.number(r, "tanks", 0));
         y.guns = int(d.number(r, "guns", 0)), y.antiTank = int(d.number(r, "at_guns", 0)), y.battalions = int(d.number(r, "battalions", 0));
@@ -321,6 +325,37 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         w.cell = place(a.number(r, "lon", 0), a.number(r, "lat", 0));
         if (w.nation && w.cell >= 0) c.wings.push_back(w);
     }
+    // With the real squadrons in data/oob, those replace the groups above: squadrons of one kind within 100 km of each other fly
+    // as one here. Quality and reach still come from air.tsv, by nation and kind.
+    Table sq;
+    if (sq.read(f.oob + "/air_units.tsv")) {
+        std::vector<Wing> made;
+        for (auto& r : sq.rows) {
+            if (sq.text(r, "level") != "unit") continue;
+            const std::string s = sq.text(r, "role");
+            auto is = [&](std::initializer_list<const char*> l) { for (auto* q : l) if (s == q) return true; return false; };
+            Wing w;
+            if (is({"fighter", "heavy fighter", "night fighter", "mixed"})) w.role = Role::Fighter;
+            else if (is({"bomber", "light bomber", "heavy bomber", "long-range bomber", "torpedo bomber"})) w.role = Role::Bomber;
+            else if (is({"dive bomber", "ground attack"})) w.role = Role::Dive;
+            else if (is({"reconnaissance", "observation"})) w.role = Role::Recon;
+            else continue;                                      // transport, naval and weather flights
+            w.nation = nation(sq.text(r, "nation")), w.cell = place(sq.number(r, "lon", 0), sq.number(r, "lat", 0));
+            w.planes = int16_t(sq.number(r, "serviceable", sq.number(r, "strength", 0)));
+            if (!w.nation || w.cell < 0 || w.planes <= 0) continue;
+            bool found = false;
+            for (auto& o : made) if (!found && o.nation == w.nation && o.role == w.role && g->metres(o.cell, w.cell) < 100000) o.planes = o.start = int16_t(o.planes + w.planes), found = true;
+            if (found) continue;
+            static const char* kind[] = {"Fighters", "Bombers", "Dive bombers", "Reconnaissance"};
+            w.start = w.planes, w.quality = 70, w.reach = 350, w.name = std::string(kind[int(w.role)]) + " around " + sq.text(r, "base");
+            for (auto& o : c.wings) if (o.nation == w.nation && o.role == w.role) { w.quality = o.quality, w.reach = o.reach; break; }
+            made.push_back(w);
+        }
+        if (!made.empty()) {
+            std::erase_if(c.wings, [&](const Wing& o) { return std::any_of(made.begin(), made.end(), [&](const Wing& w) { return w.nation == o.nation; }); });
+            c.wings.insert(c.wings.end(), made.begin(), made.end());
+        }
+    }
 
     // The timeline: what each line does is read from its words.
     Table e;
@@ -352,8 +387,18 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         else if (has({"mobilis", "mobiliz"})) q.what = Turn::Mobilise;
         c.timeline.push_back(q);
     }
+    // Who had promised help to whom.
+    Table h;
+    if (!open(h, f.own + "/answers.tsv")) return false;
+    for (auto& r : h.rows) {
+        Answers w;
+        w.nation = nation(h.text(r, "nation")), w.victim = nation(h.text(r, "victim")), w.by = nation(h.text(r, "attacker")), w.days = int(h.number(r, "days", 2)), w.war = h.text(r, "answer") == "war", w.text = h.text(r, "text");
+        if (w.nation && w.victim) c.answers.push_back(w);
+        else notes.push_back("answers.tsv: no country " + h.text(r, "nation") + " or " + h.text(r, "victim"));
+    }
     std::stable_sort(c.timeline.begin(), c.timeline.end(), [](const Turn& x, const Turn& y) { return x.hour < y.hour; });
     c.ground = g;
+    c.player = nation("Germany");
     c.begin();
     return true;
 }

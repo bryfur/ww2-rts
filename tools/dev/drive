@@ -22,7 +22,14 @@ from=1
 place() {                                       # sets x and y, and drops the words used from w
   if [[ ${w[0]} == @* ]]; then
     local p
-    for i in $(seq 12); do p=$(awk -v n="${w[0]#@}" '$1 == n { print $2, $3; exit }' "$at"); [ -n "$p" ] && break; sleep 0.25; done
+    # Two lists in a row must agree: the map may still be gliding, and a slow machine draws two frames a second.
+    local q= n=0
+    for i in $(seq 24); do
+      seen=$(stat -c %Y.%y "$at"); for j in $(seq 20); do [ "$(stat -c %Y.%y "$at")" != "$seen" ] && break; sleep 0.1; done
+      p=$(awk -v n="${w[0]#@}" '$1 == n { print $2, $3; exit }' "$at")
+      [ -n "$p" ] && [ "$p" = "$q" ] && break
+      q=$p; [ -z "$p" ] && [ $((++n)) -ge 10 ] && break
+    done
     [ -n "$p" ] || { echo "NOWHERE ${w[0]}"; bad=1; return 1; }
     x=${p% *} y=${p#* } w=("${w[@]:1}")
   else x=${w[0]} y=${w[1]} w=("${w[@]:2}"); fi
@@ -43,7 +50,7 @@ while read -ra w; do
         xdotool mousemove $x0 $y0; sleep 0.25; xdotool mousedown "$k"; sleep 0.15
         for i in 1 2 3 4 5 6 7 8; do xdotool mousemove $((x0 + (x - x0) * i / 8)) $((y0 + (y - y0) * i / 8)); sleep 0.05; done
         sleep 0.25; xdotool mouseup "$k"; sleep 0.4; } ;;
-  expect) t=${w[*]}; for i in $(seq 60); do said "$t" && break; sleep 0.25; done      # a slow machine may need a moment
+  expect) t=${w[*]}; for i in $(seq 480); do said "$t" && break; sleep 0.25; done      # a slow machine may need a moment
           said "$t" && echo "ok      $t" || { echo "MISSING $t"; bad=1; } ;;
   refuse) t=${w[*]}; sleep 0.5; said "$t" && { echo "UNWANTED $t"; bad=1; } || echo "ok      no $t" ;;
   clear) sleep 0.3; from=$(($(wc -l < "$log") + 1)) ;;

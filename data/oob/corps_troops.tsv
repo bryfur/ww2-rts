@@ -39,9 +39,11 @@ ger_g1_t1	ger_g1	Germany	German heavy artillery battalion, mixed	Heavy Artillery
 ger_ag_n_t1	ger_ag_n	Germany	German anti-tank battalion of the army	Anti-tank Battalion 611	53.763	16.096	1939-09-01	niehorster	medium	
 ger_ag_n_t2	ger_ag_n	Germany	German engineer battalion of the corps	Engineer Battalion 630	53.763	16.096	1939-09-01	niehorster	medium	
 ger_ag_n_t3	ger_ag_n	Germany	German engineer battalion of the corps	Engineer Battalion 651	53.763	16.096	1939-09-01	niehorster	medium	
-ger_a10_t1	ger_a10	Germany	German anti-tank battalion of the army	Anti-tank Battalion 563	50.685	17.931	1939-09-01	niehorster	medium	
-ger_a10_t2	ger_a10	Germany	German armoured train	Armoured Train 4	50.685	17.931	1939-09-01	niehorster	medium	
-ger_a10_t3	ger_a10	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 115	50.685	17.931	1939-09-01	niehorster	medium	
+ger_a10_t1	ger_a10	Germany	German SS Totenkopf regiment	SS Totenkopf Regiment Oberbayern	50.685	17.931	1939-09-10	dewiki	low	sent behind the 10th Army, not a fighting unit; part of the terror and murder behind the front that the German Wikipedia page of these regiments describes
+ger_a10_t2	ger_a10	Germany	German SS Totenkopf regiment	SS Totenkopf Regiment Thüringen	50.685	17.931	1939-09-10	dewiki	low	sent behind the 10th Army, not a fighting unit; part of the terror and murder behind the front that the German Wikipedia page of these regiments describes
+ger_a10_t3	ger_a10	Germany	German anti-tank battalion of the army	Anti-tank Battalion 563	50.685	17.931	1939-09-01	niehorster	medium	
+ger_a10_t4	ger_a10	Germany	German armoured train	Armoured Train 4	50.685	17.931	1939-09-01	niehorster	medium	
+ger_a10_t5	ger_a10	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 115	50.685	17.931	1939-09-01	niehorster	medium	
 ger_c4_t1	ger_c4	Germany	German heaviest howitzer battalion, 24 cm	I. Battalion, Artillery Regiment 84	50.730	18.530	1939-09-01	niehorster	medium	
 ger_c4_t2	ger_c4	Germany	German heaviest mortar battalion, 30.5 cm	Heavy Artillery Battalion 624	50.730	18.530	1939-09-01	niehorster	medium	
 ger_c4_t3	ger_c4	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 40	50.730	18.530	1939-09-01	niehorster	medium	
@@ -53,14 +55,16 @@ ger_c14_t3	ger_c14	Germany	German heavy artillery battalion, mixed	II. Battalion
 ger_c14_t4	ger_c14	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 56	50.930	18.220	1939-09-01	niehorster	medium	
 ger_c14_t5	ger_c14	Germany	German engineer battalion of the corps	Engineer Battalion 60	50.930	18.220	1939-09-01	niehorster	medium	
 ger_c15_t1	ger_c15	Germany	German machine gun battalion, motorised	Machine Gun Battalion 7	50.450	18.520	1939-09-01	niehorster	medium	
+ger_c15_t2	ger_c15	Germany	German SS engineer battalion	SS Engineer Battalion	50.450	18.520	1939-09-01	niehorster	medium	on the chart as SS Dresden
 ger_c16_t1	ger_c16	Germany	German smoke battalion	Smoke Battalion 1	50.850	18.490	1939-09-01	niehorster	medium	
 ger_c16_t2	ger_c16	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 55	50.850	18.490	1939-09-01	niehorster	medium	
 ger_c16_t3	ger_c16	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 60	50.850	18.490	1939-09-01	niehorster	medium	
 ger_c16_t4	ger_c16	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 67	50.850	18.490	1939-09-01	niehorster	medium	
 ger_c16_t5	ger_c16	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 93	50.850	18.490	1939-09-01	niehorster	medium	
 ger_c16_t6	ger_c16	Germany	German engineer battalion of the corps	Engineer Battalion 62	50.850	18.490	1939-09-01	niehorster	medium	
-ger_a8_t1	ger_a8	Germany	German anti-tank battalion of the army	Anti-tank Battalion 561	51.110	17.030	1939-09-01	niehorster	medium	
-ger_a8_t2	ger_a8	Germany	German tank battalion, I./23	I. Battalion, Panzer Regiment 23	51.110	17.030	1939-09-01	niehorster	medium	
+ger_a8_t1	ger_a8	Germany	German SS Totenkopf regiment	SS Totenkopf Regiment Brandenburg	51.110	17.030	1939-09-13	enwiki,dewiki,memory	medium	sent behind the 8th Army from about 13 September, not a fighting unit. War crimes: murder and arrest of Jews and of Polish civic leaders at Włocławek from 22 September
+ger_a8_t2	ger_a8	Germany	German anti-tank battalion of the army	Anti-tank Battalion 561	51.110	17.030	1939-09-01	niehorster	medium	
+ger_a8_t3	ger_a8	Germany	German tank battalion, I./23	I. Battalion, Panzer Regiment 23	51.110	17.030	1939-09-01	niehorster	medium	
 ger_c10_t1	ger_c10	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 58	51.300	17.700	1939-09-01	niehorster	medium	
 ger_c10_t2	ger_c10	Germany	German heavy artillery battalion, mixed	II. Battalion, Artillery Regiment 66	51.300	17.700	1939-09-01	niehorster	medium	
 ger_c13_t1	ger_c13	Germany	German machine gun battalion, motorised	Machine Gun Battalion 6	51.070	17.720	1939-09-01	niehorster	medium	

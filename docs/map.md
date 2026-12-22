@@ -29,6 +29,8 @@ All the tools are in `tools/map/`. `europe8.map` is a draft at 128 m, used only 
 `data/map/areas.tsv` (who owned an area when), `landmarks.tsv` (single buildings known by name, and bridges with parts of their own),
 `regions.tsv` (who builds how, and which models that means) and `occupied.tsv` (names an occupier gave) are read there too; `plants.tsv` says which models stand for trees and for buildings that are alike everywhere.
 
+`shores_1939.tsv` puts water and land right where harbours were built or filled since, and says where a river's line is really the sea. `harbours_channel.tsv` is
+the same as `harbours.tsv` for the Channel ports, drawn by hand from general knowledge.
 `harbours.tsv` holds quays, moles, cranes, sheds and berths (`src/map/harbours.cpp`: the ground comes up to the paving, the water to the wall).
 `streets_1939.tsv` is laid over `europe.net` when that is read (`src/map/streets.cpp`): later streets go, vanished ones and the bridges at Tczew come. It is made by
 `tools/map/streets.py` from the tracings in `tools/map/plans/`: one file for a town, with control points and the streets in pixels of an old plan. To add a town: write such a file,
@@ -52,6 +54,7 @@ Also in `data/map/`: `borders_1939.tsv` (the border by Hyrsylä), `bridges_1939.
 | `sites(box)` | Churches, mosques, synagogues, mills, castles; villages and towns with their people in 1939 |
 | `height(x, y)`, `cover(x, y)` | The stored ground at a point |
 | `look(x, y)` | Building style, field layout, hedges, conifers |
+| `setDay(day)`, `built(fort)`, `stands(line.opened)` | Before the war: motorways, bunkers and great works only as far as they stood on that day (`built` in `forts.tsv` and `works.tsv`, the dates of OpenHistoricalMap for motorways) |
 | `forts` | The fortifications |
 | `depth(x, y)`, `floats(x, y, draught)`, `berths` | How deep the water is, whether a ship floats there, and where she may lie: harbours as deep as their berths need, the sea from GEBCO, rivers by a rule from their width |
 | `bridges(box, shortest)`, `bridge(id, out)` | Bridges: type, spans, deck and clearance, the load they carry, their state |
@@ -66,7 +69,8 @@ A long line comes in pieces, cut at 8 km squares; pieces of one line share an `i
 
 `src/map/weather.hpp`: `Weather::at(hours, x, y)` gives a `Sky`: rain, low cloud, wind, temperature, mud, frost, snow, ice, and where the sun
 stands; `forecast()` what the weather men say; `Weather::going(sky, surface, mover)` how fast lorries, horses, tracks and men get on. Hours count from
-midnight before 1 September 1939 by German time. `start(seed)`: two weeks as they were, then weeks of the same season drawn from 1939–45.
+midnight before 1 September 1939 by German time. The table knows the rain of a day and of 256 km; `at()` lets it fall in bands and showers that drift with the west wind, as much in the mean
+(`broad()` gives the mean, for maps). `start(seed)`: two weeks as they were, then weeks of the same season drawn from 1939–45.
 
 **Bridges.** A bridge's `id` comes from its place, so the battle and the campaign can keep states by id without knowing the map; it holds
 as long as the same `europe.net` is used. `Prepared` has charges on it, `Damaged` lets men and carts over, `Blown` nobody, `Military` is a blown bridge with a
@@ -133,8 +137,9 @@ OpenStreetMap draws through the lake, not the old bed.
 **Open-cast mines** (`data/map/mines.tsv`): the great lignite pits and heaps are filled in or levelled.
 
 **Towns** (`towns.py`, `history` in `build.py`): cut back to a circle sized by their people in 1939, beyond which only
-ground already built up in 1975 stays, and less of it the further out. 9,650 towns have a figure of their own; the rest get
-the usual ratio for towns of their size in that country, or a guess.
+ground already built up in 1975 stays, and less of it the further out. 10,483 towns have a figure of their own, first from our table `people_1939.tsv`, then the German census of 17 May 1939
+(`census.py`), the Soviet one of 17 January 1939 (`census_su.py`), Wikidata by the number a place has at GeoNames, Wikidata by position; the rest get
+the usual ratio for towns of their size in that country, or a guess. `towns39.tsv` names the source of each. Until map41 some 60 German towns had half their people or less.
 
 **Woods and fields** (`history`): the HILDA+ reconstruction says for each square kilometre what the land was used for in 1939 and
 2019. Where forest is new, it goes; loose trees and rough grass on what was ploughland go too, mostly in the east, where strip fields were
@@ -154,6 +159,7 @@ On the build host. About 135 GB of downloads, of which 42 GB (OpenStreetMap) can
     tools/map/fetch.py S                                          # plain python, no container
     tools/map/hilda.sh S/history
     python3 tools/map/corrections.py S
+    python3 tools/map/census.py ... ; python3 tools/map/census_su.py ...      # only to make data/map/census_1939*.tsv again: see their heads
     python3 tools/map/towns.py --src S --out N
     python3 tools/map/peat.py --src S --out N/peat.tif
     python3 tools/map/reservoirs.py --src S --out N/res           # 25 minutes
@@ -195,6 +201,8 @@ Pictures of any hour: `out/ww2 --bare --hour N --shot ...`; `--fair` gives a cle
 | Names in use in 1939 (`names_1939.tsv`) | Wikidata's dated names; GeoNames; our own list | CC0; CC BY 4.0 |
 | Places and their names in other languages | GeoNames | CC BY 4.0 |
 | Seas, coarse rivers, cities | Natural Earth | Public domain |
+| People of German towns, 17 May 1939 | Wirtschaft und Statistik 1940, Sonderbeilage 17, with 1940/2 and 1939/17-18 (statistischebibliothek.de) | Figures, free |
+| People of Soviet towns, 17 January 1939 | demoscope.ru, rus_pop_39_3; Narodnoe khozyaistvo SSSR v 1970 g. (istmat.org) | Figures, free |
 | Depths of the sea | GEBCO_2020 grid, through NOAA CoastWatch's ERDDAP server | Public domain; asks to be named |
 | Warsaw's streets that are gone (`tools/map/plans/warsaw.txt`) | Pharus-Plan Warschau, about 1914, Bibliothèque nationale de France btv1b53032725j | Public domain; `streets_1939.tsv` made from it is ODbL, because it was fitted to OpenStreetMap |
 

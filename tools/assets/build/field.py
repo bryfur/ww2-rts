@@ -17,7 +17,7 @@ def slit(m, l, c, al, w=1.5, h=.55, steps=3):                           # an emb
     if l < 2: [m.poly(R(w / 2 * (1 - .24 * i), h / 2 * (1 - .2 * i), .03 + .004 * i), CON[0], dim(CON[1], .62 - .16 * i)) for i in range(steps)]
     m.poly(R(w * .2, h * .22, .05), 'flat', .004)
 def cloche(m, l, x, y, z, r=.75, h=1.0, col=(.14, .15, .13)):
-    lathe(m, l, x, y, [(r * 1.05, z - .2), (r, z + h * .45), (r * .82, z + h * .75), (r * .45, z + h * .95), (0, z + h)], 14, 'flat', col)
+    lathe(m, l, x, y, [(r * 1.05, z - .2), (r, z + h * .45), (r * .82, z + h * .75), (r * .45, z + h * .95), (0, z + h)], 16, 'flat', col)
     if l < 2: [m.box(x + r * math.cos(a) - .10, y + r * math.sin(a) - .10, z + h * .28, x + r * math.cos(a) + .10, y + r * math.sin(a) + .10, z + h * .42, 'flat', .006) for a in (-2.6, -1.57, -.5)]
 def bank(m, l, x0, x1, y0, y1, h, seed=1, mat=TURF):                    # earth heaped against a wall that stands at y1, falling to y0
     n = max(1, round((x1 - x0) / (1.6, 3, 8, 30)[l])); r = random.Random(seed); X = [x0 + (x1 - x0) * i / n for i in range(n + 1)]; Z = [h * r.uniform(.9, 1.08) for _ in X]; Y = [y0 + (y1 - y0) * r.uniform(-.06, .10) for _ in X]; f = lambda q: q if y0 < y1 else q[::-1]
@@ -93,5 +93,5 @@ def trench(l, v=0):
         if l < 2: [m.pole((-1.5 + .42 * i, 1.6, .55), (-1.5 + .42 * i, 2.8, .55), .14, .14, 6 if l == 0 else 4, 'logs', .85) for i in range(8)]
     m.shadow(rays=12, dirt=0); return m
 MODELS = {f'Bunker_{n}': (lambda l, v=v: bunker(l, v)) for n, v in (('Polish_1', 'pl1'), ('Polish_2', 'pl2'), ('German_1', 'de1'), ('German_2', 'de2'), ('French_1', 'fr1'), ('French_2', 'cloche'))} | {'Wire_1': wire, 'Hedgehog_1': hedgehog, 'Teeth_1': teeth, 'Roadblock_1': lambda l: roadblock(l, 0), 'Roadblock_2': lambda l: roadblock(l, 1), 'Trench_1': lambda l: trench(l, 0), 'Dugout_1': lambda l: trench(l, 1)}
-def build(only=None): return {n: model(n, [f(l) for l in range(4)], thin=int(n[:6] != 'Bunker'), kind='big') for n, f in MODELS.items() if not only or n in only}
+def build(only=None): return {n: model(n, [f(l) for l in range(4)], thin=int(n[:6] != 'Bunker' or n == 'Bunker_French_2'), kind='big') for n, f in MODELS.items() if not only or n in only}
 if __name__ == '__main__': start(); export('field', build().values(), 'big')

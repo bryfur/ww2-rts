@@ -120,6 +120,8 @@ struct Battery {                                                // guns on the s
     Guns guns;
     int16_t left = 1000, shells = 1000, dug = 500;              // guns that still fire, thousandths
     bool given = false;                                         // lost with its garrison
+    std::vector<Point> pits;                                    // where each gun stands, if that is known; from the start, not out of a save
+    float facing = -1;                                          // compass degrees; -1: not known
 };
 struct Mines { uint8_t nation = 0; Point a, b; bool magnetic = false; int16_t number = 0, left = 0; int32_t hour = 0; uint64_t known = 0; bool drawn = false; };       // a line of so many; known: by nation
 
@@ -297,6 +299,7 @@ public:
     int fit(const Squadron& q) const;                           // ships that can fight
     int miles(const Squadron& q) const;                         // fuel of the shortest legged
     double worth(const Ship& s) const;
+    float seen(double x, double y, double second) const;        // sight() for the eye, in metres, at a second of the hour laid out: without steps, and safe to ask at any time
     double strength(const Squadron& q) const;                   // in gunfire; a destroyer is about 10
     std::string place(Point p) const;                           // "off Hel"
     static int gap(Kind k) { return k == Kind::Battleship || k == Kind::Carrier ? 700 : k == Kind::Cruiser || k == Kind::CoastShip ? 500 : k == Kind::FastBoat ? 120 : 300; }
@@ -334,7 +337,8 @@ private:
     uint64_t shut(const Shore& s, uint8_t nation) const;        // passages that nation may not use
     std::vector<std::pair<Point, int>> shun(const Shore& s, uint8_t nation, int draught) const;
     int haven(const Shore& s, int q, bool neutral) const;       // the nearest port that takes it in
-    int sight(Point p, int hour) const;                         // metres one can see from a destroyer's bridge
+    int sight(Point p, int hour) const;                         // metres one can see from a destroyer's bridge, by squares of 150 km
+    int clear(int x, int y, int hour) const;
     bool dark(Point p, double second) const;
     void tell(int second, Point at, uint8_t nation, uint8_t other, int weight, std::string text, int squadron = -1, int ship = -1, bool secret = false);
     // staff.cpp

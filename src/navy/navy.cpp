@@ -76,22 +76,42 @@ bool Navy::friendly(const Shore& s, uint8_t nation, int port) const {
     if (p.station) return true;
     return s.lets(nation, holder(s, p));
 }
-int Navy::sight(Point p, int h) const {
-    // Twelve sea miles from a destroyer's bridge in clear weather; haze and fog by region and half day, commonest from April to July. The shares are ours.
-    if (clearHour_ != h) clearHour_ = h, clear_.clear();
-    const int area = (p.x / 150000 + 100) * 1000 + p.y / 150000 + 100, wide = (p.x / 300000 + 100) * 1000 + p.y / 300000 + 100;
-    for (auto& [a, m] : clear_) if (a == area) return m;
+// The sea is cut into squares of 150 km, each with one sight for an hour. Fog and haze come by squares of 300 km and by half days.
+static constexpr int kMist = 150000;
+static int mist(double v) { return int(std::floor(v / kMist)); }
+int Navy::clear(int x, int y, int h) const {
+    // Twelve sea miles from a destroyer's bridge in clear weather; haze and fog are commonest from April to July. The shares are ours.
     double m = 24000;
-    const float luck = lot(wide, 1, h / 12);
+    const float luck = lot(((x >> 1) + 100) * 1000 + (y >> 1) + 100, 1, h / 12);
     if (book->weather) {
-        const map::Sky k = book->weather->at(h + 0.5, (p.x / 150000 + 0.5) * 150000, (p.y / 150000 + 0.5) * 150000);
+        const map::Sky k = book->weather->at(h + 0.5, (x + 0.5) * kMist, (y + 0.5) * kMist);
         if (k.snowing()) m = 3000;
         else if (k.rain > 1.5f) m = 5000;
         else if (k.rain > 0.3f) m = 10000;
         else if (k.cloud > 0.8f) m = 18000;
     }
-    clear_.push_back({area, int(luck < 0.04f ? std::min(m, 1500.0) : luck < 0.16f ? std::min(m, 9000.0) : m)});
+    return int(luck < 0.04f ? std::min(m, 1500.0) : luck < 0.16f ? std::min(m, 9000.0) : m);
+}
+int Navy::sight(Point p, int h) const {
+    if (clearHour_ != h) clearHour_ = h, clear_.clear();
+    const int x = mist(p.x), y = mist(p.y), area = (x + 100) * 1000 + y + 100;
+    for (auto& [a, m] : clear_) if (a == area) return m;
+    clear_.push_back({area, clear(x, y, h)});
     return clear_.back().second;
+}
+// The same for the eye: 15 km on either side of the squares' borders, and the first ten minutes of an hour, lead over from one to the other.
+float Navy::seen(double x, double y, double second) const {
+    auto ease = [](double t) { t = std::clamp(t, 0.0, 1.0); return t * t * (3 - 2 * t); };
+    const double u = x / kMist - 0.5, v = y / kMist - 0.5;      // from middle to middle
+    const int ax = int(std::floor(u)), ay = int(std::floor(v));
+    const double fx = ease((u - ax - 0.5) * kMist / 30000 + 0.5), fy = ease((v - ay - 0.5) * kMist / 30000 + 0.5);
+    auto at = [&](int h) {
+        double m = 0;
+        for (int k = 0; k < 4; ++k) if (const double w = (k & 1 ? fx : 1 - fx) * (k & 2 ? fy : 1 - fy); w > 0) m += w * std::log(double(clear(ax + (k & 1), ay + (k >> 1), h)));
+        return m;
+    };
+    const double now = ease(second / 600);
+    return float(std::exp(now >= 1 ? at(hour) : at(hour) * now + at(hour - 1) * (1 - now)));
 }
 bool Navy::dark(Point p, double second) const {
     double lon, lat;

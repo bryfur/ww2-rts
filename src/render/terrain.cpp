@@ -261,6 +261,15 @@ void Terrain::reworn(uint64_t tile) {
     t.shown = std::move(now);
 }
 
+bool Terrain::under(double x, double y, Under& u) const {
+    for (int l = kFinest; l >= 0; --l) {
+        const double s = tileSize(l), i = std::floor((x - kX0) / s), j = std::floor((y - kY0) / s);
+        if (i < 0 || j < 0 || i >= (1 << l) || j >= (1 << l)) return false;
+        if (auto it = resident_.find(key(l, uint32_t(i), uint32_t(j))); it != resident_.end()) return u = {uint32_t(it->second), kX0 + i * s, kY0 + j * s, float(s)}, true;
+    }
+    return false;
+}
+
 float Terrain::groundAt(double x, double y) const {
     for (int l = kFinest; l >= 0; --l) {
         double u = (x - kX0) / tileSize(l), v = (y - kY0) / tileSize(l);

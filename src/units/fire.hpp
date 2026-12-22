@@ -10,16 +10,18 @@ public:
     void shutdown(Gpu& gpu);
     void begin(app::View& v);                   // then add() every stage, then end()
     void add(app::View& v, const app::Game& g, Stage& s);
-    void end(app::View& v);
+    void end(app::View& v, const std::vector<Figures::Mark>& marks);
     void draw(app::View& v);
     int count = 0;
 private:
-    enum Kind : uint32_t { Puff, Flash, Streak, Blaze, Spray };
+    enum Kind : uint32_t { Puff, Flash, Streak, Blaze, Spray, Ground };
     struct Sprite { Vec3 at; float size; Vec3 axis; float glow; uint32_t colour, kind; float seed, spin; };
     void add(Kind k, Vec3 at, float size, uint32_t colour, float glow, uint32_t hash, Vec3 axis = {0, 0, 0});
     void puff(Vec3 at, float size, float r, float g, float b, float a, uint32_t hash, float glow = 0);
     static bool visible(float share, uint32_t company, size_t item, const Item& it);
     void dust(const app::Game& g, Stage& s, int i);
+    void cold(const app::Game& g, Stage& s, int i);     // breath
+    void lights(const app::Game& g, Stage& s, int i);   // of vehicles on the road at night, and camp fires
     void shots(const app::Game& g, Stage& s);
     void muzzle(const Round& r, const Track& t, const Moment& m, float age, float flight, uint32_t hash, bool seen);
     void strike(const sound::Shot& s, const Moment& m, float since, uint32_t hash);
@@ -33,6 +35,9 @@ private:
     Vec3 from(const Moment& m, float x, float y, float up) const { return {float(m.ox + x - m.ex), float(m.oy + y - m.ey), ground(m, x, y) + up}; }
     const Terrain* land_ = nullptr;
     float exag_ = 1;
+    // What the sky does to all this: how dry the ground is, how much snow there is to throw up, how dark it is; 0 to 1.
+    float dry_ = 1, powder_ = 0, dark_ = 0, chill_ = 0;
+    Vec3 wind_{0.9f, 0.3f, 0};
     std::vector<Sprite> list_;
     std::vector<std::pair<float, uint32_t>> order_;
     VkDeviceAddress sprites_ = 0;

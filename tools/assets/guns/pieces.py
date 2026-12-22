@@ -25,7 +25,13 @@ def far_wheel(p, r, w, mat, tread, deep, hub, spokes=12, wide=.06, disc=False):
         p.item(lambda l: ring([(-h, q), (0, r), (h, q)], 9), tread, M, True)
         if disc: p.item(lambda l: ring([(-h * .4, 0), (-h * .4, q)], 6), mat, M, True); p.item(lambda l: ring([(h * .4, q), (h * .4, 0)], 6), mat, M, True)
         else: p.item(lambda l: arms(4, wide * 1.6, True), mat, None, False)
-    with p.levels(3): p.item(lambda l: ring([(-h, 0), (0, r), (h, 0)], 6), tread if disc else mat, M, True)
+    with p.levels(3): p.item(lambda l: plate8(h * .3, r), tread if disc else mat, M, True)
+
+
+def plate8(h, r):
+    """An upright eight-cornered plate, all that is left of a wheel at two kilometres."""
+    v = [(x, r * cos(tau * (k + .5) / 8), r * sin(tau * (k + .5) / 8)) for x in (-h, h) for k in range(8)]
+    return v, [tuple(range(8))[::-1], tuple(range(8, 16))]
 
 
 def ring(pr, n, closed=False):
@@ -53,7 +59,7 @@ def near_only(wheel):
 
 
 @near_only
-def cast_wheel(p, r, w, mat='paint', spokes=12, tyre=.055, hub=.21, cap=.13, n=24, tread='rubber', wide=.12, narrow=.05):
+def cast_wheel(p, r, w, mat='wheel', spokes=12, tyre=.055, hub=.21, cap=.13, n=24, tread='rubber', wide=.12, narrow=.05):
     """German cast light-metal wheel with a solid rubber tyre: spokes that widen into the hub. Origin of p is the axle."""
     c = p.origin
     M = look(c, c + V((0, 1, 0)))
@@ -76,7 +82,7 @@ def cast_wheel(p, r, w, mat='paint', spokes=12, tyre=.055, hub=.21, cap=.13, n=2
 
 
 @near_only
-def wood_wheel(p, r, w, mat='paint', spokes=12, hub=.085, long=.32, n=None, felloe=.075, tyre='steel', spoke=.05):
+def wood_wheel(p, r, w, mat='wheel', spokes=12, hub=.085, long=.32, n=None, felloe=.075, tyre='steel', spoke=.05):
     """Wooden artillery or cart wheel: iron tyre, felloes, spokes, nave with its iron bands."""
     c = p.origin
     M = look(c, c + V((0, 1, 0)))
@@ -95,7 +101,7 @@ def wood_wheel(p, r, w, mat='paint', spokes=12, hub=.085, long=.32, n=None, fell
 
 
 @near_only
-def tyre_wheel(p, r, w, mat='paint', rim=.55, n=24, holes=6, dish=.03, cap=.05, bolts=0):
+def tyre_wheel(p, r, w, mat='wheel', rim=.55, n=24, holes=6, dish=.03, cap=.05, bolts=0):
     """A pneumatic (or foam-filled) tyre on a pressed disc. rim: its radius as a part of the whole."""
     c = p.origin
     M = look(c, c + V((0, 1, 0)))

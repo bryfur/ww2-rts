@@ -196,7 +196,7 @@ Cast make(const Kit& t, uint32_t seed) {
                 l.at[Column] = {-tail - 8, 0}, tail += 20;
                 limber = k.add(l);
                 for (int h = 0; h < 6; ++h) {
-                    Item e{Item::Team, Horse, Horse};
+                    Item e{Item::Team, HorseDraught, HorseDraught};
                     e.host = int16_t(limber), e.hosted = 7, e.index = int16_t(h);
                     for (Spot& p : e.at) p = {2.3f + float(h / 2) * 2.7f, h % 2 ? -0.55f : 0.55f};
                     k.add(e);
@@ -230,7 +230,7 @@ Cast make(const Kit& t, uint32_t seed) {
         const int wagon = k.add(v);
         wagons.push_back(wagon);
         for (int q = 0; q < 2; ++q) {
-            Item e{Item::Team, Horse, Horse};
+            Item e{Item::Team, HorseDraught, HorseDraught};
             e.host = int16_t(wagon), e.hosted = 7, e.index = int16_t(q);
             for (Spot& p : e.at) p = {3.0f, q ? -0.55f : 0.55f};
             k.add(e);

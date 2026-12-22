@@ -12,19 +12,18 @@ def road_wheel(m, r, width, tyre=.04, dish=.03, hub=.3, hub_out=.02, n=16, doubl
     """a disc wheel with a tyre; double: the gap between two of them, width is over both. Of the inner one only the tread is there."""
     y1 = width / 2; w = (width - double) / 2 if double else width; ri = r - tyre
     with m.of(tyre_mat):
-        m.lathe([(r - .01, y1 - w), (r, y1 - w + .012), (r, y1 - .008), (r - .008, y1), (ri, y1)] if r > .25 else [(r, y1 - w), (r, y1 - .006), (ri, y1)], n, 'y', caps=False)
+        m.lathe([(r, y1 - w), (r, y1 - .012), (r - .012, y1), (ri, y1)] if r > .25 else [(r, y1 - w), (r, y1 - .006), (ri, y1)], n, 'y', caps=False)
         if double: m.lathe([(r, -y1), (r, -y1 + w), (r * .5, -y1 + w)] if r > .25 else [(r, -y1), (r, -y1 + w)], n, 'y', caps=False)
     prof = [(ri, y1 - .004), (ri * .86, y1 - dish), (r * hub, y1 - dish), (r * hub * .8, y1 + hub_out), (0, y1 + hub_out + .004)]
     if r < .2: del prof[1]
-    if r > .25: prof.insert(1, (ri * .93, y1 - .004))
+    if r > .38: prof.insert(1, (ri * .93, y1 - .004))
     m.lathe(prof, n, 'y', caps=False)
-    if not double: m.lathe([(0, y1 - w), (r - .01, y1 - w)], n, 'y', caps=False)
     for i in range(holes):
         a = TAU * (i + .5) / holes; q = ri * .62
-        with m.of('dark'), m.at((q * math.sin(a), y1 - dish + .003, q * math.cos(a)), rx=-90): m.lathe([(ri * .15, 0), (0, .0003)], 8, caps=False)
+        with m.of('dark'), m.drawn(), m.at((q * math.sin(a), y1 - dish + .006, q * math.cos(a)), rx=-90): m.lathe([(ri * .15, 0), (0, .0003)], 8, caps=False)
     for i in range(bolts):
         a = TAU * i / bolts; q = r * hub * .62
-        with m.at((q * math.sin(a), y1 + hub_out, q * math.cos(a)), rx=-90): m.lathe([(.013, -.001), (.011, .012)], 4, smooth=False)
+        with m.drawn(), m.at((q * math.sin(a), y1 + hub_out, q * math.cos(a)), rx=-90): m.lathe([(.013, -.001), (.011, .012)], 4, smooth=False)
 
 
 def spokes(m, r0, r1, y0, y1, count, w0, w1, turn=0.0, back=False):
@@ -55,9 +54,16 @@ def idler_or_sprocket(m, r, width, rim=.06, hub=.09, hub_out=.05, count=6, n=20,
         if k == 0: ring(m, r - rim, r, e - thick, e, n)
         else: m.lathe([(r, e - thick), (r, e), (r - rim, e)], n, 'y', caps=False)
         if tooth and k == 0: teeth(m, r - .004, r + tooth_out, e - thick / 2, thick * .8, tooth, base=TAU * r / tooth * .55)
-        if plate: m.lathe([(r - rim, e - thick * .3), (hub, e - thick * .3)] if e > 0 else [(hub, e - thick * .7), (r - rim, e - thick * .7)], n, 'y', caps=False)
+        if plate: m.lathe([(r - rim, e - thick * .3), (hub * .88, e - thick * .3)] if e > 0 else [(hub * .88, e - thick * .7), (r - rim, e - thick * .7)], n, 'y', caps=False)
         elif k == 0: spokes(m, hub * .8, r - rim + .004, e - thick * 1.4, e - thick * .1, count, *spoke, back=True)
     m.lathe([(hub, -y * .8), (hub, y - thick * .2), (hub * .75, y + hub_out * .5), (hub * .5, y + hub_out), (0, y + hub_out)], max(8, n // 2), 'y', caps=False)
+
+
+def holes(m, at, r, count, y, turn=0.0, n=7):
+    """dark round holes in a wheel's face"""
+    for i in range(count):
+        a = TAU * i / count + turn
+        with m.of('dark'), m.drawn(), m.at((at * math.sin(a), y, at * math.cos(a)), rx=-90): m.lathe([(r, 0), (0, .0005)], n, caps=False)
 
 
 def track(m, outline, width, pitch, thick=.035, horn=0.0, horn_y=(0,), horn_w=.03, side=1, inner=.4):

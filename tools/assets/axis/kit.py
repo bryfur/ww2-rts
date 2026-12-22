@@ -234,12 +234,16 @@ def cull(b):
         if n.length < .5: dead.append(f); continue
         vs = [v.co for v in f.verts]; c = f.calc_center_median()
         pts = [c] + [c.lerp(v, .88) for v in vs] + [c.lerp((vs[i] + vs[i - 1]) / 2, .85) for i in range(len(vs))] + [c.lerp(v, .45) for v in vs]
+        if f.calc_area() > .04:                                  # a large one may show only at an edge
+            for i in range(len(vs)):
+                a, b_ = vs[i - 1], vs[i]; k = max(1, min(24, int((b_ - a).length / .07)))
+                pts += [c.lerp(a.lerp(b_, (j + .5) / k), q) for j in range(k) for q in (.985, .93, .7)]
         if not any(d.dot(n) > .03 and t.ray_cast(p + n * .0008, d)[0] is None for p in pts for d in dirs): dead.append(f)
     bmesh.ops.delete(b, geom=dead, context='FACES')
 
 
 def new_scene():
-    bpy.ops.wm.read_factory_settings(use_empty=True); paint.reset()
+    bpy.ops.wm.read_factory_settings(use_empty=True); paint.reset(); bpy.context.scene.world = bpy.data.worlds.new('sky')
     return bpy.context.scene
 
 
@@ -287,6 +291,7 @@ def lay_track(link, tr):
     flip = tr.get('side', 1) > 0         # local x forward, z outward: a mirror image, so the faces turn round
     m2.from_pydata(V.tolist(), [], [[k + i * nv for k in (reversed(p.vertices) if flip else p.vertices)] for i in range(n) for p in me.polygons])
     mi = np.zeros(len(me.polygons), int); me.polygons.foreach_get('material_index', mi); m2.polygons.foreach_set('material_index', np.tile(mi, n))
+    m2['link'] = [nv, len(me.polygons)]
     m2.attributes.new('to_next', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', nxt.ravel())
     for m in me.materials: m2.materials.append(m)
     m2.update(); ob = bpy.data.objects.new(tr['name'], m2)
@@ -313,8 +318,8 @@ def belt(pts, n):
     return [(float(a), float(b)) for a, b in zip(np.interp(t, s, p[:, 0]), np.interp(t, s, p[:, 1]))], float(s[-1] / n)
 
 
-def make(name, build, scheme, seed=(0, 0, 0), out='out/assets/axis', **sheet):
-    """Everything for one vehicle: four levels, places, the counts, then maps and export by common/, then the pictures."""
+def make(name, build, scheme, seed=(0, 0, 0), out='out/assets/axis'):
+    """Everything for one vehicle: four levels, places, the counts, then maps, export and sheet by common/."""
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     os.makedirs(out, exist_ok=True); new_scene(); paint.scheme(scheme, seed); top = collection(name); levels = [raise_level(build, name, L, top) for L in range(4)]
     for n, at, fwd, parent in levels[0][0].places:
@@ -332,6 +337,8 @@ def make(name, build, scheme, seed=(0, 0, 0), out='out/assets/axis', **sheet):
         by = {}
         for o in levels[L][2].values(): k = o['part'].rstrip('0123456789'); by[k] = by.get(k, 0) + len(o.data.loop_triangles)
         print(f'  level {L}:', by, 'OVER BUDGET' if levels[L][3] > BUDGET[L] else '')
-    import looks
-    looks.sheet(name, levels, os.path.join(out, 'look'), args, **sheet)
-
+    if 'look' in args:                                          # quick pictures of the shape with the materials as they are; without: maps, export and sheet
+        import looks; looks.sheet(name, levels, os.path.join(out, 'look'), args); return
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+    from common import finish
+    finish(top, family='axis', kind='vehicle')

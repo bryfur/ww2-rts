@@ -38,6 +38,13 @@ def rounded(points, radii, n=3):
     return out
 
 
+def baked(f):
+    """painted into the plate below when the texture is made; costs no triangles"""
+    def g(self, *a, **k):
+        with self.core(-1): return f(self, *a, **k)
+    return g
+
+
 def fitting(f):
     def g(self, *a, **k):
         with self.fine(): return f(self, *a, **k)
@@ -198,6 +205,15 @@ class Mesh:
         old = self.depth; self.depth = 9; self.tube([a, b], [r0 * 1.15, r1 * 1.15], 3, False); self.depth = old
         self.only_far = getattr(self, 'only_far', set()) | set(range(i, len(self.f)))
 
+    def drawn(self): return self.core(-1)      # what is made inside is only baked into the plate below, at most 2.5 cm high
+
+    def prism_flat(self, outline, t, taper=.04):
+        """a flat plate of any outline (anticlockwise) lying on the surface"""
+        c = V((sum(p[0] for p in outline) / len(outline), sum(p[1] for p in outline) / len(outline)))
+        a = self.add([(x, y, 0) for x, y in outline]); b = self.add([(x + (c.x - x) * taper, y + (c.y - y) * taper, t) for x, y in outline]); n = len(a)
+        for i in range(n): self.face([a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]])
+        self.face(b)
+
     # Fittings, in the frame of the plate they sit on (z = 0)
     def panel(self, x0, x1, y0, y1, t=.012, chamfer=.006):
         """a plate laid on another: hatch, cover, patch"""
@@ -209,7 +225,7 @@ class Mesh:
     def dome(self, r, h, n=10, k=2, z=0):
         self.lathe([(r * math.cos(math.pi / 2 * i / k), z + h * math.sin(math.pi / 2 * i / k)) for i in range(k)] + [(0, z + h)], n)
 
-    @fitting
+    @baked
     def rivets(self, p, q, normal, pitch=.06, w=.03):
         """a row of rivets from p to q on any plate: a strip of two triangles that carries them"""
         p, q, n = V(p), V(q), V(normal).normalized(); s = n.cross(q - p).normalized() * w / 2; o = n * .004
@@ -230,11 +246,11 @@ class Mesh:
     def handle(self, x, y, length=.12, h=.035, rz=0, r=.007):
         with self.at((x, y, 0), rz=rz): self.tube([(-length / 2, 0, 0), (-length / 2 + .01, 0, h), (length / 2 - .01, 0, h), (length / 2, 0, 0)], r, 3, False)
 
-    @fitting
+    @baked
     def hinge(self, x, y, length=.10, r=.013, rz=0):
         with self.at((x, y, r * .6), rz=rz): self.cyl(r, -length / 2, length / 2, 6, 'x')
 
-    @fitting
+    @baked
     def bolt(self, x, y, r=.014, h=.012):
         with self.at((x, y, 0)): self.lathe([(r, -.001), (r * .9, h)], 5, smooth=False)
 
@@ -265,19 +281,21 @@ class Mesh:
     def cable(self, points, r=.013, ends=True):
         with self.of('steel'): self.tube(points, r, 5)
 
+    @baked
     def star(self, r, mat, z=.006):
         with self.of(mat):
             q = [(r * (1 if i % 2 == 0 else .382) * math.sin(-i * TAU / 10), r * (1 if i % 2 == 0 else .382) * math.cos(-i * TAU / 10), z) for i in range(10)]
             c = self.add(q + [(0, 0, z)])
             for i in range(10): self.face([c[i], c[(i + 1) % 10], c[10]])
 
+    @baked
     def ring_mark(self, r0, r1, mat, n=20, z=.006):
         with self.of(mat): self.lathe([(r1, z), (r0, z + .0002)] if r0 else [(r1, z), (0, z + .0002)], n, caps=False)
 
     # Into Blender
     def data(self, materials, level=0, most=None):
         """the mesh; at a far level only its core, reduced to at most so many triangles"""
-        o = self.origin; pick = [i for i in range(len(self.f)) if self.deep[i] >= level and (level > 1 or i not in getattr(self, 'only_far', ()))]
+        o = self.origin; pick = [i for i in range(len(self.f)) if (self.deep[i] >= level if level >= 0 else self.deep[i] == -1) and (level > 1 or i not in getattr(self, 'only_far', ()))]
         used = sorted({j for i in pick for j in self.f[i]}); at = {j: k for k, j in enumerate(used)}
         me = bpy.data.meshes.new(self.name)
         me.from_pydata([self.v[j] - o for j in used], [], [[at[j] for j in self.f[i]] for i in pick])
@@ -286,7 +304,7 @@ class Mesh:
         slot = {n: i for i, n in enumerate(names)}
         me.polygons.foreach_set('material_index', [slot[self.mat[i]] for i in pick])
         me.polygons.foreach_set('use_smooth', [True] * len(pick))
-        if level:
+        if level > 0:
             bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.002); bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(me); n = len(bm.faces); bm.free()
             if most and n > most:
                 ob = bpy.data.objects.new('tmp', me); bpy.context.scene.collection.objects.link(ob); d = ob.modifiers.new('d', 'DECIMATE'); d.ratio = most / n; d.use_collapse_triangulate = True
@@ -295,7 +313,7 @@ class Mesh:
             pl = me.attributes.new('plate', 'FLOAT2', 'CORNER'); sz = me.attributes.new('size', 'FLOAT_VECTOR', 'FACE')
             pl.data.foreach_set('vector', [c for i in pick for p in self.plate[i] for c in p])
             sz.data.foreach_set('vector', [c for i in pick for c in self.size[i]])
-            if self.next:
+            if self.next and level == 0:
                 a = me.attributes.new('to_next', 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set('vector', [c for j in used for c in self.next[j]])
         me.set_sharp_from_angle(angle=math.radians(35)); me.validate(); me.update(); me.calc_loop_triangles()
         return me
@@ -306,7 +324,7 @@ class Mesh:
         """triangles since the last mark, to see where they go"""
         t = Mesh.triangles(self); print(f'   {self.name} {what}: {t - getattr(self, "_m", 0)}'); self._m = t
 
-    def triangles(self): return sum(len(f) - 2 for f in self.f) - 2 * len(getattr(self, 'only_far', ()))
+    def triangles(self): return sum(len(f) - 2 for f, d in zip(self.f, self.deep) if d >= 0) - 2 * len(getattr(self, 'only_far', ()))
 
 
 class Model:
@@ -329,7 +347,7 @@ class Model:
         n = {k: m.triangles() for k, m in self.parts.items()}
         return sum(n.values()) + sum(n[of] for _, of, *_ in self.copies)
 
-    FAR = {1: {'hull': 900, 'turret': 400, 'gun': 80, 'barrel': 40, 'track': 30, 'wheel': 8}, 2: {'hull': 270, 'turret': 130, 'track': 14}, 3: {'hull': 46, 'turret': 26, 'track': 8}}
+    FAR = {1: {'hull': 900, 'turret': 400, 'gun': 80, 'barrel': 40, 'track': 30, 'wheel': 8}, 2: {'hull': 270, 'turret': 130, 'track': 14}, 3: {'hull': 58, 'turret': 26, 'track': 8}}
 
     def build(self):
         root = bpy.data.collections.new(self.name); root['kind'] = 'vehicle'; bpy.context.scene.collection.children.link(root)
@@ -344,6 +362,9 @@ class Model:
             obs[n].location = origin[n] - (origin[p] if p else V((0, 0, 0)))
             if p: obs[n].parent = obs[p]
             for k, x in self.props.get(n, {}).items(): obs[n][k] = x
+            if n in self.parts and -1 in self.parts[n].deep:
+                ob = put(n, self.parts[n].data(self.materials, -1), c, '_baked'); ob['bake_only'] = 1; ob.parent = obs[n]; ob['part'] = n
+            if n.startswith('wheel_'): obs[n]['radius'] = max(math.hypot(v.co.x, v.co.z) for v in obs[n].data.vertices)
         for n, o, p, turn in self.places:
             e = bpy.data.objects.new(n, None); c.objects.link(e); e.empty_display_size = .2
             e.parent = obs[p]; e.location = o - origin[p]; e.rotation_euler = (0, 0, turn)
@@ -371,7 +392,7 @@ class Model:
         """a disc as large as the wheel; the picture of the wheel is baked on it"""
         q = [p - m.origin for p in m.v]; r = max(math.hypot(p.x, p.z) for p in q); y0, y1 = min(p.y for p in q), max(p.y for p in q)
         big = r > .24; w = Mesh(m.name)
-        with w.at(m.origin): w.lathe([(r, y0), (r, y1 - .02), (r * .8, y1 - .02), (r * .7, y1 - .05), (0, y1 - .01)] if big and r < .6 and len(self.copies) < 16 else [(r, y0), (r, y1 - .02), (0, y1)], n + (4 if big else 0), 'y', caps=False)
+        with w.at(m.origin): w.lathe([(r, y0), (r, y1 - .02), (r * .74, y1 - .05), (0, y1 - .01)] if big and len(self.copies) < 16 else [(r, y0), (r, y1 - .02), (0, y1)], n + (3 if big else 0), 'y', caps=False)
         return Mesh.moved(w, m.origin)
 
     def far_band(self, name, n, side):

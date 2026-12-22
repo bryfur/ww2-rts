@@ -5,7 +5,7 @@ from kit import T, R, frame, AXIS
 
 
 # ---- Running gear -------------------------------------------------------------------------------------------------------------------
-def road_wheel(v, name, at, r, w, gap=0.0, rubber=.18, dish=.03, hub=.26, sides=14, holes=0, bolts=8, paint='paint', spokes=0, hub_out=.02, hole_r=.09, hole_at=.58):
+def road_wheel(v, name, at, r, w, gap=0.0, rubber=.18, dish=.03, hub=.26, sides=14, holes=0, bolts=8, paint='paint', spokes=0, hub_out=.02, hole_r=.09, hole_at=.58, wedge=0.0):
     """A rubber-tyred steel wheel about y. w: its whole width; gap: between the tyres of a double wheel (0: a single one). rubber: share of the radius that is tyre.
     holes and bolts are painted on; spokes > 0 cuts nothing, but draws that many ribs."""
     p = v.part(name, at, radius=r); n = v.seg(sides); L = v.level; h = w / 2; a = gap / 2; ri = r * (1 - rubber)
@@ -17,36 +17,42 @@ def road_wheel(v, name, at, r, w, gap=0.0, rubber=.18, dish=.03, hub=.26, sides=
             p.lathe([(-h, r), (-a, r), (-a, r * .5)], n, axis='y', mat=['rubber', paint])
         else: p.lathe([(-h, r * .5), (-h, r), (h, r), (h, ri), (h - dish, r * (hub + .10)), (h + hub_out, r * hub), (h + hub_out, 0)], n, axis='y', mat=[paint, 'rubber', 'rubber', paint, paint, paint])
         if L: return p
+        k0 = r * (hub + .10); slope = dish / (ri - k0)                # the face falls from the tyre to the hub
         with p.at(AXIS['y'], T(0, 0, h - dish)):
-            ring(p, holes, r * hole_at, r * hole_r, 'gap'); circle_bolts(p, bolts, r * (hub + .06), .010)
+            ring(p, holes, r * hole_at, r * hole_r, 'gap', 12, .004 + slope * (r * hole_at - k0), slope, wedge); circle_bolts(p, bolts, r * (hub + .06), .010)
             for i in range(spokes):
                 with p.at(R('Z', 360 / spokes * i)): p.box(r * hub, ri * .95, -.012, .012, 0, .012, paint, -1, 'z-')
     return p
 
 
-def ring(p, n, at, r, mat, sides=10, z=.003):
+def ring(p, n, at, r, mat, sides=10, z=.003, slope=0.0, wedge=0.0):
+    """n round holes painted on a circle; on a dished wheel the surface rises by `slope` for every metre outwards. wedge: openings between spokes, drawn out that much along the circle."""
     for i in range(n):
-        a = 2 * math.pi * i / n
-        with p.at(T(math.cos(a) * at, math.sin(a) * at, z)): p.poly([(math.cos(2 * math.pi * k / sides) * r, math.sin(2 * math.pi * k / sides) * r, 0) for k in range(sides)], mat, -1)
+        a = 2 * math.pi * i / n; pts = []
+        for k in range(sides):
+            b = 2 * math.pi * (k + .5) / sides; q = at + math.copysign(abs(math.cos(b)) ** (.6 if wedge else 1), math.cos(b)) * r; t = a + math.copysign(abs(math.sin(b)) ** (.6 if wedge else 1), math.sin(b)) * (wedge or r / at)
+            pts.append((math.cos(t) * q, math.sin(t) * q, z + slope * (q - at)))
+        p.poly(pts, mat, -1)
 def circle_bolts(p, n, at, r=.010, h=.008, z=0.0, turn=0.0): p.bolts([(math.cos(2 * math.pi * (i + turn) / n) * at, math.sin(2 * math.pi * (i + turn) / n) * at, z) for i in range(n)], r=r, h=h)
 
 
-def sprocket(v, name, at, r, w, teeth, windows=6, hub=.38, sides=16, face=.0):
+def sprocket(v, name, at, r, w, teeth, windows=6, hub=.38, sides=16, face=.0, tooth=.05):
     """The toothed driving wheel: two toothed rings on a drum. r: to the tips of the teeth."""
-    p = v.part(name, at, radius=r); n = v.seg(sides); L = v.level; h = w / 2; rr = r - .045
+    p = v.part(name, at, radius=r); n = v.seg(sides); L = v.level; h = w / 2; rr = r - tooth + .005
     with p.at(T(*at)):
         if L >= 2: p.disc_y(h, r, n, 'steel', 2); return p
         if L == 0:
             for s, skip in ((1, ''), (-1, '')):
                 k = teeth; pts = []
                 for i in range(k):
-                    for da, q in ((-.27, r - .055), (0, r)): a = 2 * math.pi * (i + .25 + da) / k; pts.append((math.cos(a) * q, math.sin(a) * q))
+                    for da, q in ((-.27, r - tooth), (0, r)): a = 2 * math.pi * (i + .25 + da) / k; pts.append((math.cos(a) * q, math.sin(a) * q))
                 y0, y1 = (h - .022, h) if s > 0 else (-h, -h + .022)
                 p.prism(pts, y0, y1, 'y', ['steel'] * (2 * k) + ['paint'], 0, skip='lo' if s > 0 else 'hi')
             p.lathe([(-h, rr * .8), (h, rr * .8)], n, axis='y', mat='paint')
             p.lathe([(h, rr * .86), (h + face, r * hub * 1.25), (h + face + .03, r * hub), (h + face + .045, r * hub * .8), (h + face + .045, 0)], n, axis='y')
         else: p.lathe([(-h, r * .93), (h, r * .93), (h + face + .03, r * hub), (h + face + .03, 0)], n, axis='y', mat=['steel', 'paint', 'paint'], lod=1)
-        with p.at(AXIS['y'], T(0, 0, h + face * .4 + .001)): ring(p, windows, r * .64, r * .13, 'gap', 8)
+        k0, k1 = r * hub * 1.25, rr * .86; sl = -face / (k1 - k0)
+        with p.at(AXIS['y'], T(0, 0, h)): ring(p, windows, r * .64, r * .13, 'gap', 8, .003 - sl * (k1 - r * .64), sl)
         with p.at(AXIS['y'], T(0, 0, h + face + .03)): circle_bolts(p, 10, r * hub * .9)
     return p
 
@@ -84,27 +90,27 @@ def roller(v, name, at, r, w, sides=10, rubber=True):
 
 def gear(v, wheels, y, track_w, pitch, thick, link, sides=('l', 'r')):
     """The tracks round wheels = [(x, z, r)] in the order of kit.way, r to the inner face of the track. link(p, pitch, w, thick): one link.
-    Near: real links; at level 1 a band; beyond: solid from side to side, with the wheels painted on it."""
+    Near: real links; then a band; at level 3 solid from side to side, with the wheels painted on it."""
     from kit import way, belt
     pts = way(wheels); n = round(sum(math.dist(a, b) for a, b in zip(pts, pts[1:] + pts[:1])) / pitch)
     if v.level == 0:
         P, real = belt(pts, n); link(v.part('link'), real, track_w, thick)
         for s in sides: v.tracks.append(dict(name='track_' + s, points=P, y=y if s == 'l' else -y, side=1 if s == 'l' else -1, pitch=real))
         return n
-    if v.level == 1:
-        q = simplify(pts, 22); k = len(q)
+    if v.level < 3:                                             # open: one sees the ground and the hull between the wheels
+        q = simplify(pts, 22 if v.level == 1 else 11); k = len(q)
         for s in sides:
             c = y if s == 'l' else -y; rings = []
             for i in range(k):
                 dx, dz = q[(i + 1) % k][0] - q[i - 1][0], q[(i + 1) % k][1] - q[i - 1][1]; l = math.hypot(dx, dz); o = (dz / l * thick, -dx / l * thick); x, z = q[i]; w = track_w / 2
                 rings.append([(x, c - w, z), (x + o[0], c - w, z + o[1]), (x + o[0], c + w, z + o[1]), (x, c + w, z)])
-            v.part('track_' + s).loft(rings + rings[:1], 'track', 1, '')
+            v.part('track_' + s).loft(rings + rings[:1], 'track', 2, '')
         return n
     out = [(x, z, q + thick) for x, z, q in wheels]
-    hullpts = simplify(way(out), {2: 13, 3: 7}[v.level])
+    hullpts = simplify(way(out), 7)
     for s in sides:
         p = v.part('track_' + s); sg = 1 if s == 'l' else -1; y0, y1 = sorted((sg * (y - track_w / 2), sg * (y + track_w / 2)))
-        p.prism(hullpts, y0, y1, 'y', ['track'] * len(hullpts) + ['dark'], 3, skip=('lo' if sg > 0 else 'hi') if v.level == 3 else '')
+        p.prism(hullpts, y0, y1, 'y', ['track'] * len(hullpts) + ['dark'], 3, skip='lo' if sg > 0 else 'hi')
     return n
 
 
@@ -228,8 +234,8 @@ def muffler(p, a, b, r, bands=3, lod=1, n=10, mat='rust'):
     a, b = mathutils.Vector(a), mathutils.Vector(b); d = (b - a).normalized(); l = (b - a).length
     p.tube([a, a + d * .03, b - d * .03, b], r, p.v.seg(n), mat, lod)
     for i in range(bands): c = a + d * l * (i + .5) / bands; p.tube([c - d * .02, c + d * .02], r * 1.03, 16, 'paint', -1)
-def antenna(v, name, at, h=2.0, parent='hull', r=.011, lod=1):
-    """The rod of the wireless; its foot at `at`. A part of its own, so that it can be left out or laid down."""
+def antenna(v, name, at, h=2.0, parent='hull', r=.011, lod=0):
+    """The rod of the wireless; its foot at `at`. A part of its own, so that it can be left out or laid down. Only near: from afar it flickers."""
     p = v.part(name, at, parent); x, y, z = at
     p.tube([(x, y, z), (x, y, z + .16)], .035, 5, 'rubber', lod, r2=.018); p.tube([(x, y, z + .16), (x, y, z + h)], r, 3, 'steel', lod, caps=False, r2=r * .55)
 def grab(p, w=.16, h=.04, r=.009): p.tube([(-w / 2, 0, 0), (-w / 2, 0, h), (w / 2, 0, h), (w / 2, 0, 0)], r, 4, 'paint', -1)
@@ -241,3 +247,23 @@ def machine_gun(p, at, l=.45, r=.018, jacket=True, axis='x', mat='steel', lod=1)
     """The barrel of a machine gun out of its mount."""
     x, y, z = at; p.tube([(x, y, z), (x + l, y, z)], r, 5, mat, lod)
     if jacket: p.tube([(x + l * .92, y, z), (x + l, y, z)], r * 1.25, 8, mat, -1)
+
+
+def running_gear(v, y, road, drive, idle, tops, track, link=None):
+    """Wheels and tracks on both sides, mirrored. road: (list of x, z, make(name, at)); drive, idle: (x, z, radius of the track's inner face, make);
+    tops: ([(x, z)], radius, make); track: (width, pitch, thickness). make builds the left wheel; the others are copies of it."""
+    xs, z, mk = road; mk('wheel_l1', (xs[0], y, z)); r = v.parts['wheel_l1'].props['radius']
+    for i, x in enumerate(xs):
+        if i: v.copy(f'wheel_l{i + 1}', 'wheel_l1', (x, y, z))
+        v.copy(f'wheel_r{i + 1}', 'wheel_l1', (x, -y, z), True)
+    for w, n in ((drive, 'drive'), (idle, 'idler')):
+        w[3](f'wheel_l_{n}', (w[0], y, w[1])); v.copy(f'wheel_r_{n}', f'wheel_l_{n}', (w[0], -y, w[1]), True)
+    pts, tr, mk = tops
+    for i, (x, zz) in enumerate(pts):
+        if i: v.copy(f'wheel_l_top{i + 1}', 'wheel_l_top1', (x, y, zz))
+        else: mk('wheel_l_top1', (x, y, zz))
+        v.copy(f'wheel_r_top{i + 1}', 'wheel_l_top1', (x, -y, zz), True)
+    lo = [(x, z, r) for x in (min(xs), max(xs))]
+    front, back = (drive, idle) if drive[0] > idle[0] else (idle, drive)
+    loop = [back[:3]] + lo + [front[:3]] + [(x, zz, tr) for x, zz in sorted(pts, reverse=True)]
+    return gear(v, loop, y, *track, link or link_german)

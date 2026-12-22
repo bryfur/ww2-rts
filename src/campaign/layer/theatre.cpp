@@ -258,7 +258,8 @@ void Theatre::lay(Game& g) {
 }
 
 void Theatre::near(const View& v, Game& g) {
-    std::erase_if(g.stands, [&](const Stand& s) { return s.fought && s.key != g.tableKey(); });
+    // The one on the table stands first and is Game's; it may still be there a second time, from when it was one among the others.
+    g.stands.erase(std::remove_if(g.stands.begin() + (g.now() ? 1 : 0), g.stands.end(), [](const Stand& s) { return s.fought; }), g.stands.end());
     if (!fights_ || eve_) return;
     size_t place = g.now() ? 1 : 0;
     for (auto& f : fights_->list) {
@@ -375,8 +376,8 @@ void Theatre::owners(View& v) {
             int c = (cy + (q >> 1)) * g.w + cx + (q & 1);
             float s = (q & 1 ? fx : 1 - fx) * (q >> 1 ? fy : 1 - fy);
             if (!g.land[size_t(c)]) continue;
-            uint8_t a = g.home[size_t(c)] == war_->owner[size_t(c)] ? was : war_->owner[size_t(c)];
-            if (g.home[size_t(c)] != was && g.home[size_t(c)] == war_->owner[size_t(c)]) s *= 0.2f;      // the land beyond the border says little
+            uint8_t a = war_->law[size_t(c)] == war_->owner[size_t(c)] ? was : war_->owner[size_t(c)];
+            if (war_->law[size_t(c)] != was && war_->law[size_t(c)] == war_->owner[size_t(c)]) s *= 0.2f;      // the land beyond the border says little
             int f = 0;
             while (f < n && who[f] != a) ++f;
             if (f == n) who[n++] = a;

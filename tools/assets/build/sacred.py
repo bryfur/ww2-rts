@@ -45,6 +45,7 @@ ONION = [(.80, 0), (1.06, .32), (1.16, .66), (1.05, 1.05), (.74, 1.44), (.38, 1.
 HELM = [(1.05, 0), (.92, .35), (.98, .75), (.90, 1.1), (.55, 1.45), (.40, 1.62), (.40, 2.1), (.52, 2.2), (.42, 2.5), (.16, 2.9), (0, 3.4)]          # baroque: a bell, a lantern, a little onion
 def drum_dome(m, l, x, y, r, z0, high, wall, tint, roof, rtint, prof=ONION, n=12, win=True, east=True, cross_=1.6):
     """A drum with a dome on it."""
+    if l == 3 and r < 1.3: return m.pole((x, y, z0), (x, y, z0 + high + 2.4 * r), r, 0, 4, roof, rtint, .5, plain=True)
     lathe(m, l, x, y, [(r, z0), (r, z0 + high)], n, wall, tint, 1.0, math.pi / n, l > 5); q = [(p * r, z0 + high + h * r) for p, h in prof]; lathe(m, l, x, y, q, n, roof, rtint, .5)
     if win and l < 2:
         for a in range(4): c, s = math.cos(a * math.pi / 2), math.sin(a * math.pi / 2); w = min(.8, r * .55); t = high * .62; m.cell((x + c * (r + .02) + s * w / 2, y + s * (r + .02) - c * w / 2, z0 + high * .2), (-s, c, 0), (0, 0, 1), w, t, 'arch' if m.page else 'window4')
@@ -231,5 +232,5 @@ def build(only=None):
     J |= {'EastChurch_Log_1': (east, (), {}), 'EastChurch_Log_2': (east, (), dict(wall=('brick', 1.02), roof=('sheet', (.62, .66, .72)), five=False, big=2.4)), 'EastChurch_Russian_1': (east, (), dict(wall=('plaster', (1.05, 1.05, 1.03)), roof=('sheet', (.50, .62, .85)), size=11.4, h=9.2)),
           'EastChurch_Russian_2': (east, (), dict(page=0, wall=('boards', (1.12, 1.05, .92)), roof=('shingle', (.70, .86, .76)), size=9.0, h=6.0, five=False, big=1.8)), 'EastChurch_Ukrainian_1': (tserkva, (1,), {}), 'EastChurch_Ukrainian_2': (east, (), dict(wall=('plaster', (1.0, .92, .72)), roof=('sheet', (.55, .82, .66)), big=2.3, five=False)),
           'EastChurch_Carpathian_1': (tserkva, (0,), {}), 'EastChurch_Carpathian_2': (tserkva, (2,), {}), 'Synagogue_Polish_1': (synagogue, (0,), {}), 'Synagogue_Log_1': (synagogue, (1,), {}), 'Synagogue_Polish_2': (synagogue, (2,), {}), 'Synagogue_Polish_3': (synagogue, (3,), {}), 'Mosque_Log_1': (mosque, (), {})}
-    return {n: model(n, one(f, *a, **k), kind='big') for n, (f, a, k) in J.items() if not only or n in only}
+    return {n: model(n, one(f, *a, **k), thin=int(n == 'EastChurch_Carpathian_1'), kind='big') for n, (f, a, k) in J.items() if not only or n in only}
 if __name__ == '__main__': start(); export('sacred', build().values(), 'big')

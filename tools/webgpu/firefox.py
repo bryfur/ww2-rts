@@ -10,6 +10,7 @@ a.add_argument("--pref", action="append", default=[])
 a.add_argument("--out", default="shots/web/firefox.png")
 a.add_argument("--port", type=int, default=8901)
 a = a.parse_args()
+import signal; signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))         # so that the browser and the server end with us
 with tempfile.TemporaryDirectory(dir=os.environ.get("TMP_FIREFOX", str(pathlib.Path.home()))) as home:
     prefs = {"marionette.port": 2829, "browser.shell.checkDefaultBrowser": False, "datareporting.policy.dataSubmissionEnabled": False, "app.update.enabled": False} | dict(p.split("=", 1) for p in a.pref)
     say = lambda v: v if v in ("true", "false") else json.dumps(v) if not str(v).lstrip("-").isdigit() or isinstance(v, int) else v

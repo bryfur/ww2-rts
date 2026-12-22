@@ -22,6 +22,7 @@ w, h = map(int, a.size.split("x"))
 browser = os.environ.get("CHROMIUM") or sorted(glob.glob(str(pathlib.Path.home() / ".cache/ms-playwright/chromium-*/chrome-linux64/chrome")))[-1]
 flags = ["--enable-unsafe-webgpu", "--autoplay-policy=no-user-gesture-required", "--mute-audio"]
 flags += ["--use-webgpu-adapter=swiftshader"] if a.software else ["--enable-features=Vulkan", "--use-angle=vulkan", "--ignore-gpu-blocklist"]
+import signal; signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))         # so that the browser and the server end with us
 server = subprocess.Popen([sys.executable, here / "serve.py", "--port", str(a.port), "--map", a.map], stdout=subprocess.DEVNULL)
 bad, said = [], []
 t0 = time.time()

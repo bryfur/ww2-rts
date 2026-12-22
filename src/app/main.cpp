@@ -386,7 +386,7 @@ int App::run(const Options& o) {
 #ifdef __EMSCRIPTEN__
         puts("playing");                                // the page takes its curtain away
         // The browser calls us for each frame, so that it can show the last one and hand over keys and clicks between them.
-        emscripten_set_main_loop_arg([](void* a) { if (static_cast<App*>(a)->step()) emscripten_cancel_main_loop(); }, this, 0, false);
+        emscripten_set_main_loop_arg([](void* a) { if (static_cast<App*>(a)->step()) emscripten_cancel_main_loop(), puts("over"); }, this, 0, false);
         return 0;
 #else
         while (!step()) {}

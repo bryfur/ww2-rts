@@ -1,0 +1,18 @@
+# How the economy of the United Kingdom lies on the map: which kind of division a type of data/oob is for the works, and the towns that decide who holds a region. Columns as in data/campaign/economy.tsv.
+what	key	value
+type	British infantry division	infantry
+type	British territorial division	territorial
+type	British second-line division	second
+type	British armoured division	armoured
+type	British army tank brigade	tankbrigade
+type	British garrison brigade	garrison
+type	British independent brigade	garrison
+type	British county division	county
+type	British armoured reconnaissance brigade	recon
+region	south	London -0.12 51.50; Bristol -2.58 51.45; Southampton -1.40 50.92
+region	midlands	Birmingham -1.90 52.48; Coventry -1.51 52.41; Nottingham -1.15 52.95
+region	yorkshire	Sheffield -1.47 53.38; Leeds -1.55 53.80
+region	northwest	Manchester -2.24 53.48; Liverpool -2.90 53.41
+region	northeast	Newcastle -1.61 54.97; Middlesbrough -1.23 54.57
+region	wales	Cardiff -3.20 51.52; Swansea -3.94 51.65
+region	scotland	Glasgow -4.25 55.86; Edinburgh -3.19 55.93

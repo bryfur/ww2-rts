@@ -37,6 +37,23 @@ class Country:
             if r['key'] == key and r['date'].startswith(date): return float(r['value'].replace(',', '')), r['source']
         raise SystemExit(f'{self.id}: the accounts have no {key} at {date}')
 
+    # What a row of a year, a quarter or some months gives for each of these months: `what` of accounts.tsv, by its unit.
+    def monthly(self, what, months, times=1.0):
+        spans = []
+        for r in self.accounts:
+            if r['what'] != what: continue
+            u = r['unit']
+            n = 12 if 'a year' in u else 3 if 'quarter' in u else 2 if 'two months' in u else 4 if 'four months' in u else 6 if 'six months' in u else 1
+            y, m = int(r['date'][:4]), int(r['date'][5:7] or 1)
+            spans.append((n, y * 12 + m - 1, float(r['value'].replace(',', '')) / n))
+        out = []
+        for q in months:
+            t = int(q[:4]) * 12 + int(q[5:7]) - 1
+            fit = sorted((n, -at, v) for n, at, v in spans if at <= t < at + n)        # the shortest span knows best
+            if not fit: raise SystemExit(f'{self.id}: nothing says how many {what} in {q}')
+            out.append(fit[0][2] * times)
+        return out
+
     def germany(self, name):
         own = os.path.join(self.german, self.start, name)
         return read(own if self.start != '1939-09-01' and os.path.exists(own) else os.path.join(self.german, name))

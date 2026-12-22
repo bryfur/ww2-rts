@@ -44,4 +44,4 @@ of its capital, by the capitals of its neighbours. `Economy::trades()`: it buys 
 
 **France, what is put in and what comes out.** Fitted to `accounts.tsv`: the shares of steel and floor, the floors and the workers of the first day. So that tanks, shells and aircraft of September 1939 to May 1940 are within a quarter of history says nothing about the engine. That output triples by May comes from workers who
 come back into the works month by month; history had that, and more shells in March than the books can follow. What counts (`test_economy`): without tankers half the petrol is gone by June, without Lorraine half the steel, and tanks put before all else are a tenth more.
-Weak: 90 of 160 rows of `start.tsv` are borrowed; stocks of oil and steel, field guns and shells before the war are ours.
+Weak: of 206 rows of `start.tsv` 93 are borrowed and 97 ours or worked out by us; stocks of oil and steel, field guns and shells before the war are ours.

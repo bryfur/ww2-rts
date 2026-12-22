@@ -1,0 +1,95 @@
+# What history made, a month.
+series	from	to	per_month	unit	source	confidence	note
+steel	1939-09	1939-12	1143.0	kt	DIGEST	medium	
+steel	1940-01	1940-12	1098.55	kt	DIGEST	medium	
+steel	1941-01	1941-12	1042.42	kt	DIGEST	medium	
+made.coal	1940-01	1940-12	18990.65	kt	DIGEST	medium	
+made.coal	1941-01	1941-12	17470.46	kt	DIGEST	medium	
+stock.grain	1939-12	1939-12	6900	kt	ours	medium	
+exchange	1940-12	1940-12	1000	MRM	FINPOL	medium	
+exchange	1941-03	1941-03	705	MRM	FINPOL	medium	
+service.army	1939-12	1939-12	1.13	million	DIGEST	medium	
+ammo	1939-09	1939-09	12.1	kt	DIGEST	medium	By our weights of a round
+tanks	1939-09	1939-09	78.5	pieces	DIGEST	medium	
+aircraft	1939-09	1939-09	781.0	pieces	POSTAN	medium	
+ammo	1939-10	1939-10	12.1	kt	DIGEST	medium	By our weights of a round
+tanks	1939-10	1939-10	78.5	pieces	DIGEST	medium	
+aircraft	1939-10	1939-10	748.0	pieces	POSTAN	medium	
+ammo	1939-11	1939-11	12.1	kt	DIGEST	medium	By our weights of a round
+tanks	1939-11	1939-11	78.5	pieces	DIGEST	medium	
+aircraft	1939-11	1939-11	795.0	pieces	POSTAN	medium	
+ammo	1939-12	1939-12	12.1	kt	DIGEST	medium	By our weights of a round
+tanks	1939-12	1939-12	78.5	pieces	DIGEST	medium	
+aircraft	1939-12	1939-12	600.0	pieces	POSTAN	medium	
+ammo	1940-01	1940-01	16.8	kt	DIGEST	medium	By our weights of a round
+tanks	1940-01	1940-01	72.67	pieces	DIGEST	medium	
+aircraft	1940-01	1940-01	802.0	pieces	POSTAN	medium	
+ammo	1940-02	1940-02	16.8	kt	DIGEST	medium	By our weights of a round
+tanks	1940-02	1940-02	72.67	pieces	DIGEST	medium	
+aircraft	1940-02	1940-02	719.0	pieces	POSTAN	medium	
+ammo	1940-03	1940-03	16.8	kt	DIGEST	medium	By our weights of a round
+tanks	1940-03	1940-03	72.67	pieces	DIGEST	medium	
+aircraft	1940-03	1940-03	860.0	pieces	POSTAN	medium	
+ammo	1940-04	1940-04	24.0	kt	DIGEST	medium	By our weights of a round
+tanks	1940-04	1940-04	113.33	pieces	DIGEST	medium	
+aircraft	1940-04	1940-04	1081.0	pieces	POSTAN	medium	
+ammo	1940-05	1940-05	24.0	kt	DIGEST	medium	By our weights of a round
+tanks	1940-05	1940-05	113.33	pieces	DIGEST	medium	
+aircraft	1940-05	1940-05	1279.0	pieces	POSTAN	medium	
+ammo	1940-06	1940-06	24.0	kt	DIGEST	medium	By our weights of a round
+tanks	1940-06	1940-06	113.33	pieces	DIGEST	medium	
+aircraft	1940-06	1940-06	1591.0	pieces	POSTAN	medium	
+ammo	1940-07	1940-07	25.5	kt	DIGEST	medium	By our weights of a round
+tanks	1940-07	1940-07	130.67	pieces	DIGEST	medium	
+aircraft	1940-07	1940-07	1665.0	pieces	POSTAN	medium	
+ammo	1940-08	1940-08	25.5	kt	DIGEST	medium	By our weights of a round
+tanks	1940-08	1940-08	130.67	pieces	DIGEST	medium	
+aircraft	1940-08	1940-08	1601.0	pieces	POSTAN	medium	
+ammo	1940-09	1940-09	25.5	kt	DIGEST	medium	By our weights of a round
+tanks	1940-09	1940-09	130.67	pieces	DIGEST	medium	
+aircraft	1940-09	1940-09	1341.0	pieces	POSTAN	medium	
+ammo	1940-10	1940-10	31.4	kt	DIGEST	medium	By our weights of a round
+tanks	1940-10	1940-10	149.67	pieces	DIGEST	medium	
+aircraft	1940-10	1940-10	1419.0	pieces	POSTAN	medium	
+ammo	1940-11	1940-11	31.4	kt	DIGEST	medium	By our weights of a round
+tanks	1940-11	1940-11	149.67	pieces	DIGEST	medium	
+aircraft	1940-11	1940-11	1461.0	pieces	POSTAN	medium	
+ammo	1940-12	1940-12	31.4	kt	DIGEST	medium	By our weights of a round
+tanks	1940-12	1940-12	149.67	pieces	DIGEST	medium	
+aircraft	1940-12	1940-12	1230.0	pieces	POSTAN	medium	
+ammo	1941-01	1941-01	44.3	kt	DIGEST	medium	By our weights of a round
+tanks	1941-01	1941-01	217.67	pieces	DIGEST	medium	
+aircraft	1941-01	1941-01	1198.0	pieces	POSTAN	medium	
+ammo	1941-02	1941-02	44.3	kt	DIGEST	medium	By our weights of a round
+tanks	1941-02	1941-02	217.67	pieces	DIGEST	medium	
+aircraft	1941-02	1941-02	1587.0	pieces	POSTAN	medium	
+ammo	1941-03	1941-03	44.3	kt	DIGEST	medium	By our weights of a round
+tanks	1941-03	1941-03	217.67	pieces	DIGEST	medium	
+aircraft	1941-03	1941-03	1730.0	pieces	POSTAN	medium	
+ammo	1941-04	1941-04	55.7	kt	DIGEST	medium	By our weights of a round
+tanks	1941-04	1941-04	314.33	pieces	DIGEST	medium	
+aircraft	1941-04	1941-04	1529.0	pieces	POSTAN	medium	
+ammo	1941-05	1941-05	55.7	kt	DIGEST	medium	By our weights of a round
+tanks	1941-05	1941-05	314.33	pieces	DIGEST	medium	
+aircraft	1941-05	1941-05	1708.0	pieces	POSTAN	medium	
+ammo	1941-06	1941-06	55.7	kt	DIGEST	medium	By our weights of a round
+tanks	1941-06	1941-06	314.33	pieces	DIGEST	medium	
+aircraft	1941-06	1941-06	1628.0	pieces	POSTAN	medium	
+ammo	1941-07	1941-07	63.3	kt	DIGEST	medium	By our weights of a round
+tanks	1941-07	1941-07	456.0	pieces	DIGEST	medium	
+aircraft	1941-07	1941-07	1668.0	pieces	POSTAN	medium	
+ammo	1941-08	1941-08	63.3	kt	DIGEST	medium	By our weights of a round
+tanks	1941-08	1941-08	456.0	pieces	DIGEST	medium	
+aircraft	1941-08	1941-08	1793.0	pieces	POSTAN	medium	
+ammo	1941-09	1941-09	63.3	kt	DIGEST	medium	By our weights of a round
+tanks	1941-09	1941-09	456.0	pieces	DIGEST	medium	
+aircraft	1941-09	1941-09	1915.0	pieces	POSTAN	medium	
+ammo	1941-10	1941-10	73.9	kt	DIGEST	medium	By our weights of a round
+tanks	1941-10	1941-10	625.67	pieces	DIGEST	medium	
+aircraft	1941-10	1941-10	1847.0	pieces	POSTAN	medium	
+ammo	1941-11	1941-11	73.9	kt	DIGEST	medium	By our weights of a round
+tanks	1941-11	1941-11	625.67	pieces	DIGEST	medium	
+aircraft	1941-11	1941-11	1806.0	pieces	POSTAN	medium	
+ammo	1941-12	1941-12	73.9	kt	DIGEST	medium	By our weights of a round
+tanks	1941-12	1941-12	625.67	pieces	DIGEST	medium	
+aircraft	1941-12	1941-12	1685.0	pieces	POSTAN	medium	

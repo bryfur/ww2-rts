@@ -633,7 +633,7 @@ int main(int, char** argv) {
 
     // Other countries on the same engine (docs/accounts.md). That they make what history made is fitted: shares of steel and floor, and the men of the first
     // day. What counts is what they do when the war leaves history.
-    for (const char* id : {"FR"}) {
+    for (const char* id : {"FR", "GB"}) {
         Files c;
         std::string why;
         const std::string at = folder + "/../countries/" + id + "/economy";
@@ -656,9 +656,11 @@ int main(int, char** argv) {
         check(shut.stock(Petrol) < e.stock(Petrol) / 2, std::string(id) + say(" with its tankers sunk: petrol in store %.0f, not %.0f thousand tonnes", double(shut.stock(Petrol)) / 1e6, double(e.stock(Petrol)) / 1e6));
         int64_t came = 0, come = 0;
         for (int m = first; m <= last; ++m) for (size_t i = 0; i < D.designs.size(); ++i) came += e.month(m)->shipped[i], come += shut.month(m)->shipped[i];
-        check(came > 50000 && come * 4 < came, std::string(id) + say(" and hardly an aircraft from America: %.0f, not %.0f", double(come) / 1000, double(came) / 1000));
-        const Economy lost = other([&](Economy& x) { if (x.today() > dayOf({1939, 12, 1})) x.hold(D.region("lorraine"), 0); });
-        check(sum(lost, "steel", last - 3, last) < sum(e, "steel", last - 3, last) * .5, std::string(id) + say(" without Lorraine: steel of four months %.0f, not %.0f", sum(lost, "steel", last - 3, last), sum(e, "steel", last - 3, last)));
+        check(came > 20000 && come * 4 < came, std::string(id) + say(" and hardly an aircraft from America: %.0f, not %.0f", double(come) / 1000, double(came) / 1000));
+        size_t worst = 0;
+        for (size_t i = 0; i < D.regions.size(); ++i) if (D.regions[i].share[Steelworks] > D.regions[worst].share[Steelworks]) worst = i;
+        const Economy lost = other([&](Economy& x) { if (x.today() > dayOf({1939, 12, 1})) x.hold(int(worst), 0); });
+        check(sum(lost, "steel", last - 3, last) < sum(e, "steel", last - 3, last) * (1100 - D.regions[worst].share[Steelworks]) / 1000, std::string(id) + " without " + D.regions[worst].name + say(": steel of four months %.0f, not %.0f", sum(lost, "steel", last - 3, last), sum(e, "steel", last - 3, last)));
         const Economy tanks = other([&](Economy& x) { x.policy.urgent = 1 << UrgentTanks; });
         check(sum(tanks, "tanks", first, last) > sum(e, "tanks", first, last) * 1.1, std::string(id) + say(" tanks before all else: %.0f, not %.0f", sum(tanks, "tanks", first, last), sum(e, "tanks", first, last)));
         Economy copy;

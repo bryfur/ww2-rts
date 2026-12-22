@@ -1,4 +1,4 @@
-# What France decided, month by month; keys as in data/nation/choices_history.tsv. The shares of the models are what was made times its price; steel and floor are fitted to it by out/economy --fit.
+# What the country decided, month by month; keys as in data/nation/choices_history.tsv. The shares of the models are what was made times its price; steel and floor are fitted to it by out/economy --fit.
 date	key	value	unit	source	note
 1939-09-01	fuel.avgas.air	1000		borrowed	
 1939-09-01	fuel.petrol.army	480		borrowed	
@@ -19,11 +19,6 @@ date	key	value	unit	source	note
 1939-09-01	release	70		borrowed	
 1939-09-01	avgas	0		borrowed	
 1939-09-01	petrol	600		borrowed	
-1939-09-01	front.east	700		borrowed	
-1939-09-01	front.west	50		borrowed	
-1939-09-01	front.north	100		borrowed	
-1939-09-01	front.south	100		borrowed	
-1939-09-01	front.home	50		borrowed	
 1939-09-01	rail.army	400		borrowed	
 1939-09-01	rail.coal	250		borrowed	
 1939-09-01	rail.industry	200		borrowed	
@@ -49,6 +44,11 @@ date	key	value	unit	source	note
 1939-09-01	air.home.support	0		borrowed	
 1939-09-01	air.home.interdiction	0		borrowed	
 1939-09-01	air.home.strategic	0		borrowed	
+1939-09-01	front.east	700		ours	
+1939-09-01	front.west	50		ours	
+1939-09-01	front.north	100		ours	
+1939-09-01	front.south	100		ours	
+1939-09-01	front.home	50		ours	
 1939-09-01	callup.army	9000		ours	
 1939-09-01	callup.air	2500		ours	
 1939-09-01	callup.navy	1000		ours	

@@ -33,6 +33,7 @@ struct Class {                                                  // a row of data
 };
 struct Model { std::string name; float length = 100, draught = 4; };             // data/units/ship_looks.tsv: what it is drawn as
 
+enum class Cause : uint8_t { Guns, Torpedo, Mine, Bombs, Charges, Scuttled, Interned, Taken };
 enum class State : uint8_t { Ready, Refit, Reserve, Building, School, Sunk, Interned, Taken, Scuttled };      // from Sunk on it takes no more part
 struct Ship {
     std::string id, name;
@@ -54,7 +55,8 @@ struct Ship {
     int32_t endHour = -1; int16_t endSecond = 0;                // when it went down or was given up
     Point end;                                                  // and where
     bool shallow = false;                                       // it lies on the bottom of a harbour, and can be seen
-    std::string fate;                                           // "bombs, in the harbour of Hel"
+    std::string fate;                                           // "bombed, off Hel"
+    Cause cause = Cause::Guns;                                  // of its end
     bool gone() const { return state >= State::Sunk; }
     bool fit() const { return state == State::Ready; }
 };
@@ -163,7 +165,6 @@ struct Sight {                                                  // what a nation
     enum : uint8_t { Named = 1, Peace = 2, Port = 4 };          // known by name; from peacetime files; lying in a port
 };
 struct Loss { int32_t hour; uint8_t nation, by; Kind kind; int32_t tons; int32_t ship; uint8_t cause; };      // cause: Cause
-enum class Cause : uint8_t { Guns, Torpedo, Mine, Bombs, Charges, Scuttled, Interned, Taken };
 const char* words(Cause c);
 
 // ---- What the war on land says ----------------------------------------------------------------------------------
@@ -260,6 +261,7 @@ public:
     // Of this hour, made by plan():
     std::vector<Salvo> salvoes;                                 // in order of time
     std::vector<Blow> blows;
+    struct { std::vector<Salvo> salvoes; std::vector<Blow> blows; } before;      // those of the hour before, for what is still in the air when the clock strikes
     std::vector<Clash> clashes;
     std::vector<Fall> falls;
     std::vector<News> coming;                                   // told by settle(), when it has been seen
@@ -315,6 +317,7 @@ private:
     void bend(Squadron& q, Point to, uint8_t limit) const;      // goes on to a place, with room to turn
     double span(const Squadron& q) const;                       // metres of its path
     Point along(const Squadron& q, double way) const;
+    Pose berth(int ship, int port) const;                       // where it lies there, or would
     int tail(const Squadron& q) const;                          // metres from the leader's end of the way until the last ship lies still
     bool within(const Squadron& q, Point p, int reach) const { return apart(along(q, q.gone), p) < reach; }
     bool friendly(const Shore& s, uint8_t nation, int port) const;

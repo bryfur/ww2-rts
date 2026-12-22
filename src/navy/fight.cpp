@@ -237,6 +237,7 @@ struct Tactics {
 
     // The way it has sailed becomes its path; the rest of the hour it goes on as it was heading, or away.
     void close() {
+        bool fresh = false;                                     // a contact after a quiet day is news; the tenth exchange of shots without a hit is not
         for (Party& p : all) {
             Squadron& q = n.squadrons[size_t(p.squadron)];
             if (p.still) continue;
@@ -263,7 +264,7 @@ struct Tactics {
                 run.push_back({3600, int32_t(way)});
             }
             q.path = std::move(path), q.limit = std::move(limit), q.run = std::move(run), q.knots = int16_t(std::max<int>(q.knots, p.knots));
-            q.seen = n.hour;
+            fresh |= n.hour - q.seen > 24, q.seen = n.hour;
             if (p.away && (q.task.order == Order::Strike || q.task.order == Order::Block || q.task.order == Order::Patrol || q.task.order == Order::Lay) && !q.held) q.task = {}, q.why = int16_t(Why::TooStrong), q.rest = n.hour + 8;      // breaks off
         }
         if (!any) return;
@@ -277,7 +278,9 @@ struct Tactics {
         uint8_t nation[2] = {0, 0};
         for (Party& p : all) if (!nation[p.side]) nation[p.side] = n.squadrons[size_t(p.squadron)].nation, who[p.side] = n.squadrons[size_t(p.squadron)].name;
         for (size_t b = 0; b < works.size(); ++b) if (!nation[side[b]]) nation[side[b]] = n.batteries[size_t(works[b])].nation, who[side[b]] = n.batteries[size_t(works[b])].name;
-        if (nation[0] && nation[1]) n.tell(from, c.at, nation[0], nation[1], works.empty() || std::any_of(all.begin(), all.end(), [&](const Party& p) { return p.side == 1; }) ? 1 : 0, who[0] + " exchanges fire with " + who[1] + " " + n.place(c.at), all[0].squadron);
+        bool harm = false;
+        for (const Blow& b : n.blows) harm |= b.second >= from && b.what != Blow::Fire;
+        if (nation[0] && nation[1] && (fresh || harm)) n.tell(from, c.at, nation[0], nation[1], works.empty() || std::any_of(all.begin(), all.end(), [&](const Party& p) { return p.side == 1; }) ? 1 : 0, who[0] + " exchanges fire with " + who[1] + " " + n.place(c.at), all[0].squadron);
     }
 };
 

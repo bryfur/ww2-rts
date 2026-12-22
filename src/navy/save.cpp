@@ -31,7 +31,7 @@ template <class A> void Navy::visit(A& a) {
     auto task = [&](Task& t) { all(t.order), point(t.at), all(t.reach, t.port, t.squadron, t.from, t.until); };
     auto ship = [&](Ship& s) {
         a.text(s.id), a.text(s.name), a.text(s.fate), point(s.end);
-        all(s.type, s.look, s.nation, s.kind, s.state, s.tons, s.due, s.squadron, s.home, s.berth, s.hull, s.engine, s.guns, s.flood, s.burns, s.miles, s.shells, s.small, s.torpedoes, s.mines, s.charges, s.skill, s.dead, s.endHour, s.endSecond, s.shallow);
+        all(s.type, s.look, s.nation, s.kind, s.state, s.cause, s.tons, s.due, s.squadron, s.home, s.berth, s.hull, s.engine, s.guns, s.flood, s.burns, s.miles, s.shells, s.small, s.torpedoes, s.mines, s.charges, s.skill, s.dead, s.endHour, s.endSecond, s.shallow);
     };
     auto guns = [&](Guns& g) { all(g.number, g.calibre, g.range); };
     auto battery = [&](Battery& b) { a.text(b.name), a.text(b.unit), all(b.nation), point(b.at), guns(b.guns), all(b.left, b.shells, b.dug, b.given); };
@@ -50,8 +50,9 @@ template <class A> void Navy::visit(A& a) {
     a.list(traffic, [&](Traffic& t) { all(t.open, t.why, t.sunk, t.passed); });
     a.list(gone, [&](Gone& g) { all(g.route, g.number, g.hour, g.back); });
     a.list(losses, [&](Loss& l) { all(l.hour, l.nation, l.by, l.kind, l.tons, l.ship, l.cause); });
-    a.list(salvoes, [&](Salvo& v) { all(v.what, v.second, v.by, v.at), point(v.x), all(v.calibre, v.shots, v.hits, v.flight); });
-    a.list(blows, [&](Blow& b) { all(b.what, b.second, b.ship), point(b.at); });
+    auto salvo = [&](Salvo& v) { all(v.what, v.second, v.by, v.at), point(v.x), all(v.calibre, v.shots, v.hits, v.flight); };
+    auto blow = [&](Blow& b) { all(b.what, b.second, b.ship), point(b.at); };
+    a.list(salvoes, salvo), a.list(blows, blow), a.list(before.salvoes, salvo), a.list(before.blows, blow);
     a.list(clashes, [&](Clash& c) { all(c.from, c.until), point(c.at), a.list(c.squadrons, index), a.list(c.batteries, index), a.text(c.name); });
     a.list(falls, [&](Fall& f) { all(f.nation), point(f.at), all(f.calibre, f.shells, f.squadron, f.from, f.until); });
     a.list(coming, told), a.list(news, told);
@@ -82,8 +83,8 @@ bool Navy::sound() const {
         for (auto* t : {&q.task, &q.next}) ok &= t->order < Order::kOrders && port(t->port) && t->squadron >= -1 && t->squadron < m;
         for (int i : q.ships) ok &= i >= 0 && i < n;
     }
-    for (auto& v : salvoes) ok &= v.by < n && v.at < n && (v.by > -2 || size_t(-2 - v.by) < batteries.size()) && (v.at > -2 || size_t(-2 - v.at) < batteries.size());
-    for (auto& b : blows) ok &= b.ship < n;
+    for (auto* all : {&salvoes, &before.salvoes}) for (auto& v : *all) ok &= v.by < n && v.at < n && (v.by > -2 || size_t(-2 - v.by) < batteries.size()) && (v.at > -2 || size_t(-2 - v.at) < batteries.size());
+    for (auto* all : {&blows, &before.blows}) for (auto& b : *all) ok &= b.ship < n;
     for (auto& k : known) ok &= k.size() <= squadrons.size();
     for (auto& k : needs_) ok &= k.size() == book->basins.size();
     ok &= traffic.size() == book->routes.size();

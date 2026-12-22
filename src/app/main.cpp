@@ -137,6 +137,7 @@ void App::render(float dt, bool text) {
     double floor = terrain_.groundAt(ex, ey) * cam_.exaggeration() + 6 + cam_.dist * 0.05;      // never inside a hill
     if (ez < floor) cam_.ground += floor - ez;
     const double hours = opt_.hour >= 0 ? game_.begins / 60 + opt_.hour : game_.minutes() / 60;
+    world_.setDay(opt_.owners >= 0 ? opt_.owners : int(std::floor(hours / 24)));                 // motorways, bunkers and works as far as they are built
     if (opt_.hour != -2) terrain_.fair = false, terrain_.sky = weather_.at(hours, cam_.x, cam_.y), terrain_.skies(weather_, hours), terrain_.season = map::Weather::month(hours);
     terrain_.patient = game_.patient;
     parts_.clear();

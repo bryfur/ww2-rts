@@ -89,6 +89,7 @@ struct Place { float x, y; uint32_t people; uint8_t rank, capital, owner; std::s
 // Fortifications of 1939 (data/map/forts.tsv, read from forts.tsv next to europe.vec).
 struct Fort {
     enum Kind : uint8_t { Line, Area, Work } kind = Line;
+    int from = -100000, to = -100000;   // days of src/calendar.hpp: when the first of it stood, and when it was as strong as `strength` says
     enum State : uint8_t { Ready, Partly, Disarmed, Old } state = Ready;
     std::string name, nation;
     float width = 1;                    // depth of a line, or radius of an area, km
@@ -151,6 +152,7 @@ struct Bridge {
     double x = 0, y = 0;                // middle of the deck
     float turn = 0, length = 0, width = 0;              // along the deck, radians from east; metres between the banks
     float deck = 0, below = 0;          // height of the deck, and of the water, rail or road under it, above sea level
+    uint8_t opened = 0;                 // of a motorway's: Line::opened
     float tonnes = 0;                   // the heaviest vehicle it carries when whole
     const Landmark* known = nullptr;    // the row of World::landmarks that gives its parts, if it is one of those
     float carries() const { return state <= BridgeState::Prepared ? tonnes : state == BridgeState::Damaged ? 2.0f : state == BridgeState::Military ? 16.0f : 0.0f; }
@@ -162,6 +164,8 @@ struct Work {
     std::string id, name, makes, region, nation;
     double x = 0, y = 0;                // map metres
     int share = 0;                      // thousandths of what its region (or, without one, its nation) has of this kind
+    int from = -100000, to = -100000;   // building begun and finished, days
+    float built = 1;                    // how much of it stands: World::setDay()
     uint8_t output = 100, damage = 0;   // per cent; set by whoever runs the economy, drawn as smoke and ruins
 };
 
@@ -236,12 +240,21 @@ public:
     std::vector<uint8_t> owner;                 // country id per kilometre
     uint32_t ownerSide = 0;
     std::vector<Fort> forts;
+    // What was built in these years stands from its day on: motorways, fortifications, great works. Without a call everything of 1 September 1939 is there.
+    // The tiles and bridges that show it are made anew when something has changed, at most once in a month of the calendar. Not while others read `works`.
+    void setDay(int day);
+    int day() const { return day_; }
+    float built(const Fort& f) const { return share(f.from, f.to); }        // 0 to 1: times `strength`
+    bool stands(uint8_t quarter) const { return !quarter || quarter <= quarter_; }       // of Line::opened
     std::vector<Base> bases;
     std::vector<Work> works;                    // change them only through setWork()
     std::vector<uint8_t> land;                  // two layers, Look::bits then Look::conifer
     uint32_t landSide = 0;
 
 private:
+    std::atomic<int> day_ = 100000;
+    std::atomic<uint8_t> quarter_ = 255;
+    float share(int from, int to) const;
     struct Leaf {
         uint16_t height[kHeightN * kHeightN];
         std::vector<uint8_t> pair, frac;

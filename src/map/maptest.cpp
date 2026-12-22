@@ -159,6 +159,16 @@ int main(int argc, char** argv) {
         for (auto& t : a->things) lots += t.kind == Lot || t.kind == Lotshort || t.kind == Corner || t.kind == Tenement, homes += t.kind == Cottage || t.kind == Barn || t.kind == TownHouse;
         check(lots > 500 && homes < 20, "    closed blocks there, houses to the square kilometre", lots);
     }
+    {   // What was built in the years before the war.
+        const auto fort = [&](const char* n) -> const Fort& { return *std::find_if(w.forts.begin(), w.forts.end(), [&](auto& f) { return f.name.starts_with(n); }); };
+        const uint32_t before = w.ownerChanges();
+        w.setDay(0);
+        check(w.built(fort("Westwall, Saar")) == 0 && w.built(fort("Hackenberg")) == 1 && w.ownerChanges() != before, "January 1936: no Westwall, a Maginot line", w.built(fort("Hackenberg")));
+        const float half = (w.setDay(calendar::dayOf(1939, 1, 1)), w.built(fort("Westwall, Saar")));
+        check(half > 0.3f && half < 0.7f && !w.stands(40), "January 1939: half of the Westwall on the Saar", half);
+        w.setDay(calendar::dayOf(1939, 9, 1));
+        check(w.built(fort("Westwall, Saar")) == 1 && w.stands(27), "September 1939: all of it", 1);
+    }
     {   // Harbours and depths.
         check(w.berths.size() > 25 && std::all_of(w.berths.begin(), w.berths.end(), [](auto& b) { return b.base >= 0; }), "berths, each of a port", double(w.berths.size()));
         size_t dry = 0;

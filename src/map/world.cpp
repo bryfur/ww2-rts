@@ -140,6 +140,25 @@ std::vector<std::string> columns(const std::string& line) {
 }
 }  // namespace
 
+namespace {
+// "1936-1938", "1938-05", "1937-08 1939-06": from the first day of it to the last; a single month or year is both.
+void span(const std::string& s, int& from, int& to) {
+    std::vector<std::pair<int, int>> v;                         // year, month or 0
+    for (size_t i = 0; i < s.size();) {
+        if (!std::isdigit(uint8_t(s[i]))) { ++i; continue; }
+        const int y = std::atoi(s.c_str() + i);
+        i += 4;
+        int m = 0;
+        if (i + 2 < s.size() && s[i] == '-' && std::isdigit(uint8_t(s[i + 1])) && std::isdigit(uint8_t(s[i + 2])) && (i + 3 >= s.size() || !std::isdigit(uint8_t(s[i + 3])))) m = std::atoi(s.c_str() + i + 1), i += 3;
+        if (y > 1800 && y < 2000) v.push_back({y, m});
+    }
+    if (v.empty()) return;
+    from = calendar::dayOf(v[0].first, v[0].second ? v[0].second : 1, 1);
+    const auto [y, m] = v.back();
+    to = calendar::dayOf(y, m ? m : 12, 28);
+}
+}  // namespace
+
 void World::openWorks(const std::string& path) {
     static const char* kinds[] = {"mines", "oremines", "steelworks", "synthetic", "refinery", "buna", "smelters", "powder", "floor"};
     std::ifstream f(path);
@@ -150,6 +169,7 @@ void World::openWorks(const std::string& path) {
         Work w;
         w.id = c[0], w.name = c[1], w.kind = Work::Kind(k - kinds), w.makes = c[3], w.region = c[4], w.nation = c[5], w.share = std::atoi(c[8].c_str());
         project(std::strtod(c[6].c_str(), nullptr), std::strtod(c[7].c_str(), nullptr), w.x, w.y);
+        if (c.size() > 12) span(c[12], w.from, w.to);
         if (!w.share) w.output = 0;                             // not built yet, or worked out
         works.push_back(std::move(w));
     }
@@ -313,6 +333,26 @@ uint8_t World::region(double x, double y) const {
     return 0;
 }
 
+float World::share(int from, int to) const {
+    // What the tables call the strength is that of 1 September 1939, though building may have gone on.
+    to = std::min(to, calendar::dayOf(1939, 9, 1));
+    return day_ >= to ? 1 : day_ < from ? 0 : float(day_ - from + 1) / float(std::max(1, to - from));
+}
+
+void World::setDay(int day) {
+    if (day == day_) return;
+    const auto print = [&] { std::vector<int> v{quarter_.load()}; for (auto& f : forts) v.push_back(int(built(f) * 12)); return v; };
+    const auto before = print();
+    const calendar::Date d = calendar::dateOf(std::clamp(day, -3000, 5000));
+    const int last = (1939 - 1933) * 4 + 3;                     // later ones are not on the map
+    day_ = day, quarter_ = uint8_t(std::clamp((d.year - 1933) * 4 + (d.month - 1) / 3 + 1, 0, last));
+    if (quarter_ == last) quarter_ = 255;
+    if (print() != before) ++ownerChanges_;
+    bool other = false;
+    for (auto& w : works) { const float was = w.built; w.built = w.from < -90000 ? 1.0f : day >= w.to ? 1.0f : day < w.from ? 0.0f : float(day - w.from + 1) / float(std::max(1, w.to - w.from)); other |= int(was * 8) != int(w.built * 8); }
+    if (other) ++bridgeChanges_;
+}
+
 void World::openForts(const std::string& path) {
     std::ifstream f(path);
     for (std::string l; std::getline(f, l);) {
@@ -323,6 +363,7 @@ void World::openForts(const std::string& path) {
         o.name = c[0], o.nation = c[1];
         o.kind = c[2] == "line" ? Fort::Line : c[2] == "area" ? Fort::Area : Fort::Work;
         o.width = std::strtof(c[3].c_str(), nullptr), o.strength = std::strtof(c[4].c_str(), nullptr), o.doubt = std::strtof(c[6].c_str(), nullptr);
+        if (c.size() > 9) span(c[9], o.from, o.to);
         o.state = c[5] == "ready" ? Fort::Ready : c[5] == "partly" ? Fort::Partly : c[5] == "disarmed" ? Fort::Disarmed : Fort::Old;
         const char* p = c[7].c_str();
         for (;;) {
@@ -369,6 +410,11 @@ std::shared_ptr<const Chunk> World::chunk(int level, int64_t x, int64_t y) const
     auto c = std::make_shared<Chunk>();
     const double side = tileSize(level);
     if (!decodeChunk(bytes, e->size, e->raw, kX0 + double(x) * side, kY0 + double(y) * side, *c)) return none;
+    for (auto& l : c->lines) if (l.kind == Road && l.cls == uint8_t(RoadClass::Highway)) l.opened = l.town, l.town = 0;
+    for (auto& o : c->crossings) if (o.cls == uint8_t(RoadClass::Highway) && o.kind != CrossingKind::RailBridge) {
+        double best = 40;
+        for (auto& l : c->lines) if (l.kind == Road && l.cls == uint8_t(RoadClass::Highway)) if (const double d = distance(l, o.x, o.y); d < best) best = d, o.opened = l.opened;
+    }
     if (!mends_.empty()) mend(level, kX0 + double(x) * side, kY0 + double(y) * side, *c);
     std::lock_guard lock(netMutex_);
     if (!netCache_.count(k)) {
@@ -396,7 +442,7 @@ bool touches(const Line& l, double x0, double y0, double x1, double y1) {
 }  // namespace
 std::vector<Line> World::roads(double x0, double y0, double x1, double y1, RoadClass least) const {
     std::vector<Line> out;
-    chunks(x0, y0, x1, y1, [&](const Chunk& c) { for (auto& l : c.lines) if (l.kind == Road && l.cls <= uint8_t(least) && touches(l, x0, y0, x1, y1)) out.push_back(l); });
+    chunks(x0, y0, x1, y1, [&](const Chunk& c) { for (auto& l : c.lines) if (l.kind == Road && l.cls <= uint8_t(least) && stands(l.opened) && touches(l, x0, y0, x1, y1)) out.push_back(l); });
     return out;
 }
 std::vector<Line> World::rivers(double x0, double y0, double x1, double y1, float narrowest) const {
@@ -771,7 +817,7 @@ void World::drawLines(int level, uint32_t tx, uint32_t ty, Tile& t) const {
     auto close = std::make_unique<float[]>(size_t(kCoverN) * kCoverN);                      // to the edge of the nearest road, not rounded
     std::fill_n(close.get(), size_t(kCoverN) * kCoverN, 1e9f);
     netLines(level, X, Y, X + size / 10, Y + size / 10, kLineReach * c + (level >= 9 ? 600 : 0), [&](const Line& l) {
-        if (l.kind != River && l.kind != Road) return;
+        if ((l.kind != River && l.kind != Road) || !stands(l.opened)) return;
         if (l.kind == Road && ((l.cls == uint8_t(RoadClass::Track) && level < 12) || (l.cls >= uint8_t(RoadClass::Minor) && level < 11) || (l.flags & kTunnel && l.cls != uint8_t(RoadClass::Highway) && l.width < 1))) return;
         if (l.kind == River && level < 9 && l.width < 1500 / double(1 << std::max(0, level - 3))) return;
         const float half = float(l.width / 2 / c), r = kLineReach + half;

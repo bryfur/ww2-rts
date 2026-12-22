@@ -1169,6 +1169,7 @@ void roads(const char* motorways) {
         std::istringstream in(s);
         Line l;
         l.kind = map::Road, l.cls = uint8_t(RoadClass::Highway), l.surface = uint8_t(map::Surface::Concrete), l.width = 24;
+        if (in.peek() == '=') { int q = 0; in.get(), in >> q; l.town = uint8_t(std::clamp(q, 0, 255)); }        // the quarter it was opened in: World::chunk() makes Line::opened of it
         double lon, lat, x, y, px = 0, py = 0;
         while (in >> lon >> lat) { map::project(lon, lat, x, y); if (l.size()) km[0] += std::hypot(x - px, y - py) / 1000; l.xy.push_back(x), l.xy.push_back(y), px = x, py = y; }
         if (l.size() > 1) thin(l, 2), lines.add(l);

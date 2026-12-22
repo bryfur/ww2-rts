@@ -143,6 +143,7 @@ void main() {
     else mark = texelFetch(marks, ivec3(ivec2(pp * 256.0 + 1.0), t.parentLayer), 0).rg;
     float total = dot(a, vec4(1)) + dot(b, vec4(1));
     a /= total; b /= total;
+    float open_ = a.x;                                               // water by the cover alone: fades within a cell of the bank
     if (foot < 60.0) {                                              // rivers and brooks, with an even edge
         float wet = 1.0 - smoothstep(-0.5, 0.5, near.y / max(foot, 0.3) - 0.3);
         a *= 1.0 - wet; b *= 1.0 - wet; a.x += wet;
@@ -335,6 +336,11 @@ void main() {
         deep = mix(deep, srgb(mix(vec3(0.21, 0.33, 0.41), vec3(0.24, 0.37, 0.44), n0)), smoothstep(12.0, 60.0, foot));
         vec3 sky_ = skyColour(normalize(vec3(r.xy, abs(r.z) + 0.02)));
         vec3 water = mix(deep * (0.45 + 0.55 * light), min(sky_, vec3(1.6)), fres * (1.0 - high));
+        if (foot < 5.0 && open_ < 1.0) {                            // by the banks, and all across a brook, one sees the bed
+            float shoal = (1.0 - smoothstep(0.35, 0.95, open_ + 0.3 * (n2 - 0.5))) * (1.0 - foot / 5.0);
+            vec3 bed = srgb(mix(vec3(0.36, 0.32, 0.23), vec3(0.50, 0.45, 0.33), smoothstep(0.35, 0.65, n3))) * (0.8 + 0.4 * (foot < 0.35 ? noise(w, f, 1, 52u, foot) : 0.5));
+            water = mix(water, bed * light * (1.0 - 0.3 * silt), shoal * 0.62 * (1.0 - fres));
+        }
         water = mix(water, vec3(0.80, 0.84, 0.86) * light, foam);
         float frozen = smoothstep(0.35, 0.8, sky.b) * float(!sea);          // rivers and lakes under ice, with snow on it
         water = mix(water, mix(srgb(vec3(0.58, 0.65, 0.68)), vec3(0.76, 0.79, 0.84), white * smoothstep(0.3, 0.6, n1)) * light, frozen * 0.92);

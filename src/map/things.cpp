@@ -174,12 +174,13 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
 
     // Bunkers of the fortified lines: as many as there were, but each one's place is made up.
     for (auto& f : forts) {
-        if (f.state == Fort::Old || f.strength <= 0) continue;
+        const float done = built(f);                            // of what stood in 1939
+        if (f.state == Fort::Old || f.strength <= 0 || done <= 0) continue;
         double x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18;
         for (size_t i = 0; i < f.xy.size(); i += 2) x0 = std::min(x0, f.xy[i]), x1 = std::max(x1, f.xy[i]), y0 = std::min(y0, f.xy[i + 1]), y1 = std::max(y1, f.xy[i + 1]);
         const double deep = f.width * 1000;
         if (x1 + deep < X || x0 - deep > X + size || y1 + deep < Y || y0 - deep > Y + size) continue;
-        for (auto& b : pillboxes(f)) build(Bunker, float(b.x - X), float(b.y - Y), b.turn, b.scale, b.seed, 2);
+        for (auto& b : pillboxes(f)) if (done >= 1 || unit32(mix32(int32_t(b.x), int32_t(b.y), 87)) < done) build(Bunker, float(b.x - X), float(b.y - Y), b.turn, b.scale, b.seed, 2);
     }
 
     // A town hall in each town, a manor by one village in four, a station where the railway passes a place. Where exactly is made up.

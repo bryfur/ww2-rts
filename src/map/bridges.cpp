@@ -37,7 +37,7 @@ bool World::spanned(double x, double y, double ux, double uy) const {
 
 Bridge World::shape(const Chunk& c, const Crossing& o) const {
     Bridge b;
-    b.id = idOf(o), b.kind = o.kind, b.cls = o.cls, b.x = o.x, b.y = o.y, b.turn = o.turn, b.width = o.width;
+    b.id = idOf(o), b.kind = o.kind, b.cls = o.cls, b.x = o.x, b.y = o.y, b.turn = o.turn, b.width = o.width, b.opened = o.opened;
     const double ux = std::cos(o.turn), uy = std::sin(o.turn);
     double from = -o.length / 2, to = o.length / 2;
     const bool rail = o.kind == CrossingKind::RailBridge || o.kind == CrossingKind::RailOverRoad;
@@ -122,7 +122,7 @@ std::vector<Bridge> World::bridges(double x0, double y0, double x1, double y1, f
     const double side = tileSize(kNetLevels[0]);
     for (auto y = int64_t(std::floor((y0 - kY0) / side)); y <= int64_t(std::floor((y1 - kY0) / side)); ++y)
         for (auto x = int64_t(std::floor((x0 - kX0) / side)); x <= int64_t(std::floor((x1 - kX0) / side)); ++x)
-            for (auto& b : *chunkBridges(x, y)) if (b.length >= shortest && b.x >= x0 && b.x <= x1 && b.y >= y0 && b.y <= y1) out.push_back(b);
+            for (auto& b : *chunkBridges(x, y)) if (b.length >= shortest && stands(b.opened) && b.x >= x0 && b.x <= x1 && b.y >= y0 && b.y <= y1) out.push_back(b);
     std::lock_guard lock(bridgeMutex_);
     if (!bridgeStates_.empty()) for (auto& b : out) if (auto it = bridgeStates_.find(b.id); it != bridgeStates_.end()) b.state = it->second;
     return out;
@@ -173,6 +173,7 @@ void World::approaches(double X, double Y, double cell, const std::vector<std::s
     auto close = [&](double x, double y) { return x > X - far && y > Y - far && x < X + size + far && y < Y + size + far; };
     for (auto y = cy0; y <= cy1; ++y) for (auto x = cx0; x <= cx1; ++x)
         for (auto& b : *chunkBridges(x, y)) {
+            if (!stands(b.opened)) continue;
             if (b.kind == CrossingKind::RailBridge || !close(b.x, b.y)) {
                 // A long bridge may have its end here though its middle is far away.
                 if (b.kind == CrossingKind::RailBridge || b.length < 2 * far || !(std::hypot(b.x - X, b.y - Y) < b.length + size * 1.5 + far)) continue;

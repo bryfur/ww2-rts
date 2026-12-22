@@ -196,10 +196,15 @@ private:
             for (auto& t : s.field.tracks) t.near = false;
         }
         if (!s.field.roads) return;
+        // Finding its road takes a company a millisecond or two. When many come into sight at once, or the roads have just been read, they do it
+        // over some frames: two milliseconds of each are for that.
+        const auto began = std::chrono::steady_clock::now();
         for (size_t i = 0; i < s.field.tracks.size(); ++i) {    // out of sight later than into it, so that nobody changes at the edge
             const auto& c = b.companies[i];
             const double d = std::max(v.camera.dist, std::hypot(s.ox + c.x / 10.0 - v.camera.x, s.oy + c.y / 10.0 - v.camera.y));
-            s.field.attend(*s.before, b, int(i), d < (s.field.tracks[i].near ? 16000 : 12000));
+            const bool close = d < (s.field.tracks[i].near ? 16000 : 12000);
+            if (close && !s.field.tracks[i].near && std::chrono::steady_clock::now() - began > std::chrono::milliseconds(2)) continue;
+            s.field.attend(*s.before, b, int(i), close);
         }
     }
     // Shots start at the muzzles one can see.

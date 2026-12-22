@@ -4,6 +4,7 @@
 #include "calendar.hpp"
 #include <cstdint>
 #include <string>
+#include <vector>
 
 namespace units {
 // 0: none of its own. `nation`: as the map calls it; empty: any. `day`: of the calendar: a line may hold
@@ -14,4 +15,7 @@ int looksAge(int day);                                  // changes with every da
 int dayOf(const std::string& date);                     // "1940-05-01": a day of the calendar; one that is no date is said, and taken for the first of the war
 const std::string& lookName(uint16_t look);             // the model's name in the pack
 int looks();                                            // one more than the highest
+// The names of movements asked for so far: packed.hpp, actOf().
+std::vector<std::string>& actNames();
+
 }  // namespace units

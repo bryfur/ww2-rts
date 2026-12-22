@@ -21,6 +21,7 @@ public:
     void update(View& v, Game& g, const campaign::Campaign& c, const std::function<int(int)>& known, const std::function<bool(int)>& fights);
     // Says of a battle's companies who they are and what they wear, so that they look the same in it as before.
     void dress(Stand& s, const battlefield::Tie& t, const campaign::Campaign& c) const;
+    void heard(const campaign::Campaign& c) { behind_.heard(c); }        // after every hour of the war, also when many pass at once
     void clear(Game& g);                                        // another war
     void stop();
     deploy::Chart& chart() { return *chart_; }

@@ -13,8 +13,9 @@ def road_wheel(m, r, width, tyre=.04, dish=.03, hub=.3, hub_out=.02, n=16, doubl
     y1 = width / 2; w = (width - double) / 2 if double else width; ri = r - tyre
     with m.of(tyre_mat):
         m.lathe([(r - .01, y1 - w), (r, y1 - w + .012), (r, y1 - .008), (r - .008, y1), (ri, y1)] if r > .25 else [(r, y1 - w), (r, y1 - .006), (ri, y1)], n, 'y', caps=False)
-        if double: m.lathe([(r, -y1), (r, -y1 + w), (r * .5, -y1 + w)], n, 'y', caps=False)
+        if double: m.lathe([(r, -y1), (r, -y1 + w), (r * .5, -y1 + w)] if r > .25 else [(r, -y1), (r, -y1 + w)], n, 'y', caps=False)
     prof = [(ri, y1 - .004), (ri * .86, y1 - dish), (r * hub, y1 - dish), (r * hub * .8, y1 + hub_out), (0, y1 + hub_out + .004)]
+    if r < .2: del prof[1]
     if r > .25: prof.insert(1, (ri * .93, y1 - .004))
     m.lathe(prof, n, 'y', caps=False)
     if not double: m.lathe([(0, y1 - w), (r - .01, y1 - w)], n, 'y', caps=False)
@@ -59,31 +60,35 @@ def idler_or_sprocket(m, r, width, rim=.06, hub=.09, hub_out=.05, count=6, n=20,
     m.lathe([(hub, -y * .8), (hub, y - thick * .2), (hub * .75, y + hub_out * .5), (hub * .5, y + hub_out), (0, y + hub_out)], max(8, n // 2), 'y', caps=False)
 
 
-def track(m, outline, width, pitch, thick=.035, horn=0.0, horn_y=(0,), horn_w=.03):
-    """the band, one stretch for each link; the paint draws the links from the plate's own measure. Local origin y = middle of the track."""
+def track(m, outline, width, pitch, thick=.035, horn=0.0, horn_y=(0,), horn_w=.03, side=1, inner=.4):
+    """The chain, every link with its own corners; m.next says where the next link has the same corner, so that the game can let it run.
+    side: the edge that is seen, +1 left. inner: up to what height the side towards the wheels is made; above that fenders and hull hide it. The inner edge is left out. Local y = 0 is the middle. The paint draws the link from the plate's own measure."""
     L = [0.0]; pts = outline + outline[:1]
     for a, b in zip(pts, pts[1:]): L.append(L[-1] + math.dist(a, b))
-    n = round(L[-1] / pitch); out = []; k = 0
+    n = round(L[-1] / pitch); real = L[-1] / n; at = []; k = 0
     for i in range(n):
         s = L[-1] * i / n
         while L[k + 1] < s: k += 1
-        t = (s - L[k]) / (L[k + 1] - L[k]); out.append(tuple(p + (q - p) * t for p, q in zip(pts[k], pts[k + 1])))
-    y = width / 2; o, inn = [], []
+        t = (s - L[k]) / (L[k + 1] - L[k]); at.append(tuple(p + (q - p) * t for p, q in zip(pts[k], pts[k + 1])))
+    y = width / 2; h = real * .485
+    corners = [(-h, -y, 0), (h, -y, 0), (h, y, 0), (-h, y, 0), (-h, -y, thick), (h, -y, thick), (h, y, thick), (-h, y, thick)]
+    faces = [[4, 5, 6, 7], [3, 2, 1, 0], [6, 2, 3, 7] if side > 0 else [4, 0, 1, 5]]
+    for hy in (horn_y if horn else ()):
+        b = len(corners); corners += [(-h * .5, hy - horn_w, 0), (-h * .5, hy + horn_w, 0), (h * .5, hy + horn_w, 0), (h * .5, hy - horn_w, 0), (0, hy, -horn)]
+        faces += [[b + 1, b, b + 4], [b + 2, b + 1, b + 4], [b + 3, b + 2, b + 4], [b, b + 3, b + 4]]
+    frames = []
     for i in range(n):
-        (x0, z0), (x1, z1) = out[i - 1], out[(i + 1) % n]; d = math.hypot(x1 - x0, z1 - z0); nx, nz = -(z1 - z0) / d, (x1 - x0) / d
-        o.append((out[i][0] + nx * thick, out[i][1] + nz * thick)); inn.append(out[i])
+        (x0, z0), (x1, z1) = at[i - 1], at[(i + 1) % n]; d = math.hypot(x1 - x0, z1 - z0); frames.append((at[i], (x1 - x0) / d, (z1 - z0) / d))
+    def spot(i, c):
+        (x, z), dx, dz = frames[i % n]; return (x + dx * c[0] - dz * c[2], c[1], z + dz * c[0] + dx * c[2])
+    first = len(m.v)
     with m.of('track'):
-        A = m.add([(x, -y, z) for x, z in o]); B = m.add([(x, y, z) for x, z in o]); C = m.add([(x, y, z) for x, z in inn]); D = m.add([(x, -y, z) for x, z in inn])
         for i in range(n):
-            j = (i + 1) % n
-            m.face([A[i], A[j], B[j], B[i]]); m.face([C[i], C[j], D[j], D[i]]); m.face([B[i], B[j], C[j], C[i]] if m.v[B[i]].y > 0 else [D[i], D[j], A[j], A[i]])       # the side towards the hull is not seen
-            if horn:
-                (x0, z0), (x1, z1) = inn[i], inn[j]; d = math.hypot(x1 - x0, z1 - z0); nx, nz = (z1 - z0) / d * horn, -(x1 - x0) / d * horn
-                for hy in horn_y:
-                    f = lambda t: (x0 + (x1 - x0) * t, z0 + (z1 - z0) * t)
-                    (ax, az), (bx, bz), (cx, cz) = f(.2), f(.8), f(.5)
-                    q = m.add([(ax, hy - horn_w, az), (ax, hy + horn_w, az), (bx, hy + horn_w, bz), (bx, hy - horn_w, bz), (cx + nx, hy, cz + nz)])
-                    for a, b in ((0, 1), (1, 2), (2, 3), (3, 0)): m.face([q[a], q[b], q[4]])
+            q = m.add([spot(i, c) for c in corners])
+            for f in faces:
+                if f != [3, 2, 1, 0] or at[i][1] < inner: m.face([q[j] for j in f])
+    k = len(corners); v = m.v[first:]
+    m.next = [v[(i + k) % len(v)] - p for i, p in enumerate(v)]; m.pitch = real
     return n
 
 
@@ -91,7 +96,9 @@ def tracks(M, outline, y, width, pitch, **k):
     """both tracks as parts track_l and track_r"""
     for s, name in ((1, 'track_l'), (-1, 'track_r')):
         t = M.part(name, (0, 0, 0), 'hull')
-        with t.at((0, s * y, 0)): n = track(t, outline, width, pitch, **k)
+        with t.at((0, s * y, 0)): n = track(t, outline, width, pitch, side=s, **k)
+        M.props[name]['pitch'] = t.pitch
+    M.slab = outline, y - width / 2, y + width / 2, k.get('thick', .035)
     return n
 
 

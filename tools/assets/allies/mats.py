@@ -81,11 +81,13 @@ class Surface:
         a = s.t.nodes.new('ShaderNodeAmbientOcclusion'); a.samples = 8; a.inside = inside; a.inputs['Distance'].default_value = distance
         return X(s.t, a.outputs['AO'])
 
-    def done(s, colour, rough, metal=0.0):
+    def done(s, colour, rough, metal=0.0, mask=None):
         s.t.links.new(s.rgb(colour), s.bsdf.inputs['Base Color'])
         for k, v in (('Roughness', rough), ('Metallic', metal)):
             if isinstance(v, X): s.t.links.new(v.o, s.bsdf.inputs[k])
             else: s.bsdf.inputs[k].default_value = v
+        if mask is not None:                                        # how much is paint the game may change; the baker looks for this label
+            r = s.t.nodes.new('NodeReroute'); r.label = 'mask'; s.t.links.new(mask.o, r.inputs[0])
         s.bsdf.inputs['Specular IOR Level'].default_value = .35
         return s.m
 
@@ -133,7 +135,7 @@ def weathered(s, c, dust, wear, metal=(.36, .35, .33), mud_top=.75):
 
 def paint(rgb, wear=.5, dust=.6, name='paint', rough=.66, mud_top=.75):
     s = Surface(name); c, mud, chips = weathered(s, rgb, dust, wear, mud_top=mud_top)
-    return s.done(c, (rough + .25 * mud - .18 * chips).clamp(), (chips * .5).clamp())
+    return s.done(c, (rough + .25 * mud - .18 * chips).clamp(), (chips * .5).clamp(), ((1.0 - mud * .85) * (1.0 - chips.clamp())).clamp())
 
 
 def camo(colours, wear=.5, dust=.6, name='paint', size=1.0, seed=0.0, outline=None, outline_w=.022, rough=.66, stretch=(1, 1, 1), share=None, mud_top=.75, wobble=.35):
@@ -147,7 +149,7 @@ def camo(colours, wear=.5, dust=.6, name='paint', size=1.0, seed=0.0, outline=No
             e = (f - at).abs().step(outline_w, outline_w * .75)
             c = s.mix(e.clamp(), c, outline)
     c, mud, chips = weathered(s, c, dust, wear, mud_top=mud_top)
-    return s.done(c, (rough + .25 * mud - .18 * chips).clamp(), (chips * .5).clamp())
+    return s.done(c, (rough + .25 * mud - .18 * chips).clamp(), (chips * .5).clamp(), ((1.0 - mud * .85) * (1.0 - chips.clamp())).clamp())
 
 
 def plain(name, rgb, rough=.8, metal=0.0, vary=.35, dust=.4, low=.8):
@@ -160,7 +162,7 @@ def plain(name, rgb, rough=.8, metal=0.0, vary=.35, dust=.4, low=.8):
     return s.done(c, rough, metal)
 
 
-def wooden(name='wood', rgb=(.46, .35, .22)):
+def wooden(name='wood', rgb=(.40, .33, .23)):
     s = Surface(name); c = s.shade(rgb, .55 + .9 * s.noise(9, 4, 1.0, (.15, 1, 1)))
     return s.done(s.mix(((1.0 - s.ao(.1).step(.2, .95)) * .5).clamp(), c, (.1, .08, .06)), .85)
 

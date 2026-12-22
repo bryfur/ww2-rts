@@ -13,15 +13,27 @@ def stage():
         for d in p.devices: d.use = d.type == 'OPTIX'
         s.cycles.device = 'GPU'
     except Exception as e: print('no OptiX', e)
-    s.view_settings.view_transform = 'AgX'; s.view_settings.exposure = .25
+    s.view_settings.view_transform = 'Standard'; s.view_settings.exposure = 0
     s.render.film_transparent = False; s.render.image_settings.file_format = 'PNG'
     w = bpy.data.worlds.new('sky'); s.world = w; w.use_nodes = True; b = w.node_tree.nodes['Background']; b.inputs[0].default_value = (.62, .72, .88, 1); b.inputs[1].default_value = .75
     sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 3.6; sun.angle = .02; sun.color = (1, .95, .86)
     o = bpy.data.objects.new('sun', sun); o.rotation_euler = (math.radians(42), math.radians(8), math.radians(128)); s.collection.objects.link(o)
     me = bpy.data.meshes.new('ground'); me.from_pydata([(-60, -60, 0), (60, -60, 0), (60, 60, 0), (-60, 60, 0)], [], [(0, 1, 2, 3)])
     g = bpy.data.objects.new('ground', me); s.collection.objects.link(g)
-    m = bpy.data.materials.new('ground'); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs[0].default_value = (.20, .22, .12, 1); m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 1
+    m = bpy.data.materials.new('ground'); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs[0].default_value = (.16, .17, .075, 1); m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 1
     me.materials.append(m)
+
+
+def done(M, length, extra=()):
+    """what every script ends with: --draft: only my own pictures; else unwrap, bake, reduce, check and export with common/"""
+    M.build(); n = {k: m.triangles() for k, m in M.parts.items()}
+    print('TRIANGLES', M.name, M.triangles(), n, {of: 1 + sum(c[1] == of for c in M.copies) for of in {c[1] for c in M.copies}})
+    if '--look' in sys.argv: sheet(M.name, M.materials, length, extra=extra); return
+    here = os.path.dirname(os.path.abspath(__file__)); own = os.path.join(here, '..')
+    sys.path.insert(0, own if os.path.isdir(os.path.join(own, 'common')) else os.path.join(here, '../../../../assets/tools/assets'))
+    from common import finish
+    if not bpy.context.scene.world: bpy.context.scene.world = bpy.data.worlds.new('world')
+    finish([M.name], 'allies')
 
 
 def man(pos):
@@ -55,7 +67,7 @@ def sheet(name, materials, length=5, out='shots/assets', mid=0.9, extra=()):
     os.makedirs(out, exist_ok=True); stage(); L = length
     m = man((L * .05, L * .5 + .4, 0)).build(materials, bpy.context.scene.collection)
     views = [('a', (0, 0, mid * .7), (1, .75, .75), L * 1.25, False), ('b', (0, 0, mid * .7), (-1, -.75, .80), L * 1.25, False),
-             ('side', (0, 0, mid), (0, 1, 0.0001), L * 1.12, True), ('front', (0, 0, mid * 1.2), (1, 0, 0.0001), L * .95, True),
+             ('side', (0, 0, mid), (0, 1, 0.0001), L * 1.12, True), ('front', (0, 0, mid * 1.15), (1, 0, 0.0001), L * .95, True),
              ('top', (0, 0, 0), (0, .001, 1), L * 1.12, True), ('rear', (0, 0, mid * 1.2), (-1, 0, .0001), L * .95, True)] + list(extra)
     files = []
     for k, t, d, w, o in views:

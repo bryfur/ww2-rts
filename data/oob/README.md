@@ -12,9 +12,9 @@ ready on 1 September; outline: later).
 
 | File | Holds |
 |---|---|
-| `units.tsv` | Every formation, 1,065 rows. Columns in `docs/areas.md` |
+| `units.tsv` | Every formation, 1,085 rows. Columns in `docs/areas.md` |
 | `unit_names.tsv` | For each unit: its name in its own language, the place its position stands for, what is special |
-| `units_later.tsv` | Formations raised after 1 September 1939, to 22 June 1941, with the date they are ready; 480 rows. Same columns; a parent where one is known |
+| `units_later.tsv` | Formations raised after 1 September 1939, to 22 June 1941, with the date they are ready; 492 rows. Same columns; a parent where one is known |
 | `unit_changes.tsv` | What became of formations by then: renamed, converted, divided, sent home, disbanded, with the date; 229 rows. Its head explains the words |
 | `units_1939-11-30.tsv` | Finland and the four Soviet armies on its border, the first day of the Winter War |
 | `units_1940-04-09.tsv` | Norway and Denmark, before dawn |
@@ -66,7 +66,8 @@ ready on 1 September; outline: later).
 - **Air units**: `strength` is aircraft on hand, `serviceable` those ready, empty where not known. For Germany both are from the list of
   1 September. For Poland the source gives one number, used for both. For the Soviet Union, France and Britain `strength` is the
   establishment and `serviceable` is empty. `supports` names the army formation a unit works for.
-- **Soviet air units** stand at their peace stations of 20 October 1939, the day of the archive's table, not at their fields of 17 September.
+- **Soviet air units** stand at their peace stations of 20 October 1939, the day of the archive's table, not at their fields of 17 September. The
+  53 regiments and squadrons with `supports` or a note about the active army are those the General Staff's list names for the campaign of 17 to 28 September.
 - Air stations south of 34° N (Egypt, Iraq, Morocco, Syria) and east of 60° E are left out.
 
 ## How good it is
@@ -107,8 +108,9 @@ ready on 1 September; outline: later).
 - **Establishments** of the new types of 1940 and 1941, the strength of the Soviet tank divisions, and the merchant ships of the Norwegian campaign.
 - **Italy**: garrisons and commanders are sourced (Wikipedia, one source each); the armies above them and all dates are ours.
 - **Romania**: garrisons, corps and the 1st Army are from one site (Grecu); corps towns, the other armies and the cavalry are from memory.
-- **Hungary**: brigades, commanders and founding dates are sourced; the towns of all but three brigades are ours.
-- **Turkey, Spain**: which division stood under which army, many towns, all dates.
+- **Hungary**: brigades, commanders and seats are sourced, but the seats are those of June 1941.
+- **Turkey**: corps and their towns are those of June 1941; which of the divisions existed in 1939, their towns and all dates are ours. **Spain**:
+  corps, seats and most commanders are sourced; the divisions in Morocco by number only; dates are ours.
 - **Air bases**: coordinates were set by hand to within some km; rows that say so rest on our reading of a small place name. Soviet and
   French aircraft numbers are establishments, and Soviet aircraft types per regiment are the usual ones, not records.
 - **Corps troop types**: men, lorries and guns per battery are mostly ours; which battalion was where is from the charts.
@@ -135,6 +137,6 @@ ready on 1 September; outline: later).
   battalions: only those nine whose corps in September is known are listed.
 - Company layouts for France, Britain, Slovakia and the neutrals. Proposed company types still need adding to `src/sim/data.cpp`,
   with some weapons it does not have (mortars of 50 mm, infantry guns, howitzers of 122 to 155 mm, anti-aircraft guns).
-- Later formations: Italy (only the Littorio Armoured Division), Yugoslavia, Bulgaria, Turkey, Spain, Sweden and Switzerland; the German 10th wave, broken up while it
+- Later formations: Italy (only the Littorio Armoured Division), Yugoslavia, Bulgaria, Spain, Sweden and Switzerland; the German 10th wave, broken up while it
   was being formed; Soviet divisions raised or stationed east of the Urals; what became of the Soviet tank brigades whose successor no source names.
 - Soviet districts other than Leningrad on 30 November 1939, and the divisions at home in Britain on 10 May 1940.

@@ -1,0 +1,88 @@
+type	nation	name	men	horses	trucks	tanks	guns	at_guns	battalions	speed_km_day	motorised	armoured	source
+# Formations of 1936 at war strength, columns as in division_types.tsv. Men and guns of the time; what is "ours" is reckoned from the establishment of 1939 or from neighbours of the same school.
+German infantry division, 1936	Germany	German infantry division, 1936	17000	5000	450	0	36	36	9	28	0	0	dewiki (518 officers, 102 officials, 2,573 NCOs, 13,667 men for the first wave); ours (horses, lorries, guns: heavy ones and anti-tank guns only in part)
+German panzer division, 1936	Germany	German panzer division, 1936	12000	0	1500	290	24	36	5	110	1	1	ldw (two tank regiments of two battalions, two rifle and one motorcycle battalion); ours (men, lorries; nearly all tanks Panzer I with two machine guns)
+German cavalry brigade, 1936	Germany	German cavalry brigade, 1936	5000	4200	100	0	8	6	4	45	0	0	ours
+German mountain brigade, 1936	Germany	German mountain brigade, 1936	9000	2500	250	0	24	12	7	22	0	0	ldw (its regiments); ours
+German Landespolizei inspection, 1936	Germany	German Landespolizei inspection, 1936	7000	200	150	0	0	0	9	25	0	0	ours (some 28,000 men in the demilitarised zone, as usually quoted)
+German motorised regiment, 1936	Germany	German motorised regiment, 1936	2700	0	350	0	0	6	3	100	1	0	ours
+Polish infantry division, 1936	Poland	Polish infantry division, 1936	16000	6900	40	0	48	0	9	32	0	0	niehorster_org (organisation of 1939); ours (without the anti-tank guns bought from 1936 on)
+Polish cavalry brigade, 1936	Poland	Polish cavalry brigade, 1936	6000	5200	40	10	12	0	4	60	0	0	niehorster_org (three regiments in 1939); ours
+Polish cavalry brigade of two regiments, 1936	Poland	Polish cavalry brigade of two regiments, 1936	3000	2900	15	0	0	0	2	60	0	0	ours
+Polish cavalry brigade of four regiments, 1936	Poland	Polish cavalry brigade of four regiments, 1936	7000	6300	50	10	16	0	5	60	0	0	niehorster_org (four regiments in 1939); ours
+Polish border guard brigade, 1936	Poland	Polish border guard brigade, 1936	4200	900	20	0	0	0	4	28	0	0	plwiki (25,000 men in six brigades); ours
+Czechoslovak infantry division, 1936	Czechoslovakia	Czechoslovak infantry division, 1936	17000	5500	100	0	48	0	12	28	0	0	ours (four regiments, guns of 8 and 10 cm; anti-tank guns of 37 mm only from 1935 on)
+Czechoslovak mountain brigade, 1936	Czechoslovakia	Czechoslovak mountain brigade, 1936	7500	2500	30	0	16	0	6	24	0	0	ours (two regiments)
+Czechoslovak cavalry brigade, 1936	Czechoslovakia	Czechoslovak cavalry brigade, 1936	4500	4200	60	12	8	0	3	60	0	0	ours (two or three regiments, a battalion of cyclists)
+Czechoslovak tank brigade, 1936	Czechoslovakia	Czechoslovak tank brigade, 1936	3000	0	350	60	0	0	7	80	1	1	fidler (three regiments, seven battalions, 33 companies from 15 September 1935); ours (tanks in hand: the first fifty LT-34 and carriers)
+Austrian infantry division, 1936	Austria	Austrian infantry division, 1936	12000	2500	150	0	36	20	9	26	0	0	dewiki (guns of March 1938: 36, and 39 anti-tank guns of 47 mm); ours (men, horses, lorries)
+Austrian fast division, 1936	Austria	Austrian fast division, 1936	7500	1100	719	76	16	18	6	80	1	0	dewiki (horses, vehicles, guns, carriers as in March 1938); ours (men)
+Austrian brigade, 1936	Austria	Austrian brigade, 1936	6800	1500	90	0	16	12	5	24	0	0	dewiki (6,769 men in March 1938, its guns)
+French infantry division, 1936	France	French infantry division, 1936	17500	5300	400	0	60	20	9	28	0	0	frwiki (north-east type: three regiments, two of artillery); memory; ours
+French motorised infantry division, 1936	France	French motorised infantry division, 1936	17000	0	1700	0	60	24	9	110	1	0	frwiki (seven divisions, motorised in 1935); memory; ours
+French alpine division, 1936	France	French alpine division, 1936	16500	5000	350	0	60	12	9	25	0	0	memory; ours
+French North African division, 1936	France	French North African division, 1936	16500	5300	400	0	48	12	9	28	0	0	memory; ours
+French colonial division, 1936	France	French colonial division, 1936	16500	5300	400	0	48	12	9	28	0	0	memory; ours
+French cavalry division, 1936	France	French cavalry division, 1936	9500	5000	500	20	24	8	5	60	0	0	frwiki (two brigades of two regiments, a battalion of motorised dragoons, a group of armoured cars); ours
+French light mechanised division, 1936	France	French light mechanised division, 1936	10000	0	1500	180	36	12	6	130	1	1	frwiki; memory; ours
+French fortified region, 1936	France	French fortified region, 1936	16000	3000	200	0	100	40	10	10	0	0	ours (fortress regiments raised from 1933 to 1935, on a war footing by reservists from the villages)
+French African division, 1936	France	French African division, 1936	14000	4500	150	0	36	0	9	28	0	0	ours
+Belgian infantry division, 1936	Belgium	Belgian infantry division, 1936	17000	4500	300	0	48	24	9	26	0	0	enwiki; memory; ours (47 mm gun from 1931 on)
+Belgian cavalry division, 1936	Belgium	Belgian cavalry division, 1936	7500	4000	400	20	16	12	5	60	0	0	memory; ours (one of horse, one of bicycles and lorries by degrees)
+Belgian Ardennes Rifles, 1936	Belgium	Belgian Ardennes Rifles, 1936	3500	100	150	15	0	6	3	60	0	0	enwiki (raised from the 10th Line Regiment in March 1933); ours
+Dutch infantry division, 1936	Netherlands	Dutch infantry division, 1936	10500	2000	150	0	36	0	9	26	0	0	memory; ours
+Dutch light brigade, 1936	Netherlands	Dutch light brigade, 1936	3500	900	150	2	8	0	4	70	0	0	memory; ours
+Luxembourg company, 1936	Luxembourg	Luxembourg company, 1936	250	0	4	0	0	0	1	25	0	0	memory
+Swiss division, 1936	Switzerland	Swiss division, 1936	35000	9000	150	0	72	0	18	24	0	0	memory; ours (three brigades with a mountain brigade; about double the division of 1938)
+Swiss cavalry brigade, 1936	Switzerland	Swiss cavalry brigade, 1936	3000	3000	40	0	0	0	3	55	0	0	memory; ours
+Swiss fortress garrison, 1936	Switzerland	Swiss fortress garrison, 1936	7000	600	40	0	40	0	5	12	0	0	memory; ours
+British infantry division, 1936	United Kingdom	British infantry division, 1936	14000	3500	500	0	54	0	12	28	0	0	memory; ours (three brigades of four battalions; horse and motor mixed; no anti-tank gun before 1938)
+British cavalry division, 1936	United Kingdom	British cavalry division, 1936	6500	5500	350	0	16	0	6	60	0	0	memory; ours
+British tank brigade, 1936	United Kingdom	British tank brigade, 1936	2800	0	450	200	0	0	4	90	1	1	memory; ours (four battalions of medium and light tanks, two men in three of the engines worn out)
+British territorial division, 1936	United Kingdom	British territorial division, 1936	14000	3500	250	0	54	0	12	22	0	0	enwiki; ours (as the regular division, with weapons of 1918 for a part of it)
+British anti-aircraft division, 1936	United Kingdom	British anti-aircraft division, 1936	9000	0	400	0	72	0	10	20	1	0	enwiki; ours (guns of 76 mm, searchlights)
+British garrison brigade, 1936	United Kingdom	British garrison brigade, 1936	4000	300	120	0	12	0	4	20	0	0	ours
+Soviet rifle division, 1936	Soviet Union	Soviet rifle division, 1936	13000	4000	250	57	56	18	9	28	0	0	rkka (peace establishments); ours (war strength, guns; the battalion of 57 light tanks from 1935 on, not in every division)
+Soviet rifle division, mixed, 1936	Soviet Union	Soviet rifle division, mixed, 1936	13000	4000	200	0	56	12	9	26	0	0	rkka (peace establishments); ours
+Soviet rifle division, territorial, 1936	Soviet Union	Soviet rifle division, territorial, 1936	13000	4000	150	0	50	6	9	22	0	0	rkka (peace establishments of 1,862 to 2,007 men, 4,833 to 4,883 in the "B" kind); ours
+Soviet mountain division, 1936	Soviet Union	Soviet mountain division, 1936	8500	3500	80	0	36	0	9	24	0	0	rkka (peace establishments); ours
+Soviet cavalry division, 1936	Soviet Union	Soviet cavalry division, 1936	6600	6700	150	64	16	8	5	55	0	0	ruwiki (four cavalry regiments and a mechanised one); ours
+Soviet mechanised corps, 1936	Soviet Union	Soviet mechanised corps, 1936	8965	0	1444	463	20	0	7	110	1	1	ruwiki (establishment of 28 December 1935: 384 BT, 52 flame tanks, 63 tankettes, 20 guns)
+Soviet mechanised brigade, 1936	Soviet Union	Soviet mechanised brigade, 1936	2700	0	450	200	0	0	4	110	1	1	ruwiki (half of the BT of a corps); ours
+Soviet heavy tank brigade, 1936	Soviet Union	Soviet heavy tank brigade, 1936	1400	0	250	81	0	0	3	70	1	1	ruwiki (1,400 men; by establishment 54 T-28, 16 BT, 11 T-26)
+Hungarian mixed brigade, 1936	Hungary	Hungarian mixed brigade, 1936	12500	3000	120	0	28	0	7	26	0	0	enwiki (two infantry regiments, a cyclist battalion, artillery); ours
+Hungarian cavalry brigade, 1936	Hungary	Hungarian cavalry brigade, 1936	5000	3800	80	12	12	0	4	55	0	0	enwiki; ours
+Romanian infantry division, 1936	Romania	Romanian infantry division, 1936	16500	6500	30	0	48	0	9	24	0	0	niehorster_org; memory; ours (as in 1939 without the new guns)
+Romanian mountain brigade, 1936	Romania	Romanian mountain brigade, 1936	9000	3300	10	0	16	0	6	22	0	0	memory; ours
+Romanian cavalry brigade, 1936	Romania	Romanian cavalry brigade, 1936	5000	4800	20	0	12	0	3	50	0	0	memory; ours
+Yugoslav infantry division, 1936	Yugoslavia	Yugoslav infantry division, 1936	25000	7000	20	0	64	0	12	22	0	0	enwiki (about 25,000 men at war); ours
+Yugoslav guards division, 1936	Yugoslavia	Yugoslav guards division, 1936	12000	5000	100	10	36	0	6	28	0	0	enwiki; ours
+Yugoslav mountain brigade, 1936	Yugoslavia	Yugoslav mountain brigade, 1936	7000	2000	10	0	16	0	5	22	0	0	enwiki; ours
+Yugoslav cavalry division, 1936	Yugoslavia	Yugoslav cavalry division, 1936	6500	6000	20	0	12	0	4	45	0	0	enwiki; ours
+Italian infantry division, 1936	Italy	Italian infantry division, 1936	13500	3400	100	0	36	0	9	28	0	0	enwiki (three infantry regiments, one of artillery); ours
+Italian alpine division, 1936	Italy	Italian alpine division, 1936	11000	3800	60	0	24	0	6	24	0	0	enwiki (two or three Alpini regiments, one of mountain guns); ours
+Italian fast division, 1936	Italy	Italian fast division, 1936	7000	2600	300	30	16	0	7	75	1	0	enwiki (cavalry brigade, Bersaglieri on bicycles, carriers); ours
+Italian motorised division, 1936	Italy	Italian motorised division, 1936	9500	0	800	46	24	0	6	100	1	0	enwiki; ours
+Spanish organic division, 1936	Spain	Spanish organic division, 1936	12000	2500	40	0	36	0	8	25	0	0	eswiki (two brigades of two regiments of two battalions, one of artillery); ours
+Spanish cavalry division, 1936	Spain	Spanish cavalry division, 1936	5500	4800	80	6	12	0	4	50	0	0	memory; ours
+Spanish Moroccan district, 1936	Spain	Spanish Moroccan district, 1936	12500	2500	80	6	24	0	14	30	0	0	enwiki (24,000 to 25,000 men of the Legion, the Regulares and conscripts in both); ours
+Spanish island command, 1936	Spain	Spanish island command, 1936	3500	400	15	0	12	0	4	20	0	0	ours
+Portuguese military region, 1936	Portugal	Portuguese military region, 1936	12000	2500	10	0	36	0	9	24	0	0	ours
+Bulgarian infantry division, 1936	Bulgaria	Bulgarian infantry division, 1936	15000	5500	10	0	36	0	12	24	0	0	niehorster_org; ours
+Bulgarian cavalry division, 1936	Bulgaria	Bulgarian cavalry division, 1936	5000	4500	20	0	12	0	4	45	0	0	ours
+Greek infantry division, 1936	Greece	Greek infantry division, 1936	16000	4500	5	0	24	0	9	24	0	0	niehorster_org; memory; ours
+Greek cavalry division, 1936	Greece	Greek cavalry division, 1936	5000	4500	10	0	8	0	4	45	0	0	memory; ours
+Turkish infantry division, 1936	Turkey	Turkish infantry division, 1936	12500	4500	10	0	32	0	9	24	0	0	niehorster_org; ours
+Turkish cavalry division, 1936	Turkey	Turkish cavalry division, 1936	5000	5000	5	0	12	0	4	45	0	0	ours
+Albanian group, 1936	Albania	Albanian group, 1936	7000	1200	10	0	16	0	6	20	0	0	ours
+Norwegian division, 1936	Norway	Norwegian division, 1936	8500	1800	20	0	20	0	6	24	0	0	memory; ours
+Swedish infantry division, 1936	Sweden	Swedish infantry division, 1936	13000	3200	150	0	36	0	9	27	0	0	svwiki (four infantry regiments, a cavalry and an artillery regiment); ours
+Swedish garrison, 1936	Sweden	Swedish garrison, 1936	3000	400	30	0	8	0	3	28	0	0	ours
+Finnish infantry division, 1936	Finland	Finnish infantry division, 1936	14200	3200	40	0	36	0	9	28	0	0	memory; ours
+Finnish brigade, 1936	Finland	Finnish brigade, 1936	4500	2500	30	0	4	0	5	40	0	0	ours
+Danish division, 1936	Denmark	Danish division, 1936	10500	1800	120	0	36	0	8	28	0	0	memory; ours
+Estonian infantry division, 1936	Estonia	Estonian infantry division, 1936	12500	3500	30	0	36	0	9	26	0	0	ours
+Latvian infantry division, 1936	Latvia	Latvian infantry division, 1936	13000	4000	40	0	36	0	9	26	0	0	lvwiki; ours
+Latvian technical division, 1936	Latvia	Latvian technical division, 1936	2500	600	100	18	8	0	3	45	1	0	ours
+Lithuanian infantry division, 1936	Lithuania	Lithuanian infantry division, 1936	13000	4000	40	0	36	0	9	26	0	0	ours
+Lithuanian cavalry brigade, 1936	Lithuania	Lithuanian cavalry brigade, 1936	3000	2900	15	0	8	0	3	50	0	0	ours

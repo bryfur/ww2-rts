@@ -46,7 +46,7 @@ def loft(p, secs, mat, n=16, M=None, caps=(1, 1), smooth=True):
 FOIL = [(0, 0), (.04, .42), (.14, .80), (.32, 1.0), (.60, .72), (1, .0)]                                        # part of the chord from the front, height of the upper side
 class Wing:
     """stations: (y, x of the leading edge, chord, z, thickness as a part of the chord), from the middle to the left tip; the right side is its mirror."""
-    def __init__(s, stations, under=.45): s.st, s.under = stations, under
+    def __init__(s, stations, under=.45): s.st, s.under, s.wide = stations, under, {}
     def section(s, y):
         y = min(abs(y), s.st[-1][0])
         for a, b in zip(s.st, s.st[1:]):
@@ -106,28 +106,34 @@ class Wing:
         with p.levels(*levels): p.shell(v, [q if side > 0 else q[::-1] for q in f], mat, M, False)
 
 
-    def afar(s, p, o, mat, side, k):
-        """The same in a few flat pieces on the simpler wings of levels 1 and 2: small triangles each with their own scrap of the far texture bleed into one another. o: convex."""
+    def afar(s, p, o, mat, side, k, mid):
+        """The same in a few flat pieces on the simpler wings of levels 1 and 2: small triangles each with their own scrap of the far texture bleed into one another. o: convex.
+        mid: the middle of the whole mark. All its layers lie on the same few planes, which touch the wing there; laid each by its own corners on a wing that twists, one would come out through the next."""
         if sum(o[i - 1][0] * o[i][1] - o[i][0] * o[i - 1][1] for i in range(len(o))) < 0: o = o[::-1]
-        def cut(v, line, way):                                  # the part of v that lies behind (1) or before (-1) a line along the wing
-            def g(q): _, le, c, _, _ = s.section(q[1]); return (le - line * c - q[0]) * way
-            w = []
-            for i in range(len(v)):
-                a, b = v[i - 1], v[i]; ga, gb = g(a), g(b)
-                if ga * gb < 0: t = ga / (ga - gb); w.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
-                if gb >= 0: w.append(b)
-            return w
         for level, foil in ((1, [FOIL[i] for i in (0, 2, 3, 5)]), (2, [FOIL[i] for i in (0, 3, 5)])):
             if level == 2 and side < 0: continue
-            for a, b in zip(foil, foil[1:]):
-                v = cut(o, a[0], 1) if a[0] > 0 else o
-                if len(v) > 2 and b[0] < 1: v = cut(v, b[0], -1)
+            def skin(x, y):                                     # the wing of this level
+                _, le, c, z, t = s.section(y); u = max(0, min(1, (le - x) / c)); a, b = next((a, b) for a, b in zip(foil, foil[1:]) if u <= b[0])
+                return z + side * (a[1] + (b[1] - a[1]) * (u - a[0]) / (b[0] - a[0])) * t * c * .62 * (1 if side > 0 else s.under)
+            _, le, c, _, _ = s.section(mid[1]); lines = [le - q[0] * c for q in foil]; rise = (skin(mid[0], mid[1] + .4) - skin(mid[0], mid[1] - .4)) / .8
+            def flat(x, y):
+                a, b = next(((a, b) for a, b in zip(lines, lines[1:]) if x >= b), lines[-2:]); ha, hb = skin(a, mid[1]), skin(b, mid[1])
+                return ha + (hb - ha) * (x - a) / (b - a) + rise * (y - mid[1])
+            R = max(math.hypot(q[0] - mid[0], q[1] - mid[1]) for q in o); R = max(R, s.wide.get(mid, 0)); s.wide[mid] = R
+            lift = max(.006, max(side * (skin(mid[0] + a * R / 4, mid[1] + b * R / 4) - flat(mid[0] + a * R / 4, mid[1] + b * R / 4)) for a in range(-4, 5) for b in range(-4, 5) if a * a + b * b <= 17)) + .006
+            for a, b in zip(lines, lines[1:]):                  # a is ahead of b
+                v = o
+                for line, way in ((a, 1), (b, -1)):
+                    w = []
+                    for i in range(len(v)):
+                        q, r = v[i - 1], v[i]; gq, gr = (line - q[0]) * way, (line - r[0]) * way
+                        if gq * gr < 0: t = gq / (gq - gr); w.append((q[0] + (r[0] - q[0]) * t, q[1] + (r[1] - q[1]) * t))
+                        if gr >= 0: w.append(r)
+                    v = w
+                    if len(v) < 3: break
                 if len(v) < 3 or abs(sum(v[i - 1][0] * v[i][1] - v[i][0] * v[i - 1][1] for i in range(len(v)))) < 1e-3: continue
-                w = []
-                for x, y in v:
-                    _, le, c, z, t = s.section(y); u = max(a[0], min(b[0], (le - x) / c)); d = (a[1] + (b[1] - a[1]) * (u - a[0]) / (b[0] - a[0])) * t * c * .62
-                    w.append((x, y, z + side * ((d if side > 0 else d * s.under) + .010 + .012 * k)))
-                f = [tuple(range(len(w)))]
+                h = lambda x, y: skin(a, mid[1]) + (skin(b, mid[1]) - skin(a, mid[1])) * (x - a) / (b - a) + rise * (y - mid[1])
+                w = [(x, y, h(x, y) + side * (lift + .012 * k)) for x, y in v]; f = [tuple(range(len(w)))]
                 with p.levels(level): p.shell(w, f if side > 0 else [q[::-1] for q in f], mat, None, False)
 
 
@@ -179,7 +185,7 @@ def balken(p, wing, x, y, r, side=1, bar=None, M=None):
     Broad white edges below the wings and on the body came with the order of 18 October 1939, very large crosses on the wings in and after the Polish campaign."""
     def put(o, m, k):
         wing.mark(p, o, m, side, .004 + .004 * k, M, (0, 1) if M else (0,))
-        if not M: wing.afar(p, o, m, side, k)
+        if not M: wing.afar(p, o, m, side, k, (x, y))
     cross_(p, put, (x, y), r, **(WIDE if LATE[0] and side < 0 else NARROW))
 
 
@@ -355,8 +361,8 @@ def poland(h, wing, x, y, r, sides=(1, -1), white=True):
     R = r * 1.18; box = lambda a, b, c, d: [(x + a, y + c), (x + b, y + c), (x + b, y + d), (x + a, y + d)]
     for side in sides:
         chequer(lambda o, m, k: wing.mark(h, o, m, side, .004 + .004 * k, None, (0,)), (x, y), r, 1, side, white)
-        if white: wing.afar(h, box(-R, R, -R, R), 'white', side, 1)
-        for a in (-1, 1): wing.afar(h, box(min(0, a * R), max(0, a * R), min(0, a * side * R), max(0, a * side * R)), 'red', side, 2)
+        if white: wing.afar(h, box(-R, R, -R, R), 'white', side, 1, (x, y))
+        for a in (-1, 1): wing.afar(h, box(min(0, a * R), max(0, a * R), min(0, a * side * R), max(0, a * side * R)), 'red', side, 2, (x, y))
 
 
 # ---- What came later, for the other air forces ----
@@ -398,7 +404,7 @@ def disc(p, where, c, rings, n=14):
     far = hasattr(put, 'wing')
     for k, (r, mat) in enumerate(rings): patch(p, [(c[0] + r * cos(tau * i / n), c[1] + r * sin(tau * i / n)) for i in range(n)], put(k + 1), mat, up, 2 if r < .5 else 3, (0,) if far else (0, 1))
     if far:
-        for k, (r, mat) in enumerate(rings): put.wing.afar(p, [(c[0] + r * cos(tau * (i + .5) / 8), c[1] + r * sin(tau * (i + .5) / 8)) for i in range(8)], mat, 1 if up else -1, k + 1)
+        for k, (r, mat) in enumerate(rings): put.wing.afar(p, [(c[0] + r * cos(tau * (i + .5) / 8), c[1] + r * sin(tau * (i + .5) / 8)) for i in range(8)], mat, 1 if up else -1, k + 1, tuple(c))
 
 
 def star(p, where, c, r, mat='star', rim=None, turn=0):
@@ -407,7 +413,7 @@ def star(p, where, c, r, mat='star', rim=None, turn=0):
     for k, (q, m) in enumerate(([(r * 1.14, rim)] if rim else []) + [(r, mat)]):
         if far:                                                 # its middle and its five points, each flat
             w = [(c[0] + q * (1 if i % 2 == 0 else .40) * cos(radians(turn + 36 * i)), c[1] + q * (1 if i % 2 == 0 else .40) * sin(radians(turn + 36 * i))) for i in range(10)]
-            for o in [w[1::2]] + [[w[i - 1], w[i], w[(i + 1) % 10]] for i in range(0, 10, 2)]: put.wing.afar(p, o, m, 1 if up else -1, k + 1)
+            for o in [w[1::2]] + [[w[i - 1], w[i], w[(i + 1) % 10]] for i in range(0, 10, 2)]: put.wing.afar(p, o, m, 1 if up else -1, k + 1, tuple(c))
         patch(p, [(c[0] + q * (1 if i % 2 == 0 else .40) * cos(radians(turn + 36 * i)), c[1] + q * (1 if i % 2 == 0 else .40) * sin(radians(turn + 36 * i))) for i in range(10)], put(k + 1), m, up, 2, (0,) if far else (0, 1))
 
 

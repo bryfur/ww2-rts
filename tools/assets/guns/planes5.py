@@ -19,14 +19,14 @@ def slovak_disc(lay, x, y, r):
 
 
 def slovak(h, up, lo, hw, x, y, r, bx, bz, fx, fz, fr, ft=.055, xl=0.):
-    def on(w, side):
+    def on(w, side, mid):
         def lay(o, mat, k):
             if len(o) > 4: patch(h, o, on_wing(w, side)[0](k), mat, side > 0, 2, (0,))
             else: w.mark(h, o, mat, side, .012 + .014 * k, None, (0,))
-            w.afar(h, o, mat, side, k)
+            w.afar(h, o, mat, side, k, mid)
         return lay
     for s in (-1, 1):
-        slovak_disc(on(up, 1), x, s * y, r); slovak_disc(on(lo, -1), xl, s * (y - .75), r * .9); balken(h, up, x, s * (y - r * 1.9), r * .72); cross_(h, lambda o, m, k, s=s: body_mark(h, hw, o, m, k, s), (bx, bz), r * .50, **NARROW)
+        slovak_disc(on(up, 1, (x, s * y)), x, s * y, r); slovak_disc(on(lo, -1, (xl, s * (y - .75))), xl, s * (y - .75), r * .9); balken(h, up, x, s * (y - r * 1.9), r * .72); cross_(h, lambda o, m, k, s=s: body_mark(h, hw, o, m, k, s), (bx, bz), r * .50, **NARROW)
         with h.levels(0, 1): slovak_disc(lambda o, mat, k, s=s: h.shell([(fx + (a - fx) * 0 + (b - fz), s * (ft + .003 * k), fz + (a - fx)) for a, b in o], [tuple(range(len(o))) if s > 0 else tuple(range(len(o)))[::-1]], mat, None, False), fx, fz, fr)
 
 

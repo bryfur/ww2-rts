@@ -1,0 +1,43 @@
+# The air force: its commands on the left paper, an order made by pointing and approved, changed by a word, and taken back.
+wait 1
+key Home
+wait 4
+click @skies
+wait 0.4
+shot air1
+click @air:Luftflotte_4
+wait 1.2
+shot air2
+# Pointing at troops of ours means: support them.
+click @fly:Support
+mousemove @staff:10th_Army
+wait 0.3
+shot air3
+click @staff:10th_Army
+shot air4
+click @button:Approve
+expect air Luftflotte 4: Support the 10th Army where it fights
+# Another task at the same place, then what cannot be aimed at troops.
+click @fly:Scout
+click @button:Approve
+expect air Luftflotte 4: Reconnoitre before the 10th Army
+click @fly:Rest
+key Return
+expect air Luftflotte 4: Rest and repair
+key l
+expect air Luftflotte 4: released
+# The right button alone: whatever makes sense there, for bombers over the enemy's capital his railways or his field.
+click @city:Warszawa 3
+key Return
+expect air Luftflotte 4: Strike the (railways|airfields) near Warszawa
+wait 0.3
+shot air6
+key space
+key 4
+until 30:00
+key space
+wait 0.5
+shot air5
+key Escape
+key Escape
+no @air:Luftflotte_4

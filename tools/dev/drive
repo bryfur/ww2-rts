@@ -4,7 +4,7 @@
 # The game plays the same scripts without a window, faster and on any GPU: ww2 --size SIZE --play SCRIPT.
 # A place is two numbers or a name the interface gives, spaces as underscores: @unit:3./Pz_36 @place:Mokra_II
 # @row:II./Panzer_36 @button:Approve @grip:objective ... or @other:* for the first of them (ww2 --targets FILE keeps a list). Lines:
-#   shot NAME (shots/NAME.png)    wait SECONDS    until HH:MM    meet @NAME (until it is on the screen)    no @NAME (it is not)    mousemove PLACE    click PLACE [BUTTON]    double PLACE
+#   shot NAME (shots/NAME.png)    wait SECONDS    until HH:MM    meet @NAME (until it is on the screen)    no @NAME (it is not)    mousemove PLACE    click PLACE [BUTTON]    double PLACE    try @NAME (a click, if it is there)
 #   drag PLACE PLACE [BUTTON]    wheel NOTCHES    key KEY    keydown KEY    keyup KEY
 #   expect TEXT (a pattern, in what the game has reported since the last clear)    refuse TEXT    clear
 # Fails if an expectation or Vulkan validation does, or the game does not end by itself when asked to leave.
@@ -48,6 +48,7 @@ while read -ra w; do
   mousemove) place && xdotool mousemove $x $y; sleep 0.3 ;;
   wheel) k=4 c=${w[0]}; [ "$c" -lt 0 ] && k=5 c=$((-c)); xdotool click --repeat $c --delay 60 $k; sleep 0.5 ;;
   click) place && { xdotool mousemove $x $y; sleep 0.25; xdotool click "${w[0]:-1}"; sleep 0.4; } ;;
+  try) sleep 0.7; if awk -v n="${w[0]#@}" 'function hit(name) { return n ~ /\*$/ ? index(name, substr(n, 1, length(n) - 1)) == 1 : name == n } hit($1) { f = 1 } END { exit !f }' "$at"; then place && { xdotool mousemove $x $y; sleep 0.25; xdotool click 1; sleep 0.4; }; fi ;;
   double) place && { xdotool mousemove $x $y; sleep 0.25; xdotool click --repeat 2 --delay 90 1; sleep 0.4; } ;;
   drag) place && { x0=$x y0=$y; place; } && { k=${w[0]:-1}
         xdotool mousemove $x0 $y0; sleep 0.25; xdotool mousedown "$k"; sleep 0.15

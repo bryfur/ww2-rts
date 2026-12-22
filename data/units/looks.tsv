@@ -89,7 +89,6 @@ flat wagon	*	Flatcar
 50 mm mortar	Poland	Mortar46
 81 mm mortar	Poland	MortarPolish
 25 mm anti-aircraft	*	Flak25
-37 mm anti-aircraft	Germany	Flak37
 88 mm anti-aircraft	*	Flak88
 40 mm anti-aircraft	United Kingdom	Flak40British
 field kitchen	Poland	KitchenPolish
@@ -103,6 +102,19 @@ man at rest	Poland	PolishRest
 man at rest	Soviet Union	SovietRest
 60 mm mortar	Romania	Mortar60Romanian
 60 mm mortar	*	Mortar60
+37 mm Skoda	Yugoslavia	Skoda37Yugoslav
+37 mm Skoda	*	Skoda37
+47 mm Böhler	Italy	Bohler47Italian
+47 mm Böhler	Netherlands	Bohler47Dutch
+47 mm Böhler	Romania	Bohler47Romanian
+47 mm Böhler	*	Bohler47
+47 mm FRC	*	Frc47
+65 mm mountain	*	Gun65
+37 mm infantry	*	InfGun37
+57 mm infantry	*	InfGun57
+120 mm howitzer	*	Howitzer120
+37 mm anti-aircraft	Soviet Union	Flak37Soviet
+37 mm anti-aircraft	*	Flak37
 # Aircraft, as data/oob/air_units.tsv names them
 Ju 87	*	Ju87
 He 111	*	He111

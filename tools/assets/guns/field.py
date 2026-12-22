@@ -252,12 +252,11 @@ def small_gun(name, coat, R, TR, Z, muzzle, length, prof, bore, L, rows, bend, w
     h = g.part('hull')
     axle(h, R, TR, .038); h.box(-.14, .12, -.18, .18, R - .06, R + .09, 'paint', .02)
     for s in (-1, 1): h.prism([(-.28, R + .04), (.14, R + .04), (.07, Z - .03), (-.10, Z - .03), (-.26, Z - .16)], s * .14, s * .16, 'paint'); h.tube((-.02, s * .12, Z - .08), (-.02, s * .19, Z - .08), .045, 'steel', n=8)
-    shield(h, rows, .16, join or rows[-2][0], bend=bend, studs=(.35, .85))
-    x1, z1 = rows[0][1], rows[0][0]
-    h.sheet([(x1 + .10, -rows[0][2] + .03, .16), (x1 + .10, rows[0][2] - .03, .16), (x1, rows[0][2] - .01, z1 - .005), (x1, -rows[0][2] + .01, z1 - .005)], [(0, 1, 2, 3)], .006, 'paint')
+    if rows: shield(h, rows, .16, join or rows[-2][0], bend=bend, studs=(.35, .85)); x1, z1 = rows[0][1], rows[0][0]
+    if rows: h.sheet([(x1 + .10, -rows[0][2] + .03, .16), (x1 + .10, rows[0][2] - .03, .16), (x1, rows[0][2] - .01, z1 - .005), (x1, -rows[0][2] + .01, z1 - .005)], [(0, 1, 2, 3)], .006, 'paint')
     for s in (-1, 1) if ears else ():                           # the upper edge dips between two corners
         z, x, w = rows[-1]; h.sheet([(x, s * ears[0], z), (x, s * w, z), (x - .05, s * (w - .02), ears[1]), (x - .05, s * (ears[0] + .10), ears[1])], [(0, 1, 2, 3) if s > 0 else (3, 2, 1, 0)], .006, 'paint')
-    for s in (-1, 1): h.beam((rows[-2][1] - .015, s * .36, rows[-2][0] - .1), (-.12, s * .20, R + .06), .024, .024, 'paint')
+    for s in (-1, 1) if rows else (): h.beam((rows[-2][1] - .015, s * .36, rows[-2][0] - .1), (-.12, s * .20, R + .06), .024, .024, 'paint')
     wheels_of_hand(h, -.36, .27, Z - .22, .09); sight(h, -.28, .21, Z - .02, Z + .30)
     e = g.part('gun', (-.02, 0, Z - .08), 'hull', arc=list(arc))
     c0, c1, cw, z0, z1 = cradle

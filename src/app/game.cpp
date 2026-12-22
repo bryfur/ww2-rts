@@ -101,7 +101,8 @@ bool Game::order(int company, sim::Order o, double mapX, double mapY) {
     if (!now_->ground.inside(x / now_->ground.cell, y / now_->ground.cell)) return false;
     std::vector<int32_t> way;
     bool far = std::abs(x * 10 - c.x) + std::abs(y * 10 - c.y) >= 400, armour = sim::types[c.type].vehicles[0].vehicle >= 0;
-    if (far && !now_->ground.path(c.x / 10, c.y / 10, x, y, armour, way)) return false;
+    const sim::Mover who = armour ? std::max(sim::moverOf(c), sim::Mover::Light) : sim::Mover::Men;
+    if (far && !now_->ground.path(c.x / 10, c.y / 10, x, y, who, way)) return false;
     // The clock stands between two ticks, so this is the same as giving the order as the next one begins.
     const int wait = delay(company);
     now_->tell(company, o, x, y, wait);

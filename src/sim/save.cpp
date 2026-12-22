@@ -7,7 +7,7 @@
 
 namespace sim {
 namespace {
-constexpr char kMagic[7] = {'W', 'W', '2', 'B', 'A', 'T', 'T'};      // and the version, a digit: 2 has beats, words and fire in the air, 3 any number of weapons, 4 the day the war began, 5 shelled ground, 6 the evenings of staffs, 8 works, wire and mines
+constexpr char kMagic[7] = {'W', 'W', '2', 'B', 'A', 'T', 'T'};      // and the version, a digit: 2 has beats, words and fire in the air, 3 any number of weapons, 4 the day the war began, 5 shelled ground, 6 guns from outside, 7 the evenings of staffs, 8 works, wire and mines
 
 struct Writer {
     std::vector<uint8_t> out;
@@ -75,7 +75,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
         });
         if (a.version >= 2) all(h.plays, h.failed);
         if (a.version >= 3) a.number(h.rest);
-        if (a.version >= 6) all(h.wish, h.counted, h.morning, h.judged);
+        if (a.version >= 7) all(h.wish, h.counted, h.morning, h.judged);
         if (!studies) return;
         // What the staff is in the middle of: whole battles, on the same ground.
         all(h.study.option, h.study.until);

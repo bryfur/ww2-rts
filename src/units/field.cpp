@@ -500,7 +500,16 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
             if (s.off > 0 && !attacked && walks) {             // each file to its own side, the outer ones further out; guards outside of all
                 const float out = verge + (c.escort ? 3.2f : std::fabs(a.y) * 1.15f - 0.3f) + 0.3f * chance(hashOf(h, 7));
                 p.left = a.y > 0 ? out : -out;
-            } else p.left = s.off > 0 && !attacked ? -verge : a.y - right;
+            } else {
+                p.left = a.y - right;
+                if (s.off > 0 && !attacked) {                   // off the road, unless a tree or a house stands there: then as far to the side as there is room
+                    const float need = 0.5f * room(it, s, c.travel) + 0.4f;
+                    for (float left = -verge; left < p.left; left += 0.7f) {
+                        const Spot u = onRoad(s.road, p.arc, left, p.h);
+                        if (!known || (land.clearance(u.x, u.y, 3) > need && !land.water(u.x, u.y))) { p.left = left; break; }
+                    }
+                }
+            }
             const Spot u = onRoad(s, p, 0, p.h);
             p.x = u.x, p.y = u.y;
             continue;
@@ -1078,7 +1087,7 @@ Party* Field::send(const sim::Battle& b, sim::Side side, std::vector<Member> who
     std::vector<int32_t> path;
     const auto cell = [&](float v) { return int32_t(v); };
     p.way.push_back({x, y});
-    if (b.ground.path(cell(x), cell(y), cell(toX), cell(toY), vehicle, path))
+    if (b.ground.path(cell(x), cell(y), cell(toX), cell(toY), vehicle ? sim::Mover::Light : sim::Mover::Men, path))
         for (size_t k = path.size(); k >= 2; k -= 2) if (Spot n{float(path[k - 2]), float(path[k - 1])}; hyp(n.x - p.way.back().x, n.y - p.way.back().y) > 20) p.way.push_back(n);
     if (p.way.size() < 2) p.way.push_back({toX, toY});
     if (arc(p.way) < 30) return nullptr;
@@ -1308,7 +1317,7 @@ void Field::place(const sim::Battle& now, int i) {
         }
         if (r.item < 0) r.item = int16_t(best);
         if (r.item < 0) continue;                               // his weapon has just fallen silent for good
-        if (ill == 2 && !r.s.kill) r.s.chance = 2;              // all of them are on the way: it is neither seen nor heard
+        if (ill == 2 && !r.s.kill && !r.s.mark) r.s.chance = 2; // all of them are on the way: it is neither seen nor heard
         const Item& it = cast.items[size_t(r.item)];
         at(t, size_t(r.item), f, 0, r.s.x, r.s.y, h, go), at(t, size_t(r.item), f, 1, x, y, h, go);
         r.ox = x - r.s.x, r.oy = y - r.s.y;

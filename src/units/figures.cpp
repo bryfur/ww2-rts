@@ -1,4 +1,5 @@
 #include "figures.hpp"
+#include "dig.hpp"
 #include "looks.hpp"
 #include "packed.hpp"
 #include "rides.hpp"
@@ -72,8 +73,25 @@ void Figures::add(Model m, float dist, const Figure& f) {
     list_[m][tall < (man(m) || horse(m) ? 13.0f : 20.0f)].push_back(f);
 }
 
+void Figures::tread(Model m, const Figure& f, const Pose& p) const {
+    using render::Trodden;
+    const double x = ex_ + f.x, y = ey_ + f.y;
+    const auto disc = [&](float r) { trodden_->press(x, y, r * f.scale, 0, 0, Trodden::Gone); };
+    const auto wheels = [&](float apart, float wide, float ahead) {
+        const float s = std::sin(f.yaw) * apart / 2 * f.scale, c = std::cos(f.yaw) * apart / 2 * f.scale;
+        trodden_->press(x - s, y + c, wide / 2, ahead * f.scale, f.yaw, Trodden::Flat), trodden_->press(x + s, y - c, wide / 2, ahead * f.scale, f.yaw, Trodden::Flat);
+    };
+    if (m == Foxhole) return disc(1.0f);
+    if (m == GunPit) return disc(2.7f);
+    if (m == Crater) return disc(1.1f);
+    if (p.burnt) return trodden_->press(x, y, 1.0f * f.scale, 1.6f * f.scale, f.yaw, Trodden::Gone);
+    if (tracked(m) || m == HalfTrack) return wheels(1.9f, 0.40f, 1.5f);
+    if (m == Motorcycle || horse(m)) return trodden_->press(x, y, 0.12f, 0.7f * f.scale, f.yaw, Trodden::Flat);
+    if (gun(m) || (m >= Car222 && m < GermanTruck) || (m >= GermanTruck && m <= Kitchen && m != Bicycle)) wheels(1.5f, 0.24f, 1.4f);
+}
 // A thing with all that belongs to it. `up` leans the parts with the whole, to first order.
 void Figures::show(Model m, float dist, Figure f, const Pose& p) {
+    if (dist < render::Trodden::kNear) tread(m, f, p);
     if (packed(m, dist, f, p)) return;
     f.pose = frameOf(p.clip, p.phase);
     add(m, dist, f);
@@ -268,6 +286,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         // depths are those of the models (depths of the file, tools/assets/build/field.py): metres below the ground.
         enum { None, Scrape, Hole, Nest, Pit } hole = None;
         float sink = 0;
+        bool cut = false;
         const float digs = float(a.dug) + float(b.dug - a.dug) * m.f;
         if (ours && still && b.form == Line && a.form == Line && !b.moving && digs > 100) {
             const Item& piece = it.role == Item::Crew && it.host >= 0 ? cast.items[size_t(it.host)] : it;
@@ -278,6 +297,8 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             } else if (piece.role == Item::Weapon && digs > 300 && !piece.inside && gun(piece.model)) sink = 0.25f, hole = &piece == &it ? Pit : None;
             else if (piece.role == Item::Weapon && digs > 300 && hmg(piece.model) && (&piece == &it || it.index < 3)) sink = &piece == &it ? -0.24f : 0.60f, hole = &piece == &it ? Nest : None;
             if (foot_ && piece.role == Item::Weapon && sink > 0 && (clip == Prone || clip == Hug)) clip = Kneel;      // below the ground already: he ducks, and does not lie down
+            // Where the ground itself is cut he stands on its bottom; nothing is laid upon it, and nobody has to be drawn lower.
+            cut = hole != None || sink != 0 ? Digger::fine(v, m.ox + double(x), m.oy + double(y)) : false;
             if (o.far > 0.6f && foot_) sink *= std::clamp(m.f <= o.t0 ? -float(m.reel->since(m.t - double(m.f * m.secs) + double(o.t0 * m.secs))) / 0.5f : float(m.reel->now() - t.memory[k].arrived) / 0.5f, 0.0f, 1.0f);       // in and out in half a second
         }
         // Who is on the roads without fighting has movements of his own.
@@ -326,7 +347,11 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
                 else if (!act && b.alert && b.suppression <= 550 && post.act && !loads) p.act = post.act;
             }
         }
-        if (own_) p.act = own_;
+        if (own_) {
+            // An arm in a sling belongs to one of the wounded, and he does not limp.
+            static const uint16_t limps = actOf("Limp"), sling = actOf("WalkSling"), hurt = lookOf("wounded man", "Germany"), hurtToo = lookOf("wounded man", "Poland");
+            p.act = (own_ == limps || moving) && hurt && (it.look == hurt || it.look == hurtToo) && variantOf(it.model, it.look, h) == 1 ? sling : own_;
+        }
         p.shot = shot_[k], p.memory = &t.memory[k];
         if (act == Carries && hmg(cast.items[size_t(it.host)].model)) p.holds = uint8_t(it.index + 1);
         if (foot && !p.act && it.seat == kClips) {
@@ -365,7 +390,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             auto does = [&](Act a, float at, float until) { if (shot < 9 && at >= 0 && at < until) p.act = called[a], p.phase = at, p.timed = true; };
             // Between the shots they stay at it: the hands on the grips, the belt ready, the next bomb held.
             const int part = hmg(piece.model) ? (it.index < 2 ? it.index ? FeedsHmg : FiresHmg : 0) : piece.model == Mortar || piece.model == Mortar50 ? (it.index == 0 ? LaysMortar : it.index == (piece.model == Mortar ? 2 : 1) ? DropsBomb : 0) : -1;
-            const bool ducks = b.suppression > 550 && sink <= 0;
+            const bool ducks = b.suppression > 550 && sink <= 0 && !cut;
             if (part > 0 && b.alert && !ducks) p.act = called[part], p.phase = part == DropsBomb ? 0.3f : 0.02f, p.timed = true;
             if (!part && b.alert && !ducks) p.clip = Kneel;
             // In the nest they kneel on its floor, half a metre lower than the gun: the movements are made for level ground.
@@ -376,6 +401,9 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             if (builds >= 0) p.act = called[it.index == 0 ? SetsMount : it.index == 1 ? SetsGun : SetsBelt], p.phase = builds, p.timed = true;
         }
        
+        // Kneel is a rifleman's, ready to fire. Whoever has no weapon kneels as one does who waits.
+        static const uint16_t easy = actOf("KneelEasy");
+        if (foot && !p.act && p.clip == Kneel && bareAs(it.model) == it.model) p.act = easy;
         if (const float s = kick_[k]; s < 0.6f) p.recoil = s < 0.05f ? s / 0.05f : std::max(0.0f, 1 - (s - 0.05f) / 0.5f);
         p.aims = a.alert || b.alert, p.aim = aim;
         if (foot && (it.role == Item::Rifleman || it.role == Item::Leader)) {
@@ -398,11 +426,11 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         if (it.role == Item::Fighting && !rail && b.suppression < 140 && dist < 1500) p.outside = chance(h) < 0.5f ? 0 : 1;
         if (t.number && it.role == Item::Fighting && dist < 260) p.number = t.number * 100 + (it.index / 5 % 9 + 1) * 10 + it.index % 5 + 1;
         const float ground_ = f.z;
-        f.z -= sink * f.scale, show(model, dist, f, p), f.z = ground_;
+        f.z -= cut ? 0.0f : sink * f.scale, show(model, dist, f, p), f.z = ground_;
         static const char way = std::getenv("WW2_SIZE") ? *std::getenv("WW2_SIZE") : 'a';
         if (way != 'a' && dist > 250 && (foot || way == 'b') && it.role != Item::Holder && it.role != Item::Mount && it.role != Item::Team) marks.push_back({f.x, f.y, f.z, (foot ? 1.5f : 4.2f) * f.scale, (way == 'b' ? 0.26f : 0.15f) * std::clamp((dist - 300) / (way == 'b' ? 300 : 700), 0.0f, 1.0f), cast.nation});
         // The holes themselves. Their models have the enemy at -y; they face the front, a gun's pit goes with the gun.
-        if (hole && dist < 2600) {
+        if (hole && !cut && dist < 2600) {
             Figure u = f;
             const float to = hole == Pit || hole == Nest ? yaw : b.dir + (chance(hashOf(h, 4)) - 0.5f) * 0.3f;
             float gx, gy;                                       // its floor lies on the ground, and the ground slopes
@@ -458,6 +486,7 @@ void Figures::begin(app::View& v, const Moment& m) {
     for (auto& l : list_) l[0].clear(), l[1].clear();
     batches_.clear(), marks.clear(), count = 0, ++frame_;
     pixel_ = float(Camera::pixel(v.h)), clock_ = m.reel ? m.reel->now() : v.time;
+    trodden_ = &v.terrain.trodden, ex_ = m.ex, ey_ = m.ey;
     static const bool review = std::getenv("WW2_PARADE");
     if (review_ = review; review) parade(v, m);
 }

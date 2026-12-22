@@ -59,6 +59,7 @@ struct Kit {
     struct Part { std::string name; int count, group; };        // group: of the weapons, or kind of the vehicles
     std::string name;
     Nation nation = German;
+    bool winter = false;                                        // coats, if the file has them
     std::string service;                                        // as Outfit::service: "wounded", "prisoners", "refugees" and so on
     int day = kWarDay;                                          // of the calendar, for looks
     std::string country;                                        // as the map calls it, for looks; empty: by nation

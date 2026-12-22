@@ -44,7 +44,7 @@ static void ground() {
     b = field();
     bank(b, 4000, 6000), b.ground.prepare();
     std::vector<int32_t> way;
-    check(b.ground.path(3000, 2000, 5000, 2000, true, way), "vehicles find a way");
+    check(b.ground.path(3000, 2000, 5000, 2000, Mover::Light, way), "vehicles find a way");
     int32_t far = 0;
     bool overBank = false;
     for (size_t k = 0; k < way.size(); k += 2) {
@@ -52,9 +52,23 @@ static void ground() {
         if (std::abs(way[k] - 4000) < 40) overBank |= std::abs(way[k + 1] - 6000) > 200;
     }
     check(far > 5800 && !overBank, "and it leads through the crossing");
-    check(b.ground.path(3000, 2000, 5000, 2000, false, way) && way.size() / 2 < 45, "men climb straight over the bank");
+    check(b.ground.path(3000, 2000, 5000, 2000, Mover::Men, way) && way.size() / 2 < 45, "men climb straight over the bank");
     bank(b, 4000, -1), b.ground.prepare();
-    check(!b.ground.path(3000, 2000, 5000, 2000, true, way) && !way.empty() && way[0] < 4000, "without a crossing vehicles stop short of the bank");
+    check(!b.ground.path(3000, 2000, 5000, 2000, Mover::Light, way) && !way.empty() && way[0] < 4000, "without a crossing vehicles stop short of the bank");
+
+    // A river with a wooden bridge at 3 km and a strong one at 6.
+    b = field();
+    paint(b, 4000, 4200, Water);
+    for (int y = 0; y < b.ground.h; ++y) for (int x = 4000 / 32; x < 4200 / 32; ++x) if (std::abs(y * 32 - 3000) < 40 || std::abs(y * 32 - 6000) < 40) b.ground.edge[b.ground.at(x, y)] = Crossing;
+    auto over = [&](Mover who) { way.clear(); const bool all = b.ground.path(3000, 3000, 5000, 3000, who, way); int at = 0; for (size_t k = 0; k < way.size(); k += 2) if (std::abs(way[k] - 4100) < 90) at = way[k + 1]; return all ? at : -1; };
+    b.ground.prepare();
+    check(std::abs(over(Mover::Heavy) - 3000) < 100 && std::abs(over(Mover::Light) - 3000) < 100 && std::abs(over(Mover::Men) - 3000) < 100, "with nothing said of its load a bridge carries all");
+    b.ground.loads = {{4100, 3000, Carry::Light}}, b.ground.prepare();
+    check(std::abs(over(Mover::Heavy) - 6000) < 100 && std::abs(over(Mover::Light) - 3000) < 100, "heavy tanks look for a stronger bridge, light ones do not");
+    b.ground.loads = {{4100, 3000, Carry::Men}, {4100, 6000, Carry::Light}}, b.ground.prepare();
+    check(over(Mover::Heavy) == -1 && std::abs(over(Mover::Light) - 6000) < 100 && std::abs(over(Mover::Men) - 3000) < 100, "each goes where he is carried, or not at all");
+    b.ground.loads = {{4100, 3000, Carry::None}, {4100, 6000, Carry::None}}, b.ground.prepare();
+    check(over(Mover::Men) == -1 && over(Mover::Light) == -1, "over broken bridges nobody goes");
 }
 
 static void shooting() {

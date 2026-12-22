@@ -28,7 +28,7 @@ struct Weapon {
     float shell = 0;                // kilograms of what it throws; 0: bullets, or not known
     float calibre = 0, speed = 0;   // millimetres; metres a second at the muzzle; 0: not known
 };
-struct Vehicle { const char* name; float front, side; int road, cross, crew, weapon, gun; };      // km/h; -1 for no gun
+struct Vehicle { const char* name; float front, side; int road, cross, crew, weapon, gun; float tonnes = 0; };      // km/h; -1 for no gun; tonnes 0: not known
 
 constexpr int kGroups = 4, kKinds = 3;
 enum class Usual : uint8_t { No, Rifle, Gun, Tank };              // the common one of its nation, for guesses about an unknown enemy
@@ -86,6 +86,11 @@ private:
     Shared<int32_t> large_;
 };
 
+// Who wants to pass, and whom a bridge lets over. Light: vehicles up to ten tonnes, or whose weight nobody knows. Whoever carries Heavy carries all.
+enum class Mover : uint8_t { Men, Light, Heavy, kMovers };
+enum class Carry : uint8_t { None, Men, Light, All };
+inline bool carries(Carry c, Mover m) { return int(c) > int(m); }
+
 struct Ground {
     int w = 0, h = 0, cell = 32;                                // cells; metres
     Shared<int16_t> height;                                     // decimetres
@@ -97,23 +102,28 @@ struct Ground {
     float sight(int32_t ax, int32_t ay, int32_t bx, int32_t by) const;
     float view(int32_t ax, int32_t ay, int32_t bx, int32_t by) const;       // the same from cell to cell, remembered
     // The cheapest way, as x y pairs in metres, next last. If there is none, as near as one can get, and false.
-    bool path(int32_t x0, int32_t y0, int32_t x1, int32_t y1, bool vehicle, std::vector<int32_t>& out) const;
+    bool path(int32_t x0, int32_t y0, int32_t x1, int32_t y1, Mover who, std::vector<int32_t>& out) const;
     bool gap(int32_t x, int32_t y) const;                       // at a way through a bank or over a river
     const std::vector<std::pair<int32_t, int32_t>>& ways() const { return ways_; }     // the middle of every crossing, metres
-    void prepare();                                             // after the cells were changed; the battle does it once by itself
-    bool prepared() const { return !walk_.empty(); }
+    struct Load { int32_t x, y; Carry carry; };
+    std::vector<Load> loads;                                    // what crossings carry, by a point in the middle; one that is not here carries all. Given before prepare()
+    void prepare();                                             // after the cells or the loads were changed; the battle does it once by itself
+    bool prepared() const { return !cost_[0].empty(); }
     uint32_t stamp() const { return stamp_; }                   // the same number, the same ground
 private:
     uint32_t stamp_ = 0;
     std::vector<std::pair<int32_t, int32_t>> ways_;
+    std::vector<Carry> carry_;                                  // of each
     static constexpr int S = 2;                                 // ways are looked for over squares of S x S cells
     bool line(int32_t ax, int32_t ay, int32_t bx, int32_t by) const;
-    bool search(int start, int goal, bool vehicle, std::vector<int32_t>& out) const;
-    int squareCost(int x, int y, bool vehicle) const;
+    bool search(int start, int goal, Mover who, std::vector<int32_t>& out) const;
+    int squareCost(int x, int y, bool vehicle, bool shut = false) const;       // shut: its crossings carry nobody
     void regions(const Shared<uint8_t>& cost, Regions& out, bool vehicle) const;
-    Shared<uint8_t> walk_, drive_, gap_;                        // cost of a square, 255 for no way; near a crossing
-    Regions walkRegion_, driveRegion_;                  // squares with the same number can reach each other
-    Regions walkSide_, driveSide_;                      // and here, without using any crossing; 0: a crossing itself
+    static constexpr size_t kMovers = size_t(Mover::kMovers);
+    Shared<uint8_t> cost_[kMovers], gap_;                       // cost of a square by who goes, 255 for no way; near a crossing
+    // By who goes. Light and heavy vehicles share theirs as long as every crossing carries both.
+    Regions region_[kMovers];                                   // squares with the same number can reach each other
+    Regions side_[kMovers];                                     // and here, without using any crossing; 0: a crossing itself
 };
 
 // ---- Orders ---------------------------------------------------------------------------------------------------
@@ -291,6 +301,7 @@ struct Company {
 bool armoured(const Company& c);
 void shelter(Company& c, int stands, int posts = 0);            // puts it into works that stand one hit of so many millimetres; posts 0: one to every dozen men
 float punch(const Weapon& w);                                   // of what calibre a howitzer's shell would do the same to a wall
+Mover moverOf(const Company& c);                                // by the heaviest vehicle that still runs; whoever is not armoured goes as men do
 bool crewed(const Company& c);                                  // lives by its guns
 
 struct Event {

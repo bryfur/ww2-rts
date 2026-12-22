@@ -303,6 +303,7 @@ void Theatre::obey(Game& g) {
     for (auto& k : std::exchange(g.commands, {})) {
         auto* f = fights_->find(k.key - Stand::kBattle);
         if (!f) continue;                                       // it is over
+        if (k.mine && std::none_of(f->members.begin(), f->members.end(), [&](auto& m) { return m.here && war_->units[size_t(m.unit)].nation == player_; })) continue;       // friends' own affair
         auto& b = *f->battle;
         if (!k.mine) {                                          // what he held goes back to its battalions, and they to their staffs
             std::vector<int> held;
@@ -624,6 +625,13 @@ void Theatre::counters(View& v, Game& g) {
             a.px += (a.sx - a.px) * 0.05f, a.py += (a.sy - a.py) * 0.05f;
             float ox = a.px - a.sx, oy = a.py - a.sy, l = std::hypot(ox, oy), most = 70 * S;
             if (l > most) a.px = a.sx + ox / l * most, a.py = a.sy + oy / l * most;
+            for (auto& t : g.names) if (t.great) {              // out of the way of a great town, whichever is shorter; its name stays where it is
+                const float w = a.piece.size * 0.74f, up = a.piece.size * 0.78f, down = a.piece.size * 0.56f;           // the strokes above it count too
+                const float left = a.px + w - t.x0, right = t.x1 - (a.px - w), above = a.py + down - t.y0, below = t.y1 - (a.py - up);
+                if (left <= 0 || right <= 0 || above <= 0 || below <= 0) continue;
+                const float least = std::min({left, right, above, below});
+                if (least == above) a.py -= above; else if (least == below) a.py += below; else if (least == left) a.px -= left; else a.px += right;
+            }
         }
     }
     const float follow = std::min(1.0f, v.dt * 9);

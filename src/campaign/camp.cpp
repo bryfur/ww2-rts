@@ -223,6 +223,7 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
             const double beside = std::max(27.0, wide * 1.5 + 6);
             const int across = std::max(3, int(243 / beside));
             const int flying = w.role == Role::Recon ? std::min(3, w.ready) : (w.ready * 4 + 4) / 5;
+            int without = 0;
             for (int k = 0; k < w.planes; ++k) {
                 // The staff flight and the scouts of a dive bomber group flew the Do 17: written "Do 17P Ju 87B" in the lists.
                 const size_t two = w.plane.find("Do 17P Ju 87");
@@ -233,8 +234,7 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
                     p.stand = {f.at.x + (s % across - (across - 1) / 2.0) * beside + (unit(h) - 0.5) * 5, f.at.y + deep - (s / across) * (beside + 1)};
                     p.yaw = float(-kPi / 2 + (unit(h * 3) - 0.5) * 0.5);
                 } else {
-                    if (stands.empty()) break;
-                    if (next >= stands.size()) break;           // no room: they are somewhere else in the square
+                    if (next >= stands.size()) { ++without; continue; }        // no room: they are somewhere else in the square
                     const Point s = stands[next++];
                     p.stand = {s.x + (unit(h) - 0.5) * 9, s.y + (unit(h * 5) - 0.5) * 9};
                     p.yaw = yawOf({f.at.x - s.x, f.at.y - s.y}) + float((unit(h * 7) - 0.5) * 0.7);
@@ -251,6 +251,7 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
                 }
                 out.planes.push_back(std::move(p));
             }
+            if (without) out.elsewhere.push_back({w.wing, without});
             before += w.planes, deep -= (std::max(0, w.planes - w.ready) + across - 1) / across * (beside + 1);
             // Tents of the crews at the edge, west of the sheds; its lorries beside them.
             const std::string& tent = l.look(w.nation < c.names.size() ? c.names[w.nation] : "").tent;

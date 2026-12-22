@@ -109,7 +109,7 @@ def render(things, w, h, wide, at, yaw=0.0, tilt=20.0, sun=(300, 48), ground=(0.
 CACHE = {}
 
 
-def figure(what, q, clip, t, at, yaw):
+def figure(what, q, clip, t, at, yaw, size=None):
     """A posed figure; what: 'GermanRifle.1'."""
     name, _, v = what.partition('.')
     man = name in dress.LOOKS
@@ -128,6 +128,7 @@ def figure(what, q, clip, t, at, yaw):
     f = a['f']
     M = r[a['b0'][f]] * a['w'][f][..., None, None] + r[a['b1'][f]] * (1 - a['w'][f])[..., None, None]
     nn = unit(np.einsum('tcij,tcj->tci', M, n))
+    p = p * (dress.SIZE.get(name, 1.0) if size is None else size)           # children and women are drawn smaller, as the game does
     y = math.radians(yaw)
     Z = np.array([[math.cos(y), -math.sin(y), 0], [math.sin(y), math.cos(y), 0], [0, 0, 1]])
     return p @ Z.T + np.asarray(at, float), nn @ Z.T, a['uv'], a['tint'], f
@@ -136,6 +137,8 @@ def figure(what, q, clip, t, at, yaw):
 def default(name):
     if name.startswith('Horse'):
         return 'HorseStand'
+    if name in dress.civil.PEOPLE:
+        return 'Talk.1'
     return 'Stand' if any(k in name for k in ('Rifle', 'Lmg', 'Nco', 'Winter')) else 'Talk.1'
 
 
@@ -160,8 +163,9 @@ if __name__ == '__main__':
         wide, gap = opt['gap'] * len(cells), opt['gap']
         things = []
         for i, (what, clip, t, yaw) in enumerate(cells):
-            for one, c in zip(what.split('+'), clip.split('+')):        # a rider and his horse: Horse+UhlanRifle:HorseWalk+Ride
-                things.append(figure(one, int(opt['q']), c, t, (0, (i - (len(cells) - 1) / 2) * gap, 0), yaw))
+            size = dress.SIZE.get(what.split('+')[0].partition('.')[0], 1.0)
+            for one, c in zip(what.split('+'), clip.split('+')):        # a rider and his horse: Horse+UhlanRifle:HorseWalk+Ride; what is held has the size of its holder
+                things.append(figure(one, int(opt['q']), c, t, (0, (i - (len(cells) - 1) / 2) * gap, 0), yaw, size if one.startswith('Prop_') else None))
         h = int(opt['w'] * opt['high'] / wide)
         out.append(render(things, int(opt['w']), h, wide, V(0, 0, opt['high'] / 2 + opt['low']), 0, opt['tilt'], tex=tex, ss=int(opt['ss'])))
         if opt['names']:

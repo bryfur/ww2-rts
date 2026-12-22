@@ -7,7 +7,7 @@ namespace campaign {
 
 const char* words(Answer a) {
     static const char* w[] = {"yes", "it no longer exists", "it is fighting a battle of its own", "it is on a train", "it is still mobilising", "fortress troops do not move", "no land there",
-        "neutral ground", "no way there", "no railway joins the two", "not yours to command", "nobody there to obey", "not at the moment"};
+        "neutral ground", "no way there", "no railway joins the two", "not yours to command", "nobody there to obey", "not at the moment", "the enemy is too near", "no railway of ours here"};
     static_assert(sizeof w / sizeof *w == size_t(Answer::kAnswers));
     return w[size_t(a)];
 }

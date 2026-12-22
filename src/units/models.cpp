@@ -1,4 +1,5 @@
 #include "models.hpp"
+#include "packed.hpp"
 #include <tuple>
 
 namespace units {
@@ -971,6 +972,7 @@ const ActIs& actIs(uint8_t act) {
     static_assert(sizeof all / sizeof *all == kActs);
     return all[act < kActs ? act : 0];
 }
+const std::vector<Post>& (*crewPosts)(Model, uint16_t) = [](Model, uint16_t) -> const std::vector<Post>& { static const std::vector<Post> none; return none; };
 bool (*packedMuzzle)(Model, uint16_t, uint32_t, float, int, Vec3&, bool&) = nullptr;
 Vec3 muzzleAt(Model hull, uint16_t look, uint32_t who, float aim, int weapon, bool& turns) {
     if (Vec3 own; packedMuzzle && packedMuzzle(hull, look, who, aim, weapon, own, turns)) return own;

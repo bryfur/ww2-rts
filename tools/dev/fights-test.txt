@@ -9,7 +9,7 @@ until 5:10
 expect battle Mokra joined
 until 32:05
 key space
-expect over: .*company-hours
+expect battle .* over, .*company-hours
 clear
 # Another fight, led in person down to its companies and given back; it goes on without the player.
 click @fights

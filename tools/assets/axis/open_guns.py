@@ -31,13 +31,13 @@ def hunter(v):
     t.lathe([(0, .20), (.05, .20), (.10, .12), (.20, .10), (.20, 0)], v.seg(10), (gx, 0, ROOF), lod=1)
     if L < 2:
         t.box(.70, .725, -.36, .36, 1.44, 1.98, lod=1, top=(.62, .645, -.34, .34))
-        g.box(-.10, .84, -.07, .07, gz - .13, gz - .05, lod=1); g.box(-.42, -.02, -.085, .085, gz - .09, gz + .09, 'steel', 1)
+        g.box(-.10, .84, -.07, .07, gz - .13, gz - .05, lod=1); b.box(-.24, .08, -.085, .085, gz - .09, gz + .09, 'steel', 1)
     g.tube([(.10, 0, gz + .125), (1.05, 0, gz + .125)], .045, 7 if L == 0 else 4, 'paint', 2)
     b.lathe([(-.35, .062), (.55, .058), (.57, .046), (1.44, .036), (1.45, .058), (1.50, .058), (1.51, .040), (1.53, .040), (1.54, .058), (1.60, .056), (1.60, .024), (1.56, 0)] if L == 0 else [(-.30, .062), (.55, .056), (1.60, .042), (1.60, 0)], v.seg(9), (.40, 0, gz), 'x', 'steel', 3)
     v.place('muzzle', (2.02, 0, gz), (1, 0, 0), 'barrel'); v.place('seat_1', (-.10, .42, 1.45)); v.place('seat_2', (-.42, -.40, 1.45)); v.place('hatch_commander', (-.15, .40, 1.45))
     if L > 1: return
     for s in h.mirror():
-        with on(h, lo[1], lo[2], hi[1], (.5, .52)): h.cross(.24); h.row((-.12, -.30), (.12, -.30), 4, r=.009)
+        with on(h, lo[1], lo[2], hi[1], (.5, .52)): h.row((-.12, -.30), (.12, -.30), 4, r=.009)
         with on(h, lo[0], lo[1], hi[0], (.5, .5)): h.row((-.32, -.30), (.32, -.30), 7, r=.009); h.row((-.32, .30), (.32, .30), 7, r=.009); visor(h, .20, .09, .03) if s > 0 else None
         h.box(-.62, -.30, .44, .74, ROOF, ROOF + .24, 'paint', 1, 'z-'); [h.box(-.62 + .10 * i, -.612 + .10 * i, .44, .74, ROOF + .24, ROOF + .246, 'gap', -1) for i in range(1, 4)]
         h.poly([(-.42, -.36, ROOF + .003), (-.42, .40, ROOF + .003), (.40, .36, ROOF + .003), (.40, -.36, ROOF + .003)][::-1], 'dark', 0) if s > 0 else None
@@ -54,14 +54,14 @@ def howitzer(v):
     for a, b, c, d in ((sl, W - t, zm, z1), (-W + t, -sl, zm, z1), (-sl, sl, zs, z1)):
         q = [(at(c), a, c), (at(c), b, c), (at(d), b, d), (at(d), a, d)]; h.poly(q, lod=2 if L < 3 else 9); h.poly([(x - .025, y, z) for x, y, z in reversed(q)], lod=2 if L < 3 else 9)
     if L == 3: q = [(xf, -W, zm), (xf, W, zm), (xt, W, z1), (xt, -W, z1)]; h.poly(q, lod=3); h.poly([(x - .025, y, z) for x, y, z in reversed(q)], lod=3)
-    h.box(-.70, xf - t, -W + t, W - t, 1.0, 1.06, 'boards', 1, 'z-') if L < 2 else h.box(-.6, xf - t, -W, W, 1.0, 1.06, 'dark', 3, 'z-')
+    h.box(-.70, xf - t, -W + t, W - t, 1.0, 1.06, 'boards', 1, 'z-') if L < 2 else h.box(-.6, xf - t, -W, W, 1.0, 1.06, 'dark', 2, 'z-')
     # 15 cm sIG 33: wheels, box trail, shield, cradle under the short barrel
     gz, gx = 2.10, .52; m = v.part('turret', (gx, 0, 1.6), 'hull', arc=[-5, 5]); g = v.part('gun', (gx, 0, gz - .05), 'turret', arc=[-4, 60]); b = v.part('barrel', (gx, 0, gz), 'gun', recoil=.45)
     if L < 3: b.lathe([(-.30, .125), (.0, .13), (.02, .118), (.86, .112), (.88, .125), (1.72, .100), (1.78, .108), (1.81, .108), (1.81, .076), (1.70, .070), (1.70, 0)] if L == 0 else [(-.30, .13), (.9, .115), (1.81, .10), (1.81, 0)], v.seg(12), (gx, 0, gz), 'x', ['steel'] * 8 + ['gap'] * 2 if L == 0 else 'steel', 3)
     else: b.lathe([(.5, .12), (1.81, .105), (1.81, 0)], 4, (gx, 0, gz), 'x', 'steel', 3)
     v.place('muzzle', (2.36, 0, gz), (1, 0, 0), 'barrel'); v.place('seat_1', (-.25, .55, 1.06)); v.place('seat_2', (-.35, -.55, 1.06)); v.place('seat_3', (.35, -.62, 1.06)); v.place('hatch_commander', (-.3, .5, 1.06))
     if L > 2: return
-    g.prism([(-.35, gz - .16), (1.52, gz - .16), (1.56, gz - .20), (1.40, gz - .31), (-.20, gz - .33)] if L == 0 else [(-.35, gz - .15), (1.52, gz - .15), (1.40, gz - .31), (-.20, gz - .33)], -.105, .105, 'y', lod=2); g.box(-.40, -.02, -.15, .15, gz - .15, gz + .15, 'steel', 1)
+    g.prism([(-.35, gz - .16), (1.52, gz - .16), (1.56, gz - .20), (1.40, gz - .31), (-.20, gz - .33)] if L == 0 else [(-.35, gz - .15), (1.52, gz - .15), (1.40, gz - .31), (-.20, gz - .33)], -.105, .105, 'y', lod=2); b.box(-.08, .26, -.15, .15, gz - .15, gz + .15, 'steel', 1)
     if L > 1: return
     m.box(gx - .16, gx + .20, -.42, .42, 1.50, 1.60, lod=1); [m.prism([(gx - .20, 1.58), (gx + .22, 1.58), (gx + .10, gz - .02), (gx - .10, gz - .02)], s * .20 - .02, s * .20 + .02, 'y', lod=1) for s in (1, -1)]
     for s in (1, -1):                                            # wheels: pressed discs with a rubber rim

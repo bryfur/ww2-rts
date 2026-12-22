@@ -68,7 +68,7 @@ bool Game::startMokra(map::World& world) {
 void Game::enter(std::unique_ptr<sim::Battle> b, const scenario::Scene& where, std::string name) {
     seconds_ = b->seconds(), fraction_ = 1, stopped_ = -1;
     auto before = std::make_shared<sim::Battle>(*b);
-    leave(), table(Stand::kBattle + battles + 1, std::move(before), std::move(b), where, name);
+    leave(), table(Stand::kBattle + 1, std::move(before), std::move(b), where, name);
 }
 void Game::table(int key, std::shared_ptr<sim::Battle> before, std::shared_ptr<sim::Battle> now, const scenario::Scene& where, const std::string& name) {
     if (!now) return leave();

@@ -175,6 +175,8 @@ int main(int argc, char** argv) {
     bool log = false, list = false;
     int sectors = 0, hours = 12, why = 0;
     bool mokra = false, companies = false;
+    int keepDay = 0;                                            // every battle that is going on when this day begins is written into `keepAt`
+    std::string keepAt, single;
     std::string eye;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
@@ -190,13 +192,15 @@ int main(int argc, char** argv) {
         else if (a == "--why") why = atoi(value()), log = true;
         else if (a == "--mokra") mokra = true;
         else if (a == "--companies") companies = true;
+        else if (a == "--keep") keepDay = atoi(value()), keepAt = value(), companies = true;
+        else if (a == "--battle") single = value();
         else if (a == "--sectors") sectors = std::max(1, atoi(value()));
         else if (a == "--hours") hours = std::max(1, atoi(value()));
         else if (a == "--watch") eye = value(), log = true;
         else if (a == "--map") pictures = value(), log = true;
         else if (a == "--save") save = value(), log = true;
         else if (a == "--load") load = value(), log = true;
-        else return fprintf(stderr, "campaign [--runs N] [--seed S] [--days D] [--log] [--units] [--watch NAME] [--map PREFIX] [--save FILE] [--load FILE] [--data DIR] [--oob DIR] [--threads T] [--companies]\n"), 2;
+        else return fprintf(stderr, "campaign [--runs N] [--seed S] [--days D] [--log] [--units] [--watch NAME] [--map PREFIX] [--save FILE] [--load FILE] [--data DIR] [--oob DIR] [--threads T] [--companies] [--keep DAY DIR] [--battle FILE [--hours N] [--log]]\n"), 2;
     }
     using Clock = std::chrono::steady_clock;
     auto since = [](Clock::time_point t) { return std::chrono::duration<double>(Clock::now() - t).count(); };
@@ -204,6 +208,22 @@ int main(int argc, char** argv) {
     std::string error, terrain = data + "/europe.map";
     if (!std::filesystem::exists(terrain)) terrain = data + "/europe8.map";
     if (!world.open(terrain, data + "/europe.vec", error)) return fprintf(stderr, "%s\n", error.c_str()), 1;
+    if (!single.empty()) {                                      // one battle out of a war, by itself: no orders, shells or aircraft come from above
+        std::ifstream f(single, std::ios::binary);
+        const std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+        sim::Battle b;
+        scenario::Scene at;
+        if (!battlefield::ground(world, sim::Battle::sceneOf(bytes), b, at) || !b.load(bytes)) return fprintf(stderr, "%s: not a battle\n", single.c_str()), 1;
+        size_t told = b.events.size();
+        for (int h = 0; h <= hours; ++h) {
+            int men[2] = {}, there[2] = {}, contact = b.inContact(), fired = 0;
+            for (auto& m : b.companies) men[int(m.side)] += m.men, there[int(m.side)] += !m.gone(), fired += m.fired;
+            printf("%s %02d:%02d  Germany's side %d men in %d companies, the other %d in %d; %d in contact, %d firing\n", dateOf(b.tick / 1440).c_str(), b.tick / 60 % 24, b.tick % 60, men[0], there[0], men[1], there[1], contact, fired);
+            for (int m = 0; m < 60 && h < hours; ++m) b.step();
+            for (; log && told < b.events.size(); ++told) printf("    %02d:%02d %s\n", b.events[told].tick / 60 % 24, b.events[told].tick % 60, b.events[told].text.c_str());
+        }
+        return 0;
+    }
     auto t0 = Clock::now();
     auto ground = readGround(world, error);
     if (!ground) return fprintf(stderr, "%s\n", error.c_str()), 1;
@@ -266,6 +286,23 @@ int main(int argc, char** argv) {
                     printf("%-3s %-34s %-22s %.1f %.1f  %s to %s, %s %s, %d h; coh %d sup %d fat %d cut %d near %d here %zu\n", u.nation == places.germany ? "GER" : "POL", u.name.c_str(), u.hq >= 0 ? c.hqs[size_t(u.hq)].name.c_str() : "", lon, lat,
                         mi[int(u.mission)], c.place(u.target).c_str(), words(p.doing), words(p.reason), p.hours, u.cohesion, u.supply, u.fatigue, u.cut, c.hostileNear(u.cell, u.nation), c.at(u.cell).size());
                 }
+            }
+            if (fights && draw && keepDay && c.hour == (keepDay - 1) * 24) {
+                std::filesystem::create_directories(keepAt);
+                std::ofstream list(keepAt + "/list.txt");
+                list << "Battles at the beginning of " << dateOf(c.hour / 24) << ", seed " << s << ". Side 0 is Germany's in all of them.\nfile\tname\tsince hour\tdivisions of side 0\tof side 1\n";
+                for (auto& f : fights->list) {
+                    const std::string name = std::to_string(f.id) + ".battle";
+                    const auto bytes = f.battle->save();
+                    std::ofstream(keepAt + "/" + name, std::ios::binary).write(reinterpret_cast<const char*>(bytes.data()), std::streamsize(bytes.size()));
+                    list << name << '\t' << f.name << '\t' << f.hour;
+                    for (int side = 0; side < 2; ++side) {
+                        list << '\t';
+                        for (auto& m : f.members) if (m.here && int(m.side) == side) list << c.units[size_t(m.unit)].name << ' ' << c.units[size_t(m.unit)].men << (c.units[size_t(m.unit)].assault >= 0 ? " attacks" : "") << "; ";
+                    }
+                    list << '\n';
+                }
+                printf("%zu battles kept in %s\n", fights->list.size(), keepAt.c_str());
             }
             if (fights) {
                 auto t = Clock::now();

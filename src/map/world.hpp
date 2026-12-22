@@ -99,6 +99,12 @@ struct Region {
     float above = -1000;                // the country around is at least this high, metres
 };
 
+// Land that changed hands before the war, and all other land: an area always has one owner (data/map/areas.tsv, europe.areas).
+struct Area {
+    std::string name;
+    std::vector<uint8_t> owners;        // a country's id from each of World::areaDays on, as history had it
+};
+
 // Single buildings known by name, and bridges with parts of their own (data/map/landmarks.tsv).
 struct Landmark {
     std::string name, model;            // of a bridge: the stem of its spans, SpanX; its piers are PierX
@@ -176,6 +182,16 @@ public:
 
     Look look(double x, double y) const;                                    // building style, field layout, trees; from europe.land
 
+
+    // Who holds the land in peace. An area belongs to a state because somebody set it so, never because a date has come; `ownersOn` only says how
+    // it was in history, for a start. Days are counted from 1 September 1939, so 1 January 1936 is -1339.
+    std::vector<uint8_t> ownersOn(int day) const;                           // country by area, [0] unused; empty without europe.areas
+    void setOwners(const std::vector<uint8_t>& byArea);                     // changes `owner`, and which borders are drawn in tiles loaded from now on. Not while others read `owner`
+    uint8_t areaAt(double x, double y) const;                               // 0 sea or nobody's, 255 off the map
+    uint32_t ownerChanges() const { return ownerChanges_; }
+    std::vector<Area> areas;            // [0] unused
+    std::vector<int> areaDays;
+
     uint8_t region(double x, double y) const;                               // index into regions; 0 where nothing fits
 
     std::vector<Landmark> landmarks;
@@ -196,7 +212,7 @@ private:
         std::vector<uint8_t> pair, frac;
         int n = 0;                              // cover cells along the side, without the border
     };
-    struct Segment { int32_t x0, y0, x1, y1; uint8_t kind, rank; };
+    struct Segment { int32_t x0, y0, x1, y1; uint8_t kind, rank, one = 0, other = 0; };     // one, other: of a border, the areas it parts
     const Entry* find(int level, int64_t x, int64_t y) const;
     void decode(const Entry* e, Leaf& out) const;
     std::shared_ptr<const Leaf> leafAt(int64_t x, int64_t y) const;
@@ -216,6 +232,12 @@ private:
     void openWorks(const std::string& path);
     void openBases(const std::string& path);
     void openRegions(const std::string& path);
+    void openAreas(const std::string& path, const std::string& table);
+    void addLine(uint8_t kind, uint8_t rank, const std::vector<int32_t>& pts, uint8_t one, uint8_t other);
+    std::vector<uint8_t> area_, asOf1939_;                                  // by kilometre: area; the owner on 1 September 1939, for how people build
+    std::shared_ptr<const std::vector<uint8_t>> holders_;                   // owner by area, for the borders; under areaMutex_
+    mutable std::mutex areaMutex_;
+    std::atomic<uint32_t> ownerChanges_ = 0;
     void openLandmarks(const std::string& path);
     std::shared_ptr<const Chunk> chunk(int level, int64_t x, int64_t y) const;     // never null
     template <class F> void chunks(double x0, double y0, double x1, double y1, F f) const;

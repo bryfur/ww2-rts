@@ -27,5 +27,16 @@ wait 5
 key space
 click @handover
 expect command given back: .*
+# Saved with that battle on the table, and opened again: it lies there as before.
+key Escape
+wait 0.3
+click @menu:Save
+expect saved war
+wait 0.3
+click @menu:Open
+wait 0.3
+clear
+click @save:1
+expect on the table: .*
 wait 3
 shot war10

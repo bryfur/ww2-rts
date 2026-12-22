@@ -15,7 +15,7 @@ namespace render {
 
 struct Pack {
     static constexpr uint32_t kVersion = 2;
-    enum Class : uint8_t { Man, Horse, Gun, Vehicle, Aircraft, House, Tree, Small, Big };
+    enum Class : uint8_t { Man, Horse, Gun, Vehicle, Aircraft, House, Tree, Small, Big, Ship };
     enum Moves : uint32_t { Fixed, Turret, Elevates, Barrel, Wheel, Track, Screw, Trail, Hatch };
     struct Model {
         uint32_t name; uint8_t kind, levels; uint16_t skeleton;         // name: a place in `names`; skeleton 0xffff: none

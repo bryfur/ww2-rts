@@ -18,6 +18,8 @@ struct Post { std::string name; float x, y, z, yaw; uint16_t act; bool seat; }; 
 std::vector<Post> postsOf(Model m, uint16_t look = 0);
 // What it stands on; look, who: as in Figures::Pose. A towed gun hangs on its hook with its trail closed.
 const physics::Chassis& chassisOf(Model m, uint16_t look, uint32_t who);
+// Those of the crew alone, worked out once; none without a file of models. Set by packed.cpp, so that tests can do without it.
+extern const std::vector<Post>& (*crewPosts)(Model m, uint16_t look);
 // How far below the ground men and guns stand in a field work, metres.
 float depthOf(Model m);
 }  // namespace units

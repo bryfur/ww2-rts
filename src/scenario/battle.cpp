@@ -36,7 +36,7 @@ static void hours(const sim::Battle& start, uint64_t seed, int runs) {
                 now[s] += c.start - c.men;
                 const bool tanks = sim::types[c.type].branch == sim::Branch::Tank;
                 if (tanks) for (int q = 0; q < sim::kKinds; ++q) now[2] += c.broken[q] + c.wrecked[q];
-                if (sim::types[c.type].branch == sim::Branch::Artillery && s) now[3] += 4 - c.arms[0];
+                if (sim::types[c.type].branch == sim::Branch::Artillery && s) now[3] += sim::types[c.type].group[0].count - c.arms[0];
                 state[s] += c.state == sim::State::Routed || c.state == sim::State::Gone;
                 if (s && !c.gone() && c.x / 10 < railAt(b, c.y / 10)) ++state[2];
                 if (!s && !c.gone() && c.x / 10 > railAt(b, c.y / 10)) ++state[3];
@@ -186,7 +186,9 @@ int main(int argc, char** argv) {
             puts("");
         }
         puts("  what did the damage            German men  vehicles  Polish men  vehicles");
-        for (int w = 0; w < 20; ++w) { auto& t = end.tally[w]; if (t.men[0] + t.men[1] + t.machines[0] + t.machines[1] > 0.5) printf("  %-28s %10.0f %9d %11.0f %9d\n", w == sim::Battle::byBombs ? "bombs" : w == sim::Battle::byTracks ? "tanks over them" : w == sim::Battle::byStorm ? "at close quarters" : sim::weapons[w].name, t.men[0], t.machines[0], t.men[1], t.machines[1]); }
+        auto damage = [](const char* what, const sim::Battle::Tally& t) { if (t.men[0] + t.men[1] + t.machines[0] + t.machines[1] > 0.5) printf("  %-28s %10.0f %9d %11.0f %9d\n", what, t.men[0], t.machines[0], t.men[1], t.machines[1]); };
+        for (size_t w = 0; w < end.tally.size(); ++w) damage(sim::weapons[w].name, end.tally[w]);
+        damage("bombs", end.besides[sim::Battle::byBombs]), damage("tanks over them", end.besides[sim::Battle::byTracks]), damage("at close quarters", end.besides[sim::Battle::byStorm]);
         printf("%s; crossed %d; Polish men %d guns %d; German men %d tanks out %d (wrecked %d)\n", r.held ? "railway held" : "railway LOST", r.crossed, r.polishLost, r.polishGuns, r.germanLost, r.tanksOut, r.tanksWrecked);
         return 0;
     }
@@ -267,6 +269,7 @@ int main(int argc, char** argv) {
     sim::Battle b, e1, e2;
     prepare({}, b);
     fight(b, seed, &e1), fight(b, seed, &e2);
+    printf("     seed %llu ends in %016llx\n", static_cast<unsigned long long>(seed), static_cast<unsigned long long>(e1.hash()));
     printf("%s\n", e1.hash() == e2.hash() ? "ok   the same seed gives the same battle" : "OFF  the same seed gave two different battles");
     return bad || e1.hash() != e2.hash();
 }

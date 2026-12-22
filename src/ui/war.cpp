@@ -111,7 +111,8 @@ const battlefield::Clash* Ui::fight(const app::Game&, int unit) const {
 Spot Ui::middle(const app::Game& g, const std::vector<int>& units) const {
     Spot s{};
     double n = 0;
-    for (int i : units) if (int cell = sighted(i) ? sighted(i)->cell : g.war->units[size_t(i)].cell; cell >= 0) s.x += g.war->ground->mapX(cell), s.y += g.war->ground->mapY(cell), ++n;
+    for (int i : units) if (double x, y; !sighted(i) && app::aboard(g, i, x, y)) s.x += x, s.y += y, ++n;
+    else if (int cell = sighted(i) ? sighted(i)->cell : g.war->units[size_t(i)].cell; cell >= 0) s.x += g.war->ground->mapX(cell), s.y += g.war->ground->mapY(cell), ++n;
     if (n) s.x /= n, s.y /= n;
     return s;
 }

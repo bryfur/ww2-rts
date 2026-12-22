@@ -251,6 +251,13 @@ static Crossing told(const Game& g, const Navy::Passage_& r) {
 }
 Crossing crossing(const Game& g, int unit, int cell) { return g.war ? told(g, g.war->considerVoyage(unit, cell)) : Crossing{}; }
 Crossing giveCrossing(Game& g, int unit, int cell) { return g.war ? told(g, g.war->orderVoyage(unit, cell)) : Crossing{}; }
+bool aboard(const Game& g, int unit, double& x, double& y) {
+    if (!g.war || g.war->units[size_t(unit)].state != campaign::State::OnShip) return false;
+    const Voyage* v = g.war->sea.voyage(unit);
+    if (!v) return false;
+    const Merchant m = g.war->sea.steamer(*v, std::min(v->ships - 1, std::countr_one(v->sunk)), g.minutes() / 60);
+    return x = m.x, y = m.y, true;
+}
 std::string crossingNow(const Game& g, int unit) {
     const Voyage* v = g.war && g.war->sea ? g.war->sea.voyage(unit) : nullptr;
     if (!v) return "";

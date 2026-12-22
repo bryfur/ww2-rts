@@ -171,7 +171,11 @@ Merchant Navy::steamer(const Voyage& v, int i, double hours) const {
     const Convoy c{kTroops, v.id, false};
     const int columns = std::max<int>(1, v.line.columns), column = i % columns, row = i / columns;
     const double first = made(c, hours) - row * kAstern;
-    const Pose p = station(c, std::clamp(first, 0.0, std::max(0.0, v.line.length - row * 200.0)), (column - (columns - 1) * 0.5) * kColumns);
+    // In harbour they lie one behind the other along the way in, two abreast; off a shore in the order in which they came.
+    const bool in = v.leg <= Voyage::Loading || (v.leg == Voyage::Landing && !v.what.shore);
+    const double along_ = 120 + i / 2 * 190.0;
+    const Pose p = in ? station(c, std::clamp(v.leg <= Voyage::Loading ? along_ : v.line.length - along_, 0.0, v.line.length), (i % 2 ? 1 : -1) * 120.0)      // station() draws what is beside the middle in to a quarter there
+                      : station(c, std::clamp(first, 0.0, std::max(0.0, v.line.length - row * 200.0)), (column - (columns - 1) * 0.5) * kColumns);
     m.route = kTroops, m.number = int(v.id * 64 + i), m.convoy = v.id, m.x = p.x, m.y = p.y, m.heading = p.heading, m.tons = kSteamer, m.flag = v.what.nation, m.look = book->steamers[i % 2];
     m.speed = v.leg == Voyage::Sailing && first > 0 && first < v.line.length - row * 200.0 ? p.speed : 0;
     return m;

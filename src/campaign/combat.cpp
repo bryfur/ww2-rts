@@ -41,7 +41,8 @@ void Campaign::fight() {
         Unit& u = units[i];
         if (u.assault < 0) continue;
         bool there = false;
-        for (int j : at(u.assault)) there |= enemies(u.nation, units[size_t(j)].nation) && units[size_t(j)].state != State::Away;
+        if (companies && u.state == State::Away) continue;      // what it attacks in its battle
+        for (int j : at(u.assault)) there |= enemies(u.nation, units[size_t(j)].nation) && (companies || units[size_t(j)].state != State::Away);
         if (!u.inField() || u.state == State::Away || g.apart(u.cell, u.assault) != 1) { u.assault = -1; continue; }
         if (!there) {                                           // they have gone: follow
             if (u.next < 0 && cost(u, u.cell, g.direction(u.cell, u.assault)) >= 0 && at(u.assault).size() < 3) u.path.push_back(u.assault);
@@ -50,6 +51,7 @@ void Campaign::fight() {
         }
         attacks.push_back({u.assault, int(i)});
     }
+    if (companies) return;                                      // battles open on them at the end of the hour
     std::sort(attacks.begin(), attacks.end());
     const float tempo = night() ? 0.35f : 1.0f;
 

@@ -21,7 +21,7 @@ void Campaign::send(Unit& u, Mission m, int cell, int delay) {
 
 void Campaign::command() {
     auto deliver = [&] {
-        for (Unit& u : units) if (u.nextTarget >= 0 && u.nextIn <= 0 && !u.gone_() && u.train == Rail::None && u.state != State::Away) {
+        for (Unit& u : units) if (u.nextTarget >= 0 && u.nextIn <= 0 && !u.gone_() && u.train == Rail::None && (companies || u.state != State::Away)) {
             if (u.mission != u.nextMission || u.target != u.nextTarget) u.path.clear(), u.assault = u.nextMission == Mission::Attack ? u.assault : -1;
             u.mission = u.nextMission, u.target = u.nextTarget, u.nextTarget = -1, u.reason = Reason::None;
         }
@@ -53,7 +53,7 @@ void Campaign::command() {
     deliver();                                                  // orders without delay, on the first morning
     for (size_t i = 0; i < units.size(); ++i) {
         const Unit& u = units[i];
-        if (war(u.nation) && u.inField() && u.train == Rail::None && u.state != State::Mobilising && u.state != State::Away && (hour + int(i)) % 3 == 0) drill(int(i));
+        if (war(u.nation) && u.inField() && u.train == Rail::None && u.state != State::Mobilising && (companies || u.state != State::Away) && (hour + int(i)) % 3 == 0) drill(int(i));
     }
 }
 
@@ -85,7 +85,7 @@ Campaign::Force Campaign::gather(int index) const {
     std::vector<int> all;
     for (int i : under_[size_t(index)]) {
         const Unit& u = units[size_t(i)];
-        if (!u.inField() || u.held || u.state == State::Mobilising || u.state == State::Away || u.train != Rail::None || types[size_t(u.type)].kind == Type::Fortress) continue;
+        if (!u.inField() || u.held || u.state == State::Mobilising || (u.state == State::Away && !companies) || u.train != Rail::None || types[size_t(u.type)].kind == Type::Fortress) continue;
         if (u.hq != index && u.hq >= 0 && hqs[size_t(u.hq)].held) continue;             // the player leads that corps himself
         all.push_back(i);
         if (hour >= u.detached) f.units.push_back(i);
@@ -452,7 +452,7 @@ void Campaign::defend(int index) {
     const uint8_t me = q.nation;
     const Nation& nation = nations[me];
     std::vector<int> mine;
-    for (int i : under_[size_t(index)]) if (const Unit& u = units[size_t(i)]; u.inField() && u.state != State::Mobilising && u.state != State::Away && u.train == Rail::None && !u.held && hour >= u.detached && (u.hq == index || u.hq < 0 || !hqs[size_t(u.hq)].held)) mine.push_back(i);
+    for (int i : under_[size_t(index)]) if (const Unit& u = units[size_t(i)]; u.inField() && u.state != State::Mobilising && (companies || u.state != State::Away) && u.train == Rail::None && !u.held && hour >= u.detached && (u.hq == index || u.hq < 0 || !hqs[size_t(u.hq)].held)) mine.push_back(i);
     q.until = hour + 6;
     q.options.clear();
     if (mine.empty()) return;

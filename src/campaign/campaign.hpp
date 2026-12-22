@@ -372,6 +372,11 @@ public:
     Sector open(const std::vector<int>& units);                 // these divisions only
     Sector open(int cell, int reach);                           // all within so many squares
     void close(const Outcome& o);
+    // How it stands in the middle: losses, spirit and places are booked, and the divisions stay in their battle.
+    void book(const Outcome& o, bool back = false);
+    // Every fight is a battle of companies (battlefield::Fights): fight() leaves the assaults to it, and staffs go on giving
+    // orders to divisions that are in one.
+    bool companies = false;
 
     bool enemies(uint8_t a, uint8_t b) const { return nations[a].foes >> b & 1; }
     bool friends(uint8_t a, uint8_t b) const { return a == b || (nations[a].friends >> b & 1); }

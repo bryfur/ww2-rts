@@ -27,7 +27,9 @@ Sector Campaign::open(int cell, int reach) {
     return s;
 }
 
-void Campaign::close(const Outcome& o) {
+void Campaign::close(const Outcome& o) { book(o, true); }
+
+void Campaign::book(const Outcome& o, bool home_) {
     std::vector<int> back;
     for (auto& l : o.lines) {
         if (l.unit < 0 || size_t(l.unit) >= units.size()) continue;
@@ -44,6 +46,10 @@ void Campaign::close(const Outcome& o) {
         if (l.fuel >= 0) u.fuel = int16_t(std::min(l.fuel, 1000));
         if (l.cell >= 0 && size_t(l.cell) < ground->size() && ground->land[size_t(l.cell)] && l.cell != u.cell && (friends(u.nation, owner[size_t(l.cell)]) || enemies(u.nation, owner[size_t(l.cell)])))
             u.cell = l.cell, u.path.clear();
+        if (!home_) {
+            if (u.men * 100 < u.start * 15) leave(u, u.cut > 24 ? State::Captured : State::Destroyed, u.cut > 24 ? 85 : 50);      // what is left of it does not count as a division
+            continue;
+        }
         u.assault = -1;
         u.state = u.men <= 0 ? State::Destroyed : u.cohesion < 200 ? State::Routed : u.cohesion < 400 ? State::Withdrawing : State::Ready;
         if (u.gone_()) u.endCell = u.cell, u.endHour = hour, u.toll += u.lost;
@@ -56,7 +62,7 @@ void Campaign::close(const Outcome& o) {
         n.dead += lost - taken, n.prisoners += taken, n.tanksLost += t.tanks - tanks;
         t.men = men, t.tanks = int16_t(tanks), t.guns = int16_t(std::clamp<int>(l.guns, 0, t.guns));
     }
-    for (auto& u : units) if (u.state == State::Away && (!o.sector || u.sector == o.sector)) u.state = u.was;                     // not mentioned: nothing happened to it
+    if (home_) for (auto& u : units) if (u.state == State::Away && (!o.sector || u.sector == o.sector)) u.state = u.was;                     // not mentioned: nothing happened to it
     rebuild();
     for (int i : back) if (Unit& u = units[size_t(i)]; u.inField() && enemies(u.nation, owner[size_t(u.cell)])) take(u.cell, u.nation);
 }

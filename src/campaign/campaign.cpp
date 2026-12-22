@@ -274,7 +274,13 @@ void Campaign::hold() {
 void Campaign::rest() {
     for (size_t i = 0; i < units.size(); ++i) {
         Unit& u = units[i];
-        if (u.gone_() || u.state == State::Away) continue;
+        if (u.gone_()) continue;
+        if (u.state == State::Away) {                           // its companies tire, dig and lose heart in their battle; bread is eaten here
+            if (!companies) continue;
+            u.supply = int16_t(std::max(0, u.supply - 6)), u.toll += u.lost, u.lost = 0;
+            if (u.cut > 72 && u.supply == 0 && u.cohesion < 130) leave(u, State::Captured, 85);
+            continue;
+        }
         if (u.state == State::Mobilising && hour >= u.ready) { u.state = State::Ready; if (u.home) u.home = false, u.men = u.start; }
         // The date in the data is when it can fight, at the front: it leaves its garrison by rail some days before.
         if (u.state == State::Mobilising && !u.home && hour >= u.ready - 60 && u.hq >= 0 && war(u.nation) && !u.held) {

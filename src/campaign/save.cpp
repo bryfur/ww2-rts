@@ -46,7 +46,7 @@ struct Reader {
 
 template <class A> void Campaign::visit(A& a) {
     auto all = [&](auto&... v) { (a.number(v), ...); };
-    all(hour, version, seed, player, pactHour, sectors);
+    all(hour, version, seed, player, pactHour, sectors, companies);
     a.list(nations, [&](Nation& n) { a.text(n.name), all(n.skill, n.planHours, n.boldness, n.replace, n.foes, n.friends, n.warSince, n.dead, n.prisoners, n.interned, n.scattered, n.tanksLost, n.planesLost, n.start, n.rear, n.rearLeft, n.fallen); });
     bool backed = bool(home);
     a.number(backed);

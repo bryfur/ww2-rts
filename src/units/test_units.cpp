@@ -500,6 +500,40 @@ int main() {
         if (!shots || from * 100 < shots * 95) fail("only " + std::to_string(from) + " of " + std::to_string(shots) + " shots of a company in other dress come from its weapons");
     }
 
+    // At rest in a hamlet of one, two or three yards nobody heaps a whole company into them.
+    {
+        sim::Battle r;
+        scenario::mokra(world, r, scene, {});
+        size_t foot = 0;
+        while (foot < r.companies.size() && units::castOf(r.companies[foot].type, r.companies[foot].side).travel != units::Travel::Foot) ++foot;
+        if (foot == r.companies.size()) foot = 0;               // riders then: men and horses
+        int hamlets = 0;
+        size_t thickest = 0;
+        units::Land ground;
+        ground.ox = scene.x, ground.oy = scene.y;
+        for (int y = 2000; y < r.ground.h * r.ground.cell - 2000 && hamlets < 12; y += 700) for (int x = 2000; x < r.ground.w * r.ground.cell - 2000 && hamlets < 12; x += 700) {
+            for (int q = 0; q < 9; ++q) ground.load(world, scene.x + x + (q % 3 - 1) * 200, scene.y + y + (q / 3 - 1) * 200);
+            const size_t yards = ground.yards(float(x), float(y), 130, 24).size();
+            if (!yards || yards > 3) continue;
+            ++hamlets;
+            auto& c = r.companies[foot];
+            c.x = x * 10, c.y = y * 10, c.path.clear(), c.dug = 0, c.moving = c.fired = false, c.target = -1, c.suppression = 0;
+            units::Field f;
+            f.land.ox = scene.x, f.land.oy = scene.y;
+            for (int q = 0; q < 9; ++q) f.land.load(world, scene.x + x + (q % 3 - 1) * 200, scene.y + y + (q / 3 - 1) * 200);
+            f.show(r, r);
+            const auto& bodies = f.bodies(int(foot));
+            if (f.tracks[foot].s[2].form != units::Rest) { fail("a company left alone does not rest"); break; }
+            for (size_t i = 0; i < bodies.size(); ++i) {
+                size_t near = 0;
+                for (size_t k = 0; k < bodies.size(); ++k) near += std::hypot(bodies[i].x1 - bodies[k].x1, bodies[i].y1 - bodies[k].y1) < 4.5f;
+                thickest = std::max(thickest, near);
+            }
+        }
+        printf("quarters in %d hamlets: at most %zu men and horses within 4.5 m of one\n", hamlets, thickest);
+        if (hamlets < 5 || thickest > 26) fail("a company at rest stands in a heap");
+    }
+
     // Nobody skates: whoever is drawn at a pace between life and twenty times that seems to move as fast as such a thing can,
     // from any height. And while the pace and the height change nobody jumps, turns back or is late.
     {

@@ -4,6 +4,7 @@
 #include "ui.hpp"
 #include "calendar.hpp"
 #include <algorithm>
+#include <cstdlib>
 
 namespace ui {
 using namespace campaign;
@@ -12,6 +13,10 @@ static const char* const kSure[] = {"a guess", "likely", "sure"};
 static const char* const kStage[] = {"It rests", "The question is raised", "They talk", "A conference sits", "Agreed: the land is handed over", "Troops are on the march", "It is war", "It is settled", "It is taken", "The claim rests"};
 static int question(const Campaign& c, const std::string& id) { return c.cabinets ? c.cabinets.data->question(id) : -1; }
 static bool lasts(const States::Crisis& k) { return k.stage > States::Quiet && k.stage < States::Settled; }
+
+// One switch for all of it. Until the campaign has it, the player decides.
+template <class C> static bool playerDecides() { if constexpr (requires { C::playerDecides; }) return C::playerDecides; else return true; }
+bool Ui::decides() { static const bool governed = std::getenv("WW2_GOVERNED") != nullptr; return !governed && playerDecides<Campaign>(); }       // the variable is for tests of the other way
 
 // The papers that the governments bring, made anew every hour; answers go to where they are decided.
 void Ui::governments(app::Game& g) {
@@ -47,6 +52,7 @@ void Ui::governments(app::Game& g) {
         }
         if (q.text.empty()) q.text = "The Chancellery asks for the consent of the High Command.";
         q.answers = {{"Agreed", "On " + dateOf(a.due) + "."}, {"Not yet", "It comes back after three months."}, {"No", "The claim rests for four to nine months, then it is raised again."}};
+        if (!decides()) q.kind = app::Paper::Notice, q.state = true, q.answers.clear(), q.text += "\nThe Chancellery has decided it, for " + dateOf(a.due) + ".";
         put(std::move(q));
     }
     for (size_t i = 0; i < d.questions.size(); ++i) {
@@ -110,7 +116,7 @@ void Ui::crisisSheet(Paint& p, app::Game& g, const app::Paper& q) {
     std::vector<std::vector<std::string>> words;
     size_t longest = 0;
     for (auto& a : all) words.push_back(p.wrap(a.r.text, 12.5f, col - 22 * s)), longest = std::max(longest, words.back().size());
-    const bool mine = k.claimant == me;
+    const bool mine = k.claimant == me && decides();
     const float high = (236 + float(longest) * 16 + (mine ? 40 : 0)) * s, x0 = std::floor(p.v.w / 2 - wide / 2), y0 = std::floor(p.v.h / 2 - high / 2);
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, 45));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
@@ -143,6 +149,7 @@ void Ui::crisisSheet(Paint& p, app::Game& g, const app::Paper& q) {
     }
     y = y0 + high - (mine ? 98 : 58) * s;
     p.sign(x, y, "Dark: what it has done. Outlined: what our diplomats expect of it.", 12, kFaint);
+    if (!decides() && k.claimant == me) p.sign(x, y + 24 * s, "The Chancellery leads these talks.", 13, kInk);
     if (mine) {
         y += 14 * s;
         const bool talks = k.stage == States::Talks, before = k.stage >= States::Talks && k.stage <= States::Agreed;

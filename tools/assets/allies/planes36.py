@@ -2,7 +2,7 @@
 Run: tools/assets/blender tools/assets/allies/planes36.py bloch200|potez25|ms225|hart|audax|demon|fury|gauntlet [--look]
 
 Length and span are those of the English Wikipedia's tables (read December 2026) and are forced on the shape at the end (air.exact); outlines by eye after photographs on Commons; heights along the body and the chords of the wings
-are guesses within some 10 cm. Britain: the aluminium dope of peace with bright roundels of red, white and blue. France: one dark green or grey-blue, natural metal nowhere; which squadron had which shade is ours.
+are guesses within some 10 cm. Britain: the aluminium dope of peace with bright roundels of red, white and blue. France: dark green, engines under bare metal; which squadron had which shade is ours.
 """
 import sys, os; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..', 'guns')); sys.path.append(HERE)
 from air import *
@@ -14,7 +14,7 @@ from horse_fr import run
 SILVER, SILVER2 = (.560, .572, .575), (.540, .552, .558)
 def coat(*a, **k): c = paints(*a, **k); c['metal'] = c['bare']; return c                                  # metal: bare sheet that counts for the length
 silver = lambda line=None: coat(SILVER, SILVER2, line=line, wear=.12)
-FRNIGHT, FRGREEN, FRSILVER, FRSKY = (.235, .250, .190), (.300, .330, .225), (.600, .615, .610), (.430, .500, .560)
+FRNIGHT, FRGREEN, FRSILVER = (.235, .250, .190), (.300, .330, .225), (.600, .615, .610)
 
 
 def tailskid(h, x, z0, z): h.beam((x + .25, 0, z0), (x, 0, z), .05, .06, 'steel')
@@ -83,9 +83,9 @@ def gauntlet():
 
 
 def ms225():
-    """Morane-Saulnier MS.225, a parasol of 1932: length 7.25, span 10.56, height 3.26. One slightly swept wing on two pairs of struts that stand on the body and the legs."""
-    g = Model('MS225', coat(FRSKY, FRSILVER, line=1.10)); h = g.part('hull'); Z = 1.62
-    secs = [(-4.4, Z + .20, .05, .10, .12), (-3.2, Z + .15, .20, .28, .30), (-1.6, Z + .06, .40, .48, .50), (-.1, Z, .50, .54, .56), (1.36, Z, .55, .55, .56)]; loft(h, secs, 'paint', 16); hw = half_width(secs)
+    """Morane-Saulnier MS.225, a parasol of 1932: length 7.25, span 10.56, height 3.26. One slightly swept wing on two pairs of struts that stand on the body and the legs. Dark green with a forebody of bare metal, after a photograph of 1932 (L'Aerophile, on Commons)."""
+    g = Model('MS225', coat(FRGREEN, tuple(v * 1.08 for v in FRGREEN))); h = g.part('hull'); Z = 1.62
+    secs = [(-4.4, Z + .20, .05, .10, .12), (-3.2, Z + .15, .20, .28, .30), (-1.6, Z + .06, .40, .48, .50), (.10, Z, .505, .54, .56), (1.36, Z, .55, .55, .56)]; loft(h, secs[:4], 'paint', 16, caps=(1, 0)); loft(h, secs[3:], 'metal', 16, caps=(0, 1)); hw = half_width(secs)      # the forebody of bare metal
     radial(h, 1.85, 0, Z, .60, .55, 'metal', open_=True); headrest(h, -1.05, Z + .46, .20, .22, 1.8); windscreen(h, -.40, Z + .50, .19, .27)
     w = Wing([(.0, 1.00, 1.75, Z + .98, .13), (1.0, .98, 1.85, Z + .98, .13), (3.8, .62, 1.80, Z + 1.02, .13), (4.8, .30, 1.35, Z + 1.04, .11), (5.28, -.12, .55, Z + 1.05, .08)]); w.draw(h, 'paint'); rounds(h, w, hw, -.15, 4.15, FR(.56), FR(.56))
     for s in (-1, 1):
@@ -93,6 +93,7 @@ def ms225():
         for q, y in ((0, 2.55), (1, 2.60)): h.beam((.72 - .75 * q, s * .42, Z - .46), (.62 - .95 * q, s * y, w.top(.62 - .95 * q, y, -1)), .13, .045, 'paint2')        # the long pair
         h.beam((.45, s * 1.35, Z + .16), (.40, s * 1.05, w.top(.40, 1.05, -1)), .06, .03, 'paint2'); h.beam((.70, s * .32, Z + .44), (.55, s * .42, w.top(.55, .42, -1)), .07, .03, 'paint2'); h.beam((-.05, s * .32, Z + .46), (-.25, s * .42, w.top(-.25, .42, -1)), .07, .03, 'paint2')
         leg(h, 1.02, s * 1.0, .37, .14, (.95, .42, Z - .42), (.05, .42, Z - .45)); h.beam((1.0, s * .92, .40), (.80, s * 1.30, Z + .06), .07, .05, 'paint2')
+        loft(h, [(-.42, .40, .02, .03, .03), (-.20, .42, .10, .20, .12), (.10, .44, .12, .33, .14), (.32, .43, .09, .20, .12), (.42, .42, .03, .05, .05)], 'paint', 10, Matrix.Translation((1.02, s * 1.0, 0)))      # covers over the wheels
     fin(h, [(-3.35, Z + .40), (-3.8, Z + .98), (-4.15, Z + 1.14), (-4.6, Z + 1.05), (-4.85, Z + .68), (-4.85, Z + .08), (-4.6, Z - .08), (-3.7, Z + .1)], .09, 'paint'); stripes(h, (-4.82, -4.62, -4.42, -4.22), Z + .15, Z + 1.0); tailplane(h, 1.65, -3.35, 1.25, .90, Z + .28, struts=-.34); tailskid(h, -4.2, Z, Z - .50)
     propeller(g, (1.92, 0, Z), 1.45, blades=2, spin=(.30, .16), chord=.25, hub='metal'); stands(h, .95, 13); g.place('muzzle_mg', (1.2, .25, Z + .40)); g.place('seat_1', (-.75, 0, Z))
     return exact(g, 7.25, 10.56).build('aircraft')

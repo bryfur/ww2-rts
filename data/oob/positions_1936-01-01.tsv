@@ -424,6 +424,250 @@ gbr_d5	13th Infantry Brigade	regiment	line	1		Catterick Garrison	54.377	-1.722		
 gbr_d5	15th Infantry Brigade	regiment	line	2		York	53.958	-1.083			garrison				none	enwiki,memory	low	63	
 gbr_dc	1st Cavalry Brigade	regiment	scouts	1		Aldershot	51.248	-0.764			garrison				none	enwiki,memory	medium	63	
 gbr_dc	2nd Cavalry Brigade	regiment	scouts	2		Tidworth	51.231	-1.663			garrison				none	enwiki,memory	medium	0	
+sov_d1	1st Rifle Regiment	regiment	line	1		Moscow	55.750	37.620			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Moscow
+sov_d1	2nd Rifle Regiment	regiment	line	2		Moscow	55.750	37.620			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d1	3rd Rifle Regiment	regiment	line	3		Moscow	55.750	37.620			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d2	4th Rifle Regiment	regiment	line	1		Minsk	53.900	27.567			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Minsk
+sov_d2	5th Rifle Regiment	regiment	line	2		Minsk	53.900	27.567			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d2	6th Rifle Regiment	regiment	line	3		Minsk	53.900	27.567			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d3	7th Rifle Regiment	regiment	line	1		Sevastopol	44.608	33.521			garrison				none	rkka35 (1 July 1935)	high	59	The division's artillery regiment at Simferopol
+sov_d3	8th Rifle Regiment	regiment	line	2		Feodosiya	45.032	35.382			garrison				none	rkka35 (1 July 1935)	high	101	
+sov_d3	9th Rifle Regiment	regiment	line	3		Simferopol	44.957	34.111			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d4	10th Rifle Regiment	regiment	line	1		Slutsk	53.015	27.542			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Ureche
+sov_d4	11th Rifle Regiment	regiment	line	2		Slutsk	53.015	27.542			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d4	12th Rifle Regiment	regiment	line	3		Ureche	52.950	27.890			garrison				none	rkka35 (1 July 1935)	high	24	
+sov_d5	13th Rifle Regiment	regiment	line	1		Polotsk	55.488	28.786			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Polotsk
+sov_d5	14th Rifle Regiment	regiment	line	2		Polotsk	55.488	28.786			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d5	15th Rifle Regiment	regiment	line	3		Polotsk	55.488	28.786			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d6	16th Rifle Regiment	regiment	line	1		Oryol	52.969	36.079			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Oryol
+sov_d6	17th Rifle Regiment	regiment	line	2		Elets	52.614	38.509			garrison				none	rkka35 (1 July 1935)	high	169	
+sov_d6	18th Rifle Regiment	regiment	line	3		Livny	52.424	37.600			garrison				none	rkka35 (1 July 1935)	high	120	
+sov_d7	19th Rifle Regiment	regiment	line	1		Nezhin	51.048	31.888			garrison				none	rkka35 (1 July 1935)	high	64	The division's artillery regiment at Konotop
+sov_d7	20th Rifle Regiment	regiment	line	2		Chernigov	51.505	31.287			garrison				none	rkka35 (1 July 1935)	high	2	
+sov_d7	21st Rifle Regiment	regiment	line	3		Romny	50.740	33.495			garrison				none	rkka35 (1 July 1935)	high	175	
+sov_d8	22nd Rifle Regiment	regiment	line	1		Bobruysk	53.147	29.205			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Bobruysk
+sov_d8	23rd Rifle Regiment	regiment	line	2		Bobruysk	53.147	29.205			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d8	24th Rifle Regiment	regiment	line	3		Zhlobin	52.893	30.024			garrison				none	rkka35 (1 July 1935)	high	60	
+sov_g9	1st Caucasian Mountain Rifle Regiment	regiment	line	1		Batum	41.641	41.631			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Kutais
+sov_g9	2nd Caucasian Mountain Rifle Regiment	regiment	line	2		Akhalik	41.640	42.986			garrison				none	rkka35 (1 July 1935)	high	112	
+sov_g9	3rd Caucasian Mountain Rifle Regiment	regiment	line	3		Sukhum	43.007	40.989			garrison				none	rkka35 (1 July 1935)	high	161	
+sov_d10	28th Rifle Regiment	regiment	line	1		Vologda	59.224	39.884			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Vologda
+sov_d10	29th Rifle Regiment	regiment	line	2		Arkhangelsk	64.540	40.540			garrison				none	rkka35 (1 July 1935)	high	593	
+sov_d10	30th Rifle Regiment	regiment	line	3		Cherepovets	59.133	37.900			garrison				none	rkka35 (1 July 1935)	high	114	
+sov_d13	37th Rifle Regiment	regiment	line	1		Kamensk	48.320	40.260			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Kamensk
+sov_d13	38th Rifle Regiment	regiment	line	2		Millerovo	48.925	40.400			garrison				none	rkka35 (1 July 1935)	high	68	
+sov_d13	39th Rifle Regiment	regiment	line	3		Morozovskaya	48.350	41.830			garrison				none	rkka35 (1 July 1935)	high	116	
+sov_d14	40th Rifle Regiment	regiment	line	1		Vladimir	56.139	40.400			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Vladimir
+sov_d14	41st Rifle Regiment	regiment	line	2		Murom	55.569	42.024			garrison				none	rkka35 (1 July 1935)	high	119	
+sov_d14	42nd Rifle Regiment	regiment	line	3		Shuya	56.849	41.387			garrison				none	rkka35 (1 July 1935)	high	100	
+sov_d15	43rd Rifle Regiment	regiment	line	1		Kirovo	48.508	32.266			garrison				none	rkka35 (1 July 1935)	high	172	The division's artillery regiment at Nikolaev
+sov_d15	44th Rifle Regiment	regiment	line	2		Nikolaev	46.976	31.993			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d15	45th Rifle Regiment	regiment	line	3		Kherson	46.637	32.615			garrison				none	rkka35 (1 July 1935)	high	60	
+sov_d16	12th Turkestan Rifle Regiment	regiment	line	1		Kingisepp	59.376	28.614			garrison				none	rkka35 (1 July 1935)	high	180	The division's artillery regiment at Medved
+sov_d16	46th Rifle Regiment	regiment	line	2		Novgorod	58.521	31.271			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d16	48th Rifle Regiment	regiment	line	3		Staraya Russa	57.996	31.360			garrison				none	rkka35 (1 July 1935)	high	59	
+sov_d17	49th Rifle Regiment	regiment	line	1		Gorky	56.329	44.002			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Gorky
+sov_d17	50th Rifle Regiment	regiment	line	2		Gorky	56.329	44.002			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d17	51st Rifle Regiment	regiment	line	3		Arzamas	55.396	43.838			garrison				none	rkka35 (1 July 1935)	high	104	
+sov_d19	55th Rifle Regiment	regiment	line	1		Voronezh	51.668	39.192			garrison				none	rkka35 (1 July 1935)	high	1	II at Staryy Oskol, III at Gryazi. The division's artillery regiment at Voronezh
+sov_d19	56th Rifle Regiment	regiment	line	2		Bobrov	51.098	40.030			garrison				none	rkka35 (1 July 1935)	high	86	II at Novokhopersk, III at Buturlinovka
+sov_d19	57th Rifle Regiment	regiment	line	3		Ostrogozhsk	50.866	39.078			garrison				none	rkka35 (1 July 1935)	high	90	II at Valuyki, III at Alekseevka
+sov_g20	10th Caucasian Mountain Rifle Regiment	regiment	line	1		Leninakan	40.793	43.846			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Leninakan
+sov_g20	11th Caucasian Mountain Rifle Regiment	regiment	line	2		Leninakan	40.793	43.846			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_g20	12th Caucasian Mountain Rifle Regiment	regiment	line	3		Baku	40.380	49.850			garrison				none	rkka35 (1 July 1935)	high	509	
+sov_d22	64th Rifle Regiment	regiment	line	1		Stavropol	45.034	41.964			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Novorossiysk
+sov_d22	65th Rifle Regiment	regiment	line	2		Stavropol	45.034	41.964			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d22	66th Rifle Regiment	regiment	line	3		Novorossiysk	44.732	37.762			garrison				none	rkka35 (1 July 1935)	high	333	
+sov_d23	67th Rifle Regiment	regiment	line	1		Chuguev	49.835	36.687			garrison				none	rkka35 (1 July 1935)	high	37	The division's artillery regiment at Kharkov
+sov_d23	68th Rifle Regiment	regiment	line	2		Akhtyrka	50.309	34.895			garrison				none	rkka35 (1 July 1935)	high	102	
+sov_d23	69th Rifle Regiment	regiment	line	3		Kharkov	49.982	36.255			garrison				none	rkka35 (1 July 1935)	high	2	
+sov_d24	70th Rifle Regiment	regiment	line	1		Vinnitsa	49.232	28.469			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Vinnitsa
+sov_d24	71st Rifle Regiment	regiment	line	2		Vinnitsa	49.232	28.469			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d24	72nd Rifle Regiment	regiment	line	3		Khmelnik	49.558	27.957			garrison				none	rkka35 (1 July 1935)	high	52	
+sov_d25	73rd Rifle Regiment	regiment	line	1		Poltava	49.589	34.554			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Kremenchug
+sov_d25	74th Rifle Regiment	regiment	line	2		Poltava	49.589	34.554			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d25	75th Rifle Regiment	regiment	line	3		Kremenchug	49.063	33.405			garrison				none	rkka35 (1 July 1935)	high	102	
+sov_d27	79th Rifle Regiment	regiment	line	1		Lepel	54.881	28.699			garrison				none	rkka35 (1 July 1935)	high	102	The division's artillery regiment at Vitebsk
+sov_d27	80th Rifle Regiment	regiment	line	2		Vitebsk	55.190	30.205			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d27	81st Rifle Regiment	regiment	line	3		Vitebsk	55.190	30.205			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_g28	82nd Mountain Rifle Regiment	regiment	line	1		Groznyy	43.312	45.689			garrison				none	rkka35 (1 July 1935)	high	88	The division's artillery regiment at Ordzhonikidze
+sov_g28	83rd Mountain Rifle Regiment	regiment	line	2		Buynaksk	42.818	47.127			garrison				none	rkka35 (1 July 1935)	high	201	
+sov_g28	84th Mountain Rifle Regiment	regiment	line	3		Ordzhonikidze	43.041	44.670			garrison				none	rkka35 (1 July 1935)	high	2	
+sov_d29	85th Rifle Regiment	regiment	line	1		Gzhatsk	55.550	35.000			garrison				none	rkka35 (1 July 1935)	high	59	The division's artillery regiment at Sychevka
+sov_d29	86th Rifle Regiment	regiment	line	2		Vyazma	55.210	34.297			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d29	87th Rifle Regiment	regiment	line	3		Dorogobuzh	54.915	33.299			garrison				none	rkka35 (1 July 1935)	high	71	
+sov_d30	88th Rifle Regiment	regiment	line	1		Pavlograd	48.532	35.869			garrison				none	rkka35 (1 July 1935)	high	62	The division's artillery regiment at Dnepropetrovsk
+sov_d30	89th Rifle Regiment	regiment	line	2		Dnepropetrovsk	48.467	35.041			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d30	90th Rifle Regiment	regiment	line	3		Zaporozhe	47.852	35.117			garrison				none	rkka35 (1 July 1935)	high	68	
+sov_d31	91st Rifle Regiment	regiment	line	1		Astrakhan	46.350	48.041			garrison				none	rkka35 (1 July 1935)	high	373	The division's artillery regiment at Stalingrad
+sov_d31	92nd Rifle Regiment	regiment	line	2		Stalingrad	48.714	44.498			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d31	93rd Rifle Regiment	regiment	line	3		Stalingrad	48.714	44.498			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d33	97th Rifle Regiment	regiment	line	1		Chausy	53.807	30.966			garrison				none	rkka35 (1 July 1935)	high	42	The division's artillery regiment at Mogilev
+sov_d33	98th Rifle Regiment	regiment	line	2		Bykhov	53.520	30.240			garrison				none	rkka35 (1 July 1935)	high	43	
+sov_d33	99th Rifle Regiment	regiment	line	3		Mogilev	53.909	30.340			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d37	109th Rifle Regiment	regiment	line	1		Kalinkovichi	52.132	29.326			garrison				none	rkka35 (1 July 1935)	high	77	The division's artillery regiment at Rechitsa
+sov_d37	110th Rifle Regiment	regiment	line	2		Novozybkov	52.537	31.937			garrison				none	rkka35 (1 July 1935)	high	107	
+sov_d37	111th Rifle Regiment	regiment	line	3		Rechitsa	52.362	30.392			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d38	25th Rifle Regiment	regiment	line	1		Taganrog	47.236	38.905			garrison				none	rkka35 (1 July 1935)	high	62	The division's artillery regiment at Rostov-on-Don
+sov_d38	26th Rifle Regiment	regiment	line	2		Eysk	46.693	38.279			garrison				none	rkka35 (1 July 1935)	high	125	
+sov_d38	27th Rifle Regiment	regiment	line	3		Rostov-on-Don	47.220	39.708			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d41	121st Rifle Regiment	regiment	line	1		Krivoy Rog	47.906	33.394			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Krivoy Rog
+sov_d41	122nd Rifle Regiment	regiment	line	2		Aleksandriya	48.675	33.118			garrison				none	rkka35 (1 July 1935)	high	87	
+sov_d41	123rd Rifle Regiment	regiment	line	3		Nikopol	47.568	34.391			garrison				none	rkka35 (1 July 1935)	high	84	
+sov_d43	127th Rifle Regiment	regiment	line	1		Sebezh	56.287	28.483			garrison				none	rkka35 (1 July 1935)	high	126	The division's artillery regiment at Velikiye Luki
+sov_d43	128th Rifle Regiment	regiment	line	2		Idritsa	56.332	28.893			garrison				none	rkka35 (1 July 1935)	high	100	
+sov_d43	129th Rifle Regiment	regiment	line	3		Velikiye Luki	56.341	30.544			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d44	130th Rifle Regiment	regiment	line	1		Zhitomir	50.262	28.679			garrison				none	rkka35 (1 July 1935)	high	2	The division's artillery regiment at Zhitomir
+sov_d44	131st Rifle Regiment	regiment	line	2		Novograd-Volynsky	50.590	27.620			garrison				none	rkka35 (1 July 1935)	high	83	
+sov_d44	132nd Rifle Regiment	regiment	line	3		Zhitomir	50.262	28.679			garrison				none	rkka35 (1 July 1935)	high	2	
+sov_d46	136th Rifle Regiment	regiment	line	1		Luginy	51.080	28.400			garrison				none	rkka35 (1 July 1935)	high	22	The division's artillery regiment at Korosten
+sov_d46	137th Rifle Regiment	regiment	line	2		Korosten	50.951	28.639			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d46	138th Rifle Regiment	regiment	line	3		Malin	50.768	29.242			garrison				none	rkka35 (1 July 1935)	high	47	
+sov_g47	1st Georgian Mountain Rifle Regiment	regiment	line	1		Tiflis	41.691	44.834			garrison				none	rkka35 (1 July 1935)	high	187	The division's artillery regiment at Kutais
+sov_g47	2nd Georgian Mountain Rifle Regiment	regiment	line	2		Batum	41.641	41.631			garrison				none	rkka35 (1 July 1935)	high	111	
+sov_g47	4th Georgian Mountain Rifle Regiment	regiment	line	3		Kutais	42.268	42.695			garrison				none	rkka35 (1 July 1935)	high	2	
+sov_d48	142nd Rifle Regiment	regiment	line	1		Rzhev	56.263	34.329			garrison				none	rkka35 (1 July 1935)	high	117	The division's artillery regiment at Kalinin
+sov_d48	143rd Rifle Regiment	regiment	line	2		Kalinin	56.858	35.901			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d48	144th Rifle Regiment	regiment	line	3		Vyshny Volochek	57.589	34.569			garrison				none	rkka35 (1 July 1935)	high	114	
+sov_d49	145th Rifle Regiment	regiment	line	1		Kostroma	57.766	40.928			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Kostroma
+sov_d49	146th Rifle Regiment	regiment	line	2		Kineshma	57.437	42.128			garrison				none	rkka35 (1 July 1935)	high	80	
+sov_d49	147th Rifle Regiment	regiment	line	3		Buy	58.480	41.536			garrison				none	rkka35 (1 July 1935)	high	87	
+sov_d51	151st Rifle Regiment	regiment	line	1		Odessa	46.486	30.744			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Odessa
+sov_d51	152nd Rifle Regiment	regiment	line	2		Tiraspol	46.843	29.628			garrison				none	rkka35 (1 July 1935)	high	93	
+sov_d51	153rd Rifle Regiment	regiment	line	3		Odessa	46.486	30.744			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d53	157th Rifle Regiment	regiment	line	1		Engels	51.484	46.105			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Pugachev
+sov_d53	158th Rifle Regiment	regiment	line	2		Krasnyy Kut	50.950	46.969			garrison				none	rkka35 (1 July 1935)	high	84	
+sov_d53	159th Rifle Regiment	regiment	line	3		Pugachev	52.010	48.800			garrison				none	rkka35 (1 July 1935)	high	193	
+sov_d55	163rd Rifle Regiment	regiment	line	1		Belgorod	50.603	36.581			garrison				none	rkka35 (1 July 1935)	high	128	The division's artillery regiment at Kursk
+sov_d55	164th Rifle Regiment	regiment	line	2		Rylsk	51.571	34.683			garrison				none	rkka35 (1 July 1935)	high	105	
+sov_d55	165th Rifle Regiment	regiment	line	3		Kursk	51.727	36.185			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d56	166th Rifle Regiment	regiment	line	1		Opochka	56.714	28.663			garrison				none	rkka35 (1 July 1935)	high	125	The division's artillery regiment at Pskov
+sov_d56	167th Rifle Regiment	regiment	line	2		Pskov	57.819	28.332			garrison				none	rkka35 (1 July 1935)	high	0	III at Ostrov
+sov_d56	168th Rifle Regiment	regiment	line	3		Porkhov	57.765	29.556			garrison				none	rkka35 (1 July 1935)	high	73	
+sov_d58	172nd Rifle Regiment	regiment	line	1		Zolotonosha	49.669	32.036			garrison				none	rkka35 (1 July 1935)	high	26	The division's artillery regiment at Cherkassy
+sov_d58	173rd Rifle Regiment	regiment	line	2		Smela	49.233	31.884			garrison				none	rkka35 (1 July 1935)	high	26	
+sov_d58	174th Rifle Regiment	regiment	line	3		Pervomaysk	48.045	30.848			garrison				none	rkka35 (1 July 1935)	high	179	
+sov_d60	5th Caucasian Rifle Regiment	regiment	line	1		Ovruch	51.327	28.802			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Ovruch
+sov_d60	6th Caucasian Rifle Regiment	regiment	line	2		Yanov	50.940	29.902			garrison				none	rkka35 (1 July 1935)	high	88	
+sov_d60	7th Caucasian Rifle Regiment	regiment	line	3		Ovruch	51.327	28.802			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d61	181st Rifle Regiment	regiment	line	1		Serdobsk	52.459	44.217			garrison				none	rkka35 (1 July 1935)	high	124	The division's artillery regiment at Balashov
+sov_d61	182nd Rifle Regiment	regiment	line	2		Kamyshin	50.089	45.413			garrison				none	rkka35 (1 July 1935)	high	226	
+sov_d61	183rd Rifle Regiment	regiment	line	3		Uryupinsk	50.806	42.009			garrison				none	rkka35 (1 July 1935)	high	116	
+sov_d62	4th Turkestan Rifle Regiment	regiment	line	1		Vasilkov	50.180	30.312			garrison				none	rkka35 (1 July 1935)	high	44	The division's artillery regiment at Belaya Tserkov
+sov_d62	5th Turkestan Rifle Regiment	regiment	line	2		Belaya Tserkov	49.799	30.116			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d62	6th Rifle Regiment	regiment	line	3		Pereyaslavl	50.067	31.450			garrison				none	rkka35 (1 July 1935)	high	100	
+sov_g63	5th Georgian Rifle Regiment	regiment	line	1		Telav	41.920	45.470			garrison				none	rkka35 (1 July 1935)	high	61	The division's artillery regiment at Tiflis
+sov_g63	6th Georgian Rifle Regiment	regiment	line	2		Tiflis	41.691	44.834			garrison				none	rkka35 (1 July 1935)	high	3	
+sov_g63	7th Georgian Rifle Regiment	regiment	line	3		Gori	41.985	44.113			garrison				none	rkka35 (1 July 1935)	high	65	
+sov_d64	190th Rifle Regiment	regiment	line	1		Smolensk	54.778	32.051			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Smolensk
+sov_d64	191st Rifle Regiment	regiment	line	2		Roslavl	53.954	32.864			garrison				none	rkka35 (1 July 1935)	high	106	
+sov_d64	192nd Rifle Regiment	regiment	line	3		Orsha	54.514	30.404			garrison				none	rkka35 (1 July 1935)	high	110	
+sov_d67	58th Rifle Regiment	regiment	line	1		Leningrad	59.939	30.314			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Leningrad
+sov_d67	59th Rifle Regiment	regiment	line	2		Toksovo	60.150	30.520			garrison				none	rkka35 (1 July 1935)	high	27	
+sov_d67	60th Rifle Regiment	regiment	line	3		Leningrad	59.939	30.314			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d70	208th Rifle Regiment	regiment	line	1		Ulyanovsk	54.328	48.387			garrison				none	rkka35 (1 July 1935)	high	256	The division's artillery regiment at Penza
+sov_d70	209th Rifle Regiment	regiment	line	2		Syzran	53.158	48.468			garrison				none	rkka35 (1 July 1935)	high	231	
+sov_d70	210th Rifle Regiment	regiment	line	3		Penza	53.196	45.011			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d72	10th Turkestan Rifle Regiment	regiment	line	1		Pesochnaya	60.130	30.160			garrison				none	rkka35 (1 July 1935)	high	25	The division's artillery regiment at Krasnogvardeysk
+sov_d72	11th Turkestan Rifle Regiment	regiment	line	2		Leningrad	59.939	30.314			garrison				none	rkka35 (1 July 1935)	high	4	
+sov_d72	47th Rifle Regiment	regiment	line	3		Borovichi	58.394	33.919			garrison				none	rkka35 (1 July 1935)	high	265	
+sov_d74	220th Rifle Regiment	regiment	line	1		Slavyanskaya	45.260	38.120			garrison				none	rkka35 (1 July 1935)	high	72	The division's artillery regiment at Krasnodar
+sov_d74	221st Rifle Regiment	regiment	line	2		Krasnodar	45.045	38.982			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d74	222nd Rifle Regiment	regiment	line	3		Ust-Labinskaya	45.214	39.688			garrison				none	rkka35 (1 July 1935)	high	59	
+sov_d75	223rd Rifle Regiment	regiment	line	1		Piryatin	50.244	32.520			garrison				none	rkka35 (1 July 1935)	high	42	The division's artillery regiment at Mirgorod
+sov_d75	224th Rifle Regiment	regiment	line	2		Priluki	50.595	32.384			garrison				none	rkka35 (1 July 1935)	high	77	
+sov_d75	225th Rifle Regiment	regiment	line	3		Lubny	50.014	33.000			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_g76	1st Armenian Mountain Rifle Regiment	regiment	line	1		Erivan	40.178	44.513			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Kanakiry
+sov_g76	2nd Armenian Mountain Rifle Regiment	regiment	line	2		Leninakan	40.793	43.846			garrison				none	rkka35 (1 July 1935)	high	88	
+sov_g76	3rd Armenian Mountain Rifle Regiment	regiment	line	3		Kirovokan	40.807	44.497			garrison				none	rkka35 (1 July 1935)	high	70	
+sov_g77	1st Azerbaijani Mountain Rifle Regiment	regiment	line	1		Baku	40.380	49.850			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Baku
+sov_g77	2nd Azerbaijani Mountain Rifle Regiment	regiment	line	2		Kirovabad	40.683	46.361			garrison				none	rkka35 (1 July 1935)	high	297	
+sov_g77	4th Azerbaijani Mountain Rifle Regiment	regiment	line	3		Stepanakert	39.818	46.753			garrison				none	rkka35 (1 July 1935)	high	271	
+sov_d80	238th Rifle Regiment	regiment	line	1		Mariupol	47.095	37.541			garrison				none	rkka35 (1 July 1935)	high	170	The division's artillery regiment at Artemovsk
+sov_d80	239th Rifle Regiment	regiment	line	2		Slavyansk	48.850	37.597			garrison				none	rkka35 (1 July 1935)	high	41	
+sov_d80	240th Rifle Regiment	regiment	line	3		Lugansk	48.568	39.306			garrison				none	rkka35 (1 July 1935)	high	96	
+sov_d81	241st Rifle Regiment	regiment	line	1		Kolodishchi	53.940	27.780			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Kolodishchi
+sov_d81	242nd Rifle Regiment	regiment	line	2		Kolodishchi	53.940	27.780			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d81	243rd Rifle Regiment	regiment	line	3		Kolodishchi	53.940	27.780			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d84	250th Rifle Regiment	regiment	line	1		Belev	53.810	36.130			garrison				none	rkka35 (1 July 1935)	high	107	The division's artillery regiment at Tula
+sov_d84	251st Rifle Regiment	regiment	line	2		Tula	54.196	37.618			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d84	252nd Rifle Regiment	regiment	line	3		Efremov	53.138	38.119			garrison				none	rkka35 (1 July 1935)	high	123	
+sov_d86	1st Rifle Regiment	regiment	line	1		Kazan	55.789	49.122			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Kazan
+sov_d86	2nd Rifle Regiment	regiment	line	2		Kazan	55.789	49.122			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d86	3rd Rifle Regiment	regiment	line	3		Elabuga	55.762	52.044			garrison				none	rkka35 (1 July 1935)	high	183	
+sov_d95	283rd Rifle Regiment	regiment	line	1		Ananev	47.720	29.957			garrison				none	rkka35 (1 July 1935)	high	32	The division's artillery regiment at Birzula
+sov_d95	284th Rifle Regiment	regiment	line	2		Birzula	47.740	29.530			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d95	285th Rifle Regiment	regiment	line	3		Balta	47.936	29.622			garrison				none	rkka35 (1 July 1935)	high	23	
+sov_d96	286th Rifle Regiment	regiment	line	1		Bar	49.074	27.674			garrison				none	rkka35 (1 July 1935)	high	32	The division's artillery regiment at Zhmerinka
+sov_d96	287th Rifle Regiment	regiment	line	2		Zhmerinka	49.035	28.114			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_d96	288th Rifle Regiment	regiment	line	3		Volkovnitsy	48.950	27.950			garrison				none	rkka35 (1 July 1935)	high	15	
+sov_d99	295th Rifle Regiment	regiment	line	1		Mogilev-Podolsky	48.446	27.798			garrison				none	rkka35 (1 July 1935)	high	181	The division's artillery regiment at Uman
+sov_d99	296th Rifle Regiment	regiment	line	2		Vapnyarka	48.530	28.740			garrison				none	rkka35 (1 July 1935)	high	111	
+sov_d99	297th Rifle Regiment	regiment	line	3		Uman	48.750	30.219			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_d100	298th Rifle Regiment	regiment	line	1		Fastov	50.078	29.920			garrison				none	rkka35 (1 July 1935)	high	96	The division's artillery regiment at Berdichev
+sov_d100	299th Rifle Regiment	regiment	line	2		Shepetovka	50.181	27.065			garrison				none	rkka35 (1 July 1935)	high	114	
+sov_d100	300th Rifle Regiment	regiment	line	3		Berdichev	49.894	28.582			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k1	1st Cavalry Regiment	regiment	scouts	1		Proskurov	49.418	26.979			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Proskurov
+sov_k1	2nd Cavalry Regiment	regiment	scouts	2		Proskurov	49.418	26.979			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k1	3rd Cavalry Regiment	regiment	scouts	3		Proskurov	49.418	26.979			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k1	4th Cavalry Regiment	regiment	scouts	4		Proskurov	49.418	26.979			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k1	1st Mechanised Regiment	regiment	tanks	5		Proskurov	49.418	26.979			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k2	7th Cavalry Regiment	regiment	scouts	1		Starokonstantinov	49.755	27.212			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Starokonstantinov
+sov_k2	8th Cavalry Regiment	regiment	scouts	2		Starokonstantinov	49.755	27.212			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k2	9th Cavalry Regiment	regiment	scouts	3		Izyaslavl	50.120	26.825			garrison				none	rkka35 (1 July 1935)	high	48	
+sov_k2	10th Cavalry Regiment	regiment	scouts	4		Izyaslavl	50.120	26.825			garrison				none	rkka35 (1 July 1935)	high	48	
+sov_k2	2nd Mechanised Regiment	regiment	tanks	5		Starokonstantinov	49.755	27.212			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k9	49th Cavalry Regiment	regiment	scouts	1		Tulchin	48.674	28.868			garrison				none	rkka35 (1 July 1935)	high	41	The division's artillery regiment at Gaysin
+sov_k9	50th Cavalry Regiment	regiment	scouts	2		Tulchin	48.674	28.868			garrison				none	rkka35 (1 July 1935)	high	41	
+sov_k9	51st Cavalry Regiment	regiment	scouts	3		Gaysin	48.813	29.379			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k9	52nd Cavalry Regiment	regiment	scouts	4		Gaysin	48.813	29.379			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k9	9th Mechanised Regiment	regiment	tanks	5		Gaysin	48.813	29.379			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k3	13th Cavalry Regiment	regiment	scouts	1		Berdichev	49.894	28.582			garrison				none	rkka35 (1 July 1935)	high	5	The division's artillery regiment at Berdichev
+sov_k3	14th Cavalry Regiment	regiment	scouts	2		Berdichev	49.894	28.582			garrison				none	rkka35 (1 July 1935)	high	5	
+sov_k3	15th Cavalry Regiment	regiment	scouts	3		Berdichev	49.894	28.582			garrison				none	rkka35 (1 July 1935)	high	5	
+sov_k3	16th Cavalry Regiment	regiment	scouts	4		Berdichev	49.894	28.582			garrison				none	rkka35 (1 July 1935)	high	5	
+sov_k3	3rd Mechanised Regiment	regiment	tanks	5		Berdichev	49.894	28.582			garrison				none	rkka35 (1 July 1935)	high	5	
+sov_k5	26th Cavalry Regiment	regiment	scouts	1		Zhitomir	50.262	28.679			garrison				none	rkka35 (1 July 1935)	high	2	The division's artillery regiment at Zhitomir
+sov_k5	28th Cavalry Regiment	regiment	scouts	2		Zhitomir	50.262	28.679			garrison				none	rkka35 (1 July 1935)	high	2	
+sov_k5	29th Cavalry Regiment	regiment	scouts	3		Zhitomir	50.262	28.679			garrison				none	rkka35 (1 July 1935)	high	2	
+sov_k5	30th Cavalry Regiment	regiment	scouts	4		Zhitomir	50.262	28.679			garrison				none	rkka35 (1 July 1935)	high	2	
+sov_k5	5th Mechanised Regiment	regiment	tanks	5		Zhitomir	50.262	28.679			garrison				none	rkka35 (1 July 1935)	high	2	
+sov_k14	55th Cavalry Regiment	regiment	scouts	1		Novograd-Volynsky	50.590	27.620			garrison				none	rkka35 (1 July 1935)	high	0	The division's artillery regiment at Novograd-Volynsky
+sov_k14	56th Cavalry Regiment	regiment	scouts	2		Novograd-Volynsky	50.590	27.620			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_k14	57th Cavalry Regiment	regiment	scouts	3		Novograd-Volynsky	50.590	27.620			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_k14	59th Cavalry Regiment	regiment	scouts	4		Novograd-Volynsky	50.590	27.620			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_k14	14th Mechanised Regiment	regiment	tanks	5		Novograd-Volynsky	50.590	27.620			garrison				none	rkka35 (1 July 1935)	high	0	
+sov_k7	37th Cavalry Regiment	regiment	scouts	1		Minsk	53.900	27.567			garrison				none	rkka35 (1 July 1935)	high	2	The division's artillery regiment at Minsk
+sov_k7	38th Cavalry Regiment	regiment	scouts	2		Minsk	53.900	27.567			garrison				none	rkka35 (1 July 1935)	high	2	
+sov_k7	39th Cavalry Regiment	regiment	scouts	3		Minsk	53.900	27.567			garrison				none	rkka35 (1 July 1935)	high	2	
+sov_k7	40th Cavalry Regiment	regiment	scouts	4		Minsk	53.900	27.567			garrison				none	rkka35 (1 July 1935)	high	2	
+sov_k7	7th Mechanised Regiment	regiment	tanks	5		Minsk	53.900	27.567			garrison				none	rkka35 (1 July 1935)	high	2	
+sov_k4	19th Cavalry Regiment	regiment	scouts	1		Slutsk	53.015	27.542			garrison				none	rkka35 (1 July 1935)	high	4	The division's artillery regiment at Slutsk
+sov_k4	20th Cavalry Regiment	regiment	scouts	2		Konyukhi	53.050	27.400			garrison				none	rkka35 (1 July 1935)	high	13	
+sov_k4	21st Cavalry Regiment	regiment	scouts	3		Slutsk	53.015	27.542			garrison				none	rkka35 (1 July 1935)	high	4	
+sov_k4	23rd Cavalry Regiment	regiment	scouts	4		Slutsk	53.015	27.542			garrison				none	rkka35 (1 July 1935)	high	4	
+sov_k4	4th Mechanised Regiment	regiment	tanks	5		Slutsk	53.015	27.542			garrison				none	rkka35 (1 July 1935)	high	4	
+sov_k6	31st Cavalry Regiment	regiment	scouts	1		Gomel	52.434	30.975			garrison				none	rkka35 (1 July 1935)	high	1	The division's artillery regiment at Novobelitsa
+sov_k6	32nd Cavalry Regiment	regiment	scouts	2		Gomel	52.434	30.975			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k6	33rd Cavalry Regiment	regiment	scouts	3		Mogilev	53.909	30.340			garrison				none	rkka35 (1 July 1935)	high	169	
+sov_k6	34th Cavalry Regiment	regiment	scouts	4		Rogachev	53.093	30.049			garrison				none	rkka35 (1 July 1935)	high	96	
+sov_k6	6th Mechanised Regiment	regiment	tanks	5		Gomel	52.434	30.975			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k10	68th Cavalry Regiment	regiment	scouts	1		Georgievsk	44.149	43.470			garrison				none	rkka35 (1 July 1935)	high	35	The division's artillery regiment at Pyatigorsk
+sov_k10	77th Cavalry Regiment	regiment	scouts	2		Mozdok	43.740	44.652			garrison				none	rkka35 (1 July 1935)	high	132	
+sov_k10	78th Cavalry Regiment	regiment	scouts	3		Nevinnomysskaya	44.640	41.940			garrison				none	rkka35 (1 July 1935)	high	111	
+sov_k10	89th Cavalry Regiment	regiment	scouts	4		Pyatigorsk	44.050	43.050			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k10	10th Mechanised Regiment	regiment	tanks	5		Pyatigorsk	44.050	43.050			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k12	67th Cavalry Regiment	regiment	scouts	1		Kavkazskaya	45.444	40.667			garrison				none	rkka35 (1 July 1935)	high	61	The division's artillery regiment at Tikhoretsk
+sov_k12	69th Cavalry Regiment	regiment	scouts	2		Leningradskaya	46.321	39.386			garrison				none	rkka35 (1 July 1935)	high	200	
+sov_k12	76th Cavalry Regiment	regiment	scouts	3		Proletarskaya	46.700	41.730			garrison				none	rkka35 (1 July 1935)	high	195	
+sov_k12	88th Cavalry Regiment	regiment	scouts	4		Armavir	44.998	41.115			garrison				none	rkka35 (1 July 1935)	high	1	
+sov_k12	12th Mechanised Regiment	regiment	tanks	5		Maykop	44.608	40.102			garrison				none	rkka35 (1 July 1935)	high	92	
+sov_kosob	61st Cavalry Regiment	regiment	scouts	1		Moscow	55.750	37.620			garrison				none	rkka35 (1 July 1935)	high	3	
+sov_kosob	62nd Cavalry Regiment	regiment	scouts	2		Moscow	55.750	37.620			garrison				none	rkka35 (1 July 1935)	high	3	
+sov_kosob	63rd Cavalry Regiment	regiment	scouts	3		Moscow	55.750	37.620			garrison				none	rkka35 (1 July 1935)	high	3	
+sov_k17	Armenian Cavalry Regiment	regiment	scouts	1		Vagarshapat	40.170	44.290			garrison				none	rkka35 (1 July 1935)	high	176	
+sov_k17	Georgian Cavalry Regiment	regiment	scouts	2		Tiflis	41.700	44.800			garrison				none	rkka35 (1 July 1935)	high	4	
+sov_k17	65th Caucasian Cavalry Regiment	regiment	scouts	3		Leninakan	40.790	43.850			garrison				none	rkka35 (1 July 1935)	high	131	
 esp_o1	Infantry Regiment 1 Wad-Ras	regiment	line	1		Madrid	40.416	-3.703			garrison				none	eswiki	high	0	
 esp_o1	Infantry Regiment 2 León	regiment	line	2		Madrid	40.416	-3.703			garrison				none	eswiki	high	0	
 esp_o1	Infantry Regiment 3 Castilla	regiment	line	3		Badajoz	38.878	-6.971			garrison				none	eswiki	high	328	

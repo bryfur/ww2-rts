@@ -20,20 +20,20 @@ group	target	ship	class	commander	troops	lat	lon	position	fate	source	confidence
 3	Bergen	Köln	light cruiser	Ernst Kratzenberg; Rear Admiral Hubert Schmundt	159th Infantry Regiment, 69th Division, 1,900 men	60.39	5.28	target	returned	enwiki,niehorster	high
 3	Bergen	Königsberg	light cruiser	Heinrich Ruhfus		60.40	5.28	target	sunk 1940-04-10 by British dive bombers	enwiki,niehorster	high
 3	Bergen	Bremse	gunnery training ship	Jakob Förschner		60.41	5.28	target	damaged, repaired	enwiki,niehorster	high
-3	Bergen	Karl Peters	motor boat tender			60.43	5.28	target	returned	enwiki,niehorster	high
-3	Bergen	Leopard	torpedo boat			60.39	5.30	target	lost 1940-04-30 in collision	enwiki,niehorster	high
-3	Bergen	Wolf	torpedo boat			60.40	5.30	target	returned	enwiki,niehorster	high
+3	Bergen	Karl Peters	motor boat tender	Otto Hinzke		60.43	5.28	target	returned	enwiki,niehorster	high
+3	Bergen	Leopard	torpedo boat	Hans Trummer		60.39	5.30	target	lost 1940-04-30 in collision	enwiki,niehorster	high
+3	Bergen	Wolf	torpedo boat	Broder Peters		60.40	5.30	target	returned	enwiki,niehorster	high
 4	Kristiansand	Karlsruhe	light cruiser	Friedrich Rieve	310th Infantry Regiment, 163rd Division, 1,100 men	58.12	8.00	target	sunk 1940-04-09 after a torpedo of the British submarine Truant	enwiki,niehorster	high
-4	Kristiansand	Luchs	torpedo boat			58.13	8.00	target	returned	enwiki,niehorster	high
-4	Kristiansand	Seeadler	torpedo boat			58.14	8.00	target	returned	enwiki,niehorster	high
-4	Kristiansand	Tsingtau	motor boat tender			58.16	8.00	target	returned	enwiki,niehorster	high
-4	Arendal	Greif	torpedo boat	Wilhelm Verlohr	a bicycle squadron of the 163rd Division, 100 men	58.44	8.78	target	returned	enwiki,niehorster	high
+4	Kristiansand	Luchs	torpedo boat	Karl Kassbaum		58.13	8.00	target	returned	enwiki,niehorster	high
+4	Kristiansand	Seeadler	torpedo boat	Franz Kohlauf		58.14	8.00	target	returned	enwiki,niehorster	high
+4	Kristiansand	Tsingtau	motor boat tender	Carl Klingner		58.16	8.00	target	returned	enwiki,niehorster	high
+4	Arendal	Greif	torpedo boat	Wilhelm-Nikolaus von Lyncker	a bicycle squadron of the 163rd Division, 100 men	58.44	8.78	target	returned	enwiki,niehorster	high
 5	Oslo	Blücher	heavy cruiser	Heinrich Woldag; Rear Admiral Oskar Kummetz	307th Infantry Regiment, 163rd Division, 2,000 men, with the staffs of the division and of the group	59.66	10.62	target	sunk 1940-04-09 by the guns and torpedoes of Oscarsborg	enwiki,niehorster	high
 5	Oslo	Lützow	heavy cruiser	August Thiele		59.67	10.62	target	torpedoed 1940-04-11 on the way home	enwiki,niehorster	high
 5	Oslo	Emden	light cruiser	Werner Lange		59.68	10.62	target	stayed at Oslo	enwiki,niehorster	high
-5	Oslo	Möwe	torpedo boat			59.70	10.62	target	returned	enwiki,niehorster	high
+5	Oslo	Möwe	torpedo boat	Helmut Neuss		59.70	10.62	target	returned	enwiki,niehorster	high
 5	Oslo	Albatros	torpedo boat	Siegfried Strelow		59.66	10.64	target	lost 1940-04-10 aground after a fight with Olav Tryggvason	enwiki,niehorster	high
-5	Oslo	Kondor	torpedo boat			59.67	10.64	target	returned	enwiki,niehorster	high
+5	Oslo	Kondor	torpedo boat	Hans Wilcke		59.67	10.64	target	returned	enwiki,niehorster	high
 6	Egersund	M 1	minesweeper	Hans Bartels	a bicycle squadron of the 69th Division, 150 men	58.44	5.98	target	returned	enwiki,niehorster	high
 6	Egersund	M 2	minesweeper			58.45	5.98	target	returned	enwiki,niehorster	high
 6	Egersund	M 9	minesweeper			58.46	5.98	target	returned	enwiki,niehorster	high
@@ -46,6 +46,7 @@ group	target	ship	class	commander	troops	lat	lon	position	fate	source	confidence
 8	Copenhagen	Stettin	icebreaker			55.71	12.61	target	returned	enwiki,niehorster	high
 9	Middelfart	Rugard	command ship	Helmut Leissner	a battalion of the 170th Division, 400 men	55.50	9.73	target	returned	niehorster	medium
 10	Esbjerg	Königin Luise	minelayer	Friedrich Ruge	none	55.46	8.40	target	returned	niehorster	medium
+11	Thyborøn	M 61	minesweeper	Walter Berger	none	56.70	8.22	target	returned; with five more, the day after	enwiki,ziemke	medium
 cover	off the Lofoten	Gneisenau	battleship	Harald Netzbandt; Vice Admiral Günther Lütjens	none	67.70	9.50	sea	returned 1940-04-12, hit by Renown on 1940-04-09	enwiki,niehorster	high
 cover	off the Lofoten	Scharnhorst	battleship	Kurt Caesar Hoffmann		67.71	9.50	sea	returned 1940-04-12	enwiki,niehorster	high
 cover	Kiel	Schlesien	old battleship		none	54.35	10.17	port	went to the Belts	niehorster	medium

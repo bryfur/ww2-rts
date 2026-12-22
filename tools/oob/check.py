@@ -88,6 +88,9 @@ COLUMNS = {
     "air_moves": "id date lat lon place condition source",
     "battles": "id battle day until hours place lat lon radius_km side units holds losses_of dead wounded missing prisoners total tanks_out tanks_lost guns figures source confidence note",
     "positions": "unit part level job regiment battalion place lat lon facing width_km mission target target_lat target_lon prepared source confidence km_from_unit note",
+    "battles_1940": "id battle day until hours place lat lon radius_km side units holds losses_of dead wounded missing prisoners total tanks_out tanks_lost guns figures source confidence note",
+    **{"positions_" + d: "unit part level job regiment battalion place lat lon facing width_km mission target target_lat target_lon prepared source confidence km_from_unit note" for d in ("1940-04-09", "1940-05-10")},
+    **{"positions_forts" + d: "name units lat lon points class planned finished begun dummies guns state since source confidence note" for d in ("_1940-04-09", "_1940-05-10")},
     "positions_forts": "name units lat lon points class planned finished begun dummies guns state since source confidence note",
 }
 
@@ -1013,14 +1016,18 @@ def words(row, where, **allowed):
             errors.append(f"{where}: {k} is {row[k]!r}")
 
 
-def poland(row, where, lat="lat", lon="lon"):
+BOX = {"": (47.5, 56.5, 13, 30), "1940-04-09": (54, 72, 4, 32), "1940-05-10": (43, 54.5, -5, 14), "1940": (43, 72, -5, 32)}   # south, north, west, east
+
+
+def inside(row, where, day="", lat="lat", lon="lon"):
+    s, n, w, e = BOX[day]
     if row[lat] or row[lon]:
-        number(row, lat, where, 47.5, 56.5), number(row, lon, where, 13, 30)
+        number(row, lat, where, s, n), number(row, lon, where, w, e)
 
 
-def check_battles(units, keys):
-    """The battles of September 1939: known units, days in order, numbers that can be true, and no claim called sure."""
-    rows, seen = table("battles"), set()
+def check_battles(units, keys, name="battles", box="", first=datetime.date(1939, 9, 1), last=datetime.date(1939, 10, 6)):
+    """The battles of September 1939, or of 1940: known units, days in order, numbers that can be true, and no claim called sure."""
+    rows, seen = table(name, optional=bool(box)), set()
     nation = {u["id"]: u["nation"] for u in units}
     for r in rows:
         w = f"battle {r['id']}"
@@ -1028,13 +1035,13 @@ def check_battles(units, keys):
             errors.append(f"{w}: twice")
         seen.add(r["id"])
         a, b = date(r, "day", w), date(r, "until", w)
-        if a and b and not datetime.date(1939, 9, 1) <= a <= b <= datetime.date(1939, 10, 6):
+        if a and b and not first <= a <= b <= last:
             errors.append(f"{w}: {a} to {b}")
-        poland(r, w)
+        inside(r, w, box)
         words(r, w, figures=" own count estimate mixed claim", confidence=" ".join(CONFIDENCE))
         if bool(r["figures"]) != any(r[k] for k in ("dead", "wounded", "missing", "prisoners", "total", "tanks_out", "tanks_lost", "guns")):
             errors.append(f"{w}: numbers without their kind, or a kind without numbers")
-        if r["side"] not in ("Germany", "Poland", "Slovakia", "Soviet Union"):
+        if r["side"] not in {u["nation"] for u in units}:
             errors.append(f"{w}: side {r['side']!r}")
         for u in r["units"].split():
             if u not in nation:
@@ -1051,24 +1058,25 @@ def check_battles(units, keys):
         sources_known(r, keys, w)
     if rows:
         kind = {f: sum(r["figures"] == f for r in rows) for f in "own count estimate mixed claim".split()}
-        print(f"{len(rows)} rows on {len({r['battle'] for r in rows})} battles, figures " + ", ".join(f"{n} {f}" for f, n in kind.items()) + f", {sum(not r['figures'] for r in rows)} rows without numbers")
+        print(f"{name}: {len(rows)} rows on {len({r['battle'] for r in rows})} battles, figures " + ", ".join(f"{n} {f}" for f, n in kind.items()) + f", {sum(not r['figures'] for r in rows)} rows without numbers")
 
 
-def check_positions(units, keys):
+def check_positions(units, keys, day=""):
     """Where the parts stood on the first morning, and the works of concrete."""
-    where, far, rows = {u["id"]: u for u in units}, {}, table("positions")
+    tail = "_" + day if day else ""
+    where, far, rows = {u["id"]: u for u in units}, {}, table("positions" + tail, optional=bool(day))
     for r in rows:
         w = f"position {r['unit']} {r['part']}"
         if r["unit"] not in where:
             errors.append(f"{w}: no such unit")
             continue
-        poland(r, w), poland(r, w, "target_lat", "target_lon")
+        inside(r, w, day), inside(r, w, day, "target_lat", "target_lon")
         number(r, "facing", w, 0, 359) if r["facing"] else None
         number(r, "width_km", w, 0, 170) if r["width_km"] else None
         for k in ("regiment", "battalion"):
             if r[k] and not re.fullmatch("[1-6]", r[k]):
                 errors.append(f"{w}: {k} is {r[k]!r}")
-        words(r, w, level="division group regiment battalion garrison", mission="attack hold screen reserve march assembling garrison", prepared="none field obstacles bunkers",
+        words(r, w, level="division group regiment battalion garrison", mission="attack hold screen reserve march assembling garrison landing airborne", prepared="none field obstacles bunkers",
               job=" line tanks guns scouts anti_tank engineers services", confidence=" ".join(CONFIDENCE))
         u = where[r["unit"]]
         d = km(float(r["lat"]), float(r["lon"]), float(u["lat"]), float(u["lon"]))
@@ -1078,12 +1086,12 @@ def check_positions(units, keys):
             far[r["unit"]] = far.get(r["unit"], 0) + 1
         sources_known(r, keys, w)
     if rows:
-        print(f"{len(rows)} positions of {len({r['unit'] for r in rows})} units; {sum(far.values())} parts of {len(far)} units more than 12 km from their unit")
-    forts, count = table("positions_forts"), {}
+        print(f"positions{tail}: {len(rows)} rows of {len({r['unit'] for r in rows})} units; {sum(far.values())} parts of {len(far)} units more than 12 km from their unit")
+    forts, count = table("positions_forts" + tail, optional=bool(day)), {}
     for r in forts:
         w = f"works {r['name']}"
-        poland(r, w)
-        words(r, w, **{"class": "field heavy coast guardhouse command"}, state="ready manned armed unfitted partly raw begun trenches stripped", confidence=" ".join(CONFIDENCE))
+        inside(r, w, day)
+        words(r, w, **{"class": "field heavy coast guardhouse command oldfort"}, state="ready manned armed unfitted partly raw begun trenches stripped empty", confidence=" ".join(CONFIDENCE))
         for u in filter(None, r["units"].split(",")):
             if u not in where:
                 errors.append(f"{w}: no unit {u}")
@@ -1121,6 +1129,10 @@ def main():
     keys = {r["key"] for r in table("sources")}
     check_battles(units, keys)
     check_positions(units, keys)
+    north, west = (days.get(d, []) for d in ("1940-04-09", "1940-05-10"))
+    check_battles(list({u["id"]: u for u in north + west}.values()), keys, "battles_1940", "1940", datetime.date(1940, 4, 9), datetime.date(1940, 6, 25))
+    check_positions(north, keys, "1940-04-09")
+    check_positions(west, keys, "1940-05-10")
     for n in notes:
         print("note:", n)
     for e in errors:

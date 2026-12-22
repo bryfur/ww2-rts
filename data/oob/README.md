@@ -40,6 +40,8 @@ ready on 1 September; outline: later).
 | `battles.tsv` | The battles of September 1939 by day and side: who fought, who held what at dusk, what it cost; 220 rows on 55 battles |
 | `positions.tsv` | Where the regiments, and some battalions, stood in Poland on 1 September 1939 at 04:45; 290 rows for 131 units |
 | `positions_forts.tsv` | Poland's works of concrete on that day: how many were planned, finished, begun, and dummies; 78 rows |
+| `positions_1940-04-09.tsv`, `positions_forts_1940-04-09.tsv` | The same for Denmark and Norway: landings by ship group and by air, Danish posts in Jutland, Norwegian regiments where they were to assemble; the coastal forts |
+| `battles_1940.tsv` | Battles from 9 April 1940, columns and words as in `battles.tsv` |
 | `timeline.tsv` | Decisions of the nations to July 1941, with condition and fallback. Columns in `docs/areas.md` |
 | `timeline_actions.tsv` | Their effects in fixed words, for the program: `date nation action target amount note` |
 | `sources.tsv` | What the source keys mean |
@@ -180,6 +182,9 @@ and `march` towards `target`, `hold` or `screen` a line, `reserve`, `assembling`
   the unit's place is where it waited and not where it began. A program that sets out a division around its place should leave such rows out or give them a place of their own.
 - Polish places come from the articles on the units and are mostly sure to a village. For the Germans the sources name the division's sector and first objectives; which regiment stood left or right is ours
   wherever the note says so, and those regiments are set side by side at the division's place.
+
+- In 1940 two more missions occur: `landing` (from ships) and `airborne`; the place is where they came down or ashore. Times are German summer time unless the note says otherwise; clocks in Denmark and Norway were an hour behind.
+- Norwegian regiments were not there on 9 April: `assembling` marks the place to which the men were called, mostly for the 11th.
 
 ## Works
 

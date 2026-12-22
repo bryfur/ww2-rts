@@ -1,7 +1,7 @@
 """Anti-tank guns, light guns and mortars of the countries that have no model in the game yet, and Poland's new 105.
-  25 mm Hotchkiss mle 1934: barrel 1.80 m (72 calibres), length 3.71, height 1.10, width 1.05, 480 kg, -5 to +21, traverse 60 (wikipedia).   47 mm SA mle 1937: 2.35 m (53 calibres), 1070 kg, length 4.10, width 1.62, height 1.10 (remembered).
-  45 mm M1937 (53-K): 2.07 m (46 calibres), 560 kg, length 4.03, width 1.37, height 1.20 (remembered).   2-pounder: 2.08 m (52 calibres with breech), 814 kg, all-round traverse on three legs (remembered).
-  25-pounder: 2.47 m with breech (31 calibres incl.), 1800 kg, on its round platform (remembered).   105 mm wz. 29 (Schneider): 3.24 m, split trail, 2880 kg (remembered).
+  25 mm Hotchkiss mle 1934: barrel 1.80 m (72 calibres), length 3.71, height 1.10, width 1.05, 480 kg, -5 to +21, traverse 60 (wikipedia).   47 mm SA mle 1937: 2.49 m (53 calibres), 1070 kg, length 4.10, width 1.60, height 1.10, -13 to +16.5 (wikipedia).
+  45 mm M1937 (53-K): 2.07 m (46 calibres), 560 kg, -8 to +25 (wikipedia).   2-pounder: 2.08 m (52 calibres), 800 kg, width 1.505, height 1.401, -13 to +15 (wikipedia).
+  25-pounder: 2.47 m, 1633 kg, 4.6 m from muzzle to eye, 2.13 wide at the hubs, trunnions 1.16 high, -5 to +45 (wikipedia).   105 mm wz. 29 (Schneider): 3.24 m, split trail, 2880 kg (remembered).
   120 mm mortar M1938: tube 1.86 m, 170 kg in action, round base plate 1.0 m (remembered).
 Seen on Commons: the 25 mm in Finnish and Norwegian hands and at Fermont, the 120 mm mortar in Warsaw and Togliatti. 47 mm, 45 mm, 2-pounder and 25-pounder are drawn from memory; wheel sizes and shields of those are guesses."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -64,7 +64,7 @@ def hotchkiss():
 
 def sa37():
     R, Z = .46, .74
-    g, h = light('AntiTank47', stuffs(mats.FRENCH), R, .69, Z, lambda w: tyre_wheel(w, R, .15, rim=.66, holes=6, cap=.06), 1.78, 2.35, [(-.16, .055), (-.12, .064), (.50, .064), (.55, .050), (1.62, .036), (1.64, .048), (1.76, .048), (1.78, .042)], .0235, 2.30, (-.10, .18, R + .04), 34, (-.45, .85, .065, -.15, -.045), leg_size=(.10, .13), breech=(.32, .08), spade=(.20, .26))
+    g, h = light('AntiTank47', stuffs(mats.FRENCH), R, .69, Z, lambda w: tyre_wheel(w, R, .15, rim=.66, holes=6, cap=.06), 1.90, 2.49, [(-.16, .055), (-.12, .064), (.50, .064), (.55, .050), (1.74, .036), (1.76, .048), (1.88, .048), (1.90, .042)], .0235, 2.30, (-.10, .18, R + .04), 34, (-.45, .85, .065, -.15, -.045), leg_size=(.10, .13), breech=(.32, .08), spade=(.20, .26))
     shield(h, [(.34, .32, .50), (.58, .26, .54), (.86, .17, .54), (.98, .10, .50), (1.08, .0, .40)], .11, .86, bend=(.36, .45), studs=(.35, .8))
     h.sheet([(.34, -.48, .14), (.34, .48, .14), (.325, .49, .335), (.325, -.49, .335)], [(0, 1, 2, 3)], .006, 'paint')
     h.box(0, .006, -.05, .05, -.04, .04, 'bore', M=look((.155, .22, .92), (1.155, .22, 1.40)))
@@ -83,7 +83,7 @@ def m1937():
 def two_pounder():
     """Fires from a three-legged platform, its wheels taken off and set aside; can turn right round."""
     g = Model('AntiTank2pdr', stuffs(mats.BRITISH), crew=5)
-    R, Z = .40, .82
+    R, Z = .40, .92
     h = g.part('hull', stow=[0, 0, .20, 0, 0, 0])
     h.lathe([(0, .30), (.06, .30), (.10, .24), (.18, .24)], 14, 'paint', at(0, 0, .16, ry=-90))
     for a, n, l in ((180, 'l', 1.35), (55, 'r', 1.25), (-55, 'f', 1.25)):
@@ -94,8 +94,8 @@ def two_pounder():
     t = g.part('turret', (0, 0, .34), 'hull')
     t.box(-.30, .28, -.26, .26, .34, .40, 'paint', .015)
     for s in (-1, 1): t.prism([(-.18, .40), (.16, .40), (.06, Z + .03), (-.08, Z + .03)], s * .13, s * .16, 'paint')
-    shield(t, [(.40, .36, .58), (.70, .33, .62), (1.02, .27, .62), (1.16, .22, .58), (1.24, .17, .40)], .11, 1.02, bend=(.34, .30), studs=(.35, .8))
-    t.box(0, .006, -.05, .05, -.05, .05, 'bore', M=look((.31, .24, .95), (1.31, .24, 1.13)))
+    shield(t, [(.46, .36, .60), (.80, .33, .64), (1.15, .27, .64), (1.31, .22, .60), (1.40, .17, .42)], .11, 1.15, bend=(.34, .30), studs=(.35, .8))
+    t.box(0, .006, -.05, .05, -.05, .05, 'bore', M=look((.302, .24, 1.03), (1.302, .24, 1.20)))
     seat(t, (-.62, .34, .52), .15, 'leather', (-.28, .24, .38)); t.handwheel((-.24, .32, .70), (0, 1, 0), .10, 'steel', 3, 10); t.handwheel((-.32, .30, .86), (-1, .2, 0), .10, 'steel', 3, 10); t.box(-.20, -.10, .16, .23, .90, 1.02, 'steel', .01); t.tube((-.28, .195, 1.0), (.0, .195, 1.0), .024, 'steel', n=7)
     t.box(-.24, .14, -.60, -.30, .42, .74, 'paint2', .015)                                                       # rounds on the gun
     e = g.part('gun', (0, 0, Z), 'turret', arc=[-13, 15])
@@ -132,12 +132,13 @@ def pounder25():
     def wheel(w): tyre_wheel(w, R, .23, rim=.56, holes=6, cap=.10)
     wheels(g, wheel, TR, R)
     def trail(t):
+        t.frame = Matrix.Diagonal((.93, 1, 1, 1))              # 4.6 m from muzzle to eye
         o = [(.0, R + .08), (.0, R - .12), (-.9, .42), (-1.6, .40), (-2.45, .10), (-2.75, .08), (-2.75, .20), (-2.45, .28), (-1.75, .62), (-1.15, .78), (-.5, .74)]
         for s in (-1, 1): t.prism(o, s * .24, s * .28, 'paint'); t.rivets([(x, s * .28, z) for x, z in ((-.5, .62), (-.9, .68), (-1.3, .64), (-1.7, .52), (-2.1, .36), (-1.0, .48), (-1.5, .46))], (0, s, 0), .014, 'paint')
         t.box(-1.70, -1.15, -.24, .24, .58, .61, 'paint2'); t.box(-2.75, -1.9, -.24, .24, .13, .17, 'paint2'); t.box(-2.80, -2.62, -.26, .26, .07, .24, 'paint', .015)
         dished(t, -2.72, .12, .30, .26, back=.14, t=.012); t.sweep([(-2.5, -.20, .28), (-2.52, -.20, .46), (-2.52, .20, .46), (-2.5, .20, .28)], .015, 'steel', 5)
         t.beam((-2.78, 0, .15), (-2.92, 0, .16), .08, .06, 'steel'); t.ring((-2.98, 0, .16), (0, 0, 1), .06, .022, 'steel', 12, 5)
-    one_trail(g, R, 2.8, trail, eye=(-2.98, 0, .16), rise=.62)
+    one_trail(g, R, 2.8, trail, eye=(-2.77, 0, .16), rise=.62)
     f = g.part('trail_platform', (0, 0, .03), 'hull', stow=[-1.55, 0, .42, 0, 0, 0])
     f.ring((0, 0, .035), (0, 0, 1), 1.02, .10, 'paint2', 22, wide=.05)
     for k in range(6): f.beam((0, 0, .045), (.94 * cos(k * pi / 3), .94 * sin(k * pi / 3), .035), .09, .03, 'paint2')

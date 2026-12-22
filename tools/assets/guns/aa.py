@@ -1,9 +1,9 @@
 """Anti-aircraft guns of 1939. In position they stand on jacks or feet and their road wheels wait behind them; on the road (stow) the trailer comes under the mount.
-  2 cm Flak 30: barrel 1.30 m (65 calibres), whole gun 2.30, 450 kg, -12 to +90 (wikipedia, 2 cm Flak 30).   3.7 cm Flak 36: 3.626 m with brake (98 calibres), 1550 kg, -8 to +85.
+  2 cm Flak 30: barrel 1.30 m (65 calibres), whole gun 2.30, 450 kg, -12 to +90 (wikipedia, 2 cm Flak 30).   3.7 cm Flak 36: barrel 2.11 m (57 calibres), 1550 kg, -8 to +85 (wikipedia).
   8.8 cm Flak 18: 4.938 m (56 calibres), 5150 kg in action, 5.79 long, 2.30 wide, 2.10 high, -3 to +85 (wikipedia, 8.8 cm Flak 18).
   40 mm Bofors wz. 36, L/60: barrel 2.25 m, 6.25 long and 1.91 wide on the road, 1981 kg, -5 to +90 (wikipedia, Bofors 40 mm L/60).
-  75 mm wz. 36/37 (Starachowice): 3.75 m (50 calibres), about 3700 kg.   76 mm M1931 (3-K): 4.19 m (55 calibres), 3750 kg.   (these two and the Flak 36 remembered, not looked up)
-Seen on Commons: Flak 38 in Vienna, Gatow, Fermont (the 30 has the same mount), Flak 18 at Montecarmelo, La Coruna and with the Finns. The Bofors is drawn from memory. Heights of trunnions, trailers and platforms are guesses."""
+  75 mm wz. 36/37 (Starachowice): 50 calibres, 3600 to 3700 kg, -5 to +85 (Polish wikipedia).   76 mm M1931 (3-K): 4.1 m (55 calibres), 3650 kg, -3 to +82 (wikipedia).
+Seen on Commons: Flak 38 in Vienna, Gatow, Fermont (the 30 has the same mount), Flak 18 at Montecarmelo, La Coruna and with the Finns. the Bofors at Malta and with the British army. Heights of trunnions, trailers and platforms are guesses."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 from pieces import *
@@ -43,10 +43,12 @@ def ring_sight(p, x, y, z, r=.10): p.ring((x, y, z), (1, 0, 0), r, .006, 'steel'
 def foot(p, x, y, z, r=.13, h=.10): p.tube((x, y, .02), (x, y, z), .035, 'steel', n=7); p.lathe([(0, r), (.02, r), (.05, r * .45)], 10, 'paint2', at(x, y, 0, ry=-90)); p.handwheel((x, y, z + .06), (0, 0, 1), .07, 'steel', 2, 8, handle=False, rod=.010)
 
 
-def flak30():
-    g = Model('Flak20', mats.coats(mats.GREY, mats.BROWN, seed=6), crew=5)
-    Z = .98
-    h = g.part('hull', stow=[0, 0, .16, 0, 0, 0])
+def flak30(name='Flak20', k=1., gun=None):
+    """k: the 3.7 cm Flak 36 stands on the same kind of mount, a size larger."""
+    g = Model(name, mats.coats(mats.GREY, mats.BROWN, seed=6), crew=5)
+    Z, K = .98, Matrix.Diagonal((k, k, k, 1))
+    def part(n, o=(0, 0, 0), up=None, **q): p = g.part(n, V(o) * k, up, **q); p.frame = K.copy(); return p
+    h = part('hull', stow=[0, 0, .16 * k, 0, 0, 0])
     # a triangular frame of bent tubes round a ring, three feet that level it
     o = [(1.02 * cos(radians(q)), 1.02 * sin(radians(q))) for q in (180, 60, -60)]
     for i in range(3):
@@ -55,7 +57,7 @@ def flak30():
         h.box(-.11, .11, -.08, .08, .14, .30, 'paint', .02, at(a.x, a.y, 0, rz=180 - 120 * i))
     h.lathe([(0, .46), (.10, .46), (.12, .42), (.18, .40)], 18, 'paint2', at(0, 0, .22, ry=-90))
     for i in range(3): h.beam(V((*o[i], .24)) * .95, V((*o[i], .26)) * .40, .09, .07, 'paint')
-    t = g.part('turret', (0, 0, .40), 'hull')
+    t = part('turret', (0, 0, .40), 'hull')
     # side walls like two big half wheels, in which the cradle turns
     for s in (-1, 1):
         t.prism([(-.44, .42), (.40, .42), (.42, .66), (.33, .92), (.20, .98), (.08, .86), (-.08, .86), (-.20, .98), (-.36, .90), (-.46, .66)], s * .20, s * .225, 'paint')
@@ -70,15 +72,17 @@ def flak30():
         t.sheet([(.62, s * .13, .60), (.44, s * .58, .60), (.18, s * .86, .62), (.50, s * .13, 1.30), (.34, s * .56, 1.36), (.10, s * .82, 1.22), (.56, s * .13, .95), (.40, s * .58, 1.0), (.14, s * .86, .95)],
                 [q if s > 0 else q[::-1] for q in [(0, 1, 7, 6), (6, 7, 4, 3), (1, 2, 8, 7), (7, 8, 5, 4)]], .006, 'paint')
         t.beam((.44, s * .40, .74), (.30, s * .22, .60), .03, .03, 'steel')
-    e = g.part('gun', (0, 0, Z), 'turret', arc=[-12, 90])
+    e = part('gun', (0, 0, Z), 'turret', arc=[-12, 90])
     e.box(-.62, .52, -.085, .085, Z - .09, Z + .075, 'paint', .02); e.box(-.50, .30, -.15, .15, Z - .13, Z - .08, 'paint', .01)
     e.lathe([(.52, .06), (.70, .055), (.72, .042), (.80, .042)], 10, 'steel', at(0, 0, Z)); e.box(-.72, -.60, -.055, .055, Z - .05, Z + .05, 'steel', .01)
     e.prism([(-.12, Z + .02), (.10, Z + .02), (.12, Z + .10), (-.10, Z + .12)], .085, .36, 'steel'); e.box(-.20, .12, .36, .40, Z - .02, Z + .12, 'paint2')      # magazine, out to the left
     e.beam((-.18, -.10, Z + .05), (-.30, -.10, Z + .34), .03, .03, 'steel'); e.box(-.40, -.22, -.17, -.03, Z + .30, Z + .40, 'steel', .01); ring_sight(e, .10, -.10, Z + .34, .08)
-    b = g.part('barrel', (0, 0, Z), 'gun', recoil=.12)
-    b.lathe([(.30, .036), (.95, .033), (1.0, .024), (1.52, .019), (1.53, .030), (1.62, .036), (1.68, .038), (1.68, .012), (1.60, .012)], 10, 'steel', at(0, 0, Z), caps=(1, 0))
-    g.place('muzzle', (1.68, 0, Z), parent='barrel')
-    R, TR = .40, .80
+    b = g.part('barrel', (0, 0, Z * k), 'gun', recoil=.12)
+    Z *= k
+    pr, mu, bore = gun or ([(.30, .036), (.95, .033), (1.0, .024), (1.52, .019), (1.53, .030), (1.62, .036), (1.68, .038)], 1.68, .012)
+    b.lathe(pr + [(mu, bore), (mu - .08, bore)], 10, 'steel', at(0, 0, Z), caps=(1, 0))
+    g.place('muzzle', (mu, 0, Z), parent='barrel')
+    R, TR = .40 + (k - 1) * .2, .80 * (1 + (k - 1) * .4)
     def draw(p):
         p.tube((0, -.72, R), (0, .72, R), .04, 'steel', n=7)
         for s in (-1, 1):
@@ -87,10 +91,14 @@ def flak30():
             p.beam((0, s * .60, R), (.05, s * .62, .46), .05, .08, 'paint')
         p.tube((.62, -.52, .46), (.62, .52, .46), .03, 'paint', n=6); p.box(-1.85, -1.70, -.06, .06, .49, .59, 'paint', .012); p.ring((-1.92, 0, .54), (0, 0, 1), .05, .018, 'steel', 10, 4)
         p.beam((-1.45, 0, .50), (-1.50, 0, .02), .03, .03, 'steel')
-    trailer(g, (-3.4, 1.6, 18), (0, 0, 0), R, TR, .16, draw, lambda w: tyre_wheel(w, R, .17, rim=.62, holes=0, bolts=5, cap=.05), (-1.92, 0, .54))
-    ammo(h, ((-1.25, -.95, 20), (-1.55, -.60, 35), (-1.1, 1.15, -25)))
-    crew(g, (-.72, .05), (-.25, .85), (-1.05, -.72), (-1.5, .75), (-1.9, -.1, 0))
+    trailer(g, (-3.4 * k, 1.6 * k, 18), (0, 0, 0), R, TR, .16, draw, lambda w: tyre_wheel(w, R, .17, rim=.62, holes=0, bolts=5, cap=.05), (-1.92, 0, .54))
+    ammo(h, [(x * k, y * k, a) for x, y, a in ((-1.25, -.95, 20), (-1.55, -.60, 35), (-1.1, 1.15, -25))])
+    crew(g, *[(q[0] * k, q[1] * k, *q[2:]) for q in ((-.72, .05), (-.25, .85), (-1.05, -.72), (-1.5, .75), (-1.9, -.1, 0))])
     return g.build('big')
+
+
+def flak36():
+    return flak30('Flak37', 1.26, ([(.30, .060), (.60, .058), (.66, .046), (1.2, .040), (2.40, .029), (2.41, .046), (2.66, .050), (2.68, .046)], 2.68, .0185))
 
 
 def lying(h):
@@ -229,6 +237,6 @@ def bofors40(name='Flak40', rgb=(mats.POLISH_SAND, [(mats.POLISH, .40, 1.6), (ma
     return g.build('big')
 
 
-ALL = dict(flak30=flak30, flak18=flak18, pl75=pl75, k3=k3, bofors40=bofors40, bofors40uk=lambda: bofors40('Flak40British', (mats.BRITISH, None)))
+ALL = dict(flak30=flak30, flak36=flak36, flak18=flak18, pl75=pl75, k3=k3, bofors40=bofors40, bofors40uk=lambda: bofors40('Flak40British', (mats.BRITISH, None)))
 if __name__ == '__main__':
     for f in [a for a in sys.argv if a in ALL] or ALL: check.run(ALL[f])

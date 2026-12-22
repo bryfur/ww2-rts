@@ -1,0 +1,26 @@
+# The question of the quarter: as France from 1936 the strikes of May lie on the desk, two weeks long; what is answered turns the economy, and is gone. ww2 --front
+# --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:Before_the_war
+click @choose:FR
+click @choose:begin
+expect begins as France, 1936
+wait 3
+try @read:away
+wait 0.3
+try @tonight:away
+key 4
+key space
+until 3040:00 later
+expect chancellery: The strikes
+wait 0.5
+click @papers
+wait 0.5
+shot quarter1
+click @answer:2
+wait 0.3
+shot quarter2
+click @decide:yes
+expect paper matter:FR.*strikes
+wait 0.3
+shot quarter3

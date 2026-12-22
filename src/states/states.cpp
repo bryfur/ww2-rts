@@ -694,10 +694,10 @@ void States::matters() {
     if (matter_ >= 0) { if (today >= matterDue_) { settle(matter_, data->matters[size_t(matter_)].star); return; } else if (!holds(data->matters[size_t(matter_)].needs, last_)) matter_ = matterDue_ = -1; return; }
     for (size_t r = 0; r < asked_.size(); ++r) if (asked_[r] >= 0 && data->acts[r].power == player) lastAsked_ = std::max(lastAsked_, today);        // something else lies there
     if (today - lastAsked_ < 14 || last_.side[player].beaten) return;
-    for (auto& c : crises_) if (c.stage >= Talks && c.stage < Fighting && (c.claimant == player || c.rise || c.table == 1 || c.brief == 1)) return;
+    for (auto& c : crises_) if (c.stage >= Talks && c.stage < Fighting && (c.claimant == player || c.rise || c.table == 1 || c.brief == 1)) return; else if (c.stage >= Marched && c.stage <= Fighting && (c.mine & 7) == 1) return;
     // Within two quarters of its own; and drawn forward by one, when nothing has been asked for eighty days.
     int best = -1;
-    for (size_t i = 0; i < data->matters.size(); ++i) if (const auto& m = data->matters[i]; m.power == player && !settled_[i] && (books || !m.books) && today >= m.from - (today - lastAsked_ >= 80 ? 91 : 0) && today < m.from + 3 * 91 && holds(m.needs, last_))
+    for (size_t i = 0; i < data->matters.size(); ++i) if (const auto& m = data->matters[i]; m.power == player && m.from + 91 > begins_ && !settled_[i] && (books || !m.books) && today >= m.from - (today - lastAsked_ >= 80 ? 91 : 0) && today < m.from + 3 * 91 && holds(m.needs, last_))
         if (best < 0 || m.from < data->matters[size_t(best)].from) best = int(i);
     if (best >= 0) matter_ = best, matterDue_ = today + 14, lastAsked_ = today;
 }
@@ -1018,7 +1018,7 @@ void States::begin(std::shared_ptr<const Data> d, int day, uint64_t seed) {
     const int who = player, lean = leaning;
     *this = States{};
     player = who, leaning = lean, data = std::move(d), begins_ = day, seed_ = seed, last_.day = day;
-    done_.assign(data->acts.size(), -1), asked_ = done_, signed_for_.assign(data->acts.size(), 0), picks_.assign(data->acts.size(), -1), settled_.assign(data->matters.size(), 0), extra_.assign(data->offers.size(), 0), wait_.assign(data->acts.size(), 0), chosen_.assign(data->offers.size(), -1), crises_.assign(data->questions.size(), {});
+    lastAsked_ = day, done_.assign(data->acts.size(), -1), asked_ = done_, signed_for_.assign(data->acts.size(), 0), picks_.assign(data->acts.size(), -1), settled_.assign(data->matters.size(), 0), extra_.assign(data->offers.size(), 0), wait_.assign(data->acts.size(), 0), chosen_.assign(data->offers.size(), -1), crises_.assign(data->questions.size(), {});
     std::fill(std::begin(backed_), std::end(backed_), -1), std::fill(&wordAgainst_[0][0], &wordAgainst_[0][0] + kPowers * kPowers, int8_t(-1)), std::fill(std::begin(slow_), std::end(slow_), -1), std::fill(std::begin(signed_), std::end(signed_), -1), std::fill(std::begin(atWar_), std::end(atWar_), -1);
     const int n = int(data->powers.size());
     for (int p = 0; p < n; ++p) {

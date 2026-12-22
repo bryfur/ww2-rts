@@ -9,10 +9,11 @@ for t in out/test_*; do run "$(basename "$t")" "$t"; done
 run battle out/battle --runs 200
 run maptest out/maptest $D/europe.map $D/europe.vec
 LIMIT=400 run ui-test env WW2_MODELS=/none tools/dev/ui-test                  # draws in software: slow when the machine is busy
-run window-test tools/dev/window-test
 run same-maths tools/dev/same-maths                       # nobody uses the system's sine
 LIMIT=400 run webgpu-test tools/dev/webgpu-test
 run hashes out/hashes --days 2                          # that it runs; against WebAssembly: tools/webgpu/same-war
+wait
+run window-test tools/dev/window-test                      # alone: it draws every model in software, which takes minutes beside the others
 wait
 bad=0
 for e in "$L"/*.exit; do

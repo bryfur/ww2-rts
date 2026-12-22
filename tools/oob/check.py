@@ -93,6 +93,10 @@ errors, notes = [], []
 
 def table(name, optional=False):
     path = DATA + name + ".tsv"
+    if name == "commanders" and not os.path.exists(path):          # not for the game yet: being checked against its sources
+        path = ROOT + "/tools/oob/wip/commanders.tsv"
+        if not os.path.exists(path):
+            return []
     if not os.path.exists(path):
         if not optional:
             errors.append(f"{name}.tsv is missing")
@@ -911,7 +915,9 @@ def disagreements(r):
 
 def check_commanders(keys):
     """Every commander named in the unit files has one row, with the posts the unit files give him and dates that can be true."""
-    men, posts, named = table("commanders"), {}, set()
+    men, named = table("commanders"), set()
+    if not men:
+        return
     where = {}
     for name in ["units"] + ["units_" + d for d in DAYS] + ["units_later"]:
         for r in table(name):

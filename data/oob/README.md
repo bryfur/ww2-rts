@@ -36,7 +36,6 @@ ready on 1 September; outline: later).
 | `structure.tsv` | What each division type consists of, as a tree: `owner part_kind part count role note source confidence` |
 | `formations.tsv` | The regiments and battalions in that tree, as patterns with English and native names |
 | `support_units.tsv` | Staffs, signals, supply columns, workshops, medical units: men, horses, vehicles, weapons |
-| `commanders.tsv` | Everybody whom the unit files name as commander of a brigade or more: ranks, dates of life, posts by unit id, a note, and `war_crimes` |
 | `equipment.tsv` | Weapons, tanks and cars by name, with the kind and design the economy knows them by and the name the battle uses |
 | `timeline.tsv` | Decisions of the nations to July 1941, with condition and fallback. Columns in `docs/areas.md` |
 | `timeline_actions.tsv` | Their effects in fixed words, for the program: `date nation action target amount note` |
@@ -151,21 +150,6 @@ screen needs: `leaves()` takes a division apart, `totals()` gives men, horses, v
 `weapons.tsv`, `vehicles.tsv` and the columns `weapons vehicles march assault typical` of `company_types.tsv` are what the battle reads. Armour pierced, weights and speeds of shells
 come mostly from "Guns vs Armour" and Wikipedia. Effect on men, noise, rate of aimed fire and the chance to hit are ours, by the rules in the head of the file, so that new
 weapons agree with the ones the battle at Mokra was fitted with. The first rows of the first two files keep their place.
-
-## Commanders
-
-- One row a man; `also` holds other spellings in the unit files. `posts_1939`, `posts_1940` and `posts_other` (`date:unit`) are taken from those files.
-  Who is meant and when he lived comes from Wikidata (CC0); an empty `wikidata` means that nobody could be matched with certainty, mostly Belgian
-  and Soviet divisional commanders whose given name the charts do not have.
-- `rank_1939` and `rank_1940` were read by a program out of dated promotions in the articles, and out of Niehorster's tables for Poland, Britain, Belgium and
-  the Red Army. Some will be a grade out. Empty: not found. `rank_highest` is the last rank and not that of the day.
-  All ranks are in the army's own words, the Red Army's in Latin letters; check.py knows the lists. It also compares a man's dates with his own note and posts.
-- `war_crimes`: `convicted` by a court, `charged` or listed but not judged, `implicated` by the sources without a trial. The note names the court or the deed. It is used for
-  every nation alike, and is not complete: an empty field means that the pages we read say nothing, not that there was nothing. Soviet mass trials
-  of 1949 and 1950 convicted many German generals in short proceedings; the note says "in the Soviet Union" there. Trials of the losers' own side (treason, Vichy) are not
-  counted as war crimes but are in the note.
-- Notes are ours, in short words. Those of men with `war_crimes` were checked against the articles named in `source`; the others are partly from `memory`.
-  Nothing here is a rating. A later system of staff quality should not read skill out of the length of a note.
 
 ## Where the sources disagree
 

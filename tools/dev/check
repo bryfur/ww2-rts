@@ -12,6 +12,7 @@ LIMIT=400 run ui-test env WW2_MODELS=/none tools/dev/ui-test                  # 
 run window-test tools/dev/window-test
 run same-maths tools/dev/same-maths                       # nobody uses the system's sine
 LIMIT=400 run webgpu-test tools/dev/webgpu-test
+run squares out/squares --data $D --check                # europe.squares says what the map says; if not, out/squares --data DIR makes it
 run hashes out/hashes --days 2                          # that it runs; against WebAssembly: tools/webgpu/same-war
 wait
 bad=0

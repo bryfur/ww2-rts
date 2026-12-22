@@ -60,8 +60,13 @@ Dawn's bindings for Emscripten (`emdawn/`), Emscripten 7.0.5 (`emsdk/`).
 - **Threads.** The whole game runs in a worker (`PROXY_TO_PTHREAD`), with the canvas handed to it, and its helpers in more workers. A worker may wait, the page may not. The browser calls `App::step()` for each frame.
 - **The map.** `europe.map` (17 GB) and `europe.net` (2 GB) are read by HTTP ranges in blocks of 256 KB, the newest 64 MB kept in memory (`src/web/source.cpp`; natively `src/map/source.cpp` maps the file). The page's own thread fetches:
   a worker that fetched for itself and never returned to its loop kept every answer in memory, 200 MB for 16 seconds of flight. A block that does not come is asked for nine times, then the game stops with a message: the war is worked out from the map, so a hole in it may not be passed over.
-- **The models** (`models.pack`, 123 MB): shapes and tables (17 MB) load beside the reading of the war; the 18 pages of textures come while one plays, the page most used in the last picture first. Until then a model stands there in plain colours. Natively it works the same way.
-- **Small files** (30 MB: names, weather, orders of battle) come before the game starts and lie in memory.
+- **What comes when.** First the program, the small files and the tables of the map; then, behind a curtain that says "Drawing the land", the land of the first picture; and while one plays the later weather, the
+  shapes of the models (17 MB) and their textures (100 MB), the page most used in the last picture first. Threads that fetch what nobody waits for set `map::later`: their reads go by the megabyte and only while nobody else's are under way.
+  Until its shape is there a model is not drawn, until its texture is there it stands in plain colours. Natively the shapes are read at the start.
+- **Small tables** (`tools/webgpu/less DIR` in the container, after every change of the map, into `DIR/less/`): `europe.vec`, the indexes of `europe.map` and `europe.net` packed so that they come back bit for bit (`src/map/less.hpp`),
+  the weather in pieces of 64 days, each read when somebody asks for a day in it. Without them the page takes the great ones.
+- **`europe.squares`** (170 KB, `out/squares`, also for the native game): what the campaign knows of the tiles. Without it, or with one of another map, 5000 tiles are read at the start: 470 MB over the line.
+- **Fewer pixels.** On a weak card or a very fine screen land and models are drawn at 50 to 100 % of the screen's pixels each way and drawn out finely, text and papers always at all of them (`src/app/sharp.hpp`; `--share PERCENT` fixes it). The same natively.
 - **Saves** lie in the browser's storage for that address (IndexedDB), and are gone when the player clears it.
 - **Maths.** `src/maths` gives the same sine everywhere, or a war would part from its twin after some days.
 
@@ -97,14 +102,24 @@ What we ask for beyond the least WebGPU promises (`src/web/device.cpp`, `src/ren
 | Chrome and Edge on Windows and macOS, Safari, phones | Not tested: no such machine here. Phones probably lack the first or the third feature and the memory |
 
 Measured on that small card, 1280x720, 4 samples: 45 to 60 frames a second, the graphics card the limit, and no slower than natively. The processor needs 2 to 4 ms.
-The page takes 1.8 GB of memory, 1.1 GB of it the game's own, and does not grow while one flies about. The title menu stands 17 seconds after the page opens (server on the same machine).
+The page takes 1.8 GB of memory, 1.1 GB of it the game's own, and does not grow while one flies about. The title menu stands 17 seconds after the page opens (server on the same machine; before the small tables).
+
+Over a line of 50 Mbit/s (`browse.py --line 50`, 30 ms to the server; the processor of a fast desktop, a Ryzen 7 9800X3D with an RTX 5090):
+
+| | Until the first picture | Fetched by then |
+|---|---|---|
+| The front page over Europe | 10 s | 25 MB |
+| Straight to Mokra (`--trace`) | 17.5 s | 75 MB, of which 33 MB are roads and 20 MB land |
+
+The rest, 125 MB of models and weather, comes in the 30 seconds after. A war by companies then reads about 40 MB of land for each day of war.
 
 ## What does not work yet, or is not known
 
-- **The war by companies** has been run in WebAssembly without a picture only, not in the page: 21 days, up to 18 battles at once with 13,520 companies, on 4 threads, the same hashes as natively and about its speed; 1.2 GB of memory.
+- **The war by companies** runs in the page: September 1939 from Europe at the fastest clock in five to seven minutes, 11 to 14 seconds a day where 5 are asked for, 50 to 60 frames a second on an RTX 5090, one frame in a hundred takes 50 to 85 ms.
+  Memory is what to watch: the game's heap stood at 2.2 GB after a month (4 GB is the end), most of it the fields of open battles, some 35 MB each. In node its hashes are those of the native game; in the page itself they have not been compared.
 - **Sound** is switched on in the page, but nobody has listened to it yet. It uses a way of the browser's that is going out of use (ScriptProcessorNode; SDL's choice).
 - **Keys**: the page keeps ours from the browser (groups with Ctrl and 1 to 9, F1, F11 for full screen, the wheel) and leaves it F5, F12, everything with Alt, and Ctrl with R, T, N, W, L, J, U, C, V. Tested in Chromium without a screen only: there it cannot be seen whether a real one gives up Ctrl+1 to 9.
-- **Screens with small pixels** (more than one real pixel to a CSS pixel): not tested. Changing the size of the window and full screen work.
+- **Screens with small pixels** (two real pixels to a CSS pixel) work, tested without a screen: the pointer hits, and with half the pixels for the land the small Radeon draws 2560x1440 at 47 to 60 frames a second. Changing the size of the window and full screen work.
 - **If the browser takes the graphics card away** the game stops and says so; it does not come back by itself.
 - **A hidden tab** gets no frames, so the war stands still there.
 - **Programs' options that wait for the graphics card**, `--shot`, `--bench` and `--play`, do not work in a page. `tools/webgpu/browse.py` stands in.

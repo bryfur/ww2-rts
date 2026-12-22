@@ -299,26 +299,32 @@ void Field::attend(const sim::Battle& before, const sim::Battle& now, int i, boo
 float Field::queue(const sim::Battle& b, int i) {
     Track& t = tracks[size_t(i)];
     Stance& s = t.s[2];
-    // How far ahead of it q is on the same road, metres, both as the war has them; false on any other road.
-    auto ahead = [&](size_t v, float need, float& on) {
+    // How far ahead of my place by the war's count he is on my road, metres; false if he is on another. As the war has him, or where he waits:
+    // that may be on another road than his own place, round the last corner, and there he is met.
+    auto ahead = [&](size_t v, bool waits, float need, float& on) {
         const Track& q = tracks[v];
-        if (int(v) == i || t.cast->escort || q.cast->escort || q.s[2].form != Column || !q.s[2].led || b.companies[v].side != b.companies[size_t(i)].side || std::cos(q.s[2].face - s.face) <= 0 || hyp(q.s[2].x - s.x, q.s[2].y - s.y) > need + 400) return false;
+        if (int(v) == i || t.cast->escort || q.cast->escort || q.s[2].form != Column || !q.s[2].led || b.companies[v].side != b.companies[size_t(i)].side || std::cos(q.s[2].face - s.face) <= -0.5f || hyp(q.s[2].x - s.x, q.s[2].y - s.y) > need + 1100) return false;
+        const float middle_ = waits ? std::max(q.cast->column / 2 + 5, q.mid - q.lag) : q.mid;
         // They may share it for a part only: its middle, its ends or a place between them must be on it.
         for (const float part : {0.0f, 0.5f, -0.5f, 0.25f, -0.25f}) {
             const float k = part * q.cast->column;
             float off = 0;
-            on = s.road.nearest(q.s[2].road.point(q.mid + k), std::max(0.0f, t.mid - need - 50), t.mid + need + 50, &off) - k - t.mid;
+            on = s.road.nearest(q.s[2].road.point(middle_ + k), std::max(0.0f, t.mid - need - 1050), t.mid + need + 50, &off) - k - t.mid;
             if (off < 10) return true;
         }
         return false;
     };
     auto behind = [&](bool beside) {
-        float w = 0, on;
+        float w = 0, war, now;
         for (size_t v = 0; v < tracks.size(); ++v) {
             const Track& q = tracks[v];
-            // Whoever is in front by the war's count stays there; of two in one place the first in the list. As far behind him as both are long.
-            const float need = (q.cast->column + t.cast->column) / 2 + 25;
-            if (q.beside == beside && ahead(v, need, on) && std::fabs(on) < need && (std::fabs(on) < 1 ? int(v) < i : on > 0)) w = std::max(w, need - on + q.lag);
+            if (q.beside != beside) continue;
+            const float need = (q.cast->column + t.cast->column) / 2 + 25;       // as far behind him as both are long
+            const bool same = ahead(v, false, need, war), meets = ahead(v, true, need, now);
+            // Whoever is in front by the war's count stays there; of two in one place, or from two roads, the first in the list.
+            if ((!same && !meets) || !(same && std::fabs(war) >= 1 ? war > 0 : int(v) < i)) continue;
+            if (meets) w = std::max(w, need - now);
+            else if (war < need) w = std::max(w, need - war + q.lag);
         }
         return w;
     };
@@ -334,7 +340,7 @@ float Field::queue(const sim::Battle& b, int i) {
     for (size_t v = 0; v < tracks.size() && !full; ++v) {
         const Track& q = tracks[v];
         const float need = (q.cast->column + t.cast->column) / 2 + (t.s[1].side > 0 ? 60 : 25);
-        full = !q.beside && ahead(v, need + 1000, on) && std::fabs(on - q.lag + mine) < need;
+        full = !q.beside && ahead(v, true, need, on) && std::fabs(on + mine) < need;
     }
     s.side = full ? 1.0f : 0.0f;
     return mine;

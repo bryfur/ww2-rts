@@ -345,7 +345,10 @@ def cabin(men, floor, name='canopy'):
         return n.mix(c, rgb, n.mul(n.mul(n.step(d, 1.12, .86), side), .85))
     for x, z in men:
         c = blob(c, x - .20, z - .22, .10, .42, (.045, .042, .038)); c = blob(c, x, z - .34, .22, .26, (.155, .165, .150)); c = blob(c, x + .02, z, .115, .135, (.215, .150, .105)); c = blob(c, x + .085, z - .02, .055, .075, (.43, .31, .24))
-    c = n.mix(c, (.46, .53, .57), n.mul(n.step(n.nz, .25, .95), .62)); c = n.mix(c, (.40, .47, .51), n.mul(n.mul(side, n.step(n.z, floor + .30, floor + .75)), .16))
+    front = n.step(n.nx, .35, .6)
+    for ry, z, rz, rgb in ((.24, men[0][1] - .33, .24, (.155, .165, .150)), (.105, men[0][1], .135, (.215, .150, .105)), (.075, men[0][1] - .035, .080, (.43, .31, .24))):       # the pilot through the windscreen
+        d = n.math('SQRT', n.add(n.math('POWER', n.math('DIVIDE', n.y, ry), 2.0), n.math('POWER', n.math('DIVIDE', n.sub(n.z, z), rz), 2.0))); c = n.mix(c, rgb, n.mul(n.mul(n.step(d, 1.12, .86), front), .7))
+    c = n.mix(c, (.40, .47, .51), n.mul(n.mul(n.step(n.nz, .45, 1.0), n.step(n.noise(1.6, 2, .5, n.at((1, 1, 1), (5, 2, 8))), .30, .70)), .60)); c = n.mix(c, (.40, .47, .51), n.mul(n.mul(side, n.step(n.z, floor + .30, floor + .75)), .16))
     return n.finish(c, .14)
 
 
@@ -356,6 +359,7 @@ def rails(h, can, e=2.0, r=.016, sides=True):
         for s in (-1, 1):
             if sides: h.sweep([(q[0], s * q[2] * 1.008, q[1] + .01) for q in can], r, 'paint', 4)
             h.sweep([(q[0], s * q[2] * k * 1.012, q[1] + q[3] * k * 1.012) for q in can], r, 'paint', 4)
+            a, b = can[-2:]; h.sweep([(q[0], s * q[2] * .36, q[1] + q[3] * (1 - .36 ** e) ** (1 / e) * 1.01) for q in (a, b)], r, 'paint', 4)           # posts of the windscreen
 
 
 def hoops(h, can, xs, r=.018, mat='paint', over=1.012):

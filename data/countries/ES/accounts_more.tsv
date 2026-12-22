@@ -1,0 +1,495 @@
+date	key	what	value	unit	source	confidence	note	side
+# What the economy reads for Spain, for step A of docs/countries.md. Keys are those of ACCOUNTS.md. side: Republic or rebels from July 1936 to March 1939; empty: the whole country, or the one state there was. From April 1939 the state is Franco's.
+# A level holds on its day; a row with a year alone is what was made, traded or used in that year; a unit that names a period of its own holds for that period. Tonnes are metric. Source "ours": we reckoned it, and the note says how. Rows whose note begins "from accounts.tsv" are the first reader's, only given a key; where his unit was men we give thousands and say so.
+# Keys that are ours, not of ACCOUNTS.md: made.ore.gross (ore as mined), made.ore.morocco, made.pigiron, made.copper, made.fertilizer, made.*.sum and import.*.sum (a whole period, not a year), made.steel.other, made.*.month, export.*, import.oil.tobacco, import.oil.canaries, import.coal.hard, import.coal.value (money, not tonnes), import.scrap, import.wheat, import.grain.month, import.grain.lack, import.vehicles, bought.vehicles, held.aircraft, held.trucks.army, held.guns.* and held.* for arms not named in ACCOUNTS.md, stock.cartridges, stock.powder, stock.explosives, used.*, capacity.* for arms, service.police, service.army.plan, gold.*, sent.gold, exports.dollars, imports.dollars, exports.empire, imports.empire, budget.state, budget.arrears, budget.defence, sold.gold, launched.merchant, debt.abroad.*, loan.paid, held.population, need.coal, ration.oliveoil, export.ore, export.pyrites, made.cartridges, made.machineguns, made.rifles, made.locomotives, made.wagons, service.army.all (with officers), work.arms, work.industry, work.smelters, unemployed.wholly, railway.coaches, railway.unfit, railway.share, harvest.grain.all, bought.grain, region.*.industry, region.north, .catalonia, .levante, .madrid, .leon, .south and .rest.
+# The official figures of mines and works for 1936 and 1937 leave out what Asturias made under the Republic, from 18 July 1936 to October 1937: the mine office there had no figures (EMM35). The true totals of coal and steel are therefore higher than printed, by how much nobody knows. The steel of Barcelona, 43.0 in 1935, is missing in the tables of 1936, 1937 and 1938 too.
+# The same key, day and side stand twice where the giver or the lender differs: import.aircraft.sum, loan, loan.paid; and made.aircraft.sum for two types.
+# Not found: steel in store at either start; coal in store in September 1939; warships launched; the share of each region in metalworking; men of the air force and the navy in September 1939; lorries of the whole country in 1939; how many people worked in metal outside the smelting works; what each side made in guns and shells year by year; the bread ration of 1939 to 1941 from a source we trust; the wheat in store in September 1939 as a count; the sellers of rubber, copper and wheat by year other than what the notes say.
+# Read by a second person on 22 December 2026 against the sources, but for the rows of OOB, of encyclopaedias and extracts, and what accounts.tsv guessed; steel and coal by side, rubber and some keys were set right by hand since the first script wrote this file.
+# ==== 1. What accounts.tsv has already, with its key
+# Mines and works
+1934	made.steel	Raw steel	647.0	thousand tonnes a year	INE43	high	from accounts.tsv. INE36 has 648.9 with wrought iron	
+1935	made.steel	Raw steel	594.7	thousand tonnes a year	INE43	high	from accounts.tsv	
+1936	made.steel	Raw steel	372.7	thousand tonnes a year	INE43	high	from accounts.tsv. SJB39 has 287. Without Barcelona, and without Asturias from 18 July (EMM35)	
+1937	made.steel	Raw steel	166.5	thousand tonnes a year	INE43	medium	from accounts.tsv. SJB39 has 98. The Basque works made next to nothing until Bilbao fell in June. By side further down	
+1938	made.steel	Raw steel	573.5	thousand tonnes a year	INE43	medium	from accounts.tsv. SJB39 has 470. 64.2 of it at Sagunto, under the Republic; by side further down. With wrought iron 576.5 in the yearbook, 604.7 in a summary of EMM35	
+1939	made.steel	Raw steel	584.3	thousand tonnes a year	INE43	high	from accounts.tsv	
+1940	made.steel.other	Raw steel, another table: use made.steel	655.0	thousand tonnes a year	INE43	high	from accounts.tsv	
+1941	made.steel.other	Raw steel, another table: use made.steel	681.3	thousand tonnes a year	INE43	high	from accounts.tsv	
+1929	capacity.steel	Raw steel, the most ever made before the war	1003.4	thousand tonnes a year	INE43	high	from accounts.tsv. The highest before the war: what the works could do	
+1935	made.coal	Anthracite, hard coal and lignite	7267.9	thousand tonnes a year	INE43	high	from accounts.tsv. Anthracite 650, hard coal 6,297, lignite 321	
+1936	made.coal	Anthracite, hard coal and lignite	3471.4	thousand tonnes a year	INE43	high	from accounts.tsv	
+1937	made.coal	Anthracite, hard coal and lignite	2292.3	thousand tonnes a year	INE43	high	from accounts.tsv	
+1938	made.coal	Anthracite, hard coal and lignite	5814.5	thousand tonnes a year	INE43	high	from accounts.tsv	
+1939	made.coal	Anthracite, hard coal and lignite	6799.8	thousand tonnes a year	INE43	high	from accounts.tsv	
+1940	made.coal	Anthracite, hard coal and lignite	9430.8	thousand tonnes a year	INE43	medium	from accounts.tsv. Sum of the three kinds; the printed total was read as 9,417	
+1941	made.coal	Anthracite, hard coal and lignite	9555.8	thousand tonnes a year	INE43	medium	from accounts.tsv. Sum of the three kinds; the printed total was read as 9,599	
+1935	made.ore.gross	Iron ore as mined, without Morocco	2815.1	thousand tonnes a year	INE43	high	from accounts.tsv	
+1936	made.ore.gross	Iron ore as mined, without Morocco	2266.3	thousand tonnes a year	INE43	high	from accounts.tsv	
+1937	made.ore.gross	Iron ore as mined, without Morocco	1269.7	thousand tonnes a year	INE43	high	from accounts.tsv	
+1938	made.ore.gross	Iron ore as mined, without Morocco	2544.9	thousand tonnes a year	INE43	high	from accounts.tsv	
+1939	made.ore.gross	Iron ore as mined, without Morocco	2442	thousand tonnes a year	INE43	high	from accounts.tsv	
+1940	made.ore.gross	Iron ore as mined, without Morocco	2236	thousand tonnes a year	INE43	high	from accounts.tsv	
+1941	made.ore.gross	Iron ore as mined, without Morocco	1719	thousand tonnes a year	INE43	high	from accounts.tsv	
+# Brought in
+1935	import.coal.hard	Hard coal alone, nearly all British	997.8	thousand tonnes a year	INE43	high	from accounts.tsv. Hard coal only	
+1939	import.coal.hard	Hard coal alone, nearly all British	27.6	thousand tonnes in nine months	INE43	high	from accounts.tsv	
+1940	import.coal.hard	Hard coal alone, nearly all British	103.2	thousand tonnes a year	INE43	high	from accounts.tsv	
+1941	import.coal.hard	Hard coal alone, nearly all British	71.2	thousand tonnes a year	INE43	high	from accounts.tsv	
+1934	import.oil.tobacco	Oil goods and tobacco together, customs	948.7	thousand tonnes a year	INE43	high	from accounts.tsv. "Goods of official trade and monopolies"	
+1935	import.oil.tobacco	Oil goods and tobacco together, customs	965.7	thousand tonnes a year	INE43	high	from accounts.tsv	
+1939	import.oil.tobacco	Oil goods and tobacco together, customs	506.8	thousand tonnes in nine months	INE43	high	from accounts.tsv	
+1940	import.oil.tobacco	Oil goods and tobacco together, customs	852.6	thousand tonnes a year	INE43	high	from accounts.tsv. In spite of the embargo of the summer	
+1941	import.oil.tobacco	Oil goods and tobacco together, customs	517.3	thousand tonnes a year	INE43	medium	from accounts.tsv. One digit of the scan is doubtful	
+1935	import.rubber	Raw rubber	24.7	thousand tonnes a year	INE43	medium	from accounts.tsv. The customs value it at 44 gold pesetas a quintal, 41 in 1939 and 166 in 1940: much of it was old rubber or waste	
+1940	import.rubber	Raw rubber	3.6	thousand tonnes a year	INE43	high	from accounts.tsv	
+1941	import.rubber	Raw rubber	3.7	thousand tonnes a year	INE43	high	from accounts.tsv	
+1935	import.wheat	Wheat	0.8	thousand tonnes a year	INE43	high	from accounts.tsv	
+1939	import.wheat	Wheat	361.1	thousand tonnes in nine months	INE43	high	from accounts.tsv	
+1940	import.wheat	Wheat	674.0	thousand tonnes a year	INE43	high	from accounts.tsv	
+1941	import.wheat	Wheat	448.5	thousand tonnes a year	INE43	high	from accounts.tsv. And 256.4 of maize	
+1935	import.vehicles	Motor vehicles and parts	26482	tons a year	INE43	high	from accounts.tsv. Motor vehicles and parts	
+1939	import.vehicles	Motor vehicles and parts	5508	tons in nine months	INE43	high	from accounts.tsv	
+1940	import.vehicles	Motor vehicles and parts	10494	tons a year	INE43	high	from accounts.tsv	
+1941	import.vehicles	Motor vehicles and parts	2999	tons a year	INE43	high	from accounts.tsv	
+1934	bought.vehicles	New motor vehicles registered, all kinds	22571	vehicles a year	INE43	high	from accounts.tsv. New ones, all kinds of motor vehicles, by province	
+1935	bought.vehicles	New motor vehicles registered, all kinds	26064	vehicles a year	INE43	high	from accounts.tsv	
+1936	bought.vehicles	New motor vehicles registered, all kinds	13013	vehicles a year	INE43	high	from accounts.tsv	
+1937	bought.vehicles	New motor vehicles registered, all kinds	951	vehicles a year	INE43	medium	from accounts.tsv	
+1938	bought.vehicles	New motor vehicles registered, all kinds	1206	vehicles a year	INE43	medium	from accounts.tsv	
+1939	bought.vehicles	New motor vehicles registered, all kinds	5784	vehicles a year	INE43	medium	from accounts.tsv	
+1940	bought.vehicles	New motor vehicles registered, all kinds	9812	vehicles a year	INE43	high	from accounts.tsv	
+1941	bought.vehicles	New motor vehicles registered, all kinds	6744	vehicles a year	INE43	high	from accounts.tsv. Corrected by the source	
+1936-10	import.aircraft.sum	Aircraft from the Soviet Union	720	aircraft to January 1939	OOB	high	from accounts.tsv. To the government; 634 to 806	Republic
+1936-08	import.aircraft.sum	Aircraft from France	175	aircraft to February 1939	OOB	low	from accounts.tsv. To the government; 100 to 250	Republic
+1936-07	import.aircraft.sum	Aircraft from Germany	670	aircraft to March 1939	OOB	high	from accounts.tsv. To the rebels; 600 to 740, flown by Germans for the most part	rebels
+1936-07	import.aircraft.sum	Aircraft from Italy	763	aircraft to March 1939	OOB	high	from accounts.tsv. To the rebels	rebels
+1936-10	import.tanks.sum	Tanks from the Soviet Union	347	tanks to January 1939	OOB	high	from accounts.tsv. To the government; 331 to 362	Republic
+1936-10	import.tanks.sum	Tanks from Germany	122	tanks to March 1939	WP_TANKS_ES	high	from accounts.tsv. To the rebels; Panzer I	rebels
+1936-08	import.tanks.sum	Tankettes from Italy	157	tanks to March 1939	OOB	high	from accounts.tsv. To the rebels; CV-33	rebels
+1936-10	import.guns.sum	Guns from the Soviet Union	1465	guns to January 1939	OOB	medium	from accounts.tsv. To the government; 1,034 to 1,895	Republic
+1936-12	import.guns.sum	Guns from Italy	1801	guns to March 1939	OOB	high	from accounts.tsv. To the rebels, most of them left behind	rebels
+1936-08	import.rifles.sum	Rifles from Mexico	20000	rifles to December 1937	OOB	high	from accounts.tsv. To the government; and 20 million cartridges	Republic
+1936-07	import.trucks.sum	Lorries from the United States	12000	lorries to March 1939	OOB	high	from accounts.tsv. To the rebels, on credit, with oil from Texaco	rebels
+# Arms made and held
+1940	made.aircraft	CR.32 fighters, the only type in series	14	aircraft a year	GENERALSTAB	high	from accounts.tsv. Hispano Aviación, Seville	
+1941	made.aircraft	CR.32 fighters, the only type in series	75	aircraft a year	GENERALSTAB	high	from accounts.tsv	
+1937	made.aircraft.sum	I-15 fighters	230	aircraft to January 1939	I15_EXTRACTS	low	from accounts.tsv. Government side, at Sabadell and Reus from the middle of 1937. The sources we saw as extracts have from 230 to 287	Republic
+1941	made.aircraft.sum	I-15 put together from parts	60	aircraft since November 1940	GENERALSTAB	medium	from accounts.tsv. Put together at Sabadell from what the war had left; more than 60	
+1941	made.aircraft.sum	I-16 put together from parts	24	aircraft in 1940 to 1942	GENERALSTAB	medium	from accounts.tsv. Jerez de la Frontera	
+1936-01-01	made.tanks	Tanks	0	tanks a year	ours	medium	from accounts.tsv. None in series; a handful of trial tanks at Trubia	
+1939-09-01	made.tanks	Tanks	0	tanks a year	WP_TANKS_ES	high	from accounts.tsv. The Verdeja stayed a prototype until after 1941	
+1936-01-01	made.trucks	Lorries	0	lorries a year	ours	medium	from accounts.tsv. Lorries were imported or put together from American parts; 26,482 tons of vehicles and parts came in 1935, INE43 imports	
+1939-09-01	made.trucks	Lorries	0	lorries a year	ours	medium	from accounts.tsv. The same; 5,508 tons from April to December 1939	
+1936-01-01	made.aircraft.month	Aircraft, a month	4	aircraft a month	ours	low	from accounts.tsv. CASA and Hispano-Suiza under licence; a guess for a poor year	
+1939-09-01	made.aircraft.month	Aircraft, a month	2	aircraft a month	ours	medium	from accounts.tsv. 14 CR.32 in 1940 and 75 in 1941, GENERALSTAB; the I-15 and I-16 started from parts in 1940 and 1941	
+1936-01-01	made.guns.month	Field guns, a month: a guess	4	guns a month	ours	low	from accounts.tsv. Guess; Trubia, Seville, Placencia and Reinosa made guns in small series	
+1939-09-01	made.guns.month	Field guns, a month: a guess	8	guns a month	ours	low	from accounts.tsv. Guess; captured Soviet guns were rebuilt	
+1936-01-01	made.shells.month	Shells, a month: a guess	15	thousand rounds a month	ours	low	from accounts.tsv. Guess. In July 1936 the depots had shells for days	
+1939-09-01	made.shells.month	Shells, a month: a guess	60	thousand rounds a month	ours	low	from accounts.tsv. Guess; the works of the war ran on, without copper and cotton	
+1936-01-01	made.rifles.month	Rifles, a month: a guess	1500	rifles a month	ours	low	from accounts.tsv. The works at Oviedo and La Coruña could make more; a guess after the pattern of a small arsenal	
+1939-09-01	made.rifles.month	Rifles, a month: a guess	4000	rifles a month	ours	low	from accounts.tsv. Guess. The army had more captured rifles than men	
+1936-01-01	made.machineguns.month	Machine guns, a month: a guess	40	guns a month	ours	low	from accounts.tsv. Guess; Hotchkiss guns were made at Oviedo	
+1939-09-01	made.machineguns.month	Machine guns, a month: a guess	100	guns a month	ours	low	from accounts.tsv. Guess	
+1936-01-01	held.aircraft	Aircraft of all kinds	325	aircraft	OOB	medium	from accounts.tsv. Between 250 and 400, most of the Breguet 19 and Nieuport 52 of the twenties	
+1936-07-20	held.aircraft	Aircraft of all kinds	250	aircraft	OOB	medium	from accounts.tsv. Government side, 200 to 300; the rebels 90 to 150	Republic
+1938-07-20	held.aircraft	Aircraft of all kinds	250	aircraft	OOB	medium	from accounts.tsv. Government side; the rebels 500 to 650	Republic
+1939-09-01	held.aircraft	Aircraft of all kinds	1000	aircraft	GENERALSTAB	medium	from accounts.tsv. "About a thousand", most of them worn	
+1936-01-01	held.tanks	Tanks fit for use or with the regiments	10	tanks	OOB	medium	from accounts.tsv. Renault FT, five in each of two regiments, fit for use	
+1939-09-01	held.tanks	Tanks fit for use or with the regiments	283	tanks	WP_TANKS_ES	medium	from accounts.tsv. 139 T-26, and 144 Panzer I and CV-33 together. Four regiments, a fifth in Africa in 1941	
+1936-07-20	held.guns.field	Guns of the field army	900	guns	OOB	medium	from accounts.tsv. Both sides together, 800 to 1,000	
+1939-09-01	held.guns.field	Guns of the field army	2700	guns	OOB	low	from accounts.tsv. Franco's in March 1939, 2,500 to 3,000, of many kinds	
+1936-01-01	held.trucks.army	Motor vehicles of the army	1600	vehicles	OOB	medium	from accounts.tsv. The whole army	
+1940-08-08	stock.petrol	Petrol, months of war	1.5	months of war	AVALON_ES	medium	from accounts.tsv, document 1. What the Foreign Minister told the German ambassador; he wanted petrol from him	
+# Men, in thousands
+1934-12-31	service.army	Army	129.394	thousand men	INE36	high	from accounts.tsv (129394 men there). On paper, other ranks: 99,020 at home and on the islands, 21,649 Europeans and 8,725 Moroccans in Africa. 8,542 officers, 83 generals and 15,214 sergeants and the like come on top	
+1936-01-01	service.army	Army	120	thousand men	OOB	medium	from accounts.tsv (120000 men there). Between 100,000 and 140,000; many conscripts are on leave	
+1936-07-20	service.army	Army	45	thousand men	OOB	medium	from accounts.tsv (45000 men there). Government side, soldiers: 33,000 to 57,000; and 34,000 to 52,000 police	Republic
+1936-12-31	service.army	Army	285	thousand men	OOB	low	from accounts.tsv (285000 men there). Government side, 250,000 to 320,000	Republic
+1937-04-30	service.army	Army	350	thousand men	OOB	low	from accounts.tsv (350000 men there). Government side	Republic
+1938-01-01	service.army	Army	700	thousand men	OOB	medium	from accounts.tsv (700000 men there). Government side	Republic
+1938-07-20	service.army	Army	800	thousand men	OOB	medium	from accounts.tsv (800000 men there). Government side, its highest; boys of 17 called up	Republic
+1939-02-10	service.army	Army	450	thousand men	OOB	low	from accounts.tsv (450000 men there). Government side, centre and south only	Republic
+1939-04-01	service.army	Army	1020.5	thousand men	WP_ESWW2	medium	from accounts.tsv (1020500 men there). Franco's army at the end, 60 divisions	
+1939-09-01	service.army	Army	400	thousand men	ours	low	from accounts.tsv (400000 men there). Between the end of the war and 250,000 at the beginning of 1940; the days of the discharges were not found	
+1940-01-01	service.army	Army	250	thousand men	WP_ESWW2	medium	from accounts.tsv (250000 men there). The same article speaks elsewhere of more than half a million kept under arms; which months are meant it does not say	
+1941-01-01	service.army	Army	400	thousand men	ours	low	from accounts.tsv (400000 men there). Classes were called back after June 1940; a guess between 250,000 and the half million of the literature	
+1936-07-20	service.army	Army of the rebels	74	thousand men	OOB	medium	from accounts.tsv (74000 men there). 48,000 to 100,000; and 24,000 to 41,000 police	rebels
+1936-12-31	service.army	Army of the rebels	220	thousand men	OOB	medium	from accounts.tsv (220000 men there). 190,000 to 250,000	rebels
+1937-04-30	service.army	Army of the rebels	335	thousand men	OOB	low	from accounts.tsv (335000 men there)	rebels
+1938-01-01	service.army	Army of the rebels	700	thousand men	OOB	medium	from accounts.tsv (700000 men there)	rebels
+1938-07-20	service.army	Army of the rebels	880	thousand men	OOB	medium	from accounts.tsv (880000 men there)	rebels
+1934-12-31	service.navy	Sailors	11.937	thousand men	INE36	high	from accounts.tsv (11937 men there). Sailors; 1,378 marines	
+1934-12-31	service.police	Civil Guard, Assault Guards, Carabineers	67.615	thousand men	INE36	high	from accounts.tsv (67615 men there). Officers and men: Civil Guard 34,366, Security and Assault Guards 17,660, Carabineers 15,589; 460 men in customs boats and 3,777 detectives come on top	
+1936-01-01	class	Men fit in one year of recruits, those of 1934	156.412	thousand men	INE36	high	from accounts.tsv (156412 men fit a year there). Of 234,244 on the lists; 27,034 did not appear	
+1936-01-01	reserve.trained	Trained men behind the army	400	thousand men	OOB	low	from accounts.tsv (400000 men there). Trained men behind the army; between 300,000 and 500,000	
+1939-09-01	reserve.trained	Trained men behind the army	900	thousand men	ours	low	from accounts.tsv (900000 men there). Men of Franco's army sent home; those of the Republic's army were as many and are not counted, for the state did not arm them	
+# Money
+1935-12-31	gold	Gold of the Bank of Spain, by its balance	2536.3	million gold pesetas	INE36	high	from accounts.tsv. Bank of Spain, balance, gold abroad included. At 0.2903 g of fine gold a peseta 736 tonnes	
+1936-07-17	gold.tonnes	Gold in Madrid	635	tonnes of fine gold	WP_GOLD	medium	from accounts.tsv. In Madrid; 718 million dollars at the price of 1936. Viñas and Martín Aceña were not opened	Republic
+1938-04-28	gold.tonnes	Gold left to the Republic	0	tonnes	WP_GOLD	medium	from accounts.tsv. The Republic's: the last order to sell in Moscow. How the last part was used is argued about	Republic
+1936-10-25	sent.gold	Gold sent to Moscow	510	tonnes	WP_GOLD	medium	from accounts.tsv. 7,800 boxes from Cartagena; coins, gross weight. 72.6 per cent of the stock	Republic
+1937-03-31	sent.gold	Gold sold in Paris	174	tonnes of fine gold	WP_GOLD	medium	from accounts.tsv. From July 1936; 196 million dollars	Republic
+1939-07-31	gold.tonnes	Gold given back by France	40.2	tonnes	WP_GOLD	medium	from accounts.tsv. Held at Mont-de-Marsan and given to Franco after the war; the day is ours	
+1941-12-31	gold	Gold of the Bank of Spain, by its balance	542.1	million pesetas	INE43	medium	from accounts.tsv. Balance of the Bank of Spain; at which price for gold it does not say. No balance was printed for 1936 to 1940	
+1936	budget.state	All the state, credits voted	4815.9	million pesetas a year	GACETA36	high	from accounts.tsv. Credits foreseen for 1936	
+1940	budget.state	All the state, credits voted	7161.2	million pesetas a year	INE43	high	from accounts.tsv. 5,960.2 and 1,201.0. Prisons, police and Falange on top of the forces	
+1941	budget.state	All the state, credits voted	8318.8	million pesetas a year	INE43	high	from accounts.tsv. 6,840.2 and 1,478.6	
+1939-04	debt.abroad.germany.other	Owed to Germany, another count: use debt.abroad.germany	212	million dollars	WP_ESWW2	low	from accounts.tsv. For arms in the civil war. Berlin and Madrid had different sums	
+1939-04	debt.abroad.italy.other	Italian help, another count: use debt.abroad.italy	400	million dollars	OOB	medium	from accounts.tsv. Two thirds of it let off	
+1940-03	loan	Loan from Britain	2.0	million pounds	HANSARD_ES40	high	from accounts.tsv. For goods; a further sum for old debts	
+1941-04	loan	Loan from Britain	2.5	million pounds	HANSARD_ES41	high	from accounts.tsv	
+1939-07	loan	Credit from the Export-Import Bank	250	thousand bales of cotton	FRUS40	high	from accounts.tsv, document 931. Export-Import Bank; July 1939, the day is ours	
+# Food
+1935	harvest.grain	Wheat	4299.7	thousand tonnes a year	INE43	high	from accounts.tsv. Mean of 1931 to 1935: 4,363.7	
+1939	harvest.grain	Wheat	2869.9	thousand tonnes a year	INE43	high	from accounts.tsv. As reported; farmers reported too little	
+1940	harvest.grain	Wheat	2161.3	thousand tonnes a year	INE43	high	from accounts.tsv	
+1941	harvest.grain	Wheat	2813.2	thousand tonnes a year	INE43	high	from accounts.tsv	
+1940-12-07	import.grain.lack	Wheat that was lacking for the year	1000	thousand tonnes	AVALON_ES	medium	from accounts.tsv, document 11. What Franco told Canaris. In September the Minister of Industry had spoken of 1,300, then of 800 (FRUS40 d. 933, 936)	
+1941	ration.oliveoil	Olive oil on ration	151.1	thousand tonnes a year	INE43	high	from accounts.tsv. Olive oil given out on ration to civilians: six kilograms a head. Sugar 77.6, pulses 79.4	
+# ==== 2. Mines and works: what was missing, and by side
+1940	made.steel	Raw steel	695	thousand tonnes a year	EHE05	high	The table of substances in the yearbook of 1943 has 699.2 with wrought iron. accounts.tsv has 655.0, from another table of the same yearbook	
+1941	made.steel	Raw steel	574.3	thousand tonnes a year	INE43B	high	Ingots, added up by province: Vizcaya 398.8, Asturias 107.7, Guipúzcoa 37.7, Santander 28.8, Álava 1.2. EHE05 has 574 too. accounts.tsv has 681.3, from another table of the same yearbook	
+1936-07	made.steel.sum	Raw steel of Vizcaya, July to December	58.5	thousand tonnes in six months	ours	medium	EMM35: about 14 a month in the third quarter and 5.5 in the fourth. The whole year: 219.8. In July all steel works of Spain but small ones in Álava and Navarre lay in the Republic: Biscay, Guipúzcoa until September, Asturias, Santander, Sagunto (60.8 in the whole year), Barcelona	Republic
+1937-01	made.steel.sum	Raw steel of Vizcaya, January to June	14.5	thousand tonnes in six months	ours	medium	Fifteen per cent of the 96.8 of the year (EMM35); nothing in the last weeks before Bilbao fell	Republic
+1937-07	made.steel.sum	Raw steel of Vizcaya, July to December	82.3	thousand tonnes in six months	ours	medium	Eighty-five per cent of the 96.8 of the year (EMM35)	rebels
+1937	made.steel	Raw steel under the Republic	73.4	thousand tonnes a year	ours	medium	Sagunto 58.9 (EMM35) and Vizcaya until June 14.5. Barcelona, and Asturias until October, were never counted and come on top	Republic
+1937	made.steel	Raw steel behind Franco's lines	93.1	thousand tonnes a year	ours	medium	The 166.5 of the country less the Republic's 73.4: Vizcaya in the second half 82.3, Guipúzcoa 7.3, the rest Asturias, Santander and Navarre	rebels
+1938	made.steel	Raw steel under the Republic	64.2	thousand tonnes a year	EMM35	medium	Sagunto, by the table by province (p. 579), which the mine office wrote after the war. As much as the 65.4 of 1935, which is a little surprising for a year of war. Barcelona is not in the table, so this is the least	Republic
+1938	made.steel	Raw steel behind Franco's lines	509.4	thousand tonnes a year	EMM35	high	Added up by us from the table by province (p. 579): Vizcaya 363.1, Asturias 85.6, Santander 53.4, Guipúzcoa 6.9, Navarre 0.4; 573.5 in all with Sagunto	rebels
+1936-01	made.coal.sum	Coal of Asturias, January to 18 July	1780.4	thousand tonnes in six and a half months	EMM35	high	Hard coal 1,770.1, anthracite 10.3. What was mined under the Republic after that day was never counted and is in no table	
+1937	made.coal	Coal under the Republic without the north	663.7	thousand tonnes a year	ours	medium	EMM35 added up: Puertollano 492.3, lignite of Catalonia 156.0, small pits in Lérida, Gerona, Castellón and Cuenca 15.3. Asturias, until October, and a part of León come on top, uncounted	Republic
+1938	made.coal	Coal under the Republic	493.2	thousand tonnes a year	ours	medium	EMM35 added up: Puertollano 388.3, lignite of Catalonia 100.9, small pits 4.1. Food, explosives and pit props ran short and the miners were called up	Republic
+1937	made.coal	Coal behind Franco's lines	1628.6	thousand tonnes a year	ours	medium	The 2,292.3 of the country less the Republic's 663.7. No lignite of Teruel is in the table for this year	rebels
+1938	made.coal	Coal behind Franco's lines	5321.2	thousand tonnes a year	ours	medium	The 5,814.5 of the country less the Republic's 493.2. Asturias alone 3,538 in its first full year under him	rebels
+1935	made.ore	Iron in the ore mined	1326	thousand tonnes a year	ours	medium	2,815.1 of ore (INE43) at the 47.1 per cent that SJB58 has for Spain, 1,240 of 2,633	
+1936	made.ore	Iron in the ore mined	1066	thousand tonnes a year	ours	medium	2,266.3 of ore (INE43) at the 47.0 per cent that SJB58 has for Spain, 962 of 2,046	
+1937	made.ore	Iron in the ore mined	597	thousand tonnes a year	ours	medium	1,269.7 of ore (INE43) at the 47.0 per cent that SJB58 has for Spain, 466 of 991	
+1938	made.ore	Iron in the ore mined	1196	thousand tonnes a year	ours	medium	2,544.9 of ore (INE43) at the 47.0 per cent that SJB58 has for Spain, 1,182 of 2,514	
+1939	made.ore	Iron in the ore mined	1148	thousand tonnes a year	ours	medium	2,442 of ore (INE43) at the 47.0 per cent of 1938. EHE05 has 3,594 of ore for 1939, 2,630 for 1940 and 2,274 for 1941; it seems to count Morocco from then on	
+1940	made.ore	Iron in the ore mined	1051	thousand tonnes a year	ours	medium	2,236 of ore (INE43) at the 47.0 per cent of 1938	
+1941	made.ore	Iron in the ore mined	808	thousand tonnes a year	ours	medium	1,719 of ore (INE43) at the 47.0 per cent of 1938	
+1935	made.ore.morocco	Iron in the ore of Spanish Morocco	642	thousand tonnes a year	SJB58	medium	In 1,168 of rich ore of the Rif; sold abroad, not smelted in Spain	
+1936	made.ore.morocco	Iron in the ore of Spanish Morocco	579	thousand tonnes a year	SJB58	medium	In 1,053 of rich ore of the Rif; sold abroad, not smelted in Spain. In Franco's hands from the first day	
+1937	made.ore.morocco	Iron in the ore of Spanish Morocco	782	thousand tonnes a year	SJB58	medium	In 1,422 of rich ore of the Rif; sold abroad, not smelted in Spain. In Franco's hands from the first day	rebels
+1938	made.ore.morocco	Iron in the ore of Spanish Morocco	738	thousand tonnes a year	SJB58	medium	In 1,341 of rich ore of the Rif; sold abroad, not smelted in Spain. In Franco's hands from the first day	rebels
+1935	made.pigiron	Pig iron	341.1	thousand tonnes a year	INE43B	high		
+1936	made.pigiron	Pig iron	225.6	thousand tonnes a year	INE43B	high		
+1937	made.pigiron	Pig iron	132.0	thousand tonnes a year	INE43B	high		
+1938	made.pigiron	Pig iron	436.4	thousand tonnes a year	INE43B	high		
+1939	made.pigiron	Pig iron	473.4	thousand tonnes a year	INE43B	high		
+1940	made.pigiron	Pig iron	579.4	thousand tonnes a year	INE43B	high	accounts.tsv read 626 from a broken line of another table	
+1941	made.pigiron	Pig iron	535.7	thousand tonnes a year	INE43B	high		
+1935	made.oil	Shale oil, the only oil of the country	8.0	thousand tonnes a year	EMM35	medium	Raw shale oil of Puertollano from 69.9 of shale. Another count has 2.5 of finished oil (DOCTA). Spain has no crude oil. The works there could make 4 of finished oil a year, the coking works 1.9 of benzole (CAMPSA58)	
+1940	made.oil	Shale oil	4	thousand tonnes a year	ours	low	What the still at Puertollano could make in a year (CAMPSA58); what it made was not found	
+1935	made.copper	Copper of all kinds	23.5	thousand tonnes a year	INE43B	medium	Precipitate 11.7, blister 10.2, electrolytic 1.6; the same copper may be counted twice	
+1939	made.copper	Copper of all kinds	17.8	thousand tonnes a year	INE43B	medium	Precipitate 7.3, blister 6.1, electrolytic 4.3; the same copper may be counted twice	
+1940	made.copper	Copper of all kinds	12.8	thousand tonnes a year	INE43B	medium	Four kinds added up; the same copper may be counted twice	
+1941	made.copper	Copper of all kinds	14.6	thousand tonnes a year	INE43B	medium	Four kinds added up; the same copper may be counted twice	
+1936	made.copper	Copper of all kinds	22.7	thousand tonnes a year	INE43B	medium	Río Tinto was in the rebels' hands from August	
+1937	made.copper	Copper of all kinds	17.1	thousand tonnes a year	INE43B	medium	Río Tinto	rebels
+1938	made.copper	Copper of all kinds	23.2	thousand tonnes a year	INE43B	medium	Río Tinto	rebels
+1935	made.fertilizer	Superphosphate	1076.2	thousand tonnes a year	INE43B	high		
+1936	made.fertilizer	Superphosphate	248.9	thousand tonnes a year	INE43B	high		
+1937	made.fertilizer	Superphosphate	160.7	thousand tonnes a year	INE43B	high		
+1938	made.fertilizer	Superphosphate	189.7	thousand tonnes a year	INE43B	high		
+1939	made.fertilizer	Superphosphate	419.7	thousand tonnes a year	INE43B	high	Two fifths of 1935	
+1940	made.fertilizer	Superphosphate	485.6	thousand tonnes a year	INE43B	high		
+1941	made.fertilizer	Superphosphate	428.5	thousand tonnes a year	INE43B	high		
+# ==== 3. Oil. Campsa held the monopoly on the mainland; Cepsa refined crude oil at Tenerife
+1935	import.oil	Oil goods of all kinds loaded for Campsa	799.0	thousand tonnes a year	CAMPSA35	high	306.0 from the Black Sea (Soviet Union and Romania), 493.1 from America, Dunkirk and Tenerife. Texas Company from June, Atlantic Refining, the last of the Soviet contract. The customs have 965.7 with tobacco. accounts.tsv reckoned with 78 a month for 1936; this makes 66.6	
+1936	import.oil	Oil goods of all kinds, both sides	724	thousand tonnes a year	ours	low	489 before the rising, 162 for the Republic and 73 for the rebels afterwards. In the first half-year the United States sold 85 per cent, Tenerife 9, the Soviet Union 5, Romania and others 5, as printed (CADENAS after Tortella). The 489 is ours: read off the graph of CAMPSA58, turned into tonnes at the ratio of 1935	
+1936-07	import.oil	Oil goods, July to December 1936	162	thousand tonnes in six months	CADENAS	medium	14 per cent of 1,160 for the war to the end of 1938. Soviet from September; Texaco broke its contract	Republic
+1936-07	import.oil	Oil goods, July to December 1936	73	thousand tonnes in six months	CADENAS	medium	6 per cent of 1,220. Standard Oil by way of Portugal, Cepsa at Tenerife, then Texaco on credit	rebels
+1937	import.oil	Oil goods	615	thousand tonnes a year	CADENAS	medium	53 per cent of 1,160 (Tortella). Counted ship by ship 1,165 for the whole war, and with the gaps filled 1,400, of which the Soviet Union 425 to 570; the rest mostly Romania, some from the United States and Mexico (MM88). Campsa's own book of 1958 has 1,504 for the whole war	Republic
+1937	import.oil	Oil goods	488	thousand tonnes a year	CADENAS	medium	40 per cent of 1,220 (Tortella); MM88 has 1,500 for the whole war, three quarters of it from Texaco on credit, 24 million dollars before freight	rebels
+1938	import.oil	Oil goods	383	thousand tonnes a year	CADENAS	medium	33 per cent of 1,160 (Tortella)	Republic
+1938	import.oil	Oil goods	659	thousand tonnes a year	CADENAS	medium	54 per cent of 1,220 (Tortella). Campsa's own book of 1958 has 3,471 in all for the war, 1,987 of it in own ships; the same book lets those ships carry some 280 in 1936 to 1938 and 794 in 1939, so that sum cannot stand	rebels
+1939	import.oil	Oil goods, the whole year	777	thousand tonnes a year	ours	low	Read off the graph of CAMPSA58 (923 million litres and kilograms mixed) at the ratio of 1935. The customs have 506.8 with tobacco for April to December. Texas Company and Cepsa	
+1940	import.oil	Oil goods, the whole year	803	thousand tonnes a year	ours	medium	Read off the graph of CAMPSA58 at the ratio of 1935. The customs have 852.6 with tobacco. American oil, let through by the British by quota after the summer	
+1941	import.oil	Oil goods, the whole year	505	thousand tonnes a year	ours	medium	The customs have 517.3 with tobacco; the graph of CAMPSA58 gives 518. Some two fifths of it from Cepsa, by the same graph	
+1935	import.oil.canaries	Crude oil for the refinery at Tenerife	290	thousand tonnes a year	EHE05	medium	Not on the mainland and not in import.oil; what it sold to Campsa is in there. The author gives it as crude oil brought into Spain	
+1936	import.oil.canaries	Crude oil for the refinery at Tenerife	204	thousand tonnes a year	EHE05	medium	Not on the mainland and not in import.oil; what it sold to Campsa is in there. The author gives it as crude oil brought into Spain	
+1937	import.oil.canaries	Crude oil for the refinery at Tenerife	164	thousand tonnes a year	EHE05	medium	Not on the mainland and not in import.oil; what it sold to Campsa is in there. The author gives it as crude oil brought into Spain	rebels
+1938	import.oil.canaries	Crude oil for the refinery at Tenerife	344	thousand tonnes a year	EHE05	medium	Not on the mainland and not in import.oil; what it sold to Campsa is in there. The author gives it as crude oil brought into Spain	rebels
+1939	import.oil.canaries	Crude oil for the refinery at Tenerife	480	thousand tonnes a year	EHE05	medium	Not on the mainland and not in import.oil; what it sold to Campsa is in there. The author gives it as crude oil brought into Spain	
+1940	import.oil.canaries	Crude oil for the refinery at Tenerife	378	thousand tonnes a year	EHE05	medium	Not on the mainland and not in import.oil; what it sold to Campsa is in there. The author gives it as crude oil brought into Spain	
+1941	import.oil.canaries	Crude oil for the refinery at Tenerife	345	thousand tonnes a year	EHE05	medium	Not on the mainland and not in import.oil; what it sold to Campsa is in there. The author gives it as crude oil brought into Spain	
+1936-01-01	stock.oil	All oil goods in Campsa's depots	352	thousand tonnes	ours	medium	43.9 million pesetas at cost on 31 December 1935, at the 125 pesetas that a tonne sold in 1935 had cost, 103.3 millions for 826.9 (CAMPSA35). Five months of use. Another 5.3 millions were at sea	
+1936-07-18	stock.oil	All oil goods in depots	307.2	thousand tonnes	CAMPSA58	high	11 of the 15 great depots, 376,000 cubic metres. Campsa says that stocks were at their highest that month	Republic
+1936-07-18	stock.oil	All oil goods in depots	85.0	thousand tonnes	CAMPSA58	high	Four depots, 84,000 cubic metres: Seville, Corunna, Vigo and one more. They captured 130 more by 1939, 84 of it in 1937	rebels
+1938-12-31	stock.oil	All oil goods in depots	206	thousand tonnes	ours	low	42.4 million pesetas at cost (CAMPSA41), at the 206 pesetas a tonne of the purchases of 1939	rebels
+1939-09-01	stock.oil	All oil goods in Campsa's depots	210	thousand tonnes	ours	low	Between 206 at the end of 1938 and 212 at the end of 1939, both reckoned from the balance (CAMPSA41): 42.4 and 43.6 million pesetas, at 206 a tonne, 160.2 millions bought for 777. Not a count. Three months of use	
+1940-12-31	stock.oil	All oil goods in Campsa's depots	240	thousand tonnes	ours	low	89.9 million pesetas at cost, at 375 a tonne: 301.0 millions bought for 803 (CAMPSA41)	
+1941-12-31	stock.oil	All oil goods in Campsa's depots	180	thousand tonnes	ours	low	92.3 million pesetas at cost, at 514 a tonne: 259.5 millions bought for 505 (CAMPSA41)	
+1935	used.petrol	Petrol sold, aircraft petrol with it	416.7	thousand tonnes a year	CNMC	high	34.7 a month; accounts.tsv reckoned with 30. Campsa's report has 416.8, gas oil 108.9, fuel oil 168.6, lubricants 32.2, all oil 826.9	
+1935	used.avgas	Aircraft petrol	6.7	thousand tonnes a year	CNMC	high		
+1936	used.petrol	Petrol sold, aircraft petrol with it	272.0	thousand tonnes a year	CNMC	high	Both sides to July, afterwards those whom Burgos supplied	
+1936	used.avgas	Aircraft petrol	5.9	thousand tonnes a year	CNMC	high		
+1937	used.petrol	Petrol sold, aircraft petrol with it	185.6	thousand tonnes a year	CNMC	medium	Seems to be Franco's side alone, after the books of Burgos	rebels
+1937	used.avgas	Aircraft petrol	18.6	thousand tonnes a year	CNMC	medium		rebels
+1938	used.petrol	Petrol sold, aircraft petrol with it	293.5	thousand tonnes a year	CNMC	medium	Seems to be Franco's side alone, after the books of Burgos	rebels
+1938	used.avgas	Aircraft petrol	36.5	thousand tonnes a year	CNMC	medium	CADENAS after Tortella has 26.1 for 1937 and 52.5 for 1938 with benzole and lead	rebels
+1939	used.petrol	Petrol sold, aircraft petrol with it	418.7	thousand tonnes a year	CNMC	high	As much as in 1935. Gas oil 101.2, fuel oil 219.5	
+1939	used.avgas	Aircraft petrol	27.9	thousand tonnes a year	CNMC	high		
+1940	used.petrol	Petrol sold, aircraft petrol with it	294.9	thousand tonnes a year	CNMC	high	Rationed from July. Gas oil 113.5	
+1940	used.avgas	Aircraft petrol	15.8	thousand tonnes a year	CNMC	high		
+1941	used.petrol	Petrol sold, aircraft petrol with it	204.8	thousand tonnes a year	CNMC	high	Half of 1935. Gas oil 101.9	
+1941	used.avgas	Aircraft petrol	11.1	thousand tonnes a year	CNMC	high		
+1936-01-01	capacity.refinery	Refinery of Tenerife, crude in a year	290	thousand tonnes a year	ours	medium	What it took in 1935 (EHE05); 480 in 1939. On the mainland only small works: Cornellá 27, Santander 19, Badalona 16, Seville 4 (CAMPSA58)	
+1939-09-01	capacity.refinery	Refinery of Tenerife, crude in a year	480	thousand tonnes a year	ours	medium	What it took in 1939, the most before 1942 (EHE05)	
+# ==== 4. Other goods brought in and sold
+1935	import.coal	Hard coal, anthracite and coke	1154.7	thousand tonnes a year	ours	high	INE43 added up: hard coal 997.8, anthracite 76.8, coke 80.2. EHE05 has 1,171. Nearly all British	
+1939	import.coal	Hard coal and coke, April to December	28.2	thousand tonnes in nine months	ours	high	INE43 added up: 27.6 and 0.6	
+1940	import.coal	Hard coal and coke	125.4	thousand tonnes a year	ours	high	INE43 added up: 103.2 and 22.2. EHE05 has 138. British	
+1941	import.coal	Hard coal and coke	141.0	thousand tonnes a year	ours	high	INE43 added up: 71.2 and 69.8. EHE05 has 145. British	
+1937-09	import.coal.value	Coal paid with Franco's currency, September 1937 to March 1938	231.1	thousand pounds sterling in seven months	BDE49	medium	Tonnes not given. Petrol and oil took 1,571 in the same months	rebels
+1935	import.steel	Iron and steel without scrap	19.3	thousand tonnes a year	ours	medium	INE43B: Iron and steel not worked up 152.6 less 143.8 of scrap, and 10.5 of finished goods	
+1935	import.scrap	Iron and steel scrap	143.8	thousand tonnes a year	INE43B	high		
+1940	import.steel	Iron and steel without scrap	6.4	thousand tonnes a year	ours	medium	INE43B: 95.2 less 92.6 of scrap, and 3.8 of finished goods	
+1940	import.scrap	Iron and steel scrap	92.6	thousand tonnes a year	INE43B	high		
+1941	import.steel	Iron and steel without scrap	3.5	thousand tonnes a year	ours	medium	INE43B: 18.4 less 16.4 of scrap, and 1.6 of finished goods	
+1941	import.scrap	Iron and steel scrap	16.4	thousand tonnes a year	INE43B	high	The steel works lived on it; when it stopped, steel fell	
+1939	import.scrap	Iron and steel scrap, April to December	36.8	thousand tonnes in nine months	INE43B	high		
+1935	import.ore	Iron ore as mined	10.1	thousand tonnes a year	INE43B	high		
+1940	import.ore	Iron ore as mined	48.3	thousand tonnes a year	INE43B	high	The Rif sent all of 1942; for this year the seller is not printed	
+1941	import.ore	Iron ore as mined	84.3	thousand tonnes a year	INE43B	high	The Rif sent all of 1942; for this year the seller is not printed	
+1939	import.ore	Iron ore	0	thousand tonnes in nine months	INE43B	high	None from April to December	
+1935	import.copper	Copper and its alloys	11.0	thousand tonnes a year	INE43B	high	Copper and its alloys of all kinds, 10.0 of it scrap; ingots 0.2	
+1940	import.copper	Copper and its alloys	2.7	thousand tonnes a year	INE43B	high	1.6 of it scrap, 1.1 ingots	
+1941	import.copper	Copper and its alloys	1.4	thousand tonnes a year	INE43B	high	1.3 of it ingots	
+1939	import.copper	Copper ingots and scrap, April to December	3.1	thousand tonnes in nine months	ours	high	INE43B added up: scrap 2.0, ingots 1.0	
+1939	import.rubber	Raw rubber, April to December	14.4	thousand tonnes in nine months	INE43B	medium	144,268 quintals. Old rubber or waste is counted with it, by the low value the customs give: see 1935	
+1935	import.grain	Wheat, barley and maize	52.6	thousand tonnes a year	ours	high	INE43 added up: wheat 0.8, maize 51.8. In a normal year Spain fed itself	
+1939	import.grain	Wheat, barley and maize, April to December	381.4	thousand tonnes in nine months	ours	high	INE43 added up: wheat 361.1, barley 14.9, maize 5.4; and 17.9 of rice	
+1940	import.grain	Wheat, barley and maize	711.9	thousand tonnes a year	ours	high	INE43 added up: wheat 674.1, barley 5.8, maize 32.0; and 56.3 of rice. EHE05 has 712.0 of wheat with flour. Argentina first, to judge by the trade balance	
+1941	import.grain	Wheat, barley and maize	706.5	thousand tonnes a year	ours	high	INE43 added up: wheat 448.5, barley 1.5, maize 256.4; and 13.3 of rice. Argentina: 696.8 of goods of all kinds came from there. Britain let it through and lent the money	
+1937	import.grain.month	Grain and flour, mean of a month	52.7	thousand tonnes a month	BDE49	medium	Needed by the Republic's own plan of October 1937: 65.0. Wheat from the Soviet Union, the Danube and Australia	Republic
+1938	import.grain.month	Grain and flour, mean of a month	45.9	thousand tonnes a month	BDE49	medium	Needed by the plan of July 1938: 85.0; meat and sugar were short by more than half and nine tenths	Republic
+1935	export.ore	Iron ore sold, without Morocco	1893.4	thousand tonnes a year	INE43B	high	Germany 1,321, Britain 1,129 by their own tables, which seem to count Morocco (BDE49)	
+1940	export.ore	Iron ore sold, without Morocco	800.2	thousand tonnes a year	INE43B	high		
+1941	export.ore	Iron ore sold, without Morocco	558.6	thousand tonnes a year	INE43B	high		
+1937	export.ore	Iron ore sold, all Spain with Morocco	1447.2	thousand tonnes a year	ours	medium	BDE49 added up from the buyers' tables: Britain 938.5, Germany 352.0, Holland 110.5, Belgium 36.8, France 9.5. Bilbao changed hands in June	
+1938	export.ore	Iron ore sold, with Morocco	1988.3	thousand tonnes a year	ours	medium	BDE49 added up from the buyers' tables: Germany 1,344.0, Britain 592.0, Holland 52.3. It paid for German arms	rebels
+1939	export.ore	Iron ore sold, April to December	1251.1	thousand tonnes in nine months	INE43B	high	Germany took 798.5 in the whole year and Britain 567.4, by their own tables (BDE49)	
+1935	export.pyrites	Iron pyrites sold	1807.8	thousand tonnes a year	INE43B	high		
+1940	export.pyrites	Iron pyrites sold	820.5	thousand tonnes a year	INE43B	high		
+1941	export.pyrites	Iron pyrites sold	382.1	thousand tonnes a year	INE43B	high		
+1938	export.pyrites	Pyrites sold	1998.7	thousand tonnes a year	ours	medium	BDE49 added up from the buyers' tables: Germany 895.5, Britain 325.3, United States 304.0, Holland 250.8, Belgium 221.6	rebels
+1935	export.steel	Iron and steel in bars sold	0.0	thousand tonnes a year	INE43B	high	23 tonnes of bars	
+1940	export.steel	Iron and steel in bars sold	7.6	thousand tonnes a year	INE43B	high	Bars. Pig iron 5.6 on top	
+1941	export.steel	Iron and steel in bars sold	10.5	thousand tonnes a year	INE43B	high	Bars. Pig iron 24.7 on top	
+# ==== 5. In store
+1936-01-01	stock.coal	Coal at the mines of Asturias	400	thousand tonnes	EMM35	high	31 December 1935; 80 a year before, after the rising of October 1934. At least 32 more in León. All mines and coke works held 760.5 at the end of 1933 (INE34B)	
+1936-01-01	need.coal	Coal used in a year	7300	thousand tonnes a year	ours	medium	6,430 in 1933 and 6,909 in 1932 were used, home and foreign (INE34B); in 1935 7,268 were dug, 1,155 brought in and some 350 went on the heaps, and the mines' own use takes some 800, as in 1933. Railways took a third, steel and metal a seventh	
+1936-01-01	stock.grain	Wheat in the country	3350	thousand tonnes	ours	low	Reckoned: 890 carried over on 1 August 1935, from the harvests of 1932 to 1934 less a need of 4,420 a year, and the 4,300 of 1935, less five months eaten. No count was found	
+1939-09-01	stock.grain	Wheat in the country	2540	thousand tonnes	ours	low	Reckoned: the harvest of 2,870 as reported, nothing carried over (AEA38 speaks of a country without reserves), less a month eaten, and a month's imports. Farmers hid a part	
+1939-09-01	stock.shells	Rounds for field guns	4200	thousand rounds	ours	low	That of November 1940 in the parks of the mainland. The thesis prints "4,200 rounds"; we read thousands, for the 75/27 gun alone had 1,262 thousand charges (NUNEZ)	
+1940-11	stock.shells	Rounds for field guns in the parks of the mainland	4200	thousand rounds	RODRIGO15	low	Printed as 4,200 rounds, read by us as thousands: see the row of 1939. Beside them 700 thousand against tanks, 1,748 thousand against aircraft, 3,000 thousand for mortars	
+1940-06	stock.cartridges	Cartridges for rifles and machine guns	770	million rounds	ours	high	NUNEZ added up: 260 of 7 mm, 200 of 7.92, 180 of 7.62, 130 of 6.5. RODRIGO15 has more than 1,200 in November	
+1939-10	stock.powder	Powder for guns	1556	tonnes	NUNEZ	high	Second half of 1939, the month is ours. For rifles 465. Enough for 185 days of the mean use of the civil war (RODRIGO15)	
+1939-10	stock.explosives	Explosives of all kinds in the parks	3957	tonnes	NUNEZ	high	Second half of 1939, the month is ours	
+1938-12	used.cartridges	Cartridges fired a day, December 1938 and January 1939	2.3	million rounds a day	NUNEZ	high	Half of the army, in the campaign of Catalonia	rebels
+1935	launched.merchant	Merchant ships built	3.1	thousand gross tons a year	EHE05	medium		
+1936	launched.merchant	Merchant ships built	1.3	thousand gross tons a year	EHE05	medium		
+1937	launched.merchant	Merchant ships built	0	thousand gross tons a year	EHE05	medium		
+1938	launched.merchant	Merchant ships built	0	thousand gross tons a year	EHE05	medium		
+1939	launched.merchant	Merchant ships built	0	thousand gross tons a year	EHE05	medium		
+1940	launched.merchant	Merchant ships built	8.4	thousand gross tons a year	EHE05	medium	No warship above a gunboat was begun and finished in these years (accounts.tsv)	
+1941	launched.merchant	Merchant ships built	9.3	thousand gross tons a year	EHE05	medium		
+1936-01-01	capacity.shipyards	Merchant ships, the most of late	37.0	thousand gross tons a year	EHE05	medium	What was built in 1929	
+# ==== 6. Arms: what was held and what the works could make
+1936-07-18	held.tanks	Tanks	20	tanks	RODRIGO15	medium	Ten Renault FT, six Schneider CA1, four Trubia; and 40 armoured cars Bilbao. accounts.tsv counts the ten Renaults alone	
+1939-04	held.tanks	Tanks and armoured cars after the war	651	vehicles	RODRIGO15	low	In 33 companies, by an official book of 1964; the author warns of it. The war minister had some 300 of all kinds fit for use in October 1939	
+1939-09-01	held.guns.antitank	Guns of 37 and 45 mm against tanks	375	pieces	RODRIGO15	medium	April 1939, in 38 batteries. 395 usable in June 1940, 513 with those under repair in November 1940, 104 of them without rounds (NUNEZ)	
+1936-01-01	held.guns.antitank	Guns against tanks	0	pieces	ours	medium	None in the lists of the old army	
+1939-04	held.guns.all	Field guns, by the official count	2453	pieces	RODRIGO15	medium	In 621 batteries; coast guns 362, against aircraft 54 batteries	
+1940-11	held.guns.all	Field guns, thirty patterns	2718	pieces	NUNEZ	high	2,411 in service, 307 in the parks	
+1940-11	held.guns.antiair	Guns against aircraft	224	pieces	NUNEZ	high	56 batteries; and 266 of 20 mm	
+1939-09-01	held.aircraft.combat	Fighters, bombers and dive bombers	532	aircraft	ours	medium	accounts.tsv added up: fighters 281 (CR.32 of January 1940), bombers 237, Hs 123 14; the I-15 not counted. A third of the CR.32 were not fit to fly	
+1936-01-01	held.trucks	Lorries and vans in use, whole country	40000	vehicles	INE34B	high	39,989 taxed in the second half of 1933; 87,555 private cars, 24,595 for hire. Some 45,000 new vehicles of all kinds came in 1934 and 1935	
+1940-01	held.trucks.army	Lorries of the army	7300	vehicles	ours	medium	RODRIGO15 added up: 6,150 of three tonnes, 4,500 of them in good order, some 841 of six tonnes, half under repair, 144 of twelve, 171 light Italian ones. 7,400 more were wanted for a peace army that still went by mule	
+1940-11	held.rifles	Rifles and carbines	992.4	thousand pieces	ours	high	NUNEZ added up: 472.9 of the army's own patterns, 519.5 others, 309 under repair	
+1940-11	held.machineguns	Heavy machine guns	18114	pieces	ours	high	NUNEZ added up: 7,859 and 10,255 of other patterns, 7,360 under repair. Light ones 33,631	
+1939-09-01	capacity.guns	Guns the works could make	360	pieces a year	RODRIGO15	medium	90 batteries a year at full work, by the war minister in October 1939; at four guns each by us. Trubia, Seville, Reinosa, Placencia. A programme of 1,800 batteries was asked for	
+1939-09-01	capacity.guns.antitank	Guns of 45 mm the works could make	100	pieces a year	NUNEZ	medium	June 1940	
+1939-09-01	capacity.shells	Shells for guns the army works could make	132	thousand rounds a month	RODRIGO15	high	April 1940; 4,400 a day. Private works nearly 900 more, if there were steel, copper and powder, which there were not. Nobody made that many	
+1939-09-01	capacity.cartridges	Cartridges the works could make	75	million rounds a month	NUNEZ	high	June 1940; powder lay there for 150 millions, two months	
+1939-09-01	capacity.rifles	Rifles from Corunna	2.5	thousand pieces a month	ours	medium	100 a day in one shift, 25 days (NUNEZ, January 1940). accounts.tsv guessed 4.0	
+1939-09-01	capacity.machineguns	Heavy machine guns from Oviedo	125	pieces a month	ours	medium	Five a day in one shift, 25 days (NUNEZ, January 1940); and 375 light ones	
+1939-09-01	capacity.explosives	TNT the works could make	645	tonnes a month	ours	high	NUNEZ added up: Galdácano 405, Granada 180, La Manjoya 60. Toluene was missing	
+1937-01	made.shells	Shells of one works in Barcelona, a month	34.1	thousand rounds a month	TDX8607	medium	La Maquinista, for about a year until autumn 1937: 23.0 of 70 mm, 10.0 of 75, 1.1 of 155; bodies, to be filled elsewhere. Then almost none	Republic
+1937	made.cartridges.sum	Cartridge cases of one works in Catalonia, from autumn 1936	40	million to December 1937	TDX8607	medium	Factory F-11; more than that	Republic
+1937-01	made.trucks.armoured	Armoured cars at Valencia and Elda	130	vehicles, January 1937 to June 1938	VSCW_S	low	At least that; another count has 200 (SBHAC)	Republic
+1936-10	made.tanks.sum	Light tanks built at Sestao and Trubia	16	tanks in the whole war	SBHAC	low	Not a year. "Up to 16"	Republic
+1937-01	made.rifles.sum	Carbines from Corunna	152	thousand pieces, 1937 to 1939	RHI_S	low	Not a year. Seen only as an extract	rebels
+# ==== 7. Men
+1936-01-01	service.army.all	Army of 1935, officers with it	115.6	thousand men	EHE05	high	After the military yearbooks; 121.5 in 1934. accounts.tsv has 120 between 100 and 140	
+1936-01-01	service.air	Air force, officers and men	4.6	thousand men	INE34B	medium	1 February 1933: 403 officers, 448 sergeants and the like, 567 mechanics, 3,134 men, 93 others. A part of the army until 1939. Three years old at the start; nothing later was found	
+1940-04	service.army.plan	Army on the peace establishment	366.5	thousand men	RODRIGO15	high	144 generals, 21,861 officers, 319,831 men and the rest	
+1941-01-01	service.army.all	Army with the colours	439	thousand men	ours	medium	RODRIGO15: 392.7 men below sergeant by a note of the general staff, and the 46.7 officers, sergeants and others of the establishment; the author says 500 in round numbers. accounts.tsv guessed 400	
+1939-09-01	class	One year of recruits	145	thousand men	RODRIGO15	high	What the general staff counted on for the forties; 149 to 153 were taken each year in the civil war	
+1936-01-01	population	Population of Spain	24695	thousand people	ours	high	EHE05: middle of 1935 24,579, middle of 1936 24,810; the mean	
+1939-09-01	population	Population of Spain	25557	thousand people	ours	medium	EHE05: middle of 1939 25,517, middle of 1940 25,757; on the straight line between them. The dead and the exiles of the war are smoothed away in it	
+1936-07-20	held.population	People behind the lines	15000	thousand people	ours	medium	MPRA22833: money of the side divided by money a head; the text has 14 millions, 60 per cent of the country	Republic
+1936-07-20	held.population	People behind the lines	10000	thousand people	ours	medium	MPRA22833: money of the side divided by money a head; the text has 14 millions, 60 per cent of the country	rebels
+1936-12-31	held.population	People behind the lines	12600	thousand people	ours	medium	MPRA22833: money of the side divided by money a head	Republic
+1936-12-31	held.population	People behind the lines	12300	thousand people	ours	medium	MPRA22833: money of the side divided by money a head	rebels
+1937-12-31	held.population	People behind the lines	10700	thousand people	ours	medium	MPRA22833: money of the side divided by money a head	Republic
+1937-12-31	held.population	People behind the lines	14600	thousand people	ours	medium	MPRA22833: money of the side divided by money a head	rebels
+1938-12-31	held.population	People behind the lines	10200	thousand people	ours	medium	MPRA22833: money of the side divided by money a head	Republic
+1938-12-31	held.population	People behind the lines	15600	thousand people	ours	medium	MPRA22833: money of the side divided by money a head	rebels
+# At work: censuses of 1930 and 1940, which stand here for the two starts
+1936-01-01	work.all	People with an occupation	8671.9	thousand people	EHE05	medium	Census of 31 December 1930. 1,105 women	
+1936-01-01	women.work	Women with an occupation	1105.4	thousand people	EHE05	medium	Census of 31 December 1930. 13 per cent of all. Wives on farms were not counted	
+1936-01-01	work.farm	Farming and fishing	4090.0	thousand people	EHE05	medium	Census of 31 December 1930. 264 women; 47 per cent of all	
+1936-01-01	work.industry	Manufacture	1615.1	thousand people	EHE05	medium	Census of 31 December 1930. 311 women; power works with it	
+1936-01-01	work.build	Building	437.7	thousand people	EHE05	medium	Census of 31 December 1930	
+1936-01-01	work.transport	Transport and post	388.7	thousand people	EHE05	medium	Census of 31 December 1930	
+1939-09-01	work.all	People with an occupation	9219.7	thousand people	EHE05	medium	Census of 31 December 1940	
+1939-09-01	women.work	Women with an occupation	1116.6	thousand people	EHE05	medium	Census of 31 December 1940. 12 per cent of all	
+1939-09-01	work.farm	Farming and fishing	4787.1	thousand people	EHE05	medium	Census of 31 December 1940. 262 women; 52 per cent of all	
+1939-09-01	work.industry	Manufacture	1396.8	thousand people	EHE05	medium	Census of 31 December 1940. 294 women; power works with it	
+1939-09-01	work.build	Building	462.7	thousand people	EHE05	medium	Census of 31 December 1940	
+1939-09-01	work.transport	Transport and post	350.1	thousand people	EHE05	medium	Census of 31 December 1940	
+1936-01-01	work.mines	Miners	80.5	thousand workers	INE43B	high	Mines at work in 1935, 44.1 of them below ground. The census of 1930 has 176.5 with quarries	
+1939-09-01	work.mines	Miners	70.4	thousand workers	INE43B	high	Mean of 1939; 93.3 in 1940, 102.4 in 1941	
+1936-01-01	work.smelters	Workers in smelting works, coke works and the like	53.7	thousand workers	INE43B	high	1935. Metalworking is not in it	
+1939-09-01	work.smelters	Workers in smelting works, coke works and the like	46.4	thousand workers	INE43B	high	1939; 51.3 in 1940, 59.3 in 1941	
+1937-10-01	work.arms	People in the arms works of Catalonia	65	thousand people	WP_CIG	medium	from accounts.tsv (workers_arms_catalonia, 65000 people). 50,000 to 80,000 in some 500 workshops	Republic
+1936-01-01	unemployed	People out of work, wholly or in part	674.2	thousand people	INE36B	high	End of December 1935; mean of the year 697.0 (INE43B)	
+1936-01-01	unemployed.wholly	People wholly out of work	416.2	thousand people	INE36B	high	End of December 1935. Two in three were farm hands at the end of 1933	
+1940	unemployed	People out of work	474.8	thousand people	INE43B	high	Mean of the year; January 479.3. Nothing was counted in 1939. The prisoners are not in it	
+1941	unemployed	People out of work	449.6	thousand people	INE43B	high	Mean of the year	
+# ==== 8. Money. Pesetas of the day
+1935	imports	Imports, corrected by the author	2026.9	million pesetas a year	EHE05	high	As printed by the customs 1,395.9 out and 2,087.7 in	
+1935	exports	Exports, corrected by the author	1365.0	million pesetas a year	EHE05	high		
+1936	imports	Imports, corrected by the author	1492.6	million pesetas a year	EHE05	high	BDE49 has 192 out and 187 in, million dollars: the same for exports, 13 millions less for imports	
+1936	exports	Exports, corrected by the author	1423.6	million pesetas a year	EHE05	high		
+1937	imports	Imports, corrected by the author	2212.5	million pesetas a year	EHE05	low	BDE49 has 142 out and 120 in, million dollars, without arms: at this rate 1,522 and 1,286	
+1937	exports	Exports, corrected by the author	1466.0	million pesetas a year	EHE05	low		
+1938	imports	Imports, corrected by the author	2687.1	million pesetas a year	EHE05	low	BDE49 has 103 out and 122 in, million dollars, without arms: at this rate 1,110 and 1,315	
+1938	exports	Exports, corrected by the author	1395.5	million pesetas a year	EHE05	low		
+1939	imports	Imports, corrected by the author	1054.1	million pesetas a year	EHE05	medium	BDE49 has 95 and 108 million dollars	
+1939	exports	Exports, corrected by the author	767.1	million pesetas a year	EHE05	medium		
+1940	imports	Imports, corrected by the author	1236.8	million pesetas a year	EHE05	high	Canaries, Ceuta and Melilla with it from here on. 1,146.4 and 2,238.3 as printed	
+1940	exports	Exports, corrected by the author	856.8	million pesetas a year	EHE05	high		
+1941	imports	Imports, corrected by the author	828.0	million pesetas a year	EHE05	high	1,490.8 and 1,858.3 as printed	
+1941	exports	Exports, corrected by the author	1168.0	million pesetas a year	EHE05	high		
+1935	imports.empire	Imports from the colonies, by the German count	3.8	per cent of imports	SJB58	medium	27 of 709 million Reichsmark	
+1935	exports.empire	Exports to the colonies, by the German count	4.2	per cent of exports	SJB58	medium	20 of 473 million Reichsmark	
+1936-07	imports.dollars	Imports of the Republic, without arms	40.5	million dollars in six months	ours	medium	BDE49 added up: 20.24 and 20.28 by quarters	Republic
+1937	imports.dollars	Imports of the Republic, without arms	112.5	million dollars a year	ours	medium	BDE49 added up: 8.81, 22.61, 37.37 and 43.67 by quarters; food a third of it	Republic
+1938-01	imports.dollars	Imports of the Republic, without arms	88.5	million dollars in six months	ours	medium	BDE49 added up: 44.88 and 43.59 by quarters. The plan wanted 15 to 20 a month	Republic
+1937-09	imports.dollars	Currency given out by Franco's office, a month	6.4	million dollars a month	ours	medium	BDE49: 9.03 million pounds in seven months to March 1938, at 4.95 dollars. The need was put at twice the civil part	rebels
+1935	rate	Pesetas to the dollar, mean of the year	7.35	pesetas a dollar	EHE05	high		
+1936	rate	Pesetas to the dollar, mean of the year	7.46	pesetas a dollar	EHE05	high		
+1937	rate	Pesetas to the dollar, mean of the year	10.72	pesetas a dollar	EHE05	medium	A mean price; two pesetas were quoted abroad	
+1938	rate	Pesetas to the dollar, mean of the year	10.78	pesetas a dollar	EHE05	medium	A mean price; two pesetas were quoted abroad	
+1939	rate	Pesetas to the dollar, mean of the year	11.69	pesetas a dollar	EHE05	medium	Franco's official rate was 9.36 (INE43)	
+1940	rate	Pesetas to the dollar, mean of the year	10.74	pesetas a dollar	EHE05	high	Official, for buying	
+1941	rate	Pesetas to the dollar, mean of the year	10.95	pesetas a dollar	EHE05	high	Official, for buying; 24.49 in Tangier	
+1936-01-01	gold.dollars	Gold of the Bank of Spain, the part abroad with it	828	million dollars	ours	high	736 tonnes (accounts.tsv) at 35 dollars an ounce, 1.1253 million a tonne. The fourth largest hoard in the world	
+1936-07-18	gold.dollars	Gold in Madrid	715	million dollars	MPRA22833	high	635 tonnes of fine gold. And 1,225 tonnes of silver	Republic
+1936-07-18	gold.dollars	Gold and currency	0	million dollars	MPRA22833	high	None to begin with. By 1943 gifts of the people had brought 7.1 tonnes of raw gold (BDE43)	rebels
+1936-07	sold.gold	Gold sold in Paris, July 1936 to January 1937	195.8	million dollars	BDE49	high	174 tonnes of fine gold	Republic
+1937-02	sold.gold	Gold sold out of Moscow, February 1937 to April 1938	469.6	million dollars	ours	high	BDE49 added up: 394.6 in 1937 and 75.0 in 1938, for 442 tonnes of fine gold. Some 132 stayed there for arms, the rest went to Paris to pay for goods. Silver brought 20 more	Republic
+1939-12-31	gold.dollars	Gold of the state and the Bank	50.4	million dollars	ours	high	BDE43 added up: Bank 47.2, currency office 3.2; some 40 tonnes of it given back by France in the summer. The text of the same study has 53.5 tonnes, raw perhaps. Currency beside it not found	
+1939-09-01	gold.dollars	Gold of the state and the Bank	50.4	million dollars	ours	medium	As at the end of 1939 (BDE43)	
+1940-12-31	gold.dollars	Gold of the state and the Bank	47.6	million dollars	BDE43	high	Ten tonnes were sold in Lisbon and New York from May to November, for 12.5, to buy food	
+1941-12-31	gold.dollars	Gold of the state and the Bank	49.0	million dollars	BDE43	high		
+# What the state spent
+1935	budget.forces	War, Navy, air and Morocco, paid	744	million pesetas a year	EHE05	high	By purpose; of it War 402, Navy 157. A sixth of the 4,655 of the state	
+1936	budget.forces	War and Navy, as voted	713	million pesetas a year	ours	low	Four times the mean quarter of GACETA36: War 131.6, Navy 46.6. The rising ended it	
+1937	budget.forces	Forces of the Republic	7137	million pesetas a year	ours	medium	54 per cent of 13,217 for the state (MPRA22833). Prices had doubled by March	Republic
+1938	budget.forces	Forces of the Republic	14294	million pesetas a year	ours	medium	67 per cent of 21,335 for the state (MPRA22833), in money that lost its worth	Republic
+1936-07	budget.state	Franco's state, July to December 1936	819	million pesetas in half a year	MPRA22833	high	Next to all for the war. The Republic spent 5,752 in all of 1936	rebels
+1937	budget.state	Franco's state	3543	million pesetas a year	ours	high	MPRA22833 added up: 1,291 and 2,252. Taxes brought 1,232, the rest was printed; German and Italian arms on credit are not in it	rebels
+1938	budget.state	Franco's state	5810	million pesetas a year	ours	high	MPRA22833 added up: 2,602 and 3,208. Taxes brought 1,638	rebels
+1939-01	budget.state	Franco's state, January to March 1939	1722	million pesetas in a quarter	MPRA22833	high		rebels
+1937	budget.state	The Republic	13217	million pesetas a year	MPRA22833	high	Three fifths of it printed by the Bank	Republic
+1938	budget.state	The Republic	21335	million pesetas a year	MPRA22833	high		Republic
+1940	budget.forces	Army, Navy and Air, voted	1953.7	million pesetas a year	ours	high	from accounts.tsv, added up: 1,135.0, 274.1, 544.6. Paid: 2,286 (EHE05)	
+1941	budget.forces	Army, Navy and Air, voted	2239.1	million pesetas a year	ours	high	from accounts.tsv, added up: 1,474.3, 364.5, 400.3. Paid: 2,156 (EHE05)	
+1940	budget.arrears	Bills of the civil war paid for the forces	444	million pesetas a year	ours	high	EHE05 added up: Army 414, Navy 13, Air 17; for all ministries 787	
+1941	budget.arrears	Bills of the civil war paid for the forces	974	million pesetas a year	ours	high	EHE05 added up: Army 926, Navy 16, Air 32; for all ministries 2,093. Up to 1946 8,060 were paid (MPRA22833)	
+1941	budget.defence	All defence, Morocco and arrears with it, paid	3460	million pesetas a year	EHE05	high	By purpose: 35 per cent of the 9,829 of the state	
+# Debts and loans
+1939-04	debt.abroad.italy	Owed to Italy for arms, troops and credit	8300	million lire	BDE49	medium	447 million dollars; other counts have 7,000 to 8,668. In May 1940 Italy let it down to 5,000, to be paid over 25 years; the payments began in 1943 and ended in June 1967	
+1939-04	debt.abroad.germany	Owed to Germany by the German bill	371.5	million Reichsmark	BDE49	high	150 million dollars at 2.48 Reichsmark, with interest to May 1940. The Condor Legion is not in it. Spain took it in 1941 as a base to talk from; never settled. 138.6 had been paid by 1944.	
+1939-09-01	debt.abroad	Owed to Italy and Germany, as it was later fixed	4560	million pesetas	ours	low	Italy 5,000 million lire, 2,943 at 18.6 lire and 10.95 pesetas a dollar; Germany 371.5 million Reichsmark, 1,612 at 4.34 pesetas. More than five times the exports of 1940. Before Italy gave way the sum was some 6,500	
+1939-09-01	debt.abroad.banks	Other debts of the civil war, at most	15.8	million dollars	ours	low	BDE49: Kleinwort in London 0.8 and 1.0 million pounds, Swiss Bank Corporation 1.0 million pounds, tobacco company 1.2 million dollars, Portuguese banks 0.9 of 6.8. What had been paid back is not known for all	
+1938	loan	Soviet credit	70	million dollars	BDE49	high	The only loan the Republic got. 16 of it went into old bills	Republic
+1936-07	loan	Italian arms, troops and credit on account	447	million dollars, July 1936 to March 1939	BDE49	medium	Arms 195, troops 178. The author's own estimate between 377 and 467	rebels
+1936-07	loan	German arms and goods on account	208.7	million dollars, July 1936 to March 1939	BDE49	medium	517.5 million Reichsmark without the pay of the Condor Legion; with all German spending 295 (MPRA22833)	rebels
+1936-08	loan	Portuguese banks	6.8	million dollars, August 1936 to November 1938	BDE49	medium		rebels
+1936-10	loan	Banks in London and Zürich, tobacco company	14.9	million dollars, October 1936 to October 1938	ours	medium	BDE49: 2.8 million pounds and 1.2 million dollars at the rate of the day; MPRA22833 has 11.0	rebels
+1937-01	loan.paid	Paid to Germany during the war, in pesetas and ore	115	million Reichsmark, 1936 to 1939	BDE49	medium	The Germans owned to 65.1	rebels
+1937-01	loan.paid	Paid to Italy during the war	486.4	million lire, 1936 to 1939	BDE49	medium	276.6 in goods, 209.8 in currency	rebels
+# ==== 9. Harvest, railways
+1935	harvest.grain.all	Wheat, barley, maize, oats and rye	8209	thousand tonnes a year	EHE05	high	Added up by us: Wheat 4,300, barley 2,113, maize 736, oats 571, rye 489	
+1939	harvest.grain.all	Wheat, barley, maize, oats and rye	6348	thousand tonnes a year	EHE05	medium	Added up by us: Wheat 3,180, barley 1,418, maize 843, oats 478, rye 429. INE43 has 2,870 of wheat; the ministry put the harvests up later	
+1940	harvest.grain.all	Wheat, barley, maize, oats and rye	5388	thousand tonnes a year	EHE05	medium	Added up by us: Wheat 2,395, barley 1,396, maize 742, oats 474, rye 381. INE43 has 2,161 of wheat; the ministry put the harvests up later	
+1941	harvest.grain.all	Wheat, barley, maize, oats and rye	6494	thousand tonnes a year	EHE05	medium	Added up by us: Wheat 3,078, barley 1,698, maize 703, oats 589, rye 426. INE43 has 2,813 of wheat; the ministry put the harvests up later	
+1936	harvest.grain	Wheat harvested behind Franco's lines	1552.7	thousand tonnes a year	AEA38	high	A wet winter; most of the grain land was his. Front strips not counted. A year of the whole country before the war: 4,364	rebels
+1937	harvest.grain	Wheat harvested behind Franco's lines	2117.6	thousand tonnes a year	AEA38	high	Front strips not counted. A year of the whole country before the war: 4,364	rebels
+1938	harvest.grain	Wheat harvested behind Franco's lines	1930.8	thousand tonnes a year	AEA38	high	A drought from February to September. Front strips not counted. A year of the whole country before the war: 4,364	rebels
+1936	harvest.grain.all	Grain of all kinds harvested under the Republic	2500	thousand tonnes a year	HA52	low	Quoted there from E. Martínez Ruiz (2006), which we did not see	Republic
+1937	harvest.grain.all	Grain of all kinds harvested under the Republic	2000	thousand tonnes a year	HA52	low	Quoted there from E. Martínez Ruiz (2006), which we did not see	Republic
+1938	harvest.grain.all	Grain of all kinds harvested under the Republic	1600	thousand tonnes a year	HA52	low	A fifth less than in 1937. Quoted there from E. Martínez Ruiz (2006), which we did not see	Republic
+1937	bought.grain	Wheat bought by the state's wheat service from the harvest of that year	1143	thousand tonnes a year	BDE05	high		rebels
+1938	bought.grain	Wheat bought by the state's wheat service from the harvest of that year	1235	thousand tonnes a year	BDE05	high		rebels
+1939	bought.grain	Wheat bought by the state's wheat service from the harvest of that year	1103	thousand tonnes a year	BDE05	high		
+1940	bought.grain	Wheat bought by the state's wheat service from the harvest of that year	449	thousand tonnes a year	BDE05	high	Farmers sold the rest dear and unseen; less than a quarter of the harvest came in	
+1941	bought.grain	Wheat bought by the state's wheat service from the harvest of that year	804	thousand tonnes a year	BDE05	high		
+1936-01-01	need.grain	Wheat used in a year, with seed	4420	thousand tonnes a year	ours	medium	Mean harvest of 1931 to 1935, 4,363.7 (INE43), and mean imports of the same years, 59 (EHE05)	
+1939-09-01	need.grain	Wheat used in a year, with seed	4400	thousand tonnes a year	ours	low	As before the war: more people, less land sown. The state reckoned with some 3,960 in 1940, by the gap of 1,000 it told of and what it had	
+1936-01-01	railway.locomotives	Locomotives, broad gauge	2899	locomotives	ours	medium	EHE05: 2,800 steam ones in 1936, and the 99 electric ones of 1930. INE43B has 3,302 for the end of 1936 with the narrow gauge	
+1939-09-01	railway.locomotives	Steam locomotives in service, broad gauge	1837	locomotives	EHE05	high	34 per cent fewer than in 1936. 2,475 in 1941. SANTACREU_S has 1,309 lost, 41.6 per cent	
+1936-01-01	railway.wagons	Goods wagons, broad gauge	69222	wagons	EHE05	high	INE43B has 82,036 for the end of 1936 with the narrow gauge	
+1939-09-01	railway.wagons	Goods wagons in service, broad gauge	41700	wagons	EHE05	high	40 per cent fewer than in 1936. 64,997 in 1941: most were broken, not burnt	
+1936-01-01	railway.coaches	Coaches, broad gauge	4383	coaches	EHE05	high		
+1939-09-01	railway.coaches	Coaches in service, broad gauge	1740	coaches	EHE05	high	60 per cent fewer than in 1936	
+1939-04	railway.unfit	Locomotives of the Norte company that needed repair	68	per cent of its 1,164	UAM06	high	Of the MZA company 41 per cent stood idle. Wagons 23 and 16 per cent	
+1936-07-20	railway.share	Locomotives of the Norte company	55.2	per cent of 1,164	UAM06	high	Of the MZA company 69.3 per cent	Republic
+1940	made.locomotives	Locomotives built	40	locomotives a year	EHE05	high	20 in 1935, 30 in 1939, 23 in 1941	
+1940	made.wagons	Coaches and wagons built	1165	wagons a year	EHE05	high	293 in 1935, 101 in 1939, 1,658 in 1941	
+# ==== 10. By region. North: Bilbao, Oviedo, Santander, San Sebastián, with Álava and Navarre; Catalonia: Barcelona; Levante: Valencia, with Castellón and Alicante; León and Palencia: Ponferrada; south: Córdoba, Puertollano, Seville, Granada; Madrid; rest
+# Who held them: the Republic had all of the north but Álava and Navarre until 1937 (Bilbao fell on 19 June, Santander on 26 August, Gijón on 21 October), Catalonia until February 1939, Levante and Madrid until the last days of March 1939; most of León, Palencia, Zaragoza and Seville were the rebels' from the start, the pits of Córdoba from October 1936; Puertollano and the ore of Guadix the Republic's to the end
+1935	region.north.coal	Coal of Asturias	63.6	per cent of the country	EMM35	high	4,620.5 of 7,267.9 thousand tonnes; town: Oviedo, the pits of Langreo and Mieres	
+1935	region.leon.coal	Coal of León and Palencia	20.2	per cent of the country	EMM35	high	1,468.6 thousand tonnes; town: Ponferrada	
+1935	region.south.coal	Coal of Ciudad Real, Córdoba and Seville	11.8	per cent of the country	EMM35	high	Puertollano 359.2, Peñarroya 316.3, Villanueva 180.0 thousand tonnes	
+1935	region.catalonia.coal	Lignite of Barcelona and Lérida	1.8	per cent of the country	EMM35	high	129.6 thousand tonnes; town: Berga	
+1935	region.rest.coal	Lignite of Teruel, the Balearics and others	2.6	per cent of the country	EMM35	high	All the rest	
+1935	region.madrid.coal	Coal of Madrid	0	per cent of the country	EMM35	high	None	
+1935	region.levante.coal	Coal of Levante	0	per cent of the country	EMM35	high	None	
+1935	region.north.steel	Raw steel of the north	81.8	per cent of the country	EMM35	high	Vizcaya 354.9, Asturias 86.1, Santander 29.6, Guipúzcoa 14.0, Navarre 1.0, Álava 0.7 of 594.7 thousand tonnes; town: Bilbao	
+1935	region.levante.steel	Raw steel of Sagunto	11.0	per cent of the country	EMM35	high	65.4 thousand tonnes; town: Sagunto	
+1935	region.catalonia.steel	Raw steel of Barcelona	7.2	per cent of the country	EMM35	high	43.0 thousand tonnes; town: Barcelona	
+1935	region.madrid.steel	Raw steel of Madrid	0	per cent of the country	EMM35	high	None	
+1935	region.south.steel	Raw steel of the south	0	per cent of the country	EMM35	high	None	
+1938	region.north.steel	Raw steel of the north	88.8	per cent of the country	EMM35	high	509.4 of 573.5 thousand tonnes, all of it Franco's	
+1938	region.levante.steel	Raw steel of Sagunto	11.2	per cent of the country	EMM35	medium	64.2 of 573.5 thousand tonnes, under the Republic; Barcelona is not in the table	
+1941	region.north.steel	Raw steel of the north	100	per cent of the country	INE43B	high	Vizcaya 69.4, Asturias 18.8, Guipúzcoa 6.6, Santander 5.0 per cent	
+1941	region.levante.steel	Raw steel of Sagunto	0	per cent of the country	INE43B	high	Nothing: the furnaces were cold	
+1941	region.catalonia.steel	Raw steel of Barcelona	0	per cent of the country	INE43B	high	None in the table	
+1935	region.north.ore	Iron ore of Vizcaya, Santander and Asturias	73.7	per cent of the country	EMM35	high	Vizcaya 1,593.9, Santander 419.3, Asturias 62.2 of 2,815.2 thousand tonnes; town: Bilbao	
+1935	region.south.ore	Iron ore of Granada, Huelva, Jaén, Murcia and Málaga	21.4	per cent of the country	EMM35	high	Granada 501.0, Huelva 88.7 thousand tonnes; town: Guadix. The mines of Granada stood still from July 1936 to 1939	
+1935	region.rest.ore	Iron ore elsewhere	4.9	per cent of the country	EMM35	high	Lugo 79.2 thousand tonnes, and small mines	
+1935	region.catalonia.ore	Iron ore of Catalonia	0	per cent of the country	EMM35	high	None	
+1935	region.madrid.ore	Iron ore of Madrid	0	per cent of the country	EMM35	high	None	
+# Metalworking by region was not found; all industry by value stands in for it and is not the same: the north has more of the metal than of the industry
+1936-01-01	region.north.industry	Industry of the north	17.8	per cent of the country	EHE05	medium	Value added in 1930, added up by us. Heavy: Vizcaya 5.6, Asturias 5.0, Guipúzcoa 3.8	
+1936-01-01	region.catalonia.industry	Industry of Catalonia	28.0	per cent of the country	EHE05	medium	Value added in 1930, added up by us. Textiles first; the largest engine works, La Maquinista and Elizalde, too (TDX8607)	
+1936-01-01	region.madrid.industry	Industry of Madrid	6.9	per cent of the country	EHE05	medium	Value added in 1930, added up by us. 	
+1936-01-01	region.levante.industry	Industry of Levante	10.0	per cent of the country	EHE05	medium	Value added in 1930, added up by us. 	
+1936-01-01	region.south.industry	Industry of Andalusia and Ciudad Real	13.3	per cent of the country	EHE05	medium	Value added in 1930, added up by us. 	
+1936-01-01	region.leon.industry	Industry of León and Palencia	2.1	per cent of the country	EHE05	medium	Value added in 1930, added up by us. 	
+1936-01-01	region.rest.industry	Industry elsewhere	21.8	per cent of the country	EHE05	medium	Value added in 1930: what is left. Zaragoza, Murcia, Galicia, the islands	
+1939-09-01	region.north.industry	Industry of the north	18.7	per cent of the country	EHE05	medium	Value added in 1940, added up by us. Heavy: Vizcaya 5.5, Asturias 5.1, Guipúzcoa 4.3	
+1939-09-01	region.catalonia.industry	Industry of Catalonia	26.8	per cent of the country	EHE05	medium	Value added in 1940, added up by us. Textiles first; the largest engine works, La Maquinista and Elizalde, too (TDX8607)	
+1939-09-01	region.madrid.industry	Industry of Madrid	7.2	per cent of the country	EHE05	medium	Value added in 1940, added up by us. 	
+1939-09-01	region.levante.industry	Industry of Levante	9.5	per cent of the country	EHE05	medium	Value added in 1940, added up by us. 	
+1939-09-01	region.south.industry	Industry of Andalusia and Ciudad Real	14.4	per cent of the country	EHE05	medium	Value added in 1940, added up by us. 	
+1939-09-01	region.leon.industry	Industry of León and Palencia	2.1	per cent of the country	EHE05	medium	Value added in 1940, added up by us. 	
+1939-09-01	region.rest.industry	Industry elsewhere	21.2	per cent of the country	EHE05	medium	Value added in 1940: what is left. Zaragoza, Murcia, Galicia, the islands	

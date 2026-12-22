@@ -27,7 +27,7 @@ Chart::Yard Chart::yard(double townX, double townY, int place) {
     // How little a yard of some 260 by 200 metres suits a place: houses, woods, water and roads in it, and the slope of it.
     auto cost = [&](double x, double y, double turn, double enough) {
         const double c = std::cos(turn), s = std::sin(turn), z = height(x, y);
-        double sum = 0;
+        double sum = cover(x, y) == sim::Open && !road(x, y) ? 0 : 250;
         for (int i = -4; i <= 4 && sum < enough; ++i) for (int j = -4; j <= 4; ++j) {
             const double px = x + c * i * 38 - s * j * 32, py = y + s * i * 38 + c * j * 32;
             const auto k = cover(px, py);
@@ -38,7 +38,7 @@ Chart::Yard Chart::yard(double townX, double townY, int place) {
     double least = 1e18;
     Yard best{{townX, townY}, {1, 0}};
     int since = 0;
-    for (double r = 350 + place / 8 * 320.0; r < 5200; r += 130) {
+    for (double r = 350 + place / 8 * 320.0; r < 9000; r += 130) {
         for (int k = -2; k <= 2; ++k) {
             const double x = townX + ux * r - uy * k * 110, y = townY + uy * r + ux * k * 110;
             for (const double turn : {0.0, 0.5}) {
@@ -81,7 +81,7 @@ void Division::routine(int minute) {
             const double a = std::atan2(-y.ahead.y, -y.ahead.x) + (chance(mix(h, uint32_t(day % 3), 5)) - 0.5) * 2, r = (job == Group::Tanks || job == Group::Guns ? 2600 : 1700) + 900 * chance(mix(h, uint32_t(day % 3), 6));
             const Point to = chart_.dry(y.at.x + std::cos(a) * r, y.at.y + std::sin(a) * r, 900, true);
             Outing& o = outings_[i];
-            o.way = chart_.way(before(y, int(i % 8)), to), o.leave = 435 + int(h % 10) * 9;
+            o.way = chart_.way(home_[i], to), o.leave = 435 + int(h % 10) * 9;
             const int walk = int(o.way->length() / roll_.companies[i].pace) + 1;
             o.back = std::max(week == 5 ? 720 - walk : mix(h, uint32_t(day), 3) & 1 ? 720 - walk : 990 - walk, o.leave + walk + 40);
         }
@@ -108,8 +108,8 @@ void Division::routine(int minute) {
         Point ahead;
         const Point field = o.way->point(long_, &ahead);
         const int t = (m - o.leave - int(long_ / pace)) % 40;
-        const double s = t < 3 ? 0 : t < 13 ? (t - 3) * 26 : t < 24 ? 260 : t < 34 ? 260 - (t - 24) * 26 : 0;
-        b.at = {field.x + ahead.x * s, field.y + ahead.y * s}, b.face = t >= 24 && t < 34 ? Point{-ahead.x, -ahead.y} : ahead, b.moving = (t >= 3 && t < 13) || (t >= 24 && t < 34), b.drill = t < 24;
+        const double s = std::min(t < 3 ? 0.0 : t < 13 ? (t - 3) * 26.0 : t < 24 ? 260.0 : t < 34 ? 260 - (t - 24) * 26.0 : 0.0, (o.back - m) * 26.0);      // and at the end they come together where the road begins
+        b.at = {field.x + ahead.x * s, field.y + ahead.y * s}, b.face = t >= 24 && t < 34 ? Point{-ahead.x, -ahead.y} : ahead, b.moving = (t >= 3 && t < 13) || (t >= 24 && t < 34) || (s > 0 && (o.back - m) * 26 < 260), b.drill = t < 24;
     }
 }
 }  // namespace deploy

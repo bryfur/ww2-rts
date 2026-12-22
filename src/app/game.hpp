@@ -1,6 +1,7 @@
 // What every part of the running game shares: the clock, the battle, what is selected, and the layers that draw and
 // listen. Layers never talk to each other directly; they go through Game.
 #pragma once
+#include "keys.hpp"
 #include "pace.hpp"
 #include "render/models.hpp"
 #include "paper.hpp"
@@ -150,6 +151,16 @@ public:
     void clock(int seconds) { leave(), seconds_ = seconds, fraction_ = 1; }
     bool front = false;                                         // begin with the front page
     float paper = 1;                                            // size of papers, counters and letters
+    // What the player has set; the interface's settings page writes these.
+    Keys keys;
+    bool asksKey = false;                                       // the settings wait for the next one, whichever it is
+    float travel = 1;                                           // how fast the map moves under the keys and the wheel
+    int quality = -1;                                           // of the picture: 0 plain, 1 middle, 2 fine; -1: as the card is judged
+    bool clearColours = false;                                  // for those who cannot tell red from green: the enemy's counters are yellow, ours a cold dark grey
+    uint32_t shade(uint32_t c) const {                          // of a counter, 0xAABBGGRR
+        if (!clearColours) return c;
+        return c == 0xff4b5548u ? 0xff4a3f36u : c == 0xff2d24b8u ? 0xff1c9ee8u : (c & 0xffffff) == 0x22278c || (c & 0xffffff) == 0x24247a ? 0xff2f6ab8u : c;
+    }
 
     bool startMokra(map::World& world);
     // One battle of companies at a time lies on the table. The campaign layer opens it out of the war and books its

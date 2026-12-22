@@ -25,5 +25,6 @@ public:
 const char* state(const sim::Company& c);                       // one word
 std::string capital(std::string s);
 std::string shortName(std::string s);                         // for the map: "I./Pz 36", "Recon Bn 7"
+std::string tiny(std::string name);                             // shorter still, for a place an inch wide: "I./Pz 35", "Recon 7"
 std::string article(const std::string& s);                      // "an uhlan squadron"
 }  // namespace ui

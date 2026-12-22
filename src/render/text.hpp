@@ -25,8 +25,17 @@ public:
     void frame(float x0, float y0, float x1, float y1, float w, uint32_t colour);
     void paper(float x0, float y0, float x1, float y1, uint32_t colour, float shadow, float scale, float seed);   // a sheet lying on the map
     void draw(float w, float h);        // inside the last pass; empties the list
-private:
+    // What has been added since a moment can be moved and faded as one piece, and kept: papers that slide.
     struct Quad { float box[4], uv[4]; uint32_t colour, halo; float soft; uint32_t kind; };
+    using Piece = std::vector<Quad>;
+    size_t size() const { return quads_.size(); }
+    Piece piece(size_t from) const { return {quads_.begin() + long(from), quads_.end()}; }
+    void add(const Piece& p, float dx, float dy, float alpha) { const size_t from = size(); quads_.insert(quads_.end(), p.begin(), p.end()), shift(from, dx, dy, alpha); }
+    void shift(size_t from, float dx, float dy, float alpha) {
+        auto fade = [&](uint32_t c) { return (c & 0xffffff) | uint32_t(float(c >> 24) * alpha) << 24; };
+        for (size_t i = from; i < quads_.size(); ++i) { Quad& q = quads_[i]; q.box[0] += dx, q.box[2] += dx, q.box[1] += dy, q.box[3] += dy, q.colour = fade(q.colour), q.halo = fade(q.halo); }
+    }
+private:
     struct Glyph { float advance, x0, y0, x1, y1, u0, v0, u1, v1; };
     static std::span<const unsigned char> builtIn(int face);
     const Glyph* glyph(Face f, uint32_t c) const;

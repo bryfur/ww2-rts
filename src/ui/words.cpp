@@ -10,6 +10,12 @@ std::string shortName(std::string s) {
         if (size_t i = s.find(a); i != std::string::npos) s.replace(i, std::string_view(a).size(), b);
     return s;
 }
+std::string tiny(std::string s) {
+    s = shortName(s);
+    for (auto [a, b] : {std::pair{"Infantry", "Inf"}, {"Anti-tank", "AT"}, {"Machine-gun", "MG"}, {"Motorcycle", "Mcycle"}, {"Engineers", "Eng"}, {"Cavalry", "Cav"}, {" Bn", ""}, {"Regiment", "Regt"}, {"Mountain", "Mtn"}})
+        if (size_t i = s.find(a); i != std::string::npos) s.replace(i, std::string_view(a).size(), b);
+    return s;
+}
 std::string article(const std::string& s) { return (std::string("aeiou").find(s[0]) != std::string::npos ? "an " : "a ") + s; }
 void Words::init(const map::World& world, const app::Game& g) {
     places.clear();

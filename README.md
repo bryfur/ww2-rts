@@ -25,6 +25,8 @@ Now: the map, and the Battle of Mokra on it.
 | L | Give the companies back to their battalion; until then it leaves them alone |
 | Return, Delete | Approve the battalion's changed orders; strike out the chosen line |
 | O, Tab | The other battalions' plans: faint, full, none; the papers around the map: on or off |
+| G, Z | Go to what the last call spoke of; back to where one was |
+| N | Run on to the next event: an hour at most, on the map a day; again to stop |
 | P, F1, F11 | Country colours, timings, full screen |
 | Ctrl+M | Sound off and on |
 | Esc | Step back: the tool in hand, a changed plan, the selection, the battle; then the menu, where Q leaves |
@@ -61,9 +63,11 @@ faster machine; there, `ssh bryan-ld` and `WW2_DATA=/mnt/games/ww2-data/out out/
     out/test_orders                                             # direct orders, changed plans and formations, without the map
     out/ww2 --size 1280x720 --play tools/dev/ui-test.txt        # selecting, orders, plans, guns and the clock, by a script; no window needed
     out/ww2 --size 1280x720 --play tools/dev/battle-test.txt    # Mokra inside the war, and another fight led in person
+    out/ww2 --size 1280x720 --play tools/dev/call-test.txt      # calls, and running on to the next event
     out/ww2 --staff --play tools/dev/staff-test.txt             # the staff's proposals, which are off in the game
     out/ww2 --size 1280x720 --play tools/dev/war-test.txt       # the same for the war above the battles
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/desk-test.txt    # front page, saved wars, decisions of state; an empty folder
+    WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/paper-test.txt   # Poland to its end, and the papers after it
     tools/dev/run tools/dev/ui-test                             # the same script with a real mouse and keyboard, in a window
     tools/dev/run tools/dev/window-test                         # the real window, mouse and keyboard, under validation
     out/test_sound                                              # the mix without a sound device; --wav and --bank write files to look at or hear

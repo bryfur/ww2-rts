@@ -104,7 +104,7 @@ void Counters::gather(app::View& v, const app::Game& g, const Stage& stage) {
             Node o{of | i, s.x, s.y, 0, 0, alpha * outer, 0, 0, {}, {i}, &stage, i};
             const float size = high * (0.70f + 0.30f * ramp(1300, 5000, dist)) * (sel || hov ? 1.12f : 1.0f);
             const sim::Company& c = b.companies[size_t(i)];
-            o.chit = {0, 0, s.x, s.y, size, 1, colour(i), signOf(sim::types[c.type].branch) | 1 << 8 | (s.vague ? 0 : stateOf(i)) << 12 | uint32_t(sel) << 16 | uint32_t(hov) << 17 | uint32_t(s.vague) << 18 | uint32_t(s.moving) << 19, strengthNow(i), s.hx, s.vague ? 0 : alarmOf(i), 0};
+            o.chit = {0, 0, s.x, s.y, size, 1, colour(i), (field.tracks[size_t(i)].cast->service ? 11u : signOf(sim::types[c.type].branch)) | 1 << 8 | (s.vague ? 0 : stateOf(i)) << 12 | uint32_t(sel) << 16 | uint32_t(hov) << 17 | uint32_t(s.vague) << 18 | uint32_t(s.moving) << 19, strengthNow(i), s.hx, s.vague ? 0 : alarmOf(i), 0};
             nodes_.push_back(o);
         };
         if (!merged_[n]) { for (int i : here) alone(i); continue; }
@@ -144,7 +144,7 @@ void Counters::gather(app::View& v, const app::Game& g, const Stage& stage) {
             sel |= chosen(i), hov |= open && g.hovered == i, vague += s.vague;
             if (s.moving) ++moving, hx += std::cos(s.hx), hy += std::sin(s.hx);
             if (s.vague) continue;
-            const uint32_t sign = signOf(sim::types[c.type].branch);
+            const uint32_t sign = field.tracks[size_t(i)].cast->service ? 11u : signOf(sim::types[c.type].branch);
             votes[sign] += 2 - (sign == 3 || sign == 4), ++states[stateOf(i)];
             men += strengthNow(i) * float(sim::types[c.type].men), full += float(sim::types[c.type].men), alarm = std::max(alarm, alarmOf(i) * 0.8f);
         }

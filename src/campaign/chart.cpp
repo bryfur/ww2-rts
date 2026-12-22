@@ -175,6 +175,23 @@ Point Chart::dry(double x, double y, double reach, bool open) {
     return second;
 }
 
+Point Chart::street(double x, double y, double reach) {
+    double best = reach * reach;
+    Point at{x, y};
+    const int r = int(reach / kCell) + 1;
+    for (int j = -r; j <= r; ++j) for (int i = -r; i <= r; ++i) {
+        size_t c;
+        const double qx = x + i * kCell, qy = y + j * kCell;
+        const Sheet& s = here(qx, qy, c);
+        if (s.piece[c] < 0 || s.cover[c] == sim::Water) continue;
+        const Piece& p = s.pieces[size_t(s.piece[c])];
+        const double ox = map::kX0 + sheetOf(qx, map::kX0) * kSheet, oy = map::kY0 + sheetOf(qy, map::kY0) * kSheet;
+        const Point q = onto({x, y}, {ox + p.x0, oy + p.y0}, {ox + p.x1, oy + p.y1});
+        if (const double d = (q.x - x) * (q.x - x) + (q.y - y) * (q.y - y); d < best && cover(q.x, q.y) != sim::Water) best = d, at = q;
+    }
+    return best < reach * reach ? at : dry(x, y, 2500, true);
+}
+
 // A line an armoured train can use: the battle knows only lines that run north and south. The longest one through the ground, or nothing.
 std::vector<int32_t> Chart::trainLine(const sim::Ground& g, const scenario::Scene& at) const {
     const double w = g.w * g.cell, h = g.h * g.cell;

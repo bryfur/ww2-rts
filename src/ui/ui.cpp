@@ -18,18 +18,57 @@ void Ui::init(app::View& v, app::Game& g) {
     g.onMinute.push_back([this, &g](const Battle&, const Battle&) { watch(g); });
 }
 
+const app::Game::Fight* Ui::battle(const app::Game& g, int unit) const {
+    for (auto& f : g.fights) if (std::find(f.ours.begin(), f.ours.end(), unit) != f.ours.end()) return &f;
+    return nullptr;
+}
+const app::Game::Fight* Ui::battle(const app::Game& g) const {
+    for (auto& f : g.fights) if (f.key == g.focus) return &f;
+    return nullptr;
+}
+void Ui::goTo(app::Game& g, const app::Game::Fight& f) {
+    const Spot at = spot(g, f.cell);
+    g.focus = f.key, g.lookAt(at.x, at.y, 14000);
+}
+// Papers and orders are for the battle one is at: the nearest, but not a new one for every step along the boundary.
+void Ui::focus(app::View& v, app::Game& g) {
+    if (g.fights.empty() || !g.war || v.camera.dist > 100000 || g.look.wanted) return;
+    const app::Game::Fight* best = nullptr;
+    double least = 1e18, here = 1e18;
+    for (auto& f : g.fights) {
+        const Spot at = spot(g, f.cell);
+        const double d = std::hypot(at.x - v.camera.x, at.y - v.camera.y);
+        if (f.key == g.focus) here = d;
+        if (d < least) least = d, best = &f;
+    }
+    if (best && least < 45000 && here > least + 4000) g.focus = best->key;
+}
+
 void Ui::reset(app::View& v, app::Game& g) {
-    notes_.clear(), drafts_.clear(), g.selected.clear();
+    const int key = table(g);
+    if (battle_ != key && battle_ >= 0 && !notes_.empty()) {    // put the other one's papers aside
+        Desk& d = desks_[battle_];
+        d.notes = std::move(notes_), d.heard = heard_, d.known = std::move(known_), d.idle = std::move(idle_), d.drafts = std::move(drafts_), d.dayShown = dayShown_, d.crossed = crossed_, d.briefed = briefed_;
+        for (int i = 0; i < 10; ++i) d.groups[i] = std::move(groups_[i]);
+    }
+    if (!g.fights.empty()) std::erase_if(desks_, [&](auto& d) { return std::none_of(g.fights.begin(), g.fights.end(), [&](auto& f) { return f.key == d.first; }); });
+    notes_.clear(), drafts_.clear(), g.selected.clear(), known_.clear(), briefed_ = false;
     for (auto& s : groups_) s.clear();
     heard_ = 0, task_ = planOf_ = fire_ = declined_ = -1, option_ = 0, tool_ = Tool::None, day_ = crossed_ = false, dayShown_ = g.place != "Mokra", scroll_ = forceTop_ = 0;
-    wire_.clear(), idle_.clear(), battle_ = g.battles;
+    wire_.clear(), idle_.clear(), battle_ = key, briefing_ = false;
     if (!g.now()) return;
     words_.init(v.world, g);
     known_.assign(g.now()->companies.size(), 0);
+    if (auto it = desks_.find(key); it != desks_.end()) {
+        Desk& d = it->second;
+        notes_ = std::move(d.notes), heard_ = std::min(d.heard, g.before()->events.size()), known_ = std::move(d.known), idle_ = std::move(d.idle), drafts_ = std::move(d.drafts), dayShown_ = d.dayShown, crossed_ = d.crossed, briefed_ = d.briefed;
+        for (int i = 0; i < 10; ++i) groups_[i] = std::move(d.groups[i]);
+        desks_.erase(it);
+    }
     lastTick_ = g.now()->tick, g.stopAt = dayShown_ ? 0 : scenario::kEnd;
     double x = 0, y = 0, n = 0;
     for (auto& c : g.now()->companies) if (!c.gone()) { double a, b; g.toMap(c, a, b), x += a, y += b, ++n; }
-    if (n > 0 && begun_ && arrived_ != g.battles && !(g.front && g.war && g.war->hour <= 4)) g.lookAt(x / n, y / n, 14000);       // a new war begins above Poland, not at Mokra
+    if (n > 0 && begun_ && g.fights.empty() && arrived_ != g.battles && !(g.front && g.war && g.war->hour <= 4)) g.lookAt(x / n, y / n, 14000);       // a new war begins above Poland, not at Mokra
 }
 
 // ---- What is under the pointer ----------------------------------------------------------------------------------
@@ -382,13 +421,18 @@ void Ui::note(int tick, std::string text, int mark, Spot at) {
     notes_.push_back({tick, std::move(text), mark, at}), scroll_ = 0;
 }
 
-void Ui::happens(app::Game& g, Happening k, const std::string& text, Spot at) {
+void Ui::happens(app::Game& g, Happening k, const std::string& text, Spot at, int battalion) {
     // A battalion does not slow the whole war: only for someone who is there. The clock lets go again by itself.
-    if (!holds_[k] || g.paused || (holds_[k] == 1 && aloft_)) return;
+    if (!holds_[k]) {                                           // the clock goes on, but he may want to know who does what about it
+        if (late_ || aloft_ || g.paused || time_ - wiredAt_ < 20 || (k != AttackBegins && k != ThrownBack && k != ObjectiveTaken && k != NothingToDo)) return;
+        call(g, text, follows(g, battalion), at), g.report("slip: " + text + " / " + wireSays_);
+        return;
+    }
+    if (late_ || g.paused || (holds_[k] == 1 && aloft_)) return;
     if (holds_[k] == 2) g.paused = true;
     else if (!g.pace.hold(3)) return;
     sound::play(sound::Cue::Telephone);
-    wire_ = text, wireAt_ = at, wiredAt_ = time_, wireTick_ = int(g.minutes()), wireOpens_ = Nothing;
+    call(g, text, follows(g, battalion), at);
     g.report("held: " + text);
 }
 
@@ -405,6 +449,7 @@ void Ui::watch(app::Game& g) {
     };
     for (; heard_ < b.events.size(); ++heard_) {
         const Event& e = b.events[heard_];
+        late_ = e.tick + 3 < b.tick;                            // read up on afterwards: no call for that
         if (e.company < 0 && e.battalion < 0) {                 // a staff or aircraft of ours; the enemy's are not ours to know
             if (e.side == int(g.player)) note(e.tick, e.text + (e.text.find("bombers") != std::string::npos ? ", " + words_.near(g, e.x, e.y) : ""), 0, {g.scene.x + e.x, g.scene.y + e.y});
             continue;
@@ -413,7 +458,7 @@ void Ui::watch(app::Game& g) {
             const Company& c = b.companies[size_t(e.company)];
             Spot at{};
             g.toMap(c, at.x, at.y);
-            if (c.side == g.player) note(e.tick, e.text, 2, at), happens(g, CompanyBreaks, e.text, at);
+            if (c.side == g.player) note(e.tick, e.text, 2, at), happens(g, CompanyBreaks, e.text, at, c.battalion);
             else if (c.seen >= 600) note(e.tick, "Enemy: " + article(types[c.type].name) + e.text.substr(std::min(c.name.size(), e.text.size())), 1, at);
             continue;
         }
@@ -425,10 +470,11 @@ void Ui::watch(app::Game& g) {
         std::string text = e.text;                              // "2. Tanks, 1st Panzer Division attacks"
         if (n.hq >= 0) if (const std::string& h = b.headquarters[size_t(n.hq)].name; n.name.size() > h.size() + 1 && n.name.compare(n.name.size() - h.size(), h.size(), h) == 0) text.insert(n.name.size() - h.size() - 1, ",");
         note(e.tick, text, bad ? 2 : good ? 1 : 0, at);
-        if (has("attacks")) happens(g, AttackBegins, e.text, at);
-        if (bad) happens(g, ThrownBack, e.text, at);
-        if (good) happens(g, ObjectiveTaken, e.text, at);
+        if (has("attacks")) happens(g, AttackBegins, e.text, at, e.battalion);
+        if (bad) happens(g, ThrownBack, e.text, at, e.battalion);
+        if (good) happens(g, ObjectiveTaken, e.text, at, e.battalion);
     }
+    late_ = false;
     known_.resize(b.companies.size(), 0), idle_.resize(b.battalions.size(), 1);
     for (size_t i = 0; i < b.companies.size(); ++i) {           // the first time something is made out for what it is
         const Company& c = b.companies[i];
@@ -444,7 +490,7 @@ void Ui::watch(app::Game& g) {
         if (n.side != g.player || n.plan.empty() || n.task < 0) continue;
         const Task& t = n.plan[size_t(n.task)];
         const bool idle = size_t(n.task) + 1 == n.plan.size() && n.arrives < 0 && t.mission == Mission::Attack && (n.phase == Holding || (n.phase > Attacking && b.tick >= t.end));
-        if (idle && !idle_[i]) note(b.tick - 1, n.name + " awaits orders", 0, middle(n)), happens(g, NothingToDo, n.name + " awaits orders", middle(n));
+        if (idle && !idle_[i]) note(b.tick - 1, n.name + " awaits orders", 0, middle(n)), happens(g, NothingToDo, n.name + " awaits orders", middle(n), int(i));
         idle_[i] = idle;
     }
 }
@@ -455,13 +501,15 @@ void Ui::update(app::View& v, app::Game& g) {
     aloft_ = g.war && !g.atBattle(v.camera);
     if (menu_ && !g.paused) g.paused = true;
     if (was != aloft_) tool_ = Tool::None, boxing_ = drawing_ = false, grip_ = NoGrip;
-    warUpdate(g);
+    warUpdate(g), watchRun(g);
     if (refusedAt_ < 0) refusedAt_ = v.time;
-    if (!g.now() && fought_ && g.war && v.camera.dist < 100000) g.lookAt(v.camera.x, v.camera.y, 160000);       // the battle is over: back up to the war
+    focus(v, g);
+    if (!g.now() && fought_ && g.fights.empty() && g.war && v.camera.dist < 100000) g.lookAt(v.camera.x, v.camera.y, 160000);       // the battle is over: back up to the war
     fought_ = g.now() != nullptr;
     if (!g.now()) return;
-    if (g.battles != battle_ || g.now()->tick < lastTick_) reset(v, g);
+    if (table(g) != battle_ || g.now()->tick < lastTick_) reset(v, g);
     lastTick_ = g.now()->tick;
+    if (g.front && !aloft_ && g.war && g.war->hour > 4 && !briefed_) briefed_ = briefing_ = true, brief_ = -1;       // the first time one comes down to it
     if (notes_.empty() && heard_ < g.before()->events.size()) watch(g);            // it had begun before we were here
     std::erase_if(g.selected, [&](int i) { return g.before()->companies[size_t(i)].gone(); });
     if (int b = openBattalion(g); b != planOf_) {               // another battalion's plan: look at what it is doing
@@ -477,7 +525,7 @@ void Ui::update(app::View& v, app::Game& g) {
         if (c.side == g.player && !c.gone() && c.state != State::Routed && c.x / 10 > scenario::railAt(*g.now(), c.y / 10) + 120) crossed_ = true;
     if (!dayShown_ && g.minutes() >= scenario::kEnd) {
         dayShown_ = true, result_ = {}, scenario::finish(*g.now(), result_);
-        if (aloft_) wire_ = "Mokra, report of the day", wiredAt_ = time_, wireTick_ = g.now()->tick, wireOpens_ = DayReport, sound::play(sound::Cue::Telephone);     // the war goes on
+        if (aloft_) wireSays_.clear(), wire_ = "Mokra, report of the day", wiredAt_ = time_, wireTick_ = g.now()->tick, wireOpens_ = DayReport, sound::play(sound::Cue::Telephone);     // the war goes on
         else day_ = true, g.paused = true, sound::play(sound::Cue::Paper);
     }
     g.stopAt = dayShown_ || aloft_ ? 0 : scenario::kEnd;
@@ -607,7 +655,13 @@ bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g
 bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     const auto mod = mod_;
     if (menu_) return menuKey(k, g);
-    if (decision_ >= 0 || attack_ > 0) { if (k == SDLK_ESCAPE) attack_ = 0; return k != SDLK_F11; }
+    if (!open_.empty() || attack_ > 0) {
+        if (k == SDLK_ESCAPE) {
+            attack_ = 0;
+            for (auto& q : g.papers) if (q.id == open_ && !q.state) { open_.clear(); break; }                       // the others can wait in the tray; war cannot
+        }
+        return k != SDLK_F11;
+    }
     if ((morning_ || end_) && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE)) { morning_ = end_ = false; return true; }
     if (day_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE)) { day_ = false; return true; }
     if (aloft_ && warKey(code, k, v, g)) return true;
@@ -621,6 +675,9 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     }
     if (mod & SDL_KMOD_CTRL) return false;
     if (k == SDLK_K) { lock_(g); return true; }
+    if (k == SDLK_G) return goToCall(v, g);
+    if (k == SDLK_Z) return goBack(g);
+    if (k == SDLK_N) { runOn(g); return true; }
     if (k == SDLK_PLUS || k == SDLK_EQUALS || k == SDLK_KP_PLUS) { speed(g, 1); return true; }
     if (k == SDLK_MINUS || k == SDLK_KP_MINUS) { speed(g, -1); return true; }
     if (!g.now() || aloft_) return false;
@@ -628,6 +685,7 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     switch (k) {
     case SDLK_ESCAPE:
         if (tool_ != Tool::None || drawing_) tool_ = Tool::None, drawing_ = false;
+        else if (briefing_) briefing_ = false;
         else if (int b = openBattalion(g); b >= 0 && drafts_.count(b)) drafts_.erase(b);
         else if (!g.selected.empty()) g.selected.clear();
         else menu_ = Menu;
@@ -664,7 +722,7 @@ void Ui::under(app::View& v, app::Game& g) {
     }
     if (!g.now()) return;
     for (auto& m : g.marks) if (taken_.empty() || taken_.back().x0 != m.x0 || taken_.back().y0 != m.y0) taken_.push_back({m.x0, m.y0, m.x1, m.y1});
-    if (plans_ != 2) drawPlans(p, g), drawFires(p, g), drawStrikes(p, g), drawProposal(p, g);
+    if (plans_ != 2) drawPlans(p, g), drawFires(p, g), drawStrikes(p, g), drawProposal(p, g), drawGoals(p, g);
     drawOrders(p, g);
 }
 void Ui::overlay(app::View& v, app::Game& g) {
@@ -683,13 +741,14 @@ void Ui::overlay(app::View& v, app::Game& g) {
         return;
     }
     if (g.now()) drawGrips(p, g), drawSelection(p, g);
-    clockSheet(p, g);
+    clockSheet(p, g), traySheet(p, g);
     if (g.now()) {
         pointed_ = g.hovered >= 0 && g.now()->companies[size_t(g.hovered)].side == g.player ? g.now()->companies[size_t(g.hovered)].battalion : -1;
         telegram(p, g);
         if (papers_) {
             forceSheet(p, g), diarySheet(p, g);
-            if (proposing(g) >= 0) staffSheet(p, g);
+            if (briefing_) briefSheet(p, g);
+            else if (proposing(g) >= 0) staffSheet(p, g);
             if (!g.selected.empty()) unitSheet(p, g);
             if (artillery(g)) fireSheet(p, g);
             else if (openBattalion(g) >= 0) planSheet(p, g);

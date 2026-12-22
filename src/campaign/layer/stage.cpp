@@ -21,7 +21,7 @@ void Stage::init(map::World& world, const battlefield::Layout& layout, Game& g) 
     static constexpr std::pair<const char*, sim::Branch> names[] = {{"Rifle", sim::Branch::Rifle}, {"Cavalry", sim::Branch::Cavalry}, {"MotorRifle", sim::Branch::MotorRifle}, {"MachineGun", sim::Branch::MachineGun}, {"AntiTank", sim::Branch::AntiTank}, {"AntiAir", sim::Branch::AntiTank},
         {"Artillery", sim::Branch::Artillery}, {"Tank", sim::Branch::Tank}, {"ArmouredCar", sim::Branch::ArmouredCar}, {"Tankette", sim::Branch::Tankette}, {"Engineer", sim::Branch::Engineer}, {"Train", sim::Branch::Train}};
     for (auto& k : layout.kinds) {
-        Outfit o{k.name, k.weapons, k.vehicles, sim::Branch::Rifle, k.men, k.nation};
+        Outfit o{k.name, k.weapons, k.vehicles, sim::Branch::Rifle, k.men, k.nation, k.service};
         for (auto& [n, b] : names) if (k.branch == n) o.branch = b;
         g.outfits.push_back(std::move(o));
     }
@@ -39,16 +39,23 @@ void Stage::clear(Game& g) {
     std::erase_if(g.stands, [](const Stand& s) { return !s.fought; });
 }
 
+// The battalions a division has from its corps and army.
+static std::vector<int> lent(const campaign::Campaign& c, int unit) {
+    std::vector<int> v;
+    for (size_t i = 0; i < c.troops.size(); ++i) if (c.troops[i].with == unit && c.troops[i].men > 0 && c.hour >= c.troops[i].there) v.push_back(int(i));
+    return v;
+}
+
 std::shared_ptr<Stage::Show> Stage::open(const campaign::Campaign& c, int unit) {
     const campaign::Unit& u = c.units[size_t(unit)];
     auto s = std::make_shared<Show>();
     std::vector<std::string> notes;
-    s->unit = unit, s->type = u.type, s->ground = c.ground, s->roll = deploy::unfold(*layout_, c, u, notes);
+    s->unit = unit, s->type = u.type, s->away = u.state == campaign::State::Away, s->ground = c.ground, s->roll = deploy::unfold(*layout_, c, unit, notes), s->lent = lent(c, unit);
     s->side = u.nation == c.player || c.friends(u.nation, c.player) ? sim::Side::Germany : sim::Side::Poland;
     s->stand.key = unit, s->stand.name = u.name;
     for (size_t k = 0; k < s->roll.companies.size(); ++k) {
         const deploy::Company& m = s->roll.companies[k];
-        s->stand.ids.push_back(unit * Stand::kIds + int(k)), s->stand.outfits.push_back(int16_t(m.kind)), s->stand.nations.push_back(u.nation);
+        s->stand.ids.push_back(m.troop >= 0 ? (Stand::kTroops + m.troop) * Stand::kIds + m.number : unit * Stand::kIds + int(k)), s->stand.outfits.push_back(int16_t(m.kind)), s->stand.nations.push_back(u.nation);
     }
     return s;
 }
@@ -66,7 +73,7 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
         const double reach = v.camera.dist * 1.3 + 12e3;
         for (size_t i = 0; i < c.units.size(); ++i) {
             const campaign::Unit& u = c.units[i];
-            if (u.gone_() || u.state == campaign::State::Away || u.cell < 0 || u.been.empty() || u.train == campaign::Rail::Riding) continue;
+            if (u.gone_() || u.cell < 0 || u.been.empty() || u.train == campaign::Rail::Riding) continue;
             double x = gr.mapX(u.cell), y = gr.mapY(u.cell);
             if (u.next >= 0) x += (gr.mapX(u.next) - x) * u.gone / 1000, y += (gr.mapY(u.next) - y) * u.gone / 1000;
             if (const double d = std::hypot(x - v.camera.x, y - v.camera.y); d < reach) near.push_back({d, int(i)});
@@ -77,13 +84,13 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
     std::vector<std::shared_ptr<Show>> next;
     for (auto& n : near) {
         std::shared_ptr<Show> s;
-        for (auto& o : shows_) if (o->unit == n.unit && o->type == c.units[size_t(n.unit)].type) s = o;
+        for (auto& o : shows_) if (o->unit == n.unit && o->type == c.units[size_t(n.unit)].type && o->away == (c.units[size_t(n.unit)].state == campaign::State::Away) && (hour_ == c.hour || o->lent == lent(c, n.unit))) s = o;
         if (!s) s = open(c, n.unit);
         s->unwanted = 0, next.push_back(std::move(s));
     }
     for (auto& o : shows_) if (std::find(next.begin(), next.end(), o) == next.end()) {       // stays a little, in case he comes back
         const campaign::Unit& u = c.units[size_t(o->unit)];
-        if ((o->unwanted += v.dt) < 6 && !u.gone_() && u.state != campaign::State::Away && u.type == o->type && next.size() < kMost + 8) next.push_back(o);
+        if ((o->unwanted += v.dt) < 6 && !u.gone_() && o->away == (u.state == campaign::State::Away) && u.type == o->type && next.size() < kMost + 8) next.push_back(o);
     }
     std::erase_if(g.stands, [](const Stand& s) { return !s.fought; });
     g.loading = false;
@@ -120,7 +127,9 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
         for (size_t i = 0; i < s.now->companies.size(); i += s.fought ? 1000 : 9) {
             const sim::Company& m = s.now->companies[i];
             double lon, lat;
-            map::unproject(s.scene.x + m.x / 10.0, s.scene.y + m.y / 10.0, lon, lat);
+            double x = s.scene.x + m.x / 10.0, y = s.scene.y + m.y / 10.0;
+            for (auto& o : g.others) if (o.stand == s.key && o.mark.company == int(i)) x = o.x, y = o.y;       // as drawn
+            map::unproject(x, y, lon, lat);
             printf("%02d:%02d %.4f:%.4f %s, %d men, %s%s\n", tick / 60, tick % 60, lon, lat, m.name.c_str(), m.men, m.gone() ? "gone" : m.moving ? "marching" : m.path.empty() ? "standing" : "halted", s.contact ? ", in contact" : "");
         }
     }
@@ -180,7 +189,7 @@ void Stage::minute(Show& s, int tick) {
     if (n) x /= n, y /= n;
     else x = s.ground->mapX(u.cell), y = s.ground->mapY(u.cell);
     const double side = b.ground.w * b.ground.cell;
-    if (!s.placed || std::fabs(x - s.scene.x - side / 2) > 8000 || std::fabs(y - s.scene.y - side / 2) > 8000) chart_->ground(x, y, 3, b.ground, s.scene);
+    if (!s.placed || std::fabs(x - s.scene.x - side / 2) > 8000 || std::fabs(y - s.scene.y - side / 2) > 8000) chart_->ground(x, y, 3, b.ground, s.scene), b.rail = chart_->trainLine(b.ground, s.scene);
     if (!s.placed) {
         s.placed = true;
         for (auto& g : r.groups) {
@@ -202,7 +211,7 @@ void Stage::minute(Show& s, int tick) {
         const deploy::Division::Body& q = d.bodies()[i];
         const sim::CompanyType& t = sim::types[m.type];
         const uint32_t luck = mix(uint32_t(s.unit) * 977 + uint32_t(i) + 1), roll = mix(luck ^ uint32_t(tick) * 2654435761u);
-        if (!q.here) { m.state = sim::State::Gone, m.moving = m.fired = false, m.path.clear(); continue; }
+        if (!q.here || (b.rail.empty() && t.branch == sim::Branch::Train) || (s.away && c.fights)) { m.state = sim::State::Gone, m.moving = m.fired = false, m.path.clear(); continue; }
         const bool back = m.state == sim::State::Gone || m.men == 0 || !b.companies[i].updated;
         m.state = sim::State::Ready, m.updated = tick;
         m.x = int32_t(std::lround((q.at.x - s.scene.x) * 10)), m.y = int32_t(std::lround((q.at.y - s.scene.y) * 10));
@@ -218,14 +227,14 @@ void Stage::minute(Show& s, int tick) {
         // The hour's losses show one company after the other.
         if (back || int(luck % 60) == tick % 60) {
             const int men = c.kind >= 0 ? layout_->kinds[size_t(c.kind)].men : t.men;
-            m.men = m.start = int16_t(std::max(4.0f, std::round(float(men) * have)));
+            m.men = m.start = int16_t(std::max(4.0f, std::round(float(men) * (c.troop >= 0 ? c.strength : have))));
             int kinds[sim::kKinds] = {};
             if (c.kind >= 0) {                                  // "Panzer II:5,Panzer III:6"
                 const std::string& w = layout_->kinds[size_t(c.kind)].vehicles;
                 size_t at = 0;
                 for (int k = 0; k < sim::kKinds && (at = w.find(':', at)) != std::string::npos; ++k, ++at) kinds[k] = std::atoi(w.c_str() + at + 1);
             } else for (int k = 0; k < sim::kKinds; ++k) kinds[k] = t.vehicles[k].vehicle >= 0 ? t.vehicles[k].count : 0;
-            const float share = t.branch == sim::Branch::Tank || t.branch == sim::Branch::Tankette ? armour : 1;
+            const float share = t.branch == sim::Branch::Tank || t.branch == sim::Branch::Tankette ? c.troop >= 0 ? 1 : armour : 1;
             for (int k = 0; k < sim::kKinds; ++k) m.running[k] = int16_t(std::lround(float(kinds[k]) * share));
         }
         // Only until every fight is fought by companies: those in touch with the enemy fire as often as the theatre's hour went.

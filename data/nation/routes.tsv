@@ -1,0 +1,29 @@
+# What comes in, by the way it comes. Thousand tonnes a month, January to December; ore as iron content. curves.tsv scales some routes over the years.
+# from, until: dates between which it can run. open: 1 if it runs on 1 September 1939. pay: thousandths of it that fail when German steel for export falls short.
+id	name	good	from	until	jan	feb	mar	apr	may	jun	jul	aug	sep	oct	nov	dec	pay	open	source	note
+lulea	Swedish ore through Luleå	ore			0	0	0	0	460	640	680	680	610	520	420	110	500	1	LONG_STEEL	Iron content; Germany got 5.3 Mt of iron in Swedish ore in 1940. The Gulf of Bothnia is frozen from December to April. The port shipped 592, 579, 514 and 186 kt of ore from September to December 1939
+narvik	Swedish ore through Narvik	ore			190	170	190	150	120	120	120	120	85	115	125	150	500	1	LONG_STEEL	Iron content. Shipments September 1939 to April 1940: 165, 227, 249, 294, 511, 290, 376, 168 kt of ore, not all to Germany
+oxelosund	Swedish ore through Oxelösund	ore			30	15	30	110	120	120	120	120	110	120	120	110	500	1	LONG_STEEL	519 kt of ore from September to December 1939; ice from January to March
+norway_ore	Norwegian ore	ore	1940-06		15	15	15	15	15	15	15	15	15	15	15	15	0	0	LONG_STEEL	
+spain	Spanish ore	ore	1940-08		12	12	12	12	12	12	12	12	12	12	12	12	700	0	USSBS_EFF	3 kt in 1940, 170 in 1941, 728 in 1942 of ore; needs the railway through France
+romania_petrol	Romanian petrol	petrol			30	30	50	60	60	60	60	60	60	60	60	45	600	1	USSBS_OIL	Imports of petrol from everywhere: 683 kt in 1940, 1,124 in 1941. The Danube freezes in winter
+romania_diesel	Romanian gas oil	diesel			16	16	28	34	34	34	34	34	34	34	34	24	600	1	USSBS_OIL	Imports of diesel from everywhere: 501 kt in 1940, 612 in 1941
+romania_fuel	Romanian fuel oil	fueloil			8	8	14	18	18	18	18	18	18	18	18	12	600	1	ours	
+avgas_abroad	Aviation spirit bought abroad	avgas	1940-01		6.5	6.5	6.5	6.5	6.5	6.5	6.5	6.5	6.5	6.5	6.5	6.5	600	1	USSBS_OIL	Imports 78, 21, 102, 129, 107 kt, 1940 to 1944
+hungary	Hungarian oil	petrol	1941-01		10	10	10	10	10	10	10	10	10	10	10	10	600	1	ours	
+soviet_oil	Soviet oil: petrol	petrol	1940-01	1941-06-22	17	17	17	17	17	17	17	17	17	17	17	17	900	1	ERICSON	Oil products 617 kt in 1940 and 254 in the first half of 1941; how they divide is ours
+soviet_diesel	Soviet oil: diesel	diesel	1940-01	1941-06-22	17	17	17	17	17	17	17	17	17	17	17	17	900	1	ERICSON	
+soviet_fuel	Soviet oil: fuel oil	fueloil	1940-01	1941-06-22	14	14	14	14	14	14	14	14	14	14	14	14	900	1	ERICSON	
+soviet_grain	Soviet grain	grain	1940-02	1941-06-22	80	80	80	80	80	80	80	80	80	80	80	80	900	1	ERICSON	821 kt in 1940, 547 in the first half of 1941
+soviet_copper	Soviet copper	copper	1940-02	1941-06-22	0.9	0.9	0.9	0.9	0.9	0.9	0.9	0.9	0.9	0.9	0.9	0.9	900	1	ERICSON	7.1 kt in 1940, 7.2 in the first half of 1941, and transit
+transsib	Rubber across Siberia	rubber	1940-03	1941-06-22	1.35	1.35	1.35	1.35	1.35	1.35	1.35	1.35	1.35	1.35	1.35	1.35	0	1	ERICSON	4.5 kt in 1940, 14.3 in the first five months of 1941
+danube	Danube grain	grain			20	20	60	90	90	80	80	110	130	130	110	60	600	1	ours	
+balkans	Copper from Yugoslavia and others	copper			3.0	3.0	3.0	3.0	3.0	3.0	3.0	3.0	3.0	3.0	3.0	3.0	700	1	SCHERNER	The Germans expected 6.7 kt a month from abroad in wartime; how much came is ours
+bauxite	Aluminium metal and scrap bought abroad	aluminium			1.5	1.5	1.5	1.5	1.5	1.5	1.5	1.5	1.5	1.5	1.5	1.5	500	1	ours	
+blockade_run	Rubber through the blockade	rubber	1941-07	1944-01	1.6	1.6	1.6	1.6	1.6	1.6	1.6	1.6	1.6	1.6	1.6	1.6	0	1	USSBS_EFF	27, 25 and 7 kt of natural rubber imported in 1941, 1942 and 1943
+overseas_oil	Oil from overseas	petrol			150	150	150	150	150	150	150	150	150	150	150	150	0	0	USSBS_EFF	5.2 Mt of oil was imported in 1939, mostly by sea. Closed by the British blockade on 3 September 1939
+overseas_diesel	Gas oil from overseas	diesel			110	110	110	110	110	110	110	110	110	110	110	110	0	0	USSBS_EFF	
+overseas_copper	Copper from overseas	copper			20	20	20	20	20	20	20	20	20	20	20	20	500	0	ours	Closed by the blockade
+overseas_rubber	Rubber from overseas	rubber			7.5	7.5	7.5	7.5	7.5	7.5	7.5	7.5	7.5	7.5	7.5	7.5	0	0	USSBS_EFF	92 kt in 1938. Closed by the blockade
+africa_ore	Ore from Spain and North Africa by sea	ore			130	130	130	130	130	130	130	130	130	130	130	130	500	0	LONG_STEEL	Closed by the blockade
+minette	French and Luxemburg ore	ore			110	110	110	110	110	110	110	110	110	110	110	110	500	0	LONG_STEEL	1.3 Mt of iron in 1939; closed by the war in the west, then dug by the Germans (regions.tsv)

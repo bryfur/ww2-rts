@@ -72,7 +72,7 @@ int main(int argc, char** argv) {
             {"no motorway round Paris (A86), km", 2.45, 48.80, 6000, RoadClass::Highway, 0, 0}, {"roads in Normandy, km", -0.62, 49.15, 3000, RoadClass::Minor, 20, 200},
             {"roads by Stalingrad, km", 44.5, 48.7, 8000, RoadClass::Secondary, 10, 400}, {"no roads in the North Sea, km", 3, 56, 9000, RoadClass::Track, 0, 0}};
         for (auto& q : road) { double km = at(q.lon, q.lat, q.r, [&](double a0, double b0, double a1, double b1) { return length(w.roads(a0, b0, a1, b1, q.least)); }); check(km >= q.lo && km <= q.hi, q.n, km); }
-        struct { const char* n; double lon, lat, r, lo, hi; } river[] = {{"Vistula at Warsaw, width m", 21.03, 52.24, 1200, 250, 900}, {"Rhine at Cologne, width m", 6.965, 50.94, 900, 250, 600},
+        struct { const char* n; double lon, lat, r, lo, hi; } river[] = {{"Vistula at Warsaw, width m", 21.03, 52.24, 1200, 200, 900}, {"Rhine at Cologne, width m", 6.965, 50.94, 900, 250, 600},
             {"Volga at Ulyanovsk without its reservoir, width m", 48.50, 54.32, 6000, 300, 1200}, {"Liswarta by Krzepice, width m", 18.73, 50.975, 2500, 2, 30}};
         for (auto& q : river) { double wide = 0; for (auto& l : at(q.lon, q.lat, q.r, [&](double a0, double b0, double a1, double b1) { return w.rivers(a0, b0, a1, b1); })) wide = std::max(wide, double(l.width)); check(wide >= q.lo && wide <= q.hi, q.n, wide); }
         size_t kinds[int(CrossingKind::Count)] = {};

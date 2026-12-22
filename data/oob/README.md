@@ -1,0 +1,103 @@
+# Orders of battle, September 1939
+
+Who stood where on 1 September 1939, across Europe, with a source and a confidence for every row. The text files here are
+the truth: edit them by hand, then run the check. Nothing generates them.
+
+    tools/dev/run python3 tools/oob/check.py --png shots/oob.png [--at LON LAT WIDTH_KM] [--nation NAME]
+
+It returns 0 when all is well, compares the totals with published ones, and draws every unit on the 1939 map (filled:
+ready on 1 September; outline: later).
+
+## Files
+
+| File | Holds |
+|---|---|
+| `units.tsv` | Every formation, 1,062 rows. Columns in `docs/areas.md` |
+| `unit_names.tsv` | For each unit: its name in its own language, the place its position stands for, what is special |
+| `units_later.tsv` | Formations raised after 1 September, to mid-1941, with the date they are ready. Same columns, no parent |
+| `moves.tsv` | Where the French divisions went in September 1939, and the arrivals of the British Expeditionary Force |
+| `corps_troops.tsv` | Troops of corps, armies and army groups that belong to no division: heavy artillery, tank and machine gun battalions, armoured trains. Germany, Poland, the Soviet fronts, France; 295 rows |
+| `corps_troop_types.tsv` | What each kind of them holds: men, transport, guns, tanks |
+| `air_units.tsv` | Air forces of Germany, Poland, the Soviet Union, France and Britain: unit, base, aircraft, strength, serviceable; 663 rows |
+| `air_moves.tsv` | British squadrons that went to France in September 1939 |
+| `division_types.tsv` | Establishments. Columns in `docs/areas.md` |
+| `company_layout.tsv` | Which companies a division type has: `type company_type count role source` |
+| `company_types.tsv` | Those companies: `in game` (in `src/sim/data.cpp`) or `proposed`, with men, weapons and vehicles |
+| `timeline.tsv` | Decisions of the nations to July 1941, with condition and fallback. Columns in `docs/areas.md` |
+| `timeline_actions.tsv` | Their effects in fixed words, for the program: `date nation action target amount note` |
+| `sources.tsv` | What the source keys mean |
+
+## How to read it
+
+- **Positions** are headquarters or the middle of a sector on the morning of 1 September. Units with a later `available` date
+  stand where they were mobilising or on their way. **The Soviet fronts are the exception**: their units stand where they
+  were on the evening of 16 September, and are `available` on the 17th or later.
+- **Soviet military districts** have level `front`, because the format has no better word. Their divisions are at peace strength.
+- **Neutrals** stand in their garrisons. `strength_pct` is roughly the peace strength; `available` is when they could have
+  been mobilised (Norway: when it was). Finland's divisions are those of the October call-up, because its peacetime
+  divisions were a different organisation.
+- `corps` also stands for operational groups and similar commands. Units smaller than a division are `brigade`, also
+  regiments that fought on their own, frontier guards and fortress sectors.
+- Units south of 34° N are left out because the map ends there: Egypt, Palestine, most of Libya, Morocco, the Canaries.
+
+- **Corps troops** stand at the headquarters of their parent, because no source says where each battalion was. A few battalions that the
+  charts lend to a division are listed under the corps. SS units on the charts are left out.
+- **Air units**: `strength` is aircraft on hand, `serviceable` those ready, empty where not known. For Germany both are from the list of
+  1 September. For Poland the source gives one number, used for both. For the Soviet Union, France and Britain `strength` is the
+  establishment and `serviceable` is empty. `supports` names the army formation a unit works for.
+- **Soviet air units** stand at their peace stations of 20 October 1939, the day of the archive's table, not at their fields of 17 September.
+- Air stations south of 34° N (Egypt, Iraq, Morocco, Syria) and east of 60° E are left out.
+
+## How good it is
+
+**Solid** (two or more sources, or a table from an archive):
+- Germany: which divisions existed, their wave, corps and army, commanders, the tanks of each panzer and light division, and the
+  companies in each type. The assembly areas of most divisions in the east.
+- Poland: all 39 planned divisions, 11 cavalry, 2 motorised and 3 mountain brigades, their commanders, where most of them stood, and
+  when the late ones arrived.
+- The Soviet Union: the first echelon of 17 September and its concentration areas (from the directives of 14 September); the list of
+  divisions of both fronts; district and men in service of every rifle division in Europe, and the garrison of most (archive tables).
+- Dates and places at which the German divisions of waves 5 to 14 were raised.
+- France: which division stood under which corps and army, its commander and where it assembled, for most divisions (the reconnaissance
+  groups' histories and Nafziger's lists). Belgium: the phases of its mobilisation, unit by unit.
+- The Luftwaffe on 1 September, to the single aircraft (Holm's list); which Soviet air regiment was stationed where (archive table); the
+  bases and aircraft of the RAF's squadrons.
+
+**Inferred**: 
+- The exact spot of a German division within its assembly area, and the headquarters of German corps for which no town was found.
+- Soviet divisions within their group's concentration area; which second echelon corps led which division, and their dates.
+- Garrisons of the Greek, Yugoslav, Bulgarian, Swedish and Swiss divisions; Greek, Yugoslav, Hungarian and Turkish command
+  charts are from 1940 or 1941, not 1939.
+
+**Guessed**, look here first when better books are at hand:
+- **Italy**: garrisons and commanders are sourced (Wikipedia, one source each); the armies above them and all dates are ours.
+- **Romania**: garrisons, corps and the 1st Army are from one site (Grecu); corps towns, the other armies and the cavalry are from memory.
+- **Hungary**: brigades, commanders and founding dates are sourced; the towns of all but three brigades are ours.
+- **Turkey, Spain**: which division stood under which army, many towns, all dates.
+- **Air bases**: coordinates were set by hand to within some km; rows that say so rest on our reading of a small place name. Soviet and
+  French aircraft numbers are establishments, and Soviet aircraft types per regiment are the usual ones, not records.
+- **Corps troop types**: men, lorries and guns per battery are mostly ours; which battalion was where is from the charts.
+- **Establishments** outside Germany and Poland, and everywhere the split into horses, lorries and guns, and the day's march.
+- Men, horses and lorries of the four German waves (key `mueller`) are the figures usually quoted from Müller-Hillebrand, written from
+  memory.
+- Soviet companies: numbers per company are ours, fitted to the known totals of a division.
+- Conditions and fallbacks of the timeline are design, not history.
+
+## Where the sources disagree
+
+- **XI, XIV and XVI Corps**, 10th Army: Niehorster's chart has the 18th and 19th Infantry and 4th Panzer Divisions under XIV Corps, and
+  the 13th and 29th (motorised) under XI. Tessin, both Wikipedias and what the divisions did say otherwise; we follow those.
+- **In the west** Tessin's monthly tables name other corps for the 69th, 71st, 211th and 216th Divisions; we follow Niehorster's day.
+- Commanders of the 2nd Panzer (Veiel) and 4th Light Division (Hubicki) are swapped in Niehorster's chart; XIII Corps was led by Weichs, the
+  15th Infantry Division by Behschnitt.
+- German divisions against Poland: histories count 54 to 60. We have 61, with Panzer Division Kempf, the 7th Air Division and
+  the 252nd, 257th and 258th, which took no part in the first days.
+
+## Missing
+
+- Navies; naval aviation of the Soviet Union, France and Britain; air forces of the neutrals and Italy; anti-aircraft regiments.
+- Corps troops of Britain and the neutrals, Soviet artillery outside the two fronts, French army artillery, and most of the French tank
+  battalions: only those nine whose corps in September is known are listed.
+- Company layouts for France, Britain, Slovakia and the neutrals. Proposed company types still need adding to `src/sim/data.cpp`,
+  with some weapons it does not have (mortars of 50 mm, infantry guns, howitzers of 122 to 155 mm, anti-aircraft guns).
+- Soviet, British, French and Italian formations raised after September 1939, but for a few armoured ones.

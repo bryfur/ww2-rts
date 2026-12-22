@@ -1,0 +1,23 @@
+#!/bin/bash
+# Put a playable copy of what is committed on bryan-ld, in /mnt/games/WW2, with an entry in its applications menu.
+# It shares nothing with the working trees. The map is a hard link: a rebuilt map does not change an old copy.
+set -e
+cd "$(dirname "$(readlink -f "$0")")/../.."
+[ -z "$(git status --porcelain)" ] || { echo "commit first: a release is of a commit"; exit 1; }
+export WW2_BUILD_HOST=bryan-ld
+tools/dev/build
+v="$(git log -1 --format='%h, %ad' --date=format:'%-d %B %Y %H:%M')"
+ssh bryan-ld "bash -s" -- "$(printf %q "$PWD")" "$(printf %q "$v")" <<'R'
+set -e
+src=$1 v=$2 to=/mnt/games/WW2 map=/mnt/games/ww2-data/out
+for p in $(pgrep -x ww2); do [ "$(readlink /proc/$p/exe)" != "$to/ww2" ] || { echo "the game is being played there: close it first"; exit 1; }; done
+rm -rf "$to.new"; mkdir -p "$to.new/map"
+cp "$src/out/ww2" "$to.new/"; cp -r "$src/data" "$to.new/data"; cp "$src/README.md" "$to.new/"
+ln "$map/europe.map" "$to.new/map/"; cp "$map/europe.vec" "$map/font.bin" "$to.new/map/"
+echo "$v" > "$to.new/VERSION"
+printf '#!/bin/bash\ncd "$(dirname "$(readlink -f "$0")")" && WW2_DATA="$PWD/map" exec ./ww2 "$@"\n' > "$to.new/play"; chmod +x "$to.new/play"
+rm -rf "$to.old"; [ ! -d "$to" ] || mv "$to" "$to.old"; mv "$to.new" "$to"; rm -rf "$to.old"
+mkdir -p ~/.local/share/applications
+printf '[Desktop Entry]\nType=Application\nName=WW2 (working title)\nComment=Europe, 1 September 1939\nExec=%s/play\nPath=%s\nCategories=Game;StrategyGame;\nTerminal=false\n' "$to" "$to" > ~/.local/share/applications/ww2-rts.desktop
+echo "installed $v in $to"; ls -la "$to" "$to/map"
+R

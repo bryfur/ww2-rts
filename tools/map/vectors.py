@@ -11,7 +11,7 @@ Layout (little endian): "WW2VEC1\\0", then
   lines      u32 n, n x {u8 kind, u8 rank, u32 points, points x {i32 x, y in decimetres}}
   owner      u32 side, u32 size, zstd bytes: country id per cell, row 0 south; 0 sea or unowned, 255 off the map
 """
-import argparse, io, json, math, os, struct, time, zipfile
+import argparse, io, json, math, os, struct, time, unicodedata, zipfile
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 import zstandard
@@ -225,6 +225,21 @@ def town_names(src):
     return towns, other
 
 
+def names_1939():
+    """names_1939.tsv: {GeoNames id: (name or None = leave it off the map, people of 1939 or None)}."""
+    out = {}
+    with open(HERE + "/names_1939.tsv", encoding="utf-8") as f:
+        rows = [l.rstrip("\n").split("\t") for l in f if l[0] != "#"]
+    for r in rows[1:]:
+        out[r[0].encode()] = (r[2] or None, int(r[6]) if r[6] else None)
+    return out
+
+
+def same(s):
+    """A name for comparing: no accents, no case, no signs."""
+    return "".join(c for c in unicodedata.normalize("NFD", (s or "").lower().replace("ł", "l")) if c.isalnum())
+
+
 def label_spot(m):
     d = nd.distance_transform_edt(m)
     yy, xx = np.unravel_index(np.argmax(nd.gaussian_filter(d, 6) * (d > 0)), d.shape)
@@ -249,7 +264,7 @@ def main():
             lo, la, n39 = map(float, l.split("\t")[:3])
             then.setdefault((math.floor(lo * 10), math.floor(la * 10)), []).append((lo, la, int(n39)))
 
-    def people(lo, la, now):
+    def people39(lo, la, now):
         """The town within 4 km with the most people then."""
         near = [t for i in (-1, 0, 1) for j in (-1, 0, 1) for t in then.get((math.floor(lo * 10) + i, math.floor(la * 10) + j), ()) if math.hypot((t[0] - lo) * math.cos(math.radians(la)), t[1] - la) < 0.036]
         return max((t[2] for t in near), default=now if not a.towns else round(now * 0.5))
@@ -331,7 +346,9 @@ def main():
     step('rail')
 
     # Places. The name is the one in the language of the 1939 owner.
+    # First names_1939.tsv (by GeoNames id, so two towns of one name stay apart), then names_1939.json (by modern name).
     fix = json.load(open(HERE + "/names_1939.json"))["names"]
+    by_id = names_1939()
     lang = {ids[c[0][0]]: c[0][2] for c in cs}
     short = {ids[c[0][0]]: c[0][0] for c in cs}
     places, used = [], []
@@ -358,12 +375,31 @@ def main():
     for k, t in towns.items():
         where.setdefault((round(t[2], 1), round(t[3], 1)), []).append(k)
 
+    def around(lo, la):
+        return [k for i in (-.1, 0, .1) for j in (-.1, 0, .1) for k in where.get((round(lo + i, 1), round(la + j, 1)), [])]
+
+    def geonames_id(f, lo, la):
+        """The GeoNames row of a Natural Earth town: the same name close by, else a near and large one within 6 km."""
+        want = {same(f[c]) for c in ("NAME", "NAMEASCII", "NAME_EN")}
+        far = lambda k: math.hypot((towns[k][2] - lo) * math.cos(math.radians(la)), towns[k][3] - la) * 111
+        near = around(lo, la)
+        hit = [k for k in near if same(towns[k][0]) in want or same(towns[k][1]) in want]
+        if hit:
+            return max(hit, key=lambda k: towns[k][4])
+        hit = [k for k in near if far(k) < 6 and towns[k][4] > 0.2 * (f["POP_MAX"] or 0)]
+        return min(hit, key=lambda k: far(k) - 1.5 * math.log10(towns[k][4] + 1)) if hit else None
+
     def geonames_near(lo, la, pop):
         """The largest GeoNames town within a few km: its names cover the old German ones better."""
-        best = [k for i in (-.1, 0, .1) for j in (-.1, 0, .1) for k in where.get((round(lo + i, 1), round(la + j, 1)), [])]
+        best = around(lo, la)
         best = [k for k in best if abs(towns[k][2] - lo) < 0.09 and abs(towns[k][3] - la) < 0.06]
         return other.get(max(best, key=lambda k: towns[k][4]), {}) if best else {}
 
+    def rank_of(pop):
+        k = 0.5 if a.towns else 1                           # towns were smaller: the same number of names at each height
+        return 9 if pop >= 50000 * k else 10 if pop >= 20000 * k else 11 if pop >= 8000 * k else 12 if pop >= 3000 * k else 13
+
+    taken = set()                                           # GeoNames towns that Natural Earth already gave
     cols = ["NAME", "NAMEASCII", "NAME_EN", "SCALERANK", "POP_MAX", "FEATURECLA", "ADM0CAP"] + ["NAME_" + l.upper() for l in langs]
     for g, f in sorted(shapes(src, "ne_10m_populated_places", cols), key=lambda t: (t[1]["SCALERANK"], -t[1]["POP_MAX"])):
         x, y = FWD.transform(g.x, g.y)
@@ -380,10 +416,14 @@ def main():
         by = {l: f["NAME_" + l.upper()] for l in langs}
         if by["de"] in (None, "", f["NAME"], by["pl"], by["ru"]):   # no German name of its own: GeoNames may know one
             by["de"] = geonames_near(g.x, g.y, f["POP_MAX"]).get("de") or by["de"]
-        n = name39(f["NAME"], own, by, f["NAME"])
+        k = geonames_id(f, g.x, g.y)
+        n, people = by_id[k] if k in by_id else (name39(f["NAME"], own, by, f["NAME"]), None)
+        if k is not None:
+            taken.add(k)
         if n is None:
             continue
-        places.append([x, y, people(g.x, g.y, int(f["POP_MAX"] or 0)), int(f["SCALERANK"]), 0, own, n])
+        rank = int(f["SCALERANK"]) if people is None else max(int(f["SCALERANK"]), rank_of(people))
+        places.append([x, y, people39(g.x, g.y, int(f["POP_MAX"] or 0)) if people is None else people, rank, 0, own, n])
         used.append((x, y))
     CAPITALS = {"Berlin", "Warszawa", "Moscow", "Paris", "London", "Roma", "Bratislava", "Danzig", "Dublin", "București", "Bucharest", "Riga",
                 "Tallinn", "Kaunas", "Helsinki", "Stockholm", "Oslo", "Copenhagen", "København", "Amsterdam", "Brussels", "Luxembourg", "Bern",
@@ -399,6 +439,8 @@ def main():
         order = sorted(towns.items(), key=lambda t: -t[1][4])
         xs, ys = FWD.transform([t[2] for _, t in order], [t[3] for _, t in order])
         for (k, (n, asc, lo, la, pop)), x, y in zip(order, xs, ys):
+            if k in taken:
+                continue
             cx, cy = int(x // 5000), int(y // 5000)
             reach = 5000 if pop > 20000 else 2000
             if any(abs(u - x) < reach and abs(v - y) < reach for i in (-1, 0, 1) for j in (-1, 0, 1)
@@ -410,12 +452,11 @@ def main():
                             if (v := cell(x + i * d, y + j * d)) not in (0, 255)), 0)
                 if not own:
                     continue
-            nm = name39(n, own, other.get(k, {}), n)
+            nm, people = by_id[k] if k in by_id else (name39(n, own, other.get(k, {}), n), None)
             if nm is None:
                 continue
-            pop = people(lo, la, pop)
-            k39 = 0.5 if a.towns else 1                         # towns were smaller: the same number of names at each height
-            rank = 9 if pop >= 50000 * k39 else 10 if pop >= 20000 * k39 else 11 if pop >= 8000 * k39 else 12 if pop >= 3000 * k39 else 13
+            pop = people39(lo, la, pop) if people is None else people
+            rank = rank_of(pop)
             places.append([x, y, pop, rank, 0, own, nm])
             grid.setdefault((cx, cy), []).append((x, y))
             added += 1

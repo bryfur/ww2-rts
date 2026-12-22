@@ -1,4 +1,4 @@
-// Fights Mokra over and over and compares the results with history.   battle [--data DIR] [--runs N] [--seed S] [--log] [--what-if]
+// Fights Mokra over and over and compares the results with history.   battle [--data DIR] [--runs N] [--seed S] [--what-if] [--staffs] [--log ...]
 #include "mokra.hpp"
 #include <algorithm>
 #include <atomic>
@@ -19,13 +19,45 @@ static Result fight(const sim::Battle& start, uint64_t seed, sim::Battle* keep =
     if (keep) *keep = std::move(b);
     return r;
 }
+// The average battle hour by hour: what each side lost, and how many of its companies were in contact or broken.
+static void hours(const sim::Battle& start, uint64_t seed, int runs) {
+    const int n = (kEnd - kStart) / 60 + 1;
+    std::vector<double> sum(size_t(n) * 8, 0);
+    for (int k = 0; k < runs; ++k) {
+        sim::Battle b = start;
+        b.seed = seed + uint64_t(k);
+        double last[4] = {};
+        for (int h = 0; h < n; ++h) {
+            while (b.tick < std::min(kEnd, kStart + (h + 1) * 60)) b.step();
+            double now[4] = {}, state[4] = {};
+            for (auto& c : b.companies) {
+                const int s = c.side == sim::Side::Poland;
+                now[s] += c.start - c.men;
+                const bool tanks = sim::types[c.type].branch == sim::Branch::Tank;
+                if (tanks) for (int q = 0; q < sim::kKinds; ++q) now[2] += c.broken[q] + c.wrecked[q];
+                if (sim::types[c.type].branch == sim::Branch::Artillery && s) now[3] += 4 - c.arms[0];
+                state[s] += c.state == sim::State::Routed || c.state == sim::State::Gone;
+                if (s && !c.gone() && c.x / 10 < railAt(b, c.y / 10)) ++state[2];
+                if (!s && !c.gone() && c.x / 10 > railAt(b, c.y / 10)) ++state[3];
+            }
+            for (int q = 0; q < 4; ++q) sum[size_t(h) * 8 + size_t(q)] += now[q] - last[q], last[q] = now[q], sum[size_t(h) * 8 + 4 + size_t(q)] += state[q];
+        }
+    }
+    puts("  hour    German men  tanks  Polish men  guns | broken German, Polish; Poles west, Germans east of the line");
+    for (int h = 0; h < n; ++h) {
+        const double* d = &sum[size_t(h) * 8];
+        printf("  %02d:00 %10.0f %7.1f %10.0f %6.1f | %6.1f %6.1f %8.1f %6.1f\n", (kStart + h * 60) / 60, d[0] / runs, d[2] / runs, d[1] / runs, d[3] / runs, d[4] / runs, d[5] / runs, d[6] / runs, d[7] / runs);
+    }
+}
 static int median(std::vector<int> v) { std::sort(v.begin(), v.end()); return v[v.size() / 2]; }
 
 int main(int argc, char** argv) {
     std::string data = std::string(getenv("WW2_DATA") ? getenv("WW2_DATA") : std::string(getenv("HOME")) + "/ww2-data");
     int runs = 200;
     uint64_t seed = 1;
-    bool log = false, whatIf = false;
+    unsigned threads = std::thread::hardware_concurrency();
+    bool log = false, whatIf = false, staffs = false, byHour = false;
+    Options logged;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
         if (a == "--data" && i + 1 < argc) data = argv[++i];
@@ -33,7 +65,15 @@ int main(int argc, char** argv) {
         else if (a == "--seed" && i + 1 < argc) seed = strtoull(argv[++i], nullptr, 10);
         else if (a == "--log") log = true;
         else if (a == "--what-if") whatIf = true;
-        else return fprintf(stderr, "battle [--data DIR] [--runs N] [--seed S] [--log] [--what-if]\n"), 2;
+        else if (a == "--threads" && i + 1 < argc) threads = unsigned(atoi(argv[++i]));
+        else if (a == "--hours") byHour = true;
+        else if (a == "--staffs") staffs = true;
+        else if (a == "--german-staff") logged.germanStaff = true;
+        else if (a == "--polish-staff") logged.polishStaff = true;
+        else if (a == "--together") logged.together = true;
+        else if (a == "--scouting") logged.scouting = true;
+        else if (a == "--no-train") logged.train = false;
+        else return fprintf(stderr, "battle [--data DIR] [--runs N] [--seed S] [--what-if] [--staffs] [--log or --hours [--german-staff] [--polish-staff] [--together] [--scouting] [--no-train]]\n"), 2;
     }
     map::World world;
     std::string error, terrain = data + "/europe.map";
@@ -46,7 +86,7 @@ int main(int argc, char** argv) {
     };
     if (log) {
         sim::Battle b, end;
-        prepare({}, b);
+        prepare(logged, b);
         // The ground from Wilkowiecko to Miedzno, 120 m a letter: ~ wood, # houses, | railway, = crossing; units on top.
         for (int y = 14400; y > 6000; y -= 200) {
             std::string row;
@@ -67,19 +107,25 @@ int main(int argc, char** argv) {
         for (auto& e : end.events) printf("%02d:%02d  %s\n", e.tick / 60, e.tick % 60, e.text.c_str());
         const char* st[] = {"ready", "stalled", "withdrawing", "routed", "gone"};
         for (auto& c : end.companies) {
-            printf("  %-18s %4d of %4d men  coh %4d  sup %4d  %-11s", c.name.c_str(), c.men, c.start, c.cohesion, c.suppression, st[int(c.state)]);
+            printf("  %-18s %4d of %4d men  coh %4d  sup %4d  %-11s ammo %4d  kills %2d", c.name.c_str(), c.men, c.start, c.cohesion, c.suppression, st[int(c.state)], c.ammo[0], c.kills);
             for (int k = 0; k < sim::kKinds; ++k) if (sim::types[c.type].vehicles[k].vehicle >= 0) printf("  %s %d ok %d broken %d wrecked", sim::vehicles[sim::types[c.type].vehicles[k].vehicle].name, c.running[k], c.broken[k], c.wrecked[k]);
             puts("");
         }
         puts("  what did the damage            German men  vehicles  Polish men  vehicles");
-        for (int w = 0; w < 14; ++w) { auto& t = end.tally[w]; if (t.men[0] + t.men[1] + t.machines[0] + t.machines[1] > 0.5) printf("  %-28s %10.0f %9d %11.0f %9d\n", sim::weapons[w].name, t.men[0], t.machines[0], t.men[1], t.machines[1]); }
+        for (int w = 0; w < 15; ++w) { auto& t = end.tally[w]; if (t.men[0] + t.men[1] + t.machines[0] + t.machines[1] > 0.5) printf("  %-28s %10.0f %9d %11.0f %9d\n", sim::weapons[w].name, t.men[0], t.machines[0], t.men[1], t.machines[1]); }
         printf("%s; crossed %d; Polish men %d guns %d; German men %d tanks out %d (wrecked %d)\n", r.held ? "railway held" : "railway LOST", r.crossed, r.polishLost, r.polishGuns, r.germanLost, r.tanksOut, r.tanksWrecked);
         return 0;
     }
 
+    if (byHour) {
+        sim::Battle b;
+        prepare(logged, b), hours(b, seed, std::min(runs, 20));
+        return 0;
+    }
     struct Case { const char* name; Options o; };
     std::vector<Case> cases = {{"as it happened", {}}};
     if (whatIf) cases.push_back({"no armoured train", {false, false, false}}), cases.push_back({"Germans scout first", {true, true, false}}), cases.push_back({"Germans attack together", {true, false, true}});
+    if (staffs) cases.push_back({"German staff plans", {true, false, false, true, false}}), cases.push_back({"Polish staff plans", {true, false, false, false, true}}), cases.push_back({"German staff, positions scouted", {true, true, false, true, false}}), cases.push_back({"both staffs plan", {true, false, false, true, true}});
     int bad = 0;
     for (auto& k : cases) {
         sim::Battle b;
@@ -88,13 +134,13 @@ int main(int argc, char** argv) {
         std::vector<Result> r(size_t(runs), Result{});
         std::atomic<int> next{0};
         std::vector<std::thread> pool;
-        for (unsigned t = 0; t < std::max(1u, std::thread::hardware_concurrency()); ++t)
+        for (unsigned t = 0; t < std::max(1u, threads); ++t)
             pool.emplace_back([&] { for (int i; (i = next++) < runs;) r[size_t(i)] = fight(b, seed + uint64_t(i)); });
         for (auto& t : pool) t.join();
         double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
         std::vector<int> pl, ge, tk, wr, gu;
-        int held = 0, crossed = 0;
-        for (auto& q : r) held += q.held, crossed += q.crossed, pl.push_back(q.polishLost), ge.push_back(q.germanLost), tk.push_back(q.tanksOut), wr.push_back(q.tanksWrecked), gu.push_back(q.polishGuns);
+        int held = 0, crossed = 0, north = 0;
+        for (auto& q : r) held += q.held, crossed += q.crossed, north += q.north, pl.push_back(q.polishLost), ge.push_back(q.germanLost), tk.push_back(q.tanksOut), wr.push_back(q.tanksWrecked), gu.push_back(q.polishGuns);
         printf("%s: %d battles in %.1f s\n", k.name, runs, secs);
         auto line = [&](const char* what, int got, const char* unit, int lo, int hi, const char* history) {
             bool ok = got >= lo && got <= hi;
@@ -102,7 +148,9 @@ int main(int argc, char** argv) {
             else printf("       %-34s %5d%s\n", what, got, unit);
         };
         line("railway held at dusk", held * 100 / runs, " %", 60, 100, "held");
-        line("Germans got across at some time", crossed * 100 / runs, " %", 0, 60, "no");
+        line("Germans across at the viaduct", crossed * 100 / runs, " %", 0, 60, "no");
+        // Not a pass mark: it did happen, about 15:00 (history of the 19th Uhlans), but one event says little about how often it should.
+        printf("       %-34s %5d %%                   history: yes, about 15:00\n", "Germans across at Izbiska", north * 100 / runs);
         line("Polish men lost, median", median(pl), "", 350, 750, "about 500-530");
         line("Polish field guns lost, median", median(gu), "", 1, 9, "5");
         line("German men lost, median", median(ge), "", 250, 1200, "a few hundred to 1,200");

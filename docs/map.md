@@ -3,6 +3,10 @@
 All of Europe, 25°W–60°E and 34°N–72°N, on one flat equal-area projection (Lambert, centred on 52°N 20°E), as it was on
 1 September 1939, as far as open data and a program can put it back. What is still wrong is listed at the end.
 
+Status, 22 December 2026: roads, rivers, crossings, railway beds, names, villages and towns along their streets are done for all of
+Europe. The land itself (reservoirs, mines, peat, town sizes, woods) is being rebuilt; until that `europe.map` is in place the
+terrain is modern, four seam tests and two reservoir tests in `out/maptest` fail, and `europe.net` has to be made once more after it.
+
 ## Files the game reads
 
 | File | Holds | Made by | Terms |
@@ -98,6 +102,7 @@ On the build host. About 135 GB of downloads, of which 42 GB (OpenStreetMap) can
     python3 tools/map/reservoirs.py --src S --out N/res           # 25 minutes
     python3 tools/map/build.py --src S --work WORK --hist N --out O/europe.map       # an hour on 12 threads
     python3 tools/map/vectors.py --src S --towns N/towns39.tsv --out O/europe.vec
+    python3 tools/map/check_names.py --vec O/europe.vec --src S
     python3 tools/map/font.py O/europe.vec O/font.bin
     python3 tools/map/land.py --src S --vec O/europe.vec --out O/europe.land
     tools/map/tools.sh N                                          # compiles osm, net and netview
@@ -123,6 +128,7 @@ Check the result with `out/maptest O/europe.map O/europe.vec`.
 | Built-up ground in 1975 | GHSL GHS-BUILT-S R2023A (European Commission) | CC BY 4.0 |
 | Peat | PEATMAP (Xu et al. 2018, University of Leeds) | CC BY 4.0 |
 | People 1925–1950, great works of the Maginot line, airfields | Wikidata | CC0 |
+| Names in use in 1939 (`names_1939.tsv`) | Wikidata's dated names; GeoNames; our own list | CC0; CC BY 4.0 |
 | Places and their names in other languages | GeoNames | CC BY 4.0 |
 | Seas, coarse rivers, cities | Natural Earth | Public domain |
 
@@ -141,6 +147,6 @@ from OpenStreetMap's places. Railways with share-alike terms have their own two 
 - **Towns** are circles filled with today's streets. Quarters destroyed in the war and rebuilt have their new streets.
 - **Fortifications** are drawn from general knowledge to the accuracy given in the file; the bunkers along them are placed by a rule.
 - **Airfields**: the hand-written ones are to about 1 km. Those from Wikidata may have been small in 1939, and carry today's names.
-- **Names** follow the country that held the place, with a list of fixes in `tools/map/names_1939.json`. Small towns
-  have not been checked one by one.
+- **Names** follow the country that held the place, unless `tools/map/names_1939.tsv` has the name of 1939 (4,759 places by GeoNames id,
+  each with its source and how sure it is) or `names_1939.json` does. `check_names.py` lists places that still show a modern name.
 - **Canals and canalised rivers** (the Rhine side canal, the Volga–Don canal) are today's.

@@ -1,0 +1,103 @@
+id	parent	nation	level	type	name	commander	lat	lon	strength_pct	available	source	confidence
+# Formations raised after 1 September 1939, same columns as units.tsv. No parent: the player or the timeline gives them one. What each was made of: unit_names.tsv.
+ger_d72		Germany	division	German infantry division, 7th and 8th wave	72nd Infantry Division		49.720	6.700	100	1939-10-15	tessin,ours	medium
+ger_d60		Germany	division	German infantry division, 7th and 8th wave	60th Infantry Division		54.380	18.600	100	1940-02-01	tessin,ours	medium
+ger_d93		Germany	division	German infantry division, 5th and 6th wave	93rd Infantry Division		52.000	13.030	100	1939-11-05	tessin,ours	medium
+ger_d94		Germany	division	German infantry division, 5th and 6th wave	94th Infantry Division		51.280	13.890	100	1939-11-06	tessin,ours	medium
+ger_d95		Germany	division	German infantry division, 5th and 6th wave	95th Infantry Division		50.390	9.920	100	1939-11-07	tessin,ours	medium
+ger_d96		Germany	division	German infantry division, 5th and 6th wave	96th Infantry Division		52.800	9.950	100	1939-11-09	tessin,ours	medium
+ger_d98		Germany	division	German infantry division, 5th and 6th wave	98th Infantry Division		49.710	11.900	100	1939-11-06	tessin,ours	medium
+ger_d81		Germany	division	German infantry division, 5th and 6th wave	81st Infantry Division		51.480	15.450	100	1940-02-15	memory,ours	low
+ger_d82		Germany	division	German infantry division, 5th and 6th wave	82nd Infantry Division		50.090	9.870	100	1940-02-15	tessin,ours	medium
+ger_d83		Germany	division	German infantry division, 5th and 6th wave	83rd Infantry Division		52.840	9.990	100	1940-02-15	tessin,ours	medium
+ger_d88		Germany	division	German infantry division, 5th and 6th wave	88th Infantry Division		49.740	11.940	100	1940-02-15	tessin,ours	medium
+ger_d161		Germany	division	German infantry division, 7th and 8th wave	161st Infantry Division		53.830	21.940	100	1940-04-01	tessin,ours	medium
+ger_d162		Germany	division	German infantry division, 7th and 8th wave	162nd Infantry Division		53.600	16.750	100	1940-04-01	tessin,ours	medium
+ger_d163		Germany	division	German infantry division, 7th and 8th wave	163rd Infantry Division		52.520	13.050	100	1940-04-01	tessin,ours	medium
+ger_d164		Germany	division	German infantry division, 7th and 8th wave	164th Infantry Division		51.300	13.930	100	1940-04-01	tessin,ours	medium
+ger_d167		Germany	division	German infantry division, 7th and 8th wave	167th Infantry Division		48.180	11.620	100	1940-04-01	tessin,ours	medium
+ger_d168		Germany	division	German infantry division, 7th and 8th wave	168th Infantry Division		51.170	14.980	100	1940-04-01	tessin,ours	medium
+ger_d169		Germany	division	German infantry division, 7th and 8th wave	169th Infantry Division		50.090	8.770	100	1940-04-01	tessin,ours	medium
+ger_d170		Germany	division	German infantry division, 7th and 8th wave	170th Infantry Division		52.990	10.100	100	1940-04-01	tessin,ours	medium
+ger_d181		Germany	division	German infantry division, 7th and 8th wave	181st Infantry Division		52.280	10.520	100	1940-04-01	tessin,ours	medium
+ger_d183		Germany	division	German infantry division, 7th and 8th wave	183rd Infantry Division		48.420	9.500	100	1940-04-01	tessin,ours	medium
+ger_d196		Germany	division	German infantry division, 7th and 8th wave	196th Infantry Division		54.330	18.520	100	1940-04-01	tessin,ours	medium
+ger_d197		Germany	division	German infantry division, 7th and 8th wave	197th Infantry Division		52.420	16.920	100	1940-04-01	tessin,ours	medium
+ger_d198		Germany	division	German infantry division, 7th and 8th wave	198th Infantry Division		50.100	14.420	100	1940-04-01	tessin,ours	medium
+ger_d290		Germany	division	German infantry division, 7th and 8th wave	290th Infantry Division		53.020	10.060	100	1940-05-05	tessin,ours	medium
+ger_d291		Germany	division	German infantry division, 7th and 8th wave	291st Infantry Division		53.800	21.900	100	1940-05-05	tessin,ours	medium
+ger_d292		Germany	division	German infantry division, 7th and 8th wave	292nd Infantry Division		53.570	16.790	100	1940-05-05	tessin,ours	medium
+ger_d293		Germany	division	German infantry division, 7th and 8th wave	293rd Infantry Division		52.340	14.520	100	1940-05-05	tessin,ours	medium
+ger_d294		Germany	division	German infantry division, 7th and 8th wave	294th Infantry Division		51.120	13.110	100	1940-05-05	tessin,ours	medium
+ger_d295		Germany	division	German infantry division, 7th and 8th wave	295th Infantry Division		52.130	11.640	100	1940-05-05	tessin,ours	medium
+ger_d296		Germany	division	German infantry division, 7th and 8th wave	296th Infantry Division		48.580	13.440	100	1940-05-05	tessin,ours	medium
+ger_d297		Germany	division	German infantry division, 7th and 8th wave	297th Infantry Division		48.030	16.770	100	1940-05-05	tessin,ours	medium
+ger_d298		Germany	division	German infantry division, 7th and 8th wave	298th Infantry Division		51.500	15.490	100	1940-05-05	tessin,ours	medium
+ger_d299		Germany	division	German infantry division, 7th and 8th wave	299th Infantry Division		50.980	11.030	100	1940-05-05	tessin,ours	medium
+ger_d351		Germany	division	German garrison division, 9th wave	351st Infantry Division		50.800	19.130	100	1940-05-01	tessin,ours	medium
+ger_d358		Germany	division	German garrison division, 9th wave	358th Infantry Division		50.070	19.940	100	1940-05-01	tessin,ours	medium
+ger_d365		Germany	division	German garrison division, 9th wave	365th Infantry Division		50.020	20.980	100	1940-05-01	tessin,ours	medium
+ger_d121		Germany	division	German infantry division, 11th and 12th wave	121st Infantry Division		53.020	10.120	100	1941-03-01	tessin,ours	medium
+ger_d122		Germany	division	German infantry division, 11th and 12th wave	122nd Infantry Division		53.580	16.720	100	1941-03-01	memory,ours	low
+ger_d123		Germany	division	German infantry division, 11th and 12th wave	123rd Infantry Division		52.380	15.500	100	1941-03-01	tessin,ours	medium
+ger_d125		Germany	division	German infantry division, 11th and 12th wave	125th Infantry Division		48.400	9.470	100	1941-03-01	tessin,ours	medium
+ger_d126		Germany	division	German infantry division, 11th and 12th wave	126th Infantry Division		51.770	8.720	100	1941-03-01	tessin,ours	medium
+ger_d129		Germany	division	German infantry division, 11th and 12th wave	129th Infantry Division		50.130	8.920	100	1941-03-01	tessin,ours	medium
+ger_d131		Germany	division	German infantry division, 11th and 12th wave	131st Infantry Division		52.830	9.930	100	1941-03-01	tessin,ours	medium
+ger_d132		Germany	division	German infantry division, 11th and 12th wave	132nd Infantry Division		48.540	12.150	100	1941-03-01	tessin,ours	medium
+ger_d134		Germany	division	German infantry division, 11th and 12th wave	134th Infantry Division		49.740	11.880	100	1941-03-01	memory,ours	low
+ger_d137		Germany	division	German infantry division, 11th and 12th wave	137th Infantry Division		48.600	15.330	100	1941-03-01	tessin,ours	medium
+ger_d97		Germany	division	German light infantry division	97th Light Infantry Division		47.760	11.560	100	1941-04-01	tessin,ours	medium
+ger_d99		Germany	division	German light infantry division	99th Light Infantry Division		50.200	10.080	100	1941-04-01	memory,ours	low
+ger_d100		Germany	division	German light infantry division	100th Light Infantry Division		48.630	15.290	100	1941-04-01	tessin,ours	medium
+ger_d101		Germany	division	German light infantry division	101st Light Infantry Division		50.060	14.470	100	1941-04-01	tessin,ours	medium
+ger_d102		Germany	division	German infantry division, 11th and 12th wave	102nd Infantry Division		53.610	16.700	100	1941-04-01	tessin,ours	medium
+ger_d106		Germany	division	German infantry division, 11th and 12th wave	106th Infantry Division		50.860	7.080	100	1941-04-01	tessin,ours	medium
+ger_d110		Germany	division	German infantry division, 11th and 12th wave	110th Infantry Division		53.250	10.410	100	1941-04-01	tessin,ours	medium
+ger_d111		Germany	division	German infantry division, 11th and 12th wave	111th Infantry Division		52.870	9.700	100	1941-04-01	tessin,ours	medium
+ger_d112		Germany	division	German infantry division, 11th and 12th wave	112th Infantry Division		49.620	7.330	100	1941-04-01	tessin,ours	medium
+ger_d113		Germany	division	German infantry division, 11th and 12th wave	113th Infantry Division		49.450	11.080	100	1941-04-01	memory,ours	low
+ger_d302		Germany	division	German garrison division, 13th and 14th wave	302nd Infantry Division		53.670	13.550	100	1941-04-01	tessin,ours	medium
+ger_d304		Germany	division	German garrison division, 13th and 14th wave	304th Infantry Division		51.420	12.400	100	1941-04-01	tessin,ours	medium
+ger_d305		Germany	division	German garrison division, 13th and 14th wave	305th Infantry Division		47.780	9.610	100	1941-04-15	tessin,ours	medium
+ger_d306		Germany	division	German garrison division, 13th and 14th wave	306th Infantry Division		51.680	7.820	100	1941-04-01	tessin,ours	medium
+ger_d319		Germany	division	German garrison division, 13th and 14th wave	319th Infantry Division		50.880	12.080	100	1941-04-01	tessin,ours	medium
+ger_d320		Germany	division	German garrison division, 13th and 14th wave	320th Infantry Division		53.870	10.690	100	1941-04-15	tessin,ours	medium
+ger_d321		Germany	division	German garrison division, 13th and 14th wave	321st Infantry Division		52.250	10.500	100	1941-04-15	tessin,ours	medium
+ger_d323		Germany	division	German garrison division, 13th and 14th wave	323rd Infantry Division		49.420	11.030	100	1941-04-01	tessin,ours	medium
+ger_d327		Germany	division	German garrison division, 13th and 14th wave	327th Infantry Division		48.180	16.320	100	1941-04-01	tessin,ours	medium
+ger_d332		Germany	division	German garrison division, 13th and 14th wave	332nd Infantry Division		53.800	12.180	100	1941-04-01	tessin,ours	medium
+ger_d333		Germany	division	German garrison division, 13th and 14th wave	333rd Infantry Division		52.580	14.650	100	1941-04-01	tessin,ours	medium
+ger_d335		Germany	division	German garrison division, 13th and 14th wave	335th Infantry Division		48.840	10.100	100	1941-04-01	tessin,ours	medium
+ger_d336		Germany	division	German garrison division, 13th and 14th wave	336th Infantry Division		52.020	8.530	100	1941-04-15	tessin,ours	medium
+ger_d337		Germany	division	German garrison division, 13th and 14th wave	337th Infantry Division		47.730	10.320	100	1941-04-01	tessin,ours	medium
+ger_d339		Germany	division	German garrison division, 13th and 14th wave	339th Infantry Division		50.570	10.410	100	1941-04-15	tessin,ours	medium
+ger_d340		Germany	division	German garrison division, 13th and 14th wave	340th Infantry Division		54.520	9.570	100	1941-04-01	tessin,ours	medium
+ger_d342		Germany	division	German garrison division, 13th and 14th wave	342nd Infantry Division		50.330	7.620	100	1941-04-01	tessin,ours	medium
+ger_pz6		Germany	division	German panzer division, 1940 pattern	6th Panzer Division		51.260	7.180	100	1940-01-15	ldw,ours	medium
+ger_pz7		Germany	division	German panzer division, 1940 pattern	7th Panzer Division		50.850	12.120	100	1940-02-15	ldw,ours	medium
+ger_pz8		Germany	division	German panzer division, 1940 pattern	8th Panzer Division		51.750	14.330	100	1940-02-15	ldw,ours	medium
+ger_pz9		Germany	division	German panzer division, 1940 pattern	9th Panzer Division		48.230	16.420	100	1940-04-15	memory,ours	low
+ger_pz11		Germany	division	German panzer division, 1940 pattern	11th Panzer Division		51.080	17.050	90	1941-02-01	memory,ours	low
+ger_pz12		Germany	division	German panzer division, 1940 pattern	12th Panzer Division		53.430	14.500	90	1941-05-01	memory,ours	low
+ger_pz13		Germany	division	German panzer division, 1940 pattern	13th Panzer Division		48.280	16.350	90	1941-05-01	memory,ours	low
+ger_pz14		Germany	division	German panzer division, 1940 pattern	14th Panzer Division		51.090	13.750	90	1941-03-01	memory,ours	low
+ger_pz15		Germany	division	German panzer division, 1940 pattern	15th Panzer Division		49.870	8.650	90	1941-04-01	memory,ours	low
+ger_pz16		Germany	division	German panzer division, 1940 pattern	16th Panzer Division		51.960	7.630	90	1941-03-01	memory,ours	low
+ger_pz17		Germany	division	German panzer division, 1940 pattern	17th Panzer Division		48.370	10.900	90	1941-05-01	memory,ours	low
+ger_pz18		Germany	division	German panzer division, 1940 pattern	18th Panzer Division		50.830	12.920	90	1941-05-01	memory,ours	low
+ger_pz19		Germany	division	German panzer division, 1940 pattern	19th Panzer Division		52.380	9.700	90	1941-05-01	memory,ours	low
+ger_pz20		Germany	division	German panzer division, 1940 pattern	20th Panzer Division		50.950	11.060	90	1941-05-01	memory,ours	low
+fra_dcr1		France	division	French armoured division	1st Armoured Division		49.130	4.530	90	1940-02-15	memory	low
+fra_dcr2		France	division	French armoured division	2nd Armoured Division		49.130	4.360	90	1940-02-15	memory	low
+fra_dcr3		France	division	French armoured division	3rd Armoured Division		49.290	4.080	90	1940-05-10	memory	low
+fra_dcr4		France	division	French armoured division	4th Armoured Division		49.560	3.620	60	1940-05-17	memory	low
+fra_dlm3		France	division	French light mechanised division	3rd Light Mechanised Division		49.430	2.080	90	1940-04-01	memory	low
+fra_d68		France	division	French reserve division, B	68th Infantry Division	Beaufrère	51.020	2.380	95	1940-02-06	nafziger,grca	high
+fra_d5c		France	division	French colonial division	5th Colonial Infantry Division	Séchet	49.170	6.900	95	1939-11-25	grca	medium
+fra_d5na		France	division	French North African division	5th North African Infantry Division	Vieillard	49.180	6.490	95	1939-10-04	nafziger,grca	medium
+fra_d6na		France	division	French North African division	6th North African Infantry Division	Antoine de Verdilhac	49.530	4.250	95	1939-11-01	grca	medium
+fra_dmar1		France	division	French North African division	1st Moroccan Division	Audet	49.100	6.200	95	1939-12-15	grca,nafziger	medium
+fra_d44		France	division	French alpine division	44th Infantry Division	Boissau	48.540	4.140	95	1940-03-12	nafziger,grca	medium
+gbr_can1		United Kingdom	division	British infantry division	1st Canadian Infantry Division	Andrew McNaughton	51.270	-0.820	80	1940-03-01	memory	medium
+gbr_ad2		United Kingdom	division	British armoured division	2nd Armoured Division	Frederick Hotblack	52.240	-0.900	60	1940-07-01	memory	low

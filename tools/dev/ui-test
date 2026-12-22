@@ -1,0 +1,4 @@
+#!/bin/bash
+# Play the interface with a real mouse and keyboard: selecting, orders, plans, the clock, the end of the day. Run through tools/dev/run.
+# Without a window, on a machine with a GPU: out/ww2 --size 1280x720 --play tools/dev/ui-test.txt
+exec "$(dirname "$(readlink -f "$0")")"/drive 1280x720 "$(dirname "$(readlink -f "$0")")"/ui-test.txt

@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Make the distance-field font: every character used in the place names, plus Latin.   font.py VECTORS OUT"""
+"""Make the distance-field font: every character used in the place names, plus Latin.   font.py VECTORS OUT [TTF [WEIGHT]]   (VECTORS "-": Latin only; WEIGHT thickens the letters, in 40ths of an em)"""
 import struct, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage as nd
-FONT = "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf"          # SIL Open Font License
+FONT = sys.argv[3] if len(sys.argv) > 3 else "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf"          # SIL Open Font License
+WEIGHT = float(sys.argv[4]) if len(sys.argv) > 4 else 0
 EM, UP, PAD = 40, 6, 6                                                # cell size of an em, oversampling, margin
 f = ImageFont.truetype(FONT, EM * UP)
 chars = set(range(32, 127)) | set(range(0xA0, 0x180)) | {0x2013, 0x2014, 0x2019, 0x2026, 0x00B0}
-b = open(sys.argv[1], "rb").read()
+b = open(sys.argv[1], "rb").read() if sys.argv[1] != "-" else bytes(16)
 at = 8
 def u(fmt):
     global at
@@ -32,7 +33,7 @@ for c in sorted(c for c in chars if c in cmap):
     a = np.asarray(im) > 127
     d = (nd.distance_transform_edt(a) - nd.distance_transform_edt(~a)) / UP      # atlas pixels, positive inside
     d = d.reshape(h, UP, w, UP).mean((1, 3))
-    v = np.clip(0.5 + d / (2 * PAD), 0, 1)
+    v = np.clip(0.5 + (d + WEIGHT) / (2 * PAD), 0, 1)
     if x + w > W: x, y, row = 0, y + row, 0
     cells.append((c, adv, (l / UP / EM, t / UP / EM, (l / UP + w) / EM, (t / UP + h) / EM), (x, y, v)))
     x, row = x + w, max(row, h)

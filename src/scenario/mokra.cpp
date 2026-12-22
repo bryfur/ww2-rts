@@ -1,19 +1,15 @@
 // Mokra, 1 September 1939: the 4th Panzer Division against the Volhynian Cavalry Brigade.
 //
-// Known from published accounts: the units, the railway and its viaduct, the times and directions of the attacks.
-// Estimated: where each company stood, the make-up of each company, and which battalion made which attack. Those need
-// a proper history (Wilczkowski, "Anatomia boju") before this can be called accurate.
-#include "mokra.hpp"
+// Known from published accounts: the units, the railway and its viaduct, the times and directions of the attacks, the
+// sectors of the Polish squadrons and batteries, when the reserves and the train came up. Estimated: each company's exact
+// place, the make-up of companies, and which German battalion made which attack. Left out: the detachment at Dankow
+// (cyclists and a platoon of tankettes), machine-gun battalion 7, and the second train, Pilsudczyk. A proper history
+// (Wilczkowski, "Anatomia boju"; Bielski and Wroblewski on the brigade) should replace the encyclopaedias used here.
+#include "field.hpp"
 #include <algorithm>
-#include <cmath>
-#include <memory>
 
 namespace scenario {
 using namespace sim;
-namespace {
-constexpr int at(int h, int m = 0) { return h * 60 + m; }
-}
-
 int32_t railAt(const Battle& b, int32_t y) {
     for (size_t k = 0; k + 3 < b.rail.size(); k += 2) {
         int32_t y0 = b.rail[k + 1], y1 = b.rail[k + 3];
@@ -23,199 +19,177 @@ int32_t railAt(const Battle& b, int32_t y) {
 }
 
 bool mokra(map::World& world, Battle& b, Scene& scene, const Options& opt) {
-    // The ground: 24.6 by 20.5 km at 32 m, whole map tiles.
-    double cx, cy;
-    map::project(18.905, 50.965, cx, cy);
-    const double tile = map::tileSize(10);
-    auto tx = uint32_t((cx - map::kX0) / tile) - 1, ty = uint32_t((cy - map::kY0) / tile) - 1;
-    scene.x = map::kX0 + tx * tile, scene.y = map::kY0 + ty * tile;
-    Ground& g = b.ground;
-    g.w = g.h = 3 * map::kCells, g.cell = 32;
-    g.height.assign(size_t(g.w) * size_t(g.h), 0), g.cover.assign(g.height.size(), Open), g.edge.assign(g.height.size(), None);
-    auto t = std::make_unique<map::Tile>();
-    for (uint32_t j = 0; j < 3; ++j) for (uint32_t i = 0; i < 3; ++i) {
-        world.bare(10, tx + i, ty + j, *t);
-        for (int y = 0; y < map::kCells; ++y) for (int x = 0; x < map::kCells; ++x) {
-            size_t c = g.at(int(i) * map::kCells + x, int(j) * map::kCells + y);
-            g.height[c] = int16_t(t->height[(y + 1) * map::kHeightN + x + 1] - 5000);
-            int k = t->cover[((y + 1) * map::kCoverN + x + 1) * 2] & 15;
-            g.cover[c] = k == map::Tree ? Wood : k == map::Built ? Buildings : k == map::Water ? Water : Open;
-        }
-    }
-    auto place = [&](double lat, double lon, int32_t& x, int32_t& y) {
-        double u, v;
-        map::project(lon, lat, u, v);
-        x = int32_t(u - scene.x), y = int32_t(v - scene.y);
-    };
-
-    // The Coal Trunk Line runs north to south behind Mokra. Its banks and cuttings stop vehicles.
-    auto seg = world.rail(scene.x, scene.y, scene.x + g.w * 32, scene.y + g.h * 32);
-    int32_t west, east, u, v;
-    place(50.965, 18.915, west, u), place(50.965, 18.960, east, u);
-    std::vector<std::pair<int32_t, int32_t>> line;
-    for (size_t k = 0; k + 3 < seg.size(); k += 4) {
-        double x0 = seg[k] - scene.x, y0 = seg[k + 1] - scene.y, x1 = seg[k + 2] - scene.x, y1 = seg[k + 3] - scene.y;
-        if (std::min(x0, x1) < west || std::max(x0, x1) > east) continue;
-        int n = int(std::hypot(x1 - x0, y1 - y0) / 6) + 1;
-        int px = -1, py = -1;
-        for (int q = 0; q <= n; ++q) {
-            int x = int((x0 + (x1 - x0) * q / n) / 32), y = int((y0 + (y1 - y0) * q / n) / 32);
-            if (!g.inside(x, y)) continue;
-            g.edge[g.at(x, y)] = Bank;
-            if (px >= 0 && px != x && py != y) g.edge[g.at(px, y)] = Bank;          // no gaps at the corners
-            px = x, py = y;
-        }
-        line.push_back({int32_t(y0), int32_t(x0)}), line.push_back({int32_t(y1), int32_t(x1)});
-    }
-    if (line.size() < 2) return false;
-    std::sort(line.begin(), line.end());
-    b.rail.clear();
-    for (auto& [y, x] : line) if (b.rail.empty() || y - b.rail.back() > 60) b.rail.push_back(x), b.rail.push_back(y);
-    for (auto [lat, lon] : {std::pair{50.963, 18.932}, {50.986, 18.938}, {51.022, 18.945}, {51.040, 18.941}, {50.919, 18.923}, {50.905, 18.924}}) {
-        place(lat, lon, u, v);
-        for (int j = -2; j <= 2; ++j) for (int i = -3; i <= 3; ++i)
-            if (g.inside(u / 32 + i, v / 32 + j) && g.edge[g.at(u / 32 + i, v / 32 + j)] == Bank) g.edge[g.at(u / 32 + i, v / 32 + j)] = Crossing;
-    }
-
-    // ---- Orders of battle ----
-    auto unit = [&](const char* name, Side side, double rallyLat, double rallyLon, int delay) {
-        Battalion n;
-        n.name = name, n.side = side, n.delay = delay, n.faceX = side == Side::Germany ? 1000 : -1000;
-        place(rallyLat, rallyLon, n.rallyX, n.rallyY);
-        b.battalions.push_back(n);
-        return int(b.battalions.size()) - 1;
-    };
-    auto stand = [&](int n, const char* type, const char* name, double lat, double lon, int exp, int dug) {
-        int32_t x, y;
-        place(lat, lon, x, y);
-        return b.add(type, name, n, x, y, exp, dug);
-    };
-    auto task = [&](int start, Mission m, double lat, double lon, double fromLat, double fromLon, int width, int end) {
-        Task k{start, m, 0, 0, 0, 0, width, end};
-        place(lat, lon, k.x, k.y), place(fromLat, fromLon, k.fromX, k.fromY);
-        return k;
-    };
-    auto plan = [&](int n, std::initializer_list<Task> l) { b.battalions[size_t(n)].plan = l; };
+    Field f(world, b, scene);
+    f.cut(50.965, 18.905, 3, 3);                                // 24.6 by 24.6 km
+    // The Coal Trunk Line runs north to south behind Mokra, on a bank two metres high; its cuttings stop vehicles too.
+    if (!f.railway(18.915, 18.960)) return false;
+    for (auto [lat, lon] : {std::pair{50.963, 18.932}, {50.986, 18.938}, {51.022, 18.945}, {51.040, 18.941}, {50.919, 18.923}, {50.905, 18.924}}) f.crossing(lat, lon);
+    b.ground.prepare();
     const double viaLat = 50.9630, viaLon = 18.9320;
     const Side D = Side::Germany, P = Side::Poland;
     b.tick = kStart;
+    b.weather.mist = 900, b.weather.clears = at(7, 30);         // assumed: mist was common over Poland that dawn, no source for Mokra
+    b.weather.windX = 25, b.weather.windY = 5;
 
-    int recce = unit("Reconnaissance Battalion 7", D, 50.955, 18.850, 10);
-    stand(recce, "armoured car company", "1./AA 7", 50.957, 18.822, 600, 0), stand(recce, "armoured car company", "2./AA 7", 50.960, 18.826, 600, 0);
-    stand(recce, "motorcycle company", "3./AA 7", 50.954, 18.820, 600, 0);
-    plan(recce, {task(at(6), Mission::Attack, 50.966, 18.900, 50.957, 18.858, 2200, at(7, 45)), task(at(8), Mission::Reserve, 50.955, 18.850, 0, 0, 1500, 0)});
+    // ---- 4th Panzer Division. Tanks by company, see src/sim/data.cpp ----
+    int recce = f.unit("Reconnaissance Battalion 7", D, 50.955, 18.850, 10);
+    f.stand(recce, "armoured car company", "1./AA 7", 50.957, 18.822, 600, 0), f.stand(recce, "armoured car company", "2./AA 7", 50.960, 18.826, 600, 0);
+    f.stand(recce, "motorcycle company", "3./AA 7", 50.954, 18.820, 600, 0);
+    // 06:30: motorcyclists and a few armoured cars against the seam of the 21st Uhlans and IV/84.
+    f.plan(recce, {f.task(at(6, 20), Mission::Attack, 50.952, 18.898, 50.950, 18.868, 2000, at(7, 45)), f.task(at(8), Mission::Reserve, 50.955, 18.850, 1500)});
 
     int p35[2], p36[2];
     const char* names[4][4] = {{"1./Pz 35", "2./Pz 35", "3./Pz 35", "4./Pz 35"}, {"5./Pz 35", "6./Pz 35", "7./Pz 35", "8./Pz 35"},
                                {"1./Pz 36", "2./Pz 36", "3./Pz 36", "4./Pz 36"}, {"5./Pz 36", "6./Pz 36", "7./Pz 36", "8./Pz 36"}};
     for (int k = 0; k < 4; ++k) {
-        int n = unit(k == 0 ? "I./Panzer 35" : k == 1 ? "II./Panzer 35" : k == 2 ? "I./Panzer 36" : "II./Panzer 36", D, 50.953 + 0.004 * (k % 2), 18.858 - 0.006 * (k / 2), 15);
+        int n = f.unit(k == 0 ? "I./Panzer 35" : k == 1 ? "II./Panzer 35" : k == 2 ? "I./Panzer 36" : "II./Panzer 36", D, 50.953 + 0.004 * (k % 2), 18.858 - 0.006 * (k / 2), 15);
         (k < 2 ? p35 : p36)[k % 2] = n;
         for (int c = 0; c < 4; ++c)
-            stand(n, c == 3 ? "mixed tank company" : "light tank company", names[k][c], 50.950 + 0.003 * c, 18.800 - 0.012 * k, 500, 0);
+            f.stand(n, c == 3 ? "mixed tank company" : "light tank company", names[k][c], 50.950 + 0.003 * c, 18.800 - 0.012 * k, 500, 0);
     }
-    const double startLon = opt.scouting ? 18.880 : 18.872;
-    // First the 36th, then the 35th, then both, then the 35th once more.
-    if (!opt.together) {
-        plan(p36[1], {task(at(8), Mission::Attack, 50.982, 18.905, 50.976, 18.868, 1300, at(9, 30)), task(at(10), Mission::Attack, 50.969, 18.916, 50.962, startLon, 1200, at(11, 40)),
-                      task(at(15), Mission::Attack, 50.970, 18.928, 50.962, startLon, 1200, at(16, 45)), task(at(17), Mission::Reserve, 50.957, 18.860, 0, 0, 1000, 0)});
-        plan(p36[0], {task(at(10), Mission::Attack, 50.963, 18.914, 50.956, startLon, 1200, at(11, 40)), task(at(15), Mission::Attack, viaLat, viaLon, 50.956, startLon, 1200, at(16, 45)),
-                      task(at(17), Mission::Reserve, 50.953, 18.860, 0, 0, 1000, 0)});
-        plan(p35[0], {task(at(12), Mission::Attack, viaLat, viaLon, 50.957, startLon, 1200, at(14)), task(at(15, 10), Mission::Attack, 50.966, 18.928, 50.959, startLon, 1200, at(16, 45)),
-                      task(at(17, 5), Mission::Attack, viaLat, viaLon, 50.957, startLon + 0.012, 1000, at(18, 30))});
-        plan(p35[1], {task(at(12), Mission::Attack, 50.967, 18.922, 50.963, startLon, 1200, at(14)), task(at(15, 10), Mission::Attack, viaLat, viaLon, 50.955, startLon, 1200, at(16, 45)),
-                      task(at(17, 5), Mission::Attack, 50.966, 18.928, 50.963, startLon + 0.012, 1000, at(18, 30))});
-    } else {
-        // What Reinhardt could have done: everything at once, with the riflemen beside the tanks.
-        plan(p36[1], {task(at(10), Mission::Attack, 50.974, 18.914, 50.968, startLon, 1200, at(13)), task(at(14), Mission::Attack, 50.970, 18.928, 50.962, startLon, 1200, at(18, 30))});
-        plan(p36[0], {task(at(10), Mission::Attack, 50.967, 18.914, 50.962, startLon, 1200, at(13)), task(at(14), Mission::Attack, viaLat, viaLon, 50.956, startLon, 1200, at(18, 30))});
-        plan(p35[0], {task(at(10), Mission::Attack, 50.962, 18.914, 50.956, startLon, 1200, at(13)), task(at(14), Mission::Attack, viaLat, viaLon, 50.957, startLon, 1200, at(18, 30))});
-        plan(p35[1], {task(at(10), Mission::Attack, 50.957, 18.914, 50.951, startLon, 1200, at(13)), task(at(14), Mission::Attack, 50.966, 18.928, 50.955, startLon, 1200, at(18, 30))});
-    }
-
+    int rifle[2];
     for (int k = 0; k < 2; ++k) {
-        int n = unit(k ? "II./Rifle 12" : "I./Rifle 12", D, k ? 50.944 : 50.984, 18.862, 20);
+        rifle[k] = f.unit(k ? "II./Rifle 12" : "I./Rifle 12", D, k ? 50.944 : 50.984, 18.862, 20);
         const char* c[2][5] = {{"1./Rifle 12", "2./Rifle 12", "3./Rifle 12", "4./Rifle 12", "5./Rifle 12"}, {"6./Rifle 12", "7./Rifle 12", "8./Rifle 12", "9./Rifle 12", "10./Rifle 12"}};
         for (int i = 0; i < 5; ++i)
-            stand(n, i < 4 ? "motorised rifle company" : "German machine-gun company", c[k][i], (k ? 50.940 : 50.976) + 0.002 * i, 18.812, 500, 0);
-        if (opt.together) plan(n, {k ? task(at(9, 40), Mission::Attack, 50.956, 18.912, 50.950, startLon + 0.004, 1300, at(13, 30)) : task(at(9, 40), Mission::Attack, 50.972, 18.912, 50.968, startLon + 0.004, 1300, at(13, 30)),
-                                   k ? task(at(14), Mission::Attack, 50.957, 18.931, 50.955, 18.905, 1200, at(18, 30)) : task(at(14), Mission::Attack, 50.969, 18.932, 50.970, 18.905, 1200, at(18, 30))});
-        else if (k) plan(n, {task(at(10), Mission::Attack, 50.946, 18.906, 50.943, 18.874, 1500, at(12)), task(at(15), Mission::Attack, 50.947, 18.922, 50.944, 18.876, 1500, at(17))});
-        else plan(n, {task(at(8), Mission::Attack, 50.985, 18.902, 50.984, 18.868, 1500, at(9, 40)), task(at(12, 30), Mission::Attack, 50.987, 18.934, 50.988, 18.872, 1500, at(15)),
-                      task(at(15, 30), Mission::Attack, 50.985, 18.920, 50.986, 18.876, 1500, at(17, 30))});
+            f.stand(rifle[k], i < 4 ? "motorised rifle company" : "German machine-gun company", c[k][i], (k ? 50.940 : 50.976) + 0.002 * i, 18.812, 500, 0);
+    }
+    const double go = 18.872;
+    if (!opt.together) {
+        // Eight o'clock: tanks out of Wilkowiecko feel their way forward. Ten: the 36th against Mokra. Noon: the 35th with
+        // riflemen. Three: everything. Five: the 35th once more, for the viaduct.
+        f.plan(p36[1], {f.task(at(8), Mission::Attack, 50.966, 18.897, 50.962, 18.866, 1300, at(9, 15)), f.task(at(10), Mission::Attack, 50.969, 18.912, 50.962, go, 1200, at(11, 40)),
+                        f.task(at(15), Mission::Attack, 50.970, 18.928, 50.962, go, 1200, at(16, 45)), f.task(at(17), Mission::Reserve, 50.957, 18.860, 1000)});
+        f.plan(p36[0], {f.task(at(10), Mission::Attack, 50.963, 18.910, 50.956, go, 1200, at(11, 40)), f.task(at(15), Mission::Attack, viaLat, viaLon, 50.956, go, 1200, at(16, 45)),
+                        f.task(at(17), Mission::Reserve, 50.953, 18.860, 1000)});
+        f.plan(p35[0], {f.task(at(12), Mission::Attack, viaLat, viaLon, 50.957, go, 1200, at(14)), f.task(at(15, 10), Mission::Attack, 50.966, 18.928, 50.959, go, 1200, at(16, 45)),
+                        f.task(at(17, 5), Mission::Attack, viaLat, viaLon, 50.957, go + 0.012, 1000, at(18, 30))});
+        f.plan(p35[1], {f.task(at(12), Mission::Attack, 50.957, 18.907, 50.955, go, 1200, at(14)), f.task(at(15, 10), Mission::Attack, viaLat, viaLon, 50.955, go, 1200, at(16, 45)),
+                        f.task(at(17, 5), Mission::Attack, 50.966, 18.928, 50.963, go + 0.012, 1000, at(18, 30))});
+        // The riflemen: one battalion round the north by Rebielice for the crossing at Izbiska, one against IV/84 in the south.
+        f.plan(rifle[0], {f.task(at(8, 15), Mission::Attack, 50.996, 18.880, 50.990, 18.850, 1500, at(11)), f.task(at(12, 30), Mission::Attack, 50.988, 18.934, 50.992, 18.890, 1500, at(15)),
+                          f.task(at(15, 30), Mission::Attack, 50.988, 18.941, 50.989, 18.910, 1500, at(17, 30))});
+        f.plan(rifle[1], {f.task(at(10), Mission::Attack, 50.946, 18.904, 50.943, 18.874, 1500, at(11, 30)), f.task(at(12), Mission::Attack, 50.954, 18.907, 50.950, 18.876, 1500, at(14)),
+                          f.task(at(15), Mission::Attack, 50.948, 18.922, 50.946, 18.880, 1500, at(17))});
+    } else {
+        // What Reinhardt could have done: everything at once, with the riflemen beside the tanks.
+        f.plan(p36[1], {f.task(at(10), Mission::Attack, 50.974, 18.914, 50.968, go, 1200, at(13)), f.task(at(14), Mission::Attack, 50.970, 18.928, 50.962, go, 1200, at(18, 30))});
+        f.plan(p36[0], {f.task(at(10), Mission::Attack, 50.967, 18.914, 50.962, go, 1200, at(13)), f.task(at(14), Mission::Attack, viaLat, viaLon, 50.956, go, 1200, at(18, 30))});
+        f.plan(p35[0], {f.task(at(10), Mission::Attack, 50.962, 18.914, 50.956, go, 1200, at(13)), f.task(at(14), Mission::Attack, viaLat, viaLon, 50.957, go, 1200, at(18, 30))});
+        f.plan(p35[1], {f.task(at(10), Mission::Attack, 50.957, 18.910, 50.951, go, 1200, at(13)), f.task(at(14), Mission::Attack, 50.966, 18.928, 50.955, go, 1200, at(18, 30))});
+        f.plan(rifle[0], {f.task(at(9, 40), Mission::Attack, 50.972, 18.910, 50.968, go + 0.004, 1300, at(13, 30)), f.task(at(14), Mission::Attack, 50.969, 18.932, 50.970, 18.905, 1200, at(18, 30))});
+        f.plan(rifle[1], {f.task(at(9, 40), Mission::Attack, 50.956, 18.908, 50.950, go + 0.004, 1300, at(13, 30)), f.task(at(14), Mission::Attack, 50.957, 18.931, 50.955, 18.905, 1200, at(18, 30))});
     }
     for (int k = 0; k < 2; ++k) {
-        int n = unit(k ? "II./Artillery 103" : "I./Artillery 103", D, 50.955, 18.820, 20);
+        int n = f.unit(k ? "II./Artillery 103" : "I./Artillery 103", D, 50.955, 18.820, 20);
         const char* c[2][3] = {{"1./Art 103", "2./Art 103", "3./Art 103"}, {"4./Art 103", "5./Art 103", "6./Art 103"}};
-        for (int i = 0; i < 3; ++i) stand(n, "105 mm battery", c[k][i], (k ? 50.946 : 50.962) + 0.004 * i, 18.840, 550, 100);
-        plan(n, {task(at(5), Mission::Support, 50.955, 18.840, 0, 0, 1500, 0)});
+        for (int i = 0; i < 3; ++i) f.stand(n, "105 mm battery", c[k][i], (k ? 50.946 : 50.962) + 0.004 * i, 18.840, 550, 100);
+        f.plan(n, {f.task(at(5), Mission::Support, 50.955, 18.840, 1500)});
     }
-    int pak = unit("Anti-tank Battalion 49", D, 50.953, 18.840, 20), pio = unit("Engineer Battalion 79", D, 50.950, 18.830, 20);
-    for (int i = 0; i < 3; ++i) stand(pak, "German anti-tank company", i == 0 ? "1./Pak 49" : i == 1 ? "2./Pak 49" : "3./Pak 49", 50.945 + 0.010 * i, 18.855, 500, 200);
-    for (int i = 0; i < 2; ++i) stand(pio, "German engineer company", i ? "2./Eng 79" : "1./Eng 79", 50.950 + 0.004 * i, 18.832, 500, 0);
-    plan(pak, {task(at(5), Mission::Hold, 50.955, 18.855, 0, 0, 2500, 0)}), plan(pio, {task(at(5), Mission::Reserve, 50.950, 18.832, 0, 0, 1000, 0)});
+    int pak = f.unit("Anti-tank Battalion 49", D, 50.953, 18.840, 20), pio = f.unit("Engineer Battalion 79", D, 50.950, 18.830, 20);
+    for (int i = 0; i < 3; ++i) f.stand(pak, "German anti-tank company", i == 0 ? "1./Pak 49" : i == 1 ? "2./Pak 49" : "3./Pak 49", 50.945 + 0.010 * i, 18.855, 500, 200);
+    for (int i = 0; i < 2; ++i) f.stand(pio, "German engineer company", i ? "2./Eng 79" : "1./Eng 79", 50.950 + 0.004 * i, 18.832, 500, 0);
+    f.plan(pak, {f.task(at(5), Mission::Hold, 50.955, 18.855, 2500)}), f.plan(pio, {f.task(at(5), Mission::Reserve, 50.950, 18.832, 1000)});
+    // Fifteen raids of 9 to 26 Ju 87s over the day (en.wikipedia.org/wiki/Battle_of_Mokra). Hours from the histories of the
+    // Polish regiments; numbers and exact aim points ours. The other raids fell on the rear and are left out.
+    f.strike(D, at(7), 50.962, 18.905, 9), f.strike(D, at(8), 50.957, 18.905, 12), f.strike(D, at(10), 50.985, 18.890, 18), f.strike(D, at(10, 5), 50.962, 18.914, 12);
+    f.strike(D, at(12), 50.960, 18.903, 18), f.strike(D, at(14, 50), 50.963, 18.933, 24), f.strike(D, at(15, 20), 50.990, 18.940, 12), f.strike(D, at(17), 50.965, 18.945, 9);
 
-    // The brigade: dug in overnight, front to the west.
-    struct Regiment { const char* name; const char* c[6]; double lat, lon, rallyLat, rallyLon; int width; int dug; };
-    const Regiment regs[] = {
-        {"19th Uhlans", {"1/19 Uhlans", "2/19 Uhlans", "3/19 Uhlans", "4/19 Uhlans", "MG/19 Uhlans", "AT/19 Uhlans"}, 50.984, 18.902, 50.984, 18.944, 2200, 650},
-        {"21st Uhlans", {"1/21 Uhlans", "2/21 Uhlans", "3/21 Uhlans", "4/21 Uhlans", "MG/21 Uhlans", "AT/21 Uhlans"}, 50.9645, 18.907, 50.965, 18.938, 1800, 800},
-        {"12th Uhlans", {"1/12 Uhlans", "2/12 Uhlans", "3/12 Uhlans", "4/12 Uhlans", "MG/12 Uhlans", "AT/12 Uhlans"}, 50.9635, 18.9355, 50.962, 18.952, 1700, 650},
-        {"2nd Mounted Rifles", {"1/2 Mtd Rifles", "2/2 Mtd Rifles", "3/2 Mtd Rifles", "4/2 Mtd Rifles", "MG/2 Mtd Rifles", "AT/2 Mtd Rifles"}, 50.958, 18.958, 50.958, 18.968, 1400, 300},
-    };
-    for (auto& r : regs) {
-        int n = unit(r.name, P, r.rallyLat, r.rallyLon, 12);
-        for (int i = 0; i < 6; ++i) {
-            double off = i < 4 ? (i - 1.5) / 3.0 : i == 4 ? 0.12 : -0.05;
-            stand(n, i < 4 ? "uhlan squadron" : i == 4 ? "cavalry machine-gun squadron" : "cavalry anti-tank platoon", r.c[i],
-                  r.lat + off * r.width / 111200, r.lon + (i >= 4 ? 0.0012 : 0), 680, r.dug);
-        }
-        bool front = &r == &regs[0] || &r == &regs[1];
-        plan(n, {task(at(5), front ? Mission::Hold : Mission::Reserve, r.lat, r.lon, 0, 0, r.width, 0)});
-        if (&r == &regs[3]) {
-            Trigger g1{0, 0, 700, task(0, Mission::Hold, viaLat, viaLon + 0.0045, 0, 0, 1500, 0)};
-            place(viaLat, viaLon - 0.006, g1.x, g1.y);
-            b.battalions[size_t(n)].triggers.push_back(g1);
-        }
-    }
-    int inf = unit("IV/84th Infantry", P, 50.947, 18.938, 15), rif = unit("11th Rifle Battalion", P, 50.945, 18.965, 15);
+    // ---- The Volhynian Cavalry Brigade, dug in overnight, front to the west ----
+    // Squadrons by the regimental histories: pl.wikipedia.org, 19/21/12 Pulk Ulanow, 2 Dywizjon Artylerii Konnej.
+    int u19 = f.unit("19th Uhlans", P, 51.000, 18.944, 12);
+    f.stand(u19, "uhlan squadron", "4/19 Uhlans", 50.996, 18.884, 680, 650), f.stand(u19, "uhlan squadron", "2/19 Uhlans", 51.012, 18.880, 680, 600);
+    f.stand(u19, "uhlan squadron", "3/19 Uhlans", 51.003, 18.932, 680, 300), f.stand(u19, "uhlan squadron", "1/19 Uhlans", 51.036, 18.922, 680, 600);
+    f.stand(u19, "cavalry machine-gun squadron", "MG/19 Uhlans", 50.998, 18.890, 680, 600), f.stand(u19, "cavalry anti-tank platoon", "AT/19 Uhlans", 50.993, 18.888, 680, 600);
+    f.plan(u19, {f.task(at(5), Mission::Hold, 51.000, 18.900, 4000), f.task(at(12, 45), Mission::Withdraw, 50.990, 18.942, 1800)});
+    int u21 = f.unit("21st Uhlans", P, 50.965, 18.938, 12);
+    f.stand(u21, "uhlan squadron", "3/21 Uhlans", 50.958, 18.888, 680, 550), f.stand(u21, "uhlan squadron", "1/21 Uhlans", 50.980, 18.892, 680, 550);
+    f.stand(u21, "uhlan squadron", "2/21 Uhlans", 50.966, 18.901, 680, 800), f.stand(u21, "uhlan squadron", "4/21 Uhlans", 50.958, 18.900, 680, 800);
+    f.stand(u21, "cavalry machine-gun squadron", "MG/21 Uhlans", 50.962, 18.902, 680, 800), f.stand(u21, "cavalry anti-tank platoon", "AT/21 Uhlans", 50.961, 18.901, 680, 800);
+    f.plan(u21, {f.task(at(5), Mission::Hold, 50.9645, 18.903, 1800)});
+    // Moved up from reserve to the railway at half past eight; one squadron lent to the 21st, forward at Mokra III.
+    int u12 = f.unit("12th Uhlans", P, 50.962, 18.952, 12);
+    f.stand(u12, "uhlan squadron", "1/12 Uhlans", 50.960, 18.952, 680, 0), f.stand(u12, "uhlan squadron", "2/12 Uhlans", 50.964, 18.952, 680, 0), f.stand(u12, "uhlan squadron", "3/12 Uhlans", 50.968, 18.952, 680, 0);
+    f.stand(u12, "cavalry machine-gun squadron", "MG/12 Uhlans", 50.964, 18.955, 680, 0), f.stand(u12, "cavalry anti-tank platoon", "AT/12 Uhlans", 50.962, 18.955, 680, 0);
+    f.plan(u12, {f.task(at(5), Mission::Reserve, 50.964, 18.952, 1000), f.task(at(8, 30), Mission::Hold, 50.9635, 18.9345, 1700)});
+    f.stand(u21, "uhlan squadron", "4/12 Uhlans", 50.957, 18.9055, 680, 500);
+    int psk = f.unit("2nd Mounted Rifles", P, 50.958, 18.968, 12);
+    const char* rn[] = {"1/2 Mtd Rifles", "2/2 Mtd Rifles", "3/2 Mtd Rifles", "4/2 Mtd Rifles"};
+    for (int i = 0; i < 4; ++i) f.stand(psk, "uhlan squadron", rn[i], 50.953 + 0.0033 * i, 18.958, 680, 300);
+    f.stand(psk, "cavalry machine-gun squadron", "MG/2 Mtd Rifles", 50.959, 18.960, 680, 300), f.stand(psk, "cavalry anti-tank platoon", "AT/2 Mtd Rifles", 50.957, 18.960, 680, 300);
+    f.plan(psk, {f.task(at(5), Mission::Reserve, 50.958, 18.958, 1400)});
+    Trigger gap{0, 0, 700, f.task(0, Mission::Hold, viaLat - 0.004, viaLon + 0.0045, 1500)};
+    f.place(viaLat, viaLon - 0.006, gap.x, gap.y);
+    b.battalions[size_t(psk)].triggers.push_back(gap);
+
+    int inf = f.unit("IV/84th Infantry", P, 50.947, 18.938, 15), rif = f.unit("11th Rifle Battalion", P, 50.945, 18.965, 15);
     const char* ic[2][4] = {{"10/84", "11/84", "12/84", "MG/84"}, {"1/11 Rifles", "2/11 Rifles", "3/11 Rifles", "MG/11 Rifles"}};
     for (int k = 0; k < 2; ++k) for (int i = 0; i < 4; ++i)
-        stand(k ? rif : inf, i < 3 ? "Polish rifle company" : "Polish machine-gun company", ic[k][i], (k ? 50.945 : 50.946) + (i < 3 ? (i - 1) * 0.0065 : 0.001), k ? 18.960 : 18.905, 600, k ? 300 : 700);
-    plan(inf, {task(at(5), Mission::Hold, 50.946, 18.905, 0, 0, 1800, 0)}), plan(rif, {task(at(5), Mission::Reserve, 50.945, 18.960, 0, 0, 1500, 0)});
-    Trigger south{0, 0, 900, task(0, Mission::Hold, 50.948, 18.936, 0, 0, 1600, 0)};
-    place(50.948, 18.922, south.x, south.y);
+        f.stand(k ? rif : inf, i < 3 ? "Polish rifle company" : "Polish machine-gun company", ic[k][i], (k ? 50.945 : 50.944) + (i < 3 ? (i - 1) * 0.006 : 0.001), k ? 18.960 : 18.902, 600, k ? 300 : 700);
+    int guns = f.stand(inf, "cavalry anti-tank platoon", "AT/84", 50.947, 18.902, 600, 700);
+    b.companies[size_t(guns)].arms[1] = 2;                      // 18 guns in all
+    f.plan(inf, {f.task(at(5), Mission::Hold, 50.944, 18.902, 1800)}), f.plan(rif, {f.task(at(5), Mission::Reserve, 50.945, 18.960, 1500)});
+    Trigger south{0, 0, 900, f.task(0, Mission::Hold, 50.948, 18.936, 1600)};
+    f.place(50.948, 18.922, south.x, south.y);
     b.battalions[size_t(rif)].triggers.push_back(south);
 
-    int art = unit("2nd Horse Artillery", P, 50.962, 18.965, 15);
-    stand(art, "horse artillery battery", "1st battery", 50.9665, 18.9285, 750, 750), stand(art, "horse artillery battery", "2nd battery", 50.9570, 18.9275, 750, 700);
-    stand(art, "horse artillery battery", "3rd battery", 50.9735, 18.9285, 750, 700), stand(art, "horse artillery battery", "4th battery", 50.9520, 18.9440, 750, 600);
-    plan(art, {task(at(5), Mission::Support, 50.962, 18.944, 0, 0, 2000, 0)});
-    int arm = unit("21st Armoured Group", P, 50.966, 18.952, 8);
-    stand(arm, "tankette squadron", "Tankettes/21", 50.967, 18.950, 650, 0), stand(arm, "Polish armoured car squadron", "Cars/21", 50.965, 18.952, 650, 0);
-    plan(arm, {task(at(5), Mission::Reserve, 50.966, 18.951, 0, 0, 800, 0)});
-    Trigger charge{0, 0, 450, task(0, Mission::Attack, 50.964, 18.922, viaLat, viaLon + 0.003, 600, 24 * 60)};
-    place(viaLat, viaLon - 0.003, charge.x, charge.y);
+    // Three batteries of four, in and between Mokra II and Mokra III.
+    int art = f.unit("2nd Horse Artillery", P, 50.962, 18.965, 15);
+    f.stand(art, "horse artillery battery", "1st battery", 50.9705, 18.9205, 750, 750), f.stand(art, "horse artillery battery", "2nd battery", 50.9640, 18.9135, 750, 700);
+    f.stand(art, "horse artillery battery", "3rd battery", 50.9575, 18.9130, 750, 700);
+    f.plan(art, {f.task(at(5), Mission::Support, 50.964, 18.915, 2000)});
+    int arm = f.unit("21st Armoured Group", P, 50.966, 18.952, 8);
+    f.stand(arm, "tankette squadron", "Tankettes/21", 50.967, 18.950, 650, 0), f.stand(arm, "Polish armoured car squadron", "Cars/21", 50.965, 18.952, 650, 0);
+    f.plan(arm, {f.task(at(5), Mission::Reserve, 50.966, 18.951, 800)});
+    Trigger charge{0, 0, 450, f.task(0, Mission::Attack, 50.964, 18.922, viaLat, viaLon + 0.003, 600, 24 * 60)};
+    f.place(viaLat, viaLon - 0.003, charge.x, charge.y);
     b.battalions[size_t(arm)].triggers.push_back(charge);
-    if (opt.train) {
-        int tr = unit("Armoured train", P, 50.990, 18.938, 5);
+    if (opt.train) {                                            // left Rudniki, 25 km up the line, about nine
+        int tr = f.unit("Armoured train", P, 51.035, 18.941, 5);
         int32_t x, y;
-        place(50.990, 18.938, x, y);
-        b.add("armoured train", "Smialy", tr, railAt(b, y), y, 750, 0);
-        plan(tr, {task(at(5), Mission::Support, 50.99, 18.938, 0, 0, 0, 0)});
+        f.place(51.035, 18.941, x, y);
+        int c = b.add("armoured train", "Smialy", tr, railAt(b, y), y, 750, 0);
+        b.companies[size_t(c)].wait = int16_t(at(9, 15) - kStart);
+        f.plan(tr, {f.task(at(5), Mission::Support, 50.99, 18.938, 0)});
     }
-    if (opt.scouting) for (auto& c : b.companies) if (c.side == P) c.seen = 650;       // positions found and marked before the attack
+
+    // ---- Headquarters ----
+    // Reinhardt did not know that a whole brigade stood in front of him (pl.wikipedia.org/wiki/Bitwa_pod_Mokra).
+    int hd = f.headquarters("4th Panzer Division", D, Mission::Attack, viaLat, viaLon + 0.004, at(7), at(18, 30), 35, opt.germanStaff);
+    f.guess(hd, "uhlan squadron", 50.965, 18.905, 500), f.guess(hd, "uhlan squadron", 50.957, 18.905, 500), f.guess(hd, "uhlan squadron", 50.998, 18.880, 400);
+    f.guess(hd, "cavalry anti-tank platoon", 50.962, 18.907, 500), f.guess(hd, "Polish rifle company", 50.945, 18.903, 500), f.guess(hd, "horse artillery battery", 50.963, 18.925, 400);
+    int hp = f.headquarters("Volhynian Cavalry Brigade", P, Mission::Hold, viaLat, viaLon + 0.004, at(5), at(18, 40), 20, opt.polishStaff);
+    f.line(hp, 50.940, 18.902, 50.985, 18.898), f.line(hp, 50.944, 18.9340, 50.990, 18.9415);
+    f.place(50.967, 19.050, b.headquarters[size_t(hp)].awayX, b.headquarters[size_t(hp)].awayY);
+    if (opt.germanStaff) for (int n : b.headquarters[size_t(hd)].battalions) {
+        auto& p = b.battalions[size_t(n)].plan;
+        if (p[0].mission != Mission::Support && p[0].mission != Mission::Hold) p.resize(n == recce ? 1 : 0);
+        if (n == recce) p = {f.task(at(5, 30), Mission::Scout, 50.963, 18.885, 3500 )}, p[0].end = at(7, 30);
+        else if (p.empty()) p = {Task{at(5), Mission::Reserve, b.battalions[size_t(n)].rallyX, b.battalions[size_t(n)].rallyY, 0, 0, 1000, 0}};
+    }
+    if (opt.polishStaff) for (int n : b.headquarters[size_t(hp)].battalions) if (n != u12 && n != u19) b.battalions[size_t(n)].triggers.clear();
+    // Patrols of the night before found the positions and the gunners marked them on their maps. As each blow goes in they keep
+    // down the anti-tank guns, machine guns and batteries in its path until the tanks are there.
+    if (opt.scouting) for (auto& c : b.companies) if (c.side == P && c.type != typeByName("armoured train")) {
+        c.knownX = c.x, c.knownY = c.y, c.knownTick = at(7, 30), c.knownAs = c.type;
+        const Branch k = types[c.type].branch;
+        if (k != Branch::AntiTank && k != Branch::MachineGun && k != Branch::Artillery) continue;
+        for (int blow : {at(8), at(10), at(12)})
+            if (c.x / 10 < railAt(b, c.y / 10) && c.dug >= 500) b.fires.push_back({D, blow - 10, blow + 25, c.x / 10, c.y / 10});
+    }
     return true;
 }
 
 void watch(const Battle& b, Result& r) {
+    // The viaduct is the headquarters' goal; Izbiska lies 2.5 km up the line.
     for (const Company& c : b.companies)
-        if (c.side == Side::Germany && !c.gone() && c.state != State::Routed && c.x / 10 > railAt(b, c.y / 10) + 120) r.crossed = true;
+        if (c.side == Side::Germany && !c.gone() && c.state != State::Routed && c.x / 10 > railAt(b, c.y / 10) + 120) (c.y / 10 > b.headquarters[0].goalY + 1500 ? r.north : r.crossed) = true;
 }
 void finish(const Battle& b, Result& r) {
     r.held = true;
     for (const Company& c : b.companies) {
         int lost = c.start - c.men;
+        if (c.side == Side::Poland) r.prisoners += c.captured;
         if (c.side == Side::Germany) {
             r.germanLost += lost;
             if (types[c.type].branch == Branch::Tank) for (int k = 0; k < kKinds; ++k) r.tanksOut += c.broken[k] + c.wrecked[k], r.tanksWrecked += c.wrecked[k];

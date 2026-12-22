@@ -30,6 +30,14 @@ struct Thing {                          // 12 bytes, read as is by the vertex sh
     uint8_t scale, turn, tint, kind;    // scale in 1/128; 256 turns to the circle; kind | Style << 5
 };
 
+inline ThingKind kindOf(const Thing& t) { return ThingKind(t.kind & 31); }
+struct Footprint { float x, y; };       // whole length and width on the ground at scale 1, metres, along the shape's own axes
+// What a shape in src/render/shapes.cpp covers; {0, 0} for trees and hedges, which only have a trunk.
+constexpr Footprint footprint(ThingKind k) {
+    constexpr Footprint f[kThingKinds] = {{}, {}, {}, {}, {}, {}, {}, {5.2f, 0.7f}, {11.5f, 7}, {17, 9}, {12.3f, 10}, {15.8f, 13}, {38, 17}, {27, 14}, {50, 28}, {8, 8}, {38, 32}, {11.2f, 8.8f}};
+    return f[k];
+}
+
 struct Tile {
     uint16_t height[kHeightN * kHeightN];
     uint8_t cover[kCoverN * kCoverN * 2];       // class pair, fraction of the second

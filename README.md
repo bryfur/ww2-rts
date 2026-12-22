@@ -3,7 +3,7 @@
 A real-time strategy game of the Second World War in Europe, from 1 September 1939. You run Germany, and zoom from
 the whole continent down to one field. The plan is in [docs/design.md](docs/design.md).
 
-Now: milestone 1, the map. No units yet.
+Now: the map, and the Battle of Mokra on it.
 
 ## Run
 
@@ -12,23 +12,46 @@ Now: milestone 1, the map. No units yet.
 | Input | Does |
 |---|---|
 | Wheel | Zoom towards the pointer |
-| Drag (left or right button), WASD, arrows | Move; Shift is faster |
-| Middle drag, Q and E, R and F | Turn and tilt |
-| P | Country colours on or off |
-| Home | Back to all of Europe |
-| F1 | Timings |
-| F11, Esc | Full screen, quit |
+| Right drag, WASD, arrows | Move the map; Shift is faster |
+| Middle drag, Q and E (held), R and F | Turn and tilt |
+| E (tapped) | Germany's war economy |
+| Home, C | Back to all of Europe; to the units selected |
+| Space, 1 to 6, + and - | Pause; speed, from watch (real time) to quiet (a day in five seconds) |
+| Left click, left drag, double click | Select a company, all in a box, a battalion; Shift adds or takes out |
+| Ctrl and Shift with 1 to 9 | Make a control group; select it |
+| Right click | Move there, or attack an enemy there; with Ctrl attack in any case |
+| M, T, H, B | Move and attack (then click the place), hold here, fall back |
+| L | Give the companies back to their battalion; until then it leaves them alone |
+| Return, Delete | Approve the battalion's changed orders; strike out the chosen line |
+| O, Tab | The other battalions' plans: faint, full, none; the papers around the map: on or off |
+| P, F1, F11 | Country colours, timings, full screen |
+| Ctrl+M | Sound off and on |
+| Esc | Step back: the tool in hand, a changed plan, the selection, the battle |
+
+A battalion's orders open when all of it is selected. Its start line, the end of that line and its objective can be dragged;
+times change with the buttons or the wheel. Nothing is sent until it is approved, and then it takes time to arrive.
+A line can wait for something instead of a time: an enemy seen near a place, another battalion's success or failure.
+With an artillery battalion selected, the same slip is the fire plan: shells and smoke, by place and time.
+The watch on the war diary opens the list of events that slow or stop the clock.
 
 ## Build
 
     tools/dev/run --image       # once: the build container, on the build host
     tools/dev/build             # compile; programs land in out/
 
-`tools/dev/run CMD` runs anything in that container. Building the map data is described in [docs/map.md](docs/map.md).
+`tools/dev/run CMD` runs anything in that container. `WW2_BUILD_HOST=bryan-ld` in front of either uses the
+faster machine; there, `ssh bryan-ld` and `WW2_DATA=/mnt/games/ww2-data/out out/ww2 ...` runs the game on its RTX 5090. Building the map data is described in [docs/map.md](docs/map.md).
+
+`tools/dev/release` puts a playable copy of the last commit on bryan-ld: `/mnt/games/WW2/play`, also in its menu.
 
 ## Check
 
     out/maptest ~/ww2-data/europe.map ~/ww2-data/europe.vec     # the map against itself and known places
+    out/test_orders                                             # direct orders, changed plans and formations, without the map
+    out/ww2 --size 1280x720 --play tools/dev/ui-test.txt        # selecting, orders, plans, guns and the clock, by a script; no window needed
+    out/ww2 --staff --play tools/dev/staff-test.txt             # the staff's proposals, which are off in the game
+    tools/dev/run tools/dev/ui-test                             # the same script with a real mouse and keyboard, in a window
     tools/dev/run tools/dev/window-test                         # the real window, mouse and keyboard, under validation
+    out/test_sound                                              # the mix without a sound device; --wav and --bank write files to look at or hear
     out/ww2 --bench                                             # timings from Europe to a field and back
     out/ww2 --shot a.png:18.9:50.97:1500                        # a picture: file, longitude, latitude, distance in metres

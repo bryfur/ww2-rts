@@ -1,0 +1,307 @@
+// Reads data/nation/*.tsv: the only part of this library that touches files. Columns are described in docs/economy.md.
+#include "nation/nation.hpp"
+#include <algorithm>
+#include <cmath>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
+
+namespace nation {
+namespace {
+
+struct Table {
+    std::string file;
+    std::vector<std::string> columns;
+    std::vector<std::vector<std::string>> rows;
+    std::vector<int> line;
+    bool read(const std::string& path, std::string& error) {
+        std::ifstream in(path);
+        if (!in) { error = "cannot read " + path; return false; }
+        file = path;
+        std::string s;
+        for (int n = 1; std::getline(in, s); ++n) {
+            if (!s.empty() && s.back() == '\r') s.pop_back();
+            if (s.empty() || s[0] == '#') continue;
+            std::vector<std::string> cells;
+            for (size_t at = 0;;) { size_t e = s.find('\t', at); cells.push_back(s.substr(at, e - at)); if (e == std::string::npos) break; at = e + 1; }
+            if (columns.empty()) columns = cells; else cells.resize(columns.size()), rows.push_back(cells), line.push_back(n);
+        }
+        return true;
+    }
+    const std::string& at(size_t row, const char* column) const {
+        static const std::string none;
+        auto c = std::find(columns.begin(), columns.end(), column);
+        return c == columns.end() ? none : rows[row][size_t(c - columns.begin())];
+    }
+    double number(size_t row, const char* column) const { return std::atof(at(row, column).c_str()); }
+    std::string where(size_t row) const { return file + ":" + std::to_string(line[row]); }
+};
+
+// Everything in the economy is kept in kilograms, heads, thousandths of a mark and so on; the files say what they mean.
+int64_t scaled(double v, const std::string& unit) {
+    static const std::pair<const char*, double> units[] = {{"t", 1e3}, {"kt", 1e6}, {"Mt", 1e9}, {"thousand", 1e3}, {"million", 1e6}, {"MRM", 1e3}, {"kRM", 1}};
+    for (auto& u : units) if (unit == u.first) return int64_t(std::llround(v * u.second));
+    return int64_t(std::llround(v));
+}
+template <size_t N> int pick(const char* const (&names)[N], const std::string& s) {
+    for (size_t i = 0; i < N; ++i) if (s == names[i]) return int(i);
+    return -1;
+}
+const char* const kMatId[kMats] = {"coal", "ore", "steel", "copper", "aluminium", "rubber", "explosive", "avgas", "petrol", "diesel", "fueloil", "grain"};
+const char* const kPlantId[kPlants + 1] = {"mines", "oremines", "steelworks", "synthetic", "refinery", "buna", "smelters", "powder", "floor"};
+const char* const kShopId[kShops] = {"ammo", "guns", "tanks", "trucks", "planes", "ships", "rail", "civil"};
+const char* const kShellId[kShells] = {"small", "light", "heavy", "armour", "flak", "bombs"};
+const char* const kPoolId[kPools] = {"farm", "base", "arms", "build", "transport", "civil"};
+const char* const kServiceId[kServices] = {"army", "air", "navy"};
+const char* const kFrontId[kFronts] = {"east", "west", "north", "south", "home"};
+const char* const kKindId[kKinds] = {"rifle", "mg", "mortar", "infantry_gun", "at_gun", "field_gun", "heavy_howitzer", "siege_gun", "flak_light", "flak_heavy", "light_tank", "medium_tank",
+    "support_tank", "heavy_tank", "assault_gun", "tank_hunter", "carrier", "tractor", "truck", "fighter", "heavy_fighter", "bomber", "dive_bomber", "transport_plane", "other_plane",
+    "submarine", "warship", "locomotive", "wagon", "civil_goods"};
+// What the war asks of the fronts each day, in the order Replay::rate keeps it.
+enum Need { NShells, NPetrol, NDiesel, NAvgas, NDead, NHurt, NTrains, NTanks, NPlanes, NGuns, NTrucks, NPart, kNeeds = NPart + kShells };
+const char* const kNeedId[NPart] = {"shells", "petrol", "diesel", "avgas", "dead", "hurt", "trains", "tanks", "planes", "guns", "trucks"};
+
+bool curve(Files& f, const std::string& id, int month, int64_t v) {
+    Data& d = *f.data;
+    Curve* c = id == "productivity" ? &d.productivity : id == "copper_shell" ? &d.copperShell : id == "copper_arms" ? &d.copperArms : id == "steel_shell" ? &d.steelShell
+        : id == "foreign" ? &d.foreign : id == "harvest" ? &d.harvest : id == "rail_weather" ? &d.railWeather : nullptr;
+    if (!c && id.rfind("route.", 0) == 0) { int r = d.route(std::string_view(id).substr(6)); if (r >= 0) c = &d.routes[size_t(r)].scale; }
+    if (!c) return false;
+    c->at.push_back({month, v});
+    return true;
+}
+bool event(Economy* e, Replay* r, const Data& d, const std::string& key, int64_t v) {       // with nulls: is the key known?
+    size_t dot = key.find('.');
+    std::string a = key.substr(0, dot), b = dot == std::string::npos ? "" : key.substr(dot + 1);
+    if (a == "region") { int i = d.region(b); if (i >= 0 && e) e->hold(i, int(v)); return i >= 0; }
+    if (a == "route") { int i = d.route(b); if (i >= 0 && e) e->route(i, v != 0); return i >= 0; }
+    if (a == "seize") {                                         // tonnes, or pieces
+        int m = pick(kMatId, b), g = d.design(b);
+        if (e && m >= 0) e->seize(Mat(m), v * 1000); else if (e && g >= 0) e->seize(g, v);
+        return m >= 0 || g >= 0;
+    }
+    if (a == "bomb") {
+        int p = pick(kPlantId, b), s = pick(kShopId, b);
+        if (e && p >= 0 && p < kPlants) e->bomb(Plant(p), int(v)); else if (e && s >= 0) e->bomb(Shop(s), int(v));
+        return p >= 0 || s >= 0;
+    }
+    if (a == "need") {
+        size_t dot2 = b.find('.');
+        int f = pick(kFrontId, b.substr(0, dot2));
+        if (f < 0 || dot2 == std::string::npos) return false;
+        std::string what = b.substr(dot2 + 1);
+        int n = pick(kNeedId, what), c = what.rfind("part_", 0) == 0 ? pick(kShellId, what.substr(5)) : -1;
+        if (n < 0 && c < 0) return false;
+        if (r) r->rate[f][n >= 0 ? n : NPart + c] = v;
+        return true;
+    }
+    return false;
+}
+}  // namespace
+
+bool load(const std::string& folder, Files& f, std::string& error) {
+    Data& d = *f.data;
+    auto fail = [&](const Table& t, size_t row, const std::string& why) { error = t.where(row) + ": " + why; return false; };
+    Table t;
+    auto open = [&](const char* name) { t = Table(); return t.read(folder + "/" + name, error); };
+
+    if (!open("start.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        const std::string key = t.at(i, "key");
+        const int64_t v = scaled(t.number(i, "value"), t.at(i, "unit"));
+        size_t dot = key.find('.');
+        std::string a = key.substr(0, dot), b = dot == std::string::npos ? "" : key.substr(dot + 1);
+        int64_t* to = nullptr;
+        int n = -1;
+        if (a == "stock" && (n = pick(kMatId, b)) >= 0) to = &d.stock[n];
+        if (a == "shells" && (n = pick(kShellId, b)) >= 0) to = &d.shells[n];
+        if (a == "capacity" && (n = pick(kPlantId, b)) >= 0 && n < kPlants) to = &d.capacity[n];
+        if (a == "floor" && (n = pick(kShopId, b)) >= 0) to = &d.floor[n];
+        if (a == "men" && (n = pick(kPoolId, b)) >= 0) to = &d.men[n];
+        if (a == "women" && (n = pick(kPoolId, b)) >= 0) to = &d.women[n];
+        if (a == "foreign" && (n = pick(kPoolId, b)) >= 0) to = &d.foreignShare[n];
+        if (a == "service" && (n = pick(kServiceId, b)) >= 0) to = &d.service[n];
+        if (to) *to = v;
+        else if (dot == std::string::npos) d.tune.push_back({key, v});
+        else return fail(t, i, "unknown key " + key);
+    }
+
+    if (!open("designs.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        Design g;
+        int kind = pick(kKindId, t.at(i, "kind")), shop = pick(kShopId, t.at(i, "shop"));
+        if (kind < 0 || shop < 0) return fail(t, i, "unknown kind or shop");
+        g.id = t.at(i, "id"), g.name = t.at(i, "name"), g.kind = Kind(kind), g.shop = Shop(shop);
+        if (!readDate(t.at(i, "from"), g.from)) return fail(t, i, "bad date");
+        g.price = int64_t(t.number(i, "price_rm")), g.steel = int64_t(t.number(i, "steel_kg")), g.aluminium = int64_t(t.number(i, "aluminium_kg")), g.rubber = int64_t(t.number(i, "rubber_kg"));
+        g.build = int(t.number(i, "build_months")), g.learn = int(t.number(i, "learn")), g.stock = int64_t(t.number(i, "stock")), g.fielded = int64_t(t.number(i, "fielded"));
+        if (g.price <= 0 || g.build > 13) return fail(t, i, "bad price or building time");
+        d.designs.push_back(g);
+    }
+    if (d.designs.size() > size_t(kDesigns)) { error = "too many designs"; return false; }
+
+    if (!open("regions.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        Region r;
+        r.id = t.at(i, "id"), r.name = t.at(i, "name");
+        for (int p = 0; p <= kPlants; ++p) r.share[p] = int(t.number(i, kPlantId[p]));
+        r.held = int(t.number(i, "held")), r.work = int(t.number(i, "working"));
+        d.regions.push_back(r);
+    }
+
+    if (!open("routes.tsv")) return false;
+    static const char* const months[12] = {"jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"};
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        Route r;
+        int m = pick(kMatId, t.at(i, "good"));
+        if (m < 0) return fail(t, i, "unknown good");
+        r.id = t.at(i, "id"), r.name = t.at(i, "name"), r.mat = Mat(m);
+        if (!t.at(i, "from").empty() && !readDate(t.at(i, "from"), r.from)) return fail(t, i, "bad date");
+        if (!t.at(i, "until").empty() && !readDate(t.at(i, "until"), r.until)) return fail(t, i, "bad date");
+        for (int k = 0; k < 12; ++k) r.month[k] = scaled(t.number(i, months[k]), "kt");
+        r.pay = int(t.number(i, "pay")), r.open = t.number(i, "open") != 0;
+        d.routes.push_back(r);
+    }
+
+    if (!open("curves.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        int day;
+        if (!readDate(t.at(i, "month"), day)) return fail(t, i, "bad date");
+        if (!curve(f, t.at(i, "id"), t.at(i, "id") == "harvest" ? dateOf(day).year : monthOf(day), scaled(t.number(i, "value"), t.at(i, "unit")))) return fail(t, i, "unknown curve");
+    }
+
+    if (!open("types.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        Type y;
+        y.id = t.at(i, "id"), y.name = t.at(i, "name"), y.men = int(t.number(i, "men")), y.horses = int(t.number(i, "horses")), y.weeks = int(t.number(i, "weeks")), y.division = t.number(i, "division") != 0;
+        std::istringstream in(t.at(i, "equipment"));
+        for (std::string w; in >> w;) {
+            size_t eq = w.find('=');
+            int k = pick(kKindId, w.substr(0, eq));
+            if (k < 0 || eq == std::string::npos) return fail(t, i, "unknown equipment " + w);
+            y.need[k] = std::atoi(w.c_str() + eq + 1);
+        }
+        d.types.push_back(y);
+        if (int n = int(t.number(i, "start"))) d.army.push_back({int(i), n});
+    }
+    if (d.types.size() > 16) { error = "too many types of division"; return false; }
+
+    if (!open("pipeline.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        int day, p = pick(kPlantId, t.at(i, "plant"));
+        if (p < 0 || p >= kPlants || !readDate(t.at(i, "month"), day)) return fail(t, i, "bad plant or date");
+        d.pipeline.push_back({p, monthOf(day), scaled(t.number(i, "value"), t.at(i, "unit"))});
+    }
+
+    if (!open("cohorts.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {                // births to men fit to serve: the factors are in start.tsv
+        double men = t.number(i, "births") * double(d.get("cohort_fit")) / 1000;
+        d.cohorts.push_back({int(t.number(i, "born")), std::max<int64_t>(0, int64_t(men - t.number(i, "serving")))});
+    }
+
+    if (!open("facts.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        int day;
+        if (!readDate(t.at(i, "month"), day)) return fail(t, i, "bad date");
+        d.facts.push_back({monthOf(day), t.at(i, "text"), t.at(i, "source")});
+    }
+
+    for (int which = 0; which < 2; ++which) {
+        if (!open(which ? "events_history.tsv" : "choices_history.tsv")) return false;
+        auto& list = which ? f.events : f.choices;
+        for (size_t i = 0; i < t.rows.size(); ++i) {
+            Change c{0, t.at(i, "key"), scaled(t.number(i, "value"), t.at(i, "unit")), t.at(i, "source")};
+            if (!readDate(t.at(i, "date"), c.day)) return fail(t, i, "bad date");
+            Policy probe;
+            if (which ? !event(nullptr, nullptr, d, c.key, 0) : !set(probe, d, c.key, 0)) return fail(t, i, "unknown key " + c.key);
+            if (!which && c.day <= 0) set(f.start, d, c.key, c.value);
+            list.push_back(c);
+        }
+        std::stable_sort(list.begin(), list.end(), [](auto& a, auto& b) { return a.day < b.day; });
+    }
+
+    if (!open("history.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        Series s;
+        int a, b;
+        if (!readDate(t.at(i, "from"), a) || !readDate(t.at(i, "to"), b)) return fail(t, i, "bad date");
+        s.id = t.at(i, "series"), s.from = monthOf(a), s.to = monthOf(b), s.value = t.number(i, "per_month");
+        s.unit = t.at(i, "unit"), s.source = t.at(i, "source"), s.confidence = t.at(i, "confidence"), s.note = t.at(i, "note");
+        f.history.push_back(s);
+    }
+
+    if (!open("nations.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        Schedule::Line l;
+        if (!readDate(t.at(i, "date"), l.day)) return fail(t, i, "bad date");
+        l.nation = t.at(i, "nation"), l.what = t.at(i, "what"), l.amount = int64_t(t.number(i, "amount")), l.note = t.at(i, "note"), l.source = t.at(i, "source");
+        f.others.lines.push_back(l);
+    }
+    std::stable_sort(f.others.lines.begin(), f.others.lines.end(), [](auto& a, auto& b) { return a.day < b.day; });
+
+    // A dry month names every figure the rules ask for, so that a missing one is an error here and not a silent zero.
+    Economy e;
+    e.policy = f.start, e.policy.comb = 1000;
+    e.begin(f.data);
+    for (int i = 0; i < 365; ++i) e.day({});
+    if (!d.missing.empty()) {
+        error = folder + "/start.tsv lacks:";
+        for (auto& m : d.missing) error += " " + m;
+        return false;
+    }
+    return true;
+}
+
+std::string findData(const std::string& program) {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    std::vector<fs::path> tries;
+    fs::path here = fs::absolute(program, ec).parent_path();
+    for (fs::path p : {here, fs::current_path(ec)})
+        for (int i = 0; i < 5 && !p.empty(); ++i, p = p.parent_path()) tries.push_back(p / "data" / "nation");
+    for (auto& p : tries) if (fs::exists(p / "start.tsv", ec)) return p.string();
+    return "data/nation";
+}
+
+// ---- The war as it went ---------------------------------------------------------------------------------------
+Demand Replay::day(Economy& e) {
+    const Data& d = *e.data;
+    const int today = e.today();
+    for (; choice < files.choices.size() && files.choices[choice].day <= today; ++choice)
+        if (choices) nation::set(e.policy, d, files.choices[choice].key, files.choices[choice].value);
+    for (; event < files.events.size() && files.events[event].day <= today; ++event) nation::event(&e, this, d, files.events[event].key, files.events[event].value);
+
+    Demand q;
+    const Date t = dateOf(today);
+    const int dim = daysIn(t.year, t.month);
+    int64_t need[kKinds] = {}, have[kKinds] = {}, active = 0;
+    for (auto& f : e.formations()) if (f.stage == Formation::Field) for (int k = 0; k < kKinds; ++k) need[k] += int64_t(d.types[size_t(f.type)].need[k]) * 1000;
+    for (size_t i = 0; i < d.designs.size(); ++i) have[d.designs[i].kind] += e.fielded(int(i));
+    need[Fighter] = d.get("squadrons_fighters") * 1000, need[Heavyfighter] = d.get("squadrons_heavy_fighters") * 1000, need[Bomber] = d.get("squadrons_bombers") * 1000;
+    need[DiveBomber] = d.get("squadrons_dive_bombers") * 1000, need[TransportPlane] = d.get("squadrons_transports") * 1000;
+    for (int f = 0; f < kFronts; ++f) active += rate[f][NDead] + rate[f][NShells];
+    for (int f = 0; f < kFronts; ++f) {
+        auto& r = rate[f];
+        auto& o = q.front[f];
+        int64_t w = 0;
+        for (int c = 0; c < kShells; ++c) w += r[NPart + c];
+        for (int c = 0; c < kShells; ++c) o.shells[c] = w ? r[NShells] * 1000 * r[NPart + c] / w : 0;
+        o.fuel[0] = r[NAvgas] * 1000, o.fuel[1] = r[NPetrol] * 1000, o.fuel[2] = r[NDiesel] * 1000;
+        o.dead = r[NDead] / dim, o.hurt = r[NHurt] / dim, o.trains = int32_t(r[NTrains]);
+        for (size_t i = 0; i < d.designs.size(); ++i) {         // losses as thousandths of what is in service, a month
+            auto& g = d.designs[i];
+            int64_t per = g.kind >= LightTank && g.kind <= TankHunter ? r[NTanks] : g.kind >= Fighter && g.kind <= OtherPlane ? r[NPlanes]
+                : g.kind <= SiegeGun ? r[NGuns] : g.kind == Truck || g.kind == Tractor || g.kind == Carrier ? r[NTrucks] : 0;
+            o.lost[i] = e.fielded(int(i)) * per / 1000 / dim;
+            if (g.kind >= LightTank && g.kind <= TankHunter) o.broken[i] = o.lost[i] / 2;
+        }
+        // The army asks for what it lacks: each front in proportion to what it goes through, the rest to the troops at home.
+        int64_t mine = active ? rate[f][NDead] + rate[f][NShells] : f == Home;
+        for (int k = 0; k < kKinds; ++k) if (need[k] > have[k]) o.want[k] = (need[k] - have[k]) / 15 * mine / std::max<int64_t>(1, active);
+        o.men = (r[NDead] + r[NHurt]) / dim;
+    }
+    return q;
+}
+
+}  // namespace nation

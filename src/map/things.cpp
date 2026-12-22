@@ -35,9 +35,6 @@ struct Taken {
     void take(float x, float y, float turn, float w, float d) { each(x, y, turn, w, d, [&](size_t k) { cells[k] = 1; return true; }); }
     bool at(float x, float y) const { int i = int(x / 2) + M, j = int(y / 2) + M; return i >= 0 && j >= 0 && i < N && j < N && cells[size_t(j) * N + size_t(i)]; }
 };
-struct Size { float w, d; };                                    // footprint, metres: along the street and away from it; as built in shapes.cpp
-constexpr Size kSize[kThingKinds] = {{}, {}, {}, {}, {}, {}, {}, {}, {12, 8}, {18, 10}, {12, 11}, {16, 14}, {13, 34}, {16, 24}, {52, 30}, {9, 9}, {40, 34}, {11, 10}};
-
 }  // namespace
 
 void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
@@ -67,13 +64,13 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
     auto inside = [&](float x, float y, float m) { return x > -m && y > -m && x < size + m && y < size + m; };
     // A building: checks the ground, takes it, and puts it up. `gap` widens the footprint for the check.
     auto build = [&](ThingKind k, float x, float y, float turn, float scale, uint8_t tint, float gap) {
-        const Size z = kSize[k];
-        if (!inside(x, y, 40) || !taken.free(x, y, turn, z.w * scale + gap, z.d * scale + gap)) return false;
+        const Footprint z = footprint(k);
+        if (!inside(x, y, 40) || !taken.free(x, y, turn, z.x * scale + gap, z.y * scale + gap)) return false;
         if (inside(x, y, 0)) {
-            const float r = std::min(z.w, z.d) * scale / 2 + 0.5f;
+            const float r = std::min(z.x, z.y) * scale / 2 + 0.5f;
             if (edge(Road, x, y) < r || edge(Rail, x, y) < r + 5 || edge(River, x, y) < r + 2 || coverAt(x, y) == Water) return false;
         }
-        taken.take(x, y, turn, z.w * scale, z.d * scale);
+        taken.take(x, y, turn, z.x * scale, z.y * scale);
         put(k, x, y, scale, turn, tint);
         return true;
     };
@@ -95,8 +92,9 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                     : style == Style::Russian ? EastChurch : Church;
         if (s.kind == SiteKind::Village || s.kind == SiteKind::Town || s.kind == SiteKind::Watermill) continue;
         if (!taken.free(x, y, turn, 8, 8)) continue;
-        taken.take(x, y, turn, kSize[k].w * scale + 4, kSize[k].d * scale + 4);
-        put(k, x, y, k == Windmill ? 1 : scale, turn + (k == Church ? kPi / 2 : 0), uint8_t(h >> 24));
+        const Footprint z = footprint(k);
+        taken.take(x, y, turn, z.x * scale + 4, z.y * scale + 4);
+        put(k, x, y, k == Windmill ? 1 : scale, turn, uint8_t(h >> 24));
     }
 
     // Bunkers of the fortified lines: as many as there were, but each one's place is made up.
@@ -171,8 +169,8 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                 else if (T == 3) k = unit32(block) < 0.12f ? Tenement : TownHouse, set = 2 + 3 * unit32(block * 5), scale = 1.0f;
                 else if (T == 2) k = unit32(block) < 0.45f ? TownHouse : Cottage, set = 3 + 3 * r1, scale = 0.9f + 0.2f * r2;
                 else set = 5 + 7 * r1, scale = 0.85f + 0.3f * r2;
-                const Size z = kSize[k];
-                const float off = float(side) * (l.width / 2 + set + z.d * scale / 2), along = s + (T <= 2 ? (r2 - 0.5f) * step * 0.4f : 0);
+                const Footprint z = footprint(k);
+                const float off = float(side) * (l.width / 2 + set + z.y * scale / 2), along = s + (T <= 2 ? (r2 - 0.5f) * step * 0.4f : 0);
                 const float x = x0 + ux * along - uy * off, y = y0 + uy * along + ux * off;
                 if (!inside(x, y, 24)) continue;
                 // Is this built-up ground? The land cover knows to some 10 m; looked at only inside the tile.
@@ -186,7 +184,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                 const bool gable = T <= 1 && (style == Style::Polish || style == Style::Russian || (style == Style::German && block & 1));
                 float dir = turn + (side > 0 ? 0 : kPi) + (gable ? kPi / 2 : 0) + (T <= 1 ? (r1 - 0.5f) * 0.12f : 0);
                 if (!build(k, x, y, dir, scale, uint8_t(h >> 24), T >= 3 ? -1.5f : 2.0f)) continue;
-                const float back = float(side) * (l.width / 2 + set + z.d * scale);
+                const float back = float(side) * (l.width / 2 + set + z.y * scale);
                 auto behind = [&](ThingKind w, float extra, float shift, float turned, float sc) {
                     const float o = back + float(side) * extra;
                     return build(w, x0 + ux * (along + shift) - uy * o, y0 + uy * (along + shift) + ux * o, dir + turned, sc, uint8_t(h >> 16), 1);
@@ -256,7 +254,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         // Stands of one kind, some hundreds of metres across; needles gain with height above the sea.
         const float stand = smooth(wx / 700, wy / 700, 43) * 0.55f + smooth(wx / 160, wy / 160, 44) * 0.25f + unit32(h * 31 + g) * 0.2f;
         const float want = std::clamp(needles + (style == Style::Alpine || hm > 800 ? (hm - 700) / 900 : 0.0f), 0.0f, 0.97f);
-        const bool needle = stand < 0.16f + 0.68f * want && (c == Tree || c == Moss || unit32(g * 3) < 0.12f);      // single trees are seldom conifers
+        const bool needle = stand < 0.16f + 0.68f * want && (townAt(x, y) < 2 || unit32(g * 9) < 0.12f) && (c == Tree || c == Moss || unit32(g * 3) < 0.12f);      // single trees are seldom conifers
         float s = (0.72f + 0.5f * unit32(g ^ h)) * (c == Tree ? 1.0f : c == Shrub || c == Wetland ? 0.5f : 0.75f);
         s *= std::clamp(1.35f - hm / 3200, 0.4f, 1.0f);                                      // smaller towards the tree line
         ThingKind k;

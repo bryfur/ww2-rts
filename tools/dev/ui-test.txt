@@ -1,0 +1,122 @@
+# The interface, for tools/dev/drive and ww2 --play. Everything is found by its name, so that the layout may change.
+wait 3
+shot ui1
+# From the list to one company; order by the right button, hold by key, release by key.
+click @row:II./Panzer_36
+click @company:5./Pz_36
+click @place:Walenczów 3
+expect order 5./Pz 36: move
+refuse order 6./Pz 36
+clear
+key h
+expect order 5./Pz 36: hold
+key l
+expect release 5./Pz 36
+clear
+# The right button held down moves the map and gives no order.
+drag @place:Walenczów @place:Popowice 3
+drag @place:Popowice @place:Walenczów 3
+refuse order
+key Escape
+# On the map a click finds the company, or the battalion if it shares a counter; a double click takes the battalion.
+click @unit:8./Pz_36
+click @place:Walenczów 3
+expect order 8./Pz 36: move
+double @unit:8./Pz_36
+clear
+click @button:Attack
+click @place:Walenczów
+expect order 8./Pz 36: assault
+expect order 5./Pz 36: assault
+shot ui2
+clear
+# Shift adds a battalion and takes it away again; control groups.
+click @row:I./Panzer_35
+key ctrl+1
+keydown shift
+click @row:II./Panzer_35
+keyup shift
+click @place:Walenczów 3
+expect order 1./Pz 35: move
+expect order 5./Pz 35: move
+clear
+keydown shift
+click @row:II./Panzer_35
+keyup shift
+click @place:Walenczów 3
+expect order 1./Pz 35: move
+refuse order 5./Pz 35
+clear
+key Escape
+click @place:Walenczów 3
+refuse order
+key shift+1
+click @place:Walenczów 3
+expect order 1./Pz 35: move
+clear
+# The plan of II./Panzer 36: drag its objective, change the hour, approve; the companies are its own again.
+click @row:II./Panzer_36
+drag @grip:objective @place:Mokra_II
+click @field:H_hour+
+shot ui3
+click @button:Approve
+expect plan II./Panzer 36:
+clear
+# A new attack for I./Rifle 12 drawn on the map, waiting for the tanks to succeed; then dropped.
+click @row:I./Rifle_12
+click @button:+_Attack
+drag @place:Rębielice_Królewskie @place:Mokra_I
+click @button:Taken
+click @field:Success_of+
+shot ui4
+click @button:Drop
+key Return
+refuse plan
+# And one for good, if the enemy shows himself at Popowice.
+click @button:+_Hold
+click @place:Popowice
+click @button:Enemy
+drag @grip:watch @place:Mokra_III
+shot ui5
+key Return
+expect plan I./Rifle 12:
+clear
+# The guns: shells on Mokra I, just before I./Rifle 12 goes in there; smoke moved to Mokra III and struck out again.
+click @row:I./Artillery_103
+click @button:+_Shells
+click @place:Mokra_I
+click @field:Until+
+click @button:+_Smoke
+click @place:Popowice
+drag @grip:fire @place:Mokra_III
+shot ui8
+expect guns: 2 fires
+clear
+click @button:Strike
+expect guns: 1 fires
+clear
+# The clock: stop at the first attack.
+key Escape
+click @holds
+click @hold:0
+click @hold:0
+click @hold:0
+click @hold:0
+click @hold:0
+click @holds
+key 4
+key space
+expect held: Reconnaissance Battalion 7 attacks
+shot ui6
+# Then the whole day, to the report.
+click @holds
+click @hold:0
+click @hold:1
+click @hold:1
+click @hold:2
+click @hold:2
+click @holds
+key 6
+key space
+until 18:45
+shot ui7

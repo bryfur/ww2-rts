@@ -1,0 +1,16 @@
+id	date	lat	lon	place	condition	source
+# Where British squadrons went in September 1939.
+gbr_l_12	1939-09-02	49.400	3.900	Berry-au-Bac, Advanced Air Striking Force	at war with Germany, or about to be	memory
+gbr_l_142	1939-09-02	49.410	3.880	Berry-au-Bac, Advanced Air Striking Force	at war with Germany, or about to be	memory
+gbr_l_15	1939-09-02	49.020	4.240	Vraux, Advanced Air Striking Force	at war with Germany, or about to be	memory
+gbr_l_40	1939-09-02	49.310	4.360	Bétheniville, Advanced Air Striking Force	at war with Germany, or about to be	memory
+gbr_l_88	1939-09-02	49.200	4.420	Auberive-sur-Suippe, Advanced Air Striking Force	at war with Germany, or about to be	memory
+gbr_l_218	1939-09-02	49.210	4.400	Auberive-sur-Suippe, Advanced Air Striking Force	at war with Germany, or about to be	memory
+gbr_l_103	1939-09-02	49.300	4.750	Challerange, Advanced Air Striking Force	at war with Germany, or about to be	memory
+gbr_l_105	1939-09-02	48.920	4.020	Villeneuve-lès-Vertus, Advanced Air Striking Force	at war with Germany, or about to be	memory
+gbr_l_150	1939-09-02	49.310	4.740	Challerange, Advanced Air Striking Force	at war with Germany, or about to be	memory
+gbr_l_226	1939-09-02	49.310	4.050	Reims-Champagne, Advanced Air Striking Force	at war with Germany, or about to be	memory
+gbr_l_1	1939-09-09	49.530	0.100	Le Havre-Octeville	at war with Germany	memory
+gbr_l_73	1939-09-10	49.530	0.110	Le Havre-Octeville	at war with Germany	memory
+gbr_l_85	1939-09-09	49.430	1.090	Rouen-Boos	at war with Germany	memory
+gbr_l_87	1939-09-09	49.440	1.100	Rouen-Boos	at war with Germany	memory

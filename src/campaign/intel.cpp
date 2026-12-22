@@ -60,7 +60,7 @@ void Campaign::look() {
             }
         }
         std::vector<float> eyes(zones_.size());
-        for (auto& w : wings) if (w.zone >= 0 && friends(uint8_t(n), w.nation)) eyes[size_t(w.zone)] += w.sortie == Sortie::Scout ? float(w.planes) / 60 : float(w.planes) / 600;
+        for (auto& w : wings) if (w.zone >= 0 && friends(uint8_t(n), w.nation)) eyes[size_t(w.zone)] += w.sortie == Sortie::Scout ? float(w.ready) / 12 : float(w.ready) / 120;
         for (size_t i = 0; i < units.size(); ++i) {
             const Unit& u = units[i];
             Report& r = mine[i];

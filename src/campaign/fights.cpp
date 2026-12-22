@@ -604,17 +604,22 @@ void Fights::serve(Campaign& c, Fight& f) {
         const int day = b.tick / 1440 * 1440, dawn = b.tick % 1440 < b.weather.dawn ? day + b.weather.dawn : b.tick % 1440 > b.weather.dusk ? day + 1440 + b.weather.dawn : b.tick + 60;
         b.direct(s->hq, want, x, y, {}, want == sim::Mission::Attack ? dawn : b.tick, b.tick + 24 * 60);
     }
-    // Aircraft over this part of the front: the theatre's missions, as strikes on troops their side knows of. A tenth of support
-    // is a flight of nine an hour. Invented.
+    // Aircraft over this part of the front: those that fly in support of the zones it lies in, as strikes on troops their side knows
+    // of. Two or three flights a day for each machine, in nines, over fourteen hours of light.
     if (c.night() || c.zones().empty()) return;
-    const auto& zone = c.zones()[size_t(c.zoneOf(f.cell))];
+    std::vector<int> zones;
+    for (auto& m : f.members) if (m.here) zones.push_back(c.zoneOf(c.units[size_t(m.unit)].cell));
+    std::sort(zones.begin(), zones.end()), zones.erase(std::unique(zones.begin(), zones.end()), zones.end());
     for (int side = 0; side < 2; ++side) {
-        int have = 0;
-        for (auto& m : f.members) if (m.here && int(m.side) == side) if (int k = c.side(c.units[size_t(m.unit)].nation); k >= 0) have = zone.support[k];
+        int whose = -1, planes = 0;
+        for (auto& m : f.members) if (m.here && int(m.side) == side) if (const int k = c.side(c.units[size_t(m.unit)].nation); k >= 0) whose = k;
+        if (whose >= 0) for (int z : zones) planes += c.zones()[size_t(z)].planes[whose];
         std::vector<int> marks;
         for (size_t i = 0; i < b.companies.size(); ++i) if (const auto& q = b.companies[i]; !q.gone() && int(q.side) != side && q.knownTick >= b.tick - 120) marks.push_back(int(i));
-        for (int k = 0; k < std::min(4, have / 10) && !marks.empty(); ++k) {
-            const uint64_t r = (c.seed ^ uint64_t(c.hour) * 0x9e3779b97f4a7c15ull ^ uint64_t(f.id * 8 + side * 4 + k) * 0xbf58476d1ce4e5b9ull) * 0x94d049bb133111ebull;
+        auto chance = [&](int k) { return (c.seed ^ uint64_t(c.hour) * 0x9e3779b97f4a7c15ull ^ uint64_t(f.id * 32 + side * 16 + k) * 0xbf58476d1ce4e5b9ull) * 0x94d049bb133111ebull; };
+        const int tenths = planes * 25 / 14 / 9, flights = std::min(8, tenths / 10 + (int((chance(15) >> 40) % 10) < tenths % 10));
+        for (int k = 0; k < flights && !marks.empty(); ++k) {
+            const uint64_t r = chance(k);
             const auto& q = b.companies[size_t(marks[size_t((r >> 20) % marks.size())])];
             b.strikes.push_back({sim::Side(side), b.tick + 1 + int((r >> 52) % 58), q.knownX / 10, q.knownY / 10, 9});
         }

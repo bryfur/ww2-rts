@@ -92,7 +92,9 @@ template <class A> void Campaign::visit(A& a) {
     a.runs2(changed), a.runs2(joined);
     a.words(left);
     a.list(troops, [&](Troop& t) { a.text(t.id), a.text(t.name), all(t.type, t.hq, t.nation, t.men, t.ready, t.guns, t.tanks, t.with, t.there, t.cell, t.held); });
-    a.list(wings, [&](Wing& w) { a.text(w.name), all(w.nation, w.role, w.planes, w.start, w.quality, w.reach, w.cell, w.zone, w.sortie); });
+    a.list(airHqs, [&](AirHq& q) { a.text(q.id), a.text(q.name), a.text(q.commander), all(q.nation, q.parent, q.held, q.order.what, q.order.hq, q.order.cell); });
+    a.list(airMoves, [&](AirMove& m) { all(m.hour, m.wing, m.cell, m.done); });
+    a.list(wings, [&](Wing& w) { a.text(w.name), a.text(w.plane), all(w.nation, w.role, w.planes, w.ready, w.air, w.start, w.quality, w.reach, w.cell, w.zone, w.sortie); });
     a.list(timeline, [&](Turn& t) { all(t.hour, t.nation, t.what, t.against, t.done, t.choice), a.text(t.text), a.text(t.condition), a.text(t.fallback); });
     a.list(events, [&](Event& e) { all(e.hour, e.cell, e.what, e.nation, e.other, e.weight, e.unit, e.hq, e.secret), a.text(e.text); });
     a.list(tolls, [&](Toll& t) { all(t.day, t.nation, t.dead, t.prisoners, t.interned, t.scattered, t.tanks, t.planes); });
@@ -102,7 +104,7 @@ template <class A> void Campaign::visit(A& a) {
     a.list(claims, [&](Claim& k) { all(k.cell, k.nation, k.hours); });
     a.runs(owner), a.runs(track), a.runs(trains), a.runs(flow), a.runs(haul), a.runs(stock);
     a.list(known, [&](std::vector<Report>& k) { a.list(k, [&](Report& r) { all(r.cell, r.hour, r.power, r.men, r.heading, r.flags); }); });
-    a.list(zones_, [&](Zone& z) { for (auto& s : z.support) a.number(s); for (auto& h : z.harm) a.number(h); a.number(z.control); });
+    a.list(zones_, [&](Zone& z) { for (auto& s : z.support) a.number(s); for (auto& h : z.harm) a.number(h); for (auto& p : z.planes) a.number(p); a.number(z.control); });
 }
 
 std::vector<uint8_t> Campaign::save() const {
@@ -137,7 +139,9 @@ bool Campaign::sound() const {
     }
     for (auto& k : known) { ok &= k.empty() || k.size() == units.size(); for (auto& q : k) ok &= cell(q.cell) && q.heading < 8; }
     for (auto& t : troops) ok &= t.type >= 0 && size_t(t.type) < troopTypes.size() && staff(t.hq) && t.nation < kNations && t.with >= -1 && t.with < int(units.size()) && cell(t.cell) && t.men >= 0 && t.guns >= 0 && t.tanks >= 0;
-    for (auto& w : wings) ok &= on(w.cell) && w.zone >= -1 && w.zone < int(zones_.size()) && w.nation < kNations && w.planes >= 0;
+    for (auto& w : wings) ok &= on(w.cell) && w.zone >= -1 && w.zone < int(zones_.size()) && w.nation < kNations && w.planes >= 0 && w.ready >= 0 && w.ready <= w.planes && w.role <= Role::Transport && w.air >= -1 && w.air < int(airHqs.size());
+    for (auto& q : airHqs) ok &= q.nation < kNations && q.parent >= -1 && q.parent < int(airHqs.size()) && q.order.what <= Sortie::Supply && q.order.hq >= -1 && q.order.hq < int(hqs.size()) && cell(q.order.cell);
+    for (auto& m : airMoves) ok &= m.wing >= 0 && size_t(m.wing) < wings.size() && on(m.cell);
     for (auto& t : timeline) ok &= t.nation < kNations && t.against < kNations && t.what <= Turn::Peace;
     for (auto& e : events) ok &= cell(e.cell) && e.nation < kNations && e.other < kNations;
     ok &= holders.empty() || holders.size() == 256;

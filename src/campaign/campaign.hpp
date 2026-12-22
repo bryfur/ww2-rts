@@ -25,6 +25,8 @@ constexpr int kDx[8] = {1, 1, 0, -1, -1, -1, 0, 1}, kDy[8] = {0, 1, 1, 1, 0, -1,
 
 struct City { std::string name; int cell; int people; uint8_t country; bool capital; int garrison = 0; bool strong = false; };      // strong: a place to be besieged, with stores, a garrison or the government in it. People in thousands, 1939 where we know it; men it raises when the enemy comes near
 
+struct Field { int32_t cell = -1; int16_t size = 1; std::string name; };          // an airfield, 1 small to 5
+
 struct Ground {                                                 // never changes; shared by every copy of a war
     int w = 0, h = 0;
     double x0 = 0, y0 = 0;                                      // map metres of the south-west corner
@@ -38,6 +40,7 @@ struct Ground {                                                 // never changes
     std::vector<uint8_t> pact;                                  // 1 beyond the line Germany and the Soviet Union agreed on
     std::vector<int16_t> city;                                  // index, or -1
     std::vector<City> cities;
+    std::vector<Field> fields;
     std::vector<int32_t> landCells;
     size_t size() const { return land.size(); }
     int cellAt(double mapX, double mapY) const;                 // -1 off the grid
@@ -224,20 +227,31 @@ struct Sighting {                                               // everything an
 };
 
 // ---- In the air -----------------------------------------------------------------------------------------------
-constexpr int kZone = 16;                                       // squares a side: 128 km
-enum class Role : uint8_t { Fighter, Bomber, Dive, Recon };
-enum class Sortie : uint8_t { Rest, Superiority, Support, Interdiction, Scout };
-struct Wing {
-    std::string name;
+constexpr int kZone = 4;                                        // squares a side: 32 km
+enum class Role : uint8_t { Fighter, Bomber, Dive, Recon, Transport };        // the economy counts the first four
+enum class Sortie : uint8_t { Rest, Superiority, Support, Interdiction, Scout, Rails, Airfields, Supply };
+struct AirOrder { Sortie what = Sortie::Rest; int hq = -1, cell = -1; };     // for the troops of a corps, army or army group, or at a place. Rest: none of it flies
+struct AirHq {                                                  // an air fleet, division, brigade or district: data/oob/air_units.tsv
+    std::string id, name, commander;
+    uint8_t nation = 0;
+    int16_t parent = -1;
+    bool held = false;                                          // it has an order, and all groups below it follow that
+    AirOrder order;
+};
+struct AirMove { int32_t hour = 0, wing = 0, cell = 0; bool done = false; };       // a squadron that goes abroad once its country is at war: data/oob/air_moves.tsv
+struct Wing {                                                   // a Gruppe, a squadron
+    std::string name, plane;                                    // "I./StG 2", "Ju 87B"
+    int16_t air = -1;                                           // its command, in airHqs
+    int16_t ready = 0;                                          // of `planes`: fit to fly
     uint8_t nation = 0;
     Role role = Role::Fighter;
     int16_t planes = 0, start = 0, quality = 100, reach = 300;  // kilometres
     int32_t cell = -1;                                          // airfield
-    int16_t zone = -1;
+    int32_t zone = -1;
     Sortie sortie = Sortie::Rest;
 };
 constexpr int kSides = 4;                                       // groups of friends at war
-struct Zone { int16_t support[kSides] = {}, harm[kSides] = {}; int8_t control = -1; };        // by the side that flies; per cent
+struct Zone { int16_t support[kSides] = {}, harm[kSides] = {}, planes[kSides] = {}; int8_t control = -1; };        // by the side that flies; per cent
 
 // ---- The rest of the world ------------------------------------------------------------------------------------
 struct Turn {                                                   // one line of data/oob/timeline.tsv
@@ -356,6 +370,12 @@ public:
     std::vector<Hq> hqs;
     std::vector<Unit> units;
     std::vector<Wing> wings;
+    std::vector<AirHq> airHqs;
+    std::vector<AirMove> airMoves;
+    // An air command: from the next morning on all it has does this. Fighters protect whatever the others are told to do.
+    Answer fly(int airHq, const AirOrder& o);
+    void releaseAir(int airHq);
+    const AirHq* airOrder(const Wing& w) const;                 // the order it is under, null: its staffs choose
     std::vector<Turn> timeline;
     std::vector<Answers> answers;                               // never changes: who comes to whose help
     int32_t pactHour = -1;                                      // when the Soviet Union marched up to the agreed line
@@ -549,6 +569,7 @@ private:
     float worth(uint8_t nation, int cell) const;                // of what it believes stands on a square, with the ground's help
     // air.cpp
     void air();
+    void bases();
 
     // All of this is worked out again from the state above, so it is not saved.
     std::vector<int16_t> slot_;                                 // [cell]: index into piles_, or -1

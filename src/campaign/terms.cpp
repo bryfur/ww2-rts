@@ -89,7 +89,7 @@ void Campaign::handOver() {
             }
         }
         if (!left) {
-            for (Wing& w : wings) if (w.nation == h.from) { if (h.army == Terms::Joins) w.nation = h.to; else w.planes = 0; }
+            for (Wing& w : wings) if (w.nation == h.from) { if (h.army == Terms::Joins) w.nation = h.to; else w.planes = w.ready = 0; }
             a.foes = 0, a.friends = 0, a.warSince = -1, a.fallen = true;               // there is no such country any more
             for (Nation& o : nations) o.foes &= ~(1ull << h.from), o.friends &= ~(1ull << h.from);
         }

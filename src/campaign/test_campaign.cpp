@@ -125,7 +125,7 @@ int main(int, char** argv) {
         for (int y = 14; y < 38; y += 3) c.units[size_t(add(c, y % 2 ? 1 : 0, 43, y, 0))].hq = 0;
         for (int y = 15; y < 38; y += 5) c.units[size_t(add(c, 2, 47, y, 350))].hq = 1;
         Wing w;
-        w.name = "bombers", w.nation = 1, w.role = Role::Dive, w.planes = w.start = 90, w.cell = 25 * 90 + 25;
+        w.name = "bombers", w.nation = 1, w.role = Role::Dive, w.planes = w.start = w.ready = 90, w.cell = 25 * 90 + 25;
         c.wings.push_back(w);
         c.begin();
         return c;
@@ -344,6 +344,52 @@ int main(int, char** argv) {
         d.timeline.push_back(t);
         for (int i = 0; i < 100; ++i) d.step();
         check(d.enemies(4, 3) && !d.enemies(2, 4), "who fights one great power does not take on a second for a third country", 1);
+    }
+    {   // The air: groups on fields under commands, fit machines, orders, railways, fields that are lost, supply from above.
+        auto sky = [&] {
+            Campaign c = war();
+            c.wings.clear();
+            c.airHqs = {{"fleet", "Fleet", "", 1, -1, false, {}}, {"division", "Division", "", 1, 0, false, {}}};
+            auto wing = [&](const char* name, uint8_t n, Role r, int planes, int ready, int x, int air) { Wing w; w.name = name, w.nation = n, w.role = r, w.planes = w.start = int16_t(planes), w.ready = int16_t(ready), w.cell = 25 * 90 + x, w.air = int16_t(air), w.reach = 500; c.wings.push_back(w); };
+            wing("bombers", 1, Role::Bomber, 120, 90, 25, 1), wing("dive bombers", 1, Role::Dive, 60, 50, 25, 1), wing("fighters", 1, Role::Fighter, 40, 40, 25, 0), wing("transports", 1, Role::Transport, 60, 60, 25, 0), wing("theirs", 2, Role::Fighter, 30, 25, 65, -1);
+            c.begin();
+            return c;
+        };
+        Campaign a = sky();
+        for (int i = 0; i < 24 * 5; ++i) a.step();
+        const Wing& b = a.wings[0];
+        check(b.zone >= 0 && b.ready < b.planes && b.planes < b.start && b.ready > b.planes / 3, "of the bombers some are lost and more stand in the hangar: fit", b.ready);
+        // An order to the fleet holds for the division below it.
+        const int easton = 25 * 90 + 65;
+        check(a.fly(0, {Sortie::Rails, -1, easton}) == Answer::Yes && a.airOrder(a.wings[1]) == &a.airHqs[0], "a command is told to break a railway", 1);
+        int cut_ = 0, obeyed = 0;
+        for (int i = 0; i < 24 * 6; ++i) { a.step(); cut_ += a.track[size_t(easton)] < 100; if (a.hour % 24 == 6) obeyed += a.wings[0].sortie == Sortie::Rails && a.wings[0].zone == a.zoneOf(easton); }
+        check(obeyed >= 5 && cut_ > 6, "and does nothing else; hours the junction is out of use", cut_);
+        a.fly(1, {Sortie::Rest, -1, -1});
+        for (int i = 0; i < 24 * 5; ++i) a.step();
+        check(a.wings[0].sortie == Sortie::Rest && a.wings[0].ready > a.wings[0].planes * 3 / 4, "a division left on the ground gets its machines back: fit", a.wings[0].ready);
+        Campaign d = sky();
+        d.fly(0, {Sortie::Rest, -1, -1});
+        check(d.load(a.save()) && d.hash() == a.hash() && d.airHqs[1].held, "orders and hangars are saved", 1);
+
+        Campaign f = sky();                                     // bombs on an airfield, and the field itself lost
+        f.fly(1, {Sortie::Airfields, -1, easton});
+        f.fly(0, {Sortie::Rest, -1, -1}), f.fly(1, {Sortie::Airfields, -1, easton});
+        const int before = f.wings[4].planes;
+        for (int i = 0; i < 24 * 3; ++i) f.step();
+        check(f.wings[4].planes < before, "aircraft are caught on their field: left", f.wings[4].planes);
+        const int left = f.wings[4].planes, where = f.wings[4].cell;
+        for (int c : f.ground->landCells) if (f.ground->x(c) < 70 && f.ground->y(c) < 44) f.owner[size_t(c)] = 1;
+        for (int i = 0; i < 24; ++i) f.step();
+        check(f.wings[4].cell != where && f.wings[4].planes < left && f.friends(2, f.owner[size_t(f.wings[4].cell)]), "a lost field: the rest flies out, what cannot fly stays", f.wings[4].planes);
+
+        Campaign s = sky();                                     // a division far ahead, without a road, petrol or shells
+        const int p = add(s, 0, 60, 8, 0, "spearhead");
+        s.begin();
+        for (int k = 0; k < 24; ++k) { Unit& u = s.units[size_t(p)]; u.fuel = 0, u.held = true, u.mission = Mission::Hold, u.target = u.cell; s.step(); }
+        const bool dry = s.units[size_t(p)].fuel == 0;
+        for (int k = 0; k < 24 * 3; ++k) s.step();
+        check(dry && s.units[size_t(p)].fuel > 100 && s.wings[3].planes < 60 + 1, "transport aircraft bring petrol to a spearhead nobody else reaches: thousandths", s.units[size_t(p)].fuel);
     }
     {   // Treaties. The border strip of East is area 1, its middle area 2, the rest of it area 3.
         auto world = [&](bool peace) {

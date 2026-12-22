@@ -224,6 +224,7 @@ std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool a
         g->city[size_t(c)] = int16_t(g->cities.size());
         g->cities.push_back({p.name, c, int(p.people / 1000), p.owner, p.capital != 0});
     }
+    for (auto& b : world.bases) if (!b.port) if (const int c = g->cellAt(b.x, b.y); c >= 0 && g->land[size_t(c)]) g->fields.push_back({c, int16_t(std::clamp(b.size, 1, 5)), b.name});
     return g;
 }
 

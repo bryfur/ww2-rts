@@ -111,6 +111,9 @@ int main() {
     std::vector<Merchant> all;
     c.sea.merchants({0, 0}, 5e6, 0, all);
     check(all.size() > 200 && all.size() < 6000, "merchant ships under way", double(all.size()));
+    std::set<int> kinds;
+    for (auto& m : all) kinds.insert(m.look);
+    check(kinds.size() >= 4 && !kinds.count(-1), "kinds of merchant ships to be seen", double(kinds.size()));
     // Convoys: ships that sail together at one speed, with their escorts beside them, without a leap when the clock strikes.
     while (c.hour < c.start + 9 * 24) c.step();
     std::map<std::tuple<int, int, bool>, std::vector<Merchant>> convoys, later;
@@ -132,6 +135,14 @@ int main() {
             if (d < 4000) ++watched, near = std::max(near, d);
         }
     }
+    // Nobody lies stopped at sea on his way into port, as squadrons did that had lost their way in a fight.
+    int idle = 0, moving = 0;
+    std::vector<int> still(c.sea.squadrons.size(), 0);
+    for (int h = 0; h < 24 * 6; ++h) {
+        c.step();
+        for (size_t k = 0; k < c.sea.squadrons.size(); ++k) if (const Squadron& q = c.sea.squadrons[k]; q.sea() && !q.ships.empty() && c.sea.fit(q) && (q.task.order == Order::Stay || q.task.order == Order::Move)) { ++moving; still[k] = c.sea.lead(int(k), 1800).speed < 0.3 ? still[k] + 1 : 0; if (still[k] > 3) ++idle; } else still[k] = 0;
+    }
+    check(moving > 200 && idle * 100 < moving, "hours stopped on the way home, of so many", double(idle));
     check(most >= 15 && most <= 40, "ships in the largest convoy", double(most));
     check(spread < 14000, "they keep together: metres between two at most", spread);
     check(leap < 5, "and do not leap at the full hour: metres", leap);

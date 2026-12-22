@@ -156,7 +156,7 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
     auto lookOf = [&](const char* table, const std::string& nation, const std::string& cls, const std::string& name, const std::string& kind) {
         const Row* found = nullptr;
         for (auto& r : looks.rows) if (looks.text(r, "table") == table && looks.text(r, "nation") == nation) {
-            if (looks.text(r, "name") == name) { found = &r; break; }
+            if (!name.empty() && looks.text(r, "name") == name) { found = &r; break; }
             if (!found && looks.text(r, "name").empty() && looks.text(r, "class") == cls) found = &r;
         }
         if (found) return model(looks.text(*found, "model"), looks.number(*found, "length", 100), looks.number(*found, "draught", 4));

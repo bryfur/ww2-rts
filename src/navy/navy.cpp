@@ -475,7 +475,9 @@ void Navy::lay(const Shore& s, int k) {
                 if (second < 3600) q.run.push_back({3600, int32_t(way)});
                 break;
             }
-            const bool goes = q.task.order == Order::Patrol || q.task.order == Order::Hunt || q.task.order == Order::Block || q.task.order == Order::Sweep || q.task.order == Order::Raid || q.task.order == Order::Train;
+            const bool goes = q.task.order == Order::Patrol || q.task.order == Order::Hunt || q.task.order == Order::Block || q.task.order == Order::Sweep || q.task.order == Order::Raid || q.task.order == Order::Train
+                // Whoever has been in a fight has lost the way he had, and looks for it again.
+                || q.task.order == Order::Stay || q.task.order == Order::Move || q.task.order == Order::Escape || q.task.order == Order::Lay;
             if (!goes) { q.run.push_back({3600, int32_t(way)}); break; }
             // The next leg is bent on from here.
             const auto run = q.run;

@@ -379,7 +379,8 @@ void Stage::minute(Show& s, int tick) {
         // Works and wire, as he would have them in a battle: looked for where he comes to stand, and once an hour, for days of digging bring wire.
         if (!m.dug || p.kind == campaign::Post::Assault) m.works = m.wire = 0, m.posts = 0;
         else if (back || m.x != wasX || m.y != wasY || int(luck % 60) == tick % 60) {
-            m.works = 0, m.posts = 0, m.wire = m.dug >= 950 && !sim::armoured(m) && !sim::crewed(m) ? 1000 : 0;
+            const auto job = r.groups[size_t(c.group)].job;
+            m.works = 0, m.posts = 0, m.wire = m.dug >= 950 && (job == deploy::Group::Line || job == deploy::Group::Machine) ? 1000 : 0;
             if (c.troop < 0) deploy::behindWalls(m, r, s.now.fortress, r.groups[size_t(c.group)], q.at);
         }
         if (m.works) m.dug = std::max<int16_t>(m.dug, 900);

@@ -292,3 +292,51 @@ def _(m, q):
             tube(m, V(-0.03, s * 0.022, b - 0.022), V(-0.325, s * 0.018, b - 0.052), 0.006, 0.006, 3, C['steel'], BLUED, W, (False, False))
         path(m, [V(-0.325, 0, b + 0.005), V(-0.330, 0, b - 0.11)], [(0.022, 0.006)] * 2, 4, C['steel'], BLUED, W)
         guard(m, q, 0.012, 0.07, b - 0.036, b - 0.075)
+
+
+# ---- Of the smaller armies and Italy ----  measures from memory of the usual tables, not checked against a source yet
+@gun('Vz24', 1.100, 0.590, 'vz. 24: overall 1100 mm, barrel 590 mm (from memory)')
+def _(m, q):
+    bolt_rifle(m, q, -0.315, 0.785, 0.690, wood=srgb('#70492d'), bolt=(0.045, 'out'))
+
+
+@gun('Mannlicher35', 1.110, 0.600, '35.M: overall 1110 mm, barrel 600 mm (from memory)')
+def _(m, q):
+    bolt_rifle(m, q, -0.325, 0.785, 0.720, wood=srgb('#6f4b31'), bolt=(0.02, 'out'), magazine=(0.055, 0.125, -0.070), bands=(0.44, 0.68))
+
+
+@gun('Carcano91', 1.285, 0.780, 'Carcano M91: overall 1285 mm, barrel 780 mm (from memory)')
+def _(m, q):
+    bolt_rifle(m, q, -0.325, 0.960, 0.830, wood=srgb('#76502f'), handguard=(0.27, 0.52), bolt=(0.02, 'out'), magazine=(0.050, 0.130, -0.085), bands=(0.48, 0.78), hood=False)
+
+
+@gun('Zb30', 1.180, 0.672, 'ZB vz. 30: overall 1180 mm, barrel 672 mm (from memory)', right=PISTOL)
+def _(m, q):
+    top_fed(m, q, -0.345, 0.835, srgb('#70492d'), (0.015, 0.012))
+
+
+def side_fed(m, q, butt, muzzle, wood, side, jacket):
+    """A light machine gun with its magazine at the side (1: left)."""
+    b = 0.070
+    if q >= 2:
+        return far(m, q, butt, muzzle, wood)
+    body(m, q, [(butt, b - 0.010, b - 0.130, 0.022), (butt + 0.17, b - 0.002, b - 0.070, 0.021), (-0.060, b + 0.008, b - 0.045, 0.021)], wood, 'wood', 'wood')
+    body(m, q, [(-0.065, b + 0.022, b - 0.045, 0.022), (0.270, b + 0.022, b - 0.040, 0.024)], BLUED)
+    pipe(m, V(0.265, 0, b), V(jacket, 0, b), 0.023, 0.022, 6 if q == 0 else 4)
+    pipe(m, V(jacket, 0, b), V(muzzle, 0, b), 0.013, 0.012, 5 if q == 0 else 3)
+    pistol_grip(m, q, b - 0.045, wood)
+    lo, hi = sorted((side * 0.020, side * 0.170))
+    block(m, V(0.12, lo, b - 0.012), V(0.19, hi, b + 0.014))
+    if q == 0:
+        guard(m, q, 0.012, 0.075, b - 0.045, b - 0.085)
+    bipod(m, q, 0.31, 0.12)
+
+
+@gun('Solothurn31', 1.165, 0.600, '31.M: overall 1165 mm, barrel 600 mm (from memory)', right=PISTOL)
+def _(m, q):
+    side_fed(m, q, -0.345, 0.820, srgb('#6f4b31'), 1, 0.700)
+
+
+@gun('Breda30', 1.232, 0.520, 'Breda 30: overall 1232 mm, barrel 520 mm (from memory)', right=PISTOL)
+def _(m, q):
+    side_fed(m, q, -0.360, 0.872, srgb('#76502f'), -1, 0.560)

@@ -1433,3 +1433,84 @@ def emplacing():
 
 
 emplacing()
+
+
+# ---- Crews in their places ----  the origin is the PLACE, x the way it points: the middle of a hatch at the height of its rim, or the middle of a seat on its top
+def seated(y=0.0, lean=-6, slump=14):
+    p = Pose()
+    p.hips, p.hipr, p.spine = V(0.02, y, 0.105), rot(0, lean), V(0, slump, 0)
+    sling(p, 1)
+    p.weapon = V(0, 0, -3)
+    return p
+
+
+@move('Hatch', 9.0)
+def _(t):                                       # the commander stands in his hatch to the belt, hands on the rim, looks from side to side
+    p = Pose()
+    y = 38 * S(t)
+    p.hips, p.hipr, p.spine = V(-0.02, 0, -0.06), rot(y * 0.2), V(y * 0.35, 5 + 0.8 * S(3 * t), 0)
+    p.head = V(y, 1, 0)
+    for s in (0, 1):
+        g = 1 - 2 * s
+        p.foot[s] = V(0, 0.09 * g, -1.015)
+        p.hand[s] = (V(0.20, 0.27 * g, 0.075), V(0.7, 0.35 * g, -0.45), V(0.5, -0.8 * g, 0.2))
+        p.elbow[s] = V(-0.6, 0.9 * g, 0.1)
+    p.weapon = V(0, 0, -3)
+    return p
+
+
+@move('Hatch', 8.0)
+def _(t):                                       # with glasses at the eyes
+    p = Pose()
+    y = 20 * S(t)
+    p.hips, p.spine, p.head = V(-0.02, 0, -0.06), V(y * 0.6, 3, 0), V(y, 0, 0)
+    r = rot(y)
+    for s in (0, 1):
+        g = 1 - 2 * s
+        p.foot[s] = V(0, 0.09 * g, -1.015)
+        c, _r = chest_point(p, V(0.02, 0, 1.585))
+        p.hand[s] = (c + r @ V(0.115, 0.085 * g, -0.01), r @ unit(V(0.45, -0.28 * g, 0.85)), r @ V(-0.9, -0.2 * g, 0.4))
+        p.elbow[s] = r @ V(0.1, 0.55 * g, -1)
+    p.prop, p.propr = c + r @ V(0.185, 0, 0.07), r
+    p.weapon = V(0, 0, -3)
+    return p
+
+
+@move('DriveCar', 5.0)
+def _(t):                                       # a lorry or car: feet ahead and down, both hands on the wheel (its middle at 0.42, 0, 0.33)
+    p = seated()
+    a = 9 * S(t) + 4 * S(3 * t)                 # small turns of the wheel
+    for s in (0, 1):
+        g = 1 - 2 * s
+        p.foot[s], p.footr[s], p.knee[s] = V(0.62, 0.14 * g, -0.33), V(6 * g, -24, 0), V(0.5, 0.25 * g, 1)
+        q = math.radians(90 * g + a)
+        p.hand[s] = (V(0.33 + 0.05 * math.cos(q), 0.19 * math.sin(q), 0.335 + 0.10 * math.cos(q)), V(0.85, -0.1 * g, 0.2), V(0.25, -0.45 * g, 0.85))
+        p.elbow[s] = V(-0.5, 0.8 * g, -0.8)
+    p.head = V(9 * S(t + 0.2), 3, 0)
+    return p
+
+
+@move('SitSeat', 7.0)
+def _(t):                                       # beside the driver, in a sidecar, on a gun or limber: hands on the knees
+    p = seated(slump=17 + S(2 * t))
+    for s in (0, 1):
+        g = 1 - 2 * s
+        p.foot[s], p.knee[s] = V(0.43, 0.13 * g, -0.42), V(0.6, 0.2 * g, 1)
+        p.hand[s] = (V(0.30, 0.15 * g, 0.115), V(0.85, -0.1 * g, -0.45), V(0.2, -0.75 * g, 0.6))
+        p.elbow[s] = V(-0.4, 1.0 * g, -0.4)
+    p.head = V(-12 + 24 * S(t), 5, 0)
+    return p
+
+
+@move('LaySeat', 4.0)
+def _(t):                                       # the layer on the seat of a gun: eye at the sight, a hand on each wheel
+    p = seated(lean=2, slump=20)
+    a = TAU * t
+    for s in (0, 1):
+        g = 1 - 2 * s
+        p.foot[s], p.knee[s] = V(0.40, 0.17 * g, -0.42), V(0.6, 0.35 * g, 1)
+    p.hand[0] = (V(0.36 + 0.06 * math.cos(a), 0.17, 0.33 + 0.06 * math.sin(a)), V(0.9, -0.1, 0.0), V(0, -0.5, 1))
+    p.hand[1] = (V(0.36, -0.17, 0.33 + 0.02 * S(2 * t)), V(0.9, 0.1, 0.0), V(0, 0.5, 1))
+    p.elbow = [V(-0.3, 1, -0.7), V(-0.3, -1, -0.7)]
+    p.head = V(0, 6, 5)
+    return p

@@ -8,6 +8,7 @@
 #pragma once
 #include "campaign.hpp"
 #include "scenario/field.hpp"
+#include <map>
 
 namespace deploy { class Chart; }
 namespace battlefield {
@@ -21,11 +22,16 @@ std::vector<Clash> clashes(const campaign::Campaign& c, uint8_t nation);        
 
 struct Row { std::string type, company, role; int count = 0; };                 // data/oob/company_layout.tsv
 // company_types.tsv, and behind them the staffs, columns and hospitals of support_units.tsv, cut into companies: those have a `service`.
-struct Kind { std::string name, branch, weapons, vehicles; int men = 0; uint8_t nation = 0; bool inGame = false; std::string service; int horses = 0; };
+struct Kind { std::string name, branch, weapons, vehicles; int men = 0; uint8_t nation = 0; bool inGame = false; std::string service; int horses = 0; int type = -1; };        // type: sim::types, if the battle knows it
 struct Support { std::string type; int kind = 0, count = 0; };                 // of a division type, by structure.tsv: an index into Layout::kinds
 // Where a part of a division really stood on 1 September 1939 at 04:45: positions.tsv. Regiment and battalion count as company_layout.tsv does; 0: not said.
 struct Part { std::string unit, job; int regiment = 0, battalion = 0; double x = 0, y = 0, faceX = 1, faceY = 0, width = 3000; bool line = false; int cell = -1; };       // map metres; line: holds or attacks, else it waits; cell: where the war has the division then
-struct Layout { std::vector<Row> rows; std::vector<Kind> kinds; std::vector<Support> services; std::vector<Part> parts; };
+struct Layout { std::vector<Row> rows; std::vector<Kind> kinds; std::vector<Support> services; std::vector<Part> parts;
+    // For finding things: rows of a division type; a kind by its name; the kinds the battle knows.
+    std::map<std::string, std::vector<int>> rowsOf;
+    std::map<std::string, int> kindOf;
+    std::vector<int> known;
+};
 bool readLayout(const std::string& oob, const campaign::Campaign& c, Layout& out, std::string& error);
 
 struct Share {                                      // how a division is represented in the battle

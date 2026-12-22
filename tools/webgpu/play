@@ -1,14 +1,15 @@
 #!/bin/bash
 # Play the browser build on this machine: starts the server on 127.0.0.1, opens a browser window, and ends both when the window is closed.
-#   tools/webgpu/play [arguments for the game]          PORT=8901, BROWSER=/path/to/chrome, WW2_DATA=map folder change the usual
+#   tools/webgpu/play [arguments for the game]          PORT=8901, BROWSER=/path/to/chrome, WW2_DATA=map folder, BROWSER_FLAGS change the usual
 # The browser gets a profile of its own (your own one is not touched); saved wars are kept in it.
 cd "$(dirname "$(readlink -f "$0")")/../.."
 port=${PORT:-8900} map=${WW2_DATA:-$([ -d /mnt/games/ww2-data/out ] && echo /mnt/games/ww2-data/out || echo "$HOME/ww2-data")}
-[ -f out/web/ww2.wasm ] || { echo "first: WW2_WEBGPU=1 tools/dev/build && tools/dev/build-web"; exit 1; }
+[ -f out/web/ww2.wasm ] || { echo "first: tools/dev/build-web"; exit 1; }
 [ -f "$map/europe.map" ] || { echo "no map in $map: set WW2_DATA"; exit 1; }
 b=$BROWSER
 for c in google-chrome-stable google-chrome chromium chromium-browser microsoft-edge brave-browser; do [ -n "$b" ] || b=$(command -v $c); done
-[ -n "$b" ] || b=$(ls -d "$HOME"/.cache/ms-playwright/chromium-*/chrome-linux64/chrome 2>/dev/null | tail -1)
+own=
+[ -n "$b" ] || { own=--no-sandbox; b=$(ls -d "$HOME"/.cache/ms-playwright/chromium-*/chrome-linux64/chrome 2>/dev/null | tail -1); }     # one that came for tests: this system gives it no sandbox, and it sees no page but ours
 [ -n "$b" ] || { echo "no Chromium or Chrome found: set BROWSER"; exit 1; }
 profile=$HOME/.local/share/ww2-browser
 case $(readlink -f "$b") in *snap*) profile=$HOME/snap/chromium/common/ww2-browser ;; esac       # a snap may not write elsewhere
@@ -17,5 +18,5 @@ python3 tools/webgpu/serve.py --port "$port" --map "$map" & s=$!
 trap 'kill $s 2>/dev/null' EXIT
 sleep 0.5; kill -0 $s 2>/dev/null || { echo "port $port is taken: set PORT"; exit 1; }
 q=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(" ".join(sys.argv[1:])))' "$@")
-"$b" --user-data-dir="$profile" --no-first-run --no-default-browser-check --enable-unsafe-webgpu --enable-features=Vulkan --ignore-gpu-blocklist \
+"$b" --user-data-dir="$profile" --no-first-run --no-default-browser-check --enable-unsafe-webgpu --enable-features=Vulkan --ignore-gpu-blocklist $own $BROWSER_FLAGS \
      --app="http://127.0.0.1:$port/${q:+?$q}" > "$profile/browser.log" 2>&1

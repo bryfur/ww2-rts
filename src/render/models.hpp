@@ -6,7 +6,10 @@
 #include "pack.hpp"
 #include "planting.hpp"
 #include "view.hpp"
+#include <condition_variable>
+#include <mutex>
 #include <span>
+#include <thread>
 #include <vector>
 
 namespace render {
@@ -22,15 +25,20 @@ public:
         uint32_t pose = 0;              // for a skeleton: step, step, share of the second (12, 12, 8 bits); see step()
         float roll = 0;                 // metres made, or radians for a propeller
         int16_t aim = 0, pitch = 0;     // of turrets and guns, 32767 is half a circle
-        uint8_t recoil = 0, stow = 0, burnt = 0, spare = 0;     // 255: all the way back; on the road; burnt out
+        uint8_t recoil = 0, stow = 0, burnt = 0;     // 255: all the way back; on the road; burnt out
+        uint8_t use = 0;                // low four bits: dirt of the road, 15 is plastered; high four: hatches, 15 is open
         uint32_t model = 0;
     };
     // False with a reason if there are no models. `skip`: leave out so many of the finest texture levels, for small graphics cards.
+    // load() reads the shapes and tables and may run on any thread, once; init() waits for nothing if it has. The pages of textures come
+    // later, while one plays, whatever stands in the picture first; until its page is there a model shows in plain colours.
+    bool load(const std::string& file, std::string& error);
     bool init(Gpu& gpu, const std::string& file, Textures land, Format colour, Format depth, int samples, int skip, std::string& error);
     void shutdown();
     ~Models() { shutdown(); }
 
     const Pack& pack() const { return pack_; }
+    bool settled() const { return missing_ == 0; }     // nothing in the last picture lacked its textures
     int find(std::string_view name) const { return pack_.find(name); }
     // A movement (a place in pack().clips) at a moment: phase 0..1 of a round. Blends between the steps.
     uint32_t step(int clip, float phase) const;
@@ -42,7 +50,7 @@ public:
     void draw(Textures land, bool sun = false);         // land: Terrain::land(); not bound in the sun's pass
     // The houses and trees of the map: tiles of Things on the graphics card, as Planting::sort left them.
     struct ThingTile { uint32_t first; const Planted* plan; float x, y, size, fade, z0, z1; };      // its first Thing in the buffer; corner and heights from the eye
-    struct ThingView { const Buffer& things; Textures land; const float (*planes)[4]; float farthest; bool sun; };
+    struct ThingView { const Buffer& things; Textures land; const float (*planes)[4]; float farthest; bool sun; const float (*light)[4]; float shadow; };        // light: the four sides of the shadow map; shadow: how long that of a tree is
     void things(const ThingView& v, std::span<const ThingTile> tiles);
     // Levels of detail change at these distances for something life-sized on a screen 1080 lines high, times `fine`.
     static constexpr float kReach[3] = {150, 500, 2000};
@@ -53,6 +61,22 @@ private:
     struct Batch { uint32_t model, level, first, count; };
     Pack pack_;
     Gpu* gpu_ = nullptr;
+    // Pages of textures on their way: loaders take the one most wanted.
+    enum class State : uint8_t { Away, Coming, Here };
+    struct Page { uint32_t page; bool good; std::vector<uint8_t> base, surface; };
+    void fetch();                                       // a loader
+    void arrive();                                      // one page a frame goes to the graphics card
+    std::vector<std::vector<uint8_t>> raw_;             // from load() to init(): vertices, indices, poses
+    std::vector<Pack::Level> shown_;                    // levels as the graphics card has them: page kNoPage until it is there
+    static constexpr uint32_t kNoPage = ~0u;
+    std::vector<State> state_;
+    std::vector<uint32_t> wish_, asked_;                // how much of each page this frame draws; and the last one did
+    std::vector<Page> come_;
+    std::vector<std::thread> loaders_;
+    std::mutex mutex_;
+    std::condition_variable wake_;
+    bool stop_ = false;
+    int skip_ = 0, missing_ = 0;
     Buffer vertices_, indices_, shapes_, levels_, parts_, poses_;
     Image base_, surface_;
     Textures set_;                                      // the two above

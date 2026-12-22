@@ -25,25 +25,27 @@ SKINS = [tone('#c79a7c'), tone('#b98a69'), tone('#d0a88c')]
 def settle(m):
     """Sets the head a little deeper between the shoulders, and what the hands hold where its bone rests."""
     p = np.concatenate(m.p)
-    for k in (WEAPON, PROP):
-        p[np.array(m.b0) == k] += JOINT[k]
+    bone = np.array(m.b0)
+    for k in (WEAPON, PROP, STRAP, STRAP + 1, STRAP + 2, BILEG, BILEG + 1):
+        p[bone == k] += JOINT[WEAPON] if STRAP <= k < BILEG else JOINT[k]
     on = np.array(m.b0) == HEAD
     p[on, 2] -= 0.014 * np.array(m.w)[on]
     m.p = [p]
     return m
 
 
-def soldier(q, d, weapon=None, hat=None, gear=(), skin=0):
+def soldier(q, d, weapon=None, hat=None, gear=(), skin=0, build=0):
     """d: the dress. hat: (name, tints...) if not that of the dress. gear: functions of (mesh, level, dress)."""
     m = Mesh()
-    b.THICK = d.get('cut', {}).get('thick', 0.0)
+    stout = (0.0, 0.009, -0.006, 0.004)[build % 4]           # one man is stouter than another, and each has his own face
+    b.THICK, b.FACE = d.get('cut', {}).get('thick', 0.0) + stout, b.FACES[build % 4]
     name, *tints = hat or d['hat']
     put, covered = g.HATS[name]
     s = SKINS[skin]
     b.head(m, q, s, covered)
     b.hands(m, q, s * (1.0 if skin != 1 else 1.05))
     tall, leather, wrap = d['boots']            # 'tall', 'wrapped' or 'low', their leather, the tint of puttees
-    b.trousers(m, q, d['legs'], flare=d.get('flare', 0.0), shins=leather if tall == 'tall' else wrap if tall == 'wrapped' else d['legs'], low=0.388 if tall != 'low' else 0.10)
+    b.trousers(m, q, d['legs'], grow=1 + stout * 7, flare=d.get('flare', 0.0), shins=leather if tall == 'tall' else wrap if tall == 'wrapped' else d['legs'], low=0.388 if tall != 'low' else 0.10)
     if tall == 'tall':
         b.boots(m, q, leather)
     elif tall == 'wrapped':
@@ -51,8 +53,8 @@ def soldier(q, d, weapon=None, hat=None, gear=(), skin=0):
     else:
         b.boots(m, q, leather, shaft=0.17)
     b.pelvis(m, q, d['legs'], full=d['skirt'] is None)
-    b.jacket(m, q, d['coat'], d['upper'], d['skirt'], **d.get('cut', {}))
-    b.sleeves(m, q, d['coat'], grow=d.get('sleeve', 1.0))
+    b.jacket(m, q, d['coat'], d['upper'], d['skirt'], **dict(d.get('cut', {}), thick=b.THICK))
+    b.sleeves(m, q, d['coat'], grow=d.get('sleeve', 1.0) + stout * 7)
     b.collar(m, q, d['collar'][0], d['collar'][1])
     if d.get('straps') is not None:
         b.shoulder_straps(m, q, d['straps'][0], d['straps'][1])
@@ -186,16 +188,24 @@ B_KIT = (b_pouch, b_mask, ystraps, s_bottle, on(lambda q, d: g.side_bag(q, d['ca
 SLOVAK = dict(POLISH, hat=('wz31', tone('#545a41')), coat=tone('#6f6e50'), legs=tone('#6c6a4d'), collar=(tone('#6f6e50'), 'patches'), straps=(tone('#6f6e50'), 'cloth'), boots=('wrapped', P_BOOT, tone('#66644a')))
 
 
-def look(d, weapon=None, gear=(), hat=None, skin=0):
-    return lambda q: soldier(q, d, weapon, hat, gear, skin)
+# ---- Romania, Hungary, Italy ----  first versions: Romanian khaki close to the British (Goonhammer's painting guide), rifle vz. 24 and ZB 30 (North Star Figures);
+# all the rest from general knowledge, not checked against a source
+ROMANIAN = dict(POLISH, hat=('m27', tone('#5a5c42')), coat=tone('#75694a'), legs=tone('#6f6446'), collar=(tone('#75694a'), 'patches'), straps=(tone('#75694a'), 'cloth'), boots=('wrapped', P_BOOT, tone('#6b6045')), roll=tone('#6e6349'))
+HUNGARIAN = dict(POLISH, hat=('stahlhelm', tone('#575a42')), coat=tone('#7a6b4b'), legs=tone('#75674a'), collar=(tone('#7a6b4b'), 'patches'), straps=(tone('#7a6b4b'), 'cloth'), boots=('wrapped', P_BOOT, tone('#6e6247')), roll=tone('#6e6249'))
+ITALIAN = dict(POLISH, hat=('m33', tone('#5b6054')), coat=tone('#6b7062'), legs=tone('#696e61'), flare=0.025, collar=(tone('#6b7062'), 'patches'), straps=(tone('#6b7062'), 'cloth'), belt=(tone('#6f7460'), '#85806a'), leather=tone('#6f7460'),
+               boots=('wrapped', P_BOOT, tone('#666b5e')), canvas=tone('#7c7d68'), roll=tone('#6a6f62'))
+
+
+def look(d, weapon=None, gear=(), hat=None, skin=0, build=None):
+    return lambda q: soldier(q, d, weapon, hat, gear, skin, skin if build is None else build)
 
 
 def armed(name, d, rifle, lmg, sets, gunner, bare_sets=None, hats=None):
     """The three models of a dress: with the rifle, the light machine gun, bare hands. sets: the gear of each variant."""
     hats = hats or [None] * len(sets)
-    LOOKS[name + 'Rifle'] = [look(d, rifle, s, h, i % 3) for i, (s, h) in enumerate(zip(sets, hats))]
-    LOOKS[name + 'Lmg'] = [look(d, lmg, gunner, h, (i + 1) % 3) for i, h in enumerate(hats[:2])]
-    LOOKS[name + 'Bare'] = [look(d, None, s, h, i % 3) for i, (s, h) in enumerate(zip(bare_sets or sets, hats))]
+    LOOKS[name + 'Rifle'] = [look(d, rifle, s, h, i % 3, i) for i, (s, h) in enumerate(zip(sets, hats))]
+    LOOKS[name + 'Lmg'] = [look(d, lmg, gunner, h, (i + 1) % 3, i + 1) for i, h in enumerate(hats[:2])]
+    LOOKS[name + 'Bare'] = [look(d, None, s, h, i % 3, i + 2) for i, (s, h) in enumerate(zip(bare_sets or sets, hats))]
 
 
 LOOKS = {}
@@ -204,10 +214,29 @@ armed('Polish', POLISH, 'Kb29', 'Wz28', [P_FIGHT, P_MARCH, P_FIGHT + (bottle,)],
 armed('Uhlan', UHLAN, 'Kbk29', 'Wz28', [U_KIT, U_KIT + (bottle,)], (tools, pistol_l, bread, gas_bag(98), bandolier(1)))
 armed('Soviet', SOVIET, 'Mosin', 'DP', [S_FIGHT, S_FIGHT, S_PACK, S_BELT], S_GUNNER, [S_BELT, S_BELT, S_BELT], [None, S_CAP, None, S_CAP])
 armed('SovietRider', S_RIDER, 'Mosin', 'DP', [(twin, webbing(-1), bandolier(1)), (twin, webbing(-1), bandolier(1))], (tools, webbing(-1), s_pans), None, [None, S_CAP])
-armed('French', FRENCH, 'Mas36', 'Fm2429', [F_KIT, F_KIT], F_KIT[1:])
+armed('French', FRENCH, 'Lebel86', 'Fm2429', [F_KIT] * 4, F_KIT[1:])
+for i, rifle in enumerate(('Lebel86', 'Berthier07', 'Berthier07', 'Mas36')):         # old rifles for most, the new one for some
+    LOOKS['FrenchRifle'][i] = look(FRENCH, rifle, F_KIT, None, i % 3, i)
+LOOKS['FrenchBare'] = LOOKS['FrenchBare'][:3]
 armed('British', BRITISH, 'LeeEnfield', 'Bren', [B_KIT, B_KIT], B_KIT)
 armed('Slovak', SLOVAK, 'Kar98k', 'Wz28', [P_FIGHT, P_MARCH], P_GUNNER)
+armed('Romanian', ROMANIAN, 'Vz24', 'Zb30', [P_FIGHT, P_MARCH], P_GUNNER)
+armed('Hungarian', HUNGARIAN, 'Mannlicher35', 'Solothurn31', [P_FIGHT, P_MARCH], P_GUNNER)
+armed('Italian', ITALIAN, 'Carcano91', 'Breda30', [P_FIGHT, P_MARCH], P_GUNNER)
+
+def winter(d, colour, hem=0.36):
+    """The same man in his greatcoat."""
+    return dict(d, coat=tone(colour), upper='coat_upper', skirt='coat_skirt', cut=dict(hem=hem, z0=0.34, flare=0.045, thick=0.012), sleeve=1.12, collar=(tone(colour), 'patches'))
+
+
+for name, d, rifle, colour, kit in (('Slovak', SLOVAK, 'Kar98k', '#6c6a4d', P_FIGHT), ('Romanian', ROMANIAN, 'Vz24', '#716548', P_FIGHT), ('Hungarian', HUNGARIAN, 'Mannlicher35', '#766748', P_FIGHT), ('Italian', ITALIAN, 'Carcano91', '#676c5f', P_FIGHT),
+                                    ('British', BRITISH, 'LeeEnfield', '#6f6349', (three, b_mask, s_bottle)), ('French', dict(FRENCH, roll=tone('#6e6348')), 'Berthier07', '#6f6449', F_KIT[:-1] + (rolled_coat,))):
+    LOOKS[name + 'Winter'] = [look(winter(d, colour), rifle, kit, None, i, i) for i in (0, 1)]
 LOOKS.update(
+    GermanAtRifle=[look(GERMAN, 'PzB39', G_GUNNER)],
+    GermanLeader=[look(G_OFFICER, 'P08', (pistol_l, glasses, maps), ('stahlhelm', tone('#4b5044')), i, i) for i in (0, 1)],          # officers in the fight, pistol in hand
+    PolishLeader=[look(UHLAN, 'Vis35', (pistol_r, glasses, maps, bandolier(1)), ('wz31', tone('#626044')), i, i) for i in (0, 1)],
+    SovietLeader=[look(S_RIDER, 'Nagant95', (pistol_r, glasses, maps, bandolier(1)), S_CAP if i else None, i, i) for i in (0, 1)],
     GermanOfficer=[look(G_OFFICER, None, (pistol_l, glasses, maps, bandolier(-1))), look(G_OFFICER, None, (pistol_l, maps), ('stahlhelm', tone('#4b5044')), 1)],
     GermanNco=[look(GERMAN, 'MP38', (tools, glasses, maps, bread, tin, ystraps), None, 1)],
     GermanMedic=[look(GERMAN, None, (tools, glasses, bread, bottle, tin, armband('#cfcabd')), None, 2)],        # a plain white band; the red cross itself is protected and left off

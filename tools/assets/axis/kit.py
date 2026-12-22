@@ -181,7 +181,7 @@ class Part:
 
 class Vehicle:
     def __init__(s, name, level):
-        s.name, s.level, s.parts, s.places, s.copies, s.tracks, s.stretch = name, level, {}, [], [], [], None
+        s.name, s.level, s.parts, s.places, s.copies, s.tracks, s.stretch, s.props = name, level, {}, [], [], [], None, {}
 
     def seg(s, n):
         """Sides of a round thing that has n at level 0."""
@@ -345,10 +345,25 @@ def belt(pts, n):
     return [(float(a), float(b)) for a, b in zip(np.interp(t, s, p[:, 0]), np.interp(t, s, p[:, 1]))], float(s[-1] / n)
 
 
-def make(name, build, scheme, seed=(0, 0, 0), out='out/assets/axis'):
+def check(name, levels, kind):
+    """The checks of common/ on the bare geometry: seconds instead of the minutes of a bake."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+    from common import finish; import importlib; F = importlib.import_module('common.finish'); raws = []
+    for v, col, obs, n in levels:
+        p = []
+        for o in obs.values():
+            o.data.calc_loop_triangles(); co = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', co); t = np.empty(len(o.data.loop_triangles) * 3, np.int32); o.data.loop_triangles.foreach_get('vertices', t)
+            m = np.array(o.matrix_world); p.append((co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3])[t])
+        p = np.concatenate(p).astype(np.float32); g = np.cross(p[1::3] - p[::3], p[2::3] - p[::3]); raws.append({'p': p, 'n': np.repeat(g / np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-9), 3, 0)})
+    lo, hi = np.min([r['p'].min(0) for r in raws], 0), np.max([r['p'].max(0) for r in raws], 0)
+    m = {'name': name, 'kind': kind, 'lo': lo, 'hi': hi, 'levels': [{} for _ in raws]}; F.check(m, raws); print('  outline kept:', [l.get('fit') for l in m['levels'][1:]])
+
+
+def make(name, build, scheme, seed=(0, 0, 0), kind='vehicle', out='out/assets/axis'):
     """Everything for one vehicle: four levels, places, the counts, then maps, export and sheet by common/."""
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     os.makedirs(out, exist_ok=True); new_scene(); paint.scheme(scheme, seed); top = collection(name); levels = [raise_level(build, name, L, top) for L in range(4)]
+    for k, x in levels[0][0].props.items(): top[k] = x
     for n, at, fwd, parent in levels[0][0].places:
         e = bpy.data.objects.new(n, None); top.objects.link(e); e['part'] = n; e.empty_display_size = .2; e.rotation_euler = fwd.to_track_quat('X', 'Z').to_euler()
         ps = levels[0][0].parts; e.location = at - (ps[parent].pivot if parent in ps else Vector())
@@ -364,9 +379,9 @@ def make(name, build, scheme, seed=(0, 0, 0), out='out/assets/axis'):
         by = {}
         for o in levels[L][2].values(): k = o['part'].rstrip('0123456789'); by[k] = by.get(k, 0) + len(o.data.loop_triangles)
         print(f'  level {L}:', by, 'OVER BUDGET' if levels[L][3] > BUDGET[L] else '')
-    if 'check' in args: return                                  # only the counts
+    if 'check' in args: return check(name, levels, kind)
     if 'look' in args:                                          # quick pictures of the shape with the materials as they are; without: maps, export and sheet
         import looks; looks.sheet(name, levels, os.path.join(out, 'look'), args); return
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
     from common import finish
-    finish(top, family='axis', kind='vehicle')
+    finish(top, family='axis', kind=kind)

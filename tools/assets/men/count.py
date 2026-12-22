@@ -3,7 +3,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import body, gear, arms, dress, horse, kit, paint, moves, skel
-LIMIT = {'man': (2800, 700, 150, 40), 'horse': (3000, 900, 200, 50)}
+LIMIT = {'man': (2800, 730, 160, 40), 'horse': (3000, 900, 200, 50)}
 names = sys.argv[1:]
 for kind, table in (('man', dress.LOOKS), ('horse', horse.LOOKS)):
     for name, looks in table.items():

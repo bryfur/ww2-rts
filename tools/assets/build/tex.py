@@ -122,7 +122,7 @@ def tiles(h, w, seed=80, kind='plain', tones=((.35, .20, .155), (.565, .345, .26
     r = np.floor(y / a).astype(int); f = y / a % 1; off = 0 if kind == 'pan' else .5 * (r % 2)
     u = x / b + off; c = np.floor(u).astype(int) % nx; g = u % 1
     t = rnd(nx * ny, seed)[r * nx + c]
-    col = lerp(tones[0], tones[1], np.clip(t * .65 + (noise(h, w, seed + 1, h * .55, (1, 1), 2) - .5) * 1.3 + .2, 0, 1))
+    col = lerp(tones[0], tones[1], np.clip(t * .75 + (noise(h, w, seed + 1, h * .8, (1, 1), 2.4) - .5) * .55 + .2, 0, 1))
     if kind == 'pan': s = .74 + .34 * np.sin(np.pi * np.clip(g * 1.25, 0, 1)) - .22 * step(.8, .98, g)      # the S of a pantile
     else: s = 1 - .40 * np.exp(-(np.minimum(g, 1 - g) * b / 1.1) ** 2)
     lip = .05 * PPM if kind != 'pan' else .06 * PPM

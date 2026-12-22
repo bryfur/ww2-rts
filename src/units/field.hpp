@@ -130,7 +130,7 @@ struct Fallen {
     uint8_t clip;
     bool known;                                 // to the other side
     sim::Side side;
-    int company, item;                          // item -1: from before we were watching
+    int company, item;                          // company -1: of nobody here. item -1: from before we were watching
     float most = 1e9f;                          // it is drawn no larger than this
     float x, y, ox, oy;                         // lies at x + ox * drawn size: beside its gun, or along its train
     float heading, aim;
@@ -159,6 +159,7 @@ public:
     void show(const sim::Battle& before, const sim::Battle& now);
     // What each company is dressed as, if not as its type in the battle; set before the first minute. May be empty, or hold nulls.
     std::vector<const Cast*> dress;
+    bool heir = false;                          // `fallen` and `holes` come from whoever drew this ground before: beginning anew leaves them
     bool quiet = false;                         // nobody fights here by the battle's rules: whoever is missing is just not there
     void beat(const sim::Battle& before, const sim::Battle& now);
     const std::vector<Body>& bodies(int company) { return bodies(tracks[size_t(company)], tracks[size_t(company)].seed); }

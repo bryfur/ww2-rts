@@ -103,6 +103,7 @@ void Models::fetch(bool first) {
     const bool far = pack_.far();
     if (far && first) {
         { std::unique_lock l(mutex_); wake_.wait(l, [&] { return stop_ || wanted_ || frames_ > kFirst; }); if (stop_) return; }
+        { std::lock_guard l(mutex_); map::later = !wanted_; }
         std::vector<std::vector<uint8_t>> raw;
         if (!readShapes(raw)) fprintf(stderr, "the shapes of the models are damaged: none are drawn\n");
         std::lock_guard l(mutex_);
@@ -121,6 +122,7 @@ void Models::fetch(bool first) {
                 return !left || (best >= 0 && come_.size() < 2);       // unpacked pages are large
             });
             if (stop_ || !left) return;
+            map::later = !asked_[size_t(best)];
             p.page = uint32_t(best), state_[size_t(best)] = State::Coming;
         }
         p.base.resize(pack_.pageBytes()), p.surface.resize(pack_.pageBytes());

@@ -119,8 +119,9 @@ void Ui::drawRecord(Paint& p, app::Game& g) {
         map::project(f.lon, f.lat, x, y);
         const Pixel q = p.at({x, y});
         if (!q.ok || q.x < 0 || q.y < 0 || q.x > p.v.w || q.y > p.v.h) continue;
-        p.t.disc(q.x, q.y, 4.5f * s, alpha(kHalo, 0.9f * a), 0), p.t.disc(q.x, q.y, 3 * s, alpha(kInk, a), 0);
-        if (std::hypot(q.x - mx_, q.y - my_) < 9 * s) remembered_ = int(i);
+        // A small stone, so that nobody takes it for a town.
+        p.t.box(q.x - 4 * s, q.y - 9.5f * s, q.x + 4 * s, q.y + 1.5f * s, alpha(kHalo, a)), p.t.box(q.x - 2.7f * s, q.y - 8.2f * s, q.x + 2.7f * s, q.y + 0.2f * s, alpha(kInk, a));
+        if (std::hypot(q.x - mx_, q.y - 4 * s - my_) < 10 * s) remembered_ = int(i);
     }
 }
 void Ui::recordTag(const app::Game& g, std::string& a, std::string& b) const {

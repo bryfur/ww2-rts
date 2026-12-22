@@ -1,3 +1,4 @@
+# start: --front
 # What the own government wants lies on the desk from January 1936: the Rhineland put off, the help for Spain refused, and the page of the year on New Year's morning. For ww2 --front --play with WW2_SAVES naming an empty folder.
 wait 1
 click @menu:Before_the_war

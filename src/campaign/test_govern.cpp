@@ -128,12 +128,12 @@ int main(int, char** argv) {
         else {
             int papers = 0, steps = 0, last = c.since(), gap = 0, up = 0;
             std::set<std::string> seen;
-            while (c.since() < 4 * 365 * 24 && !c.nations[fr].foes && !(steps && c.since() > last + 40 * 24)) {
+            while (c.since() < 4 * 365 * 24 && !c.nations[fr].foes && !(steps && c.since() > 900 * 24)) {
                 if (c.hour % 24 == 7) for (auto& m : memos(c)) if (seen.insert(m.id).second) {
                     ++papers, gap = std::max(gap, (c.since() - last) / 24), last = c.since();
-                    if (m.id.find(":raise:") != std::string::npos) {
+                    if (const bool case_ = m.id.find(":case:") != std::string::npos; case_ || m.id.find(":raise:") != std::string::npos) {
                         if (!steps++) { printf("      %s, %s\n      %s\n", dateOf(c.hour / 24).c_str(), m.title.c_str(), m.text.c_str()); for (auto& a : m.answers) printf("        - %s: %s\n", a.word.c_str(), a.price.c_str()); }
-                        sign(c, m.id, 1);
+                        sign(c, m.id, case_ ? 0 : 1);           // no further than the border
                     }
                 }
                 c.step();
@@ -160,7 +160,7 @@ int main(int, char** argv) {
             const int before = r.called(fr);
             for (int h = 0; h < 48; ++h) r.step();
             check(rhine && took && before >= 0, "France can mobilise over the Rhineland without being asked, once: waves under orders", before + 1);
-            check(steps > 0 && !up, "France before the war: asked to call men up, refused each time, and nobody is called: times asked", steps);
+            check(steps > 0 && !up, "France before the war: asked how far to go, never further than the border, and nobody is called: times asked", steps);
         }
     }
     {   // The leaning towards history is one number, and the game runs without it.

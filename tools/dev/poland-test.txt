@@ -1,3 +1,4 @@
+# start: --country Poland
 # A war that is lost: as Poland to the end, the account of it, and from there to the front page. For ww2 --country Poland --play; nobody can choose Poland on the front page.
 wait 2
 key 4

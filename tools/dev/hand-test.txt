@@ -1,3 +1,4 @@
+# start: --front
 # What a hand does in the first ten minutes of a game begun from the front page: ships, divisions, companies, the right button, Escape, a save opened. For the
 # real window (tools/dev/drive SIZE this --front) and for ww2 --front --play, with WW2_SAVES naming an empty folder.
 wait 2

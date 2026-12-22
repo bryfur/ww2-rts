@@ -1,0 +1,52 @@
+# What the answers to questions.tsv do (docs/questions.md). One row for each answer that can be given; `choice` counts the answers there from the left. An answer that is missing here is not offered, because the program
+# cannot make it true: the reason stands behind the last answer of its question. All sizes are ours; none was fitted to a date.
+# **What history chose (the star there) does nothing here:** the world as it is reckoned without a player is already the one in which it was chosen, and the aims were fitted to that. So silence, and a state nobody leads, are the same
+# world, and every other answer says by how much it differs from it. Where the text has no star, silence changes nothing.
+# needs    as in data/states/acts.tsv; the first row of a question counts
+# effects  several by ;  A size without `for N` (quarters) is for good
+#          pace X N for Q   X raises its divisions so many per cent faster (States::pace)      word X N Y our word to X weighs N points, against Y   press X   X stands alone in talks, we tell it to give way
+#          alarm X N        X trusts us less by N points, or more                             will N     our own firmness                   offer O N an offer when Moscow chooses gains N points
+#          fact ID          that act of ours is done                                          call N     calls up: 1 the cover, 2 a part, 3 everybody
+#          dial KEY N%      a dial of our economy (nation::set) at so many per cent of what it is; =N: at N. Asked only while France keeps books
+# act, ID, 2   the answer between yes and no to one of our acts (papers.tsv, `later`): another course, or `wait DAYS`. `instead`: this in place of the act. Without a row it is "Not yet", and comes back in three months
+quarter	topic	choice	needs	effects	note
+1936Q2	The strikes	1	from:1936-05-04,!war:FR		
+1936Q2	The strikes	2		dial week =45 for 10	To leave it to employers and unions is missing: no rule says how long works stand still
+1936Q3	The gold franc	1	!war:FR		
+1936Q3	The gold franc	3		dial money =1000 for 8	Control of capital and trade is missing: gold that is taken out of the country is no figure of its own here
+1936Q3	Credits for arms	1	!war:FR	dial floor.tanks 150% for 8;dial steel.tanks 150% for 8;dial floor.planes 85% for 8	
+1936Q3	Credits for arms	2		dial floor.planes 140% for 8;dial steel.planes 140% for 8;dial floor.tanks 75% for 8	
+1936Q3	Credits for arms	3		dial invest.floor 170% for 8;dial floor.tanks 80% for 8;dial floor.planes 85% for 8	Concrete is missing: works do not grow out of steel yet (campaign)
+1936Q4	A loan to Poland	1	!war:PL,!war:FR		
+1936Q4	A loan to Poland	2		pace PL -12 for 12;pace FR 8 for 8	The third, to tie it to staff talks and manners towards Prague, is missing: Warsaw's refusal and its manners are no rule here
+1937Q1	A loan for defence	1	frenchprogramme,!war:FR		
+1937Q1	A loan for defence	2		pace FR -5 for 4;will -3	
+1937Q1	A loan for defence	3		pace FR -25 for 6	
+1937Q2	Aircraft or workshops	1	!war:FR	dial floor.planes 125% for 3;dial invest.floor 75% for 3	
+1937Q2	Aircraft or workshops	2		dial invest.floor 150% for 4;dial floor.planes 70% for 4	Private makers are missing: the economy knows no owners
+1938Q1	Aircraft: how many and which	1	!war:FR		
+1938Q1	Aircraft: how many and which	2		dial mix.leo45 =1200 for 8;dial mix.ms406 60% for 8	
+1938Q1	Aircraft: how many and which	3		dial abroad.arms 300% for 6;dial floor.planes 90% for 4	
+1938Q2	What the word to Prague is worth	2	held:austria,!held:sudetenland,!war:FR,!war:CZ	word CZ 35 DE;alarm DE 4	
+1938Q2	What the word to Prague is worth	3			A plan for an attack in the Saar is missing: the staffs' plans hang on no paper yet (campaign)
+1938Q4	American aircraft	1	!war:FR		
+1938Q4	American aircraft	2		dial abroad.arms 50% for 6;dial invest.floor 120% for 4	
+1938Q4	American aircraft	3		dial abroad.arms 10% for 6	
+1938Q4	The forty hours	1	!war:FR		
+1938Q4	The forty hours	2		dial week =43 for 4	
+1938Q4	The forty hours	3		dial week =41 for 6	
+1939Q1	Beyond the plan	1	!war:FR		
+1939Q1	Beyond the plan	3		dial floor.planes 80% for 4;dial spares 160% for 4	Crews are missing: aircraft fly here as long as there are aircraft
+1939Q2	Moscow	1	broken:DE,!pactberlin,!alliance,!moscow,!war:FR	offer alliance 12;alarm PL 6	
+1939Q2	Moscow	2		offer alliance 4	
+1939Q2	Moscow	3			This is what was done, though the text has no star
+1939Q3	Skilled hands	1	war:FR-DE		
+1939Q3	Skilled hands	2		dial comb 160% for 4;dial protect 85% for 4	
+1939Q3	Skilled hands	3		dial comb 50% for 4;dial protect 70% for 4	
+1940Q1	Shells	1	war:FR-DE	dial floor.ammo 130% for 3;dial steel.ammo 130% for 3;dial floor.tanks 80% for 3;dial floor.trucks 80% for 3	
+1940Q1	Shells	3			To trust the stock is what comes without an order. Shells from America: an order of a number is not there yet (nation)
+act	chamber	2		wait 90	
+act	frenchprogramme	2		pace FR -10 for 16	Nine thousand million instead of fourteen
+act	guaranteefr	2		wait 60	
+act	polishconvention	2		instead;pace PL 8 for 4;pace FR -4 for 4	
+act	nopeacealone	2		wait 60	

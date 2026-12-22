@@ -157,7 +157,7 @@ void Theatre::update(View& v, Game& g) {
 
 // Answers first; then, once a day, whatever lies open. What was answered or came to nothing is taken away.
 void Theatre::chancellery(Game& g) {
-    auto his = [](const std::string& id) { return id.starts_with("act:") || id.starts_with("order:"); };
+    auto his = [](const std::string& id) { return id.starts_with("act:") || id.starts_with("order:") || id.starts_with("matter:"); };        // chancellery.cpp
     for (size_t k = 0; k < g.answers.size();) {
         const app::PaperAnswer a = g.answers[k];
         if (!his(a.id)) { ++k; continue; }
@@ -170,6 +170,7 @@ void Theatre::chancellery(Game& g) {
     auto mix = [&](int64_t v) { stamp = (stamp ^ uint64_t(v)) * 1099511628211ull; };
     if (war_->cabinets) {
         for (auto& a : war_->asks()) mix(a.row), mix(a.due);
+        mix(war_->cabinets.states.before().matter), mix(war_->cabinets.states.before().due);
         for (auto& a : war_->cabinets.states.choices()) mix(a.question), mix(a.kind), mix(a.with), mix(a.due);        // also what others begin: a war he may stand by
         for (size_t i = 0; i < war_->cabinets.data->questions.size(); ++i) if (const auto& k = war_->cabinets.states.crisis(int(i)); k.stage) mix(int64_t(i) << 8 | k.stage), mix(k.due), mix(k.deed);
     }

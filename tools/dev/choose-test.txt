@@ -1,3 +1,4 @@
+# start: --front
 # Every country of the front page, in both starts: it begins as the one that was chosen, its lists open, and the clock runs for two days. Then by the keys alone.
 # ww2 --front --play with WW2_SAVES naming an empty folder.
 wait 1

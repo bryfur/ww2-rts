@@ -1,3 +1,4 @@
+# start: --companies
 # The war fought by companies, for ww2 --companies --play and tools/dev/drive SIZE tools/dev/companies-test.txt --companies. Every fight of the war is one, whether anybody looks or not.
 wait 2
 key Home

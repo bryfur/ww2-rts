@@ -118,6 +118,7 @@ void Field::stand(const sim::Battle& b, const sim::Battle* before, int i, Stance
         }
         return;
     }
+    if (o.form == Rest && t.near) lodge(b, i, o, before && p.form == Rest && !o.moving ? &p : nullptr);
     if (o.form != Column) return;
     if (t.near && follow(b, c, t, o, before && p.form == Column && p.led ? &p : nullptr)) return;
     if (before && p.form == Column && !o.moving && !p.way.empty()) {              // a halt: the road ahead may be changing, but nobody stirs yet
@@ -151,6 +152,25 @@ void Field::stand(const sim::Battle& b, const sim::Battle* before, int i, Stance
     std::reverse(back.begin(), back.end());
     o.here = arc(back);
     o.way = std::move(back), o.way.insert(o.way.end(), front.begin() + 1, front.end());
+}
+
+// The street the vehicles of a company at rest stand in. Whoever comes later parks further on.
+void Field::lodge(const sim::Battle& b, int i, Stance& o, const Stance* p) {
+    if (!roads || !roads->known()) return;
+    if (p && !p->street.empty()) { o.street = p->street, o.kerb = p->kerb; return; }
+    Spot on;
+    float along = 0;
+    if (!roads->near({o.x, o.y}, 170, on, nullptr, &along)) return;
+    Way back, front;
+    const float dx = std::cos(along) * 260, dy = std::sin(along) * 260;
+    if (!roads->lead(b.ground, on, {{on.x - dx, on.y - dy}}, true, back) || !roads->lead(b.ground, on, {{on.x + dx, on.y + dy}}, true, front)) return;
+    back.turn(), o.street = std::move(back), o.street.join(front);
+    float taken = 0;
+    for (int v = 0; v < i; ++v) {
+        const Track& q = tracks[size_t(v)];
+        if (q.cast && q.s[2].form == Rest && !q.s[2].street.empty() && hyp(q.s[2].x - o.x, q.s[2].y - o.y) < 260) taken += float(std::count_if(q.cast->items.begin(), q.cast->items.end(), [](const Item& it) { return it.role == Item::Transport || it.role == Item::Fighting; })) * 5.5f;
+    }
+    o.kerb = std::fmod(taken, std::max(60.0f, o.street.length() - 80));
 }
 
 // Along the roads. The first time it looks for them ahead and behind; from then on its way only grows at the front.
@@ -231,8 +251,9 @@ void Field::attend(const sim::Battle& before, const sim::Battle& now, int i, boo
     bool any = false;
     for (int k = 1; k <= 2; ++k) {
         Stance& s = t.s[k];
-        if (s.form != Column || t.cast->travel == Travel::Rail) continue;
         const sim::Battle& b = k == 1 ? before : now;
+        if (s.form == Rest) { lodge(b, i, s, k == 2 && t.s[1].form == Rest && !s.moving ? &t.s[1] : nullptr), any = true; continue; }
+        if (s.form != Column || t.cast->travel == Travel::Rail) continue;
         t.lag = 0;
         if (!follow(b, b.companies[size_t(i)], t, s, k == 2 && t.s[1].form == Column && t.s[1].led ? &t.s[1] : nullptr)) continue;
         const Spot q = s.road.point(s.here);
@@ -349,6 +370,10 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
         land.settle(x, y, room(c.items[i], s, c.travel) + (s.moving || man(c.items[i].model) ? 0 : 0.6f), wade);
         t.kept[size_t(memory)][i] = {ax, ay, key, x, y, by};
     };
+    // At rest a company is quartered: squads and horses in yards or under trees, vehicles along the street.
+    const bool quarters = known && s.form == Rest && !s.moving;
+    const std::vector<Land::Yard> yards = quarters ? land.yards(s.x, s.y, 130, 24) : std::vector<Land::Yard>{};
+    int parked = 0;
     const float cd = std::cos(s.dir), sd = std::sin(s.dir);
     for (size_t i = 0; i < c.items.size(); ++i) {
         const Item& it = c.items[i];
@@ -394,6 +419,36 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
         }
         if (s.fleeing) a.x += (chance(hashOf(h, 1)) - 0.5f) * 90, a.y += (chance(hashOf(h, 2)) - 0.5f) * 60;
         p.x = s.x + cd * a.x - sd * a.y, p.y = s.y + sd * a.x + cd * a.y;
+        if (quarters) {
+            const bool drives = it.role == Item::Transport || it.role == Item::Fighting, towed = it.role == Item::Weapon && !it.inside;
+            if ((drives || towed) && it.model != Bicycle && !s.street.empty()) {
+                // Both sides of the street, and round again behind the first ones when it is full.
+                const float gap = it.role == Item::Fighting ? 11.0f : it.model == Motorcycle ? 3.2f : 10.5f, room_ = std::max(30.0f, s.street.length() - 16);
+                const float arc = s.kerb + float(parked / 2) * gap, side = parked % 2 ? 1.0f : -1.0f, row = std::floor(arc / room_);
+                ++parked;
+                const Spot u = onRoad(s.street, 8 + std::fmod(arc, room_), side * (s.street.width(8 + std::fmod(arc, room_)) + 1.9f + row * 3.6f), p.h);
+                p.x = u.x, p.y = u.y, p.h += side > 0 ? kPi : 0.0f;                      // on the right, seen by whoever drives
+                stand(i, p.x, p.y, 0, false, false);
+                continue;
+            }
+            // A squad to a yard; without houses, spread out and in among the trees.
+            const int squad = it.role == Item::Mount ? 40 + it.index / 10 : it.role == Item::Rifleman ? it.index : it.role == Item::Leader ? 30 : it.role == Item::Holder ? 31 + it.index / 6 : it.role == Item::Weapon ? 34 : -1;
+            if (squad >= 0) {
+                const uint32_t q = hashOf(seed, uint32_t(squad), 6);
+                const float turn = chance(hashOf(h, 11)) * 6.2832f, out = (it.role == Item::Mount ? 1.5f : 1.2f) + 2.6f * std::sqrt(chance(hashOf(h, 12)));
+                Spot at;
+                if (!yards.empty()) {
+                    const Land::Yard& y = yards[(size_t(squad) * 7 + size_t(seed % 5)) % yards.size()];
+                    at = {y.x, y.y};
+                } else {
+                    at = {s.x + (chance(q) - 0.5f) * 110, s.y + (chance(hashOf(q, 1)) - 0.5f) * 110};
+                    land.edge(at.x, at.y, chance(hashOf(q, 2)) * 6.2832f);
+                }
+                p.x = at.x + std::cos(turn) * out, p.y = at.y + std::sin(turn) * out, p.h = it.role == Item::Mount ? turn : turn + kPi;
+                stand(i, p.x, p.y, 0, false, false);
+                continue;
+            }
+        }
         switch (it.role) {
         case Item::Fighting: p.h = s.dir + wobble * (s.form == Rest ? 0.05f : 0.22f); break;
         case Item::Weapon: p.h = (s.alert ? s.aim : s.dir) + wobble * 0.06f; break;

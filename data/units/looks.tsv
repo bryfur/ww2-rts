@@ -229,11 +229,15 @@ gun tractor	United Kingdom	MorrisC8
 supply carrier	France	UE
 motorcycle	France	ReneGillet
 motorcycle	United Kingdom	NortonBig4
+motorcycle	Soviet Union	PMZ750
 staff car	France	Traction
 staff car	United Kingdom	Snipe
 staff car	Soviet Union	GAZ-M1
 ambulance	Germany	Ambulance
 ambulance	Poland	AmbulancePolish
+ambulance	France	AmbulanceFrench
+ambulance	United Kingdom	AmbulanceBritish
+ambulance	Soviet Union	AmbulanceSoviet
 motorcycle	Germany	Motorcycle MotorcycleSolo
 lorry	Poland	PolishTruck
 gun tractor	Poland	C4P C2P
@@ -539,6 +543,12 @@ Fokker G	*	FokkerG1
 Fokker D.XXI	*	FokkerD21
 Ar 68	*	Ar68		1939-12-01
 Ar 68	*	Ar68Wide	1939-12-01	
+I-5, I-15, I-16	*	I5 I15 I16
+I-5, I-15	*	I5 I5 I15
+I-5, I-16	*	I5 I5 I16
+R-5, I-5	*	R5 R5 I5
+R-5Sh, I-5	*	R5 R5 I5
+TB-3, TB-1	*	TB3 TB3 TB1
 I-15bis and	*	I15bis R5
 SB and I-15	*	SB SB I15bis
 SB and R-5	*	SB SB R5
@@ -548,11 +558,14 @@ I-15	*	I15
 DI-6	*	DI6
 DB-3	*	DB3
 TB-3	*	TB3
-TB-1	*	TB3
+TB-1, R-6, MBR-2	*	TB1 R6 MBR2
+TB-1, MBR-2	*	TB1 MBR2
+TB-1	*	TB1
+MBR-2	*	MBR2
 R-10	*	R5
 R-5	*	R5
 SB	*	SB
-# France and Britain of 1936 (tools/assets/allies/planes36.py). What has no model yet borrows the nearest of its own country and time (ours): LeO 20 and 206 the MB.200 (the Farman is too wide for their places), Bulldog the Gauntlet, Wallace and Wapiti the Hart, TB-1 the TB-3.
+# France and Britain of 1936 (tools/assets/allies/planes36.py). The Sidestrand looks as its younger sister, the Wapiti as the Wallace that came of it (ours).
 MB.200, Farman	*	Bloch200 Bloch200 Farman222
 MB.200	*	Bloch200
 Bloch 200	*	Bloch200
@@ -566,20 +579,24 @@ Dewoitine D.50	*	D510
 NiD	*	NiD62
 Breguet 27, Potez 25	*	Breguet27 Potez25
 Potez 25 & 39	*	Potez25 Potez39 Potez39
+Potez 25, Breguet 19, LeO 20	*	Potez25 Potez25 LeO20
 Potez 25	*	Potez25
-LeO 206, Amiot	*	Bloch200 Amiot143
-LeO 20	*	Bloch200
+LeO 206, Amiot	*	LeO206 Amiot143
+LeO 206	*	LeO206
+LeO 20	*	LeO20
 Hart, Demon	*	Hart Demon
-Hart, Bristol Bulldog	*	Hart Hart Gauntlet
+Hart, Bristol Bulldog	*	Hart Bulldog
 Hart	*	Hart
 Audax	*	Audax
 Demon	*	Demon
 Fury	*	Fury
+Virginia	*	Virginia
+Sidestrand	*	Overstrand
 Battle I and Gaunt	*	Battle Gauntlet
 Gauntlet	*	Gauntlet
-Bulldog	*	Gauntlet
-Wallace	*	Hart
-Wapiti	*	Hart
+Bulldog	*	Bulldog
+Wallace	*	Wallace
+Wapiti	*	Wallace
 Morane	*	MS406
 Curtiss	*	H75
 Bloch 15	*	Bloch152
@@ -600,7 +617,8 @@ Anson I and Battle	*	Battle Battle Anson
 Anson I and Hampden	*	Hampden Hampden Anson
 Anson I and Wellington	*	Wellington Wellington Anson
 Anson I and Whitley	*	Whitley Whitley Anson
-Heyford	*	Whitley
+Heyford III and Whitley	*	Heyford Whitley
+Heyford	*	Heyford
 Harrow	*	Wellington
 Hind and Spitfire	*	Spitfire
 Gladiator II and	*	Gladiator Hurricane
@@ -629,4 +647,4 @@ London	*	London
 Stranraer	*	London
 Hector	*	Hind
 Hind	*	Hind
-Vildebeest	*	Gladiator
+Vildebeest	*	Vildebeest

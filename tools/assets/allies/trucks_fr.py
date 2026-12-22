@@ -72,7 +72,7 @@ def laffly(M):
 
 
 def citroen(M, up=True):
-    """the tall leaning grille with its two chevrons, round mudguards, a small round cab, a drop-side body with canvas"""
+    """the tall leaning grille without the maker's sign, round mudguards, a small round cab, a drop-side body with canvas"""
     m = M.part('hull'); R = .43; XF, XR = 1.88, -1.50
     chassis(m, -2.42, 2.34, .66, [(XF, R), (XR, R)], 1.4)
     full = lambda h: h + [(-y, z) for y, z in h[-2::-1]]
@@ -86,9 +86,6 @@ def citroen(M, up=True):
     with m.drawn(), m.of('dark'):
         for i in range(-6, 7):
             y = i * .038; z0, z1 = .64 + abs(y) * .75, 1.28 - abs(y) * .35; m.poly([(lean(z0) + .012, y - .009, z0), (lean(z0) + .012, y + .009, z0), (lean(z1) + .012, y + .009, z1), (lean(z1) + .012, y - .009, z1)])
-    with m.drawn(), m.of('paint'):
-        for z in (.86, 1.00):                                           # the two chevrons
-            for s in (1, -1): p = [(0, z + .16), (s * .24, z - .04), (s * .24, z - .08), (0, z + .11)]; m.poly([(lean(q) + .018, y, q) for y, q in p], flip=s > 0)
     with m.drawn():
         for s in (1, -1):
             for i in range(15):

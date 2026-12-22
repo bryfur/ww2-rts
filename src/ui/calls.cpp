@@ -64,7 +64,8 @@ void Ui::runOn(app::Game& g) {
     if (onFrom_ >= 0) { stopRun(g, ""); return; }
     onFrom_ = g.minutes(), onNotes_ = notes_.size(), onNews_ = news_.size(), onPapers_ = g.papers.size(), onLosses_ = 0;
     onOrders_ = 0;
-    if (g.now()) for (auto& c : g.before()->companies) if (c.side == g.player) onOrders_ += c.told.at >= 0, onLosses_ += c.men;
+    if (g.now()) for (size_t i = 0; i < g.before()->companies.size(); ++i) if (own(g, int(i))) onOrders_ += g.before()->companies[i].told.at >= 0, onLosses_ += g.before()->companies[i].men;
+    onTable_ = table(g), onSize_ = g.now() ? g.now()->companies.size() : 0;
     g.paused = false, g.pace.run = aloft_ ? app::Pace::kWish[1][3] : 600;
     g.report("on to the next");
 }
@@ -91,7 +92,8 @@ void Ui::watchRun(app::Game& g) {
         return stopRun(g, n.text);
     }
     int orders = 0, men = 0;
-    for (auto& c : g.before()->companies) if (c.side == g.player) orders += c.told.at >= 0, men += c.men;
+    for (size_t i = 0; i < g.before()->companies.size(); ++i) if (own(g, int(i))) orders += g.before()->companies[i].told.at >= 0, men += g.before()->companies[i].men;
+    if (onTable_ != table(g) || onSize_ != g.now()->companies.size()) onTable_ = table(g), onSize_ = g.now()->companies.size(), onOrders_ = orders, onLosses_ = men, onNotes_ = std::min(onNotes_, notes_.size());        // somebody has joined, or it is another battle: count anew
     if (orders < onOrders_) return stopRun(g, "an order arrives");
     if (onLosses_ - men >= 10) return stopRun(g, "losses");      // not for every man in a fight that is going on
     onOrders_ = orders;

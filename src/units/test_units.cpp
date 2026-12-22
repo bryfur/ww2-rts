@@ -389,11 +389,12 @@ int main() {
         walkers.clear(), led = 0;
         const size_t lay = f.fallen.size();
         size_t guards = 0;
+        const int each = std::min(23, was.companies[size_t(loser)].men / 5);         // five parties, whatever the squadron's strength by the tables
         for (int k = 0; k < 90; ++k) {
             sim::Battle is = was;
             ++is.tick;
             auto& c = is.companies[size_t(loser)];
-            if (k < 5) c.men = int16_t(c.men - 23), c.captured = int16_t(c.captured + 23), c.lost = 23;
+            if (k < 5) c.men = int16_t(c.men - each), c.captured = int16_t(c.captured + each), c.lost = int16_t(each);
             f.beat(was, is), partiesGo(f, is);
             for (auto& p : f.parties) guards = std::max(guards, size_t(std::count_if(p.cast->items.begin(), p.cast->items.end(), [](auto& q) { return q.role == units::Item::Guard; })));
             int men = 0;
@@ -401,7 +402,7 @@ int main() {
             if (men != is.companies[size_t(winner)].men) fail("guards are counted twice, or not at all");
             was = is;
         }
-        if (led != 115 || guards != 3 || f.fallen.size() != lay) fail(std::to_string(led) + " of 115 led away by " + std::to_string(guards) + " guards a party, " + std::to_string(f.fallen.size() - lay) + " fall dead");
+        if (led != size_t(each) * 5 || guards != 3 || f.fallen.size() != lay) fail(std::to_string(led) + " of " + std::to_string(each * 5) + " led away by " + std::to_string(guards) + " guards a party, " + std::to_string(f.fallen.size() - lay) + " fall dead");
     }
     {   // Looks go by the day: every date is one, none runs backwards, and whoever has a look in one year has one in every other.
         if (units::dayOf("1939-09-01") != units::kWarDay || units::dayOf("1940-05-10") != units::kWarDay + 252 || units::dayOf("1936-03-07") != 66 || units::dayOf("1940-03-01") - units::dayOf("1940-02-28") != 2) fail("the calendar of looks.tsv is wrong");

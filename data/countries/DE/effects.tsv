@@ -1,0 +1,4 @@
+# What the acts do that only a player who leads Germany takes up: columns and words as in data/countries/FR/effects.tsv. All sizes are ours
+quarter	topic	choice	needs	effects	text	note
+act	airpact	1		alarm GB -5;alarm FR -2;dial floor.planes 85% for 4		
+act	transitdebt	1		alarm PL -4;dial freeexport 95% for 4		

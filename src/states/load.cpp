@@ -257,7 +257,7 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
     // The other states that can be led have their own (docs/countries.md). A paper there may be about an act this program does not have yet: then nobody lays it on the desk.
     for (size_t p = 0; p < d.powers.size(); ++p) {
         std::string none;
-        if (d.powers[p].id == "DE" || !t.read(folder + "/../countries/" + d.powers[p].id + "/papers.tsv", none)) continue;
+        if (!t.read(folder + "/../countries/" + d.powers[p].id + "/papers.tsv", none)) continue;
         for (size_t i = 0; i < t.rows.size(); ++i) if (!t.at(i, "title").empty()) d.papers.push_back({t.at(i, "id"), t.at(i, "title"), t.at(i, "text"), int(p), t.at(i, "yes"), t.at(i, "later"), t.at(i, "no")});
     }
     // The questions of each quarter, of states that have said what their answers do.
@@ -265,7 +265,8 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         Table text, act;
         std::string none;
         const std::string at = folder + "/../countries/" + d.powers[p].id + "/";
-        if (d.powers[p].id == "DE" || !text.read(at + "questions.tsv", none) || !act.read(at + "effects.tsv", none)) continue;
+        if (!act.read(at + "effects.tsv", none)) continue;
+        text.read(at + "questions.tsv", none);                  // Germany has none: its government asks through data/states
         // Words for what an answer does; `books`: it needs an economy.
         auto effects = [&](const std::string& words, std::vector<Effect>& out, bool& books, std::string& why) {
             auto bad = [&](const std::string& what) { why = what; return false; };
@@ -345,7 +346,7 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
             m.answers.push_back(a);
         }
     }
-    for (auto& a : d.acts) if (a.own && a.effects.empty() && a.power != d.power("DE")) { error = "acts.tsv: " + a.id + " changes nothing"; return false; }
+    for (auto& a : d.acts) if (a.own && a.effects.empty()) { error = "acts.tsv: " + a.id + " changes nothing"; return false; }
     for (auto& m : d.matters) {
         int real = 0;
         for (auto& a : m.answers) real += !a.effects.empty();

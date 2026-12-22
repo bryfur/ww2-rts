@@ -11,6 +11,7 @@ struct Memo {
     int32_t due = 0;                                            // hour from which the standing answer holds
     int standing = 0;                                           // what the Chancellery does without him
     struct Answer { std::string word, price; };
+    bool quiet = false;                                         // he has begun it himself: it waits in the tray until its day, and stops no clock
     bool placed = false;                                        // whether it is about a place, and where: metres on the map
     double x = 0, y = 0;
     std::vector<Answer> answers;                                // none where the player is told and not asked: Campaign::playerDecides
@@ -20,6 +21,7 @@ std::vector<Memo> memos(const Campaign& c);                     // all that lie 
 // crisis. Finished words, prices as his staffs know them. What he has begun lies on the desk as a Memo until its day, and can be called off there.
 struct Could { std::string id, title, text, price; int days = 0; bool open = true; std::string why; };
 std::vector<Could> could(const Campaign& c);
+std::string outcome(const Campaign& c, int row);                // what an act he took up himself does, for the diary: ""
 bool undertake(Campaign& c, const std::string& id, std::string* why = nullptr);         // false: not any more, and why
 bool placeOf(const Campaign& c, int question, double& x, double& y);      // the middle of the land a claim is about, else the capital of whoever it is asked of
 bool sign(Campaign& c, const std::string& id, int answer);      // false: no such paper any more

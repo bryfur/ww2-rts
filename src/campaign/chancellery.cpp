@@ -167,7 +167,7 @@ Memo paper(const Campaign& c, const Desk& k, const States::Paper& a, bool full =
             if (const int64_t men = k.callable(1); q.days > 10 && men > 1000) yes += " Before that day reservists are called up, " + thousands(men / 1000 * 1000) + " men at first.";
         } else if (q.form == states::Question::March) yes = "The troops march on " + calendar::words(a.due) + "." + (q.target >= 0 ? " If " + k.the(q.target) + " fights, it is war." : "") + (Campaign::playerDecides ? " If somebody names a day by which they have to go back, you will be asked." : "");
         m.text += "\n" + k.army(who);
-    } else yes = "It begins on " + calendar::words(a.due) + "." + k.does(r.effects);
+    } else yes = "Done on " + calendar::words(a.due) + "." + k.does(r.effects);
     yes += k.trust(r.id);
     if (r.what == states::Row::Choose) {                    // several ways, and the one that would be taken without him
         const int first = k.s.would(a.row);
@@ -175,6 +175,11 @@ Memo paper(const Campaign& c, const Desk& k, const States::Paper& a, bool full =
         for (int o : k.s.offers(a.row)) { m.answers.push_back({k.d.offers[size_t(o)].text, "On " + calendar::words(a.due) + "."}); if (o == first) m.standing = n; ++n; }
         m.answers.push_back({"Not yet", "It comes back in three months, if there is still something to choose."});
         if (!Campaign::playerDecides) m.text += "\n" + upper(office(k.d, k.me, k.v.day)) + " has decided: " + m.answers[size_t(m.standing)].word + ".", m.answers.clear();
+        return m;
+    }
+    if (full && k.s.own(a.row)) {                               // he has begun it himself, and is not asked again whether he wants to
+        m.quiet = true, m.text += "\nYou have begun this. Nobody asked for it.";
+        if (Campaign::playerDecides) m.answers = {{"Go on", yes}, {"Stop it", "Nothing happens. It can be begun again any day."}};
         return m;
     }
     // The researchers' word for the way between yes and no stands only where the program knows what it does.
@@ -341,6 +346,11 @@ std::vector<Memo> memos(const Campaign& c) {
     return out;
 }
 
+std::string outcome(const Campaign& c, int row) {
+    if (!c.cabinets || row < 0 || !c.player || c.cabinets.power[c.player] < 0) return "";
+    const auto& r = c.cabinets.data->acts[size_t(row)];
+    return r.own ? Desk{c, *c.cabinets.data, c.cabinets.states, c.cabinets.power[c.player], {}}.does(r.effects) : "";
+}
 std::vector<Could> could(const Campaign& c) {
     std::vector<Could> out;
     if (!Campaign::playerDecides || !c.cabinets || !c.player || c.cabinets.power[c.player] < 0) return out;
@@ -395,6 +405,7 @@ bool sign(Campaign& c, const std::string& id, int answer) {
             c.answer(a.row, answer < int(l.size()) ? states::Reply::Go : states::Reply::Later, kLater);
             return true;
         }
+        if (c.cabinets.states.own(a.row)) { if (answer) c.cabinets.states.stop(a.row); else c.answer(a.row, states::Reply::Go); return true; }
         if (answer == 0) c.answer(a.row, states::Reply::Go);    // done on its day all the same: the preparation takes as long whether he signs early or late
         if (answer == 1) c.cabinets.states.middle(a.row);
         if (answer == 2) c.answer(a.row, states::Reply::No);

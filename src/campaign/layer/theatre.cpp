@@ -162,6 +162,11 @@ void Theatre::chancellery(Game& g) {
     auto his = [](const std::string& id) { return id.starts_with("act:") || id.starts_with("order:") || id.starts_with("matter:"); };        // chancellery.cpp
     for (size_t k = 0; k < g.answers.size();) {
         const app::PaperAnswer a = g.answers[k];
+        if (a.id.starts_with("begin:")) {                       // of his own accord: the page "What we could do"
+            g.answers.erase(g.answers.begin() + long(k)), desk_ = ~0ull, g.refused.clear();
+            if (undertake(*war_, a.id.substr(6), &g.refused)) g.report("begun " + a.id.substr(6)); else g.report("not begun " + a.id.substr(6) + ": " + g.refused);
+            continue;
+        }
         if (!his(a.id)) { ++k; continue; }
         g.answers.erase(g.answers.begin() + long(k)), desk_ = ~0ull;
         if (sign(*war_, a.id, a.answer)) g.report("paper " + a.id + ": " + std::to_string(a.answer + 1));
@@ -188,7 +193,7 @@ void Theatre::chancellery(Game& g) {
     for (auto& m : open) {
         app::Paper p;
         p.kind = m.answers.empty() ? app::Paper::Notice : app::Paper::Question;
-        p.id = m.id, p.from = desk, p.title = m.title, p.text = m.text, p.hour = war_->hour, p.due = m.due, p.standing = m.standing, p.state = true, p.placed = m.placed, p.x = m.x, p.y = m.y;
+        p.id = m.id, p.from = desk, p.title = m.title, p.text = m.text, p.hour = war_->hour, p.due = m.due, p.standing = m.standing, p.state = !m.quiet, p.quiet = m.quiet, p.placed = m.placed, p.x = m.x, p.y = m.y;
         for (auto& a : m.answers) p.answers.push_back({a.word, a.price});
         const auto old = std::find_if(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == m.id; });
         if (old == g.papers.end()) {                            // what he has read and put away stays away

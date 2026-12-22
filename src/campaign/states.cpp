@@ -2,6 +2,7 @@
 // what they resolve is done: a declaration of war becomes a line of the timeline for a certain hour, land goes over by settle(), reservists
 // are called by callUp(). Nothing here has a date of its own.
 #include "campaign.hpp"
+#include "chancellery.hpp"
 #include <algorithm>
 #include <cctype>
 
@@ -89,7 +90,11 @@ void Campaign::govern() {
         const bool ours = by == player || about == player;
         auto note = [&](int weight) { auto& e = say(Event::Note, by, -1, weight, a.text); e.other = about; };
         switch (a.what) {
-        case states::What::Told: case states::What::Vouch: case states::What::Confer: note(2); break;
+        case states::What::Told:                                // what he took up himself: he sees what came of it
+            if (const std::string more = by == player ? outcome(*this, a.row) : ""; more.empty()) note(2);
+            else say(Event::Note, by, -1, 2, a.text + "." + more).other = about;
+            break;
+        case states::What::Vouch: case states::What::Confer: note(2); break;
         case states::What::Demand: case states::What::Refuse: case states::What::CallOff: note(ours ? 3 : 2); break;
         case states::What::Yield:
             note(ours ? 3 : 2);
@@ -144,7 +149,8 @@ void Campaign::govern() {
             const auto& row = d.acts[size_t(a.row)];
             bool attack = row.what == states::Row::Claim;
             for (int x : row.about) attack &= row.what == states::Row::Claim && d.questions[size_t(x)].form == states::Question::Attack;
-            if (!attack || !playerDecides) { note(2); break; }          // chancellery.cpp writes the paper
+            if (!playerDecides) { note(2); break; }
+            if (!attack) break;          // chancellery.cpp writes the paper
             for (int x : row.about) if (const uint8_t n = k.nation[size_t(d.questions[size_t(x)].target)]; n && !enemies(by, n)) propose(by, n, a.due, row.text);
             k.states.answer(a.row, states::Reply::No);          // asked again after some months, if he does not; the paper is a turn of the timeline
             break;

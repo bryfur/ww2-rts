@@ -417,7 +417,7 @@ int main(int argc, char** argv) {
                 if (t.year == 1937 && t.day == 15 && t.month % 3 == 2) ++quarters, bare += w.states.may().empty();
             }
         }
-        check(all > 0 && !dead && !alone && !bare, "acts only a player takes up: " + std::to_string(all) + "; without effect, done by a government, quarters of 1937 in which France has none (of " + std::to_string(quarters) + ")", dead + alone + bare);
+        check(all > 5 && !dead && !alone && !bare, "acts only a player takes up: " + std::to_string(all) + "; without effect, done by a government, quarters of 1937 in which France has none (of " + std::to_string(quarters) + ")", dead + alone + bare);
     }
     {   // Every answer of every question can be saved and opened the moment it is signed; and what it does goes the way the paper says, against the same world with silence.
         int signed_ = 0, lost = 0, wrong = 0, looked = 0;

@@ -207,6 +207,7 @@ public:
     bool books = false;                                         // is an economy kept for the player's state? Told by whoever runs the war, every morning
     std::vector<int> may() const;
     bool undertake(int row);
+    void stop(int row) { if (asked_[size_t(row)] >= 0 && own(row)) asked_[size_t(row)] = -1, wait_[size_t(row)] = 0; }        // what he has begun himself
     bool asksFor(int row) const { return asked_[size_t(row)] >= 0 && !own(row); }                  // his government has asked for it
     bool own(int row) const { return signed_for_[size_t(row)] == 2; }        // he has taken it up himself, nobody has asked him
     std::vector<std::pair<int, uint8_t>> steps() const;         // question, rung

@@ -81,7 +81,21 @@ public:
                 look(g.drawn[i].x + opt(4), g.drawn[i].y + opt(5), opt(1), opt(2), opt(3));
             } else if (what == "zoom") zoom(std::atof(a.at(0).c_str()));
             else if (what == "state") { if (g.now()) printf("state %d %016llx\n", g.now()->tick, (unsigned long long)g.now()->hash()); }       // of the battle: it must not depend on where one looks
-            else if (what == "pace") g.pace.test = std::atof(a.at(0).c_str());        // so many times real time; 0: as the player has it
+            else if (what == "unseen") {                        // nobody of the enemy's outside a battle has a counter, unless one of ours is near enough to see him
+                const app::Stand* open = nullptr;
+                int shown = 0, wrong = 0, there = 0;
+                for (auto& s : g.stands) { if (s.fought && !open) open = &s; if (!s.fought) for (auto& c : s.now->companies) there += c.side != g.player && !c.gone(); }
+                for (auto& o : g.others) for (auto& s : g.stands) if (s.key == o.stand && !s.fought) {
+                    const auto& c = s.now->companies[size_t(o.mark.company)];
+                    if (c.side == g.player) continue;
+                    const double far = std::min(5000, open ? open->now->visibility() : s.now->visibility()) + 60;
+                    bool near = false;
+                    for (auto& t : g.stands) for (auto& q : t.now->companies) near |= q.side == g.player && !q.gone() && std::hypot(t.scene.x + q.x / 10.0 - s.scene.x - c.x / 10.0, t.scene.y + q.y / 10.0 - s.scene.y - c.y / 10.0) < far;
+                    ++shown, wrong += !near;
+                }
+                printf("unseen: %d companies of the enemy's outside a battle, %d shown, %d of them that nobody sees\n", there, shown, wrong);
+                if (wrong || !there) good_ = false;
+            } else if (what == "pace") g.pace.test = std::atof(a.at(0).c_str());        // so many times real time; 0: as the player has it
             else if (what == "film") film(a.at(0), std::atoi(a.at(1).c_str()), std::atoi(a.at(2).c_str()));      // so many pictures, one every so many sixtieths of a second
             else if (what == "mousemove") { if (place(x, y)) move(x, y); }
             else if (what == "click" || what == "double") {

@@ -134,7 +134,7 @@ void Theatre::update(View& v, Game& g) {
     auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(10);
     while (war_->hour < due && (jump || std::chrono::steady_clock::now() < until)) war_->step();
     battles(v, g);
-    sighted();
+    sighted(), g.everything = all_;
     stage_.update(v, g, *war_, [&](int i) {                     // what one may see of them: ours and neutrals; of an enemy, those who are where he is reported
         const Unit& u = war_->units[size_t(i)];
         if (all_ || war_->friends(player_, u.nation) || !war_->enemies(player_, u.nation)) return 1000;

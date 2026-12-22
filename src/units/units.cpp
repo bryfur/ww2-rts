@@ -1,5 +1,6 @@
 #include "app/game.hpp"
 #include "counters.hpp"
+#include "eyes.hpp"
 #include "fire.hpp"
 #include <algorithm>
 #include <chrono>
@@ -13,8 +14,8 @@ class Units : public Layer {
 public:
     void init(View& v, Game& g) override {
         figures_.init(v), fire_.init(v), counters_.init(v);
-        // The open battle tells of every minute; the others are looked at when somebody looks.
-        g.onMinute.push_back([this](const sim::Battle& a, const sim::Battle& b) { if (!stages_.empty() && stages_[0]->open) stages_[0]->field.show(a, b); });
+        // The open battle tells of every beat; the others are looked at when somebody looks.
+        g.onBeat.push_back([this](const sim::Battle& a, const sim::Battle& b) { if (!stages_.empty() && stages_[0]->open) stages_[0]->field.show(a, b); });
     }
     void update(View& v, Game& g) override {
         gather(v, g);
@@ -23,7 +24,7 @@ public:
         shown_ = g.paused || base.hurry < units::kTooFast * (shown_ ? 1.08f : 0.92f);
         people_ = std::clamp(people_ + (shown_ ? v.dt : -v.dt) * 3, 0.0f, 1.0f);
         for (auto& s : stages_) {
-            s->m = base, s->m.people = people_, s->m.ox = s->ox, s->m.oy = s->oy, s->m.f = s->f, s->m.t = s->minutes() * 60;
+            s->m = base, s->m.people = people_, s->m.ox = s->ox, s->m.oy = s->oy, s->m.f = s->f, s->m.t = s->minutes() * 60, s->m.secs = float(std::max(1, s->now->seconds() - s->before->seconds()));
             s->field.land.ox = s->ox, s->field.land.oy = s->oy, s->field.hurry = base.hurry;
             s->field.show(*s->before, *s->now);
             roads(v, *s);
@@ -42,8 +43,8 @@ public:
         if (!stages_.empty() && stages_[0]->open) {
             const units::Stage& s = *stages_[0];
             g.drawn = s.drawn, g.raids = s.field.raids;
-            if (!s.field.volleys.empty() && (news_ || g.shotsTick != s.now->tick)) {
-                g.shots.clear(), g.shotsTick = s.field.volleys.back().tick;
+            if (!s.field.volleys.empty() && (news_ || g.shotsUntil != s.now->seconds())) {
+                g.shots.clear(), g.shotsUntil = s.field.volleys.back().until;
                 for (const units::Round& r : s.field.volleys.back().shots) g.shots.push_back(r.s), g.shots.back().x += r.ox, g.shots.back().y += r.oy;
             }
         }
@@ -83,6 +84,21 @@ private:
             stages_.push_back(std::move(s));
         }
         std::stable_partition(stages_.begin(), stages_.end(), [](auto& s) { return s->open; });
+        // What we see of those who are in no battle: anew every ten seconds of the game, or when somebody comes near.
+        const int beat = int(g.minutes() * 6);
+        const bool look = beat != looked_ || g.stands.size() != watched_;
+        if (look) {
+            std::vector<units::Eyes::Place> all;
+            for (const Stand& t : g.stands) all.push_back({t.now, t.scene.x, t.scene.y, t.fought});
+            eyes_.open(all, g.player), looked_ = beat, watched_ = g.stands.size();
+        }
+        for (auto& s : stages_) if (!s->fought && (look || s->watched != s->now)) for (const Stand& t : g.stands) if (t.key == s->key && t.now == s->now) {
+            const bool on = s->watched == s->before && s->eyes[1].size() == s->now->companies.size();      // from where it was
+            if (s->watched != s->now) s->eyes[0] = on ? std::move(s->eyes[1]) : std::vector<int16_t>();
+            s->watched = s->now, s->eyes[1].resize(s->now->companies.size());
+            for (size_t i = 0; i < s->eyes[1].size(); ++i) s->eyes[1][i] = int16_t(g.everything ? 1000 : eyes_.sees({t.now, t.scene.x, t.scene.y, t.fought}, s->now->companies[i]));
+            if (s->eyes[0].empty()) s->eyes[0] = s->eyes[1];
+        }
     }
     // What the companies of a stand wear and carry, if that is not what the battle's rules call them.
     void dress(View& v, const Game& g, const Stand& t, units::Field& f) {
@@ -113,6 +129,9 @@ private:
             f.dress[i] = &it->second;
         }
     }
+    units::Eyes eyes_;
+    int looked_ = -1;
+    size_t watched_ = 0;
     std::map<std::pair<int, int>, units::Cast> casts_;          // by outfit, or by type below 0; and by nation
 
     // Morning mist, as thick as the battle says one can see; it lies on the lower part of the ground. The land draws it.

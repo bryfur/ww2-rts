@@ -231,6 +231,7 @@ motorcycle	France	ReneGillet
 motorcycle	United Kingdom	NortonBig4
 staff car	France	Traction
 staff car	United Kingdom	Snipe
+staff car	Soviet Union	GAZ-M1
 ambulance	Germany	Ambulance
 ambulance	Poland	AmbulancePolish
 motorcycle	Germany	Motorcycle MotorcycleSolo
@@ -287,7 +288,14 @@ hospital coach	*	CoachHospital
 88 mm anti-aircraft	*	Flak88
 40 mm anti-aircraft	United Kingdom	Flak40British
 field kitchen	Poland	KitchenPolish
+field kitchen	France	KitchenFrench
+field kitchen	Soviet Union	KitchenSoviet
 horse wagon	Poland	WagonPolish
+horse wagon	France	WagonFrench
+horse wagon	Soviet Union	WagonSoviet
+limber	Poland	LimberPolish
+limber	Soviet Union	LimberSoviet
+limber	France	LimberFrench
 staff officer	Germany	GermanStaffOfficer
 staff officer	Poland	PolishStaffOfficer
 officer	Germany	GermanOfficer

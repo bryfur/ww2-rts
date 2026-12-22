@@ -91,3 +91,8 @@ horse_fr.py limber
 horse_fr.py wagon
 horse_fr.py wagon_1
 horse_fr.py kitchen
+horse_su.py wagon
+horse_su.py wagon_1
+horse_su.py wagon_2
+horse_su.py kitchen
+gaz_m1.py

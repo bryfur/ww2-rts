@@ -187,7 +187,6 @@ private:
         const map::Style style = look.style();
         made_.resize(kSprigs);
         const float dead = std::clamp(1 - smooth(3.6f, 5.0f, month) + smooth(10.5f, 12.0f, month), 0.0f, 1.0f);
-        bool ruts = false;
         for (int n = 0; n < kSprigs; ++n) {
             const int c = order_[size_t(n)], gx = c % kSide, gy = c / kSide;
             const uint32_t h = mix32(int32_t(i) * kSide + gx, int32_t(j) * kSide + gy, 61), h2 = h * 1664525u + 1013904223u;
@@ -208,11 +207,8 @@ private:
             const int bx = kept ? gx : int(std::floor(x / cell)), by = kept ? gy : int(std::floor(y / cell));
             if (under && bx >= 0 && by >= 0 && bx < kSide && by < kSide) {
                 const auto bit = size_t(by * kSide + bx);
-                if (under->is[render::Trodden::Gone][bit]) crop.kind = grass.kind = None;
-                else if (under->is[render::Trodden::Flat][bit]) {        // pressed into the ground: one patch for each cell makes a rut
-                    for (Plant* q : {&crop, &grass}) *q = {Pat, 0.36f, times(mix(q->kind == None || q->kind == Lump ? green : q->c, q == &crop ? Colour{.42f, .34f, .23f} : Colour{.40f, .36f, .22f}, 0.6f), 0.74f + 0.12f * lot)};
-                    grass.across = 0, x = (float(gx) + 0.5f) * cell, y = (float(gy) + 0.5f) * cell, ruts = true;
-                }
+                // Pressed flat by a vehicle: nothing stands there; the rut itself is in the earth's sheets (physics/layer/breaking.cpp).
+                if (under->is[render::Trodden::Gone][bit] || under->is[render::Trodden::Flat][bit]) crop.kind = grass.kind = None;
             }
             const auto cm = [](float s) { return uint32_t(std::clamp(s, 0.0f, 1.27f) * 100); };
             const auto place = [](float a) { return uint32_t(std::clamp((a + 1) / float(kSquare + 2), 0.0f, 1.0f) * 65535); };           // a row may lie a little outside
@@ -220,7 +216,6 @@ private:
             made_[size_t(n)] = {place(x) | place(y) << 16, v.terrain.landAt(X + x, Y + y), uint32_t(crop.kind) | uint32_t(grass.kind) << 4 | cm(crop.size) << 8 | cm(grass.size) << 15 | uint32_t(turn * 1023) << 22,
                                  (packed(crop.c) & 0xffffffu) | uint32_t(lot * 255) << 24, (packed(grass.c) & 0xffffffu) | uint32_t(grass.across) << 24};
         }
-        if (ruts) std::stable_partition(made_.begin(), made_.end(), [](const Sprig& s) { return (s.look & 15u) == Pat; });       // they do not thin out with distance as the rest does
     }
 
     Pipeline pipeline_;

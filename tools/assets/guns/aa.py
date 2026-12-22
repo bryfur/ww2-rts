@@ -45,7 +45,7 @@ def foot(p, x, y, z, r=.13, h=.10): p.tube((x, y, .02), (x, y, z), .035, 'steel'
 
 def flak30(name='Flak20', k=1., gun=None):
     """k: the 3.7 cm Flak 36 stands on the same kind of mount, a size larger."""
-    g = Model(name, mats.coats(mats.GREY, mats.BROWN, seed=6), crew=5)
+    g = Model(name, mats.coats(mats.GREY, mats.BROWN, size=1.2, seed=6), crew=5)
     Z, K = .98, Matrix.Diagonal((k, k, k, 1))
     def part(n, o=(0, 0, 0), up=None, **q): p = g.part(n, V(o) * k, up, **q); p.frame = K.copy(); return p
     h = part('hull', stow=[0, 0, .16 * k, 0, 0, 0])

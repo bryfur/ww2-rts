@@ -3,6 +3,7 @@
 # Danuta in 1939: gun wagon, assault wagon, engine, gun wagon (photograph of 1939, and one of 1935 with a flat wagon with tools and motorcycles before it; en.wikipedia.org/wiki/Danuta_(armoured_train)). Poznanczyk: the same gun
 # wagons and the half-round assault wagon that Smialy and Glowacki had (tank-afv.com/armored-trains/ww2/poland/danuta.php). Smialy and Pilsudczyk had gun wagons of one kind (en.wikipedia.org/wiki/Armoured_trains_of_Poland).
 # Glowacki's gun wagons and the order of wagons in Smialy, Pilsudczyk and Panzerzug 3: assumed. The first and last wagon carry rails, sleepers and tools and are pushed over mines.
+# The battle knows a Polish train by two assault wagons (data/oob/company_types.tsv); where a line here has one, src/units/cast.cpp adds another behind the engine, so that each can be seen to fire and to be lost.
 name	nation	wagons
 Danuta	Poland	FlatcarRails DanutaGuns DanutaAssault ArmourEngine -DanutaGuns -FlatcarRails
 Poznańczyk	Poland	FlatcarRails DanutaGuns SmialyAssault ArmourEngine -DanutaGuns -FlatcarRails

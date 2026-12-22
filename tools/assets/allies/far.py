@@ -29,13 +29,17 @@ def look(collection, kind=None):
     return bad
 
 
-if __name__ == '__main__':
+def run(folder):
+    """every line of a family's list whose script has make() and gives a Model of kit.py"""
     import sheet
     only, poor = [a for a in sheet.args() if a and a[0] != '-'], 0
-    for line in open(os.path.join(H, 'list')):
+    for line in open(os.path.join(folder, 'list')):
         w = line.split('#')[0].split()
         if not w: continue
         bpy.ops.wm.read_factory_settings(use_empty=True); told = io.StringIO()
         with contextlib.redirect_stdout(told): M = importlib.import_module(w[0][:-3]).make(*w[1:]); root = M.build() if not only or M.name in only else None
         if root: poor += bool(look(root))
     print('FAR', poor, 'to mend'); sys.exit(poor > 0)
+
+
+if __name__ == '__main__': run(H)

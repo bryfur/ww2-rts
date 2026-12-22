@@ -166,8 +166,8 @@ weapons agree with the ones the battle at Mokra was fitted with. The first rows 
 - Torpedo boats, escorts, minesweepers and smaller craft of the navies; the boats of the Soviet Black Sea and Pacific Fleets by name; naval aviation of the Soviet Union, France and Britain; air forces of the neutrals and Italy; anti-aircraft regiments.
 - Corps troops of Britain and the neutrals, Soviet artillery outside the two fronts, French army artillery, and most of the French tank
   battalions: only those nine whose corps in September is known are listed.
-- Company layouts and structures for Slovakia, Hungary, Romania, Italy and the neutrals. Proposed company types still need adding to `src/sim/data.cpp`,
-  with some weapons it does not have (mortars of 50 mm, infantry guns, howitzers of 122 to 155 mm, anti-aircraft guns).
+- Every division type has its companies and structure now. Those of Turkey, Spain, Sweden, Switzerland, Ireland and the Baltic states are ours, after the usual pattern of three
+  regiments; so are the companies' men, horses and vehicles of most smaller nations. The Hungarian, Romanian, Bulgarian and Yugoslav ones are those of 1941.
 - Later formations: Italy (only the Littorio Armoured Division), Yugoslavia, Bulgaria, Spain, Sweden and Switzerland; the German 10th wave, broken up while it
   was being formed; Soviet divisions raised or stationed east of the Urals; what became of the Soviet tank brigades whose successor no source names.
 - Soviet districts other than Leningrad on 30 November 1939, and the divisions at home in Britain on 10 May 1940.

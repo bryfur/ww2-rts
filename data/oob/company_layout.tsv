@@ -793,3 +793,398 @@ Polish brigade in Britain	British rifle company	16	rifle battalions	ours
 Polish brigade in Britain	British field troop	3	artillery	ours
 Polish brigade in Britain	British brigade anti-tank company	1	brigades	ours
 Polish brigade in Britain	British field company	1	engineers	ours
+Slovak infantry division	Slovak rifle company	27	rifle battalions	niehorster_org; ours (men, horses, vehicles)
+Slovak infantry division	Slovak machine-gun company	9	rifle battalions	niehorster_org; ours (men, horses, vehicles)
+Slovak infantry division	Slovak anti-tank platoon	3	regiments	niehorster_org; ours (men, horses, vehicles)
+Slovak infantry division	Slovak howitzer battery	6	artillery	niehorster_org; ours (men, horses, vehicles)
+Slovak infantry division	Slovak mountain battery	3	artillery	niehorster_org; ours (men, horses, vehicles)
+Slovak infantry division	Slovak anti-tank company	1	division	niehorster_org; ours (men, horses, vehicles)
+Slovak infantry division	Slovak anti-aircraft company	1	division	niehorster_org; ours (men, horses, vehicles)
+Slovak infantry division	Slovak engineer company	2	engineers	niehorster_org; ours (men, horses, vehicles)
+Slovak mobile group	Slovak cavalry squadron	2	cavalry battalion	niehorster_org; ours (men, horses, vehicles)
+Slovak mobile group	Slovak bicycle company	3	bicycle battalion	niehorster_org; ours (men, horses, vehicles)
+Slovak mobile group	Slovak tank company	1	tank battalion	niehorster_org; ours (men, horses, vehicles)
+Slovak mobile group	Slovak armoured car company	1	tank battalion	niehorster_org; ours (men, horses, vehicles)
+Slovak mobile group	Slovak anti-tank company	1	tank battalion	niehorster_org; ours (men, horses, vehicles)
+Italian infantry division	Italian rifle company	18	rifle battalions	niehorster_org
+Italian infantry division	Italian weapons company	6	rifle battalions	niehorster_org
+Italian infantry division	Italian mortar company	2	regiments	niehorster_org
+Italian infantry division	Italian infantry gun battery	2	regiments	niehorster_org
+Italian infantry division	Italian Blackshirt rifle company	6	Blackshirt legion	niehorster_org
+Italian infantry division	Italian Blackshirt machine-gun company	3	Blackshirt legion	niehorster_org
+Italian infantry division	Italian mortar company	3	mortar battalion	niehorster_org
+Italian infantry division	Italian howitzer battery	3	artillery	niehorster_org
+Italian infantry division	Italian field battery	3	artillery	niehorster_org
+Italian infantry division	Italian mountain battery	3	artillery	niehorster_org
+Italian infantry division	Italian anti-aircraft battery	1	artillery	niehorster_org
+Italian infantry division	Italian anti-tank company	1	division	niehorster_org
+Italian infantry division	Italian engineer company	1	engineers	niehorster_org
+Italian alpine division	Italian Alpine company	18	Alpine battalions	niehorster_org
+Italian alpine division	Italian Alpine mortar platoon	6	Alpine battalions	niehorster_org
+Italian alpine division	Italian mountain battery	6	artillery	niehorster_org
+Italian alpine division	Italian engineer company	2	engineers	niehorster_org
+Italian fast division	Italian cavalry squadron	8	cavalry regiments	niehorster_org
+Italian fast division	Italian cavalry machine-gun squadron	2	cavalry regiments	niehorster_org
+Italian fast division	Italian Bersaglieri bicycle company	9	Bersaglieri regiment	niehorster_org
+Italian fast division	Italian Bersaglieri machine-gun company, motorised	3	Bersaglieri regiment	niehorster_org
+Italian fast division	Italian Bersaglieri motorcycle company	1	Bersaglieri regiment	niehorster_org
+Italian fast division	Italian anti-tank company	1	Bersaglieri regiment	niehorster_org
+Italian fast division	Italian tankette company	4	tank group	niehorster_org
+Italian fast division	Italian field battery	6	artillery	niehorster_org
+Italian fast division	Italian anti-aircraft battery	2	artillery	niehorster_org
+Italian fast division	Italian engineer company	1	engineers	niehorster_org
+Italian armoured division	Italian tankette company	12	tank regiment	niehorster_org
+Italian armoured division	Italian Bersaglieri company, motorised	4	Bersaglieri regiment	niehorster_org
+Italian armoured division	Italian Bersaglieri motorcycle company	3	Bersaglieri regiment	niehorster_org
+Italian armoured division	Italian field battery	6	artillery	niehorster_org
+Italian armoured division	Italian anti-aircraft battery	2	artillery	niehorster_org
+Italian armoured division	Italian anti-tank company	1	division	niehorster_org
+Italian armoured division	Italian engineer company	1	engineers	niehorster_org
+Italian motorised division	Italian rifle company, motorised	12	rifle battalions	niehorster_org
+Italian motorised division	Italian weapons company, motorised	4	rifle battalions	niehorster_org
+Italian motorised division	Italian mortar company, motorised	2	regiments	niehorster_org
+Italian motorised division	Italian anti-tank company	2	regiments	niehorster_org
+Italian motorised division	Italian Bersaglieri company, motorised	4	Bersaglieri regiment	niehorster_org
+Italian motorised division	Italian Bersaglieri motorcycle company	3	Bersaglieri regiment	niehorster_org
+Italian motorised division	Italian field battery	4	artillery	niehorster_org
+Italian motorised division	Italian howitzer battery	2	artillery	niehorster_org
+Italian motorised division	Italian anti-aircraft battery	2	artillery	niehorster_org
+Italian motorised division	Italian anti-tank company	1	division	niehorster_org
+Italian motorised division	Italian engineer company	2	engineers	niehorster_org
+Hungarian infantry brigade	Hungarian rifle company	18	rifle battalions	niehorster_org; ours (men, horses, vehicles)
+Hungarian infantry brigade	Hungarian machine-gun company	6	rifle battalions	niehorster_org; ours (men, horses, vehicles)
+Hungarian infantry brigade	Hungarian anti-tank platoon	6	rifle battalions	niehorster_org; ours (men, horses, vehicles)
+Hungarian infantry brigade	Hungarian machine-gun company	2	regiments	niehorster_org; ours (men, horses, vehicles)
+Hungarian infantry brigade	Hungarian anti-tank platoon	2	regiments	niehorster_org; ours (men, horses, vehicles)
+Hungarian infantry brigade	Hungarian mountain battery	1	artillery	niehorster_org; ours (men, horses, vehicles)
+Hungarian infantry brigade	Hungarian field battery	1	artillery	niehorster_org; ours (men, horses, vehicles)
+Hungarian infantry brigade	Hungarian 100 mm howitzer battery	3	artillery	niehorster_org; ours (men, horses, vehicles)
+Hungarian infantry brigade	Hungarian 149 mm howitzer battery	2	artillery	niehorster_org; ours (men, horses, vehicles)
+Hungarian infantry brigade	Hungarian hussar squadron	1	reconnaissance	niehorster_org; ours (men, horses, vehicles)
+Hungarian infantry brigade	Hungarian anti-aircraft battery	1	brigade	niehorster_org; ours (men, horses, vehicles)
+Hungarian mountain brigade	Hungarian rifle company	15	mountain battalions	niehorster_org; ours (men, horses, vehicles)
+Hungarian mountain brigade	Hungarian machine-gun company	5	mountain battalions	niehorster_org; ours (men, horses, vehicles)
+Hungarian mountain brigade	Hungarian mountain battery	5	mountain battalions	niehorster_org; ours (men, horses, vehicles)
+Hungarian mountain brigade	Hungarian anti-tank platoon	5	mountain battalions	niehorster_org; ours (men, horses, vehicles)
+Hungarian mountain brigade	Hungarian mountain battery	2	artillery	niehorster_org; ours (men, horses, vehicles)
+Hungarian mountain brigade	Hungarian 149 mm howitzer battery	1	artillery	niehorster_org; ours (men, horses, vehicles)
+Hungarian mountain brigade	Hungarian hussar squadron	1	reconnaissance	niehorster_org; ours (men, horses, vehicles)
+Hungarian mountain brigade	Hungarian anti-tank platoon	1	brigade	niehorster_org; ours (men, horses, vehicles)
+Hungarian mountain brigade	Hungarian anti-aircraft battery	1	brigade	niehorster_org; ours (men, horses, vehicles)
+Hungarian mountain brigade	Hungarian engineer company	1	engineers	niehorster_org; ours (men, horses, vehicles)
+Hungarian motorised brigade	Hungarian rifle company, motorised	9	motorised regiment	niehorster_org
+Hungarian motorised brigade	Hungarian heavy company, motorised	3	motorised regiment	niehorster_org
+Hungarian motorised brigade	Hungarian anti-tank platoon, motorised	3	motorised regiment	niehorster_org
+Hungarian motorised brigade	Hungarian bicycle company	6	bicycle battalions	niehorster_org
+Hungarian motorised brigade	Hungarian bicycle heavy company, motorised	2	bicycle battalions	niehorster_org
+Hungarian motorised brigade	Hungarian tankette platoon	2	bicycle battalions	niehorster_org
+Hungarian motorised brigade	Hungarian anti-tank platoon, motorised	2	bicycle battalions	niehorster_org
+Hungarian motorised brigade	Hungarian 105 mm howitzer battery, motorised	2	bicycle battalions	niehorster_org
+Hungarian motorised brigade	Hungarian Toldi company	1	reconnaissance	niehorster_org
+Hungarian motorised brigade	Hungarian tankette company	1	reconnaissance	niehorster_org
+Hungarian motorised brigade	Hungarian armoured car company	1	reconnaissance	niehorster_org
+Hungarian motorised brigade	Hungarian rifle company, motorised	1	reconnaissance	niehorster_org
+Hungarian motorised brigade	Hungarian anti-tank platoon, motorised	1	reconnaissance	niehorster_org
+Hungarian motorised brigade	Hungarian 105 mm howitzer battery, motorised	4	artillery	niehorster_org
+Hungarian motorised brigade	Hungarian anti-aircraft battery	1	brigade	niehorster_org
+Hungarian motorised brigade	Hungarian engineer company	2	engineers	niehorster_org
+Hungarian cavalry brigade	Hungarian hussar squadron	12	cavalry regiments	niehorster_org
+Hungarian cavalry brigade	Hungarian hussar machine-gun squadron	4	cavalry regiments	niehorster_org
+Hungarian cavalry brigade	Hungarian tankette platoon	2	cavalry regiments	niehorster_org
+Hungarian cavalry brigade	Hungarian horse battery	2	cavalry regiments	niehorster_org
+Hungarian cavalry brigade	Hungarian anti-tank platoon	2	cavalry regiments	niehorster_org
+Hungarian cavalry brigade	Hungarian bicycle company	6	bicycle battalions	niehorster_org
+Hungarian cavalry brigade	Hungarian bicycle heavy company, motorised	2	bicycle battalions	niehorster_org
+Hungarian cavalry brigade	Hungarian tankette platoon	2	bicycle battalions	niehorster_org
+Hungarian cavalry brigade	Hungarian anti-tank platoon, motorised	2	bicycle battalions	niehorster_org
+Hungarian cavalry brigade	Hungarian 105 mm howitzer battery, motorised	2	bicycle battalions	niehorster_org
+Hungarian cavalry brigade	Hungarian Toldi company	1	reconnaissance	niehorster_org
+Hungarian cavalry brigade	Hungarian tankette company	1	reconnaissance	niehorster_org
+Hungarian cavalry brigade	Hungarian armoured car company	1	reconnaissance	niehorster_org
+Hungarian cavalry brigade	Hungarian rifle company, motorised	1	reconnaissance	niehorster_org
+Hungarian cavalry brigade	Hungarian anti-tank platoon, motorised	1	reconnaissance	niehorster_org
+Hungarian cavalry brigade	Hungarian 105 mm howitzer battery, motorised	2	artillery	niehorster_org
+Hungarian cavalry brigade	Hungarian horse battery	2	artillery	niehorster_org
+Hungarian cavalry brigade	Hungarian anti-aircraft battery	1	brigade	niehorster_org
+Hungarian cavalry brigade	Hungarian engineer company	2	engineers	niehorster_org
+Romanian infantry division	Romanian rifle company	27	rifle battalions	niehorster_org; ours (men, horses, vehicles)
+Romanian infantry division	Romanian heavy company	9	rifle battalions	niehorster_org; ours (men, horses, vehicles)
+Romanian infantry division	Romanian regimental heavy company	3	regiments	niehorster_org; ours (men, horses, vehicles)
+Romanian infantry division	Romanian scout company	3	regiments	niehorster_org; ours (men, horses, vehicles)
+Romanian infantry division	Romanian field battery	9	artillery	niehorster_org; ours (men, horses, vehicles)
+Romanian infantry division	Romanian howitzer battery	4	artillery	niehorster_org; ours (men, horses, vehicles)
+Romanian infantry division	Romanian anti-tank company	1	division	niehorster_org; ours (men, horses, vehicles)
+Romanian infantry division	Romanian cavalry squadron	2	reconnaissance	niehorster_org; ours (men, horses, vehicles)
+Romanian infantry division	Romanian engineer company	2	engineers	niehorster_org; ours (men, horses, vehicles)
+Romanian mountain brigade	Romanian mountain company	18	mountain battalions	niehorster_org; ours (men, horses, vehicles)
+Romanian mountain brigade	Romanian mountain heavy company	6	mountain battalions	niehorster_org; ours (men, horses, vehicles)
+Romanian mountain brigade	Romanian mountain battery	3	artillery	niehorster_org; ours (men, horses, vehicles)
+Romanian mountain brigade	Romanian howitzer battery	2	artillery	niehorster_org; ours (men, horses, vehicles)
+Romanian mountain brigade	Romanian cavalry squadron	1	reconnaissance	niehorster_org; ours (men, horses, vehicles)
+Romanian mountain brigade	Romanian anti-tank company	1	brigade	niehorster_org; ours (men, horses, vehicles)
+Romanian mountain brigade	Romanian engineer company	2	engineers	niehorster_org; ours (men, horses, vehicles)
+Romanian cavalry brigade	Romanian cavalry squadron	10	cavalry regiments	niehorster_org; ours (men, horses, vehicles)
+Romanian cavalry brigade	Romanian rifle company, motorised	3	motorised cavalry regiment	niehorster_org; ours (men, horses, vehicles)
+Romanian cavalry brigade	Romanian heavy company, motorised	1	motorised cavalry regiment	niehorster_org; ours (men, horses, vehicles)
+Romanian cavalry brigade	Romanian horse battery	4	artillery	niehorster_org; ours (men, horses, vehicles)
+Romanian cavalry brigade	Romanian tankette squadron	1	reconnaissance	niehorster_org; ours (men, horses, vehicles)
+Romanian cavalry brigade	Romanian cavalry weapons squadron, motorised	1	brigade	niehorster_org; ours (men, horses, vehicles)
+Romanian cavalry brigade	Romanian cavalry anti-tank squadron	1	brigade	niehorster_org; ours (men, horses, vehicles)
+Romanian cavalry brigade	Romanian engineer company	1	engineers	niehorster_org; ours (men, horses, vehicles)
+Romanian armoured division	Romanian tank company	7	tank regiment	niehorster_org; ours (men, horses, vehicles)
+Romanian armoured division	Romanian rifle company, motorised	12	motorised regiments	niehorster_org; ours (men, horses, vehicles)
+Romanian armoured division	Romanian heavy company, motorised	4	motorised regiments	niehorster_org; ours (men, horses, vehicles)
+Romanian armoured division	Romanian anti-tank company	2	motorised regiments	niehorster_org; ours (men, horses, vehicles)
+Romanian armoured division	Romanian howitzer battery, motorised	6	artillery	niehorster_org; ours (men, horses, vehicles)
+Romanian armoured division	Romanian motorcycle company	2	reconnaissance	niehorster_org; ours (men, horses, vehicles)
+Romanian armoured division	Romanian engineer company	3	engineers	niehorster_org; ours (men, horses, vehicles)
+Dutch infantry division	Dutch rifle company	27	rifle battalions	niehorster_org; ours (men, horses, vehicles)
+Dutch infantry division	Dutch machine-gun company	9	rifle battalions	niehorster_org; ours (men, horses, vehicles)
+Dutch infantry division	Dutch infantry gun battery	3	regiments	niehorster_org; ours (men, horses, vehicles)
+Dutch infantry division	Dutch mortar company	3	regiments	niehorster_org; ours (men, horses, vehicles)
+Dutch infantry division	Dutch anti-tank company	3	regiments	niehorster_org; ours (men, horses, vehicles)
+Dutch infantry division	Dutch machine-gun company	2	division	niehorster_org; ours (men, horses, vehicles)
+Dutch infantry division	Dutch field battery	6	artillery	niehorster_org; ours (men, horses, vehicles)
+Dutch infantry division	Dutch howitzer battery	3	artillery	niehorster_org; ours (men, horses, vehicles)
+Dutch infantry division	Dutch anti-tank company	1	division	niehorster_org; ours (men, horses, vehicles)
+Dutch infantry division	Dutch anti-aircraft company	1	division	niehorster_org; ours (men, horses, vehicles)
+Dutch infantry division	Dutch engineer company	1	engineers	niehorster_org; ours (men, horses, vehicles)
+Dutch light division	Dutch bicycle company	18	bicycle regiments	memory; ours
+Dutch light division	Dutch machine-gun company, motorised	6	bicycle regiments	memory; ours
+Dutch light division	Dutch mortar company	2	bicycle regiments	memory; ours
+Dutch light division	Dutch anti-tank company	2	bicycle regiments	memory; ours
+Dutch light division	Dutch hussar motorcycle squadron	8	hussar regiments	memory; ours
+Dutch light division	Dutch machine-gun company, motorised	2	hussar regiments	memory; ours
+Dutch light division	Dutch anti-tank company	2	hussar regiments	memory; ours
+Dutch light division	Dutch horse artillery battery, motorised	4	artillery	memory; ours
+Dutch light division	Dutch armoured car squadron	1	reconnaissance	memory; ours
+Dutch light division	Dutch engineer company	1	engineers	memory; ours
+Dutch brigade	Dutch rifle company	18	rifle battalions	ours
+Dutch brigade	Dutch machine-gun company	6	rifle battalions	ours
+Dutch brigade	Dutch field battery	3	artillery	ours
+Dutch brigade	Dutch anti-tank company	1	brigade	ours
+Belgian infantry division	Belgian rifle company	27	rifle battalions	niehorster_org
+Belgian infantry division	Belgian machine-gun company	9	rifle battalions	niehorster_org
+Belgian infantry division	Belgian machine-gun company	3	regiments	niehorster_org
+Belgian infantry division	Belgian anti-tank company	3	regiments	niehorster_org
+Belgian infantry division	Belgian mortar company	3	regiments	niehorster_org
+Belgian infantry division	Belgian field battery	9	artillery	niehorster_org
+Belgian infantry division	Belgian howitzer battery	3	artillery	niehorster_org
+Belgian infantry division	Belgian bicycle scout company	1	reconnaissance	niehorster_org
+Belgian infantry division	Belgian anti-tank company	1	division	niehorster_org
+Belgian infantry division	Belgian tank destroyer company	1	division	niehorster_org
+Belgian infantry division	Belgian engineer company	2	engineers	niehorster_org
+Belgian reserve division	Belgian rifle company	27	rifle battalions	niehorster_org; ours (artillery, anti-tank guns)
+Belgian reserve division	Belgian machine-gun company	9	rifle battalions	niehorster_org; ours (artillery, anti-tank guns)
+Belgian reserve division	Belgian field battery	9	artillery	niehorster_org; ours (artillery, anti-tank guns)
+Belgian reserve division	Belgian howitzer battery	3	artillery	niehorster_org; ours (artillery, anti-tank guns)
+Belgian reserve division	Belgian bicycle company	3	reconnaissance	niehorster_org; ours (artillery, anti-tank guns)
+Belgian reserve division	Belgian anti-tank company	1	division	niehorster_org; ours (artillery, anti-tank guns)
+Belgian reserve division	Belgian engineer company	2	engineers	niehorster_org; ours (artillery, anti-tank guns)
+Belgian Ardennes Rifles division	Belgian Ardennes rifle bicycle company	27	rifle battalions	niehorster_org
+Belgian Ardennes Rifles division	Belgian motorcycle company	3	regiments	niehorster_org
+Belgian Ardennes Rifles division	Belgian Ardennes tank destroyer company	3	regiments	niehorster_org
+Belgian Ardennes Rifles division	Belgian engineer company	1	engineers	niehorster_org
+Belgian cavalry division	Belgian motorcycle company	12	motorcycle regiments	niehorster_org
+Belgian cavalry division	Belgian motorcycle heavy company	6	motorcycle regiments	niehorster_org
+Belgian cavalry division	Belgian cavalry tank squadron	3	motorcycle regiments	niehorster_org
+Belgian cavalry division	Belgian bicycle company	12	bicycle regiments	niehorster_org
+Belgian cavalry division	Belgian bicycle machine-gun company, motorised	4	bicycle regiments	niehorster_org
+Belgian cavalry division	Belgian cavalry anti-tank company	2	bicycle regiments	niehorster_org
+Belgian cavalry division	Belgian field battery, motorised	6	artillery	niehorster_org
+Belgian cavalry division	Belgian tank destroyer company	1	division	niehorster_org
+Belgian cavalry division	Belgian engineer company	2	engineers	niehorster_org
+Belgian fortress brigade	Belgian fortress company	20	fortress battalions	ours
+Belgian fortress brigade	Belgian field battery	10	artillery	ours
+Belgian fortress brigade	Belgian anti-tank company	1	brigade	ours
+Luxembourg company	Luxembourg volunteer company	2	company	memory; ours
+Danish division	Danish rifle company	24	rifle battalions	niehorster_org; ours (weapons of the companies)
+Danish division	Danish machine-gun company	8	rifle battalions	niehorster_org; ours (weapons of the companies)
+Danish division	Danish anti-tank company	2	regiments	niehorster_org; ours (weapons of the companies)
+Danish division	Danish cavalry squadron	2	cavalry regiment	niehorster_org; ours (weapons of the companies)
+Danish division	Danish bicycle squadron	2	cavalry regiment	niehorster_org; ours (weapons of the companies)
+Danish division	Danish field battery, motorised	6	artillery	niehorster_org; ours (weapons of the companies)
+Danish division	Danish howitzer battery, motorised	2	artillery	niehorster_org; ours (weapons of the companies)
+Danish division	Danish gun battery, motorised	1	artillery	niehorster_org; ours (weapons of the companies)
+Danish division	Danish anti-tank company	1	division	niehorster_org; ours (weapons of the companies)
+Danish division	Danish engineer company	2	engineers	niehorster_org; ours (weapons of the companies)
+Norwegian division	Norwegian rifle company	18	rifle battalions	niehorster_org; ours
+Norwegian division	Norwegian machine-gun company	6	rifle battalions	niehorster_org; ours
+Norwegian division	Norwegian field battery	5	artillery	niehorster_org; ours
+Norwegian division	Norwegian howitzer battery, motorised	1	artillery	niehorster_org; ours
+Norwegian division	Norwegian dragoon squadron	3	dragoon regiment	niehorster_org; ours
+Norwegian division	Norwegian cavalry machine-gun squadron	1	dragoon regiment	niehorster_org; ours
+Norwegian division	Norwegian engineer company	1	engineers	niehorster_org; ours
+Norwegian brigade group	Norwegian rifle company	6	rifle battalions	ours
+Norwegian brigade group	Norwegian machine-gun company	2	rifle battalions	ours
+Norwegian brigade group	Norwegian mountain battery	1	artillery	ours
+Finnish infantry division	Finnish rifle company	27	rifle battalions	niehorster_org
+Finnish infantry division	Finnish machine-gun company	9	rifle battalions	niehorster_org
+Finnish infantry division	Finnish mortar company	3	regiments	niehorster_org
+Finnish infantry division	Finnish field battery	6	artillery	niehorster_org
+Finnish infantry division	Finnish howitzer battery	3	artillery	niehorster_org
+Finnish infantry division	Finnish bicycle company	1	reconnaissance	niehorster_org
+Finnish infantry division	Finnish cavalry squadron	1	reconnaissance	niehorster_org
+Finnish infantry division	Finnish anti-tank company	1	division	niehorster_org
+Finnish infantry division	Finnish engineer company	2	engineers	niehorster_org
+Finnish brigade	Finnish rifle company	15	rifle battalions	ours
+Finnish brigade	Finnish machine-gun company	5	rifle battalions	ours
+Finnish brigade	Finnish field battery	1	artillery	ours
+Greek infantry division	Greek rifle company	27	rifle battalions	niehorster_org; ours (men, horses, vehicles)
+Greek infantry division	Greek machine-gun company	9	rifle battalions	niehorster_org; ours (men, horses, vehicles)
+Greek infantry division	Greek mortar company	3	regiments	niehorster_org; ours (men, horses, vehicles)
+Greek infantry division	Greek mountain howitzer battery	2	artillery	niehorster_org; ours (men, horses, vehicles)
+Greek infantry division	Greek mountain battery	4	artillery	niehorster_org; ours (men, horses, vehicles)
+Greek infantry division	Greek cavalry squadron	2	reconnaissance	niehorster_org; ours (men, horses, vehicles)
+Greek infantry division	Greek engineer company	2	engineers	niehorster_org; ours (men, horses, vehicles)
+Greek cavalry division	Greek cavalry squadron	9	cavalry regiments	niehorster_org; ours (men, horses, vehicles)
+Greek cavalry division	Greek cavalry machine-gun squadron	5	cavalry regiments	niehorster_org; ours (men, horses, vehicles)
+Greek cavalry division	Greek mortar platoon, motorised	2	cavalry regiments	niehorster_org; ours (men, horses, vehicles)
+Greek cavalry division	Greek motorised cavalry company	6	mechanised regiment	niehorster_org; ours (men, horses, vehicles)
+Greek cavalry division	Greek mortar platoon, motorised	1	mechanised regiment	niehorster_org; ours (men, horses, vehicles)
+Greek cavalry division	Greek horse battery	2	artillery	niehorster_org; ours (men, horses, vehicles)
+Greek cavalry division	Greek light anti-aircraft battery	1	division	niehorster_org; ours (men, horses, vehicles)
+Greek cavalry division	Greek engineer company	1	engineers	niehorster_org; ours (men, horses, vehicles)
+Yugoslav infantry division	Yugoslav rifle company	36	rifle battalions	niehorster_org
+Yugoslav infantry division	Yugoslav machine-gun company	12	rifle battalions	niehorster_org
+Yugoslav infantry division	Yugoslav heavy company	4	regiments	niehorster_org
+Yugoslav infantry division	Yugoslav field battery	8	artillery	niehorster_org
+Yugoslav infantry division	Yugoslav howitzer battery	4	artillery	niehorster_org
+Yugoslav infantry division	Yugoslav mountain battery	4	artillery	niehorster_org
+Yugoslav infantry division	Yugoslav cavalry squadron	2	reconnaissance	niehorster_org
+Yugoslav infantry division	Yugoslav bicycle company	1	reconnaissance	niehorster_org
+Yugoslav infantry division	Yugoslav machine-gun company	2	division	niehorster_org
+Yugoslav infantry division	Yugoslav anti-tank company	1	division	niehorster_org
+Yugoslav infantry division	Yugoslav engineer company	2	engineers	niehorster_org
+Yugoslav cavalry division	Yugoslav cavalry squadron	12	cavalry regiments	niehorster_org; ours (men, horses, vehicles)
+Yugoslav cavalry division	Yugoslav cavalry machine-gun squadron	4	cavalry regiments	niehorster_org; ours (men, horses, vehicles)
+Yugoslav cavalry division	Yugoslav bicycle company	3	bicycle battalion	niehorster_org; ours (men, horses, vehicles)
+Yugoslav cavalry division	Yugoslav machine-gun company	1	bicycle battalion	niehorster_org; ours (men, horses, vehicles)
+Yugoslav cavalry division	Yugoslav horse battery	3	artillery	niehorster_org; ours (men, horses, vehicles)
+Yugoslav cavalry division	Yugoslav cavalry anti-tank company, motorised	1	division	niehorster_org; ours (men, horses, vehicles)
+Yugoslav cavalry division	Yugoslav engineer company	1	engineers	niehorster_org; ours (men, horses, vehicles)
+Bulgarian infantry division	Bulgarian rifle company	36	rifle battalions	niehorster_org; ours (men, horses, vehicles)
+Bulgarian infantry division	Bulgarian machine-gun company	12	rifle battalions	niehorster_org; ours (men, horses, vehicles)
+Bulgarian infantry division	Bulgarian heavy company	4	regiments	niehorster_org; ours (men, horses, vehicles)
+Bulgarian infantry division	Bulgarian howitzer battery	3	artillery	niehorster_org; ours (men, horses, vehicles)
+Bulgarian infantry division	Bulgarian field battery	6	artillery	niehorster_org; ours (men, horses, vehicles)
+Bulgarian infantry division	Bulgarian mountain battery	3	artillery	niehorster_org; ours (men, horses, vehicles)
+Bulgarian infantry division	Bulgarian divisional machine-gun company	3	machine-gun battalion	niehorster_org; ours (men, horses, vehicles)
+Bulgarian infantry division	Bulgarian anti-aircraft battery	3	division	niehorster_org; ours (men, horses, vehicles)
+Bulgarian infantry division	Bulgarian cavalry squadron	2	reconnaissance	niehorster_org; ours (men, horses, vehicles)
+Bulgarian infantry division	Bulgarian engineer company	2	engineers	niehorster_org; ours (men, horses, vehicles)
+Bulgarian cavalry division	Bulgarian cavalry squadron	12	cavalry regiments	niehorster_org; ours (men, horses, vehicles)
+Bulgarian cavalry division	Bulgarian cavalry machine-gun squadron	4	cavalry regiments	niehorster_org; ours (men, horses, vehicles)
+Bulgarian cavalry division	Bulgarian rifle company, motorised	6	motorised regiment	niehorster_org; ours (men, horses, vehicles)
+Bulgarian cavalry division	Bulgarian machine-gun company, motorised	2	motorised regiment	niehorster_org; ours (men, horses, vehicles)
+Bulgarian cavalry division	Bulgarian horse battery	3	artillery	niehorster_org; ours (men, horses, vehicles)
+Bulgarian cavalry division	Bulgarian field battery, motorised	4	artillery	niehorster_org; ours (men, horses, vehicles)
+Turkish infantry division	Turkish rifle company	27	rifle battalions	ours
+Turkish infantry division	Turkish machine-gun company	9	rifle battalions	ours
+Turkish infantry division	Turkish regimental gun company	3	regiments	ours
+Turkish infantry division	Turkish field battery	6	artillery	ours
+Turkish infantry division	Turkish howitzer battery	3	artillery	ours
+Turkish infantry division	Turkish anti-tank platoon	1	division	ours
+Turkish infantry division	Turkish cavalry squadron	1	reconnaissance	ours
+Turkish infantry division	Turkish engineer company	1	engineers	ours
+Turkish cavalry division	Turkish cavalry squadron	16	cavalry regiments	ours
+Turkish cavalry division	Turkish cavalry machine-gun squadron	4	cavalry regiments	ours
+Turkish cavalry division	Turkish horse battery	3	artillery	ours
+Turkish cavalry division	Turkish engineer company	1	engineers	ours
+Turkish armoured brigade	Turkish tank company	6	tank battalions	ours
+Turkish armoured brigade	Turkish rifle company, motorised	6	motorised battalions	ours
+Turkish armoured brigade	Turkish anti-tank company	1	brigade	ours
+Turkish armoured brigade	Turkish engineer company	1	engineers	ours
+Spanish infantry division	Spanish rifle company	27	rifle battalions	ours
+Spanish infantry division	Spanish machine-gun company	9	rifle battalions	ours
+Spanish infantry division	Spanish field battery	6	artillery	ours
+Spanish infantry division	Spanish howitzer battery	3	artillery	ours
+Spanish infantry division	Spanish anti-tank company	1	division	ours
+Spanish infantry division	Spanish cavalry squadron	1	reconnaissance	ours
+Spanish infantry division	Spanish engineer company	2	engineers	ours
+Spanish cavalry division	Spanish cavalry squadron	20	cavalry regiments	ours
+Spanish cavalry division	Spanish cavalry machine-gun squadron	4	cavalry regiments	ours
+Spanish cavalry division	Spanish horse battery	3	artillery	ours
+Spanish cavalry division	Spanish cavalry anti-tank squadron	1	division	ours
+Spanish cavalry division	Spanish engineer company	1	engineers	ours
+Spanish island garrison	Spanish rifle company	30	rifle battalions	ours
+Spanish island garrison	Spanish machine-gun company	10	rifle battalions	ours
+Spanish island garrison	Spanish field battery	6	artillery	ours
+Spanish island garrison	Spanish cavalry anti-tank squadron	1	garrison	ours
+Spanish island garrison	Spanish engineer company	4	engineers	ours
+Portuguese military region	Portuguese rifle company	27	rifle battalions	niehorster_org; ours
+Portuguese military region	Portuguese machine-gun company	9	rifle battalions	niehorster_org; ours
+Portuguese military region	Portuguese regimental heavy company	3	regiments	niehorster_org; ours
+Portuguese military region	Portuguese field battery	9	artillery	niehorster_org; ours
+Portuguese military region	Portuguese anti-tank platoon	1	division	niehorster_org; ours
+Portuguese military region	Portuguese cavalry squadron	1	reconnaissance	niehorster_org; ours
+Portuguese military region	Portuguese engineer company	1	engineers	niehorster_org; ours
+Swedish infantry division	Swedish rifle company	27	rifle battalions	ours
+Swedish infantry division	Swedish machine-gun company	9	rifle battalions	ours
+Swedish infantry division	Swedish anti-tank company	3	regiments	ours
+Swedish infantry division	Swedish field battery	6	artillery	ours
+Swedish infantry division	Swedish howitzer battery	3	artillery	ours
+Swedish infantry division	Swedish bicycle company	1	reconnaissance	ours
+Swedish infantry division	Swedish cavalry squadron	1	reconnaissance	ours
+Swedish infantry division	Swedish engineer company	2	engineers	ours
+Swedish brigade	Swedish cavalry squadron	8	battalions	ours
+Swedish brigade	Swedish bicycle company	8	battalions	ours
+Swedish brigade	Swedish machine-gun company	4	battalions	ours
+Swedish brigade	Swedish field battery	2	artillery	ours
+Swedish brigade	Swedish anti-tank company	1	brigade	ours
+Swedish brigade	Swedish engineer company	1	engineers	ours
+Swiss infantry division	Swiss rifle company	27	rifle battalions	ours
+Swiss infantry division	Swiss machine-gun company	9	rifle battalions	ours
+Swiss infantry division	Swiss infantry gun company	3	regiments	ours
+Swiss infantry division	Swiss field battery	9	artillery	ours
+Swiss infantry division	Swiss howitzer battery, motorised	3	artillery	ours
+Swiss infantry division	Swiss dragoon squadron	1	reconnaissance	ours
+Swiss infantry division	Swiss bicycle company	1	reconnaissance	ours
+Swiss infantry division	Swiss engineer company	3	engineers	ours
+Swiss mountain brigade	Swiss rifle company	18	mountain battalions	ours
+Swiss mountain brigade	Swiss machine-gun company	6	mountain battalions	ours
+Swiss mountain brigade	Swiss mountain battery	4	artillery	ours
+Swiss mountain brigade	Swiss infantry gun company	1	brigade	ours
+Swiss mountain brigade	Swiss engineer company	2	engineers	ours
+Swiss light brigade	Swiss dragoon squadron	8	light battalions	ours
+Swiss light brigade	Swiss bicycle company	8	light battalions	ours
+Swiss light brigade	Swiss machine-gun company	4	light battalions	ours
+Swiss light brigade	Swiss tank detachment	1	reconnaissance	ours
+Swiss light brigade	Swiss infantry gun detachment, motorised	1	brigade	ours
+Irish infantry brigade	Irish rifle company	12	rifle battalions	ours
+Irish infantry brigade	Irish support company	3	rifle battalions	ours
+Irish infantry brigade	Irish field battery, motorised	3	artillery	ours
+Irish infantry brigade	Irish anti-tank battery	1	brigade	ours
+Irish infantry brigade	Irish armoured car squadron	1	reconnaissance	ours
+Irish infantry brigade	Irish engineer company	1	engineers	ours
+Estonian infantry division	Estonian rifle company	27	rifle battalions	ours
+Estonian infantry division	Estonian machine-gun company	9	rifle battalions	ours
+Estonian infantry division	Estonian anti-tank platoon	3	regiments	ours
+Estonian infantry division	Estonian field battery	6	artillery	ours
+Estonian infantry division	Estonian howitzer battery	3	artillery	ours
+Estonian infantry division	Estonian cavalry squadron	1	reconnaissance	ours
+Estonian infantry division	Estonian engineer company	1	engineers	ours
+Latvian infantry division	Latvian rifle company	27	rifle battalions	ours
+Latvian infantry division	Latvian machine-gun company	9	rifle battalions	ours
+Latvian infantry division	Latvian anti-tank platoon	3	regiments	ours
+Latvian infantry division	Latvian field battery	6	artillery	ours
+Latvian infantry division	Latvian howitzer battery	3	artillery	ours
+Latvian infantry division	Latvian cavalry squadron	1	reconnaissance	ours
+Latvian infantry division	Latvian engineer company	2	engineers	ours
+Latvian mobile brigade	Latvian bicycle company	9	battalions	ours
+Latvian mobile brigade	Latvian machine-gun company	3	battalions	ours
+Latvian mobile brigade	Latvian light tank company	2	tank companies	ours
+Latvian mobile brigade	Latvian field battery	2	artillery	ours
+Latvian mobile brigade	Latvian anti-tank platoon	1	brigade	ours
+Lithuanian infantry division	Lithuanian rifle company	27	rifle battalions	ours
+Lithuanian infantry division	Lithuanian machine-gun company	9	rifle battalions	ours
+Lithuanian infantry division	Lithuanian anti-tank platoon	3	regiments	ours
+Lithuanian infantry division	Lithuanian field battery	6	artillery	ours
+Lithuanian infantry division	Lithuanian howitzer battery	3	artillery	ours
+Lithuanian infantry division	Lithuanian cavalry squadron	1	reconnaissance	ours
+Lithuanian infantry division	Lithuanian engineer company	2	engineers	ours
+Lithuanian mobile brigade	Lithuanian cavalry squadron	12	cavalry regiments	ours
+Lithuanian mobile brigade	Lithuanian machine-gun company	3	cavalry regiments	ours
+Lithuanian mobile brigade	Lithuanian light tank company	1	tank company	ours
+Lithuanian mobile brigade	Lithuanian horse battery	2	artillery	ours
+Lithuanian mobile brigade	Lithuanian anti-tank platoon	1	brigade	ours

@@ -104,3 +104,194 @@ cruiser_cs	Cruiser with 3.7-inch howitzer	United Kingdom	support_tank		cruiser t
 mat1	Infantry tank Mk I (Matilda I)	United Kingdom	light_tank		Matilda I	12.7		memory
 mat2	Infantry tank Mk II (Matilda II)	United Kingdom	heavy_tank		Matilda II	40		memory
 carrier	Universal and Bren carrier	United Kingdom	carrier		Bren carrier	7.7		memory
+svk_rifle	Puška vz. 24	Slovakia	rifle		rifles			memory
+svk_lmg	ZB vz. 26	Slovakia	mg		light machine guns			memory
+svk_hmg	Schwarzlose vz. 7/24	Slovakia	mg		heavy machine guns			memory
+svk_at	37 mm KPÚV vz. 37	Slovakia	at_gun		37 mm Skoda guns	37		memory
+svk_m15	75 mm horský kanon vz. 15	Slovakia	field_gun		75 mm mountain guns	75		memory
+svk_h100	100 mm houfnice vz. 14/19 and 16/19	Slovakia	field_gun		100 mm howitzers	100		memory
+svk_mor	81 mm mortar vz. 36	Slovakia	mortar		81 mm mortars	81		memory
+svk_35	LT vz. 35	Slovakia	medium_tank		LT vz. 35	37		memory
+svk_oa	OA vz. 30	Slovakia	carrier		OA vz. 30	7.92		memory
+svk_aa	20 mm anti-aircraft guns vz. 36	Slovakia	flak_light		20 mm anti-aircraft guns	20		memory
+ita_rifle	Carcano M91 and M38	Italy	rifle		rifles			memory
+ita_lmg	Breda 30	Italy	mg		light machine guns			memory
+ita_hmg	Fiat 35 and Breda 37	Italy	mg		heavy machine guns			memory
+ita_m45	45 mm mortar Brixia 35	Italy	mortar		50 mm mortars	45		memory
+ita_m81	81 mm mortar 35	Italy	mortar		81 mm mortars	81		memory
+ita_47	47/32 gun	Italy	at_gun		47 mm Böhler guns	47		memory
+ita_65	65/17 gun	Italy	infantry_gun		65 mm mountain guns	65		memory
+ita_7527	75/27 gun	Italy	field_gun		75 mm field guns	75		memory
+ita_7513	75/13 howitzer	Italy	field_gun		75 mm mountain guns	75		memory
+ita_100	100/17 howitzer	Italy	field_gun		100 mm howitzers	100		memory
+ita_20	20/65 gun Breda 35	Italy	flak_light		20 mm anti-aircraft guns	20		memory
+ita_l3	L3/33 and L3/35	Italy	light_tank		L3 tankette	8		memory
+hun_rifle	Puska 35M	Hungary	rifle		rifles			memory
+hun_lmg	Golyószóró 31M	Hungary	mg		light machine guns			memory
+hun_hmg	Géppuska 07/31M	Hungary	mg		heavy machine guns			memory
+hun_50	50 mm mortar 39M	Hungary	mortar		50 mm mortars	50		memory
+hun_81	81 mm mortar 36M	Hungary	mortar		81 mm mortars	81		memory
+hun_atr	20 mm Solothurn 36M	Hungary	rifle		20 mm anti-tank rifles	20	counted as a rifle in the economy	memory
+hun_37	37 mm 36M	Hungary	at_gun		37 mm Pak 36	37		memory
+hun_75	75 mm mountain gun 15M	Hungary	field_gun		75 mm mountain guns	75		memory
+hun_80	76.5 mm field gun 18M	Hungary	field_gun		75 mm field guns	76.5		memory
+hun_100	100 mm howitzer 14M	Hungary	field_gun		100 mm howitzers	100		memory
+hun_105	105 mm howitzer 37M	Hungary	field_gun		105 mm howitzers	105		memory
+hun_149	149 mm howitzer 14M and 31M	Hungary	heavy_howitzer		150 mm howitzers	149		memory
+hun_40	40 mm Bofors 36M	Hungary	flak_light		40 mm anti-aircraft guns	40		memory
+hun_toldi	38M Toldi	Hungary	light_tank		Toldi	20		memory
+hun_cv	35M Ansaldo tankette	Hungary	light_tank		L3 tankette	8		memory
+hun_csaba	39M Csaba	Hungary	carrier		Csaba	20		memory
+rom_rifle	ZB vz. 24	Romania	rifle		rifles			memory
+rom_lmg	ZB vz. 30	Romania	mg		light machine guns			memory
+rom_hmg	Schwarzlose M.07/12 and ZB vz. 53	Romania	mg		heavy machine guns			memory
+rom_60	60 mm mortar Brandt 35	Romania	mortar		60 mm mortars	60		memory
+rom_81	81.4 mm mortar Brandt 27/31	Romania	mortar		81 mm mortars	81		memory
+rom_37	37 mm Bofors 1936	Romania	at_gun		37 mm Bofors	37		memory
+rom_47	47 mm Böhler, Breda and Schneider	Romania	at_gun		47 mm Böhler guns	47		memory
+rom_ig	47 mm Schneider 1936, infantry and anti-tank gun	Romania	at_gun		47 mm Böhler guns	47		memory
+rom_75	75 mm field guns, French, Russian and Krupp	Romania	field_gun		75 mm field guns	75		memory
+rom_m75	75 mm mountain gun 1915	Romania	field_gun		75 mm mountain guns	75		memory
+rom_100	100 mm howitzer 1914/34 and 1930	Romania	field_gun		100 mm howitzers	100		memory
+rom_r1	R-1	Romania	light_tank		R-1 tankette	7.92		memory
+rom_r2	R-2	Romania	medium_tank		R-2 tank	37		memory
+net_rifle	Geweer M.95	Netherlands	rifle		rifles			memory
+net_lmg	Lewis M.20	Netherlands	mg		light machine guns			memory
+net_hmg	Schwarzlose M.08/15 and Vickers M.18	Netherlands	mg		heavy machine guns			memory
+net_47	4.7 cm Böhler	Netherlands	at_gun		47 mm Böhler guns	47		memory
+net_57	6 cm infantry gun (6-veld)	Netherlands	infantry_gun		57 mm infantry guns	57		memory
+net_81	8 cm mortar Brandt	Netherlands	mortar		81 mm mortars	81		memory
+net_75	7-veld and 7.5 cm Bofors	Netherlands	field_gun		75 mm field guns	75		memory
+net_120	12 cm lang staal and 12 cm howitzer L14	Netherlands	field_gun		120 mm howitzers	120		memory
+net_l181	Landsverk M36 and M38	Netherlands	carrier		Landsverk car	37		memory
+net_20	20 mm Oerlikon and Scotti	Netherlands	flak_light		20 mm anti-aircraft guns	20		memory
+bel_rifle	Mauser 1889 and 1935	Belgium	rifle		rifles			memory
+bel_lmg	FM Browning 1930	Belgium	mg		light machine guns			memory
+bel_hmg	Maxim 1908	Belgium	mg		heavy machine guns			memory
+bel_50	50 mm grenade launcher DBT	Belgium	mortar		50 mm mortars	50		memory
+bel_81	76 mm FRC mortar	Belgium	mortar		81 mm mortars	76		memory
+bel_47	47 mm FRC 1931	Belgium	at_gun		47 mm FRC guns	47		memory
+bel_75	75 mm GP and TR	Belgium	field_gun		75 mm field guns	75		memory
+bel_105	105 mm GP howitzer	Belgium	field_gun		105 mm howitzers	105		memory
+bel_t13	T-13	Belgium	light_tank		T-13 tank destroyer	47	a tank destroyer without a roof	memory
+bel_t15	T-15	Belgium	light_tank		T-15 light tank	13.2		memory
+lux_rifle	Mauser 98	Luxembourg	rifle		rifles	7.92		memory
+den_rifle	Gevær M/89	Denmark	rifle		rifles			memory
+den_lmg	Madsen M/24	Denmark	mg		light machine guns			memory
+den_hmg	Madsen M/38 on tripod	Denmark	mg		heavy machine guns			memory
+den_37	37 mm M/37 Bofors	Denmark	at_gun		37 mm Bofors	37		memory
+den_20	20 mm Madsen	Denmark	flak_light		20 mm anti-aircraft guns	20		memory
+den_75	75 mm M/02 Krupp	Denmark	field_gun		75 mm field guns	75		memory
+den_105	105 mm M/30	Denmark	siege_gun		105 mm guns	105		memory
+den_150	150 mm M/29 howitzer	Denmark	heavy_howitzer		150 mm howitzers	150		memory
+den_81	81 mm mortar M/30	Denmark	mortar		81 mm mortars	81		memory
+nor_rifle	Krag-Jørgensen M/1894	Norway	rifle		rifles			memory
+nor_lmg	Madsen M/22	Norway	mg		light machine guns			memory
+nor_hmg	Colt M/29	Norway	mg		heavy machine guns			memory
+nor_75	75 mm Ehrhardt M/01	Norway	field_gun		75 mm field guns	75		memory
+nor_m75	75 mm mountain gun M/11 and M/27	Norway	field_gun		75 mm mountain guns	75		memory
+nor_120	120 mm field howitzer M/09 and M/32	Norway	field_gun		120 mm howitzers	120		memory
+nor_81	81 mm mortar M/35	Norway	mortar		81 mm mortars	81		memory
+fin_rifle	M/27, M/28-30 and 1891	Finland	rifle		rifles			memory
+fin_lmg	Lahti-Saloranta M/26	Finland	mg		light machine guns			memory
+fin_hmg	Maxim M/09-21 and M/32-33	Finland	mg		heavy machine guns			memory
+fin_smg	Suomi KP/-31	Finland	rifle			9	counted as a rifle in the economy	memory
+fin_81	81 mm mortar	Finland	mortar		81 mm mortars	81		memory
+fin_37	37 mm Bofors M/36	Finland	at_gun		37 mm Bofors	37		memory
+fin_76	76 mm field gun M/02	Finland	field_gun		76 mm field guns	76.2		memory
+fin_122	122 mm howitzer M/09-30 and M/10-30	Finland	field_gun		122 mm howitzers	122		memory
+gre_rifle	Mannlicher-Schönauer M.1903/14	Greece	rifle		rifles			memory
+gre_lmg	Hotchkiss M.1922/26	Greece	mg		light machine guns			memory
+gre_hmg	Hotchkiss M.1914, St. Étienne and Schwarzlose	Greece	mg		heavy machine guns			memory
+gre_81	81 mm mortar Brandt	Greece	mortar		81 mm mortars	81		memory
+gre_65	65 mm mountain gun M.1906	Greece	infantry_gun		65 mm mountain guns	65		memory
+gre_75	75 mm Schneider mountain gun	Greece	field_gun		75 mm mountain guns	75		memory
+gre_105	105 mm Schneider mountain howitzer	Greece	field_gun		105 mm howitzers	105		memory
+gre_37	37 mm anti-aircraft gun	Greece	flak_light		37 mm anti-aircraft guns	37		memory
+yug_rifle	Puška M.24	Yugoslavia	rifle		rifles			memory
+yug_lmg	Puškomitraljez M.37	Yugoslavia	mg		light machine guns			memory
+yug_hmg	Mitraljez M.40 and Schwarzlose	Yugoslavia	mg		heavy machine guns			memory
+yug_37	37 mm infantry gun M.16	Yugoslavia	infantry_gun		37 mm infantry guns	37		memory
+yug_81	81 mm mortar M.27/31	Yugoslavia	mortar		81 mm mortars	81		memory
+yug_at	37 mm and 47 mm Skoda anti-tank guns	Yugoslavia	at_gun		37 mm Skoda guns	37		memory
+yug_75	75 mm field and 80 mm guns	Yugoslavia	field_gun		75 mm field guns	75		memory
+yug_m75	75 mm mountain gun	Yugoslavia	field_gun		75 mm mountain guns	75		memory
+yug_100	100 mm howitzer M.14 and M.19	Yugoslavia	field_gun		100 mm howitzers	100		memory
+bul_rifle	Mannlicher M.95	Bulgaria	rifle		rifles			memory
+bul_lmg	ZB-39 and Madsen	Bulgaria	mg		light machine guns			memory
+bul_hmg	Maxim MG 08	Bulgaria	mg		heavy machine guns			memory
+bul_ig	37 mm Pak 36 and older infantry guns	Bulgaria	at_gun		37 mm Pak 36	37		memory
+bul_50	50 mm mortar	Bulgaria	mortar		50 mm mortars	50		memory
+bul_75	75 mm Krupp and Schneider	Bulgaria	field_gun		75 mm field guns	75		memory
+bul_m75	75 mm mountain guns	Bulgaria	field_gun		75 mm mountain guns	75		memory
+bul_105	105 mm howitzers	Bulgaria	field_gun		105 mm howitzers	105		memory
+bul_20	20 mm Solothurn and Flak 30	Bulgaria	flak_light		20 mm anti-aircraft guns	20		memory
+tur_rifle	Mauser 1903 and 1938	Turkey	rifle		rifles			memory
+tur_lmg	ZB vz. 26	Turkey	mg		light machine guns			memory
+tur_hmg	Maxim MG 08	Turkey	mg		heavy machine guns			memory
+tur_81	81 mm mortar Brandt	Turkey	mortar		81 mm mortars	81		memory
+tur_37	37 mm Pak 36	Turkey	at_gun		37 mm Pak 36	37		memory
+tur_75	75 mm Krupp and Skoda field guns	Turkey	field_gun		75 mm field guns	75		memory
+tur_105	105 mm howitzers	Turkey	field_gun		105 mm howitzers	105		memory
+tur_rg	75 mm regimental guns	Turkey	infantry_gun		75 mm infantry guns	75		memory
+tur_r35	Renault R35	Turkey	light_tank		Renault R35	37		memory
+spa_rifle	Mauser 1893, 1916 and Carcano	Spain	rifle		rifles			memory
+spa_lmg	ZB, Breda and FAO	Spain	mg		light machine guns			memory
+spa_hmg	Hotchkiss, Maxim and Fiat	Spain	mg		heavy machine guns			memory
+spa_81	81 mm mortar Valero	Spain	mortar		81 mm mortars	81		memory
+spa_37	37 mm Pak 36	Spain	at_gun		37 mm Pak 36	37		memory
+spa_75	75 mm guns, Schneider and others	Spain	field_gun		75 mm field guns	75		memory
+spa_105	105 mm howitzer Vickers and others	Spain	field_gun		105 mm howitzers	105		memory
+por_rifle	Mauser m/937	Portugal	rifle		rifles			memory
+por_lmg	Dreyse m/938 and Madsen	Portugal	mg		light machine guns			memory
+por_hmg	Vickers m/930 and Breda m/938	Portugal	mg		heavy machine guns			memory
+por_81	81 mm mortar m/931	Portugal	mortar		81 mm mortars	81		memory
+por_75	75 mm m/917 Schneider	Portugal	field_gun		75 mm field guns	75		memory
+por_rg	70 and 75 mm mountain guns	Portugal	infantry_gun		75 mm infantry guns	75		memory
+por_at	4 cm anti-tank guns	Portugal	at_gun		37 mm Bofors	37		memory
+swe_rifle	Gevär m/96	Sweden	rifle		rifles			memory
+swe_lmg	Kulsprutegevär m/21 and m/37	Sweden	mg		light machine guns			memory
+swe_hmg	Kulspruta m/36	Sweden	mg		heavy machine guns			memory
+swe_81	81 mm mortar m/29	Sweden	mortar		81 mm mortars	81		memory
+swe_37	37 mm Bofors m/38	Sweden	at_gun		37 mm Bofors	37		memory
+swe_75	75 mm gun m/02	Sweden	field_gun		75 mm field guns	75		memory
+swe_105	105 mm howitzer m/10 and m/39	Sweden	field_gun		105 mm howitzers	105		memory
+swi_rifle	Karabiner 31 and Langgewehr 11	Switzerland	rifle		rifles			memory
+swi_lmg	Lmg 25	Switzerland	mg		light machine guns			memory
+swi_hmg	Mg 11	Switzerland	mg		heavy machine guns			memory
+swi_81	81 mm mortar 33	Switzerland	mortar		81 mm mortars	81		memory
+swi_47	47 mm infantry gun 35	Switzerland	at_gun		47 mm Böhler guns	47		memory
+swi_75	75 mm field gun 03/22	Switzerland	field_gun		75 mm field guns	75		memory
+swi_m75	75 mm mountain gun Bofors 33	Switzerland	field_gun		75 mm mountain guns	75		memory
+swi_120	120 mm howitzer 12	Switzerland	field_gun		120 mm howitzers	120		memory
+swi_39	Panzerwagen 39 (LTL-H)	Switzerland	light_tank		Swiss Panzerwagen 39	24		memory
+ire_rifle	Rifle No. 1 Mk III	Ireland	rifle		rifles			memory
+ire_lmg	Lewis and Bren	Ireland	mg		light machine guns			memory
+ire_hmg	Vickers	Ireland	mg		heavy machine guns			memory
+ire_18	18-pounder	Ireland	field_gun		75 mm field guns	83.8		memory
+ire_at	2-pounder	Ireland	at_gun		40 mm anti-tank guns	40		memory
+ire_81	3-inch mortar	Ireland	mortar		81 mm mortars	76		memory
+ire_car	Rolls-Royce and Landsverk cars	Ireland	carrier		Landsverk car	7.7		memory
+est_rifle	Enfield P14 and Mosin	Estonia	rifle		rifles			memory
+est_lmg	Madsen	Estonia	mg		light machine guns			memory
+est_hmg	Maxim	Estonia	mg		heavy machine guns			memory
+est_at	37 mm Pak 36	Estonia	at_gun		37 mm Pak 36	37		memory
+est_75	75, 76 and 83.8 mm field guns	Estonia	field_gun		75 mm field guns	75		memory
+est_105	105, 114 and 120 mm howitzers	Estonia	field_gun		105 mm howitzers	105		memory
+est_81	81 mm mortars	Estonia	mortar		81 mm mortars	81		memory
+lat_rifle	Enfield P14 and vz. 24	Latvia	rifle		rifles			memory
+lat_lmg	Lewis and Bren	Latvia	mg		light machine guns			memory
+lat_hmg	Maxim and Vickers	Latvia	mg		heavy machine guns			memory
+lat_at	37 mm Pak 36	Latvia	at_gun		37 mm Pak 36	37		memory
+lat_75	75, 76 and 83.8 mm field guns	Latvia	field_gun		75 mm field guns	75		memory
+lat_105	105, 114 and 120 mm howitzers	Latvia	field_gun		105 mm howitzers	105		memory
+lat_81	81 mm mortars	Latvia	mortar		81 mm mortars	81		memory
+lat_v	Vickers-Carden-Loyd light tanks	Latvia	light_tank		light tank Mk VI	7.7		memory
+lit_rifle	Mauser L and vz. 24	Lithuania	rifle		rifles			memory
+lit_lmg	ZB vz. 26	Lithuania	mg		light machine guns			memory
+lit_hmg	Maxim MG 08	Lithuania	mg		heavy machine guns			memory
+lit_at	47 mm Böhler	Lithuania	at_gun		47 mm Böhler guns	47		memory
+lit_75	75, 76 and 83.8 mm field guns	Lithuania	field_gun		75 mm field guns	75		memory
+lit_105	105, 114 and 120 mm howitzers	Lithuania	field_gun		105 mm howitzers	105		memory
+lit_81	81 mm mortars	Lithuania	mortar		81 mm mortars	81		memory
+lit_v	Vickers light tanks	Lithuania	light_tank		light tank Mk VI	7.7		memory

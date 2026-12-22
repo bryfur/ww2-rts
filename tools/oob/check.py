@@ -311,7 +311,7 @@ def check(m):
             if int(row[1]) != d["men"]:
                 errors.append(f"company type {n}: {r['men']} men, {row[1]} in src/sim/data.cpp")
         for k, v in re.findall(r"([^:,]+):(\d+)", r["weapons"]):
-            if k in NAMES or k.endswith("anti-tank guns") or k.startswith("50 mm Pak"):
+            if k in NAMES or re.search(r"(anti-tank|Böhler|FRC|Skoda) guns$|^50 mm Pak", k):
                 d["at_guns"] += int(v)
             elif re.search(r"mm (field guns|howitzers|guns|mountain guns)$|pounder guns$", k):
                 d["guns"] += int(v)

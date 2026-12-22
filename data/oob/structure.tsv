@@ -911,6 +911,464 @@ Polish brigade in Britain	company	British field company	1	engineers		ours	low
 Polish brigade in Britain	support	uk_sig_s	1	signals		ours	low
 Polish brigade in Britain	support	uk_sup_s	1	services		ours	low
 Polish brigade in Britain	support	uk_med_s	1	services		ours	low
+Slovak infantry division	support	svk_div	1	staff	Units of 5 September 1939; weapons of a company after the establishment of July 1941, which gives 12,933 men	niehorster_org; ours (men, horses, vehicles)	medium
+Slovak infantry division	formation	svk_r	3			niehorster_org; ours (men, horses, vehicles)	medium
+Slovak infantry division	formation	svk_art	1	artillery		niehorster_org; ours (men, horses, vehicles)	medium
+Slovak infantry division	company	Slovak anti-tank company	1	division		niehorster_org; ours (men, horses, vehicles)	medium
+Slovak infantry division	company	Slovak anti-aircraft company	1	division		niehorster_org; ours (men, horses, vehicles)	medium
+Slovak infantry division	company	Slovak engineer company	2	engineers		niehorster_org; ours (men, horses, vehicles)	medium
+Slovak infantry division	support	svk_sig	1	signals		niehorster_org; ours (men, horses, vehicles)	medium
+Slovak infantry division	support	svk_sup	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Slovak infantry division	support	svk_med	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Slovak infantry division	support	svk_oth	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Slovak mobile group	support	svk_bn	1	staff	Mobile Group of 5 September 1939: a cavalry, a bicycle and a tank battalion	niehorster_org; ours (men, horses, vehicles)	medium
+Slovak mobile group	formation	svk_mob_c	1	cavalry battalion		niehorster_org; ours (men, horses, vehicles)	medium
+Slovak mobile group	formation	svk_mob_b	1	bicycle battalion		niehorster_org; ours (men, horses, vehicles)	medium
+Slovak mobile group	formation	svk_mob_t	1	tank battalion		niehorster_org; ours (men, horses, vehicles)	medium
+Slovak mobile group	support	svk_sig	1	signals		niehorster_org; ours (men, horses, vehicles)	medium
+Italian infantry division	support	ita_div	1	staff	Establishment of June 1940. Not every division had its Blackshirt legion	niehorster_org	high
+Italian infantry division	formation	ita_r	2			niehorster_org	high
+Italian infantry division	formation	ita_leg	1			niehorster_org	high
+Italian infantry division	formation	ita_mor	1	mortar battalion		niehorster_org	high
+Italian infantry division	formation	ita_art	1	artillery		niehorster_org	high
+Italian infantry division	company	Italian anti-aircraft battery	1	artillery		niehorster_org	high
+Italian infantry division	company	Italian anti-tank company	1	division		niehorster_org	high
+Italian infantry division	company	Italian engineer company	1	engineers		niehorster_org	high
+Italian infantry division	support	ita_sig	1	signals		niehorster_org	high
+Italian infantry division	support	ita_sup	1	services		niehorster_org	high
+Italian infantry division	support	ita_med	1	services		niehorster_org	high
+Italian infantry division	support	ita_oth	1	services		niehorster_org	high
+Italian alpine division	support	ita_div	1	staff	Its record strength in June 1940 was 14,786 men and 5,327 animals	niehorster_org	high
+Italian alpine division	formation	ita_alp	2			niehorster_org	high
+Italian alpine division	formation	ita_arta	1	artillery		niehorster_org	high
+Italian alpine division	company	Italian engineer company	2	engineers		niehorster_org	high
+Italian alpine division	support	ita_sup	3	services		niehorster_org	high
+Italian alpine division	support	ita_sig	1	signals		niehorster_org	high
+Italian alpine division	support	ita_med	2	services		niehorster_org	high
+Italian alpine division	support	ita_oth	1	services		niehorster_org	high
+Italian fast division	support	ita_mstaff	1	staff	One of the three artillery battalions was horse-drawn	niehorster_org	high
+Italian fast division	formation	ita_cav	2	cavalry regiments		niehorster_org	high
+Italian fast division	formation	ita_brs_c	1	Bersaglieri regiment		niehorster_org	high
+Italian fast division	formation	ita_l	1	tank group		niehorster_org	high
+Italian fast division	formation	ita_arc	1	artillery		niehorster_org	high
+Italian fast division	company	Italian engineer company	1	engineers		niehorster_org	high
+Italian fast division	support	ita_msup	1	services		niehorster_org	high
+Italian armoured division	support	ita_mstaff	1	staff	L3 tankettes only in June 1940	niehorster_org	high
+Italian armoured division	formation	ita_tr	1	tank regiment		niehorster_org	high
+Italian armoured division	formation	ita_brm	1	Bersaglieri regiment		niehorster_org	high
+Italian armoured division	formation	ita_arc	1	artillery		niehorster_org	high
+Italian armoured division	company	Italian anti-tank company	1	division		niehorster_org	high
+Italian armoured division	company	Italian engineer company	1	engineers		niehorster_org	high
+Italian armoured division	support	ita_msup	2	services		niehorster_org	high
+Italian motorised division	support	ita_mstaff	1	staff		niehorster_org	high
+Italian motorised division	formation	ita_mr	2			niehorster_org	high
+Italian motorised division	formation	ita_brm	1	Bersaglieri regiment		niehorster_org	high
+Italian motorised division	formation	ita_arm	1	artillery		niehorster_org	high
+Italian motorised division	company	Italian anti-tank company	1	division		niehorster_org	high
+Italian motorised division	company	Italian engineer company	2	engineers		niehorster_org	high
+Italian motorised division	support	ita_msup	2	services		niehorster_org	high
+Hungarian infantry brigade	support	hun_div	1	staff	The organisation of May 1941; in 1939 the brigade had fewer guns and anti-tank guns. One battery of 105 mm is shown as 100 mm	niehorster_org; ours (men, horses, vehicles)	medium
+Hungarian infantry brigade	formation	hun_r	2			niehorster_org; ours (men, horses, vehicles)	medium
+Hungarian infantry brigade	support	hun_ar	1	artillery		niehorster_org; ours (men, horses, vehicles)	medium
+Hungarian infantry brigade	formation	hun_ab1	1	artillery		niehorster_org; ours (men, horses, vehicles)	medium
+Hungarian infantry brigade	formation	hun_ab2	1	artillery		niehorster_org; ours (men, horses, vehicles)	medium
+Hungarian infantry brigade	company	Hungarian hussar squadron	1	reconnaissance		niehorster_org; ours (men, horses, vehicles)	medium
+Hungarian infantry brigade	company	Hungarian anti-aircraft battery	1	brigade		niehorster_org; ours (men, horses, vehicles)	medium
+Hungarian infantry brigade	support	hun_sig	1	signals		niehorster_org; ours (men, horses, vehicles)	medium
+Hungarian infantry brigade	support	hun_sup	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Hungarian infantry brigade	support	hun_med	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Hungarian infantry brigade	support	hun_oth	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Hungarian mountain brigade	support	hun_div	1	staff	The battalions' mountain batteries are counted with the artillery	niehorster_org; ours (men, horses, vehicles)	medium
+Hungarian mountain brigade	formation	hun_mb	5	mountain battalions		niehorster_org; ours (men, horses, vehicles)	medium
+Hungarian mountain brigade	support	hun_ab	1	artillery		niehorster_org; ours (men, horses, vehicles)	medium
+Hungarian mountain brigade	company	Hungarian mountain battery	2	artillery		niehorster_org; ours (men, horses, vehicles)	medium
+Hungarian mountain brigade	company	Hungarian 149 mm howitzer battery	1	artillery		niehorster_org; ours (men, horses, vehicles)	medium
+Hungarian mountain brigade	company	Hungarian hussar squadron	1	reconnaissance		niehorster_org; ours (men, horses, vehicles)	medium
+Hungarian mountain brigade	company	Hungarian anti-tank platoon	1	brigade		niehorster_org; ours (men, horses, vehicles)	medium
+Hungarian mountain brigade	company	Hungarian anti-aircraft battery	1	brigade		niehorster_org; ours (men, horses, vehicles)	medium
+Hungarian mountain brigade	company	Hungarian engineer company	1	engineers		niehorster_org; ours (men, horses, vehicles)	medium
+Hungarian mountain brigade	support	hun_sig	1	signals		niehorster_org; ours (men, horses, vehicles)	medium
+Hungarian mountain brigade	support	hun_sup	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Hungarian mountain brigade	support	hun_med	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Hungarian mountain brigade	support	hun_oth	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Hungarian motorised brigade	support	hun_mstaff	1	staff		niehorster_org	high
+Hungarian motorised brigade	formation	hun_motr	1	motorised regiment		niehorster_org	high
+Hungarian motorised brigade	formation	hun_bic	2	bicycle battalions		niehorster_org	high
+Hungarian motorised brigade	formation	hun_rec	1	reconnaissance		niehorster_org	high
+Hungarian motorised brigade	formation	hun_mart	1	artillery		niehorster_org	high
+Hungarian motorised brigade	company	Hungarian anti-aircraft battery	1	brigade		niehorster_org	high
+Hungarian motorised brigade	company	Hungarian engineer company	2	engineers		niehorster_org	high
+Hungarian motorised brigade	support	hun_msup	1	services		niehorster_org	high
+Hungarian cavalry brigade	support	hun_mstaff	1	staff		niehorster_org	high
+Hungarian cavalry brigade	formation	hun_hus	2	cavalry regiments		niehorster_org	high
+Hungarian cavalry brigade	formation	hun_bic	2	bicycle battalions		niehorster_org	high
+Hungarian cavalry brigade	formation	hun_rec	1	reconnaissance		niehorster_org	high
+Hungarian cavalry brigade	formation	hun_cart	1	artillery		niehorster_org	high
+Hungarian cavalry brigade	company	Hungarian anti-aircraft battery	1	brigade		niehorster_org	high
+Hungarian cavalry brigade	company	Hungarian engineer company	2	engineers		niehorster_org	high
+Hungarian cavalry brigade	support	hun_msup	1	services		niehorster_org	high
+Hungarian cavalry brigade	support	hun_sup	1	services		niehorster_org	high
+Romanian infantry division	support	rom_div	1	staff	The organisation of 1941: two artillery regiments, one of guns and howitzers mixed; the number of batteries varied. The one 25 mm gun of a rifle company is not shown	niehorster_org; ours (men, horses, vehicles)	medium
+Romanian infantry division	formation	rom_r	3			niehorster_org; ours (men, horses, vehicles)	medium
+Romanian infantry division	support	rom_ar	1	artillery		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian infantry division	formation	rom_art	1	artillery		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian infantry division	company	Romanian anti-tank company	1	division		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian infantry division	company	Romanian cavalry squadron	2	reconnaissance		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian infantry division	company	Romanian engineer company	2	engineers		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian infantry division	support	rom_sig	1	signals		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian infantry division	support	rom_sup	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian infantry division	support	rom_med	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian infantry division	support	rom_oth	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian mountain brigade	support	rom_div	1	staff		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian mountain brigade	formation	rom_mr	2			niehorster_org; ours (men, horses, vehicles)	medium
+Romanian mountain brigade	formation	rom_artm	1	artillery		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian mountain brigade	company	Romanian cavalry squadron	1	reconnaissance		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian mountain brigade	company	Romanian anti-tank company	1	brigade		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian mountain brigade	company	Romanian engineer company	2	engineers		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian mountain brigade	support	rom_sig	1	signals		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian mountain brigade	support	rom_sup	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian mountain brigade	support	rom_med	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian mountain brigade	support	rom_oth	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian cavalry brigade	support	rom_div	1	staff	The brigades with a motorised regiment (5th, 6th, 8th); the others had a third mounted one	niehorster_org; ours (men, horses, vehicles)	medium
+Romanian cavalry brigade	formation	rom_cr	2	cavalry regiments		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian cavalry brigade	formation	rom_cm	1	motorised cavalry regiment		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian cavalry brigade	formation	rom_ca	1	artillery		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian cavalry brigade	company	Romanian tankette squadron	1	reconnaissance		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian cavalry brigade	company	Romanian cavalry weapons squadron, motorised	1	brigade		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian cavalry brigade	company	Romanian cavalry anti-tank squadron	1	brigade		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian cavalry brigade	company	Romanian engineer company	1	engineers		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian cavalry brigade	support	rom_sig	1	signals		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian cavalry brigade	support	rom_sup	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian cavalry brigade	support	rom_med	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian armoured division	support	rom_mstaff	1	staff		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian armoured division	formation	rom_tr	1	tank regiment		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian armoured division	formation	rom_vr	2	motorised regiments		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian armoured division	formation	rom_ma	1	artillery		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian armoured division	company	Romanian motorcycle company	2	reconnaissance		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian armoured division	company	Romanian engineer company	3	engineers		niehorster_org; ours (men, horses, vehicles)	medium
+Romanian armoured division	support	rom_msup	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Dutch infantry division	support	net_div	1	staff	Some divisions had two or three heavy batteries of 15 cm in place of three of 12 cm; not all had anti-aircraft companies	niehorster_org; ours (men, horses, vehicles)	medium
+Dutch infantry division	formation	net_r	3			niehorster_org; ours (men, horses, vehicles)	medium
+Dutch infantry division	company	Dutch machine-gun company	2	division		niehorster_org; ours (men, horses, vehicles)	medium
+Dutch infantry division	formation	net_art	1	artillery		niehorster_org; ours (men, horses, vehicles)	medium
+Dutch infantry division	company	Dutch anti-tank company	1	division		niehorster_org; ours (men, horses, vehicles)	medium
+Dutch infantry division	company	Dutch anti-aircraft company	1	division		niehorster_org; ours (men, horses, vehicles)	medium
+Dutch infantry division	company	Dutch engineer company	1	engineers		niehorster_org; ours (men, horses, vehicles)	medium
+Dutch infantry division	support	net_sig	1	signals		niehorster_org; ours (men, horses, vehicles)	medium
+Dutch infantry division	support	net_sup	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Dutch infantry division	support	net_med	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Dutch infantry division	support	net_oth	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Dutch light division	support	net_div	1	staff		memory; ours	low
+Dutch light division	formation	net_wr	2	bicycle regiments		memory; ours	low
+Dutch light division	formation	net_hr	2	hussar regiments		memory; ours	low
+Dutch light division	support	net_ab	1	artillery		memory; ours	low
+Dutch light division	company	Dutch horse artillery battery, motorised	4	artillery		memory; ours	low
+Dutch light division	company	Dutch armoured car squadron	1	reconnaissance		memory; ours	low
+Dutch light division	company	Dutch engineer company	1	engineers		memory; ours	low
+Dutch light division	support	net_sig	1	signals		memory; ours	low
+Dutch light division	support	net_sup	1	services		memory; ours	low
+Dutch light division	support	net_med	1	services		memory; ours	low
+Dutch brigade	support	net_div	1	staff		ours	low
+Dutch brigade	formation	net_b	6	rifle battalions		ours	low
+Dutch brigade	formation	net_ab1	1	artillery		ours	low
+Dutch brigade	company	Dutch anti-tank company	1	brigade		ours	low
+Dutch brigade	support	net_med	1	services		ours	low
+Belgian infantry division	support	bel_div	1	staff	Active divisions and the first reserve; the 1st to 3rd also had 12 trench mortars of 70 mm	niehorster_org	high
+Belgian infantry division	formation	bel_r	3			niehorster_org	high
+Belgian infantry division	formation	bel_art	1	artillery		niehorster_org	high
+Belgian infantry division	company	Belgian bicycle scout company	1	reconnaissance		niehorster_org	high
+Belgian infantry division	company	Belgian anti-tank company	1	division		niehorster_org	high
+Belgian infantry division	company	Belgian tank destroyer company	1	division		niehorster_org	high
+Belgian infantry division	company	Belgian engineer company	2	engineers		niehorster_org	high
+Belgian infantry division	support	bel_sig	1	signals		niehorster_org	high
+Belgian infantry division	support	bel_sup	1	services		niehorster_org	high
+Belgian infantry division	support	bel_med	1	services		niehorster_org	high
+Belgian infantry division	support	bel_oth	1	services		niehorster_org	high
+Belgian reserve division	support	bel_div	1	staff		niehorster_org; ours (artillery, anti-tank guns)	medium
+Belgian reserve division	formation	bel_r2	3			niehorster_org; ours (artillery, anti-tank guns)	medium
+Belgian reserve division	formation	bel_art	1	artillery		niehorster_org; ours (artillery, anti-tank guns)	medium
+Belgian reserve division	formation	bel_bicb	1	reconnaissance		niehorster_org; ours (artillery, anti-tank guns)	medium
+Belgian reserve division	company	Belgian anti-tank company	1	division		niehorster_org; ours (artillery, anti-tank guns)	medium
+Belgian reserve division	company	Belgian engineer company	2	engineers		niehorster_org; ours (artillery, anti-tank guns)	medium
+Belgian reserve division	support	bel_sig	1	signals		niehorster_org; ours (artillery, anti-tank guns)	medium
+Belgian reserve division	support	bel_sup	1	services		niehorster_org; ours (artillery, anti-tank guns)	medium
+Belgian reserve division	support	bel_med	1	services		niehorster_org; ours (artillery, anti-tank guns)	medium
+Belgian reserve division	support	bel_oth	1	services		niehorster_org; ours (artillery, anti-tank guns)	medium
+Belgian Ardennes Rifles division	support	bel_div	1	staff	The 1st Division; the 2nd was an ordinary infantry division of reservists	niehorster_org	high
+Belgian Ardennes Rifles division	formation	bel_ca	3			niehorster_org	high
+Belgian Ardennes Rifles division	company	Belgian engineer company	1	engineers		niehorster_org	high
+Belgian Ardennes Rifles division	support	bel_sig	1	signals		niehorster_org	high
+Belgian Ardennes Rifles division	support	bel_sup	1	services		niehorster_org	high
+Belgian Ardennes Rifles division	support	bel_med	1	services		niehorster_org	high
+Belgian Ardennes Rifles division	support	bel_oth	1	services		niehorster_org	high
+Belgian cavalry division	support	bel_div	1	staff		niehorster_org	high
+Belgian cavalry division	formation	bel_mr	3	motorcycle regiments		niehorster_org	high
+Belgian cavalry division	formation	bel_cr	2	bicycle regiments		niehorster_org	high
+Belgian cavalry division	formation	bel_acv	1	artillery		niehorster_org	high
+Belgian cavalry division	company	Belgian tank destroyer company	1	division		niehorster_org	high
+Belgian cavalry division	company	Belgian engineer company	2	engineers		niehorster_org	high
+Belgian cavalry division	support	bel_sig	1	signals		niehorster_org	high
+Belgian cavalry division	support	bel_med	1	services		niehorster_org	high
+Belgian cavalry division	support	bel_oth	1	services		niehorster_org	high
+Belgian fortress brigade	support	bel_div	1	staff		ours	low
+Belgian fortress brigade	formation	bel_fb	5	fortress battalions		ours	low
+Belgian fortress brigade	company	Belgian field battery	10	artillery		ours	low
+Belgian fortress brigade	company	Belgian anti-tank company	1	brigade		ours	low
+Belgian fortress brigade	support	bel_med	1	services		ours	low
+Luxembourg company	company	Luxembourg volunteer company	2	company	Volunteers and gendarmes together, in halves	memory; ours	low
+Danish division	support	den_div	1	staff	On paper after mobilisation. On 9 April 1940 only cadres and the conscripts of the year were there	niehorster_org; ours (weapons of the companies)	medium
+Danish division	formation	den_r	2			niehorster_org; ours (weapons of the companies)	medium
+Danish division	formation	den_cav	1	cavalry regiment		niehorster_org; ours (weapons of the companies)	medium
+Danish division	formation	den_art	1	artillery		niehorster_org; ours (weapons of the companies)	medium
+Danish division	company	Danish anti-tank company	1	division		niehorster_org; ours (weapons of the companies)	medium
+Danish division	company	Danish engineer company	2	engineers		niehorster_org; ours (weapons of the companies)	medium
+Danish division	support	den_sig	1	signals		niehorster_org; ours (weapons of the companies)	medium
+Danish division	support	den_sup	1	services		niehorster_org; ours (weapons of the companies)	medium
+Danish division	support	den_med	1	services		niehorster_org; ours (weapons of the companies)	medium
+Danish division	support	den_oth	1	services		niehorster_org; ours (weapons of the companies)	medium
+Norwegian division	support	nor_div	1	staff	A division was a district; this is what it could call up as a field brigade and more. It had no anti-tank guns and no tanks	niehorster_org; ours	medium
+Norwegian division	formation	nor_r	2			niehorster_org; ours	medium
+Norwegian division	formation	nor_art	1	artillery		niehorster_org; ours	medium
+Norwegian division	formation	nor_dr	1	dragoon regiment		niehorster_org; ours	medium
+Norwegian division	company	Norwegian engineer company	1	engineers		niehorster_org; ours	medium
+Norwegian division	support	nor_sig	1	signals		niehorster_org; ours	medium
+Norwegian division	support	nor_sup	1	services		niehorster_org; ours	medium
+Norwegian division	support	nor_med	1	services		niehorster_org; ours	medium
+Norwegian division	support	nor_oth	1	services		niehorster_org; ours	medium
+Norwegian brigade group	support	nor_bn	1	staff		ours	low
+Norwegian brigade group	formation	nor_b	2	rifle battalions		ours	low
+Norwegian brigade group	company	Norwegian mountain battery	1	artillery		ours	low
+Finnish infantry division	support	fin_div	1	staff	The division of November 1939 had no anti-tank company of its own on paper; guns were given out as they came. Sub-machine guns from memory	niehorster_org	high
+Finnish infantry division	formation	fin_r	3			niehorster_org	high
+Finnish infantry division	formation	fin_art	1	artillery		niehorster_org	high
+Finnish infantry division	formation	fin_lt	1	reconnaissance		niehorster_org	high
+Finnish infantry division	company	Finnish anti-tank company	1	division		niehorster_org	high
+Finnish infantry division	company	Finnish engineer company	2	engineers		niehorster_org	high
+Finnish infantry division	support	fin_sig	1	signals		niehorster_org	high
+Finnish infantry division	support	fin_sup	1	services		niehorster_org	high
+Finnish infantry division	support	fin_med	1	services		niehorster_org	high
+Finnish infantry division	support	fin_oth	1	services		niehorster_org	high
+Finnish brigade	support	fin_bn	1	staff		ours	low
+Finnish brigade	formation	fin_b	5	rifle battalions		ours	low
+Finnish brigade	company	Finnish field battery	1	artillery		ours	low
+Finnish brigade	support	fin_sig	1	signals		ours	low
+Finnish brigade	support	fin_med	1	services		ours	low
+Greek infantry division	support	gre_div	1	staff	No anti-tank guns: the Boys rifles did not come in time	niehorster_org; ours (men, horses, vehicles)	medium
+Greek infantry division	formation	gre_r	3			niehorster_org; ours (men, horses, vehicles)	medium
+Greek infantry division	formation	gre_art	1	artillery		niehorster_org; ours (men, horses, vehicles)	medium
+Greek infantry division	company	Greek cavalry squadron	2	reconnaissance		niehorster_org; ours (men, horses, vehicles)	medium
+Greek infantry division	company	Greek engineer company	2	engineers		niehorster_org; ours (men, horses, vehicles)	medium
+Greek infantry division	support	gre_sig	1	signals		niehorster_org; ours (men, horses, vehicles)	medium
+Greek infantry division	support	gre_sup	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Greek infantry division	support	gre_med	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Greek infantry division	support	gre_oth	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Greek cavalry division	support	gre_div	1	staff		niehorster_org; ours (men, horses, vehicles)	medium
+Greek cavalry division	formation	gre_cr	2	cavalry regiments		niehorster_org; ours (men, horses, vehicles)	medium
+Greek cavalry division	formation	gre_mgb	1	cavalry regiments		niehorster_org; ours (men, horses, vehicles)	medium
+Greek cavalry division	formation	gre_cm	1	mechanised regiment		niehorster_org; ours (men, horses, vehicles)	medium
+Greek cavalry division	support	gre_ab	1	artillery		niehorster_org; ours (men, horses, vehicles)	medium
+Greek cavalry division	company	Greek horse battery	2	artillery		niehorster_org; ours (men, horses, vehicles)	medium
+Greek cavalry division	company	Greek light anti-aircraft battery	1	division		niehorster_org; ours (men, horses, vehicles)	medium
+Greek cavalry division	company	Greek engineer company	1	engineers		niehorster_org; ours (men, horses, vehicles)	medium
+Greek cavalry division	support	gre_sig	1	signals		niehorster_org; ours (men, horses, vehicles)	medium
+Greek cavalry division	support	gre_med	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Greek cavalry division	support	gre_sup	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Yugoslav infantry division	support	yug_div	1	staff	Three or four regiments; four here. The kinds of batteries varied	niehorster_org	high
+Yugoslav infantry division	formation	yug_r	4			niehorster_org	high
+Yugoslav infantry division	formation	yug_art	1	artillery		niehorster_org	high
+Yugoslav infantry division	formation	yug_cb	1	reconnaissance		niehorster_org	high
+Yugoslav infantry division	company	Yugoslav machine-gun company	2	division		niehorster_org	high
+Yugoslav infantry division	company	Yugoslav anti-tank company	1	division		niehorster_org	high
+Yugoslav infantry division	company	Yugoslav engineer company	2	engineers		niehorster_org	high
+Yugoslav infantry division	support	yug_sig	1	signals		niehorster_org	high
+Yugoslav infantry division	support	yug_sup	1	services		niehorster_org	high
+Yugoslav infantry division	support	yug_med	1	services		niehorster_org	high
+Yugoslav infantry division	support	yug_oth	1	services		niehorster_org	high
+Yugoslav cavalry division	support	yug_div	1	staff		niehorster_org; ours (men, horses, vehicles)	medium
+Yugoslav cavalry division	formation	yug_cr	2	cavalry regiments		niehorster_org; ours (men, horses, vehicles)	medium
+Yugoslav cavalry division	formation	yug_bb	1	bicycle battalion		niehorster_org; ours (men, horses, vehicles)	medium
+Yugoslav cavalry division	support	yug_ab	1	artillery		niehorster_org; ours (men, horses, vehicles)	medium
+Yugoslav cavalry division	company	Yugoslav horse battery	3	artillery		niehorster_org; ours (men, horses, vehicles)	medium
+Yugoslav cavalry division	company	Yugoslav cavalry anti-tank company, motorised	1	division		niehorster_org; ours (men, horses, vehicles)	medium
+Yugoslav cavalry division	company	Yugoslav engineer company	1	engineers		niehorster_org; ours (men, horses, vehicles)	medium
+Yugoslav cavalry division	support	yug_sig	1	signals		niehorster_org; ours (men, horses, vehicles)	medium
+Yugoslav cavalry division	support	yug_med	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Bulgarian infantry division	support	bul_div	1	staff	Three or four regiments; four here	niehorster_org; ours (men, horses, vehicles)	medium
+Bulgarian infantry division	formation	bul_r	4			niehorster_org; ours (men, horses, vehicles)	medium
+Bulgarian infantry division	formation	bul_art	1	artillery		niehorster_org; ours (men, horses, vehicles)	medium
+Bulgarian infantry division	company	Bulgarian divisional machine-gun company	3	machine-gun battalion		niehorster_org; ours (men, horses, vehicles)	medium
+Bulgarian infantry division	company	Bulgarian anti-aircraft battery	3	division		niehorster_org; ours (men, horses, vehicles)	medium
+Bulgarian infantry division	company	Bulgarian cavalry squadron	2	reconnaissance		niehorster_org; ours (men, horses, vehicles)	medium
+Bulgarian infantry division	company	Bulgarian engineer company	2	engineers		niehorster_org; ours (men, horses, vehicles)	medium
+Bulgarian infantry division	support	bul_sig	1	signals		niehorster_org; ours (men, horses, vehicles)	medium
+Bulgarian infantry division	support	bul_sup	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Bulgarian infantry division	support	bul_med	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Bulgarian infantry division	support	bul_oth	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Bulgarian cavalry division	support	bul_div	1	staff	The organisation of January 1941	niehorster_org; ours (men, horses, vehicles)	medium
+Bulgarian cavalry division	formation	bul_cr	4	cavalry regiments		niehorster_org; ours (men, horses, vehicles)	medium
+Bulgarian cavalry division	formation	bul_mi	1	motorised regiment		niehorster_org; ours (men, horses, vehicles)	medium
+Bulgarian cavalry division	support	bul_ar	1	artillery		niehorster_org; ours (men, horses, vehicles)	medium
+Bulgarian cavalry division	support	bul_ab	2	artillery		niehorster_org; ours (men, horses, vehicles)	medium
+Bulgarian cavalry division	company	Bulgarian horse battery	3	artillery		niehorster_org; ours (men, horses, vehicles)	medium
+Bulgarian cavalry division	company	Bulgarian field battery, motorised	4	artillery		niehorster_org; ours (men, horses, vehicles)	medium
+Bulgarian cavalry division	support	bul_sig	1	signals		niehorster_org; ours (men, horses, vehicles)	medium
+Bulgarian cavalry division	support	bul_med	1	services		niehorster_org; ours (men, horses, vehicles)	medium
+Turkish infantry division	support	tur_div	1	staff		ours	low
+Turkish infantry division	formation	tur_r	3			ours	low
+Turkish infantry division	formation	tur_art	1	artillery		ours	low
+Turkish infantry division	company	Turkish anti-tank platoon	1	division		ours	low
+Turkish infantry division	company	Turkish cavalry squadron	1	reconnaissance		ours	low
+Turkish infantry division	company	Turkish engineer company	1	engineers		ours	low
+Turkish infantry division	support	tur_sig	1	signals		ours	low
+Turkish infantry division	support	tur_sup	1	services		ours	low
+Turkish infantry division	support	tur_med	1	services		ours	low
+Turkish infantry division	support	tur_oth	1	services		ours	low
+Turkish cavalry division	support	tur_div	1	staff		ours	low
+Turkish cavalry division	formation	tur_cr	4	cavalry regiments		ours	low
+Turkish cavalry division	support	tur_ab	1	artillery		ours	low
+Turkish cavalry division	company	Turkish horse battery	3	artillery		ours	low
+Turkish cavalry division	company	Turkish engineer company	1	engineers		ours	low
+Turkish cavalry division	support	tur_sig	1	signals		ours	low
+Turkish cavalry division	support	tur_sup	1	services		ours	low
+Turkish cavalry division	support	tur_med	1	services		ours	low
+Turkish armoured brigade	support	tur_div	1	staff		ours	low
+Turkish armoured brigade	formation	tur_tb	2	tank battalions		ours	low
+Turkish armoured brigade	support	tur_bn	2	motorised battalions		ours	low
+Turkish armoured brigade	company	Turkish rifle company, motorised	6	motorised battalions		ours	low
+Turkish armoured brigade	company	Turkish anti-tank company	1	brigade		ours	low
+Turkish armoured brigade	company	Turkish engineer company	1	engineers		ours	low
+Turkish armoured brigade	support	tur_oth	1	services		ours	low
+Turkish armoured brigade	support	tur_med	1	services		ours	low
+Turkish armoured brigade	support	tur_sig	1	signals		ours	low
+Spanish infantry division	support	spa_div	1	staff		ours	low
+Spanish infantry division	formation	spa_r	3			ours	low
+Spanish infantry division	formation	spa_art	1	artillery		ours	low
+Spanish infantry division	company	Spanish anti-tank company	1	division		ours	low
+Spanish infantry division	company	Spanish cavalry squadron	1	reconnaissance		ours	low
+Spanish infantry division	company	Spanish engineer company	2	engineers		ours	low
+Spanish infantry division	support	spa_sig	1	signals		ours	low
+Spanish infantry division	support	spa_sup	1	services		ours	low
+Spanish infantry division	support	spa_med	1	services		ours	low
+Spanish infantry division	support	spa_oth	1	services		ours	low
+Spanish cavalry division	support	spa_div	1	staff		ours	low
+Spanish cavalry division	formation	spa_cr	4	cavalry regiments		ours	low
+Spanish cavalry division	support	spa_ab	1	artillery		ours	low
+Spanish cavalry division	company	Spanish horse battery	3	artillery		ours	low
+Spanish cavalry division	company	Spanish cavalry anti-tank squadron	1	division		ours	low
+Spanish cavalry division	company	Spanish engineer company	1	engineers		ours	low
+Spanish cavalry division	support	spa_sig	1	signals		ours	low
+Spanish cavalry division	support	spa_sup	1	services		ours	low
+Spanish cavalry division	support	spa_med	1	services		ours	low
+Spanish island garrison	support	spa_div	1	staff		ours	low
+Spanish island garrison	formation	spa_b	10	rifle battalions		ours	low
+Spanish island garrison	support	spa_ab	2	artillery		ours	low
+Spanish island garrison	company	Spanish field battery	6	artillery		ours	low
+Spanish island garrison	company	Spanish cavalry anti-tank squadron	1	garrison		ours	low
+Spanish island garrison	company	Spanish engineer company	4	engineers		ours	low
+Spanish island garrison	support	spa_sup	3	services		ours	low
+Spanish island garrison	support	spa_med	2	services		ours	low
+Spanish island garrison	support	spa_oth	2	services		ours	low
+Portuguese military region	support	por_div	1	staff		niehorster_org; ours	medium
+Portuguese military region	formation	por_r	3			niehorster_org; ours	medium
+Portuguese military region	formation	por_art	1	artillery		niehorster_org; ours	medium
+Portuguese military region	company	Portuguese anti-tank platoon	1	division		niehorster_org; ours	medium
+Portuguese military region	company	Portuguese cavalry squadron	1	reconnaissance		niehorster_org; ours	medium
+Portuguese military region	company	Portuguese engineer company	1	engineers		niehorster_org; ours	medium
+Portuguese military region	support	por_sig	1	signals		niehorster_org; ours	medium
+Portuguese military region	support	por_sup	1	services		niehorster_org; ours	medium
+Portuguese military region	support	por_med	1	services		niehorster_org; ours	medium
+Portuguese military region	support	por_oth	1	services		niehorster_org; ours	medium
+Swedish infantry division	support	swe_div	1	staff		ours	low
+Swedish infantry division	formation	swe_r	3			ours	low
+Swedish infantry division	formation	swe_art	1	artillery		ours	low
+Swedish infantry division	company	Swedish bicycle company	1	reconnaissance		ours	low
+Swedish infantry division	company	Swedish cavalry squadron	1	reconnaissance		ours	low
+Swedish infantry division	company	Swedish engineer company	2	engineers		ours	low
+Swedish infantry division	support	swe_sig	1	signals		ours	low
+Swedish infantry division	support	swe_sup	1	services		ours	low
+Swedish infantry division	support	swe_med	1	services		ours	low
+Swedish infantry division	support	swe_oth	1	services		ours	low
+Swedish brigade	support	swe_div	1	staff		ours	low
+Swedish brigade	formation	swe_cb	4	battalions		ours	low
+Swedish brigade	company	Swedish field battery	2	artillery		ours	low
+Swedish brigade	company	Swedish anti-tank company	1	brigade		ours	low
+Swedish brigade	company	Swedish engineer company	1	engineers		ours	low
+Swedish brigade	support	swe_sig	1	signals		ours	low
+Swedish brigade	support	swe_med	1	services		ours	low
+Swiss infantry division	support	swi_div	1	staff		ours	low
+Swiss infantry division	formation	swi_r	3			ours	low
+Swiss infantry division	formation	swi_art	1	artillery		ours	low
+Swiss infantry division	company	Swiss dragoon squadron	1	reconnaissance		ours	low
+Swiss infantry division	company	Swiss bicycle company	1	reconnaissance		ours	low
+Swiss infantry division	company	Swiss engineer company	3	engineers		ours	low
+Swiss infantry division	support	swi_sig	1	signals		ours	low
+Swiss infantry division	support	swi_sup	1	services		ours	low
+Swiss infantry division	support	swi_med	1	services		ours	low
+Swiss infantry division	support	swi_oth	1	services		ours	low
+Swiss mountain brigade	support	swi_div	1	staff		ours	low
+Swiss mountain brigade	formation	swi_b	6	mountain battalions		ours	low
+Swiss mountain brigade	support	swi_ab	1	artillery		ours	low
+Swiss mountain brigade	company	Swiss mountain battery	4	artillery		ours	low
+Swiss mountain brigade	company	Swiss infantry gun company	1	brigade		ours	low
+Swiss mountain brigade	company	Swiss engineer company	2	engineers		ours	low
+Swiss mountain brigade	support	swi_sig	1	signals		ours	low
+Swiss mountain brigade	support	swi_sup	1	services		ours	low
+Swiss mountain brigade	support	swi_med	1	services		ours	low
+Swiss mountain brigade	support	swi_oth	1	services		ours	low
+Swiss light brigade	support	swi_bn	1	staff		ours	low
+Swiss light brigade	formation	swi_lb	4	light battalions		ours	low
+Swiss light brigade	company	Swiss tank detachment	1	reconnaissance		ours	low
+Swiss light brigade	company	Swiss infantry gun detachment, motorised	1	brigade		ours	low
+Swiss light brigade	support	swi_sig	1	signals		ours	low
+Irish infantry brigade	support	ire_div	1	staff		ours	low
+Irish infantry brigade	formation	ire_b	3	rifle battalions		ours	low
+Irish infantry brigade	support	ire_ab	1	artillery		ours	low
+Irish infantry brigade	company	Irish field battery, motorised	3	artillery		ours	low
+Irish infantry brigade	company	Irish anti-tank battery	1	brigade		ours	low
+Irish infantry brigade	company	Irish armoured car squadron	1	reconnaissance		ours	low
+Irish infantry brigade	company	Irish engineer company	1	engineers		ours	low
+Irish infantry brigade	support	ire_sig	1	signals		ours	low
+Irish infantry brigade	support	ire_sup	1	services		ours	low
+Irish infantry brigade	support	ire_med	1	services		ours	low
+Irish infantry brigade	support	ire_oth	1	services		ours	low
+Estonian infantry division	support	est_div	1	staff		ours	low
+Estonian infantry division	formation	est_r	3			ours	low
+Estonian infantry division	formation	est_art	1	artillery		ours	low
+Estonian infantry division	company	Estonian cavalry squadron	1	reconnaissance		ours	low
+Estonian infantry division	company	Estonian engineer company	1	engineers		ours	low
+Estonian infantry division	support	est_sig	1	signals		ours	low
+Estonian infantry division	support	est_sup	1	services		ours	low
+Estonian infantry division	support	est_med	1	services		ours	low
+Estonian infantry division	support	est_oth	1	services		ours	low
+Latvian infantry division	support	lat_div	1	staff		ours	low
+Latvian infantry division	formation	lat_r	3			ours	low
+Latvian infantry division	formation	lat_art	1	artillery		ours	low
+Latvian infantry division	company	Latvian cavalry squadron	1	reconnaissance		ours	low
+Latvian infantry division	company	Latvian engineer company	2	engineers		ours	low
+Latvian infantry division	support	lat_sig	1	signals		ours	low
+Latvian infantry division	support	lat_sup	1	services		ours	low
+Latvian infantry division	support	lat_med	1	services		ours	low
+Latvian infantry division	support	lat_oth	1	services		ours	low
+Latvian mobile brigade	support	lat_bn	1	staff		ours	low
+Latvian mobile brigade	formation	lat_mb	3	battalions		ours	low
+Latvian mobile brigade	company	Latvian light tank company	2	tank companies		ours	low
+Latvian mobile brigade	company	Latvian field battery	2	artillery		ours	low
+Latvian mobile brigade	company	Latvian anti-tank platoon	1	brigade		ours	low
+Lithuanian infantry division	support	lit_div	1	staff		ours	low
+Lithuanian infantry division	formation	lit_r	3			ours	low
+Lithuanian infantry division	formation	lit_art	1	artillery		ours	low
+Lithuanian infantry division	company	Lithuanian cavalry squadron	1	reconnaissance		ours	low
+Lithuanian infantry division	company	Lithuanian engineer company	2	engineers		ours	low
+Lithuanian infantry division	support	lit_sig	1	signals		ours	low
+Lithuanian infantry division	support	lit_sup	1	services		ours	low
+Lithuanian infantry division	support	lit_med	1	services		ours	low
+Lithuanian infantry division	support	lit_oth	1	services		ours	low
+Lithuanian mobile brigade	support	lit_bn	1	staff		ours	low
+Lithuanian mobile brigade	formation	lit_cr	3	cavalry regiments		ours	low
+Lithuanian mobile brigade	company	Lithuanian light tank company	1	tank company		ours	low
+Lithuanian mobile brigade	company	Lithuanian horse battery	2	artillery		ours	low
+Lithuanian mobile brigade	company	Lithuanian anti-tank platoon	1	brigade		ours	low
+Lithuanian mobile brigade	support	lit_sig	1	signals		ours	low
 ger_bn_1	support	ger_bn_staff	1			niehorster_org	high
 ger_bn_1	company	German rifle company	3			niehorster_org	high
 ger_bn_1	company	German machine-gun company, on foot	1			niehorster_org	high
@@ -1596,6 +2054,574 @@ uk_ltr	company	British divisional cavalry squadron	3			niehorster_org	high
 uk_bn_c	support	uk_bn	1			ours	low
 uk_bn_c	company	British headquarters company	1			ours	low
 uk_bn_c	company	British county company	5			ours	low
+svk_b	support	svk_bn	1			niehorster_org	high
+svk_b	company	Slovak rifle company	3			niehorster_org	high
+svk_b	company	Slovak machine-gun company	1			niehorster_org	high
+svk_r	support	svk_rgt	1	regiments		niehorster_org	high
+svk_r	formation	svk_b	3	rifle battalions		niehorster_org	high
+svk_r	company	Slovak anti-tank platoon	1	regiments		niehorster_org	high
+svk_ab1	support	svk_ab	1			niehorster_org	high
+svk_ab1	company	Slovak howitzer battery	3			niehorster_org	high
+svk_ab2	support	svk_ab	1			niehorster_org	high
+svk_ab2	company	Slovak howitzer battery	3			niehorster_org	high
+svk_ab3	support	svk_ab	1			niehorster_org	high
+svk_ab3	company	Slovak mountain battery	3			niehorster_org	high
+svk_art	support	svk_ar	1			niehorster_org	high
+svk_art	formation	svk_ab1	1			niehorster_org	high
+svk_art	formation	svk_ab2	1			niehorster_org	high
+svk_art	formation	svk_ab3	1			niehorster_org	high
+svk_mob_c	support	svk_bn	1			niehorster_org	high
+svk_mob_c	company	Slovak cavalry squadron	2			niehorster_org	high
+svk_mob_b	support	svk_bn	1			niehorster_org	high
+svk_mob_b	company	Slovak bicycle company	3			niehorster_org	high
+svk_mob_t	support	svk_bn	1			niehorster_org	high
+svk_mob_t	company	Slovak tank company	1			niehorster_org	high
+svk_mob_t	company	Slovak armoured car company	1			niehorster_org	high
+svk_mob_t	company	Slovak anti-tank company	1			niehorster_org	high
+ita_b	support	ita_bn	1			niehorster_org	high
+ita_b	company	Italian rifle company	3			niehorster_org	high
+ita_b	company	Italian weapons company	1			niehorster_org	high
+ita_r	support	ita_rgt	1	regiments		niehorster_org	high
+ita_r	formation	ita_b	3	rifle battalions		niehorster_org	high
+ita_r	company	Italian mortar company	1	regiments		niehorster_org	high
+ita_r	company	Italian infantry gun battery	1	regiments		niehorster_org	high
+ita_leg_b	support	ita_bn	1			niehorster_org	high
+ita_leg_b	company	Italian Blackshirt rifle company	3			niehorster_org	high
+ita_leg_b	company	Italian Blackshirt machine-gun company	1			niehorster_org	high
+ita_leg	support	ita_bn	1	Blackshirt legion		niehorster_org	high
+ita_leg	formation	ita_leg_b	2	Blackshirt legion		niehorster_org	high
+ita_leg	company	Italian Blackshirt machine-gun company	1	Blackshirt legion		niehorster_org	high
+ita_mor	support	ita_bn	1			niehorster_org	high
+ita_mor	company	Italian mortar company	3			niehorster_org	high
+ita_ab1	support	ita_ab	1			niehorster_org	high
+ita_ab1	company	Italian howitzer battery	3			niehorster_org	high
+ita_ab2	support	ita_ab	1			niehorster_org	high
+ita_ab2	company	Italian field battery	3			niehorster_org	high
+ita_ab3	support	ita_ab	1			niehorster_org	high
+ita_ab3	company	Italian mountain battery	3			niehorster_org	high
+ita_art	support	ita_ar	1			niehorster_org	high
+ita_art	formation	ita_ab1	1			niehorster_org	high
+ita_art	formation	ita_ab2	1			niehorster_org	high
+ita_art	formation	ita_ab3	1			niehorster_org	high
+ita_alp_b	support	ita_bn	1			niehorster_org	high
+ita_alp_b	company	Italian Alpine company	3			niehorster_org	high
+ita_alp_b	company	Italian Alpine mortar platoon	1			niehorster_org	high
+ita_alp	support	ita_rgt	1	regiments		niehorster_org	high
+ita_alp	formation	ita_alp_b	3	Alpine battalions		niehorster_org	high
+ita_alp	support	ita_med	1	regiments		niehorster_org	high
+ita_aba1	support	ita_ab	1			niehorster_org	high
+ita_aba1	company	Italian mountain battery	3			niehorster_org	high
+ita_aba2	support	ita_ab	1			niehorster_org	high
+ita_aba2	company	Italian mountain battery	3			niehorster_org	high
+ita_arta	support	ita_ar	1			niehorster_org	high
+ita_arta	formation	ita_aba1	1			niehorster_org	high
+ita_arta	formation	ita_aba2	1			niehorster_org	high
+ita_cav	support	ita_bn	1			niehorster_org	high
+ita_cav	company	Italian cavalry squadron	4			niehorster_org	high
+ita_cav	company	Italian cavalry machine-gun squadron	1			niehorster_org	high
+ita_brs_b	support	ita_mbn	1			niehorster_org	high
+ita_brs_b	company	Italian Bersaglieri bicycle company	3			niehorster_org	high
+ita_brs_b	company	Italian Bersaglieri machine-gun company, motorised	1			niehorster_org	high
+ita_brs_c	support	ita_mstaff	1			niehorster_org	high
+ita_brs_c	formation	ita_brs_b	3			niehorster_org	high
+ita_brs_c	company	Italian Bersaglieri motorcycle company	1			niehorster_org	high
+ita_brs_c	company	Italian anti-tank company	1			niehorster_org	high
+ita_l	support	ita_mbn	1			niehorster_org	high
+ita_l	company	Italian tankette company	4			niehorster_org	high
+ita_arc	support	ita_mstaff	1			niehorster_org	high
+ita_arc	support	ita_mab	3			niehorster_org	high
+ita_arc	company	Italian field battery	6			niehorster_org	high
+ita_arc	company	Italian anti-aircraft battery	2			niehorster_org	high
+ita_trb	support	ita_mbn	1			niehorster_org	high
+ita_trb	company	Italian tankette company	3			niehorster_org	high
+ita_tr	support	ita_mstaff	1			niehorster_org	high
+ita_tr	formation	ita_trb	4			niehorster_org	high
+ita_brm	support	ita_mstaff	1			niehorster_org	high
+ita_brm	support	ita_mbn	3			niehorster_org	high
+ita_brm	company	Italian Bersaglieri company, motorised	4			niehorster_org	high
+ita_brm	company	Italian Bersaglieri motorcycle company	3			niehorster_org	high
+ita_mb	support	ita_mbn	1			niehorster_org	high
+ita_mb	company	Italian rifle company, motorised	3			niehorster_org	high
+ita_mb	company	Italian weapons company, motorised	1			niehorster_org	high
+ita_mr	support	ita_mstaff	1	regiments		niehorster_org	high
+ita_mr	formation	ita_mb	2	rifle battalions		niehorster_org	high
+ita_mr	company	Italian mortar company, motorised	1	regiments		niehorster_org	high
+ita_mr	company	Italian anti-tank company	1	regiments		niehorster_org	high
+ita_arm	support	ita_mstaff	1			niehorster_org	high
+ita_arm	support	ita_mab	3			niehorster_org	high
+ita_arm	company	Italian field battery	4			niehorster_org	high
+ita_arm	company	Italian howitzer battery	2			niehorster_org	high
+ita_arm	company	Italian anti-aircraft battery	2			niehorster_org	high
+hun_b	support	hun_bn	1			niehorster_org	high
+hun_b	company	Hungarian rifle company	3			niehorster_org	high
+hun_b	company	Hungarian machine-gun company	1			niehorster_org	high
+hun_b	company	Hungarian anti-tank platoon	1			niehorster_org	high
+hun_r	support	hun_rgt	1	regiments		niehorster_org	high
+hun_r	formation	hun_b	3	rifle battalions		niehorster_org	high
+hun_r	company	Hungarian machine-gun company	1	regiments		niehorster_org	high
+hun_r	company	Hungarian anti-tank platoon	1	regiments		niehorster_org	high
+hun_ab1	support	hun_ab	1			niehorster_org	high
+hun_ab1	company	Hungarian mountain battery	1			niehorster_org	high
+hun_ab1	company	Hungarian field battery	1			niehorster_org	high
+hun_ab1	company	Hungarian 100 mm howitzer battery	1			niehorster_org	high
+hun_ab2	support	hun_ab	1			niehorster_org	high
+hun_ab2	company	Hungarian 100 mm howitzer battery	2			niehorster_org	high
+hun_ab2	company	Hungarian 149 mm howitzer battery	2			niehorster_org	high
+hun_mb	support	hun_bn	1			niehorster_org	high
+hun_mb	company	Hungarian rifle company	3			niehorster_org	high
+hun_mb	company	Hungarian machine-gun company	1			niehorster_org	high
+hun_mb	company	Hungarian mountain battery	1			niehorster_org	high
+hun_mb	company	Hungarian anti-tank platoon	1			niehorster_org	high
+hun_motb	support	hun_mbn	1			niehorster_org	high
+hun_motb	company	Hungarian rifle company, motorised	3			niehorster_org	high
+hun_motb	company	Hungarian heavy company, motorised	1			niehorster_org	high
+hun_motb	company	Hungarian anti-tank platoon, motorised	1			niehorster_org	high
+hun_motr	support	hun_mstaff	1			niehorster_org	high
+hun_motr	formation	hun_motb	3			niehorster_org	high
+hun_bic	support	hun_mbn	1			niehorster_org	high
+hun_bic	company	Hungarian bicycle company	3			niehorster_org	high
+hun_bic	company	Hungarian bicycle heavy company, motorised	1			niehorster_org	high
+hun_bic	company	Hungarian tankette platoon	1			niehorster_org	high
+hun_bic	company	Hungarian anti-tank platoon, motorised	1			niehorster_org	high
+hun_bic	company	Hungarian 105 mm howitzer battery, motorised	1			niehorster_org	high
+hun_rec	support	hun_mbn	1			niehorster_org	high
+hun_rec	company	Hungarian Toldi company	1			niehorster_org	high
+hun_rec	company	Hungarian tankette company	1			niehorster_org	high
+hun_rec	company	Hungarian armoured car company	1			niehorster_org	high
+hun_rec	company	Hungarian rifle company, motorised	1			niehorster_org	high
+hun_rec	company	Hungarian anti-tank platoon, motorised	1			niehorster_org	high
+hun_mart	support	hun_mbn	1			niehorster_org	high
+hun_mart	company	Hungarian 105 mm howitzer battery, motorised	4			niehorster_org	high
+hun_hus	support	hun_rgt	1			niehorster_org	high
+hun_hus	company	Hungarian hussar squadron	6			niehorster_org	high
+hun_hus	company	Hungarian hussar machine-gun squadron	2			niehorster_org	high
+hun_hus	company	Hungarian tankette platoon	1			niehorster_org	high
+hun_hus	company	Hungarian horse battery	1			niehorster_org	high
+hun_hus	company	Hungarian anti-tank platoon	1			niehorster_org	high
+hun_cart	support	hun_ab	2			niehorster_org	high
+hun_cart	company	Hungarian 105 mm howitzer battery, motorised	2			niehorster_org	high
+hun_cart	company	Hungarian horse battery	2			niehorster_org	high
+rom_b	support	rom_bn	1			niehorster_org	high
+rom_b	company	Romanian rifle company	3			niehorster_org	high
+rom_b	company	Romanian heavy company	1			niehorster_org	high
+rom_r	support	rom_rgt	1	regiments		niehorster_org	high
+rom_r	formation	rom_b	3	rifle battalions		niehorster_org	high
+rom_r	company	Romanian regimental heavy company	1	regiments		niehorster_org	high
+rom_r	company	Romanian scout company	1	regiments		niehorster_org	high
+rom_ab1	support	rom_ab	1			niehorster_org	high
+rom_ab1	company	Romanian field battery	3			niehorster_org	high
+rom_ab2	support	rom_ab	1			niehorster_org	high
+rom_ab2	company	Romanian field battery	3			niehorster_org	high
+rom_ab3	support	rom_ab	1			niehorster_org	high
+rom_ab3	company	Romanian field battery	3			niehorster_org	high
+rom_ab4	support	rom_ab	1			niehorster_org	high
+rom_ab4	company	Romanian howitzer battery	4			niehorster_org	high
+rom_art	support	rom_ar	1			niehorster_org	high
+rom_art	formation	rom_ab1	1			niehorster_org	high
+rom_art	formation	rom_ab2	1			niehorster_org	high
+rom_art	formation	rom_ab3	1			niehorster_org	high
+rom_art	formation	rom_ab4	1			niehorster_org	high
+rom_mb	support	rom_bn	1			niehorster_org	high
+rom_mb	company	Romanian mountain company	3			niehorster_org	high
+rom_mb	company	Romanian mountain heavy company	1			niehorster_org	high
+rom_mr	support	rom_rgt	1	regiments		niehorster_org	high
+rom_mr	formation	rom_mb	3	mountain battalions		niehorster_org	high
+rom_abm1	support	rom_ab	1			niehorster_org	high
+rom_abm1	company	Romanian mountain battery	3			niehorster_org	high
+rom_abm2	support	rom_ab	1			niehorster_org	high
+rom_abm2	company	Romanian howitzer battery	2			niehorster_org	high
+rom_artm	support	rom_ar	1			niehorster_org	high
+rom_artm	formation	rom_abm1	1			niehorster_org	high
+rom_artm	formation	rom_abm2	1			niehorster_org	high
+rom_cr	support	rom_bn	1			niehorster_org	high
+rom_cr	company	Romanian cavalry squadron	5			niehorster_org	high
+rom_cm	support	rom_bn	1			niehorster_org	high
+rom_cm	company	Romanian rifle company, motorised	3			niehorster_org	high
+rom_cm	company	Romanian heavy company, motorised	1			niehorster_org	high
+rom_ca	support	rom_ar	1			niehorster_org	high
+rom_ca	company	Romanian horse battery	4			niehorster_org	high
+rom_tb	support	rom_mbn	1			niehorster_org	high
+rom_tb	company	Romanian tank company	3			niehorster_org	high
+rom_tr	support	rom_mstaff	1			niehorster_org	high
+rom_tr	formation	rom_tb	2			niehorster_org	high
+rom_tr	company	Romanian tank company	1			niehorster_org	high
+rom_vb	support	rom_mbn	1			niehorster_org	high
+rom_vb	company	Romanian rifle company, motorised	3			niehorster_org	high
+rom_vb	company	Romanian heavy company, motorised	1			niehorster_org	high
+rom_vr	support	rom_mstaff	1			niehorster_org	high
+rom_vr	formation	rom_vb	2			niehorster_org	high
+rom_vr	company	Romanian anti-tank company	1			niehorster_org	high
+rom_ma	support	rom_mstaff	1			niehorster_org	high
+rom_ma	support	rom_mbn	2			niehorster_org	high
+rom_ma	company	Romanian howitzer battery, motorised	6			niehorster_org	high
+net_b	support	net_bn	1			niehorster_org	high
+net_b	company	Dutch rifle company	3			niehorster_org	high
+net_b	company	Dutch machine-gun company	1			niehorster_org	high
+net_r	support	net_rgt	1	regiments		niehorster_org	high
+net_r	formation	net_b	3	rifle battalions		niehorster_org	high
+net_r	company	Dutch infantry gun battery	1	regiments		niehorster_org	high
+net_r	company	Dutch mortar company	1	regiments		niehorster_org	high
+net_r	company	Dutch anti-tank company	1	regiments		niehorster_org	high
+net_ab1	support	net_ab	1			niehorster_org	high
+net_ab1	company	Dutch field battery	3			niehorster_org	high
+net_ab2	support	net_ab	1			niehorster_org	high
+net_ab2	company	Dutch field battery	3			niehorster_org	high
+net_ab3	support	net_ab	1			niehorster_org	high
+net_ab3	company	Dutch howitzer battery	3			niehorster_org	high
+net_art	support	net_ar	1			niehorster_org	high
+net_art	formation	net_ab1	1			niehorster_org	high
+net_art	formation	net_ab2	1			niehorster_org	high
+net_art	formation	net_ab3	1			niehorster_org	high
+net_wb	support	net_bn	1			memory; ours	low
+net_wb	company	Dutch bicycle company	3			memory; ours	low
+net_wb	company	Dutch machine-gun company, motorised	1			memory; ours	low
+net_wr	support	net_rgt	1			memory; ours	low
+net_wr	formation	net_wb	3			memory; ours	low
+net_wr	company	Dutch mortar company	1			memory; ours	low
+net_wr	company	Dutch anti-tank company	1			memory; ours	low
+net_hr	support	net_rgt	1			memory; ours	low
+net_hr	company	Dutch hussar motorcycle squadron	4			memory; ours	low
+net_hr	company	Dutch machine-gun company, motorised	1			memory; ours	low
+net_hr	company	Dutch anti-tank company	1			memory; ours	low
+bel_b	support	bel_bn	1			niehorster_org	high
+bel_b	company	Belgian rifle company	3			niehorster_org	high
+bel_b	company	Belgian machine-gun company	1			niehorster_org	high
+bel_hv	support	bel_bn	1			niehorster_org	high
+bel_hv	company	Belgian machine-gun company	1			niehorster_org	high
+bel_hv	company	Belgian anti-tank company	1			niehorster_org	high
+bel_hv	company	Belgian mortar company	1			niehorster_org	high
+bel_r	support	bel_rgt	1	regiments		niehorster_org	high
+bel_r	formation	bel_b	3	rifle battalions		niehorster_org	high
+bel_r	formation	bel_hv	1	regiments		niehorster_org	high
+bel_r2	support	bel_rgt	1	regiments		niehorster_org	high
+bel_r2	formation	bel_b	3	rifle battalions		niehorster_org	high
+bel_ab1	support	bel_ab	1			niehorster_org	high
+bel_ab1	company	Belgian field battery	3			niehorster_org	high
+bel_ab2	support	bel_ab	1			niehorster_org	high
+bel_ab2	company	Belgian field battery	3			niehorster_org	high
+bel_ab3	support	bel_ab	1			niehorster_org	high
+bel_ab3	company	Belgian field battery	3			niehorster_org	high
+bel_ab4	support	bel_ab	1			niehorster_org	high
+bel_ab4	company	Belgian howitzer battery	3			niehorster_org	high
+bel_art	support	bel_ar	1			niehorster_org	high
+bel_art	formation	bel_ab1	1			niehorster_org	high
+bel_art	formation	bel_ab2	1			niehorster_org	high
+bel_art	formation	bel_ab3	1			niehorster_org	high
+bel_art	formation	bel_ab4	1			niehorster_org	high
+bel_bicb	support	bel_bn	1			niehorster_org	high
+bel_bicb	company	Belgian bicycle company	3			niehorster_org	high
+bel_cab	support	bel_bn	1			niehorster_org	high
+bel_cab	company	Belgian Ardennes rifle bicycle company	3			niehorster_org	high
+bel_ca	support	bel_rgt	1	regiments		niehorster_org	high
+bel_ca	formation	bel_cab	3	rifle battalions		niehorster_org	high
+bel_ca	company	Belgian motorcycle company	1	regiments		niehorster_org	high
+bel_ca	company	Belgian Ardennes tank destroyer company	1	regiments		niehorster_org	high
+bel_mb	support	bel_bn	1			niehorster_org	high
+bel_mb	company	Belgian motorcycle company	2			niehorster_org	high
+bel_mb	company	Belgian motorcycle heavy company	1			niehorster_org	high
+bel_mr	support	bel_bn	1			niehorster_org	high
+bel_mr	formation	bel_mb	2			niehorster_org	high
+bel_mr	company	Belgian cavalry tank squadron	1			niehorster_org	high
+bel_cb	support	bel_bn	1			niehorster_org	high
+bel_cb	company	Belgian bicycle company	3			niehorster_org	high
+bel_cb	company	Belgian bicycle machine-gun company, motorised	1			niehorster_org	high
+bel_cr	support	bel_bn	1			niehorster_org	high
+bel_cr	formation	bel_cb	2			niehorster_org	high
+bel_cr	company	Belgian cavalry anti-tank company	1			niehorster_org	high
+bel_acv	support	bel_ar	1			niehorster_org	high
+bel_acv	support	bel_ab	2			niehorster_org	high
+bel_acv	company	Belgian field battery, motorised	6			niehorster_org	high
+bel_fb	support	bel_bn	1			ours	low
+bel_fb	company	Belgian fortress company	4			ours	low
+den_b	support	den_bn	1			niehorster_org	high
+den_b	company	Danish rifle company	3			niehorster_org	high
+den_b	company	Danish machine-gun company	1			niehorster_org	high
+den_r	support	den_rgt	1	regiments		niehorster_org	high
+den_r	formation	den_b	4	rifle battalions		niehorster_org	high
+den_r	company	Danish anti-tank company	1	regiments		niehorster_org	high
+den_ab1	support	den_ab	1			niehorster_org	high
+den_ab1	company	Danish field battery, motorised	3			niehorster_org	high
+den_ab2	support	den_ab	1			niehorster_org	high
+den_ab2	company	Danish field battery, motorised	3			niehorster_org	high
+den_ab3	support	den_ab	1			niehorster_org	high
+den_ab3	company	Danish howitzer battery, motorised	2			niehorster_org	high
+den_ab3	company	Danish gun battery, motorised	1			niehorster_org	high
+den_art	support	den_ar	1			niehorster_org	high
+den_art	formation	den_ab1	1			niehorster_org	high
+den_art	formation	den_ab2	1			niehorster_org	high
+den_art	formation	den_ab3	1			niehorster_org	high
+den_cav	support	den_bn	1			niehorster_org	high
+den_cav	company	Danish cavalry squadron	2			niehorster_org	high
+den_cav	company	Danish bicycle squadron	2			niehorster_org	high
+nor_b	support	nor_bn	1			memory; ours	low
+nor_b	company	Norwegian rifle company	3			memory; ours	low
+nor_b	company	Norwegian machine-gun company	1			memory; ours	low
+nor_r	support	nor_rgt	1	regiments		memory; ours	low
+nor_r	formation	nor_b	3	rifle battalions		memory; ours	low
+nor_ab1	support	nor_ab	1			memory; ours	low
+nor_ab1	company	Norwegian field battery	3			memory; ours	low
+nor_ab2	support	nor_ab	1			memory; ours	low
+nor_ab2	company	Norwegian field battery	2			memory; ours	low
+nor_ab2	company	Norwegian howitzer battery, motorised	1			memory; ours	low
+nor_art	support	nor_ar	1			memory; ours	low
+nor_art	formation	nor_ab1	1			memory; ours	low
+nor_art	formation	nor_ab2	1			memory; ours	low
+nor_dr	support	nor_bn	1			memory; ours	low
+nor_dr	company	Norwegian dragoon squadron	3			memory; ours	low
+nor_dr	company	Norwegian cavalry machine-gun squadron	1			memory; ours	low
+fin_b	support	fin_bn	1			niehorster_org	high
+fin_b	company	Finnish rifle company	3			niehorster_org	high
+fin_b	company	Finnish machine-gun company	1			niehorster_org	high
+fin_r	support	fin_rgt	1	regiments		niehorster_org	high
+fin_r	formation	fin_b	3	rifle battalions		niehorster_org	high
+fin_r	company	Finnish mortar company	1	regiments		niehorster_org	high
+fin_ab1	support	fin_ab	1			niehorster_org	high
+fin_ab1	company	Finnish field battery	3			niehorster_org	high
+fin_ab2	support	fin_ab	1			niehorster_org	high
+fin_ab2	company	Finnish field battery	3			niehorster_org	high
+fin_ab3	support	fin_ab	1			niehorster_org	high
+fin_ab3	company	Finnish howitzer battery	3			niehorster_org	high
+fin_art	support	fin_ar	1			niehorster_org	high
+fin_art	formation	fin_ab1	1			niehorster_org	high
+fin_art	formation	fin_ab2	1			niehorster_org	high
+fin_art	formation	fin_ab3	1			niehorster_org	high
+fin_lt	support	fin_bn	1			niehorster_org	high
+fin_lt	company	Finnish bicycle company	1			niehorster_org	high
+fin_lt	company	Finnish cavalry squadron	1			niehorster_org	high
+gre_b	support	gre_bn	1			niehorster_org	high
+gre_b	company	Greek rifle company	3			niehorster_org	high
+gre_b	company	Greek machine-gun company	1			niehorster_org	high
+gre_r	support	gre_rgt	1	regiments		niehorster_org	high
+gre_r	formation	gre_b	3	rifle battalions		niehorster_org	high
+gre_r	company	Greek mortar company	1	regiments		niehorster_org	high
+gre_ab1	support	gre_ab	1			niehorster_org	high
+gre_ab1	company	Greek mountain howitzer battery	2			niehorster_org	high
+gre_ab2	support	gre_ab	1			niehorster_org	high
+gre_ab2	company	Greek mountain battery	2			niehorster_org	high
+gre_ab3	support	gre_ab	1			niehorster_org	high
+gre_ab3	company	Greek mountain battery	2			niehorster_org	high
+gre_art	support	gre_ar	1			niehorster_org	high
+gre_art	formation	gre_ab1	1			niehorster_org	high
+gre_art	formation	gre_ab2	1			niehorster_org	high
+gre_art	formation	gre_ab3	1			niehorster_org	high
+gre_cr	support	gre_bn	1			niehorster_org	high
+gre_cr	company	Greek cavalry squadron	4			niehorster_org	high
+gre_cr	company	Greek cavalry machine-gun squadron	1			niehorster_org	high
+gre_cr	company	Greek mortar platoon, motorised	1			niehorster_org	high
+gre_cm	support	gre_bn	1			niehorster_org	high
+gre_cm	company	Greek motorised cavalry company	6			niehorster_org	high
+gre_cm	company	Greek mortar platoon, motorised	1			niehorster_org	high
+gre_mgb	support	gre_bn	1			niehorster_org	high
+gre_mgb	company	Greek cavalry machine-gun squadron	3			niehorster_org	high
+gre_mgb	company	Greek cavalry squadron	1			niehorster_org	high
+yug_b	support	yug_bn	1			niehorster_org	high
+yug_b	company	Yugoslav rifle company	3			niehorster_org	high
+yug_b	company	Yugoslav machine-gun company	1			niehorster_org	high
+yug_r	support	yug_rgt	1	regiments		niehorster_org	high
+yug_r	formation	yug_b	3	rifle battalions		niehorster_org	high
+yug_r	company	Yugoslav heavy company	1	regiments		niehorster_org	high
+yug_ab1	support	yug_ab	1			niehorster_org	high
+yug_ab1	company	Yugoslav field battery	4			niehorster_org	high
+yug_ab2	support	yug_ab	1			niehorster_org	high
+yug_ab2	company	Yugoslav field battery	4			niehorster_org	high
+yug_ab3	support	yug_ab	1			niehorster_org	high
+yug_ab3	company	Yugoslav howitzer battery	4			niehorster_org	high
+yug_ab4	support	yug_ab	1			niehorster_org	high
+yug_ab4	company	Yugoslav mountain battery	4			niehorster_org	high
+yug_art	support	yug_ar	1			niehorster_org	high
+yug_art	formation	yug_ab1	1			niehorster_org	high
+yug_art	formation	yug_ab2	1			niehorster_org	high
+yug_art	formation	yug_ab3	1			niehorster_org	high
+yug_art	formation	yug_ab4	1			niehorster_org	high
+yug_cb	support	yug_bn	1			niehorster_org	high
+yug_cb	company	Yugoslav cavalry squadron	2			niehorster_org	high
+yug_cb	company	Yugoslav bicycle company	1			niehorster_org	high
+yug_cr	support	yug_bn	1			niehorster_org	high
+yug_cr	company	Yugoslav cavalry squadron	6			niehorster_org	high
+yug_cr	company	Yugoslav cavalry machine-gun squadron	2			niehorster_org	high
+yug_bb	support	yug_bn	1			niehorster_org	high
+yug_bb	company	Yugoslav bicycle company	3			niehorster_org	high
+yug_bb	company	Yugoslav machine-gun company	1			niehorster_org	high
+bul_b	support	bul_bn	1			niehorster_org	high
+bul_b	company	Bulgarian rifle company	3			niehorster_org	high
+bul_b	company	Bulgarian machine-gun company	1			niehorster_org	high
+bul_r	support	bul_rgt	1	regiments		niehorster_org	high
+bul_r	formation	bul_b	3	rifle battalions		niehorster_org	high
+bul_r	company	Bulgarian heavy company	1	regiments		niehorster_org	high
+bul_ab1	support	bul_ab	1			niehorster_org	high
+bul_ab1	company	Bulgarian howitzer battery	3			niehorster_org	high
+bul_ab2	support	bul_ab	1			niehorster_org	high
+bul_ab2	company	Bulgarian field battery	3			niehorster_org	high
+bul_ab3	support	bul_ab	1			niehorster_org	high
+bul_ab3	company	Bulgarian field battery	3			niehorster_org	high
+bul_ab4	support	bul_ab	1			niehorster_org	high
+bul_ab4	company	Bulgarian mountain battery	3			niehorster_org	high
+bul_art	support	bul_ar	1			niehorster_org	high
+bul_art	formation	bul_ab1	1			niehorster_org	high
+bul_art	formation	bul_ab2	1			niehorster_org	high
+bul_art	formation	bul_ab3	1			niehorster_org	high
+bul_art	formation	bul_ab4	1			niehorster_org	high
+bul_cr	support	bul_bn	1			niehorster_org	high
+bul_cr	company	Bulgarian cavalry squadron	3			niehorster_org	high
+bul_cr	company	Bulgarian cavalry machine-gun squadron	1			niehorster_org	high
+bul_mi	support	bul_bn	3			niehorster_org	high
+bul_mi	company	Bulgarian rifle company, motorised	6			niehorster_org	high
+bul_mi	company	Bulgarian machine-gun company, motorised	2			niehorster_org	high
+tur_b	support	tur_bn	1			ours	low
+tur_b	company	Turkish rifle company	3			ours	low
+tur_b	company	Turkish machine-gun company	1			ours	low
+tur_r	support	tur_rgt	1	regiments		ours	low
+tur_r	formation	tur_b	3	rifle battalions		ours	low
+tur_r	company	Turkish regimental gun company	1	regiments		ours	low
+tur_ab1	support	tur_ab	1			ours	low
+tur_ab1	company	Turkish field battery	3			ours	low
+tur_ab2	support	tur_ab	1			ours	low
+tur_ab2	company	Turkish field battery	3			ours	low
+tur_ab3	support	tur_ab	1			ours	low
+tur_ab3	company	Turkish howitzer battery	3			ours	low
+tur_art	support	tur_ar	1			ours	low
+tur_art	formation	tur_ab1	1			ours	low
+tur_art	formation	tur_ab2	1			ours	low
+tur_art	formation	tur_ab3	1			ours	low
+tur_cr	support	tur_bn	1			ours	low
+tur_cr	company	Turkish cavalry squadron	4			ours	low
+tur_cr	company	Turkish cavalry machine-gun squadron	1			ours	low
+tur_tb	support	tur_bn	1			ours	low
+tur_tb	company	Turkish tank company	3			ours	low
+spa_b	support	spa_bn	1			ours	low
+spa_b	company	Spanish rifle company	3			ours	low
+spa_b	company	Spanish machine-gun company	1			ours	low
+spa_r	support	spa_rgt	1	regiments		ours	low
+spa_r	formation	spa_b	3	rifle battalions		ours	low
+spa_ab1	support	spa_ab	1			ours	low
+spa_ab1	company	Spanish field battery	3			ours	low
+spa_ab2	support	spa_ab	1			ours	low
+spa_ab2	company	Spanish field battery	3			ours	low
+spa_ab3	support	spa_ab	1			ours	low
+spa_ab3	company	Spanish howitzer battery	3			ours	low
+spa_art	support	spa_ar	1			ours	low
+spa_art	formation	spa_ab1	1			ours	low
+spa_art	formation	spa_ab2	1			ours	low
+spa_art	formation	spa_ab3	1			ours	low
+spa_cr	support	spa_bn	1			ours	low
+spa_cr	company	Spanish cavalry squadron	5			ours	low
+spa_cr	company	Spanish cavalry machine-gun squadron	1			ours	low
+por_b	support	por_bn	1			niehorster_org	high
+por_b	company	Portuguese rifle company	3			niehorster_org	high
+por_b	company	Portuguese machine-gun company	1			niehorster_org	high
+por_r	support	por_rgt	1	regiments		niehorster_org	high
+por_r	formation	por_b	3	rifle battalions		niehorster_org	high
+por_r	company	Portuguese regimental heavy company	1	regiments		niehorster_org	high
+por_ab1	support	por_ab	1			niehorster_org; ours (men, horses, vehicles)	medium
+por_ab1	company	Portuguese field battery	3			niehorster_org; ours (men, horses, vehicles)	medium
+por_ab2	support	por_ab	1			niehorster_org; ours (men, horses, vehicles)	medium
+por_ab2	company	Portuguese field battery	3			niehorster_org; ours (men, horses, vehicles)	medium
+por_ab3	support	por_ab	1			niehorster_org; ours (men, horses, vehicles)	medium
+por_ab3	company	Portuguese field battery	3			niehorster_org; ours (men, horses, vehicles)	medium
+por_art	support	por_ar	1			niehorster_org; ours (men, horses, vehicles)	medium
+por_art	formation	por_ab1	1			niehorster_org; ours (men, horses, vehicles)	medium
+por_art	formation	por_ab2	1			niehorster_org; ours (men, horses, vehicles)	medium
+por_art	formation	por_ab3	1			niehorster_org; ours (men, horses, vehicles)	medium
+swe_b	support	swe_bn	1			ours	low
+swe_b	company	Swedish rifle company	3			ours	low
+swe_b	company	Swedish machine-gun company	1			ours	low
+swe_r	support	swe_rgt	1	regiments		ours	low
+swe_r	formation	swe_b	3	rifle battalions		ours	low
+swe_r	company	Swedish anti-tank company	1	regiments		ours	low
+swe_ab1	support	swe_ab	1			ours	low
+swe_ab1	company	Swedish field battery	3			ours	low
+swe_ab2	support	swe_ab	1			ours	low
+swe_ab2	company	Swedish field battery	3			ours	low
+swe_ab3	support	swe_ab	1			ours	low
+swe_ab3	company	Swedish howitzer battery	3			ours	low
+swe_art	support	swe_ar	1			ours	low
+swe_art	formation	swe_ab1	1			ours	low
+swe_art	formation	swe_ab2	1			ours	low
+swe_art	formation	swe_ab3	1			ours	low
+swe_cb	support	swe_bn	1			ours	low
+swe_cb	company	Swedish cavalry squadron	2			ours	low
+swe_cb	company	Swedish bicycle company	2			ours	low
+swe_cb	company	Swedish machine-gun company	1			ours	low
+swi_b	support	swi_bn	1			ours	low
+swi_b	company	Swiss rifle company	3			ours	low
+swi_b	company	Swiss machine-gun company	1			ours	low
+swi_r	support	swi_rgt	1	regiments		ours	low
+swi_r	formation	swi_b	3	rifle battalions		ours	low
+swi_r	company	Swiss infantry gun company	1	regiments		ours	low
+swi_ab1	support	swi_ab	1			ours	low
+swi_ab1	company	Swiss field battery	3			ours	low
+swi_ab2	support	swi_ab	1			ours	low
+swi_ab2	company	Swiss field battery	3			ours	low
+swi_ab3	support	swi_ab	1			ours	low
+swi_ab3	company	Swiss field battery	3			ours	low
+swi_ab4	support	swi_ab	1			ours	low
+swi_ab4	company	Swiss howitzer battery, motorised	3			ours	low
+swi_art	support	swi_ar	1			ours	low
+swi_art	formation	swi_ab1	1			ours	low
+swi_art	formation	swi_ab2	1			ours	low
+swi_art	formation	swi_ab3	1			ours	low
+swi_art	formation	swi_ab4	1			ours	low
+swi_lb	support	swi_bn	1			ours	low
+swi_lb	company	Swiss dragoon squadron	2			ours	low
+swi_lb	company	Swiss bicycle company	2			ours	low
+swi_lb	company	Swiss machine-gun company	1			ours	low
+ire_b	support	ire_bn	1			ours	low
+ire_b	company	Irish rifle company	4			ours	low
+ire_b	company	Irish support company	1			ours	low
+est_b	support	est_bn	1			ours	low
+est_b	company	Estonian rifle company	3			ours	low
+est_b	company	Estonian machine-gun company	1			ours	low
+est_r	support	est_rgt	1	regiments		ours	low
+est_r	formation	est_b	3	rifle battalions		ours	low
+est_r	company	Estonian anti-tank platoon	1	regiments		ours	low
+est_ab1	support	est_ab	1			ours	low
+est_ab1	company	Estonian field battery	3			ours	low
+est_ab2	support	est_ab	1			ours	low
+est_ab2	company	Estonian field battery	3			ours	low
+est_ab3	support	est_ab	1			ours	low
+est_ab3	company	Estonian howitzer battery	3			ours	low
+est_art	support	est_ar	1			ours	low
+est_art	formation	est_ab1	1			ours	low
+est_art	formation	est_ab2	1			ours	low
+est_art	formation	est_ab3	1			ours	low
+lat_b	support	lat_bn	1			ours	low
+lat_b	company	Latvian rifle company	3			ours	low
+lat_b	company	Latvian machine-gun company	1			ours	low
+lat_r	support	lat_rgt	1	regiments		ours	low
+lat_r	formation	lat_b	3	rifle battalions		ours	low
+lat_r	company	Latvian anti-tank platoon	1	regiments		ours	low
+lat_ab1	support	lat_ab	1			ours	low
+lat_ab1	company	Latvian field battery	3			ours	low
+lat_ab2	support	lat_ab	1			ours	low
+lat_ab2	company	Latvian field battery	3			ours	low
+lat_ab3	support	lat_ab	1			ours	low
+lat_ab3	company	Latvian howitzer battery	3			ours	low
+lat_art	support	lat_ar	1			ours	low
+lat_art	formation	lat_ab1	1			ours	low
+lat_art	formation	lat_ab2	1			ours	low
+lat_art	formation	lat_ab3	1			ours	low
+lat_mb	support	lat_bn	1			ours	low
+lat_mb	company	Latvian bicycle company	3			ours	low
+lat_mb	company	Latvian machine-gun company	1			ours	low
+lit_b	support	lit_bn	1			ours	low
+lit_b	company	Lithuanian rifle company	3			ours	low
+lit_b	company	Lithuanian machine-gun company	1			ours	low
+lit_r	support	lit_rgt	1	regiments		ours	low
+lit_r	formation	lit_b	3	rifle battalions		ours	low
+lit_r	company	Lithuanian anti-tank platoon	1	regiments		ours	low
+lit_ab1	support	lit_ab	1			ours	low
+lit_ab1	company	Lithuanian field battery	3			ours	low
+lit_ab2	support	lit_ab	1			ours	low
+lit_ab2	company	Lithuanian field battery	3			ours	low
+lit_ab3	support	lit_ab	1			ours	low
+lit_ab3	company	Lithuanian howitzer battery	3			ours	low
+lit_art	support	lit_ar	1			ours	low
+lit_art	formation	lit_ab1	1			ours	low
+lit_art	formation	lit_ab2	1			ours	low
+lit_art	formation	lit_ab3	1			ours	low
+lit_cr	support	lit_bn	1			ours	low
+lit_cr	company	Lithuanian cavalry squadron	4			ours	low
+lit_cr	company	Lithuanian machine-gun company	1			ours	low
 ger_eng_foot	support	ger_eng_staff	1			niehorster_org	high
 ger_eng_foot	support	ger_bridge	1			niehorster_org	high
 ger_eng_foot	company	German engineer company, on foot	3			niehorster_org	high

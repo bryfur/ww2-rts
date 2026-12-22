@@ -65,4 +65,8 @@ B1 tank guns	1200	0.26	2.8	4	0.22	39	33	26	0	30	0	0	0	0	75	5.55	470	p s (of the 
 47 mm Italian tank guns	1200	0.07	2.3	4	0.22	39	35	30	0	40	0	0	0	0	47	1.44	630	p s; rest i	gva	
 37 mm Italian tank guns	1000	0.03	2.2	3	0.18	29	24	18	0	35	0	0	0	0	37	0.7	620	i	ours	Vickers-Terni 37/40
 heavy tank machine guns	1000	0.055	3.4	6	0.12	11	9	6	0	30	0	0	0	0	12.7	0.038	785	p s; rest i	gva	.50 Vickers, 13.2 mm Hotchkiss and 12.7 mm DShK
+37 mm Skoda guns	1200	0.025	1.5	3	0.19	36	31	24	0	60	0	0	0	0	37	0.85	741	p s; rest as the Pak 36	gva	KPÚV vz. 34 and vz. 37
+57 mm infantry guns	2600	0.123	2	2	0.06	20	16	12	1	70	200	0	0	0	57	2.7	400	soft d; i	ours	Dutch 6-veld
+37 mm infantry guns	1500	0.025	1.4	3	0.12	16	12	8	0	60	0	0	0	0	37	0.5	367	i	ours	Puteaux 1916 and its like
+120 mm howitzers	9200	0.415	3.3	2	0.07	45	42	38	1	90	700	1	0	0	120	20.4	430	soft d; range d; shell s; p i	enwiki	Norwegian M/32 10,300 m; the older Dutch and Swiss pieces 6 to 8 km (memory)
 flame-throwers	60	1.5	12	0	0	0	0	0	0	8	0	0	0	0				i	ours	a jet reached 35 to 50 m

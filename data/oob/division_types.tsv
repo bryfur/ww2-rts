@@ -58,8 +58,8 @@ Soviet tank brigade, T-26	Soviet Union	Легкотанковая бригада
 Soviet tank brigade, BT	Soviet Union	Легкотанковая бригада (БТ)	3400	0	500	253	0	0	5	130	1	1	ruwiki (253 tanks, 3,400 men); ours (lorries)
 Soviet heavy tank brigade, T-28	Soviet Union	Тяжёлая танковая бригада (Т-28)	2800	0	400	138	0	0	3	70	1	1	ruwiki (98 T-28, 30 BT-7, 10 flame tanks); ours (men, lorries)
 Soviet motorised rifle brigade	Soviet Union	Мотострелково-пулемётная бригада	2800	0	350	61	0	12	3	120	1	0	ours; ruwiki (61 armoured cars)
-Slovak infantry division	Slovakia	Pešia divízia	13000	2800	150	0	36	24	9	28	0	0	ours; enwiki (51,306 men in the field army)
-Slovak mobile group	Slovakia	Rýchla skupina	2500	0	250	20	8	8	3	80	1	0	ours
+Slovak infantry division	Slovakia	Pešia divízia	12933	2886	149	0	36	24	9	28	0	0	niehorster_org (establishment of 1 July 1941; units of September 1939); ours (guns)
+Slovak mobile group	Slovakia	Rýchla skupina	1800	450	110	16	0	12	3	80	1	0	niehorster_org; ours (men, horses, lorries)
 French infantry division	France	Division d'infanterie	17500	5300	500	0	60	58	9	28	0	0	memory; ours (split and march)
 French reserve division, A	France	Division d'infanterie, série A	17000	5300	450	0	60	40	9	26	0	0	memory; ours
 French reserve division, B	France	Division d'infanterie, série B	16500	5500	350	0	60	22	9	24	0	0	memory; ours
@@ -78,53 +78,53 @@ British armoured division	United Kingdom	Armoured division	9500	0	1500	321	24	24
 British army tank brigade	United Kingdom	Army tank brigade	2300	0	300	150	0	0	3	60	1	1	memory; ours
 British garrison brigade	United Kingdom	Garrison brigade	4500	0	120	0	24	4	4	15	0	0	ours
 Irish infantry brigade	Ireland	Infantry brigade	3500	200	100	8	12	4	3	28	0	0	ours
-Italian infantry division	Italy	Divisione di fanteria (binaria)	13000	3400	200	0	36	8	7	28	0	0	memory; ours
-Italian alpine division	Italy	Divisione alpina	14000	4500	100	0	24	4	6	25	0	0	memory; ours
-Italian fast division	Italy	Divisione celere	7500	2100	450	61	24	8	6	80	1	0	memory; ours
-Italian motorised division	Italy	Divisione motorizzata	10500	0	850	0	36	24	6	110	1	0	memory; ours
-Italian armoured division	Italy	Divisione corazzata	7400	0	580	184	24	8	6	110	1	1	memory; ours
-Romanian infantry division	Romania	Divizie de infanterie	16500	6500	60	0	52	12	9	26	0	0	memory; ours
-Romanian mountain brigade	Romania	Brigadă mixtă munte	10000	3500	20	0	16	4	6	22	0	0	memory; ours
-Romanian cavalry brigade	Romania	Brigadă de cavalerie	6000	5000	40	4	12	6	4	50	0	0	memory; ours
-Hungarian infantry brigade	Hungary	Gyalogdandár	7500	2200	40	0	18	9	5	27	0	0	memory; ours
-Hungarian mountain brigade	Hungary	Hegyidandár	7000	2500	30	0	12	6	5	23	0	0	memory; ours
-Hungarian motorised brigade	Hungary	Gépkocsizó dandár	6500	0	700	40	12	12	5	100	1	0	memory; ours
-Hungarian cavalry brigade	Hungary	Lovasdandár	6000	4500	150	20	12	10	5	55	0	0	memory; ours
-Yugoslav infantry division	Yugoslavia	Pešadijska divizija	26000	7000	50	0	64	12	12	24	0	0	memory; ours
-Yugoslav cavalry division	Yugoslavia	Konjička divizija	7000	6000	60	0	12	6	4	45	0	0	memory; ours
-Bulgarian infantry division	Bulgaria	Пехотна дивизия	17000	6000	50	0	54	12	12	25	0	0	memory; ours
-Bulgarian cavalry division	Bulgaria	Конна дивизия	6000	5000	60	0	12	6	4	45	0	0	memory; ours
-Greek infantry division	Greece	Μεραρχία Πεζικού	17000	4500	20	0	36	0	9	24	0	0	memory; ours
-Greek cavalry division	Greece	Μεραρχία Ιππικού	6000	4500	60	0	12	4	4	45	0	0	memory; ours
-Turkish infantry division	Turkey	Piyade tümeni	15000	4500	30	0	42	4	9	25	0	0	memory; ours
-Turkish cavalry division	Turkey	Süvari tümeni	6000	5500	20	0	12	2	4	45	0	0	memory; ours
+Italian infantry division	Italy	Divisione di fanteria (binaria)	12979	3424	131	0	36	8	9	28	0	0	niehorster_org
+Italian alpine division	Italy	Divisione alpina	14786	5327	252	0	24	0	6	25	0	0	niehorster_org
+Italian fast division	Italy	Divisione celere	7310	2154	418	61	24	8	6	80	1	0	niehorster_org
+Italian motorised division	Italy	Divisione motorizzata	10500	0	531	0	24	24	6	110	1	0	niehorster_org
+Italian armoured division	Italy	Divisione corazzata	7439	0	581	184	24	8	6	110	1	1	niehorster_org
+Romanian infantry division	Romania	Divizie de infanterie	16500	6500	60	0	52	42	9	26	0	0	niehorster_org; memory; ours
+Romanian mountain brigade	Romania	Brigadă mixtă munte	10000	3500	20	0	20	12	6	22	0	0	niehorster_org; ours (men, horses, lorries)
+Romanian cavalry brigade	Romania	Brigadă de cavalerie	6000	5000	40	6	16	9	4	50	0	0	niehorster_org; ours (men, horses, lorries)
+Hungarian infantry brigade	Hungary	Gyalogdandár	10000	2900	150	0	28	32	6	27	0	0	niehorster_org; ours (men, horses, lorries) (organisation of May 1941)
+Hungarian mountain brigade	Hungary	Hegyidandár	8300	2600	150	0	32	24	5	23	0	0	niehorster_org; ours (men, horses, lorries) (organisation of May 1941)
+Hungarian motorised brigade	Hungary	Gépkocsizó dandár	7900	0	800	52	24	24	5	100	1	0	niehorster_org; ours (men, horses, lorries) (organisation of May 1941)
+Hungarian cavalry brigade	Hungary	Lovasdandár	9500	4600	500	64	32	20	5	55	0	0	niehorster_org; ours (men, horses, lorries) (organisation of May 1941)
+Yugoslav infantry division	Yugoslavia	Pešadijska divizija	26000	7000	50	0	64	10	12	24	0	0	niehorster_org; memory; ours
+Yugoslav cavalry division	Yugoslavia	Konjička divizija	7000	6000	60	0	12	12	4	45	0	0	niehorster_org; ours (men, horses, lorries)
+Bulgarian infantry division	Bulgaria	Пехотна дивизия	17000	6000	50	0	48	24	12	25	0	0	niehorster_org; ours (men, horses, lorries)
+Bulgarian cavalry division	Bulgaria	Конна дивизия	6000	5000	60	0	28	16	4	45	0	0	niehorster_org; ours (men, horses, lorries)
+Greek infantry division	Greece	Μεραρχία Πεζικού	17000	4500	20	0	24	0	9	24	0	0	niehorster_org; memory; ours
+Greek cavalry division	Greece	Μεραρχία Ιππικού	7000	4500	60	0	8	0	4	45	0	0	niehorster_org; ours (men, horses, lorries)
+Turkish infantry division	Turkey	Piyade tümeni	14000	4500	30	0	36	4	9	25	0	0	ours
+Turkish cavalry division	Turkey	Süvari tümeni	6000	5500	20	0	12	0	4	45	0	0	ours
 Finnish infantry division	Finland	Divisioona	14200	3200	80	0	36	6	9	28	0	0	memory (14,200 men, 36 guns); ours
-Finnish brigade	Finland	Prikaati	4000	1500	40	0	4	2	5	35	0	0	ours
+Finnish brigade	Finland	Prikaati	5200	1500	40	0	4	0	5	35	0	0	ours
 Estonian infantry division	Estonia	Diviis	13000	3500	60	0	36	12	9	26	0	0	ours
-Latvian infantry division	Latvia	Kājnieku divīzija	15000	4000	80	0	36	12	9	26	0	0	ours
+Latvian infantry division	Latvia	Kājnieku divīzija	13500	4000	80	0	36	12	9	26	0	0	ours
 Latvian mobile brigade	Latvia	Tehniskā divīzija	2500	600	120	18	8	4	3	50	1	0	ours
-Lithuanian infantry division	Lithuania	Pėstininkų divizija	15000	4000	60	0	36	12	9	26	0	0	ours
+Lithuanian infantry division	Lithuania	Pėstininkų divizija	13500	4000	60	0	36	12	9	26	0	0	ours
 Lithuanian mobile brigade	Lithuania	Kavalerijos brigada	3500	3000	60	12	8	4	3	50	0	0	ours
-Belgian infantry division	Belgium	Division d'infanterie, active	17500	3500	550	8	60	60	9	27	0	0	memory; ours
-Belgian reserve division	Belgium	Division d'infanterie, réserve	15000	3500	250	0	48	24	9	24	0	0	memory; ours
-Belgian Ardennes Rifles division	Belgium	Division de Chasseurs ardennais	12000	500	700	9	12	36	6	70	1	0	memory; ours
-Belgian cavalry division	Belgium	Division de cavalerie	8000	1500	900	36	24	24	5	100	1	0	memory; ours
+Belgian infantry division	Belgium	Division d'infanterie, active	17500	3500	550	12	48	48	9	27	0	0	niehorster_org; memory; ours
+Belgian reserve division	Belgium	Division d'infanterie, réserve	15000	3500	250	0	48	12	9	24	0	0	niehorster_org; memory; ours
+Belgian Ardennes Rifles division	Belgium	Division de Chasseurs ardennais	10600	500	700	48	0	0	9	70	1	0	niehorster_org; ours (men, horses, lorries)
+Belgian cavalry division	Belgium	Division de cavalerie	11000	0	900	45	24	40	10	100	1	0	niehorster_org; ours (men, horses, lorries)
 Belgian fortress brigade	Belgium	Versterkte positie	8000	200	60	0	40	12	5	10	0	0	ours
-Dutch infantry division	Netherlands	Divisie	10000	1900	220	0	36	24	9	28	0	0	memory; ours
-Dutch light division	Netherlands	Lichte Divisie	7000	0	700	0	16	24	6	90	1	0	memory; ours
+Dutch infantry division	Netherlands	Divisie	10000	1900	220	0	36	24	9	28	0	0	niehorster_org; memory; ours
+Dutch light division	Netherlands	Lichte Divisie	8000	0	700	0	16	24	6	90	1	0	memory; ours
 Dutch brigade	Netherlands	Brigade	5000	700	40	0	12	6	6	22	0	0	ours
 Luxembourg company	Luxembourg	Compagnie des volontaires	425	0	6	0	0	0	1	25	0	0	memory
-Danish division	Denmark	Division	11000	1800	250	0	36	18	8	30	0	0	memory; ours
+Danish division	Denmark	Division	11000	1800	250	0	36	18	8	30	0	0	niehorster_org; memory; ours
 Norwegian division	Norway	Divisjon (feltbrigade og støtte)	9000	1800	80	0	24	0	6	24	0	0	memory; ours
 Norwegian brigade group	Norway	Bataljonsgruppe	1900	400	15	0	4	0	2	24	0	0	ours
 Swedish infantry division	Sweden	Fördelning	13500	3000	350	0	36	18	9	28	0	0	memory; ours
-Swedish brigade	Sweden	Brigad	4500	1500	100	0	8	4	4	40	0	0	ours
+Swedish brigade	Sweden	Brigad	4500	1500	100	0	8	6	4	40	0	0	ours
 Swiss infantry division	Switzerland	Division	20000	5000	250	0	48	24	9	25	0	0	memory; ours
 Swiss mountain brigade	Switzerland	Gebirgsbrigade	10000	2500	50	0	16	8	6	20	0	0	memory; ours
 Swiss light brigade	Switzerland	Leichte Brigade	4000	1500	200	6	0	6	4	60	0	0	memory; ours
 Spanish infantry division	Spain	División	12000	3000	60	0	36	12	9	25	0	0	ours
 Spanish cavalry division	Spain	División de Caballería	6000	4500	80	0	12	6	5	45	0	0	ours
-Spanish island garrison	Spain	Guarnición	15000	1000	80	0	24	6	10	15	0	0	ours
+Spanish island garrison	Spain	Guarnición	12500	1000	80	0	24	6	10	15	0	0	ours
 Portuguese military region	Portugal	Região Militar (divisão)	12000	2500	80	0	36	4	9	25	0	0	ours
 German motorised infantry division, 1940 pattern	Germany	Infanterie-Division (mot.) 1940	14000	0	1600	18	36	48	7	120	1	0	niehorster_org; tessin; ours (men, lorries)
 German SS motorised division	Germany	SS-Division (mot.)	18500	0	2300	18	48	72	10	120	1	0	ours; niehorster (three regiments)
@@ -151,5 +151,5 @@ British independent brigade	United Kingdom	Independent brigade	3800	0	200	0	12	9
 British armoured reconnaissance brigade	United Kingdom	Armoured reconnaissance brigade	1500	0	150	56	0	0	2	100	1	1	ours; niehorster (its regiments)
 British county division	United Kingdom	County division	10000	0	250	0	0	12	10	20	0	0	ours
 Allied brigade in Britain	United Kingdom	Allied brigade	3300	0	250	0	12	8	3	40	0	0	ours
-Romanian armoured division	Romania	Divizie blindată	10000	0	1100	126	24	24	6	90	1	1	ours; memory (its 126 R-2 tanks)
+Romanian armoured division	Romania	Divizie blindată	10000	0	1100	126	24	24	6	90	1	1	niehorster_org; memory (126 R-2 tanks); ours
 Turkish armoured brigade	Turkey	Zırhlı tugay	3500	0	350	100	0	8	4	60	1	1	ours

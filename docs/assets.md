@@ -73,7 +73,7 @@ State of 21 December 2026, written by the five modellers, not all baked yet:
 
 | Family | Written | Wanted next |
 |---|---|---|
-| men | German, Polish, uhlan, Soviet, Soviet rider, French, British, Slovak; officers, crews, medics, winter dress, at rest; horses in five coats; nine things for the hands; 86 movements | Italian, Hungarian, Romanian, Finnish dress; civilians on the roads |
+| men | armies of Germany, Poland, the Soviet Union, France, Britain, Slovakia, Romania, Hungary, Italy; before the war also Austria, Czechoslovakia, both sides of Spain, the German army with the older helmet and its recruits; officers, crews, medics, winter dress; railwaymen, policemen, firemen, nurses, sailors, airmen; country and town people of Poland, Germany, France and the east; horses; things for the hands; 168 movements of men, 14 of horses | Finnish, Yugoslav, Greek, Norwegian, Dutch, Belgian dress; tropical dress |
 | axis | Panzer I to IV, 35(t), 38(t), command tank, armoured cars, half-tracks, lorries with loads, motorcycles, staff cars; Poland's tankettes, 7TP, Vickers, cars and lorries | wrecks (`Pz4_wreck`); Sd.Kfz. 231 six-wheeler; later marks from 1940 |
 | allies | T-26, BT, T-28, T-35, T-34, KV-1, T-37/38, BA-10/20, lorries, tractors; France's and Britain's tanks and lorries | Italy, Hungary, Romania; wrecks |
 | guns | nearly all guns of Germany, Poland, the Soviet Union, France, Britain; mortars, machine guns, limbers, wagons, kitchens | armoured train, Ju 87 and other aircraft (begun) |

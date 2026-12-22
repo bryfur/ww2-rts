@@ -96,12 +96,24 @@ public:
                     printf("%s\n", name.c_str()), look(bx + opt(4), by + opt(5), opt(1), opt(2), opt(3));
                     continue;
                 }
-                if (who == "shot" || who == "burst") {          // the next gun, or machine gun, to fire: be there two seconds of the game before it does
+                if (who == "kill") {                            // where the next vehicle is about to be hit; an hour of the game at most
+                    const double until = g.minutes() + 60;
+                    double hx = 0, hy = 0;
+                    bool found = false;
+                    while (!found && g.minutes() < until && !g.paused) {
+                        for (auto& h : g.heard) for (auto& q : h.shots) if (const double in = h.from + double(q.at) + double(q.flight) - g.minutes() * 60; !found && q.kill && in > 1) found = true, printf("a hit in %.1f s\n", in), hx = h.x + double(q.tx), hy = h.y + double(q.ty);
+                        if (!found) run(1 / 60.0);
+                    }
+                    if (found) look(hx, hy, opt(1), opt(2), opt(3));
+                    else printf("NOBODY kill\n"), good_ = false;
+                    continue;
+                }
+                if (who == "shot" || who == "burst" || who == "tank") {          // the next gun, or machine gun, to fire: be there two seconds of the game before it does
                     const sound::Shot* next = nullptr;
                     for (int tries = 0; tries < 600 && !next; ++tries) {
                         if (!g.heard.empty()) for (auto& q : g.heard[0].shots) {
                             const double in = g.heard[0].from + double(q.at) - g.minutes() * 60;
-                            const bool fits = who == "burst" ? sound::small(q.arm) && q.rounds > 1 : q.arm >= sound::Arm::Gun20;
+                            const bool fits = who == "tank" ? q.vehicle : who == "burst" ? !q.vehicle && sound::small(q.arm) && q.rounds > 1 : q.arm >= sound::Arm::Gun20;
                             if (fits && in > 1.5 && in < 4 && q.chance < 0.3f && (!next || q.at < next->at)) next = &q;
                         }
                         if (!next) run(1 / 60.0);
@@ -115,17 +127,18 @@ public:
                     continue;
                 }
                 while (g.now() && i < g.now()->companies.size() && g.now()->companies[i].name != who) ++i;
-                if (g.now() && (who == "attack" || who == "tanks" || who == "march")) {       // wherever foot soldiers, or tanks, attack under the heaviest fire in open country; or the fastest are on the move out of it
+                if (g.now() && (who == "attack" || who == "tanks" || who == "march" || who == "dug")) {       // wherever foot soldiers, or tanks, attack under the heaviest fire in open country; or the fastest are on the move out of it
                     int best = -1;
                     for (size_t k = 0; k < g.now()->companies.size(); ++k) {
                         const auto &c = g.now()->companies[k], &b = g.before()->companies[k];
                         const int far = (std::abs(c.x - b.x) + std::abs(c.y - b.y)) * 60 / std::max(1, g.now()->seconds() - g.before()->seconds());       // decimetres a minute
+                        if (who == "dug") { if (!c.gone() && !c.moving && (sim::types[c.type].branch == sim::Branch::Rifle || sim::types[c.type].branch == sim::Branch::Cavalry || sim::types[c.type].branch == sim::Branch::MachineGun) && c.dug > best) best = c.dug, i = k; continue; }
                         if (who == "march") { if (!c.gone() && !c.fired && c.suppression < 20 && c.order != sim::Order::Assault && far > 500 && far > best) best = far, i = k; continue; }
                         const bool tanks = sim::types[c.type].vehicles[0].vehicle >= 0;
                         if (c.gone() || c.order != sim::Order::Assault || tanks != (who == "tanks") || far < 100 || g.now()->ground.coverAt(c.x / 10, c.y / 10) != sim::Open) continue;
                         if (c.suppression > best) best = c.suppression, i = k;
                     }
-                    if (best >= 0) printf("%s, %02d:%02d, suppression %d\n", g.now()->companies[i].name.c_str(), g.now()->tick / 60, g.now()->tick % 60, g.now()->companies[i].suppression);
+                    if (best >= 0) printf("%s, %02d:%02d, suppression %d\n", g.now()->companies[i].name.c_str(), g.now()->tick / 60 % 24, g.now()->tick % 60, g.now()->companies[i].suppression);
                 }
                 if (!g.now() || i >= g.drawn.size()) { printf("NOBODY %s\n", who.c_str()), good_ = false; continue; }
                 look(g.drawn[i].x + opt(4), g.drawn[i].y + opt(5), opt(1), opt(2), opt(3));

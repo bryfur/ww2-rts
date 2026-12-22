@@ -25,6 +25,9 @@ public:
     static uint32_t square(uint32_t x, uint32_t y) { return spread(x) | spread(y) << 1; }
     static void corner(uint32_t q, uint32_t& x, uint32_t& y) { x = gather(q), y = gather(q >> 1); }
 
+    // The model that stands for one of them; `many`: how many trees share its square of 60 m. -1: a shape built in C++. fit: its scale at the thing's scale 1.
+    int modelOf(const map::Thing& t, int many, float& fit) const;
+
 private:
     static uint32_t spread(uint32_t v) { v = (v | v << 2) & 0x33, v = (v | v << 1) & 0x55; return v; }
     static uint32_t gather(uint32_t v) { v &= 0x55, v = (v | v >> 1) & 0x33, v = (v | v >> 2) & 0x0f; return v; }

@@ -61,6 +61,16 @@ bool Planting::init(const Pack& pack, const map::World& world, const std::string
     return found > 0;
 }
 
+int Planting::modelOf(const map::Thing& t, int many, float& fit) const {
+    fit = 1;
+    if (t.kind == map::Monument) return t.variant < marks_.size() ? marks_[t.variant] : -1;
+    const std::vector<uint32_t>& of = !map::kindInfo(map::ThingKind(t.kind)).plant ? houses_[t.kind][std::min<uint32_t>(t.region, 63)] : plants_[t.kind][t.scale < 72 && many < 4 * kMany ? Small_ : many >= kMany ? Wood : Field];
+    if (of.empty()) return -1;
+    const uint32_t m = pick(of, uint32_t(t.variant) << 16 | uint32_t(t.x & 0xff) << 8 | (t.y & 0xff));
+    fit = fit_[m];
+    return int(m);
+}
+
 void Planting::sort(map::Tile& tile, Planted& out) const {
     out.groups.clear();
     const size_t n = std::min(tile.things.size(), map::kThingMost);
@@ -75,14 +85,9 @@ void Planting::sort(map::Tile& tile, Planted& out) const {
     for (size_t i = 0; i < n; ++i) {
         const map::Thing& t = tile.things[i];
         const uint32_t q = squareOf(t);
-        if (t.kind == map::Monument) {
-            const int m = t.variant < marks_.size() ? marks_[t.variant] : -1;
-            keys[i] = m < 0 ? Key{t.kind, 0, uint32_t(i)} : Key{kOld | uint32_t(m), q, uint32_t(i)};
-            continue;
-        }
-        const std::vector<uint32_t>& of = !map::kindInfo(map::ThingKind(t.kind)).plant ? houses_[t.kind][std::min<uint32_t>(t.region, 63)] : plants_[t.kind][t.scale < 72 && many[q] < 4 * kMany ? Small_ : many[q] >= kMany ? Wood : Field];
-        const uint32_t chance = uint32_t(t.variant) << 16 | uint32_t(t.x & 0xff) << 8 | (t.y & 0xff);
-        keys[i] = of.empty() ? Key{t.kind, 0, uint32_t(i)} : Key{kOld | pick(of, chance), q, uint32_t(i)};
+        float fit;
+        const int m = modelOf(t, many[q], fit);
+        keys[i] = m < 0 ? Key{t.kind, 0, uint32_t(i)} : Key{kOld | uint32_t(m), q, uint32_t(i)};
     }
     std::sort(keys.begin(), keys.end(), [](const Key& a, const Key& b) { return a.group != b.group ? a.group < b.group : a.square != b.square ? a.square < b.square : a.from < b.from; });
     std::vector<map::Thing> sorted(n);

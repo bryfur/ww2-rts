@@ -57,6 +57,8 @@ Play Director::at(const Ground& w, Kind k, float x, float y, float db, float fal
     const sim::Ground& g = w.now->ground;
     int cx = int(x) / g.cell, cy = int(y) / g.cell;
     p.kind = k, p.variant = uint8_t(u() * 251), p.gain = gain(db), p.fall = fall;
+    // At three times and less sound takes its time; when hours fly by it must not arrive in the evening of what it was fired in.
+    p.hurry = std::max(1.0f, times_ / 3);
     p.x = float(w.x + double(x)), p.y = float(w.y + double(y)), p.z = g.inside(cx, cy) && x >= 0 && y >= 0 ? float(g.height[g.at(cx, cy)]) / 10 + 1.5f : 0;
     return p;
 }
@@ -376,7 +378,7 @@ void Director::battle(const Scene& s, Mixer& mix) {
         const double lead = 1.5 * double(times_);               // the recording has it overhead after a second and a half
         if (o.due - lead > t1) return false;
         Play w;
-        w.kind = kRush, w.variant = uint8_t(u() * 251), w.x = o.x, w.y = o.y, w.z = o.z, w.gain = gain(-13), w.near = 60, w.after = due(o.due - lead, t0), w.rate = o.rate * (0.95f + 0.1f * u());
+        w.hurry = std::max(1.0f, times_ / 3), w.kind = kRush, w.variant = uint8_t(u() * 251), w.x = o.x, w.y = o.y, w.z = o.z, w.gain = gain(-13), w.near = 60, w.after = due(o.due - lead, t0), w.rate = o.rate * (0.95f + 0.1f * u());
         if (o.due - lead > t0 - 1 && level(w) > 0.001f) mix.play(w);
         return true;
     });
@@ -475,13 +477,13 @@ void Director::moving(const Scene& s, Mixer& mix) {
         if (rolling) switch (t.way) {
             case Troop::Horse: say(0, kHooves, 40, -25 + many, std::clamp(0.75f + v / 700, 0.80f, 1.25f)), say(1, kHooves, -60, -27 + many, std::clamp(0.71f + v / 700, 0.76f, 1.2f)); break;
             case Troop::Cycle: say(0, kMotorcycle, 50, -22 + many, (0.9f + v / 2500) * own), say(1, kMotorcycle, -50, -23 + many, (0.97f + v / 2500) * own); break;
-            case Troop::Truck: say(0, kEngineCar, 40, -24 + many, 0.74f * own), say(1, kEngineCar, -70, -26 + many, 0.82f * own); break;
+            case Troop::Truck: say(0, kLorries, 40, -21 + many, 0.97f * own), say(1, kLorries, -90, -23 + many, 1.03f * own); break;
             case Troop::Bicycle: say(0, kMarch, 0, -40 + many, 1.1f, 40); break;       // tyres on gravel; nearly nothing
             default: say(0, kMarch, 0, -33 + many, 0.9f + std::min(v, 180.0f) / 600, 40);
         }
         if (rolling && t.carts) say(2, kWagon, -20, -30 + 5 * std::log10(float(t.carts) / 4), std::clamp(0.8f + v / 500, 0.8f, 1.15f), 40);
         // Behind the front some sing, a third of an hour at a time. How many is ours.
-        if (rolling && t.length > 0 && !s.g.fought && t.way == Troop::Foot && v > 40 && t.men > 90 && day_ > 0.3f && sky_.rain < 1 && (uint64_t(t.id) * 2654435761u + uint64_t(s.m.minutes / 20) * 40503u) % 97 % 7 == 0) {
+        if (rolling && t.length > 0 && !s.g.fought && t.way == Troop::Foot && v > 12 && t.men > 90 && day_ > 0.3f && sky_.rain < 1 && (uint64_t(t.id) * 2654435761u + uint64_t(s.m.minutes / 20) * 40503u) % 97 % 7 == 0) {
             Play p = at(s.g, kSong, t.x + lx * near, t.y + ly * near, -19 + many);
             p.bus = Bus::Voices, p.near = 40, p.gain *= still * (t.ours ? 1.0f : t.known), p.variant = uint8_t(uint64_t(t.id) % 251);
             want(kSongId | (uint64_t(t.id) & 0xffffffffffffull), p), ++stats.singing;

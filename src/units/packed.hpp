@@ -22,4 +22,6 @@ const physics::Chassis& chassisOf(Model m, uint16_t look, uint32_t who);
 extern const std::vector<Post>& (*crewPosts)(Model m, uint16_t look);
 // How far below the ground men and guns stand in a field work, metres.
 float depthOf(Model m);
+// How long the thing is that a look stands for, metres; 0 if the file has none.
+float lengthOf(uint16_t look);
 }  // namespace units

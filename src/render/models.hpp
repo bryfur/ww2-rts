@@ -28,7 +28,8 @@ public:
         uint8_t recoil = 0, stow = 0, burnt = 0;     // 255: all the way back; on the road; burnt out
         uint8_t use = 0;                // low four bits: dirt of the road, 15 is plastered; high four: hatches, 15 is open
         uint32_t model = 0;
-        uint32_t pose2 = 0;             // for a skeleton: a second pose, mixed in by recoil / 255: the fade from one movement to the next
+        uint32_t pose2 = 0;             // for a skeleton: a second pose, mixed in by recoil / 255: the fade from one movement to the next; for a ship two lights thrown on her at night: thrown()
+        static uint32_t thrown(Vec3 from, float strength);      // 16 bits: from: towards the light; the searchlight in the lower half, star shell and flashes in the upper
         uint32_t lost = 0;              // parts that are not there: Pack::under()
         // A skeleton has no turret, so for it: aim is where chest and head turn to, pitch how far it leans forward, recoil the share of pose2.
     };

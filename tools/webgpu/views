@@ -20,6 +20,10 @@ s snow 21:52.2:1500:45
 run --hour 2900 --no-battle
 s one 18.905:50.975:800:300
 run --hour 13 --advance 390 --samples 1
+s berth 18.6717:54.4042:300:345:-5; s fleet -1.11:50.807:700:20:-4          # ships: Schleswig-Holstein 14 seconds after her first salvo, and the harbour of Portsmouth; the pack must have ships in it
+run --no-battle --bare --advance 2.25 --hour 10
+s berthnight 18.6717:54.4042:300:345:-5
+run --no-battle --bare --advance 2.25 --hour 23
 ENV=(WW2_PARADE=1)
 s parade 18.905:50.975:45
 run --fair --bare

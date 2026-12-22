@@ -310,7 +310,7 @@ void Rear::to(int minute) {
 }
 
 std::shared_ptr<const Way> Rear::way(const Stream& s, size_t i) {
-    auto place = [&](size_t k) { const Point p{ground_->mapX(s.cells[k]), ground_->mapY(s.cells[k])}; return s.rail && !k ? chart_.station(p.x, p.y) : chart_.crossroads(p.x, p.y); };
+    auto place = [&](size_t k) { const Point p{ground_->mapX(s.cells[k]), ground_->mapY(s.cells[k])}; if (!s.rail || k) return chart_.crossroads(p.x, p.y); const Point q = chart_.station(p.x, p.y); return chart_.street(q.x, q.y, 2500); };      // loaded on the road next to the line
     return chart_.way(place(i), place(i + 1));
 }
 

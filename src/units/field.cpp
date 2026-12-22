@@ -1,6 +1,7 @@
 #include "field.hpp"
 #include "packed.hpp"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -552,6 +553,51 @@ bool Field::retime(Track& t, float f) {
     return any;
 }
 
+// Where the ways of two vehicles of a company would cross at the same time, the later one in the list drives more slowly, or
+// waits, and makes the rest of its way in the next beat.
+void Field::giveWay(Track& t) {
+    constexpr int kLooks = 13;
+    constexpr float kNear = 2.9f;
+    struct Way { size_t item; std::array<Spot, kLooks> at; };
+    static thread_local std::vector<Way> ways;
+    ways.clear();
+    auto look = [&](size_t k, std::array<Spot, kLooks>& out) {
+        float h;
+        bool go;
+        for (int q = 0; q < kLooks; ++q) at(t, k, float(q) / (kLooks - 1), 1, out[size_t(q)].x, out[size_t(q)].y, h, go);
+    };
+    auto meets = [&](const std::array<Spot, kLooks>& w) {       // not those who stand in one another already: they must get apart
+        for (const Way& o : ways) if (hyp(o.at[0].x - w[0].x, o.at[0].y - w[0].y) >= kNear)
+            for (size_t q = 1; q < kLooks; ++q) if (std::fabs(o.at[q].x - w[q].x) < kNear && hyp(o.at[q].x - w[q].x, o.at[q].y - w[q].y) < kNear) return true;
+        return false;
+    };
+    for (size_t k = 0; k < t.bodies.size(); ++k) {
+        const Item& it = t.cast->items[k];
+        Body& b = t.bodies[k];
+        if (t.out[k] || (it.role != Item::Fighting && it.role != Item::Transport) || it.model == Bicycle || it.model == Motorcycle || b.host >= 0 || b.led) continue;
+        Way w{k, {}};
+        look(k, w.at);
+        if (b.reach > 0 && b.far > 0.6f && meets(w.at)) {
+            const Body was = b;
+            const float far = b.far / b.reach;
+            bool good = false;
+            for (const auto& [share, wait] : {std::pair{0.75f, 0.0f}, {0.5f, 0.0f}, {0.6f, 0.35f}, {0.3f, 0.0f}, {0.35f, 0.6f}, {0.0f, 0.0f}}) {
+                b = was, b.reach = was.reach * share, b.far = far * b.reach, b.down = 0, b.timing = Body::Whole;
+                if (wait > 0) b.t0 = was.t0 + was.dt * wait, b.dt = was.dt * (1 - wait);
+                look(k, w.at);
+                if ((good = !meets(w.at))) break;
+            }
+            if (!good) b = was, look(k, w.at);                  // it cannot be helped
+            for (size_t q = k + 1; q < t.bodies.size(); ++q) if (Body& o = t.bodies[q]; o.host == int16_t(k)) {        // and what belongs to it
+                if (o.reach > 0) o.far = o.far / o.reach * b.reach;
+                o.reach = b.reach, o.t0 = b.t0, o.dt = b.dt, o.up = b.up, o.down = b.down;
+                for (size_t r = q + 1; r < t.bodies.size(); ++r) if (Body& n = t.bodies[r]; n.host == int16_t(q)) { if (n.reach > 0) n.far = n.far / n.reach * b.reach; n.reach = b.reach, n.t0 = b.t0, n.dt = b.dt, n.up = b.up, n.down = b.down; }
+            }
+        }
+        ways.push_back(w);
+    }
+}
+
 std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
     // When more of the land becomes known, whoever was put in his place without it is put there again. The others are on
     // their way and see the trees in the next beat.
@@ -698,6 +744,7 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
         const bool carried = towed_ && it.inside;
         o.hideMove = carried ? true : w.hide && q.hide;
     }
+    if (fresh) giveWay(t);
     // Where this leaves them.
     for (size_t i = 0; i < c.items.size(); ++i) {
         const Body& o = t.bodies[i];

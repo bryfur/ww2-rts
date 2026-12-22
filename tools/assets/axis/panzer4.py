@@ -3,7 +3,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 from parts import *
 
-# length 5.92, width 2.83, height 2.68, clearance 0.40 m: Spielberger, Panzer IV; Jentz & Doyle, Panzer Tracts 4; historyofwar.org gives the same first three.
+# length 5.92, width 2.83, height 2.68, clearance 0.40 m: the first three from historyofwar.org (Ausf. C), the clearance and the next line from memory.
 # Eight double road wheels of 470 mm with tyres 75 mm wide, four return rollers of 250 mm, tracks Kgs 380/120 with 98 to 99 links, 7.5 cm KwK 37 L/24 (barrel 1.766 m), fire height 1.96 m.
 # Places of the wheels, plan and side of hull and turret: measured from photographs and a published four-view of the Ausf. E, whose hull is the same but for the front plate.
 WHEELS = [-1.63, -1.13, -.63, -.13, .37, .87, 1.37, 1.87]        # 0.5 m apart, measured

@@ -20,8 +20,8 @@ def riveted(p, a, b, c, every=.09, inset=.028, r=.011, rows=(), d=None):
     with p.at(F): p.bolts([(x.x, x.y, 0) for x in pts], r=r)
 
 
-# ---- 35(t): 4.90 by 2.10 by 2.35 m; tracks 320 mm; eight small double wheels a side in two trucks, a tension wheel, sprocket at the back; 3.7 cm KwK 34(t) L/40, two MG 37(t)
-# (Spielberger; Wikipedia, Panzer 35(t)). Places measured on a side view (tank-afv.com) scaled to 4.90 m; widths of the upper hull guessed from photographs.
+# ---- 35(t): 4.90 by 2.06 to 2.10 by 2.37 m; tracks 320 mm; eight small double wheels a side in two trucks, a tension wheel, sprocket at the back; 3.7 cm KwK 34(t) L/40, two MG 37(t)
+# (Wikipedia, Panzer 35(t)). Places measured on a side view (tank-afv.com) scaled to 4.90 m; widths of the upper hull guessed from photographs.
 def t35(v):
     L = v.level; h = v.part('hull'); Y = .89
     road = [-1.59, -1.186, -.745, -.32, .17, .627, 1.12, 1.495]
@@ -74,7 +74,7 @@ def t35(v):
     t_turret(v, .10, 1.485, [(.80, .52), (.55, .66), (-.25, .68), (-.79, .50)], [(.70, .50), (.50, .60), (-.25, .62), (-.70, .46)], .54, (.12, .22), .355, .24, .235, 1.18, 'skoda')
 
 
-# ---- 38(t) Ausf. A: 4.61 by 2.135 by 2.40 m, four wheels of 775 mm, two rollers, tracks 293 mm; 3.7 cm KwK 38(t) L/47.8, two MG 37(t) (Spielberger; Wikipedia, Panzer 38(t)).
+# ---- 38(t) Ausf. A: 4.61 by 2.14 by 2.25 m, four wheels of 775 mm, two rollers, tracks 293 mm; 3.7 cm KwK 38(t) L/47.8, two MG 37(t) (Wikipedia, Panzer 38(t); wheels and tracks from memory).
 # Places measured on a side view (tank-afv.com) scaled to 4.61 m.
 def t38(v):
     L = v.level; h = v.part('hull'); Y = .90

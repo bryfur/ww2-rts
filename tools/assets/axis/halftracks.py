@@ -6,7 +6,7 @@ from cars import *
 up = (1, 0, 0)
 
 # Sd.Kfz. 10: 4.75 by 1.93 by 1.62 m (hood down 2.00 with it), tracks 240 mm. Sd.Kfz. 11: 5.55 by 2.00 by 2.15 m, tracks 280 mm. Sd.Kfz. 7: 6.85 by 2.35 by 2.62 m, tracks 360 mm.
-# Sd.Kfz. 251: 5.80 by 2.10 by 1.75 m, tracks 280 mm. (Spielberger, Halbkettenfahrzeuge; Wikipedia.) Places of wheels, bonnets and seats: measured on side views
+# Sd.Kfz. 251: 5.80 by 2.10 by 1.75 m, tracks 280 mm. (Lengths, widths, heights: Wikipedia; tracks from memory.) Places of wheels, bonnets and seats: measured on side views
 # (truck-encyclopedia.com, tank-afv.com) scaled to these lengths; the Sd.Kfz. 11 has the running gear of the 251 and a body after photographs.
 
 

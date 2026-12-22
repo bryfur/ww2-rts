@@ -10,7 +10,7 @@ from halftracks import windscreen, tow_hook, link_pad
 up = (1, 0, 0)
 
 
-# ---- Tankettes: TKS 2.56 by 1.76 by 1.33 m, TK-3 2.58 by 1.78 by 1.32 m; tracks 170 mm; four small wheels a side in a frame; machine gun wz. 25 7.92 mm (Wikipedia, TKS and TK-3; derela.pl).
+# ---- Tankettes: TK-3 2.58 by 1.78 by 1.32 m (Wikipedia), TKS 2.56 by 1.76 by 1.33 m (from memory); tracks 170 mm; four small wheels a side in a frame; machine gun wz. 25 7.92 mm.
 def tankette(v, tks):
     L = v.level; h = v.part('hull'); Y = .72
     running_gear(v, Y, ([-.557, -.18, .25, .62], .150, lambda a, at: road_wheel(v, a, at, .115, .13, rubber=.22, dish=.012, hub=.36, sides=10, holes=0, bolts=0, hub_out=.008)),
@@ -77,7 +77,7 @@ def tankette(v, tks):
     with h.at(frame((.50, .82, .76), (0, 0, 1), (0, 1, 0))): bar(h, .6)
 
 
-# ---- Vickers Mk E and its child 7TP: 4.56 (4.60) by 2.41 (2.40) by 2.16 (2.27) m, eight small double wheels a side in two trucks, tracks 258 (267) mm (Wikipedia, 7TP, Vickers 6-Ton; derela.pl).
+# ---- Vickers Mk E and its child 7TP: 4.56 (4.60) by 2.41 (2.40) by 2.16 (2.27) m, eight small double wheels a side in two trucks, tracks 258 (267) mm. 7TP: Wikipedia; the Vickers' length from memory, Wikipedia says 4.88.
 # Widths of the upper hull and the turrets: from photographs.
 def vickers(v, kind):
     L = v.level; h = v.part('hull'); Y = 1.02; tp = kind.startswith('7')
@@ -209,7 +209,7 @@ def turret_b(v, TX, TY, Z):
 
 
 # ---- Armoured cars -------------------------------------------------------------------------------------------------------------------
-# wz. 34-II: 3.62 (3.75) by 1.91 (1.95) by 2.22 m, wheelbase 2.57 m, half of them with the 37 mm gun SA 18 (Wikipedia, Samochod pancerny wz. 34; derela.pl).
+# wz. 34-II: 3.62 by 1.91 by 2.20 m, wheelbase 2.57 m, half of them with the 37 mm gun SA 18 (Wikipedia, Samochod pancerny wz. 34).
 def wz34(v):
     h = v.part('hull'); L = v.level
     tyre(v, 'wheel_l1', (1.33, .66, .40), .40, .15, holes=0, rim=.62, sides=16, dish=.02, hub=.2); v.copy('wheel_r1', 'wheel_l1', (1.33, -.66, .40), True)
@@ -257,7 +257,7 @@ def turret_8(v, TX, Z, r0, r1, H, cup, gun, tail):
     if tail: t.tube([P(-mid - .02, .0, gun[1]), P(-mid - .16, .0, gun[1])], .07, 8, 'paint', 0); t.tube([P(-mid - .1, 0, gun[1]), P(-mid - .60, 0, gun[1] + .01)], .020, 5, 'steel', 1); v.place('muzzle_mg', P(-mid - .62, 0, gun[1]), (-1, 0, 0), 'turret')
 
 
-# wz. 29 'Ursus': 5.49 by 1.85 by 2.475 m, wheelbase 3.5 m ... (Wikipedia, Samochod pancerny wz. 29); slab-sided, guns in front and behind; 7 were left in 1939, all with the Mazovian cavalry.
+# wz. 29 'Ursus': 5.15 m, with the rear gun 5.49, by 1.85 by 2.48 m (Wikipedia, Samochod pancerny wz. 29); slab-sided, guns in front and behind; 7 were left in 1939, all with the Mazovian cavalry.
 def wz29(v):
     v.stretch = (1.09, 1.0, 1.09)                               # measured with its rear gun as part of the length; so drawn out to the height and length of the books
     h = v.part('hull'); L = v.level
@@ -289,7 +289,7 @@ def wz29(v):
 
 
 # ---- Tractors and lorry --------------------------------------------------------------------------------------------------------------
-# C2P: 2.85 by 1.81 by 1.57 m (without the hood), the running gear of the TKS with larger wheels behind (Wikipedia, C2P); pulls the 40 mm Bofors.
+# C2P: 2.85 by 1.82 by 1.65 m, the running gear of the TKS with larger wheels behind (Wikipedia, C2P); pulls the 40 mm Bofors.
 def c2p(v):
     L = v.level; h = v.part('hull'); Y = .72
     running_gear(v, Y, ([-.44, -.06, .38, .76], .150, lambda a, at: road_wheel(v, a, at, .115, .13, rubber=.22, dish=.012, hub=.36, sides=10, holes=0, bolts=0, hub_out=.008)),
@@ -316,19 +316,19 @@ def c2p(v):
     v.place('hitch', (-1.36, 0, .48), (-1, 0, 0)); v.place('exhaust', (-1.32, .35, .98), (-1, 0, .2))
 
 
-# Polski Fiat 621 L: 5.86 by 2.10 m (guess 2.6 high with the tilt down to 2.9), wheelbase 3.70 m, 2.5 t (Wikipedia, Polski Fiat 621). Proportions from a side view (truck-encyclopedia.com).
-# C4P: the same lorry as a half-track of 4.75 t for the 75 and 105 mm guns, 1936: tracks 300 mm on four wheels a side (Wikipedia, C4P); track places guessed.
+# Polski Fiat 621 L: 5.78 by 2.07 by 2.62 m, wheelbase 3.65 m, 2.5 t (Wikipedia, Polski Fiat 621). Proportions from a side view (truck-encyclopedia.com).
+# C4P: the same lorry as a half-track that pulls guns, 1936: 4.7 by 1.9 by 2.35 m (Wikipedia, C4P); a short bed; places of the running gear guessed.
 def fiat(v, load='tilt', half=False):
-    h = v.part('hull'); L = v.level; ax = 2.08; k = dict(axles=[(ax, .76, 0)] + ([] if half else [(-1.62, .78, .23)]), r=.43, bed=(-2.88, .02), nose=2.72)
+    h = v.part('hull'); L = v.level; ax = 2.08; k = dict(axles=[(ax, .76, 0)] + ([] if half else [(-1.62, .78, .23)]), r=.43, bed=(-1.84 if half else -2.88, .02), nose=2.72)
     wheels(v, k['axles'], .43, .17, holes=0, rim=.62, hub=.24)
     chassis(h, k['bed'][0] + .1, 2.72, .74, .36); axle(h, ax, .43, .70, ball=False)
     if half:
         y = .80
-        running_gear(v, y, ([-2.06, -1.66, -1.18, -.78], .20, lambda a, at: road_wheel(v, a, at, .165, .20, gap=.06, rubber=.2, dish=.012, hub=.32, sides=10, holes=0, bolts=5)),
-            (-.42, .50, .24, lambda a, at: sprocket(v, a, at, .27, .20, 18, windows=0, hub=.34, sides=14, tooth=.026)), (-2.46, .46, .23, lambda a, at: disc_idler(v, a, at, .23, .18, windows=5, sides=13)),
-            ([(-1.42, .72)], .07, lambda a, at: roller(v, a, at, .07, .14, 7)), (.30, .10, .04), first=2)
+        running_gear(v, y, ([-1.26, -.90, -.48, -.12], .20, lambda a, at: road_wheel(v, a, at, .165, .20, gap=.06, rubber=.2, dish=.012, hub=.32, sides=10, holes=0, bolts=5)),
+            (.24, .50, .24, lambda a, at: sprocket(v, a, at, .27, .20, 18, windows=0, hub=.34, sides=14, face=.012, tooth=.026)), (-1.62, .46, .23, lambda a, at: disc_idler(v, a, at, .23, .18, windows=5, sides=13)),
+            ([(-.70, .72)], .07, lambda a, at: roller(v, a, at, .07, .14, 7)), (.30, .10, .04), first=2)
         if L < 2:
-            for s in h.mirror(): h.box(-2.2, -.65, .52, .62, .24, .40, 'paint', 1)
+            for s in h.mirror(): h.box(-1.4, .02, .52, .62, .24, .40, 'paint', 1)
     else: axle(h, -1.62, .43, .72)
     bonnet(h, [(1.02, 1.02, .50, .80, 1.40, 1.62), (1.8, 1.80, .40, .80, 1.36, 1.57), (2.36, 2.36, .33, .76, 1.34, 1.53)], louvres=16)
     h.box(2.36, 2.43, -.35, .35, .72, 1.56, 'paint', 1); grille(h, 2.432, 2.432, .29, .29, .80, 1.48, 13, bar='steel')
@@ -337,11 +337,11 @@ def fiat(v, load='tilt', half=False):
     for s in (1, -1): headlamp(h, (2.46, s * .56, 1.12), .10, stalk=.08)
     bumper(h, 2.86, .92, .62, .09)
     with h.at(frame((2.862, 0, .62), (1, 0, 0))): number_plate(h)
-    body(h, -2.88, .02, 1.05, 1.13, .58, 4, 4, mat='boards' if load != 'camo' else 'paint')
+    body(h, k['bed'][0], .02, 1.05, 1.13, .58, 4, 3 if half else 4, mat='boards' if load != 'camo' else 'paint')
     if L < 2 and not half: h.box(-.62, -.02, .62, .96, .58, .92, 'paint', 1)
-    with h.at(frame((-2.90, .66, .92), (-1, 0, 0))): number_plate(h, .32, .15)
-    loads(v, h, load, (-2.88, .02, 1.02, 1.13, 1.71), 2.72, 4, 'canvas')
-    v.place('hitch', (-2.95, 0, .74), (-1, 0, 0)); v.place('exhaust', (-1.0, -.6, .5), (-1, -.3, 0)); v.place('seat_driver', (.55, .36, 1.32)); v.place('seat_1', (.55, -.36, 1.32))
+    with h.at(frame((k['bed'][0] - .02, .66, .92), (-1, 0, 0))): number_plate(h, .32, .15)
+    loads(v, h, load, (k['bed'][0], .02, 1.02, 1.13, 1.71), 2.72, 4, 'canvas')
+    v.place('hitch', (k['bed'][0] - .07, 0, .74), (-1, 0, 0)); v.place('exhaust', (-1.0, -.6, .5), (-1, -.3, 0)); v.place('seat_driver', (.55, .36, 1.32)); v.place('seat_1', (.55, -.36, 1.32))
 
 
 def tank_loaded(v, extra):

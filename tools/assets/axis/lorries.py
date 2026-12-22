@@ -25,7 +25,7 @@ def over(cx, r, a0, a1, n, z0): return [(cx + math.cos(math.radians(a0 + (a1 - a
 
 
 # Opel Blitz 3,6-36 S, 3 t, 4x2: length 6.02, width 2.265, height of the cab 2.175 to 2.30, wheelbase 3.60 m, tyres 7.25-20 or 190-20 (0.93 m), body 3.5 by 2.1 m
-# (Wikipedia, Opel Blitz; truck-encyclopedia.com; proportions of the cab from side views there and photographs). Height with the tilt, 2.8 m: from photographs.
+# (de.wikipedia, Opel Blitz: 6.07 by 2.265 by 2.115, wheelbase 3.60; truck-encyclopedia.com: 5.95 to 6.02 long; proportions of the cab from side views there and photographs). Height with the tilt, 2.8 m: from photographs.
 def blitz(v, load='tilt', slats=False):
     h = v.part('hull'); L = v.level; ax = 1.97; k = dict(axles=[(ax, .80, 0), (-1.63, .80, .24)], r=.465, bed=(-3.0, .02))
     wheels(v, k['axles'], .465, .195); underside(h, k)
@@ -67,7 +67,7 @@ def loads(v, h, load, bed, top, bows=4, mat='tilt'):
             for s in (1, -1): h.tube([(x, s * (hw + .01), zs - .3), (x, s * (hw - .08), zs - .02), (x, s * hw * .74, zs + .55 + .02)], .010, 3, 'rope', 0, caps=False)
 
 
-# Mercedes-Benz L 3000: 6.24 by 2.35 by 2.60 m, wheelbase 3.80 m, upright radiator, high wooden body over its own mudguards
+# Mercedes-Benz L 3000: 6.255 by 2.35 by 2.60 m, wheelbase 3.80 m, upright radiator, high wooden body over its own mudguards
 # (truck-encyclopedia.com; proportions from a side and front view there).
 def mercedes(v, load='tilt'):
     h = v.part('hull'); L = v.level; ax = 2.24; k = dict(axles=[(ax, .84, 0), (-1.56, .82, .25)], r=.475, bed=(-3.1, .46), frame=.78, nose=3.09)
@@ -138,7 +138,7 @@ def old(v, load='sheet'):
 
 
 # Krupp L 2 H 143 'Protze', Kfz. 70 for a squad (its benches are a load the game puts in) and Kfz. 69 (tractor of the 3.7 cm gun): 5.10 by 1.93 by 1.96 m (hood down), wheelbase 2.445 + 0.910 m, track 1.565 m
-# (Wikipedia, Krupp Protze; lonesentry.com). A flat twin-row engine, hence the falling nose; spare wheels at the sides roll over humps. Measured on side views (truck-encyclopedia.com).
+# (Wikipedia; truck-encyclopedia.com; track from lonesentry.com). A flat twin-row engine, hence the falling nose; spare wheels at the sides roll over humps. Measured on side views (truck-encyclopedia.com).
 def krupp(v, load='open'):
     from armoured_cars import guard
     from halftracks import windscreen, tow_hook

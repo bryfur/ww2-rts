@@ -21,12 +21,12 @@ airwest	.*/(MS|Potez|Bloch|LeO|D5|Mureaux|Breguet|Amiot|NiD|Farman|Latecoere|Lat
 spain	(axis|guns|men)/(.*Spanish|Breguet19|NiD52)
 italy	(axis|guns|allies)/(Flak20Breda|.*Italian|Gun65|Brixia|Breda|Guzzi|Pavesi|TL37|L3|M11|M13|Canon75It|Mule)
 soviet	guns/(Field76|Gun76|Flak76|At45|Howitzer122|Howitzer152|Regimental76|Mortar120|Flak37Soviet|.*Soviet)
-west	guns/(Canon|AntiTank|Gun25pdr|Field18|Howitzer114|Flak25|Flak40British|Flak75|Howitzer155|Mortar60|Frc47|.*French|.*British|Boys)
+west	guns/(Canon|AntiTank|Gun25pdr|Field18|Howitzer114|Flak25|Flak40British|Flak75|Howitzer155|Mortar60|Frc47|.*French|.*British|Boys|Flak3inch)
 rail	guns/(Loco|Coach|Wagon(Coal|Guard|Open|Stock|Tank)|Boxcar|Flatcar|Train|Panzerzug|Danuta|Smialy|ArmourEngine|Draisine)
 airgerman	guns/(Ju|He|Bf|Do|Hs|Fi|Ar)[0-9]
 air	.*:aircraft
 germany	axis/(Pz|German|Car|HalfTrack|SdKfz|Motor|Bicycle|Kubel|Kfz|Staff|Crew|Six|Ambulance)
-germany	guns/(Pak|German|Howitzer105|Howitzer150|InfGun|Gun105|Mortar210|Flak20|Flak88|Wagon|Limber|Kitchen|Caisson|Shell|Mountain75)
+germany	guns/(Pak|German|Howitzer105|Howitzer150|InfGun|Gun105|Mortar210|Flak20|Flak88|Wagon|Limber|Kitchen|Caisson|Shell|Mountain75|Minenwerfer)
 poland	(axis|guns)/
 soviet	allies/(PMZ750|T26|T28|T3[4578]|GAZ|.*Soviet|KV|B[Tt]|Ba|Ot|Soviet|ZIS|STZ|Komsom)
 west	allies/

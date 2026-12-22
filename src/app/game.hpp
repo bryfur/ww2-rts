@@ -81,7 +81,9 @@ struct Transport {
 
 class Game {
 public:
-    // The battle now, and as it was a minute ago; draw positions between() them. Null when no battle is loaded.
+    // The battle as far as it is known, and as it was a beat of ten seconds before that, or a whole minute when the clock runs
+    // faster than a minute a second; draw positions between() them. An order is given to now(), so it is late by a beat at most.
+    // Null when no battle is loaded.
     const sim::Battle* now() const { return now_.get(); }
     const sim::Battle* before() const { return before_.get(); }
     float between() const { return float(fraction_); }          // 0 = before(), 1 = now()
@@ -94,9 +96,9 @@ public:
     bool paused = true;
     int stopAt = 0;                                             // pause once this tick has been shown; 0 for never. onMinute may pause too
     void advance(double realSeconds);                           // called once a frame, before drawing
-    // Called after every minute with before() and now(), for layers that remember what happened. That minute is only about
-    // to be shown: whoever tells the player of it tells what before() knows, which he has seen.
-    std::vector<std::function<void(const sim::Battle&, const sim::Battle&)>> onMinute;
+    // Called whenever before() and now() have moved on, with both; and once more when a minute has been completed. What lies
+    // between them is only about to be shown: whoever tells the player of it tells what before() knows, which he has seen.
+    std::vector<std::function<void(const sim::Battle&, const sim::Battle&)>> onBeat, onMinute;
 
     // Orders from the player. A company sets off after delay() minutes and is then held: its headquarters leaves it alone
     // until release(). False if it cannot obey, or there is no way there.
@@ -192,17 +194,18 @@ public:
     int pointed = -1;                                           // key of the counter under the pointer
     // Whether the camera is down at the battle, or looks at the war.
     bool atBattle(const Camera& c) const { return now_ && c.dist < 100000 && std::hypot(c.x - scene.x - 11000, c.y - scene.y - 11000) < 45000; }
-    // The shots of the minute shown, with muzzles and targets where the units layer draws them, and the dive bombers, so
-    // that what is seen and what is heard are the same thing. For the minute that ends at shotsTick.
+    // The shots being shown, with muzzles and targets where the units layer draws them, and the dive bombers, so
+    // that what is seen and what is heard are the same thing. For the time from before() to now(), if that is at shotsUntil, seconds.
     std::vector<sound::Shot> shots;
     std::vector<sound::Raid> raids;
-    int shotsTick = -1;
+    int shotsUntil = -1;
     // Camera distance, metres, over which battalions give way to divisions.
     static constexpr double kHandOverNear = 70000, kHandOverFar = 130000;
     struct Mark { int company; float x0, y0, x1, y1; };         // counters as drawn last frame, in pixels, topmost last; for picking.
     std::vector<Mark> marks;                                    // A battalion's counter gives each of its companies the same box.
     struct Shown { int stand; Mark mark; double x, y; };                   // the same for companies that are not fought; stand: its key, not its index
     std::vector<Shown> others;
+    bool everything = false;                                    // F7: whatever is there is shown, known or not; for looking at the war, not for playing it
 
 private:
     void present();                                             // puts the battle on the table first among `stands`

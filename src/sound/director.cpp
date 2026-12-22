@@ -210,8 +210,10 @@ void Director::raiding(const Moment& m, double minute, Mixer& mix) {
 }
 
 void Director::battle(const Moment& m, Mixer& mix) {
-    const double t1 = (double(m.before->tick) + double(m.between) * (m.now->tick - m.before->tick)) * 60;
-    if (battle_ != m.now && (tick_ > m.now->tick || !battle_)) plan_.clear(), flying_.clear(), cells_.clear(), raids_.clear(), planes_.clear(), next_ = 0, tick_ = -1, time_ = t1;
+    // A beat or a minute lies between the two, whatever the pace asks for.
+    const int from = m.before->seconds(), until = m.now->seconds();
+    const double t1 = from + double(m.between) * (until - from);
+    if (battle_ != m.now && (until_ > until || !battle_)) plan_.clear(), flying_.clear(), cells_.clear(), raids_.clear(), planes_.clear(), next_ = 0, until_ = -1, time_ = t1;
     battle_ = m.now;
     double t0 = time_;
     if (t1 < t0 || t1 - t0 > 240) t0 = t1;                      // another battle, or time was skipped
@@ -228,9 +230,10 @@ void Director::battle(const Moment& m, Mixer& mix) {
             if (!small(s.arm)) flying_.push_back({when + double(s.flight), s, false});
         }
     };
-    if (tick_ != m.now->tick) {
-        if (tick_ >= 0) playUntil((tick_ - 1) * 60.0, tick_ * 60.0);       // the end of the minute before
-        tick_ = m.now->tick, plan_.clear(), next_ = 0;
+    if (until_ != until) {
+        if (until_ >= 0) playUntil(from_, until_);              // the end of the one before
+        until_ = until, from_ = from, plan_.clear(), next_ = 0;
+        const float span = float(std::max(1, until - from));
         if (m.shots) plan_ = *m.shots;
         else for (size_t i = 0; i < m.now->companies.size(); ++i) fire(*m.before, *m.now, int(i), plan_);
         if (!m.raids) follow(raids_, *m.before, *m.now);
@@ -241,33 +244,33 @@ void Director::battle(const Moment& m, Mixer& mix) {
             int cx = int(std::floor(x / 3000)), cy = int(std::floor(y / 3000));
             auto it = std::find_if(cells_.begin(), cells_.end(), [&](const Cell& c) { return c.x == cx && c.y == cy; });
             if (it == cells_.end()) { if (cells_.size() >= 40) return; cells_.push_back({cx, cy, 0, 0, 0, 0, true}), it = cells_.end() - 1; }
-            it->ax += x * w, it->ay += y * w, it->weight += w;
+            it->ax += x * w, it->ay += y * w, it->weight += w * 60 / span;       // rounds a minute
         };
         for (const Shot& s : plan_) {
             const float w = s.arm == Arm::Gun105 ? 1 : s.arm >= Arm::Gun75Short ? 0.7f : s.arm == Arm::Mortar ? 0.3f : s.arm == Arm::Gun37 ? 0.2f : s.arm == Arm::Gun20 ? 0.05f : 0.004f;
             count(s.x, s.y, w);
             if (w >= 0.3f) count(s.tx, s.ty, w);
         }
-        for (Cell& c : cells_) if (c.weight > 0) c.ax /= c.weight, c.ay /= c.weight;
-        // Vehicles lost in this minute.
+        for (Cell& c : cells_) if (c.weight > 0) c.ax /= c.weight * span / 60, c.ay /= c.weight * span / 60;
+        // Vehicles lost in this time.
         for (size_t i = 0; i < m.now->companies.size() && i < m.before->companies.size(); ++i) {
             const Company &c = m.now->companies[i], &o = m.before->companies[i];
             int wrecked = 0, broken = 0;
             for (int k = 0; k < kKinds; ++k) wrecked += std::max(0, c.wrecked[k] - o.wrecked[k]), broken += std::max(0, c.broken[k] - o.broken[k]);
             for (int k = 0; k < wrecked + broken; ++k) {
                 Play p = at(m, k < wrecked ? kWreck : kClang, float(c.x) / 10 + 260 * (u() - 0.5f), float(c.y) / 10 + 260 * (u() - 0.5f), k < wrecked ? 2 : -12, k < wrecked ? 0.88f : 1);
-                p.after = 60 * u() / times_;
+                p.after = span * u() / times_;
                 mix.play(p);
             }
             const char* type = types[c.type].name;
-            if (c.lost > 0 && u() < 0.12f * float(c.lost) && (std::strstr(type, "uhlan") || std::strstr(type, "cavalry") || std::strstr(type, "horse"))) {
+            if (const int lost = o.men - c.men; lost > 0 && u() < 0.12f * float(lost) && (std::strstr(type, "uhlan") || std::strstr(type, "cavalry") || std::strstr(type, "horse"))) {
                 Play p = at(m, kNeigh, float(c.x) / 10, float(c.y) / 10, -20);
-                p.after = 60 * u() / times_, p.rate = 0.9f + 0.2f * u();
+                p.after = span * u() / times_, p.rate = 0.9f + 0.2f * u();
                 mix.play(p);
             }
         }
     }
-    playUntil((tick_ - 1) * 60.0, t1);
+    playUntil(from_, t1);
     raiding(m, t1 / 60, mix);
 
     for (size_t i = 0; i < flying_.size();) {
@@ -316,7 +319,7 @@ void Director::moving(const Moment& m, Mixer& mix) {
         const Company &c = m.now->companies[i], &o = m.before->companies[i];
         if (c.gone()) continue;
         const CompanyType& ty = types[c.type];
-        float mx = float(c.x - o.x) / 10, my = float(c.y - o.y) / 10, v = std::hypot(mx, my);          // metres a minute
+        float mx = float(c.x - o.x) / 10, my = float(c.y - o.y) / 10, v = std::hypot(mx, my) * 60 / float(std::max(1, m.now->seconds() - m.before->seconds()));          // metres a minute
         if (v > 1500) continue;
         float x = float(o.x) / 10 + mx * m.between, y = float(o.y) / 10 + my * m.between;
         if (i < m.drawn.size()) x = float(m.drawn[i][0] - m.sceneX), y = float(m.drawn[i][1] - m.sceneY);        // a column on the road is not where the battle has its middle

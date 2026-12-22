@@ -483,7 +483,8 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
         }
         if (s.form == Column && s.led) {
             p.arc = s.here + (s.back ? -a.x : a.x);
-            const float wide = s.road.width(p.arc), right = std::min(wide * 0.35f, 1.3f), verge = wide > 0 ? wide + 1.7f : 4.0f;
+            const float wide = s.road.width(p.arc), right = c.unarmed || c.escort ? std::min(wide * 0.75f, 2.6f) : std::min(wide * 0.35f, 1.3f), verge = wide > 0 ? wide + 1.7f : 4.0f;
+            // Right of the middle; those who have to make way for the army keep to the very edge. [ours]
             const bool walks = man(it.model) && it.seat == kClips, attacked = s.suppression > 600;
             // From aircraft: into the ditch, or some way into the field beside it; carts and beasts stay where they are. How far is ours.
             if (attacked && walks && (!it.walks || it.hides != it.walks)) {

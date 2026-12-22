@@ -357,13 +357,17 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         static const std::vector<uint16_t> called = [] { std::vector<uint16_t> n(kActs, 0); for (int q = 1; q < kActs; ++q) n[size_t(q)] = actOf(actIs(uint8_t(q)).name); return n; }();
         p.act = called[act], p.who = h, p.look = idle && act != Sentry && it.rests ? it.rests : it.look;
         bool loads = it.index == 2;
+        uint16_t named = 0;                                     // what he does at the shot, if his gun's model says it
         if (still && it.role == Item::Crew && b.form != Column && a.form != Column) {
             static const uint16_t sits = actOf("SitSeat");
             if (const auto& posts = crewPosts(cast.items[size_t(it.host)].model, cast.items[size_t(it.host)].look); size_t(it.index) < posts.size()) {
                 const Post& post = posts[size_t(it.index)];
                 if (std::any_of(posts.begin(), posts.end(), [](auto& q) { return q.loads; })) loads = post.loads;
                 if (post.seat) p.act = b.alert && post.act ? post.act : sits, f.z += post.z * f.scale;       // his seat turns with the gun, and he with it
-                else if (!act && b.alert && b.suppression <= 550 && post.act && !loads) p.act = post.act;
+                else {
+                    named = post.act;
+                    if (!act && b.alert && b.suppression <= 550 && !loads && post.act) p.act = post.act;
+                }
             }
         }
         if (own_) {
@@ -408,12 +412,18 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             const float shot = shot_[size_t(it.host)], builds = it.index < 3 ? sets(size_t(it.host)) : -1;
             auto does = [&](Act a, float at, float until) { if (shot < 9 && at >= 0 && at < until) p.act = called[a], p.phase = at, p.timed = true; };
             // Between the shots they stay at it: the hands on the grips, the belt ready, the next bomb held.
-            const int part = hmg(piece.model) ? (it.index < 2 ? it.index ? FeedsHmg : FiresHmg : 0) : piece.model == Mortar || piece.model == Mortar50 ? (it.index == 0 ? LaysMortar : it.index == (piece.model == Mortar ? 2 : 1) ? DropsBomb : 0) : -1;
+            const int part = named ? -1 : hmg(piece.model) ? (it.index < 2 ? it.index ? FeedsHmg : FiresHmg : 0) : piece.model == Mortar || piece.model == Mortar50 ? (it.index == 0 ? LaysMortar : it.index == (piece.model == Mortar ? 2 : 1) ? DropsBomb : 0) : -1;
             const bool ducks = b.suppression > 550 && sink <= 0 && !cut;
             if (part > 0 && b.alert && !ducks) p.act = called[part], p.phase = part == DropsBomb ? 0.3f : 0.02f, p.timed = true;
             if (!part && b.alert && !ducks) p.clip = Kneel;
             // In the nest they kneel on its floor, half a metre lower than the gun: the movements are made for level ground.
             if (sink > 0 && hmg(piece.model)) p.act = 0, p.timed = false, p.clip = it.index < 2 ? Serve : Kneel;
+            else if (const Gait own = gaitOf(named); named && own.kick >= 0) {       // the file says when in the movement the shot falls; of the machine gun's two bursts only the first is wanted
+                const float u = own.kick + shot / std::max(0.5f, own.seconds);
+                const bool gun = hmg(piece.model), now = shot < 9 && u >= 0 && u < (gun ? 0.5f : 1.0f);
+                if (now || (gun && b.alert && !ducks)) p.act = named, p.phase = now ? u : 0.02f, p.timed = true;
+                if (now && loads) p.holds = 3;
+            } else if (named) {}
             else if (hmg(piece.model)) { if (it.index < 2) does(it.index ? FeedsHmg : FiresHmg, 0.05f + shot / 3, 0.5f); }
             else if (piece.model == Mortar || piece.model == Mortar50) { if (it.index == 0 || it.index == (piece.model == Mortar ? 2 : 1)) does(it.index ? DropsBomb : LaysMortar, 0.5f + shot / 4.6f, 1); }
             else if (loads) does(Loads, 0.52f + (shot + 1.6f) / 4, 1);          // the round is home a breath before
@@ -421,8 +431,8 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         }
        
         // Kneel is a rifleman's, ready to fire. Whoever has no weapon kneels as one does who waits.
-        static const uint16_t easy = actOf("KneelEasy");
-        if (foot && !p.act && p.clip == Kneel && bareAs(it.model) == it.model) p.act = easy;
+        static const uint16_t easy = actOf("KneelEasy"), aims = actOf("Kneel.0");
+        if (foot && (p.act == aims || (!p.act && p.clip == Kneel)) && bareAs(it.model) == it.model) p.act = easy;
         if (const float s = kick_[k]; s < 0.6f) p.recoil = s < 0.05f ? s / 0.05f : std::max(0.0f, 1 - (s - 0.05f) / 0.5f);
         p.aims = a.alert || b.alert, p.aim = aim;
         if (foot && (it.role == Item::Rifleman || it.role == Item::Leader)) {

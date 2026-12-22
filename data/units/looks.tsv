@@ -529,6 +529,8 @@ Fi 156	*	Fi156Wide	1939-12-01
 He 51	*	He51		1939-12-01
 He 51	*	He51Wide	1939-12-01	
 # Italy's aircraft (tools/assets/guns/planes7.py): the coloured rudder until the entry into the war, then the white cross of Savoy. Franco's CR.32 carried black discs.
+CR.32, G.50	Italy	CR32Italian CR32Italian G50		1940-06-11
+CR.32, G.50	Italy	CR32Italian_1940 CR32Italian_1940 G50_1940	1940-06-11	
 CR.32	Italy	CR32Italian		1940-06-11
 CR.32	Italy	CR32Italian_1940	1940-06-11	
 CR.32	*	CR32

@@ -172,9 +172,11 @@ struct Fallen {
     uint16_t look = 0;                          // and who it was, as in Figures::Pose: it lies there as it stood
     uint32_t who = 0;
     bool settled = false;                       // its place has been looked at for trees and water
+    float px = 0, py = 0;                       // a burst has thrown him so far, metres: where he lies, less where he stood
     float z = 0, nx = 0, ny = 0;
     int placed = -100;
 };
+constexpr float kThrown = 0.7f;                 // seconds on screen that it takes
 constexpr float kSmokeLife = 6.7f;              // seconds on screen that shell smoke hangs
 // A shot of src/sound's list, tied to who is seen to fire it. The muzzle is at (s.x + ox * size, s.y + oy * size), `up * size`
 // above the ground; what it strikes at (s.tx, s.ty).

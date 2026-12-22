@@ -90,6 +90,7 @@ struct Memory {
     double arrived = -100;                      // when he came to a stop
     float aim = 0, turned = 0;                  // where he looks, and by how much his feet have gone after it
     bool aims = false;
+    float lift = -1;                            // of a gun: where its barrel stands; below 0: not yet known
 };
 // Where a figure was left, at the end of the last beat it was worked out for.
 struct Left {
@@ -172,7 +173,7 @@ constexpr float kSmokeLife = 6.7f;              // seconds on screen that shell 
 // above the ground; what it strikes at (s.tx, s.ty).
 struct Round {
     sound::Shot s;
-    float ox = 0, oy = 0, up = 1, aim = 0;
+    float ox = 0, oy = 0, up = 1, aim = 0, lift = 0;      // lift: of the barrel above level
     int16_t item = -1;                          // -1: nobody was near enough to look, and s.x, s.y are only about right
 };
 struct Volley { int from = 0, until = 0; std::vector<Round> shots; std::vector<uint32_t> first; std::vector<uint8_t> placed; };      // a beat's fire, by company; seconds
@@ -258,6 +259,7 @@ private:
     size_t check_ = 0;
     uint32_t serial_ = 0;
     int from_ = 0;                              // when the beat began
+    int grown_ = 0;                             // roads looked for in this beat, see follow()
     float secs_ = 60, span_ = 1;                // how long it is, in seconds and minutes
 };
 

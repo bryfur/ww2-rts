@@ -75,7 +75,7 @@ public:
                     continue;
                 }
                 const bool life = who == "refugees" || who == "prisoners" || who == "guards" || who == "wounded" || who == "medical" || who == "supply";      // behind the front, whoever is nearest
-                if (who == "rest" || who == "horses" || who == "riders" || who == "train" || life) {      // of our own near the camera: a company at rest on foot, or with horses; riders on the march; a train, its middle. The nearest
+                if (who == "rest" || who == "horses" || who == "riders" || who == "battery" || who == "train" || life) {      // of our own near the camera: a company at rest on foot, or with horses; riders or a battery on the march; a train, its middle. The nearest
                     double best = 1e18, bx = 0, by = 0;
                     std::string name;
                     for (int tries = 0; tries < 300 && (g.loading || !tries); ++tries) run(1 / 60.0);
@@ -83,8 +83,8 @@ public:
                         const auto& c = t.now->companies[k];
                         const auto branch = sim::types[c.type].branch;
                         if (life && (c.gone() || k >= t.outfits.size() || t.outfits[k] < 0 || g.outfits[size_t(t.outfits[k])].service != who)) continue;
-                        if (who == "riders" && (branch != sim::Branch::Cavalry || !c.moving || c.men < 60)) continue;
-                        if (!life && ((c.side != g.player && !g.everything) || c.gone() || ((c.moving || !c.path.empty() || c.dug) && who != "riders") || (who == "rest" ? branch != sim::Branch::Rifle : branch != sim::Branch::Cavalry && branch != sim::Branch::Artillery))) continue;
+                        if ((who == "riders" || who == "battery") && (branch != (who == "riders" ? sim::Branch::Cavalry : sim::Branch::Artillery) || !c.moving || c.men < 60)) continue;
+                        if (!life && ((c.side != g.player && !g.everything) || c.gone() || ((c.moving || !c.path.empty() || c.dug) && who != "riders" && who != "battery") || (who == "rest" ? branch != sim::Branch::Rifle : branch != sim::Branch::Cavalry && branch != sim::Branch::Artillery))) continue;
                         const double x_ = t.scene.x + c.x / 10.0, y_ = t.scene.y + c.y / 10.0, d = std::hypot(x_ - at_[0], y_ - at_[1]);
                         if (d < best) best = d, bx = x_, by = y_, name = c.name + ", " + t.name;
                     } } else for (auto& t : g.transports) if (t.line) {
@@ -111,7 +111,7 @@ public:
                     else printf("NOBODY kill\n"), good_ = false;
                     continue;
                 }
-                if (who == "shot" || who == "burst" || who == "tank" || who == "hmg" || who == "mortar") {          // the next gun, or machine gun, to fire: be there two seconds of the game before it does
+                if (who == "shot" || who == "burst" || who == "tank" || who == "hmg" || who == "mortar" || who == "howitzer") {          // the next gun, or machine gun, to fire: be there two seconds of the game before it does
                     const sound::Shot* next = nullptr;
                     const double pace = g.pace.test;
                     g.pace.test = std::max(pace, 6.0);          // while it looks for one
@@ -119,7 +119,7 @@ public:
                         if (!g.heard.empty()) for (auto& q : g.heard[0].shots) {
                             const double in = g.heard[0].from + double(q.at) - g.minutes() * 60;
                             const bool heavy = !q.vehicle && sound::small(q.arm) && q.rounds > 1 && sim::types[g.now()->companies[size_t(q.company)].type].branch == sim::Branch::MachineGun;
-                            const bool fits = who == "tank" ? q.vehicle : who == "hmg" ? heavy : who == "mortar" ? q.arm == sound::Arm::Mortar : who == "burst" ? !q.vehicle && sound::small(q.arm) && q.rounds > 1 : q.arm >= sound::Arm::Gun20;
+                            const bool fits = who == "tank" ? q.vehicle : who == "hmg" ? heavy : who == "mortar" ? q.arm == sound::Arm::Mortar : who == "howitzer" ? !q.vehicle && q.arm >= sound::Arm::Gun75 && q.flight > 5 : who == "burst" ? !q.vehicle && sound::small(q.arm) && q.rounds > 1 : q.arm >= sound::Arm::Gun20;
                             const auto& by = g.now()->companies[size_t(q.company)];
                             if (fits && (by.side == g.player || by.seen >= 600) && in > 2 && in < 7 && q.chance < 0.3f && (!next || q.at < next->at)) next = &q;
                         }

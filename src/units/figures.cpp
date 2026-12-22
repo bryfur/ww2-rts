@@ -160,7 +160,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
     const Cast& cast = *t.cast;
     const bool rail = cast.travel == Travel::Rail;
     // When each of them fires: the same shots that flash and are heard.
-    shot_.assign(cast.items.size(), kNoShot), kick_.assign(cast.items.size(), kNoShot), at_.assign(cast.items.size(), 0.0f), arm_.assign(cast.items.size(), sound::Arm::Gun37);
+    shot_.assign(cast.items.size(), kNoShot), kick_.assign(cast.items.size(), kNoShot), at_.assign(cast.items.size(), 0.0f), lift_.assign(cast.items.size(), -1.0f), arm_.assign(cast.items.size(), sound::Arm::Gun37);
     if (const auto c = size_t(&t - field.tracks.data()); &t >= field.tracks.data() && c < field.tracks.size() && d - reach < 2500)
         for (size_t n = field.volleys.size(); n-- > 0;) {
             const Volley& w = field.volleys[n];
@@ -170,7 +170,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
                 const double at = w.from + double(r.s.at);
                 const auto age = float(m.reel->since(at));
                 if (r.item < 0 || size_t(r.item) >= shot_.size() || age < -4 || age > 5 || (!r.s.kill && r.s.chance >= sound::share(m.reel->times(at)))) continue;
-                if (float& s = shot_[size_t(r.item)]; std::fabs(age) < std::fabs(s)) s = age, at_[size_t(r.item)] = r.aim;
+                if (float& s = shot_[size_t(r.item)]; std::fabs(age) < std::fabs(s)) s = age, at_[size_t(r.item)] = r.aim, lift_[size_t(r.item)] = r.lift;
                 if (float& s = kick_[size_t(r.item)]; !sound::small(r.s.arm) && age >= 0 && age < s) s = age, arm_[size_t(r.item)] = r.s.arm;
             }
         }
@@ -229,17 +229,19 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         }
         // On a cart: where its model says that one sits.
         float higher = 0;
-        if (aboard && it.role == Item::Holder && it.seat == Drive) {
-            const Item& by = cast.items[size_t(it.host)];
-            const auto& seats = seatsOf(by.marching, by.look, whoIs(seed, size_t(it.host)));
+        if (aboard && it.seat == Drive && (it.role == Item::Holder || it.place >= 0)) {
+            size_t on = size_t(it.host);
+            if (it.role == Item::Crew && cast.items[on].host >= 0) on = size_t(cast.items[on].host);       // the gun's crew sits on what draws it
+            const Item& by = cast.items[on];
+            const auto& seats = seatsOf(by.marching, by.look, whoIs(seed, on));
             const auto at = size_t(std::max<int>(0, it.place));
             if (at < seats.size()) {
-                const physics::Pose q = poseOf(t, size_t(it.host), m.f, size);
+                const physics::Pose q = poseOf(t, on, m.f, size);
                 const float c = std::cos(q.yaw), s = std::sin(q.yaw);
                 x = q.x + (c * seats[at].x - s * seats[at].y) * size, y = q.y + (s * seats[at].x + c * seats[at].y) * size, yaw = q.yaw + seats[at].yaw;
                 static const uint16_t onSeat = actOf("SitSeat"), onLoad = actOf("SitWait.1");
                 higher = seats[at].z - (it.walks == onSeat ? 0.0f : it.walks == onLoad ? 0.38f : 0.75f) * sizeOf(it.model, it.look, h);        // each movement has its own height of the seat
-            } else if (it.place > 0) continue;                  // it has no such place
+            } else if (it.place > 0 && (it.role == Item::Holder || !seats.empty())) continue;                  // it has no such place
         }
         Figure f{float(m.ox + x - m.ex), float(m.oy + y - m.ey), o.z * exag - float(m.ez) + higher * size, yaw, 0, 0, size, 0};
         const float dist = std::sqrt(f.x * f.x + f.y * f.y + f.z * f.z);
@@ -280,7 +282,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         // Who is on the roads without fighting has movements of his own.
         const bool attacked = b.suppression > 600 && a.form == Column && b.form == Column;
         static const uint16_t shelter = actOf("RunShelter"), withChild = actOf("CarryChild");
-        const uint16_t own_ = !it.walks ? uint16_t(0) : it.seat != kClips ? it.walks : moving ? (attacked && it.hides != it.walks && it.walks != withChild ? shelter : it.walks) : attacked ? it.hides : it.waits;
+        const uint16_t own_ = !it.walks ? uint16_t(0) : it.seat != kClips ? (o.march0 && o.march1 ? it.walks : uint16_t(0)) : moving ? (attacked && it.hides != it.walks && it.walks != withChild ? shelter : it.walks) : attacked ? it.hides : it.waits;
         // A rider moves with his horse: by one number, the rider's.
         const uint32_t own = it.role == Item::Mount && o.march0 && o.march1 ? whoIs(seed, size_t(it.index)) : h;
         float phase = chance(own);
@@ -313,8 +315,16 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         Pose p{clip, phase};
         static const std::vector<uint16_t> called = [] { std::vector<uint16_t> n(kActs, 0); for (int q = 1; q < kActs; ++q) n[size_t(q)] = actOf(actIs(uint8_t(q)).name); return n; }();
         p.act = called[act], p.who = h, p.look = idle && act != Sentry && it.rests ? it.rests : it.look;
-        if (still && !act && it.role == Item::Crew && b.form != Column && b.alert && b.suppression <= 550)
-            if (const auto& posts = crewPosts(cast.items[size_t(it.host)].model, cast.items[size_t(it.host)].look); size_t(it.index) < posts.size() && posts[size_t(it.index)].act && it.index != 2) p.act = posts[size_t(it.index)].act;
+        bool loads = it.index == 2;
+        if (still && it.role == Item::Crew && b.form != Column && a.form != Column) {
+            static const uint16_t sits = actOf("SitSeat");
+            if (const auto& posts = crewPosts(cast.items[size_t(it.host)].model, cast.items[size_t(it.host)].look); size_t(it.index) < posts.size()) {
+                const Post& post = posts[size_t(it.index)];
+                if (std::any_of(posts.begin(), posts.end(), [](auto& q) { return q.loads; })) loads = post.loads;
+                if (post.seat) p.act = b.alert && post.act ? post.act : sits, f.z += post.z * f.scale;       // his seat turns with the gun, and he with it
+                else if (!act && b.alert && b.suppression <= 550 && post.act && !loads) p.act = post.act;
+            }
+        }
         if (own_) p.act = own_;
         p.shot = shot_[k], p.memory = &t.memory[k];
         if (act == Carries && hmg(cast.items[size_t(it.host)].model)) p.holds = uint8_t(it.index + 1);
@@ -351,7 +361,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             if (sink > 0 && hmg(piece.model)) p.act = 0, p.timed = false, p.clip = it.index < 2 ? Serve : Kneel;
             else if (hmg(piece.model)) { if (it.index < 2) does(it.index ? FeedsHmg : FiresHmg, 0.05f + shot / 3, 0.5f); }
             else if (piece.model == Mortar || piece.model == Mortar50) { if (it.index == 0 || it.index == (piece.model == Mortar ? 2 : 1)) does(it.index ? DropsBomb : LaysMortar, 0.5f + shot / 4.6f, 1); }
-            else if (it.index == 2) does(Loads, 0.52f + (shot + 1.6f) / 4, 1);          // the round is home a breath before
+            else if (loads) does(Loads, 0.52f + (shot + 1.6f) / 4, 1);          // the round is home a breath before
             if (builds >= 0) p.act = called[it.index == 0 ? SetsMount : it.index == 1 ? SetsGun : SetsBelt], p.phase = builds, p.timed = true;
         }
        
@@ -367,6 +377,11 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             const float want = std::fabs(side) > most ? side - std::copysign(most, side) : 0;
             last.turned = moving ? 0 : last.turned + std::clamp(want - last.turned, -2.5f * v.dt, 2.5f * v.dt);
             p.aim = last.aim, f.yaw += last.turned;
+        }
+        if (it.role == Item::Weapon && !it.inside && b.form == Line) {        // laid for its next shot, five degrees a second; and left there after the last
+            float& now = t.memory[k].lift;
+            const float to = lift_[k] >= 0 ? lift_[k] : now >= 0 ? now : it.direct ? 0.0f : 0.17f;
+            now = now < 0 ? to : now + std::clamp(to - now, -0.09f * v.dt, 0.09f * v.dt), p.lift = now;
         }
         p.nation = cast.nation, p.rides = o.rides;
         if (it.role == Item::Fighting && !rail && b.suppression < 140 && dist < 1500) p.outside = chance(h) < 0.5f ? 0 : 1;

@@ -118,11 +118,11 @@ void Campaign::pact() {
             if (!u.inField() || u.state == State::Mobilising || u.state == State::Away || !friends(other, u.nation) || !g.pact[size_t(u.cell)]) continue;
             if (u.held) { ++left, where = u.cell; continue; }
             if (u.detached > hour && u.mission == Mission::Withdraw) continue;
-            int back = -1;
+            int back = -1;                                      // the nearest square behind it that is not full, counting those on their way
             for (int r = 1; r < 40 && back < 0; ++r) for (int d = 0; d < 8 && back < 0; ++d) {
                 int x = g.x(u.cell) + kDx[d] * r, y = g.y(u.cell) + kDy[d] * r;
                 if (x < 0 || y < 0 || x >= g.w || y >= g.h) continue;
-                if (int c = y * g.w + x; g.land[size_t(c)] && !g.pact[size_t(c)] && friends(other, owner[size_t(c)])) back = c;
+                if (int c = y * g.w + x; g.land[size_t(c)] && !g.pact[size_t(c)] && friends(other, owner[size_t(c)]) && std::count_if(units.begin(), units.end(), [&](const Unit& o) { return o.nextTarget == c || (o.target == c && !o.gone_()); }) < 3) back = c;
             }
             if (back >= 0) u.detached = hour + 24 * 12, u.assault = -1, send(u, Mission::Withdraw, back, nations[u.nation].planHours);
         }

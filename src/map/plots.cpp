@@ -3,6 +3,7 @@
 // there were none. So a man on a plot is drawn on the levelled ground, while his battle reckons with the slope under it, some metres higher or lower.
 #include "world.hpp"
 #include <algorithm>
+#include <iterator>
 #include <utility>
 
 namespace map {
@@ -82,6 +83,18 @@ void World::setPlots(std::shared_ptr<const Plots> all) {
     static const std::vector<std::shared_ptr<const Plots::Bed>> none;
     const auto &a = was ? was->beds : none, &b = all ? all->beds : none;
     for (auto [p, q] : {std::pair{&a, &b}, std::pair{&b, &a}}) for (auto& bed : *p) if (std::find(q->begin(), q->end(), bed) == q->end()) renew(bed->x0, bed->y0, bed->x1, bed->y1), ++plotChanges_;
+}
+
+void World::setRuins(std::vector<uint64_t> all) {
+    std::vector<uint64_t> other;
+    {
+        std::lock_guard lock(plotMutex_);
+        static const std::vector<uint64_t> none;
+        const auto& was = ruins_ ? *ruins_ : none;
+        std::set_symmetric_difference(was.begin(), was.end(), all.begin(), all.end(), std::back_inserter(other));
+        ruins_ = std::make_shared<const std::vector<uint64_t>>(std::move(all));
+    }
+    for (const uint64_t id : other) { const double x = int32_t(uint32_t(id >> 32)), y = int32_t(uint32_t(id)); renew(x - 20, y - 20, x + 20, y + 20); }
 }
 
 std::shared_ptr<const World::Plots> World::plots() const { std::lock_guard lock(plotMutex_); return plots_; }

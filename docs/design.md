@@ -279,8 +279,14 @@ Companies out of contact skip all this and update about hourly.
   luck: 8 by 8 metres in a circle of 130. A work that is broken takes half its men or more with it. Bombs of 50 and 250 kg count as 120 and 220 mm.
 - **Small arms** do nothing to a wall. A quarter comes through open loopholes, a third of that through those with plates and shutters (class A and more), and the same shares hold for what keeps heads down.
 - **Who holds:** nobody leaves works without an order while they stand: outside is what they are sheltered from. Men are lost man by man, not as a sign that the company melts away; to be cut off frightens nobody who was told to stay.
-  When little heart is left, or no round, and riflemen are at the door, they give up, all together. Whoever marches leaves works, wire and mines behind, for good:
-  that they stay where they are and are taken up again, or used by the enemy, is still to come.
+  When little heart is left, or no round, and riflemen are at the door, they give up, all together. Whoever marches leaves works, wire and mines behind.
+- **They belong to the place** (`Battle::bunkers`), not to the company; what a company has of them, `Company::works` and `posts`, is worked out from those it holds. Whoever halts goes into the free ones
+  within 350 m, sixteen men each, the nearest first. Each wears and breaks by itself, also when nobody is in it. An enemy's is empty, and can be taken, when nobody has been in it for five minutes and none of his
+  who has not run is within 250 m; a pinned crew is still in it. From behind it is worth half against bullets and in a storm, and there is neither wire nor mines. Broken is broken: the war keeps it
+  (`Campaign::worn`, `src/campaign/works.cpp`), the next battle there begins with it, and the map draws a ruin. All these numbers are ours. Wire before a mere trench still belongs to the company.
+- **Blown up** by engineers when the player says so (`chargeWork`, `fireWork`, `spareWork`), half an hour for a full company, never while our own sit in it. No staff does it by itself.
+- **Open:** nobody repairs works; staffs neither blow them up nor take them one by one; great works do not fire by themselves; the player learns at once when the enemy has taken an empty one; who sat in a work
+  is not remembered from battle to battle, only who holds the land; a fight that the theatre decides without companies does not know of broken works.
 - **Engineers** with charges break any work once they are through the wire and the crew cannot look out: field works in the better part of an hour, a fortress in some four hours for a platoon.
 - **Wire** lies before every company that has dug for days (`dug` 950, from where `src/units` draws it). It stops a storm at a tenth of its pace until lanes are cut: ten minutes for a company of riflemen, three for a platoon of engineers; tanks roll
   it down. **Mines** cost whoever walks or drives through them; only engineers clear them fast. The times are ours.
@@ -301,8 +307,15 @@ Compared seed by seed, eight wars of fourteen days each, unless said otherwise.
 - **A forward detachment** goes before a march; **bridges** are blown by engineers when the enemy comes and our own are over.
 - **What a loss costs in heart** halves for every 250 points of experience, and **a staff counts what it saw**: a post of twelve is not a company, three vague reports from one place are not three. Both found at the Westerplatte.
 
+- **Guns take their time.** A battery that has halted fires at what others see after a quarter of an hour, at a man just found after six minutes, and by a plan only
+  if there were 70 minutes (a regiment's) or 120 (a division's) to make it; otherwise with half the batteries and only at whom somebody has seen. The same for all armies. Our
+  numbers, on a scale from britishartillery.co.uk (a regiment ready 15 minutes after its last halt; quick barrages of 1942 in 60 to 80 minutes and two hours) and
+  M. Trubas in Przegląd Historyczno-Wojskowy 2011/1 (Polish batteries 50 minutes in a meeting engagement). Eight wars of 14 days: Germans −1,200 ± 1,700, Poles +2,500 ± 2,850: no change to be seen.
+- **Guns that go forward with an attack** are written and kept back (branch `combat-all`): 40 % more hours of fire, 5,100 ± 2,000 more Germans and 5,900 ± 1,700 more Poles lost. The effect
+  of shells was fitted when most guns stood too far back; both come in together, fitted on single battles.
+
 Known to be wrong: the free battle at Mokra is held in 58 % of runs, too seldom; losses of the war are above history's (about 45,000 German for the whole campaign);
-batteries do not come forward with an attack (written, branch `combat-guns`, kept back by a square that changes hands twice in test_fights); a staff does not take works
+batteries do not come forward with an attack (above); a staff does not take works
 one by one with engineers in front; `kBlood` is fitted to Mokra and not sourced.
 
 ### What the men on screen are

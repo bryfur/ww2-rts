@@ -181,7 +181,7 @@ void answer(Economy& e, const Question& q, int which) {
     e.settle(q.code);
     for (auto& k : a.keys) {
         if (which > 0) decree(e, k.first, k.second, a.until);   // history's decision for it does not count so long
-        else set(e.policy, *e.data, k.first, k.second);
+        else e.rule(k.first, k.second);
     }
 }
 }  // namespace nation

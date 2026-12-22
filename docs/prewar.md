@@ -472,7 +472,7 @@ Tested as France and as the United Kingdom from 1 September 1939: silent, at war
 
 A day by which somebody has to go back is not a step of its own: it follows from a mobilisation against one who has marched. Tested on 150 worlds from 1936, as France and as the United Kingdom: with a silent player the border lands are settled as often as without him (124 of 150), the same conferences are called (89) and there are as many wars (France 53 and 53, Britain 63 and 61).
 
-**Of his own accord** (`could()`, `undertake()`): every act of his state whose conditions hold, open attacks and crimes excepted; and in a crisis of others going further than his government. France that mobilises as soon as the border lands of Czechoslovakia are asked for: they are given up in none of 191 worlds instead of 148; it is war in 106, and Berlin lets go in 42.
+**Of his own accord** (`could()`, `undertake()`; the page "What we could do", key U): every act of his state whose conditions hold, open attacks and crimes excepted; and in a crisis of others going further than his government. France that mobilises as soon as the border lands of Czechoslovakia are asked for: they are given up in none of 191 worlds instead of 148; it is war in 106, and Berlin lets go in 42.
 
 **His own government would ask for terms** (5.7): his to sign for three days; silence is yes. If he fights on, it is asked again after two weeks. Germany's government never asks (terms.tsv): whoever leads Germany fights on, as before.
 

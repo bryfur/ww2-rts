@@ -29,6 +29,7 @@ SAME_LAND = {
 ABROAD = {
     ("Germany", "Slovakia"): "marched through Slovakia under the treaty of 23 March 1939",
     ("Germany", "Danzig"): "raised secretly inside the Free City during the summer of 1939",
+    ("Poland", "Danzig"): "the transit depot on the Westerplatte, kept there by treaty",
 }
 # Formations raised later, and those on the maps of the three days, also stand on ground taken by then or lent to them: from which day.
 TAKEN = {

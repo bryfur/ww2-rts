@@ -24,6 +24,7 @@ ger_bcav1	ger_a3	Germany	brigade	German cavalry brigade	1st Cavalry Brigade	Kurt
 ger_gmedem	ger_a3	Germany	brigade	German frontier guard brigade	Group Medem	Walther von Medem	54.036	19.027	100	1939-09-01	niehorster	medium
 ger_geberhardt	ger_a3	Germany	brigade	German frontier guard brigade	Group Eberhardt	Friedrich-Georg Eberhardt	54.360	18.640	85	1939-09-01	niehorster,enwiki	high
 ger_ssdanzig	ger_geberhardt	Germany	battalion	German SS battalion	SS Home Guard Danzig	Hans-Friedemann Goetze	54.360	18.650	100	1939-09-01	dewiki,enwiki	medium
+ger_mstosstrupp	ger_geberhardt	Germany	battalion	German naval assault company	Naval Assault Company	Wilhelm Henningsen	54.401	18.668	100	1939-09-01	plwiki,1939pl	medium
 ger_a4	ger_ag_n	Germany	army		4th Army	Günther von Kluge	53.420	16.818			niehorster	high
 ger_c2	ger_a4	Germany	corps		II Corps	Adolf Strauß	53.400	16.950			niehorster	low
 ger_d3	ger_c2	Germany	division	German infantry division, 1st wave	3rd Infantry Division	Walter Lichel	53.410	17.150	100	1939-09-01	niehorster,ldw,tessin	medium
@@ -184,6 +185,8 @@ pol_d9	pol_a_pom	Poland	division	Polish infantry division	9th Infantry Division	
 pol_d15	pol_a_pom	Poland	division	Polish infantry division	15th Infantry Division	Zdzisław Przyjałkowski	53.140	17.920	100	1939-09-01	niehorster,plwiki	high
 pol_d27	pol_a_pom	Poland	division	Polish infantry division	27th Infantry Division	Juliusz Drapella	53.600	18.350	100	1939-09-01	niehorster,plwiki	low
 pol_lowyb	pol_nw	Poland	brigade	Polish coastal defence	Land Coast Defence	Stanisław Dąbek	54.520	18.530	100	1939-09-01	niehorster,plwiki	high
+pol_westerplatte	pol_lowyb	Poland	battalion	Polish garrison of Westerplatte	Westerplatte Garrison	Henryk Sucharski	54.407	18.672	100	1939-09-01	plwiki,1939pl	high
+pol_hel	pol_lowyb	Poland	regiment	Polish garrison of Hel	Hel Fortified Region	Włodzimierz Steyer	54.635	18.760	100	1939-09-01	plwiki	high
 pol_a_poz	pol_nw	Poland	army		Army Poznań	Tadeusz Kutrzeba	52.535	17.583			plwiki	high
 pol_d14	pol_a_poz	Poland	division	Polish infantry division	14th Infantry Division	Franciszek Wład	52.420	16.780	100	1939-09-01	niehorster	medium
 pol_d17	pol_a_poz	Poland	division	Polish infantry division	17th Infantry Division	Mieczysław Mozdyniewicz	52.400	17.230	100	1939-09-01	niehorster	low

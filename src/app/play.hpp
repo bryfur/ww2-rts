@@ -96,6 +96,18 @@ public:
                     printf("%s\n", name.c_str()), look(bx + opt(4), by + opt(5), opt(1), opt(2), opt(3));
                     continue;
                 }
+                if (who == "kill") {                            // where the next vehicle is about to be hit; an hour of the game at most
+                    const double until = g.minutes() + 60;
+                    double hx = 0, hy = 0;
+                    bool found = false;
+                    while (!found && g.minutes() < until && !g.paused) {
+                        for (auto& h : g.heard) for (auto& q : h.shots) if (const double in = h.from + double(q.at) + double(q.flight) - g.minutes() * 60; !found && q.kill && in > 1) found = true, printf("a hit in %.1f s\n", in), hx = h.x + double(q.tx), hy = h.y + double(q.ty);
+                        if (!found) run(1 / 60.0);
+                    }
+                    if (found) look(hx, hy, opt(1), opt(2), opt(3));
+                    else printf("NOBODY kill\n"), good_ = false;
+                    continue;
+                }
                 if (who == "shot" || who == "burst" || who == "tank") {          // the next gun, or machine gun, to fire: be there two seconds of the game before it does
                     const sound::Shot* next = nullptr;
                     for (int tries = 0; tries < 600 && !next; ++tries) {

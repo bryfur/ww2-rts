@@ -7,6 +7,7 @@
 #include "models_vert.h"
 #include "models_frag.h"
 #include "models_cut_frag.h"
+#include "models_broken_frag.h"
 #include "models_shade_frag.h"
 #include "models_contact_vert.h"
 #include "models_things_vert.h"
@@ -74,6 +75,8 @@ bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colou
     set_ = gpu.textures({&base_, &surface_});
     PipelineInfo p{.vert = models_vert, .frag = models_frag, .buffers = 6, .textures = {land, set_}, .colour = colour, .depth = depth, .samples = samples};
     solid_ = gpu.pipeline(p);
+    p.frag = models_broken_frag;
+    broken_ = gpu.pipeline(p);
     p.frag = models_cut_frag;
     cut_ = gpu.pipeline(p);
     PipelineInfo g = p;
@@ -87,7 +90,7 @@ bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colou
     thing_[0][1] = gpu.pipeline(p), thing_[1][1] = gpu.pipeline(d);
     p.frag = models_frag, d.frag = {};
     thing_[0][0] = gpu.pipeline(p), thing_[1][0] = gpu.pipeline(d);
-    count_.resize(pack_.models.size() * 4);
+    count_.resize(pack_.models.size() * 8);
     skip_ = skip, missing_ = 0, stop_ = false;
     state_.assign(pack_.pages, State::Away), wish_.assign(pack_.pages, 0), asked_.assign(pack_.pages, 0);
     for (uint32_t i = 0; i < std::clamp(std::thread::hardware_concurrency() / 2, 1u, 4u); ++i) loaders_.emplace_back([this, i] { fetch(i == 0); });
@@ -167,7 +170,7 @@ void Models::shutdown() {
     loaders_.clear(), come_.clear();
     for (auto* b : {&vertices_, &indices_, &shapes_, &levels_, &parts_, &poses_}) gpu_->destroy(*b);
     for (auto* i : {&base_, &surface_}) gpu_->destroy(*i);
-    for (auto* p : {&solid_, &cut_, &solidShadow_, &cutShadow_, &contact_, &thing_[0][0], &thing_[0][1], &thing_[1][0], &thing_[1][1]}) gpu_->destroy(*p);
+    for (auto* p : {&broken_, &solid_, &cut_, &solidShadow_, &cutShadow_, &contact_, &thing_[0][0], &thing_[0][1], &thing_[1][0], &thing_[1][1]}) gpu_->destroy(*p);
     gpu_->destroy(set_);
     gpu_ = nullptr;
     list_.clear(), key_.clear(), count_.clear(), batches_.clear(), pack_.close();
@@ -192,10 +195,10 @@ void Models::begin(float pixel) {
     far_ = pixel / kPixel1080 / fine;
     if (gpu_) arrive();
 }
-void Models::add(const Instance& i, float dist) {
+void Models::add(const Instance& i, float dist, bool broken) {
     const Pack::Model& m = pack_.models[i.model];
     const float d = dist * far_ / std::max(i.scale, 0.05f);
-    const uint32_t level = std::min(uint32_t(d > kReach[0]) + uint32_t(d > kReach[1]) + uint32_t(d > kReach[2]), m.levels - 1u), key = i.model * 4 + level;
+    const uint32_t level = std::min(uint32_t(d > kReach[0]) + uint32_t(d > kReach[1]) + uint32_t(d > kReach[2]), m.levels - 1u), key = i.model * 8 + (broken ? 4 : 0) + level;
     list_.push_back(i), key_.push_back(key), ++count_[key];
 }
 void Models::end() {
@@ -207,8 +210,8 @@ void Models::end() {
     for (size_t k = 0; k < count_.size(); ++k) {
         at[k] = n;
         if (count_[k]) {
-            batches_.push_back({uint32_t(k / 4), uint32_t(k % 4), s.first + n, count_[k]});
-            stats.triangles += int(pack_.levels[pack_.models[k / 4].level + k % 4].indices / 3 * count_[k]);
+            batches_.push_back({uint32_t(k / 8), uint32_t(k % 4), s.first + n, count_[k], (k & 4) != 0});
+            stats.triangles += int(pack_.levels[pack_.models[k / 8].level + k % 4].indices / 3 * count_[k]);
         }
         n += count_[k];
     }
@@ -241,7 +244,7 @@ void Models::draw(Textures land, bool sun) {
         }
     }
     for (int holes = 0; holes < 2; ++holes) {
-        bool bound = false;
+        const void* bound = nullptr;
         for (const Batch& b : batches_) {
             const Pack::Model& m = pack_.models[b.model];
             push.level = m.level + std::min(b.level + uint32_t(sun), m.levels - 1u);        // a shadow is taken from the next coarser level
@@ -249,7 +252,8 @@ void Models::draw(Textures land, bool sun) {
             const uint32_t count = holes ? l.indices - l.solid : l.solid;
             if (!count) continue;
             if (!sun) wish_[l.page] += b.count;
-            if (!bound) use(sun ? holes ? cutShadow_ : solidShadow_ : holes ? cut_ : solid_, instances_, land), bound = true;
+            const Pipeline& p = sun ? holes ? cutShadow_ : solidShadow_ : holes ? cut_ : b.broken ? broken_ : solid_;
+            if (bound != p.handle) use(p, instances_, land), bound = p.handle;
             gpu_->constants(push);
             gpu_->drawIndexed(count, b.count, l.index + (holes ? l.solid : 0), l.vertex, b.first);
         }

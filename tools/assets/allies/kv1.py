@@ -132,7 +132,7 @@ def turret(M):
 
 
 def make():
-    M = Model('KV1', mats.common({'paint': mats.paint(GREEN, wear=.4, dust=.5, mud_top=1.0)}))
+    M = Model('KV1', mats.common({'paint': mats.field(GREEN, wear=.45, mud_top=1.1, seed=17.0)}))
     hull(M)
     path = belt([(-2.97, .88, .40), (-1.90, 1.07, .215), (-.13, 1.07, .215), (1.73, 1.07, .215), (2.95, .91, .37)] + [(x, .36, .30) for x in WHEELS], sag=.012)
     tracks(M, path, 1.36, .67, .165, thick=.055, horn=.10)
@@ -143,7 +143,7 @@ def make():
     wheels(M, lambda m: idler_or_sprocket(m, .39, .40, .06, .26, .05, 6, 12, tooth=12, tooth_out=.06, plate=True), [(11, -2.97, .88)], 1.36)
     turret(M)
     for s, n in ((1, 'exhaust'), (-1, 'exhaust_2')): M.place(n, (-2.05, .45 * s, 1.92), turn=math.pi)
-    M.place('hitch', (-3.2, 0, .9), turn=math.pi); M.place('smoke', (-1.2, 0, 1.9)); M.place('muzzle_hull', (2.7, .53, 1.62))
+    M.place('hitch', (-3.2, 0, .9), turn=math.pi); M.place('smoke', (-1.2, 0, 1.9)); M.place('muzzle_hull', (2.7, .53, 1.62)); import stow; stow.more(M, 'KV1')
     return M
 
 

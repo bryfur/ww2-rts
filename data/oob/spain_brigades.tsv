@@ -1,0 +1,271 @@
+id	side	name	kind	formed	place	lat	lon	out_of	men	first_division	division_1936	division_1937	division_1938	until	becomes	needs	source	confidence	note
+# The brigades of the civil war in Spain one by one: when, where and out of what they were set up. Rows that wait for a cause: without the rising none of them comes, and a government that keeps its army needs none.
+# formed: history's day, the 15th where only the month is told, the measure for how fast militia became brigades. division_1936 to _1938: the division on 31 December (spain_divisions.tsv), there also if the brigade was numbered within the month after; empty if it did not exist, stood alone or is not told. first_division: the first it is found under.
+# until: 1939-03-28 is the end of the war. The numbers 154 to 199 were used twice: in the north until October 1937 (ids gov_north_), and again from 1938. The guerrilla brigades 154 to 165 and 230 to 240 of 1938 are left out, no table tells what they were.
+gov_1	government	1st Mixed Brigade	mixed brigade	1936-10-10	Alcalá de Henares	40.482	-3.364	Fifth Regiment of the Communist party		4	4	11	11	1939-02-09		rising	eswiki	high	Under Líster
+gov_2	government	2nd Mixed Brigade	mixed brigade	1936-10-13	Ciudad Real	38.986	-3.929	militia of Extremadura and the railways, soldiers of the garrison of Madrid		7	7	10	5	1939-03-28		rising	eswiki	high	
+gov_3	government	3rd Mixed Brigade	mixed brigade	1936-10-20	Alcázar de San Juan	39.390	-3.209	Carabineers		10		34	56	1939-02-28		rising	eswiki	high	
+gov_4	government	4th Mixed Brigade	mixed brigade	1936-11-05	Albacete	38.995	-1.856	soldiers from the Levante		6	6	7	37	1939-03-28		rising	eswiki	high	
+gov_5	government	5th Mixed Brigade	mixed brigade	1936-10-28	Villena	38.635	-0.866	Carabineers		5	5	13	13	1939-03-28		rising	eswiki	high	
+gov_6	government	6th Mixed Brigade	mixed brigade	1936-10-25	Murcia	37.984	-1.130	soldiers from the Levante		38		24	19	1939-03-28		rising	eswiki	high	
+gov_7	government	7th Mixed Brigade	mixed brigade	1937-03-27	Arganda	40.301	-3.438	two independent battalions from the Jarama		18		10	69	1939-03-28		rising	eswiki,memory	medium	Broken up and set up again out of the 30th Brigade
+gov_8	government	8th Mixed Brigade	mixed brigade	1937-03-27	Madrid	40.417	-3.703	4th, 15th and 16th battalions of Carabineers		18		18	18	1939-03-28		rising	eswiki	high	First called brigade M
+gov_9	government	9th Mixed Brigade	mixed brigade	1937-01-23	Alcalá de Henares	40.482	-3.364	Fifth Regiment, reserve of the 1st Brigade		11		11	11	1939-02-09		rising	eswiki,memory	medium	First numbered 1 bis
+gov_10	government	10th Mixed Brigade	mixed brigade	1936-12-21	Alcalá de Henares	40.482	-3.364	column of El Campesino		10		46	46	1939-02-09		rising	eswiki,memory	medium	First called 1st Mobile Shock Brigade
+gov_xi	government	XI International Brigade	international brigade	1936-10-22	Albacete	38.995	-1.856	foreign volunteers: battalions Edgar André, Commune de Paris, Dombrowski	1900	11		35	35	1939-02-28		rising	eswiki	high	The list has 22 February 1936 by a slip
+gov_xii	government	XII International Brigade	international brigade	1936-11-01	Albacete	38.995	-1.856	foreign volunteers: battalions Thälmann, André Marty, Garibaldi	1600	11		45	45	1939-02-09		rising	eswiki	high	
+gov_xiii	government	XIII International Brigade	international brigade	1936-12-01	Albacete	38.995	-1.856	foreign volunteers: battalions Louise Michel, Chapaiev, Henri Vuillemin		15		45	35	1939-02-28		rising	eswiki	high	First fight before Teruel at the end of December
+gov_xiv	government	XIV International Brigade	international brigade	1936-12-01	Albacete	38.995	-1.856	foreign volunteers: nine nations battalion, Marseillaise, Domingo Germinal, Henri Barbusse		13		3	45	1939-02-09		rising	eswiki	high	First fight at Lopera, end of December
+gov_xv	government	XV International Brigade	international brigade	1937-01-31	Albacete	38.995	-1.856	foreign volunteers: British, Washington, Dimitrov, Sixth of February battalions		15		35	35	1939-02-28		rising	eswiki	high	
+gov_xivb	government	XIV International Brigade bis	international brigade	1937-11-15	Albacete	38.995	-1.856	split off the XIVth						1938-02-28		rising	eswiki,memory	medium	Ended in February 1938
+gov_16	government	16th Mixed Brigade	mixed brigade	1936-12-15	Ciudad Real	38.986	-3.929	militia of Extremadura		24		64	67	1939-03-28		rising	eswiki	high	
+gov_17	government	17th Mixed Brigade	mixed brigade	1936-12-15	Villarrobledo	39.270	-2.602	recruits and militia		13		15		1939-03-28		rising	eswiki	high	
+gov_18	government	18th Mixed Brigade	mixed brigade	1936-11-15	Albacete	38.995	-1.856	recruits and militia		9		15	65	1939-03-28		rising	eswiki,memory	low	Place not in the source
+gov_19	government	19th Mixed Brigade	mixed brigade	1936-12-15	Villena	38.635	-0.866	called-up men		4		18	24	1939-01-31		rising	eswiki	high	
+gov_20	government	20th Mixed Brigade	mixed brigade	1936-11-15	Murcia	37.984	-1.130	recruits		37		37	37	1939-03-28		rising	eswiki	high	
+gov_21	government	21st Mixed Brigade	mixed brigade	1936-12-15	Cuenca	40.070	-2.137	militia and recruits		4			73	1939-01-17		rising	eswiki	high	
+gov_22	government	22nd Mixed Brigade	mixed brigade	1936-11-15	Teruel front	40.420	-1.100	Peire column		39		39		1939-03-28		rising	eswiki,memory	medium	
+gov_23	government	23rd Mixed Brigade	mixed brigade	1936-10-25	Cartagena	37.605	-0.986	soldiers and recruits		11		16	16	1939-01-28		rising	eswiki,memory	low	Place not in the source
+gov_24	government	24th Mixed Brigade	mixed brigade	1936-12-15	Jaén	37.770	-3.790	militia of Jaén		15		9	16	1939-01-28		rising	eswiki	high	
+gov_25	government	25th Mixed Brigade	mixed brigade	1936-11-15	Úbeda	38.013	-3.371	battalions 97 to 100: volunteers of Úbeda, Mancha Real, Stalin, Pablo Iglesias		24		63		1939-03-28		rising	eswiki	high	
+gov_26	government	26th Mixed Brigade	mixed brigade	1936-10-31	Somosierra	41.135	-3.580	volunteers in the pass since July		1	1	1	1	1939-03-28		rising	eswiki	high	
+gov_27	government	27th Mixed Brigade	mixed brigade	1936-12-15	Somosierra	41.135	-3.580	militia of the sierra		1	1	1	1	1939-03-28		rising	eswiki,memory	medium	
+gov_28	government	28th Mixed Brigade	mixed brigade	1936-10-31	Buitrago	40.997	-3.638	militia of the sierra		1	1	69	5	1939-03-28		rising	eswiki,memory	medium	
+gov_29	government	29th Mixed Brigade	mixed brigade	1936-10-31	Guadarrama	40.673	-4.089	Cuevas column		2	2	2	2	1939-03-28		rising	eswiki	high	
+gov_30	government	30th Mixed Brigade	mixed brigade	1936-12-31	Guadarrama	40.673	-4.089	troops of Lieutenant Colonel Moriones		2	2	2	2	1939-03-28		rising	eswiki	high	
+gov_31	government	31st Mixed Brigade	mixed brigade	1937-01-02	Guadarrama	40.673	-4.089	Fifth Regiment		2	2	2	3	1939-02-28		rising	eswiki	high	
+gov_32	government	32nd Mixed Brigade	mixed brigade	1936-12-31	El Escorial	40.583	-4.127	Mangada column		3	3	35	70	1939-03-28		rising	eswiki	high	
+gov_33	government	33rd Mixed Brigade	mixed brigade	1937-01-06	El Escorial	40.583	-4.127	battalions 1st of May, Captain Condés, Fermín Galán, Mariana Pineda, La Montaña		3	3	3	3	1939-02-04		rising	eswiki	high	
+gov_34	government	34th Mixed Brigade	mixed brigade	1937-01-01	El Escorial	40.583	-4.127	Robledo column		3	3	3	2	1939-03-28		rising	eswiki,memory	medium	
+gov_35	government	35th Mixed Brigade	mixed brigade	1936-12-31	Valdemorillo	40.502	-4.067	Barceló column		8	8	12	14	1939-03-28		rising	eswiki	high	
+gov_36	government	36th Mixed Brigade	mixed brigade	1937-01-01	Usera	40.383	-3.707	Prada column		4	4	65	53	1939-03-28		rising	eswiki	high	
+gov_37	government	37th Mixed Brigade	mixed brigade	1936-12-31	Madrid	40.417	-3.703	column of Major Fernández-Cavada		8	8	8	46	1939-02-28		rising	eswiki	high	
+gov_38	government	38th Mixed Brigade	mixed brigade	1936-12-31	Pozuelo	40.435	-3.813	Perea column		5	5	17	72	1939-02-28		rising	eswiki	high	First called brigade Z
+gov_39	government	39th Mixed Brigade	mixed brigade	1936-11-26	Casa de Campo	40.419	-3.753	Palacios column	1719	5	5	5	5	1939-03-28		rising	eswiki	high	First called brigade X
+gov_40	government	40th Mixed Brigade	mixed brigade	1936-11-26	Madrid	40.417	-3.703	Ortega column		7	7	7	7	1939-03-28		rising	eswiki	high	
+gov_41	government	41st Mixed Brigade	mixed brigade	1936-11-26	Carabanchel	40.383	-3.735	column of Lieutenant Colonel Bueno		4	4	4	4	1939-03-28		rising	eswiki	high	
+gov_42	government	42nd Mixed Brigade	mixed brigade	1937-01-01	Madrid	40.417	-3.703	militia before Madrid		6	6	65		1939-03-28		rising	eswiki	high	
+gov_43	government	43rd Mixed Brigade	mixed brigade	1936-11-26	Madrid	40.417	-3.703	Arce and Escobar columns, Land and Liberty, Civil Guards from Barcelona		6	6	6	52	1939-03-28		rising	eswiki	high	
+gov_44	government	44th Mixed Brigade	mixed brigade	1936-12-31	Madrid	40.417	-3.703	Enciso column		8	8	8	8	1939-03-28		rising	eswiki	high	
+gov_45	government	45th Mixed Brigade	mixed brigade	1936-12-31	Aranjuez	40.031	-3.602	Burillo column		9	9	9	9	1939-03-28		rising	eswiki,memory	medium	
+gov_46	government	46th Mixed Brigade	mixed brigade	1936-12-31	Toledo front	39.800	-3.900	Fantasma column		9	9		29	1939-03-28		rising	eswiki	high	
+gov_47	government	47th Mixed Brigade	mixed brigade	1936-12-31	Toledo front	39.800	-3.900	Fernández Navarro column		9	9	36	36	1939-03-28		rising	eswiki	high	
+gov_48	government	48th Mixed Brigade	mixed brigade	1937-03-28	Guadalajara	40.633	-3.167	militia of Guadalajara		12		5	15	1939-03-28		rising	eswiki,memory	medium	It fought at the Jarama in February by another page
+gov_49	government	49th Mixed Brigade	mixed brigade	1937-02-15	Guadalajara	40.633	-3.167	militia of Guadalajara		12		47	47	1939-02-28		rising	eswiki,memory	medium	
+gov_50	government	50th Mixed Brigade	mixed brigade	1937-02-15	Guadalajara	40.633	-3.167	battalions Pueblo Nuevo-Ventas, Red Lions, 20th of July, Fifth Regiment		12		12	12	1939-03-28		rising	eswiki	high	
+gov_51	government	51st Mixed Brigade	mixed brigade	1937-03-14	Almería	36.840	-2.463	troops back from Málaga		22		22	22	1939-03-28		rising	eswiki,memory	medium	
+gov_52	government	52nd Mixed Brigade	mixed brigade	1937-01-15	Villanueva de Cauche	37.040	-4.440	militia of the Málaga front		20		19		1939-03-28		rising	eswiki	high	First called brigade B
+gov_53	government	53rd Mixed Brigade	mixed brigade	1937-01-15	Madrid	40.417	-3.703	López Tovar group		7		7	7	1939-03-28		rising	eswiki	high	
+gov_54	government	54th Mixed Brigade	mixed brigade	1937-03-15	Viator	36.890	-2.427	battalions Lenin, Cervera, Motril, Antonio Coll		23		23	23	1939-03-28		rising	eswiki	high	
+gov_55	government	55th Mixed Brigade	mixed brigade	1937-03-01	Almería	36.840	-2.463	troops back from Málaga		23		71	22	1939-03-28		rising	eswiki,memory	medium	
+gov_56	government	56th Mixed Brigade	mixed brigade	1937-01-15	Teruel front	40.420	-1.100	militia and Carabineers					56	1939-02-28		rising	eswiki,memory	low	Place not in the source
+gov_57	government	57th Mixed Brigade	mixed brigade	1937-01-01	Teruel front	40.420	-1.100	Eixea-Uribe column		41		41		1939-03-28		rising	eswiki	high	
+gov_58	government	58th Mixed Brigade	mixed brigade	1937-01-15	Teruel front	40.420	-1.100	Eixea-Uribe column		41		41	19	1939-03-28		rising	eswiki	high	
+gov_59	government	59th Mixed Brigade	mixed brigade	1937-01-15	Cuenca front	40.330	-1.950	Del Rosal column		42		42	42	1939-02-09		rising	eswiki	high	Set up again at the end of 1938 with marines
+gov_60	government	60th Mixed Brigade	mixed brigade	1937-01-15	Cuenca front	40.330	-1.950	Del Rosal column		42			3	1939-02-04		rising	eswiki	high	
+gov_61	government	61st Mixed Brigade	mixed brigade	1937-01-15	Cuenca front	40.330	-1.950	Del Rosal column		42		42	63	1939-03-28		rising	eswiki	high	
+gov_62	government	62nd Mixed Brigade	mixed brigade	1936-12-15	Cáceres front	39.560	-5.340	militia of the Cáceres front		36		36	31	1939-01-28		rising	eswiki	high	the end of it is not certain
+gov_63	government	63rd Mixed Brigade	mixed brigade	1936-12-15	Don Benito	38.955	-5.862	militia regiments Extremadura 1 and 2		37		37	48	1939-03-28		rising	eswiki	high	
+gov_64	government	64th Mixed Brigade	mixed brigade	1936-12-15	Don Benito	38.955	-5.862	militia of Extremadura		39		39	39	1939-03-28		rising	eswiki,memory	low	Later with the 39th Division before Teruel; the end of it is not certain
+gov_65	government	65th Mixed Brigade	mixed brigade	1936-12-15	Orihuela	38.085	-0.944	Carabineers		14			33	1939-03-28		rising	eswiki	high	
+gov_66	government	66th Mixed Brigade	mixed brigade	1936-12-15	Guadalajara	40.633	-3.167	Fifth Regiment, militia of Toledo, Cuenca and Guadalajara		11		16	51	1939-03-28		rising	eswiki,memory	medium	The page dates it from 29 July 1936, when its militia were raised
+gov_67	government	67th Mixed Brigade	mixed brigade	1937-02-15	Madrid	40.417	-3.703	militia before Madrid		4			4	1939-03-28		rising	eswiki,memory	low	
+gov_68	government	68th Mixed Brigade	mixed brigade	1937-01-15	Madrid	40.417	-3.703	battalion October II of the Fifth Regiment		7	7	34	34	1939-02-28		rising	eswiki	high	First called brigade C
+gov_69	government	69th Mixed Brigade	mixed brigade	1936-12-15	Madrid	40.417	-3.703	battalions of the Communist party		8		47	47	1939-03-28		rising	eswiki,memory	medium	
+gov_70	government	70th Mixed Brigade	mixed brigade	1937-01-15	Madrid	40.417	-3.703	four battalions of the CNT of Alicante and Murcia		11		14	14	1939-03-28		rising	eswiki	high	
+gov_71	government	71st Mixed Brigade	mixed brigade	1937-01-15	Guadalajara	40.633	-3.167	battalions Espartaco, Apoyo, Red Alicante		12		17	17	1939-03-28		rising	eswiki	high	
+gov_72	government	72nd Mixed Brigade	mixed brigade	1937-01-15	Cifuentes	40.784	-2.622	Aragonese militia: Aragón, Marlasca, Alto Aragón, Zaragoza		12		43	43	1939-02-28		rising	eswiki	high	Set up again in Gerona after the pocket of Bielsa
+gov_73	government	73rd Mixed Brigade	mixed brigade	1937-03-15	Pozoblanco	38.379	-4.848	militia of the north of the Córdoba front		19			71	1939-03-28		rising	eswiki	high	
+gov_74	government	74th Mixed Brigade	mixed brigade	1937-01-15	Pozoblanco	38.379	-4.848	militia of the Córdoba front		19			47	1939-03-28		rising	eswiki,memory	medium	
+gov_75	government	75th Mixed Brigade	mixed brigade	1937-02-15	Madrid	40.417	-3.703	split off the 6th Division		6		6	15	1939-03-28		rising	eswiki	high	
+gov_76	government	76th Mixed Brigade	mixed brigade	1937-04-15	Jaén	37.770	-3.790	militia of the Granada and Jaén front		21		21	21	1939-03-28		rising	eswiki,memory	medium	
+gov_77	government	77th Mixed Brigade	mixed brigade	1937-02-15	Aranjuez	40.031	-3.602	militia of the Tagus front		16		16	9	1939-03-28		rising	eswiki,memory	low	Place not in the source
+gov_78	government	78th Mixed Brigade	mixed brigade	1937-02-15	Guadix	37.300	-3.136	militia of the Granada front		22		22		1939-03-28		rising	eswiki,memory	low	Place not in the source
+gov_79	government	79th Mixed Brigade	mixed brigade	1937-02-15	Jaén	37.770	-3.790	battalions Tomás López, Periáñez, Juan Arcos		21		21	70	1939-03-28		rising	eswiki	high	
+gov_80	government	80th Mixed Brigade	mixed brigade	1937-02-15	Jaén	37.770	-3.790	battalions Granada and Maroto, militia of Noalejo		21		21	21	1939-03-28		rising	eswiki	high	
+gov_81	government	81st Mixed Brigade	mixed brigade	1937-03-15	Teruel front	40.420	-1.100	columns Torres-Benedito and Iberia		39		64	41	1939-03-28		rising	eswiki	high	
+gov_82	government	82nd Mixed Brigade	mixed brigade	1937-03-15	Teruel front	40.420	-1.100	a battalion of the POUM, anarchists and soldiers		40		40		1939-03-28		rising	eswiki	high	
+gov_83	government	83rd Mixed Brigade	mixed brigade	1937-03-15	Teruel front	40.420	-1.100	Iron Column		41		64	73	1939-03-28		rising	eswiki	high	
+gov_84	government	84th Mixed Brigade	mixed brigade	1937-03-15	Teruel front	40.420	-1.100	Iron Column and soldiers of Valencia		40		40	60	1939-01-28		rising	eswiki	high	Broken up in January 1938 after the mutiny of Mora de Rubielos, set up again; the end of it is not certain
+gov_85	government	85th Mixed Brigade	mixed brigade	1937-03-15	Almería	36.840	-2.463	Carabineers		23		23	23	1939-03-28		rising	eswiki,memory	medium	
+gov_86	government	86th Mixed Brigade	mixed brigade	1937-03-15	Pozoblanco	38.379	-4.848	foreign and Spanish volunteers, Carabineers		24		63	63	1939-03-28		rising	eswiki,memory	medium	Had the 20th International Battalion
+gov_87	government	87th Mixed Brigade	mixed brigade	1937-03-15	Lorca	37.671	-1.701	Carabineers		40		40	40	1939-03-28		rising	eswiki	high	
+gov_88	government	88th Mixed Brigade	mixed brigade	1937-03-15	Pozoblanco	38.379	-4.848	anarchist battalions, column Andalucía-Extremadura		19		19	38	1939-03-28		rising	eswiki	high	
+gov_89	government	89th Mixed Brigade	mixed brigade	1937-03-15	Andújar	38.039	-4.051	militia of the Córdoba front		20		20	20	1939-03-28		rising	eswiki,memory	low	Place not in the source
+gov_90	government	90th Mixed Brigade	mixed brigade	1937-05-15	Guadalajara	40.633	-3.167	battalion Mangada 15, second battalion of the 35th Brigade bis, recruits		12		12	12	1939-03-28		rising	eswiki	high	
+gov_91	government	91st Mixed Brigade	mixed brigade	1937-03-15	Campanario	38.865	-5.617	men of the 20th Brigade, battalions Extremadura 1 and 2		37		37	41	1939-03-28		rising	eswiki	high	
+gov_92	government	92nd Mixed Brigade	mixed brigade	1937-03-15	Andújar	38.039	-4.051	three militia battalions		20		70		1939-03-28		rising	eswiki	high	First numbered 75
+gov_93	government	93rd Mixed Brigade	mixed brigade	1937-01-15	Álora	36.823	-4.705	battalions Comandante Ortiz, Volunteers of Almería, Pedro Galindo, Ángel Pestaña		22		22	72	1939-02-28		rising	eswiki	high	First numbered 53; the end of it is not certain
+gov_94	government	94th Mixed Brigade	mixed brigade	1937-03-15	Cuenca	40.070	-2.137	recruits of 1932 to 1935, rest of the Iberia column		72		72	34	1939-02-09		rising	eswiki	high	Set up again in September 1937 with marines
+gov_95	government	95th Mixed Brigade	mixed brigade	1937-06-15	Villarrobledo	39.270	-2.602	anarchist militia and recruits of 1932 to 1935		70		70	60	1939-02-28		rising	eswiki	high	Set up again with marines; the end of it is not certain
+gov_96	government	96th Mixed Brigade	mixed brigade	1937-06-15	Murcia	37.984	-1.130	a battalion of the 22nd Brigade and recruits of 1932 to 1935		39		39	39	1939-03-28		rising	eswiki	high	
+gov_97	government	97th Mixed Brigade	mixed brigade	1937-06-15	Cartagena	37.605	-0.986	recruits of 1932 to 1935		24		41	64	1939-03-28		rising	eswiki	high	the end of it is not certain
+gov_98	government	98th Mixed Brigade	mixed brigade	1937-06-01	Villena	38.635	-0.866	279th Battalion of the 70th Brigade and recruits of 1931		14		14		1939-03-28		rising	eswiki	high	
+gov_99	government	99th Mixed Brigade	mixed brigade	1937-06-12	Alicante	38.345	-0.483	296th Battalion of the 69th Brigade and recruits		47		69	69	1939-03-28		rising	eswiki	high	
+gov_100	government	100th Mixed Brigade	mixed brigade	1937-06-15	Alcoy	38.698	-0.474	recruits, for the 11th Division		11		11	11	1939-02-09		rising	eswiki	high	
+gov_101	government	101st Mixed Brigade	mixed brigade	1937-05-15	Alcalá de Henares	40.482	-3.364	for the 46th Division		46		46	46	1939-02-09		rising	eswiki,memory	medium	
+gov_102	government	102nd Mixed Brigade	mixed brigade	1937-03-15	Villena	38.635	-0.866	men of the 72nd Brigade and recruits				43	43	1939-02-09		rising	eswiki	high	
+gov_103	government	103rd Mixed Brigade	mixed brigade	1937-03-15	Cieza	38.239	-1.419	militia and recruits of 1931 to 1936		38		38	38	1939-03-28		rising	eswiki	high	
+gov_104	government	104th Mixed Brigade	mixed brigade	1937-03-15	Gandía	38.968	-0.181	recruits of 1932 to 1935		36		36	31	1939-02-28		rising	eswiki	high	Also at Alcoy
+gov_105	government	105th Mixed Brigade	mixed brigade	1937-03-15	Valencia	39.470	-0.376	old soldiers and recruits of 1932 to 1935		69		69		1939-03-28		rising	eswiki	high	
+gov_106	government	106th Mixed Brigade	mixed brigade	1937-03-15	Jaén	37.770	-3.790	recruits		20			21	1939-03-28		rising	eswiki,memory	low	Place not in the source
+gov_107	government	107th Mixed Brigade	mixed brigade	1937-03-15	Puertollano	38.687	-4.107	recruits of 1932 and 1936		13		13	6	1939-03-28		rising	eswiki	high	
+gov_108	government	108th Mixed Brigade	mixed brigade	1937-03-15	Madrid	40.417	-3.703	recruits		35			69	1939-03-28		rising	eswiki,memory	low	Place not in the source
+gov_109	government	109th Mixed Brigade	mixed brigade	1937-04-15	Utiel	39.567	-1.207	recruits		37		37	29	1939-03-28		rising	eswiki	high	Destroyed in the pocket of Mérida, July 1938, set up again
+gov_110	government	110th Mixed Brigade	mixed brigade	1937-03-15	El Puig	39.589	-0.303	recruits of 1936		15		13	13	1939-03-28		rising	eswiki	high	The list has it end in March 1937 by a slip, it stood to the last
+gov_111	government	111th Mixed Brigade	mixed brigade	1937-03-17	Madrid	40.417	-3.703	recruits and militia		10		10	8	1939-03-28		rising	eswiki,memory	low	Place not in the source
+gov_112	government	112th Mixed Brigade	mixed brigade	1937-04-15	Madrid	40.417	-3.703	battalions Artes Gráficas and El Socialista 1, 3 and 4		5		5	65	1939-03-28		rising	eswiki	high	2,383 men without arms in the autumn of 1937
+gov_113	government	113th Mixed Brigade	mixed brigade	1937-03-15	Almagro	38.889	-3.711	recruits of 1936		36		36	36	1939-03-28		rising	eswiki	high	
+gov_114	government	114th Mixed Brigade	mixed brigade	1937-03-15	Ciudad Real	38.986	-3.929	recruits of 1932 to 1936		38		63	63	1939-03-28		rising	eswiki,memory	medium	Place not in the source
+gov_115	government	115th Mixed Brigade	mixed brigade	1937-03-15	Ciudad Real	38.986	-3.929	recruits		38		38	38	1939-03-28		rising	eswiki,memory	low	Place not in the source
+gov_116	government	116th Mixed Brigade	mixed brigade	1937-04-28	Alcañiz	41.050	-0.133	Jubert division (Ortiz column), 1st regiment		25		25	25	1939-03-28		rising	eswiki	high	
+gov_117	government	117th Mixed Brigade	mixed brigade	1937-04-28	Alcañiz	41.050	-0.133	Jubert division (Ortiz column), 2nd regiment		25		25	25	1939-01-28		rising	eswiki	high	
+gov_118	government	118th Mixed Brigade	mixed brigade	1937-04-28	Alcañiz	41.050	-0.133	Carod-Ferrer column		25		25	25	1939-03-28		rising	eswiki	high	
+gov_119	government	119th Mixed Brigade	mixed brigade	1937-04-28	Bujaraloz	41.498	-0.153	Durruti division, 1st regiment				26	26	1939-02-28		rising	eswiki	high	
+gov_120	government	120th Mixed Brigade	mixed brigade	1937-04-28	Bujaraloz	41.498	-0.153	Durruti division, 2nd regiment				26	26	1939-01-28		rising	eswiki	high	
+gov_121	government	121st Mixed Brigade	mixed brigade	1937-04-28	Bujaraloz	41.498	-0.153	Durruti division, 3rd regiment				26	26	1939-01-28		rising	eswiki	high	
+gov_122	government	122nd Mixed Brigade	mixed brigade	1937-04-28	Tardienta	41.977	-0.538	Karl Marx division, 1st regiment		27		27	27	1939-01-28		rising	eswiki	high	
+gov_123	government	123rd Mixed Brigade	mixed brigade	1937-04-28	Tardienta	41.977	-0.538	Karl Marx division, 2nd regiment		27		27	27	1939-01-28		rising	eswiki	high	
+gov_124	government	124th Mixed Brigade	mixed brigade	1937-04-28	Tardienta	41.977	-0.538	Karl Marx division, 3rd regiment		27		27	27	1939-01-28		rising	eswiki	high	
+gov_125	government	125th Mixed Brigade	mixed brigade	1937-04-28	Huesca front	42.090	-0.320	Ascaso column, Durruti regiment		28		28	28	1939-03-28		rising	eswiki	high	
+gov_126	government	126th Mixed Brigade	mixed brigade	1937-04-28	Huesca front	42.090	-0.320	Ascaso column		28		28	28	1939-03-28		rising	eswiki	high	
+gov_127	government	127th Mixed Brigade	mixed brigade	1937-04-28	Huesca front	42.090	-0.320	Red and Black column		28		28	28	1939-03-28		rising	eswiki	high	
+gov_128	government	128th Mixed Brigade	mixed brigade	1937-04-28	Huesca front	42.090	-0.320	Lenin division of the POUM		29			49	1939-03-28		rising	eswiki,memory	medium	Broken up with the 29th Division in June 1937 and later set up again more than once; the end of it is not certain
+gov_129e	government	129th Mixed Brigade (first)	mixed brigade	1937-04-28	Huesca front	42.090	-0.320	Lenin division of the POUM		29				1937-06-20		rising	eswiki,memory	medium	The first 129th, broken up in June 1937
+gov_cxxix	government	CXXIX International Brigade	international brigade	1938-02-08	Chillón	38.796	-4.866	foreign battalions Masaryk, Dajakovich, Dimitrov					39	1939-03-28		rising	eswiki	high	
+gov_130	government	130th Mixed Brigade	mixed brigade	1937-04-28	Barbastro	42.036	0.127	militia of the high Pyrenees				43	43	1939-02-09		rising	eswiki,memory	medium	Came back through France from the pocket of Bielsa in June 1938
+gov_131	government	131st Mixed Brigade	mixed brigade	1937-04-28	Alcañiz	41.050	-0.133	Macià-Companys column		30		30	30	1939-02-09		rising	eswiki	high	
+gov_132	government	132nd Mixed Brigade	mixed brigade	1937-06-11	Alcañiz	41.050	-0.133	Macià-Companys column		30		30		1939-03-28		rising	eswiki,memory	medium	
+gov_133	government	133rd Mixed Brigade	mixed brigade	1937-05-15	Barcelona	41.387	2.170	anarchist militia		31		31	24	1939-01-28		rising	eswiki	high	
+gov_134	government	134th Mixed Brigade	mixed brigade	1937-05-15	Barcelona	41.387	2.170	recruits and militia of Catalonia		31		31	31	1939-01-26		rising	eswiki,memory	medium	
+gov_135	government	135th Mixed Brigade	mixed brigade	1937-05-15	Barcelona	41.387	2.170	reserve of the Army of the East		31		31	62	1939-02-28		rising	eswiki,memory	medium	
+gov_136	government	136th Mixed Brigade	mixed brigade	1937-05-01	Gerona	41.983	2.824	soldiers, men of the Jubert division, militia of Barcelona and Figueras		33		33	33	1939-02-28		rising	eswiki	high	
+gov_137	government	137th Mixed Brigade	mixed brigade	1937-05-01	Barcelona	41.387	2.170	reserve of the Army of the East		32		32	32	1939-02-28		rising	eswiki,memory	medium	
+gov_138	government	138th Mixed Brigade	mixed brigade	1937-05-01	Gerona	41.983	2.824	2nd Division of the Catalan army		33		33	33	1939-03-28		rising	eswiki,memory	medium	
+gov_139	government	139th Mixed Brigade	mixed brigade	1937-05-01	Barcelona	41.387	2.170	reserve of the Army of the East		33		33	45	1939-02-28		rising	eswiki,memory	medium	
+gov_140	government	140th Mixed Brigade	mixed brigade	1937-05-01	Barcelona	41.387	2.170	reserve of the Army of the East		32		32	44	1939-02-28		rising	eswiki,memory	medium	
+gov_141	government	141st Mixed Brigade	mixed brigade	1937-05-15	Barcelona	41.387	2.170	reserve of the Army of the East		32		32	32	1939-02-28		rising	eswiki,memory	medium	
+gov_142	government	142nd Mixed Brigade	mixed brigade	1937-05-15	Barcelona	41.387	2.170	reserve of the Army of the East		44			32	1939-02-12		rising	eswiki,memory	medium	
+gov_143	government	143rd Mixed Brigade	mixed brigade	1937-05-15	Figueras	42.267	2.961	mountain battalion Chiclana 1		44		44	24	1939-01-16		rising	eswiki	high	
+gov_144	government	144th Mixed Brigade	mixed brigade	1937-05-15	Gerona	41.983	2.824	mountain battalions of the garrison		44		44	44	1939-01-28		rising	eswiki	high	
+gov_145	government	145th Mixed Brigade	mixed brigade	1937-05-15	Gerona	41.983	2.824	mountain battalions of the garrison		44		44	44	1939-01-28		rising	eswiki	high	
+gov_146	government	146th Mixed Brigade	mixed brigade	1937-05-15	Barcelona	41.387	2.170	recruits of Catalonia		44		30	30	1939-01-23		rising	eswiki,memory	medium	
+gov_147	government	147th Mixed Brigade	mixed brigade	1937-05-01	Guadix	37.300	-3.136	Maroto column and recruits of 1932 to 1934		23		23	23	1939-03-28		rising	eswiki,memory	medium	
+gov_148	government	148th Mixed Brigade	mixed brigade	1937-05-09	Pozoblanco	38.379	-4.848	recruits and militia		20			20	1939-03-28		rising	eswiki,memory	low	Place not in the source
+gov_149	government	149th Mixed Brigade	mixed brigade	1937-05-15	Madrid	40.417	-3.703	a battalion of the 75th Brigade		6		6	16	1939-02-28		rising	eswiki	high	
+gov_150	government	150th Mixed Brigade	mixed brigade	1937-06-11	Madrid	40.417	-3.703	battalions of the 7th, 43rd, 67th and 75th Brigades		45		18	18	1939-03-28		rising	eswiki	high	First called brigade A
+gov_cl	government	CL International Brigade	international brigade	1937-05-27	Madrid	40.417	-3.703	foreign battalions Dombrowski, Rakosi, Palafox						1937-08-04		rising	eswiki,memory	medium	Broken up on 4 August 1937 after Brunete
+gov_151	government	151st Mixed Brigade	mixed brigade	1937-06-30	Madrid	40.417	-3.703	battalions of marines		47		42		1939-01-28		rising	eswiki	high	
+gov_152	government	152nd Mixed Brigade	mixed brigade	1937-06-15	Madrid	40.417	-3.703	Carabineers		4			4	1939-03-28		rising	eswiki	high	
+gov_153	government	153rd Mixed Brigade	mixed brigade	1937-06-15	Alcañiz	41.050	-0.133	Land and Liberty column		24		24	30	1939-01-26		rising	eswiki	high	the end of it is not certain
+gov_173	government	173rd Mixed Brigade	mixed brigade	1938-07-01	Gerona	41.983	2.824	reserve of the group of armies in Catalonia		62			62	1939-03-28		rising	eswiki,memory	low	Named in the table of the 62nd Division alone; the end of it is not certain
+gov_174	government	174th Mixed Brigade	mixed brigade	1938-04-30	Gerona	41.983	2.824	recruits and rest of other units		62			62	1939-01-28		rising	eswiki,memory	medium	The number stood in the north before; the end of it is not certain
+gov_175	government	175th Mixed Brigade	mixed brigade	1938-04-30	Valencia	39.470	-0.376	recruits		52			52	1939-03-28		rising	eswiki,memory	low	
+gov_176	government	176th Mixed Brigade	mixed brigade	1938-07-15	Gerona	41.983	2.824	split off the 43rd Division					55	1939-02-28		rising	eswiki,memory	medium	
+gov_177	government	177th Mixed Brigade	mixed brigade	1938-07-15	Gerona	41.983	2.824	split off the 43rd Division					55	1939-01-28		rising	eswiki,memory	medium	the end of it is not certain
+gov_178	government	178th Mixed Brigade	mixed brigade	1938-07-15	Gerona	41.983	2.824	split off the 43rd Division					55	1939-01-22		rising	eswiki,memory	medium	the end of it is not certain
+gov_179	government	179th Mixed Brigade	mixed brigade	1938-04-19	Lérida front	41.590	0.720	26th, 40th and 41st battalions of Carabineers					56	1939-02-28		rising	eswiki	high	First called brigade P
+gov_180	government	180th Mixed Brigade	mixed brigade	1938-04-30	Linares	38.095	-3.636	recruits		54			54	1939-03-28		rising	eswiki,memory	medium	
+gov_181	government	181st Mixed Brigade	mixed brigade	1938-04-30	Linares	38.095	-3.636	recruits		54			54	1939-03-28		rising	eswiki,memory	medium	
+gov_182	government	182nd Mixed Brigade	mixed brigade	1938-04-30	Linares	38.095	-3.636	recruits		54			54	1939-03-28		rising	eswiki,memory	medium	
+gov_183	government	183rd Mixed Brigade	mixed brigade	1938-04-30	Valencia	39.470	-0.376	reserve of the group of armies		49				1939-03-28		rising	eswiki,memory	medium	
+gov_184	government	184th Mixed Brigade	mixed brigade	1938-04-30	Valencia	39.470	-0.376	reserve of the group of armies		49				1939-03-28		rising	eswiki,memory	low	the end of it is not certain
+gov_185	government	185th Mixed Brigade	mixed brigade	1938-04-30	Valencia	39.470	-0.376	reserve of the group of armies		49				1939-03-28		rising	eswiki,memory	low	the end of it is not certain
+gov_186	government	186th Mixed Brigade	mixed brigade	1938-04-30	Valencia	39.470	-0.376	reserve of the group of armies		58				1939-03-28		rising	eswiki,memory	medium	the end of it is not certain
+gov_187	government	187th Mixed Brigade	mixed brigade	1938-04-30	Valencia	39.470	-0.376	reserve of the group of armies		58				1939-03-28		rising	eswiki,memory	medium	the end of it is not certain
+gov_188	government	188th Mixed Brigade	mixed brigade	1938-04-30	Valencia	39.470	-0.376	reserve of the group of armies		58				1939-03-28		rising	eswiki,memory	medium	the end of it is not certain
+gov_189	government	189th Mixed Brigade	mixed brigade	1938-04-30	Almadén	38.776	-4.835	men of 1925 and 1926		68			68	1939-03-28		rising	eswiki,memory	medium	
+gov_190	government	190th Mixed Brigade	mixed brigade	1938-04-30	Almadén	38.776	-4.835	men of 1925 and 1926		68			15	1939-03-28		rising	eswiki,memory	medium	
+gov_191	government	191st Mixed Brigade	mixed brigade	1938-04-30	Almadén	38.776	-4.835	men of 1925 and 1926		68			68	1939-03-28		rising	eswiki,memory	medium	
+gov_192	government	192nd Mixed Brigade	mixed brigade	1938-04-30	Siruela	38.977	-5.050	men of 1925 and 1926		60				1939-03-28		rising	eswiki	high	Not ready before July
+gov_193	government	193rd Mixed Brigade	mixed brigade	1938-04-30	Siruela	38.977	-5.050	recruits		60			41	1939-03-28		rising	eswiki	high	Also at Castilblanco
+gov_194	government	194th Mixed Brigade	mixed brigade	1938-05-22	Guadalix	40.786	-3.692	recruits and men of 1925 and 1926		60			29	1939-03-28		rising	eswiki	high	
+gov_195	government	195th Mixed Brigade	mixed brigade	1938-05-22	Madrid	40.417	-3.703	recruits		52			50	1939-03-28		rising	eswiki,memory	low	
+gov_197	government	197th Mixed Brigade	mixed brigade	1938-05-22	Madrid	40.417	-3.703	recruits		52			52	1939-03-28		rising	eswiki,memory	low	
+gov_198	government	198th Mixed Brigade	mixed brigade	1938-04-30	Linares	38.095	-3.636	half old soldiers, half recruits		71			71	1939-03-28		rising	eswiki	high	The list has it lost in Catalonia, it was in Extremadura; the end of it is not certain
+gov_199	government	199th Mixed Brigade	mixed brigade	1938-04-30	Linares	38.095	-3.636	half old soldiers, half recruits		71			71	1939-03-28		rising	eswiki,memory	low	the end of it is not certain
+gov_200	government	200th Mixed Brigade	mixed brigade	1938-05-15	Buitrago	40.997	-3.638	men of the 31st Brigade, two battalions of the 27th and 99th		65			65	1939-03-28		rising	eswiki	high	First numbered 333
+gov_201	government	201st Mixed Brigade	mixed brigade	1938-04-30	Tarancón	40.008	-3.007	reserve of the group of armies		48			48	1939-03-28		rising	eswiki,memory	medium	
+gov_202	government	202nd Mixed Brigade	mixed brigade	1938-04-30	Tarancón	40.008	-3.007	reserve of the group of armies		48			48	1939-03-28		rising	eswiki,memory	medium	
+gov_203	government	203rd Mixed Brigade	mixed brigade	1938-05-15	Madrid	40.417	-3.703	reserve of the group of armies		48			53	1939-03-28		rising	eswiki	high	
+gov_204	government	204th Mixed Brigade	mixed brigade	1938-04-30	Madrid	40.417	-3.703	reserve of the group of armies		14			50	1939-03-28		rising	eswiki,memory	low	
+gov_205	government	205th Mixed Brigade	mixed brigade	1938-05-15	Madrid	40.417	-3.703	reserve of the group of armies		14			50	1939-03-28		rising	eswiki,memory	low	
+gov_206	government	206th Mixed Brigade	mixed brigade	1938-05-15	Almadén	38.776	-4.835	reserve of the Army of Extremadura		14			10	1939-03-28		rising	eswiki,memory	low	
+gov_207	government	207th Mixed Brigade	mixed brigade	1938-05-15	Almadén	38.776	-4.835	reserve of the Army of Extremadura		10			10	1939-03-28		rising	eswiki,memory	low	
+gov_208	government	208th Mixed Brigade	mixed brigade	1938-04-30	Madrid	40.417	-3.703	reserve of the group of armies		10			53	1939-03-28		rising	eswiki,memory	low	
+gov_209	government	209th Mixed Brigade	mixed brigade	1937-08-05	Alcalá de Henares	40.482	-3.364	men of the 46th Division		46		46	6	1939-03-28		rising	eswiki	high	
+gov_210	government	210th Mixed Brigade	mixed brigade	1937-08-05	Albacete	38.995	-1.856	battalions of the air force		29				1939-03-28		rising	eswiki,memory	medium	A second 210th was set up in Extremadura on 30 April 1938
+gov_211	government	211th Mixed Brigade	mixed brigade	1937-08-15	Tortosa	40.812	0.521	3rd, 5th and 37th battalions of Carabineers		22			40	1939-03-28		rising	eswiki	high	
+gov_212	government	212th Mixed Brigade	mixed brigade	1937-08-28	Manzanares	38.999	-3.370	men of 1930, 1937 and 1938		66		66	66	1939-03-28		rising	eswiki	high	Ready in November
+gov_213	government	213th Mixed Brigade	mixed brigade	1937-08-24	Membrilla	38.973	-3.347	men of 1930, 1937 and 1938		66		66	72	1939-01-28		rising	eswiki	high	the end of it is not certain
+gov_214	government	214th Mixed Brigade	mixed brigade	1937-08-24	La Solana	38.941	-3.239	men of 1930, 1937 and 1938		66		66	66	1939-03-28		rising	eswiki	high	Ready in November
+gov_215	government	215th Mixed Brigade	mixed brigade	1937-08-24	Ciudad Real	38.986	-3.929	men of 1930, 1937 and 1938		67		67	67	1939-03-28		rising	eswiki,memory	medium	
+gov_216	government	216th Mixed Brigade	mixed brigade	1937-08-24	Ciudad Real	38.986	-3.929	men of 1930, 1937 and 1938		67		67	66	1939-03-28		rising	eswiki,memory	medium	
+gov_217	government	217th Mixed Brigade	mixed brigade	1937-08-24	Ciudad Real	38.986	-3.929	men of 1930, 1937 and 1938		67		67	67	1939-03-28		rising	eswiki,memory	medium	
+gov_218	government	218th Mixed Brigade	mixed brigade	1937-08-24	Daimiel	39.071	-3.615	men of 1930, 1937 and 1938		68		68	34	1939-03-28		rising	eswiki,memory	medium	
+gov_219	government	219th Mixed Brigade	mixed brigade	1937-08-24	Daimiel	39.071	-3.615	men of 1930, 1937 and 1938		68		68	73	1939-03-28		rising	eswiki	high	Ready well into November
+gov_220	government	220th Mixed Brigade	mixed brigade	1937-08-24	Ciudad Real	38.986	-3.929	men of 1930, 1937 and 1938		68		68	6	1939-03-28		rising	eswiki	high	
+gov_221	government	221st Mixed Brigade	mixed brigade	1937-08-24	Ciudad Real	38.986	-3.929	men of 1930, 1937 and 1938		71		71	49	1939-03-28		rising	eswiki	high	
+gov_222	government	222nd Mixed Brigade	mixed brigade	1937-08-15	Lorca	37.671	-1.701	18th, 19th, 24th and 38th battalions of Carabineers		40			40	1939-03-28		rising	eswiki	high	Also at Vélez-Rubio, Alhama and Totana
+gov_223	government	223rd Mixed Brigade	mixed brigade	1937-08-15	Almería	36.840	-2.463	battalions of the coast defence		64			10	1939-03-28		rising	eswiki,memory	medium	
+gov_224	government	224th Mixed Brigade	mixed brigade	1937-08-15	Barcelona	41.387	2.170	battalions of the coast defence		72		72	60	1939-01-28		rising	eswiki,memory	medium	the end of it is not certain
+gov_225	government	225th Mixed Brigade	mixed brigade	1937-08-15	Valencia	39.470	-0.376	battalions of the coast defence		72			64	1939-03-28		rising	eswiki,memory	medium	
+gov_226	government	226th Mixed Brigade	mixed brigade	1937-08-15	Barcelona	41.387	2.170	battalion Bautista Garcet and recruits		42			42	1939-02-09		rising	eswiki,memory	medium	With the troops from the spring of 1938
+gov_227	government	227th Mixed Brigade	mixed brigade	1938-04-22	Falset	41.146	0.820	for the 42nd Division		42			42	1939-02-09		rising	eswiki	high	
+gov_228	government	228th Mixed Brigade	mixed brigade	1938-12-15	Seo de Urgel	42.358	1.463	21st, 39th, 47th and 55th battalions of Carabineers						1939-01-28		rising	eswiki	high	
+gov_229	government	229th Mixed Brigade	mixed brigade	1938-12-15	Barcelona	41.387	2.170	last calls						1939-01-28		rising	eswiki,memory	low	the end of it is not certain
+gov_242	government	242nd Mixed Brigade	mixed brigade	1938-12-15	Barcelona	41.387	2.170	last calls						1939-02-28		rising	eswiki,memory	low	
+gov_245	government	245th Mixed Brigade	mixed brigade	1938-12-31	Barcelona	41.387	2.170	last calls					77	1939-02-28		rising	eswiki,memory	medium	The only brigade of the 77th Division
+gov_north_154	government	154th Mixed Brigade (north)	mixed brigade	1937-03-26	Bilbao	43.263	-2.935	1st Basque Brigade, battalions of the parties and unions		51				1937-08-26		rising	eswiki	low	Number of 6 August 1937, XIV Corps; division by the run of the numbers, not told
+gov_north_155	government	155th Mixed Brigade (north)	mixed brigade	1937-03-26	Bilbao	43.263	-2.935	2nd Basque Brigade, battalions of the parties and unions		51				1937-08-26		rising	eswiki	low	Number of 6 August 1937, XIV Corps; division by the run of the numbers, not told
+gov_north_156	government	156th Mixed Brigade (north)	mixed brigade	1937-03-26	Bilbao	43.263	-2.935	3rd Basque Brigade, battalions of the parties and unions		51				1937-08-26		rising	eswiki	low	Number of 6 August 1937, XIV Corps; division by the run of the numbers, not told
+gov_north_157	government	157th Mixed Brigade (north)	mixed brigade	1937-03-26	Bilbao	43.263	-2.935	4th Basque Brigade, battalions of the parties and unions		48				1937-08-26		rising	eswiki	medium	Number of 6 August 1937, XIV Corps
+gov_north_158	government	158th Mixed Brigade (north)	mixed brigade	1937-03-26	Bilbao	43.263	-2.935	5th Basque Brigade, battalions of the parties and unions		48				1937-08-26		rising	eswiki	medium	Number of 6 August 1937, XIV Corps
+gov_north_159	government	159th Mixed Brigade (north)	mixed brigade	1937-03-26	Bilbao	43.263	-2.935	6th Basque Brigade, battalions of the parties and unions		49				1937-08-26		rising	eswiki	high	Number of 6 August 1937, XIV Corps
+gov_north_160	government	160th Mixed Brigade (north)	mixed brigade	1937-03-26	Bilbao	43.263	-2.935	7th Basque Brigade, battalions of the parties and unions		50				1937-08-26		rising	eswiki	low	Number of 6 August 1937, XIV Corps; division by the run of the numbers, not told
+gov_north_161	government	161st Mixed Brigade (north)	mixed brigade	1937-03-26	Bilbao	43.263	-2.935	8th Basque Brigade, battalions of the parties and unions		50				1937-08-26		rising	eswiki	low	Number of 6 August 1937, XIV Corps; division by the run of the numbers, not told
+gov_north_162	government	162nd Mixed Brigade (north)	mixed brigade	1937-03-26	Bilbao	43.263	-2.935	9th Basque Brigade, battalions of the parties and unions		49				1937-08-26		rising	eswiki	medium	Number of 6 August 1937, XIV Corps
+gov_north_163	government	163rd Mixed Brigade (north)	mixed brigade	1937-04-15	Bilbao	43.263	-2.935	13th Basque Brigade, battalions of the parties and unions		48				1937-08-26		rising	eswiki	medium	Number of 6 August 1937, XIV Corps
+gov_north_164	government	164th Mixed Brigade (north)	mixed brigade	1937-04-15	Bilbao	43.263	-2.935	11th Basque Brigade, battalions of the parties and unions		50				1937-08-26		rising	eswiki	low	Number of 6 August 1937, XIV Corps; division by the run of the numbers, not told
+gov_north_165	government	165th Mixed Brigade (north)	mixed brigade	1937-04-15	Bilbao	43.263	-2.935	12th Basque Brigade, battalions of the parties and unions		49				1937-08-26		rising	eswiki	medium	Number of 6 August 1937, XIV Corps
+gov_north_166	government	166th Mixed Brigade (north)	mixed brigade	1937-04-15	Santander	43.462	-3.810	1st Santander Brigade, battalions of the parties and unions		52				1937-10-21		rising	eswiki	low	Number of 6 August 1937, XV Corps; division by the run of the numbers, not told
+gov_north_167	government	167th Mixed Brigade (north)	mixed brigade	1937-04-15	Santander	43.462	-3.810	2nd Santander Brigade, battalions of the parties and unions		52				1937-08-21		rising	eswiki	low	Number of 6 August 1937, XV Corps; division by the run of the numbers, not told
+gov_north_168	government	168th Mixed Brigade (north)	mixed brigade	1937-04-15	Santander	43.462	-3.810	3rd Santander Brigade, battalions of the parties and unions		52				1937-08-21		rising	eswiki	low	Number of 6 August 1937, XV Corps; division by the run of the numbers, not told
+gov_north_169	government	169th Mixed Brigade (north)	mixed brigade	1937-04-15	Santander	43.462	-3.810	Santander Brigade, battalions of the parties and unions		53				1937-09-15		rising	eswiki	low	Number of 6 August 1937, XV Corps; division by the run of the numbers, not told
+gov_north_170	government	170th Mixed Brigade (north)	mixed brigade	1937-04-15	Santander	43.462	-3.810	4th Santander Brigade, battalions of the parties and unions		53				1937-08-21		rising	eswiki	low	Number of 6 August 1937, XV Corps; division by the run of the numbers, not told
+gov_north_171	government	171st Mixed Brigade (north)	mixed brigade	1937-04-15	Santander	43.462	-3.810	5th Santander Brigade, battalions of the parties and unions		53				1937-08-21		rising	eswiki	low	Number of 6 August 1937, XV Corps; division by the run of the numbers, not told
+gov_north_172	government	172nd Mixed Brigade (north)	mixed brigade	1937-04-15	Santander	43.462	-3.810	6th Santander Brigade, battalions of the parties and unions		54				1937-08-21		rising	eswiki	low	Number of 6 August 1937, XV Corps; division by the run of the numbers, not told
+gov_north_173	government	173rd Mixed Brigade (north)	mixed brigade	1937-04-15	Santander	43.462	-3.810	7th Santander Brigade, battalions of the parties and unions		54				1937-08-25		rising	eswiki	low	Number of 6 August 1937, XV Corps; division by the run of the numbers, not told
+gov_north_174	government	174th Mixed Brigade (north)	mixed brigade	1937-04-15	Santander	43.462	-3.810	9th Santander Brigade, battalions of the parties and unions		54				1937-08-25		rising	eswiki	low	Number of 6 August 1937, XV Corps; division by the run of the numbers, not told
+gov_north_175	government	175th Mixed Brigade (north)	mixed brigade	1937-04-15	Santander	43.462	-3.810	10th Santander Brigade, battalions of the parties and unions		55				1937-08-25		rising	eswiki	low	Number of 6 August 1937, XV Corps; division by the run of the numbers, not told
+gov_north_176	government	176th Mixed Brigade (north)	mixed brigade	1937-04-15	Santander	43.462	-3.810	11th Santander Brigade, battalions of the parties and unions		55				1937-08-25		rising	eswiki	low	Number of 6 August 1937, XV Corps; division by the run of the numbers, not told
+gov_north_177	government	177th Mixed Brigade (north)	mixed brigade	1937-04-15	Santander	43.462	-3.810	12th Santander Brigade, battalions of the parties and unions		55				1937-08-25		rising	eswiki	low	Number of 6 August 1937, XV Corps; division by the run of the numbers, not told
+gov_north_178	government	178th Mixed Brigade (north)	mixed brigade	1937-04-15	Santander	43.462	-3.810	14th Santander Brigade, battalions of the parties and unions		55				1937-08-25		rising	eswiki	low	Number of 6 August 1937, XV Corps; division by the run of the numbers, not told
+gov_north_179	government	179th Mixed Brigade (north)	mixed brigade	1937-02-15	Gijón	43.541	-5.664	8th Asturian Brigade, battalions of the parties and unions		56				1937-10-21		rising	eswiki	low	Number of 6 August 1937, XVI Corps; division by the run of the numbers, not told
+gov_north_180	government	180th Mixed Brigade (north)	mixed brigade	1937-02-15	Gijón	43.541	-5.664	16th Asturian Brigade, battalions of the parties and unions		56				1937-10-21		rising	eswiki	low	Number of 6 August 1937, XVI Corps; division by the run of the numbers, not told
+gov_north_183	government	183rd Mixed Brigade (north)	mixed brigade	1937-02-05	Grullos	43.440	-6.020	3rd Asturian Brigade, battalions of the parties and unions		57				1937-10-21		rising	eswiki	high	Number of 6 August 1937, XVI Corps
+gov_north_184	government	184th Mixed Brigade (north)	mixed brigade	1937-01-31	Oviedo front	43.390	-5.780	10th Asturian Brigade, battalions of the parties and unions		57				1937-10-21		rising	eswiki	high	Number of 6 August 1937, XVI Corps
+gov_north_185	government	185th Mixed Brigade (north)	mixed brigade	1937-02-15	Oviedo front	43.390	-5.780	15th Asturian Brigade, battalions of the parties and unions		57				1937-09-15		rising	eswiki	medium	Number of 6 August 1937, XVI Corps
+gov_north_186	government	186th Mixed Brigade (north)	mixed brigade	1937-03-15	Pola de Gordón	42.853	-5.671	13th Asturian Brigade, battalions of the parties and unions		58				1937-10-21		rising	eswiki	high	Number of 6 August 1937, XVI Corps
+gov_north_187	government	187th Mixed Brigade (north)	mixed brigade	1937-02-15	Oviedo front	43.390	-5.780	14th Asturian Brigade, battalions of the parties and unions		58				1937-10-21		rising	eswiki	medium	Number of 6 August 1937, XVI Corps
+gov_north_188	government	188th Mixed Brigade (north)	mixed brigade	1937-02-15	Oviedo front	43.390	-5.780	17th Asturian Brigade, battalions of the parties and unions		58				1937-10-21		rising	eswiki	medium	Number of 6 August 1937, XVI Corps
+gov_north_189	government	189th Mixed Brigade (north)	mixed brigade	1937-02-15	Grullos	43.440	-6.020	1st Asturian Brigade, battalions of the parties and unions		59				1937-10-21		rising	eswiki	medium	Number of 6 August 1937, XVII Corps
+gov_north_190	government	190th Mixed Brigade (north)	mixed brigade	1937-02-15	Grullos	43.440	-6.020	2nd Asturian Brigade, battalions of the parties and unions		59				1937-10-21		rising	eswiki	medium	Number of 6 August 1937, XVII Corps
+gov_north_191	government	191st Mixed Brigade (north)	mixed brigade	1937-02-15	Oviedo front	43.390	-5.780	Asturian brigade, battalions of the parties and unions		59				1937-10-21		rising	eswiki	medium	Number of 6 August 1937, XVII Corps
+gov_north_192	government	192nd Mixed Brigade (north)	mixed brigade	1937-02-15	Oviedo front	43.390	-5.780	5th Asturian Brigade, battalions of the parties and unions		60				1937-10-21		rising	eswiki	medium	Number of 6 August 1937, XVII Corps
+gov_north_193	government	193rd Mixed Brigade (north)	mixed brigade	1937-02-15	Oviedo front	43.390	-5.780	6th Asturian Brigade, battalions of the parties and unions		60				1937-10-21		rising	eswiki	medium	Number of 6 August 1937, XVII Corps
+gov_north_194	government	194th Mixed Brigade (north)	mixed brigade	1937-02-15	Oviedo front	43.390	-5.780	4th Asturian Brigade, battalions of the parties and unions		60				1937-10-21		rising	eswiki	medium	Number of 6 August 1937, XVII Corps
+gov_north_195	government	195th Mixed Brigade (north)	mixed brigade	1937-02-15	Oviedo front	43.390	-5.780	7th Asturian Brigade, battalions of the parties and unions		61				1937-10-21		rising	eswiki	low	Number of 6 August 1937, XVII Corps; division by the run of the numbers, not told
+reb_madrid_1	rebels	I Brigade of the Reinforced Division of Madrid	brigade	1936-12-05	Getafe	40.305	-3.731	columns of the Army of Africa	4000	Reinforced Division of Madrid				1937-05-23	11th to 14th Divisions	rising	eswiki,memory	high	Rada; two regiments, four or five batteries, an anti-tank section, a tank company, a sapper company
+reb_madrid_2	rebels	II Brigade of the Reinforced Division of Madrid	brigade	1936-12-05	Getafe	40.305	-3.731	columns of the Army of Africa	4000	Reinforced Division of Madrid				1937-05-23	11th to 14th Divisions	rising	eswiki,memory	high	Sáenz de Buruaga
+reb_madrid_3	rebels	III Brigade of the Reinforced Division of Madrid	brigade	1936-12-05	Getafe	40.305	-3.731	columns of the Army of Africa	4500	Reinforced Division of Madrid				1937-05-23	13th Division	rising	eswiki,memory	high	Barrón; two regiments of cavalry with it
+reb_madrid_4	rebels	IV Brigade of the Reinforced Division of Madrid	brigade	1936-12-05	Navalcarnero	40.284	-4.013	columns of the Army of Africa	4500	Reinforced Division of Madrid				1937-05-23	12th Division	rising	eswiki,memory	high	Asensio; two regiments of cavalry with it
+reb_madrid_5	rebels	V Brigade of the Reinforced Division of Madrid	brigade	1937-02-01	Getafe	40.305	-3.731	columns of the Army of Africa and new battalions	4000	Reinforced Division of Madrid				1937-05-23	15th Division	rising	eswiki,memory	medium	García Escámez
+reb_navarre_1	rebels	I Brigade of Navarre	brigade	1936-12-06	Vergara	43.118	-2.414	Carlist tercios Montejurra, Roncesvalles and Zumalacárregui, battalions of the line	6979					1937-11-06	1st Division of Navarre	rising	eswiki	high	García Valiño; the four brigades had 27,914 men in 32 battalions on 31 March 1937, a quarter each here
+reb_navarre_2	rebels	II Brigade of Navarre	brigade	1936-12-06	Vergara	43.118	-2.414	Carlist tercios, Falange banderas, battalions of the line	6979					1937-11-06		rising	eswiki,memory	medium	Cayuela
+reb_navarre_3	rebels	III Brigade of Navarre	brigade	1936-12-06	Vergara	43.118	-2.414	Carlist tercios, Falange banderas, battalions of the line	6979					1937-11-06	3rd Division of Navarre	rising	eswiki,memory	medium	Latorre
+reb_navarre_4	rebels	IV Brigade of Navarre	brigade	1936-12-06	Vitoria	42.847	-2.673	Carlist tercios, Falange banderas, battalions of the line	6979					1937-11-06	4th Division of Navarre	rising	eswiki	high	Alonso Vega
+reb_navarre_5	rebels	V Brigade of Navarre	brigade	1937-05-01	Vitoria	42.847	-2.673	battalions of the four brigades and new ones	6000					1937-11-06	5th Division of Navarre	rising	eswiki,memory	high	Sánchez González
+reb_navarre_6	rebels	VI Brigade of Navarre	brigade	1937-05-15	Vitoria	42.847	-2.673	battalions of the four brigades and new ones	6000					1937-11-06	61st Division	rising	eswiki,memory	medium	Bartomeu
+reb_castile_1	rebels	I Brigade of Castile	brigade	1937-06-15	Burgos	42.344	-3.697	battalions of the 6th Division on the front of Santander	5000					1937-11-06	62nd Division	rising	eswiki,memory	low	In the attack on Santander
+reb_castile_2	rebels	II Brigade of Castile	brigade	1937-06-15	Burgos	42.344	-3.697	battalions of the 6th Division on the front of Santander	5000					1937-11-06	62nd Division	rising	eswiki,memory	medium	Came down from Palencia to Potes on 2 September 1937

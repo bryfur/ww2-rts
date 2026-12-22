@@ -105,6 +105,7 @@ void Field::stand(const sim::Battle& b, const sim::Battle* before, int i, Stance
     const Travel how = t.cast->travel;
     const bool guns = ty.branch == Branch::Artillery || ty.branch == Branch::AntiTank || ty.branch == Branch::AntiAir;
     if (how == Travel::Rail) o.form = Line;
+    else if (t.cast->works) o.form = Rest;
     else if (o.moving && !o.assault && !o.fleeing && c.state == State::Ready && (before && p.form == Column ? t.quiet > 0 : (o.step > float(ty.assault) * 1.2f && t.quiet > 0.99f) || t.quiet > 12)) o.form = Column;
     else if (t.cast->unarmed || t.cast->escort || (t.cast->service && p.form == Column && before && c.suppression > 600)) o.form = Column;      // they do not deploy: under aircraft they leave the road, see layout()
     else if (!o.moving && !c.path.empty() && t.quiet > 3 && (quiet || (before && p.form == Column))) o.form = Column;       // a halt on the way
@@ -139,7 +140,7 @@ void Field::stand(const sim::Battle& b, const sim::Battle* before, int i, Stance
         }
         return;
     }
-    if (o.form == Rest && t.near) lodge(b, i, o, before && p.form == Rest && !o.moving ? &p : nullptr);
+    if (o.form == Rest && t.near && !t.cast->works) lodge(b, i, o, before && p.form == Rest && !o.moving ? &p : nullptr);
     if (o.form != Column) return;
     if (t.near && follow(b, c, t, o, before && p.form == Column && p.led ? &p : nullptr)) return;
     if (before && p.form == Column && !o.moving && !p.way.empty()) {              // a halt: the road ahead may be changing, but nobody stirs yet
@@ -279,6 +280,7 @@ void Field::attend(const sim::Battle& before, const sim::Battle& now, int i, boo
     for (int k = 1; k <= 2; ++k) {
         Stance& s = t.s[k];
         const sim::Battle& b = k == 1 ? before : now;
+        if (s.form == Rest && t.cast->works) continue;
         if (s.form == Rest) { lodge(b, i, s, k == 2 && t.s[1].form == Rest && !s.moving ? &t.s[1] : nullptr), any = true; continue; }
         if (s.form != Column || t.cast->travel == Travel::Rail) continue;
         t.lag = 0;
@@ -300,7 +302,7 @@ void Field::spread(const sim::Battle& b) {
                 Track &p = tracks[size_t(i)], &q = tracks[size_t(j)];
                 if (!effective(b.companies[size_t(i)]) || !effective(b.companies[size_t(j)]) || p.cast->travel == Travel::Rail) continue;
                 Stance &s = p.s[2], &r = q.s[2];
-                if (s.form == Column || r.form == Column) continue;
+                if (s.form == Column || r.form == Column || p.cast->works || q.cast->works) continue;
                 float need = (s.form == Rest ? p.cast->room : 95) + (r.form == Rest ? q.cast->room : 95);
                 float dx = r.x + q.push.x - s.x - p.push.x, dy = r.y + q.push.y - s.y - p.push.y, d = hyp(dx, dy);
                 if (d >= need) continue;
@@ -473,6 +475,11 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
             continue;
         }
         p.ox = p.oy = p.hx = p.hy = 0;
+        if (c.works) {                                          // where he is put, or as near to it as there is room
+            p.x = s.x + cd * a.x - sd * a.y, p.y = s.y + sd * a.x + cd * a.y, p.h = s.dir + it.faces;
+            if (known) land.settle(p.x, p.y, 0.4f, false);
+            continue;
+        }
         if (s.form == Column && s.led) {
             p.arc = s.here + (s.back ? -a.x : a.x);
             const float wide = s.road.width(p.arc), right = std::min(wide * 0.35f, 1.3f), verge = wide > 0 ? wide + 1.7f : 4.0f;
@@ -1252,10 +1259,12 @@ void Field::place(const sim::Battle& now, int i) {
         // The muzzle: of the turret if there is one, else of the thing itself, else of a rifle at the shoulder.
         at(t, size_t(r.item), f, 1, x, y, h, go);
         r.aim = foe || c.aimed ? std::atan2(r.s.ty - y, r.s.tx - x) : turnBy(a.aim, b.aim, f);
+        // How far a barrel is raised, from how long the shell flies: without air it would leave at this angle, and the air matters little here.
+        if (it.role == Item::Weapon && !sound::small(r.s.arm) && r.s.arm != sound::Arm::Mortar) r.lift = std::clamp(std::atan(4.9f * r.s.flight * r.s.flight / std::max(50.0f, hyp(r.s.tx - x, r.s.ty - y))), 0.0f, 0.75f);
         Vec3 out{0.8f, 0, 0.4f};                                 // lying
         if (!man(it.model)) {
             bool turns;
-            out = muzzleAt(it.model, it.look, whoIs(t.seed, size_t(r.item)), r.aim - h, cast.travel == Travel::Rail ? r.s.gun / 2 % 2 : !sound::small(r.s.arm), turns);
+            out = muzzleAt(it.model, it.look, whoIs(t.seed, size_t(r.item)), r.aim - h, cast.travel == Travel::Rail ? r.s.gun / 2 % 2 : !sound::small(r.s.arm), turns, r.lift);
             if (!turns && it.role == Item::Fighting) r.aim = h; // the whole vehicle points there
             else if (!turns) h = r.aim;
         } else {

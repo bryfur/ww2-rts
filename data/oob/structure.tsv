@@ -1238,6 +1238,13 @@ Turkish cavalry division	company	Turkish engineer company	1	engineers		ours	low
 Turkish cavalry division	support	tur_sig	1	signals		ours	low
 Turkish cavalry division	support	tur_sup	1	services		ours	low
 Turkish cavalry division	support	tur_med	1	services		ours	low
+Turkish mountain brigade	support	tur_div	1	staff		ours	low
+Turkish mountain brigade	formation	tur_r	2			ours	low
+Turkish mountain brigade	formation	tur_ab1	1	artillery		ours	low
+Turkish mountain brigade	company	Turkish engineer company	1	engineers		ours	low
+Turkish mountain brigade	support	tur_sig	1	signals		ours	low
+Turkish mountain brigade	support	tur_sup	1	services		ours	low
+Turkish mountain brigade	support	tur_med	1	services		ours	low
 Turkish armoured brigade	support	tur_div	1	staff		ours	low
 Turkish armoured brigade	formation	tur_tb	2	tank battalions		ours	low
 Turkish armoured brigade	support	tur_bn	2	motorised battalions		ours	low

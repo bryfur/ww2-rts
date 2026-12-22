@@ -876,56 +876,72 @@ gre_d13	XIII Μεραρχία	Didymoteicho	peace strength; corps from the chart 
 gre_d14	XIV Μεραρχία	Xanthi	peace strength; corps from the chart of August 1940
 gre_k1	Μεραρχία Ιππικού	Salonika	
 tur_gs	Genelkurmay Başkanlığı	Ankara	
-tur_a1	1. Ordu	İstanbul	
-tur_a2	2. Ordu	Balıkesir	
-tur_a3	3. Ordu	Erzincan	
-tur_c10	X. Kolordu	Kırklareli	
+tur_a1	1. Ordu	İstanbul	Army inspectorate until the war
+tur_a2	2. Ordu	Konya	Army inspectorate until the war; to Balıkesir in 1940
+tur_a3	3. Ordu	Erzincan	Army inspectorate until the war; to Erzurum after the earthquake of December 1939
+tur_c1	I. Kolordu	Afyon	
+tur_c2	II. Kolordu	Balıkesir	
 tur_c3	III. Kolordu	Çorlu	
-tur_c4	IV. Kolordu	Çatalca	
-tur_c20	XX. Kolordu	Lüleburgaz	
-tur_c1	I. Kolordu	Çanakkale	
-tur_c2	II. Kolordu	Gelibolu	
-tur_c5	V. Kolordu	Bursa	
-tur_c12	XII. Kolordu	İzmir	
-tur_c6	VI. Kolordu	İzmit	
-tur_c17	XVII. Kolordu	Kahramanmaraş	
+tur_c4	IV. Kolordu	Eskişehir	
+tur_c5	V. Kolordu	Konya	
+tur_c6	VI. Kolordu	Kayseri	
 tur_c7	VII. Kolordu	Diyarbakır	
-tur_c8	VIII. Kolordu	Merzifon	
-tur_c9	IX. Kolordu	Sarıkamış	
-tur_c18	XVIII. Kolordu	Kars	
-tur_d1	1. Tümen	Çorlu	town of its corps in June 1941
-tur_d61	61. Tümen	Tekirdağ	corps of June 1941, town ours
-tur_d8	8. Tümen	Çatalca	town of its corps in June 1941
-tur_d22	22. Tümen	Silivri	corps of June 1941, town ours
-tur_d28	28. Tümen	Babaeski	corps of June 1941, town ours
-tur_d23	23. Tümen	Lüleburgaz	corps of June 1941, town ours
-tur_d24	24. Tümen	Keşan	corps of June 1941, town ours
-tur_d33	33. Tümen	Edirne	corps of June 1941, town ours
-tur_d11	11. Tümen	İstanbul	İstanbul command in the chart of 1941
-tur_d16	16. Tümen	Çanakkale	town of its corps in June 1941
-tur_d57	57. Tümen	Ezine	corps of June 1941, town ours
-tur_d4	4. Tümen	Gelibolu	town of its corps in June 1941
-tur_d5	5. Tümen	Bursa	town of its corps in June 1941
-tur_d6	6. Tümen	Bandırma	corps of June 1941, town ours
-tur_d25	25. Tümen	Balıkesir	corps of June 1941, town ours
-tur_d63	63. Tümen	İzmir	town of its corps in June 1941
-tur_d70	70. Tümen	Aydın	corps of June 1941, town ours
-tur_d7	7. Tümen	İzmit	town of its corps in June 1941
-tur_d17	17. Tümen	Eskişehir	place ours
-tur_d41	41. Tümen	Konya	place ours
-tur_d20	20. Tümen	Kahramanmaraş	town of its corps in June 1941
-tur_d39	39. Tümen	Gaziantep	corps of June 1941, town ours
-tur_d2	2. Tümen	Diyarbakır	town of its corps in June 1941
-tur_d10	10. Tümen	Elazığ	corps of June 1941, town ours
-tur_d12	12. Tümen	Merzifon	town of its corps in June 1941
-tur_d15	15. Tümen	Samsun	corps of June 1941, town ours
-tur_d3	3. Tümen	Sarıkamış	town of its corps in June 1941
-tur_d9	9. Tümen	Erzurum	corps of June 1941, town ours
-tur_d29	29. Tümen	Ağrı	corps of June 1941, town ours
-tur_d48	48. Tümen	Kars	town of its corps in June 1941
-tur_k1	1. Süvari Tümeni	Ağrı	
-tur_k2	2. Süvari Tümeni	Kırklareli	
-tur_k14	14. Süvari Tümeni	Şanlıurfa	
+tur_c9	IX. Kolordu	Erzurum	
+tur_ist	İstanbul Komutanlığı	İstanbul	With the rights of a corps, since 1934
+tur_d1	1. Tümen	Ankara	
+tur_d23	23. Tümen	İzmit	
+tur_d11	11. Tümen	Bursa	
+tur_d4	4. Tümen	Edremit	
+tur_d61	61. Tümen	Tekirdağ	
+tur_d52	52. Tümen	Vize	
+tur_d46	46. Tümen	Kırklareli	
+tur_d28	28. Tümen	Edirne	
+tur_d33	33. Tümen	İstanbul	
+tur_d20	20. Tümen	Çanakkale	The Fortress Command of Çanakkale, out of the 20th Division since August 1936
+tur_d5	5. Tümen	Konya	
+tur_d6	6. Tümen	Isparta	
+tur_d16	16. Tümen	Manisa	
+tur_d57	57. Tümen	İzmir	
+tur_d41	41. Tümen	Niğde	
+tur_d7	7. Tümen	Adana	
+tur_d9	9. Tümen	Sarıkamış	
+tur_d3	3. Tümen	Erzincan	
+tur_d17	17. Tümen	Elazığ	
+tur_d2	2. Tümen	Siirt	
+tur_mb18	18. Dağ Tugayı	Muğla	
+tur_mb39	39. Dağ Tugayı	İslahiye	
+tur_mb20	20. Dağ Tugayı	Diyarbakır	town ours
+tur_k1	1. Süvari Tümeni	Karaköse	
+tur_k2	2. Süvari Tümeni	Lüleburgaz	The list has a second 2nd Infantry Division here
+tur_k14	14. Süvari Tümeni	Urfa	
+tur_c8	VIII. Kolordu	Merzifon	Set up when the army went to war strength after September 1939; town of June 1941, day ours
+tur_c10	X. Kolordu	Kırklareli	Set up when the army went to war strength after September 1939; town of June 1941, day ours
+tur_c12	XII. Kolordu	İzmir	Set up when the army went to war strength after September 1939; town of June 1941, day ours
+tur_c17	XVII. Kolordu	Kahramanmaraş	Set up when the army went to war strength after September 1939; town of June 1941, day ours
+tur_c18	XVIII. Kolordu	Kars	Set up when the army went to war strength after September 1939; town of June 1941, day ours
+tur_c20	XX. Kolordu	Lüleburgaz	Set up when the army went to war strength after September 1939; town of June 1941, day ours
+tur_d8	8. Tümen	Çatalca	in the order of battle of June 1941, not in the list of April 1939; day ours, town of its corps or ours
+tur_d22	22. Tümen	Silivri	in the order of battle of June 1941, not in the list of April 1939; day ours, town of its corps or ours
+tur_d24	24. Tümen	Keşan	in the order of battle of June 1941, not in the list of April 1939; day ours, town of its corps or ours
+tur_d25	25. Tümen	Balıkesir	in the order of battle of June 1941, not in the list of April 1939; day ours, town of its corps or ours
+tur_d63	63. Tümen	İzmir	in the order of battle of June 1941, not in the list of April 1939; day ours, town of its corps or ours
+tur_d70	70. Tümen	Aydın	in the order of battle of June 1941, not in the list of April 1939; day ours, town of its corps or ours
+tur_d39	39. Tümen	Gaziantep	in the order of battle of June 1941, not in the list of April 1939; day ours, town of its corps or ours
+tur_d10	10. Tümen	Elazığ	in the order of battle of June 1941, not in the list of April 1939; day ours, town of its corps or ours
+tur_d12	12. Tümen	Merzifon	in the order of battle of June 1941, not in the list of April 1939; day ours, town of its corps or ours
+tur_d15	15. Tümen	Samsun	in the order of battle of June 1941, not in the list of April 1939; day ours, town of its corps or ours
+tur_d29	29. Tümen	Ağrı	in the order of battle of June 1941, not in the list of April 1939; day ours, town of its corps or ours
+tur_d48	48. Tümen	Kars	in the order of battle of June 1941, not in the list of April 1939; day ours, town of its corps or ours
+tur_d62	62. Tümen	Saray	in the order of battle of June 1941, not in the list of April 1939; day ours, town of its corps or ours
+tur_d64	64. Tümen	Büyükçekmece	in the order of battle of June 1941, not in the list of April 1939; day ours, town of its corps or ours
+tur_d32	32. Tümen	Keşan	in the order of battle of June 1941, not in the list of April 1939; day ours, town of its corps or ours
+tur_d66	66. Tümen	Malkara	in the order of battle of June 1941, not in the list of April 1939; day ours, town of its corps or ours
+tur_d69	69. Tümen	Şarköy	in the order of battle of June 1941, not in the list of April 1939; day ours, town of its corps or ours
+tur_d71	71. Tümen	Manisa	in the order of battle of June 1941, not in the list of April 1939; day ours, town of its corps or ours
+tur_d51	51. Tümen	Erzurum	in the order of battle of June 1941, not in the list of April 1939; day ours, town of its corps or ours
+tur_d53	53. Tümen	Mardin	in the order of battle of June 1941, not in the list of April 1939; day ours, town of its corps or ours
+tur_d67	67. Tümen	Ardahan	in the order of battle of June 1941, not in the list of April 1939; day ours, town of its corps or ours
+tur_ab1	Zırhlı Tugay	Lüleburgaz	Its staff was set up at Lüleburgaz in June 1937 for the 2nd Cavalry Division; Soviet T-26 and, from 1940, French R-35 and British tanks
 fin_hq	Puolustusneuvosto	Helsinki	
 fin_ka	Kannaksen armeija	Viipuri	
 fin_c2	II armeijakunta	Viipuri	
@@ -1576,15 +1592,3 @@ hun_c9	IX. hadtest	Kolozsvár	raised in northern Transylvania after the award of
 hun_b25	25. gyalogdandár	Nagyvárad	raised in northern Transylvania; town and date are ours
 hun_b26	26. gyalogdandár	Szatmárnémeti	raised in northern Transylvania; town and date are ours
 hun_b27	27. gyalogdandár	Marosvásárhely	raised in northern Transylvania; town and date are ours
-tur_d46	46. Tümen	Çorlu	in the order of battle of June 1941; raised after the spring of 1939; town and date are ours
-tur_d62	62. Tümen	Saray	in the order of battle of June 1941; raised after the spring of 1939; town and date are ours
-tur_d64	64. Tümen	Büyükçekmece	in the order of battle of June 1941; raised after the spring of 1939; town and date are ours
-tur_d52	52. Tümen	Vize	in the order of battle of June 1941; raised after the spring of 1939; town and date are ours
-tur_d32	32. Tümen	Keşan	in the order of battle of June 1941; raised after the spring of 1939; town and date are ours
-tur_d66	66. Tümen	Malkara	in the order of battle of June 1941; raised after the spring of 1939; town and date are ours
-tur_d69	69. Tümen	Şarköy	in the order of battle of June 1941; raised after the spring of 1939; town and date are ours
-tur_d71	71. Tümen	Manisa	in the order of battle of June 1941; raised after the spring of 1939; town and date are ours
-tur_d51	51. Tümen	Erzurum	in the order of battle of June 1941; raised after the spring of 1939; town and date are ours
-tur_d53	53. Tümen	Mardin	in the order of battle of June 1941; raised after the spring of 1939; town and date are ours
-tur_d67	67. Tümen	Ardahan	in the order of battle of June 1941; raised after the spring of 1939; town and date are ours
-tur_ab1	Zırhlı Tugay	Lüleburgaz	Soviet T-26 and, from 1940, French R-35 and British tanks; town and date are ours

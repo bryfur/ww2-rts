@@ -11,7 +11,7 @@ busy=$([ ! -d /mnt/games/WW2 ] || tools/dev/playing)
 [ -z "$busy" ] || { echo "somebody is playing there: not now"; exit 3; }
 export T=$(mktemp -d -p $T plays.XXXX) WW2_DATA=$D; [ -f out/assets/models.pack ] && export WW2_MODELS=$PWD/out/assets/models.pack
 cp $program $T/game
-run() { f=; case $1 in desk|chancellery|paper|first|lesson|record|crisis|steel|before|twice|tonight|hand|late|wars|choose|word|france|britain) f=--front;; staff) f=--staff;; poland) f="--country Poland";; govern) f=--front; export WW2_GOVERNED=1;; companies|fights|many|bridge) f=--companies;; esac
+run() { f=; case $1 in desk|chancellery|paper|first|lesson|record|crisis|steel|before|twice|tonight|hand|late|wars|choose|word|france|britain|neutral) f=--front;; staff) f=--staff;; poland) f="--country Poland";; govern) f=--front; export WW2_GOVERNED=1;; companies|fights|many|bridge) f=--companies;; esac
   mkdir $T/$1; env WW2_SAVES=$T/$1 $envs timeout $wait nice -n 19 $T/game --size 1280x720 $f $more --play tools/dev/$1-test.txt > $T/$1/log 2>&1; r=$?
   [ $r = 0 ] && echo "ok    $1" || { echo "FAIL  $1 ($r)"; grep -E "MISSING|NOWHERE|UNWANTED|NEVER|error" $T/$1/log | head -6 | cut -c1-160 | sed "s/^/      /"; }; return $r; }
 export -f run; printf "%s\n" "$@" | xargs -P $one -I{} bash -c "run {}"; r=$?; echo "logs: $(hostname):$T"; rm -f $T/game; exit $r'

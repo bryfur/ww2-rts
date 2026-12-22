@@ -8,6 +8,7 @@
 #include <unordered_map>
 #include <functional>
 #include <map>
+#include <set>
 
 namespace ui {
 std::string odds(int percent);                                  // of our strength against his, in words
@@ -170,6 +171,7 @@ private:
     int warHolds_[kWarHappenings] = {2, 0, 0, 1, 0, 0, 1, 0};
     enum Open { Nothing, DayReport, MorningPaper, EndPaper, StaffPaper, DeskPaper } wireOpens_ = Nothing;             // what the slip under the clock leads to
     bool morning_ = false, end_ = false, endShown_ = false;
+    size_t warOld_ = 0;                                         // so many of the war's events had happened when it was opened
     uint64_t foesHad_ = 0;                                     // against whom his war was, by country; warFrom_: since which hour
     int warFrom_ = -1;
     void toStarts(app::Game&);                                  // the front page, from inside a war
@@ -369,7 +371,8 @@ private:
     // bridges.cpp: charges laid, fired and held back, in a battle he leads
     struct Span { Rect r; uint64_t id; size_t bridge; };
     std::vector<Span> spans_;                                   // the signs as they were last drawn
-    std::map<uint64_t, int> sent_;                              // which company he has sent to which bridge, until it is done
+    std::set<uint64_t> wishes_;                                 // bridges that are to stand, though the battle knows better how it is with them: he must not learn it from us
+    int spanSent_ = -1;                                         // who was on his way to the open one
     std::string scrolled_;                                      // which paper readTop_ belongs to, of those with answers
     uint64_t span_ = 0;                                         // whose slip is open
     int spanAt_ = -1, spanWas_ = 0;                             // the minute in which its consequences were asked for; the state it had then

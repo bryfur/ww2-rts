@@ -3,6 +3,7 @@
 #include "sound/cue.hpp"
 #include "ui.hpp"
 #include <algorithm>
+#include <set>
 
 namespace ui {
 using namespace sim;
@@ -23,7 +24,6 @@ int Ui::sappers(const app::Game& g, size_t bridge, bool chosen) const {
 }
 bool Ui::layCharges(app::Game& g, size_t bridge, int company) {
     if (!g.demolish(bridge, app::Game::Demolition::Charge, company)) return false;
-    sent_[g.now()->bridges[bridge].id] = company;
     sound::play(sound::Cue::Pencil), g.report("charges: " + g.now()->companies[size_t(company)].name);
     return true;
 }
@@ -46,17 +46,20 @@ void Ui::drawBridges(Paint& p, app::Game& g) {
     bool engineers = false;
     for (int i : g.selected) engineers |= size_t(i) < b.companies.size() && types[b.companies[size_t(i)].type].branch == Branch::Engineer;
     const auto known = b.bridgesAs(g.player);
+    std::set<uint64_t> sent;                                    // where engineers of ours are bound
+    for (size_t i = 0; i < b.companies.size(); ++i) if (const Company& c = b.companies[i]; c.held && c.bridge && !c.gone() && own(g, int(i))) sent.insert(c.bridge);
     for (size_t k = 0; k < known.size(); ++k) {
         const sim::Bridge& q = known[k];
         // A bridge that nobody has touched shows itself from close by, or to somebody who has engineers in hand.
-        const bool plain = q.state == sim::Bridge::Whole && !q.spared && !sent_.count(q.id) && q.id != span_;
+        const bool plain = q.state == sim::Bridge::Whole && !q.spared && !sent.count(q.id) && q.id != span_;
         if (plain && !engineers && p.v.camera.dist > 9000) continue;
         const Pixel at = p.at({g.scene.x + q.x, g.scene.y + q.y});
         if (!at.ok || at.x < 0 || at.y < 0 || at.x > p.v.w || at.y > p.v.h) { if (q.id == span_) span_ = 0; continue; }
         const float x = at.x, y = at.y - 20 * s, h = 9 * s;
         const Rect r{x - 13 * s, y - 11 * s, x + 13 * s, y + 11 * s};
         const bool on = over(r) || q.id == span_;
-        const uint32_t ink = q.state == sim::Bridge::Blown ? kRed : q.state == sim::Bridge::Prepared || sent_.count(q.id) ? kBlue : kInk;
+        const bool theirs = q.state == sim::Bridge::Prepared && q.by != g.player;
+        const uint32_t ink = q.state == sim::Bridge::Blown || theirs ? kRed : q.state == sim::Bridge::Prepared || sent.count(q.id) ? kBlue : kInk;
         const float a = plain && !on ? 0.75f : 1;
         p.t.line(x, y + 11 * s, x, at.y, 1.4f * s, 1.4f * s, {alpha(ink, a), kHalo, 1.2f * s, 0, false});
         p.t.paper(r.x0, r.y0, r.x1, r.y1, kPaper, (on ? 8 : 4) * s, s, 60 + float(k % 7));
@@ -78,20 +81,19 @@ void Ui::bridgeSlip(Paint& p, app::Game& g) {
     size_t k = 0;                                               // it lies below what is called from above
     while (k < b.bridges.size() && b.bridges[k].id != span_) ++k;
     if (k == b.bridges.size()) { span_ = 0; return; }
-    const sim::Bridge q = b.bridgesAs(g.player)[k];
-    if (auto it = sent_.find(q.id); it != sent_.end()) {        // still on its way there?
-        const bool lost = size_t(it->second) >= b.companies.size() || b.companies[size_t(it->second)].gone() || !b.companies[size_t(it->second)].held;
-        if (q.state != sim::Bridge::Whole || lost) sent_.erase(it), spanAt_ = -1;
-    }
-    const auto sent = sent_.find(q.id);
+    sim::Bridge q = b.bridgesAs(g.player)[k];
+    if (q.state == sim::Bridge::Whole) q.spared |= wishes_.count(q.id) > 0;
+    int sent = -1;                                              // who is on his way there, and only while that is his order
+    for (size_t i = 0; i < b.companies.size() && sent < 0; ++i) if (const Company& c = b.companies[i]; c.held && c.bridge == q.id && !c.gone() && own(g, int(i))) sent = int(i);
+    if (sent != spanSent_) spanSent_ = sent, spanAt_ = -1;
     // What an order would come to costs the ways of a whole side: asked when the slip opens, when the bridge has changed, and every five minutes.
     if (spanAt_ < 0 || spanWas_ != int(q.state) || b.tick - spanAt_ >= 5 || b.tick < spanAt_) {
         spanAt_ = b.tick, spanWas_ = int(q.state), charging_ = {}, firing_ = {};
         if (q.state == sim::Bridge::Whole) {
-            int who = sent != sent_.end() ? sent->second : sappers(g, k, true);
+            int who = sent >= 0 ? sent : sappers(g, k, true);
             if (who < 0) who = sappers(g, k, false);
             if (who >= 0) charging_ = b.wouldCharge(k, g.player, who);
-        } else if (q.state == sim::Bridge::Prepared) firing_ = b.wouldFire(k, g.player);
+        } else if (q.state == sim::Bridge::Prepared && q.by == g.player) firing_ = b.wouldFire(k, g.player);
     }
     const float s = p.s, w = 268 * s, inner = w - 28 * s;
     std::vector<std::pair<std::string, uint32_t>> lines;
@@ -104,19 +106,20 @@ void Ui::bridgeSlip(Paint& p, app::Game& g) {
     };
     struct Act { const char* word; const char* id; uint32_t ink; std::function<void()> click; };
     std::vector<Act> acts;
-    auto spare = [this, &g, k](bool yes) { return [this, &g, k, yes] { if (g.demolish(k, yes ? app::Game::Demolition::Spare : app::Game::Demolition::Unspare)) sound::play(sound::Cue::Pencil), g.report(yes ? "bridge spared" : "bridge not spared"); spanAt_ = -1; }; };
+    auto spare = [this, &g, k](bool yes) { return [this, &g, k, yes] { if (!g.demolish(k, yes ? app::Game::Demolition::Spare : app::Game::Demolition::Unspare)) { yes ? void(wishes_.insert(g.now()->bridges[k].id)) : void(wishes_.erase(g.now()->bridges[k].id)); } sound::play(sound::Cue::Pencil), g.report(yes ? "bridge spared" : "bridge not spared"); spanAt_ = -1; }; };
     switch (q.state) {
     case sim::Bridge::Whole:
         if (charging_.company < 0) put("We have no engineers here.");
         else {
             const std::string who = name(charging_.company), ready = clock(b.tick + charging_.minutes);
-            put(sent != sent_.end() ? who + " has the order. The charges are laid about " + ready + "." : who + say(" would go, %.1f km. The charges are laid about ", double(charging_.metres) / 1000) + ready + ".");
+            put(sent >= 0 ? who + " has the order. The charges are laid about " + ready + "." : who + say(" would go, %.1f km. The charges are laid about ", double(charging_.metres) / 1000) + ready + ".");
             if (charging_.underFire) put("It is under fire: nobody lays charges like that.", kRed);
-            if (sent == sent_.end()) acts.push_back({"Lay charges", "bridge:charge", kBlue, [this, &g, k, i = charging_.company] { if (!layCharges(g, k, i)) refusal_ = "No way there", refusedAt_ = -1; spanAt_ = -1; }});
+            if (sent < 0) acts.push_back({"Lay charges", "bridge:charge", kBlue, [this, &g, k, i = charging_.company] { if (!layCharges(g, k, i)) refusal_ = "No way there", refusedAt_ = -1; spanAt_ = -1; }});
         }
         if (q.spared) put("It stands until we say otherwise.");
         break;
     case sim::Bridge::Prepared:
+        if (q.by != g.player) { put("Our engineers have found the enemy's charges here.", kRed); break; }
         if (q.fuse >= 0) { put("It goes as soon as nobody of ours is on it.", kRed); break; }
         put(q.spared ? "The charges are laid. It stands until we say otherwise." : "The charges are laid. The engineers fire them when the enemy is upon it.");
         if (firing_.why == Battle::Firing::NoEngineers) put("Nobody is near enough to fire them now.", kRed);
@@ -127,7 +130,7 @@ void Ui::bridgeSlip(Paint& p, app::Game& g) {
         break;
     default: put(q.since >= 0 ? "Blown at " + clock(q.since) + "." : "It has been down since before the battle.", kRed); break;
     }
-    if (q.state != sim::Bridge::Blown && q.fuse < 0) acts.push_back({q.spared ? "Leave it to them" : "Let it stand", "bridge:spare", kInk, spare(!q.spared)});
+    if (q.state != sim::Bridge::Blown && q.fuse < 0 && !(q.state == sim::Bridge::Prepared && q.by != g.player)) acts.push_back({q.spared ? "Leave it to them" : "Let it stand", "bridge:spare", kInk, spare(!q.spared)});
     const float h = (46 + float(lines.size()) * 16 + (acts.empty() ? 6 : 36)) * s;
     const Pixel at = p.at({g.scene.x + q.x, g.scene.y + q.y});
     const float x0 = std::floor(std::clamp(at.ok ? at.x + 22 * s : p.v.w / 2, 300 * s, std::max(300 * s, p.v.w - w - 300 * s))), y0 = std::floor(std::clamp(at.ok ? at.y - h / 2 : p.v.h / 2, 90 * s, std::max(90 * s, p.v.h - h - 40 * s)));

@@ -127,6 +127,7 @@ void Ui::warBegin(app::Game& g) {
     if (g.squadron >= 0) g.squadron = -1;
     news_.clear(), mornings_.clear(), warHeard_ = 0, reached_ = fell_ = -1, morning_ = end_ = endShown_ = overShown_ = over_all_ = false, foesHad_ = 0, warFrom_ = -1, warScroll_ = 0;
     warHour_ = g.war ? g.war->hour : -1, seenHour_ = -2;
+    warOld_ = g.war ? g.war->events.size() : 0;
 }
 
 // Whether an event is news for the player's country: what it does and suffers, and what its enemies do to it; of all others only what a newspaper has.
@@ -224,10 +225,11 @@ void Ui::hear(app::Game& g, const Event& e) {
     if (g.front && t.find(": the record is on the page") != std::string::npos) return;       // it comes as a paper, record.cpp
     if (e.what == Event::Arrives && t.find(" flies supplies to ") != std::string::npos) return;       // every morning, by every group: that is the air force's paper, not the diary
     news_.push_back(n);
-    if (n.mark == 2 && n.weight > 1 && aloft_) sound::play(sound::Cue::Telephone);
-    else if (n.weight > 1 && aloft_ && c.hour - e.hour < 24) typed();
+    const bool fresh = warHeard_ >= warOld_ && c.hour - e.hour < 24;       // not read up after a war has been opened
+    if (n.mark == 2 && n.weight > 1 && aloft_ && fresh) sound::play(sound::Cue::Telephone);
+    else if (n.weight > 1 && aloft_ && fresh) typed();
     if (kind >= 0) warHappens(g, WarHappening(kind), t, n.at, why);
-    else if (told) call(g, t, why, n.at), sound::play(sound::Cue::Telegram);
+    else if (told && fresh) call(g, t, why, n.at), sound::play(sound::Cue::Telegram), g.report("slip: " + t);
 }
 
 void Ui::warHappens(app::Game& g, WarHappening k, const std::string& text, Spot at, const std::string& why) {

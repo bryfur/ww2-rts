@@ -162,7 +162,7 @@ void Ui::reset(app::View& v, app::Game& g) {
     }
     notes_.clear(), drafts_.clear(), first_.clear(), g.selected.clear(), known_.clear(), briefed_ = false;
     for (auto& s : groups_) s.clear();
-    heard_ = 0, task_ = planOf_ = fire_ = declined_ = -1, option_ = 0, tool_ = Tool::None, day_ = crossed_ = false, dayShown_ = g.place != "Mokra" || (g.war && idOf(*g.war, g.nation) != "DE"), scroll_ = forceTop_ = 0;
+    spanAt_ = spanSent_ = -1, heard_ = 0, task_ = planOf_ = fire_ = declined_ = -1, option_ = 0, tool_ = Tool::None, day_ = crossed_ = false, dayShown_ = g.place != "Mokra" || (g.war && idOf(*g.war, g.nation) != "DE"), scroll_ = forceTop_ = 0;
     wire_.clear(), idle_.clear(), battle_ = key, briefing_ = false;
     tableSize_ = g.now() ? g.now()->companies.size() : 0, tableName_ = g.place, selection_.clear();
     if (!g.now()) return;
@@ -571,6 +571,7 @@ void Ui::watch(app::Game& g) {
         heardTick_ = e.tick;
         late_ = e.tick + 3 < b.tick;                            // read up on afterwards: no call for that
         if (e.company < 0 && e.battalion < 0) {                 // a staff or aircraft of ours; the enemy's are not ours to know
+            if (e.side == int(g.player) && e.text == "A bridge is blown") g.report("bridge blown");
             if (e.side == int(g.player)) note(e.tick, e.text + (e.text.find("bombers") != std::string::npos || e.text.find("bridge") != std::string::npos ? ", " + words_.near(g, e.x, e.y) : ""), 0, {g.scene.x + e.x, g.scene.y + e.y});
             continue;
         }
@@ -586,7 +587,8 @@ void Ui::watch(app::Game& g) {
                 if (laid) note(e.tick, text, 0, {g.scene.x + e.x, g.scene.y + e.y});
                 else note(e.tick, text, 2, at), happens(g, CompanyBreaks, text, at, c.battalion);
             }
-            else if (c.side != g.player && c.seen >= 600 && !late_) note(e.tick, "Enemy: " + article(types[c.type].name) + e.text.substr(std::min(c.name.size(), e.text.size())), 1, at);
+            // Of the enemy's only what one can see, and that begins with his name: not what he does at a bridge.
+            else if (c.side != g.player && c.seen >= 600 && !late_ && e.text.starts_with(c.name) && e.text.find("at a bridge") == std::string::npos) note(e.tick, "Enemy: " + article(types[c.type].name) + e.text.substr(c.name.size()), 1, at);
             continue;
         }
         const Battalion& n = b.battalions[size_t(e.battalion)];

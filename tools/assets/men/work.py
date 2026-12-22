@@ -240,6 +240,17 @@ for i, p in enumerate(a):                       # between the shafts of a handca
     p.open = [0.0, 0.0]
 add('PullCart', a, 1.25, 1.20)
 
+a = walking(1.30, lean=6, sway=0.018, apart=0.07)
+for i, p in enumerate(a):                       # wheels a bicycle at his right: its origin 0.10 m ahead and 0.42 m to the right of his; the left hand on the bar, the right on the saddle
+    t = i / N
+    p.spine = p.spine + V(-10, 2, 0)
+    p.head = V(8 * S(t), 3, 0)
+    p.hand = [(V(0.42, -0.18, 1.04), V(0.9, -0.1, -0.3), V(0.0, -1, 0.0)), (V(-0.06, -0.40, 0.97), V(0.7, -0.2, -0.6), V(0.4, 0.8, 0.0))]
+    p.elbow = [V(-0.5, 0.7, -0.7), V(-0.9, -0.5, 0.2)]
+    p.open = [0.0, 0.6]
+add('PushBike', a, 1.15, 1.30)
+MOVES['PushBike'][0].more = {'with': 'Bicycle', 'place': [0.10, -0.42, 0, 0]}
+
 a = walking(1.25, lean=3, sway=0.018)
 for i, p in enumerate(a):                       # a child led by the hand: the right one, held up
     t = i / N

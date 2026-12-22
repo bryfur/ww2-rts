@@ -20,7 +20,9 @@ public:
         if (fixed > 0) return false;
         now_ += whole, whole_.push_back(whole), card_.push_back(card), processor_.push_back(processor);
         if (whole_.size() < kFrames) return false;
-        const double w = middle(whole_), c = middle(card_), p = middle(processor_);
+        // A browser that cannot keep up shows two pictures in time and then none for three: the mean tells, not the middle one. The longest
+        // is left out, a hitch is no reason.
+        const double w = mean(whole_), c = middle(card_), p = middle(processor_);
         const bool first = fresh_;              // the first lot after a change has frames of before, and the change itself
         fresh_ = false;
         if (first) return false;
@@ -40,7 +42,7 @@ public:
             return set(to);
         }
         if (c > 0 && c < dear_ * 0.8) rest_ = now_, dear_ = 0, wait_ = 15;       // another view, less to draw: what failed may do now
-        if (!late && at_ < kMost && now_ >= rest_) {
+        if (!late && at_ < kMost && now_ >= rest_ && c < aim) {
             // Up when there is room for certain, and else now and then to see: a card with little to do runs slowly and seems busy.
             const bool room = c > 0 && c * square(kSteps[at_ + 1] / kSteps[at_]) < aim * 0.8;
             if (!room && now_ < rest_ + wait_) return false;
@@ -53,6 +55,13 @@ public:
 private:
     static constexpr size_t kFrames = 24;
     static double square(double x) { return x * x; }
+    static double mean(std::vector<double>& v) {
+        double sum = 0, most = 0;
+        for (double x : v) sum += x, most = std::max(most, x);
+        const double m = (sum - most) / double(v.size() - 1);
+        v.clear();
+        return m;
+    }
     static double middle(std::vector<double>& v) {
         std::nth_element(v.begin(), v.begin() + long(v.size() / 2), v.end());
         const double m = v[v.size() / 2];

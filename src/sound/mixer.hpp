@@ -22,6 +22,7 @@ struct Play {
     float x = 0, y = 0, z = 0;                                  // map metres
     float gain = 1;                                             // peak at 100 m, or as heard if not placed
     float rate = 1;                                             // speed of the recording, and so its pitch
+    float hurry = 1;                                            // divides the time on the way: of a clock that runs fast
     float after = 0;                                            // seconds from now, before it leaves the gun
     float near = 25;                                            // metres: no louder than from here
     float fall = 1;                                             // 1: half as loud at twice the distance; less carries farther

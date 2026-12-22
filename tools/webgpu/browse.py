@@ -65,8 +65,8 @@ try:
             said.clear()
             page.goto(url)
             until = time.time() + a.patience
-            while not any(s.startswith("playing") for s in said) and not bad and time.time() < until: page.wait_for_timeout(200)
-            if not any(s.startswith("playing") for s in said): bad.append("the game did not start: " + page.inner_text("#word"))
+            while not any(s.startswith("shown") for s in said) and not bad and time.time() < until: page.wait_for_timeout(200)
+            if not any(s.startswith("shown") for s in said): bad.append("the game did not start: " + page.inner_text("#word"))
         for _ in range(50):
             try: page.request.get(f"http://127.0.0.1:{a.port}/index.html"); break
             except Exception: time.sleep(0.1)

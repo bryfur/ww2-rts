@@ -276,6 +276,11 @@ Coordinates of villages in these three files are from GeoNames (CC BY 4.0), whic
 
 ## 1936
 
+- **Companies of 1936.** Division types of `division_types_1936.tsv` have rows in `company_layout.tsv` and `structure.tsv` country by country; a type without them fights with Polish and German companies (`src/campaign/deploy.cpp`, `standIn`), and `out/test_deploy` names those.
+  Weapons and companies whose name ends in ", 1936" are those of the year. What a source gives stands in the source column; the men, horses and vehicles of a company are ours, chosen so that the division comes to its strength.
+  - France: the fortress battalion (four mixed companies, a rifle company, a company of heavy weapons) and the regiments of the light mechanised division are frwiki's; the squadron of 15 AMR 33 and the eight squadrons of Schneider P 16 enwiki's. The machine-gun company with a 37 mm gun of 1916 and two mortars is from memory.
+    The 25 mm gun was accepted in 1934: how many had reached the troops by January 1936 was not found, the four in a regiment are ours and may be too many.
+
 Files of their own beside those of 1939; no program reads them yet. `tools/oob/check.py` does, with borders of 1936 laid on the map of 1939 (`LAND_1936`).
 
 - **Ids** are those of `units.tsv` where the formation is the same, so a division keeps its id through the years; formations of peace that vanished have new ones (`ger_g1`, `pol_ok1`, `hun_v1`, `fin_p1`). A motorised German division of 1939 (`ger_d2m`)

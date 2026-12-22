@@ -442,3 +442,18 @@ fra_rald_mot	France	regiment	Heavy artillery regiment, motorised	Régiment d'art
 fra_geni_mot	France	battalion	Engineers, motorised	Génie divisionnaire		niehorster_org	high
 fra_ab75m_mot	France	battalion	75 mm battalion, motorised, motorised	Groupe de 75 porté		niehorster_org	high
 fra_rac_mot	France	regiment	Artillery regiment of a light division, motorised	Régiment d'artillerie de division légère		niehorster_org	high
+fra36_bn	France	battalion	Infantry battalion, 1936	Bataillon d'infanterie		memory; ours	low
+fra36_rgt	France	regiment	Infantry regiment, 1936	Régiment d'infanterie		memory; ours	low
+fra36_rgt_af	France	regiment	Infantry regiment in Africa, 1936	Régiment de tirailleurs ou de zouaves		memory; ours	low
+fra36_gr	France	battalion	Reconnaissance group, 1936	Groupe de reconnaissance de division d'infanterie		memory; ours	low
+fra36_grm	France	regiment	Motorised reconnaissance group, 1936	Groupe de reconnaissance motorisé		memory; ours	low
+fra36_rald1	France	regiment	Heavy artillery battalion, 1936	Groupe de 155 court		memory; ours	low
+fra36_rc	France	regiment	Cavalry regiment, 1936	Régiment de cavalerie		memory; ours	low
+fra36_gam	France	battalion	Armoured car group, 1936	Groupe d'automitrailleuses		enwiki; ours	low
+fra36_bdp	France	battalion	Motorised dragoon battalion, 1936	Bataillon de dragons portés		memory; ours	low
+fra36_cr	France	regiment	Combat regiment, 1936	Régiment de combat		memory; ours	low
+fra36_rd	France	regiment	Reconnaissance regiment, 1936	Régiment de découverte		memory; ours	low
+fra36_rdp	France	regiment	Motorised dragoon regiment, 1936	Régiment de dragons portés		memory; ours	low
+fra36_ra2	France	battalion	Artillery of a cavalry division, 1936	Artillerie de division de cavalerie		memory; ours	low
+fra36_ra3	France	regiment	Artillery regiment of the light mechanised division, 1936	Régiment d'artillerie tractée		memory; ours	low
+fra36_fbn	France	battalion	Fortress battalion, 1936	Bataillon de forteresse		frwiki	low

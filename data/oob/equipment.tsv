@@ -307,3 +307,8 @@ wz78	120 mm wz. 78/09/31	Poland	field_gun		105 mm guns	120	counted as a 105 mm g
 train76	Guns of an armoured train	Soviet Union	field_gun		train guns	76		niehorster
 ger_train	Guns of an armoured train	Germany	field_gun		train guns	75		ours
 flak36	8.8 cm Flak 18 and 36	Germany	flak_heavy		88 mm anti-aircraft guns	88		enwiki
+lebel	Lebel and Berthier rifles	France	rifle		rifles	8	before the MAS-36	memory
+tr37	37 mm infantry gun 1916 TRP	France	infantry_gun		37 mm infantry guns	37		enwiki
+amr33	AMR 33	France	light_tank		AMR 33	7.5	123 built from 1934 to 1935	enwiki
+p16	AMC Schneider P 16	France	light_tank		Schneider P 16	37	half-track, 100 built from 1928 to 1931	enwiki
+laffly	White-Laffly AMD 50 and AMD 80	France	carrier		White-Laffly car	37	98 and 28 built from 1931 to 1934 on old White cars and new frames	enwiki

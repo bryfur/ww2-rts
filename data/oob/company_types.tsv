@@ -438,3 +438,17 @@ Polish 120 mm gun battery	Poland	proposed	Artillery	140	105 mm guns:4,light mach
 Soviet armoured train	Soviet Union	in game	Train	180		artillery wagon:2,assault wagon:1	ours (a third of a battalion)	200	0	0	0	m9130:120 maxim:12 train76:4	Бронепоезд	ours	500	300	
 German armoured train	Germany	in game	Train	130		artillery wagon:2,assault wagon:1	ours	150	0	0	0	k98k:80 smg34:12 ger_train:4	Eisenbahn-Panzerzug	ours	500	300	
 German 88 mm anti-aircraft battery	Germany	proposed	AntiAir	130	rifles:60,88 mm anti-aircraft guns:4,20 mm anti-aircraft guns:2		ours (men)	150	0	22	5	k98k:120 flak36:4 flak30:2	Schwere Flakbatterie	ours	300	30	
+French rifle company, 1936	France	proposed	Rifle	168	rifles:140,light machine guns:12		memory; ours	192	14	0	0	lebel:165 fm2429:12	Compagnie de fusiliers-voltigeurs	memory; ours	75	50	
+French machine-gun company, 1936	France	proposed	MachineGun	190	rifles:135,heavy machine guns:16,81 mm mortars:2,37 mm infantry guns:1		memory; ours	218	58	1	0	lebel:165 hotch:16 m81f:2 tr37:1	Compagnie de mitrailleuses et d'engins	memory; ours	75	40	
+French regimental gun company, 1936	France	proposed	AntiTank	85	rifles:65,25 mm anti-tank guns:4,37 mm infantry guns:2		ours	100	42	2	0	lebel:80 sa34:4 tr37:2	Canons du régiment	ours	75	30	
+French anti-tank company, 1936	France	proposed	AntiTank	110	rifles:75,25 mm anti-tank guns:8		ours	130	0	26	10	lebel:95 sa34:8	Compagnie divisionnaire antichar	ours	300	30	
+French mounted squadron, 1936	France	proposed	Cavalry	165	rifles:130,light machine guns:8,heavy machine guns:2		memory; ours	190	200	1	2	lebel:155 fm2429:8 hotch:2	Escadron à cheval	memory; ours	200	55	
+French motorcycle squadron, 1936	France	proposed	MotorRifle	160	rifles:125,light machine guns:12		memory; ours	180	0	12	75	lebel:145 fm2429:12	Escadron motocycliste	memory; ours	450	55	
+French weapons squadron, 1936	France	proposed	MachineGun	125	rifles:80,heavy machine guns:8,81 mm mortars:2,37 mm infantry guns:2		memory; ours	140	85	5	2	lebel:95 hotch:8 m81f:2 tr37:2	Escadron de mitrailleuses et d'engins	memory; ours	180	40	
+French motorised weapons squadron, 1936	France	proposed	MachineGun	125	rifles:80,heavy machine guns:8,81 mm mortars:2,37 mm infantry guns:2		memory; ours	145	0	20	10	lebel:95 hotch:8 m81f:2 tr37:2	Escadron de mitrailleuses et d'engins porté	memory; ours	350	40	
+French motorised dragoon squadron, 1936	France	proposed	MotorRifle	160	rifles:125,light machine guns:12		memory; ours	185	0	24	12	lebel:150 fm2429:12	Escadron de dragons portés	memory; ours	350	55	
+French armoured car squadron, 1936	France	proposed	ArmouredCar	85		White-Laffly car:12	enwiki; ours	120	0	14	25	lebel:60 laffly:12	Escadron d'automitrailleuses de découverte	ours	450	170	
+French AMR squadron, 1936	France	proposed	Tankette	75		AMR 33:15	enwiki	115	0	14	18	lebel:50 amr33:15	Escadron d'automitrailleuses de reconnaissance	ours	400	190	
+French AMC squadron, 1936	France	proposed	Tank	80		Schneider P 16:12	enwiki	115	0	14	16	lebel:50 p16:12	Escadron d'automitrailleuses de combat	ours	350	150	
+French mixed fortress company, 1936	France	proposed	MachineGun	170	rifles:125,heavy machine guns:8,light machine guns:6		frwiki	185	8	0	0	lebel:145 fm2429:6 hotch:8	Compagnie mixte de forteresse	ours	75	40	
+French fortress gun company, 1936	France	proposed	AntiTank	115	rifles:70,25 mm anti-tank guns:4,81 mm mortars:6,heavy machine guns:4		frwiki; ours	130	20	2	0	lebel:95 sa34:4 m81f:6 hotch:4	Compagnie d'engins de forteresse	ours	75	30	

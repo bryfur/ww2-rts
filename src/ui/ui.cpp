@@ -424,8 +424,8 @@ void Ui::note(int tick, std::string text, int mark, Spot at) {
 void Ui::happens(app::Game& g, Happening k, const std::string& text, Spot at, int battalion) {
     // A battalion does not slow the whole war: only for someone who is there. The clock lets go again by itself.
     if (!holds_[k]) {                                           // the clock goes on, but he may want to know who does what about it
-        if (late_ || aloft_ || g.paused || time_ - wiredAt_ < 20 || (k != AttackBegins && k != ThrownBack && k != ObjectiveTaken && k != NothingToDo)) return;
-        call(g, text, follows(g, battalion), at), g.report("slip: " + text + " / " + wireSays_);
+        if (late_ || aloft_ || g.paused || time_ - calledAt_ < 20 || (k != AttackBegins && k != ThrownBack && k != ObjectiveTaken && k != NothingToDo)) return;
+        calledAt_ = time_, call(g, text, follows(g, battalion), at), g.report("slip: " + text + " / " + wireSays_);
         return;
     }
     if (late_ || g.paused || (holds_[k] == 1 && aloft_)) return;

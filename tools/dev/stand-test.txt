@@ -9,7 +9,8 @@ click @army:14th_Army
 click @member:8th_Infantry_Division
 key c
 wait 2
-zoom 9000
+mousemove 640 420
+wheel 16
 wait 5
 key Escape
 meet @other:*

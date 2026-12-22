@@ -1003,6 +1003,9 @@ void Field::casualties(const sim::Battle& before, const sim::Battle& now, int i)
         return f;
     };
     if (quiet) {                                                // as many as it says, more or fewer, without a word
+        const bool in = !c.men;                                 // indoors, with all they have: only its sign is left. When they come out they are counted as if they had never been seen
+        if (in != !t.men) { std::fill(t.out.begin(), t.out.end(), uint8_t(in ? Track::Gone : Track::Here)); if (!in) t.men = cast.men; }
+        if (in) { t.men = 0; return; }
         for (int k = 0; k < sim::kKinds; ++k) {
             auto kind = [&](const Item& it) { return it.role == Item::Fighting && it.group == k; };
             for (int n = c.running[k] - p.running[k], v; n < 0 && (v = choose(kind)) >= 0; ++n) t.out[size_t(v)] = Track::Gone;
@@ -1497,6 +1500,7 @@ void Field::begin(const sim::Battle& now, const sim::Battle* after, bool keep) {
         }
         if (t.cast->travel != Travel::Own && t.cast->travel != Travel::Rail) drop(std::max(0, t.men - int(c.men)), [](const Item& it) { return man(it.model); }, false, Fallen::Man);
         t.men = c.men;
+        if (quiet && !c.men) std::fill(t.out.begin(), t.out.end(), uint8_t(Track::Gone));      // indoors, with all they have
     }
 }
 }  // namespace units

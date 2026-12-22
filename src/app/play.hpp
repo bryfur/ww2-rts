@@ -130,7 +130,7 @@ public:
                     }
                     continue;
                 }
-                const bool life = who == "refugees" || who == "prisoners" || who == "guards" || who == "wounded" || who == "medical" || who == "supply" || who == "airfield" || who == "hospital" || who == "dump" || who == "railhead" || who == "staff";      // behind the front, whoever is nearest
+                const bool life = who == "refugees" || who == "prisoners" || who == "guards" || who == "wounded" || who == "medical" || who == "supply" || who == "airfield" || who == "hospital" || who == "dump" || who == "railhead" || who == "staff" || who == "gate" || who == "drill" || who == "stables" || who == "garage" || who == "range";      // behind the front and in the barracks, whoever is nearest
                 if (who == "rest" || who == "horses" || who == "riders" || who == "battery" || who == "trench" || who == "train" || life || who.rfind("battery:", 0) == 0) {      // of our own near the camera: a company at rest on foot, or with horses; riders or a battery on the march; a train, its middle. The nearest
                     double best = 1e18, bx = 0, by = 0;
                     std::string name;
@@ -156,7 +156,7 @@ public:
                         }
                         if ((who == "riders" || who == "battery") && (branch != (who == "riders" ? sim::Branch::Cavalry : sim::Branch::Artillery) || !c.moving || c.men < 60)) continue;
                         if (!life && ((c.side != g.player && !g.everything) || c.gone() || ((c.moving || !c.path.empty() || c.dug) && who != "riders" && who != "battery") || (who == "rest" ? branch != sim::Branch::Rifle : branch != sim::Branch::Cavalry && branch != sim::Branch::Artillery))) continue;
-                        const double x_ = t.scene.x + c.x / 10.0, y_ = t.scene.y + c.y / 10.0, d = std::hypot(x_ - at_[0], y_ - at_[1]);
+                        const double x_ = t.scene.x + c.x / 10.0, y_ = t.scene.y + c.y / 10.0, d = std::hypot(x_ - at_[0], y_ - at_[1]) + (c.men ? 0 : 1e6);       // who is indoors only if nobody is out
                         if (d < best) best = d, bx = x_, by = y_, stand = t.key, company = int(k), name = c.name + ", " + t.name;
                     } } else for (auto& t : g.transports) if (t.line) {
                         double left = t.before + (t.now - t.before) * double(t.between) - 100;

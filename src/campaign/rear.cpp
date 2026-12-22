@@ -22,6 +22,11 @@ const Dress folk[kFolk] = {
     {"ammunition point", "", "", "dump", 20},
     {"railhead", "", "", "railhead", 24},
     {"headquarters", "rifles:8", "", "staff", 24},
+    {"barracks gate", "rifles:4", "", "gate", 5},
+    {"squad on the square", "rifles:30", "", "drill", 31},
+    {"stable hands", "", "", "stables", 14},
+    {"motor pool", "", "", "garage", 9},
+    {"rifle range", "rifles:12", "", "range", 14},
 };
 
 namespace {
@@ -59,6 +64,7 @@ Glimpse glimpse(const Campaign& c, const Losses& losses, double x, double y, con
     const Ground& g = *c.ground;
     const int here = g.cellAt(x, y);
     o.ground = c.ground, o.hour = c.hour, o.x = x, o.y = y;
+    for (auto& n : c.nations) o.names.push_back(n.name);
     if (here < 0) return o;
     constexpr int W = Glimpse::kW;
     o.x0 = g.x(here) - Glimpse::kR, o.y0 = g.y(here) - Glimpse::kR;
@@ -89,9 +95,13 @@ Glimpse glimpse(const Campaign& c, const Losses& losses, double x, double y, con
         o.troops.push_back(std::move(t));
     }
     auto open = [&](int cell, uint8_t nation) { return cell >= 0 && (all || !c.enemies(c.player, nation)) && std::hypot(g.mapX(cell) - x, g.mapY(cell) - y) < 24e3; };
+    for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; !u.gone_() && !u.been.empty() && u.been.back().kind == Post::Garrison && std::hypot(g.mapX(u.cell) - x, g.mapY(u.cell) - y) < 220e3 && (all || !known || known(int(i)) >= 600)) {
+        const Type& t = c.types[size_t(u.type)];
+        o.homes.push_back({u.id, int(i), u.nation, u.men, std::max(1, t.men), u.experience, u.tanks, t.kind == Type::Cavalry, t.motorised || t.armoured});
+    }
     for (size_t i = 0; i < c.wings.size(); ++i) if (const Wing& w = c.wings[i]; w.planes > 0 && open(w.cell, w.nation)) o.flocks.push_back({int(i), w.cell, w.planes, w.ready, w.plane, w.nation, w.role, w.sortie});
     for (size_t i = 0; i < c.hqs.size(); ++i) if (const Hq& q = c.hqs[i]; open(q.cell, q.nation) && !c.nations[q.nation].fallen) o.staffs.push_back({int(i), q.cell, q.level, q.nation});
-    for (size_t i = 0; i < c.troops.size(); ++i) if (const Troop& t = c.troops[i]; t.with < 0 && t.men > 0 && t.guns > 0 && c.hour >= t.ready && c.troopTypes[size_t(t.type)].arm == TroopType::Artillery && open(t.cell, t.nation)) {
+    for (size_t i = 0; i < c.troops.size(); ++i) if (const Troop& t = c.troops[i]; t.with < 0 && t.men > 0 && t.guns > 0 && c.war(t.nation) && c.hour >= t.ready && c.troopTypes[size_t(t.type)].arm == TroopType::Artillery && open(t.cell, t.nation)) {
         int facing = 0;                                         // as the divisions of its corps
         for (auto& u : c.units) if (u.hq == t.hq && u.inField()) { facing = u.facing; break; }
         o.heavies.push_back({int(i), t.cell, t.guns, c.troopTypes[size_t(t.type)].calibre, facing, t.nation});

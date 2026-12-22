@@ -110,7 +110,7 @@ enum class Reason : uint8_t { None, Worn, Tired, NoSupply, TooStrong, NoWay, Nei
 // Where a division was and what it did at the end of an hour: what src/campaign/deploy.* needs to know to say where each of its
 // companies is now. Kept until it no longer matters: some hours after it has settled down.
 struct Post {
-    enum Kind : uint8_t { Rest, Line, Assault, March, Loading, Riding, Unloading, Battle, Gone } kind = Rest;
+    enum Kind : uint8_t { Rest, Line, Assault, March, Loading, Riding, Unloading, Battle, Gone, Garrison } kind = Rest;        // Garrison: at peace, in the barracks of its towns
     int8_t facing = 0;
     uint8_t slot = 0, slots = 1;                                // several of one side share a square's width: the how manieth of how many
     uint8_t shut = 0;                                           // the land behind it is not its own: staffs and columns stay close

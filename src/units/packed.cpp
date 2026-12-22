@@ -32,6 +32,7 @@ struct Table {
     std::vector<int> prop;                              // by movement: the model of what the hands hold, -1 for nothing
     std::vector<int> fires[3];                          // kneeling, prone, with the machine gun: as `clips`
     std::vector<Known> looks;                           // what the orders of battle name and enum Model does not
+    Known tanker[3];                                    // who looks out of a tank, by nation
     Known mount[3];                                     // a rider's horse, by nation
 } table;
 
@@ -80,6 +81,7 @@ void Figures::usePack(app::View& v) {
     };
     for (int c = 0; c < kClips; ++c) movements(kClipNames[c], table.clips[c]);
     movements("FireKneel", table.fires[0]), movements("FireProne", table.fires[1]), movements("FireLmg", table.fires[2]);
+    find(p, "GermanTanker", table.tanker[German]), find(p, "PolishTanker", table.tanker[Polish]), find(p, "SovietTanker", table.tanker[Soviet]);
     find(p, "Horse", table.mount[German]), find(p, "HorsePolish", table.mount[Polish]), find(p, "HorseSoviet", table.mount[Soviet]);
     table.looks.resize(size_t(looks()));
     for (int l = 1; l < looks(); ++l) {                         // one name of the orders of battle may stand for several marks
@@ -145,7 +147,16 @@ bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
     const float nx = float(int16_t(f.up & 0xffff)) / 32767, ny = float(int16_t(f.up >> 16)) / 32767;
     Figure u = f;
     u.x += (side + nx * up) * f.scale, u.y += (along + ny * up) * f.scale, u.z += (up - nx * side - ny * along) * f.scale;
-    u.yaw = f.yaw + aim, u.up = 0, u.tint = 0x59787373u, u.travel = 0;
+    u.yaw = f.yaw + aim, u.up = 0, u.travel = 0;
+    if (const Known& t = table.tanker[p.nation]; t.many) {
+        render::Models::Instance o{};
+        o.at = {u.x, u.y, u.z}, o.yaw = u.yaw, o.scale = u.scale, o.model = uint32_t(t.id[hash % uint32_t(t.many)]);
+        const int* look = &table.clips[p.outside ? Stand : Observe][pack.models[o.model].skeleton * 4u];
+        o.pose = pack_->step(look[0], chance(hash) + float(std::fmod(clock_ * 0.1, 1.0)));
+        pack_->add(o, dist);
+        return true;
+    }
+    u.tint = 0x59787373u;                                   // black, out of the plain man
     Pose q;
     q.clip = Observe, q.phase = 0.2f;
     show(bareOf(p.nation), dist, u, q);

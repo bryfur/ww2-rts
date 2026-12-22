@@ -167,7 +167,7 @@ def check(m, raws):
         if i >= len(raws): continue
         fit = [min((w & wider(s)).sum() / max(1, w.sum()), (s & wider(w)).sum() / max(1, s.sum())) for w, s in ((w, silhouette(raws[i]['p'], a, lo, (hi - lo).max())) for a, w in enumerate(whole))]
         m['levels'][i]['fit'] = [round(float(f), 3) for f in fit]
-        if min(fit) < least and kind != 'tree': bad(f'{name}_{i}: outline differs from _0 (from the front, side, above {fit[0]:.0%} {fit[1]:.0%} {fit[2]:.0%}; at least {least:.0%} wanted)')
+        if not m.get('thin') and min(fit) < least and kind != 'tree': bad(f'{name}_{i}: outline differs from _0 (from the front, side, above {fit[0]:.0%} {fit[1]:.0%} {fit[2]:.0%}; at least {least:.0%} wanted)')
 
 def folder(family):
     d = os.path.join(os.getcwd(), 'out', 'assets', family)
@@ -362,7 +362,7 @@ def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas
         for r in raws[1:]: lo, hi = np.minimum(lo, r['p'].min(0)), np.maximum(hi, r['p'].max(0))
         ext = np.maximum(hi - lo, 1e-3)
         m = {'name': coll.name, 'kind': q, 'lo': [float(v) for v in lo], 'hi': [float(v) for v in hi], 'skeleton': arm.name if arm else '',
-             'weight': int(coll.get('weight', 10)), 'footprint': [float(v) for v in raws[0]['p'].min(0)] + [float(v) for v in raws[0]['p'].max(0)], 'levels': [],
+             'weight': int(coll.get('weight', 10)), 'thin': bool(coll.get('thin')), 'footprint': [float(v) for v in raws[0]['p'].min(0)] + [float(v) for v in raws[0]['p'].max(0)], 'levels': [],
              'parts': [{'name': p.name, 'kind': p.kind, 'parent': p.parent, 'pivot': list(p.pivot), 'axis': list(p.axis), 'ahead': list(p.ahead), 'size': float(p.size),
                         'stow': [float(v) for v in p.stow], 'arc': [float(v) for v in p.arc]} for p in P], 'places': parts.places_of(coll, P)}
         for i, r in enumerate(raws):

@@ -105,6 +105,22 @@ public:
     void leave();                                               // the clock runs on
     std::string place;                                          // where it is fought: "Mokra"
     int battles = 0;                                            // so far; layers notice a new one by it
+    // Many battles at once. The one on the table is only the one that papers and orders act on: now(), before(), scene, place,
+    // order(), plan(), guns(). Which one that is opens, closes and changes nothing. Keys are Stand::key's, kBattle + the battle's
+    // number, which it keeps as long as it is open, and in saves.
+    struct Fight {                                              // the campaign layer lists every open battle here, hourly, the greatest first
+        int key = -1;
+        std::string name;                                       // "Mokra"
+        int cell = -1, hour = 0;                                // the war's square, and the hour it was opened
+        std::vector<int> ours, theirs;                          // Campaign::units. Theirs are the truth: show sightings() instead
+        struct Side { int men = 0, tanks = 0, menNow = 0, tanksNow = 0; } us, them;       // when each division came in, those that left included; as last booked
+        bool mine = false;                                      // the player commands: our headquarters there do not plan
+    };
+    std::vector<Fight> fights;
+    int focus = -1;                                             // the interface asks for this battle on the table; -1: none. The campaign layer clears it when that battle has closed
+    struct Command { int key; bool mine; };                     // our headquarters there give no orders of their own, or do again; given back, what the player held is released
+    std::vector<Command> commands;                              // asked by the interface, done by the campaign layer between two minutes
+    // Before that: one battle at a time. These two go when every fight is a battle.
     int takeOver = -1;                                          // a campaign division
     bool handOver = false;
     scenario::Scene scene;                                      // where the battle's ground lies on the map

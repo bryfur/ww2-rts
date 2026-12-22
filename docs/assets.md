@@ -66,7 +66,7 @@ projects their small far texture from the near model, checks everything, writes 
 
 ## What of it is on the graphics card
 
-The pack is larger than what a card should hold. Always there, about 60 MB: the far levels of every model, and of every page of textures a
+The pack is larger than what a card should hold. Always there, about 50 MB: the far levels of every model, and of every page of textures a
 picture of 128 x 128 and below. So anything can be drawn at once, coarse and blurred at worst. The rest comes when it is seen:
 
 - **Shapes**, the first two levels, in pieces of 100,000 vertices at most (2.4 MB with their indices); all of them on a card of its own, up to

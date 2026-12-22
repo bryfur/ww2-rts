@@ -43,20 +43,62 @@ static void hours(const sim::Battle& start, uint64_t seed, int runs) {
             for (int q = 0; q < 4; ++q) sum[size_t(h) * 8 + size_t(q)] += now[q] - last[q], last[q] = now[q], sum[size_t(h) * 8 + 4 + size_t(q)] += state[q];
         }
     }
+    // How full the ammunition of those still fighting is, and what share of them is under fire, by kind.
+    puts("  hour   ammunition: German tanks, rifles, guns; Polish rifles, guns   suppression: German tanks, rifles; Polish west, on the line");
+    for (int h = 0; h < n; ++h) {
+        sim::Battle b = start;
+        b.seed = seed;
+        while (b.tick < std::min(kEnd, kStart + (h + 1) * 60)) b.step();
+        double a[5] = {}, an[5] = {}, s[4] = {}, sn[4] = {};
+        for (auto& c : b.companies) {
+            if (c.gone()) continue;
+            const auto br = sim::types[c.type].branch;
+            const bool pole = c.side == sim::Side::Poland, gun = br == sim::Branch::Artillery, tank = br == sim::Branch::Tank, foot = br == sim::Branch::MotorRifle || br == sim::Branch::MachineGun || br == sim::Branch::Cavalry || br == sim::Branch::Rifle;
+            const int k = gun ? pole ? 4 : 2 : tank ? 0 : foot ? pole ? 3 : 1 : -1, g = foot ? br == sim::Branch::MachineGun ? 1 : 1 : 0;
+            if (k >= 0) a[k] += c.ammo[g] / double(b.capacity(c, g)), ++an[k];
+            const int q = tank ? 0 : !foot ? -1 : !pole ? 1 : c.x / 10 < railAt(b, c.y / 10) - 200 ? 2 : c.x / 10 < railAt(b, c.y / 10) + 700 ? 3 : -1;
+            if (q >= 0) s[q] += c.suppression, ++sn[q];
+        }
+        printf("  %02d:00 ", (kStart + h * 60) / 60);
+        for (int k = 0; k < 5; ++k) printf("%6.0f %%", an[k] ? 100 * a[k] / an[k] : 0);
+        printf("   ");
+        for (int k = 0; k < 4; ++k) printf("%6.0f", sn[k] ? s[k] / sn[k] : 0);
+        puts("");
+    }
     puts("  hour    German men  tanks  Polish men  guns | broken German, Polish; Poles west, Germans east of the line");
     for (int h = 0; h < n; ++h) {
         const double* d = &sum[size_t(h) * 8];
         printf("  %02d:00 %10.0f %7.1f %10.0f %6.1f | %6.1f %6.1f %8.1f %6.1f\n", (kStart + h * 60) / 60, d[0] / runs, d[2] / runs, d[1] / runs, d[3] / runs, d[4] / runs, d[5] / runs, d[6] / runs, d[7] / runs);
     }
 }
+static void picture(const sim::Battle& b) {
+    // The ground from Wilkowiecko to Miedzno, 120 m a letter: ~ wood, # houses, | railway, = crossing; units on top.
+    for (int y = 14400; y > 6000; y -= 200) {
+        std::string row;
+        for (int x = 6500; x < 16800; x += 120) {
+            int c = b.ground.coverAt(x, y), e = 0;
+            for (int q = 0; q < 120; q += 32) for (int z = 0; z < 200; z += 32) e = std::max<int>(e, b.ground.edge[b.ground.at((x + q) / 32, (y + z) / 32)]);
+            char k = e == 2 ? '=' : e ? '|' : c == sim::Wood ? '~' : c == sim::Buildings ? '#' : c == sim::Water ? 'w' : '.';
+            for (auto& u : b.companies) if (u.x / 10 >= x && u.x / 10 < x + 120 && u.y / 10 >= y && u.y / 10 < y + 200) {
+                auto br = sim::types[u.type].branch;
+                k = u.side == sim::Side::Germany ? 'G' : br == sim::Branch::Artillery ? 'A' : br == sim::Branch::AntiTank ? 't' : br == sim::Branch::MachineGun ? 'm' : br == sim::Branch::Train ? 'T' : 'P';
+            }
+            row += k;
+        }
+        puts(row.c_str());
+    }
+}
 static int median(std::vector<int> v) { std::sort(v.begin(), v.end()); return v[v.size() / 2]; }
 
 int main(int argc, char** argv) {
+    setvbuf(stdout, nullptr, _IOLBF, 0);
     std::string data = std::string(getenv("WW2_DATA") ? getenv("WW2_DATA") : std::string(getenv("HOME")) + "/ww2-data");
     int runs = 200;
     uint64_t seed = 1;
     unsigned threads = std::thread::hardware_concurrency();
-    bool log = false, whatIf = false, staffs = false, byHour = false;
+    bool log = false, whatIf = false, staffs = false, byHour = false, brief = false, ticks = false;
+    uint32_t without = 0;
+    int look = 0;
     Options logged;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
@@ -67,10 +109,20 @@ int main(int argc, char** argv) {
         else if (a == "--what-if") whatIf = true;
         else if (a == "--threads" && i + 1 < argc) threads = unsigned(atoi(argv[++i]));
         else if (a == "--hours") byHour = true;
+        else if (a == "--without" && i + 1 < argc) {
+            static const std::pair<const char*, uint32_t> names[] = {{"gaps", sim::Battle::Gaps}, {"digging", sim::Battle::Digging}, {"woods", sim::Battle::Woods}, {"stealth", sim::Battle::Stealth},
+                                                                      {"fear", sim::Battle::Fear}, {"ammunition", sim::Battle::Ammunition}, {"weariness", sim::Battle::Weariness}, {"recovery", sim::Battle::Recovery}, {"shells", sim::Battle::Shells}, {"racks", sim::Battle::Racks}};
+            const std::string n = argv[++i];
+            for (auto& [name, bit] : names) if (n == name) without |= bit;
+        }
+        else if (a == "--at" && i + 1 < argc) { int h = 0, m = 0; sscanf(argv[++i], "%d:%d", &h, &m), look = h * 60 + m, log = true; }
+        else if (a == "--ticks") ticks = true;
+        else if (a == "--brief") brief = true;
         else if (a == "--staffs") staffs = true;
         else if (a == "--german-staff") logged.germanStaff = true;
         else if (a == "--polish-staff") logged.polishStaff = true;
         else if (a == "--together") logged.together = true;
+        else if (a == "--round") logged.round = true;
         else if (a == "--scouting") logged.scouting = true;
         else if (a == "--no-train") logged.train = false;
         else return fprintf(stderr, "battle [--data DIR] [--runs N] [--seed S] [--what-if] [--staffs] [--log or --hours [--german-staff] [--polish-staff] [--together] [--scouting] [--no-train]]\n"), 2;
@@ -83,26 +135,22 @@ int main(int argc, char** argv) {
     auto prepare = [&](const Options& o, sim::Battle& b) {
         Scene s;
         if (!mokra(world, b, s, o)) { fprintf(stderr, "no railway at Mokra in the map data\n"); exit(1); }
+        b.without = without;
     };
     if (log) {
         sim::Battle b, end;
         prepare(logged, b);
-        // The ground from Wilkowiecko to Miedzno, 120 m a letter: ~ wood, # houses, | railway, = crossing; units on top.
-        for (int y = 14400; y > 6000; y -= 200) {
-            std::string row;
-            for (int x = 6500; x < 16800; x += 120) {
-                int c = b.ground.coverAt(x, y), e = 0;
-                for (int q = 0; q < 120; q += 32) for (int z = 0; z < 200; z += 32) e = std::max<int>(e, b.ground.edge[b.ground.at((x + q) / 32, (y + z) / 32)]);
-                char k = e == 2 ? '=' : e ? '|' : c == sim::Wood ? '~' : c == sim::Buildings ? '#' : c == sim::Water ? 'w' : '.';
-                for (auto& u : b.companies) if (u.x / 10 >= x && u.x / 10 < x + 120 && u.y / 10 >= y && u.y / 10 < y + 200) {
-                    auto br = sim::types[u.type].branch;
-                    k = u.side == sim::Side::Germany ? 'G' : br == sim::Branch::Artillery ? 'A' : br == sim::Branch::AntiTank ? 't' : br == sim::Branch::MachineGun ? 'm' : br == sim::Branch::Train ? 'T' : 'P';
-                }
-                row += k;
-            }
-            puts(row.c_str());
-        }
+        picture(b);
         printf("%zu companies, %zu battalions\n", b.companies.size(), b.battalions.size());
+        if (look) {
+            b.seed = seed;
+            while (b.tick < look) b.step();
+            picture(b);
+            for (auto& c : b.companies) if (!c.gone() && (c.fired || c.suppression > 50 || c.moving))
+                printf("  %-18s %4d men  %3d vehicles  coh %4d  sup %4d  seen %4d  dug %3d  order %d state %d  ammo %4d %4d  at %.1f %.1f km  fires at %s\n", c.name.c_str(), c.men, c.vehiclesRunning(), c.cohesion, c.suppression, c.seen, c.dug, int(c.order),
+                       int(c.state), c.ammo[0], c.ammo[1], c.x / 1e4, c.y / 1e4, c.target >= 0 ? b.companies[size_t(c.target)].name.c_str() : c.aimed ? "(plan)" : "-");
+            return 0;
+        }
         Result r = fight(b, seed, &end);
         for (auto& e : end.events) printf("%02d:%02d  %s\n", e.tick / 60, e.tick % 60, e.text.c_str());
         const char* st[] = {"ready", "stalled", "withdrawing", "routed", "gone"};
@@ -112,11 +160,33 @@ int main(int argc, char** argv) {
             puts("");
         }
         puts("  what did the damage            German men  vehicles  Polish men  vehicles");
-        for (int w = 0; w < 15; ++w) { auto& t = end.tally[w]; if (t.men[0] + t.men[1] + t.machines[0] + t.machines[1] > 0.5) printf("  %-28s %10.0f %9d %11.0f %9d\n", sim::weapons[w].name, t.men[0], t.machines[0], t.men[1], t.machines[1]); }
+        for (int w = 0; w < 20; ++w) { auto& t = end.tally[w]; if (t.men[0] + t.men[1] + t.machines[0] + t.machines[1] > 0.5) printf("  %-28s %10.0f %9d %11.0f %9d\n", w == sim::Battle::byBombs ? "bombs" : w == sim::Battle::byTracks ? "tanks over them" : w == sim::Battle::byStorm ? "at close quarters" : sim::weapons[w].name, t.men[0], t.machines[0], t.men[1], t.machines[1]); }
         printf("%s; crossed %d; Polish men %d guns %d; German men %d tanks out %d (wrecked %d)\n", r.held ? "railway held" : "railway LOST", r.crossed, r.polishLost, r.polishGuns, r.germanLost, r.tanksOut, r.tanksWrecked);
         return 0;
     }
 
+    if (ticks) {                                                // how long a minute of battle takes to work out
+        sim::Battle b;
+        prepare(logged, b);
+        std::vector<double> ms;
+        std::vector<std::pair<double, int>> worst;
+        for (int k = 0; k < std::min(runs, 10); ++k) {
+            sim::Battle f = b;
+            f.seed = seed + uint64_t(k);
+            while (f.tick < kEnd) {
+                const auto t0 = std::chrono::steady_clock::now();
+                f.step();
+                ms.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+                worst.push_back({ms.back(), f.tick});
+            }
+        }
+        std::sort(ms.begin(), ms.end()), std::sort(worst.rbegin(), worst.rend());
+        auto at = [&](double q) { return ms[size_t(q * double(ms.size() - 1))]; };
+        printf("%zu minutes of battle: median %.3f ms, 95 %% %.2f, 99 %% %.2f, longest %.2f ms\n", ms.size(), at(0.5), at(0.95), at(0.99), ms.back());
+        for (size_t k = 0; k < std::min<size_t>(8, worst.size()); ++k) printf("  %.1f ms at %02d:%02d", worst[k].first, worst[k].second / 60, worst[k].second % 60);
+        puts("");
+        return 0;
+    }
     if (byHour) {
         sim::Battle b;
         prepare(logged, b), hours(b, seed, std::min(runs, 20));
@@ -124,8 +194,8 @@ int main(int argc, char** argv) {
     }
     struct Case { const char* name; Options o; };
     std::vector<Case> cases = {{"as it happened", {}}};
-    if (whatIf) cases.push_back({"no armoured train", {false, false, false}}), cases.push_back({"Germans scout first", {true, true, false}}), cases.push_back({"Germans attack together", {true, false, true}});
-    if (staffs) cases.push_back({"German staff plans", {true, false, false, true, false}}), cases.push_back({"Polish staff plans", {true, false, false, false, true}}), cases.push_back({"German staff, positions scouted", {true, true, false, true, false}}), cases.push_back({"both staffs plan", {true, false, false, true, true}});
+    if (whatIf) cases.push_back({"no armoured train", {false, false, false}}), cases.push_back({"Germans scout first", {true, true, false}}), cases.push_back({"Germans attack together", {true, false, true}}), cases.push_back({"Germans go round by Izbiska", {true, false, false, false, false, true}}), cases.push_back({"round by Izbiska, no train", {false, false, false, false, false, true}});
+    if (staffs) cases.push_back({"German staff plans", {true, false, false, true, false}}), cases.push_back({"Polish staff plans", {true, false, false, false, true}}), cases.push_back({"German staff, positions scouted", {true, true, false, true, false}}), cases.push_back({"round by Izbiska, Polish staff", {true, false, false, false, true, true}}), cases.push_back({"together, Polish staff", {true, false, true, false, true, false}}), cases.push_back({"both staffs plan", {true, false, false, true, true}});
     int bad = 0;
     for (auto& k : cases) {
         sim::Battle b;
@@ -138,9 +208,14 @@ int main(int argc, char** argv) {
             pool.emplace_back([&] { for (int i; (i = next++) < runs;) r[size_t(i)] = fight(b, seed + uint64_t(i)); });
         for (auto& t : pool) t.join();
         double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
-        std::vector<int> pl, ge, tk, wr, gu;
-        int held = 0, crossed = 0, north = 0;
-        for (auto& q : r) held += q.held, crossed += q.crossed, north += q.north, pl.push_back(q.polishLost), ge.push_back(q.germanLost), tk.push_back(q.tanksOut), wr.push_back(q.tanksWrecked), gu.push_back(q.polishGuns);
+        std::vector<int> pl, ge, tk, wr, gu, pw;
+        int held = 0, crossed = 0, north = 0, bridge = 0;
+        for (auto& q : r) held += q.held, crossed += q.crossed, north += q.north, bridge += q.across >= 3, pl.push_back(q.polishLost), ge.push_back(q.germanLost), tk.push_back(q.tanksOut), wr.push_back(q.tanksWrecked), gu.push_back(q.polishGuns), pw.push_back(q.prisoners);
+        if (brief) {
+            printf("%-31s held %3d %%  bridgehead %3d %%  viaduct %3d %%  Izbiska %3d %%  Polish %5d (%d taken)  guns %2d  German %5d  tanks %4d  (%.1f s)\n", k.name, held * 100 / runs, bridge * 100 / runs, crossed * 100 / runs, north * 100 / runs,
+                   median(pl), median(pw), median(gu), median(ge), median(tk), secs);
+            continue;
+        }
         printf("%s: %d battles in %.1f s\n", k.name, runs, secs);
         auto line = [&](const char* what, int got, const char* unit, int lo, int hi, const char* history) {
             bool ok = got >= lo && got <= hi;

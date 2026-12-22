@@ -34,7 +34,7 @@ void Ui::endDays(app::Game& g, const std::string& why, int cell, bool said) {
     const int gone = g.war->hour - run_.from;
     if (!said && !why.empty()) {
         const Spot at = cell >= 0 ? Spot{g.war->ground->mapX(cell), g.war->ground->mapY(cell)} : Spot{};
-        call(g, why, (gone >= 24 * 28 || (run_.byDay && gone >= 24) ? "" : days(gone)) + (run_.byDay && gone >= 24 ? "While a front of ours moves, N goes a day at a time." : ""), at);
+        call(g, why, run_.byDay && gone >= 24 ? "While a front of ours moves it goes a day at a time." : gone >= 28 * 24 ? "F8 shows what there is to do." : days(gone), at);
     }
     g.report("next: " + (why.empty() ? wire_ : why) + say(" (%s, %02d:00, after %d hours)", dateOf(g.war->hour / 24).c_str(), g.war->hour % 24, gone));
 }
@@ -51,7 +51,7 @@ void Ui::everyHour(app::Game& g) {
     const News* great = nullptr;
     for (size_t i = heard; i < news_.size(); ++i) if (news_[i].weight > weight) great = &news_[i], weight = great->weight;
     if (weight) run_.marks[c.hour / 24] = std::max(run_.marks[c.hour / 24], weight);
-    if (menu_ || end_ || day_ || morning_) return endDays(g, "A report");
+    if (menu_ || end_ || day_ || morning_) return endDays(g, end_ || day_ ? "The account of the campaign" : morning_ ? "The morning report" : "Stopped");
     // Papers that ask him: a new one, one that is due tomorrow, one that holds without him after this hour.
     const app::Paper* asks = nullptr;
     for (auto& q : g.papers) if (q.kind == app::Paper::Question) {
@@ -73,7 +73,7 @@ void Ui::everyHour(app::Game& g) {
     // What he has signed himself comes back as news when it is done: that needs him no more.
     if (great && weight >= 2 && quiet_.great() && !signed_.count(great->text)) return call(g, great->text, days(c.hour - run_.from), great->placed ? great->at : Spot{}), endDays(g, "", -1, true);
     if (!run_.byDay && quiet_.moving(c)) run_.byDay = true, run_.until = std::min(run_.until, c.hour + 24);
-    if (c.hour >= run_.until) return endDays(g, run_.byDay ? "A day, and nothing that needed you" : "A month, and nothing that needed you");
+    if (c.hour >= run_.until) return endDays(g, run_.byDay ? "A day has gone by" : "A month, and nothing that needed you");
 }
 
 // His hand stops it: whatever he does then, he does with the clock standing. A click does nothing else, for it was not aimed.
@@ -85,6 +85,19 @@ bool Ui::stayHand(app::Game& g, const SDL_Event& e) {
     if (click) return moved_ = boxing_ = rightDown_ = false, onPaper_ = mine_ = true;
     mod_ = e.key.mod;
     return e.key.key == SDLK_SPACE || e.key.key == SDLK_N || e.key.key == SDLK_ESCAPE || e.key.key == SDLK_RETURN;
+}
+
+// Beside the clock, for whoever does not know the key.
+void Ui::daysTab(Paint& p, app::Game& g) {
+    const float s = p.s, x1 = std::floor(p.v.w / 2 - 231 * s), x0 = x1 - 84 * s;
+    if (!aloft_ || run_.on || !g.war || modal() || (papers_ && army_.x1 + 6 * s > x0)) return;
+    const Rect r{x0, 6 * s, x1, 28 * s};
+    p.t.paper(r.x0, r.y0, r.x1, r.y1, kPaper, 5 * s, s, 23);
+    if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, kWash);
+    const float cx = r.x0 + 10 * s, cy = (r.y0 + r.y1) / 2;
+    for (float d : {0.0f, 8.0f}) p.t.line(cx + d * s, cy, cx + (d + 8) * s, cy, 11 * s, 0, {kBlue});
+    p.type(r.x0 + 32 * s, r.y0 + 16 * s, "run on", 13, kInk);
+    hots_.push_back({r, [this, &g] { runOn(g); }, {}, "next"});
 }
 
 // The calendar under the clock while the days go by: the day in great figures, a stroke for each day until it stops at the latest, and the last lines of the diary.

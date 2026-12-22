@@ -422,6 +422,7 @@ private:
     void runDays(app::Game&), everyHour(app::Game&), endDays(app::Game&, const std::string& why, int cell = -1, bool said = false);
     bool stayHand(app::Game&, const SDL_Event&);
     bool daysSlip(Paint&, app::Game&);
+    void daysTab(Paint&, app::Game&);
     int rings_ = 0;                                             // calls so far
     double calledAt_ = -100;                                    // the last slip from the field that did not hold the clock
     std::string wireSays_;                                      // who does what about it

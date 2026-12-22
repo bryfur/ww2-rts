@@ -123,6 +123,7 @@ void Ui::clockSheet(Paint& p, app::Game& g) {
     p.t.box(lx - 6 * s, ly - 1 * s, lx + 6 * s, ly + 8 * s, ink);
     p.t.line(lx - 4 * s, ly - 1 * s, lx - 4 * s, ly - 6 * s - up, 1.8f * s, ink), p.t.line(lx - 4 * s, ly - 6 * s - up, lx + 4 * s, ly - 6 * s - up, 1.8f * s, ink), p.t.line(lx + 4 * s, ly - 6 * s - up, lx + 4 * s, ly - (on ? 1 : 4) * s - up, 1.8f * s, ink);
     hots_.push_back({lock, [this, &g] { lock_(g); }, {}, "lock"});
+    daysTab(p, g);
 }
 // In words that need no sum: so many times as fast as life, or how long an hour or a day takes.
 std::string Ui::paceWords(double times) {

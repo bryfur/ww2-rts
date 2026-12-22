@@ -578,6 +578,18 @@ void Fights::serve(Campaign& c, Fight& f) {
         else if (u.mission == Mission::Attack && !u.path.empty()) want = sim::Mission::Attack;
         if (to < 0 && want != sim::Mission::Hold) to = u.path.size() >= 2 ? u.path[u.path.size() - 2] : u.path.size() == 1 ? u.path[0] : -1;
         if (to < 0) want = sim::Mission::Hold;                  // nowhere to go yet
+        // Whoever has too few companies left to lead an attack holds, whatever his army wants: those with half their men and some spirit
+        // are to be a third at least. The two limits are combat's: weaker ones do not go forward any more.
+        if (want == sim::Mission::Attack) {
+            int all = 0, fit = 0;
+            for (int i : s->companies) {
+                const auto& k = b.companies[size_t(i)];
+                const auto& ty = sim::types[size_t(k.type)];
+                if (ty.branch != sim::Branch::Rifle && ty.branch != sim::Branch::MotorRifle && ty.branch != sim::Branch::Cavalry && ty.branch != sim::Branch::Tank) continue;
+                ++all, fit += !k.gone() && k.men * 2 >= ty.men && k.cohesion >= 560;
+            }
+            if (fit * 3 < all) want = sim::Mission::Hold, c.units[size_t(m.unit)].assault = -1, c.units[size_t(m.unit)].reason = Reason::Worn;
+        }
         if (want == sim::Mission::Hold) {
             if (q.mission == sim::Mission::Hold && !q.lines.empty()) { b.direct(s->hq, q.mission, q.goalX, q.goalY, std::vector<sim::Line>(q.lines), q.start, b.tick + 24 * 60); continue; }
             // Where it stands now, towards the enemy next to it.

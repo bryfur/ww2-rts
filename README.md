@@ -15,7 +15,7 @@ Now: the map, and the Battle of Mokra on it.
 | Right drag, WASD, arrows | Move the map; Shift is faster |
 | Middle drag, Q and E (held), R and F | Turn and tilt |
 | E (tapped) | Germany's war economy |
-| Home, C | Back to all of Europe; to the units selected |
+| Home, C | To the front, and again to all of Europe; to the units selected |
 | Space, 1 to 4, + and - | Pause; your speed. Below 20 km it is the field's (1, 3, 10 or 60 times real time), above 30 km the map's (a day in 2 minutes, 30, 10 or 5 seconds); each is remembered. Looking closely slows the clock, and it says so |
 | K | Lock the clock at your speed, however close you look |
 | Left click, left drag, double click | Select a company, all in a box, a battalion; Shift adds or takes out |

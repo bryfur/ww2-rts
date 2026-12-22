@@ -69,6 +69,7 @@ class Wing:
             with p.levels(3): p.shell([(x, y, z + .05) for x, y, z in v] + [(x, y, z - .02) for x, y, z in v], [q if sd > 0 else q[::-1] for q in f] + [tuple(k + 6 for k in (q[::-1] if sd > 0 else q)) for q in f], mat, None, False)
         return s
     def draw(s, p, mat, sides=(1, -1), M=None):
+        if len(s.st) > 3: p.props['cage'] = max(p.props.get('cage', 0), min(.2, .05 + .155 * max(q[2] * q[4] for q in s.st)))      # seen from afar a deep wing lies well inside the near one: the bake must begin above the marks on that
         for sd in sides:
             def go(level, sd=sd):
                 foil = (FOIL, [FOIL[i] for i in (0, 2, 3, 5)], [FOIL[i] for i in (0, 3, 5)], [FOIL[i] for i in ((0, 3, 5) if max(q[2] for q in s.st) > 1.6 else (0, 5))])[level]
@@ -106,21 +107,28 @@ class Wing:
 
 
     def afar(s, p, o, mat, side, k):
-        """The same as one or two flat pieces on the wing of level 2, whose upper side has a single crest: the texture of the far levels has a dozen points for a whole cross. o: convex."""
-        def crest(q): _, le, c, _, _ = s.section(q[1]); return le - .32 * c - q[0]          # above 0: behind the crest
-        def high(x, y):
-            _, le, c, z, t = s.section(y); u = max(0, min(1, (le - x) / c)); d = min(u / .32, (1 - u) / .68) * t * c * .62
-            return z + side * ((d if side > 0 else d * s.under) + .010 + .014 * k)
+        """The same in a few flat pieces on the simpler wings of levels 1 and 2: small triangles each with their own scrap of the far texture bleed into one another. o: convex."""
         if sum(o[i - 1][0] * o[i][1] - o[i][0] * o[i - 1][1] for i in range(len(o))) < 0: o = o[::-1]
-        for way in (1, -1):
-            v = []
-            for i in range(len(o)):
-                a, b = o[i - 1], o[i]; ga, gb = crest(a) * way, crest(b) * way
-                if ga * gb < 0: t = ga / (ga - gb); v.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
-                if gb >= 0: v.append(b)
-            if len(v) < 3 or abs(sum(v[i - 1][0] * v[i][1] - v[i][0] * v[i - 1][1] for i in range(len(v)))) < 1e-3: continue
-            f = [tuple(range(len(v)))]
-            with p.levels(2): p.shell([(x, y, high(x, y)) for x, y in v], f if side > 0 else [q[::-1] for q in f], mat, None, False)
+        def cut(v, line, way):                                  # the part of v that lies behind (1) or before (-1) a line along the wing
+            def g(q): _, le, c, _, _ = s.section(q[1]); return (le - line * c - q[0]) * way
+            w = []
+            for i in range(len(v)):
+                a, b = v[i - 1], v[i]; ga, gb = g(a), g(b)
+                if ga * gb < 0: t = ga / (ga - gb); w.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+                if gb >= 0: w.append(b)
+            return w
+        for level, foil in ((1, [FOIL[i] for i in (0, 2, 3, 5)]), (2, [FOIL[i] for i in (0, 3, 5)])):
+            if level == 2 and side < 0: continue
+            for a, b in zip(foil, foil[1:]):
+                v = cut(o, a[0], 1) if a[0] > 0 else o
+                if len(v) > 2 and b[0] < 1: v = cut(v, b[0], -1)
+                if len(v) < 3 or abs(sum(v[i - 1][0] * v[i][1] - v[i][0] * v[i - 1][1] for i in range(len(v)))) < 1e-3: continue
+                w = []
+                for x, y in v:
+                    _, le, c, z, t = s.section(y); u = max(a[0], min(b[0], (le - x) / c)); d = (a[1] + (b[1] - a[1]) * (u - a[0]) / (b[0] - a[0])) * t * c * .62
+                    w.append((x, y, z + side * ((d if side > 0 else d * s.under) + .010 + .012 * k)))
+                f = [tuple(range(len(w)))]
+                with p.levels(level): p.shell(w, f if side > 0 else [q[::-1] for q in f], mat, None, False)
 
 
 def fin(p, pts, t, mat, M=None):
@@ -153,8 +161,8 @@ def balken(p, wing, x, y, r, side=1, bar=None, M=None):
     """On a wing. The cross of 1935 to 1939, in all six places: a black core a quarter as wide as the whole is long, narrow white edges, open ends (photographs of the He 111 dated September 1939, Bundesarchiv 101I-317).
     Broad white edges below the wings and on the body came with the order of 18 October 1939, very large crosses on the wings in and after the Polish campaign."""
     def put(o, m, k):
-        wing.mark(p, o, m, side, .004 + .004 * k, M)
-        if not M and side > 0: wing.afar(p, o, m, side, k)
+        wing.mark(p, o, m, side, .004 + .004 * k, M, (0, 1) if M else (0,))
+        if not M: wing.afar(p, o, m, side, k)
     cross_(p, put, (x, y), r, wide=.70, rim=.10)
 
 
@@ -342,7 +350,7 @@ def exact(g, length, span):
     return g
 
 
-def patch(p, o, put, mat, up=True, n=3):
+def patch(p, o, put, mat, up=True, n=3, levels=(0, 1)):
     """A flat figure laid on a curved skin: outline o (u, v) counter-clockwise round its middle, cut into small triangles; put(u, v) gives the place on the skin. up: its face looks along u x v."""
     c = (sum(q[0] for q in o) / len(o), sum(q[1] for q in o) / len(o)); v, f = [], []
     for i in range(len(o)):
@@ -353,7 +361,7 @@ def patch(p, o, put, mat, up=True, n=3):
             for t in range(r + 1):
                 f.append((row[r] + t, row[r + 1] + t, row[r + 1] + t + 1))
                 if t < r: f.append((row[r] + t, row[r + 1] + t + 1, row[r] + t + 1))
-    with p.levels(0, 1): p.shell(v, f if up else [q[::-1] for q in f], mat, None, False)
+    with p.levels(*levels): p.shell(v, f if up else [q[::-1] for q in f], mat, None, False)
 
 
 def on_wing(wing, side=1, lift=.017):
@@ -366,8 +374,9 @@ def on_fin(y, s, t=.05): return lambda k: (lambda u, v: (u, y + s * (t + .004 * 
 def disc(p, where, c, rings, n=14):
     """A roundel: rings = [(radius, material)...] from the outside in."""
     put, up = where
-    for k, (r, mat) in enumerate(rings): patch(p, [(c[0] + r * cos(tau * i / n), c[1] + r * sin(tau * i / n)) for i in range(n)], put(k + 1), mat, up, 2 if r < .5 else 3)
-    if up and hasattr(put, 'wing') and rings[0][0] > .3:
+    far = hasattr(put, 'wing')
+    for k, (r, mat) in enumerate(rings): patch(p, [(c[0] + r * cos(tau * i / n), c[1] + r * sin(tau * i / n)) for i in range(n)], put(k + 1), mat, up, 2 if r < .5 else 3, (0,) if far else (0, 1))
+    if far:
         for k, (r, mat) in enumerate(rings): put.wing.afar(p, [(c[0] + r * cos(tau * (i + .5) / 8), c[1] + r * sin(tau * (i + .5) / 8)) for i in range(8)], mat, 1 if up else -1, k + 1)
 
 

@@ -69,6 +69,7 @@ ready on 1 September; outline: later).
 | `growth_1936_1939.tsv` | What the armies took to grow, 99 steps with an id: men, officers, arms, months, law, and the cause in `needs` |
 | `mobilise.tsv` | Days from the order to readiness, wave by wave, for 1936 and for 1938 or 1939 |
 | `officers.tsv`, `purge_1937.tsv` | Officers and sergeants of the armies and what the schools gave; the Soviet purge by rank |
+| `purge_effect.tsv` | What the purge took from the skill of the Soviet staffs, step by step: the steps from the dismissals by year, the size ours |
 | `forts_years.tsv` | The fortified lines by date: planned, finished, begun; the Czechoslovak works zone by zone |
 | `units_1938-10-01.tsv`, `positions_1938-10-01.tsv`, `positions_forts_1938-10-01.tsv`, `division_types_1938.tsv`, `armies_1938.tsv` | Germany, Czechoslovakia and France on 1 October 1938. See "1938" |
 | `company_types_1938.tsv`, `company_layout_1938.tsv` | The companies of the Czechoslovak formations |

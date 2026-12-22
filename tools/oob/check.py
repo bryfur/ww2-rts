@@ -120,6 +120,7 @@ COLUMNS = {
     "forts_years": "nation line section lat lon lat2 lon2 date class planned finished begun workers note source confidence",
     "officers": "nation date kind officers ncos men schools_a_year source confidence note",
     "mobilise": "nation start wave days divisions men_from source confidence note",
+    "purge_effect": "from until staffs source confidence note",
     "purge_1937": "rank in_1936 shot died_in_prison suicides came_back victims source confidence note",
     "spain_armies": "side date men volunteers formations aircraft tanks guns source confidence note",
     "spain_aid": "to giver what from until men most_at_once aircraft tanks guns trucks cost needs source confidence note",
@@ -1058,6 +1059,13 @@ def check_growth(units, units36):
         number(r, "lat", w, 35, 44), number(r, "lon", w, -10, 5)
         words(r, w, to="government rebels", confidence=" ".join(CONFIDENCE))
         sources_known(r, keys, w)
+    last = ""
+    for r in table("purge_effect"):
+        w = f"purge_effect {r['from']}"
+        date(r, "from", w), date(r, "until", w), number(r, "staffs", w, 0, 100), sources_known(r, keys, w)
+        if not last < r["from"] < r["until"]:
+            errors.append(f"{w}: the days do not follow one another")
+        last = r["until"]
     for r in table("purge_1937"):
         if sum(float(r[k]) for k in ("shot", "died_in_prison", "suicides", "came_back")) != float(r["victims"]):
             errors.append(f"purge, {r['rank']}: {r['victims']} victims are not the sum")

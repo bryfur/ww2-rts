@@ -147,7 +147,7 @@ def turret(v):
     if L == 3: pts = [(.76, .60, .20), (.45, .70, 0), (-.10, .92, 0), (-.95, .5, 0), (.54, .56, .50), (-.80, .45, .575)]
     t.convex([(x, s * y, z(h)) for x, y, h in pts for s in (1, -1)], lod=3, skip=lambda n, c: n.z < -.9)
     if L == 0: t.lathe([(0, .90), (.03, .90)], 20, (TX, 0, ROOF - .01), mat='dark')
-    cupola(t, (-.57, 0, z(.565)), .365, .345, 5, sides=14, base=.375, drop=.35 if L < 2 else .02)
+    cupola(t, (-.57, 0, z(.565)), .365, .345, 5, sides=13, base=.375, drop=.35 if L < 2 else .02)
     # The gun in its rounded shield, let into the front plate, with the machine gun beside it
     g = v.part('gun', (.56, 0, 1.97), 'turret'); gz = 1.97
     if L < 2:

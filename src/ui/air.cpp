@@ -206,7 +206,9 @@ void Ui::airSheet(Paint& p, app::Game& g) {
     int ready[5] = {}, planes[5] = {}, start[5] = {}, have = 0, idle = 0;
     struct Task { int zone; Sortie what; int planes; };
     std::vector<Task> tasks;
+    AirToll toll;                                               // since the war began, today with it
     for (auto& k : c.wings) if (flies(g, k, h)) {
+        for (auto n : {&AirToll::flown, &AirToll::lost, &AirToll::hurt, &AirToll::shot, &AirToll::cuts, &AirToll::tons}) toll.*n += k.today.*n + k.total.*n;
         const int r = int(k.role);
         ready[r] += k.ready, planes[r] += k.planes, start[r] += k.start, have += k.planes;
         if (k.zone < 0 || k.sortie == Sortie::Rest) { idle += k.ready; continue; }
@@ -214,11 +216,19 @@ void Ui::airSheet(Paint& p, app::Game& g) {
         if (it == tasks.end()) tasks.push_back({k.zone, k.sortie, k.ready}); else it->planes += k.ready;
     }
     std::stable_sort(tasks.begin(), tasks.end(), [](auto& a, auto& b) { return a.planes > b.planes; });
+    std::vector<std::string> came;                              // what came of it all
+    if (toll.flown) {
+        came.push_back(thousands(toll.flown) + say(" flights, %s aircraft lost", thousands(toll.lost).c_str()));
+        std::string t;
+        auto also = [&](int n, const std::string& what) { if (n) t += (t.empty() ? "" : ", ") + thousands(n) + what; };
+        also(toll.shot, " destroyed on the ground"), also(toll.cuts, toll.cuts == 1 ? " junction cut" : " junctions cut"), also(toll.tons, " t flown in");
+        if (!t.empty()) came.push_back(t);
+    }
     int kindsHere = 0;
     for (int n : start) kindsHere += n > 0;
-    const float space = (p.v.h - army_.y1) / s - 24 - 62 - float(kindsHere) * 17 - 30 - 44;
+    const float space = (p.v.h - army_.y1) / s - 24 - 62 - float(kindsHere) * 17 - 30 - 44 - (came.empty() ? 0 : 8 + float(came.size()) * 16);
     const size_t show = std::min<size_t>(tasks.size(), size_t(std::clamp(space / 34, 1.0f, 5.0f)));
-    const float high = (62 + float(kindsHere) * 17 + 12 + 20 + (show ? float(show) * 34 : 18) + (tasks.size() > show ? 16 : 0) + 42) * s;
+    const float high = (62 + float(kindsHere) * 17 + 12 + 20 + (show ? float(show) * 34 : 18) + (tasks.size() > show ? 16 : 0) + 42 + (came.empty() ? 0 : 8 + float(came.size()) * 16)) * s;
     const float x0 = kEdge * s, y0 = p.v.h - kEdge * s - high;
     unit_ = {x0, y0, x0 + w, y0 + high};
     const Laid laid = lay(p, 3);
@@ -238,6 +248,8 @@ void Ui::airSheet(Paint& p, app::Game& g) {
         p.gauge({x + 184 * s, y - 8 * s, r, y}, float(ready[k]) / float(start[k]), ready[k] * 2 < start[k] ? kRed : alpha(kInk, 0.75f));
         y += 17 * s;
     }
+    if (!came.empty()) for (y += 5 * s; auto& t : came) p.sign(x, y, t, 12.5f), y += 16 * s;
+    if (!came.empty()) y += 3 * s;
     y += 8 * s;
     p.sign(x, y, c.war(g.nation) ? "Today" : "On its fields", 12, kFaint);
     if (idle && show) p.sign(r, y, say("%d stay on the ground", idle), 12, kFaint, Right);
@@ -254,22 +266,22 @@ void Ui::airSheet(Paint& p, app::Game& g) {
         std::string what = std::string(kFlights[int(t.what)]) + ", " + c.place(cell);
         while (what.size() > 4 && p.t.width(what, {13 * s, 0, 0, 0, Text::Typewriter}) > r - x - 34 * s) chop(what);
         p.type(x, y, what, 13, kBlue), p.type(r, y, say("%d", t.planes), 13, kInk, Right);
-        std::string came;                                       // what the troops there have of it
+        std::string gain;                                       // what the troops there have of it
         bool bad = false;
         if (side >= 0 && size_t(t.zone) < zones.size()) {
             const Zone& z = zones[size_t(t.zone)];
-            if (t.what == Sortie::Support) came = say("attacks there gain %d %%", int(z.support[side]));
-            else if (t.what == Sortie::Interdiction) came = say("the enemy there marches %d %% slower", int(z.harm[side]));
-            else if (t.what == Sortie::Superiority) came = z.control == side ? "the sky there is ours" : z.control < 0 ? "nobody rules the sky there" : "the sky there is the enemy's", bad = z.control >= 0 && z.control != side;
+            if (t.what == Sortie::Support) gain = say("attacks there gain %d %%", int(z.support[side]));
+            else if (t.what == Sortie::Interdiction) gain = say("the enemy there marches %d %% slower", int(z.harm[side]));
+            else if (t.what == Sortie::Superiority) gain = z.control == side ? "the sky there is ours" : z.control < 0 ? "nobody rules the sky there" : "the sky there is the enemy's", bad = z.control >= 0 && z.control != side;
             else if (t.what == Sortie::Rails) {
                 bool cut = false;
                 for (auto& k : c.ground->cities) cut |= c.zoneOf(k.cell) == t.zone && c.ground->rail[size_t(k.cell)] && c.against(g.nation, c.owner[size_t(k.cell)]) && c.track[size_t(k.cell)] < 100;
-                came = cut ? "no trains pass there" : "his trains still pass";
-            } else if (t.what == Sortie::Airfields) came = "his aircraft on their fields";
-            else if (t.what == Sortie::Scout) came = "watching the roads";
-            else if (t.what == Sortie::Supply) came = "to those who have run dry";
+                gain = cut ? "no trains pass there" : "his trains still pass";
+            } else if (t.what == Sortie::Airfields) gain = "his aircraft on their fields";
+            else if (t.what == Sortie::Scout) gain = "watching the roads";
+            else if (t.what == Sortie::Supply) gain = "to those who have run dry";
         }
-        p.sign(x, y + 15 * s, came, 12, bad ? kRed : kFaint);
+        p.sign(x, y + 15 * s, gain, 12, bad ? kRed : kFaint);
         hots_.push_back({row, [&g, at = spot(g, cell), d = p.v.camera.dist] { g.lookAt(at.x, at.y, d > 700e3 ? 500e3 : 0); }, {}, say("sortie:%zu", i + 1)});
         y += 34 * s;
     }

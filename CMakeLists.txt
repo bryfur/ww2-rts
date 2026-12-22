@@ -88,8 +88,10 @@ area(nation)                                    # an economy: depends on nothing
 target_link_libraries(nation PUBLIC maths)
 area(navy)                                      # ships and the sea: knows the map and nothing of the war on land
 target_link_libraries(navy PUBLIC worldmap maths)
+area(states)                                    # governments that decide: depends on nothing
+target_link_libraries(states PUBLIC maths)
 area(campaign)                                  # the whole theatre
-target_link_libraries(campaign PUBLIC scenario sim nation navy worldmap)
+target_link_libraries(campaign PUBLIC scenario sim nation states navy worldmap)
 area(physics)                                   # what follows from a battle to be seen: docs/physics.md
 target_link_libraries(physics PUBLIC sim worldmap maths)
 area(sound)                                     # the mixer and what feeds it; the layer that needs SDL is part of the game
@@ -107,7 +109,7 @@ foreach(m ${mains})
   string(REPLACE "main_" "" p ${p})
   add_executable(${p}_program ${m})             # an area's library may have the same name
   set_target_properties(${p}_program PROPERTIES OUTPUT_NAME ${p})
-  target_link_libraries(${p}_program PRIVATE sound campaign nation scenario sim worldmap)
+  target_link_libraries(${p}_program PRIVATE sound campaign states nation scenario sim worldmap)
   list(APPEND PROGRAMS ${p}_program)
 endforeach()
 
@@ -118,7 +120,7 @@ target_include_directories(ww2 PRIVATE src ${SPV} ${stb_SOURCE_DIR} ${volk_SOURC
 target_link_libraries(ww2 PRIVATE sound campaign nation scenario sim worldmap SDL3::SDL3 Vulkan::Headers ${CMAKE_DL_LIBS})
 target_link_options(ww2 PRIVATE -static-libstdc++ -static-libgcc)
 
-foreach(t worldmap sim scenario nation navy campaign physics sound ww2 ${PROGRAMS})
+foreach(t worldmap sim scenario nation states navy campaign physics sound ww2 ${PROGRAMS})
   target_compile_options(${t} PRIVATE -Wall -Wextra -Wno-missing-field-initializers ${OPT})
 endforeach()
 install(TARGETS ww2 ${PROGRAMS} DESTINATION .)

@@ -164,7 +164,7 @@ void App::render(float dt, bool text) {
         labels_.follow(game_.war);
         labels_.draw(text_, terrain_, cam_, w, h, dt);
         game_.names.clear();
-        for (auto& t : labels_.taken()) game_.names.push_back({t.x0, t.y0, t.x1, t.y1});
+        for (auto& t : labels_.taken()) game_.names.push_back({t.x0, t.y0, t.x1, t.y1, t.great});
         for (auto& l : layers_) if (!opt_.bare) l->under(v, game_);
         for (auto l = layers_.rbegin(); l != layers_.rend() && !opt_.bare; ++l) (*l)->overlay(v, game_);          // the interface goes on top
         if (opt_.hud) hud(w, h);                // after the layers: counters must not cover the clock

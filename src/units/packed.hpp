@@ -20,6 +20,10 @@ std::vector<Post> postsOf(Model m, uint16_t look = 0);
 const physics::Chassis& chassisOf(Model m, uint16_t look, uint32_t who);
 // Those of the crew alone, worked out once; none without a file of models. Set by packed.cpp, so that tests can do without it.
 extern const std::vector<Post>& (*crewPosts)(Model m, uint16_t look);
+// Its seats, those on top of what it is laden with after its own; worked out once.
+const std::vector<Post>& seatsOf(Model m, uint16_t look, uint32_t who);
+// By how much the file has somebody smaller or larger than its skeleton.
+float sizeOf(Model m, uint16_t look, uint32_t who);
 // How far below the ground men and guns stand in a field work, metres.
 float depthOf(Model m);
 // How long the thing is that a look stands for, metres; 0 if the file has none.

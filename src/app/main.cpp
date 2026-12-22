@@ -57,6 +57,8 @@ private:
     void zoom(double factor, double sx, double sy);
     int shots();
     int bench();
+    bool flight();
+    std::vector<double> parts_;                         // milliseconds of the last frame: the land's streaming, each layer's update, shadows, the picture, the text
     int play();
     bool step();
     void finish();
@@ -109,6 +111,16 @@ void App::targets() {
     postSet_ = gpu_.textures({&hdr_});
 }
 
+// Milliseconds this thread has worked itself. On a machine with others at work the clock on the wall says more about them than about us.
+static double worked() {
+#ifdef __linux__
+    timespec t;
+    clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t);
+    return double(t.tv_sec) * 1000 + double(t.tv_nsec) / 1e6;
+#else
+    return seconds(Clock::now() - Clock::time_point()) * 1000;
+#endif
+}
 void App::render(float dt, bool text) {
     auto t0 = Clock::now();
     double wait = 0;
@@ -123,20 +135,22 @@ void App::render(float dt, bool text) {
     if (ez < floor) cam_.ground += floor - ez;
     const double hours = opt_.hour >= 0 ? game_.begins / 60 + opt_.hour : game_.minutes() / 60;
     if (opt_.hour != -2) terrain_.fair = false, terrain_.sky = weather_.at(hours, cam_.x, cam_.y), terrain_.skies(weather_, hours), terrain_.season = map::Weather::month(hours);
-    terrain_.prepare(cam_, w, h, float(hdr_.height) / h, time_, dt);
+    parts_.clear();
+    auto part = [&, last = worked()]() mutable { const double now = worked(); parts_.push_back(now - last), last = now; };
+    terrain_.prepare(cam_, w, h, float(hdr_.height) / h, time_, dt), part();
     gpu_.stamp("stream");
     app::View v = view(dt);
     models_.begin(float(Camera::pixel(h)));
-    for (auto& l : layers_) l->update(v, game_);
+    for (auto& l : layers_) l->update(v, game_), part();
     models_.end();
     terrain_.shadows([&] { models_.draw(terrain_.land(), true); for (auto& l : layers_) l->shadow(v, game_); });
-    gpu_.stamp("shadows");
+    gpu_.stamp("shadows"), part();
 
     const bool many = opt_.samples > 1;
     gpu_.pass({.colour = many ? &colour_ : &hdr_, .resolve = many ? &hdr_ : nullptr, .depth = &depth_, .far = 0});
     terrain_.draw([&] { models_.draw(terrain_.land()); for (auto& l : layers_) l->draw(v, game_); });
     gpu_.endPass();
-    gpu_.stamp("land");
+    gpu_.stamp("land"), part();
 
     gpu_.pass({.colour = &gpu_.target, .clear = false});
     gpu_.use(post_, {}, {postSet_});
@@ -151,7 +165,7 @@ void App::render(float dt, bool text) {
     }
     text_.draw(w, h);
     gpu_.endPass();
-    gpu_.stamp("post and text");
+    gpu_.stamp("post and text"), part();
     cpuMs_ = (seconds(Clock::now() - t0) - wait) * 1000;
     gpu_.end();
 }
@@ -356,7 +370,47 @@ int App::bench() {
         fflush(stdout);
         ok &= at(gpu, .99) < 16.6;
     }
+    if (opt_.advance > 0) ok &= flight();
     return !ok;
+}
+
+// --bench --advance MINUTES: low over the roads from Łódź to Warsaw while the war goes on, an hour of it every six seconds. New troops, columns and
+// land all the way, and nothing may make a frame late. The time the war itself takes in a frame counts as well.
+bool App::flight() {
+    double x0, y0, x1, y1;
+    map::project(19.46, 51.77, x0, y0), map::project(20.90, 52.20, x1, y1);
+    cam_.x = x0, cam_.y = y0, cam_.dist = 900;
+    for (int i = 0; i < 1500 && (i < 10 || !settled() || game_.loading); ++i) time_ += 1 / 60.0, render(1 / 60.0f, true);
+    game_.patient = false, game_.paused = false;
+    std::vector<double> war, all, own;
+    int late = 0;
+    const int n = 20 * 60;
+    auto next = Clock::now();
+    for (int i = 0; i < n; ++i) {
+        const double k = double(i) / n;
+        cam_.x = x0 + (x1 - x0) * k, cam_.y = y0 + (y1 - y0) * k, time_ += 1 / 60.0;
+        const auto t = Clock::now();
+        const double w = worked();
+        game_.speed = 10, game_.paused = false, game_.advance(1 / 60.0);
+        war.push_back(seconds(Clock::now() - t) * 1000);
+        render(1 / 60.0f, true);
+        all.push_back(war.back() + cpuMs_), own.push_back(worked() - w);
+        if (own.back() > 10 && std::getenv("WW2_SLOW")) {
+            printf("  frame %d, %s: worked %.1f ms of %.1f; the war %.1f, parts", i, std::to_string(int(game_.minutes())).c_str(), own.back(), all.back(), war.back());
+            for (double q : parts_) printf(" %.1f", q);
+            puts("");
+        }
+        next += std::chrono::microseconds(16667);
+        if (Clock::now() > next) ++late, next = Clock::now();
+        else std::this_thread::sleep_until(next);
+    }
+    game_.paused = true;
+    const int over = int(std::count_if(all.begin(), all.end(), [](double v) { return v > 16.6; }));
+    std::sort(war.begin(), war.end()), std::sort(all.begin(), all.end()), std::sort(own.begin(), own.end());
+    auto at = [](std::vector<double>& v, double q) { return v[size_t(q * double(v.size() - 1))]; };
+    printf("%-28s cpu median %5.2f  99%% %5.2f  worst %5.2f, of it the war worst %5.2f | %d of %d frames late, %d by the cpu alone\n", "Lodz to Warsaw, the war on", at(all, .5), at(all, .99), all.back(), war.back(), late, n, over);
+    printf("%-28s     median %5.2f  99%% %5.2f  worst %5.2f\n", "  this thread's own work", at(own, .5), at(own, .99), own.back());
+    return at(own, .99) < 16.6;
 }
 
 int App::run(const Options& o) {

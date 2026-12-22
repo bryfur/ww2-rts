@@ -88,6 +88,8 @@ struct Memory {
     double since = -1;                          // seconds on screen
     bool moved = false;                         // he was on the move in the last picture
     double arrived = -100;                      // when he came to a stop
+    float aim = 0, turned = 0;                  // where he looks, and by how much his feet have gone after it
+    bool aims = false;
 };
 // Where a figure was left, at the end of the last beat it was worked out for.
 struct Left {

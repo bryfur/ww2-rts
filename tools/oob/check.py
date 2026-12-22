@@ -83,7 +83,7 @@ COLUMNS = {
     "company_layout": "type company_type count role source",
     "company_types": "company_type nation status branch men weapons vehicles source establishment horses vehicles_all motorcycles equipment native_name establishment_source march assault typical",
     "weapons": "name range soft noise shots hit500 p100 p500 p1000 indirect minutes min_range smoke air_range air calibre_mm shell_kg velocity_ms basis source note",
-    "vehicles": "name front side road cross crew weapon gun basis source note",
+    "vehicles": "name front side road cross crew tonnes weapon gun basis source note",
     "equipment": "id name nation kind design battle_name calibre_mm note source",
     "support_units": "id name nation kind men horses vehicles motorcycles equipment native_name source confidence",
     "formations": "id nation level name native_name note source confidence",
@@ -1308,6 +1308,8 @@ def check_battle(keys):
         w = f"vehicle {r['name']}"
         for k, a, b in (("front", 3, 150), ("side", 3, 120), ("road", 5, 90), ("cross", 3, 50), ("crew", 1, 40)):
             number(r, k, w, a, b)
+        if r["tonnes"]:
+            number(r, "tonnes", w, 0.8, 75)
         if r["weapon"] not in names or r["gun"] and r["gun"] not in names or not r["basis"] or float(r["cross"]) > float(r["road"]):
             errors.append(f"{w}: weapon {r['weapon']!r} or gun {r['gun']!r} is not in weapons.tsv, or no basis, or faster off the road")
         sources_known(r, keys, w)

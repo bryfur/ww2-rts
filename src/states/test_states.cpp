@@ -114,6 +114,32 @@ int main(int argc, char** argv) {
         }
         check(kept > 60 && bound * 100 < kept * 25, "an agreement kept and no new claim: a British guarantee to Poland by June 1939, per cent of " + std::to_string(kept), 100.0 * bound / std::max(1, kept));
     }
+    {   // His own state's steps in a crisis are the player's: what he orders is done, whatever the Chancellery would do. Before he asks for anything his missions tell him what to expect.
+        int seen[3] = {}, wrong = 0, lone = 0;
+        for (uint64_t s = 1; s <= 150; ++s) for (const bool force : {false, true}) {
+            Rough w = world(d, s, 0, 100, p("DE"));
+            std::vector<std::pair<States::Choice, uint8_t>> given;     // and the stage it was given at
+            while (w.view.day < calendar::dayOf(1940, 1, 1)) {
+                for (auto& c : w.states.choices()) w.states.order(c.question, c.kind, force), ++seen[c.kind], given.push_back({c, w.states.crisis(c.question).stage});
+                wrong += !w.states.choices().empty();           // answered, and off his desk
+                w.day();
+                std::erase_if(given, [&](auto& g) {             // carried out on its day, not before
+                    const auto now = w.states.crisis(g.first.question).stage;
+                    const int left = g.first.due - (w.view.day - 1);
+                    if (now == g.second && left > 0) return false;
+                    const bool went = g.first.kind == States::Choice::Back ? now != States::Dropped : now == States::Marched || now == States::Fighting;
+                    // The other side may give way before the day; then there is nothing left to order.
+                    if (now == States::Agreed || now == States::Conference || (g.first.kind == States::Choice::Day && left > 0)) return true;
+                    ++lone, wrong += went != force;
+                    return true;
+                });
+            }
+        }
+        check(seen[0] > 100 && seen[1] > 20 && seen[2] > 0 && lone > 50 && !wrong, "steps of his own state ordered by the player (day set " + std::to_string(seen[0]) + ", conference " + std::to_string(seen[1]) + ", ultimatum " + std::to_string(seen[2]) + " days open): done otherwise", wrong);
+        Rough w = world(d, 5, 0, 100, p("DE"));
+        while (w.view.day < calendar::dayOf(1938, 4, 1)) w.day();
+        for (const char* x : {"CZ", "FR", "GB", "SU"}) for (const bool force : {false, true}) printf("      %s\n", w.states.forecast(p(x), q("sudetenland"), force).text.c_str());
+    }
     {   // The marks of section 8. Ranges are set around history and are never a target for one world.
         constexpr int kRuns = 400;
         struct Marks { bool zone = false, france = false, austria = false, border = false, czech = false, pact = false, chose = false; int west = -1; bool poland = false; };

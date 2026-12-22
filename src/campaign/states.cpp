@@ -72,7 +72,8 @@ void Campaign::govern() {
     const auto& d = *k.data;
     k.states.player = player ? k.power[player] : -1;
     std::erase_if(acts, [&](const states::Act& a) { return a.day < hour / 24 - 7; });
-    for (const states::Act& a : k.states.morning(view())) {
+    const std::vector<states::Act> today = k.states.morning(view());
+    for (const states::Act& a : today) {
         acts.push_back(a);
         const uint8_t by = a.by >= 0 ? k.nation[size_t(a.by)] : uint8_t(0), about = a.about >= 0 ? k.nation[size_t(a.about)] : uint8_t(0);
         if (!by) continue;
@@ -84,7 +85,10 @@ void Campaign::govern() {
         auto note = [&](int weight) { auto& e = say(Event::Note, by, -1, weight, a.text); e.other = about; };
         switch (a.what) {
         case states::What::Told: case states::What::Vouch: case states::What::Confer: note(2); break;
-        case states::What::Demand: case states::What::March: case states::What::Refuse: case states::What::Yield: case states::What::CallOff: note(ours ? 3 : 2); break;
+        case states::What::Demand: case states::What::Refuse: case states::What::Yield: case states::What::CallOff: note(ours ? 3 : 2); break;
+        case states::What::March:                               // where the other fights it is one deed, and the war tells it
+            if (std::none_of(today.begin(), today.end(), [&](const states::Act& w) { return w.what == states::What::War && w.by == a.by && w.about == a.about; })) note(ours ? 3 : 2);
+            break;
         case states::What::Protest: note(ours ? 1 : 0); break;
         case states::What::Cover: callUp(by, 0), note(ours ? 2 : 1); break;
         case states::What::Partial: callUp(by, 1), note(ours ? 2 : 1); break;
@@ -93,7 +97,7 @@ void Campaign::govern() {
         case states::What::War: {
             Turn t;
             t.nation = by, t.against = about, t.choice = 1, t.text = a.text;
-            if (const std::string& me = nations[by].name; t.text.rfind(me + " ", 0) == 0) t.text.erase(0, me.size() + 1), t.text[0] = char(std::toupper(static_cast<unsigned char>(t.text[0])));       // the event says whose it is
+            if (const std::string me = k.states.The(a.by); t.text.rfind(me + " ", 0) == 0) t.text.erase(0, me.size() + 1), t.text[0] = char(std::toupper(static_cast<unsigned char>(t.text[0])));       // the event says whose it is
             // An attack begins before the next dawn; a declaration is handed over in the course of the day.
             if (q && a.by == k.states.crisis(a.question).claimant) t.what = Turn::Enter, t.hour = (hour / 24 + 1) * 24;
             else t.what = Turn::War, t.hour = hour / 24 * 24 + int(unit(by, 90) * 9) - 2;          // 9 to 17 o'clock: history() adds eleven

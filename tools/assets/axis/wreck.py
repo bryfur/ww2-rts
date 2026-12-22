@@ -7,7 +7,7 @@ import bpy
 from mathutils import Matrix, Vector
 import kit, paint
 
-GONE = {'canvas', 'tilt', 'cloth', 'sack', 'leaves', 'rope', 'lamp', 'leather', 'crate', 'yellow', 'red', 'black', 'seat'}
+GONE = {'canvas', 'tilt', 'cloth', 'sack', 'leaves', 'rope', 'lamp', 'leather', 'crate', 'yellow', 'red', 'black', 'seat', 'hoop'}
 TURNED = {'paint': 'scorched', 'steel': 'scorched', 'chrome': 'scorched', 'white': 'faded', 'rubber': 'char', 'boards': 'char', 'wood': 'char', 'track': 'rusty', 'rust': 'rusty', 'glass': 'gap',          # empty windows are black holes
     **{k: 'scorched' for k in ('roof', 'second', 'maroon', 'warn', 'brass', 'blue', 'milkcan')}, **{k: 'char' for k in ('plank', 'oldplank', 'log', 'ply')}, **{k: 'rusty' for k in ('galvan', 'bridge')}}
 

@@ -16,7 +16,7 @@
 namespace deploy {
 
 // What goes on foot or on wheels behind the front, always in the same small groups.
-enum Folk : uint8_t { Wagons, Lorries, Ambulances, Carts, Walking, Captives, Guards, People, Airmen, Nurses, Labour, Railmen, Clerks, kFolk };
+enum Folk : uint8_t { Wagons, Lorries, Ambulances, Carts, Walking, Captives, Guards, People, Airmen, Nurses, Labour, Railmen, Clerks, Gate, Squad, Grooms, Mechanics, Marksmen, kFolk };
 struct Dress { const char* name; const char* weapons; const char* vehicles; const char* service; int men; };
 extern const Dress folk[kFolk];
 
@@ -61,6 +61,9 @@ struct Glimpse {
     struct Staff { int hq, cell, level; uint8_t nation; };
     struct Heavy { int troop, cell, guns, calibre, facing; uint8_t nation; };
     std::vector<Heavy> heavies;                                 // artillery of corps and armies that no division has at the moment
+    struct Home { std::string id; int unit; uint8_t nation; int men, paper, experience, tanks; bool horse, motor; };
+    std::vector<std::string> names;                             // [nation]
+    std::vector<Home> homes;                                    // divisions in their barracks, as far as one may look into them
     std::vector<Flock> flocks;                                  // groups of aircraft on their fields
     std::vector<Staff> staffs;                                  // of corps and above
     // The square's place in the window; -1 outside.

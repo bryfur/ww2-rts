@@ -1,4 +1,5 @@
 #include "camp.hpp"
+#include "calendar.hpp"
 #include "map/world.hpp"
 #include <algorithm>
 #include <cmath>
@@ -264,6 +265,55 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
             q.at = roomy(chart, {at.x + p.x, at.y + p.y}, 120, 110, 40);
             q.men(Airmen, 0, 0, kind);
             for (int g = 0; g < 4; ++g) q.put("ShellBaskets", -14, (g - 1.5) * 32), q.put("ShellCases", -17, (g - 1.5) * 32 + 3);
+        }
+    }
+
+    // ---- Barracks. The houses stand whoever has left them; what is done there goes by the hour and the day: barracks.cpp has the companies that march out.
+    const int day = c.hour >= 0 ? c.hour / 24 : 0, hour = c.hour - day * 24, week = (day + 2) % 7;
+    const calendar::Date date = calendar::dateOf(day);
+    const bool rests = week == 6 || (date.month == 1 && date.day == 1) || (date.month == 5 && date.day == 1) || (date.month == 12 && date.day >= 24 && date.day <= 27), young = date.month >= 11 || date.month <= 2;
+    const bool morning = hour >= 8 && hour < 12, work = !rests && (morning || (hour >= 14 && hour < 17 && week != 5));
+    for (auto& [id, list] : l.quarters) for (auto& w : list) {
+        if (std::fabs(w.x - asked.x) > reach + 6000 || std::fabs(w.y - asked.y) > reach + 6000) continue;
+        const Chart::Yard y = chart.yard(w.x, w.y, w.place);
+        if (off(y.at, asked) > reach) continue;
+        const auto home = std::find_if(c.homes.begin(), c.homes.end(), [&](const Glimpse::Home& q) { return q.id == id; });
+        const int cell = g.cellAt(y.at.x, y.at.y);
+        const uint8_t whose = cell >= 0 ? g.home[size_t(cell)] : uint8_t(0), nation = home != c.homes.end() ? home->nation : whose;
+        const std::string land = whose < c.names.size() ? c.names[whose] : "";
+        const uint32_t seed = mix(uint32_t(int(y.at.x)), uint32_t(int(y.at.y)), 95);
+        // Old brick of the Emperor's time, or one of the new ones that were being built everywhere in Germany; in Poland what the three empires left. For other countries the same, until they have houses of their own.
+        const bool fresh = land == "Germany" && unit(seed) < 0.35;
+        const std::string style = fresh ? "Barracks_German" : land == "Poland" || land == "Soviet Union" ? "Barracks_Polish" : "Barracks_Prussian";
+        const bool motors = w.job == "tanks" || w.job == "anti_tank" || (home != c.homes.end() && home->motor), horse = !motors && (w.job == "guns" || w.job == "scouts" || (home != c.homes.end() && home->horse));
+        Layer q{out, chart, seed, nation, y.at, y.ahead, 0};
+        // x of a model runs along its front, which looks towards -y; so with `turn` 0 a house's front looks to the right of the gate's direction, a quarter turn more to the gate itself.
+        auto house = [&](const std::string& name, double forward, double left, double turn) { q.put(name.c_str(), forward, left, turn, 0); };
+        const double quarter = kPi / 2;
+        house("BarracksGate_1", 112, 0, quarter), house(style + "_2", 84, 52, quarter);
+        house(style + "_1", 14, 66, 0), house(style + "_1", 14, -66, kPi), house(style + "_1", -62, 66, 0);
+        house(fresh ? "Barracks_German_3" : style + "_2", -78, 0, quarter);
+        house("DrillSquare_1", 24, 0, 0), house("DrillSquare_1", -16, 0, 0), house("Flagpole_1", 60, 22, 0), house("Obstacles_1", -62, -52, 0);
+        if (motors) house("BarracksGarage_1", -112, 36, quarter), house("BarracksGarage_1", -112, -36, quarter);
+        else house("BarracksStable_1", -112, horse ? 36 : 0, quarter);
+        if (horse) house("BarracksStable_1", -112, -36, quarter), house("BarracksHall_1", -62, -84, kPi);
+        const Point far = turned({-330, 0}, y.ahead), field{y.at.x + far.x, y.at.y + far.y};
+        const bool range = chart.cover(field.x, field.y) == sim::Open && !chart.road(field.x, field.y) && w.job != "tanks";
+        if (range) house("RangeButt_1", -330, 0, quarter), house("WatchTower_1", -225, 24, 0);
+        if (home == c.homes.end()) continue;                    // empty, or nobody may look
+        q.men(Gate, 124, 0);
+        const uint32_t today = mix(seed, uint32_t(day), uint32_t(hour / 6));
+        if (work) {
+            // Recruits by squads, three to six on the square; from March on one or two, the others are in the field.
+            for (int k = 0; k < (young ? 3 + int(today % 3) : 1 + int(today % 2)); ++k) q.men(Squad, 38 - (k / 2) * 27.0, k % 2 ? -11 : 11);
+            if (range && today / 7 % (young ? 2 : 3) == 0) q.men(Marksmen, -228, 0);
+            if (motors) q.men(Mechanics, -94, 30), q.men(Mechanics, -94, -30);
+        }
+        if (!motors && (hour == 6 || hour == 11 || hour == 17)) q.men(Grooms, -96, horse ? 30 : 0);       // three times a day, on Sundays too
+        if (horse && (hour == 6 || hour == 11 || hour == 17)) q.men(Grooms, -96, -30);
+        if (motors) for (int k = 0; k < 8; ++k) {
+            const bool tank = w.job == "tanks" && home->tanks > 0 && k < 5;
+            q.put(tank ? (land == "Germany" ? "Panzer I" : land == "Poland" ? "TK-3" : "lorry") : "lorry", -90, (k - 3.5) * 7.0, 0);
         }
     }
 

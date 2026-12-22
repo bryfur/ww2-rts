@@ -163,7 +163,7 @@ bool Campaign::sound() const {
         ok &= u.type >= 0 && size_t(u.type) < types.size() && staff(u.hq) && u.nation < kNations && on(u.cell) && cell(u.next) && cell(u.target) && cell(u.assault) && cell(u.nextTarget) && cells(u.path);
         ok &= u.state <= State::Disbanded && u.mission <= Mission::Refuge && u.nextMission <= Mission::Refuge && u.train <= Rail::Unloading && u.was <= State::Disbanded && u.men >= 0 && u.start >= 0 && cell(u.camp) && u.peace >= 0 && cell(u.endCell) && u.facing >= 0 && u.facing < 8;
     }
-    for (auto& u : units) for (auto& p : u.been) ok &= p.kind <= Post::Gone && p.facing >= 0 && p.facing < 8 && p.slots > 0 && p.slot < p.slots && p.shut < 2 && on(p.cell) && cell(p.next);
+    for (auto& u : units) for (auto& p : u.been) ok &= p.kind <= Post::Garrison && p.facing >= 0 && p.facing < 8 && p.slots > 0 && p.slot < p.slots && p.shut < 2 && on(p.cell) && cell(p.next);
     for (size_t i = 0; i < hqs.size(); ++i) {
         const Hq& h = hqs[i];
         ok &= h.nation < kNations && staff(h.parent) && h.parent != int(i) && cell(h.cell) && cell(h.objective) && h.leg >= 0 && size_t(h.leg) <= h.legs.size() && h.stance < Stance::kStances && h.ownStance < Stance::kStances && h.plan < Hq::kPlans;

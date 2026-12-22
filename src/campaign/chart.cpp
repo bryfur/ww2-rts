@@ -114,6 +114,7 @@ const Chart::Sheet& Chart::here(double x, double y, size_t& cell) {
     return *h.s;
 }
 sim::Cover Chart::cover(double x, double y) { size_t c; const Sheet& s = here(x, y, c); return sim::Cover(s.cover[c]); }
+double Chart::height(double x, double y) { size_t c; const Sheet& s = here(x, y, c); return s.height[c] / 10.0; }
 bool Chart::road(double x, double y) { size_t c; const Sheet& s = here(x, y, c); return s.piece[c] != kNone; }
 void Chart::cut(int tx, int ty, int wide, int high, sim::Ground& g, scenario::Scene& at) {
     at.x = map::kX0 + tx * kSheet, at.y = map::kY0 + ty * kSheet;

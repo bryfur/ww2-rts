@@ -30,12 +30,14 @@ void Things::draw(app::View& v, const app::Game& g, const Moment& m, Figures& f)
         if (!look) continue;                                    // the file has nothing of the kind
         const auto who = hashOf(uint32_t(t.id), uint32_t(t.id >> 32), 7);
         // Side by side on their field they must not grow into one another.
-        a.scale = std::min(drawnSize(d), 1.5f) * std::clamp((kReach - d) / 1500, 0.0f, 1.0f) * m.people;
+        // Houses keep their size and stand upright, whatever the ground does.
+        const bool house = t.name.rfind("Barracks", 0) == 0 || t.name == "DrillSquare_1" || t.name == "RangeButt_1" || t.name == "WatchTower_1" || t.name == "Flagpole_1" || t.name == "Obstacles_1";
+        a.scale = (house ? 1.0f : std::min(drawnSize(d), 1.5f)) * std::clamp((kReach - d) / 1500, 0.0f, 1.0f) * m.people;
         const float c = std::cos(t.yaw), s = std::sin(t.yaw);
         if (flies) {
             const float back = -std::sin(t.pitch) * std::cos(t.roll), right = std::sin(t.roll);
             a.up = snorm2(c * back + s * right, s * back - c * right);
-        } else {
+        } else if (!house) {
             const float r = 3, gx = (v.terrain.groundAt(t.x - double(r), t.y) - v.terrain.groundAt(t.x + double(r), t.y)) / (2 * r), gy = (v.terrain.groundAt(t.x, t.y - double(r)) - v.terrain.groundAt(t.x, t.y + double(r))) / (2 * r), l = std::sqrt(1 + (gx * gx + gy * gy) * exag * exag);
             a.up = snorm2(gx * exag / l, gy * exag / l);
         }

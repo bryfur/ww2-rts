@@ -81,6 +81,7 @@ private:
         bool burnt = false, thrown = false;     // a wreck; its turret knocked off its ring
         uint16_t act = 0;                       // packed.hpp: a movement of the pack, in place of clip where it is there
         uint16_t look = 0;                      // looks.hpp: a model of the pack that enum Model has no name for
+        int number = 0;                         // painted on a tank: company, platoon, vehicle; 0: none
         bool timed = false;                     // phase is meant as it is, also for what goes round and round
         Memory* memory = nullptr;               // of this man; without it movements change at a stroke
         uint32_t who = 0;                       // a number of his own, the same for ever: which face, load or number he has

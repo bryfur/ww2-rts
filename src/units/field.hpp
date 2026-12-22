@@ -110,6 +110,7 @@ struct Track {
     std::vector<float> routes;
     float brisk = 1, retimed = 0;               // how much the bodies' moves are drawn out; since when in this beat
     float late = 0;                             // of somebody who sets out in the middle of a beat: when
+    int16_t number = 0;                         // of a German tank company: painted on its tanks, before platoon and vehicle
     uint32_t seed = 0;                          // what makes its men differ: from its name, so that it is the same company in any battle
     int shown = -2;                             // the beat its stances are for, by its end
     int cached = -1, tiles = -1;                // the beat the bodies are for, by its end; and how much of the land was known

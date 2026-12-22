@@ -100,3 +100,7 @@ leader	Soviet Union	SovietLeader
 man at rest	Germany	GermanRest
 man at rest	Poland	PolishRest
 man at rest	Soviet Union	SovietRest
+scrape	*	Scrape_1
+foxhole	*	Foxhole_1
+gun nest	*	Nest_1
+gun pit	*	GunPit_1

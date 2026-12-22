@@ -1152,6 +1152,7 @@ void Field::begin(const sim::Battle& now, const sim::Battle* after, bool keep) {
         t.cast = i < dress.size() && dress[i] ? dress[i] : &castOf(c.type, c.side), t.out.assign(t.cast->items.size(), 0), t.men = t.cast->men;
         t.seed = 2166136261u;
         for (const char ch : c.name) t.seed = (t.seed ^ uint8_t(ch)) * 16777619u;
+        if (t.cast->travel == Travel::Own && t.cast->nation == German) t.number = int16_t(std::clamp(std::atoi(c.name.c_str()), 0, 9));
         stand(now, nullptr, int(i), t.s[2], after);
     }
     spread(now);

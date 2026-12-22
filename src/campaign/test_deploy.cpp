@@ -57,6 +57,27 @@ int main(int argc, char** argv) {
         both.on(before);
         const double first = both.way({ax, ay}, {bx, by})->length();
         both.on(after);
+        // Crossroads, barracks and camps are kept as well. Where a road has been opened in between, a chart that was there before must find what a new one finds.
+        double mx, my;                                          // the road over the Hollandsch Diep at Moerdijk, of November 1936
+        map::project(4.6369, 51.7172, mx, my);
+        const int shut = calendar::dayOf(1936, 6, 1), open = calendar::dayOf(1937, 6, 1);
+        const auto lines = world.roads(mx - 8000, my - 8000, mx + 8000, my + 8000, map::RoadClass::Track, open);
+        int looked = 0, other_ = 0, moved = 0;
+        for (auto& l : lines) if (l.opened > world.quarter(shut) && looked < 40) {
+            const double x = l.xy[l.size() / 2 * 2], y = l.xy[l.size() / 2 * 2 + 1];              // on it: nothing is nearer once it is there
+            deploy::Chart old(world), fresh(world);
+            old.on(shut);
+            const deploy::Point was = old.crossroads(x, y);
+            const deploy::Chart::Yard yard = old.yard(x, y, 0), camp = old.camp(yard);
+            old.on(open), fresh.on(open);
+            const deploy::Point is = old.crossroads(x, y), would = fresh.crossroads(x, y);
+            const deploy::Chart::Yard y1 = old.yard(x, y, 0), y2 = fresh.yard(x, y, 0), c1 = old.camp(yard), c2 = fresh.camp(yard);
+            ++looked, moved += was.x != is.x || was.y != is.y;
+            other_ += is.x != would.x || is.y != would.y || y1.at.x != y2.at.x || y1.at.y != y2.at.y || c1.at.x != c2.at.x || c1.at.y != c2.at.y;
+            (void)camp;
+        }
+        check(looked > 0 && moved > 0 && !other_, "crossroads, barracks and camps by a road opened since: as a war read from a file finds them; places that moved", moved);
+        printf("       %d pieces of road opened since\n", looked);
         check(first == none && both.way({ax, ay}, {bx, by})->length() == there, "nor on what has been looked up before: metres with it", there);
     }
     // Every division has somebody to show, of every nation.

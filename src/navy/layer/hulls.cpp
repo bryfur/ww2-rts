@@ -270,7 +270,7 @@ void Hulls::broadside(app::Game& g, const Salvo& s, int number, float age) {
             const float out = (8 + 11 * float(c)) * size * (1 - std::exp(-a * 2.6f)), r = (3.2f + 1.2f * float(c) + 13 * std::sqrt(u)) * size, wob = 7 * size * u;
             const Vec3 e{o.at.x + o.x * out + wind_[0] * a + (chance(hashOf(w, 1)) - 0.5f) * wob, o.at.y + o.y * out + wind_[1] * a + (chance(hashOf(w, 2)) - 0.5f) * wob, o.at.z + o.z * out + 0.5f * a + (chance(hashOf(w, 3)) - 0.3f) * wob};
             const float tone = 0.50f + 0.12f * u + 0.06f * chance(hashOf(w, 4));
-            fire_.puff(e, r, tone * 1.05f, tone * 0.98f, tone * 0.86f, 0.62f * (1 - u) * (1 - 0.5f * u) * ramp(0, 0.05f, a), w, a < 0.5f ? 0.6f * (1 - a * 2) : 0);
+            fire_.puff(e, r, tone * 1.05f, tone * 0.98f, tone * 0.86f, 0.62f * (1 - u) * (1 - 0.5f * u) * ramp(0, 0.05f, a), w, a < 0.3f ? 0.35f * (1 - a / 0.3f) : 0);
         }
     }
 }
@@ -370,6 +370,7 @@ void Hulls::update(app::View& v, app::Game& g) {
         q.o = &o, q.ship = &ship, q.k = &lookOf(v, o.model, ship.look >= 0 ? n.book->models[size_t(ship.look)].name : o.name);
         q.c = std::cos(o.heading), q.s = std::sin(o.heading), q.size = o.size, q.hash = hashOf(uint32_t(o.key), 311);
         q.at = {float(o.x - m_.ex), float(o.y - m_.ey), float(-m_.ez)}, q.far = length(q.at);
+        q.speed *= 1 - std::min(1.0f, o.sunk * 4);
         // The sea moves her, small ones more; hardly in a harbour.
         const float sea = (o.moored ? 0.12f : 1.0f) * std::min(blow_, 16.0f) / 16 * std::clamp(70 / q.k->length, 0.25f, 1.6f) * (1 - o.sunk), beat = 6.2832f / std::clamp(4 + q.k->length * 0.05f, 4.0f, 14.0f);
         const auto clock = float(std::fmod(v.time, 3600.0));

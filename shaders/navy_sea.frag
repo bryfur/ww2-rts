@@ -7,6 +7,7 @@ layout(location = 0) in vec3 vPos;
 layout(location = 1) in vec2 vAlong;
 layout(location = 2) in vec2 vAhead;
 layout(location = 3) flat in uint vHull;
+layout(location = 4) in float vStraight;
 layout(location = 0) out vec4 outColour;
 
 float knot(ivec2 p, uint s) { return unit(hash(p, s)); }
@@ -61,8 +62,8 @@ void main() {
     // Waves.
     if (runs > 0.02) {
         float k0 = 9.81 / (U * U);
-        vec2 g = kelvin(s - 0.02 * L, y, k0, foot, 3.5 * L) * 0.16 + kelvin(s - 0.93 * L, y, k0, foot, 3.0 * L) * 0.10;
-        g *= runs * smoothstep(-1.0, 1.5, off);
+        vec2 g = kelvin(s - 0.02 * L, y, k0, foot, 2.6 * L) * 0.14 + kelvin(s - 0.93 * L, y, k0, foot, 2.2 * L) * 0.09;
+        g *= runs * smoothstep(-1.0, 1.5, off) * smoothstep(0.80, 0.985, vStraight);
         if (length(g) > 0.002) {                                            // only what the waves change: the sea itself is the land's shader's
             vec2 slope = -vAhead * g.x + left * g.y;
             vec3 now = tilted(slope, view, light), flat_ = tilted(vec2(0.0), view, light), more = (now - flat_) * 1.25;

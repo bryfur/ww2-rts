@@ -47,30 +47,30 @@ tks	TK-3 and TKS	Poland	light_tank		TKS tankette	7.92		plwiki
 wz34	Samochód pancerny wz. 34	Poland	carrier		wz. 34 car	37		enwiki
 vickers	Vickers 6-ton	Poland	light_tank		Vickers 6-ton 47 mm	47		plwiki
 train75	Guns of an armoured train	Poland	field_gun		train guns	75		memory
-m9130	Mosin-Nagant 1891/30	Soviet Union	rifle		rifles	7.62		memory
-svt	SVT-40	Soviet Union	rifle		rifles	7.62		memory
-ppd	PPD and PPSh-41	Soviet Union	rifle			7.62	counted as a rifle in the economy	memory
-dp27	DP-27	Soviet Union	mg		light machine guns	7.62		memory
-maxim	Maxim 1910/30	Soviet Union	mg		heavy machine guns	7.62		memory
-rm38	RM-38	Soviet Union	mortar		50 mm mortars	50		memory
-bm37	BM-37	Soviet Union	mortar		81 mm mortars	82		memory
-hm38	HM-38	Soviet Union	mortar		120 mm mortars	120		memory
-53k	45 mm gun 1937 (53-K)	Soviet Union	at_gun		45 mm anti-tank guns	45		memory
-m1927	76 mm regimental gun 1927	Soviet Union	infantry_gun		76 mm regimental guns	76		memory
-m0230	76 mm division guns 1902/30, F-22, USV	Soviet Union	field_gun		76 mm field guns	76		memory
-m1909	76 mm mountain gun 1909 and 1938	Soviet Union	field_gun		75 mm mountain guns	76.2		memory
-m30	122 mm howitzers 1910/30 and M-30	Soviet Union	field_gun		122 mm howitzers	122		memory
-m10	152 mm howitzers 1909/30 and M-10	Soviet Union	heavy_howitzer		152 mm howitzers	152		memory
-3k	76 mm anti-aircraft gun 1931	Soviet Union	flak_heavy		76 mm anti-aircraft guns	76		memory
-61k	37 mm anti-aircraft gun 1939 (61-K)	Soviet Union	flak_light		37 mm anti-aircraft guns	37		memory
-t26	T-26	Soviet Union	light_tank		T-26	45		memory
-ot26	OT-26 and OT-133 flame tanks	Soviet Union	light_tank		flame tank			memory
-t37	T-37A and T-38	Soviet Union	light_tank		T-37	7.62		memory
-bt7	BT-5 and BT-7	Soviet Union	light_tank		BT-7	45		memory
-t28	T-28	Soviet Union	medium_tank		T-28	76		memory
-t34	T-34	Soviet Union	medium_tank		T-34	76		memory
-kv	KV-1 and KV-2	Soviet Union	heavy_tank		KV-1	76		memory
-ba10	BA-6 and BA-10	Soviet Union	carrier		BA-10	45		memory
+m9130	Mosin-Nagant 1891/30	Soviet Union	rifle		rifles	7.62		ruwiki
+svt	SVT-40	Soviet Union	rifle		rifles	7.62		ruwiki
+ppd	PPD and PPSh-41	Soviet Union	rifle			7.62	counted as a rifle in the economy	ruwiki
+dp27	DP-27	Soviet Union	mg		light machine guns	7.62		ruwiki
+maxim	Maxim 1910/30	Soviet Union	mg		heavy machine guns	7.62		ruwiki
+rm38	RM-38	Soviet Union	mortar		50 mm mortars	50		ruwiki
+bm37	BM-37	Soviet Union	mortar		81 mm mortars	82		ruwiki
+hm38	HM-38	Soviet Union	mortar		120 mm mortars	120		ruwiki
+53k	45 mm gun 1937 (53-K)	Soviet Union	at_gun		45 mm anti-tank guns	45		ruwiki
+m1927	76 mm regimental gun 1927	Soviet Union	infantry_gun		76 mm regimental guns	76		ruwiki
+m0230	76 mm division guns 1902/30, F-22, USV	Soviet Union	field_gun		76 mm field guns	76		ruwiki
+m1909	76 mm mountain gun 1909 and 1938	Soviet Union	field_gun		75 mm mountain guns	76.2		ruwiki
+m30	122 mm howitzers 1910/30 and M-30	Soviet Union	field_gun		122 mm howitzers	122		ruwiki
+m10	152 mm howitzers 1909/30 and M-10	Soviet Union	heavy_howitzer		152 mm howitzers	152		ruwiki
+3k	76 mm anti-aircraft gun 1931	Soviet Union	flak_heavy		76 mm anti-aircraft guns	76		ruwiki
+61k	37 mm anti-aircraft gun 1939 (61-K)	Soviet Union	flak_light		37 mm anti-aircraft guns	37		ruwiki
+t26	T-26	Soviet Union	light_tank		T-26	45		ruwiki
+ot26	OT-26 and OT-133 flame tanks	Soviet Union	light_tank		flame tank			ruwiki
+t37	T-37A and T-38	Soviet Union	light_tank		T-37	7.62		ruwiki
+bt7	BT-5 and BT-7	Soviet Union	light_tank		BT-7	45		ruwiki
+t28	T-28	Soviet Union	medium_tank		T-28	76		ruwiki
+t34	T-34	Soviet Union	medium_tank		T-34	76		ruwiki
+kv	KV-1 and KV-2	Soviet Union	heavy_tank		KV-1	76		ruwiki
+ba10	BA-6 and BA-10	Soviet Union	carrier		BA-10	45		ruwiki
 mas36	MAS-36, Lebel and Berthier	France	rifle		rifles	7.5		memory
 fm2429	FM 24/29	France	mg		light machine guns	7.5		memory
 hotch	Hotchkiss 1914	France	mg		heavy machine guns	8		memory

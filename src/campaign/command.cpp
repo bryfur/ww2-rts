@@ -8,21 +8,24 @@
 namespace campaign {
 
 // An order goes out. It is done when it arrives, not before; until then the troops go on with the old one.
-void Campaign::send(Unit& u, Mission m, int cell, int delay) {
+void Campaign::send(Unit& u, Mission m, int cell, int delay, bool his) {
     if (cell < 0) return;
-    if (u.nextTarget >= 0 && u.nextMission == m && u.nextTarget == cell) return;        // on its way already
-    if (u.nextTarget < 0 && u.mission == m && u.target == cell) return;
-    if (u.mission == m && u.target == cell) { u.nextTarget = -1; return; }              // as you were
+    if (u.nextTarget >= 0 && u.nextMission == m && u.nextTarget == cell) { u.nextTold = his; return; }        // on its way already
+    if (u.mission == m && u.target == cell && (u.told || !his)) { u.told = his, u.nextTarget = -1; return; }  // as you were. By the player's word it counts only when that has arrived
     // Small changes reach the troops quickly: to the plan running now, or to the order that is still on its way.
     if (u.nextTarget < 0 && u.mission == m && u.target >= 0 && ground->apart(u.target, cell) <= 2) delay = delay / 3;
     if (u.nextTarget >= 0 && u.nextMission == m && ground->apart(u.nextTarget, cell) <= 3) delay = std::min<int>(delay, u.nextIn);
-    u.nextMission = m, u.nextTarget = cell, u.nextIn = int16_t(std::max(0, delay));
+    u.nextMission = m, u.nextTarget = cell, u.nextIn = int16_t(std::max(0, delay)), u.nextTold = his;
 }
 
 void Campaign::command() {
     auto deliver = [&] {
         for (Unit& u : units) if (u.nextTarget >= 0 && u.nextIn <= 0 && !u.gone_() && u.train == Rail::None && (companies || u.state != State::Away)) {
             if (u.mission != u.nextMission || u.target != u.nextTarget) u.path.clear(), u.assault = u.nextMission == Mission::Attack ? u.assault : -1;
+            // Whoever is sent elsewhere by the player ends the attack he is in. If that enemy bars his way there, he will meet him again.
+            if ((u.told || u.nextTold) && u.assault >= 0 && u.target != u.nextTarget && ground->apart(u.assault, u.nextTarget) > 1) u.assault = -1;
+            if (u.target != u.nextTarget || !u.told) u.waited = 0;
+            u.told = u.nextTold;
             u.mission = u.nextMission, u.target = u.nextTarget, u.nextTarget = -1, u.reason = Reason::None;
         }
     };
@@ -456,7 +459,8 @@ void Campaign::attack(int index) {
     const int delay = hour < nation.warSince + 8 ? 0 : q.held ? (nation.planHours + 1) / 2 : nation.planHours;       // the first day was planned for months
     std::vector<Task> tasks = share(index, f, pick, given);
     spread(tasks, me);
-    for (auto& t : tasks) send(units[size_t(t.unit)], t.mission, t.target, delay);
+    const bool his = q.held && q.order.objective >= 0;          // where he sent it: his order, not only his army
+    for (auto& t : tasks) send(units[size_t(t.unit)], t.mission, t.target, delay, his);
     for (auto& a : pick.arrows) if (a.hq >= 0 && a.hq != index) {
         Hq& c = hqs[size_t(a.hq)];
         c.cell = landing(a.from, me), c.plan = q.plan, c.objective = a.to, c.stance = q.stance;
@@ -659,22 +663,14 @@ int Campaign::breakout(const Unit& u) const {
 }
 
 // ---- Drills of a division ------------------------------------------------------------------------------------
-constexpr int kPatience = 12;                                   // hours beside the enemy, for others under the same order of the player's. Ours. Unit::dug grows by ten in an hour there
-
-// By the player's own order: he holds it, or a staff above it that he has told to attack.
-bool Campaign::ordered(const Unit& u) const {
-    if (u.nation != player) return false;
-    if (u.held) return true;
-    for (int h = u.hq; h >= 0; h = hqs[size_t(h)].parent) if (hqs[size_t(h)].held) return hqs[size_t(h)].order.stance == Stance::Attack && hqs[size_t(h)].order.objective >= 0;
-    return false;
-}
+constexpr int kPatience = 12;                                   // hours beside the enemy, for others under the same order of the player's. Ours
 
 // Is somebody still on the road whom the player sent against the same place?
 bool Campaign::companions(int i) const {
     const Unit& u = units[size_t(i)];
-    for (size_t j = 0; j < units.size(); ++j) if (const Unit& o = units[j]; int(j) != i && o.nation == u.nation && o.held && o.inField() && o.state == State::Ready && o.cohesion >= kStalled) {
-        const bool coming = o.nextTarget >= 0 && o.nextMission == Mission::Attack && ground->apart(o.nextTarget, u.target) <= 2 && ground->apart(o.cell, u.target) <= 6;
-        const bool walking = o.mission == Mission::Attack && o.target >= 0 && o.assault < 0 && ground->apart(o.target, u.target) <= 2 && ground->apart(o.cell, o.target) > 1 && ground->apart(o.cell, o.target) <= 6 && !hostileNear(o.cell, o.nation);
+    for (size_t j = 0; j < units.size(); ++j) if (const Unit& o = units[j]; int(j) != i && o.nation == u.nation && (o.told || o.nextTold) && o.inField() && o.state == State::Ready && o.cohesion >= kStalled) {
+        const bool coming = o.nextTold && o.nextTarget >= 0 && o.nextMission == Mission::Attack && ground->apart(o.nextTarget, u.target) <= 2 && ground->apart(o.cell, u.target) <= 6;
+        const bool walking = o.told && o.mission == Mission::Attack && o.target >= 0 && o.assault < 0 && ground->apart(o.target, u.target) <= 2 && ground->apart(o.cell, o.target) > 1 && ground->apart(o.cell, o.target) <= 6 && !hostileNear(o.cell, o.nation);
         if (coming || walking) return true;
     }
     return false;
@@ -693,7 +689,7 @@ void Campaign::drill(int i) {
     if (u.cut >= 24 && !u.held && u.mission != Mission::Refuge && u.nation == law[size_t(u.cell)]) {
         if (town >= 80 || stronghold(u.cell)) { u.mission = Mission::Hold, u.target = u.cell, u.assault = -1, u.path.clear(); return; }
         int c = breakout(u);
-        if (c >= 0 && u.mission != Mission::Attack) u.mission = Mission::Attack, u.target = c, u.path.clear();
+        if (c >= 0 && u.mission != Mission::Attack) u.mission = Mission::Attack, u.target = c, u.path.clear(), u.told = false;
         if (c < 0) if (int r = refuge(u); r >= 0) { u.mission = Mission::Refuge, u.target = r, u.path.clear(); return; }
     }
     const Reason was = u.reason;
@@ -701,25 +697,27 @@ void Campaign::drill(int i) {
 
     const bool attacking = u.mission == Mission::Attack;
     // The player's order counts: what a country's staffs ask for before they attack is for what they decide themselves. He has been told what they think of it.
-    const bool told = attacking && u.target >= 0 && ordered(u);
+    const bool told = attacking && u.target >= 0 && u.told;
     const bool leaving = u.mission == Mission::Withdraw || u.mission == Mission::Refuge;
     if (attacking || leaving || (u.mission == Mission::Hold && hostileNear(u.cell, u.nation))) {
         // Too worn out: rest where it stands. It takes up the order again above 720.
         // An attack by the player's order goes on until it stalls, see fight(), and is taken up again as any other.
         const bool spent = u.cohesion < (told ? kStalled : 560) || (!told && u.fatigue > 880) || (stores(u) < 90 && !u.cut);
-        const bool resting = (!told || was == Reason::Worn || was == Reason::NoSupply) && u.assault < 0 && u.path.empty() && u.next < 0 && (u.cohesion < 700 || u.fatigue > 650);
+        const bool stopped = was == Reason::Worn || was == Reason::Tired || was == Reason::NoSupply;
+        const bool resting = u.assault < 0 && u.path.empty() && u.next < 0 && (told ? was == Reason::Worn && u.cohesion < 700 : u.cohesion < 700 || u.fatigue > 650);
         if (!leaving && (spent || resting)) {
             u.assault = -1, u.path.clear();
             u.reason = stores(u) < 90 && !u.cut ? Reason::NoSupply : u.cohesion < 700 ? Reason::Worn : Reason::Tired;
-            if (told && was != u.reason) say(Event::Stuck, u.nation, u.cell, 2, u.name + (u.reason == Reason::NoSupply ? " has neither shells nor bread left and stops the attack" : " is at the end of its strength and stops the attack"), true).unit = i;
+            if (told && !stopped) say(Event::Stuck, u.nation, u.cell, 2, u.name + (u.reason == Reason::NoSupply ? std::string(" has no ") + dry(u) + " left and stops the attack" : " is at the end of its strength and stops the attack"), true).unit = i;
             return;
         }
         // Enemies next to it: attack one if the odds are right, counting every neighbour under the same orders.
         int best = -1;
         float reason = 0;
+        if (told && u.next < 0 && u.path.empty() && u.target != u.cell && g.apart(u.cell, u.target) > 1) { const int to = u.target; route(u, to, true), u.target = to; }      // first the way, then who stands in it
         const int ahead = u.next >= 0 ? u.next : !u.path.empty() ? u.path.back() : -1;
         // Those he sent against the same place go together, but they do not wait for one who is far off: half a day beside the enemy at most.
-        if (told && u.assault < 0 && hostileNear(u.cell, u.nation) && kPatience - u.dug / 10 > 0 && companions(i)) { u.path.clear(), u.reason = Reason::Neighbours; return; }
+        if (told && u.assault < 0 && hostileNear(u.cell, u.nation) && u.waited < kPatience && companions(i)) { u.waited = int8_t(u.waited + 3), u.path.clear(), u.reason = Reason::Neighbours; return; }     // it looks every three hours
         for (int d = 0; d < 8 && !leaving; ++d) {
             int c = g.step(u.cell, d);
             if (c < 0 || fear_[u.nation][size_t(c)] <= 0 || cost(u, u.cell, d) < 0) continue;
@@ -749,7 +747,7 @@ void Campaign::drill(int i) {
             }
             if (c == u.assault) need *= 0.7f;                   // do not break off what is going well
             // On the way to where he sent it, and there itself, at any odds.
-            const bool his = told && (c == u.target || c == ahead || c == u.assault || (ahead < 0 && g.metres(c, u.target) < g.metres(u.cell, u.target)));
+            const bool his = told && (c == u.target || c == ahead || c == u.assault);
             if (!his && odds < need) { if (c == ahead || ahead < 0) u.reason = Reason::TooStrong; continue; }
             float v = odds / need + (c == ahead ? 1.0f : 0.0f) + (attacking && u.target >= 0 ? 0.4f * float(g.apart(u.cell, u.target) - g.apart(c, u.target)) : 0.0f) + (c == u.assault ? 0.5f : 0.0f) + (his ? 5.0f : 0.0f) + (told && c == u.target ? 20.0f : 0.0f);
             if (v > reason) reason = v, best = c;
@@ -782,7 +780,7 @@ void Campaign::drill(int i) {
     if (attacking && !told && !t.motorised && hostileNear(u.cell, u.nation) && u.dug < 110 && !u.cut) { u.path.clear(), u.reason = Reason::Neighbours; return; }
     if (!u.path.empty() && hour % 12 != i % 12) return;
     const int wanted = u.target;
-    const bool found = route(u, u.target, attacking ? t.motorised || u.cut > 0 : true);
+    const bool found = route(u, u.target, attacking ? t.motorised || told || u.cut > 0 : true);        // the player named a place, not whoever stands on the way there
     if (u.target != wanted) {                                   // no way through: it goes as near as it can
         u.reason = Reason::NoWay;
         if (u.held && !found) say(Event::Stuck, u.nation, u.cell, 2, u.name + " finds no way to " + place(wanted), true).unit = i, u.mission = Mission::Hold, u.target = u.cell;

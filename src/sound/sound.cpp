@@ -130,15 +130,18 @@ public:
     }
 
 private:
-    // Where the war is being fought beyond what is drawn: divisions that attack or lost men in the last hour. Heard is only that
+    // Where the war is being fought beyond what is drawn: divisions that attack or lost men in the last hour, and now and then a
+    // round from those that only face the enemy. Heard is only that
     // guns are at work over there, not whose.
     void fronts(View& v, Game& g) {
         if (!g.war || (g.war->hour == hour_ && std::hypot(v.camera.x - frontX_, v.camera.y - frontY_) < 8000)) return;
         hour_ = g.war->hour, frontX_ = v.camera.x, frontY_ = v.camera.y, fronts_.clear();
         for (const campaign::Unit& u : g.war->units) {
-            if (u.gone_() || u.cell < 0 || (u.assault < 0 && u.lost <= 0)) continue;
+            if (u.gone_() || u.cell < 0) continue;
+            const bool fights = u.assault >= 0 || u.lost > 0;
+            if (!fights && (!u.inField() || !g.war->war(u.nation) || g.war->hostileNear(u.cell, u.nation) <= 0)) continue;
             const double x = g.war->ground->mapX(u.cell), y = g.war->ground->mapY(u.cell);
-            if (std::hypot(x - v.camera.x, y - v.camera.y) < 130e3) fronts_.push_back({x, y, (u.assault >= 0 ? 0.6f : 0.0f) + std::min(0.6f, float(u.lost) / 150)});
+            if (std::hypot(x - v.camera.x, y - v.camera.y) < 130e3) fronts_.push_back({x, y, fights ? (u.assault >= 0 ? 0.6f : 0.0f) + std::min(0.6f, float(u.lost) / 150) : 0.10f});
         }
     }
     // Ships and aircraft on the ground come from areas that may not be there yet: these compile either way.

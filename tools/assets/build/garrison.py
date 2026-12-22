@@ -112,9 +112,9 @@ HOUSES = {
  'Barracks_Russian': [longhouse(74, 17, 12.2, 3.9, 21, 3, ('brick', PINK, 0), ('sheet', (.72, .84, .76)), 24, ((-32, 9), (0, 10), (32, 9)), 74, ends=HIP(28)), longhouse(48, 15, 8.4, 4.0, 13, 2, ('plaster', OCHR, 1), ('sheet', (.88, .60, .54)), 24, ((0, 12),), 75, ends=HIP(28))],
  'Barracks_Czech': [longhouse(64, 15, 11.0, 3.5, 21, 3, ('plaster', (1.0, .93, .78), 1), ('plain', .95), 30, ((0, 10),), 76, cell='w', ends=HIP(32)), longhouse(42, 14, 10.6, 3.4, 14, 3, ('plaster', (.98, .97, .92), 1), ('plain', .92), 28, ((-14, 7), (14, 7)), 77, cell='w', ends=HIP(32))]}
 R_ = {'BarracksKitchen': kitchen, 'AmmoShed': ammo}
-from yard import mound
+from yard import mound, dung
 MODELS = {f'{k}_{i + 1}': f for k, v in HOUSES.items() for i, f in enumerate(v)} | {f'{k}_Ruin_{i + 1}': (lambda l, f=f: f(l, True)) for k, v in HOUSES.items() for i, f in enumerate(v)} | {f'{k}_1': f for k, f in R_.items()} | {f'{k}_Ruin_1': (lambda l, f=f: f(l, True)) for k, f in R_.items()} | {
  'RangeBank_1': sidebank, 'RangeStand_1': stand, 'TankWash_1': wash, 'RailRamp_1': ramp_, 'BarracksWall_1': wall(25), 'BarracksWall_2': wall(10), 'BarracksCorner_1': wallcorner, 'BarracksFence_1': railing, 'HorseRail_1': horserail,
- 'DungHeap_1': heap_('thatch', (.42, .36, .24), 2.6, 1.5, 21, .9), 'CoalHeap_1': heap_('dirt', (.10, .095, .09), 3.0, 1.9, 22, 1.5), 'BicycleStand_1': bikes}
+ 'DungHeap_1': lambda l: dung(l, 1.3, 22), 'CoalHeap_1': heap_('dirt', (.10, .095, .09), 3.0, 1.9, 22, 1.5), 'BicycleStand_1': bikes}
 def build(only=None): return {n: model(n, [f(l) for l in range(4)], thin=int(n in ('BarracksFence_1', 'HorseRail_1', 'BicycleStand_1', 'RangeStand_1')), kind='big') for n, f in MODELS.items() if not only or n in only}
 if __name__ == '__main__': start(); export('garrison', build().values(), 'big')

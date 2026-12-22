@@ -37,7 +37,8 @@ class Mesh:
             if dot(n, n) > 1e-10: self.tri.append((a, b, d))
     def poly(self, p, mat, tint=1.0, a=0.0, along=None, base=None, shift=0.0, n=None, smooth=None, plain=False):
         """A flat polygon, counter-clockwise from outside. `along`: the way U runs; `base`: a point where V is 0; smooth(p) gives other normals;
-        plain: no texture, only the material's average colour."""
+        plain: no texture, only the material's average colour. tint may also be a function of the point."""
+        if callable(tint): m = Mesh(self.page); m.coarse = self.coarse; m.poly(p, mat, 1.0, a, along, base, shift, n, smooth, plain); self.tri += [tuple((q, w, uv, (*(x * y for x, y in zip(c, tint(q))), c[3])) for q, w, uv, c in t) for t in m.tri]; return
         n = n or normal(p); c = (tint,) * 3 if isinstance(tint, (int, float)) else tuple(tint)
         if plain and mat != 'flat': c = tuple(x * y for x, y in zip(c, linear(tex.mean(mat, self.page)))); mat = 'flat'
         if mat == 'flat': w = self.white(); return self.fan([(q, smooth(q) if smooth else n, w, (*c, a)) for q in p])
@@ -49,7 +50,7 @@ class Mesh:
         while i * tall < hi - 1e-4:
             q = clip(p, f, i * tall)
             if len(q) > 2: q = clip(q, lambda r: -f(r), -(i + 1) * tall)
-            if len(q) > 2: self.fan([(r, smooth(r) if smooth else n, ((dot(r, along) + shift) * tex.PPM / tex.W, self.v(y0 + (f(r) - i * tall) * tex.PPM)), (*c, a)) for r in q])
+            if len(q) > 2: self.fan([(r, smooth(r) if smooth else n, ((dot(r, along) + shift + (i * 5.37 if mat == 'felt' else 0)) * tex.PPM / tex.W, self.v(y0 + (f(r) - i * tall) * tex.PPM)), (*c, a)) for r in q])
             i += 1
     def cell(self, o, along, up, w, h, name, tint=1.0, a=0.0, flip=False):
         """One window, door ... with its lower left corner at o."""

@@ -64,6 +64,10 @@ click @brief:away
 click @brief
 meet @brief:goal
 shot desk10
+click @brief:away
+click @row:I./Panzer_35
+key ctrl+1
+meet @group:1
 key Home
 wait 3
 key Escape
@@ -72,6 +76,8 @@ wait 0.3
 click @menu:New_war
 expect new war
 wait 3
+# What was prepared for the last war is not in this one.
+no @group:1
 click @decide:no
 expect decision no
 wait 1

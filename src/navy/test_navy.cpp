@@ -5,6 +5,7 @@
 #include "navy.hpp"
 #include <algorithm>
 #include <cmath>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <set>
@@ -48,6 +49,20 @@ int main() {
     check(m > 780 && m < 950, "from Gdynia to Leith it is some 850 miles", m);
     m = miles("Sevastopol", "Taranto", 60, 150, &used);
     check(m > 950 && m < 1250 && used.size() == 1 + (used.size() > 1), "out of the Black Sea by the straits", m);
+    {   // Cut off behind the straits there is no way, and that is known at once: whoever is cut off asks for it nine times an hour.
+        Water::Ship s;
+        s.draught = 60, s.length = 150;
+        for (size_t i = 0; i < book.water.passages.size() && i < 64; ++i) if (book.water.passages[i].name == "Bosporus" || book.water.passages[i].name == "Dardanelles") s.shut |= uint64_t(1) << i;
+        double x = 0, y = 0;
+        map::project(31.5, 45.5, x, y);
+        const Point odessa{int32_t(x), int32_t(y)};
+        const auto t = std::chrono::steady_clock::now();
+        size_t none = 0;
+        for (int i = 0; i < 200; ++i) none += book.water.way(lane("Sevastopol"), lane("Taranto"), s).size();
+        const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t).count() / 200;
+        check(!none && ms < 1, "with the straits shut there is none out of the Black Sea, and that costs nothing: milliseconds", ms);
+        check(book.water.way(lane("Sevastopol"), odessa, s).size() > 1 && book.water.way(lane("Taranto"), lane("Leith"), s).size() > 1, "elsewhere there still is one");
+    }
     // Who is where on the first morning.
     auto find = [&](const char* n) { for (int i = 0; i < int(sea.ships.size()); ++i) if (sea.ships[size_t(i)].name == n) return i; return -1; };
     const int old = find("Schleswig-Holstein"), storm = find("Wicher");

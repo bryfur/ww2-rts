@@ -331,3 +331,11 @@ spa_hot	Hotchkiss 1914	Spain	mg		heavy machine guns	7		enwiki; memory
 spa_50	50 mm mortar Valero 1932	Spain	mortar		50 mm mortars	50		elgran
 spa_70	70 mm infantry gun Schneider	Spain	infantry_gun		75 mm infantry guns	70	taken for the 75 mm piece of the battle	memory
 spa_bilbao	Armoured car Bilbao 1932	Spain	carrier		Bilbao car	7		memory
+how6in	6-inch 26 cwt howitzer	United Kingdom	heavy_howitzer		152 mm howitzers	152		enwiki
+g60pdr	60-pounder	United Kingdom	siege_gun		60-pounder guns	127		enwiki
+morris9	Morris CS9 armoured car	United Kingdom	carrier		Morris car	13.9	99 built, 38 with the 12th Lancers in France	enwiki
+ita_10528	105/28 gun	Italy	siege_gun		105 mm guns	105		enwiki
+ita_14913	149/13 howitzer	Italy	heavy_howitzer		150 mm howitzers	149		enwiki
+spa_155	155 mm howitzer Schneider 1917	Spain	heavy_howitzer		155 mm howitzers	155		memory
+spa_pz1	Panzer I, given by Germany	Spain	light_tank		Panzer I	7.92		enwiki
+spa_t26	T-26, captured	Spain	light_tank		T-26	45		memory

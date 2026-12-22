@@ -63,5 +63,5 @@ double hypot(double x, double y)
 	}
 	sq(&hx, &lx, x);
 	sq(&hy, &ly, y);
-	return z*sqrt(ly+lx+hy+hx);
+	return z*__builtin_sqrt(ly+lx+hy+hx);      /* the processor's own, exact everywhere: a call costs more than all the rest */
 }

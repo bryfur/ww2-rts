@@ -380,7 +380,7 @@ struct Bunker {
     State state = Whole;
     Side side = Side::Germany;                                  // whose it is: of whoever was in it last, before that of whoever built it
     Side by = Side::Germany;                                    // who prepared or blew it
-    bool spared = false;                                        // it is not to go, whoever comes: the player's order
+    uint8_t spared = 0;                                         // 1 << side: it is not to go, whoever comes, is that side's order; it binds that side alone
     uint8_t known = 0;                                          // a bit for each side that knows that it is gone
     int32_t holder = -1;                                        // the company in it; -1: empty
     int32_t left = -1;                                          // since when it has been empty; -1: as long as anybody knows
@@ -471,7 +471,7 @@ public:
     int rounds(int company, int slot) const;
     uint64_t hash(bool shelled = true) const;                   // of everything that matters, whatever the order of companies. shelled: `torn` too, which changes nothing
     // Everything but the ground. load() wants the same ground in place, and refuses damaged bytes without harm.
-    std::vector<uint8_t> save() const;
+    std::vector<uint8_t> save(int version = 0) const;           // 0: today's; an older one writes the fields it had, for tests
     bool load(const std::vector<uint8_t>& bytes);
     template <class T, class W> void rows(T type, W weapon);    // calls them for every row of the tables of types and weapons this battle names, those of the staffs' maps too
     static std::string sceneOf(const std::vector<uint8_t>& bytes);      // which ground to put there first; empty if it is no battle

@@ -948,12 +948,12 @@ uint64_t Battle::hash(bool shelled) const {
     if (planes[0] || planes[1]) sum += mix(uint64_t(planes[0]) << 32 ^ uint64_t(planes[1]) ^ 0x51);
     for (const Bridge& b : bridges) if (b.state != Bridge::Whole || b.spared) {
         uint64_t h = 4;
-        for (int64_t x : {int64_t(b.id), int64_t(b.state), int64_t(b.by), int64_t(b.known), int64_t(b.since), int64_t(b.fuse) * 2 + b.spared}) h = mix(h ^ uint64_t(x)) + 0x9e3779b97f4a7c15ull;
+        for (int64_t x : {int64_t(b.id), int64_t(b.state), int64_t(b.by), int64_t(b.known), int64_t(b.since), int64_t(b.fuse) * 2 + (b.spared & 1) + (int64_t(b.spared >> 1) << 40)}) h = mix(h ^ uint64_t(x)) + 0x9e3779b97f4a7c15ull;
         sum += h;
     }
     for (const Bunker& b : bunkers) if (b.state != Bunker::Whole || b.holder >= 0 || b.left >= 0 || b.stands != b.built || b.spared || b.laid) {
         uint64_t h = 5;
-        for (int64_t x : {int64_t(b.id), int64_t(b.state), int64_t(b.side), int64_t(b.by), int64_t(b.stands), int64_t(b.wire), int64_t(b.mines), int64_t(id(b.holder)), int64_t(b.left), int64_t(b.since), int64_t(b.laid) * 2 + b.spared, int64_t(b.known)}) h = mix(h ^ uint64_t(x)) + 0x9e3779b97f4a7c15ull;
+        for (int64_t x : {int64_t(b.id), int64_t(b.state), int64_t(b.side), int64_t(b.by), int64_t(b.stands), int64_t(b.wire), int64_t(b.mines), int64_t(id(b.holder)), int64_t(b.left), int64_t(b.since), int64_t(b.laid) * 2 + (b.spared & 1) + (int64_t(b.spared >> 1) << 40), int64_t(b.known)}) h = mix(h ^ uint64_t(x)) + 0x9e3779b97f4a7c15ull;
         sum += h;
     }
     if (shelled) for (const Torn& t : torn) {

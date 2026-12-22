@@ -7,6 +7,7 @@
 #   shot NAME (shots/NAME.png)    wait SECONDS    until HH:MM [later: papers of state are put off, only in --play]    meet @NAME (until it is on the screen)    no @NAME (it is not)    mousemove PLACE    click PLACE [BUTTON]    double PLACE    try @NAME (a click, if it is there)
 #   drag PLACE PLACE [BUTTON]    wheel NOTCHES    key KEY    keydown KEY    keyup KEY
 #   there NAME N METRES (so many things whose names begin so, about the place last looked at; only in --play)
+#   days H:M [no] (N again and again until then, and every question signed; fails if one was decided unasked; only in --play)
 #   expect TEXT (a pattern, in what the game has reported since the last clear)    refuse TEXT    clear
 # Fails if an expectation or Vulkan validation does, or the game does not end by itself when asked to leave.
 cd "$(dirname "$(readlink -f "$0")")/../.."

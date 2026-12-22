@@ -485,6 +485,7 @@ public:
         bool told = false;                                      // the player's country knows that it is blown, though not by its own hand
     };
     std::vector<Bridge> bridges;
+    static constexpr int32_t kHeld = INT32_MAX;                 // as a fuse: the player has ordered it to stand, in a battle, and has not taken that back
     bool knows(const Bridge& b, uint8_t nation) const { return friends(nation, b.nation) || (nation == player && b.told); }        // what has been done to it
     struct Charge { Bridge bridge; int32_t from; std::string name; };             // never changes: data/oob/bridges.tsv
     std::vector<Charge> charges;
@@ -527,7 +528,9 @@ public:
     Reply consider(int unit, Mission m, int cell) const;
     Reply order(int unit, Mission m, int cell);
     void release(int unit);
-    Reply entrain(int unit, int cell);                          // by rail
+    // By rail. lines: of lines(its nation), for whoever asks for many at once; a search that finds no way goes over the whole network.
+    Reply entrain(int unit, int cell, const std::vector<int32_t>* lines = nullptr);
+    std::vector<int32_t> lines(uint8_t nation) const;           // [square]: which of the networks that nation can run trains on, 0: none. As things stand now
     // Armies are brought to the border of these countries (bits by id) for an attack at that hour: the general staff takes those it can spare.
     // Nation 0 is the player. Nations at war do that by themselves for what the timeline has them plan.
     void shotDown(const std::vector<int>& zones, int side, int planes);         // over a battle of companies: taken from the groups that support the front there

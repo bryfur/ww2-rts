@@ -8,7 +8,7 @@ namespace ui {
 using namespace sim;
 
 void Ui::call(app::Game& g, const std::string& what, const std::string& answer, Spot at, Open opens) {
-    wire_ = what, wireSays_ = answer, wireAt_ = at, wiredAt_ = time_, wireTick_ = int(g.minutes()), wireOpens_ = opens;
+    wire_ = what, wireSays_ = answer, wireAt_ = at, wiredAt_ = time_, wireTick_ = int(g.minutes()), wireOpens_ = opens, ++rings_;
     if (at.x != 0 || at.y != 0) callAt_ = at;
 }
 
@@ -60,34 +60,30 @@ bool Ui::goBack(app::Game& g) {
     return true;
 }
 
-// N: as fast as it can be followed, until something happens; an hour at most in the field, on the map a day.
+// N in the field: as fast as it can be followed, until something happens; an hour at most. On the map: quiet.cpp.
 void Ui::runOn(app::Game& g) {
     if (onFrom_ >= 0) { stopRun(g, ""); return; }
     ++ran_;
-    onFrom_ = g.minutes(), onNotes_ = notes_.size(), onNews_ = news_.size(), onPapers_ = g.papers.size(), onLosses_ = 0;
+    if (aloft_) return runDays(g);
+    onFrom_ = g.minutes(), onNotes_ = notes_.size(), onPapers_ = g.papers.size(), onLosses_ = 0;
     onOrders_ = 0;
     if (g.now()) for (size_t i = 0; i < g.before()->companies.size(); ++i) if (own(g, int(i))) onOrders_ += g.before()->companies[i].told.at >= 0, onLosses_ += g.before()->companies[i].men;
     onTable_ = table(g), onSize_ = g.now() ? g.now()->companies.size() : 0;
-    g.paused = false, g.pace.run = aloft_ ? app::Pace::kWish[g.pace.peace ? 2 : 1][3] : 600;
+    g.paused = false, g.pace.run = 600;
     g.report("on to the next");
 }
 void Ui::stopRun(app::Game& g, const std::string& why) {
     onFrom_ = -1, g.pace.run = 0;
-    if (!why.empty()) g.pace.hold(aloft_ ? 60 : 3), g.report("next: " + why);
+    if (!why.empty()) g.pace.hold(3), g.report("next: " + why);
 }
 void Ui::watchRun(app::Game& g) {
+    if (run_.on && !aloft_) endDays(g, "Down to the field");
+    if (run_.on && (g.paused || g.pace.run <= 0)) endDays(g, "", -1, true);         // somebody else has stopped the clock and laid something before him
     if (onFrom_ < 0) return;
+    if (aloft_) return stopRun(g, "up to the map");
     if (g.paused || g.pace.run <= 0) { onFrom_ = -1, g.pace.run = 0; return; }                   // the player's hand, or a paper
     const double gone = g.minutes() - onFrom_;
     if (g.papers.size() > onPapers_) return stopRun(g, "a paper");
-    if (aloft_) {
-        for (; onNews_ < news_.size(); ++onNews_) if (const News& n = news_[onNews_]; n.weight >= 2 || n.mark == 2) {
-            call(g, n.text, "", n.placed ? n.at : Spot{});
-            return stopRun(g, n.text);
-        }
-        if (gone >= (g.pace.peace ? 31 : 1) * 1440) stopRun(g, g.pace.peace ? "a month" : "a day");
-        return;
-    }
     if (!g.now()) return stopRun(g, "the battle is over");
     for (; onNotes_ < notes_.size(); ++onNotes_) if (const Note& n = notes_[onNotes_]; n.mark || n.text.find("attacks") != std::string::npos) {
         if (wire_.empty() || wiredAt_ < time_ - 0.5) call(g, n.text, "", n.at);

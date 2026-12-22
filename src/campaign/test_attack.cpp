@@ -47,6 +47,20 @@ int main(int, char** argv) {
         const bool read = d.load(c.save());
         check(read && at_(d, 7.35, 49.24) == at_(c, 7.35, 49.24), "a war read from a file has the works of its day", at_(d, 7.35, 49.24));
     }
+    {   // Britain called up: the regulars within four months, the Territorials not before eight, the guns against aircraft at once.
+        Campaign c = peace;
+        const uint8_t uk = id(c, "United Kingdom");
+        c.callUp(uk, 9);
+        int regular = 0, early = 0, gunners = 0;
+        for (auto& u : c.units) if (u.nation == uk && !u.gone_()) {
+            const int days = (u.ready - c.hour) / 24;
+            const std::string& kind = c.types[size_t(u.type)].id;
+            if (kind.rfind("British territorial", 0) == 0) early += days < 240;
+            else if (kind.rfind("British anti-aircraft", 0) == 0) gunners += days <= 3;
+            else regular = std::max(regular, days);
+        }
+        check(regular <= 120 && !early && gunners == 1, "Britain called up in 1936: days until the last regulars are ready, and no Territorial division before eight months", regular);
+    }
     for (auto [a, b] : {std::pair{"Germany", "Poland"}, {"Germany", "Czechoslovakia"}, {"Italy", "Yugoslavia"}, {"Soviet Union", "Poland"}, {"Hungary", "Czechoslovakia"}}) {
         Campaign c = peace;
         c.cabinets = {};                                        // only the staffs: no government gives way or comes in

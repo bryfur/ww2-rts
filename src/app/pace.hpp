@@ -23,6 +23,7 @@ public:
     void set(int n) { notch[row()] = std::clamp(n, 0, 3), held_ = 0, run = 0; }                      // the player knows best: a call lets go
     // Something happened: no faster than this for some real seconds, then on as before. Not again for twenty: false.
     bool hold(double most, double seconds = 5) {
+        ++calls;
         if (rest_ > 0) return false;
         if (rest_ = 20; !locked && times_ > most) most_ = most, held_ = seconds;
         return true;
@@ -39,6 +40,17 @@ public:
     }
     void snap(double dist) { choose(dist), times_ = target(dist), braked_ = brake(dist) < wish(); }        // for a picture out of the blue
     double times() const { return times_; }
+    // Looking down on the map with nothing to do the days go by, eight of them a second in peace and six in a war, if the machine can. The calendar must
+    // still be read, and what was sent for must stop it: ui::Ui::everyHour looks after each hour, not after each picture.
+    static constexpr double kDays[2] = {6 * 86400, 8 * 86400};
+    void halt() { run = 0, times_ = std::min(times_, wish()); }         // at once: slowing down from there would take days
+    int calls = 0;                                              // how often somebody has asked for less speed: whoever lets it run looks here
+    // The hour whose light lies on the land. Where days go by in less than a second night and day would flicker: then it is always early afternoon.
+    double light(double hours, double dt) {
+        const double want = std::clamp(std::log(times_ / kWish[1][3]) / std::log(4), 0.0, 1.0), day = std::floor(hours / 24) * 24;
+        noon_ = std::clamp(want, noon_ - 2 * dt, noon_ + 2 * dt);
+        return noon_ > 0 ? day + (hours - day) * (1 - noon_) + 13 * noon_ : hours;
+    }
     double run = 0;                                             // on to the next event at this pace, wherever one looks from; 0: not running on. The interface ends it
     double test = 0;                                            // for films: exactly this, whatever else
     enum Why { Own, Close, Call, Locked, On };                      // what sets it now
@@ -52,7 +64,7 @@ private:
         const double t = locked ? wish() : std::min(wish(), brake(dist));
         return held_ > 0 && !locked ? std::min(t, most_) : t;
     }
-    double times_ = 720, most_ = 0, held_ = 0, rest_ = 0;
+    double times_ = 720, most_ = 0, held_ = 0, rest_ = 0, noon_ = 0;
     bool braked_ = false;
 };
 

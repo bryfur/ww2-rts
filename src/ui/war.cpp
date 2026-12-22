@@ -248,7 +248,7 @@ void Ui::warHappens(app::Game& g, WarHappening k, const std::string& text, Spot 
 static const char* ending(int end);
 void Ui::warUpdate(app::Game& g) {
     // The account of his own war, when another sheet has been put away: the campaign in Poland may end in the same hour. The long one comes after it, and not over the front page.
-    if (accountDue_ && !end_ && !(wireOpens_ == EndPaper && !wire_.empty())) accountDue_ = false, end_ = over_all_ = true, g.paused = true, wire_.clear(), sound::play(sound::Cue::Paper), g.report("the account");
+    if (accountDue_ && !end_ && !(wireOpens_ == EndPaper && !wire_.empty() && time_ - wiredAt_ < (g.paused ? 60 : 9))) accountDue_ = false, end_ = over_all_ = true, g.paused = true, wire_.clear(), sound::play(sound::Cue::Paper), g.report("the account");
     g.reckoned = !account_.open && !accountDue_ && !end_ && !fronts();
     if (!g.war) return;
     Campaign& c = *g.war;
@@ -981,8 +981,10 @@ static const char* ending(int end) {
 void Ui::overSheet(Paint& p, app::Game& g) {
     const Campaign& c = *g.war;
     const Nation& us = c.nations[g.nation];
+    const Account::Closed& told = account_.closed;
+    if (told.end == Account::None) { end_ = false; return; }
     std::vector<int> foes;
-    for (size_t i = 1; i < c.nations.size(); ++i) if (int(i) != g.nation && (account_.foes >> i & 1)) foes.push_back(int(i));
+    for (size_t i = 1; i < c.nations.size(); ++i) if (int(i) != g.nation && (told.foes >> i & 1)) foes.push_back(int(i));
     std::stable_sort(foes.begin(), foes.end(), [&](int a, int b) { return c.nations[size_t(a)].start > c.nations[size_t(b)].start; });
     if (foes.size() > 5) foes.resize(5);
     int land = 0, held = 0, given = 0;                          // of the land it began with: where others' troops stand, and what is another's by treaty
@@ -1000,19 +1002,18 @@ void Ui::overSheet(Paint& p, app::Game& g) {
     float y = y0 + 44 * s;
     p.type(x, y, "The war of " + the(us.name), 22), p.type(e, y, dateOf(c.hour / 24), 13, kFaint, Right);
     y += 12 * s, p.t.box(x, y, e, y + l, alpha(kInk, 0.7f)), y += 30 * s;
-    const bool lost = account_.end == Account::Fell || account_.end == Account::Armistice;
-    p.type(x, y, (account_.end == Account::Won ? "Nobody is left who fights it" : capital(the(us.name)) + std::string(ending(account_.end)).substr(2)) + say(", after %d days.", account_.days()), 16, lost ? kRed : kBlue), y += 18 * s;
-    const Account::Cost all = Account::cost(us), &was = account_.before;
+    const bool lost = told.end == Account::Fell || told.end == Account::Armistice;
+    p.type(x, y, (told.end == Account::Won ? "Nobody is left who fights it" : capital(the(us.name)) + std::string(ending(told.end)).substr(2)) + say(", after %d days.", told.days()), 16, lost ? kRed : kBlue), y += 18 * s;
     auto row = [&](const std::string& name, const std::string& a, uint32_t ink = kInk) { p.t.box(x, y, e, y + l, kRule), y += 22 * s, p.sign(x, y, name, 14), p.type(e, y, a, 14, ink, Right), y += 7 * s; };
     auto share = [&](int n) { const int q = land ? int(100.0 * n / land + 0.5) : 0; return n && !q ? std::string("less than one per cent") : q ? say("%d per cent", q) : std::string("nothing"); };
-    row("Our killed, wounded and missing", thousands(all.dead - was.dead)), row("Our prisoners in their hands", thousands(all.prisoners - was.prisoners)), row("Our tanks lost for good", thousands(all.tanks - was.tanks)), row("Our aircraft lost", thousands(all.planes - was.planes));
+    row("Our killed, wounded and missing", thousands(told.lost.dead)), row("Our prisoners in their hands", thousands(told.lost.prisoners)), row("Our tanks lost for good", thousands(told.lost.tanks)), row("Our aircraft lost", thousands(told.lost.planes));
     row("Of our land others hold", share(held));
     if (given) row("Of our land given up by treaty", share(given), kRed);
     y += 12 * s;
     for (int i : foes) {
         const Nation& f = c.nations[size_t(i)];
         const bool foe = us.foes >> i & 1, busy = Account::fighting(c.nations, uint8_t(i));
-        const std::string with = account_.end == Account::Armistice ? "an armistice with us" : "at peace with us";
+        const std::string with = told.end == Account::Armistice ? "an armistice with us" : "at peace with us";
         row(f.name, f.fallen ? "has laid down its arms" : foe ? busy ? "fights on" : "has won" : with + (busy ? ", and fights others" : ""), f.fallen ? kBlue : foe ? kRed : kInk);
     }
     p.t.box(x, y, e, y + l, kRule);

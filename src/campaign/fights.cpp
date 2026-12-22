@@ -189,7 +189,12 @@ void Fights::bridges(Campaign& c, Fight& f, bool over) {
     std::vector<sim::Bridge> now = f.battle->bridges;
     for (auto& b : now) b.state = sim::Bridge::Whole, b.fuse = -1;
     c.lend(now, camp);
-    for (size_t i = 0; i < now.size(); ++i) if (auto& b = f.battle->bridges[i]; now[i].state == sim::Bridge::Prepared && b.state != sim::Bridge::Blown) b.state = now[i].state, b.by = now[i].by, b.fuse = b.fuse < 0 ? now[i].fuse : b.fuse;
+    for (size_t i = 0; i < now.size(); ++i) if (auto& b = f.battle->bridges[i]; now[i].state == sim::Bridge::Prepared && b.state != sim::Bridge::Blown) b.state = now[i].state, b.by = now[i].by, b.fuse = b.spared >> int(b.by) & 1 ? -1 : b.fuse < 0 ? now[i].fuse : b.fuse;
+    // What the war has told the player of a bridge his side in the battle knows: one answer for diary, picture, slip and staffs.
+    int his = -1;
+    for (auto& m : f.members) if (his < 0 && c.player && c.friends(c.player, c.units[size_t(m.unit)].nation)) his = int(m.side);
+    if (his >= 0) for (auto& b : f.battle->bridges) if (b.state == sim::Bridge::Blown && !(b.known >> his & 1))
+        for (auto& w : c.bridges) if (w.id == b.id && w.state == Campaign::Bridge::Blown && c.knows(w, c.player)) b.known = uint8_t(b.known | 1 << his);
 }
 
 // The zones of the air war a battle lies in, and which of the theatre's sides one of its two is.

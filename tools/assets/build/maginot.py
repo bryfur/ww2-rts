@@ -8,7 +8,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sacred import *
 from works import frame, STEEL, RUSTY
 from broken import cut, jag
-CON, WET = ('plaster', (.50, .50, .465)), ('plaster', (.385, .385, .35)); TURF = ('dirt', (.56, .68, .33)); BARE = ('dirt', (.92, .86, .70)); PLATE = (.13, .145, .125); DARK = (.018, .018, .017)
+CON, WET = ('plaster', (.50, .50, .465)), ('plaster', (.385, .385, .35)); TURF = ('plaster', (.205, .315, .055)); BARE = ('dirt', (.92, .86, .70)); PLATE = (.13, .145, .125); DARK = (.018, .018, .017)
 def earth(m, l, x0, x1, y0, y1, f, stuff=TURF, seed=1):
     """Turf over x0..x1, y0..y1 at the heights f(x, y)."""
     r = random.Random(seed); a, b = r.uniform(0, 6), r.uniform(0, 6); d = (2.0, 3.6, 8.0, 40)[l]; nx, ny = max(1, round((x1 - x0) / d)), max(1, round((y1 - y0) / d)); w = lambda x, y: (.16 * math.sin(x * .8 + a) * math.sin(y * .9 + b) if l < 2 else 0) - (.10, .10, .2, .35)[l]
@@ -17,7 +17,7 @@ def earth(m, l, x0, x1, y0, y1, f, stuff=TURF, seed=1):
     for i in range(nx):
         for j in range(ny):
             q = [(X[i], Y[j]), (X[i + 1], Y[j]), (X[i + 1], Y[j + 1]), (X[i], Y[j + 1])]; P = [(x, y, z(x, y)) for x, y in q]
-            if max(p[2] for p in P) > -.05: [m.poly(t, *stuff, 0, (1, 0, 0), smooth=no, plain=l > 2) for t in ((P[0], P[1], P[2]), (P[0], P[2], P[3]))]
+            if max(p[2] for p in P) > -.05: [m.poly(t, *stuff, 0, (1, 0, 0), smooth=no, plain=l > 2) for t in (((P[0], P[1], P[2]), (P[0], P[2], P[3])) if P[0][2] + P[2][2] >= P[1][2] + P[3][2] else ((P[1], P[2], P[3]), (P[1], P[3], P[0])))]
 def face(m, l, x0, x1, y, H, holes=(), r=1.1, roof=2.6, stuff=CON, visor=.45, z0=-3.0):
     """A concrete front looking to -y, its upper edge rounded back to the roof, `roof` metres of it bare. holes: (x0, x1, z0, z1, depth, what is at its back)."""
     k = dict(plain=l > 2); n = (5, 3, 1, 1)[l]; r = r if l < 3 else .3; wall = lambda a, b, c, d: m.poly([(a, y, c), (b, y, c), (b, y, d), (a, y, d)], *stuff, 0, (1, 0, 0), (x0, y, 0), **k) if b - a > .01 and d - c > .01 else None
@@ -52,7 +52,7 @@ def turret(m, l, x, y, z, r, up, guns, bore):                             # a di
         for g in guns: h = b + up * .52; q = y + math.sqrt(max(0, r * r - g * g)); m.box(x + g - .32, q - .12, h - .26, x + g + .32, q + .03, h + .26, 'flat', DARK); m.pole((x + g, q - .3, h), (x + g, q + bore * 9, h), bore, bore * .85, 8 if l == 0 else 5, 'flat', dim(PLATE, .7)); m.poly([(x + g + bore * .6 * math.cos(-a), q + bore * 9 + .01, h + bore * .6 * math.sin(-a)) for a in np.linspace(0, 6.2832, 8)[:-1]][::-1], 'flat', DARK) if l == 0 else None
 def moat(m, l, x0, x1, y0, y1, bridge=None):                              # the ditch before a face, as well as it can be shown on ground that cannot be dug: a rim, dark ground, a small bridge
     if l == 3: return
-    m.poly([(x0, y0, .05), (x1, y0, .05), (x1, y1, .05), (x0, y1, .05)], 'flat', (.045, .043, .036)); m.box(x0 - .3, y0 - .35, -1, x1 + .3, y0, .34, *CON); [m.box(min(x, x + s * .35), y0, -1, max(x, x + s * .35), y1, .34, *CON) for x, s in ((x0, -1), (x1, 1))]
+    m.poly([(x0, y0, .16), (x1, y0, .16), (x1, y1, .16), (x0, y1, .16)], 'flat', (.045, .043, .036)); m.box(x0 - .3, y0 - .35, -1, x1 + .3, y0, .34, *CON); [m.box(min(x, x + s * .35), y0, -1, max(x, x + s * .35), y1, .34, *CON) for x, s in ((x0, -1), (x1, 1))]
     if bridge is not None and l < 2: m.box(bridge - .8, y0 - .8, .30, bridge + .8, y1 + .6, .42, 'boards', .8); [m.beam((bridge + s * .8, a, 1.25), (bridge + s * .8, b, 1.25), .05, .05, 'flat', STEEL, ends=False) for s in (-1, 1) for a, b in ((y0 - .8, y1),)]; [m.beam((bridge + s * .8, q, .4), (bridge + s * .8, q, 1.25), .05, .05, 'flat', STEEL, ends=False) for s in (-1, 1) for q in np.linspace(y0 - .7, y1, 4)]
 def dress(m, *a, **k): m.late = getattr(m, 'late', []) + [(a, k)]            # after the shadows: the patches lie over one another
 def done(m, l): m.shadow(rays=20 if l < 2 else 8); [paint_(m, *a, **k) for a, k in getattr(m, 'late', [])]; return m
@@ -79,9 +79,11 @@ def gun_casemate(l):
         a = x0 + W * i; face(m, l, a, a + W, y, H, [(a + 1.0, a + 4.6, 3.3, 5.1, 1.6, 'gun')], roof=2.0 + step * (2 - i) + 1.2, visor=.7)
         if l < 2: m.box(a + 1.2, y - .06, 1.1, a + 1.9, y + .02, 1.5, 'flat', DARK)
         dress(m, l, a, a + W, y, .4, 3.1, 40 + i)
-    e = x0 + 3 * W; face(m, l, e, e + 5.2, ys[2] + 1.0, H - .6, [(e + 1.4, e + 3.4, .1, 2.5, 1.3, 'door')], roof=5.4); ear(m, l, x0 - .8, -8.6, 2.6, H + .3); yr = -.4
+    e = x0 + 3 * W; face(m, l, e, e + 5.2, ys[2] + 1.0, H, [(e + 1.4, e + 3.4, .1, 2.5, 1.3, 'door')], roof=4.1); ear(m, l, x0 - .8, -8.6, 2.6, H + .3); yr = -.4
     h = lambda x, y: min(H - .05, (15.2 - x) * 1.5 if x > 0 else 99, (x + 15.2) * 3.2 if x < x0 else 99, (9.2 - y) * .92, (y + 8.6) * 1.15 if x > e + 5 else 99)
     earth(m, l, x0 - 1.6, e + 5.2, yr, 9, h, seed=5); earth(m, l, e + 5.2, 15, yr, 9, h, seed=5); earth(m, l, e + 5.2, 15, -8.6, yr, h, seed=5); m.poly([(x0, -.45, H - .02), (e, -.45, H - .02), (e, .3, H - .02), (x0, .3, H - .02)], *WET, plain=l > 2) if l < 3 else None
+    a, b = e + 5.2, -2.0; T = [(-8.6, .15), (b, min(H, (b + 8.6) * 1.15) + .15)]; q = [(a - .55, -8.6, -1), (a - .55, -8.6, T[0][1]), (a - .55, b, T[1][1]), (a - .55, b, -1)]; m.poly(q, *WET, 0, (0, 1, 0), (0, 0, 0), n=(-1, 0, 0), plain=l > 2)       # the wall that holds the earth beside the door
+    m.poly([(a - .55, -8.6, T[0][1]), (a + .1, -8.6, T[0][1]), (a + .1, b, T[1][1]), (a - .55, b, T[1][1])], *CON, plain=l > 2)
     moat(m, l, x0, e - .4, -8.9, -6.7) if l < 3 else None; cupola(m, l, -7.5, 1.6, H - .1); cupola(m, l, 6.4, 1.2, H - .2, slits=4); return done(m, l)
 def casemate(l):
     m = Mesh(1); m.coarse = l > 1; H = 4.8
@@ -92,23 +94,23 @@ def casemate(l):
 def cupola_alone(l):
     m = Mesh(1); m.coarse = l > 1; lathe(m, l, 0, 0, [(2.0, -1), (1.9, .30), (1.2, .42)], (14, 9, 6, 4)[l], *CON); m.poly([(*p, .42) for p in around(0, 0, 1.2, (14, 9, 6, 4)[l])], *WET, plain=l > 2); cupola(m, l, 0, 0, .35, slits=4); return done(m, l)
 def slope_front(m, l, W, H, y, x0, x1, back, seed):                      # splayed walls beside a face that stands in a cut of the slope, and the slope behind
-    k = dict(plain=l > 2); f = lambda x, q: min(H - .05 + max(0, q - y - 3) * .05, (x - x0) * H / max(.1, (-W - x0)) if x < -W else 99, (x1 - x) * H / max(.1, x1 - W) if x > W else 99, (back - q) * 1.0)
+    k = dict(plain=l > 2); f = lambda x, q: min(H - .05 + max(0, q - y - 3) * .05, (x - x0) * H / max(.1, (-W - x0)) if x < -W else 99, (x1 - x) * H / max(.1, x1 - W) if x > W else 99, (back - q) * 1.0, H - 1.05 + (q - y) * 1.1)
     earth(m, l, -W, W, y + 2.9, back, f, seed=seed); [earth(m, l, a, b, c, d, f, seed=seed) for a, b in ((x0, -W), (W, x1)) for c, d in ((y, y + 2.9), (y + 2.9, back))]
-    for q in ([(x0, y, -1), (-W, y, -1), (-W, y, H - .1), (x0, y, .1)], [(W, y, -1), (x1, y, -1), (x1, y, .1), (W, y, H - .1)]): m.poly(q, *WET, 0, (1, 0, 0), (0, y, 0), **k); m.poly([(a, b + .5, c) for a, b, c in q][::-1], *WET, 0, **k)
-    for a, b in (((x0, .1), (-W, H - .1)), ((W, H - .1), (x1, .1))): m.poly([(a[0], y - .04, a[1] + .12), (b[0], y - .04, b[1] + .12), (b[0], y + .55, b[1] + .12), (a[0], y + .55, a[1] + .12)], *CON, **k)
+    for q in ([(x0, y, -1), (-W, y, -1), (-W, y, H - 1.0), (x0, y, .1)], [(W, y, -1), (x1, y, -1), (x1, y, .1), (W, y, H - 1.0)]): m.poly(q, *WET, 0, (1, 0, 0), (0, y, 0), **k); m.poly([(a, b + .5, c) for a, b, c in q][::-1], *WET, 0, **k)
+    for a, b in (((x0, .1), (-W, H - 1.0)), ((W, H - 1.0), (x1, .1))): m.poly([(a[0], y - .04, a[1] + .12), (b[0], y - .04, b[1] + .12), (b[0], y + .55, b[1] + .12), (a[0], y + .55, a[1] + .12)], *CON, **k)
 def men(l):
     m = Mesh(1); m.coarse = l > 1; H = 5.4; y = -2.0; face(m, l, -5.2, 5.2, y, H, [(-1.9, 2.1, .1, 3.1, 2.6, 'door')], roof=3.0, visor=.6); slope_front(m, l, 5.2, H, y, -9, 9, 7, 11); [(m.box(x - .55, y - .12, 1.1, x + .55, y + .02, 1.9, *CON), m.box(x - .3, y - .14, 1.3, x + .3, y - .1, 1.65, 'flat', DARK)) for x in (-3.6, 3.7)] if l < 2 else None
     if l == 0: [m.beam((x, y + 1.0, .1), (x, y + 1.0, 3.1), .05, .05, 'flat', STEEL, ends=False) for x in np.arange(-1.8, 2.1, .28)]; [m.beam((-1.9, y + 1.0, z), (2.1, y + 1.0, z), .06, .06, 'flat', STEEL, ends=False) for z in (1.0, 2.2)]        # the grille
     dress(m, l, -5.2, 5.2, y, 3.8, 4.4, 60); moat(m, l, -5.0, 5.0, -4.4, -2.1, .1); m.poly([(-1.4, -7, .04), (1.6, -7, .04), (1.2, -4.8, .04), (-1.0, -4.8, .04)], *BARE, plain=l > 2) if l < 3 else None; cupola(m, l, -2.6, 2.2, H - .1); return done(m, l)
 def track(m, l, y0, y1, x=0.0):                                         # 60 cm field railway along y
     if l == 3: return
-    [m.box(x + s * .30 - .025, y0, .05, x + s * .30 + .025, y1, .15, 'flat', (.10, .085, .075), plain=l > 1) for s in (-1, 1)]; [m.box(x - .55, y - .09, -.1, x + .55, y + .09, .07, 'flat', (.085, .075, .06)) for y in np.arange(y0 + .3, y1, .7 if l == 0 else 1.6)] if l < 2 else None
+    [m.box(x + s * .30 - .025, y0, .14, x + s * .30 + .025, y1, .24, 'flat', (.10, .085, .075), plain=l > 1) for s in (-1, 1)]; [m.box(x - .55, y - .09, -.1, x + .55, y + .09, .15, 'flat', (.085, .075, .06)) for y in np.arange(y0 + .3, y1, .7 if l == 0 else 1.6)] if l < 2 else None
 def stores(l):
     m = Mesh(1); m.coarse = l > 1; H = 6.8; y = 3.0; face(m, l, -8.6, 8.6, y, H, [(-3.0, 2.6, .05, 4.4, 5.0, 'gate'), (4.4, 6.4, .1, 2.6, 2.2, 'door')], roof=3.2, visor=.7); slope_front(m, l, 8.6, H, y, -12, 12, 15, 15); dress(m, l, -8.6, 8.6, y, 4.9, 5.7, 70)
     if l < 2:
         (m.box(-5.9, y - .12, 1.2, -4.7, y + .02, 2.0, *CON), m.box(-5.6, y - .14, 1.45, -5.0, y - .1, 1.8, 'flat', DARK)); dress(m, l, -8.4, -3.2, y, .4, 4.4, 71, False); m.box(-3.4, y - 1.4, -.5, -3.1, y, 1.0, *CON); m.box(2.7, y - 1.4, -.5, 3.0, y, 1.0, *CON)
     if l == 0: [m.beam((x, y + 1.6, .05), (x, y + 1.6, 4.4), .06, .06, 'flat', STEEL, ends=False) for x in np.arange(-2.9, 2.6, .34)]; [m.beam((-3.0, y + 1.6, z), (2.6, y + 1.6, z), .08, .08, 'flat', STEEL, ends=False) for z in (1.4, 3.0)]
-    if l < 3: m.poly([(-6.5, -15, .03), (6.5, -15, .03), (7.6, y, .03), (-7.6, y, .03)], *BARE)
+    if l < 3: m.poly([(-6.5, -15, .10), (6.5, -15, .10), (7.6, y, .10), (-7.6, y, .10)], *BARE)
     track(m, l, -15, y + 5, -.2); cupola(m, l, -4.5, 7.4, H - .1); m.pole((5.6, 6.5, H - .2), (5.6, 6.5, H + .9), .35, .35, 8, 'flat', PLATE) if l < 2 else None; return done(m, l)
 def rails(l):                                                             # six rows, 24 m: old rails on end, no two alike
     m = Mesh(1); r = random.Random(21); w = (.13, .13, .16, .3)[l]; J = [(row, i) for row in range(6) for i in range(24)]; keep = J if l < 2 else J[::3] if l == 2 else J[::9]
@@ -126,7 +128,7 @@ def wire(l):                                                              # two 
         if l < 2: [m.beam((x, y, -.2), (x, y, h), .03 if l == 0 else .045, .03 if l == 0 else .045, 'flat', c, ends=False) for q in R for x, y, h in q[:8]]
         at = lambda p, f: (p[0], p[1], p[2] * f); s = [(a, b) for q in R for a, b in zip(q, q[1:])] + [(R[k][i], R[k + 1][i]) for k in range(2) for i in range(8)] + [(R[k + 1][i], R[k][i + 1]) for k in range(2) for i in range(8)]
         for n, (a, b) in enumerate(s):
-            for f, g in ((.95, .95), (.55, .55), (.95, .12), (.12, .95)) if l == 0 else ((.95, .4), (.4, .95)) if l == 1 else ((.9, .3),) if l == 2 or n % 3 == 0 else (): p, q = at(a, f), at(b, g); m.poly([p, q, add(q, (0, 0, 1), w), add(p, (0, 0, 1), w)], 'flat', c); m.poly([p, q, add(q, (0, 0, 1), w), add(p, (0, 0, 1), w)][::-1], 'flat', c)
+            for f, g in ((.95, .95), (.55, .55), (.95, .12), (.12, .95)) if l == 0 else ((.95, .4), (.4, .95)) if l == 1 else ((.9, .3),) if n % (2 if l == 2 else 6) == 0 else (): m.pole(at(a, f), at(b, g), w * .6, w * .6, 3, 'flat', c, cap=False)
     return m
 def blown(f, c, R, seed):
     """Hit by heavy shells and charges: a hole at c, soot about the embrasures, blocks before it."""
@@ -140,5 +142,5 @@ def blown(f, c, R, seed):
 MODELS = {'MaginotTurretGun_1': gunturret(.75), 'MaginotTurretGun_2': gunturret(0), 'MaginotTurretMg_1': mgturret, 'MaginotCasemateGun_1': gun_casemate, 'MaginotCasemate_1': casemate, 'MaginotCupola_1': cupola_alone, 'MaginotEntranceMen_1': men, 'MaginotEntranceStores_1': stores, 'MaginotRails_1': rails, 'MaginotWire_1': wire,
  'MaginotCasemateGun_Ruin_1': blown(gun_casemate, (-3.6, -4.6, 4.4), 2.2, 31), 'MaginotCasemate_Ruin_1': blown(casemate, (7.6, -2.4, 3.0), 1.9, 32)}
 THIN = ('MaginotRails_1', 'MaginotWire_1', 'MaginotCasemateGun_Ruin_1', 'MaginotCasemate_Ruin_1')
-def build(only=None): return {n: model(n, [f(l) for l in range(4)], thin=int(n in THIN), kind='big') for n, f in MODELS.items() if not only or n in only}
+def build(only=None): return {n: model(n, [f(l) for l in range(4)], thin=int(n in THIN), kind='landmark' if n == 'MaginotWire_1' else 'big') for n, f in MODELS.items() if not only or n in only}
 if __name__ == '__main__': start(); export('maginot', build().values(), 'big')

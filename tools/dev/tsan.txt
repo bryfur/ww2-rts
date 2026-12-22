@@ -1,6 +1,5 @@
-called_from_lib:libnvidia
+# What goes on inside the graphics driver and Vulkan's layers is not ours to judge.
 race:libnvidia
 race:libGLX_nvidia
-called_from_lib:libVkLayer
 race:libVkLayer
-called_from_lib:libvulkan
+race:libvulkan

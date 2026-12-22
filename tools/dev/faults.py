@@ -11,7 +11,7 @@ def ours(lines):
     at = []
     for l in lines:
         m = re.match(r"\s+#\d+ .*?((?:src|shaders)/[\w/.-]+):(\d+)", l)
-        if m and "/_deps/" not in l: at.append(m[1] + ":" + m[2])
+        if m and "/_deps/" not in l and "libsanitizer" not in l: at.append(m[1] + ":" + m[2])
         if len(at) == 3: break
     return " < ".join(dict.fromkeys(at)) or "outside our code"
 for folder in sys.argv[1:]:
@@ -35,6 +35,7 @@ for folder in sys.argv[1:]:
                 block = block[:end]
                 heads = [k for k, x in enumerate(block) if re.match(r"\s+(Write|Read|Previous|Atomic|Mutex|Cycle)", x)][:2]
                 add(run, "  AND  ".join(ours(block[k + 1:k + 25]) for k in heads) or "outside our code", m[1])
+            elif re.match(r"(?:==\d+==)?\s*(FATAL: |\w+Sanitizer:|\w+Sanitizer CHECK)", l) and "ABORTING" not in l: add(run, "the sanitizer itself", l.split("==")[-1][:200])
             elif "validation:" in l: add(run, "Vulkan", re.sub(r"0x[0-9a-f]+", "0x..", l.split("validation:", 1)[1].strip())[:220])
 for (where, what), runs in found.items(): print(f"{where}: {what}   [{', '.join(f'{r}' + (f' x{n}' if n > 1 else '') for r, n in runs.items())}]")
 print(f"{len(found)} faults" if found else "no fault")

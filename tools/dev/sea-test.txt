@@ -6,18 +6,39 @@ shot sea1
 click @sea:Destroyer_Flotilla_1
 meet @sea:paper
 shot sea2
-click 1100 160 3
+click 700 150 3
 meet @sea:order0
 shot sea3
 clear
 click @sea:order0
+click @button:Approve
 expect squadron Destroyer Flotilla 1: (Patrol|Go to)
 wait 2
-meet @sea:release
 clear
-click @sea:release
+click @button:Release
 expect squadron Destroyer Flotilla 1: released
 key Escape
+no @sea:paper
+# The navy on the left paper: a harbour, a squadron of it, and an order by the keyboard.
+click @waters
+wait 0.3
+click @harbour:*
+wait 0.3
+click @squadron:*
+meet @sea:paper
+shot sea6
+clear
+click 700 150 3
+key Return
+expect squadron .*: 
+key l
+expect squadron .*: released
+meet @sea:paper
+key Escape
+no @sea:paper
+meet @harbour:*
+click @waters
+no @harbour:*
 look 18.6715:54.4045 700
 shot sea4
 key Space

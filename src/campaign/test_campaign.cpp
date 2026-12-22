@@ -166,6 +166,24 @@ int main(int, char** argv) {
         check(told(a) == told(b) && told(a) == told(d), "the same war whenever it is dated: numbers compared", double(told(a).size()));
         check(b.hour == 1339 * 24 + 4 + 24 * 12 && dateOf(b.hour / 24) == "13 September 1939", "twelve days after 1 September 1939 it is the 13th", b.hour / 24);
     }
+    {   // A bridge on the frontier stands prepared: it goes when the enemy is there, not before, and is mended by whoever holds it in peace and quiet.
+        Campaign c = war();
+        int cell = -1;
+        for (int q : c.ground->landCells) for (int d = 0; d < 8 && cell < 0; ++d) if (const int o = c.ground->step(q, d); o >= 0 && c.owner[size_t(q)] == 2 && c.owner[size_t(o)] == 1) cell = q;
+        Campaign::Charge k{{}, c.start, "the bridge"};
+        k.bridge.id = 5, k.bridge.cell = cell, k.bridge.nation = 2, k.bridge.length = 50, k.bridge.sure = 1000, k.bridge.delay = 90;
+        c.charges = {k};
+        Campaign idle = c;
+        idle.charges[0].bridge.nation = 3;                      // whose land it is not
+        c.step();
+        check(cell >= 0 && c.bridges.size() == 1 && c.bridges[0].state == Campaign::Bridge::Prepared && c.bridges[0].fuse > c.start * 60 + 45, "a bridge stands prepared, and its fuse burns when the enemy is there: minutes", c.bridges[0].fuse - c.start * 60);
+        const int fuse = c.bridges[0].fuse;
+        for (int i = 0; i < 5; ++i) c.step(), idle.step();
+        check(c.bridges.size() == 1 && c.bridges[0].state == Campaign::Bridge::Blown && c.bridges[0].since == fuse && idle.bridges.empty(), "it goes at its minute", fuse);
+        Campaign d = war();
+        d.charges = c.charges;
+        check(d.load(c.save()) && d.hash() == c.hash() && d.bridges.size() == 1, "and is saved", 1);
+    }
     {   // Saved, loaded, and run on: no difference, at any hour.
         Campaign a = war();
         bool same = true, on = true;

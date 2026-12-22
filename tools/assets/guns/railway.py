@@ -14,10 +14,11 @@ Colours: German engines black, wheels and frame red (rule of the Reichsbahn); th
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 from pieces import *
-from trains import coat, frame, bogie_, running_gear, mg_port, rows_of_bolts, flat, RAIL, BUFFER, FLOOR, CAMO
+from trains import coat, frame, bogie_, running_gear, mg_port, rows_of_bolts, flat, RAIL, BUFFER, FLOOR
 import mats, check
 
 UP = at(0, 0, RAIL)
+ARMOUR = (mats.POLISH_SAND, [(mats.POLISH, .42, 3.6), (mats.POLISH_BROWN, .37, 3.6)])          # broad bands and patches, a third each, as on the drawing and the photographs of Danuta
 GREEN, GREEN_PL, BLACK = (.235, .275, .215), (.215, .290, .205), (.17, .17, .17)
 
 
@@ -92,7 +93,7 @@ def steam(name, s, nation='German'):
     back = s['back']; front = half - .50
     with h.levels(3): h.box(min(d) - R * .8, max(d) + R * .8, -.8, .8, .15, 1.5, 'grime')
     with h.at(UP):
-        h.box(back, front - .05, -.60, .60, R - .12, R + .42, red); h.box(front - .06, front + .06, -1.35, 1.35, .82, 1.28, 'red'); buffers(h, front + .04, 1); h.box(k1 - .2, front - .05, -.95, .95, R + .42, R + .45, 'black')
+        h.box(back, front - .05, -.60, .60, R - .12, R + .42, red); h.box(back + .01, front - .06, -.59, .59, R + .42, R + .43, 'grime'); h.box(front - .06, front + .06, -1.35, 1.35, .82, 1.28, 'red'); buffers(h, front + .04, 1); h.box(k1 - .2, front - .05, -.95, .95, R + .42, R + .45, 'black')
         # boiler, its lagging bands, smoke box with its door
         T = at(0, 0, ax); h.lathe([(b0, br + .03), (b0 + 1.7, br + .03), (b0 + 1.8, br), (b1, br - .01)], 20, 'black', T, caps=(1, 0)); h.lathe([(k0 - .03, br - .02), (k0, sr), (k1, sr), (k1 + .05, sr - .06), (k1 + .14, sr * .55), (k1 + .16, 0)], 20, 'smokebox', T, caps=(0, 0))
         n = max(3, round((b1 - b0) / 1.05))
@@ -106,7 +107,7 @@ def steam(name, s, nation='German'):
             if kind == 'dome': h.lathe([(z, r * 1.06), (z + .12, r), (z + r * 1.05, r * .96), (z + r * 1.45, r * .70), (z + r * 1.62, r * .3), (z + r * 1.65, 0)], 14, 'black', at(x, 0, 0, ry=-90))
             else:
                 h.box(x - r, x + r, -.36, .36, z, z + .52, 'black', .04)
-                with h.levels(0, 1): h.box(x - r - .03, x + r + .03, -.39, .39, z + .52, z + .56, 'edge', .01)
+                with h.levels(0, 1): h.box(x - r - .03, x + r + .03, -.39, .39, z + .52, z + .56, 'black', .01)
         h.lathe([(ax + br, .05), (ax + br + .35, .04)], 6, 'brass', at(b0 + .9, .1, 0, ry=-90)); h.lathe([(ax + br, .05), (ax + br + .35, .04)], 6, 'brass', at(b0 + .9, -.1, 0, ry=-90))
         cx0, cx1, cz = s['cab']; cyl = s['cyl']; c0, c1 = cyl - .55, cyl + .55; crank = d[s['crank']]
         for y in (-1, 1):
@@ -120,11 +121,13 @@ def steam(name, s, nation='German'):
             for x in d: h.lathe([(0, .10), (.12, .09)], 8, 'bright', look((x, y * .88, R - .20), (x, y * 2, R - .20)))
             h.beam((crank, y * 1.10, R + .10), (c0 - 1.1, y * 1.12, z + .52), .035, .05, 'bright'); h.beam((c0 - 1.12, y * 1.12, z + .20), (c0 - 1.12, y * 1.12, z + .82), .05, .08, 'bright', up=(1, 0, 0)); h.beam((c0 - 1.1, y * 1.10, z + .55), (c0, y * 1.06, z + .50), .035, .05, 'bright')
             # hand rail, pipes, lamps, ladder, number plates
-            h.tube((b0 + .1, y * (br * .96 + .08), ax + .32), (k1 - .1, y * (br * .96 + .08), ax + .32), .019, 'edge', n=5)
-            for q in range(5): x = b0 + .3 + (k1 - b0 - .6) * q / 4; h.tube((x, y * br * .94, ax + .32), (x, y * (br * .96 + .08), ax + .32), .02, 'edge', n=4)
-            if b1 - b0 > 5: h.sweep([(b0 + .1, y * (br + .04), ax - .25), (b0 + 2.4, y * (br + .02), ax - .28), (b0 + 2.7, y * (br - .04), ax - .42), (b1 - .4, y * (br - .05), ax - .45), (b1 - .2, y * (br - .06), ax - .75)], .030, 'band', 5)
+            with h.levels(0):                                                    # on the coarser ones they come with the picture on the boiler
+                h.tube((b0 + .1, y * (br * .96 + .08), ax + .32), (k1 - .1, y * (br * .96 + .08), ax + .32), .019, 'edge', n=5)
+                for q in range(5): x = b0 + .3 + (k1 - b0 - .6) * q / 4; h.tube((x, y * br * .94, ax + .32), (x, y * (br * .96 + .08), ax + .32), .02, 'edge', n=4)
+            with h.levels(0) if b1 - b0 > 5 else h.levels(): h.sweep([(b0 + .1, y * (br + .04), ax - .25), (b0 + 2.4, y * (br + .02), ax - .28), (b0 + 2.7, y * (br - .04), ax - .42), (b1 - .4, y * (br - .05), ax - .45), (b1 - .2, y * (br - .06), ax - .75)], .030, 'band', 5)
             for kind, x, r in s['top']:
                 if kind == 'box':
+                  with h.levels(0):
                     for q in (-1, 1): h.sweep([(x + q * .1, y * .34, ax + br - .05), (x + q * .3, y * br * .95, ax + .25), (x + q * .55, y * (br + .03), ax - .5), (x + q * .55, y * .95, B)], .018, 'band', 4)
             h.lathe([(0, .13), (.14, .12), (.15, 0)], 9, 'glass', at(front + .02, y * .86, 1.46)); h.box(front - .1, front, y * .80, y * .92, 1.28, 1.36, 'black'); h.tube((k0 + .6, y * sr * .82, ax - .3), (cyl, y * 1.02, z + .55), .11, 'smokebox', n=8)
             h.box(k0 + .5, k0 + 1.0, y * (sr + .005), y * (sr + .02), ax - .02, ax + .13, 'edge'); h.box((cx0 + cx1) / 2 - .3, (cx0 + cx1) / 2 + .3, y * 1.42, y * 1.435, B + .42, B + .57, 'edge')
@@ -368,7 +371,7 @@ def arches(h, xs, w, zs, zt, n=9):
 
 
 def danuta_guns():
-    g = Model('DanutaGuns', coat(*CAMO)); h = g.part('hull'); half = 8.60; frame(h, half); wheels = (-5.3, -3.73, 3.68, 5.25)
+    g = Model('DanutaGuns', coat(*ARMOUR)); h = g.part('hull'); half = 8.60; frame(h, half); wheels = (-5.3, -3.73, 3.68, 5.25)
     for i, x in enumerate(wheels): axle_pair(g, i + 1, x, .47)
     for x in (-4.52, 4.46): bogie_(h, x, .47, 1.57)
     with h.at(UP):
@@ -390,7 +393,7 @@ def danuta_guns():
 
 def danuta_assault():
     """Upright sides with rounded upper edges; six pairs of posts carry the aerial."""
-    g = Model('DanutaAssault', coat(*CAMO)); h = g.part('hull'); half = 5.30; frame(h, half, two=2.5)
+    g = Model('DanutaAssault', coat(*ARMOUR)); h = g.part('hull'); half = 5.30; frame(h, half, two=2.5)
     for i, x in enumerate((-2.5, 2.5)): axle_pair(g, i + 1, x, .50)
     with h.at(UP):
         plates(h, -4.60, 4.60, 1.50, .32, .86, (-2.5, 2.5), 5); w = 1.46
@@ -412,7 +415,7 @@ def danuta_assault():
 
 def armoured_engine(name='ArmourEngine'):
     """Ti3, the Prussian G 5.3, under plates: tall funnel, dome, high cab, the commander's cupola at the head of the tender."""
-    g = Model(name, coat(*CAMO)); h = g.part('hull'); half = 8.08; frame(h, half); rear = -7.45; front = 7.35
+    g = Model(name, coat(*ARMOUR)); h = g.part('hull'); half = 8.08; frame(h, half); rear = -7.45; front = 7.35
     for i, x in enumerate((3.9, 2.32, .60)): axle_pair(g, i + 1, x, .675, spokes=11)
     axle_pair(g, 4, 6.55, .50, spokes=8); [axle_pair(g, 5 + i, x, .50, spokes=8) for i, x in enumerate((-2.9, -4.5, -6.1))]
     with h.at(UP):
@@ -437,7 +440,7 @@ def armoured_engine(name='ArmourEngine'):
 
 def smialy_guns():
     """Two turrets of one height on low, rounded ends, between them the raised middle with the machine gun's."""
-    g = Model('SmialyGuns', coat(CAMO[0], [(mats.POLISH_BROWN, .34, 3.4), (mats.POLISH, .28, 3.4)])); h = g.part('hull'); half = 7.90; frame(h, half); wheels = (-5.6, -3.9, 3.9, 5.6)
+    g = Model('SmialyGuns', coat(ARMOUR[0], [(mats.POLISH_BROWN, .40, 3.8), (mats.POLISH, .37, 3.8)])); h = g.part('hull'); half = 7.90; frame(h, half); wheels = (-5.6, -3.9, 3.9, 5.6)
     for i, x in enumerate(wheels): axle_pair(g, i + 1, x, .47)
     for x in (-4.75, 4.75): bogie_(h, x, .47, 1.7)
     with h.at(UP):
@@ -454,7 +457,7 @@ def smialy_guns():
 
 def smialy_assault():
     """The half-round assault wagon that Smialy, Glowacki and Poznanczyk had: 11.6 m."""
-    g = Model('SmialyAssault', coat(CAMO[0], [(mats.POLISH_BROWN, .34, 3.4), (mats.POLISH, .28, 3.4)])); h = g.part('hull'); half = 5.80; frame(h, half, two=2.9)
+    g = Model('SmialyAssault', coat(ARMOUR[0], [(mats.POLISH_BROWN, .40, 3.8), (mats.POLISH, .37, 3.8)])); h = g.part('hull'); half = 5.80; frame(h, half, two=2.9)
     for i, x in enumerate((-2.9, 2.9)): axle_pair(g, i + 1, x, .50)
     with h.at(UP):
         plates(h, -5.10, 5.10, 1.50, .30, 1.0, (-2.9, 2.9), 6); w = 1.48; loft(h, [(-5.10, w, .98, 1.50, 2.98), (5.10, w, .98, 1.50, 2.98)], 'paint', 16); arches(h, (-4.9, -2.6, 0, 2.6, 4.9), w + .005, 1.50, 2.985)

@@ -69,6 +69,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         if (inside(x, y, 0)) {
             const float r = std::min(z.x, z.y) * scale / 2 + 0.5f;
             if (edge(Road, x, y) < r || edge(Rail, x, y) < r + 5 || edge(River, x, y) < r + 2 || coverAt(x, y) == Water) return false;
+            for (float a : {-0.5f, 0.5f}) for (float b : {-0.5f, 0.5f}) if (const float u = a * z.x * scale, v = b * z.y * scale; coverAt(x + u * std::cos(turn) - v * std::sin(turn), y + u * std::sin(turn) + v * std::cos(turn)) == Water) return false;
         }
         taken.take(x, y, turn, z.x * scale, z.y * scale);
         put(k, x, y, scale, turn, tint);

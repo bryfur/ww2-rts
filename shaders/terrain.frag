@@ -274,11 +274,12 @@ void main() {
             vec3 chart = srgb(kind <= MAIN ? vec3(0.86, 0.80, 0.64) : kind == SECONDARY ? vec3(0.78, 0.73, 0.60) : vec3(0.66, 0.61, 0.49));
             c = mix(c * light, chart * (0.55 + 0.45 * light), smoothstep(1.5, 9.0, foot));
             // A worn verge, and from higher up a dark edge that lifts the road off light fields.
-            float verge = 1.0 - smoothstep(0.0, kind == TRACK ? 0.7 : 1.6, near.w + 0.8 * (n3 - 0.5));
+            float dry = 1.0 - smoothstep(0.3, 0.7, a.x) * (1.0 - smoothstep(4.0, 9.0, foot));       // over water a bridge carries it, and is drawn as one
+            float verge = dry - dry * smoothstep(0.0, kind == TRACK ? 0.7 : 1.6, near.w + 0.8 * (n3 - 0.5));
             if (foot < 2.0) col = mix(col, srgb(vec3(0.50, 0.46, 0.31)) * light, verge * 0.6 * (1.0 - smoothstep(0.8, 2.0, foot)));
-            float casing = (1.0 - smoothstep(0.4, 1.5, e / px)) * smoothstep(2.0, 6.0, foot) * (kind <= SECONDARY ? 0.45 : 0.2);
+            float casing = dry * (1.0 - smoothstep(0.4, 1.5, e / px)) * smoothstep(2.0, 6.0, foot) * (kind <= SECONDARY ? 0.45 : 0.2);
             col = mix(col, srgb(vec3(0.20, 0.17, 0.13)), casing * seen);
-            on *= 1.0 - smoothstep(0.3, 0.7, a.x) * (1.0 - smoothstep(4.0, 9.0, foot));           // over water a bridge carries it, and is drawn as one
+            on *= dry;
             col = mix(col, c, on * seen * (kind == TRACK ? 0.85 : 0.96));
         }
         float river = 1.0 - smoothstep(0.55, 1.5, near.y / px);

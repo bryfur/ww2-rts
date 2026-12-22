@@ -267,7 +267,8 @@ void makeBridge(const Bridge& br, std::vector<ShapeVertex>& out) {
         if (br.state == BridgeState::Prepared) for (float s : {-1.0f, 1.0f}) b.box(x - 0.5f, s * W * 0.6f - 0.35f, x + 0.5f, s * W * 0.6f + 0.35f, -thick - 0.75f, -thick - 0.1f, Dark);
     }
     if (br.state == BridgeState::Prepared && n == 1) for (float x : {-L * 0.3f, L * 0.3f}) for (float s : {-1.0f, 1.0f}) b.box(x - 0.45f, s * W * 0.7f - 0.3f, x + 0.45f, s * W * 0.7f + 0.3f, 0, 0.5f, Dark);
-    for (float s : {-1.0f, 1.0f}) b.box(s * L / 2 - (s < 0 ? 2.5f : 0), -W - 0.3f, s * L / 2 + (s < 0 ? 0 : 2.5f), W + 0.3f, foot, -0.05f, timber ? Boards : Stone, false);
+    for (float s : {-1.0f, 1.0f}) b.box(s * L / 2 - (s < 0 ? 2.5f : 0), -W - 0.3f, s * L / 2 + (s < 0 ? 0 : 2.5f), W + 0.3f, foot, -0.05f, timber ? Boards : Stone, false),
+        b.face({{s * L / 2, -W - 0.3f, 0}, {s * (L / 2 + 2.5f), -W - 0.3f, 0}, {s * (L / 2 + 2.5f), W + 0.3f, 0}, {s * L / 2, W + 0.3f, 0}}, rail || timber ? Boards : Way, {0, 0, -9}, false);
     for (int i = 0; i < n; ++i) {
         const float x0 = -L / 2 + span * float(i), x1 = x0 + span;
         if (i < l0 || i >= l1) {

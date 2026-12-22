@@ -88,7 +88,12 @@ std::vector<std::string> Economy::report(const Month& m) const {
     say("At work: " + million(german) + " Germans and " + million(foreign) + " foreign workers and prisoners of war, most of the foreigners by force. Of every hundred workers in the metal industries "
         + std::to_string(m.foreign[Arms] * 100 / std::max<int64_t>(1, m.men[Arms] + m.women[Arms] + m.foreign[Arms])) + " were foreign, on farms " + std::to_string(m.foreign[Farm] * 100 / std::max<int64_t>(1, m.men[Farm] + m.women[Farm] + m.foreign[Farm]))
         + ". The total follows the historical figures; how they divide between trades is our estimate.");
-    for (auto& f : D.facts) if (f.month == m.month && f.month < monthOf(day_)) say(f.text + " [" + f.source + "]");
+    // What was done is told by the calendar of the real war, whatever this one has become.
+    bool told = false;
+    for (auto& f : D.facts) if (f.month == m.month && f.month < monthOf(day_)) {
+        if (!told) told = true, say("From the record of the war as it was:");
+        say(f.text + " [" + f.source + "]");
+    }
     return out;
 }
 

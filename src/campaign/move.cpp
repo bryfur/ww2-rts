@@ -32,9 +32,9 @@ float Campaign::cost(const Unit& u, int from, int d) const {
     int to = g.step(from, d);
     if (to < 0 || !g.land[size_t(to)]) return -1;
     uint8_t o = owner[size_t(to)];
-    bool hostile = enemies(u.nation, o);
+    bool hostile = against(u.nation, o);
     if (!hostile && !friends(u.nation, o)) return -1;                                   // neutral ground
-    if (g.pact[size_t(to)] && !g.pact[size_t(from)] && soviet_ && u.nation != soviet_ && hostile && enemies(o, soviet_)) return -1;       // promised to the Soviet Union
+    if (!u.held && g.pact[size_t(to)] && !g.pact[size_t(from)] && soviet_ && u.nation != soviet_ && hostile && enemies(o, soviet_)) return -1;       // promised to the Soviet Union
     const Type& t = types[size_t(u.type)];
     float h = 192.0f / float(std::max(5, t.speed)), road = float(std::max<int>(20, g.road[size_t(to)])) / 100;
     if (d & 1) h *= 1.41f;
@@ -55,7 +55,7 @@ float Campaign::cost(const Unit& u, int from, int d) const {
 }
 
 // The quickest way, giving a wide berth to enemies it knows of when `avoid` is set. `slack`: near enough, in squares.
-bool Campaign::route(Unit& u, int to, bool avoid, int slack) {
+bool Campaign::route(Unit& u, int to, bool avoid, int slack) const {
     u.path.clear();
     if (to < 0 || to == u.cell) return to == u.cell;
     const Ground& g = *ground;
@@ -94,6 +94,17 @@ bool Campaign::route(Unit& u, int to, bool avoid, int slack) {
     return true;
 }
 
+int Campaign::room(int cell, uint8_t n) const {
+    const Ground& g = *ground;
+    for (int r = 0; r < 10; ++r) for (int y = -r; y <= r; ++y) for (int x = -r; x <= r; ++x) {
+        if (std::max(std::abs(x), std::abs(y)) != r) continue;
+        int qx = g.x(cell) + x, qy = g.y(cell) + y;
+        if (qx < 0 || qy < 0 || qx >= g.w || qy >= g.h) continue;
+        if (int q = qy * g.w + qx; g.land[size_t(q)] && friends(n, owner[size_t(q)]) && at(q).size() < 3) return q;
+    }
+    return landing(cell, n);
+}
+
 int Campaign::landing(int cell, uint8_t n) const {
     const Ground& g = *ground;
     if (cell < 0) return -1;
@@ -120,6 +131,8 @@ void Campaign::move() {
             bool blocked = g.apart(to, u.cell) != 1;
             if (!blocked) for (int j : at(to)) blocked |= enemies(u.nation, units[size_t(j)].nation);
             if (blocked) { u.path.clear(); continue; }          // the way has changed; its staff will find another
+            // Three divisions fill a square; a fourth stops short of it, unless it only passes through.
+            if (u.path.size() == 1 && at(to).size() >= 4 && friends(u.nation, units[size_t(at(to)[0])].nation) && u.mission != Mission::Refuge) { u.path.clear(), u.target = u.cell; continue; }
             u.next = to, u.gone = 0, u.path.pop_back();
         }
         int d = g.direction(u.cell, u.next);
@@ -181,11 +194,16 @@ bool Campaign::lineTo(int from, int to, uint8_t n, std::vector<int32_t>& path) c
     return false;
 }
 
-bool Campaign::entrain(int i, int cell) {
-    if (i < 0 || size_t(i) >= units.size() || cell < 0) return false;
+Reply Campaign::entrain(int i, int cell) {
+    Reply r;
+    auto no = [&](Answer a) { r.answer = a; return r; };
+    if (i < 0 || size_t(i) >= units.size() || units[size_t(i)].gone_()) return no(Answer::Gone);
+    if (cell < 0 || size_t(cell) >= ground->size() || !ground->land[size_t(cell)]) return no(Answer::Water);
     Unit& u = units[size_t(i)];
     const Ground& g = *ground;
-    if (!u.inField() || u.state == State::Mobilising || u.state == State::Away || u.train != Rail::None) return false;
+    if (u.state == State::Mobilising) return no(Answer::Mobilising);
+    if (u.state == State::Away) return no(Answer::InBattle);
+    if (u.train != Rail::None) return no(Answer::OnTrain);
     // The nearest station that can load it, and the nearest to where it is going.
     auto station = [&](int c) {
         for (int r = 0; r < 7; ++r) for (int y = -r; y <= r; ++y) for (int x = -r; x <= r; ++x) {
@@ -198,11 +216,13 @@ bool Campaign::entrain(int i, int cell) {
     };
     int a = station(u.cell), b = station(cell);
     std::vector<int32_t> p;
-    if (a < 0 || b < 0 || a == b || !lineTo(a, b, u.nation, p)) return false;
-    u.target = b, u.assault = -1, u.next = -1, u.gone = 0, u.mission = Mission::Reserve, u.train = Rail::Marching;
-    if (a != u.cell && !route(u, a, true)) { u.train = Rail::None; return false; }
+    if (a < 0 || b < 0 || a == b || !lineTo(a, b, u.nation, p)) return no(Answer::NoRail);
+    const Unit was = u;
+    u.nextTarget = -1, u.target = b, u.assault = -1, u.next = -1, u.gone = 0, u.mission = Mission::Reserve, u.train = Rail::Marching;
+    if (a != u.cell && !route(u, a, true)) { u = was; return no(Answer::NoWay); }
     if (a == u.cell) u.path.clear();
-    return true;
+    r.march = int(p.size()) * 8 / 25 + 30, r.way = std::move(p);              // loading and unloading take a day and more
+    return r;
 }
 
 void Campaign::ride(Unit& u) {
@@ -239,7 +259,7 @@ void Campaign::ride(Unit& u) {
         case Rail::Unloading:
             if (--u.wait > 0) return;
             u.train = Rail::None, u.state = State::Ready, u.wait = 0, u.path.clear();
-            if (int c = landing(u.cell, u.nation); c >= 0) u.cell = c;
+            if (int c = room(u.cell, u.nation); c >= 0) u.cell = c;
             put(i, u.cell);
             u.mission = Mission::Reserve, u.target = u.cell;
             break;

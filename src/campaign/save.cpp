@@ -1,11 +1,14 @@
 // The whole state to bytes and back. One list of fields serves for writing and reading, so they cannot drift apart.
 #include "campaign.hpp"
+#include <algorithm>
 #include <cstring>
 #include <type_traits>
 
 namespace campaign {
 namespace {
 constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', '2'};
+
+uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
 struct Writer {
     std::vector<uint8_t> out;
@@ -39,8 +42,8 @@ struct Reader {
 
 template <class A> void Campaign::visit(A& a) {
     auto all = [&](auto&... v) { (a.number(v), ...); };
-    all(hour, version, seed);
-    a.list(nations, [&](Nation& n) { a.text(n.name), all(n.skill, n.planHours, n.boldness, n.replace, n.foes, n.friends, n.warSince, n.dead, n.prisoners, n.interned, n.tanksLost, n.planesLost, n.start, n.fallen); });
+    all(hour, version, seed, player, pactHour, sectors);
+    a.list(nations, [&](Nation& n) { a.text(n.name), all(n.skill, n.planHours, n.boldness, n.replace, n.foes, n.friends, n.warSince, n.dead, n.prisoners, n.interned, n.scattered, n.tanksLost, n.planesLost, n.start, n.rear, n.rearLeft, n.fallen); });
     bool backed = bool(home);
     a.number(backed);
     if (backed != bool(home)) a.ok = false;                     // begun with an economy, or without one
@@ -56,19 +59,26 @@ template <class A> void Campaign::visit(A& a) {
     }
     a.list(hqs, [&](Hq& h) {
         a.text(h.id), a.text(h.name), a.text(h.commander), all(h.nation, h.level, h.parent, h.stance, h.leg, h.cell, h.plan, h.objective, h.until, h.hold, h.score);
-        a.list(h.legs, [&](Leg& l) { a.text(l.name), all(l.cell, l.end); });
+        auto leg = [&](Leg& l) { a.text(l.name), all(l.cell, l.end); };
+        auto cells = [&](std::vector<int32_t>& v) { a.list(v, [&](int32_t& c) { a.number(c); }); };
+        auto option = [&](Hq::Option& o) { a.text(o.name), all(o.plan, o.objective, o.score, o.chance, o.days), a.list(o.arrows, [&](Hq::Arrow& w) { all(w.hq, w.from, w.to); }); };
+        a.list(h.legs, leg), a.list(h.options, option), option(h.chosen);
+        all(h.held, h.asks, h.orderIn, h.chosenUntil, h.ownStance), a.list(h.ownLegs, leg);
+        all(h.order.stance, h.order.objective), cells(h.order.axis), cells(h.order.line), cells(h.order.left), cells(h.order.right);
     });
     a.list(units, [&](Unit& u) {
         a.text(u.id), a.text(u.name);
         all(u.type, u.hq, u.nation, u.state, u.mission, u.train, u.held, u.cell, u.next, u.gone, u.target, u.assault, u.ready, u.detached, u.men, u.start, u.tanks, u.broken, u.guns);
         all(u.cohesion, u.supply, u.fatigue, u.dug, u.experience, u.wait, u.facing, u.front, u.cut, u.lost, u.endCell, u.endHour, u.ammo, u.fuel, u.formation, u.toll);
+        all(u.nextMission, u.nextTarget, u.nextIn, u.reason, u.was, u.sector);
         a.list(u.path, [&](int32_t& c) { a.number(c); });
     });
     a.list(wings, [&](Wing& w) { a.text(w.name), all(w.nation, w.role, w.planes, w.start, w.quality, w.reach, w.cell, w.zone, w.sortie); });
-    a.list(timeline, [&](Turn& t) { all(t.hour, t.nation, t.what, t.against, t.done), a.text(t.text), a.text(t.condition), a.text(t.fallback); });
-    a.list(events, [&](Event& e) { all(e.hour, e.cell), a.text(e.text); });
+    a.list(timeline, [&](Turn& t) { all(t.hour, t.nation, t.what, t.against, t.done, t.choice), a.text(t.text), a.text(t.condition), a.text(t.fallback); });
+    a.list(events, [&](Event& e) { all(e.hour, e.cell, e.what, e.nation, e.other, e.weight, e.unit, e.hq, e.secret), a.text(e.text); });
+    a.list(tolls, [&](Toll& t) { all(t.day, t.nation, t.dead, t.prisoners, t.interned, t.scattered, t.tanks, t.planes); });
     a.runs(owner), a.runs(track), a.runs(trains), a.runs(flow), a.runs(haul), a.runs(stock);
-    a.list(known, [&](std::vector<Report>& k) { a.list(k, [&](Report& r) { all(r.cell, r.hour, r.power); }); });
+    a.list(known, [&](std::vector<Report>& k) { a.list(k, [&](Report& r) { all(r.cell, r.hour, r.power, r.men, r.heading, r.flags); }); });
     a.list(zones_, [&](Zone& z) { for (auto& s : z.support) a.number(s); for (auto& h : z.harm) a.number(h); a.number(z.control); });
 }
 
@@ -76,34 +86,60 @@ std::vector<uint8_t> Campaign::save() const {
     Writer w;
     w.out.insert(w.out.end(), kMagic, kMagic + 8);
     const_cast<Campaign*>(this)->visit(w);                      // a Writer changes nothing
+    uint64_t check = sum(w.out.data(), w.out.size());
+    w.number(check);
     return std::move(w.out);
 }
 
-bool Campaign::load(const std::vector<uint8_t>& b) {
-    if (!ground || b.size() < 8 || std::memcmp(b.data(), kMagic, 8)) return false;
-    Campaign c = *this;                                         // a damaged file leaves this one as it was
-    Reader r{b.data() + 8, b.data() + b.size()};
-    c.visit(r);
-    auto cell = [&](int32_t v) { return v >= -1 && v < int32_t(ground->size()); };
-    bool ok = r.ok && r.p == r.end && c.nations.size() == kNations;
-    for (auto& u : c.units) {
-        ok &= size_t(u.type) < types.size() && u.hq >= -1 && u.hq < int(c.hqs.size()) && u.nation < kNations && u.cell >= 0 && cell(u.cell) && cell(u.next) && cell(u.target) && cell(u.assault);
-        for (int32_t p : u.path) ok &= p >= 0 && cell(p);
+// A file can be whole and still not belong to this map or these orders of battle.
+bool Campaign::sound() const {
+    const auto size = int32_t(ground->size());
+    auto cell = [&](int32_t v) { return v >= -1 && v < size; };
+    auto on = [&](int32_t v) { return v >= 0 && v < size; };
+    auto cells = [&](const std::vector<int32_t>& v) { return std::all_of(v.begin(), v.end(), on); };
+    auto staff = [&](int32_t v) { return v >= -1 && v < int32_t(hqs.size()); };
+    auto option = [&](const Hq::Option& o) { bool k = cell(o.objective) && o.plan < Hq::kPlans; for (auto& a : o.arrows) k &= staff(a.hq) && cell(a.from) && cell(a.to); return k; };
+    bool ok = nations.size() == kNations && known.size() == kNations && stock.size() == ground->cities.size() && zones_.size() == size_t((ground->w / kZone + 1) * (ground->h / kZone + 1)) && player < kNations;
+    for (auto& u : units) {
+        ok &= u.type >= 0 && size_t(u.type) < types.size() && staff(u.hq) && u.nation < kNations && on(u.cell) && cell(u.next) && cell(u.target) && cell(u.assault) && cell(u.nextTarget) && cells(u.path);
+        ok &= u.state <= State::Interned && u.mission <= Mission::Refuge && u.nextMission <= Mission::Refuge && u.train <= Rail::Unloading && u.was <= State::Interned && u.men >= 0 && u.start >= 0 && cell(u.endCell) && u.facing >= 0 && u.facing < 8;
     }
-    for (auto& h : c.hqs) ok &= h.nation < kNations && h.parent < int(c.hqs.size()) && cell(h.cell) && cell(h.objective);
-    for (auto& k : c.known) { ok &= k.empty() || k.size() == c.units.size(); for (auto& q : k) ok &= cell(q.cell); }
-    ok &= c.known.size() == kNations && c.zones_.size() == zones_.size();
-    if (!ok) return false;
+    for (size_t i = 0; i < hqs.size(); ++i) {
+        const Hq& h = hqs[i];
+        ok &= h.nation < kNations && staff(h.parent) && h.parent != int(i) && cell(h.cell) && cell(h.objective) && h.leg >= 0 && size_t(h.leg) <= h.legs.size() && h.stance < Stance::kStances && h.ownStance < Stance::kStances && h.plan < Hq::kPlans;
+        for (auto* l : {&h.legs, &h.ownLegs}) for (auto& k : *l) ok &= on(k.cell) && cell(k.end);
+        ok &= option(h.chosen) && cell(h.order.objective) && cells(h.order.axis) && cells(h.order.line) && cells(h.order.left) && cells(h.order.right) && h.order.stance < Stance::kStances;
+        for (auto& o : h.options) ok &= option(o);
+    }
+    for (auto& k : known) { ok &= k.empty() || k.size() == units.size(); for (auto& q : k) ok &= cell(q.cell) && q.heading < 8; }
+    for (auto& w : wings) ok &= on(w.cell) && w.zone >= -1 && w.zone < int(zones_.size()) && w.nation < kNations && w.planes >= 0;
+    for (auto& t : timeline) ok &= t.nation < kNations && t.against < kNations && t.what <= Turn::Peace;
+    for (auto& e : events) ok &= cell(e.cell) && e.nation < kNations && e.other < kNations;
+    for (uint8_t o : owner) ok &= o < kNations;
+    for (int16_t t : trains) ok &= t >= 0;
+    for (auto& z : zones_) ok &= z.control >= -1 && z.control < kSides;
+    return ok;
+}
+
+bool Campaign::load(const std::vector<uint8_t>& b) {
+    if (!ground || b.size() < 16 || std::memcmp(b.data(), kMagic, 8)) return false;
+    uint64_t check;
+    std::memcpy(&check, b.data() + b.size() - 8, 8);
+    if (check != sum(b.data(), b.size() - 8)) return false;     // damaged on the way
+    Campaign c = *this;                                         // a file that does not fit leaves this one as it was
+    Reader r{b.data() + 8, b.data() + b.size() - 8};
+    c.visit(r);
+    if (!r.ok || r.p != r.end || !c.sound()) return false;
     for (auto& f : c.fear_) f.clear();                          // forget what was worked out for the other state
+    for (auto& f : c.dread_) f.clear();
     for (auto& s : c.seen_) s.clear();
     *this = std::move(c);
-    index(), believe();
+    rebuild(), believe();
     return true;
 }
 
 uint64_t Campaign::hash() const {
-    uint64_t h = 1469598103934665603ull;
-    for (uint8_t b : save()) h = (h ^ b) * 1099511628211ull;
-    return h;
+    auto b = save();
+    return sum(b.data(), b.size());
 }
 }  // namespace campaign

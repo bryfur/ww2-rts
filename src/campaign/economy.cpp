@@ -61,7 +61,7 @@ void Campaign::account() {
     Economy& e = home.economy;
     const Data& data = *home.files->data;
     if (e.today() != hour / 24) return;                         // it began on the same morning
-    if (home.following) decide(*home.files, e);
+    if (home.following) nation::decide(*home.files, e);
 
     // Which regions are held, and what is taken with them. Bombing, trade and the rest follow the calendar.
     for (size_t r = 0; r < home.regions.size(); ++r) {
@@ -117,7 +117,7 @@ void Campaign::account() {
         if (kind == Truck || kind == Tractor) n += e.fielded(int(i)) / 2000;
         d.front[busiest].lost[i] = n;
     }
-    ask(e, d, weight);
+    nation::ask(e, d, weight);
     for (int f = 0; f < kFronts; ++f) {
         auto& q = home.depot[f];
         auto& o = d.front[f];
@@ -161,7 +161,7 @@ void Campaign::account() {
     for (auto& u : units) if (u.nation == home.nation && !u.gone_()) {
         const bool quiet = u.inField() && u.state != State::Away && !(war(u.nation) && hostileNear(u.cell, u.nation) > 0);
         if (quiet && u.formation >= 0 && e.formations()[size_t(u.formation)].stage == Formation::Gone) {
-            say(u.cell, u.name + " is broken up; its men and weapons go to other divisions");
+            say(Event::Done, u.nation, u.cell, 1, u.name + " is broken up; its men and weapons go to other divisions", true).unit = int(&u - units.data());
             u.men = 0, u.tanks = u.broken = u.guns = 0, u.endCell = u.cell, u.endHour = hour, u.formation = -1;
             put(int(&u - units.data()), -1);
             u.state = State::Disbanded, u.next = u.assault = -1, u.path.clear(), u.train = Rail::None;
@@ -211,7 +211,9 @@ void Campaign::recruit(const Supply::Arrival& a) {
     u.experience = int16_t(u.experience * std::clamp(400 + 600 * f.trained / (weeks * 7), 400, 1000) / 1000);
     u.target = u.cell, u.ready = hour, u.state = State::Ready;
     nations[u.nation].start += u.men;
-    say(u.cell, u.name + " is ready for the field" + (a.quality < 800 ? ", weak in weapons or training" : ""));
+    const std::string news = u.name + " is ready for the field" + (a.quality < 800 ? ", weak in weapons or training" : "");
+    const int cell = u.cell;
     enlist(std::move(u));
+    say(Event::Arrives, home.nation, cell, 1, news, true).unit = int(units.size()) - 1;
 }
 }  // namespace campaign

@@ -1,6 +1,6 @@
 # People in 1939, in thousands, where that is known; other towns take two thirds of today's. Stores in days for a division: invented.
 # garrison: men it raises from depots, police and volunteers once the enemy is near. Berlin, Paris and London: invented.
-name	people	stores	garrison	source
+name	people	stores	garrison	source	lon	lat
 Warszawa	1289	60	20000	1931-39 Polish statistics; Warsaw Defence Command of 8 September had about 17 battalions and 64 guns
 Łódź	672	6	0	
 Lwów	318	15	9000	garrison of 11-12 September, about 11 battalions
@@ -17,3 +17,4 @@ Toruń	80	2	0
 Berlin	4339	60	40000	1939 census
 Paris	2830	60	30000	
 London	8600	60	30000	
+Modlin	10	35	0	fortress; it had stores for some weeks, the figure is ours	20.68	52.44

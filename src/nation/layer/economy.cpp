@@ -333,7 +333,7 @@ private:
             p.type(r.x1, y, days > 700 ? "years" : say("%.0f days", days), 13, days < 30 ? kRed : kInk, Right);
         }
         y += 32 * s;
-        p.type(r.x0, y, "From the monthly report", 17);
+        p.type(r.x0, y, "From the record and the report", 17);
         y += 4 * s;
         auto lines = eco().report(m);
         // How people live, whose labour it is and what was done in Germany's name come first; what does not fit here is on

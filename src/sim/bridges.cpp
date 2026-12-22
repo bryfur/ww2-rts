@@ -60,7 +60,8 @@ bool Battle::blow(size_t i, Side by) {
     blown.push_back({b.id, seconds()});
     events.push_back({tick, "A bridge is blown", -1, -1, int(by), b.x, b.y});
     span();
-    // Who was to go over it looks for another way.
+    // Who was to go over it looks for another way. Both sides at once, and also who has not seen it: an enemy column 20 km off
+    // turns away from a bridge nobody told it of. Later: only who knows it or stands before it, and the staffs weigh anew.
     for (size_t k = 0; k < companies.size(); ++k) {
         Company& c = companies[k];
         if (c.gone()) continue;

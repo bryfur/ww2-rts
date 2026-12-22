@@ -46,7 +46,7 @@ bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colou
     const char* few = std::getenv("WW2_PAGES");                          // for tests: how it goes with less room
     room_ = std::min(pack_.pages, few ? uint32_t(std::max(2, std::atoi(few))) : gpu.small ? kRoom / 2 : kRoom);
     if (room_ > gpu.mostLayers) return no("this graphics card cannot take that many pages of textures");
-    if (pack_.size(Pack::Vertices) > gpu.mostBytes) return no("this graphics card cannot take that many vertices in one buffer");
+    if (pack_.chunks[0].vertices * sizeof(Pack::Vertex) > gpu.mostBytes) return no("this graphics card cannot take that many vertices in one buffer");
     skip = std::clamp(skip, 0, int(pack_.mips) - 1);
     gpu_ = &gpu;
     const uint32_t side = pack_.side >> skip, mips = pack_.mips - uint32_t(skip);
@@ -72,6 +72,7 @@ bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colou
     }
     auto table = [&](const void* data, size_t bytes) { Buffer b = gpu.buffer(std::max<size_t>(bytes, 16)); gpu.write(b, 0, data, bytes); return b; };
     capacity_ = std::max<uint64_t>(pack_.chunks[0].vertices, std::min<uint64_t>(pack_.size(Pack::Vertices) / sizeof(Pack::Vertex), kVertices * room_ / std::min(pack_.pages, kRoom)));
+    capacity_ = std::min<uint64_t>(capacity_, gpu.mostBytes / sizeof(Pack::Vertex));
     for (auto [b, l] : {std::pair{&vertices_, Pack::Vertices}, {&indices_, Pack::Indices}, {&poses_, Pack::Poses}}) *b = gpu.buffer(std::max<uint64_t>(l == Pack::Vertices ? capacity_ * sizeof(Pack::Vertex) : (pack_.size(l) + 3) / 4 * 4 + (l == Pack::Poses ? pack_.joints.size() * 16 : 0), 16));
     shaped_ = false, frames_ = 0, near_.clear();
     const size_t n = pack_.chunks.size();

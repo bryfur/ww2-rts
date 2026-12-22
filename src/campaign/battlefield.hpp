@@ -49,7 +49,7 @@ struct Tie {                                        // all it takes to settle, s
 struct Field { Tie tie; scenario::Scene scene; std::unique_ptr<sim::Battle> battle; std::vector<std::string> notes; };
 
 // Null battle and an error when it cannot be done. `c` is changed only when it can: its divisions are Away from then on.
-Field raise(map::World& world, deploy::Chart& chart, const Layout& layout, campaign::Campaign& c, const Clash& k, std::string& error);
+Field raise(map::World& world, deploy::Chart& chart, const Layout& layout, campaign::Campaign& c, const Clash& k, std::string& error, int minute = -1);       // minute: of the clock, if the hour has begun already
 // The hand-made battle of Mokra as a sector of the war: 4th Panzer Division and the Volhynian brigade.
 Tie joinMokra(campaign::Campaign& c, const sim::Battle& b, const scenario::Scene& scene);
 // The ground of a scene, for a battle loaded from a file. False if the name says nothing to this program.

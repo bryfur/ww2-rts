@@ -756,6 +756,27 @@ std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario
     return out;
 }
 
+void leave(Campaign& c, const Layout& l, const battlefield::Tie& t, const sim::Battle& b) {
+    for (auto& s : t.shares) if (s.troop < 0 && s.unit >= 0 && size_t(s.unit) < c.units.size()) {
+        std::vector<std::string> notes;
+        const Roll r = unfold(l, c, s.unit, notes);
+        std::vector<Place> stood;
+        std::vector<uint8_t> used(r.companies.size(), 0);
+        for (size_t k = 0; k < s.companies.size(); ++k) {
+            const int i = s.companies[k];
+            if (i < 0 || size_t(i) >= b.companies.size()) continue;
+            const sim::Company& m = b.companies[size_t(i)];
+            int number = k < s.numbers.size() ? s.numbers[k] : -1;
+            for (int same = 1; same >= 0 && number < 0; --same) for (size_t q = 0; q < r.companies.size() && number < 0; ++q)
+                if (const Company& o = r.companies[q]; !used[q] && o.fights && o.troop < 0 && (same ? o.type == m.type : sim::types[o.type].branch == sim::types[m.type].branch)) number = int(q);
+            if (number < 0 || size_t(number) >= used.size() || used[size_t(number)]) continue;
+            used[size_t(number)] = 1;
+            stood.push_back({int16_t(number), int32_t(std::lround(t.x + m.x / 10.0)), int32_t(std::lround(t.y + m.y / 10.0)), int16_t(m.gone() ? 0 : m.men), int16_t(std::clamp(m.faceX, -1000, 1000)), int16_t(std::clamp(m.faceY, -1000, 1000))});
+        }
+        c.units[size_t(s.unit)].stood = std::move(stood);
+    }
+}
+
 Extent extent(Chart& chart, const Campaign& c, const Layout& l, int unit, int minute) {
     std::vector<std::string> notes;
     const Unit& u = c.units[size_t(unit)];

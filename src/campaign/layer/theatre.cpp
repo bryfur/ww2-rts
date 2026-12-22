@@ -199,6 +199,7 @@ void Theatre::battles(View& v, Game& g) {
     auto finish = [&](const char* why) {
         if (g.now() && tie_.sector && tied_ == g.battles) {
             const Outcome o = battlefield::settle(c, tie_, *g.now());
+            deploy::leave(c, unfold_, tie_, *g.now());
             c.close(o);
             std::string line = "battle " + g.place + " over, " + why;
             for (auto& l : o.lines) line += "; " + c.units[size_t(l.unit)].name + " " + std::to_string(l.men) + " men, " + std::to_string(l.tanks) + " tanks";
@@ -224,7 +225,7 @@ void Theatre::battles(View& v, Game& g) {
             if (!in(k.attackers) && !in(k.defenders)) continue;
             if (g.now()) finish("left");
             std::string error;
-            battlefield::Field f = battlefield::raise(v.world, stage_.chart(), unfold_, c, k, error);
+            battlefield::Field f = battlefield::raise(v.world, stage_.chart(), unfold_, c, k, error, int(g.minutes()));
             if (!f.battle) { g.report("no battle: " + error); return; }
             f.battle->tick = int(g.minutes());                  // the theatre counts hours, the clock on the table minutes
             tie_ = std::move(f.tie), shot_ = f.battle->tick;

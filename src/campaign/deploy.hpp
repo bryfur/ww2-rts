@@ -180,6 +180,9 @@ struct Aim { bool attacks = false; double x = 0, y = 0; sim::Side side = sim::Si
 // minute b.tick, where they are then, and the troops its corps and army have lent it, a share for each. Whoever is outside
 // the battle's ground comes in at the edge.
 std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario::Scene& at, const campaign::Campaign& c, const battlefield::Layout& l, int unit, const Aim& aim, std::vector<std::string>& notes);
+// When a battle ends: its companies stay where it left them, until the war sends them on. Writes Unit::stood; call it before Campaign::close().
+// Companies of a battle made by hand are taken for the first of their kind in their division.
+void leave(campaign::Campaign& c, const battlefield::Layout& l, const battlefield::Tie& t, const sim::Battle& b);
 // Where its companies are at a minute, from corner to corner, for choosing the ground of a battle: whoever is outside it when
 // put() is called appears at its edge, and that can be seen.
 struct Extent { double x0, y0, x1, y1; };

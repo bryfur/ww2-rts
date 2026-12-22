@@ -119,13 +119,13 @@ def dummy(at):
     M.kind = 'gun'; t, c = triangles(M, 0)['man']
     return t + np.array((*at, 0), 'f4'), c
 
-def show(m, elev=20, man=(-1.3, 1.7), **k):
+def show(m, elev=20, man=(-1.3, 1.5), **k):
     for a in sys.argv:
         if a.startswith('--elev='): elev = float(a[7:])
     lv = [triangles(m, i) for i in range(4)]
     P = np.concatenate([t.reshape(-1, 3) for t, _ in lv[0].values()]); lo, hi = P.min(0), P.max(0)
     c, L = (lo + hi) / 2, max((hi - lo)[0], (hi - lo)[1], 1.35 * (hi - lo)[2], 1.2)
-    man_ = dummy(man) if L > 1.0 else None
+    man_ = dummy(man) if L > .1 else None
     still, up, road = pose(m), pose(m, elev=elev), pose(m, road=True)
     r = L * 1.35 + 1.2; mid = (c[0], c[1], c[2] * .85)
     f = lambda a, b, u: (c[0] + r * a, c[1] + r * b, c[2] + r * u)

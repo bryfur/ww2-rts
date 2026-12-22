@@ -181,3 +181,16 @@ def wheels(g, draw, track, r, turn=True):
 
 def boltline(p, a, b, n, axis, r, mat='paint'):
     p.rivets([mix(a, b, (k + .5) / n) for k in range(n)], axis, r, mat)
+
+
+def one_trail(g, r, length, draw, foot=.06, rise=.58, eye=None, x=0.):
+    """A trail in one piece: draw(t) makes it as it stands when firing, its end on the ground; on the road it turns about the axle until the eye is `rise` high.
+    eye: (x, y, z) when firing."""
+    e = V(eye or (-length, 0, foot))
+    d = V((e.x - x, 0, e.z - r))
+    want = math.asin(max(-1, min(1, (rise - r) / d.length)))
+    have = math.asin(d.z / d.length)
+    t = g.part('trail', (x, 0, r), 'hull', stow=[0, 0, 0, 0, math.degrees(want - have), 0])
+    draw(t)
+    g.place('hitch', e, (-1, 0, 0), 'trail')
+    return t

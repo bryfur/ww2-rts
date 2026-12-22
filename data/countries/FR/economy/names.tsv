@@ -1,4 +1,4 @@
-# How the books of France are written. rate: francs for a Reichsmark, 2.51 cents and 40.
+# How the books of France are written. rate: francs for a Reichsmark of 40 cents, August 1939, by the weight of gold.
 key	text
 weak	Much in these books is borrowed from Germany's or estimated.
 land	France
@@ -8,4 +8,4 @@ money	francs
 bank	The Bank of France
 boats	Submarines
 builders	Builders
-rate	16
+rate	15.2

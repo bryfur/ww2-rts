@@ -7,7 +7,7 @@ namespace campaign {
 
 const char* words(Answer a) {
     static const char* w[] = {"yes", "it no longer exists", "it is fighting a battle of its own", "it is on a train", "it is still mobilising", "fortress troops do not move", "no land there",
-        "neutral ground", "no way there", "no railway joins the two", "not yours to command", "nobody there to obey", "not at the moment", "the enemy is too near", "no railway of ours here", "it is broken and cannot attack before it has rested", "it has neither shells nor bread to attack with"};
+        "neutral ground", "no way there", "no railway joins the two", "not yours to command", "nobody there to obey", "not at the moment", "the enemy is too near", "no railway of ours here", "it is broken and cannot attack before it has rested", "it has not the supplies to attack"};
     static_assert(sizeof w / sizeof *w == size_t(Answer::kAnswers));
     return w[size_t(a)];
 }
@@ -58,7 +58,7 @@ Reply Campaign::consider(int i, Mission m, int cell) const {
     if (cell != u.cell) {
         Unit t = u;                                             // a copy marches ahead
         t.held = true;
-        if (!route(t, cell, types[size_t(u.type)].motorised || m != Mission::Attack) || t.path.empty() || t.path.front() != cell) return no(Answer::NoWay);
+        if (!route(t, cell, true) || t.path.empty() || t.path.front() != cell) return no(Answer::NoWay);
         // By the clock: as march() has it, faster than on average while it is light and not at all at night, unless it goes back.
         const bool must = m == Mission::Withdraw || m == Mission::Refuge || u.cut > 0;
         const float slow = 1 + float(std::max(0, u.fatigue - 400)) / 1500;
@@ -85,19 +85,24 @@ Reply Campaign::consider(int i, Mission m, int cell) const {
     return r;
 }
 
+const char* Campaign::dry(const Unit& u) const {
+    if (types[size_t(u.type)].motorised && u.fuel <= std::min(u.supply, u.ammo)) return "petrol";
+    return u.ammo <= u.supply ? "shells" : "bread";
+}
+
 Reply Campaign::order(int i, Mission m, int cell) {
     Reply r = consider(i, m, cell);
     if (!r) return r;
     Unit& u = units[size_t(i)];
     if (u.train == Rail::Marching) u.train = Rail::None, u.path.clear();
     u.held = true;
-    u.nextMission = m, u.nextTarget = cell, u.nextIn = int16_t(r.arrives);
+    u.nextMission = m, u.nextTarget = cell, u.nextIn = int16_t(r.arrives), u.nextTold = true;
     return r;
 }
 void Campaign::release(int i) {
     if (i < 0 || size_t(i) >= units.size()) return;
     Unit& u = units[size_t(i)];
-    u.held = false, u.nextTarget = -1;                          // its staff gives it something to do when it next looks round
+    u.held = u.told = u.nextTold = false, u.nextTarget = -1;                          // its staff gives it something to do when it next looks round
     for (int h = u.hq; h >= 0; h = hqs[size_t(h)].parent) if (hqs[size_t(h)].level <= 2) hqs[size_t(h)].until = std::min(hqs[size_t(h)].until, hour + 1);
 }
 
@@ -171,7 +176,7 @@ Reply Campaign::direct(int h, const Directive& d) {
 
 void Campaign::arriveOrder(int h) {
     Hq& q = hqs[size_t(h)];
-    q.orderIn = -1, q.stance = q.order.stance, q.legs.clear(), q.leg = 0, q.until = hour, q.hold = hour, q.plan = Hq::None, q.objective = -1;
+    q.orderIn = -1, q.runs = true, q.running = q.order, q.stance = q.order.stance, q.legs.clear(), q.leg = 0, q.until = hour, q.hold = hour, q.plan = Hq::None, q.objective = -1;
     if (q.stance == Stance::Attack) {
         for (int32_t c : q.order.axis) q.legs.push_back({place(c), c, -1});
         if (q.order.objective >= 0) q.legs.push_back({place(q.order.objective), q.order.objective, -1});
@@ -183,7 +188,13 @@ void Campaign::releaseHq(int h) {
     Hq& q = hqs[size_t(h)];
     if (q.level > 2) for (size_t k = 0; k < hqs.size(); ++k) if (hqs[k].parent == h) releaseHq(int(k));
     if (q.held && q.level <= 2) q.stance = q.ownStance, q.legs = q.ownLegs, q.leg = 0;       // places already taken are ticked off when it looks
-    q.held = q.asks = false, q.orderIn = -1, q.order = {}, q.chosen = {}, q.until = hour;
+    q.held = q.asks = q.runs = false, q.orderIn = -1, q.order = q.running = {}, q.chosen = {}, q.until = hour;
+    // What he had sent its divisions to do is their staff's now, but for those he holds himself or under another staff of his.
+    for (Unit& u : units) if (!u.held && (u.told || u.nextTold)) {
+        bool under = false, led = false;
+        for (int k = u.hq; k >= 0; k = hqs[size_t(k)].parent) under |= k == h, led |= hqs[size_t(k)].level <= 2 && hqs[size_t(k)].held;
+        if (under && !led) u.told = u.nextTold = false;
+    }
 }
 
 void Campaign::ask(int h, bool yes) {

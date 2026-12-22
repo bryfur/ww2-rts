@@ -41,7 +41,7 @@ std::shared_ptr<Land::Tile> Land::read(map::World& world, int64_t tx, int64_t ty
             continue;
         }
         const float s = float(h.scale) / 128, a = float(h.turn) * (6.28318f / 256);                   // as in shaders/things.vert
-        houses[cell(kBlocks)].push_back({x, y, f.x * 0.5f * s + 0.4f, f.y * 0.5f * s + 0.4f, std::cos(a), std::sin(a), map::kindOf(h) == map::Wall, map::kindOf(h) == map::Bunker});
+        houses[cell(kBlocks)].push_back({x, y, f.x * 0.5f * s + 0.4f, f.y * 0.5f * s + 0.4f, std::cos(a), std::sin(a), map::kindOf(h) == map::Wall, map::kindOf(h) == map::Bunker && !(h.state & 1)});
     }
     for (auto& c : trees) out->first.push_back(uint32_t(out->trees.size())), out->trees.insert(out->trees.end(), c.begin(), c.end());
     for (auto& c : houses) out->block.push_back(uint32_t(out->houses.size())), out->houses.insert(out->houses.end(), c.begin(), c.end());

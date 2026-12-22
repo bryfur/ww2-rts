@@ -200,7 +200,7 @@ int main(int, char** argv) {
     std::vector<uint8_t> owned = a.owner;
     int twice = 0, lost = 0, apart = 0, holes = 0, zero = 0, most = 0, shut = 0, leaps = 0;
     double balance = 0;
-    std::set<int> ids;
+    std::set<int> ids, danzig;
     savefile::File saved;
     auto hour = [&](Campaign& w, battlefield::Fights& f, int threads) { f.until(w.hour * 60 + 60, threads), w.step(), f.hour(w); };
     for (int h = 0; h < hours; ++h) {
@@ -234,6 +234,7 @@ int main(int, char** argv) {
         std::vector<int> in(a.units.size());
         for (auto& f : fights->list) {
             ids.insert(f.id), zero += f.id <= 0;
+            for (auto& m : f.members) if (a.units[size_t(m.unit)].name.find("Westerplatte") != std::string::npos) danzig.insert(f.id);
             bool side[2] = {};
             for (auto& m : f.members) if (m.here) ++in[size_t(m.unit)], side[size_t(m.side)] = true, lost += a.units[size_t(m.unit)].sector != f.id;
             holes += !side[0] || !side[1];
@@ -260,6 +261,7 @@ int main(int, char** argv) {
     check(!leaps, "no division in a battle leaps over a square", leaps);
     check(!lost, "and who is away is in the battle he is said to be in", lost);
     check(!holes, "no battle goes on with one side", holes);
+    check(danzig.size() == 1, "the Westerplatte's two hundred are not thrown out by weight alone, again and again: battles for it", double(danzig.size()));
     check(!zero && ids.size() > 3, "every battle has a number of its own", double(ids.size()));
     check(balance == 0, "what is written down as lost is what is missing: men, at worst in an hour", balance);
     int flips = 0;

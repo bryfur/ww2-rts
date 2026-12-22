@@ -184,7 +184,7 @@ void Fights::bridges(Campaign& c, Fight& f, bool over) {
     uint8_t whose[2] = {};
     for (auto& m : f.members) if (!whose[size_t(m.side)]) whose[size_t(m.side)] = c.units[size_t(m.unit)].nation;
     c.giveBack(f.battle->bridges, f.scene.x, f.scene.y, whose[0], whose[1], over);
-    if (over) return;
+    if (over) return c.wear(f.battle->bunkers);
     const auto camp = camps(c);
     std::vector<sim::Bridge> now = f.battle->bridges;
     for (auto& b : now) b.state = sim::Bridge::Whole, b.fuse = -1;
@@ -252,7 +252,9 @@ void Fights::book(Campaign& c) {
             // Hardly anybody left there against him: the square is his, and the beaten one leaves the battle and it.
             Fight::Member* loser = nullptr;
             for (auto& m : f.members) if (m.here && m.unit == x.unit) loser = &m;
-            if (loser && (loser->beaten || int64_t(x.cohesion) * x.men * 4 < int64_t(y.cohesion) * y.men)) { loser->beaten = true, x.cell = w.cell; continue; }
+            // That he is few does not do it: a brigade holds a town against a division as long as it is itself, and two hundred men held the Westerplatte. Ours.
+            const bool spent = x.cohesion < 550 || int64_t(x.men) * 100 < int64_t(w.start) * 40;
+            if (loser && (loser->beaten || (spent && int64_t(x.cohesion) * x.men * 4 < int64_t(y.cohesion) * y.men))) { loser->beaten = true, x.cell = w.cell; continue; }
             if (w.cell != y.cell) { x.cell = w.cell; continue; }
             if (s.cell != y.cell) { y.cell = s.cell; continue; }             // it holds on there
         }
@@ -300,7 +302,13 @@ void Fights::part(Campaign& c) {
             for (auto& o : f.members) ordered |= o.here && o.side != m.side && c.units[size_t(o.unit)].assault == u.cell && coming(c.units[size_t(o.unit)], o);
             m.quiet = near < kNear || pressed || ordered ? 0 : m.quiet + 1;
             const bool elsewhere = u.assault < 0 && (!u.path.empty() || u.mission == Mission::Withdraw || u.mission == Mission::Refuge);
-            if (u.gone_() || m.beaten || (c.companies && ((m.quiet >= 2 && elsewhere) || m.quiet >= 4))) dismiss(c, f, m, home);
+            if (u.gone_() || m.beaten || (c.companies && ((m.quiet >= 2 && elsewhere) || m.quiet >= 4))) {
+                char line[240];
+                std::snprintf(line, sizeof line, "  %02d:00 %s leaves %s: %s; spirit %d, %d of %d men, the enemy %.1f km off", c.hour % 24, u.name.c_str(), f.name.c_str(), u.gone_() ? "it is no more" : m.beaten ? "beaten" : elsewhere ? "it has orders elsewhere and nobody holds it" : "four hours without an enemy near",
+                    u.cohesion, u.men, u.start, near < 1e8 ? near / 1000 : 99.0);
+                journal.push_back(line);
+                dismiss(c, f, m, home);
+            }
             else sides[size_t(m.side)] = true;
         }
         // Over when one side has left, or nobody has fired for hours. By night both sides sleep, and it goes on in the morning.
@@ -413,6 +421,7 @@ bool Fights::stage(const Campaign& c, Fight& f, const std::vector<int>& cells, c
     if (f.battle) f.battle->move(stage.ground, int32_t(std::lround(f.scene.x - at.x)), int32_t(std::lround(f.scene.y - at.y)));
     else f.battle = std::make_shared<sim::Battle>(), f.battle->ground = stage.ground;
     c.lend(stage.bridges, camps(c)), f.battle->add(stage.bridges), f.battle->span();
+    f.battle->add(battlefield::works(layout_, c, at.x, at.y, f.battle->ground.w * f.battle->ground.cell, f.battle->ground.h * f.battle->ground.cell));
     f.scene = at, f.battle->scene = f.tie.scene = name, f.tie.x = at.x, f.tie.y = at.y;
     return true;
 }

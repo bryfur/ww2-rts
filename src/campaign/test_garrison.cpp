@@ -28,6 +28,7 @@ int main(int, char** argv) {
     while (start.since() < 4 * 24 + 6) start.step();            // France is at war, and it is morning
     auto named = [&](const char* n) { for (size_t i = 0; i < start.units.size(); ++i) if (start.units[i].name == n) return int(i); return -1; };
 
+    check(map::placeId(-1234567.4, 89012.6) == sim::placeId(-1234567.4, 89012.6), "a place has one number, on the map and in a battle");
     struct Case { const char *garrison, *first, *second; };
     for (const Case& k : {Case{"Boulay Fortified Sector", "34th Infantry Division", "15th Infantry Division"}, {"Rohrbach Fortified Sector", "36th Infantry Division", "6th Infantry Division"},
                           {"Frontier Guard Command Trier", "11th Infantry Division", "42nd Infantry Division"}, {"Modlin Bridgehead", "1st Infantry Division", "12th Infantry Division"}, {"Hel Fortified Region", "207th Infantry Division", "32nd Infantry Division"}}) {
@@ -113,6 +114,29 @@ int main(int, char** argv) {
             for (size_t i = 0; i < std::min(after.bodies().size(), seen.bodies().size()); ++i) if (seen.roll().companies[i].fights && std::hypot(seen.bodies()[i].at.x - ground->mapX(u.cell), seen.bodies()[i].at.y - ground->mapY(u.cell)) > 14e3) moved += std::hypot(after.bodies()[i].at.x - seen.bodies()[i].at.x, after.bodies()[i].at.y - seen.bodies()[i].at.y) > 400;
             check(!moved, "  and those far from the fight have not stirred", moved);
         }
+        // What was broken there is broken in the next battle, through a save, and for whoever looks at the garrison meanwhile.
+        const auto* o = f.find(id);
+        if (!o || !walled) continue;
+        int shelled = 0, touched = 0;
+        for (auto& b : o->battle->bunkers) shelled += b.gone(), touched += b.stands < b.built || b.wire < 1000;
+        std::vector<uint64_t> lost;
+        for (auto& b : const_cast<sim::Battle&>(*o->battle).bunkers) if (b.holder >= 0 && !sim::byHand(b.id) && lost.size() < 6) b.state = lost.size() % 2 ? sim::Bunker::Blown : sim::Bunker::Broken, b.holder = -1, b.since = o->battle->tick, lost.push_back(b.id);
+        const size_t knew = deploy::unfold(layout, c, who, none).concrete ? deploy::unfold(layout, c, who, none).concrete->size() : 0;
+        f.give(c, id);
+        printf("       in eight hours %d works broken and %d worn or with their wire cut; %zu more by our hand\n", shelled, touched, lost.size());
+        check(c.worn.size() >= lost.size() && std::all_of(lost.begin(), lost.end(), [&](uint64_t w) { return c.wornAt(w) && c.wornAt(w)->gone(); }), "  the war remembers them", double(c.worn.size()));
+        Campaign again = start;
+        const bool loaded = again.load(c.save());
+        check(loaded && again.hash() == c.hash() && again.worn.size() == c.worn.size(), "  and so does its save", double(again.worn.size()));
+        if (const auto r = deploy::unfold(layout, again, who, none); r.concrete && knew) check(r.concrete->size() < knew || std::string(k.garrison).rfind("Modlin", 0) == 0, "  nobody is sent into them any more: works its troops know", double(r.concrete->size()));
+        for (int i : foes) if (Unit& v = again.units[size_t(i)]; !v.gone_()) v.cell = before, v.assault = v.target = g.cell, v.mission = Mission::Attack, v.held = true, v.state = State::Ready, v.path.clear(), v.next = -1;
+        battlefield::Fights anew(world, layout);
+        anew.hour(again);
+        if (const auto* p = anew.find(anew.of(who))) {
+            int still = 0, there = 0, used = 0;
+            for (auto& b : p->battle->bunkers) if (std::find(lost.begin(), lost.end(), b.id) != lost.end()) ++there, still += b.gone(), used += b.holder >= 0;
+            check(there > 0 && still == there && !used, "  the next battle there begins without them, of " + std::to_string(there), still);
+        } else check(false, "  a second battle opens");
     }
     printf("%d failures\n", faults);
     return faults > 0;

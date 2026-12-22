@@ -109,7 +109,7 @@ void Fire::lights(const app::Game& g, Stage& stage, int i) {
     const Stance& s = t.s[2];
     const auto [cx, cy] = stage.field.middle(i, m.f);
     const Vec3 mid = from(m, cx, cy, 0);
-    if (length(mid) > 5000 || s.alert || t.quiet < 40 || known(stage, g.player, i) < 1 || !m.sees(mid.x, mid.y, mid.z, 700)) return;
+    if (length(mid) > 5000 || s.alert || t.quiet < 40 || t.cast->housed || known(stage, g.player, i) < 1 || !m.sees(mid.x, mid.y, mid.z, 700)) return;
     if (s.form == Column && s.moving) {
         const auto& bodies = stage.field.bodies(i);
         for (size_t k = 0; k < bodies.size(); ++k) {
@@ -124,7 +124,7 @@ void Fire::lights(const app::Game& g, Stage& stage, int i) {
             add(Flash, e, 0.35f * real, 0, 0.35f * dark_, hashOf(t.seed, uint32_t(k)));
             add(Ground, pool, 4.0f * real, rgba(1, 0.78f, 0.45f, 0.10f * dark_), 1, 0);
         }
-    } else if (s.form == Rest && !s.moving) for (uint32_t q = 0; q < 2; ++q) {
+    } else if (s.form == Rest && !s.moving && stage.now->companies[size_t(i)].men > 0) for (uint32_t q = 0; q < 2; ++q) {      // without a man in sight they are all indoors
         const uint32_t h = hashOf(t.seed, q, 78);
         const Vec3 e = from(m, s.mx + 26 * (chance(h) - 0.5f) - 14, s.my + 40 * (chance(hashOf(h, 1)) - 0.5f), 0.2f);
         const float d = length(e), size = std::min(drawnSize(d), 2.0f), flicker = 0.85f + 0.15f * std::sin(float(std::fmod(m.reel->now() * 9 + double(q) * 2, 6.2832)));

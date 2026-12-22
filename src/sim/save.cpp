@@ -9,9 +9,9 @@
 
 namespace sim {
 namespace {
-constexpr char kMagic[7] = {'W', 'W', '2', 'B', 'A', 'T', 'T'};      // and the version, a digit: 2 has beats, words and fire in the air, 3 any number of weapons, 4 the day the war began, 5 shelled ground, 6 guns from outside, 7 the evenings of staffs, 8 works, wire and mines, 9 bridges, 10 (a colon) bridges to be spared, raids that have picked their mark, aircraft lost; 11, a semicolon: the names of its types and weapons; 12, a smaller-than sign: how strong the enemy looked; 13, an equals sign: the bridge at which engineers were sent to lay charges; 14, a greater-than sign: each side's own wish that a bridge be spared, and what it has seen of the other's charges
+constexpr char kMagic[7] = {'W', 'W', '2', 'B', 'A', 'T', 'T'};      // and the version, a digit: 2 has beats, words and fire in the air, 3 any number of weapons, 4 the day the war began, 5 shelled ground, 6 guns from outside, 7 the evenings of staffs, 8 works, wire and mines, 9 bridges, 10 (a colon) bridges to be spared, raids that have picked their mark, aircraft lost; 11, a semicolon: the names of its types and weapons; 12, a smaller-than sign: how strong the enemy looked; 13, an equals sign: the bridge at which engineers were sent to lay charges; 14, a greater-than sign: each side's own wish that a bridge be spared, and what it has seen of the other's charges; 15, a question mark: works that belong to their place; 16, an at sign: when batteries halted and men were found, attacks without a fire plan
 
-constexpr int kVersion = 14;
+constexpr int kVersion = 16;
 
 struct Writer {
     std::vector<uint8_t> out;
@@ -44,7 +44,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
     auto all = [&](auto&... v) { (a.number(v), ...); };
     auto way = [&](std::vector<int32_t>& v) { a.list(v, [&](int32_t& c) { a.number(c); }); };
     auto indices = [&](std::vector<int>& v) { a.list(v, [&](int& c) { a.number(c); }); };
-    auto task = [&](Task& t) { all(t.start, t.mission, t.x, t.y, t.fromX, t.fromY, t.width, t.end, t.go, t.by); if (a.version >= 3) a.number(t.limit); };
+    auto task = [&](Task& t) { all(t.start, t.mission, t.x, t.y, t.fromX, t.fromY, t.width, t.end, t.go, t.by); if (a.version >= 3) a.number(t.limit); if (a.version >= 16) a.number(t.called); };
     auto plan = [&](std::vector<Task>& v) { a.list(v, task); };
     auto cues = [&](std::vector<Cue>& v) { a.list(v, [&](Cue& q) { all(q.when, q.x, q.y, q.reach, q.battalion, q.since, q.used), task(q.then); }); };
     auto shells = [&](std::vector<FireTask>& v) { a.list(v, [&](FireTask& f) { all(f.side, f.start, f.end, f.x, f.y, f.smoke); }); };
@@ -63,6 +63,8 @@ template <class A> void Battle::visit(A& a, bool studies) {
         if (a.version >= 8) all(c.works, c.posts, c.wire, c.mines, c.knownWorks);
         if (a.version >= 12) a.number(c.knownSize);
         if (a.version >= 13) a.number(c.bridge);
+        if (a.version >= 14) all(c.work, c.worksX, c.worksY);
+        if (a.version >= 16) all(c.found, c.halted);
     });
     a.list(battalions, [&](Battalion& b) {
         a.text(b.name), indices(b.companies), plan(b.plan), plan(b.coming), cues(b.cues), cues(b.comingCues);
@@ -81,6 +83,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
         });
         if (a.version >= 2) all(h.plays, h.failed);
         if (a.version >= 3) a.number(h.rest);
+        if (a.version >= 16) a.number(h.gunners);
         if (a.version >= 7) all(h.wish, h.counted, h.morning, h.judged);
         if (!studies) return;
         // What the staff is in the middle of: whole battles, on the same ground.
@@ -119,6 +122,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
     if (a.version >= 5) a.list(torn, [&](Torn& t) { for (uint16_t& n : t.count) a.number(n); all(t.x, t.y, t.lit); });
     if (a.version >= 6) a.list(outside, [&](Outside& g) { all(g.id, g.side, g.weapon, g.guns, g.x, g.y, g.rounds, g.start, g.end, g.aimX, g.aimY, g.spread, g.heavy); });
     if (a.version >= 9) a.list(bridges, [&](Bridge& b) { all(b.id, b.x, b.y, b.length, b.state, b.by, b.known, b.since, b.fuse, b.rail); if (a.version >= 10) a.number(b.spared); if (a.version < 14) b.spared = b.spared ? uint8_t(1 << int(b.by)) : 0, b.known = b.state == Bridge::Blown ? b.known : 0; });
+    if (a.version >= 15) a.list(bunkers, [&](Bunker& b) { all(b.id, b.x, b.y, b.faceX, b.faceY, b.stands, b.built, b.wire, b.mines, b.state, b.side, b.by, b.spared, b.known, b.holder, b.left, b.since, b.laid); });
     if (a.version >= 3) { a.list(tally, count); for (Tally& t : besides) count(t); return; }
     tally.assign(17, {});                                       // room for seventeen weapons and three others
     for (Tally& t : tally) count(t);
@@ -163,6 +167,13 @@ bool Battle::sound() const {
     for (const Hulk& h : hulks) ok &= in(h.company, 0, nc) && in(h.kind, 0, kKinds);
     for (const Bridge& b : bridges) ok &= b.state < Bridge::kStates && side(b.by) && b.length >= 0;
     for (size_t i = 1; i < bridges.size(); ++i) ok &= bridges[i - 1].id < bridges[i].id;
+    std::vector<int> held(companies.size(), 0);
+    for (const Bunker& b : bunkers) {
+        ok &= b.state < Bunker::kStates && side(b.side) && side(b.by) && in(b.stands, 1, 5001) && in(b.built, 1, 5001) && in(b.wire, 0, 1001) && in(b.mines, 0, 1001) && in(b.holder, -1, nc) && !(b.gone() && b.holder >= 0);
+        if (in(b.holder, 0, nc)) ++held[size_t(b.holder)];
+    }
+    for (size_t i = 1; i < bunkers.size(); ++i) ok &= bunkers[i - 1].id < bunkers[i].id;
+    for (size_t i = 0; i < companies.size(); ++i) ok &= !held[i] || held[i] == companies[i].posts || !companies[i].posts;        // whoever has marched off this minute leaves them in the next
     for (size_t i = 1; i < torn.size(); ++i) ok &= torn[i - 1].y != torn[i].y ? torn[i - 1].y < torn[i].y : torn[i - 1].x < torn[i].x;
     return ok;
 }

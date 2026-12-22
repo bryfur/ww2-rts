@@ -870,6 +870,18 @@ int main() {
             check(made("75 mm mountain battery", sim::Branch::Artillery, units::German, "Germany", 140, "75 mm mountain guns:4,light machine guns:2"), 140, 0, 7, "a German mountain battery");
             check(made("Greek mountain howitzer battery", sim::Branch::Artillery, units::Polish, "Greece", 175, "105 mm howitzers:4"), 175, 0, 7, "a battery of howitzers");
         }
+        // A train made up by its name, with models that are not there but said to be: as many wagons that fight as the battle has.
+        {
+            units::wagonNamed = [](const std::string&, uint16_t& look, float& length) { return look = 0, length = 10, true; };
+            units::Kit k = units::kitOf("armoured train", sim::Branch::Train, units::Polish, 190, "", "artillery wagon:2,assault wagon:2");
+            k.country = "Poland", k.special = "Smialy";
+            const units::Cast c = units::make(k, 1);
+            units::wagonNamed = nullptr;
+            int fight[2] = {};
+            float least = 1e9f, most = -1e9f;
+            for (auto& it : c.items) { if (it.role == units::Item::Fighting) ++fight[it.group ? 1 : 0]; least = std::min(least, it.at[0].x), most = std::max(most, it.at[0].x); }
+            if (c.items.size() != 7 || fight[0] != 2 || fight[1] != 2 || std::fabs(most - least - 6 * 10.1f) > 0.1f) fail("Smialy: " + std::to_string(c.items.size()) + " wagons, " + std::to_string(fight[0]) + " and " + std::to_string(fight[1]) + " that fight, over " + std::to_string(most - least) + " m");
+        }
         // Dressed as what it was: the men and guns of the outfit, and the shots of the battle's rules come from them.
         units::Field f;
         const units::Cast ranger = units::make(units::kitOf("Polish machine-gun company of 1939", sim::Branch::MachineGun, units::Polish, 200, "rifles:120,heavy machine guns:12,81 mm mortars:2", ""), 1);

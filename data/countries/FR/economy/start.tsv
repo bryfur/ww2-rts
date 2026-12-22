@@ -184,7 +184,7 @@ squadrons_transports	80		ours	low
 at_war	1		ours	low	It begins at war
 buys_in_war	1		ours	low	The sea is open: France goes on buying
 fit_until	194012		ours	low	How far out/economy --fit follows the lists
-exchange	6000	MRM	BMS41	medium	97,266 million francs of gold on 31 August 1939, at 16 francs
+exchange	6400	MRM	BMS41	medium	97,266 million francs of gold on 31 August 1939; by their weight (PEYRET: 2,155 t for 92,266 million) 2,560 million dollars
 exchange_kept	2500	MRM	ours	low	What the Bank of France will not touch
 idle	300	thousand	ours	low	
 export_free	640		ASF51	medium	Thousandths of the exports that did not go to the empire in 1940

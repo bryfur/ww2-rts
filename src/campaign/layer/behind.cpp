@@ -44,7 +44,7 @@ void Behind::update(View& v, Game& g, const campaign::Campaign& c, const std::fu
     const int tick = int(std::floor(minutes));
     const bool moved = std::hypot(v.camera.x - x_, v.camera.y - y_) > 4000;
     std::shared_ptr<const deploy::Glimpse> news;                // only taken down here: who goes where is worked out by the thread
-    if (hour || moved) news = std::make_shared<const deploy::Glimpse>(deploy::glimpse(c, losses_, v.camera.x, v.camera.y, known, g.everything)), x_ = v.camera.x, y_ = v.camera.y;
+    if (hour || moved) news = std::make_shared<const deploy::Glimpse>(deploy::glimpse(c, losses_, v.camera.x, v.camera.y, known, g.everything, layout_)), x_ = v.camera.x, y_ = v.camera.y;
     std::lock_guard lock(mutex_);
     if (news) news_ = std::move(news), fresh_ = true;
     ground_ = c.ground, player_ = c.player, friends_ = c.nations[c.player].friends, wanted_ = tick, atX_ = v.camera.x, atY_ = v.camera.y;

@@ -94,6 +94,7 @@ struct Company {
     bool fights = true;                                         // false: the battle has no use for it: aircraft guns, staffs, columns
     double length = 100, pace = 75;                             // metres on the road, metres a minute
     int troop = -1, number = 0;                                 // of lent troops: which, and its number among them. `number` else is its place in Roll::companies
+    int tanks = -1;                                             // of lent tank troops: as many as the war still has of them
     float strength = 1;                                         // of lent troops: men there of those that should be; the division's own go by the division's
 };
 struct Group {
@@ -192,6 +193,8 @@ private:
     std::vector<double> from_, to_;                             // where each lane's head is when the hour begins and ends
 };
 
+// The vehicles that run in a company of lent tanks, kind by kind, when it has fewer than it should.
+void running(const Company& e, int16_t (&n)[sim::kKinds]);
 // Before the houses of a barracks: the place of its n-th company.
 Point before(const Chart::Yard& y, int n);
 

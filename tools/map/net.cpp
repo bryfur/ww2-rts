@@ -17,6 +17,7 @@
 #include "osm.hpp"
 #include <array>
 #include <atomic>
+#include <bit>
 #include <chrono>
 #include <cmath>
 #include <fstream>
@@ -61,7 +62,9 @@ std::vector<uint8_t> roundabout;                                // bit per node
 map::World world;
 auto t0 = std::chrono::steady_clock::now();
 void say(const char* f, auto... a) {
-    printf("[%6.1f s] ", std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
+    long pages = 0, held = 0, shared = 0;                       // what is ours alone, not the files we have open
+    if (FILE* m = fopen("/proc/self/statm", "r")) { if (fscanf(m, "%ld %ld %ld", &pages, &held, &shared) != 3) held = shared = 0; fclose(m); }
+    printf("[%6.1f s, %4.1f GB] ", std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(), double(held - shared) * 4096 / 1e9);
     printf(f, a...), puts(""), fflush(stdout);
 }
 
@@ -87,6 +90,9 @@ void load(const std::string& dir) {
     // WW2_BOX="west south east north": only the ways that begin there, to try something out in a minute.
     double box[4] = {-999, -999, 999, 999};
     if (const char* t = getenv("WW2_BOX")) sscanf(t, "%lf %lf %lf %lf", box, box + 1, box + 2, box + 3);
+    size_t all = 0, total = 0;
+    for (const uint8_t *p = file.p, *e = p + file.n; p < e; ++all) { Way_ w; std::memcpy(&w, p, sizeof w), p += sizeof w + w.n * 4ull + w.text, total += w.n; }
+    if (box[0] <= -999) ways.reserve(all), refs.reserve(total);
     for (const uint8_t *p = file.p, *e = p + file.n; p < e;) {
         Way_ w;
         std::memcpy(&w, p, sizeof w), p += sizeof w;
@@ -115,6 +121,7 @@ void load(const std::string& dir) {
         ways.push_back(o);
         if (o.kind == osm::Way && o.state == Kept && !(o.hint & Later)) { double l = 0; for (uint32_t i = 1; i < o.n; ++i) l += dist(pos[refs[o.ref + i - 1]], pos[refs[o.ref + i]]); km[o.cls] += size_t(l); }
     }
+    munmap(const_cast<uint8_t*>(nodes.p), nodes.n), munmap(const_cast<uint8_t*>(file.p), file.n);
     say("%zu ways, %zu points, %zu dated later than 1939", ways.size(), refs.size(), late);
     const char* names[] = {"motorway", "trunk", "primary", "secondary", "tertiary", "minor", "street", "track"};
     for (int i = 0; i < osm::kClasses; ++i) printf("    %-10s %8zu km\n", names[i], km[i] / 1000);
@@ -332,7 +339,13 @@ void separations() {
 struct Edge { uint32_t a, b, way, from, to; float len; };
 std::vector<Edge> edges;
 std::vector<uint8_t> cls, off, quiet;                           // per edge: class now; removed; no town needs it
-std::vector<uint32_t> vert, nodeOf, first, adj;                 // node -> vertex + 1; vertex -> node; adjacency (edge numbers)
+std::vector<uint32_t> nodeOf, first, adj;                       // vertex -> node; adjacency (edge numbers)
+// Node -> vertex + 1, or 0. Vertices are numbered in the order of the nodes, so a bit for each node and a running count do.
+struct Vert {
+    std::vector<uint64_t> bits;
+    std::vector<uint32_t> before;
+    uint32_t operator[](size_t i) const { const uint64_t b = bits[i / 64], m = 1ull << (i % 64); return b & m ? before[i / 64] + uint32_t(std::popcount(b & (m - 1))) + 1 : 0; }
+} vert;
 uint32_t vertices = 0;
 constexpr uint32_t kJoin = ~0u;                                 // Edge::way of a join
 
@@ -342,9 +355,15 @@ void graph(uint8_t kind) {
     auto want = [&](const W& w) { return w.kind == kind && w.state == Kept; };
     for (auto& w : ways) if (want(w)) for (uint32_t i = 0; i < w.n; ++i) { uint8_t& c = count[refs[w.ref + i]]; c = uint8_t(std::min(2, c + (i == 0 || i + 1 == w.n ? 2 : 1))); }
     if (kind == osm::Way) for (auto& [a, b] : joins) if (count[a] && count[b]) count[a] = count[b] = 2;
-    vert.assign(pos.size(), 0), nodeOf.clear();
-    for (uint32_t i = 0; i < pos.size(); ++i) if (count[i] == 2) nodeOf.push_back(i), vert[i] = uint32_t(nodeOf.size());
+    vert.bits.assign(pos.size() / 64 + 1, 0), vert.before.assign(pos.size() / 64 + 1, 0), nodeOf.clear();
+    for (uint32_t i = 0; i < pos.size(); ++i) {
+        if (i % 64 == 0) vert.before[i / 64] = uint32_t(nodeOf.size());
+        if (count[i] == 2) nodeOf.push_back(i), vert.bits[i / 64] |= 1ull << (i % 64);
+    }
     vertices = uint32_t(nodeOf.size());
+    size_t most = joins.size();
+    for (auto& w : ways) if (want(w)) for (uint32_t i = 1; i < w.n; ++i) most += count[refs[w.ref + i]] == 2;
+    edges.shrink_to_fit(), edges.reserve(most);
     for (uint32_t k = 0; k < ways.size(); ++k) {
         const W& w = ways[k];
         if (!want(w)) continue;
@@ -819,8 +838,9 @@ void bridges(const std::string& path) {
                 const double x = (p.x + rx * k) / 10, y = (p.y + ry * k) / 10;
                 double lon, lat;
                 map::unproject(x, y, lon, lat);
-                River& r = rivers[size_t(which(ways[v]))];
-                if (lon < r.w || lon > r.e || lat < r.s || lat > r.n) return;
+                const auto at = std::find_if(rivers.begin(), rivers.end(), [&](const River& o) { return std::find(o.names.begin(), o.names.end(), ways[v].name) != o.names.end() && lon >= o.w && lon <= o.e && lat >= o.s && lat <= o.n; });
+                if (at == rivers.end()) return;                 // a river may have several rows, each with a box of its own
+                River& r = *at;
                 for (size_t b = 0; b < r.stood.size(); ++b) if (std::hypot(r.stood[b][0] - x, r.stood[b][1] - y) < r.stood[b][2]) { r.found[b].push_back({lon, lat}); return; }
                 off[e] = 1, edges[e].len += 1e6f, r.gone.push_back({lon, lat});                     // so long that no gap is ever mended with it
             });
@@ -1357,6 +1377,19 @@ void crossings(map::Chunk& c, const std::vector<Vec>& over, const std::vector<Ve
         }
         all.push_back(o);
     }
+    // A road on a bridge over water that has no line of its own there: a lake, a reservoir's reach, an arm of the sea.
+    for (auto& l : c.lines) {
+        if (l.kind != map::Road || !(l.flags & map::kBridge) || l.size() < 2) continue;
+        const double full = length(l), x = (l.xy[0] + l.xy[2 * l.size() - 2]) / 2, y = (l.xy[1] + l.xy.back()) / 2;
+        const double ex = (l.xy[2 * l.size() - 2] - l.xy[0]) / full, ey = (l.xy.back() - l.xy[1]) / full;
+        auto wet = [&](double d) { return world.cover(x - ey * d, y + ex * d) == map::Water; };
+        if (full < 60 || full > 4000 || !(wet(0) || (wet(60) && wet(-60)))) continue;           // the land cover may see the deck
+        if (std::any_of(all.begin(), all.end(), [&](auto& o) { return o.kind == map::CrossingKind::RoadBridge && std::hypot(o.x - x, o.y - y) < full / 2 + 30; })) continue;
+        map::Crossing o{};
+        o.x = x, o.y = y, o.cls = l.cls, o.width = l.width + 1, o.kind = map::CrossingKind::RoadBridge, o.length = float(full);
+        o.turn = float(std::atan2(l.xy.back() - l.xy[1], l.xy[2 * l.size() - 2] - l.xy[0]));
+        all.push_back(o);
+    }
     std::sort(all.begin(), all.end(), [](auto& a, auto& b) { return std::tie(a.x, a.y) < std::tie(b.x, b.y); });
     for (auto& o : all) {                                       // double lines and double tracks give one crossing
         bool seen = false;
@@ -1510,13 +1543,15 @@ int main(int argc, char** argv) {
             for (int k = 0; k <= n; ++k) (ways[w].flags & osm::Bridge ? railBridges : railTunnels).push_back({(a.x + (double(b.x) - a.x) * k / n) / 10, (a.y + (double(b.y) - a.y) * k / n) / 10});
         }
     for (auto* v : {&railBridges, &railTunnels}) std::sort(v->begin(), v->end(), [](auto& a, auto& b) { return a.x < b.x; });
-    for (auto* v : {&adj, &first, &vert}) *v = {};
+    for (auto* v : {&adj, &first}) *v = {};
+    vert = {};
     edges = {}, joins = {}, roundabout = {};
     const std::string net = argv[5];
     railMend(net.substr(0, net.rfind('/') + 1) + "rail-gaps.lin");
     rivers();
     edges = {}, ways = {}, refs = {}, pos = {};
-    for (auto* v : {&adj, &first, &vert, &nodeOf}) *v = {};
+    for (auto* v : {&adj, &first, &nodeOf}) *v = {};
+    vert = {};
     railBeds();
     write(argv[5]);
 }

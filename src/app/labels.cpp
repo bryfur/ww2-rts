@@ -1,4 +1,8 @@
 #include "labels.hpp"
+#include "campaign/campaign.hpp"
+#include <algorithm>
+#include <fstream>
+#include <utility>
 
 namespace {
 uint32_t fade(uint32_t c, float a) { return (c & 0xffffff) | uint32_t(float(c >> 24) * a) << 24; }
@@ -78,33 +82,136 @@ void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w
 
     // Countries, from high up.
     float up = std::clamp(float((std::log10(cam.dist) - 5.75) / 0.2), 0.0f, 1.0f);
-    for (size_t i = 0; i < world_->countries.size(); ++i) {
-        auto& c = world_->countries[i];
+    auto country = [&](Land& c, bool gone) {
         float sx = 0, sy = 0, want = 0, d = up > 0 ? project(c.x, c.y, sx, sy) : 0;
-        Text::Style st;
-        std::string n;
-        if (d > 0) {
-            float px = c.reach / d / terrain.frame.pixel;       // radius of the land on screen
-            n = capitals(c.name);
-            st.size = std::clamp(px * 0.20f, 0.0f, 34.0f * scale), st.spacing = 0.22f;
-            float tw = text.width(n, st);
-            if (tw > px * 2.1f) st.size *= px * 2.1f / tw, tw = px * 2.1f;
-            if (st.size >= 10.5f * scale) {
-                sx -= tw / 2;
-                for (float dy : {0.0f, -1.6f, 1.6f, -3.0f, 3.0f}) {          // step aside for a city
-                    float y = sy + dy * std::max(st.size, 16 * scale);
-                    if (want == 0 && take({sx - 6, y - st.size * 0.6f, sx + tw + 6, y + st.size * 0.6f})) want = up, landShift_[i] = dy;
-                }
+        Text::Style st, small;
+        const std::string n = capitals(c.name);
+        if (d <= 0) { c.shown = std::max(0.0f, c.shown - step); return; }
+        const float px = c.reach / d / terrain.frame.pixel;     // radius of the land on screen
+        st.size = std::clamp(px * 0.20f, 0.0f, 34.0f * scale), st.spacing = 0.22f;
+        float tw = text.width(n, st);
+        if (tw > px * 2.1f) st.size *= px * 2.1f / tw, tw = px * 2.1f;
+        small.size = std::max(11.0f * scale, st.size * 0.52f);
+        const float below = c.under.empty() ? 0 : small.size * 1.5f;
+        if (st.size >= 10.5f * scale)
+            for (float dy : {0.0f, -1.6f, 1.6f, -3.0f, 3.0f}) {              // step aside for a city
+                const float y = sy + dy * std::max(st.size, 16 * scale);
+                if (want == 0 && !gone && take({sx - tw / 2 - 6, y - st.size * 0.6f, sx + tw / 2 + 6, y + st.size * 0.6f + below})) want = up, c.shift = dy;
             }
-        }
-        land_[i] += std::clamp(want - land_[i], -step, step);
-        if (d > 0 && land_[i] > 0.01f && st.size > 6) {
-            st.colour = fade(0xe0201c1au, land_[i]), st.halo = fade(0x58e8f0f4u, land_[i]);
-            text.add(sx, sy + landShift_[i] * std::max(st.size, 16 * scale) + st.size * 0.35f, n, st);
-        }
-    }
+        c.shown += std::clamp(want - c.shown, -step, step);
+        if (c.shown <= 0.01f || st.size <= 6) return;
+        const float y = sy + c.shift * std::max(st.size, 16 * scale) + st.size * 0.35f;
+        st.colour = fade(0xe0201c1au, c.shown), st.halo = fade(0x58e8f0f4u, c.shown);
+        text.add(sx - tw / 2, y, n, st);
+        small.colour = fade(0xd0201c1au, c.shown), small.halo = st.halo;
+        if (below > 0) text.add(sx - text.width(c.under, small) / 2, y + small.size * 1.25f, c.under, small);
+    };
+    for (auto& c : lands_) country(c, false);
+    for (auto& c : fading_) country(c, true);                   // names the war has done away with
+    std::erase_if(fading_, [](const Land& c) { return c.shown <= 0; });
 
     for (uint32_t i = great; i < end; ++i) consider(i);
     for (uint32_t i : live_) if (i >= end) consider(i);         // still fading out
     live_ = next;
+}
+
+void Labels::peace() {
+    fading_.clear(), lands_.clear();
+    for (auto& c : world_->countries) lands_.push_back({c.name, "", c.x, c.y, c.reach});
+}
+
+void Labels::follow(const campaign::Campaign* war) {
+    if (!war) { if (war_) war_ = nullptr, peace(); return; }
+    const int day = war->hour / 24;
+    if (war == war_ && war->version == version_ && day == day_) return;
+    const bool fresh = war != war_;
+    war_ = war, version_ = war->version, day_ = day;
+    const auto& g = *war->ground;
+
+    // Cells of one home and one holder that touch are one area. Its name stands where it is widest.
+    struct Area { uint8_t home, holder; std::vector<int32_t> all; };
+    std::vector<Area> areas;
+    std::vector<int32_t> of(g.size(), -1), total(256, 0), kept(256, 0);
+    for (int32_t c : g.landCells) if (of[size_t(c)] < 0 && g.home[size_t(c)]) {
+        Area a{g.home[size_t(c)], war->owner[size_t(c)], {c}};
+        const auto n = int32_t(areas.size());
+        of[size_t(c)] = n;
+        for (size_t k = 0; k < a.all.size(); ++k) for (int d = 0; d < 8; d += 2)
+            if (int q = g.step(a.all[k], d); q >= 0 && of[size_t(q)] < 0 && g.home[size_t(q)] == a.home && war->owner[size_t(q)] == a.holder) of[size_t(q)] = n, a.all.push_back(q);
+        total[a.home] += int(a.all.size());
+        if (a.holder == a.home) kept[a.home] += int(a.all.size());
+        areas.push_back(std::move(a));
+    }
+    // Steps from the edge of each area, from all edges at once.
+    std::vector<int16_t> depth(g.size(), 0);
+    std::vector<int32_t> now, next;
+    for (int32_t c : g.landCells) if (of[size_t(c)] >= 0) for (int d = 0; d < 8; ++d) if (int q = g.step(c, d); q < 0 || of[size_t(q)] != of[size_t(c)]) { depth[size_t(c)] = 1, now.push_back(c); break; }
+    for (; !now.empty(); now.swap(next)) {
+        next.clear();
+        for (int32_t c : now) for (int d = 0; d < 8; ++d) if (int q = g.step(c, d); q >= 0 && of[size_t(q)] == of[size_t(c)] && !depth[size_t(q)]) depth[size_t(q)] = int16_t(depth[size_t(c)] + 1), next.push_back(q);
+    }
+
+    struct Row { std::string name, home, holder; int from; double x, y; };
+    static const std::vector<Row> rows = [] {
+        std::vector<Row> out;
+        std::ifstream f("data/map/occupied.tsv");
+        for (std::string l; std::getline(f, l);) {
+            std::vector<std::string> c(1);
+            for (char k : l) if (k == '\t') c.emplace_back(); else c.back() += k;
+            int y, m, d;
+            if (l[0] == '#' || c.size() < 6 || std::sscanf(c[3].c_str(), "%d-%d-%d", &y, &m, &d) != 3) continue;
+            static constexpr int before[] = {0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334};
+            Row r{c[0], c[1], c[2], (y - 1939) * 365 + (y > 1940 || (y == 1940 && m > 2)) + (y > 1944 || (y == 1944 && m > 2)) + before[(m + 11) % 12] + d - 244, 0, 0};
+            map::project(std::strtod(c[4].c_str(), nullptr), std::strtod(c[5].c_str(), nullptr), r.x, r.y);
+            out.push_back(r);
+        }
+        return out;
+    }();
+    auto name = [&](uint8_t id) { for (auto& c : world_->countries) if (c.id == id) return c.name; return std::string(); };
+    std::vector<Land> lands;
+    // A name among the cells `in`: at the widest place, and among equals near their middle; or by `where`, if the row says so.
+    auto put = [&](const std::string& n, const std::string& under, const std::vector<int32_t>& in, float limit, const Row* where = nullptr) {
+        double mx = 0, my = 0, most = -1e9;
+        for (int32_t c : in) mx += g.mapX(c), my += g.mapY(c);
+        mx /= double(in.size()), my /= double(in.size());
+        if (where) mx = where->x, my = where->y;
+        int32_t best = in[0];
+        for (int32_t c : in) if (const double v = depth[size_t(c)] - std::hypot(g.mapX(c) - mx, g.mapY(c) - my) / (where ? 12000 : 60000); v > most) most = v, best = c;
+        const float reach = std::min(limit, float(depth[size_t(best)]) * float(campaign::kCell) * 1.25f);
+        for (auto& l : lands_) if (l.name == n && l.under == under && std::hypot(l.x - g.mapX(best), l.y - g.mapY(best)) < 60000) { lands.push_back(l), lands.back().reach = reach; return; }      // no jumping about with every square
+        lands.push_back({n, under, g.mapX(best), g.mapY(best), reach});
+    };
+    std::vector<size_t> order(areas.size());
+    for (size_t i = 0; i < order.size(); ++i) order[i] = i;
+    std::sort(order.begin(), order.end(), [&](size_t a, size_t b) { return areas[a].all.size() != areas[b].all.size() ? areas[a].all.size() > areas[b].all.size() : a < b; });
+    std::vector<uint8_t> named(256, 0);                         // countries whose name stands over land of their own
+    for (size_t i : order) {
+        const Area& a = areas[i];
+        const std::string home = name(a.home), holder = name(a.holder);
+        if (home.empty()) continue;
+        if (a.holder == a.home) {
+            if (std::exchange(named[a.home], uint8_t(1))) continue;
+            if (kept[a.home] * 100 < total[a.home] * 97) { put(home, "", a.all, 1e9f); continue; }
+            for (auto& k : world_->countries) if (k.id == a.home) lands.push_back({home, "", k.x, k.y, k.reach});          // as in 1939
+            for (auto& l : lands_) if (l.name == home && l.under.empty() && l.x == lands.back().x && l.y == lands.back().y) lands.back() = l;
+            continue;
+        }
+        if (a.all.size() < 45) continue;                        // under 3,000 square kilometres
+        auto fits = [&](const Row& r) { const int at = g.cellAt(r.x, r.y); return r.home == home && r.holder == holder && day >= r.from && at >= 0 && of[size_t(at)] == int32_t(i); };
+        bool told = false;
+        for (auto& r : rows) if (fits(r)) {
+            // Of an area with several names, each takes the cells nearest to its place.
+            std::vector<int32_t> mine;
+            for (int32_t c : a.all) {
+                const double d = std::hypot(g.mapX(c) - r.x, g.mapY(c) - r.y);
+                if (std::none_of(rows.begin(), rows.end(), [&](const Row& o) { return &o != &r && fits(o) && std::hypot(g.mapX(c) - o.x, g.mapY(c) - o.y) < d; })) mine.push_back(c);
+            }
+            if (!mine.empty()) put(r.name, home, mine, 260000, mine.size() < a.all.size() ? &r : nullptr), told = true;
+        }
+        // A country that lives on elsewhere has lost ground; one that does not is occupied, and still a country.
+        if (!told && kept[a.home] * 100 < total[a.home] * 35) put(home, "occupied by " + (holder == "Soviet Union" ? "the Soviet Union" : holder), a.all, 1e9f);
+    }
+    if (fresh) fading_.clear();
+    for (auto& l : lands_) if (l.shown > 0 && std::none_of(lands.begin(), lands.end(), [&](auto& n) { return n.name == l.name && n.under == l.under && n.x == l.x && n.y == l.y; })) fading_.push_back(l);
+    lands_ = std::move(lands);
 }

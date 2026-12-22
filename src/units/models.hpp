@@ -52,5 +52,8 @@ constexpr bool towed(Model m) { return gun(m) && (m - Pak36) % 2; }
 struct Mount { Model turret; Vec3 at; };
 bool turretOf(Model hull, int k, Mount& out);
 Vec3 muzzleOf(Model m);
+// Where a shot leaves a gun or vehicle, along its own axes, when it aims that far to the left of straight ahead. `turns`:
+// a turret did the aiming; else the whole thing has to point there. Everything that needs a muzzle asks here.
+Vec3 muzzleAt(Model hull, float aim, int turret, bool& turns);
 
 }  // namespace units

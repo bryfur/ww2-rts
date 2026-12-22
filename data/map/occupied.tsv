@@ -1,0 +1,12 @@
+# What the map calls land that somebody else holds. The first row that fits an area names it; `lon lat` is a place that must lie in it. Where no row
+# fits, an occupied country keeps its own name with "occupied" under it. These are the names the occupier gave: the map shows them as such, smaller, with
+# whose land it is. from: not before this date. Names and dates: general histories.
+name	home	holder	from	lon	lat
+General Government	Poland	Germany	1939-10-26	21.0	51.6
+Annexed by Germany	Poland	Germany	1939-10-08	17.9	52.4
+Annexed by the Soviet Union	Poland	Soviet Union	1939-11-02	25.5	52.0
+Annexed by the Soviet Union	Finland	Soviet Union	1940-03-31	30.0	60.9
+Annexed by the Soviet Union	Romania	Soviet Union	1940-08-02	28.8	47.2
+Annexed by the Soviet Union	Lithuania	Soviet Union	1940-08-03	24.0	55.3
+Annexed by the Soviet Union	Latvia	Soviet Union	1940-08-05	25.0	56.9
+Annexed by the Soviet Union	Estonia	Soviet Union	1940-08-06	25.6	58.8

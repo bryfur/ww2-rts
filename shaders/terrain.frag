@@ -220,10 +220,11 @@ void main() {
     }
 
     // What the weather has done. Snow lies thinner on the plough's ridges, under trees and on steep slopes, and thicker up the hills.
-    vec4 sky = texture(skies, (vec2(w - MAP_ORIGIN) + f) / 8192000.0);
+    vec2 stray = vec2(noise(w, f, 90000, 41u, foot) + 0.5 * noise(w, f, 31000, 42u, foot), noise(w, f, 90000, 43u, foot) + 0.5 * noise(w, f, 31000, 44u, foot)) - 0.75;      // the squares it is known by should not show
+    vec4 sky = texture(skies, (vec2(w - MAP_ORIGIN) + f) / 8192000.0 + stray * 0.03);
     float hill = clamp((high_ - 400.0) / 900.0, 0.0, 2.5);
-    float depth_ = sky.r * 60.0 * (1.0 + hill) - 6.0 * steep - 2.0 * (n2 - 0.4) - 1.5 * (n3 - 0.5);
-    float white = smoothstep(0.0, 5.0, depth_) * step(0.004, sky.r);
+    float depth_ = sky.r * 60.0 * (1.0 + hill) - 6.0 * steep - 2.0 * (n2 - 0.4) - 1.5 * (n3 - 0.5) + 6.0 * (n0 - 0.5) * smoothstep(20.0, 200.0, foot);
+    float white = smoothstep(0.0, 6.0, depth_) * step(0.004, sky.r);
     white *= 1.0 - 0.55 * a.y * smoothstep(0.7, 2.0, foot);                          // from above, dark crowns show through
     float mud = sky.g * (1.0 - smoothstep(0.1, 0.3, sky.b));
     ground *= 1.0 - (0.30 * mud + 0.12 * min(1.0, sky.a * 4.0)) * (1.0 - a.y);

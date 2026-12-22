@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', '2'};
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', '3'};
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -76,6 +76,8 @@ template <class A> void Campaign::visit(A& a) {
         all(u.cohesion, u.supply, u.fatigue, u.dug, u.experience, u.wait, u.facing, u.front, u.cut, u.lost, u.endCell, u.endHour, u.ammo, u.fuel, u.formation, u.toll);
         all(u.nextMission, u.nextTarget, u.nextIn, u.reason, u.was, u.sector, u.home);
         a.list(u.path, [&](int32_t& c) { a.number(c); });
+        a.list(u.been, [&](Post& p) { all(p.kind, p.facing, p.slot, p.slots, p.hour, p.cell, p.next, p.gone); });
+        a.list(u.stood, [&](Place& p) { all(p.number, p.x, p.y, p.men, p.faceX, p.faceY); });
     });
     a.runs2(changed), a.runs2(joined);
     a.words(left);
@@ -111,6 +113,7 @@ bool Campaign::sound() const {
         ok &= u.type >= 0 && size_t(u.type) < types.size() && staff(u.hq) && u.nation < kNations && on(u.cell) && cell(u.next) && cell(u.target) && cell(u.assault) && cell(u.nextTarget) && cells(u.path);
         ok &= u.state <= State::Disbanded && u.mission <= Mission::Refuge && u.nextMission <= Mission::Refuge && u.train <= Rail::Unloading && u.was <= State::Disbanded && u.men >= 0 && u.start >= 0 && cell(u.endCell) && u.facing >= 0 && u.facing < 8;
     }
+    for (auto& u : units) for (auto& p : u.been) ok &= p.kind <= Post::Gone && p.facing >= 0 && p.facing < 8 && p.slots > 0 && p.slot < p.slots && on(p.cell) && cell(p.next);
     for (size_t i = 0; i < hqs.size(); ++i) {
         const Hq& h = hqs[i];
         ok &= h.nation < kNations && staff(h.parent) && h.parent != int(i) && cell(h.cell) && cell(h.objective) && h.leg >= 0 && size_t(h.leg) <= h.legs.size() && h.stance < Stance::kStances && h.ownStance < Stance::kStances && h.plan < Hq::kPlans;

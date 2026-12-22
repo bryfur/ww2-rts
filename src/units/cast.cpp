@@ -199,14 +199,15 @@ static void atWork(Cast& c, Maker& k, const std::string& service, const std::str
     };
     auto one = [&](Model m, uint16_t look, const char* does) { float x, y; next(x, y), put(m, look, x, y, k.r(kPi), does); };
     if (service == "hospital") {                                // the lightly wounded wait before the tents, some are seen to
+        const uint16_t hurt = lookOf("wounded man", country, day);
         for (int i = 0; i < 3; ++i) {
             const float x = float(i) * 2.6f - 2.6f, y = -3;
-            put(body, 0, x, y, kPi / 2, "Wounded");
+            put(body, hurt, x, y, kPi / 2, "Wounded");
             // Bandage belongs to Wounded: 0.75 m to his left, facing him.
-            put(body, i == 1 ? lookOf("medic", country, day) : nurse, x - 0.80f, y - 0.25f, 0, "Bandage");
+            put(body, i == 1 || !nurse ? lookOf("medic", country, day) : nurse, x - 0.80f, y - 0.25f, 0, "Bandage");
         }
-        pair(body, nurse), pair(body, 0);
-        for (int i = 0; men > 0; ++i) one(body, i % 5 == 4 ? nurse : uint16_t(0), i % 5 == 4 ? "StandEasy" : i % 3 ? "SitDown" : "Queue");
+        pair(body, nurse), pair(body, hurt);
+        for (int i = 0; men > 0; ++i) one(body, i % 5 == 4 ? nurse : hurt, i % 5 == 4 ? "StandEasy" : i % 3 ? "SitDown" : "Queue");
         return;
     }
     if (service == "staff") {

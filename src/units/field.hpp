@@ -73,6 +73,14 @@ struct Body {
     // Kept by whoever draws it: legs and wheels turn by the way made on screen, so nobody slides at any pace or size.
     float stride = 0, roll = 0, way = 0;        // steps, metres rolled at its size, and how much of this beat's way that covers
 };
+// What a man did last, on the screen: kept by whoever draws him, so that one movement goes over into the next.
+struct Memory {
+    int16_t clip = -1, was = -1;                // movements of the file: this one, and the one it came from
+    float phase = 0, wasPhase = 0;
+    double since = -1;                          // seconds on screen
+    bool moved = false;                         // he was on the move in the last picture
+    double arrived = -100;                      // when he came to a stop
+};
 // Where a figure was left, at the end of the last beat it was worked out for.
 struct Left {
     float x, y, ox, oy, h;
@@ -97,6 +105,7 @@ struct Track {
     float secs = 60;                            // how long the beat is
     std::vector<Body> bodies;
     std::vector<Left> left_;
+    std::vector<Memory> memory;                 // by item; empty until somebody draws it
     std::vector<float> routes;
     float brisk = 1, retimed = 0;               // how much the bodies' moves are drawn out; since when in this beat
     float late = 0;                             // of somebody who sets out in the middle of a beat: when

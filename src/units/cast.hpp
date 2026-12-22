@@ -23,6 +23,7 @@ struct Item {
     uint8_t hosted = 0;                                         // bit per formation
     bool inside = false;                                        // out of sight in a column
     bool direct = false;                                        // a weapon that fires at what it sees, and hides at the edge of a wood
+    uint16_t look = 0;                                          // looks.hpp: its model from Blender, if that has a name of its own; `model` stands in for it and says how it behaves
     uint8_t seat = kClips;                                      // how he sits in a column, if he rides; else kClips
     Spot at[kForms] = {};                                       // from the company or the host; in a column x runs along the way
 };
@@ -46,6 +47,7 @@ struct Kit {
     struct Part { std::string name; int count, group; };        // group: of the weapons, or kind of the vehicles
     std::string name;
     Nation nation = German;
+    std::string country;                                        // as the map calls it, for looks; empty: by nation
     sim::Branch branch = sim::Branch::Rifle;
     int men = 0, march = 75;                                    // metres a minute
     std::vector<Part> weapons, vehicles;

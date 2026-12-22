@@ -16,6 +16,11 @@ uint32_t tintOf(float r, float g, float b, float grey = 0) {     // 1 leaves the
     return q(r) | q(g) << 8 | q(b) << 16 | q(grey * 2) << 24;
 }
 uint32_t shade(uint32_t hash, float by) { float k = 1 + (chance(hash) - 0.5f) * by; return tintOf(k, k, k * (1 + (chance(hashOf(hash, 9)) - 0.5f) * by * 0.5f)); }
+// The cloth of a company comes from one bale, and every man has worn his own.
+uint32_t cloth(uint32_t company, uint32_t man) {
+    const float k = (0.93f + 0.14f * chance(hashOf(company, 51))) * (0.96f + 0.08f * chance(man)), warm = (chance(hashOf(company, 52)) - 0.5f) * 0.05f;
+    return tintOf(k * (1 + warm), k, k * (1 - warm));
+}
 uint32_t coat(uint32_t hash) {                                  // horses: bay, chestnut, black, a few greys
     float r = chance(hash);
     return r < 0.45f ? tintOf(1, 1, 1) : r < 0.7f ? tintOf(1.22f, 1.06f, 0.92f, 0.15f) : r < 0.88f ? tintOf(0.55f, 0.55f, 0.6f, 0.3f) : tintOf(1.6f, 1.6f, 1.6f, 0.45f);
@@ -99,6 +104,7 @@ void Figures::slope(const app::View& v, const Moment& m, float x, float y, float
 // Everybody in one company, or in a party on its own.
 void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32_t seed, float share) {
     const Stance &a = t.s[1], &b = t.s[2];
+    const double stage_ = m.t / 60;                             // minutes, for what people do by the clock
     const float exag = v.terrain.frame.exag;
     const auto [cx, cy] = Field::middle(t, m.f);
     const float px = float(m.ox + cx - m.ex), py = float(m.oy + cy - m.ey), pz = ground(v, m, cx, cy) * exag - float(m.ez);
@@ -109,12 +115,27 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
     auto fade = [](float d) { return std::clamp((kFigureReach - d) / 2200, 0.0f, 1.0f); };
     const Cast& cast = *t.cast;
     const bool rail = cast.travel == Travel::Rail;
+    // When each of them fires: the same shots that flash and are heard.
+    shot_.assign(cast.items.size(), kNoShot), kick_.assign(cast.items.size(), kNoShot);
+    if (const auto c = size_t(&t - field.tracks.data()); &t >= field.tracks.data() && c < field.tracks.size() && d - reach < 2500)
+        for (size_t n = field.volleys.size(); n-- > 0;) {
+            const Volley& w = field.volleys[n];
+            if (m.reel->since(double(w.until)) > 5) break;
+            if (c + 1 < w.first.size()) for (uint32_t q = w.first[c]; q < w.first[c + 1]; ++q) {
+                const Round& r = w.shots[q];
+                const double at = w.from + double(r.s.at);
+                const auto age = float(m.reel->since(at));
+                if (r.item < 0 || size_t(r.item) >= shot_.size() || age < -1.6f || age > 5 || r.s.chance >= sound::share(m.reel->times(at))) continue;
+                if (float& s = shot_[size_t(r.item)]; std::fabs(age) < std::fabs(s)) s = age;
+                if (float& s = kick_[size_t(r.item)]; !sound::small(r.s.arm) && age >= 0 && age < s) s = age;
+            }
+        }
     for (size_t k = 0; k < cast.items.size(); ++k) {
         if (t.left(k, m.f)) continue;
         const Item& it = cast.items[k];
         Body& o = t.bodies[k];
         if (o.hide0 && o.hide1) continue;
-        const uint32_t h = hashOf(seed, uint32_t(k), 41);
+        const uint32_t h = whoIs(seed, k);
         float seen = 1;
         if (share < 1) {
             seen = std::clamp((share - 0.92f * chance(it.host >= 0 ? hashOf(seed, uint32_t(it.host), 41) : h)) / 0.08f, 0.0f, 1.0f);
@@ -136,15 +157,28 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         f.scale *= seen * fade(dist) * std::clamp(m.people * 1.5f - 0.5f * chance(hashOf(h, 6)), 0.0f, 1.0f);
         if (f.scale < 0.05f || !m.sees(f.x, f.y, f.z, 60)) continue;
         // At an attack's pace on screen men run; a brisk walk would look like skating.
-        const bool runs = moving && o.clipMove == Advance && o.far / (o.dt * m.secs) * m.hurry > 2.3f;
-        const uint8_t clip = runs ? uint8_t(Run) : moving ? o.clipMove : m.f <= o.t0 || (o.t0 == 0 && o.clip0 == o.clip1) || (still && o.t0 == 0 && o.dt == 1 && m.f < chance(h)) ? o.clip0 : o.clip1;
-        float phase = chance(h);
+        const float rate = o.far / (o.dt * m.secs);             // metres a second
+        const bool runs = moving && o.clipMove == Advance && rate * m.hurry > 2.3f;
+        uint8_t clip = runs ? uint8_t(Run) : moving ? o.clipMove : m.f <= o.t0 || (o.t0 == 0 && o.clip0 == o.clip1) || (still && o.t0 == 0 && o.dt == 1 && m.f < chance(h)) ? o.clip0 : o.clip1;
+        uint8_t act = NoAct;
+        const bool idle = still && !a.moving && !b.moving && !a.alert && !b.alert && ((a.form == Rest && b.form == Rest) || (a.form == Column && b.form == Column && b.off > 0 && it.seat == kClips));
+        if (idle && (man(it.model) || horse(it.model))) {
+            const uint32_t squad = hashOf(seed, uint32_t(it.role) * 64 + uint32_t(it.index));
+            const bool first = k > 0 && (cast.items[k - 1].role != it.role || cast.items[k - 1].index != it.index);
+            act = pastime(it, h, squad, first && b.form == Rest, o.grooms, stage_);
+        } else if (still && b.form == Line && !b.alert && it.role == Item::Rifleman && b.dug > 60 && b.dug < 800 && chance(hashOf(h, uint32_t(stage_ / 25), 23)) < 0.4f) act = Digs;
+        else if (moving && it.role == Item::Crew && b.form == Line && it.host >= 0 && gun(cast.items[size_t(it.host)].model) && !b.fleeing) act = PullsGun;
+        else if (moving && clip == Ride) act = rate < 1.9f ? NoAct : rate < 4.8f ? Trots : Gallops;
+        if (act) clip = actIs(act).like;
+        // A rider moves with his horse: by one number, the rider's.
+        const uint32_t own = it.role == Item::Mount && o.march0 && o.march1 ? whoIs(seed, size_t(it.index)) : h;
+        float phase = chance(own);
         // Legs and wheels go by the way made on the screen since the last picture.
         const float covered = std::clamp((m.f - o.t0) / o.dt, 0.0f, 1.0f), made = o.far * std::max(0.0f, covered - o.way) / size;
         o.way = covered, o.roll = std::fmod(o.roll + made, 4000.0f);
         if (moving && clip != Still) {
             struct Gait { float length, most; };        // metres in two steps, and at most so many a second: beyond that legs would only flicker
-            const Gait gait = clip == Run ? Gait{2.2f, 2.1f} : clip == HorseWalk ? Gait{2.0f, 1.5f} : clip == HorseTrot || clip == Ride ? Gait{2.6f, 1.9f} : clip == HorseGallop ? Gait{4.6f, 2.3f} : Gait{1.55f, 1.9f};
+            const Gait gait = clip == Run ? Gait{2.3f, 2.1f} : clip == HorseWalk || (clip == Ride && !act) ? Gait{1.75f, 1.6f} : clip == HorseTrot || act == Trots ? Gait{2.6f, 1.9f} : clip == HorseGallop || act == Gallops ? Gait{4.6f, 2.3f} : act == PullsGun ? Gait{1.2f, 1.9f} : Gait{1.55f, 1.9f};
             o.stride = std::fmod(o.stride + std::min(made / gait.length, gait.most * v.dt), 1.0f), phase += o.stride;
         } else if (clip == Stand || clip == Observe || clip == HorseStand || clip == Load || clip == SitDown)
             phase += float(std::fmod(m.reel->now() * (clip == Load ? 0.55 : 0.12), 1.0));
@@ -157,11 +191,17 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             f.travel = o.roll * (towed ? -1.0f : rail && std::cos(o.hm - std::atan2(o.y1 - o.y0, o.x1 - o.x0)) < 0 ? -1.0f : 1.0f);
         }
         if (!foot) f.up = snorm2(o.nx * exag, o.ny * exag);
-        f.tint = horse(it.model) ? coat(h) : shade(h, foot ? 0.30f : 0.16f);
+        f.tint = horse(it.model) ? coat(h) : foot ? cloth(seed, h) : shade(h, 0.16f);
+        // No two men stand alike: 4 % taller or shorter, and leaning by up to two degrees. Whoever rides is as large as his horse.
+        if (foot && !(o.march0 && o.march1 && it.seat != kClips) && !o.grooms) {
+            f.scale *= 0.96f + 0.08f * chance(hashOf(h, 53));
+            if (clip == Stand || clip == March || clip == Advance || clip == Observe) f.up = snorm2((chance(hashOf(h, 54)) - 0.5f) * 0.07f, (chance(hashOf(h, 55)) - 0.5f) * 0.07f);
+        }
         if (!foot && !horse(it.model) && !v.terrain.fair && v.terrain.sky.mud > 0.1f) f.tint = tintOf(1 + 0.16f * v.terrain.sky.mud, 1 - 0.02f * v.terrain.sky.mud, 1 - 0.24f * v.terrain.sky.mud, 0.35f * v.terrain.sky.mud);      // plastered
         // Turrets follow the target; the commander looks out unless somebody shoots at him.
         Pose p{clip, phase};
-        p.who = h;
+        p.act = act, p.who = h, p.look = it.look, p.shot = shot_[k];
+        if (const float s = kick_[k]; s < 0.6f) p.recoil = s < 0.05f ? s / 0.05f : std::max(0.0f, 1 - (s - 0.05f) / 0.5f);
         p.aims = a.alert || b.alert, p.aim = turnBy(a.aim, b.aim, m.f) + (chance(hashOf(h, 3)) - 0.5f) * 0.12f, p.nation = cast.nation;
         if (it.role == Item::Fighting && !rail && b.suppression < 140 && dist < 1500) p.outside = chance(h) < 0.5f ? 0 : 1;
         show(model, dist, f, p);
@@ -260,7 +300,7 @@ void Figures::add(app::View& v, const app::Game& g, Stage& stage) {
             f.tint = burnt ? tintOf(1 - 0.66f * hot, 1 - 0.70f * hot, 1 - 0.72f * hot, 0.7f * hot) : o.kind == Fallen::Broken ? tintOf(0.82f, 0.80f, 0.78f, 0.1f) : o.kind == Fallen::Beast ? coat(o.hash) : shade(o.hash, 0.25f);
             if (o.kind == Fallen::Gun) f.tint = tintOf(0.6f, 0.58f, 0.55f, 0.3f), f.up = snorm2(o.nx + 0.28f * (chance(o.hash) - 0.5f), o.ny + 0.4f);
             Pose p{o.clip, o.clip == Still ? 0 : std::min(0.97f, age / 1.1f * 0.75f)};
-            p.who = o.hash, p.aims = true, p.aim = o.aim, p.burnt = burnt, p.thrown = burnt && o.hash % 4 == 0;
+            p.who = o.who, p.look = o.look, p.aims = true, p.aim = o.aim, p.burnt = burnt, p.thrown = burnt && o.hash % 4 == 0;
             show(o.model, d, f, p);
         }
         for (Hole& o : field.holes) {

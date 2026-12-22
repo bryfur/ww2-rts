@@ -74,6 +74,24 @@ public:
                     map::project(lon, lat, x_, y_), look(x_, y_, opt(1), opt(2), opt(3));
                     continue;
                 }
+                if (who == "shot" || who == "burst") {          // the next gun, or machine gun, to fire: be there two seconds of the game before it does
+                    const sound::Shot* next = nullptr;
+                    for (int tries = 0; tries < 600 && !next; ++tries) {
+                        if (!g.heard.empty()) for (auto& q : g.heard[0].shots) {
+                            const double in = g.heard[0].from + double(q.at) - g.minutes() * 60;
+                            const bool fits = who == "burst" ? sound::small(q.arm) && q.rounds > 1 : q.arm >= sound::Arm::Gun20;
+                            if (fits && in > 1.5 && in < 4 && q.chance < 0.3f && (!next || q.at < next->at)) next = &q;
+                        }
+                        if (!next) run(1 / 60.0);
+                    }
+                    if (!next) { printf("NOBODY %s\n", who.c_str()), good_ = false; continue; }
+                    printf("%s fires\n", g.now()->companies[size_t(next->company)].name.c_str());
+                    // Only near by it is known who of the company it is: go there, and then to him.
+                    const int16_t company = next->company;
+                    const float at = next->at;
+                    for (int twice = 0; twice < 3; ++twice) for (auto& q : g.heard[0].shots) if (q.company == company && q.at == at) { look(g.heard[0].x + double(q.x), g.heard[0].y + double(q.y), opt(1), opt(2), opt(3)); break; }
+                    continue;
+                }
                 while (g.now() && i < g.now()->companies.size() && g.now()->companies[i].name != who) ++i;
                 if (g.now() && (who == "attack" || who == "tanks" || who == "march")) {       // wherever foot soldiers, or tanks, attack under the heaviest fire in open country; or the fastest are on the move out of it
                     int best = -1;

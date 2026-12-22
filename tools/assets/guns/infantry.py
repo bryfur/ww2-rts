@@ -60,7 +60,7 @@ def leig18():
     wheels(g, lambda w: wood_wheel(w, R, .055, 'woodpaint', 12, .07, .24, felloe=.06, spoke=.040), TR, R)
 
     def trail(t):
-        a, L = V((-.04, 0, R)), 2.05
+        with t.levels(3): t.hexa([(-2.0, -.17, .08), (-.05, -.19, R - .05), (-.05, .19, R - .05), (-2.0, .17, .08)], [(-2.0, -.17, .17), (-.05, -.19, R + .07), (-.05, .19, R + .07), (-2.0, .17, .17)], 'paint')
         for s in (-1, 1):
             t.beam((-.05, s * .17, R + .01), (-1.95, s * .14, .13), .045, .11, 'paint', .04, .075)
             t.rivets([mix((-.3, s * .195, .43), (-1.85, s * .165, .135), k / 7) for k in range(8)], (0, s, 0), .011, 'paint')
@@ -109,7 +109,9 @@ def sig33():
     g.place('muzzle', (1.25, 0, Z), parent='barrel')
     wheels(g, lambda w: cast_wheel(w, R, .13, spokes=8, tyre=.06, hub=.17, cap=.07, wide=.15, narrow=.09), TR, R)
 
+    with h.levels(3): h.sheet([(.55, -.72, .25), (.55, .72, .25), (-.04, .78, 1.66), (-.04, -.78, 1.66)], [(0, 1, 2, 3)], .01, 'paint')
     def trail(t):
+        with t.levels(3): t.hexa([(-3.0, -.24, .10), (-.1, -.33, R - .10), (-.1, .33, R - .10), (-3.0, .24, .10)], [(-3.0, -.24, .24), (-.1, -.33, R + .12), (-.1, .33, R + .12), (-3.0, .24, .24)], 'paint')
         z = lambda x: R + .02 + (x + .1) * (R - .14) / 2.85
         for s in (-1, 1):
             t.beam((-.06, s * .30, z(-.06)), (-1.2, s * .30, z(-1.2)), .06, .20, 'paint', .06, .20); t.beam((-1.18, s * .30, z(-1.18)), (-2.92, s * .20, z(-2.92) + .02), .06, .20, 'paint', .06, .13)
@@ -154,7 +156,7 @@ def mg34():
     g.place('muzzle', (.70, 0, Z + .008), parent='gun')
     h.box(-.16, .22, .30, .40, 0, .17, 'paint', .008, at(-.1, .22, 0, rz=12)); h.box(-.14, .20, .30, .39, 0, .17, 'paint', .008, at(-.2, .34, 0, rz=20))
     crew(g, (-.72, .05), (-.35, .62, -80), (-1.5, -.75, 0), (-2.4, .9, 0))
-    return g.build('small')
+    return g.build()
 
 
 def ckm30():
@@ -172,7 +174,7 @@ def ckm30():
     h.sweep([(-.05, .16, Z), (-.05, .22, Z - .08), (-.05, .27, .30), (-.05, .29, .19)], .012, 'canvas', 4)
     h.lathe([(0, .07), (.02, .085), (.20, .085), (.23, .04)], 8, 'paint2', at(.46, .24, 0, ry=-90)); h.sweep([(.10, .0, Z), (.22, .16, .30), (.40, .22, .22), (.46, .24, .22)], .011, 'rubber', 4)     # water can and hose
     crew(g, (-.72, .05), (-.35, .62, -80), (-1.5, -.75, 0), (-2.4, .9, 0))
-    return g.build('small')
+    return g.build()
 
 
 def maxim():
@@ -193,7 +195,7 @@ def maxim():
     wheels(g, lambda w: wood_wheel(w, R, .035, 'wheel', 8, .035, .09, felloe=.03, spoke=.022, n=14), .25, R)
     h.box(-.13, .13, .32, .44, 0, .20, 'paint2', .006, at(-.08, 0, 0, rz=6)); h.sweep([(-.05, .05, Z), (-.05, .24, Z - .04), (-.07, .34, .28), (-.07, .38, .20)], .014, 'canvas', 4)
     crew(g, (-.80, .0), (-.30, .66, -80), (-1.5, -.75, 0), (-2.4, .9, 0))
-    return g.build('small')
+    return g.build()
 
 
 def tube_mortar(name, rgb, length, tilt=62):
@@ -224,7 +226,7 @@ def tube_mortar(name, rgb, length, tilt=62):
     h.box(-.25, .25, -.17, .17, 0, .15, 'paint2', .008, K); h.box(-.25, .25, .17, .185, .15, .46, 'paint2', 0, K)
     for i in range(3): bomb(h, K @ at(0, -.10 + .10 * i, .19), .040)
     crew(g, (-.72, .30), (-.62, -.48), (-1.05, .95), (-1.9, -.7, 0))
-    return g.build('small')
+    return g.build()
 
 
 def bomb(h, M, r, mat='paint2'):
@@ -250,7 +252,7 @@ def legrw36():
     h.box(-.20, .20, -.13, .13, 0, .11, 'paint2', .008, K)
     for i in range(3): bomb(h, K @ at(0, -.07 + .07 * i, .125), .025)
     crew(g, (-.80, .02), (-.50, .75))
-    return g.build('small')
+    return g.build()
 
 
 def wz36():
@@ -268,9 +270,9 @@ def wz36():
     h.box(-.18, .18, -.12, .12, 0, .11, 'canvas', .02, K)
     for i in range(3): bomb(h, K @ at(0, -.07 + .07 * i, .125), .023)
     crew(g, (-.80, .02), (-.50, .75))
-    return g.build('small')
+    return g.build()
 
 
 ALL = dict(leig18=leig18, sig33=sig33, mg34=mg34, ckm30=ckm30, maxim=maxim, grw34=grw34, brandt=brandt, legrw36=legrw36, wz36=wz36)
 if __name__ == '__main__':
-    for f in [a for a in sys.argv if a in ALL] or ALL: check.run(ALL[f], kind='gun' if 'ig' in f else 'small')
+    for f in [a for a in sys.argv if a in ALL] or ALL: check.run(ALL[f])

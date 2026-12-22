@@ -72,6 +72,7 @@ def eighteen(name, length, profile, bore, muzzle):
 
     L = 4.15
     def leg(t, s):
+        with t.levels(3): t.beam((.1, 0, 0), (-L - .15, 0, -.03), .21, .34, 'paint', .40, .18)
         t.prism([(.10, .17), (.10, -.17), (-1.6, -.17), (-L + .25, -.095), (-L, -.08), (-L, .09), (-L + .30, .11), (-1.6, .17)], -.085, .085, 'paint')
         t.box(-2.6, -.10, -.105, .105, .17, .184, 'paint'); t.box(-2.4, -.10, -.105, .105, -.184, -.17, 'paint')
         t.rivets([(-.25 - q * .42, s * .085, z) for q in range(9) for z in (.12 - max(0, q - 3) * .008, -.12 + max(0, q - 3) * .009)], (0, s, 0), .018, 'paint')
@@ -146,7 +147,7 @@ def mrs18():
     wheels(g, wheel, TR, R)
     g.place('hitch', (-6.46, 0, .42), (-1, 0, 0), 'hull')
     crew(g, (-1.9, 1.35), (-1.9, -1.35), (-3.6, .75), (-3.7, -.8), (-4.8, 1.1), (-5.2, -1.1), (-4.4, 3.0, 0))
-    return g.build()
+    return g.build('big')
 
 
 ALL = dict(sfh18=sfh18, k18=k18, mrs18=mrs18)

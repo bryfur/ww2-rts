@@ -2,7 +2,7 @@
 from kit import *
 
 
-def far_wheel(p, r, w, mat, tread, deep, hub, spokes=12, wide=.06, disc=False):
+def far_wheel(p, r, w, mat, tread, deep, hub, spokes=12, wide=.06, disc=False, four=False):
     """The coarser levels of any wheel. deep: how far tyre and rim reach in."""
     c = p.origin
     M = look(c, c + V((0, 1, 0)))
@@ -25,13 +25,13 @@ def far_wheel(p, r, w, mat, tread, deep, hub, spokes=12, wide=.06, disc=False):
         p.item(lambda l: ring([(-h, q), (0, r), (h, q)], 9), tread, M, True)
         if disc: p.item(lambda l: ring([(-h * .4, 0), (-h * .4, q)], 6), mat, M, True); p.item(lambda l: ring([(h * .4, q), (h * .4, 0)], 6), mat, M, True)
         else: p.item(lambda l: arms(4, wide * 1.6, True), mat, None, False)
-    with p.levels(3): p.item(lambda l: plate8(h * .3, r), tread if disc else mat, M, True)
+    with p.levels(3): p.item(lambda l: plate(h, r, 6 if four else 8, 2 if four or h < .1 * r else 4), tread if disc else mat, M, False)
 
 
-def plate8(h, r):
-    """An upright eight-cornered plate, all that is left of a wheel at two kilometres."""
-    v = [(x, r * cos(tau * (k + .5) / 8), r * sin(tau * (k + .5) / 8)) for x in (-h, h) for k in range(8)]
-    return v, [tuple(range(8))[::-1], tuple(range(8, 16))]
+def plate(h, r, n, rim):
+    """An upright plate with n corners, all that is left of a wheel at two kilometres; `rim` pieces of the tread, those that face forward and up first."""
+    v = [(x, r * cos(tau * (k + .5) / n), r * sin(tau * (k + .5) / n)) for x in (-h, h) for k in range(n)]
+    return v, [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(k, (k + 1) % n, (k + 1) % n + n, k + n)[::-1] for k in ((7, 0, 1, 6) if n == 8 else (5, 0, 1))[:rim]]
 
 
 def ring(pr, n, closed=False):
@@ -82,7 +82,7 @@ def cast_wheel(p, r, w, mat='wheel', spokes=12, tyre=.055, hub=.21, cap=.13, n=2
 
 
 @near_only
-def wood_wheel(p, r, w, mat='wheel', spokes=12, hub=.085, long=.32, n=None, felloe=.075, tyre='steel', spoke=.05):
+def wood_wheel(p, r, w, mat='wheel', spokes=12, hub=.085, long=.32, n=None, felloe=.075, tyre='steel', spoke=.05, four=False):
     """Wooden artillery or cart wheel: iron tyre, felloes, spokes, nave with its iron bands."""
     c = p.origin
     M = look(c, c + V((0, 1, 0)))
@@ -96,12 +96,12 @@ def wood_wheel(p, r, w, mat='wheel', spokes=12, hub=.085, long=.32, n=None, fell
     l = long / 2
     p.lathe([(-l, 0), (-l, hub * .72), (-l * .45, hub), (l * .45, hub), (l, hub * .72), (l, .035), (l + .035, 0)], 10, mat, M)
     for x in (-l * .8, l * .8): p.lathe([(x - .02, hub * .86), (x + .02, hub * .86)], 10, tyre, M, caps=(0, 0))
-    far_wheel(p, r, w, mat, mat, felloe + .012, hub, spokes, spoke)
+    far_wheel(p, r, w, mat, mat, felloe + .012, hub, spokes, spoke, four=four)
     return p
 
 
 @near_only
-def tyre_wheel(p, r, w, mat='wheel', rim=.55, n=20, holes=6, dish=.03, cap=.05, bolts=0):
+def tyre_wheel(p, r, w, mat='wheel', rim=.55, n=20, holes=6, dish=.03, cap=.05, bolts=0, four=False):
     """A pneumatic (or foam-filled) tyre on a pressed disc. rim: its radius as a part of the whole."""
     c = p.origin
     M = look(c, c + V((0, 1, 0)))
@@ -117,7 +117,7 @@ def tyre_wheel(p, r, w, mat='wheel', rim=.55, n=20, holes=6, dish=.03, cap=.05, 
     for k in range(bolts):
         a = tau * (k + .5) / bolts
         p.lathe([(0, .014), (.02, .012)], 5, 'steel', M @ Matrix.Translation((h * .5 + dish, cos(a) * q * .38, sin(a) * q * .38)))
-    far_wheel(p, r, w, mat, 'rubber', r - q, q * .3, disc=True)
+    far_wheel(p, r, w, mat, 'rubber', r - q, q * .3, disc=True, four=four)
     return p
 
 

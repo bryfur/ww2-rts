@@ -143,7 +143,7 @@ def show(m, elev=20, man=(-1.3, 1.5), **k):
     for i, q in enumerate(names):
         im = v[q](); ImageDraw.Draw(im).text((6, 4), q, fill=(0, 0, 0)); s.paste(im, (i % n * W, i // n * H))
     os.makedirs('shots', exist_ok=True); out = f'shots/p.{m.name}.png'; s.save(out)
-    print(out, 'triangles', [sum(len(t) for t, _ in l.values()) for l in lv], {n: len(t) for n, (t, _) in lv[0].items()}, 'size', np.round(hi - lo, 2), 'from', np.round(lo, 2), 'to', np.round(hi, 2))
+    print(out, 'fit', m.fits, 'triangles', [sum(len(t) for t, _ in l.values()) for l in lv], {n: len(t) for n, (t, _) in lv[0].items()}, 'size', np.round(hi - lo, 2), 'from', np.round(lo, 2), 'to', np.round(hi, 2))
 
 if __name__ == '__main__':
     check.run = lambda *makers, **k: [show(mk(), **{a: b for a, b in k.items() if a in ('elev', 'man')}) for mk in makers]

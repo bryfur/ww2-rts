@@ -165,7 +165,7 @@ def hf1(name='Wagon', cargo='tilt'):
     """Light field wagon Hf. 1: wooden box, bows and canvas; or open, with ammunition boxes; or with fodder."""
     g = Model(name, stuffs(mats.GREY))
     h = g.part('hull')
-    running_gear(g, h, 1.02, -1.00, .50, .58, .76, lambda w, r: wood_wheel(w, r, .065, 'woodpaint', 12, .08, .30))
+    running_gear(g, h, 1.02, -1.00, .50, .58, .76, lambda w, r: wood_wheel(w, r, .065, 'woodpaint', 12, .08, .30, four=True))
     tub(h, -1.66, 1.38, .82, 1.28, .52, .62, 'woodpaint', boards=3, posts=5)
     if cargo == 'tilt': tilt(h, -1.72, 1.02, .64, 1.30, 2.02)
     else:
@@ -181,14 +181,14 @@ def hf1(name='Wagon', cargo='tilt'):
     h.tube((-1.2, .70, 1.10), (.5, .70, 1.10), .017, 'wood', n=5); h.box(.44, .74, .69, .71, 1.02, 1.20, 'steel') # spade
     h.lathe([(0, .05), (.03, .075), (.16, .075), (.20, .04), (.24, .03)], 8, 'steel', at(1.34, -.72, 1.12, ry=-90)); h.beam((1.34, -.62, 1.25), (1.34, -.72, 1.36), .015, .015, 'steel')       # lantern
     g.place('seat_1', (1.24, .28, 1.335)); g.place('seat_2', (1.24, -.28, 1.335))
-    return g.build()
+    return g.build('vehicle')
 
 
 def hf7():
     """Steel field wagon Hf. 7: a trough of pressed plate on tyres; heavy, and hated by those who had to feed its horses."""
     g = Model('WagonHf7', stuffs(mats.GREY, mats.BROWN))
     h = g.part('hull')
-    running_gear(g, h, 1.10, -1.18, .42, .42, .74, lambda w, r: tyre_wheel(w, r, .16, rim=.60, holes=0, bolts=5, cap=.09), wood='paint', bed=.72, half=.40)
+    running_gear(g, h, 1.10, -1.18, .42, .42, .74, lambda w, r: tyre_wheel(w, r, .16, rim=.60, holes=0, bolts=5, cap=.09, four=True), wood='paint', bed=.72, half=.40)
     x0, x1 = -1.95, 1.55                                        # side plates bend outwards over the wheels
     for s in (-1, 1):
         v = [(x, s * y, z) for x in (x0, x1) for y, z in ((.50, .74), (.52, 1.00), (.80, 1.08), (.83, 1.42))]
@@ -209,14 +209,14 @@ def hf7():
     h.box(1.57, 1.78, -.50, .50, .90, .915, 'paint2'); h.box(1.70, 1.715, -.50, .50, .90, 1.10, 'paint2')
     h.beam((x0, 0, .66), (x0 - .18, 0, .66), .07, .07, 'steel')
     g.place('seat_1', (1.32, .28, 1.335)); g.place('seat_2', (1.32, -.28, 1.335))
-    return g.build()
+    return g.build('vehicle')
 
 
 def polish(name='WagonPolish', cargo='tarp'):
     """The Polish army's wagon for two horses, boards painted olive; its load under a tarpaulin, or open."""
     g = Model(name, stuffs(mats.POLISH))
     h = g.part('hull')
-    running_gear(g, h, .98, -.98, .48, .55, .74, lambda w, r: wood_wheel(w, r, .055, 'woodpaint', 12, .075, .28))
+    running_gear(g, h, .98, -.98, .48, .55, .74, lambda w, r: wood_wheel(w, r, .055, 'woodpaint', 12, .075, .28, four=True))
     tub(h, -1.60, 1.34, .78, 1.22, .48, .60, 'woodpaint', boards=2, posts=4)
     if cargo == 'tarp': heap(h, -1.62, .98, .62, 1.18, .36, 'canvas', 5, .045, 4)
     elif cargo == 'boxes': load(h, -1.56, .95, .52, .82, 11, ('wood', 'canvas', 'canvas', 'oldwood'), 2)
@@ -226,7 +226,7 @@ def polish(name='WagonPolish', cargo='tarp'):
     for s in (-1, 1): h.beam((-1.62, s * .40, .80), (-1.92, s * .40, .84), .03, .04, 'steel')
     h.box(-1.94, -1.66, -.44, .44, .84, 1.02, 'straw', .05)
     g.place('seat_1', (1.18, .26, 1.285)); g.place('seat_2', (1.18, -.26, 1.285))
-    return g.build()
+    return g.build('vehicle')
 
 
 def peasant(name='PeasantCart', cargo='straw'):
@@ -234,7 +234,7 @@ def peasant(name='PeasantCart', cargo='straw'):
     g = Model(name, stuffs((.52, .46, .38)))
     g.materials['woodpaint'] = g.materials['oldwood']
     h = g.part('hull')
-    running_gear(g, h, 1.00, -1.00, .42, .50, .70, lambda w, r: wood_wheel(w, r, .055, 'oldwood', 10, .08, .30, felloe=.07), bed=.70, half=.34, wood='oldwood', brake=False)
+    running_gear(g, h, 1.00, -1.00, .42, .50, .70, lambda w, r: wood_wheel(w, r, .055, 'oldwood', 10, .08, .30, felloe=.07, four=True), bed=.70, half=.34, wood='oldwood', brake=False)
     h.box(-1.75, 1.55, -.30, .30, .70, .725, 'oldwood')
     for s in (-1, 1):
         lo, hi = lambda x: V((x, s * .32, .74)), lambda x: V((x, s * .72, 1.38))
@@ -257,7 +257,7 @@ def peasant(name='PeasantCart', cargo='straw'):
     h.box(1.00, 1.30, -.50, .50, 1.14, 1.18, 'oldwoody')
     g.materials.update(linen=lambda: mats.mat.cloth((.74, .71, .64), 'linen'), blanket=lambda: mats.mat.cloth((.46, .22, .19), 'blanket'), chest=lambda: mats.mat.wood((.33, .36, .30), 'chest'))
     g.place('seat_1', (1.15, .15, 1.18)); g.place('seat_2', (.75, .25, 1.15))
-    return g.build()
+    return g.build('vehicle')
 
 
 def biedka():
@@ -284,7 +284,7 @@ def taczanka():
     """Taczanka wz. 36: a light sprung cart with a Browning wz. 30 on its rear, firing backwards. Measures guessed from photographs."""
     g = Model('PolishCart', stuffs(mats.POLISH_SAND, [(mats.POLISH, .40, 1.9), (mats.POLISH_BROWN, .30, 1.9)]))
     h = g.part('hull')
-    running_gear(g, h, .95, -.90, .44, .50, .72, lambda w, r: tyre_wheel(w, r, .115, rim=.74, holes=8, cap=.08), wood='paint', bed=.66, half=.36, brake=False)
+    running_gear(g, h, .95, -.90, .44, .50, .72, lambda w, r: tyre_wheel(w, r, .115, rim=.74, holes=8, cap=.08, four=True), wood='paint', bed=.66, half=.36, brake=False)
     h.box(-1.55, 1.35, -.46, .46, .66, .69, 'paint2')           # low body: open in the middle, seat in front, platform behind
     for s in (-1, 1):
         h.prism([(-1.55, .68), (1.38, .68), (1.50, 1.02), (.62, 1.02), (.50, .88), (-.75, .88), (-.88, .98), (-1.55, .98)], s * .46, s * .48, 'paint')
@@ -300,7 +300,7 @@ def taczanka():
     e = g.part('gun', (-1.10, 0, 1.36), 'turret', turn=180, arc=[-10, 30])
     with e.at(at(-1.10, 0, 1.36, rz=180)): browning(e)
     g.place('muzzle', (-1.93, 0, 1.40), (-1, 0, 0), 'gun'); g.place('seat_1', (.98, .22, 1.075)); g.place('seat_2', (.98, -.22, 1.075)); g.place('crew_1', (-.45, 0, .70), (-1, 0, 0)); g.place('crew_2', (-.3, .3, .70), (-1, 0, 0))
-    return g.build()
+    return g.build('vehicle')
 
 
 def browning(e):

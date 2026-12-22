@@ -114,7 +114,7 @@ def kitchen(name='Kitchen', rgb=mats.GREY, polish=False):
     g = Model(name, stuffs(rgb))
     g.materials['stove'] = lambda: mats.mat.steel((.19, .185, .18), 'stove', .62, .25, .25)
     h = g.part('hull')
-    running_gear(g, h, 1.05, -1.05, .52, .62, .80, lambda w, r: wood_wheel(w, r, .06, 'woodpaint', 12, .085, .28), bed=.74, half=.40, brake=False)
+    running_gear(g, h, 1.05, -1.05, .52, .62, .80, lambda w, r: wood_wheel(w, r, .06, 'woodpaint', 12, .085, .28, four=True), bed=.74, half=.40, brake=False)
     x0, x1, z0, z1, y = -1.68, -.42, .70, 1.38, .52
     if polish:                                                  # rounded ends
         h.prism([(x0 + .12, -y), (x1 - .22, -y), (x1 - .04, -y + .16), (x1, 0), (x1 - .04, y - .16), (x1 - .22, y), (x0 + .12, y), (x0, y - .14), (x0, -y + .14)], z0, z1, 'paint', 'z')
@@ -139,7 +139,7 @@ def kitchen(name='Kitchen', rgb=mats.GREY, polish=False):
     for k in range(5): h.tube((.36 + .05 * (k % 3), -.42, .88 + .045 * (k // 3)), (.38 + .05 * (k % 3), .40, .89 + .045 * (k // 3)), .022, 'oldwood', n=5)
     g.place('seat_1', (1.12, .25, 1.34)); g.place('seat_2', (1.12, -.25, 1.34)); g.place('smoke', (x1 + .1, 0, 2.32) if polish else (x1 - .02, -.20, 2.42), (0, 0, 1))
     g.place('crew_1', (x0 - .55, .15, 0)); g.place('crew_2', (-1.0, -1.35, 0), (0, 1, 0))
-    return g.build()
+    return g.build('vehicle')
 
 
 def kitchen_polish(): return kitchen('KitchenPolish', mats.POLISH, True)
@@ -150,7 +150,7 @@ def ambulance():
     g = Model('Ambulance', stuffs(mats.GREY))
     g.materials['cover'] = lambda: mats.mat.cloth((.60, .585, .50), 'cover', folds=.8)
     h = g.part('hull')
-    running_gear(g, h, 1.02, -1.05, .50, .58, .78, lambda w, r: wood_wheel(w, r, .065, 'woodpaint', 12, .08, .30), bed=.84)
+    running_gear(g, h, 1.02, -1.05, .50, .58, .78, lambda w, r: wood_wheel(w, r, .065, 'woodpaint', 12, .08, .30, four=True), bed=.84)
     tub(h, -1.72, 1.36, .86, 1.24, .56, .62, 'woodpaint', boards=2, posts=4)
     tilt(h, -1.74, 1.00, .64, 1.26, 2.24, 'cover', bows=4, square=4.2)
     for s in (-1, 1):
@@ -163,7 +163,7 @@ def ambulance():
     h.box(-2.02, -1.80, -.40, .40, .60, .625, 'oldwoody')
     for s in (-1, 1): h.beam((-1.70, s * .36, .86), (-2.02, s * .36, .60), .03, .03, 'steel')
     g.place('seat_1', (1.20, .26, 1.315)); g.place('seat_2', (1.20, -.26, 1.315))
-    return g.build()
+    return g.build('vehicle')
 
 
 ALL = dict(german=german, polish=polish, soviet=soviet, caisson=caisson_german, caisson_polish=caisson_polish, kitchen=kitchen, kitchen_polish=kitchen_polish, ambulance=ambulance)

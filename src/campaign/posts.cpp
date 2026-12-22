@@ -34,6 +34,12 @@ void Campaign::record() {
             // Whoever is to attack stays as close up between two attacks as he was.
             if (line) p.kind = u.mission == Mission::Attack && hostileNear(u.cell, u.nation) > 0 ? Post::Assault : Post::Line;
         }
+        // In a pocket, or with the enemy past it, there is no rear: its services cannot lie where the enemy is.
+        if (p.kind == Post::Line || p.kind == Post::Assault) {
+            const int back = g.step(u.cell, (p.facing + 4) & 7);
+            p.shut = back < 0 || !g.land[size_t(back)] || !friends(u.nation, owner[size_t(back)]) || hostileNear(back, u.nation) > 1;
+            if (last && last->cell == u.cell && last->shut && hour - last->hour < kWheel) p.shut = 1;
+        }
         // Who stands on the same square: everybody keeps his part of it, whoever comes takes a free one.
         if (p.kind != Post::March && u.inField() && u.state != State::Away) {
             here = at(u.cell);

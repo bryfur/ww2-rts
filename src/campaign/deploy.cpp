@@ -155,6 +155,7 @@ Roll unfold(const Layout& l, const Campaign& c, int unit, std::vector<std::strin
             int men = ct.men;
             if (const auto k = l.kindOf.find(kind); kind != type && k != l.kindOf.end()) m.kind = k->second, men = l.kinds[size_t(m.kind)].men, m.fights = l.kinds[size_t(m.kind)].branch != "AntiAir";
             m.name = std::to_string(s.g.companies.size() + 1) + "./" + s.g.name + " " + u.name, m.group = int(r.groups.size()), m.length = lengthOf(ct, men), m.pace = ct.march;
+            if (m.kind >= 0) if (const Kind& q = l.kinds[size_t(m.kind)]; q.march > 0) if (m.pace = q.march; q.lorries) m.length = q.lorries * 19;
             s.g.companies.push_back(int(r.companies.size()));
             if (m.fights) {
                 r.men += ct.men;
@@ -293,13 +294,15 @@ void Division::places(Chart& chart, const Ground& g, const Roll& r, const Post& 
             }
         }
         // The staffs of the battalions some hundred metres behind them; everybody else in the villages behind the guns.
-        const Point rear{own.x + fx * (front - 7000) + rx * shift, own.y + fy * (front - 7000) + ry * shift};
+        // Where the enemy is behind them too, they crowd together in their own square.
+        const double deep = p.shut ? 3800 : 7000, most = p.shut ? 6200 : 11500, least = p.shut ? 1400 : 4300, round_ = p.shut ? 3200 : 5500;
+        const Point rear{own.x + fx * (front - deep) + rx * shift, own.y + fy * (front - deep) + ry * shift};
         std::vector<Point> homes;
-        for (const Point q : chart.villages(rear.x - 5500, rear.y - 5500, rear.x + 5500, rear.y + 5500)) {
+        for (const Point q : chart.villages(rear.x - round_, rear.y - round_, rear.x + round_, rear.y + round_)) {
             const double along = (q.x - own.x) * fx + (q.y - own.y) * fy, across = (q.x - own.x) * rx + (q.y - own.y) * ry - shift;
-            if (homes.size() < 9 && along < front - 4300 && along > front - 11500 && std::fabs(across) < std::max(2500.0, width / 2)) homes.push_back(q);
+            if (homes.size() < 9 && along < front - least && along > front - most && std::fabs(across) < std::max(2500.0, width / 2)) homes.push_back(q);
         }
-        for (int k = 0; homes.size() < 3 && k < 6; ++k) homes.push_back(chart.dry(rear.x + rx * (k % 3 - 1) * width * 0.3 - fx * (k / 3) * 2000, rear.y + ry * (k % 3 - 1) * width * 0.3 - fy * (k / 3) * 2000, 2500, true));
+        for (int k = 0; homes.size() < 3 && k < 6; ++k) homes.push_back(chart.dry(rear.x + rx * (k % 3 - 1) * width * 0.3 - fx * (k / 3) * (p.shut ? 900 : 2000), rear.y + ry * (k % 3 - 1) * width * 0.3 - fy * (k / 3) * (p.shut ? 900 : 2000), 2500, true));
         std::vector<int> used(homes.size(), 0);
         size_t staffs = 0, v = 0;
         std::vector<Point> front_;

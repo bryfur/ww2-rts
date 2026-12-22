@@ -70,6 +70,20 @@ private:
     size_t n_ = 0;
 };
 
+// Numbers of regions, a square each: in 16 bits, for hardly any ground has more than some hundred; in 32 where they do not fit.
+class Regions {
+public:
+    void assign(const std::vector<int32_t>& v, int32_t most) {
+        small_ = {}, large_ = {};
+        if (most <= 0xffff) { small_.assign(v.size(), 0); uint16_t* o = v.empty() ? nullptr : &small_[0]; for (size_t i = 0; i < v.size(); ++i) o[i] = uint16_t(v[i]); }
+        else { large_.assign(v.size(), 0); int32_t* o = &large_[0]; for (size_t i = 0; i < v.size(); ++i) o[i] = v[i]; }
+    }
+    int32_t operator[](size_t i) const { return large_.empty() ? int32_t(small_[i]) : large_[i]; }
+private:
+    Shared<uint16_t> small_;
+    Shared<int32_t> large_;
+};
+
 struct Ground {
     int w = 0, h = 0, cell = 32;                                // cells; metres
     Shared<int16_t> height;                                     // decimetres
@@ -94,10 +108,10 @@ private:
     bool line(int32_t ax, int32_t ay, int32_t bx, int32_t by) const;
     bool search(int start, int goal, bool vehicle, std::vector<int32_t>& out) const;
     int squareCost(int x, int y, bool vehicle) const;
-    void regions(const Shared<uint8_t>& cost, Shared<int32_t>& out, bool vehicle) const;
+    void regions(const Shared<uint8_t>& cost, Regions& out, bool vehicle) const;
     Shared<uint8_t> walk_, drive_, gap_;                        // cost of a square, 255 for no way; near a crossing
-    Shared<int32_t> walkRegion_, driveRegion_;                  // squares with the same number can reach each other
-    Shared<int32_t> walkSide_, driveSide_;                      // and here, without using any crossing; 0: a crossing itself
+    Regions walkRegion_, driveRegion_;                  // squares with the same number can reach each other
+    Regions walkSide_, driveSide_;                      // and here, without using any crossing; 0: a crossing itself
 };
 
 // ---- Orders ---------------------------------------------------------------------------------------------------
@@ -296,7 +310,8 @@ public:
     enum Other { byBombs, byTracks, byStorm, kOthers };
     Tally besides[kOthers];                                     // and by what is none
     std::vector<int32_t> rail;                                  // metres, x y pairs: where an armoured train can go
-    int tick = 0;                                               // minutes since midnight, 1 September 1939
+    int tick = 0;                                               // minutes on the one calendar, src/calendar.hpp: since midnight, 1 January 1936
+    int begins = 0;                                             // midnight of the war's first day: chance counts from there, so that the same war is fought whenever it is dated
     int beat = 0, beats = 6;                                    // within the minute; ten seconds each
     std::vector<Volley> volleys;
     std::vector<Hit> landing;
@@ -311,6 +326,7 @@ public:
     int add(const char* type, std::string name, int battalion, int32_t xMetres, int32_t yMetres, int experience, int dug);
     void step();                                                // to the end of the minute
     void pulse();                                               // one beat
+    int since() const { return tick - begins; }
     int seconds() const { return tick * 60 + beat * 60 / beats; }
     uint64_t hash() const;                                      // of everything that matters, whatever the order of companies
     // Everything but the ground. load() wants the same ground in place, and refuses damaged bytes without harm.

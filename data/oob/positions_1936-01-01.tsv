@@ -871,6 +871,11 @@ gre_d12	29th Infantry Regiment	regiment	line	1		Alexandroupolis	40.850	25.876			
 gre_d12	81st Infantry Regiment	regiment	line	2		Komotini	41.118	25.406			garrison				none	niehorster_org,enwiki	medium	0	
 gre_k1	1st Cavalry Regiment	regiment	line	1		Thessaloniki	40.641	22.935			garrison				none	niehorster_org,enwiki	medium	5	
 gre_k1	3rd Cavalry Regiment	regiment	line	2		Serres	41.085	23.548			garrison				none	niehorster_org,enwiki	medium	71	
+tur_d33	16th Infantry Regiment	regiment	line	1		Rumeli Kavağı	41.180	29.080			garrison				none	yuksel	medium	20	To the Black Sea mouth of the Bosporus in August 1936
+tur_d33	86th Infantry Regiment	regiment	line	1		Selimiye	41.006	29.014			garrison				none	yuksel	medium	1	
+tur_d33	189th Infantry Regiment	regiment	line	1		İstanbul	41.036	28.985			garrison				none	yuksel	medium	5	Taş and Orhaniye barracks
+tur_d20	9th Infantry Regiment	regiment	line	1		Çanakkale	40.146	26.406			garrison				none	yuksel	low	41	To Kilitbahir and Maydos in August 1936, but for its first battalion, when the division became the Fortress Command of Çanakkale
+tur_d20	115th Artillery Regiment	regiment	guns	1		Ezine	39.800	26.330			garrison				none	yuksel	low	2	203 mm howitzers and English 150 mm ones; its third battalion crossed to Kilitbahir in August 1936
 fin_p1	Finnish White Guard	regiment	line	1		Helsinki	60.170	24.935			garrison				none	enwiki,memory	medium	0	
 fin_p1	Uusimaa Regiment	regiment	line	2		Helsinki	60.170	24.935			garrison				none	enwiki,memory	medium	0	
 fin_p1	Turku Regiment	regiment	line	3		Turku	60.451	22.269			garrison				none	enwiki,memory	medium	150	

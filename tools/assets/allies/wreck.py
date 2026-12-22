@@ -40,7 +40,10 @@ def lay_track(M, name, way, rnd):
 
 
 def wreck(M, kind):
-    W = theirs(); W.materials(); rnd = random.Random(kind); tracked = M.slab is not None; paint = W.paint
+    from types import SimpleNamespace as As
+    W = theirs()                                                                   # their fires() looks at a vehicle of their kit: ours in that shape
+    W.materials(As(parts={n: As(heap={'main': {'verts': m.v}}, pivot=m.origin) for n, m in M.parts.items()}, tracks=M.slab is not None), kind)
+    rnd = random.Random(kind); tracked = M.slab is not None; paint = W.paint
     turned = {**W.TURNED, 'glass': 'dark', 'black': 'dark', 'sacking': 'char'}; gone = (W.GONE | {'blue', 'canvas', 'leather'}) - {'glass', 'black'}
     top = max(m.v[i].z for m in M.parts.values() for f, d in zip(m.f, m.deep) if 2 <= d < 9 for i in f)
     for m in M.parts.values(): cloth(m, gone, top + .35)

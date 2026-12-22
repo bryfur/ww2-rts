@@ -3,7 +3,7 @@ import math
 import numpy as np
 from kit import V, unit, smooth, TAU
 from skel import *
-from moves import MOVES, Move, N, S, K, move, plant, stand, kneeling, chest_point, about
+from moves import MOVES, Move, N, S, K, move, plant, stand, kneeling, chest_point, about, marching, arms, add
 from fight import between, pose, shift, turned
 from work import free
 
@@ -188,3 +188,241 @@ last.prop, last.propr, laid.prop, laid.propr = mount[3].prop, mount[3].propr, gu
 between('HmgSetMount', 5.0, [(0, mount[0]), (0.22, mount[1], 'fall'), (0.30, mount[1]), (0.50, mount[2]), (0.62, mount[2]), (0.76, mount[3]), (1, last)], 'CarryHeavy', 'HmgFire')
 between('HmgSetGun', 5.0, [(0, gun[0]), (0.45, gun[0]), (0.60, gun[1]), (0.74, gun[2]), (0.84, gun[3]), (1, laid)], 'CarryHeavy', 'HmgFeed')
 between('HmgSetBelt', 5.0, [(0, feed[0]), (0.30, feed[0]), (0.46, feed[1]), (0.66, feed[1]), (0.80, feed[2]), (0.90, feed[2]), (1, pose('HmgFeed'))], 'Walk', 'HmgFeed')
+
+
+# ---- Down on a knee with empty hands ----  crews and orderlies who wait: Kneel is the rifleman's and leaves their hands in the air
+def one_knee(lean=6, low=0.0):
+    p = free(kneeling(lean, low))
+    p.head = V(0, 0, 0)
+    return p
+
+
+@move('KneelEasy', 7.0)
+def _(t):                                       # the left forearm on the raised knee, the right hand on the thigh
+    p = one_knee(8)
+    r, at = solve(p)
+    knee = at[SHIN]
+    p.hand = [(knee + V(0.02, -0.06, 0.055), V(0.55, -0.8, -0.1), V(0.2, 0.2, 0.9)), (at[SHIN + 3] + V(-0.08, 0.0, 0.10), V(0.85, 0.2, -0.35), V(0.2, 0.9, 0.2))]
+    p.elbow = [V(-0.4, 0.9, -0.2), V(-0.7, -0.8, 0.1)]
+    p.head = V(24 * S(t), 4 + 4 * S(2 * t), 0)
+    p.open = [0.4, 0.4]
+    return p
+
+
+@move('KneelEasy', 8.0)
+def _(t):                                       # leaning ahead on both forearms, looks to the front, then to his neighbour
+    p = one_knee(20)
+    k = float(smooth(0.45, 0.52, t) * smooth(0.85, 0.76, t))
+    r, at = solve(p)
+    knee = at[SHIN]
+    p.hand = [(knee + V(0.10, -0.05, 0.06), V(0.6, -0.7, -0.3), V(0.3, 0.3, 0.9)), (knee + V(0.05, -0.09, 0.075), V(0.6, 0.65, -0.3), V(0.3, -0.3, 0.9))]
+    p.elbow = [V(-0.3, 1, -0.4), V(-0.4, -1, -0.4)]
+    p.head = V(-52 * k, 8 - 6 * k + 2 * S(3 * t), 0)
+    p.open = [0.3, 0.3]
+    return p
+
+
+# ---- Wounded who walk ----
+a = marching(lean=6, crouch=0.02, duty=0.66, ahead=0.28, metres=1.05, sway=0.022, chest=3)
+for i, p in enumerate(a):                       # the left forearm in a sling (the variants *Wounded.1 have it)
+    t = i / N
+    free(p)
+    p.head = V(6, 14 + 3 * S(2 * t), 0)
+    c, r = chest_point(p, V(0.225, -0.015, 1.165))
+    p.hand[0] = (c, r @ V(0.25, -0.95, 0.12), r @ V(0.1, 0.1, 1))
+    p.elbow[0] = V(-0.4, 0.8, -1)
+    p.open = [0.35, 0.4]
+arms(a, (1,), 12, 4, 20)
+add('WalkSling', a, 1.35, 1.05)
+
+
+# ---- Maps, telephone, wireless ----
+@move('MapRead', 9.0)
+def _(t):                                       # stands with the map in both hands, looks up at the country and down again; Prop_Map
+    p = free(stand(0.25))
+    k = float(smooth(0.40, 0.48, t) * smooth(0.75, 0.66, t))
+    c, r = chest_point(p, V(0.36, 0.0, 1.17))
+    r = r @ rot(0, -32)
+    p.prop, p.propr = c, r
+    p.hand = [(c + r @ V(-0.06, 0.225, -0.015), r @ unit(V(0.75, -0.45, 0.1)), r @ V(0.2, -0.3, 1)), (c + r @ V(-0.06, -0.225, -0.015), r @ unit(V(0.75, 0.45, 0.1)), r @ V(0.2, 0.3, 1))]
+    p.elbow = [V(-0.6, 0.8, -0.8), V(-0.6, -0.8, -0.8)]
+    p.head = V(18 * k * S(1.5 * t), 30 * (1 - k) + 2 * k + 2 * S(3 * t) * (1 - k), 0)
+    p.open = [0.1, 0.1]
+    return p
+
+
+@move('MapTable', 8.0)
+def _(t):                                       # bent over a table 0.45 m ahead and 0.75 m high (a tailboard, a case): one hand carries, the other shows a way on the map
+    p = free(stand(0.3))
+    plant(p, 0, 0.10, 0.15), plant(p, 1, -0.10, -0.15)
+    p.hips, p.hipr, p.spine = V(-0.06, 0, 0.90), rot(-4, 34), V(-6 - 5 * S(t), 28, 0)
+    k = 0.5 - 0.5 * K(t)
+    p.hand = [(V(0.50, 0.24, 0.80), V(0.75, -0.2, -0.45), V(0.3, -0.9, 0)), (V(0.56 + 0.10 * k, -0.18 + 0.18 * k, 0.80 + 0.015 * S(4 * t)), V(0.8, 0.15, -0.55), V(0.2, 0.8, 0.4))]
+    p.elbow = [V(-0.5, 0.9, 0), V(-0.4, -0.9, -0.2)]
+    p.head = V(-6 + 10 * k, 30, 0)
+    p.prop, p.propr = V(0.66, 0.02, 0.757), np.eye(3)
+    p.open = [0.6, 0.15]
+    return p
+
+
+@move('Phone', 8.0)
+def _(t):                                       # on a knee beside the telephone, the handset at the left ear, the right hand notes on the thigh; Prop_Phone
+    p = one_knee(10)
+    p.head = V(-8 + 5 * S(t), 14 + 3 * S(3 * t), -6)
+    r, at = solve(p)
+    ear = at[HEAD] + r[HEAD] @ (V(0.028, 0.118, 1.615) - JOINT[HEAD])
+    x = r[HEAD] @ unit(V(-0.35, 0.05, 1))
+    y = unit(np.cross(r[HEAD] @ V(0, 1, 0), x))
+    p.prop, p.propr = ear, np.stack([x, y, unit(np.cross(x, y))], 1)       # its cups towards the head
+    p.hand[0] = (ear + r[HEAD] @ V(0.0, 0.022, -0.01), r[HEAD] @ unit(V(0.75, 0.0, 0.55)), r[HEAD] @ V(-0.5, 0.1, 0.8))
+    knee = at[SHIN]
+    p.hand[1] = (knee + V(0.02 + 0.03 * S(5 * t), -0.12, 0.075), V(0.75, 0.5, -0.3), V(0.1, 0.4, 0.9))
+    p.elbow = [V(0.2, 1, -0.5), V(-0.5, -0.9, -0.3)]
+    p.open = [0.0, 0.0]
+    return p
+
+
+@move('Wireless', 7.0)
+def _(t):                                       # sits on a case 0.38 m high before the set, 0.45 m ahead at 0.60 m: one hand on its knob, the other on the key or a pad
+    p = free(Pose())
+    p.hips, p.hipr, p.spine = V(-0.08, 0, 0.47), rot(0, 8), V(2, 24 + S(t), 0)
+    plant(p, 0, 0.30, 0.18, yaw=12), plant(p, 1, 0.26, -0.18, yaw=-12)
+    p.knee = [V(0.7, 0.4, 0.7), V(0.7, -0.4, 0.7)]
+    p.head = V(8 * S(t), 16, 4)
+    p.hand = [(V(0.42, 0.13 + 0.01 * S(2 * t), 0.70), V(0.9, -0.1, 0.2), V(0.1, -0.3 + 0.4 * S(2 * t), 0.9)), (V(0.38, -0.12, 0.60 + 0.006 * (int(t * 24) % 3 == 0)), V(0.85, 0.15, -0.4), V(0.2, 0.7, 0.5))]
+    p.elbow = [V(-0.3, 0.9, -0.6), V(-0.3, -0.9, -0.5)]
+    p.open = [0.3, 0.2]
+    return p
+
+
+a = marching(lean=16, crouch=0.04, duty=0.65, ahead=0.30, metres=1.15, sway=0.02, chest=4)
+for i, p in enumerate(a):                       # lays cable: the drum on his back, the right hand lets the wire run behind him
+    t = i / N
+    free(p)
+    p.head = V(-10 + 8 * S(t), 12, 0)
+    p.hand[1] = (V(-0.24, -0.30, 0.86 + 0.01 * S(2 * t)), V(-0.35, 0.1, -0.9), V(0.8, 0.5, 0))
+    p.elbow[1] = V(-1, -0.5, 0.2)
+    p.open = [0.4, 0.1]
+arms(a, (0,), 16, 6, 24)
+add('LayCable', a, 1.15, 1.15)
+
+
+# ---- Engineers ----
+@move('LayMine', 7.0, loop=False)
+def _(t):                                       # on a knee: sets the mine from the right into its hole 0.42 m ahead, then draws earth over it; Prop_Mine
+    p = one_knee(44)
+    p.hips, p.hipr, p.spine = V(-0.12, 0, 0.40), rot(-6, 52), V(0, 44, 0)
+    a, b = float(smooth(0.02, 0.35, t)), float(smooth(0.42, 0.50, t))
+    c = V(0.32 + 0.12 * a, -0.30 * (1 - a), 0.40 - 0.38 * float(smooth(0.18, 0.36, t)) + 0.10 * math.sin(math.pi * a))
+    c[2] = max(c[2], 0.02)
+    p.prop, p.propr = c, rot(0, 6 * (1 - a))
+    f = b * (0.5 - 0.5 * K(3 * (t - 0.5)))
+    p.hand = [(c + V(-0.02 + 0.16 * f, 0.15 + 0.10 * f, 0.045), V(0.7, -0.45, -0.5), V(0.3, -0.3, 0.9)), (c + V(-0.02 + 0.16 * f, -0.15 - 0.10 * f, 0.045), V(0.7, 0.45, -0.5), V(0.3, 0.3, 0.9))]
+    p.elbow = [V(-0.3, 1, 0), V(-0.3, -1, 0)]
+    p.head = V(-24 * (1 - a), 34, 0)
+    p.open = [0.25 + 0.4 * b, 0.25 + 0.4 * b]
+    return p
+
+
+@move('CutWire', 2.6)
+def _(t):                                       # on both knees low before the wire, 0.55 m ahead at 0.45 m: closes the cutters, opens them, reaches on; Prop_Cutter
+    p = one_knee(24)
+    p.hips = V(-0.06, 0, 0.44)
+    k = max(0.0, S(t))
+    c = V(0.50, -0.02 + 0.04 * S(t), 0.50)
+    p.prop, p.propr = c, rot(4 * S(t), -4)
+    p.hand = [(c + V(-0.25, 0.095 - 0.045 * k, 0), V(0.9, -0.1, 0.0), V(0.1, 0.2, 1)), (c + V(-0.25, -0.095 + 0.045 * k, 0), V(0.9, 0.1, 0.0), V(0.1, -0.2, 1))]
+    p.elbow = [V(-0.3, 1, -0.2), V(-0.3, -1, -0.2)]
+    p.head = V(0, 16, 0)
+    p.open = [0.0, 0.0]
+    return p
+
+
+for end in (0, 1):                              # a beam or plank of 4 m on the right shoulders of two men, 1.45 m before and behind its middle; the second out of step; Prop_Beam with the first
+    a = marching(lean=6, crouch=0.02, duty=0.64, ahead=0.33, metres=1.25, chest=2, yaws=4)
+    if end:
+        a = a[N // 2:] + a[:N // 2]
+    for i, p in enumerate(a):
+        t = i / N
+        free(p)
+        z = 1.545 + 0.004 * S(2 * t)
+        p.head = V(8, 5, -8)
+        p.prop, p.propr = V(-1.45 if end == 0 else 1.45, -0.185, z + 0.02), np.eye(3)
+        p.hand[1] = (V(0.24, -0.295, z - 0.02), V(-0.1, 0.35, 0.9), V(-0.9, 0.1, 0.1))
+        p.elbow[1] = V(0.3, -0.6, -1)
+    arms(a, (0,), 15, 5, 24)
+    add('CarryBeam', a, 1.15, 1.25)
+
+
+for side in (0, 1):                             # paddles in an assault boat or raft: on the side 0.36 m high, one foot inside; variant 0 at the left side, 1 at the right; Prop_Paddle
+    g = 1 - 2 * side
+    out = []
+    for i in range(N):
+        t = i / N
+        p = free(Pose())
+        reach = K(t)                            # 1: ahead, -1: behind
+        up = max(0.0, -S(t))                    # out of the water on the way forward
+        p.hips, p.hipr, p.spine = V(-0.10, 0, 0.45), rot(8 * g, 6 + 8 * reach), V(-16 * g * reach, 14 + 8 * reach, 6 * g)
+        plant(p, 0, 0.26, 0.15, yaw=8), plant(p, 1, 0.22, -0.15, yaw=-8)
+        p.knee = [V(0.7, 0.3, 0.7), V(0.7, -0.3, 0.7)]
+        d = unit(V(-0.55 * reach, -0.30 * g, 1.0))        # from the blade to the upper end
+        c = V(0.34 + 0.17 * reach, 0.36 * g, 0.70 + 0.14 * up)
+        p.prop, p.propr = c, np.stack([unit(np.cross(V(0, 1, 0), d)), unit(np.cross(d, np.cross(V(0, 1, 0), d))), d], 1)
+        lo, hi = c - d * 0.08, c + d * 0.44
+        near, off = side, 1 - side
+        p.hand[near] = (lo, V(0.6, 0.55 * g, -0.4), V(0.1, 0, 1))
+        p.hand[off] = (hi, V(0.5, 0.5 * g, 0.5), V(-0.3, 0.8 * g, 0.2))
+        p.elbow = [V(-0.3, 0.9, -0.3), V(-0.3, -0.9, -0.3)]
+        p.head = V(6 * g, 4, 0)
+        out.append(p)
+    MOVES.setdefault('Paddle', []).append(Move(out, 1.9))
+
+
+@move('Hammer', 1.9)
+def _(t):                                       # drives a stake 0.75 m ahead, its head at 0.70 m, with a sledge hammer; Prop_Hammer
+    p = free(Pose())
+    u = float(smooth(0.02, 0.52, t) * (1 - smooth(0.60, 0.74, t)))     # 1: over the shoulder
+    plant(p, 0, 0.20, 0.20, yaw=8), plant(p, 1, -0.16, -0.18, yaw=-22)
+    p.hips, p.hipr, p.spine = V(0.0, 0, 0.88 + 0.04 * u), rot(-8 * u, 18 - 14 * u), V(-14 * u, 26 - 24 * u, 0)
+    p.head = V(6 * u, 16 + 4 * u, 0)
+    a = math.radians(82 - 190 * u)              # the shaft's lean ahead of upright
+    d = unit(V(math.sin(a), -0.12 * u, math.cos(a)))
+    c = V(0.24 - 0.10 * u, -0.04 - 0.05 * u, 0.80 + 0.62 * u)
+    p.prop, p.propr = c, np.stack([unit(np.cross(V(0, 1, 0), d)), unit(np.cross(d, np.cross(V(0, 1, 0), d))), d], 1)
+    p.hand = [(c - d * 0.22, V(0.6, -0.7, 0.1), V(0.2, 0.1, 1)), (c + d * (0.20 * u), V(0.6, 0.7, 0.1), V(0.2, -0.1, 1))]
+    p.elbow = [V(-0.3, 1, -0.4), V(-0.3, -1, -0.2)]
+    p.open = [0.0, 0.0]
+    return p
+
+
+@move('FixEngine', 6.0)
+def _(t):                                       # bent under a bonnet, its edge 0.35 m ahead at 0.95 m, both hands at work inside
+    p = free(stand(0.2))
+    plant(p, 0, 0.04, 0.15), plant(p, 1, -0.18, -0.15)
+    p.hips, p.hipr, p.spine = V(-0.16, 0, 0.92), rot(3 * S(t), 34), V(4 * S(t), 24, 0)
+    p.head = V(10 * S(t), 16, 0)
+    p.hand = [(V(0.52, 0.16, 0.99), V(0.85, -0.3, -0.3), V(0.2, 0.3, 0.9)), (V(0.55 + 0.03 * S(4 * t), -0.10 + 0.03 * K(4 * t), 0.95), V(0.85, 0.25, -0.4), V(0.3 * S(4 * t), 0.6, 0.7))]
+    p.elbow = [V(-0.4, 1, 0.2), V(-0.4, -1, 0.2)]
+    p.open = [0.3, 0.1]
+    return p
+
+
+def saluting():
+    a = free(stand(0))
+    b = a.copy()
+    for p in (a, b):
+        p.hips, p.hipr, p.spine, p.head = V(0, 0, 0.955), rot(), V(0, -2, 0), V(0, 0, 0)
+        plant(p, 0, 0, 0.07, yaw=14), plant(p, 1, 0, -0.07, yaw=-14)
+        for s in (0, 1):
+            g = 1 - 2 * s
+            p.hand[s] = (V(0.01, 0.235 * g, 0.86), None, V(1, 0, 0))
+            p.elbow[s] = V(-0.9, 0.4 * g, 0)
+        p.open = [0.5, 0.5]
+    b.hand[1] = (V(0.105, -0.135, 1.665), unit(V(0.05, 0.75, 0.55)), V(0.4, 0, 0.6))
+    b.elbow[1] = V(0.2, -1, -0.15)
+    b.open = [0.5, 0.0]
+    return a, b
+
+
+a, b = saluting()
+between('Salute', 2.6, [(0, a), (0.20, b), (0.66, b), (0.86, a), (1, a)], 'StandEasy', 'StandEasy')

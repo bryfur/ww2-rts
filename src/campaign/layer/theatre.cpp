@@ -677,12 +677,14 @@ void Theatre::counters(View& v, Game& g) {
             a.px += (a.sx - a.px) * 0.05f, a.py += (a.sy - a.py) * 0.05f;
             float ox = a.px - a.sx, oy = a.py - a.sy, l = std::hypot(ox, oy), most = 70 * S;
             if (l > most) a.px = a.sx + ox / l * most, a.py = a.sy + oy / l * most;
-            for (auto& t : g.names) if (t.great) {              // out of the way of a great town, whichever is shorter; its name stays where it is
+            for (auto& t : g.names) if (t.great) {              // out of the way of a great town: its name stays where it is
                 const float w = a.piece.size * 0.74f, up = a.piece.size * 0.78f, down = a.piece.size * 0.56f;           // the strokes above it count too
                 const float left = a.px + w - t.x0, right = t.x1 - (a.px - w), above = a.py + down - t.y0, below = t.y1 - (a.py - up);
                 if (left <= 0 || right <= 0 || above <= 0 || below <= 0) continue;
-                const float least = std::min({left, right, above, below});
-                if (least == above) a.py -= above; else if (least == below) a.py += below; else if (least == left) a.px -= left; else a.px += right;
+                const float to[4][2] = {{a.px, a.py - above}, {a.px, a.py + below}, {a.px - left, a.py}, {a.px + right, a.py}};
+                const auto* best = to[0];                       // to the side on which its true place lies
+                for (auto& q : to) if (std::hypot(q[0] - a.sx, q[1] - a.sy) < std::hypot(best[0] - a.sx, best[1] - a.sy)) best = q;
+                a.px = best[0], a.py = best[1];
             }
         }
     }

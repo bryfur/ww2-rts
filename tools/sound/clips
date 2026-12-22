@@ -33,7 +33,7 @@ wait 6" ;;
   march) clip march <<< "$begin
 until 33:00
 pace 1
-look 18.8027:50.1245 230
+look 18.5938:51.1874 230
 wait 6" ;;
   village) clip village <<< "$begin
 until 22:40
@@ -53,7 +53,7 @@ wait 3" ;;
   voices) WW2_VOICES=1 clip voices <<< "$begin
 until 33:00
 pace 1
-look 18.8027:50.1245 230
+look 18.5938:51.1874 230
 wait 6" ;;
   refugees) clip refugees <<< "$begin
 until 34:00

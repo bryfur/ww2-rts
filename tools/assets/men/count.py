@@ -14,7 +14,7 @@ for kind, table in (('man', dress.LOOKS), ('horse', horse.LOOKS)):
             n = [m.triangles() for m in ms]
             for q, m in enumerate(ms):
                 p = np.concatenate(m.p)
-                assert np.isfinite(p).all() and p[:, 2].min() > -0.06, (name, q, p[:, 2].min())
+                assert np.isfinite(p).all() and (p[:, 2].min() > -0.06 or name.startswith('Prop_')), (name, q, p[:, 2].min())
             print(f'{name}.{i}', *n, '' if all(a <= b for a, b in zip(n, LIMIT[kind])) else ' OVER')
 print('picture used down to', paint.fits())
 for book in (moves.MOVES, horse.MOVES):

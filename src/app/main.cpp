@@ -26,7 +26,7 @@ namespace {
 using Clock = std::chrono::steady_clock;
 double seconds(Clock::duration d) { return std::chrono::duration<double>(d).count(); }
 
-constexpr double kField[2] = {18.9203, 50.9699};        // open fields south of Mokra, where --view shows models
+double kField[2] = {18.9203, 50.9699};            // open fields south of Mokra, where --view shows models; --field LON:LAT for another place, ships at sea
 struct Shot { std::string file; double lon, lat, dist, yaw = 0, tilt = 0; };
 struct Options {
     std::string data;
@@ -305,9 +305,10 @@ int App::play() {                                       // sixty frames to the s
         for (int i = 0; i < 3000 && (i < 4 || !settled() || game_.loading); ++i) frame(false);
     };
     p.zoom = [&](double dist) { goal_ = dist, anchorX_ = anchorY_ = 0; };
-    p.film = [&](const std::string& name, int n, int every) {
+    p.film = [&](const std::string& name, int n, int every, double dx, double dy) {      // and flies so many metres east and north meanwhile
         std::filesystem::create_directories("shots/film");
         for (int i = 0; i < n * every; ++i) {
+            cam_.x += dx / (n * every), cam_.y += dy / (n * every);
             frame(true);
             char at[160];
             snprintf(at, sizeof at, "%.2f s, from %.0f m: %.1f times, %02d:%05.2f, screen %.2f, cpu %.2f gpu %.2f ms", time_, cam_.dist, game_.pace.times(), int(game_.minutes()) / 60 % 24, std::fmod(game_.minutes(), 60.0), game_.reel.now(), cpuMs_, gpu_.gpuMs);
@@ -462,7 +463,7 @@ int App::run(const Options& o) {
     }
     if (o.battle && game_.start.empty() && !game_.startMokra(world_)) fprintf(stderr, "no battle: the map has no railway at Mokra\n");
     if (!o.view.empty()) layers_.push_back(app::makeViewer(o.view));
-    else layers_.push_back(app::makeCover()), layers_.push_back(app::makeEconomy()), layers_.push_back(app::makeUi()), layers_.push_back(app::makePhysics()), layers_.push_back(app::makeUnits()), layers_.push_back(app::makeSound()), layers_.push_back(app::makeCampaign());
+    else layers_.push_back(app::makeCover()), layers_.push_back(app::makeEconomy()), layers_.push_back(app::makeFleet()), layers_.push_back(app::makeUi()), layers_.push_back(app::makePhysics()), layers_.push_back(app::makeUnits()), layers_.push_back(app::makeSound()), layers_.push_back(app::makeCampaign());
     for (auto& l : layers_) game_.layers.push_back(l.get());
     game_.world = &world_, game_.weather = &weather_, game_.front = o.front || (screen && !o.trace && o.advance <= 0);
     { app::View v = view(0); for (auto& l : layers_) l->init(v, game_); }
@@ -587,6 +588,7 @@ int main(int argc, char** argv) {
             if (sscanf(value(), "%lf:%lf:%lf:%lf:%lf", &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 3) { fprintf(stderr, "--look LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
             o.look = {s};
         }
+        else if (a == "--field") { if (sscanf(value(), "%lf:%lf", &kField[0], &kField[1]) != 2) { fprintf(stderr, "--field LON:LAT\n"); return 2; } }
         else if (a == "--view") { o.view = value(), o.battle = false; if (o.hour == -1) o.hour = -2; }
         else if (a == "--shot") {
             Shot s;
@@ -597,7 +599,33 @@ int main(int argc, char** argv) {
             } else if (sscanf(value(), "%255[^:]:%lf:%lf:%lf:%lf:%lf", file, &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 4) { fprintf(stderr, "--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
             s.file = file, o.shots.push_back(s);
         } else {
-            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--share PERCENT] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--look LON:LAT:DISTANCE[:YAW[:TILT]]] [--tell SECONDS] [--seconds N] [--advance MINUTES] [--hashes] [--companies] [--no-battle] [--no-hud] [--bare] [--owners DATE] [--hour N | --fair] [--still [--after FRAMES]] [--validate] [--trace] [--staff] [--front] [--play SCRIPT] [--targets FILE]\n");
+            fprintf(stderr, "ww2 "
+                "[--data DIR] "
+                "[--size WxH] "
+                "[--samples 1|2|4] "
+                "[--share PERCENT] "
+                "[--windowed] "
+                "[--bench] "
+                "[--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... "
+                "[--look LON:LAT:DISTANCE[:YAW[:TILT]]] "
+                "[--tell SECONDS] "
+                "[--seconds N] "
+                "[--advance MINUTES] "
+                "[--hashes] "
+                "[--companies] "
+                "[--no-battle] "
+                "[--no-hud] "
+                "[--bare] "
+                "[--owners DATE] "
+                "[--hour N | --fair] "
+                "[--still "
+                "[--after FRAMES]] "
+                "[--validate] "
+                "[--trace] "
+                "[--staff] "
+                "[--front] "
+                "[--play SCRIPT] "
+                "[--targets FILE]\n");
             return 2;
         }
     }

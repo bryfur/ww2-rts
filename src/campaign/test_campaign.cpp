@@ -345,6 +345,58 @@ int main(int, char** argv) {
         for (int i = 0; i < 100; ++i) d.step();
         check(d.enemies(4, 3) && !d.enemies(2, 4), "who fights one great power does not take on a second for a third country", 1);
     }
+    {   // Treaties. The border strip of East is area 1, its middle area 2, the rest of it area 3.
+        auto world = [&](bool peace) {
+            Campaign c = land();
+            auto& g = const_cast<Ground&>(*c.ground);
+            g.area.assign(g.size(), 0);
+            for (int q : g.landCells) if (g.home[size_t(q)] == 2) g.area[size_t(q)] = uint8_t(g.x(q) < 50 ? 1 : g.x(q) < 60 ? 2 : 3);
+            if (peace) c.timeline.clear();
+            add(c, 1, 44, 20, 0, "west"), add(c, 2, 46, 20, 0, "border"), add(c, 2, 70, 25, 0, "inland");
+            c.begin();
+            return c;
+        };
+        auto strip = [](const Campaign& c, int area, int owner) { int n = 0; for (int q : c.ground->landCells) n += c.ground->area[size_t(q)] == area && (c.owner[size_t(q)] != owner || c.law[size_t(q)] != owner); return n; };
+        Campaign a = world(true);
+        a.settle({{1, 2}, 2, 1, 6, Terms::Keeps});
+        for (int i = 0; i < 24 * 4; ++i) a.step();
+        check(!strip(a, 1, 1) && !strip(a, 2, 2), "a border strip changes hands in peace, the first zone first", strip(a, 1, 1));
+        Campaign b = world(true);
+        const bool read = b.load(a.save());
+        check(read && b.hash() == a.hash() && b.law == a.law, "saved in the middle of it", read);
+        for (int i = 0; i < 24 * 12; ++i) a.step(), b.step();
+        check(!strip(a, 2, 1) && !strip(a, 3, 2) && !a.war(1) && !a.war(2), "then the second, and nobody is at war", strip(a, 2, 1));
+        check(a.law[size_t(a.units[1].cell)] == 2 && a.units[1].men == a.units[1].start, "the garrison has marched home, all of it", a.units[1].men);
+        check(b.hash() == a.hash(), "as it does after loading", 1);
+
+        Campaign j = world(true);
+        const int all = j.nations[1].start + j.nations[2].start;
+        j.settle({{1, 2, 3}, 2, 1, 0, Terms::Joins});
+        for (int i = 0; i < 30; ++i) j.step();
+        check(!strip(j, 3, 1) && j.nations[2].fallen && j.units[2].nation == 1 && j.units[2].men > 0, "a country joins another with its army", j.units[2].men);
+        check(j.nations[1].start == all && j.country(j.ground->cities[3]) == 1, "its men and its towns count with the other's", j.nations[1].start);
+
+        Campaign m = world(true);
+        const int north = 46 * 90 + 40;
+        check(m.consider(0, Mission::Withdraw, north).answer == Answer::Neutral, "nobody marches over a neutral border", 1);
+        m.allow(3, 1, true);
+        m.order(0, Mission::Withdraw, north);
+        for (int i = 0; i < 24 * 15 && m.units[0].cell != north; ++i) m.step();
+        check(m.units[0].cell == north && m.owner[size_t(north)] == 3 && !m.war(3), "unless the country lets him, and it stays its own", m.ground->y(m.units[0].cell));
+        m.allow(3, 1, false), m.declare(3, 1);
+        for (int i = 0; i < 6; ++i) m.step();
+        check(m.enemies(3, 1) && m.units[0].cell == north && m.owner[size_t(north)] == 1, "if it resists after all, it is war where everybody stands", 1);
+
+        Campaign w = world(false);
+        for (int i = 0; i < 24 * 6; ++i) w.step();
+        const bool fought = w.enemies(1, 2);
+        w.settle({{1}, 2, 1, 0, Terms::Keeps});
+        for (int i = 0; i < 24 * 20; ++i) w.step();
+        check(fought && !w.war(1) && !w.war(2) && !strip(w, 1, 1) && !strip(w, 2, 2) && !strip(w, 3, 2), "a small war ends with the strip, and what else was taken goes back", strip(w, 2, 2));
+        int astray = 0;
+        for (auto& u : w.units) astray += !u.gone_() && w.law[size_t(u.cell)] != u.nation;
+        check(!astray, "and with everybody at home: divisions that are not", astray);
+    }
     {   // A sector handed to the company battle and back.
         Campaign a = war();
         for (int i = 0; i < 30; ++i) a.step();

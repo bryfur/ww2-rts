@@ -278,7 +278,9 @@ void Fights::part(Campaign& c) {
         const int dawn = f.battle->tick / 1440 * 1440 + 5 * 60, shot = c.hour % 24 >= 5 ? std::max(f.shot, dawn) : f.shot;       // the night's quiet does not count
         // One that was opened by hand ends after six hours without a shot, by day or night.
         const bool on = c.companies ? f.battle->tick - shot < kQuiet || c.night() || c.hour - f.hour < 14 : f.battle->tick - f.shot <= 6 * 60;
-        if (sides[0] && sides[1] && on) continue;
+        bool foes = false;                                      // they may have made peace meanwhile
+        for (auto& a : f.members) for (auto& b : f.members) foes |= a.here && b.here && a.side != b.side && c.enemies(c.units[size_t(a.unit)].nation, c.units[size_t(b.unit)].nation);
+        if (sides[0] && sides[1] && on && foes) continue;
         for (auto& m : f.members) if (m.here) dismiss(c, f, m, home);
         ++tally.closed;
         journal.push_back(over(c, f, "quiet"));

@@ -34,7 +34,7 @@ void Campaign::muster() {
     // Each square of Germany belongs to the front of the nearest neighbour.
     front_.assign(g.size(), 255);
     std::deque<int> next;
-    for (int c : g.landCells) if (uint8_t h = g.home[size_t(c)]; h && h != home.nation) front_[size_t(c)] = uint8_t(frontAgainst(nations[h].name)), next.push_back(c);
+    for (int c : g.landCells) if (uint8_t h = law[size_t(c)]; h && h != home.nation) front_[size_t(c)] = uint8_t(frontAgainst(nations[h].name)), next.push_back(c);
     while (!next.empty()) {
         const int c = next.front();
         next.pop_front();

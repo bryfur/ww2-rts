@@ -375,8 +375,8 @@ void Theatre::owners(View& v) {
             int c = (cy + (q >> 1)) * g.w + cx + (q & 1);
             float s = (q & 1 ? fx : 1 - fx) * (q >> 1 ? fy : 1 - fy);
             if (!g.land[size_t(c)]) continue;
-            uint8_t a = g.home[size_t(c)] == war_->owner[size_t(c)] ? was : war_->owner[size_t(c)];
-            if (g.home[size_t(c)] != was && g.home[size_t(c)] == war_->owner[size_t(c)]) s *= 0.2f;      // the land beyond the border says little
+            uint8_t a = war_->law[size_t(c)] == war_->owner[size_t(c)] ? was : war_->owner[size_t(c)];
+            if (war_->law[size_t(c)] != was && war_->law[size_t(c)] == war_->owner[size_t(c)]) s *= 0.2f;      // the land beyond the border says little
             int f = 0;
             while (f < n && who[f] != a) ++f;
             if (f == n) who[n++] = a;

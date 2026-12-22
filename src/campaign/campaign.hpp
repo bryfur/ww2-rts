@@ -31,7 +31,8 @@ struct Ground {                                                 // never changes
     std::vector<uint8_t> land, wood;                            // class; per cent under trees
     std::vector<uint8_t> river, great;                          // bit d: a river, a large one, lies between here and the neighbour d
     std::vector<uint8_t> rail;                                  // bit d: a line runs to the neighbour d
-    std::vector<uint8_t> home;                                  // country in 1939; 0 is sea
+    std::vector<uint8_t> home;                                  // country when the war's file was written; 0 is sea. Whose it is by right now: Campaign::law
+    std::vector<uint8_t> area;                                  // of map::World::areas: land that changes hands as a whole; 0: none
     std::vector<uint8_t> fort;                                  // works built before the war, 0..100
     std::vector<uint8_t> road;                                  // how good the roads are, per cent of western Europe's
     std::vector<uint8_t> pact;                                  // 1 beyond the line Germany and the Soviet Union agreed on
@@ -84,6 +85,7 @@ struct Nation {
     int16_t boldness = 150;                                     // attacks at this many per cent of the enemy's strength
     int16_t replace = 0;                                        // men a day a division gets back, supplied and at rest
     uint64_t foes = 0, friends = 0;                             // by country id
+    uint64_t opens = 0;                                         // whose troops may cross its land and stand on it, though it is no friend
     int32_t warSince = -1;                                      // hour
     int32_t dead = 0, prisoners = 0, interned = 0, tanksLost = 0, planesLost = 0;      // dead: killed and wounded
     int32_t scattered = 0;                                      // men of broken units who went home or hid
@@ -324,6 +326,16 @@ struct Country {
     explicit operator bool() const { return files != nullptr; }
 };
 
+// A treaty that moves a border. Areas are those of map::World::areas.
+struct Terms {
+    std::vector<uint8_t> areas;                                 // handed over in this order
+    uint8_t from = 0, to = 0;
+    int days = 0;                                               // the last of them so many days from now; 0: all at once
+    enum Army : uint8_t { Keeps, Disbanded, Joins } army = Keeps;       // the troops standing there, and all of them when the country is no more: go home, are sent home, or serve the other
+};
+struct Handover { int32_t hour = 0; uint8_t area = 0, from = 0, to = 0; Terms::Army army = Terms::Keeps; };      // still to come
+struct Guest { int32_t until = 0; uint8_t a = 0, b = 0; };      // each may cross the other's land for the time of a handover
+
 class Campaign {
 public:
     std::shared_ptr<const Ground> ground;
@@ -380,6 +392,17 @@ public:
     Reply rest(int unit);
     bool resting(int unit) const;                               // at that, or being turned into another kind
     Progress progress(int unit) const;
+    // Treaties (terms.cpp). settle() ends a war between the two if there is one, and hands the areas over; it asks nobody.
+    void settle(const Terms& t);
+    void peace(uint8_t a, uint8_t b);                           // no more; both go home behind the borders as they are by right
+    void allow(uint8_t land, uint8_t guest, bool yes);          // marching through, and standing there. If the land then resists, declare() it: everybody is where he is
+    bool passes(uint8_t guest, uint8_t land) const { return friends(guest, land) || (nations[land].opens >> guest & 1); }
+    std::vector<uint8_t> law;                                   // [square]: whose land by right; `owner` is who holds it
+    std::vector<uint8_t> holders;                               // [area]: who it was given to, or kAsBegun. Empty as long as nothing has changed
+    static constexpr uint8_t kAsBegun = 255;
+    std::vector<Handover> handovers;
+    std::vector<Guest> guests;
+    uint8_t country(const City& q) const { return law[size_t(q.cell)]; }
     bool lendTo(int troop, int unit);                           // corps troops to a division; -1: back to the staff
     const Aid& aid(int unit) const { static const Aid none; return size_t(unit) < aid_.size() ? aid_[size_t(unit)] : none; }
     // A corps, an army or an army group. An army group passes its directive on to its armies.
@@ -431,6 +454,9 @@ private:
     // campaign.cpp
     void rebuild();
     void history();
+    void rights();
+    void handOver();
+    void goHome(Unit& u);
     void happen(size_t turn);
     void rest();
     bool firm(const Unit& u) const { return u.cut == 0 && u.state != State::Withdrawing && u.state != State::Routed; }

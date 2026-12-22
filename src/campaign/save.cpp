@@ -47,7 +47,7 @@ struct Reader {
 template <class A> void Campaign::visit(A& a) {
     auto all = [&](auto&... v) { (a.number(v), ...); };
     all(hour, version, seed, player, pactHour, sectors, companies);
-    a.list(nations, [&](Nation& n) { a.text(n.name), all(n.skill, n.planHours, n.boldness, n.replace, n.foes, n.friends, n.warSince, n.dead, n.prisoners, n.interned, n.scattered, n.tanksLost, n.planesLost, n.start, n.rear, n.rearLeft, n.fallen); });
+    a.list(nations, [&](Nation& n) { a.text(n.name), all(n.skill, n.planHours, n.boldness, n.replace, n.foes, n.friends, n.opens, n.warSince, n.dead, n.prisoners, n.interned, n.scattered, n.tanksLost, n.planesLost, n.start, n.rear, n.rearLeft, n.fallen); });
     bool backed = bool(home);
     a.number(backed);
     if (backed != bool(home)) a.ok = false;                     // begun with an economy, or without one
@@ -96,6 +96,9 @@ template <class A> void Campaign::visit(A& a) {
     a.list(timeline, [&](Turn& t) { all(t.hour, t.nation, t.what, t.against, t.done, t.choice), a.text(t.text), a.text(t.condition), a.text(t.fallback); });
     a.list(events, [&](Event& e) { all(e.hour, e.cell, e.what, e.nation, e.other, e.weight, e.unit, e.hq, e.secret), a.text(e.text); });
     a.list(tolls, [&](Toll& t) { all(t.day, t.nation, t.dead, t.prisoners, t.interned, t.scattered, t.tanks, t.planes); });
+    a.runs2(holders);
+    a.list(handovers, [&](Handover& h) { all(h.hour, h.area, h.from, h.to, h.army); });
+    a.list(guests, [&](Guest& g) { all(g.until, g.a, g.b); });
     a.list(claims, [&](Claim& k) { all(k.cell, k.nation, k.hours); });
     a.runs(owner), a.runs(track), a.runs(trains), a.runs(flow), a.runs(haul), a.runs(stock);
     a.list(known, [&](std::vector<Report>& k) { a.list(k, [&](Report& r) { all(r.cell, r.hour, r.power, r.men, r.heading, r.flags); }); });
@@ -137,6 +140,10 @@ bool Campaign::sound() const {
     for (auto& w : wings) ok &= on(w.cell) && w.zone >= -1 && w.zone < int(zones_.size()) && w.nation < kNations && w.planes >= 0;
     for (auto& t : timeline) ok &= t.nation < kNations && t.against < kNations && t.what <= Turn::Peace;
     for (auto& e : events) ok &= cell(e.cell) && e.nation < kNations && e.other < kNations;
+    ok &= holders.empty() || holders.size() == 256;
+    for (uint8_t h : holders) ok &= h < kNations || h == kAsBegun;
+    for (auto& h : handovers) ok &= h.from < kNations && h.to < kNations && h.army <= Terms::Joins && !holders.empty();
+    for (auto& g : guests) ok &= g.a < kNations && g.b < kNations;
     for (auto& k : claims) ok &= cell(k.cell) && k.nation < kNations;
     for (uint8_t o : owner) ok &= o < kNations;
     for (int16_t t : trains) ok &= t >= 0;
@@ -157,7 +164,7 @@ bool Campaign::load(const std::vector<uint8_t>& b) {
     for (auto& f : c.dread_) f.clear();
     for (auto& s : c.seen_) s.clear();
     *this = std::move(c);
-    rebuild(), believe();
+    rights(), rebuild(), believe();
     return true;
 }
 

@@ -90,7 +90,7 @@ void Campaign::supplies() {
             int c = queue[i];
             if (int k = g.city[size_t(c)]; k >= 0) {
                 const City& q = g.cities[size_t(k)];
-                if (q.country == owner[size_t(c)] && q.people >= 40) ++sources;
+                if (country(q) == owner[size_t(c)] && q.people >= 40) ++sources;
                 store += stock[size_t(k)];
             }
             for (int d = 0; d < 8; ++d) if (int q = g.step(c, d); q >= 0 && !area[size_t(q)] && g.land[size_t(q)] && owner[size_t(q)] && friends(o, owner[size_t(q)])) area[size_t(q)] = id, queue.push_back(q);
@@ -105,7 +105,7 @@ void Campaign::supplies() {
         auto& rail = queue;                                     // reuse: start again with the sources
         std::vector<int> land(queue.begin(), queue.end());
         rail.clear();
-        for (int c : land) if (int k = g.city[size_t(c)]; k >= 0 && g.cities[size_t(k)].people >= 40 && g.cities[size_t(k)].country == owner[size_t(c)] && g.rail[size_t(c)] && track[size_t(c)] >= 100) haul[size_t(c)] = 0, rail.push_back(c);
+        for (int c : land) if (int k = g.city[size_t(c)]; k >= 0 && g.cities[size_t(k)].people >= 40 && country(g.cities[size_t(k)]) == owner[size_t(c)] && g.rail[size_t(c)] && track[size_t(c)] >= 100) haul[size_t(c)] = 0, rail.push_back(c);
         for (size_t i = 0; i < rail.size(); ++i) {
             int c = rail[i];
             for (int d = 0; d < 8; ++d) if (g.rail[size_t(c)] >> d & 1) {
@@ -156,7 +156,7 @@ void Campaign::supplies() {
         const Type& t = types[size_t(u.type)];
         int a = area[size_t(u.cell)];
         if (!friends(u.nation, owner[size_t(u.cell)])) a = 0;
-        const bool guest = !a && friends(u.nation, owner[size_t(u.cell)]) && !war(owner[size_t(u.cell)]);        // an ally at peace, Malta say, feeds it
+        const bool guest = !a && passes(u.nation, owner[size_t(u.cell)]) && !war(owner[size_t(u.cell)]);        // an ally at peace, Malta say, feeds it
         if (guest) u.cut = 0, u.supply = int16_t(std::min(1000, u.supply + 100));
         else if (a && main[size_t(a)]) {
             u.cut = 0;

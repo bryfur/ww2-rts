@@ -163,6 +163,7 @@ struct Task {                                                   // one line of a
     bool go = false;                                            // march there, even if it is a reserve or the first line
     int by = -1;                                                // the headquarters that ordered it; -1: a script or the player
     int limit = 0;                                              // break the attack off when so many of a hundred are lost; 0: go on
+    bool called = false;                                        // an attack for which the guns had no time to prepare: they fire only at what is seen
     bool operator==(const Task&) const = default;
 };
 struct Trigger { int32_t x, y; int reach; Task then; bool used = false; };     // enemy this close to a point: do that
@@ -250,6 +251,7 @@ struct Headquarters {                                           // of a regiment
     int line = 0, look = 0, decided = -1, rounds = 0;
     int failed = 0;                                             // attacks in a row that took nothing
     int rest = 0;                                               // no new attack before this minute
+    int gunners = -1;                                           // since when they have been working on the next fire plan; -1: from when the staff sits down
     // The day of whoever holds. In the evening he judges it, and if it was a bad one asks the war above for leave to break off in
     // the night; he moves nobody without an answer, which is a Mission::Withdraw. Whoever answers, or says no, sets it to -1.
     int wish = -1;                                              // the minute he asked; -1: he will stay
@@ -327,6 +329,7 @@ struct Company {
     int16_t worksX = 0, worksY = 0;                             // where its works look, thousandths; 0 0: all round
     uint64_t work = 0;                                          // of engineers: the work the player has sent them to blow up, by Bunker::id; 0: none
     uint64_t bridge = 0;                                        // of engineers: the bridge at which the player has sent them to lay charges, by Bridge::id; 0: none
+    int found = -10000, halted = -10000;                        // the minute the enemy last made out where it is; the minute it last moved
     struct Told { Order order = Order::Hold; int32_t x = 0, y = 0; int at = -1; std::vector<int32_t> path; } told;     // an order on its way: metres, tick
     int vehiclesRunning() const { return running[0] + running[1] + running[2]; }
     bool gone() const { return state >= State::Gone; }           // it takes no more part, lost or not
@@ -454,7 +457,7 @@ public:
     std::string scene;                                          // which ground this is fought on, for loading
 
     // Rules taken away, to learn what each does to a battle (battle --without NAME). Nothing in the game sets this.
-    enum Rule : uint32_t { Gaps = 1, Digging = 2, Woods = 4, Stealth = 8, Fear = 16, Ammunition = 32, Weariness = 64, Recovery = 128, Shells = 256, Racks = 512, Patrols = 1024, Works = 2048, Wire = 4096 };
+    enum Rule : uint32_t { Gaps = 1, Digging = 2, Woods = 4, Stealth = 8, Fear = 16, Ammunition = 32, Weariness = 64, Recovery = 128, Shells = 256, Racks = 512, Patrols = 1024, Works = 2048, Wire = 4096, Gunnery = 8192 };
     uint32_t without = 0;
     static uint32_t rule(const std::string& name);              // "gaps", "digging" ...; 0 if there is none
 
@@ -665,6 +668,8 @@ private:
     void carryOut(int index, const Option& o);
     void retire(int index, int32_t x, int32_t y);
     void evening(int index);                                    // how was the day?
+    int firePlan(const Headquarters& h) const;                  // minutes to prepare one
+    bool laid(const Company& battery) const;                    // has it stood long enough to fire at what others see?
     bool follow(int index);                                     // nobody in the way: on, marching
     const Fire* planned(const Company& battery) const;
     bool serves(const Company& battery) const;                  // is it one of those that fire for the attacks now?

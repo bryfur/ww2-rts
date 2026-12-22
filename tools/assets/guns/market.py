@@ -94,8 +94,8 @@ def stall2():
 
 
 def pot(h, x, y, z, r, t, mat, lid=False, M=None):
-    M = M or at(x, y, z, ry=-90); h.lathe([(0, r * .62), (t * .10, r * .74), (t * .55, r), (t * .85, r * .80), (t, r * .92), (t * .985, r * .82), (t * .80, r * .70), (t * .5, r * .5)], 8, mat, M, caps=(1, 1))
-    if lid: h.lathe([(t, r * .94), (t * 1.10, r * .55), (t * 1.14, r * .12), (t * 1.22, r * .16), (t * 1.23, 0)], 8, mat, M, caps=(0, 0))
+    M = M or at(x, y, z, ry=-90); h.lathe([(0, r * .62), (t * .10, r * .74), (t * .55, r), (t * .85, r * .80), (t, r * .92), (t * .985, r * .82), (t * .80, r * .70), (t * .5, r * .5)], 7, mat, M, caps=(1, 1))
+    if lid: h.lathe([(t, r * .94), (t * 1.10, r * .55), (t * 1.14, r * .12), (t * 1.22, r * .16), (t * 1.23, 0)], 7, mat, M, caps=(0, 0))
 
 
 def stall3():
@@ -106,7 +106,7 @@ def stall3():
     for k in range(8): pot(h, .02 + .02 * (k % 3), -1.02 + k * .29, .055, d.uniform(.12, .15), d.uniform(.22, .34), ('brownglaze', 'clay', 'glaze')[k % 3], k % 4 == 1)
     for k in range(7):                                          # bowls in one another
         x, y = .42 + .07 * (k % 2), -.95 + k * .32
-        for q in range(3): r = .15 - .008 * q; h.lathe([(.0, r * .45), (.02, r * .55), (.085, r), (.085, r * .94), (.03, r * .5)], 9, ('glaze', 'clay', 'blueglaze')[(k + q) % 3], at(x, y, .055 + q * .035, ry=-90), caps=(1, 1))
+        for q in range(3): r = .15 - .008 * q; h.lathe([(.0, r * .45), (.02, r * .55), (.085, r), (.085, r * .94), (.03, r * .5)], 8, ('glaze', 'clay', 'blueglaze')[(k + q) % 3], at(x, y, .055 + q * .035, ry=-90), caps=(1, 1))
     for k in range(6): pot(h, .82, -.90 + k * .36, .05, .11, .17, ('clay', 'glaze', 'brownglaze')[(k + 1) % 3])
     crate(h, -1.35, -1.15, 0, 20, .8, .5, .4, lid=False); h.box(-.35, .35, -.20, .20, .34, .43, 'straw_', .03, at(-1.35, -1.15, 0, rz=20)); seller(g)
     with h.levels(3): h.box(-.35, 1.05, -1.2, 1.2, 0, .24, 'clay'); h.box(-.60, -.32, -1.1, 1.1, 0, .52, 'glaze')

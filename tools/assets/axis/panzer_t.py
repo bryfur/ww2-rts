@@ -5,13 +5,19 @@ from parts import *
 up = (1, 0, 0)
 
 
-def riveted(p, a, b, c, every=.09, inset=.028, r=.011, rows=()):
-    """Rivets round the edge of the plate through a (lower left), b (lower right), c (upper left); rows: further ones across, as shares of the width."""
-    a, b, c = Vector(a), Vector(b), Vector(c); w = (b - a).length; h = (c - a).length
-    with p.at(plate(a, b, c, (0, 0))):
-        n = max(2, int(w / every)); m = max(2, int(h / every))
-        p.row((inset, inset), (w - inset, inset), n, r=r); p.row((inset, h - inset), (w - inset, h - inset), n, r=r)
-        for x in (inset, w - inset, *(q * w for q in rows)): p.row((x, inset + every), (x, h - inset - every), max(2, m - 2), r=r)
+def riveted(p, a, b, c, every=.09, inset=.028, r=.011, rows=(), d=None):
+    """Rivets round the edge of the plate through a (lower left), b (lower right), c (upper left) and d (upper right; without it a parallelogram);
+    rows: further ones up the plate, as shares of its width."""
+    if p.v.level: return
+    a, b, c = Vector(a), Vector(b), Vector(c); d = Vector(d) if d is not None else b + c - a; F = plate(a, b, c, (0, 0)); back = F.inverted()
+    q = [(back @ x).to_2d() for x in (a, b, d, c)]; mid = sum(q, Vector((0, 0))) / 4
+    def to(u, v): return (q[0] * (1 - u) + q[1] * u) * (1 - v) + (q[3] * (1 - u) + q[2] * u) * v
+    w0, w1, h = (q[1] - q[0]).length, (q[2] - q[3]).length, max(.05, ((q[3] + q[2]) / 2 - (q[0] + q[1]) / 2).length); iu, iv = inset / max(w0, w1), inset / h
+    pts = []
+    for v_, w in ((iv, w0), (1 - iv, w1)): n = max(2, int(w / every)); pts += [to(iu + (1 - 2 * iu) * i / (n - 1), v_) for i in range(n)]
+    m = max(2, int(h / every)) - 2
+    for u in (iu, 1 - iu, *rows): pts += [to(u, iv + (1 - 2 * iv) * (i + 1) / (m + 1)) for i in range(m)]
+    with p.at(F): p.bolts([(x.x, x.y, 0) for x in pts], r=r)
 
 
 # ---- 35(t): 4.90 by 2.10 by 2.35 m; tracks 320 mm; eight small double wheels a side in two trucks, a tension wheel, sprocket at the back; 3.7 cm KwK 34(t) L/40, two MG 37(t)
@@ -29,7 +35,7 @@ def t35(v):
     # Upper hull: driver's plate, flat roof, engine deck that slopes at the back
     up0 = [(1.62, 1.05), (1.47, 1.47), (-1.42, 1.47), (-1.66, 1.33), (-2.22, .96), (-2.22, .90)]
     h.prism(up0 if L < 2 else [up0[i] for i in (0, 1, 2, 4, 5)], -.80, .80, 'y', lod=3)
-    f = [(2.36, .78), (2.28, .98), (2.05, 1.08), (1.6, fz(1.6)), (-1.9, fz(-1.9)), (-2.30, .88), (-2.45, .78)]
+    f = [(2.44, .84), (2.37, 1.02), (2.12, 1.105), (1.6, fz(1.6) + .025), (-1.9, fz(-1.9)), (-2.30, .88), (-2.45, .78)]
     if L >= 1: f = [f[i] for i in (0, 2, 4, 6)]
     for s in h.mirror():
         if L == 0: h.prism(f + [(x, z - .014) for x, z in reversed(f)], .70, 1.05)
@@ -65,7 +71,7 @@ def t35(v):
         with h.at(frame((1.35, -.92, fz(1.35)), (0, 0, 1), (0, -1, 0))): chest(h, .40, .20, .13, 'wood')
         antenna(v, 'antenna', (1.52, .72, 1.40), 1.7)
     v.place('exhaust', (-2.38, -.4, .84), (-1, 0, 0)); v.place('smoke', (-1.7, 0, 1.3), (0, 0, 1)); v.place('hitch', (-2.25, 0, .6), (-1, 0, 0)); v.place('seat_driver', (1.12, -.42, 1.47))
-    t_turret(v, .10, 1.485, [(.80, .52), (.55, .66), (-.25, .68), (-.79, .50)], [(.70, .50), (.50, .60), (-.25, .62), (-.70, .46)], .54, (.12, .22), .355, .31, .235, 1.18, 'skoda')
+    t_turret(v, .10, 1.485, [(.80, .52), (.55, .66), (-.25, .68), (-.79, .50)], [(.70, .50), (.50, .60), (-.25, .62), (-.70, .46)], .54, (.12, .22), .355, .24, .235, 1.18, 'skoda')
 
 
 # ---- 38(t) Ausf. A: 4.61 by 2.135 by 2.40 m, four wheels of 775 mm, two rollers, tracks 293 mm; 3.7 cm KwK 38(t) L/47.8, two MG 37(t) (Spielberger; Wikipedia, Panzer 38(t)).
@@ -73,10 +79,10 @@ def t35(v):
 def t38(v):
     L = v.level; h = v.part('hull'); Y = .90
     road = [-1.346, -.445, .455, 1.327]
-    running_gear(v, Y, (road, .4275, lambda a, at: road_wheel(v, a, at, .3875, .12, rubber=.13, dish=.03, hub=.26, sides=18, holes=0, bolts=14, hub_out=.0)),
+    running_gear(v, Y, (road, .4275, lambda a, at: road_wheel(v, a, at, .3875, .12, rubber=.13, dish=.03, hub=.16, sides=18, holes=0, bolts=14, hub_out=-.012)),
         (1.96, .72, .285, lambda a, at: sprocket(v, a, at, .315, .22, 19, windows=8, hub=.42, sides=14, face=.02, tooth=.03)),
         (-1.91, .53, .260, lambda a, at: disc_idler(v, a, at, .26, .18, windows=9, sides=14, dish=.02, hub=.34, win_r=.15, win_at=.70)),
-        ([(.05, .90), (.95, .93)], .11, lambda a, at: roller(v, a, at, .11, .14, 8)), (.293, .104, .04))
+        ([(.05, .855), (.95, .885)], .11, lambda a, at: roller(v, a, at, .11, .14, 8)), (.293, .104, .04))
     fz = lambda x: 1.09 - (1.6 - x) * .037
     tub = [(-2.02, .60), (-1.75, .42), (1.55, .42), (1.98, .62), (2.06, .90), (1.40, 1.10), (1.40, 1.14), (-2.02, .98)]
     h.prism(tub if L < 2 else [tub[i] for i in (0, 1, 2, 4, 5, 7)], -.72, .72, 'y', lod=3)
@@ -130,8 +136,8 @@ def t_turret(v, TX, Z, base, roof, H, cup, cr, ch, gz_, reach, make_):
     else: t.lathe([(0, cr), (ch, cr * .85), (ch, 0)], v.seg(12), (TX + cx, cy, Z + H), lod=3)
     gx, gz = TX + base[0][0] - .03, Z + gz_; g = v.part('gun', (gx, .06, gz), 'turret'); bb = v.part('barrel', (gx + .1, .06, gz), 'gun', recoil=.25)
     if L < 2:
-        g.lathe([(0, .19), (.05, .185), (.12, .13), (.16, .09), (.16, 0)], v.seg(10), (gx, .06, gz), 'x', lod=1)
-        with t.at(T(gx, -.28, gz + .04)): t.lathe([(0, .125), (.04, .12), (.10, .08), (.12, 0)], v.seg(10), axis='x', lod=0); g.tube([(gx + .08, -.28, gz + .04), (gx + .44, -.28, gz + .04)], .022, 6, 'steel', 1)
+        g.lathe([(0, .165), (.05, .16), (.11, .11), (.14, .08), (.14, 0)], v.seg(10), (gx, .06, gz), 'x', lod=1)
+        with t.at(T(gx, -.28, gz + .04)): t.lathe([(0, .108), (.04, .104), (.09, .07), (.11, 0)], v.seg(10), axis='x', lod=0); g.tube([(gx + .08, -.28, gz + .04), (gx + .44, -.28, gz + .04)], .022, 6, 'steel', 1)
     if make_ == 'skoda':
         prof = [(.10, .055), (.95, .040), (.96, .055), (1.10, .058), (1.18, .050), (1.18, 0)]
         if L == 0: g.tube([(gx + .10, .06, gz + .115), (gx + .74, .06, gz + .115), (gx + .84, .06, gz + .115)], .058, 7, 'steel', 0)
@@ -141,14 +147,14 @@ def t_turret(v, TX, Z, base, roof, H, cup, cr, ch, gz_, reach, make_):
     if L > 1: return
     for s in t.mirror():
         for i in range(3):
-            A, B, C = (TX + base[i][0], base[i][1], Z), (TX + base[i + 1][0], base[i + 1][1], Z), (TX + roof[i][0], roof[i][1], Z + (front if i == 0 else H)); riveted(t, A, B, C, .085, .025, .010)
+            A, B, C = (TX + base[i][0], base[i][1], Z), (TX + base[i + 1][0], base[i + 1][1], Z), (TX + roof[i][0], roof[i][1], Z + (front if i == 0 else H)); riveted(t, A, B, C, .085, .025, .010, d=(TX + roof[i + 1][0], roof[i + 1][1], Z + H))
             if i == 1:
                 with on(t, A, B, C, (.5, .5)): t.cross(.32)
                 with on(t, A, B, C, (.12, .62)): slit(t, .10)
             if i == 2:
                 with on(t, A, B, C, (.45, .6)): slit(t, .10)
-    riveted(t, (TX + base[0][0], -base[0][1], Z), (TX + base[0][0], base[0][1], Z), (TX + roof[0][0], -roof[0][1], Z + front), .085, .025, .010)
-    riveted(t, (TX + base[3][0], base[3][1], Z), (TX + base[3][0], -base[3][1], Z), (TX + roof[3][0], roof[3][1], Z + H), .085, .025, .010)
+    riveted(t, (TX + base[0][0], -base[0][1], Z), (TX + base[0][0], base[0][1], Z), (TX + roof[0][0], -roof[0][1], Z + front), .085, .025, .010, d=(TX + roof[0][0], roof[0][1], Z + front))
+    riveted(t, (TX + base[3][0], base[3][1], Z), (TX + base[3][0], -base[3][1], Z), (TX + roof[3][0], roof[3][1], Z + H), .085, .025, .010, d=(TX + roof[3][0], -roof[3][1], Z + H))
     with on(t, (TX + base[3][0], base[3][1], Z), (TX + base[3][0], -base[3][1], Z), (TX + roof[3][0], roof[3][1], Z + H), (.5, .5)): t.cross(.24)
     with t.at(T(TX + cx, cy, Z + H)):
         for a in (0, 90, 180, 270):

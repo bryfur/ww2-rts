@@ -121,7 +121,7 @@ std::vector<std::string> Economy::report(const Month& m) const {
             + " paid. " + N.bank + " has " + money(m.exchange) + " in gold and foreign money" + (m.clearing || N.german ? "; " + std::string(m.clearing >= 0 ? "other countries owe us " : "we owe other countries ") + money(std::llabs(m.clearing)) + " in clearing" : std::string()) + "." + (lacking.empty() ? "" : " Of every hundred parts that were wanted nothing came for: " + lacking + "."));
     }
     if (peace) {
-        say("The forces cost " + money(m.outlay) + " million " + N.money + ". What they have cost above the taxes since the start, in bills and loans: " + number(int64_t(double(m.debt / 1000000) * rate)) + " thousand million. Prices stand at " + std::to_string(m.prices / 10) + " per cent of the start" + (N.german ? ", held down by decree." : "."));
+        say("The forces cost " + money(m.outlay) + " million " + N.money + ". What they have cost above the taxes since the start, in bills and loans: " + number(int64_t(double(m.debt / 1000000) * N.rate)) + " thousand million. Prices stand at " + std::to_string(m.prices * 100 / m.money) + " per cent of the start" + (N.german ? ", held down by decree." : "."));
         if (!N.german) say("A week at the works has " + std::to_string(m.week) + " hours." + (m.money != 1000 ? " A unit of the money is worth " + percent(m.money) + " of the gold that it was worth on the first day of these books." : ""));
         if (N.german && m.month >= monthOf(dayOf({1938, 4, 1}))) say("What the state and its helpers take from Jews in these months, the fine, the businesses, the savings of those who flee, is in no figure of this report. The real budget had it, and the arms it paid for were bought with it as well.");
         say("Without work, by the count of the labour exchanges: " + million(m.idle) + (!N.german ? "." : ". Not in the count: " + number(m.labour) + " men in the labour service, " + number(m.courses) + " in the short courses of the army, and the soldiers; the women who gave up their work for a marriage loan; and the Jews who were driven out of theirs."));
@@ -272,23 +272,23 @@ std::vector<Figure> yearly(const Economy& e, const Files& f, int year) {
         {"outlay", "Spent on the forces", "1,000 million RM", 1e-3, 1, true, true}, {"debt", "Owed for them by now", "1,000 million RM", 1, 1, false, true}, {"exchange", "Gold and currency left", "million RM", 1, 0, false, true}, {"imports", "Bought abroad", "million RM", 1, 0, true, true},
         {"exports", "Sold abroad", "million RM", 1, 0, true, true}, {"idle", "Without work", "1,000", 1e3, 0, false, true}, {"comfort", "Civilian life", "% of 1938", .1, 0, false, true}};
     const int first = monthOf(dayOf({year, 1, 1}));
-    auto own = [&](const Line& l, int from) {
+    auto own = [&](const Line& l, int from, bool coin) {
         double v = 0;
         int n = 0;
         for (auto& m : e.months()) if (m.month >= from && m.month < from + 12 && (l.sum || m.month == from + 11)) {
             double x = 0;
             if (std::string_view(l.series) == "made.oil") { for (Mat k : {Petrol, Diesel, Avgas, FuelOil}) x += double(m.made[k]) / 1e6; } else value(e, m, l.series, x);
-            v += x, ++n;
+            v += coin && std::string_view(l.series) != "debt" ? x * 1000 / double(m.money) : x, ++n;
         }
         return n == (l.sum ? 12 : 1) ? v * l.scale : -1;
     };
-    auto history = [&](const Line& l) {                         // the narrowest line of the table for each month
+    auto history = [&](const Line& l, bool coin) {                         // the narrowest line of the table for each month
         double v = 0;
         for (int m = l.sum ? first : first + 11; m < first + 12; ++m) {
             const Series* best = nullptr;
             for (auto& s : f.history) if (s.id == l.series && s.from <= m && s.to >= m && (l.sum || s.to - s.from < 3) && (!best || s.to - s.from < best->to - best->from)) best = &s;
             if (!best) return -1.0;
-            v += best->value;
+            v += coin && !e.data->money.at.empty() ? best->value * 1000 / double(e.data->money(m)) : best->value;
         }
         return v * l.scale;
     };
@@ -297,10 +297,11 @@ std::vector<Figure> yearly(const Economy& e, const Files& f, int year) {
     for (auto& l : lines) {
         std::string name = l.name, unit = l.unit;
         double k = 1;
-        if (const size_t rm = unit.find("RM"); !N.german && rm != std::string::npos) unit.replace(rm, 2, N.money), k = N.rate * 1000 / double(e.policy.money);        // in the money of today, all years alike
+        const bool coin = !N.german && unit.find("RM") != std::string::npos;
+        if (coin) unit.replace(unit.find("RM"), 2, N.money), k = N.rate;          // each month in the money of that month
         if (!N.german && name == "Fuel made in Germany") name = "Fuel made at home";
         auto worth = [&](double v) { return v < 0 ? v : v * k; };
-        out.push_back({name, unit, worth(own(l, first)), worth(own(l, first - 12)), worth(history(l)), l.digits, l.cost});
+        out.push_back({name, unit, worth(own(l, first, coin)), worth(own(l, first - 12, coin)), worth(history(l, coin)), l.digits, l.cost});
     }
     return out;
 }

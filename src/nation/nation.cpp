@@ -1345,33 +1345,60 @@ double Powers::at(std::string_view nation, std::string_view what, int month) con
     return before ? before->value : -1;
 }
 
-void Economy::hold(const std::string& key, int until, int64_t before) {
-    const auto all = ::nation::list(policy, *data);
-    for (size_t i = 0; i < all.size(); ++i) if (all[i].first == key) {
-        for (size_t k = 0; k + 2 < his_.size(); k += 3) if (his_[k] == int32_t(i)) { his_[k + 1] = until; return; }       // what it was before the first of his answers
-        his_.push_back(int32_t(i)), his_.push_back(until), his_.push_back(int32_t(before));
+namespace { int placeOf(const Policy& p, const Data& d, const std::string& key) { const auto all = list(p, d); for (size_t i = 0; i < all.size(); ++i) if (all[i].first == key) return int(i); return -1; } }
+void Economy::weigh(int dial) {
+    const Answer* last = nullptr;
+    int64_t up = 1, down = 1, v = 0;
+    bool any = false;
+    for (auto& a : his_) if (a.dial == dial) { any = true, v = a.without; if (a.percent) up *= a.percent, down *= 100; else last = &a; }
+    if (!any) return;
+    if (last) v = last->value;
+    else if (v > 0 && up != down) {                             // a small number moves by one at least, and is never nothing where something was
+        const int64_t w = (v * up * 2 + down) / (down * 2);
+        v = std::max<int64_t>(up > 0, w == v ? v + (up > down ? 1 : -1) : w);
+    }
+    set(policy, *data, ::nation::list(policy, *data)[size_t(dial)].first, v);
+}
+void Economy::rule(const std::string& key, int64_t value) {
+    const int i = his_.empty() ? -1 : placeOf(policy, *data, key);
+    bool any = false;
+    for (auto& a : his_) if (a.dial == i) a.without = value, any = true;
+    if (any) weigh(i); else set(policy, *data, key, value);
+}
+void Economy::answer(const std::string& key, int percent, int64_t value, int until) {
+    const int i = placeOf(policy, *data, key);
+    if (i < 0) return;
+    int64_t without = ::nation::list(policy, *data)[size_t(i)].second;
+    for (auto& a : his_) if (a.dial == i) without = a.without;
+    if (!percent) std::erase_if(his_, [&](auto& a) { return a.dial == i && !a.percent; });        // a second answer takes the place of the first
+    his_.push_back({i, until, percent, 0, value, without}), weigh(i);
+}
+void Economy::expire() {
+    for (size_t k = 0; k < his_.size();) {
+        if (his_[k].until > day_) { ++k; continue; }
+        const Answer a = his_[k];
+        his_.erase(his_.begin() + long(k));
+        if (std::any_of(his_.begin(), his_.end(), [&](auto& b) { return b.dial == a.dial; })) weigh(a.dial);
+        else set(policy, *data, ::nation::list(policy, *data)[size_t(a.dial)].first, a.without);
     }
 }
 void Economy::sign(const Policy& p) {
     const auto was = ::nation::list(policy, *data), now = ::nation::list(p, *data);
-    for (size_t k = 0; k + 2 < his_.size();) if (was[size_t(his_[k])].second != now[size_t(his_[k])].second) his_.erase(his_.begin() + long(k), his_.begin() + long(k) + 3); else k += 3;
+    std::erase_if(his_, [&](auto& a) { return was[size_t(a.dial)].second != now[size_t(a.dial)].second; });
     policy = p;
 }
-bool Economy::his(const std::string& key) const {
-    if (his_.empty()) return false;
-    const auto all = ::nation::list(policy, *data);
-    for (size_t k = 0; k + 2 < his_.size(); k += 3) if (all[size_t(his_[k])].first == key) return true;
-    return false;
+void Economy::resume(const Policy& p) {
+    policy = p;
+    const auto now = ::nation::list(p, *data);
+    for (auto& a : his_) a.without = now[size_t(a.dial)].second;
+    for (auto& a : his_) weigh(a.dial);
 }
-std::vector<std::pair<std::string, int64_t>> Economy::release() {
-    std::vector<std::pair<std::string, int64_t>> out;
-    if (his_.empty()) return out;
-    const auto all = ::nation::list(policy, *data);
-    for (size_t k = 0; k + 2 < his_.size();) {
-        if (his_[k + 1] > day_) { k += 3; continue; }
-        out.push_back({all[size_t(his_[k])].first, his_[k + 2]}), his_.erase(his_.begin() + long(k), his_.begin() + long(k) + 3);
-    }
-    return out;
+std::pair<int64_t, int64_t> Economy::dial(const std::string& key) const {
+    const int i = placeOf(policy, *data, key);
+    if (i < 0) return {-1, -1};
+    const int64_t v = ::nation::list(policy, *data)[size_t(i)].second;
+    for (auto& a : his_) if (a.dial == i) return {v, a.without};
+    return {v, v};
 }
 
 // ---- The other powers -----------------------------------------------------------------------------------------

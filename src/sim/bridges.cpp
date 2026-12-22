@@ -43,7 +43,7 @@ bool Battle::prepare(size_t i, Side by) {
     Bridge& b = bridges[i];
     if (beat || b.state != Bridge::Whole) return false;
     if (b.by != by) b.spared = false;                           // the other side's wish binds nobody here
-    b.state = Bridge::Prepared, b.by = by, b.since = tick;
+    b.state = Bridge::Prepared, b.by = by, b.since = tick, b.known = 0;
     return true;
 }
 
@@ -85,12 +85,16 @@ void Battle::notice() {
         for (const Company& c : companies) if (!(b.known >> int(c.side) & 1) && !c.gone() && std::abs(c.x - b.x * 10) < kSees && std::abs(c.y - b.y * 10) < kSees) { b.known = 3; break; }
 }
 
-// As this side knows them: its own preparations, never the enemy's, and a bridge that is gone only once somebody has seen it.
+// As this side knows them: its own preparations, the enemy's only where its engineers have found them, and a bridge that is gone only once somebody has seen it.
+bool Battle::seemsWhole(const Bridge& b, Side side) const {
+    return b.state == Bridge::Whole || ((b.state == Bridge::Blown || b.by != side) && !(b.known >> int(side) & 1));
+}
 std::vector<Bridge> Battle::bridgesAs(Side side) const {
     std::vector<Bridge> out = bridges;
-    for (Bridge& b : out) {
-        if (b.state == Bridge::Prepared && b.by != side) b.state = Bridge::Whole, b.since = b.fuse = -1, b.spared = false;
-        if (b.state == Bridge::Blown && !(b.known >> int(side) & 1)) b.state = Bridge::Whole, b.since = -1;
+    for (Bridge& b : out) if (b.state == Bridge::Whole) b.spared &= b.by == side;
+    else {
+        if (seemsWhole(b, side)) b.state = Bridge::Whole, b.since = b.fuse = -1, b.spared = false;
+        else if (b.by != side && b.state == Bridge::Prepared) b.since = b.fuse = -1, b.spared = false;        // when it is to go, only they know
     }
     return out;
 }

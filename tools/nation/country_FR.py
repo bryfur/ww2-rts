@@ -108,7 +108,7 @@ sizes = [(['loads_industry', 'loads_food'], .36, 'size'), (['floor_grow_least', 
 c.begin(own, sizes, 'France on 1 September 1939. Written by tools/nation/country_FR.py; keys as in data/nation/start.tsv. source: a key of ../sources.tsv; ours; borrowed: Germany\'s figure.')
 c.extra([
 ('at_war', 1, '', OURS, 'low', 'It begins at war'), ('buys_in_war', 1, '', OURS, 'low', 'The sea is open: France goes on buying'), ('fit_until', 194012, '', OURS, 'low', 'How far out/economy --fit follows the lists'),
-('exchange', 6000, 'MRM', 'BMS41', 'medium', '97,266 million francs of gold on 31 August 1939, at 16 francs'), ('exchange_kept', 2500, 'MRM', OURS, 'low', 'What the Bank of France will not touch'), ('idle', 300, 'thousand', OURS, 'low', ''),
+('exchange', 6400, 'MRM', 'BMS41', 'medium', '97,266 million francs of gold on 31 August 1939; by their weight (PEYRET: 2,155 t for 92,266 million) 2,560 million dollars'), ('exchange_kept', 2500, 'MRM', OURS, 'low', 'What the Bank of France will not touch'), ('idle', 300, 'thousand', OURS, 'low', ''),
 ('export_free', 640, '', 'ASF51', 'medium', 'Thousandths of the exports that did not go to the empire in 1940'), ('export_dumped', 300, '', OURS, 'low', ''),
 ('abroad_metals', 35, 'MRM', OURS, 'low', ''), ('abroad_food', 75, 'MRM', OURS, 'low', ''), ('abroad_fibres', 75, 'MRM', OURS, 'low', ''), ('abroad_rest', 80, 'MRM', OURS, 'low', 'Machine tools from America above all. In all about 330 a month: 43,786 million francs were bought in 1939 and 45,770 in 1940, nearly all before July (ASF51)'), ('abroad_grows', 0, '', OURS, 'low', ''),
 ('free_metals', 700, '', OURS, 'low', ''), ('free_food', 300, '', OURS, 'low', 'Most of it comes from the empire'), ('free_fibres', 800, '', OURS, 'low', 'Cotton and wool'), ('free_rest', 850, '', OURS, 'low', ''),
@@ -157,7 +157,7 @@ c.cohorts(births, serving, 'Births by year in France, from memory of the nationa
 
 # ---- What history decided: prices times pieces are the shares of the models; out/economy --fit finds steel and floor.
 dials = dict([('front.east', 700), ('front.west', 50), ('front.north', 100), ('front.south', 100), ('front.home', 50),
-    ('callup.army', 9000), ('callup.air', 2500), ('callup.navy', 1000), ('youngest', 1920), ('oldest', 1900), ('protect', 700), ('freeexport', 640),
+    ('callup.army', 9000), ('callup.air', 2500), ('callup.navy', 1000), ('week', 48), ('youngest', 1920), ('oldest', 1900), ('protect', 700), ('freeexport', 640),
     ('shells.small', 160), ('shells.light', 380), ('shells.heavy', 270), ('shells.armour', 30), ('shells.flak', 60), ('shells.bombs', 100), ('abroad.food', 20), ('abroad.fibres', 14), ('abroad.ore', 0), ('abroad.oil', 25), ('abroad.metals', 14), ('abroad.rubber', 5), ('abroad.rest', 7), ('abroad.arms', 15),
     ('invest.mines', 40), ('invest.oremines', 0), ('invest.steelworks', 40), ('invest.synthetic', 0), ('invest.refinery', 0), ('invest.buna', 0), ('invest.smelters', 60), ('invest.powder', 160), ('invest.floor', 700)])
 first = dict([('steel.ammo', 90), ('steel.guns', 30), ('steel.tanks', 40), ('steel.trucks', 60), ('steel.planes', 20), ('steel.ships', 80), ('steel.rail', 40), ('steel.civil', 350), ('steel.building', 190), ('steel.export', 100),
@@ -181,7 +181,7 @@ s('ammo', '1940-06', '1940-12', kt[8], 'kt', OURS, 'What would have been made: t
 c.history(h, 'What history made, a month. From June 1940 on it is what the last month before the campaign would have gone on to make: ours, for the shares, and no measure.')
 
 # ---- Names
-c.names('How the books of France are written. rate: francs for a Reichsmark, 2.51 cents and 40.', land='France', people='French men and women', books='France', money='francs', bank='The Bank of France', boats='Submarines', builders='Builders', rate=16)
+c.names('How the books of France are written. rate: francs for a Reichsmark of 40 cents, August 1939, by the weight of gold.', land='France', people='French men and women', books='France', money='francs', bank='The Bank of France', boats='Submarines', builders='Builders', rate=15.2)
 
 # ---- The record
 c.record({'France', 'French', 'FR', 'France (Vichy)', ''})

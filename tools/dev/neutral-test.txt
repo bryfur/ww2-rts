@@ -1,0 +1,31 @@
+# start: --front
+# As Spain in September 1939: a slip says that others go to war, and the clock goes on. A war opened from a file tells none of it again.
+# For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+click @choose:ES
+click @choose:begin
+expect begins as Spain, 1939
+wait 3
+click @read:away
+wait 0.3
+try @tonight:away
+key 4
+key space
+until 96:00 later
+expect slip: Germany invades Poland
+expect slip: .*declares war on Germany
+wait 0.3
+key Escape
+wait 0.3
+click @menu:Save
+expect saved war
+wait 0.3
+clear
+click @menu:Open
+wait 0.3
+click @save:1
+expect loaded
+wait 2
+refuse slip:
+shot neutral1

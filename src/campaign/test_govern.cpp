@@ -128,12 +128,12 @@ int main(int, char** argv) {
         else {
             int papers = 0, steps = 0, last = c.since(), gap = 0, up = 0;
             std::set<std::string> seen;
-            while (c.since() < 4 * 365 * 24 && !c.nations[fr].foes && !(steps && c.since() > last + 40 * 24)) {
+            while (c.since() < 4 * 365 * 24 && !c.nations[fr].foes && !(steps && c.since() > 900 * 24)) {
                 if (c.hour % 24 == 7) for (auto& m : memos(c)) if (seen.insert(m.id).second) {
                     ++papers, gap = std::max(gap, (c.since() - last) / 24), last = c.since();
-                    if (m.id.find(":raise:") != std::string::npos) {
+                    if (const bool case_ = m.id.find(":case:") != std::string::npos; case_ || m.id.find(":raise:") != std::string::npos) {
                         if (!steps++) { printf("      %s, %s\n      %s\n", dateOf(c.hour / 24).c_str(), m.title.c_str(), m.text.c_str()); for (auto& a : m.answers) printf("        - %s: %s\n", a.word.c_str(), a.price.c_str()); }
-                        sign(c, m.id, 1);
+                        sign(c, m.id, case_ ? 0 : 1);           // no further than the border
                     }
                 }
                 c.step();
@@ -160,7 +160,7 @@ int main(int, char** argv) {
             const int before = r.called(fr);
             for (int h = 0; h < 48; ++h) r.step();
             check(rhine && took && before >= 0, "France can mobilise over the Rhineland without being asked, once: waves under orders", before + 1);
-            check(steps > 0 && !up, "France before the war: asked to call men up, refused each time, and nobody is called: times asked", steps);
+            check(steps > 0 && !up, "France before the war: asked how far to go, never further than the border, and nobody is called: times asked", steps);
         }
     }
     {   // The leaning towards history is one number, and the game runs without it.
@@ -186,6 +186,10 @@ int main(int, char** argv) {
             u.men -= 3000, u.toll += 3000, u.guns = int16_t(u.guns - 10);
             const int hurt = int(&u - f.units.data()), men = u.men;
             const Campaign saved = f;
+            // What he orders comes: the numbers in its books are numbers in Germany's as well, and its new divisions were taken for those and lost.
+            Country& books = *f.books(fr);
+            const size_t had = books.economy.formations().size();
+            check(nation::set(books.economy.policy, *books.files->data, "raise.seriesb", 3) && nation::set(books.economy.policy, *books.files->data, "half", 1), "three divisions are ordered, to be sent half trained", 3);
             while (f.since() < 45 * 24) f.step();
             check(f.units[size_t(hurt)].men > men + 1000, "a division that lost men gets them out of the depots", f.units[size_t(hurt)].men - men);
             check(own->economy.shells(nation::LightGun) != before && own->economy.months().size() == 1 && own->economy.now().divisions >= first, "its works and depots move; divisions that joined are in its books", own->economy.now().divisions);
@@ -199,10 +203,16 @@ int main(int, char** argv) {
                 its->following = false, its->economy.policy.raise[type] = 1;
                 while (f.since() < 45 * 24 + 24 * 160) f.step(), more.step();
                 auto count = [&](const Campaign& c, bool raised) { return std::count_if(c.units.begin(), c.units.end(), [&](auto& u) { return u.nation == me && (!raised || u.id.starts_with("raised:")); }); };
+                printf("      raised %d, in all %d and %d\n", int(count(more, true)), int(count(more, false)), int(count(f, false)));
                 check(count(more, true) == 1 && count(f, true) == 0 && count(more, false) == count(f, false) + 1, "a division he raises comes besides those that were coming anyway", double(count(more, false)));
             }
             Campaign g2 = start;
             check(!g2.load(f.save()), "a war with other books is not opened as Germany's", 1);
+            int ready = 0, there = 0;
+            auto look = [&] { ready = there = 0; for (size_t i = had; i < books.economy.formations().size(); ++i) if (books.economy.formations()[i].stage == nation::Formation::Field) {
+                ++ready, there += std::any_of(f.units.begin(), f.units.end(), [&](auto& x) { return x.nation == fr && x.formation == int(i); }); } };
+            for (look(); ready < int(books.economy.formations().size() - had) && f.since() < 85 * 24; look()) for (int h = 0; h < 24; ++h) f.step();
+            check(ready >= 3 && there + int(books.waiting.size()) == ready, "the divisions France orders are on the map: new ones", ready), check(there > 0, "so many of them are", there);
         }
     }
     {   // France in 1936 with its own books: in peace, and a war that comes three years too early.

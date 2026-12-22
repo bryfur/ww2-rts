@@ -1,3 +1,4 @@
+# start: --front
 # From the pale leaf of the calendar into 1936: the first papers, the march, a saved peace opened again. ww2 --front --play with WW2_SAVES naming an empty folder.
 wait 1
 click @menu:Before_the_war

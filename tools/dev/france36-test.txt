@@ -1,3 +1,4 @@
+# start: --front
 # France of 1936: its books in peace, in the francs of those years, and nothing of Germany's. For ww2 --front --play with WW2_SAVES naming an empty folder.
 wait 1
 click @menu:Before_the_war

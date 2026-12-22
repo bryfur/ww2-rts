@@ -86,18 +86,19 @@ market	1939-05	811		NBER_STEEL
 market	1939-06	833		NBER_STEEL	
 market	1939-07	804		NBER_STEEL	
 market	1939-08	635		NBER_STEEL	
+market	1939-09	790		ours	If it stays peace: the mean of April to July
 invisibles_free	1936-01	-60	MRM	ours	Travellers, freight, what is owed, and gold that leaves and comes back: so that the Bank has the gold that it had (BMS41). Put in, not found
 invisibles_free	1936-03	-60	MRM	ours	
 invisibles_free	1936-04	-230	MRM	ours	
 invisibles_free	1936-09	-360	MRM	ours	
-invisibles_free	1936-10	-80	MRM	ours	
-invisibles_free	1936-12	-80	MRM	ours	
-invisibles_free	1937-01	25	MRM	ours	
-invisibles_free	1937-12	25	MRM	ours	
-invisibles_free	1938-01	100	MRM	ours	
-invisibles_free	1938-12	100	MRM	ours	
-invisibles_free	1939-01	175	MRM	ours	
-invisibles_free	1939-08	175	MRM	ours	
+invisibles_free	1936-10	-150	MRM	ours	
+invisibles_free	1936-12	-150	MRM	ours	
+invisibles_free	1937-01	-10	MRM	ours	
+invisibles_free	1937-12	-10	MRM	ours	
+invisibles_free	1938-01	60	MRM	ours	
+invisibles_free	1938-12	60	MRM	ours	
+invisibles_free	1939-01	105	MRM	ours	
+invisibles_free	1939-08	105	MRM	ours	
 invisibles	1936-01	25	MRM	ours	Travellers and the empire
 rail_weather	1936-01	940		borrowed	
 rail_weather	1936-03	980		borrowed	

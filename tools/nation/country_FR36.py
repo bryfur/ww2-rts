@@ -1,6 +1,6 @@
 # France in peace, from 1 January 1936: data/countries/FR/economy/1936-01-01/ (country.py). Run: country_FR36.py ROOT. It writes the files of 1939 as well, from which it takes models, regions and divisions.
 # Money: a Reichsmark is 0.40 dollars all the time; the franc falls (Policy::money): 15.15 to the dollar on the first day, 16.4, 24.7, 34.8 and 39.8 in the mean of 1936 to 1939 (BMS41).
-from country_FR import D as LATER, R, T as KINDS, births, own as war, c as c39
+from country_FR import D as LATER, R, T as KINDS, births, own as war, E as WAR, c as c39
 from country import *
 import sys
 
@@ -34,10 +34,10 @@ r35 = line([(0, 3), (6, 20), (10, 45), (16, 45), (22, 30), (30, 38), (36, 55), (
 made = {
 'mas36': line([(0, 0), (12, 0), (14, 1500), (43, 6000)]), 'fm29': line([(0, 900), (43, 1700)]), 'mortar81': line([(0, 60), (12, 120), (43, 250)], 7170 - 450), 'sa34': line([(0, 90), (5, 90), (6, 60), (43, 75)]), 'sa37at': line([(23, 0), (24, 8), (43, 40)], 329),
 'gun75': [3] * 44, 'gun155': line([(0, 2), (43, 11)]), 'siege': [1] * 44, 'aa25': line([(34, 0), (36, 3), (43, 25)], 78), 'aa75': line([(0, 4), (24, 8), (43, 18)]), 'r35': r35, 's35': line([(9, 0), (10, 3), (24, 6), (43, 12)], 261), 'b1': line([(0, 0), (12, 2), (30, 4), (43, 8)], 146),
-'amd178': line([(0, 40), (43, 140)]), 'tractor': line([(0, 30), (24, 60), (43, 150)]), 'citroen': line([(0, 150), (24, 250), (43, 466)]),
+'amd178': line([(0, 40), (43, 140)]), 'tractor': line([(0, 30), (24, 60), (43, 150)]), 'citroen': line([(0, 1700), (12, 1920), (43, 1950)]),
 'd510': [p * (1 - n) * .55 for p, n in zip(planes, new)], 'b210': [p * (1 - n) * .45 for p, n in zip(planes, new)], 'ms406': [p * n * .66 for p, n in zip(planes, new)], 'potez63': [p * n * .28 for p, n in zip(planes, new)], 'leo45': [p * n * .06 for p, n in zip(planes, new)],
 'transport': [2] * 44, 'recon': line([(0, 25), (24, 35), (36, 70), (43, 150)]), 'sousmarin': [.4] * 44, 'navire': line([(0, 1.1), (43, 1.4)]), 'loco': [8] * 44, 'wagon': [420] * 44}
-kt = line([(0, 1.0), (12, 1.2), (30, 2.2), (43, 5)])              # shells: what peace made nobody has told us; ours
+kt = line([(0, 1.0), (12, 1.2), (30, 2.2), (38, 5), (43, 7.9)])              # shells: what peace made nobody has told us; ours
 
 steel, slack = [c39.v('steel_monthly', m) for m in M[:43]], None
 steel.append(steel[-1] * .82)                                     # August 1939: the holidays, ours
@@ -48,12 +48,12 @@ own = {
 'shells.small': (60, OURS, 'Shells in store in 1936 nobody has found; here the stock of 1939 less what was made until then'), 'shells.light': (105, OURS, ''), 'shells.heavy': (205, OURS, ''), 'shells.armour': (1, OURS, ''), 'shells.flak': (8, OURS, ''), 'shells.bombs': (12, OURS, ''),
 'capacity.mines': (4300, 'NBER_COAL', '4,172 in January 1936, at 48 hours'), 'capacity.oremines': (480, 'ASF45', 'As in 1939'), 'capacity.steelworks': (808, OURS, '9,700 kt a year (accounts_more.tsv: capacity.steel): most of it stood idle for want of orders'), 'capacity.synthetic': (.6, OURS, ''), 'capacity.refinery': (6, 'BGS', 'Own wells'),
 'capacity.buna': (.01, OURS, 'None'), 'capacity.smelters': (2.9, 'BGS', '29.7 kt in 1936, 45.3 in 1938'), 'capacity.powder': (2, OURS, ''),
-'floor.ammo': (7, OURS, 'From what was made, as all floors here'), 'floor.guns': (7, OURS, ''), 'floor.tanks': (5, OURS, ''), 'floor.trucks': (6, OURS, ''), 'floor.planes': (12, OURS, ''), 'floor.ships': (24, OURS, ''), 'floor.rail': (7, OURS, ''), 'floor.civil': (300, OURS, ''),
+'floor.ammo': (7, OURS, 'From what was made, as all floors here'), 'floor.guns': (7, OURS, ''), 'floor.tanks': (5, OURS, ''), 'floor.trucks': (21, OURS, '23,000 lorries a year (LON_SY39); 466 a month of them for the army in 1939'), 'floor.planes': (12, OURS, ''), 'floor.ships': (24, OURS, ''), 'floor.rail': (7, OURS, ''), 'floor.civil': (285, OURS, ''),
 'men.farm': (4222, 'ASF45', 'Census of 1936'), 'men.base': (470, OURS, '276 thousand in mines and 130 in ironworks (ASF45, ASF51), chemicals and power'), 'men.arms': (1126, 'ASF45', '1,386 thousand in metal less the ironworks and 130 thousand women'), 'men.build': (735, 'ASF45', ''), 'men.transport': (900, 'ASF45', '1,036 with the women'),
 'men.civil': (4600, OURS, 'What is left of 20.3 million with an occupation'), 'women.farm': (2919, 'ASF45', ''), 'women.base': (20, OURS, ''), 'women.arms': (130, 'ASF45', ''), 'women.build': (10, OURS, ''), 'women.transport': (136, OURS, ''), 'women.civil': (4105, OURS, ''),
 'service.army': (545.3, 'ASF34', 'At home and overseas'), 'service.air': (31.9, 'ASF34', ''), 'service.navy': (67.4, 'ASF34', ''),
-'copper_home': (2, OURS, ''), 'copper_civil': (5.5, OURS, 'So that what came in is used'), 'rubber_civil': (4.2, OURS, ''), 'lean_ore': (1000, OURS, 'The furnaces of Lorraine are built for their own poor ore'), 'ore_flow': (480, OURS, ''), 'export_steel': (105, 'IBRD49', '1,260 kt in 1936'),
-'coal_railway': (850, OURS, ''), 'coal_power': (1700, OURS, 'Power, gas and industry'), 'coal_homes': (1450, OURS, ''), 'coal_export': (90, OURS, ''), 'mines_own_coal': (80, OURS, ''), 'miners_per_mt': (56000, OURS, ''), 'chemists': (150000, OURS, ''), 'chemists_more': (15000, OURS, ''),
+'copper_home': (2, OURS, ''), 'copper_civil': (4.7, OURS, 'So that what came in is used'), 'rubber_civil': (4.2, OURS, ''), 'lean_ore': (1000, OURS, 'The furnaces of Lorraine are built for their own poor ore'), 'ore_flow': (480, OURS, ''), 'export_steel': (105, 'IBRD49', '1,260 kt in 1936'),
+'coal_railway': (850, OURS, ''), 'coal_power': (1700, OURS, 'Power, gas and industry'), 'coal_homes': (1380, OURS, ''), 'coal_export': (90, OURS, ''), 'mines_own_coal': (80, OURS, ''), 'miners_per_mt': (56000, OURS, ''), 'chemists': (150000, OURS, ''), 'chemists_more': (15000, OURS, ''),
 'wagons': (505000, OURS, 'accounts_more.tsv'), 'locomotives': (19618, 'ASF51', ''), 'loads_army': (40000, OURS, ''), 'transport_workers': (1036, 'ASF45', ''), 'farm_workers': (7141, 'ASF45', ''), 'civil_workers': (8705, OURS, ''), 'civil_goods_1939': (190000, OURS, ''), 'foreign_peace': (0, OURS, 'Counted among the workers of France'),
 'upkeep_steel': (55, OURS, ''), 'steel_per_builder': (150, OURS, ''), 'new_men': (1000, OURS, ''), 'trained_reserve': (45000, OURS, 'Men with the colours who are in no division'), 'recruits_in_training': (60000, OURS, ''), 'cohort_fit': (400, OURS, ''),
 'grain_need': (1330, OURS, 'Bread and fodder, 16 Mt a year'), 'harvest': (15500, OURS, ''), 'petrol_home_army': (6, OURS, ''), 'diesel_home_army': (1, OURS, ''), 'petrol_air_force': (2, OURS, ''), 'avgas_training': (3, OURS, ''), 'fueloil_navy': (25, OURS, ''), 'diesel_navy': (1, OURS, ''),
@@ -69,8 +69,8 @@ for r in c.germany('start.tsv')[1]:                               # what holds o
     k = r['key']
     if k.startswith('war.') and k[4:] in war: own[k] = (war[k[4:]][0], war[k[4:]][1], 'Once war has come: ../start.tsv')
 own['norm.synthetic'], own['norm.powder'] = (war['capacity.synthetic'][0], OURS, 'The works of 1939'), (war['capacity.powder'][0], OURS, 'The works of 1939')
-c.begin(own, [(['loads_industry', 'loads_food', 'war.loads_industry', 'war.loads_food'], .4, 'size'), (['war.*'], .45, 'size'), (['winter_other', 'trades_hire'], .25, 'size')], 'France on 1 January 1936. Written by tools/nation/country_FR36.py; keys as in data/nation/1936-01-01/start.tsv. source: a key of ../../sources.tsv; ours; borrowed: Germany\'s figure.')
-c.extra([('buys_in_war', 1, '', OURS, L, 'The sea stays open'), ('fit_until', 193909, '', OURS, L, ''), ('flight', 550, 'MRM', OURS, L, 'What leaves in a month, or comes back, when the franc is dearer or cheaper by the whole of its worth than it was in history that month')])
+c.begin(own, [(['loads_industry', 'loads_food', 'war.loads_industry', 'war.loads_food'], .4, 'size'), (['war.ore_per_steel', 'war.ore_days'], 1, 'nothing'), (['war.*'], .45, 'size'), (['winter_other', 'trades_hire'], .25, 'size')], 'France on 1 January 1936. Written by tools/nation/country_FR36.py; keys as in data/nation/1936-01-01/start.tsv. source: a key of ../../sources.tsv; ours; borrowed: Germany\'s figure.')
+c.extra([('buys_in_war', 1, '', OURS, L, 'The sea stays open'), ('fit_until', 193909, '', OURS, L, ''), ('stores_bought', 100, '', OURS, L, 'How much more than is wanted a full purse buys for the stores, thousandths'), ('war_shifts', 1450, '', OURS, L, 'France worked one shift until the war: what the same floor counts for with the second, so that the works of autumn 1939 are those of ../start.tsv'), ('flight', 550, 'MRM', OURS, L, 'What leaves in a month, or comes back, when the franc is dearer or cheaper by the whole of its worth than it was in history that month')])
 c.regions(R, 'Where France works, in thousandths of the whole, as in 1939.')
 
 c.routes([
@@ -93,9 +93,10 @@ for y in rate:
     s = c39.k('import.grain', str(y))[0] / 1635 * 1000 if y > 1936 else 1000
     C += [('route.grain', f'{y}-01', round(s), '', 'STJB57', ''), ('route.coal_britain', f'{y}-01', round(c.v('coal_imports', str(y)) / 18638 * 1000), '', 'BGS', '')]
 # What the market orders of the steelworks, thousandths of what they could make: the steel of each month (NBER) less what the arms works took.
+# September 1939 stands for every month of a peace that goes on.
 arms = line([(0, 38), (24, 48), (43, 95)])
-C += [('market', m, round(max(0, s - a) / 808 * 1000 ), '', NBER, '' if i else 'Steel made, less the arms: put in, not found') for i, (m, s, a) in enumerate(zip(M, steel, arms))]
-G = {'1936-01': -60, '1936-03': -60, '1936-04': -230, '1936-09': -360, '1936-10': -80, '1936-12': -80, '1937-01': 25, '1937-12': 25, '1938-01': 100, '1938-12': 100, '1939-01': 175, '1939-08': 175}
+C += [('market', m, round(max(0, s - a) / 808 * 1000 ), '', NBER, '' if i else 'Steel made, less the arms: put in, not found') for i, (m, s, a) in enumerate(zip(M, steel, arms))] + [('market', '1939-09', 790, '', OURS, 'If it stays peace: the mean of April to July')]
+G = {'1936-01': -60, '1936-03': -60, '1936-04': -230, '1936-09': -360, '1936-10': -150, '1936-12': -150, '1937-01': -10, '1937-12': -10, '1938-01': 60, '1938-12': 60, '1939-01': 105, '1939-08': 105}
 if len(sys.argv) > 2: G = eval(sys.argv[2])
 C += [('invisibles_free', m, v, 'MRM', OURS, 'Travellers, freight, what is owed, and gold that leaves and comes back: so that the Bank has the gold that it had (BMS41). Put in, not found' if m == '1936-01' else '') for m, v in G.items()] + [('invisibles', '1936-01', 25, 'MRM', OURS, 'Travellers and the empire')]
 c.curves(C, '1936-01')
@@ -115,7 +116,7 @@ more = [(d, 'week', v, '', OURS, n) for d, v, n in (('1936-11-01', 45, 'The law 
 more += [(d, 'money', v, '', BMS, '') for d, v in (('1936-10-01', 708), ('1937-07-01', 575), ('1938-01-01', 520), ('1938-05-05', 420), ('1939-08-01', 400))]
 more += [(d, k, v, '', OURS, '') for d, k, v in (('1936-09-01', 'youngest', 1916), ('1937-04-01', 'term', 24), ('1937-09-01', 'youngest', 1917), ('1938-09-01', 'youngest', 1918), ('1939-04-01', 'youngest', 1919), ('1938-04-01', 'invest.floor', 700), ('1938-04-01', 'callup.air', 2300), ('1938-12-01', 'abroad.arms', 25))]
 c.choices(dials, made, M, first, more)
-c.events([('1939-09-03', 'war', 1, '', OURS, 'The reserve is called up'), ('1939-09-03', 'route.coal_ruhr', 0, '', OURS, 'The border is shut', '', '', 'Germany')])
+c.events([('1939-09-03', 'war', 1, '', OURS, 'The reserve is called up'), ('1939-09-03', 'route.coal_ruhr', 0, '', OURS, 'The border is shut', '', '', 'Germany')] + WAR)
 
 h = [('steel', m, m, s, 'kt', NBER) for m, s in zip(M[:43], steel)]
 for y, r in YEAR.items():

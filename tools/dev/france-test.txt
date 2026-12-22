@@ -1,3 +1,4 @@
+# start: --front
 # The war as France: its own books, its own words, and nothing of Germany's. He signs the paper of war, and looks at his books a month later. For ww2 --front --play with WW2_SAVES naming an empty folder.
 wait 1
 click @menu:New_war
@@ -21,7 +22,10 @@ until 60:00
 expect war held: We declare war on Germany
 key 4
 key space
-until 760:00
+until 760:00 later
+wait 0.3
+# The question of the quarter (skilled hands for the works) lies there by now.
+try @decide:later
 wait 0.3
 key e
 wait 0.8

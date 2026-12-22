@@ -279,9 +279,9 @@ void Campaign::hold() {
         }
         if (kept) continue;
         uint8_t who = owner[size_t(sides[int(unit(c, 4) * float(n)) % n])];
-        if (nations[who].warSince < 0) continue;
+        if (nations[who].warSince < 0 || nations[who].fallen) continue;              // there is nobody left to come back: in the winter of 1939 Lodz and Cracow went to a Poland without a single soldier
         const bool back = friends(who, law[size_t(c)]) && n >= 2 && !(offensive >> o & 1);                // its own land, given up again
-        if (!(offensive >> who & 1) && n < 6 && !back) continue;          // the defender does not send police into the enemy's rear
+        if (!(offensive >> who & 1) && n < 6 && !back && !over) continue;          // the defender does not send police into the enemy's rear
         bool army = n >= 5 || nations[o].fallen || back;
         for (int y = -6; y <= 6 && !army; ++y) for (int x = -6; x <= 6 && !army; ++x) {
             int qx = ground->x(c) + x, qy = ground->y(c) + y;

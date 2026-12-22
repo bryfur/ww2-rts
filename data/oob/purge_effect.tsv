@@ -1,0 +1,9 @@
+from	until	staffs	source	confidence	note
+# What the purge of 1937 took from the skill of the Red Army's staffs, in hundredths of the whole loss reached at the end of each row; between the days it goes evenly. It is a weakness, told as the crime it was: no player orders, hastens, prevents or eases it.
+# The steps are the dismissals for political reasons by year, 15,578 in 1937, 8,612 in 1938 and 357 in 1939 (purge_1937.tsv, Cherushev). About a third of those dismissed came back by 1940; that they gave back a third of the skill, and when, is ours.
+# How large the whole loss is no source measures: 15 points of the staffs' skill in data/campaign/nations.tsv are proposed, ours. The Soviet value there, -25, was fitted by running the war of 1939 and most likely holds the loss already: so a war that starts in 1936 begins at -10 and comes to -25, and the start of 1939 stays as it is.
+# Divisions: nothing. 4 to 8 officers of a hundred were lost in the whole corps, nearly two in three at the top; and the shortage of officers in the divisions came mostly from the growth of the army, which is another cause.
+1937-06-12	1937-12-31	63	ruwiki,ours	medium	The trial and death of Tukhachevsky and seven others
+1938-01-01	1938-12-31	98	ruwiki,ours	medium	
+1939-01-01	1939-09-01	100	ruwiki,ours	medium	
+1939-09-02	1940-05-01	67	ruwiki,ours	low	The return of those who had been dismissed

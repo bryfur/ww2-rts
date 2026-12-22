@@ -498,3 +498,10 @@ Spanish company of the Legion, 1936	Spain	proposed	Rifle	145	rifles:112,light ma
 Spanish company of Regulares, 1936	Spain	proposed	Rifle	140	rifles:115,light machine guns:4		bellu36; ours	155	10	0	0	spa_rifle:140 spa_lmg36:4	Compañía de Regulares	ours	75	50	
 Spanish cavalry machine-gun squadron, 1936	Spain	proposed	Cavalry	115	rifles:75,heavy machine guns:8		bellu36; ours	130	150	0	0	spa_rifle:93 spa_hot:8	Escuadrón de armas automáticas	ours	180	45	
 Spanish armoured car squadron, 1936	Spain	proposed	ArmouredCar	90		Bilbao car:14	bellu36	110	0	8	6	spa_rifle:60 spa_bilbao:14	Escuadrón de autoametralladoras	ours	400	120	
+British 6-inch howitzer troop	United Kingdom	proposed	Artillery	85	152 mm howitzers:4,light machine guns:2		nafziger; ours	100	0	18	5	smle:70 bren:2 how6in:4	Medium troop, Royal Artillery	ours	250	20	
+British 60-pounder troop	United Kingdom	proposed	Artillery	85	60-pounder guns:4,light machine guns:2		nafziger; ours	100	0	18	5	smle:70 bren:2 g60pdr:4	Medium troop, Royal Artillery	ours	250	20	
+British armoured car squadron	United Kingdom	proposed	ArmouredCar	90		Morris car:12	enwiki; ours	125	0	14	12	smle:70 morris9:12	Armoured car squadron	ours	450	170	
+Italian 105/28 battery	Italy	proposed	Artillery	125	105 mm guns:4,light machine guns:2		enwiki; ours	150	0	16	6	ita_rifle:70 ita_lmg:2 ita_10528:4	Batteria da 105/28	ours	250	20	
+Italian 149/13 battery	Italy	proposed	Artillery	135	150 mm howitzers:4,light machine guns:2		enwiki; ours	160	0	18	6	ita_rifle:75 ita_lmg:2 ita_14913:4	Batteria da 149/13	ours	250	20	
+Spanish 155 mm battery	Spain	proposed	Artillery	135	155 mm howitzers:4		ours	160	0	18	4	spa_rifle:75 spa_155:4	Batería de 155	ours	250	20	
+Spanish tank company	Spain	proposed	Tank	65		Panzer I:10,T-26:5	ours	100	0	12	6	spa_rifle:40 spa_pz1:10 spa_t26:5	Compañía de carros	ours	210	110	

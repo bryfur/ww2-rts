@@ -1,5 +1,5 @@
 unit	part	level	job	regiment	battalion	place	lat	lon	facing	width_km	mission	target	target_lat	target_lon	prepared	source	confidence	km_from_unit	note
-# Where the parts of divisions stood in Poland on 1 September 1939 at 04:45. See README.md, "Positions".
+# Where the parts of divisions stood on 1 September 1939 at 04:45: in Poland, along France's fortified line, and in the towns where France and Britain called theirs up. See README.md, "Positions".
 pol_d20	78th Infantry Regiment	regiment	line	1		Mławka	53.151	20.330	350	7	hold	Turza Mała, Piekiełko	53.118	20.241	bunkers	plwiki	high	10	Left half of the Mława position, from the wood of Turza to Piekiełko
 pol_d20	I battalion, 78th	battalion	line	1	1	Mławka	53.151	20.330	330	3	hold	Mławka, the wood of Turza			bunkers	schrony	medium	10	
 pol_d20	III battalion, 78th	battalion	line	1	3	Lewiczyn	53.134	20.274	330	3	hold	Lewiczyn			bunkers	schrony	low	11	Named by the survey; how far to the front is not said
@@ -291,3 +291,218 @@ ger_gb3	Mountain Regiment 139	regiment	line	2		Huty	49.215	19.565	40	4	attack	Cz
 svk_d1	1st Division Jánošík	division	line	1		Spišská Belá	49.187	20.459	0	25	attack	Zakopane	49.299	19.949	none	dewiki	medium	9	Three regiments, in number 1 to 6; Tatranská Javorina and Zakopane
 svk_d2	2nd Division Škultéty	division	line	1		Poprad	49.061	20.298	0	15	reserve				none	dewiki	medium	6	
 svk_d3	3rd Division Rázus	division	line	1		Bardejov	49.292	21.273	0	170	screen	Tylicz	49.396	21.024	none	dewiki	medium	0	From Stará Ľubovňa to the Hungarian frontier
+fra_sfm	87th Fortress Regiment	regiment	line	1		Hainaut	50.250	3.808	352	24	works				bunkers	frwiki,ours	medium	12	From Le Quesnoy to Maubeuge; the spot is the middle of that line, a little behind it
+fra_sfm	84th Fortress Regiment	regiment	line	2		Thiérache	50.164	4.018	69	26	works				bunkers	frwiki,ours	medium	13	From Maubeuge to Trélon; the spot is the middle of that line, a little behind it
+fra_sfard	42nd Half-brigade of Colonial Machine-gunners	regiment	line	1		Sécheval	49.859	4.701	71	12	works				bunkers	frwiki,ours	medium	10	From Laifour to Nouzonville; the spot is the middle of that line, a little behind it
+fra_sfard	52nd Half-brigade of Colonial Machine-gunners	regiment	line	2		Étion	49.795	4.716	107	5	works				bunkers	frwiki,ours	medium	3	From Nouzonville to Charleville-Mézières; the spot is the middle of that line, a little behind it
+fra_sfard	148th Fortress Regiment	regiment	line	3		Boulzicourt	49.721	4.749	55	11	works				bunkers	frwiki,ours	medium	6	From Charleville-Mézières to Dom-le-Mesnil; the spot is the middle of that line, a little behind it
+fra_sfmo	147th Fortress Regiment	regiment	line	1		Sedan	49.673	4.945	2	20	works				bunkers	frwiki,ours	medium	44	From Dom-le-Mesnil to Pouru-Saint-Remy; the spot is the middle of that line, a little behind it
+fra_sfmo	136th Fortress Regiment	regiment	line	2		Mouzon	49.620	5.141	48	16	works				bunkers	frwiki,ours	medium	29	From Pouru-Saint-Remy to La Ferté-sur-Chiers; the spot is the middle of that line, a little behind it
+fra_sfmo	155th Fortress Regiment	regiment	line	3		Montmédy bridgehead	49.529	5.335	25	18	works				bunkers	frwiki,ours	medium	12	From La Ferté-sur-Chiers to Velosnes; the spot is the middle of that line, a little behind it
+fra_sfmo	132nd Fortress Regiment	regiment	line	4		Marville	49.466	5.480	51	9	works				bunkers	frwiki,ours	medium	3	Staff at Grand-Failly. From Velosnes to Petit-Xivry; the spot is the middle of that line, a little behind it
+fra_sfcr	149th Fortress Regiment	regiment	line	1		Arrancy	49.434	5.602	352	9	works				bunkers	frwiki,ours	medium	14	Staff at the calvary of Arrancy. From Petit-Xivry to Fermont; the spot is the middle of that line, a little behind it
+fra_sfcr	139th Fortress Regiment	regiment	line	2		Morfontaine	49.432	5.769	6	16	works				bunkers	frwiki,ours	medium	2	Staff at Ville-au-Montois. From Fermont to Bréhain-la-Ville; the spot is the middle of that line, a little behind it
+fra_sfcr	128th Fortress Regiment	regiment	line	3		Aumetz	49.413	5.951	14	11	works				bunkers	frwiki,ours	medium	11	Staff at Serrouville. From Bréhain-la-Ville to Rochonvillers; the spot is the middle of that line, a little behind it
+fra_sfth	169th Fortress Regiment	regiment	line	1		Angevillers	49.403	6.052	356	3	works				bunkers	frwiki,ours	medium	7	Staff in the wood of La Côte. From Rochonvillers to Escherange; the spot is the middle of that line, a little behind it
+fra_sfth	168th Fortress Regiment	regiment	line	2		Hettange-Grande	49.413	6.135	347	9	works				bunkers	frwiki,ours	medium	1	Staff at Sainte-Marie. From Escherange to Boust; the spot is the middle of that line, a little behind it
+fra_sfth	167th Fortress Regiment	regiment	line	3		Elzange	49.412	6.257	11	11	works				bunkers	frwiki,ours	medium	8	Staff in the fort of Kœnigsmacker. From Boust to Hunting; the spot is the middle of that line, a little behind it
+fra_sfbo	164th Fortress Regiment	regiment	line	1		Hombourg-Budange	49.319	6.368	47	6	works				bunkers	frwiki,ours	medium	4	Staff at the castle of Hombourg-Budange. From Budling to Dalstein; the spot is the middle of that line, a little behind it
+fra_sfbo	162nd Fortress Regiment	regiment	line	2		Burtoncourt	49.278	6.451	30	8	works				bunkers	frwiki,ours	medium	4	Staff on the Huhnerbusch. From Dalstein to Rémelfang; the spot is the middle of that line, a little behind it
+fra_sfbo	161st Fortress Regiment	regiment	line	3		Tromborn	49.228	6.524	61	9	works				bunkers	frwiki,ours	medium	11	Staff at Boulay. From Rémelfang to Coume; the spot is the middle of that line, a little behind it
+fra_sffa	160th Fortress Regiment	regiment	line	1		Narbéfontaine	49.185	6.550	95	3	works				bunkers	frwiki,ours	medium	16	Staff in the Gros-Bois by Narbéfontaine. From Coume to Niedervisse; the spot is the middle of that line, a little behind it
+fra_sffa	156th Fortress Regiment	regiment	line	2		Steinbesch	49.133	6.562	76	7	works				bunkers	frwiki,ours	medium	11	Staff at Haute-Vigneulles. From Niedervisse to Bambiderstroff; the spot is the middle of that line, a little behind it
+fra_sffa	146th Fortress Regiment	regiment	line	3		Bois-des-Chênes	49.071	6.614	45	7	works				bunkers	frwiki,ours	medium	4	Staff at Steinbesch. From Bambiderstroff to Téting-sur-Nied; the spot is the middle of that line, a little behind it
+fra_sfsa	69th Fortress Machine-gun Regiment	regiment	line	1		Lixing	49.043	6.802	346	13	works				bunkers	frwiki,ours	medium	9	From Lelling to Hoste; the spot is the middle of that line, a little behind it
+fra_sfsa	82nd Fortress Machine-gun Regiment	regiment	line	2		Leyviller	49.050	6.899	29	4	works				bunkers	frwiki,ours	medium	2	From Hoste to Puttelange-aux-Lacs; the spot is the middle of that line, a little behind it
+fra_sfsa	174th Fortress Machine-gun Regiment	regiment	line	3		Saint-Jean	49.026	6.931	61	5	works				bunkers	frwiki,ours	medium	3	From Puttelange-aux-Lacs to Holving; the spot is the middle of that line, a little behind it
+fra_sfsa	41st Colonial Machine-gun Regiment	regiment	line	4		Kappelkinger	48.993	6.993	17	5	works				bunkers	frwiki,ours	medium	8	From Holving to Sarralbe; the spot is the middle of that line, a little behind it
+fra_sfro	166th Fortress Regiment	regiment	line	1		Bining	49.031	7.226	0	6	works				bunkers	frwiki,ours	medium	4	From Achen to Rohrbach-lès-Bitche; the spot is the middle of that line, a little behind it
+fra_sfro	153rd Fortress Regiment	regiment	line	2		Légeret	49.031	7.309	0	6	works				bunkers	frwiki,ours	medium	3	From Rohrbach-lès-Bitche to Siersthal; the spot is the middle of that line, a little behind it
+fra_sfro	37th Fortress Regiment	regiment	line	3		Bitche	49.037	7.470	355	17	works				bunkers	frwiki,ours	medium	15	From Siersthal to Sturzelbronn; the spot is the middle of that line, a little behind it
+fra_sfvo	154th Fortress Regiment	regiment	line	1		Philippsbourg	49.034	7.631	18	8	works				bunkers	frwiki,ours	medium	9	From Sturzelbronn to Obersteinbach; the spot is the middle of that line, a little behind it
+fra_sfvo	165th Fortress Regiment	regiment	line	2		Langensoultzbach	49.008	7.730	25	8	works				bunkers	frwiki,ours	medium	9	From Obersteinbach to Lembach; the spot is the middle of that line, a little behind it
+fra_sfha	22nd Fortress Regiment	regiment	line	1		Pechelbronn	48.983	7.824	18	6	works				bunkers	frwiki,ours	medium	6	From Lembach to Drachenbronn-Birlenbach; the spot is the middle of that line, a little behind it
+fra_sfha	79th Fortress Regiment	regiment	line	2		Hoffen	48.935	7.910	50	12	works				bunkers	frwiki,ours	medium	2	From Drachenbronn-Birlenbach to Hatten; the spot is the middle of that line, a little behind it
+fra_sfha	23rd Fortress Regiment	regiment	line	3		Soufflenheim	48.858	7.990	63	9	works				bunkers	frwiki,ours	medium	12	From Hatten to Roeschwoog; the spot is the middle of that line, a little behind it
+fra_sfha	68th Fortress Regiment	regiment	line	4		Sessenheim	48.820	8.004	127	4	works				bunkers	frwiki,ours	medium	16	From Roeschwoog to Stattmatten; the spot is the middle of that line, a little behind it
+fra_sfbr	70th Fortress Regiment	regiment	line	1		Herrlisheim	48.734	7.901	123	9	works				bunkers	frwiki,ours	medium	39	From Drusenheim to Gambsheim; the spot is the middle of that line, a little behind it
+fra_sfbr	172nd Fortress Regiment	regiment	line	2		Strasbourg	48.587	7.785	115	27	works				bunkers	frwiki,ours	medium	21	From Gambsheim to Plobsheim; the spot is the middle of that line, a little behind it
+fra_sfbr	34th Fortress Regiment	regiment	line	3		Erstein	48.384	7.674	103	20	works				bunkers	frwiki,ours	medium	4	From Plobsheim to Diebolsheim; the spot is the middle of that line, a little behind it
+fra_sfco	42nd Fortress Regiment	regiment	line	1		Elsenheim	48.148	7.555	101	24	works				bunkers	frwiki,ours	medium	17	From Sundhouse to Biesheim; the spot is the middle of that line, a little behind it
+fra_sfco	28th Fortress Regiment	regiment	line	2		Dessenheim	47.964	7.520	92	17	works				bunkers	frwiki,ours	medium	29	From Biesheim to Blodelsheim; the spot is the middle of that line, a little behind it
+fra_sfmu	10th Fortress Regiment	regiment	line	1		Schlierbach	47.739	7.485	92	11	works				bunkers	frwiki,ours	medium	16	From Ottmarsheim to Kembs; the spot is the middle of that line, a little behind it
+fra_sfal	171st Fortress Regiment	regiment	line	1		Franken	47.605	7.430	93	12	works				bunkers	frwiki,ours	medium	14	From Sierentz to Folgensbourg; the spot is the middle of that line, a little behind it
+fra_sfal	12th Fortress Regiment	regiment	line	2		The Ill	47.516	7.329	147	19	works				bunkers	frwiki,ours	medium	9	From Folgensbourg to Oberlarg; the spot is the middle of that line, a little behind it
+fra_sfe	54th Fortress Regiment	regiment	line	1		Escaut	50.385	3.545	45	20	works				bunkers	frwiki,ours	medium	3	From Maulde to Wargnies-le-Petit; the spot is ours
+fra_sfam	75th Alpine Fortress Battalion	battalion	line	1	1	Moulinet	43.942	7.414	60	8	works				bunkers	frwiki,ours	medium	9	Quarter of Forca, staff on the Authion
+fra_sfam	85th Alpine Fortress Battalion	battalion	line	1	2	Breil-sur-Roya	43.938	7.515	90	6	works				bunkers	frwiki,ours	medium	9	Quarter of Brouis, staff at La Serre-de-Bevin; the village is ours
+fra_sfam	95th Alpine Fortress Battalion	battalion	line	1	3	Sospel	43.878	7.448	70	6	works				bunkers	frwiki,ours	medium	1	Quarter of Braus, with the 5th Battalion of Pyrenean Chasseurs
+fra_sfam	76th Alpine Fortress Battalion	battalion	line	2	1	Castillon	43.834	7.472	80	5	works				bunkers	frwiki,ours	medium	4	Staff on Mont Ours
+fra_sfam	86th Alpine Fortress Battalion	battalion	line	2	2	Sainte-Agnès	43.801	7.462	80	4	works				bunkers	frwiki,ours	medium	8	Staff on the pass of La Torre
+fra_sfam	96th Alpine Fortress Battalion	battalion	line	2	3	Menton	43.776	7.504	80	4	works				bunkers	frwiki,ours	medium	11	Quarter of Menton, staff on the Col de Guerre by La Turbie
+fra_sfam	74th Alpine Fortress Battalion	battalion	line	3	1	Guillaumes	44.090	6.853	40	12	works				bunkers	frwiki,ours	medium	54	Quarter of the upper Var
+fra_sfam	84th Alpine Fortress Battalion	battalion	line	3	2	Marie	44.032	7.135	50	10	works				bunkers	frwiki,ours	medium	31	Quarter of Gaudissart, on the Tinée
+fra_sfam	94th Alpine Fortress Battalion	battalion	line	3	3	Lantosque	43.974	7.312	50	10	works				bunkers	frwiki,ours	medium	16	Quarter of Tournairet and the Vésubie
+fra_sfdau	72nd Alpine Fortress Battalion	battalion	line	1	1	Montgenèvre	44.932	6.722	80	10	works				bunkers	frwiki,ours	medium	7	Upper Durance and Cerveyrette, across the pass. Which three belong together is ours
+fra_sfdau	82nd Alpine Fortress Battalion	battalion	line	1	2	Névache	45.019	6.604	60	12	works				bunkers	frwiki,ours	medium	14	Upper Clarée and Guisane. Which three belong together is ours
+fra_sfdau	92nd Alpine Fortress Battalion	battalion	line	2	1	Château-Ville-Vieille	44.767	6.800	90	8	works				bunkers	frwiki,ours	medium	19	Staff on the Sommet-Bûcher. Which three belong together is ours
+fra_sfdau	102nd Alpine Fortress Battalion	battalion	line	2	2	Ceillac	44.668	6.779	90	8	works				bunkers	frwiki,ours	medium	28	Staff on the pass of Bramousse. Which three belong together is ours
+fra_sfdau	107th Alpine Fortress Battalion	battalion	line	2	3	Arvieux	44.767	6.739	50	6	works				bunkers	frwiki,ours	medium	17	Staff at La Motte Tremblante by the Lac de Roue. Which three belong together is ours
+fra_sfdau	73rd Alpine Fortress Battalion	battalion	line	3	1	Jausiers	44.417	6.729	120	10	works				bunkers	frwiki,ours	medium	54	Restefond. Which three belong together is ours
+fra_sfdau	83rd Alpine Fortress Battalion	battalion	line	3	2	Meyronnes	44.476	6.799	80	10	works				bunkers	frwiki,ours	medium	49	The barrier of Larche, on the Ubayette. Which three belong together is ours
+fra_d1m	1st Infantry Regiment	regiment	line	1		Cambrai	50.176	3.235			assembling				none	frwiki,ours	medium	54	Its garrison in peace, where it was brought to strength
+fra_d1m	43rd Infantry Regiment	regiment	line	2		Lille	50.634	3.055			assembling				none	frwiki,ours	medium	3	Its garrison in peace, where it was brought to strength
+fra_d1m	110th Infantry Regiment	regiment	line	3		Dunkerque	51.034	2.377			assembling				none	frwiki,ours	medium	65	Its garrison in peace, where it was brought to strength
+fra_d9m	13th Infantry Regiment	regiment	line	1		Nevers	46.990	3.159			assembling				none	frwiki,memory,ours	medium	58	Its garrison in peace, where it was brought to strength
+fra_d9m	95th Infantry Regiment	regiment	line	2		Bourges	47.083	2.400			assembling				none	frwiki,ours	medium	0	Its garrison in peace, where it was brought to strength
+fra_d9m	131st Infantry Regiment	regiment	line	3		Orléans	47.902	1.904			assembling				none	frwiki,ours	medium	98	Its garrison in peace, where it was brought to strength
+fra_d12m	8th Zouaves	regiment	line	1		Mourmelon-le-Grand	49.133	4.364			assembling				none	frwiki,ours	medium	97	Its garrison in peace, where it was brought to strength
+fra_d12m	106th Infantry Regiment	regiment	line	2		Reims	49.265	4.029			assembling				none	frwiki,memory,ours	medium	69	Its garrison in peace, where it was brought to strength
+fra_d12m	150th Infantry Regiment	regiment	line	3		Verdun	49.160	5.383			assembling				none	frwiki,memory,ours	medium	162	Its garrison in peace, where it was brought to strength
+fra_d15m	4th Infantry Regiment	regiment	line	1		Auxerre	47.800	3.570			assembling				none	frwiki,ours	medium	121	Its garrison in peace, where it was brought to strength
+fra_d15m	27th Infantry Regiment	regiment	line	2		Dijon	47.313	5.014			assembling				none	frwiki,ours	medium	2	Its garrison in peace, where it was brought to strength
+fra_d15m	134th Infantry Regiment	regiment	line	3		Chalon-sur-Saône	46.781	4.854			assembling				none	frwiki,ours	medium	62	Its garrison in peace, where it was brought to strength
+fra_d25m	38th Infantry Regiment	regiment	line	1		Saint-Étienne	45.434	4.390			assembling				none	frwiki,ours	medium	109	Its garrison in peace, where it was brought to strength
+fra_d25m	92nd Infantry Regiment	regiment	line	2		Clermont-Ferrand	45.780	3.087			assembling				none	frwiki,ours	medium	1	Its garrison in peace, where it was brought to strength
+fra_d25m	121st Infantry Regiment	regiment	line	3		Montluçon	46.340	2.603			assembling				none	frwiki,ours	medium	72	Its garrison in peace, where it was brought to strength
+fra_d19	41st Infantry Regiment	regiment	line	1		Rennes	48.111	-1.674			assembling				none	frwiki,ours	medium	1	Its garrison in peace, where it was brought to strength
+fra_d19	71st Infantry Regiment	regiment	line	2		Mamers	48.350	0.369			assembling				none	frwiki,ours	medium	154	Its garrison in peace, where it was brought to strength
+fra_d19	117th Infantry Regiment	regiment	line	3		Le Mans	48.002	0.203			assembling				none	frwiki,ours	medium	140	Its garrison in peace, where it was brought to strength
+fra_d23	32nd Infantry Regiment	regiment	line	1		Tours	47.395	0.704			assembling				none	memory,ours	medium	179	Its garrison in peace, where it was brought to strength
+fra_d23	107th Infantry Regiment	regiment	line	2		Angoulême	45.650	0.153			assembling				none	frwiki,ours	medium	87	Its garrison in peace, where it was brought to strength
+fra_d23	126th Infantry Regiment	regiment	line	3		Brive-la-Gaillarde	45.159	1.533			assembling				none	memory,ours	medium	78	Its garrison in peace, where it was brought to strength
+fra_d36	14th Infantry Regiment	regiment	line	1		Toulouse	43.604	1.444			assembling				none	frwiki,ours	medium	235	Its garrison in peace, where it was brought to strength
+fra_d36	18th Infantry Regiment	regiment	line	2		Bayonne	43.493	-1.473			assembling				none	frwiki,ours	medium	0	Its garrison in peace, where it was brought to strength
+fra_d36	57th Infantry Regiment	regiment	line	3		Bordeaux	44.841	-0.580			assembling				none	frwiki,ours	medium	166	Its garrison in peace, where it was brought to strength
+fra_d2c	4th Senegalese Rifles	regiment	line	1		Toulon	43.124	5.928			assembling				none	frwiki,ours	medium	59	Its garrison in peace, where it was brought to strength
+fra_d2c	8th Senegalese Rifles	regiment	line	2		Toulon	43.124	5.928			assembling				none	frwiki,ours	medium	59	Its garrison in peace, where it was brought to strength
+fra_d3c	2nd Colonial Infantry Regiment	regiment	line	1		Brest	48.390	-4.486			assembling				none	frwiki,ours	medium	506	Its garrison in peace, where it was brought to strength
+fra_d3c	21st Colonial Infantry Regiment	regiment	line	2		Paris	48.853	2.349			assembling				none	frwiki,ours	medium	3	Its garrison in peace, where it was brought to strength
+fra_d3c	23rd Colonial Infantry Regiment	regiment	line	3		Paris	48.853	2.349			assembling				none	frwiki,ours	medium	3	Its garrison in peace, where it was brought to strength
+fra_d2	33rd Infantry Regiment	regiment	line	1		Béthune	50.530	2.640			assembling				none	frwiki,nafziger	medium	36	
+fra_d2	127th Infantry Regiment	regiment	line	3		Cambrai	50.176	3.235			assembling				none	frwiki,nafziger	medium	94	
+fra_d4	124th Infantry Regiment	regiment	line	3		Hirson	49.923	4.083			assembling				none	frwiki,nafziger	medium	11	Hirson and Rocroi
+fra_d6	74th Infantry Regiment	regiment	line	2		Rouen	49.443	1.099			assembling				none	frwiki,nafziger	medium	0	Rouen and Eu
+fra_d6	119th Infantry Regiment	regiment	line	3		Cherbourg	49.640	-1.616			assembling				none	frwiki,nafziger	medium	197	Cherbourg, Saint-Lô, Granville
+fra_d7	93rd Infantry Regiment	regiment	line	1		Argentan	48.744	-0.020			assembling				none	frwiki,nafziger	medium	84	
+fra_d7	130th Infantry Regiment	regiment	line	3		Mayenne	48.303	-0.614			assembling				none	frwiki,nafziger	medium	69	
+fra_d16	56th Infantry Regiment	regiment	line	2		Mâcon	46.314	4.828			assembling				none	frwiki,nafziger	medium	117	
+fra_d18	125th Infantry Regiment	regiment	line	3		Angers	47.472	-0.552			assembling				none	frwiki,nafziger	medium	95	
+fra_d22	19th Infantry Regiment	regiment	line	1		Landerneau	48.452	-4.252			assembling				none	frwiki,nafziger	medium	104	
+fra_d22	62nd Infantry Regiment	regiment	line	2		Lorient	47.748	-3.372			assembling				none	frwiki,nafziger	medium	47	
+fra_d32	143rd Infantry Regiment	regiment	line	3		Castelnaudary	43.318	1.953			assembling				none	frwiki,nafziger	medium	103	The town of its centre, no. 163, by the page of the 13th Zouaves
+fra_d35	49th Infantry Regiment	regiment	line	2		Bayonne	43.493	-1.473			assembling				none	frwiki,nafziger	medium	169	
+fra_d35	123rd Infantry Regiment	regiment	line	3		Bordeaux	44.841	-0.580			assembling				none	frwiki,nafziger	medium	5	
+fra_d47	109th Infantry Regiment	regiment	line	3		Besançon	47.249	6.018			assembling				none	frwiki,nafziger	medium	2	
+fra_d51	100th Infantry Regiment	regiment	line	1		Lille	50.634	3.055			assembling				none	frwiki,nafziger	medium	7	The town by its first task, the defence of Lille
+fra_d51	201st Infantry Regiment	regiment	line	2		Arras	50.293	2.782			assembling				none	frwiki,nafziger	medium	49	
+fra_d52	291st Infantry Regiment	regiment	line	1		Charleville-Mézières	49.769	4.725			assembling				none	frwiki,nafziger	medium	162	Fumay to Mézières, from 24 August
+fra_d52	348th Infantry Regiment	regiment	line	2		Givet	50.138	4.825			assembling				none	frwiki,nafziger	medium	190	Mézières and Givet, from 24 August, round a core of the 91st
+fra_d53	208th Infantry Regiment	regiment	line	1		Saint-Lô	49.116	-1.090			assembling				none	frwiki,nafziger	medium	311	
+fra_d53	329th Infantry Regiment	regiment	line	3		Le Havre	49.493	0.108			assembling				none	frwiki,nafziger	medium	220	
+fra_d54	302nd Infantry Regiment	regiment	line	1		Mamers	48.350	0.369			assembling				none	frwiki,nafziger	medium	22	
+fra_d54	317th Infantry Regiment	regiment	line	2		Laval	48.072	-0.770			assembling				none	frwiki,nafziger	medium	76	
+fra_d54	330th Infantry Regiment	regiment	line	3		Mayenne	48.303	-0.614			assembling				none	frwiki,nafziger	medium	54	Out of the 130th
+fra_d55	213th Infantry Regiment	regiment	line	1		Cosne-Cours-sur-Loire	47.411	2.925			assembling				none	frwiki,nafziger	medium	88	
+fra_d55	295th Infantry Regiment	regiment	line	2		Bourges	47.083	2.400			assembling				none	frwiki,nafziger	medium	93	
+fra_d55	331st Infantry Regiment	regiment	line	3		Blois	47.594	1.329			assembling				none	frwiki,nafziger	medium	55	
+fra_d56	294th Infantry Regiment	regiment	line	1		Commercy	48.761	5.591			assembling				none	frwiki,nafziger	medium	92	
+fra_d56	306th Infantry Regiment	regiment	line	2		Reims	49.265	4.029			assembling				none	frwiki,nafziger	medium	42	
+fra_d56	332nd Infantry Regiment	regiment	line	3		Verdun	49.160	5.383			assembling				none	frwiki,nafziger	medium	77	
+fra_d57	235th Infantry Regiment	regiment	line	1		Dole	47.092	5.490			assembling				none	frwiki,nafziger	medium	34	
+fra_d57	260th Infantry Regiment	regiment	line	2		Lons-le-Saunier	46.675	5.556			assembling				none	frwiki,nafziger	medium	66	
+fra_d60	270th Infantry Regiment	regiment	line	2		Vitré	48.123	-1.210			assembling				none	frwiki,nafziger	medium	101	
+fra_d60	271st Infantry Regiment	regiment	line	3		Le Mans	48.002	0.203			assembling				none	frwiki,nafziger	medium	176	
+fra_d62	250th Infantry Regiment	regiment	line	1		Bergerac	44.852	0.482			assembling				none	frwiki,nafziger	medium	148	
+fra_d62	307th Infantry Regiment	regiment	line	2		Limoges	45.834	1.248			assembling				none	frwiki,nafziger	medium	35	
+fra_d63	238th Infantry Regiment	regiment	line	1		Saint-Étienne	45.434	4.390			assembling				none	frwiki,nafziger	medium	71	
+fra_d65a	203rd Alpine Infantry Regiment	regiment	line	1		Orange	44.138	4.810			assembling				none	frwiki,nafziger	medium	40	
+fra_d67	211th Infantry Regiment	regiment	line	1		Saint-Gaudens	43.108	0.723			assembling				none	frwiki,nafziger	medium	63	
+fra_d67	214th Infantry Regiment	regiment	line	2		Auch	43.646	0.589			assembling				none	frwiki,nafziger	medium	40	
+fra_d67	220th Infantry Regiment	regiment	line	3		Pamiers	43.117	1.611			assembling				none	frwiki,nafziger	medium	70	
+fra_d70	223rd Infantry Regiment	regiment	line	1		Pouxeux	48.106	6.573			assembling				none	frwiki,nafziger	medium	74	
+fra_d70	279th Infantry Regiment	regiment	line	2		Épinal	48.183	6.453			assembling				none	frwiki,nafziger	medium	63	
+fra_d71	205th Infantry Regiment	regiment	line	2		Coulommiers	48.815	3.085			assembling				none	frwiki,nafziger	medium	50	
+fra_d71	246th Infantry Regiment	regiment	line	3		Fontainebleau	48.409	2.702			assembling				none	frwiki,nafziger	medium	55	
+gbr_d1	1st Infantry Brigade (Guards)	regiment	line	1		Aldershot	51.248	-0.764			garrison				none	nafziger	high	3	
+gbr_d1	2nd Infantry Brigade	regiment	line	2		Aldershot	51.248	-0.764			garrison				none	nafziger	high	3	
+gbr_d1	3rd Infantry Brigade	regiment	line	3		Bordon	51.114	-0.862			garrison				none	nafziger	high	19	
+gbr_d2	4th Infantry Brigade	regiment	line	1		Aldershot	51.248	-0.764			garrison				none	nafziger	high	3	
+gbr_d2	5th Infantry Brigade	regiment	line	2		Aldershot	51.248	-0.764			garrison				none	nafziger	high	3	
+gbr_d2	6th Infantry Brigade	regiment	line	3		Frimley	51.317	-0.745			garrison				none	nafziger	high	10	Blackdown camp
+gbr_d3	7th Infantry Brigade (Guards)	regiment	line	1		Pirbright	51.291	-0.647			garrison				none	nafziger	high	78	
+gbr_d3	8th Infantry Brigade	regiment	line	2		Plymouth	50.372	-4.143			garrison				none	nafziger	high	191	Crownhill
+gbr_d3	9th Infantry Brigade	regiment	line	3		Portsmouth	50.799	-1.091			garrison				none	nafziger	high	64	
+gbr_d4	10th Infantry Brigade	regiment	line	1		Folkestone	51.082	1.167			garrison				none	nafziger	high	92	Shorncliffe camp
+gbr_d4	11th Infantry Brigade	regiment	line	2		Colchester	51.889	0.904			garrison				none	nafziger	high	0	
+gbr_d4	12th Infantry Brigade	regiment	line	3		Dover	51.126	1.313			garrison				none	nafziger	high	89	
+gbr_d5	13th Infantry Brigade	regiment	line	1		Catterick Garrison	54.377	-1.722			garrison				none	nafziger	high	0	
+gbr_d5	15th Infantry Brigade	regiment	line	2		Catterick Garrison	54.377	-1.722			garrison				none	nafziger	high	0	
+gbr_d42	125th Infantry Brigade	regiment	line	1		Bury	53.600	-2.300			garrison				none	nafziger	high	14	
+gbr_d42	126th Infantry Brigade	regiment	line	2		Carlisle	54.895	-2.938			garrison				none	nafziger	high	164	
+gbr_d42	127th Infantry Brigade	regiment	line	3		Ashton-under-Lyne	53.489	-2.099			garrison				none	nafziger	high	10	
+gbr_d43	128th Infantry Brigade	regiment	line	1		Southampton	50.904	-1.404			garrison				none	nafziger	high	63	
+gbr_d43	129th Infantry Brigade	regiment	line	2		Bath	51.375	-2.362			garrison				none	nafziger	high	23	
+gbr_d43	130th Infantry Brigade	regiment	line	3		Exeter	50.724	-3.528			garrison				none	nafziger	high	108	
+gbr_d44	131st Infantry Brigade	regiment	line	1		Westminster	51.498	-0.135			garrison				none	nafziger	high	52	Caxton Street
+gbr_d44	132nd Infantry Brigade	regiment	line	2		Westminster	51.498	-0.135			garrison				none	nafziger	high	52	Victoria Street; its battalions in Kent
+gbr_d44	133rd Infantry Brigade	regiment	line	3		Horsham	51.063	-0.328			garrison				none	nafziger	high	63	The town of a battalion
+gbr_d48	143rd Infantry Brigade	regiment	line	1		Birmingham	52.481	-1.900			garrison				none	nafziger	high	92	
+gbr_d48	144th Infantry Brigade	regiment	line	2		Worcester	52.189	-2.220			garrison				none	nafziger	high	82	
+gbr_d48	145th Infantry Brigade	regiment	line	3		Reading	51.456	-0.971			garrison				none	nafziger	high	38	
+gbr_d49	146th Infantry Brigade	regiment	line	1		Doncaster	53.523	-1.131			garrison				none	nafziger	high	41	
+gbr_d49	147th Infantry Brigade	regiment	line	2		Brighouse	53.703	-1.784			garrison				none	nafziger	high	18	
+gbr_d49	148th Infantry Brigade	regiment	line	3		Nottingham	52.954	-1.150			garrison				none	nafziger	high	97	
+gbr_d50	150th Infantry Brigade	regiment	line	1		Malton	54.137	-0.800			garrison				none	nafziger	high	65	
+gbr_d50	151st Infantry Brigade	regiment	line	2		Durham	54.777	-1.576			garrison				none	nafziger	high	28	
+gbr_d51	152nd Infantry Brigade	regiment	line	1		Inverness	57.479	-4.224			garrison				none	nafziger	high	130	
+gbr_d51	153rd Infantry Brigade	regiment	line	2		Aberdeen	57.144	-2.098			garrison				none	nafziger	high	117	
+gbr_d51	154th Infantry Brigade	regiment	line	3		Stirling	56.119	-3.937			garrison				none	nafziger	high	43	
+gbr_d52	155th Infantry Brigade	regiment	line	1		Edinburgh	55.952	-3.196			garrison				none	nafziger	high	66	
+gbr_d52	156th Infantry Brigade	regiment	line	2		Glasgow	55.865	-4.258			garrison				none	nafziger	high	1	
+gbr_d52	157th Infantry Brigade	regiment	line	3		Glasgow	55.865	-4.258			garrison				none	nafziger	high	1	
+gbr_d53	158th Infantry Brigade	regiment	line	1		Wrexham	53.047	-2.991			garrison				none	nafziger	high	41	
+gbr_d53	159th Infantry Brigade	regiment	line	2		Newport	51.588	-2.998			garrison				none	nafziger	high	126	
+gbr_d53	160th Infantry Brigade	regiment	line	3		Cardiff	51.480	-3.180			garrison				none	nafziger	high	140	
+gbr_d54	161st Infantry Brigade	regiment	line	1		Brentwood	51.621	0.306			garrison				none	nafziger	high	66	
+gbr_d54	162nd Infantry Brigade	regiment	line	2		Westminster	51.498	-0.135			garrison				none	nafziger	high	80	Grosvenor Gardens; its battalions at Bedford, Luton and Hertford
+gbr_d54	163rd Infantry Brigade	regiment	line	3		Norwich	52.628	1.298			garrison				none	nafziger	high	93	
+gbr_d55	164th Infantry Brigade	regiment	line	1		Warrington	53.393	-2.580			garrison				none	nafziger	high	25	
+gbr_d55	165th Infantry Brigade	regiment	line	2		Liverpool	53.411	-2.978			garrison				none	nafziger	high	1	
+gbr_d59	166th Infantry Brigade	regiment	line	1		Burton upon Trent	52.807	-1.643			garrison				none	nafziger	high	32	With the 55th Division until 4 September
+gbr_d59	177th Infantry Brigade	regiment	line	2		Stafford	52.805	-2.116			garrison				none	nafziger	high	0	With the 55th Division until 4 September
+gbr_d56	1st London Infantry Brigade	regiment	line	1		Westminster	51.498	-0.135			garrison				none	nafziger	high	4	
+gbr_d56	2nd London Infantry Brigade	regiment	line	2		Islington	51.525	-0.088			garrison				none	nafziger	high	6	Finsbury Barracks, City Road
+gbr_d56	3rd London Infantry Brigade	regiment	line	3		Westminster	51.498	-0.135			garrison				none	nafziger	high	4	
+gbr_d9	26th Infantry Brigade	regiment	line	1		Golspie	57.973	-3.978			garrison				none	nafziger	medium	145	Second line, being raised: the town of its first battalion
+gbr_d9	27th Infantry Brigade	regiment	line	2		Dundee	56.469	-2.975			garrison				none	nafziger	medium	92	Second line, being raised: the town of its first battalion
+gbr_d9	28th Infantry Brigade	regiment	line	3		Stirling	56.119	-3.937			garrison				none	nafziger	medium	160	Second line, being raised
+gbr_d15	44th Infantry Brigade	regiment	line	1		Edinburgh	55.952	-3.196			garrison				none	nafziger	medium	49	Second line, being raised: the town of its first battalion
+gbr_d15	45th Infantry Brigade	regiment	line	2		Hawick	55.423	-2.787			garrison				none	nafziger	medium	20	Second line, being raised: the town of its first battalion
+gbr_d15	46th Infantry Brigade	regiment	line	3		Glasgow	55.865	-4.258			garrison				none	nafziger	medium	101	Second line, being raised: the town of its first battalion
+gbr_d18	53rd Infantry Brigade	regiment	line	1		Norwich	52.628	1.298			garrison				none	nafziger	medium	0	Second line, being raised: the town of its first battalion
+gbr_d18	54th Infantry Brigade	regiment	line	2		Norwich	52.628	1.298			garrison				none	nafziger	medium	0	Second line, being raised: the town of its first battalion
+gbr_d18	55th Infantry Brigade	regiment	line	3		Bedford	52.135	-0.466			garrison				none	nafziger	medium	132	Second line, being raised: the town of its first battalion
+gbr_d12	35th Infantry Brigade	regiment	line	1		Woking	51.319	-0.559			garrison				none	nafziger	medium	61	Second line, being raised: the town of its first battalion
+gbr_d12	36th Infantry Brigade	regiment	line	2		Richmond	51.462	-0.306			garrison				none	nafziger	medium	54	Second line, being raised: the town of its first battalion
+gbr_d12	37th Infantry Brigade	regiment	line	3		Canterbury	51.279	1.080			garrison				none	nafziger	medium	59	Second line, being raised: the town of its first battalion
+gbr_d23	69th Infantry Brigade	regiment	line	1		Kingston upon Hull	53.745	-0.335			garrison				none	nafziger	medium	159	Second line, being raised: the town of its first battalion
+gbr_d23	70th Infantry Brigade	regiment	line	2		Durham	54.777	-1.576			garrison				none	nafziger	medium	22	Second line, being raised
+gbr_d46	137th Infantry Brigade	regiment	line	1		Leeds	53.796	-1.548			garrison				none	nafziger	medium	13	Second line, being raised: the town of its first battalion
+gbr_d46	138th Infantry Brigade	regiment	line	2		Grantham	52.911	-0.642			garrison				none	nafziger	medium	103	Second line, being raised: the town of its first battalion
+gbr_d46	139th Infantry Brigade	regiment	line	3		Leicester	52.639	-1.132			garrison				none	nafziger	medium	119	Second line, being raised: the town of its first battalion
+gbr_d61	182nd Infantry Brigade	regiment	line	1		Nuneaton	52.523	-1.465			garrison				none	nafziger	medium	30	Second line, being raised: the town of its first battalion
+gbr_d61	183rd Infantry Brigade	regiment	line	2		Stroud	51.750	-2.200			garrison				none	nafziger	medium	84	Second line, being raised: the town of its first battalion
+gbr_d61	184th Infantry Brigade	regiment	line	3		Oxford	51.752	-1.256			garrison				none	nafziger	medium	92	Second line, being raised: the town of its first battalion
+gbr_d45	134th Infantry Brigade	regiment	line	1		Exeter	50.724	-3.528			garrison				none	nafziger	medium	3	Second line, being raised: the town of its first battalion
+gbr_d45	135th Infantry Brigade	regiment	line	2		Taunton	51.015	-3.103			garrison				none	nafziger	medium	46	Second line, being raised: the town of its first battalion
+gbr_d45	136th Infantry Brigade	regiment	line	3		Barnstaple	51.080	-4.058			garrison				none	nafziger	medium	56	Second line, being raised: the town of its first battalion
+gbr_d38	113th Infantry Brigade	regiment	line	1		Llanelli	51.682	-4.162			garrison				none	nafziger	medium	72	Second line, being raised: the town of its first battalion
+gbr_d38	114th Infantry Brigade	regiment	line	2		Ross on Wye	51.917	-2.567			garrison				none	nafziger	medium	64	Second line, being raised: the town of its first battalion
+gbr_d38	115th Infantry Brigade	regiment	line	3		Wrexham	53.047	-2.991			garrison				none	nafziger	medium	174	Second line, being raised: the town of its first battalion
+gbr_d66	197th Infantry Brigade	regiment	line	1		Bury	53.600	-2.300			garrison				none	nafziger	medium	32	Second line, being raised: the town of its first battalion
+gbr_d66	198th Infantry Brigade	regiment	line	2		Liverpool	53.411	-2.978			garrison				none	nafziger	medium	43	Second line, being raised: the town of its first battalion
+gbr_d66	199th Infantry Brigade	regiment	line	3		Ashton-under-Lyne	53.489	-2.099			garrison				none	nafziger	medium	50	Second line, being raised
+gbr_ad1	1st Light Armoured Brigade	regiment	tanks	1		Tidworth	51.231	-1.663			garrison				none	nafziger	high	12	
+gbr_ad1	2nd Light Armoured Brigade	regiment	tanks	2		Tidworth	51.231	-1.663			garrison				none	nafziger	high	12	
+gbr_ad1	1st Heavy Armoured Brigade	regiment	tanks	3		Perham Down	51.239	-1.632			garrison				none	nafziger	high	10	

@@ -1,0 +1,66 @@
+# Land that changed hands between 1936 and 1939, and everything else, as areas. Which kilometre belongs to which area: europe.areas (tools/map/areas.py,
+# from OpenHistoricalMap). A column says who owned the area from that day on; the days are those of the versions there: Austria joined on 12-13 March 1938;
+# the Sudetenland was handed over from 1 to 10 October 1938, Teschen from 2 October, the south of Slovakia from 5 November; Bohemia and Moravia were occupied
+# on 15 March 1939, Carpathian Ruthenia by the 18th; Memel on 23 March; the strip by Sobrance on 4 April; Hatay on 29 June (its republic: 2 September 1938).
+# These are the dates of history: in a war or a peace that goes another way whoever runs it sets the owners (World::setOwners).
+# Engerau and Theben by Pressburg: corrected by hand to October 1938. Albania is itself throughout: from April 1939 under Italy.
+area	name	1936-01-01	1938-03-13	1938-10-01	1938-11-02	1939-03-16	1939-03-23	1939-04-12	1939-09-01
+1	Soviet Union	Soviet Union	Soviet Union	Soviet Union	Soviet Union	Soviet Union	Soviet Union	Soviet Union	Soviet Union
+2	France	France	France	France	France	France	France	France	France
+3	Turkey	Turkey	Turkey	Turkey	Turkey	Turkey	Turkey	Turkey	Turkey
+4	Iran	Iran	Iran	Iran	Iran	Iran	Iran	Iran	Iran
+5	Spain	Spain	Spain	Spain	Spain	Spain	Spain	Spain	Spain
+6	Germany	Germany	Germany	Germany	Germany	Germany	Germany	Germany	Germany
+7	Sweden	Sweden	Sweden	Sweden	Sweden	Sweden	Sweden	Sweden	Sweden
+8	Finland	Finland	Finland	Finland	Finland	Finland	Finland	Finland	Finland
+9	Poland	Poland	Poland	Poland	Poland	Poland	Poland	Poland	Poland
+10	Norway	Norway	Norway	Norway	Norway	Norway	Norway	Norway	Norway
+11	Italy	Italy	Italy	Italy	Italy	Italy	Italy	Italy	Italy
+12	Romania	Romania	Romania	Romania	Romania	Romania	Romania	Romania	Romania
+13	United Kingdom	United Kingdom	United Kingdom	United Kingdom	United Kingdom	United Kingdom	United Kingdom	United Kingdom	United Kingdom
+14	Yugoslavia	Yugoslavia	Yugoslavia	Yugoslavia	Yugoslavia	Yugoslavia	Yugoslavia	Yugoslavia	Yugoslavia
+15	Syria	Syria	Syria	Syria	Syria	Syria	Syria	Syria	Syria
+16	Iraq	Iraq	Iraq	Iraq	Iraq	Iraq	Iraq	Iraq	Iraq
+17	Greece	Greece	Greece	Greece	Greece	Greece	Greece	Greece	Greece
+18	Iceland	Iceland	Iceland	Iceland	Iceland	Iceland	Iceland	Iceland	Iceland
+19	Bulgaria	Bulgaria	Bulgaria	Bulgaria	Bulgaria	Bulgaria	Bulgaria	Bulgaria	Bulgaria
+20	Hungary	Hungary	Hungary	Hungary	Hungary	Hungary	Hungary	Hungary	Hungary
+21	Portugal	Portugal	Portugal	Portugal	Portugal	Portugal	Portugal	Portugal	Portugal
+22	Austria	Austria	Germany	Germany	Germany	Germany	Germany	Germany	Germany
+23	Tunisia	Tunisia	Tunisia	Tunisia	Tunisia	Tunisia	Tunisia	Tunisia	Tunisia
+24	Ireland	Ireland	Ireland	Ireland	Ireland	Ireland	Ireland	Ireland	Ireland
+25	Denmark	Denmark	Denmark	Denmark	Denmark	Denmark	Denmark	Denmark	Denmark
+26	Latvia	Latvia	Latvia	Latvia	Latvia	Latvia	Latvia	Latvia	Latvia
+27	Lithuania	Lithuania	Lithuania	Lithuania	Lithuania	Lithuania	Lithuania	Lithuania	Lithuania
+28	Bohemia and Moravia	Czechoslovakia	Czechoslovakia	Czechoslovakia	Czechoslovakia	Germany	Germany	Germany	Germany
+29	Estonia	Estonia	Estonia	Estonia	Estonia	Estonia	Estonia	Estonia	Estonia
+30	French Morocco	French Morocco	French Morocco	French Morocco	French Morocco	French Morocco	French Morocco	French Morocco	French Morocco
+31	Switzerland	Switzerland	Switzerland	Switzerland	Switzerland	Switzerland	Switzerland	Switzerland	Switzerland
+32	Netherlands	Netherlands	Netherlands	Netherlands	Netherlands	Netherlands	Netherlands	Netherlands	Netherlands
+33	Slovakia	Czechoslovakia	Czechoslovakia	Czechoslovakia	Czechoslovakia	Slovakia	Slovakia	Slovakia	Slovakia
+34	Belgium	Belgium	Belgium	Belgium	Belgium	Belgium	Belgium	Belgium	Belgium
+35	Albania	Albania	Albania	Albania	Albania	Albania	Albania	Albania	Albania
+36	Sudetenland	Czechoslovakia	Czechoslovakia	Germany	Germany	Germany	Germany	Germany	Germany
+37	Southern Slovakia	Czechoslovakia	Czechoslovakia	Czechoslovakia	Hungary	Hungary	Hungary	Hungary	Hungary
+38	Carpathian Ruthenia	Czechoslovakia	Czechoslovakia	Czechoslovakia	Czechoslovakia	Hungary	Hungary	Hungary	Hungary
+39	Cyprus	Cyprus	Cyprus	Cyprus	Cyprus	Cyprus	Cyprus	Cyprus	Cyprus
+40	Lebanon	Lebanon	Lebanon	Lebanon	Lebanon	Lebanon	Lebanon	Lebanon	Lebanon
+41	Hatay	Syria	Syria	Hatay	Hatay	Hatay	Hatay	Hatay	Turkey
+42	Dodecanese	Dodecanese	Dodecanese	Dodecanese	Dodecanese	Dodecanese	Dodecanese	Dodecanese	Dodecanese
+43	Memel	Lithuania	Lithuania	Lithuania	Lithuania	Lithuania	Germany	Germany	Germany
+44	Luxembourg	Luxembourg	Luxembourg	Luxembourg	Luxembourg	Luxembourg	Luxembourg	Luxembourg	Luxembourg
+45	Danzig	Danzig	Danzig	Danzig	Danzig	Danzig	Danzig	Danzig	Danzig
+46	Eastern Slovakia, strip by Sobrance	Czechoslovakia	Czechoslovakia	Czechoslovakia	Czechoslovakia	Slovakia	Slovakia	Hungary	Hungary
+47	Teschen beyond the Olza	Czechoslovakia	Czechoslovakia	Poland	Poland	Poland	Poland	Poland	Poland
+48	Isle of Man	Isle of Man	Isle of Man	Isle of Man	Isle of Man	Isle of Man	Isle of Man	Isle of Man	Isle of Man
+49	Andorra	Andorra	Andorra	Andorra	Andorra	Andorra	Andorra	Andorra	Andorra
+50	Malta	Malta	Malta	Malta	Malta	Malta	Malta	Malta	Malta
+51	Jersey	Jersey	Jersey	Jersey	Jersey	Jersey	Jersey	Jersey	Jersey
+52	Liechtenstein	Liechtenstein	Liechtenstein	Liechtenstein	Liechtenstein	Liechtenstein	Liechtenstein	Liechtenstein	Liechtenstein
+53	Guernsey	Guernsey	Guernsey	Guernsey	Guernsey	Guernsey	Guernsey	Guernsey	Guernsey
+54	San Marino	San Marino	San Marino	San Marino	San Marino	San Marino	San Marino	San Marino	San Marino
+55	Engerau and Theben	Czechoslovakia	Czechoslovakia	Germany	Germany	Germany	Germany	Germany	Germany
+56	Tangier	Tangier	Tangier	Tangier	Tangier	Tangier	Tangier	Tangier	Tangier
+57	Gibraltar	Gibraltar	Gibraltar	Gibraltar	Gibraltar	Gibraltar	Gibraltar	Gibraltar	Gibraltar
+58	Monaco	Monaco	Monaco	Monaco	Monaco	Monaco	Monaco	Monaco	Monaco
+59	Vatican City	Vatican City	Vatican City	Vatican City	Vatican City	Vatican City	Vatican City	Vatican City	Vatican City

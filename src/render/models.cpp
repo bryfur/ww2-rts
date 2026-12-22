@@ -57,6 +57,13 @@ bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colou
     for (auto& m : pack_.models) {
         const auto& b = pack_.shades[shapes.size()];
         Shape s{{m.lo[0], m.lo[1], m.lo[2]}, {m.ext[0], m.ext[1], m.ext[2]}, m.kind, m.part, 0, 0, {b.box[0], b.box[1], b.much, b.box[2], b.box[3], 0}, 0, 0, 0};
+        if (m.kind == Pack::Gun) {                                      // on the road its trails lie between the wheels: half as wide as those stand apart
+            const Pack::Part* wheel = nullptr;
+            for (uint32_t k = 0; k < m.parts; ++k) if (const auto& q = pack_.parts[m.part + k]; q.moves == Pack::Wheel) {
+                if (wheel) { s.shade[5] = 0.5f * std::hypot(q.pivot[0] - wheel->pivot[0], q.pivot[1] - wheel->pivot[1]) + 0.12f; break; }
+                wheel = &q;
+            }
+        }
         if (m.skeleton != 0xffff) s.bones = pack_.skeletons[m.skeleton].bones, s.pose = pack_.skeletons[m.skeleton].pose;
         if (m.skeleton != 0xffff) {                                     // see readShapes()
             uint32_t first = 0;

@@ -398,32 +398,53 @@ railwayman	Poland	PolishRailwayman
 railwayman	*	GermanRailwayman
 # Aircraft on their fields, by the types of data/oob/air_units.tsv. A type without a model of its own stands there as the nearest one there is (ours): the Mureaux as
 # another high-winged army aircraft, French twin-engined bombers as the LeO 451, the DB-3 as the SB, Anson, Hudson and Hampden as Blenheims, the He 45 and 46 as the Hs 126.
+B-534	*	B534
+Š-328	*	S328
+S-328	*	S328
 PZL.23	*	P23
 PZL.37	*	P37
 PZL P.7	*	P7
 PZL P.	*	P11
 RWD-14	*	Rwd14
 Lublin R	*	LublinR13
-Do 17P Ju 87	*	Ju87 Ju87 Ju87 Do17
-Ju 87	*	Ju87
-He 111	*	He111
-Ju 88	*	Ju88
-Ju 52 bomber	*	Ju52Bomber
-Ju 52	*	Ju52
-He 45	*	Hs126
-He 46	*	He46
-He46	*	He46
-Do 17	*	Do17
-Bf 109	*	Bf109
-Bf 110	*	Bf110
-Hs 123	*	Hs123
-Hs 126	*	Hs126
-Fi 156	*	Fi156
-He 51	*	He51
+# German aircraft get the broad-edged cross below the wings and on the body by the order of 18 October 1939; that all had it by 1 December is assumed.
+Do 17P Ju 87	*	Ju87 Ju87 Ju87 Do17		1939-12-01
+Do 17P Ju 87	*	Ju87Wide Ju87Wide Ju87Wide Do17Wide	1939-12-01	
+Ju 87	*	Ju87		1939-12-01
+Ju 87	*	Ju87Wide	1939-12-01	
+He 111	*	He111		1939-12-01
+He 111	*	He111Wide	1939-12-01	
+Ju 88	*	Ju88		1939-12-01
+Ju 88	*	Ju88Wide	1939-12-01	
+Ju 52 bomber	*	Ju52Bomber		1939-12-01
+Ju 52 bomber	*	Ju52BomberWide	1939-12-01	
+Ju 52	*	Ju52		1939-12-01
+Ju 52	*	Ju52Wide	1939-12-01	
+He 45	*	Hs126		1939-12-01
+He 45	*	Hs126Wide	1939-12-01	
+He 46	*	He46		1939-12-01
+He 46	*	He46Wide	1939-12-01	
+He46	*	He46		1939-12-01
+He46	*	He46Wide	1939-12-01	
+Do 17	*	Do17		1939-12-01
+Do 17	*	Do17Wide	1939-12-01	
+Bf 109	*	Bf109		1939-12-01
+Bf 109	*	Bf109Wide	1939-12-01	
+Bf 110	*	Bf110		1939-12-01
+Bf 110	*	Bf110Wide	1939-12-01	
+Hs 123	*	Hs123		1939-12-01
+Hs 123	*	Hs123Wide	1939-12-01	
+Hs 126	*	Hs126		1939-12-01
+Hs 126	*	Hs126Wide	1939-12-01	
+Fi 156	*	Fi156		1939-12-01
+Fi 156	*	Fi156Wide	1939-12-01	
+He 51	*	He51		1939-12-01
+He 51	*	He51Wide	1939-12-01	
 CR.32	*	CR32
 Fokker G	*	FokkerG1
 Fokker D.XXI	*	FokkerD21
-Ar 68	*	Ar68
+Ar 68	*	Ar68		1939-12-01
+Ar 68	*	Ar68Wide	1939-12-01	
 I-15bis and	*	I15bis R5
 SB and I-15	*	SB SB I15bis
 SB and R-5	*	SB SB R5
@@ -477,10 +498,14 @@ Anson	*	Anson
 Lysander	*	Lysander
 Gladiator	*	Gladiator
 Sunderland	*	Sunderland
-He 115	*	He115
-Do 18	*	Do18
-He 59	*	He59
-He 60	*	He60
+He 115	*	He115		1939-12-01
+He 115	*	He115Wide	1939-12-01	
+Do 18	*	Do18		1939-12-01
+Do 18	*	Do18Wide	1939-12-01	
+He 59	*	He59		1939-12-01
+He 59	*	He59Wide	1939-12-01	
+He 60	*	He60		1939-12-01
+He 60	*	He60Wide	1939-12-01	
 London	*	London
 Stranraer	*	London
 Hector	*	Hind

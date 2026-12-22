@@ -2,12 +2,16 @@
 wait 1
 click @menu:Before_the_war
 wait 3
+click @read:away
+meet @tonight:away
+click @tonight:away
 key 4
 key space
 until 2520:00
 expect chancellery: Soldiers across the Rhine
 wait 0.5
 meet @answer:3
+meet @paper:where
 shot chancellery1
 click @answer:2
 click @decide:yes

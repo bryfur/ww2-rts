@@ -15,6 +15,8 @@
 'use strict';
 const word = document.getElementById('word'), canvas = document.getElementById('canvas');
 let stopped = false;
+window.ww2Said = [];                    // the game's first words, for whoever tests this page
+const note = t => { if (ww2Said.length < 300) ww2Said.push(t); };
 const tell = t => { word.textContent = t; word.classList.toggle('gone', !t); };
 const stop = t => { stopped = true; tell(t); };
 canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -42,8 +44,8 @@ async function files(FS) {
 var Module = {
     canvas,
     arguments: ['--data', '/map', ...given],
-    print: t => { console.log(t); if (/^WebGPU:/.test(t)) tell('Reading the war'); if (/^playing/.test(t)) tell(''); },
-    printErr: t => { console.error(t); if (/^ww2: /.test(t)) stop(t.slice(5).split('\n')[0].split('Error:')[0]); },
+    print: t => { console.log(t); note(t); if (/^WebGPU:/.test(t)) tell('Reading the war'); if (/^playing/.test(t)) tell(''); },
+    printErr: t => { console.error(t); note(t); if (/^ww2: /.test(t)) stop(t.slice(5).split('\n')[0].split('Error:')[0]); },
     ww2Lost: f => stop('The connection to the server is lost.\n' + f),
     onAbort: w => stop('The game has stopped: ' + w),
     preRun: [m => {
@@ -55,7 +57,16 @@ var Module = {
         FS.syncfs(true, () => files(FS).then(() => Module.removeRunDependency('files'), e => stop('A file could not be loaded.\n' + e.message)));
     }],
 };
+// Say it before 30 MB are loaded, and in words a player can use.
+async function lacks() {
+    const other = '\nA current Chrome or Edge on a computer with a graphics card of the last ten years can.';
+    if (!navigator.gpu) return 'This browser cannot draw the game: it has no WebGPU, or has it switched off.' + other;
+    const a = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }).catch(() => null);
+    if (!a) return 'This browser finds no graphics card it can use for WebGPU.' + other;
+    for (const f of ['float32-filterable', 'rg11b10ufloat-renderable']) if (!a.features.has(f)) return 'This graphics card, or its driver, cannot draw the game: it lacks ' + f + '.' + other;
+    if (!self.OffscreenCanvas) return 'This browser cannot run the game beside its page.' + other;
+}
 if (!self.crossOriginIsolated) stop('The server must send the headers\nCross-Origin-Opener-Policy: same-origin\nCross-Origin-Embedder-Policy: require-corp');
-else { const s = document.createElement('script'); s.src = 'ww2.js'; document.body.append(s); }
+else lacks().then(why => { if (why) { note('ww2: ' + why); stop(why); return; } const s = document.createElement('script'); s.src = 'ww2.js'; document.body.append(s); });
 </script>
 </html>

@@ -41,7 +41,24 @@ wait 0.5
 shot aims3
 key i
 wait 0.3
+# Kept and opened again: the two he has are still his, and the one put aside can not be signed twice.
+key Escape
+wait 0.3
+click @menu:Save
+expect saved war
+wait 1
+click @menu:Open
+wait 0.5
+click @save:1
+wait 2
+key i
+wait 0.5
 shot aims4
+meet @aims:aside:word
+meet @aims:aside:towns
+no @aims:sign:saar
+key i
+key 4
 key space
 until 62:00
 key 4

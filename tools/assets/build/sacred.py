@@ -45,6 +45,7 @@ ONION = [(.80, 0), (1.06, .32), (1.16, .66), (1.05, 1.05), (.74, 1.44), (.38, 1.
 HELM = [(1.05, 0), (.92, .35), (.98, .75), (.90, 1.1), (.55, 1.45), (.40, 1.62), (.40, 2.1), (.52, 2.2), (.42, 2.5), (.16, 2.9), (0, 3.4)]          # baroque: a bell, a lantern, a little onion
 def drum_dome(m, l, x, y, r, z0, high, wall, tint, roof, rtint, prof=ONION, n=12, win=True, east=True, cross_=1.6):
     """A drum with a dome on it."""
+    if l == 3 and r < 1.3: return m.pole((x, y, z0), (x, y, z0 + high + 2.4 * r), r, 0, 4, roof, rtint, .5, plain=True)
     lathe(m, l, x, y, [(r, z0), (r, z0 + high)], n, wall, tint, 1.0, math.pi / n, l > 5); q = [(p * r, z0 + high + h * r) for p, h in prof]; lathe(m, l, x, y, q, n, roof, rtint, .5)
     if win and l < 2:
         for a in range(4): c, s = math.cos(a * math.pi / 2), math.sin(a * math.pi / 2); w = min(.8, r * .55); t = high * .62; m.cell((x + c * (r + .02) + s * w / 2, y + s * (r + .02) - c * w / 2, z0 + high * .2), (-s, c, 0), (0, 0, 1), w, t, 'arch' if m.page else 'window4')

@@ -422,6 +422,48 @@ int main(int, char** argv) {
             Campaign plain = war();
             check(!plain.load(a.save()), "a war without an economy does not take it", 1);
         }
+        {   // Peace on the map: a division disbanded and one sent on leave lose nothing, and nobody is sent to replace those at home.
+            Campaign b = backed(shared);
+            b.timeline.clear();
+            b.units[0].id = "goes", b.units[1].id = "leave";
+            Change go, leave;
+            go.hour = 24 * 10, go.what = Change::Disband, go.id = "goes";
+            leave.hour = 24 * 10, leave.what = Change::Furlough, leave.id = "leave", leave.ready = 24 * 80;
+            b.changes = {go, leave};
+            run(b, 9);
+            const int64_t field = b.home.economy.field();
+            run(b, 13);
+            check(b.units[0].state == State::Disbanded && b.units[1].home && b.home.onLeave > 9000, "one division is disbanded, one on leave: men at home", double(b.home.onLeave));
+            check(b.home.economy.field() < field - 2 * 9000, "neither is with the field army: men fewer", double(field - b.home.economy.field()));
+            run(b, 62);
+            int64_t guns = 0, sent = 0;
+            for (auto& q : b.home.economy.months()) { sent += q.replaced; for (size_t i = 0; i < files.data->designs.size(); ++i) if (files.data->designs[i].kind == nation::FieldGun || files.data->designs[i].kind == nation::HeavyHowitzer) guns += q.lost[i]; }
+            check(guns == 0 && sent == 0, "no gun is written off and no replacement sent: pieces, men", double(guns + sent));
+            run(b, 90);
+            check(!b.units[1].home && b.units[1].men == b.units[1].start && b.home.onLeave == 0, "and the men on leave come back: men away", double(b.home.onLeave));
+        }
+        {   // A worn division is made up again behind the front, by the establishment of the day; what is new in it has seen nothing.
+            Campaign b = backed(shared);
+            b.timeline.clear(), b.changes.clear(), b.home.following = 0;
+            run(b, 2);
+            int one = -1;
+            for (size_t i = 0; i < b.units.size() && one < 0; ++i) if (b.units[i].nation == 1 && b.units[i].formation >= 0 && b.considerRest(int(i))) one = int(i);
+            check(one >= 0, "a division stands where it can rest", one);
+            if (one >= 0) {
+                auto& u = b.units[size_t(one)];
+                const int formation = u.formation, full = u.start;
+                u.men /= 2, u.guns /= 2, u.experience = 700;
+                b.home.countedGuns -= u.guns;                   // lost some time ago, and booked
+                const Reply r = b.rest(one);
+                check(r && b.resting(one) && !b.considerRest(one), "it goes to rest: days", r.march / 24.0);
+                check(b.home.economy.formations()[size_t(formation)].stage == nation::Formation::Refit, "and the economy has it", 1);
+                int days = 2;
+                while (b.resting(one) && days < 140) run(b, ++days);
+                const auto& v = b.units[size_t(one)];
+                check(v.state != State::Mobilising && v.men > full * 9 / 10 && days > 20 && days < 90, "it is back, filled up: days", days - 2);
+                check(v.experience < 640 && v.experience > 400, "and knows less than it did: experience", v.experience);
+            }
+        }
         {   // Divisions raised arrive; one given up leaves, and is not counted as lost.
             Campaign b = backed(shared);
             b.home.following = 0;

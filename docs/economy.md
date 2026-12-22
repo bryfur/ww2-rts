@@ -8,8 +8,9 @@ clocks; only `load.cpp` reads files, and the sheet on screen is in `src/nation/l
     out/economy --report --month 1940-05     the monthly report in words
     out/economy --series power,armed,comfort any figures by month, tab-separated
     out/economy --shops                      factory floor by branch and what held each one back
+    out/economy --conference                 what each office asked for each quarter, got, and could not do
     out/economy --set floor.tanks=120        hold a decision from the first day; --keys lists them all
-    out/economy --fit                        find again the shares that follow history (rewrites choices_history.tsv)
+    out/economy --fit                        find again the shares that follow history (rewrites the rows marked `fit` in choices_history.tsv)
     out/test_economy                         the checks
     out/ww2, then tap E                      the sheet; WW2_ECONOMY=1940-06:1 opens it at a month and page, for pictures
 
@@ -38,16 +39,51 @@ clocks; only `load.cpp` reads files, and the sheet on screen is in `src/nation/l
   fighting at Narvik, the attack on the Soviet Union and Romania's change of side shut others. Most must be paid for with steel.
 - **Divisions** take men, weapons and lorries out of the depots and train for weeks. They wait for 85 % of their weapons;
   after half as long again they go with 60 %, and the news says they are weak. Sent half trained, they lose more men.
+  One given up hands men and weapons back; men on leave work at home and return; the light divisions of 1939 can be turned into
+  Panzer divisions (`types.tsv`, `becomes`), as they were, and keep their men and weapons.
+- **Establishments** are real: `establishments.tsv` names a pattern of data/oob for each kind of division and the day it comes into use, and its weapons are added up
+  from the companies of `data/oob/structure.tsv`, the same that stand on the battlefield. A division refitted is changed to the pattern of the day.
+- **Rest.** `refit()` takes a division home for three to six weeks of drill, longer when men or weapons are missing. On the campaign map `Campaign::rest()` does it: by a railway,
+  50 km behind the front. The men who join it have seen nothing, so its experience falls. The page Divisions lists the worn ones.
+- **Old or new.** `olds` keeps back for the field army a share of what it lacks before new divisions get anything. `cadre` gives a new division a tenth of its men from old ones:
+  it is ready a quarter sooner, and they lose their best. Both are ours, and history's plan uses neither.
 - **What the army is worth** is said in full divisions: their number, times men, weapons, shells and fuel, and training
   against what they should have. The weights are ours. Aircraft count as far as they get spirit.
 - **Civilian life** is food, goods, trades, warmth and fuel. When it falls too low, work slackens.
 
+## The steel conference
+
+On the first day of each quarter seven offices ask for steel: army, air force, navy, railway, exports, building, civilians. `conference()` says what
+each asks, what a plan gives it and what it then cannot make. A shop asks for what its hands and floor could have worked last month and the floor that
+is coming, more when shells, weapons or wagons were short, and all of them 15 % on top (ours): together always more than there is. What is missing
+is reckoned only up to what the shops can work. `allot()` turns the seven amounts into the plan's shares of steel and moves the floor to match, so
+that the other pages stay true as details. The allotment can be changed on any day; floor that moves still stands idle for four months.
+
+One programme (ammunition, tanks, aircraft, U-boats, railway) can be called urgent: its share of steel and floor counts half as much again and its floor
+may grow twice as fast. The others slip. With two urgent each gets a quarter of that, with three a ninth. These sizes are ours; history's plan has none.
+From July 1940, half a year on: ammunition 63,000 t a month becomes 88,000, beside urgent tanks 75,000; tanks 229 become 268, beside ammunition
+238; wagons fall from 3,000 to 2,600 when ammunition is urgent.
+
 ## Forced labour, plunder and persecution
 
 Foreign workers and prisoners of war were part of this labour force, most by force. Their number is read from
-`curves.tsv` by the calendar. No decision, conquest or loss changes it, no key sets it, and a test makes sure of that. The
-monthly report states it every month, together with what was done to people at that time (`facts.tsv`, with sources). The
-rules never read that file. Fuel, copper, rubber and wagons taken from occupied countries are events, marked as such.
+`curves.tsv` by the calendar. No decision, conquest or loss changes it, no key sets it, and a test makes sure of that.
+
+Every monthly report says what was taken and from whom (fuel, rubber, metals, wagons, engines, and the share of steel, ore and coal that comes from seized
+works), and what share of the hours in each trade foreigners and prisoners worked. That share is their part of the hands; how they divide between trades
+is our estimate. The sheet shows these lines in its left column and foreign workers in the forecast. Nothing here can be ordered or refused.
+
+`facts.tsv` is the record: what Germany and its helpers did, month by month, with the perpetrators named, a source for each line, `confidence` where it is
+not high and `place` where it is one place. Every month from September 1939 to April 1945 has a line, and a test checks that. `by` names another state
+when its forces or police did it (Soviet Union, Finland, Hungary, Italy, France); the report prints those apart. The rules never read this file. It is
+history's, even when the campaign goes another way, and the report says that it is not complete.
+
+**Food** (`food.tsv`) is taken from Poland, from the west and north, and from the Soviet Union as far as those lands are held: 25 million tonnes of grain's worth in five years
+(KLATT; how it divides is ours). It feeds the forces and Germany, and without it Germans eat a fifth less. Foreign workers eat less than Germans in the reckoning, by the scale of
+October 1942 (BRECHER). Neither is anybody's decision. The report says how much, from whom, and that people starved for it.
+
+**The end.** When Germany has no army left, or 8 May 1945 is past, the sheet opens by itself with a reckoning: first what Germany and its helpers did and what this economy took,
+then what others did, and only then how this war went (`reckoning()`).
 
 ## For the campaign
 
@@ -78,8 +114,9 @@ Every row names a key from `sources.tsv`; `ours` means we made the figure up to 
 | `history.tsv` | What really happened, to compare with. Only `--fit` steers by it |
 | `start.tsv` | Stocks, plants and people on 1 September 1939, and the constants of the rules |
 | `designs.tsv` | Models: date, price, metals, building time, pieces at the start |
-| `regions.tsv`, `routes.tsv` | Where plants stand; what comes in and how |
-| `types.tsv`, `cohorts.tsv` | Establishments; births by year |
+| `regions.tsv`, `routes.tsv` | Where plants stand, and from whom they were taken; what comes in and how |
+| `types.tsv`, `establishments.tsv` | Kinds of division; what they consist of, by date |
+| `food.tsv`, `cohorts.tsv` | Food taken from others; births by year |
 | `curves.tsv`, `pipeline.tsv` | What changes with the calendar; plants already being built |
 | `choices_history.tsv` | Germany's decisions. Rows with source `fit` were found by `--fit` |
 | `events_history.tsv` | The war as it went, for running alone |
@@ -87,8 +124,8 @@ Every row names a key from `sources.tsv`; `ours` means we made the figure up to 
 
 ## How close it comes, and what that is worth
 
-Steel, ammunition, tanks and aircraft stay within 20 % of the sourced yearly figures up to 1943 (aircraft of 1944 are 25 % under). This is no proof:
-our constants and the shares marked `fit` were chosen so that it would. It shows that the rules can carry the
+`out/economy` counts apart: 201 of 215 figures that were put in or fitted come within 20 %, 80 of 90 that follow from the rules, 3 of 3 that are ours.
+Steel, ammunition, tanks, aircraft and lorries are within 20 % in every period compared. This is no proof: our constants and the shares marked `fit` were chosen so that it would. It shows that the rules can carry the
 historical war with one set of shares that add up to a whole, and gives a base from which other decisions depart.
 
 ## Decisions
@@ -101,10 +138,17 @@ is better than another in everything.
 
 ## Known faults
 
-- Ore stocks run 30 to 55 % under the sourced figures up to 1942 and are three times too high at the end of 1944, stocks of aviation spirit 37 to 47 % under from late 1941 (74 % at the end of 1944).
+- More than 20 % off: ore in store at the end of 1940 and 1941, 30 and 28 % under; diesel oil at the end of 1942, 47 % over; petrol and diesel oil at the end of 1944, 32 % over and 30 % under;
+  U-boats of 1939, 1940 and some months later; support tanks of January 1942; the Panzer I and III held in April 1940, 21 and 27 % over. `out/test_economy` prints the list.
+- How ore, fuel and steel of 1944 come out is partly put in: French ore that stops coming (`bomb.oremines`), the share of aviation spirit, and fuel saved in the autumn.
+- Steel from July 1944 on is pressed down by our own figures for the bombing. Each of those rows in `events_history.tsv` says what it was before and why it was changed.
+- `history.tsv` has two series for the army's strength in 1944. 7.4 million counts the Waffen-SS, 6.5 million does not. We compare with both, and the run lies between them.
+- Grain is largely our invention: harvests are set so that Germans eat nine tenths of what they ate before the war (KLATT).
+- The prisoners of the concentration camps are not in the labour figures. The report gives their number.
+- The record is weak in places: rows with the source `WP_EVENTS` or `WP_NKVD` rest on Wikipedia alone. Lower counts for Wola and the number of Italian internees who died were seen only as others quote them. The bombing of cities, by either side, is not in it.
 - About 600,000 t of copper came from occupied countries (SCHERNER, our reckoning). The report says so; the rules do not follow it, so copper is tighter here than it was.
-- Too much ammunition is left over: 3.3 million tonnes at the end of 1944. Output has a source, the use by the army from 1942 has one; what flak and bombers used is ours and probably too low.
-- The field army is short of a third of its men from autumn 1944; how short it really was we have not sourced.
+- Too much ammunition and copper is left over: 3.3 million and 330,000 tonnes at the end of 1944. Output has a source, the use by the army from 1942 has one; what flak and bombers used is ours and probably too low.
+- The field army is short of a third of its men in September 1944 and of more later; how short it really was we have not sourced.
 - Weapons by the quarter can be 50 % off: the sharp cut of late 1941 comes too late.
 - No monthly figures for steel, ammunition or most tank models were found for 1939 to 1941; those are compared by the year. Ammunition late in 1939 is our estimate.
 - Nickel, tungsten, chrome and manganese, money and prices, and the work of occupied factories are not followed.

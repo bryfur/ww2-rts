@@ -52,9 +52,13 @@ def boards(m, pts, along, n, mat='dark', w=.008):
             t = i / n; p, q = a.lerp(d, t), b.lerp(c, t); s = (d - a).normalized() * w / 2; m.poly([p - s + nr, q - s + nr, q + s + nr, p + s + nr])
 
 
-def bed(m, x0, x1, w, z, side, planks=3, t=.035, floor_planks=9, front=0.0, mat='paint', posts=3, tail=True):
+BED = 'paint'           # what load beds are made of; a wreck shows the burnt wood (wreck.py)
+
+
+def bed(m, x0, x1, w, z, side, planks=3, t=.035, floor_planks=9, front=0.0, mat=None, posts=3, tail=True):
     """a load bed with drop sides: floor at z, boards `side` high, iron straps. x0 the rear end, x1 the front"""
-    with m.last(): m.box(x0, x1, -w, w, z - .09, z + side, False)
+    mat = mat or BED
+    with m.last(), m.of(mat): m.box(x0, x1, -w, w, z - .09, z + side, False)
     with m.of(mat):
         with m.core(): m.box(x0, x1, -w, w, z - .09, z)
         with m.core(2):
@@ -92,6 +96,14 @@ def tilt(m, x0, x1, w, z0, z1, hoops=4, mat='canvas', arch_h=.18, back=True):
         with m.of(mat):                                               # its inside, as far as one sees in
             for (y0, a), (y1, b) in zip(prof, prof[1:]): m.poly([(x0, y0, a), (x0 + .17, y0 * .975, z0 + (a - z0) * .96), (x0 + .17, y1 * .975, z0 + (b - z0) * .96), (x0, y1, b)])
         tarp(m, x0 + .02, 0, w * 1.7, .06, 'y', z=z1 - arch_h * .9)
+
+
+def open_bed(m, x0, x1, w, z, side):
+    """canvas and hoops taken down and tied to the head board; the load comes from the game, at the place `load`"""
+    tarp(m, x1 - .13, 0, w * 1.75, .10, 'y', 3, z=z + side - .02)
+    with m.of('wood'), m.fine():
+        for k in range(3): m.tube([(x0 + .3, w - .09 - k * .04, z + .03), (x1 - .3, w - .09 - k * .04, z + .03)], .018, 4)
+    m.model.place('load', ((x0 + x1) / 2 - .10, 0, z))
 
 
 def crates(m, x, y, z, items, mat='wood'):

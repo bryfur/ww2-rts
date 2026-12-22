@@ -7,15 +7,18 @@
 #include <cstdlib>
 #include <filesystem>
 #include <map>
+#include "../render/pack.cpp"
 #include "../sound/fire.cpp"
 #include "../sound/raid.cpp"
 #include "cast.cpp"
 #include "eyes.hpp"
 #include "field.cpp"
 #include "land.cpp"
+#include "looks.cpp"
 #include "models.cpp"
 #include "relics.hpp"
 #include "roads.cpp"
+#include "verdict.cpp"
 #include <chrono>
 #include <fstream>
 #include <sstream>
@@ -68,13 +71,30 @@ int main() {
         std::string line;
         int kits = 0, own = 0;
         std::vector<std::string> missing;
+        // A thing has a model of its own if C++ builds it, or if the file from Blender holds all that looks.tsv names for it.
+        render::Pack pack;
+        std::string why;
+        const char* file = std::getenv("WW2_MODELS");
+        const bool packed = pack.open(file ? file : data + "/models.pack", why);
+        if (!packed) printf("no file of models (%s): only names are checked\n", why.c_str());
+        int looked = 0;
+        std::vector<std::string> awaited;                       // named in looks.tsv, and not in the file yet
+        std::string country;
+        auto looks = [&](const std::string& name) {
+            const uint16_t l = units::lookOf(name, country);
+            if (!l) return false;
+            std::istringstream some(units::lookName(l));
+            bool any = !packed;
+            for (std::string n; some >> n;) if (packed) { if (pack.find(n) >= 0) any = true; else if (std::find(awaited.begin(), awaited.end(), n) == awaited.end()) awaited.push_back(n); }
+            return looked += any, any;
+        };
         while (std::getline(table, line)) {
             if (line.empty() || line[0] == '#' || line.rfind("company_type\t", 0) == 0) continue;
             std::vector<std::string> cell;
             for (std::stringstream in(line); std::getline(in, line, '\t');) cell.push_back(line);
             if (cell.size() < 7 || cell[2] == "in game") continue;     // those are checked above, as the battle has them
             units::Kit k;
-            k.name = cell[0], k.nation = cell[1] == "Germany" ? units::German : cell[1] == "Poland" ? units::Polish : units::Soviet, k.men = std::atoi(cell[4].c_str());
+            k.country = country = cell[1], k.name = cell[0], k.nation = cell[1] == "Germany" ? units::German : cell[1] == "Poland" ? units::Polish : units::Soviet, k.men = std::atoi(cell[4].c_str());
             static const std::pair<const char*, sim::Branch> branches[] = {{"Rifle", sim::Branch::Rifle}, {"Cavalry", sim::Branch::Cavalry}, {"MotorRifle", sim::Branch::MotorRifle}, {"MachineGun", sim::Branch::MachineGun}, {"AntiTank", sim::Branch::AntiTank},
                 {"Artillery", sim::Branch::Artillery}, {"AntiAir", sim::Branch::Artillery}, {"Tank", sim::Branch::Tank}, {"ArmouredCar", sim::Branch::ArmouredCar}, {"Tankette", sim::Branch::Tankette}, {"Engineer", sim::Branch::Engineer}};
             bool known = false;
@@ -92,16 +112,18 @@ int main() {
             for (auto& it : c.items) men += units::man(it.model);
             if (k.vehicles.empty() && men != k.men) fail(k.name + " has " + std::to_string(men) + " figures for " + std::to_string(k.men) + " men");
             auto count = [&](units::Item::Role role, int group) { return int(std::count_if(c.items.begin(), c.items.end(), [&](auto& it) { return it.role == role && it.group == group; })); };
-            for (auto& v : k.vehicles) { bool yes; units::vehicleModel(v.name, k.nation, yes); own += yes; if (!yes) missing.push_back(v.name); if (count(units::Item::Fighting, v.group) != v.count) fail(k.name + " has the wrong number of " + v.name); }
-            for (auto& w : k.weapons) { bool yes; units::Heavy h; if (!units::weaponModel(w.name, k.nation, h, yes)) continue; own += yes; if (!yes) missing.push_back(w.name); if (count(units::Item::Weapon, w.group) != w.count) fail(k.name + " has the wrong number of " + w.name); }
+            for (auto& v : k.vehicles) { bool yes; units::vehicleModel(v.name, k.nation, yes), yes |= looks(v.name); own += yes; if (!yes) missing.push_back(v.name); if (count(units::Item::Fighting, v.group) != v.count) fail(k.name + " has the wrong number of " + v.name); }
+            for (auto& w : k.weapons) { bool yes; units::Heavy h; if (!units::weaponModel(w.name, k.nation, h, yes)) continue; yes |= looks(w.name); own += yes; if (!yes) missing.push_back(w.name); if (count(units::Item::Weapon, w.group) != w.count) fail(k.name + " has the wrong number of " + w.name); }
         }
         lacking = int(missing.size());
         bad += lacking;                                         // on a line of their own, or they would hide everything else
-        printf("no model of their own:");
+        printf("named in looks.tsv, not in the file:");
+        for (auto& n : awaited) printf(" %s", n.c_str());
+        printf("\nno model of their own:");
         for (size_t k = 0; k < missing.size(); ++k) printf("%s %s", k ? "," : "", missing[k].c_str());
         puts("");
         if (kits < 40) fail("data/oob/company_types.tsv is not there, or has shrunk");
-        printf("%d company types to come, %d weapons and vehicles in them with models of their own, %zu without\n", kits, own, missing.size());
+        printf("%d company types to come, %d weapons and vehicles in them with models of their own, %zu without; %d go by a look\n", kits, own, missing.size(), looked);
         // Names without a model get something of the same side and sort.
         bool yes;
         units::Heavy h;
@@ -436,6 +458,7 @@ int main() {
     f.sync(w, w, false);
     size_t places = 0, stuck = 0, wet = 0, passes = 0, brushed = 0, jumps = 0, moved = 0, edges = 0;
     std::vector<std::vector<std::pair<float, float>>> ends(w.companies.size());
+    size_t machines = 0, shotAt = 0, late = 0, off = 0, driven = 0, inside = 0, sideways = 0, met = 0, own = 0, still = 0, lastFallen = 0, ways[4][3] = {};
     for (int minute = 0; minute < 700; ++minute) {               // 100 minutes, then by beats and minutes in turn
         sim::Battle before = w;
         if (minute < 100) w.step(); else onward(w);
@@ -443,6 +466,20 @@ int main() {
         const int known = f.land.tiles();
         for (size_t i = 0; i < w.companies.size(); ++i) if (!w.companies[i].gone()) for (int q = 0; q < 9; ++q) f.land.load(world, scene.x + w.companies[i].x / 10 + (q % 3 - 1) * 450, scene.y + w.companies[i].y / 10 + (q / 3 - 1) * 450);
         f.beat(before, w);
+        // Every machine that is lost is hit by a shot of the list, in that second and at that place.
+        for (size_t q = std::min(lastFallen, f.fallen.size()); q < f.fallen.size(); ++q) {
+            const units::Fallen& o = f.fallen[q];
+            if (o.kind != units::Fallen::Burnt && o.kind != units::Fallen::Broken) continue;
+            ++machines;
+            double best = 1e9, away = 0;
+            for (auto& v : f.volleys) for (auto& r : v.shots) if (r.s.kill) {
+                const double t = std::fabs(v.from + double(r.s.at) + double(r.s.flight) - double(o.born) * 60), d = std::hypot(double(r.s.tx - o.x - o.ox), double(r.s.ty - o.y - o.oy));
+                if (t + d < best) best = t + d, away = d;
+            }
+            if (best > 100) continue;                           // grenades and bombs
+            ++shotAt, late += best - away > 0.6, off += away > 3;
+        }
+        lastFallen = f.fallen.size();
         for (size_t i = 0; i < w.companies.size(); ++i) {
             if (w.companies[i].gone() || f.tracks[i].cast->travel == units::Travel::Rail) { ends[i].clear(); continue; }
             const units::Track& t = f.tracks[i];
@@ -472,8 +509,43 @@ int main() {
             }
             ends[i] = std::move(now);
         }
+        // Vehicles: none in a house, none sideways, none in another.
+        std::vector<std::array<float, 4>> seen_[6];
+        for (size_t i = 0; i < w.companies.size(); ++i) {
+            const units::Track& t = f.tracks[i];
+            if (w.companies[i].gone() || t.cast->travel == units::Travel::Rail) continue;
+            const auto& bodies = f.bodies(int(i));
+            for (size_t k = 0; k < bodies.size(); ++k) {
+                const auto& it = t.cast->items[k];
+                if (t.out[k] || (it.role != units::Item::Fighting && it.role != units::Item::Transport) || it.model == units::Bicycle || it.model == units::Motorcycle) continue;
+                float px = 0, py = 0;
+                for (int q = 0; q <= 20; ++q) {
+                    float x, y, h;
+                    bool go;
+                    f.at(int(i), k, float(q) / 20, 1, x, y, h, go);
+                    if (q && go && std::hypot(x - px, y - py) > 0.4f) {
+                        const float slip = std::fabs(std::remainder(std::atan2(y - py, x - px) - h, 6.28318f));
+                        const bool in = f.land.clearance(x, y, 0.5f) < -0.2f, skids = std::min(slip, 3.14159f - slip) > 0.6f;
+                        const int how = bodies[k].led ? 0 : bodies[k].drive >= 0 ? 1 : bodies[k].host >= 0 ? 2 : 3;
+                        ++driven, inside += in, sideways += skids, ++ways[how][0], ways[how][1] += in, ways[how][2] += skids;
+                    }
+                    if (q % 4 == 0) seen_[q / 4].push_back({x, y, float(i), float(go)});
+                    px = x, py = y;
+                }
+            }
+        }
+        for (auto& l : seen_) {
+            std::sort(l.begin(), l.end());
+            for (size_t a = 0; a < l.size(); ++a) for (size_t b = a + 1; b < l.size() && l[b][0] - l[a][0] < 2; ++b) if (std::fabs(l[b][1] - l[a][1]) < 2 && (l[a][3] > 0 || l[b][3] > 0)) ++met, own += l[a][2] == l[b][2], still += l[a][3] == 0 || l[b][3] == 0;
+        }
     }
     printf("%zu places among %d tiles: %zu in a trunk or a wall, %zu in water; %zu moves, %.2f %% of the way too close; %zu men at a wood's edge\n", places, f.land.tiles(), stuck, wet, moved, 100.0 * double(brushed) / double(passes), edges);
+    printf("%zu machines lost, %zu of them shot: %zu not in that second, %zu not at that place\n", machines, shotAt, late, off);
+    printf("vehicles under way, looked at %zu times: %zu in a house, %zu sideways, %zu in one another, %zu of one company, %zu with one that stands\n", driven, inside, sideways, met, own, still);
+    for (int q = 0; q < 4; ++q) printf("    %-14s %zu, %zu in a house, %zu sideways\n", (const char*[]){"on a road", "driving", "behind another", "else"}[q], ways[q][0], ways[q][1], ways[q][2]);
+    if (!shotAt || late || off || shotAt * 10 < machines * 7) fail("shots and losses do not agree");
+    if (inside * 5000 > driven) fail("vehicles drive through houses");
+    if (sideways * 300 > driven) fail("vehicles slide sideways");
     printf("in cover: %zu behind houses, %zu behind walls, %zu in ditches\n", hidden[1], hidden[2], hidden[3]);
     if (!hidden[1] || !hidden[3] || wrongly * 20 > hidden[1] + hidden[2] + hidden[3]) fail(std::to_string(wrongly) + " take cover on the wrong side");
     if (jumps) fail(std::to_string(jumps) + " figures jump among the trees");

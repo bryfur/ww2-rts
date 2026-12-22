@@ -1,9 +1,15 @@
 # script and arguments, one run a line (tools/assets/make)
 lefh18.py
 wagons.py hf1
+wagons.py hf1_1
+wagons.py hf1_2
 wagons.py hf7
 wagons.py polish
+wagons.py polish_1
+wagons.py polish_2
 wagons.py peasant
+wagons.py peasant_1
+wagons.py peasant_2
 wagons.py biedka
 wagons.py taczanka
 limbers.py german
@@ -87,3 +93,7 @@ aa.py flak36
 aa.py hotchkiss25
 at2.py f22
 at2.py c105
+props.py bomb
+props.py arms
+trains.py flatcar
+aa.py platform97

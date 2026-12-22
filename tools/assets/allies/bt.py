@@ -115,8 +115,8 @@ def hull(M, kind, s):
 
 
 def make(kind='Bt7'):
-    kind = {'BT5': 'Bt5', 'BT7': 'Bt7'}.get(kind, kind); s = SPEC[kind]
-    M = Model(kind, mats.common({'paint': paint(mud_top=.8)}))
+    kind, _, rich = kind.partition('.'); kind = {'BT5': 'Bt5', 'BT7': 'Bt7'}.get(kind, kind); s = SPEC[kind]
+    M = Model(kind + _ + rich, mats.common({'paint': paint(mud_top=.8)}))
     hull(M, kind, s)
     ix, iz, ir = s['idler']; sx, sz, sr = s['sprocket']; W = s['wheels']; r, zw = s['r'], s['zw']
     path = belt([(sx, sz, sr)] + [(x, zw, r + .01) for x in W[::-1]] + [(ix, iz, ir)] + [(x, zw, r) for x in W])
@@ -133,6 +133,7 @@ def make(kind='Bt7'):
         t, gz = cyl_turret(M, .57, 0, 1.53, 2.14, .645, .98, .34, 1.69, open_='l')
         gun45(M, .57 + .46, 0, gz, .30)
     M.place('exhaust', (-2.62, .36, 1.69) if kind == 'Bt7' else (-2.3, .5, 1.25), turn=math.pi); M.place('hitch', (-2.7 if kind == 'Bt7' else -2.35, 0, .75), turn=math.pi); M.place('smoke', (-1.6, 0, 1.7))
+    if rich: import stow; stow.more(M, kind)
     return M
 
 

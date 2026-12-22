@@ -209,6 +209,7 @@ def main(only=None):
     def co(N, L): t = image(N, L, fs); return mul(N, L, t.outputs[0], attr(N, 'col').outputs[0]), image(N, L, fb).outputs[1]
     def cw(N, L): t = image(N, L, fs); return t.outputs[0], t.outputs[1]
     kinds = [k for k in KINDS if (not only or k in only) and trees.of(k)]
+    if not kinds: raise SystemExit(f'no kind of tree is called {only}')          # rather than an empty page
     def shot(kind, part, objs, mats, cx, cy, wide):
         _, _, w, h = cellof(kind, part); wide = wide * w / (w - 2 * INSET); b, o, n = photo(objs, mats, w * 2, h * 2, cx, cy, wide); half = lambda a: (a[::2, ::2] + a[1::2, ::2] + a[::2, 1::2] + a[1::2, 1::2]) / 4
         def flat(a): a = a.copy(); a[..., :3] *= a[..., 3:]; a = half(a); a[..., :3] /= np.maximum(a[..., 3:], 1e-4); return a
@@ -233,4 +234,4 @@ def main(only=None):
             if not isinstance(c, tree.Crown): continue
             m = tree.Card(); c.wood(m, c.limb, 6, .1); c.cards(m, c.count[0], c.card, ('spray0', 'spray1')); o = m.object('top', col, 'trees'); shot(k, c.top, [o], cards, 0, 0, 2 * c.reach()); bpy.data.objects.remove(o); print(n, 'from above', flush=True)
     save(); print('page of trees painted')
-if __name__ == '__main__': a = [q for q in sys.argv[sys.argv.index("--") + 1:] if q]; main(a[0].split(',') if a else None); start(); export_atlas('trees', True)
+if __name__ == '__main__': a = [q for q in sys.argv[sys.argv.index("--") + 1:] if q and q[0] != '-']; main(a[0].split(',') if a else None); start(); export_atlas('trees', True)

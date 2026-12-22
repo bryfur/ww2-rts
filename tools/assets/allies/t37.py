@@ -23,15 +23,14 @@ def mg_turret(M, cx, cy, r, z0, z1, z2, gun_z):
             with t.frame((0, s * r, gun_z + .03), (1, 0, 0), (0, s, 0)):
                 t.disc(.035, .03, 6); t.box(-.12, -.05, -.015, .015, 0, .015, False)
         with t.at((0, 0, z2)):
-            o = [(x, y) for x, y in circle(r * .66, 14) if x < .02]; opening(t, o); lid(t, o, -.01, 105, .018)
-            for y in (-.12, .12): t.hinge(0, y, .09, .014, 90)
-            t.handle(.12, 0, rz=90)
+            o = circle(r * .70, 14); opening(t, o); lid(t, o, r * .70, 105, .018)
+            for y in (-.10, .10): t.hinge(r * .71, y, .09, .014, 90)
     g = M.part('gun', (cx + r + .02, cy + .05, gun_z), 'turret')
     with g.at((cx + r + .02, cy + .05, gun_z)):
         with g.at((0, 0, 0), ry=90): g.disc(.10, .045, 12); g.dome(.07, .05, 10, 2, .04)
         with g.at((.08, 0, 0)): mg(g, .34, .012, .022)
         g.far_tube((.05, 0, 0), (.40, 0, 0), .025, .02)
-    M.place('muzzle', (cx + r + .44, cy + .05, gun_z), 'gun'); M.place('muzzle_mg', (cx + r + .44, cy + .05, gun_z), 'gun'); M.place('hatch_commander', (cx - .10, cy, z2), 'turret')
+    M.place('muzzle', (cx + r + .44, cy + .05, gun_z), 'gun'); M.place('muzzle_mg', (cx + r + .44, cy + .05, gun_z), 'gun'); M.place('hatch_commander', (cx, cy, z2), 'turret')
 
 
 def hull37(m, w):

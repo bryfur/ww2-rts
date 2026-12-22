@@ -239,9 +239,8 @@ def _(ch):                                      # wound from the ankle to the kn
 HEAD_Z = (1.44, 1.78)
 
 
-@chart('head', 768, 640)
-def _(ch):
-    """Round about as phi from the back over the right to the left; a face of about thirty, unshaved for two days."""
+def face(ch, soft):
+    """Round about as phi from the back over the right to the left; a face of about thirty, unshaved for two days; soft: a woman's or a child's."""
     u, v = (np.arange(ch.w) + 0.5) / ch.w, 1 - (np.arange(ch.h) + 0.5) / ch.h
     a = np.broadcast_to((u - 0.5) * TAU, (ch.h, ch.w))                  # 0 in front, left is positive
     z = np.broadcast_to((HEAD_Z[0] + v * (HEAD_Z[1] - HEAD_Z[0]))[:, None], (ch.h, ch.w))
@@ -252,9 +251,9 @@ def _(ch):
     red = g(m - 0.62, 0.30) * g(z - 1.630, 0.022) * 0.8 + g(a, 0.16) * g(z - 1.628, 0.014) * 0.7 + g(m - 1.55, 0.12) * g(z - 1.655, 0.035) * 0.6
     skin *= 1 - red[..., None] * np.array([0.0, 0.22, 0.24])
     beard = smooth(1.625, 1.60, z + 0.012 * np.cos(a * 1.2)) * smooth(1.548, 1.565, z) * smooth(1.45, 1.2, m)
-    skin *= 1 - beard[..., None] * np.array([0.26, 0.24, 0.20])
-    dark = 1 - 0.55 * g(m - 0.34, 0.24) * g(z - 1.674, 0.013)           # eye sockets
-    dark = dark * (1 - 0.50 * g(m - 0.15, 0.065) * g(z - 1.648, 0.028)) * (1 - 0.30 * g(m - 0.85, 0.22) * g(z - 1.605, 0.022)) * (1 - 0.42 * g(a, 0.17) * g(z - 1.617, 0.0045))
+    skin *= 1 - (0 if soft else 1) * beard[..., None] * np.array([0.26, 0.24, 0.20])
+    dark = 1 - (0.38 if soft else 0.55) * g(m - 0.34, 0.24) * g(z - 1.674, 0.013)           # eye sockets
+    dark = dark * (1 - 0.50 * g(m - 0.15, 0.065) * g(z - 1.648, 0.028)) * (1 - (0.08 if soft else 0.30) * g(m - 0.85, 0.22) * g(z - 1.605, 0.022)) * (1 - 0.42 * g(a, 0.17) * g(z - 1.617, 0.0045))
     dark = dark * (1 - 0.22 * g(m - 0.42, 0.07) * g(z - 1.612, 0.016)) * (1 - 0.25 * g(a, 0.20) * g(z - 1.583, 0.005))
     dark = dark * (1 - 0.55 * smooth(1.556, 1.535, z) * smooth(1.6, 0.9, m)) * (1 + 0.22 * g(a, 0.06) * g(z - 1.640, 0.026)) * (1 + 0.18 * g(m - 0.62, 0.22) * g(z - 1.647, 0.010))
     skin = np.clip(skin * dark[..., None] * (1 + 0.07 * n1[..., None]), 0, 1)
@@ -265,8 +264,8 @@ def _(ch):
     put(smooth(1.5, 0.9, e), srgb('#b9ada0'))
     put(smooth(0.066, 0.052, np.hypot((m - 0.345) * 0.095, z - 1.668) * 10), srgb('#3c4650'))
     put(g(z - 1.6755 + ((m - 0.345) * 0.022) ** 2 * 14, 0.0022) * (np.abs(m - 0.345) < 0.17) * 0.9, srgb('#2a1c14'))
-    put(g(z - 1.692 + (m - 0.30) ** 2 * 0.035, 0.0042) * smooth(0.60, 0.50, m) * smooth(0.10, 0.17, m) * 0.75, srgb('#3a2a1c'))
-    put(g(z - 1.6005 - 0.003 * np.cos(a * 14) * (m < 0.2), 0.0048) * smooth(0.30, 0.20, m) * 0.6, srgb('#9a5a4c'))
+    put(g(z - 1.692 + (m - 0.30) ** 2 * 0.035, 0.0042) * smooth(0.60, 0.50, m) * smooth(0.10, 0.17, m) * (0.45 if soft else 0.75), srgb('#3a2a1c'))
+    put(g(z - 1.6005 - 0.003 * np.cos(a * 14) * (m < 0.2), 0.0048) * smooth(0.30, 0.20, m) * (0.85 if soft else 0.6), srgb('#a4544a' if soft else '#9a5a4c'))
     put(g(z - 1.6015, 0.0013) * smooth(0.31, 0.24, m) * 0.8, srgb('#4c241e'))
     ear = ((m - 1.56) / 0.15) ** 2 + ((z - 1.655) / 0.031) ** 2
     out[..., :3] *= (1 - 0.35 * np.exp(-((ear - 1) / 0.35) ** 2) - 0.25 * smooth(0.5, 0.1, ear))[..., None]
@@ -276,6 +275,16 @@ def _(ch):
     put(hair, srgb('#3a2a1e') * 1.0)
     out[..., :3] *= np.where(hair > 0.5, strand, 1)[..., None]
     return np.clip(out, 0, 1)
+
+
+@chart('head', 768, 640)
+def _(ch):
+    return face(ch, False)
+
+
+@chart('head_soft', 768, 640)
+def _(ch):
+    return face(ch, True)
 
 
 @chart('hand', 256, 256)
@@ -432,8 +441,8 @@ def _(ch):                                      # the gas mask's fluted tin; u r
 def _(ch):                                      # the pack's flap of calf skin, hair on
     out = stuff(ch, 69, 7, 0.25, 0.10, (2, 0.7))
     n = noise((ch.h, ch.w), 3, 70, 3)
-    k = smooth(0.12, 0.2, n)[..., None] * 0.8
-    out[..., :3] = out[..., :3] * (1 - k) + out[..., :3] * np.array([1.6, 1.7, 1.8]) * k
+    k = smooth(0.12, 0.2, n)[..., None] * 0.7
+    out[..., :3] = out[..., :3] * (1 - k) + out[..., :3] * np.array([1.25, 1.42, 1.65]) * k     # paler, not redder
     rim(out, 0.05, 0.6)
     return np.clip(out, 0, 1)
 
@@ -550,9 +559,14 @@ def _(ch):
     return lower(ch, 104, closed=False, fall=1.5).finish(1.1)
 
 
-@chart('coat_upper', 1024, 512)
+@chart('coat_upper', 768, 512)
 def _(ch):                                      # a greatcoat with two rows of buttons
     return upper(ch, 105, None, 'two rows', 4, BRONZE, 0.8).finish(0.9, 0.07)
+
+
+@chart('capote_upper', 768, 512)
+def _(ch):                                      # the French greatcoat of 1938, with one row
+    return upper(ch, 112, None, 'row', 5, BRONZE, 0.8).finish(0.9, 0.07)
 
 
 @chart('coat_skirt', 1024, 512)
@@ -560,17 +574,17 @@ def _(ch):                                      # and its long skirt, slit behin
     return lower(ch, 106, 0.34, (0.180, 0.80, 0.93, 0.0), colour=BRONZE, fall=1.4, slit=True).finish(0.9, 0.07)
 
 
-@chart('tank_upper', 1024, 512)
+@chart('tank_upper', 768, 512)
 def _(ch):                                      # the short black jacket of the armour, crossed over
     return upper(ch, 107, None, 'crossed', 1, '#2a2a2a').finish(1.1)
 
 
-@chart('battle_upper', 1024, 512)
+@chart('battle_upper', 768, 512)
 def _(ch):                                      # British battledress blouse: buttons hidden, two pleated pockets
     return upper(ch, 108, (0.135, 1.150, 1.310, 0.0, True), buttons=0).finish(1.1)
 
 
-@chart('quilt_upper', 1024, 512)
+@chart('quilt_upper', 768, 512)
 def _(ch):                                      # the padded jacket: quilted from top to bottom
     c = upper(ch, 109, None, buttons=5, colour=BRONZE, fall=0.5)
     c.height += 5.0 * np.abs(np.sin(c.x / 0.045 * math.pi)) ** 0.6
@@ -592,6 +606,108 @@ def _(ch):                                      # a collar with a dark pointed p
     k = ((x > 0.03) & (x < 0.15 + 0.03 * np.abs(v - 0.5)) & (np.abs(v - 0.5) < 0.38)).astype(float)[..., None]
     out[..., :3] = out[..., :3] * (1 - k * 0.55)
     out[..., :3] *= (1 - 0.6 * np.exp(-(x / 0.012) ** 2))[..., None]
+    return out
+
+
+# ---- Civil clothes ----
+def open_jacket(ch, seed, vest=False, tie=True):
+    """A man's jacket or waistcoat, open at the breast: shirt, tie, lapels."""
+    c = Cloth(ch, CHEST_W, *UPPER_Z, seed=seed)
+    drape(c, seed, amount=0.8)
+    v = 0.085 * np.clip((c.z - 1.20) / 0.27, 0, 1)                      # half the opening
+    shirt = smooth(0.002, -0.002, np.abs(c.x) - v)
+    c.dark *= 1 - 0.40 * np.exp(-((np.abs(c.x) - v) / 0.004) ** 2) * (c.z > 1.20)
+    if not vest:
+        lap = np.abs(np.abs(c.x) - v - 0.040 * np.clip((c.z - 1.20) / 0.20, 0, 1))
+        c.dark *= 1 - 0.30 * np.exp(-(lap / 0.003) ** 2) * (c.z > 1.21)
+        c.patch(0.110, 1.275, 1.290, 0.090, 1.6), c.patch(0, 0.9, 0.91, 0.01, 0)
+    c.stain(shirt, srgb('#c9c4b4'))
+    if tie:
+        c.stain(smooth(0.002, -0.002, np.abs(c.x) - 0.018 + 0.05 * np.clip(1.46 - c.z, 0, 0.1)) * shirt * (c.z < 1.475), srgb('#3b3530'))
+    for z in (1.06, 1.13, 1.20) if not vest else (1.05, 1.10, 1.15, 1.20):
+        c.button(0.012, z, 0.008, '#3a332c')
+    c.seam(0.012, 1.02, 0.012, 1.20, 1.6)
+    return c
+
+
+@chart('suit_upper', 768, 512)
+def _(ch):
+    return open_jacket(ch, 121).finish()
+
+
+@chart('vest_upper', 768, 512)
+def _(ch):                                      # a waistcoat over the shirt, no tie
+    return open_jacket(ch, 122, True, False).finish()
+
+
+@chart('suit_skirt', 768, 320)
+def _(ch):
+    return lower(ch, 123, pocket=(0.150, 0.86, 0.95, 0.0), colour='#3a332c', fall=0.7, slit=True).finish()
+
+
+@chart('blouse_upper', 768, 512)
+def _(ch):                                      # a woman's blouse or a peasant's shirt
+    return upper(ch, 124, None, 'placket', 3, '#8a8478', 1.3).finish(1.1)
+
+
+@chart('dress_upper', 768, 512)
+def _(ch):                                      # printed cotton: small pale dots in rows
+    c = upper(ch, 125, None, 'row', 5, '#8a8478', 1.2)
+    return np.clip(c.finish(1.0) * dots(c), 0, 1)
+
+
+@chart('dress_skirt', 768, 512)
+def _(ch):
+    c = lower(ch, 126, 0.34, closed=False, fall=1.8)
+    return np.clip(c.finish(1.0) * dots(c), 0, 1)
+
+
+def dots(c):
+    """A little lighter where the print is; multiplies the picture."""
+    a, b = c.x / 0.040, c.z / 0.036
+    k = np.hypot((a + 0.5 * (np.floor(b) % 2)) % 1 - 0.5, b % 1 - 0.5)
+    out = np.ones((*c.z.shape, 4))
+    out[..., :3] = (0.86 + 0.30 * smooth(0.24, 0.16, k))[..., None]
+    return out
+
+
+@chart('long_skirt', 768, 512)
+def _(ch):                                      # wool, falling in folds from the waist
+    return lower(ch, 127, 0.34, closed=False, fall=2.4).finish(1.15)
+
+
+@chart('mono_upper', 768, 512)
+def _(ch):                                      # an overall: buttoned from top to bottom, two breast pockets, loose
+    c = upper(ch, 131, (0.115, 1.190, 1.310, 0.0, False), 'row', 6, '#5a564c', 1.4)
+    c.seam(-0.6, 1.045, 0.6, 1.045, 2.0)
+    return c.finish(1.15)
+
+
+@chart('sailor_upper', 768, 512)
+def _(ch):                                      # a blouse to pull over the head: open at the neck, the broad collar with its pale lines lying over shoulders and back
+    c = upper(ch, 132, None, 'placket', 0, '#8a8478', 0.9)
+    a = np.abs(c.x)
+    vee = 0.075 * np.clip((c.z - 1.30) / 0.17, 0, 1)
+    front = a - vee - 0.050 * np.clip((c.z - 1.28) / 0.10, 0, 1)        # how far outside the collar's edge, before
+    collar = np.where(a < 0.235, np.maximum(front, 1.30 - c.z), np.maximum(1.285 - c.z, 0.265 - a))      # and behind: a square down to the shoulder blades
+    c.dark *= 1 - 0.35 * np.exp(-(collar / 0.004) ** 2)
+    c.stain(smooth(0.001, -0.001, collar) * 0.9, srgb('#2c3340'))
+    for d in (0.012, 0.020):
+        c.stain(np.exp(-((collar + d) / 0.0026) ** 2) * 0.9, srgb('#b9b8b0'))
+    c.stain(smooth(0.002, -0.002, a - vee) * (c.z > 1.30), srgb('#c4c1b6'))
+    knot = np.hypot(c.x / 0.022, (c.z - 1.285) / 0.030)
+    c.stain(knot < 1, srgb('#23252a')), c.stain((a < 0.016) & (c.z < 1.285) & (c.z > 1.17), srgb('#23252a'))
+    return c.finish(0.95, 0.04, usual=0.05)
+
+
+@chart('hair', 256, 256)
+def _(ch):
+    return stuff(ch, 128, 6, 0.30, 0.05, (6, 0.8), mean=0.72)
+
+
+@chart('straw', 256, 128)
+def _(ch):
+    out = stuff(ch, 129, 16, 0.16, 0.05, (0.5, 5), mean=0.78)
     return out
 
 
@@ -672,7 +788,7 @@ def picture():
 
 
 # Roughness and metal by chart; cloth is the rest
-SURFACE = {'coat': (0.62, 0), 'leg': (0.68, 0), 'horsehead': (0.62, 0), 'mane': (0.7, 0), 'head': (0.62, 0), 'hand': (0.62, 0), 'leather': (0.70, 0), 'strap': (0.72, 0), 'pouch': (0.68, 0), 'boot': (0.68, 0), 'foot': (0.75, 0), 'helmet': (0.68, 0.1), 'rough': (0.90, 0.05), 'tin': (0.68, 0.1),
+SURFACE = {'coat': (0.62, 0), 'leg': (0.68, 0), 'horsehead': (0.62, 0), 'head_soft': (0.62, 0), 'hair': (0.6, 0), 'mane': (0.7, 0), 'head': (0.62, 0), 'hand': (0.62, 0), 'leather': (0.70, 0), 'strap': (0.72, 0), 'pouch': (0.68, 0), 'boot': (0.68, 0), 'foot': (0.75, 0), 'helmet': (0.68, 0.1), 'rough': (0.90, 0.05), 'tin': (0.68, 0.1),
            'steel': (0.45, 0.75), 'wood': (0.55, 0)}
 
 

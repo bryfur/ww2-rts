@@ -118,6 +118,12 @@ int Campaign::landing(int cell, uint8_t n) const {
     return -1;
 }
 
+bool Campaign::crowded(int cell, const Unit& u, int most) const {
+    int half = 0;
+    for (int j : at(cell)) if (const Unit& o = units[size_t(j)]; &o != &u && friends(u.nation, o.nation)) half += o.start >= 9000 ? 2 : 1;
+    return half + (u.start >= 9000 ? 2 : 1) > most * 2;
+}
+
 void Campaign::move() {
     const Ground& g = *ground;
     for (size_t i = 0; i < units.size(); ++i) {
@@ -132,7 +138,7 @@ void Campaign::move() {
             if (!blocked) for (int j : at(to)) blocked |= enemies(u.nation, units[size_t(j)].nation);
             if (blocked) { u.path.clear(); continue; }          // the way has changed; its staff will find another
             // Three divisions fill a square; a fourth stops short of it, unless it only passes through.
-            if (u.path.size() == 1 && at(to).size() >= 4 && friends(u.nation, units[size_t(at(to)[0])].nation) && u.mission != Mission::Refuge) { u.path.clear(), u.target = u.cell; continue; }
+            if (u.path.size() == 1 && crowded(to, u) && u.mission != Mission::Refuge) { u.path.clear(), u.target = u.cell; continue; }
             u.next = to, u.gone = 0, u.path.pop_back();
         }
         int d = g.direction(u.cell, u.next);
@@ -151,7 +157,9 @@ void Campaign::move() {
         if (u.state == State::Withdrawing) h *= 0.8f;
         u.gone += int32_t(1000.0f / std::max(0.2f, h));         // thousandths of the step
         if (u.gone >= 1000) {
-            if (u.path.empty() && at(u.next).size() >= 4 && u.mission != Mission::Refuge && !enemies(u.nation, owner[size_t(u.next)])) { u.next = -1, u.gone = 0, u.target = u.cell; continue; }        // others were quicker
+            // Roads and bridges take so many: behind five divisions the next one waits its turn, now and then one finds a gap.
+            if (!must && crowded(u.next, u, 5) && unit(int(i), 9) > 0.1f) { u.gone = 999; continue; }
+            if (u.path.empty() && crowded(u.next, u) && u.mission != Mission::Refuge) { u.next = -1, u.gone = 0, u.target = u.cell; continue; }        // others were quicker
             arrive(u, int(i));
         }
     }

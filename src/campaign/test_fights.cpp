@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <map>
 #include <set>
 using namespace campaign;
 
@@ -63,12 +64,50 @@ int main(int, char** argv) {
         for (size_t i = 0; i < a.units.size(); ++i) off += !same(a.units[i], was.units[i], 1);
         check(!off, "booking twice changes nothing: divisions that differ", off);
     }
+    {   // What comes up by road reaches the companies.
+        Campaign a = c;
+        a.companies = true;
+        for (auto& u : a.units) if (u.nation == germany) u.ammo = 400;
+        battlefield::Fights f(world, layout);
+        f.hour(a);
+        auto shells = [&] { long n = 0; for (auto& q : f.list) for (auto& s : q.tie.shares) if (s.troop < 0 && a.units[size_t(s.unit)].nation == germany) for (int i : s.companies) n += q.battle->companies[size_t(i)].reserve; return n; };
+        const long before = shells();
+        for (auto& u : a.units) if (u.nation == germany) u.ammo = 900;
+        f.hour(a);
+        check(before > 0 && shells() > before * 3 / 2, "shells that come up by road reach the companies: per cent of before", double(shells() * 100 / std::max(1L, before)));
+    }
+    {   // By the theatre's rules, with one battle led in person: saved in the middle of an hour, opened, and both go on alike.
+        Campaign a = c;
+        battlefield::Fights f(world, layout);
+        int who = -1;
+        for (auto& k : battlefield::clashes(a, germany)) if (who < 0) who = k.attackers[0];
+        const int id = who >= 0 ? f.lead(a, who, a.hour * 60) : 0;
+        check(id > 0 && f.lead(a, who, a.hour * 60) == id, "a battle opened for the player, and the same one when he asks again", id);
+        const int start = a.hour * 3600;
+        f.reach(start + 1990, 2);                               // 33 minutes and a beat
+        savefile::File s;
+        s.parts = {{"theatre", a.save()}}, f.save(s);
+        Campaign b = c;
+        battlefield::Fights g(world, layout);
+        check(b.load(s.find("theatre")->bytes) && g.load(s) && g.find(id) && g.hash(b) == f.hash(a), "saved between two beats it comes back as it was", id);
+        size_t most = 0;
+        for (int h = 0; h < 7; ++h) {
+            for (auto [w, q] : {std::pair<Campaign*, battlefield::Fights*>{&a, &f}, {&b, &g}}) q->until(w->hour * 60 + 60, 2), w->step(), q->hour(*w);
+            most = std::max(most, f.list.size());
+        }
+        check(g.hash(b) == f.hash(a) && most == 1, "and goes on the same for seven hours, the only one of the war", double(most));
+        f.give(a, id);
+        check(f.list.empty() && std::none_of(a.units.begin(), a.units.end(), [](const Unit& u) { return u.state == State::Away; }), "given back, nobody is away any more", 1);
+    }
     // Two days of the war, looked at every hour.
     Campaign a = c;
     a.companies = true;
     auto fights = std::make_unique<battlefield::Fights>(world, layout);
     fights->hour(a);
-    int twice = 0, lost = 0, apart = 0, holes = 0, zero = 0, most = 0, hours = 40;
+    const int hours = std::getenv("WW2_WEEK") ? 170 : 40;       // a week takes some minutes
+    std::map<int, std::vector<int>> falls;                      // [square]: hours at which it changed hands
+    std::vector<uint8_t> owned = a.owner;
+    int twice = 0, lost = 0, apart = 0, holes = 0, zero = 0, most = 0, shut = 0, leaps = 0;
     double balance = 0;
     std::set<int> ids;
     savefile::File saved;
@@ -82,7 +121,15 @@ int main(int, char** argv) {
         for (size_t i = 0; i < a.units.size(); ++i) men[i] = a.units[i].men;
         for (size_t n = 0; n < gone.size(); ++n) gone[n] = written(n);
         for (auto& t : a.troops) troops.push_back(t.men);
+        std::vector<int> cells(a.units.size());
+        for (size_t i = 0; i < a.units.size(); ++i) cells[i] = a.units[i].state == State::Away ? a.units[i].cell : -1;
         hour(a, *fights, 4);
+        for (size_t i = 0; i < cells.size(); ++i) leaps += cells[i] >= 0 && a.units[i].state == State::Away && ground->apart(cells[i], a.units[i].cell) > 1;
+        for (auto& f : fights->list) {                          // every battle can be opened again from what it writes, at every hour
+            sim::Battle again;
+            again.ground = f.battle->ground;
+            shut += !again.load(f.battle->save()) || again.hash() != f.battle->hash();
+        }
         // What the countries write down as lost is what is missing in their divisions. Not at the hours when men come.
         if (a.hour % 24 != 0 && a.units.size() == men.size()) for (size_t n = 0; n < gone.size(); ++n) if (a.nations[n].name == "Germany" || a.nations[n].name == "Poland") {
             int64_t less = 0;
@@ -91,6 +138,8 @@ int main(int, char** argv) {
             if (std::getenv("WW2_FIGHTS") && less != written(n) - gone[n]) printf("      hour %d %s: missing %lld, written %lld\n", a.hour, a.nations[n].name.c_str(), (long long)less, (long long)(written(n) - gone[n]));
             balance = std::max(balance, double(std::abs(less - (written(n) - gone[n]))));
         }
+        for (int q : ground->landCells) if (a.owner[size_t(q)] != owned[size_t(q)]) falls[q].push_back(a.hour);
+        owned = a.owner;
         std::vector<int> in(a.units.size());
         for (auto& f : fights->list) {
             ids.insert(f.id), zero += f.id <= 0;
@@ -104,10 +153,15 @@ int main(int, char** argv) {
     }
     check(most > 3, "battles at once", most);
     check(!twice, "no division is in two battles", twice);
+    check(!shut, "every battle can be opened again from its file, at every hour: those that cannot", shut);
+    check(!leaps, "no division in a battle leaps over a square", leaps);
     check(!lost, "and who is away is in the battle he is said to be in", lost);
     check(!holes, "no battle goes on with one side", holes);
     check(!zero && ids.size() > 3, "every battle has a number of its own", double(ids.size()));
     check(balance == 0, "what is written down as lost is what is missing: men, at worst in an hour", balance);
+    int flips = 0;
+    for (auto& [q, at] : falls) for (size_t k = 1; k < at.size(); ++k) flips += at[k] - at[k - 1] < Campaign::kClaim;
+    check(!falls.empty() && !flips, "no square goes to and fro within three hours", flips);
     check(!apart, "enemies on one square are in one battle: pairs that are not", apart);
     check(a.nations[germany].dead > 500, "Germans dead and wounded", a.nations[germany].dead);
     {   // Saved after 25 hours, opened, and run on with one thread instead of four.
@@ -117,8 +171,12 @@ int main(int, char** argv) {
         g.threads = 1;
         const bool there = b.load(saved.find("theatre")->bytes) && g.load(saved);
         check(there && !g.list.empty(), "it can be opened from a file: battles", double(g.list.size()));
-        for (int h = 25; h < hours; ++h) hour(b, g, 1);
-        check(b.hash() == a.hash() && g.hash(b) == fights->hash(a), "and goes on to the same war with one thread", 1);
+        for (int h = 25; h < std::min(hours, 40); ++h) {        // and watched beat by beat, as somebody would who has zoomed in
+            for (auto& f : g.list) f.watched = true;
+            for (int s = 10; s <= 3600; s += 10) g.reach(b.hour * 3600 + s, 1);
+            b.step(), g.hour(b);
+        }
+        check(hours > 40 || (b.hash() == a.hash() && g.hash(b) == fights->hash(a)), "and goes on to the same war with one thread, watched beat by beat", 1);
     }
     printf("%d failures\n", failed);
     return failed != 0;

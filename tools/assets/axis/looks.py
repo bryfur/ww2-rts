@@ -16,7 +16,12 @@ def man(col, at):
 def stage():
     import kit
     s = bpy.context.scene; s.render.engine = 'CYCLES'
-    s.cycles.samples = 12; s.cycles.use_denoising = True; s.render.threads_mode = 'FIXED'; s.render.threads = 4
+    p = bpy.context.preferences.addons['cycles'].preferences                       # the graphics card where there is one
+    try: p.compute_device_type = 'OPTIX'; p.get_devices(); cards = [d for d in p.devices if d.type == 'OPTIX']
+    except TypeError: cards = []
+    for d in p.devices if cards else (): d.use = d.type == 'OPTIX'
+    if cards: s.cycles.device = 'GPU'
+    s.cycles.samples = 32 if cards else 12; s.cycles.use_denoising = True; s.render.threads_mode = 'FIXED'; s.render.threads = 4
     s.view_settings.view_transform = 'Standard'; s.view_settings.exposure = 0
     c = kit.collection('stage'); w = bpy.data.worlds.new('sky'); s.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.55, .68, .90, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .75
     sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); c.objects.link(sun); sun.data.energy = 4.6; sun.data.angle = .01; sun.data.color = (1, .95, .87); sun.rotation_euler = (math.radians(42), 0, math.radians(-125))
@@ -42,6 +47,10 @@ def sheet(name, levels, out, args):
     os.makedirs(out, exist_ok=True); c = stage()
     def vis(L, on):
         for o in levels[L][1].objects: o.hide_render = not on
+    if 'open' in args:                                           # with the hatches open, as `stow` says
+        for ob in levels[0][2].values():
+            if 'stow' in ob: q = list(ob['stow']); ob.location = ob.location + Vector(q[:3]); ob.rotation_euler = [math.radians(a) for a in q[3:]]
+        bpy.context.view_layer.update()
     pts = [o.matrix_world @ v.co for o in levels[0][2].values() if not o['part'].startswith('antenna') for v in o.data.vertices]
     hi = Vector(max(p[i] for p in pts) for i in range(3)); lo = Vector(min(p[i] for p in pts) for i in range(3)); mid = (hi + lo) / 2; L = max(hi.x - lo.x, 1.7 * hi.z + .5); D = 60
     for k in range(4): vis(k, k == 0)

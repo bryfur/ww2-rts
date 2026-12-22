@@ -53,7 +53,7 @@ def dwelling(l, page=0, size=(11.5, 7, 2.7), pitch=45, ends=('gable', 'gable'), 
 
 # ---- things that hang on a house
 def door_at(h, share): return h.L * share
-def corners(h, R, l, r): h.corners()
+def corners(h, R, l, r): h.corners(h=min(h.plate, R.under(h.L / 2, -h.D / 2 - .22) - .02))     # they end under the eaves
 def step_(h, R, l, r, share=0.0, side=-1):
     if l == 0: x = h.L * share; m = h.m; m.box(x - .8, min(side * h.D / 2, side * (h.D / 2 + .75)), -.4, x + .8, max(side * h.D / 2, side * (h.D / 2 + .75)), .12, 'fieldstone', 1.0)
 def finials(h, R, l, r, tall=.75):                                      # carved boards on the points of the gables, and barge boards
@@ -137,6 +137,14 @@ def leanto(h, R, l, r, wide=5.0, deep=2.2, share=0.0, side=1, mat='boards', roof
     m = h.m; x = h.L * share; y0 = side * h.D / 2; y1 = side * (h.D / 2 + deep); z0, z1 = h.plate - .15, h.plate - .15 - deep * .38; F = lambda p: p if side > 0 else p[::-1]; a, b = x - wide / 2, x + wide / 2; k = dict(plain=l > 2)
     m.poly(F([(b, y1, -1), (a, y1, -1), (a, y1, z1), (b, y1, z1)]), mat, tint, 0, **k); m.poly(F([(b, y0, -1), (b, y1, -1), (b, y1, z1), (b, y0, z0)]), mat, tint, 0, **k); m.poly(F([(a, y1, -1), (a, y0, -1), (a, y0, z0), (a, y1, z1)]), mat, tint, 0, **k)
     e = side * .3; m.poly(F([(b + .2, y1 + e, z1 - .03), (a - .2, y1 + e, z1 - .03), (a - .2, y0, z0 + .08), (b + .2, y0, z0 + .08)]), roof or 'felt', 1.0, .5, (1, 0, 0), **k)
+def skirt(h, R, l, r, sides='lr', out=.55, up=.85):                      # a strip of roof round the foot of the gable (Upper Silesia: Fusswalm)
+    if l > 2: return
+    mat, tint = h.roofing; t = (R.ridge - R.plate) / (h.D / 2); yb, yt = h.D / 2 + R.over * .8, h.D / 2 - up / t + .05
+    for s in sides:
+        g = -1 if s == 'l' else 1; x = g * h.L / 2; X, z0, z1 = x + g * out, h.plate - .30, h.plate + up
+        n = [(X, -yb, z0), (X, yb, z0), (x, yt, z1), (x, -yt, z1)]; n = n if g > 0 else n[::-1]
+        h.m.poly(n, mat, tint, .5, (0, 1, 0))
+        if l < 2: h.m.poly([(a, b, c - .07) for a, b, c in n][::-1], 'boards', .5, 0, (0, 1, 0))
 def firewall(h, R, l, r, up=.45, mat='brick', tint=.9, sides='lr', steps=0, thick=.32):
     """The end walls carried up over the roof, against fire; steps: a stepped gable."""
     if l > 1: return
@@ -165,7 +173,7 @@ def bands(h, R, l, r, zs, mat='flat', col=(.55, .53, .48), high=.12, out=.04):
 def rail(h, R, l, r, z=2.75, deep=.95, side=-1, share=0.0, wide=None):   # the wooden balcony of the south, along the whole front
     if l > 1: return
     W = wide or h.L; m = h.m; x0, x1 = h.L * share - W / 2, h.L * share + W / 2; y0 = side * h.D / 2; y1 = y0 + side * deep; m.box(x0, min(y0, y1), z - .12, x1, max(y0, y1), z, 'boards', .75, bottom=True); ya, yb = sorted((y1, y1 - side * .06)); m.box(x0, ya, z, x1, yb, z + .95, 'boards', 1.0)
-EXTRA = dict(firewall=firewall, quoins=quoins, bands=bands, rail=rail, corners=corners, step=step_, finials=finials, ladder=ladder, nest=nest, porch=porch, dormer=dormer, cross=cross_gable, posts=posts, gallery=gallery, band=band, bench=bench, cornice=cornice, balcony=balcony, sign=shopsign, leanto=leanto)
+EXTRA = dict(firewall=firewall, skirt=skirt, quoins=quoins, bands=bands, rail=rail, corners=corners, step=step_, finials=finials, ladder=ladder, nest=nest, porch=porch, dormer=dormer, cross=cross_gable, posts=posts, gallery=gallery, band=band, bench=bench, cornice=cornice, balcony=balcony, sign=shopsign, leanto=leanto)
 
 def register(table):
     """table: name -> dict of dwelling(); returns build(only)."""

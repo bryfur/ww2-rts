@@ -2,15 +2,11 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
-#include <fcntl.h>
-#include <sys/mman.h>
-#include <sys/stat.h>
-#include <unistd.h>
 #include <zstd.h>
 
 namespace render {
 namespace {
-enum : uint32_t { kNames = 1, kModels, kLevels, kParts, kPlaces, kSkeletons, kClips, kPages = 11 };
+enum : uint32_t { kNames = 1, kModels, kLevels, kParts, kPlaces, kSkeletons, kClips, kPages = 11, kTasks = 14, kDepths = 15, kKicks = 16, kChain = 17, kJoints = 18, kSizes = 19, kShades = 20 };
 struct V3 { float x, y, z; };
 V3 turned(V3 v, const float a[3], float angle) {                    // about an axis of length 1
     const float c = std::cos(angle), s = std::sin(angle), d = (v.x * a[0] + v.y * a[1] + v.z * a[2]) * (1 - c);
@@ -19,9 +15,8 @@ V3 turned(V3 v, const float a[3], float angle) {                    // about an 
 }  // namespace
 
 void Pack::close() {
-    if (data_) munmap(const_cast<uint8_t*>(data_), length_);
-    data_ = nullptr, length_ = 0;
-    names.clear(), models.clear(), levels.clear(), parts.clear(), places.clear(), skeletons.clear(), clips.clear(), sections_.clear(), byName_.clear();
+    file_.reset();
+    names.clear(), models.clear(), levels.clear(), parts.clear(), places.clear(), skeletons.clear(), clips.clear(), tasks.clear(), depths.clear(), kicks.clear(), chain.clear(), joints.clear(), shades.clear(), sizes.clear(), sections_.clear(), byName_.clear();
     pages = side = mips = 0;
 }
 
@@ -31,7 +26,10 @@ const Pack::Section* Pack::section(uint32_t kind, uint32_t index) const {
 }
 bool Pack::read(Large l, uint32_t index, void* to) const {
     const Section* s = section(l, index);
-    return s && (!s->full || ZSTD_decompress(to, s->full, data_ + s->at, s->packed) == s->full);       // the checksum is looked at too
+    if (!s || !s->full) return s;
+    std::vector<uint8_t> room;
+    const uint8_t* p = file_->read(s->at, size_t(s->packed), room);
+    return p && ZSTD_decompress(to, size_t(s->full), p, size_t(s->packed)) == s->full;       // the checksum is looked at too
 }
 uint64_t Pack::size(Large l) const {
     const Section* s = section(l, 0);
@@ -52,25 +50,38 @@ template <class T> bool Pack::table(uint32_t kind, std::vector<T>& out) {
 bool Pack::open(const std::string& file, std::string& error) {
     close();
     auto no = [&](const char* why) { error = file + ": " + why; close(); return false; };
-    const int fd = ::open(file.c_str(), O_RDONLY);
-    if (fd < 0) return no("not there");
-    struct stat st;
-    void* m = fstat(fd, &st) == 0 && st.st_size >= 32 ? mmap(nullptr, size_t(st.st_size), PROT_READ, MAP_PRIVATE, fd, 0) : MAP_FAILED;
-    ::close(fd);
-    if (m == MAP_FAILED) return no("cannot be read");
-    data_ = static_cast<const uint8_t*>(m), length_ = uint64_t(st.st_size);
+    file_ = map::openSource(file);
+    if (!file_) return no("not there");
+    std::vector<uint8_t> room;
+    const uint8_t* head = file_->read(0, 32, room);
+    if (!head || std::memcmp(head, "WW2MODEL", 8)) return no("not a file of models");
     uint32_t version, count;
     uint64_t whole;
-    std::memcpy(&version, data_ + 8, 4), std::memcpy(&count, data_ + 12, 4), std::memcpy(&whole, data_ + 16, 8);
-    if (std::memcmp(data_, "WW2MODEL", 8)) return no("not a file of models");
+    std::memcpy(&version, head + 8, 4), std::memcpy(&count, head + 12, 4), std::memcpy(&whole, head + 16, 8);
     if (version != kVersion) return no("of another version; run tools/assets/make --pack again");
-    if (whole != length_ || count > 4096 || 32 + uint64_t(count) * sizeof(Section) > length_) return no("not whole");
+    const uint8_t* list = whole != file_->size() || count > 4096 ? nullptr : file_->read(32, count * sizeof(Section), room);
+    if (!list) return no("not whole");
     sections_.resize(count);
-    std::memcpy(sections_.data(), data_ + 32, count * sizeof(Section));
-    for (auto& s : sections_) if (s.at > length_ || s.packed > length_ - s.at || s.full > (1ull << 32) || (s.full && ZSTD_getFrameContentSize(data_ + s.at, s.packed) != s.full)) return no("not whole");
+    std::memcpy(sections_.data(), list, count * sizeof(Section));
+    for (auto& s : sections_) if (s.at > whole || s.packed > whole - s.at || s.full > (1ull << 32)) return no("not whole");
     std::vector<uint32_t> p;
     if (!table(kNames, names) || !table(kModels, models) || !table(kLevels, levels) || !table(kParts, parts) || !table(kPlaces, places) || !table(kSkeletons, skeletons) || !table(kClips, clips) || !table(kPages, p) || p.size() != 3) return no("damaged");
     pages = p[0], side = p[1], mips = p[2];
+    if (!section(kTasks, 0) || !table(kTasks, tasks)) tasks.clear();    // older files have neither
+    if (!section(kDepths, 0) || !table(kDepths, depths)) depths.clear();
+    if (!section(kKicks, 0) || !table(kKicks, kicks)) kicks.clear();
+    if (!section(kChain, 0) || !table(kChain, chain)) chain.clear();
+    if (!section(kJoints, 0) || !table(kJoints, joints)) joints.clear();
+    if (!section(kShades, 0) || !table(kShades, shades)) shades.clear();
+    if (shades.size() != models.size()) {                               // an older file: the whole box
+        shades.clear();
+        for (auto& m : models) shades.push_back({{m.foot[0], m.foot[1], m.foot[3], m.foot[4]}, 0.8f});
+    }
+    if (!section(kSizes, 0) || !table(kSizes, sizes)) sizes.clear();
+    size_t bones = 0;
+    for (auto& s : skeletons) bones += s.bones;
+    chain.resize(clips.size(), {0, 0}), joints.resize(bones, {{0, 0, 0}, 0});
+    kicks.resize(clips.size(), -1), tasks.resize(places.size(), 0), depths.resize(models.size(), 0), sizes.resize(models.size(), 1);
 
     // Whatever points somewhere must point inside.
     const uint64_t nv = size(Vertices) / sizeof(Vertex), ni = size(Indices) / 2, np = size(Poses) / 48;
@@ -88,15 +99,64 @@ bool Pack::open(const std::string& file, std::string& error) {
     }
     for (auto& s : parts) named(s.name);
     for (auto& s : places) named(s.name);
+    for (auto& s : tasks) named(s);
+    for (auto& s : chain) named(s.from), named(s.to);
     for (uint32_t k = 0; k < pages; ++k) for (Large l : {Base, Surface}) { auto* s = section(l, k); good &= s && s->full == pageBytes(); }
     if (!good) return no("damaged");
+    sides();
     for (size_t i = 0; i < models.size(); ++i) byName_[text(models[i].name)] = int(i);
     return true;
+}
+
+bool Pack::feet(int model, Feet& out) const {
+    if (model < 0) return false;
+    const Model& m = models[size_t(model)];
+    float low = 1e9f, n = 0;
+    auto wheels = [&](auto&& f) { for (uint32_t k = 0; k < m.parts; ++k) if (const Part& p = parts[m.part + k]; p.moves == Wheel) f(p); };
+    out = {-1e9f, 1e9f, 0, false, false};
+    for (uint32_t k = 0; k < m.parts; ++k) out.tracks |= parts[m.part + k].moves == Track;
+    wheels([&](const Part& p) { low = std::min(low, p.pivot[2] - p.size); });
+    wheels([&](const Part& p) { if (p.pivot[2] - p.size < low + 0.12f) out.front = std::max(out.front, p.pivot[0]), out.rear = std::min(out.rear, p.pivot[0]), out.half += std::fabs(p.pivot[1]), ++n; });
+    if (!n) return false;
+    out.half = std::max(out.half / n, 0.12f);
+    // Front wheels steer. Of what has tracks only those that stand well ahead of them and are larger: a half-track's.
+    if (m.kind != Vehicle || out.front - out.rear < 0.8f) return true;
+    if (!out.tracks) return out.steers = true;
+    float next = -1e9f, big = 0, small = 0;
+    wheels([&](const Part& p) { if (p.pivot[2] - p.size >= low + 0.12f) return; if (p.pivot[0] > out.front - 0.1f) big = p.size; else if (p.pivot[0] > next) next = p.pivot[0], small = p.size; });
+    out.steers = out.front - next > 0.9f && big > small * 1.15f;
+    return true;
+}
+void Pack::sides() {
+    for (Model& m : models) {
+        Feet b;
+        const bool some = feet(int(&m - models.data()), b);
+        for (uint32_t k = 0; k < m.parts; ++k) {
+            Part& p = parts[m.part + k];
+            p.steers = p.side = 0;
+            const char* n = text(p.name);
+            if (p.moves == Wheel) p.side = p.pivot[1], p.steers = some && b.steers && p.pivot[0] > b.front - 0.1f && p.pivot[2] < 0.8f ? 1.0f : 0.0f;
+            if (p.moves == Track) p.side = std::strstr(n, "_l") ? b.half : std::strstr(n, "_r") ? -b.half : 0;
+        }
+    }
 }
 
 int Pack::find(std::string_view name) const {
     auto it = byName_.find(std::string(name));
     return it == byName_.end() ? -1 : it->second;
+}
+int Pack::part(int model, std::string_view name) const {
+    if (model < 0) return -1;
+    const Model& m = models[size_t(model)];
+    for (uint32_t k = 0; k < m.parts; ++k) if (name == text(parts[m.part + k].name)) return int(k);
+    return -1;
+}
+uint32_t Pack::under(int model, int part) const {
+    if (model < 0 || part < 0) return 0;
+    const Model& m = models[size_t(model)];
+    uint32_t bits = 0;
+    for (uint32_t k = 0; k < m.parts; ++k) for (int up = int(k); up >= 0; up = parts[m.part + uint32_t(up)].parent) if (up == part) bits |= 1u << std::min(k, 31u);
+    return bits;
 }
 int Pack::clip(int skeleton, std::string_view name) const {
     if (skeleton < 0 || size_t(skeleton) >= skeletons.size()) return -1;
@@ -122,10 +182,11 @@ bool Pack::place(int model, std::string_view name, const Pose& q, float at[3], f
                 const float b = o.size * q.recoil;
                 v = {v.x - o.ahead[0] * b, v.y - o.ahead[1] * b, v.z - o.ahead[2] * b};
             }
-            if (q.stow > 0) {
+            const float moved = o.moves == Hatch ? q.hatch : q.stow;
+            if (moved > 0) {
                 const float half = std::acos(std::clamp(o.stowTurn[3], -1.0f, 1.0f)), s = std::sin(half), axis[3] = {s > 1e-6f ? o.stowTurn[0] / s : 0, s > 1e-6f ? o.stowTurn[1] / s : 0, s > 1e-6f ? o.stowTurn[2] / s : 1};
-                v = turned(v, axis, 2 * half * q.stow), d = turned(d, axis, 2 * half * q.stow);
-                v = {v.x + o.stowMove[0] * q.stow, v.y + o.stowMove[1] * q.stow, v.z + o.stowMove[2] * q.stow};
+                v = turned(v, axis, 2 * half * moved), d = turned(d, axis, 2 * half * moved);
+                v = {v.x + o.stowMove[0] * moved, v.y + o.stowMove[1] * moved, v.z + o.stowMove[2] * moved};
             }
             v = {v.x + o.pivot[0], v.y + o.pivot[1], v.z + o.pivot[2]};
             i = o.parent;

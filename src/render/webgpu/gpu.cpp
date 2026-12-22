@@ -1,6 +1,6 @@
 // The graphics card through WebGPU: Dawn when run natively, the browser's own when built with Emscripten. Differences from the Vulkan
 // one, all inside this file: constants are a uniform buffer with a moving offset; this frame's memory is written on the CPU and sent in one go;
-// timings come by the pass; heights are kept as 32-bit floats where 16-bit ones cannot be had.
+// timings come by the pass; 16-bit heights are kept as 32-bit floats, since the former cannot be filtered everywhere.
 #include "render/gpu.hpp"
 #include <SDL3/SDL.h>
 #include <algorithm>
@@ -20,7 +20,13 @@ wgpu::Surface surfaceOf(const wgpu::Instance& instance, SDL_Window* window);    
 namespace {
 constexpr uint64_t kRing = 24 << 20;
 constexpr uint32_t kBuffers = 8, kQueries = 32, kFrameBlock = 512;
-constexpr int kFrames = 2, kTimers = 4;
+[[maybe_unused]] constexpr int kFrames = 2;           // on their way at once; a browser keeps count itself
+constexpr int kTimers = 4;
+#ifdef __EMSCRIPTEN__
+constexpr wgpu::CallbackMode kLater = wgpu::CallbackMode::AllowSpontaneous;      // from the browser's own loop, between our frames
+#else
+constexpr wgpu::CallbackMode kLater = wgpu::CallbackMode::AllowProcessEvents;
+#endif
 constexpr wgpu::ShaderStage kStages = wgpu::ShaderStage::Vertex | wgpu::ShaderStage::Fragment;
 
 struct WBuffer { wgpu::Buffer buffer; };
@@ -34,7 +40,6 @@ WImage& of(const Image& i) { return *static_cast<WImage*>(i.handle); }
     fprintf(stderr, "WebGPU: %s%s%.*s\n", what, why.length ? ": " : "", int(why.length), why.data ? why.data : "");
     std::exit(1);
 }
-bool sixteen = false;                                   // the card has 16-bit textures that can be filtered
 wgpu::TextureFormat of(Format f) {
     using T = wgpu::TextureFormat;
     switch (f) {
@@ -42,7 +47,7 @@ wgpu::TextureFormat of(Format f) {
     case Format::R8: return T::R8Unorm;
     case Format::R8U: return T::R8Uint;
     case Format::RG8U: return T::RG8Uint;
-    case Format::R16: return sixteen ? T::R16Unorm : T::R32Float;
+    case Format::R16: return T::R32Float;
     case Format::RGBA8: return T::RGBA8Unorm;
     case Format::RGBA8S: return T::RGBA8UnormSrgb;
     case Format::BGRA8S: return T::BGRA8UnormSrgb;
@@ -142,7 +147,7 @@ void Gpu::init(SDL_Window* window, uint32_t width, uint32_t height, bool validat
     // What we ask for beyond the least a browser offers. docs/webgpu.md says who has it. The same list is in web/index.html.
     std::vector<wgpu::FeatureName> want;
     const bool least = std::getenv("WW2_LEAST");         // to test: as on a card with nothing beyond the default limits, and without BC7
-    for (auto f : {wgpu::FeatureName::TextureFormatsTier1, wgpu::FeatureName::Float32Filterable, wgpu::FeatureName::RG11B10UfloatRenderable, wgpu::FeatureName::TextureCompressionBC, wgpu::FeatureName::TimestampQuery})
+    for (auto f : {wgpu::FeatureName::Float32Filterable, wgpu::FeatureName::RG11B10UfloatRenderable, wgpu::FeatureName::TextureCompressionBC, wgpu::FeatureName::TimestampQuery})
         if (i.adapter.HasFeature(f) && !(least && f == wgpu::FeatureName::TextureCompressionBC)) want.push_back(f);
     wgpu::Limits have, need;
     i.adapter.GetLimits(&have);
@@ -167,8 +172,7 @@ void Gpu::init(SDL_Window* window, uint32_t width, uint32_t height, bool validat
     }));
 #endif
     i.queue = i.device.GetQueue();
-    sixteen = i.device.HasFeature(wgpu::FeatureName::TextureFormatsTier1);
-    if (!sixteen && !i.device.HasFeature(wgpu::FeatureName::Float32Filterable)) fail("this graphics card or browser can filter neither 16-bit nor 32-bit heights");
+    if (!i.device.HasFeature(wgpu::FeatureName::Float32Filterable)) fail("this graphics card or browser cannot filter 32-bit floats");
     if (!i.device.HasFeature(wgpu::FeatureName::RG11B10UfloatRenderable)) fail("this graphics card or browser cannot draw to small floats");
     i.timed = i.device.HasFeature(wgpu::FeatureName::TimestampQuery);
     wgpu::Limits got;
@@ -280,10 +284,10 @@ void Gpu::end() {
     i.queue.Submit(1, &c);
     i.encoder = nullptr;
     ++i.pending;
-    i.queue.OnSubmittedWorkDone(wgpu::CallbackMode::AllowProcessEvents, [p = &i.pending](wgpu::QueueWorkDoneStatus, wgpu::StringView) { --*p; });
+    i.queue.OnSubmittedWorkDone(kLater, [p = &i.pending](wgpu::QueueWorkDoneStatus, wgpu::StringView) { --*p; });
     if (t && t->passes) {
         t->busy = true;
-        t->read.MapAsync(wgpu::MapMode::Read, 0, t->passes * 16, wgpu::CallbackMode::AllowProcessEvents, [this, t](wgpu::MapAsyncStatus s, wgpu::StringView) {
+        t->read.MapAsync(wgpu::MapMode::Read, 0, t->passes * 16, kLater, [this, t](wgpu::MapAsyncStatus s, wgpu::StringView) {
             t->busy = false;
             if (s != wgpu::MapAsyncStatus::Success) return;
             auto* q = static_cast<const uint64_t*>(t->read.GetConstMappedRange(0, t->passes * 16));
@@ -384,7 +388,7 @@ void Gpu::write(const Image& m, const Part& p, const void* data, uint64_t bytes)
     wgpu::Extent3D size{p.width, p.height, 1};
     from.bytesPerRow = p.width * bytesOf(m.format), from.rowsPerImage = p.height;
     if (m.format == Format::Bc7 || m.format == Format::Bc7S) from.bytesPerRow = p.width / 4 * 16, from.rowsPerImage = p.height / 4;
-    if (m.format == Format::R16 && !sixteen) {
+    if (m.format == Format::R16) {
         static std::vector<float> wide;
         wide.resize(bytes / 2);
         for (size_t k = 0; k < wide.size(); ++k) wide[k] = float(static_cast<const uint16_t*>(data)[k]) / 65535.0f;

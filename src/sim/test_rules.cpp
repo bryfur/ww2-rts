@@ -938,6 +938,25 @@ static void staffs() {
         check(again.load(b.save()) && again.bridges[0].spared && again.hash() == b.hash(), "which is saved");
         for (int k = 0; k < 40; ++k) { for (Company& c : b.companies) c.seen = 1000; b.step(); }
         check(b.bridges[0].state == Bridge::Prepared, "it stands though he is before it");
+        {   // A minute that somebody had set for it does not outlast his word, and his word can be taken back (92).
+            Battle c = b;
+            c.bridges[0].fuse = c.tick + 1, c.bridges[0].spared = 0;
+            check(c.spare(0, Side::Poland, true) && c.bridgeAs(c.bridges[0], Side::Poland).fuse < 0, "a fuse that was set is put out by his word (92)");
+            c.companies[3].state = State::Gone;
+            for (int k = 0; k < 5; ++k) c.step();
+            check(c.bridges[0].state == Bridge::Prepared && c.spare(0, Side::Poland, false) && c.wouldFire(0, Side::Poland).why == Battle::Firing::Now && c.fire(0, Side::Poland), "    it stands, and can still be let go or fired (92)");
+        }
+        {   // A file of version 13: one wish for both, and a side's own bit where its engineers had found the other's charges (96).
+            Battle old = b;
+            old.bridges[0].by = Side::Germany, old.bridges[0].spared = 1, old.bridges[0].known = 1 << int(Side::Poland);
+            Battle c;
+            c.ground = b.ground;
+            const bool read = c.load(old.save(13));
+            check(read && c.bridgeAs(c.bridges[0], Side::Poland).state == Bridge::Prepared && c.bridgeAs(c.bridges[0], Side::Poland).by == Side::Germany, "from an older file: charges once found are still known (96)");
+            check(read && c.bridgeAs(c.bridges[0], Side::Germany).spared && !c.bridgeAs(c.bridges[0], Side::Poland).spared, "    and the wish is of the side whose charges they are");
+            old.bridges[0].state = Bridge::Blown, old.bridges[0].known = 1 << int(Side::Germany);
+            check(c.load(old.save(13)) && c.bridgeAs(c.bridges[0], Side::Germany).state == Bridge::Blown && c.bridgeAs(c.bridges[0], Side::Poland).state == Bridge::Whole, "    and who had seen that it was gone");
+        }
         b.companies[3].state = State::Gone;
         const bool lit = b.fire(0, Side::Poland);
         b.step(), b.step();
@@ -1159,6 +1178,12 @@ static void places() {
         int laid = -1;
         for (int k = 0; k < 120 && laid < 0; ++k) { b.step(); if (b.bunkers[1].state == Bunker::Prepared) laid = k; }
         check(laid > 20 && b.bunkers[1].by == Side::Poland, "after a while the charges are laid");
+        {   // The enemy's wish is his own affair: it does not hold our charges back, and he learns nothing by it.
+            Battle c = b;
+            check(c.spareWork(1, Side::Germany, true) && !c.bunkersAs(Side::Poland)[1].spared && c.bunkersAs(Side::Germany)[1].spared && c.bunkersAs(Side::Germany)[1].state == Bunker::Whole, "the enemy may want it to stand, and does not hear of charges");
+            c.order(0, Order::Move, 4400, 4000, 0), minutes(c, 5);
+            check(c.fireWork(1, Side::Poland) && (minutes(c, 30), c.bunkers[1].state == Bunker::Blown), "    it goes all the same when we say so");
+        }
         check(b.spareWork(1, Side::Poland, true) && b.fireWork(1, Side::Poland) && !b.bunkers[1].spared, "he can let it stand, and think again");
         minutes(b, 3);
         check(b.bunkers[1].state == Bunker::Prepared, "not while our own are at it");

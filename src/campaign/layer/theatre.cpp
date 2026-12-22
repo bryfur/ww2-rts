@@ -89,7 +89,7 @@ private:
     std::vector<Shown> shown_;
     std::unordered_map<int, Memory> memory_;
     int version_ = -1;
-    int64_t desk_ = -1;                                         // day and state of affairs when the papers of state were last written
+    uint64_t desk_ = ~0ull;                                         // day and state of affairs when the papers of state were last written
     std::set<std::string> told_;
     uint8_t player_ = 0;
     std::string whose_;                                         // as whose player this war was begun: Game::country
@@ -187,13 +187,13 @@ void Theatre::chancellery(Game& g) {
     for (size_t k = 0; k < g.answers.size();) {
         const app::PaperAnswer a = g.answers[k];
         if (!his(a.id)) { ++k; continue; }
-        g.answers.erase(g.answers.begin() + long(k)), desk_ = -1;
+        g.answers.erase(g.answers.begin() + long(k)), desk_ = ~0ull;
         if (sign(*war_, a.id, a.answer)) g.report("paper " + a.id + ": " + std::to_string(a.answer + 1));
         else g.word = "Too late: the matter is settled, and the paper changes nothing", g.report("paper too late: " + a.id);
     }
     // Anew once a day, and whenever something is asked, done, moved or dropped: a paper whose matter is over does not lie there until midnight.
-    int64_t stamp = war_->hour / 24;
-    auto mix = [&](int64_t v) { stamp = (stamp ^ v) * 1099511628211ll; };
+    uint64_t stamp = uint64_t(war_->hour / 24);
+    auto mix = [&](int64_t v) { stamp = (stamp ^ uint64_t(v)) * 1099511628211ull; };
     if (war_->cabinets) {
         for (auto& a : war_->asks()) mix(a.row), mix(a.due);
         for (size_t i = 0; i < war_->cabinets.data->questions.size(); ++i) if (const auto& k = war_->cabinets.states.crisis(int(i)); k.stage) mix(int64_t(i) << 8 | k.stage), mix(k.due), mix(k.deed);
@@ -223,7 +223,7 @@ void Theatre::chancellery(Game& g) {
 
 // ---- On disk ---------------------------------------------------------------------------------------------------
 void Theatre::afresh(Game& g) {
-    version_ = desk_ = -1, told_.clear(), borders_.forget(), seenHour_ = -1, memory_.clear(), g.formations.clear(), stage_.clear(g), names_.clear();
+    version_ = -1, desk_ = ~0ull, told_.clear(), borders_.forget(), seenHour_ = -1, memory_.clear(), g.formations.clear(), stage_.clear(g), names_.clear();
     g.fights.clear(), g.commands.clear(), g.focus = -1, asked_ = false;
 }
 void Theatre::begin(Game& g) {

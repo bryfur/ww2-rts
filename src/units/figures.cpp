@@ -558,6 +558,30 @@ void Figures::parade(app::View& v, const Moment& m) {
         show(k, d, f, p);
     };
     const float a = -2.2f;
+    // WW2_PARADE=Germany:1936-06-10: whatever data/units/looks.tsv has for that country on that day.
+    static const std::string whose = std::getenv("WW2_PARADE");
+    if (const size_t e = whose.find(':'); e != std::string::npos) {
+        int men = 0, things = 0;
+        float left = 0, row = 0;
+        for (const uint16_t l : looksOf(whose.substr(0, e), dayOf(whose.substr(e + 1)))) {
+            const bool lives = livesOf(l);
+            const float length = lengthOf(l);
+            if (!length) continue;                              // not in the file
+            if (length > 12) continue;                          // aircraft and trains have their own places
+            if (!lives && left + length > 50) left = 0, row += 6;
+            for (uint32_t k = 0; k < (lives ? 3u : 1u); ++k) {
+                const float x = lives ? (float(men % 24) - 11.5f) * 1.25f : left + length / 2 - 25, y = lives ? 2 - float(men / 24) * 2.6f : 7 + row;
+                lives ? ++men : ++things;
+                const double wx = v.camera.x + double(x), wy = v.camera.y + double(y);
+                Figure f{float(wx - m.ex), float(wy - m.ey), v.terrain.groundAt(wx, wy) * v.terrain.frame.exag - float(m.ez), lives ? -1.57f : a, 0, 0, 1, 0x00808080};
+                Pose p{uint8_t(lives ? Stand : Still), 0.1f * float(k)};
+                p.look = l, p.who = hashOf(uint32_t(l), k * 7 + 1), p.nation = whose[0] == 'P' ? Polish : whose[0] == 'S' ? Soviet : German;
+                show(lives ? GermanRifle : Crates, std::sqrt(f.x * f.x + f.y * f.y + f.z * f.z), f, p);
+            }
+            if (!lives) left += length + 1.5f;
+        }
+        return;
+    }
     static const bool more = std::string(std::getenv("WW2_PARADE")) == "2";
     if (more) {                                                 // the armies to come
         const Model men[] = {GermanRifle, PolishRifle, UhlanRifle, SovietRifle, SovietRiderRifle};

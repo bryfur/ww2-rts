@@ -353,6 +353,7 @@ const std::vector<Post>& seatsOf(Model m, uint16_t look, uint32_t who) {
     }
     return it->second;
 }
+bool livesOf(uint16_t look) { return look < table.looks.size() && table.looks[look].many && table.pack->models[size_t(table.looks[look].id[0])].skeleton != 0xffff; }
 int variantOf(Model m, uint16_t look, uint32_t who) { const Known& k = kindOf(m, look); return k.many ? int(whichOf(k, who)) : 0; }
 float sizeOf(Model m, uint16_t look, uint32_t who) { const Known& k = kindOf(m, look); return k.many ? table.pack->sizes[size_t(markOf(k, who))] : 1.0f; }
 uint16_t named(const std::string& name, const std::string& nation, int day) {

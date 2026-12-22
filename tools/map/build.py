@@ -107,6 +107,7 @@ def places(hist):
     if PLACES is None:
         rows = [l.split("\t") for l in open(hist + "/towns39.tsv")][1:]
         t = np.array([[float(v) for v in l[:3]] for l in rows])
+        t = t[t[:, 2] > 0]                                                          # 0: founded after the war
         v = np.load(hist + "/villages.npy").astype(float)
         fwd = Transformer.from_crs(4326, PROJ, always_xy=True)
         tx, ty = fwd.transform(t[:, 0], t[:, 1])

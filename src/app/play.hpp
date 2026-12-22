@@ -93,7 +93,7 @@ public:
                         if (d < best) best = d, bx = l[k - 1].first + (l[k].first - l[k - 1].first) * left / len, by = l[k - 1].second + (l[k].second - l[k - 1].second) * left / len, name = "a train of " + t.name + ", " + (t.now == t.before ? "standing" : "under way");
                     }
                     if (best > 1e17) { printf("NOBODY %s\n", who.c_str()), good_ = false; continue; }
-                    printf("%s\n", name.c_str()), look(bx, by, opt(1), opt(2), opt(3));
+                    printf("%s\n", name.c_str()), look(bx + opt(4), by + opt(5), opt(1), opt(2), opt(3));
                     continue;
                 }
                 if (who == "shot" || who == "burst") {          // the next gun, or machine gun, to fire: be there two seconds of the game before it does

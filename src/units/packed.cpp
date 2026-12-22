@@ -4,6 +4,7 @@
 #include "packed.hpp"
 #include "render/models.hpp"
 #include <cstring>
+#include <map>
 #include <sstream>
 
 namespace units {
@@ -125,6 +126,13 @@ void Figures::usePack(app::View& v) {
     }
     for (size_t m = 0; m < p.models.size(); ++m) if (!std::strncmp(p.text(p.models[m].name), "Load_", 5)) table.loads.push_back(int(m));
     packedMuzzle = muzzle;
+    static std::map<uint32_t, std::vector<Post>> posts;
+    posts.clear();
+    crewPosts = [](Model m, uint16_t look) -> const std::vector<Post>& {
+        auto [it, fresh] = posts.try_emplace(uint32_t(m) << 16 | look);
+        if (fresh) for (auto& q : postsOf(m, look)) if (!q.seat) it->second.push_back(q);
+        return it->second;
+    };
     printf("%d of %d things on the field have models of our own\n", found, int(kModels));
 }
 
@@ -143,6 +151,8 @@ bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
     const bool body = man(m) || horse(m);
     i.tint = 0x00808080, i.paint = horse(m) && k.many > 1 ? 0x00808080 : f.tint;                      // the shade that sets one apart from the next colours cloth, coat and paint
     if (p.burnt && !ruined) i.burnt = uint8_t(std::min(255u, (f.tint >> 24) * 146 / 100)), i.paint = 0x00808080;
+    int hands = -1;                                             // the model of what they hold
+    float fade = 0;                                             // how much of his last movement is left
     if (what.skeleton != 0xffff) {
         const int* some = &table.clips[p.clip][what.skeleton * 4u];
         int n = 0;
@@ -168,16 +178,23 @@ bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
         // What is done on the spot has a time of its own, each man's another.
         if (p.act && clip >= 0) if (const auto& c = pack.clips[size_t(clip)]; c.metres <= 0 && c.loop) phase = float(std::fmod(clock_ / std::max(0.5f, c.seconds) + double(chance(hash)), 1.0));
         i.pose = pack_->step(clip, phase);
-        if (clip >= 0 && table.prop[size_t(clip)] >= 0 && dist < 400 * f.scale) {
-            render::Models::Instance held = i;
-            held.model = uint32_t(table.prop[size_t(clip)]), held.tint = held.paint = 0x00808080;
-            pack_->add(held, dist);
+        if (Memory* o = p.memory) {                             // a quarter of a second from one movement to the next
+            constexpr double kFade = 0.25;
+            if (o->clip != clip) o->was = o->clip, o->wasPhase = o->phase, o->since = o->clip < 0 ? clock_ - 1 : clock_, o->clip = int16_t(clip);
+            o->phase = phase;
+            if (const double t = clock_ - o->since; o->was >= 0 && t >= 0 && t < kFade) i.pose2 = pack_->step(o->was, o->wasPhase), fade = float(1 - t / kFade);
         }
+        if (clip >= 0 && dist < 400 * f.scale) hands = table.prop[size_t(clip)];
     }
     const float heading = f.yaw, aim = p.aims ? std::remainder(p.aim - heading, 6.2831853f) : 0;
-    i.aim = int16_t(aim / 3.14159265f * 32767), i.recoil = uint8_t(std::clamp(p.recoil, 0.0f, 1.0f) * 255), i.stow = own.folded || towed(m) ? 255 : 0;
+    i.aim = int16_t(aim / 3.14159265f * 32767), i.recoil = uint8_t((body ? fade : std::clamp(p.recoil, 0.0f, 1.0f)) * 255), i.stow = own.folded || towed(m) ? 255 : 0;
     if (!body) i.use = uint8_t(2 + hash % 10u) | (p.outside >= 0 ? 0xf0 : 0);
     pack_->add(i, dist);
+    if (hands >= 0) {
+        render::Models::Instance held = i;
+        held.model = uint32_t(hands), held.tint = held.paint = 0x00808080;
+        pack_->add(held, dist);
+    }
     if (!body && !table.loads.empty() && !p.burnt && dist < 900 * f.scale && hash % 5u) {
         float at[3];
         if (pack.place(id, "load", {}, at, nullptr)) {      // leaned with the lorry, to first order

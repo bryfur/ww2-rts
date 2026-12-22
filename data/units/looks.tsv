@@ -93,3 +93,10 @@ flat wagon	*	Flatcar
 40 mm anti-aircraft	United Kingdom	Flak40British
 field kitchen	Poland	KitchenPolish
 horse wagon	Poland	WagonPolish
+officer	Germany	GermanOfficer
+leader	Germany	GermanLeader GermanNco
+leader	Poland	PolishLeader
+leader	Soviet Union	SovietLeader
+man at rest	Germany	GermanRest
+man at rest	Poland	PolishRest
+man at rest	Soviet Union	SovietRest

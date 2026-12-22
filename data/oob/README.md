@@ -41,6 +41,8 @@ ready on 1 September; outline: later).
 | `battles.tsv` | The battles of September 1939 by day and side: who fought, who held what at dusk, what it cost; 220 rows on 55 battles |
 | `positions.tsv` | Where the regiments, and some battalions, stood in Poland on 1 September 1939 at 04:45; 290 rows for 131 units |
 | `positions_forts.tsv` | Poland's works of concrete on that day: how many were planned, finished, begun, and dummies; 78 rows |
+| `positions_1939-11-30.tsv`, `positions_forts_1939-11-30.tsv` | The same for Finland and the four Soviet armies on 30 November 1939; the Mannerheim line sector by sector |
+| `battles_1939-11-30.tsv` | The Winter War to 13 March 1940, columns and words as in `battles.tsv`; 92 rows |
 | `positions_1940-04-09.tsv`, `positions_forts_1940-04-09.tsv` | The same for Denmark and Norway: landings by ship group and by air, Danish posts in Jutland, Norwegian regiments where they were to assemble; the coastal forts |
 | `positions_1940-05-10.tsv`, `positions_forts_1940-05-10.tsv` | The same for the west on 10 May 1940, from the Dutch coast to the Swiss border; Dutch and Belgian lines and forts, the works of the Maginot line and of the Alps one by one |
 | `battles_1940.tsv` | Battles from 9 April 1940, columns and words as in `battles.tsv` |
@@ -174,6 +176,10 @@ the losses of German divisions from 1 September to the end.
   35th tank regiment on the Bzura, and the "Whole campaign" rows. Tomaszów Mazowiecki has one origin only.
 - Source `forum`: readers' copies of German returns, of which we saw only the extracts a search engine gives, because the sites let no program read them. A row that rests on it alone is never higher than `medium`; to be checked against T-314 and T-315.
 
+- **The Winter War** has several rows for one loss, side by side: what the troops reported (`own`), what lists of names give (`count`) and what the other side said (`claim`). Fit to the `own` rows for a day or a
+  week, to the `count` rows for the whole war: returns miss a quarter of the Soviet dead, most of them men who were never heard of again. Armies' `wounded` include the frostbitten; the sick are in `total` only.
+  Finnish reckonings of Soviet dead are two to six times the returns of the same division, where both are known (Tolvajärvi, Suomussalmi, Raate).
+
 ## Positions
 
 `positions.tsv` has a row for each regiment (or group of them, or a battalion) with its place, the way it faces in degrees clockwise from north, the width of its front and what it was to do: `attack`
@@ -186,6 +192,7 @@ and `march` towards `target`, `hold` or `screen` a line, `reserve`, `assembling`
   wherever the note says so, and those regiments are set side by side at the division's place.
 
 - In 1940 two more missions occur: `landing` (from ships) and `airborne`; the place is where they came down or ashore. Times are German summer time unless the note says otherwise; clocks in Denmark and Norway were an hour behind.
+- On 30 November 1939 the Finnish divisions are in the main line and the covering groups in front of it. Which Soviet division took which road on the Isthmus is ours; north of Ladoga there was one road for each.
 - On 10 May 1940 the Allied armies of the north have mission `march`: `place` is where they waited, `target` the middle of their sector on the Dyle, the Meuse or the Scheldt (plan D and Breda), which cavalry reached
   within a day and infantry in two to six. German divisions of the first wave have `attack` with the first big objective; `reserve` marks those that followed. Rows of `level` division stand for the whole division,
   because our sources do not say which regiment went where; the deep reserves of both sides have no row. The fortress regiments of the Maginot line are sure to the sub-sector, and which field division stood in

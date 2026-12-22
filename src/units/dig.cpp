@@ -3,6 +3,7 @@
 #include "render/terrain.hpp"
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 
 namespace units {
 namespace {
@@ -17,6 +18,8 @@ bool Digger::fine(const app::View& v, double x, double y) {
 void Digger::begin(app::View&) { ++frame_, count = 0; }
 
 void Digger::draw(app::View& v, Field& field, const Moment& m, Track& t, uint64_t key) {
+    static const bool flat = std::getenv("WW2_FLAT");         // leaves the ground uncut: to see what the holes cost
+    if (flat) return;
     const Stance &a = t.s[1], &b = t.s[2];
     if (std::hypot(m.ox + double(b.x) - v.camera.x, m.oy + double(b.y) - v.camera.y) > kReach) return;
     const uint64_t owner = kOurs | (key & (kLeft - 1));

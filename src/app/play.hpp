@@ -130,9 +130,10 @@ public:
                             if (!c.gone() && !c.moving && c.dug >= 860 && t.now->ground.coverAt(c.x / 10, c.y / 10) == sim::Open && (branch == sim::Branch::Rifle || branch == sim::Branch::MotorRifle) && d < best) best = d, bx = x_, by = y_, stand = t.key, company = int(k), name = c.name + ", " + t.name + ", dug " + std::to_string(c.dug);
                             continue;
                         }
-                        if (who.rfind("battery:", 0) == 0) {    // whoever is on the march with such a gun, by a part of its name in the lists: battery:150_mm
+                        if (who.rfind("battery:", 0) == 0) {    // whoever is on the march with such a gun or vehicle, or called so, by a part of the name in the lists: battery:150_mm, battery:motorcycle_company
                             const bool own = k < t.outfits.size() && t.outfits[k] >= 0 && size_t(t.outfits[k]) < g.outfits.size();
-                            bool has = own && g.outfits[size_t(t.outfits[k])].weapons.find(who.substr(8)) != std::string::npos;
+                            bool has = own && (g.outfits[size_t(t.outfits[k])].weapons + "\n" + g.outfits[size_t(t.outfits[k])].vehicles + "\n" + g.outfits[size_t(t.outfits[k])].name).find(who.substr(8)) != std::string::npos;
+                            has |= !own && std::string(sim::types[c.type].name).find(who.substr(8)) != std::string::npos;
                             for (int q = 0; q < sim::kGroups && !own && !has; ++q) if (const int w = sim::types[c.type].group[q].weapon; w >= 0) has = std::string(sim::weapons[w].name).find(who.substr(8)) != std::string::npos;
                             const double x_ = t.scene.x + c.x / 10.0, y_ = t.scene.y + c.y / 10.0, d = std::hypot(x_ - at_[0], y_ - at_[1]);
                             if (has && c.moving && !c.gone() && d < best) best = d, bx = x_, by = y_, stand = t.key, company = int(k), name = c.name + ", " + t.name + (own ? ", " + g.outfits[size_t(t.outfits[k])].weapons : "");

@@ -502,7 +502,7 @@ static Cast put(const Kit& t, uint32_t seed) {
         if (cycles) {
             if (it.role == Item::Crew) { it.at[Column] = {k.r(60), 0}, it.inside = true; continue; }
             static const Spot seat[3] = {{0.0f, 0}, {-0.62f, 0}, {-0.18f, -0.72f}};
-            it.host = int16_t(carriers[size_t(j / 3) % carriers.size()]), it.hosted = 1 << Column, it.at[Column] = seat[j % 3], ++j;
+            it.host = int16_t(carriers[size_t(j / 3) % carriers.size()]), it.hosted = 1 << Column, it.at[Column] = seat[j % 3], it.ride = int8_t(j % 3), ++j;      // these places are for models that name none
             continue;
         }
         const int files = horses ? 3 : bikes ? 2 : 4;

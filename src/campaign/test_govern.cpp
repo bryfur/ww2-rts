@@ -186,6 +186,10 @@ int main(int, char** argv) {
             const int hurt = int(&u - f.units.data()), men = u.men;
             f.declare(fr, de);                                  // what he signs; nobody else declares his war
             const Campaign saved = f;
+            // What he orders comes: the numbers in its books are numbers in Germany's as well, and its new divisions were taken for those and lost.
+            Country& books = *f.books(fr);
+            const size_t had = books.economy.formations().size();
+            check(nation::set(books.economy.policy, *books.files->data, "raise.seriesb", 3) && nation::set(books.economy.policy, *books.files->data, "half", 1), "three divisions are ordered, to be sent half trained", 3);
             while (f.since() < 45 * 24) f.step();
             check(f.units[size_t(hurt)].men > men + 1000, "a division that lost men gets them out of the depots", f.units[size_t(hurt)].men - men);
             check(own->economy.shells(nation::LightGun) != before && own->economy.months().size() == 1 && own->economy.now().divisions >= first, "its works and depots move; divisions that joined are in its books", own->economy.now().divisions);
@@ -194,6 +198,11 @@ int main(int, char** argv) {
             check(read && again.hash() == f.hash(), "saved with both books", 1);
             Campaign g2 = start;
             check(!g2.load(f.save()), "a war with other books is not opened as Germany's", 1);
+            int ready = 0, there = 0;
+            auto look = [&] { ready = there = 0; for (size_t i = had; i < books.economy.formations().size(); ++i) if (books.economy.formations()[i].stage == nation::Formation::Field) {
+                ++ready, there += std::any_of(f.units.begin(), f.units.end(), [&](auto& x) { return x.nation == fr && x.formation == int(i); }); } };
+            for (look(); ready < int(books.economy.formations().size() - had) && f.since() < 85 * 24; look()) for (int h = 0; h < 24; ++h) f.step();
+            check(ready >= 3 && there + int(books.waiting.size()) == ready, "the divisions France orders are on the map: new ones", ready), check(there > 0, "so many of them are", there);
         }
     }
     {   // 1936: what the own government wants lies on the desk before it is done.

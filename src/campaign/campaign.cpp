@@ -73,6 +73,8 @@ void Campaign::rebuild() {
         for (int j : at_war_) if (friends(uint8_t(i), uint8_t(j))) side_[size_t(j)] = int8_t(sides);
         ++sides;
     }
+    quiet_.assign(kNations, 0);
+    for (int i : at_war_) { bool foe = false; for (int j : at_war_) foe |= enemies(uint8_t(i), uint8_t(j)) && !nations[size_t(j)].fallen; quiet_[size_t(i)] = !foe; }
     std::fill(std::begin(against_), std::end(against_), 0);
     for (int i : at_war_) if (side_[size_t(i)] >= 0) against_[side_[size_t(i)]] |= nations[size_t(i)].foes;
     threat_.resize(kNations), fear_.resize(kNations), dread_.resize(kNations), seen_.resize(kNations);
@@ -157,7 +159,14 @@ void Campaign::take(int c, uint8_t n) {
     uint8_t& o = owner[size_t(c)];
     uint8_t to = n;
     if (uint8_t h = ground->home[size_t(c)]; h != n && friends(n, h)) to = h;              // set free, not taken
-    else if (h != n) for (int m : at_war_) if (friends(n, uint8_t(m)) && enemies(uint8_t(m), o) && nations[size_t(m)].start > nations[to].start) to = uint8_t(m);    // the senior partner keeps it
+    else if (h != n) for (int m : at_war_) if (friends(n, uint8_t(m)) && enemies(uint8_t(m), o) && nations[size_t(m)].start > nations[to].start) {
+        bool there = false;                                     // the senior partner keeps it, if he is there to hold it
+        for (int y = -4; y <= 4 && !there; ++y) for (int x = -4; x <= 4 && !there; ++x) {
+            int qx = ground->x(c) + x, qy = ground->y(c) + y;
+            there = qx >= 0 && qy >= 0 && qx < ground->w && qy < ground->h && owner[size_t(qy * ground->w + qx)] == m;
+        }
+        if (there) to = uint8_t(m);
+    }
     if (o == to) return;
     if (ground->rail[size_t(c)]) track[size_t(c)] = uint8_t(std::min<int>(track[size_t(c)], int(50 * unit(c, 3))));       // blown up in leaving
     if (int k = ground->city[size_t(c)]; k >= 0 && ground->cities[size_t(k)].people >= 60) {
@@ -224,6 +233,7 @@ void Campaign::hold() {
         if (enemies(u.nation, owner[size_t(u.cell)])) take(u.cell, u.nation);
         if (hour % 3) continue;
         if (types[size_t(u.type)].kind == Type::Fortress || (u.hq >= 0 && hqs[size_t(u.hq)].stance == Stance::Demonstrate)) continue;
+        if (!firm(u)) continue;                                 // shut in or on the run, it holds the ground under its feet and no more
         for (int d = 0; d < 8; ++d) {
             int c = ground->step(u.cell, d);
             if (c < 0 || !ground->land[size_t(c)] || !enemies(u.nation, owner[size_t(c)]) || !at(c).empty()) continue;
@@ -241,16 +251,17 @@ void Campaign::hold() {
     for (auto& h : hqs) if (h.stance == Stance::Attack) offensive |= 1ull << h.nation;
     for (int c : ground->landCells) {
         uint8_t o = owner[size_t(c)];
-        if (!o || !war(o) || threat_[o].empty() || ground->fort[size_t(c)] > 20) continue;
+        const bool over = nations[o].fallen;                    // works without a garrison, and rivers, stop nobody then
+        if (!o || !war(o) || threat_[o].empty() || (ground->fort[size_t(c)] > 20 && !over)) continue;
         int sides[8], n = 0;
-        for (int d = 0; d < 8; ++d) if (int q = ground->step(c, d); q >= 0 && enemies(o, owner[size_t(q)]) && !(ground->great[size_t(c)] >> d & 1)) sides[n++] = q;
+        for (int d = 0; d < 8; ++d) if (int q = ground->step(c, d); q >= 0 && enemies(o, owner[size_t(q)]) && (over || !(ground->great[size_t(c)] >> d & 1))) sides[n++] = q;
         if (!n) continue;
         // Any defender within 24 km keeps it; the taker must have troops within 50 km, unless it is a corner left behind.
         bool kept = false;
         for (int y = -3; y <= 3 && !kept; ++y) for (int x = -3; x <= 3 && !kept; ++x) {
             int qx = ground->x(c) + x, qy = ground->y(c) + y;
             if (qx < 0 || qy < 0 || qx >= ground->w || qy >= ground->h) continue;
-            for (int j : at(qy * ground->w + qx)) kept |= friends(o, units[size_t(j)].nation) && units[size_t(j)].state != State::Mobilising;
+            for (int j : at(qy * ground->w + qx)) if (const Unit& u = units[size_t(j)]; friends(o, u.nation) && u.state != State::Mobilising) kept |= firm(u) || std::max(std::abs(x), std::abs(y)) == 0;
         }
         if (kept) continue;
         uint8_t who = owner[size_t(sides[int(unit(c, 4) * float(n)) % n])];
@@ -286,7 +297,8 @@ void Campaign::rest() {
         if (u.gone_() || u.state == State::Away) continue;
         if (u.state == State::Mobilising && hour >= u.ready) u.state = State::Ready;
         const bool must = u.state == State::Withdrawing || u.mission == Mission::Withdraw || u.mission == Mission::Refuge || u.cut > 0;
-        const bool at_war = war(u.nation), moving = (u.next >= 0 && (must || !night())) || u.state == State::OnTrain, fighting = u.lost > 0;
+        // With its last enemy gone an army lives as in peace.
+        const bool at_war = war(u.nation) && !quiet_[u.nation], moving = (u.next >= 0 && (must || !night())) || u.state == State::OnTrain, fighting = u.lost > 0;
         const Type& t = types[size_t(u.type)];
         const bool touched = at_war && hostileNear(u.cell, u.nation) > 0 && u.inField();
         if (at_war && u.state != State::Mobilising) {
@@ -312,6 +324,8 @@ void Campaign::rest() {
         if (hour % 24 == 23 && at_war && !touched && u.cut == 0 && u.supply > 400 && u.men < u.start) u.men = std::min(u.start, u.men + nations[u.nation].replace);
         if (u.state == State::Withdrawing || u.state == State::Routed) if (u.cohesion > 520 && !touched) u.state = State::Ready;
         u.lost = 0;
+        // Shut in for days, without bread or cartridges and past caring: it gives up, attacked or not.
+        if (at_war && u.inField() && u.cut > 72 && u.supply == 0 && u.cohesion < 130) { leave(u, State::Captured, 85); continue; }
         // Stragglers: on forced retreats by night and through broken country a division melts a little every day.
         if (at_war && must && moving && spirit_[u.nation] < 900) {
             int n = draw(float(u.men) * float(1000 - spirit_[u.nation]) / 1000 * 0.0016f, int(i), 8);
@@ -336,13 +350,21 @@ void Campaign::rest() {
         int64_t men = 0;
         for (auto& u : units) if (u.nation == n && !u.gone_()) men += types[size_t(u.type)].kind == Type::Fortress && ground->city[size_t(u.cell)] < 0 ? u.men / 4 : u.men;
         int lost = k.dead + k.prisoners + k.interned;
-        if (men * 100 < int64_t(k.start) * 5 && lost * 2 > k.start) k.fallen = true, say(Event::Fallen, uint8_t(n), -1, 3, k.name + ": the last organised resistance ends");
+        if (men * 100 < int64_t(k.start) * 5 && lost * 2 > k.start) k.fallen = true, rearGoes(uint8_t(n), k.rearLeft, false), say(Event::Fallen, uint8_t(n), -1, 3, k.name + ": the last organised resistance ends");
     }
     for (auto& u : units) if (!u.gone_() && u.inField() && u.state != State::Away && nations[u.nation].fallen) u.endCell = u.cell, u.endHour = hour, u.state = State::Captured, nations[u.nation].prisoners += u.men, u.men = 0;
 }
 
+void Campaign::rearGoes(uint8_t who, int men, bool interned) {
+    Nation& n = nations[who];
+    men = std::min(men, n.rearLeft), n.rearLeft -= men;
+    if (interned) n.interned += men;
+    else n.prisoners += men * 7 / 10, n.scattered += men - men * 7 / 10;                 // invented, a little better than a broken division's
+}
+
 void Campaign::leave(Unit& u, State end, int percent) {
     Nation& n = nations[u.nation];
+    rearGoes(u.nation, int(int64_t(n.rear) * u.start / std::max(1, n.start)), end == State::Interned);
     int taken = u.men * percent / 100;
     if (end == State::Interned) n.interned += u.men;
     else n.prisoners += taken, n.dead += (u.men - taken) / 5, n.scattered += u.men - taken - (u.men - taken) / 5;       // the others throw away their uniforms and go home

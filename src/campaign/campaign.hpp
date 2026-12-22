@@ -68,6 +68,7 @@ struct Nation {
     int32_t dead = 0, prisoners = 0, interned = 0, tanksLost = 0, planesLost = 0;      // dead: killed and wounded
     int32_t scattered = 0;                                      // men of broken units who went home or hid
     int32_t start = 0;                                          // men under arms at the start or since, for shares
+    int32_t rear = 0, rearLeft = 0;                             // army troops, depots, airmen: no division has them, and they share the army's fate
     bool fallen = false;                                        // no army left in the field
 };
 
@@ -327,6 +328,7 @@ private:
     void history();
     void happen(size_t turn);
     void rest();
+    bool firm(const Unit& u) const { return u.cut == 0 && u.state != State::Withdrawing && u.state != State::Routed; }
     void garrisons();
     void arrivals();
     void enlist(Unit u);
@@ -335,10 +337,12 @@ private:
     float unit(int who, int purpose, int k = 0) const;          // random 0..1, a function of its arguments and the hour
     int draw(float expected, int who, int purpose, int k = 0) const;
     void leave(Unit& u, State end, int percentCaptured);
+    void rearGoes(uint8_t nation, int men, bool interned);
     void take(int cell, uint8_t nation);
     void put(int unit, int cell);                               // moves it in the index as well
     void believe();                                             // fear_ and seen_ from known
     bool meets(const Turn& t) const;
+    int room(int cell, uint8_t nation) const;                   // the nearest square there with fewer than three divisions
     int landing(int cell, uint8_t nation) const;                // nearest square of land it may stand on
     // move.cpp
     void move();
@@ -395,6 +399,7 @@ private:
     int zonesWide_ = 0, zonesHigh_ = 0;
     uint8_t soviet_ = 0;
     std::vector<int8_t> side_;                                  // [nation]
+    std::vector<uint8_t> quiet_;                                // [nation]: at war, but every enemy has fallen
     std::vector<uint64_t> eve_;                                 // [nation]: whom it attacks today by the timeline, so orders across that border can be given before the war
     std::vector<int16_t> spirit_;                               // [nation]: the most cohesion its troops can hold, falling with the country
     uint64_t against_[kSides] = {};                             // countries each side fights

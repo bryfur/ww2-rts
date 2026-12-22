@@ -126,7 +126,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         uint8_t n = nation(t.text(r, "nation"));
         if (!n) { notes.push_back("nations.tsv: no country " + t.text(r, "nation")); continue; }
         auto& k = c.nations[n];
-        k.skill = int8_t(t.number(r, "skill", 0)), k.planHours = int8_t(t.number(r, "plan_hours", 24)), k.boldness = int16_t(t.number(r, "boldness", 150)), k.replace = int16_t(t.number(r, "replace", 0));
+        k.skill = int8_t(t.number(r, "skill", 0)), k.planHours = int8_t(t.number(r, "plan_hours", 24)), k.boldness = int16_t(t.number(r, "boldness", 150)), k.replace = int16_t(t.number(r, "replace", 0)), k.rear = k.rearLeft = int32_t(t.number(r, "rear", 0));
         std::string a;
         for (std::istringstream s(t.text(r, "allies")); std::getline(s, a, ',');) if (uint8_t o = nation(a)) k.friends |= 1ull << o;
     }
@@ -158,6 +158,9 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     Table k;
     if (!open(k, f.own + "/cities.tsv")) return false;
     for (auto& q : g->cities) q.people = q.people * 2 / 3;
+    // Places the map's towns leave out, a fortress for one, are given with their position.
+    for (auto& r : k.rows) if (double lon = k.number(r, "lon", 999); lon < 900) if (int q = place(lon, k.number(r, "lat", 0)); q >= 0 && g->land[size_t(q)] && g->city[size_t(q)] < 0)
+        g->city[size_t(q)] = int16_t(g->cities.size()), g->cities.push_back({k.text(r, "name"), q, 0, g->home[size_t(q)], false});
     c.stock.assign(g->cities.size(), 0);
     for (size_t i = 0; i < g->cities.size(); ++i) {
         auto& q = g->cities[i];

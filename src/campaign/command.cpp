@@ -292,7 +292,7 @@ void Campaign::corps(const std::vector<int>& list, int objective, int lane, cons
     }
 }
 
-// Whoever stands near takes a step over the border and stops there; after two weeks they go home.
+// Whoever stands near takes a step over the border and stops there.
 void Campaign::demonstrate(int index, const std::vector<int>& mine) {
     Hq& q = hqs[size_t(index)];
     const Ground& g = *ground;
@@ -300,10 +300,11 @@ void Campaign::demonstrate(int index, const std::vector<int>& mine) {
     const Nation& nation = nations[me];
     int to = -1;
     for (auto& l : q.legs) if (to < 0 && enemies(me, g.home[size_t(l.cell)])) to = l.cell;
-    const bool now = to >= 0 && hour < nation.warSince + 14 * 24 && hour > nation.warSince + 72;
-    if (!now && q.plan == Hq::Broad) {                          // what they leave goes back to its owner
-        for (int c : g.landCells) if (friends(me, owner[size_t(c)]) && enemies(me, g.home[size_t(c)]) && to >= 0 && g.apart(c, to) <= 5) q.hold = hour;
-    }
+    // It is made to help an ally, and lasts as long as he fights: they go home when he has fallen.
+    bool ally = false;
+    for (int n : at_war_) ally |= n != me && friends(me, uint8_t(n)) && !nations[size_t(n)].fallen && nations[size_t(n)].warSince < nation.warSince;
+    const bool now = to >= 0 && ally && hour > nation.warSince + 72;
+    if (!now && to >= 0) for (int c : g.landCells) if (g.apart(c, to) <= 5 && friends(me, owner[size_t(c)]) && enemies(me, g.home[size_t(c)]) && at(c).empty()) take(c, g.home[size_t(c)]);      // what they leave goes back to its owner
     q.plan = now ? Hq::Broad : Hq::Line, q.objective = now ? to : -1;
     for (int i : mine) {
         Unit& u = units[size_t(i)];
@@ -613,7 +614,14 @@ void Campaign::drill(int i) {
             float need = float(nation.boldness) / 100;
             if (!attacking) need *= u.hq >= 0 && hqs[size_t(u.hq)].plan == Hq::Line ? 2.6f : 1.8f;
             if (u.cut) need *= 0.6f;
-            if (int k = g.city[size_t(c)]; k >= 0 && g.cities[size_t(k)].people >= 400) need *= u.cut == 0 && c == u.assault ? 1.2f : hour > 24 * 22 ? 0.9f : 2.0f;
+            if (int k = g.city[size_t(c)]; k >= 0 && g.cities[size_t(k)].people >= 400) {
+                // A great city is starved before it is stormed: the besieger wants twice the usual odds on the first day, and a
+                // tenth less than usual once it has been shut in for ten days or its stores are gone.
+                int shut = 0;
+                bool empty = true;
+                for (int j : at(c)) if (enemies(u.nation, units[size_t(j)].nation)) shut = std::max<int>(shut, units[size_t(j)].cut), empty &= units[size_t(j)].supply < 150;
+                need *= empty ? 0.9f : 2.0f - 1.1f * std::min(1.0f, float(shut) / 240);
+            }
             if (c == u.assault) need *= 0.7f;                   // do not break off what is going well
             if (odds < need) { if (c == ahead || ahead < 0) u.reason = Reason::TooStrong; continue; }
             float v = odds / need + (c == ahead ? 1.0f : 0.0f) + (attacking && u.target >= 0 ? 0.4f * float(g.apart(u.cell, u.target) - g.apart(c, u.target)) : 0.0f) + (c == u.assault ? 0.5f : 0.0f);
@@ -693,6 +701,10 @@ void Campaign::reserves() {
             std::vector<std::pair<int, int>> dealt;             // square, strength already sent
             for (auto& u : units) if (u.nation == me && u.inField() && hour < u.detached && u.target >= 0) dealt.push_back({u.target, int(power(u, true) * 10)});
             for (auto [c, p] : std::vector<std::pair<int, int>>(seen_[me])) {
+                // Only behind an army that attacks; on a front that holds, the enemy is where he belongs.
+                int nearest = -1;
+                for (int h : armies) if (nearest < 0 || g.metres(hqs[size_t(h)].cell, c) < g.metres(hqs[size_t(nearest)].cell, c)) nearest = h;
+                if (hqs[size_t(nearest)].stance != Stance::Attack) continue;
                 if (enemies(me, soviet_) || (g.pact[size_t(c)] && soviet_ && nations[soviet_].foes)) continue;
                 int around = 0, sent = 0;
                 for (int d = 0; d < 8; ++d) { int e = std::clamp(g.y(c) + 5 * kDy[d], 0, g.h - 1) * g.w + std::clamp(g.x(c) + 5 * kDx[d], 0, g.w - 1); around += !g.land[size_t(e)] || !enemies(me, owner[size_t(e)]); }
@@ -705,7 +717,9 @@ void Campaign::reserves() {
                     for (size_t i = 0; i < units.size(); ++i) {
                         const Unit& u = units[i];
                         if (u.nation != me || !u.inField() || u.state != State::Ready || u.held || hour < u.detached || u.train != Rail::None || types[size_t(u.type)].kind == Type::Fortress || u.cohesion < 700) continue;
-                        if (u.hq >= 0 && hqs[size_t(u.hq)].stance == Stance::Hold) continue;
+                        bool free = true;                       // not under a staff that holds, nor under the player
+                        for (int h = u.hq; h >= 0 && free; h = hqs[size_t(h)].parent) free = !hqs[size_t(h)].held && hqs[size_t(h)].stance != Stance::Hold && hqs[size_t(h)].stance != Stance::Demonstrate;
+                        if (!free) continue;
                         float v = float(g.apart(u.cell, c)) + (types[size_t(u.type)].motorised ? 8.0f : 0.0f) + (hostileNear(u.cell, me) && g.apart(u.cell, c) > 2 ? 9.0f : 0.0f);
                         if (v < near) near = v, best = int(i);
                     }

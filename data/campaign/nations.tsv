@@ -1,11 +1,13 @@
 # How nations fight. Everything here is invented and fitted by running the war; docs/campaign.md says how.
 # skill: per cent better than men and weapons say. plan_hours: from a decision at army headquarters to movement below.
 # boldness: attacks at this per cent of the strength it thinks it meets. replace: men a day a resting, supplied division gets back.
+# rear: army and corps troops, depots, airmen and others whom no division in data/oob has; they are captured, interned or scatter as the divisions do.
+# Poland: about 950,000 men mobilised (usual figure) less the 810,000 in data/oob.
 # allies: may cross each other's land. Dependencies are listed here as well.
-nation	skill	plan_hours	boldness	replace	allies
+nation	skill	plan_hours	boldness	replace	allies	rear
 Germany	20	6	115	90	Slovakia
 Slovakia	-20	18	170	10	Germany
-Poland	0	24	170	0	France,United Kingdom
+Poland	0	24	170	0	France,United Kingdom	140000
 France	0	30	230	40	United Kingdom,Poland,Tunisia,French Morocco,Syria,Lebanon
 United Kingdom	10	24	190	40	France,Poland,Malta,Gibraltar,Cyprus,Palestine,Transjordan,Egypt
 Soviet Union	-25	18	110	20	

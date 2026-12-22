@@ -1,6 +1,7 @@
 // Checks the campaign's rules on a small invented land, without the map: a day at Mokra, a siege, trains, saving and
 // loading, the hand-over of a sector, and that the same seed gives the same war.
 #include "campaign.hpp"
+#include "savefile.hpp"
 #include <algorithm>
 #include <cstdio>
 #include <functional>
@@ -168,6 +169,23 @@ int main() {
         bytes = a.save();
         for (size_t i = 0; i < bytes.size(); i += bytes.size() / 97) { auto bad = bytes; bad[i] ^= 0x7f; caught &= !a.load(bad) && a.hash() == before; }
         check(caught, "so is one with a single byte changed, wherever it is", 97);
+    }
+    {   // The file: several parts, a header by itself, damage found wherever it is.
+        savefile::File f, g;
+        std::string why;
+        f.head.commit = "abc", f.head.minutes = 23400, f.head.line = "17 September 1939";
+        Campaign a = war();
+        f.parts = {{"theatre", a.save()}, {"economy", {1, 2, 3}}, {"battle:Mokra", {}}};
+        const char* path = "/tmp/test_campaign.save";
+        savefile::Header h;
+        check(savefile::write(path, f, why) && savefile::read(path, g, why) && g.parts.size() == 3 && g.parts[0].bytes == f.parts[0].bytes && g.find("economy"), "a file of three parts comes back whole", double(savefile::pack(f).size()));
+        check(savefile::peek(path, h, why) && h.line == f.head.line && h.minutes == 23400 && h.parts.size() == 3, "its header can be read alone", double(h.minutes));
+        auto b = savefile::pack(f);
+        bool caught = true;
+        for (size_t i = 0; i < b.size(); i += 1 + b.size() / 211) { auto bad = b; bad[i] ^= 0x10; savefile::File x; caught &= !savefile::unpack(bad, x, why) && x.parts.empty(); }
+        for (size_t n = 0; n < b.size(); n += 1 + b.size() / 53) { savefile::File x; caught &= !savefile::unpack({b.begin(), b.begin() + ptrdiff_t(n)}, x, why); }
+        check(caught, "changed or cut short, it is refused", 264);
+        std::remove(path);
     }
     {   // Orders: asked about first, on their way for hours, then carried out; refused with a reason.
         Campaign a = war();

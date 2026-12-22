@@ -94,6 +94,17 @@ bool Campaign::route(Unit& u, int to, bool avoid, int slack) const {
     return true;
 }
 
+int Campaign::room(int cell, uint8_t n) const {
+    const Ground& g = *ground;
+    for (int r = 0; r < 10; ++r) for (int y = -r; y <= r; ++y) for (int x = -r; x <= r; ++x) {
+        if (std::max(std::abs(x), std::abs(y)) != r) continue;
+        int qx = g.x(cell) + x, qy = g.y(cell) + y;
+        if (qx < 0 || qy < 0 || qx >= g.w || qy >= g.h) continue;
+        if (int q = qy * g.w + qx; g.land[size_t(q)] && friends(n, owner[size_t(q)]) && at(q).size() < 3) return q;
+    }
+    return landing(cell, n);
+}
+
 int Campaign::landing(int cell, uint8_t n) const {
     const Ground& g = *ground;
     if (cell < 0) return -1;
@@ -120,6 +131,8 @@ void Campaign::move() {
             bool blocked = g.apart(to, u.cell) != 1;
             if (!blocked) for (int j : at(to)) blocked |= enemies(u.nation, units[size_t(j)].nation);
             if (blocked) { u.path.clear(); continue; }          // the way has changed; its staff will find another
+            // Three divisions fill a square; a fourth stops short of it, unless it only passes through.
+            if (u.path.size() == 1 && at(to).size() >= 4 && friends(u.nation, units[size_t(at(to)[0])].nation) && u.mission != Mission::Refuge) { u.path.clear(), u.target = u.cell; continue; }
             u.next = to, u.gone = 0, u.path.pop_back();
         }
         int d = g.direction(u.cell, u.next);
@@ -246,7 +259,7 @@ void Campaign::ride(Unit& u) {
         case Rail::Unloading:
             if (--u.wait > 0) return;
             u.train = Rail::None, u.state = State::Ready, u.wait = 0, u.path.clear();
-            if (int c = landing(u.cell, u.nation); c >= 0) u.cell = c;
+            if (int c = room(u.cell, u.nation); c >= 0) u.cell = c;
             put(i, u.cell);
             u.mission = Mission::Reserve, u.target = u.cell;
             break;

@@ -258,7 +258,7 @@ private:
         tabs_.push_back({"Guns", "What the weapon and vehicle works build.", {models("Weapon works", {GunShop}), models("Vehicle works", {TruckShop})}});
         tabs_.push_back({"Shells", "What the ammunition works fill, by weight.", {all("Ammunition", "shells.", shell, kShellName, kShells)}});
         tabs_.push_back({"Trade", "Before the war raw materials and food are bought with what exports earn. There are two purses: free currency buys everywhere, and there is little of it; all else is goods against goods, land by land. What free currency lacks can in part be had there, dearer.", {{"What is bought first", true, {{"Food and fodder", "abroad.food"}, {"Cotton, wool, hides, timber", "abroad.fibres"}, {"Iron ore", "abroad.ore"}, {"Oil", "abroad.oil"}, {"Copper, other metals", "abroad.metals"}, {"Rubber", "abroad.rubber"}, {"Everything else", "abroad.rest"}}}, {"What is sold", false, {{"For free currency, at a loss", "freeexport", 400, 5, "‰"}}}}});
-        tabs_.push_back({"Service", "Before the war a class is called up each October. Two years make better soldiers and half as many reservists. Short courses make men who can hold a rifle. A cadet is a lieutenant after two years, whatever is ordered later.", {{"The colours", false, {{"Months a class serves", "term", 36, 1, ""}, {"Taught for ten weeks, a month", "courses", 60000, 1000, ""}, {"Cadets taken in, a year", "cadets", 6000, 100, ""}}}}});
+        tabs_.push_back({"Service", "Before the war a class is called up each October. Two years make better soldiers and half as many reservists. Short courses make men who can hold a rifle. A cadet is a lieutenant after two years, whatever is ordered later.", {{"A class each October, a twelfth of it", false, {{"Army", "callup.army", 60000, 500, ""}, {"Air force", "callup.air", 30000, 500, ""}, {"Navy", "callup.navy", 10000, 100, ""}}}, {"The colours", false, {{"Months a class serves", "term", 36, 1, ""}, {"Taught for ten weeks, a month", "courses", 60000, 1000, ""}, {"Cadets taken in, a year", "cadets", 6000, 100, ""}}}}});
         Tab fuel{"Fuel", "Each day's issue of fuel. More for the army is less for farms and lorries at home.", {}};
         fuel.groups.push_back(all("Petrol", "fuel.petrol.", claim, claimName, kClaims));
         fuel.groups.push_back(all("Diesel oil", "fuel.diesel.", claim, claimName, kClaims));
@@ -286,7 +286,8 @@ private:
         return i >= 0 && book().data->designs[size_t(i)].from <= eco().today() && (get(draft_, key) > 0 || book().data->designs[size_t(i)].from > book().data->begins - 365 * 3 || book().data->designs[size_t(i)].shop != TankShop);
     }
 
-    bool hidden(size_t tab) const { return (std::string_view(tabs_[tab].name) == "Trade" || std::string_view(tabs_[tab].name) == "Service") && !eco().peace(); }
+    // Before the war a class is called up each October, and trade is a page of its own; in a war men are called up every month.
+    bool hidden(size_t tab) const { const std::string_view n = tabs_[tab].name; return eco().peace() ? n == "Men" : n == "Trade" || n == "Service"; }
 
     // The ends of a dial. Nobody is called up before his seventeenth year is over.
     static int64_t floorOf(const Dial& x) { return x.unit[0] == 'y' || x.unit[0] == 'Y' ? 1890 : 0; }
@@ -474,7 +475,7 @@ private:
         button(p, {a.x0, by, a.x0 + 84 * s, by + 32 * s}, "Earlier", page < last, kInk, [this, page](float) { back_ = page + 1; });
         button(p, {a.x0 + 92 * s, by, a.x0 + 166 * s, by + 32 * s}, "Later", page > 0, kInk, [this, page](float) { back_ = page - 1; });
         button(p, {a.x0 + 174 * s, by, a.x0 + 298 * s, by + 32 * s}, figures_ ? "The record" : "The figures", leaves, kInk, [this](float) { figures_ = !figures_; });
-        button(p, {a.x0 + 306 * s, by, a.x1, by + 32 * s}, page < 0 ? "The months" : "The whole war", true, kInk, [this, page](float) { back_ = page < 0 ? 0 : -1; });
+        button(p, {a.x0 + 306 * s, by, a.x1, by + 32 * s}, page < 0 ? "The months" : eco().peace() ? "All the years" : "The whole war", true, kInk, [this, page](float) { back_ = page < 0 ? 0 : -1; });
     }
 
     void shares(ui::Paint& p, Rect r, Rect beside) {
@@ -651,6 +652,7 @@ private:
         for (auto& o : c.office) asked += o.asks;
         auto kt = [](int64_t kg) { return thousands(double(kg) / 1e6); };
         p.type(r.x0, y += 12 * s, "Asked " + kt(asked) + ", to be had " + kt(c.steel), 16);
+        if (!eco().rationed()) p.type(r.x0, y += 15 * s, "Not rationed yet: half of it goes to whoever has ordered.", 11.5f, kRed);
         p.sign(r.x1, y, "1,000 t of steel a month", 12, kFaint, Right);
         y += 22 * s;
         const Rect bar{r.x0 + 92 * s, 0, r.x0 + 330 * s, 0};
@@ -673,7 +675,7 @@ private:
             hots_.push_back({{bar.x0 - 6 * s, y - 14 * s, bar.x1 + 6 * s, y + 8 * s}, [this, bar, most, o](float mx) { grant(o, int64_t(std::clamp(double((mx - bar.x0) / (bar.x1 - bar.x0)), 0.0, 1.0) * double(most))); }, key});
             // Two lines are always kept free: a dial must not slip from under the hand that moves it.
             float under = y + 3 * s;
-            for (auto& l : p.wrap(q.without, 11.5f, r.x1 - bar.x0)) p.type(bar.x0, under += 14 * s, l, 11.5f, kFaint);
+            for (auto& l : p.wrap(q.without + (q.owed * 5 > q.gets ? " Owed from before: " + kt(q.owed) + "." : ""), 11.5f, r.x1 - bar.x0)) p.type(bar.x0, under += 14 * s, l, 11.5f, kFaint);
             y += 28 * s;
         }
         p.type(r.x0, y += 34 * s, "Goes before all others", 16);
@@ -706,7 +708,7 @@ private:
         if (covered) { buttons(p, r); return; }
         p.type(r.x0, y, "What it would do", 17);
         y += 20 * s;
-        for (auto& q : p.wrap(!grip_.empty() ? "..." : other ? "The draft beside the plan now signed, if the fronts go on asking for what they ask for today." : "The plan now signed, if the fronts go on asking for what they ask for today. Move a dial to see what changes.", 12.5f, r.x1 - r.x0)) p.type(r.x0, y, q, 12.5f, kFaint), y += 15.5f * s;
+        for (auto& q : p.wrap(!grip_.empty() ? "..." : other && eco().peace() ? "The draft beside the plan now signed, if peace goes on." : eco().peace() ? "The plan now signed, if peace goes on. Move a dial to see what changes." : other ? "The draft beside the plan now signed, if the fronts go on asking for what they ask for today." : "The plan now signed, if the fronts go on asking for what they ask for today. Move a dial to see what changes.", 12.5f, r.x1 - r.x0)) p.type(r.x0, y, q, 12.5f, kFaint), y += 15.5f * s;
         y = r.y0 + 82 * s;
         p.sign(c0, y, eco().months().empty() ? "now" : "last month", 12, kFaint, Right), p.sign(c1, y, "in 6 months", 12, kFaint, Right), p.sign(c2, y, "in 12 months", 12, kFaint, Right);
         y += 6 * s;
@@ -723,8 +725,8 @@ private:
             p.t.line(r.x0, y + (other ? 18 : 7) * s, r.x1, y + (other ? 18 : 7) * s, std::max(1.0f, 0.6f * s), alpha(kRule, 0.6f));
         }
         y = r.y1 - 66 * s;
-        p.sign(r.x0, y, "Losses as today. Seasons, trade and the forced workers as history", 12, kFaint);
-        p.sign(r.x0, y + 14 * s, "had them, people not yet deported among them.", 12, kFaint);
+        p.sign(r.x0, y, eco().peace() ? "Seasons and the markets of the world as history had them," : "Losses as today. Seasons, trade and the forced workers as history", 12, kFaint);
+        p.sign(r.x0, y + 14 * s, eco().peace() ? "whatever others decide." : "had them, people not yet deported among them.", 12, kFaint);
         buttons(p, r);
     }
     void buttons(ui::Paint& p, Rect r) {

@@ -20,7 +20,8 @@ std::string kt(int64_t kg, int digits = 0) {
     return number((kg + 500000) / 1000000);
 }
 std::string percent(int64_t thousandths) { return std::to_string((thousandths + 5) / 10) + " per cent"; }
-std::string million(int64_t n) { char b[32]; std::snprintf(b, sizeof b, "%.1f million", double(n) / 1e6); return b; }
+std::string number(int64_t n);
+std::string million(int64_t n) { if (n < 95000) return number(n / 100 * 100); char b[32]; std::snprintf(b, sizeof b, "%.1f million", double(n) / 1e6); return b; }
 std::string low(std::string s) { if (!s.empty()) s[0] = char(std::tolower(static_cast<unsigned char>(s[0]))); return s; }
 template <class T> int64_t total(const T* v, int n) { int64_t s = 0; for (int i = 0; i < n; ++i) s += v[i]; return s; }
 }  // namespace

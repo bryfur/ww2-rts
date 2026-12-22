@@ -994,6 +994,7 @@ Conference conference(const Economy& e, const Policy& p) {
     int64_t share[kUses], gets[kUses], lack[kUses] = {};
     for (int u = 0; u < kUses; ++u) w += share[u] = int64_t(p.steel[u]) * (1000 + urgency(p, D, u)) / 1000;
     for (int u = 0; u < kUses; ++u) c.office[officeOf(u)].gets += c.gets[u] = gets[u] = mul(c.steel, share[u], std::max<int64_t>(1, w));
+    for (int u = 0; u < kUses; ++u) c.office[officeOf(u)].owed += e.arrears(u);
     // In one line, what is not made for want of steel. More than the floor can work would not be made in any case.
     for (int s = 0; s < kShops; ++s) lack[s] = std::max<int64_t>(0, e.appetite(Shop(s)) - gets[s]);
     auto per = [&](Shop s, Kind a, Kind b) {                    // pieces of a kind that the missing steel would make, as the shop builds now

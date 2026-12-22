@@ -404,7 +404,7 @@ extern const char* const kOfficeName[kOffices];
 extern const char* const kProgrammeName[kProgrammes];
 struct Conference {
     int64_t steel = 0;                          // finished steel expected in a month, kilograms
-    struct { int64_t asks = 0, gets = 0; std::string without; } office[kOffices];      // without: what it cannot do for want of the difference
+    struct { int64_t asks = 0, gets = 0, owed = 0; std::string without; } office[kOffices];      // without: what it cannot do for want of the difference
     int64_t gets[kUses] = {};                   // by use
 };
 int64_t urgency(const Policy& p, const Data& d, int use);       // thousandths more for an urgent programme

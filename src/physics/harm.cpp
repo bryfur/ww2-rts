@@ -2,6 +2,8 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstring>
+#include <type_traits>
 
 namespace physics {
 namespace {
@@ -182,6 +184,47 @@ void Harm::burn(const Fire& f) {
     if (std::none_of(fires_.begin(), fires_.end(), [&](const Fire& o) { return o.x == f.x && o.y == f.y && o.until == f.until; })) fires_.push_back(f);
 }
 
+namespace {
+constexpr uint32_t kMark = 0x31'4d'52'48;                       // "HRM1"
+struct Saved { double x, y, at, lit, out; map::Thing thing; float turn, borne, fast; uint16_t many; uint8_t state, was; };
+static_assert(sizeof(Saved) == 72 && std::is_trivially_copyable_v<Saved>);
+}  // namespace
+std::vector<uint8_t> Harm::save() const {
+    std::vector<uint8_t> out(8 + all_.size() * sizeof(Saved));
+    const auto n = uint32_t(all_.size());
+    std::memcpy(out.data(), &kMark, 4), std::memcpy(out.data() + 4, &n, 4);
+    for (size_t i = 0; i < all_.size(); ++i) {
+        const Broken& b = all_[i];
+        Saved s;
+        std::memset(static_cast<void*>(&s), 0, sizeof s);
+        s.x = b.x, s.y = b.y, s.at = b.at, s.lit = b.lit, s.out = b.out, s.thing = b.thing, s.turn = b.turn, s.borne = b.borne, s.fast = b.fast, s.many = b.many, s.state = b.state, s.was = b.was;
+        std::memcpy(out.data() + 8 + i * sizeof s, &s, sizeof s);
+    }
+    return out;
+}
+bool Harm::load(const std::vector<uint8_t>& in) {
+    uint32_t mark = 0, n = 0;
+    if (in.size() < 8) return false;
+    std::memcpy(&mark, in.data(), 4), std::memcpy(&n, in.data() + 4, 4);
+    if (mark != kMark || in.size() != 8 + size_t(n) * sizeof(Saved)) return false;
+    clear();
+    for (uint32_t i = 0; i < n; ++i) {
+        Saved s;
+        std::memcpy(static_cast<void*>(&s), in.data() + 8 + i * sizeof s, sizeof s);
+        if (!std::isfinite(s.x + s.y + s.at + s.lit + s.out + double(s.turn + s.borne + s.fast)) || s.thing.kind >= map::kThingKinds) continue;
+        std::lock_guard l(mutex_);
+        const uint64_t k = key(s.x, s.y);
+        where_[k].push_back(uint32_t(all_.size())), changed_.push_back(k);
+        Broken b{s.x, s.y, s.thing};
+        b.state = s.state, b.was = s.was, b.turn = s.turn, b.at = s.at, b.lit = s.lit, b.out = s.out, b.borne = s.borne, b.fast = s.fast, b.many = s.many, b.sure = false;
+        b.id = hashOf(uint32_t(int64_t(b.x * 8)), uint32_t(int64_t(b.y * 8)), b.thing.kind);
+        all_.push_back(b);
+    }
+    std::sort(changed_.begin(), changed_.end()), changed_.erase(std::unique(changed_.begin(), changed_.end()), changed_.end());
+    unsure_ = !all_.empty();
+    return true;
+}
+
 void Harm::step(double now, const Load& load, bool wait) {
     for (;;) {
         if (busy_.valid() && (wait || busy_.wait_for(std::chrono::seconds(0)) == std::future_status::ready)) blocks_[coming_] = busy_.get(), blocks_[coming_].used = turn_;
@@ -205,6 +248,19 @@ void Harm::step(double now, const Load& load, bool wait) {
         coming_ = wanted_.back(), wanted_.pop_back();
         busy_ = std::async(std::launch::async, [load, k = coming_] { return sorted(load(uint32_t(k), uint32_t(k >> 32))); });
         if (!wait) break;
+    }
+    if (unsure_) {                                              // a few at a time, or every tile of the war would be read at once
+        unsure_ = false;
+        size_t asked = 0;
+        for (Broken& b : all_) if (!b.sure) {
+            const uint64_t k = key(b.x, b.y);
+            unsure_ = true;
+            if (!blocks_.count(k) && ++asked > 2) continue;
+            const Block* have = block(k);
+            if (!have) continue;
+            b.sure = true;
+            if (std::none_of(have->things.begin(), have->things.end(), [&](const map::Thing& t) { return t.kind == b.thing.kind && t.x == b.thing.x && t.y == b.thing.y; })) b.state = 0, b.lit = b.out = 0;
+        }
     }
     // Whatever burns out falls in: timber and straw to ash, walls of stone stand empty.
     for (Broken& b : all_) if (b.out > 0 && now >= b.out && !(b.state & Burnt)) give(b, b.out, light(map::kindOf(b.thing)) ? Flat | Burnt : Ruin | Holed | Burnt, b.turn, 0.2f);

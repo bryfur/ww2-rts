@@ -28,6 +28,7 @@ struct Broken {
     float turn = 0;                                             // where a tree has fallen, or a wall was pushed, radians from east
     double at = 0;                                              // when it came to that; seconds
     double lit = 0, out = 0;                                    // burning from, until; 0 0: not
+    bool sure = true;                                           // false: from a saved war, and not looked for on the map yet
     float borne = 0, fast = 0;                                  // harm so far, 1: it is down; how hard the last blow was
     uint32_t id = 0;                                            // of its own, by its place
     uint16_t many = 0;                                          // trees in its square of a sixteenth of the tile: Planting::modelOf
@@ -51,6 +52,9 @@ public:
     // For whoever draws the map: changes a tile's things to what is left of them. What is Ruin, Torn or Flat is hidden there
     // (scale 0) and drawn from all() instead; what is Holed keeps its place, with its state. Any thread.
     void wear(uint32_t x, uint32_t y, std::vector<map::Thing>& things) const;
+    // What is broken, for a saved war. A house that the map of today no longer has at that place is forgotten when its tile is read.
+    std::vector<uint8_t> save() const;
+    bool load(const std::vector<uint8_t>& bytes);               // false, and nothing changed, if it is damaged or of another version
     // The tiles in which something changed since the last call.
     std::vector<uint64_t> changed() { return std::exchange(changed_, {}); }
     static uint64_t key(double x, double y);                    // y << 32 | x, tile numbers
@@ -74,6 +78,7 @@ private:
     struct Due { double at; int kind; size_t which; };
     std::vector<Due> due_;
     uint64_t turn_ = 1;
+    bool unsure_ = false;
     std::vector<Burst> bursts_;
     std::vector<Press> presses_;
     std::vector<Fire> fires_;

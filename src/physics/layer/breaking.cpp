@@ -1,6 +1,7 @@
 // What a fight breaks, on the screen: takes every burst that is shown (Game::heard), lets physics::Harm work out what it hit, and
 // draws holed and ruined houses, falling and fallen trees, pieces that fly, and houses on fire. Nothing here reaches a battle.
 #include "app/game.hpp"
+#include "campaign/savefile.hpp"
 #include "chunks.hpp"
 #include "physics/harm.hpp"
 #include "render/planting.hpp"
@@ -44,6 +45,12 @@ public:
         if (on_) v.terrain.worn = [this](uint32_t x, uint32_t y, std::vector<map::Thing>& t) { harm_.wear(x, y, t); };
     }
     void begin(Game&) override { harm_.clear(), looks_.clear(), done_.clear(), dropped_.clear(), blows_.clear(), told_ = 0; }
+    void save(Game&, savefile::File& f) override { if (on_) f.parts.push_back({"broken", harm_.save()}); }
+    bool load(Game& g, const savefile::File& f) override {
+        begin(g), last_ = g.minutes() * 60, heardTo_ = last_;
+        if (const savefile::Part* p = f.find("broken")) harm_.load(p->bytes);          // a war can go on without its ruins
+        return true;
+    }
     void update(View& v, Game& g) override {
         g.embers.clear(), chunks_.begin(v);
         if (on_) hear(v, g), work(v, g), things(v, g);
@@ -157,7 +164,7 @@ private:
             const Broken& b = all[i];
             const Look& l = looks_[i];
             const auto dx = float(b.x - ex), dy = float(b.y - ey), z = b.thing.z * exag - float(ez), d = std::sqrt(dx * dx + dy * dy + z * z);
-            if (d > kReach || l.whole < 0) continue;
+            if (d > kReach || l.whole < 0 || !b.sure) continue;
             const map::Thing& t = b.thing;
             const bool plant = map::kindInfo(map::kindOf(t)).plant;
             const auto age = float(g.reel.since(b.at));         // on the screen

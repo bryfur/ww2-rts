@@ -248,7 +248,8 @@ Coordinates of villages in these three files are from GeoNames (CC BY 4.0), whic
   the class articles go; Italian and Dutch submarines and Soviet submarines are missing.
 - **`merchant_fleets.tsv`**: Lloyd's Register, the smaller flags from memory. **`sea_losses.tsv`**: Roskill's Appendix R; the sums of causes, theatres and totals agree, two misprints of the book are put right and noted. German merchant losses are only one sum to April 1940.
 - **`sea_routes.tsv`**: Germany's trade by sea is counted (tons of 1937, ships of 1936). Coal, ferries, the Mediterranean and the oceans are from memory, the number of ships there is ours. The ore of Luleå, Narvik and Oxelösund is from the shipments of the winter of 1939.
-- **Not there:** small craft of Italy, the Balkans, Turkey, the Low Countries and the Baltic states, Swedish torpedo and guard boats.
+- **Small craft of the south and of the small navies.** Italy: the divisions and stations are Niehorster's of June 1940 set back to 1939, names and classes sure, years of service partly from memory. Baltic states, Yugoslavia, Romania: his charts. Greece, Turkey, Bulgaria, Hungary, the Dutch river gunboats and the old Swedish torpedo boats lean on memory (`low`, `medium`).
+- **Not there:** Italian ships in East Africa and China.
 
 ## Where the sources disagree
 

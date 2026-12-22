@@ -1106,7 +1106,7 @@ def check_navy(m):
 
 CRAFT = ("torpedo boat|motor torpedo boat|submarine chaser|minesweeper|motor minesweeper|minesweeping trawler|anti-submarine trawler|escort ship|sloop|patrol vessel|minelayer|"
          "netlayer|gunboat|river gunboat|river monitor|armoured boat|tender|depot ship|training ship").split("|")
-RIVER = {"Pińsk", "Toruń", "Kiev", "Shlisselburg", "Lahdenpohja"}      # no salt water
+RIVER = {"Pińsk", "Toruń", "Kiev", "Shlisselburg", "Lahdenpohja", "Novi Sad", "Galați", "Ruse", "Budapest", "Dordrecht", "Mustvee"}      # no salt water
 
 
 def check_sea(m):

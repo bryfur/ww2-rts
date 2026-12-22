@@ -1,14 +1,19 @@
 // Fields: the land is divided into blocks, each cut into strips lying its own way. src/map/land.hpp plants hedges and
 // walls along the same edges, so the two must stay alike.
 const float FIELDS[4][5] = float[4][5](float[5](620, 16, 75, 170, 420), float[5](760, 45, 170, 180, 480), float[5](430, 55, 130, 90, 200), float[5](1500, 240, 620, 700, 1400));
+const ivec2 AROUND[9] = ivec2[9](ivec2(0, 0), ivec2(1, 0), ivec2(-1, 0), ivec2(0, 1), ivec2(0, -1), ivec2(1, 1), ivec2(-1, 1), ivec2(1, -1), ivec2(-1, -1));
 struct Field { uint id; float edge; vec2 at; };                     // number, metres to its edge, position across and along it
 
 Field fieldAt(ivec2 w, vec2 f, int layout_) {
     int C = int(FIELDS[layout_][0]);
-    ivec2 c = ivec2(floorDiv(w.x, C), floorDiv(w.y, C));
+    ivec2 c = ivec2(floor(vec2(w) / float(C))), over = w - c * C;       // floorDiv without a division of whole numbers
+    c += ivec2(greaterThanEqual(over, ivec2(C))) - ivec2(lessThan(over, ivec2(0)));
     vec2 p = vec2(w - c * C) + f;
     float best = 1e9, next = 1e9; uint id = 0u; vec2 rel = vec2(0);
-    for (int j = -1; j <= 1; ++j) for (int i = -1; i <= 1; ++i) {
+    for (int k = 0; k < 9; ++k) {                                   // the middle one first, then only those that can still come nearer than the second best
+        int i = AROUND[k].x, j = AROUND[k].y;
+        vec2 least = max(vec2(i, j) * float(C) + 0.1 * float(C) - p, p - vec2(i, j) * float(C) - 0.9 * float(C));
+        if (max(least.x, least.y) >= next) continue;
         uint h = hash(c + ivec2(i, j), 7u);
         vec2 q = (vec2(i, j) + vec2(unit(h), unit(h * 1664525u + 1013904223u)) * 0.8 + 0.1) * float(C);
         vec2 r = p - q;

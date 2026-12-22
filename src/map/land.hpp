@@ -56,4 +56,21 @@ inline Field fieldAt(double wx, double wy, Layout layout) {
     return f;
 }
 
+// What grows on a field and when it is worked. The same numbers as tilled() in shaders/terrain.frag: change both. Months as FrameData::season, 9.5 the middle of September.
+enum class Crop_ : uint8_t { WinterCorn, SummerCorn, Roots, Fallow };          // rye and wheat; oats and barley; potatoes and beet; clover and grass
+struct Tilth {
+    Crop_ crop;
+    float shift;                        // this field is so much ahead of the year, months: add it to the month before you compare
+    float cut = 0, carted = 0, plough = 0;          // corn: harvest, stooks off the field, plough (winter corn is sown at once)
+};
+inline Tilth tilth(uint32_t field, Style style) {
+    const float u = unit32(field);
+    Tilth t{u < 0.44f ? Crop_::WinterCorn : u < 0.64f ? Crop_::SummerCorn : u < 0.86f ? Crop_::Roots : Crop_::Fallow, (style == Style::South ? 0.8f : style == Style::North ? -0.6f : 0.0f) + 0.5f * (unit32(field * 7919u) - 0.5f)};
+    if (u < 0.64f) {
+        t.cut = u < 0.44f ? 7.9f : 8.3f, t.plough = u < 0.44f ? 9.3f + 0.7f * unit32(field * 71u) : 8.7f;
+        t.carted = std::min(t.cut + 0.5f + 0.9f * unit32(field * 53u), t.plough);
+    } else if (u < 0.86f) t.cut = 9.9f, t.plough = 10.5f;       // lifted from the end of September
+    return t;
+}
+
 }  // namespace map

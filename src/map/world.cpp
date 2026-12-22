@@ -820,7 +820,8 @@ void World::drawLines(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         if ((l.kind != River && l.kind != Road) || !stands(l.opened)) return;
         if (l.kind == Road && ((l.cls == uint8_t(RoadClass::Track) && level < 12) || (l.cls >= uint8_t(RoadClass::Minor) && level < 11) || (l.flags & kTunnel && l.cls != uint8_t(RoadClass::Highway) && l.width < 1))) return;
         if (l.kind == River && level < 9 && l.width < 1500 / double(1 << std::max(0, level - 3))) return;
-        const float half = float(l.width / 2 / c), r = kLineReach + half;
+        // Half a cell at least close up, or a brook would show only where it passes the middle of one.
+        const float half = std::max(float(l.width / 2 / c), l.kind == River && level >= 13 ? 0.6f : 0.0f), r = kLineReach + half;
         const auto look = uint8_t(l.cls | l.surface << 3 | (l.flags & kBridge ? 64 : 0)), wide = uint8_t(std::clamp(l.width * 4, 1.0f, 255.0f));
         for (size_t i = 0; i + 1 < l.size(); ++i) {
             if (l.kind == River && level >= 8 && atSea(l, i)) continue;
@@ -937,7 +938,7 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                 if (h < toHeight(-0.6f) || h >= toHeight(kRiverRise)) return;
                 h = std::max(h, toHeight(kRiverRise * std::clamp(1 - seaDepth(X + (x - 1) * c, Y + (y - 1) * c) / 2.5f, 0.0f, 1.0f)));
             });
-            if (half > 0.35f) around(x0 + 0.5f, y0 + 0.5f, x1 + 0.5f, y1 + 0.5f, half + 0.01f, [&](int x, int y, float) { if (t.height[size_t(y) * kHeightN + size_t(x)] + 5 > high) return; uint8_t* o = &t.cover[(size_t(y) * kCoverN + size_t(x)) * 2]; o[0] = Water | Water << 4, o[1] = 0; });
+            if (half > 0.9f) around(x0 + 0.5f, y0 + 0.5f, x1 + 0.5f, y1 + 0.5f, half + 0.01f, [&](int x, int y, float) { if (t.height[size_t(y) * kHeightN + size_t(x)] + 5 > high) return; uint8_t* o = &t.cover[(size_t(y) * kCoverN + size_t(x)) * 2]; o[0] = Water | Water << 4, o[1] = 0; });
             if (!fine || l.width >= 25) continue;               // the heights already have the wide ones
             if (cut.empty()) cut.assign(size_t(kHeightN) * kHeightN, 0.0f);
             around<kHeightN>(x0 + 1, y0 + 1, x1 + 1, y1 + 1, half + bank, [&](int x, int y, float e) {    // height samples sit on cell corners

@@ -523,7 +523,6 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
     // lie under them. They stand for some weeks only; the months go with each, and whoever draws them hides them at other times.
     const std::string& stem = home < regions.size() ? regions[home].stems[0] : std::string("Polish");
     const bool racks = stem == "Carpathian" || stem == "Alpine" || stem == "Nordic";
-    const float ahead = style == Style::South ? 0.8f : style == Style::North ? -0.6f : 0.0f;
     for (int hay = 0; hay < 2; ++hay) {
         const float w = hay ? 11.0f : 9.0f, d = hay ? 11.0f : 13.0f;
         const auto n = int(size / 4.5f);                        // finer than the cells, so that every one is met; its middle is then worked out exactly
@@ -540,9 +539,9 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
             if (hay ? unit32(q.id * 911u) >= 0.33f || here.layout() == Layout::Huge : unit32(q.id) >= 0.64f) continue;
             const uint32_t h = mix32(int32_t(gx), int32_t(gy), q.id);
             if (unit32(h) < 0.25f || q.edge < 2 || coverAt(x, y) != (hay ? Grass : Crop) || edge(Road, x, y) < 2 || edge(Rail, x, y) < 4 || edge(River, x, y) < 3 || taken.at(x, y)) continue;
-            const float v = 0.5f * (unit32(q.id * 7919u) - 0.5f) + ahead;
-            const float cut = (hay ? unit32(q.id * 1933u) < 0.6f ? 6.2f : 8.6f : unit32(q.id) < 0.44f ? 7.9f : 8.3f) - v;
-            const float gone = std::min(cut + (hay ? cut + v < 7 ? 1.2f : 0.6f : 0.5f + 0.9f * unit32(q.id * 53u)), hay || unit32(q.id) < 0.44f ? 99.0f : 8.7f - v);      // summer corn's stubble is ploughed then
+            const Tilth corn = tilth(q.id, style);
+            const float v = corn.shift, cut = (hay ? unit32(q.id * 1933u) < 0.6f ? 6.2f : 8.6f : corn.cut) - v;
+            const float gone = hay ? cut + (cut + v < 7 ? 1.2f : 0.6f) : corn.carted - v;
             const ThingKind k = !hay ? Stook : racks && unit32(q.id * 77u) < 0.8f ? Hayrack : Haycock;
             put(k, x, y, 0.9f + 0.2f * unit32(h * 5), q.lie + kPi / 2, uint8_t(h >> 24));
             kinds[k].back().region = uint8_t(std::clamp(cut * 16, 16.0f, 255.0f)), kinds[k].back().style = uint8_t(std::clamp(gone * 16, 16.0f, 255.0f));

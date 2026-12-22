@@ -21,7 +21,8 @@ for e in json.load(open(sys.argv[1] + "/vectors/ohm_motorways.json"))["elements"
             ways.setdefault(quarter(t["start_date"]), []).append(transform(M.transform, LineString(p)))
 merged = []
 for q in sorted(ways):
-    m = linemerge(unary_union(ways[q]))
+    m = unary_union(ways[q])
+    m = m if m.geom_type == "LineString" else linemerge(m)
     merged += sorted(((q, g) for g in getattr(m, "geoms", [m])), key=lambda g: -g[1].length)
 ways, when = [g for q, g in merged], []
 kept, tree = [], None

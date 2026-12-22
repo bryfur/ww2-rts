@@ -167,7 +167,10 @@ void Ui::sendDivisions(app::Game& g, Mission m, Spot at, bool rail) {
 }
 void Ui::haltDivisions(app::Game& g) {
     Campaign& c = *g.war;
-    for (int k : g.formations) if (k < kStaff && commanded(g, k)) if (const Reply r = c.order(k, Mission::Hold, c.units[size_t(k)].cell)) g.report("division " + c.units[size_t(k)].name + ": hold in " + std::to_string(r.arrives)), sound::play(sound::Cue::Pencil);
+    for (int k : g.formations) if (k < kStaff && commanded(g, k)) {
+        if (c.sea && c.sea.voyage(k) && !c.stopVoyage(k)) g.report("division " + c.units[size_t(k)].name + ": the ships turn back"), sound::play(sound::Cue::Pencil);
+        else if (const Reply r = c.order(k, Mission::Hold, c.units[size_t(k)].cell)) g.report("division " + c.units[size_t(k)].name + ": hold in " + std::to_string(r.arrives)), sound::play(sound::Cue::Pencil);
+    }
 }
 
 // ---- Handles ---------------------------------------------------------------------------------------------------------

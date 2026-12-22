@@ -1,0 +1,68 @@
+# A British division goes to France: with the pencil, on board, at sea, called back and sent again, ashore. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+click @choose:GB
+click @choose:begin
+expect begins as
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+key 2
+key space
+until 6:30
+wait 0.5
+try @answer:1
+try @decide:yes
+key 4
+key space
+through 232:00
+key Escape
+key Escape
+shot voyage0
+key Escape
+key Escape
+click @army:Aldershot_Command
+wait 1
+click @member:1st_Infantry_Division
+look 0.0:50.4 420000
+wait 2
+click @button:Move
+wait 0.3
+mousemove 632 588
+wait 0.5
+shot voyage1
+click 632 588
+expect division 1st Infantry Division: By sea to
+key space
+through 278:00
+key c
+wait 5
+shot voyage2
+look 0.0:50.4 420000
+key space
+through 288:00
+click @division:1st_Infantry_Division
+key c
+wait 3
+mousemove 640 360
+wheel 24
+wait 4
+shot voyage3
+# At sea an order turns the ships round.
+look 0.0:50.4 420000
+wait 1
+clear
+click @button:Hold
+expect turn back
+key space
+through 420:00
+clear
+click @button:Move
+click 632 588
+expect division 1st Infantry Division: By sea to
+key space
+through 560:00
+wait 0.5
+shot voyage4

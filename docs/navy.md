@@ -105,7 +105,7 @@ Whoever changes these rules takes other seeds for the last look.
 
 - Submarines find convoys too often and sink about four times too many ships in them; of ships that sail alone they sink too few.
 - Germany loses two destroyers in four months, history none before February 1940; most are torpedoed by British submarines in the German Bight.
-- Trade at sea does not reach the war economies.
+- What is sunk and what a blockade stops reaches every economy whose routes name a route of the sea (`sea` in its routes.tsv); whose do not lives on as history had it. The blockade itself is a rule by strength and nothing to order yet.
 - No wrecked harbours. A landing meets nobody: a shore with an enemy beside it is refused, and no guns of ships or forts reach the steamers off it.
 - Men saved from a steamer that enemy warships sank come home all the same; in truth many would be prisoners.
 - Soviet submarines of 1936: 47 are there; 126 were in service a year later (rkka37), how many on 1 January 1936 is not known to us. oob looks for them boat by boat. Many ships of 1936 lie where they lay in 1939, for want of a source.

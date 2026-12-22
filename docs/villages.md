@@ -1,8 +1,8 @@
 # People at work in the villages
 
-What people in the country do, where and when, so that it can be built in one go. Written by a-men (models and movements) for `ground` (who stands where) and `units` (who draws them); a proposal
-until `ground` has agreed. **Nobody here is a target, a number or a lever.** They have no counter and no name, no total is shown or kept, no order, goal or sum depends on them, and no fire of the
-game hits them. Where a fight comes, they have gone before it begins.
+What people in the country do, where and when, so that it can be built in one go. Written by a-men (models and movements) with `ground` (who stands where), who has agreed
+to it on 22 December and builds his part once the works rules are done and the coordinator gives the word; `units` draws them. **Nobody here is a target, a number or a lever.** They have no counter and no name, no total is shown or kept, no order, goal or sum depends on them, and no fire of the
+game hits them. Nothing in the war reads the list.
 
 **Found:** cattle went to the pasture, women did the washing on Saturday and there was church on Sunday *in the very days of the fighting*; from 3 September people from the west came through on
 farm carts, bicycles and on foot, prams among them, and were fed and put up for the night; housewives buried their best things in chests; windows were blacked out; during a battle families
@@ -23,6 +23,7 @@ Przytyk was Monday, with farmers from all round (dzieje.pl). **From general know
 
 **1 September 1939:** the corn is in, stooks only here and there. Ploughs and dung carts; few potatoes yet, in gardens. **From about the 12th** potatoes everywhere it is quiet, from the 15th rye.
 *For `map`:* the shader turns winter corn's stubble to earth only in October (`turn_` 10.0); spread by field from 9.2 to 10.0 it would show ploughing in the right weeks.
+And its thresholds should stand once in src/map/land.hpp beside `fieldAt()`, for people and fields to agree.
 
 ## The day and the week
 
@@ -33,6 +34,8 @@ Przytyk was Monday, with farmers from all round (dzieje.pl). **From general know
 - School from September on: children in the morning at the school, in the afternoon with geese and cows, and in the potatoes.
 
 ## Who stands where (all names are in the pack; a prop is drawn in the same pose)
+
+`u` is unit(Field::id) as in `tilled()`; Field::lie, the direction across the rows, gives the line in which people work.
 
 | Place | People | Movement |
 |---|---|---|
@@ -46,26 +49,34 @@ Przytyk was Monday, with farmers from all round (dzieje.pl). **From general know
 | Pasture, stubble | a Boy or OldMan, cattle | Drove + Prop_Stick |
 | Church on Sunday, market | TownMan, TownWoman, FarmMan, FarmWoman, all ages | Talk, StandEasy, Trade, Walk |
 
-A quiet village of 60 houses has some 15 to 25 people in sight, its fields within 1.5 km another 10 to 30 in season, most of them in three or four groups. Seen from below 600 m only; each has his place by
-the place's own number, so that he is there again when one comes back, and changes with the hour, not before one's eyes. Dress by region: Polish, German, French, Eastern; `...Winter` from November to March.
+A quiet village of 60 houses has some 15 to 25 people in sight, its fields within 1.5 km another 10 to 30 in season, most of them in three or four groups. At most 250 people in sight, the nearest
+first. Seen from below 600 m only; each has his place by the place's own number, so that he is there again when one comes back, and changes with the hour, not before one's eyes. Dress by region: Polish, German, French, Eastern; `...Winter` from November to March.
 
-## Near a front (distance to the nearest enemy who can come here, and what was heard)
+## Near a front
+
+The war's squares are 8 km wide; `rear.cpp` knows for each how near an enemy is who can come there (`Side::threat`). Finer only where a battle is laid out.
 
 | Stage | Seen |
 |---|---|
-| over 60 km | everything as above; no light after dark; groups at the inn and the shop (Talk) on the first days |
-| 60 to 25 km | half the hands in the fields; carts loaded in yards (LoadUp, CarryBundle), chests dug in (Dig); some set out in the evening. Refugees of other places rest by the wall: SitWait, and are given water |
-| 25 to 8 km, or guns heard | fields empty; cattle in the yard or gone; a few men at doors looking (LookSky, StandEasy); old people stay |
-| under 8 km, or a battle laid out here | nobody outdoors, no light, doors shut: they are in cellars, in the inner room, in the woods. Nothing shows them |
+| more than 7 squares off | everything as above; no light after dark; groups at the inn and the shop (Talk) on the first days |
+| 3 to 7 squares | half the hands in the fields; carts loaded in yards (LoadUp, CarryBundle), chests dug in (Dig); some set out in the evening. Refugees of other places rest by the wall (SitWait) and are given water |
+| 1 or 2 squares, or a battle laid out within 25 km (guns heard) | fields empty; cattle in the yard or gone; a few men at doors looking (LookSky, StandEasy); old people stay |
+| the same square, or a battle laid out here | nobody outdoors, no light, doors shut: they are in cellars, in the inner room, in the woods. Nothing shows them |
 | aircraft low over it | RunShelter, Huddle, Shield; nobody left outside after half a minute |
-| the front has passed, 6 hours to 2 days | women and old people in the yards, a loose cow, people before a burnt house (StandEasy, SitWait, OldStand); no children at play, nobody in the fields |
+| the square changed hands 6 hours to 2 days ago | women and old people in the yards, a loose cow, people before a burnt house (StandEasy, SitWait, OldStand); no children at play, nobody in the fields |
 | later | potatoes and cattle again, since both must be got in; no market or church talk for a week. Men of military age are fewer |
+
+- **Soldiers near:** nobody of them within 400 m of a company of either side, whatever the stage; with soldiers in the village people keep to their yards.
+- **Refugees passing:** the people of the list step aside; the two are not mixed, else they stand in the carts.
+- **A battle laid out from one hour to the next:** the list is empty at once; whoever is in sight walks to the nearest door (Walk) and only then fades.
+- **When a square changed hands** is remembered only while the program runs. A loaded game begins with the quiet stage; no field in the save for this.
 
 What the occupier did to people in villages belongs to the record (docs/economy.md, docs/depth.md), told there with its sources and not acted out here.
 
 ## Who builds what
 
-- `ground`: a list of people near the camera from place, hour, weekday, season, weather and stage: like `Game::things`, name, place, bearing, movement, prop, home. Stage from the squares of the war; read once an hour, in the thread of `rear.cpp`; nothing in the war looks at it.
+- `ground`: a list of people near the camera from place, hour, weekday, season, weather and stage: name of the model, place, bearing, movement, prop, home, and a number of its own that stays the same, by which `units` fades.
+  Made in the thread of `rear.cpp`, each hour and when the camera has moved a few kilometres.
 - `units`: draws them as it draws refugees; size of the model, step by size, fades when the hour changes.
 - a-men: **cow, calf and geese with walking and grazing; plough and harrow behind the farm horse with the man who leads them; rake and flail, binding sheaves, threshing, lifting potatoes with the fork, praying and greeting with the hat.** None of these exists yet.
 - a-build or a-guns: market stalls, a bench, sacks and baskets, a heap of potatoes.

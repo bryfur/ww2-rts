@@ -83,6 +83,11 @@ template <class V> int find(const V& v, std::string_view id) { for (size_t i = 0
 }
 int Data::design(std::string_view id) const { return find(designs, id); }
 int Data::type(std::string_view id) const { return find(types, id); }
+int Data::pattern(int type, int day) const {
+    int best = type;
+    for (size_t i = 0; i < patterns.size(); ++i) if (patterns[i].type == type && patterns[i].from <= day && patterns[i].from > patterns[size_t(best)].from) best = int(i);
+    return best;
+}
 int Data::region(std::string_view id) const { return find(regions, id); }
 int Data::route(std::string_view id) const { return find(routes, id); }
 
@@ -125,9 +130,10 @@ void Economy::begin(std::shared_ptr<const Data> d) {
     for (int u = 0; u < kUses; ++u) use_[u] = mul(part(D.capacity[Steelworks], 500), policy.steel[u], std::max<int64_t>(1, sum(policy.steel, kUses)));
     for (auto& a : D.army) for (int i = 0; i < a.second; ++i) {
         Formation f;
-        f.type = int16_t(a.first), f.number = int16_t(++raised_[a.first]), f.stage = Formation::Field, f.quality = 1000, f.men = D.types[size_t(a.first)].men, f.trained = D.types[size_t(a.first)].weeks * 7;
-        for (int k = 0; k < kKinds; ++k) f.have[k] = D.types[size_t(a.first)].need[k] * 1000;
-        if (!D.types[size_t(a.first)].air) field_ += f.men;
+        const Pattern& w = D.patterns[size_t(a.first)];
+        f.type = int16_t(w.type), f.pattern = int16_t(a.first), f.number = int16_t(++raised_[w.type]), f.stage = Formation::Field, f.quality = 1000, f.men = w.men, f.trained = D.types[size_t(w.type)].weeks * 7;
+        for (int k = 0; k < kKinds; ++k) f.have[k] = w.need[k] * 1000;
+        if (!D.types[size_t(w.type)].air) field_ += f.men;
         formations_.push_back(f);
     }
     for (int p = 0; p < kPools; ++p) foreign_[p] = part(D.foreign(0), D.foreignShare[p]);
@@ -172,8 +178,8 @@ void Economy::bomb(Shop s, int t) { bombedShop_[s] = std::min(950, bombedShop_[s
 int64_t Economy::establishment(int64_t* kinds) const {
     int64_t men = 0;
     for (auto& f : formations_) if (f.stage == Formation::Field) {
-        const Type& t = data->types[size_t(f.type)];
-        if (!t.air) men += t.men;
+        const Pattern& t = data->patterns[size_t(f.pattern)];
+        if (!data->types[size_t(f.type)].air) men += t.men;
         if (kinds) for (int k = 0; k < kKinds; ++k) kinds[k] += int64_t(t.need[k]) * 1000;
     }
     return men;
@@ -338,7 +344,7 @@ void Economy::monthBegins() {
     for (size_t t = 0; t < D.types.size() && t < 16; ++t) {
         for (int64_t n = policy.raise[t]; n > 0; --n) {
             Formation f;
-            f.type = int16_t(t), f.number = int16_t(++raised_[t]), f.since = day_;
+            f.type = int16_t(t), f.pattern = int16_t(D.pattern(int(t), day_)), f.number = int16_t(++raised_[t]), f.since = day_;
             formations_.push_back(f);
         }
         for (int64_t n = policy.disband[t]; n > 0; --n)
@@ -347,7 +353,7 @@ void Economy::monthBegins() {
         for (int64_t n = D.types[t].becomes >= 0 ? policy.convert[t] : 0; n > 0; --n)
             for (size_t i = 0; i < formations_.size(); ++i) if (formations_[i].type == int(t) && formations_[i].stage == Formation::Field) {
                 refit(int(i), int(establishment() > 0 ? std::min<int64_t>(1000, mul(1000, field_, establishment())) : 1000));
-                formations_[i].type = int16_t(D.types[t].becomes), formations_[i].number = int16_t(++raised_[D.types[t].becomes]);
+                formations_[i].type = int16_t(D.types[t].becomes), formations_[i].pattern = int16_t(D.pattern(D.types[t].becomes, day_)), formations_[i].number = int16_t(++raised_[D.types[t].becomes]);
                 break;
             }
         policy.raise[t] = policy.disband[t] = policy.convert[t] = 0;
@@ -677,21 +683,22 @@ void Economy::troops(const Demand&, Supply& s, int) {
     for (size_t n = 0; n < formations_.size(); ++n) {
         Formation& f = formations_[n];
         const Type& t = D.types[size_t(f.type)];
+        const Pattern& w = D.patterns[size_t(f.pattern)];
         if (f.stage == Formation::Field && day_ % 5 == 0 && f.trained < t.weeks * 7) ++f.trained;    // what the front teaches, at a price: see Replay
         if (f.stage != Formation::Forming && f.stage != Formation::Refit) continue;
-        int64_t men = std::min<int64_t>({t.men - f.men, t.air ? t.men : ready_ / 3, std::max(1, t.men / 10)});
+        int64_t men = std::max<int64_t>(0, std::min<int64_t>({w.men - f.men, t.air ? w.men : ready_ / 3, std::max(1, w.men / 10)}));
         f.men += int32_t(men);
         if (!t.air) ready_ -= men;
         int64_t need = 0, have = 0;                             // counted in marks, so that a tank weighs more than a rifle
-        for (int k = 0; k < kKinds; ++k) if (t.need[k]) {
-            int64_t full = int64_t(t.need[k]) * 1000, lack = full - f.have[k], depot = 0, worth = 0;
+        for (int k = 0; k < kKinds; ++k) if (w.need[k]) {
+            int64_t full = int64_t(w.need[k]) * 1000, lack = full - f.have[k], depot = 0, worth = 0;
             for (size_t i = 0; i < D.designs.size(); ++i) if (D.designs[i].kind == k) depot += depot_[i], worth = D.designs[i].price;
             int64_t by[kDesigns] = {}, g = lack > 0 ? issue(Kind(k), std::min({lack, full / 10 + 1000, depot / 4}), by) : 0;
             for (size_t i = 0; i < D.designs.size(); ++i) fielded_[i] += by[i];
             f.have[k] += g;
             need += part(full, worth), have += part(std::min(full, f.have[k]), worth);
         }
-        if (f.men * 10 >= t.men * 8) ++f.trained;
+        if (f.men * 10 >= w.men * 8) ++f.trained;
         const int weeks = f.stage == Formation::Refit ? std::min(t.weeks, 6) : t.weeks, days = weeks * 7;
         int arms = need ? int(mul(1000, have, need)) : 1000;
         // A division is not formed until it has most of its weapons; it may go with fewer when it has waited long.
@@ -708,17 +715,18 @@ void Economy::troops(const Demand&, Supply& s, int) {
 void Economy::disband(int n) {
     Formation& f = formations_[size_t(n)];
     if (f.stage == Formation::Gone) return;
-    const Type& t = data->types[size_t(f.type)];
+    const Pattern& t = data->patterns[size_t(f.pattern)];
+    const bool air = data->types[size_t(f.type)].air;
     if (f.stage == Formation::Field) {                          // it brings home its share of what is really there
         int64_t full[kKinds] = {};
-        const int64_t men = establishment(full), back = t.air ? 0 : mul(field_, t.men, std::max<int64_t>(1, men));
+        const int64_t men = establishment(full), back = air ? 0 : mul(field_, t.men, std::max<int64_t>(1, men));
         field_ -= back, ready_ += part(back, 900);
         for (size_t i = 0; i < data->designs.size(); ++i) {
             const int k = data->designs[i].kind;
             const int64_t n1 = std::min(fielded_[i], mul(fielded_[i], int64_t(t.need[k]) * 1000, std::max<int64_t>(1, full[k])));
             fielded_[i] -= n1, depot_[i] += n1;
         }
-    } else if (!t.air) ready_ += f.men;                         // and one at home hands in what it has got; its weapons are found among those with the troops
+    } else if (!air) ready_ += f.men;                         // and one at home hands in what it has got; its weapons are found among those with the troops
     f.stage = Formation::Gone;
 }
 // Half to the works, half to the farms: where the furloughed divisions of the summer of 1940 were wanted. The split is ours.
@@ -727,14 +735,18 @@ void Economy::furlough(int64_t men) {
     onLeave_ += men, field_ -= men, service_[Army] -= men;
     men_[Arms] += men / 2, men_[Farm] += men - men / 2;
 }
-void Economy::refit(int n, int strength) {
+// A division is taken out of the line and made up again: men, weapons and the pattern of the day. `men` and `arms` are what it still has,
+// thousandths of what it was built after. The less there is left of it, the longer it takes to be one again: three weeks to six.
+void Economy::refit(int n, int men, int arms) {
     Formation& f = formations_[size_t(n)];
-    const Type& t = data->types[size_t(f.type)];
+    const Pattern& old = data->patterns[size_t(f.pattern)];
+    const bool air = data->types[size_t(f.type)].air;
     if (f.stage != Formation::Field) return;
-    strength = std::clamp(strength, 0, 1000);
-    f.stage = Formation::Refit, f.since = day_, f.trained = 0, f.men = int32_t(std::min(field_, part(t.men, strength)));
-    if (!t.air) field_ -= f.men;
-    for (int k = 0; k < kKinds; ++k) f.have[k] = int64_t(t.need[k]) * strength;
+    men = std::clamp(men, 0, 1000), arms = std::clamp(arms < 0 ? men : arms, 0, 1000);
+    f.stage = Formation::Refit, f.since = day_, f.trained = part(21, men), f.men = int32_t(std::min(field_, part(old.men, men)));
+    if (!air) field_ -= f.men;
+    for (int k = 0; k < kKinds; ++k) f.have[k] = int64_t(old.need[k]) * (k == Rifle || k == MachineGun ? men : arms);
+    f.pattern = int16_t(data->pattern(f.type, day_));
 }
 
 // ---- One day --------------------------------------------------------------------------------------------------
@@ -1002,14 +1014,14 @@ template <class A> void Economy::visit(A& a) {
     size_t n = 0;
     for (auto& x : ::nation::list(policy, *data)) if (n < flat.size()) set(policy, *data, x.first, flat[n++]);
     flat.clear();
-    for (auto& f : formations_) { flat.insert(flat.end(), {f.type, f.number, int64_t(f.stage), f.since, f.trained, f.men, f.quality}); flat.insert(flat.end(), f.have, f.have + kKinds); }
+    for (auto& f : formations_) { flat.insert(flat.end(), {f.type, f.number, int64_t(f.stage), f.since, f.trained, f.men, f.quality, f.pattern}); flat.insert(flat.end(), f.have, f.have + kKinds); }
     a.list(flat);
-    formations_.resize(flat.size() / (7 + kKinds));
+    formations_.resize(flat.size() / (8 + kKinds));
     for (size_t i = 0; i < formations_.size(); ++i) {
-        const int64_t* v = &flat[i * (7 + kKinds)];
+        const int64_t* v = &flat[i * (8 + kKinds)];
         Formation& f = formations_[i];
         f.type = int16_t(v[0]), f.number = int16_t(v[1]), f.stage = Formation::Stage(v[2]), f.since = int32_t(v[3]), f.trained = int32_t(v[4]), f.men = int32_t(v[5]), f.quality = int32_t(v[6]);
-        std::copy(v + 7, v + 7 + kKinds, f.have);
+        f.pattern = int16_t(v[7]), std::copy(v + 8, v + 8 + kKinds, f.have);
     }
     flat.clear();
     for (auto& p : shipments_) flat.insert(flat.end(), {p.day, p.front, p.design, p.amount});
@@ -1028,6 +1040,7 @@ static uint64_t tables(const Data& d) {
     std::string all;
     for (auto& x : d.designs) all += x.id + ' ';
     for (auto& x : d.types) all += x.id + ' ';
+    for (auto& x : d.patterns) all += x.name + std::to_string(x.from) + ' ';
     for (auto& x : d.regions) all += x.id + ' ';
     for (auto& x : d.routes) all += x.id + ' ';
     for (auto& x : list(Policy{}, d)) all += x.first + ' ';

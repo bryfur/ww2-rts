@@ -90,6 +90,14 @@ struct Type {                                   // establishment of a division
     int need[kKinds] = {};
     int becomes = -1;                           // what it can be turned into, with its men and weapons
 };
+// What a division of a kind consists of, from a day on. The real ones are taken apart to the last company in data/oob/structure.tsv, so
+// that what the works must deliver is what stands in the field; the others are ours, in types.tsv.
+struct Pattern {
+    int type = 0, from = -(1 << 20);            // the day from which new divisions are built after it
+    std::string name;                           // of data/oob/division_types.tsv; empty: ours
+    int men = 0, horses = 0, need[kKinds] = {};
+    std::vector<std::pair<std::string, int>> companies;         // what fights in it, by kind of company
+};
 struct Fact { int month; std::string text, source, confidence; double lon = 0, lat = 0; bool placed = false; std::string by{}; };    // the record: what was done; by: the state whose forces did it, where it was not Germany. The rules never read it
 struct Pipeline { int plant; int month; int64_t amount; };                    // capacity already being built when the war starts
 struct Cohort { int born; int64_t men; };       // men of military age and fitness born in that year, not yet called up
@@ -102,6 +110,8 @@ struct Data {
     std::vector<Region> regions;
     std::vector<Route> routes;
     std::vector<Type> types;
+    std::vector<Pattern> patterns;              // every type has one at least
+    int pattern(int type, int day) const;       // the newest of that day
     std::vector<Fact> facts;
     std::vector<std::string> robbed;            // whose goods are seized: Economy::seize() names one by its place here
     std::vector<Pipeline> pipeline;
@@ -110,7 +120,7 @@ struct Data {
     int64_t stock[kMats] = {}, shells[kShells] = {}, capacity[kPlants] = {}, floor[kShops] = {};
     int64_t men[kPools] = {}, women[kPools] = {}, foreignShare[kPools] = {};
     int64_t service[kServices] = {};            // under arms on 1 September 1939
-    std::vector<std::pair<int, int>> army;      // type, number of divisions
+    std::vector<std::pair<int, int>> army;      // pattern, number of divisions on 1 September 1939
     std::vector<std::pair<std::string, int64_t>> tune;                          // the rest of start.tsv, by name
     int64_t get(std::string_view name) const;   // of tune; 0 and an entry in `missing` when absent
     mutable std::vector<std::string> missing;
@@ -211,7 +221,7 @@ struct Month {                                  // the books of one month, the s
 };
 static_assert(std::has_unique_object_representations_v<Month>);
 struct Formation {
-    int16_t type = 0, number = 0;
+    int16_t type = 0, number = 0, pattern = 0;  // what it is built after, or being rebuilt after
     enum Stage : uint8_t { Forming, Field, Refit, Gone } stage = Forming;
     int32_t since = 0;                          // day the stage began
     int32_t trained = 0;                        // days; goes on slowly in the field
@@ -239,7 +249,7 @@ public:
     void seize(int design, int64_t pieces, int from = -1);
     // A division comes home to be rebuilt; its men and weapons come with it. One that is destroyed is only struck off the
     // list: its dead and lost weapons must be in Demand. To break one up at home and keep its men, use Policy::disband.
-    void refit(int formation, int strength);     // thousandths of its establishment it still has
+    void refit(int formation, int men, int arms = -1);         // thousandths of its men and weapons it still has
     void lose(int formation) { formations_[size_t(formation)].stage = Formation::Gone; }
     void disband(int formation);                // its men and weapons go back to the depots
     void furlough(int64_t men);                 // soldiers of the field army sent home to work; negative: called back

@@ -1,10 +1,13 @@
 // Reads data/nation/*.tsv: the only part of this library that touches files. Columns are described in docs/economy.md.
 #include "nation/nation.hpp"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <functional>
+#include <map>
 #include <sstream>
 
 namespace nation {
@@ -113,6 +116,65 @@ bool event(Economy* e, Replay* r, const Data& d, const std::string& key, int64_t
     }
     return false;
 }
+// The establishments that history had, added up from the companies of data/oob: the same that stand on the battlefield.
+bool patterns(const std::string& folder, Data& d, Table& t, std::string& error) {
+    const std::string oob = folder + "/../oob/";
+    std::map<std::string, std::vector<std::array<std::string, 3>>> parts;                       // owner: part, its kind, count
+    std::map<std::string, std::string> goods[2], kind;          // equipment of a company and of a support unit; economy's kind of a weapon
+    std::map<std::string, std::array<int, 3>> types;            // men, horses, lorries and tractors
+    auto open = [&](const std::string& path) { t = {}; return t.read(path, error); };
+    if (!open(oob + "structure.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) if (t.at(i, "role") != "field replacement battalion") parts[t.at(i, "owner")].push_back({t.at(i, "part"), t.at(i, "part_kind"), t.at(i, "count")});
+    if (!open(oob + "company_types.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) goods[0][t.at(i, "company_type")] = t.at(i, "equipment");
+    if (!open(oob + "support_units.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) goods[1][t.at(i, "id")] = t.at(i, "equipment");
+    if (!open(oob + "equipment.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) kind[t.at(i, "id")] = t.at(i, "kind");
+    if (!open(oob + "division_types.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) types[t.at(i, "type")] = {int(t.number(i, "men")), int(t.number(i, "horses")), int(t.number(i, "trucks"))};
+    if (!open(folder + "/establishments.tsv")) return false;
+    std::vector<uint8_t> real(d.types.size());
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        Pattern w;
+        w.type = d.type(t.at(i, "type")), w.name = t.at(i, "pattern");
+        auto of = types.find(w.name);
+        if (w.type < 0 || of == types.end() || !parts.count(w.name)) { error = t.where(i) + ": no such type, or no structure for " + w.name; return false; }
+        if (!readDate(t.at(i, "from"), w.from)) { error = t.where(i) + ": bad date"; return false; }
+        w.men = of->second[0], w.horses = of->second[1];
+        std::string missing;
+        std::function<void(const std::string&, int, int)> add = [&](const std::string& owner, int n, int deep) {
+            for (auto& p : parts[owner]) {
+                const int count = n * std::atoi(p[2].c_str());
+                if (p[1] == "formation") { if (deep < 8) add(p[0], count, deep + 1); continue; }
+                if (p[1] == "company") {
+                    auto c = std::find_if(w.companies.begin(), w.companies.end(), [&](auto& x) { return x.first == p[0]; });
+                    if (c == w.companies.end()) w.companies.push_back({p[0], count}); else c->second += count;
+                }
+                std::istringstream in(goods[p[1] != "company"][p[0]]);
+                for (std::string x; in >> x;) {
+                    const size_t at = x.find(':');
+                    const int k = at == std::string::npos ? -1 : pick(kKindId, kind[x.substr(0, at)]);
+                    if (k < 0) missing = x; else w.need[k] += count * std::atoi(x.c_str() + at + 1);
+                }
+            }
+        };
+        add(w.name, 1, 0);
+        if (!missing.empty()) { error = t.where(i) + ": " + w.name + " has equipment the economy does not know: " + missing; return false; }
+        w.need[Tractor] = int(t.number(i, "tractor")), w.need[Truck] = std::max(0, of->second[2] - w.need[Tractor]);
+        if (!real[size_t(w.type)]) {                            // the real ones take the place of ours
+            real[size_t(w.type)] = 1;
+            std::erase_if(d.army, [&](auto& a) { return a.first == w.type; });
+            d.patterns[size_t(w.type)] = w;
+            if (const int n = int(t.number(i, "start"))) d.army.push_back({w.type, n});
+        } else {
+            d.patterns.push_back(w);
+            if (const int n = int(t.number(i, "start"))) d.army.push_back({int(d.patterns.size()) - 1, n});
+        }
+    }
+    if (!t.wrong.empty()) { error = t.wrong; return false; }
+    return true;
+}
 }  // namespace
 
 bool load(const std::string& folder, Files& f, std::string& error) {
@@ -208,10 +270,16 @@ bool load(const std::string& folder, Files& f, std::string& error) {
             y.need[k] = std::atoi(w.c_str() + eq + 1);
         }
         d.types.push_back(y);
-        if (int n = int(t.number(i, "start"))) d.army.push_back({int(i), n});
+        const int n = int(t.number(i, "start"));
+        Pattern w;                                              // ours, unless establishments.tsv has real ones
+        w.type = int(i), w.men = y.men, w.horses = y.horses, std::copy(y.need, y.need + kKinds, w.need);
+        d.patterns.push_back(w);
+        if (n) d.army.push_back({int(i), n});
     }
     if (d.types.size() > 16) { error = "too many types of division"; return false; }
     for (size_t i = 0; i < t.rows.size(); ++i) if (const std::string b = t.at(i, "becomes"); !b.empty() && (d.types[i].becomes = d.type(b)) < 0) return fail(t, i, "becomes an unknown type " + b);
+
+    if (!patterns(folder, d, t, error)) return false;
 
     if (!open("pipeline.tsv")) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {

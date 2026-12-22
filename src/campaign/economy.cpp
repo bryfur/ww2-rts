@@ -234,7 +234,7 @@ void Campaign::account() {
 
 void Campaign::equip(Unit& u, const Formation& f) const {
     const Type& t = types[size_t(u.type)];
-    const nation::Type& k = home.files->data->types[size_t(f.type)];
+    const nation::Pattern& k = home.files->data->patterns[size_t(f.pattern)];
     int64_t tanks = 0, guns = 0, need = 0;
     for (int i = 0; i < kKinds; ++i) tanks += tank(i) ? f.have[i] : 0, guns += gun(i) ? f.have[i] : 0, need += gun(i) ? k.need[i] * 1000 : 0;
     u.start = t.men, u.men = int32_t(int64_t(t.men) * f.men / std::max(1, k.men));

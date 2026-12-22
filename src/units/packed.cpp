@@ -79,12 +79,12 @@ render::Pack::Pose standing(float aim, bool folded) { return {aim, 0, 0, folded 
 const Known& kindOf(Model m, uint16_t look) { return look && look < table.looks.size() && table.looks[look].many ? table.looks[look] : known(m); }
 uint32_t whichOf(const Known& k, uint32_t who) { return (hashOf(who) >> 16) % uint32_t(k.many); }
 int markOf(const Known& k, uint32_t who) { return k.id[whichOf(k, who)]; }
-bool muzzle(Model hull, uint16_t look, uint32_t who, float aim, int weapon, Vec3& out, bool& turns) {
+bool muzzle(Model hull, uint16_t look, uint32_t who, float aim, int weapon, Vec3& out, bool& turns, float lift) {
     const Known& k = kindOf(hull, look);
     if (!k.many) return false;
     const int id = markOf(k, who);
     float at[3], ahead[3], still[3], other[3];
-    auto place = [&](const char* name, float a, float* p, float* way) { return table.pack->place(id, name, standing(a, false), p, way); };
+    auto place = [&](const char* name, float a, float* p, float* way) { render::Pack::Pose q = standing(a, false); q.pitch = lift; return table.pack->place(id, name, q, p, way); };
     const char* name = nullptr;
     if (hull == TrainGuns) name = weapon && place("muzzle_2", 0, at, still) ? "muzzle_2" : "muzzle";
     else if (!weapon) { for (const char* n : {"muzzle_mg", "muzzle_hull", "muzzle"}) if (!name && place(n, 0, at, still)) name = n; }
@@ -206,7 +206,7 @@ bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
         if (hands >= 0 && table.pram >= 0 && hash >> 5 & 1 && !std::strncmp(pack.text(pack.clips[size_t(clip)].name), "PushCart", 8)) hands = table.pram;
     }
     const float heading = f.yaw, aim = p.aims ? std::remainder(p.aim - heading, 6.2831853f) : 0;
-    i.aim = int16_t(aim / 3.14159265f * 32767), i.recoil = uint8_t((body ? fade : std::clamp(p.recoil, 0.0f, 1.0f)) * 255), i.stow = own.folded || towed(m) ? 255 : 0;
+    i.aim = int16_t(aim / 3.14159265f * 32767), i.pitch = int16_t(p.lift / 3.14159265f * 32767), i.recoil = uint8_t((body ? fade : std::clamp(p.recoil, 0.0f, 1.0f)) * 255), i.stow = own.folded || towed(m) ? 255 : 0;
     if (what.skeleton == 0xffff) i.pose = p.rides;
     if (!body) i.use = uint8_t(2 + hash % 10u) | (p.outside >= 0 ? 0xf0 : 0);
     if (const int ring = p.thrown && p.flung > 0 ? pack.part(id, "turret") : -1; ring >= 0) {

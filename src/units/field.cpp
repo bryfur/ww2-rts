@@ -1252,10 +1252,12 @@ void Field::place(const sim::Battle& now, int i) {
         // The muzzle: of the turret if there is one, else of the thing itself, else of a rifle at the shoulder.
         at(t, size_t(r.item), f, 1, x, y, h, go);
         r.aim = foe || c.aimed ? std::atan2(r.s.ty - y, r.s.tx - x) : turnBy(a.aim, b.aim, f);
+        // How far a barrel is raised, from how long the shell flies: without air it would leave at this angle, and the air matters little here.
+        if (it.role == Item::Weapon && !sound::small(r.s.arm) && r.s.arm != sound::Arm::Mortar) r.lift = std::clamp(std::atan(4.9f * r.s.flight * r.s.flight / std::max(50.0f, hyp(r.s.tx - x, r.s.ty - y))), 0.0f, 0.75f);
         Vec3 out{0.8f, 0, 0.4f};                                 // lying
         if (!man(it.model)) {
             bool turns;
-            out = muzzleAt(it.model, it.look, whoIs(t.seed, size_t(r.item)), r.aim - h, cast.travel == Travel::Rail ? r.s.gun / 2 % 2 : !sound::small(r.s.arm), turns);
+            out = muzzleAt(it.model, it.look, whoIs(t.seed, size_t(r.item)), r.aim - h, cast.travel == Travel::Rail ? r.s.gun / 2 % 2 : !sound::small(r.s.arm), turns, r.lift);
             if (!turns && it.role == Item::Fighting) r.aim = h; // the whole vehicle points there
             else if (!turns) h = r.aim;
         } else {

@@ -7,6 +7,7 @@
 #include "relics.hpp"
 #include "packed.hpp"
 #include "dig.hpp"
+#include <utility>
 #include "things.hpp"
 #include "trains.hpp"
 #include <algorithm>
@@ -202,10 +203,11 @@ private:
     // Morning mist, as thick as the battle says one can see; it lies on the lower part of the ground. The land draws it.
     void mist(View& v) {
         auto& m = v.terrain.mist;
-        m.much = 0;
         units::Stage* at = nullptr;                             // of the ground one looks at
         for (auto& s : stages_) if (!at && v.camera.x > s->ox && v.camera.y > s->oy && v.camera.x < s->ox + s->now->ground.w * s->now->ground.cell && v.camera.y < s->oy + s->now->ground.h * s->now->ground.cell) at = s.get();
+        if (std::exchange(misty_, at != nullptr) && !at) m.much = 0;    // only what was put there from here: at sea the fleet's layer sets it
         if (!at) return;
+        m.much = 0;
         auto& s = static_cast<Ground&>(*at);
         if (!s.level) {
             s.level = true;
@@ -262,6 +264,7 @@ private:
     units::Trains trains_;
     units::Things things_;
     units::Digger digger_;
+    bool misty_ = false;                                        // the mist is a battlefield's
     units::Counters counters_;
     bool shown_ = true;
     float people_ = 1;

@@ -260,17 +260,32 @@ gun pit	*	GunPit_1
 37 mm anti-aircraft	Soviet Union	Flak37Soviet
 37 mm anti-aircraft	*	Flak37
 # Aircraft, as data/oob/air_units.tsv names them
-Ju 87	*	Ju87
-He 111	*	He111
-Do 17	*	Do17
-Bf 109	*	Bf109
-Bf 110	*	Bf110
-Hs 123	*	Hs123
-Hs 126	*	Hs126
-Fi 156	*	Fi156
-Ju 52 bomber	*	Ju52Bomber
-Ju 52	*	Ju52
-He 51	*	He51
+# German aircraft get the broad-edged cross below the wings and on the body by the order of 18 October 1939; that all had it by 1 December is assumed.
+B-534	*	B534
+Š-328	*	S328
+S-328	*	S328
+Ju 87	*	Ju87		1939-12-01
+Ju 87	*	Ju87Wide	1939-12-01
+He 111	*	He111		1939-12-01
+He 111	*	He111Wide	1939-12-01
+Do 17	*	Do17		1939-12-01
+Do 17	*	Do17Wide	1939-12-01
+Bf 109	*	Bf109		1939-12-01
+Bf 109	*	Bf109Wide	1939-12-01
+Bf 110	*	Bf110		1939-12-01
+Bf 110	*	Bf110Wide	1939-12-01
+Hs 123	*	Hs123		1939-12-01
+Hs 123	*	Hs123Wide	1939-12-01
+Hs 126	*	Hs126		1939-12-01
+Hs 126	*	Hs126Wide	1939-12-01
+Fi 156	*	Fi156		1939-12-01
+Fi 156	*	Fi156Wide	1939-12-01
+Ju 52 bomber	*	Ju52Bomber		1939-12-01
+Ju 52 bomber	*	Ju52BomberWide	1939-12-01
+Ju 52	*	Ju52		1939-12-01
+Ju 52	*	Ju52Wide	1939-12-01
+He 51	*	He51		1939-12-01
+He 51	*	He51Wide	1939-12-01
 P.11	*	P11
 PZL.23	*	P23
 PZL.37	*	P37
@@ -313,14 +328,22 @@ DI-6	*	DI6
 Farman 222	*	Farman222
 Sunderland	*	Sunderland
 Hudson	*	Hudson
-Ju 88	*	Ju88
-He 115	*	He115
-Do 18	*	Do18
-He 59	*	He59
-He 60	*	He60
-Ar 68	*	Ar68
-He 46	*	He46
-He46	*	He46
+Ju 88	*	Ju88		1939-12-01
+Ju 88	*	Ju88Wide	1939-12-01
+He 115	*	He115		1939-12-01
+He 115	*	He115Wide	1939-12-01
+Do 18	*	Do18		1939-12-01
+Do 18	*	Do18Wide	1939-12-01
+He 59	*	He59		1939-12-01
+He 59	*	He59Wide	1939-12-01
+He 60	*	He60		1939-12-01
+He 60	*	He60Wide	1939-12-01
+Ar 68	*	Ar68		1939-12-01
+Ar 68	*	Ar68Wide	1939-12-01
+He 46	*	He46		1939-12-01
+He 46	*	He46Wide	1939-12-01
+He46	*	He46		1939-12-01
+He46	*	He46Wide	1939-12-01
 Dewoitine 5	*	D510
 Potez 25 & 39	*	Potez39
 Potez 39	*	Potez39

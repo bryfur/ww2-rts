@@ -2,7 +2,7 @@
 An aircraft is modelled as it flies, x forward, origin under the middle of its weight at the height of its wheels' tread. On the ground (stow) its wheels come out."""
 from kit import *
 from pieces import *
-import mats
+import mats, kit
 
 
 def oval(n, w, up, down, e=2.0, e2=None):
@@ -157,13 +157,30 @@ def cross_(p, put, c, r, long=1., white='white', black='black', wide=.30, rim=.0
             put(o, mat, k)
 
 
+LATE = [False]                                                  # is the model made for the time after 18 October 1939?
+WIDE = dict(wide=1., rim=.25)                                   # below the wings and on the body from 18 October 1939 on: white edges an eighth of the length (measured in the regulation drawings on Commons by The PIPE; above the wing a twentieth)
+NARROW = dict(wide=.70, rim=.10)
+
+
+def body_form(): return WIDE if LATE[0] else NARROW
+
+
+def late(make):
+    """The same aircraft as it looked after the order of 18 October 1939; its name ends in Wide."""
+    def go():
+        LATE[0], kit.SUFFIX[0] = True, 'Wide'
+        try: return make()
+        finally: LATE[0], kit.SUFFIX[0] = False, ''
+    return go
+
+
 def balken(p, wing, x, y, r, side=1, bar=None, M=None):
     """On a wing. The cross of 1935 to 1939, in all six places: a black core a quarter as wide as the whole is long, narrow white edges, open ends (photographs of the He 111 dated September 1939, Bundesarchiv 101I-317).
     Broad white edges below the wings and on the body came with the order of 18 October 1939, very large crosses on the wings in and after the Polish campaign."""
     def put(o, m, k):
         wing.mark(p, o, m, side, .004 + .004 * k, M, (0, 1) if M else (0,))
         if not M: wing.afar(p, o, m, side, k)
-    cross_(p, put, (x, y), r, wide=.70, rim=.10)
+    cross_(p, put, (x, y), r, **(WIDE if LATE[0] and side < 0 else NARROW))
 
 
 def body_mark(p, y, o, mat, k=1, s=1):
@@ -335,7 +352,11 @@ def tailplane(h, y, x, c0, c1, z, t=.10, struts=None, dihedral=0.):
 
 def poland(h, wing, x, y, r, sides=(1, -1), white=True):
     """Chequers on a wing, above (seen from there left is +y) and below (left is -y). On fighters and bombers of the thirties the upper ones were small, half a metre, and one stood further out than the other."""
-    for side in sides: chequer(lambda o, m, k: wing.mark(h, o, m, side, .004 + .004 * k), (x, y), r, 1, side, white)
+    R = r * 1.18; box = lambda a, b, c, d: [(x + a, y + c), (x + b, y + c), (x + b, y + d), (x + a, y + d)]
+    for side in sides:
+        chequer(lambda o, m, k: wing.mark(h, o, m, side, .004 + .004 * k, None, (0,)), (x, y), r, 1, side, white)
+        if white: wing.afar(h, box(-R, R, -R, R), 'white', side, 1)
+        for a in (-1, 1): wing.afar(h, box(min(0, a * R), max(0, a * R), min(0, a * side * R), max(0, a * side * R)), 'red', side, 2)
 
 
 # ---- What came later, for the other air forces ----
@@ -382,9 +403,12 @@ def disc(p, where, c, rings, n=14):
 
 def star(p, where, c, r, mat='star', rim=None, turn=0):
     """The five-pointed star; turn = 90 for one that stands upright on a side."""
-    put, up = where
+    put, up = where; far = hasattr(put, 'wing')
     for k, (q, m) in enumerate(([(r * 1.14, rim)] if rim else []) + [(r, mat)]):
-        patch(p, [(c[0] + q * (1 if i % 2 == 0 else .40) * cos(radians(turn + 36 * i)), c[1] + q * (1 if i % 2 == 0 else .40) * sin(radians(turn + 36 * i))) for i in range(10)], put(k + 1), m, up, 2)
+        if far:                                                 # its middle and its five points, each flat
+            w = [(c[0] + q * (1 if i % 2 == 0 else .40) * cos(radians(turn + 36 * i)), c[1] + q * (1 if i % 2 == 0 else .40) * sin(radians(turn + 36 * i))) for i in range(10)]
+            for o in [w[1::2]] + [[w[i - 1], w[i], w[(i + 1) % 10]] for i in range(0, 10, 2)]: put.wing.afar(p, o, m, 1 if up else -1, k + 1)
+        patch(p, [(c[0] + q * (1 if i % 2 == 0 else .40) * cos(radians(turn + 36 * i)), c[1] + q * (1 if i % 2 == 0 else .40) * sin(radians(turn + 36 * i))) for i in range(10)], put(k + 1), m, up, 2, (0,) if far else (0, 1))
 
 
 def biplane(h, up, lo, y, x=(.45, -.65), cabane=(.42, .5, 0.), cross=True, mat='paint2', wide=.11, inner=None, single=False):

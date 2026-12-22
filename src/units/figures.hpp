@@ -23,8 +23,23 @@ struct Moment {
     }
 };
 Moment momentOf(const app::View& v, const app::Game& g);
+
+// Troops on a piece of ground: a battle, or a division somewhere else. Each has a field of its own, and all are drawn alike.
+struct Stage {
+    virtual ~Stage() = default;
+    int key = -1;                               // whatever the game calls it
+    bool open = false;                          // the battle on the table: the one the player leads and hears
+    std::shared_ptr<const sim::Battle> before, now;     // a minute apart
+    float f = 1;                                // how much of it has been shown
+    double ox = 0, oy = 0;                      // the ground's corner on the map
+    bool fought = true;                         // by the battle's rules
+    Field field;
+    std::vector<app::Game::Spot> drawn;         // where each company is seen, map metres
+    Moment m;                                   // this frame, for this ground
+    double minutes() const { return before->tick + double(f) * (now->tick - before->tick); }
+};
 // How much of a company the player sees: 0 none, 1 all of it.
-float known(const app::Game& g, int company, float f);
+float known(const Stage& s, sim::Side player, int company);
 
 constexpr float kSkyReach = 14000;
 
@@ -32,13 +47,30 @@ class Figures {
 public:
     void init(app::View& v);
     void shutdown(Gpu& gpu);
-    void update(app::View& v, app::Game& g, Field& field, const Moment& m);
+    void begin(app::View& v, const Moment& m);  // then add() every stage, then end()
+    void add(app::View& v, const app::Game& g, Stage& s);
+    void end(app::View& v);
     void shadow(app::View& v) { draw(v, true); }
     void draw(app::View& v, bool sun = false);
     void parade(app::View& v, const Moment& m); // all models in rows, to look at them; WW2_PARADE=1
     int count = 0;
+    struct Mark { float x, y, z, size, light; Nation nation; };
+    std::vector<Mark> marks;                    // lighter ground under whoever stands on it
 private:
     struct Figure { float x, y, z, yaw; uint32_t up, pose; float scale; uint32_t tint; float travel = 0; };
+    // What a thing on the ground is doing, beyond where it stands. Everything that is drawn goes through show(): whoever has
+    // other models for it takes over there.
+    struct Pose {
+        uint8_t clip = Still;
+        float phase = 0;                        // of the movement, 0..1 and round again
+        float aim = 0;                          // where turrets point, from east to the left; if `aims`. Else straight ahead
+        bool aims = false;
+        float recoil = 0;                       // 1 at the shot, 0 at rest
+        int8_t outside = -1;                    // the commander looks out: 0 through his glasses, 1 with his hands on the hatch; -1 not
+        Nation nation = German;                 // his, and that of whoever serves it
+        bool burnt = false, thrown = false;     // a wreck; its turret knocked off its ring
+    };
+    void show(Model m, float dist, Figure f, const Pose& p);
     void add(Model m, float dist, const Figure& f);
     void draw(app::View& v, Field& field, const Moment& m, Track& t, uint32_t seed, float share);
     void aircraft(app::View& v, Field& field, const Moment& m);
@@ -55,5 +87,6 @@ private:
     VkDeviceAddress figures_ = 0;
     float pixel_ = 0.001f;
     int frame_ = 0;
+    bool review_ = false;
 };
 }  // namespace units

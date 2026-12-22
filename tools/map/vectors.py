@@ -143,8 +143,29 @@ def outline(e):
     return area.buffer(0).intersection(WINDOW)
 
 
+def mend_borders(els, path="data/map/borders_1939.tsv"):
+    """Corrections by hand: a stretch of a border way replaced, in every country that has the way."""
+    rows = [l.rstrip("\n").split("\t") for l in open(path, encoding="utf-8") if l.strip() and l[0] != "#"][1:]
+    for way, name, points, _ in rows:
+        new = [tuple(map(float, p.split())) for p in points.split(";")]
+        done = 0
+        for e in els:
+            for m in e["members"]:
+                if m["type"] != "way" or m["ref"] != int(way):
+                    continue
+                g = [p for p in m["geometry"] if p]
+                a, b = (min(range(len(g)), key=lambda i: math.hypot((g[i]["lon"] - q[0]) * math.cos(math.radians(q[1])), g[i]["lat"] - q[1]))
+                        for q in (new[0], new[-1]))
+                assert a < b, f"{name}: points against the direction of way {way}"
+                m["geometry"] = g[:a] + [{"lon": lo, "lat": la} for lo, la in new] + g[b + 1:]
+                done += 1
+        assert done, f"{name}: no way {way}"
+        print(f"  border corrected: {name} ({done} outlines)")
+
+
 def countries(src, ex):
     els, ways, seen = json.load(open(src + "/vectors/ohm_countries.json"))["elements"], [], set()
+    mend_borders(els)
     use = []
     for e in els:
         info = COUNTRIES.get(e["tags"].get("name:en", e["tags"].get("name")))
@@ -271,7 +292,7 @@ def main():
 
     t0 = time.time()
     step = lambda what: print("[%5.1f s] %s" % (time.time() - t0, what), flush=True)
-    ex = ProcessPoolExecutor(10)
+    ex = ProcessPoolExecutor(8)
     names_job, rivers_job = ex.submit(town_names, src), ex.submit(rivers, src)
     rail_jobs = [ex.submit(rail_strip, f"{src}/vectors/ohm_rail_{lo}.json") for lo in range(-25, 60, 5)]
     land_deg = unary_union([g.buffer(0) for g, _ in shapes(src, "ne_10m_land")]).intersection(WINDOW)

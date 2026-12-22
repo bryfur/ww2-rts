@@ -965,6 +965,12 @@ bool turretOf(Model hull, int k, Mount& out) {
     default: return false;
     }
 }
+Vec3 muzzleAt(Model hull, float aim, int turret, bool& turns) {
+    Mount on;
+    if (turns = turretOf(hull, turret, on); !turns) return muzzleOf(hull);
+    const Vec3 m = muzzleOf(on.turret);
+    return {on.at.x + std::cos(aim) * m.x - std::sin(aim) * m.y, on.at.y + std::sin(aim) * m.x + std::cos(aim) * m.y, on.at.z + m.z};
+}
 Vec3 muzzleOf(Model m) {
     switch (m) {
     case Pz1Turret: return {0.9f, 0, 0.2f};

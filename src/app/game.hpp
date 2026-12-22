@@ -13,6 +13,7 @@
 
 union SDL_Event;
 namespace campaign { class Campaign; }
+namespace savefile { struct File; }
 
 namespace app {
 
@@ -32,6 +33,8 @@ struct View {                               // valid during one frame
     // Screen pixels to map metres, on the ground. False above the horizon.
     bool pick(float sx, float sy, double& x, double& y) const;
 };
+
+class Layer;
 
 class Game {
 public:
@@ -77,6 +80,19 @@ public:
     struct Target { std::string name; float x, y; };
     std::vector<Target> targets;
     bool quit = false;                                          // the player wants to leave
+
+    // Whole games: saves.cpp
+    std::vector<Layer*> layers;                                 // all of them; main.cpp fills these two in
+    map::World* world = nullptr;
+    struct Saved { std::string path, line; int64_t minutes, written; };
+    std::string folder() const;
+    std::vector<Saved> saved() const;                           // the newest first
+    bool save(const std::string& name, const std::string& line, std::string& error);
+    bool load(const std::string& path, std::string& error);     // a file that is refused changes nothing
+    void newWar();                                              // back to the eve of it
+    void clock(double minutes) { leave(), clock_ = minutes; }
+    bool front = false;                                         // begin with the front page
+    float paper = 1;                                            // size of papers, counters and letters
 
     bool startMokra(map::World& world);
     // One battle of companies at a time lies on the table. The campaign layer opens it out of the war and books its
@@ -131,6 +147,9 @@ public:
     virtual void draw(View&, Game&) {}                          // inside the main pass
     virtual void under(View&, Game&) {}                         // adds to view.text what lies on the map, below every counter
     virtual void overlay(View&, Game&) {}                       // adds to view.text; drawn last
+    virtual void begin(Game&) {}                                // a new war
+    virtual void save(Game&, savefile::File&) {}                // adds its parts
+    virtual bool load(Game&, const savefile::File&) { return true; }         // false: refused, and nothing is changed
     virtual void shutdown(Gpu&) {}
 };
 

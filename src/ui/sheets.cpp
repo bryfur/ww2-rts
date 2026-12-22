@@ -363,7 +363,7 @@ void Ui::diarySheet(Paint& p, app::Game& g) {
     }
 }
 
-// Small signs at the head of a paper that turn its page: 0 a list of losses, 1 a watch, 2 the fights.
+// Small signs at the head of a paper that turn its page: 0 a list of losses, 1 a watch, 2 the fights, 3 a flag: other countries.
 bool Ui::pageIcon(Paint& p, float x, float y, int icon, bool on, std::function<void()> click, const std::string& name) {
     const float s = p.s;
     const Rect r{x - 12 * s, y - 11 * s, x + 12 * s, y + 11 * s};
@@ -372,6 +372,9 @@ bool Ui::pageIcon(Paint& p, float x, float y, int icon, bool on, std::function<v
     if (icon == 1) {
         p.t.disc(x, y, 7.5f * s, kInk, 0), p.t.disc(x, y, 6 * s, ground, 0);
         p.t.line(x, y, x, y - 4.5f * s, 1.4f * s, ink), p.t.line(x, y, x + 3.2f * s, y + 1.5f * s, 1.4f * s, ink);
+    } else if (icon == 3) {
+        if (on) p.t.disc(x, y, 9 * s, ground, 0);
+        p.t.box(x - 5 * s, y - 7 * s, x - 3.4f * s, y + 7 * s, ink), p.t.box(x - 3.4f * s, y - 6.5f * s, x + 6 * s, y + 0.5f * s, alpha(ink, 0.8f));
     } else if (icon == 2) {
         if (on) p.t.disc(x, y, 9 * s, ground, 0);
         p.cross(x, y, 6 * s, 2.2f * s, on ? ink : kRed);
@@ -666,13 +669,4 @@ void Ui::daySheet(Paint& p, app::Game& g) {
     button(p, {e - 150 * s, y, e, y + 26 * s}, "Carry on", 0, false, [this] { day_ = false; }, kBlue);
 }
 
-void Ui::leaveSheet(Paint& p, app::Game& g) {
-    const float s = p.s, w = 300 * s, h = 112 * s, x0 = p.v.w / 2 - w / 2, y0 = p.v.h / 2 - h / 2;
-    p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, 70));
-    hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
-    p.sheet({x0, y0, x0 + w, y0 + h}, 9);
-    p.type(x0 + w / 2, y0 + 42 * s, "Leave the battle?", 17, kInk, Centre);
-    button(p, {x0 + 24 * s, y0 + 66 * s, x0 + 144 * s, y0 + 92 * s}, "Leave", 0, false, [&g] { g.quit = true; }, kRed);
-    button(p, {x0 + 156 * s, y0 + 66 * s, x0 + 276 * s, y0 + 92 * s}, "Stay", 0, false, [this] { leave_ = false; }, kBlue);
-}
 }  // namespace ui

@@ -9,7 +9,7 @@ using namespace campaign;
 constexpr int kStaff = app::Game::kStaffKey;
 constexpr float kWide = 280, kEdge = 12;
 
-static std::string thousands(int64_t n) {
+std::string thousands(int64_t n) {
     std::string s = std::to_string(n);
     for (int i = int(s.size()) - 3; i > 0; i -= 3) s.insert(size_t(i), ",");
     return s;
@@ -180,12 +180,14 @@ void Ui::warUpdate(app::Game& g) {
     }
     std::erase_if(g.formations, [&](int k) { return k < kStaff && (c.friends(g.nation, c.units[size_t(k)].nation) ? c.units[size_t(k)].gone_() : !sighted(k)); });
     if (mornings_.empty()) mornings_.push_back({c.hour, c.nations});
+    decisions(g);
     if (c.hour == warHour_) return;
     // Every hour that has passed.
     for (int h = warHour_ + 1; h <= c.hour; ++h) if (h % 24 == morningAt_) {
         mornings_.push_back({h, c.nations});
         if (c.hour - h < 24) warHappens(g, MorningReport, "Morning report, " + dateOf(h / 24), {});
     }
+    if (c.hour % 24 == 5 && c.hour > 24) autosave(g, say("auto-%d", c.hour / 24 % 3));
     warHour_ = c.hour;
     int foe = -1;
     for (size_t i = 1; i < c.nations.size(); ++i) if (c.nations[i].name == "Poland") foe = int(i);
@@ -318,7 +320,7 @@ bool Ui::warKey(int code, int k, app::View& v, app::Game& g) {
         if (tool_ != Tool::None || drawing_) tool_ = Tool::None, drawing_ = false;
         else if (const int h = openHq(g); h >= 0 && (pencils_.count(h) || course_ >= 0)) pencils_.erase(h), course_ = -1;
         else if (!g.formations.empty()) g.formations.clear();
-        else leave_ = true;
+        else menu_ = Menu;
         return true;
     case SDLK_RETURN: return sign(g);
     case SDLK_O: plans_ = (plans_ + 1) % 3; return true;
@@ -386,10 +388,15 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
         if (cell != previewCell_) previewCell_ = cell, preview_ = g.war->consider(previewUnit_, tool_ == Tool::Attack ? Mission::Attack : Mission::Hold, cell);
     } else previewCell_ = -1;
     warTag(p, g);
+    modals(p, g);
+}
+void Ui::modals(Paint& p, app::Game& g) {
     if (morning_) morningSheet(p, g);
     if (end_) endSheet(p, g);
     if (day_) daySheet(p, g);
-    if (leave_) leaveSheet(p, g);
+    if (decision_ >= 0) decisionSheet(p, g);
+    if (attack_ > 0) attackSheet(p, g);
+    if (menu_) menuSheet(p, g);
 }
 
 // The army groups and armies, and the corps of the one that is chosen.
@@ -416,12 +423,20 @@ void Ui::armySheet(Paint& p, app::Game& g) {
     const float s = p.s, l = std::max(1.0f, s), e = kEdge * s, step = 22 * s;
     const size_t most = size_t(std::max(4.0f, (p.v.h * 0.55f - 46 * s) / step));
     if (rows.size() > most) rows.resize(most);
-    army_ = {e, e, e + kWide * s, e + 46 * s + float(rows.size()) * step};
+    float tall = float(rows.size()) * step;
+    if (countries_) {                                           // as long as the list, as far as there is room
+        int n = 0;
+        for (size_t i = 1; i < c.nations.size(); ++i) n += int(i) != g.nation && !c.nations[i].name.empty() && c.nations[i].start > 0;
+        tall = std::min(float(n) * 22 * s, std::floor((p.v.h - 200 * s) / (22 * s)) * 22 * s);
+    }
+    army_ = {e, e, e + kWide * s, e + 46 * s + tall};
     p.sheet(army_, 2);
     hots_.push_back({army_, {}, {}});
     const float x = army_.x0 + 12 * s;
     p.type(x, army_.y0 + 26 * s, c.nations[g.nation].name, 16);
+    pageIcon(p, army_.x1 - 22 * s, army_.y0 + 21 * s, 3, countries_, [this] { countries_ = !countries_; }, "countries");
     p.t.box(x, army_.y0 + 34 * s, army_.x1 - 12 * s, army_.y0 + 34 * s + l, alpha(kInk, 0.6f));
+    if (countries_) return countriesPage(p, g, army_);
     float y = army_.y0 + 38 * s;
     for (auto& w : rows) {
         const Hq& q = c.hqs[size_t(w.hq)];

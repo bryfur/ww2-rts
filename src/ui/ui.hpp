@@ -11,6 +11,7 @@
 namespace ui {
 std::string odds(int percent);                                  // of our strength against his, in words
 std::string hours(int h);
+std::string thousands(int64_t n);                               // 12,345
 
 class Ui : public app::Layer {
 public:
@@ -19,6 +20,9 @@ public:
     void update(app::View&, app::Game&) override;
     void under(app::View&, app::Game&) override;
     void overlay(app::View&, app::Game&) override;
+    void begin(app::Game&) override;
+    void save(app::Game&, savefile::File&) override;
+    bool load(app::Game&, const savefile::File&) override;
 
 private:
     // ui.cpp: input and state
@@ -181,7 +185,6 @@ private:
     void fireSheet(Paint&, app::Game&);
     void staffSheet(Paint&, app::Game&);                       // what the staff proposes, if it does
     void daySheet(Paint&, app::Game&);
-    void leaveSheet(Paint&, app::Game&);
     void tag(Paint&, app::Game&);
     bool button(Paint&, Rect r, const char* word, char key, bool on, std::function<void()> click, uint32_t colour = kInk, const std::string& name = {});
     bool over(Rect r) const { return r.has(mx_, my_) && !busy(); }
@@ -223,10 +226,35 @@ private:
     double refusedAt_ = -10;
     int lastTick_ = -1;
     bool fought_ = false;
+    // desk.cpp: the front page, saving and opening, settings, and decisions of state
+    enum Page { NoPage, Menu, Saves, Settings };
+    void modals(Paint&, app::Game&);                           // whatever waits for an answer, on top of everything
+    void menuSheet(Paint&, app::Game&);
+    void savesPage(Paint&, app::Game&, Rect);
+    void settingsPage(Paint&, app::Game&, Rect);
+    bool menuKey(int key, app::Game&);
+    bool modal() const { return menu_ || day_ || morning_ || end_ || decision_ >= 0 || attack_ > 0; }
+    std::string summary(const app::Game&) const;               // of this moment, for the list of saves
+    void autosave(app::Game&, const std::string& name);
+    void readSettings(app::Game&);
+    void writeSettings(const app::Game&) const;
+    void decisions(app::Game&);                                // puts the next one on the table when its day comes near
+    void decisionSheet(Paint&, app::Game&);
+    void countriesPage(Paint&, app::Game&, Rect);
+    void attackSheet(Paint&, app::Game&);
+    int menu_ = NoPage;
+    bool begun_ = true, countries_ = false;                    // a war is under way behind the menu; the left paper shows countries
+    int decision_ = -1, attack_ = 0;                           // a turn of the timeline; the country asked about
+    std::vector<int> decided_;
+    std::vector<app::Game::Saved> saved_;
+    std::string saidSaved_;
+    int savesTop_ = 0, countryTop_ = 0;
+    int arrived_ = -1;                                         // the battle that came with an opened file: the view is the file's
+    double lookX_ = 0, lookY_ = 0, lookDist_ = 1e6;            // where the camera is
     int battle_ = 0;                                            // Game::battles, of the one these papers are about
     int forceTop_ = 0;                                          // first line of the order of battle that is shown
     scenario::Result result_{};                                 // of the day at Mokra
-    bool day_ = false, dayShown_ = false, leave_ = false, crossed_ = false;
+    bool day_ = false, dayShown_ = false, crossed_ = false;
     Rect force_{}, unit_{}, diary_{}, slip_{};
     std::vector<Rect> taken_;                                   // by labels on the map
 };

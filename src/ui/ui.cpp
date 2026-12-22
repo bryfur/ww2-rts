@@ -14,6 +14,8 @@ constexpr double kSpeeds[] = {1 / 60.0, 1 / 6.0, 1, 12, 144, 288};      // docs/
 void Ui::init(app::View& v, app::Game& g) {
     reset(v, g);
     warBegin(g);
+    readSettings(g);
+    if (g.front) menu_ = Menu, begun_ = false, g.look = {};
     g.onMinute.push_back([this, &g](const Battle&, const Battle&) { watch(g); });
 }
 
@@ -28,7 +30,7 @@ void Ui::reset(app::View& v, app::Game& g) {
     lastTick_ = g.now()->tick, g.stopAt = dayShown_ ? 0 : scenario::kEnd;
     double x = 0, y = 0, n = 0;
     for (auto& c : g.now()->companies) if (!c.gone()) { double a, b; g.toMap(c, a, b), x += a, y += b, ++n; }
-    if (n > 0) g.lookAt(x / n, y / n, 14000);
+    if (n > 0 && begun_ && arrived_ != g.battles && !(g.front && g.war && g.war->hour <= 4)) g.lookAt(x / n, y / n, 14000);       // a new war begins above Poland, not at Mokra
 }
 
 // ---- What is under the pointer ----------------------------------------------------------------------------------
@@ -448,9 +450,10 @@ void Ui::watch(app::Game& g) {
 }
 
 void Ui::update(app::View& v, app::Game& g) {
-    time_ = v.time;
+    time_ = v.time, lookX_ = v.camera.x, lookY_ = v.camera.y, lookDist_ = v.camera.dist;
     const bool was = aloft_;
     aloft_ = g.war && !g.atBattle(v.camera);
+    if (menu_ && !g.paused) g.paused = true;
     if (was != aloft_) tool_ = Tool::None, boxing_ = drawing_ = false, grip_ = NoGrip;
     warUpdate(g);
     if (refusedAt_ < 0) refusedAt_ = v.time;
@@ -503,7 +506,7 @@ bool Ui::event(const SDL_Event& e, app::View& v, app::Game& g) {
             if (auto f = h->wheel) f(e.wheel.y > 0 ? 1 : -1);
             return true;
         }
-        return leave_ || day_ || morning_ || end_;
+        return modal();
     // Shift and Ctrl as they were at this event; SDL_GetModState() is already past everything still in the queue.
     case SDL_EVENT_KEY_UP: mod_ = e.key.mod; return false;
     case SDL_EVENT_KEY_DOWN: mod_ = e.key.mod; return !e.key.repeat && key(int(e.key.scancode), int(e.key.key), v, g);
@@ -520,7 +523,7 @@ bool Ui::down(float x, float y, int button, app::View& v, app::Game& g) {
         if (auto f = h->click; f && button == SDL_BUTTON_LEFT) f();         // a copy: what it does may redraw the papers
         return true;
     }
-    if (leave_ || day_ || morning_ || end_) return true;
+    if (modal()) return true;
     if (aloft_) return warDown(x, y, button, v, g);
     if (!g.now()) return false;
     if (button == SDL_BUTTON_RIGHT) return rightDown_ = true;
@@ -603,11 +606,8 @@ bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g
 
 bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     const auto mod = mod_;
-    if (leave_) {
-        if (k == SDLK_RETURN) g.quit = true;
-        if (k == SDLK_ESCAPE) leave_ = false;
-        return k != SDLK_F11;
-    }
+    if (menu_) return menuKey(k, g);
+    if (decision_ >= 0 || attack_ > 0) { if (k == SDLK_ESCAPE) attack_ = 0; return k != SDLK_F11; }
     if ((morning_ || end_) && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE)) { morning_ = end_ = false; return true; }
     if (day_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE)) { day_ = false; return true; }
     if (aloft_ && warKey(code, k, v, g)) return true;
@@ -629,7 +629,7 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
         if (tool_ != Tool::None || drawing_) tool_ = Tool::None, drawing_ = false;
         else if (int b = openBattalion(g); b >= 0 && drafts_.count(b)) drafts_.erase(b);
         else if (!g.selected.empty()) g.selected.clear();
-        else leave_ = true;
+        else menu_ = Menu;
         return true;
     // Keys that find nothing to do are left for the others.
     case SDLK_M: if (have) tool_ = Tool::Move; return have;
@@ -671,6 +671,11 @@ void Ui::overlay(app::View& v, app::Game& g) {
     hots_.clear();
     scaleBar(p);
     layout(v, g);
+    if (!begun_) {                                              // the front page: only the map behind it
+        menuSheet(p, g);
+        if (g.trace) publish(v, g);
+        return;
+    }
     if (aloft_) {
         warOverlay(p, g);
         if (g.trace) publish(v, g);
@@ -689,8 +694,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
             else if (openBattalion(g) >= 0) planSheet(p, g);
         }
         tag(p, g);
-        if (day_) daySheet(p, g);
-        if (leave_) leaveSheet(p, g);
+        modals(p, g);
     }
     if (g.trace) publish(v, g);
 }

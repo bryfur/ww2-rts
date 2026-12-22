@@ -27,11 +27,13 @@ public:
         std::ifstream in(file);
         if (!in) { fprintf(stderr, "cannot read %s\n", file.c_str()); return false; }
         run(1);
+        int lines = 0;
         size_t from = 0;                                        // of the log: since the last "clear"
         for (std::string line; std::getline(in, line);) {
             std::istringstream words(line);
             std::string what;
             if (!(words >> what) || what[0] == '#') continue;
+            ++lines;
             std::vector<std::string> a;
             for (std::string w; words >> w;) a.push_back(w);
             auto rest = [&] { std::string s; for (auto& w : a) s += (s.empty() ? "" : " ") + w; return s; };
@@ -142,9 +144,10 @@ public:
                             if (!c.gone() && !c.moving && c.dug >= 860 && t.now->ground.coverAt(c.x / 10, c.y / 10) == sim::Open && (branch == sim::Branch::Rifle || branch == sim::Branch::MotorRifle) && d < best) best = d, bx = x_, by = y_, stand = t.key, company = int(k), name = c.name + ", " + t.name + ", dug " + std::to_string(c.dug);
                             continue;
                         }
-                        if (who.rfind("battery:", 0) == 0) {    // whoever is on the march with such a gun, by a part of its name in the lists: battery:150_mm
+                        if (who.rfind("battery:", 0) == 0) {    // whoever is on the march with such a gun or vehicle, or called so, by a part of the name in the lists: battery:150_mm, battery:motorcycle_company
                             const bool own = k < t.outfits.size() && t.outfits[k] >= 0 && size_t(t.outfits[k]) < g.outfits.size();
-                            bool has = own && g.outfits[size_t(t.outfits[k])].weapons.find(who.substr(8)) != std::string::npos;
+                            bool has = own && (g.outfits[size_t(t.outfits[k])].weapons + "\n" + g.outfits[size_t(t.outfits[k])].vehicles + "\n" + g.outfits[size_t(t.outfits[k])].name).find(who.substr(8)) != std::string::npos;
+                            has |= !own && std::string(sim::types[c.type].name).find(who.substr(8)) != std::string::npos;
                             for (int q = 0; q < sim::kGroups && !own && !has; ++q) if (const int w = sim::types[c.type].group[q].weapon; w >= 0) has = std::string(sim::weapons[w].name).find(who.substr(8)) != std::string::npos;
                             const double x_ = t.scene.x + c.x / 10.0, y_ = t.scene.y + c.y / 10.0, d = std::hypot(x_ - at_[0], y_ - at_[1]);
                             if (has && c.moving && !c.gone() && d < best) best = d, bx = x_, by = y_, stand = t.key, company = int(k), name = c.name + ", " + t.name + (own ? ", " + g.outfits[size_t(t.outfits[k])].weapons : "");
@@ -192,6 +195,20 @@ public:
                         if (!found) run(1 / 60.0);
                     }
                     if (!found) printf("NOBODY thrown\n"), good_ = false;
+                    continue;
+                }
+                if (who == "bridge") {                          // where a bridge has just been blown; a day of the game at most
+                    const double until = g.minutes() + 1440;
+                    std::vector<std::pair<uint64_t, map::BridgeState>> had = g.world->bridgeStates();
+                    bool found = false;
+                    while (!found && g.minutes() < until && !g.paused) {
+                        run(1 / 60.0);
+                        const auto now = g.world->bridgeStates();
+                        for (auto& n : now) if (map::Bridge b; !found && n.second == map::BridgeState::Blown && std::find(had.begin(), had.end(), n) == had.end() && g.world->bridge(n.first, b)) found = true, look(b.x, b.y, opt(1), opt(2), opt(3));
+                        had = now;
+                    }
+                    if (!found) printf("NOBODY bridge\n"), good_ = false;
+                    else printf("a bridge goes at %02d:%02d\n", int(g.minutes()) / 60 % 24, int(g.minutes()) % 60);
                     continue;
                 }
                 if (who == "raid") {                            // where dive bombers are about to drop, two seconds before they do; three hours of the game at most
@@ -313,6 +330,7 @@ public:
             else printf("what is \"%s\"?\n", what.c_str()), good_ = false;
             fflush(stdout);
         }
+        if (!lines) printf("NOWHERE a single line in %s: that tests nothing\n", file.c_str()), good_ = false;
         return good_;
     }
 

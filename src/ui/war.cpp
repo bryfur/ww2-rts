@@ -123,7 +123,8 @@ bool Ui::commanded(const app::Game& g, int key) const {
 // ---- What happens ---------------------------------------------------------------------------------------------------
 void Ui::warBegin(app::Game& g) {
     pencils_.clear(), course_ = asking_ = -1;
-    skies_ = false, airHq_ = -1, flights_.clear();
+    skies_ = waters_ = tonight_ = false, airHq_ = -1, flights_.clear(), harbour_.clear(), offers_.clear();
+    if (g.squadron >= 0) g.squadron = -1;
     news_.clear(), mornings_.clear(), warHeard_ = 0, reached_ = fell_ = -1, morning_ = end_ = endShown_ = false, warScroll_ = 0;
     warHour_ = g.war ? g.war->hour : -1, seenHour_ = -2;
 }
@@ -285,6 +286,7 @@ bool Ui::warUp(float x, float y, int button, int clicks, app::View& v, app::Game
         if (moved_) return true;
         if (tool_ != Tool::None) { tool_ = Tool::None; return true; }
         if (openAir(g) >= 0) return airPoint(g, x, y, Sortie::Rest);
+        if (openSea(g) >= 0) return seaPoint(g, x, y);
         Spot to;
         if (!v.pick(x, y, to.x, to.y)) return true;
         if (on >= 0) if (auto& k = g.counters[size_t(on)]; k.key < kStaff && sighted(k.units[0])) to = spot(g, sighted(k.units[0])->cell);
@@ -336,6 +338,8 @@ bool Ui::warUp(float x, float y, int button, int clicks, app::View& v, app::Game
         }
         return true;
     }
+    if (const int ship = on < 0 ? seaAt(g, x, y) : -1; ship >= 0) { chooseSea(g, ship); return true; }
+    if (g.squadron >= 0) chooseSea(g, -1);
     if (on < 0) {
         if (apart_ && !unitsAt(v, g, x, y).empty()) { apart_ = false; return true; }        // back to the battle beside it
         if (const Other o = otherAt(v, g, x, y); o.stand >= 0 && takeOther(g, o, add)) return true;
@@ -361,6 +365,11 @@ bool Ui::warUp(float x, float y, int button, int clicks, app::View& v, app::Game
 bool Ui::letGo(app::Game& g) {                                  // back to their staffs
     bool any = false;
     Campaign& c = *g.war;
+    if (const int k = openSea(g); k >= 0) {
+        offers_.clear();
+        if (c.sea.squadrons[size_t(k)].nation == g.nation && c.sea.squadrons[size_t(k)].held) app::releaseSea(g, k);
+        return true;
+    }
     if (const int h = openAir(g); h >= 0) {
         flights_.erase(h);
         if (c.airHqs[size_t(h)].held) c.releaseAir(h), g.report("air " + c.airHqs[size_t(h)].name + ": released");
@@ -390,12 +399,13 @@ bool Ui::warKey(int code, int k, app::View& v, app::Game& g) {
     case SDLK_ESCAPE:
         if (tool_ != Tool::None || drawing_) tool_ = Tool::None, drawing_ = false;
         else if (const int h = openHq(g); h >= 0 && (pencils_.count(h) || course_ >= 0)) pencils_.erase(h), course_ = -1;
+        else if (openSea(g) >= 0) { if (offers_.empty()) chooseSea(g, -1); else offers_.clear(); }
         else if (const int a = openAir(g); a >= 0) { if (!flights_.erase(a)) airHq_ = -1; }
         else if (!g.formations.empty()) g.formations.clear();
-        else if (skies_) skies_ = false;
+        else if (skies_ || waters_) skies_ = waters_ = false;
         else menu_ = Menu;
         return true;
-    case SDLK_RETURN: return signAir(g) || sign(g);
+    case SDLK_RETURN: return signSea(g) || signAir(g) || sign(g);
     case SDLK_O: plans_ = (plans_ + 1) % 3; return true;
     case SDLK_M: case SDLK_T: case SDLK_H: {
         bool any = false;
@@ -451,6 +461,7 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
         if (!g.formations.empty()) formationSheet(p, g);
         if (openHq(g) >= 0) orderSheet(p, g);
         airSheet(p, g), flightSheet(p, g);
+        seaSheet(p, g), seaOrderSheet(p, g);
     }
     if (hot(mx_, my_)) g.pointed = -1;
     // What an order would do, while it waits for its place.
@@ -468,6 +479,7 @@ void Ui::modals(Paint& p, app::Game& g) {
     if (morning_) morningSheet(p, g);
     if (end_) endSheet(p, g);
     if (day_) daySheet(p, g);
+    if (tonight_) tonightSheet(p, g);
     if (!open_.empty()) paperSheet(p, g);
     if (attack_ > 0) attackSheet(p, g);
     if (menu_) menuSheet(p, g);
@@ -505,18 +517,22 @@ void Ui::armySheet(Paint& p, app::Game& g) {
         for (size_t i = 1; i < c.nations.size(); ++i) n += int(i) != g.nation && !c.nations[i].name.empty() && c.nations[i].start > 0;
         tall = std::min(float(n) * 22 * s, std::floor((p.v.h - 200 * s) / (22 * s)) * 22 * s);
     }
+    if (waters_ && !countries_) tall = float(std::clamp<size_t>(seaList(g).size(), 1, most)) * step;
     if (skies_ && !countries_) tall = float(std::min(airRows(g).size(), most)) * step;
     army_ = {e, e, e + kWide * s, e + 46 * s + tall};
     const Laid laid = lay(p, 2);
     p.sheet(army_, 2);
     hots_.push_back({army_, {}, {}});
     const float x = army_.x0 + 12 * s;
-    p.type(x, army_.y0 + 26 * s, skies_ ? "In the air" : c.nations[g.nation].name, 16);
-    pageIcon(p, army_.x1 - 22 * s, army_.y0 + 21 * s, 3, countries_, [this] { countries_ = !countries_, skies_ = false; }, "countries");
-    if (std::any_of(c.airHqs.begin(), c.airHqs.end(), [&](auto& q) { return q.nation == g.nation; })) pageIcon(p, army_.x1 - 46 * s, army_.y0 + 21 * s, 4, skies_, [this, &g] { skies_ = !skies_, countries_ = false, tool_ = Tool::None; if (skies_) g.formations.clear(); }, "skies");
+    p.type(x, army_.y0 + 26 * s, skies_ ? "In the air" : waters_ ? "At sea" : c.nations[g.nation].name, 16);
+    pageIcon(p, army_.x1 - 22 * s, army_.y0 + 21 * s, 3, countries_, [this] { countries_ = !countries_, skies_ = waters_ = false; }, "countries");
+    if (std::any_of(c.airHqs.begin(), c.airHqs.end(), [&](auto& q) { return q.nation == g.nation; })) pageIcon(p, army_.x1 - 46 * s, army_.y0 + 21 * s, 4, skies_, [this, &g] { skies_ = !skies_, countries_ = waters_ = false, tool_ = Tool::None; if (skies_) g.formations.clear(), chooseSea(g, -1); }, "skies");
+    if (c.sea) pageIcon(p, army_.x1 - 70 * s, army_.y0 + 21 * s, 5, waters_, [this, &g] { waters_ = !waters_, countries_ = skies_ = false, tool_ = Tool::None; if (waters_) g.formations.clear(); else chooseSea(g, -1); }, "waters");
     p.t.box(x, army_.y0 + 34 * s, army_.x1 - 12 * s, army_.y0 + 34 * s + l, alpha(kInk, 0.6f));
+    if (!skies_ && !waters_) hots_.push_back({{x - 4 * s, army_.y0 + 8 * s, x + 130 * s, army_.y0 + 33 * s}, [this] { tonight_ = true, sound::play(sound::Cue::Paper); }, {}, "tonight"});
     if (countries_) return countriesPage(p, g, army_);
     if (skies_) return airList(p, g, army_);
+    if (waters_) return seaRowsPage(p, g, army_);
     float y = army_.y0 + 38 * s;
     for (auto& w : rows) {
         const Hq& q = c.hqs[size_t(w.hq)];
@@ -965,6 +981,10 @@ void Ui::warTag(Paint& p, app::Game& g) {
             else if (u.nation != g.nation) b = c.nations[u.nation].name;
         }
         if (c.against(g.nation, k.key >= kStaff ? c.hqs[size_t(k.key - kStaff)].nation : c.units[size_t(k.units[0])].nation)) ink = kRed;
+    } else if (const int ship = inside_ && !hot(mx_, my_) ? seaAt(g, mx_, my_) : -1; ship >= 0) {
+        const app::SeaPaper q = app::seaPaper(g, ship);
+        a = q.title, b = q.sub;
+        if (!q.ours && !q.friendly) ink = g.war->against(g.nation, g.war->sea.squadrons[size_t(ship)].nation) ? kRed : kInk;
     } else if (over_.stand >= 0) otherTag(g, over_, a, b, ink);
     else if (skies_ && inside_ && !hot(mx_, my_) && (airTag(g, a, b), !a.empty())) {}
     else if (remembered_ >= 0) recordTag(g, a, b);

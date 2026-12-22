@@ -22,11 +22,10 @@ LEG_H = [(z, x, a * (0.94 if z > 0.8 else 1.08), b * 1.10) for z, x, a, b in h.L
 
 
 def blot(p, seed):
-    """Where a pied cow is white: 0 to 1."""
+    """Where a pied cow is white: above 0."""
     r = np.random.default_rng(seed)
     f, a = r.uniform(2.2, 4.2, (5, 3)), r.uniform(0, 6.28, 5)
-    v = sum(np.sin(p @ f[i] + a[i]) for i in range(5)) / 5
-    return smooth(0.045, 0.075, v + 0.32 * smooth(0.95, 0.72, p[:, 2]) + 0.05)
+    return sum(np.sin(p @ f[i] + a[i]) for i in range(5)) / 5 + 0.32 * smooth(0.95, 0.72, p[:, 2])
 
 
 def cow(q, body, dark, white=None, seed=1, horns=True, udder=True):
@@ -35,7 +34,10 @@ def cow(q, body, dark, white=None, seed=1, horns=True, udder=True):
     ch = lambda n: C[n] if q <= 1 else C['plain']
     far = 0.92 if q > 1 else 1.0
     n = (14, 8, 6, 4)[q]
-    rows = BODY[{0: range(11), 1: [0, 1, 3, 5, 7, 9, 10], 2: [1, 3, 6, 9], 3: [1, 9]}[q]]
+    if q == 0:                                  # finer, for the edges of the patches
+        n, x = 16, BODY[:, 0]
+        body_rows = np.stack([x] + [np.interp(x, BODY[:, 0], BODY[:, k]) for k in (1, 2, 3)], 1)
+    rows = body_rows if q == 0 else BODY[{0: range(11), 1: [0, 1, 3, 5, 7, 9, 10], 2: [1, 3, 6, 9], 3: [1, 9]}[q]]
     loft(m, [ring(V(x, 0, (a + b) / 2), Z, Y, (a - b) / 2 * (1 if q < 3 else 0.92), w, n, power=2.5, start=math.pi if n != 4 else math.pi / 4) for x, a, b, w in rows], ch('coat'), body * far, body_w, (True, q < 3), crease=70)
     n = (10, 6, 4, 3)[q]
     ws = [(CHEST, NECK, 0.65), (NECK, CREST, 0.8), (NECK, CREST, 0.3), (CREST, HEAD, 0.12)]
@@ -86,11 +88,48 @@ def cow(q, body, dark, white=None, seed=1, horns=True, udder=True):
             rg = [ring(V(x, g * yy, z), X, Y * g, a, b, n, start=math.pi) for (z, x, a, b), yy in zip(use, y)]
             loft(m, rg[::-1], ch('leg'), body * far, [leg_w(z, front, s) for z, *_ in use][::-1], (False, False), vs=[z / 1.30 for z, *_ in use][::-1])
     if white is not None:
-        for k in range(len(m.p)):
-            if len(m.p[k]) > 12 or q >= 2:
-                w = blot(np.asarray(m.p[k]), seed)[:, None]
-                m.tint[k] = np.array(m.tint[k]) * (1 - w) + white * w
+        patched(m, q, white, seed)
     return m
+
+
+def patched(m, q, white, seed):
+    """White patches with a clear edge: triangles are cut along it, and each piece is of one colour. Normals are smoothed by place, so the hide stays round."""
+    a = m.arrays()
+    big = np.concatenate([np.full(len(t), len(p) > 12 or q >= 2) for t, p in zip(m.f, m.p)])        # not horns, teats and ears
+    v = blot(a['p'], seed)
+    keep = ('p', 'uv', 'tint', 'b0', 'b1', 'w')
+    out = {k: [] for k in keep}
+    group, crease, kinds = [], [], []
+
+    def put(corners, i, pale):
+        for c in corners:
+            for k in keep:
+                out[k].append(white if k == 'tint' and pale else c[k])
+        group.append(a['group'][i]), crease.append(a['crease'][i]), kinds.append(m.kinds[i] if len(m.kinds) == len(a['f']) else None)
+
+    def between(x, y):                          # where the edge of a patch crosses this side; it moves with the nearer end
+        (cx, vx), (cy, vy) = x, y
+        t = vx / (vx - vy)
+        near = cx if t < 0.5 else cy
+        return {**{k: cx[k] * (1 - t) + cy[k] * t for k in ('p', 'uv', 'tint')}, **{k: near[k] for k in ('b0', 'b1', 'w')}}
+
+    for i, t in enumerate(a['f']):
+        c = [({k: a[k][n] for k in keep}, v[n]) for n in t]
+        up = [x[1] > 0 for x in c]
+        if not big[i] or len(set(up)) == 1 or q >= 2:
+            put([x[0] for x in c], i, big[i] and sum(up) >= 2)
+            continue
+        lone = up.index(True) if sum(up) == 1 else up.index(False)
+        x, y, z = c[lone], c[(lone + 1) % 3], c[(lone + 2) % 3]
+        xy, xz = between(*((x, y) if t[lone] < t[(lone + 1) % 3] else (y, x))), between(*((x, z) if t[lone] < t[(lone + 2) % 3] else (z, x)))
+        put([x[0], xy, xz], i, up[lone])
+        put([xy, y[0], z[0]], i, not up[lone]), put([xy, z[0], xz], i, not up[lone])
+    n = len(out['p'])
+    m.p, m.uv, m.tint = [np.array(out['p'])], [np.array(out['uv'])], [np.array(out['tint'])]
+    m.b0, m.b1, m.w = out['b0'], out['b1'], out['w']
+    m.f, m.n, m.group, m.crease = [np.arange(n).reshape(-1, 3)], n, group, crease
+    if kinds[0] is not None:
+        m.kinds = kinds
 
 
 RED, BLACK, WHITE, DUN = srgb('#5c4030') / 0.8, srgb('#2c2826') / 0.8, srgb('#b5aea0') / 0.8, srgb('#7d684d') / 0.8
@@ -144,10 +183,10 @@ h.add('CowGraze', [graze(i / N) for i in range(N)], 8.0)
 def lie(t):
     """Down on the belly, the forelegs folded under the breast, the hind legs to one side."""
     p = level(h.Pose(), 0.0, 10 * S(t))
-    p.back = V(-0.20, 0, 0.665 + 0.004 * S(3 * t))
+    p.back = V(-0.20, 0, 0.60 + 0.004 * S(3 * t))
     p.backr = rot(0, -2, 7)
-    p.hoof = [V(0.20, 0.17, 0.10), V(0.62, -0.20, 0.03), V(-0.02, 0.50, 0.06), V(-0.02, -0.30, 0.05)]
-    p.pitch, p.swing = [120, 70, 60, 60], [34, 30, 46, 42]
+    p.hoof = [V(0.20, 0.16, 0.02), V(0.22, -0.16, 0.02), V(-0.06, 0.40, 0.03), V(-0.12, -0.10, 0.03)]
+    p.pitch, p.swing = [96, 96, -72, -72], [6, 6, 16, 16]
     p.neck[2] = p.neck[2] + V(0, 1.6 * S(9 * t), 2.0 * S(9 * t + 0.25))
     p.tail = [V(30, 20, 0), V(20, 30, 0)]
     return p

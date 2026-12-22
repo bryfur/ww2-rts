@@ -452,8 +452,8 @@ def _(ch):                                      # shoulder strap: dark with a pa
     out = stuff(ch, 71, 4, 0.08, 0.04)
     u, v = np.meshgrid((np.arange(ch.w) + 0.5) / ch.w, 1 - (np.arange(ch.h) + 0.5) / ch.h)
     d = np.minimum(np.minimum(u, 1 - u) * 0.5, 1 - v)
-    k = smooth(0.075, 0.055, d)[..., None]
-    out[..., :3] = out[..., :3] * (1 - k) + srgb('#c9c8bd') * k
+    k = smooth(0.060, 0.045, d)[..., None]
+    out[..., :3] = out[..., :3] * (1 - k) + srgb('#a9a89b') * k
     out[..., 3:] *= 1 - k
     return out
 

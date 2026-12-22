@@ -5,7 +5,7 @@ import numpy as np
 import body, gear, arms, dress, horse, kit, paint, moves, skel
 LIMIT = {'man': (2800, 730, 160, 40), 'horse': (3000, 900, 200, 50)}
 names = sys.argv[1:]
-for kind, table in (('man', dress.LOOKS), ('horse', horse.LOOKS)):
+for kind, table in (('man', dress.LOOKS), ('horse', horse.LOOKS), ('horse', horse.yard.BIRDS)):
     for name, looks in table.items():
         if names and not any(name.startswith(n) for n in names):
             continue

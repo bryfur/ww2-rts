@@ -170,7 +170,7 @@ int main(int argc, char** argv) {
     }
     // On the fields: nobody on top of another, nobody in a house, and everything that flies does so smoothly and comes home.
     {
-        int planes = 0, close = 0, walls = 0, flown = 0, night = 0;
+        int planes = 0, close = 0, walls = 0, flown = 0, night = 0, low = 0, over = 0;
         double jump = 0, turn = 0, high = 0;
         std::map<int, int> at;
         for (auto& w : c.wings) if (w.planes > 0 && w.sortie != Sortie::Rest) ++at[w.cell];
@@ -191,6 +191,8 @@ int main(int argc, char** argv) {
                 for (double t = dawn + 5 * 3600; t < dawn + 21 * 3600; t += 1) {
                     const bool here = deploy::where(p, t, f);
                     if (here && had) jump = std::max(jump, std::hypot(f.at.x - was.at.x, f.at.y - was.at.y)), turn = std::max(turn, std::fabs(double(std::remainder(f.yaw - was.yaw, 6.2831853f)))), high = std::max(high, std::fabs(double(f.z - was.z)));
+                    // Below thirty metres over a house?
+                    if (here && had && f.pitch != 0 && f.z < 30) ++low, over += chart.cover(f.at.x, f.at.y) == sim::Buildings;
                     had = here, was = f;
                 }
             }
@@ -199,6 +201,7 @@ int main(int argc, char** argv) {
         check(planes > 100, "aircraft are there", planes);
         check(close * 100 <= planes, "standing on top of one another", close);
         check(walls * 50 <= planes, "in houses or water", walls);
+        check(over * 100 <= low, "seconds low over houses", over);
         check(!night, "in the air at two in the morning", night);
         check(jump < 75 && high < 9, "metres an aircraft makes in a second at most", jump);
         check(turn < 1.2, "radians it turns in a second at most", turn);

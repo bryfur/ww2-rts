@@ -70,6 +70,17 @@ void Campaign::happen(size_t index) {
         if (line) pactHour = hour;
     }
     rebuild();
+    if (cabinets) {
+        // Whoever had given the victim his word and fights the same enemy is from now on its ally, and may stand on its land.
+        for (int n : at_war_) if (n != t.nation && n != t.against) for (auto [him, foe] : {std::pair{t.against, t.nation}, {t.nation, t.against}}) if (enemies(uint8_t(n), foe) && !enemies(uint8_t(n), him) && !friends(uint8_t(n), him))
+            if (const int p = cabinets.power[n], q = cabinets.power[him]; p >= 0 && q >= 0 && cabinets.states.stands(p, q, cabinets.power[foe])) nations[size_t(n)].friends |= 1ull << him, nations[him].friends |= 1ull << n;
+        // Its small partners do not count: the others judge the one who leads the attack.
+        bool partner = false;
+        for (int n : at_war_) partner |= friends(t.nation, uint8_t(n)) && n != t.nation && enemies(uint8_t(n), t.against) && nations[size_t(n)].start > a.start;
+        if (t.what == Turn::Enter && !partner) cabinets.states.attacked(cabinets.power[t.nation], cabinets.power[t.against]);
+        rebuild();
+        return;
+    }
     // Those who had given their word to the one attacked.
     if (t.what == Turn::Enter) for (auto& g : answers) {
         if (g.victim != t.against || (g.by && g.by != t.nation) || g.nation == t.nation || enemies(g.nation, t.nation) || friends(g.nation, t.nation)) continue;
@@ -112,11 +123,13 @@ void Campaign::history() {
         if (hour < due && !early) continue;
         if ((t.what == Turn::War || t.what == Turn::Enter) && !early && !meets(t)) {
             t.done = 2;
+            if (cabinets && t.against && t.nation == player && cabinets.power[t.nation] >= 0 && cabinets.power[t.against] >= 0) cabinets.states.refused(cabinets.power[t.nation], cabinets.power[t.against]);
             if (low(t.condition).find("player's choice") == std::string::npos) say(Event::Note, t.nation, -1, 2, nations[t.nation].name + (t.choice < 0 ? " does not: " : " does not act, for the condition does not hold: ") + t.text);
             continue;
         }
         happen(i);
     }
+    if (cabinets && hour % 24 == 6) govern();
     pact();
 }
 

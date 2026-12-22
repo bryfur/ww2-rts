@@ -272,6 +272,12 @@ def quota(M, big):
 
 def done(M, length, size=2048):
     """--look: pictures of the shape; else bake and export into out/assets/ships"""
+    if getattr(M, 'ship', None) and '_' not in M.name:                      # her outline on the water from stem to stern, closer together at the ends: foam lies along it (shaders/navy_sea.frag)
+        for i in range(12):
+            u = .5 - .5 * math.cos(math.pi * i / 11); x = length * (.5 - u); w = 0.0
+            try: w = abs(M.ship.width(x, 0.0) or 0)
+            except (ValueError, IndexError, ZeroDivisionError): pass
+            M.place(f'line_{i}', (x, w, 0))
     M.build(); print('TRIANGLES', M.name, M.triangles(), {k: m.triangles() for k, m in M.parts.items()})
     if '--look' in sys.argv: return look(M, length)
     sys.path.insert(0, os.path.join(H, '..'))

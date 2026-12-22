@@ -1,24 +1,427 @@
 #include "hulls.hpp"
+#include "campaign/campaign.hpp"
 #include <cmath>
+#include <cstring>
+#include "navy_sea_frag.h"
+#include "navy_sea_vert.h"
+#include "navy_spray_frag.h"
+#include "navy_spray_vert.h"
 
 namespace navy {
-void Hulls::init(app::View&) {}
-void Hulls::shutdown(Gpu&) {}
-void Hulls::update(app::View& v, app::Game& g) {
-    double ex, ey, ez;
-    v.camera.eye(ex, ey, ez);
-    for (const app::Vessel& s : g.vessels) {
-        if (s.model < 0) continue;
-        render::Models::Instance i;
-        i.at = {float(s.x - ex), float(s.y - ey), float(-ez - s.sunk * 6)};       // the sea lies at 0
-        i.yaw = s.heading, i.scale = s.size;
-        const float lean = std::sin(s.list);
-        auto snorm = [](float f) { return uint32_t(uint16_t(int16_t(std::clamp(f, -1.0f, 1.0f) * 32767))); };
-        i.up = snorm(std::sin(s.heading) * lean) | snorm(-std::cos(s.heading) * lean) << 16;
-        i.burnt = uint8_t(std::clamp(s.harm * 1.5f - 0.5f, 0.0f, 1.0f) * 255);
-        i.model = uint32_t(s.model);
-        v.models.add(i, std::hypot(i.at.x, i.at.y, i.at.z));
+namespace {
+using units::chance, units::hashOf;
+constexpr float kPi_ = 3.14159265f;
+float ramp(float a, float b, float x) { x = std::clamp((x - a) / (b - a), 0.0f, 1.0f); return x * x * (3 - 2 * x); }
+float wrap(float a) { return a - 2 * kPi_ * std::round(a / (2 * kPi_)); }
+float length(Vec3 a) { return std::sqrt(a.x * a.x + a.y * a.y + a.z * a.z); }
+uint32_t snorm(float f) { return uint32_t(uint16_t(int16_t(std::clamp(f, -1.0f, 1.0f) * 32767))); }
+uint32_t rgba(float r, float g, float b, float a) {
+    auto q = [](float v) { return uint32_t(std::clamp(v, 0.0f, 1.0f) * 255 + 0.5f); };
+    return q(r) | q(g) << 8 | q(b) << 16 | q(a) << 24;
+}
+// Half a ship's breadth on the water, of one whose model does not say: at 12 places from stem to stern, as shares.
+constexpr float kLine[12] = {0, 0.03f, 0.14f, 0.36f, 0.66f, 0.93f, 1, 0.99f, 0.93f, 0.80f, 0.62f, 0.30f};
+constexpr float kSmoke = 14, kFoam = 26, kColumn = 7.5f;        // seconds on the screen: powder smoke, foam where a shell fell, the column itself
+}  // namespace
+
+void Hulls::init(app::View& v) {
+    PipelineInfo p{.vert = navy_sea_vert, .frag = navy_sea_frag, .buffers = 2, .textures = {v.terrain.land()}, .colour = v.colour, .depth = v.depth, .samples = v.samples, .write = false, .blend = true};
+    sea_ = v.gpu.pipeline(p);
+    PipelineInfo s{.vert = navy_spray_vert, .frag = navy_spray_frag, .buffers = 1, .colour = v.colour, .depth = v.depth, .samples = v.samples, .write = false, .blend = true};
+    spray_ = v.gpu.pipeline(s);
+    fire_.init(v), fire_.reach = 32000;
+}
+void Hulls::shutdown(Gpu& gpu) { gpu.destroy(sea_), gpu.destroy(spray_), fire_.shutdown(gpu); }
+
+Vec3 Hulls::Seen::of(Vec3 p) const {
+    const float x = p.x * size, y = p.y * size, z = p.z * size;
+    // As the model stands: leaning to port by list and roll, bow up by trim. Small angles, but for a ship going down.
+    const float z1 = z - y * std::sin(list + roll) + x * std::sin(trim), x1 = x * std::cos(trim) - z * std::sin(trim), y1 = y * std::cos(list + roll) + z * std::sin(list + roll);
+    return {at.x + c * x1 - s * y1, at.y + s * x1 + c * y1, at.z + z1};
+}
+void Hulls::Seen::was(double metres, float& x, float& y) const {
+    int k = 0;
+    while (k + 2 < kSteps && double(back[k + 1]) < metres) ++k;
+    const double u = std::clamp((metres - double(back[k])) / std::max(0.01, double(back[k + 1] - back[k])), 0.0, 1.0);
+    x = float(lag[k][0] + (lag[k + 1][0] - lag[k][0]) * u), y = float(lag[k][1] + (lag[k + 1][1] - lag[k][1]) * u);
+}
+
+const Hulls::Look& Hulls::lookOf(app::View& v, int model, const std::string& name) {
+    auto [it, fresh] = looks_.try_emplace(model);
+    Look& k = it->second;
+    if (!fresh) return k;
+    const render::Pack& p = v.models.pack();
+    const auto& m = p.models[size_t(model)];
+    k.length = std::max(m.foot[3], -m.foot[0]) * 2, k.half = (m.foot[4] - m.foot[1]) * 0.46f, k.high = m.foot[5];
+    int lines = 0;
+    for (uint32_t i = 0; i < m.places; ++i) {
+        const auto& q = p.places[m.place + i];
+        const char* n = p.text(q.name);
+        int line = -1;
+        if (std::sscanf(n, "line_%d", &line) == 1 && line >= 0 && line < 12) {
+            k.line[line] = q.at[1], ++lines;
+            if (line == 0) k.length = q.at[0] * 2;
+        } else if (!std::strncmp(n, "smoke", 5)) k.funnels.push_back({q.at[0], q.at[1], q.at[2]});
+        else if (!std::strncmp(n, "muzzle", 6)) {
+            int turret = q.part;
+            while (turret >= 0 && p.parts[m.part + uint32_t(turret)].moves != render::Pack::Turret) turret = p.parts[m.part + uint32_t(turret)].parent;
+            const float rest = std::atan2(q.ahead[1], q.ahead[0]);
+            Muzzle z{n, {q.at[0], q.at[1], q.at[2]}, rest, -0.6f, 0.6f, 0, turret, false};
+            if (turret >= 0) { const auto& t = p.parts[m.part + uint32_t(turret)]; z.least = t.least, z.most = t.most, z.length = std::hypot(q.at[0] - t.pivot[0], q.at[1] - t.pivot[1]); }
+            k.muzzles.push_back(std::move(z));
+        }
+    }
+    if (lines == 12) k.half = *std::max_element(k.line, k.line + 12);
+    else for (int i = 0; i < 12; ++i) k.line[i] = kLine[i] * k.half;
+    float longest = 0;
+    for (auto& z : k.muzzles) longest = std::max(longest, z.length);
+    for (auto& z : k.muzzles) z.main = z.length > longest * 0.75f;
+    k.side = std::clamp(k.length * 0.028f + 1.2f, 1.0f, 8.0f);
+    k.wreck = v.models.find(name + "_sunk");
+    return k;
+}
+
+// Her guns at this second: laid on what the next salvo is meant for, or the last one was; between them they go round. They are trained in time
+// before the first and go back some time after the last.
+void Hulls::lay(const Navy& n, Seen& q, double t) const {
+    if (size_t(q.o->key) >= by_.size() || q.ship->gone()) return;
+    const int16_t main = n.book->classes[size_t(q.ship->type)].guns.calibre;
+    const Salvo *last = nullptr, *next = nullptr;
+    for (int i : by_[size_t(q.o->key)]) {
+        const Salvo& s = n.salvoes[size_t(i)];
+        if (s.what != Salvo::Gun || s.calibre != main) continue;
+        if (s.second <= t) last = &s;
+        else { next = &s; break; }
+    }
+    auto bearing = [&](const Salvo& s, float& far) {
+        double x = s.x.x, y = s.x.y;
+        if (s.at >= 0) { const Pose p = n.at(s.at, t); x = p.x, y = p.y; }
+        far = float(std::hypot(x - q.o->x, y - q.o->y));
+        return wrap(float(std::atan2(y - q.o->y, x - q.o->x)) - q.o->heading);
+    };
+    const float in = next ? 1 - ramp(12, 60, float(next->second - t)) : 0, out = last ? 1 - ramp(60, 130, float(t - last->second)) : 0;
+    q.ready = std::max(in, out);
+    if (last && next && next->second - last->second < 200) q.ready = 1;
+    q.ready *= std::min(ramp(0, 40, float(t)), 1 - ramp(3560, 3600, float(t)));     // the hour before and the one after are not laid out here
+    if (q.ready <= 0) return;
+    float a = 0, b = 0, fa = 0, fb = 0;
+    if (last) a = bearing(*last, fa);
+    if (next) b = bearing(*next, fb);
+    const float go = !last ? 1 : !next ? 0 : ramp(3, std::min(40.0f, float(next->second - last->second) * 0.8f), float(t - last->second));
+    q.aim = last && next ? wrap(a + wrap(b - a) * go) : last ? a : b;
+    const float far = fa + (fb - fa) * go, reach = float(std::max(4000, n.book->classes[size_t(q.ship->type)].guns.range));
+    q.pitch = 0.015f + 0.5f * std::pow(std::min(far / reach, 1.0f), 1.6f);
+    if (last) {
+        const float age = float(m_.reel->since(n.hour * 3600.0 + last->second));
+        q.kick = age < 0 ? 0 : age < 0.07f ? age / 0.07f : std::exp(-(age - 0.07f) * 2.4f);
     }
 }
-void Hulls::draw(app::View&, app::Game&) {}
+
+// The water about her, and behind her as far as one can tell that a ship went there.
+void Hulls::water(const Seen& q) {
+    if (q.far > 45000) return;
+    const Look& k = *q.k;
+    Hull h{};
+    h.at = {q.at.x, q.at.y, float(-m_.ez)}, h.heading = q.o->heading, h.length = k.length * q.size, h.half = k.half * q.size, h.speed = q.o->speed;
+    h.seed = chance(q.hash), h.side = k.side * q.size, h.house = k.high * 0.35f * q.size, h.foam = 1, h.sunk = q.o->sunk;
+    for (int i = 0; i < 12; ++i) h.line[i] = k.line[i] * q.size * (1 - 0.6f * q.o->sunk);
+    hulls_.push_back(h);
+    for (int i = 0; i < kSteps; ++i) {
+        const float s = q.back[i] + h.length / 2;
+        const float by = h.half + 26 * q.size, arms = std::min(0.38f * std::max(s, 0.0f) + h.half + 8, 1.7f * h.length + h.half), far = ramp(5 * h.length, 9 * h.length, s);
+        const float wide = h.speed < 0.7f ? by : std::max(arms * (1 - far) + (h.half * 3 + 10) * far, by * (1 - ramp(h.length, 2 * h.length, s)));
+        ways_.push_back({float(q.lag[i][0]), float(q.lag[i][1]), q.back[i], wide});
+    }
+}
+
+// Smoke that left her at a place some time ago, hangs where she was then, and goes with the wind. One cloud after another by the game's clock; the
+// older they are the fewer: every second one is left out when it has twice the age.
+void Hulls::smoke(const Seen& q, Vec3 from, float radius, float dark, float thick, float life, uint32_t hash) {
+    if (thick < 0.01f) return;
+    const float vx = q.c * q.o->speed - wind_[0], vy = q.s * q.o->speed - wind_[1], rel = std::max(1.5f, std::hypot(vx, vy)), every = std::max(0.25f, radius * 0.75f / rel), young = every * 10;
+    const float x0 = from.x * q.size, y0 = from.y * q.size, z0 = q.of(from).z;
+    for (int o = 0; o < 8; ++o) {
+        const float a0 = o ? young * float(1 << (o - 1)) : 0, a1 = young * float(1 << o);
+        if (a0 >= life) break;
+        const double step = double(every) * (1 << o);
+        for (auto i = int64_t(std::floor((now_ - double(a0)) / step)); ; --i) {
+            const auto age = float(now_ - double(i) * step);
+            if (age >= std::min(a1, life)) break;
+            if (age < a0) continue;
+            const float u = age / life, goes = (i & 1) ? 1 - ramp(a0 + (a1 - a0) * 0.6f, a1, age) : 1;      // the next age has no place for it
+            const uint32_t h = hashOf(hash, uint32_t(i << o), 5);
+            float x, y;
+            q.was(double(age * q.o->speed), x, y);
+            const float grow = std::sqrt(age), wob = radius * 0.35f * grow, lift = 11 * (1 - std::exp(-age / 7)) + 0.35f * age;
+            const float r = (radius * (0.9f + 0.85f * grow) + 0.10f * age) * (1 + 0.35f * u * float(o > 2));
+            const Vec3 e{x + q.c * x0 - q.s * y0 + wind_[0] * age * 0.92f + (chance(h) - 0.5f) * wob, y + q.s * x0 + q.c * y0 + wind_[1] * age * 0.92f + (chance(hashOf(h, 1)) - 0.5f) * wob, z0 + (lift + (chance(hashOf(h, 2)) - 0.4f) * 0.25f * wob) * q.size};
+            if (!m_.sees(e.x, e.y, e.z, r * 2)) continue;
+            const float tone = dark + 0.22f * u + 0.06f * chance(hashOf(h, 3));
+            fire_.puff(e, r, tone * 1.02f, tone, tone * 0.97f, thick * goes * (1 - u) * (1 - u) * ramp(0, 0.6f, age), h);
+        }
+    }
+}
+
+void Hulls::funnels(const Seen& q) {
+    if (q.far > 26000 || q.o->sunk > 0.5f || q.k->funnels.empty()) return;
+    const Kind kind = q.ship->kind;
+    const bool coal = kind == Kind::Merchant || kind == Kind::Auxiliary || kind == Kind::CoastShip || kind == Kind::Minesweeper || kind == Kind::Escort || (kind == Kind::Battleship && q.ship->tons < 16000);
+    const float full = std::clamp(q.o->speed / 14, 0.0f, 1.0f), wants = 0.35f + 0.65f * full * full;
+    const float thick = q.o->speed > 0.5f ? (coal ? 0.42f : 0.17f) * wants : q.ready > 0 ? (coal ? 0.26f : 0.10f) : coal ? 0.13f : 0.03f;
+    const float radius = std::clamp(q.k->length * 0.0145f, 0.4f, 2.6f);
+    for (size_t i = 0; i < std::min<size_t>(q.k->funnels.size(), 4); ++i)
+        smoke(q, q.k->funnels[i], radius * q.size, coal ? 0.20f : 0.42f, thick * (i % 2 ? 0.7f : 1.0f) * (1 - q.o->sunk), q.o->speed > 0.5f ? (coal ? 85.0f : 45.0f) : (coal ? 40.0f : 18.0f), hashOf(q.hash, uint32_t(i), 3));
+}
+
+// Where she burns, from the blows of the hour.
+void Hulls::fires(app::Game& g, const Seen& q) {
+    if (q.far > 30000) return;
+    int k = 0;
+    for (const Blow& b : g.war->sea.blows) {
+        if (b.ship != q.o->key || (b.what != Blow::Fire && b.what != Blow::Bombed) || b.second > second_ || k >= 3) continue;
+        const float old = float(second_ - b.second), burns = (b.what == Blow::Fire ? 2400 : 700) * (0.7f + 0.6f * chance(hashOf(q.hash, uint32_t(b.second), 8)));
+        if (old > burns) continue;
+        const uint32_t h = hashOf(q.hash, uint32_t(b.second), 9);
+        const float left = 1 - old / burns, much = ramp(0, 40, old) * (0.35f + 0.65f * left) * (1 - ramp(0.55f, 0.95f, q.o->sunk));
+        const Vec3 at{(chance(h) - 0.5f) * 0.55f * q.k->length, (chance(hashOf(h, 1)) - 0.5f) * q.k->half * 0.8f, q.k->side + 2 + 4 * chance(hashOf(h, 2))};
+        const float r = std::clamp(q.k->half * 0.28f, 0.8f, 3.2f);
+        smoke(q, at, r * q.size, 0.07f, 0.62f * much, 110, h);
+        const Vec3 e = q.of(at);
+        if (m_.sees(e.x, e.y, e.z, 30)) {
+            if (q.far < 9000) fire_.flames(e, r * 1.7f * q.size * much, 2.2f, 7, h, m_.reel->now());
+            else fire_.add(units::Fire::Flash, e, 5 * q.size * much, 0, 0.7f, h);
+            if (fire_.dark() > 0.1f) fire_.add(units::Fire::Ground, {q.at.x, q.at.y, float(-m_.ez) + 0.4f}, 6 * q.k->half * q.size, rgba(1, 0.5f, 0.2f, 0.22f * fire_.dark() * much), 1, h);
+        }
+        ++k;
+    }
+}
+
+void Hulls::splash(Vec3 at, float high, float wide, float age, uint32_t h) {
+    const float d = length(at);
+    if (d > fire_.reach || !m_.sees(at.x, at.y, at.z, high * 1.5f)) return;
+    const float life = kColumn * std::sqrt(std::max(high, 6.0f) / 55), u = age / life;
+    if (u < 1) {                                                // thrown up in the first third
+        const float up = u < 0.3f ? 1 - (1 - u / 0.3f) * (1 - u / 0.3f) : 1 - 0.55f * ramp(0.35f, 1, u);
+        const float lean = 0.10f * (chance(h) - 0.5f), drift = ramp(0.3f, 1, u) * 0.16f;
+        splashes_.push_back({at, high * std::max(up, 0.05f), wide * (0.75f + 0.6f * u), u, chance(hashOf(h, 1)), Column, {lean + wind_[0] / std::max(blow_, 1.0f) * drift, lean + wind_[1] / std::max(blow_, 1.0f) * drift, 0}, 0.95f});
+    }
+    if (age < kFoam) splashes_.push_back({at, 0, wide * (0.8f + 1.9f * std::sqrt(std::min(age / 6, 1.0f))), age / kFoam, chance(h), Foam, {0, 0, 0}, 0.8f * ramp(0, 0.5f, age) * (1 - ramp(0.5f * kFoam, kFoam, age))});
+}
+
+// Muzzle flash and powder smoke, from where she was when she fired.
+void Hulls::broadside(app::Game& g, const Salvo& s, int number, float age) {
+    const Navy& n = g.war->sea;
+    const uint32_t h = hashOf(uint32_t(number), uint32_t(s.second), 71);
+    const float k = float(s.calibre) / 280;
+    struct Shot { Vec3 at; float x, y, z; };
+    Shot shots[16];
+    int many = 0;
+    if (s.by >= 0) {
+        const Seen* q = find(s.by);
+        if (!q) return;
+        const Pose p = n.at(s.by, s.second);                    // then
+        Seen then = *q;
+        then.at = {float(p.x - m_.ex), float(p.y - m_.ey), q->at.z}, then.c = std::cos(p.heading), then.s = std::sin(p.heading);
+        double x = s.x.x, y = s.x.y;
+        if (s.at >= 0) { const Pose o = n.at(s.at, s.second); x = o.x, y = o.y; }
+        const float aim = wrap(float(std::atan2(y - p.y, x - p.x)) - p.heading);
+        const auto& type = n.book->classes[size_t(q->ship->type)];
+        const bool main = s.calibre == type.guns.calibre;
+        for (const Muzzle& z : q->k->muzzles) {
+            if (z.main != main || z.turret < 0 || many >= std::min(16, main ? int(s.shots) : 5)) continue;
+            const float off = wrap(aim - z.rest);
+            if (off < z.least || off > z.most) continue;
+            render::Pack::Pose pose{aim, q->pitch, 0, 0, 0};
+            float at[3], ahead[3];
+            if (!pack_->place(q->o->model, z.name, pose, at, ahead)) continue;
+            shots[many++] = {then.of({at[0], at[1], at[2]}), then.c * ahead[0] - then.s * ahead[1], then.s * ahead[0] + then.c * ahead[1], ahead[2]};
+        }
+        if (!many) for (int i = 0; i < std::min<int>(main ? 2 : 4, s.shots); ++i) {        // from her side: guns in casemates, or a model that does not know them
+            const float x0 = q->k->length * (0.18f - 0.085f * float(i)) + 2 * (chance(hashOf(h, uint32_t(i))) - 0.5f), side = aim > 0 ? 1.0f : -1.0f;
+            shots[many++] = {then.of({x0, side * q->k->half * 1.05f, q->k->side * 0.8f}), std::cos(aim + p.heading), std::sin(aim + p.heading), 0.08f};
+        }
+
+    } else if (s.by <= -2 && size_t(-2 - s.by) < n.batteries.size()) {
+        const Battery& b = n.batteries[size_t(-2 - s.by)];
+        const double dx = s.x.x - b.at.x, dy = s.x.y - b.at.y, d = std::max(1.0, std::hypot(dx, dy));
+        for (int i = 0; i < std::min<int>(s.shots, 4); ++i) {
+            const double along = (i - 1.5) * 40, x = b.at.x - dy / d * along + dx / d * 6, y = b.at.y + dx / d * along + dy / d * 6;
+            shots[many++] = {{float(x - m_.ex), float(y - m_.ey), land_->groundAt(x, y) * land_->frame.exag + 3 - float(m_.ez)}, float(dx / d), float(dy / d), 0.2f};
+        }
+    }
+    const float size = std::max(k, 0.12f), cal = size * (many && length(shots[0].at) > 4000 ? 1.5f : 1.0f);
+    for (int i = 0; i < many; ++i) {
+        const Shot& o = shots[i];
+        const uint32_t p = hashOf(h, uint32_t(i), 72);
+        const float a = age - 0.22f * chance(p);
+        if (a < 0 || !m_.sees(o.at.x, o.at.y, o.at.z, 120 * size)) continue;
+        if (a < 0.13f) {
+            const float reach = 7 * cal, on = 1 - a / 0.13f;
+            fire_.add(units::Fire::Flash, {o.at.x + o.x * reach * 0.6f, o.at.y + o.y * reach * 0.6f, o.at.z + o.z * reach * 0.6f}, 14 * cal, 0, 1.5f * on, p);
+            fire_.add(units::Fire::Blaze, {o.at.x + o.x * reach, o.at.y + o.y * reach, o.at.z + o.z * reach}, (7 + 30 * a) * cal, rgba(1, 1, 1, 1), 1 - a * 4, p);
+            fire_.add(units::Fire::Blaze, {o.at.x + o.x * reach * 0.3f, o.at.y + o.y * reach * 0.3f, o.at.z + o.z * reach * 0.3f}, (4 + 14 * a) * cal, rgba(1, 1, 1, 1), 1 - a * 3, hashOf(p, 1));
+        }
+        if (a < 0.3f) fire_.add(units::Fire::Ground, {o.at.x + o.x * 20 * size, o.at.y + o.y * 20 * size, float(-m_.ez) + 0.5f}, 75 * size, rgba(1, 0.68f, 0.32f, (0.10f + 0.5f * fire_.dark()) * (1 - a / 0.3f)), 1, p);
+        const float life = kSmoke * (0.5f + 0.5f * std::min(k, 1.0f));
+        for (uint32_t c = 0; c < (k > 0.45f ? 6u : 3u); ++c) {  // brown, blown out along the barrel, then with the wind
+            const uint32_t w = hashOf(p, c, 73);
+            const float last = life * (0.6f + 0.4f * chance(w)), u = a / last;
+            if (u >= 1) continue;
+            const float out = (8 + 11 * float(c)) * size * (1 - std::exp(-a * 2.6f)), r = (3.2f + 1.2f * float(c) + 13 * std::sqrt(u)) * size, wob = 7 * size * u;
+            const Vec3 e{o.at.x + o.x * out + wind_[0] * a + (chance(hashOf(w, 1)) - 0.5f) * wob, o.at.y + o.y * out + wind_[1] * a + (chance(hashOf(w, 2)) - 0.5f) * wob, o.at.z + o.z * out + 0.5f * a + (chance(hashOf(w, 3)) - 0.3f) * wob};
+            const float tone = 0.50f + 0.12f * u + 0.06f * chance(hashOf(w, 4));
+            fire_.puff(e, r, tone * 1.10f, tone, tone * 0.82f, 0.62f * (1 - u) * (1 - 0.5f * u) * ramp(0, 0.05f, a), w, a < 0.5f ? 0.6f * (1 - a * 2) : 0);
+        }
+    }
+}
+
+// What comes down: columns of water beside the ships, or earth on the land; and what hits.
+void Hulls::falls(app::View& v, app::Game& g, const Salvo& s, int number, float since) {
+    const Navy& n = g.war->sea;
+    const uint32_t h = hashOf(uint32_t(number), uint32_t(s.second), 74);
+    double bx = s.x.x, by = s.x.y - 1000;                       // from where
+    if (s.by >= 0) { const Pose p = n.at(s.by, s.second); bx = p.x, by = p.y; }
+    else if (s.by <= -2 && size_t(-2 - s.by) < n.batteries.size()) bx = n.batteries[size_t(-2 - s.by)].at.x, by = n.batteries[size_t(-2 - s.by)].at.y;
+    double dx = s.x.x - bx, dy = s.x.y - by;
+    const double d = std::max(1.0, std::hypot(dx, dy));
+    dx /= d, dy /= d;
+    const float cal = float(s.calibre);
+    const bool bomb = s.what == Salvo::Bomb, charge = s.what == Salvo::Charge, torpedo = s.what == Salvo::Torpedo;
+    const float high = charge ? 24.0f : bomb ? 48.0f : torpedo ? 58.0f : std::max(3.0f, 0.205f * cal), wide = charge ? 11.0f : bomb || torpedo ? 12.0f : std::max(0.7f, 0.024f * cal);
+    const float heavy = bomb ? 2.4f : torpedo ? 3.2f : 1.15f * std::pow(cal / 105, 0.95f);       // against a 105 mm shell
+    const int hits = std::min<int>(s.hits, 4), misses = std::min(torpedo ? 0 : s.shots - s.hits, 12);
+    for (int i = 0; i < misses; ++i) {
+        const uint32_t p = hashOf(h, uint32_t(i), 75);
+        const float late = since - (charge ? 1.6f * float(i) + chance(p) : 0.7f * chance(p));
+        if (late < 0) continue;
+        const float along = (chance(hashOf(p, 1)) + chance(hashOf(p, 2)) - 1) * (charge ? 40.0f : 25.0f + float(d) * 0.007f), aside = (chance(hashOf(p, 3)) - 0.5f) * (charge ? 90.0f : 26.0f + float(d) * 0.001f);
+        const double x = s.x.x + dx * double(along) - dy * double(aside), y = s.x.y + dy * double(along) + dx * double(aside);
+        if (std::hypot(x - m_.ex, y - m_.ey) > double(fire_.reach)) continue;
+        const float up = v.terrain.groundAt(x, y);
+        const Vec3 e{float(x - m_.ex), float(y - m_.ey), up * v.terrain.frame.exag - float(m_.ez)};
+        if (up < 0.35f) splash({e.x, e.y, float(-m_.ez)}, high * (0.8f + 0.4f * chance(hashOf(p, 4))), wide * (0.85f + 0.3f * chance(hashOf(p, 5))), late, p);
+        else if (late < 12 && m_.sees(e.x, e.y, e.z, 150)) fire_.blast(e, late, heavy, 1.5f, p);
+    }
+    for (int i = 0; i < hits; ++i) {
+        const uint32_t p = hashOf(h, uint32_t(i), 76);
+        const float late = since - 0.5f * chance(p);
+        if (late < 0) continue;
+        if (s.at < 0) {
+            const float up = v.terrain.groundAt(s.x.x, s.x.y);
+            fire_.blast({float(s.x.x - m_.ex), float(s.x.y - m_.ey), up * v.terrain.frame.exag - float(m_.ez)}, late, heavy, 1.5f, p);
+            continue;
+        }
+        const Seen* q = find(s.at);
+        if (!q) continue;
+        const float side = -dx * double(-q->s) - dy * double(q->c) > 0 ? 1.0f : -1.0f;      // the one towards who fired
+        if (torpedo) {
+            const Vec3 e = q->of({(chance(hashOf(p, 1)) - 0.5f) * 0.6f * q->k->length, side * (q->k->half + 2), 0});
+            splash({e.x, e.y, float(-m_.ez)}, high * (0.9f + 0.3f * chance(p)), wide, late, p);
+            continue;
+        }
+        const Vec3 e = q->of({(chance(hashOf(p, 1)) - 0.5f) * 0.7f * q->k->length, side * q->k->half * chance(hashOf(p, 2)), q->k->side * (0.6f + 1.6f * chance(hashOf(p, 3)))});
+        if (late < 12 && m_.sees(e.x, e.y, e.z, 80)) fire_.blast(e, late, heavy * 0.8f, 1.3f, p);
+    }
+}
+
+void Hulls::salvo(app::View& v, app::Game& g, const Salvo& s, int number) {
+    const Navy& n = g.war->sea;
+    const double fired = n.hour * 3600.0 + s.second, there = fired + s.flight / 10.0;
+    if (s.second > second_) return;
+    const float age = float(m_.reel->since(fired)), since = float(m_.reel->since(there));
+    if (s.what == Salvo::Gun && age < kSmoke + 1) broadside(g, s, number, age);
+    if (since >= 0 && since < kFoam + 12) falls(v, g, s, number, since);
+    if (s.what == Salvo::Torpedo && s.by >= 0 && second_ < there - n.hour * 3600.0 + 40) {
+        const Pose p = n.at(s.by, s.second);
+        const float k = std::min(1.0f, float((second_ - s.second) / std::max(1.0, s.flight / 10.0))), gone = ramp(40, 0, float(n.hour * 3600.0 + second_ - there));
+        for (int i = 0; i < std::min<int>(s.shots, 5); ++i) {
+            const double fan = s.shots > 1 ? (i - (s.shots - 1) * 0.5) * 0.028 : 0, c = std::cos(fan), w = std::sin(fan), dx = (s.x.x - p.x) * c - (s.x.y - p.y) * w, dy = (s.x.x - p.x) * w + (s.x.y - p.y) * c;
+            const double far = std::max(1.0, std::hypot(dx, dy));
+            const float from = std::max(0.0f, k - float(900 / far));
+            const Vec3 a{float(p.x + dx * double(from) - m_.ex), float(p.y + dy * double(from) - m_.ey), float(-m_.ez)};
+            if (length(a) < 16000) splashes_.push_back({a, 0, 1.3f, 0, chance(uint32_t(i)), Track, {float(dx * double(k - from)), float(dy * double(k - from)), 0}, 0.55f * gone});
+        }
+    }
+}
+
+void Hulls::update(app::View& v, app::Game& g) {
+    seen_.clear(), hulls_.clear(), ways_.clear(), splashes_.clear();
+    if (!g.war || !g.war->sea) return;
+    const Navy& n = g.war->sea;
+    m_ = units::momentOf(v, g), pack_ = &v.models.pack(), land_ = &v.terrain;
+    now_ = g.minutes() * 60, second_ = std::clamp(now_ - n.hour * 3600.0, 0.0, 3599.9);
+    fire_.begin(v);
+    const map::Sky& sky = v.terrain.sky;
+    wind_[0] = v.terrain.fair ? 3.2f : sky.windX, wind_[1] = v.terrain.fair ? 1.4f : sky.windY, blow_ = std::hypot(wind_[0], wind_[1]);
+    if (blow_ < 1) wind_[0] += 0.9f, wind_[1] += 0.4f;
+    if (hour_ != n.hour || many_ != n.salvoes.size() || by_.size() != n.ships.size()) {
+        hour_ = n.hour, many_ = n.salvoes.size(), by_.assign(n.ships.size(), {});
+        if (std::getenv("WW2_SALVOES")) for (const Salvo& s : n.salvoes) printf("salvo %d s %d: %d mm x %d (%d hit) by %s at %d, flight %.1f\n", n.hour, s.second, s.calibre, s.shots, s.hits, s.by >= 0 ? n.ships[size_t(s.by)].name.c_str() : "?", s.at, s.flight / 10.0);
+        for (size_t i = 0; i < n.salvoes.size(); ++i) if (n.salvoes[i].by >= 0) by_[size_t(n.salvoes[i].by)].push_back(int(i));
+    }
+    for (const app::Vessel& o : g.vessels) {
+        if (o.model < 0) continue;
+        const Ship& ship = n.ships[size_t(o.key)];
+        Seen q{};
+        q.o = &o, q.ship = &ship, q.k = &lookOf(v, o.model, ship.look >= 0 ? n.book->models[size_t(ship.look)].name : o.name);
+        q.c = std::cos(o.heading), q.s = std::sin(o.heading), q.size = o.size, q.hash = hashOf(uint32_t(o.key), 311);
+        q.at = {float(o.x - m_.ex), float(o.y - m_.ey), float(-m_.ez)}, q.far = length(q.at);
+        // The sea moves her, small ones more; hardly in a harbour.
+        const float sea = (o.moored ? 0.12f : 1.0f) * std::min(blow_, 16.0f) / 16 * std::clamp(70 / q.k->length, 0.25f, 1.6f) * (1 - o.sunk), beat = 6.2832f / std::clamp(4 + q.k->length * 0.05f, 4.0f, 14.0f);
+        const auto clock = float(std::fmod(v.time, 3600.0));
+        q.roll = 0.13f * sea * std::sin(clock * beat + q.hash % 7), q.trim = 0.035f * sea * std::sin(clock * beat * 1.27f + q.hash % 5) + 0.006f * std::min(o.speed / 12, 1.3f);
+        q.sink = 0.5f * sea * std::sin(clock * beat * 0.83f + q.hash % 11), q.list = o.list;
+        int model = o.model;
+        if (o.sunk > 0) {                                       // in deep water she goes down by one end; in a harbour until she sits on the bottom
+            const float end = q.hash & 1 ? 1.0f : -1.0f, u = o.sunk;
+            if (ship.shallow) { q.sink = -u * std::min(5.0f, q.k->side), q.trim += end * 0.02f * u; if (u >= 1 && q.k->wreck >= 0) model = q.k->wreck, q.sink = 0, q.trim = q.list = 0; }
+            else q.sink = -(q.k->high + 12) * u * u * (0.35f + 0.65f * u) - 1.5f * u, q.trim += end * 0.55f * ramp(0.25f, 1, u), q.list *= 1 - 0.4f * ramp(0.5f, 1, u);
+        }
+        q.at.z += q.sink * q.size;
+        const float half = q.k->length * q.size / 2, wake = std::clamp(o.speed * 170, half * 1.2f, 2600.0f);
+        for (int i = 0; i < kSteps; ++i) {
+            const float back = i < 9 ? -half - 14 + (2 * half + 14) * float(i) / 8 : half + wake * std::pow(float(i - 8) / float(kSteps - 9), 1.7f);
+            q.back[i] = back;
+            if (i < 9 || o.speed < 0.5f) q.lag[i][0] = double(q.at.x - q.c * back), q.lag[i][1] = double(q.at.y - q.s * back);
+            else {
+                const Pose p = n.astern(o.key, second_, double(back));
+                const double in = double(ramp(half, half * 2.2f, back));        // she herself is stiff, where her way bends
+                q.lag[i][0] = (p.x - m_.ex) * in + double(q.at.x - q.c * back) * (1 - in), q.lag[i][1] = (p.y - m_.ey) * in + double(q.at.y - q.s * back) * (1 - in);
+            }
+        }
+        lay(n, q, second_);
+        render::Models::Instance i;
+        i.at = q.at, i.yaw = o.heading, i.scale = o.size;
+        const float port = std::sin(q.list + q.roll), bow = std::sin(q.trim);
+        i.up = snorm(-q.s * port - q.c * bow) | snorm(q.c * port - q.s * bow) << 16;
+        i.burnt = uint8_t(std::clamp(o.harm * 1.5f - 0.5f, 0.0f, 1.0f) * 255);
+        i.aim = int16_t(q.aim / kPi_ * 32767), i.pitch = int16_t(q.pitch / kPi_ * 32767), i.stow = uint8_t((1 - q.ready) * 255 + 0.5f), i.recoil = uint8_t(q.kick * 255);
+        i.roll = float(std::fmod(now_ * std::min(o.speed, 12.0f) * 1.2, 6.2831853)), i.model = uint32_t(model);
+        v.models.add(i, q.far / std::clamp(q.k->length / 32, 1.0f, 5.0f));      // levels of detail are made for things as large as a lorry
+        seen_.push_back(q);
+    }
+    for (const Seen& q : seen_) if (m_.sees(q.at.x, q.at.y, q.at.z, 2800)) {
+        if (!(q.o->sunk >= 1)) water(q);
+        funnels(q), fires(g, q);
+    }
+    if (v.camera.dist < fire_.reach && g.speed * 60 < 400) for (size_t i = 0; i < n.salvoes.size(); ++i) salvo(v, g, n.salvoes[i], int(i));
+    if (!hulls_.empty()) {
+        hullsAt_ = v.gpu.alloc<Hull>(hulls_.size()), std::copy(hulls_.begin(), hulls_.end(), hullsAt_.map);
+        waysAt_ = v.gpu.alloc<Way>(ways_.size()), std::copy(ways_.begin(), ways_.end(), waysAt_.map);
+    }
+    if (!splashes_.empty()) {
+        std::sort(splashes_.begin(), splashes_.end(), [](const Splash& a, const Splash& b) { return (a.kind == Column) != (b.kind == Column) ? b.kind == Column : length(a.at) > length(b.at); });
+        splashesAt_ = v.gpu.alloc<Splash>(splashes_.size()), std::copy(splashes_.begin(), splashes_.end(), splashesAt_.map);
+    }
+    fire_.end(v, {});
+}
+void Hulls::draw(app::View& v, app::Game&) {
+    if (!hulls_.empty()) {
+        struct { uint32_t hull, way; } c{hullsAt_.first, waysAt_.first};
+        v.gpu.use(sea_, {&hullsAt_.buffer, &waysAt_.buffer}, {v.terrain.land()}), v.gpu.constants(c);
+        v.gpu.draw(6 * (kSteps - 1), uint32_t(hulls_.size()), 0, hullsAt_.first);
+    }
+    if (!splashes_.empty()) v.gpu.use(spray_, {&splashesAt_.buffer}), v.gpu.draw(6, uint32_t(splashes_.size()), 0, splashesAt_.first);
+    if (!seen_.empty() || !splashes_.empty()) fire_.draw(v);
+}
 }  // namespace navy

@@ -69,6 +69,10 @@ void Economy::peaceMonth(int64_t called) {
     static const int frost[12] = {1000, 900, 0, 0, 0, 0, 0, 0, 0, 0, 200, 600};
     const int64_t open = 1000 - part(D.get("winter_build"), frost[dateOf(day_).month - 1]);
     lack[Build] = part(use_[ForBuilding] / std::max<int64_t>(1, D.get("steel_per_builder")), open) - workers(Build);
+    // Brickworks, quarries, barges and day labourers on the farms: they lose their work with the frost as well, and have it back in spring.
+    static const int season[12] = {1000, 0, -1000, -900, 0, 0, 0, 0, 0, 0, 300, 600};
+    const int64_t moved = std::min(part(men_[Civil], D.get("winter_other")) * season[dateOf(day_).month - 1] / 1000, men_[Civil]);
+    men_[Civil] -= std::max(moved, -p.idle / 3), p.idle += std::max(moved, -p.idle / 3);
     // Builders go back to a trade they know; for all others there is one more who fits for every so many who look.
     const int64_t back = std::clamp<int64_t>(lack[Build], 0, p.idle / 4);
     men_[Build] += back, p.idle -= back, lack[Build] -= back;

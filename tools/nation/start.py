@@ -65,6 +65,7 @@ S=[
 ('lean_ore',330,None,'LONG_STEEL','medium','Thousandths of the ore smelted that came from German mines in 1939. They hold 20 to 30 per cent of iron and take up to half as much coke and furnace again'),('lean_loss',600,None,O,'low','Thousandths of steel output lost for each whole of the burden beyond that; it puts 1940 where it was'),
 ('rolled',720,None,O,'low','Thousandths of raw steel that leave the rolling mills; the rest goes back as scrap'),
 ('ore_flow',900,'kt',O,'low','A month: what comes in can be used at once'),
+('ore_days',20,None,O,'low','And of the stock one part in so many each day'),
 ('steel_returned',700,None,O,'low','Thousandths of the steel a branch cannot use that comes back; the rest is hoarded or spoiled'),
 ('steel_buffer_days',35,None,O,'low','A branch keeps no more steel than this many days of its allotment'),
 ('export_steel',150,'kt',O,'low','A month: below this, deliveries that must be paid for in goods fall off'),

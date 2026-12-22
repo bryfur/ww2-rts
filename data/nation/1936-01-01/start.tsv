@@ -2,7 +2,7 @@
 # Sources: ../sources.tsv; ours marks figures we made up, most of them by scaling what stood in 1939 to what was made in 1936.
 key	value	unit	source	confidence	note
 stock.coal	12000	kt	ours	low	Invented
-stock.ore	1300	kt	ours	low	Iron content; 2.5 Mt at the end of 1938 (LONG_STEEL). What lay there in 1936 is ours: so much that want of ore holds the works back in 1937, as it did
+stock.ore	1900	kt	ours	low	Iron content; 2.5 Mt at the end of 1938 (LONG_STEEL). What lay there in 1936 is ours: so much that want of ore holds the works back in 1937, as it did
 stock.steel	500	kt	ours	low	Invented
 stock.copper	60	kt	ours	low	Three months of use: ours
 stock.aluminium	15	kt	ours	low	Two months of output: ours
@@ -62,11 +62,12 @@ powder_per_shell	260		USSBS_PE	low	Thousandths of the weight. Capacity against o
 copper_home	7.5	kt	SJB39	low	Mines and scrap
 copper_civil	12	kt	ours	low	
 rubber_civil	4.4	kt	ours	low	82.7 kt were imported in 1936 (SJB37)
-ore_per_steel	595		LONG_STEEL	medium	(Imports and ore dug) over steel: 0.57, 0.62 and 0.61 in 1936 to 1938
+ore_per_steel	600		LONG_STEEL	medium	(Imports and ore dug) over steel: 0.57, 0.62 and 0.61 in 1936 to 1938
 lean_ore	330		LONG_STEEL	medium	Thousandths of the ore smelted that came from German mines in 1939. They hold 20 to 30 per cent of iron and take up to half as much coke and furnace again
 lean_loss	600		ours	low	Thousandths of steel output lost for each whole of the burden beyond that; it puts 1940 where it was
 rolled	720		ours	low	Thousandths of raw steel that leave the rolling mills; the rest goes back as scrap
-ore_flow	900	kt	ours	low	A month: what comes in can be used at once
+ore_flow	0	kt	ours	low	As much as came in the month before: the works run by what comes
+ore_days	450		ours	low	They do not empty their yards: in 1937 they stood still in part with two months of ore lying there
 steel_returned	700		ours	low	Thousandths of the steel a branch cannot use that comes back; the rest is hoarded or spoiled
 steel_buffer_days	35		ours	low	A branch keeps no more steel than this many days of its allotment
 export_steel	230	kt	ours	low	A month, finished
@@ -193,13 +194,14 @@ officers_of_class	35		ours	low	Of a thousand men who go home, those who become o
 officers_joined	29		OOB	medium	Of a thousand soldiers of an annexed country: 1,600 of the 55,000 of Austria
 officers_peace	44		OOB	high	Of a thousand men: the General Staff's reckoning of June 1936, 33,950 for 763,000
 officers_war	22		OOB	high	The mobilisation plan had 99,000 for 4,556,000
-winter_build	650		ours	low	Thousandths of the building that stops in the hardest frost: from the unemployed of January and July (SJB39)
+winter_build	800		ours	low	Thousandths of the building that stops in the hardest frost: from the unemployed of January and July (SJB39)
 trades_hire	35		ours	low	Thousandths of those without work
 aircraft_worn	32		ours	low	Thousandths of the combat aircraft that crash or are worn out in a month of peace
 aircraft_retired	45		ours	low	And of a model no longer built that go to the schools
 peace_strength	680		OOB	medium	Thousandths of its war establishment that a division has in peace: strength_pct of units_1936-01-01.tsv
 ration_at	1100		ours	low	Steel is rationed when for two months a tenth more is ordered than there is, thousandths
-hired_of	10		ours	low	One of so many who look for work fits what is offered in a month
+winter_other	18		ours	low	Of a thousand men in other trades, who loses his work in a month of the hardest frost
+hired_of	9		ours	low	One of so many who look for work fits what is offered in a month
 export_free	90		ours	low	Thousandths of the exports that are paid in free currency. 6 to 7 per cent of all trade in 1935 (FRUS35), and sterling under the payments agreement with Britain; ours
 export_dumped	1000		ours	low	What each mark more of it costs
 free_metals	300		ours	low	Thousandths that only free currency buys: nickel, tin, tungsten
@@ -231,6 +233,8 @@ war.copper_home	8.4	kt	SCHERNER	high	Once war has come: ../start.tsv
 war.copper_civil	7.5	kt	ours	low	Once war has come: ../start.tsv
 war.rubber_civil	1.3	kt	ours	low	Once war has come: ../start.tsv
 war.ore_per_steel	620		LONG_STEEL	high	Once war has come: ../start.tsv
+war.ore_flow	900	kt	ours	low	Once war has come: ../start.tsv
+war.ore_days	20		ours	low	Once war has come: ../start.tsv
 war.export_steel	150	kt	ours	low	Once war has come: ../start.tsv
 war.coal_power	7300	kt	USSBS_EFF	medium	Once war has come: ../start.tsv
 war.coal_homes	4600	kt	USSBS_EFF	high	Once war has come: ../start.tsv

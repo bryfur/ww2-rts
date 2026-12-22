@@ -516,7 +516,14 @@ void Economy::materials(int dim) {
     for (size_t r = 0; r < work_.size(); ++r) apart += int64_t(D.regions[r].share[Steelworks]) * work_[r] / 1000 * D.regions[r].ownOre / 1000;
     ore -= mul(ore, part(D.capacity[Steelworks], apart), std::max<int64_t>(1, capacity(Steelworks)));
     Limit why = railShare_[LoadIndustry] < 990 && railShare_[LoadIndustry] <= std::min(coal, hands) ? ByRail : coal < 990 && coal <= hands ? ByCoal : hands < 990 ? ByLabour : ByFloor;
-    int64_t oreHere = std::min(stock_[Ore], stock_[Ore] / 20 + D.get("ore_flow") / dim);        // the last of a stock is hard to get at
+    // What comes in can be used, as it did in the last half year; a start may say instead how much that is.
+    int64_t flow = D.get("ore_flow");
+    if (flow <= 0) {
+        const size_t n = std::min<size_t>(6, months_.size());
+        for (size_t i = months_.size() - n; i < months_.size(); ++i) flow += (months_[i].made[Ore] + months_[i].imported[Ore]) / int64_t(n);
+        if (n < 6) flow = ore * dim;
+    }
+    int64_t oreHere = std::min(stock_[Ore], stock_[Ore] / std::max<int64_t>(1, D.get("ore_days")) + flow / dim);        // the last of a stock is hard to get at, and no works empties its yard
     if (ore > oreHere) steel = mul(steel, oreHere, ore), ore = oreHere, why = ByOre;
     use(Ore, ore), now_.made[Steel] += steel;
     steel = part(steel, D.get("rolled")), stock_[Steel] += steel;              // from here on finished steel

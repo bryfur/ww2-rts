@@ -16,7 +16,7 @@ namespace physics {
 // Of map::Thing::state. A ruin may be burnt, or not.
 enum Worn : uint8_t { Ruin = 1, Holed = 2, Burnt = 4, Torn = 8, Flat = 16 };      // Torn: a tree without its top. Flat: it lies on the ground, towards `turn`
 
-struct Burst { double at, x, y; float kilos; };                 // seconds since midnight, 1 September 1939; map metres; explosive
+struct Burst { double at, x, y; float kilos; };                 // seconds of the calendar; map metres; explosive
 struct Press { double at, x0, y0, x1, y1; float half, tonnes; };        // a vehicle that drove from one place to the other, half so wide
 struct Fire { double at, until, x, y; float reach; };           // houses within reach are burning, and burnt when it is out
 
@@ -28,8 +28,11 @@ struct Broken {
     float turn = 0;                                             // where a tree has fallen, or a wall was pushed, radians from east
     double at = 0;                                              // when it came to that; seconds
     double lit = 0, out = 0;                                    // burning from, until; 0 0: not
+    bool sure = true;                                           // false: from a saved war, and not looked for on the map yet
     float borne = 0, fast = 0;                                  // harm so far, 1: it is down; how hard the last blow was
     uint32_t id = 0;                                            // of its own, by its place
+    uint16_t many = 0;                                          // trees in its square of a sixteenth of the tile: Planting::modelOf
+    bool drawn = true;                                          // somebody draws it as a thing by itself, so the map leaves it out also where it is only holed
 };
 float strengthOf(map::ThingKind k);                             // in shells of 105 mm
 float harmOf(const Burst& b, const map::Thing& t, float x, float y);    // to one whose middle is (x, y) metres from it, of the whole it bears
@@ -49,17 +52,21 @@ public:
     // For whoever draws the map: changes a tile's things to what is left of them. What is Ruin, Torn or Flat is hidden there
     // (scale 0) and drawn from all() instead; what is Holed keeps its place, with its state. Any thread.
     void wear(uint32_t x, uint32_t y, std::vector<map::Thing>& things) const;
+    // What is broken, for a saved war. A house that the map of today no longer has at that place is forgotten when its tile is read.
+    std::vector<uint8_t> save() const;
+    bool load(const std::vector<uint8_t>& bytes);               // false, and nothing changed, if it is damaged or of another version
     // The tiles in which something changed since the last call.
     std::vector<uint64_t> changed() { return std::exchange(changed_, {}); }
     static uint64_t key(double x, double y);                    // y << 32 | x, tile numbers
 
     const std::vector<Broken>& all() const { return all_; }
+    void undrawn(size_t which) { std::lock_guard l(mutex_); all_[which].drawn = false; }
     // Those that gave way last, oldest first, as places in all(); kept for a minute or so.
     struct Fall { size_t which; double at; };
     const std::deque<Fall>& falls() const { return falls_; }
 
 private:
-    struct Block { std::vector<map::Thing> things; std::vector<uint32_t> first, list; };    // by squares of 32 m
+    struct Block { std::vector<map::Thing> things; std::vector<uint32_t> first, list; uint64_t used = 0; };    // by squares of 32 m
     Block* block(uint64_t key);
     static Block sorted(std::vector<map::Thing>&& things);
     Broken& hold(double x, double y, const map::Thing& t);
@@ -69,6 +76,9 @@ private:
     bool doPress(const Press& p);
     bool doFire(const Fire& f);
     struct Due { double at; int kind; size_t which; };
+    std::vector<Due> due_;
+    uint64_t turn_ = 1;
+    bool unsure_ = false;
     std::vector<Burst> bursts_;
     std::vector<Press> presses_;
     std::vector<Fire> fires_;

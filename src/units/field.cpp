@@ -749,6 +749,7 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
         o.hideMove = carried ? true : w.hide && q.hide;
     }
     if (fresh) giveWay(t);
+    if (const auto at_ = size_t(&t - tracks.data()); fresh && &t >= tracks.data() && at_ < tracks.size() && !t.anew) driven.push_back(at_);
     // Where this leaves them.
     for (size_t i = 0; i < c.items.size(); ++i) {
         const Body& o = t.bodies[i];

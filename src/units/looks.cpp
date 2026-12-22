@@ -7,10 +7,9 @@
 
 namespace units {
 int dayOf(const std::string& date) {
-    int y = 1939, m = 9, d = 1;
-    std::sscanf(date.c_str(), "%d-%d-%d", &y, &m, &d);
-    auto days = [](int y, int m, int d) { y -= m <= 2; const int e = y / 400, o = y - e * 400, k = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1; return e * 146097 + o * 365 + o / 4 - o / 100 + k; };        // of the calendar
-    return days(y, m, d) - days(1939, 9, 1);
+    int day = kWarDay;
+    if (!calendar::read(date.c_str(), day)) fprintf(stderr, "looks.tsv: %s is no date\n", date.c_str());
+    return day;
 }
 namespace {
 struct Line { std::string part, nation, model; uint16_t look; int from = -1000000, until = 1000000; };

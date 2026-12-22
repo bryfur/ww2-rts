@@ -1,6 +1,7 @@
 #include "paint.hpp"
 #include <cstdarg>
 #include <cstdio>
+#include <utility>
 
 namespace ui {
 std::string say(const char* f, ...) {
@@ -95,7 +96,36 @@ Pixel Paint::at(Spot p) const {
     q.ok = v.project(p.x, p.y, v.terrain.groundAt(p.x, p.y) + 1, q.x, q.y);
     return q;
 }
+Paint::Paint(app::View& view) : v(view), t(view.text), s(view.scale) {
+    const auto& f = view.terrain.frame;
+    dark = std::clamp(1.25f - 1.6f * (0.35f * (f.sunlit.x + f.sunlit.y + f.sunlit.z) / 3 + (f.skylit.x + f.skylit.y + f.skylit.z) / 3), 0.0f, 1.0f);
+}
+// The first part of a line, as far as the pencil has come.
+static std::vector<Pixel> upTo(const std::vector<Pixel>& p, float share) {
+    float total = 0;
+    for (size_t i = 1; i < p.size(); ++i) total += std::hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y);
+    float left = total * share;
+    std::vector<Pixel> out;
+    for (size_t i = 0; i < p.size(); ++i) {
+        if (i) {
+            const float l = std::hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y);
+            if (l >= left) { const float k = l > 0 ? left / l : 0; out.push_back({p[i - 1].x + (p[i].x - p[i - 1].x) * k, p[i - 1].y + (p[i].y - p[i - 1].y) * k, p[i].ok}); break; }
+            left -= l;
+        }
+        out.push_back(p[i]);
+    }
+    return out;
+}
 void Paint::stroke(const std::vector<Pixel>& p, float w0, float w1, const Text::Pen& pen) {
+    if (drawn < 1) { const float all = std::exchange(drawn, 1.0f); stroke(upTo(p, all), w0, w1, pen), drawn = all; return; }
+    if (dark > 0 && pen.halo) {                                 // a paler rim, the darker the land is
+        Text::Pen q = pen;
+        const float a = float(pen.halo >> 24) / 255;
+        q.halo = (pen.halo & 0xffffff) | uint32_t(255 * std::min(1.0f, a + (0.95f - a) * dark)) << 24, q.haloWidth = pen.haloWidth * (1 + 0.7f * dark);
+        const float was = std::exchange(dark, 0.0f);
+        stroke(p, w0, w1, q), dark = was;
+        return;
+    }
     float total = 0, along = 0;
     for (size_t i = 1; i < p.size(); ++i) total += std::hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y);
     if (total <= 0) return;
@@ -108,6 +138,7 @@ void Paint::stroke(const std::vector<Pixel>& p, float w0, float w1, const Text::
     }
 }
 void Paint::arrow(std::vector<Pixel> p, float w0, float w1, float head, const Text::Pen& pen) {
+    if (drawn < 1) { const float all = std::exchange(drawn, 1.0f); arrow(upTo(p, all), w0, w0 + (w1 - w0) * all, head, pen), drawn = all; return; }
     if (p.size() < 2 || !p.back().ok) return;
     Pixel tip = p.back();
     while (p.size() > 1 && std::hypot(p.back().x - tip.x, p.back().y - tip.y) < head) p.pop_back();

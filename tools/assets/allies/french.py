@@ -84,7 +84,7 @@ def apx_r(M, cx, zb, cy=0.0, long_gun=False, mark=None):
         with t.at((-.26, 0, zr)): t.disc(.035, .04, 8)
         nr = (-.56, 0, .20)                                           # the flap in the rear, on which the commander sits when it is down
         with t.frame((-.585, 0, zb + .27), (0, -1, 0), nr):
-            t.panel(-.24, .24, -.22, .20, .025, .015); t.handle(0, -.02, .16, .04)
+            opening(t, [(-.20, -.19), (.20, -.19), (.20, .17), (-.20, .17)]); lid(t, [(-.24, -.22), (.24, -.22), (.24, .20), (-.24, .20)], -.24, 110, .025, axis='x', more=lambda h: h.handle(0, -.02, .16, .04))
             for x in (-.17, .17):
                 with t.at((x, -.24, .03)): t.cyl(.055, -.10, .10, 8, 'x')
         if mark:

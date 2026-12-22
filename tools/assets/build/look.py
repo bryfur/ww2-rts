@@ -39,6 +39,7 @@ def clear():
 def size(col): b = bpy.data.objects[col.name + '_0'].bound_box; return [max(p[i] for p in b) - min(p[i] for p in b) for i in range(3)], max(p[2] for p in b)
 def views(c, man_=True):
     d, top = size(c); r = math.hypot(d[0], d[1]); show(c); n = c.name; o = (0, 0, top * .45)
+    bpy.data.objects['ground'].location.z = -c.get('shown', 0)          # what goes below the ground is shown over lower ground
     if man_: man(-d[0] * .5 - 1.2, -d[1] * .5 - .6)
     shoot(n + '_front', (0, 0, top / 2), 60, 0, 0, ortho=max(top * 1.25, d[0] * .85)); shoot(n + '_side', (0, 0, top / 2), 60, 90, 0, ortho=max(top * 1.25, d[0] * .85)); shoot(n + '_above', (0, 0, 0), 60, 0, 90, ortho=max(d[1] * 1.25, d[0] * .85))
     shoot(n + '_34', o, max(r, top * 1.2) * 1.55, -35, 25, 960, 600); shoot(n + '_34b', o, max(r, top * 1.2) * 1.55, 145, 45, 960, 600); clear()

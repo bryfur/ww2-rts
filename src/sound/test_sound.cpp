@@ -2,6 +2,7 @@
 //   test_sound [--data DIR] [--bank DIR] [--wav FILE:HOUR:MINUTE:SECONDS:TIMES:DISTANCE[:YAW]]... [--share]
 // --bank writes every sound as a WAV file, --wav a stretch of the battle; TIMES is speed against real time;
 // --share also says how loud each kind of sound is in it by itself.
+#include "calendar.hpp"
 #include "director.hpp"
 #include "ground.hpp"
 #include "scenario/mokra.hpp"
@@ -94,8 +95,10 @@ struct Stage {                                                  // the battle, r
         for (int i = 0; i < int(secs * 60); ++i) {
             if (!paused) for (f += times / 3600; f >= 1; f -= 1) a = b, b.step();
             Moment m;
-            m.before = &a, m.now = &b, m.between = float(f), m.speed = times / 60, m.paused = paused;
-            m.sceneX = scene.x, m.sceneY = scene.y, m.minutes = a.tick + f * (b.tick - a.tick) + shift, m.land = land;
+            Ground w;
+            w.key = 1, w.before = &a, w.now = &b, w.between = float(f), w.x = scene.x, w.y = scene.y;
+            m.grounds = {w}, m.speed = times / 60, m.paused = paused;
+            m.minutes = a.tick + f * (b.tick - a.tick) + shift, m.land = land;
             m.camera.x = x, m.camera.y = y, m.camera.dist = dist, m.camera.yaw = yaw, m.camera.ground = 240;
             each(i, m, *mix);
             auto t = std::chrono::steady_clock::now();
@@ -145,6 +148,16 @@ void mixerAlone(const Bank& bank) {
         snprintf(t, sizeof t, "   arrives after the time sound needs, apart from"), check(late > -0.002 && late < 0.02, t, late * 1000, "ms");
         snprintf(t, sizeof t, "   3 kHz against 150 Hz"), check(tone < bright, t, tone, "dB");
         last = db(m.peak), bright = tone;
+    }
+
+    // From high up straight down to the ground: nothing that was fired before is heard there.
+    {
+        Mixer m(bank);
+        m.listen({200000, 0, 100000, 0}), renderOnly(m, 1);
+        for (int i = 0; i < 30; ++i) { Play p; p.kind = kDive, p.x = float(i), p.gain = 1, p.fall = 0.9f, p.after = float(i) * 0.7f; m.play(p); }
+        renderOnly(m, 21), m.listen({0, 0, 100, 0});
+        Pcm b = renderOnly(m, 15);
+        check(measure(b, 0.1, 1.5).peak < 1e-3, "a leap from high up brings nothing old along: peak", db(measure(b, 0.1, 1.5).peak), "dBFS");
     }
 
     // Clicks: with a pure tone for a sound, any jump in the gain shows as a corner that the tone does not have.
@@ -206,7 +219,7 @@ void mixerAlone(const Bank& bank) {
     for (int i = 0; i < 6000; ++i) refused += !m.play(Play{kRifle});
     check(refused > 0 && refused < 6000, "a full ring refuses instead of blocking", refused);
     // The staff room.
-    for (Kind k : {kPaper, kPencil, kStamp, kTelephone}) {
+    for (Kind k : {kPaper, kPencil, kStamp, kTelephone, kTypewriter}) {
         Mixer u(bank);
         Play p;
         p.kind = k, p.bus = Bus::Interface, p.placed = false, p.x = 0, p.gain = 0.1f;
@@ -272,7 +285,7 @@ int main(int argc, char** argv) {
     }
     auto t = std::chrono::steady_clock::now();
     Bank bank;
-    bank.make();
+    bank.make(3, true);
     double made = seconds(t);
     if (!bankDir.empty()) {
         std::filesystem::create_directories(bankDir);
@@ -408,13 +421,133 @@ int main(int argc, char** argv) {
     Pcm high = play(20, 1, 2.0e6);
     check(db(measure(high, 3).all) < -34 && db(measure(high, 3).all) > -65, "from 2,000 km: wind, level", db(measure(high, 3).all), "dBFS");
 
+    puts("-- several grounds, and what must not be told");
+    {
+        // An empty battlefield, on which a test puts one company, its fire and what the player knows of it.
+        sim::Battle a = st.now;
+        for (auto& c : a.companies) c.men = 0, c.fired = false, c.moving = false, c.state = sim::State::Gone, c.running[0] = c.running[1] = c.running[2] = 0;
+        a.hulks.clear(), a.bombed.clear(), a.strikes.clear(), a.volleys.clear(), a.smokes.clear();
+        sim::Battle b = a;
+        b.step();
+        const double cx = (std::floor(mx / 2000) + 0.5) * 2000, cy = (std::floor(my / 2000) + 0.5) * 2000;
+        double worst = 0, sum = 0;
+        int rumbles = 0, loops = 0, most = 0;
+        // `set` fills in the grounds before every frame.
+        auto run = [&](double secs, double dist, auto set, bool land = false) {
+            auto mix = std::make_unique<Mixer>(bank);
+            Director d(bank);
+            Pcm out(size_t(secs * 60) * 800 * 2);
+            worst = sum = 0, rumbles = loops = 0;
+            for (int i = 0; i < int(secs * 60); ++i) {
+                Moment m;
+                m.speed = 1.0 / 60, m.paused = false, m.minutes = a.tick + i / 3600.0, m.camera.x = cx, m.camera.y = cy, m.camera.dist = dist, m.camera.ground = 240, m.land = here;
+                set(i, m);
+                mix->ride(false);
+                if (!land) mix->volume(Bus::Ambience, 0);
+                auto t = std::chrono::steady_clock::now();
+                d.update(m, *mix);
+                const double took = seconds(t) * 1000;
+                worst = std::max(worst, i ? took : 0), sum += took, rumbles = std::max(rumbles, d.stats.rumbles), loops = std::max(loops, d.stats.loops);
+                mix->render(&out[size_t(i) * 1600], 800);
+            }
+            most = mix->stats().most;
+            return out;
+        };
+        auto ground = [&](int key, double x, double y) { Ground g; g.key = key, g.before = &a, g.now = &b, g.x = x, g.y = y; return g; };
+        // A battery of theirs firing at somebody 4 km away, near to where we look.
+        std::vector<Shot> shots;
+        std::vector<Troop> troops(b.companies.size());
+        const std::vector<Raid> none;
+        auto battery = [&](float known, double offX, double offY) {
+            shots.clear();
+            for (int k = 0; k < 12; ++k) { Shot s{}; s.at = 1 + float(k) * 1.5f, s.x = float(cx + offX - st.scene.x), s.y = float(cy + offY - st.scene.y), s.tx = float(cx - 4000 - st.scene.x), s.ty = float(cy - st.scene.y), s.flight = 90, s.arm = Arm::Gun75, s.rounds = 1, s.chance = 0.01f * float(k); shots.push_back(s); }
+            troops.assign(troops.size(), {});
+            troops[0].id = 7, troops[0].men = 150, troops[0].known = known, troops[0].x = shots[0].x, troops[0].y = shots[0].y;
+            return run(22, 500, [&](int i, Moment& m) { Ground g = ground(5, st.scene.x, st.scene.y); g.between = float(i / 3600.0), g.shots = &shots, g.from = a.seconds(), g.until = b.seconds(), g.raids = &none, g.troops = &troops; m.grounds = {g}; });
+        };
+        Pcm seen = battery(1, 150, 100), dim = battery(0, 150, 100), moved = battery(0, -700, 800);
+        check(db(measure(seen).peak) > db(measure(dim).peak) + 12, "a battery beside us that nobody has seen, against one that is seen", db(measure(dim).peak) - db(measure(seen).peak), "dB");
+        check(measure(dim).peak > 1e-3, "but it is heard: peak", db(measure(dim).peak), "dBFS");
+        check(hash(dim) == hash(moved), "and sounds the same wherever it stands within 2 km", 1);
+        // Troops on the move, seen and not, in no battle.
+        auto troop = [&](Troop::Way way, float known, float pace, int light, int carts, bool ours = false) {
+            troops.assign(troops.size(), {});
+            Troop& t = troops[0];
+            t.id = 7, t.way = way, t.men = 160, t.known = known, t.ours = ours, t.pace = pace, t.length = pace > 0 ? 300 : 0, t.light = uint8_t(light), t.carts = uint8_t(carts), t.running = light > 0, t.x = float(cx + 120 - st.scene.x), t.y = float(cy + 60 - st.scene.y);
+            return run(8, 300, [&](int i, Moment& m) { Ground g = ground(6, st.scene.x, st.scene.y); g.fought = false, g.between = float(i / 3600.0), g.troops = &troops; m.grounds = {g}; });
+        };
+        const Pcm empty = run(8, 300, [&](int, Moment&) {});
+        struct Case { const char* what; Troop::Way way; float pace; int light, carts; } cases[] = {{"a company on foot", Troop::Foot, 75, 0, 0}, {"with its carts", Troop::Foot, 75, 0, 8}, {"cavalry", Troop::Horse, 130, 0, 0}, {"lorries", Troop::Truck, 350, 0, 0}, {"motorcycles", Troop::Cycle, 400, 0, 0}, {"tanks", Troop::Own, 200, 15, 0}, {"at rest", Troop::Foot, 0, 0, 0}};
+        for (auto& c : cases) {
+            const double l = db(measure(troop(c.way, 1, c.pace, c.light, c.carts), 2).all);
+            check(l > -70 && l < -28, (std::string("marching past, or lying there: ") + c.what).c_str(), l, "dBFS");
+            check(hash(troop(c.way, 0, c.pace, c.light, c.carts)) == hash(empty), "   unseen: not a sound", 1);
+        }
+        // What gives way is heard when it is said to; a shell on its way over is heard, one that passes 3 km aside is not.
+        const std::vector<Shot> quiet;
+        troops.assign(troops.size(), {});
+        auto broken = [&](Break::Kind k) {
+            const std::vector<Break> list = {{k, a.seconds() + 3.0, float(cx - st.scene.x), float(cy + 80 - st.scene.y), 14}};
+            return run(9, 300, [&](int i, Moment& m) { Ground g = ground(7, st.scene.x, st.scene.y); g.between = float(i / 3600.0), g.shots = &quiet, g.from = a.seconds(), g.until = b.seconds(), g.raids = &none, g.troops = &troops, g.breaks = &list; m.grounds = {g}; });
+        };
+        const char* what[] = {"a roof", "a wall", "a tree", "a fence", "a bridge"};
+        for (int k = 0; k < Break::kKinds; ++k) {
+            const Pcm p = broken(Break::Kind(k));
+            check(measure(p, 0, 2.9).peak < 1e-5 && measure(p, 3, 9).peak > 0.01, (std::string("gives way in its second and not before: ") + what[k]).c_str(), db(measure(p, 3, 9).peak), "dBFS");
+        }
+        auto passing = [&](double aside) {
+            Shot s{};
+            s.at = 1, s.x = float(cx - 3000 - st.scene.x), s.y = float(cy + aside - st.scene.y), s.tx = s.x + 6000, s.ty = s.y, s.flight = 23, s.arm = Arm::Gun105, s.rounds = 1;
+            const std::vector<Shot> one = {s};
+            Bank only;
+            only.set(kRush, bank.of(kRush));
+            auto mix = std::make_unique<Mixer>(only);
+            Director d(only);
+            Pcm out(16 * 60 * 1600);
+            for (int i = 0; i < 16 * 60; ++i) {
+                Moment m;
+                Ground g = ground(8, st.scene.x, st.scene.y);
+                g.between = float(i / 3600.0), g.shots = &one, g.from = a.seconds(), g.until = b.seconds(), g.raids = &none, g.troops = &troops;
+                m.grounds = {g}, m.speed = 1.0 / 60, m.paused = false, m.minutes = a.tick + i / 3600.0, m.camera.x = cx, m.camera.y = cy, m.camera.dist = 300, m.camera.ground = 240;
+                d.update(m, *mix), mix->render(&out[size_t(i) * 1600], 800);
+            }
+            return measure(out).peak;
+        };
+        check(passing(100) > 2e-3 && passing(3000) < 1e-6, "a 105 mm shell going over: peak", db(passing(100)), "dBFS");
+        // Forty battles in every direction, each the busiest minute of Mokra.
+        const sim::Battle fa = st.now;
+        sim::Battle fb = fa;
+        fb.step();
+        for (double dist : {900.0, 30000.0}) {
+            Pcm all = run(20, dist, [&](int i, Moment& m) {
+                for (int k = 0; k < 40; ++k) { Ground g; g.key = 100 + k, g.before = &fa, g.now = &fb, g.between = float(i / 1200.0), g.x = st.scene.x + (k % 7 - 3) * 24600.0, g.y = st.scene.y + (k / 7 - 3) * 20500.0; m.grounds.push_back(g); }
+            });
+            Measure q = measure(all, 1);
+            char s[90];
+            snprintf(s, sizeof s, "forty battles, camera %.1f km away: level", dist / 1000), check(q.sane && q.peak <= 0.9701 && db(q.all) > -45 && db(q.all) < -10, s, db(q.all), "dBFS");
+            check(most <= Mixer::kVoices + Mixer::kSpare, "   most voices", most);
+            check(rumbles <= 60 && loops <= 44, "   loops asked for at once", loops);
+            printf("      deciding takes %.3f ms a frame, at worst %.2f\n", sum / 1200, worst);
+        }
+    }
+
     puts("-- the hour and the land");
+    const double kWar = calendar::dayOf(1939, 9, 1) * 1440;     // it is September: crickets know the month
     const Land field{0.1f, 0.9f, 0, 0, 0}, wood{1, 0, 0, 0, 0}, coast{0, 0.2f, 0, 0, 0.8f};
-    auto listen = [&](Land l, double shift) { return st.run(20, 1, true, mx, my, 300, 0, l, nothing, shift); };
+    auto listen = [&](Land l, double shift) { return st.run(20, 1, true, mx, my, 300, 0, l, nothing, kWar + shift); };
     Pcm noon = listen(field, 65), night = listen(field, 12 * 60 + 30), trees = listen(wood, 65), shore = listen(coast, 65);
     check(db(at(night, 4600)) > db(at(noon, 4600)) + 6, "crickets at night: 4.6 kHz against noon", db(at(night, 4600)) - db(at(noon, 4600)), "dB");
     check(db(at(trees, 2500)) > db(at(noon, 2500)) + 6, "leaves in a wood: 2.5 kHz against a field", db(at(trees, 2500)) - db(at(noon, 2500)), "dB");
     check(db(measure(shore, 3).all) > db(measure(noon, 3).all) + 3, "the sea against a field", db(measure(shore, 3).all) - db(measure(noon, 3).all), "dB");
+    auto under = [&](float rain, float celsius, float snow, double minutes, float sun) {
+        map::Sky k;
+        k.rain = rain, k.celsius = celsius, k.snow = snow, k.sun = sun;
+        return st.run(12, 1, true, mx, my, 300, 0, field, [&](int, Moment& m, Mixer&) { m.sky = &k, m.minutes = kWar + minutes; });
+    };
+    const double january = 131 * 1440;                          // from 1 September
+    Pcm dry = under(0, 18, 0, 700, 0.6f), rain = under(4, 14, 0, 700, 0.4f), warm = under(0, 18, 0, 1380, -0.5f), cold = under(0, -8, 20, january + 1380, -0.8f);
+    check(db(at(rain, 6000)) > db(at(dry, 6000)) + 6, "rain on a field: 6 kHz against a dry day", db(at(rain, 6000)) - db(at(dry, 6000)), "dB");
+    check(db(at(warm, 4600)) > db(at(cold, 4600)) + 15, "no crickets on a night in January: 4.6 kHz against September", db(at(cold, 4600)) - db(at(warm, 4600)), "dB");
     printf("%s\n", failures ? "FAILED" : "all is well");
     return failures != 0;
 }

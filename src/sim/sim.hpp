@@ -11,7 +11,7 @@ namespace sim {
 
 // ---- What things are ------------------------------------------------------------------------------------------
 enum class Side : uint8_t { Germany, Poland };
-enum class Branch : uint8_t { Rifle, Cavalry, MotorRifle, MachineGun, AntiTank, Artillery, Tank, ArmouredCar, Tankette, Engineer, Train };
+enum class Branch : uint8_t { Rifle, Cavalry, MotorRifle, MachineGun, AntiTank, Artillery, Tank, ArmouredCar, Tankette, Engineer, Train, AntiAir };
 
 struct Weapon {
     const char* name;
@@ -23,23 +23,33 @@ struct Weapon {
     float pierce100, pierce500, pierce1000;     // millimetres
     bool indirect;                  // can fire at what others see
     int minutes;                    // ammunition, in minutes of full fire
+    int least;                      // nearer than this it cannot fire over a hill
+    bool smoke;                     // has smoke shells
+    float shell = 0;                // kilograms of what it throws; 0: bullets, or not known
 };
 struct Vehicle { const char* name; float front, side; int road, cross, crew, weapon, gun; };      // km/h; -1 for no gun
 
 constexpr int kGroups = 4, kKinds = 3;
+enum class Usual : uint8_t { No, Rifle, Gun, Tank };              // the common one of its nation, for guesses about an unknown enemy
 struct CompanyType {
     const char* name;
+    const char* nation;
     Branch branch;
     int men;
     struct { int weapon, count; } group[kGroups];               // weapon -1: none
     struct { int vehicle, count; } vehicles[kKinds];            // vehicle -1: none
     int march, assault;                                          // metres a minute out of contact and in it
+    Usual usual;
 };
-extern const Weapon weapons[];
-extern const Vehicle vehicles[];
-extern const CompanyType types[];
+extern const Weapon* weapons;                                   // from data/oob: see data.cpp
+extern const Vehicle* vehicles;
+extern const CompanyType* types;
 int typeByName(const char* name);
 int typeCount();
+int weaponCount();
+int usualType(const char* nation, Usual what);                  // -1 if the tables name none
+// Other tables than those built in, before any battle is made. Nothing changes if they are wrong.
+bool define(const std::string& weaponsTsv, const std::string& vehiclesTsv, const std::string& companiesTsv, std::string& error);
 
 // ---- The ground -----------------------------------------------------------------------------------------------
 enum Cover : uint8_t { Open, Wood, Buildings, Water };
@@ -59,6 +69,20 @@ public:
 private:
     std::shared_ptr<T[]> data_;
     size_t n_ = 0;
+};
+
+// Numbers of regions, a square each: in 16 bits, for hardly any ground has more than some hundred; in 32 where they do not fit.
+class Regions {
+public:
+    void assign(const std::vector<int32_t>& v, int32_t most) {
+        small_ = {}, large_ = {};
+        if (most <= 0xffff) { small_.assign(v.size(), 0); uint16_t* o = v.empty() ? nullptr : &small_[0]; for (size_t i = 0; i < v.size(); ++i) o[i] = uint16_t(v[i]); }
+        else { large_.assign(v.size(), 0); int32_t* o = &large_[0]; for (size_t i = 0; i < v.size(); ++i) o[i] = v[i]; }
+    }
+    int32_t operator[](size_t i) const { return large_.empty() ? int32_t(small_[i]) : large_[i]; }
+private:
+    Shared<uint16_t> small_;
+    Shared<int32_t> large_;
 };
 
 struct Ground {
@@ -85,10 +109,10 @@ private:
     bool line(int32_t ax, int32_t ay, int32_t bx, int32_t by) const;
     bool search(int start, int goal, bool vehicle, std::vector<int32_t>& out) const;
     int squareCost(int x, int y, bool vehicle) const;
-    void regions(const Shared<uint8_t>& cost, Shared<int32_t>& out, bool vehicle) const;
+    void regions(const Shared<uint8_t>& cost, Regions& out, bool vehicle) const;
     Shared<uint8_t> walk_, drive_, gap_;                        // cost of a square, 255 for no way; near a crossing
-    Shared<int32_t> walkRegion_, driveRegion_;                  // squares with the same number can reach each other
-    Shared<int32_t> walkSide_, driveSide_;                      // and here, without using any crossing; 0: a crossing itself
+    Regions walkRegion_, driveRegion_;                  // squares with the same number can reach each other
+    Regions walkSide_, driveSide_;                      // and here, without using any crossing; 0: a crossing itself
 };
 
 // ---- Orders ---------------------------------------------------------------------------------------------------
@@ -104,6 +128,7 @@ struct Task {                                                   // one line of a
     int end;                                                    // give up after this tick
     bool go = false;                                            // march there, even if it is a reserve or the first line
     int by = -1;                                                // the headquarters that ordered it; -1: a script or the player
+    int limit = 0;                                              // break the attack off when so many of a hundred are lost; 0: go on
     bool operator==(const Task&) const = default;
 };
 struct Trigger { int32_t x, y; int reach; Task then; bool used = false; };     // enemy this close to a point: do that
@@ -127,7 +152,7 @@ struct Battalion {                                              // or a regiment
     int32_t rallyX = 0, rallyY = 0;
     int delay = 15;                                             // minutes from decision to movement
     // How the current task goes
-    int task = -1, phase = 0, since = 0, tries = 0, heart = 0;      // heart: mean cohesion when the objective was taken
+    int task = -1, phase = 0, since = 0, tries = 0, heart = 0, began = 0;    // began: men when the attack went in; heart: mean cohesion when the objective was taken
     int32_t faceX = 0, faceY = 0;                               // towards the enemy
     std::vector<Cue> cues;
     int taken = -1, stopped = -1;                               // when it last took an objective, or was thrown back
@@ -184,6 +209,7 @@ struct Headquarters {                                           // of a regiment
     Study study;
     int line = 0, look = 0, decided = -1, rounds = 0;
     int failed = 0;                                             // attacks in a row that took nothing
+    int rest = 0;                                               // no new attack before this minute
 };
 
 // ---- Weather, smoke, and what is left on the field --------------------------------------------------------------
@@ -268,6 +294,20 @@ struct Event {
 struct Volley { int shooter, target, weapon; int32_t men, noise, flank; int left; int32_t x = 0, y = 0; int spread = 0; };      // left: beats
 struct Hit { int shooter, target, weapon, kind; bool wrecked; int crew, in; };  // a vehicle about to be put out of action, in so many beats
 
+// Shelled ground, by cells of 64 m from the ground's corner; only those that were hit. It is remembered for whoever draws the
+// field and has no effect on the fighting. Where in its cell the n-th shell of a kind fell follows from the cell and n
+// (src/physics), so whoever comes later sees the same craters and ruins as whoever watched.
+struct Torn {
+    static constexpr int kCell = 64;
+    enum Kind : uint8_t { Light, Heavy, Huge, Load, kKinds };   // shells up to ten kilograms, up to a hundred, and over; what one dive bomber carries
+    int32_t x = 0, y = 0;                                       // may lie outside of the ground, when that was made anew elsewhere
+    uint16_t count[kKinds] = {};                                // stops at its greatest number
+    int32_t lit = -1;                                           // the tick in which houses here caught fire
+};
+// Adds the shelled cells of one list to another, moved by so many cells: for battles that come together, and for whoever keeps the war's.
+void addTorn(std::vector<Torn>& to, const std::vector<Torn>& from, int dx, int dy);
+struct Burst { int shooter, weapon; Torn::Kind kind; int32_t x, y; uint16_t number; int when; };       // for drawing: a shell on its way to that cell, there the how manieth; -1 -1: a load of bombs; seconds
+
 class Battle {
 public:
     Ground ground;
@@ -280,12 +320,16 @@ public:
     Weather weather;
     std::vector<Smoke> smokes;
     std::vector<Hulk> hulks;
+    std::vector<Torn> torn;                                     // by y, then x: torn.cpp
+    std::vector<Burst> bursts;                                  // for drawing, neither saved nor hashed: the shells of this minute as far as it has gone
     std::vector<Event> events;
     struct Tally { double men[2] = {}; int machines[2] = {}; };         // by the side that lost them; for tuning only
-    enum { byBombs = 17, byTracks, byStorm };
-    Tally tally[20];                                            // by weapon, then by these
+    std::vector<Tally> tally;                                   // by weapon
+    enum Other { byBombs, byTracks, byStorm, kOthers };
+    Tally besides[kOthers];                                     // and by what is none
     std::vector<int32_t> rail;                                  // metres, x y pairs: where an armoured train can go
-    int tick = 0;                                               // minutes since midnight, 1 September 1939
+    int tick = 0;                                               // minutes on the one calendar, src/calendar.hpp: since midnight, 1 January 1936
+    int begins = 0;                                             // midnight of the war's first day: chance counts from there, so that the same war is fought whenever it is dated
     int beat = 0, beats = 6;                                    // within the minute; ten seconds each
     std::vector<Volley> volleys;
     std::vector<Hit> landing;
@@ -293,15 +337,16 @@ public:
     std::string scene;                                          // which ground this is fought on, for loading
 
     // Rules taken away, to learn what each does to a battle (battle --without NAME). Nothing in the game sets this.
-    enum Rule : uint32_t { Gaps = 1, Digging = 2, Woods = 4, Stealth = 8, Fear = 16, Ammunition = 32, Weariness = 64, Recovery = 128, Shells = 256, Racks = 512 };
+    enum Rule : uint32_t { Gaps = 1, Digging = 2, Woods = 4, Stealth = 8, Fear = 16, Ammunition = 32, Weariness = 64, Recovery = 128, Shells = 256, Racks = 512, Patrols = 1024 };
     uint32_t without = 0;
     static uint32_t rule(const std::string& name);              // "gaps", "digging" ...; 0 if there is none
 
     int add(const char* type, std::string name, int battalion, int32_t xMetres, int32_t yMetres, int experience, int dug);
     void step();                                                // to the end of the minute
     void pulse();                                               // one beat
+    int since() const { return tick - begins; }
     int seconds() const { return tick * 60 + beat * 60 / beats; }
-    uint64_t hash() const;                                      // of everything that matters, whatever the order of companies
+    uint64_t hash(bool shelled = true) const;                   // of everything that matters, whatever the order of companies. shelled: `torn` too, which changes nothing
     // Everything but the ground. load() wants the same ground in place, and refuses damaged bytes without harm.
     std::vector<uint8_t> save() const;
     bool load(const std::vector<uint8_t>& bytes);
@@ -409,11 +454,16 @@ private:
     float clear(int32_t ax, int32_t ay, int32_t bx, int32_t by) const;      // what smoke leaves of a view
     bool supplied(int company) const;
     bool cutOff(const Company& c) const;
+    std::pair<int32_t, int32_t> haven(const Company& c) const;      // where it goes when it breaks
     void bomb(const Strike& s);
     void sky();
     void salvage();
     void forget(int company);
     void burn(int32_t x, int32_t y);
+    void tear(int shooter, int weapon, Torn::Kind k, int32_t x, int32_t y);        // one falls there, metres
+    void tear(const Volley& v);                                 // this beat's shells of a volley
+    void kindle(int32_t x, int32_t y);
+    Torn& cell(int32_t x, int32_t y);
     // The staff at work: staff.cpp
     struct Spot { float x, y, weight; int type, dug; bool hard; };          // an enemy as the staff's map has it, metres
     void staff(int index);
@@ -424,6 +474,7 @@ private:
     void weigh(int index);
     void carryOut(int index, const Option& o);
     void retire(int index, int32_t x, int32_t y);
+    bool follow(int index);                                     // nobody in the way: on, marching
     const Fire* planned(const Company& battery) const;
     bool serves(const Company& battery) const;                  // is it one of those that fire for the attacks now?
     bool wanted(Side side, int32_t x, int32_t y) const;          // is somebody about to attack there? Decimetres

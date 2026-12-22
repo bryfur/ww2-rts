@@ -193,15 +193,6 @@ def seat(p, x, y, z, w=.46, d=.44, h=.48, mat='leather', lod=0):
     p.box(x - d / 2, x + d / 2, y - w / 2, y + w / 2, z - .12, z, mat, lod, 'z-'); p.box(x - d / 2 - .10, x - d / 2, y - w / 2, y + w / 2, z - .10, z + h, mat, lod, 'z-', top=(x - d / 2 - .18, x - d / 2 - .10, y - w / 2, y + w / 2))
 def bumper(p, x, hw, z, h=.11, t=.045, bend=.10, mat='paint'):
     p.prism([(x, -hw * .75), (x, hw * .75), (x - bend, hw), (x - bend - t, hw), (x - t, hw * .75), (x - t, -hw * .75), (x - bend - t, -hw), (x - bend, -hw)] if p.v.level == 0 else [(x, -hw), (x, hw), (x - t, hw), (x - t, -hw)], z - h / 2, z + h / 2, 'z', mat, 1)
-def crate(p, x, y, z, l=.6, w=.36, h=.28, mat='crate', turn=0, lod=1):
-    with p.at(T(x, y, z), R('Z', turn)):
-        p.box(-l / 2, l / 2, -w / 2, w / 2, 0, h, mat, lod, 'z-')
-        for a in (-l * .36, l * .36): p.box(a - .03, a + .03, -w / 2 - .004, w / 2 + .004, 0, h + .004, 'boards', -1)
-def barrel_(p, x, y, z, r=.29, h=.88, mat='paint'):
-    """A 200 l fuel drum, standing."""
-    p.lathe([(0, r), (h * .33, r), (h * .35, r * 1.03), (h * .37, r), (h * .63, r), (h * .65, r * 1.03), (h * .67, r), (h, r), (h, 0)] if p.v.level == 0 else [(0, r), (h, r), (h, 0)], p.v.seg(12), (x, y, z), mat=mat, lod=1)
-def sack(p, x, y, z, l=.6, w=.36, h=.2, turn=0):
-    with p.at(T(x, y, z), R('Z', turn)): p.convex([(sx * l / 2, sy * w * .32, h * .5) for sx in (1, -1) for sy in (1, -1)] + [(sx * l * .36, sy * w * .5, q) for sx in (1, -1) for sy in (1, -1) for q in (h * .18, h * .62)] + [(sx * l * .28, sy * w * .28, q) for sx in (1, -1) for sy in (1, -1) for q in (0, h)], 'sack', 0)
 def number_plate(p, w=.46, h=.11):
     """In a plate's frame: white with dark strokes; no real number."""
     p.poly([(-w / 2, -h / 2, .004), (w / 2, -h / 2, .004), (w / 2, h / 2, .004), (-w / 2, h / 2, .004)], 'white', -1); p.digits('117042', h * .62, 'black', .0055)

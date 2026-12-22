@@ -10,41 +10,98 @@ layout(location = 4) flat in uvec4 vWhat;                   // kind | burnt << 8
 layout(location = 0) out vec4 outColour;
 
 const uint HOUSE = 5u, TREE = 6u;
+#ifdef CUT
+// Twigs are thinner than a point of the picture from some distance on. Close by they are cut out; farther off the texture says what share of a point they cover, and
+// that share is drawn: of the four samples of a point, and over neighbouring points, so that a bare crown becomes a grey haze through which the ground shows.
+// Returns the samples that are covered, a bit each; 0: nothing is there.
+int twigs(float a, vec2 uv) {
+    float coarse = log2(max(length(dFdx(uv)), length(dFdy(uv))) * 2048.0);
+    float grain = unit(hash(ivec2(gl_FragCoord.xy) + 5 * ivec2(floor(uv * 8.0)), 6u));        // another on each of the pictures behind one another
+    float far = smoothstep(0.3, 1.6, coarse);
+    a = mix(a, min(a * 1.5, 0.66), far);                            // never a closed crown
+    int seen = 0;
+    for (int i = 0; i < 4; ++i) {
+        float g = fract(grain + float((i & 1) * 2 + (i >> 1)) * 0.25);
+        if (a >= mix(0.5, 0.04 + 0.92 * g, far)) seen |= 1 << i;
+    }
+    return seen;
+}
+#endif
+#ifdef BROKEN
+// Lumps in space, fixed to the place: smooth noise with knots `cell` metres apart.
+float lump(vec3 p, float cell, uint s) {
+    p /= cell;
+    ivec3 i = ivec3(floor(p)); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    float v[2];
+    for (int k = 0; k < 2; ++k) {
+        uint q = s + uint(i.z + k) * 977u;
+        v[k] = mix(mix(unit(hash(i.xy, q)), unit(hash(i.xy + ivec2(1, 0), q)), f.x), mix(unit(hash(i.xy + ivec2(0, 1), q)), unit(hash(i.xy + ivec2(1, 1), q)), f.x), f.y);
+    }
+    return mix(v[0], v[1], f.z);
+}
+#endif
 vec3 dyed(vec3 c, vec4 t) { return mix(c, vec3(dot(c, vec3(0.30, 0.59, 0.11))), t.a) * pow(t.rgb * (255.0 / 128.0), vec3(2.2)); }
 
 void main() {
     uint kind = vWhat.x & 0xffu;
-    vec4 b = texture(sampler2DArray(base, SLANTED), vUv), s = texture(sampler2DArray(surface, SLANTED), vUv);
+    vec3 at = vec3(vUv.xy, max(vUv.z, 0.0));
+    vec4 b = texture(sampler2DArray(base, SLANTED), at), s = texture(sampler2DArray(surface, SLANTED), at);
+    if (vUv.z < 0.0) b = vec4(kind == TREE ? vec3(0.05, 0.08, 0.03) : vec3(0.20, 0.19, 0.16), 1.0), s = vec4(0.85, 0.0, 0.9, kind < 2u ? 1.0 : 0.0);      // no textures yet: plain
     vec3 n = normalize(vNormal);
     vec3 v = -normalize(vPos);
+#ifdef BROKEN
+    // The higher the easier it goes: tiles and straw before walls, and nothing below the sills.
+    float up = vPos.z - uintBitsToFloat(vWhat.w), harm = float(vWhat.x >> 16 & 0xfu) / 15.0;
+    vec3 where = vec3(frame.eye + vPos.xy, up);
+    float hole = lump(where, 2.6, 5u) * 0.62 + lump(where, 0.9, 6u) * 0.27 + lump(where, 0.3, 7u) * 0.11;
+    float open = 0.80 - 0.42 * harm * smoothstep(0.6, 3.2, up);
+    if (hole > open) discard;
+    b.rgb *= mix(0.16, 1.0, smoothstep(0.0, 0.09, open - hole));       // broken edges, sooty
+    if (gl_FrontFacing) b.rgb *= 0.22;                      // the dark inside of it
+#endif
     if (gl_FrontFacing && kind != TREE) n = -n;            // seen from behind (in our pictures y runs down): the inside of a shield or a tilt
+    float boughs = 1.0;                                     // bare twigs hold less snow
 #ifdef CUT
-    if (kind == TREE) {                                     // leaves fall in their order; what is left are twigs
-        float bare = 1.0 - leaves(frame.season + 0.25 * (float(vWhat.y & 0xffu) / 255.0 - 0.5));
-        if (s.g > 0.004 && s.g < bare * 1.02) b = vec4(vec3(0.13, 0.105, 0.085) * (0.7 + b.g), s.a);
-        else if (s.g > 0.004) {                             // and turn before they fall
-            float k = float(vWhat.y & 0xffu) / 255.0, pale = dot(b.rgb, vec3(0.3, 0.6, 0.1));
-            b.rgb = mix(b.rgb, mix(vec3(0.62, 0.44, 0.06), vec3(0.42, 0.15, 0.03), fract(k * 5.1)) * (0.25 + 3.0 * pale), 0.85 * turned(frame.season + 0.5 * (k - 0.5) + 0.3 * (s.g - 0.5)));
+    int seen = -1;                                          // samples
+    if (kind == TREE) {
+        // Leaves turn and fall in their order (surface.g, 0 for wood); what is left are twigs (surface.a). Trees do not go together: some are weeks ahead.
+        float k = float(vWhat.y & 0xffu) / 255.0, way = fract(k * 5.1), ahead = fract(k * 11.7) - 0.5;
+        float bare = 1.0 - leaves(frame.season + 0.45 * ahead);
+        if (s.g > 0.004 && s.g < bare * 1.02) boughs = 0.4, seen = twigs(s.a, vUv.xy), b = vec4(vec3(0.12, 0.100, 0.082) * (0.7 + b.g), seen == 0 ? 0.0 : 1.0);
+        else if (s.g > 0.004) {
+            vec3 gold = way < 0.45 ? mix(vec3(0.40, 0.285, 0.055), vec3(0.30, 0.175, 0.040), way / 0.45) : mix(vec3(0.30, 0.175, 0.040), vec3(0.150, 0.082, 0.032), (way - 0.45) / 0.55);     // lime and birch yellow, beech and oak rust and brown
+            float light = clamp(dot(b.rgb, vec3(0.3, 0.6, 0.1)) / 0.14, 0.25, 1.3);
+            b.rgb = mix(b.rgb, gold * light, 0.92 * turned(frame.season + 1.1 * ahead + 0.8 * (0.55 - s.g)));
         }
         s.a = 1.0, s.g = 0.0;
     }
     if (b.a < 0.5) discard;
+    gl_SampleMask[0] = seen;
 #endif
     float mask = kind == HOUSE ? vTone.a : s.a;
     vec3 c = b.rgb * (kind < 2u ? mix(vec3(1.0), vTone.rgb, mask) : vTone.rgb);         // men share one picture: cloth takes its colour from the vertex
     c = mix(c, dyed(c, unpackUnorm4x8(vWhat.z)), mask);
-    c = dyed(c, unpackUnorm4x8(vWhat.y)) * (kind == TREE ? 1.25 : kind == HOUSE ? 0.85 : 0.62);        // the game's picture is brighter than the light they are painted in
+    // The game's picture is brighter than the light they are painted in. Men and things are lifted out of the ground a little as they
+    // grow small, or they would be dark specks from 250 m on; near by they have the colours of their cloth and paint.
+    float small_ = smoothstep(50.0, 320.0, length(vPos));
+    c = dyed(c, unpackUnorm4x8(vWhat.y)) * (kind == TREE ? 1.25 : kind == HOUSE ? 0.85 : kind < 2u ? mix(0.78, 1.55, small_) : mix(0.62, 0.95, small_));
     float rough = clamp(s.r, 0.08, 1.0), metal = s.g, corner = s.b;
+    float dirt = float(vWhat.x >> 16 & 0xfu) / 15.0;
+    if (dirt > 0.0 && (kind == 2u || kind == 3u)) {         // dust and mud of the road: from below, on what faces up, and in the corners
+        float lies = dirt * clamp(0.95 * smoothstep(1.5, 0.1, vTone.a) + 0.35 * smoothstep(0.4, 1.0, n.z) + 0.7 * (1.0 - corner), 0.0, 1.0) * 0.8;
+        c = mix(c, mix(vec3(0.155, 0.125, 0.080), vec3(0.055, 0.040, 0.026), frame.wet), lies), rough = mix(rough, 0.95, lies), metal *= 1.0 - lies;
+    }
     float burnt = float(vWhat.x >> 8 & 0xffu) / 255.0;
     if (burnt > 0.0) {                                      // soot, and rust where the fire took the paint
         float k = smoothstep(0.35, 0.75, corner * 0.6 + rough * 0.4);
-        c = mix(c, mix(vec3(0.012, 0.011, 0.010), vec3(0.085, 0.045, 0.028), k * 0.7), burnt * 0.93);
+        if (kind == HOUSE) c = mix(c, c * 0.16 + vec3(0.004), burnt * (0.65 + 0.35 * k));       // walls keep their colour under the soot
+        else c = mix(c, mix(vec3(0.012, 0.011, 0.010), vec3(0.085, 0.045, 0.028), k * 0.7), burnt * 0.93);
         rough = mix(rough, 0.95, burnt), metal *= 1.0 - burnt;
     }
     // What is wet is darker and shines; snow lies on what faces up.
     c *= 1.0 - 0.28 * frame.wet * (1.0 - metal), rough = mix(rough, rough * 0.55, frame.wet);
     if (frame.snow > 0.3) {
-        float lies = smoothstep(0.45, 0.85, n.z) * smoothstep(0.3, 6.0, frame.snow) * (kind < 2u ? 0.0 : 0.85);
+        float lies = smoothstep(0.45, 0.85, n.z) * smoothstep(0.3, 6.0, frame.snow) * (kind < 2u ? 0.0 : kind == TREE ? 0.65 * boughs : 0.85);
         c = mix(c, vec3(0.80, 0.83, 0.88), lies), rough = mix(rough, 0.9, lies), metal *= 1.0 - lies;
     }
 

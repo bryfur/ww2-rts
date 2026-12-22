@@ -1,0 +1,7 @@
+# Food taken from others: thousand tonnes a month of grain or its worth, by harvest year, August to July. The rules take it as far as the region named is held; no decision touches it.
+# KLATT: as much as 25 million tonnes of flour equivalent in five years, eaten by the forces abroad or brought to Germany; 4 to 5 million tonnes of grain in 1943/44 from the Soviet Union and eastern Poland. How it divides between lands and years is ours.
+# workers: thousandths of the foreign workers and prisoners who came from there, from the month since on: ours, after HERBERT. None come from a land that was never held.
+id	name	region	1939	1940	1941	1942	1943	1944	workers	since	source	note
+poland	Poland	kattowitz	40	70	80	115	115	80	270	1939-10	KLATT	Division ours
+west	western and northern Europe	belgium	120	140	180	240	210	0	300	1940-08	KLATT	Division ours. The west and Denmark; much was bought with money the occupied were made to pay
+soviet	the Soviet Union	krivoirog	0	0	230	330	700	0	430	1941-12	KLATT	4 to 5 million tonnes in 1943/44 with eastern Poland, in history all of it before the Dnieper was lost in January 1944; the earlier years are ours

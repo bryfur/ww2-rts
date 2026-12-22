@@ -1,0 +1,30 @@
+# Many battles at once, for ww2 --companies --play: whose papers lie on the table, and what becomes of them.
+wait 2
+key Home
+wait 2
+key 4
+key space
+until 30:00
+key space
+click @fights
+wait 0.5
+shot many1
+# Its papers are its own at once, with the clock standing still.
+click @battle:2
+wait 5
+shot many2
+click @row:*
+key ctrl+1
+meet @group:1
+# Another one, and back: the first one's group is still there, the other has none.
+key Home
+wait 3
+click @battle:1
+wait 5
+shot many3
+no @group:1
+key Home
+wait 3
+click @battle:2
+wait 5
+meet @group:1

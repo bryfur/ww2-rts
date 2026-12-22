@@ -62,6 +62,13 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
             auto at = [&](const char* k) { for (size_t i = 0; i < head.size() && i < v.size(); ++i) if (head[i] == k) return v[i]; return std::string(); };
             if (!std::strcmp(name, "company_layout.tsv")) out.rows.push_back({at("type"), at("company_type"), at("role"), std::atoi(at("count").c_str())});
             else out.kinds.push_back({at("company_type"), at("branch"), at("weapons"), at("vehicles"), std::atoi(at("men").c_str()), nation(at("nation")), at("status") == "in game"});
+            if (std::strcmp(name, "company_layout.tsv")) {
+                // Whoever has no horses and is quick rides, though the list of what it fights with does not say on what.
+                Kind& k = out.kinds.back();
+                k.march = std::atoi(at("march").c_str());
+                if (k.vehicles.empty() && k.march >= 230 && !std::atoi(at("horses").c_str()) && k.branch != "Train" && k.name.find("cycle") == std::string::npos)
+                    k.lorries = std::max((k.men + 12) / 14, std::atoi(at("vehicles_all").c_str())), k.vehicles = "lorry:" + std::to_string(k.lorries);
+            }
         }
     }
     for (size_t i = 0; i < out.rows.size(); ++i) out.rowsOf[out.rows[i].type].push_back(int(i));
@@ -127,7 +134,7 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
     return true;
 }
 
-bool ground(map::World& world, const std::string& scene, sim::Battle& b, scenario::Scene& at) {
+bool ground(map::World& world, const std::string& scene, sim::Battle& b, scenario::Scene& at, deploy::Chart* chart) {
     if (scene == "mokra") return scenario::mokra(world, b, at, {});       // a war saved during its first battle
     double lat, lon;
     int tiles, tx, ty, wide, high;
@@ -135,8 +142,8 @@ bool ground(map::World& world, const std::string& scene, sim::Battle& b, scenari
     if (std::sscanf(scene.c_str(), "tiles:%d:%d:%d:%d", &tx, &ty, &wide, &high) == 4) {       // so many whole tiles of the map: Fights
         if (wide < 1 || high < 1 || wide > 16 || high > 16 || tx < 0 || ty < 0) return false;
         const double tile = map::tileSize(10);
-        map::unproject(map::kX0 + (tx + wide / 2.0) * tile, map::kY0 + (ty + high / 2.0) * tile, lon, lat);
-        f.cut(lat, lon, wide, high);
+        if (chart) chart->cut(tx, ty, wide, high, b.ground, at);
+        else map::unproject(map::kX0 + (tx + wide / 2.0) * tile, map::kY0 + (ty + high / 2.0) * tile, lon, lat), f.cut(lat, lon, wide, high);
         if (std::abs(at.x - (map::kX0 + tx * tile)) > 1 || std::abs(at.y - (map::kY0 + ty * tile)) > 1) return false;
     } else if (std::sscanf(scene.c_str(), "sector:%lf:%lf:%d", &lat, &lon, &tiles) == 3 && tiles >= 1 && tiles <= 8) f.cut(lat, lon, tiles, tiles);
     else return false;
@@ -194,7 +201,7 @@ Field raise(map::World& world, deploy::Chart& chart, const Layout& layout, Campa
     std::snprintf(scene, sizeof scene, "sector:%.4f:%.4f:4", lat, lon);
     auto b = std::make_unique<sim::Battle>();
     if (!ground(world, scene, *b, f.scene)) return error = "no ground for " + std::string(scene), std::move(f);
-    b->tick = minute >= 0 ? minute : c.hour * 60, b->seed = c.seed ^ uint64_t(c.hour) * 1000003u ^ uint64_t(k.cell);
+    b->tick = minute >= 0 ? minute : c.hour * 60, b->begins = c.midnight() * 60, b->seed = c.seed ^ uint64_t(c.since()) * 1000003u ^ uint64_t(k.cell);
 
     // Germany and its friends are the battle's first side, whoever attacks.
     const uint8_t a0 = c.units[size_t(k.attackers[0])].nation, d0 = c.units[size_t(k.defenders[0])].nation;

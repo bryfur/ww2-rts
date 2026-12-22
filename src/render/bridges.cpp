@@ -3,8 +3,8 @@
 #include <cmath>
 #include <cstring>
 
-namespace { constexpr uint8_t kBridgeKind = 18; }           // as in shaders/things.vert
-static_assert(kBridgeKind == map::kThingKinds);
+namespace { constexpr uint8_t kBridgeKind = 255; }           // as in shaders/things.vert
+static_assert(kBridgeKind > map::kThingKinds);
 
 namespace {
 // Sleepers and rails near a place, as ribbons on the railway beds: material 12, and 13 where a road crosses on planks.

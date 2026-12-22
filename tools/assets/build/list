@@ -14,3 +14,9 @@ parts.py
 works.py
 ruins.py
 field.py
+landmarks.py
+harbour.py
+barracks.py
+sites.py
+broken.py
+west.py

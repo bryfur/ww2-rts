@@ -6,7 +6,7 @@ _mats, _scheme = {}, {}
 
 # First, second and third colour, sRGB as seen from some way off: weathered, so lighter than the paint in the tin; shares of the second and third; size of the patches (m)
 SCHEMES = {
-    # Germany: dark grey no. 46 with dark brown no. 45 on about a third, blended edges, ordered in 1937, dropped in June 1940 (T. L. Jentz, H. L. Doyle). Shades: ours.
+    # Germany: dark grey no. 46 with dark brown no. 45 on about a third, blended edges, ordered in 1937, dropped in June 1940 (known from the books of Jentz and Doyle, from memory). Shades: ours.
     'german1939': dict(c=((.375, .392, .400), (.375, .325, .285), (0, 0, 0)), share=(.34, 0), size=2.3, soft=.10),
     'german1940': dict(c=((.355, .372, .382), (0, 0, 0), (0, 0, 0)), share=(0, 0), size=2, soft=.1),
     # Lorries taken from firms and farms: often still in their own colours, or in one coat of grey over them (photographs of 1939). Shades: guesses.
@@ -90,7 +90,7 @@ def material(name):
         col = n.mix(col, lin((.12, .11, .10)), n.mul(n.less(near), .60))           # corners gather dirt
         if dusty:                                                              # dust on what faces up, mud round the running gear
             low = n.less(n.step(z, .20, 1.15)); lie = n.mul(n.step(up, .35, .95), n.step(n.add(n.mul(mid, .6), n.mul(big, .6)), .38, .92))
-            d = n.add(n.mul(lie, .34), n.mul(low, n.add(.10, n.mul(n.step(mid, .38, .66), .48))))
+            d = n.add(n.mul(lie, .16), n.mul(low, n.add(.05, n.mul(n.step(mid, .38, .66), .26))))
             if name in ('rubber', 'track'): d = n.add(d, n.mul(n.step(fine, .40, .65), .16))
             d = n.math('MINIMUM', n.mul(d, dusty), .70)
             col = n.mix(col, lin((.520, .465, .375)), d); rough = n.add(n.mul(rough, n.less(d)), n.mul(.96, d)); mask = n.mul(mask, n.less(d))

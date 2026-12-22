@@ -40,7 +40,144 @@ USHMM_POLES	USHMM, Holocaust Encyclopedia: Polish Victims	encyclopedia.ushmm.org
 USHMM_BERGA	USHMM, Holocaust Encyclopedia: Berga-Elster ("Schwalbe V"): prisoners in the Geilenberg programme. Encyclopedia of Camps and Ghettos (muse.jhu.edu/document/1981): about 15,000 in all	encyclopedia.ushmm.org/content/en/article/berga-elster-schwalbe-v	facts only	high
 USHMM_GHETTOS	USHMM, Holocaust Encyclopedia: Ghettos	encyclopedia.ushmm.org/content/en/article/ghettos	facts only	high
 USHMM_MARCHES	USHMM, Holocaust Encyclopedia: Death Marches	encyclopedia.ushmm.org/content/en/article/death-marches-1	facts only	high
+USHMM_BARB	USHMM, Holocaust Encyclopedia: Invasion of the Soviet Union, June 1941	encyclopedia.ushmm.org/content/en/article/invasion-of-the-soviet-union-june-1941	facts only	high
+USHMM_POW	USHMM, Holocaust Encyclopedia: Nazi Persecution of Soviet Prisoners of War	encyclopedia.ushmm.org/content/en/article/nazi-persecution-of-soviet-prisoners-of-war	facts only	high
+USHMM_POWTREAT	USHMM, Holocaust Encyclopedia: The Treatment of Soviet POWs: Starvation, Disease, and Shootings, June 1941-January 1942	encyclopedia.ushmm.org/content/en/article/the-treatment-of-soviet-pows-starvation-disease-and-shootings-june-1941january-1942	facts only	high
+USHMM_COMMISSAR	USHMM, Holocaust Encyclopedia: Commissar Order	encyclopedia.ushmm.org/content/en/article/commissar-order	facts only	high
+USHMM_WEHR	USHMM, Holocaust Encyclopedia: The German Military and the Holocaust	encyclopedia.ushmm.org/content/en/article/the-german-military-and-the-holocaust	facts only	high
+USHMM_GERJEWS	USHMM, Holocaust Encyclopedia: German Jews during the Holocaust	encyclopedia.ushmm.org/content/en/article/german-jews-during-the-holocaust	facts only	high
+USHMM_LIDICE	USHMM, Holocaust Encyclopedia: Lidice	encyclopedia.ushmm.org/content/en/article/lidice	facts only	high
+USHMM_ORADOUR	USHMM, Holocaust Encyclopedia: Oradour-sur-Glane	encyclopedia.ushmm.org/content/en/article/oradour-sur-glane	facts only	high
+USHMM_SALONIKA	USHMM, Holocaust Encyclopedia: Salonika	encyclopedia.ushmm.org/content/en/article/salonika	facts only	high
+USHMM_GREECE	USHMM, Holocaust Encyclopedia: Greece	encyclopedia.ushmm.org/content/en/article/greece	facts only	high
+USHMM_ARDEATINE	USHMM, Holocaust Encyclopedia: Ardeatine Caves Massacre	encyclopedia.ushmm.org/content/en/article/ardeatine-caves-massacre	facts only	high
+USHMM_FORCED	USHMM, Holocaust Encyclopedia: Forced Labor: An Overview	encyclopedia.ushmm.org/content/en/article/forced-labor-an-overview	facts only	high
+USHMM_DORA	USHMM, Holocaust Encyclopedia: Dora-Mittelbau: Overview	encyclopedia.ushmm.org/content/en/article/dora-mittelbau-overview	facts only	high
+USHMM_BELSEN	USHMM, Holocaust Encyclopedia: Bergen-Belsen	encyclopedia.ushmm.org/content/en/article/bergen-belsen	facts only	high
+USHMM_1939	USHMM, Holocaust Encyclopedia: 1939: Key Dates	encyclopedia.ushmm.org/content/en/article/1939-key-dates	facts only	high
+USHMM_1940	USHMM, Holocaust Encyclopedia: 1940: Key Dates	encyclopedia.ushmm.org/content/en/article/1940-key-dates	facts only	high
+USHMM_1941	USHMM, Holocaust Encyclopedia: 1941: Key Dates	encyclopedia.ushmm.org/content/en/article/1941-key-dates	facts only	high
+USHMM_1943	USHMM, Holocaust Encyclopedia: 1943: Key Dates	encyclopedia.ushmm.org/content/en/article/1943-key-dates	facts only	high
+USHMM_1944	USHMM, Holocaust Encyclopedia: 1944: Key Dates	encyclopedia.ushmm.org/content/en/article/1944-key-dates	facts only	high
+USHMM_KRAG	USHMM, photo archives: caption to the mass execution at Kragujevac, October 1941	collections.ushmm.org/search/catalog/pa1140017	facts only	high
+USHMM_CTX	USHMM: Resources on the German Military and the Holocaust, context sheets (after W. W. Beorn, Marching into Darkness, 2014)	ushmm.org/m/pdfs/German-military-context-sheets.pdf	facts only	high
+DHM_LENIN	Deutsches Historisches Museum, LeMO: Belagerung von Leningrad	dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/belagerung-von-leningrad	facts only	high
+DHM_WARSAW	DHM, LeMO: Der Warschauer Aufstand 1944; the lower counts for Wola as noted in our review, not opened	dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/warschauer-aufstand-1944	facts only	high
+DHM_EUROPE	DHM, LeMO: Europa unter deutscher Besatzung	dhm.de/lemo/kapitel/zweiter-weltkrieg/kriegsverlauf/europa-unter-deutscher-besatzung	facts only	high
+DHM_MURDER	DHM, LeMO: Völkermord	dhm.de/lemo/kapitel/zweiter-weltkrieg/voelkermord	facts only	high
+DHM_POLAND	DHM, LeMO: Das deutsche Besatzungsregime in Polen	dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/besatzungsregime-in-polen	facts only	high
+DHM_COLONY	DHM, LeMO: Kolonisierung und Vertreibung in Polen	dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/kolonisierung-und-vertreibung-in-polen	facts only	high
+DHM_POW	DHM, LeMO: Kriegsgefangenschaft	dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/kriegsgefangenschaft	facts only	high
+DHM_OST	DHM, LeMO: Der Partisanenkrieg im Osten	dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/partisanenkrieg-im-osten	facts only	high
+DHM_YUGO	DHM, LeMO: Der Partisanenkrieg in Jugoslawien	dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/partisanenkrieg-in-jugoslawien	facts only	high
+DHM_GREECE	DHM, LeMO: Der Partisanenkrieg in Griechenland	dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/partisanenkrieg-in-griechenland	facts only	high
+DHM_ZWANG	DHM, LeMO: Zwangsarbeit	dhm.de/lemo/kapitel/der-zweite-weltkrieg/industrie-und-wirtschaft/zwangsarbeit	facts only	high
+BARCH_ZWANG	Bundesarchiv: Zwangsarbeit im NS-Staat, Begriffe und Zahlen (after M. Spoerer, Zwangsarbeit unter dem Hakenkreuz)	bundesarchiv.de/zwangsarbeit/geschichte/auslaendisch/begriffe	facts only	high
+BPB_ZWANG	Bundeszentrale für politische Bildung: Kriegswirtschaft und Zwangsarbeit	bpb.de/themen/nationalsozialismus-zweiter-weltkrieg/der-zweite-weltkrieg/199405	facts only	high
+BPB_IZPB	Bundeszentrale für politische Bildung, Informationen zur politischen Bildung: foreigners were 46 per cent of those employed in farming, almost 40 per cent in industry	bpb.de/shop/zeitschriften/izpb/239456	facts only	high
+NSZA	Nazi Forced Labour Documentation Centre, Berlin: Italian military internees. Their dead: about 50,000, 50,000 to 60,000 or 25,000 in three German institutions, seen as search extracts	ns-zwangsarbeit.de/en/italian-military-internees	facts only	medium
+MONTESOLE	NS-Täter in Italien: the Monte Sole massacre	ns-taeter-italien.org/en/massacres/monte-sole	facts only	high
+KARLSHORST	Museum Berlin-Karlshorst and partners: burnt villages of Belarus, teaching material 2 (2022); quotes the jurisdiction decree of 13 May 1941	museum-karlshorst.de	facts only	high
+SIKORA	M. Sikora, Institute of National Remembrance: the army and the new rules of war, the massacre of civilians in Częstochowa (Polish)	ipn.gov.pl/pl/historia-z-ipn/229251	facts only	high
+BACHELIER	C. Bachelier: La SNCF sous l'Occupation allemande 1940-1944, documentary report (1996), summary	ahicf.com (Rails et histoire, online 2015)	facts only	high
 IPN_POMERANIA	Institute of National Remembrance: The Pomeranian Crime (exhibition book, Warsaw 2018); its figures by region after J. Böhler	przystanekhistoria.ipn.gov.pl/download/166/147596/Zbrodniapomorskaeng.pdf	facts only	high
+POHL	D. Pohl: Die Herrschaft der Wehrmacht, Institut für Zeitgeschichte, Munich 2008 (open access), pp. 53, 149-150, 256, 275, 328-329	open.ifz-muenchen.de/bitstreams/5c6c2db7-5499-448e-85ed-26990e3f9147	facts only	high
+IPN_EVENTS	Institute of National Remembrance: articles on Złoczew, Szczuczki and Częstochowa, the close of the inquiry into Katowice (2005), brochure on the defenders of the Polish post office; read by the armies agent, see data/oob/sources.tsv	ipn.gov.pl	facts only	high
+IPN_KATYN	S. Kalbarczyk, Institute of National Remembrance: The Katyn Massacre	eng.ipn.gov.pl/en/news/3996	facts only	high
+DZIEJE	Polish Museum of History and PAP: the deportations of Polish citizens into the Soviet Union (Polish), with the figures of the NKVD	dzieje.pl/node/9409	facts only	high
+MELTYUKHOV	M. Meltyukhov: The Soviet-Polish wars, part 3, from Soviet army files (Russian)	militera.lib.ru/research/meltyukhov2/03.html	facts only	high
+SCIENCESPO	Sciences Po, Mass Violence and Resistance: Babi Yar; read by the armies agent	sciencespo.fr/mass-violence-war-massacre-resistance	facts only	high
+ASTASHKIN	D. Astashkin: murders in psychiatric hospitals of north-west Russia, 2022; read by the armies agent	spbiiran.ru	facts only	high
+GEDENKORTE	Gedenkorte Europa 1939-1945: Nea Kerdyllia; read by the armies agent	gedenkorte-europa.eu	facts only	high
+DLF_SCHECK	Deutschlandfunk: Massaker an schwarzen französischen Soldaten, after R. Scheck; read by the armies agent	deutschlandfunk.de	facts only	high
+USHMM_SOBIBOR	USHMM, Holocaust Encyclopedia: Sobibor uprising; read by the armies agent	encyclopedia.ushmm.org	facts only	high
+UNWCC	United Nations War Crimes Commission: History (1948); read by the armies agent	phdn.org/archives/www.ess.uwe.ac.uk/WCC/warcrimgenrls.htm	facts only	high
+GODDI	F. Goddi on General Francesco Zani, Istorijski zapisi 1-2/2022	istorijskizapisi.me	facts only	high
+HYYTIA	MTV Uutiset, 2 September 2008, on O. Hyytiä, Suomalainen Itä-Karjala 1941-1944 (Finnish)	mtvuutiset.fi/artikkeli/1963640	facts only	high
+BPB_REDARMY	Bundeszentrale für politische Bildung: Verhalten der Roten Armee gegenüber der Bevölkerung	bpb.de/themen/deutsche-teilung/ddr-kompakt/521066	facts only	high
+GEBHARDT	M. Gebhardt: Als die Soldaten kamen (2015), reading sample	bpb.de/system/files/dokument_pdf/Leseprobe%20Gebhardt.pdf	facts only	medium
+USHMM_ODESSA	USHMM, Holocaust Encyclopedia: Odesa	encyclopedia.ushmm.org/content/en/article/odessa	facts only	high
+USHMM_POGROMS	USHMM, Holocaust Encyclopedia: Pogroms	encyclopedia.ushmm.org/content/en/article/pogroms	facts only	high
+USHMM_LVOV	USHMM, Holocaust Encyclopedia: Lvov	encyclopedia.ushmm.org/content/en/article/lvov	facts only	high
+USHMM_KOVNO	USHMM, Holocaust Encyclopedia: Kovno	encyclopedia.ushmm.org/content/en/article/kovno	facts only	high
+USHMM_BULGARIA	USHMM, Holocaust Encyclopedia: Bulgaria	encyclopedia.ushmm.org/content/en/article/bulgaria	facts only	high
+USHMM_JASENOVAC	USHMM, Holocaust Encyclopedia: Jasenovac	encyclopedia.ushmm.org/content/en/article/jasenovac	facts only	high
+JEDWABNE	Polish Radio, 10 July 2026, on the inquiry of the Institute of National Remembrance (R. Ignatiew, 2000 to 2003) and the work of A. Żbikowski	polskieradio.pl/395/7784/Artykul/3707179	facts only	medium
+IPN_VOLHYNIA	Institute of National Remembrance: Neighbours' blood. Genocide in Volhynia and Galicia 1943-1945 (exhibition, English)	bydgoszcz.ipn.gov.pl/download/324/881388	facts only	high
+IPN_LWOW	PAP on the closed inquiry of the Institute of National Remembrance, Katowice, into the NKVD's murders in the prisons of Lwów (Polish)	dzieje.pl/node/128161	facts only	high
+DZIEJE_TORZ	PAP: 70th and 73rd anniversary of the murders at Torzeniec, with a witness and the text of the monument (Polish)	dzieje.pl/node/2212; node/11165	facts only	high
+YAHAD_SZCZ	Yahad-In Unum, map of execution sites: Szczucin; 25 Jews shot after they had buried Polish soldiers whom Germans had murdered	yahadmap.org/en/szczucin-lesser-poland-poland/village-1239	facts only	medium
+YAHAD_BT	Yahad-In Unum, map of execution sites: Bila Tserkva, with the testimony of the SS officer in command	yahadmap.org/en/bila-tserkva-kyiv/village-1971	facts only	high
+EHRI	European Holocaust Research Infrastructure, online course: Lieutenant Groscurth's report of 21 August 1941	training.ehri-project.eu/node/78	facts only	high
+DH_VINKT	La Dernière Heure, 26 May 2015: Le massacre de Vinkt, with a German soldier who saw it	dhnet.be/archives-journal/2015/05/26	facts only	medium
+ROH	Roll-of-Honour: Le Paradis, the text of the Ministry of Defence	roll-of-honour.com/Overseas/leparadis.html	facts only	medium
+HISTORYNET	HistoryNet: the Wormhoudt massacre, 80 years ago	historynet.com/undying-bravery-the-wormhoudt-massacre-80-years-ago	facts only	medium
+ILPOST	Il Post, 16 February 2023: Domenikon, after V. Sinapi, Domenikon 1943 (Italian)	ilpost.it/2023/02/16/strage-domenikon-seconda-guerra-mondiale-grecia	facts only	medium
+KLATT	W. Klatt: Progress of Agricultural Recovery in Germany, 7th International Conference of Agricultural Economists (1949), pp. 202-203 and 212-213, from the statistical handbook of the German Minister of Food	ageconsearch.umn.edu/record/209441	facts only	high
+BRECHER	Zwangsarbeit in Worms (project of the University of Mainz on forced labour in Rhineland-Palatinate): official rations of Soviet workers from October 1942	zwangsarbeit.rlp.geschichte.uni-mainz.de/Forschung_Brecher.pdf	facts only	high
+GLAUNING	C. Glauning, Stiftung Saechsische Gedenkstaetten: rations of Soviet workers and prisoners raised to those of other prisoners in August 1944	stsg.de/cms/sites/default/files/dateien/texte/Glauning.pdf	facts only	high
+USHMM_ANTIJ	USHMM, Holocaust Encyclopedia: Anti-Jewish Legislation in Prewar Germany	encyclopedia.ushmm.org/content/en/article/anti-jewish-legislation-in-prewar-germany	facts only	high
+USHMM_ROMA33	USHMM, Holocaust Encyclopedia: Persecution of Roma (Gypsies) in Prewar Germany, 1933-1939	encyclopedia.ushmm.org/content/en/article/persecution-of-roma-gypsies-in-prewar-germany-1933-1939	facts only	high
+USHMM_CAMPS	USHMM, Holocaust Encyclopedia: Concentration Camps, 1933-39	encyclopedia.ushmm.org/content/en/article/concentration-camps-1933-39	facts only	high
+USHMM_DACHAU	USHMM, Holocaust Encyclopedia: Dachau	encyclopedia.ushmm.org/content/en/article/dachau	facts only	high
+USHMM_SACHS	USHMM, Holocaust Encyclopedia: Sachsenhausen	encyclopedia.ushmm.org/content/en/article/sachsenhausen	facts only	high
+USHMM_BUCH	USHMM, Holocaust Encyclopedia: Buchenwald	encyclopedia.ushmm.org/content/en/article/buchenwald	facts only	high
+USHMM_ARYAN	USHMM, Holocaust Encyclopedia: Aryanization	encyclopedia.ushmm.org/content/en/article/aryanization	facts only	high
+USHMM_KRIST	USHMM, Holocaust Encyclopedia: Kristallnacht	encyclopedia.ushmm.org/content/en/article/kristallnacht	facts only	high
+USHMM_REFUGEES	USHMM, Holocaust Encyclopedia: German Jewish Refugees, 1933-1939	encyclopedia.ushmm.org/content/en/article/german-jewish-refugees-1933-1939	facts only	high
+USHMM_STERIL	USHMM, Holocaust Encyclopedia: Forced Sterilization: A Form of Nazi Persecution	encyclopedia.ushmm.org/content/en/article/forced-sterilization-a-form-of-nazi-persecution	facts only	high
+USHMM_BIO	USHMM, Holocaust Encyclopedia: The Biological State: Nazi Racial Hygiene, 1933-1939	encyclopedia.ushmm.org/content/en/article/the-biological-state-nazi-racial-hygiene-1933-1939	facts only	high
+USHMM_AFRO	USHMM, Holocaust Encyclopedia: Afro-Germans during the Holocaust	encyclopedia.ushmm.org/content/en/article/afro-germans-during-the-holocaust	facts only	high
+WEINDLING	P. Weindling, American Journal of Public Health 2022, on the sterilisation of the children of the Rhineland; seen as a search extract	pmc.ncbi.nlm.nih.gov/articles/PMC8802574	facts only	medium
+USHMM_P175	USHMM, Holocaust Encyclopedia: Paragraph 175 and the Nazi Campaign against Homosexuality	encyclopedia.ushmm.org/content/en/article/paragraph-175-and-the-nazi-campaign-against-homosexuality	facts only	high
+BARCH_175	Bundesarchiv: Die Gründung der Reichszentrale zur Bekämpfung der Homosexualität und der Abtreibung	bundesarchiv.de/themen-entdecken/online-entdecken/dokumente-zur-zeitgeschichte	facts only	high
+DHM_175	DHM, LeMO: Die Verfolgung von Homosexuellen	dhm.de/lemo/kapitel/ns-regime/ausgrenzung-und-verfolgung/homosexuellenverfolgung.html	facts only	high
+GRAU	G. Grau (ed.): The Hidden Holocaust?, chapter The Consequences: 5,310 men convicted in 1936, 8,562 in 1938, 22,143 in the three years; seen as a search extract	doi.org/10.4324/9781315073880	facts only	medium
+WP_RAB	English Wikipedia: Reichsautobahn (citing Schütz and Gruber, Lärmer, Vahrenkamp and others)	en.wikipedia.org/wiki/Reichsautobahn	facts only	medium
+WP_RAB_DE	German Wikipedia: Reichsautobahn	de.wikipedia.org/wiki/Reichsautobahn	facts only	medium
+PETZINA	D. Petzina: Die Mobilisierung deutscher Arbeitskräfte vor und während des Zweiten Weltkrieges, Vierteljahrshefte für Zeitgeschichte 18 (1970)	ifz-muenchen.de/heftarchiv/1970_4_6_petzina.pdf	facts only	high
+CAMB_WALL	The Construction of the Westwall, 1938: An Exemplar for National Socialist Policymaking, Central European History; the decree of 22 June 1938 seen as a search extract	cambridge.org/core/journals/central-european-history	facts only	medium
+LPB_WALL	Landeszentrale für politische Bildung Rheinland-Pfalz: Der Westwall II; seen as a search extract, the server was busy	lpb.rlp.de/fileadmin/user_upload/52418_Westwall_II_kompl-end-web-ro.pdf	facts only	medium
+DHM_ASR	DHM, LeMO: Die "Aktion Arbeitsscheu Reich" 1938	dhm.de/lemo/kapitel/ns-regime/ausgrenzung-und-verfolgung/aktion-arbeitsscheu-reich-1938.html	facts only	high
+BUCH_ASR	Buchenwald Memorial: Mass arrests	buchenwald.de/en/geschichte/chronologie/konzentrationslager/massenverhaftungen	facts only	high
+BORAK	M. Borák: Události křišťálové noci (on the borderlands of the Czech lands in autumn 1938)	mecislavborak.cz/dokumenty/publikace/sborniky/28-Udalosti_kristalove_noci.pdf	facts only	medium
+BENDA	J. Benda: on the German Social Democratic party and the refugees from the occupied borderlands, Paginae historiae 20/1 (2012), National Archives, Prague	nacr.cz/wp-content/uploads/2024/05/PH_20_1_2012_Benda.pdf	facts only	high
+TAZ_SUDETEN	taz: Jahrestag des Münchner Abkommens (2023), on the Sudeten German Social Democrats	taz.de/Jahrestag-des-Muenchner-Abkommens/!5959920	facts only	medium
+WP_SUDETEN	English Wikipedia: The Holocaust in the Sudetenland (citing Osterloh, Gruner, Kocourek, Frankl)	en.wikipedia.org/wiki/The_Holocaust_in_the_Sudetenland	facts only	medium
+WP_DSAP	English Wikipedia: German Social Democratic Workers' Party in the Czechoslovak Republic	en.wikipedia.org/wiki/German_Social_Democratic_Workers%27_Party_in_the_Czechoslovak_Republic	facts only	medium
+FRUS35	Foreign Relations of the United States 1935, volume II: of German trade 6 to 7 per cent brings free foreign exchange; seen as a search extract	search.library.wisc.edu/digital/AVOF447LRWI4Q58U	public domain	medium
+HARRISON_D	M. Harrison and R. W. Davies: The Soviet Military-Economic Effort during the Second Five-Year Plan (1933-1937), Europe-Asia Studies 49 (1997), postprint, tables 2, A-3 and A-6	warwick.ac.uk/markharrison/public/eas97a_postprint.pdf	facts only	high
+POSTAN_2	M. M. Postan: British War Production (HMSO, 1952), chapter 2 and table 3	ibiblio.org/hyperwar/UN/UK/UK-Civil-WarProduction	Crown copyright, facts only	high
+TRUELLE	J. Truelle on French aircraft production: some 30 a month early in 1938, about 800 in May 1940; seen as a search extract	see note	facts only	medium
+WP_LOANS	English Wikipedia: Marriage loan (law of 1 June 1933; 1,121,000 loans by the end of 1938, 800,000 of them on condition that the wife gave up her work)	en.wikipedia.org/wiki/Marriage_loan	facts only	medium
+USHMM_SPAIN	USHMM, Holocaust Encyclopedia: Spanish Civil War	encyclopedia.ushmm.org/content/en/article/spanish-civil-war	facts only	high
+USHMM_VIENNA	USHMM, Holocaust Encyclopedia: Vienna	encyclopedia.ushmm.org/content/en/article/vienna	facts only	high
+USHMM_CZECHO	USHMM, Holocaust Encyclopedia: Czechoslovakia	encyclopedia.ushmm.org/content/en/article/czechoslovakia	facts only	high
+USHMM_STLOUIS	USHMM, Holocaust Encyclopedia: Voyage of the St. Louis	encyclopedia.ushmm.org/content/en/article/voyage-of-the-st-louis	facts only	high
+USHMM_K36	USHMM, Holocaust Encyclopedia: 1936: Key Dates	encyclopedia.ushmm.org/content/en/article/1936-key-dates	facts only	high
+USHMM_K37	USHMM, Holocaust Encyclopedia: 1937: Key Dates	encyclopedia.ushmm.org/content/en/article/1937-key-dates	facts only	high
+USHMM_K38	USHMM, Holocaust Encyclopedia: 1938: Key Dates	encyclopedia.ushmm.org/content/en/article/1938-key-dates	facts only	high
+USHMM_K39	USHMM, Holocaust Encyclopedia: 1939: Key Dates	encyclopedia.ushmm.org/content/en/article/1939-key-dates	facts only	high
+DHM_CONDOR	DHM, LeMO: Die Legion Condor	dhm.de/lemo/kapitel/ns-regime/aussenpolitik/legion-condor	facts only	high
+WERTH	N. Werth, Sciences Po, Mass Violence and Resistance: The NKVD Mass Secret Operation no. 00447 (August 1937 to November 1938)	sciencespo.fr/mass-violence-war-massacre-resistance	facts only	high
+RUIZ	J. Ruiz: The Red Terror and the Spanish Civil War (Cambridge 2014), excerpt	assets.cambridge.org/97811070/54547/excerpt	facts only	high
+HUGHES	M. Hughes: The banality of brutality, English Historical Review 2009; read by the armies agent	academic.oup.com/ehr	facts only	high
+TOLEDO	City of Toledo and Asociación Manuel Azaña: report on the burials of 1936; read by the armies agent	see data/oob/sources.tsv	facts only	medium
+WP_ETHIOPIA	Wikipedia: Second Italo-Ethiopian War	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_YEKATIT	Wikipedia: Yekatit 12, with the figure of I. L. Campbell (2017)	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_BADAJOZ	Wikipedia: Badajoz massacre	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_PARACUELLOS	Wikipedia: Paracuellos massacres	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_GUERNICA	Wikipedia: Bombing of Guernica	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_CZECH	Wikipedia: German occupation of Czechoslovakia, with the figures of Hitler's speech	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_CONSCR	Wikipedia: Conscription in Germany; the term of two years of August 1936 is from memory	en.wikipedia.org	CC BY-SA text, facts only	medium
+SJB37	Statistisches Jahrbuch für das Deutsche Reich 1937: foreign trade by goods and countries, 1936 (pp. 252-256)	digi.bib.uni-mannheim.de/fileadmin/statjahrb/514401303_1937	official statistics, facts only	high
+SJB39	Statistisches Jahrbuch für das Deutsche Reich 1939/40: unemployment by month 1929 to 1940 (p. 389), employment (p. 374), iron, steel and metals 1932 to 1938 (pp. 170-173), foreign trade (pp. 268-273)	digi.bib.uni-mannheim.de/fileadmin/statjahrb/514401303_1939	official statistics, facts only	high
+RITSCHL	A. Ritschl: Die deutsche Zahlungsbilanz 1936-1941 und das Problem des Devisenmangels vor Kriegsbeginn, Vierteljahrshefte für Zeitgeschichte 39 (1991), tables 1 to 4	ifz-muenchen.de/heftarchiv/1991_1_4_ritschl.pdf	facts only	high
+GHDI	B. Sösemann (ed.): Propaganda, vol. 2 (2011), document 521: arms spending 1928 to 1943, in German History in Documents and Images	germanhistorydocs.org/de/deutschland-nationalsozialismus-1933-1945/ghdi:image-5237	facts only	medium
+HOMZE_S	Aircraft made 1933 to 1939: 368, 1,968, 3,183, 5,112, 5,606, 5,235, 8,295, as given after E. Homze, Arming the Luftwaffe (seen only as a search extract; MURRAY has the last two)	see note	facts only	medium
+PW_FUEL	German fuel statistics: sources of oil 1938 to 1943 (C. Ankerstjerne from the USSBS)	panzerworld.com/german-fuel-statistics	facts only	high
+WP_NKVD	Wikipedia: NKVD prisoner massacres	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_EVENTS	Wikipedia, articles on the single massacres named in the text; read by the armies agent. A better source is wanted for each	en.wikipedia.org	CC BY-SA text, facts only	medium
 IPN_TANNENBERG	Institute of National Remembrance, Poznań: Operation Tannenberg, Einsatzgruppen in Poland 1939, five charts	eng.ipn.gov.pl/download/2/47692/INFOGRAPHICSOTEN05.pdf	facts only	high
 YV_EG	Yad Vashem, Shoah Resource Center: Einsatzgruppen	wwv.yadvashem.org/yv/pdf-drupal/Einsatzgruppen.pdf	facts only	high
 JEDYNAK	K. Jedynak: German repressions in the Częstochowa area during the Second World War, Totalitarian and 20th Century Studies (Pilecki Institute, 2019), pp. 404-420	totalitarianstudies.instytutpileckiego.pl	facts only	high

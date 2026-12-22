@@ -3,6 +3,7 @@
 // hand changes later, one that was lost does not change at all, and what it was to become lacks its men.
 #include "campaign.hpp"
 #include <algorithm>
+#include <sstream>
 
 namespace campaign {
 
@@ -21,6 +22,28 @@ void refit(Unit& u, const Type& t, int type, float full, float machines) {
 }
 }  // namespace
 
+// Some rows of the data are what a war did to an army and not what a staff decided. They wait for their cause.
+bool Campaign::caused(const std::string& needs) const {
+    std::istringstream in(needs);
+    std::string what, who;
+    in >> what, std::getline(in >> std::ws, who);
+    uint8_t n = 0;
+    for (size_t i = 1; i < nations.size(); ++i) if (!who.empty() && nations[i].name == who) n = uint8_t(i);
+    if (what == "fallen") return n && nations[n].fallen;
+    if (what == "peace") return n && !war(n);
+    if (what == "invaded") {                                    // the enemy stands on its own land, and a tenth of its army is gone
+        if (!n || !war(n) || int64_t(nations[n].dead + nations[n].prisoners) * 10 < nations[n].start) return false;
+        for (int c : ground->landCells) if (law[size_t(c)] == n && enemies(n, owner[size_t(c)])) return true;
+        return false;
+    }
+    if (what == "lost") {                                       // all of them destroyed, or under half their men
+        std::istringstream ids(who);
+        for (std::string id; ids >> id;) for (auto& u : units) if (u.id == id && !u.gone_() && u.men * 2 >= u.start) return false;
+        return true;
+    }
+    return true;
+}
+
 void Campaign::arrivals() {
     if (hour % 24 != 6) return;
     joined.resize(later.size()), changed.resize(changes.size());
@@ -32,7 +55,7 @@ void Campaign::arrivals() {
 
     for (size_t i = 0; i < changes.size(); ++i) {
         const Change& c = changes[i];
-        if (changed[i] || hour < c.hour) continue;
+        if (changed[i] || hour < c.hour || (!c.needs.empty() && !caused(c.needs))) continue;
         if (int h = staff(c.id); h >= 0) {
             Hq& q = hqs[size_t(h)];
             if (c.what == Change::Rename) say(Event::Note, q.nation, q.cell, 0, q.name + " is now " + c.name, true).hq = h, q.name = c.name;
@@ -60,6 +83,8 @@ void Campaign::arrivals() {
         if (u.gone_()) { changed[i] = 2; continue; }
         if (c.what == Change::Rename) { u.name = c.name, changed[i] = 1; continue; }
         if (!calm(u, hour - c.hour) && u.state != State::Mobilising) continue;                          // tomorrow, then
+        if (c.what >= Change::Into && c.what != Change::Furlough && home && u.nation == home.nation && !ends(u, c)) continue;
+        const int guns = u.guns;
         if (c.what == Change::Convert) {
             const float full = float(u.men) / float(std::max(1, u.start)), machines = types[size_t(u.type)].tanks ? std::min(1.0f, float(u.tanks + u.broken) / float(types[size_t(u.type)].tanks)) : full;
             const int men = u.men, start = u.start;
@@ -76,13 +101,25 @@ void Campaign::arrivals() {
             nations[u.nation].start -= u.start;
             u.endCell = u.cell, u.endHour = hour, put(n, -1), u.state = State::Disbanded, u.men = 0, u.tanks = u.broken = u.guns = 0, u.next = u.assault = -1, u.path.clear(), u.nextTarget = -1;
         }
+        if (home && u.nation == home.nation && !u.gone_()) home.countedGuns += u.guns - guns;          // another establishment is no loss
         changed[i] = 1;
     }
+    inherit();
     rebuild();
 
     for (size_t k = 0; k < later.size(); ++k) {
         if (joined[k] || raised(later[k])) continue;            // its country's economy forms it, when it can
         Unit u = later[k];
+        if (auto q = std::find_if(rebuilt.begin(), rebuilt.end(), [&](const Rebuilt& r) { return r.id == u.id; }); q != rebuilt.end()) {
+            // Put together from what is left of others: two weeks after they were lost [ours], whatever the day. No loss, no such division.
+            std::string need = q->invaded ? "invaded " + nations[u.nation].name : "lost";
+            if (!q->invaded) for (auto& f : q->from) need += " " + f;
+            const std::string key = "forming " + u.id;
+            const auto began = left.find(key);
+            if (began == left.end()) { if (war(u.nation) && caused(need)) left[key] = hour; continue; }
+            if (hour < began->second + 14 * 24) continue;
+            u.ready = hour;
+        }
         // Raised from others: when the last of them has ended, though it may still be training. Otherwise on its day.
         int from = 0, open = 0, have = 0;
         for (size_t i = 0; i < changes.size(); ++i) if (changes[i].what == Change::Into && std::find(changes[i].into.begin(), changes[i].into.end(), u.id) != changes[i].into.end() && staff(changes[i].id) < 0) {
@@ -96,7 +133,7 @@ void Campaign::arrivals() {
         int cell = room(u.cell, u.nation);
         if (cell < 0 || !friends(u.nation, owner[size_t(cell)])) {
             cell = -1;
-            for (auto& q : ground->cities) if (q.capital && q.country == u.nation && friends(u.nation, owner[size_t(q.cell)])) cell = room(q.cell, u.nation);
+            for (auto& q : ground->cities) if (q.capital && country(q) == u.nation && friends(u.nation, owner[size_t(q.cell)])) cell = room(q.cell, u.nation);
         }
         if (cell < 0 || !friends(u.nation, owner[size_t(cell)])) continue;
         u.cell = u.target = cell;

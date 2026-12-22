@@ -25,7 +25,7 @@ def over(cx, r, a0, a1, n, z0): return [(cx + math.cos(math.radians(a0 + (a1 - a
 
 
 # Opel Blitz 3,6-36 S, 3 t, 4x2: length 6.02, width 2.265, height of the cab 2.175 to 2.30, wheelbase 3.60 m, tyres 7.25-20 or 190-20 (0.93 m), body 3.5 by 2.1 m
-# (Wikipedia, Opel Blitz; truck-encyclopedia.com; proportions of the cab from side views there and photographs). Height with the tilt, 2.8 m: from photographs.
+# (de.wikipedia, Opel Blitz: 6.07 by 2.265 by 2.115, wheelbase 3.60; truck-encyclopedia.com: 5.95 to 6.02 long; proportions of the cab from side views there and photographs). Height with the tilt, 2.8 m: from photographs.
 def blitz(v, load='tilt', slats=False):
     h = v.part('hull'); L = v.level; ax = 1.97; k = dict(axles=[(ax, .80, 0), (-1.63, .80, .24)], r=.465, bed=(-3.0, .02))
     wheels(v, k['axles'], .465, .195); underside(h, k)
@@ -54,26 +54,10 @@ def blitz(v, load='tilt', slats=False):
 
 
 def loads(v, h, load, bed, top, bows=4, mat='tilt'):
-    """What a lorry carries: a tilt, men's benches, or a load to see."""
-    x0, x1, hw, z, zs = bed; L = v.level; rnd = random.Random(v.name + load); l = x1 - x0
+    """What a lorry carries: a tilt, a load under a lashed sheet, or nothing: then the game may load it."""
+    x0, x1, hw, z, zs = bed; L = v.level; l = x1 - x0
     if load.startswith('tilt'): tilt(h, x0 + .01, x1 - .01, hw + .02, zs - .03, zs + (top - zs) * .58, top, bows, mat, open_back=load == 'tilt_open')
-    if load == 'men':
-        for s in (1, -1): h.box(x0 + .15, x1 - .1, min(s * (hw - .10), s * (hw - .42)), max(s * (hw - .10), s * (hw - .42)), z + .40, z + .44, 'boards', 1)
-        n = int((l - .3) / .52)
-        for s, a in ((1, 0), (-1, n)):
-            for i in range(n): v.place(f'seat_{2 + a + i}', (x1 - .40 - i * .52, s * (hw - .28), z + .44), (0, -s, 0))
-    if load == 'crates':
-        for i in range(int((l - .3) / .66)) if L < 2 else ():
-            for y in (-.62, -.22, .20, .62):
-                n = rnd.choice((1, 2, 2, 3, 3))
-                for q in range(n): crate(h, x1 - .42 - i * .66 + rnd.uniform(-.02, .02), y + rnd.uniform(-.02, .02), z + q * .285, turn=rnd.uniform(-4, 4))
-        if L >= 2: h.box(x0 + .1, x1 - .08, -hw + .15, hw - .1, z, z + .70, 'crate', 3, 'z-')
-    if load == 'drums':
-        if L == 3: h.box(x0 + .1, x1 - .1, -hw + .10, hw - .10, z, z + .87, 'paint', 3, 'z-')
-        for i in range(int((l - .2) / .62)):
-            for y in (-.68, 0, .68):
-                if rnd.random() < .92: barrel_(h, x1 - .38 - i * .62, y, z)
-        if L == 2: h.box(x0 + .1, x1 - .1, -hw + .10, hw - .10, z, z + .87, 'paint', 2, 'z-')
+    if load == 'open': v.place('load', ((x0 + x1) / 2, 0, z))                    # the game puts boxes, drums, benches with men or kit on it
     if load == 'sheet':                                          # a load under a lashed sheet
         pts = [(x0 + .10, hw - .08, zs - .05), (x1 - .08, hw - .08, zs - .05), (x0 + .35, hw * .72, zs + .52), (x1 - .30, hw * .70, zs + .62), (x0 + l * .45, hw * .55, zs + .78), (x0 + .5, hw * .2, zs + .66)]
         if L == 3: pts = pts[:5]
@@ -83,55 +67,79 @@ def loads(v, h, load, bed, top, bows=4, mat='tilt'):
             for s in (1, -1): h.tube([(x, s * (hw + .01), zs - .3), (x, s * (hw - .08), zs - .02), (x, s * hw * .74, zs + .55 + .02)], .010, 3, 'rope', 0, caps=False)
 
 
-# Mercedes-Benz L 3000: 6.24 by 2.35 by 2.60 m, wheelbase 3.80 m, upright radiator, high wooden body over its own mudguards
-# (truck-encyclopedia.com; proportions from a side and front view there).
+def flat_bonnet(p, st, louvres=16):
+    """A bonnet of flat plates with a crease along the shoulder and a low ridge: st = [(x, half width, z foot, z shoulder, z ridge)] from the back forward."""
+    rings = []
+    for x, w, z0, zs, zt in st: half = [(w, z0), (w, zs), (w * .86, zs + (zt - zs) * .62), (.05, zt)]; rings.append([(x, y, z) for y, z in half] + [(x, -y, z) for y, z in reversed(half)])
+    p.loft(rings, 'paint', 3)
+    (xb, wb, b0, b1, _), (xf, wf, f0, f1, _) = st[0], st[-1]
+    for s in p.mirror():
+        with p.at(plate((xf, wf, f0), (xb, wb, b0), (xf, wf, f1), (.5, .5))):
+            l = xf - xb; h = f1 - f0
+            for i in range(louvres): x = -l * .36 + l * .66 * i / (louvres - 1); p.box(x - .009, x + .007, -h * .24, h * .24, 0, .008, 'gap', -1, 'z-'); p.box(x + .007, x + .018, -h * .24, h * .24, 0, .014, 'paint', -1, 'z-')
+            p.line([(-l * .48, h * .40), (l * .48, h * .40)], .010, closed=False, z=.004)
+
+
+# Mercedes-Benz L 3000: 6.255 by 2.35 by 2.60 m, wheelbase 3.80 m; all of it upright and square: a tall radiator in a frame, a creased bonnet, a cab with straight walls and a nearly
+# upright screen, high wooden body over its own mudguards (truck-encyclopedia.com; proportions from a side and front view and a photograph there).
 def mercedes(v, load='tilt'):
     h = v.part('hull'); L = v.level; ax = 2.24; k = dict(axles=[(ax, .84, 0), (-1.56, .82, .25)], r=.475, bed=(-3.1, .46), frame=.78, nose=3.09)
     wheels(v, k['axles'], .475, .20, holes=8, rim=.64); underside(h, k)
-    bonnet(h, [(1.36, 1.36, .62, .80, 1.44, 1.72), (2.0, 2.0, .42, .80, 1.40, 1.60), (2.62, 2.62, .33, .74, 1.36, 1.53)], louvres=18)
-    grille(h, 2.63, 2.63, .28, .28, .80, 1.42, 11)
-    with h.at(frame((2.62, 0, 1.0), (1, 0, 0))): h.line([(math.cos(a / 16 * 6.2832) * .12, math.sin(a / 16 * 6.2832) * .12 + .12) for a in range(16)], .016, 'chrome', z=.016)
-    cab(h, [(.52, 1.42, .84, .80), (.52, 1.42, .84, 1.62), (.55, 1.26, .74, 2.10), (.58, 1.18, .66, 2.22), (.72, 1.0, .44, 2.29)], corner=.18)
+    flat_bonnet(h, [(1.40, .50, .78, 1.44, 1.66), (2.62, .36, .78, 1.38, 1.56)], 18)
+    h.box(2.60, 2.70, -.39, .39, .74, 1.58, 'paint', 2, top=(2.60, 2.70, -.35, .35)); h.convex([(x, s * .35, 1.575) for x in (2.60, 2.70) for s in (1, -1)] + [(x, 0, 1.65) for x in (2.60, 2.70)], lod=1)
+    with h.at(frame((2.701, 0, 1.14), (1, 0, 0))):
+        h.poly([(-.30, -.36, .002), (.30, -.36, .002), (.29, .36, .002), (-.29, .36, .002)], 'gap', -1)
+        for i in range(11): x = -.27 + .054 * i; h.box(x - .005, x + .005, -.35, .35, .002, .007, 'steel', -1, 'z-')
+        for i in range(13): y = -.33 + .055 * i; h.box(-.29, .29, y - .005, y + .005, .002, .0085, 'steel', -1, 'z-')
+        h.line([(math.cos(a / 20 * 6.2832) * .15, math.sin(a / 20 * 6.2832) * .15 + .10) for a in range(20)], .018, 'chrome', z=.014)
+        h.box(-.15, .15, .09, .11, .002, .015, 'chrome', -1, 'z-')            # a plain badge: the maker's star is his trade mark
+        h.rect(.66, .80, w=.022, mat='chrome', z=.010)
+    cab(h, [(.50, 1.46, .88, .80), (.50, 1.46, .88, 1.58), (.50, 1.38, .85, 2.16), (.50, 1.44, .84, 2.22), (.52, 1.40, .78, 2.29), (.62, 1.28, .55, 2.33)], corner=.09)
     for s in h.mirror():
-        path = [(2.78, .60)] + over(ax, .60, 22, 150, 6, .60) + [(1.50, .62)]
-        mudguard(h, path, .42, 1.06, .06, keep=(0, 2, 4, 6, 7) if L == 1 else (0, 2, 5, 7))
-        mudguard(h, over(-1.56, .62, 15, 165, 6, .56), .60, 1.12, .04, keep=(0, 2, 3, 5) if L == 1 else (0, 2, 3, 5))
-        h.box(.58, 1.50, .80, 1.06, .57, .61, 'dark', 1)
-        h.box(-.32, .10, .74, 1.02, .58, .90, 'paint', 1)
-        if L == 0: h.poly([(2.78, .43, .62), (2.6, .43, .98), (2.24, .43, 1.18), (1.8, .43, 1.02), (1.6, .43, .7)][::-1], 'paint', 0)
-    for s in (1, -1): headlamp(h, (2.66, s * .56, 1.13), .105, stalk=.10, lod=1); h.tube([(2.98, s * 1.05, .70), (2.98, s * 1.05, 1.25)], .010, 3, 'white', 0)
-    bumper(h, 3.13, 1.05, .70, .12)
+        mudguard(h, [(2.86, .66), (2.80, .92), (2.60, 1.07), (2.24, 1.12), (1.92, 1.06), (1.70, .84), (1.56, .62)], .42, 1.08, .035, keep=(0, 2, 4, 6) if L else None)
+        mudguard(h, over(-1.56, .62, 15, 165, 6, .56), .60, 1.12, .04, keep=(0, 2, 3, 5))
+        h.box(.52, 1.58, .82, 1.08, .57, .61, 'dark', 1); h.box(-.32, .10, .74, 1.02, .58, .90, 'paint', 1)
+        h.box(1.38, 1.40, .90, 1.04, 1.74, 1.96, 'dark', 0)                                                                # mirror
+    for s in (1, -1): headlamp(h, (2.74, s * .60, 1.16), .115, stalk=.12, lod=1); h.tube([(2.98, s * 1.05, .70), (2.98, s * 1.05, 1.30)], .010, 3, 'white', 0)
+    bumper(h, 3.13, 1.08, .70, .13, bend=.02)
     with h.at(frame((3.132, 0, .70), (1, 0, 0))): number_plate(h)
-    body(h, -3.12, .46, 1.16, 1.30, .78, 5, 4)
+    body(h, -3.12, .42, 1.16, 1.30, .78, 5, 4)
     if L < 2:
         h.lathe([(0, .46), (.05, .475), (.16, .475), (.18, .30), (.12, .26), (.12, 0)], v.seg(12), (-.45, .62, 1.05), 'z', ['rubber'] * 3 + ['paint'] * 2, 0); h.tube([(-.75, -.86, .78), (.05, -.86, .78)], .19, v.seg(8), 'paint', 1)
         for x in (-2.6, -.75, .2):
             for s in (1, -1): h.box(x - .04, x + .04, s * .40 - .05, s * .40 + .05, .84, 1.26, 'dark', 0, 'z+ z-')
     with h.at(frame((-3.14, .72, 1.10), (-1, 0, 0))): number_plate(h, .36, .16); h.box(.55, .65, -.04, .04, 0, .04, 'red', -1)
-    loads(v, h, load, (-3.12, .46, 1.13, 1.30, 2.08), 2.98, 4, 'canvas')
-    v.place('hitch', (-3.2, 0, .78), (-1, 0, 0)); v.place('exhaust', (-1.0, -.6, .5), (-1, -.3, 0)); v.place('seat_driver', (.90, .38, 1.35)); v.place('seat_1', (.90, -.38, 1.35))
+    loads(v, h, load, (-3.12, .42, 1.13, 1.30, 2.08), 2.98, 4, 'canvas')
+    v.place('hitch', (-3.2, 0, .78), (-1, 0, 0)); v.place('exhaust', (-1.0, -.6, .5), (-1, -.3, 0)); v.place('seat_driver', (.86, .40, 1.35)); v.place('seat_1', (.86, -.40, 1.35))
 
 
-# Ford G 917 T (3 t, 1939): 6.4 by 2.25 m, wheelbase 3.99 m: numbers from memory of the V 3000 family, unchecked; the oval front from photographs.
+# Ford G 917 T (3 t, 1939): 6.35 by 2.25 m and a wheelbase of 4.01 m are those of its successor V 3000 S (truck-encyclopedia.com). The round one: an egg-shaped grille with level bars standing on its
+# point (parts of the 1939 lorry on icm.com.ua), a bonnet like a barrel, lamps sunk in full mudguards, a cab like a loaf.
 def ford(v, load='tilt'):
-    h = v.part('hull'); L = v.level; ax = 2.16; k = dict(axles=[(ax, .80, 0), (-1.74, .80, .24)], r=.46, bed=(-3.15, .28), nose=3.01)
+    h = v.part('hull'); L = v.level; ax = 2.22; k = dict(axles=[(ax, .80, 0), (-1.79, .80, .24)], r=.46, bed=(-3.15, .28), nose=3.02)
     wheels(v, k['axles'], .46, .19, holes=10, rim=.62); underside(h, k)
-    bonnet(h, [(1.42, 1.38, .60, .74, 1.36, 1.68), (2.05, 2.02, .44, .72, 1.36, 1.64), (2.62, 2.54, .34, .66, 1.24, 1.56), (2.80, 2.70, .22, .66, 1.14, 1.42)], louvres=6)
-    grille(h, 2.806, 2.735, .15, .17, .74, 1.28, 13, horizontal=True)
-    cab(h, [(.38, 1.44, .86, .58), (.38, 1.44, .86, 1.62), (.44, 1.16, .74, 2.08), (.50, 1.06, .64, 2.20), (.62, .90, .44, 2.25)], corner=.24)
+    bonnet(h, [(1.40, 1.34, .66, .74, 1.24, 1.68), (1.95, 1.92, .50, .72, 1.18, 1.63), (2.50, 2.46, .37, .66, 1.10, 1.54), (2.80, 2.72, .27, .62, 1.04, 1.42), (2.92, 2.82, .14, .64, .98, 1.26)], louvres=0, seam=False)
+    with h.at(plate((2.93, -.3, .64), (2.93, .3, .64), (2.80, -.3, 1.36), (.5, .5))):                    # the egg, broad end up
+        egg = [(math.sin(q) * (.235 + .045 * math.cos(q)), math.cos(q) * .36) for q in [2 * math.pi * i / 22 for i in range(22)]][::-1]
+        h.loft([[(x, y, -.16) for x, y in egg], [(x, y, .010) for x, y in egg]] if L == 0 else [[(x, y, -.16) for x, y in egg[::3]], [(x, y, .010) for x, y in egg[::3]]], 'gap', 1, 'hi'); h.line(egg, .024, 'chrome', z=.018)
+        for i in range(12):
+            y = -.31 + .054 * i; w = math.sqrt(max(0, 1 - (y / .36) ** 2)) * (.235 + .045 * y / .36) - .012; h.box(-w, w, y - .010, y + .010, .010, .017, 'chrome', -1, 'z-')
+        h.box(-.012, .012, -.35, .35, .012, .024, 'chrome', -1, 'z-')
+    cab(h, [(.30, 1.44, .84, .58), (.28, 1.48, .90, 1.10), (.30, 1.44, .88, 1.60), (.38, 1.12, .74, 2.06), (.46, 1.0, .62, 2.20), (.62, .82, .36, 2.27)], corner=.32, sill=2)
     for s in h.mirror():
-        path = [(2.84, .60)] + over(ax, .62, 20, 140, 7, .55) + [(1.48, .72), (1.30, .56)]
-        mudguard(h, path, .42, 1.04, .10, keep=(0, 2, 4, 6, 9) if L == 1 else (0, 2, 5, 9)); h.box(.34, 1.34, .84, 1.02, .50, .56, 'paint', 1)
-        if L == 0: h.poly([(2.82, .44, .62), (2.68, .44, .9), (2.40, .44, 1.1), (2.1, .44, 1.17), (1.7, .44, 1.0), (1.5, .5, .7)][::-1], 'paint', 0)
-        h.lathe([(-.16, 0), (-.13, .06), (-.02, .105), (.02, .10), (.03, 0)][0 if L == 0 else 1:], v.seg(9), (2.58, .72, 1.12), 'x', ['paint', 'paint', 'paint', 'lamp'][0 if L == 0 else 1:], 1)
-    bumper(h, 3.05, 1.0, .58, .13)
-    with h.at(frame((3.052, 0, .58), (1, 0, 0))): number_plate(h)
-    body(h, -3.15, .28, 1.12, 1.10, .52, 3, 5)
+        for i in range(4): h.tube([(2.40, .44, 1.02 + .055 * i), (1.72, .585, 1.02 + .055 * i)], .012, 4, 'chrome', -1)
+        path = [(2.88, .58)] + over(ax, .63, 24, 128, 7, .55) + [(1.62, .82), (1.30, .56)]
+        mudguard(h, path, .40, 1.08, .16, keep=(0, 2, 4, 6, 9) if L == 1 else (0, 2, 5, 9)); h.box(.26, 1.34, .86, 1.04, .50, .56, 'paint', 1)
+        if L == 0: h.poly([(2.86, .42, .60), (2.72, .42, .9), (2.44, .42, 1.12), (2.12, .42, 1.18), (1.72, .42, .98), (1.5, .5, .7)][::-1], 'paint', 0)
+        h.lathe([(-.34, 0), (-.24, .07), (-.06, .125), (.03, .125), (.045, .10), (.055, 0)] if L == 0 else [(-.24, .05), (.03, .12), (.05, 0)], v.seg(10), (2.62, .80, 1.0), 'x', ['paint', 'paint', 'paint', 'chrome', 'lamp'] if L == 0 else ['paint', 'lamp'], 1)
+    bumper(h, 3.06, 1.02, .56, .15, bend=.16, mat='chrome')
+    with h.at(frame((3.062, 0, .56), (1, 0, 0))): number_plate(h)
+    body(h, -3.15, .22, 1.12, 1.10, .52, 3, 5)
     if L < 2:
-        h.tube([(-.70, -.84, .74), (0, -.84, .74)], .20, v.seg(8), 'paint', 1); h.box(-.4, .1, .72, 1.0, .58, .88, 'paint', 1); h.lathe([(0, .44), (.05, .455), (.16, .455), (.18, .28), (.12, .24), (.12, 0)], v.seg(12), (-2.72, 0, .76), 'z', ['rubber'] * 3 + ['paint'] * 2, 0)
+        h.tube([(-.75, -.84, .74), (-.05, -.84, .74)], .20, v.seg(8), 'paint', 1); h.box(-.45, .05, .72, 1.0, .58, .88, 'paint', 1); h.lathe([(0, .44), (.05, .455), (.16, .455), (.18, .28), (.12, .24), (.12, 0)], v.seg(12), (-2.72, 0, .76), 'z', ['rubber'] * 3 + ['paint'] * 2, 0)
     with h.at(frame((-3.17, .72, .90), (-1, 0, 0))): number_plate(h, .36, .16); h.box(.55, .65, -.04, .04, 0, .04, 'red', -1)
-    loads(v, h, load, (-3.15, .28, 1.09, 1.10, 1.62), 2.78, 4, 'canvas')
-    v.place('hitch', (-3.2, 0, .74), (-1, 0, 0)); v.place('exhaust', (-1.0, -.6, .5), (-1, -.3, 0)); v.place('seat_driver', (.80, .38, 1.32)); v.place('seat_1', (.80, -.38, 1.32))
+    loads(v, h, load, (-3.15, .22, 1.09, 1.10, 1.62), 2.78, 4, 'canvas')
+    v.place('hitch', (-3.2, 0, .74), (-1, 0, 0)); v.place('exhaust', (-1.0, -.6, .5), (-1, -.3, 0)); v.place('seat_driver', (.72, .40, 1.32)); v.place('seat_1', (.72, -.40, 1.32))
 
 
 # An older lorry of about 1930 (the kind of a Magirus M 30 or Hansa-Lloyd): square cab, upright screen, flat mudguards. 5.9 by 2.2 m. No single type: a free composition.
@@ -153,9 +161,9 @@ def old(v, load='sheet'):
     v.place('hitch', (-3.0, 0, .74), (-1, 0, 0)); v.place('exhaust', (-1.0, -.6, .5), (-1, -.3, 0)); v.place('seat_driver', (.85, .38, 1.34)); v.place('seat_1', (.85, -.38, 1.34))
 
 
-# Krupp L 2 H 143 'Protze', Kfz. 70 with benches and Kfz. 69 (tractor of the 3.7 cm gun): 5.10 by 1.93 by 1.96 m (hood down), wheelbase 2.445 + 0.910 m, track 1.565 m
-# (Wikipedia, Krupp Protze; lonesentry.com). A flat twin-row engine, hence the falling nose; spare wheels at the sides roll over humps. Measured on side views (truck-encyclopedia.com).
-def krupp(v, load='men'):
+# Krupp L 2 H 143 'Protze', Kfz. 70 for a squad (its benches are a load the game puts in) and Kfz. 69 (tractor of the 3.7 cm gun): 5.10 by 1.93 by 1.96 m (hood down), wheelbase 2.445 + 0.910 m, track 1.565 m
+# (Wikipedia; truck-encyclopedia.com; track from lonesentry.com). A flat twin-row engine, hence the falling nose; spare wheels at the sides roll over humps. Measured on side views (truck-encyclopedia.com).
+def krupp(v, load='open'):
     from armoured_cars import guard
     from halftracks import windscreen, tow_hook
     h = v.part('hull'); L = v.level; r = .42
@@ -173,7 +181,7 @@ def krupp(v, load='men'):
     if L == 3: [h.poly([(1.3, a, .98), (2.35, a, .98), (2.35, b, .98), (1.3, b, .98)], lod=3) for a, b in ((.42, .96), (-.96, -.42))]; h.box(.05, 1.18, -.90, .90, .55, .95, 'leather', 3, 'z-')
     h.box(.05, 1.18, -.66, .66, .60, .66, 'boards', 2); h.box(1.10, 1.18, -.66, .66, .60, 1.30, 'paint', 2, 'z-'); windscreen(h, 1.12, 1.30, .64, .50, .10)
     if L < 2:
-        steering(h, (.74, .33, 1.24), .20, 40)
+        steering(h, (.84, .33, 1.37), .20, 40)
         for y in (.33, -.33): seat(h, .40, y, 1.04, .52, .48, .46, 'leather')
     # The body
     x0, x1, hw, z, zt = -2.21, .02, .95, 1.06, 1.62
@@ -181,11 +189,10 @@ def krupp(v, load='men'):
     if L == 0:
         for s in h.mirror():
             with h.at(frame(((x0 + x1) / 2, hw + .001, (z + zt) / 2), (0, 1, 0))): h.line([(-.55, -.24), (-.55, .24)], closed=False); h.line([(.55, -.24), (.55, .24)], closed=False)
-    if load == 'men':
-        for s in (1, -1): h.box(x0 + .1, x1 - .1, min(s * .50, s * .88), max(s * .50, s * .88), z + .38, z + .44, 'leather', 1)
-        for i in range(8): s = 1 if i < 4 else -1; v.place(f'seat_{i + 2}', (x1 - .38 - (i % 4) * .50, s * .68, z + .44), (0, -s, 0))
+    if load == 'open':
+        v.place('load', ((x0 + x1) / 2, 0, z))
         h.tube([(x0 + .06, -.9, zt + .07), (x0 + .06, .9, zt + .07)], .09, v.seg(7), 'canvas', 1)
-    else: tilt(h, x0 + .01, x1 - .01, hw + .015, zt - .03, zt + .30, zt + .60, 4, 'tilt', open_back=True)
+    elif load == 'tilt': tilt(h, x0 + .01, x1 - .01, hw + .015, zt - .03, zt + .30, zt + .60, 4, 'tilt', open_back=True)
     with h.at(T(x0 - .12, 0, .60)): tow_hook(h)
     with h.at(frame((x0 - .02, .60, .92), (-1, 0, 0))): number_plate(h, .30, .15); h.box(.24, .34, -.04, .04, 0, .04, 'red', -1)
     v.place('hitch', (x0 - .22, 0, .60), (-1, 0, 0)); v.place('exhaust', (-.4, -.7, .45), (-1, -.3, 0)); v.place('seat_driver', (.42, .33, 1.04)); v.place('seat_1', (.42, -.33, 1.04))
@@ -193,13 +200,13 @@ def krupp(v, load='men'):
 
 KINDS = {        # the game picks among GermanTruck, .1, .2 ... by chance
     'GermanTruck': (lambda v: blitz(v, 'tilt'), 'german1939', (2.2, 3.3, .1)),
-    'GermanTruck.1': (lambda v: blitz(v, 'crates'), 'field', (4.1, 8.3, .2)),
+    'GermanTruck.1': (lambda v: blitz(v, 'open'), 'field', (4.1, 8.3, .2)),
     'GermanTruck.2': (lambda v: mercedes(v, 'tilt'), 'field', (3.1, 6.3, .6)),
     'GermanTruck.3': (lambda v: ford(v, 'tilt_open'), 'civil_brown', (6.6, 4.4, .9)),
     'GermanTruck.4': (lambda v: old(v, 'sheet'), 'civil_green', (1.9, 5.4, .3)),
-    'GermanTruck.5': (lambda v: blitz(v, 'men'), 'german1939', (7.7, 1.3, .4)),
-    'GermanTruck.6': (lambda v: mercedes(v, 'drums'), 'german1939', (11.1, 2.3, .6)),
-    'GermanTruck.8': (lambda v: krupp(v, 'men'), 'german1939', (4.8, 7.3, .5)),
+    'GermanTruck.5': (lambda v: blitz(v, 'open'), 'german1939', (7.7, 1.3, .4)),
+    'GermanTruck.6': (lambda v: mercedes(v, 'open'), 'german1939', (11.1, 2.3, .6)),
+    'GermanTruck.8': (lambda v: krupp(v, 'open'), 'german1939', (4.8, 7.3, .5)),
     'GermanTruck.9': (lambda v: krupp(v, 'tilt'), 'german1939', (10.2, 3.9, .2)),
     'GermanTruck.7': (lambda v: old(v, 'tilt'), 'civil_blue', (8.9, 5.0, .7)),
 }

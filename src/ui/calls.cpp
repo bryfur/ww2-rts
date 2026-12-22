@@ -40,7 +40,7 @@ bool Ui::goToCall(app::View& v, app::Game& g) {
     if (callAt_.x == 0 && callAt_.y == 0) return false;
     if (backDist_ <= 0) back_ = {v.camera.x, v.camera.y}, backDist_ = v.camera.dist;       // the way back is to where one was before the first of them
     Spot at = callAt_;
-    const bool field = g.now() && std::hypot(at.x - g.scene.x - 11000, at.y - g.scene.y - 11000) < 20000;
+    const bool field = g.now() && at.x > extent_.x && at.y > extent_.y && at.x < extent_.x + extent_.w && at.y < extent_.y + extent_.h;
     if (field) {
         double near = 1500;
         for (auto& c : g.before()->companies) if (c.fired && (c.side == g.player || c.seen >= 600)) {
@@ -62,6 +62,7 @@ bool Ui::goBack(app::Game& g) {
 // N: as fast as it can be followed, until something happens; an hour at most in the field, on the map a day.
 void Ui::runOn(app::Game& g) {
     if (onFrom_ >= 0) { stopRun(g, ""); return; }
+    ++ran_;
     onFrom_ = g.minutes(), onNotes_ = notes_.size(), onNews_ = news_.size(), onPapers_ = g.papers.size(), onLosses_ = 0;
     onOrders_ = 0;
     if (g.now()) for (size_t i = 0; i < g.before()->companies.size(); ++i) if (own(g, int(i))) onOrders_ += g.before()->companies[i].told.at >= 0, onLosses_ += g.before()->companies[i].men;

@@ -22,7 +22,7 @@ std::vector<Clash> clashes(const campaign::Campaign& c, uint8_t nation);        
 
 struct Row { std::string type, company, role; int count = 0; };                 // data/oob/company_layout.tsv
 // company_types.tsv, and behind them the staffs, columns and hospitals of support_units.tsv, cut into companies: those have a `service`.
-struct Kind { std::string name, branch, weapons, vehicles; int men = 0; uint8_t nation = 0; bool inGame = false; std::string service; int horses = 0; int type = -1; };        // type: sim::types, if the battle knows it
+struct Kind { std::string name, branch, weapons, vehicles; int men = 0; uint8_t nation = 0; bool inGame = false; std::string service; int horses = 0; int type = -1; int march = 0, lorries = 0; };        // march: metres a minute; lorries: those that carry it and pull its guns, 0 on foot and with horses. type: sim::types, if the battle knows it
 struct Support { std::string type; int kind = 0, count = 0; };                 // of a division type, by structure.tsv: an index into Layout::kinds
 // Where a part of a division really stood on 1 September 1939 at 04:45: positions.tsv. Regiment and battalion count as company_layout.tsv does; 0: not said.
 struct Part { std::string unit, job; int regiment = 0, battalion = 0; double x = 0, y = 0, faceX = 1, faceY = 0, width = 3000; bool line = false; int cell = -1; };       // map metres; line: holds or attacks, else it waits; cell: where the war has the division then
@@ -59,7 +59,7 @@ Field raise(map::World& world, deploy::Chart& chart, const Layout& layout, campa
 // The hand-made battle of Mokra as a sector of the war: 4th Panzer Division and the Volhynian brigade.
 Tie joinMokra(campaign::Campaign& c, const sim::Battle& b, const scenario::Scene& scene);
 // The ground of a scene, for a battle loaded from a file. False if the name says nothing to this program.
-bool ground(map::World& world, const std::string& scene, sim::Battle& b, scenario::Scene& at);
+bool ground(map::World& world, const std::string& scene, sim::Battle& b, scenario::Scene& at, deploy::Chart* chart = nullptr);       // chart: quicker, and the same
 // At any time, also in the middle. The divisions' men behind the line are counted in.
 campaign::Outcome settle(const campaign::Campaign& c, const Tie& t, const sim::Battle& b);
 

@@ -22,6 +22,7 @@ uint32_t signOf(sim::Branch b) {
     case Branch::Tankette: return 8;
     case Branch::Engineer: return 9;
     case Branch::Train: return 10;
+    case Branch::AntiAir: return 12;                            // 11: those behind the line
     }
     return 0;
 }
@@ -51,6 +52,7 @@ void Counters::gather(app::View& v, const app::Game& g, const Stage& stage) {
     auto chosen = [&](int i) { return open && std::find(g.selected.begin(), g.selected.end(), i) != g.selected.end(); };
     for (size_t i = 0; i < seen.size(); ++i) {
         const sim::Company &p = a.companies[i], &c = b.companies[i];
+        if (field.tracks[i].cast->nameless) continue;            // people on the road, nobody's troops
         if (m.f < 1 ? p.gone() : c.gone()) continue;             // it goes when the picture has shown it go
         const float known = knows(stage, g.player, int(i));
         if (known < 300) continue;
@@ -77,7 +79,7 @@ void Counters::gather(app::View& v, const app::Game& g, const Stage& stage) {
     auto stateOf = [&](int i) -> uint32_t {
         switch ((m.f < 1 ? a : b).companies[size_t(i)].state) { case sim::State::Stalled: return 1; case sim::State::Withdrawing: return 2; case sim::State::Routed: return 3; default: return 0; }
     };
-    auto colour = [&](int i) { const Nation n = field.tracks[size_t(i)].cast->nation; return n == German ? kFieldGrey : n == Polish ? kPolishRed : kSovietRed; };
+    auto colour = [&](int i) { const Nation n = field.tracks[size_t(i)].cast->nation; return g.shade(n == German ? kFieldGrey : n == Polish ? kPolishRed : kSovietRed); };
 
     std::vector<Node> groups;                                   // battalions first, then clusters of them
     for (size_t n = 0; n < b.battalions.size(); ++n) {

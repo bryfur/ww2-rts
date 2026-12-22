@@ -73,10 +73,10 @@ def turret(M):
                 with t.of(rivet=.075): t.face([i[k], i[(k + 1) % n], j[(k + 1) % n], j[k]])
             for a, b, c, d in ((0, 1, 6, 7), (1, 2, 5, 6), (2, 3, 4, 5)): t.face([j[a], j[b], j[c], j[d]])
         with t.frame((-.06, 0, 1.756), (1, 0, -.176), (.176, 0, 1)):   # roof hatch in two leaves, and the aiming slit
-            t.panel(-.28, .20, -.34, -.01, .02); t.panel(-.28, .20, .01, .34, .02)
+            t.panel(-.28, .20, -.34, -.01, .02); o = [(-.28, .01), (.20, .01), (.20, .34), (-.28, .34)]; opening(t, [(-.26, .03), (.18, .03), (.18, .32), (-.26, .32)]); lid(t, o, .35, -110, .02, axis='x', more=lambda h: h.handle(-.05, .12))
             for y in (-.355, .355):
                 for x in (-.18, .10): t.hinge(x, y, .10, .014)
-            t.handle(-.05, -.12); t.handle(-.05, .12)
+            t.handle(-.05, -.12)
         with t.frame((.30, 0, 1.692), (1, 0, -.176), (.176, 0, 1)): t.panel(-.08, .05, -.12, .12, .03, .01)
         for s in (1, -1):
             with t.frame((.02, s * .515, 1.50), (1, 0, 0), (0, s, .26)):
@@ -93,7 +93,7 @@ def turret(M):
         with g.at((.13, 0, 0)): g.lathe([(.05, 0), (.045, .10), (.03, .11)], 8, 'x')
     b = M.part('barrel', (tx, gy, tz), 'gun', recoil=.03)
     with b.at((tx, gy, tz)), b.of('steel'): barrel(b, [(.20, .026), (.42, .026), (.43, .016), (.60, .014), (.605, .020), (.64, .020)], .006, 7)
-    M.place('muzzle', (tx + .64, gy, tz), 'gun'); M.place('muzzle_mg', (tx + .64, gy, tz), 'gun'); M.place('hatch_commander', (cx - .14, cy, 1.80), 'turret')
+    M.place('muzzle', (tx + .64, gy, tz), 'gun'); M.place('muzzle_mg', (tx + .64, gy, tz), 'gun'); M.place('hatch_commander', (cx - .10, cy + .17, 1.77), 'turret')
 
 
 def make():

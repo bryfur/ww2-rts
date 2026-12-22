@@ -1,10 +1,14 @@
-// The economy alone, from September 1939 to May 1945.
+// The economy alone, from the day its files describe to May 1945.
 //   out/economy                     run with the historical decisions and compare with the sourced figures
 //   out/economy --report            print the report of every month;  --month 1940-05  only that one
 //   out/economy --table             the main figures by month, tab-separated
 //   out/economy --series A,B,...    any series of history.tsv or compare.cpp, such as power,manned,armed,supplied,airpower
 //   out/economy --shops             factory floor by branch, its plan and what held each branch back, by month
 //   out/economy --set KEY=VALUE     hold a decision at a value from the first day (repeatable);  --from YYYY-MM-DD  from that day
+//   out/economy --conference        the steel conference of every quarter: what each office asks, gets and cannot do
+//   out/economy --start 1936-01-01  begin there, with the files of data/nation/1936-01-01
+//   out/economy --wait YYYY-MM-DD   from that day on nothing of history comes any more, no war and no new decision: Germany waits;
+//                                   --orders N: with it, N infantry divisions more every autumn
 //   out/economy --until YYYY-MM-DD  stop early;  --keys  list what can be decided;  --data DIR
 //   out/economy --fit               look for the shares of steel and floor that follow history, and write them to choices_history.tsv
 #include "nation/compare.hpp"
@@ -38,9 +42,9 @@ void shopTable(const Economy& e) {
 }  // namespace
 
 int main(int argc, char** argv) {
-    std::string folder = findData(argv[0]), only, series;
-    bool report = false, rows = false, look = false, keys = false, shops = false;
-    int until = dayOf({1945, 5, 8}), from = 0;
+    std::string folder = findData(argv[0]), only, series, start = "1939-09-01";
+    bool report = false, rows = false, look = false, keys = false, shops = false, steel = false;
+    int until = dayOf({1945, 5, 8}), from = 0, wait = 1 << 30, orders = 0;
     std::vector<std::pair<std::string, int64_t>> held;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
@@ -51,10 +55,14 @@ int main(int argc, char** argv) {
         else if (a == "--series") series = next();
         else if (a == "--fit") look = true;
         else if (a == "--shops") shops = true;
+        else if (a == "--conference") steel = true;
         else if (a == "--keys") keys = true;
         else if (a == "--data") folder = next();
+        else if (a == "--start") start = next();
         else if (a == "--until") { if (!readDate(next(), until)) { std::fprintf(stderr, "bad date\n"); return 2; } }
         else if (a == "--from") { if (!readDate(next(), from)) { std::fprintf(stderr, "bad date\n"); return 2; } }
+        else if (a == "--wait") { if (!readDate(next(), wait)) { std::fprintf(stderr, "bad date\n"); return 2; } }
+        else if (a == "--orders") orders = std::atoi(next().c_str());
         else if (a == "--set") {
             std::string s = next();
             size_t eq = s.find('=');
@@ -64,12 +72,26 @@ int main(int argc, char** argv) {
     }
     Files f;
     std::string error;
-    if (!load(folder, f, error)) { std::fprintf(stderr, "%s\n", error.c_str()); return 1; }
+    if (!load(folder, f, error, start)) { std::fprintf(stderr, "%s\n", error.c_str()); return 1; }
     for (auto& h : held) { Policy p; if (!set(p, *f.data, h.first, h.second)) { std::fprintf(stderr, "unknown decision %s; --keys lists them\n", h.first.c_str()); return 2; } }
     if (keys) { for (auto& k : list(f.start, *f.data)) std::printf("%s\t%lld\n", k.first.c_str(), static_cast<long long>(k.second)); return 0; }
     if (look) return fit(folder, f) ? 0 : 1;
+    if (wait < 1 << 30) {                                       // what trade and markets brought until then they go on bringing: the curves of the last month of peace
+        std::erase_if(f.events, [&](auto& c) { return c.day >= wait; }), std::erase_if(f.choices, [&](auto& c) { return c.day >= wait; });
+        const int infantry = f.data->type("infantry");
+        for (int y = dateOf(wait).year; orders > 0 && infantry >= 0 && y < 1946; ++y) if (const int d = dayOf({y, 8, 1}); d >= wait) f.choices.push_back({d, "raise." + f.data->types[size_t(infantry)].id, orders, "ours", ""});
+    }
 
-    Economy e = run(f, until, [&](Economy& x) { if (x.today() >= from) for (auto& h : held) set(x.policy, *f.data, h.first, h.second); });
+    Economy e = run(f, until, [&](Economy& x) { if (x.today() >= from) for (auto& h : held) set(x.policy, *f.data, h.first, h.second);
+        if (steel && quarterBegins(x.today())) {
+            const Conference c = conference(x, x.policy);
+            int64_t all = 0;
+            for (auto& o : c.office) all += o.asks;
+            std::printf("%s: %lld t of steel a month, %lld asked\n", monthName(monthOf(x.today())).c_str(), static_cast<long long>(c.steel / 1000), static_cast<long long>(all / 1000));
+            for (int o = 0; o < kOffices; ++o) std::printf("  %-10s asks %7lld gets %7lld  %s\n", kOfficeName[o], static_cast<long long>(c.office[o].asks / 1000), static_cast<long long>(c.office[o].gets / 1000), c.office[o].without.c_str());
+        }
+    });
+    if (steel) return 0;
     if (!series.empty()) {
         std::vector<std::string> ids;
         for (size_t i = 0; i <= series.size();) { size_t c = std::min(series.find(',', i), series.size()); ids.push_back(series.substr(i, c - i)), i = c + 1; }

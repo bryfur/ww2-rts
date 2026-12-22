@@ -18,12 +18,14 @@ to license.
 | 75 mm wz. 02/26 | 10-12 a minute, 593 m/s | Wikipedia "Armata 75 mm wz.02/26" |
 | 7.5 cm KwK 37 | 385 m/s | Wikipedia "7.5 cm KwK 37" |
 | 10.5 cm leFH 18 | 6-8 a minute, 470 m/s | Wikipedia "10.5 cm leFH 18" |
+| Vowels of the singing and cheering | resonances of men's voices: a 730, 1090, 2440 Hz; o 570, 840, 2410; u 300, 870, 2240; e 530, 1840, 2480; i 270, 2290, 3010 | Peterson and Barney, "Control Methods Used in a Study of the Vowels", 1952, from memory |
+| Shells and bullets in flight | time, height and speed at the end | src/physics/flight.cpp and its sources |
 | Engines | Panzer I A four cylinders, I B and II six, IV twelve | Wikipedia "Panzer I", "Panzer II", "Panzer IV" |
 | Dive bombers | Ju 87, as the battle has them; whether they carried sirens in September 1939 is not settled, so the howl is modest | no source yet |
 
 Bursts and rounds a minute of a whole company in action (`src/sound/fire.cpp`), loudness (`src/sound/director.cpp`)
-and the shape of every sound are ours. The dates and places in the table of fronts in `director.cpp` are from general
-knowledge of the campaign and still need a source.
+and the shape of every sound are ours. The thunder over the horizon comes from
+wherever the war in the game is being fought.
 
 ## Recordings that were measured
 
@@ -45,3 +47,6 @@ reads, and no copies in this repository. They were downloaded from Wikimedia Com
 
 No recording was found of the rifles, machine guns, guns, tanks or aircraft themselves. Those follow the facts above and
 general knowledge of such sounds. Nobody has listened to any of them yet.
+
+Men singing and cheering are made by program too, and the two tunes are ours. They are off (`Bus::Voices` at 0) until
+somebody has judged by ear whether they sound true. Single shouts were tried and left out: every overtone in line, a machine.

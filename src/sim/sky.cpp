@@ -3,6 +3,7 @@
 #include <cmath>
 
 namespace sim {
+enum { pBombX = 45, pBombY };                        // beside 40 to 44, which stand as numbers below
 
 float Battle::light() const {
     const int t = tick % 1440;                                  // half an hour or so of twilight on either side
@@ -32,7 +33,7 @@ float Battle::clear(int32_t ax, int32_t ay, int32_t bx, int32_t by) const {
 }
 
 void Battle::sky() {
-    bombed.clear();
+    bombed.clear(), bursts.clear();
     std::erase_if(smokes, [&](const Smoke& s) { return s.until <= tick; });
     for (Smoke& s : smokes) if (!s.fixed) s.x += weather.windX, s.y += weather.windY;
     std::erase_if(fires, [&](const FireTask& f) { return f.end <= tick; });
@@ -65,11 +66,15 @@ void Battle::bomb(const Strike& s) {
         const float open = c.moving ? 1.0f : 0.8f - 0.65f * float(c.dug) / 1000;
         Harm& h = harm(j);
         h.noise += int32_t(near * 3 * kPart);
-        if (!(q.flags & fHard)) h.men += int32_t(near * 0.8f * open * kPart), tally[byBombs].men[int(c.side)] += double(near * 0.8f * open);
+        if (!(q.flags & fHard)) h.men += int32_t(near * 0.8f * open * kPart), besides[byBombs].men[int(c.side)] += double(near * 0.8f * open);
         else for (int k = 0, n = draw(near * 0.05f, c.id, 41, int(key % 1000)); k < n; ++k) h.broken[int(unit(c.id, 42, k) * kKinds)]++;
         return false;
     });
     bombed.push_back({s.side, tick, x / 10, y / 10, s.aircraft});
+    if (beats > 1) for (int k = 0; k < s.aircraft; ++k) {       // each its own aim, some hundred metres off
+        auto off = [&](int purpose) { return int32_t((unit(key, purpose, k) + unit(key, purpose, k + 100) + unit(key, purpose, k + 200) - 1.5f) * 210); };
+        tear(-1, -1, Torn::Load, x / 10 + off(pBombX), y / 10 + off(pBombY));
+    }
     burn(x / 10, y / 10);
 }
 
@@ -80,6 +85,7 @@ void Battle::burn(int32_t x, int32_t y) {
             const int32_t u = x + i * 60, v = y + j * 60;
             for (const Smoke& s : smokes) if (std::abs(s.x - u) < 200 && std::abs(s.y - v) < 200) return;
             smokes.push_back({u, v, 110, tick + 60 + int(unit(uint32_t(u * 31 + v), 43, 0) * 60), true});
+            if (beats > 1) for (int q = -2; q <= 2; ++q) for (int p = -2; p <= 2; ++p) if (p * p + q * q <= 4) kindle(u + p * Torn::kCell, v + q * Torn::kCell);
             return;
         }
 }

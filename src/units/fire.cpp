@@ -1,4 +1,5 @@
 #include "fire.hpp"
+#include "physics/flight.hpp"
 #include <cstring>
 #include "units_fire_vert.h"
 #include "units_fire_frag.h"
@@ -45,14 +46,15 @@ void Fire::dust(const app::Game& g, Stage& stage, int i) {
         const bool vehicle = it.role == Item::Fighting;
         if (t.left(k, m.f) || it.model == Bicycle || !(vehicle || it.role == Item::Transport || (it.role == Item::Mount && k % 3 == 0)) || o.far <= 55 * m.secs / 60) continue;
         if (!visible(share, t.seed, uint32_t(k), it)) continue;
-        const uint32_t h = hashOf(t.seed, uint32_t(k), 41);
+        const uint32_t h = whoIs(t.seed, k);
         float x, y, yaw;
         bool moving;
         field.at(i, k, m.f, size, x, y, yaw, moving);
         if (!moving) continue;
         // It hangs over the road where it was raised.
-        const float far = o.far, gone = far * std::clamp((m.f - o.t0) / o.dt, 0.0f, 1.0f), gap = (vehicle ? 3.0f : 3.4f) * std::exp2(std::floor(std::log2(size)));      // in steps, or every cloud would be another as the camera glides
+        const float far = o.far, gone = far * o.share(m.f), gap = (vehicle ? 3.0f : 3.4f) * std::exp2(std::floor(std::log2(size)));      // in steps, or every cloud would be another as the camera glides
         const double phase = double(o.gone + gone) / gap, whole = std::floor(phase);
+        const float stirs = std::clamp(o.far / (o.dt * m.secs) / 6, 0.12f, 1.0f);       // at a walk hoofs and wheels raise little; ours
         const int n = int(float(vehicle ? 10 : it.role == Item::Transport ? 9 : 6) * (vehicle ? 3.0f : 3.4f) * size / gap);
         float sx, sy, sh, qx, qy, qh;
         bool go;
@@ -64,9 +66,9 @@ void Fire::dust(const app::Game& g, Stage& stage, int i) {
             else if (o.led) { const Spot e = Field::behind(t, o, back - gone, size); qx = e.x, qy = e.y; }          // from the beat before
             else qx = sx - std::cos(o.h0) * (back - gone), qy = sy - std::sin(o.h0) * (back - gone);
             Vec3 e = from(m, qx, qy, 0);
-            e.x += wind_.x * u * 4 * size + (chance(p) - 0.5f) * size, e.y += wind_.y * u * 4 * size + (chance(hashOf(p, 2)) - 0.5f) * size, e.z += (0.5f + 2.2f * u) * size;
-            if (powder_ > dry_) puff(e, (1.0f + 1.8f * u) * size, 0.92f, 0.94f, 0.98f, 0.20f * powder_ * (1 - u) * ramp(0, 0.15f, u), p);
-            else puff(e, (1.2f + 2.6f * u) * size, 0.80f, 0.72f, 0.55f, 0.24f * dry_ * (1 - u) * ramp(0, 0.15f, u), p);
+            e.x += wind_.x * u * 4 * size + (chance(p) - 0.5f) * size, e.y += wind_.y * u * 4 * size + (chance(hashOf(p, 2)) - 0.5f) * size, e.z += (0.3f + 0.2f * stirs + 2.2f * u * stirs) * size;
+            if (powder_ > dry_) puff(e, (1.0f + 1.8f * u) * size, 0.92f, 0.94f, 0.98f, 0.20f * powder_ * stirs * (1 - u) * ramp(0, 0.15f, u), p);
+            else puff(e, (1.2f + 2.6f * u) * size, 0.80f, 0.72f, 0.55f, 0.24f * dry_ * stirs * (1 - u) * ramp(0, 0.15f, u), p);
         }
     }
 }
@@ -144,7 +146,7 @@ void Fire::shots(const app::Game& g, Stage& stage) {
     using sound::Arm;
     for (const Volley& v : field.volleys) {
         const double start = v.from;
-        if (m.reel->since(start) < 0 || m.reel->since(double(v.until)) > double(kSmokeLife) * 1.1 + 1) continue;
+        if (m.reel->since(start) < 0 || m.reel->since(double(v.until) + 45) > double(kSmokeLife) + 1) continue;      // a shell may be in the air for 45 seconds
         for (size_t c = 0; c + 1 < v.first.size(); ++c) {
             if (v.first[c] == v.first[c + 1] || c >= field.tracks.size()) continue;
             const Track& t = field.tracks[c];
@@ -154,18 +156,20 @@ void Fire::shots(const app::Game& g, Stage& stage) {
                 const sound::Shot& s = r.s;
                 const double fired = start + double(s.at);
                 const float age = float(m.reel->since(fired));  // seconds on screen
-                if (age < 0 || s.chance >= sound::share(m.reel->times(fired))) continue;
-                const float stretch = float(m.reel->stretch(fired)), flight = std::clamp(s.flight / stretch, 0.3f, s.arm == Arm::Mortar ? 30.0f : 25.0f);      // by the pace it was fired at
-                const float since = sound::small(s.arm) ? age - std::min(flight, 1.6f) : float(m.reel->since(fired + double(s.flight)));
+                if (age < 0 || (!s.kill && s.chance >= sound::share(m.reel->times(fired)))) continue;
+                const auto since = float(m.reel->since(fired + double(s.flight)));        // it struck
+                if (since > kSmokeLife) continue;
                 const uint32_t h = hashOf(uint32_t(c), uint32_t(v.from), uint32_t(s.chance * 1.6e7f) + s.gun);
-                if (age < 3.2f && m.people > 0.3f) muzzle(r, t, m, age, flight, h, share > 0 && r.item >= 0 && visible(share, t.seed, size_t(r.item), t.cast->items[size_t(r.item)]));
+                const bool seen = share > 0 && r.item >= 0 && visible(share, t.seed, size_t(r.item), t.cast->items[size_t(r.item)]);
+                if (age < 3.2f && m.people > 0.3f) muzzle(r, t, m, age, h, seen);
+                if (since < 2.2f && m.people > 0.3f) path(r, t, m, fired, h, seen);
                 if (since >= 0 && since < kSmokeLife) strike(s, m, since, h);
             }
         }
     }
 }
 
-void Fire::muzzle(const Round& r, const Track& t, const Moment& m, float age, float flight, uint32_t h, bool seen) {
+void Fire::muzzle(const Round& r, const Track& t, const Moment& m, float age, uint32_t h, bool seen) {
     using sound::Arm;
     const sound::Shot& s = r.s;
     const Vec3 base = from(m, s.x, s.y, 0);
@@ -191,23 +195,64 @@ void Fire::muzzle(const Round& r, const Track& t, const Moment& m, float age, fl
             if (s.arm >= Arm::Gun75Short) puff({at.x - ca * w, at.y - sa * w, at.z - r.up * size * 0.8f}, (1 + 2 * std::sqrt(u)) * w, 0.78f, 0.69f, 0.52f, 0.35f * (1 - u), hashOf(h, 7));
         }
     }
-    // Tracers: of direct fire, one bullet in three. Of somebody unseen only the last part of the way.
-    const bool direct = small ? burst || chance(h) < 0.2f : s.arm <= Arm::Gun37 && s.arm != Arm::Mortar ? true : s.armour || s.arm == Arm::Gun75Short;
-    if (!direct || r.item < 0) return;
-    const Vec3 end = from(m, s.tx, s.ty, 0.6f + 1.4f * chance(hashOf(h, 13)));
-    const Vec3 way{end.x - at.x, end.y - at.y, end.z - at.z};
-    const float far = length(way), quick = std::min(flight, 1.6f), len = std::min(far * 0.4f, (small ? 24.0f : 30.0f) * std::sqrt(size));
+}
+
+// Everything flies as src/physics has worked it out for its gun and range, by the game's clock, and lands when the battle says.
+// One bullet in three is a tracer; a shell is seen as a glint, near its ends and at the top of its arc. Of somebody unseen only
+// the last part of the way, for nobody shall learn from it where he stands.
+void Fire::path(const Round& r, const Track& t, const Moment& m, double fired, uint32_t h, bool seen) {
+    using sound::Arm;
+    const sound::Shot& s = r.s;
+    const bool small = sound::small(s.arm), burst = s.rounds > 1, direct = small ? burst || chance(h) < 0.2f : s.arm != Arm::Mortar && s.arm < Arm::Gun75;
+    if (!direct && small) return;
+    const Vec3 end = from(m, s.tx, s.ty, s.armour ? 0.6f + 1.2f * chance(hashOf(h, 13)) : small ? 1.2f * chance(hashOf(h, 13)) : 0.1f), rough = from(m, s.x, s.y, 1);
+    const float near_ = std::min(length(end), length(rough)), off = length({(end.x + rough.x) / 2, (end.y + rough.y) / 2, (end.z + rough.z) / 2});
+    if (std::min(near_, off) > kFigureReach) return;
+    const float size = r.item >= 0 ? Field::drawnAs(t, size_t(r.item), m.f, drawnSize(length(rough))) : 1;
+    const Vec3 at = from(m, s.x + r.ox * size, s.y + r.oy * size, r.up * size), way{end.x - at.x, end.y - at.y, end.z - at.z};
+    const float far = std::hypot(way.x, way.y), stretch = float(m.reel->stretch(m.t)), gone = float(m.t - fired);
     if (far < 5) return;
-    for (int q = 0; q < std::min<int>(small ? s.rounds : 1, 14); q += 3) {
-        const float a = age - 0.075f * float(q);
-        if (a < 0 || a > quick + 0.2f) continue;
-        const float head = std::min(a / quick * far, far), tail = std::max(0.0f, std::min(a / quick * far - len, far));
-        if (head - tail < 1 || (!seen && tail < far * 0.55f)) continue;
-        const float thick = small ? 0.05f : 0.09f, wide = thick * std::sqrt(size) / (land_->frame.pixel * d), k = tail / far, l = (head - tail) / far;
+    const float ux = way.x / far, uy = way.y / far;
+    const physics::Flight f = physics::flightOf(s.arm, far);
+    const float eye = 0.034f * stretch;                         // so long a thing in flight leaves its mark on the eye, seconds of the game
+    auto streak = [&](Vec3 a, Vec3 b, float thick, float r_, float g_, float b_, float strength) {     // from tail to head
+        const Vec3 mid{(a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2};
+        const float d = length(mid), wide = thick * std::sqrt(drawnSize(d)) / (land_->frame.pixel * std::max(d, 1.0f));
+        if (d > kFigureReach || !m.sees(mid.x, mid.y, mid.z, length({b.x - a.x, b.y - a.y, b.z - a.z}))) return;
         // It is drawn a pixel wide at least; thinner ones fade instead.
-        const float bright = (small ? 7.0f : 10.0f) * std::clamp(wide * 1.6f, 0.16f, 1.0f) * (1 - 0.85f * ramp(2500, 5500, d));
-        const float jx = (chance(hashOf(h, uint32_t(q), 3)) - 0.5f) * far * 0.012f;
-        add(Streak, {at.x + (way.x - sa * jx) * k, at.y + (way.y + ca * jx) * k, at.z + way.z * k}, thick * std::sqrt(size), rgba(1, small ? 0.62f : 0.75f, small ? 0.28f : 0.45f, 1), bright, h, {(way.x - sa * jx) * l, (way.y + ca * jx) * l, way.z * l});
+        add(Streak, a, thick * std::sqrt(drawnSize(d)), rgba(r_, g_, b_, 1), strength * std::clamp(wide * 1.6f, 0.16f, 1.0f) * (1 - 0.85f * ramp(2500, 5500, d)), h, {b.x - a.x, b.y - a.y, b.z - a.z});
+    };
+    for (int q = 0; q < std::min<int>(small ? s.rounds : 1, 14); q += 3) {
+        const float a = gone - 0.075f * stretch * float(q), over = a - s.flight;
+        if (a < 0) break;
+        const float jx = small ? (chance(hashOf(h, uint32_t(q), 3)) - 0.5f) * far * 0.012f : 0;
+        if (over < 0 || over < eye) {
+            const float head = std::min(a / s.flight, 1.0f), tail = std::max(0.0f, std::min((a - std::max(eye, 5 / f.end)) / s.flight, 1.0f));
+            if (head - tail < 1e-4f || (!seen && tail < (direct ? 0.55f : 0.72f))) continue;
+            // A long streak bends with the path.
+            const int parts = (head - tail) * f.top > 1.5f ? 4 : 1;
+            auto point = [&](float u) {
+                const physics::Point p = physics::pointOf(s.arm, far, u);
+                return Vec3{at.x + way.x * p.along - uy * jx * p.along, at.y + way.y * p.along + ux * jx * p.along, at.z + way.z * p.along + p.up};
+            };
+            Vec3 was = point(tail);
+            for (int k = 1; k <= parts; ++k) {
+                const Vec3 b = point(tail + (head - tail) * float(k) / float(parts));
+                const float part = float(k) / float(parts);
+                if (direct && !(s.arm == Arm::Gun75Short && !s.armour)) streak(was, b, small ? 0.05f : 0.09f, 1, small ? 0.62f : 0.75f, small ? 0.28f : 0.45f, (small ? 7.0f : 10.0f) * part);
+                else streak(was, b, s.arm == Arm::Gun105 ? 0.10f : 0.075f, 1, 0.93f, 0.82f, 1.6f * part * (0.35f + (1 - dark_)));
+                was = b;
+            }
+            continue;
+        }
+        // What glances off.
+        const uint32_t p = hashOf(h, uint32_t(q), 71);
+        if (s.kill || (s.armour ? small ? chance(p) > 0.35f : chance(p) > 0.75f : !physics::glances(s.arm, far, p))) continue;
+        const float past = float(m.reel->since(fired + double(s.flight))) - 0.075f * float(q);          // on the screen: it is a flourish of its own
+        physics::Bounce b, c;
+        if (!physics::bounceOf(p, past, b) || !physics::bounceOf(p, std::max(0.0f, past - 0.045f), c)) continue;
+        auto place = [&](const physics::Bounce& o) { return Vec3{end.x + ux * o.ahead - uy * o.side, end.y + uy * o.ahead + ux * o.side, end.z + 0.2f + o.up}; };
+        streak(place(c), place(b), small ? 0.045f : 0.08f, 1, 0.55f, 0.25f, (small ? 5.0f : 7.0f) * std::max(0.0f, 1 - past / 1.6f));
     }
 }
 
@@ -275,8 +320,9 @@ void Fire::raids(Field& field, const Moment& m) {
             const float s = std::min(drawnSize(d), 2.6f);
             blast(e, age, 2.7f * s, 1.6f, h);
             for (uint32_t q = 0; q < 4; ++q) {
-                const float a = 6.28f * chance(hashOf(h, q)), w = 14 + 16 * chance(hashOf(h, q, 1)), late = age - 0.08f * float(q + 1);
-                if (late > 0 && late < kSmokeLife) blast(from(m, c.x + t.x + std::cos(a) * w, c.y + t.y + std::sin(a) * w, 0), late, 1.1f * s, 1, hashOf(h, q, 2));
+                const sound::Point o = r.small(k, q);
+                const float late = age - 0.08f * float(q + 1);
+                if (late > 0 && late < kSmokeLife) blast(from(m, c.x + t.x + o.x, c.y + t.y + o.y, 0), late, 1.1f * s, 1, hashOf(h, q, 2));
             }
         }
     }
@@ -284,7 +330,7 @@ void Fire::raids(Field& field, const Moment& m) {
 
 // Rising smoke from a fire on the ground. `left` runs from 1, burning well, to 0, dying; `age` in seconds on screen.
 void Fire::plume(Vec3 e, float s, float age, float left, bool black, uint32_t hash, double clock) {
-    const float every = black ? 0.34f : 0.7f, life = black ? 8 + 8 * left : 3.5f;
+    const float every = (black ? 0.34f : 0.7f) * (small_ ? 1.6f : 1.0f), life = black ? 8 + 8 * left : 3.5f;
     const double turn = clock / every;
     const int64_t last = int64_t(std::floor(turn));
     for (int q = int(life / every); q >= 0; --q) {
@@ -298,40 +344,46 @@ void Fire::plume(Vec3 e, float s, float age, float left, bool black, uint32_t ha
         puff(at, (black ? 1.15f + 4.4f * u : 0.5f + 1.4f * u) * s, tone, tone * 0.98f, tone * 0.96f, (black ? 0.62f * (0.45f + 0.55f * left) : 0.35f) * ramp(1, 0.45f, u) * ramp(0, 0.05f, u), p, black && left > 0.45f ? 0.35f * ramp(0.05f, 0, u) : 0);
     }
 }
-void Fire::flames(Vec3 e, float s, float wide, int many, uint32_t hash, double clock) {      // a new shape ten times a second
+void Fire::flames(Vec3 e, float s, float wide, int many, uint32_t hash, double clock) {      // each for a second or two, then another beside it
     for (uint32_t q = 0; q < uint32_t(many); ++q) {
-        const uint32_t p = hashOf(hash, uint32_t(int64_t(clock * 10 + q * 0.33) % 100000), q);
-        add(Blaze, {e.x + (chance(p) - 0.5f) * wide * s, e.y + (chance(hashOf(p, 1)) - 0.5f) * wide * s, e.z + 0.5f * chance(hashOf(p, 2)) * s}, (0.8f + 0.5f * chance(hashOf(p, 3))) * s, rgba(1, 1, 1, 0.85f), 0.5f + 0.3f * chance(hashOf(p, 4)), p);
+        const float lasts = 1.1f + 1.2f * chance(hashOf(hash, q, 5));
+        const double turn = clock / double(lasts) + double(chance(hashOf(hash, q, 6)));
+        const uint32_t p = hashOf(hash, uint32_t(int64_t(std::floor(turn)) & 0xffffff), q);
+        const float u = float(turn - std::floor(turn)), grow = std::sin(3.1416f * std::min(1.0f, 1.25f * u)) * 0.5f + 0.5f;
+        add(Tongue, {e.x + (chance(p) - 0.5f) * wide * s, e.y + (chance(hashOf(p, 1)) - 0.5f) * wide * s, e.z - 0.3f * s + 0.5f * chance(hashOf(p, 2)) * s}, (0.9f + 0.9f * chance(hashOf(p, 3))) * grow * s, rgba(1, 1, 1, 1), ramp(0, 0.18f, u) * ramp(1, 0.75f, u), p);
     }
 }
 
 // What the battle has standing in the air: burning villages and smoke screens.
-void Fire::air(Stage& stage) {
+void Fire::air(const app::Game& g, Stage& stage) {
     [[maybe_unused]] Field& field = stage.field;
     const Moment& m = stage.m;
     const sim::Battle &a = *stage.before, &b = *stage.now;
-    const float minute = float(stage.minutes());
+    const double minute = stage.minutes();
     const double clock = m.reel->now();
     // The battle moves smoke once a minute, by all of it, in the first beat; here it drifts there until the minute ends.
     const int moved = b.beat ? b.tick + 1 : b.tick;
-    const float togo = std::clamp(float(moved) - float(stage.minutes()), 0.0f, 1.0f);
+    const float togo = float(std::clamp(moved - minute, 0.0, 1.0));
     for (const sim::Smoke& o : b.smokes) {
         const float drift = o.fixed ? 0.0f : 1.0f, wx = drift * float(b.weather.windX), wy = drift * float(b.weather.windY);
         const bool old = std::any_of(a.smokes.begin(), a.smokes.end(), [&](const sim::Smoke& s) { auto at = [&](float k) { return std::fabs(float(s.x) - float(o.x) + k * wx) < 2 && std::fabs(float(s.y) - float(o.y) + k * wy) < 2; }; return s.until == o.until && s.radius == o.radius && (at(0) || at(1)); });
         const float x = float(o.x) - wx * togo, y = float(o.y) - wy * togo;
-        const float in = old ? 1 : m.f, left = float(o.until) - minute, r = float(o.radius);
+        const float in = old ? 1 : m.f, left = float(o.until - minute), r = float(o.radius);
         const Vec3 c = from(m, x, y, 0);
         const float d = length(c);
         if (d > kReach || !m.sees(c.x, c.y, c.z, r * 3 + 150)) continue;
         const uint32_t h = hashOf(uint32_t(o.until), uint32_t(o.radius), uint32_t(o.fixed ? o.x * 7 + o.y : o.until * 3 + int(std::lround(double(o.y) - b.weather.windY * double(moved))) + int(std::lround(double(o.x) - b.weather.windX * double(moved)))));
-        if (o.fixed) {                                          // houses on fire
+        if (o.fixed) {                                          // houses on fire: flames out of the very houses, if somebody knows which
+            std::vector<const app::Game::Ember*> houses;
+            for (const auto& q : g.embers) if (q.kind == app::Game::Ember::House && std::hypot(q.x - m.ox - double(x), q.y - m.oy - double(y)) < double(r) + 40) houses.push_back(&q);
             const float s = 1.9f * std::sqrt(drawnSize(d)), k = in * ramp(0, 15, left);
             for (uint32_t q = 0; q < 4; ++q) {
                 const uint32_t p = hashOf(h, q, 61);
                 const float t = 6.28f * (float(q) + chance(p)) / 4, w = r * (0.15f + 0.45f * chance(hashOf(p, 1)));
-                const Vec3 e = from(m, x + std::cos(t) * w, y + std::sin(t) * w, 2.5f);
+                const app::Game::Ember* at = houses.empty() ? nullptr : houses[p % houses.size()];
+                const Vec3 e = at ? from(m, float(at->x - m.ox), float(at->y - m.oy), at->up + 1) : from(m, x + std::cos(t) * w, y + std::sin(t) * w, 2.5f);
                 plume(e, s * (0.75f + 0.5f * chance(hashOf(p, 2))), 100 * in, std::max(0.1f, 0.75f * k), true, p, clock + 10 * chance(p));
-                if (left > 12 && d < 4000) flames(e, s * 1.3f, 3.5f, 5, p, clock);
+                if (left > 12 && d < 4000 && houses.empty()) flames(e, s * 0.9f, 4.5f, small_ ? 5 : 9, p, clock);
             }
             continue;
         }
@@ -345,15 +397,46 @@ void Fire::air(Stage& stage) {
     }
 }
 
+// Houses on fire, and the dust of what falls down: src/physics.
+void Fire::embers(const app::Game& g, const Moment& m) {
+    const double clock = m.reel->now();
+    for (const auto& o : g.embers) {
+        Moment here = m;
+        here.ox = o.x, here.oy = o.y;
+        const Vec3 e = from(here, 0, 0, o.up);
+        const float d = length(e);
+        if (d > kReach || !m.sees(e.x, e.y, e.z, 200)) continue;
+        if (o.kind == app::Game::Ember::Burst) { blast(e, o.age, o.size * std::min(drawnSize(d), 3.2f), 1, o.id); continue; }
+        if (o.kind == app::Game::Ember::Dust) {
+            for (uint32_t q = 0; q < (small_ ? 4u : 7u); ++q) {
+                const uint32_t p = hashOf(o.id, q, 81);
+                const float life = 4.0f + 8 * chance(p) * std::min(1.0f, o.size / 8), u = o.age / life;
+                if (u >= 1) continue;
+                const float a = 6.28f * chance(hashOf(p, 1)), out = o.size * (0.25f + 0.9f * (1 - std::exp(-o.age * 1.4f))) * (0.4f + 0.6f * chance(hashOf(p, 2)));
+                puff({e.x + std::cos(a) * out + wind_.x * o.age, e.y + std::sin(a) * out + wind_.y * o.age, e.z + 0.5f * o.age * chance(hashOf(p, 3)) + 0.15f * o.size}, o.size * (0.30f + 0.55f * std::sqrt(u)), 0.66f, 0.60f, 0.50f, 0.62f * (1 - u) * ramp(0, 0.04f, u), p);
+            }
+            continue;
+        }
+        const float s = std::clamp(o.size / 9, 0.5f, 1.8f);
+        for (uint32_t q = 0; q < (small_ ? 1u : 2u); ++q) {
+            const uint32_t p = hashOf(o.id, q, 82);
+            const Vec3 at{e.x + (chance(p) - 0.5f) * o.size * 0.5f, e.y + (chance(hashOf(p, 1)) - 0.5f) * o.size * 0.5f, e.z};
+            plume(at, s * (0.8f + 0.5f * chance(hashOf(p, 2))), o.age, std::max(0.1f, o.strong), true, p, clock + 10 * chance(p));
+            if (o.strong > 0.25f && d < 3000) flames(at, s * (0.7f + 0.8f * o.strong), 4.0f, small_ ? 5 : 9, p, clock);
+        }
+        if (dark_ > 0.1f) add(Ground, {e.x, e.y, e.z - o.up + 0.3f}, 3.5f * o.size, rgba(1, 0.5f, 0.2f, 0.25f * dark_ * o.strong), 1, o.id);
+    }
+}
+
 void Fire::wrecks(const app::Game& g, Stage& stage) {
     [[maybe_unused]] Field& field = stage.field;
     const Moment& m = stage.m;
-    const float minute = float(stage.minutes());
+    const double minute = stage.minutes();
     const double clock = m.reel->now();
     for (const Fallen& o : field.fallen) {
         if ((o.kind != Fallen::Burnt && o.kind != Fallen::Broken) || o.born > minute) continue;
         if (!field.shows(o, g.player)) continue;
-        const float old = minute - o.born, age = m.since(double(o.born)), burns = o.kind == Fallen::Burnt ? 70 + 80 * chance(o.hash) : 9.0f;
+        const float old = float(minute - o.born), age = m.since(o.born), burns = o.kind == Fallen::Burnt ? 70 + 80 * chance(o.hash) : 9.0f;
         if (old > burns) continue;
         float x, y;
         const float s = Field::drawnAs(o, drawnSize(length(from(m, o.x, o.y, 0))));
@@ -373,7 +456,7 @@ void Fire::wrecks(const app::Game& g, Stage& stage) {
     }
 }
 
-void Fire::begin(app::View& v) { list_.clear(), count = 0, land_ = &v.terrain, exag_ = v.terrain.frame.exag;
+void Fire::begin(app::View& v) { list_.clear(), count = 0, small_ = v.gpu.small, land_ = &v.terrain, exag_ = v.terrain.frame.exag;
     const map::Sky& k = v.terrain.sky;
     const bool fair = v.terrain.fair;
     powder_ = fair ? 0 : ramp(2, 8, k.snow) * ramp(1.5f, -1, k.celsius), dry_ = fair ? 1 : ramp(0.18f, 0.03f, k.mud) * ramp(0.15f, 0, k.rain) * ramp(1, 0, k.snow);
@@ -383,11 +466,37 @@ void Fire::begin(app::View& v) { list_.clear(), count = 0, land_ = &v.terrain, e
 }
 void Fire::add(app::View& v, const app::Game& g, Stage& stage) {
     if (v.camera.dist > kReach) return;
-    air(stage), wrecks(g, stage), shots(g, stage), raids(stage.field, stage.m);
+    air(g, stage), wrecks(g, stage), shots(g, stage), raids(stage.field, stage.m);
     if (v.camera.dist < kFigureReach && stage.m.people > 0.3f) for (size_t i = 0; i < stage.field.tracks.size(); ++i) {
         dust(g, stage, int(i));
         if (chill_ > 0.05f && v.camera.dist < 500) cold(g, stage, int(i));
         if (dark_ > 0.05f) lights(g, stage, int(i));
+    }
+}
+void Fire::chimney(const Moment& m, float up, float size, bool moves, uint32_t hash, const std::function<void(double, float&, float&)>& at, double gone) {
+    float x, y;
+    if (moves) {
+        const double gap = 6.5 * double(size), whole = std::floor(gone / gap);
+        for (int q = 0; q < 34; ++q) {                          // a cloud for every so many metres, each the same as long as it is there
+            const double back = gone - (whole - q) * gap;
+            const float u = float(back / (34 * gap));
+            at(back, x, y);
+            const uint32_t h = hashOf(hash, uint32_t(int64_t(whole) - q));
+            Vec3 e = from(m, x, y, up);
+            e.x += wind_.x * u * 26 * size + (chance(h) - 0.5f) * (1 + 5 * u) * size, e.y += wind_.y * u * 26 * size + (chance(hashOf(h, 2)) - 0.5f) * (1 + 5 * u) * size, e.z += (1.5f + 13 * std::sqrt(u)) * size;
+            const float grey = 0.42f + 0.38f * u + 0.10f * chance(hashOf(h, 3));
+            puff(e, (1.0f + 8.5f * std::sqrt(u)) * size, grey, grey, grey * 1.02f, 0.62f * (1 - u) * (1 - u) * ramp(0, 0.02f, u), h);
+        }
+        return;
+    }
+    at(0, x, y);
+    for (int q = 0; q < 6; ++q) {
+        const double turn = m.reel->now() / 9 + double(q) / 6;
+        const float u = float(turn - std::floor(turn));
+        const uint32_t h = hashOf(hash, uint32_t(q), uint32_t(int64_t(turn)));
+        Vec3 e = from(m, x, y, up);
+        e.x += wind_.x * u * 7 * size, e.y += wind_.y * u * 7 * size, e.z += 9 * u * size;
+        puff(e, (0.7f + 3.2f * u) * size, 0.66f, 0.66f, 0.67f, 0.34f * (1 - u) * ramp(0, 0.1f, u), h);
     }
 }
 void Fire::end(app::View& v, const std::vector<Figures::Mark>& marks) {

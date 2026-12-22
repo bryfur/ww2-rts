@@ -5,10 +5,10 @@ from common import mat
 
 # Germany, September 1939: dark grey, on a third of the surface dark brown (order of 1938, until July 1940). Shades: those of the
 # vehicles (tools/assets/axis/paint.py), so that a gun and its tractor match.
-GREY, BROWN = (.350, .358, .360), (.360, .312, .274)                       # what the Panzer IV's texture comes to in the middle: its own (.375, .392, .400) loses to dirt
+GREY, BROWN = (.325, .335, .340), (.345, .295, .255)                       # darker than the tanks' (.375, .392, .400): theirs loses to dirt and rows of small things, a shield is one bright plate; the engine adds the dirt
 POLISH_SAND, POLISH, POLISH_BROWN, SOVIET, FRENCH, BRITISH = (.625, .575, .440), (.375, .400, .265), (.345, .270, .210), (.31, .36, .22), (.36, .39, .29), (.40, .39, .27)
 
-def coats(rgb, spots=None, share=.33, seed=0, size=2.0, wear=.35, dust=.28, mud=.5):
+def coats(rgb, spots=None, share=.33, seed=0, size=2.0, wear=.30, dust=.12, mud=.45):
     dark = tuple(v * .84 for v in rgb)
     return dict(
         paint=lambda: mat.paint(rgb, 'paint', wear, dust, mud=mud, patches=spots if isinstance(spots, list) else [(spots, share, size)] if spots else None, seed=seed),
@@ -25,3 +25,14 @@ def coats(rgb, spots=None, share=.33, seed=0, size=2.0, wear=.35, dust=.28, mud=
         brass=lambda: mat.steel((.68, .55, .30), 'brass', .38, 0, .15),
         white=lambda: mat.marking(), red=lambda: mat.marking((.58, .16, .12), 'red'),
         glass=lambda: mat.glass(), straw=lambda: mat.cloth((.66, .57, .36), 'straw', folds=1.6))
+
+
+def garnish(name='net', colours=((.36, .39, .22), (.40, .33, .22)), width=.028):
+    """Strips of cloth wandering through a net, with the sky between them: the lines where a slow noise has its middle value. The mesh itself is too fine to be seen."""
+    if not hasattr(mat, 'Nodes') or type(mat.Nodes).__name__ == 'function': return colours[0]            # the preview without Blender
+    n = mat.Nodes(name)
+    c = n.mix(colours[0], colours[1], n.step(n.noise(.9, 1, .4, n.at((1, 1, 1), (31, 7, 3))), .50, .56))
+    c = n.tone(c, n.add(.78, n.mul(n.noise(11, 2), .44)))
+    def line(scale, move, w): return n.math('LESS_THAN', n.math('ABSOLUTE', n.sub(n.noise(scale, .6, .5, n.at((1, 1, .6), move)), .5)), w)
+    a = n.most(line(1.9, (0, 0, 0), width), line(2.3, (13.1, 4.7, 2.2), width))
+    return n.finish(c, .9, 0.0, .6, a)

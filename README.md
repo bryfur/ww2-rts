@@ -15,7 +15,7 @@ Now: the map, and the Battle of Mokra on it.
 | Right drag, WASD, arrows | Move the map; Shift is faster |
 | Middle drag, Q and E (held), R and F | Turn and tilt |
 | E (tapped) | Germany's war economy |
-| Home, C | Back to all of Europe; to the units selected |
+| Home, C | To the front, and again to all of Europe; to the units selected |
 | Space, 1 to 4, + and - | Pause; your speed. Below 20 km it is the field's (1, 3, 10 or 60 times real time), above 30 km the map's (a day in 2 minutes, 30, 10 or 5 seconds); each is remembered. Looking closely slows the clock, and it says so |
 | K | Lock the clock at your speed, however close you look |
 | Left click, left drag, double click | Select a company, all in a box, a battalion; Shift adds or takes out |
@@ -61,6 +61,7 @@ faster machine; there, `ssh bryan-ld` and `WW2_DATA=/mnt/games/ww2-data/out out/
 
     out/maptest ~/ww2-data/europe.map ~/ww2-data/europe.vec     # the map against itself and known places
     out/test_deploy                                             # every company in its place, nobody jumps; needs the map
+    out/test_rear                                               # columns, wounded, prisoners and refugees behind the front; needs the map
     out/test_orders                                             # direct orders, changed plans and formations, without the map
     out/ww2 --size 1280x720 --play tools/dev/ui-test.txt        # selecting, orders, plans, guns and the clock, by a script; no window needed
     out/ww2 --size 1280x720 --play tools/dev/battle-test.txt    # Mokra inside the war, and another fight led in person
@@ -73,6 +74,7 @@ faster machine; there, `ssh bryan-ld` and `WW2_DATA=/mnt/games/ww2-data/out out/
     tools/dev/run tools/dev/ui-test                             # the same script with a real mouse and keyboard, in a window
     tools/dev/run tools/dev/window-test                         # the real window, mouse and keyboard, under validation
     out/test_sound                                              # the mix without a sound device; --wav and --bank write files to look at or hear
+    WW2_HEAR=a.wav out/ww2 --play SCRIPT                        # what is heard while the script is played, into a file
     out/ww2 --bench                                             # timings from Europe to a field and back
     out/ww2 --shot a.png:18.9:50.97:1500                        # a picture: file, longitude, latitude, distance in metres
     WW2_STANDS=1 out/ww2 --shot ...                             # also prints which companies stand where near the camera, for the next picture

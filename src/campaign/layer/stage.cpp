@@ -4,6 +4,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdlib>
+#include <unordered_map>
 #include <unordered_set>
 
 namespace app {
@@ -25,9 +26,11 @@ void Stage::init(map::World& world, const battlefield::Layout& layout, Game& g) 
         for (auto& [n, b] : names) if (k.branch == n) o.branch = b;
         g.outfits.push_back(std::move(o));
     }
+    behind_.init(*chart_, layout, g);
     thread_ = std::thread([this] { work(); });
 }
 void Stage::stop() {
+    behind_.stop();
     { std::lock_guard lock(mutex_); quit_ = true; }
     wake_.notify_all();
     if (thread_.joinable()) thread_.join();
@@ -50,6 +53,7 @@ void Stage::dress(Stand& s, const battlefield::Tie& t, const campaign::Campaign&
     }
 }
 void Stage::clear(Game& g) {
+    behind_.clear();
     std::lock_guard lock(mutex_);
     for (auto& s : shows_) s->over = true;
     shows_.clear(), rails_.clear(), fought_.clear(), hour_ = -1;
@@ -62,6 +66,29 @@ static std::vector<int> lent(const campaign::Campaign& c, int unit) {
     std::vector<int> v;
     for (size_t i = 0; i < c.troops.size(); ++i) if (c.troops[i].with == unit && c.troops[i].men > 0 && c.hour >= c.troops[i].there) v.push_back(int(i));
     return v;
+}
+
+// The same stand with some of its companies only, frozen as it is.
+template <class F> static Stand part(const Stand& f, int key, F stays) {
+    Stand s = f;
+    auto now = std::make_shared<sim::Battle>(*f.now);
+    for (size_t i = 0; i < now->companies.size(); ++i) {
+        sim::Company& m = now->companies[i];
+        if (!stays(i)) m.state = sim::State::Gone;
+        else if (m.state == sim::State::Left) m.state = sim::State::Ready;
+        m.fired = m.moving = false, m.path.clear();
+    }
+    auto before = std::make_shared<sim::Battle>(*now);
+    --before->tick;
+    s.key = key, s.before = std::move(before), s.now = std::move(now), s.between = 1, s.fought = false;
+    return s;
+}
+// A division's companies out of a battle, standing where it has just left them. The battle may be over, or go on without them.
+static Stand leaver(const Stand& f, const campaign::Campaign& c, int unit) {
+    return part(f, unit | 1 << 23, [&](size_t i) {
+        const int32_t id = i < f.ids.size() ? f.ids[i] : -1, who = id / Stand::kIds, troop = who - Stand::kTroops;
+        return id >= 0 && (who == unit || (troop >= 0 && size_t(troop) < c.troops.size() && c.troops[size_t(troop)].with == unit));
+    });
 }
 
 std::shared_ptr<Stage::Show> Stage::open(const campaign::Campaign& c, int unit, bool away) {
@@ -126,12 +153,12 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
             else was = o;
         }
         if (!s) {
-            if (opened >= 6) { if (was) next.push_back(was); g.loading = true; continue; }       // the others in the next frames
+            if (opened >= 8 && !was) { g.loading = true; continue; }    // the others in the next frames
             s = open(c, n.unit, away), ++opened;
             // Until this one can be seen the division stays as it was: as it stood here, or in the battle it comes out of.
-            if (was) s->former = was->stand.now ? was->stand : was->former;
-            if (!away) for (auto& f : fought_) if (holds(f, n.unit) && std::none_of(g.stands.begin(), g.stands.end(), [&](const Stand& t) { return t.key == f.key; })) s->former = f;
-            s->former.fought = false;
+            if (was) s->former = was->former;
+            if (was && was->stand.now) s->former = {was->stand}, s->former[0].between = 1;
+            if (!away) for (auto& f : fought_) if (holds(f, n.unit)) { s->former.push_back(leaver(f, c, n.unit)); break; }
         }
         s->unwanted = 0, next.push_back(std::move(s));
     }
@@ -170,25 +197,48 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
                 while (s->ready.size() > 1 && s->ready.front().battle->tick < tick) s->ready.pop_front();
                 s->stand.between = 1, g.loading = true;         // not ready: whoever was shown stands still
             }
-            if (s->former.now) {                                // its battle may still be in the making
+            if (!s->former.empty()) {                           // its battle may still be in the making
                 const bool drawn = !s->away || (s->waits += v.dt) > 15 || std::any_of(fought_.begin(), fought_.end(), [&](const Stand& f) { return holds(f, s->unit) || f.ids.empty(); });
-                if (s->stand.now && drawn) s->former = {};
-                else if (std::none_of(g.stands.begin(), g.stands.end(), [&](const Stand& t) { return t.key == s->former.key; })) g.stands.push_back(s->former), g.stands.back().between = 1;
+                if (s->stand.now && drawn) s->former.clear();
+                else if (drawn && s->away && !s->parted) {      // the battle has its companies; its staffs and columns are not ready yet
+                    s->parted = true;
+                    for (Stand& f : s->former) f = part(f, f.key, [&](size_t i) { return i < f.outfits.size() && f.outfits[i] >= 0 && !layout_->kinds[size_t(f.outfits[i])].service.empty(); });
+                }
+                g.stands.insert(g.stands.end(), s->former.begin(), s->former.end());
             }
-            if (s->stand.now && !s->former.now) g.stands.push_back(s->stand);
+            if (s->stand.now && s->former.empty()) g.stands.push_back(s->stand);
         }
     }
     wake_.notify_one();
+    behind_.update(v, g, c, known);
     // WW2_STANDS: who can be seen where, for taking pictures.
     static const bool tell = std::getenv("WW2_STANDS");
     static int told = -1;
+    if (tell) {                                                 // nobody who was here a frame ago may be missing now, unless the camera has left him or he is no more
+        static std::unordered_map<int, int> had;                // [division]: fighting companies in sight
+        static std::unordered_set<int> seen;
+        std::unordered_map<int, int> have;
+        for (const Stand& s : g.stands) for (size_t i = 0; i < s.ids.size() && i < s.now->companies.size(); ++i) if (s.ids[i] >= 0 && s.ids[i] / Stand::kIds < Stand::kTroops && !s.now->companies[i].gone() && !(s.fought ? false : i < s.outfits.size() && s.outfits[i] >= 0 && !layout_->kinds[size_t(s.outfits[i])].service.empty())) ++have[s.ids[i] / Stand::kIds];
+        for (auto& [unit, n] : had) if (const campaign::Unit& u = c.units[size_t(unit)]; seen.count(unit) && std::any_of(near.begin(), near.end(), [&](const Near& q) { return q.unit == unit; }) && !u.gone_()) {
+            const int now = have.count(unit) ? have[unit] : 0;
+            if (now * 2 < n) printf("%02d:%02d MISSING %s: %d companies, a frame ago %d\n", tick / 60, tick % 60, u.name.c_str(), now, n);
+            else if (now > n * 3 / 2 && n > 20) printf("%02d:%02d TWICE %s: %d companies, a frame ago %d\n", tick / 60, tick % 60, u.name.c_str(), now, n);
+        }
+        static std::string was;                                 // the stands with fighting going on
+        std::string is;
+        for (const Stand& s : g.stands) if (s.fought) is += " " + std::to_string(s.key - Stand::kBattle) + ":" + s.name + "(" + std::to_string(s.now->companies.size()) + ")" + (s.now.get() == g.now() ? " on the table" : "");
+        if (is != was) printf("%02d:%02d battles in sight:%s\n", tick / 60, tick % 60, is.c_str()), was = is;
+        seen.clear();
+        for (auto& q : near) seen.insert(q.unit);
+        had = std::move(have);
+    }
     if (tell && !g.loading && told != tick) {
         int companies = 0, men = 0, close = 0;
         for (const Stand& s : g.stands) for (auto& m : s.now->companies) if (!m.gone()) ++companies, men += m.men, close += std::hypot(s.scene.x + m.x / 10.0 - v.camera.x, s.scene.y + m.y / 10.0 - v.camera.y) < 7200 ? m.men : 0;
         printf("%02d:%02d %zu stands, %d companies, %d men; %d men within 7 km\n", tick / 60, tick % 60, g.stands.size(), companies, men, close);
     }
     if (tell && !g.loading && told != tick) for (const Stand& s : g.stands) {
-        for (size_t i = 0; i < s.now->companies.size(); i += s.fought ? 1000 : 9) {
+        for (size_t i = 0; i < s.now->companies.size(); i += s.fought ? 1000 : s.key == Stand::kLife ? 1 : 9) {
             const sim::Company& m = s.now->companies[i];
             double lon, lat;
             double x = s.scene.x + m.x / 10.0, y = s.scene.y + m.y / 10.0;

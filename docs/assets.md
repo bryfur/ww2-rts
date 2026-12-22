@@ -43,17 +43,24 @@ projects their small far texture from the near model, checks everything, writes 
   | `wheel_l1`, `wheel_r1`... | about its y with the way made | `radius` |
   | `track_l`, `track_r` | links run round, if the mesh has `to_next` | `pitch`, metres |
   | `screw` | about its x | |
-  | `trail_l`, `hatch_1`... | only by `stow` | |
+  | `trail_l`, `trail_r`... | only by `stow` | |
+  | `hatch_1`... | open by `stow`; shut in the model | |
 
   Any part may have `stow` = [x, y, z, turn x, y, z]: metres and degrees from firing to the road. A towed gun is the same model with stow at 1.
+- `Pz4_wreck`: burnt out; shown in place of `Pz4` once the fire has died down.
+- A place may carry `clip`, the movement a man does there (`Serve`, `LoadHigh`, `LaySeat`); a field work `depth`, metres below the ground at which one stands in it.
 - Variants: `GermanTruck`, `GermanTruck.1`, `GermanTruck.2` (one or two digits): the game picks one by chance and stays with it.
+- Ships (kind `ship`): origin amidships at the waterline, the hull below it; textures are packed as fine as they are made (up to 2048).
 - `thin` = 1 on a collection: fences, wire, railings; the outlines of its levels are not compared.
 - `aside` = 1: a thing that rightly does not stand in the middle, such as a motorcycle with its sidecar.
+- `size` on a collection (1 if none): how large the game draws it, with whatever it holds; women and children move on the men's skeleton. A walk's `metres` shrink with it.
 - `weight` on a collection (10 if none): how often the map takes this house or tree among its like; 1 is rare.
-- Places are empties, x pointing the way the thing points: `muzzle`, `muzzle_mg`, `hitch`, `seat_1`, `crew_1`, `hatch_commander` (the rim he looks out of), `exhaust`, `smoke`.
+- Places are empties, x pointing the way the thing points: `muzzle`, `muzzle_mg`, `hitch`, `seat_1`, `crew_1`, `hatch_commander` (the rim he looks out of), `exhaust`, `smoke`, `load` (middle of a lorry's bed: one of the models `Load_*` is put there).
+  `seat_*`: on top of the seat in its middle, x the way the man faces; steering wheel 0.42 m ahead and 0.33 m above, feet 0.62 m ahead and 0.33 m below. `hatch_commander`: middle of the opening at the height of the rim, 0.45 m of room. `crew_*` of guns: on the ground where the man stands or kneels; his hands work 0.38 m ahead at 0.77 m, a round is swung in 0.6 m ahead at 0.98 m.
 - Materials are procedural and end in a Principled BSDF. Base colour, roughness, metallic and alpha are baked. The property `mask` (0 to 1), or a reroute node labelled `mask`, says how far the game may recolour it.
 - `bake_only` = 1 on an object: rivets, seams, crosses a few millimetres above a plate; baked into the plate under it and dropped.
-- Men and horses: an armature of up to 32 bones, vertex groups by bone name, two bones a vertex; every action becomes a movement of that name, with properties `metres`, `seconds` and `loop`.
+- Men and horses: an armature of up to 32 bones, vertex groups by bone name, two bones a vertex; every action becomes a movement of that name, with properties `metres`, `seconds`, `loop` and, where he fires, `kick` (the share of the movement at which the shot falls); one-shot movements also `from` and `to`, the movements they begin and end in.
+  A bone's `group` (`legs`, `chest`, `head`) says what it turns with; without it the name decides.
 - Models that share one texture made by hand (trim sheets, leaves): `finish(..., atlas='build')`, UV map `uv`, colours `col`, and once `atlas('build', family, base, surface)`.
 - No swastikas, runes or other insignia of the regime. Nothing downloaded: every model and texture is ours.
 
@@ -66,7 +73,7 @@ State of 21 December 2026, written by the five modellers, not all baked yet:
 
 | Family | Written | Wanted next |
 |---|---|---|
-| men | German, Polish, uhlan, Soviet, Soviet rider, French, British, Slovak; officers, crews, medics, winter dress, at rest; horses in five coats; nine things for the hands; 86 movements | Italian, Hungarian, Romanian, Finnish dress; civilians on the roads |
+| men | armies of Germany, Poland, the Soviet Union, France, Britain, Slovakia, Romania, Hungary, Italy; before the war also Austria, Czechoslovakia, both sides of Spain, the German army with the older helmet and its recruits; officers, crews, medics, winter dress; railwaymen, policemen, firemen, nurses, sailors, airmen; country and town people of Poland, Germany, France and the east; horses; things for the hands; 168 movements of men, 14 of horses | Finnish, Yugoslav, Greek, Norwegian, Dutch, Belgian dress; tropical dress |
 | axis | Panzer I to IV, 35(t), 38(t), command tank, armoured cars, half-tracks, lorries with loads, motorcycles, staff cars; Poland's tankettes, 7TP, Vickers, cars and lorries | wrecks (`Pz4_wreck`); Sd.Kfz. 231 six-wheeler; later marks from 1940 |
 | allies | T-26, BT, T-28, T-35, T-34, KV-1, T-37/38, BA-10/20, lorries, tractors; France's and Britain's tanks and lorries | Italy, Hungary, Romania; wrecks |
 | guns | nearly all guns of Germany, Poland, the Soviet Union, France, Britain; mortars, machine guns, limbers, wagons, kitchens | armoured train, Ju 87 and other aircraft (begun) |

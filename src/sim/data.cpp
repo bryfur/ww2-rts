@@ -1,87 +1,124 @@
-// Weapons, vehicles and company types of September 1939.
+// Weapons, vehicles and company types of the battle. The numbers, with their sources and with what is ours in them, are in
+// data/oob: weapons.tsv, vehicles.tsv, company_types.tsv. This file only reads them; the build puts them into the program.
 //
-// Penetration is millimetres of plate at 30 degrees, so it is compared with plate thickness as built.
-//   Bofors: 45 mm at 200 m, 40 at 400, 29 at 1000 (Swedish AP-T m/38, en.wikipedia.org/wiki/Bofors_37_mm_anti-tank_gun).
-//   Pak 36: 49 mm at 100 m, 40 at 500, 30 at 1000 (upright plate, en.wikipedia.org/wiki/3.7_cm_Pak_36), less a fifth for the slope.
-//   wz. 35 rifle: 33 mm upright at 100 m, 15 mm at 30 degrees at 300 m; 8-10 shots a minute, three to a squadron
-//     (en.wikipedia.org/wiki/Wz._35_anti-tank_rifle).
-//   2 cm KwK 30: 23 mm at 100 m, 14 at 500 (en.wikipedia.org/wiki/2_cm_KwK_30).
-//   7.5 cm KwK 37: 41, 38, 35 mm, from memory of the usual table; the page en.wikipedia.org/wiki/7.5_cm_KwK_37 only has later shells.
-//   75 mm wz. 1897, 105 mm howitzer, train guns, 37 mm Puteaux: no table found, estimated from muzzle velocity and calibre.
-// Ranges: wz. 1897 8,500 m effective, leFH 18 10,675 m (their pages); less here, for what a battery can watch and correct.
-// Ammunition: a Panzer II carries 180 rounds of 20 mm (en.wikipedia.org/wiki/Panzer_II), a TKS 2,000 of 7.92 mm
-// (en.wikipedia.org/wiki/TKS): 15 to 30 minutes of firing. Minutes for the others are estimates.
-// Field guns were poor anti-tank guns: slow to swing, with sights for other work; the gunners of the 2nd Horse Artillery
-// noted that long-range fire at tanks did little (pl.wikipedia.org/wiki/2_Dywizjon_Artylerii_Konnej).
-// A minute of a battery's fire is two or three rounds a gun, so its 90 minutes are the 225 rounds of one issue for a light
-// field howitzer (from memory, to be confirmed); the column has one more for the day.
-// "soft", "noise", "shots" and "hit500" are ours: effects of one weapon in one minute, fitted with the battle runner.
+// Penetration is millimetres of plate at 30 degrees, compared with plate as built. A minute of a battery's fire is two or
+// three rounds a gun, so the 90 minutes of a light field howitzer are one issue of 225 rounds (from memory, to be confirmed);
+// the column has one more for the day. "soft", "noise", "shots" and "hit500" are effects of one weapon in one minute; for
+// the first fifteen weapons they were fitted with the battle runner, for the others derived from those by rule.
 #include "sim.hpp"
+#include "tables.h"
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
+#include <deque>
+#include <map>
 
 namespace sim {
-enum { kRifle, kLmg, kHmg, kMortar, kAt37pl, kAt37de, kAtRifle, kField75, kHow105, kTankMg, kTank20, kTank75, kCar37, kTrainGun, kTksMg, kWeapons };
-const Weapon weapons[] = {
-    // name                      range  soft  noise shots hit500  p100 p500 p1000 indirect minutes
-    {"rifles",                     500, 0.0045f, 2.0f, 0,   0,       0,   0,   0,  false, 240},
-    {"light machine guns",         800, 0.045f, 3.0f, 0,   0,       0,   0,   0,  false, 150},
-    {"heavy machine guns",        1800, 0.095f, 3.4f, 0,   0,       0,   0,   0,  false, 180},
-    {"81 mm mortars",             2800, 0.200f, 2.4f, 0,   0,       0,   0,   0,  true,   70},
-    {"37 mm Bofors",              1200, 0.025f, 1.5f, 3,   0.20f,  47,  38,  29,  false,  60},
-    {"37 mm Pak 36",              1200, 0.025f, 1.5f, 3,   0.19f,  39,  32,  24,  false,  60},
-    {"anti-tank rifles",           300, 0.002f, 1.0f, 3,   0.05f,  26,  10,   0,  false,  50},
-    {"75 mm field guns",          8000, 0.200f, 3.0f, 3,   0.08f,  62,  54,  44,  true,  110},
-    {"105 mm howitzers",          9500, 0.400f, 3.0f, 2,   0.10f,  46,  42,  38,  true,   90},
-    {"tank machine guns",          800, 0.050f, 3.4f, 0,   0,       0,   0,   0,  false,  30},
-    {"20 mm tank guns",            900, 0.060f, 3.0f, 8,   0.20f,  23,  14,   8,  false,  25},
-    {"75 mm tank guns",           1600, 0.300f, 2.4f, 4,   0.30f,  41,  38,  35,  false,  30},
-    {"37 mm car guns",             900, 0.030f, 2.0f, 5,   0.23f,  21,  15,  10,  false,  20},
-    {"train guns",                7000, 0.590f, 3.0f, 6,   0.20f,  58,  50,  42,  true,  100},      // a 75 mm gun and a 100 mm howitzer
-    {"tankette machine guns",     1000, 0.070f, 3.4f, 0,   0,       0,   0,   0,  false,  20},
+namespace {
+struct Tables {
+    std::deque<std::string> names;                              // they stay where they are
+    std::vector<Weapon> weapons;
+    std::vector<Vehicle> vehicles;
+    std::vector<CompanyType> types;
+    std::map<std::string, int> weapon, vehicle, type;
 };
-enum { kPz1, kPz2, kPz4, kPzCommand, kSdkfz, kTks, kWz34, kTrainCar, kWz34Gun, kTrainAssault, kVehicles };
-// Plate from en.wikipedia.org: Panzer I 13 mm; Panzer II A-C 14.5 mm all round; Panzer IV B and C 30 mm front, 15 mm side;
-// TKS 10 mm, 8 on the sides; wz. 34 6 to 8 mm (pl.wikipedia.org). Speeds from the same pages, off the road where given.
-const Vehicle vehicles[] = {
-    {"Panzer I",          13, 13, 37, 18, 2, kTankMg, -1},
-    {"Panzer II",         15, 14, 40, 19, 3, kTankMg, kTank20},
-    {"Panzer IV",         30, 15, 40, 18, 5, kTankMg, kTank75},
-    {"command tank",      13, 13, 37, 18, 3, kTankMg, -1},
-    {"armoured car",      14,  8, 80, 20, 3, kTankMg, kTank20},
-    {"TKS tankette",      10,  8, 45, 20, 2, kTksMg, -1},
-    {"wz. 34 car",         8,  6, 50, 14, 2, kTksMg, -1},
-    {"artillery wagon",   25, 20, 45, 45, 30, kHmg, kTrainGun},
-    {"wz. 34 gun car",     8,  6, 50, 14, 2, kCar37, -1},
-    {"assault wagon",     25, 20, 45, 45, 30, kHmg, -1},
+struct Sheet {                                                  // tab-separated, the first line names the columns, # comments
+    std::vector<std::string> head;
+    std::vector<std::vector<std::string>> rows;
+    explicit Sheet(const std::string& text) {
+        for (size_t at = 0; at < text.size();) {
+            size_t end = text.find('\n', at);
+            if (end == std::string::npos) end = text.size();
+            std::string line = text.substr(at, end - at);
+            at = end + 1;
+            if (!line.empty() && line.back() == '\r') line.pop_back();
+            if (line.empty() || line[0] == '#') continue;
+            std::vector<std::string> v;
+            for (size_t a = 0;;) { const size_t b = line.find('\t', a); v.push_back(line.substr(a, b == std::string::npos ? b : b - a)); if (b == std::string::npos) break; a = b + 1; }
+            if (head.empty()) head = v; else rows.push_back(v);
+        }
+    }
+    std::string of(const std::vector<std::string>& r, const char* column) const {
+        for (size_t i = 0; i < head.size() && i < r.size(); ++i) if (head[i] == column) return r[i];
+        return "";
+    }
 };
-// A cavalry regiment had 874 men and 4 anti-tank guns, a third or so of them holding horses or behind the line
-// (en.wikipedia.org/wiki/Polish_cavalry_brigade_order_of_battle_in_1939). Tank companies share out the 183 Panzer I,
-// 130 Panzer II, 12 Panzer IV and 16 command tanks of the 4th Panzer Division (its page). The train: two 75 mm guns, two
-// 100 mm howitzers and about 19 machine guns (pl.wikipedia.org/wiki/Pociag_pancerny_nr_53). The rest is estimated.
-const CompanyType types[] = {
-    {"light tank company",     Branch::Tank,       90,  {{-1, 0}, {-1, 0}, {-1, 0}, {-1, 0}}, {{kPz1, 12}, {kPz2, 8}, {kPzCommand, 1}}, 230, 130},
-    {"mixed tank company",     Branch::Tank,       95,  {{-1, 0}, {-1, 0}, {-1, 0}, {-1, 0}}, {{kPz1, 11}, {kPz2, 9}, {kPz4, 3}},       230, 120},
-    {"motorised rifle company", Branch::MotorRifle, 180, {{kRifle, 110}, {kLmg, 12}, {kHmg, 2}, {-1, 0}}, {{-1, 0}, {-1, 0}, {-1, 0}},    350, 55},
-    {"German machine-gun company", Branch::MachineGun, 160, {{kRifle, 50}, {kHmg, 8}, {kMortar, 6}, {-1, 0}}, {{-1, 0}, {-1, 0}, {-1, 0}}, 350, 45},
-    {"motorcycle company",     Branch::MotorRifle, 170, {{kRifle, 100}, {kLmg, 12}, {kHmg, 2}, {-1, 0}}, {{-1, 0}, {-1, 0}, {-1, 0}},    450, 55},
-    {"armoured car company",   Branch::ArmouredCar, 90, {{-1, 0}, {-1, 0}, {-1, 0}, {-1, 0}}, {{kSdkfz, 18}, {-1, 0}, {-1, 0}},          450, 150},
-    {"German anti-tank company", Branch::AntiTank, 120, {{kRifle, 50}, {kAt37de, 12}, {kLmg, 4}, {-1, 0}}, {{-1, 0}, {-1, 0}, {-1, 0}},  300, 30},
-    {"German engineer company", Branch::Engineer,  170, {{kRifle, 110}, {kLmg, 9}, {-1, 0}, {-1, 0}}, {{-1, 0}, {-1, 0}, {-1, 0}},       300, 50},
-    {"105 mm battery",         Branch::Artillery,  140, {{kHow105, 4}, {kLmg, 2}, {-1, 0}, {-1, 0}}, {{-1, 0}, {-1, 0}, {-1, 0}},        250, 20},
-    {"uhlan squadron",         Branch::Cavalry,    135, {{kRifle, 85}, {kLmg, 4}, {kAtRifle, 3}, {-1, 0}}, {{-1, 0}, {-1, 0}, {-1, 0}},  200, 55},
-    {"cavalry machine-gun squadron", Branch::MachineGun, 150, {{kRifle, 40}, {kHmg, 12}, {-1, 0}, {-1, 0}}, {{-1, 0}, {-1, 0}, {-1, 0}}, 180, 40},
-    {"cavalry anti-tank platoon", Branch::AntiTank, 40, {{kRifle, 16}, {kAt37pl, 4}, {-1, 0}, {-1, 0}}, {{-1, 0}, {-1, 0}, {-1, 0}},      180, 30},
-    {"Polish rifle company",   Branch::Rifle,      190, {{kRifle, 130}, {kLmg, 9}, {kAtRifle, 3}, {-1, 0}}, {{-1, 0}, {-1, 0}, {-1, 0}}, 75, 50},
-    {"Polish machine-gun company", Branch::MachineGun, 170, {{kRifle, 50}, {kHmg, 12}, {kMortar, 2}, {-1, 0}}, {{-1, 0}, {-1, 0}, {-1, 0}}, 75, 40},
-    {"horse artillery battery", Branch::Artillery, 150, {{kField75, 4}, {kLmg, 2}, {-1, 0}, {-1, 0}}, {{-1, 0}, {-1, 0}, {-1, 0}},       180, 20},
-    {"tankette squadron",      Branch::Tankette,    45, {{-1, 0}, {-1, 0}, {-1, 0}, {-1, 0}}, {{kTks, 13}, {-1, 0}, {-1, 0}},             300, 130},
-    {"Polish armoured car squadron", Branch::ArmouredCar, 45, {{-1, 0}, {-1, 0}, {-1, 0}, {-1, 0}}, {{kWz34, 5}, {kWz34Gun, 3}, {-1, 0}},       350, 120},
-    {"armoured train",         Branch::Train,      190, {{-1, 0}, {-1, 0}, {-1, 0}, {-1, 0}}, {{kTrainCar, 2}, {kTrainAssault, 2}, {-1, 0}},         500, 300},
-};
-int typeByName(const char* n) {
-    for (size_t i = 0; i < sizeof types / sizeof *types; ++i) if (!std::strcmp(types[i].name, n)) return int(i);
+bool read(const std::string& w, const std::string& v, const std::string& t, Tables& out, std::string& error) {
+    auto keep = [&](const std::string& s) { out.names.push_back(s); return out.names.back().c_str(); };
+    auto number = [](const std::string& s) { return s.empty() ? 0.0f : std::strtof(s.c_str(), nullptr); };
+    const Sheet ws(w), vs(v), ts(t);
+    for (auto& r : ws.rows) {
+        auto n = [&](const char* c) { return number(ws.of(r, c)); };
+        const std::string name = ws.of(r, "name");
+        if (name.empty() || out.weapon.count(name)) return error = "weapons.tsv: no name, or twice: " + name, false;
+        out.weapon[name] = int(out.weapons.size());
+        out.weapons.push_back({keep(name), int(n("range")), n("soft"), n("noise"), n("shots"), n("hit500"), n("p100"), n("p500"), n("p1000"), n("indirect") != 0, int(n("minutes")), int(n("min_range")), n("smoke") != 0, n("shell_kg")});
+    }
+    auto find = [&](const std::map<std::string, int>& m, const std::string& name) { auto i = m.find(name); return i == m.end() ? -1 : i->second; };
+    for (auto& r : vs.rows) {
+        auto n = [&](const char* c) { return number(vs.of(r, c)); };
+        const std::string name = vs.of(r, "name"), gun = vs.of(r, "gun");
+        const Vehicle q{keep(name), n("front"), n("side"), int(n("road")), int(n("cross")), int(n("crew")), find(out.weapon, vs.of(r, "weapon")), gun.empty() ? -1 : find(out.weapon, gun)};
+        if (name.empty() || out.vehicle.count(name) || q.weapon < 0 || (!gun.empty() && q.gun < 0) || q.front <= 0 || q.side <= 0) return error = "vehicles.tsv: " + name + " has no name, no plate or an unknown weapon", false;
+        out.vehicle[name] = int(out.vehicles.size()), out.vehicles.push_back(q);
+    }
+    static const std::map<std::string, Branch> branches = {{"Rifle", Branch::Rifle}, {"Cavalry", Branch::Cavalry}, {"MotorRifle", Branch::MotorRifle}, {"MachineGun", Branch::MachineGun}, {"AntiTank", Branch::AntiTank}, {"Artillery", Branch::Artillery},
+        {"Tank", Branch::Tank}, {"ArmouredCar", Branch::ArmouredCar}, {"Tankette", Branch::Tankette}, {"Engineer", Branch::Engineer}, {"Train", Branch::Train}, {"AntiAir", Branch::AntiAir}};
+    for (auto& r : ts.rows) {
+        const std::string name = ts.of(r, "company_type"), usual = ts.of(r, "typical");
+        const auto b = branches.find(ts.of(r, "branch"));
+        CompanyType q{};
+        q.name = keep(name), q.nation = keep(ts.of(r, "nation")), q.men = int(number(ts.of(r, "men"))), q.march = int(number(ts.of(r, "march"))), q.assault = int(number(ts.of(r, "assault")));
+        q.usual = usual == "rifle" ? Usual::Rifle : usual == "gun" ? Usual::Gun : usual == "tank" ? Usual::Tank : Usual::No;
+        for (auto& g : q.group) g.weapon = -1, g.count = 0;
+        for (auto& g : q.vehicles) g.vehicle = -1, g.count = 0;
+        if (name.empty() || out.type.count(name) || b == branches.end() || q.men < 1 || q.march < 1 || q.assault < 1) return error = "company_types.tsv: " + name + ": name, branch, men or pace", false;
+        q.branch = b->second;
+        auto list = [&](const std::string& s, const std::map<std::string, int>& known, int room, auto put) {     // "rifles:120,light machine guns:9"
+            int k = 0;
+            for (size_t a = 0; a < s.size();) {
+                size_t end = s.find(',', a);
+                if (end == std::string::npos) end = s.size();
+                const std::string one = s.substr(a, end - a);
+                const size_t colon = one.rfind(':');
+                const int what = colon == std::string::npos ? -1 : find(known, one.substr(0, colon)), n = colon == std::string::npos ? 0 : std::atoi(one.c_str() + colon + 1);
+                if (what < 0 || n < 1 || k >= room) return false;
+                put(k++, what, n), a = end + 1;
+            }
+            return true;
+        };
+        const bool ok = list(ts.of(r, "weapons"), out.weapon, kGroups, [&](int k, int w_, int n) { q.group[k].weapon = w_, q.group[k].count = n; }) &&
+                        list(ts.of(r, "vehicles"), out.vehicle, kKinds, [&](int k, int v_, int n) { q.vehicles[k].vehicle = v_, q.vehicles[k].count = n; });
+        const bool wheels = q.branch == Branch::Tank || q.branch == Branch::ArmouredCar || q.branch == Branch::Tankette || q.branch == Branch::Train;
+        if (!ok || wheels != (q.vehicles[0].vehicle >= 0) || wheels == (q.group[0].weapon >= 0) || ((q.branch == Branch::AntiTank || q.branch == Branch::AntiAir) && q.group[1].weapon < 0)) return error = "company_types.tsv: " + name + ": its weapons or vehicles", false;
+        out.type[name] = int(out.types.size()), out.types.push_back(q);
+    }
+    if (out.weapons.empty() || out.types.empty()) return error = "no weapons or no companies", false;
+    return true;
+}
+Tables& tables() {
+    static Tables t = [] { Tables q; std::string error; if (!read(k_weapons, k_vehicles, k_company_types, q, error)) { std::fprintf(stderr, "%s\n", error.c_str()); std::abort(); } return q; }();
+    return t;
+}
+}  // namespace
+
+const Weapon* weapons = tables().weapons.data();
+const Vehicle* vehicles = tables().vehicles.data();
+const CompanyType* types = tables().types.data();
+
+bool define(const std::string& w, const std::string& v, const std::string& t, std::string& error) {
+    Tables q;
+    if (!read(w, v, t, q, error)) return false;
+    tables() = std::move(q);
+    weapons = tables().weapons.data(), vehicles = tables().vehicles.data(), types = tables().types.data();
+    return true;
+}
+int typeByName(const char* n) { auto i = tables().type.find(n); return i == tables().type.end() ? -1 : i->second; }
+int typeCount() { return int(tables().types.size()); }
+int weaponCount() { return int(tables().weapons.size()); }
+int usualType(const char* nation, Usual what) {
+    const auto& all = tables().types;
+    for (size_t i = 0; i < all.size(); ++i) if (all[i].usual == what && !std::strcmp(all[i].nation, nation)) return int(i);
     return -1;
 }
-int typeCount() { return int(sizeof types / sizeof *types); }
-static_assert(sizeof weapons / sizeof *weapons == kWeapons && sizeof vehicles / sizeof *vehicles == kVehicles);
 }  // namespace sim

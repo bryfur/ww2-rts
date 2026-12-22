@@ -127,6 +127,9 @@ Roll unfold(const Layout& l, const Campaign& c, int unit, std::vector<std::strin
         if (role == "regiments" || role == "brigade" || role == "division") { for (auto* r : rows) loose.push_back({r->company, r->count}); continue; }
         const bool guns = has(role, "artillery"), many = has(role, "battalions") || has(role, "regiment") || has(role, "brigade");
         int n = guns ? (total + 2) / 3 : many ? least >= 2 ? least : std::max(1, total / 4) : 1;
+        // As many battalions as the rarest company says, when every battalion has one; not where a row only counts companies
+        // of one kind, like the eighteen squadrons of a British armoured division: those go by three.
+        if (many && total < n * 2) n = std::max(1, (total + 1) / 3);
         const size_t first = out.size();
         for (int i = 0; i < n; ++i) {
             Set s;
@@ -152,6 +155,7 @@ Roll unfold(const Layout& l, const Campaign& c, int unit, std::vector<std::strin
             int men = ct.men;
             if (const auto k = l.kindOf.find(kind); kind != type && k != l.kindOf.end()) m.kind = k->second, men = l.kinds[size_t(m.kind)].men, m.fights = l.kinds[size_t(m.kind)].branch != "AntiAir";
             m.name = std::to_string(s.g.companies.size() + 1) + "./" + s.g.name + " " + u.name, m.group = int(r.groups.size()), m.length = lengthOf(ct, men), m.pace = ct.march;
+            if (m.kind >= 0) if (const Kind& q = l.kinds[size_t(m.kind)]; q.march > 0) if (m.pace = q.march; q.lorries) m.length = q.lorries * 19;
             s.g.companies.push_back(int(r.companies.size()));
             if (m.fights) {
                 r.men += ct.men;
@@ -290,13 +294,15 @@ void Division::places(Chart& chart, const Ground& g, const Roll& r, const Post& 
             }
         }
         // The staffs of the battalions some hundred metres behind them; everybody else in the villages behind the guns.
-        const Point rear{own.x + fx * (front - 7000) + rx * shift, own.y + fy * (front - 7000) + ry * shift};
+        // Where the enemy is behind them too, they crowd together in their own square.
+        const double deep = p.shut ? 3800 : 7000, most = p.shut ? 6200 : 11500, least = p.shut ? 1400 : 4300, round_ = p.shut ? 3200 : 5500;
+        const Point rear{own.x + fx * (front - deep) + rx * shift, own.y + fy * (front - deep) + ry * shift};
         std::vector<Point> homes;
-        for (const Point q : chart.villages(rear.x - 5500, rear.y - 5500, rear.x + 5500, rear.y + 5500)) {
+        for (const Point q : chart.villages(rear.x - round_, rear.y - round_, rear.x + round_, rear.y + round_)) {
             const double along = (q.x - own.x) * fx + (q.y - own.y) * fy, across = (q.x - own.x) * rx + (q.y - own.y) * ry - shift;
-            if (homes.size() < 9 && along < front - 4300 && along > front - 11500 && std::fabs(across) < std::max(2500.0, width / 2)) homes.push_back(q);
+            if (homes.size() < 9 && along < front - least && along > front - most && std::fabs(across) < std::max(2500.0, width / 2)) homes.push_back(q);
         }
-        for (int k = 0; homes.size() < 3 && k < 6; ++k) homes.push_back(chart.dry(rear.x + rx * (k % 3 - 1) * width * 0.3 - fx * (k / 3) * 2000, rear.y + ry * (k % 3 - 1) * width * 0.3 - fy * (k / 3) * 2000, 2500, true));
+        for (int k = 0; homes.size() < 3 && k < 6; ++k) homes.push_back(chart.dry(rear.x + rx * (k % 3 - 1) * width * 0.3 - fx * (k / 3) * (p.shut ? 900 : 2000), rear.y + ry * (k % 3 - 1) * width * 0.3 - fy * (k / 3) * (p.shut ? 900 : 2000), 2500, true));
         std::vector<int> used(homes.size(), 0);
         size_t staffs = 0, v = 0;
         std::vector<Point> front_;
@@ -533,6 +539,7 @@ void Division::plan(int hour) {
         for (auto& q : now_) q.at = ramp;
     }
     for (int i = 0; i < n; ++i) {                               // everybody walks over, one battalion after the other
+        if (was.kind == Post::March && rails(roll_.companies[size_t(i)])) now_[size_t(i)].at = at[size_t(i)];        // an armoured train has come along its line meanwhile
         send(i, at[size_t(i)], was.kind == Post::March ? 0 : roll_.companies[size_t(i)].group * 2 + i % 3);
         now_[size_t(i)].here = true;
     }
@@ -653,14 +660,20 @@ std::vector<Train> trains(Chart& chart, const Ground& g, const Unit& u, int minu
 }
 
 // ---- Into a battle --------------------------------------------------------------------------------------------
+Division muster(Chart& chart, const Campaign& c, const Layout& l, int unit, int minute, std::vector<std::string>& notes) {
+    Unit now = c.units[size_t(unit)];                           // about to fight: from where they are
+    if (now.stood.empty()) while (now.been.size() > 1 && now.been.back().kind == Post::Battle) now.been.pop_back();
+    Division d(chart, c.ground, unfold(l, c, unit, notes), now);
+    d.to(minute);
+    return d;
+}
 std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario::Scene& scene, const Campaign& c, const Layout& l, int index, const Aim& aim, std::vector<std::string>& notes) {
+    return put(chart, b, scene, c, muster(chart, c, l, index, b.tick, notes), index, aim);
+}
+std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario::Scene& scene, const Campaign& c, const Division& d, int index, const Aim& aim) {
     const Unit& u = c.units[size_t(index)];
     const Type& t = c.types[size_t(u.type)];
     const Ground& g = *c.ground;
-    Unit now = u;                                               // about to fight: from where they are
-    if (now.stood.empty()) while (now.been.size() > 1 && now.been.back().kind == Post::Battle) now.been.pop_back();
-    Division d(chart, c.ground, unfold(l, c, index, notes), now);
-    d.to(b.tick);
     const Roll& r = d.roll();
     const double w = b.ground.w * b.ground.cell, h = b.ground.h * b.ground.cell;
     auto in = [&](Point q, int32_t& ox, int32_t& oy) {           // inside, on dry land near by
@@ -789,14 +802,9 @@ void leave(Campaign& c, const Layout& l, const battlefield::Tie& tie, const sim:
     }
 }
 
-Extent extent(Chart& chart, const Campaign& c, const Layout& l, int unit, int minute) {
-    std::vector<std::string> notes;
-    const Unit& u = c.units[size_t(unit)];
-    Division d(chart, c.ground, unfold(l, c, unit, notes), u);
-    d.to(minute);
-    const double x = c.ground->mapX(u.cell), y = c.ground->mapY(u.cell);
-    Extent e{x, y, x, y};
-    for (auto& b : d.bodies()) if (b.here) e = {std::min(e.x0, b.at.x), std::min(e.y0, b.at.y), std::max(e.x1, b.at.x), std::max(e.y1, b.at.y)};
+Extent extent(const Division& d) {
+    Extent e{1e18, 1e18, -1e18, -1e18};
+    for (size_t i = 0; i < d.bodies().size(); ++i) if (const auto& b = d.bodies()[i]; b.here && d.roll().companies[i].fights) e = {std::min(e.x0, b.at.x), std::min(e.y0, b.at.y), std::max(e.x1, b.at.x), std::max(e.y1, b.at.y)};
     return e;
 }
 }  // namespace deploy

@@ -6,7 +6,9 @@
 // Same seed, same weather, whoever asks and in whatever order. Any thread.
 #pragma once
 #include "net.hpp"
+#include "source.hpp"
 #include <array>
+#include <atomic>
 #include <cstdint>
 #include <memory>
 #include <mutex>
@@ -37,11 +39,16 @@ enum class Mover : uint8_t { Foot, Horse, Wheels, Tracks, Count };
 class Weather {
 public:
     static constexpr int kSide = 32;                    // squares of 256 km along the map
+    // Or, where there is no such file, path.parts: the same days sixty-four at a time, each piece read when somebody asks for a day in it.
     bool open(const std::string& path, std::string& error);
+    static bool split(const std::string& path, const std::string& parts, std::string& error);       // makes the one from the other
+    bool far() const { return file_ && file_->far(); }
+    void rest() const;                                  // reads all pieces that are still missing, one after the other; for a thread with nothing better to do
     bool ready() const { return days_ > 0; }
-    // real: days from 1 September 1939 that are as they were. A large number keeps history throughout.
-    void start(uint32_t seed, int real = 14);
-    // hours: since midnight before 1 September 1939, by German time. x, y: map metres.
+    // day: of the calendar (src/calendar.hpp), on which the war begins. real: so many days from then on are as they were, if the table has
+    // them. A large number keeps history throughout.
+    void start(uint32_t seed, int real, int day);
+    // hours: on the calendar, by German time. x, y: map metres.
     Sky at(double hours, double x, double y) const;
     // What the weather men say at `now` about a later hour. About four in five first days come out right, half of the third.
     Sky forecast(double now, double then, double x, double y) const;
@@ -53,15 +60,21 @@ public:
 private:
     enum Field { Mean, Least, Rain, Cloud, WindX, WindY, Snow, Soil, kFields };
     struct Ground { std::array<float, size_t(kSide) * kSide> mud, frost, snow, ice; };
-    float value(Field f, int day, int cell) const;      // day: since 1 September 1939, after the seed has had its say
+    float value(Field f, int day, int cell) const;      // day: of the calendar, after the seed has had its say
     float raw(Field f, int day, int cell) const;        // day: of the table
     int source(int day, int& other, float& mix) const;  // the table's day behind a day of the war, and one to blend in
     std::shared_ptr<const Ground> ground(int day) const;
     Sky look(double hours, double x, double y, int slip) const;
-    std::vector<uint8_t> data_;
-    int days_ = 0, first_ = 0;                          // first_: 1 September 1939 in the table
+    mutable std::vector<uint8_t> data_;
+    static constexpr int kPart = 64;                    // days
+    struct Part { uint64_t at; uint32_t packed, pad; };
+    std::unique_ptr<Source> file_;                      // of parts, if it comes in such
+    std::vector<Part> parts_;
+    mutable std::unique_ptr<std::atomic<bool>[]> here_;
+    void need(int part) const;
+    int days_ = 0, first_ = 0;                          // first_: day 0 of the calendar in the table, which may begin later
     uint32_t seed_ = 1;
-    int real_ = 14;
+    int real_ = 14, begin_ = 0;
     mutable std::mutex mutex_;
     mutable std::vector<std::pair<int, std::shared_ptr<const Ground>>> grounds_;
 };

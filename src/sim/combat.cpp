@@ -12,7 +12,7 @@
 namespace sim {
 namespace {
 uint64_t mix(uint64_t v) { v ^= v >> 30, v *= 0xbf58476d1ce4e5b9ull, v ^= v >> 27, v *= 0x94d049bb133111ebull; return v ^ v >> 31; }
-enum Purpose { pMen = 1, pHits, pPierce, pResult, pKind, pOverrun, pAssault, pCrew, pYield, pStorm, pWhen };
+enum Purpose { pMen = 1, pHits, pPierce, pResult, pKind, pOverrun, pAssault, pCrew, pYield, pStorm, pWhen, pPatrol, pRounds, pFallX, pFallY, pLight };
 // How far a weapon's hits on tanks fall off with distance.
 // Of the men a minute's fire would hit if it all went where it was meant to, so many are really hit; the rest is noise, and
 // that they fear. Fitted to what divisions lost in a day of fighting in 1939: a few men in a hundred.
@@ -26,7 +26,7 @@ bool armoured(const Company& c) {
     Branch b = types[c.type].branch;
     return b == Branch::Tank || b == Branch::ArmouredCar || b == Branch::Tankette || b == Branch::Train;
 }
-bool crewed(const Company& c) { Branch b = types[c.type].branch; return b == Branch::Artillery || b == Branch::AntiTank; }
+bool crewed(const Company& c) { Branch b = types[c.type].branch; return b == Branch::Artillery || b == Branch::AntiTank || b == Branch::AntiAir; }
 
 uint32_t Battle::rule(const std::string& n) {
     static const std::pair<const char*, uint32_t> names[] = {{"gaps", Gaps}, {"digging", Digging}, {"woods", Woods}, {"stealth", Stealth}, {"fear", Fear}, {"ammunition", Ammunition}, {"weariness", Weariness}, {"recovery", Recovery}, {"shells", Shells}, {"racks", Racks}};
@@ -35,7 +35,7 @@ uint32_t Battle::rule(const std::string& n) {
 }
 
 float Battle::unit(uint32_t id, int purpose, int k) const {
-    return float(mix(mix(seed * 0x9e3779b97f4a7c15ull + uint64_t(tick) + (uint64_t(beat) << 40)) ^ (uint64_t(id) << 32 | uint64_t(purpose) << 24 | uint64_t(k))) >> 40) / 16777216.0f;
+    return float(mix(mix(seed * 0x9e3779b97f4a7c15ull + uint64_t(since()) + (uint64_t(beat) << 40)) ^ (uint64_t(id) << 32 | uint64_t(purpose) << 24 | uint64_t(k))) >> 40) / 16777216.0f;
 }
 float Battle::chance(uint32_t id, int purpose, int k) const {
     return float(mix(mix(seed * 0x9e3779b97f4a7c15ull + 77) ^ (uint64_t(id) << 32 | uint64_t(purpose) << 24 | uint64_t(k))) >> 40) / 16777216.0f;
@@ -163,8 +163,24 @@ void Battle::look() {
         if (t.knownTick < 0) w.known.push_back(w.turn[k]);
         t.knownTick = tick;
         if (t.seen >= 600) { t.knownX = t.x, t.knownY = t.y, t.knownAs = t.type; continue; }
-        const uint64_t h = mix(uint64_t(t.id) << 32 | uint64_t(tick / 30));     // suspected: within a few hundred metres
+        const uint64_t h = mix(uint64_t(t.id) << 32 | uint64_t(since() / 30));     // suspected: within a few hundred metres
         t.knownX = t.x + int32_t(h % 5000) - 2500, t.knownY = t.y + int32_t((h >> 32) % 5000) - 2500;
+    }
+    // Patrols: who lies within two or three kilometres of the enemy for hours, by night as well, sends some men to find out where
+    // he is. They bring back a place within a few hundred metres, not what stands there, and nobody can aim at it. How often they
+    // get through is ours: one half-hour in two at a kilometre, one in seven at 2.5.
+    if (!(without & Patrols)) for (int i : w.turn) {
+        Company& t = companies[size_t(i)];
+        if (t.gone() || t.state == State::Routed || (uint32_t(tick) + t.id) % 30 || (t.knownTick >= 0 && tick - t.knownTick < 30)) continue;
+        float near = 1e9f;
+        nearby(t.x, t.y, 25000, 25000, [&](int, const Quick& q) {
+            if (q.side != uint8_t(t.side) && q.flags & fEffective && !(q.flags & (fHard | fGuns)) && q.suppression < 300) near = std::min(near, std::hypot(float(q.x - t.x), float(q.y - t.y)) / 10);
+            return false;
+        });
+        if (near > 2500 || unit(t.id, pPatrol, 0) > std::clamp(0.5f - 0.35f * (near - 1000) / 1500, 0.15f, 0.5f)) continue;
+        if (t.knownTick < 0) w.known.push_back(i);
+        const uint64_t h = mix(uint64_t(t.id) << 32 | uint64_t(tick / 30));
+        t.knownTick = tick, t.knownX = t.x + int32_t(h % 5000) - 2500, t.knownY = t.y + int32_t((h >> 32) % 5000) - 2500;
     }
 }
 
@@ -250,11 +266,11 @@ void Battle::aim(int i, float share, int only) {
                 if (m.d > float(wp.range)) continue;
                 if (m.hard && wp.pierce100 < 9 && !wp.indirect) continue;
                 // Hidden anti-tank guns wait until they cannot miss.
-                if (m.hard && ty.branch == Branch::AntiTank && m.d > 750 && a.dug > 300 && !a.fired) continue;
+                if (m.hard && (ty.branch == Branch::AntiTank || ty.branch == Branch::AntiAir) && m.d > 750 && a.dug > 300 && !a.fired) continue;
                 if (!m.asked) m.asked = true, m.sight = sight(i, m.j), m.indirect = m.sight <= 0;
                 float s = m.sight;
                 if (m.indirect) {
-                    if (!wp.indirect || t.seen < 600 || m.d < 700) continue;
+                    if (!wp.indirect || t.seen < 600 || m.d < float(wp.least)) continue;
                     // Not onto our own.
                     if (nearby(t.x, t.y, 2200, 2200, [&](int, const Quick& f) { return f.side == uint8_t(a.side) && !(f.flags & fGone); })) continue;
                     s = companies[size_t(m.j)].moving ? 0.25f : 0.6f;
@@ -365,6 +381,7 @@ void Battle::shoot() {
     std::erase_if(volleys, [&](const Volley& v) { return silent(v.shooter); });
     std::erase_if(landing, [&](const Hit& t) { return silent(t.shooter); });
     for (Volley& v : volleys) {
+        if (beats > 1 && weapons[v.weapon].shell > 0.8f) tear(v);           // not on a staff's map
         const int32_t men = v.men / v.left, noise = v.noise / v.left, flank = v.flank / v.left;
         v.men -= men, v.noise -= noise, v.flank -= flank, --v.left;
         if (v.spread) {                                         // on whoever is there now
@@ -417,7 +434,7 @@ void Battle::grapple() {
             if (c == Open || crewed(t)) {
                 Harm& h = harm(j);
                 const float crushed = 2 * tanks * (1 - 0.5f * float(t.dug) / 1000) * bit;
-                h.men += part(crushed), tally[byTracks].men[int(t.side)] += double(crushed * kBlood), h.noise += part(6 * tanks * bit);
+                h.men += part(crushed), besides[byTracks].men[int(t.side)] += double(crushed * kBlood), h.noise += part(6 * tanks * bit);
                 if (unit(a.id, pOverrun, int(t.id)) < odds(0.30f * tanks)) h.overrun = true;
             }
             int lost = draw(0.45f * bit * close * float(t.men) / 130 * (1 - float(t.suppression) / 1200), t.id, pAssault, int(a.id));
@@ -443,11 +460,11 @@ void Battle::grapple() {
             int crowd = 0;
             nearby(t.x, t.y, 1500, 1500, [&](int, const Quick& o) { crowd += o.side == uint8_t(a.side) && o.flags & fEffective && !(o.flags & (fHard | fGuns)); return false; });
             const float hurt = 2 * men * (1 - 0.6f * heads) * std::min(1.0f, 2 / float(std::max(1, crowd)));
-            h.men += part(hurt), tally[byStorm].men[int(t.side)] += double(hurt * kBlood), h.noise += part(4 * men);
+            h.men += part(hurt), besides[byStorm].men[int(t.side)] += double(hurt * kBlood), h.noise += part(4 * men);
             if (heads < 0.4f && unit(t.id, pStorm, int(a.id)) < odds(0.25f * float(a.men) / 130)) h.overrun = true;
             Harm& o = harm(i);
             const float back = 5 * heads * float(t.men) / 130 * bit;
-            o.men += part(back), tally[byStorm].men[int(a.side)] += double(back * kBlood), o.noise += part(back);
+            o.men += part(back), besides[byStorm].men[int(a.side)] += double(back * kBlood), o.noise += part(back);
             return false;
         });
     }
@@ -460,11 +477,38 @@ bool Battle::supplied(int i) const {
     return !nearby(c.x, c.y, 9000, 9000, [&](int, const Quick& q) { return q.side != uint8_t(c.side) && q.flags & fEffective; });
 }
 
-// Does an enemy who can still shoot stand across the way from a company to where its battalion gathers?
+// Where men go who have had enough: to where their battalion gathers, if that lies away from the enemy. Battalions move on and
+// the place where they gathered this morning may be in his hands, or be the very line they are driven from. Then two
+// kilometres off to wherever there is most room between them and him, rather back than sideways. In metres.
+std::pair<int32_t, int32_t> Battle::haven(const Company& c) const {
+    const Battalion& b = battalions[size_t(c.battalion)];
+    const float px = float(c.x) / 10, py = float(c.y) / 10;
+    std::vector<std::pair<float, float>> foes;
+    nearby(c.x, c.y, 45000, 45000, [&](int, const Quick& q) { if (q.side != uint8_t(c.side) && q.flags & fEffective && q.seen >= 300) foes.push_back({float(q.x) / 10, float(q.y) / 10}); return false; });
+    auto room = [&](float x, float y) { float d = 1e9f; for (auto& f : foes) d = std::min(d, std::hypot(f.first - x, f.second - y)); return d; };
+    const float rx = float(b.rallyX), ry = float(b.rallyY), here = room(px, py), far = std::hypot(rx - px, ry - py);
+    if (foes.empty() && far < 5000) return {b.rallyX, b.rallyY};
+    if (far < 5000 && room(rx, ry) > std::max(1200.0f, here)) {
+        bool past = false;                                      // him, on the way there
+        for (float d = 200; d < far && !past; d += 200) past = room(px + (rx - px) * d / far, py + (ry - py) * d / far) < std::min(0.9f * here, 500.0f);
+        if (!past) return {b.rallyX, b.rallyY};
+    }
+    const float w = float(ground.w * ground.cell), h = float(ground.h * ground.cell);
+    float best = -1e9f, bx = px, by = py;
+    for (int k = 0; k < 16; ++k) {
+        const float a = float(k) * 0.39269908f, ux = std::cos(a), uy = std::sin(a), x = px + ux * 2000, y = py + uy * 2000;
+        if (x < 100 || y < 100 || x > w - 100 || y > h - 100 || ground.coverAt(int32_t(x), int32_t(y)) == Water) continue;
+        const float v = std::min(room(x, y), 3000.0f) + 2 * std::min(room(px + ux * 700, py + uy * 700), 1000.0f) - 600 * (ux * float(b.faceX) + uy * float(b.faceY)) / 1000;
+        if (v > best) best = v, bx = x, by = y;
+    }
+    return {int32_t(std::lround(bx)), int32_t(std::lround(by))};
+}
+
+// Does an enemy who can still shoot stand across the way from a company to where it would go back to?
 bool Battle::cutOff(const Company& c) const {
     if (c.battalion < 0) return false;
-    const Battalion& b = battalions[size_t(c.battalion)];
-    const float dx = float(b.rallyX) * 10 - float(c.x), dy = float(b.rallyY) * 10 - float(c.y), l = std::sqrt(dx * dx + dy * dy);
+    const auto [hx, hy] = haven(c);
+    const float dx = float(hx) * 10 - float(c.x), dy = float(hy) * 10 - float(c.y), l = std::sqrt(dx * dx + dy * dy);
     for (float d = 10000; d < std::min(l, 60000.0f); d += 8000)
         if (nearby(c.x + int32_t(dx / l * d), c.y + int32_t(dy / l * d), 5000, 5000, [&](int, const Quick& q) { return q.side != uint8_t(c.side) && q.flags & fEffective && q.suppression < 500; })) return true;
     return false;
@@ -601,13 +645,19 @@ void Battle::waver(int i) {
     else if (c.order == Order::Assault && (c.cohesion < stall || c.suppression > 700 + spur)) c.state = State::Stalled;
     else if (c.state == State::Stalled) { if (c.cohesion > stall + 40 && c.suppression < 350 + spur) c.state = State::Ready; }
     else c.state = State::Ready;
+    // Got there, and he is there too: on.
+    if (c.state == was && (c.state == State::Withdrawing || c.state == State::Routed) && c.path.empty() && c.battalion >= 0 && types[c.type].branch != Branch::Train
+        && nearby(c.x, c.y, 8000, 8000, [&](int, const Quick& q) { return q.side != uint8_t(c.side) && q.flags & fEffective && q.seen >= 300; })) {
+        const auto [x, y] = haven(c);
+        order(i, Order::FallBack, x, y, 0);
+    }
     if (c.state == was) return;
     if (c.state == State::Gone) forget(i);
     if (c.state == State::Routed || c.state == State::Gone) say(c.name + (c.state == State::Gone ? " is finished as a unit" : " breaks and runs"), c.battalion, i);
     if ((c.state == State::Withdrawing || c.state == State::Routed) && was != State::Routed && c.battalion >= 0) {
-        const Battalion& b = battalions[size_t(c.battalion)];
         c.word = Word::None;
-        order(i, Order::FallBack, b.rallyX, b.rallyY, 0);
+        const auto [x, y] = haven(c);
+        order(i, Order::FallBack, x, y, 0);
     }
 }
 
@@ -673,8 +723,20 @@ void Battle::move(int i, bool contact) {
     if (c.wait > 0) { c.wait = int16_t(c.wait - (beat == beats - 1)); return; }
     if (c.state == State::Stalled) return;
     if ((c.under(Word::Halt, tick) || c.under(Word::Down, tick)) && c.state == State::Ready) return;
-    if (!contact && !was) rest(c, tick - c.updated);            // it stood still until now
     const CompanyType& ty = types[c.type];
+    // Who only marches does not walk into an enemy: he goes to ground at rifle range, machine guns and guns where they can work
+    // or where they are out of it, and goes on when the way is free. Going in is what an assault is for. Distances ours.
+    if (contact && c.order == Order::Move && c.state == State::Ready && !armoured(c) && !c.under(Word::Push, tick)) {
+        const size_t n = c.path.size();
+        const float dx = float(c.path[n - 2] * 10 - c.x), dy = float(c.path[n - 1] * 10 - c.y), d = std::sqrt(dx * dx + dy * dy) + 1;
+        const int room = ty.branch == Branch::Artillery ? 15000 : ty.branch == Branch::MachineGun || ty.branch == Branch::AntiTank || ty.branch == Branch::AntiAir ? 8000 : 5000;
+        if (nearby(c.x, c.y, room, room, [&](int, const Quick& e) {
+            if (e.side == uint8_t(c.side) || !(e.flags & fEffective) || e.seen < 300) return false;
+            const float ex = float(e.x - c.x), ey = float(e.y - c.y), far = std::sqrt(ex * ex + ey * ey);
+            return far < float(room) && ex * dx + ey * dy > 0.3f * far * d;
+        })) return;
+    }
+    if (!contact && !was) rest(c, tick - c.updated);            // it stood still until now
     // Near a known enemy, everybody goes carefully.
     const bool close = contact && nearby(c.x, c.y, 13999, 13999, [&](int, const Quick& e) { return e.side != uint8_t(c.side) && !(e.flags & fGone) && e.seen >= 300; });
     float v = float(c.order == Order::Assault || close ? ty.assault : ty.march);
@@ -722,6 +784,7 @@ void Battle::step() { do pulse(); while (beat); }
 void Battle::pulse() {
     Work& w = work_;
     if (!ground.prepared()) ground.prepare();
+    if (tally.size() < size_t(weaponCount())) tally.resize(size_t(weaponCount()));
     sort();
     if (!beat) sky();
     w.turn.clear();
@@ -745,7 +808,40 @@ void Battle::pulse() {
     beat = 0, ++tick;
 }
 
-uint64_t Battle::hash() const {
+// ---- What it does to the ground -------------------------------------------------------------------------------
+// How many rounds one gun keeps up in a minute: as in data/oob/weapons.tsv, where its effect was worked out from the same.
+static float rounds(const Weapon& w) { return w.shell < 5 ? 4 : w.shell <= 16 ? 2.5f : w.shell <= 25 ? 2 : 1.5f; }
+
+void Battle::tear(const Volley& v) {
+    const Weapon& w = weapons[v.weapon];
+    if (!w.indirect && w.shell < 3) return;                     // solid shot, and shells too small to leave a mark
+    const Company& a = companies[size_t(v.shooter)];
+    const CompanyType& ty = types[a.type];
+    int32_t x = v.x, y = v.y;
+    float spread = float(v.spread);
+    if (!v.spread) {
+        if (v.target < 0) return;
+        const Company& t = companies[size_t(v.target)];
+        if (!w.indirect && armoured(t)) return;                 // direct fire at tanks is solid shot
+        x = t.x / 10, y = t.y / 10, spread = w.indirect ? 130 : 40;
+    }
+    int guns = 0;
+    for (int g = 0; g < kGroups; ++g) if (ty.group[g].weapon == v.weapon) guns += a.arms[g];
+    for (int k = 0; k < kKinds; ++k) if (ty.vehicles[k].vehicle >= 0 && (vehicles[ty.vehicles[k].vehicle].gun == v.weapon || vehicles[ty.vehicles[k].vehicle].weapon == v.weapon)) guns += a.running[k];
+    // Who is under fire himself fires less.
+    const float all = float(guns) * rounds(w) * (1 - 0.75f * float(a.suppression) / 1000) * (a.moving ? 0.6f : 1.0f) / float(beats);
+    const int salt = (v.weapon << 14) ^ int((v.target < 0 ? 0 : companies[size_t(v.target)].id + 1) & 0xff) << 6, n = int(all) + (unit(a.id, pRounds, salt) < all - float(int(all)));
+    for (int k = 0; k < std::min(n, 64); ++k) {
+        auto off = [&](int purpose) { return (unit(a.id, purpose, salt | k) + unit(a.id, purpose, salt | k | 1 << 22) - 1) * spread; };
+        const auto u = x + int32_t(off(pFallX)), q = y + int32_t(off(pFallY));
+        const Torn::Kind kind = w.shell <= 10 ? Torn::Light : w.shell <= 100 ? Torn::Heavy : Torn::Huge;
+        tear(v.shooter, v.weapon, kind, u, q);
+        // One in so many hits a house that burns: ours, from what of a village is roofs.
+        if (ground.coverAt(u, q) == Buildings && unit(a.id, pLight, salt | k) < (kind == Torn::Light ? 0.012f : 0.02f)) kindle(u, q);
+    }
+}
+
+uint64_t Battle::hash(bool shelled) const {
     uint64_t sum = uint64_t(tick);
     for (const Company& c : companies) {
         uint64_t h = c.id + 1;
@@ -765,6 +861,11 @@ uint64_t Battle::hash() const {
     for (const Hit& t : landing) {
         uint64_t h = 2;
         for (int64_t x : {int64_t(id(t.shooter)), int64_t(id(t.target)), int64_t(t.weapon), int64_t(t.kind), int64_t(t.wrecked), int64_t(t.crew), int64_t(t.in)}) h = mix(h ^ uint64_t(x)) + 0x9e3779b97f4a7c15ull;
+        sum += h;
+    }
+    if (shelled) for (const Torn& t : torn) {
+        uint64_t h = 3;
+        for (int64_t x : {int64_t(t.x), int64_t(t.y), int64_t(t.count[0]), int64_t(t.count[1]), int64_t(t.count[2]), int64_t(t.count[3]), int64_t(t.lit)}) h = mix(h ^ uint64_t(x)) + 0x9e3779b97f4a7c15ull;
         sum += h;
     }
     return mix(sum + uint64_t(beat));

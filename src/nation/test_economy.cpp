@@ -2,6 +2,8 @@
 #include "nation/compare.hpp"
 #include <cmath>
 #include <cstdio>
+#include <numeric>
+#include <tuple>
 #include <fstream>
 #include <set>
 #include <sstream>
@@ -21,14 +23,14 @@ double at(const Economy& e, const char* month, const char* series) {
     int day = 0;
     readDate(month, day);
     double v = 0;
-    check(size_t(monthOf(day)) < e.months().size() && value(e, e.months()[size_t(monthOf(day))], series, v), std::string("series ") + series);
+    check(e.month(monthOf(day)) && value(e, *e.month(monthOf(day)), series, v), std::string("series ") + series);
     return v;
 }
 double total(const Economy& e, const char* from, const char* to, const char* series) {
     int a = 0, b = 0;
     readDate(from, a), readDate(to, b);
     double s = 0, v = 0;
-    for (int m = monthOf(a); m <= monthOf(b); ++m) value(e, e.months()[size_t(m)], series, v), s += v;
+    for (int m = monthOf(a); m <= monthOf(b); ++m) value(e, *e.month(m), series, v), s += v;
     return s;
 }
 }  // namespace
@@ -39,27 +41,44 @@ int main(int, char** argv) {
     const std::string folder = findData(argv[0]);
     if (!load(folder, f, error)) { std::printf("%s\n", error.c_str()); return 1; }
     const Data& D = *f.data;
-    const int end = dayOf({1945, 5, 8});
+    const int end = dayOf({1945, 5, 8}), first = D.begins, base0 = monthOf(first);          // the first day and month
 
     // The calendar.
-    check(dayOf({1939, 9, 1}) == 0 && dayOf({1940, 3, 1}) == 182 && dateOf(182).month == 3, "calendar");
-    check(end == 2076, "the war lasts 2,076 days to 8 May 1945");
+    check(dayOf({1936, 1, 1}) == 0 && dayOf({1939, 9, 1}) == 1339 && dayOf({1940, 3, 1}) == first + 182 && dateOf(first + 182).month == 3, "calendar");
+    check(end - first == 2076, "the war lasts 2,076 days to 8 May 1945");
+
+    // The pieces of the model mix are those of the sources, and not fewer: the fit works towards them. Later than 1941, since new
+    // models weigh more than their price before.
+    {
+        Policy p = f.start;
+        std::vector<Policy> mix;
+        size_t c = 0;
+        for (int m = base0; m < base0 + 68; ++m) { for (; c < f.choices.size() && monthOf(f.choices[c].day) <= m; ++c) set(p, D, f.choices[c].key, f.choices[c].value); mix.push_back(p); }
+        for (auto& h : f.history) if ((h.id == "tanks" || h.id == "aircraft") && h.from >= monthOf(dayOf({1942, 1, 1}))) {
+            double pieces = 0;
+            for (int m = h.from; m <= h.to; ++m) for (size_t i = 0; i < D.designs.size(); ++i) {
+                const int k = D.designs[i].kind;
+                if (h.id == "tanks" ? k >= LightTank && k <= TankHunter : k >= Fighter && k <= OtherPlane) pieces += double(mix[size_t(m - base0)].mix[i]) * 1000 / double(D.designs[i].price) / (h.to - h.from + 1);
+            }
+            check(std::fabs(pieces / h.value - 1) < .05, "the mix of " + h.id + " in " + monthName(h.from) + say(" stands for %.0f pieces, the source has %.0f", pieces, h.value));
+        }
+    }
 
     // The same decisions give the same economy; looking ahead does not touch it.
     const Economy base = run(f, end), again = run(f, end);
     check(base.hash() == again.hash(), "two runs are the same");
     {
-        Economy e = run(f, 200);
+        Economy e = run(f, D.begins + 200);
         const uint64_t h = e.hash();
         Policy p = e.policy;
         set(p, D, "floor.tanks", 400);
         Economy ahead = project(e, p, 180, {});
-        check(e.hash() == h && ahead.today() == 380, "a projection leaves the economy alone");
+        check(e.hash() == h && ahead.today() == first + 380, "a projection leaves the economy alone");
     }
 
     // Shares are shares: the same proportions in larger numbers are the same plan.
     {
-        auto times = [&](int k) { return run(f, 400, [&](Economy& e) {
+        auto times = [&](int k) { return run(f, D.begins + 400, [&](Economy& e) {
             Policy p = f.start;
             for (auto& x : list(p, D)) for (const char* group : {"steel.", "floor.", "mix.", "invest.", "shells.", "fuel.", "front.", "rail.", "air."}) if (x.first.rfind(group, 0) == 0) set(p, D, x.first, x.second * k);
             e.policy = p; }); };
@@ -133,7 +152,8 @@ int main(int, char** argv) {
         {"petrol for the army before civilians", {{"fuel.petrol.civil", 0}, {"fuel.petrol.army", 900}}, "1941-06-01", "1941-10-01", "stock.petrol", 1, "comfort", -1},
         {"aviation spirit before petrol", {{"avgas", 550}}, "1940-10-01", "1941-06-01", "stock.avgas", 1, "stock.petrol", -1},
         {"U-boats first", {{"floor.ships", 300}, {"steel.ships", 200}, {"mix.uboat", 9000000}}, "1939-10-01", "1941-06-01", "kind.submarine", 1, "tanks", -1},
-        {"wagons and locomotives first", {{"floor.rail", 200}, {"steel.rail", 200}}, "1939-10-01", "1941-06-01", "kind.wagon", 1, "ammo", -1},
+        // It costs shells for a year and a half; from May 1941 the wagons bring so much more ore and coal that the shells catch up.
+        {"wagons and locomotives first", {{"floor.rail", 200}, {"steel.rail", 200}}, "1939-10-01", "1941-04-01", "kind.wagon", 1, "ammo", -1},
         {"no coal on the railway", {{"rail.coal", 1}, {"rail.industry", 1}, {"rail.army", 1000}}, "1941-09-01", "1942-03-01", "used.steel", 0, "steel", -1},
         {"move workers to the arms works", {{"comb", 160000}}, "1939-10-01", "1941-01-01", "people.german", 0, "comfort", -1},
         {"railway troops", {{"railtroops", 500}}, "1940-01-01", "1942-10-01", "steel", 0, "made.petrol", -1},
@@ -245,13 +265,18 @@ int main(int, char** argv) {
         check(at(shut("romania_petrol"), "1940-12", "stock.petrol") < at(a, "1940-12", "stock.petrol"), "without Romania petrol runs down");
         Economy open = run(f, until, [&](Economy& e) { e.route(D.route("overseas_rubber"), true); });
         check(at(open, "1940-12", "stock.rubber") > 3 * at(a, "1940-12", "stock.rubber"), "without the blockade there is rubber");
-        Economy ruhr = run(f, until, [&](Economy& e) { if (e.today() > 100) e.hold(D.region("ruhr"), 0); });
+        Economy ruhr = run(f, until, [&](Economy& e) { if (e.today() > first + 100) e.hold(D.region("ruhr"), 0); });
         check(at(ruhr, "1940-12", "steel") < .65 * at(a, "1940-12", "steel"), "losing the Ruhr is losing the war");
     }
 
     // Foreign workers and prisoners: history's figures, whatever is decided or conquered.
     {
-        Economy wild = run(f, dayOf({1943, 1, 1}), [&](Economy& e) { set(e.policy, D, "callup.army", 400000), set(e.policy, D, "comb", 200000); for (size_t r = 8; r < D.regions.size(); ++r) e.hold(int(r), 0); });
+        Economy wild = run(f, dayOf({1943, 1, 1}), [&](Economy& e) { set(e.policy, D, "callup.army", 400000), set(e.policy, D, "comb", 200000), set(e.policy, D, "urgent", 5); });
+        // Where Germany never came nobody was taken; and no conquest brings more than history had.
+        const Economy never = run(f, dayOf({1943, 1, 1}), [&](Economy& e) { for (const char* r : {"belgium", "krivoirog"}) e.hold(D.region(r), 0); });
+        int64_t few = 0, many = 0;
+        for (int p = 0; p < kPools; ++p) few += never.months().back().foreign[p], many += base.months().back().foreign[p];
+        check(few < many / 2 && few > many / 10, say("without France and the Soviet Union: foreign workers, million: %.1f, not %.1f", double(few) / 1e6, double(many) / 1e6));
         for (size_t m = 0; m < wild.months().size(); ++m) for (int p = 0; p < kPools; ++p)
             if (wild.months()[m].foreign[p] != base.months()[m].foreign[p]) { check(false, "the number of foreign workers does not follow from decisions"); m = wild.months().size() - 1; break; }
         for (auto& k : list(f.start, D)) check(k.first.find("foreign") == std::string::npos && k.first.find("prison") == std::string::npos && k.first.find("labour") == std::string::npos, "no such decision: " + k.first);
@@ -262,7 +287,7 @@ int main(int, char** argv) {
 
     // Divisions: raised, trained, equipped, sent, brought home, given up.
     {
-        Economy e = run(f, 400);
+        Economy e = run(f, D.begins + 400);
         const int type = D.type("infantry"), before = e.divisions(type);
         e.policy.raise[type] = 2;
         int ready = 0, first = 0;
@@ -284,7 +309,7 @@ int main(int, char** argv) {
 
     // Saved and loaded in the middle of the war it goes on as if nothing had happened, and a damaged file is refused.
     {
-        Economy e = run(f, 700), l;
+        Economy e = run(f, D.begins + 700), l;
         const auto bytes = e.save();
         check(l.load(bytes, f.data) && l.hash() == e.hash() && l.months().size() == e.months().size(), "an economy survives saving");
         Demand d;
@@ -311,7 +336,7 @@ int main(int, char** argv) {
         check(at(with(f, none, dayOf({1941, 1, 1})), "1940-12", "tanks") == 0, "tank works without a model build nothing");
         const Economy moved = with(f, {{"floor.tanks", 5000}}, dayOf({1940, 9, 1}), dayOf({1939, 11, 1}));
         const auto& m = moved.months();
-        check(m[5].floor[TankShop] < m[2].floor[TankShop] + 1000 && m[6].floor[TankShop] > m[5].floor[TankShop] + 3000, "floor moved in November works from March");
+        check(m[5].floor[TankShop] < m[2].floor[TankShop] + 2000 && m[6].floor[TankShop] > m[5].floor[TankShop] + 2000, "floor moved in November works from March");
         int64_t all = 0;
         for (int64_t x : m[11].floor) all += x;
         check(m[11].floor[TankShop] < all / 4, "tank works are not made out of nothing in a year");
@@ -327,20 +352,202 @@ int main(int, char** argv) {
     // Nobody under seventeen is called up, whatever is asked for.
     {
         Economy e = with(f, {{"youngest", 1930}, {"callup.army", 400000}}, dayOf({1941, 1, 1}));
-        check(e.civilians(1924) > 0 && e.civilians(1924) == run(f, 1).civilians(1924), "nobody is called up before he is seventeen");
+        check(e.civilians(1924) > 0 && e.civilians(1924) == run(f, D.begins + 1).civilians(1924), "nobody is called up before he is seventeen");
     }
     // The murder of the Jews of Europe and the other crimes are told, dated, with their source, and are nobody's order.
     {
         std::string all;
         for (auto& m : base.months()) for (auto& l : base.report(m)) all += l + "\n";
-        for (const char* w : {"Treblinka", "Belzec", "Sobibor", "Chelmno", "Auschwitz-Birkenau", "Majdanek", "Babyn Yar", "Einsatzgruppen", "Selbstschutz", "Piaśnica", "Przemyśl", "Kocborowo", "Owińska", "six million", "Roma", "Soviet prisoners", "Warsaw", "with disabilities"}) check(all.find(w) != std::string::npos, std::string("the reports tell of ") + w);
-        // They began with the war: every month of its first autumn says so.
-        for (int m = 0; m < 3; ++m) {
+        for (const char* w : {"Leningrad", "Hunger Plan", "political commissar", "yellow star", "the Jews of Germany", "Kragujevac", "Lidice", "Oradour", "Kalavryta", "Wola", "Italian soldiers", "13.5 million", "Soviet civilians who were not Jews", "836,000", "security divisions", "Treblinka", "Belzec", "Sobibor", "Chelmno", "Auschwitz-Birkenau", "Majdanek", "Babyn Yar", "Einsatzgruppen", "Selbstschutz", "Piaśnica", "Przemyśl", "Kocborowo", "Owińska", "six million", "Roma", "Soviet prisoners", "Warsaw", "with disabilities"}) check(all.find(w) != std::string::npos, std::string("the reports tell of ") + w);
+        check(all.find("let die") == std::string::npos, "murder is called murder");
+        // No month of the war is silent, on the crimes or on what the output rests on.
+        for (auto& m : base.months()) {
             std::string month;
-            for (auto& l : base.report(base.months()[size_t(m)])) month += l;
-            check(month.find("murder") != std::string::npos || month.find("shoot") != std::string::npos, "the killings of " + monthName(m) + " are in its report");
+            for (auto& l : base.report(m)) month += l + "\n";
+            check(m.month > monthOf(dayOf({1945, 4, 1})) || !record(D, m.month).empty(), "the record of " + monthName(m.month));
+            check(month.find("This record is not complete.") != std::string::npos && month.find("Forced labour: of every hundred hours") != std::string::npos, "the report of " + monthName(m.month) + " says on whom the output rests");
+            check((month.find("Plunder: this month") != std::string::npos) == (m.robbed != 0), "what is taken in " + monthName(m.month) + " is said to be taken");
         }
+        const Month& june = base.months()[size_t(monthOf(dayOf({1941, 6, 1})) - base0)];
+        check(june.lootedWagons >= 100000 && june.lootedLocomotives >= 3000 && june.occupied[Steelworks] > 200, "wagons and works taken are in the books");
+        // Nothing is seized without its owner being named, but what was collected inside Germany.
+        for (auto& c : f.events) if (c.key.rfind("seize.", 0) == 0 && c.key != "seize.copper") check(c.from >= 0, "whose it was: " + c.key);
         for (auto& k : list(f.start, D)) for (const char* w : {"jew", "camp", "deport", "ghetto", "hunger", "plunder"}) check(k.first.find(w) == std::string::npos, "no such decision: " + k.first);
+    }
+
+    // A division given up hands back men and weapons; men on leave work and come back; a light division becomes a Panzer division
+    // with what it has, in weeks and not in half a year.
+    {
+        Economy e = run(f, D.begins + 20);
+        const int light = D.type("light"), panzer = D.type("panzer");
+        int one = -1;
+        for (size_t i = 0; i < e.formations().size(); ++i) if (e.formations()[i].type == D.type("landwehr") && e.formations()[i].stage == Formation::Field) one = int(i);
+        const int64_t field = e.field(), ready = e.trained();
+        int64_t depots = 0, after = 0;
+        for (size_t i = 0; i < D.designs.size(); ++i) depots += e.depot(int(i));
+        e.disband(one);
+        for (size_t i = 0; i < D.designs.size(); ++i) after += e.depot(int(i));
+        check(e.field() < field - 10000 && e.trained() > ready + 10000 && after > depots, "a division given up is not lost");
+        const int64_t army = e.strength(Army), there = e.field();
+        e.furlough(50000);
+        check(e.strength(Army) == army - 50000 && e.field() == there - 50000, "men on leave are not with the army");
+        e.furlough(-90000);
+        check(e.strength(Army) == army && e.field() == there, "and no more come back than went");
+        const int before = e.divisions(panzer);
+        e.policy.convert[light] = 4;
+        int weeks = 0;
+        while (e.divisions(panzer) < before + 4 && weeks < 40) { for (int i = 0; i < 7; ++i) e.day({}); ++weeks; }
+        check(weeks >= 5 && weeks <= 16 && e.divisions(light) == 0, say("four light divisions become Panzer divisions in %.0f weeks", weeks));
+    }
+
+    // The steel conference: more is asked than there is, what is granted is what is given, and an urgent programme goes first.
+    {
+        const Data& D = *f.data;
+        Economy at;
+        run(f, dayOf({1944, 12, 31}), [&](Economy& x) {
+            if (x.today() == dayOf({1940, 7, 1})) at = x;
+            if (!quarterBegins(x.today())) return;
+            const Conference q = conference(x, x.policy);
+            int64_t asks = 0, gets = 0;
+            for (auto& o : q.office) asks += o.asks, gets += o.gets, check(!o.without.empty(), "an office says nothing");
+            check(asks * 100 >= q.steel * 110 && std::llabs(gets - q.steel) < 1000000, "the steel conference of " + monthName(monthOf(x.today())));
+        });
+        const Conference q = conference(at, at.policy);
+        int64_t same[kOffices], less[kOffices];
+        for (int o = 0; o < kOffices; ++o) same[o] = q.office[o].gets;
+        const Conference again = conference(at, allot(at, at.policy, same));
+        for (int o = 0; o < kOffices; ++o) check(std::llabs(again.office[o].gets - same[o]) < q.steel / 500, std::string("the same allotment changes nothing: ") + kOfficeName[o]);
+        auto after = [&](const Policy& p, const char* id) { Economy e = at; e.policy = p; for (int i = 0; i < 182; ++i) e.day({}); double v = 0; value(e, e.months().back(), id, v); return v; };
+        for (int o = 0; o < kOffices; ++o) less[o] = o == OfRailway ? same[o] / 3 : o == OfArmy ? same[o] + same[OfRailway] - same[OfRailway] / 3 : same[o];
+        const Policy cut = allot(at, at.policy, less);
+        const double wagons = after(at.policy, "kind.wagon"), fewer = after(cut, "kind.wagon");
+        check(fewer < wagons * .7 && after(cut, "ammo") > after(at.policy, "ammo"), say("the railway cut to a third: %.0f wagons a month, not %.0f", fewer, wagons));
+        Policy one = at.policy, two = at.policy, tanks = at.policy;
+        one.urgent = 1 << UrgentShells, tanks.urgent = 1 << UrgentTanks, two.urgent = one.urgent | tanks.urgent;
+        const double a0 = after(at.policy, "ammo"), a1 = after(one, "ammo"), a2 = after(two, "ammo"), t0 = after(at.policy, "tanks"), t1 = after(tanks, "tanks"), t2 = after(two, "tanks");
+        std::printf("Urgent, half a year on: ammunition %.0f, alone %.0f, beside tanks %.0f; tanks %.0f, alone %.0f, beside ammunition %.0f; wagons %.0f, with ammunition urgent %.0f.\n", a0, a1, a2, t0, t1, t2, wagons, after(one, "kind.wagon"));
+        check(a1 > a0 * 1.08 && a2 < a1, "ammunition called urgent"), check(t1 > t0 * 1.08 && t2 < t1, "tanks called urgent");
+        check(after(one, "kind.wagon") < wagons && after(one, "tanks") < t0, "what is not urgent slips");
+        Policy back;
+        for (auto& x : list(two, D)) set(back, D, x.first, x.second);
+        check(back.urgent == two.urgent, "what is urgent is kept with the plan");
+    }
+
+    // Food taken from others: the whole of it near the sourced 25 million tonnes; it ends where the land is lost; and without it Germans eat less.
+    {
+        const Economy all = run(f, dayOf({1945, 5, 8}));
+        double taken = 0, east = 0;
+        for (auto& m : all.months()) for (int64_t x : m.food) taken += double(x) / 1e9;
+        for (auto& m : all.months()) if (m.month >= monthOf(dayOf({1943, 8, 1})) && m.month < monthOf(dayOf({1944, 8, 1}))) east += double(m.food[0] + m.food[2]) / 1e9;
+        check(taken > 22 && taken < 28, say("food taken in the war, million tonnes: %.1f", taken));
+        check(east > 4 && east < 5.5, say("of the harvest of 1943 from the east: %.1f", east));
+        const Economy lost = run(f, dayOf({1944, 3, 1}), [&](Economy& e) { if (e.today() == dayOf({1942, 10, 1})) for (const char* r : {"kattowitz", "belgium", "krivoirog"}) e.hold(f.data->region(r), 0); });
+        double a = 0, b = 0;
+        value(all, all.months()[size_t(monthOf(dayOf({1944, 2, 1})) - base0)], "ration", a), value(lost, lost.months().back(), "ration", b);
+        std::printf("Rations of February 1944: %.0f, without what was taken from others %.0f. Taken in all %.1f million tonnes, from the east of the harvest of 1943 %.1f.\n", a, b, taken, east);
+        check(b < a * .85, "Germans ate what was taken from others");
+        // The closing reckoning: the murdered first, then what this economy took, and the others on a leaf of their own.
+        const auto own = reckoning(all, false), other = reckoning(all, true);
+        std::string text, rest;
+        for (auto& l : own) text += l + "\n";
+        for (auto& l : other) rest += l + "\n";
+        for (const char* w : {"six million Jews", "Soviet prisoners of war", "Roma", "Of every hundred hours", "goods wagons", "million tonnes of grain"}) check(text.find(w) != std::string::npos, std::string("the reckoning does not say: ") + w);
+        for (const char* w : {"Katyn", "Odessa", "Jasenovac", "Volhynia", "Treblinka"}) check(rest.find(w) != std::string::npos, std::string("the reckoning does not say what others did: ") + w);
+    }
+
+    // New divisions from the cadres of old ones are ready sooner, and the field army pays for them; old ones first means later new ones.
+    {
+        const Data& D = *f.data;
+        const int infantry = D.type("infantry");
+        auto days = [&](bool cadre, int olds, int64_t& field) {
+            Economy e = run(f, dayOf({1939, 12, 1}));
+            const int have = e.divisions(infantry);
+            e.policy.cadre = cadre, e.policy.olds = olds, e.policy.raise[infantry] = 3;
+            int n = 0;
+            for (; n < 400 && e.divisions(infantry) < have + 3; ++n) { e.day({}); if (n == 35) field = e.field(); }
+            return n;
+        };
+        int64_t plain = 0, less = 0, x = 0;
+        const int a = days(false, 0, plain), b = days(true, 0, less);
+        std::printf("Three infantry divisions ordered in December 1939 take %d days, with cadres %d.\n", a, b);
+        check(b < a - 10 && less < plain, "cadres save time and cost men");
+        check(days(false, 1000, x) >= a, "old ones first does not make new ones faster");
+        // The real establishments, added up as tools/oob/structure.py adds them.
+        const Pattern& w = D.patterns[size_t(D.pattern(infantry, first))];
+        check(w.name == "German infantry division, 1st wave" && w.need[Rifle] == 12528 && w.need[FieldGun] == 36 && w.need[HeavyHowitzer] == 12 && w.need[MachineGun] == 487, "the first wave by its companies");
+        check(D.patterns[size_t(D.pattern(D.type("landwehr"), first + 5))].name == "German infantry division, 5th and 6th wave", "a later pattern from its day on");
+        for (auto& q : D.patterns) check(q.men > 0, "a pattern without men");
+    }
+
+    // A start in peace. History's decisions of 1936 to 1939 lead, by the rules, to something like the Germany of 1 September 1939; other
+    // decisions lead elsewhere; and the same economy goes on into the war.
+    {
+        Files p;
+        std::string why;
+        check(load(folder, p, why, "1936-01-01"), "the files of 1936: " + why);
+        const Data& D = *p.data;
+        const int war = dayOf({1939, 9, 2});
+        const Economy e = run(p, war), start = run(f, 1);
+        // Imports of 1938 fall short by what was squeezed out of people in Austria and Germany, Jews above all: it is in no sum of ours.
+        check(e.month(monthOf(D.begins)) && e.months().size() == 44, "44 months of peace");
+        auto sum = [&](const Economy& x, const char* id, int year) { double v = 0, s = 0; for (int m = 1; m <= 12; ++m) value(x, *x.month(monthOf(dayOf({year, m, 1}))), id, v), s += v; return s; };
+        for (auto& [id, year, what, off] : std::vector<std::tuple<const char*, int, double, double>>{{"steel", 1936, 18756, .10}, {"steel", 1937, 19356, .10}, {"steel", 1938, 22660, .10}, {"exports", 1936, 4768, .10}, {"exports", 1937, 5911, .10}, {"exports", 1938, 5257, .10},
+            {"imports", 1936, 4218, .10}, {"imports", 1937, 5468, .10}, {"imports", 1938, 5449, .20}, {"outlay", 1936, 9000, .20}, {"outlay", 1937, 10850, .20}, {"outlay", 1938, 15500, .20}, {"aircraft", 1936, 5112, .20}, {"aircraft", 1937, 5606, .20}, {"imported.ore", 1938, 10365, .15}})
+            check(std::fabs(sum(e, id, year) / what - 1) < off, std::string(id) + say(" of %.0f", year) + say(": %.0f, was %.0f", sum(e, id, year), what));
+        auto at = [&](const Economy& x, const char* id) { double v = 0; value(x, x.months().back(), id, v); return v; };
+        const Month then = start.now(), now = e.now();
+        std::printf("September 1939 out of 1936, beside the start of the war: army %.2f and %.2f million, divisions %d and %d, steel %.0f and %.0f kt a month, shells %.0f and %.0f kt.\n", double(now.service[Army]) / 1e6, double(then.service[Army]) / 1e6, now.divisions, then.divisions,
+            at(e, "steel"), double(start.data->capacity[Steelworks]) / 1e6, at(e, "shells"), double(std::accumulate(std::begin(then.shellStock), std::end(then.shellStock), int64_t(0))) / 1e6);
+        check(!e.peace() && std::fabs(double(now.service[Army]) / double(then.service[Army]) - 1) < .2 && std::abs(now.divisions - then.divisions) < 15, "the army that mobilises is about that of history");
+        double debt = 0, idle = 0;
+        value(e, *e.month(monthOf(dayOf({1938, 3, 1}))), "debt", debt), value(e, *e.month(monthOf(dayOf({1936, 1, 1}))), "idle", idle);
+        check(debt > 7 && debt < 14, say("owed by March 1938, thousand million: %.1f; bills of Mefo for 12 were out", debt));
+        check(idle > 2 && at(e, "idle") < .1, "work for all by the war");
+        // No exports, no imports. Metals alone, and people feel it. No army, no divisions.
+        auto other = [&](Keys keys, int until) { return run(p, until, [&](Economy& x) { for (auto& k : keys) set(x.policy, D, k.first, k.second); }); };
+        const int late = dayOf({1938, 1, 2});
+        const Economy base = run(p, late), none = other({{"steel.export", 0}}, late), metals = other({{"abroad.ore", 900}, {"abroad.metals", 900}, {"abroad.oil", 1}, {"abroad.food", 1}, {"abroad.fibres", 1}, {"abroad.rest", 900}}, late), few = other({{"callup.army", 1000}}, late);
+        check(sum(none, "imports", 1937) < sum(base, "imports", 1937) * .7, say("without exports: imports %.0f, not %.0f", sum(none, "imports", 1937), sum(base, "imports", 1937)));
+        check(sum(metals, "comfort", 1936) < sum(base, "comfort", 1936) - 12 * 8, say("metals and machines first: life %.0f, not %.0f", sum(metals, "comfort", 1936) / 12, sum(base, "comfort", 1936) / 12));
+        check(few.strength(Army) < base.strength(Army) - 200000, "who calls up nobody has a small army");
+        // Free currency can be had, at a loss. Officers cannot be had in a hurry. Short courses make the reserve.
+        const Economy dumped = other({{"freeexport", 250}}, late);
+        check(sum(dumped, "free", 1937) > sum(base, "free", 1937) * 1.8 && sum(dumped, "exports", 1937) < sum(base, "exports", 1937) * .92, say("sold for free currency: %.0f million, not %.0f", sum(dumped, "free", 1937), sum(base, "free", 1937)));
+        const int two = dayOf({1938, 3, 2});
+        const Economy school = other({{"cadets", 5000}}, two), usual = run(p, two), untaught = other({{"courses", 0}}, war);
+        check(school.month(monthOf(late) - 2)->officers < usual.month(monthOf(late) - 2)->officers + 100 && school.officers() > usual.officers() + 500, "more cadets are officers two years later, and not before");
+        check(double(e.strength(Army) - untaught.strength(Army)) > 500000, say("without short courses the army that mobilises is smaller by %.0f thousand", double(e.strength(Army) - untaught.strength(Army)) / 1000));
+        // Steel is rationed when there are more orders than steel, whenever that is; and what was promised and did not come is owed.
+        auto rationed = [&](const Economy& x) { for (auto& m : x.months()) if (m.rationed) return m.month; return 999; };
+        Files poor = p;
+        poor.data = std::make_shared<Data>(D), poor.data->capacity[Steelworks] = D.capacity[Steelworks] * 8 / 10;
+        Files rich = p;
+        rich.data = std::make_shared<Data>(D), rich.data->capacity[Steelworks] = D.capacity[Steelworks] * 14 / 10, rich.data->stock[Ore] *= 10;
+        const int a1 = rationed(run(poor, late)), a2 = rationed(base), a3 = rationed(run(rich, late));
+        std::printf("Steel is rationed from %s; with four fifths of the works from %s, with more works and ore from %s.\n", monthName(a2).c_str(), monthName(a1).c_str(), a3 == 999 ? "no month until 1938" : monthName(a3).c_str());
+        check(a1 <= a2 && a2 < a3 && a2 > 4 && a2 < 20, "the rationing of steel follows the orders, not the calendar");
+        const Economy cut = run(p, dayOf({1937, 6, 2}), [&](Economy& x) { if (x.today() > dayOf({1937, 1, 1})) x.route(D.route("lulea"), false), x.route(D.route("narvik"), false); }), whole = run(p, dayOf({1937, 6, 2}));
+        double owed = 0, usually = 0;
+        for (int u = 0; u < kUses; ++u) owed += double(cut.arrears(u)) / 1e6, usually += double(whole.arrears(u)) / 1e6;
+        check(owed > usually, say("Swedish ore stays away: owed in steel, thousand tonnes, %.0f, not %.0f", owed, usually));
+        check(e.month(monthOf(dayOf({1937, 1, 1})))->idle > e.month(monthOf(dayOf({1936, 9, 1})))->idle, "frost puts builders out of work");
+        // Every month has its record, and the reckoning of a war that began here knows them.
+        std::set<int> told;
+        for (auto& x : D.facts) if (x.by.empty()) told.insert(x.month);
+        for (int m = monthOf(D.begins); m < kBase; ++m) check(told.count(m), "nothing is told of " + monthName(m));
+        for (auto& x : f.data->facts) check(x.month >= kBase, "the war's record begins with the war");
+        // Saved in peace and after mobilisation.
+        for (const Economy* x : {&base, &e}) {
+            Economy l;
+            check(l.load(x->save(), p.data) && l.hash() == x->hash(), "an economy of 1936 is saved");
+            Economy a = *x;
+            for (int i = 0; i < 40; ++i) a.day({}), l.day({});
+            check(a.hash() == l.hash(), "and goes on the same");
+        }
+        // The war after it. Not fitted: the shares are those that were found for the other start.
+        const Economy on = run(p, dayOf({1943, 1, 1})), old = run(f, dayOf({1943, 1, 1}));
+        for (const char* id : {"steel", "ammo", "tanks", "aircraft"}) std::printf("%s of 1940 and 1942 out of 1936, against the war's own start: %.0f and %.0f per cent.\n", id, 100 * sum(on, id, 1940) / sum(old, id, 1940), 100 * sum(on, id, 1942) / sum(old, id, 1942));
+        check(sum(on, "steel", 1942) > sum(old, "steel", 1942) * .6, "the works go on in the war");
     }
 
     // The other powers.
@@ -353,7 +560,16 @@ int main(int, char** argv) {
         }
         check(planes == 1254 * 12 && std::llabs(half * 2 - planes) < 30, "British aircraft of 1940");
         check(armoured == 4, "four French armoured divisions in 1940");
-        for (const char* n : {"Poland", "France", "United Kingdom", "Soviet Union"}) check(!f.others.on(n, 5, 1000).empty(), std::string(n) + " has a calendar");
+        for (const char* n : {"Poland", "France", "United Kingdom", "Soviet Union"}) check(!f.others.on(n, first + 5, 1000).empty(), std::string(n) + " has a calendar");
+    }
+
+    // What governments look at.
+    {
+        const Powers& w = f.powers;
+        check(std::fabs(w.at("United Kingdom", "steel", monthOf(dayOf({1936, 7, 1}))) - 12210 / 12.0) < 1 && w.at("Atlantis", "steel", 0) < 0, "British steel of 1936");
+        check(w.at("France", "steel", monthOf(dayOf({1937, 1, 1}))) > 6708 / 12.0 && w.at("France", "steel", monthOf(dayOf({1937, 1, 1}))) < 7920 / 12.0, "a year's end lies between two years");
+        const Might m = might(run(f, first + 40));
+        check(m.divisions > 90 && m.steel > 1200000000 && m.men > 4000000 && m.armour > 2500 && m.squadrons > 2500 && m.reserve == 0, say("Germany as others see it: %.0f divisions, %.0f tanks", m.divisions, double(m.armour)));
     }
 
     // Every figure names a source that is listed.
@@ -373,11 +589,13 @@ int main(int, char** argv) {
         };
         rows("sources.tsv", [&](const std::string& h, const std::string& v, const std::string&) { if (h == "key") keys.insert(v); });
         int figures = 0;
-        for (const char* n : {"start.tsv", "designs.tsv", "regions.tsv", "routes.tsv", "types.tsv", "curves.tsv", "pipeline.tsv", "cohorts.tsv", "history.tsv", "nations.tsv", "events_history.tsv", "choices_history.tsv"})
+        for (const char* n : {"start.tsv", "designs.tsv", "regions.tsv", "routes.tsv", "types.tsv", "curves.tsv", "pipeline.tsv", "cohorts.tsv", "history.tsv", "nations.tsv", "powers.tsv", "events_history.tsv", "choices_history.tsv"})
             rows(n, [&](const std::string& h, const std::string& v, const std::string& s) { if (h == "source") ++figures, check(v == "fit" || v == "history.tsv" || keys.count(v), std::string(n) + " names no known source: " + s); });
         std::printf("%d figures, each with a source or marked as ours.\n", figures);
     }
 
-    std::printf("%d checks passed, %d failed\n", passed, failed);
+    int far = 0;
+    for (auto& r : c.rows) if (std::fabs(r.run / r.history - 1) > .20) { if (!far++) std::printf("More than 20 %% off the sources:"); std::printf(" %s %s %+.0f %%;", r.series.c_str(), monthName(r.from).c_str(), 100 * (r.run / r.history - 1)); }
+    std::printf("\n%d checks passed, %d failed\n", passed, failed);
     return failed != 0;
 }

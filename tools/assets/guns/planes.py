@@ -48,11 +48,11 @@ def ju87():
         with h.levels(3): h.box(.45, 1.45, s * 1.98 - .20, s * 1.98 + .20, .12, 1.12, 'paint')
         # bombs: one under the body, two small ones under each wing
         for y in (3.15, 3.65): bomb(h, (.35, s * y, Z - 1.12 + (y - 3.1) * .12), .10, 1.05)
-        cross_(h, lambda o, m, k, s=s: body_mark(h, hw, o, m, k, s), (-3.7, Z + .15), .34, wide=.42, rim=.11)
+        cross_(h, lambda o, m, k, s=s: body_mark(h, hw, o, m, k, s), (-3.7, Z + .15), .34, wide=.70, rim=.10)
     bomb(h, (.55, 0, Z - 1.10), .18, 1.65)
     # tail
     fin(h, [(-4.95, Z + .42), (-5.38, Z + 1.34), (-5.55, Z + 1.62), (-5.80, Z + 1.72), (-6.85, Z + 1.72), (-7.12, Z + 1.60), (-7.18, Z + 1.30), (-7.18, Z - .02), (-6.7, Z + .05), (-5.4, Z + .30)], .14, 'paint')
-    Wing([(.05, -5.15, 1.55, Z + .50, .10), (2.30, -5.22, 1.38, Z + .50, .09), (2.50, -5.30, 1.22, Z + .50, .08)]).draw(h, 'paint')
+    Wing([(.0, -5.15, 1.55, Z + .50, .10), (2.30, -5.22, 1.38, Z + .50, .09), (2.50, -5.30, 1.22, Z + .50, .08)]).draw(h, 'paint')
     for s in (-1, 1): h.beam((-5.7, s * 1.25, Z + .46), (-5.6, s * .18, Z - .02), .07, .04, 'paint2')
     h.beam((-6.2, 0, Z - .04), (-6.55, 0, Z - .42), .07, .09, 'paint2'); wheel_of(h, (-6.6, 0, Z - .48), .17, .11)
     propeller(g, (3.50, 0, Z), 1.70, spin=(.52, .33), chord=.24)
@@ -93,9 +93,9 @@ def he111():
         with h.at(Matrix.Translation((0, y, 0))):
             loft(h, n, 'paint', 14); loft(h, [(2.6, Z - 1.0, .30, .2, .10), (3.1, Z - .98, .36, .2, .22, 3), (3.9, Z - .92, .34, .2, .22, 3)], 'paint', 10); h.box(3.905, 3.91, -.27, .27, Z - 1.10, Z - .92, 'soot')
             for q in range(6): h.beam((2.5 + q * .24, .44, Z - .22), (2.4 + q * .24, .55, Z - .24), .08, .07, 'soot'); h.beam((2.5 + q * .24, -.44, Z - .22), (2.4 + q * .24, -.55, Z - .24), .08, .07, 'soot')
-        propeller(g, (4.24, y, Z - .38), 1.70, spin=(.62, .34), name=f'screw_{1 if s > 0 else 2}', chord=.27, phase=90 if s > 0 else 50)
+        pod(h, 4.18, y, Z - .42, .58, 2.0, 4.2); propeller(g, (4.24, y, Z - .38), 1.70, spin=(.62, .34), name=f'screw_{1 if s > 0 else 2}', chord=.27, phase=90 if s > 0 else 50)
         gear(g, y, (2.0, Z - .82), (.10, -1.01), .52, .30, back=96, fork=.24)
-        cross_(h, lambda o, m, k, s=s: body_mark(h, hw, o, m, k, s), (-5.2, Z + .22), .48, wide=.42, rim=.11)
+        cross_(h, lambda o, m, k, s=s: body_mark(h, hw, o, m, k, s), (-5.2, Z + .22), .48, wide=.70, rim=.10)
     fin(h, [(-6.9, Z + .55), (-7.7, Z + 1.45), (-8.2, Z + 1.95), (-8.7, Z + 2.12), (-9.2, Z + 2.0), (-9.6, Z + 1.5), (-9.75, Z + .9), (-9.7, Z + .35), (-9.4, Z + .1), (-7.6, Z + .45)], .18, 'paint')
     tailplane(h, 3.85, -6.9, 2.3, 1.5, Z + .52); h.beam((-7.9, 0, Z), (-8.1, 0, Z - .42), .07, .07, 'paint2'); wheel_of(h, (-8.15, 0, Z - .48), .22, .13)
     stands(h, 2.0, 9)
@@ -121,11 +121,11 @@ def do17():
         y = s * 2.70
         with h.at(Matrix.Translation((0, y, 0))): loft(h, [(-2.6, Z + .10, .06, .08, .10), (-1.0, Z + .10, .40, .42, .46), (.8, Z + .12, .60, .60, .62), (2.2, Z + .12, .62, .62, .62)], 'paint', 14)
         radial(h, 3.35, y, Z + .12, .66, 1.15, 'paint'); h.beam((2.0, y + s * .60, Z - .12), (1.2, y + s * .68, Z - .16), .10, .10, 'soot')
-        propeller(g, (3.42, y, Z + .12), 1.65, spin=(.30, .20), name=f'screw_{1 if s > 0 else 2}', chord=.25, phase=90 if s > 0 else 40)
+        pod(h, 3.35, y, Z + .12, .66, 1.4, 3.8); propeller(g, (3.42, y, Z + .12), 1.65, spin=(.30, .20), name=f'screw_{1 if s > 0 else 2}', chord=.25, phase=90 if s > 0 else 40)
         gear(g, y, (1.4, Z - .30), (.05, -1.50), .54, .34, back=100, fork=.26)
         with h.at(Matrix.Translation((0, s * 3.05, 0))): fin(h, [(-7.6, Z + .10), (-7.75, Z + 1.0), (-8.05, Z + 1.45), (-8.6, Z + 1.5), (-8.95, Z + 1.2), (-9.05, Z + .2), (-8.9, Z - .35), (-8.4, Z - .5), (-7.8, Z - .35)], .12, 'paint')
-        cross_(h, lambda o, m, k, s=s: body_mark(h, hw, o, m, k, s), (-4.7, Z + .10), .36, wide=.42, rim=.11)
-    Wing([(.03, -7.25, 1.75, Z + .42, .10), (3.05, -7.35, 1.60, Z + .42, .09)]).draw(h, 'paint'); h.beam((-7.4, 0, Z), (-7.6, 0, Z - .42), .07, .07, 'paint2'); wheel_of(h, (-7.65, 0, Z - .5), .20, .12)
+        cross_(h, lambda o, m, k, s=s: body_mark(h, hw, o, m, k, s), (-4.7, Z + .10), .36, wide=.70, rim=.10)
+    Wing([(.0, -7.25, 1.75, Z + .42, .10), (3.05, -7.35, 1.60, Z + .42, .09)]).draw(h, 'paint'); h.beam((-7.4, 0, Z), (-7.6, 0, Z - .42), .07, .07, 'paint2'); wheel_of(h, (-7.65, 0, Z - .5), .20, .12)
     stands(h, 1.45, 9)
     g.place('muzzle_mg', (5.3, .3, Z + .9)); g.place('bomb', (0, 0, Z - .95)); g.place('seat_1', (3.4, .25, Z + .3))
     return exact(g, 15.80, 18.00).build('aircraft')
@@ -147,7 +147,7 @@ def bf109():
     for s in (-1, 1):
         h.box(-.55, .15, s * 1.35, s * 1.95, Z - .47, Z - .30, 'paint2', .02); h.tube((1.0, s * 2.05, Z - .24), (1.35, s * 2.05, Z - .24), .025, 'steel', n=5)
         gear(g, s * .62, (.85, Z - .34), (.20, -1.06), .33, .15, out=86, slide=.95)
-        cross_(h, lambda o, m, k, s=s: body_mark(h, hw, o, m, k, s), (-2.65, Z + .05), .27, wide=.42, rim=.11)
+        cross_(h, lambda o, m, k, s=s: body_mark(h, hw, o, m, k, s), (-2.65, Z + .05), .27, wide=.70, rim=.10)
     fin(h, [(-4.05, Z + .30), (-4.55, Z + .92), (-4.85, Z + 1.05), (-5.3, Z + 1.0), (-5.55, Z + .72), (-5.62, Z + .2), (-5.45, Z - .02), (-4.6, Z + .15)], .10, 'paint')
     tailplane(h, 1.50, -4.10, 1.05, .72, Z + .56, struts=-.42); h.beam((-4.4, 0, Z - .02), (-4.55, 0, Z - .36), .05, .05, 'paint2'); wheel_of(h, (-4.58, 0, Z - .40), .13, .08)
     propeller(g, (2.75, 0, Z - .06), 1.55, spin=(.56, .31), chord=.23); stands(h, 1.1, 13)
@@ -172,11 +172,11 @@ def bf110():
             loft(h, [(-2.0, Z - .30, .06, .08, .08), (-.6, Z - .28, .34, .34, .34), (1.4, Z - .22, .44, .40, .48, 2.4), (2.8, Z - .18, .40, .36, .44, 2.5), (3.55, Z - .16, .32, .30, .34, 2.3)], 'paint', 14); h.box(1.6, 2.5, -.20, .20, Z - .86, Z - .60, 'paint2', .04)
             for q in range(6):
                 for t in (-1, 1): h.beam((1.95 + q * .22, t * .39, Z - .06), (1.86 + q * .22, t * .48, Z - .08), .07, .06, 'soot')
-        propeller(g, (3.58, y, Z - .16), 1.55, spin=(.54, .31), name=f'screw_{1 if s > 0 else 2}', chord=.24, phase=90 if s > 0 else 40)
+        pod(h, 3.52, y, Z - .20, .50, 2.0, 4.0); propeller(g, (3.58, y, Z - .16), 1.55, spin=(.54, .31), name=f'screw_{1 if s > 0 else 2}', chord=.24, phase=90 if s > 0 else 40)
         gear(g, y, (1.1, Z - .50), (.10, -1.18), .44, .26, back=100, fork=.20)
         with h.at(Matrix.Translation((0, s * 2.15, 0))): fin(h, [(-6.1, Z + .15), (-6.3, Z + .95), (-6.6, Z + 1.18), (-7.05, Z + 1.05), (-7.25, Z + .5), (-7.2, Z - .1), (-6.8, Z - .32), (-6.3, Z - .2)], .10, 'paint')
-        cross_(h, lambda o, m, k, s=s: body_mark(h, hw, o, m, k, s), (-4.1, Z + .10), .32, wide=.42, rim=.11)
-    Wing([(.03, -5.75, 1.25, Z + .36, .10), (2.15, -5.85, 1.10, Z + .36, .09)]).draw(h, 'paint'); h.beam((-5.9, 0, Z - .02), (-6.05, 0, Z - .42), .05, .05, 'paint2'); wheel_of(h, (-6.08, 0, Z - .48), .17, .10); stands(h, 1.2, 10)
+        cross_(h, lambda o, m, k, s=s: body_mark(h, hw, o, m, k, s), (-4.1, Z + .10), .32, wide=.70, rim=.10)
+    Wing([(.0, -5.75, 1.25, Z + .36, .10), (2.15, -5.85, 1.10, Z + .36, .09)]).draw(h, 'paint'); h.beam((-5.9, 0, Z - .02), (-6.05, 0, Z - .42), .05, .05, 'paint2'); wheel_of(h, (-6.08, 0, Z - .48), .17, .10); stands(h, 1.2, 10)
     g.place('muzzle', (5.2, 0, Z)); g.place('muzzle_mg', (-3.0, 0, Z + .92), (-1, 0, .25)); g.place('seat_1', (1.1, 0, Z + .1))
     return exact(g, 12.07, 16.25).build('aircraft')
 
@@ -199,12 +199,13 @@ def hs123():
     for k in range(9):
         a = tau * k / 9 + .35; h.lathe([(0, .02), (.12, .10), (.62, .10), (.80, .02)], 6, 'paint', at(2.05, cos(a) * .60, Z + sin(a) * .60))        # bulges over the valves
     h.lathe([(0, .30), (.01, .26)], 12, 'soot', at(-.78, 0, Z + .52, ry=-78)); h.sheet([(-.42, -.24, Z + .52), (-.42, .24, Z + .52), (-.62, .18, Z + .86), (-.62, -.18, Z + .86)], [(0, 1, 2, 3)], .01, 'canopy'); loft(h, [(-2.3, Z + .48, .05, .04, .1), (-1.4, Z + .50, .20, .30, .1), (-1.08, Z + .50, .20, .32, .1)], 'paint', 8)
-    up = Wing([(.02, 1.75, 1.85, Z + 1.30, .12), (3.6, 1.55, 1.75, Z + 1.36, .115), (4.9, 1.38, 1.45, Z + 1.40, .10), (5.24, 1.05, .75, Z + 1.41, .09)]); up.both(h, 'paint')
-    lo = Wing([(.35, .75, 1.35, Z - .42, .12), (3.3, .62, 1.15, Z - .20, .11), (3.85, .45, .85, Z - .16, .10), (4.0, .28, .5, Z - .15, .09)]); lo.both(h, 'paint')
+    up = Wing([(.0, 1.75, 1.85, Z + 1.30, .12), (3.6, 1.55, 1.75, Z + 1.36, .115), (4.9, 1.38, 1.45, Z + 1.40, .10), (5.24, 1.05, .75, Z + 1.41, .09)]); up.both(h, 'paint')
+    lo = Wing([(.12, .75, 1.35, Z - .42, .12), (3.3, .62, 1.15, Z - .20, .11), (3.85, .45, .85, Z - .16, .10), (4.0, .28, .5, Z - .15, .09)]); lo.both(h, 'paint')
     for s in (-1, 1):
         balken(h, up, .72, s * 3.7, .52); balken(h, lo, .08, s * 2.75, .40, -1)
+        with h.levels(3): h.beam((.30, s * 2.55, Z - .20), (.95, s * 2.95, Z + 1.27), .50, .15, 'paint')
         h.beam((.30, s * 2.55, Z - .20), (.95, s * 2.95, Z + 1.27), .26, .05, 'paint'); h.beam((1.2, s * .30, Z + .48), (1.1, s * .62, Z + 1.22), .16, .04, 'paint'); h.beam((.4, s * .30, Z + .5), (.5, s * .62, Z + 1.24), .12, .04, 'paint')
-        spat(h, .95, s * 1.05, (Z - .36, .75)); cross_(h, lambda o, m, k, s=s: body_mark(h, hw, o, m, k, s), (-3.0, Z + .16), .29, wide=.42, rim=.11)
+        spat(h, .95, s * 1.05, (Z - .36, .75)); cross_(h, lambda o, m, k, s=s: body_mark(h, hw, o, m, k, s), (-3.0, Z + .16), .29, wide=.70, rim=.10)
         for y in (2.0, 2.4): bomb(h, (.15, s * y, Z - .62 + y * .05), .10, 1.0)
     fin(h, [(-3.9, Z + .42), (-4.55, Z + 1.15), (-4.95, Z + 1.30), (-5.35, Z + 1.18), (-5.55, Z + .8), (-5.5, Z + .1), (-4.4, Z + .3)], .10, 'paint'); tailplane(h, 1.65, -3.95, 1.25, .8, Z + .42, struts=-.35)
     with h.levels(3): h.box(-5.1, -3.95, -1.6, 1.6, Z + .39, Z + .45, 'paint')
@@ -213,14 +214,14 @@ def hs123():
     return exact(g, 8.33, 10.50).build('aircraft')
 
 
-def parasol(name, coat, Z, span, chord, length, wingz, secs, cowl, glass, marks, prop, struts, wheels_, tail, spats=False, sweep=0., mast=True, bare=False):
+def parasol(name, coat, Z, span, chord, length, wingz, secs, cowl, glass, marks, prop, struts, wheels_, tail, spats=False, sweep=0., mast=True, bare=False, more=None):
     """High-wing scouts: the wing on struts above the body, fixed wheels, two men looking down."""
     g = Model(name, coat); h = g.part('hull')
     loft(h, secs, 'paint', 14); hw = half_width(secs)
     if cowl: radial(h, *cowl[:1], 0, Z + cowl[1], cowl[2], cowl[3], 'paint' if not bare else 'paint2')
     if glass: loft(h, glass, 'canopy', 10, smooth=False); hoops(h, glass, [q[0] for q in glass[1:-1]] + [(a[0] + b[0]) / 2 for a, b in zip(glass[1:-1], glass[2:-1])], .016)
     y = span / 2
-    w = Wing([(.02, chord[0], chord[1], wingz, .12), (y * .55, chord[0] - sweep * .5, chord[2], wingz + .06, .12), (y * .88, chord[0] - sweep, chord[3], wingz + .12, .11), (y, chord[0] - sweep - .25, chord[3] * .55, wingz + .13, .09)]); w.draw(h, 'paint'); marks(h, w, hw)
+    w = Wing([(.0, chord[0], chord[1], wingz, .12), (y * .55, chord[0] - sweep * .5, chord[2], wingz + .06, .12), (y * .88, chord[0] - sweep, chord[3], wingz + .12, .11), (y, chord[0] - sweep - .25, chord[3] * .55, wingz + .13, .09)]); w.draw(h, 'paint'); marks(h, w, hw)
     for s in (-1, 1):
         a, b, u = struts
         for q in (0, 1): h.beam((a - q * .95, s * .38, Z - .30), (chord[0] - .35 - q * .85, s * u, wingz - .05), .13, .045, 'paint2'); h.beam((a - q * .8, s * .34, Z + .42), (chord[0] - .4 - q * .8, s * .55, wingz - .06), .07, .035, 'paint2')
@@ -231,6 +232,7 @@ def parasol(name, coat, Z, span, chord, length, wingz, secs, cowl, glass, marks,
     fin(h, [(x + .9, tz), (x + .15, tz + fz * .75), (x - .15, tz + fz), (x - .55, tz + fz * .95), (x - .85, tz + fz * .55), (x - .85, tz - .15), (x + .3, tz - .05)], .09, 'paint'); tailplane(h, half, x + .95, c, c * .66, tz + .05, struts=-.35)
     h.beam((x + .2, 0, tz - .3), (x + .0, 0, tz - .72), .05, .05, 'paint2'); wheel_of(h, (x - .02, 0, tz - .76), .14, .09)
     propeller(g, prop[0], prop[1], blades=prop[2], spin=prop[3], chord=.23, mat=prop[4] if len(prop) > 4 else 'blade')
+    if more: more(h)
     if mast: h.tube((glass[0][0] + .1 if glass else -1.2, 0, Z + .75), ((glass[0][0] if glass else -1.2) - .7, 0, Z + .95), .02, 'steel', n=5)
     stands(h, wheels_[0], 11); g.place('seat_1', (.2, 0, Z + .1)); g.place('seat_2', (-1.0, 0, Z + .1)); g.place('muzzle_mg', (-1.9, 0, Z + .95), (-1, 0, .2))
     return exact(g, length, span).build('aircraft')
@@ -239,7 +241,7 @@ def parasol(name, coat, Z, span, chord, length, wingz, secs, cowl, glass, marks,
 def german_marks(x, y, r, bx, bz, br):
     def put(h, w, hw):
         spotted(h, w, x, y, r)
-        for s in (-1, 1): cross_(h, lambda o, m, k, s=s: body_mark(h, hw, o, m, k, s), (bx, bz), br, wide=.42, rim=.11)
+        for s in (-1, 1): cross_(h, lambda o, m, k, s=s: body_mark(h, hw, o, m, k, s), (bx, bz), br, wide=.70, rim=.10)
     return put
 
 
@@ -266,16 +268,16 @@ def ju52(name='Ju52', bomber=False):
     loft(h, secs, 'paint', 16); hw = half_width(secs)
     for s in (-1, 1):
         for k in range(8): h.box(-4.0 + k * .95, -3.5 + k * .95, s * .835, s * .85, Z + .18, Z + .56, 'canopy')
-        cross_(h, lambda o, m, k, s=s: body_mark(h, hw, o, m, k, s), (-6.2, Z + .2), .52, wide=.42, rim=.11)
+        cross_(h, lambda o, m, k, s=s: body_mark(h, hw, o, m, k, s), (-6.2, Z + .2), .52, wide=.70, rim=.10)
     can = [(3.1, Z + .92, .40, .05, .1), (3.5, Z + .90, .62, .40, .1, 3), (4.3, Z + .84, .60, .40, .1, 3), (4.95, Z + .74, .44, .05, .1, 3)]; loft(h, can, 'canopy', 10, smooth=False); hoops(h, can, (3.5, 3.9, 4.3), .024)
-    radial(h, 7.75, 0, Z - .14, .62, .95, 'paint2'); propeller(g, (7.83, 0, Z - .14), 1.45, blades=2, spin=(.18, .12), name='screw_1', chord=.27, mat='bare')
+    radial(h, 7.75, 0, Z - .14, .62, .95, 'paint2'); pod(h, 7.75, 0, Z - .14, .62, 1.2, 2.4); propeller(g, (7.83, 0, Z - .14), 1.45, blades=2, spin=(.18, .12), name='screw_1', chord=.27, mat='bare')
     w = Wing([(.60, 2.6, 5.0, Z - .82, .17), (3.4, 2.35, 4.6, Z - .66, .165), (8.5, 1.35, 3.1, Z - .22, .14), (13.6, .30, 1.75, Z + .22, .12), (14.6, .05, 1.35, Z + .30, .10)]); w.draw(h, 'paint'); spotted(h, w, -.5, 10.4, .92)
     for s in (-1, 1):
         Wing([(1.0, -2.55, .75, Z - .98, .15), (8.0, -1.70, .60, Z - .42, .15), (14.9, -1.45, .42, Z + .20, .15)]).draw(h, 'paint', (s,))
         y = s * 3.55
         with h.at(Matrix.Translation((0, y, 0)) @ Matrix.Rotation(radians(s * 5), 4, 'Z')):
             loft(h, [(1.2, Z - .52, .30, .20, .3), (2.4, Z - .52, .52, .44, .48), (3.0, Z - .52, .58, .56, .56)], 'paint', 12); radial(h, 4.1, 0, Z - .52, .66, 1.1, 'paint')
-        propeller(g, (4.20, y + s * .36, Z - .52), 1.45, blades=2, spin=(.18, .12), name=f'screw_{2 if s > 0 else 3}', chord=.27, mat='bare', phase=60)
+        pod(h, 4.10, y + s * .36, Z - .52, .66, 1.3, 2.8); propeller(g, (4.20, y + s * .36, Z - .52), 1.45, blades=2, spin=(.18, .12), name=f'screw_{2 if s > 0 else 3}', chord=.27, mat='bare', phase=60)
         h.beam((2.1, s * 2.0, .50), (1.95, s * 2.1, Z - .95), .11, .20, 'paint'); h.beam((2.1, s * 1.95, .50), (1.2, s * .80, Z - .92), .08, .10, 'paint2'); wheel_of(h, (2.1, s * 2.2, .52), .52, .34)
     fin(h, [(-8.4, Z + .85), (-8.9, Z + 2.2), (-9.2, Z + 2.45), (-10.4, Z + 2.45), (-10.75, Z + 2.2), (-10.9, Z + .55), (-10.7, Z + .30), (-9.0, Z + .6)], .18, 'paint'); tailplane(h, 4.6, -8.2, 2.35, 1.75, Z + .60, struts=-.45)
     h.beam((-9.4, 0, Z), (-9.6, 0, Z - .50), .08, .08, 'paint2'); wheel_of(h, (-9.65, 0, Z - .60), .25, .15); h.tube((-2.6, 0, Z + 1.0), (-3.3, 0, Z + 1.35), .024, 'steel', n=5); h.lathe([(0, .42), (.10, .42)], 12, 'paint', at(-2.5, 0, Z + .98, ry=-90)); h.beam((2.4, 0, Z + .98), (2.3, 0, Z + 1.7), .05, .03, 'wood'); stands(h, 2.1, 10)
@@ -286,25 +288,25 @@ def ju52(name='Ju52', bomber=False):
     return exact(g, 18.90, 29.25).build('aircraft')
 
 
-def pzl11():
+def pzl11(name='P11', L=7.55, S=10.72):
     """PZL P.11c: span 10.72, length 7.55, height 2.85; the gull wing leaves the pilot a free view. Khaki above, light blue below; chequers set unevenly on the wings."""
-    g = Model('P11', paints(KHAKI, POLISHBLUE, line=1.30))
+    g = Model(name, paints(KHAKI, POLISHBLUE, line=1.30))
     h = g.part('hull'); Z = 1.62
     secs = [(-4.75, Z + .30, .05, .10, .12), (-3.6, Z + .24, .18, .24, .28), (-2.0, Z + .12, .34, .38, .44), (-.6, Z + .04, .44, .50, .52), (.8, Z, .47, .50, .54), (1.6, Z, .50, .50, .50)]
     loft(h, secs, 'paint', 14); hw = half_width(secs)
     radial(h, 2.42, 0, Z, .60, .75, 'paint'); h.lathe([(0, .33), (.01, .29)], 12, 'soot', at(-.72, 0, Z + .47, ry=-80)); h.sheet([(-.32, -.20, Z + .48), (-.32, .20, Z + .48), (-.55, .16, Z + .82), (-.55, -.16, Z + .82)], [(0, 1, 2, 3)], .01, 'canopy'); loft(h, [(-2.4, Z + .42, .05, .03, .1), (-1.4, Z + .46, .19, .26, .1), (-1.05, Z + .46, .19, .28, .1)], 'paint', 8)
     w = Wing([(.16, 1.10, 1.15, Z + .42, .13), (.55, 1.12, 1.30, Z + .64, .13), (1.45, 1.12, 1.72, Z + .95, .13), (3.6, 1.05, 1.72, Z + .92, .12), (4.9, .90, 1.45, Z + .88, .10), (5.35, .60, .75, Z + .86, .09)]); w.draw(h, 'paint')
-    poland(h, w, .30, 3.35, .44); poland(h, w, .30, -4.35, .44)
+    poland(h, w, .35, 3.0, .212, (1,)); poland(h, w, .35, -4.2, .212, (1,)); [poland(h, w, .22, s * 2.85, .54, (-1,), False) for s in (-1, 1)]      # which of the upper two stood further out is a guess
     for s in (-1, 1):
         for q in (0, 1): h.beam((.55 - q * .75, s * .42, Z - .30), (.55 - q * .75, s * 2.35, Z + .82), .12, .04, 'paint2')
         with h.levels(3): h.box(.52, 1.18, s * .97, s * 1.13, .02, .72, 'rubber'); h.beam((.85, s * .95, .5), (.4, s * .38, Z - .38), .12, .12, 'paint2')
         h.beam((.85, s * .95, .36), (.55, s * .38, Z - .38), .10, .06, 'paint2'); h.beam((.85, s * .95, .36), (-.25, s * .36, Z - .36), .08, .05, 'paint2'); wheel_of(h, (.85, s * 1.05, .37), .37, .15)
     fin(h, [(-3.65, Z + .40), (-4.15, Z + 1.05), (-4.5, Z + 1.2), (-4.9, Z + 1.05), (-5.08, Z + .6), (-4.95, Z + .05), (-4.0, Z + .3)], .09, 'paint')
     for s in (-1, 1):
-        with h.levels(0, 1): chequer(lambda o, m, k, s=s: h.shell([(x, s * (.055 + .003 * k), z) for x, z in o], [list(range(4)) if s < 0 else list(range(4))[::-1]], m, None, False), (-4.62, Z + .68), .17)
+        with h.levels(0, 1): chequer(lambda o, m, k, s=s: h.shell([(x, s * (.055 + .003 * k), z) for x, z in o], [list(range(4)) if s < 0 else list(range(4))[::-1]], m, None, False), (-4.62, Z + .68), .17, s)
     tailplane(h, 1.65, -3.55, 1.15, .75, Z + .40, struts=-.32); h.beam((-4.0, 0, Z), (-4.35, 0, Z - .36), .05, .06, 'steel'); propeller(g, (2.50, 0, Z), 1.35, blades=2, spin=(.34, .17), chord=.22, hub='paint'); stands(h, .85, 12)
     g.place('muzzle_mg', (1.7, .45, Z + .1)); g.place('seat_1', (-.7, 0, Z + .1))
-    return exact(g, 7.55, 10.72).build('aircraft')
+    return exact(g, L, S).build('aircraft')
 
 
 def pzl23():
@@ -316,11 +318,11 @@ def pzl23():
     can = [(-2.4, Z + .50, .28, .06, .1), (-1.7, Z + .54, .42, .40, .1), (-.2, Z + .56, .46, .58, .1), (.7, Z + .54, .44, .56, .1), (1.35, Z + .48, .34, .05, .1)]; loft(h, can, 'canopy', 10, smooth=False); hoops(h, can, (-1.7, -1.1, -.5, .1, .7), .018); h.tube((-2.0, 0, Z + .82), (-2.8, 0, Z + 1.0), .022, 'steel', n=5)
     loft(h, [(-2.6, Z - .48, .14, .1, .06), (-1.6, Z - .52, .30, .1, .34, 3), (.1, Z - .54, .32, .1, .38, 3), (.7, Z - .52, .20, .1, .10)], 'paint', 10); h.box(.12, .5, -.20, .20, Z - .86, Z - .62, 'canopy')
     w = Wing([(.42, 1.45, 2.75, Z - .42, .15), (1.8, 1.40, 2.65, Z - .40, .15), (4.6, 1.10, 2.05, Z - .10, .13), (6.5, .80, 1.45, Z + .10, .11), (6.95, .45, .70, Z + .15, .09)]); w.draw(h, 'paint')
-    poland(h, w, .15, 4.9, .50); poland(h, w, .15, -4.9, .50)
+    poland(h, w, .25, 3.9, .212, (1,)); poland(h, w, .25, -5.3, .212, (1,)); [poland(h, w, .05, s * 4.6, .50, (-1,), False) for s in (-1, 1)]
     for s in (-1, 1): spat(h, 1.0, s * 1.75, (Z - .50, 1.0), .40, .20)
     fin(h, [(-4.5, Z + .45), (-5.1, Z + 1.25), (-5.5, Z + 1.45), (-6.0, Z + 1.3), (-6.25, Z + .8), (-6.15, Z + .05), (-4.9, Z + .35)], .11, 'paint'); tailplane(h, 2.2, -4.4, 1.45, .95, Z + .46, struts=-.38); h.beam((-5.2, 0, Z), (-5.5, 0, Z - .42), .05, .06, 'paint2'); wheel_of(h, (-5.52, 0, Z - .46), .15, .09)
     for s in (-1, 1):
-        with h.levels(0, 1): chequer(lambda o, m, k, s=s: h.shell([(x, s * (.066 + .003 * k), z) for x, z in o], [list(range(4)) if s < 0 else list(range(4))[::-1]], m, None, False), (-5.62, Z + .85), .20)
+        with h.levels(0, 1): chequer(lambda o, m, k, s=s: h.shell([(x, s * (.066 + .003 * k), z) for x, z in o], [list(range(4)) if s < 0 else list(range(4))[::-1]], m, None, False), (-5.62, Z + .85), .20, s)
     propeller(g, (3.43, 0, Z), 1.55, blades=2, spin=(.20, .13), chord=.25); stands(h, 1.0, 11); g.place('bomb', (.6, .9, Z - .75)); g.place('muzzle_mg', (-2.8, 0, Z + 1.0), (-1, 0, .2)); g.place('seat_1', (.2, 0, Z + .1))
     return exact(g, 9.68, 13.95).build('aircraft')
 
@@ -333,17 +335,17 @@ def pzl37():
     loft(h, secs, 'paint', 16); nose = [(3.98, Z - .06, .52, .51, .59), (4.6, Z - .12, .44, .42, .50), (5.05, Z - .18, .28, .28, .32), (5.28, Z - .20, .08, .08, .08)]; loft(h, nose, 'canopy', 12, smooth=False); hoops(h, nose, (4.0, 4.5, 5.0), .022)
     for k in range(8): a = tau * (k + .5) / 8; h.sweep([(q[0], cos(a) * q[2] * 1.01, q[1] + sin(a) * (q[3] if sin(a) > 0 else q[4]) * 1.01) for q in nose], .015, 'paint', 4)
     can = [(-.9, Z + .60, .22, .05, .1), (.9, Z + .60, .36, .36, .1), (2.2, Z + .58, .40, .52, .1), (3.0, Z + .50, .34, .06, .1)]; loft(h, can, 'canopy', 10, smooth=False); hoops(h, can, (.9, 1.6, 2.2), .018); h.tube((-2.4, 0, Z + .70), (-3.1, 0, Z + .95), .02, 'steel', n=5); h.tube((5.2, 0, Z - .2), (5.8, 0, Z - .24), .02, 'steel', n=5)
-    w = Wing([(.50, 1.95, 3.9, Z - .10, .15), (2.6, 1.80, 3.5, Z - .06, .145), (5.4, 1.10, 2.5, Z + .14, .12), (8.2, .35, 1.45, Z + .36, .10), (8.92, -.10, .65, Z + .42, .08)]); w.draw(h, 'paint'); poland(h, w, -.05, 6.2, .60); poland(h, w, -.05, -6.2, .60)
+    w = Wing([(.50, 1.95, 3.9, Z - .10, .15), (2.6, 1.80, 3.5, Z - .06, .145), (5.4, 1.10, 2.5, Z + .14, .12), (8.2, .35, 1.45, Z + .36, .10), (8.92, -.10, .65, Z + .42, .08)]); w.draw(h, 'paint'); poland(h, w, .05, 5.0, .26, (1,)); poland(h, w, .05, -6.6, .26, (1,)); [poland(h, w, -.10, s * 5.9, .45, (-1,)) for s in (-1, 1)]
     for s in (-1, 1):
         y = s * 2.55
         with h.at(Matrix.Translation((0, y, 0))): loft(h, [(-2.4, Z - .06, .06, .06, .08), (-.8, Z - .08, .36, .32, .42), (.9, Z - .04, .54, .50, .58), (2.0, Z - .02, .58, .56, .58)], 'paint', 14)
-        radial(h, 3.10, y, Z - .02, .62, 1.05, 'paint'); propeller(g, (3.18, y, Z - .02), 1.60, spin=(.28, .18), name=f'screw_{1 if s > 0 else 2}', chord=.24, phase=90 if s > 0 else 40)
+        radial(h, 3.10, y, Z - .02, .62, 1.05, 'paint'); pod(h, 3.10, y, Z - .02, .62, 1.4, 4.0); propeller(g, (3.18, y, Z - .02), 1.60, spin=(.28, .18), name=f'screw_{1 if s > 0 else 2}', chord=.24, phase=90 if s > 0 else 40)
         gear(g, y, (1.1, Z - .45), (.05, -1.42), .42, .20, back=100, fork=.30)
         with h.at(Matrix.Translation((0, s * 2.3, 0))):
             fin(h, [(-6.5, Z + .05), (-6.7, Z + .95), (-7.0, Z + 1.28), (-7.45, Z + 1.28), (-7.7, Z + .95), (-7.75, Z + .1), (-7.55, Z - .38), (-7.1, Z - .45), (-6.65, Z - .25)], .11, 'paint')
-            with h.levels(0, 1): chequer(lambda o, m, k, s=s: h.shell([(x, s * (.062 + .003 * k), z) for x, z in o], [list(range(4)) if s < 0 else list(range(4))[::-1]], m, None, False), (-7.12, Z + .55), .20)
+            with h.levels(0, 1): chequer(lambda o, m, k, s=s: h.shell([(x, s * (.062 + .003 * k), z) for x, z in o], [list(range(4)) if s < 0 else list(range(4))[::-1]], m, None, False), (-7.12, Z + .55), .20, s)
     with h.levels(3): h.box(-7.5, -6.05, -2.3, 2.3, Z + .24, Z + .31, 'paint')
-    Wing([(.03, -5.95, 1.55, Z + .28, .10), (2.3, -6.15, 1.35, Z + .28, .09)]).draw(h, 'paint'); h.beam((-6.3, 0, Z), (-6.5, 0, Z - .45), .06, .06, 'paint2'); wheel_of(h, (-6.52, 0, Z - .5), .19, .11); stands(h, 1.15, 10)
+    Wing([(.0, -5.95, 1.55, Z + .28, .10), (2.3, -6.15, 1.35, Z + .28, .09)]).draw(h, 'paint'); h.beam((-6.3, 0, Z), (-6.5, 0, Z - .45), .06, .06, 'paint2'); wheel_of(h, (-6.52, 0, Z - .5), .19, .11); stands(h, 1.15, 10)
     g.place('muzzle_mg', (5.8, 0, Z - .24)); g.place('bomb', (0, 0, Z - .8)); g.place('seat_1', (2.0, 0, Z + .2))
     return exact(g, 12.92, 17.93).build('aircraft')
 

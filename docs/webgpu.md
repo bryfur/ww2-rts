@@ -110,15 +110,15 @@ Over a line of 50 Mbit/s (`browse.py --line 50`, 30 ms to the server; the proces
 | | Until the first picture | Fetched by then |
 |---|---|---|
 | The front page over Europe | 10 s | 25 MB |
-| Straight to Mokra (`--trace`) | 17.5 s | 75 MB, of which 33 MB are roads and 20 MB land |
+| Straight to Mokra (`--trace`) | 13 s | 47 MB, of which 10 MB are roads and 17 MB land |
 
 The rest, 125 MB of models and weather, comes in the 30 seconds after. A war by companies then reads about 40 MB of land for each day of war.
 
 ## What does not work yet, or is not known
 
 - **The war by companies** runs in the page: September 1939 from Europe at the fastest clock in five to seven minutes, 11 to 14 seconds a day where 5 are asked for, 50 to 60 frames a second on an RTX 5090, one frame in a hundred takes 50 to 85 ms.
-  Memory is what to watch: the game's heap stood at 2.2 GB after a month (4 GB is the end), most of it the fields of open battles, some 35 MB each. In node its hashes are those of the native game; in the page itself they have not been compared.
-- **Sound** is switched on in the page, but nobody has listened to it yet. It uses a way of the browser's that is going out of use (ScriptProcessorNode; SDL's choice).
+  Memory is what to watch: the game's heap stood at 1.8 GB after eighteen days (4 GB is the end), most of it the fields of open battles. The hashes are those of the native game, in the page itself too: `--hashes` prints one an hour in both, `tools/webgpu/same-page` compares two logs.
+- **Sound** begins with the first click or key; browsers want that. Measured, not listened to: `browse.py`'s step `hear SECONDS NAME` takes it on the audio thread, `tools/webgpu/hear.py` says how loud it is, whether there are gaps, and what octaves it has. The battlefield at Mokra came to -29.3 dB against -30.4 natively, octave by octave within 2 dB, one gap of 3 ms in 24 seconds. It uses a way of the browser's that is going out of use (ScriptProcessorNode; SDL's choice).
 - **Keys**: the page keeps ours from the browser (groups with Ctrl and 1 to 9, F1, F11 for full screen, the wheel) and leaves it F5, F12, everything with Alt, and Ctrl with R, T, N, W, L, J, U, C, V. Tested in Chromium without a screen only: there it cannot be seen whether a real one gives up Ctrl+1 to 9.
 - **Screens with small pixels** (two real pixels to a CSS pixel) work, tested without a screen: the pointer hits, and with half the pixels for the land the small Radeon draws 2560x1440 at 47 to 60 frames a second. Changing the size of the window and full screen work.
 - **If the browser takes the graphics card away** the game stops and says so; it does not come back by itself.

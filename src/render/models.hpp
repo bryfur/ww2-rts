@@ -22,7 +22,7 @@ public:
         float scale = 1;
         uint32_t tint = 0x00808080;     // colours all of it: 0x80 a channel leaves it as it is; the highest byte takes the colour out
         uint32_t paint = 0x00808080;    // the same, only where the model may be recoloured
-        uint32_t pose = 0;              // for a skeleton: step, step, share of the second (12, 12, 8 bits); see step(). For anything else how it rides: see rides()
+        uint32_t pose = 0;              // for a skeleton: step, step, share of the second (13, 13, 6 bits); see step(). For anything else how it rides: see rides()
         float roll = 0;                 // metres made, or radians for a propeller
         int16_t aim = 0, pitch = 0;     // of turrets and guns, 32767 is half a circle
         uint8_t recoil = 0, stow = 0, burnt = 0;     // 255: all the way back; on the road; burnt out
@@ -98,11 +98,12 @@ private:
     static constexpr uint32_t kNoPage = ~0u;
     // The graphics card keeps so many pages and no more, 11 MB each: 246 MB. When all places are taken, a page that is wanted gets that of
     // the one nobody has seen for longest, if it has been out of sight for a while.
-    static constexpr uint32_t kRoom = 22;
+    static constexpr uint32_t kRoom = 22;               // half of it on a small card, which takes its memory from the machine's
     static constexpr double kLinger = 3;                // seconds
     uint32_t room_ = 0, used_ = 0, spare_ = 0;          // places; those taken or promised; those that could be given away
     std::vector<uint32_t> layer_;                       // of each page here
     std::vector<uint32_t> free_;                        // places not taken
+    std::vector<bool> hay_;                             // of each model: a stook or hay, which ends at 700 m
     std::vector<double> seen_;                          // when each page was last wanted
     double now_ = 0, last_ = 0;
     std::vector<State> state_;

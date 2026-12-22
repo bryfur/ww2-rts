@@ -9,6 +9,9 @@ std::string say(const char* f, ...) {
     va_start(a, f), vsnprintf(b, sizeof b, f, a), va_end(a);
     return b;
 }
+void chop(std::string& s) {
+    while (!s.empty()) { const char c = s.back(); s.pop_back(); if ((c & 0xc0) != 0x80) return; }
+}
 std::string clock(double m) { int t = int(m); return say("%02d:%02d", t / 60 % 24, t % 60); }
 
 static float put(Text& t, float x, float y, std::string_view w, const Text::Style& st, Align a) {

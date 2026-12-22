@@ -1,0 +1,877 @@
+id	nation	name	kind	class	tons	launched	commissioned	group	base	lat	lon	state	note	lost	fate	source	confidence
+# Warships of destroyer size and up of the navies in European waters, and of the British and French ships elsewhere: all that were in service on 1 September 1939 and all commissioned by the end of 1941.
+# state on 1 September 1939: ready, refit (note says until when), reserve, school (training ship, hulk), building (laid down), planned (not laid down), foreign (another navy's). lost: when it was sunk, scuttled or taken.
+# base: where its group lay at the outbreak of war, without a position when that is off the map. Dates are YYYY-MM-DD, or shorter where only the month or year is known.
+ger_s_zahringen	Germany	Zähringen	battleship	Wittelsbach	11800	1901-06-12	1902-10-25		Kiel	54.33	10.16	school	target ship	1945-03-26	scuttled	enwiki	medium
+ger_s_hessen	Germany	Hessen	battleship	Braunschweig	13208	1903-09-18	1905-09-19		Kiel	54.33	10.16	school	remote-controlled target ship			enwiki	high
+ger_s_schlesien	Germany	Schlesien	battleship	Deutschland	14218	1906-05-28	1908-05-05		Kiel	54.33	10.16	ready		1945-05-04	blown up	enwiki,navhist	high
+ger_s_schleswigholstein	Germany	Schleswig-Holstein	battleship	Deutschland	14218	1906-12-17	1908-07-06		Danzig	54.40	18.67	ready				enwiki,navhist	high
+ger_s_gneisenau	Germany	Gneisenau	battleship	Scharnhorst	32000	1936-12-08	1938-05-21		Brunsbüttel	53.90	9.14	ready		1945-03	sunk as block ship	enwiki,navhist	high
+ger_s_scharnhorst	Germany	Scharnhorst	battleship	Scharnhorst	32000	1936-10-03	1939-01-07		Brunsbüttel	53.90	9.14	ready		1943-12-26	sunk	enwiki,navhist	high
+ger_s_bismarck	Germany	Bismarck	battleship	Bismarck	41700	1939-02-14	1940-08-24					building		1941-05-27	sunk	enwiki	medium
+ger_s_tirpitz	Germany	Tirpitz	battleship	Bismarck	42900	1939-04-01	1941-02-25					building		1944-11-12	sunk	enwiki	medium
+ger_s_grafzeppelin	Germany	Graf Zeppelin	aircraft carrier	Graf Zeppelin	23200	1938-12-08						building				enwiki	medium
+ger_s_elbe	Germany	Elbe	escort carrier	Jade	17530	1935-01-16						building				enwiki	medium
+ger_s_weser	Germany	Weser	escort carrier	Admiral Hipper	17140	1939-01-19						building		1945-01-29	scuttled	enwiki	medium
+ger_s_deutschland	Germany	Deutschland	heavy cruiser	Deutschland	12430	1931-05-19	1933-04-01		Atlantic Ocean			ready				enwiki,navhist	high
+ger_s_admiralscheer	Germany	Admiral Scheer	heavy cruiser	Deutschland	13440	1933-04-01	1934-11-12		Wilhelmshaven	53.51	8.14	ready		1945-04-09	sunk	enwiki,navhist	high
+ger_s_admiralgrafspee	Germany	Admiral Graf Spee	heavy cruiser	Deutschland	14650	1934-06-30	1936-01-06		Atlantic Ocean			ready		1939-12-17	scuttled	enwiki,navhist	high
+ger_s_admiralhipper	Germany	Admiral Hipper	heavy cruiser	Admiral Hipper	15910	1937-02-06	1939-04-25		Kiel	54.33	10.16	refit		1945-05-02	scuttled	enwiki,navhist	high
+ger_s_blucher	Germany	Blücher	heavy cruiser	Admiral Hipper	15910	1937-06-08	1939-09-20					building		1940-04-09	sunk	enwiki	medium
+ger_s_prinzeugen	Germany	Prinz Eugen	heavy cruiser	Admiral Hipper	16700	1938-08-22	1940-08-01					building				enwiki	medium
+ger_s_seydlitz	Germany	Seydlitz	heavy cruiser	Admiral Hipper	15910	1939-01-19						building		1945-01-29	scuttled incomplete	enwiki	medium
+ger_s_niobe	Germany	Niobe	light cruiser	Holland	4100	1898-09-28	1900-07-15		Kotor	42.42	18.77	foreign	the Yugoslav Dalmacija, German again from 1943	1940-05-17	captured from dutch as gelderland	enwiki	medium
+ger_s_medusa	Germany	Medusa	light cruiser	Gazelle	2617	1900-12-05	1901-07-26		Wilhelmshaven	53.51	8.14	school	hulk	1945-05-03	scuttled	enwiki	low
+ger_s_arcona	Germany	Arcona	light cruiser	Gazelle	2663	1902-04-22	1903-05-12		Wilhelmshaven	53.51	8.14	school	hulk	1945-05-03	scuttled	enwiki	low
+ger_s_emden	Germany	Emden	light cruiser		5300	1925-01-06	1925-10-15		Wilhelmshaven	53.51	8.14	ready		1945-05-03	scuttled	enwiki,navhist	high
+ger_s_konigsberg	Germany	Königsberg	light cruiser	Königsberg	7700	1927-03-26	1929-04-17		Wilhelmshaven	53.51	8.14	ready		1940-04-10	sunk	enwiki,navhist	high
+ger_s_karlsruhe	Germany	Karlsruhe	light cruiser	Königsberg	7700	1927-08-20	1929-11-06		Wilhelmshaven	53.51	8.14	refit	until 13 Nov 1939	1940-04-09	sunk	enwiki,navhist	high
+ger_s_koln	Germany	Köln	light cruiser	Königsberg	7700	1928-05-23	1930-01-15		Kiel	54.33	10.16	ready		1945-03-03	sunk	enwiki,navhist	high
+ger_s_leipzig	Germany	Leipzig	light cruiser	Leipzig	8000	1929-10-18	1931-10-08		Wilhelmshaven	53.51	8.14	ready				enwiki,navhist	high
+ger_s_nurnberg	Germany	Nürnberg	light cruiser	Leipzig	8900	1934-12-06	1935-11-02		Wilhelmshaven	53.51	8.14	ready				enwiki,navhist	high
+ger_s_z1leberechtmaass	Germany	Z1 Leberecht Maass	destroyer	Type 1934	2223	1935-08-18	1937-01-14	Destroyer Flotilla 2	Pillau	54.64	19.89	ready		1940-02-22	sunk	enwiki,navhist	high
+ger_s_z2georgthiele	Germany	Z2 Georg Thiele	destroyer	Type 1934	2223	1935-08-18	1937-02-27	Destroyer Flotilla 1	Swinemünde	53.91	14.26	ready		1940-04-13	sunk	enwiki,navhist	high
+ger_s_z3maxschultz	Germany	Z3 Max Schultz	destroyer	Type 1934	2223	1935-11-30	1937-04-08	Destroyer Flotilla 1	Pillau	54.64	19.89	ready		1940-02-22	sunk	enwiki,navhist	high
+ger_s_z4richardbeitzen	Germany	Z4 Richard Beitzen	destroyer	Type 1934	2223	1935-11-30	1937-05-13	Destroyer Flotilla 1	Swinemünde	53.91	14.26	ready				enwiki,navhist	high
+ger_s_z5pauljacobi	Germany	Z5 Paul Jacobi	destroyer	Type 1934A	2171	1936-03-24	1937-06-29	Destroyer Flotilla 2	Wilhelmshaven	53.51	8.14	refit				enwiki,navhist	high
+ger_s_z6theodorriedel	Germany	Z6 Theodor Riedel	destroyer	Type 1934A	2171	1936-04-22	1937-07-02	Destroyer Flotilla 2	Wilhelmshaven	53.51	8.14	ready				enwiki,navhist	high
+ger_s_z7hermannschoemann	Germany	Z7 Hermann Schoemann	destroyer	Type 1934A	2171	1936-03-24	1937-09-09	Destroyer Flotilla 2	Wilhelmshaven	53.51	8.14	ready		1942-05-02	sunk	enwiki,navhist	high
+ger_s_z8brunoheinemann	Germany	Z8 Bruno Heinemann	destroyer	Type 1934A	2171	1936-09-15	1938-01-08	Destroyer Flotilla 2	Swinemünde	53.91	14.26	ready		1942-01-25	sunk	enwiki,navhist	high
+ger_s_z14friedrichihn	Germany	Z14 Friedrich Ihn	destroyer	Type 1934A	2239	1935-11-05	1938-04-09		Swinemünde	53.91	14.26	ready				enwiki,navhist	high
+ger_s_z15erichsteinbrinck	Germany	Z15 Erich Steinbrinck	destroyer	Type 1934A	2239	1936-09-24	1938-06-08	Destroyer Flotilla 1	Swinemünde	53.91	14.26	ready				enwiki,navhist	high
+ger_s_z9wolfgangzenker	Germany	Z9 Wolfgang Zenker	destroyer	Type 1934A	2171	1936-03-27	1938-07-02	Destroyer Flotilla 4	Danzig	54.40	18.67	ready		1940-04-13	scuttled	enwiki,navhist	high
+ger_s_z16friedricheckoldt	Germany	Z16 Friedrich Eckoldt	destroyer	Type 1934A	2239	1937-03-21	1938-07-28	Destroyer Flotilla 1	Pillau	54.64	19.89	ready		1942-12-31	sunk	enwiki,navhist	high
+ger_s_z17diethervonroeder	Germany	Z17 Diether von Roeder	destroyer	Type 1936	2411	1937-08-19	1938-08-29	Destroyer Division 5	Wilhelmshaven	53.51	8.14	ready		1940-04-13	sunk	enwiki,navhist	high
+ger_s_z10hanslody	Germany	Z10 Hans Lody	destroyer	Type 1934A	2171	1936-05-14	1938-09-13	Destroyer Flotilla 4	Wilhelmshaven	53.51	8.14	ready				enwiki,navhist	high
+ger_s_z18hansludemann	Germany	Z18 Hans Lüdemann	destroyer	Type 1936	2411	1937-12-01	1938-10-08	Destroyer Division 5	Wilhelmshaven	53.51	8.14	ready		1940-04-13	sunk	enwiki,navhist	high
+ger_s_z11berndvonarnim	Germany	Z11 Bernd von Arnim	destroyer	Type 1934A	2171	1936-07-08	1938-12-06	Destroyer Flotilla 4	Danzig	54.40	18.67	ready		1940-04-13	scuttled	enwiki,navhist	high
+ger_s_z19hermannkunne	Germany	Z19 Hermann Künne	destroyer	Type 1936	2411	1937-12-22	1939-01-12	Destroyer Division 5	Kiel	54.33	10.16	ready		1940-04-13	sunk	enwiki,navhist	high
+ger_s_z12erichgiese	Germany	Z12 Erich Giese	destroyer	Type 1934A	2171	1937-03-12	1939-03-04	Destroyer Flotilla 4	Hamburg	53.54	9.95	ready		1940-04-13	sunk	enwiki,navhist	high
+ger_s_z20karlgalster	Germany	Z20 Karl Galster	destroyer	Type 1936	2411	1937-06-15	1939-03-21	Destroyer Division 5	Wilhelmshaven	53.51	8.14	ready				enwiki,navhist	high
+ger_s_z13erichkoellner	Germany	Z13 Erich Koellner	destroyer	Type 1934A	2171	1937-03-18	1939-03-28		Swinemünde	53.91	14.26	ready		1940-04-13	sunk	enwiki,navhist	high
+ger_s_z21wilhelmheidkamp	Germany	Z21 Wilhelm Heidkamp	destroyer	Type 1936	2411	1938-08-20	1939-06-20	Destroyer Division 5	Kiel	54.33	10.16	ready		1940-04-10	sunk	enwiki,navhist	high
+ger_s_z22antonschmitt	Germany	Z22 Anton Schmitt	destroyer	Type 1936	2411	1938-09-20	1939-09-24					building		1940-04-10	sunk	enwiki	medium
+ger_s_z23	Germany	Z23	destroyer	Type 1936A ("Narvik")	2603	1939-12-15	1940-09-15					planned		1944-08-21	scuttled	enwiki	medium
+ger_s_z24	Germany	Z24	destroyer	Type 1936A ("Narvik")	2603	1940-03-07	1940-10-26					planned		1944-08-25	sunk	enwiki	medium
+ger_s_z25	Germany	Z25	destroyer	Type 1936A ("Narvik")	2543	1940-03-16	1940-11-30					planned				enwiki	medium
+ger_s_z26	Germany	Z26	destroyer	Type 1936A ("Narvik")	2543	1940-04-02	1941-01-11					planned		1942-03-29	sunk	enwiki	medium
+ger_s_z27	Germany	Z27	destroyer	Type 1936A ("Narvik")	2543	1940-08-01	1941-02-26					planned		1943-12-28	sunk	enwiki	medium
+ger_s_z29	Germany	Z29	destroyer	Type 1936A ("Narvik")	2657	1940-10-15	1941-06-25					planned				enwiki	medium
+ger_s_z28	Germany	Z28	destroyer	Type 1936A ("Narvik")	2596	1940-08-20	1941-08-09					planned		1945-03-06	sunk	enwiki	medium
+ger_s_z30	Germany	Z30	destroyer	Type 1936A ("Narvik")	2657	1940-12-08	1941-11-15					planned				enwiki	medium
+ger_s_z44	Germany	Z44	destroyer	Type 1936B	2519							planned		1944-07-29	sunk by air attack	enwiki	medium
+ger_s_z46	Germany	Z46	destroyer	Type 1936C	2594							planned		1945	blown up	enwiki	medium
+ger_s_z47	Germany	Z47	destroyer	Type 1936C	2594							planned		1945	blown up	enwiki	medium
+ger_s_z51	Germany	Z51	destroyer	Type 1942	1982							planned		1945-03-21	sunk	enwiki	medium
+ger_s_zn4	Germany	ZN4	destroyer	Ålesund	1220							planned		1944-09-27	wrecked by sabotage	enwiki	medium
+ger_s_zn5	Germany	ZN5	destroyer	Ålesund	1220							planned		1945-02-23	sunk	enwiki	medium
+pol_s_baltyk	Poland	Bałtyk	cruiser		7995	1896-06-13	1899-02-15		Gdynia	54.53	18.55	school	hulk of a French cruiser, training ship	1939-09-19	captured by germany	enwiki	medium
+pol_s_wicher	Poland	Wicher	destroyer	Wicher	1400	1928-07-10	1930-07-13		Gdynia	54.53	18.55	ready		1939-09-03	sunk	enwiki,navhist	high
+pol_s_burza	Poland	Burza	destroyer	Wicher	1400	1929-04-16	1932-07-10		Leith	55.98	-3.17	ready				enwiki,navhist	high
+pol_s_grom	Poland	Grom	destroyer	Grom	2011	1936-07-20	1937-05-11		Leith	55.98	-3.17	ready		1940-05-04	sunk	enwiki,navhist	high
+pol_s_blyskawica	Poland	Błyskawica	destroyer	Grom	2011	1936-10-01	1937-11-25		Leith	55.98	-3.17	ready				enwiki,navhist	high
+pol_s_piorun	Poland	Piorun	destroyer	N	1773	1940-05-07	1940-11-04					planned				enwiki	medium
+gbr_s_centurion	United Kingdom	Centurion	battleship	King George V	25500	1911-11-18	1913-05-22		Plymouth	50.37	-4.18	school	radio-controlled target ship	1944-06-07	lost	enwiki	high
+gbr_s_ironduke	United Kingdom	Iron Duke	battleship	Iron Duke	25400	1912-10-12	1914-03-01		Scapa Flow	58.90	-3.05	school	gunnery training ship, armour and two turrets removed			enwiki	high
+gbr_s_queenelizabeth	United Kingdom	Queen Elizabeth	battleship	Queen Elizabeth	31000	1913-10-16	1914-12-22		Portsmouth	50.80	-1.11	refit	until 31 Jan 1941			enwiki,navhist	high
+gbr_s_warspite	United Kingdom	Warspite	battleship	Queen Elizabeth	31000	1913-11-26	1915-03-08		Alexandria			ready				enwiki,navhist	high
+gbr_s_barham	United Kingdom	Barham	battleship	Queen Elizabeth	31000	1914-12-31	1915-08-19	1st Battle Squadron	Alexandria			ready		1941-11-25	sunk	enwiki,navhist	high
+gbr_s_valiant	United Kingdom	Valiant	battleship	Queen Elizabeth	31000	1914-11-04	1916-01-13		Plymouth	50.37	-4.18	refit	until 11 Dec 1939			enwiki,navhist	high
+gbr_s_malaya	United Kingdom	Malaya	battleship	Queen Elizabeth	31000	1915-03-18	1916-02-01	1st Battle Squadron	Alexandria			ready				enwiki,navhist	high
+gbr_s_revenge	United Kingdom	Revenge	battleship	Revenge	29150	1915-05-29	1916-02-01	3rd Battle Squadron	Portland	50.57	-2.43	ready				enwiki,navhist	high
+gbr_s_royalsovereign	United Kingdom	Royal Sovereign	battleship	Revenge	29150	1915-04-29	1916-02-01	2nd Battle Squadron	Scapa Flow	58.90	-3.05	ready				enwiki,navhist	high
+gbr_s_royaloak	United Kingdom	Royal Oak	battleship	Revenge	29150	1914-11-17	1916-05-01	2nd Battle Squadron	Scapa Flow	58.90	-3.05	ready		1939-10-14	sunk	enwiki,navhist	high
+gbr_s_resolution	United Kingdom	Resolution	battleship	Revenge	29150	1915-01-14	1916-12-07		Portland	50.57	-2.43	ready				enwiki,navhist	high
+gbr_s_ramillies	United Kingdom	Ramillies	battleship	Revenge	29150	1916-09-12	1917-09-01	2nd Battle Squadron	Scapa Flow	58.90	-3.05	ready				enwiki,navhist	high
+gbr_s_nelson	United Kingdom	Nelson	battleship	Nelson	34000	1925-09-03	1927-09-10	2nd Battle Squadron	Scapa Flow	58.90	-3.05	ready				enwiki,navhist	high
+gbr_s_rodney	United Kingdom	Rodney	battleship	Nelson	34000	1925-12-17	1927-11-10	2nd Battle Squadron	Scapa Flow	58.90	-3.05	ready				enwiki,navhist	high
+gbr_s_dukeofyork	United Kingdom	Duke of York	battleship	King George V	39100	1940-02-28	1940-02-28					building				enwiki	medium
+gbr_s_kinggeorgev	United Kingdom	King George V	battleship	King George V	39100	1939-02-21	1940-12-11					building				enwiki	medium
+gbr_s_princeofwales	United Kingdom	Prince of Wales	battleship	King George V	37300	1939-05-03	1941-03-31					building		1941-12-10	sunk	enwiki	medium
+gbr_s_repulse	United Kingdom	Repulse	battlecruiser	Renown	31242	1916-01-08	1916-08-18	Battlecruiser Squadron	Scapa Flow	58.90	-3.05	ready		1941-12-10	sunk	enwiki,navhist	high
+gbr_s_renown	United Kingdom	Renown	battlecruiser	Renown	31242	1916-03-04	1916-09-20		Portsmouth	50.80	-1.11	refit				enwiki,navhist	high
+gbr_s_hood	United Kingdom	Hood	battlecruiser	Admiral	43350	1918-08-22	1920-05-15	Battlecruiser Squadron	Scapa Flow	58.90	-3.05	ready		1941-05-24	sunk	enwiki,navhist	high
+gbr_s_glorious	United Kingdom	Glorious	aircraft carrier	Courageous	22500	1916-04-20	1916-04-20		Alexandria			ready		1940-06-08	sunk	enwiki,navhist	high
+gbr_s_courageous	United Kingdom	Courageous	aircraft carrier	Courageous	22500	1916-02-05	1916-11-04		Portland	50.57	-2.43	ready		1939-09-17	sunk	enwiki,navhist	high
+gbr_s_furious	United Kingdom	Furious	aircraft carrier	Courageous	22400	1916-08-18	1917-10-14		Rosyth	56.02	-3.45	ready				enwiki,navhist	high
+gbr_s_argus	United Kingdom	Argus	aircraft carrier	ex-SS Conte Rosso	14860	1917-12-02	1918-09-01		Portsmouth	50.80	-1.11	reserve				enwiki,navhist	high
+gbr_s_hermes	United Kingdom	Hermes	aircraft carrier		10850	1919-09-11	1923-07-07		Portland	50.57	-2.43	ready		1942-04-09	sunk	enwiki,navhist	high
+gbr_s_eagle	United Kingdom	Eagle	aircraft carrier	Almirante Latorre	22600	1918-06-08	1924-02-26		Hong Kong			ready		1942-08-11	sunk	enwiki,navhist	high
+gbr_s_arkroyal	United Kingdom	Ark Royal	aircraft carrier		22000	1937-04-13	1938-12-16		Scapa Flow	58.90	-3.05	ready		1941-11-14	sunk	enwiki,navhist	high
+gbr_s_illustrious	United Kingdom	Illustrious	aircraft carrier	Illustrious	30530	1939-04-05	1940-05-25					building				enwiki	medium
+gbr_s_formidable	United Kingdom	Formidable	aircraft carrier	Illustrious	23000	1939-08-17	1940-11-24					building				enwiki	medium
+gbr_s_victorious	United Kingdom	Victorious	aircraft carrier	Illustrious	23000	1939-09-14	1941-05-29					planned				enwiki	medium
+gbr_s_indomitable	United Kingdom	Indomitable	aircraft carrier	Illustrious	23000	1940-03-26	1941-10-10					planned				enwiki	medium
+gbr_s_pegasus	United Kingdom	Pegasus	seaplane carrier	Pegasus	7080	1914-09-05	1914-12-10		Rosyth	56.02	-3.45	ready				enwiki,navhist	high
+gbr_s_albatross	United Kingdom	Albatross	seaplane carrier		6350	1928-02-23	1938-09-29		Freetown			ready		1944	torpedoed	enwiki,navhist	high
+gbr_s_ariguani	United Kingdom	Ariguani	escort carrier	Pegasus			1940					building				enwiki	medium
+gbr_s_audacity	United Kingdom	Audacity	escort carrier	ex-SS Hannover	11000	1939-03-29	1941-06-20					building		1941-12-21	sunk	enwiki	medium
+gbr_s_archer	United Kingdom	Archer	escort carrier	Long Island	8200	1939-12-14	1941-11-17					planned				enwiki	medium
+gbr_s_patia	United Kingdom	Patia	escort carrier	Pegasus								planned		1941	sunk	enwiki	medium
+gbr_s_springbank	United Kingdom	Springbank	escort carrier	Pegasus		1926-04-13						building		1941-09-27	sunk	enwiki	medium
+gbr_s_hawkins	United Kingdom	Hawkins	heavy cruiser	Hawkins	9860	1917-10-01	1919-07-25		Portsmouth	50.80	-1.11	reserve	until 9 Dec			enwiki,navhist	high
+gbr_s_frobisher	United Kingdom	Frobisher	heavy cruiser	Hawkins	9860	1920-03-20	1924-09-20		Portsmouth	50.80	-1.11	refit	until 5 Jan 1940			enwiki,navhist	high
+gbr_s_effingham	United Kingdom	Effingham	heavy cruiser	Hawkins	9860	1921-06-08	1925-07-02		Scapa Flow	58.90	-3.05	reserve		1940-05-18	wrecked	enwiki,navhist	high
+gbr_s_berwick	United Kingdom	Berwick	heavy cruiser	County (Kent)	9850	1926-03-30	1927-07-12	8th Cruiser Squadron	Bermuda			ready				enwiki,navhist	high
+gbr_s_cumberland	United Kingdom	Cumberland	heavy cruiser	County (Kent)	9850	1926-03-16	1928-02-23		Port Stanley			ready				enwiki,navhist	high
+aus_s_australia	United Kingdom	Australia	heavy cruiser	County (Kent)	9850	1927-03-17	1928-04-24		Sydney			refit	until 29 September 1939; Royal Australian Navy			enwiki,navhist	high
+gbr_s_cornwall	United Kingdom	Cornwall	heavy cruiser	County (Kent)	9850	1926-03-11	1928-05-08	5th Cruiser Squadron	Hong Kong			ready		1942-04-05	sunk	enwiki,navhist	high
+gbr_s_suffolk	United Kingdom	Suffolk	heavy cruiser	County (Kent)	9850	1926-02-16	1928-05-31		Portsmouth	50.80	-1.11	refit	until 23 Sep			enwiki,navhist	high
+gbr_s_kent	United Kingdom	Kent	heavy cruiser	County (Kent)	9850	1926-03-16	1928-06-25		Hong Kong			ready				enwiki,navhist	high
+aus_s_canberra	United Kingdom	Canberra	heavy cruiser	County (Kent)	9850	1927-05-31	1928-07-10		Sydney			ready	Royal Australian Navy	1942-08-09	scuttled	enwiki,navhist	high
+gbr_s_london	United Kingdom	London	heavy cruiser	County (London)	9850	1927-09-14	1929-01-31		Chatham	51.40	0.53	refit	until 10 Feb 1941			enwiki,navhist	high
+gbr_s_devonshire	United Kingdom	Devonshire	heavy cruiser	County (London)	9850	1927-10-22	1929-03-18	1st Cruiser Squadron	Alexandria			ready				enwiki,navhist	high
+gbr_s_sussex	United Kingdom	Sussex	heavy cruiser	County (London)	9850	1928-02-22	1929-03-19	1st Cruiser Squadron	Alexandria			ready				enwiki,navhist	high
+gbr_s_shropshire	United Kingdom	Shropshire	heavy cruiser	County (London)	9850	1928-07-05	1929-09-24	1st Cruiser Squadron	Alexandria			ready				enwiki,navhist	high
+gbr_s_norfolk	United Kingdom	Norfolk	heavy cruiser	County (Norfolk)	10035	1928-12-12	1930-04-30		Plymouth	50.37	-4.18	refit				enwiki,navhist	high
+gbr_s_york	United Kingdom	York	heavy cruiser	York	8250	1928-07-17	1930-05-01	8th Cruiser Squadron	Bermuda			ready		1941-03-26	constructive loss	enwiki,navhist	high
+gbr_s_dorsetshire	United Kingdom	Dorsetshire	heavy cruiser	County (Norfolk)	10035	1929-01-29	1930-09-30	5th Cruiser Squadron	Hong Kong			ready		1942-04-05	sunk	enwiki,navhist	high
+gbr_s_exeter	United Kingdom	Exeter	heavy cruiser	York	8390	1929-07-18	1931-07-23		Port Stanley			ready		1942-03-01	sunk	enwiki,navhist	high
+gbr_s_caroline	United Kingdom	Caroline	light cruiser	C (Caroline)	4200	1914-09-29	1914-12-04					school	drill ship at Belfast			enwiki	high
+gbr_s_caledon	United Kingdom	Caledon	light cruiser	C (Caledon)	4180	1916-11-25	1917-03-06	7th Cruiser Squadron	Scapa Flow	58.90	-3.05	ready				enwiki,navhist	high
+gbr_s_calypso	United Kingdom	Calypso	light cruiser	C (Caledon)	4180	1917-01-24	1917-03-06	7th Cruiser Squadron	Scapa Flow	58.90	-3.05	ready				enwiki,navhist	high
+gbr_s_ceres	United Kingdom	Ceres	light cruiser	C (Ceres)	4290	1917-03-24	1917-06-01		Portland	50.57	-2.43	ready				enwiki,navhist	high
+gbr_s_caradoc	United Kingdom	Caradoc	light cruiser	C (Caledon)	4180	1916-12-23	1917-06-15		Portland	50.57	-2.43	ready				enwiki,navhist	high
+gbr_s_cardiff	United Kingdom	Cardiff	light cruiser	C (Ceres)	4290	1917-04-12	1917-06-25		Scapa Flow	58.90	-3.05	ready				enwiki,navhist	high
+gbr_s_curlew	United Kingdom	Curlew	light cruiser	C (Ceres)	4290	1917-07-05	1917-12-14		Chatham	51.40	0.53	refit	until 23 Sep	1940-05-26	lost	enwiki,navhist	high
+gbr_s_curacoa	United Kingdom	Curacoa	light cruiser	C (Ceres)	4290	1917-05-05	1918-02-18		Chatham	51.40	0.53	refit	until 26 Jan 1940	1942-10-02	lost	enwiki,navhist	high
+gbr_s_coventry	United Kingdom	Coventry	light cruiser	C (Ceres)	4290	1917-07-06	1918-02-21		Alexandria			ready		1942-09-14	lost	enwiki,navhist	high
+gbr_s_danae	United Kingdom	Danae	light cruiser	Danae	4850	1918-01-26	1918-07-22	9th Cruiser Squadron	Freetown			ready				enwiki,navhist	high
+gbr_s_dragon	United Kingdom	Dragon	light cruiser	Danae	4850	1917-12-29	1918-08-16	7th Cruiser Squadron	Scapa Flow	58.90	-3.05	ready		1944-07-20	scuttled	enwiki,navhist	high
+gbr_s_carlisle	United Kingdom	Carlisle	light cruiser	C (Carlisle)	4200	1918-07-09	1918-11-11		Plymouth	50.37	-4.18	refit	until 12 Jan 1940	1942-10-09	constructive total loss	enwiki,navhist	high
+gbr_s_dauntless	United Kingdom	Dauntless	light cruiser	Danae	4850	1918-04-10	1918-11-22	9th Cruiser Squadron	Freetown			ready				enwiki,navhist	high
+gbr_s_delhi	United Kingdom	Delhi	light cruiser	Danae	4850	1918-08-23	1919-06-07					refit				enwiki,navhist	high
+gbr_s_colombo	United Kingdom	Colombo	light cruiser	C (Carlisle)	4200	1918-12-18	1919-06-18	11th Cruiser Squadron	Gibraltar	36.14	-5.36	ready				enwiki,navhist	high
+gbr_s_calcutta	United Kingdom	Calcutta	light cruiser	C (Carlisle)	4200	1918-07-09	1919-08-21		Scapa Flow	58.90	-3.05	ready		1941-06-01	lost	enwiki,navhist	high
+gbr_s_dunedin	United Kingdom	Dunedin	light cruiser	Danae	4850	1918-11-19	1919-09-13		Scapa Flow	58.90	-3.05	ready		1941-11-24	sunk	enwiki,navhist	high
+gbr_s_cairo	United Kingdom	Cairo	light cruiser	C (Carlisle)	4200	1918-11-19	1919-09-24		Portland	50.57	-2.43	ready		1942-08-12	lost	enwiki,navhist	high
+gbr_s_durban	United Kingdom	Durban	light cruiser	Danae	4850	1919-05-29	1921-11-01	9th Cruiser Squadron	Freetown			ready		1944-06-09	scuttled	enwiki,navhist	high
+gbr_s_capetown	United Kingdom	Capetown	light cruiser	C (Carlisle)	4200	1918-06-28	1922-04-10	11th Cruiser Squadron	Gibraltar	36.14	-5.36	ready				enwiki,navhist	high
+gbr_s_despatch	United Kingdom	Despatch	light cruiser	Danae	4850	1919-09-24	1922-06-02	9th Cruiser Squadron	Freetown			ready				enwiki,navhist	high
+aus_s_adelaide	United Kingdom	Adelaide	light cruiser	Birmingham	5560	1918-07-27	1922-08-05		Sydney			refit	Royal Australian Navy			enwiki,navhist	high
+gbr_s_diomede	United Kingdom	Diomede	light cruiser	Danae	4850	1919-04-29	1922-10-22	7th Cruiser Squadron	Scapa Flow	58.90	-3.05	ready				enwiki,navhist	high
+gbr_s_emerald	United Kingdom	Emerald	light cruiser	Emerald	7580	1920-05-19	1926-01-14		Scapa Flow	58.90	-3.05	ready				enwiki,navhist	high
+gbr_s_enterprise	United Kingdom	Enterprise	light cruiser	Emerald	7580	1919-12-23	1926-04-07		Portsmouth	50.80	-1.11	refit				enwiki,navhist	high
+nzl_s_leander	United Kingdom	Leander	light cruiser	Leander	6985	1931-09-24	1933-03-24		Auckland			ready	New Zealand Division			enwiki,navhist	high
+nzl_s_achilles	United Kingdom	Achilles	light cruiser	Leander	6985	1932-09-01	1933-10-10		Auckland			ready	New Zealand Division			enwiki,navhist	high
+gbr_s_orion	United Kingdom	Orion	light cruiser	Leander	7000	1932-11-24	1934-01-18	8th Cruiser Squadron	Bermuda			ready				enwiki,navhist	high
+gbr_s_neptune	United Kingdom	Neptune	light cruiser	Leander	7000	1933-01-31	1934-02-23	6th Cruiser Squadron	Freetown			ready		1941-12-19	lost	enwiki,navhist	high
+gbr_s_arethusa	United Kingdom	Arethusa	light cruiser	Arethusa	5220	1934-03-06	1935-05-23	3rd Cruiser Squadron	Alexandria			ready				enwiki,navhist	high
+gbr_s_ajax	United Kingdom	Ajax	light cruiser	Leander	7220	1934-03-01	1935-06-03		Port Stanley			ready				enwiki,navhist	high
+gbr_s_galatea	United Kingdom	Galatea	light cruiser	Arethusa	5220	1934-08-09	1935-08-14		Alexandria			ready		1941-12-14	sunk	enwiki,navhist	high
+aus_s_sydney	United Kingdom	Sydney	light cruiser	Leander (Amphion)	6980	1934-09-22	1935-09-24		Sydney			ready	Royal Australian Navy	1941-11-19	sunk	enwiki,navhist	high
+gbr_s_penelope	United Kingdom	Penelope	light cruiser	Arethusa	5270	1935-10-15	1936-11-13	3rd Cruiser Squadron	Alexandria			refit		1944-02-18	sunk	enwiki,navhist	high
+gbr_s_newcastle	United Kingdom	Newcastle	light cruiser	Town (Southampton)	9100	1936-01-23	1937-03-05		Plymouth	50.37	-4.18	refit	until 7 Sep 1939			enwiki,navhist	high
+gbr_s_southampton	United Kingdom	Southampton	light cruiser	Town (Southampton)	9100	1936-03-10	1937-03-06	2nd Cruiser Squadron	Immingham	53.63	-0.19	ready		1941-01-11	scuttled	enwiki,navhist	high
+gbr_s_sheffield	United Kingdom	Sheffield	light cruiser	Town (Southampton)	9100	1936-07-23	1937-08-25	18th Cruiser Squadron , AURORA , BELFAST , EDINBURGH  , SHEF	Scapa Flow	58.90	-3.05	ready				enwiki,navhist	high
+gbr_s_glasgow	United Kingdom	Glasgow	light cruiser	Town (Southampton)	9100	1936-06-20	1937-09-09	2nd Cruiser Squadron	Immingham	53.63	-0.19	ready				enwiki,navhist	high
+gbr_s_aurora	United Kingdom	Aurora	light cruiser	Arethusa	5270	1936-08-20	1937-11-12	18th Cruiser Squadron , AURORA , BELFAST , EDINBURGH  , SHEF	Scapa Flow	58.90	-3.05	ready				enwiki,navhist	high
+gbr_s_birmingham	United Kingdom	Birmingham	light cruiser	Town (Southampton)	9770	1936-09-01	1937-11-18	5th Cruiser Squadron	Hong Kong			ready				enwiki,navhist	high
+gbr_s_manchester	United Kingdom	Manchester	light cruiser	Town (Gloucester)	9400	1937-04-12	1938-08-04	4th Cruiser Squadron	Colombo			ready		1942-08-13	scuttled	enwiki,navhist	high
+aus_s_hobart	United Kingdom	Hobart	light cruiser	Leander (Amphion)	6980	1934-10-09	1938-09-28		Sydney			ready	Royal Australian Navy			enwiki,navhist	high
+gbr_s_liverpool	United Kingdom	Liverpool	light cruiser	Town (Gloucester)	9400	1937-03-24	1938-11-02	4th Cruiser Squadron	Colombo			ready				enwiki,navhist	high
+gbr_s_gloucester	United Kingdom	Gloucester	light cruiser	Town (Gloucester)	9400	1937-10-19	1939-01-31	4th Cruiser Squadron	Colombo			ready		1941-05-22	sunk	enwiki,navhist	high
+aus_s_perth	United Kingdom	Perth	light cruiser	Leander (Amphion)	6980	1934-07-27	1939-06-29	8th Cruiser Squadron	Bermuda			ready	Royal Australian Navy	1942-03-01	sunk	enwiki,navhist	high
+gbr_s_edinburgh	United Kingdom	Edinburgh	light cruiser	Town (Edinburgh)	10635	1938-03-31	1939-07-06	18th Cruiser Squadron , AURORA , BELFAST , EDINBURGH  , SHEF	Scapa Flow	58.90	-3.05	ready		1942-05-02	sunk	enwiki,navhist	high
+gbr_s_belfast	United Kingdom	Belfast	light cruiser	Town (Edinburgh)	10635	1938-03-17	1939-08-05	18th Cruiser Squadron , AURORA , BELFAST , EDINBURGH  , SHEF	Scapa Flow	58.90	-3.05	ready				enwiki,navhist	high
+gbr_s_fiji	United Kingdom	Fiji	light cruiser	Crown Colony (Fiji)	8530	1939-05-31	1940-05-05					building		1941-05-22	sunk	enwiki	medium
+gbr_s_bonaventure	United Kingdom	Bonaventure	light cruiser	Dido	5600	1939-04-19	1940-05-24					building		1941-03-31	sunk	enwiki	medium
+gbr_s_naiad	United Kingdom	Naiad	light cruiser	Dido	5600	1939-02-03	1940-07-24					building		1942-03-11	sunk	enwiki	medium
+gbr_s_nigeria	United Kingdom	Nigeria	light cruiser	Crown Colony (Fiji)	8530	1939-07-18	1940-09-23					building				enwiki	medium
+gbr_s_kenya	United Kingdom	Kenya	light cruiser	Crown Colony (Fiji)	8530	1939-08-18	1940-09-27					building				enwiki	medium
+gbr_s_phoebe	United Kingdom	Phoebe	light cruiser	Dido	5600	1939-03-25	1940-09-27					building				enwiki	medium
+gbr_s_dido	United Kingdom	Dido	light cruiser	Dido	5600	1939-07-18	1940-09-30					building				enwiki	medium
+gbr_s_mauritius	United Kingdom	Mauritius	light cruiser	Crown Colony (Fiji)	8530	1939-07-19	1941-01-04					building				enwiki	medium
+gbr_s_hermione	United Kingdom	Hermione	light cruiser	Dido	5600	1939-05-18	1941-03-25					building		1942-06-16	sunk	enwiki	medium
+gbr_s_euryalus	United Kingdom	Euryalus	light cruiser	Dido	5600	1939-06-06	1941-06-30					building				enwiki	medium
+gbr_s_trinidad	United Kingdom	Trinidad	light cruiser	Crown Colony (Fiji)	8530	1940-03-21	1941-10-14					planned		1942-05-15	sunk	enwiki	medium
+gbr_s_charybdis	United Kingdom	Charybdis	light cruiser	Dido	5600	1940-09-17	1941-12-03					planned		1943-10-23	sunk	enwiki	medium
+gbr_s_cleopatra	United Kingdom	Cleopatra	light cruiser	Dido	5600	1940-03-27	1941-12-05					planned				enwiki	medium
+gbr_s_adventure	United Kingdom	Adventure	minelaying cruiser		6740	1924-06-18	1926-10-02		Portsmouth	50.80	-1.11	reserve				enwiki,navhist	high
+gbr_s_abdiel	United Kingdom	Abdiel	minelaying cruiser	Abdiel	2650	1940-04-23	1941-04-15					planned		1943-09-10	sunk	enwiki	medium
+gbr_s_latona	United Kingdom	Latona	minelaying cruiser	Abdiel	2650	1940-08-20	1941-05-04					planned		1941-10-25	sunk	enwiki	medium
+gbr_s_manxman	United Kingdom	Manxman	minelaying cruiser	Abdiel	2650	1940-09-05	1941-06-20					planned				enwiki	medium
+gbr_s_welshman	United Kingdom	Welshman	minelaying cruiser	Abdiel	2650	1940-09-04	1941-08-25					planned		1943-02-01	sunk	enwiki	medium
+gbr_s_skate	United Kingdom	Skate	destroyer	R (Admiralty)	900	1917-01-11	1917-02-19		Portsmouth	50.80	-1.11	ready				enwiki,navhist	high
+gbr_s_valentine	United Kingdom	Valentine	destroyer	V (Admiralty leader)	1188	1917-03-24	1917-06-27		Plymouth	50.37	-4.18	refit	until 28 Mar 1940	1940-05-15	constructive loss	enwiki,navhist	high
+gbr_s_vanoc	United Kingdom	Vanoc	destroyer	V (Admiralty)	1272	1917-06-14	1917-08-15		Plymouth	50.37	-4.18	refit	until 14 Sep			enwiki,navhist	high
+gbr_s_valorous	United Kingdom	Valorous	destroyer	V (Admiralty leader)	1316	1917-05-08	1917-08-21	Convoy C	Rosyth	56.02	-3.45	ready				enwiki,navhist	high
+aus_s_vampire	United Kingdom	Vampire	destroyer	V (Admiralty leader)	1188	1917-05-21	1917-09-22		Sydney			ready	Royal Australian Navy	1942-04-09	sunk	enwiki,navhist	high
+gbr_s_vanquisher	United Kingdom	Vanquisher	destroyer	V (Admiralty)	1272	1917-08-28	1917-10-02	21st Destroyer Division	Plymouth	50.37	-4.18	ready				enwiki,navhist	high
+aus_s_vendetta	United Kingdom	Vendetta	destroyer	V (Admiralty)	1272	1917-09-03	1917-10-17		Sydney			ready	Royal Australian Navy			enwiki,navhist	high
+gbr_s_verdun	United Kingdom	Verdun	destroyer	V (Admiralty)	1272	1917-08-21	1917-11-03		Chatham	51.40	0.53	reserve	until 11 Jul 1940			enwiki,navhist	high
+gbr_s_ludlow	United Kingdom	Ludlow	destroyer	Town	1190	1917-07-17	1917-11-26		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940	1945-07-15	beached	enwiki	medium
+gbr_s_vega	United Kingdom	Vega	destroyer	V (Admiralty)	1272	1917-09-01	1917-12-14		Plymouth	50.37	-4.18	refit	until 27 Nov 1939			enwiki,navhist	high
+gbr_s_whirlwind	United Kingdom	Whirlwind	destroyer	W (Admiralty)	1100	1917-12-15	1917-12-15	22nd Destroyer Division	Plymouth	50.37	-4.18	ready		1940-07-05	sunk	enwiki,navhist	high
+gbr_s_winchelsea	United Kingdom	Winchelsea	destroyer	W (Admiralty)	1100	1917-12-15	1917-12-15	21st Destroyer Division	Plymouth	50.37	-4.18	ready				enwiki,navhist	high
+gbr_s_wakeful	United Kingdom	Wakeful	destroyer	W (Admiralty)	1100	1917-10-06	1917-12-16	34th Destroyer Division	Plymouth	50.37	-4.18	ready		1940-05-29	sunk	enwiki,navhist	high
+gbr_s_venetia	United Kingdom	Venetia	destroyer	V (Admiralty)	1272	1917-10-29	1917-12-19	33rd Destroyer Division	Plymouth	50.37	-4.18	ready		1940-10-19	sunk	enwiki,navhist	high
+gbr_s_vimy	United Kingdom	Vimy	destroyer	V (Admiralty)	1272	1917-12-28	1917-12-28	22nd Destroyer Division	Plymouth	50.37	-4.18	ready				enwiki,navhist	high
+gbr_s_vivacious	United Kingdom	Vivacious	destroyer	V (Admiralty)	1272	1917-11-03	1917-12-29	34th Destroyer Division	Plymouth	50.37	-4.18	ready				enwiki,navhist	high
+gbr_s_leeds	United Kingdom	Leeds	destroyer	Town	1125	1917-08-21	1918-01-12		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_viceroy	United Kingdom	Viceroy	destroyer	V (Thornycroft)	1120	1917-11-17	1918-01-18		Portsmouth	50.80	-1.11	reserve	until 10 Jan 1941			enwiki,navhist	high
+gbr_s_vortigern	United Kingdom	Vortigern	destroyer	V (Admiralty)	1272	1917-10-05	1918-01-21	13th Destroyer Flotilla	Gibraltar	36.14	-5.36	ready		1942-03-15	sunk	enwiki,navhist	high
+gbr_s_watchman	United Kingdom	Watchman	destroyer	W (Admiralty)	1100	1917-12-02	1918-01-26	13th Destroyer Flotilla	Gibraltar	36.14	-5.36	ready				enwiki,navhist	high
+gbr_s_versatile	United Kingdom	Versatile	destroyer	V (Admiralty)	1272	1917-10-31	1918-02-11	22nd Destroyer Division	Plymouth	50.37	-4.18	ready				enwiki,navhist	high
+gbr_s_walker	United Kingdom	Walker	destroyer	W (Admiralty)	1100	1917-11-29	1918-02-12	21st Destroyer Division	Plymouth	50.37	-4.18	ready				enwiki,navhist	high
+gbr_s_vesper	United Kingdom	Vesper	destroyer	V (Admiralty)	1272	1917-12-15	1918-02-20	34th Destroyer Division	Plymouth	50.37	-4.18	ready				enwiki,navhist	high
+gbr_s_viscount	United Kingdom	Viscount	destroyer	V (Thornycroft)	1120	1917-12-29	1918-03-04		Plymouth	50.37	-4.18	refit	until 15 Sep 1939			enwiki,navhist	high
+gbr_s_warwick	United Kingdom	Warwick	destroyer	W (Admiralty)	1100	1917-12-28	1918-03-18	22nd Destroyer Division	Plymouth	50.37	-4.18	ready		1944-02-20	sunk	enwiki,navhist	high
+gbr_s_velox	United Kingdom	Velox	destroyer	V (Admiralty)	1272	1917-11-17	1918-04-01	13th Destroyer Flotilla	Gibraltar	36.14	-5.36	ready				enwiki,navhist	high
+gbr_s_westcott	United Kingdom	Westcott	destroyer	W (Admiralty)	1100	1918-02-14	1918-04-12	4th Submarine Flotilla	Hong Kong			ready				enwiki,navhist	high
+gbr_s_scimitar	United Kingdom	Scimitar	destroyer	S (Admiralty)	1075	1918-02-27	1918-04-13		Portsmouth	50.80	-1.11	ready				enwiki,navhist	high
+gbr_s_westminster	United Kingdom	Westminster	destroyer	W (Admiralty)	1100	1918-02-24	1918-04-18		Plymouth	50.37	-4.18	refit	until 8 Jan 1940			enwiki,navhist	high
+gbr_s_vidette	United Kingdom	Vidette	destroyer	V (Admiralty)	1272	1918-02-28	1918-04-27	13th Destroyer Flotilla	Gibraltar	36.14	-5.36	ready				enwiki,navhist	high
+gbr_s_wolfhound	United Kingdom	Wolfhound	destroyer	W (Admiralty)	1100	1918-03-14	1918-04-27		Chatham	51.40	0.53	refit	until 2 May 1940			enwiki,navhist	high
+gbr_s_winchester	United Kingdom	Winchester	destroyer	W (Admiralty)	1100	1918-02-01	1918-04-29		Portsmouth	50.80	-1.11	refit	until 9 Apr 1940			enwiki,navhist	high
+gbr_s_wessex	United Kingdom	Wessex	destroyer	W (Admiralty)	1100	1918-03-12	1918-05-11	33rd Destroyer Division	Plymouth	50.37	-4.18	ready		1940-05-24	sunk	enwiki,navhist	high
+gbr_s_wolsey	United Kingdom	Wolsey	destroyer	W (Thornycroft)	1120	1918-03-16	1918-05-14		Malta	35.89	14.51	refit	until 21 January 1940			enwiki,navhist	high
+aus_s_voyager	United Kingdom	Voyager	destroyer	W (Admiralty)	1100	1918-05-08	1918-05-15		Sydney			ready	Royal Australian Navy	1942-09-23	scuttled	enwiki,navhist	high
+gbr_s_wrestler	United Kingdom	Wrestler	destroyer	W (Admiralty)	1100	1918-02-25	1918-05-15	13th Destroyer Flotilla	Gibraltar	36.14	-5.36	ready		1944-06-06	mined	enwiki,navhist	high
+gbr_s_vivien	United Kingdom	Vivien	destroyer	V (Admiralty)	1207	1918-02-16	1918-05-28		Chatham	51.40	0.53	refit	until 7 Oct 1939			enwiki,navhist	high
+gbr_s_bruce	United Kingdom	Bruce	destroyer	Admiralty type	1801	1918-02-26	1918-05-29		Portsmouth	50.80	-1.11	school	disarmed target ship	1939-11-22	scuttled	enwiki	high
+gbr_s_scout	United Kingdom	Scout	destroyer	S (Admiralty)	1075	1918-04-27	1918-06-15	Local defense destroyers	Hong Kong			ready				enwiki,navhist	high
+gbr_s_vanessa	United Kingdom	Vanessa	destroyer	V (Admiralty)	1272	1918-03-16	1918-06-21	33rd Destroyer Division	Plymouth	50.37	-4.18	ready				enwiki,navhist	high
+gbr_s_vanity	United Kingdom	Vanity	destroyer	V (Admiralty)	1272	1918-05-03	1918-06-21		Rosyth	56.02	-3.45	reserve	until 12 Aug 1940			enwiki,navhist	high
+gbr_s_woolston	United Kingdom	Woolston	destroyer	W (Thornycroft)	1120	1918-01-27	1918-06-28		Chatham	51.40	0.53	refit	until 9 Oct 1939			enwiki,navhist	high
+aus_s_waterhen	United Kingdom	Waterhen	destroyer	W (Admiralty)	1100	1918-03-26	1918-07		Sydney			ready	Royal Australian Navy	1941-06-30	sunk	enwiki,navhist	high
+gbr_s_walpole	United Kingdom	Walpole	destroyer	W (Admiralty)	1100	1918-02-12	1918-08-07	21st Destroyer Division	Plymouth	50.37	-4.18	ready		1945-01-06	constructive loss	enwiki,navhist	high
+gbr_s_lancaster	United Kingdom	Lancaster	destroyer	Town	1190	1918-07-25	1918-08-24		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_windsor	United Kingdom	Windsor	destroyer	W (Admiralty)	1100	1918-06-21	1918-08-28		Plymouth	50.37	-4.18	refit	until 4 Nov			enwiki,navhist	high
+gbr_s_douglas	United Kingdom	Douglas	destroyer	Admiralty type	1580	1918-02-20	1918-09-02	13th Destroyer Flotilla	Gibraltar	36.14	-5.36	ready				enwiki,navhist	high
+gbr_s_montrose	United Kingdom	Montrose	destroyer	Admiralty type	1530	1918-06-10	1918-09-14		Harwich	51.95	1.28	refit	until 6 Sep			enwiki,navhist	high
+gbr_s_vimiera	United Kingdom	Vimiera	destroyer	V (Admiralty)	1272	1917-06-22	1918-09-19		Portsmouth	50.80	-1.11	refit	until 12 Feb 1940	1942-01-09	sunk	enwiki,navhist	high
+gbr_s_whitley	United Kingdom	Whitley	destroyer	W (Admiralty)	1100	1918-04-13	1918-10-14	Convoy C	Rosyth	56.02	-3.45	ready		1940-05-19	scuttled	enwiki,navhist	high
+gbr_s_wryneck	United Kingdom	Wryneck	destroyer	W (Admiralty)	1100	1918-05-13	1918-11-11		Gibraltar	36.14	-5.36	refit	until 29 August 1940	1941-04-27	sunk	enwiki,navhist	high
+gbr_s_campbell	United Kingdom	Campbell	destroyer	Admiralty type	1580	1918-09-21	1918-12-21		Chatham	51.40	0.53	refit	until 12 Feb 1940			enwiki,navhist	high
+gbr_s_mackay	United Kingdom	Mackay	destroyer	Admiralty type	1801	1918-12-21	1919	11th Destroyer Flotilla	Plymouth	50.37	-4.18	ready				enwiki,navhist	high
+gbr_s_sabre	United Kingdom	Sabre	destroyer	S (Admiralty)	1075	1918-09-23	1919	TB Target and PV ranging vessel	Scapa Flow	58.90	-3.05	ready				enwiki,navhist	high
+gbr_s_tenedos	United Kingdom	Tenedos	destroyer	S (Admiralty)	1075	1918-10-21	1919	Local defense destroyers	Hong Kong			ready		1942-04-05	sunk	enwiki,navhist	high
+gbr_s_saladin	United Kingdom	Saladin	destroyer	S (Admiralty)	1075	1918-02-17	1919-04-11		Portsmouth	50.80	-1.11	ready				enwiki,navhist	high
+gbr_s_stanley	United Kingdom	Stanley	destroyer	Town	1060	1919-02-18	1919-05-19		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940	1941-12-19	sunk	enwiki	medium
+gbr_s_reading	United Kingdom	Reading	destroyer	Town	1190	1919-02-05	1919-06-27		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_stronghold	United Kingdom	Stronghold	destroyer	S (Admiralty)	1075	1919-05-06	1919-07-02		Alexandria			ready		1942-03-04	sunk	enwiki,navhist	high
+gbr_s_ripley	United Kingdom	Ripley	destroyer	Town	1190	1918-12-31	1919-07-03		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_whitshed	United Kingdom	Whitshed	destroyer	W (Admiralty)	1140	1919-01-31	1919-07-11		Portsmouth	50.80	-1.11	reserve				enwiki,navhist	high
+gbr_s_sardonyx	United Kingdom	Sardonyx	destroyer	S (Admiralty)	1075	1919-05-27	1919-07-12		Portsmouth	50.80	-1.11	ready				enwiki,navhist	high
+gbr_s_sherwood	United Kingdom	Sherwood	destroyer	Town	1190	1919-04-26	1919-07-22		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_thanet	United Kingdom	Thanet	destroyer	S (Admiralty)	1075	1918-11-05	1919-08-03	Local defense destroyers	Hong Kong			ready		1942-01-27	sunk	enwiki,navhist	high
+gbr_s_rockingham	United Kingdom	Rockingham	destroyer	Town	1190	1919-05-07	1919-08-08		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940	1944-09-27	sunk	enwiki	medium
+gbr_s_venomous	United Kingdom	Venomous	destroyer	W (Admiralty)	1140	1918-12-21	1919-08-24		Portsmouth	50.80	-1.11	refit				enwiki,navhist	high
+gbr_s_stmarys	United Kingdom	St. Mary's	destroyer	Town	1190	1918-10-19	1919-08-27		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_ramsey	United Kingdom	Ramsey	destroyer	Town	1190	1919-05-24	1919-09-08		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_verity	United Kingdom	Verity	destroyer	W (Admiralty)	1140	1919-03-19	1919-09-17	30th Destroyer Division	Rosyth	56.02	-3.45	ready				enwiki,navhist	high
+gbr_s_wanderer	United Kingdom	Wanderer	destroyer	W (Admiralty)	1140	1919-05-01	1919-09-18	29th Destroyer Division	Rosyth	56.02	-3.45	ready				enwiki,navhist	high
+gbr_s_sturdy	United Kingdom	Sturdy	destroyer	S (Admiralty)	1075	1919-06-26	1919-10		Plymouth	50.37	-4.18	reserve		1940-10-30	constructive loss	enwiki,navhist	high
+gbr_s_witherington	United Kingdom	Witherington	destroyer	W (Admiralty)	1140	1919-01-16	1919-10-10	30th Destroyer Division	Rosyth	56.02	-3.45	ready				enwiki,navhist	high
+gbr_s_vansittart	United Kingdom	Vansittart	destroyer	W (Admiralty)	1140	1919-04-17	1919-11-05	32nd Destroyer Division	Portsmouth	50.80	-1.11	ready				enwiki,navhist	high
+gbr_s_volunteer	United Kingdom	Volunteer	destroyer	W (Admiralty)	1140	1919-04-17	1919-11-07	30th Destroyer Division	Rosyth	56.02	-3.45	ready				enwiki,navhist	high
+gbr_s_veteran	United Kingdom	Veteran	destroyer	W (Admiralty)	1140	1919-08-26	1919-11-13		Portsmouth	50.80	-1.11	refit	until 6 Nov 1939	1942-09-26	sunk	enwiki,navhist	high
+gbr_s_wildswan	United Kingdom	Wild Swan	destroyer	W (Admiralty)	1140	1919-05-17	1919-11-14		Portsmouth	50.80	-1.11	reserve		1942-06-17	sunk	enwiki,navhist	high
+gbr_s_malcolm	United Kingdom	Malcolm	destroyer	Admiralty type	1530	1919-05-29	1919-12-14	31st Destroyer Division	Portsmouth	50.80	-1.11	ready				enwiki,navhist	high
+aus_s_stuart	United Kingdom	Stuart	destroyer	Admiralty type	1530	1918-08-22	1919-12-14		Sydney			ready	Royal Australian Navy			enwiki,navhist	high
+gbr_s_wivern	United Kingdom	Wivern	destroyer	W (Admiralty)	1140	1919-04-16	1919-12-23	32nd Destroyer Division	Portsmouth	50.80	-1.11	ready				enwiki,navhist	high
+gbr_s_wolverine	United Kingdom	Wolverine	destroyer	W (Admiralty)	1140	1919-07-17	1920-02-27	30th Destroyer Division	Rosyth	56.02	-3.45	ready				enwiki,navhist	high
+gbr_s_wishart	United Kingdom	Wishart	destroyer	W (Thornycroft)	1140	1919	1920-06	13th Destroyer Flotilla	Gibraltar	36.14	-5.36	ready				enwiki,navhist	high
+gbr_s_wells	United Kingdom	Wells	destroyer	Town	1190	1919-07-07	1921-04-10		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_thracian	United Kingdom	Thracian	destroyer	S (Admiralty)	1075	1920-03-05	1922-04-01	Local defense destroyers	Hong Kong			ready				enwiki,navhist	high
+gbr_s_wren	United Kingdom	Wren	destroyer	W (Admiralty)	1140	1919-11-11	1923-01-23	31st Destroyer Division	Portsmouth	50.80	-1.11	ready		1940-07-27	sunk	enwiki,navhist	high
+gbr_s_witch	United Kingdom	Witch	destroyer	W (Thornycroft)	1140	1919-11-11	1924-03	29th Destroyer Division	Rosyth	56.02	-3.45	ready				enwiki,navhist	high
+gbr_s_shikari	United Kingdom	Shikari	destroyer	S (Admiralty)	1075	1919-07-14	1924-04	Fleet Target Service	Scapa Flow	58.90	-3.05	ready				enwiki,navhist	high
+gbr_s_whitehall	United Kingdom	Whitehall	destroyer	W (Admiralty)	1140	1919-09-11	1924-07-09	29th Destroyer Division	Rosyth	56.02	-3.45	ready				enwiki,navhist	high
+gbr_s_broke	United Kingdom	Broke	destroyer	Thornycroft type	1480	1920-09-16	1925-04-15	29th Destroyer Division	Rosyth	56.02	-3.45	ready		1942-11-08	sunk	enwiki,navhist	high
+gbr_s_keppel	United Kingdom	Keppel	destroyer	Thornycroft type	1480	1920-04-23	1925-04-15	13th Destroyer Flotilla	Gibraltar	36.14	-5.36	ready				enwiki,navhist	high
+gbr_s_ambuscade	United Kingdom	Ambuscade	destroyer	prototype	1173	1926-01-15	1927-03-15		Portsmouth	50.80	-1.11	refit	until 27 May 1940			enwiki,navhist	high
+gbr_s_amazon	United Kingdom	Amazon	destroyer	prototype	1350	1926-01-27	1927-05-05	36th Destroyer Division	Portsmouth	50.80	-1.11	ready				enwiki,navhist	high
+gbr_s_active	United Kingdom	Active	destroyer	A	1350	1929-07-09	1930-02-09	13th Destroyer Flotilla	Gibraltar	36.14	-5.36	ready				enwiki,navhist	high
+gbr_s_acasta	United Kingdom	Acasta	destroyer	A	1350	1929-08-08	1930-02-11		Portland	50.57	-2.43	refit	until 3 Sep	1940-06-08	sunk	enwiki,navhist	high
+gbr_s_anthony	United Kingdom	Anthony	destroyer	A	1350	1929-04-24	1930-02-14	36th Destroyer Division	Portsmouth	50.80	-1.11	ready				enwiki,navhist	high
+gbr_s_antelope	United Kingdom	Antelope	destroyer	A	1350	1929-07-27	1930-03-20	35th Destroyer Division	Portland	50.57	-2.43	ready				enwiki,navhist	high
+gbr_s_achates	United Kingdom	Achates	destroyer	A	1350	1929-10-04	1930-03-27	36th Destroyer Division	Portsmouth	50.80	-1.11	ready		1942-12-31	sunk	enwiki,navhist	high
+gbr_s_ardent	United Kingdom	Ardent	destroyer	A	1350	1929-06-26	1930-04-14	35th Destroyer Division	Portland	50.57	-2.43	ready		1940-06-08	sunk	enwiki,navhist	high
+gbr_s_arrow	United Kingdom	Arrow	destroyer	A	1350	1929-08-22	1930-04-14	36th Destroyer Division	Portsmouth	50.80	-1.11	ready				enwiki,navhist	high
+gbr_s_codrington	United Kingdom	Codrington	destroyer	A	1350	1929-08-08	1930-06-04	19th Destroyer Flotilla	Harwich	51.95	1.28	ready		1940-07-27	sunk	enwiki,navhist	high
+gbr_s_blanche	United Kingdom	Blanche	destroyer	B	1350	1930-05-29	1931-02-14	38th Destroyer Division	Harwich	51.95	1.28	ready		1939-11-13	sunk	enwiki,navhist	high
+gbr_s_boreas	United Kingdom	Boreas	destroyer	B	1350	1930-06-11	1931-02-20	37th Destroyer Division	Harwich	51.95	1.28	ready				enwiki,navhist	high
+gbr_s_brilliant	United Kingdom	Brilliant	destroyer	B	1350	1930-10-09	1931-02-21	38th Destroyer Division	Harwich	51.95	1.28	ready				enwiki,navhist	high
+gbr_s_basilisk	United Kingdom	Basilisk	destroyer	B	1350	1930-08-06	1931-03-04	37th Destroyer Division	Harwich	51.95	1.28	ready		1940-06-01	sunk	enwiki,navhist	high
+gbr_s_keith	United Kingdom	Keith	destroyer	B	1350	1930-07-10	1931-03-20	37th Destroyer Division	Harwich	51.95	1.28	ready		1940-06-01	sunk	enwiki,navhist	high
+gbr_s_boadicea	United Kingdom	Boadicea	destroyer	B	1350	1930-09-23	1931-04-07	38th Destroyer Division	Harwich	51.95	1.28	ready		1944-06-13	sunk	enwiki,navhist	high
+gbr_s_brazen	United Kingdom	Brazen	destroyer	B	1350	1930-07-25	1931-04-08	38th Destroyer Division	Harwich	51.95	1.28	ready		1940-07-20	sunk	enwiki,navhist	high
+gbr_s_bulldog	United Kingdom	Bulldog	destroyer	B	1350	1930-12-06	1931-04-08	19th Destroyer Flotilla	Alexandria			ready				enwiki,navhist	high
+gbr_s_beagle	United Kingdom	Beagle	destroyer	B	1350	1930-09-26	1931-04-09	37th Destroyer Division	Harwich	51.95	1.28	ready				enwiki,navhist	high
+can_s_saguenay	United Kingdom	Saguenay	destroyer	River	1337	1930-07-11	1931-05-21		Halifax			ready	Royal Canadian Navy			enwiki,navhist	high
+can_s_skeena	United Kingdom	Skeena	destroyer	River	1350	1930-10-10	1931-06-10		Halifax			ready	Royal Canadian Navy	1944-10-25	sunk	enwiki,navhist	high
+gbr_s_acheron	United Kingdom	Acheron	destroyer	A	1350	1930-03-18	1931-10-13	35th Destroyer Division	Portsmouth	50.80	-1.11	refit	until 2 Sep	1940-12-17	sunk	enwiki,navhist	high
+can_s_assiniboine	United Kingdom	Assiniboine	destroyer	River	1390	1931-10-29	1932-05-30					building	as HMS Kempenfelt with the 18th Flotilla; to Canada in October 1939; Royal Canadian Navy			enwiki	high
+gbr_s_defender	United Kingdom	Defender	destroyer	D	1397	1932-04-07	1932-10-31	Destroyer Division 41	Hong Kong			ready		1941-07-11	sunk	enwiki,navhist	high
+gbr_s_diamond	United Kingdom	Diamond	destroyer	D	1375	1932-04-08	1932-11-03	Destroyer Division 41	Hong Kong			ready		1941-04-27	sunk	enwiki,navhist	high
+gbr_s_daring	United Kingdom	Daring	destroyer	D	1375	1932-04-07	1932-11-25	Destroyer Division 41	Hong Kong			ready		1940-02-18	sunk	enwiki,navhist	high
+gbr_s_diana	United Kingdom	Diana	destroyer	D	1375	1932-06-16	1932-12-21	Destroyer Division 41	Hong Kong			ready		1940-10-22	sunk	enwiki,navhist	high
+gbr_s_dainty	United Kingdom	Dainty	destroyer	D	1375	1932-05-03	1932-12-22	Destroyer Division 41	Hong Kong			ready		1941-02-24	sunk	enwiki,navhist	high
+gbr_s_duchess	United Kingdom	Duchess	destroyer	D	1375	1932-07-19	1933-01-24	Destroyer Division 41	Hong Kong			ready		1939-12-12	sunk in friendly collision	enwiki,navhist	high
+gbr_s_delight	United Kingdom	Delight	destroyer	D	1397	1932-06-02	1933-01-31	Destroyer Division 41	Hong Kong			ready		1940-07-29	sunk	enwiki,navhist	high
+gbr_s_decoy	United Kingdom	Decoy	destroyer	D	1375	1932-06-07	1933-04-04	Destroyer Division 41	Hong Kong			ready				enwiki,navhist	high
+gbr_s_duncan	United Kingdom	Duncan	destroyer	D	1400	1932-07-07	1933-04-05	21st Destroyer Flotilla	Hong Kong			ready				enwiki,navhist	high
+gbr_s_express	United Kingdom	Express	destroyer	E	1405	1934-05-29	1934-05-29		Portsmouth	50.80	-1.11	refit				enwiki,navhist	high
+gbr_s_escapade	United Kingdom	Escapade	destroyer	E	1405	1934-01-30	1934-08-30	24th Destroyer Division	Portland	50.57	-2.43	ready				enwiki,navhist	high
+gbr_s_fury	United Kingdom	Fury	destroyer	F	1405	1934-09-10	1934-09-10	15th Destroyer Division	Scapa Flow	58.90	-3.05	ready		1944-06-21	mined	enwiki,navhist	high
+gbr_s_electra	United Kingdom	Electra	destroyer	E	1405	1934-02-15	1934-09-13	23rd Destroyer Division	Portland	50.57	-2.43	ready		1942-02-27	sunk	enwiki,navhist	high
+gbr_s_esk	United Kingdom	Esk	destroyer	E	1405	1934-03-19	1934-09-28		Portsmouth	50.80	-1.11	refit		1940-08-31	sunk	enwiki,navhist	high
+gbr_s_echo	United Kingdom	Echo	destroyer	E	1428	1934-02-16	1934-10-22	14th Destroyer Division	Immingham	53.63	-0.19	ready				enwiki,navhist	high
+gbr_s_escort	United Kingdom	Escort	destroyer	E	1405	1934-03-29	1934-10-30	24th Destroyer Division	Portland	50.57	-2.43	ready		1940-07-11	sunk	enwiki,navhist	high
+gbr_s_encounter	United Kingdom	Encounter	destroyer	E	1405	1934-03-29	1934-11-02	24th Destroyer Division	Portland	50.57	-2.43	ready		1942-03-01	sunk	enwiki,navhist	high
+gbr_s_exmouth	United Kingdom	Exmouth	destroyer	E	1495	1934-01-30	1934-11-09	23rd Destroyer Division	Portland	50.57	-2.43	ready		1940-01-21	sunk	enwiki,navhist	high
+gbr_s_eclipse	United Kingdom	Eclipse	destroyer	E	1428	1934-04-12	1934-11-29	23rd Destroyer Division	Portland	50.57	-2.43	ready		1943-10-24	sunk	enwiki,navhist	high
+gbr_s_fearless	United Kingdom	Fearless	destroyer	F	1428	1934-05-12	1934-12-19	15th Destroyer Division	Scapa Flow	58.90	-3.05	ready		1941-07-23	scuttled	enwiki,navhist	high
+gbr_s_forester	United Kingdom	Forester	destroyer	F	1405	1934-06-28	1935-03-29	15th Destroyer Division	Scapa Flow	58.90	-3.05	ready				enwiki,navhist	high
+gbr_s_fame	United Kingdom	Fame	destroyer	F	1405	1934-06-28	1935-04-26	16th Destroyer Division	Scapa Flow	58.90	-3.05	ready				enwiki,navhist	high
+gbr_s_fortune	United Kingdom	Fortune	destroyer	F	1405	1934-08-29	1935-04-27	16th Destroyer Division	Scapa Flow	58.90	-3.05	ready		1944-06-21	mined	enwiki,navhist	high
+gbr_s_foresight	United Kingdom	Foresight	destroyer	F	1405	1934-06-29	1935-05-15	16th Destroyer Division	Scapa Flow	58.90	-3.05	ready		1942-08-13	sunk	enwiki,navhist	high
+gbr_s_faulknor	United Kingdom	Faulknor	destroyer	F	1475	1934-06-12	1935-05-24		Scapa Flow	58.90	-3.05	ready				enwiki,navhist	high
+gbr_s_firedrake	United Kingdom	Firedrake	destroyer	F	1405	1934-06-28	1935-05-30	16th Destroyer Division	Scapa Flow	58.90	-3.05	ready		1942-12-17	sunk	enwiki,navhist	high
+gbr_s_foxhound	United Kingdom	Foxhound	destroyer	F	1405	1934-10-12	1935-06-06	15th Destroyer Division	Scapa Flow	58.90	-3.05	ready				enwiki,navhist	high
+gbr_s_glowworm	United Kingdom	Glowworm	destroyer	G	1350	1935-07-22	1936-01-22	1st Destroyer Flotilla	Alexandria			ready		1940-04-08	sunk	enwiki,navhist	high
+gbr_s_greyhound	United Kingdom	Greyhound	destroyer	G	1350	1935-08-15	1936-02-01	1st Destroyer Flotilla	Alexandria			ready		1941-05-22	sunk	enwiki,navhist	high
+gbr_s_gipsy	United Kingdom	Gipsy	destroyer	G	1350	1935-11-07	1936-02-22	1st Destroyer Flotilla	Alexandria			ready		1939-11-21	sunk	enwiki,navhist	high
+gbr_s_gallant	United Kingdom	Gallant	destroyer	G	1350	1935-09-26	1936-02-25	1st Destroyer Flotilla	Alexandria			ready		1943-09	sunk as a blockship	enwiki,navhist	high
+gbr_s_garland	United Kingdom	Garland	destroyer	G	1350	1935-10-24	1936-03-03	1st Destroyer Flotilla	Alexandria			ready				enwiki,navhist	high
+gbr_s_grafton	United Kingdom	Grafton	destroyer	G	1350	1935-09-18	1936-03-20	1st Destroyer Flotilla	Alexandria			ready		1940-05-29	scuttled after torpedo attack by	enwiki,navhist	high
+gbr_s_grenade	United Kingdom	Grenade	destroyer	G	1350	1935-11-12	1936-03-28	1st Destroyer Flotilla	Alexandria			ready		1940-05-29	sunk	enwiki,navhist	high
+gbr_s_griffin	United Kingdom	Griffin	destroyer	G	1350	1935-08-15	1936-06-06	1st Destroyer Flotilla	Alexandria			ready				enwiki,navhist	high
+gbr_s_grenville	United Kingdom	Grenville	destroyer	G	1478	1935-08-15	1936-07-01	1st Destroyer Flotilla	Alexandria			ready		1940-01-19	sunk	enwiki,navhist	high
+gbr_s_hostile	United Kingdom	Hostile	destroyer	H	1350	1936-01-24	1936-09-10	2nd Destroyer Flotilla	Alexandria			ready		1940-08-23	scuttled	enwiki,navhist	high
+gbr_s_hunter	United Kingdom	Hunter	destroyer	H	1350	1936-02-25	1936-09-30	2nd Destroyer Flotilla	Alexandria			ready		1940-04-10	sunk	enwiki,navhist	high
+gbr_s_hero	United Kingdom	Hero	destroyer	H	1350	1936-03-10	1936-10-23	2nd Destroyer Flotilla	Alexandria			ready				enwiki,navhist	high
+gbr_s_hasty	United Kingdom	Hasty	destroyer	H	1350	1936-05-05	1936-11-11	2nd Destroyer Flotilla	Alexandria			ready		1942-06-15	sunk	enwiki,navhist	high
+gbr_s_hyperion	United Kingdom	Hyperion	destroyer	H	1350	1936-04-08	1936-12-03	2nd Destroyer Flotilla	Alexandria			ready		1940-12-22	sunk	enwiki,navhist	high
+gbr_s_hereward	United Kingdom	Hereward	destroyer	H	1350	1936-03-10	1936-12-09	2nd Destroyer Flotilla	Alexandria			ready		1941-05-29	sunk	enwiki,navhist	high
+gbr_s_hardy	United Kingdom	Hardy	destroyer	H	1455	1936-04-07	1936-12-11	2nd Destroyer Flotilla	Alexandria			ready		1940-04-10	beached and capsized under attack	enwiki,navhist	high
+gbr_s_hotspur	United Kingdom	Hotspur	destroyer	H	1350	1936-03-23	1936-12-29	2nd Destroyer Flotilla	Alexandria			ready				enwiki,navhist	high
+gbr_s_havock	United Kingdom	Havock	destroyer	H	1350	1936-07	1937-01-16	2nd Destroyer Flotilla	Alexandria			ready		1942-04-06	ran aground	enwiki,navhist	high
+can_s_fraser	United Kingdom	Fraser	destroyer	River	1375	1931-09-29	1937-02-17		Esquimalt			ready	Royal Canadian Navy	1940-06-25	sunk in a collision	enwiki,navhist	high
+can_s_stlaurent	United Kingdom	St. Laurent	destroyer	River	1375	1931-09-29	1937-02-17		Esquimalt			ready	Royal Canadian Navy			enwiki,navhist	high
+gbr_s_icarus	United Kingdom	Icarus	destroyer	I	1370	1936-11-26	1937-05-03	3rd Destroyer Flotilla	Alexandria			ready				enwiki,navhist	high
+gbr_s_imogen	United Kingdom	Imogen	destroyer	I	1370	1936-12-30	1937-06-02	3rd Destroyer Flotilla	Alexandria			ready		1940-07-16	sunk in collision	enwiki,navhist	high
+gbr_s_isis	United Kingdom	Isis	destroyer	I	1370	1936-11-12	1937-06-02	3rd Destroyer Flotilla	Alexandria			ready		1944-07-20	sunk	enwiki,navhist	high
+gbr_s_inglefield	United Kingdom	Inglefield	destroyer	I	1544	1936-10-15	1937-06-25	3rd Destroyer Flotilla	Alexandria			ready		1944-02-25	sunk	enwiki,navhist	high
+gbr_s_imperial	United Kingdom	Imperial	destroyer	I	1370	1936-12-11	1937-06-30	3rd Destroyer Flotilla	Alexandria			ready		1941-05-29	scuttled	enwiki,navhist	high
+gbr_s_ilex	United Kingdom	Ilex	destroyer	I	1370	1937-01-28	1937-07-07	3rd Destroyer Flotilla	Alexandria			ready				enwiki,navhist	high
+gbr_s_intrepid	United Kingdom	Intrepid	destroyer	I	1370	1936-12-17	1937-07-29	3rd Destroyer Flotilla	Alexandria			ready		1943-09-26	sunk	enwiki,navhist	high
+gbr_s_ivanhoe	United Kingdom	Ivanhoe	destroyer	I	1370	1937-02-11	1937-08-24	3rd Destroyer Flotilla	Alexandria			ready		1940-09-01	sunk	enwiki,navhist	high
+gbr_s_impulsive	United Kingdom	Impulsive	destroyer	I	1370	1937-03-01	1938-01-29	3rd Destroyer Flotilla	Alexandria			ready				enwiki,navhist	high
+gbr_s_afridi	United Kingdom	Afridi	destroyer	Tribal	1891	1937-06-08	1938-05-03	4th Destroyer Flotilla	Alexandria			ready		1940-05-03	sunk	enwiki,navhist	high
+gbr_s_cossack	United Kingdom	Cossack	destroyer	Tribal	1891	1937-06-08	1938-06-14	4th Destroyer Flotilla	Alexandria			ready		1941-10-27	sunk	enwiki,navhist	high
+can_s_ottawa	United Kingdom	Ottawa	destroyer	River	1375	1931-09-30	1938-06-15		Esquimalt			ready	Royal Canadian Navy	1942-09-14	sunk	enwiki,navhist	high
+can_s_restigouche	United Kingdom	Restigouche	destroyer	River	1375	1931-09-30	1938-06-15		Esquimalt			ready	Royal Canadian Navy			enwiki,navhist	high
+gbr_s_zulu	United Kingdom	Zulu	destroyer	Tribal	1891	1937-09-23	1938-09-06	4th Destroyer Flotilla	Alexandria			ready		1942-09-14	sunk	enwiki,navhist	high
+gbr_s_mohawk	United Kingdom	Mohawk	destroyer	Tribal	1891	1937-10-05	1938-09-09	4th Destroyer Flotilla	Alexandria			ready		1941-04-16	sunk	enwiki,navhist	high
+gbr_s_sikh	United Kingdom	Sikh	destroyer	Tribal	1891	1937-12-17	1938-10-12	4th Destroyer Flotilla	Alexandria			ready		1942-09-14	sunk	enwiki,navhist	high
+gbr_s_gurkha	United Kingdom	Gurkha	destroyer	Tribal	1891	1937-07-07	1938-10-21	4th Destroyer Flotilla	Alexandria			ready		1940-04-09	sunk	enwiki,navhist	high
+gbr_s_nubian	United Kingdom	Nubian	destroyer	Tribal	1891	1937-12-21	1938-12-01	4th Destroyer Flotilla	Alexandria			ready				enwiki,navhist	high
+gbr_s_maori	United Kingdom	Maori	destroyer	Tribal	1891	1937-09-02	1938-12-05	4th Destroyer Flotilla	Alexandria			ready		1942-02-12	sunk	enwiki,navhist	high
+gbr_s_somali	United Kingdom	Somali	destroyer	Tribal	1891	1937-08-24	1938-12-12	11th Destroyer Division	Scapa Flow	58.90	-3.05	ready		1942-09-24	sunk	enwiki,navhist	high
+gbr_s_ashanti	United Kingdom	Ashanti	destroyer	Tribal	1891	1937-11-05	1938-12-21	11th Destroyer Division	Scapa Flow	58.90	-3.05	ready				enwiki,navhist	high
+gbr_s_eskimo	United Kingdom	Eskimo	destroyer	Tribal	1891	1937-09-03	1938-12-30	12th Destroyer Division	Scapa Flow	58.90	-3.05	ready				enwiki,navhist	high
+gbr_s_matabele	United Kingdom	Matabele	destroyer	Tribal	1891	1937-10-06	1939-01-25	11th Destroyer Division	Scapa Flow	58.90	-3.05	ready		1941-01-17	sunk	enwiki,navhist	high
+gbr_s_tartar	United Kingdom	Tartar	destroyer	Tribal	1891	1937-10-21	1939-03-10	12th Destroyer Division	Scapa Flow	58.90	-3.05	ready				enwiki,navhist	high
+gbr_s_bedouin	United Kingdom	Bedouin	destroyer	Tribal	1891	1937-12-21	1939-03-15	12th Destroyer Division	Scapa Flow	58.90	-3.05	ready		1942-06-15	sunk	enwiki,navhist	high
+gbr_s_punjabi	United Kingdom	Punjabi	destroyer	Tribal	1891	1937-12-18	1939-03-29	12th Destroyer Division	Scapa Flow	58.90	-3.05	ready		1942-05-01	sunk	enwiki,navhist	high
+gbr_s_mashona	United Kingdom	Mashona	destroyer	Tribal	1891	1937-09-03	1939-03-30	11th Destroyer Division	Scapa Flow	58.90	-3.05	ready		1941-05-28	sunk	enwiki,navhist	high
+gbr_s_jackal	United Kingdom	Jackal	destroyer	J	1690	1938-10-25	1939-03-31	14th Destroyer Division	Immingham	53.63	-0.19	ready		1942-05-11	scuttled	enwiki,navhist	high
+gbr_s_jersey	United Kingdom	Jersey	destroyer	J	1690	1938-09-26	1939-04-28	13th Destroyer Division	Immingham	53.63	-0.19	ready				enwiki,navhist	high
+gbr_s_jervis	United Kingdom	Jervis	destroyer	J	1690	1938-09-09	1939-05-12	13th Destroyer Division	Immingham	53.63	-0.19	ready				enwiki,navhist	high
+gbr_s_javelin	United Kingdom	Javelin	destroyer	J	1690	1938-12-21	1939-06-10	13th Destroyer Division	Immingham	53.63	-0.19	ready				enwiki,navhist	high
+gbr_s_jupiter	United Kingdom	Jupiter	destroyer	J	1690	1938-10-27	1939-06-25	13th Destroyer Division	Immingham	53.63	-0.19	ready				enwiki,navhist	high
+gbr_s_janus	United Kingdom	Janus	destroyer	J	1690	1938-11-10	1939-08-05	14th Destroyer Division	Immingham	53.63	-0.19	ready		1944-01-23	sunk	enwiki,navhist	high
+gbr_s_kelly	United Kingdom	Kelly	destroyer	K	1690	1938-10-25	1939-08-23		Portland	50.57	-2.43	ready	joined the fleet in the last days of August; leader of the 5th Flotilla	1941-05-23	sunk	enwiki	medium
+gbr_s_juno	United Kingdom	Juno	destroyer	J	1690	1938-12-08	1939-08-25	14th Destroyer Division	Immingham	53.63	-0.19	ready		1941-05-21	sunk	enwiki,navhist	high
+gbr_s_jaguar	United Kingdom	Jaguar	destroyer	J	1690	1938-11-22	1939-09-12					building		1942-03-26	sunk	enwiki	medium
+gbr_s_kingston	United Kingdom	Kingston	destroyer	K	1690	1939-01-09	1939-09-14					building		1942-04-11	constructive total loss	enwiki	medium
+gbr_s_kandahar	United Kingdom	Kandahar	destroyer	K	1690	1939-03-21	1939-10-10					building		1941-12-20	sunk	enwiki	medium
+gbr_s_kashmir	United Kingdom	Kashmir	destroyer	K	1690	1939-04-04	1939-10-26					building		1941-05-23	sunk	enwiki	medium
+gbr_s_khartoum	United Kingdom	Khartoum	destroyer	K	1690	1939-02-06	1939-11-06					building		1940-06-23	sunk	enwiki	medium
+gbr_s_kelvin	United Kingdom	Kelvin	destroyer	K	1690	1939-01-19	1939-11-27					building				enwiki	medium
+gbr_s_havant	United Kingdom	Havant	destroyer	Havant	1350	1939-07-17	1939-12-19					building		1940-06-01	scuttled	enwiki	medium
+gbr_s_kipling	United Kingdom	Kipling	destroyer	K	1690	1939-01-19	1939-12-22					building		1942-05-11	sunk	enwiki	medium
+gbr_s_hesperus	United Kingdom	Hesperus	destroyer	Havant	1350	1939-08-01	1940-01-22					building				enwiki	medium
+gbr_s_havelock	United Kingdom	Havelock	destroyer	Havant	1350	1939-10-16	1940-02-10					building				enwiki	medium
+gbr_s_kimberley	United Kingdom	Kimberley	destroyer	K	1690	1939-06-01	1940-02-21					building				enwiki	medium
+gbr_s_highlander	United Kingdom	Highlander	destroyer	Havant	1350	1939-10-19	1940-03-18					building				enwiki	medium
+gbr_s_harvester	United Kingdom	Harvester	destroyer	Havant	1350	1939-09-29	1940-05-23					building		1943-03-11	sunk	enwiki	medium
+gbr_s_hurricane	United Kingdom	Hurricane	destroyer	Havant	1350	1939-09-29	1940-06-21					building		1943-12-24	sunk	enwiki	medium
+gbr_s_campbeltown	United Kingdom	Campbeltown	destroyer	Town	1190	1919-01-02	1940-09-09		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940	1941-03-28	lost	enwiki	medium
+gbr_s_castleton	United Kingdom	Castleton	destroyer	Town	1190	1919-04-10	1940-09-09		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_chelsea	United Kingdom	Chelsea	destroyer	Town	1190	1919-07-24	1940-09-09		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_chesterfield	United Kingdom	Chesterfield	destroyer	Town	1190	1920-03-06	1940-09-09		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_churchill	United Kingdom	Churchill	destroyer	Town	1190	1919-05-31	1940-09-09		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940	1945-01-16	sunk	enwiki	medium
+gbr_s_clare	United Kingdom	Clare	destroyer	Town	1190	1918-07-04	1940-09-09		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_bath	United Kingdom	Bath	destroyer	Town	1190	1918-06-08	1940-09-23		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940	1941-08-19	sunk	enwiki	medium
+gbr_s_brighton	United Kingdom	Brighton	destroyer	Town	1200	1918-11-23	1940-09-23		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_charlestown	United Kingdom	Charlestown	destroyer	Town	1190	1918-07-04	1940-09-23		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_georgetown	United Kingdom	Georgetown	destroyer	Town	1200	1918-10-27	1940-09-23		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_hamilton	United Kingdom	Hamilton	destroyer	Town	1060	1918-12-21	1940-09-23		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_roxborough	United Kingdom	Roxborough	destroyer	Town	1060	1918-12-14	1940-09-23		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_stalbans	United Kingdom	St Albans	destroyer	Town	1190	1918-07-04	1940-09-23		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+can_s_annapolis	United Kingdom	Annapolis	destroyer	Town	1190	1918-09-29	1940-09-24		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940; Royal Canadian Navy			enwiki	medium
+gbr_s_caldwell	United Kingdom	Caldwell	destroyer	Town	1190	1919-05-29	1940-09-24		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_cameron	United Kingdom	Cameron	destroyer	Town	1190	1919-05-08	1940-09-24		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940	1940-12-05	constructive loss	enwiki	medium
+can_s_columbia	United Kingdom	Columbia	destroyer	Town	1060	1918-07-04	1940-09-24		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940; Royal Canadian Navy			enwiki	medium
+can_s_niagara	United Kingdom	Niagara	destroyer	Town	1190	1918-08-31	1940-09-24		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940; Royal Canadian Navy			enwiki	medium
+can_s_stclair	United Kingdom	St. Clair	destroyer	Town	1190	1918-07-04	1940-09-24		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940; Royal Canadian Navy			enwiki	medium
+can_s_stcroix	United Kingdom	St. Croix	destroyer	Town	1215	1919-01-31	1940-09-24		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940; Royal Canadian Navy	1943-09-22	sunk	enwiki	medium
+can_s_stfrancis	United Kingdom	St. Francis	destroyer	Town	1215	1919-03-21	1940-09-24		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940; Royal Canadian Navy			enwiki	medium
+gbr_s_belmont	United Kingdom	Belmont	destroyer	Town	1200	1918-12-21	1940-10-08		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940	1942-01-31	sunk	enwiki	medium
+gbr_s_beverley	United Kingdom	Beverley	destroyer	Town	1200	1919-04-19	1940-10-08		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940	1943-04-11	sunk	enwiki	medium
+gbr_s_bradford	United Kingdom	Bradford	destroyer	Town	1200	1918-09-22	1940-10-08		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_broadway	United Kingdom	Broadway	destroyer	Town	1200	1920-02-14	1940-10-08		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_burnham	United Kingdom	Burnham	destroyer	Town	1200	1919-04-11	1940-10-08		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_burwell	United Kingdom	Burwell	destroyer	Town	1200	1918-08-28	1940-10-08		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_buxton	United Kingdom	Buxton	destroyer	Town	1215	1918-10-10	1940-10-08		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_broadwater	United Kingdom	Broadwater	destroyer	Town	1200	1919-03-08	1940-10-09		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940	1941-10-18	sunk	enwiki	medium
+gbr_s_lincoln	United Kingdom	Lincoln	destroyer	Town	1190	1918-06-19	1940-10-20		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_leamington	United Kingdom	Leamington	destroyer	Town	1327	1918-09-28	1940-10-23		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_lewes	United Kingdom	Lewes	destroyer	Town	1125	1918-06-29	1940-10-23		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_mansfield	United Kingdom	Mansfield	destroyer	Town	1190	1918-10-30	1940-10-23		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_montgomery	United Kingdom	Montgomery	destroyer	Town	1247	1918-06-25	1940-10-23		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_newark	United Kingdom	Newark	destroyer	Town	1060	1918-04-14	1940-11-26		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_newmarket	United Kingdom	Newmarket	destroyer	Town	1060	1918-03-28	1940-11-26		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_richmond	United Kingdom	Richmond	destroyer	Town	1060	1917-12-15	1940-11-26		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+aus_s_napier	United Kingdom	Napier	destroyer	N	1773	1940-05-22	1940-11-28					planned	Royal Australian Navy			enwiki	medium
+gbr_s_salisbury	United Kingdom	Salisbury	destroyer	Town	1190	1919-01-14	1940-12-05		New York			foreign	in the United States Navy; to Britain or Canada in the autumn of 1940			enwiki	medium
+gbr_s_legion	United Kingdom	Legion	destroyer	L	1920	1939-12-26	1940-12-19					planned		1942-03-26	sunk	enwiki	medium
+aus_s_nizam	United Kingdom	Nizam	destroyer	N	1773	1940-07-04	1940-12-19					planned	Royal Australian Navy			enwiki	medium
+aus_s_nestor	United Kingdom	Nestor	destroyer	N	1773	1940-07-09	1941-02-12					planned	Royal Australian Navy	1942-06-15	scuttled	enwiki	medium
+gbr_s_gurkha2	United Kingdom	Gurkha	destroyer	L	1920	1940-07-08	1941-02-18					planned		1942-01-17	sunk	enwiki	medium
+gbr_s_lance	United Kingdom	Lance	destroyer	L	1920	1940-11-28	1941-05-13					planned		1942-04	constructive loss and scrapped	enwiki	medium
+gbr_s_lightning	United Kingdom	Lightning	destroyer	L	1920	1940-04-22	1941-05-28					planned		1943-03-12	sunk	enwiki	medium
+gbr_s_oribi	United Kingdom	Oribi	destroyer	O	1610	1941-01-14	1941-07-05					planned				enwiki	medium
+gbr_s_lively	United Kingdom	Lively	destroyer	L	1920	1941-01-29	1941-07-20					planned		1942-05-11	sunk	enwiki	medium
+gbr_s_laforey	United Kingdom	Laforey	destroyer	L	1920	1941-02-15	1941-08-26					planned		1944-03-30	sunk	enwiki	medium
+gbr_s_offa	United Kingdom	Offa	destroyer	O	1610	1941-03-11	1941-09-20					planned				enwiki	medium
+aus_s_norman	United Kingdom	Norman	destroyer	N	1773	1940-10-30	1941-09-29					planned	Royal Australian Navy			enwiki	medium
+gbr_s_onslow	United Kingdom	Onslow	destroyer	O	1610	1941-03-31	1941-10-08					planned				enwiki	medium
+gbr_s_paladin	United Kingdom	Paladin	destroyer	P	1690	1941-06-11	1941-12-01					planned				enwiki	medium
+gbr_s_marne	United Kingdom	Marne	destroyer	M	1920	1940-10-30	1941-12-02					planned				enwiki	medium
+gbr_s_panther	United Kingdom	Panther	destroyer	P	1690	1941-05-28	1941-12-12					planned		1943-10-09	sunk	enwiki	medium
+gbr_s_wallace	United Kingdom	Wallace	escort destroyer	Thornycroft type	1480	1918-10-26	1919-02-14	Convoy C	Rosyth	56.02	-3.45	refit				enwiki,navhist	high
+fra_s_condorcet	France	Condorcet	battleship	Danton	18458	1909-04-20	1911-07-25		Toulon	43.11	5.92	school	training hulk	1944-08	scuttled by germany	enwiki	medium
+fra_s_ocean	France	Océan	battleship	Courbet	23475	1911-09-22	1913-06-05		Toulon	43.11	5.92	school	disarmed target and training hulk	1942-11-27	captured by germany	enwiki	medium
+fra_s_paris	France	Paris	battleship	Courbet	23475	1912-09-28	1913-06-05	3rd Line Division	Brest	48.38	-4.49	ready		1940-07-03	captured by britain	enwiki,navhist	high
+fra_s_courbet	France	Courbet	battleship	Courbet	23200	1911-09-23	1913-11-19	3rd Line Division	Brest	48.38	-4.49	ready		1944-06-06	scuttled as a "gooseberry" breakwater	enwiki,navhist	high
+fra_s_bretagne	France	Bretagne	battleship	Bretagne	22200	1913-04-21	1916-02-10	2nd Line Division	Oran	35.71	-0.65	ready		1940-07-03	sunk	enwiki,navhist	high
+fra_s_provence	France	Provence	battleship	Bretagne	22200	1913-04-20	1916-03-01		Oran	35.71	-0.65	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_lorraine	France	Lorraine	battleship	Bretagne	22200	1913-09-30	1916-07-27	2nd Line Division	Oran	35.71	-0.65	ready				enwiki,navhist	high
+fra_s_dunkerque	France	Dunkerque	battleship	Dunkerque	26500	1935-10-02	1937-04-15	1st Line Division	Brest	48.38	-4.49	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_strasbourg	France	Strasbourg	battleship	Dunkerque	26500	1936-12	1938-03-15	1st Line Division	Brest	48.38	-4.49	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_richelieu	France	Richelieu	battleship	Richelieu	37850	1939-01-17	1940-07-15					building				enwiki	medium
+fra_s_bearn	France	Béarn	aircraft carrier	Normandie	22150	1920-04-15	1927-05-01		Brest	48.38	-4.49	ready				enwiki,navhist	high
+fra_s_commandantteste	France	Commandant Teste	seaplane carrier		10000	1929-04-12	1932-04-18		Oran	35.71	-0.65	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_tourville	France	Tourville	heavy cruiser	Duquesne	10000	1926-08-24	1928-12-01	2nd Cruiser Division	Toulon	43.11	5.92	ready				enwiki,navhist	high
+fra_s_duquesne	France	Duquesne	heavy cruiser	Duquesne	10000	1925-12-17	1928-12-06	2nd Cruiser Division	Toulon	43.11	5.92	ready				enwiki,navhist	high
+fra_s_suffren	France	Suffren	heavy cruiser	Suffren	9940	1927-05-03	1930-01-01	5th Cruiser Division	Saigon			ready				enwiki,navhist	high
+fra_s_colbert	France	Colbert	heavy cruiser	Suffren	10000	1928-04-20	1931-03-04	2nd Cruiser Division	Toulon	43.11	5.92	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_foch	France	Foch	heavy cruiser	Suffren	10000	1929-04-24	1931-08-15	1st Cruiser Division	Toulon	43.11	5.92	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_dupleix	France	Dupleix	heavy cruiser	Suffren	10000	1930-10-09	1932-07-07	1st Cruiser Division	Toulon	43.11	5.92	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_algerie	France	Algérie	heavy cruiser		10000	1932-05-21	1934-06-15	1st Cruiser Division	Toulon	43.11	5.92	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_duguaytrouin	France	Duguay-Trouin	light cruiser	Duguay-Trouin	7249	1923-08-14	1926-11-02	6th Cruiser Division	Dakar			ready				enwiki,navhist	high
+fra_s_lamottepicquet	France	Lamotte-Picquet	light cruiser	Duguay-Trouin	7249	1924-03-21	1927-03-05	5th Cruiser Division	Saigon			ready		1945-01-12	sunk	enwiki,navhist	high
+fra_s_primauguet	France	Primauguet	light cruiser	Duguay-Trouin	7249	1924-05-21	1927-04-01	6th Cruiser Division	Dakar			ready		1942-11-08	scuttled	enwiki,navhist	high
+fra_s_emilebertin	France	Émile Bertin	light cruiser		5886	1933-05-09	1935-01-28		Bizerta	37.27	9.87	ready				enwiki,navhist	high
+fra_s_lagalissonniere	France	La Galissonnière	light cruiser	La Galissonnière	7600	1933-11-18	1936-01-01		Bizerta	37.27	9.87	ready	3rd Cruiser Division	1942-11-27	scuttled	enwiki	high
+fra_s_jeandevienne	France	Jean de Vienne	light cruiser	La Galissonnière	7600	1935-07-31	1937-02-10		Toulon	43.11	5.92	refit	until 12 Sep	1942-11-27	scuttled	enwiki,navhist	high
+fra_s_marseillaise	France	Marseillaise	light cruiser	La Galissonniere	7600	1935-07-17	1937-10-10		Bizerta	37.27	9.87	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_georgeleygues	France	George Leygues	light cruiser	La Galissonnière	7600	1936-03-24	1937-11-15	4th Cruiser Division	Brest	48.38	-4.49	ready				enwiki,navhist	high
+fra_s_gloire	France	Gloire	light cruiser	La Galissonnière	7600	1935-09-28	1937-11-15	4th Cruiser Division	Brest	48.38	-4.49	ready				enwiki,navhist	high
+fra_s_montcalm	France	Montcalm	light cruiser	La Galissonniere	7600	1935-10-26	1937-11-15	4th Cruiser Division	Brest	48.38	-4.49	ready				enwiki,navhist	high
+fra_s_pluton	France	Pluton	minelaying cruiser		5200	1929-04-10	1932-01-25	7th Cruiser Division	Dakar			ready		1939-09-13	lost	enwiki,navhist	high
+fra_s_jeannedarc	France	Jeanne d'Arc	cruiser		6496	1930	1931-08-14	7th Cruiser Division	Dakar			ready				enwiki,navhist	high
+fra_s_simoun	France	Simoun	destroyer	Bourrasque	1300	1924-06-03	1926-01-01	3rd Division	Oran	35.71	-0.65	ready				enwiki,navhist	high
+fra_s_chacal	France	Chacal	destroyer	Chacal	2092	1924-09-27	1926-06-12	2nd Large Destroyer Division	Brest	48.38	-4.49	refit	until 20 Oct	1940-05-24	beached	enwiki,navhist	high
+fra_s_tempete	France	Tempête	destroyer	Bourrasque	1300	1925-02-21	1926-07-20	1st Division	Oran	35.71	-0.65	ready				enwiki,navhist	high
+fra_s_jaguar	France	Jaguar	destroyer	Chacal	2092	1923-11-17	1926-07-24	2nd Large Destroyer Division	Brest	48.38	-4.49	ready		1940-05-23	beached and wrecked	enwiki,navhist	high
+fra_s_orage	France	Orage	destroyer	Bourrasque	1300	1924-08-30	1926-09-01	4th Division	Brest	48.38	-4.49	ready		1940-05-23	sunk	enwiki,navhist	high
+fra_s_bourrasque	France	Bourrasque	destroyer	Bourrasque	1300	1925-08-05	1926-09-23	4th Division	Brest	48.38	-4.49	ready		1940-05-30	sunk	enwiki,navhist	high
+fra_s_panthere	France	Panthère	destroyer	Chacal	2092	1924-10-27	1926-10-10	2nd Large Destroyer Division	Brest	48.38	-4.49	ready		1943-09-09	scuttled	enwiki,navhist	high
+fra_s_tigre	France	Tigre	destroyer	Chacal	2092	1924-08-02	1926-10-10	4th Large Destroyer Division	Toulon	43.11	5.92	refit	until 15 Oct			enwiki,navhist	high
+fra_s_ouragan	France	Ouragan	destroyer	Bourrasque	1300	1924-12-06	1927-01-19	4th Division	Brest	48.38	-4.49	ready				enwiki,navhist	high
+fra_s_cyclone	France	Cyclone	destroyer	Bourrasque	1300	1925-01-24	1927-03-15	6th Division	Brest	48.38	-4.49	refit	until 4 Sep	1940-06-18	scuttled	enwiki,navhist	high
+fra_s_mistral	France	Mistral	destroyer	Bourrasque	1300	1925-06-06	1927-04-05	6th Division	Brest	48.38	-4.49	ready		1944-06-10	constructive total loss	enwiki,navhist	high
+fra_s_tramontane	France	Tramontane	destroyer	Bourrasque	1300	1924-11-29	1927-05-15	7th Division	Oran	35.71	-0.65	ready		1942-11-08	sunk	enwiki,navhist	high
+fra_s_trombe	France	Trombe	destroyer	Bourrasque	1300	1925-12-27	1927-06-01	8th Destroyer Division	Oran	35.71	-0.65	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_siroco	France	Siroco	destroyer	Bourrasque	1300	1925-10-03	1927-07-01	6th Division	Cherbourg	49.65	-1.62	refit		1940-05-31	sunk	enwiki,navhist	high
+fra_s_tornade	France	Tornade	destroyer	Bourrasque	1300	1925-03-12	1927-10-01	7th Division	Oran	35.71	-0.65	ready		1942-11-08	sunk	enwiki,navhist	high
+fra_s_lynx	France	Lynx	destroyer	Chacal	2092	1925-02-24	1927-10-10	4th Large Destroyer Division	Toulon	43.11	5.92	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_leopard	France	Léopard	destroyer	Chacal	2092	1924-09-29	1927-10-10	2nd Large Destroyer Division	Brest	48.38	-4.49	ready		1943-05-27	ran aground and wrecked	enwiki,navhist	high
+fra_s_lemars	France	Le Mars	destroyer	L'Adroit	1360	1926-08-28	1928-01-20	1st Division	Oran	35.71	-0.65	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_lefortune	France	Le Fortuné	destroyer	L'Adroit	1360	1926-11-15	1928-02-01	3rd Division	Oran	35.71	-0.65	ready				enwiki,navhist	high
+fra_s_lapalme	France	La Palme	destroyer	L'Adroit	1360	1927-07-10	1928-02-06	1st Division	Oran	35.71	-0.65	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_typhon	France	Typhon	destroyer	Bourrasque	1300	1925-05-22	1928-02-15	7th Division	Oran	35.71	-0.65	ready		1942-11-10	scuttled	enwiki,navhist	high
+fra_s_larailleuse	France	La Railleuse	destroyer	L'Adroit	1360	1926-09-09	1928-03-15	3rd Division	Oran	35.71	-0.65	ready		1940-03-23	destroyed	enwiki,navhist	high
+fra_s_brestois	France	Brestois	destroyer	L'Adroit	1360	1927-05-18	1928-06-15	5th Division	Brest	48.38	-4.49	ready		1942-11-08	sunk	enwiki,navhist	high
+fra_s_boulonnais	France	Boulonnais	destroyer	L'Adroit	1360	1927-06-01	1929-06-25	5th Division	Brest	48.38	-4.49	ready		1942-11-08	sunk	enwiki,navhist	high
+fra_s_ladroit	France	L'Adroit	destroyer	L'Adroit	1360	1927-04-01	1929-07-01	2nd Division	Brest	48.38	-4.49	ready		1940-05-21	sunk	enwiki,navhist	high
+fra_s_lalcyon	France	L'Alcyon	destroyer	L'Adroit	1360	1926-06-26	1929-07-15	8th Destroyer Division	Oran	35.71	-0.65	ready				enwiki,navhist	high
+fra_s_guepard	France	Guépard	destroyer	Guépard	2398	1928-04-19	1929-08-13	3rd Large Destroyer Division	Bizerta	37.27	9.87	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_valmy	France	Valmy	destroyer	Guépard	2398	1928-05-19	1930-01-01	3rd Large Destroyer Division	Bizerta	37.27	9.87	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_verdun	France	Verdun	destroyer	Guépard	2398	1928-07-04	1930-04-01	3rd Large Destroyer Division	Bizerta	37.27	9.87	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_bordelais	France	Bordelais	destroyer	L'Adroit	1360	1928-05-23	1930-04-08	8th Destroyer Division	Oran	35.71	-0.65	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_forbin	France	Forbin	destroyer	L'Adroit	1360	1928-07-17	1930-05-01		Casablanca			ready				enwiki,navhist	high
+fra_s_fougueux	France	Fougueux	destroyer	L'Adroit	1360	1928-08-04	1930-06-15	2nd Division	Brest	48.38	-4.49	ready		1942-11-08	sunk	enwiki,navhist	high
+fra_s_bison	France	Bison	destroyer	Guépard	2398	1928-10-29	1930-10-10	11th Large Destroyer Division	Bizerta	37.27	9.87	ready		1940-05-03	sunk	enwiki,navhist	high
+fra_s_foudroyant	France	Foudroyant	destroyer	L'Adroit	1360	1929-04-14	1930-10-10	5th Division	Brest	48.38	-4.49	ready		1940-06-01	sunk	enwiki,navhist	high
+fra_s_vauban	France	Vauban	destroyer	Guépard	2398	1930-02-01	1931-01-09	1st Large Destroyer Division	Bizerta	37.27	9.87	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_lion	France	Lion	destroyer	Guépard	2398	1929-08-05	1931-01-21	1st Large Destroyer Division	Bizerta	37.27	9.87	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_basque	France	Basque	destroyer	L'Adroit	1360	1929-05-25	1931-03-05		Casablanca			ready				enwiki,navhist	high
+fra_s_frondeur	France	Frondeur	destroyer	L'Adroit	1360	1929-06-20	1931-10-20	2nd Division	Brest	48.38	-4.49	ready		1942-11-08	sunk	enwiki,navhist	high
+fra_s_albatros	France	Albatros	destroyer	Aigle	2402	1930-06-27	1931-12-25	7th Large Destroyer Division	Toulon	43.11	5.92	ready				enwiki,navhist	high
+fra_s_gerfaut	France	Gerfaut	destroyer	Aigle	2402	1930-06-14	1932-01-30	7th Large Destroyer Division	Toulon	43.11	5.92	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_vautour	France	Vautour	destroyer	Aigle	2402	1930-08-26	1932-05-02	7th Large Destroyer Division	Toulon	43.11	5.92	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_aigle	France	Aigle	destroyer	Aigle	2402	1931-02-19	1932-10-10	1st Large Destroyer Division	Bizerta	37.27	9.87	refit		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_cassard	France	Cassard	destroyer	Vauquelin	2402	1931-11-08	1932-11-01	9th Large Destroyer Division	Toulon	43.11	5.92	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_maillebreze	France	Maillé Brézé	destroyer	Vauquelin	2402	1931-11-09	1932-12-31	9th Large Destroyer Division	Toulon	43.11	5.92	ready		1940-04-30	lost	enwiki,navhist	high
+fra_s_tartu	France	Tartu	destroyer	Vauquelin	2402	1931-12-07	1932-12-31	5th Large Destroyer Division	Toulon	43.11	5.92	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_vauquelin	France	Vauquelin	destroyer	Vauquelin	2402	1932-09-29	1933-06-01	5th Large Destroyer Division	Toulon	43.11	5.92	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_kersaint	France	Kersaint	destroyer	Vauquelin	2402	1931-11-14	1933-09-20	9th Large Destroyer Division	Toulon	43.11	5.92	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_epervier	France	Épervier	destroyer	Aigle	2402	1931-08-14	1934-04-01	1st Large Destroyer Division	Bizerta	37.27	9.87	refit		1942-11-09	sunk	enwiki,navhist	high
+fra_s_milan	France	Milan	destroyer	Aigle	2402	1931-10-13	1934-04-20	11th Large Destroyer Division	Bizerta	37.27	9.87	refit		1942-11-08	lost	enwiki,navhist	high
+fra_s_chevalierpaul	France	Chevalier Paul	destroyer	Vauquelin	2402	1932-03-21	1934-07-20	5th Large Destroyer Division	Toulon	43.11	5.92	ready		1941-06-16	sunk	enwiki,navhist	high
+fra_s_leterrible	France	Le Terrible	destroyer	Le Fantasque	2528	1933-11-30	1935-04-15	10th Large Destroyer Division	Brest	48.38	-4.49	ready				enwiki,navhist	high
+fra_s_laudacieux	France	L'Audacieux	destroyer	Le Fantasque	2528	1934-03-15	1935-08-01	10th Large Destroyer Division	Brest	48.38	-4.49	ready		1942-12-08	captured by germany as zf5	enwiki,navhist	high
+fra_s_lindomptable	France	L'Indomptable	destroyer	Le Fantasque	2528	1933-12-07	1935-11-15	8th Large Destroyer Division	Brest	48.38	-4.49	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_lefantasque	France	Le Fantasque	destroyer	Le Fantasque	2528	1934-03-15	1935-11-15	10th Large Destroyer Division	Brest	48.38	-4.49	ready				enwiki,navhist	high
+fra_s_lemalin	France	Le Malin	destroyer	Le Fantasque	2528	1933-08-17	1935-12-20	8th Large Destroyer Division	Brest	48.38	-4.49	ready				enwiki,navhist	high
+fra_s_letriomphant	France	Le Triomphant	destroyer	Le Fantasque	2528	1934-04-16	1935-12-31	8th Large Destroyer Division	Brest	48.38	-4.49	ready				enwiki,navhist	high
+fra_s_volta	France	Volta	destroyer	Mogador	2950	1936-11-26	1939-03-06	6th Large Destroyer Division	Brest	48.38	-4.49	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_mogador	France	Mogador	destroyer	Mogador	2950	1937-06-09	1939-04-08	6th Large Destroyer Division	Brest	48.38	-4.49	ready		1942-11-27	scuttled	enwiki,navhist	high
+fra_s_lehardi	France	Le Hardi	destroyer	Le Hardi	1772	1938-05-04	1939-12-01					building		1942-11-27	scuttled	enwiki	medium
+fra_s_fleuret	France	Fleuret	destroyer	Le Hardi	1772	1938-07-28	1940-05-10					building		1942-11-27	scuttled	enwiki	medium
+fra_s_lansquenet	France	Lansquenet	destroyer	Le Hardi	1772	1939-05-20	1940-06-01					building		1942-11-27	scuttled	enwiki	medium
+fra_s_leflibustier	France	Le Flibustier	destroyer	Le Hardi	1772	1939-12-19	1940-06-01					building		1942-11-27	captured	enwiki	medium
+fra_s_epee	France	Épée	destroyer	Le Hardi	1772	1938-10-26	1940-06-14					building		1942-11-27	scuttled	enwiki	medium
+fra_s_mameluk	France	Mameluk	destroyer	Le Hardi	1772	1939-02-18	1940-06-17					building		1942-11-27	scuttled	enwiki	medium
+fra_s_casque	France	Casque	destroyer	Le Hardi	1772	1938-11-02	1940-06-20					building		1942-11-27	scuttled	enwiki	medium
+fra_s_lecorsaire	France	Le Corsaire	destroyer	Le Hardi	1772	1939-11-14	1941-07-01					planned		1942-11-27	scuttled	enwiki	medium
+ita_s_giuliocesare	Italy	Giulio Cesare	battleship	Conte di Cavour	26140	1911-10-15	1914-05-10	5th Battleship Division	Taranto	40.47	17.22	ready	base of June 1940			enwiki,navhist	low
+ita_s_contedicavour	Italy	Conte di Cavour	battleship	Conte di Cavour	26140	1911-08-10	1915-04-01	5th Battleship Division	Taranto	40.47	17.22	ready	base of June 1940			enwiki,navhist	low
+ita_s_duilio	Italy	Duilio	battleship	Andrea Doria	25920	1913-04-24	1915-05-10		Genova	44.41	8.92	refit	rebuilding until 1940-07-15			enwiki	high
+ita_s_andreadoria	Italy	Andrea Doria	battleship	Andrea Doria	25920	1913-03-30	1916-03-13		Trieste	45.64	13.75	refit	rebuilding until 1940-10-26			enwiki	high
+ita_s_vittorioveneto	Italy	Vittorio Veneto	battleship	Littorio	40517	1937-07-25	1940-04-28					building				enwiki	medium
+ita_s_littorio	Italy	Littorio	battleship	Littorio	40724	1937-08-22	1940-05-06					building				enwiki	medium
+ita_s_impero	Italy	Impero	battleship	Littorio	40992	1939-11-15						planned				enwiki	medium
+ita_s_giuseppemiraglia	Italy	Giuseppe Miraglia	seaplane carrier	ex-Città di Messina	4965	1923-12-20	1927-11-01		Taranto	40.47	17.22	ready				enwiki	low
+ita_s_sparviero	Italy	Sparviero	escort carrier	ex-	30418	1926-12-13						building				enwiki	medium
+ita_s_sangiorgio	Italy	San Giorgio	heavy cruiser	San Giorgio	10167	1908-07-27	1910-07-01	Depot ship	Tobruk			ready	base of June 1940			enwiki,navhist	low
+ita_s_trieste	Italy	Trieste	heavy cruiser	Trento	10511	1926-10-24	1928-12-21	3rd Cruiser Division	Messina	38.20	15.56	ready	base of June 1940	1943	sunk	enwiki,navhist	low
+ita_s_trento	Italy	Trento	heavy cruiser	Trento	10511	1927-10-04	1929-04-03	3rd Cruiser Division	Messina	38.20	15.56	ready	base of June 1940	1942-06-14	sunk	enwiki,navhist	low
+ita_s_zara	Italy	Zara	heavy cruiser	Zara	11500	1930-04-27	1931-10-20	1st Cruiser Division	Taranto	40.47	17.22	ready	base of June 1940	1941-03-29	sunk	enwiki,navhist	low
+ita_s_fiume	Italy	Fiume	heavy cruiser	Zara	11500	1930-04-27	1931-11-23	1st Cruiser Division	Taranto	40.47	17.22	ready	base of June 1940	1941-03-29	sunk	enwiki,navhist	low
+ita_s_gorizia	Italy	Gorizia	heavy cruiser	Zara	11900	1930-12-28	1931-12-31	1st Cruiser Division	Taranto	40.47	17.22	ready	base of June 1940	1943	sunk	enwiki,navhist	low
+ita_s_pola	Italy	Pola	heavy cruiser	Zara	11730	1931-12-05	1932-12-21	3rd Cruiser Division	Messina	38.20	15.56	ready	base of June 1940	1941-03-28	sunk	enwiki,navhist	low
+ita_s_bolzano	Italy	Bolzano	heavy cruiser		10890	1932-08-31	1933-08-19	3rd Cruiser Division	Messina	38.20	15.56	ready	base of June 1940	1944-06-21	sunk	enwiki,navhist	low
+ita_s_bari	Italy	Bari	light cruiser	Pillau	3284	1914-04-11	1914-12-14		Taranto	40.47	17.22	ready	old, colonial service	1943-06-28	sunk	enwiki	low
+ita_s_taranto	Italy	Taranto	light cruiser	Magdeburg	3184	1911-08-24	1925-06-02		Taranto	40.47	17.22	ready	old, colonial service	1943-09-23	scuttled	enwiki	low
+ita_s_albertodigiussano	Italy	Alberto di Giussano	light cruiser	Condottieri (Alberto di Giussano)	6467	1930-04-27	1931-02-05	4th Cruiser Division	Taranto	40.47	17.22	ready	base of June 1940	1941-12-13	sunk	enwiki,navhist	low
+ita_s_giovannidellebandenere	Italy	Giovanni delle Bande Nere	light cruiser	Condottieri (Alberto di Giussano)	6467	1930-04-27	1931-04-27	2nd Cruiser Division	Messina	38.20	15.56	ready	base of June 1940	1942-04-01	sunk	enwiki,navhist	low
+ita_s_albericodabarbiano	Italy	Alberico da Barbiano	light cruiser	Condottieri (Alberto di Giussano)	6467	1930-08-23	1931-06-09	4th Cruiser Squadron	Messina	38.20	15.56	ready	base of June 1940	1941-12-13	sunk	enwiki,navhist	low
+ita_s_bartolomeocolleoni	Italy	Bartolomeo Colleoni	light cruiser	Condottieri (Alberto di Giussano)	6467	1930-12-21	1932-02-10	2nd Cruiser Division	Napoli	40.84	14.27	ready	base of June 1940	1940-07-19	sunk	enwiki,navhist	low
+ita_s_armandodiaz	Italy	Armando Diaz	light cruiser	Condottieri (Cadorna)	5321	1932-07-10	1933-04-29	4th Cruiser Division	Taranto	40.47	17.22	ready	base of June 1940	1941-02-25	sunk	enwiki,navhist	low
+ita_s_luigicadorna	Italy	Luigi Cadorna	light cruiser	Condottieri (Cadorna)	5239	1931-09-30	1933-08-11	4th Cruiser Squadron	Messina	38.20	15.56	ready	base of June 1940			enwiki,navhist	low
+ita_s_raimondomontecuccoli	Italy	Raimondo Montecuccoli	light cruiser	Condottieri (Montecuccoli)	7405	1934-08-02	1935-06-30	Cruiser Division 7	Napoli	40.84	14.27	ready	base of June 1940			enwiki,navhist	low
+ita_s_emanuelefilibertoducadaosta	Italy	Emanuele Filiberto Duca d'Aosta	light cruiser	Condottieri (Duca d'Aosta)	8317	1934-04-22	1935-07-13	Cruiser Division 7	Napoli	40.84	14.27	ready	base of June 1940			enwiki,navhist	low
+ita_s_muzioattendolo	Italy	Muzio Attendolo	light cruiser	Condottieri (Montecuccoli)	7405	1934-09-09	1935-08-07	Cruiser Division 7	Napoli	40.84	14.27	ready	base of June 1940	1942-12-04	sunk	enwiki,navhist	low
+ita_s_eugeniodisavoia	Italy	Eugenio di Savoia	light cruiser	Condottieri (Duca d'Aosta)	8317	1935-03-16	1936-01-16	7th Cruiser Division	Taranto	40.47	17.22	ready	base of June 1940			enwiki,navhist	low
+ita_s_luigidisavoiaducadegliabruzzi	Italy	Luigi di Savoia Duca degli Abruzzi	light cruiser	Condottieri (Duca degli Abruzzi)	11170	1936-04-21	1937-12-01	8th Cruiser Division	Taranto	40.47	17.22	ready	base of June 1940			enwiki,navhist	low
+ita_s_giuseppegaribaldi	Italy	Giuseppe Garibaldi	light cruiser	Condottieri (Duca degli Abruzzi)	11170	1936-04-21	1937-12-20	8th Cruiser Division	Taranto	40.47	17.22	ready	base of June 1940			enwiki,navhist	low
+ita_s_caiomario	Italy	Caio Mario	cruiser	Capitani Romani	3750							planned		1944	scuttled	enwiki	medium
+ita_s_corneliosilla	Italy	Cornelio Silla	cruiser	Capitani Romani	3750							planned		1944-07	sunk	enwiki	medium
+ita_s_ottavianoaugusto	Italy	Ottaviano Augusto	cruiser	Capitani Romani	3750							planned		1943-11-01	sunk	enwiki	medium
+ita_s_ulpiotraiano	Italy	Ulpio Traiano	cruiser	Capitani Romani	3750							planned		1943-01-03	sunk	enwiki	medium
+ita_s_carlomirabello	Italy	Carlo Mirabello	destroyer	Mirabello	1756	1915-12-21	1916-08-24		Brindisi	40.64	17.95	ready	base of June 1940	1941-05-21	sunk by mines	enwiki,navhist	low
+ita_s_augustoriboty	Italy	Augusto Riboty	destroyer	Mirabello	1756	1916-09-24	1917-05-05		Brindisi	40.64	17.95	ready	base of June 1940			enwiki,navhist	low
+ita_s_leone	Italy	Leone	destroyer	Leone	2195	1923-10-01	1924-07-01	5th Destroyer Division	Massawa			ready	base of June 1940	1941-04-01	foundered	enwiki,navhist	low
+ita_s_tigre	Italy	Tigre	destroyer	Leone	2195	1924-08-07	1924-10-10	5th Destroyer Division	Massawa			ready	base of June 1940	1941-04-04	scuttled 3 /	enwiki,navhist	low
+ita_s_pantera	Italy	Pantera	destroyer	Leone	2195	1924-10-18	1924-10-28	5th Destroyer Division	Massawa			ready	base of June 1940	1941-04-04	scuttled 3 /	enwiki,navhist	low
+ita_s_quintinosella	Italy	Quintino Sella	destroyer	Sella	950	1925-04-25	1926-03-25		Leros	37.13	26.85	ready	base of June 1940	1943-09-11	sunk	enwiki,navhist	low
+ita_s_nazariosauro	Italy	Nazario Sauro	destroyer	Sauro	1041	1926-05-12	1926-09-23	3rd Destroyer Division	Massawa			ready	base of June 1940	1941-04-03	sunk by aircraft	enwiki,navhist	low
+ita_s_danielemanin	Italy	Daniele Manin	destroyer	Sauro	1041	1925-06-15	1927-03-01	3rd Destroyer Division	Massawa			ready	base of June 1940	1941-04-03	sunk by aircraft	enwiki,navhist	low
+ita_s_cesarebattisti	Italy	Cesare Battisti	destroyer	Sauro	1041	1926-12-11	1927-04-13	3rd Destroyer Division	Massawa			ready	base of June 1940	1941-04-03	scuttled	enwiki,navhist	low
+ita_s_francesconullo	Italy	Francesco Nullo	destroyer	Sauro	1041	1925-11-14	1927-04-15	3rd Destroyer Division	Massawa			ready	base of June 1940	1940-10-21	destroyed by aircraft	enwiki,navhist	low
+ita_s_francescocrispi	Italy	Francesco Crispi	destroyer	Sella	950	1925-09-12	1927-04-29		Leros	37.13	26.85	ready	base of June 1940	1943-09-09	captured by germany	enwiki,navhist	low
+ita_s_turbine	Italy	Turbine	destroyer	Turbine	1070	1927-04-21	1927-08-27	2nd Destroyer Division	Tobruk			ready	base of June 1940	1943-09-09	captured by germany as ta14	enwiki,navhist	low
+ita_s_nembo	Italy	Nembo	destroyer	Turbine	1070	1927-01-27	1927-10-24	2nd Destroyer Division	Tobruk			ready	base of June 1940	1940-07-20	sunk	enwiki,navhist	low
+ita_s_borea	Italy	Borea	destroyer	Turbine	1070	1927-01-28	1927-11-14	1st Destroyer Division	Tobruk			ready	base of June 1940	1940-09-17	sunk	enwiki,navhist	low
+ita_s_aquilone	Italy	Aquilone	destroyer	Turbine	1070	1927-08-03	1927-12-03	2nd Destroyer Division	Tobruk			ready	base of June 1940	1940-09-17	sunk	enwiki,navhist	low
+ita_s_euro	Italy	Euro	destroyer	Turbine	1070	1927-07-07	1927-12-22	2nd Destroyer Division	Tobruk			ready	base of June 1940	1943-10-03	sunk	enwiki,navhist	low
+ita_s_espero	Italy	Espero	destroyer	Turbine	1070	1927-08-31	1928-04-30	1st Destroyer Division	Tobruk			ready	base of June 1940	1940-06-28	sunk by gunfire	enwiki,navhist	low
+ita_s_zeffiro	Italy	Zeffiro	destroyer	Turbine	1070	1927-05-27	1928-05-15	1st Destroyer Division	Tobruk			ready	base of June 1940	1940-07-05	sunk	enwiki,navhist	low
+ita_s_ostro	Italy	Ostro	destroyer	Turbine	1070	1928-01-02	1928-10-09	1st Destroyer Division	Tobruk			ready	base of June 1940	1940-07-20	sunk	enwiki,navhist	low
+ita_s_lucatarigo	Italy	Luca Tarigo	destroyer	Navigatori	1900	1928-12-09	1929-11-16	16th Destroyer Division	Taranto	40.47	17.22	ready	base of June 1940	1941-04-16	sunk	enwiki,navhist	low
+ita_s_antoniottousodimare	Italy	Antoniotto Usodimare	destroyer	Navigatori	1900	1928-05-12	1929-11-21	16th Destroyer Division	Taranto	40.47	17.22	ready	base of June 1940	1942-06-08	sunk	enwiki,navhist	low
+ita_s_leonepancaldo	Italy	Leone Pancaldo	destroyer	Navigatori	1900	1929-02-05	1929-11-30	14th Destroyer Division	Taranto	40.47	17.22	ready	base of June 1940	1943-04-30	sunk	enwiki,navhist	low
+ita_s_antoniodanoli	Italy	Antonio da Noli	destroyer	Navigatori	1900	1929-05-21	1929-12-29	14th Destroyer Division	Taranto	40.47	17.22	ready	base of June 1940	1943-09-09	sunk by mine	enwiki,navhist	low
+ita_s_lanzerottomalocello	Italy	Lanzerotto Malocello	destroyer	Navigatori	1900	1928-03-14	1930-01-18	14th Destroyer Division	Taranto	40.47	17.22	ready	base of June 1940	1943-03-24	sunk	enwiki,navhist	low
+ita_s_ugolinovivaldi	Italy	Ugolino Vivaldi	destroyer	Navigatori	1900	1929-01-09	1930-03-06	14th Destroyer Division	Taranto	40.47	17.22	ready	base of June 1940	1943-09-10	scuttled	enwiki,navhist	low
+ita_s_emanuelepessagno	Italy	Emanuele Pessagno	destroyer	Navigatori	1900	1929-08-12	1930-03-10	16th Destroyer Division	Taranto	40.47	17.22	ready	base of June 1940	1942-05-29	sunk	enwiki,navhist	low
+ita_s_nicolosodarecco	Italy	Nicoloso da Recco	destroyer	Navigatori	1900	1930-01-05	1930-05-20	16th Destroyer Division	Taranto	40.47	17.22	ready	base of June 1940			enwiki,navhist	low
+ita_s_nicolozeno	Italy	Nicolò Zeno	destroyer	Navigatori	1900	1928-08-12	1930-05-27	15th Destroyer Division	Taranto	40.47	17.22	ready	base of June 1940	1943-09-09	scuttled	enwiki,navhist	low
+ita_s_giovannidaverrazzano	Italy	Giovanni da Verrazzano	destroyer	Navigatori	1900	1928-12-15	1930-09-25	15th Destroyer Division	Taranto	40.47	17.22	ready	base of June 1940	1942-08-19	sunk	enwiki,navhist	low
+ita_s_alvisedamosto	Italy	Alvise Da Mosto	destroyer	Navigatori	1900	1929-07-01	1931-03-15	15th Destroyer Division	Taranto	40.47	17.22	ready	base of June 1940	1941-12-01	sunk	enwiki,navhist	low
+ita_s_antoniopigafetta	Italy	Antonio Pigafetta	destroyer	Navigatori	1900	1929-11-10	1931-05-01	15th Destroyer Division	Taranto	40.47	17.22	ready	base of June 1940	1943-09-09	captured by germany as ta44	enwiki,navhist	low
+ita_s_freccia	Italy	Freccia	destroyer	Dardo	1206	1930-08-03	1931-10-21	7th Destroyer Division	Taranto	40.47	17.22	ready	base of June 1940	1943-08-08	sunk by aircraft	enwiki,navhist	low
+ita_s_dardo	Italy	Dardo	destroyer	Dardo	1206	1930-09-06	1932-01-25	7th Destroyer Division	Taranto	40.47	17.22	ready	base of June 1940	1943-09	captured by germany as ta31	enwiki,navhist	low
+ita_s_strale	Italy	Strale	destroyer	Dardo	1206	1931-03-26	1932-02-06	7th Destroyer Division	Taranto	40.47	17.22	ready	base of June 1940	1942-03-21	ran aground	enwiki,navhist	low
+ita_s_saetta	Italy	Saetta	destroyer	Dardo	1206	1932-01-17	1932-05-10	7th Destroyer Division	Taranto	40.47	17.22	ready	base of June 1940	1943-02-03	sunk	enwiki,navhist	low
+ita_s_baleno	Italy	Baleno	destroyer	Folgore	1220	1931-03-22	1932-06-15	8th Destroyer Division	Taranto	40.47	17.22	ready	base of June 1940	1941-04-17	ran aground and wrecked	enwiki,navhist	low
+ita_s_folgore	Italy	Folgore	destroyer	Folgore	1220	1931-04-26	1932-07-01	8th Destroyer Division	Taranto	40.47	17.22	ready	base of June 1940	1942-12-02	sunk	enwiki,navhist	low
+ita_s_lampo	Italy	Lampo	destroyer	Folgore	1220	1931-07-26	1932-08-13	8th Destroyer Division	Taranto	40.47	17.22	ready	base of June 1940	1943-04-30	sunk	enwiki,navhist	low
+ita_s_fulmine	Italy	Fulmine	destroyer	Folgore	1220	1931-08-02	1932-09-14	8th Destroyer Division	Taranto	40.47	17.22	ready	base of June 1940	1941-11-09	sunk	enwiki,navhist	low
+ita_s_maestrale	Italy	Maestrale	destroyer	Maestrale	1640	1934-04-15	1934-09-02	10th Destroyer Division	Messina	38.20	15.56	ready	base of June 1940	1943-09-09	scuttled	enwiki,navhist	low
+ita_s_scirocco	Italy	Scirocco	destroyer	Maestrale	1640	1934-04-22	1934-10-21	10th Destroyer Division	Messina	38.20	15.56	ready	base of June 1940	1942-03-23	sunk	enwiki,navhist	low
+ita_s_grecale	Italy	Grecale	destroyer	Maestrale	1640	1934-06-17	1934-11-15	10th Destroyer Division	Messina	38.20	15.56	ready	base of June 1940			enwiki,navhist	low
+ita_s_libeccio	Italy	Libeccio	destroyer	Maestrale	1640	1934-07-04	1934-11-23	10th Destroyer Division	Messina	38.20	15.56	ready	base of June 1940	1941-11-09	sunk	enwiki,navhist	low
+ita_s_alfredooriani	Italy	Alfredo Oriani	destroyer	Oriani	1750	1936-07-30	1937-07-15	9th Destroyer Division	Messina	38.20	15.56	ready	base of June 1940			enwiki,navhist	low
+ita_s_vincenzogioberti	Italy	Vincenzo Gioberti	destroyer	Oriani	1750	1936-09-19	1937-10-27	9th Destroyer Division	Messina	38.20	15.56	ready	base of June 1940	1943-08-09	sunk	enwiki,navhist	low
+ita_s_giosuecarducci	Italy	Giosuè Carducci	destroyer	Oriani	1750	1936-10-28	1937-11-01	9th Destroyer Division	Messina	38.20	15.56	ready	base of June 1940	1941-03-28	sunk	enwiki,navhist	low
+ita_s_vittorioalfieri	Italy	Vittorio Alfieri	destroyer	Oriani	1750	1936-12-20	1937-12-01	9th Destroyer Division	Messina	38.20	15.56	ready	base of June 1940	1941-03-28	sunk	enwiki,navhist	low
+ita_s_camicianera	Italy	Camicia Nera	destroyer	Soldati	1850	1937-08-08	1938-06-30	11th Destroyer Division	Messina	38.20	15.56	ready	base of June 1940	1943-07-30	lost	enwiki,navhist	low
+ita_s_aviere	Italy	Aviere	destroyer	Soldati	1850	1937-09-19	1938-08-31	11th Destroyer Division	Messina	38.20	15.56	ready	base of June 1940	1942-12-17	sunk by torpedo	enwiki,navhist	low
+ita_s_artigliere	Italy	Artigliere	destroyer	Soldati	1850	1937-12-19	1938-11-14	11th Destroyer Division	Messina	38.20	15.56	ready	base of June 1940	1940-10-13	sunk	enwiki,navhist	low
+ita_s_geniere	Italy	Geniere	destroyer	Soldati	1850	1938-02-27	1938-12-14	11th Destroyer Division	Messina	38.20	15.56	ready	base of June 1940	1943-03-01	sunk by aircraft	enwiki,navhist	low
+ita_s_carabiniere	Italy	Carabiniere	destroyer	Soldati	1850	1938-07-23	1938-12-20	12th Destroyer Division	Messina	38.20	15.56	ready	base of June 1940			enwiki,navhist	low
+ita_s_fuciliere	Italy	Fuciliere	destroyer	Soldati	1850	1938-07-31	1939-01-10	13th Destroyer Division	Napoli	40.84	14.27	ready	base of June 1940			enwiki,navhist	low
+ita_s_granatiere	Italy	Granatiere	destroyer	Soldati	1850	1938-04-24	1939-02-01	13th Destroyer Division	Napoli	40.84	14.27	ready	base of June 1940			enwiki,navhist	low
+ita_s_corazziere	Italy	Corazziere	destroyer	Soldati	1850	1938-05-22	1939-03-04	12th Destroyer Division	Messina	38.20	15.56	ready	base of June 1940	1943-09-09	scuttled	enwiki,navhist	low
+ita_s_lanciere	Italy	Lanciere	destroyer	Soldati	1850	1938-12-18	1939-03-25	12th Destroyer Division	Messina	38.20	15.56	ready	base of June 1940	1942-03-23	sunk	enwiki,navhist	low
+ita_s_bersagliere	Italy	Bersagliere	destroyer	Soldati	1850	1938-07-03	1939-04-01	13th Destroyer Division	Napoli	40.84	14.27	ready	base of June 1940	1943-01-07	sunk by aircraft	enwiki,navhist	low
+ita_s_alpino	Italy	Alpino	destroyer	Soldati	1850	1938-09-02	1939-04-20	13th Destroyer Division	Napoli	40.84	14.27	ready	base of June 1940	1943-04-19	sunk by aircraft	enwiki,navhist	low
+ita_s_ascari	Italy	Ascari	destroyer	Soldati	1850	1938-07-31	1939-05-06	12th Destroyer Division	Messina	38.20	15.56	ready	base of June 1940	1943-03-24	sunk by mines	enwiki,navhist	low
+ita_s_commandantemargottini	Italy	Commandante Margottini	destroyer	Comandanti Medaglie d'Oro	2100							planned		1944-09-23	sunk by aircraft	enwiki	medium
+ita_s_squadrista	Italy	Squadrista	destroyer	Soldati	1850							planned		1943-09	captured by germany	enwiki	medium
+sov_s_parizhskayakommuna	Soviet Union	Parizhskaya Kommuna	battleship	Gangut	23000	1911-07-10	1914-11-30		Sevastopol	44.62	33.53	ready	Black Sea Fleet			enwiki	medium
+sov_s_oktyabrskayarevolutsiya	Soviet Union	Oktyabrskaya Revolutsiya	battleship	Gangut	23000	1911-10-20	1914-12-30		Kronshtadt	59.99	29.77	ready	Baltic Fleet			enwiki	medium
+sov_s_marat	Soviet Union	Marat	battleship	Gangut	23000	1911-09-22	1915-01-05		Kronshtadt	59.99	29.77	ready	Baltic Fleet	1941-09-23	sunk	enwiki	medium
+sov_s_sovetskayarossiya	Soviet Union	Sovetskaya Rossiya	battleship	Sovetsky Soyuz	65150							planned				enwiki	medium
+sov_s_sovetskayaukraina	Soviet Union	Sovetskaya Ukraina	battleship	Sovetsky Soyuz	65150							planned				enwiki	medium
+sov_s_sovetskysoyuz	Soviet Union	Sovetsky Soyuz	battleship	Sovetsky Soyuz	65150							planned				enwiki	medium
+sov_s_petropavlovsk	Soviet Union	Petropavlovsk	heavy cruiser	Admiral Hipper	14680	1939-07-01						building				enwiki	medium
+sov_s_komintern	Soviet Union	Komintern	light cruiser	Bogatyr	6340	1902-05-20	1905-07		Sevastopol	44.62	33.53	school	training cruiser, Black Sea Fleet	1942-10-10	sunk as breakwater	enwiki	medium
+sov_s_chervonaukraina	Soviet Union	Chervona Ukraina	light cruiser	Admiral Nakhimov	7480	1915-11-06	1927-03-21		Sevastopol	44.62	33.53	ready	Black Sea Fleet	1941-11-12	sunk	enwiki	medium
+sov_s_krasnykrym	Soviet Union	Krasny Krym	light cruiser	Svetlana	6731	1915-11-27	1928-07-01		Sevastopol	44.62	33.53	ready	Black Sea Fleet			enwiki	medium
+sov_s_krasnykavkaz	Soviet Union	Krasny Kavkaz	light cruiser	Admiral Nakhimov	7441	1916-06-21	1932-01-25		Sevastopol	44.62	33.53	ready	Black Sea Fleet			enwiki	medium
+sov_s_kirov	Soviet Union	Kirov	light cruiser	Kirov (Project 26)	7765	1936-11-30	1938-09-23		Kronshtadt	59.99	29.77	ready	Baltic Fleet			enwiki	medium
+sov_s_voroshilov	Soviet Union	Voroshilov	light cruiser	Kirov (Project 26)	7770	1937-06-28	1940-06-20					building				enwiki	medium
+sov_s_maximgorky	Soviet Union	Maxim Gorky	light cruiser	Kirov (Project 26bis)	8048	1938-04-30	1940-12-12					building				enwiki	medium
+sov_s_molotov	Soviet Union	Molotov	light cruiser	Kirov (Project 26bis)	8048	1939-12-04	1941-01-14					planned				enwiki	medium
+sov_s_abrek	Soviet Union	Abrek	cruiser	Kazarskii	535		1897-09-23		Leningrad	59.92	30.25	reserve	hulk			enwiki	low
+sov_s_aurora	Soviet Union	Aurora	cruiser	Pallada	6731	1900-05-11	1903-07-29		Kronshtadt	59.99	29.77	school	training ship			enwiki	medium
+sov_s_yakovsverdlov	Soviet Union	Yakov Sverdlov	destroyer	Novik	1260	1911-07-04	1913-09-09		Kronshtadt	59.99	29.77	ready	Baltic Fleet	1941-08-28	sunk	enwiki	medium
+sov_s_frunze	Soviet Union	Frunze	destroyer	Derzky	1100	1914-05-25	1915-04-18		Sevastopol	44.62	33.53	ready	Black Sea Fleet	1941-09-21	sunk by aircraft	enwiki	medium
+sov_s_volodarsky	Soviet Union	Volodarsky	destroyer	Orfey	1260	1914-10-23	1915-11-06		Kronshtadt	59.99	29.77	ready	Baltic Fleet	1941-08-28	sunk	enwiki	medium
+sov_s_uritsky	Soviet Union	Uritsky	destroyer	Orfey	1260	1914-10-23	1915-11-09		Polyarny	69.20	33.45	refit	Northern Fleet, overhaul at Arkhangelsk			enwiki	medium
+sov_s_lenin	Soviet Union	Lenin	destroyer	Orfey	1260	1914-10-21	1916-07-10		Kronshtadt	59.99	29.77	ready	Baltic Fleet	1941-06-24	scuttled	enwiki	medium
+sov_s_engels	Soviet Union	Engels	destroyer	Orfey	1260	1915-10-22	1916-08-29		Kronshtadt	59.99	29.77	ready	Baltic Fleet	1941-08-25	sunk	enwiki	medium
+sov_s_artem	Soviet Union	Artem	destroyer	Orfey	1260	1916-05-23	1916-10-23		Kronshtadt	59.99	29.77	ready	Baltic Fleet	1941-08-28	sunk	enwiki	medium
+sov_s_stalin	Soviet Union	Stalin	destroyer	Orfey	1260	1916-05-23	1916-11-21		Vladivostok			ready	Pacific Fleet			enwiki	medium
+sov_s_voykov	Soviet Union	Voykov	destroyer	Orfey	1260	1914-11-15	1916-11-30		Vladivostok			ready	Pacific Fleet			enwiki	medium
+sov_s_karlmarx	Soviet Union	Karl Marx	destroyer	Izyaslav	1350	1915-06-27	1917-06-16		Kronshtadt	59.99	29.77	ready	Baltic Fleet	1941-08-08	sunk	enwiki	medium
+sov_s_dzerzhinsky	Soviet Union	Dzerzhinsky	destroyer	Fidonisy	1460	1916-08-14	1917-10-30		Sevastopol	44.62	33.53	ready	Black Sea Fleet	1942-05-13	sunk	enwiki	medium
+sov_s_nezamozhnik	Soviet Union	Nezamozhnik	destroyer	Fidonisy	1350	1917	1923-11-07		Sevastopol	44.62	33.53	ready	Black Sea Fleet			enwiki	medium
+sov_s_zheleznyakov	Soviet Union	Zheleznyakov	destroyer	Fidonisy	1460	1917-10-10	1925-06-10		Sevastopol	44.62	33.53	ready	Black Sea Fleet			enwiki	medium
+sov_s_shaumyan	Soviet Union	Shaumyan	destroyer	Fidonisy	1460	1917-10-10	1925-12-10		Sevastopol	44.62	33.53	ready	Black Sea Fleet	1942-04-03	ran aground	enwiki	medium
+sov_s_kalinin	Soviet Union	Kalinin	destroyer	Izyaslav	1350	1915-08-09	1927-07-20		Kronshtadt	59.99	29.77	refit	Baltic Fleet	1941-08-28	sunk	enwiki	low
+sov_s_valeriankuybyshev	Soviet Union	Valerian Kuybyshev	destroyer	Orfey	1260	1915-08-14	1927-10-15		Polyarny	69.20	33.45	ready	Northern Fleet			enwiki	medium
+sov_s_karlliebknecht	Soviet Union	Karl Liebknecht	destroyer	Orfey	1260		1928-08-03		Polyarny	69.20	33.45	ready	Northern Fleet			enwiki	medium
+sov_s_leningrad	Soviet Union	Leningrad	destroyer	Leningrad	2150	1933-11-17	1936-12-05		Kronshtadt	59.99	29.77	ready	Baltic Fleet			enwiki	medium
+sov_s_moskva	Soviet Union	Moskva	destroyer	Leningrad	2150	1934-10-30	1938-08-10		Sevastopol	44.62	33.53	ready	Black Sea Fleet	1941-06-26	sunk	enwiki	medium
+sov_s_gremyashchy	Soviet Union	Gremyashchy	destroyer	Gnevny	1587	1937-08-12	1938-08-28		Kronshtadt	59.99	29.77	ready	Baltic Fleet; to the Northern Fleet by the White Sea canal in the autumn			enwiki	medium
+sov_s_smetlivy	Soviet Union	Smetlivy	destroyer	Gnevny	1587	1937-07-16	1938-11-06		Kronshtadt	59.99	29.77	ready	Baltic Fleet	1941-11-04	sunk	enwiki	medium
+sov_s_stremitelny	Soviet Union	Stremitelny	destroyer	Gnevny	1587	1937-02-04	1938-11-18		Kronshtadt	59.99	29.77	ready	Baltic Fleet	1941-07-20	sunk	enwiki	medium
+sov_s_kharkov	Soviet Union	Kharkov	destroyer	Leningrad	2150	1934-09-09	1938-11-19		Sevastopol	44.62	33.53	ready	Black Sea Fleet	1943-10-06	sunk	enwiki	medium
+sov_s_grozny	Soviet Union	Grozny	destroyer	Gnevny	1587	1936-07-31	1938-12-09		Kronshtadt	59.99	29.77	ready	Baltic Fleet; to the Northern Fleet by the White Sea canal in the autumn			enwiki	medium
+sov_s_gnevny	Soviet Union	Gnevny	destroyer	Gnevny	1587	1936-07-13	1938-12-23		Kronshtadt	59.99	29.77	ready	Baltic Fleet	1941-06-26	sunk	enwiki	medium
+sov_s_gordy	Soviet Union	Gordy	destroyer	Gnevny	1587	1937-06-10	1938-12-23		Kronshtadt	59.99	29.77	ready	Baltic Fleet	1941-11-14	sunk	enwiki	medium
+sov_s_gromky	Soviet Union	Gromky	destroyer	Gnevny	1587	1937-12-06	1938-12-31		Kronshtadt	59.99	29.77	ready	Baltic Fleet; to the Northern Fleet by the White Sea canal in the autumn			enwiki	medium
+sov_s_minsk	Soviet Union	Minsk	destroyer	Leningrad	2350	1935-11-06	1939-02-15		Kronshtadt	59.99	29.77	ready	Baltic Fleet	1941-09-23	sunk	enwiki	medium
+sov_s_bodry	Soviet Union	Bodry	destroyer	Gnevny	1587	1936-08-01	1939-03-01		Sevastopol	44.62	33.53	ready	Black Sea Fleet			enwiki	medium
+sov_s_bystry	Soviet Union	Bystry	destroyer	Gnevny	1587	1936-11-05	1939-03-07		Sevastopol	44.62	33.53	ready	Black Sea Fleet	1941-09	sunk	enwiki	medium
+sov_s_boyky	Soviet Union	Boyky	destroyer	Gnevny	1587	1936-10-29	1939-05-17		Sevastopol	44.62	33.53	ready	Black Sea Fleet			enwiki	medium
+sov_s_ryany	Soviet Union	Ryany	destroyer	Gnevny	1587	1937-05-31	1939-08-11		Vladivostok			ready	Pacific Fleet			enwiki	low
+sov_s_sokrushitelny	Soviet Union	Sokrushitelny	destroyer	Gnevny	1587	1937-08-23	1939-08-13		Kronshtadt	59.99	29.77	ready	Baltic Fleet; to the Northern Fleet by the White Sea canal in the autumn	1942-11-22	sunk in a storm	enwiki	medium
+sov_s_grozyashchy	Soviet Union	Grozyashchy	destroyer	Gnevny	1587	1937-01-05	1939-09-17					building				enwiki	medium
+sov_s_besposhchadny	Soviet Union	Besposhchadny	destroyer	Gnevny	1587	1936-12-05	1939-10-02					building		1943-10-06	sunk	enwiki	medium
+sov_s_bezuprechny	Soviet Union	Bezuprechny	destroyer	Gnevny	1587	1937-06-25	1939-10-02					building		1942-06-26	sunk	enwiki	medium
+sov_s_bditelny	Soviet Union	Bditelny	destroyer	Gnevny	1587	1937-06-29	1939-10-22					building		1942-07-02	sunk	enwiki	medium
+sov_s_steregushchy	Soviet Union	Steregushchy	destroyer	Gnevny	1587	1938-01-18	1939-10-30					building		1941-09-21	sunk	enwiki	medium
+sov_s_baku	Soviet Union	Baku	destroyer	Leningrad	2350	1938-07-25	1939-12-27					building				enwiki	medium
+sov_s_rastoropny	Soviet Union	Rastoropny	destroyer	Gnevny	1587	1938-06-25	1940-01-05					building				enwiki	medium
+sov_s_rezvy	Soviet Union	Rezvy	destroyer	Gnevny	1587	1937-09-24	1940-01-24					building				enwiki	medium
+sov_s_storozhevoy	Soviet Union	Storozhevoy	destroyer	Storozhevoy	1700	1938-10-02	1940-10-06					building				enwiki	medium
+sov_s_serdity	Soviet Union	Serdity	destroyer	Storozhevoy	1700	1939-04-21	1940-10-15					building		1941-07-19	sunk	enwiki	medium
+sov_s_stoyky	Soviet Union	Stoyky	destroyer	Storozhevoy	1700	1938-12-26	1940-10-18					building				enwiki	medium
+sov_s_tashkent	Soviet Union	Tashkent	destroyer	Tashkent	2840	1938-12-28	1940-10-22					building		1942-07-02	sunk	enwiki	medium
+sov_s_silny	Soviet Union	Silny	destroyer	Storozhevoy	1700	1939-04-08	1940-10-31					building				enwiki	medium
+sov_s_smyshlyony	Soviet Union	Smyshlyony	destroyer	Storozhevoy	1700	1939-08-26	1940-11-10					building		1942-03-08	sunk	enwiki	medium
+sov_s_tbilisi	Soviet Union	Tbilisi	destroyer	Leningrad	2350	1939-07-24	1940-12-11					building				enwiki	medium
+sov_s_razyashchy	Soviet Union	Razyashchy	destroyer	Gnevny	1587	1938-03-24	1940-12-20					building				enwiki	medium
+sov_s_rekordny	Soviet Union	Rekordny	destroyer	Gnevny	1587	1939-04-06	1941-01-09					building				enwiki	medium
+sov_s_slavny	Soviet Union	Slavny	destroyer	Storozhevoy	1700	1939-09-19	1941-05-31					planned				enwiki	medium
+sov_s_smely	Soviet Union	Smely	destroyer	Storozhevoy	1700	1939-04-30	1941-05-31					building		1941-07-27	scuttled	enwiki	medium
+sov_s_surovy	Soviet Union	Surovy	destroyer	Storozhevoy	1700	1939-08-05	1941-05-31					building		1941-11-13	scuttled	enwiki	medium
+sov_s_soobrazitelny	Soviet Union	Soobrazitelny	destroyer	Storozhevoy	1700	1939-08-26	1941-06-07					building				enwiki	medium
+sov_s_strashny	Soviet Union	Strashny	destroyer	Storozhevoy	1700	1939-04-08	1941-06-22					building				enwiki	medium
+sov_s_svirepy	Soviet Union	Svirepy	destroyer	Storozhevoy	1700	1939-08-28	1941-06-22					building				enwiki	medium
+sov_s_sposobny	Soviet Union	Sposobny	destroyer	Storozhevoy	1700	1939-09-30	1941-06-24					planned		1943-10-06	sunk	enwiki	medium
+sov_s_statny	Soviet Union	Statny	destroyer	Storozhevoy	1700	1939-11-24	1941-07-09					planned				enwiki	medium
+sov_s_skory	Soviet Union	Skory	destroyer	Storozhevoy	1700	1939-07-24	1941-07-18					building		1941-08-28	sunk by naval mine	enwiki	medium
+sov_s_reshitelny	Soviet Union	Reshitelny	destroyer	Gnevny	1587	1940-04-30	1941-09-05					planned				enwiki	medium
+sov_s_strogy	Soviet Union	Strogy	destroyer	Storozhevoy	1700	1939-12-31	1941-09-22					planned				enwiki	medium
+sov_s_stroyny	Soviet Union	Stroyny	destroyer	Storozhevoy	1700	1940-04-29	1941-09-22					planned				enwiki	medium
+sov_s_opytny	Soviet Union	Opytny	destroyer	prototype	1707	1935-12-08	1941-09-28					building				enwiki	medium
+sov_s_sovershenny	Soviet Union	Sovershenny	destroyer	Storozhevoy	1700	1939-02-25	1941-09-30					building		1942-06-08	sunk	enwiki	medium
+sov_s_retivy	Soviet Union	Retivy	destroyer	Gnevny	1587	1939-09-27	1941-10-10					planned				enwiki	medium
+sov_s_razumny	Soviet Union	Razumny	destroyer	Gnevny	1587	1939-06-30	1941-11-07					building				enwiki	medium
+sov_s_razyaryonny	Soviet Union	Razyaryonny	destroyer	Gnevny	1587	1941-05-22	1941-12-14					planned				enwiki	medium
+sov_s_revnostny	Soviet Union	Revnostny	destroyer	Gnevny	1587	1941-05-22	1941-12-14					planned				enwiki	medium
+den_s_hekla	Denmark	Hekla	light cruiser	Hekla	1301		1891		København	55.69	12.60	school	hulk			enwiki	low
+den_s_pederskram	Denmark	Peder Skram	coastal defence ship	Herluf Trolle	3494	1908-05-02	1908-09-24		København	55.69	12.60	ready		1943-08-29	scuttled	enwiki	medium
+den_s_nielsjuel	Denmark	Niels Juel	coastal defence ship		3400	1918-07-03	1923-05-23		København	55.69	12.60	ready		1943-08-29	beached	enwiki	medium
+fin_s_vainamoinen	Finland	Väinämöinen	coastal defence ship	Väinämöinen	3900	1932-04-29	1932-04-29		Turku	60.44	22.23	ready				enwiki	medium
+fin_s_ilmarinen	Finland	Ilmarinen	coastal defence ship	Väinämöinen	3900	1931-07-09	1934-04-17		Turku	60.44	22.23	ready		1941-09-13	sunk	enwiki	medium
+gre_s_kilkis	Greece	Kilkis	battleship	Mississippi	13209	1905-09-30	1908-02-01		Salamis	37.96	23.53	school	disarmed	1941-04-23	sunk	enwiki	medium
+gre_s_lemnos	Greece	Lemnos	battleship	Mississippi	13209	1905-12-09	1908-04-01		Salamis	37.96	23.53	school	disarmed	1941-04-23	sunk	enwiki	medium
+gre_s_georgiosaverof	Greece	Georgios Averof	armoured cruiser	Pisa	9450	1910-03-12	1911-05-16		Salamis	37.96	23.53	ready				enwiki	medium
+gre_s_elli	Greece	Elli	cruiser	Chao Ho	2115	1912-05-09	1913-11		Salamis	37.96	23.53	ready		1940-08-15	sunk	enwiki	medium
+gre_s_niki	Greece	Niki	destroyer	Niki	350	1906-05-30	1906-05-30		Salamis	37.96	23.53	ready	rated as torpedo boats			enwiki	medium
+gre_s_sfendoni	Greece	Sfendoni	destroyer	Thyella	350	1907	1907		Salamis	37.96	23.53	ready	rated as torpedo boats			enwiki	medium
+gre_s_thyella	Greece	Thyella	destroyer	Thyella	350	1907	1907		Salamis	37.96	23.53	ready	rated as torpedo boats	1941-04-21	sunk	enwiki	medium
+gre_s_aspis	Greece	Aspis	destroyer	Niki	350	1907-04-03	1907-04-03		Salamis	37.96	23.53	ready	rated as torpedo boats			enwiki	medium
+gre_s_aetos	Greece	Aetos	destroyer	Aetos	880	1911-09-19	1912-10-19		Salamis	37.96	23.53	ready				enwiki	medium
+gre_s_ierax	Greece	Ierax	destroyer	Aetos	880	1911-03-15	1912-10-19		Salamis	37.96	23.53	ready				enwiki	medium
+gre_s_leon	Greece	Leon	destroyer	Aetos	880	1911-07-01	1912-10-19		Salamis	37.96	23.53	ready		1941-05-15	sunk	enwiki	medium
+gre_s_panthir	Greece	Panthir	destroyer	Aetos	880	1911-04-01	1912-10-19		Salamis	37.96	23.53	ready				enwiki	medium
+gre_s_hydra	Greece	Hydra	destroyer	Kountouriotis	1389	1931-10-21	1932-11-01		Salamis	37.96	23.53	ready		1941-04-22	sunk	enwiki	medium
+gre_s_kountouriotis	Greece	Kountouriotis	destroyer	Kountouriotis	1389	1931-08-29	1932-11-01		Salamis	37.96	23.53	ready				enwiki	medium
+gre_s_spetsai	Greece	Spetsai	destroyer	Kountouriotis	1389	1932	1933		Salamis	37.96	23.53	ready				enwiki	medium
+gre_s_psara	Greece	Psara	destroyer	Kountouriotis	1389	1932	1933-05-01		Salamis	37.96	23.53	ready		1941-04-20	sunk	enwiki	medium
+gre_s_vasilissaolga	Greece	Vasilissa Olga	destroyer	G	1350	1938-06-02	1939-02-04		Salamis	37.96	23.53	ready		1943-09-26	sunk	enwiki	medium
+gre_s_vasilefsgeorgios	Greece	Vasilefs Georgios	destroyer	G	1350	1938-03-03	1939-02-15		Salamis	37.96	23.53	ready		1942-03-21	captured by germany as zg3 hermes	enwiki	medium
+ned_s_java	Netherlands	Java	light cruiser	Java	6670	1921-08-06	1925-05-01		Soerabaja			ready	East Indies Squadron	1942-02-27	sunk	enwiki	medium
+ned_s_sumatra	Netherlands	Sumatra	light cruiser	Java	6670	1920-12-29	1926-05-26		Den Helder	52.96	4.78	ready		1944-06-09	scuttled	enwiki	low
+ned_s_deruyter	Netherlands	De Ruyter	light cruiser		6442	1936-05-11	1936-10-03		Soerabaja			ready	East Indies Squadron	1942-02-28	sunk	enwiki	medium
+ned_s_tromp	Netherlands	Tromp	cruiser	Tromp	3404	1937-05-24	1938-08-18		Soerabaja			ready	sent to the East Indies in August			enwiki	low
+ned_s_jacobvanheemskerk	Netherlands	Jacob van Heemskerk	cruiser	Tromp	4064	1939-09-16	1939-09-16					building				enwiki	medium
+ned_s_hertoghendrik	Netherlands	Hertog Hendrik	coastal defence ship	Koningin Regentes	5002	1902-06-07	1904-01-05		Den Helder	52.96	4.78	ready		1940-05	captured by germany	enwiki	low
+ned_s_jacobvanheemskerck	Netherlands	Jacob van Heemskerck	coastal defence ship		4920	1906-09-22	1908-04-22		Den Helder	52.96	4.78	ready		1940-05	scuttled	enwiki	low
+ned_s_soerabaja	Netherlands	Soerabaja	coastal defence ship		6530	1909-03-15	1910-10-06		Soerabaja			school		1942-02-18	sunk	enwiki	low
+ned_s_piethein	Netherlands	Piet Hein	destroyer	Admiralen	1316	1927-04-02	1928-01-25		Soerabaja			ready	East Indies Squadron	1942-02-19	sunk	enwiki	medium
+ned_s_evertsen	Netherlands	Evertsen	destroyer	Admiralen	1316	1926-12-29	1928-04-12		Soerabaja			ready	East Indies Squadron	1942-03-01	sunk	enwiki	medium
+ned_s_vanghent	Netherlands	Van Ghent	destroyer	Admiralen	1316	1926-10-23	1928-05-31		Soerabaja			ready	East Indies Squadron	1942-02-15	ran aground and scuttled	enwiki	medium
+ned_s_kortenaer	Netherlands	Kortenaer	destroyer	Admiralen	1316	1927-06-30	1928-09-03		Soerabaja			ready	East Indies Squadron	1942-02-27	sunk	enwiki	medium
+ned_s_vangalen	Netherlands	Van Galen	destroyer	Admiralen	1316	1928-06-28	1929-10-22		Soerabaja			ready	East Indies Squadron	1940-05-10	sunk	enwiki	medium
+ned_s_wittedewith	Netherlands	Witte de With	destroyer	Admiralen	1316	1928-09-11	1930-02-20		Soerabaja			ready	East Indies Squadron	1942-03-02	scuttled	enwiki	medium
+ned_s_banckert	Netherlands	Banckert	destroyer	Admiralen	1316	1929-11-14	1930-11-14		Soerabaja			ready	East Indies Squadron	1942-03-02	scuttled	enwiki	medium
+ned_s_vannes	Netherlands	Van Nes	destroyer	Admiralen	1316	1930-03-20	1931-03-12		Soerabaja			ready	East Indies Squadron	1942-02-17	sunk	enwiki	medium
+ned_s_isaacsweers	Netherlands	Isaac Sweers	destroyer	Gerard Callenburgh	1604	1940-03-16	1941-05-29					planned		1942-11-13	sunk	enwiki	medium
+ned_s_tjerkhiddes	Netherlands	Tjerk Hiddes	destroyer	Gerard Callenburgh	1604							planned		1940-05-15	scuttled	enwiki	medium
+nor_s_haraldhaarfagre	Norway	Harald Haarfagre	coastal defence ship	Tordenskjold	3858	1897-01-04	1898-03-21		Horten	59.42	10.49	school	hulks	1940-04-09	captured by germany	enwiki	medium
+nor_s_tordenskjold	Norway	Tordenskjold	coastal defence ship	Tordenskjold	3858	1897-03-18	1898-03-21		Horten	59.42	10.49	school	hulks	1940-04-09	captured by germany	enwiki	medium
+nor_s_norge	Norway	Norge	coastal defence ship	Eidsvold	4230	1900-03-31	1901-02-07		Horten	59.42	10.49	reserve	at Narvik from the winter	1940-04-09	sunk	enwiki	medium
+nor_s_eidsvold	Norway	Eidsvold	coastal defence ship	Eidsvold	4233	1900-06-14	1901-03-01		Horten	59.42	10.49	reserve	at Narvik from the winter	1940-04-09	sunk	enwiki	medium
+nor_s_draug	Norway	Draug	destroyer	Draug	578	1908-03-18	1908		Bergen	60.40	5.31	ready				enwiki	low
+nor_s_troll	Norway	Troll	destroyer	Draug	578	1910-07-07	1912-03-13		Bergen	60.40	5.31	ready		1940-05-18	captured by germany	enwiki	low
+nor_s_garm	Norway	Garm	destroyer	Draug	578	1913-05-27	1914-07-06		Bergen	60.40	5.31	ready		1940-04-26	sunk	enwiki	low
+nor_s_newport	Norway	Newport	destroyer	Town	1190	1917-12-16	1918-05-15		New York			foreign	in the United States Navy; to Norway in 1942 by way of Britain			enwiki	medium
+nor_s_sleipner	Norway	Sleipner	destroyer	Sleipner	735	1936-05-07	1936-05-07		Horten	59.42	10.49	ready				enwiki	low
+nor_s_aeger	Norway	Æger	destroyer	Sleipner	735	1936-08-25	1936-08-25		Horten	59.42	10.49	ready		1940-04-09	bombed and beached	enwiki	low
+nor_s_gyller	Norway	Gyller	destroyer	Sleipner	735	1938-07-07	1938-07-07		Horten	59.42	10.49	ready		1940-04-09	captured by germany as löwe	enwiki	low
+nor_s_odin	Norway	Odin	destroyer	Sleipner	735	1939-01-24	1939-01-24		Horten	59.42	10.49	ready		1940-04-09	captured by germany as panther	enwiki	low
+nor_s_tor	Norway	Tor	destroyer	Sleipner	735	1939-09-07	1940-06-13					building		1940-04-09	scuttled	enwiki	medium
+nor_s_balder	Norway	Balder	destroyer	Sleipner	735		1940-06-26					building		1940-04	captured incomplete by germany	enwiki	medium
+por_s_tamega	Portugal	Tâmega	destroyer	Guadiana	700	1922-10-21	1924-08-19		Lisboa	38.69	-9.15	ready				enwiki	low
+por_s_vouga	Portugal	Vouga	destroyer	Douro	1219	1933-01-25	1933-06-24		Lisboa	38.69	-9.15	ready				enwiki	low
+por_s_lima	Portugal	Lima	destroyer	Douro	1219	1933-05-29	1933-10-12		Lisboa	38.69	-9.15	ready				enwiki	low
+por_s_dao	Portugal	Dão	destroyer	Douro	1219	1934-07-30	1935-01-05		Lisboa	38.69	-9.15	ready				enwiki	low
+por_s_tejo	Portugal	Tejo	destroyer	Douro	1219		1935-10-12		Lisboa	38.69	-9.15	ready				enwiki	low
+por_s_douro	Portugal	Douro	destroyer	Douro	1219		1936-02-11		Lisboa	38.69	-9.15	ready				enwiki	low
+rom_s_regelecaroli	Romania	Regele Carol I	seaplane carrier		2653		1898-07		Constanța	44.17	28.66	ready	steamer, taken up as a minelayer in the war	1941-10-10	sunk	enwiki	low
+rom_s_bistrita	Romania	Bistrița	cruiser	Bistrița	100		1888		Constanța	44.17	28.66	school	river and training service, old			enwiki	low
+rom_s_oltul	Romania	Oltul	cruiser	Bistrița	100		1888		Constanța	44.17	28.66	school	river and training service, old			enwiki	low
+rom_s_siretul	Romania	Siretul	cruiser	Bistrița	100		1888		Constanța	44.17	28.66	school	river and training service, old			enwiki	low
+rom_s_marasti	Romania	Mărăști	destroyer	Vifor	1594	1917-03-26	1917-07-15		Constanța	44.17	28.66	ready				enwiki	medium
+rom_s_marasesti	Romania	Mărășești	destroyer	Vifor	1594	1918-01-30	1918-05-15		Constanța	44.17	28.66	ready				enwiki	medium
+rom_s_regeleferdinand	Romania	Regele Ferdinand	destroyer	Regele Ferdinand	1400	1928-12-02	1930-09-07		Constanța	44.17	28.66	ready				enwiki	medium
+rom_s_reginamaria	Romania	Regina Maria	destroyer	Regele Ferdinand	1400	1929-03-02	1930-09-07		Constanța	44.17	28.66	ready				enwiki	medium
+esp_s_canarias	Spain	Canarias	heavy cruiser	Canarias	10670	1931-05-28	1936-09		Ferrol	43.48	-8.24	ready				enwiki	low
+esp_s_navarra	Spain	Navarra	light cruiser		5502	1920-04-21	1923-01-15		Ferrol	43.48	-8.24	reserve				enwiki	low
+esp_s_mendeznunez	Spain	Méndez Núñez	light cruiser	Blas de Lezo	4780	1922-07-27	1924-08-30		Ferrol	43.48	-8.24	reserve				enwiki	low
+esp_s_galicia	Spain	Galicia	light cruiser	Almirante Cervera	7475	1925-01-23	1925-08-30		Ferrol	43.48	-8.24	ready				enwiki	low
+esp_s_almirantecervera	Spain	Almirante Cervera	light cruiser	Almirante Cervera	7475	1925-10-16	1927-09-15		Ferrol	43.48	-8.24	ready				enwiki	low
+esp_s_migueldecervantes	Spain	Miguel de Cervantes	light cruiser	Almirante Cervera	7475	1928-05-19	1930-02-10		Ferrol	43.48	-8.24	ready				enwiki	low
+esp_s_huesca	Spain	Huesca	destroyer	Alessandro Poerio	845	1914-08-04	1915-05-25		Cartagena	37.59	-0.98	ready	many of the former Republican ships still under repair			enwiki	low
+esp_s_teruel	Spain	Teruel	destroyer	Alessandro Poerio	845	1914-09-17	1915-08-20		Cartagena	37.59	-0.98	ready	many of the former Republican ships still under repair			enwiki	low
+esp_s_melilla	Spain	Melilla	destroyer	Vifor	1594	1916-07-26	1917-02-08		Cartagena	37.59	-0.98	ready	many of the former Republican ships still under repair			enwiki	low
+esp_s_ceuta	Spain	Ceuta	destroyer	Vifor	1594	1919-08-16	1920-01-20		Cartagena	37.59	-0.98	ready	many of the former Republican ships still under repair			enwiki	low
+esp_s_alsedo	Spain	Alsedo	destroyer	Alsedo	1044		1924		Cartagena	37.59	-0.98	reserve				enwiki	low
+esp_s_lazaga	Spain	Lazaga	destroyer	Alsedo	1044		1925		Cartagena	37.59	-0.98	reserve				enwiki	low
+esp_s_velasco	Spain	Velasco	destroyer	Alsedo	1044	1923-06-16	1925		Cartagena	37.59	-0.98	ready	many of the former Republican ships still under repair			enwiki	low
+esp_s_sanchezbarcaiztegui	Spain	Sánchez Barcáiztegui	destroyer	Churruca	1620	1926-07-24	1928		Cartagena	37.59	-0.98	ready	many of the former Republican ships still under repair			enwiki	low
+esp_s_joseluisdiez	Spain	José Luis Díez	destroyer	Churruca	1620	1928-08-25	1929		Cartagena	37.59	-0.98	ready	many of the former Republican ships still under repair			enwiki	low
+esp_s_lepanto	Spain	Lepanto	destroyer	Churruca	1620	1929-11-07	1930		Cartagena	37.59	-0.98	ready	many of the former Republican ships still under repair			enwiki	low
+esp_s_alcalagaliano	Spain	Alcalá Galiano	destroyer	Churruca	1620		1932		Cartagena	37.59	-0.98	ready	many of the former Republican ships still under repair			enwiki	low
+esp_s_almirantevaldes	Spain	Almirante Valdes	destroyer	Churruca	1620		1932		Cartagena	37.59	-0.98	ready	many of the former Republican ships still under repair			enwiki	low
+esp_s_churruca	Spain	Churruca	destroyer	Churruca	1620		1932		Cartagena	37.59	-0.98	ready	many of the former Republican ships still under repair			enwiki	low
+esp_s_almiranteantequera	Spain	Almirante Antequera	destroyer	Churruca	1535	1930-12-29	1935		Cartagena	37.59	-0.98	ready	many of the former Republican ships still under repair			enwiki	low
+esp_s_almirantemiranda	Spain	Almirante Miranda	destroyer	Churruca	1535	1931-06-20	1936		Cartagena	37.59	-0.98	ready	many of the former Republican ships still under repair			enwiki	low
+esp_s_escano	Spain	Escaño	destroyer	Churruca	1535		1936-09		Cartagena	37.59	-0.98	ready	many of the former Republican ships still under repair			enwiki	low
+esp_s_gravina	Spain	Gravina	destroyer	Churruca	1535		1936-09		Cartagena	37.59	-0.98	ready	many of the former Republican ships still under repair			enwiki	low
+esp_s_ciscar	Spain	Císcar	destroyer	Churruca	1535		1937		Cartagena	37.59	-0.98	ready	many of the former Republican ships still under repair			enwiki	low
+esp_s_jorgejuan	Spain	Jorge Juan	destroyer	Churruca	1535		1937		Cartagena	37.59	-0.98	ready	many of the former Republican ships still under repair			enwiki	low
+esp_s_ulloa	Spain	Ulloa	destroyer	Churruca	1535		1937		Cartagena	37.59	-0.98	ready	many of the former Republican ships still under repair			enwiki	low
+swe_s_dristigheten	Sweden	Dristigheten	seaplane carrier		3445	1900-04-28	1901-09-05		Karlskrona	56.16	15.59	reserve	old			enwiki	low
+swe_s_clasfleming	Sweden	Clas Fleming	minelaying cruiser		1550	1912-12-14	1914-02-23		Karlskrona	56.16	15.59	reserve				enwiki	low
+swe_s_fylgia	Sweden	Fylgia	armoured cruiser		4300	1905-12-20	1907-06-21		Karlskrona	56.16	15.59	reserve				enwiki	low
+swe_s_gotland	Sweden	Gotland	cruiser		4750	1933-09-14	1934-12-14		Stockholm	59.32	18.09	ready	Coastal Fleet			enwiki	low
+swe_s_aran	Sweden	Äran	coastal defence ship	Äran	3650	1901-08-14	1902-09-07		Karlskrona	56.16	15.59	reserve				enwiki	low
+swe_s_wasa	Sweden	Wasa	coastal defence ship	Äran	3650	1901-05-29	1902-12-06		Karlskrona	56.16	15.59	reserve	old			enwiki	low
+swe_s_tapperheten	Sweden	Tapperheten	coastal defence ship	Äran	3650	1901-11-07	1903-04		Karlskrona	56.16	15.59	reserve				enwiki	low
+swe_s_manligheten	Sweden	Manligheten	coastal defence ship	Äran	3650	1903-12-21	1904-12-03		Karlskrona	56.16	15.59	reserve				enwiki	low
+swe_s_oscarii	Sweden	Oscar II	coastal defence ship	Oscar II	4206	1905-06-10	1907-04-03		Karlskrona	56.16	15.59	reserve				enwiki	low
+swe_s_sverige	Sweden	Sverige	coastal defence ship	Sverige	6852	1915-05-03	1917-05-14		Stockholm	59.32	18.09	ready	Coastal Fleet			enwiki	low
+swe_s_drottningvictoria	Sweden	Drottning Victoria	coastal defence ship	Sverige	7125	1917-09-15	1921-03-12		Stockholm	59.32	18.09	ready	Coastal Fleet			enwiki	low
+swe_s_gustafv	Sweden	Gustaf V	coastal defence ship	Sverige	7125	1917-09-15	1922-12-12		Stockholm	59.32	18.09	ready	Coastal Fleet			enwiki	low
+swe_s_wale	Sweden	Wale	destroyer		350	1907-09-21	1908-04-11		Karlskrona	56.16	15.59	reserve	old			enwiki	low
+swe_s_hugin	Sweden	Hugin	destroyer	Hugin	350		1911-06-20		Karlskrona	56.16	15.59	reserve				enwiki	low
+swe_s_munin	Sweden	Munin	destroyer	Hugin	350		1913-01-10		Karlskrona	56.16	15.59	reserve		1940-10-18	lost	enwiki	low
+swe_s_wrangel	Sweden	Wrangel	destroyer	Wrangel	465	1917-09-24	1918-05-04		Karlskrona	56.16	15.59	reserve				enwiki	low
+swe_s_wachtmeister	Sweden	Wachtmeister	destroyer	Wrangel	465	1917-12-19	1918-10-19		Karlskrona	56.16	15.59	reserve				enwiki	low
+swe_s_puke	Sweden	Puke	destroyer	Psilander	950	1926-01-29	1926-12-11		Stockholm	59.32	18.09	ready	Coastal Fleet			enwiki	low
+swe_s_psilander	Sweden	Psilander	destroyer	Psilander	950	1926-06-24	1927-01-08		Stockholm	59.32	18.09	ready	Coastal Fleet			enwiki	low
+swe_s_ehrenskold	Sweden	Ehrensköld	destroyer	Ehrensköld	974	1926-09-25	1927-09-14		Stockholm	59.32	18.09	ready	Coastal Fleet			enwiki	low
+swe_s_nordenskjold	Sweden	Nordenskjöld	destroyer	Ehrensköld	974	1926-06-19	1927-09-27		Stockholm	59.32	18.09	ready	Coastal Fleet			enwiki	low
+swe_s_klashorn	Sweden	Klas Horn	destroyer	Klas	1020	1931-06-13	1932-09-16		Stockholm	59.32	18.09	ready	Coastal Fleet			enwiki	low
+swe_s_klasuggla	Sweden	Klas Uggla	destroyer	Klas	1020	1931-06-18	1932-09-27		Stockholm	59.32	18.09	ready	Coastal Fleet	1941-09-17	sunk	enwiki	low
+swe_s_remus	Sweden	Remus	destroyer	Romulus	870	1934	1935-05-30		La Spezia	44.10	9.83	foreign	Italian torpedo boats Spica and Astore, bought in 1940			enwiki	high
+swe_s_romulus	Sweden	Romulus	destroyer	Romulus	870	1934-03-11	1935-05-30		La Spezia	44.10	9.83	foreign	Italian torpedo boats Spica and Astore, bought in 1940			enwiki	high
+swe_s_goteborg	Sweden	Göteborg	destroyer	Göteborg	1020	1935-10-14	1936-10-30		Stockholm	59.32	18.09	ready	Coastal Fleet			enwiki	low
+swe_s_stockholm	Sweden	Stockholm	destroyer	Göteborg	1020	1936-03-24	1937-11-24		Stockholm	59.32	18.09	ready	Coastal Fleet			enwiki	low
+swe_s_malmo	Sweden	Malmö	destroyer	Göteborg	1020	1938-09-22	1939-08-15		Stockholm	59.32	18.09	ready	Coastal Fleet			enwiki	low
+swe_s_karlskrona	Sweden	Karlskrona	destroyer	Göteborg	1020	1939-06-16	1940-09-12					building				enwiki	medium
+swe_s_norrkoping	Sweden	Norrköping	destroyer	Göteborg	1020	1940-09-05	1941-04-09					planned				enwiki	medium
+swe_s_gavle	Sweden	Gävle	destroyer	Göteborg	1020	1940-09-25	1941-06-03					planned				enwiki	medium
+tur_s_turgutreis	Turkey	Turgut Reis	battleship	Brandenburg	10013	1891-12-14	1894-10-14		Istanbul	41.03	28.96	reserve	old			enwiki	low
+tur_s_yavuz	Turkey	Yavuz	battlecruiser	Moltke	22979	1911-03-28	1912-07-02		Gölcük	40.73	29.80	ready				enwiki	medium
+tur_s_mecidiye	Turkey	Mecidiye	cruiser		3485	1903-07-25	1903-12-19		Istanbul	41.03	28.96	school				enwiki	low
+tur_s_hamidiye	Turkey	Hamidiye	cruiser		3904	1903-09-25	1904-04-15		Istanbul	41.03	28.96	school				enwiki	low
+tur_s_berkisatvet	Turkey	Berk-i Satvet	cruiser	Peyk-i Şevket	775	1906-12-01	1907-11-13		Istanbul	41.03	28.96	reserve	old			enwiki	low
+tur_s_peykisevket	Turkey	Peyk-i Şevket	cruiser	Peyk-i Şevket	775	1906-11-15	1907-11-13		Istanbul	41.03	28.96	reserve	old			enwiki	low
+tur_s_adatepe	Turkey	Adatepe	destroyer	Adatepe	1250		1931-10-18		Gölcük	40.73	29.80	ready				enwiki	medium
+tur_s_kocatepe	Turkey	Kocatepe	destroyer	Adatepe	1250		1931-10-18		Gölcük	40.73	29.80	ready				enwiki	medium
+tur_s_tinaztepe	Turkey	Tinaztepe	destroyer	Tinaztepe	1206		1932-06-06		Gölcük	40.73	29.80	ready				enwiki	medium
+tur_s_zafer	Turkey	Zafer	destroyer	Tinaztepe	1206		1932-06-06		Gölcük	40.73	29.80	ready				enwiki	medium
+tur_s_sultanhisar	Turkey	Sultanhisar	destroyer	Demirhisar	1360	1940-12-17	1941-06-28					planned				enwiki	medium
+yug_s_dalmacija	Yugoslavia	Dalmacija	light cruiser	Gazelle	2963	1899-07-18	1900-06-25		Kotor	42.42	18.77	school	gunnery training ship	1941-04-25	captured by italy as cattaro	enwiki	medium
+yug_s_dubrovnik	Yugoslavia	Dubrovnik	destroyer		1880	1931-10-11	1931-10-11		Kotor	42.42	18.77	ready		1941-04-17	captured by italy as premuda	enwiki	medium
+yug_s_beograd	Yugoslavia	Beograd	destroyer	Beograd	1190	1937-12-23	1939-04-28		Kotor	42.42	18.77	ready		1941-04-17	captured by italy as sebenico	enwiki	medium
+yug_s_zagreb	Yugoslavia	Zagreb	destroyer	Beograd	1190	1938-03-30	1939-08		Kotor	42.42	18.77	ready		1941-04-17	scuttled	enwiki	medium
+yug_s_ljubljana	Yugoslavia	Ljubljana	destroyer	Beograd	1190	1938-06-28	1939-12					building		1941-04-17	captured by italy as lubiana	enwiki	medium

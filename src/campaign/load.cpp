@@ -222,7 +222,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     for (auto& r : u.rows) if (auto h = hqAt.find(u.text(r, "id")); h != hqAt.end()) c.hqs[size_t(h->second)].parent = int16_t(above(u.text(r, "parent")));
     std::vector<int> crowd(g->size());                        // divisions placed on each square so far
     int unplaced = 0;
-    auto divisions = [&](const Table& u, std::vector<Unit>& into) { for (auto& r : u.rows) {
+    auto divisions = [&](const Table& u, std::vector<Unit>& into, bool now) { for (auto& r : u.rows) {
         std::string lv = plain(u.text(r, "level"));
         if (levelOf(r) || (lv != "division" && lv != "brigade" && lv != "regiment")) continue;
         if (auto p = rowAt.find(u.text(r, "parent")); p != rowAt.end() && plain(u.text(*p->second, "level")) == "division") continue;      // counted in its division
@@ -257,10 +257,11 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
                 int q = qy * g->w + qx;
                 uint8_t o = g->home[size_t(q)];
                 double m = g->metres(cell, q);
-                if (g->land[size_t(q)] && (o == v.nation || (c.nations[v.nation].friends >> o & 1)) && crowd[size_t(q)] < 3 && m < far) best = q, far = m;
+                // A later one need only have land: whose it is on the day it arrives, nobody knows yet.
+                if (g->land[size_t(q)] && (!now || ((o == v.nation || (c.nations[v.nation].friends >> o & 1)) && crowd[size_t(q)] < 3)) && m < far) best = q, far = m;
             }
         if (best < 0) { notes.push_back(v.name + " (" + u.text(r, "nation") + ") has no land of its own near " + u.text(r, "lat") + " N " + u.text(r, "lon") + " E: left out"); continue; }
-        ++crowd[size_t(best)];
+        crowd[size_t(best)] += now;
         v.cell = best;
         v.men = v.start = int32_t(y.men * pct), v.tanks = int16_t(y.tanks * pct), v.guns = int16_t(y.guns * pct);
         v.ready = hourOf(u.text(r, "available"), 0);
@@ -271,9 +272,9 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         v.dug = v.ready <= 0 ? 350 : 0;
         into.push_back(std::move(v));
     } };
-    divisions(u, c.units);
+    divisions(u, c.units, true);
     Table young;
-    if (young.read(f.oob + "/units_later.tsv")) divisions(young, c.later);
+    if (young.read(f.oob + "/units_later.tsv")) divisions(young, c.later, false);
     Table ships;
     if (ships.read(f.oob + "/moves.tsv")) for (auto& r : ships.rows)
         for (size_t i = 0; i < c.units.size(); ++i) if (c.units[i].id == ships.text(r, "id"))
@@ -306,6 +307,26 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         }
         if (!found) notes.push_back("plans.tsv: no headquarters " + p.text(r, "nation") + ", " + p.text(r, "hq"));
     }
+
+    // Staffs formed later, after the intentions: those are for the ones of September 1939.
+    for (auto& r : young.rows) if (int lv = levelOf(r)) {
+        Hq h;
+        h.id = young.text(r, "id"), h.name = young.text(r, "name"), h.commander = young.text(r, "commander"), h.nation = nation(young.text(r, "nation")), h.level = uint8_t(lv);
+        if (h.nation) c.hqs.push_back(h);
+    }
+    Table ch;
+    if (ch.read(f.oob + "/unit_changes.tsv")) for (auto& r : ch.rows) {
+        Change q;
+        const std::string w = ch.text(r, "change");
+        q.what = w == "convert" ? Change::Convert : w == "into" ? Change::Into : w == "furlough" ? Change::Furlough : w == "disband" ? Change::Disband : Change::Rename;
+        q.id = ch.text(r, "id"), q.name = ch.text(r, "name"), q.hour = hourOf(ch.text(r, "date"), -1), q.ready = hourOf(ch.text(r, "ready"), 0);
+        std::string one;
+        for (std::istringstream s(ch.text(r, "into")); s >> one;) q.into.push_back(one);
+        if (auto t = typeAt.find(plain(ch.text(r, "type"))); t != typeAt.end()) q.type = t->second;
+        else if (!ch.text(r, "type").empty()) notes.push_back("unit_changes.tsv: " + q.id + ": unknown type " + ch.text(r, "type"));
+        if (q.hour >= 0) c.changes.push_back(q);
+    }
+    std::stable_sort(c.changes.begin(), c.changes.end(), [](const Change& a, const Change& b) { return a.hour < b.hour; });
 
     // A corps held directly by an army group, with no army above it, goes to the nearest army that attacks.
     for (auto& h : c.hqs) if (h.level == 1 && h.parent >= 0 && c.hqs[size_t(h.parent)].level == 3 && h.cell >= 0) {
@@ -398,6 +419,32 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     }
     std::stable_sort(c.timeline.begin(), c.timeline.end(), [](const Turn& x, const Turn& y) { return x.hour < y.hour; });
     c.ground = g;
+
+    // Germany's economy, and how its regions and divisions lie on this map. Without it the war runs on transport alone.
+    auto files = std::make_shared<nation::Files>();
+    std::string why;
+    Table link;
+    if (const uint8_t de = nation("Germany"); !std::getenv("WW2_NO_ECONOMY") && de && nation::load(nation::findData(f.own), *files, why) && link.read(f.own + "/economy.tsv")) {
+        const auto& d = *files->data;
+        c.home.nation = de, c.home.kinds.resize(c.types.size()), c.home.regions.resize(d.regions.size());
+        for (auto& r : link.rows) {
+            const std::string what = link.text(r, "what"), key = link.text(r, "key");
+            std::istringstream list(link.text(r, "value"));
+            if (what == "type") {
+                auto at = typeAt.find(plain(key));
+                if (at == typeAt.end()) { notes.push_back("economy.tsv: no type " + key); continue; }
+                for (std::string k; list >> k;) if (int i = d.type(k); i >= 0) c.home.kinds[size_t(at->second)].push_back(int16_t(i)); else notes.push_back("economy.tsv: the economy has no division type " + k);
+            } else if (int i = d.region(key); i >= 0) {
+                for (std::string one; std::getline(list, one, ';');) {
+                    const size_t digit = one.find_first_of("0123456789");
+                    auto v = numbers(digit == std::string::npos ? "" : one.substr(digit));
+                    const int cell = v.size() == 2 ? place(v[0], v[1]) : -1;
+                    if (cell >= 0 && g->land[size_t(cell)]) c.home.regions[size_t(i)].push_back(cell); else notes.push_back("economy.tsv: no land at" + one);
+                }
+            } else notes.push_back("economy.tsv: no region " + key);
+        }
+        c.home.files = std::move(files);
+    } else if (!why.empty()) notes.push_back("no war economy: " + why);
     c.player = nation("Germany");
     c.begin();
     return true;

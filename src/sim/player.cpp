@@ -80,6 +80,7 @@ void Battle::lead(Battalion& b, int index) {
         if (c.wait < 5 || w.path.empty() || w.wait > 0) continue;
         c.told = {c.order, c.goalX / 10, c.goalY / 10, tick + c.wait, std::move(c.path)};
         c.order = w.order, c.goalX = w.x, c.goalY = w.y, c.wait = 0, c.path = std::move(w.path);
+        if (size_t(b.companies[k]) < work_.quick.size()) sync(size_t(b.companies[k]));
     }
     b.companies = all;
 }
@@ -122,6 +123,6 @@ void Battle::adopt(int index, const Option& plan) {
     const Option chosen = plan;                                 // it may be one of h.options
     if (chosen.name == "fall back to the next line") ++h.line;
     carryOut(index, chosen);
-    h.options.clear();
+    h.options.clear(), h.study = {};
 }
 }  // namespace sim

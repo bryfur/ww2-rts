@@ -1,0 +1,102 @@
+id	nation	name	commander	base	lat	lon	boats	classes	source	confidence	note
+# Submarines by flotilla on 1 September 1939; the boats themselves are in submarines.tsv. No position: the base is off the map.
+ger_u1	Germany	1st U-boat Flotilla	H. Eckermann	Kiel	54.33	10.16	7	Type IIB 7	niehorster,navhist	high	Weddigen
+ger_u2	Germany	2nd U-boat Flotilla	H. Ibbeken	Wilhelmshaven	53.51	8.14	12	Type IA 2, Type VIIA 10	niehorster,navhist	high	Saltzwedel
+ger_u3	Germany	3rd U-boat Flotilla		Kiel	54.33	10.16	7	Type IIB 7	niehorster,navhist	high	Lohs
+ger_u5	Germany	5th U-boat Flotilla	H.-R. Rösing	Kiel	54.33	10.16	6	Type IIC 6	niehorster,navhist	high	Emsmann
+ger_u6	Germany	6th U-boat Flotilla	W. Hartmann	Kiel	54.33	10.16	7	Type IXA 7	niehorster,navhist	high	Hundius
+ger_u7	Germany	7th U-boat Flotilla	E. Sobe	Kiel	54.33	10.16	8	Type VIIB 8	niehorster,navhist	high	Wegener
+ger_us	Germany	U-boat Training Flotilla	H. Beduhn	Neustadt	54.10	10.81	10	Type IIA 6, Type IIB 4	niehorster,navhist	high	
+gbr_ss1	United Kingdom	1st Submarine Flotilla	P. Ruck-Keene	Alexandria			10	Grampus 3, Odin 3, S (Second Group) 4	navhist	high	
+gbr_ss2	United Kingdom	2nd Submarine Flotilla	W. D. Stephens	Dundee	56.46	-2.95	12	Odin 1, S (First Group) 4, S (Second Group) 4, T 3	navhist	high	
+gbr_ss4	United Kingdom	4th Submarine Flotilla	G. M. K. Keble-White	Hong Kong			15	Grampus 2, Odin 4, Parthian 5, Rainbow 4	navhist	high	
+gbr_ss5	United Kingdom	5th Submarine Flotilla	C. G. B. Coltart	Portsmouth	50.80	-1.11	11	H 8, L 1, Odin 1, River 1	navhist	high	training
+gbr_ss6	United Kingdom	6th Submarine Flotilla	J. S. Bethell	Blyth	55.12	-1.50	6	H 1, L 2, U 3	navhist	high	
+gbr_ss7	United Kingdom	7th Submarine Flotilla		Freetown			2	River 2	navhist	high	
+fra_ss0	France	Surcouf, under the Naval Staff		Brest	48.38	-4.49	1	single 1	navhist	high	
+fra_ss1	France	1st Submarine Division		Toulon	43.11	5.92	4	Redoutable 4	navhist	high	
+fra_ss10	France	10th Submarine Division		Bizerta	37.27	9.87	3	Requin 3	navhist	high	
+fra_ss11	France	11th Submarine Division		Bizerta	37.27	9.87	3	Requin 3	navhist	high	
+fra_ss12	France	12th Submarine Division		Oran	35.71	-0.65	4	Minerve 2, Orion 2	navhist	high	
+fra_ss13	France	13th Submarine Division		Toulon	43.11	5.92	4	Circé 4	navhist	high	
+fra_ss14	France	14th Submarine Division		Oran	35.71	-0.65	4	Ariane 3, Diane 1	navhist	high	
+fra_ss15	France	15th Submarine Division		Toulon	43.11	5.92	4	Minerve 4	navhist	high	
+fra_ss16	France	16th Submarine Division		Cherbourg	49.65	-1.62	4	Diane 4	navhist	high	
+fra_ss17	France	17th Submarine Division		Bizerta	37.27	9.87	4	Argonaute 4	navhist	high	
+fra_ss18	France	18th Submarine Division		Oran	35.71	-0.65	4	Diane 4	navhist	high	
+fra_ss19	France	19th Submarine Division		Toulon	43.11	5.92	4	Argonaute 1, Sirène 3	navhist	high	
+fra_ss2	France	2nd Submarine Division		Brest	48.38	-4.49	4	Redoutable 4	navhist	high	
+fra_ss20	France	20th Submarine Division		Bizerta	37.27	9.87	4	Saphir 4	navhist	high	
+fra_ss21	France	21st Submarine Division		Toulon	43.11	5.92	2	Saphir 2	navhist	high	
+fra_ss3	France	3rd Submarine Division		Toulon	43.11	5.92	4	Redoutable 4	navhist	high	
+fra_ss4	France	4th Submarine Division		Casablanca			4	Redoutable 4	navhist	high	
+fra_ss5	France	5th Submarine Division		Toulon	43.11	5.92	3	Redoutable 3	navhist	high	
+fra_ss6	France	6th Submarine Division		Brest	48.38	-4.49	4	Redoutable 4	navhist	high	
+fra_ss7	France	7th Submarine Division		Toulon	43.11	5.92	2	Redoutable 2	navhist	high	
+fra_ss8	France	8th Submarine Division		Brest	48.38	-4.49	4	Redoutable 4	navhist	high	
+fra_ss9	France	9th Submarine Division		Bizerta	37.27	9.87	3	Requin 3	navhist	high	
+ita_ss0_las	Italy	Submarines without a squadron		La Spezia	44.10	9.83	5	H 5	navhist	low	as on 10 June 1940
+ita_ss0_nap	Italy	Submarines without a squadron		Napoli	40.84	14.27	1	Marcello 1	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss0_tar	Italy	Submarines without a squadron		Taranto	40.47	17.22	1	Bragadin 1	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss11_cag	Italy	11th Submarine Squadron		Cagliari	39.21	9.11	4	Calvi 3, Balilla 1	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss12_nap	Italy	12th Submarine Squadron		Napoli	40.84	14.27	3	Glauco 1, Marcello 2	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss12_tar	Italy	12th Submarine Squadron		Taranto	40.47	17.22	1	Glauco 1	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss13_cag	Italy	13th Submarine Squadron		Cagliari	39.21	9.11	1	Perla 1	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss13_las	Italy	13th Submarine Squadron		La Spezia	44.10	9.83	1	Perla 1	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss13_tar	Italy	13th Submarine Squadron		Taranto	40.47	17.22	1	Perla 1	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss14_cag	Italy	14th Submarine Squadron		Cagliari	39.21	9.11	1	Perla 1	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss14_tar	Italy	14th Submarine Squadron		Taranto	40.47	17.22	2	Argo 2	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss15_ler	Italy	15th Submarine Squadron		Leros	37.13	26.85	4	Adua 4	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss16_las	Italy	16th Submarine Squadron		La Spezia	44.10	9.83	2	Foca 1, single 1	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss21_cag	Italy	21st Submarine Squadron		Cagliari	39.21	9.11	2	Marcello 2	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss21_nap	Italy	21st Submarine Squadron		Napoli	40.84	14.27	1	Marcello 1	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss22_nap	Italy	22nd Submarine Squadron		Napoli	40.84	14.27	3	Marcello 3	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss31_sir	Italy	31st Submarine Squadron		Siracusa	37.06	15.29	4	Pisani 4	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss33_sir	Italy	33rd Submarine Squadron		Siracusa	37.06	15.29	4	Bandiera 4	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss34_sir	Italy	34th Submarine Squadron		Siracusa	37.06	15.29	4	Mameli 4	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss35_ler	Italy	35th Submarine Squadron		Leros	37.13	26.85	3	Adua 3	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss40_las	Italy	40th Submarine Squadron		La Spezia	44.10	9.83	3	Balilla 3	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss40_nap	Italy	40th Submarine Squadron		Napoli	40.84	14.27	1	Balilla 1	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss42_tar	Italy	42nd Submarine Squadron		Taranto	40.47	17.22	1	Brin 1	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss43_tar	Italy	43rd Submarine Squadron		Taranto	40.47	17.22	2	Settembrini 2	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss44_tob	Italy	44th Submarine Squadron		Tobruk			1	Sirena 1	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss45_tar	Italy	45th Submarine Squadron		Taranto	40.47	17.22	1	Argonauta 1	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss45_tob	Italy	45th Submarine Squadron		Tobruk			1	Argonauta 1	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss46_tob	Italy	46th Submarine Squadron		Tobruk			4	Adua 4	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss47_tar	Italy	47th Submarine Squadron		Taranto	40.47	17.22	1	Perla 1	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss47_tri	Italy	47th Submarine Squadron		Trieste	45.64	13.75	2	Perla 1, Sirena 1	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss48_las	Italy	48th Submarine Squadron		La Spezia	44.10	9.83	1	Sirena 1	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss49_tar	Italy	49th Submarine Squadron		Taranto	40.47	17.22	3	Foca 2, Bragadin 1	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss51_sir	Italy	51st Submarine Squadron		Siracusa	37.06	15.29	4	Squalo 4	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss52_las	Italy	52nd Submarine Squadron		La Spezia	44.10	9.83	4	Sirena 2, Argonauta 2	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss61_tar	Italy	61st Submarine Squadron		Taranto	40.47	17.22	5	Argonauta 2, Sirena 3	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss62_ler	Italy	62nd Submarine Squadron		Leros	37.13	26.85	1	Adua 1	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss62_tar	Italy	62nd Submarine Squadron		Taranto	40.47	17.22	3	Sirena 3	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss62_tob	Italy	62nd Submarine Squadron		Tobruk			1	Sirena 1	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss71_cag	Italy	71st Submarine Squadron		Cagliari	39.21	9.11	3	Adua 3	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss71_nap	Italy	71st Submarine Squadron		Napoli	40.84	14.27	1	Adua 1	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss72_cag	Italy	72nd Submarine Squadron		Cagliari	39.21	9.11	2	Perla 2	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss72_sir	Italy	72nd Submarine Squadron		Siracusa	37.06	15.29	1	Argonauta 1	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss72_tob	Italy	72nd Submarine Squadron		Tobruk			1	Perla 1	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss81_mas	Italy	81st Submarine Squadron		Massawa			4	Archimede 2, Brin 2	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+ita_ss82_mas	Italy	82nd Submarine Squadron		Massawa			4	Brin 2, Adua 1, Perla 1	navhist	low	as on 10 June 1940; the squadrons were laid out differently in September 1939
+sov_bs1	Soviet Union	1st Submarine Brigade, Baltic Fleet	K. M. Kuznetsov	Kronshtadt	59.99	29.77	8	Srednyaya (IX series) 3, Srednyaya (IX-bis series) 3, Leninets 1	niehorster	medium	as on 30 November 1939
+sov_bs2	Soviet Union	2nd Submarine Brigade, Baltic Fleet	D. M. Kosmin	Kronshtadt	59.99	29.77	10	Shchuka 10	niehorster	medium	as on 30 November 1939
+sov_bs3	Soviet Union	3rd Submarine Brigade, Baltic Fleet	N. I. Vinogradov	Kronshtadt	59.99	29.77	16	Malyutka 16	niehorster	medium	as on 30 November 1939
+sov_cs	Soviet Union	Submarines of the Black Sea Fleet		Sevastopol	44.62	33.53	32		memory,ours	low	classes L, D, Shch, M and A in two brigades; the number is a guess
+sov_ns	Soviet Union	Submarine Brigade, Northern Fleet		Polyarny	69.20	33.45	16	Shchuka 7, Malyutka 6, Dekabrist 3	niehorster	medium	D-2 and D-3 under overhaul at Leningrad; as on 30 November 1939
+den_ss	Denmark	Submarine groups		København	55.69	12.60	12		niehorster	medium	
+est_ss	Estonia	Submarines		Tallinn	59.45	24.77	2	Kalev 2	enwiki	high	
+fin_ss	Finland	Submarines		Turku	60.44	22.23	5	Vetehinen 3, single 2	enwiki	medium	
+gre_ss	Greece	Submarines		Salamis	37.96	23.53	6		navhist	high	
+lat_ss	Latvia	Submarines		Liepāja	56.53	20.99	2	Ronis 2	enwiki	medium	
+ned_ss	Netherlands	Submarines at home		Den Helder	52.96	4.78	8	O 9 3, O 12 4, O 16 1	enwiki,ours	low	
+ned_ssi	Netherlands	Submarines in the East Indies		Soerabaja			12	K V 1, K VIII 3, K XI 3, K XIV 5	enwiki	medium	
+nor_ss1	Norway	1st Submarine Division		Horten	59.42	10.49	3		niehorster	medium	
+nor_ss2	Norway	2nd and 3rd Submarine Divisions		Kristiansand	58.14	8.00	6		niehorster	medium	
+por_ss	Portugal	Submarines		Lisboa	38.69	-9.15	3		memory	medium	
+rom_ss	Romania	Submarines		Constanța	44.17	28.66	1	single 1	enwiki	high	
+esp_ss	Spain	Submarines		Cartagena	37.59	-0.98	5	Archimede 2	memory	low	
+swe_ss	Sweden	Submarines		Karlskrona	56.16	15.59	15		memory	low	
+tur_ss	Turkey	Submarines		Gölcük	40.73	29.80	5	single 1	memory	medium	
+yug_ss	Yugoslavia	Submarines		Kotor	42.42	18.77	4	Hrabri 2, Ostevnik 1, Osvetnik 1	enwiki	high	

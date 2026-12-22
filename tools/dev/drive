@@ -59,7 +59,7 @@ while read -ra w; do
   esac
 done < "$script"
 sleep 0.5
-if kill -0 $G 2> /dev/null; then for k in 1 2 3 4 5; do xdotool key Escape; sleep 0.3; xdotool key Return; sleep 0.3; done; fi     # leave: Escape until it asks, then yes
+if kill -0 $G 2> /dev/null; then for k in 1 2 3 4 5; do xdotool key Escape; sleep 0.4; xdotool key q; sleep 0.4; done; fi     # leave: Escape until the menu is there, then Q
 for i in $(seq 20); do kill -0 $G 2> /dev/null || break; sleep 0.5; done
 kill $G 2> /dev/null && { echo "the game did not leave"; bad=1; }
 wait $G; r=$?; kill $X; rm -f "$at"

@@ -95,7 +95,13 @@ route.narvik	1940-12	1000		LONG_STEEL
 route.narvik	1941-01	250		LONG_STEEL	
 route.narvik	1942-01	350		LONG_STEEL	
 route.narvik	1943-01	600		LONG_STEEL	
-route.lulea	1939-09	800		LONG_STEEL	Follows the iron in Swedish ore: 5.34, 5.03, 4.21 and 5.57 Mt, 1940 to 1943
+route.oxelosund	1939-09	670		LONG_STEEL	519 kt of ore shipped from September to December 1939
+route.oxelosund	1939-12	670		LONG_STEEL	
+route.oxelosund	1940-04	1000		LONG_STEEL	
+route.lulea	1939-09	580		LONG_STEEL	Follows the iron in Swedish ore: 5.34, 5.03, 4.21 and 5.57 Mt, 1940 to 1943
+route.lulea	1939-10	665		LONG_STEEL	
+route.lulea	1939-11	730		LONG_STEEL	
+route.lulea	1939-12	1000		LONG_STEEL	
 route.lulea	1940-04	800		LONG_STEEL	
 route.lulea	1940-06	1000		LONG_STEEL	
 route.lulea	1941-12	1000		LONG_STEEL	

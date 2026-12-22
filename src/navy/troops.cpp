@@ -12,7 +12,7 @@ constexpr double kMile = 1852;
 constexpr int kSteamer = 3500;                                  // gross register tons of a cross-channel steamer or a small freighter
 constexpr double kTonsMan = 2.5, kTonsTank = 40;                // for a short voyage, with the vehicles and stores that go with each man
 constexpr int kManHour = 450;                                   // men, with what is theirs, on or off board in an hour at a good quay
-constexpr float kRescued = 0.7f, kAlone = 0.4f;                 // of the men of a ship that sinks: with others or escorts beside her, or alone
+constexpr float kRescued = 0.7f, kAlone = 0.4f, kUnderGuns = 0.3f;        // of the men of a ship that sinks: with others beside her, alone, or with the enemy's warships there, who take the most prisoner
 }  // namespace
 
 const Route& Navy::line(const Convoy& c) const {
@@ -89,8 +89,53 @@ Navy::Passage_ Navy::considerVoyage(const Lift& l, const Shore& s) const {
     r.most = has / r.tons;
     if (!r.most) return r.no = "there is not so much shipping", r;
     if (used + r.tons > has) return r.no = "the ships are on other voyages", r;
+    risk(l, r, s);
     r.ok = true;
     return r;
+}
+
+// Hour by hour along the way: who can be there, and what he would sink by the same rules by which it then happens.
+void Navy::risk(const Lift& l, Passage_& r, const Shore& s) const {
+    std::vector<double> theirs(book->basins.size(), 0), mine(book->basins.size(), 10);
+    for (auto& q : squadrons) if (!q.ships.empty() && q.station < 0 && q.home >= 0 && q.kind != Kind::Submarine) if (const int b = book->basin(book->ports[size_t(q.home)].at); b >= 0) {
+        if (s.enemies(l.nation, q.nation)) theirs[size_t(b)] += strength(q);
+        else if (s.allied(l.nation, q.nation)) mine[size_t(b)] += strength(q);
+    }
+    auto ruled = [&](Point p) { const int b = book->basin(p); return b < 0 ? 0.0 : theirs[size_t(b)] / (theirs[size_t(b)] + mine[size_t(b)]); };
+    double left = 1, known = 0, men = 0, aboard_ = 1;           // ships left; how likely he knows of them; men lost; the part of them that is not on land yet
+    auto lose = [&](double part, float saved) { men += left * part * (1 - saved) * aboard_, left *= 1 - part; };
+    std::vector<Planes> wings;
+    s.bombers(wings);
+    auto air = [&](Point p, int h) {
+        if (dark(p, h * 3600.0)) return;
+        double hit = 0;
+        for (auto& g : wings) if (s.enemies(g.nation, l.nation) && apart(g.at, p) < g.reach * 1000.0 && overland(s, g.nation, g.at, p) <= kDeep) known += (1 - known) * 0.04 * 0.7 / 8, hit += 0.25 * 0.7 / 8 * (std::min<int>(g.planes, 18) / 3) * (g.dive ? 0.20 : 0.10) * g.quality / 100.0;        // 0.7: days clear enough [ours]; one group in eight is given to the sea on a day
+        lose(1 - std::exp(-known * hit / r.ships), kRescued);
+    };
+    const double hourly = 11.4 * kMile;
+    double at = 0, next = 0;
+    int h = r.sails;
+    for (size_t i = 0; i + 1 < r.way.size(); ++i) {
+        const Point a = r.way[i], b = r.way[i + 1];
+        const double d = apart(a, b);
+        for (; next < at + d; next += hourly, ++h) {
+            const double t = (next - at) / std::max(1.0, d);
+            const Point p{int32_t(a.x + (b.x - a.x) * t), int32_t(a.y + (b.y - a.y) * t)};
+            air(p, h);
+            lose(0.005 * ruled(p), kUnderGuns);                    // ours, from eight landings tried on the Shetlands: two of thirteen steamers in forty hours where the enemy rules
+        }
+        at += d;
+    }
+    // Off a shore they lie as long as the unloading takes, and whoever rules there is upon them after half a day [ours, from the same trials].
+    if (l.shore) {
+        const double power = std::clamp((ruled(r.way.back()) - 0.3) / 0.4, 0.0, 1.0);
+        for (int n = 0; h < r.lands; ++h, ++n) {
+            aboard_ = double(r.lands - h) / std::max(1, r.lands - h + n);
+            air(r.way.back(), h);
+            if (n >= 13) lose(0.4 * power, kUnderGuns);
+        }
+    }
+    r.risk = int(std::lround((1 - left) * 1000)), r.men = int(std::lround(men * 1000));
 }
 
 Navy::Passage_ Navy::orderVoyage(const Lift& l, const Shore& s) {
@@ -132,13 +177,13 @@ Merchant Navy::steamer(const Voyage& v, int i, double hours) const {
     return m;
 }
 
-void Navy::hit(const Merchant& m) {
+void Navy::hit(const Merchant& m, Cause c) {
     for (auto& v : voyages) if (v.id == m.convoy) {
         const int i = m.number % 64, left = v.ships - std::popcount(v.sunk);
         if (left <= 0 || (v.sunk >> i & 1)) return;
-        // What is on board is divided by the ships that are left. Tanks and lorries go down with her; men are picked up where somebody is near.
-        const int men = (v.what.men - v.lostMen) / left, tanks = (v.what.tanks - v.lostTanks) / left;
-        const float saved = left > 1 ? kRescued : kAlone;
+        // Each has her share on board. Tanks and lorries go down with her; men are picked up where somebody is near.
+        const int men = v.what.men / v.ships, tanks = (v.what.tanks - v.lostTanks) / left;
+        const float saved = c == Cause::Guns ? kUnderGuns : left > 1 ? kRescued : kAlone;
         const double left_ = v.leg == Voyage::Loading ? 1 - double(v.sails - hour) / std::max<int>(1, v.load) : double(v.until - hour) / std::max<int>(1, v.unload);
         const double aboard_ = v.leg == Voyage::Sailing ? 1 : std::clamp(left_, 0.0, 1.0);        // at a quay or off a shore the others are on land
         v.sunk |= 1ull << i, v.lostMen += int32_t(men * (1 - saved) * aboard_), v.lostTanks += int32_t(tanks * aboard_);
@@ -158,13 +203,13 @@ void Navy::voyaging(const Shore& s) {
         if (v.open()) {
             if (v.leg == Voyage::Landing) for (uint8_t n = 1; n < kNations; ++n) if (s.enemies(n, v.what.nation)) v.seen |= 1ull << n, v.seenHour = hour;
             for (auto& q : squadrons) if (q.sea() && !q.ships.empty() && s.enemies(q.nation, v.what.nation) && apart(along(q, q.gone), here) < (night ? 5000 : 20000)) v.seen |= 1ull << q.nation, v.seenHour = hour;
-            if (!night && sight(here, hour) > 6000) for (auto& g : s.planes) if (s.enemies(g.nation, v.what.nation) && apart(g.at, here) < g.reach * 1000.0 && chance(g.group, 150, v.id) < 0.04f) v.seen |= 1ull << g.nation, v.seenHour = hour;
+            if (!night && sight(here, hour) > 6000) for (auto& g : s.planes) if (s.enemies(g.nation, v.what.nation) && apart(g.at, here) < g.reach * 1000.0 && chance(g.group, 150, v.id) < 0.04f && overland(s, g.nation, g.at, here) <= kDeep) v.seen |= 1ull << g.nation, v.seenHour = hour;
         }
         std::vector<Merchant> ships_;
         for (int i = 0; i < v.ships; ++i) if (!(v.sunk >> i & 1)) ships_.push_back(steamer(v, i, hour + 0.5));
         // Bombers, at sea or at the quay, once they know of it. Three aircraft to a ship, as against any merchant, and far more eagerly.
         if (!night && v.leg != Voyage::Gathering && !ships_.empty()) for (auto& g : s.planes) {
-            if (g.planes < 4 || !s.enemies(g.nation, v.what.nation) || apart(g.at, here) > g.reach * 1000.0 || !(v.seen >> g.nation & 1) || sight(here, hour) < 6000 || chance(g.group, 151, v.id) > 0.25f) continue;
+            if (g.planes < 4 || !s.enemies(g.nation, v.what.nation) || apart(g.at, here) > g.reach * 1000.0 || !(v.seen >> g.nation & 1) || sight(here, hour) < 6000 || chance(g.group, 151, v.id) > 0.25f || overland(s, g.nation, g.at, here) > kDeep) continue;
             for (int n = 0; n < std::min<int>(g.planes, 18) / 3; ++n) {
                 const Merchant& m = ships_[size_t(chance(g.group, 152, n) * float(ships_.size())) % ships_.size()];
                 if (!(v.sunk >> (m.number % 64) & 1) && chance(g.group, 153, n) < (g.dive ? 0.20f : 0.10f) * float(g.quality) / 100) sink(m, g.nation, Cause::Bombs, 400 + n * 60, "aircraft");

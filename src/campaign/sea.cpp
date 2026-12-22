@@ -27,6 +27,10 @@ struct View : navy::Shore {
         const int p = square(a), q = square(b);
         return p >= 0 && q >= 0 && isle[size_t(p)] && isle[size_t(p)] == isle[size_t(q)];
     }
+    void bombers(std::vector<navy::Planes>& out) const override {
+        for (size_t i = 0; i < c.wings.size(); ++i) if (const Wing& w = c.wings[i]; (w.role == Role::Dive || w.role == Role::Bomber) && foes[w.nation] && w.ready >= 8 && w.cell >= 0)
+            out.push_back({int32_t(i), w.nation, {int32_t(c.ground->mapX(w.cell)), int32_t(c.ground->mapY(w.cell))}, w.role == Role::Bomber ? w.reach * 2 : w.reach, int16_t(w.ready / 2), w.quality, w.role == Role::Dive, false});
+    }
     int square(navy::Point p) const { const int k = c.ground->cellAt(p.x, p.y); return k < 0 ? -1 : shore[size_t(k)]; }
     uint8_t owner(navy::Point p) const override { const int k = square(p); return k < 0 ? uint8_t(0) : c.owner[size_t(k)]; }
     bool stands(const std::string& unit, uint8_t nation, navy::Point p) const override {

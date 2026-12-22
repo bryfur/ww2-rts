@@ -247,7 +247,7 @@ int main(int argc, char** argv) {
             const auto r = c.orderVoyage(i, ground->cellAt(x, y));
             printf("%s: %s", c.units[size_t(i)].name.c_str(), r.ok ? "yes" : r.no.c_str());
             if (!r.ok) return printf("\n"), 1;
-            printf(", %d ships, %s to %s, sails in %d hours, ashore in %d, %d such at one time\n", r.ships, c.sea.book->ports[size_t(r.from)].name.c_str(), r.to < 0 ? "the shore" : c.sea.book->ports[size_t(r.to)].name.c_str(), r.sails, r.lands, r.most);
+            printf(", %d ships, %s to %s, sails in %d hours, ashore in %d, %d such at one time, %d of 1000 ships and %d of 1000 men may be lost\n", r.ships, c.sea.book->ports[size_t(r.from)].name.c_str(), r.to < 0 ? "the shore" : c.sea.book->ports[size_t(r.to)].name.c_str(), r.sails, r.lands, r.most, r.risk, r.men);
             const int men = c.units[size_t(i)].men, from = c.hour;
             size_t told = c.events.size();
             Voyage::Leg leg = Voyage::Gathering;

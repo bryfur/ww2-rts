@@ -202,7 +202,7 @@ bool Navy::prey(const Shore& s, uint8_t hunter, const Merchant& m) const {
 }
 
 void Navy::sink(const Merchant& m, uint8_t by, Cause c, int second, const std::string& who, int squadron) {
-    if (m.route == kTroops) hit(m);
+    if (m.route == kTroops) hit(m, c);
     else gone.push_back({m.route, m.number, hour, m.back}), ++traffic[size_t(m.route)].sunk;
     losses.push_back({hour, m.flag, by, Kind::Merchant, m.tons, -1, uint8_t(c)});
     const Point at{int32_t(m.x), int32_t(m.y)};
@@ -263,6 +263,31 @@ std::string Navy::convoyed(const Squadron& q) const {
     return "a convoy from " + r.names[c.back] + " to " + r.names[!c.back];
 }
 
+double Navy::overland(const Shore& s, uint8_t nation, Point a, Point b) const {
+    const int n = int(apart(a, b) / 40000);
+    double d = 0;
+    for (int i = 1; i < n; ++i) {
+        const Point p{int32_t(a.x + (double(b.x) - a.x) * i / n), int32_t(a.y + (double(b.y) - a.y) * i / n)};
+        if (!book->water.sea(book->water.at(p))) if (const uint8_t o = s.owner(p); o && !s.lets(nation, o)) d += 40000;
+    }
+    return d;
+}
+
+double Navy::farther(int port, Point p, uint64_t shut) const {
+    const int w = book->water.nearest({int32_t(std::lround(p.x / 40000.0) * 40000), int32_t(std::lround(p.y / 40000.0) * 40000)}, 12);
+    if (w < 0) return 1e9;
+    const auto [i, fresh] = far_.try_emplace({port, w, shut}, 1e9);
+    if (!fresh) return i->second;
+    const Port& e = book->ports[size_t(port)];
+    Water::Ship a;
+    a.shut = shut;
+    const auto way = book->water.way(e.lane.empty() ? e.at : e.lane.front(), book->water.middle(w), a);
+    if (way.size() < 2) return i->second;
+    double d = 0;
+    for (size_t k = 0; k + 1 < way.size(); ++k) d += apart(way[k], way[k + 1]);
+    return i->second = d;
+}
+
 void Navy::escorts(const Shore& s) {
     // Finds one more squadron for a convoy that needs it: ours, idle, sound, the nearest; sloops and old destroyers before the fleet's.
     auto send = [&](const Convoy& c, const uint8_t (&nations)[2], int most, double near) {
@@ -274,6 +299,7 @@ void Navy::escorts(const Shore& s) {
         const Point meet{int32_t(m.x), int32_t(m.y)};
         int best = -1;
         double far = has ? near : 480000;
+        std::vector<std::pair<double, int>> some;               // by the straight line
         for (int j = 0; j < int(squadrons.size()); ++j) {
             const Squadron& q = squadrons[size_t(j)];
             if (q.held || q.port < 0 || q.task.order != Order::Stay || q.nextIn >= 0 || hour < q.rest || !(q.kind == Kind::Escort || q.kind == Kind::Destroyer || q.kind == Kind::TorpedoBoat) || !fit(q) || knots(q, true) < 14) continue;
@@ -282,7 +308,13 @@ void Navy::escorts(const Shore& s) {
             if (!ours || miles(q) < 900) continue;
             bool sound = true;
             for (int i : q.ships) sound &= !ships[size_t(i)].fit() || (ships[size_t(i)].hull > 800 && ships[size_t(i)].engine > 750);
-            if (const double d = apart(book->ports[size_t(q.port)].at, meet) + (q.kind == Kind::Escort ? 0 : knots(q, true) > 35 ? 180000 : 60000); sound && d < far) far = d, best = j;
+            if (const double d = apart(book->ports[size_t(q.port)].at, meet) + (q.kind == Kind::Escort ? 0 : knots(q, true) > 35 ? 180000 : 60000); sound && d < far) some.push_back({d, j});
+        }
+        std::sort(some.begin(), some.end());
+        for (auto& [d, j] : some) if (d < far) {                // a straight line from Glasgow to the Forth is short, the way by sea leads round Scotland
+            const Squadron& q = squadrons[size_t(j)];
+            const double extra = d - apart(book->ports[size_t(q.port)].at, meet), way = extra + farther(q.port, meet, shut(s, q.nation));
+            if (way < far) far = way, best = j;
         }
         if (best < 0) return;
         Squadron& q = squadrons[size_t(best)];
@@ -471,7 +503,7 @@ void Navy::prowl(const Shore& s) {
         const Route& r = book->routes[std::min(book->routes.size() - 1, size_t(chance(g.group, 140) * float(book->routes.size())))];
         if (r.way.size() < 2) continue;
         const Point p = r.way[std::min(r.way.size() - 1, size_t(chance(g.group, 141) * float(r.way.size())))];
-        if (apart(p, g.at) > g.reach * 1000.0 || dark(p, 1800) || sight(p, hour) < 8000) continue;
+        if (apart(p, g.at) > g.reach * 1000.0 || dark(p, 1800) || sight(p, hour) < 8000 || overland(s, g.nation, g.at, p) > kDeep) continue;
         near.clear(), merchants(p, 30000, 1800, near);
         int left = std::min<int>(g.planes, 9);
         for (const Merchant& m : near) {

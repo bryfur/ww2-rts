@@ -7,6 +7,8 @@
 // chance is a function of the seed, the hour and who asks. load.cpp prepares a start; layer/ draws.
 #pragma once
 #include "water.hpp"
+#include <tuple>
+#include <map>
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -187,6 +189,7 @@ public:
     virtual uint8_t owner(Point p) const = 0;                   // who holds the land there, or the land nearest to it; 0 nobody
     std::array<uint64_t, kNations> pledged{};                   // whose ships it lets in though it is not at war yet: allies and those it has given its word
     virtual bool stands(const std::string& unit, uint8_t nation, Point p) const = 0;       // whether the troops a battery belongs to still hold it
+    virtual void bombers(std::vector<Planes>&) const {}         // every group that could be sent against ships on some day, with what it could spare; planes: those that are in this hour
     virtual bool joined(uint8_t, Point, Point) const { return true; }      // whether that country's troops can walk from the land near the one to the land near the other
     std::vector<Need> needs;
     std::vector<Planes> planes;
@@ -235,6 +238,7 @@ struct Gone { int32_t route, number, hour; bool back; };        // sunk: not to 
 // ---- Troops at sea: src/navy/troops.cpp --------------------------------------------------------------------------
 // One division in a group of steamers. It loads at a quay, sails like a convoy, with escorts if there are any, and lands at a quay or on a shore. Whose unit it is and
 // what becomes of it ashore is the land war's affair: it hears of it by Navy::landed.
+constexpr double kDeep = 250000;                                // ours: no bomber flies by day over more of an enemy's or a neutral's land than this to look for ships
 constexpr int kTroops = 127;                                    // as a route: a ship of a voyage
 struct Lift { uint8_t nation = 0; int32_t cargo = -1; std::string name; Point from, to; int32_t men = 0, tanks = 0; bool shore = false; };      // what is to go. shore: `to` is on an enemy's coast where nobody stands
 struct Voyage {
@@ -350,8 +354,10 @@ public:
     Reply order(int squadron, const Task& t, const Shore& s);
     void release(int squadron);
     // Troops by sea. ships and tons it takes; sails, lands: hours from now, when the troops stand at the quay already; most: so many like it can go at one time.
-    struct Passage_ { bool ok = false; std::string no; int ships = 0, tons = 0, sails = 0, lands = 0, most = 0; int from = -1, to = -1; std::vector<Point> way; };
+    struct Passage_ { bool ok = false; std::string no; int ships = 0, tons = 0, sails = 0, lands = 0, most = 0, risk = 0, men = 0; int from = -1, to = -1; std::vector<Point> way; };
+    // risk: thousandths of its ships, men: of its men, that his admirals expect to lose, by where the enemy's fleet is at home and his aircraft are based; not by what is at sea.
     Passage_ considerVoyage(const Lift& l, const Shore& s) const;
+    void risk(const Lift& l, Passage_& r, const Shore& s) const;
     Passage_ orderVoyage(const Lift& l, const Shore& s);
     void aboard(int32_t cargo);                                 // the troops stand at the quay: loading begins
     bool stopVoyage(int32_t cargo);                             // true if it is given up at once; at sea it turns back, and `landed` tells of it
@@ -444,7 +450,7 @@ private:
     // troops.cpp
     void voyaging(const Shore& s);
     void draw(Voyage& v) const;                                 // its line
-    void hit(const Merchant& m);
+    void hit(const Merchant& m, Cause c);
     Pose station(const Convoy& c, double way, double port) const;
     static int32_t code(const Convoy& c) { return int32_t(-(2 + (c.number * 2 + c.back) * 128 + c.route)); }     // as Task::squadron of an escort
     static Convoy convoy(int32_t code) { const int v = -code - 2; return {v % 128, v / 256, (v / 128) % 2 == 1}; }
@@ -456,6 +462,9 @@ private:
     std::vector<Shared> shared_;                                // [nation], worked out as staffs() begins; not saved
     mutable std::vector<std::pair<int32_t, int32_t>> clear_;    // sight() by area, for the hour clearHour_
     mutable int clearHour_ = -1;
+    mutable std::map<std::tuple<int, int, uint64_t>, double> far_;      // farther(): what was worked out already; it depends on the map alone
+    double overland(const Shore& s, uint8_t nation, Point a, Point b) const;     // metres of the straight line over land of enemies and neutrals
+    double farther(int port, Point p, uint64_t shut) const;     // metres by sea from a harbour to about there; the straight line may lie across a country
     std::unordered_map<uint64_t, std::pair<std::vector<Point>, std::vector<int>>> ways_;      // found before: a squadron on patrol goes the same ones for days
     std::vector<std::pair<int32_t, Ship>> after_;               // ships as they will be when the hour is over
     std::vector<std::pair<int32_t, Battery>> works_;            // and batteries

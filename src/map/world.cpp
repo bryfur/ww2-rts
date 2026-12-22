@@ -938,6 +938,7 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                             // From the stored cover, not this tile's: the neighbour must come to the same answer.
                             auto beyond = [&](float at) { return int(cover(X + (double(u) - 0.5 - double(d - at) * nx) * c, Y + (double(v) - 0.5 - double(d - at) * ny) * c)); };
                             if (beyond(half + out) == Water && beyond(-half - out) == Water) best = Water;       // it was a bridge
+                            else if ((beyond(half + out) == Built) + (beyond(-half - out) == Built) + (beyond(half + out * 2.2f) == Built) + (beyond(-half - out * 2.2f) == Built) >= 3) best = Built;       // houses stood where it was cut through a town
                             else for (float k : {1.0f, 1.5f, 2.2f}) if (int q = beyond(s * (half + out * k)); q != Built && q != Bare && q != Water) { best = q; break; }
                             o[0] = uint8_t(best | best << 4), o[1] = 0;
                         });

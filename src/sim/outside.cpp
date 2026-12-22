@@ -4,7 +4,7 @@
 #include <cstring>
 
 namespace sim {
-namespace { enum { pWhen = 300, pX, pY, pPart }; }              // well behind the purposes of others
+namespace { enum { pWhen = 200, pX, pY, pPart }; }              // well behind the purposes of others, below 256: Battle::unit() gives them eight bits and k twenty-four
 
 int shipGun(int calibre) {
     int best = -1;
@@ -20,8 +20,7 @@ void Battle::offshore() {
         // So many rounds a beat that they last to the end, whole salvoes of half the guns at a time where there are few.
         const int salvo = std::max(1, g.guns / 2), left = (g.end - tick) * beats - beat;
         const float want = float(g.rounds) / float(salvo) / float(std::max(1, left));
-        const int salt = tick * 64 + beat;
-        int n = salvo * (int(want) + (unit(g.id, pWhen, salt) < want - float(int(want))));
+        int n = salvo * (int(want) + (unit(g.id, pWhen, 0) < want - float(int(want))));
         n = std::min({n, g.rounds, 40});
         if (!n) continue;
         // At whom: enemies its side has seen near the place it was given, or anywhere; those in works and houses first, for that is what it is there for.
@@ -46,9 +45,9 @@ void Battle::offshore() {
         // What one round does to men in the open near it: the rule of weapons.tsv for guns, by the weight of the shell.
         const float one = 0.08f * std::pow(w.shell / 6.2f, 0.8f), wide = 95 + 6 * std::cbrt(w.shell);
         for (int k = 0; k < n; ++k) {
-            auto off = [&](int purpose) { return (unit(g.id, purpose, salt * 64 + k) + unit(g.id, purpose, salt * 64 + k + (1 << 29)) - 1) * float(g.spread); };
+            auto off = [&](int purpose) { return (unit(g.id, purpose, k) + unit(g.id, purpose, k + 64) - 1) * float(g.spread); };
             const int32_t fx = x + int32_t(off(pX)), fy = y + int32_t(off(pY));
-            tear(-1, g.weapon, kind, fx, fy);
+            if (beats > 1) tear(-1, g.weapon, kind, fx, fy);    // on a staff's map nothing is torn
             nearby(fx * 10, fy * 10, 4000, 4000, [&](int j, const Quick& q) {
                 if (q.flags & fGone) return false;
                 const Company& c = companies[size_t(j)];
@@ -58,10 +57,10 @@ void Battle::offshore() {
                 Harm& h = harm(j);
                 h.noise += int32_t(near * one * 3.8f * kPart);
                 if (!(q.flags & fHard)) h.men += int32_t(open * kPart), g.heavy += int(open * 1000), tally[size_t(g.weapon)].men[int(c.side)] += double(open);
-                else if (unit(c.id, pPart, salt * 64 + k) < near * 0.02f * std::min(4.0f, w.shell / 45)) h.broken[0]++;
+                else if (unit(c.id, pPart, int(g.id % 4096) * 256 + k) < near * 0.02f * std::min(4.0f, w.shell / 45)) h.broken[0]++;
                 return false;
             });
-            if (ground.coverAt(fx, fy) == Buildings && w.shell > 100 && unit(g.id, pPart, salt * 64 + k) < 0.05f) burn(fx, fy);
+            if (beats > 1 && ground.coverAt(fx, fy) == Buildings && w.shell > 100 && unit(g.id, pPart, k) < 0.05f) burn(fx, fy);
         }
     }
 }

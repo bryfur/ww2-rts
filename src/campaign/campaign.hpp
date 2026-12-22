@@ -288,6 +288,7 @@ struct Event {
     int32_t unit = -1, hq = -1;
     bool secret = false;                                        // only its own side knows
     int8_t minute = 0;                                          // of the hour, where that is known
+    int32_t squadron = -1;                                      // of Sea: whose it is
 };
 // Losses of a day, for graphs. Totals are in Nation.
 struct Toll { int32_t day = 0; uint8_t nation = 0; int32_t dead = 0, prisoners = 0, interned = 0, scattered = 0, tanks = 0, planes = 0; };
@@ -471,6 +472,10 @@ public:
     Reply approve(int hq, const Hq::Option& o);                 // one of Hq::options, as it is or with other squares in it
     void releaseHq(int hq);                                     // back to its staff and what that had in mind
     std::vector<Hq::Option> weigh(int hq) const;                // the options as they are now
+    // A squadron at sea: asked without doing anything, ordered, given back to its staff. sea.cpp
+    navy::Navy::Reply considerSea(int squadron, const navy::Task& t) const;
+    navy::Navy::Reply orderSea(int squadron, const navy::Task& t);
+    void releaseSea(int squadron);
     // What it knows of others, and the war as a whole.
     std::vector<Sighting> sightings(uint8_t by) const;
     bool hears(uint8_t nation, const Event& e) const { return !e.secret || friends(nation, e.nation); }

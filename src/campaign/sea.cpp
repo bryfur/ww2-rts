@@ -78,6 +78,19 @@ void Campaign::sail(bool first) {                               // lays out the 
     if (sea) ashore([&](navy::Shore& v) { if (first) sea.begin(v); sea.plan(v); });
 }
 
+navy::Navy::Reply Campaign::considerSea(int k, const navy::Task& t) const {
+    navy::Navy::Reply r;
+    if (!sea || k < 0 || size_t(k) >= sea.squadrons.size()) return r;
+    const_cast<Campaign*>(this)->ashore([&](navy::Shore& v) { r = sea.consider(k, t, v); });       // it fills in what is worked out from the ground, once
+    return r;
+}
+navy::Navy::Reply Campaign::orderSea(int k, const navy::Task& t) {
+    navy::Navy::Reply r;
+    if (sea && k >= 0 && size_t(k) < sea.squadrons.size() && sea.squadrons[size_t(k)].nation == player) ashore([&](navy::Shore& v) { r = sea.order(k, t, v); });
+    return r;
+}
+void Campaign::releaseSea(int k) { if (sea && k >= 0 && size_t(k) < sea.squadrons.size()) sea.release(k); }
+
 void Campaign::broadside() {                                    // the hour that ends: shells on the land, and what is told
     fromSea_.clear();
     if (!sea) return;
@@ -99,7 +112,7 @@ void Campaign::broadside() {                                    // the hour that
     });
     for (auto& n : sea.news) {
         auto& e = say(Event::Sea, n.nation, ground->cellAt(n.at.x, n.at.y), n.weight, n.text, n.secret);
-        e.other = n.other, e.minute = int8_t(n.second / 60);
+        e.other = n.other, e.minute = int8_t(n.second / 60), e.squadron = n.squadron;
     }
     sea.news.clear();
 }

@@ -224,6 +224,8 @@ public:
     std::vector<Transport> transports;                          // near the camera; filled as the stands are
     std::vector<Vessel> vessels;                                // near the camera, and only those the player's side knows of
     int squadron = -1;                                          // chosen on the map: navy::Navy::squadrons
+    struct SeaCounter { int squadron; std::vector<int> squadrons; float x0, y0, x1, y1; };      // as drawn, topmost last; the first of `squadrons` is the greatest
+    std::vector<SeaCounter> seaCounters;                        // filled by src/navy/layer
     bool loading = false;                                       // somebody who should be among them is still being worked out
     std::vector<Outfit> outfits;                                  // of all armies; never changes once the layers are up
     std::vector<Paper> papers;                                  // open ones, of everybody; see paper.hpp

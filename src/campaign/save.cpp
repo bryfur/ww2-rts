@@ -105,7 +105,7 @@ template <class A> void Campaign::visit(A& a) {
     a.list(airMoves, [&](AirMove& m) { all(m.hour, m.wing, m.cell, m.done); });
     a.list(wings, [&](Wing& w) { a.text(w.name), a.text(w.plane), all(w.nation, w.role, w.planes, w.ready, w.air, w.start, w.quality, w.reach, w.cell, w.zone, w.sortie); });
     a.list(timeline, [&](Turn& t) { all(t.hour, t.nation, t.what, t.against, t.done, t.choice), a.text(t.text), a.text(t.condition), a.text(t.fallback); });
-    a.list(events, [&](Event& e) { all(e.hour, e.cell, e.what, e.nation, e.other, e.weight, e.unit, e.hq, e.secret, e.minute), a.text(e.text); });
+    a.list(events, [&](Event& e) { all(e.hour, e.cell, e.what, e.nation, e.other, e.weight, e.unit, e.hq, e.secret, e.minute, e.squadron), a.text(e.text); });
     a.list(tolls, [&](Toll& t) { all(t.day, t.nation, t.dead, t.prisoners, t.interned, t.scattered, t.tanks, t.planes); });
     a.runs2(holders);
     a.list(handovers, [&](Handover& h) { all(h.hour, h.area, h.from, h.to, h.army); });

@@ -74,14 +74,15 @@ public:
                     map::project(lon, lat, x_, y_), at_[0] = x_, at_[1] = y_, look(x_, y_, opt(1), opt(2), opt(3));
                     continue;
                 }
-                if (who == "rest" || who == "horses" || who == "train") {      // of our own near the camera: a company at rest on foot, or with horses; a train, its middle. The nearest
+                if (who == "rest" || who == "horses" || who == "riders" || who == "train") {      // of our own near the camera: a company at rest on foot, or with horses; riders on the march; a train, its middle. The nearest
                     double best = 1e18, bx = 0, by = 0;
                     std::string name;
                     for (int tries = 0; tries < 300 && (g.loading || !tries); ++tries) run(1 / 60.0);
                     if (who != "train") { for (auto& t : g.stands) if (!t.fought) for (size_t k = 0; k < t.now->companies.size(); ++k) {
                         const auto& c = t.now->companies[k];
                         const auto branch = sim::types[c.type].branch;
-                        if (c.side != g.player || c.gone() || c.moving || !c.path.empty() || c.dug || (who == "rest" ? branch != sim::Branch::Rifle : branch != sim::Branch::Cavalry && branch != sim::Branch::Artillery)) continue;
+                        if (who == "riders" && (branch != sim::Branch::Cavalry || !c.moving || c.men < 60)) continue;
+                        if ((c.side != g.player && !g.everything) || c.gone() || ((c.moving || !c.path.empty() || c.dug) && who != "riders") || (who == "rest" ? branch != sim::Branch::Rifle : branch != sim::Branch::Cavalry && branch != sim::Branch::Artillery)) continue;
                         const double x_ = t.scene.x + c.x / 10.0, y_ = t.scene.y + c.y / 10.0, d = std::hypot(x_ - at_[0], y_ - at_[1]);
                         if (d < best) best = d, bx = x_, by = y_, name = c.name + ", " + t.name;
                     } } else for (auto& t : g.transports) if (t.line) {

@@ -392,6 +392,17 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
                 x = on.x - std::sin(along) * side * (half + 1.1f), y = on.y + std::cos(along) * side * (half + 1.1f), by = Land::Ditch;
             }
         }
+        // A company at rest keeps the road free for others: nobody lies on it, and no horse stands there.
+        if (s.form == Rest && !s.moving && !hide && roads && (man(c.items[i].model) || horse(c.items[i].model))) {
+            const Place& p = places_[i];
+            Spot on;
+            float half, along;
+            if (const Spot q{x + p.ox, y + p.oy}; roads->near(q, 16, on, &half, &along)) {
+                const float off = (q.y - on.y) * std::cos(along) - (q.x - on.x) * std::sin(along), clear = half + (man(c.items[i].model) ? 1.0f : 1.8f);
+                const float to = std::copysign(clear + std::fabs(off) * (1 - clear / 16), off) - off;        // everybody near it moves over, those on it most
+                x -= std::sin(along) * to, y += std::cos(along) * to;
+            }
+        }
         land.settle(x, y, room(c.items[i], s, c.travel) + (s.moving || man(c.items[i].model) ? 0 : 0.6f), wade);
         t.kept[size_t(memory)][i] = {ax, ay, key, x, y, by};
     };

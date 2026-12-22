@@ -332,6 +332,22 @@ void earth() {
     const auto tile = [](double v, double from) { return uint32_t(std::floor((v - from) / 500)); };
     const auto* q = e.quads(tile(x + 5, map::kX0), tile(y, map::kY0));
     check(q && std::any_of(q->begin(), q->end(), [](uint16_t n) { return n > 0; }), "squares with holes are known");
+    {   // Twenty companies that have dug in, 170 holes each, within half a kilometre.
+        Earth t;
+        t.init(1024), t.look(x, y), t.work(1e9);
+        auto company = [&](int c, int more) { std::vector<Dig> v; for (int k = 0; k < 170 + more; ++k) v.push_back({.x = x + (c % 5) * 180 - 400 + (k * 37) % 170, .y = y + (c / 5) * 200 - 400 + (k * 61) % 120, .ax = k % 3 ? 0.0f : 2.0f, .r = 0.45f, .depth = 1.1f, .rim = 0.45f, .wall = 1, .id = uint32_t(k)}); return v; };
+        using C = std::chrono::steady_clock;
+        auto ms = [](C::time_point from) { return std::chrono::duration<double, std::milli>(C::now() - from).count(); };
+        auto from = C::now();
+        for (int c = 0; c < 20; ++c) t.set(uint64_t(c) + 9, company(c, 0));
+        const double given = ms(from);
+        from = C::now(), t.work(1e9);
+        const double filled = ms(from);
+        from = C::now(), t.set(9 + 7, company(7, 1)), t.work(1e9);
+        const double one = ms(from);
+        printf("      20 companies dug in: %.2f ms to take, %.1f ms to work into the sheets; one hole more %.3f ms\n", given, filled, one);
+        check(one < 5, "a company that digs one hole more costs little, ms", one);
+    }
     e.set(1, {}), e.set(2, {}), e.work(1e9);
     bool flat = true;
     for (int l = 0; l < Earth::kLevels; ++l) for (uint16_t h : e.heights(l)) flat &= h == 32768;

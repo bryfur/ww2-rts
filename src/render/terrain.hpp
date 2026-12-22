@@ -60,7 +60,7 @@ public:
     // Where the finest tile loaded at a place lies in the land's textures: its layer, south-west corner on the map and side, metres.
     struct Under { uint32_t layer = 0; double x = 0, y = 0; float size = 0; };
     bool under(double x, double y, Under& u) const;
-    bool settled() const { return pending_ == 0 && fading_ == 0 && bridges_.settled() && earth.done(); }     // everything wanted is in
+    bool settled() const { return pending_ == 0 && fading_ == 0 && bridges_.settled() && (frame.dist > 9000 || earth.done()); }     // everything wanted is in
 
     FrameData frame{};
     struct Stats { int tiles = 0, resident = 0, pending = 0, things = 0, uploads = 0; } stats;
@@ -120,13 +120,13 @@ private:
     std::vector<render::Models::ThingTile> plots_;
     Image digs_, soils_;
     // Tiles of the finest level with holes near the camera: their squares with holes are left out of the mesh and drawn in many pieces.
-    static constexpr int kCuts = 24, kPieces[3] = {16, 8, 4};
+    static constexpr int kCuts = 24, kPieces[4] = {32, 16, 8, 4};
     struct Cut { uint64_t key = ~0ull; uint32_t count = 0, changes = 0; uint64_t used = 0; uint8_t pieces[64] = {}; std::vector<uint16_t> squares; };       // pieces: by 8 x 8 squares; squares: row * 64 + column
     Cut cuts_[kCuts];
     std::vector<int> cut_;                          // the first of drawn_ are cut: by which
-    std::vector<uint32_t> squares_[3];              // as in shaders/terrain_dug.vert, by pieces
+    std::vector<uint32_t> squares_[4];              // as in shaders/terrain_dug.vert, by pieces
     Buffer cutIndex_, pieceIndex_;
-    uint32_t pieceCount_[3] = {}, pieceFirst_[3] = {};
+    uint32_t pieceCount_[4] = {}, pieceFirst_[4] = {};
     Pipeline dug_, dugShadow_;
     Image heights_, covers_, lines_, marks_, lands_, skies_, owners_, noise_, shadow_;
     Buffer things_, meshes_, countries_, index_;

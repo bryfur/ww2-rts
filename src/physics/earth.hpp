@@ -56,8 +56,9 @@ private:
     struct Owner { std::vector<Dig> digs; double x0, y0, x1, y1; };
     void mark(const Dig& d, int by);                            // quads_
     void soil(double x0, double y0, double x1, double y1);      // to be made anew
+    void soil(const Dig& d);
     void enter(uint64_t owner, const Owner& o, bool in);
-    void fill(int level, int bx, int by);                       // a block, counted from kShift
+    bool fill(int level, int bx, int by);                       // a block, counted from kShift; false: there was nothing to do
     static float reach(const Dig& d) { return d.r * 2.4f + 0.3f; }
     int side_ = 0;
     int64_t at_[kLevels][2] = {};                               // the middle, in values from kShift; whole blocks
@@ -66,6 +67,7 @@ private:
     std::vector<uint16_t> height_[kLevels];
     std::vector<uint32_t> skin_[kLevels];
     std::vector<int64_t> holds_[kLevels];                       // which block lies in each place; -1: none
+    std::vector<uint8_t> blank_[kLevels];                       // there is nothing in that place, and the graphics card knows it
     std::vector<Fresh> fresh_;
     std::unordered_map<uint64_t, Owner> owners_;
     std::unordered_map<uint64_t, std::vector<uint64_t>> index_; // owners by squares of kIndex metres

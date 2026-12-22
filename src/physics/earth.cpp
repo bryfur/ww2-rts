@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <iterator>
+#include <tuple>
 
 namespace physics {
 namespace {
@@ -17,7 +19,7 @@ float square_(float v) { return v * v; }
 
 void Earth::init(int side) {
     side_ = side, placed_ = false;
-    for (int l = 0; l < kLevels; ++l) height_[l].assign(size_t(side) * size_t(side), 32768), skin_[l].assign(size_t(side) * size_t(side), 0), holds_[l].assign(size_t(side / kBlock) * size_t(side / kBlock), -1), good_[l] = 0;
+    for (int l = 0; l < kLevels; ++l) height_[l].assign(size_t(side) * size_t(side), 32768), skin_[l].assign(size_t(side) * size_t(side), 0), holds_[l].assign(size_t(side / kBlock) * size_t(side / kBlock), -1), blank_[l].assign(holds_[l].size(), 0), good_[l] = 0;
 }
 
 void Earth::mark(const Dig& d, int by) {
@@ -55,9 +57,25 @@ void Earth::enter(uint64_t owner, const Owner& o, bool in) {
             if (list.empty()) index_.erase(name(i, j));
         }
     }
-    soil(o.x0, o.y0, o.x1, o.y1);
 }
+void Earth::soil(const Dig& d) {
+    const double r = double(reach(d)), a = double(std::fabs(d.ax)) + r, b = double(std::fabs(d.ay)) + r;
+    soil(d.x - a, d.y - b, d.x + a, d.y + b);
+}
+// What it had already and has again stays as it is: a company that digs one hole more costs one hole.
 void Earth::set(uint64_t owner, std::vector<Dig> digs) {
+    auto name_ = [](const Dig& d) { return std::tie(d.x, d.y, d.ax, d.ay, d.r, d.depth, d.rim, d.wall, d.bare, d.soot, d.id); };
+    auto before = [&](const Dig& a, const Dig& b) { return name_(a) < name_(b); };
+    std::sort(digs.begin(), digs.end(), before);
+    {
+        static const std::vector<Dig> none;
+        const auto it = owners_.find(owner);
+        std::vector<Dig> had = it == owners_.end() ? none : it->second.digs, changed;
+        std::sort(had.begin(), had.end(), before);
+        std::set_symmetric_difference(had.begin(), had.end(), digs.begin(), digs.end(), std::back_inserter(changed), before);
+        if (changed.empty()) return;
+        for (const Dig& d : changed) soil(d);
+    }
     if (const auto it = owners_.find(owner); it != owners_.end()) {
         for (const Dig& d : it->second.digs) mark(d, -1);
         enter(owner, it->second, false), owners_.erase(it);
@@ -75,10 +93,10 @@ void Earth::add(uint64_t owner, const Dig& d) {
     const auto it = owners_.find(owner);
     if (it == owners_.end()) { set(owner, {d}); return; }
     Owner& o = it->second;
-    if (d.x - a >= o.x0 && d.x + a <= o.x1 && d.y - b >= o.y0 && d.y + b <= o.y1) o.digs.push_back(d), mark(d, 1), soil(d.x - a, d.y - b, d.x + a, d.y + b);
+    if (d.x - a >= o.x0 && d.x + a <= o.x1 && d.y - b >= o.y0 && d.y + b <= o.y1) o.digs.push_back(d), mark(d, 1), soil(d);
     else {                                                      // it reaches further than the others
         enter(owner, o, false);
-        o.digs.push_back(d), mark(d, 1);
+        o.digs.push_back(d), mark(d, 1), soil(d);
         o.x0 = std::min(o.x0, d.x - a), o.x1 = std::max(o.x1, d.x + a), o.y0 = std::min(o.y0, d.y - b), o.y1 = std::max(o.y1, d.y + b);
         enter(owner, o, true);
     }
@@ -116,7 +134,7 @@ bool Earth::work(double budget, int most) {
             const int64_t want = j << 32 | i;
             if (h == want) continue;
             if (late()) { if ((h & ~kOld) != want) sound = std::min(sound, r); all = false; continue; }
-            fill(l, int(i), int(j)), h = want, --most;
+            most -= fill(l, int(i), int(j)), h = want;
         }
         good_[l] = std::max(0.0f, float(sound) * kBlock * kCell[l] - 2 * kCell[l]);
     }
@@ -124,7 +142,7 @@ bool Earth::work(double budget, int most) {
 }
 
 // Where several overlap the deepest counts, and the highest rim: so it does not matter which was first.
-void Earth::fill(int l, int bi, int bj) {
+bool Earth::fill(int l, int bi, int bj) {
     const float cell = kCell[l];
     const double x0 = double(int64_t(bi) * kBlock) * double(cell) - kShift, y0 = double(int64_t(bj) * kBlock) * double(cell) - kShift, size = double(cell) * kBlock;
     static thread_local std::vector<const Dig*> near;
@@ -139,6 +157,9 @@ void Earth::fill(int l, int bi, int bj) {
         if (d.x + a > x0 && d.x - a < x0 + size && d.y + b > y0 && d.y - b < y0 + size) near.push_back(&d);
     }
     const int n = side_, px = int((int64_t(bi) * kBlock) % n), py = int((int64_t(bj) * kBlock) % n);
+    uint8_t& blank = blank_[l][size_t(py / kBlock) * size_t(n / kBlock) + size_t(px / kBlock)];
+    if (near.empty() && blank) return false;
+    blank = near.empty();
     static thread_local float low[kBlock * kBlock], high[kBlock * kBlock], bare[kBlock * kBlock], soot[kBlock * kBlock], rag[kBlock * kBlock];
     std::fill_n(low, kBlock * kBlock, 0.0f), std::fill_n(high, kBlock * kBlock, 0.0f), std::fill_n(bare, kBlock * kBlock, 0.0f), std::fill_n(soot, kBlock * kBlock, 0.0f);
     if (!near.empty() && l < 2) {                               // ragged edges: smooth noise with knots every metre and a half
@@ -183,6 +204,7 @@ void Earth::fill(int l, int bi, int bj) {
         skin_[l][to] = uint32_t(bare[at] * 255 + 0.5f) | uint32_t(soot[at] * 255 + 0.5f) << 8;
     }
     fresh_.push_back({l, px, py});
+    return true;
 }
 
 float Earth::at(double x, double y) const {

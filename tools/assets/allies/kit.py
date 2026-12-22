@@ -104,6 +104,8 @@ class Mesh:
         k = len(self.v) - nv
         self.v += [V((p.x, -p.y, p.z)) for p in self.v[nv:]]
         for i in range(nf, len(self.f)):
+            if i in getattr(self, 'far', ()): self.far.add(len(self.f))
+            if i in getattr(self, 'only_far', ()): self.only_far.add(len(self.f))
             self.f.append([j + k if j >= nv else j for j in reversed(self.f[i])])
             self.plate.append(list(reversed(self.plate[i])))
             for a in (self.mat, self.smooth, self.size, self.deep): a.append(a[i])
@@ -217,6 +219,12 @@ class Mesh:
         old = self.depth; self.depth = 9; self.tube([a, b], [r0 * 1.15, r1 * 1.15], 3, False); self.depth = old
         self.only_far = getattr(self, 'only_far', set()) | set(range(i, len(self.f)))
 
+    @contextmanager
+    def last(self):
+        """four-cornered plates made only for the furthest level; if a part has any, it consists of nothing else there"""
+        i, old = len(self.f), self.depth; self.depth = 9; yield self; self.depth = old
+        n = set(range(i, len(self.f))); self.far = getattr(self, 'far', set()) | n; self.only_far = getattr(self, 'only_far', set()) | n
+
     def drawn(self): return self.core(-1)      # what is made inside is only baked into the plate below, at most 2.5 cm high
 
     def prism_flat(self, outline, t, taper=.04):
@@ -309,7 +317,8 @@ class Mesh:
     # Into Blender
     def data(self, materials, level=0, most=None):
         """the mesh; at a far level only its core, reduced to at most so many triangles"""
-        o = self.origin; pick = [i for i in range(len(self.f)) if (self.deep[i] >= level if level >= 0 else self.deep[i] == -1) and (level > 1 or i not in getattr(self, 'only_far', ()))]
+        o = self.origin; pick = [i for i in range(len(self.f)) if (self.deep[i] >= level if level >= 0 else self.deep[i] == -1) and (level > 1 or i not in getattr(self, 'only_far', ())) and (level == 3 or i not in getattr(self, 'far', ()))]
+        if level == 3 and getattr(self, 'far', None): pick = sorted(self.far)
         used = sorted({j for i in pick for j in self.f[i]}); at = {j: k for k, j in enumerate(used)}
         me = bpy.data.meshes.new(self.name)
         me.from_pydata([self.v[j] - o for j in used], [], [[at[j] for j in self.f[i]] for i in pick])
@@ -361,7 +370,7 @@ class Model:
         n = {k: m.triangles() for k, m in self.parts.items()}
         return sum(n.values()) + sum(n[of] for _, of, *_ in self.copies)
 
-    FAR = {1: {'hull': 900, 'turret': 400, 'gun': 80, 'barrel': 40, 'track': 30, 'wheel': 8}, 2: {'hull': 270, 'turret': 130, 'track': 14, 'wheel': 9}, 3: {'hull': 58, 'turret': 26, 'track': 8, 'wheel': 5}}
+    FAR = {1: {'hull': 900, 'turret': 400, 'gun': 80, 'barrel': 40, 'track': 26, 'wheel': 8}, 2: {'hull': 270, 'turret': 130, 'track': 14, 'wheel': 9}, 3: {'hull': 58, 'turret': 26, 'track': 8, 'wheel': 5}}
 
     def build(self):
         root = bpy.data.collections.new(self.name); root['kind'] = 'vehicle'; bpy.context.scene.collection.children.link(root)
@@ -386,12 +395,13 @@ class Model:
         for level, most in self.FAR.items():
             f = bpy.data.collections.new(f'{self.name}_{level}'); root.children.link(f); self.levels[level] = f; count = {}
             for n, m in self.parts.items():
+                if n.startswith('spare_') and level == 3: continue
                 if n.startswith('track_') and self.slab and level == 1:
                     me = self.far_band(n, most['track'], 1 if n == 'track_l' else -1).data(self.materials)
-                elif n.startswith(('wheel_', 'spare_')) and (level == 1 or not self.slab): me = self.far_wheel(m, most['wheel'], level).data(self.materials)
+                elif n.startswith(('wheel_', 'spare_')) and (level == 1 or not self.slab or n in self.free): me = self.far_wheel(m, self.most.get(('wheel', level), most['wheel']), level).data(self.materials)
                 elif n.startswith('track_') and self.slab:
                     s = self.far_track(n, most['track'], 1 if n == 'track_l' else -1); me = s.data(self.materials)
-                elif n.startswith(('wheel_', 'spare_')) and level > 1: continue
+                elif n.startswith(('wheel_', 'spare_')) and level > 1 and n not in self.free: continue
                 elif any(d >= level for d in m.deep):
                     q = most.get(n)
                     if n == 'hull' and level == 3 and not self.slab:    # wheels take their share
@@ -400,11 +410,11 @@ class Model:
                 else: continue
                 ob = put(n, me, f, f'_lod{level}'); ob.location = origin[n]; count[n] = sum(len(p.vertices) - 2 for p in me.polygons)
                 for n2, of, o, turn, p in self.copies:
-                    if of == n and (level == 1 or n.startswith(('wheel_', 'spare_')) and not self.slab): ob = put(n2, me, f, f'_lod{level}'); ob.location = o; ob.rotation_euler = (0, 0, turn); count[n] += len(me.loop_triangles)
+                    if of == n and (level == 1 or n.startswith(('wheel_', 'spare_')) and (not self.slab or n in self.free)): ob = put(n2, me, f, f'_lod{level}'); ob.location = o; ob.rotation_euler = (0, 0, turn); count[n] += len(me.loop_triangles)
             print(f'   level {level}: {sum(count.values())}', count)
         return root
 
-    slab, most = None, {}
+    slab, most, free = None, {}, ()        # free: wheels on tyres beside a track
 
     def far_wheel(self, m, n, level=1):
         """a disc as large as the wheel; the picture of the wheel is baked on it"""
@@ -424,6 +434,7 @@ class Model:
                 m.poly([(p[0], lo, p[1]), (q[0], lo, q[1]), (q[0], hi, q[1]), (p[0], hi, p[1])])
                 if max(r[1], s[1]) < .6: m.poly([(s[0], hi, s[1]), (r[0], hi, r[1]), (r[0], lo, r[1]), (s[0], lo, s[1])])
                 m.poly([(p[0], b, p[1]), (q[0], b, q[1]), (r[0], b, r[1]), (s[0], b, s[1])], flip=side < 0)
+                m.poly([(p[0], a, p[1]), (q[0], a, q[1]), (r[0], a, r[1]), (s[0], a, s[1])], flip=side > 0)
         return m
 
     def far_track(self, name, n, side):

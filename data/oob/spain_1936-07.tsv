@@ -1,58 +1,110 @@
-place	lat	lon	unit	kind	side	how	day	source	confidence
-# The garrisons of Spain in July 1936: what stood where and the side it ended on. A start in January 1936 has none of this decided: who rises, and who wins in the barracks, is for the game's own Spain to settle; this is the measure.
-# side: who held the troops after the days of the rising, not whom the officers wished to follow. day: when it was settled. Public order forces: Civil Guard 32,000 to 34,000 (14 to 20,000 stayed with the government), Assault Guard 17,000 to 18,000 (10,000 and more), Carabineers 14,000 to 16,000 (half and half).
-Madrid	40.416	-3.703	Infantry regiments Wad Ras, León, Covadonga; sappers; half of the garrison	infantry	government	Rose at the Montaña barracks and was stormed by Assault Guards, Civil Guards and militias	1936-07-20	eswiki,memory	medium
-Madrid	40.416	-3.703	Carabanchel and Campamento: artillery and sappers	artillery	government	The rising there was put down, General García de la Herrán killed by his own men	1936-07-20	eswiki	high
-Madrid	40.416	-3.703	Tank Regiment 1	tanks	government	Its handful of Renault FT fought at the Montaña barracks	1936-07-20	memory	medium
-Getafe	40.306	-3.733	Air base and light artillery regiment	air	government	Rising crushed by loyal officers	1936-07-20	eswiki	high
-Alcalá de Henares	40.482	-3.360	Cavalry regiments and a battalion of cyclists	cavalry	government	Rose, taken by a column from Madrid	1936-07-21	memory	medium
-Toledo	39.858	-4.023	Academy of Infantry and the Civil Guard of the province	school	rebels	Shut themselves up in the Alcázar until relieved on 27 September	1936-07-21	memory	high
-Guadalajara	40.629	-3.162	Railway and aerostat troops	engineers	government	Rose, taken by a column from Madrid	1936-07-22	memory	medium
-Badajoz	38.878	-6.971	Infantry Regiment Castilla	infantry	government	Stayed loyal; the town was stormed by the Army of Africa on 14 August	1936-07-18	memory	high
-Cáceres	39.476	-6.372	Infantry Regiment Argel	infantry	rebels	Declared the state of war	1936-07-19	memory	high
-Sevilla	37.383	-5.973	Infantry Regiment Granada, cavalry, artillery	infantry	rebels	Queipo de Llano took the division from General Villa-Abrille with a few companies; the workers' quarters held out till the 22nd	1936-07-18	eswiki	high
-Cádiz	36.527	-6.289	Infantry Regiment Cádiz, coast artillery	infantry	rebels	López-Pinto and Varela; decided by the first Moroccans landed on the 19th	1936-07-18	eswiki	high
-Algeciras	36.133	-5.451	Infantry Regiment Pavía	infantry	rebels	Rose with the landing from Ceuta	1936-07-18	memory	medium
-Córdoba	37.892	-4.773	Heavy Artillery Regiment 1	artillery	rebels	Colonel Cascajo shelled the seat of the civil governor	1936-07-18	eswiki	high
-Granada	37.188	-3.607	Infantry Regiment Lepanto, Artillery Regiment 4	infantry	rebels	Rose against its general after two days of waiting	1936-07-20	memory	high
-Málaga	36.720	-4.420	Infantry Regiment Vitoria	infantry	government	Went out, went back to barracks, and was dissolved	1936-07-18	memory	high
-Almería	36.838	-2.460	Machine Gun Battalion 2	infantry	government	Rose, gave in to a destroyer and to airmen of Armilla and Los Alcázares	1936-07-21	memory	medium
-Valencia	39.474	-0.380	Infantry regiments Otumba and Guadalajara, cavalry, artillery	infantry	government	Waited two weeks in barracks between the sides; stormed or dissolved at the start of August	1936-08-02	memory	high
-Alicante	38.345	-0.481	Infantry Regiment Tarifa	infantry	government	Did not rise; the officers were arrested	1936-07-23	memory	medium
-Alcoy	38.705	-0.474	Infantry Regiment Vizcaya	infantry	government	Did not rise; dissolved	1936-08-02	memory	low
-Cartagena	37.602	-0.984	Infantry Regiment Sevilla, coast artillery, naval base	infantry	government	Stayed with the government, as the crews did	1936-07-19	memory	high
-Albacete	38.994	-1.856	Civil Guard	police	government	Rose, retaken by columns from Alicante, Murcia and Cartagena	1936-07-25	memory	medium
-Barcelona	41.389	2.159	Infantry regiments Badajoz and Alcántara, cavalry regiments Montesa and Santiago, artillery	infantry	government	Rose, beaten in the streets by Assault Guards, armed workers of the CNT and in the end the Civil Guard; General Goded taken	1936-07-19	memory	high
-Tarragona	41.119	1.245	Infantry Regiment Almansa	infantry	government	Did not rise	1936-07-19	memory	medium
-Girona	41.983	2.825	A half-brigade of the 4th Division	infantry	government	Rose and went back after the news from Barcelona	1936-07-20	memory	medium
-Lleida	41.617	0.622	Infantry Regiment Albuera	infantry	government	Held the town for a day, then gave in	1936-07-20	memory	medium
-Zaragoza	41.656	-0.877	Infantry regiments Aragón and Gerona, cavalry, heavy artillery	infantry	rebels	Miguel Cabanellas, the only chief of a division who had promised to rise	1936-07-19	eswiki	high
-Huesca	42.136	-0.409	Infantry Regiment Valladolid	infantry	rebels	Rose	1936-07-19	memory	high
-Jaca	42.569	-0.550	Infantry Regiment Galicia	infantry	rebels	Rose	1936-07-19	memory	high
-Barbastro	42.036	0.127	Mountain battalion	infantry	government	Colonel Villalba, after wavering, stayed loyal	1936-07-20	memory	high
-Calatayud	41.354	-1.643	Light Artillery Regiment 10	artillery	rebels	Rose	1936-07-19	memory	medium
-Burgos	42.341	-3.702	Infantry Regiment San Marcial, cavalry, artillery	infantry	rebels	General Batet refused, was arrested by his officers and later shot	1936-07-18	eswiki	high
-Pamplona	42.817	-1.643	Infantry Regiment América, Mountain Battalion Sicilia	infantry	rebels	Mola; thousands of Carlists came in from the villages	1936-07-19	eswiki	high
-Logroño	42.466	-2.451	Infantry Regiment Bailén, artillery	infantry	rebels	Rose	1936-07-19	memory	high
-Vitoria-Gasteiz	42.850	-2.673	Mountain Battalion Flandes, cavalry, artillery	infantry	rebels	Rose	1936-07-19	memory	high
-Bilbao	43.263	-2.925	Mountain Battalion Garellano	infantry	government	Did not rise	1936-07-19	memory	high
-San Sebastián	43.313	-1.975	Sapper battalion, heavy artillery	engineers	government	Rose on the 21st, gave in at the Loyola barracks on the 28th	1936-07-28	eswiki,memory	high
-Santander	43.466	-3.805	Infantry Regiment Valencia	infantry	government	No orders and no agreement among the officers; not a shot	1936-07-19	eswiki	high
-Valladolid	41.655	-4.724	Infantry Regiment San Quintín, cavalry regiment Farnesio, artillery	infantry	rebels	General Saliquet took the division from General Molero with pistols	1936-07-18	eswiki	high
-Segovia	40.948	-4.118	Light Artillery Regiment 13, Academy of Artillery	artillery	rebels	State of war on the order from Valladolid	1936-07-19	eswiki	high
-Salamanca	40.430	-3.680	Infantry Regiment La Victoria, cavalry	infantry	rebels	State of war	1936-07-19	memory	high
-Zamora	41.506	-5.745	Infantry Regiment Toledo	infantry	rebels	State of war	1936-07-19	memory	high
-Plasencia	40.031	-6.088	Machine Gun Battalion 7	infantry	rebels	State of war	1936-07-19	memory	medium
-A Coruña	43.371	-8.396	Infantry Regiment Zamora, artillery	infantry	rebels	General Salcedo wavered until his staff officers acted on the 20th; he and General Caridad Pita were shot	1936-07-20	eswiki	high
-Ferrol	43.483	-8.236	Naval base, coast artillery, Infantry Regiment Mérida	navy	rebels	Two days of fighting with the crews of the ships	1936-07-21	memory	high
-Lugo	43.010	-7.556	Infantry Regiment Zaragoza	infantry	rebels	State of war	1936-07-20	memory	medium
-Vigo	42.233	-8.723	Battalion of the Regiment Mérida	infantry	rebels	State of war, shooting at the Puerta del Sol	1936-07-20	memory	high
-León	42.600	-5.570	Infantry Regiment Burgos, air base	infantry	rebels	Rose when the miners' columns had left	1936-07-20	memory	high
-Oviedo	43.360	-5.845	Infantry Regiment Milán, Civil Guard	infantry	rebels	Colonel Aranda declared for the rising once the miners' columns had gone; besieged until October	1936-07-19	memory	high
-Gijón	43.536	-5.662	Infantry Regiment Simancas, sappers	infantry	government	Rose, besieged in its barracks, which fell on 21 August	1936-08-21	eswiki,memory	high
-Mahón	39.889	4.265	Infantry regiment and coast artillery of Menorca	infantry	government	Soldiers and sergeants held the island for the government	1936-07-20	memory	high
-Palma	39.569	2.650	Infantry Regiment Palma	infantry	rebels	General Goded, before he flew to Barcelona	1936-07-19	memory	high
-Melilla	35.294	-2.938	1st Tercio of the Foreign Legion, Regulares 2 and 5, light infantry	africa	rebels	First to rise, in the afternoon of 17 July; General Romerales shot	1936-07-17	eswiki	high
-Ceuta	35.888	-5.316	2nd Tercio of the Foreign Legion, Regulares 3	africa	rebels	Yagüe, in the night of the 17th	1936-07-17	memory	high
-Tetuán	35.571	-5.374	Regulares 1, air base of Sania Ramel	africa	rebels	The airfield held out until dawn	1936-07-18	memory	high
-Larache	35.191	-6.157	Regulares 4, light infantry	africa	rebels	Rose in the night	1936-07-18	memory	high
+place	lat	lon	unit	parent	kind	side	how	day	source	confidence
+# The army of Spain in July 1936, garrison by garrison, and the side each ended on. A start in January 1936 has none of this decided: who rises, and who wins in the barracks, is for the game's own Spain to settle; this is the measure.
+# Units and towns: Spanish Wikipedia, Organización territorial del Ejército español en 1936; source and confidence are for the side taken. side: who held the troops after the days of the rising, not whom the officers wished to follow. day: when it was settled, in some towns by a day more or less.
+# On paper 11,668 officers, 9,373 sergeants and 148,682 men with the colonies and airmen, and 67,300 of the police forces: Civil Guard 32,000 to 34,000 (14 to 20,000 stayed with the government), Assault Guard 17,000 to 18,000 (10,000 and more), Carabineers 14,000 to 16,000 (half and half). Without a barracks of the army: Albacete, where the Civil Guard rose on the 19th and was put down on the 25th; Huelva, Jaén.
+Madrid	40.416	-3.703	Infantry Regiment 1 Wad-Ras	1st Organic Division	infantry	government	The Montaña barracks rose and were stormed by Assault Guards, Civil Guards and militias; the other barracks did not come out	1936-07-20	eswiki	high
+Madrid	40.416	-3.703	Infantry Regiment 2 León	1st Organic Division	infantry	government	The Montaña barracks rose and were stormed by Assault Guards, Civil Guards and militias; the other barracks did not come out	1936-07-20	eswiki	high
+Badajoz	38.878	-6.971	Infantry Regiment 3 Castilla	1st Organic Division	infantry	government	Stayed in the government's zone; stormed by the Army of Africa in August	1936-07-18	eswiki,memory	medium
+Madrid	40.416	-3.703	Infantry Regiment 4 Covadonga	1st Organic Division	infantry	government	The Montaña barracks rose and were stormed by Assault Guards, Civil Guards and militias; the other barracks did not come out	1936-07-20	eswiki	high
+Getafe	40.306	-3.733	Light Artillery Regiment 1	1st Organic Division	artillery	government	The attempt at the air base was put down by loyal officers	1936-07-20	eswiki	high
+Vicálvaro	40.404	-3.608	Light Artillery Regiment 2	1st Organic Division	artillery	government	Did not come out	1936-07-20	eswiki	medium
+Carabanchel	40.378	-3.745	Sapper Battalion 1	1st Organic Division	engineers	government	Stayed loyal after the death of General García de la Herrán	1936-07-20	eswiki	high
+Alcalá de Henares	40.482	-3.360	Sapper Battalion 7	1st Organic Division	engineers	government	A part of the officers rose and killed the commandant; a column from Madrid took the town	1936-07-21	eswiki	high
+Granada	37.188	-3.607	Infantry Regiment 5 Lepanto	2nd Organic Division	infantry	rebels	Colonels Muñoz and León Maestre brought the troops out against their general, Campins	1936-07-20	eswiki	high
+Sevilla	37.383	-5.973	Infantry Regiment 6 Granada	2nd Organic Division	infantry	rebels	Queipo de Llano took the division from General Villa-Abrille	1936-07-18	eswiki	high
+Algeciras	36.133	-5.451	Infantry Regiment 7 Pavía	2nd Organic Division	infantry	rebels	Followed the call from Sevilla under Lieutenant Colonel Coco	1936-07-18	eswiki	high
+Málaga	36.720	-4.420	Infantry Regiment 8 Vitoria	2nd Organic Division	infantry	government	A company marched on the civil governor's seat on the 18th and went back to barracks in the night	1936-07-19	eswiki,memory	high
+Sevilla	37.383	-5.973	Light Artillery Regiment 3	2nd Organic Division	artillery	rebels	Queipo de Llano took the division from General Villa-Abrille	1936-07-18	eswiki	high
+Granada	37.188	-3.607	Light Artillery Regiment 4	2nd Organic Division	artillery	rebels	Colonels Muñoz and León Maestre brought the troops out against their general, Campins	1936-07-20	eswiki	high
+Sevilla	37.383	-5.973	Sapper Battalion 2	2nd Organic Division	engineers	rebels	Queipo de Llano took the division from General Villa-Abrille	1936-07-18	eswiki	high
+Valencia	39.474	-0.380	Infantry Regiment 9 Otumba	3rd Organic Division	infantry	government	General González Carrasco never took command; the regiments waited two weeks in barracks and were then disbanded	1936-08-02	eswiki,memory	medium
+Valencia	39.474	-0.380	Infantry Regiment 10 Guadalajara	3rd Organic Division	infantry	government	General González Carrasco never took command; the regiments waited two weeks in barracks and were then disbanded	1936-08-02	eswiki,memory	medium
+Alicante	38.345	-0.481	Infantry Regiment 11 Tarifa	3rd Organic Division	infantry	government	General García Aldave kept the troops in; an attempt at the Benalúa barracks was put down at once	1936-07-20	eswiki	high
+Alcoy	38.705	-0.474	Infantry Regiment 12 Vizcaya	3rd Organic Division	infantry	government	Waited in barracks	1936-08-02	memory	low
+Valencia	39.474	-0.380	Light Artillery Regiment 5	3rd Organic Division	artillery	government	General González Carrasco never took command; the regiments waited two weeks in barracks and were then disbanded	1936-08-02	eswiki,memory	medium
+Murcia	37.987	-1.130	Light Artillery Regiment 6	3rd Organic Division	artillery	government	Stayed in the government's zone; a column from here went to Albacete	1936-07-20	eswiki	medium
+Barcelona	41.389	2.159	Infantry Regiment 13 Badajoz	4th Organic Division	infantry	government	Rose at dawn, beaten in the streets by Assault Guards, armed workers and in the end the Civil Guard; General Goded taken	1936-07-19	eswiki	high
+Barcelona	41.389	2.159	Infantry Regiment 14 Alcántara	4th Organic Division	infantry	government	Rose at dawn, beaten in the streets by Assault Guards, armed workers and in the end the Civil Guard; General Goded taken	1936-07-19	eswiki	high
+Tarragona	41.119	1.245	Infantry Regiment 15 Almansa	4th Organic Division	infantry	government	Did not rise, though some officers were in the plot	1936-07-19	eswiki	high
+Lleida	41.617	0.622	Infantry Regiment 16 Albuera	4th Organic Division	infantry	government	State of war, troops in the streets; the Civil Guard and armed workers put it down	1936-07-20	eswiki	high
+Barcelona	41.389	2.159	Light Artillery Regiment 7	4th Organic Division	artillery	government	Rose at dawn, beaten in the streets by Assault Guards, armed workers and in the end the Civil Guard; General Goded taken	1936-07-19	eswiki	high
+Mataró	41.542	2.445	Light Artillery Regiment 8	4th Organic Division	artillery	government	Not named by our source; it lies in the government's zone	1936-07-20	ours	low
+Barcelona	41.389	2.159	Sapper Battalion 4	4th Organic Division	engineers	government	Rose at dawn, beaten in the streets by Assault Guards, armed workers and in the end the Civil Guard; General Goded taken	1936-07-19	eswiki	high
+Zaragoza	41.656	-0.877	Infantry Regiment 17 Aragón	5th Organic Division	infantry	rebels	Miguel Cabanellas, the only chief of a division who was clearly in the plot	1936-07-19	eswiki	high
+Zaragoza	41.656	-0.877	Infantry Regiment 18 Gerona	5th Organic Division	infantry	rebels	Miguel Cabanellas, the only chief of a division who was clearly in the plot	1936-07-19	eswiki	high
+Jaca	42.569	-0.550	Infantry Regiment 19 Galicia	5th Organic Division	infantry	rebels	Some loyal Civil Guards and the mayor resisted; he was killed	1936-07-19	eswiki	high
+Huesca	42.136	-0.409	Infantry Regiment 20 Valladolid	5th Organic Division	infantry	rebels	General de Benito Terraza	1936-07-19	eswiki	high
+Zaragoza	41.656	-0.877	Light Artillery Regiment 9	5th Organic Division	artillery	rebels	Miguel Cabanellas, the only chief of a division who was clearly in the plot	1936-07-19	eswiki	high
+Calatayud	41.354	-1.643	Light Artillery Regiment 10	5th Organic Division	artillery	rebels	In the rebels' zone; its own day is not in our source	1936-07-19	eswiki,memory	medium
+Zaragoza	41.656	-0.877	Sapper Battalion 5	5th Organic Division	engineers	rebels	Miguel Cabanellas, the only chief of a division who was clearly in the plot	1936-07-19	eswiki	high
+Santander	43.466	-3.805	Infantry Regiment 21 Valencia	6th Organic Division	infantry	government	No orders and no agreement among the officers; not a shot	1936-07-19	eswiki	high
+Burgos	42.341	-3.702	Infantry Regiment 22 San Marcial	6th Organic Division	infantry	rebels	General Batet refused and was arrested by his officers	1936-07-18	eswiki	high
+Pamplona	42.817	-1.643	Infantry Regiment 23 América	6th Organic Division	infantry	rebels	Mola, with thousands of Carlists	1936-07-19	eswiki	high
+Logroño	42.466	-2.451	Infantry Regiment 24 Bailén	6th Organic Division	infantry	rebels	State of war, the civil governor arrested	1936-07-19	eswiki	high
+Burgos	42.341	-3.702	Light Artillery Regiment 11	6th Organic Division	artillery	rebels	General Batet refused and was arrested by his officers	1936-07-18	eswiki	high
+Logroño	42.466	-2.451	Light Artillery Regiment 12	6th Organic Division	artillery	rebels	State of war, the civil governor arrested	1936-07-19	eswiki	high
+San Sebastián	43.313	-1.975	Sapper Battalion 6	6th Organic Division	engineers	government	Colonel Carrasco wavered; came out on the 21st, held the Loyola barracks for a week	1936-07-28	eswiki,memory	high
+Valladolid	41.655	-4.724	Infantry Regiment 25 San Quintín	7th Organic Division	infantry	rebels	General Saliquet took the division from General Molero with pistols	1936-07-18	eswiki	high
+Zamora	41.506	-5.745	Infantry Regiment 26 Toledo	7th Organic Division	infantry	rebels	The regiment had the town in hand at once	1936-07-19	eswiki	high
+Cáceres	39.476	-6.372	Infantry Regiment 27 Argel	7th Organic Division	infantry	rebels	State of war, joined by the police forces; the civil governor arrested	1936-07-19	eswiki,memory	high
+Salamanca	40.965	-5.664	Infantry Regiment 28 La Victoria	7th Organic Division	infantry	rebels	Declared for the rising on the order from Valladolid	1936-07-19	eswiki	high
+Segovia	40.948	-4.118	Light Artillery Regiment 13	7th Organic Division	artillery	rebels	The regiment and the Academy of Artillery	1936-07-19	eswiki	high
+Valladolid	41.655	-4.724	Light Artillery Regiment 14	7th Organic Division	artillery	rebels	General Saliquet took the division from General Molero with pistols	1936-07-18	eswiki	high
+A Coruña	43.371	-8.396	Infantry Regiment 29 Zamora	8th Organic Division	infantry	rebels	General Salcedo wavered until his chief of staff acted	1936-07-20	eswiki	high
+Lugo	43.010	-7.556	Infantry Regiment 30 Zaragoza	8th Organic Division	infantry	rebels	Without much resistance, on the 20th and 21st	1936-07-20	eswiki	high
+León	42.600	-5.570	Infantry Regiment 31 Burgos	8th Organic Division	infantry	rebels	Rose when the miners' columns had left	1936-07-20	eswiki,memory	medium
+Oviedo	43.360	-5.845	Infantry Regiment 32 Milán	8th Organic Division	infantry	rebels	Colonel Aranda declared for the rising once the miners' columns had gone; besieged until 17 October	1936-07-19	eswiki	high
+Pontevedra	42.431	-8.644	Light Artillery Regiment 15	8th Organic Division	artillery	rebels	Without much resistance	1936-07-20	eswiki,memory	medium
+A Coruña	43.371	-8.396	Light Artillery Regiment 16	8th Organic Division	artillery	rebels	General Salcedo wavered until his chief of staff acted	1936-07-20	eswiki	high
+Gijón	43.536	-5.662	Sapper Battalion 8	8th Organic Division	engineers	government	Rose under Colonel Pinilla, was shut up in the barracks and held them until the middle of August	1936-08-16	eswiki	high
+Gijón	43.536	-5.662	Infantry Regiment 40 Simancas	Asturias Command	infantry	government	Rose under Colonel Pinilla, was shut up in the barracks and held them until the middle of August	1936-08-16	eswiki	high
+Palencia	42.010	-4.524	Cavalry Regiment 1 Villarrobledo	Cavalry Division	cavalry	rebels	Followed Valladolid and Burgos	1936-07-19	eswiki,memory	medium
+Salamanca	40.965	-5.664	Cavalry Regiment 2 Calatrava	Cavalry Division	cavalry	rebels	Declared for the rising on the order from Valladolid	1936-07-19	eswiki	high
+Barcelona	41.389	2.159	Cavalry Regiment 3 Santiago	Cavalry Division	cavalry	government	Rose at dawn, beaten in the streets by Assault Guards, armed workers and in the end the Civil Guard; General Goded taken	1936-07-19	eswiki	high
+Barcelona	41.389	2.159	Cavalry Regiment 4 Montesa	Cavalry Division	cavalry	government	Rose at dawn, beaten in the streets by Assault Guards, armed workers and in the end the Civil Guard; General Goded taken	1936-07-19	eswiki	high
+Burgos	42.341	-3.702	Cavalry Regiment 5 España	Cavalry Division	cavalry	rebels	General Batet refused and was arrested by his officers	1936-07-18	eswiki	high
+Vitoria-Gasteiz	42.850	-2.673	Cavalry Regiment 6 Numancia	Cavalry Division	cavalry	rebels	The garrison joined the rising	1936-07-19	eswiki	high
+Campamento	40.394	-3.768	Horse Artillery Regiment 1	Cavalry Division	artillery	government	Rose; General García de la Herrán was killed by his own men	1936-07-20	eswiki	high
+Alcalá de Henares	40.482	-3.360	Cyclist Battalion	Cavalry Division	infantry	government	A part of the officers rose and killed the commandant; a column from Madrid took the town	1936-07-21	eswiki	high
+Aranjuez	40.031	-3.602	Group of armoured cars	Cavalry Division	tanks	government	Not named by our source; it lies in the government's zone	1936-07-20	ours	low
+Madrid	40.416	-3.703	Tank Regiment 1, five Renault FT fit to use	Army troops	tanks	government	The Montaña barracks rose and were stormed by Assault Guards, Civil Guards and militias; the other barracks did not come out	1936-07-20	eswiki	high
+Zaragoza	41.656	-0.877	Tank Regiment 2, five Renault FT fit to use	Army troops	tanks	rebels	Miguel Cabanellas, the only chief of a division who was clearly in the plot	1936-07-19	eswiki	high
+Sevilla	37.383	-5.973	Cavalry Regiment 7 Taxdir	Army troops	cavalry	rebels	Queipo de Llano took the division from General Villa-Abrille	1936-07-18	eswiki	high
+Valencia	39.474	-0.380	Cavalry Regiment 8 Lusitania	Army troops	cavalry	government	General González Carrasco never took command; the regiments waited two weeks in barracks and were then disbanded	1936-08-02	eswiki,memory	medium
+Zaragoza	41.656	-0.877	Cavalry Regiment 9 Castillejos	Army troops	cavalry	rebels	Miguel Cabanellas, the only chief of a division who was clearly in the plot	1936-07-19	eswiki	high
+Valladolid	41.655	-4.724	Cavalry Regiment 10 Farnesio	Army troops	cavalry	rebels	General Saliquet took the division from General Molero with pistols	1936-07-18	eswiki	high
+Córdoba	37.892	-4.773	Heavy Artillery Regiment 1	Army troops	artillery	rebels	Colonel Cascajo shelled the seat of the civil governor	1936-07-18	eswiki	high
+Girona	41.983	2.825	Heavy Artillery Regiment 2	Army troops	artillery	government	State of war under General Fernández Ampón; back to barracks at the news from Barcelona	1936-07-20	eswiki	high
+San Sebastián	43.313	-1.975	Heavy Artillery Regiment 3	Army troops	artillery	government	Colonel Carrasco wavered; came out on the 21st, held the Loyola barracks for a week	1936-07-28	eswiki,memory	high
+Medina del Campo	41.312	-4.914	Heavy Artillery Regiment 4	Army troops	artillery	rebels	Followed Valladolid	1936-07-19	eswiki	medium
+Leganés	40.327	-3.764	Railway Regiments 1 and 2	Army troops	engineers	government	Two battalions of railway men fought for the government at the Montaña barracks	1936-07-20	eswiki	high
+Guadalajara	40.629	-3.162	Aerostation Regiment	Army troops	engineers	government	Rose under Major Ortiz de Zárate, though the Civil Guard stayed loyal; taken by a column from Madrid	1936-07-22	eswiki,memory	high
+El Pardo	40.521	-3.775	Signals Regiment	Army troops	engineers	rebels	Drove off to Segovia with its men, among them a son of Largo Caballero	1936-07-21	eswiki	high
+Madrid	40.416	-3.703	Sapper and Miner Regiment	Army troops	engineers	government	The Montaña barracks rose and were stormed by Assault Guards, Civil Guards and militias; the other barracks did not come out	1936-07-20	eswiki	high
+Madrid	40.416	-3.703	Presidential Guard Battalion	Army troops	infantry	government	The Montaña barracks rose and were stormed by Assault Guards, Civil Guards and militias; the other barracks did not come out	1936-07-20	eswiki	high
+Castelló de la Plana	39.986	-0.049	Machine Gun Battalion 1	Army troops	infantry	government	Not named by our source; it lies in the government's zone	1936-07-20	ours	low
+Plasencia	40.031	-6.088	Machine Gun Battalion 2	Army troops	infantry	rebels	Followed Valladolid	1936-07-19	eswiki	medium
+Almería	36.838	-2.460	Machine Gun Battalion 3	Army troops	infantry	government	Lieutenant Colonel Huerta Topete rose and had to give in	1936-07-21	eswiki	high
+Manresa	41.728	1.824	Machine Gun Battalion 4	Army troops	infantry	government	Did not rise, though some officers were in the plot	1936-07-19	eswiki	high
+Girona	41.983	2.825	Mountain Battalions 1 Chiclana and 2 Asia	1st Mountain Brigade	infantry	government	State of war under General Fernández Ampón; back to barracks at the news from Barcelona	1936-07-20	eswiki	high
+Barcelona	41.389	2.159	Mountain Artillery Regiment 1	1st Mountain Brigade	artillery	government	Rose at dawn, beaten in the streets by Assault Guards, armed workers and in the end the Civil Guard; General Goded taken	1936-07-19	eswiki	high
+Seo de Urgel	42.358	1.463	Mountain Battalion 3 Madrid	1st Mountain Brigade	infantry	government	Did not rise, though some officers were in the plot	1936-07-19	eswiki	high
+Barbastro	42.036	0.127	Mountain Battalion 4 Ciudad Rodrigo	1st Mountain Brigade	infantry	government	Colonel Villalba wavered and stayed	1936-07-20	memory	medium
+Vitoria-Gasteiz	42.850	-2.673	Mountain Battalion 5 Flandes, Mountain Artillery Regiment 2	2nd Mountain Brigade	infantry	rebels	The garrison joined the rising	1936-07-19	eswiki	high
+Bilbao	43.263	-2.925	Mountain Battalion 6 Garellano	2nd Mountain Brigade	infantry	government	Did not rise	1936-07-19	eswiki,memory	high
+Estella-Lizarra	42.672	-2.032	Mountain Battalion 7 Arapiles	2nd Mountain Brigade	infantry	rebels	Followed Pamplona	1936-07-19	eswiki,memory	medium
+Pamplona	42.817	-1.643	Mountain Battalion 8 Sicilia	2nd Mountain Brigade	infantry	rebels	Mola, with thousands of Carlists	1936-07-19	eswiki	high
+Cádiz	36.527	-6.289	Infantry Regiment 33 Cádiz, Coast Artillery Regiment 1	Naval bases	infantry	rebels	López-Pinto and Varela rose on the 18th; the town was theirs when the first Moroccans landed	1936-07-19	eswiki,memory	high
+Cartagena	37.602	-0.984	Infantry Regiment 34 Sevilla, Coast Artillery Regiment 3	Naval bases	infantry	government	General Martínez Cabrera stayed loyal, and the crews foiled their officers	1936-07-20	eswiki	high
+Ferrol	43.483	-8.236	Infantry Regiment 35 Mérida, Coast Artillery Regiment 2	Naval bases	infantry	rebels	Fighting for two days	1936-07-21	eswiki	high
+Palma	39.569	2.650	Infantry Regiment 36 Palma, mixed artillery and engineer groups	Balearic Command	infantry	rebels	General Goded, before he flew to Barcelona	1936-07-19	eswiki	high
+Mahón	39.889	4.265	Infantry Regiment 37 Baleares, Coast Artillery Regiment 4	Balearic Command	infantry	government	Stayed with the government, though General Bosch was in the plot	1936-07-20	eswiki	high
+Santa Cruz de Tenerife	28.467	-16.250	Infantry Regiment 38 Tenerife, mixed artillery and engineer groups	Canary Command	infantry	rebels	The seat of General Franco	1936-07-18	eswiki	high
+Las Palmas	28.100	-15.410	Infantry Regiment 39 Canarias, mixed artillery and engineer groups	Canary Command	infantry	rebels	Franco was here for the funeral of General Balmes when the rising began	1936-07-18	eswiki,memory	high
+Tetuán	35.571	-5.374	2nd Tercio of the Foreign Legion	Western District of Morocco	africa	rebels	Lieutenant colonels Asensio, Beigbeder and Sáenz de Buruaga; the High Commissioner and the airfield held out till dawn	1936-07-18	eswiki	high
+Tetuán	35.571	-5.374	Regulares 1 Tetuán	Western District of Morocco	africa	rebels	Lieutenant colonels Asensio, Beigbeder and Sáenz de Buruaga; the High Commissioner and the airfield held out till dawn	1936-07-18	eswiki	high
+Ceuta	35.888	-5.316	Regulares 3 Ceuta, light battalions, artillery, sappers	Western District of Morocco	africa	rebels	Joined in the night; one of the five chiefs of the Regulares, Caballero, was shot for refusing	1936-07-17	eswiki	high
+Larache	35.191	-6.157	Regulares 4 Larache	Western District of Morocco	africa	rebels	From two in the morning, after hard fighting	1936-07-18	eswiki	high
+Chauen	35.171	-5.270	1st Tercio of the Foreign Legion	Eastern District of Morocco	africa	rebels	Its banderas went to Melilla and Ceuta	1936-07-18	eswiki,memory	medium
+Melilla	35.292	-2.938	Regulares 2 Melilla and 5 Alhucemas, light battalions, artillery, sappers	Eastern District of Morocco	africa	rebels	The first of all, in the afternoon	1936-07-17	eswiki	high
+Toledo	39.858	-4.023	Academy of Infantry and the Civil Guard of the province	Schools	school	rebels	Colonel Moscardó proclaimed the state of war on the 21st, then shut himself up in the Alcázar until relieved at the end of September	1936-07-21	eswiki,memory	high

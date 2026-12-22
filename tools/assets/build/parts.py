@@ -99,6 +99,7 @@ def ramp(l):
     return m
 S = [('SpanSlab', 'slab', 5, 6, 1, False), ('SpanStone', 'stone', 13, 6, 4, False), ('SpanTimber', 'timber', 6, 5, 1, False), ('SpanGirder', 'girder', 20, 6, 1.8, False), ('SpanTruss', 'truss', 62, 7, 9, False), ('SpanConcrete', 'concrete', 18, 8, 1.9, False), ('RailSpanStone', 'stone', 13, 5, 4, True), ('RailSpanGirder', 'girder', 20, 5, 1.8, True), ('RailSpanTruss', 'truss', 62, 6, 9, True)]
 MODELS = {f'{n}_{st}1': (lambda l, k=(kind, L, W, H, r), st=st: span(l, *k, st[:-1])) for n, kind, L, W, H, r in S for st in ('', 'Holed_', 'Fallen_')}
-MODELS |= {'PierStone_1': lambda l: pier(l, 'stone'), 'PierStone_Ruin_1': lambda l: pier(l, 'stone', True), 'PierTimber_1': lambda l: pier(l, 'timber'), 'PierTimber_Ruin_1': lambda l: pier(l, 'timber', True), 'AbutmentStone_1': lambda l: abutment(l, 'stone'), 'AbutmentTimber_1': lambda l: abutment(l, 'timber'), 'Charge_1': charge, 'Pontoon_1': pontoon, 'PontoonRamp_1': ramp}
+# Pontoon_1 and PontoonRamp_1 are made by tools/assets/axis/boats.py.
+MODELS |= {'PierStone_1': lambda l: pier(l, 'stone'), 'PierStone_Ruin_1': lambda l: pier(l, 'stone', True), 'PierTimber_1': lambda l: pier(l, 'timber'), 'PierTimber_Ruin_1': lambda l: pier(l, 'timber', True), 'AbutmentStone_1': lambda l: abutment(l, 'stone'), 'AbutmentTimber_1': lambda l: abutment(l, 'timber'), 'Charge_1': charge}
 def build(only=None): return {n: model(n, [f(l) for l in range(4)], thin=1, kind='big') for n, f in MODELS.items() if not only or n in only}
 if __name__ == '__main__': start(); export('parts', build().values(), 'big')

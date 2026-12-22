@@ -10,9 +10,23 @@ constexpr double kCoast = 26000;                                // how far inlan
 struct View : navy::Shore {
     const Campaign& c;
     const std::vector<int32_t>& shore;                          // [square]: the nearest one with land
-    const std::vector<int16_t>& isle;                           // [square]: land that hangs together has one number
-    View(const Campaign& war, const std::vector<int32_t>& near, const std::vector<int16_t>& isles) : c(war), shore(near), isle(isles) {}
-    bool joined(navy::Point a, navy::Point b) const override { const int p = square(a), q = square(b); return p >= 0 && q >= 0 && isle[size_t(p)] == isle[size_t(q)]; }
+    View(const Campaign& war, const std::vector<int32_t>& near) : c(war), shore(near) {}
+    mutable std::vector<int16_t> isle;                          // [square]: land in the hands of those who let `whose` through and that hangs together has one number; worked out when asked
+    mutable uint8_t whose = 0;
+    bool joined(uint8_t nation, navy::Point a, navy::Point b) const override {
+        const Ground& g = *c.ground;
+        if (isle.empty() || whose != nation) {
+            isle.assign(g.size(), 0), whose = nation;
+            int16_t next = 0;
+            std::vector<int> queue;
+            for (int first : g.landCells) if (!isle[size_t(first)] && c.passes(nation, c.owner[size_t(first)])) {
+                next = int16_t(next < 32000 ? next + 1 : next), queue.assign(1, first), isle[size_t(first)] = next;
+                for (size_t k = 0; k < queue.size(); ++k) for (int d = 0; d < 8; ++d) if (const int o = g.step(queue[k], d); o >= 0 && g.land[size_t(o)] && !isle[size_t(o)] && c.passes(nation, c.owner[size_t(o)])) isle[size_t(o)] = next, queue.push_back(o);
+            }
+        }
+        const int p = square(a), q = square(b);
+        return p >= 0 && q >= 0 && isle[size_t(p)] && isle[size_t(p)] == isle[size_t(q)];
+    }
     int square(navy::Point p) const { const int k = c.ground->cellAt(p.x, p.y); return k < 0 ? -1 : shore[size_t(k)]; }
     uint8_t owner(navy::Point p) const override { const int k = square(p); return k < 0 ? uint8_t(0) : c.owner[size_t(k)]; }
     bool stands(const std::string& unit, uint8_t nation, navy::Point p) const override {
@@ -42,16 +56,7 @@ template <class F> void Campaign::ashore(F f) {
             if (nx >= 0 && ny >= 0 && nx < g.w && ny < g.h && !g.land[size_t(ny * g.w + nx)]) { beach_[size_t(c)] = 1; break; }
         }
     }
-    if (isle_.size() != g.size()) {
-        isle_.assign(g.size(), 0);
-        int16_t next = 0;
-        for (int c : g.landCells) if (!isle_[size_t(c)]) {
-            std::vector<int> queue{c};
-            isle_[size_t(c)] = next = int16_t(next < 32000 ? next + 1 : next);
-            for (size_t k = 0; k < queue.size(); ++k) for (int d = 0; d < 8; ++d) if (const int o = g.step(queue[k], d); o >= 0 && g.land[size_t(o)] && !isle_[size_t(o)]) isle_[size_t(o)] = next, queue.push_back(o);
-        }
-    }
-    View v(*this, coast_, isle_);
+    View v(*this, coast_);
     v.hour = hour, v.seed = seed, v.player = player, v.start = start * 60 + 45;
     for (int n = 1; n < kNations; ++n) {
         v.foes[size_t(n)] = nations[size_t(n)].foes | (size_t(n) < eve_.size() ? eve_[size_t(n)] : 0), v.friends[size_t(n)] = nations[size_t(n)].friends, v.fallen[size_t(n)] = nations[size_t(n)].fallen;

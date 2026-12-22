@@ -187,7 +187,7 @@ public:
     virtual uint8_t owner(Point p) const = 0;                   // who holds the land there, or the land nearest to it; 0 nobody
     std::array<uint64_t, kNations> pledged{};                   // whose ships it lets in though it is not at war yet: allies and those it has given its word
     virtual bool stands(const std::string& unit, uint8_t nation, Point p) const = 0;       // whether the troops a battery belongs to still hold it
-    virtual bool joined(Point, Point) const { return true; }    // whether one can walk from the land near the one to the land near the other
+    virtual bool joined(uint8_t, Point, Point) const { return true; }      // whether that country's troops can walk from the land near the one to the land near the other
     std::vector<Need> needs;
     std::vector<Planes> planes;
     // Once a day, `weighed`: whose harbours and towns it does not bomb, for fear of the answer.

@@ -39,10 +39,10 @@ Navy::Passage_ Navy::considerVoyage(const Lift& l, const Shore& s) const {
     // The harbours: ours or a friend's, not too far from where the troops stand and from where they are wanted; where bombers are near, rather another.
     auto near = [&](Point p, double most, bool danger) {
         std::vector<std::pair<double, int>> v;
-        for (size_t i = 0; i < book->ports.size(); ++i) if (const Port& e = book->ports[i]; !e.station && e.size >= 3 && !e.lane.empty() && friendly(s, l.nation, int(i))) {
+        for (size_t i = 0; i < book->ports.size(); ++i) if (const Port& e = book->ports[i]; !e.station && e.size >= 2 && !e.lane.empty() && friendly(s, l.nation, int(i))) {
             double d = apart(e.at, p);
-            if (d > most || !s.joined(e.at, p)) continue;
-            if (danger) for (auto& o : book->ports) if (!o.station && o.size >= 3 && s.enemies(l.nation, holder(s, o)) && apart(o.at, e.at) < 450000) { d += 250000; break; }
+            if (d > most || !s.joined(l.nation, e.at, p)) continue;
+            if (danger) for (auto& o : book->ports) if (!o.station && o.size >= 3 && s.enemies(l.nation, holder(s, o)) && apart(o.at, e.at) < 650000) { d += 250000; break; }        // ours: the British of 1939 went to Cherbourg and Brittany for fear of bombers
             v.push_back({d - e.size * 15000, int(i)});
         }
         std::sort(v.begin(), v.end());

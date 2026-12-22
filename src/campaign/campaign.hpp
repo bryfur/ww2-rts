@@ -720,7 +720,6 @@ private:
     std::vector<std::pair<int32_t, int32_t>> voyageTo_;         // unit, square: where those at sea are to go when they are landed
     std::vector<int32_t> coast_;                                // [cell]: the nearest land within 40 km
     std::vector<uint8_t> beach_;                                // [cell]: ships' guns reach it
-    std::vector<int16_t> isle_;                                 // [cell]: land that hangs together has one number
     double flight(const Wing& w, int zone) const;
     bool spares(uint8_t a, uint8_t b) const;
     void bases();

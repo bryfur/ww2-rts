@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', 'z'};
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', 'a'};        // after MP0 to MPz
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -102,6 +102,7 @@ template <class A> void Campaign::visit(A& a) {
     if (ships != bool(sea)) a.ok = false;                       // begun with navies, or without
     if (sea && a.ok) {
         std::vector<uint8_t> bytes;
+        a.list(voyageTo_, [&](std::pair<int32_t, int32_t>& p) { all(p.first, p.second); });
         if (!A::reading) bytes = sea.save();
         a.list(bytes, [&](uint8_t& b) { a.number(b); });
         if (A::reading && !sea.load(bytes)) a.ok = false;

@@ -476,6 +476,8 @@ void Theatre::counters(View& v, Game& g) {
         } else if (u.gone_()) continue;
         if (cell < 0) continue;
         p.x = gr.mapX(cell), p.y = gr.mapY(cell), p.shown = true;
+        // On board it is where its ships are.
+        if (!p.told) app::aboard(g, int(i), p.x, p.y);
         if (next >= 0) { double f = double(u.gone) / 1000; p.x += (gr.mapX(next) - p.x) * f, p.y += (gr.mapY(next) - p.y) * f; }
         // Close up its companies take over.
         if (below[i] && !p.told) p.alpha *= ramp(float(Game::kHandOverNear), float(Game::kHandOverFar), dist);

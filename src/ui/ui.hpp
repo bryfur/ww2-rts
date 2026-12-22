@@ -162,6 +162,7 @@ private:
     int asking_ = -1;                                          // the headquarters the slip under the clock speaks for
     int previewCell_ = -1, previewUnit_ = -1;
     campaign::Reply preview_;
+    app::Crossing oversea_;                                     // what it would be by sea, where no way leads by land
     int warScroll_ = 0, page_ = 0;                             // of the diary: 0 news, 1 losses, 2 the clock, 3 the fights
     bool aloft_ = false;                                       // the papers are the war's, not the battle's
     std::vector<News> news_;

@@ -51,6 +51,7 @@ std::string Ui::doing(const app::Game& g, const Unit& u) const {
     const std::string here = u.cell >= 0 ? at(near(g, r.mapX(u.cell), r.mapY(u.cell))) : "";
     const std::string there = k.target >= 0 ? to(near(g, r.mapX(k.target), r.mapY(k.target))) : here;
     std::string s;
+    if (const std::string s_ = app::crossingNow(g, int(&u - c.units.data())); !s_.empty()) return s_;
     if (u.state == State::Mobilising) return "Mobilising " + here + (u.ready > c.hour ? ", ready on " + dateOf(u.ready / 24) : "") + ".";
     if (u.state == State::Routed) s = "In flight " + here + ".";
     else if (u.state == State::Withdrawing) s = "Giving way " + here + ".";
@@ -110,7 +111,8 @@ const battlefield::Clash* Ui::fight(const app::Game&, int unit) const {
 Spot Ui::middle(const app::Game& g, const std::vector<int>& units) const {
     Spot s{};
     double n = 0;
-    for (int i : units) if (int cell = sighted(i) ? sighted(i)->cell : g.war->units[size_t(i)].cell; cell >= 0) s.x += g.war->ground->mapX(cell), s.y += g.war->ground->mapY(cell), ++n;
+    for (int i : units) if (double x, y; !sighted(i) && app::aboard(g, i, x, y)) s.x += x, s.y += y, ++n;
+    else if (int cell = sighted(i) ? sighted(i)->cell : g.war->units[size_t(i)].cell; cell >= 0) s.x += g.war->ground->mapX(cell), s.y += g.war->ground->mapY(cell), ++n;
     if (n) s.x /= n, s.y /= n;
     return s;
 }
@@ -521,7 +523,7 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
         Spot at;
         for (int k : g.formations) if (k < kStaff && commanded(g, k) && previewUnit_ < 0) previewUnit_ = k;
         const int cell = previewUnit_ >= 0 && p.v.pick(mx_, my_, at.x, at.y) ? g.war->ground->cellAt(at.x, at.y) : -1;
-        if (cell != previewCell_) previewCell_ = cell, preview_ = g.war->consider(previewUnit_, tool_ == Tool::Attack ? Mission::Attack : Mission::Hold, cell);
+        if (cell != previewCell_) previewCell_ = cell, preview_ = g.war->consider(previewUnit_, tool_ == Tool::Attack ? Mission::Attack : Mission::Hold, cell), oversea_ = !preview_ && preview_.answer == Answer::NoWay && cell >= 0 ? app::crossing(g, previewUnit_, cell) : app::Crossing{};
     } else previewCell_ = -1;
     warTag(p, g);
     modals(p, g);
@@ -1065,7 +1067,8 @@ void Ui::warTag(Paint& p, app::Game& g) {
     if (p.v.time - refusedAt_ < 1.8 && !refusal_.empty()) a = refusal_, ink = kRed;
     else if (!hint_.empty()) a = capital(std::exchange(hint_, ""));
     else if (previewUnit_ >= 0 && previewCell_ >= 0) {
-        if (!preview_) a = capital(campaign::words(preview_.answer)), ink = kRed;
+        if (!preview_ && oversea_.ok) a = oversea_.title, b = oversea_.words;
+        else if (!preview_) a = capital(oversea_.no.empty() ? campaign::words(preview_.answer) : oversea_.no), ink = kRed;
         else {
             a = capital(g.war->place(previewCell_)), b = "sets off in " + hours(preview_.arrives) + ", " + (preview_.odds > 0 ? hours(std::max(1, preview_.contact)) + " to the enemy" : hours(preview_.march) + " on the road");
             if (preview_.odds > 0) b += ", " + odds(preview_.odds);

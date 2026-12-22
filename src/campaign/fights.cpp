@@ -66,26 +66,45 @@ std::vector<uint8_t> camps(const Campaign& c) {
 // ---- Time -----------------------------------------------------------------------------------------------------
 void Fights::until(int tick, int threads) {
     // The slowest first, so that nobody waits for one that was begun last.
-    std::vector<std::pair<int, size_t>> work;
-    for (size_t i = 0; i < list.size(); ++i) if (list[i].battle->tick < tick) work.push_back({-list[i].battle->toil(), i});
-    std::sort(work.begin(), work.end());
-    std::atomic<size_t> next{0};
-    auto run = [&] {
-        for (size_t k; (k = next++) < work.size();) {
-            Fight& f = list[work[k].second];
-            while (f.battle->tick < tick) {
-                f.battle->step();
-                f.contact += f.battle->inContact();
-                int fired = 0;
-                if (f.battle->inContact()) for (auto& m : f.battle->companies) fired += m.fired;
-                if (fired) f.shot = f.battle->tick, f.firing += fired;
-            }
-        }
-    };
-    std::vector<std::thread> pool;
-    for (int t = 1; t < std::min(threads, int(work.size())); ++t) pool.emplace_back(run);
+    work_.clear(), at_ = 0, to_ = tick;
+    for (size_t i = 0; i < list.size(); ++i) if (list[i].battle->tick < tick) work_.push_back({-list[i].battle->toil(), i});
+    std::sort(work_.begin(), work_.end());
+    const int hands = std::min(threads, int(work_.size())) - 1;
+    if (hands > 0) {
+        while (int(crew_.size()) < hands) crew_.emplace_back([this] { help(); });
+        std::lock_guard lock(mutex_);
+        ++round_, wanted_ = hands;
+    }
+    if (hands > 0) wake_.notify_all();
     run();
-    for (auto& t : pool) t.join();
+    if (hands > 0) {
+        std::unique_lock lock(mutex_);
+        wanted_ = 0;                                            // who has not woken up by now is not needed any more
+        rest_.wait(lock, [&] { return !busy_; });
+    }
+}
+void Fights::run() {
+    for (size_t k; (k = at_++) < work_.size();) {
+        Fight& f = list[work_[k].second];
+        while (f.battle->tick < to_) {
+            if (f.watched && f.battle->tick == to_ - 1) { if (f.before) *f.before = *f.battle; else f.before = std::make_shared<sim::Battle>(*f.battle); }
+            f.battle->step();
+            f.contact += f.battle->inContact();
+            int fired = 0;
+            if (f.battle->inContact()) for (auto& m : f.battle->companies) fired += m.fired;
+            if (fired) f.shot = f.battle->tick, f.firing += fired;
+        }
+    }
+}
+void Fights::help() {
+    std::unique_lock lock(mutex_);
+    for (int seen = 0;;) {
+        wake_.wait(lock, [&] { return quit_ || (wanted_ > 0 && round_ != seen); });
+        if (quit_) return;
+        seen = round_, --wanted_, ++busy_;
+        lock.unlock(), run(), lock.lock();
+        if (!--busy_) rest_.notify_all();
+    }
 }
 int Fights::minute(int threads) {
     int tick = 0;
@@ -117,6 +136,7 @@ void Fights::finish(Campaign& c) {
             for (auto& m : j.f.members) if (Unit& u = c.units[size_t(m.unit)]; u.state == State::Away) u.state = u.was;
             continue;
         }
+        j.f.before.reset();                                     // other people, perhaps other ground
         if (j.changed) recount(c, j.f);
         if (Fight* f = find(j.f.id)) *f = std::move(j.f); else list.push_back(std::move(j.f));
     }
@@ -128,7 +148,12 @@ void Fights::finish(Campaign& c) {
     for (auto& f : list) for (auto& m : f.battle->companies) companies += !m.gone();
     tally.most = std::max(tally.most, int(list.size())), tally.companies = std::max(tally.companies, companies);
 }
-Fights::~Fights() { for (auto& t : pool_) t.join(); }
+Fights::~Fights() {
+    for (auto& t : pool_) t.join();
+    { std::lock_guard lock(mutex_); quit_ = true; }
+    wake_.notify_all();
+    for (auto& t : crew_) t.join();
+}
 
 // ---- Books ----------------------------------------------------------------------------------------------------
 void Fights::recount(const Campaign& c, Fight& f) {
@@ -236,6 +261,15 @@ void Fights::part(Campaign& c) {
         if (sides[0] && sides[1] && (f.battle->tick - f.shot < kQuiet || c.night())) continue;
         for (auto& m : f.members) if (m.here) dismiss(c, f, m, home);
         ++tally.closed;
+        int any = 0;
+        for (auto& m : f.members) any += m.men - m.menNow;
+        for (int s = 0; s < 2 && any; ++s) {                    // each side hears of its own losses, if there were any
+            int men = 0, lost = 0, first = -1;
+            for (auto& m : f.members) if (int(m.side) == s) { men += m.men, lost += m.men - m.menNow; if (first < 0) first = m.unit; }
+            if (first < 0) continue;
+            auto round = [](int n) { return std::to_string(n < 1000 ? n / 10 * 10 : n / 100 * 100); };
+            c.tell(Event::Fought, c.units[size_t(first)].nation, f.cell, lost > 1500 || men > 40000 ? 2 : 1, "The battle " + f.name + " is over: " + round(lost) + " of our " + round(men) + " men lost", true).unit = first;
+        }
         char line[400];
         int men[2] = {}, lost[2] = {}, tanks[2] = {}, n[2] = {};
         for (auto& m : f.members) { const int s = int(m.side); ++n[s], men[s] += m.men, lost[s] += m.men - m.menNow, tanks[s] += m.tanks - m.tanksNow; }

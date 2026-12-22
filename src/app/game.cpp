@@ -35,7 +35,7 @@ bool View::pick(float sx, float sy, double& x, double& y) const {
     return false;
 }
 
-double Game::minutes() const { return now_ ? before_->tick + fraction_ * (now_->tick - before_->tick) : clock_; }
+double Game::minutes() const { return tick_ - 1 + fraction_; }
 
 bool Game::adopt(int hq, size_t option) {
     if (!now_ || hq < 0 || size_t(hq) >= now_->headquarters.size() || option >= now_->headquarters[size_t(hq)].options.size() || now_->headquarters[size_t(hq)].side != player) return false;
@@ -64,22 +64,27 @@ bool Game::startMokra(map::World& world) {
     return true;
 }
 void Game::enter(std::unique_ptr<sim::Battle> b, const scenario::Scene& where, std::string name) {
-    before_ = std::make_shared<sim::Battle>(*b), now_ = std::move(b), scene = where, place = std::move(name), ++battles;
-    fraction_ = 1, stopped_ = -1, selected.clear(), marks.clear(), drawn.clear(), hovered = -1;
+    tick_ = b->tick, fraction_ = 1, stopped_ = -1;
+    auto before = std::make_shared<sim::Battle>(*b);
+    leave(), table(Stand::kBattle + battles + 1, std::move(before), std::move(b), where, name);
+}
+void Game::table(int key, std::shared_ptr<sim::Battle> before, std::shared_ptr<sim::Battle> now, const scenario::Scene& where, const std::string& name) {
+    if (!now) return leave();
+    if (!now_ || key != key_) ++battles, selected.clear(), marks.clear(), drawn.clear(), hovered = -1, stopAt = 0;
+    before_ = std::move(before), now_ = std::move(now), scene = where, place = name, key_ = key;
     present();
 }
 void Game::present() {
     if (table_) stands.erase(stands.begin()), table_ = false;
     if (!now_) return;
     Stand s;
-    s.key = Stand::kBattle + battles, s.before = before_, s.now = now_, s.between = float(fraction_), s.scene = scene, s.fought = true, s.name = place;
+    s.key = key_, s.before = before_, s.now = now_, s.between = float(fraction_), s.scene = scene, s.fought = true, s.name = place;
     stands.insert(stands.begin(), std::move(s)), table_ = true;
 }
 void Game::leave() {
     if (!now_) return;
-    clock_ = minutes();
-    now_.reset(), before_.reset();
-    selected.clear(), marks.clear(), drawn.clear(), hovered = -1, handOver = false, stopAt = 0, fraction_ = 1;
+    now_.reset(), before_.reset(), key_ = -1;
+    selected.clear(), marks.clear(), drawn.clear(), hovered = -1, handOver = false, stopAt = 0;
     present();
 }
 bool Game::order(int company, sim::Order o, double mapX, double mapY) {
@@ -137,15 +142,14 @@ bool Game::plan(int battalion, std::vector<sim::Task> p, std::vector<sim::Cue> c
 }
 void Game::advance(double real) {
     if (paused) return;
-    if (!now_) { clock_ += real * speed, reel.run(clock_ * 60, speed * 60); return; }
     fraction_ += real * speed;
     auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(8);       // the clock slows before the picture does
     while (fraction_ >= 1) {
-        if (now_->tick == stopAt && stopped_ != stopAt) { stopped_ = stopAt, paused = true, fraction_ = 1; break; }
-        *before_ = *now_;
-        now_->step();
-        fraction_ -= 1;
-        for (auto& f : onMinute) f(*before_, *now_);
+        if (now_ && tick_ == stopAt && stopped_ != stopAt) { stopped_ = stopAt, paused = true, fraction_ = 1; break; }
+        if (runner) { if (!runner(tick_ + 1)) { fraction_ = std::min(fraction_, 0.9999); break; } }
+        else if (now_) *before_ = *now_, now_->step();
+        ++tick_, fraction_ -= 1;
+        if (now_) for (auto& f : onMinute) f(*before_, *now_);
         if (paused) { fraction_ = 0; break; }                   // something has happened that the player wants to see
         if (std::chrono::steady_clock::now() > until) { fraction_ = std::min(fraction_, 0.999); break; }
     }

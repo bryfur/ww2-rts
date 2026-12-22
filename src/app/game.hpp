@@ -2,6 +2,7 @@
 // listen. Layers never talk to each other directly; they go through Game.
 #pragma once
 #include "pace.hpp"
+#include "paper.hpp"
 #include "render/terrain.hpp"
 #include "render/text.hpp"
 #include "scenario/mokra.hpp"
@@ -80,6 +81,11 @@ public:
     bool paused = true;
     int stopAt = 0;                                             // pause once this tick has been shown; 0 for never. onMinute may pause too
     void advance(double realSeconds);                           // called once a frame, before drawing
+    // Brings the whole war to this minute, one after the last: the campaign layer sets it. False: its divisions are still being
+    // placed for the hour, and the clock waits; the picture goes on. When `patient`, it does not come back before it is done.
+    std::function<bool(int tick)> runner;
+    bool patient = false;                                       // for scripts and pictures: no frame to be kept, and the same war every time
+    int tick() const { return tick_; }                          // the minute the war has been brought to; what is shown lies in the minute before it
     // Called after every minute with before() and now(), for layers that remember what happened. That minute is only about
     // to be shown: whoever tells the player of it tells what before() knows, which he has seen.
     std::vector<std::function<void(const sim::Battle&, const sim::Battle&)>> onMinute;
@@ -122,7 +128,7 @@ public:
     bool save(const std::string& name, const std::string& line, std::string& error);
     bool load(const std::string& path, std::string& error);     // a file that is refused changes nothing
     void newWar();                                              // back to the eve of it
-    void clock(double minutes) { leave(), clock_ = minutes; }
+    void clock(int tick) { leave(), tick_ = tick, fraction_ = 1; }
     bool front = false;                                         // begin with the front page
     float paper = 1;                                            // size of papers, counters and letters
 
@@ -131,8 +137,29 @@ public:
     // result; the interface only asks: for the fight a division of ours is in, or to give a battle back to the staffs.
     void enter(std::unique_ptr<sim::Battle> b, const scenario::Scene& where, std::string name);
     void leave();                                               // the clock runs on
+    // Another battle on the table, or the same as it stands now: nothing is copied, stepped or stopped by it. Both must stay as they are
+    // until this is called again. Null: an empty table.
+    void table(int key, std::shared_ptr<sim::Battle> before, std::shared_ptr<sim::Battle> now, const scenario::Scene& where, const std::string& name);
+    int tableKey() const { return now_ ? key_ : -1; }
+    std::shared_ptr<sim::Battle> laid(bool before = false) const { return before ? before_ : now_; }        // for the campaign layer, which steps it
     std::string place;                                          // where it is fought: "Mokra"
     int battles = 0;                                            // so far; layers notice a new one by it
+    // Many battles at once. The one on the table is only the one that papers and orders act on: now(), before(), scene, place,
+    // order(), plan(), guns(). Which one that is opens, closes and changes nothing. Keys are Stand::key's, kBattle + the battle's
+    // number, which it keeps as long as it is open, and in saves.
+    struct Fight {                                              // the campaign layer lists every open battle here, hourly, the greatest first
+        int key = -1;
+        std::string name;                                       // "Mokra"
+        int cell = -1, hour = 0;                                // the war's square, and the hour it was opened
+        std::vector<int> ours, theirs;                          // Campaign::units. Theirs are the truth: show sightings() instead
+        struct Side { int men = 0, tanks = 0, menNow = 0, tanksNow = 0; } us, them;       // when each division came in, those that left included; as last booked
+        bool mine = false;                                      // the player commands: our headquarters there do not plan
+    };
+    std::vector<Fight> fights;
+    int focus = -1;                                             // the interface asks for this battle on the table; -1: none. The campaign layer clears it when that battle has closed
+    struct Command { int key; bool mine; };                     // our headquarters there give no orders of their own, or do again; given back, what the player held is released
+    std::vector<Command> commands;                              // asked by the interface, done by the campaign layer between two minutes
+    // Before that: one battle at a time. These two go when every fight is a battle.
     int takeOver = -1;                                          // a campaign division
     bool handOver = false;
     scenario::Scene scene;                                      // where the battle's ground lies on the map
@@ -147,6 +174,8 @@ public:
     std::vector<Stand> stands;
     bool loading = false;                                       // somebody who should be among them is still being worked out
     std::vector<Outfit> outfits;                                  // of all armies; never changes once the layers are up
+    std::vector<Paper> papers;                                  // open ones, of everybody; see paper.hpp
+    std::vector<PaperAnswer> answers;                           // given by the player, until their owners take them
     bool sheet = false;                                         // a paper covers the map: the keys do not move it
     // The war above the battles. The campaign layer runs it and sets this; null without one. The player's orders go straight to it.
     campaign::Campaign* war = nullptr;
@@ -177,7 +206,7 @@ private:
     std::shared_ptr<sim::Battle> now_, before_;
     double fraction_ = 1;
     int stopped_ = -1;
-    double clock_ = 285;                                        // minutes, when no battle is loaded; it began at a quarter to five
+    int tick_ = 285, key_ = -1;                                 // it began at a quarter to five
 };
 
 class Layer {

@@ -366,6 +366,7 @@ int App::run(const Options& o) {
     for (auto& l : layers_) game_.layers.push_back(l.get());
     game_.world = &world_, game_.front = o.front || (screen && !o.trace && o.advance <= 0);
     { app::View v = view(0); for (auto& l : layers_) l->init(v, game_); }
+    game_.patient = o.advance > 0 || !o.play.empty() || !o.shots.empty();
     if (o.advance > 0) { game_.paused = false; for (int i = 0; i < int(o.advance * 4); ++i) game_.advance(0.25); game_.paused = true; }
     map::project(20, 52, cam_.x, cam_.y);
     cam_.dist = goal_ = 5.2e6;

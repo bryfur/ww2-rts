@@ -13,6 +13,8 @@
 #include "deploy.hpp"
 #include "savefile.hpp"
 #include <atomic>
+#include <condition_variable>
+#include <mutex>
 #include <thread>
 
 namespace battlefield {
@@ -34,6 +36,9 @@ struct Fight {
         int ammo = 0;                               // Unit::ammo as last booked: what is above it has come up since
     };
     std::vector<Member> members;
+    // For drawing: with `watched` the battle as it was a minute ago is kept as well. Changes no result.
+    bool watched = false;
+    std::shared_ptr<sim::Battle> before;
     struct Count { int men = 0, tanks = 0, broken = 0, wrecked = 0, guns = 0, taken = 0, shells = 0; };
     std::vector<Count> counts;                      // of each share, as last booked
     int64_t contact = 0, firing = 0;                // company-minutes in touch with an enemy, and with weapons going: for measuring, not saved
@@ -90,7 +95,17 @@ private:
     void build(const campaign::Campaign& c, Job& job);
     std::vector<Job> jobs_;
     std::atomic<size_t> next_{0}, done_{0};
-    std::vector<std::thread> pool_;
+    std::vector<std::thread> pool_;                             // making fields
+    // Hands for until(): asleep between calls, for a game asks for a minute at a time.
+    void run();
+    void help();
+    std::vector<std::thread> crew_;
+    std::mutex mutex_;
+    std::condition_variable wake_, rest_;
+    std::vector<std::pair<int, size_t>> work_;
+    std::atomic<size_t> at_{0};
+    int to_ = 0, round_ = 0, busy_ = 0, wanted_ = 0;
+    bool quit_ = false;
     std::shared_ptr<const campaign::Campaign> then_;            // the war as it was when the fields were begun
     bool begun_ = false;
     void dismiss(campaign::Campaign& c, Fight& f, Fight::Member& m, campaign::Outcome& home);

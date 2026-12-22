@@ -214,14 +214,14 @@ def hs123():
     return exact(g, 8.33, 10.50).build('aircraft')
 
 
-def parasol(name, coat, Z, span, chord, length, wingz, secs, cowl, glass, marks, prop, struts, wheels_, tail, spats=False, sweep=0., mast=True, bare=False):
+def parasol(name, coat, Z, span, chord, length, wingz, secs, cowl, glass, marks, prop, struts, wheels_, tail, spats=False, sweep=0., mast=True, bare=False, more=None):
     """High-wing scouts: the wing on struts above the body, fixed wheels, two men looking down."""
     g = Model(name, coat); h = g.part('hull')
     loft(h, secs, 'paint', 14); hw = half_width(secs)
     if cowl: radial(h, *cowl[:1], 0, Z + cowl[1], cowl[2], cowl[3], 'paint' if not bare else 'paint2')
     if glass: loft(h, glass, 'canopy', 10, smooth=False); hoops(h, glass, [q[0] for q in glass[1:-1]] + [(a[0] + b[0]) / 2 for a, b in zip(glass[1:-1], glass[2:-1])], .016)
     y = span / 2
-    w = Wing([(.02, chord[0], chord[1], wingz, .12), (y * .55, chord[0] - sweep * .5, chord[2], wingz + .06, .12), (y * .88, chord[0] - sweep, chord[3], wingz + .12, .11), (y, chord[0] - sweep - .25, chord[3] * .55, wingz + .13, .09)]); w.draw(h, 'paint'); marks(h, w, hw)
+    w = Wing([(.0, chord[0], chord[1], wingz, .12), (y * .55, chord[0] - sweep * .5, chord[2], wingz + .06, .12), (y * .88, chord[0] - sweep, chord[3], wingz + .12, .11), (y, chord[0] - sweep - .25, chord[3] * .55, wingz + .13, .09)]); w.draw(h, 'paint'); marks(h, w, hw)
     for s in (-1, 1):
         a, b, u = struts
         for q in (0, 1): h.beam((a - q * .95, s * .38, Z - .30), (chord[0] - .35 - q * .85, s * u, wingz - .05), .13, .045, 'paint2'); h.beam((a - q * .8, s * .34, Z + .42), (chord[0] - .4 - q * .8, s * .55, wingz - .06), .07, .035, 'paint2')
@@ -232,6 +232,7 @@ def parasol(name, coat, Z, span, chord, length, wingz, secs, cowl, glass, marks,
     fin(h, [(x + .9, tz), (x + .15, tz + fz * .75), (x - .15, tz + fz), (x - .55, tz + fz * .95), (x - .85, tz + fz * .55), (x - .85, tz - .15), (x + .3, tz - .05)], .09, 'paint'); tailplane(h, half, x + .95, c, c * .66, tz + .05, struts=-.35)
     h.beam((x + .2, 0, tz - .3), (x + .0, 0, tz - .72), .05, .05, 'paint2'); wheel_of(h, (x - .02, 0, tz - .76), .14, .09)
     propeller(g, prop[0], prop[1], blades=prop[2], spin=prop[3], chord=.23, mat=prop[4] if len(prop) > 4 else 'blade')
+    if more: more(h)
     if mast: h.tube((glass[0][0] + .1 if glass else -1.2, 0, Z + .75), ((glass[0][0] if glass else -1.2) - .7, 0, Z + .95), .02, 'steel', n=5)
     stands(h, wheels_[0], 11); g.place('seat_1', (.2, 0, Z + .1)); g.place('seat_2', (-1.0, 0, Z + .1)); g.place('muzzle_mg', (-1.9, 0, Z + .95), (-1, 0, .2))
     return exact(g, length, span).build('aircraft')
@@ -287,9 +288,9 @@ def ju52(name='Ju52', bomber=False):
     return exact(g, 18.90, 29.25).build('aircraft')
 
 
-def pzl11():
+def pzl11(name='P11', L=7.55, S=10.72):
     """PZL P.11c: span 10.72, length 7.55, height 2.85; the gull wing leaves the pilot a free view. Khaki above, light blue below; chequers set unevenly on the wings."""
-    g = Model('P11', paints(KHAKI, POLISHBLUE, line=1.30))
+    g = Model(name, paints(KHAKI, POLISHBLUE, line=1.30))
     h = g.part('hull'); Z = 1.62
     secs = [(-4.75, Z + .30, .05, .10, .12), (-3.6, Z + .24, .18, .24, .28), (-2.0, Z + .12, .34, .38, .44), (-.6, Z + .04, .44, .50, .52), (.8, Z, .47, .50, .54), (1.6, Z, .50, .50, .50)]
     loft(h, secs, 'paint', 14); hw = half_width(secs)
@@ -305,7 +306,7 @@ def pzl11():
         with h.levels(0, 1): chequer(lambda o, m, k, s=s: h.shell([(x, s * (.055 + .003 * k), z) for x, z in o], [list(range(4)) if s < 0 else list(range(4))[::-1]], m, None, False), (-4.62, Z + .68), .17, s)
     tailplane(h, 1.65, -3.55, 1.15, .75, Z + .40, struts=-.32); h.beam((-4.0, 0, Z), (-4.35, 0, Z - .36), .05, .06, 'steel'); propeller(g, (2.50, 0, Z), 1.35, blades=2, spin=(.34, .17), chord=.22, hub='paint'); stands(h, .85, 12)
     g.place('muzzle_mg', (1.7, .45, Z + .1)); g.place('seat_1', (-.7, 0, Z + .1))
-    return exact(g, 7.55, 10.72).build('aircraft')
+    return exact(g, L, S).build('aircraft')
 
 
 def pzl23():

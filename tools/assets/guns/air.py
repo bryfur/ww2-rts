@@ -285,7 +285,7 @@ def hoops(h, can, xs, r=.018, mat='paint', over=1.012):
 
 
 def tailplane(h, y, x, c0, c1, z, t=.10, struts=None, dihedral=0.):
-    w = Wing([(.03, x, c0, z, t), (y * .82, x - (c0 - c1) * .45, c0 + (c1 - c0) * .8, z + dihedral * .82, t * .9), (y, x - (c0 - c1) * .9, c1 * .72, z + dihedral, t * .8)])
+    w = Wing([(.0, x, c0, z, t), (y * .82, x - (c0 - c1) * .45, c0 + (c1 - c0) * .8, z + dihedral * .82, t * .9), (y, x - (c0 - c1) * .9, c1 * .72, z + dihedral, t * .8)])
     w.draw(h, 'paint')
     for s in (-1, 1) if struts else (): h.beam((x - c0 * .4, s * y * .55, z - .035 + dihedral * .55), (x - c0 * .4, s * .12, z + struts), .06, .03, 'paint2')
     return w

@@ -28,6 +28,7 @@ struct Options {
     int width = 1920, height = 1080, samples = 4;
     bool validate = false, trace = false, staff = false, front = false, bench = false, hud = true, bare = false, still = false, windowed = false, battle = true;
     double hour = -1;                                   // light and weather of this hour since midnight before 1 September 1939, for pictures; -2: a fair afternoon
+    bool companies = std::getenv("WW2_COMPANIES") != nullptr;      // the whole war as battles of companies
     double advance = 0;                                 // minutes to run the battle before a screenshot
     double seconds = 0;                                 // close the window by itself after this long
     std::vector<Shot> shots, look;                      // look: where to begin, one at most
@@ -363,7 +364,7 @@ int App::run(const Options& o) {
         models_.fine = gpu_.small ? 0.6f : 1.6f;                    // finer levels reach further on a real graphics card
         if (planting_.init(models_.pack(), world_, "data/map/plants.tsv") && !std::getenv("WW2_OLD_TREES")) terrain_.plant(&models_, &planting_);
     }
-    game_.staff = o.staff;
+    game_.staff = o.staff, game_.companies = o.companies;
     game_.trace = o.trace || !o.play.empty() || !o.targets.empty();
     if (o.battle) scenario::villages(world_);
     labels_.init(world_);
@@ -373,6 +374,7 @@ int App::run(const Options& o) {
     for (auto& l : layers_) game_.layers.push_back(l.get());
     game_.world = &world_, game_.front = o.front || (screen && !o.trace && o.advance <= 0);
     { app::View v = view(0); for (auto& l : layers_) l->init(v, game_); }
+    game_.patient = o.advance > 0 || !o.play.empty() || !o.shots.empty();
     if (o.advance > 0) { game_.paused = false; for (int i = 0; i < int(o.advance * 4); ++i) game_.advance(0.25); game_.paused = true; }
     map::project(20, 52, cam_.x, cam_.y);
     cam_.dist = goal_ = 5.2e6;
@@ -468,6 +470,7 @@ int main(int argc, char** argv) {
         else if (a == "--hour") o.hour = std::atof(value());
         else if (a == "--fair") o.hour = -2;
         else if (a == "--advance") o.advance = std::atof(value());
+        else if (a == "--companies") o.companies = true;
         else if (a == "--no-battle") o.battle = false;
         else if (a == "--still") o.still = true;                       // pictures that can be compared bit by bit
         else if (a == "--windowed") o.windowed = true;
@@ -487,7 +490,7 @@ int main(int argc, char** argv) {
             } else if (sscanf(value(), "%255[^:]:%lf:%lf:%lf:%lf:%lf", file, &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 4) { fprintf(stderr, "--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
             s.file = file, o.shots.push_back(s);
         } else {
-            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--look LON:LAT:DISTANCE[:YAW[:TILT]]] [--tell SECONDS] [--seconds N] [--advance MINUTES] [--no-battle] [--no-hud] [--bare] [--hour N | --fair] [--still] [--validate] [--trace] [--staff] [--front] [--play SCRIPT] [--targets FILE]\n");
+            fprintf(stderr, "ww2 [--data DIR] [--size WxH] [--samples 1|2|4] [--windowed] [--bench] [--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]]... [--look LON:LAT:DISTANCE[:YAW[:TILT]]] [--tell SECONDS] [--seconds N] [--advance MINUTES] [--companies] [--no-battle] [--no-hud] [--bare] [--hour N | --fair] [--still] [--validate] [--trace] [--staff] [--front] [--play SCRIPT] [--targets FILE]\n");
             return 2;
         }
     }

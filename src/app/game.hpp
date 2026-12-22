@@ -96,6 +96,14 @@ public:
     bool paused = true;
     int stopAt = 0;                                             // pause once this tick has been shown; 0 for never. onMinute may pause too
     void advance(double realSeconds);                           // called once a frame, before drawing
+    // Brings the whole war to this second, a beat or a full minute after the last: the campaign layer sets it. False: its divisions
+    // are still being placed for the hour, and the clock waits; the picture goes on. When `patient`, it does not come back before it is done.
+    std::function<bool(int seconds)> runner;
+    std::function<void()> settle;                               // the fields being made are finished first: an order must not go to a battle that is about to be replaced
+    bool companies = false;                                     // a new war is fought by companies everywhere (ww2 --companies); else by the theatre's rules, with one battle led in person
+    bool patient = false;                                       // for scripts and pictures: no frame to be kept, and the same war every time
+    int seconds() const { return seconds_; }                    // to where the war has been brought; what is shown lies in the beat or minute before it
+    int tick() const { return seconds_ / 60; }
     // Called whenever before() and now() have moved on, with both; and once more when a minute has been completed. What lies
     // between them is only about to be shown: whoever tells the player of it tells what before() knows, which he has seen.
     std::vector<std::function<void(const sim::Battle&, const sim::Battle&)>> onBeat, onMinute;
@@ -138,7 +146,7 @@ public:
     bool save(const std::string& name, const std::string& line, std::string& error);
     bool load(const std::string& path, std::string& error);     // a file that is refused changes nothing
     void newWar();                                              // back to the eve of it
-    void clock(double minutes) { leave(), clock_ = minutes; }
+    void clock(int seconds) { leave(), seconds_ = seconds, fraction_ = 1; }
     bool front = false;                                         // begin with the front page
     float paper = 1;                                            // size of papers, counters and letters
 
@@ -147,6 +155,11 @@ public:
     // result; the interface only asks: for the fight a division of ours is in, or to give a battle back to the staffs.
     void enter(std::unique_ptr<sim::Battle> b, const scenario::Scene& where, std::string name);
     void leave();                                               // the clock runs on
+    // Another battle on the table, or the same as it stands now: nothing is copied, stepped or stopped by it. Both must stay as they are
+    // until this is called again. Null: an empty table.
+    void table(int key, std::shared_ptr<sim::Battle> before, std::shared_ptr<sim::Battle> now, const scenario::Scene& where, const std::string& name);
+    int tableKey() const { return now_ ? key_ : -1; }
+    std::shared_ptr<sim::Battle> laid(bool before = false) const { return before ? before_ : now_; }        // for the campaign layer, which steps it
     std::string place;                                          // where it is fought: "Mokra"
     int battles = 0;                                            // so far; layers notice a new one by it
     // Many battles at once. The one on the table is only the one that papers and orders act on: now(), before(), scene, place,
@@ -221,7 +234,7 @@ private:
     std::shared_ptr<sim::Battle> now_, before_;
     double fraction_ = 1;
     int stopped_ = -1;
-    double clock_ = 285;                                        // minutes, when no battle is loaded; it began at a quarter to five
+    int seconds_ = 285 * 60, span_ = 60, key_ = -1;             // it began at a quarter to five; the last step was a minute, or a beat
 };
 
 class Layer {

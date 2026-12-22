@@ -279,7 +279,8 @@ void Terrain::reworn(uint64_t tile) {
     t.shown = std::move(now);
 }
 
-float Terrain::groundAt(double x, double y) const {
+float Terrain::groundAt(double x, double y) const { return landAt(x, y) + earth.at(x, y); }
+float Terrain::landAt(double x, double y) const {
     for (int l = kFinest; l >= 0; --l) {
         double u = (x - kX0) / tileSize(l), v = (y - kY0) / tileSize(l);
         if (u < 0 || v < 0 || u >= (1 << l) || v >= (1 << l)) return 0;
@@ -291,7 +292,7 @@ float Terrain::groundAt(double x, double y) const {
         const int i = std::min(kGrid - 1, int(fx)), j = std::min(kGrid - 1, int(fy));
         const auto p = float(fx - i), q = float(fy - j);
         const float a = c[j * kSide + i], e = c[j * kSide + i + 1], n = c[(j + 1) * kSide + i], z = c[(j + 1) * kSide + i + 1];
-        return (p + q <= 1 ? a + (e - a) * p + (n - a) * q : z + (n - z) * (1 - p) + (e - z) * (1 - q)) + earth.at(x, y);
+        return p + q <= 1 ? a + (e - a) * p + (n - a) * q : z + (n - z) * (1 - p) + (e - z) * (1 - q);
     }
     return 0;
 }

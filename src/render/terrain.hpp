@@ -56,6 +56,7 @@ public:
     void own(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint8_t* cells);
     Textures land() const { return land_; }         // the set of shaders/land.glsl: the shadow map is in it
     Textures sunless() const { return sunless_; }   // for the sun's own pass, where the shadow map may not be bound: the heights, and what is dug, at binding 1
+    float landAt(double x, double y) const;         // the same without what is dug: for whoever adds dugBy() of shaders/land.glsl on the graphics card
     float groundAt(double x, double y) const;       // metres; the very surface that is drawn, of the finest tile loaded there, and what is dug in it
     bool settled() const { return pending_ == 0 && fading_ == 0 && bridges_.settled() && (frame.dist > 9000 || earth.done()); }     // everything wanted is in
 

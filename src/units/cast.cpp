@@ -158,7 +158,8 @@ static void onFoot(Cast& c, Maker& k, const std::string& service, const std::str
         const bool woman = luck() < 0.55f;
         const char* who = woman ? "fleeing woman" : "fleeing man";
         if (what < 0.24f && men > 1) {                          // the child has its right hand in somebody's left
-            one(who, x, y, "Walk", "LookSky", "Shield"), one(luck() < 0.5f ? "fleeing boy" : "fleeing girl", x - 0.05f, y + 0.46f, "ChildLed", "StandEasy", "Huddle"), men -= 2;
+            const int by = one(who, x, y, "Walk", "LookSky", "Shield"), child = one(luck() < 0.5f ? "fleeing boy" : "fleeing girl", -0.05f, 0.46f, "ChildLed", "StandEasy", "Huddle");
+            c.items[size_t(child)].host = int16_t(by), c.items[size_t(child)].hosted = 7, men -= 2;
         } else if (what < 0.50f) one(who, x, y, "CarryBundle", "SitDown", "Huddle"), --men;
         else if (what < 0.62f && woman) one(who, x, y, "CarryChild", "CarryChild", "Shield"), --men;
         else if (what < 0.72f) one(who, x, y, "PushCart", "PushCart", "PushCart"), --men;

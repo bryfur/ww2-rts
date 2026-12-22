@@ -446,6 +446,7 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
         p.hide = it.inside && s.form == Column;
         if (it.hosted >> s.form & 1) {
             const Place& q = places_[size_t(it.host)];
+            if (it.walks && it.seat == kClips && s.suppression > 600) a = {0.35f, 0};      // the child that is led: before her, under her arms
             if (s.form == Column && s.led) {                    // round the bend after what draws it
                 p.arc = q.arc, p.left = q.left, p.hx = q.hx + a.x, p.hy = q.hy + a.y;
                 const Spot u = onRoad(s, p, 0, p.h), v = onRoad(s, p, 1, p.h);
@@ -1315,6 +1316,7 @@ void Field::begin(const sim::Battle& now, const sim::Battle* after, bool keep) {
         t.cast = i < dress.size() && dress[i] ? dress[i] : &castOf(c.type, c.side), t.out.assign(t.cast->items.size(), 0), t.men = t.cast->men;
         t.seed = 2166136261u;
         for (const char ch : c.name) t.seed = (t.seed ^ uint8_t(ch)) * 16777619u;
+        if (c.name.empty()) t.seed = hashOf(t.seed, uint32_t(i));       // groups on the roads have no names, and are not the same people
         if (t.cast->travel == Travel::Own && t.cast->nation == German) t.number = int16_t(std::clamp(std::atoi(c.name.c_str()), 0, 9));
         stand(now, nullptr, int(i), t.s[2], after);
     }

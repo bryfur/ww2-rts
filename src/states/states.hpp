@@ -153,10 +153,11 @@ public:
     // Steps of a crisis of his state that are his to decide, from some days before. Without an order the Chancellery does what `force` says.
     struct Choice {
         int question = -1;
-        enum Kind : uint8_t { Day, Offer, Back, Terms, Stand } kind = Day;    // the day he set has come: attack, or let it rest; a conference offers less than all: attack all the same, or sign; somebody demands that the troops go back: stay, or go; an enemy asks for terms: fight on, or accept; somebody else attacks, and his government has come to the point of war over it: declare it, or stay out
+        enum Kind : uint8_t { Day, Offer, Back, Terms, Stand, Raise, Host } kind = Day;    // the day he set has come: attack, or let it rest; a conference offers less than all: attack all the same, or sign; somebody demands that the troops go back: stay, or go; an enemy asks for terms: fight on, or accept; somebody else attacks, and his government has come to the point of war over it: declare it, or stay out; in a crisis of others his government would call men up (Choice::rung), or a conference
         int8_t with = -1;                                       // whom it is about: the target, the host, the one who demands it
         int32_t due = 0;
         bool force = false;
+        uint8_t rung = 0;                                       // Raise: 3 a part of the reservists, 4 the whole army, as Crisis::did
     };
     std::vector<Choice> choices() const;
     // Stand can be put off once, by three days: whoever was promised something remembers it. And while somebody else's war or march lasts he can order either without having been asked.
@@ -204,7 +205,10 @@ public:
         int8_t host = -1;                                       // who called the conference
         uint8_t pressed = 0, warned = 0, fought = 0, called = 0, order = 0;
         uint8_t mine = 0;                                       // of the player where he is neither claimant nor target: 1 his government wants war and he has been asked, 2 he stands by it, 3 he stays out; +8 he has put it off
-        int32_t mineDue = -1;       // the target's friends ask it to give way; the claimant has been told to go back by a day
+        int32_t mineDue = -1;
+        uint8_t rise = 0, limit = 0;                            // of the player in a crisis of others: the rung his government wants to go to and has asked him for; and one more than the highest he allows, 0: any
+        uint8_t table = 0;                                      // the conference he could call: 1 he has been asked, 2 he does not want it, 3 he does
+        int32_t riseDue = -1, tableDue = -1;       // the target's friends ask it to give way; the claimant has been told to go back by a day
         int32_t opened = -1, due = -1, moved = -1;              // moved: the day of the last change of stage
         int32_t from = 0;                                       // it may not begin again before this day
         uint32_t news = 0;                                      // what everybody last judged by

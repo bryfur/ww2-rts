@@ -221,6 +221,29 @@ int main(int argc, char** argv) {
             check(runs > 30 && same == runs && later == runs && out == runs, std::string("a player for ") + me + " in 1939: war on its government's day if he is silent, three days later if he waits (" + std::to_string(later) + "), none if he stays out (" + std::to_string(out) + "; the other fights all the same in " + std::to_string(alone) + "): worlds of " + std::to_string(runs), same);
         }
     }
+    {   // The steps before war in a crisis of others are his too: calling men up, and the conference. Silent, much the same Europe comes of it; refused, it does not happen.
+        for (const char* me : {"FR", "GB"}) {
+            const int who = p(me);
+            int asked[2] = {}, wrong = 0, settled[2] = {}, hosted[2] = {}, war[2] = {};
+            for (uint64_t s = 1; s <= 150; ++s) for (int led = 0; led < 3; ++led) {                // nobody, silent, refusing
+                Rough w = world(d, s, 0, 100, led ? who : -1);
+                bool table = false;
+                while (w.view.day < calendar::dayOf(1940, 1, 1)) {
+                    if (led) for (auto& c : w.states.choices()) if (c.kind == States::Choice::Raise || c.kind == States::Choice::Host) {
+                        ++asked[c.kind == States::Choice::Host];
+                        if (led == 2) w.states.order(c.question, c.kind, false);
+                    }
+                    for (auto& a : w.day()) {
+                        if (a.what == What::Confer && a.by == who) table = true, wrong += led == 2;
+                        if (led == 2 && a.by == who && (a.what == What::Partial || a.what == What::General) && a.question >= 0) wrong += w.states.crisis(a.question).stage < States::Fighting;
+                    }
+                }
+                if (led < 2) settled[led] += w.states.crisis(q("sudetenland")).stage == States::Settled, hosted[led] += table, war[led] += (w.view.side[who].foes >> p("DE") & 1);
+            }
+            printf("      %s: asked to call men up %d times, to call a conference %d; nobody leads it / a silent player, of 150: border lands settled %d / %d, its conference %d / %d, at war with Germany by 1940 %d / %d\n", me, asked[0], asked[1], settled[0], settled[1], hosted[0], hosted[1], war[0], war[1]);
+            check(asked[0] > 50 && (me[0] == 'F' || asked[1] > 20) && !wrong && std::abs(settled[0] - settled[1]) < 15 && std::abs(hosted[0] - hosted[1]) < 15 && std::abs(war[0] - war[1]) < 15, std::string("the steps before war of a player who leads ") + me + ": refused, and done all the same", wrong);
+        }
+    }
     {   // The marks of section 8. Ranges are set around history and are never a target for one world.
         constexpr int kRuns = 400;
         struct Marks { bool zone = false, france = false, austria = false, border = false, czech = false, pact = false, chose = false; int west = -1; bool poland = false; };

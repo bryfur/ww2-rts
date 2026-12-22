@@ -172,6 +172,32 @@ std::vector<Memo> memos(const Campaign& c) {
             out.push_back(std::move(m));
             continue;
         }
+        if (a.kind == States::Choice::Raise || a.kind == States::Choice::Host) {        // the steps before war in a crisis of others
+            const auto& crisis = k.s.crisis(a.question);
+            const bool host = a.kind == States::Choice::Host, all = a.rung >= 4;
+            const std::string him = k.the(a.with), victim = q.target >= 0 ? k.the(q.target) : "";
+            const bool word = q.target >= 0 && k.s.vouched(k.me, a.question, a.with), talks = crisis.stage < States::Marched;
+            const states::Data::Text* t = text(k.d, k.me, host ? "order.host" : all ? "order.mobilise" : "order.call");
+            Memo m;
+            std::vector<int> who = {a.with};
+            m.id = "order:" + q.id + (host ? ":host:" : ":raise:") + std::to_string(a.due), m.due = a.due * 24, m.standing = 0, m.placed = placeOf(c, a.question, m.x, m.y);
+            m.title = (t ? t->title : host ? "A conference?" : all ? "General mobilisation" : "Reservists to the frontier") + ": " + low(q.title);
+            m.text = talks && !victim.empty() ? upper(him) + " wants of " + victim + ": " + low(q.title) + (crisis.stage == States::Talks ? ". The day it has set is " + calendar::words(crisis.due) + "." : ".") : upper(him) + " has marched: " + low(q.title) + ".";
+            if (word) m.text += " We have promised " + victim + " to stand by it.";
+            if (t) m.text += " " + t->text;
+            m.text += "\n" + k.missions(a.question, true, who) + "\n" + k.army(who);
+            if (host) m.answers = {{t && !t->yes.empty() ? t->yes : "Invite them", "The day set does not count while they sit. The conference will offer a part of what is asked, and " + victim + " will be told to accept it."},
+                                   {t && !t->no.empty() ? t->no : "Do not", "The day set stands. Nobody else may offer a table."}};
+            else {
+                const int64_t men = k.callable(all ? 99 : 1);
+                m.answers = {{t && !t->yes.empty() ? t->yes : "Call them up", (men > 1000 ? thousands(men / 1000 * 1000) + " men leave their work, most of them within two weeks. " : std::string()) + upper(him) + " will see it, and so will " + (victim.empty() ? "the others" : victim) + "."},
+                             {t && !t->no.empty() ? t->no : "Do not", std::string(all ? "Whoever is under arms stays there; nobody else is called." : "We man the border and call nobody.") + " Everybody will see that we go no further" + (word ? ", " + victim + " first." : ".")}};
+            }
+            m.text += "\n" + upper(office(k.d, k.me)) + (host ? " will send the invitation" : all ? " will mobilise" : " will call them up") + " on " + calendar::words(a.due) + " if nothing else is ordered.";
+            if (!Campaign::playerDecides) m.answers.clear();
+            out.push_back(std::move(m));
+            continue;
+        }
         const std::string with = a.with >= 0 ? k.the(a.with) : "", target = q.target >= 0 ? k.the(q.target) : "";
         static const char* const kind[] = {"day", "offer", "back", "terms"};
         const states::Data::Text* t = text(k.d, k.me, std::string("order.") + kind[a.kind]);
@@ -232,7 +258,7 @@ bool sign(Campaign& c, const std::string& id, int answer) {
         if (answer == 2) c.answer(a.row, states::Reply::No);
         return true;
     }
-    static const char* const kind[] = {"day", "offer", "back", "terms", "stand"};
+    static const char* const kind[] = {"day", "offer", "back", "terms", "stand", "raise", "host"};
     for (auto& a : c.cabinets.states.choices()) if ("order:" + d.questions[size_t(a.question)].id + ":" + kind[a.kind] + ":" + std::to_string(a.due) == id) {
         if (a.kind == States::Choice::Stand && answer == 1 && !c.cabinets.states.waited(a.question)) c.cabinets.states.wait(a.question);
         else c.cabinets.states.order(a.question, a.kind, answer == 0);

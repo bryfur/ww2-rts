@@ -4,6 +4,7 @@
 #include "chancellery.hpp"
 #include "map/world.hpp"
 #include <cstdio>
+#include <set>
 #include <cstdlib>
 #include <map>
 #include <string>
@@ -115,6 +116,29 @@ int main(int, char** argv) {
             check(out.declare(me, de) == Answer::Yes, "he can change his mind", 1);
             for (int h = 0; h < 3; ++h) out.step();
             check(out.enemies(me, de) && !out.enemies(me, su) && !out.enemies(me, it), "and is at war with Germany alone", 1);
+        }
+    }
+    {   // France in the years before the war: calling men up in somebody else's crisis is on the desk, and what is refused does not happen.
+        auto land = readGround(world, error);
+        Campaign c;
+        std::vector<std::string> n;
+        if (!land || !readStart(findFiles(argv[0]), world, land, c, error, n, "1936-01-01", "France")) check(false, error.c_str(), 0);
+        else {
+            int papers = 0, steps = 0, last = c.since(), gap = 0, up = 0;
+            std::set<std::string> seen;
+            while (c.since() < 4 * 365 * 24 && !c.nations[fr].foes) {
+                for (auto& m : memos(c)) if (seen.insert(m.id).second) {
+                    ++papers, gap = std::max(gap, (c.since() - last) / 24), last = c.since();
+                    if (m.id.find(":raise:") != std::string::npos) {
+                        if (!steps++) { printf("      %s, %s\n      %s\n", dateOf(c.hour / 24).c_str(), m.title.c_str(), m.text.c_str()); for (auto& a : m.answers) printf("        - %s: %s\n", a.word.c_str(), a.price.c_str()); }
+                        sign(c, m.id, 1);
+                    }
+                }
+                c.step();
+                for (auto& a : c.acts) up += a.day == c.hour / 24 && a.by >= 0 && c.cabinets.nation[size_t(a.by)] == fr && a.question >= 0 && (a.what == states::What::Partial || a.what == states::What::General);
+            }
+            printf("      as France from 1936: %d papers until %s, the longest time without one %d days\n", papers, dateOf(c.hour / 24).c_str(), gap);
+            check(steps > 0 && !up, "France before the war: asked to call men up, refused each time, and nobody is called: times asked", steps);
         }
     }
     {   // The leaning towards history is one number, and the game runs without it.

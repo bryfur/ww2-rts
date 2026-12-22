@@ -53,6 +53,7 @@ constexpr float kSkyReach = 14000;
 class Figures {
     friend class Trains;
     friend class Things;
+    friend class Digger;
 public:
     void init(app::View& v);
     void shutdown(Gpu& gpu);

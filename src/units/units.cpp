@@ -68,6 +68,7 @@ public:
             if (s->field.tracks[i].cached >= 0 && !s->before->companies[i].gone() && units::known(*s, g.player, int(i)) > 0.5f) digger_.draw(v, s->field, s->m, s->field.tracks[i], uint64_t(uint32_t(s->key)) << 16 | i);
         digger_.end(v);
         for (auto& s : stages_) figures_.add(v, g, *s), fire_.add(v, g, *s);
+        for (auto& s : stages_) for (size_t i = 0; i < s->field.tracks.size(); ++i) if (!s->field.tracks[i].works.wire.empty() && units::known(*s, g.player, int(i)) > 0.5f) digger_.wire(v, s->m, s->field.tracks[i], figures_);
         trains_.draw(v, g, base, figures_, fire_), things_.draw(v, g, base, figures_);
         for (auto& s : stages_) {
             for (const size_t i : s->field.driven) {

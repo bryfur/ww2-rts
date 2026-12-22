@@ -330,7 +330,11 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
                 else if (!act && b.alert && b.suppression <= 550 && post.act && !loads) p.act = post.act;
             }
         }
-        if (own_) p.act = own_;
+        if (own_) {
+            // An arm in a sling belongs to one of the wounded, and he does not limp.
+            static const uint16_t limps = actOf("Limp"), sling = actOf("WalkSling"), hurt = lookOf("wounded man", "Germany"), hurtToo = lookOf("wounded man", "Poland");
+            p.act = (own_ == limps || moving) && hurt && (it.look == hurt || it.look == hurtToo) && variantOf(it.model, it.look, h) == 1 ? sling : own_;
+        }
         p.shot = shot_[k], p.memory = &t.memory[k];
         if (act == Carries && hmg(cast.items[size_t(it.host)].model)) p.holds = uint8_t(it.index + 1);
         if (foot && !p.act && it.seat == kClips) {
@@ -380,6 +384,9 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             if (builds >= 0) p.act = called[it.index == 0 ? SetsMount : it.index == 1 ? SetsGun : SetsBelt], p.phase = builds, p.timed = true;
         }
        
+        // Kneel is a rifleman's, ready to fire. Whoever has no weapon kneels as one does who waits.
+        static const uint16_t easy = actOf("KneelEasy");
+        if (foot && !p.act && p.clip == Kneel && bareAs(it.model) == it.model) p.act = easy;
         if (const float s = kick_[k]; s < 0.6f) p.recoil = s < 0.05f ? s / 0.05f : std::max(0.0f, 1 - (s - 0.05f) / 0.5f);
         p.aims = a.alert || b.alert, p.aim = aim;
         if (foot && (it.role == Item::Rifleman || it.role == Item::Leader)) {

@@ -1,4 +1,5 @@
 #include "dig.hpp"
+#include "packed.hpp"
 #include "render/terrain.hpp"
 #include <algorithm>
 #include <cmath>
@@ -59,6 +60,25 @@ void Digger::draw(app::View& v, Field& field, const Moment& m, Track& t, uint64_
     }
     s.digs = std::move(digs), count += int(s.digs.size());
     v.terrain.earth.set(owner, s.digs);
+}
+
+void Digger::wire(app::View& v, const Moment& m, Track& t, Figures& f) {
+    if (t.works.wire.empty() || t.s[2].form != Line || t.s[2].moving) return;
+    const uint16_t look = named("Wire_1", "", 0);
+    if (!look) return;
+    const float exag = v.terrain.frame.exag;
+    for (size_t q = 0; q < t.works.wire.size(); ++q) for (size_t k = 1; k < t.works.wire[q].size(); ++k) {
+        const Spot &a = t.works.wire[q][k - 1], &b = t.works.wire[q][k];
+        const double x = m.ox + double(a.x + b.x) / 2, y = m.oy + double(a.y + b.y) / 2;
+        const float za = v.terrain.groundAt(m.ox + double(a.x), m.oy + double(a.y)), zb = v.terrain.groundAt(m.ox + double(b.x), m.oy + double(b.y)), l = std::hypot(b.x - a.x, b.y - a.y), yaw = std::atan2(b.y - a.y, b.x - a.x), rise = (zb - za) * exag / l;
+        Figures::Figure o{float(x - m.ex), float(y - m.ey), (za + zb) / 2 * exag - float(m.ez), yaw, 0, 0, l / 5, 0x00808080};
+        const float d = std::hypot(o.x, o.y, o.z);
+        if (d > 2500 || !m.sees(o.x, o.y, o.z, 10)) continue;
+        o.up = uint32_t(uint16_t(int16_t(std::clamp(-rise * std::cos(yaw), -1.0f, 1.0f) * 32767))) | uint32_t(uint16_t(int16_t(std::clamp(-rise * std::sin(yaw), -1.0f, 1.0f) * 32767))) << 16;
+        Figures::Pose p;
+        p.look = look, p.who = hashOf(t.seed, uint32_t(q * 64 + k), 78);
+        f.show(Crates, d, o, p);
+    }
 }
 
 void Digger::end(app::View& v) {

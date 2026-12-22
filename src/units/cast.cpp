@@ -203,17 +203,17 @@ static void atWork(Cast& c, Maker& k, const std::string& service, const std::str
             const float x = float(i) * 2.6f - 2.6f, y = -3;
             put(body, 0, x, y, kPi / 2, "Wounded");
             // Bandage belongs to Wounded: 0.75 m to his left, facing him.
-            put(body, nurse, x - 0.80f, y - 0.25f, 0, "Bandage");
+            put(body, i == 1 ? lookOf("medic", country, day) : nurse, x - 0.80f, y - 0.25f, 0, "Bandage");
         }
         pair(body, nurse), pair(body, 0);
         for (int i = 0; men > 0; ++i) one(body, i % 5 == 4 ? nurse : uint16_t(0), i % 5 == 4 ? "StandEasy" : i % 3 ? "SitDown" : "Queue");
         return;
     }
     if (service == "staff") {
-        const uint16_t staff = lookOf("staff officer", country, day), officer = staff ? staff : lookOf("officer", country, day);
+        const uint16_t staff = lookOf("staff officer", country, day), officer = staff ? staff : lookOf("officer", country, day), wire = lookOf("signaller", country, day);
         for (int i = 0; i < 4; ++i) put(armed, 0, i / 2 ? 13.0f : -13.0f, i % 2 ? 9.0f : -9.0f, i / 2 ? 0 : kPi, "Sentry");
         pair(body, officer), one(body, officer, "Observe"), pair(body, officer);
-        for (int i = 0; men > 0; ++i) if (i % 3 == 0) pair(body, 0); else one(body, 0, i % 3 == 1 ? "Write" : "StandEasy");
+        for (int i = 0; men > 0; ++i) if (i % 3 == 0) pair(body, 0); else one(body, i % 3 == 1 ? officer : wire, i % 3 == 1 ? "MapRead" : i % 6 == 2 ? "Phone" : "StandEasy");
         return;
     }
     if (service == "dump") for (int i = 0; i < 2; ++i) put(armed, 0, i ? 14.0f : -14.0f, 0, i ? 0 : kPi, "Sentry");

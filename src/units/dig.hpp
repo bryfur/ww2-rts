@@ -9,6 +9,7 @@ class Digger {
 public:
     void begin(app::View& v);
     void draw(app::View& v, Field& field, const Moment& m, Track& t, uint64_t key);         // of one company; key: its own, the same as long as it is in this stand
+    void wire(app::View& v, const Moment& m, Track& t, Figures& f);     // that before its front
     void end(app::View& v);                                     // takes away what is out of reach
     // Is the ground itself cut there, finely enough to stand in? Else the models with their dark floors have to do.
     static bool fine(const app::View& v, double x, double y);

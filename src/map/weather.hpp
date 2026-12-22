@@ -42,6 +42,7 @@ public:
     // Or, where there is no such file, path.parts: the same days sixty-four at a time, each piece read when somebody asks for a day in it.
     bool open(const std::string& path, std::string& error);
     static bool split(const std::string& path, const std::string& parts, std::string& error);       // makes the one from the other
+    bool far() const { return file_ && file_->far(); }
     void rest() const;                                  // reads all pieces that are still missing, one after the other; for a thread with nothing better to do
     bool ready() const { return days_ > 0; }
     // real: days from 1 September 1939 that are as they were. A large number keeps history throughout.

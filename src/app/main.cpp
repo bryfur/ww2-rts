@@ -1,6 +1,7 @@
 // The game's window, camera and main loop. Without a window it takes screenshots or runs the benchmark.
 #include "game.hpp"
 #include "labels.hpp"
+#include "map/memory.hpp"
 #include "play.hpp"
 #include "sharp.hpp"
 #include <SDL3/SDL.h>
@@ -82,6 +83,7 @@ private:
     Image colour_, depth_, hdr_;                        // the land's, `share` of the screen's size
     Textures postSet_;
     Pipeline post_;
+    std::thread later_;                                 // fetches what a server has and nobody has asked for yet
     double time_ = 0, goal_ = 5.2e6, cpuMs_ = 0, frameMs_ = 16, wholeMs_ = 0;
     double turnHeld_ = 0;                                       // seconds E has been down
     double anchorX_ = 0, anchorY_ = 0;                  // where the pointer was when the zoom began, -1..1
@@ -432,6 +434,7 @@ bool App::step() {                                      // of the real game, wit
             fclose(f), rename((opt_.targets + ".new").c_str(), opt_.targets.c_str());
         }
     }
+    if (!later_.joinable() && gpu_.frame > 30 && weather_.far()) later_ = std::thread([this] { weather_.rest(); });
     if (opt_.tell > 0) tell();
     if (opt_.seconds > 0 && time_ > opt_.seconds) quit = true, printf("%llu frames in %.1f s, %d tiles, %d places waiting, %s video\n", (unsigned long long)gpu_.frame, time_, terrain_.stats.tiles, terrain_.stats.pending, SDL_GetCurrentVideoDriver());
     return quit;
@@ -444,12 +447,13 @@ void App::tell() {
     printf("%.0f s, from %.0f m, %ux%u, land at %.0f %%: %.1f frames a second; frame median %.1f ms, 99%% %.1f; processor %.1f, %.1f; graphics card %.1f, %.1f (", time_, cam_.dist, gpu_.target.width, gpu_.target.height, share() * 100, double(spent_[0].size()) / (time_ - toldAt_),
            at(spent_[0], .5), at(spent_[0], .99), at(spent_[1], .5), at(spent_[1], .99), at(spent_[2], .5), at(spent_[2], .99));
     for (auto& t : gpu_.timings) printf("%s %.1f  ", t.name, t.ms);
-    printf(") %d tiles, waiting for %d\n", terrain_.stats.tiles, terrain_.stats.pending), fflush(stdout);
+    printf(") %d tiles, waiting for %d; %.0f MB in use\n", terrain_.stats.tiles, terrain_.stats.pending, memoryInUse()), fflush(stdout);
     for (auto& v : spent_) v.clear();
     toldAt_ = time_;
 }
 
 void App::finish() {
+    if (later_.joinable()) later_.join();
     gpu_.waitIdle();
     for (auto& l : layers_) l->shutdown(gpu_);
     layers_.clear();

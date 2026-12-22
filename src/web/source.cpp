@@ -48,6 +48,7 @@ constexpr uint64_t kBlock = 256 << 10;                  // four or five tiles, n
 constexpr size_t kKeep = 256;                           // blocks in memory: 64 MB
 
 struct Fetched : Source {
+    bool far() const override { return true; }
     std::string path;
     struct Block { std::vector<uint8_t> bytes; bool ready = false; std::list<uint64_t>::iterator place; };
     mutable std::mutex mutex;

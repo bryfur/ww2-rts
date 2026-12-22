@@ -12,6 +12,7 @@ class Source {
 public:
     virtual ~Source() = default;
     uint64_t size() const { return size_; }
+    virtual bool far() const { return false; }  // every read is a journey: ask for what is needed now first, and for the rest later
     // `n` bytes from `at`; any thread. They lie in the file itself or, when it is not in memory, in `room`, and stay good as long as
     // both do. Waits if they have to be fetched. Null if they lie outside the file or cannot be had.
     virtual const uint8_t* read(uint64_t at, size_t n, std::vector<uint8_t>& room) const = 0;

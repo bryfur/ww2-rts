@@ -54,6 +54,7 @@ struct Pack {
     // Reads the tables. False with a reason if there is no such file or it is not ours; then nothing is in it.
     bool open(const std::string& file, std::string& error);
     void close();
+    bool far() const { return file_ && file_->far(); }                  // see map::Source
     int find(std::string_view name) const;                              // -1: not here
     const char* text(uint32_t name) const { return names.data() + name; }
     int clip(int skeleton, std::string_view name) const;                // counted from 0 in `clips`; -1: none

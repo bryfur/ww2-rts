@@ -402,7 +402,7 @@ int main() {
             if (men != is.companies[size_t(winner)].men) fail("guards are counted twice, or not at all");
             was = is;
         }
-        if (led != size_t(each) * 5 || guards != 3 || f.fallen.size() != lay) fail(std::to_string(led) + " of " + std::to_string(each * 5) + " led away by " + std::to_string(guards) + " guards a party, " + std::to_string(f.fallen.size() - lay) + " fall dead");
+        if (led != size_t(each) * 5 || guards != size_t(1 + each / 10) || f.fallen.size() != lay) fail(std::to_string(led) + " of " + std::to_string(each * 5) + " led away by " + std::to_string(guards) + " guards a party, " + std::to_string(f.fallen.size() - lay) + " fall dead");
     }
     {   // Looks go by the day: every date is one, none runs backwards, and whoever has a look in one year has one in every other.
         if (units::dayOf("1939-09-01") != units::kWarDay || units::dayOf("1940-05-10") != units::kWarDay + 252 || units::dayOf("1936-03-07") != 66 || units::dayOf("1940-03-01") - units::dayOf("1940-02-28") != 2) fail("the calendar of looks.tsv is wrong");

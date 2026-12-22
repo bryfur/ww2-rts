@@ -37,7 +37,7 @@ struct Stance {
     float side = 0;                             // to the left of it, when another column uses it too
     // Near the camera a column keeps to the roads: then this is its way instead, and `here` counts along it. It stays the
     // same from minute to minute and only grows ahead of the column, so that everybody follows its bends.
-    bool led = false, turned = false;           // turned: end for end in this minute
+    bool led = false, turned = false;           // turned: end for end in this minute, or a new way altogether
     Way road;
     float was = 0;                              // where along it the middle was when the minute began
     float off = 0;                              // 1: they halt, and have left the road to others

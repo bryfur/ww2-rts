@@ -393,16 +393,16 @@ int main() {
                         float half = 0;
                         const bool road = roads->near({x, y}, 12, q, &half) && std::hypot(q.x - x, q.y - y) < half + 1.2f;
                         if (t.s[2].off > 0) { if (f == 1) ++halted, clear += !road; }
-                        else ++marching, onRoad += road, wet += !road && r.ground.coverAt(int32_t(x), int32_t(y)) == sim::Water;
+                        else if (roads->near({float(r.companies[i].x) / 10, float(r.companies[i].y) / 10}, 100, q) && roads->near({float(was.companies[i].x) / 10, float(was.companies[i].y) / 10}, 100, q)) ++marching, onRoad += road, wet += !road && r.ground.coverAt(int32_t(x), int32_t(y)) == sim::Water;
                     }
                     g.at(int(i), k, 1, 1, x, y, h, go), now[k] = {x, y};
                 }
                 ends[i] = std::move(now);
             }
         }
-        printf("on the march %.0f %% keep to a road; %.0f m from where the battle has them, at most %.0f (%s); %.0f %% of those who halt leave it free; a minute takes %.1f ms, at most %.0f\n",
+        printf("where a road is near, %.0f %% of those on the march keep to it; %.0f m from where the battle has them, at most %.0f (%s); %.0f %% of those who halt leave it free; a minute takes %.1f ms, at most %.0f\n",
             100.0 * double(onRoad) / double(marching), astray / double(minutes), most, whoMost.c_str(), 100.0 * double(clear) / double(std::max<size_t>(1, halted)), spent / 480, slowest);
-        if (onRoad * 100 < marching * 75) fail("columns march across country");
+        if (onRoad * 100 < marching * 80) fail("columns march across country");
         if (most > 420 || astray / double(minutes) > 130) fail("columns stray too far for the sake of a road");
         if (wet * 500 > marching) fail(std::to_string(wet) + " march through water");
         if (jumped) fail(std::to_string(jumped) + " figures jump on the road");

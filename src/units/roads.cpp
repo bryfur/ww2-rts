@@ -129,9 +129,9 @@ bool Roads::near(Spot q, float reach, Spot& on, float* half, float* heading) con
 }
 
 // ---- Finding it ---------------------------------------------------------------------------------------------------------
-// The cheapest line over squares of 12 m within 260 m of the guide; then every square on a road becomes a point on that road.
+// The cheapest line over squares of 12 m within 300 m of the guide; then every square on a road becomes a point on that road.
 bool Roads::lead(const sim::Ground& g, Spot from, const std::vector<Spot>& guide, bool toRoad, Way& out) const {
-    constexpr float G = 12, kReach = 260;
+    constexpr float G = 12, kReach = 300;
     if (!known_ || guide.empty()) return false;
     std::vector<Spot> line{from};
     for (Spot q : guide) if (dist(line.back(), q) > 1) line.push_back(q);
@@ -177,7 +177,7 @@ bool Roads::lead(const sim::Ground& g, Spot from, const std::vector<Spot>& guide
         const auto what = g.inside(int(q.x) / g.cell, int(q.y) / g.cell) && q.x >= 0 && q.y >= 0 ? g.coverAt(int32_t(q.x), int32_t(q.y)) : sim::Open;
         const bool bank = q.x >= 0 && q.y >= 0 && g.inside(int(q.x) / g.cell, int(q.y) / g.cell) && g.edge[g.at(int(q.x) / g.cell, int(q.y) / g.cell)] == sim::Bank;
         const float d = off[c] / 220;
-        cost[c] = (road[c] >= 0 ? pieces_[size_t(road[c])].cls >= uint8_t(map::RoadClass::Track) ? 1.25f : 1.0f : what == sim::Water ? 40.0f : what == sim::Wood ? 4.5f : what == sim::Buildings ? 4.0f : 2.5f) + (bank && road[c] < 0 ? 8.0f : 0.0f) + d * d * 0.9f;
+        cost[c] = (road[c] >= 0 ? pieces_[size_t(road[c])].cls >= uint8_t(map::RoadClass::Track) ? 1.25f : 1.0f : what == sim::Water ? 40.0f : what == sim::Wood ? 5.0f : what == sim::Buildings ? 4.5f : 3.0f) + (bank && road[c] < 0 ? 8.0f : 0.0f) + d * d * 0.6f;
     }
     // To the end of the guide; or, on the way to somewhere further, to a road near it.
     const size_t start = cell(from), end = cell(line.back());
@@ -209,6 +209,8 @@ bool Roads::lead(const sim::Ground& g, Spot from, const std::vector<Spot>& guide
     std::reverse(steps.begin(), steps.end());
     struct Point { Spot q; float half; };
     std::vector<Point> pts{{from, 0}};
+    auto known = [&](Spot q) { Spot on; float half = 0; return near(q, 3, on, &half) ? half : 0.0f; };
+    pts[0].half = known(from);
     uint32_t last = 0;
     for (size_t i = 0; i < steps.size(); ++i) {
         const Spot q = centre(steps[i]);
@@ -228,7 +230,7 @@ bool Roads::lead(const sim::Ground& g, Spot from, const std::vector<Spot>& guide
         if (at < 16) pts.push_back(p), last = id;
         else pts.push_back({q, 0});
     }
-    if (goal == end) pts.push_back({line.back(), 0});
+    if (goal == end) pts.push_back({line.back(), known(line.back())});
     // Squares are coarser than roads: take out what goes back on itself, then straighten what was nearly straight.
     for (bool again = true; again;) {
         again = false;
@@ -247,6 +249,7 @@ bool Roads::lead(const sim::Ground& g, Spot from, const std::vector<Spot>& guide
         float worst = 0;
         size_t k = a;
         for (size_t i = a + 1; i < b; ++i) { Spot u; if (const float d = onto(pts[i].q, pts[a].q, pts[b].q, u) * (pts[i].half > 0 ? 1.0f : 0.35f); d > worst) worst = d, k = i; }
+        for (size_t i = a + 1; i < b && worst <= 0.6f; ++i) if ((pts[i].half > 0) != (pts[a].half > 0) || (pts[i].half > 0) != (pts[b].half > 0)) worst = 1, k = i;      // where it leaves a road
         if (worst > 0.6f) keep[k] = 1, todo.push_back({a, k}), todo.push_back({k, b});
     }
     // Round the corners off a little, or lorries would turn on the spot.

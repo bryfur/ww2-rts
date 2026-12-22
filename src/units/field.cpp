@@ -178,6 +178,7 @@ bool Field::follow(const sim::Battle& b, const sim::Company& c, Track& t, Stance
             else w.join(part);
         }
     };
+    const bool again = p;
     if (p) {
         o.road = p->road, o.back = p->back, o.was = p->here;
         float along;
@@ -195,7 +196,7 @@ bool Field::follow(const sim::Battle& b, const sim::Company& c, Track& t, Stance
         if (off > 400) p = nullptr;                             // it has lost its way: begin again
     }
     if (!p) {
-        o.turned = false;
+        o.turned = again;                                       // nobody can follow the old way into the new one
         const float behind = half + (tick < 0 ? 1080.0f : 160.0f);
         Way back, rear, front;
         back.add(me, 0);

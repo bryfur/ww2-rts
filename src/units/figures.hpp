@@ -74,6 +74,9 @@ private:
         int8_t outside = -1;                    // the commander looks out: 0 through his glasses, 1 with his hands on the hatch; -1 not
         Nation nation = German;                 // his, and that of whoever serves it
         bool burnt = false, thrown = false;     // a wreck; its turret knocked off its ring
+        uint16_t act = 0;                       // packed.hpp: a movement of the pack, in place of clip where it is there
+        float shot = -1;                        // seconds on screen since his last shot, if whoever fills this in knows; -1: not lately
+        bool shots = false;                     // shot is kept: without it men with a target fire now and then on their own
         uint16_t look = 0;                      // looks.hpp: a model of the pack that enum Model has no name for
         uint32_t who = 0;                       // a number of his own, the same for ever: which face, load or number he has
     };

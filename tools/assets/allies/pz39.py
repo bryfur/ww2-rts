@@ -7,6 +7,7 @@ import kit, paint, panzer_t, common
 
 paint.SCHEMES['swiss1939'] = dict(c=((.335, .365, .320), (0, 0, 0), (0, 0, 0)), share=(0, 0), size=2, soft=.1)
 turret = panzer_t.t_turret
+CLASS = kit.Part
 
 
 def smaller(v, TX, Z, base, roof, H, cup, cr, ch, gz, reach, make_):
@@ -16,9 +17,9 @@ def smaller(v, TX, Z, base, roof, H, cup, cr, ch, gz, reach, make_):
 
 
 def build(v):
-    panzer_t.t_turret = smaller
+    cross = CLASS.cross; panzer_t.t_turret = smaller; CLASS.cross = lambda *a, **k: None                       # without the German crosses
     try: panzer_t.t38(v)
-    finally: panzer_t.t_turret = turret
+    finally: panzer_t.t_turret = turret; CLASS.cross = cross
     v.places[:] = [p for p in v.places if not p[0].startswith('number_')]
 
 

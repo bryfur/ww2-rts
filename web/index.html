@@ -54,7 +54,7 @@ async function files(FS) {
 var Module = {
     canvas,
     arguments: ['--data', '/map', ...given],
-    print: t => { console.log(t); note(t); if (/^WebGPU:/.test(t)) tell('Reading the war'); if (/^playing/.test(t)) playing = true, tell(''), canvas.focus(); if (t == 'over') stop('The war rests.\nReload the page to go back to it.'); },
+    print: t => { console.log(t); note(t); if (/^WebGPU:/.test(t)) tell('Reading the war'); if (/^playing/.test(t)) playing = true, tell('Drawing the land'); if (/^shown/.test(t)) tell(''), canvas.focus(); if (t == 'over') stop('The war rests.\nReload the page to go back to it.'); },
     printErr: t => { console.error(t); note(t); if (/^ww2: /.test(t) && !stopped) stop(t.slice(5).split('Error:')[0]); },
     ww2Lost: f => stop('The connection to the server is lost.\n' + f),
     onAbort: w => stop('The game has stopped: ' + w),

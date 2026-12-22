@@ -11,7 +11,7 @@ const char* names[] = {
     "gun20", "gun20_far", "gun37", "gun37_far", "gun75", "gun75_far", "gun105", "gun105_far", "mortar",
     "burst_small", "burst75", "burst105", "burst_far", "whistle", "dive", "snap", "ricochet", "clang", "wreck",
     "crackle", "thunder", "barrage",
-    "engine_light", "engine_heavy", "engine_car", "motorcycle", "idle", "tracks", "hooves", "march", "wagon", "camp", "steam", "steam_idle", "bomber", "fire",
+    "engine_light", "engine_heavy", "engine_car", "motorcycle", "idle", "tracks", "hooves", "march", "wagon", "camp", "lorries", "steam", "steam_idle", "bomber", "fire",
     "neigh", "steam_whistle",
     "wind_field", "wind_trees", "wind_high", "grasshoppers", "crickets", "sea", "water",
     "robin", "tit", "lark", "crow", "pigeon", "owl", "dog", "hen", "rooster", "bell",
@@ -113,6 +113,18 @@ Buf engine(const Engine& e, Rng& r) {
     }
     toLevel(b, 0.3f), drive(b, 1.3f);
     filter(b, Low, 6500, 0.7f, true);
+    return b;
+}
+// A column of lorries on a country road: half a dozen engines, none at the speed of the next, and tyres on gravel.
+Buf lorries(Rng& r) {
+    const float s = 9;
+    Buf b = hiss(r, samples(s), 110, 1100, true), grit = hiss(r, b.size(), 1500, 6500, true);
+    toLevel(b, 0.16f), times(b, sway(r, b.size(), 14, 0.35f)), toLevel(grit, 0.035f), times(grit, sway(r, grit.size(), 30, 0.6f)), add(b, 0, grit, 1);
+    for (int k = 0; k < 6; ++k) {
+        Buf e = engine({s, r.u() < 0.3f ? 4 : 6, r.in(1150, 1850), r.in(80, 135), 0.9f, 0.30f, 650, 0.16f, 0.9f}, r);
+        times(e, sway(r, e.size(), 3, 0.5f)), add(b, 0, e, r.in(0.25f, 0.75f));        // now one is nearer, now another
+    }
+    for (int k = 0; k < 16; ++k) { const float t = r.in(0, s); ring(b, t, r.in(170, 420), 0.02f, 0.4f, r, true), puff(b, t, 0.04f, r.in(700, 1800), 0.7f, 0.25f, r, true); }       // tailboards and jerricans
     return b;
 }
 // Steel links falling on rollers and road: 9-10 cm links at 12 km/h strike about 35 times a second.
@@ -865,6 +877,7 @@ void Bank::make(int threads, bool voices) {
     for (int k = 0; k < 4; ++k) many(Kind(kRainGrass + k), 1, [k](Rng& r) { return rain(r, k); }, true);
     many(kMud, 1, mud, true), many(kSnow, 1, snow, true), many(kRush, 3, rush), many(kRoof, 3, roof), many(kWall, 3, wall), many(kTree, 4, tree), many(kFence, 3, fence);
     many(kSplinters, 4, splinters), many(kTiles, 4, tiles), many(kBlaze, 2, blaze, true), many(kRubble, 1, rubble, true);
+    many(kLorries, 3, lorries, true);
     if (voices) {
         many(kCheer, 3, cheer);
         for (int k = 0; k < 2; ++k) many(kSong, 1, [k](Rng& r) { return song(r, k); }, true);

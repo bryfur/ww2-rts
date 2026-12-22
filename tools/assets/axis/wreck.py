@@ -7,28 +7,42 @@ import bpy
 from mathutils import Matrix, Vector
 import kit, paint
 
-GONE = {'glass', 'canvas', 'tilt', 'cloth', 'sack', 'leaves', 'rope', 'lamp', 'leather', 'crate', 'yellow', 'red', 'black'}
-TURNED = {'paint': 'scorched', 'steel': 'scorched', 'chrome': 'scorched', 'white': 'ash', 'rubber': 'char', 'boards': 'char', 'wood': 'char', 'track': 'rusty', 'rust': 'rusty'}
+GONE = {'glass', 'canvas', 'tilt', 'cloth', 'sack', 'leaves', 'rope', 'lamp', 'leather', 'crate', 'yellow', 'red', 'black', 'seat'}
+TURNED = {'paint': 'scorched', 'steel': 'scorched', 'chrome': 'scorched', 'white': 'faded', 'rubber': 'char', 'boards': 'char', 'wood': 'char', 'track': 'rusty', 'rust': 'rusty'}
 
-LOOK = {'char': ((.150, .135, .125), .97, 0, .3), 'rusty': ((.370, .245, .175), .93, .2, .5), 'scorched': ((.330, .290, .260), .93, .15, .5)}
+LOOK = {'faded': ((.340, .325, .305), .95, 0, .2), 'char': ((.150, .135, .125), .97, 0, .3), 'rusty': ((.370, .245, .175), .93, .2, .5), 'scorched': ((.330, .290, .260), .93, .15, .5)}
 
 
-def materials():
-    """The three materials of a wreck, put where paint.material() finds them. Scorched plate: ash on what faces up, rust in patches, soot where the fire licked out."""
+def materials(v, name):
+    """The materials of a wreck, put where paint.material() finds them. Scorched plate, coloured as the fire went: soot over every opening, on the turret's roof and the engine's deck, drawn upwards;
+    rust in large quiet areas lower down; pale ash round the wheels, where the rubber burned. Every wreck has a seed of its own."""
     if 'scorched' in paint._mats: return
-    lin = paint.lin
+    lin = paint.lin; seed = tuple(random.Random(name).uniform(0, 40) for _ in range(3)); src = fires(v)
     for name, look in LOOK.items():
         paint.LOOK[name] = look; m = paint.material(name)
         if name != 'scorched': continue
-        t = m.node_tree; n = paint.Nodes(t); b = t.nodes['Principled BSDF']; col = b.inputs['Base Color'].links[0].from_socket; pos = t.nodes.new('ShaderNodeNewGeometry').outputs['Position']
-        ash = n.step(n.add(n.mul(n.noise(pos, 1.6, 3), .6), n.mul(n.noise(pos, 6, 4), .5)), .50, .66); soot = n.step(n.add(n.noise(pos, 1.1, 3), n.mul(n.noise(pos, 38, 4), .15)), .60, .70)
-        col = n.mix(col, lin((.470, .450, .430)), n.mul(ash, .8)); col = n.mix(col, lin((.115, .105, .100)), n.mul(soot, .85)); col = n.mix(col, lin((.430, .270, .180)), n.mul(n.step(n.noise(pos, 3.1, 4), .56, .66), .7))
-        n.put(b.inputs['Base Color'], col)
+        t = m.node_tree; n = paint.Nodes(t); b = t.nodes['Principled BSDF']; col = b.inputs['Base Color'].links[0].from_socket; pos = t.nodes.new('ShaderNodeNewGeometry').outputs['Position']; q = n.vec('ADD', pos, seed)
+        z = n.node('ShaderNodeSeparateXYZ', 2, None, {0: pos}); rough = n.mul(n.add(n.noise(q, 1.5, 4, .6), n.math('SUBTRACT', 0.0, .5)), 1.1); soot = 0.0
+        for x, y, zz, r in src:                                  # a cone over each opening, wider the higher
+            d = n.vec('SUBTRACT', pos, (x, y, zz)); flat = n.node('ShaderNodeVectorMath', 1, {'operation': 'LENGTH'}, {0: n.vec('MULTIPLY', d, (1, 1, 0))}); up = n.node('ShaderNodeSeparateXYZ', 2, None, {0: d})
+            wide = n.mul(r, n.add(1.0, n.mul(n.math('MAXIMUM', up, 0.0), .8))); near = n.less(n.math('DIVIDE', flat, wide)); one = n.mul(n.step(n.add(near, rough), -.15, .55), n.step(n.add(up, n.mul(rough, .5)), -.55, .05)); soot = n.math('MAXIMUM', soot, one)
+        rust = n.mul(n.step(n.noise(q, .55, 2), .44, .62), n.less(n.step(z, .7, 1.9))); ash = n.mul(n.less(n.step(n.add(z, n.mul(rough, .8)), .25, .95)), .55)
+        col = n.mix(col, lin((.385, .300, .245)), n.mul(rust, .65)); col = n.mix(col, lin((.415, .400, .385)), ash); col = n.mix(col, lin((.120, .112, .108)), n.mul(soot, .88)); n.put(b.inputs['Base Color'], col)
+
+
+def fires(v):
+    """Where the fire came out: hatches, the roof of the turret, the deck over the engine (behind in tanks, in front in lorries and cars). (x, y, z, how wide)"""
+    box = lambda p: ([min(q[k] for q in p.heap['main']['verts']) for k in range(3)], [max(q[k] for q in p.heap['main']['verts']) for k in range(3)]); out = [(*p.pivot, .42) for n, p in v.parts.items() if n.startswith('hatch_')][:4]
+    for n, p in v.parts.items():
+        if n.startswith('turret') and p.heap['main']['verts']: lo, hi = box(p); out.append(((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2] + (hi[2] - lo[2]) * .55, min(1.1, (hi[1] - lo[1]) * .42)))
+    lo, hi = box(v.parts['hull']); tank = bool(v.tracks) and not any(n == 'wheel_l_drive' and p.pivot.x < .2 * hi[0] for n, p in v.parts.items()) and any(n.startswith('turret') for n in v.parts)
+    x = lo[0] + (hi[0] - lo[0]) * (.24 if tank else .82); out.append((x, 0, lo[2] + (hi[2] - lo[2]) * (.62 if tank else .45), (hi[1] - lo[1]) * .40))
+    if not tank: out.append((lo[0] + (hi[0] - lo[0]) * .55, 0, lo[2] + (hi[2] - lo[2]) * .55, (hi[1] - lo[1]) * .42))
+    return out
 
 
 def wreck(build, seed):
     def burnt(v):
-        materials()
         build(v); v.props['aside'] = 1; rnd = random.Random(seed); tracked = bool(v.tracks) or any(n.startswith('track') for n in v.parts); sink = 0
         v.parts.pop('antenna', None)
         for p in v.parts.values():
@@ -61,6 +75,7 @@ def wreck(build, seed):
             move([t, g, b] + [n for n in lids if mine[n] == t], Matrix.Translation(at + Vector((0, 0, .015))) @ lean @ Matrix.Rotation(math.radians(yaw), 4, 'Z') @ Matrix.Translation(-at))
         if sink:
             down = Matrix.Translation((0, 0, -sink)); move(list(v.parts), down); v.copies = [(n, of, at - Vector((0, 0, sink)), t, q) for n, of, at, t, q in v.copies]
+        materials(v, seed)
     return burnt
 
 

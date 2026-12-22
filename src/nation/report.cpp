@@ -123,4 +123,6 @@ std::vector<std::string> Economy::report(const Month& m) const {
     return out;
 }
 
+std::string kilotonnes(int64_t kg) { return kt(kg); }
+
 }  // namespace nation

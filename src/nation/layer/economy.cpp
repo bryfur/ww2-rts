@@ -511,8 +511,10 @@ private:
             p.t.box(at(q.gets) - 2.5f * s, y - 11 * s, at(q.gets) + 2.5f * s, y + 5 * s, grip_ == key ? kRed : moved ? kBlue : kInk);
             p.type(bar.x1 + 72 * s, y, kt(q.gets), 14, moved ? kBlue : kInk, Right), p.type(r.x1, y, kt(q.asks), 14, kFaint, Right);
             hots_.push_back({{bar.x0 - 6 * s, y - 14 * s, bar.x1 + 6 * s, y + 8 * s}, [this, bar, most, o](float mx) { grant(o, int64_t(std::clamp(double((mx - bar.x0) / (bar.x1 - bar.x0)), 0.0, 1.0) * double(most))); }, key});
-            y += 3 * s;
-            for (auto& l : p.wrap(q.without, 11.5f, r.x1 - bar.x0)) p.type(bar.x0, y += 14 * s, l, 11.5f, kFaint);
+            // Two lines are always kept free: a dial must not slip from under the hand that moves it.
+            float under = y + 3 * s;
+            for (auto& l : p.wrap(q.without, 11.5f, r.x1 - bar.x0)) p.type(bar.x0, under += 14 * s, l, 11.5f, kFaint);
+            y += 28 * s;
         }
         p.type(r.x0, y += 34 * s, "Goes before all others", 16);
         for (auto& l : p.wrap("One programme can be called urgent. It is served first and its floor grows faster; all others slip. A second one halves the effect of both.", 11.5f, r.x1 - r.x0)) p.type(r.x0, y += 15 * s, l, 11.5f, kFaint);
@@ -549,7 +551,7 @@ private:
         p.sign(c0, y, eco().months().empty() ? "now" : "last month", 12, kFaint, Right), p.sign(c1, y, "in 6 months", 12, kFaint, Right), p.sign(c2, y, "in 12 months", 12, kFaint, Right);
         y += 6 * s;
         for (int i = 0; i < kCount; ++i) {
-            y += (other ? 36 : 27) * s;
+            y += (other ? 34 : 27) * s;
             p.sign(r.x0, y, kLines[i].name, 13.5f);
             p.type(c0, y, i < kFlows && eco().months().empty() ? "-" : figure(kLines[i], now_[i]), 14, kInk, Right);
             for (int h = 0; h < 2; ++h) {
@@ -558,7 +560,7 @@ private:
                 const double shown = std::fabs(d) / std::max(1e-9, std::fabs(a));
                 if (other && shown > 0.004) p.type(h ? c2 : c1, y + 14 * s, (d > 0 ? "+" : "-") + figure(kLines[i], std::fabs(d)), 12, d > 0 ? kBlue : kRed, Right);
             }
-            p.t.line(r.x0, y + (other ? 19 : 7) * s, r.x1, y + (other ? 19 : 7) * s, std::max(1.0f, 0.6f * s), alpha(kRule, 0.6f));
+            p.t.line(r.x0, y + (other ? 18 : 7) * s, r.x1, y + (other ? 18 : 7) * s, std::max(1.0f, 0.6f * s), alpha(kRule, 0.6f));
         }
         y = r.y1 - 66 * s;
         p.sign(r.x0, y, "Losses as today. Seasons, trade and the forced workers as history", 12, kFaint);

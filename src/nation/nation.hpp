@@ -334,6 +334,7 @@ struct Conference {
 };
 int64_t urgency(const Policy& p, const Data& d, int use);       // thousandths more for an urgent programme
 Conference conference(const Economy& e, const Policy& p);       // what a plan gives each office of what it asks
+std::string kilotonnes(int64_t kg);                             // 1,234 for 1,234,567,000
 Policy allot(const Economy& e, Policy p, const int64_t (&steel)[kOffices]);        // the plan with these allotments: steel, and the floor to work it
 inline bool quarterBegins(int day) { const Date d = dateOf(day); return d.day == 1 && d.month % 3 == 1; }
 

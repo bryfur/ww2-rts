@@ -1,4 +1,5 @@
 #include "figures.hpp"
+#include "packed.hpp"
 #include <cstring>
 #include <string>
 #include "units_figure_vert.h"
@@ -200,7 +201,8 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         if (!foot && !horse(it.model) && !v.terrain.fair && v.terrain.sky.mud > 0.1f) f.tint = tintOf(1 + 0.16f * v.terrain.sky.mud, 1 - 0.02f * v.terrain.sky.mud, 1 - 0.24f * v.terrain.sky.mud, 0.35f * v.terrain.sky.mud);      // plastered
         // Turrets follow the target; the commander looks out unless somebody shoots at him.
         Pose p{clip, phase};
-        p.act = act, p.who = h, p.look = it.look, p.shot = shot_[k];
+        static const std::vector<uint16_t> called = [] { std::vector<uint16_t> n(kActs, 0); for (int q = 1; q < kActs; ++q) n[size_t(q)] = actOf(actIs(uint8_t(q)).name); return n; }();
+        p.act = called[act], p.who = h, p.look = it.look, p.shot = shot_[k];
         if (const float s = kick_[k]; s < 0.6f) p.recoil = s < 0.05f ? s / 0.05f : std::max(0.0f, 1 - (s - 0.05f) / 0.5f);
         p.aims = a.alert || b.alert, p.aim = turnBy(a.aim, b.aim, m.f) + (chance(hashOf(h, 3)) - 0.5f) * 0.12f, p.nation = cast.nation;
         if (it.role == Item::Fighting && !rail && b.suppression < 140 && dist < 1500) p.outside = chance(h) < 0.5f ? 0 : 1;

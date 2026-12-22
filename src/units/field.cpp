@@ -65,18 +65,16 @@ Clip posture(const Item& it, const Stance& s, uint32_t hash) {
 // The hours and shares are ours: reveille about five, meals at six, noon and seven, asleep from nine on.
 Act pastime(const Item& it, uint32_t who, uint32_t squad, bool first, bool grooms, double minute) {
     const auto spell = uint32_t(int64_t(minute / 40 + double(chance(who))));
-    const float r = chance(hashOf(who, spell, 21)), q = chance(hashOf(who, spell, 22));
+    const float r = chance(hashOf(who, spell, 21));
     const float hour = float(std::fmod(minute / 60 + (double(chance(squad)) - 0.5) * 0.7 + 24, 24.0));       // no squad does everything on the stroke
     const bool night = hour < 4.8f || hour > 21, meal = (hour > 6 && hour < 7) || (hour > 11.8f && hour < 13) || (hour > 18.6f && hour < 19.6f);
     if (it.role == Item::Mount || it.role == Item::Team) return r < (night ? 0.15f : 0.5f) ? Grazes : NoAct;
     if (it.role == Item::Prisoner || it.role == Item::Guard || it.role == Item::Crewman) return NoAct;
     if (grooms) return night ? r < 0.3f ? Smokes : NoAct : Grooms;
     if (it.role == Item::Rifleman && first) return Sentry;      // one of every squad keeps watch
-    auto lies = [&] { return q < 0.4f ? LiesOnBack : q < 0.75f ? LiesAsleep : LiesOnBelly; };
-    auto talks = [&] { return q < 0.35f ? Speaks : q < 0.7f ? Listens : Smokes; };
-    if (night) return r < 0.45f ? LiesAsleep : r < 0.72f ? Sleeps : r < 0.84f ? Warms : r < 0.92f ? talks() : NoAct;
-    if (meal) return r < 0.6f ? q < 0.5f ? EatSitting : q < 0.75f ? EatStanding : Drinks : r < 0.8f ? talks() : NoAct;
-    return r < 0.26f ? talks() : r < 0.46f ? lies() : r < 0.53f ? Sleeps : r < 0.6f ? Drinks : NoAct;
+    if (night) return r < 0.45f ? LiesAsleep : r < 0.72f ? Sleeps : r < 0.84f ? Warms : r < 0.9f ? Talks : r < 0.93f ? Smokes : NoAct;
+    if (meal) return r < 0.6f ? Eats : r < 0.76f ? Talks : r < 0.81f ? Smokes : NoAct;
+    return r < 0.2f ? Talks : r < 0.27f ? Smokes : r < 0.47f ? LiesDown : r < 0.54f ? Sleeps : r < 0.6f ? Eats : NoAct;
 }
 
 // `after`: when it is seen for the first time. Whoever moves in the next minute was moving already.

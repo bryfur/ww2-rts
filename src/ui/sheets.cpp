@@ -195,7 +195,7 @@ void Ui::forceSheet(Paint& p, app::Game& g) {
         const bool mine = f->mine;
         if (!ownFight(g, *f) && g.war && !f->ours.empty()) p.sign(foot.x0, foot.y1 - 6 * s, "Fought by the " + g.war->nations[g.war->units[size_t(f->ours[0])].nation].name, 13, kFaint);       // friends: one may look on
         else button(p, foot, mine ? "Give it back to its staff" : "Take command", 0, false, [&g, key = f->key, mine] { g.commands.push_back({key, !mine}); g.report(mine ? "command given back" : "command taken"); }, mine ? kInk : kBlue, mine ? "handover" : "takeover");
-    } else button(p, foot, "Give the battle back to its staff", 0, false, [&g] { g.handOver = true; }, kInk, "handover");
+    } else button(p, foot, "Give the battle back to its staff", 0, false, [this, &g] { g.handOver = lead_.handed = true; }, kInk, "handover");
     const float wide = (r.x1 - r.x0 - 14 * s) / kAcross;
     for (int at = forceTop_; at < int(rows.size()) && y + high(rows[size_t(at)]) <= bottom + 1; y += high(rows[size_t(at)]), ++at) {
         const Row& w = rows[size_t(at)];

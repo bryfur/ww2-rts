@@ -37,6 +37,7 @@ std::string Ui::follows(const app::Game& g, int battalion) const {
 
 // G: land where they are firing, if anybody is near the place the call spoke of.
 bool Ui::goToCall(app::View& v, app::Game& g) {
+    if (leadYes(v, g)) return true;
     if (callAt_.x == 0 && callAt_.y == 0) return false;
     if (backDist_ <= 0) back_ = {v.camera.x, v.camera.y}, backDist_ = v.camera.dist;       // the way back is to where one was before the first of them
     Spot at = callAt_;

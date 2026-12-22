@@ -237,4 +237,4 @@ def tatra():
 
 ALL = dict(flatcar=lambda: flat('Flatcar', None), guns=guns, assault=assault, engine=engine, flat=flat, boxcar=boxcar, locomotive=locomotive, german=german, tatra=tatra)
 if __name__ == '__main__':
-    for f in [a for a in sys.argv if a in ALL] or ALL: check.run(ALL[f], kind='big', size=2048)
+    for f in [a for a in sys.argv if a in ALL] or ALL: check.run(ALL[f], kind='big')

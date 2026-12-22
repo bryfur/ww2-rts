@@ -52,6 +52,8 @@ armoured car	Germany	Car222 Car222 Car231
 lorry	Germany	GermanTruck
 gun tractor	Germany	HalfTrack SdKfz10 SdKfz7
 infantry carrier	Germany	SdKfz251
+ambulance	Germany	Ambulance
+ambulance	Poland	AmbulancePolish
 staff car	Germany	Kfz15 Kubelwagen StaffCar
 motorcycle	Germany	Motorcycle MotorcycleSolo
 lorry	Poland	PolishTruck
@@ -72,11 +74,14 @@ Swiss Panzerwagen	*	Pz38
 75 mm field	Poland	Field75 Field75Putilov
 75 mm field	*	Field75
 76 mm anti-aircraft	*	Flak76
-75 mm anti-aircraft	Poland	Flak75
+75 mm anti-aircraft	Poland	Flak75Platform Flak75Platform Flak75
 105 mm gun	Poland	Gun105Polish
 105 mm gun	France	Canon105
 105 mm gun	*	Gun105
 210 mm	*	Mortar210
+goods engine	*	Locomotive
+covered wagon	*	Boxcar
+flat wagon	*	Flatcar
 105 mm howitzer	France	Canon105C
 155 mm howitzer	France	Howitzer155French
 76 mm field	Soviet Union	Field76 Gun76F22

@@ -21,7 +21,7 @@ def look(collection, kind=None):
             p.append((v.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3])[t])
         p = np.concatenate(p).astype(np.float32); g = np.cross(p[1::3] - p[::3], p[2::3] - p[::3])
         raws.append({'p': p, 'n': np.repeat(g / np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-9), 3, 0)})
-    m = {'name': collection.name, 'kind': kind, 'lo': np.min([r['p'].min(0) for r in raws], 0), 'hi': np.max([r['p'].max(0) for r in raws], 0), 'levels': [{} for _ in raws]}
+    m = {**{k: collection[k] for k in ('aside', 'thin') if k in collection}, 'name': collection.name, 'kind': kind, 'lo': np.min([r['p'].min(0) for r in raws], 0), 'hi': np.max([r['p'].max(0) for r in raws], 0), 'levels': [{} for _ in raws]}
     told, n = io.StringIO(), len(finish.problems)
     with contextlib.redirect_stdout(told): finish.check(m, raws)
     bad = finish.problems[n:]; del finish.problems[n:]

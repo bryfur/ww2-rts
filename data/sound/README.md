@@ -22,8 +22,8 @@ to license.
 | Dive bombers | Ju 87, as the battle has them; whether they carried sirens in September 1939 is not settled, so the howl is modest | no source yet |
 
 Bursts and rounds a minute of a whole company in action (`src/sound/fire.cpp`), loudness (`src/sound/director.cpp`)
-and the shape of every sound are ours. The dates and places in the table of fronts in `director.cpp` are from general
-knowledge of the campaign and still need a source.
+and the shape of every sound are ours. The thunder over the horizon comes from
+wherever the war in the game is being fought.
 
 ## Recordings that were measured
 

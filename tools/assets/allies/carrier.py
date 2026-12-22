@@ -17,9 +17,9 @@ def make():
     with m.core(): m.shell(low, w, {1: .08, 2: .08, 3: .08, 7: .09}, skip=(5,))
     # floor low between the tracks, sponsons over them; the walls are thin and seen from both sides
     with m.core():
-        m.poly([(.92, -.70, .50), (.92, .70, .50), (-1.52, .70, .50), (-1.52, -.70, .50)])
-        for s in (1, -1): m.box(-1.60, .92, *sorted((s * .68, s * 1.02)), .775, .80); m.box(-1.52, .92, *sorted((s * .67, s * .692)), .50, .78, False)
-    m.box(-1.58, -1.51, -.70, .70, .50, .82, False); m.box(.90, .95, -.70, .70, .50, .86, False)
+        m.poly([(.92, -.70, .40), (.92, .70, .40), (-1.52, .70, .40), (-1.52, -.70, .40)])
+        for s in (1, -1): m.box(-1.60, .92, *sorted((s * .68, s * 1.02)), .775, .80); m.box(-1.52, .92, *sorted((s * .67, s * .692)), .40, .78, False)
+    m.box(-1.58, -1.51, -.70, .70, .40, .82, False); m.box(.90, .95, -.70, .70, .40, .86, False)
     def wall(a, b, z0a, z0b, z1a, z1b, rv=.09):
         """a plate from a to b (x, y), foot heights and top heights at either end, with thickness"""
         A, B = V((a[0], a[1], 0)), V((b[0], b[1], 0)); n = V((0, 0, 1)).cross(B - A).normalized() * t; D = (B - A).normalized() * t / 2; A, B = A - D, B + D
@@ -47,14 +47,16 @@ def make():
     with m.frame((1.725, -.28, .56), (0, 1, 0), (1, 0, .05)), m.of('white'), m.drawn(): m.poly([(x, y, .004) for x, y in ((-.18, -.04), (.18, -.04), (.18, .04), (-.18, .04))])
     m.mark('front')
     # the engine in its box in the middle, seats, ammunition, kit
-    with m.core(2): m.box(-1.55, -.35, -.26, .26, .50, 1.10, False, .02)
+    with m.core(2): m.box(-1.55, -.35, -.26, .26, .40, 1.10, False, .02)
     with m.at((-.95, 0, 1.10)): m.grille(-.50, .10, -.20, .20, 8, 0, .02); m.handle(.35, 0, rz=90); m.panel(.16, .54, -.22, .22, .012)
     with m.of('leather'):
-        for y in (-.42, .30): m.box(.10, .48, y - .20, y + .20, .52, .74, False, .02); m.hexa([(.06, y - .20, .74), (.12, y - .20, .74), (.12, y + .20, .74), (.06, y + .20, .74)], [(-.02, y - .20, 1.10), (.04, y - .20, 1.10), (.04, y + .20, 1.10), (-.02, y + .20, 1.10)], False)
+        for y in (-.42, .30): m.box(.10, .48, y - .20, y + .20, .40, .74, False, .02); m.hexa([(.06, y - .20, .74), (.12, y - .20, .74), (.12, y + .20, .74), (.06, y + .20, .74)], [(-.02, y - .20, 1.10), (.04, y - .20, 1.10), (.04, y + .20, 1.10), (-.02, y + .20, 1.10)], False)
     with m.at((.60, -.45, 1.08), ry=-60), m.of('black'), m.fine(): m.lathe([(.17, -.01), (.185, .0), (.17, .012), (.155, .0), (.17, -.01)], 12, caps=False); m.tube([(0, 0, 0), (0, 0, -.35)], .015, 4)
-    crates(m, -.95, .47, .50, [(0, 0, .55, .36, .30, 0)]); crates(m, -.95, .84, .80, [(0, 0, .60, .26, .24, 2)]); crates(m, -1.05, -.66, .80, [(0, -.16, .60, .24, .22, 2)])
-    with m.at((-.35, -.84, .80)): can(m, .30, .13, .34)
-    with m.at((-.35, .84, .80)): can(m, .30, .13, .34)
+    crates(m, -1.10, .47, .40, [(0, 0, .55, .36, .30, 0)]); crates(m, -1.04, .84, .80, [(0, 0, .60, .26, .24, 2)]); crates(m, -1.05, -.66, .80, [(0, -.16, .60, .24, .22, 2)])
+    with m.at((.28, -.86, .80)): can(m, .30, .13, .34)
+    with m.at((.28, .86, .80)): can(m, .30, .13, .34)
+    with m.of('canvas'):
+        for y in (.84, -.84): m.box(-.72, -.24, y - .15, y + .15, .80, .84, False, .01)      # two sit on folded blankets over the tracks, feet in the well
     tarp(m, -1.40, 0, 1.0, .10, 'y', z=1.12); 
     with m.at((-1.70, 0, .95)): tarp(m, 0, -.35, .6, .09, 'y'); box(m, -.05, .10, .05, .60, .20, 1)
     line = [(1.80, .52), (1.76, .66), (1.62, .77), (1.42, .82), (1.10, .84), (.90, .82)]
@@ -87,7 +89,7 @@ def make():
     g = M.part('gun', (1.10, .25, 1.20), 'hull', arc=[-10, 20])           # the Bren in its slot
     with g.at((1.10, .25, 1.20)): mg(g, .55, .014, .024); g.box(-.30, .02, -.03, .03, -.05, .05); g.far_tube((0, 0, 0), (.55, 0, 0), .02, .015)
     M.place('muzzle', (1.66, .25, 1.20), 'gun'); M.place('muzzle_mg', (1.66, .25, 1.20), 'gun'); M.place('exhaust', (-1.8, -.5, .72), turn=math.pi); M.place('hitch', (-1.65, 0, .6), turn=math.pi); M.place('smoke', (-.9, 0, 1.15))
-    M.place('seat_driver', (.30, -.42, .74)); M.place('seat_2', (.30, .30, .74)); M.place('seat_3', (-.80, -.62, .80)); M.place('seat_4', (-.60, .62, .80))
+    M.place('seat_driver', (.30, -.42, .74)); M.place('seat_2', (.30, .30, .74)); M.place('seat_3', (-.48, -.82, .84), turn=math.pi / 2); M.place('seat_4', (-.48, .82, .84), turn=-math.pi / 2)
     return M
 
 

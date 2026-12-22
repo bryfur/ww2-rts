@@ -104,6 +104,10 @@ bool event(Economy* e, Replay* r, const Data& d, const std::string& key, int64_t
         if (e) b == "exchange" ? e->gain(v) : e->join(b == "workers" ? v * 1000 : 0, b == "men" ? v * 1000 : 0, b == "trained" ? v * 1000 : 0);
         return b == "exchange" || b == "workers" || b == "men" || b == "trained";
     }
+    if (a == "cause") {                                         // of the plan; the campaign asks its governments instead
+        for (size_t i = 0; i < d.causes.size(); ++i) if (d.causes[i].word == b) { if (e) e->learn(int(i)); return true; }
+        return false;
+    }
     if (a == "war") { if (e) e->mobilise(); return true; }
     if (a == "bomb") {
         int p = pick(kPlantId, b), s = pick(kShopId, b);
@@ -178,6 +182,50 @@ bool patterns(const std::string& folder, const std::string& own, Data& d, Table&
             if (const int n = int(t.number(i, "start"))) d.army.push_back({int(d.patterns.size()) - 1, n});
         }
     }
+    if (!t.wrong.empty()) { error = t.wrong; return false; }
+    return true;
+}
+// The divisions of the plan: the rows of data/oob/raising.tsv whose step is in steps.tsv.
+bool planned(const std::string& folder, const std::string& own, const std::string& causes, Data& d, Table& t, std::string& error) {
+    struct Step { std::string id; std::vector<std::string> units, needs; int type, first, last; bool turns; };
+    std::vector<Step> steps;
+    auto split = [](const std::string& s) { std::vector<std::string> v; std::istringstream in(s); for (std::string x; std::getline(in, x, ',');) if (!x.empty()) v.push_back(x); return v; };
+    auto cause = [&](const std::string& w) { for (size_t i = 0; i < d.causes.size(); ++i) if (d.causes[i].word == w) return int(i); return -1; };
+    if (t = {}; !t.read(causes, error)) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) { Cause c{t.at(i, "cause")}; if (!readDate(t.at(i, "history"), c.history)) { error = t.where(i) + ": bad date"; return false; } d.causes.push_back(c); }
+    if (t = {}; !t.read(own, error)) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        Step s{t.at(i, "step"), split(t.at(i, "units")), split(t.at(i, "needs")), d.type(t.at(i, "type")), -1, -1, t.number(i, "turns") != 0};
+        if (s.type < 0) { error = t.where(i) + ": no such type"; return false; }
+        if ((!t.at(i, "first").empty() && !readDate(t.at(i, "first"), s.first)) || (!t.at(i, "last").empty() && !readDate(t.at(i, "last"), s.last))) { error = t.where(i) + ": bad date"; return false; }
+        steps.push_back(s);
+    }
+    if (t = {}; !t.read(folder + "/../oob/raising.tsv", error)) return false;
+    // An id of 1936 lacks the m of those that got lorries in 1937.
+    auto same = [](std::string a, std::string b) { for (auto* x : {&a, &b}) if (x->size() > 5 && x->compare(0, 5, "ger_d") == 0 && x->back() == 'm') x->pop_back(); return a == b; };
+    std::vector<std::vector<std::string>> parents;
+    for (auto& s : steps) {
+        std::vector<size_t> rows;
+        for (size_t i = 0; i < t.rows.size(); ++i) if (t.at(i, "level") == "division" && (s.units.empty() ? t.at(i, "step") == s.id : std::any_of(s.units.begin(), s.units.end(), [&](auto& u) { return u.back() == '*' ? t.at(i, "step") == s.id && t.at(i, "id").rfind(u.substr(0, u.size() - 1), 0) == 0 : u == t.at(i, "id"); }))) rows.push_back(i);
+        if (rows.empty()) { error = own + ": nothing in raising.tsv for " + s.id; return false; }
+        for (size_t k = 0; k < rows.size(); ++k) {
+            const size_t i = rows[k];
+            Planned p;
+            int day = 0;
+            p.id = t.at(i, "id"), p.name = t.at(i, "name"), p.garrison = t.at(i, "garrison"), p.step = s.id, p.lon = t.number(i, "lon"), p.lat = t.number(i, "lat"), p.type = s.type, p.turns = s.turns;
+            if (const size_t cut = p.name.find(" (motorised)"); cut != std::string::npos) p.name.erase(cut);      // as yet on foot
+            if (!readDate(t.at(i, "raised"), day)) { error = t.where(i) + ": bad date"; return false; }
+            int from = d.begins;
+            for (auto& w : s.needs) { const int c = cause(w); if (c < 0) { error = own + ": no such cause " + w; return false; } p.causes.push_back(c), from = std::max(from, d.causes[size_t(c)].history); }
+            p.there = !s.turns && day < d.begins, p.history = s.turns ? s.first : day;
+            // By the plan it is fit on that day, so it is begun as long before as it learns; or the step says between which days its divisions are begun.
+            const int lead = std::min(int(t.number(i, "months") * 30), d.types[size_t(s.type)].weeks * 7);
+            const int begun = s.first < 0 ? day - lead : s.last < 0 || rows.size() < 2 ? s.first : s.first + int((s.last - s.first) * int(k) / int(rows.size() - 1));
+            p.after = std::max(0, begun - from);
+            d.plan.push_back(p), parents.push_back(split(t.at(i, "parents")));
+        }
+    }
+    for (size_t i = 0; i < d.plan.size(); ++i) for (auto& w : parents[i]) for (size_t k = 0; k < d.plan.size(); ++k) if (k != i && !d.plan[k].turns && same(d.plan[k].id, w)) d.plan[i].parents.push_back(int(k));
     if (!t.wrong.empty()) { error = t.wrong; return false; }
     return true;
 }
@@ -291,6 +339,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
 
     if (!patterns(folder, at("establishments.tsv"), d, t, error)) return false;
 
+    if (std::filesystem::exists(folder + "/" + start + "/steps.tsv") && !planned(folder, at("steps.tsv"), at("causes.tsv"), d, t, error)) return false;
     if (!open("pipeline.tsv")) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
         int day, p = pick(kPlantId, t.at(i, "plant"));
@@ -413,8 +462,13 @@ std::string findData(const std::string& program) {
 }
 
 // ---- The war as it went ---------------------------------------------------------------------------------------
+// What was his for a time goes back to what history had by then.
+static void freed(const Files& f, Economy& e) {
+    for (auto& key : e.release()) for (size_t i = f.choices.size(); i-- > 0;) if (f.choices[i].key == key && f.choices[i].day <= e.today()) { set(e.policy, *e.data, key, f.choices[i].value); break; }
+}
 void decide(const Files& f, Economy& e) {
-    for (auto& c : f.choices) if (c.day == e.today()) set(e.policy, *e.data, c.key, c.value);
+    freed(f, e);
+    for (auto& c : f.choices) if (c.day == e.today() && !e.his(c.key)) set(e.policy, *e.data, c.key, c.value);
 }
 bool happen(const Change& c, Economy& e) { return event(&e, nullptr, *e.data, c.key, c.value, c.from); }
 std::vector<const Fact*> record(const Data& d, int month) {
@@ -436,8 +490,9 @@ void ask(const Economy& e, Demand& q, const int64_t (&weight)[kFronts]) {
 Demand Replay::day(Economy& e) {
     const Data& d = *e.data;
     const int today = e.today();
+    if (choices) freed(files, e);
     for (; choice < files.choices.size() && files.choices[choice].day <= today; ++choice)
-        if (choices) nation::set(e.policy, d, files.choices[choice].key, files.choices[choice].value);
+        if (choices && !e.his(files.choices[choice].key)) nation::set(e.policy, d, files.choices[choice].key, files.choices[choice].value);
     for (; event < files.events.size() && files.events[event].day <= today; ++event) nation::event(&e, this, d, files.events[event].key, files.events[event].value, files.events[event].from);
 
     Demand q;

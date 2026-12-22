@@ -9,6 +9,7 @@
 // divisions are ready, and how far the railway troops got. load.cpp fills Data from the files.
 #pragma once
 #include "calendar.hpp"
+#include <algorithm>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -111,6 +112,20 @@ constexpr int kBase = monthOf(dayOf(1939, 9, 1));               // the month tha
 struct Land { std::string name; int region = -1; int64_t month[kHarvests] = {}; int workers = 0, since = 0; };       // region: taken as far as this one is held
 // workers: thousandths of the foreign workers and prisoners who came from there, in history from the month `since` on. Where Germany never came nobody was taken;
 // that is all the course of the war changes, and nothing raises their number above history's.
+// The plan by which the army grows, division by division (data/oob/raising.tsv, with steps.tsv beside a start). A division is begun when its causes
+// are there, and as long after the last of them as the plan had it: nothing comes because its date has come. history: the day of each cause then.
+struct Cause { std::string word; int history = 0; };            // "held:austria", as in data/states; "augustprogramme" is Policy::programme, "level:DE-3" mobilisation
+struct Planned {
+    std::string id, name, garrison, step;
+    double lon = 0, lat = 0;
+    int type = 0;
+    bool there = false;                                         // it stands on the first day
+    bool turns = false;                                         // it is there already and becomes this type
+    std::vector<int> causes;
+    int after = 0;                                              // days
+    int history = 0;                                            // the day on which it stood then: a measure, no rule reads it
+    std::vector<int> parents;                                   // rows of the plan that give it its cadre
+};
 struct Data {
     std::shared_ptr<const Data> war;            // of a start in peace: the same with the figures that hold once war has come
     int begins = 0;                             // the day the files describe
@@ -122,6 +137,8 @@ struct Data {
     std::vector<Type> types;
     std::vector<Pattern> patterns;              // every type has one at least
     int pattern(int type, int day) const;       // the newest of that day
+    std::vector<Cause> causes;
+    std::vector<Planned> plan;
     std::vector<Fact> facts;
     std::vector<std::string> robbed;            // whose goods are seized: Economy::seize() names one by its place here
     std::vector<Pipeline> pipeline;
@@ -162,6 +179,9 @@ struct Policy {
     int rail[kLoads] = {};                      // weights when the railway cannot carry everything
     int railTroops = 0;                         // of construction labour, to the railways in the east
     int air[kFronts][kMissions] = {};           // shares of the sorties
+    bool programme = false;                     // the army of attack is decided on: what the plan has beyond what was law before 1936
+    int most = 99;                              // divisions of the plan that may be begun in a year; the rest wait for the next
+    int ahead = 0;                              // months by which the plan is brought forward
     int64_t raise[16] = {};                     // divisions to begin this month, by type; back to 0 when done
     int64_t disband[16] = {};
     int64_t convert[16] = {};                   // divisions of this type to turn into Type::becomes
@@ -200,6 +220,8 @@ struct Supply {                                 // what reached the fronts today
     struct Arrival { int formation; int type; int quality; };   // quality: training and equipment together, thousandths
     std::vector<Arrival> ready;                 // divisions that finished forming or refitting
     int64_t cadre = 0;                          // men taken out of the divisions in the field for new ones
+    struct Given { int formation; int32_t men; };
+    std::vector<Given> given;                   // of these, what single divisions gave as parents
     int32_t railMetres = 0;                     // track in the east relaid to the German gauge or repaired
 };
 
@@ -254,6 +276,7 @@ struct Formation {
     int32_t men = 0;
     int64_t have[kKinds] = {};                  // pieces while it is at home, in thousandths
     int32_t quality = 0;
+    int32_t plan = -1;                          // the division of Data::plan that it is
 };
 
 class Economy {
@@ -288,6 +311,16 @@ public:
     int64_t led() const;                        // thousandths of the officers it needs
     bool rationed() const { return rationed_ != 0; }
     int64_t arrears(int use) const { return arrears_[use]; }
+    void learn(int cause);                      // something of Data::causes has come about; whoever runs the war says when
+    int known(int cause) const { return size_t(cause) < known_.size() ? known_[size_t(cause)] : -1; }      // the day, -1
+    int begun(int planned) const { return size_t(planned) < begun_.size() ? begun_[size_t(planned)] : -1; }      // the day, -1
+    int due(int planned, bool byPlan) const;    // the day a division of the plan is to be begun, -1: its causes are not there. byPlan: without Policy::ahead
+    // Questions he has answered (papers.hpp), and the decisions that are his until a day: history's leave them alone.
+    bool answered(int code) const { return std::find(settled_.begin(), settled_.end(), code) != settled_.end(); }
+    void settle(int code) { settled_.push_back(code); }
+    void hold(const std::string& key, int until);
+    bool his(const std::string& key) const;
+    std::vector<std::string> release();         // those whose day has come: they follow history again
     void gain(int64_t exchange) { peace_.exchange += exchange; }            // gold and foreign exchange that comes with a country, thousands of RM
     void join(int64_t workers, int64_t idle, int64_t trained);              // the people who come with it: at work, without work, soldiers
     void furlough(int64_t men);                 // soldiers of the field army sent home to work; negative: called back
@@ -305,6 +338,7 @@ public:
     int divisions(int type) const;              // with the field army
     int64_t strength(Service s) const { return service_[s]; }
     int64_t field() const { return field_; }    // men with the divisions of the field army
+    int full(const Pattern& w) const;            // men of a division: in peace two thirds of its war establishment
     int64_t establishment(int64_t* kinds = nullptr) const;      // their full number, and their weapons in thousandths of a piece
     // Shells, fuel, men and weapons that have left the depots and not yet arrived, as if asked for.
     Demand onTheWay() const;
@@ -368,6 +402,11 @@ private:
     int64_t homeCoal_ = 1000, civilGoods_ = 1000, civilPetrol_ = 400, civilDiesel_ = 600, machines_ = 1000, stores_ = 1000;
     int64_t field_ = 0;
     int32_t raised_[16] = {};
+    std::vector<int32_t> settled_, his_;        // his_: pairs of a decision's place in list() and a day
+    std::vector<int32_t> known_, begun_;        // by Data::causes and Data::plan: the day, -1
+    void plan(int year);
+    int formationOf(int planned) const;
+    std::vector<Supply::Given> parents_;         // as cadre_
     int64_t cadre_ = 0;                         // on their way out of the old divisions; none is left when a day is over
     struct Peace {                              // peace.cpp; all of it nothing in a war
         int64_t on = 0, idle = 0, exchange = 0, earned = 0, prices = 1000, outlay = 0, debt = 0, people = 1000;      // people: thousandths of those the start had; more when a country is annexed
@@ -397,6 +436,7 @@ private:
 // What a policy would do: a copy of the economy run on for some days under it, with the fronts asking for what they
 // asked for over the last month. The real one is not touched.
 Economy project(const Economy& e, const Policy& p, int days, const Demand& daily);
+Demand usual(const Economy& e, Demand daily);  // the same demand on a later day: in peace the divisions ask for the recruits they lack then
 
 // ---- The quarter's allotment ----------------------------------------------------------------------------------
 // Who asks for steel at the conference on the first of each quarter. Together they always ask for more than there is.

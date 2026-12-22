@@ -9,9 +9,12 @@
 //   out/economy --start 1936-01-01  begin there, with the files of data/nation/1936-01-01
 //   out/economy --wait YYYY-MM-DD   from that day on nothing of history comes any more, no war and no new decision: Germany waits;
 //                                   --orders N: with it, N infantry divisions more every autumn
+//   out/economy --plan              every division of the army's plan: when it stood in history, when it was begun and stood here
+//   out/economy --papers            every question it puts to the player, with its answers and prices;  --answer N: he always gives the Nth, 0 is the standing one
 //   out/economy --until YYYY-MM-DD  stop early;  --keys  list what can be decided;  --data DIR
 //   out/economy --fit               look for the shares of steel and floor that follow history, and write them to choices_history.tsv
 #include "nation/compare.hpp"
+#include "nation/papers.hpp"
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -43,8 +46,8 @@ void shopTable(const Economy& e) {
 
 int main(int argc, char** argv) {
     std::string folder = findData(argv[0]), only, series, start = "1939-09-01";
-    bool report = false, rows = false, look = false, keys = false, shops = false, steel = false;
-    int until = dayOf({1945, 5, 8}), from = 0, wait = 1 << 30, orders = 0;
+    bool report = false, rows = false, look = false, keys = false, shops = false, steel = false, plan = false, papers = false;
+    int until = dayOf({1945, 5, 8}), from = 0, wait = 1 << 30, orders = 0, reply = 0;
     std::vector<std::pair<std::string, int64_t>> held;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
@@ -57,6 +60,9 @@ int main(int argc, char** argv) {
         else if (a == "--shops") shops = true;
         else if (a == "--conference") steel = true;
         else if (a == "--keys") keys = true;
+        else if (a == "--plan") plan = true;
+        else if (a == "--papers") papers = true;
+        else if (a == "--answer") reply = std::atoi(next().c_str());
         else if (a == "--data") folder = next();
         else if (a == "--start") start = next();
         else if (a == "--until") { if (!readDate(next(), until)) { std::fprintf(stderr, "bad date\n"); return 2; } }
@@ -83,6 +89,15 @@ int main(int argc, char** argv) {
     }
 
     Economy e = run(f, until, [&](Economy& x) { if (x.today() >= from) for (auto& h : held) set(x.policy, *f.data, h.first, h.second);
+        if (papers || reply) for (auto& q : open(x)) if (q.came == x.today() || x.today() == q.due - 1) {
+            const bool first = q.came == x.today();
+            if (!first && !reply) continue;
+            write(q, x, usual(x, {}));
+            if (q.answers.size() < 2) continue;
+            const Date t = dateOf(q.came), u = dateOf(q.due);
+            if (papers && first) { std::printf("%d-%02d-%02d  %s: %s (until %d-%02d-%02d)\n  %s\n", t.year, t.month, t.day, q.from.c_str(), q.title.c_str(), u.year, u.month, u.day, q.text.c_str()); for (auto& o : q.answers) std::printf("  [ ] %s. %s\n", o.word.c_str(), o.price.c_str()); std::printf("\n"); }
+            if (reply && first) answer(x, q, std::min(reply, int(q.answers.size()) - 1));
+        }
         if (steel && quarterBegins(x.today())) {
             const Conference c = conference(x, x.policy);
             int64_t all = 0;
@@ -91,7 +106,21 @@ int main(int argc, char** argv) {
             for (int o = 0; o < kOffices; ++o) std::printf("  %-10s asks %7lld gets %7lld  %s\n", kOfficeName[o], static_cast<long long>(c.office[o].asks / 1000), static_cast<long long>(c.office[o].gets / 1000), c.office[o].without.c_str());
         }
     });
-    if (steel) return 0;
+    if (steel || papers) return 0;
+    if (plan) {
+        auto day = [](int d) { char b[40]; if (d < 0) return std::string("-"); const Date t = dateOf(d); std::snprintf(b, sizeof b, "%04d-%02d-%02d", t.year, t.month, t.day); return std::string(b); };
+        std::printf("id\ttype\tstep\thistory\tbegun\tstands\tquality\tparents\n");
+        for (size_t i = 0; i < f.data->plan.size(); ++i) {
+            const Planned& p = f.data->plan[i];
+            const Formation* q = nullptr;
+            for (auto& x : e.formations()) if (x.plan == int(i)) q = &x;
+            std::string parents;
+            for (int k : p.parents) parents += (parents.empty() ? "" : ",") + f.data->plan[size_t(k)].id;
+            std::printf("%s\t%s\t%s\t%s\t%s\t%s\t%d\t%s\n", p.id.c_str(), f.data->types[size_t(p.type)].id.c_str(), p.step.c_str(), day(p.history).c_str(), day(e.begun(int(i))).c_str(),
+                !q ? "" : p.there ? "first day" : q->stage == Formation::Field ? day(q->since).c_str() : "at home", q ? q->quality : 0, parents.c_str());
+        }
+        return 0;
+    }
     if (!series.empty()) {
         std::vector<std::string> ids;
         for (size_t i = 0; i <= series.size();) { size_t c = std::min(series.find(',', i), series.size()); ids.push_back(series.substr(i, c - i)), i = c + 1; }

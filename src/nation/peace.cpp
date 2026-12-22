@@ -107,6 +107,7 @@ void Economy::peaceMonth(int64_t called) {
     p.prices += mul(over, 1000, D.get("price_weight")) - (p.prices - 1000) / 40;
 
     tradeMonth(month);
+    if (policy.programme) for (size_t i = 0; i < D.causes.size(); ++i) if (D.causes[i].word == "augustprogramme") learn(int(i));
 }
 
 // The people of a country that becomes a part of the Reich. They work at what those before them work at; its young men can be called up.
@@ -133,6 +134,7 @@ int64_t Economy::led() const {
 // War, or the order to be ready for it: the reserve is called to the colours, and trade by exchange ends.
 int64_t Economy::mobilise() {
     if (!peace_.on) return 0;
+    for (size_t i = 0; i < data->causes.size(); ++i) if (data->causes[i].word == "level:DE-3") learn(int(i));
     auto& p = peace_;
     // Who is in a course goes with the others; the labour service becomes the army's builders.
     p.reserve[Half] += sum(p.course, 3), service_[Army] += p.labour;

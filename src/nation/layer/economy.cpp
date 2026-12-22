@@ -6,6 +6,7 @@
 #include "campaign/campaign.hpp"
 #include "campaign/savefile.hpp"
 #include "nation/compare.hpp"
+#include "nation/papers.hpp"
 #include "ui/paint.hpp"
 #include <SDL3/SDL.h>
 #include <algorithm>
@@ -106,13 +107,41 @@ public:
         if (!history_) return;
         if (!closed_ && over()) closed_ = open_ = true, leaf_ = 0, g.paused = true, mine_ = false, grip_.clear();      // and again when a war that is over is opened from a file
         campaign::Campaign* war = !alone_ && g.war && g.war->home ? g.war : nullptr;
-        if (war != war_) war_ = war, draft_ = seen_ = eco().policy, stale_ = true;
+        if (war != war_) war_ = war, asked_.clear(), paperDay_ = -1, draft_ = seen_ = eco().policy, stale_ = true;
         if (!war_ && !alone_) {
             const int day = int(g.minutes() / 1440);
             for (int i = 0; i < 40 && own_.today() < day; ++i) step();
         }
+        if (war_ && g.front && g.nation == war_->home.nation) papers(g);
         keepUp();
     }
+
+    // What the economy asks of him goes to the desk. Which questions lie open follows from the economy itself; their prices are reckoned once, when they come.
+    void papers(app::Game& g) {
+        for (size_t k = 0; k < g.answers.size();) {
+            const app::PaperAnswer a = g.answers[k];
+            const auto q = std::find_if(asked_.begin(), asked_.end(), [&](auto& x) { return paperId(x) == a.id; });
+            if (q == asked_.end()) { ++k; continue; }
+            answer(eco(), *q, a.answer), stale_ = true;
+            g.report("paper " + a.id + ": " + q->answers[size_t(a.answer)].word);
+            g.answers.erase(g.answers.begin() + long(k)), paperDay_ = -1;
+        }
+        if (paperDay_ == eco().today()) return;
+        paperDay_ = eco().today();
+        const auto lie = nation::open(eco());
+        for (auto& q : asked_) if (std::none_of(lie.begin(), lie.end(), [&](auto& x) { return x.code == q.code; })) std::erase_if(g.papers, [&](auto& p) { return p.id == paperId(q); });
+        std::erase_if(asked_, [&](auto& q) { return std::none_of(lie.begin(), lie.end(), [&](auto& x) { return x.code == q.code; }); });
+        for (auto q : lie) if (std::none_of(asked_.begin(), asked_.end(), [&](auto& x) { return x.code == q.code; })) {
+            write(q, eco(), war_->home.asked);
+            if (q.answers.size() < 2) { asked_.push_back(std::move(q)); continue; }
+            app::Paper p;
+            p.id = paperId(q), p.from = q.from, p.title = q.title, p.text = q.text, p.hour = war_->hour, p.due = q.due * 24, p.standing = 0;
+            for (auto& a : q.answers) p.answers.push_back({a.word, a.price});
+            std::erase_if(g.papers, [&](auto& x) { return x.id == p.id; });
+            g.papers.push_back(std::move(p)), asked_.push_back(std::move(q));
+        }
+    }
+    static std::string paperId(const Question& q) { static const char* const kind[] = {"steel", "purse", "autumn", "programme", "service"}; return std::string(kind[q.kind]) + ":" + std::to_string(q.code % 100000); }
 
     bool event(const SDL_Event& e, app::View&, app::Game&) override {
         if (!history_) return false;
@@ -178,6 +207,8 @@ public:
     }
 
 private:
+    std::vector<Question> asked_;                               // on the desk, with their prices
+    int paperDay_ = -1;
     void toggle() { open_ = !open_, mine_ = false, grip_.clear(), stale_ = true; }   // a draft stays on the table until it is signed or torn up
     Economy& eco() { return war_ ? war_->home.economy : own_; }
     const Economy& eco() const { return war_ ? war_->home.economy : own_; }
@@ -222,9 +253,9 @@ private:
         Economy a = eco(), b = eco();
         b.policy = draft_;
         for (int half = 0; half < 2; ++half) {
-            for (int i = 0; i < 182; ++i) a.day(daily);
+            for (int i = 0; i < 182; ++i) a.day(usual(a, daily));
             read(a, plan_[half]);
-            if (other) for (int i = 0; i < 182; ++i) b.day(daily);
+            if (other) for (int i = 0; i < 182; ++i) b.day(usual(b, daily));
             read(other ? b : a, change_[half]);
         }
     }
@@ -497,7 +528,7 @@ private:
         if (hidden(tab_)) tab_ = 0;
         const Tab& tab = tabs_[tab_];
         if (tab.groups.empty()) { words(p, r, beside, y - 10 * s); return; }
-        for (auto& q : p.wrap(tab.note, 12.5f, r.x1 - r.x0)) p.type(r.x0, y, q, 12.5f, kFaint), y += 15.5f * s;
+        for (auto& q : p.wrap(eco().peace() && std::string_view(tab.name) == "Divisions" ? "Raising begins on the first of the month. What the plan has by name is below; what is ordered here comes on top of it." : tab.note, 12.5f, r.x1 - r.x0)) p.type(r.x0, y, q, 12.5f, kFaint), y += 15.5f * s;
         y += 10 * s;
         if (tab.groups[0].dials.empty()) { std::string_view(tab.name) == "Allotment" ? allotment(p, r, y) : divisions(p, r, y - 8 * s), planButtons(p, r); return; }
         size_t rows = 0;
@@ -569,7 +600,7 @@ private:
         p.sign(c1, y, "in the field", 11, kFaint, Right), p.sign(c2, y, "at home", 11, kFaint, Right), p.sign(c3 + 29 * s, y, "raise", 11, kFaint, Centre), p.sign(c4 + 29 * s, y, "give up", 11, kFaint, Centre);
         for (size_t i = 0; i < d.types.size(); ++i) {
             const Type& t = d.types[i];
-            if (!t.division) continue;
+            if (!t.division || (eco().peace() && (t.id == "garrison" || t.id == "static" || t.id == "panzer41"))) continue;
             int field = 0, home = 0;
             for (auto& f : eco().formations()) if (f.type == int(i)) field += f.stage == Formation::Field, home += f.stage == Formation::Forming || f.stage == Formation::Refit;
             y += 19 * s;
@@ -616,6 +647,7 @@ private:
         y += 24 * s;
         const char* hint = get(draft_, "olds") ? "New divisions get only what the field army can do without." : get(draft_, "cadre") ? "A tenth of a new division comes from old ones: it is ready a quarter sooner, and they lose their best men." : get(draft_, "half") ? "They go after half their training, with half their weapons." : "New divisions and old ones share what the depots hold.";
         for (auto& l : p.wrap(hint, 11.5f, r.x1 - r.x0)) p.type(r.x0, y, l, 11.5f, kFaint), y += 14 * s;
+        if (eco().peace()) { ahead36(p, r, y); return; }
         if (!war_) return;
         // Divisions that are worn, the worst first. Resting is an order to the troops, not a part of the plan: it goes out at once.
         std::vector<std::pair<int, int>> worn;
@@ -642,6 +674,36 @@ private:
             if (a) button(p, {r.x1 - 150 * s, y - 13 * s, r.x1, y + 6 * s}, say("Rest %d weeks", (a.march + 84) / 168), true, kInk, [this, i = i](float) { war_->rest(i), stale_ = true; });
             else p.sign(r.x1, y, campaign::words(a.answer), 12, kFaint, Right);
         }
+    }
+
+    // The plan of the army before the war: how much of it he wants, and the divisions it begins next with what they wait for.
+    void ahead36(ui::Paint& p, Rect r, float y) {
+        const Data& d = *book().data;
+        const float s = p.s;
+        y += 8 * s;
+        p.type(r.x0, y, "The plan of the army", 16);
+        y += 20 * s;
+        p.sign(r.x0, y, "New divisions in a year, at most", 13), step(p, r.x1 - 60 * s, y, "plan.most", std::min<int64_t>(get(draft_, "plan.most"), 99), 99);
+        y += 19 * s;
+        p.sign(r.x0, y, "Months sooner than planned", 13), step(p, r.x1 - 60 * s, y, "plan.ahead", get(draft_, "plan.ahead"), 24);
+        y += 12 * s;
+        auto when = [&](int day) { const Date t = dateOf(day); return std::string(kMonths[t.month - 1]) + " " + std::to_string(t.year); };
+        std::vector<std::pair<int, int>> next;
+        std::map<std::string, int> waits;
+        for (size_t i = 0; i < d.plan.size(); ++i) if (eco().begun(int(i)) < 0 && !d.types[size_t(d.plan[i].type)].wave) {
+            const int day = eco().due(int(i), false);
+            if (day >= 0) { next.push_back({day, int(i)}); continue; }
+            for (int c : d.plan[i].causes) if (eco().known(c) < 0) { ++waits[d.causes[size_t(c)].word]; break; }
+        }
+        std::sort(next.begin(), next.end());
+        static const std::map<std::string, const char*> words = {{"augustprogramme", "the great programme, not decided"}, {"held:rhineland", "the Rhineland is closed to troops"}};
+        if (next.empty()) p.sign(r.x0, y += 16 * s, "Nothing more is due.", 12.5f, kFaint);
+        for (auto& [day, i] : next) {
+            if ((y += 16 * s) > r.y1 - 62 * s) break;
+            const Planned& q = d.plan[size_t(i)];
+            p.sign(r.x0, y, q.name + (q.turns ? " gets lorries" : ""), 12.5f), p.sign(r.x1, y, day <= eco().today() ? "next month" : when(day), 12.5f, kFaint, Right);
+        }
+        for (auto& [word, n] : waits) if (const auto w = words.find(word); w != words.end() && (y += 16 * s) < r.y1 - 46 * s) p.sign(r.x0, y, std::to_string(n) + " more wait: " + w->second, 12.5f, kRed);
     }
 
     // The steel conference on one page: what each office asks, what the plan on the table gives it, and what it then cannot do.

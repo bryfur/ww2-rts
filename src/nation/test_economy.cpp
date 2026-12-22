@@ -1,7 +1,10 @@
 // Checks of the war economy. Returns 0 when all is well.
 #include "nation/compare.hpp"
+#include "nation/papers.hpp"
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <map>
 #include <numeric>
 #include <tuple>
 #include <fstream>
@@ -530,6 +533,37 @@ int main(int, char** argv) {
         double owed = 0, usually = 0;
         for (int u = 0; u < kUses; ++u) owed += double(cut.arrears(u)) / 1e6, usually += double(whole.arrears(u)) / 1e6;
         check(owed > usually, say("Swedish ore stays away: owed in steel, thousand tonnes, %.0f, not %.0f", owed, usually));
+        // The army grows by its plan: each division out of its causes and its parents.
+        auto stands = [&](const Economy& x, const char* id) { for (auto& q : x.formations()) if (q.plan >= 0 && D.plan[size_t(q.plan)].id == id && q.stage == Formation::Field) return q.since; return -1; };
+        const int end38 = dayOf({1938, 12, 31});
+        const Economy by38 = run(p, end38);
+        check(std::abs(stands(by38, "ger_pz4") - dayOf({1938, 11, 10})) < 90 && std::abs(stands(by38, "ger_d27") - dayOf({1936, 10, 1})) < 90, "the 27th Infantry and the 4th Panzer Division stand about when they stood");
+        check(D.plan.size() > 80 && by38.month(monthOf(dayOf({1938, 9, 1})))->divisions >= 42 && by38.month(monthOf(dayOf({1938, 9, 1})))->divisions <= 50, "forty-six active divisions in the autumn of 1938");
+        auto without = [&](std::vector<std::string> keys) { Files q = p; std::erase_if(q.events, [&](auto& c) { return std::find(keys.begin(), keys.end(), c.key) != keys.end(); }); return run(q, end38); };
+        const Economy alone = without({"cause.held:austria", "region.austria"});
+        check(stands(alone, "ger_d44") < 0 && stands(alone, "ger_le4") < 0 && stands(alone, "ger_pz4") > 0, "without Austria no Austrian divisions");
+        Files late36 = p;
+        for (auto& c : late36.events) if (c.key == "cause.held:rhineland") c.day += 200;
+        std::stable_sort(late36.events.begin(), late36.events.end(), [](auto& a, auto& b) { return a.day < b.day; });
+        const Economy zone = run(late36, end38);
+        check(stands(zone, "ger_d26") > stands(by38, "ger_d26") + 120 && stands(zone, "ger_d27") <= stands(by38, "ger_d27"), "the Rhineland entered later: its divisions come later, the others do not");
+        const Economy few3 = run(p, end38, [&](Economy& x) { x.policy.most = 3; }), law = run(p, end38, [&](Economy& x) { x.policy.programme = false; });
+        check(few3.now().divisions < by38.now().divisions - 6 && stands(few3, "ger_d32") > stands(by38, "ger_d32"), say("three new divisions a year and no more: %.0f, not %.0f", few3.now().divisions, by38.now().divisions));
+        check(stands(law, "ger_pz4") < 0 && stands(law, "ger_d36") > 0, "without the August programme only what was law");
+        // What he is asked: few questions, each with a standing answer that changes nothing and others that do.
+        std::map<int, int> asked;
+        const Economy plain = run(p, late, [&](Economy& x) { for (auto& q : open(x)) ++asked[q.code]; });
+        check(asked.size() >= 6 && asked.size() <= 16, say("questions in two years: %.0f", double(asked.size())));
+        check(plain.hash() == base.hash(), "looking at them changes nothing");
+        int put = 0, silent = 0;
+        for (int which : {0, 1}) {
+            Economy x = run(p, late, [&](Economy& y) { for (auto& q : open(y)) if (q.came == y.today()) { write(q, y, nation::usual(y, {})); if (q.answers.size() < 2) { ++silent; continue; } ++put; for (auto& a : q.answers) check(!a.word.empty() && !a.price.empty(), "an answer without a price: " + q.title); answer(y, q, which); } });
+            if (which == 0) check(x.strength(Army) == base.strength(Army) && x.now().divisions == base.now().divisions && std::fabs(sum(x, "steel", 1937) / sum(base, "steel", 1937) - 1) < .02, "the standing answers lead where nobody was asked");
+            else check(x.strength(Army) < base.strength(Army) - 100000 && !x.policy.programme && x.policy.term == 12, "his answers hold against history's decisions of a later day");
+            Economy y;
+            check(y.load(x.save(), p.data) && y.hash() == x.hash(), "his answers are saved");
+        }
+        check(put > 8, say("papers put: %.0f", put) + say(", not put for want of a difference: %.0f", silent));
         check(e.month(monthOf(dayOf({1937, 1, 1})))->idle > e.month(monthOf(dayOf({1936, 9, 1})))->idle, "frost puts builders out of work");
         // Every month has its record, and the reckoning of a war that began here knows them.
         std::set<int> told;

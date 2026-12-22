@@ -197,6 +197,7 @@ winter_build	650		ours	low	Thousandths of the building that stops in the hardest
 trades_hire	35		ours	low	Thousandths of those without work
 aircraft_worn	32		ours	low	Thousandths of the combat aircraft that crash or are worn out in a month of peace
 aircraft_retired	45		ours	low	And of a model no longer built that go to the schools
+peace_strength	680		OOB	medium	Thousandths of its war establishment that a division has in peace: strength_pct of units_1936-01-01.tsv
 ration_at	1100		ours	low	Steel is rationed when for two months a tenth more is ordered than there is, thousandths
 hired_of	10		ours	low	One of so many who look for work fits what is offered in a month
 export_free	90		ours	low	Thousandths of the exports that are paid in free currency. 6 to 7 per cent of all trade in 1935 (FRUS35), and sterling under the payments agreement with Britain; ours

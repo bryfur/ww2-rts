@@ -2,6 +2,7 @@
 // economy answers with what left its depots some days before, with weapons, men and new divisions. What the player signs on
 // the economy's sheet reaches the front this way, and a lost battle or province reaches the works.
 #include "campaign.hpp"
+#include "map/world.hpp"
 #include <algorithm>
 #include <deque>
 
@@ -46,6 +47,9 @@ void Campaign::muster() {
     e.policy = home.files->start, e.begin(home.files->data);
     home.taken.assign(home.files->events.size(), 0), home.since.assign(home.regions.size(), -1);
     std::vector<uint8_t> used(e.formations().size());
+    // Divisions the plan knows by name are themselves; the others are taken in turn.
+    for (auto& u : units) if (u.nation == home.nation) for (size_t i = 0; i < used.size() && u.formation < 0; ++i)
+        if (const int p = e.formations()[i].plan; !used[i] && p >= 0) if (const std::string& id = home.files->data->plan[size_t(p)].id; id == u.id || id == u.id + "m") used[i] = 1, u.formation = int16_t(i);
     for (auto& u : units) if (u.nation == home.nation) {
         for (size_t i = 0; i < used.size() && u.formation < 0; ++i)
             for (int k : home.kinds[size_t(u.type)]) if (!used[i] && e.formations()[i].type == k) { used[i] = 1, u.formation = int16_t(i); break; }
@@ -83,7 +87,7 @@ void Campaign::account() {
     for (auto& c : home.files->events) if (!c.needs.empty()) if (int r = data.region(c.needs); first[size_t(r)] < 0) first[size_t(r)] = c.day;
     for (size_t i = 0; i < home.taken.size(); ++i) {
         auto& c = home.files->events[i];
-        if (home.taken[i] || c.key.rfind("need.", 0) == 0 || c.key.rfind("region.", 0) == 0) continue;
+        if (home.taken[i] || c.key.rfind("cause.", 0) == 0 || c.key.rfind("need.", 0) == 0 || c.key.rfind("region.", 0) == 0) continue;
         bool now = c.day <= e.today();
         // What comes of a war comes with that war: a blockade as soon as it is declared, bombs on their day if it is still fought then.
         if (!c.war.empty()) {
@@ -98,6 +102,15 @@ void Campaign::account() {
             now = since >= 0 && e.held(r) >= 700 && e.today() - since >= c.day - first[size_t(r)];
         }
         if (now) nation::happen(c, e), home.taken[i] = 1;
+    }
+
+    // What the army's plan waits for: what the governments know to be so; without governments, what is held.
+    for (size_t i = 0; i < data.causes.size(); ++i) if (const std::string& w = data.causes[i].word; e.known(int(i)) < 0 && w != "augustprogramme" && w != "level:DE-3") {
+        states::Facts fact;
+        std::string wrong;
+        if (cabinets && states::parse(*cabinets.data, w, fact, wrong)) { if (cabinets.states.holds(fact)) e.learn(int(i)); continue; }
+        static const std::pair<const char*, const char*> lands[] = {{"held:austria", "austria"}, {"held:sudetenland", "sudeten"}, {"held:prague", "bohemia"}};
+        for (auto& [word, land] : lands) if (const int r = data.region(land); w == word && r >= 0 && e.held(r) >= 700) e.learn(int(i));
     }
 
     // Losses and wishes, by front.
@@ -177,12 +190,17 @@ void Campaign::account() {
 
     const Supply s = e.day(d);
     // The men for new divisions come out of those that know their trade, no more than one in twenty of any.
-    if (s.cadre > 0) {
+    int64_t named = 0;
+    for (auto& g : s.given) for (auto& u : units) if (u.formation == g.formation && u.men > 0) {
+        const int64_t n = std::min<int64_t>(u.men / 10, g.men);
+        u.experience = int16_t(u.experience - u.experience * n * 2 / u.men), u.men -= int32_t(n), named += n;
+    }
+    if (s.cadre > named) {
         int64_t all = 0;
         auto gives = [&](const Unit& u) { return u.nation == home.nation && u.formation >= 0 && u.inField() && u.state == State::Ready && u.experience >= 450 && u.men * 10 > u.start * 7; };
         for (auto& u : units) if (gives(u)) all += u.men;
         for (auto& u : units) if (gives(u)) {
-            const int64_t n = std::min<int64_t>(u.men / 20, s.cadre * u.men / all);
+            const int64_t n = std::min<int64_t>(u.men / 20, (s.cadre - named) * u.men / all);
             u.experience = int16_t(u.experience - u.experience * n * 2 / u.men), u.men -= int32_t(n);      // the best go: it loses twice their share
         }
     }
@@ -336,7 +354,8 @@ bool Campaign::recruit(int formation, int quality) {
     }
     int best = -1;
     joined.resize(later.size());
-    for (size_t i = 0; i < later.size(); ++i) if (fits(later[i]) && !joined[i] && (best < 0 || later[i].ready < later[size_t(best)].ready)) best = int(i);
+    const nation::Planned* known = f.plan >= 0 ? &home.files->data->plan[size_t(f.plan)] : nullptr;
+    for (size_t i = 0; !known && i < later.size(); ++i) if (fits(later[i]) && !joined[i] && (best < 0 || later[i].ready < later[size_t(best)].ready)) best = int(i);
     Unit u;
     if (best >= 0) u = later[size_t(best)];
     else {
@@ -344,6 +363,11 @@ bool Campaign::recruit(int formation, int quality) {
         if (!fits(u)) return true;                              // flak, corps troops: the map does not show them
         u.id = "raised:" + std::to_string(formation), u.name = home.files->data->types[size_t(f.type)].name + " (new " + std::to_string(f.number) + ")", u.dug = 0;
         for (auto& c : ground->cities) if (c.country == home.nation && (u.cell < 0 || c.capital)) u.cell = c.cell;
+        if (known) {                                            // it has a name and a garrison town
+            u.id = known->id, u.name = known->name;
+            double x, y;
+            if (known->lat != 0) if (map::project(known->lon, known->lat, x, y); ground->cellAt(x, y) >= 0) u.cell = ground->cellAt(x, y);
+        }
     }
     // Its depot, or the capital when that is lost; with neither it waits.
     u.cell = room(u.cell, u.nation);

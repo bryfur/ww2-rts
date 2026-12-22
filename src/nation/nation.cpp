@@ -118,13 +118,64 @@ void Economy::begin(std::shared_ptr<const Data> d) {
     for (auto& a : D.army) for (int i = 0; i < a.second; ++i) {
         Formation f;
         const Pattern& w = D.patterns[size_t(a.first)];
-        f.type = int16_t(w.type), f.pattern = int16_t(a.first), f.number = int16_t(++raised_[w.type]), f.stage = Formation::Field, f.quality = 1000, f.men = w.men, f.trained = D.types[size_t(w.type)].weeks * 7;
+        f.type = int16_t(w.type), f.pattern = int16_t(a.first), f.number = int16_t(++raised_[w.type]), f.stage = Formation::Field, f.quality = 1000, f.men = D.peace ? int32_t(part(w.men, D.get("peace_strength"))) : w.men, f.trained = D.types[size_t(w.type)].weeks * 7;
         for (int k = 0; k < kKinds; ++k) f.have[k] = w.need[k] * 1000;
         if (!D.types[size_t(w.type)].air) field_ += f.men;
         formations_.push_back(f);
     }
     for (int p = 0; p < kPools; ++p) foreign_[p] = part(taken(monthOf(D.begins)), D.foreignShare[p]);
+    // Who of the plan stands on the first day: they are among the formations just made.
+    known_.assign(D.causes.size(), -1), begun_.assign(D.plan.size(), -1);
+    for (size_t i = 0; i < D.plan.size(); ++i) if (D.plan[i].there) for (auto& f : formations_) if (f.plan < 0 && f.type == D.plan[i].type) { f.plan = int32_t(i), begun_[i] = day_; break; }
     if (D.peace) peaceBegins();
+}
+
+// ---- The plan ------------------------------------------------------------------------------------------------
+void Economy::learn(int cause) { if (size_t(cause) < known_.size() && known_[size_t(cause)] < 0) known_[size_t(cause)] = day_; }
+int Economy::due(int i, bool byPlan) const {
+    const Planned& p = data->plan[size_t(i)];
+    int from = data->begins;
+    for (int c : p.causes) { if (known_[size_t(c)] < 0) return -1; from = std::max(from, known_[size_t(c)]); }
+    return from + std::max(0, p.after - (byPlan ? 0 : policy.ahead * 30));
+}
+int Economy::formationOf(int planned) const {
+    for (size_t i = 0; i < formations_.size(); ++i) if (formations_[i].plan == planned && formations_[i].stage != Formation::Gone) return int(i);
+    return -1;
+}
+// The first of the month: what is due is begun, as many as a year is to have. Half of a new division's officers and sergeants come from its parents:
+// they lose a part of what they had learnt, and in an autumn of many divisions they lose it more than once.
+void Economy::plan(int year) {
+    const Data& D = *data;
+    int left = policy.most;
+    for (size_t i = 0; i < D.plan.size(); ++i) if (!D.plan[i].there && !D.types[size_t(D.plan[i].type)].wave && begun_[i] >= 0 && dateOf(begun_[i]).year == year) --left;
+    for (size_t i = 0; i < D.plan.size(); ++i) {
+        const Planned& p = D.plan[i];
+        if (begun_[i] >= 0) continue;
+        const int day = due(int(i), false);
+        const Type& t = D.types[size_t(p.type)];
+        if (day < 0 || day > day_ || (!t.wave && left <= 0)) continue;
+        if (p.turns) {                                          // the row before it with the same id is the division itself
+            int own = -1;
+            for (size_t k = 0; k < i && own < 0; ++k) if (D.plan[k].id == p.id) own = formationOf(int(k));
+            if (own < 0 || formations_[size_t(own)].stage != Formation::Field) continue;
+            refit(own, int(establishment() > 0 ? std::min<int64_t>(1000, mul(1000, field_, establishment())) : 1000));
+            Formation& f = formations_[size_t(own)];
+            f.type = int16_t(p.type), f.pattern = int16_t(D.pattern(p.type, day_)), f.number = int16_t(++raised_[p.type]);
+            begun_[i] = day_;
+            continue;
+        }
+        Formation f;
+        f.type = int16_t(p.type), f.pattern = int16_t(D.pattern(p.type, day_)), f.number = int16_t(++raised_[p.type]), f.since = day_, f.plan = int32_t(i);
+        std::vector<int> parents;
+        if (!t.wave) for (int k : p.parents) if (const int q = formationOf(k); q >= 0 && formations_[size_t(q)].stage == Formation::Field) parents.push_back(q);
+        if (!parents.empty()) {
+            const int64_t men = std::min<int64_t>(D.patterns[size_t(f.pattern)].men / 10, field_ / 20);
+            for (int q : parents) formations_[size_t(q)].trained -= formations_[size_t(q)].trained / 8, parents_.push_back({q, int32_t(men / int64_t(parents.size()))});
+            f.men = int32_t(men), field_ -= men, cadre_ += men, f.trained = t.weeks * 7 / 4;
+        }
+        formations_.push_back(f), begun_[i] = day_;
+        if (!t.wave) --left;
+    }
 }
 
 // The quarter's quotas, and those of a new plan. Before steel is rationed the works order what they like; the conference begins when for two
@@ -182,11 +233,12 @@ void Economy::seize(int i, int64_t pieces, int from) {
 void Economy::bomb(Plant p, int t) { bombed_[p] = std::min(950, bombed_[p] + t); }
 void Economy::bomb(Shop s, int t) { bombedShop_[s] = std::min(950, bombedShop_[s] + t); }
 
+int Economy::full(const Pattern& w) const { return peace_.on ? int(part(w.men, data->get("peace_strength"))) : w.men; }
 int64_t Economy::establishment(int64_t* kinds) const {
     int64_t men = 0;
     for (auto& f : formations_) if (f.stage == Formation::Field) {
         const Pattern& t = data->patterns[size_t(f.pattern)];
-        if (!data->types[size_t(f.type)].air) men += t.men;
+        if (!data->types[size_t(f.type)].air) men += full(t);
         if (kinds) for (int k = 0; k < kKinds; ++k) kinds[k] += int64_t(t.need[k]) * 1000;
     }
     return men;
@@ -355,6 +407,7 @@ void Economy::monthBegins() {
     }
 
     // Divisions.
+    plan(date.year);
     for (size_t t = 0; t < D.types.size() && t < 16; ++t) {
         for (int64_t n = policy.raise[t]; n > 0; --n) {
             Formation f;
@@ -710,7 +763,7 @@ void Economy::fronts(const Demand& d, Supply& s, int dim) {
 // ---- Divisions at home ----------------------------------------------------------------------------------------
 void Economy::troops(const Demand&, Supply& s, int) {
     const Data& D = *data;
-    s.cadre = std::exchange(cadre_, 0);
+    s.cadre = std::exchange(cadre_, 0), s.given = std::exchange(parents_, {});
     // What is kept back for the divisions in the field, if they are to be filled first.
     int64_t menKept = 0, kept[kKinds] = {};
     if (policy.olds > 0) {
@@ -726,7 +779,7 @@ void Economy::troops(const Demand&, Supply& s, int) {
         if (f.stage == Formation::Field && (day_ - D.begins) % 5 == 0 && f.trained < t.weeks * 7) ++f.trained;    // what the front teaches, at a price: see Replay
         if (f.stage != Formation::Forming && f.stage != Formation::Refit) continue;
         const bool stored = peace_.on && t.wave;
-        int64_t men = stored ? 0 : std::max<int64_t>(0, std::min<int64_t>({w.men - f.men, t.air ? w.men : std::max<int64_t>(0, ready_ - menKept) / 3, std::max(1, w.men / 10)}));
+        int64_t men = stored ? 0 : std::max<int64_t>(0, std::min<int64_t>({full(w) - f.men, t.air ? w.men : std::max<int64_t>(0, ready_ - menKept) / 3, std::max(1, w.men / 10)}));
         f.men += int32_t(men);
         if (!t.air) ready_ -= men;
         int64_t need = 0, have = 0;                             // counted in marks, so that a tank weighs more than a rifle
@@ -740,7 +793,7 @@ void Economy::troops(const Demand&, Supply& s, int) {
             need += part(full, worth), have += part(std::min(full, f.have[k]), worth);
         }
         // Where there are too few officers, a year teaches what half a year should: ours.
-        if (f.men * 10 >= w.men * 8 && (!peace_.on || day_ * pace / 1000 != (day_ + 1) * pace / 1000)) ++f.trained;
+        if (f.men * 10 >= full(w) * 8 && (!peace_.on || day_ * pace / 1000 != (day_ + 1) * pace / 1000)) ++f.trained;
         const int weeks = f.stage == Formation::Refit ? std::min(t.weeks, 6) : t.weeks, days = weeks * 7;
         int arms = need ? int(mul(1000, have, need)) : 1000;
         // A division is not formed until it has most of its weapons; it may go with fewer when it has waited long.
@@ -761,7 +814,7 @@ void Economy::disband(int n) {
     const bool air = data->types[size_t(f.type)].air;
     if (f.stage == Formation::Field) {                          // it brings home its share of what is really there
         int64_t full[kKinds] = {};
-        const int64_t men = establishment(full), back = air ? 0 : mul(field_, t.men, std::max<int64_t>(1, men));
+        const int64_t men = establishment(full), back = air ? 0 : mul(field_, this->full(t), std::max<int64_t>(1, men));
         field_ -= back, ready_ += part(back, 900);
         for (size_t i = 0; i < data->designs.size(); ++i) {
             const int k = data->designs[i].kind;
@@ -1050,8 +1103,14 @@ Policy allot(const Economy& e, Policy p, const int64_t (&steel)[kOffices]) {
 Economy project(const Economy& e, const Policy& p, int days, const Demand& daily) {
     Economy c = e;
     c.policy = p;
-    for (int i = 0; i < days; ++i) c.day(daily);
+    for (int i = 0; i < days; ++i) c.day(usual(c, daily));
     return c;
+}
+Demand usual(const Economy& e, Demand daily) {
+    if (!e.peace()) return daily;
+    for (auto& f : daily.front) f.men = 0;
+    daily.front[Home].men = std::max<int64_t>(0, e.establishment() - e.field()) / 15;
+    return daily;
 }
 
 // One walk over the state, for the hash, for saving and for loading. Everything the next day depends on is here.
@@ -1080,21 +1139,21 @@ template <class A> void Economy::visit(A& a) {
     all(men_, women_, foreign_, green_, service_, training_, ready_, hospital_, field_, railShare_, power_, comfort_, ration_, paid_, wagons_, locomotives_);
     all(homeCoal_, civilGoods_, civilPetrol_, civilDiesel_, machines_, stores_, transit_, raised_, looted_, onLeave_, reached_, quota_, given_, arrears_, order_, plan_, rationed_, over_);
     a.raw(&peace_, 1);
-    a.list(held_), a.list(work_), a.list(route_), a.list(cohort_);
+    a.list(held_), a.list(work_), a.list(route_), a.list(cohort_), a.list(known_), a.list(begun_), a.list(settled_), a.list(his_);
     std::vector<int64_t> flat;                                  // what has gaps goes out number by number
     for (auto& x : ::nation::list(policy, *data)) flat.push_back(x.second);
     a.list(flat);
     size_t n = 0;
     for (auto& x : ::nation::list(policy, *data)) if (n < flat.size()) set(policy, *data, x.first, flat[n++]);
     flat.clear();
-    for (auto& f : formations_) { flat.insert(flat.end(), {f.type, f.number, int64_t(f.stage), f.since, f.trained, f.men, f.quality, f.pattern}); flat.insert(flat.end(), f.have, f.have + kKinds); }
+    for (auto& f : formations_) { flat.insert(flat.end(), {f.type, f.number, int64_t(f.stage), f.since, f.trained, f.men, f.quality, f.pattern, f.plan}); flat.insert(flat.end(), f.have, f.have + kKinds); }
     a.list(flat);
-    formations_.resize(flat.size() / (8 + kKinds));
+    formations_.resize(flat.size() / (9 + kKinds));
     for (size_t i = 0; i < formations_.size(); ++i) {
-        const int64_t* v = &flat[i * (8 + kKinds)];
+        const int64_t* v = &flat[i * (9 + kKinds)];
         Formation& f = formations_[i];
         f.type = int16_t(v[0]), f.number = int16_t(v[1]), f.stage = Formation::Stage(v[2]), f.since = int32_t(v[3]), f.trained = int32_t(v[4]), f.men = int32_t(v[5]), f.quality = int32_t(v[6]);
-        f.pattern = int16_t(v[7]), std::copy(v + 8, v + 8 + kKinds, f.have);
+        f.pattern = int16_t(v[7]), f.plan = int32_t(v[8]), std::copy(v + 9, v + 9 + kKinds, f.have);
     }
     flat.clear();
     for (auto& p : shipments_) flat.insert(flat.end(), {p.day, p.front, p.design, p.amount});
@@ -1116,6 +1175,8 @@ static uint64_t tables(const Data& d) {
     for (auto& x : d.patterns) all += x.name + std::to_string(x.from) + ' ';
     for (auto& x : d.regions) all += x.id + ' ';
     for (auto& x : d.routes) all += x.id + ' ';
+    for (auto& x : d.plan) all += x.id + ' ';
+    for (auto& x : d.causes) all += x.word + ' ';
     for (auto& x : list(Policy{}, d)) all += x.first + ' ';
     all += std::to_string(sizeof(Month));                      // the books are kept as they lie in memory
     uint64_t h = 1469598103934665603ull;
@@ -1173,6 +1234,9 @@ template <class F> void walk(Policy& p, const Data& d, F&& f) {
     for (int i = 0; i < kFronts; ++i) for (int m = 0; m < kMissions; ++m) f(std::string("air.") + kFrontId[i] + "." + kMissionId[m], p.air[i][m], 0, kMost);
     for (size_t i = 0; i < d.types.size() && i < 16; ++i) f("raise." + d.types[i].id, p.raise[i], 0, 100), f("disband." + d.types[i].id, p.disband[i], 0, 100);
     for (size_t i = 0; i < d.types.size() && i < 16; ++i) if (d.types[i].becomes >= 0) f("convert." + d.types[i].id, p.convert[i], 0, 100);
+    int programme = p.programme;
+    f("programme", programme, 0, 1), p.programme = programme != 0;
+    f("plan.most", p.most, 0, 99), f("plan.ahead", p.ahead, 0, 24);
     int half = p.half;
     f("half", half, 0, 1), p.half = half != 0;
     int cadre = p.cadre;
@@ -1220,6 +1284,30 @@ double Powers::at(std::string_view nation, std::string_view what, int month) con
         before = &p;
     }
     return before ? before->value : -1;
+}
+
+void Economy::hold(const std::string& key, int until) {
+    const auto all = ::nation::list(policy, *data);
+    for (size_t i = 0; i < all.size(); ++i) if (all[i].first == key) {
+        for (size_t k = 0; k + 1 < his_.size(); k += 2) if (his_[k] == int32_t(i)) { his_[k + 1] = until; return; }
+        his_.push_back(int32_t(i)), his_.push_back(until);
+    }
+}
+bool Economy::his(const std::string& key) const {
+    if (his_.empty()) return false;
+    const auto all = ::nation::list(policy, *data);
+    for (size_t k = 0; k + 1 < his_.size(); k += 2) if (all[size_t(his_[k])].first == key) return true;
+    return false;
+}
+std::vector<std::string> Economy::release() {
+    std::vector<std::string> out;
+    if (his_.empty()) return out;
+    const auto all = ::nation::list(policy, *data);
+    for (size_t k = 0; k + 1 < his_.size();) {
+        if (his_[k + 1] > day_) { k += 2; continue; }
+        out.push_back(all[size_t(his_[k])].first), his_.erase(his_.begin() + long(k), his_.begin() + long(k) + 2);
+    }
+    return out;
 }
 
 // ---- The other powers -----------------------------------------------------------------------------------------

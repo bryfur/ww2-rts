@@ -1,6 +1,6 @@
 # 1936: the years before the war
 
-Status, 22 December 2026: a design. Built so far: step 0, one calendar (section 4.1); the governments (`src/states/`, section 5), on rough armies for 1936 and in the campaign for 1939, where they have taken the place of the timeline; data for 1936 in the oob area; a first start day in nation's economy. It adds a second start,
+Status, 22 December 2026: a design. Built so far: the second start itself, as a first attempt; step 0, one calendar (section 4.1); the Chancellery's papers, with a switch for question 1 of section 2; the others' armies growing out of causes; the governments (`src/states/`, section 5), on rough armies for 1936 and in the campaign for 1939, where they have taken the place of the timeline; data for 1936 in the oob area; a first start day in nation's economy. It adds a second start,
 1 January 1936, beside 1 September 1939. Read [design.md](design.md), [depth.md](depth.md), [campaign.md](campaign.md) and [economy.md](economy.md) first.
 
 Marks: **[decided]** the user's word. **[S]** a source was seen for it; links are at the end. **[M]** from memory or at third hand: check before it goes into a file.

@@ -61,10 +61,17 @@ Backspace gives it back to its staff. `WW2_OOB=DIR` reads other orders of battle
 - The land belongs to whom `World::ownersOn` says for that day; borders, tints and names of the map follow `Campaign::law` from then on (`Theatre::lands`).
 - Nobody is at war (its timeline is empty), so every army is in its garrisons with the men of `strength_pct`, as `standDown()` would leave it, and is called up by its government.
 - Governments decide, by `src/states`; the economy is the one of peace, and asks them for the causes of its plan. Divisions it raises come with their own name, garrison and parents; at mobilisation the reserve divisions follow after the days of their wave.
-- `types=` names two files, for the divisions of 1936 and those raised later.
-- `out/peace --until 1940-01-01` runs it without a window, tells who does what, measures it (some 15 ms a day) and checks that a saved peace goes on the same.
+- **What the player's own government wants** lies on his desk for the days its preparation takes: `memos()` and `sign()` in `chancellery.cpp`, with prewar's texts (`data/states/papers.tsv`), what our missions report, what the army has, and a price under each
+  answer. Silence is yes. The same for four steps of a crisis: the day set, a conference's offer, a demand to go back, an enemy who asks for terms. An attack is laid before him by the desk as in 1939.
+- **Who decides is one switch**, `Campaign::playerDecides`, and the user has not decided it yet. False: the same papers come as notices, and his orders in a crisis are not heard. `WW2_GOVERNED=1` tries it.
+- **The others' armies grow too** (`growth.cpp`). A division of `data/oob/raising.tsv` is begun when what it needs has come about, as long after it as in history, sooner or later by the pace its government arms at; resolutions about armies are rows of
+  `data/oob/decisions.tsv`, which governments of a start before 1939 take as acts of their own. A call-up makes the divisions of `reserves_1936-01-01.tsv` out of the standing ones, each some days after the order; sent home they are lists again. In the
+  forces that governments reckon with, what could stand in thirty days counts. So France has 39 divisions and fortress brigades in January 1936, and reckons with 88 divisions.
+- A call-up in part takes its men out of the works, mines and farms, and gives them back (`Economy::recall`). Brigades of cavalry become the light divisions they were made into.
+- `types=` names three files, for the divisions of 1936 and those raised later.
+- `out/peace --until 1940-01-01` runs it without a window, tells who does what, measures it (some 15 ms a day) and checks that a saved peace goes on the same. `--papers` shows every paper, `--answer N` signs them all alike, `--armies` counts divisions.
 
-Not yet: cavalry whose regiments became light divisions stays beside them; a partial call-up takes no men from the works; the player has no paper for what his own government does without force (the Rhineland, Austria), it happens on its day.
+Not yet: the others' tanks, guns and aircraft do not grow with their divisions; a government that arms pays nothing for it; two small units (the Ardennes cavalry of Belgium, a Norwegian brigade) that wait for more than a call-up are left out.
 
 ## For the interface
 

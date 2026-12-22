@@ -3,7 +3,7 @@ wait 2
 key Home
 wait 2
 # The battle at Mokra belongs to the war; and another fight, led in person down to its companies and given back.
-key 5
+key 4
 key space
 until 32:05
 key space

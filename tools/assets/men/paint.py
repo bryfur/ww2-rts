@@ -31,6 +31,19 @@ def layout():
 
 
 # ---- Noise and light ----
+def lay(out, k, own, usual):
+    """Lays something of its own colour over a tinted picture, thinly where k is small. A texel has one colour and one share of the tint, so the
+    mixture is right only for one tint: the usual lightness of what this picture is used for (cloth 0.17, black leather 0.03, skin 0.45...)."""
+    k = np.clip(np.asarray(k, float), 0, 1)
+    k = k[..., None] if k.ndim == out.ndim - 1 else k
+    a = out[..., 3:].copy()
+    u = usual * a + (1 - a)
+    share = k + u * (1 - k)
+    out[..., :3] = (out[..., :3] * u * (1 - k) + np.asarray(own) * k) / share
+    out[..., 3:] = a * (1 - k)
+    return out
+
+
 def blur(a, r, wrap=True):
     """Three boxes make a bell. Round about in x, held at the edge in y."""
     for _ in range(3):
@@ -108,7 +121,7 @@ class Cloth:
         self.own[..., :3] = self.own[..., :3] * (1 - k) + np.asarray(colour) * k
         self.own[..., 3:] = self.own[..., 3:] * (1 - k) + k
 
-    def finish(self, strength=1.0, weave=0.05, mean=0.80):
+    def finish(self, strength=1.0, weave=0.05, mean=0.80, usual=0.17):
         h, px = self.height, self.px
         hollow = np.clip((h - blur(h, px * 0.014)) * 0.085, -0.4, 0.3) + np.clip((h - blur(h, px * 0.004)) * 0.10, -0.3, 0.2)
         slope = np.gradient(blur(h, 1), axis=0) * px / 1000             # down the picture is down the man: what faces up is lighter
@@ -117,10 +130,8 @@ class Cloth:
         grain = blur(r.normal(0, 1, h.shape), 1) * weave * 2.2 + noise(h.shape, 7, self.seed + 5, 4) * 0.06
         light = np.clip(light * self.dark * (1 + grain) * mean, 0, 1)
         out = np.ones((*h.shape, 4))
-        k = self.own[..., 3:]
-        out[..., :3] = light[..., None] * (1 - k) + self.own[..., :3] * np.clip(light / mean, 0, 1.4)[..., None] * k
-        out[..., 3] = 1 - k[..., 0]
-        return out
+        out[..., :3] = light[..., None]
+        return lay(out, self.own[..., 3:], self.own[..., :3] * np.clip(light / mean, 0, 1.4)[..., None], usual)
 
 
 # ---- Upper bodies ----  the seam is at the back; the front is the middle of the picture
@@ -249,23 +260,20 @@ def _(ch):
     skin = np.clip(skin * dark[..., None] * (1 + 0.07 * n1[..., None]), 0, 1)
     out = np.concatenate([skin, np.ones((*a.shape, 1))], -1)
 
-    def lay(k, colour, own=1.0):
-        k = np.clip(k, 0, 1)[..., None]
-        out[..., :3] = out[..., :3] * (1 - k) + np.asarray(colour) * k
-        out[..., 3:] = out[..., 3:] * (1 - k * own)
+    put = lambda k, colour: lay(out, k, colour, 0.45)
     e = ((m - 0.345) / 0.145) ** 2 + ((z - 1.668 - 0.002 * np.cos((m - 0.345) * 9)) / 0.0062) ** 2
-    lay(smooth(1.5, 0.9, e), srgb('#b9ada0'))
-    lay(smooth(0.066, 0.052, np.hypot((m - 0.345) * 0.095, z - 1.668) * 10), srgb('#3c4650'))
-    lay(g(z - 1.6755 + ((m - 0.345) * 0.022) ** 2 * 14, 0.0022) * (np.abs(m - 0.345) < 0.17) * 0.9, srgb('#2a1c14'))
-    lay(g(z - 1.692 + (m - 0.30) ** 2 * 0.035, 0.0042) * smooth(0.60, 0.50, m) * smooth(0.10, 0.17, m) * 0.75, srgb('#3a2a1c'))
-    lay(g(z - 1.6005 - 0.003 * np.cos(a * 14) * (m < 0.2), 0.0048) * smooth(0.30, 0.20, m) * 0.6, srgb('#9a5a4c'))
-    lay(g(z - 1.6015, 0.0013) * smooth(0.31, 0.24, m) * 0.8, srgb('#4c241e'))
+    put(smooth(1.5, 0.9, e), srgb('#b9ada0'))
+    put(smooth(0.066, 0.052, np.hypot((m - 0.345) * 0.095, z - 1.668) * 10), srgb('#3c4650'))
+    put(g(z - 1.6755 + ((m - 0.345) * 0.022) ** 2 * 14, 0.0022) * (np.abs(m - 0.345) < 0.17) * 0.9, srgb('#2a1c14'))
+    put(g(z - 1.692 + (m - 0.30) ** 2 * 0.035, 0.0042) * smooth(0.60, 0.50, m) * smooth(0.10, 0.17, m) * 0.75, srgb('#3a2a1c'))
+    put(g(z - 1.6005 - 0.003 * np.cos(a * 14) * (m < 0.2), 0.0048) * smooth(0.30, 0.20, m) * 0.6, srgb('#9a5a4c'))
+    put(g(z - 1.6015, 0.0013) * smooth(0.31, 0.24, m) * 0.8, srgb('#4c241e'))
     ear = ((m - 1.56) / 0.15) ** 2 + ((z - 1.655) / 0.031) ** 2
     out[..., :3] *= (1 - 0.35 * np.exp(-((ear - 1) / 0.35) ** 2) - 0.25 * smooth(0.5, 0.1, ear))[..., None]
     line = 1.712 - 0.045 * smooth(1.05, 1.35, m) - 0.075 * smooth(1.70, 1.95, m) - 0.012 * smooth(2.4, 3.1, m)
     hair = smooth(-0.004, 0.004, z - line + 0.004 * noise(a.shape, 40, 33, 2)) * (ear > 1.0)
     strand = 0.75 + 0.35 * noise(a.shape, 30, 34, 3, (4, 0.6))
-    lay(hair, srgb('#3a2a1e') * 1.0)
+    put(hair, srgb('#3a2a1e') * 1.0)
     out[..., :3] *= np.where(hair > 0.5, strand, 1)[..., None]
     return np.clip(out, 0, 1)
 
@@ -352,8 +360,7 @@ def _(ch):                                      # painted steel: scuffed and dus
     v = 1 - (np.arange(ch.h) + 0.5) / ch.h
     n = noise((ch.h, ch.w), 24, 58, 3)
     chip = np.clip(smooth(0.50, 0.60, n) * 0.35 + smooth(0.10, 0.32, n) * np.exp(-((v - 0.16) / 0.03) ** 2)[:, None] * 0.8, 0, 1)
-    out[..., :3] = out[..., :3] * (1 - chip[..., None]) + srgb('#3e3d38') * chip[..., None]
-    out[..., 3] = 1 - chip
+    lay(out, chip, srgb('#3e3d38'), 0.08)
     out[..., :3] *= (0.86 + 0.14 * smooth(0.0, 0.5, v))[:, None, None]
     return out
 
@@ -368,7 +375,7 @@ def _(ch):                                      # shaft: v up, wrinkled at the a
             c.fold(x - 0.05, zz + r.normal(0, 0.01), x + 0.05, zz, high, 0.007)
     c.seam(-0.18, 0, -0.18, 0.36, 2), c.seam(0.18, 0, 0.18, 0.36, 2)
     c.stain(smooth(0.22, 0.0, c.z + 0.09 * noise(c.z.shape, 7, 62)), srgb('#5f5038'), 0.45)
-    return c.finish(1.0, 0.03, 0.75)
+    return c.finish(1.0, 0.03, 0.75, 0.03)
 
 
 @chart('foot', 256, 256)
@@ -380,8 +387,7 @@ def _(ch):                                      # u round about from under the s
     for k in (0.60, 0.655, 0.70):
         out[..., :3] *= (1 - 0.35 * np.exp(-((v - k - 0.02 * np.cos(u * TAU)) / 0.010) ** 2) * smooth(0.3, 0.4, under))[..., None]
     k = np.clip(smooth(0.36, 0.12, under + 0.12 * noise(u.shape, 8, 64)) * 0.6, 0, 1)
-    out[..., :3] = out[..., :3] * (1 - k[..., None]) + srgb('#5f5038') * 0.8 * k[..., None]
-    out[..., 3] = 1 - k
+    lay(out, k, srgb('#5f5038') * 0.8, 0.04)
     return out
 
 
@@ -463,8 +469,7 @@ def _(ch):                                      # the Polish helmet's paint, mix
     out[..., :3] *= (0.86 + 0.14 * smooth(0.0, 0.5, v))[:, None, None]
     n = noise((ch.h, ch.w), 24, 92, 3)
     chip = np.clip(smooth(0.10, 0.34, n) * np.exp(-((v - 0.16) / 0.025) ** 2)[:, None] * 0.7, 0, 1)[..., None]
-    out[..., :3] = out[..., :3] * (1 - chip) + srgb('#4a3f33') * chip
-    out[..., 3:] *= 1 - chip
+    lay(out, chip, srgb('#4a3f33'), 0.12)
     return np.clip(out, 0, 1)
 
 
@@ -617,9 +622,7 @@ def _(ch):                                      # from the hoof (0) to the hip (
     hoof = smooth(0.074, 0.066, z + 0.006 * np.cos(u * TAU))[..., None] * np.ones((1, ch.w, 1))
     out[..., :3] = out[..., :3] * (1 - hoof) + srgb('#4a4138') * hoof
     out[..., 3:] *= 1 - hoof
-    k = np.clip(smooth(0.45, 0.05, z + 0.12 * noise(u.shape, 5, 84)) * 0.35, 0, 1)[..., None] * (1 - hoof)
-    out[..., :3] = out[..., :3] * (1 - k) + srgb('#6b5a42') * k
-    out[..., 3:] *= 1 - 0.6 * k
+    lay(out, np.clip(smooth(0.45, 0.05, z + 0.12 * noise(u.shape, 5, 84)) * 0.35, 0, 1) * (1 - hoof[..., 0]), srgb('#6b5a42'), 0.05)
     return np.clip(out, 0, 1)
 
 

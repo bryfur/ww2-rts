@@ -27,10 +27,11 @@ def pose(M, road=False, elev=0, folded=None):
     bpy.context.view_layer.update()
 
 def studio(w, h, ground=(.17, .155, .095)):
+    if 'cam' in bpy.data.objects: return bpy.data.objects['cam']
     s = bpy.context.scene
     import mats
     from common import scene
-    scene.gpu(); s.cycles.samples, s.cycles.use_denoising = 48, True
+    scene.gpu(); s.cycles.samples, s.cycles.use_denoising = 10, True
     s.render.resolution_x, s.render.resolution_y = w, h
     s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = .35
     w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True
@@ -72,8 +73,8 @@ def join(files, cols, out):
 def sheet(M, elev=20, size=None, out=None, man=(-1.3, 1.7), views=None):
     """Six pictures: left side, front, above; three quarters from the front, from behind, and on the road."""
     out = out or os.path.join(os.getcwd(), 'shots', M.name + '.png'); os.makedirs(os.path.dirname(out), exist_ok=True)
-    cam = studio(1000, 720)
-    d = dummy(); d.location = (*man, 0)
+    cam = studio(640, 460)
+    d = bpy.data.objects.get('man') or dummy(); d.location = (*man, 0)
     pts = [o.matrix_world @ V(c) for o in M.objects.values() for c in o.bound_box]
     lo = V([min(p[i] for p in pts) for i in range(3)]); hi = V([max(p[i] for p in pts) for i in range(3)])
     c, L = (lo + hi) / 2, size or max((hi - lo).x, (hi - lo).y, 1.4 * (hi - lo).z, 2.2)

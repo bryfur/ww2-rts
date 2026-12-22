@@ -2,12 +2,12 @@
 from kit import *
 
 
-def barrel(b, profile, bore, n=12, far=None):
+def barrel(b, profile, bore, n=10, far=None):
     """a gun barrel along x from its own origin: (x, radius)... from the breech to the muzzle"""
     b.lathe([(r, x) for x, r in profile], n, 'x', caps=False)
     x, r = profile[-1]
     b.lathe([(r, x), (bore, x + .001), (bore, x - .02)], n, 'x', caps=False)
-    with b.of('dark'), b.drawn() if False else b.fine(): b.lathe([(bore, x - .015), (0, x - .014)], 6, 'x', caps=False)
+    with b.of('dark'), b.fine(): b.lathe([(bore, x - .015), (0, x - .014)], 6, 'x', caps=False)
     a = far or profile[0]
     b.far_tube((a[0], 0, 0), (x, 0, 0), a[1], r)
 

@@ -1,4 +1,5 @@
-"""T-26, light tank, model of 1939 (conical turret, turret box with sloped sides). Run: tools/assets/blender tools/assets/allies/t26.py
+"""T-26, light tank: model of 1939 (conical turret, turret box with sloped sides), of 1933 (drum turret, upright box; the
+commonest in 1939) and the flame tank OT-130 on the latter. Run: tools/assets/blender tools/assets/allies/t26.py [T26_1933|Ot130]
 
 Dimensions, metres                       source
 length 4.62-4.65, width 2.44, height 2.33  onwar.com (T-26S 1937, 1939), en.wikipedia T-26 (4.65 x 2.44 x 2.24 for 1933)
@@ -10,7 +11,7 @@ turret 0.18 left of the middle: measured on the photograph from behind; hull wid
 Red stars: the tank at Saumur has one, repainted; photographs of 1939 rarely show any, so none here.
 """
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kit import *; from gear import *; import mats, sheet
+from kit import *; from gear import *; from fit import mg; import mats, sheet
 
 GREEN = (.375, .405, .255)          # 4BO, a little lighter than fresh paint so that it stands out from the ground
 WHEELS = [1.47, 1.09, .67, .28, -.12, -.52, -.95, -1.33]
@@ -22,8 +23,8 @@ def running_gear(M, y=1.09):
     M.links = tracks(M, path, y, .26, .092, thick=.03)
     wheels(M, lambda m: road_wheel(m, .15, .21, .035, dish=.025, hub=.36, hub_out=.02, n=10, double=.05), [(i + 1, x, .185) for i, x in enumerate(WHEELS)], y)
     wheels(M, lambda m: road_wheel(m, .13, .16, .03, dish=.02, hub=.42, hub_out=.03, n=8), [(i + 9, x, .90) for i, x in enumerate((1.33, .51, -.30, -1.12))], y + .02)
-    wheels(M, lambda m: idler_or_sprocket(m, .345, .16, .055, .10, .06, 6, 16, tooth=15, tooth_out=.045, spoke=(.10, .06)), [(13, 1.89, .80)], y)
-    wheels(M, lambda m: idler_or_sprocket(m, .335, .16, .05, .09, .05, 5, 16, spoke=(.085, .06)), [(14, -1.91, .555)], y)
+    wheels(M, lambda m: idler_or_sprocket(m, .345, .16, .055, .10, .06, 6, 14, tooth=14, tooth_out=.045, spoke=(.10, .06)), [(13, 1.89, .80)], y)
+    wheels(M, lambda m: idler_or_sprocket(m, .335, .16, .05, .09, .05, 5, 14, spoke=(.085, .06)), [(14, -1.91, .555)], y)
 
 
 def bogie(m, x, way, y=1.09):
@@ -41,7 +42,7 @@ def bogie(m, x, way, y=1.09):
             with m.at((px, 0, .185)): m.lathe([(.045, y + .10), (.04, y + .15), (0, y + .15)], 6, 'y', caps=False)
 
 
-def hull(M):
+def hull(M, old=False):
     m = M.part('hull')
     w = .78
     side = [(-1.95, .46), (1.45, .38), (2.03, .58), (2.10, .99), (.95, 1.19), (-.66, 1.19), (-1.93, 1.00)]
@@ -50,7 +51,7 @@ def hull(M):
     m.rivets((-1.9, w, 1.10 - .13), (2.05, w, .97), (0, 1, 0)); m.rivets((-1.9, -w, .97), (2.05, -w, .97), (0, -1, 0))
     for s in (1, -1):
         # the final drive and the idler's bearing carry the wheels out to the track
-        with m.at((1.89, 0, .80)): m.cyl(.17, .76 * s, .98 * s, 12, 'y') if s > 0 else m.cyl(.17, -.98, -.76, 12, 'y')
+        with m.at((1.89, 0, .80)): m.cyl(.17, .76 * s, .98 * s, 9, 'y') if s > 0 else m.cyl(.17, -.98, -.76, 9, 'y')
         with m.at((-1.91, 0, .555)): m.cyl(.07, *sorted((.74 * s, 1.02 * s)), 8, 'y')
         for x in (1.33, .51, -.30, -1.12):
             with m.at((x, 0, .90)): m.cyl(.04, *sorted((.76 * s, 1.03 * s)), 6, 'y')
@@ -63,14 +64,14 @@ def hull(M):
         with m.of(rivet=.07): m.panel(.18, .80, -.62, -.16)
         m.handle(.42, -.40, rz=90); m.hinge(.18, -.50, rz=90); m.hinge(.18, -.28, rz=90)
         for y in (-.55, -.25): m.bolt(.72, y)
-        with m.at((.74, -.02, 0)): m.dome(.15, .13, 12, 3); m.disc(.18, .012, 12)
+        with m.at((.74, -.02, 0)): m.dome(.15, .13, 10, 3); m.disc(.18, .012, 10)
         m.panel(.95, 1.14, -.62, .10, .02)
         m.rivets((.04, -.7, 0), (.04, .7, 0), (0, 0, 1), .07)
     for s in (1, -1):                                               # towing eyes
         for y in (.60 * s, .67 * s): m.prism([(2.05, .66), (2.17, .70), (2.17, .78), (2.07, .82)], y - .012, y + .012)
         with m.at((2.15, .635 * s, .74)): m.cyl(.02, -.07, .07, 6, 'y')
         with m.at((-1.96, .60 * s, .62)): m.box(-.10, .02, -.04, .04, -.05, .05)
-    m.mark('glacis'); box(m); m.mark('box'); deck(m); m.mark('deck')
+    m.mark('glacis'); box(m, old); m.mark('box'); deck(m); m.mark('deck')
     return m
 
 
@@ -86,10 +87,11 @@ def fender(m):
         m.quad((x + .02, .79, z + .085), (x - .02, .79, z + .085), (x - .02, 1.21, z), (x + .02, 1.21, z))
 
 
-def box(m):
-    """the turret box: 20 mm sides sloped 23 degrees"""
+def box(m, old=False):
+    """the turret box: 20 mm sides sloped 23 degrees; before 1939 upright and narrower"""
     z0, z1 = 1.17, 1.585
     lo = [(-.67, -.88), (.83, -.88), (.83, .95), (-.67, .95)]; hi = [(-.62, -.705), (.70, -.705), (.70, .79), (-.62, .79)]
+    if old: lo = [(-.67, -.70), (.83, -.70), (.83, .82), (-.67, .82)]; hi = [(-.67, -.69), (.72, -.69), (.72, .81), (-.67, .81)]
     with m.core(): m.hexa([(*p, z0) for p in lo], [(*p, z1) for p in hi], bottom=False)
     with m.at((.03, .18, z1)): m.lathe([(.66, -.001), (.66, .018)], 20, caps=False)                   # turret ring
     # driver's cab, on the right
@@ -108,9 +110,9 @@ def box(m):
     for y, r in ((.10, .085), (.33, .05)):                          # lamp and horn on the front of the box
         with m.at((.96, y, 1.36), ry=0): m.lamp(r, .09)
         m.tube([(.93, y, 1.33), (.90, y, 1.24), (.80, y, 1.22)], .012, 5)
-    with m.frame((0, .87, 1.38), (1, 0, 0), (0, .415, .165)):        # left side: pistol port and joint
+    with m.frame((0, .87 if not old else .815, 1.38), (1, 0, 0), (0, .415, .165 if not old else .01)):        # left side: pistol port and joint
         m.disc(.05, .02, 8); m.rivets((-.35, -.19, 0), (-.35, .19, 0), (0, 0, 1), .05)
-    with m.frame((0, -.79, 1.38), (-1, 0, 0), (0, -.415, .165)): m.disc(.05, .02, 8); m.rivets((.35, -.19, 0), (.35, .19, 0), (0, 0, 1), .05)
+    with m.frame((0, -.79 if not old else -.695, 1.38), (-1, 0, 0), (0, -.415, .165 if not old else .01)): m.disc(.05, .02, 8); m.rivets((.35, -.19, 0), (.35, .19, 0), (0, 0, 1), .05)
 
 
 def deck(m):
@@ -169,7 +171,7 @@ def turret(M):
     with t.at((cx, cy, zb)):
         mid = [(a[0] + (b[0] - a[0]) * .94, a[1] + (b[1] - a[1]) * .94) for a, b in zip(lo, up)]
         with t.core(): t.loft([ring(lo, .0), ring(lo, .02), ring(mid, .54), ring(up, .575, .965)], caps=(True, True))
-        t.lathe([(.60, -.02), (.60, .01)], 24, caps=False)
+        t.lathe([(.60, -.02), (.60, .01)], 14, caps=False)
         with t.at((.40, 0, .31)):                                   # the rounded front the gun looks out of
             with t.core(2): t.lathe([(0, -.40), (.12, -.40), (.21, -.385), (.27, -.34), (.295, -.26), (.295, .26), (.27, .34), (.21, .385), (.12, .40), (0, .40)], 12, 'y', a0=math.radians(-10), a1=math.radians(190))
         with t.of(rivet=0):
@@ -191,7 +193,7 @@ def turret(M):
             for x, y in ((.30, .27), (.30, -.24)):
                 with t.at((x, y, 0)): t.cyl(.05, 0, .10, 8); t.cyl(.035, .10, .15, 6) 
         # rear machine gun ball
-        with t.frame((-1.015, 0, .27), (0, -1, 0), (-1, 0, .28)): t.disc(.13, .025, 12); t.dome(.085, .06, 10, 2, .02)
+        with t.frame((-1.015, 0, .27), (0, -1, 0), (-1, 0, .28)): t.disc(.13, .025, 10); t.dome(.085, .06, 8, 2, .02)
         with t.of('steel'): t.tube([(-1.08, 0, .30), (-1.30, 0, .33)], .016, 6)
     # the gun in its rounded shield
     tx, tz = cx + .42, 1.915
@@ -207,21 +209,42 @@ def turret(M):
         with g.of('dark'), g.at((0, .20, .05)): g.lathe([(.022, .331), (0, .3315)], 8, 'x', caps=False)
     b = M.part('barrel', (tx, cy, tz), 'gun', recoil=.27)
     with b.at((tx, cy, tz)):
-        b.lathe([(.078, .30), (.078, .38), (.062, .40), (.060, .82), (.046, .84), (.042, .95), (.036, 1.36), (.036, 1.365)], 12, 'x', caps=False)
+        b.lathe([(.078, .30), (.078, .38), (.062, .40), (.060, .82), (.046, .84), (.042, .95), (.036, 1.36), (.036, 1.365)], 10, 'x', caps=False)
         b.far_tube((.10, 0, 0), (1.365, 0, 0), .05, .04)
-        with b.of('dark'): b.lathe([(.0225, 1.35), (0, 1.351)], 10, 'x', caps=False)
-        b.lathe([(.036, 1.365), (.0225, 1.366), (.0225, 1.35)], 12, 'x', caps=False)
+        with b.of('dark'): b.lathe([(.0225, 1.35), (0, 1.351)], 6, 'x', caps=False)
+        b.lathe([(.036, 1.365), (.0225, 1.366), (.0225, 1.35)], 10, 'x', caps=False)
     M.place('muzzle', (tx + 1.37, cy, tz), 'gun'); M.place('muzzle_mg', (tx + .5, cy - .2, tz), 'gun'); M.place('muzzle_mg_2', (cx - 1.30, cy, zb + .33), 'turret', math.pi)
     M.place('hatch_commander', (cx - .02, cy + .19, zb + .58), 'turret'); M.place('hatch_2', (cx - .02, cy - .19, zb + .58), 'turret')
 
 
-def make():
-    M = Model('T26', mats.common({'paint': mats.paint(GREEN, wear=.45, dust=.5)}))
-    h = hull(M); stowage(h); h.mark('stowage'); running_gear(M); turret(M)
+def flame(M, tx, cy, tz):
+    """the flame thrower in place of the gun: a short thick casing, the nozzle and its igniter below"""
+    g = M.part('gun', (tx, cy, tz), 'turret')
+    with g.at((tx, cy, tz)):
+        g.lathe([(.30, -.17), (.30, .20)], 6, 'y', a0=math.radians(58), a1=math.radians(122), caps=False)
+        for q, w in ((-.17, 0), (.20, 1)): g.poly([(x, q, z) for x, z in circle(.30, 6, a0=math.radians(-32), a1=math.radians(32))], flip=bool(w))
+        g.lathe([(.11, .28), (.11, .34), (.085, .36), (.085, .72), (.06, .76), (.045, .86), (.0, .86)], 10, 'x', caps=False); g.tube([(.36, 0, -.10), (.78, 0, -.10), (.88, 0, -.045)], .016, 5)
+        g.box(.27, .325, -.27, -.13, -.09, .09)
+        with g.at((.28, -.20, 0)): mg(g, .24, .017)
+        g.far_tube((.10, 0, 0), (.86, 0, 0), .09, .07)
+    M.place('muzzle', (tx + .88, cy, tz), 'gun'); M.place('muzzle_mg', (tx + .52, cy - .20, tz), 'gun')
+
+
+def make(kind='T26'):
+    import soviet
+    M = Model(kind, mats.common({'paint': mats.paint(GREEN, wear=.45, dust=.5)})); old = kind != 'T26'
+    h = hull(M, old); stowage(h); h.mark('stowage'); running_gear(M)
+    if not old: turret(M)
+    else:
+        t, gz = soviet.cyl_turret(M, .03, .18, 1.60, 2.20, .64, 1.02, .38, 1.66, open_='r' if kind == 'T26_1933' else None)
+        if kind == 'Ot130':
+            flame(M, .03 + .45, .18, gz)
+            with h.at((-1.05, .30, 1.13)): h.lathe([(.05, -.02), (.05, .05), (0, .05)], 8)      # filler of the fuel for the thrower
+        else: soviet.gun45(M, .03 + .45, .18, gz, .30)
     M.place('exhaust', (-2.12, -.68, .94), turn=math.pi); M.place('hitch', (-2.0, 0, .62), turn=math.pi); M.place('smoke', (-1.4, 0, 1.2))
     return M
 
 
 if __name__ == '__main__':
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    sheet.done(make(), 4.65)
+    sheet.done(make(*[a for a in sheet.args() if a and a[0] != '-']), 4.65)

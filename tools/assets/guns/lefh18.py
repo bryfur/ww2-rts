@@ -100,6 +100,7 @@ def make():
         t.frame = Matrix.Translation(o) @ fired.to_4x4()
         T = Matrix.Translation(o) @ fired.to_4x4()
         # along -x of its own frame; the inner side is -s
+        with t.levels(3): t.beam((.06, 0, 0), (-LEG - .1, 0, 0), .16, .26, 'paint', .42, .15)
         t.prism([(.06, .13), (.06, -.13), (-.60, -.135), (-LEG + .15, -.075), (-LEG, -.055), (-LEG, .075), (-LEG + .20, .095), (-.70, .135)], -.065, .065, 'paint')
         t.box(-LEG + .14, -.10, -.08, .08, .135, .147, 'paint', M=at(0, 0, 0) @ Matrix.Rotation(radians(-.9), 4, 'Y'))   # upper flange
         t.rivets([(-.30 - q * .36, s * .065, zz) for q in range(8) for zz in (.09 - q * .007, -.095 + q * .006)], (0, s, 0), .015, 'paint')

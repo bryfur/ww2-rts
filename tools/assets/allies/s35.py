@@ -100,9 +100,9 @@ def turret(M):
         for s in (1, -1):
             side_sight(t, -.12, s * .60, 2.18, (1, 0, 0), (0, s * .66, .25), .13)
             with t.frame((.42, s * .44, 2.18), (.5, -s * .32, 0), (.32, s * .5, .32)): eye(t, .03)
-        with t.frame((-.63, -.37, 2.12), (.34, -.60, 0), (-.60, -.34, .22)):  # the door the commander sits on, right rear
+        with t.frame((-.575, -.375, 2.12), (.34, -.60, 0), (-.60, -.34, .22)):  # the door the commander sits on, right rear
             t.panel(-.20, .20, -.24, .22, .02); t.handle(.12, 0, rz=90); t.hinge(-.14, .22, .1); t.hinge(.14, .22, .1)
-        with t.frame((-.635, .39, 2.12), (.34, .60, 0), (-.60, .34, .22)): cocarde(t, .15)
+        with t.frame((-.567, .375, 2.12), (.34, .60, 0), (-.60, .34, .22)): cocarde(t, .15)
     tx, tz = cx + .78, 2.0
     g = M.part('gun', (tx, 0, tz), 'turret')
     with g.at((tx, 0, tz)): shields(g, -.16, .17, w=.27)
@@ -112,7 +112,7 @@ def turret(M):
 
 
 def make():
-    M = Model('S35', mats.common({'paint': two_tone(2.0, .95, a=(.315, .365, .345), b=(.60, .565, .46), mud_top=.6)}))
+    M = Model('S35', mats.common({'paint': two_tone(2.0, .95, a=(.315, .365, .345), b=(.56, .53, .43), mud_top=.6)}))
     hull(M)
     path = belt([(-2.10, .52, .36), (-1.10, .80, .105), (.50, .80, .105), (2.20, .54, .36), (1.78, .165, .135), (-1.60, .165, .135)])
     tracks(M, path, .86, .34, .105, thick=.035, horn=.06)

@@ -9,7 +9,7 @@
 class Text {
 public:
     enum Face : uint8_t { Map, Typewriter, Sign, kFaces };      // the map's lettering, and the interface's two
-    bool init(Gpu& gpu, const std::string& font, VkFormat colour, std::string& error);
+    bool init(Gpu& gpu, const std::string& font, Format colour, std::string& error);
     void shutdown();
     ~Text() { shutdown(); }
     struct Style { float size = 14; uint32_t colour = 0xff202020, halo = 0; float spacing = 0; Face face = Map; };   // colours 0xAABBGGRR
@@ -35,8 +35,6 @@ private:
     float range_ = 0;                   // field change per em
     std::unordered_map<uint32_t, Glyph> glyphs_[kFaces];
     std::vector<Quad> quads_;
-    VkDescriptorSetLayout setLayout_ = VK_NULL_HANDLE;
-    VkDescriptorSet set_ = VK_NULL_HANDLE;
-    VkPipelineLayout layout_ = VK_NULL_HANDLE;
-    VkPipeline pipeline_ = VK_NULL_HANDLE;
+    Textures set_;
+    Pipeline pipeline_;
 };

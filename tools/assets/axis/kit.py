@@ -26,8 +26,8 @@ def frame(o, normal, up=(0, 0, 1)):
     return m
 def plate(a, b, c, at=(.5, .5)):
     """The frame on a plate through a (lower left), b (lower right), c (upper left), seen from outside; at: where in it."""
-    a, b, c = Vector(a), Vector(b), Vector(c)
-    return frame(a + (b - a) * at[0] + (c - a) * at[1], (b - a).cross(c - a), c - a)
+    a, b, c = Vector(a), Vector(b), Vector(c); z = (b - a).cross(c - a)
+    return frame(a + (b - a) * at[0] + (c - a) * at[1], z, z.cross(b - a))
 AXIS = {'z': Matrix(), 'y': R('X', -90), 'x': R('Y', 90), '-y': R('X', 90), '-x': R('Y', -90)}
 
 
@@ -181,7 +181,7 @@ class Part:
 
 class Vehicle:
     def __init__(s, name, level):
-        s.name, s.level, s.parts, s.places, s.copies, s.tracks = name, level, {}, [], [], []
+        s.name, s.level, s.parts, s.places, s.copies, s.tracks, s.stretch = name, level, {}, [], [], [], None
 
     def seg(s, n):
         """Sides of a round thing that has n at level 0."""
@@ -207,6 +207,7 @@ def mesh_of(p, which):
         except ValueError: continue
         g.material_index = names.index(m); g.smooth = sm
     bmesh.ops.remove_doubles(b, verts=b.verts[:], dist=1e-5)
+    b.normal_update(); bmesh.ops.triangulate(b, faces=[f for f in b.faces if len(f.verts) > 3 and not flat(f)])        # twisted plates first, or they would seem buried
     if which == 'main': cull(b)
     bmesh.ops.triangulate(b, faces=[f for f in b.faces if len(f.verts) > 4 or not flat(f)])
     bmesh.ops.delete(b, geom=[f for f in b.faces if f.calc_area() < 1e-9], context='FACES')
@@ -242,6 +243,24 @@ def cull(b):
     bmesh.ops.delete(b, geom=dead, context='FACES')
 
 
+def settle(p):
+    """Takes out fine pieces that lie in the air or deep inside: each must be within 2.5 cm of the part's surface, or the bake would miss it anyhow."""
+    m, h = p.heap['main'], p.heap['fine']
+    if not m['faces']: return
+    t = BVHTree.FromPolygons([tuple(v) for v in m['verts']], [tuple(f) for f in m['faces']]); up = list(range(len(h['verts'])))
+    def root(i):
+        while up[i] != i: up[i] = up[up[i]]; i = up[i]
+        return i
+    for f in h['faces']:
+        for k in f[1:]: up[root(k)] = root(f[0])
+    ok = {}
+    for i, v in enumerate(h['verts']):
+        r = root(i); near = t.find_nearest(v, .025)[0] is not None; ok[r] = ok.get(r, False) or near
+    keep = [ok[root(f[0])] for f in h['faces']]
+    if not all(keep): print(f'  {p.name}: {keep.count(False)} fine faces lie off the surface, left out')
+    for k in ('faces', 'mat', 'smooth'): h[k] = [x for x, y in zip(h[k], keep) if y]
+
+
 def new_scene():
     bpy.ops.wm.read_factory_settings(use_empty=True); paint.reset(); bpy.context.scene.world = bpy.data.worlds.new('sky')
     return bpy.context.scene
@@ -253,7 +272,15 @@ def collection(name, parent=None):
 
 def raise_level(build, name, level, parent):
     """Runs the build function for one level; gives the collection, its objects by name, and the triangles."""
-    v = Vehicle(name, level); build(v); col = collection(f'{name}_{level}', parent); obs = {}; fine = {}
+    v = Vehicle(name, level); build(v)
+    if v.stretch:
+        k = v.stretch; f = lambda q: Vector((q[0] * k[0], q[1] * k[1], q[2] * k[2]))
+        for p in v.parts.values():
+            p.pivot = f(p.pivot)
+            if 'radius' in p.props: p.props['radius'] *= k[2]
+            for h in p.heap.values(): h['verts'] = [f(q) for q in h['verts']]
+        v.places = [(n, f(at), d, q) for n, at, d, q in v.places]; v.copies = [(n, of, f(at), t, q) for n, of, at, t, q in v.copies]
+    col = collection(f'{name}_{level}', parent); obs = {}; fine = {}
     def put(ob, n, at, props):
         col.objects.link(ob); ob.location = at; ob['part'] = n
         for k, x in props.items(): ob[k] = x
@@ -261,7 +288,7 @@ def raise_level(build, name, level, parent):
     for p in v.parts.values():
         if p.heap['main']['faces']: put(bpy.data.objects.new(p.name, mesh_of(p, 'main')), p.name, p.pivot, p.props)
         if p.heap['fine']['faces'] and level == 0:
-            fine[p.name] = f = bpy.data.objects.new(p.name + '_fine', mesh_of(p, 'fine')); col.objects.link(f); f['bake_only'] = 1; f['bake_for'] = p.name
+            settle(p); fine[p.name] = f = bpy.data.objects.new(p.name + '_fine', mesh_of(p, 'fine')); col.objects.link(f); f['bake_only'] = 1; f['bake_for'] = p.name
             if p.name in obs: f.parent = obs[p.name]
             else: f.location = p.pivot
     for n, of, at, turned, props in v.copies:

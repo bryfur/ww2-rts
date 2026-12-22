@@ -8,7 +8,8 @@
 namespace deploy {
 namespace {
 constexpr double kSheet = map::tileSize(10), kCell = kSheet / 256;       // 8 km; 31.25 m
-constexpr size_t kSheets = 160, kWays = 12000;                  // kept; a sheet takes about half a megabyte
+constexpr size_t kSheets = 700, kWays = 20000;                  // kept
+constexpr uint16_t kRoad[] = {10, 10, 10, 12, 12, 15}, kOff[] = {27, 40, 36, 700};        // of crossing a cell, by class of road; by cover
 double dist(Point a, Point b) { return std::hypot(a.x - b.x, a.y - b.y); }
 Point onto(Point q, Point a, Point b) {                         // the nearest point of a line
     const double dx = b.x - a.x, dy = b.y - a.y, u = std::clamp(((q.x - a.x) * dx + (q.y - a.y) * dy) / (dx * dx + dy * dy + 1e-9), 0.0, 1.0);
@@ -53,13 +54,12 @@ std::shared_ptr<const Chart::Sheet> Chart::sheet(int x, int y) {
         if (auto it = sheets_.find(key); it != sheets_.end()) return it->second.used = ++clock_, it->second.sheet;
     }
     auto s = std::make_shared<Sheet>();
-    s->height.assign(size_t(N) * N, 0), s->cover.assign(size_t(N) * N, sim::Water), s->piece.assign(size_t(N) * N, -1);
+    s->cover.assign(size_t(N) * N, sim::Water), s->piece.assign(size_t(N) * N, kNone);
     if (x >= 0 && y >= 0 && x < 1 << 10 && y < 1 << 10) {
         static thread_local std::unique_ptr<map::Tile> t;
         if (!t) t = std::make_unique<map::Tile>();
         world_.bare(10, uint32_t(x), uint32_t(y), *t);
-        for (int j = 0; j < N; ++j) for (int i = 0; i < N; ++i) {       // as scenario::Field::cut() has it
-            s->height[size_t(j * N + i)] = int16_t(t->height[(j + 1) * map::kHeightN + i + 1] - 5000);
+        for (int j = 0; j < N; ++j) for (int i = 0; i < N; ++i) {
             const int k = t->cover[((j + 1) * map::kCoverN + i + 1) * 2] & 15;
             s->cover[size_t(j * N + i)] = k == map::Tree ? sim::Wood : k == map::Built ? sim::Buildings : k == map::Water ? sim::Water : sim::Open;
         }
@@ -69,16 +69,28 @@ std::shared_ptr<const Chart::Sheet> Chart::sheet(int x, int y) {
             const double len = std::hypot(p.x1 - p.x0, p.y1 - p.y0);
             if (len < 0.1) continue;
             const int m = int(len / 12) + 1;
-            int32_t me = -1;
+            uint16_t me = kNone;
             for (int q = 0; q <= m; ++q) {
                 const int u = int(std::floor((p.x0 + (p.x1 - p.x0) * float(q) / float(m)) / kCell)), v = int(std::floor((p.y0 + (p.y1 - p.y0) * float(q) / float(m)) / kCell));
                 if (u < 0 || v < 0 || u >= N || v >= N) continue;
-                int32_t& at = s->piece[size_t(v * N + u)];
-                if (at >= 0 && p.cls >= s->pieces[size_t(at)].cls) continue;
-                if (me < 0) me = int32_t(s->pieces.size()), s->pieces.push_back(p);
+                uint16_t& at = s->piece[size_t(v * N + u)];
+                if (at != kNone && p.cls >= s->pieces[size_t(at)].cls) continue;
+                if (me == kNone) { if (s->pieces.size() >= kNone) continue; me = uint16_t(s->pieces.size()), s->pieces.push_back(p); }
                 at = me;
             }
         }
+    }
+    s->cost.resize(size_t(N / 2) * (N / 2)), s->best.assign(size_t(N / 2) * (N / 2), kNone);
+    for (int j = 0; j < N / 2; ++j) for (int i = 0; i < N / 2; ++i) {
+        int sum = 0, wet = 0, dry = 0, way = 1 << 20;
+        uint16_t& best = s->best[size_t(j * (N / 2) + i)];
+        for (int q = 0; q < 4; ++q) {
+            const size_t k = size_t((2 * j + (q >> 1)) * N + 2 * i + (q & 1));
+            if (s->piece[k] != kNone) if (const int c = kRoad[std::min<int>(5, s->pieces[s->piece[k]].cls)]; c < way) way = c, best = s->piece[k];
+            if (s->cover[k] == sim::Water) ++wet;
+            else sum += kOff[s->cover[k]], ++dry;
+        }
+        s->cost[size_t(j * (N / 2) + i)] = uint16_t(way < 1 << 20 ? way : wet >= 2 ? 700 : sum / dry + wet * 60);
     }
     std::lock_guard lock(mutex_);
     if (sheets_.size() >= kSheets) {                            // the half not asked for lately
@@ -100,7 +112,7 @@ const Chart::Sheet& Chart::here(double x, double y, size_t& cell) {
     return *h.s;
 }
 sim::Cover Chart::cover(double x, double y) { size_t c; const Sheet& s = here(x, y, c); return sim::Cover(s.cover[c]); }
-bool Chart::road(double x, double y) { size_t c; const Sheet& s = here(x, y, c); return s.piece[c] >= 0; }
+bool Chart::road(double x, double y) { size_t c; const Sheet& s = here(x, y, c); return s.piece[c] != kNone; }
 void Chart::ground(double x, double y, int tiles, sim::Ground& g, scenario::Scene& at) {
     const int tx = sheetOf(x, map::kX0) - (tiles - 1) / 2, ty = sheetOf(y, map::kY0) - (tiles - 1) / 2;
     at.x = map::kX0 + tx * kSheet, at.y = map::kY0 + ty * kSheet;
@@ -113,9 +125,30 @@ void Chart::ground(double x, double y, int tiles, sim::Ground& g, scenario::Scen
         size_t from;
         const Sheet& s = here(at.x + (u + 0.5) * 32, at.y + (v + 0.5) * 32, from);
         const size_t to = size_t(v) * size_t(g.w) + size_t(u);
-        h[to] = s.height[from], c[to] = s.cover[from];
-        if (s.cover[from] == sim::Water && s.piece[from] >= 0) e[to] = sim::Crossing;
+        c[to] = s.cover[from];
+        if (s.cover[from] == sim::Water && s.piece[from] != kNone) e[to] = sim::Crossing;
     }
+    const int per = g.w / tiles;
+    for (int j = 0; j < tiles; ++j) for (int i = 0; i < tiles; ++i) {
+        const auto high = heights(tx + i, ty + j);
+        for (int v = 0; v < per; ++v) for (int u = 0; u < per; ++u) h[size_t(j * per + v) * size_t(g.w) + size_t(i * per + u)] = (*high)[size_t(int((v + 0.5) * N / per) * N + int((u + 0.5) * N / per))];
+    }
+}
+std::shared_ptr<const Chart::Heights> Chart::heights(int x, int y) {
+    const uint64_t key = uint64_t(uint32_t(y)) << 32 | uint32_t(x);
+    {
+        std::lock_guard lock(mutex_);
+        if (auto it = heights_.find(key); it != heights_.end()) return it->second;
+    }
+    auto h = std::make_shared<Heights>(size_t(N) * N, int16_t(0));
+    if (x >= 0 && y >= 0 && x < 1 << 10 && y < 1 << 10) {
+        auto t = std::make_unique<map::Tile>();
+        world_.bare(10, uint32_t(x), uint32_t(y), *t);
+        for (int j = 0; j < N; ++j) for (int i = 0; i < N; ++i) (*h)[size_t(j * N + i)] = int16_t(t->height[(j + 1) * map::kHeightN + i + 1] - 5000);       // as scenario::Field::cut() has it
+    }
+    std::lock_guard lock(mutex_);
+    if (heights_.size() > 90) heights_.clear();
+    return heights_[key] = h;
 }
 
 // ---- Places ---------------------------------------------------------------------------------------------------
@@ -137,6 +170,12 @@ Point Chart::station(double x, double y) {
     return best;
 }
 Point Chart::crossroads(double x, double y) {
+    const uint64_t key = uint64_t(uint32_t(int32_t(std::lround(x)))) << 32 | uint32_t(int32_t(std::lround(y)));
+    {
+        std::lock_guard lock(mutex_);
+        if (auto it = crossroads_.find(key); it != crossroads_.end()) return it->second;
+    }
+    x = double(std::lround(x)), y = double(std::lround(y));
     double best = 1e18;
     Point at{x, y};
     constexpr int R = 56;                                       // 1.8 km
@@ -145,13 +184,15 @@ Point Chart::crossroads(double x, double y) {
         if (d > R * kCell) continue;
         size_t c;
         const Sheet& h = here(qx, qy, c);
-        const int32_t k = h.piece[c];
+        const uint16_t k = h.piece[c];
         const double ox = map::kX0 + sheetOf(qx, map::kX0) * kSheet, oy = map::kY0 + sheetOf(qy, map::kY0) * kSheet;
-        if (k < 0) continue;
-        const Piece& p = h.pieces[size_t(k)];
+        if (k == kNone) continue;
+        const Piece& p = h.pieces[k];
         if (const double w = d + 420.0 * p.cls; w < best) best = w, at = onto({qx, qy}, {ox + p.x0, oy + p.y0}, {ox + p.x1, oy + p.y1});
     }
-    return best < 1e18 ? at : dry(x, y, 4000, false);
+    if (best >= 1e18) at = dry(x, y, 4000, false);
+    std::lock_guard lock(mutex_);
+    return crossroads_[key] = at;
 }
 Point Chart::dry(double x, double y, double reach, bool open) {
     x = map::kX0 + (std::floor((x - map::kX0) / kCell) + 0.5) * kCell, y = map::kY0 + (std::floor((y - map::kY0) / kCell) + 0.5) * kCell;       // the middle of a cell
@@ -173,6 +214,23 @@ Point Chart::dry(double x, double y, double reach, bool open) {
         if (best < 1e18) return at;
     }
     return second;
+}
+
+Point Chart::street(double x, double y, double reach) {
+    double best = reach * reach;
+    Point at{x, y};
+    const int r = int(reach / kCell) + 1;
+    for (int j = -r; j <= r; ++j) for (int i = -r; i <= r; ++i) {
+        size_t c;
+        const double qx = x + i * kCell, qy = y + j * kCell;
+        const Sheet& s = here(qx, qy, c);
+        if (s.piece[c] == kNone || s.cover[c] == sim::Water) continue;
+        const Piece& p = s.pieces[size_t(s.piece[c])];
+        const double ox = map::kX0 + sheetOf(qx, map::kX0) * kSheet, oy = map::kY0 + sheetOf(qy, map::kY0) * kSheet;
+        const Point q = onto({x, y}, {ox + p.x0, oy + p.y0}, {ox + p.x1, oy + p.y1});
+        if (const double d = (q.x - x) * (q.x - x) + (q.y - y) * (q.y - y); d < best && cover(q.x, q.y) != sim::Water) best = d, at = q;
+    }
+    return best < reach * reach ? at : dry(x, y, 2500, true);
 }
 
 // A line an armoured train can use: the battle knows only lines that run north and south. The longest one through the ground, or nothing.
@@ -202,10 +260,12 @@ std::vector<int32_t> Chart::trainLine(const sim::Ground& g, const scenario::Scen
 }
 
 // ---- Ways -----------------------------------------------------------------------------------------------------
-// The cheapest line over cells of 31 m, roads far cheaper than fields; then every cell on a road becomes a point of that road.
+// The cheapest line over cells, roads far cheaper than fields; then every cell on a road becomes a point of that road.
 // Roads over water are bridges and fords. src/units leads whoever one can see along the very bends of the road.
-std::shared_ptr<const Way> Chart::way(Point a, Point b) {
-    const Walk key{std::llround(a.x), std::llround(a.y), std::llround(b.x), std::llround(b.y)};
+std::shared_ptr<const Way> Chart::way(Point a, Point b) { return find(a, b, false); }
+std::shared_ptr<const Way> Chart::line(Point a, Point b) { return find(a, b, true); }
+std::shared_ptr<const Way> Chart::find(Point a, Point b, bool rails) {
+    const Walk key{std::llround(a.x), std::llround(a.y), std::llround(b.x), std::llround(b.y), rails};
     {
         std::lock_guard lock(mutex_);
         if (auto it = ways_.find(key); it != ways_.end()) return it->second.used = ++clock_, it->second.way;
@@ -216,29 +276,44 @@ std::shared_ptr<const Way> Chart::way(Point a, Point b) {
     const double far = dist(a, b);
     if (far > 60) {
         const double margin = std::min(4000.0, 500 + far * 0.35);
-        const auto gx0 = int64_t(std::floor((std::min(a.x, b.x) - margin - map::kX0) / kCell)), gy0 = int64_t(std::floor((std::min(a.y, b.y) - margin - map::kY0) / kCell));
-        const int W = int(std::floor((std::max(a.x, b.x) + margin - map::kX0) / kCell) - double(gx0)) + 1, H = int(std::floor((std::max(a.y, b.y) + margin - map::kY0) / kCell) - double(gy0)) + 1;
+        const int F = rails || far < 700 ? 1 : 2, M = N / F;     // short ways over cells of 31 m, longer ones of 62
+        const double C = kCell * F;
+        const auto gx0 = int64_t(std::floor((std::min(a.x, b.x) - margin - map::kX0) / C)), gy0 = int64_t(std::floor((std::min(a.y, b.y) - margin - map::kY0) / C));
+        const int W = int(std::floor((std::max(a.x, b.x) + margin - map::kX0) / C) - double(gx0)) + 1, H = int(std::floor((std::max(a.y, b.y) + margin - map::kY0) / C) - double(gy0)) + 1;
         static thread_local std::vector<uint16_t> cost;
         static thread_local std::vector<int32_t> sum, from;
         static thread_local std::vector<std::pair<int32_t, int32_t>> open;
         const size_t n = size_t(W) * size_t(H);
         cost.resize(n), sum.assign(n, INT32_MAX), from.assign(n, -1), open.clear();
+        // A railway: its pieces are marked on the same cells, and nothing else will do.
+        std::vector<double> track;
+        std::vector<int32_t> laid;
+        if (rails) {
+            track = world_.rail(map::kX0 + double(gx0) * C, map::kY0 + double(gy0) * C, map::kX0 + double(gx0 + W) * C, map::kY0 + double(gy0 + H) * C), laid.assign(n, -1);
+            for (size_t i = 0; i + 3 < track.size(); i += 4) {
+                const int m = int(std::hypot(track[i + 2] - track[i], track[i + 3] - track[i + 1]) / 12) + 1;
+                for (int q = 0; q <= m; ++q) {
+                    const auto u = int64_t(std::floor((track[i] + (track[i + 2] - track[i]) * q / m - map::kX0) / C)) - gx0, v = int64_t(std::floor((track[i + 1] + (track[i + 3] - track[i + 1]) * q / m - map::kY0) / C)) - gy0;
+                    if (u >= 0 && v >= 0 && u < W && v < H) laid[size_t(v) * size_t(W) + size_t(u)] = int32_t(i);
+                }
+            }
+        }
         std::unordered_map<uint64_t, std::shared_ptr<const Sheet>> mine;
-        auto floorDiv = [](int64_t v) { return int(v >= 0 ? v / N : -((-v + N - 1) / N)); };
+        auto floorDiv = [M](int64_t v) { return int(v >= 0 ? v / M : -((-v + M - 1) / M)); };
         for (int sy = floorDiv(gy0); sy <= floorDiv(gy0 + H - 1); ++sy) for (int sx = floorDiv(gx0); sx <= floorDiv(gx0 + W - 1); ++sx) {
             const auto s = sheet(sx, sy);
             mine[uint64_t(uint32_t(sy)) << 32 | uint32_t(sx)] = s;
-            const int x0 = int(std::max<int64_t>(0, int64_t(sx) * N - gx0)), x1 = int(std::min<int64_t>(W, int64_t(sx + 1) * N - gx0)), y0 = int(std::max<int64_t>(0, int64_t(sy) * N - gy0)), y1 = int(std::min<int64_t>(H, int64_t(sy + 1) * N - gy0));
+            const int x0 = int(std::max<int64_t>(0, int64_t(sx) * M - gx0)), x1 = int(std::min<int64_t>(W, int64_t(sx + 1) * M - gx0)), y0 = int(std::max<int64_t>(0, int64_t(sy) * M - gy0)), y1 = int(std::min<int64_t>(H, int64_t(sy + 1) * M - gy0));
             for (int y = y0; y < y1; ++y) for (int x = x0; x < x1; ++x) {
-                const size_t k = size_t(gy0 + y - int64_t(sy) * N) * N + size_t(gx0 + x - int64_t(sx) * N);
-                static constexpr uint16_t road[] = {10, 10, 10, 12, 12, 15}, off[] = {27, 40, 36, 700};        // by class of road; by cover
-                cost[size_t(y) * size_t(W) + size_t(x)] = s->piece[k] >= 0 ? road[std::min<int>(5, s->pieces[size_t(s->piece[k])].cls)] : off[std::min<int>(3, s->cover[k])];
+                const size_t k = size_t(gy0 + y - int64_t(sy) * M) * M + size_t(gx0 + x - int64_t(sx) * M);
+                cost[size_t(y) * size_t(W) + size_t(x)] = F == 2 ? s->cost[k] : s->piece[k] != kNone ? kRoad[std::min<int>(5, s->pieces[s->piece[k]].cls)] : kOff[std::min<int>(3, s->cover[k])];
             }
         }
-        auto cell = [&](Point q) { return int32_t(std::floor((q.y - map::kY0) / kCell) - double(gy0)) * W + int32_t(std::floor((q.x - map::kX0) / kCell) - double(gx0)); };
+        if (rails) for (size_t i = 0; i < n; ++i) cost[i] = laid[i] >= 0 ? 10 : 400;
+        auto cell = [&](Point q) { return int32_t(std::floor((q.y - map::kY0) / C) - double(gy0)) * W + int32_t(std::floor((q.x - map::kX0) / C) - double(gx0)); };
         const int32_t start = cell(a), goal = cell(b);
         const int bx = goal % W, by = goal / W;
-        auto guess = [&](int x, int y) { const int u = std::abs(x - bx), v = std::abs(y - by); return 100 * std::max(u, v) + 41 * std::min(u, v); };
+        auto guess = [&](int x, int y) { const int u = std::abs(x - bx), v = std::abs(y - by); return 115 * std::max(u, v) + 47 * std::min(u, v); };        // a little too much: not always the very best way, but found sooner
         const auto later = std::greater<>();
         sum[size_t(start)] = 0, open.push_back({guess(start % W, start / W), start});
         while (!open.empty()) {
@@ -263,14 +338,16 @@ std::shared_ptr<const Way> Chart::way(Point a, Point b) {
         for (size_t i = 1; i + 1 < steps.size(); ++i) {
             const int64_t cx = gx0 + steps[i] % W, cy = gy0 + steps[i] / W;
             const int sx = floorDiv(cx), sy = floorDiv(cy);
-            Point q{map::kX0 + (double(cx) + 0.5) * kCell, map::kY0 + (double(cy) + 0.5) * kCell};
+            Point q{map::kX0 + (double(cx) + 0.5) * C, map::kY0 + (double(cy) + 0.5) * C};
             const Sheet& s = *mine[uint64_t(uint32_t(sy)) << 32 | uint32_t(sx)];
-            const int32_t k = s.piece[size_t(cy - int64_t(sy) * N) * N + size_t(cx - int64_t(sx) * N)];
-            if (k >= 0) {
+            int32_t k = rails ? laid[size_t(steps[i])] : (F == 1 ? s.piece : s.best)[size_t(cy - int64_t(sy) * M) * size_t(M) + size_t(cx - int64_t(sx) * M)];
+            if (!rails && k == kNone) k = -1;
+            if (rails && k >= 0) q = onto(q, {track[size_t(k)], track[size_t(k) + 1]}, {track[size_t(k) + 2], track[size_t(k) + 3]});
+            else if (k >= 0) {
                 const Piece& p = s.pieces[size_t(k)];
                 const double ox = map::kX0 + sx * kSheet, oy = map::kY0 + sy * kSheet;
                 q = onto(q, {ox + p.x0, oy + p.y0}, {ox + p.x1, oy + p.y1});
-            } else if (i % 4) continue;
+            } else if (i % (4 / F)) continue;
             pts.push_back({q, k >= 0});
         }
         pts.push_back({b, false});

@@ -52,9 +52,9 @@ def idler_or_sprocket(m, r, width, rim=.06, hub=.09, hub_out=.05, count=6, n=20,
     y = width / 2
     for k, e in enumerate((y, -y + thick) if rims == 2 else (thick / 2,)):
         if k == 0: ring(m, r - rim, r, e - thick, e, n)
-        else: m.lathe([(r, e - thick), (r, e), (r - rim, e)], n, 'y', caps=False)
+        else: m.lathe([(r - rim, e), (r - rim if not plate else hub * .8, e - thick), (r, e - thick), (r, e), (r - rim, e)] if not plate else [(hub * .8, e - thick), (r, e - thick), (r, e), (r - rim, e)], n, 'y', caps=False)
         if tooth and k == 0: teeth(m, r - .004, r + tooth_out, e - thick / 2, thick * .8, tooth, base=TAU * r / tooth * .55)
-        if plate: m.lathe([(r - rim, e - thick * .3), (hub * .88, e - thick * .3)] if e > 0 else [(hub * .88, e - thick * .7), (r - rim, e - thick * .7)], n, 'y', caps=False)
+        if plate and k == 0: m.lathe([(r - rim, e - thick * .3), (hub * .88, e - thick * .3)] if e > 0 else [(hub * .88, e - thick * .7), (r - rim, e - thick * .7)], n, 'y', caps=False)
         elif k == 0: spokes(m, hub * .8, r - rim + .004, e - thick * 1.4, e - thick * .1, count, *spoke, back=True)
     m.lathe([(hub, -y * .8), (hub, y - thick * .2), (hub * .75, y + hub_out * .5), (hub * .5, y + hub_out), (0, y + hub_out)], max(8, n // 2), 'y', caps=False)
 

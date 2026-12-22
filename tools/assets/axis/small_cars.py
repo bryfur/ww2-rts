@@ -17,8 +17,8 @@ def tub(p, rows, mat='paint', wall=.03, floor=.30, lod=3):
     if L >= 2:
         k = 4; paints = [mat, 'dark', mat, 'dark']; v = [(x, y, z) for x, w, z0, z1 in rows for y, z in ((w * .9, z0), (w, z1), (-w, z1), (-w * .9, z0))]
     for a in range(n - 1):
-        for i in range(k): j = (i + 1) % k; f.append((a * k + j, a * k + i, (a + 1) * k + i, (a + 1) * k + j)); m.append(paints[i])
-    f += [tuple(range(k)), tuple(range(k * n - 1, k * n - k - 1, -1))]; m += [mat, mat]
+        for i in range(k): j = (i + 1) % k; f.append((a * k + i, a * k + j, (a + 1) * k + j, (a + 1) * k + i)); m.append(paints[i])
+    f += [tuple(range(k - 1, -1, -1)), tuple(range(k * (n - 1), k * n))]; m += [mat, mat]
     p.add(v, f, m, lod=lod)
 
 
@@ -32,6 +32,7 @@ def folded_top(p, x, z, hw, l=.45, mat='canvas'):
 def car(v, k):
     h = v.part('hull'); L = v.level; fx, rx, y, r = k['fx'], k['rx'], k['y'], k['r']
     wheels(v, [(fx, y, 0), (rx, y, 0)], r, k.get('w', .15), sides=16, holes=k.get('holes', 5), rim=.64)
+    for q in (1, -1): h.box(fx + .2, k['nose'] - .05, q * .30 - .02, q * .30 + .02, r + .02, r + .08, 'dark', 1)
     h.box(rx - .3, fx + .35, -.36, .36, k['z0'] - .08, k['z0'] + .02, 'dark', 1); h.tube([(fx, -y, r), (fx, y, r)], .035, 4, 'dark', 0, caps=False); h.tube([(rx, -y, r), (rx, y, r)], .04, 4, 'dark', 0, caps=False)
     bonnet(h, k['bonnet'], louvres=k.get('louvres', 14)); grille(h, *k['grille'], bars=k.get('bars', 11), bar=k.get('bar', 'chrome'), frame_=k.get('shell', 'paint'))
     a = r + .11; hw = k['hw']
@@ -177,7 +178,7 @@ def bicycle(v):
         h.lathe([(0, .085), (.006, .085), (.006, 0)], v.seg(12), (B[0], -.035, B[2]), '-y', 'steel', 0)
         for s, a in ((1, 60), (-1, 240)):
             c, q = math.cos(math.radians(a)) * .17, math.sin(math.radians(a)) * .17; h.tube([(B[0], s * .05, B[2]), (B[0] + c, s * .07, B[2] + q)], .009, 3, 'steel', 0); h.box(B[0] + c - .04, B[0] + c + .04, *sorted((s * .07, s * .16)), B[2] + q - .012, B[2] + q + .012, 'rubber', 0)
-        h.box(-.80, -.40, -.06, .06, .735, .75, 'steel', 0)
+        h.box(-.80, -.40, -.06, .06, .735, .75, 'steel', 0); [h.tube([(-.78, s * .055, .74), (-x, s * .05, r)], .006, 3, 'steel', 0, caps=False) for s in (1, -1)]
         with h.at(T(-.60, 0, .75)): tarpaulin(h, .30, .055, 'canvas', 2)
         h.lathe([(-.05, 0), (-.04, .03), (.01, .042), (.02, 0)], v.seg(7), (.42, 0, .84), 'x', ['black', 'black', 'lamp'], 0)
 
@@ -188,5 +189,3 @@ KINDS = {
     'Kubelwagen': (lambda v: car(v, K170), 'german1939', (4.2, 8.8, .3)), 'Kfz15': (lambda v: car(v, K15), 'german1939', (9.6, 1.4, .8)), 'StaffCar': (lambda v: car(v, KSTAFF), 'field', (5.1, 3.6, .9)),
     'Fiat508': (lambda v: car(v, K508), 'polish_green', (2.7, 4.6, .4)),
 }
-if __name__ == '__main__':
-    for n in [a for a in sys.argv if a in KINDS] or ['Motorcycle']: make(n, *KINDS[n][:2], seed=KINDS[n][2])

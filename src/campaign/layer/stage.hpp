@@ -30,6 +30,8 @@ private:
     struct Frame { std::shared_ptr<const sim::Battle> battle; scenario::Scene scene; };
     struct Show {
         int unit = -1, type = -1;
+        bool away = false;                                      // in a battle: only those who do not fight are shown here
+        std::vector<int> lent;                                  // Campaign::troops with it
         double unwanted = 0;                                    // seconds since the camera left it
         Stand stand;                                            // as last shown
         // Under the lock:
@@ -47,13 +49,17 @@ private:
         scenario::Scene scene;
         bool placed = false, over = false;
     };
+    struct Rail { campaign::Unit unit; bool motor = false, armour = false; std::vector<Transport> made; int tick = -1; };      // a division on trains
     void work();
+    void trains(Rail& r, int tick);
     void minute(Show& s, int tick);                             // brings its battle up to this minute
     std::shared_ptr<Show> open(const campaign::Campaign& c, int unit);
     std::unique_ptr<deploy::Chart> chart_;
     const battlefield::Layout* layout_ = nullptr;
     std::vector<std::shared_ptr<Show>> shows_;                  // the nearest first; the list under the lock
-    int hour_ = -1;
+    std::vector<std::shared_ptr<Rail>> rails_;                  // under the lock
+    std::shared_ptr<const campaign::Ground> ground_;
+    int hour_ = -1, tick_ = 0;
     std::mutex mutex_;
     std::condition_variable wake_;
     bool quit_ = false;

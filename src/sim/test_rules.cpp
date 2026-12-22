@@ -1028,6 +1028,7 @@ static void mended() {
         b.headquarters.push_back(h), b.changed(), b.step();
         const Battle m = b.believed(w.side);
         const char* army = types[typeByName(w.his)].nation;
+        for (const Battalion& n : m.battalions) if (n.name == "enemy") check(n.faceY < -900, "    and on the staff's map he looks towards us, from wherever he comes");
         int right = 0, wrong = 0, guns = 0;
         for (const Company& c : m.companies) if (c.side != w.side && !c.gone()) ++(std::strcmp(types[c.type].nation, army) ? wrong : right), guns += types[c.type].branch == Branch::Artillery;
         check(right >= 6 && !wrong && guns, (std::string("an unknown enemy of the ") + w.mine + " is taken for a soldier of " + army).c_str());

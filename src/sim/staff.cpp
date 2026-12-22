@@ -132,7 +132,6 @@ Battle Battle::believed(Side side) const {
     }
     Battalion strangers;
     strangers.name = "enemy", strangers.side = side == Side::Germany ? Side::Poland : Side::Germany;
-    strangers.faceX = side == Side::Germany ? -1000 : 1000;
     b.battalions.push_back(strangers);
     const int n = int(b.battalions.size()) - 1;
     uint32_t id = 1u << 20;
@@ -144,8 +143,15 @@ Battle Battle::believed(Side side) const {
         c.knownX = c.x, c.knownY = c.y, c.knownTick = tick, c.knownAs = c.type;
     }
     if (!b.battalions[size_t(n)].companies.empty()) {
-        const Company& c = b.companies[size_t(b.battalions[size_t(n)].companies[0])];
-        b.battalions[size_t(n)].rallyX = c.x / 10 - strangers.faceX * 3, b.battalions[size_t(n)].rallyY = c.y / 10;
+        // They look towards us, from wherever they come, and gather three kilometres behind the first of them.
+        int64_t us[3] = {}, them[3] = {};
+        for (const Company& c : b.companies) if (!c.gone()) { int64_t* q = c.side == side ? us : them; q[0] += c.x / 10, q[1] += c.y / 10, ++q[2]; }
+        Battalion& e = b.battalions[size_t(n)];
+        const float dx = us[2] ? float(us[0] / us[2] - them[0] / them[2]) : -1, dy = us[2] ? float(us[1] / us[2] - them[1] / them[2]) : 0, l = std::hypot(dx, dy) + 1;
+        e.faceX = int32_t(dx / l * 1000), e.faceY = int32_t(dy / l * 1000);
+        for (int i : e.companies) b.companies[size_t(i)].faceX = e.faceX, b.companies[size_t(i)].faceY = e.faceY;
+        const Company& c = b.companies[size_t(e.companies[0])];
+        e.rallyX = c.x / 10 - e.faceX * 3, e.rallyY = c.y / 10 - e.faceY * 3;
     }
     return b;
 }

@@ -1,0 +1,292 @@
+unit	part	level	job	regiment	battalion	place	lat	lon	facing	width_km	mission	target	target_lat	target_lon	prepared	source	confidence	km_from_unit	note
+# Where the parts of divisions stood in Poland on 1 September 1939 at 04:45. See README.md, "Positions".
+pol_d20	78th Infantry Regiment	regiment	line	1		Mławka	53.151	20.330	350	7	hold	Turza Mała, Piekiełko	53.118	20.241	bunkers	plwiki	high	10	Left half of the Mława position, from the wood of Turza to Piekiełko
+pol_d20	I battalion, 78th	battalion	line	1	1	Mławka	53.151	20.330	330	3	hold	Mławka, the wood of Turza			bunkers	schrony	medium	10	
+pol_d20	III battalion, 78th	battalion	line	1	3	Lewiczyn	53.134	20.274	330	3	hold	Lewiczyn			bunkers	schrony	low	11	Named by the survey; how far to the front is not said
+pol_d20	II battalion, 78th	battalion	line	1	2	Nowa Wólka	53.133	20.364	350	2.5	reserve				bunkers	schrony,plwiki	medium	7	The division's reserve by the survey; plwiki has it on the position at Stara Wólka
+pol_d20	II Masuria national defence battalion	battalion	line			Turza Mała	53.118	20.241	320	3	screen	the left flank			field	schrony	medium	13	
+pol_d20	80th Infantry Regiment	regiment	line	3		Krajewo	53.156	20.384	10	6	hold	Piekiełko, Sławogóra Stara	53.172	20.365	bunkers	plwiki	high	9	From Piekiełko to Stara Sławogóra, with the marsh Niemyje beyond
+pol_d20	III battalion, 80th	battalion	line	3	3	Piekiełko	53.172	20.365	350	3	hold	Piekiełko, Krajewo	53.156	20.384	bunkers	plwiki	high	11	9th company in Piekiełko, 8th at Krajewo
+pol_d20	II battalion, 80th	battalion	line	3	2	Sławogóra Stara	53.133	20.457	20	3	hold	Sławogóra Stara			bunkers	plwiki	medium	6	The survey has the I battalion at Sławogóra and the II at Uniszki
+pol_d20	I battalion, 80th	battalion	line	3	1	Sławogóra Stara	53.133	20.457	40	6	hold	the marsh Niemyje, eight ways through it mined			obstacles	plwiki	high	6	East of the village. With 20th engineer company; anti-tank ditch 500 m long
+pol_d20	79th Infantry Regiment	regiment	line	2		Rzęgnowo	53.103	20.689	10	8	hold	Kitki, Szumsk, Ożumiech, Rudno Kmiece	53.126	20.595	bunkers	plwiki	high	18	Rzęgnowo position, about half of its 30 bunkers cast
+pol_d20	I battalion, 79th	battalion	line	2	1	Kitki	53.126	20.595	0	3	hold	Kitki, hill Czubak			bunkers	plwiki	high	13	3rd company at Kitki, 1st on the hill, 2nd behind
+pol_d20	III battalion, 79th	battalion	line	2	3	Ożumiech	53.133	20.714	20	3	hold	Szumsk, Ożumiech, Żaboklik	53.136	20.667	bunkers	plwiki	medium	20	
+pol_bk_maz	11th Uhlans	regiment	line	3		Krzynowłoga Mała	53.158	20.786	0	7	hold	Morawy Wielkie, Hill 190	53.107	20.794	field	plwiki	medium	2	With the 3rd rifle battalion on the hill
+pol_bk_maz	1st Chevau-légers	regiment	line	1		Chorzele	53.261	20.897	0	7	hold	Chorzele, the river Orzyc			field	plwiki	medium	15	
+pol_bk_maz	7th Uhlans	regiment	line	2		Łanięta	53.105	20.828	0	5	reserve				field	plwiki	high	4	Trenches and wire dug since 30 August
+pol_bk_now	25th Uhlans	regiment	line	1		Lidzbark	53.263	19.827	0	8	hold	the river Wel at Lidzbark			field	plwiki	high	3	
+pol_bk_now	26th Uhlans	regiment	line	2		Działdowo	53.240	20.170	0	10	screen	Działdowo			field	plwiki	low	21	Place from the brigade's task
+pol_bk_now	27th Uhlans	regiment	line	3		Żuromin	53.066	19.909	0	5	reserve				none	plwiki	low	20	
+pol_bk_now	4th Mounted Rifles	regiment	line	4		Lubowidz	53.119	19.846	0	4	reserve				none	plwiki	high	14	In the woods south of Lubowidz
+pol_d8	13th Infantry Regiment	regiment	line	1		Sułkowo Borowe	52.948	20.417	0	3	reserve				none	plwiki	medium	15	Army reserve, on the march by night
+pol_d8	32nd Infantry Regiment	regiment	line	3		Niedzbórz	52.932	20.375	0	3	reserve				none	plwiki	high	15	Without its III battalion, which forms at Modlin
+pol_d8	21st Infantry Regiment	regiment	line	2		Strachówko	52.625	20.440	0	3	reserve				none	plwiki	medium	22	Strachowo and Strachówko near Płońsk
+pol_on_warsz	National defence battalions Masuria I and II	group	line	1		Przasnysz	53.019	20.880	0	8	screen				none	plwiki	low	63	With the cavalry; the Kurpie battalion stands at Myszyniec under the 42nd regiment
+pol_d18	33rd Infantry Regiment	regiment	line	1		Nowogród	53.227	21.882	340	18	hold	Nowogród, Szablak, Jednaczewo, Łomża	53.239	21.947	bunkers	plwiki	high	4	
+pol_d18	III battalion, 33rd	battalion	line	1	3	Nowogród	53.227	21.882	330	5	hold	Nowogród			bunkers	plwiki	high	4	With a fortress machine-gun company; eight bunkers done, five begun
+pol_d18	II battalion, 33rd	battalion	line	1	2	Jednaczewo	53.222	22.008	330	8	hold	Szablak, Jednaczewo	53.239	21.947	obstacles	plwiki	high	7	
+pol_d18	I battalion, 33rd	battalion	line	1	1	Piątnica Poduchowna	53.197	22.095	340	5	hold	the forts of Piątnica			bunkers	plwiki	high	12	
+pol_d18	42nd Infantry Regiment	regiment	line	2		Ostrołęka	53.086	21.576	330	10	hold	Wojciechowice, Kamionka	53.100	21.615	field	plwiki	high	26	With a squadron of Uhlans and the Kurpie battalion
+pol_d18	III battalion, 42nd	battalion	line	2	3	Olszewka	53.128	21.468	330	5	screen	Łodziska	53.133	21.517	field	plwiki	medium	31	
+pol_d18	71st Infantry Regiment	regiment	line	3		Chojny-Naruszczki	53.149	21.914	340	4	reserve				none	plwiki	high	6	Staff at Chojny Stare; I and II battalions in the woods there
+pol_d18	III battalion, 71st	battalion	line	3	3	Wizna	53.195	22.382	270	6	hold	Wizna			bunkers	plwiki	high	31	Relieved by the border guards on 2 September; 20 km from the division
+pol_bk_podl	10th Uhlans	regiment	line	3		Cibory	53.565	22.142	330	10	screen	the frontier at Szczuczyn	53.563	22.285	field	plwiki	medium	23	Round the hill Olszowa Góra
+pol_bk_podl	9th Mounted Rifles	regiment	line	2		Grajewo	53.647	22.455	330	15	screen	Grajewo, Szczuczyn	53.563	22.285	none	plwiki	medium	37	A squadron each at Grajewo and Szczuczyn
+pol_bk_podl	5th Uhlans	regiment	line	1		Stawiski	53.380	22.155	330	10	reserve				none	plwiki	low	3	One squadron at Ostrołęka
+pol_bk_suw	2nd Uhlans	regiment	line	2		Suwałki	54.112	22.931	315	15	screen	Potasznia, Jeleniewo	54.147	22.863	field	plwiki	high	0	In the wood Szwajcaria north of Suwałki
+pol_bk_suw	3rd Chevau-légers	regiment	line	3		Krzywe	54.095	23.020	270	10	screen	Raczki, Suwałki	53.987	22.785	field	plwiki	high	6	2nd squadron at Raczki on the frontier
+pol_bk_suw	1st Uhlans	regiment	line	1		Augustów	53.843	22.980	270	10	assembling	Raczki	53.987	22.785	none	plwiki	high	30	Leaves its barracks on 1 September, in place in the evening
+pol_bk_suw	3rd Mounted Rifles	regiment	line	4		Augustów	53.843	22.980	270	5	march				none	plwiki	low	30	On the way from Wołkowysk
+pol_d33	Division	division				Łomża	53.178	22.059		20	assembling				none	plwiki	medium	19	133rd to 135th regiments still being called up at Grodno, Wilno and Osowiec
+pol_d41	Division	division				Różan	52.888	21.391		20	assembling				none	plwiki	medium	0	114th to 116th regiments; together only on 4 September
+pol_d1	Division	division				Wyszków	52.593	21.458		20	assembling				none	plwiki	medium	21	By train from Wilno from 2 September
+pol_d16	66th Infantry Regiment	regiment	line	3		Mełno	53.436	18.941	45	6	reserve				none	plwiki	high	3	II and III battalions; I on the river
+pol_d16	I battalion, 66th	battalion	line	3	1	Dąbrówka Królewska	53.496	18.924	0	4	hold	the Osa from Dąbrówka to Orle	53.331	18.722	field	plwiki	high	8	
+pol_d16	65th Infantry Regiment	regiment	line	2		Gniew	53.836	18.823	90	12	hold	the Vistula at Gniew			field	plwiki	medium	46	West of the river, 30 km from the division; I battalion on the Osa
+pol_d16	I battalion, 65th	battalion	line	2	1	Gruta	53.453	18.957	0	5	hold	the Osa at Dąbrówka Królewska	53.496	18.924	field	plwiki	high	3	
+pol_d16	64th Infantry Regiment	regiment	line	1		Grudziądz	53.484	18.754	0	6	hold	Grudziądz			field	plwiki	medium	16	Its garrison town
+pol_d4	14th Infantry Regiment	regiment	line	1		Konojady	53.357	19.249	0	4	reserve				none	plwiki	high	6	In the woods near Tomki and Konojady
+pol_d4	I battalion, 14th	battalion	line	1	1	Jabłonowo Pomorskie	53.391	19.155	0	10	hold	lake Płowęż, the Lutryna, Świecie nad Osą	53.444	19.102	field	plwiki	high	12	Detachment Jabłonowo
+pol_d4	63rd Infantry Regiment	regiment	line	2		Górale	53.386	19.249	0	4	reserve				none	plwiki	high	9	II battalion with the detachment Jabłonowo at Buk
+pol_d4	67th Infantry Regiment	regiment	line	3		Zbiczno	53.334	19.375	0	14	hold	the lakes of Brodnica, Zbiczno and Ciche	53.381	19.376	field	plwiki	high	7	
+pol_d9	34th Infantry Regiment	regiment	line	2		Lubiewo	53.465	18.030	270	4	reserve				none	plwiki	high	23	I and II battalions at Lubiewo, III at Klonowo
+pol_d9	35th Infantry Regiment	regiment	line	3		Pamiętowo	53.512	17.669	270	18	hold	Drożdżenica, Pamiętowo			field	plwiki	high	6	III battalion on the main road of the German attack
+pol_d9	22nd Infantry Regiment	regiment	line	1		Koronowo	53.314	17.937	270	20	hold	the lakes of Koronowo, from Trzemiętowo to the Brda			field	plwiki	high	31	I battalion ahead at Więcbork
+pol_d9	I battalion, 22nd	battalion	line	1	1	Więcbork	53.354	17.491	270	8	screen	Więcbork			field	plwiki	high	27	
+pol_d15	61st Infantry Regiment	regiment	line	2		Osówiec	53.191	17.867	300	7	hold	Szczutki, Osówiec, Kruszyn	53.204	17.897	obstacles	plwiki	high	7	Bydgoszcz bridgehead
+pol_d15	62nd Infantry Regiment	regiment	line	3		Wtelno	53.241	17.900	315	8	hold	Trzemiętowo, Szczutki, Tryszczyn	53.239	17.768	obstacles	plwiki	high	11	
+pol_d15	II battalion, 62nd	battalion	line	3	2	Szczutki	53.204	17.897	315	4	hold	Szczutki, Tryszczyn	53.225	17.923	obstacles	plwiki	high	7	
+pol_d15	59th Infantry Regiment	regiment	line	1		Smukała	53.202	17.977	300	3	reserve				none	plwiki	high	8	Without its III battalion
+pol_d15	III battalion, 59th	battalion	line	1	3	Paterek	53.117	17.598	0	10	screen	Nakło, Paterek, Gorzeń	53.142	17.602	field	plwiki	high	22	Detachment Tur, south of the Noteć
+pol_d27	23rd Infantry Regiment	regiment	line	1		Osowo Leśne	53.812	18.200	180	4	march				none	plwiki	medium	26	Waits in vain for trains to Chełmno
+pol_d27	24th Infantry Regiment	regiment	line	2		Osowo Leśne	53.812	18.200	180	4	march				none	plwiki	medium	26	Marches south in the night to 2 September
+pol_d27	50th Infantry Regiment	regiment	line	3		Osowo Leśne	53.812	18.200	180	4	march				none	plwiki	medium	26	Ordered back at 07:00
+pol_bk_pom	18th Uhlans	regiment	line	3		Pawłowo	53.683	17.640	270	12	hold	Chojnice south, Kamień	53.534	17.520	field	plwiki	high	13	Pawłowo and the hill Racławki after 10:00; charges at Krojanty at 19:00
+pol_bk_pom	16th Uhlans	regiment	line	2		Wiele	53.923	17.861	315	8	reserve				none	plwiki	high	20	Squadrons ahead at Łubnia and Leśno
+pol_bk_pom	2nd Chevau-légers	regiment	line	1		Starogard Gdański	53.964	18.526	0	15	screen	Swarożyn, Godziszewo	54.038	18.661	none	plwiki	high	53	70 km from the brigade, against Danzig
+pol_bk_pom	8th Mounted Rifles	regiment	line	4		Czersk	53.796	17.976	270	10	screen	Łubna, Czersk	53.816	17.992	none	plwiki	medium	13	
+pol_ow_chojnice	1st Rifle Battalion	battalion	line	1		Chojnice	53.700	17.545	270	8	hold	Chojnice			field	plwiki	high	1	
+pol_ow_chojnice	National defence battalion Czersk	battalion	line	2		Charzykowy	53.734	17.509	290	12	hold	the lakes of Charzykowy and Karsin			field	plwiki	medium	5	
+pol_ow_koscierz	National defence battalion Kościerzyna	battalion	line	1		Kościerzyna	54.122	17.981	315	20	screen	Kościerzyna			field	plwiki	medium	0	
+pol_lowyb	1st Naval Rifle Regiment	regiment	line	1		Wejherowo	54.606	18.236	290	8	hold	Wejherowo			field	plwiki	high	21	
+pol_lowyb	2nd Naval Rifle Regiment	regiment	line	2		Gdynia	54.519	18.532	180	8	hold	Kolibki, the Kacza, Witomino	54.483	18.567	field	plwiki	high	0	I battalion behind at Witomino
+pol_lowyb	II battalion, 2nd Naval Rifles	battalion	line	2	2	Orłowo	54.478	18.555	170	4	hold	Kolibki, Mały Kack	54.483	18.567	field	plwiki	high	5	
+pol_lowyb	3rd Naval Battalion	battalion	line	3	1	Koleczkowo	54.486	18.344	240	10	hold	Koleczkowo			field	plwiki	medium	13	
+pol_lowyb	Westerplatte garrison	garrison	line			Westerplatte	54.407	18.672	180	0.8	garrison	the peninsula			bunkers	plwiki,1939pl	high	16	205 to 225 men under Major Sucharski: seven guard houses, one field gun, two anti-tank guns, four mortars, about 40 machine guns
+pol_lowyb	Polish post office	garrison	line			Gdańsk	54.352	18.646		0.1	garrison	the building on Heveliusplatz			none	plwiki	high	20	55 postal workers with pistols, three light machine guns and grenades
+pol_lowyb	2nd Rifle Battalion, Tczew	battalion	line			Tczew	54.093	18.795	90	3	hold	the bridges			field	plwiki	high	50	With an engineer company; bridges mined
+pol_lowyb	Hel Fortified Region	garrison	line			Hel	54.635	18.760	270	34	garrison	the peninsula			bunkers	plwiki	high	20	About 3,000 sailors and border guards; batteries of 152, 105 and 75 mm
+pol_d14	57th Infantry Regiment	regiment	line	2		Poznań	52.407	16.930	270	10	hold	Ławica, Junikowo, Górczyn	52.407	16.819	field	plwiki	high	10	Its scouts far ahead at Zbąszyń and Nowy Tomyśl
+pol_d14	58th Infantry Regiment	regiment	line	3		Owińska	52.512	16.981	330	12	hold	the Warta from Owińska to Bolechowo	52.534	16.978	field	plwiki	high	17	III battalion at Winiary, II in reserve
+pol_d14	55th Infantry Regiment	regiment	line	1		Leszno	51.840	16.575	270	10	hold	Leszno			field	plwiki	medium	66	With the Greater Poland Cavalry Brigade, 65 km from the division; raids Wschowa on 2 September
+pol_d17	68th Infantry Regiment	regiment	line	1		Września	52.325	17.565	270	10	hold	the Wrześnica at Kaczanowo and Psary Polskie	52.290	17.581	field	plwiki	high	24	II battalion at Nowe Miasto nad Wartą
+pol_d17	69th Infantry Regiment	regiment	line	2		Gniezno	52.535	17.583	300	8	hold	the lakes Lednica and Gorzuchowo			field	plwiki	high	28	
+pol_d17	70th Infantry Regiment	regiment	line	3		Chocz	51.976	17.870	230	20	hold	the Prosna from Chocz to Stawiszyn	51.918	18.112	field	plwiki	high	64	Detachment Konkiewicz; 45 km from the division
+pol_d25	29th Rifle Regiment	regiment	line	1		Kalisz	51.761	18.091	225	12	hold	Kościelna Wieś, Szczypiorno, Sulisławice	51.783	18.017	obstacles	plwiki	high	23	With the 9th rifle battalion at Chełmce
+pol_d25	60th Infantry Regiment	regiment	line	3		Ostrów Wielkopolski	51.655	17.807	210	12	hold	Ostrów			field	plwiki	medium	0	
+pol_d25	56th Infantry Regiment	regiment	line	2		Krotoszyn	51.699	17.437	225	20	hold	Zduny, Sulmierzyce, Uciechów	51.646	17.377	obstacles	plwiki	high	26	Armoured train 12 behind
+pol_d26	10th Infantry Regiment	regiment	line	1		Gołańcz	52.943	17.300	0	15	hold	Gołańcz, Panigródz, Smogulec	52.957	17.400	field	plwiki	high	16	
+pol_d26	18th Infantry Regiment	regiment	line	2		Żnin	52.850	17.720	0	10	hold	Żnin, Gąsawa	52.768	17.756	field	plwiki	high	29	III battalion ahead at Dębogóra near Kcynia
+pol_d26	37th Infantry Regiment	regiment	line	3		Wągrowiec	52.808	17.200	315	20	hold	Wągrowiec, Łęgowo, Skoki	52.789	17.169	field	plwiki	high	7	
+pol_bk_wlkp	17th Uhlans	regiment	line	3		Czacz	52.044	16.727	225	20	screen	Rydzyna, Morownica, Śmigiel	51.992	16.473	none	plwiki	high	24	
+pol_bk_wlkp	15th Uhlans	regiment	line	2		Gostyń	51.882	17.012	210	20	screen	Rawicz, Miejska Górka			none	plwiki	medium	4	
+pol_bk_wlkp	7th Mounted Rifles	regiment	line	1		Oborniki	52.647	16.814	330	20	screen	Rogoźno, Oborniki, Murowana Goślina	52.752	16.990	none	plwiki	high	86	Under the 14th Division, 90 km from its brigade
+pol_bk_podol	6th Uhlans	regiment	line	1		Czerniejewo	52.426	17.489	270	4	assembling				none	plwiki	high	12	Unloads on 1 September
+pol_bk_podol	9th Uhlans	regiment	line	2		Nekla	52.365	17.413	270	4	assembling				none	plwiki	high	11	Unloads on 31 August and 1 September
+pol_bk_podol	14th Uhlans	regiment	line	3		Gniezno	52.535	17.583	270	4	assembling				none	plwiki	medium	23	
+pol_on_kal	National defence battalions Kępno and Ostrzeszów	group	line	1		Ostrzeszów	51.426	17.934	225	20	screen	Kępno, Ostrzeszów	51.278	17.989	field	plwiki	high	39	Under the 10th Division since the morning
+pol_d10	31st Rifle Regiment	regiment	line	3		Wróblew	51.612	18.615	270	10	hold	Wróblew, Dąbrowa Wielka	51.528	18.716	field	plwiki	high	8	
+pol_d10	28th Rifle Regiment	regiment	line	1		Warta	51.708	18.625	270	12	hold	the Warta at Warta			field	plwiki	medium	14	
+pol_d10	30th Rifle Regiment	regiment	line	2		Sieradz	51.596	18.730	270	10	hold	Sieradz			field	plwiki	medium	0	
+pol_d28	36th Infantry Regiment	regiment	line	3		Skomlin	51.171	18.387	240	14	hold	Ożarów, Wierzbie, Mokrsko, Toplin	51.145	18.511	field	plwiki	high	31	I battalion Ożarów to Kadłub, II Mokrsko to Toplin, III at Gaszyn in reserve
+pol_d28	III battalion, 36th	battalion	line	3	3	Gaszyn	51.195	18.558	240	2	reserve				none	plwiki	high	19	
+pol_d28	15th Infantry Regiment	regiment	line	1		Łagiewniki	51.275	18.511	225	10	hold	Świątkowice, Łagiewniki, Raczyn	51.315	18.488	field	plwiki	high	19	I battalion at Czarnożyły, III at Emanuelina behind
+pol_d28	72nd Infantry Regiment	regiment	line	2		Borowiec	51.275	18.667	225	10	hold	Borowiec, Józefów	51.144	18.556	field	plwiki	high	9	III battalion at Masłowice
+pol_d30	84th Rifle Regiment	regiment	line	3		Trębaczew	51.132	18.923	210	12	hold	the Warta from Sensów to Patrzyków, Działoszyn	51.116	18.809	field	plwiki	high	3	I battalion behind at Trębaczew; IV with the Volhynian brigade
+pol_d30	82nd Rifle Regiment	regiment	line	1		Bobrowniki	51.103	18.779	225	14	hold	the Warta from Kochlew to Bobrowniki	51.201	18.765	field	plwiki	high	7	
+pol_d30	83rd Rifle Regiment	regiment	line	2		Pajęczno	51.144	18.996	210	5	reserve				none	plwiki	low	9	
+pol_bk_wol	21st Uhlans	regiment	line	3		Mokra	50.969	18.905	250	4	hold	Mokra, on the edge of the wood			field	plwiki,1939pl	high	1	
+pol_bk_wol	19th Uhlans	regiment	line	2		Rębielice Szlacheckie	51.021	18.854	270	4	hold	the woods north of Mokra			field	plwiki	high	7	
+pol_bk_wol	IV battalion, 84th Infantry	battalion	line			Woods south of Mokra	50.950	18.900	230	4	hold	the woods south of Mokra			field	plwiki	high	3	Its 12th company on the railway near Rębielice first met the enemy at 06:30
+pol_bk_wol	12th Uhlans	regiment	line	1		Miedźno	50.970	18.981	250	3	reserve	the railway embankment			field	plwiki	high	5	With 21st armoured battalion and, on the line, armoured train 53
+pol_bk_wol	2nd Mounted Rifles	regiment	line	4		Kołaczkowice	50.954	18.960	250	2	reserve				none	plwiki	high	4	
+pol_bk_wol	2nd Horse Artillery	regiment	guns			Miedźno	50.970	18.981	250	3	hold	the clearing of Mokra			field	plwiki	medium	5	
+pol_bk_kres	20th Uhlans	regiment	line	1		Rossoszyca	51.703	18.788	270	8	assembling				none	plwiki	medium	13	Bombed on the way at Kutno
+pol_bk_kres	22nd Uhlans	regiment	line	2		Poddębice	51.893	18.957	270	5	assembling				none	plwiki	low	23	Trains until 4 September
+pol_bk_kres	6th Mounted Rifles	regiment	line	3		Poddębice	51.893	18.957	270	5	assembling				none	plwiki	high	23	Trains from 30 August to 4 September
+pol_on_sier	National defence battalions Wieluń, Kłobuck and Lubliniec	group	line	1		Wieluń	51.221	18.570	225	20	screen	the frontier			none	plwiki	medium	19	
+pol_d2	3rd Legions Regiment	regiment	line	2		Wola Buczkowska	51.521	19.146	225	3	assembling				none	plwiki	high	8	From Pabianice on foot
+pol_d2	4th Legions Regiment	regiment	line	3		Pabianice	51.664	19.355	225	3	assembling				none	plwiki	medium	24	
+pol_d2	2nd Legions Regiment	regiment	line	1		Pabianice	51.664	19.355	225	3	assembling	Borowa Góra	51.322	19.481	none	plwiki	medium	24	Goes to Borowa Góra on 2 September
+pol_d7	74th Infantry Regiment	regiment	line	3		Lubliniec	50.669	18.684	270	12	hold	Lubliniec, Kochcice, Boronów	50.709	18.686	field	plwiki	high	33	I battalion at Lubliniec, II at Boronów, III on the Liswarta at Lisów
+pol_d7	II battalion, 74th	battalion	line	3	2	Boronów	50.678	18.903	270	5	hold	Boronów, Sadów	50.664	18.766	field	plwiki	high	20	
+pol_d7	25th Infantry Regiment	regiment	line	1		Częstochowa	50.796	19.124	270	6	hold	Gnaszyn, Grabówka, Kawodrza	50.839	19.064	field	plwiki	high	3	III battalion on the slope of Jasna Góra
+pol_d7	27th Infantry Regiment	regiment	line	2		Częstochowa	50.796	19.124	290	6	hold	Częstochowa north			field	plwiki	medium	3	
+pol_bk_krak	5th Mounted Rifles	regiment	line	3		Woźniki	50.589	19.060	280	10	hold	Woźniki, Rudnik Mały	50.652	19.057	field	plwiki	high	3	
+pol_bk_krak	3rd Uhlans	regiment	line	1		Koszęcin	50.634	18.841	280	14	screen	Kalety, Koszęcin	50.563	18.893	none	plwiki	high	14	With national defence battalion Tarnowskie Góry; 3rd squadron at Wodzisław
+pol_bk_krak	8th Uhlans	regiment	line	2		Siewierz	50.467	19.230	270	8	reserve				none	plwiki	low	19	
+pol_d23	11th Infantry Regiment	regiment	line	1		Tarnowskie Góry	50.445	18.861	280	10	hold	Tarnowskie Góry			field	plwiki	high	23	III battalion west of the town, a company of the 57th battalion on each side
+pol_d23	73rd Infantry Regiment	regiment	line	2		Tychy	50.137	18.966	260	6	reserve				none	plwiki	high	14	I and III battalions at Żwaków, II at Mikołów
+pol_d23	75th Infantry Regiment	regiment	line	3		Chorzów	50.306	18.974	290	10	hold	the industrial district; Freikorps in the pits			bunkers	plwiki	high	6	
+pol_d55	201st Infantry Regiment	regiment	line	1		Mikołów	50.171	18.904	260	12	hold	Śmiłowice, Mokre, Wyry	50.199	18.861	bunkers	plwiki	high	5	53rd battalion at Śmiłowice, 56th at Mokre, 51st at Wyry
+pol_d55	51st battalion	battalion	line	1	1	Wyry	50.133	18.901	260	4	hold	Wyry, Gostyń	50.105	18.882	bunkers	plwiki	high	0	Fewest finished bunkers of the three
+pol_d55	56th battalion	battalion	line	1	2	Mokre	50.165	18.860	260	4	hold	Mokre			bunkers	plwiki	high	5	
+pol_d55	53rd battalion	battalion	line	1	3	Śmiłowice	50.199	18.861	270	4	hold	Śmiłowice			bunkers	plwiki	high	8	
+pol_d55	203rd Infantry Regiment	regiment	line	2		Sączów	50.435	19.030	270	5	reserve				none	plwiki	high	35	30 km from the division
+pol_d55	204th Infantry Regiment	regiment	line	3		Rybnik	50.097	18.542	270	12	screen	Rybnik, Żory	50.045	18.701	field	plwiki	medium	26	Its battalions stand singly at Rybnik and Żory
+pol_ow_slask	23rd Fortress Artillery and special battalions	group	line	1		Ruda Śląska	50.258	18.856	270	25	garrison	Przeczyce, Bytków, Nowy Bytom, Mikołów	50.300	19.000	bunkers	plwiki	high	9	Fortress group of the Silesian zone
+pol_d6	16th Infantry Regiment	regiment	line	2		Pszczyna	49.980	18.954	270	10	hold	Brzeźce, Wisła Wielka	49.982	18.838	field	plwiki	high	2	II battalion ahead
+pol_d6	20th Infantry Regiment	regiment	line	3		Oświęcim	50.034	19.210	270	5	reserve				none	plwiki	medium	18	At Zator and Oświęcim; a platoon of engineers at Wodzisław
+pol_d6	12th Infantry Regiment	regiment	line	1		Wadowice	49.883	19.493	250	4	reserve				none	plwiki	high	38	Without the III battalion, which goes to Jordanów
+pol_d21	4th Podhale Rifles	regiment	line	2		Cieszyn	49.751	18.632	240	14	hold	the Olza at Cieszyn			field	plwiki	high	13	
+pol_d21	3rd Podhale Rifles	regiment	line	1		Komorowice	49.865	19.034	250	8	hold	Komorowice, Rudzica	49.849	18.897	bunkers	plwiki	high	19	III battalion ahead at Drogomyśl
+pol_d21	202nd Infantry Regiment	regiment	line	3		Bielsko-Biała	49.822	19.047	250	6	hold	Bielsko	49.800	19.000	bunkers	plwiki	medium	19	
+pol_bg1	1st Border Guard Regiment, II battalion	battalion	line	1	2	Węgierska Górka	49.608	19.116	200	6	hold	Węgierska Górka			bunkers	plwiki	high	10	Battalion Berezwecz, with the 151st fortress company in four bunkers and the 152nd not yet in place
+pol_bg1	1st Border Guard Regiment	regiment	line	1		Jordanów	49.649	19.830	190	10	hold	Wysoka, Spytkowice	49.628	19.800	field	plwiki,ipn_wysoka	high	46	Under Lieutenant-colonel Wójcik, with an armoured train; 45 km east of the brigade
+pol_bg1	2nd Border Guard Regiment	regiment	line	2		Sucha Beskidzka	49.742	19.594	200	15	hold	Zawoja, Korbielów, Ujsoły	49.644	19.542	field	plwiki	medium	30	
+pol_bg1	National defence battalions Żywiec and Zakopane	group	line	3		Rajcza	49.509	19.113	200	20	screen	the passes			none	plwiki	medium	20	
+pol_bk10	24th Uhlans	regiment	line	1		Skawina	49.975	19.830	190	4	reserve				none	plwiki,ipn_wysoka	high	0	Ready at Skawina; goes to Pcim and Wysoka in the afternoon
+pol_bk10	10th Mounted Rifles	regiment	line	2		Skawina	49.975	19.830	190	4	reserve	Tenczyn, Lubień			none	plwiki	high	0	
+pol_ow_krak	Kraków zone	garrison				Kraków	50.061	19.937	230	30	garrison				none	plwiki	low	37	Guard battalions
+pol_d22	Division	division				Rzeszów	50.041	21.999		20	march				none	plwiki	medium	42	2nd and 5th Podhale Rifles by train to Olkusz, there on 3 September; 6th at Sambor
+pol_d11	Division	division				Stanisławów	48.923	24.712		20	assembling				none	plwiki	high	1	48th, 49th and 53rd regiments; reaches the San on 9 September
+pol_d45	Division	division				Kraków	50.061	19.937		20	assembling				none	plwiki	medium	9	Never formed; its battalions go to others
+pol_bg2	1st Podhale Rifles	regiment	line	1		Nowy Sącz	49.622	20.697	180	8	hold	Nowy Sącz			field	plwiki	high	0	
+pol_bg2	National defence battalions Nowy Sącz, Limanowa, Gorlice	group	line	2		Stary Sącz	49.564	20.635	190	25	screen	the Dunajec at Czorsztyn, the Poprad at Piwniczna	49.441	20.714	field	plwiki	medium	8	
+pol_bg2	1st Border Guard Regiment Karpaty	regiment	line	3		Grybów	49.624	20.948	200	10	hold	Grybów, Stróże	49.661	20.967	field	plwiki	medium	18	In place there on 5 September; before it at Krynica
+pol_bg3	2nd Border Guard Regiment Karpaty	regiment	line	1		Dukla	49.556	21.683	190	15	hold	the Dukla pass, Barwinek	49.435	21.690	field	plwiki	high	16	I battalion at Dukla, II towards Komańcza
+pol_bg3	National defence battalions Krosno, Sanok, Brzozów	group	line	2		Sanok	49.556	22.206	190	30	screen	Łupków, Komańcza			none	plwiki	medium	35	
+pol_on_karp	Border guard battalions	group	line	1		Skole	49.038	23.514	200	60	screen	the Hungarian frontier			none	plwiki	low	35	
+pol_d24	Division	division				Jarosław	50.016	22.678		20	assembling				none	plwiki	medium	0	17th, 38th and 39th regiments; to the Dunajec at Zakliczyn by train from 3 September
+pol_d38	Division	division				Sarny	51.339	26.607		20	assembling				none	plwiki	medium	1	Border guard reservists; at Przemyśl from 8 September
+pol_d13	Division	division				Bydgoszcz	53.123	18.008		15	march				none	plwiki	high	15	43rd to 45th regiments, corps meant for Danzig; sent to Koluszki on 31 August
+pol_d19	Division	division				Skierniewice	51.955	20.158		15	assembling				none	plwiki	medium	22	77th, 85th and 86th regiments; to Piotrków by 4 September
+pol_d29	Division	division				Skierniewice	51.955	20.158		15	assembling				none	plwiki	medium	9	41st, 76th and 81st regiments; first trains only
+pol_bk_wil	Brigade	division				Koluszki	51.739	19.820		10	assembling				none	plwiki	medium	0	4th, 13th and 23rd Uhlans; first trains only
+pol_d3	Division	division				Zamość	50.723	23.252		20	assembling				none	plwiki	high	0	7th to 9th Legions regiments; at Iłża from 5 September
+pol_d12	Division	division				Tarnopol	49.554	25.591		20	assembling				none	plwiki	high	2	51st, 52nd and 54th regiments; at Skarżysko from 4 September
+pol_d36	Division	division				Końskie	51.192	20.406		20	assembling				none	plwiki	medium	32	163rd to 165th regiments out of border guards
+pol_d44	Division	division				Łódź	51.771	19.474		20	assembling				none	plwiki	medium	25	144th to 146th regiments
+pol_d5	Division	division				Lwów	49.838	24.023		20	assembling				none	plwiki	high	1	19th, 26th and 40th regiments; to Modlin and Warsaw by train
+pol_d35	Division	division				Wilno	54.689	25.280		20	assembling				none	plwiki	medium	2	205th to 207th regiments; to Lwów from 9 September
+pol_d39	Division	division				Dęblin	51.559	21.848		20	assembling				none	plwiki	medium	0	93rd to 95th and 9th regiments
+pol_wbpm	Brigade	division				Garwolin	51.897	21.615		10	assembling				none	plwiki	high	0	1st Mounted Rifles and 1st Rifles, both on wheels; ready in the middle of September
+ger_d61	Infantry Regiment 151	regiment	line	1		Uzdowo	53.294	20.356	150	4	attack	Turza Mała	53.118	20.241	none	ldw	low	2	Place inside the division is ours. Set beside the others at the division's own place; the source, or our reading of it, has only Uzdowo behind
+ger_d61	Infantry Regiment 162	regiment	line	2		Kozłowo	53.307	20.291	160	4	attack	Mława	53.113	20.384	none	ldw	low	4	Fights the Nowogródek brigade at Petrykozy on 4 September
+ger_d61	Infantry Regiment 176	regiment	line	3		Kozłowo	53.307	20.291	160	3	reserve	Mława	53.113	20.384	none	ldw	low	4	
+ger_d11	Infantry Regiment 2	regiment	line	1		Napierki	53.245	20.420	170	3	attack	Mława	53.113	20.384	none	ldw,plwiki	low	3	
+ger_d11	Infantry Regiment 23	regiment	line	2		Napierki	53.245	20.420	170	3	attack	Piekiełko	53.172	20.365	none	ldw,plwiki	low	3	
+ger_d11	Infantry Regiment 44	regiment	line	3		Nidzica	53.296	20.431	170	3	reserve	Mława			none	ldw,plwiki	low	3	Its colonel is wounded at Mława. Set beside the others at the division's own place; the source, or our reading of it, has only Nidzica behind
+ger_pzkempf	Panzer Regiment 7	regiment	tanks	1		Nidzica	53.390	20.582	160	2	reserve	Uniszki Zawadzkie	53.164	20.414	none	ldw,enwiki	medium	3	In the wood of Sagsau at 03:30; attacks at 15:00. Set beside the others at the division's own place; the source, or our reading of it, has only Nidzica behind
+ger_rdeutschland	SS Regiment Deutschland	regiment	line	1		Napierki	53.245	20.420	160	3	attack	Uniszki Zawadzkie	53.164	20.414	none	enwiki	medium	18	
+ger_d1	Infantry Regiment 1	regiment	line	1		Janowiec Kościelny	53.355	20.750	180	4	attack	Rzęgnowo	53.103	20.689	none	ldw	low	2	Place inside the division is ours. Set beside the others at the division's own place; the source, or our reading of it, has only Janowiec Kościelny behind
+ger_d1	Infantry Regiment 43	regiment	line	3		Janowo	53.316	20.671	180	4	attack	Szumsk	53.136	20.667	none	ldw	low	5	
+ger_d1	Infantry Regiment 22	regiment	line	2		Janowiec Kościelny	53.386	20.720	180	3	reserve	Grudusk			none	ldw	low	3	Set beside the others at the division's own place; the source, or our reading of it, has only Janowiec Kościelny behind
+ger_d12	Infantry Regiment 27	regiment	line	1		Jedwabno	53.400	20.930	180	4	attack	Krzynowłoga Mała	53.158	20.786	none	ldw	low	2	Place inside the division is ours. Set beside the others at the division's own place; the source, or our reading of it, has only Jedwabno behind
+ger_d12	Infantry Regiment 48	regiment	line	2		Chorzele	53.400	20.870	180	4	attack	Chorzele	53.261	20.897	none	ldw	low	2	Set beside the others at the division's own place; the source, or our reading of it, has only Chorzele behind
+ger_d12	Infantry Regiment 89	regiment	line	3		Wielbark	53.399	20.946	180	3	reserve	Przasnysz			none	ldw	low	3	
+ger_bcav1	Cavalry Regiments 1 and 2	group	line	1		Rozogi	53.485	21.362	180	12	attack	Myszyniec	53.381	21.350	none	wizna_pop,plwiki	medium	2	2nd regiment at Myszyniec, Hill west of it
+ger_d217	Infantry Regiments 311, 346, 389	group	line	1		Działdowo	53.240	20.170	180	12	screen	Lidzbark	53.263	19.827	none	ldw	medium	22	Third wave division behind the right wing
+ger_d21	Infantry Regiment 3	regiment	line	1		Kisielice	53.609	19.264	190	4	attack	Grudziądz	53.484	18.754	none	ldw	medium	1	From west of Freystadt; stopped on the Osa, drawn out in the night
+ger_d21	Infantry Regiment 24	regiment	line	2		Łasin	53.603	19.240	190	4	attack	Mełno	53.436	18.941	none	ldw	medium	2	Set beside the others at the division's own place; the source, or our reading of it, has only Łasin behind
+ger_d21	Infantry Regiment 45	regiment	line	3		Kisielice	53.609	19.264	190	3	reserve	Mełno			none	ldw	low	1	
+ger_d228	Infantry Regiments 325, 356, 400	group	line	1		Biskupiec	53.500	19.347	190	8	attack	Świecie nad Osą	53.444	19.102	none	ldw,plwiki	medium	5	
+ger_bloetzen	Lötzen brigade	division	line	1		Giżycko	54.038	21.764	135	60	garrison	the lakes			bunkers	dewiki	medium	28	
+ger_bgoldap	Goldap brigade	division	line	1		Gołdap	54.306	22.304	100	50	screen	the frontier at Suwałki			field	dewiki	medium	1	
+ger_gmedem	Group Medem	division	line	1		Kwidzyn	53.725	18.931	250	30	attack	Tczew	54.093	18.795	none	dewiki,plwiki	medium	35	From Marienwerder and Marienburg; an armoured train and engineers for the bridges at 04:45
+ger_geberhardt	Landespolizei Regiment 1, Danzig	regiment	line	1		Sopot	54.347	18.600	330	6	attack	Gdynia	54.519	18.532	none	plwiki,dewiki	medium	3	Set beside the others at the division's own place; the source, or our reading of it, has only Sopot behind
+ger_geberhardt	Landespolizei Regiment 2, Danzig	regiment	line	2		Gdańsk	54.352	18.646	270	10	attack	Żukowo	54.342	18.365	none	plwiki,dewiki	medium	1	
+ger_ssdanzig	SS Home Guard Danzig	regiment	line	1		Gdańsk	54.352	18.646	0	1	attack	Westerplatte	54.407	18.672	none	plwiki	medium	1	One company against Westerplatte, one at the post office, the rest to Tczew
+ger_g1b	Frontier Guard Regiments 32 and 42	group	line	1		Lębork	54.539	17.750	90	30	attack	Wejherowo	54.606	18.236	none	plwiki,dewiki	medium	3	
+ger_d207	Infantry Regiments 322, 368, 374	group	line	1		Bytów	54.171	17.492	90	12	attack	Kościerzyna	54.122	17.981	none	ldw,plwiki	medium	1	
+ger_d20m	Infantry Regiment 76	regiment	line	2		Człuchów	53.667	17.359	90	4	attack	Chojnice	53.700	17.545	none	plwiki,ldw	high	4	Between Chojnice and Nowa Cerkiew; charged at Krojanty at 19:00
+ger_d20m	Infantry Regiment 90	regiment	line	3		Człuchów	53.667	17.359	80	4	attack	Chojnice	53.700	17.545	none	plwiki,ldw	medium	4	An armoured train runs into the station at 04:45
+ger_d20m	Infantry Regiment 69	regiment	line	1		Rzeczenica	53.700	17.307	90	3	reserve	Rytel			none	ldw	low	4	Set beside the others at the division's own place; the source, or our reading of it, has only Rzeczenica behind
+ger_d2m	Infantry Regiment 5	regiment	line	1		Debrzno	53.648	17.380	90	4	attack	Tuchola	53.588	17.859	none	ldw,plwiki	medium	2	Order of the regiments is ours. Set beside the others at the division's own place; the source, or our reading of it, has only Debrzno behind
+ger_d2m	Infantry Regiment 25	regiment	line	2		Debrzno	53.612	17.380	90	4	attack	Tuchola	53.588	17.859	none	ldw,plwiki	medium	2	Set beside the others at the division's own place; the source, or our reading of it, has only Debrzno behind
+ger_d2m	Infantry Regiment 92	regiment	line	3		Debrzno	53.630	17.327	90	3	reserve	Tuchola			none	ldw,plwiki	low	3	Set beside the others at the division's own place; the source, or our reading of it, has only Debrzno behind
+ger_pz3	Panzer Regiment 5 with the demonstration battalion	battalion	tanks	1		Radawnica	53.569	17.320	90	2	attack	Sokole-Kuźnica	53.416	17.932	none	ldw,plwiki	medium	1	From a camp near Friedland; tanks at Świekatowo by evening. Set beside the others at the division's own place; the source, or our reading of it, has only Radawnica behind
+ger_pz3	Panzer Regiment 6	regiment	tanks	2		Radawnica	53.551	17.320	90	2	attack	Sępólno Krajeńskie	53.452	17.532	none	ldw	medium	1	Set beside the others at the division's own place; the source, or our reading of it, has only Radawnica behind
+ger_pz3	Rifle Regiment 3	regiment	line	1		Radawnica	53.520	17.320	90	3	attack	Gostycyn	53.490	17.810	none	ldw	medium	5	With 3rd motorcycle battalion. Set beside the others at the division's own place; the source, or our reading of it, has only Radawnica behind
+ger_d23	Infantry Regiment 9	regiment	line	1		Lutówko	53.440	17.380	90	3	attack	Pruszcz	53.448	17.831	none	ldw	high	37	Over the frontier at Klein Lutau, behind the tanks
+ger_d23	Infantry Regiments 67 and 68	group	line	2		Człuchów	53.667	17.359	90	6	reserve	Pruszcz			none	ldw	medium	24	
+ger_d32	Infantry Regiment 4	regiment	line	1		Złotów	53.503	17.260	90	3	attack	Więcbork	53.354	17.491	none	ldw	medium	2	04:45, with III battalion of the 32nd Artillery and an engineer company. Set beside the others at the division's own place; the source, or our reading of it, has only Złotów behind
+ger_d32	Infantry Regiment 96	regiment	line	3		Złotów	53.477	17.260	90	3	attack	Więcbork	53.354	17.491	none	ldw	medium	2	Set beside the others at the division's own place; the source, or our reading of it, has only Złotów behind
+ger_d32	Infantry Regiment 94	regiment	line	2		Zakrzewo	53.450	17.260	90	3	attack	Sępólno Krajeńskie	53.452	17.532	none	ldw	medium	5	Set beside the others at the division's own place; the source, or our reading of it, has only Zakrzewo behind
+ger_d3	Infantry Regiment 8	regiment	line	1		Krajenka	53.428	17.145	80	4	attack	Więcbork	53.354	17.491	none	ldw	medium	2	At Flatow; over the frontier at Vandsburg. Set beside the others at the division's own place; the source, or our reading of it, has only Krajenka behind
+ger_d3	Infantry Regiment 29	regiment	line	2		Krajenka	53.392	17.155	80	4	attack	Więcbork	53.354	17.491	none	ldw	medium	2	Set beside the others at the division's own place; the source, or our reading of it, has only Krajenka behind
+ger_d3	Infantry Regiment 50	regiment	line	3		Złotów	53.363	17.041	80	3	reserve	Koronowo			none	ldw	high	9	
+ger_d50	Infantry Regiments 121, 122, 123	group	line	1		Łobżenica	53.393	17.073	110	9	attack	Bydgoszcz	53.123	18.008	none	ldw	medium	4	Made ready between Rudna, Kiełpin and Flatow; two heavy machine guns a company only. Set beside the others at the division's own place; the source, or our reading of it, has only Łobżenica behind
+ger_bnetze	Netze brigade	division	line	1		Piła	53.151	16.738	90	30	attack	Nakło nad Notecią	53.142	17.602	none	dewiki	medium	4	
+ger_g2	Frontier Guard Command 2	division	line	1		Trzcianka	53.041	16.456	130	50	screen	Czarnków	52.902	16.564	none	niehorster	low	2	
+ger_d218	Infantry Regiments 323, 386, 397	group	line	1		Szczecinek	53.708	16.699		10	reserve				none	ldw	medium	0	
+ger_pz10	Panzer Regiment 8	regiment	tanks	1		Bytów	54.171	17.492		4	reserve				none	ldw	medium	36	Goes to East Prussia; no fight before 7 September
+ger_d73	Infantry Regiments 170, 186, 213	group	line	1		Wałcz	53.278	16.471		10	reserve				none	ldw	low	1	
+ger_d208	Infantry Regiments 309, 337, 338	group	line	1		Człopa	53.089	16.121		10	march				none	ldw	high	46	Towards Nakło; crosses the frontier on 2 September
+ger_d206	Infantry Regiments 301, 312, 413	group	line	1		Insterburg	54.632	21.811		10	reserve				none	ldw	low	0	
+ger_d24	Infantry Regiment 31	regiment	line	1		Międzybórz	51.396	17.666	60	4	attack	Antonin	51.512	17.844	none	ldw	high	1	
+ger_d24	Infantry Regiment 32	regiment	line	2		Międzybórz	51.396	17.666	60	4	attack	Ostrzeszów	51.426	17.934	none	ldw	high	1	Over the frontier at Rojów
+ger_d24	Infantry Regiment 102	regiment	line	3		Syców	51.365	17.692	60	3	attack	Ostrzeszów	51.426	17.934	none	ldw	medium	5	Over the frontier at Rojów. Set beside the others at the division's own place; the source, or our reading of it, has only Syców behind
+ger_d30	Infantry Regiments 6, 26, 46	group	line	1		Milicz	51.528	17.271	60	8	march	Ostrów Wielkopolski	51.655	17.807	none	ldw	medium	22	Behind the left wing, spread over 30 km a week later
+ger_d10	Infantry Regiment 20	regiment	line	1		Namysłów	51.070	17.916	50	3	attack	Kępno	51.278	17.989	none	ldw	low	1	Place inside the division is ours. Set beside the others at the division's own place; the source, or our reading of it, has only Namysłów behind
+ger_d10	Infantry Regiment 41	regiment	line	2		Rychtal	51.050	17.944	50	3	attack	Kępno	51.278	17.989	none	ldw	low	2	Set beside the others at the division's own place; the source, or our reading of it, has only Rychtal behind
+ger_d10	Infantry Regiment 85	regiment	line	3		Namysłów	51.040	17.892	50	3	reserve	Wieruszów			none	ldw	low	4	Set beside the others at the division's own place; the source, or our reading of it, has only Namysłów behind
+ger_d17	Infantry Regiment 21	regiment	line	1		Rychtal	51.123	18.193	70	3	attack	Bolesławiec	51.199	18.191	none	ldw	medium	1	Set beside the others at the division's own place; the source, or our reading of it, has only Rychtal behind
+ger_d17	Infantry Regiment 95	regiment	line	3		Trzcinica	51.097	18.207	70	3	attack	Bolesławiec	51.199	18.191	none	ldw	low	2	Set beside the others at the division's own place; the source, or our reading of it, has only Trzcinica behind
+ger_d17	Infantry Regiment 55	regiment	line	2		Trzcinica	51.099	18.153	70	3	reserve	Złoczew			none	ldw	low	4	Set beside the others at the division's own place; the source, or our reading of it, has only Trzcinica behind
+ger_lssah	SS Regiment Leibstandarte	regiment	line	1		Kluczbork	51.106	18.276	60	4	attack	Bolesławiec	51.199	18.191	none	dewiki	medium	2	Crosses the Prosna at Gola and Bolesławiec. Set beside the others at the division's own place; the source, or our reading of it, has only Kluczbork behind
+ger_g13	Frontier Guard Command 13	division	line	1		Głogów	51.664	16.084	60	50	screen	Leszno			none	niehorster	low	0	
+ger_g14	Frontier Guard Command 14	division	line	1		Trzebnica	51.311	17.063	30	60	attack	Krotoszyn	51.699	17.437	none	plwiki	medium	20	A Landwehr regiment, 183, at Zduny
+ger_d18	Infantry Regiment 30	regiment	line	1		Kluczbork	51.042	18.369	60	3	attack	Praszka	51.054	18.453	none	ldw	low	1	Place inside the division is ours. Set beside the others at the division's own place; the source, or our reading of it, has only Kluczbork behind
+ger_d18	Infantry Regiment 51	regiment	line	2		Gorzów Śląski	51.029	18.423	60	3	attack	Praszka	51.054	18.453	none	ldw	low	3	
+ger_d18	Infantry Regiment 54	regiment	line	3		Kluczbork	51.014	18.337	60	3	reserve	Rudniki			none	ldw	low	4	Set beside the others at the division's own place; the source, or our reading of it, has only Kluczbork behind
+ger_d19	Infantry Regiment 59	regiment	line	1		Olesno	50.980	18.486	50	3	attack	Parzymiechy	51.041	18.739	none	ldw	medium	1	North-east of Rosenberg; reaches Zimna Woda and Parzymiechy without a fight. Set beside the others at the division's own place; the source, or our reading of it, has only Olesno behind
+ger_d19	Infantry Regiment 73	regiment	line	2		Olesno	50.960	18.514	50	3	attack	Parzymiechy	51.041	18.739	none	ldw	medium	2	Set beside the others at the division's own place; the source, or our reading of it, has only Olesno behind
+ger_d19	Infantry Regiment 74	regiment	line	3		Olesno	50.950	18.462	50	3	reserve	Działoszyn			none	ldw	medium	4	Set beside the others at the division's own place; the source, or our reading of it, has only Olesno behind
+ger_pz4	Panzer Regiment 35	regiment	tanks	1		Olesno	50.934	18.588	80	2	attack	Mokra	50.969	18.905	none	ldw,plwiki	medium	1	Through Krzepice and Opatów to Wilkowiecko. Set beside the others at the division's own place; the source, or our reading of it, has only Olesno behind
+ger_pz4	Panzer Regiment 36	regiment	tanks	2		Olesno	50.916	18.592	80	2	attack	Mokra	50.969	18.905	none	ldw,plwiki	medium	1	First over the ground at Mokra, 10:00. Set beside the others at the division's own place; the source, or our reading of it, has only Olesno behind
+ger_pz4	Rifle Regiment 12	regiment	line	1		Olesno	50.885	18.601	80	3	attack	Rębielice Szlacheckie	51.021	18.854	none	ldw,plwiki	medium	5	Set beside the others at the division's own place; the source, or our reading of it, has only Olesno behind
+ger_pz4	Artillery Regiment 103	regiment	guns	1		Olesno	50.925	18.590	80	3	attack	Starokrzepice	50.949	18.653	none	ldw	medium	0	Opens fire at 04:45 on the heights beyond the frontier at Starokrzepice, with two battalions of other regiments. Set beside the others at the division's own place; the source, or our reading of it, has only Olesno behind
+ger_pz1	Rifle Regiment 1	regiment	line	1		Olesno	50.893	18.626	80	3	attack	Panki	50.883	18.752	none	ldw	medium	1	Over the Liswarta at Panki by 05:30, Kłobuck at 20:30. Set beside the others at the division's own place; the source, or our reading of it, has only Olesno behind
+ger_pz1	Panzer Regiment 1	regiment	tanks	1		Dobrodzień	50.871	18.632	80	2	attack	Kłobuck	50.901	18.937	none	ldw	medium	1	Set beside the others at the division's own place; the source, or our reading of it, has only Dobrodzień behind
+ger_pz1	Panzer Regiment 2	regiment	tanks	2		Dobrodzień	50.853	18.637	80	2	attack	Kłobuck	50.901	18.937	none	ldw	medium	3	Over the frontier at Grundsruh. Set beside the others at the division's own place; the source, or our reading of it, has only Dobrodzień behind
+ger_d14	Infantry Regiment 53	regiment	line	2		Olesno	50.877	18.421	80	3	attack	Przystajń	50.885	18.692	none	ldw	high	3	First over the frontier, no shot fired
+ger_d14	Infantry Regiment 11	regiment	line	1		Olesno	50.877	18.421	80	3	attack	Truskolasy	50.867	18.827	none	ldw	high	3	First fight at Klepaczka
+ger_d14	Infantry Regiment 101	regiment	line	3		Olesno	50.877	18.421	80	3	reserve	Truskolasy			none	ldw	low	3	
+ger_d31	Infantry Regiments 12, 17, 82	group	line	1		Opole	50.744	18.057	60	8	reserve	Kłobuck	50.901	18.937	none	ldw	medium	4	Behind the two panzer divisions. Set beside the others at the division's own place; the source, or our reading of it, has only Opole behind
+ger_d46	Infantry Regiments 42, 72, 97	group	line	1		Dobrodzień	50.825	18.540	80	8	attack	Częstochowa	50.796	19.124	none	ldw	medium	4	Set beside the others at the division's own place; the source, or our reading of it, has only Dobrodzień behind
+ger_d4	Infantry Regiment 103	regiment	line	3		Guttentag	50.725	18.440	100	3	attack	Lubliniec	50.669	18.684	none	ldw,plwiki	medium	7	
+ger_d4	Infantry Regiment 10	regiment	line	1		Guttentag	50.725	18.440	100	3	attack	Kochcice	50.709	18.686	none	ldw,plwiki	medium	7	
+ger_d4	Infantry Regiment 52	regiment	line	2		Guttentag	50.725	18.440	100	3	reserve	Lubliniec	50.669	18.684	none	ldw,plwiki	low	7	
+ger_le2	Cavalry Rifle Regiments 6 and 7	group	line	1		Krupski Młyn	50.573	18.623	60	6	attack	Koszęcin	50.634	18.841	none	plwiki	medium	7	With the 66th tank battalion; against Koszęcin, Kalety and Woźniki
+ger_le3	Cavalry Rifle Regiments 8 and 9	group	line	1		Strzelce Opolskie	50.511	18.301	90	6	reserve				none	plwiki	medium	3	With the 67th tank battalion of Czech 38(t) tanks
+ger_le1	Cavalry Rifle Regiment 4 and Panzer Regiment 11	regiment	line	1		Kluczbork	51.104	18.057	60	6	reserve	Wieluń			none	plwiki,dewiki	medium	4	Czech 35(t) tanks; reaches the Warta on 3 September. Set beside the others at the division's own place; the source, or our reading of it, has only Kluczbork behind
+ger_d13m	Infantry Regiments 33, 66, 93	group	line	1		Brzeg	50.861	17.467	60	8	reserve				none	ldw	high	49	Still round Karlsmarkt and Brieg; ordered up on 3 September
+ger_d29m	Infantry Regiments 15, 71, 86	group	line	1		Opole	50.671	17.926	60	8	reserve				none	ldw	medium	25	
+ger_d27	Infantry Regiments 40, 63, 91	group	line	1		Opole	50.671	17.926	90	8	reserve				none	ldw	high	5	Over the frontier on 3 September
+ger_d68	Infantry Regiments 169, 188, 196	group	line	1		Krapkowice	50.475	17.965	90	8	reserve				none	ldw	medium	0	
+ger_d8	Infantry Regiment 84	regiment	line	3		Gliwice	50.298	18.677	110	4	attack	Knurów	50.220	18.651	none	ldw	high	7	I battalion held up at Knurów, then Ornontowice and Orzesze
+ger_d8	Infantry Regiments 28 and 38	group	line	1		Gliwice	50.298	18.677	110	5	attack	Mikołów	50.171	18.904	none	ldw	high	7	
+ger_d28	Infantry Regiment 7	regiment	line	1		Pilchowice	50.217	18.561	100	4	attack	Orzesze	50.156	18.779	none	ldw	high	8	Over the frontier at Nieder Wilcza
+ger_d28	Infantry Regiment 49	regiment	line	2		Pilchowice	50.217	18.561	100	3	attack	Wyry	50.133	18.901	none	ldw,plwiki	medium	8	Storms the line on 2 September
+ger_d28	Infantry Regiment 83	regiment	line	3		Pilchowice	50.217	18.561	100	3	reserve	Wyry			none	ldw,plwiki	medium	8	
+ger_pz5	Panzer Regiment 31	regiment	tanks	2		Racibórz	50.092	18.219	80	2	attack	Rybnik	50.097	18.542	none	ldw,plwiki	high	3	West and north-west of Ratibor
+ger_pz5	Panzer Regiment 15	regiment	tanks	1		Racibórz	50.092	18.219	90	2	attack	Żory	50.045	18.701	none	ldw,plwiki	medium	3	
+ger_pz5	Rifle Regiments 13 and 14	group	line	1		Racibórz	50.092	18.219	90	5	attack	Pszczyna	49.980	18.954	none	ldw	medium	3	
+ger_d239	Infantry Regiments 327, 372, 444	group	line	1		Gliwice	50.270	18.451	90	15	reserve	Katowice	50.260	19.022	none	ldw	medium	4	Between Gleiwitz and Beuthen behind the frontier guard. Set beside the others at the division's own place; the source, or our reading of it, has only Gliwice behind
+ger_g3	Frontier Guard Command 3	division	line	1		Bytom	50.348	18.933	90	25	screen	Chorzów	50.306	18.974	field	plwiki	medium	4	With the Freikorps Ebbinghaus in the pits on the other side
+ger_d44	Infantry Regiments 131, 132, 134	group	line	1		Ostrava	49.835	18.282	60	8	attack	Skoczów	49.801	18.788	none	ldw	medium	6	From north of Friedek
+ger_d45	Infantry Regiments 130, 133, 135	group	line	1		Frýdek-Místek	49.683	18.350	80	8	attack	Cieszyn	49.751	18.632	none	ldw	medium	1	
+ger_d7	Infantry Regiment 62	regiment	line	3		Čadca	49.435	18.789	20	3	attack	Zwardoń	49.504	18.976	none	ldw	high	1	
+ger_d7	Infantry Regiment 19	regiment	line	1		Čadca	49.435	18.789	20	3	attack	Węgierska Górka	49.608	19.116	none	ldw	high	1	Reaches the railway at Węgierska Górka in the evening of the 2nd
+ger_d7	Infantry Regiment 61	regiment	line	2		Čadca	49.435	18.789	350	4	attack	Mosty u Jablunkova	49.527	18.754	none	ldw	high	1	The tunnel under the pass is blown at 06:00
+ger_pz2	Panzer Regiment 3	regiment	tanks	1		Námestovo	49.408	19.480	50	2	attack	Jabłonka	49.478	19.690	none	ldw,ipn_wysoka	high	2	
+ger_pz2	Panzer Regiment 4	regiment	tanks	2		Námestovo	49.408	19.480	50	2	attack	Spytkowice	49.577	19.833	none	ldw,ipn_wysoka	high	2	
+ger_pz2	Rifle Regiment 2	regiment	line	1		Námestovo	49.408	19.480	50	3	attack	Spytkowice	49.577	19.833	none	ldw,ipn_wysoka	high	2	
+ger_le4	Cavalry Rifle Regiments 10 and 11	group	line	1		Trstená	49.360	19.610	50	5	attack	Nowy Targ	49.478	20.032	none	ipn_wysoka	medium	4	With the 33rd tank battalion, 62 light tanks
+ger_gb3	Mountain Regiment 138	regiment	line	1		Huty	49.215	19.565	40	4	attack	Czarny Dunajec	49.437	19.852	none	ldw	high	5	Over the pass of Huty, II battalion ahead
+ger_gb3	Mountain Regiment 139	regiment	line	2		Huty	49.215	19.565	40	4	attack	Czarny Dunajec	49.437	19.852	none	ldw	medium	5	
+svk_d1	1st Division Jánošík	division	line	1		Spišská Belá	49.187	20.459	0	25	attack	Zakopane	49.299	19.949	none	dewiki	medium	9	Three regiments, in number 1 to 6; Tatranská Javorina and Zakopane
+svk_d2	2nd Division Škultéty	division	line	1		Poprad	49.061	20.298	0	15	reserve				none	dewiki	medium	6	
+svk_d3	3rd Division Rázus	division	line	1		Bardejov	49.292	21.273	0	170	screen	Tylicz	49.396	21.024	none	dewiki	medium	0	From Stará Ľubovňa to the Hungarian frontier

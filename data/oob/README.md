@@ -37,6 +37,9 @@ ready on 1 September; outline: later).
 | `formations.tsv` | The regiments and battalions in that tree, as patterns with English and native names |
 | `support_units.tsv` | Staffs, signals, supply columns, workshops, medical units: men, horses, vehicles, weapons |
 | `equipment.tsv` | Weapons, tanks and cars by name, with the kind and design the economy knows them by and the name the battle uses |
+| `battles.tsv` | The battles of September 1939 by day and side: who fought, who held what at dusk, what it cost; 201 rows on 54 battles |
+| `positions.tsv` | Where the regiments, and some battalions, stood in Poland on 1 September 1939 at 04:45; 290 rows for 131 units |
+| `positions_forts.tsv` | Poland's works of concrete on that day: how many were planned, finished, begun, and dummies; 78 rows |
 | `timeline.tsv` | Decisions of the nations to July 1941, with condition and fallback. Columns in `docs/areas.md` |
 | `timeline_actions.tsv` | Their effects in fixed words, for the program: `date nation action target amount note` |
 | `sources.tsv` | What the source keys mean |
@@ -152,6 +155,40 @@ screen needs: `leaves()` takes a division apart, `totals()` gives men, horses, v
 `weapons.tsv`, `vehicles.tsv` and the columns `weapons vehicles march assault typical` of `company_types.tsv` are what the battle reads. Armour pierced, weights and speeds of shells
 come mostly from "Guns vs Armour" and Wikipedia. Effect on men, noise, rate of aimed fire and the chance to hit are ours, by the rules in the head of the file, so that new
 weapons agree with the ones the battle at Mokra was fitted with. The first rows of the first two files keep their place.
+
+## Battles
+
+`battles.tsv` is what the battle and the campaign are to be held to. One row is one side on one day, or on the days from `day` to `until`; the rows called "Whole campaign" give
+the losses of German divisions from 1 September to the end.
+
+- `units` are all that fought there on that `side`; `losses_of` is what the numbers count, and that can be less (one regiment, one battalion) or more. Read the note before a number is used.
+- Numbers are one value or a range `a-b`. Empty means not known, never nought. `tanks_out` counts tanks that stood still that day, most of which ran again; `tanks_lost` those written off.
+- `figures` says what kind of number it is: `own` the side's own returns, `count` graves, names or a historian's count, `mixed` parts of both, `estimate` a guess, by a historian or by us (the note says which),
+  `claim` what one side said of the other, or propaganda. Do not fit anything to a `claim`; check.py refuses one with confidence `high`.
+- German losses in Polish books of before 1990 are far above the German returns: Mława has 5,800 there and 900 to 970 in the returns. Where both are known the row has the returns and the note the other number.
+- Source `forum`: readers' copies of German returns, of which we saw only the extracts a search engine gives, because the sites let no program read them. Never higher than `medium`; to be checked against T-314 and T-315.
+
+## Positions
+
+`positions.tsv` has a row for each regiment (or group of them, or a battalion) with its place, the way it faces in degrees clockwise from north, the width of its front and what it was to do: `attack`
+and `march` towards `target`, `hold` or `screen` a line, `reserve`, `assembling` (still being called up or leaving trains), `garrison`. `prepared` is what it found dug: `none`, `field` (trenches), `obstacles`
+(wire, ditches, mines), `bunkers`. `job` and `regiment`, `battalion` count as `company_layout.tsv` does: the first line regiment of a division is 1.
+
+- `km_from_unit` is the distance to the unit's place in `units.tsv`. More than some 12 km means one of two things: a part really was detached (the 55th Regiment at Leszno, the 7th Mounted Rifles at Oborniki), or
+  the unit's place is where it waited and not where it began. A program that sets out a division around its place should leave such rows out or give them a place of their own.
+- Polish places come from the articles on the units and are mostly sure to a village. For the Germans the sources name the division's sector and first objectives; which regiment stood left or right is ours
+  wherever the note says so, and those regiments are set side by side at the division's place.
+
+## Works
+
+`positions_forts.tsv` goes further than `data/map/forts.tsv`, which draws the lines. `class` is `field` (light works for one or two machine guns, proof against 105 to 155 mm), `heavy` (permanent works with
+steel domes), `coast` (batteries), `guardhouse`, `command`. `finished` counts works whose concrete stood, `begun` foundations, `dummies` walls of concrete that looked like a work. `state` says what the finished ones were worth:
+`ready` with little in them but a table for the gun, `manned` and fought from or waiting, `armed`, `unfitted` without ventilation or domes, `raw` with wet concrete, `partly`, `begun`, `trenches`, `stripped`.
+
+- Field works were counted on the ground by the survey `schrony`, and what the war or later building took away may be missing. The Silesian works come from a list of every object (`fortpl`). `points` are coordinates taken at the works where the survey has them, else villages.
+- 381 to 385 field works and 138 heavy ones, without Sarny, whose number our source does not give.
+
+Coordinates of villages in these three files are from GeoNames (CC BY 4.0), which the game's credits must name.
 
 ## Where the sources disagree
 

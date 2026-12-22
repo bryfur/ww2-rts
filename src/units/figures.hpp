@@ -75,6 +75,7 @@ private:
     void usePack(app::View& v);                 // packed.cpp: what the file of models from Blender has
     bool packed(Model m, float dist, const Figure& f, const Pose& p);        // drawn from there; false if it is not in it
     render::Models* pack_ = nullptr;
+    double clock_ = 0;                          // seconds on screen
     void add(Model m, float dist, const Figure& f);
     void draw(app::View& v, Field& field, const Moment& m, Track& t, uint32_t seed, float share);
     void aircraft(app::View& v, Field& field, const Moment& m);

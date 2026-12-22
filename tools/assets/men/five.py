@@ -139,3 +139,4 @@ for land, cloth, cap, helmet, legs in (('National', KHAKI, ('tassel_cap', KHAKI,
                   land + 'Leader': [look(o, PISTOL, (pistol_r, glasses, maps, bandolier(1)), None, i, i) for i in (0, 1)],
                   land + 'Rest': [look(dict(d, belt=None), None, (), cap, 1, 1), look(d, None, (bread,), cap, 0, 2)],
                   land + 'Driver': [look(dict(d, belt=None), None, (), cap, 2, 0), look(overalls('#5a6070', boots=('low', P_BOOT, None)), None, (), cap, 1, 1)]})
+LOOKS['BritishAtRifle'] = [look(BRITISH, 'Boys', (pistol_l, b_mask, ystraps, s_bottle), None, 1, 1)]         # the Boys rifle, made by a-guns

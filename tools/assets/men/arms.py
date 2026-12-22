@@ -399,6 +399,29 @@ def _(m, q):
     bipod(m, q, 0.31, 0.12)
 
 
+@gun('Boys', 1.575, 0.914, 'Boys Mk I: overall 5 ft 2 in = 1575 mm, barrel 36 in = 914 mm, 16 kg (Wikipedia); shapes after "Boys anti-tank rifle side", "front", "muzzle" and "SA-kuva 113135" on Commons', right=PISTOL)
+def _(m, q):
+    b, olive = 0.062, srgb('#4c4d3a')
+    if q >= 2:
+        return far(m, q, -0.350, 1.225, srgb('#55513c'))
+    body(m, q, [(-0.350, b + 0.030, b - 0.085, 0.026), (-0.315, b + 0.030, b - 0.085, 0.026), (-0.300, b + 0.012, b - 0.040, 0.016), (-0.120, b + 0.012, b - 0.036, 0.016)], srgb('#4a3526'), 'leather', 'leather')      # padded butt
+    body(m, q, [(-0.130, b + 0.021, b - 0.040, 0.020), (0.235, b + 0.021, b - 0.040, 0.021)], BLUED)
+    body(m, q, [(-0.040, b - 0.030, b - 0.055, 0.024), (0.370, b - 0.024, b - 0.048, 0.022)], olive)                                       # the cradle in which the gun slides back
+    pipe(m, V(0.230, 0, b), V(0.300, 0, b), 0.0200, 0.0165, 7 if q == 0 else 4)
+    pipe(m, V(0.300, 0, b), V(1.150, 0, b), 0.0150, 0.0110, 6 if q == 0 else 3)
+    pipe(m, V(1.145, 0, b), V(1.196, 0, b), 0.0150, 0.0260, 8 if q == 0 else 4)
+    pipe(m, V(1.194, 0, b), V(1.225, 0, b), 0.0330, 0.0330, 8 if q == 0 else 4, caps=(True, True))                                          # the round muzzle brake of the Mk I
+    block(m, V(0.045, -0.015, b + 0.018), V(0.180, 0.015, b + 0.125))                                                                       # five rounds, from above
+    pistol_grip(m, q, b - 0.045, BAKELITE * 0.8, 'leather', 'leather')
+    if q == 0:
+        m.kind = 'leather'
+        loft(m, [ring(V(-0.315 - 0.45 * d, 0, b - 0.060 + d), X, Y, 0.018, w, 6, power=2.6) for d, w in ((0.0, 0.012), (-0.095, 0.014))], C['leather'], BAKELITE * 0.8, W, (False, True))      # second grip, for the left hand
+        guard(m, q, 0.012, 0.075, b - 0.045, b - 0.085)
+        block(m, V(-0.075, -0.052, b + 0.002), V(-0.062, -0.018, b + 0.014)); block(m, V(-0.080, -0.064, b - 0.012), V(-0.057, -0.048, b + 0.008))                                            # bolt handle
+        block(m, V(-0.055, 0.018, b + 0.010), V(-0.035, 0.034, b + 0.075)); block(m, V(1.060, 0.004, b + 0.008), V(1.075, 0.022, b + 0.060))                                                  # sights stand to the left of the magazine
+    bipod(m, q, 0.28, 0.035)                                                                                                               # in truth one leg with a cross-piece for a foot
+
+
 def pistol(m, q, long, slide, tint=BLUED, grip=BAKELITE, drum=False):
     """long: from the back of the frame to the muzzle; slide: how high the upper part is."""
     b = 0.050

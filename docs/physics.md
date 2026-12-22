@@ -20,7 +20,7 @@ number alone. The picture's shells go exactly there (`units::Field::mark`), thei
 | 1 | Shells and bullets | Paths with drag, worked out once for every gun and range: real flight times, arcs, angle of fall. The shot that knocks out a tank arrives at that tank in the second it burns | `sound::fire` takes its flight times here, so that eye and ear agree; `units::Fire` draws |
 | 2 | Vehicles on the ground | They stand on the ground as it is drawn, by their tracks or wheels; springs, braking and recoil are answers to what happened in the last two seconds; wheels steer, trailers follow the hitch; slower in mud | `units::Field::at` says where, `physics::Ride` how it stands; `render::Models::Instance` gets `pitch`, `steer` |
 | 3 | What breaks | Houses lose roof and walls by what hit them, then stand as `holed` or `ruined` models; which way a tree falls is its own affair, so that the order of shells does not matter; fences are driven flat; pieces fly by one formula each and lie still | `map::Thing::state`, set by a list of damage that `Terrain` applies when a tile is loaded; models from a-build |
-| 4 | Earth | One moving sheet of heights round the camera, half a metre a cell: craters, trenches, foxholes, ruts, with bare earth and water. Land, men and vehicles all stand on it | terrain shaders read the sheet; `Terrain::groundAt` adds it |
+| 4 | Earth | Three sheets of height differences round the camera, 0.25, 1 and 4 m from value to value: craters now, trenches and ruts to come, with bare earth and water. Land, men and vehicles all stand on it | `Terrain::earth.set(owner, digs)`; `Terrain::groundAt` adds it; `terrain_dug.vert` draws the squares of the mesh that have holes in 4 x 4 to 32 x 32 pieces |
 | 5 | Smoke and fire | Puffs drift by the weather's wind, stronger higher up; heavy smoke runs downhill and lies; fire spreads by thatch, wind and rain | `units::Fire`; `map::Sky` |
 | 6 | Men | Thrown away from the burst, sliding by the slope, into the falls of a-men | `units::Field::casualties` |
 
@@ -34,8 +34,8 @@ number alone. The picture's shells go exactly there (`units::Field::mark`), thei
 | 4 | Going: engine power and ground pressure against slope, mud, snow | none; a table by vehicle |
 | 5 | Fires that drive men out | heat in the smokes that are there already |
 
-State on 22 December 2026: A1, A2 and A3 are in the game, and the record of shelled ground; A4 to A6 are not begun. B4 is written and tested (`going.*`) and waits for combat.
-How it is built: `flight` (paths, tosses), `ride` and `drive` (standing, springs, hooks, ways), `harm` (what breaks), `layer/` (the only part that draws),
+State on 22 December 2026: A1, A2 and A3 are in the game, the record of shelled ground, and of A4 the craters; A5 and A6 are not begun. B4 is written and tested (`going.*`) and waits for combat.
+How it is built: `flight` (paths, tosses), `ride` and `drive` (standing, springs, hooks, ways), `harm` (what breaks), `mark` (where the shells of the record fell), `earth` (the sheets of dug ground), `layer/` (the only part that draws),
 `src/units/rides.*` (what it needs of a model) and `src/units/verdict.cpp` (which shot hit which machine). To look at it:
 `--view Pz2/circle=9/drive=3,GermanTruck/circle=11/tow=Pak36`; `WW2_SHELL=LON:LAT:RADIUS:SHELLS:KILOGRAMS` shells a place once somebody looks closely; `WW2_WHOLE=1`
 leaves everything whole; in scripts `look kill` goes where the next machine is about to be hit. What vehicles pressed flat is saved with the war, by its place on the map; what
@@ -52,11 +52,11 @@ Order: B4, B2, B3, B1, B5, each only when combat has agreed, with its cost for a
 | Processor, all of A | 0.5 ms | 1 ms | springs only within 400 m, ground fit within 1.5 km |
 | Shells in flight | 0.05 ms | 0.2 ms | only guns; tracers one in five |
 | Pieces of debris | 4,000 | 600 | near ones only, none after 6 s |
-| Earth sheet | 1024², 0.5 m | 512², 1 m | no fine mesh beyond 250 m |
+| Earth sheets | 3 x 1024² | 3 x 512² | no holes in the mesh beyond 320 m instead of 560 |
 | Smoke | as today | as today | fewer, larger puffs |
 
 On WebGPU all of it works: no compute, no stage beyond vertex and fragment, at most 8 buffers and 16 textures in a shader. The earth sheet is one more
-texture in the land's set (9 of 16 are taken).
+texture in the land's set (two in fact: 11 of 16 are taken).
 
 ## Checks
 

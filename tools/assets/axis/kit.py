@@ -364,6 +364,7 @@ def make(name, build, scheme, seed=(0, 0, 0), out='out/assets/axis'):
         by = {}
         for o in levels[L][2].values(): k = o['part'].rstrip('0123456789'); by[k] = by.get(k, 0) + len(o.data.loop_triangles)
         print(f'  level {L}:', by, 'OVER BUDGET' if levels[L][3] > BUDGET[L] else '')
+    if 'check' in args: return                                  # only the counts
     if 'look' in args:                                          # quick pictures of the shape with the materials as they are; without: maps, export and sheet
         import looks; looks.sheet(name, levels, os.path.join(out, 'look'), args); return
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))

@@ -147,7 +147,7 @@ def turret(v):
     if L == 3: pts = [(.76, .60, .20), (.45, .70, 0), (-.10, .92, 0), (-.95, .5, 0), (.54, .56, .50), (-.80, .45, .575)]
     t.convex([(x, s * y, z(h)) for x, y, h in pts for s in (1, -1)], lod=3, skip=lambda n, c: n.z < -.9)
     if L == 0: t.lathe([(0, .90), (.03, .90)], 20, (TX, 0, ROOF - .01), mat='dark')
-    cupola(t, (-.57, 0, z(.565)), .365, .345, 5, sides=14, base=.375, drop=.35 if L < 2 else .02)
+    cupola(t, (-.57, 0, z(.565)), .365, .345, 5, sides=13, base=.375, drop=.35 if L < 2 else .02)
     # The gun in its rounded shield, let into the front plate, with the machine gun beside it
     g = v.part('gun', (.56, 0, 1.97), 'turret'); gz = 1.97
     if L < 2:
@@ -185,7 +185,10 @@ def turret(v):
     v.place('seat_commander', (-.57, 0, z(.90)), (1, 0, 0), 'turret'); v.place('hatch_commander', (-.57, 0, z(.92)), (0, 0, 1), 'turret')
 
 
-def build(v): gear_4(v); hull(v); turret(v)
+def build(v, extra=0):
+    gear_4(v); hull(v); turret(v); h = v.part('hull')
+    if extra: stowage(h, T(-1.72, 0, ROOF), 1.9, .95, extra)
+    if extra == 2: branches(h, T(-.2, 1.28, FENDER + .12), .3, 3.6, 5, 14); branches(h, T(-.2, -1.28, FENDER + .12), .3, 3.6, 6, 14)
 
 
-KINDS = {'Pz4': (build, 'german1939', (3.1, .7, 0))}
+KINDS = {'Pz4': (build, 'german1939', (3.1, .7, 0)), 'Pz4.1': (lambda v: build(v, 1), 'german1939', (7.2, 4.1, .4)), 'Pz4.2': (lambda v: build(v, 2), 'german1939', (12.4, 1.8, .7))}

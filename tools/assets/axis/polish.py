@@ -342,9 +342,13 @@ def fiat(v, load='tilt', half=False):
     v.place('hitch', (-2.95, 0, .74), (-1, 0, 0)); v.place('exhaust', (-1.0, -.6, .5), (-1, -.3, 0)); v.place('seat_driver', (.55, .36, 1.32)); v.place('seat_1', (.55, -.36, 1.32))
 
 
+def tank_loaded(v, extra):
+    vickers(v, '7TP'); stowage(v.part('hull'), T(-1.35, .0, 1.50) @ R('Y', -4), 1.2, .9, extra)
+
+
 KINDS = {
     'Tks': (lambda v: tankette(v, True), 'polish1939', (3.3, 1.2, .4)), 'Tk3': (lambda v: tankette(v, False), 'polish1939', (7.9, 4.2, .1)),
-    'Tp7': (lambda v: vickers(v, '7TP'), 'polish1939', (1.5, 8.2, .7)), 'VickersTwin': (lambda v: vickers(v, 'twin'), 'polish1939', (5.4, 2.9, .2)), 'Vickers47': (lambda v: vickers(v, 'single'), 'polish1939', (9.8, 6.6, .5)),
+    'Tp7': (lambda v: vickers(v, '7TP'), 'polish1939', (1.5, 8.2, .7)), 'Tp7.1': (lambda v: tank_loaded(v, 5), 'polish1939', (11.2, 5.1, .3)), 'Tks.1': (lambda v: tankette(v, True), 'polish1939', (6.8, 9.9, .9)), 'VickersTwin': (lambda v: vickers(v, 'twin'), 'polish1939', (5.4, 2.9, .2)), 'Vickers47': (lambda v: vickers(v, 'single'), 'polish1939', (9.8, 6.6, .5)),
     'Wz34': (wz34, 'polish1939', (2.6, 7.4, .3)), 'Wz29': (wz29, 'polish1939', (8.1, .9, .6)),
     'C2P': (c2p, 'polish_green', (4.7, 3.3, .8)), 'C4P': (lambda v: fiat(v, 'men', True), 'polish_green', (6.3, 5.5, .2)),
     'PolishTruck': (lambda v: fiat(v, 'tilt'), 'polish_green', (1.2, 9.4, .4)), 'PolishTruck.1': (lambda v: fiat(v, 'men'), 'polish1939', (3.7, 2.1, .6)), 'PolishTruck.2': (lambda v: fiat(v, 'crates'), 'polish_green', (9.2, 7.3, .9)),

@@ -414,7 +414,7 @@ void Hulls::night(app::Game& g, const Seen& q) {
         break;
     }
     if (g.war->war(q.o->nation) || q.o->sunk > 0) return;
-    const float up = q.k->high * 0.8f;
+    const float up = q.k->high * 0.62f;
     lamp(q.of({q.k->length * 0.18f, 0, up}), 1.2f, {1, 0.95f, 0.8f}, 0.8f * dark);
     if (q.far > 9000) return;
     lamp(q.of({q.k->length * 0.12f, q.k->half, q.k->side + 3}), 0.8f, {1, 0.12f, 0.08f}, 0.7f * dark), lamp(q.of({q.k->length * 0.12f, -q.k->half, q.k->side + 3}), 0.8f, {0.1f, 1, 0.35f}, 0.6f * dark);

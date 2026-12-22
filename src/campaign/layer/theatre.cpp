@@ -69,6 +69,8 @@ private:
     void lay(Game& g);                                          // the table: which battle the interface wants on it
     void spans(Game& g);                                        // the bridges of this war, for the map; and those that go now
     std::vector<std::pair<uint64_t, map::BridgeState>> spans_;
+    void ruins(Game& g);                                        // and its works that are broken, as far as we know
+    std::vector<uint64_t> ruins_;
     void near(const View& v, Game& g);                          // battles that can be seen, among Game::stands
     void obey(Game& g);                                         // commands taken and given back
     void chancellery(Game& g);                                  // what the player's own government wants, on the desk
@@ -141,7 +143,7 @@ void Theatre::update(View& v, Game& g) {
     if (fights_ && !fights_->busy()) obey(g);
     // On which side of the battles his country stands follows from who is at war with whom, and changes with it.
     if (const auto side = battlefield::camps(*war_)[player_] ? sim::Side::Poland : sim::Side::Germany; side != g.player) g.player = side, stage_.clear(g);
-    lay(g), near(v, g), spans(g);
+    lay(g), near(v, g), spans(g), ruins(g);
     if (g.front && !(fights_ && fights_->busy())) chancellery(g);
     sighted(), g.everything = all_;
     stage_.update(v, g, *war_, [&](int i) {                     // what may be known of their companies: all of ours and our allies'; of an enemy only if he is where he is reported; of a country at peace with us nothing, it has its counter on the map
@@ -223,6 +225,7 @@ void Theatre::enter(Game& g, std::unique_ptr<battlefield::War> w) {
     g.word.clear();
     version_ = seenHour_ = -1, desk_ = ~0ull, seen_.clear(), told_.clear(), memory_.clear(), names_.clear(), opened_.clear(), shown_.clear(), asked_ = false, borders_.forget();
     if (!spans_.empty() && g.world) g.world->setBridgeStates(spans_ = {});
+    if (!ruins_.empty() && g.world) g.world->setRuins(ruins_ = {});
 }
 void Theatre::take(Game& g, const Opening&) {
     if (!next_) return;
@@ -316,6 +319,14 @@ void Theatre::spans(Game& g) {
     if (all == spans_) return;
     for (auto& w : went) if (!std::binary_search(spans_.begin(), spans_.end(), std::pair{w.id, map::BridgeState::Blown}) && g.reel.since(w.at) < 6) g.blown.push_back(w);
     g.world->setBridgeStates(spans_ = std::move(all));
+}
+void Theatre::ruins(Game& g) {
+    if (!g.world || !war_) return;
+    std::vector<uint64_t> all;
+    for (auto& w : war_->worn) if (w.gone()) all.push_back(w.id);
+    if (fights_) for (auto& f : fights_->list) for (auto& b : f.battle->bunkers) if (b.gone() && !sim::byHand(b.id) && (g.everything || b.known >> int(g.player) & 1)) all.push_back(b.id);
+    std::sort(all.begin(), all.end()), all.erase(std::unique(all.begin(), all.end()), all.end());
+    if (all != ruins_) g.world->setRuins(ruins_ = std::move(all));
 }
 void Theatre::near(const View& v, Game& g) {
     // The one on the table stands first and is Game's; it may still be there a second time, from when it was one among the others.

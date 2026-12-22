@@ -339,6 +339,7 @@ struct Bridge {
     int32_t since = -1;                                         // the minute in which it came to that; -1: as it always was
     int32_t fuse = -1;                                          // prepared: the minute in which it is to go, or as soon after as nobody of theirs is on it; -1: none set
     bool rail = false;
+    bool spared = false;                                        // it is not to go, whoever comes: the player's order
     Carry carry() const { return state == Blown ? Carry::None : Carry::All; }
 };
 struct Blown { uint64_t id; int when; };                        // for drawing: which, and in which second
@@ -452,6 +453,12 @@ public:
     // For the player: engineers go to a bridge and lay charges there; he has them fired. A bridge made ready goes by itself too when the enemy is there, as with a staff.
     int charge(size_t bridge, Side by, int company = -1);       // which company goes, -1: none can. company: this one and no other
     bool fire(size_t bridge, Side by);                          // now, or as soon as nobody of ours is on it
+    bool spare(size_t bridge, Side by, bool yes);               // it stands until he says otherwise; false: not his to say
+    // What these would come to. They change nothing, and cost some ways: ask when the slip opens.
+    struct Charging { int company = -1; float metres = 0; int minutes = 0; bool underFire = false; };      // who would go, how far by the way it takes, until about when it is ready; under fire nobody lays
+    struct Firing { enum Why : uint8_t { NoCharges, NoEngineers, OursOnIt, Now } why = NoCharges; std::vector<int> cutOff, goRound; };      // ours that could not come back any more, and those that would have to go round
+    Charging wouldCharge(size_t bridge, Side by, int company = -1) const;
+    Firing wouldFire(size_t bridge, Side by) const;
     std::vector<Bridge> bridgesAs(Side side) const;             // as that side knows them
     float light() const;                                        // 0 night .. 1 day
     int visibility() const;                                     // metres, for mist and haze
@@ -546,6 +553,8 @@ private:
     void notice();                                              // who sees that a bridge is gone
     void demolitions();                                         // whoever holds or goes back has them blown: demolition.cpp
     void lay(int company, size_t bridge);
+    int sappers(const Bridge& b, Side by, int company) const;   // the engineers who can be there first
+    std::pair<float, float> bank(const Bridge& b, const Company& c) const;
     std::pair<float, float> post(const Headquarters& h, const Bridge& b) const;
     void tear(int shooter, int weapon, Torn::Kind k, int32_t x, int32_t y);        // one falls there, metres
     void tear(const Volley& v);                                 // this beat's shells of a volley

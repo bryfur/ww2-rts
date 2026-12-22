@@ -27,6 +27,12 @@ static void paint(Battle& b, int x0, int x1, Cover c) { for (int y = 0; y < b.gr
 static void bank(Battle& b, int x, int gapY) {
     for (int y = 0; y < b.ground.h; ++y) b.ground.edge[b.ground.at(x / 32, y)] = gapY >= 0 && std::abs(y * 32 - gapY) < 80 ? Crossing : Bank;
 }
+static void river(Battle& b, int x, int bridgeY) {              // two cells wide, over which only the bridge leads
+    for (int y = 0; y < b.ground.h; ++y) for (int k = 0; k < 2; ++k) {
+        const size_t c = b.ground.at(x / 32 + k, y);
+        b.ground.cover[c] = Water, b.ground.edge[c] = std::abs(y * 32 - bridgeY) < 80 ? Crossing : None;
+    }
+}
 static int tanksLost(const Battle& b, int c) { int n = 0; for (int k = 0; k < kKinds; ++k) n += b.companies[size_t(c)].broken[k] + b.companies[size_t(c)].wrecked[k]; return n; }
 
 static void ground() {
@@ -727,7 +733,7 @@ static void staffs() {
     // The player does it himself: nobody but engineers can, it takes them time, and it goes when he says.
     {
         b = field(512);
-        bank(b, 8000, 6000), b.ground.prepare();
+        river(b, 8000, 6000), b.ground.prepare();
         Bridge br;
         br.id = 7, br.x = 8000, br.y = 6000, br.length = 40;
         b.add({br}), b.span();
@@ -735,12 +741,31 @@ static void staffs() {
         check(b.charge(0, Side::Poland) == -1, "riflemen lay no charges");
         b.add("Polish engineer company", "e", 1, 9500, 6300, 500, 0);
         check(b.charge(0, Side::Poland) == 1 && b.bridges[0].state == Bridge::Whole && !b.fire(0, Side::Poland), "engineers are sent, and nothing is ready yet");
+        const Battle::Charging w = b.wouldCharge(0, Side::Poland);
+        printf("     charges at a bridge 1.5 km off: said to take %d minutes, %.0f m of way\n", w.minutes, double(w.metres));
+        check(w.company == 1 && w.metres > 1000 && w.metres < 2500 && w.minutes > 45 && w.minutes < 150, "and told beforehand how long they need");
         for (int k = 0; k < 20; ++k) b.step();
         const bool early = b.bridges[0].state != Bridge::Whole;
         for (int k = 0; k < 400 && b.bridges[0].state == Bridge::Whole; ++k) b.step();
         check(!early && b.bridges[0].state == Bridge::Prepared, "after a time the charges are laid");
         for (int k = 0; k < 60; ++k) b.step();
         check(b.bridges[0].state == Bridge::Prepared && !b.fire(0, Side::Germany), "it waits for his word, and not for the enemy's");
+        // What it would come to, said beforehand; and a bridge that is to stand, with the enemy before it.
+        b.add("Polish rifle company", "far bank", 1, 5000, 6000, 500, 0), b.add("light tank company", "tanks", 0, 7600, 6000, 500, 0);
+        for (Company& c : b.companies) { for (auto& a : c.ammo) a = 0; c.reserve = 0, c.seen = 1000; }
+        b.changed();
+        const uint64_t asked = b.hash();
+        const Battle::Firing f = b.wouldFire(0, Side::Poland);
+        printf("     before it is fired: %d, %zu cut off, %zu to go round\n", int(f.why), f.cutOff.size(), f.goRound.size());
+        check(f.why == Battle::Firing::Now && f.cutOff == std::vector<int>{2} && f.goRound.empty() && b.hash() == asked, "he is told who would be cut off, and asking changes nothing");
+        check(b.wouldFire(0, Side::Germany).why == Battle::Firing::NoCharges, "the enemy has no charges there");
+        check(b.spare(0, Side::Poland, true) && b.bridgesAs(Side::Poland)[0].spared && !b.bridgesAs(Side::Germany)[0].spared, "he has it spared, and the enemy does not learn it");
+        Battle again;
+        again.ground = b.ground;
+        check(again.load(b.save()) && again.bridges[0].spared && again.hash() == b.hash(), "which is saved");
+        for (int k = 0; k < 40; ++k) { for (Company& c : b.companies) c.seen = 1000; b.step(); }
+        check(b.bridges[0].state == Bridge::Prepared, "it stands though he is before it");
+        b.companies[3].state = State::Gone;
         const bool lit = b.fire(0, Side::Poland);
         b.step(), b.step();
         check(lit && b.bridges[0].state == Bridge::Blown, "and goes when he says so");

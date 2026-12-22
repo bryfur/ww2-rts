@@ -34,7 +34,7 @@ for f in families:
         if w: jobs.append([f'tools/assets/{f}/{w[0]}'] + w[1:])
 todo = [] if '--pack' in flags else [j for j in jobs if '--force' in flags or not fresh(j)]
 print(f'{len(jobs)} scripts, {len(todo)} to run', flush=True)
-with concurrent.futures.ThreadPoolExecutor(4) as pool: ok = all(list(pool.map(make, todo)))
+with concurrent.futures.ThreadPoolExecutor(2) as pool: ok = all(list(pool.map(make, todo)))
 wm = sorted({o for d, _, fs in os.walk('out/assets/made') for f in fs for m in [json.load(open(f'{d}/{f}'))] for o in m['outputs'] if m['script'].split('/')[2] in families and not m['draft'] and os.path.exists(o)})
 if not wm: sys.exit('nothing to pack')
 if subprocess.run(['tools/dev/run', 'python3', 'tools/assets/common/pack.py', os.path.abspath('out/assets/models.pack'), *wm]).returncode: sys.exit('not packed')

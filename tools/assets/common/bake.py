@@ -95,6 +95,7 @@ def bake(target, sources, size, reach, cage=0.025, samples=24, ground=True):
     """Colour and surface of `target` (its UV layer `atlas`), from itself or from `sources` lying just above it.
     What else is visible in the scene throws its shadow. Returns two (size, size, 4) float arrays, the first row at the bottom."""
     s = bpy.context.scene
+    if scene.slow(): samples = min(samples, 12)
     s.render.engine, s.cycles.samples, s.cycles.use_denoising = 'CYCLES', samples, False
     s.cycles.use_adaptive_sampling = False
     emission.reach = reach

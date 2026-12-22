@@ -435,7 +435,10 @@ who comes in, and that a state which goes on claiming meets it sooner or later. 
 **And about these armies.** On the real map of 1936, with nation's economy and the others' armies growing out of their causes (`out/peace`, nation's 12 runs to 1 July 1940, in its branch), France could put 88 divisions into the field in thirty days in January 1936 and Poland 50, where rough.hpp has 72 and 37; Germany 30 against 38.
 The order of things is the same (the Rhineland in March 1936 in most, Austria in 11 of 12, the Czech border lands by agreement in 9), but war with the West had come in 4 of 12 by July 1940, where rough.hpp has it in seven worlds of ten by May 1940. Nation's next 24 runs, to the end of 1940: war with the West in 14, over Poland 8, over Czechoslovakia 5, over the Rhineland 1. Small numbers; but that the 95 % does not carry over is plain. The marks
 of section 8 belong to the rough armies until they have been run on the map, and no aim is to be fitted before that.
-**Open:** on that map Moscow hardly ever makes its pact, and mostly declares war on Germany days after France, also over Poland. The size of its army is not the reason: rough.hpp with the armies of the real map (Soviet Union 92 divisions, France 88, Poland 50, Italy 30) still gives the pact in 43 % of 1,000 worlds, against 45 %.
+**Moscow on that map.** It was reported that Moscow hardly ever makes its pact there. That was a reading of logs in which its choices were not printed. 22 worlds run again with them (seeds 1 to 22, to the end of 1940): Berlin claimed Danzig in 9; Moscow had made up its mind before any shot in 5 of these, and took the pact in 3. The rough armies give 57 in 100. So the pact is not the fault.
+What was wrong is what Moscow does without one: it declared war on Germany days after France in 46 of 100 worlds, on the rough armies too, where no mark counted it. Section 5.5 says that Moscow acts only if Poland or Romania let its troops through, "which is rare", and no rule said so. Now that weighs 20 points against it until it has a border with
+Germany (`troubles.tsv`; the size is ours, not fitted to a date), and it joins in 20 of 100. The marks of section 8 hold and no aim was touched.
+acts only if Poland or Romania let its troops through, "which is rare", and no rule said so. Now that weighs 20 points against it until it has a border with Germany (`troubles.tsv`), and it joins in 20 of 100. All marks of section 8 stay where they were; no aim was touched.
 
 **What building changed in 5.1 and 5.2**
 
@@ -449,6 +452,17 @@ of section 8 belong to the rough armies until they have been run on the map, and
 - The claimant heeds six tenths of his diplomats' warnings, and each warning that did not come true makes the next count a fifth less. A demand is judged by what a demand would bring, not by what an attack would. Impatience grows by six points a year without a gain.
 - The day a great claim sets is one on which an army can march: May to September.
 - What it wants before it goes: the defender and a third, and half of all others it concerns for the other borders. That is what makes 1936 too early for Austria, without a date.
+
+### 5.6b When the player leads another state
+
+**His state's own acts** lie on his desk for the days of the column `desk` in `acts.tsv` (Germany's have their `lead`); silence is yes. Empty where it is not his government's to decide, and always for a `deed`. Where an act is a choice between offers (Moscow in August 1939) the paper has one answer for each, and the one his government would take holds if he is silent.
+In a war that somebody else plays nobody waits for a desk, so nothing changes there.
+
+**Somebody else's war.** When his own government has come to the point of war over it, he is asked at once (`States::Choice::Stand`): on the day his government would have declared war, two days after the first shot, it does so if he is silent. He can put it off once by three days; then his word counts for three quarters for half a year. He can stay out: his word is
+broken, for half a year nobody relies on it, the one he left alone never does again, and the others judge anew without him. As long as the war lasts he can change his mind, and `declare()` against an attacker is no attack of his own. An attack on his own land needs no paper.
+Tested as France and as the United Kingdom from 1 September 1939: silent, at war on the 3rd as when nobody leads them; staying out, at peace twelve days later while the other one fights.
+
+**Not there yet.** The steps before war (calling up, a day named, a conference) are taken by his government without asking him.
 
 ### 5.7 How a war ends
 

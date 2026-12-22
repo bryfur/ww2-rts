@@ -190,6 +190,37 @@ int main(int argc, char** argv) {
         }
         check(peaces > 3 && !on && !late, "peaces over a province " + std::to_string(peaces) + ", after which they fight on or the beaten ask again", on + late);
     }
+    {   // A player who leads one of those who gave their word: silence is what his government would have done, on its day; he can put it off once, or stay out.
+        const int day0 = calendar::dayOf(1939, 9, 1);
+        for (const char* me : {"FR", "GB"}) {
+            const int who = p(me), other = p(me[0] == 'F' ? "GB" : "FR");
+            int same = 0, asked = 0, later = 0, out = 0, alone = 0, runs = 0;
+            auto when = [&](uint64_t s, int player, int answer, bool& other_) {
+                Rough w = world(d39, s, day0, 100, player);
+                int at = -1;
+                while (w.view.day < day0 + 40) {
+                    for (auto& c : w.states.choices()) if (c.kind == States::Choice::Stand) {
+                        ++asked;
+                        if (answer == 1) w.states.wait(c.question);
+                        if (answer == 2) w.states.order(c.question, c.kind, false);
+                    }
+                    for (auto& x : w.day()) if (x.what == What::War && x.by == who && x.about == p("DE")) at = w.view.day - 1;
+                }
+                other_ = w.view.side[other].foes >> p("DE") & 1;
+                return at;
+            };
+            for (uint64_t s = 1; s <= 40; ++s) {
+                bool with = false, now = false;
+                const int by_itself = when(s, -1, 0, with);
+                if (by_itself < 0) continue;
+                ++runs, asked = 0;
+                same += when(s, who, 0, now) == by_itself && asked > 0;
+                later += when(s, who, 1, now) == by_itself + 3;
+                out += when(s, who, 2, now) < 0, alone += now;
+            }
+            check(runs > 30 && same == runs && later == runs && out == runs, std::string("a player for ") + me + " in 1939: war on its government's day if he is silent, three days later if he waits (" + std::to_string(later) + "), none if he stays out (" + std::to_string(out) + "; the other fights all the same in " + std::to_string(alone) + "): worlds of " + std::to_string(runs), same);
+        }
+    }
     {   // The marks of section 8. Ranges are set around history and are never a target for one world.
         constexpr int kRuns = 400;
         struct Marks { bool zone = false, france = false, austria = false, border = false, czech = false, pact = false, chose = false; int west = -1; bool poland = false; };

@@ -91,13 +91,13 @@ COLUMNS = {
     "structure": "owner part_kind part count role note source confidence",
     "sources": "key title where used_for",
     "corps_troops": "id parent nation type name lat lon available source confidence note",
-    "corps_troop_types": "type arm moves men horses lorries guns gun tanks tank source confidence note",
+    "corps_troop_types": "type arm moves men horses lorries guns gun tanks tank companies source confidence note",
     "air_units": "id parent nation level role name commander base lat lon aircraft strength serviceable as_of supports source confidence note",
     "corps_troops_1936-01-01": "id parent nation type name lat lon available source confidence note",
     "corps_troop_types_1936": "type arm moves men horses lorries guns gun tanks tank source confidence note",
     "air_units_1936-01-01": "id parent nation level role name commander base lat lon aircraft strength serviceable as_of supports source confidence note",
     "corps_troops_1940-05-10": "id parent nation type name lat lon available source confidence note",
-    "corps_troop_types_1940": "type arm moves men horses lorries guns gun tanks tank source confidence note",
+    "corps_troop_types_1940": "type arm moves men horses lorries guns gun tanks tank companies source confidence note",
     "corps_troops_1938-10-01": "id parent nation type name lat lon available source confidence note",
     "corps_troop_types_1938": "type arm moves men horses lorries guns gun tanks tank source confidence note",
     "air_units_1938-10-01": "id parent nation level role name commander base lat lon aircraft strength serviceable as_of supports source confidence note",
@@ -495,12 +495,16 @@ def in_own_land(m, r, w, before_war=False):
         errors.append(f"{w}: {lon} {lat} lies in {m.at(x, y)}")
 
 
+COMPANIES = {}
+
+
 def check_attached(m, units, day=""):
     """Corps troops and air forces: of 1939, or of the day before the war that is given."""
     year, day = day and "_" + day[:4], day and "_" + day
     keys = {r["key"] for r in table("sources")}
     by = {r["id"]: r for r in units}
     types, used = {}, set()
+    COMPANIES.update({r["company_type"]: r for r in table("company_types", True)} if not COMPANIES else {})
     for r in table("corps_troop_types" + year, True):
         w = f"corps troop type {r['type']}"
         if r["type"] in types:
@@ -510,6 +514,20 @@ def check_attached(m, units, day=""):
             errors.append(f"{w}: arm {r['arm']!r}, moves {r['moves']!r}, confidence {r['confidence']!r}")
         for k, hi in (("men", 4000), ("horses", 3000), ("lorries", 600), ("guns", 60), ("tanks", 100)):
             number(r, k, w, 0, hi)
+        made = {}
+        for x in filter(None, r.get("companies", "").split(";")):
+            n, _, c = x.rpartition(":")
+            if n not in COMPANIES or not c.isdigit() or not 0 < int(c) <= 12:
+                errors.append(f"{w}: companies {x!r}")
+                continue
+            q = COMPANIES[n]
+            if not r["type"].startswith({"Germany": "German", "Poland": "Polish", "France": "French", "Soviet Union": "Soviet"}.get(q["nation"], "?")):
+                errors.append(f"{w}: {n} is of {q['nation']}")
+            for arm, text in (("tanks", q["vehicles"] if q["branch"] in ("Tank", "Tankette", "ArmouredCar") else ""), ("guns", ",".join(g for g in q["weapons"].split(",") if g[:1].isdigit() and "mm mortars" not in g))):
+                made[arm] = made.get(arm, 0) + int(c) * sum(int(g.rsplit(":", 1)[1]) for g in text.split(",") if g)
+        for arm in ("tanks", "guns") if made and r["arm"] != "armoured_train" and "nearest" not in r["note"] else ():
+            if abs(made.get(arm, 0) - int(r[arm])) > max(6, int(r[arm]) // 4):
+                errors.append(f"{w}: its companies bring {made.get(arm, 0)} {arm}, it has {r[arm]}")
         if (r["guns"] != "0") != bool(r["gun"]) or (r["tanks"] != "0") != bool(r["tank"]):
             errors.append(f"{w}: guns or tanks without a name, or a name without a number")
         sources_known(r, keys, w)

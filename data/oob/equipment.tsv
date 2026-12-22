@@ -295,3 +295,15 @@ lit_75	75, 76 and 83.8 mm field guns	Lithuania	field_gun		75 mm field guns	75		m
 lit_105	105, 114 and 120 mm howitzers	Lithuania	field_gun		105 mm howitzers	105		memory
 lit_81	81 mm mortars	Lithuania	mortar		81 mm mortars	81		memory
 lit_v	Vickers light tanks	Lithuania	light_tank		light tank Mk VI	7.7		memory
+7tp	7TP	Poland	light_tank		7TP	37		enwiki
+pol_r35	Renault R35	Poland	light_tank		Renault R35	37	bought in France in 1939	enwiki
+pol_ft	Renault FT-17	Poland	light_tank		Renault FT 37 mm	37		enwiki
+r35	Renault R35	France	light_tank		Renault R35	37		enwiki
+fcm36	FCM 36	France	light_tank		FCM 36	37		enwiki
+ft17	Renault FT-17	France	light_tank		Renault FT 37 mm	37	with the gun or a machine gun	enwiki
+l13	105 mm L 1913 and L 1936	France	field_gun		105 mm guns	105		enwiki
+wz29	105 mm wz. 13 and wz. 29	Poland	field_gun		105 mm guns	105		enwiki
+wz78	120 mm wz. 78/09/31	Poland	field_gun		105 mm guns	120	counted as a 105 mm gun in the battle	niehorster
+train76	Guns of an armoured train	Soviet Union	field_gun		train guns	76		niehorster
+ger_train	Guns of an armoured train	Germany	field_gun		train guns	75		ours
+flak36	8.8 cm Flak 18 and 36	Germany	flak_heavy		88 mm anti-aircraft guns	88		enwiki

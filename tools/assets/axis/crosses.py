@@ -10,6 +10,6 @@ def cross(s, size, style='white', z=.004, of=None):
     """of=1939: only while the crosses were white; of=1940: only after that; without: both, but from 1940 on not on turrets and not in front."""
     y = s.v.year
     if of and (y >= 1940) != (of >= 1940): return
-    if y >= 1940 and (s.name.startswith(('turret', 'gun')) or s.m.col[2].x > .5): return
+    if y >= 1940 and (s.name.startswith(('turret', 'gun')) or (s.m.col[2].x > .08 and abs(s.m.col[2].y) < .3)): return
     _draw(s, size, style, z)
 kit.Part.cross = cross

@@ -2,7 +2,7 @@
 //   out/ww2 --view Pz4,T26 --shot a.png:60 --shot b.png:250:30     (pictures: file, distance, turn, tilt)
 //   out/ww2 --view 'Pz4/aim=40/pitch=10/drive=5,Howitzer105/stow=1,GermanRifle/clip=March/count=100'     (a window)
 // Names may end in *; "all" is everything. After a name: yaw, aim, pitch (degrees), stow, recoil, burnt, dirt, hatch (0..1), roll (metres),
-// drive (metres a second), steer, nose, lean (degrees), clip and phase, scale, gap (metres), count (a block of so many),
+// drive (metres a second), steer, nose, lean (degrees), clip and phase, scale, cloth (how light: 1 as it is), gap (metres), count (a block of so many),
 // with (what he holds: PolishTownMan/clip=PushCart/with=Prop_Handcart).
 // crew=NAME (GermanBare): that man at each of its places crew_* and seat_*, in the movement the place names; on the ground those he stands on, not on the mount, as in the game.
 // bank (degrees to its left) and high (metres above the ground): an aircraft in a turn, to see it from below.
@@ -16,7 +16,7 @@
 
 namespace app {
 namespace {
-struct Item { int model; int count = 1; float yaw = -2.4f, aim = 0, pitch = 0, stow = 0, recoil = 0, burnt = 0, dirt = 0, hatch = 0, fade = 0, roll = 0, drive = 0, phase = 0, scale = 1, gap = 1.5f; int clip = -1, held = -1, crew = -1, tow = -1; double x = 0, y = 0; float steer = 0, nose = 0, lean = 0, circle = 0, bank = 0, high = 0; std::string lost; };
+struct Item { int model; int count = 1; float yaw = -2.4f, aim = 0, pitch = 0, stow = 0, recoil = 0, burnt = 0, dirt = 0, hatch = 0, fade = 0, roll = 0, drive = 0, phase = 0, scale = 1, cloth = 1, gap = 1.5f; int clip = -1, held = -1, crew = -1, tow = -1; double x = 0, y = 0; float steer = 0, nose = 0, lean = 0, circle = 0, bank = 0, high = 0; std::string lost; };
 
 class Viewer : public Layer {
 public:
@@ -56,6 +56,7 @@ public:
                 else if (k == "tow") i.tow = p.find(a);
                 else if (k == "phase") i.phase = f;
                 else if (k == "scale") i.scale = f;
+                else if (k == "cloth") i.cloth = f;
                 else if (k == "gap") i.gap = f;
                 else if (k == "count") i.count = std::max(1, int(f));
                 else if (k == "clip") clip = a;
@@ -114,6 +115,7 @@ public:
                 if (i.high > 0) o.at.z += i.high;
                 if (i.bank != 0) o.up = units::leanOf(-std::sin(i.yaw) * std::sin(i.bank), std::cos(i.yaw) * std::sin(i.bank));       // to its left
                 o.yaw = i.yaw, o.scale = i.scale, o.tint = o.paint = 0x00808080, o.model = uint32_t(i.model);
+                o.paint = uint32_t(std::clamp(i.cloth * 128, 0.0f, 255.0f)) * 0x010101u;
                 o.roll = i.roll + i.drive * float(std::fmod(v.time, 600));
                 o.aim = int16_t(std::clamp(i.aim / 3.14159265f, -1.0f, 1.0f) * 32767), o.pitch = int16_t(std::clamp(i.pitch / 3.14159265f, -1.0f, 1.0f) * 32767);
                 o.recoil = uint8_t(i.recoil * 255), o.stow = uint8_t(i.stow * 255), o.burnt = uint8_t(i.burnt * 255), o.use = uint8_t(uint8_t(i.dirt * 15) | uint8_t(i.hatch * 15) << 4);

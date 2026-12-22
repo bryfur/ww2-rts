@@ -1,0 +1,234 @@
+id	nation	level	name	native_name	note	source	confidence
+# Battalions, regiments and brigades as patterns: what they consist of is in structure.tsv. A pattern used by several division types is one row here.
+ger_bn_1	Germany	battalion	Infantry battalion, 1st wave	Infanteriebataillon, 1. Welle		niehorster_org	high
+ger_rgt_1	Germany	regiment	Infantry regiment, 1st wave	Infanterieregiment, 1. Welle		niehorster_org	high
+ger_bn_2	Germany	battalion	Infantry battalion, 2nd and 4th wave	Infanteriebataillon, 2. und 4. Welle		niehorster_org	high
+ger_rgt_2	Germany	regiment	Infantry regiment, 2nd and 4th wave	Infanterieregiment, 2. und 4. Welle	its guns were 8 light ones	niehorster_org	high
+ger_bn_3	Germany	battalion	Infantry battalion, 3rd wave	Infanteriebataillon, 3. Welle		niehorster_org	high
+ger_rgt_3	Germany	regiment	Infantry regiment, 3rd wave	Infanterieregiment, 3. Welle	its guns were 8 light ones; no pioneer company in all of them	niehorster_org	high
+ger_bn_m	Germany	battalion	Motorised infantry battalion	Infanteriebataillon (mot.)		niehorster_org	high
+ger_rgt_m	Germany	regiment	Motorised infantry regiment	Infanterieregiment (mot.)	its guns were 8 light ones	niehorster_org	high
+ger_rgt_m1	Germany	regiment	Motorised infantry regiment, of a panzer division	Infanterieregiment (mot.) einer Panzerdivision		niehorster_org	high
+ger_ab_l	Germany	battalion	Light artillery battalion	leichte Artillerieabteilung		niehorster_org	high
+ger_ab_s	Germany	battalion	Heavy artillery battalion	schwere Artillerieabteilung		niehorster_org	high
+ger_ab_lm	Germany	battalion	Light artillery battalion, motorised	leichte Artillerieabteilung (mot.)		niehorster_org	high
+ger_ab_sm	Germany	battalion	Heavy artillery battalion, motorised	schwere Artillerieabteilung (mot.)		niehorster_org	high
+ger_ar_1	Germany	regiment	Artillery regiment of an infantry division	Artillerieregiment		niehorster_org	high
+ger_ar_m	Germany	regiment	Artillery regiment, motorised	Artillerieregiment (mot.)		niehorster_org	high
+ger_ar_pz	Germany	regiment	Artillery regiment of a panzer division	Artillerieregiment (mot.) einer Panzerdivision		niehorster_org	high
+ger_at_aa	Germany	battalion	Anti-tank battalion with anti-aircraft company	Panzerabwehrabteilung mit Fla-Kompanie		niehorster_org	high
+ger_at	Germany	battalion	Anti-tank battalion	Panzerabwehrabteilung		niehorster_org	high
+ger_eng	Germany	battalion	Engineer battalion	Pionierbataillon		niehorster_org	high
+ger_rec_1	Germany	battalion	Reconnaissance battalion, 1st and 2nd wave	Aufklärungsabteilung, 1. und 2. Welle		niehorster_org	high
+ger_rec_3	Germany	battalion	Reconnaissance battalion, 3rd and 4th wave	Aufklärungsabteilung, 3. und 4. Welle		niehorster_org	high
+ger_rec_dm	Germany	battalion	Reconnaissance battalion of a motorised division	Aufklärungsabteilung (mot.)		niehorster_org	high
+ger_repl_bn	Germany	battalion	Field replacement battalion	Feldersatzbataillon		niehorster_org	high
+ger_bn_50	Germany	battalion	Frontier infantry battalion	Grenz-Infanteriebataillon		niehorster_org	high
+ger_rgt_50	Germany	regiment	Frontier infantry regiment	Grenz-Infanterieregiment		ldw; ours	medium
+ger_ar_50	Germany	regiment	Artillery of the 50th Division	Artillerie der 50. Infanterie-Division		ldw; ours	medium
+ger_eng_50	Germany	battalion	Engineers of the 50th Division	Pioniere der 50. Infanterie-Division		ldw; ours	medium
+ger_rgt_lw	Germany	regiment	Landwehr infantry regiment	Landwehr-Infanterieregiment		ours	low
+ger_ar_lw	Germany	regiment	Landwehr artillery regiment	Landwehr-Artillerieregiment		ours	low
+ger_eng_lw	Germany	battalion	Landwehr engineer battalion	Landwehr-Pionierbataillon		ours	low
+ger_mtn_bn	Germany	battalion	Mountain battalion	Gebirgsjägerbataillon		niehorster_org	high
+ger_mtn_rgt	Germany	regiment	Mountain regiment	Gebirgsjägerregiment		niehorster_org	high
+ger_mab	Germany	battalion	Mountain artillery battalion	Gebirgsartillerieabteilung		niehorster_org	high
+ger_mab2	Germany	battalion	Mountain artillery battalion of two batteries	Gebirgsartillerieabteilung zu 2 Batterien		niehorster_org	high
+ger_ab_s2	Germany	battalion	Heavy artillery battalion of two batteries	schwere Artillerieabteilung zu 2 Batterien		niehorster_org	high
+ger_mar_1	Germany	regiment	Mountain artillery regiment, 1st Division	Gebirgsartillerieregiment 79		niehorster_org	high
+ger_mar_2	Germany	regiment	Mountain artillery regiment, 2nd and 3rd Divisions	Gebirgsartillerieregiment 111 oder 112		niehorster_org	high
+ger_at2	Germany	battalion	Anti-tank battalion of two companies	Panzerabwehrabteilung zu 2 Kompanien		niehorster_org	high
+ger_rec_mtn	Germany	battalion	Mountain reconnaissance battalion	Gebirgs-Aufklärungsabteilung		niehorster_org	high
+ger_pzb_m	Germany	battalion	Panzer battalion with a medium company	Panzerabteilung		niehorster_org	high
+ger_pzr_m	Germany	regiment	Panzer regiment	Panzerregiment		niehorster_org	high
+ger_pzb_x	Germany	battalion	Panzer battalion with a light company	Panzerabteilung		niehorster_org	high
+ger_pzr_x	Germany	regiment	Panzer regiment	Panzerregiment		niehorster_org	high
+ger_pzbr_m	Germany	brigade	Panzer brigade, 1st Division	Panzerbrigade 1		niehorster_org	high
+ger_pzbr_x	Germany	brigade	Panzer brigade	Panzerbrigade		niehorster_org	high
+ger_rb_a	Germany	battalion	Rifle battalion of the first three panzer divisions	Schützenbataillon		niehorster_org	high
+ger_rr_a	Germany	regiment	Rifle regiment of the first three panzer divisions	Schützenregiment		niehorster_org	high
+ger_mcb	Germany	battalion	Motorcycle battalion	Kradschützenbataillon		niehorster_org	high
+ger_rec_pz	Germany	battalion	Reconnaissance battalion of a panzer division	Aufklärungsabteilung (mot.)		niehorster_org	high
+ger_ar_pz2	Germany	regiment	Artillery regiment, 2nd Panzer Division	Artillerieregiment 74		niehorster_org	high
+ger_pz_lehr	Germany	battalion	Panzer Demonstration Battalion	Panzer-Lehr-Abteilung		niehorster_org	high
+ger_rb_4	Germany	battalion	Rifle battalion, 4th Panzer Division	Schützenbataillon		niehorster_org	high
+ger_rr_4	Germany	regiment	Rifle Regiment 12	Schützenregiment 12		niehorster_org	high
+ger_at2_aa	Germany	battalion	Anti-tank battalion of two companies with anti-aircraft company	Panzerabwehrabteilung		niehorster_org	high
+ger_eng_4	Germany	battalion	Engineers of the 4th Panzer Division	3. Kompanie, Pionierbataillon 79		niehorster_org	high
+ger_rb_5	Germany	battalion	Rifle battalion, 5th Panzer Division	Schützenbataillon		niehorster_org	high
+ger_rr_5	Germany	regiment	Rifle regiment, 5th Panzer Division	Schützenregiment 13 und 14		niehorster_org	high
+ger_eng_2	Germany	battalion	Engineer battalion of two companies	Pionierbataillon zu 2 Kompanien		niehorster_org	high
+ger_art_10	Germany	battalion	Artillery of the 10th Panzer Division	II. Abteilung, Artillerieregiment 29		niehorster_org	high
+ger_ar_k	Germany	regiment	Artillery of Panzer Division Kempf	SS-Artillerieregiment und I./Artillerieregiment		niehorster_org	high
+ger_rec_k	Germany	battalion	SS Reconnaissance Battalion	SS-Aufklärungsabteilung		niehorster_org	high
+ger_pzb_35	Germany	battalion	Panzer battalion with 35(t) tanks	Panzerabteilung (35 t)		niehorster_org	high
+ger_pzr_35	Germany	regiment	Panzer Regiment 11 and Battalion 65	Panzerregiment 11, Panzerabteilung 65		niehorster_org	high
+ger_rr_l1	Germany	regiment	Cavalry Rifle Regiment 4	Kavallerie-Schützenregiment 4		niehorster_org	high
+ger_mcb_l	Germany	battalion	Motorcycle battalion of a light division	Kradschützenbataillon		niehorster_org	high
+ger_pzb_l	Germany	battalion	Light panzer battalion	Panzerabteilung einer leichten Division		niehorster_org	high
+ger_pzb_38	Germany	battalion	Panzer Battalion 67 with 38(t) tanks	Panzerabteilung 67		niehorster_org	high
+ger_rr_l2	Germany	regiment	Cavalry rifle regiment	Kavallerie-Schützenregiment		niehorster_org	high
+ger_rec_l2	Germany	regiment	Reconnaissance Regiment 7	Aufklärungsregiment 7		niehorster_org	high
+ger_rec_l4	Germany	regiment	Reconnaissance Regiment 9	Aufklärungsregiment 9		niehorster_org	high
+ger_rr_l3	Germany	regiment	Cavalry Rifle Regiments 8 and 9	Kavallerie-Schützenregimenter 8 und 9		niehorster_org	high
+ger_cav	Germany	regiment	Cavalry regiment	Reiterregiment		niehorster_org	high
+ger_bic	Germany	battalion	Bicycle battalion	Radfahrabteilung		niehorster_org	high
+ger_rab	Germany	battalion	Horse artillery battalion	Reitende Artillerieabteilung		niehorster_org	high
+ger_gw	Germany	regiment	Frontier guard regiment	Grenzwachtregiment		ours	low
+ger_bn_40	Germany	battalion	Infantry battalion, 5th to 8th wave	Infanteriebataillon, 5. bis 8. Welle		niehorster_org	high
+ger_rgt_40a	Germany	regiment	Infantry regiment, 5th and 6th wave	Infanterieregiment, 5. und 6. Welle	mortars instead of infantry guns: not shown	niehorster_org	high
+ger_rgt_40b	Germany	regiment	Infantry regiment, 7th and 8th wave	Infanterieregiment, 7. und 8. Welle		niehorster_org	high
+ger_ab_t	Germany	battalion	Light artillery battalion with Czech howitzers	leichte Artillerieabteilung (t)		niehorster_org	high
+ger_ab_st	Germany	battalion	Heavy artillery battalion with Czech howitzers	schwere Artillerieabteilung (t)		niehorster_org	high
+ger_ar_5	Germany	regiment	Artillery regiment, 5th and 6th wave	Artillerieregiment, 5. und 6. Welle		niehorster_org	high
+ger_ab_2	Germany	battalion	Light artillery battalion of two batteries	leichte Artillerieabteilung zu 2 Batterien		niehorster_org	high
+ger_ar_7	Germany	regiment	Artillery regiment, 7th and 8th wave	Artillerieregiment, 7. und 8. Welle	the heavy battalion came later for most	niehorster_org	high
+ger_at_7	Germany	battalion	Anti-tank and reconnaissance battalion	Panzerjäger- und Aufklärungsabteilung		niehorster_org	high
+ger_bn_9	Germany	battalion	Landesschützen battalion, 9th wave	Landesschützenbataillon		niehorster_org	high
+ger_rgt_9	Germany	regiment	Landesschützen regiment, 9th wave	Infanterieregiment, 9. Welle	with a mixed company of 3 anti-tank and 2 field guns in some	niehorster_org	high
+ger_ar_m40	Germany	regiment	Artillery regiment of a motorised division, 1940	Artillerieregiment (mot.) 1940		niehorster_org	high
+ger_rgt_ss	Germany	regiment	SS motorised regiment	SS-Infanterieregiment (mot.)		niehorster_org	high
+ger_ar_ss	Germany	regiment	SS artillery regiment	SS-Artillerieregiment		niehorster_org	high
+ger_aa_ss	Germany	battalion	SS anti-aircraft battalion	SS-Fla-Abteilung		niehorster_org	high
+ger_rec_ss	Germany	battalion	SS reconnaissance battalion	SS-Aufklärungsabteilung		niehorster_org	high
+ger_rr_11	Germany	regiment	Rifle regiment, 11th Rifle Brigade	Schützenregiment 110 und 111		niehorster_org	high
+ger_cav40	Germany	regiment	Cavalry regiment, 1940	Reiterregiment 1940		niehorster_org	high
+ger_ar_cav	Germany	regiment	Horse artillery regiment	Reitendes Artillerieregiment 1		niehorster_org	high
+ger_eng_cav	Germany	battalion	Engineers of the cavalry division	Pionierbataillon 40		niehorster_org	high
+ger_bn_41	Germany	battalion	Infantry battalion, 1941	Infanteriebataillon 1941		niehorster_org	high
+ger_rgt_41	Germany	regiment	Infantry regiment, 11th and 12th wave	Infanterieregiment, 11. und 12. Welle		niehorster_org	high
+ger_at_41	Germany	battalion	Anti-tank battalion, 1941	Panzerjägerabteilung 1941		niehorster_org	high
+ger_rec_41	Germany	battalion	Reconnaissance battalion, 1941	Aufklärungsabteilung 1941		niehorster_org	high
+ger_bn_l	Germany	battalion	Light infantry battalion	Jägerbataillon		niehorster_org	high
+ger_rgt_l	Germany	regiment	Light infantry regiment	Jägerregiment		niehorster_org	high
+ger_ar_l	Germany	regiment	Artillery regiment of a light infantry division	Artillerieregiment		niehorster_org	high
+ger_at2_41	Germany	battalion	Anti-tank battalion of two companies, 1941	Panzerjägerabteilung 1941 zu 2 Kompanien		niehorster_org	high
+ger_bn_13	Germany	battalion	Garrison battalion, 13th and 14th wave	Infanteriebataillon, 13. und 14. Welle		niehorster_org	high
+ger_rgt_13	Germany	regiment	Garrison regiment, 13th and 14th wave	Infanterieregiment, 13. und 14. Welle	with 3 anti-tank guns each: not shown	niehorster_org	high
+ger_ab_t2	Germany	battalion	Artillery battalion of two Czech batteries	Artillerieabteilung (t) zu 2 Batterien		niehorster_org	high
+ger_ar_13	Germany	regiment	Artillery regiment, 13th and 14th wave	Artillerieregiment, 13. und 14. Welle		niehorster_org	high
+ger_bn_15	Germany	battalion	Garrison battalion, 15th wave	Infanteriebataillon, 15. Welle		niehorster_org	high
+ger_rgt_15	Germany	regiment	Garrison regiment, 15th wave	Infanterieregiment, 15. Welle		niehorster_org	high
+ger_ab_15	Germany	battalion	Artillery battalion, 15th wave	Artillerieabteilung, 15. Welle		niehorster_org	high
+ger_mtn_bn41	Germany	battalion	Mountain battalion, 1941	Gebirgsjägerbataillon 1941		niehorster_org	high
+ger_mtn_rgt41	Germany	regiment	Mountain regiment, 1941	Gebirgsjägerregiment 1941		niehorster_org	high
+ger_mar_41	Germany	regiment	Mountain artillery regiment, 1941	Gebirgsartillerieregiment 1941		niehorster_org	high
+ger_pzb_41	Germany	battalion	Panzer battalion, 1941	Panzerabteilung 1941		niehorster_org	high
+ger_pzr_41	Germany	regiment	Panzer regiment, 1941	Panzerregiment 1941	two battalions in most of the new divisions, three in six of them	niehorster_org	high
+ger_rb_41	Germany	battalion	Rifle battalion, 1941	Schützenbataillon 1941		niehorster_org	high
+ger_rr_41	Germany	regiment	Rifle regiment, 1941	Schützenregiment 1941		niehorster_org	high
+ger_ar_pz41	Germany	regiment	Artillery regiment of a panzer division, 1941	Artillerieregiment (mot.) 1941		niehorster_org	high
+ger_ls_bn	Germany	battalion	Landesschützen battalion	Landesschützenbataillon		niehorster_org	high
+ger_ls_rgt	Germany	regiment	Landesschützen regiment staff and battalions	Landesschützenregiment		niehorster_org	high
+ger_fj_bn	Germany	battalion	Parachute battalion	Fallschirmjägerbataillon		ours	low
+ger_fj_rgt	Germany	regiment	Parachute regiment	Fallschirmjägerregiment		ours	low
+ger_mtn_rgt_air	Germany	regiment	Infantry Regiment 16, air landing	Infanterieregiment 16 (Luftlande)		ours	low
+ger_fest	Germany	regiment	Fortress regiment	Festungsregiment		ours	low
+pol_bn_1	Poland	battalion	Infantry battalion	Batalion piechoty		niehorster_org	high
+pol_rgt_1	Poland	regiment	Infantry regiment	Pułk piechoty		niehorster_org	high
+pol_rgt_2	Poland	regiment	Infantry regiment, reserve	Rezerwowy pułk piechoty		niehorster_org	high
+pol_ab_75	Poland	battalion	75 mm gun battalion	Dywizjon armat 75 mm		niehorster_org	high
+pol_ab_100	Poland	battalion	100 mm howitzer battalion	Dywizjon haubic 100 mm		niehorster_org	high
+pol_pal	Poland	regiment	Light artillery regiment	Pułk artylerii lekkiej		niehorster_org	high
+pol_dac	Poland	battalion	Heavy artillery battalion	Dywizjon artylerii ciężkiej		niehorster_org	high
+pol_sap	Poland	battalion	Engineer battalion	Batalion saperów		niehorster_org	high
+pol_ul	Poland	regiment	Uhlan, light horse or mounted rifle regiment	Pułk ułanów, szwoleżerów lub strzelców konnych		niehorster_org	high
+pol_dyp	Poland	battalion	Armoured battalion	Dywizjon pancerny		niehorster_org	high
+pol_dak3	Poland	battalion	Horse artillery battalion of 3 batteries	Dywizjon artylerii konnej		niehorster_org	high
+pol_dak4	Poland	battalion	Horse artillery battalion of 4 batteries	Dywizjon artylerii konnej		niehorster_org	high
+pol_mrgt	Poland	regiment	Motorised cavalry regiment	Pułk kawalerii zmotoryzowanej		niehorster_org	high
+pol_mat	Poland	battalion	Anti-tank battalion	Dywizjon przeciwpancerny		niehorster_org	high
+pol_mrec	Poland	battalion	Reconnaissance battalion	Dywizjon rozpoznawczy		niehorster_org	high
+pol_mart	Poland	battalion	Motorised artillery battalion	Dywizjon artylerii motorowej		niehorster_org	high
+pol_mart2	Poland	battalion	Motorised artillery battalion, Warsaw	Dywizjon artylerii motorowej		niehorster_org	high
+pol_msap	Poland	battalion	Motorised engineer battalion	Batalion saperów		niehorster_org	high
+pol_on	Poland	battalion	National Defence battalion	Batalion Obrony Narodowej		niehorster_org	high
+pol_on_at	Poland	battalion	National Defence battalion with anti-tank guns	Batalion Obrony Narodowej		niehorster_org	high
+pol_kop	Poland	battalion	Border Protection Corps battalion	Batalion KOP		niehorster_org	high
+pol_kop_r	Poland	regiment	Border battalions of a regiment	Bataliony pułku KOP		niehorster_org	high
+pol_fbn	Poland	battalion	Fortress battalion	Batalion forteczny		niehorster_org	high
+pol_mbn	Poland	battalion	Marine rifle battalion	Batalion strzelców morskich		niehorster_org	high
+sov_bn_1	Soviet Union	battalion	Rifle battalion	Стрелковый батальон	with 2 guns of 45 mm of its own	ours	low
+sov_rgt_1	Soviet Union	regiment	Rifle regiment	Стрелковый полк		ours	low
+sov_lap	Soviet Union	regiment	Light artillery regiment	Легкоартиллерийский полк		ours	low
+sov_gap	Soviet Union	regiment	Howitzer artillery regiment	Гаубичный артиллерийский полк		ours	low
+sov_at	Soviet Union	battalion	Anti-tank battalion	Противотанковый дивизион		ours	low
+sov_eng	Soviet Union	battalion	Engineer battalion	Сапёрный батальон		ours	low
+sov_tk	Soviet Union	battalion	Tank battalion of a rifle division	Отдельный танковый батальон		ours	low
+sov_rec	Soviet Union	battalion	Reconnaissance battalion	Разведывательный батальон		ours	low
+sov_aa	Soviet Union	battalion	Anti-aircraft battalion	Зенитный дивизион		ours	low
+sov_mrgt_1	Soviet Union	regiment	Mountain rifle regiment	Горнострелковый полк		ours	low
+sov_mab	Soviet Union	battalion	Mountain artillery battalion	Горный артиллерийский дивизион		ours	low
+sov_crgt	Soviet Union	regiment	Cavalry regiment	Кавалерийский полк		ours	low
+sov_ctk	Soviet Union	regiment	Tank regiment of a cavalry division	Танковый полк		ours	low
+sov_kad	Soviet Union	battalion	Horse artillery battalion	Конно-артиллерийский дивизион		ours	low
+sov_mbn	Soviet Union	battalion	Motorised rifle battalion	Мотострелковый батальон		ours	low
+sov_tbn_t26	Soviet Union	battalion	Tank battalion, T-26	Танковый батальон		ours	low
+sov_tbn_bt	Soviet Union	battalion	Tank battalion, BT	Танковый батальон		ours	low
+sov_tbn_t28	Soviet Union	battalion	Tank battalion, T-28	Танковый батальон Т-28		ours	low
+sov_bn_41	Soviet Union	battalion	Rifle battalion, 1941	Стрелковый батальон, 1941	with 2 guns of 45 mm of its own	memory; ours	low
+sov_rgt_41	Soviet Union	regiment	Rifle regiment, 1941	Стрелковый полк, 1941		memory; ours	low
+sov_lap41	Soviet Union	regiment	Artillery regiment, 1941	Артиллерийский полк		memory; ours	low
+sov_gap41	Soviet Union	regiment	Howitzer regiment, 1941	Гаубичный полк		memory; ours	low
+sov_aa41	Soviet Union	battalion	Anti-aircraft battalion, 1941	Зенитный дивизион		memory; ours	low
+sov_rec41	Soviet Union	battalion	Reconnaissance battalion, 1941	Разведывательный батальон		memory; ours	low
+sov_hbn	Soviet Union	battalion	Heavy tank battalion	Тяжёлый танковый батальон		memory; ours	low
+sov_t34bn	Soviet Union	battalion	Medium tank battalion	Средний танковый батальон		memory; ours	low
+sov_flbn	Soviet Union	battalion	Flame tank battalion	Огнемётный танковый батальон		memory; ours	low
+sov_trg	Soviet Union	regiment	Tank regiment, 1941	Танковый полк		memory; ours	low
+sov_msr	Soviet Union	regiment	Motor rifle regiment, 1941	Мотострелковый полк		memory; ours	low
+sov_tgap	Soviet Union	regiment	Howitzer regiment of a tank division	Гаубичный полк танковой дивизии		memory; ours	low
+sov_taa	Soviet Union	battalion	Light anti-aircraft battalion	Зенитный дивизион		memory; ours	low
+sov_trec	Soviet Union	battalion	Reconnaissance battalion of a tank division	Разведывательный батальон		memory; ours	low
+sov_tpont	Soviet Union	battalion	Pontoon battalion	Понтонно-мостовой батальон		memory; ours	low
+sov_mtk	Soviet Union	regiment	Light tank regiment	Танковый полк моторизованной дивизии		memory; ours	low
+sov_map	Soviet Union	regiment	Artillery regiment of a motorised division	Артиллерийский полк		memory; ours	low
+sov_pbn	Soviet Union	battalion	Parachute battalion	Парашютно-десантный батальон		ours	low
+fra_bn_1	France	battalion	Infantry battalion	Bataillon d'infanterie		niehorster_org	high
+fra_rgt_1	France	regiment	Infantry regiment	Régiment d'infanterie		niehorster_org	high
+fra_ab_75	France	battalion	75 mm battalion	Groupe de 75		niehorster_org	high
+fra_ab_155	France	battalion	155 mm battalion	Groupe de 155 court		niehorster_org	high
+fra_ral	France	regiment	Light artillery regiment	Régiment d'artillerie divisionnaire		niehorster_org	high
+fra_ral47	France	regiment	Light artillery regiment with 47 mm battery	Régiment d'artillerie divisionnaire		niehorster_org	high
+fra_rald	France	regiment	Heavy artillery regiment	Régiment d'artillerie lourde divisionnaire		niehorster_org	high
+fra_geni	France	battalion	Engineers	Génie divisionnaire		niehorster_org	high
+fra_grdi	France	battalion	Reconnaissance group	Groupe de reconnaissance de division d'infanterie		niehorster_org	high
+fra_rgt_b	France	regiment	Infantry regiment, series B	Régiment d'infanterie, série B		ours	low
+fra_grm	France	regiment	Motorised reconnaissance regiment	Groupe de reconnaissance motorisé		niehorster_org	high
+fra_ab_m	France	battalion	Mountain artillery battalion	Groupe de 75 de montagne		ours	low
+fra_ram	France	regiment	Mountain artillery regiment	Régiment d'artillerie de montagne		ours	low
+fra_rc	France	regiment	Cavalry regiment	Régiment de cavalerie		niehorster_org	high
+fra_ram2	France	regiment	Armoured car regiment	Régiment d'automitrailleuses		niehorster_org	high
+fra_rdp	France	regiment	Motorised dragoon regiment	Régiment de dragons portés		niehorster_org	high
+fra_ab75m	France	battalion	75 mm battalion, motorised	Groupe de 75 porté		niehorster_org	high
+fra_ab105m	France	battalion	105 mm battalion, motorised	Groupe de 105 court tracté		niehorster_org	high
+fra_rac	France	regiment	Artillery regiment of a light division	Régiment d'artillerie de division légère		niehorster_org	high
+fra_tgr	France	battalion	Tank squadron group	Groupe d'escadrons		niehorster_org	high
+fra_trg	France	regiment	Cuirassier or dragoon tank regiment	Régiment de cuirassiers ou de dragons		niehorster_org	high
+fra_rec_r	France	regiment	Reconnaissance regiment	Régiment de découverte		niehorster_org	high
+fra_dp3	France	battalion	Motorised dragoon battalion	Bataillon de dragons portés		niehorster_org	high
+fra_rdp3	France	regiment	Motorised dragoon regiment of three battalions	Régiment de dragons portés		niehorster_org	high
+fra_ra3	France	regiment	Artillery regiment of a light mechanised division	Régiment d'artillerie		niehorster_org	high
+fra_mgen	France	battalion	Engineers, motorised	Génie		niehorster_org	high
+fra_bcb	France	battalion	Tank battalion, B1 bis	Bataillon de chars B		niehorster_org	high
+fra_bch	France	battalion	Tank battalion, H39	Bataillon de chars H 39		niehorster_org	high
+fra_bcp	France	battalion	Motorised chasseur battalion	Bataillon de chasseurs portés		niehorster_org	high
+fra_rad	France	regiment	Artillery regiment of an armoured division	Régiment d'artillerie de division cuirassée		niehorster_org	high
+fra_fbn	France	battalion	Fortress battalion	Bataillon de forteresse		ours	low
+fra_frgt	France	regiment	Fortress infantry regiment	Régiment d'infanterie de forteresse		ours	low
+fra_rsp	France	regiment	Spahi regiment	Régiment de spahis		ours	low
+fra_bca	France	battalion	Chasseur battalion	Bataillon de chasseurs		ours	low
+uk_bn_1	United Kingdom	battalion	Infantry battalion	Infantry battalion		niehorster_org	high
+uk_bde_1	United Kingdom	brigade	Infantry brigade	Infantry brigade		niehorster_org	high
+uk_bde_t	United Kingdom	brigade	Infantry brigade without anti-tank company	Infantry brigade		niehorster_org	high
+uk_fr	United Kingdom	regiment	Field regiment	Field regiment, Royal Artillery		niehorster_org	high
+uk_atr	United Kingdom	regiment	Anti-tank regiment	Anti-tank regiment, Royal Artillery		niehorster_org	high
+uk_re	United Kingdom	battalion	Divisional engineers	Divisional engineers		niehorster_org	high
+uk_dc	United Kingdom	regiment	Divisional cavalry regiment	Divisional cavalry regiment		niehorster_org	high
+uk_arm	United Kingdom	regiment	Armoured regiment	Armoured regiment		niehorster_org	high
+uk_abde_1	United Kingdom	brigade	Armoured brigade	Armoured brigade		niehorster_org	high
+uk_mot	United Kingdom	battalion	Motor battalion	Motor battalion		niehorster_org	high
+uk_laa	United Kingdom	regiment	Light anti-aircraft and anti-tank regiment	Light anti-aircraft and anti-tank regiment		niehorster_org	high
+uk_atb	United Kingdom	battalion	Army tank battalion	Battalion, Royal Tank Regiment		niehorster_org	high
+uk_ltr	United Kingdom	regiment	Light tank regiment	Cavalry regiment, light tanks		niehorster_org	high
+uk_bn_c	United Kingdom	battalion	Battalion of a county division	Infantry battalion		ours	low

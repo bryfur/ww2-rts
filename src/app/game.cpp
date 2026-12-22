@@ -64,14 +64,23 @@ bool Game::startMokra(map::World& world) {
     return true;
 }
 void Game::enter(std::unique_ptr<sim::Battle> b, const scenario::Scene& where, std::string name) {
-    before_ = std::make_unique<sim::Battle>(*b), now_ = std::move(b), scene = where, place = std::move(name), ++battles;
+    before_ = std::make_shared<sim::Battle>(*b), now_ = std::move(b), scene = where, place = std::move(name), ++battles;
     fraction_ = 1, stopped_ = -1, selected.clear(), marks.clear(), drawn.clear(), hovered = -1;
+    present();
+}
+void Game::present() {
+    if (table_) stands.erase(stands.begin()), table_ = false;
+    if (!now_) return;
+    Stand s;
+    s.key = Stand::kBattle + battles, s.before = before_, s.now = now_, s.between = float(fraction_), s.scene = scene, s.fought = true, s.name = place;
+    stands.insert(stands.begin(), std::move(s)), table_ = true;
 }
 void Game::leave() {
     if (!now_) return;
     clock_ = minutes();
     now_.reset(), before_.reset();
     selected.clear(), marks.clear(), drawn.clear(), hovered = -1, handOver = false, stopAt = 0, fraction_ = 1;
+    present();
 }
 bool Game::order(int company, sim::Order o, double mapX, double mapY) {
     if (!now_ || company < 0 || size_t(company) >= now_->companies.size()) return false;
@@ -140,6 +149,7 @@ void Game::advance(double real) {
         if (paused) { fraction_ = 0; break; }                   // something has happened that the player wants to see
         if (std::chrono::steady_clock::now() > until) { fraction_ = std::min(fraction_, 0.999); break; }
     }
+    if (table_) stands[0].between = float(fraction_);
     reel.run(minutes() * 60, speed * 60);
 }
 }  // namespace app

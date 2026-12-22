@@ -12,7 +12,7 @@ public:
     void draw(app::View& v);
     int count = 0;
 private:
-    enum Kind : uint32_t { Puff, Flash, Streak, Blaze, Spray, Sheet };
+    enum Kind : uint32_t { Puff, Flash, Streak, Blaze, Spray };
     struct Sprite { Vec3 at; float size; Vec3 axis; float glow; uint32_t colour, kind; float seed, spin; };
     void add(Kind k, Vec3 at, float size, uint32_t colour, float glow, uint32_t hash, Vec3 axis = {0, 0, 0});
     void puff(Vec3 at, float size, float r, float g, float b, float a, uint32_t hash, float glow = 0);
@@ -25,7 +25,7 @@ private:
     void plume(Vec3 at, float size, float age, float left, bool black, uint32_t hash, double clock);
     void flames(Vec3 at, float size, float wide, int many, uint32_t hash, double clock);
     void raids(Field& field, const Moment& m);
-    void air(app::View& v, app::Game& g, const Moment& m);
+    void air(app::Game& g, const Moment& m);
     void wrecks(app::Game& g, Field& field, const Moment& m);
     float ground(const Moment& m, float x, float y) const { return land_->groundAt(m.ox + x, m.oy + y) * exag_ - float(m.ez); }
     Vec3 from(const Moment& m, float x, float y, float up) const { return {float(m.ox + x - m.ex), float(m.oy + y - m.ey), ground(m, x, y) + up}; }

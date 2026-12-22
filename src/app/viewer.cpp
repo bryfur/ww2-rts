@@ -4,6 +4,7 @@
 // Names may end in *; "all" is everything. After a name: yaw, aim, pitch (degrees), stow, recoil, burnt, dirt, hatch (0..1), roll (metres),
 // drive (metres a second), steer, nose, lean (degrees), clip and phase, scale, gap (metres), count (a block of so many),
 // with (what he holds: PolishTownMan/clip=PushCart/with=Prop_Handcart).
+// crew=NAME (GermanBare): that man at each of its places crew_* and seat_*, in the movement the place names; on the ground those he stands on, not on the mount, as in the game.
 // circle=R: it drives round a circle of that radius at `drive`, on the ground and on its springs; tow=NAME: with that behind it.
 #include "game.hpp"
 #include "render/models.hpp"
@@ -14,7 +15,7 @@
 
 namespace app {
 namespace {
-struct Item { int model; int count = 1; float yaw = -2.4f, aim = 0, pitch = 0, stow = 0, recoil = 0, burnt = 0, dirt = 0, hatch = 0, fade = 0, roll = 0, drive = 0, phase = 0, scale = 1, gap = 1.5f; int clip = -1, held = -1, tow = -1; double x = 0, y = 0; float steer = 0, nose = 0, lean = 0, circle = 0; std::string lost; };
+struct Item { int model; int count = 1; float yaw = -2.4f, aim = 0, pitch = 0, stow = 0, recoil = 0, burnt = 0, dirt = 0, hatch = 0, fade = 0, roll = 0, drive = 0, phase = 0, scale = 1, gap = 1.5f; int clip = -1, held = -1, crew = -1, tow = -1; double x = 0, y = 0; float steer = 0, nose = 0, lean = 0, circle = 0; std::string lost; };
 
 class Viewer : public Layer {
 public:
@@ -55,6 +56,7 @@ public:
                 else if (k == "gap") i.gap = f;
                 else if (k == "count") i.count = std::max(1, int(f));
                 else if (k == "clip") clip = a;
+                else if (k == "crew") i.crew = p.find(a);
                 else if (k == "with") { for (size_t m = 0; m < p.models.size(); ++m) if (a == p.text(p.models[m].name)) i.held = int(m); }
                 else fprintf(stderr, "--view: what is %s?\n", k.c_str());
             }
@@ -105,7 +107,7 @@ public:
             for (int k = 0; k < i.count; ++k) {
                 const double x = x_ + i.x + (k % n - (n - 1) * 0.5) * step, y = y_ + i.y + (k / n - (n - 1) * 0.5) * step;
                 render::Models::Instance o{};
-                o.at = {float(x - ex), float(y - ey), v.terrain.groundAt(x, y) * v.terrain.frame.exag - float(ez)};
+                o.at = {float(x - ex), float(y - ey), groundOf(v, i, x, y) - float(ez)};
                 o.yaw = i.yaw, o.scale = i.scale, o.tint = o.paint = 0x00808080, o.model = uint32_t(i.model);
                 o.roll = i.roll + i.drive * float(std::fmod(v.time, 600));
                 o.aim = int16_t(std::clamp(i.aim / 3.14159265f, -1.0f, 1.0f) * 32767), o.pitch = int16_t(std::clamp(i.pitch / 3.14159265f, -1.0f, 1.0f) * 32767);
@@ -120,10 +122,40 @@ public:
                 const float far = std::sqrt(o.at.x * o.at.x + o.at.y * o.at.y + o.at.z * o.at.z);
                 v.models.add(o, far);
                 if (i.held >= 0) o.model = uint32_t(i.held), v.models.add(o, far);
+                if (i.crew >= 0) serve(v, i, o);
             }
         }
     }
 private:
+    // The men at a gun: where it stands and points now, each in the movement his place names; without one he stands and looks on.
+    void serve(View& v, const Item& i, const render::Models::Instance& gun) {
+        const render::Pack& p = v.models.pack();
+        const auto& of = p.models[size_t(i.model)];
+        const uint16_t bones = p.models[size_t(i.crew)].skeleton;
+        if (bones == 0xffff) return;
+        for (uint32_t q = 0; q < of.places; ++q) {
+            const std::string name = p.text(p.places[of.place + q].name), does = p.text(p.tasks[of.place + q]);
+            const bool seat = name.rfind("seat_", 0) == 0;
+            if (!seat && name.rfind("crew_", 0) != 0) continue;
+            float at[3], ahead[3];
+            if (!p.place(i.model, name, {.aim = i.aim, .pitch = i.pitch, .stow = i.stow}, at, ahead)) continue;
+            render::Models::Instance o{};
+            const float c = std::cos(gun.yaw), s = std::sin(gun.yaw), k = gun.scale;
+            o.at = {gun.at.x + (at[0] * c - at[1] * s) * k, gun.at.y + (at[0] * s + at[1] * c) * k, gun.at.z + at[2] * k};
+            o.yaw = gun.yaw + std::atan2(ahead[1], ahead[0]), o.scale = k * p.sizes[size_t(i.crew)], o.tint = o.paint = 0x00808080, o.model = uint32_t(i.crew);
+            int clip = p.clip(bones, does.empty() ? "Kneel" : does.c_str());
+            if (clip < 0) fprintf(stderr, "--view: %s: no movement %s\n", name.c_str(), does.c_str()), clip = int(p.skeletons[bones].clip);
+            const float phase = i.phase + 0.23f * float(q);
+            o.pose = v.models.step(clip, phase + float(std::fmod(v.time, 600)) / std::max(0.5f, p.clips[size_t(clip)].seconds));
+            const float far = std::sqrt(o.at.x * o.at.x + o.at.y * o.at.y + o.at.z * o.at.z);
+            v.models.add(o, far);
+            if (const int round = does.rfind("Load", 0) == 0 ? p.find("Prop_Shell") : -1; round >= 0) o.model = uint32_t(round), v.models.add(o, far);
+        }
+    }
+    static float groundOf(View& v, const Item& i, double x, double y) {
+        const float z = v.terrain.groundAt(x, y) * v.terrain.frame.exag;
+        return v.models.pack().models[size_t(i.model)].kind == render::Pack::Ship ? std::max(z, 0.0f) : z;       // a ship lies at the height of the sea
+    }
     // Round and round; every ten seconds it stops for three, and a tank fires twice while it stands.
     void rides(View& v, const Item& i) {
         const render::Pack& p = v.models.pack();

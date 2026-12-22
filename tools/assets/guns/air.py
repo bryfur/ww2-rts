@@ -66,7 +66,7 @@ class Wing:
         for sd in (1, -1):
             v = [(q, sd * y, z) for y, le, ch, z in ((a[0], a[1], a[2], a[3]), (b[0], b[1], b[2], b[3]), (c[0], b[1] * .4 + c[1] * .6, b[2] * .55, c[3])) for q in (le, le - ch)]
             f = [(0, 2, 3, 1), (2, 4, 5, 3)]
-            with p.levels(3): p.shell(v + v, f + [tuple(k + 6 for k in q[::-1]) for q in f], mat, None, False)
+            with p.levels(3): p.shell([(x, y, z + .05) for x, y, z in v] + [(x, y, z - .02) for x, y, z in v], [q if sd > 0 else q[::-1] for q in f] + [tuple(k + 6 for k in (q[::-1] if sd > 0 else q)) for q in f], mat, None, False)
         return s
     def draw(s, p, mat, sides=(1, -1), M=None):
         for sd in sides:
@@ -85,8 +85,9 @@ class Wing:
                 for y, le, c, z, t in st: v += [(le - u * c, sd * y, z + h * t * c * .62) for u, h in loop]
                 if n == 2:                                      # two sides of a sheet
                     k = len(v)                                  # each side has its own points: Blender throws away a face that has the same points as another
-                    for i in range(len(st) - 1): q = (i * 2, i * 2 + 2, i * 2 + 3, i * 2 + 1); f += [q, tuple(k + j for j in q[::-1])]
-                    return v + v, f
+                    for i in range(len(st) - 1): q = (i * 2, i * 2 + 2, i * 2 + 3, i * 2 + 1); f += [q if sd > 0 else q[::-1], tuple(k + j for j in (q[::-1] if sd > 0 else q))]      # the first set of points is the upper side
+                    c = st[0][2] * st[0][4] * .22
+                    return [(x, y, z + c) for x, y, z in v] + [(x, y, z - c * s.under) for x, y, z in v], f
                 for i in range(len(st) - 1):
                     for k in range(n): j = (k + 1) % n; q = (i * n + k, i * n + j, (i + 1) * n + j, (i + 1) * n + k); f.append(q[::-1] if sd > 0 else q)
                 e = list(range((len(st) - 1) * n, len(st) * n)); f.append(e[::-1] if sd > 0 else e)
@@ -113,7 +114,7 @@ def fin(p, pts, t, mat, M=None):
         if sum(o[i - 1][0] * o[i][1] - o[i][0] * o[i - 1][1] for i in range(len(o))) < 0: o.reverse()
         m = len(o)
         inner = [(cx + (x - cx) * .62, cz + (z - cz) * .80) for x, z in o]
-        if level > 1: return [(x, 0, z) for x, z in o] * 2, [list(range(m)), list(range(m, 2 * m))[::-1]]
+        if level > 1: return [(x, -t * .45, z) for x, z in o] + [(x, t * .45, z) for x, z in o], [list(range(m)), list(range(m, 2 * m))[::-1]]        # apart: in one plane, inside the near one, the bake finds no paint for them
         v = [(x, 0, z) for x, z in o] + [(x, t / 2, z) for x, z in inner] + [(x, -t / 2, z) for x, z in inner]
         f = [list(range(m, 2 * m))[::-1], list(range(2 * m, 3 * m))]
         for i in range(m): j = (i + 1) % m; f += [(i, m + i, m + j, j), (i, j, 2 * m + j, 2 * m + i)]
@@ -131,8 +132,9 @@ def cross_(p, put, c, r, long=1., white='white', black='black', wide=.30, rim=.0
 
 
 def balken(p, wing, x, y, r, side=1, bar=None, M=None):
-    """On a wing. Early crosses of 1939 have narrow white edges, on many aircraft of the Polish campaign wide ones."""
-    cross_(p, lambda o, m, k: wing.mark(p, o, m, side, .004 + .004 * k, M), (x, y), r, wide=.42, rim=.11)
+    """On a wing. The cross of 1935 to 1939, in all six places: a black core a quarter as wide as the whole is long, narrow white edges, open ends (photographs of the He 111 dated September 1939, Bundesarchiv 101I-317).
+    Broad white edges below the wings and on the body came with the order of 18 October 1939, very large crosses on the wings in and after the Polish campaign."""
+    cross_(p, lambda o, m, k: wing.mark(p, o, m, side, .004 + .004 * k, M), (x, y), r, wide=.70, rim=.10)
 
 
 def body_mark(p, y, o, mat, k=1, s=1):
@@ -222,14 +224,17 @@ def paints(top, under, spots=None, line=None, engine=None, **k):
     return c
 
 
-def chequer(put, c, r):
-    """The Polish chessboard: white and red, a border of the other colour round it, the field towards nose and up is red."""
-    x, z = c
-    R = r * 1.18
-    put([(x - R, z), (x + R, z), (x + R, z + R), (x - R, z + R)], 'white', 1); put([(x - R, z - R), (x + R, z - R), (x + R, z), (x - R, z)], 'white', 1)
-    for a, b in ((0, 0), (-1, -1)): put([(x + a * r, z + b * r), (x + a * r + r, z + b * r), (x + a * r + r, z + b * r + r), (x + a * r, z + b * r + r)], 'red', 2)
-    t = r * .18
-    for q in ([(x - R, z), (x - r, z), (x - r, z + R), (x - R, z + R)], [(x - r, z + r), (x, z + r), (x, z + R), (x - r, z + R)], [(x, z - R), (x + R, z - R), (x + R, z - r), (x, z - r)], [(x + r, z - r), (x + R, z - r), (x + R, z), (x + r, z)]): put(q, 'red', 2)
+def chequer(put, c, r, mu=1, mv=1, white=True):
+    """The Polish chessboard: whoever looks at it with the nose, or on a side the tail's top, upwards sees red above left and below right (decree of 1930); each field has a border of the other colour.
+    (u, v): v is up on a side, to the left on a wing; mu, mv = -1 mirror it for the side on which left and right are changed.
+    white=False: red fields and red border alone, as under the wings of fighters since 1932 (the P.11c in Cracow)."""
+    x, z = c; R = r * 1.18; t = R - r
+    def lay(a0, a1, b0, b1, mat, k):
+        u, v = sorted((x + mu * a0, x + mu * a1)), sorted((z + mv * b0, z + mv * b1)); put([(u[0], v[0]), (u[1], v[0]), (u[1], v[1]), (u[0], v[1])], mat, k)
+    if white: lay(-R, R, 0, R, 'white', 1); lay(-R, R, -R, 0, 'white', 1)
+    lay(0, r, 0, r, 'red', 2); lay(-r, 0, -r, 0, 'red', 2)
+    lay(-R, -r, 0, R, 'red', 2); lay(-r, 0, r, R, 'red', 2); lay(0, R, -R, -r, 'red', 2); lay(r, R, -r, 0, 'red', 2)
+    if not white: lay(0, R, r, R, 'red', 2); lay(r, R, 0, r, 'red', 2); lay(-R, 0, -R, -r, 'red', 2); lay(-R, -r, -r, 0, 'red', 2)
 
 
 def wheel_of(p, c, r, w):
@@ -280,15 +285,15 @@ def hoops(h, can, xs, r=.018, mat='paint', over=1.012):
 
 
 def tailplane(h, y, x, c0, c1, z, t=.10, struts=None, dihedral=0.):
-    w = Wing([(.03, x, c0, z, t), (y * .82, x - (c0 - c1) * .45, c0 + (c1 - c0) * .8, z + dihedral * .82, t * .9), (y, x - (c0 - c1) * .9, c1 * .72, z + dihedral, t * .8)])
+    w = Wing([(.0, x, c0, z, t), (y * .82, x - (c0 - c1) * .45, c0 + (c1 - c0) * .8, z + dihedral * .82, t * .9), (y, x - (c0 - c1) * .9, c1 * .72, z + dihedral, t * .8)])
     w.draw(h, 'paint')
     for s in (-1, 1) if struts else (): h.beam((x - c0 * .4, s * y * .55, z - .035 + dihedral * .55), (x - c0 * .4, s * .12, z + struts), .06, .03, 'paint2')
     return w
 
 
-def poland(h, wing, x, y, r, sides=(1, -1)):
-    """Chequers on a wing, above and below; Poland's pilots put them unevenly on the two wings of a fighter, which a caller does with two calls."""
-    for side in sides: chequer(lambda o, m, k: wing.mark(h, o, m, side, .004 + .004 * k), (x, y), r)
+def poland(h, wing, x, y, r, sides=(1, -1), white=True):
+    """Chequers on a wing, above (seen from there left is +y) and below (left is -y). On fighters and bombers of the thirties the upper ones were small, half a metre, and one stood further out than the other."""
+    for side in sides: chequer(lambda o, m, k: wing.mark(h, o, m, side, .004 + .004 * k), (x, y), r, 1, side, white)
 
 
 # ---- What came later, for the other air forces ----
@@ -338,6 +343,7 @@ def star(p, where, c, r, mat='star', rim=None, turn=0):
 def biplane(h, up, lo, y, x=(.45, -.65), cabane=(.42, .5, 0.), cross=True, mat='paint2', wide=.11, inner=None, single=False):
     """Struts between two wings at distance y: two uprights and a slanting one; the short ones that carry the upper wing over the body (x of the front one, height above which they start: z)."""
     for s in (-1, 1):
+        with h.levels(3): m = (x[0] + x[1]) / 2; m1 = m + (up.section(y)[1] - lo.section(y)[1]) * .9; h.beam((m, s * y, lo.top(m, y)), (m1, s * y, up.top(m1, y, -1)), .55, .16, mat)       # stout, so that from two kilometres it is still a biplane
         for yy in (y,) + ((inner,) if inner else ()):
             if single:                                          # one broad strut that spreads at both ends
                 m = (x[0] + x[1]) / 2; dx = up.section(yy)[1] - lo.section(yy)[1]; z0, z1 = lo.top(m, yy), up.top(m + dx, yy, -1); q = lambda t: m + dx * t

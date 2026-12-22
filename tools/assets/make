@@ -9,7 +9,7 @@
 #   tools/assets/make --sheets axis    # with a sheet of each (half a minute more)
 # What a family makes stands in tools/assets/<family>/list: a script and its arguments on each line, # for comments.
 # To look at the result: WW2_MODELS=out/assets/models.pack out/ww2 --view Pz4 --shot a.png:60
-import concurrent.futures, glob, hashlib, json, os, re, shutil, subprocess, sys
+import concurrent.futures, glob, hashlib, json, os, re, shutil, subprocess, sys, time
 os.chdir(os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', '..'))
 args = [a for a in sys.argv[1:] if a[0] != '-']
 flags = {a for a in sys.argv[1:] if a[0] == '-'}
@@ -40,6 +40,9 @@ def make(job):
     if '--borrow' in flags and borrow(job): print(' '.join(job), '| taken from its own tree', flush=True); return True
     r = subprocess.run(['tools/assets/blender', *job] + ([] if '--sheets' in flags else ['--no-sheet']), capture_output=True, text=True)
     lines = [l for l in (r.stdout + r.stderr).splitlines() if l.startswith(('BAD', 'Error', 'Traceback', '  File')) or 'Error' in l and 'WARNING' not in l and 'UR' not in l]
+    for _ in range(6):                                              # what another machine wrote may take a moment to be seen here
+        if r.returncode or fresh(job): break
+        time.sleep(3); os.listdir('out/assets/made')
     print(' '.join(job), '|', 'ok' if r.returncode == 0 and fresh(job) else 'FAILED\n    ' + '\n    '.join(lines[-12:]), flush=True)
     return r.returncode == 0
 
@@ -52,7 +55,6 @@ order = [l.strip() for l in open('tools/assets/order') if l.strip() and l[0] != 
 def rank(job):
     name = ' '.join([job[0][len('tools/assets/'):]] + job[1:])
     if 'wreck' in name: return len(order) + 1               # after everything living
-    if re.match('ships/(royal_navy|french_big|other_big)', name): return len(order) + 2     # still being corrected
     return next((i for i, p in enumerate(order) if re.search('^' + p, name)), len(order))
 jobs.sort(key=rank)                                             # keeps the order of the lists within a rank
 todo = [] if '--pack' in flags else [j for j in jobs if '--force' in flags or not fresh(j)]

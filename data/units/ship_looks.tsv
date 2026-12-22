@@ -3,9 +3,9 @@ table	nation	class	name	model	length	beam	draught	fit
 # A row with a name is for that ship alone and goes before the row of its class; table "types" has the vessels that no list names yet. length, beam, draught: metres, of the model. fit: own = made for this class, near = the nearest there is.
 ships	Denmark		Niels Juel	NielsJuel	90	16.3	5	own
 ships	Denmark	Hekla		Danae	144	14.2	5	near
-ships	Denmark	Herluf Trolle		NielsJuel	90	16.3	5	near
+ships	Denmark	Herluf Trolle		PederSkram	87.4	15.7	5	own
 ships	Finland	Väinämöinen		Vainamoinen	93	16.9	4.5	own
-ships	France		Algérie	Suffren	194	19.3	6.5	near
+ships	France		Algérie	Algerie	186.2	20	6.3	own
 ships	France		Commandant Teste	Passenger	130	15.5	5.2	near
 ships	France		Jeanne d'Arc	DuguayTrouin	181.3	17.5	5.2	near
 ships	France		Pluton	DuguayTrouin	181.3	17.5	5.2	near
@@ -17,7 +17,7 @@ ships	France	Chacal		Chacal	126.8	11.1	4.1	own
 ships	France	Courbet		Courbet	166	27	9	own
 ships	France	Danton		Courbet	166	27	9	near
 ships	France	Duguay-Trouin		DuguayTrouin	181.3	17.5	5.2	own
-ships	France	Dunkerque		Dunkerque	214.5	31.1	8.7	own
+ships	France	Dunkerque		Dunkerque	215.1	31.1	8.7	own
 ships	France	Duquesne		Suffren	194	19.3	6.5	near
 ships	France	Guépard		Guepard	130.2	11.8	4.5	own
 ships	France	L'Adroit		Bourrasque	106	9.7	3.5	own
@@ -27,7 +27,7 @@ ships	France	Le Fantasque		Fantasque	132.4	12	4.5	own
 ships	France	Le Hardi		Soldati	106.7	10.2	3.6	near
 ships	France	Mogador		Fantasque	132.4	12	4.5	near
 ships	France	Normandie		Courageous	239.8	27.6	8.4	near
-ships	France	Richelieu		Dunkerque	214.5	31.1	8.7	near
+ships	France	Richelieu		Richelieu	247.8	33	9.6	own
 ships	France	Suffren		Suffren	194	19.3	6.5	own
 ships	France	Vauquelin		Guepard	130.2	11.8	4.5	near
 ships	Germany		Emden	Emden	155.1	14.3	5.93	own
@@ -42,7 +42,7 @@ ships	Germany	Deutschland	Schleswig-Holstein	SchleswigHolstein	127.6	22.2	8.25	o
 ships	Germany	Gazelle		Emden	155.1	14.3	5.93	near
 ships	Germany	Graf Zeppelin		ArkRoyal	243.8	28.9	8.5	near
 ships	Germany	Holland		NielsJuel	90	16.3	5	near
-ships	Germany	Jade		Illustrious	225.6	29.2	8.8	near
+ships	Germany	Jade		Illustrious	229.6	29.2	8.8	near
 ships	Germany	Königsberg		Konigsberg	174	15.2	6.28	own
 ships	Germany	Leipzig		Leipzig	177.1	16.2	5.69	own
 ships	Germany	Scharnhorst		Scharnhorst	234.9	30	9.9	own
@@ -63,15 +63,15 @@ ships	Greece	Mississippi		Bretagne	166	26.9	9.8	near
 ships	Greece	Niki		BoatT24	92.6	8.65	3.52	near
 ships	Greece	Pisa		Gangut	184.8	26.9	9.2	near
 ships	Greece	Thyella		Draug	69.2	7.3	2.9	near
-ships	Italy		Bolzano	Zara	182.7	20.6	6.8	near
+ships	Italy		Bolzano	Trento	196.96	20.6	6.8	near
 ships	Italy	Andrea Doria		Cavour	186.4	28	9.3	near
 ships	Italy	Capitani Romani		Navigatori	107.3	10.2	3.6	near
 ships	Italy	Comandanti Medaglie d'Oro		Soldati	106.7	10.2	3.6	near
-ships	Italy	Condottieri (Alberto di Giussano)		Condottieri	169.3	15.5	5.4	own
-ships	Italy	Condottieri (Cadorna)		Condottieri	169.3	15.5	5.4	own
-ships	Italy	Condottieri (Duca d'Aosta)		Condottieri	169.3	15.5	5.4	near
-ships	Italy	Condottieri (Duca degli Abruzzi)		Condottieri	169.3	15.5	5.4	near
-ships	Italy	Condottieri (Montecuccoli)		Condottieri	169.3	15.5	5.4	near
+ships	Italy	Condottieri (Alberto di Giussano)		Condottieri	182.2	16.6	5.6	near
+ships	Italy	Condottieri (Cadorna)		Condottieri	182.2	16.6	5.6	near
+ships	Italy	Condottieri (Duca d'Aosta)		Condottieri	182.2	16.6	5.6	near
+ships	Italy	Condottieri (Duca degli Abruzzi)		Condottieri	182.2	16.6	5.6	near
+ships	Italy	Condottieri (Montecuccoli)		Condottieri	182.2	16.6	5.6	own
 ships	Italy	Conte di Cavour		Cavour	186.4	28	9.3	own
 ships	Italy	Dardo		Soldati	106.7	10.2	3.6	near
 ships	Italy	Folgore		Soldati	106.7	10.2	3.6	near
@@ -87,25 +87,25 @@ ships	Italy	San Giorgio		Gangut	184.8	26.9	9.2	near
 ships	Italy	Sauro		Turbine	93.2	9.2	3	own
 ships	Italy	Sella		Turbine	93.2	9.2	3	near
 ships	Italy	Soldati		Soldati	106.7	10.2	3.6	own
-ships	Italy	Trento		Zara	182.7	20.6	6.8	near
+ships	Italy	Trento		Trento	196.96	20.6	6.8	own
 ships	Italy	Turbine		Turbine	93.2	9.2	3	own
 ships	Italy	Zara		Zara	182.7	20.6	6.8	own
 ships	Italy	ex-		Danae	144	14.2	5	near
 ships	Italy	ex-Città di Messina		Passenger	130	15.5	5.2	near
-ships	Netherlands		De Ruyter	Leander	169.1	17.1	5.8	near
+ships	Netherlands		De Ruyter	DeRuyter	170.9	15.7	5.1	own
 ships	Netherlands		Jacob van Heemskerck	NielsJuel	90	16.3	5	near
 ships	Netherlands		Soerabaja	NielsJuel	90	16.3	5	near
 ships	Netherlands	Admiralen		ClassAI	98.5	10.1	3.8	near
 ships	Netherlands	Gerard Callenburgh		ClassAI	98.5	10.1	3.8	near
-ships	Netherlands	Java		Danae	144	14.2	5	near
+ships	Netherlands	Java		Java	155.3	16	5.5	own
 ships	Netherlands	Koningin Regentes		NielsJuel	90	16.3	5	near
-ships	Netherlands	Tromp		Arethusa	154.2	15.5	5	near
+ships	Netherlands	Tromp		Tromp	131.95	12.4	4.3	own
 ships	Norway	Draug		Draug	69.2	7.3	2.9	own
 ships	Norway	Eidsvold		Eidsvold	94.6	15.7	5.4	own
 ships	Norway	Sleipner		Sleipner	74.3	7.8	2.1	own
-ships	Norway	Tordenskjold		Eidsvold	94.6	15.7	5.4	near
+ships	Norway	Tordenskjold		Tordenskjold	92.7	14.8	5.4	own
 ships	Norway	Town		ClassVW	95.1	9	3.3	near
-ships	Poland		Bałtyk	Danae	144	14.2	5	near
+ships	Poland		Bałtyk	Baltyk	117	17.9	7.5	own
 ships	Poland	Grom		Grom	114	11.3	3.3	own
 ships	Poland	N		ClassJKN	108.7	10.9	4	near
 ships	Poland	Wicher		Wicher	106.9	10.5	3.5	own
@@ -116,8 +116,9 @@ ships	Romania	Bistrița		BoatT24	92.6	8.65	3.52	near
 ships	Romania	Regele Ferdinand		ClassVW	95.1	9	3.3	near
 ships	Romania	Vifor		Navigatori	107.3	10.2	3.6	near
 ships	Soviet Union	Admiral Hipper		Hipper	205.9	21.3	7.7	near
-ships	Soviet Union	Admiral Nakhimov		Danae	144	14.2	5	near
-ships	Soviet Union	Bogatyr		Danae	144	14.2	5	near
+ships	Soviet Union	Admiral Nakhimov		KrasnyKrym	158.4	15.35	5.6	own
+ships	Soviet Union	Admiral Nakhimov	Krasny Kavkaz	KrasnyKavkaz	169.5	15.7	6.2	own
+ships	Soviet Union	Bogatyr		KrasnyKrym	158.4	15.35	5.6	near
 ships	Soviet Union	Derzky		Novik	98	9.3	3.2	near
 ships	Soviet Union	Fidonisy		Novik	98	9.3	3.2	near
 ships	Soviet Union	Gangut		Gangut	184.8	26.9	9.2	own
@@ -129,10 +130,10 @@ ships	Soviet Union	Kirov (Project 26bis)		Kirov	191.3	17.7	6.15	own
 ships	Soviet Union	Leningrad		Leningrad	127.5	11.7	4.1	own
 ships	Soviet Union	Novik		Novik	98	9.3	3.2	near
 ships	Soviet Union	Orfey		Novik	98	9.3	3.2	own
-ships	Soviet Union	Pallada		Danae	144	14.2	5	near
+ships	Soviet Union	Pallada		KrasnyKrym	158.4	15.35	5.6	near
 ships	Soviet Union	Sovetsky Soyuz		Littorio	237.8	32.8	9.6	near
 ships	Soviet Union	Storozhevoy		Gnevny	112.8	10.2	3.8	near
-ships	Soviet Union	Svetlana		Danae	144	14.2	5	near
+ships	Soviet Union	Svetlana		KrasnyKrym	158.4	15.35	5.6	own
 ships	Soviet Union	Tashkent		Leningrad	127.5	11.7	4.1	near
 ships	Soviet Union	prototype		Gnevny	112.8	10.2	3.8	near
 ships	Spain		Navarra	Danae	144	14.2	5	near
@@ -178,35 +179,35 @@ ships	United Kingdom	Almirante Latorre		Courageous	239.8	27.6	8.4	near
 ships	United Kingdom	Arethusa		Arethusa	154.2	15.5	5	own
 ships	United Kingdom	B		ClassAI	98.5	10.1	3.8	own
 ships	United Kingdom	Birmingham		Danae	144	14.2	5	near
-ships	United Kingdom	C (Caledon)		Danae	144	14.2	5	near
-ships	United Kingdom	C (Carlisle)		Danae	144	14.2	5	near
-ships	United Kingdom	C (Caroline)		Danae	144	14.2	5	near
-ships	United Kingdom	C (Ceres)		Danae	144	14.2	5	near
+ships	United Kingdom	C (Caledon)		Ceres	137.2	13	4.8	near
+ships	United Kingdom	C (Carlisle)		Ceres	137.2	13	4.8	near
+ships	United Kingdom	C (Caroline)		Ceres	137.2	13	4.8	near
+ships	United Kingdom	C (Ceres)		Ceres	137.2	13	4.8	own
 ships	United Kingdom	County (Kent)		County	192	20.8	6.3	own
 ships	United Kingdom	County (London)		County	192	20.8	6.3	own
 ships	United Kingdom	County (Norfolk)		County	192	20.8	6.3	own
 ships	United Kingdom	Courageous		Courageous	239.8	27.6	8.4	own
-ships	United Kingdom	Crown Colony (Fiji)		Town	180.3	18.8	6.2	near
+ships	United Kingdom	Crown Colony (Fiji)		Fiji	169.3	18.9	6	own
 ships	United Kingdom	D		ClassAI	98.5	10.1	3.8	own
 ships	United Kingdom	Danae		Danae	144	14.2	5	own
-ships	United Kingdom	Dido		Arethusa	154.2	15.5	5	near
+ships	United Kingdom	Dido		Dido	156.1	15.4	5.1	own
 ships	United Kingdom	E		ClassAI	98.5	10.1	3.8	own
 ships	United Kingdom	Emerald		Danae	144	14.2	5	near
 ships	United Kingdom	F		ClassAI	98.5	10.1	3.8	own
 ships	United Kingdom	G		ClassAI	98.5	10.1	3.8	own
 ships	United Kingdom	H		ClassAI	98.5	10.1	3.8	own
 ships	United Kingdom	Havant		ClassAI	98.5	10.1	3.8	near
-ships	United Kingdom	Hawkins		Danae	144	14.2	5	near
+ships	United Kingdom	Hawkins		Hawkins	184.4	19.8	5.9	own
 ships	United Kingdom	I		ClassAI	98.5	10.1	3.8	own
-ships	United Kingdom	Illustrious		Illustrious	225.6	29.2	8.8	own
+ships	United Kingdom	Illustrious		Illustrious	229.6	29.2	8.8	own
 ships	United Kingdom	Iron Duke		Revenge	189.2	31	9.6	near
 ships	United Kingdom	J		ClassJKN	108.7	10.9	4	own
 ships	United Kingdom	K		ClassJKN	108.7	10.9	4	own
-ships	United Kingdom	King George V		Renown	242	31.3	9.7	near
+ships	United Kingdom	King George V		KingGeorgeV	227.1	31.4	8.8	own
 ships	United Kingdom	L		ClassJKN	108.7	10.9	4	near
 ships	United Kingdom	Leander		Leander	169.1	17.1	5.8	own
 ships	United Kingdom	Leander (Amphion)		Leander	169.1	17.1	5.8	own
-ships	United Kingdom	Long Island		Illustrious	225.6	29.2	8.8	near
+ships	United Kingdom	Long Island		Illustrious	229.6	29.2	8.8	near
 ships	United Kingdom	M		ClassJKN	108.7	10.9	4	near
 ships	United Kingdom	N		ClassJKN	108.7	10.9	4	own
 ships	United Kingdom	Nelson		Nelson	216.4	32.3	9.6	own
@@ -232,9 +233,9 @@ ships	United Kingdom	V (Admiralty)		ClassVW	95.1	9	3.3	own
 ships	United Kingdom	V (Thornycroft)		ClassVW	95.1	9	3.3	own
 ships	United Kingdom	W (Admiralty)		ClassVW	95.1	9	3.3	own
 ships	United Kingdom	W (Thornycroft)		ClassVW	95.1	9	3.3	own
-ships	United Kingdom	York		Leander	169.1	17.1	5.8	near
+ships	United Kingdom	York		York	175.3	17.4	6.2	own
 ships	United Kingdom	ex-SS Conte Rosso		Courageous	239.8	27.6	8.4	near
-ships	United Kingdom	ex-SS Hannover		Illustrious	225.6	29.2	8.8	near
+ships	United Kingdom	ex-SS Hannover		Illustrious	229.6	29.2	8.8	near
 ships	United Kingdom	prototype		ClassAI	98.5	10.1	3.8	near
 ships	Yugoslavia		Dubrovnik	Leningrad	127.5	11.7	4.1	near
 ships	Yugoslavia	Beograd		Bourrasque	106	9.7	3.5	near
@@ -351,23 +352,41 @@ types		Danube barge		DanubeBarge	62	8.2	1.8	own
 types		R-boat		BoatR	41	5.8	1.7	own
 types		Rhine barge		RhineBarge	80	9.4	2.3	own
 types		S-boat		BoatS	34.62	5.26	1.42	own
+types		Thames barge		ThamesBarge	26	6.4	1.5	own
 types		aviso Grille		Grille	135.1	13.5	3.8	own
+types		barge with coal		BargeCoal	62	8.2	1.9	own
+types		barge with grain		BargeGrain	62	8.2	1.9	own
+types		barge with timber		BargeTimber	62	8.2	1.9	own
+types		caique		Caique	15	4.6	1.6	own
 types		coaster		Coaster	58	9.2	3.6	own
 types		collier		Collier	88	13	5.6	own
+types		escort F1		BoatF	76	8.8	3.2	own
 types		escort trawler		VBoot	48	8	4	own
 types		fishing boat		FishingBoat	16	4.8	1.7	own
+types		fishing smack		Smack	12	4	1.3	own
+types		galeas		Galeas	28	7	2.6	own
 types		gunboat General Haller		Haller	55	7	2.9	own
+types		gunnery training ship Bremse		Bremse	103.6	9.5	2.85	own
+types		gunnery training ship Mazur		Mazur	62.3	6.3	2.6	own
+types		landing barge		Prahm	38.5	5.05	1.5	own
 types		lighter		Lighter	30	7	1.8	own
+types		lightship		Lightship	45	7.6	3.6	own
 types		liner		Liner	200	24.4	8.8	own
+types		log raft		LogRaft	72	7.4	0.35	own
 types		minelayer Gryf		Gryf	103	13.06	3.6	own
 types		minesweeper Jaskółka		Jaskolka	45	5.5	1.7	own
+types		minesweeper M1915		BoatM15	58.4	7.3	2.3	own
 types		minesweeper M35		BoatM35	68.1	8.7	2.65	own
 types		ore ship		OreShip	134	17.8	7.6	own
 types		paddle tug		PaddleTug	65	8	1.3	own
 types		passenger steamer		Passenger	130	15.5	5.2	own
+types		river cutter KU		CutterKU	16.5	2.9	0.4	own
 types		river monitor		MonitorPL	34.5	5.05	0.7	own
+types		river patrol boat Nieuchwytny		Nieuchwytny	41.1	5.2	0.5	own
 types		supply tanker Altmark		Uckermark	178.25	22	9.3	own
+types		tank barge		TankBarge	67	8.4	2.1	own
 types		tanker		Tanker	150	19.4	8.6	own
+types		tjalk		Tjalk	22	5	1.4	own
 types		torpedo boat 1923		BoatT23	87.7	8.25	3.65	own
 types		torpedo boat 1924		BoatT24	92.6	8.65	3.52	own
 types		torpedo boat 1935		BoatT35	84.3	8.62	2.83	own

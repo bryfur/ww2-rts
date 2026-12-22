@@ -21,6 +21,14 @@ vec3 carried(uint bone, vec4 p, inout vec3 n) {
     n = vec3(dot(x.xyz, n), dot(y.xyz, n), dot(z.xyz, n));
     return vec3(dot(x, p), dot(y, p), dot(z, p));
 }
+// Turrets of a ship look different ways at rest, and one bearing from the bow is for all: each turns there from where it rests, and goes back to
+// rest when that lies outside its arc, on its way there within a third of a radian. As Pack::place() has it.
+float trained(Part q, float bearing) {
+    float a = bearing - atan(q.ahead.y, q.ahead.x);
+    a -= 6.2831853 * round(a / 6.2831853);
+    float over = max(q.least - a, a - q.most);
+    return clamp(a, q.least, q.most) * clamp(1.0 - over * 3.0, 0.0, 1.0);
+}
 vec2 about(vec2 v, vec2 c, float a) { v -= c; return c + vec2(v.x * cos(a) - v.y * sin(a), v.x * sin(a) + v.y * cos(a)); }
 // Chest and head turn towards what he looks at, about the upright through their joints; weapon and hands go with the chest.
 void turned(uint bone, Shape m, vec2 spine, vec2 head, vec2 bend, inout vec3 p, inout vec3 n) {
@@ -38,6 +46,7 @@ Instance instanceOf(Thing t, Shape m) {
     i.yaw = float((t.look >> 8) & 0xffu) * (6.28318 / 256.0), i.up = 0u, i.pose = 0u, i.aim = 0u, i.state = 0u, i.model = model, i.pose2 = 0u, i.lost = 0u;
     float grow = clamp((frame.reach13 - length(at)) / (frame.reach13 * 0.18), 0.0, 1.0) * fade, k = float((t.look >> 16) & 0xffu) / 255.0;      // they grow in at the far edge
     i.scale = float(t.look & 0xffu) / 128.0 * fit * grow, i.roll = frame.time * 0.6;
+    if (t.look >> 24 >= STOOK && t.look >> 24 < STOOK + 3u) { float now = frame.season * 16.0; if (now < float(t.more & 0xffu) || now >= float(t.more >> 24)) i.scale = 0.0; }        // set up and carted off again
     i.tint = i.paint = 0x00808080u;
     if (m.kind == TREE) i.scale *= 0.88 + 0.26 * fract(k * 7.3), i.tint = packUnorm4x8(vec4(0.5 * mix(vec3(0.84, 0.90, 0.92), vec3(1.14, 1.08, 0.96), k), 0.0));
     else i.paint = packUnorm4x8(vec4(0.5 * DYES[(t.look >> 16) & 15u] * (0.93 + 0.14 * fract(k * 3.7)), 0.0));
@@ -96,7 +105,7 @@ void main() {
             if (q.moves == TRACK || q.moves == WHEEL) sprung = false;
             p -= q.pivot;
             float a = 0.0;
-            if (q.moves == TURRET) a = clamp(aim.x, q.least, q.most) * (1.0 - state.y);
+            if (q.moves == TURRET) a = (m.kind == SHIP ? trained(q, aim.x) : clamp(aim.x, q.least, q.most)) * (1.0 - state.y);
             else if (q.moves == GUN) a = clamp(aim.y, q.least, q.most) * (1.0 - state.y);
             else if (q.moves == WHEEL) a = made / max(q.size, 0.05);
             else if (q.moves == SCREW) a = i.roll;

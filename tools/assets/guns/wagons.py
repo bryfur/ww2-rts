@@ -246,7 +246,7 @@ def peasant(name='PeasantCart', cargo='straw'):
         h.sheet([(-1.72, s * .35, .75), (1.50, s * .35, .75), (1.50, s * .52, 1.02), (-1.72, s * .52, 1.02)], [(0, 1, 2, 3) if s < 0 else (3, 2, 1, 0)], .015, 'oldwood')
     if cargo == 'straw':
         heap(h, -1.72, 1.45, .50, .96, .22, 'straw', 3, .05)
-        h.lathe([(0, .10), (.05, .17), (.62, .18), (.72, .08)], 8, 'canvas', at(-1.3, .10, 1.28, rz=12)); h.box(-.60, -.05, -.42, .02, 1.12, 1.44, 'wood', .01)
+        g.place('load', (-.15, 0, .84))                         # Household_Cart is put here
     elif cargo == 'hay': heap(h, -1.95, 1.05, .95, 1.10, 1.20, 'straw', 4, .10, 2)
     else:                                                       # a household on the run
         heap(h, -1.72, 1.45, .50, .90, .18, 'straw', 3, .04)

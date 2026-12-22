@@ -13,6 +13,8 @@ constexpr int kWarDay = calendar::dayOf(1939, 9, 1);
 uint16_t lookOf(const std::string& name, const std::string& nation, int day = kWarDay);
 // Which looks the file of models has, by number. From then on lookOf passes over lines without a model, to the next that fits.
 void looksMade(std::vector<bool> there);
+// A model by its own name in the pack: its look and how long it is. Set by packed.cpp; empty where nothing is drawn.
+extern bool (*wagonNamed)(const std::string& name, uint16_t& look, float& length);
 int looksAge(int day);                                  // changes with every day on which another line may hold
 int dayOf(const std::string& date);                     // "1940-05-01": a day of the calendar; one that is no date is said, and taken for the first of the war
 const std::string& lookName(uint16_t look);             // the model's name in the pack

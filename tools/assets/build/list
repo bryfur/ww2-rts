@@ -19,6 +19,7 @@ harbour.py
 barracks.py
 garrison.py
 nations.py
+quarters.py
 sites.py
 broken.py
 west.py

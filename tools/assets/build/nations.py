@@ -1,9 +1,8 @@
-# Public buildings and barracks of France, Great Britain, the Soviet Union, Italy and Spain: church, station, town hall, school, inn, manor; until 22 December 2026 Polish, Prussian or German ones stood there, and no church at all in Britain and the south.
+# Public buildings and barracks of France, Great Britain, the Soviet Union, Italy and Spain: church, station, town hall, school, inn, manor (barracks: quarters.py); until 22 December 2026 Polish, Prussian or German ones stood there, and no church at all in Britain and the south.
 # Names carry the stem of data/map/regions.tsv: French, British, Russian, Italian, Spanish. X_Ruin_n: what a fire or shells leave.
 # Sources
 #  Spain: two village churches of Galicia measure 14.25 x 6.95 and 18.65 x 6.45 m inside the nave (D. Villaverde Solar, La tradicion en el discurso arquitectonico de los templos del ambito rural gallego); a bell gable over the west wall
-#    (espadana) is common from Castile to La Rioja (Inventario artistico de Logrono). Barracks_British: some twenty "Sandhurst blocks" were built from 1938 to 1941, U-shaped wings round a dining hall under one roof
-#    (Historic England on Bourlon Barracks, Catterick, as quoted by a search engine). Stations in series, larger or smaller by the class of the place (Revue d'histoire des chemins de fer, 404).
+#    (espadana) is common from Castile to La Rioja (Inventario artistico de Logrono). Stations in series, larger or smaller by the class of the place (Revue d'histoire des chemins de fer, 404).
 #  All else is general knowledge, and all other measures are guessed. No flags, emblems, portraits or slogans of any party or state are on these houses.
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sacred import *
@@ -170,11 +169,6 @@ MA = {
  'Manor_Russian_1': lambda l: hall(l, YLW, RSH, (23.0, 12.0, 6.8), 24, HIP(28), 'T T T D T T T/v v v . v v v', 'T T T d T T T/v v v v v v v', 'T T T/v v v', 4.4, (), portico=(8.6, 6, 2.8), stone='plaster'),
  'Manor_Italian_1': lambda l: hall(l, SIE, PNT, (21.0, 13.0, 9.4), 20, HIP(22), 'S S S A S S S/S S S S S S S/. . . . . . .', 'S S S D S S S/S S S S S S S', 'S S S/S S S', 4.4, (('balcony', 0, 4.3, 3.0),), tower=(0, 5.6, 14.6, 1.7, True)),
  'Manor_Spanish_1': t(size=(24.0, 11.0, 6.6), pitch=22, wall=w1(WHT), roof=PNT, front='S S S K S S S/v v v . v v v', back='v v K v v/v v v v v', left='S S/v v', right='S S/v v', storey=3.8, chimneys=((-7, .1, 1.0), (7, .1, 1.0)), extra=(('band', .7, 'flat', (.42, .24, .07)), ('cornice', (), 'brick', 1.0)), seed=733)}
-YB, SB = ('brick', (1.04, .94, .82)), ('brick', (1.02, .90, .84))
-BA = {
- 'Barracks_British': [longhouse(70, 14, 10.0, 3.3, 23, 3, SB, ('plain', .92), 40, ((-29, 12), (0, 14), (29, 12)), 81, cell='W', ends=HIP(46)), longhouse(48, 13, 7.0, 3.3, 15, 2, SB, ('plain', .90), 40, ((0, 12),), 82, cell='W', ends=HIP(46))],
- 'Barracks_Italian': [longhouse(72, 15, 11.4, 3.8, 21, 3, ('plaster', (1.06, .84, .52), 1), PNT, 20, ((-32, 8), (0, 11), (32, 8)), 83, cell='S', ends=HIP(22)), longhouse(46, 14, 7.8, 3.8, 13, 2, ('plaster', (1.02, .72, .50), 1), PNT, 20, ((0, 10),), 84, cell='S', ends=HIP(22))],
- 'Barracks_Spanish': [longhouse(70, 15, 11.0, 3.6, 21, 3, ('brick', (1.06, .92, .78), 0), PNT, 22, ((-31, 8), (0, 10), (31, 8)), 85, ends=HIP(24)), longhouse(46, 14, 7.6, 3.7, 13, 2, ('plaster', (1.07, 1.04, .96), 1), PNT, 22, ((0, 10),), 86, ends=HIP(24))]}
 def tw_(name):                                                            # where a church has its tower: x, y, width, height
     x = {'Church_British_1': west(16, (8, 6.2, 5.6), False, 5.6) - 2.8, 'Church_British_2': west(16, (8.5, 6.4, 5.6), False, 5.4) - 2.7, 'Church_British_3': west(14, (7, 5.6, 4.2), False, 4.8) - 2.4, 'Church_Spanish_2': west(17, (6.5, 8.4, 9.6), True, 6.2) - 3.1}
     return {'Church_British_1': (x.get(name), 0, 5.6, 17), 'Church_British_2': (x.get(name), 0, 5.4, 14), 'Church_British_3': (x.get(name), 0, 4.8, 11.5), 'Church_Spanish_2': (x.get(name), 0, 6.2, 22), 'Church_Italian_1': (west(20, (6, 8, 8.4), True) + 5.5, 8.2, 4.4, 25),
@@ -217,7 +211,7 @@ def fallen(f, name):
 from public import MODELS as PUB
 OLD = {n: (lambda l, f=f, v=v: f(l) if v is None else f(l, v)) for n, (f, v) in PUB.items() if n.split('_')[0] in ('Station', 'Townhall', 'School', 'Inn', 'Manor', 'Goodsshed', 'Firestation', 'Watermill')}
 def ruin_name(n): q = n.rsplit('_', 1); return f'{q[0]}_Ruin_{q[1]}'
-MODELS = LIVING | {f'{k}_{i + 1}': f for k, v in BA.items() for i, f in enumerate(v)}
-RUINS = {ruin_name(n): fallen(f, n) for n, f in (OLD | LIVING).items()} | {f'{k}_Ruin_{i + 1}': (lambda l, f=f: f(l, True)) for k, v in BA.items() for i, f in enumerate(v)}
-def build(only=None): return {n: model(n, [f(l) for l in range(4)], thin=int('_Ruin_' in n), kind='broken' if '_Ruin_' in n and not n.startswith('Barracks') else 'big') for n, f in (MODELS | RUINS).items() if not only or n in only}
+MODELS = LIVING
+RUINS = {ruin_name(n): fallen(f, n) for n, f in (OLD | LIVING).items()}
+def build(only=None): return {n: model(n, [f(l) for l in range(4)], thin=int('_Ruin_' in n), kind='broken' if '_Ruin_' in n else 'big') for n, f in (MODELS | RUINS).items() if not only or n in only}
 if __name__ == '__main__': start(); export('nations', build().values(), 'big')

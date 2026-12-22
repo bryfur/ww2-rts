@@ -7,7 +7,7 @@ import sys, os, importlib; sys.path.insert(0, os.path.dirname(os.path.abspath(__
 from works import *
 import ruins
 CHAR, SOOT, PLANK = (.022, .019, .017), .30, (1.0, .9, .72)
-STEMS = ('Polish', 'Log', 'Prussian', 'Silesian', 'German', 'French', 'Ukrainian', 'Dutch', 'LowGerman', 'Russian', 'British', 'Norman', 'Mediterranean'); KINDS = ('Cottage', 'Barn', 'Stable', 'TownHouse', 'Tenement')
+STEMS = ('Polish', 'Log', 'Prussian', 'Silesian', 'German', 'French', 'Ukrainian', 'Dutch', 'LowGerman', 'Russian', 'British', 'Norman', 'Mediterranean'); KINDS = ('Cottage', 'Barn', 'Stable', 'TownHouse', 'Tenement', 'Shed')
 import kit
 class Blind:                                                            # windows without glass or frames: black holes
     def __enter__(s): s.old = kit.Mesh.cell; old = s.old; kit.Mesh.cell = lambda m, o, al, up, w, h, name, tint=1.0, a=0.0, flip=False: None if name.startswith('shutter') else old(m, o, al, up, w, h, 'dark', .5)

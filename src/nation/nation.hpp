@@ -126,6 +126,7 @@ struct Planned {
     int called = 0;                                             // days from general mobilisation until it stands, for one that is only a list of names in peace
     int history = 0;                                            // the day on which it stood then: a measure, no rule reads it
     std::vector<int> parents;                                   // rows of the plan that give it its cadre
+    std::vector<std::string> made;                              // ids of brigades and regiments that become it and are no more
 };
 struct Data {
     std::shared_ptr<const Data> war;            // of a start in peace: the same with the figures that hold once war has come
@@ -305,6 +306,8 @@ public:
     int daysLeft(int formation) const;          // of drill before it can be ready, if men and weapons come in time; 0: it is in the field
     void lose(int formation) { formations_[size_t(formation)].stage = Formation::Gone; }
     void disband(int formation);                // its men and weapons go back to the depots
+    void recall(int64_t men);                   // a call-up in part, in peace: so many of the reserve are with the colours from today, and away from their work; 0: all home again
+    int64_t recalled() const { int64_t n = 0; for (int64_t x : peace_.back) n += x; return n; }
     int64_t mobilise();                         // the reserve is called up and peace is over; returns the men
     bool peace() const { return peace_.on != 0; }
     int64_t idle() const { return peace_.idle; }
@@ -421,6 +424,7 @@ private:
         int64_t fit = 0;                        // stays in a war, as the officers do
         int64_t got[kAbroad][kPurses] = {}, want[kAbroad][kPurses] = {}, spent[kAbroad][kPurses] = {};          // got: thousandths of what was wanted
         int64_t term[48] = {};                  // recruits by the months they have served
+        int64_t back[kReserves] = {}, from[kPools + 1] = {};       // recalled men by the sort they were, and where they are missing: the pools, and those without work
     } peace_;
     void peaceBegins();
     void peaceMonth(int64_t called);
@@ -509,7 +513,12 @@ bool happen(const Change& c, Economy& e);
 std::vector<const Fact*> record(const Data& d, int month);      // what was done in a month
 // The closing reckoning, for the end of the war: what was done in all, as history has it, and what this economy took. Lines that begin
 // with '#' are headings. others: what was done by others than Germany.
+// Before the war it is the record of these years, to the day on which history's war began.
 std::vector<std::string> reckoning(const Economy& e, bool others);
+std::vector<const Fact*> recordOf(const Data& d, int year);     // what was done in a year, by whomever
+// A year of the economy in figures, beside the year before and the same one as history had it. -1: not known.
+struct Figure { std::string name, unit; double now = -1, before = -1, history = -1; int digits = 0; bool cost = false; };
+std::vector<Figure> yearly(const Economy& e, const Files& f, int year);
 // The army asks for the weapons it is short of: a fifteenth a day, each front by its weight.
 void ask(const Economy& e, Demand& d, const int64_t (&weight)[kFronts]);
 

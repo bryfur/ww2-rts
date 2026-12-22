@@ -30,7 +30,7 @@ constexpr int kLeave = 10 * 24;                                 // hours Germany
 bool Campaign::meets(const Turn& t) const {
     std::string s = low(t.condition);
     if (t.choice) return t.choice > 0;
-    if (contains(s, {"player's choice"})) return false;
+    if (contains(s, {"player's choice"})) return !playerDecides;
     std::vector<uint8_t> who;
     for (int i = 1; i < kNations; ++i) {
         std::string n = low(nations[size_t(i)].name);

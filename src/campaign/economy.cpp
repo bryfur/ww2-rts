@@ -152,6 +152,11 @@ void Campaign::account() {
         for (int c = 0; c < kShells; ++c) q.shells[c] -= std::min<int64_t>(q.shells[c], kParts[c]);           // a tonne a day in outposts and training
         q.usedShells += 1000;
     }
+    if (e.peace()) {                                            // who stands beside the peace strength came out of the reserve; new divisions have their recruits from the economy
+        int64_t called = 0;
+        for (auto& u : units) if (u.nation == home.nation && !u.gone_() && u.wave >= 0 && u.ready < kNever) called += std::max(0, u.men - u.peace);
+        e.recall(called);
+    }
     if (e.peace()) away = 0;                                    // in garrison: that a division has two thirds of its men is the economy's reckoning too
     e.furlough(away - home.onLeave), home.onLeave = away;
     int32_t squadrons[4] = {}, short_ = 0;
@@ -238,7 +243,7 @@ void Campaign::account() {
 
     // Weapons go to those who are short of them and out of the fight. Broken up at home, a division leaves the map.
     for (auto& u : units) if (u.nation == home.nation && !u.gone_()) {
-        const bool quiet = u.inField() && u.state != State::Away && !(war(u.nation) && hostileNear(u.cell, u.nation) > 0);
+        const bool quiet = (u.inField() || (u.home && u.state == State::Mobilising)) && u.state != State::Away && !(war(u.nation) && hostileNear(u.cell, u.nation) > 0);
         // What becomes of the divisions given up in history is written in the changes: they go on their day, not before.
         const bool leaves = [&] { for (size_t i = 0; i < changes.size(); ++i) if (changes[i].id == u.id && changes[i].what >= Change::Into && changes[i].what != Change::Furlough && (i >= changed.size() || !changed[i])) return true; return false; }();
         if (quiet && !leaves && u.formation >= 0 && e.formations()[size_t(u.formation)].stage == Formation::Gone) {
@@ -387,6 +392,13 @@ bool Campaign::recruit(int formation, int quality) {
     u.experience = int16_t(u.experience * std::clamp(400 + 600 * f.trained / (weeks * 7), 400, 1000) / 1000);
     u.target = u.cell, u.ready = hour, u.state = State::Ready;
     nations[u.nation].start += u.start;
+    // The brigades it is made of are no more: the cavalry of 1936 becomes the light divisions.
+    if (known) for (auto& id : known->made) for (size_t i = 0; i < units.size(); ++i) if (Unit& o = units[i]; o.id == id && !o.gone_() && o.nation == u.nation && o.formation < 0) {
+        say(Event::Done, o.nation, o.cell, 1, o.name + " becomes part of the " + u.name, true).unit = int(i);
+        nations[o.nation].start -= o.start, o.men = 0, o.tanks = o.broken = o.guns = 0, o.endCell = o.cell, o.endHour = hour;
+        put(int(i), -1);
+        o.state = State::Disbanded, o.next = o.assault = -1, o.path.clear(), o.train = Rail::None;
+    }
     if (best >= 0) joined[size_t(best)] = 1;
     if (home.economy.peace()) u.wave = 0, u.camp = u.cell, u.peace = u.men, u.state = State::Mobilising, u.ready = kNever, u.home = true;       // in peace: into its garrison
     else if (known && home.files->data->types[size_t(f.type)].wave) u.state = State::Mobilising, u.ready = hour + 24 * known->called;          // its men are on their way to it

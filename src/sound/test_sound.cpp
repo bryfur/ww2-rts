@@ -23,10 +23,12 @@ using namespace sound;
 // Counts what the rendering side asks of the heap, which must be nothing.
 static thread_local bool watching = false;
 static std::atomic<int> taken{0};
+#ifndef __SANITIZE_THREAD__                                     // the thread check brings its own, and does not let anybody else have one
 [[gnu::noinline]] void* operator new(size_t n) { if (watching) ++taken; if (void* p = std::malloc(n ? n : 1)) return p; throw std::bad_alloc(); }
 [[gnu::noinline]] void* operator new(size_t n, const std::nothrow_t&) noexcept { if (watching) ++taken; return std::malloc(n ? n : 1); }
 [[gnu::noinline]] void operator delete(void* p) noexcept { std::free(p); }
 [[gnu::noinline]] void operator delete(void* p, size_t) noexcept { std::free(p); }
+#endif
 
 namespace {
 int failures = 0;

@@ -508,10 +508,13 @@ public:
     states::View view() const;                                  // what governments are shown
     std::vector<states::Act> acts;                              // what governments did in the last week, the newest last
     std::vector<states::States::Paper> asks() const { return cabinets ? cabinets.states.asks() : std::vector<states::States::Paper>(); }        // what the player's own state wants of him
-    void answer(int row, states::Reply r, int days = 0) { if (cabinets) cabinets.states.answer(row, r, days); }
-    void setDay(int question, int32_t day) { if (cabinets) cabinets.states.set(question, day); }       // his moves in a crisis of his state; what comes of them is seen in the morning
-    void drop(int question) { if (cabinets) cabinets.states.drop(question); }
-    void force(int question) { if (cabinets) cabinets.states.force(question); }
+    void answer(int row, states::Reply r, int days = 0) { if (cabinets && playerDecides) cabinets.states.answer(row, r, days); }
+    // Who decides on war and peace is open (docs/prewar.md, section 2, question 1; the proposal is the player). False: his government does as it means to and
+    // he is told; his orders in its crises are not heard, and an attack it decides on is not laid before him.
+    static inline bool playerDecides = true;
+    void setDay(int question, int32_t day) { if (cabinets && playerDecides) cabinets.states.set(question, day); }       // his moves in a crisis of his state; what comes of them is seen in the morning
+    void drop(int question) { if (cabinets && playerDecides) cabinets.states.drop(question); }
+    void force(int question) { if (cabinets && playerDecides) cabinets.states.force(question); }
     std::string place(int cell) const;                          // "Radom", "north of Radom"
 
     // Open a sector as a company battle: its units stand still here until the result comes back.

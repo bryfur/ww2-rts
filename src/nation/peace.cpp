@@ -137,8 +137,37 @@ int64_t Economy::led() const {
 }
 
 // War, or the order to be ready for it: the reserve is called to the colours, and trade by exchange ends.
+// Who has served comes first. They are taken from everywhere, from the mines and works too: a secret call-up asks nobody who can be spared, and lasts
+// weeks. Nobody can be recalled who is not in the reserve. That one in ten was without work when there were many of those is ours.
+void Economy::recall(int64_t men) {
+    auto& p = peace_;
+    if (!p.on) return;
+    int64_t more = std::max<int64_t>(0, men) - recalled();
+    if (more > 0) {
+        more = std::min(more, reserve() - p.reserve[Old]);      // the soldiers of the old war are for a real one
+        int64_t want = more, all = p.idle;
+        for (int k : {Served, Half}) { const int64_t n = std::min(want, p.reserve[k]); p.reserve[k] -= n, p.back[k] += n, want -= n; }
+        const int64_t idle = std::min(more / 10, p.idle / 2);
+        all = 0;
+        for (int64_t x : men_) all += x;
+        int64_t left = more - idle;
+        p.idle -= idle, p.from[kPools] += idle;
+        for (int k = 0; k < kPools; ++k) { const int64_t n = k + 1 == kPools ? std::min(left, men_[k]) : std::min({left, men_[k], mul(more - idle, men_[k], std::max<int64_t>(1, all))}); men_[k] -= n, p.from[k] += n, left -= n; }
+        service_[Army] += more - left;
+        for (int k : {Half, Served}) { const int64_t n = std::min(left, p.back[k]); p.back[k] -= n, p.reserve[k] += n, left -= n; }         // nobody left to take
+    } else if (more < 0) {
+        const int64_t had = recalled(), go = -more;
+        int64_t sent = 0;
+        for (int k = 0; k <= kPools; ++k) { const int64_t n = go == had ? p.from[k] : mul(p.from[k], go, had); p.from[k] -= n, (k < kPools ? men_[k] : p.idle) += n, sent += n; }
+        int64_t home = sent;
+        service_[Army] -= std::min(service_[Army], sent);
+        for (int k : {Half, Served}) { const int64_t n = std::min(home, p.back[k]); p.back[k] -= n, p.reserve[k] += n, home -= n; }
+    }
+}
+
 int64_t Economy::mobilise() {
     if (!peace_.on) return 0;
+    recall(0);                                                  // they are counted with all the others
     for (size_t i = 0; i < data->causes.size(); ++i) if (data->causes[i].word == "level:DE-3") learn(int(i));
     auto& p = peace_;
     // Who is in a course goes with the others; the labour service becomes the army's builders.

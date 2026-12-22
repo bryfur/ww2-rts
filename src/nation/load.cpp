@@ -225,7 +225,12 @@ bool planned(const std::string& folder, const std::string& own, const std::strin
             d.plan.push_back(p), parents.push_back(split(t.at(i, "parents")));
         }
     }
-    for (size_t i = 0; i < d.plan.size(); ++i) for (auto& w : parents[i]) for (size_t k = 0; k < d.plan.size(); ++k) if (k != i && !d.plan[k].turns && same(d.plan[k].id, w)) d.plan[i].parents.push_back(int(k));
+    for (size_t i = 0; i < d.plan.size(); ++i) for (auto& w : parents[i]) {
+        Planned& p = d.plan[i];
+        const size_t had = p.parents.size();
+        for (size_t k = 0; k < d.plan.size(); ++k) if (k != i && !d.plan[k].turns && same(d.plan[k].id, w)) p.parents.push_back(int(k));
+        if (p.parents.size() == had) p.made.push_back(w);
+    }
     if (!t.wrong.empty()) { error = t.wrong; return false; }
     return true;
 }

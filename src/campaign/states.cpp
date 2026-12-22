@@ -115,7 +115,7 @@ void Campaign::govern() {
             const auto& row = d.acts[size_t(a.row)];
             bool attack = row.what == states::Row::Claim;
             for (int x : row.about) attack &= row.what == states::Row::Claim && d.questions[size_t(x)].form == states::Question::Attack;
-            if (!attack) { note(2); break; }
+            if (!attack || !playerDecides) { note(2); break; }          // chancellery.cpp writes the paper
             for (int x : row.about) if (const uint8_t n = k.nation[size_t(d.questions[size_t(x)].target)]; n && !enemies(by, n)) propose(by, n, a.due, row.text);
             k.states.answer(a.row, states::Reply::No);          // asked again after some months, if he does not; the paper is a turn of the timeline
             break;

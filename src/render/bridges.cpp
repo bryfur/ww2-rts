@@ -48,6 +48,13 @@ void Bridges::prepare(double x, double y, double dist) {
             b.items.push_back({w.x, w.y, 420, first, uint32_t(b.vertices.size()) - first});
             b.things.push_back({0, 0, 0, 128, 0, uint8_t(map::mix32(int32_t(w.x), int32_t(w.y), 97) >> 24), kBridgeKind});
         }
+        for (auto& f : world->bases) {
+            if (f.port || std::hypot(f.x - x, f.y - y) > reach) continue;
+            const auto first = uint32_t(b.vertices.size());
+            makeAirfield(f, [&](float u, float v) { return world->height(f.x + u, f.y + v); }, b.vertices);
+            b.items.push_back({f.x, f.y, 60, first, uint32_t(b.vertices.size()) - first});
+            b.things.push_back({0, 0, 0, 128, 0, uint8_t(map::mix32(int32_t(f.x), int32_t(f.y), 98) >> 24), kBridgeKind});
+        }
         return b;
     });
 }

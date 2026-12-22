@@ -23,9 +23,9 @@ terrain is modern, four seam tests and two reservoir tests in `out/maptest` fail
 All the tools are in `tools/map/`. `europe8.map` is a draft at 128 m, used only when `europe.map` is missing. Without
 `europe.net`, `europe.land` or `forts.tsv` the game runs and simply lacks what is in them.
 
-`data/nation/works.tsv` (industry) is read from the working folder.
+`data/nation/works.tsv` (industry) and `data/map/bases.tsv` (airfields and ports) are read from the working folder.
 
-Also in `data/map/`: `bridges_1939.tsv` (road bridges over the Vistula and the Rhine that stood), `bases.tsv` (airfields and ports), `people_1939.tsv`, `mines.tsv`, `keep_woods.tsv` (hand corrections).
+Also in `data/map/`: `bridges_1939.tsv` (road bridges over the Vistula and the Rhine that stood), `people_1939.tsv`, `mines.tsv`, `keep_woods.tsv` (hand corrections).
 
 ## Asking the map
 
@@ -45,6 +45,7 @@ Also in `data/map/`: `bridges_1939.tsv` (road bridges over the Vistula and the R
 | `bridges(box, shortest)`, `bridge(id, out)` | Bridges: type, spans, deck and clearance, the load they carry, their state |
 | `setBridge(id, state)`, `bridgeStates()`, `setBridgeStates(all)` | Blow one, lay charges, build a bridge of boats; save and restore |
 | `works`, `setWork(index, output, damage)` | Great works and coalfields, their smoke and their ruins |
+| `bases` | Airfields and ports of 1939; an airfield is a meadow with its sheds on the map too |
 
 A long line comes in pieces, cut at 8 km squares; pieces of one line share an `id`, and `start` says how far along it a piece begins.
 

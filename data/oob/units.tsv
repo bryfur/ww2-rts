@@ -307,7 +307,7 @@ sov_tb21	sov_bf	Soviet Union	brigade	Soviet heavy tank brigade, T-28	21st Heavy 
 sov_a4	sov_bf	Soviet Union	army		4th Army (Slutsk Group)	Vasily Chuikov	53.030	27.550			ruwiki,niehorster	high
 sov_sd8	sov_a4	Soviet Union	division	Soviet rifle division	8th Rifle Division	Ivan Fursin	53.080	27.000	100	1939-09-17	ruwiki,rkka	high
 sov_tb29	sov_a4	Soviet Union	brigade	Soviet tank brigade, T-26	29th Light Tank Brigade	Semyon Krivoshein	53.170	27.200	74	1939-09-17	ruwiki,niehorster	high
-sov_tb32	sov_a4	Soviet Union	brigade	Soviet tank brigade, T-26	32nd Light Tank Brigade	I. I. Gryzunov	53.170	27.460	87	1939-09-17	ruwiki,niehorster	medium
+sov_tb32	sov_a4	Soviet Union	brigade	Soviet tank brigade, T-26	32nd Light Tank Brigade	Sergei Kalikhovich	53.170	27.460	87	1939-09-17	ruwiki,niehorster	medium
 sov_sk23	sov_a4	Soviet Union	corps		23rd Rifle Corps	Stepan Akimov	52.046	29.272			ruwiki,niehorster	medium
 sov_sd52	sov_sk23	Soviet Union	division	Soviet rifle division	52nd Rifle Division	Ivan Russiyanov	52.220	27.860	100	1939-09-18	ruwiki,rkka,niehorster	medium
 sov_sd143	sov_sk23	Soviet Union	division	Soviet rifle division	143rd Rifle Division	S. V. Orlov	53.040	28.270	43	1939-09-18	ruwiki,rkka,niehorster	low

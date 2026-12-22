@@ -13,7 +13,7 @@ from infantry import bomb
 import mats, check
 
 
-def light(name, coat, R, TR, Z, wheel, muzzle, length, prof, bore, L, hinge, splay, cradle, leg_shape='box', leg_size=(.09, .10), arc=(-5, 21), spade=(.16, .22), breech=(.30, .06)):
+def light(name, coat, R, TR, Z, wheel, muzzle, length, prof, bore, L, hinge, splay, cradle, leg_shape='box', leg_size=(.09, .10), arc=(-5, 21), spade=(.16, .22), breech=(.30, .06), clips=None):
     """What all light split-trail guns share."""
     g = Model(name, coat, crew=5)
     h = g.part('hull')
@@ -42,7 +42,7 @@ def light(name, coat, R, TR, Z, wheel, muzzle, length, prof, bore, L, hinge, spl
         dished(p, -L + .01, .03, spade[0], spade[1], back=.12, t=.010)
         for y in (-.06, .06): p.beam((-L + .05, y, .035), (-L - .09, y, -.05), .02, .045, 'paint')
     split_trail(g, hinge, L, splay, leg, blade, .09, pivot=(-L + .05, 0, .035), swing=-165, eye=(-L - .17, 0, 0))
-    crew(g, (-.58, .42), (-.64, -.45), (-1.35, -.35), (-1.7, .35), (-2.5, -1.2, 0))
+    crew(g, (-.58, .42), (-.64, -.45), (-1.35, -.35), (-1.7, .35), (-2.5, -1.2, 0), clips=clips)
     return g, h
 
 
@@ -89,9 +89,9 @@ def two_pounder():
     h.lathe([(0, .30), (.06, .30), (.10, .24), (.18, .24)], 14, 'paint', at(0, 0, .16, ry=-90))
     for a, n, l in ((180, 'l', 1.35), (55, 'r', 1.25), (-55, 'f', 1.25)):
         d = V((cos(radians(a)), sin(radians(a)), 0)); o = d * .22 + V((0, 0, .24))
-        t = g.part('leg_' + n, o, 'hull', stow=[0, 0, 0] + ([0, 0, 0] if n == 'l' else [0, 0, -50 if a > 0 else 50]))
+        t = g.part('trail_' + n, o, 'hull', stow=[0, 0, 0] + ([0, 0, 0] if n == 'l' else [0, 0, -50 if a > 0 else 50]))
         t.beam(o, d * l + V((0, 0, .08)), .12, .12, 'paint', .08, .08, ch=.01); t.box(-.12, .12, -.12, .12, 0, .05, 'paint', .01, at(d.x * l, d.y * l, 0, rz=a))
-        if n == 'l': t.ring(d * (l + .16) + V((0, 0, .08)), (0, 0, 1), .05, .018, 'steel', 10, 4); g.place('hitch', d * (l + .16) + V((0, 0, .08)), d, 'leg_l')
+        if n == 'l': t.ring(d * (l + .16) + V((0, 0, .08)), (0, 0, 1), .05, .018, 'steel', 10, 4); g.place('hitch', d * (l + .16) + V((0, 0, .08)), d, 'trail_l')
     t = g.part('turret', (0, 0, .34), 'hull')
     t.box(-.30, .28, -.26, .26, .34, .40, 'paint', .015)
     for s in (-1, 1): t.prism([(-.18, .40), (.16, .40), (.06, Z + .03), (-.08, Z + .03)], s * .13, s * .16, 'paint')
@@ -110,7 +110,7 @@ def two_pounder():
         for s in (-1, 1): p.beam((0, s * .45, R), (-.1, s * .45, R + .10), .05, .05, 'paint')
     trailer(g, (-2.3, 1.5, 25), (.10, 0, 0), R, .66, .14, draw, lambda w: tyre_wheel(w, R, .14, rim=.62, holes=0, bolts=5, cap=.05))
     ammo(h, ((-1.5, -.75, 20), (-1.7, -.45, 35)))
-    crew(g, (-.72, .36), (-.55, -.60), (-1.25, -.40), (-1.9, .3), (-2.4, -.9, 0))
+    crew(g, (-.72, .36), (-.55, -.60), (-1.25, -.40), (-1.9, .3), (-2.4, -.9, 0), clips=('Serve', 'Load'))
     return g.build('big')
 
 
@@ -145,7 +145,7 @@ def pounder25():
     for k in range(6): f.beam((0, 0, .045), (.94 * cos(k * pi / 3), .94 * sin(k * pi / 3), .035), .09, .03, 'paint2')
     from aa import ammo, shells
     ammo(h, ((-1.3, -1.35, 10), (-1.7, -1.45, 5)), size=(.62, .34, .30)); shells(h, -1.0, 1.35, 4, .045, .42, 15)
-    crew(g, (-.80, .55), (-.78, -.58), (-1.5, -.60), (-1.9, .62), (-2.7, -.75), (-3.2, .7, 0), (-2.6, 2.3, 0))
+    crew(g, (-.80, .55), (-.78, -.58), (-1.5, -.60), (-1.9, .62), (-2.7, -.75), (-3.2, .7, 0), (-2.6, 2.3, 0), clips=('ServeHigh', 'LoadHigh'))
     return g.build('big')
 
 
@@ -188,7 +188,7 @@ def f22():
     Petersburg: a shield open in the middle, behind it a plate that rises with the gun, two spring cylinders low in front, the hand wheels on both sides. Wheel size and bore height read off the pictures."""
     R, Z = .54, 1.04
     g, h = light('Gun76F22', stuffs(mats.SOVIET), R, .86, Z, lambda w: tyre_wheel(w, R, .18, rim=.70, holes=8, cap=.07, bolts=6), 2.92, 3.89, [(-.70, .110), (.28, .105), (.32, .088), (2.70, .056), (2.72, .066), (2.90, .066), (2.92, .058)], .038, 3.80,
-                 (-.16, .30, R + .02), 30, (-.62, 1.28, .115, -.27, -.09), leg_size=(.10, .19), arc=(-5, 75), spade=(.30, .28), breech=(.42, .125))
+                 (-.16, .30, R + .02), 30, (-.62, 1.28, .115, -.27, -.09), leg_size=(.10, .19), arc=(-5, 75), spade=(.30, .28), breech=(.42, .125), clips=('ServeHigh', 'ServeHigh', 'Load'))
     shield(h, [(.44, .42, .57), (1.02, .28, .60), (1.18, .22, .80), (1.66, .05, .84), (1.71, .03, .80)], .15, 1.71, bend=(.50, .16), studs=(.35, .8))
     for s in (-1, 1):
         h.tube((.10, s * .13, R + .14), (.60, s * .13, R - .06), .055, 'paint', n=8); h.tube((.58, s * .13, R - .052), (.68, s * .13, R - .092), .045, 'steel', n=8)
@@ -205,7 +205,7 @@ def c105():
     a short thick barrel on a long trough, a shield with a broad folding top. All other sizes are judged by eye. (In truth the wheels toe in with the legs; here they stay straight.)"""
     R, Z = .55, .98
     g, h = light('Canon105C', stuffs(mats.FRENCH), R, .76, Z, lambda w: tyre_wheel(w, R, .12, rim=.80, holes=8, cap=.08, bolts=8), 1.12, 1.86, [(-.50, .125), (.18, .120), (.22, .100), (.98, .086), (1.0, .096), (1.10, .096), (1.12, .086)], .0525, 2.80,
-                 (-.12, .30, R + .02), 30, (-1.05, .92, .115, -.29, -.10), leg_size=(.09, .13), arc=(-6, 50), spade=(.22, .36), breech=(.30, .135))
+                 (-.12, .30, R + .02), 30, (-1.05, .92, .115, -.29, -.10), leg_size=(.09, .13), arc=(-6, 50), spade=(.22, .36), breech=(.30, .135), clips=('Serve', '', 'Load'))
     shield(h, [(.50, .36, .42), (.98, .25, .46), (1.10, .22, .64), (1.24, .17, .68), (1.42, .09, .69), (1.55, -.02, .67)], .17, 1.24, bend=(.36, .35), studs=(.35, .8))
     h.sheet([(.36, -.40, .22), (.36, .40, .22), (.36, .40, .49), (.36, -.40, .49)], [(0, 1, 2, 3)], .006, 'paint')
     for s in (-1, 1): h.beam((.10, s * .38, 1.32), (-.20, s * .20, R + .10), .028, .028, 'paint')

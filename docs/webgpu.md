@@ -43,6 +43,7 @@ WGSL is never written or changed by hand; read it in the build folder, `wgsl_h/`
 |---|---|---|
 | The game for WebGPU, natively | `WW2_WEBGPU=1 tools/dev/build` | `out/ww2-webgpu`: the same options as `out/ww2`; Dawn stands in for the browser. `WW2_LEAST=1` runs it as on a card with nothing beyond WebGPU's default limits and without BC7 |
 | The game for a browser | `tools/dev/build-web` | `out/web/`: `index.html`, `ww2.js`, `ww2.wasm` (5 MB) |
+| Keep a copy to play | `tools/webgpu/keep` | `out/play/`, with its data: work on the tree does not change it |
 | Play it here | `tools/webgpu/play` | A server on 127.0.0.1 and a Chromium or Chrome window with a profile of its own; both end when the window is closed. Arguments go to the game |
 | Test it without a screen | `uv run --with playwright tools/webgpu/browse.py --script tools/webgpu/mokra.txt --args "--trace"` | Orders, saves, reloads and opens again, with pictures in `shots/web/` |
 | The same in Firefox | `tools/webgpu/firefox.py` | What the page says, and a picture |
@@ -59,6 +60,7 @@ Dawn's bindings for Emscripten (`emdawn/`), Emscripten 7.0.5 (`emsdk/`).
 - **Threads.** The whole game runs in a worker (`PROXY_TO_PTHREAD`), with the canvas handed to it, and its helpers in more workers. A worker may wait, the page may not. The browser calls `App::step()` for each frame.
 - **The map.** `europe.map` (17 GB) and `europe.net` (2 GB) are read by HTTP ranges in blocks of 256 KB, the newest 64 MB kept in memory (`src/web/source.cpp`; natively `src/map/source.cpp` maps the file). The page's own thread fetches:
   a worker that fetched for itself and never returned to its loop kept every answer in memory, 200 MB for 16 seconds of flight. A block that does not come is asked for nine times, then the game stops with a message: the war is worked out from the map, so a hole in it may not be passed over.
+- **The models** (`models.pack`, 123 MB): shapes and tables (17 MB) load beside the reading of the war; the 18 pages of textures come while one plays, the page most used in the last picture first. Until then a model stands there in plain colours. Natively it works the same way.
 - **Small files** (30 MB: names, weather, orders of battle) come before the game starts and lie in memory.
 - **Saves** lie in the browser's storage for that address (IndexedDB), and are gone when the player clears it.
 - **Maths.** `src/maths` gives the same sine everywhere, or a war would part from its twin after some days.
@@ -68,7 +70,7 @@ Dawn's bindings for Emscripten (`emdawn/`), Emscripten 7.0.5 (`emsdk/`).
 | | |
 |---|---|
 | `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` on the page and what it loads | Without them a browser gives no shared memory, hence no threads |
-| Ranges: `206` with `Content-Range` for `europe.map` and `europe.net` | They are never loaded whole. Files of 17 GB must be allowed; many hosts for plain files stop at much less |
+| Ranges: `206` with `Content-Range` for `europe.map`, `europe.net` and `models.pack` | They are never loaded whole. Files of 17 GB must be allowed; many hosts for plain files stop at much less |
 | HTTPS, or 127.0.0.1 | WebGPU and shared memory exist nowhere else |
 | `files.json`: `[{"path": "map/europe.vec", "size": 12540411}, ...]`, all small files | The page loads what stands in it; `tools/webgpu/serve.py` makes it on the fly |
 | A long lifetime in the cache for the map (`Cache-Control: immutable` and a name with its version) | `serve.py` does not do that: it is for tests on one machine and listens on 127.0.0.1 only |
@@ -94,18 +96,18 @@ What we ask for beyond the least WebGPU promises (`src/web/device.cpp`, `src/ren
 | Chrome or Chromium on Linux as delivered | Not tested: WebGPU may need `--enable-unsafe-webgpu --enable-features=Vulkan`, which `tools/webgpu/play` gives |
 | Chrome and Edge on Windows and macOS, Safari, phones | Not tested: no such machine here. Phones probably lack the first or the third feature and the memory |
 
-Measured on that small card, 1280x720, 4 samples: 45 to 60 frames a second, 12 to 20 ms of the graphics card a frame, as natively. The processor needs 2 to 4 ms.
-The page takes 1.75 GB of memory, 1 GB of it the game's own.
+Measured on that small card, 1280x720, 4 samples: 45 to 60 frames a second, the graphics card the limit, and no slower than natively. The processor needs 2 to 4 ms.
+The page takes 1.8 GB of memory, 1.1 GB of it the game's own, and does not grow while one flies about. The title menu stands 17 seconds after the page opens (server on the same machine).
 
 ## What does not work yet, or is not known
 
-- **The models made in Blender** come to the browser whole and before the game starts, if `models.pack` lies with the map: some 60 MB more to wait for. They should come while one plays, what is in sight first.
-- **The war by companies** has been run in WebAssembly without a picture only (same hashes, about native speed), not in the page.
+- **The war by companies** has been run in WebAssembly without a picture only, not in the page: 21 days, up to 18 battles at once with 13,520 companies, on 4 threads, the same hashes as natively and about its speed; 1.2 GB of memory.
 - **Sound** is switched on in the page, but nobody has listened to it yet. It uses a way of the browser's that is going out of use (ScriptProcessorNode; SDL's choice).
-- **Keys**: some of ours are the browser's as well. Ctrl with 1 to 9 (control groups) changes the tab in a normal window; in the window `tools/webgpu/play` opens there are no tabs. F11 and F1 not tested.
-- **Resizing, full screen, screens with small pixels** (more than one real pixel to a CSS pixel): not tested.
+- **Keys**: the page keeps ours from the browser (groups with Ctrl and 1 to 9, F1, F11 for full screen, the wheel) and leaves it F5, F12, everything with Alt, and Ctrl with R, T, N, W, L, J, U, C, V. Tested in Chromium without a screen only: there it cannot be seen whether a real one gives up Ctrl+1 to 9.
+- **Screens with small pixels** (more than one real pixel to a CSS pixel): not tested. Changing the size of the window and full screen work.
+- **If the browser takes the graphics card away** the game stops and says so; it does not come back by itself.
 - **A hidden tab** gets no frames, so the war stands still there.
 - **Programs' options that wait for the graphics card**, `--shot`, `--bench` and `--play`, do not work in a page. `tools/webgpu/browse.py` stands in.
-- **Pictures** are not the same to the last bit as Vulkan's: at 14 km 0.16 % of the pixels differ, by 2 steps of 255 at most. (Native Vulkan against native WebGPU; two single pixels aside.)
+- **Pictures**: drawn in software, Vulkan's and WebGPU's are equal to the last pixel (`tools/dev/webgpu-test`, part of `tools/dev/check`). On the Radeon 0.16 % of the pixels differ, by 2 steps of 255 at most.
 - **A lost connection** ends the game with a message; what was not saved is gone.
 - **Nothing of this has been put on a real server**, and the credits do not show in the page yet.

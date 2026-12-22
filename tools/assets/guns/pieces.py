@@ -169,14 +169,18 @@ def dished(p, x, z, w, h, mat='paint', back=.18, t=.012):
     p.sheet(v, [(1, 0, 2, 3), (3, 2, 4, 5), (5, 4, 6, 7)], t, mat)
 
 
-def crew(g, *spots):
+def crew(g, *spots, clips=None):
     """Where men stand: (x, y) or (x, y, heading in degrees); without a heading they look at the breech. (x, y, heading, z) stands on the mount, and turns with it;
-    (x, y, heading, z, 'seat') sits there. Number 1 lays the gun, 2 is the man on its other side, 3 loads."""
+    (x, y, heading, z, 'seat') sits there. Number 1 lays the gun, 2 is the man on its other side, 3 loads; at the low guns 2 loads and 3 hands him the rounds.
+    clips: their movements (tools/assets/men/moves.py), else after the height of the bore, for which these were made: rounds at 0.70, 0.98, 1.26, 1.52 m."""
+    bore = next((p.origin.z for p in g.parts if p.name == 'barrel'), 0)
+    clips = clips or (() if not bore else ('ServeLow', 'LoadLow') if bore < .85 else ('Serve', 'Serve', 'Load') if bore < 1.15 else ('ServeHigh', 'ServeHigh', 'LoadHigh' if bore < 1.38 else 'LoadUp'))
     for i, q in enumerate(spots):
+        clip = 'LaySeat' if len(q) > 4 else clips[i] if i < len(clips) else ''
         if len(q) > 3:
-            a = radians(q[2]); g.place(('seat_' if len(q) > 4 else 'crew_') + str(i + 1), (q[0], q[1], q[3]), (cos(a), sin(a), 0), 'turret' if any(p.name == 'turret' for p in g.parts) else None); continue
+            a = radians(q[2]); g.place(('seat_' if len(q) > 4 else 'crew_') + str(i + 1), (q[0], q[1], q[3]), (cos(a), sin(a), 0), 'turret' if any(p.name == 'turret' for p in g.parts) else None, clip); continue
         a = radians(q[2]) if len(q) > 2 else math.atan2(-q[1], -.35 - q[0])
-        g.place(f'crew_{i + 1}', (q[0], q[1], 0), (cos(a), sin(a), 0))
+        g.place(f'crew_{i + 1}', (q[0], q[1], 0), (cos(a), sin(a), 0), None, clip)
 
 
 def wheels(g, draw, track, r, turn=True):

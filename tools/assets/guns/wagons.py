@@ -345,4 +345,4 @@ def browning(e):
 ALL = dict(hf1=(hf1, lambda: hf1('Wagon.1', 'boxes'), lambda: hf1('Wagon.2', 'hay')), hf7=(hf7,), polish=(polish, lambda: polish('WagonPolish.1', 'boxes'), lambda: polish('WagonPolish.2', 'hay')),
            peasant=(peasant, lambda: peasant('PeasantCart.1', 'hay'), lambda: peasant('PeasantCart.2', 'goods')), biedka=(biedka,), taczanka=(taczanka,))
 if __name__ == '__main__':
-    for f in [a for a in sys.argv if a in ALL] or ALL: check.run(*ALL[f])
+    for f in [a for a in sys.argv if a in ALL] or ALL: check.run(*ALL[f], size=2048 if len(ALL[f]) > 1 else 1024)       # three carts on one texture want a larger one

@@ -62,8 +62,6 @@ if(WW2_SANITIZE)
   if(WW2_SANITIZE MATCHES undefined)           # and numbers that do not fit where they go: every processor makes something else of them. What nobody has set is full of rubbish, not of zeros by luck
     list(APPEND OPT -ftrivial-auto-var-init=pattern -fsanitize=float-cast-overflow -fsanitize-recover=undefined,float-cast-overflow)
     add_link_options(-static-libasan -static-libubsan)
-  else()
-    add_link_options(-static-libtsan)
   endif()
   add_link_options(-fsanitize=${WW2_SANITIZE})
 endif()

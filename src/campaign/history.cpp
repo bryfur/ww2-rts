@@ -77,7 +77,12 @@ void Campaign::happen(size_t index) {
         // Its small partners do not count: the others judge the one who leads the attack.
         bool partner = false;
         for (int n : at_war_) partner |= friends(t.nation, uint8_t(n)) && n != t.nation && enemies(uint8_t(n), t.against) && nations[size_t(n)].start > a.start;
-        if (t.what == Turn::Enter && !partner) cabinets.states.attacked(cabinets.power[t.nation], cabinets.power[t.against]);
+        if (t.what == Turn::Enter && !partner) {
+            const int by = cabinets.power[t.nation], him = cabinets.power[t.against];
+            // Some do not take up arms at all, as Denmark did not: then nobody is shot, and the other marches in.
+            if (by >= 0 && him >= 0 && t.against != player && !cabinets.states.resists(him, by)) stops(t.against, true, false, nations[t.against].name + ": gives way within hours, and its army stays in barracks");
+            cabinets.states.attacked(by, him);
+        }
         rebuild();
         return;
     }

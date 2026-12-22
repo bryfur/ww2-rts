@@ -189,10 +189,21 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         if (!facts(i, t.at(i, "needs"), x.needs)) return false;
         d.troubles.push_back(x);
     }
+    if (!open("terms.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        static const std::map<std::string, Data::Ending::Kind> kinds = {{"title", Data::Ending::Title}, {"truce", Data::Ending::Truce}, {"arms", Data::Ending::Arms}, {"nothing", Data::Ending::Nothing}};
+        const std::string v = t.at(i, "victor"), l = t.at(i, "loser"), k = t.at(i, "kind"), q = t.at(i, "question");
+        Data::Ending e{v == "*" ? -1 : d.power(v), l == "*" ? -1 : d.power(l), Data::Ending::Nothing, q.empty() ? -1 : d.question(q), t.number(i, "after"), t.number(i, "price")};
+        if (!kinds.count(k) || (e.victor < 0 && v != "*") || (e.loser < 0 && l != "*")) return fail(i, "victor, loser or kind");
+        e.kind = kinds.at(k);
+        if ((e.kind == Data::Ending::Title) != (e.question >= 0)) return fail(i, "peace over which question?");
+        d.endings.push_back(e);
+    }
+    if (d.endings.size() > 255) { error = "too many endings"; return false; }
     if (!open("papers.tsv")) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
         const std::string id = t.at(i, "id");
-        if (d.row(id) < 0 && id != "order.day" && id != "order.offer" && id != "order.back") return fail(i, "a paper about no act");
+        if (d.row(id) < 0 && id != "order.day" && id != "order.offer" && id != "order.back" && id != "order.terms") return fail(i, "a paper about no act");
         if (t.at(i, "title").empty() || t.at(i, "text").empty()) return fail(i, "a paper without a title or a text");
         d.papers.push_back({id, t.at(i, "title"), t.at(i, "text")});
     }

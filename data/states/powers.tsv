@@ -19,8 +19,8 @@ CZ	Czechoslovakia	37	10	20	DE:10 PL:6 HU:8	0	100	10	0	FR	Mobilised in May and Se
 AT	Austria	20	0	10	DE:14	0	100	10	0	IT	Put down the rising of July 1934; Schuschnigg would not shed German blood in 1938
 BE	Belgium	40	5	30	DE:14	0	100	10	0		Fought in 1914; would fight again for its own soil only
 NL	Netherlands	45	5	30	DE:8	0	100	10	0		The same, without a war behind it
-LU	Luxembourg	0	0	10	DE:8	0	100	10	0		No army
-DK	Denmark	0	0	10	DE:8	0	100	10	0		The government of Stauning thought defence hopeless
+LU	Luxembourg	-30	0	10	DE:8	0	100	10	0		No army
+DK	Denmark	-25	0	10	DE:8	0	100	10	0		The government of Stauning thought defence hopeless
 NO	Norway	40	5	10	DE:5	0	100	10	0		Unready, and yet it refused on 9 April 1940
 SE	Sweden	40	5	20	DE:5 SU:8	0	100	10	0		
 FI	Finland	70	0	10	SU:18	0	60	10	0	SE	Refused in autumn 1939 with the mobilised army at its back, and did not believe that Moscow meant it

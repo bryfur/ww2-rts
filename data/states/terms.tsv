@@ -1,0 +1,21 @@
+# How a war can end before the last man has fought: what the stronger one is content with, and how low the other's firmness must have come before it asks for that. Read from the top, the first
+# row that fits counts. docs/prewar.md, section 5.7
+# firmness  as in section 5.1 when it was attacked, less what the war has cost it: 6 points for each tenth of its army, 12 for its capital (States::worn). Ours
+# kind      title: peace for the land of `question`, the rest is left alone. truce: an armistice, each stays where he stands, the army goes home. arms: the army lays down its arms and the
+#           country is occupied; its government may go abroad. nothing: he wants the whole country and offers nothing, so it is fought to the end
+# after     days of war before he is content with it
+# price     the firmness, in points, below which it asks. A province costs less pride than a country, so for that it asks sooner. Ours
+victor	loser	kind	question	after	price	reason
+DE	PL	nothing		0	0	Berlin and Moscow had divided the country between them before the war, and would not let a government in Warsaw live. Warsaw and Modlin gave up as towns
+SU	PL	nothing		0	0	The same
+SU	FI	title	karelia	60	60	Moscow wanted a government of its own in Helsinki until 29 January 1940, two months after the attack; then it let Stockholm know that it would talk. Peace on 12 March 1940
+SU	RO	title	bessarabia	0	60	What was asked for and no more. Ours; history knew no such war
+HU	RO	title	transylvania	0	60	The same
+BG	RO	title	dobruja	0	60	The same
+HU	CZ	title	southslovakia	0	60	The same
+PL	CZ	title	teschen	0	60	The same
+DE	LT	title	memel	0	60	The same
+DE	SU	nothing		0	0	A war against the people of that country, planned as such
+DE	FR	truce		0	45	Asked for on 17 June 1940, signed on 22 June. Berlin was content with it so that the fleet and the empire did not go on fighting from Africa
+IT	FR	truce		0	45	24 June 1940
+*	*	arms		0	30	The Netherlands on 14 May 1940, Belgium on the 28th, Norway on 10 June; Yugoslavia on 17 April 1941, the Greek armies on the 20th to 23rd

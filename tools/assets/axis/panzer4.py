@@ -14,21 +14,12 @@ R_ROAD = .235; AXLE = R_ROAD + THICK
 FENDER, ROOF = 1.235, 1.75
 
 
-def running_gear(v, spare=True):
-    y = TRACK_Y
-    road_wheel(v, 'wheel_l1', (WHEELS[0], y, AXLE), R_ROAD, .245, gap=.085, rubber=.20, dish=.022, hub=.27, sides=12, holes=8, hole_at=.56, hole_r=.085)
-    sprocket(v, 'wheel_l_drive', (*SPROCKET[:1], y, SPROCKET[1]), .405, .30, 20, windows=6, hub=.42, sides=14, face=.03)
-    spoked_idler(v, 'wheel_l_idler', (IDLER[0], y, IDLER[1]), .33, .24)
-    roller(v, 'wheel_l_top1', (ROLLERS[0], y, .96), .125, .20, 9)
-    for i, x in enumerate(WHEELS):
-        if i: v.copy(f'wheel_l{i + 1}', 'wheel_l1', (x, y, AXLE))
-        v.copy(f'wheel_r{i + 1}', 'wheel_l1', (x, -y, AXLE), True)
-    v.copy('wheel_r_drive', 'wheel_l_drive', (SPROCKET[0], -y, SPROCKET[1]), True); v.copy('wheel_r_idler', 'wheel_l_idler', (IDLER[0], -y, IDLER[1]), True)
-    for i, x in enumerate(ROLLERS):
-        if i: v.copy(f'wheel_l_top{i + 1}', 'wheel_l_top1', (x, y, .96))
-        v.copy(f'wheel_r_top{i + 1}', 'wheel_l_top1', (x, -y, .96), True)
-    way_ = [(IDLER[0], IDLER[1], .33)] + [(x, AXLE, R_ROAD) for x in (WHEELS[0], WHEELS[-1])] + [(SPROCKET[0], SPROCKET[1], .372)] + [(x, .96, .125) for x in reversed(ROLLERS)]
-    gear(v, way_, TRACK_Y, TRACK_W, PITCH, THICK, link_german)
+def gear_4(v):
+    running_gear(v, TRACK_Y,
+        (WHEELS, AXLE, lambda n, at: road_wheel(v, n, at, R_ROAD, .245, gap=.085, rubber=.20, dish=.022, hub=.27, sides=12, holes=8, hole_at=.56, hole_r=.085)),
+        (*SPROCKET, .372, lambda n, at: sprocket(v, n, at, .405, .30, 20, windows=6, hub=.42, sides=14, face=.03)),
+        (*IDLER, .33, lambda n, at: spoked_idler(v, n, at, .33, .24)),
+        ([(x, .96) for x in ROLLERS], .125, lambda n, at: roller(v, n, at, .125, .20, 9)), (TRACK_W, PITCH, THICK))
     h = v.part('hull')
     for s in h.mirror():
         for i in range(4):                                       # leaf springs in their brackets, two wheels each
@@ -194,7 +185,7 @@ def turret(v):
     v.place('seat_commander', (-.57, 0, z(.90)), (1, 0, 0), 'turret'); v.place('hatch_commander', (-.57, 0, z(.92)), (0, 0, 1), 'turret')
 
 
-def build(v): running_gear(v); hull(v); turret(v)
+def build(v): gear_4(v); hull(v); turret(v)
 
 
 if __name__ == '__main__': make('Pz4', build, 'german1939', seed=(3.1, .7, 0))

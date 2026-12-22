@@ -6,7 +6,7 @@
 
 namespace render {
 namespace {
-enum : uint32_t { kNames = 1, kModels, kLevels, kParts, kPlaces, kSkeletons, kClips, kPages = 11, kTasks = 14, kDepths = 15, kKicks = 16, kChain = 17, kJoints = 18, kSizes = 19, kShades = 20 };
+enum : uint32_t { kNames = 1, kModels, kLevels, kParts, kPlaces, kSkeletons, kClips, kPages = 11, kTasks = 14, kDepths = 15, kKicks = 16, kChain = 17, kJoints = 18, kSizes = 19, kShades = 20, kChunks = 21 };
 struct V3 { float x, y, z; };
 V3 turned(V3 v, const float a[3], float angle) {                    // about an axis of length 1
     const float c = std::cos(angle), s = std::sin(angle), d = (v.x * a[0] + v.y * a[1] + v.z * a[2]) * (1 - c);
@@ -16,7 +16,7 @@ V3 turned(V3 v, const float a[3], float angle) {                    // about an 
 
 void Pack::close() {
     file_.reset();
-    names.clear(), models.clear(), levels.clear(), parts.clear(), places.clear(), skeletons.clear(), clips.clear(), tasks.clear(), depths.clear(), kicks.clear(), chain.clear(), joints.clear(), shades.clear(), sizes.clear(), sections_.clear(), byName_.clear();
+    names.clear(), models.clear(), levels.clear(), parts.clear(), places.clear(), skeletons.clear(), clips.clear(), tasks.clear(), depths.clear(), kicks.clear(), chain.clear(), joints.clear(), shades.clear(), sizes.clear(), chunks.clear(), sections_.clear(), byName_.clear();
     pages = side = mips = 0;
 }
 
@@ -31,9 +31,14 @@ bool Pack::read(Large l, uint32_t index, void* to) const {
     const uint8_t* p = file_->read(s->at, size_t(s->packed), room);
     return p && ZSTD_decompress(to, size_t(s->full), p, size_t(s->packed)) == s->full;       // the checksum is looked at too
 }
+bool Pack::shapes(Vertex* v, uint16_t* i) const {
+    for (uint32_t k = 0; k < chunks.size(); ++k) if (!read(Vertices, k, v + chunks[k].vertex) || !read(Indices, k, i + chunks[k].index)) return false;
+    return true;
+}
 uint64_t Pack::size(Large l) const {
-    const Section* s = section(l, 0);
-    return s ? s->full : 0;
+    uint64_t n = 0;
+    for (auto& s : sections_) if (s.kind == l) n += s.full;
+    return n;
 }
 uint64_t Pack::pageBytes() const {
     uint64_t n = 0;
@@ -58,7 +63,7 @@ bool Pack::open(const std::string& file, std::string& error) {
     uint32_t version, count;
     uint64_t whole;
     std::memcpy(&version, head + 8, 4), std::memcpy(&count, head + 12, 4), std::memcpy(&whole, head + 16, 8);
-    if (version != kVersion) return no("of another version; run tools/assets/make --pack again");
+    if (version != kVersion && version != 2) return no("of another version; run tools/assets/make --pack again");
     const uint8_t* list = whole != file_->size() || count > 4096 ? nullptr : file_->read(32, count * sizeof(Section), room);
     if (!list) return no("not whole");
     sections_.resize(count);
@@ -84,6 +89,7 @@ bool Pack::open(const std::string& file, std::string& error) {
     kicks.resize(clips.size(), -1), tasks.resize(places.size(), 0), depths.resize(models.size(), 0), sizes.resize(models.size(), 1);
 
     // Whatever points somewhere must point inside.
+    if (!section(kChunks, 0) || !table(kChunks, chunks)) chunks = {{0, uint32_t(size(Vertices) / sizeof(Vertex)), 0, uint32_t(size(Indices) / 2)}};       // an older file
     const uint64_t nv = size(Vertices) / sizeof(Vertex), ni = size(Indices) / 2, np = size(Poses) / 48;
     bool good = !names.empty() && !names.back() && mips && mips < 12 && side >> (mips - 1) >= 4;
     auto named = [&](uint32_t n) { good &= n < names.size(); };
@@ -102,6 +108,14 @@ bool Pack::open(const std::string& file, std::string& error) {
     for (auto& s : tasks) named(s);
     for (auto& s : chain) named(s.from), named(s.to);
     for (uint32_t k = 0; k < pages; ++k) for (Large l : {Base, Surface}) { auto* s = section(l, k); good &= s && s->full == pageBytes(); }
+    uint64_t v = 0, i = 0;
+    for (uint32_t k = 0; k < chunks.size(); ++k) {                      // one behind the other, and each level within one
+        const Chunk& c = chunks[k];
+        const Section *a = section(Vertices, k), *b = section(Indices, k);
+        good &= a && b && c.vertex == v && c.index == i && a->full == c.vertices * sizeof(Vertex) && b->full == c.indices * 2ull;
+        v += c.vertices, i += c.indices;
+    }
+    good &= v == nv && i == ni;
     if (!good) return no("damaged");
     sides();
     for (size_t i = 0; i < models.size(); ++i) byName_[text(models[i].name)] = int(i);
@@ -165,6 +179,12 @@ int Pack::clip(int skeleton, std::string_view name) const {
     return -1;
 }
 
+// As in shaders/models_vertex.glsl: a ship's turrets rest looking ahead, astern or abeam, and turn from there to one bearing.
+static float trained(const Pack::Part& o, float bearing) {
+    float a = bearing - std::atan2(o.ahead[1], o.ahead[0]);
+    a -= 6.2831853f * std::round(a / 6.2831853f);
+    return std::clamp(a, o.least, o.most) * std::clamp(1 - std::max(o.least - a, a - o.most) * 3, 0.0f, 1.0f);
+}
 bool Pack::place(int model, std::string_view name, const Pose& q, float at[3], float ahead[3]) const {
     if (model < 0) return false;
     const Model& m = models[size_t(model)];
@@ -176,7 +196,7 @@ bool Pack::place(int model, std::string_view name, const Pose& q, float at[3], f
             const Part& o = parts[m.part + uint32_t(i)];
             v = {v.x - o.pivot[0], v.y - o.pivot[1], v.z - o.pivot[2]};
             if (o.moves == Turret || o.moves == Elevates) {
-                const float a = std::clamp(o.moves == Turret ? q.aim : q.pitch, o.least, o.most) * (1 - q.stow);
+                const float a = (o.moves == Turret && m.kind == Ship ? trained(o, q.aim) : std::clamp(o.moves == Turret ? q.aim : q.pitch, o.least, o.most)) * (1 - q.stow);
                 v = turned(v, o.axis, a), d = turned(d, o.axis, a);
             } else if (o.moves == Barrel) {
                 const float b = o.size * q.recoil;

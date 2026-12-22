@@ -77,7 +77,7 @@ int main(int argc, char** argv) {
     double fastest = 0, offLine = 0;
     std::string who;
     for (int first : from < 0 ? std::vector<int>{0, 9} : std::vector<int>{from}) {
-    while (c.hour < first * 24) c.step();
+    while (c.since() < first * 24) c.step();
     seen.clear();
     for (size_t i = 0; i < c.units.size(); ++i) if (watch.empty() ? int(i) % (first == from ? every : first ? every * 2 + 21 : every) == 0 && !c.units[i].gone_() : c.units[i].name.find(watch) != std::string::npos) {
         std::vector<std::string> n;

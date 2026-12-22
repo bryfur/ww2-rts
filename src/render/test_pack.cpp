@@ -4,6 +4,7 @@
 #include "pack.cpp"
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 
 int main(int argc, char** argv) {
     using render::Pack;
@@ -47,7 +48,7 @@ int main(int argc, char** argv) {
             if (!q.open(tmp, error)) return true;
             std::vector<uint8_t> b;
             bool good = true;
-            for (auto l : {Pack::Vertices, Pack::Indices, Pack::Poses}) b.resize(q.size(l)), good &= b.empty() || q.read(l, 0, b.data());
+            for (auto l : {Pack::Vertices, Pack::Indices, Pack::Poses}) for (uint32_t k = 0; k < (l == Pack::Poses ? 1 : q.chunks.size()); ++k) b.resize(q.size(l)), good &= b.empty() || q.read(l, k, b.data());
             b.resize(q.pageBytes());
             for (uint32_t k = 0; k < q.pages; ++k) good &= q.read(Pack::Base, k, b.data()) && q.read(Pack::Surface, k, b.data());
             return !good;
@@ -58,7 +59,7 @@ int main(int argc, char** argv) {
     }
     std::vector<uint16_t> index(p.size(Pack::Indices) / 2);
     std::vector<Pack::Vertex> vertex(p.size(Pack::Vertices) / sizeof(Pack::Vertex));
-    if (!p.read(Pack::Indices, 0, index.data()) || !p.read(Pack::Vertices, 0, vertex.data())) fail("meshes cannot be read");
+    if (!p.shapes(vertex.data(), index.data())) fail("meshes cannot be read");
     size_t triangles[4] = {};
     for (auto& m : p.models) {
         const std::string name = p.text(m.name);
@@ -76,6 +77,28 @@ int main(int argc, char** argv) {
         bool fires = false;                                     // limbers and nets are of the same class
         for (uint32_t k = 0; k < m.parts; ++k) fires |= p.parts[m.part + k].moves == Pack::Elevates || p.parts[m.part + k].moves == Pack::Barrel;
         if (!fires) continue;
+        if (m.kind == Pack::Ship) for (uint32_t k = 0; k < m.places; ++k) {     // each gun that can bear points where all are told to, rises and comes back
+            const Pack::Place& q = p.places[m.place + k];
+            const char* what = p.text(q.name);
+            if (std::strncmp(what, "muzzle", 6)) continue;
+            int turret = q.part;
+            while (turret >= 0 && p.parts[m.part + uint32_t(turret)].moves != Pack::Turret) turret = p.parts[m.part + uint32_t(turret)].parent;
+            if (turret < 0) continue;                           // in the ship's side
+            const Pack::Part& t = p.parts[m.part + uint32_t(turret)];
+            const float rest = std::atan2(q.ahead[1], q.ahead[0]);
+            auto turn = [](float a) { return a - 6.2831853f * std::round(a / 6.2831853f); };
+            if (std::fabs(turn(rest - std::atan2(t.ahead[1], t.ahead[0]))) > 0.02f) { fail(name + ": " + what + " does not look where its turret does"); continue; }
+            for (int s = 0; s < 24; ++s) {
+                const float bearing = float(s) * 0.2618f - 3.1f, off = turn(bearing - rest);
+                p.place(p.find(name), what, {bearing, 0, 0, 0}, at, ahead);
+                const float looks = std::atan2(ahead[1], ahead[0]);
+                if (off > t.least && off < t.most ? std::fabs(turn(looks - bearing)) > 0.02f : (off < t.least - 0.34f || off > t.most + 0.34f) && std::fabs(turn(looks - rest)) > 0.02f) { fail(name + ": " + what + " looks to " + std::to_string(looks) + ", told " + std::to_string(bearing)); break; }
+                p.place(p.find(name), what, {bearing, 0.3f, 0, 0}, up, ahead);
+                if (up[2] < at[2] - 0.001f) { fail(name + ": " + what + " sinks when it should rise"); break; }
+                p.place(p.find(name), what, {bearing, 0, 1, 0}, up, ahead);
+                if ((up[0] - at[0]) * ahead[0] + (up[1] - at[1]) * ahead[1] > 0.001f) { fail(name + ": " + what + " recoils forward"); break; }
+            }
+        }
         if (m.kind == Pack::Gun && !p.place(p.find(name), "muzzle", {}, at, ahead)) fail(name + " is a gun without a muzzle");
         else if (m.kind == Pack::Gun && ahead[0] < 0.2f) fail(name + " does not point forward");
         else if (m.kind == Pack::Gun && p.place(p.find(name), "muzzle", {0, 0.3f, 0, 0}, up, nullptr) && up[2] < at[2] - 0.001f) fail(name + ": its muzzle sinks when it should rise");

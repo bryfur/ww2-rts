@@ -20,4 +20,4 @@ const vec3 DYES[16] = vec3[16](vec3(1), vec3(1.02, 1.0, .94), vec3(1.03, .97, .8
 layout(set = 1, binding = 0, std430) readonly buffer Instances { Instance i[]; } instances;
 CONSTANTS { uint level, sun; };
 #endif
-const uint HOUSE = 5u, TREE = 6u;
+const uint HOUSE = 5u, TREE = 6u, SHIP = 9u;

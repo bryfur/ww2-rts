@@ -236,6 +236,7 @@ void Terrain::upload(double time) {
                     resident_.erase(o.key), o = Slot{};
                 }
                 thingOwner_[f] = s, t.things = f;
+                if (worn) t.kept = g.tile->things, worn(uint32_t(g.key & 0xffffff), uint32_t(g.key >> 24 & 0xffffff), g.tile->things), t.shown = g.tile->things;
                 size_t bytes = std::min<size_t>(g.tile->things.size(), kThingMax) * sizeof(Thing);
                 gpu_->write(things_, uint64_t(f) * kThingMax * sizeof(Thing), g.tile->things.data(), bytes);
                 std::copy(std::begin(g.tile->count), std::end(g.tile->count), t.count);
@@ -246,6 +247,27 @@ void Terrain::upload(double time) {
     std::lock_guard l(mutex_);
     for (auto& g : take) if (spare_.size() < 48) spare_.push_back(std::move(g.tile));
     wake_.notify_all();
+}
+
+void Terrain::reworn(uint64_t tile) {
+    const auto it = resident_.find(key(kThings, uint32_t(tile), uint32_t(tile >> 32)));
+    if (it == resident_.end() || !worn) return;
+    Slot& t = slots_[size_t(it->second)];
+    if (t.things < 0 || t.kept.empty()) return;
+    std::vector<Thing> now = t.kept;
+    worn(uint32_t(tile), uint32_t(tile >> 32), now);
+    const size_t n = std::min<size_t>(now.size(), size_t(kThingMax));
+    for (size_t i = 0; i < n; ++i) if (std::memcmp(&now[i], &t.shown[i], sizeof(Thing))) gpu_->write(things_, (uint64_t(t.things) * kThingMax + i) * sizeof(Thing), &now[i], sizeof(Thing));
+    t.shown = std::move(now);
+}
+
+bool Terrain::under(double x, double y, Under& u) const {
+    for (int l = kFinest; l >= 0; --l) {
+        const double s = tileSize(l), i = std::floor((x - kX0) / s), j = std::floor((y - kY0) / s);
+        if (i < 0 || j < 0 || i >= (1 << l) || j >= (1 << l)) return false;
+        if (auto it = resident_.find(key(l, uint32_t(i), uint32_t(j))); it != resident_.end()) return u = {uint32_t(it->second), kX0 + i * s, kY0 + j * s, float(s)}, true;
+    }
+    return false;
 }
 
 float Terrain::groundAt(double x, double y) const {

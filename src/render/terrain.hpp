@@ -35,6 +35,11 @@ public:
     void init(Gpu& gpu, map::World& world, Format colour, Format depth, int samples);
     // Houses and trees from the file of models, where it has them. Before the first prepare().
     void plant(render::Models* m, const render::Planting* p) { models_ = m, planting_ = p; }
+    const render::Planting* planting() const { return planting_; }
+    // What the war has done to houses and trees: `worn` changes the things of a tile of level map::kThings in place, never
+    // how many there are or their order. Before the first prepare(); then reworn() for a tile (y << 32 | x) in which something changed.
+    std::function<void(uint32_t x, uint32_t y, std::vector<map::Thing>&)> worn;
+    void reworn(uint64_t tile);
     void shutdown();
     ~Terrain() { shutdown(); }
     // Chooses tiles and copies newly loaded ones to the GPU. Call before rendering starts.
@@ -47,6 +52,9 @@ public:
     Textures land() const { return land_; }         // the set of shaders/land.glsl: the shadow map is in it
     Textures sunless() const { return sunless_; }   // for the sun's own pass, where the shadow map may not be bound: binding 0 only, the heights
     float groundAt(double x, double y) const;       // metres; the very surface that is drawn, of the finest tile loaded there
+    // Where the finest tile loaded at a place lies in the land's textures: its layer, south-west corner on the map and side, metres.
+    struct Under { uint32_t layer = 0; double x = 0, y = 0; float size = 0; };
+    bool under(double x, double y, Under& u) const;
     bool settled() const { return pending_ == 0 && fading_ == 0 && bridges_.settled(); }     // everything wanted is in
 
     FrameData frame{};
@@ -72,6 +80,7 @@ private:
         uint32_t count[map::kThingKinds] = {};
         int things = -1;                // slot in the thing buffer
         bool bare = false;              // it has houses and trees, and there was no slot for them
+        std::vector<map::Thing> kept, shown;        // as the map has them, and as the buffer does, if anything may wear them
         render::Planted planted;        // those of them drawn as models from Blender
         float ground[kSide * kSide];    // the heights of its mesh, for the CPU
     };

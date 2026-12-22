@@ -21,6 +21,14 @@ vec3 carried(uint bone, vec4 p, inout vec3 n) {
     n = vec3(dot(x.xyz, n), dot(y.xyz, n), dot(z.xyz, n));
     return vec3(dot(x, p), dot(y, p), dot(z, p));
 }
+// Turrets of a ship look different ways at rest, and one bearing from the bow is for all: each turns there from where it rests, and goes back to
+// rest when that lies outside its arc, on its way there within a third of a radian. As Pack::place() has it.
+float trained(Part q, float bearing) {
+    float a = bearing - atan(q.ahead.y, q.ahead.x);
+    a -= 6.2831853 * round(a / 6.2831853);
+    float over = max(q.least - a, a - q.most);
+    return clamp(a, q.least, q.most) * clamp(1.0 - over * 3.0, 0.0, 1.0);
+}
 vec2 about(vec2 v, vec2 c, float a) { v -= c; return c + vec2(v.x * cos(a) - v.y * sin(a), v.x * sin(a) + v.y * cos(a)); }
 // Chest and head turn towards what he looks at, about the upright through their joints; weapon and hands go with the chest.
 void turned(uint bone, Shape m, vec2 spine, vec2 head, vec2 bend, inout vec3 p, inout vec3 n) {
@@ -96,7 +104,7 @@ void main() {
             if (q.moves == TRACK || q.moves == WHEEL) sprung = false;
             p -= q.pivot;
             float a = 0.0;
-            if (q.moves == TURRET) a = clamp(aim.x, q.least, q.most) * (1.0 - state.y);
+            if (q.moves == TURRET) a = (m.kind == SHIP ? trained(q, aim.x) : clamp(aim.x, q.least, q.most)) * (1.0 - state.y);
             else if (q.moves == GUN) a = clamp(aim.y, q.least, q.most) * (1.0 - state.y);
             else if (q.moves == WHEEL) a = made / max(q.size, 0.05);
             else if (q.moves == SCREW) a = i.roll;
@@ -129,9 +137,10 @@ void main() {
     // What throws the shadow is a coarser shape, whose surface may lie a little above the finer one: it steps back from the sun.
     if (sun == 1u) vPos -= frame.sun * i.scale * (m.kind == TREE ? 1.1 : clamp(0.012 * max(ext.x, ext.y), 0.0, 0.10));
     vNormal = r * n;
-    vUv = vec3(l.corner + l.size * unpackUnorm2x16(v.uv), l.page == ~0u ? -1.0 : float(l.page));       // below 0: its textures have not come yet
+    vUv = vec3(l.corner + l.size * unpackUnorm2x16(v.uv), l.page == ~0u ? -1.0 : float(l.page) + 0.25);       // below 0: its textures have not come yet; and a quarter, for on its way across the triangle
+                                                        // 12 may become 11.99999, and WebGPU cuts where Vulkan rounds
     if (m.kind == 2u || m.kind == 3u) vTone.a = p.z;        // for the dirt, how high on the thing
-    vWhat = uvec4(m.kind | (i.state >> 16 & 0xffu) << 8 | (i.state >> 24 & 0xfu) << 16, i.tint, i.paint, 0u);
+    vWhat = uvec4(m.kind | (i.state >> 16 & 0xffu) << 8 | (i.state >> 24 & 0xfu) << 16, i.tint, i.paint, floatBitsToUint(at.z));
     gl_Position = (sun == 1u ? frame.sunView : frame.viewProj) * vec4(vPos, 1.0);
     if (m.bones == 0u && (i.lost >> min(one, 31u) & 1u) != 0u) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);        // a part that is gone
 }

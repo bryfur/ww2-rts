@@ -53,7 +53,7 @@ def fitting(f):
 
 class Mesh:
     def __init__(self, name, origin=(0, 0, 0)):
-        self.name, self.origin = name, V(origin)
+        self.name, self.origin, self.turn = name, V(origin), 0.0        # turn: where a part looks at rest, radians from ahead: the after turret of a ship
         self.v, self.f, self.mat, self.smooth, self.plate, self.size = [], [], [], [], [], []
         self.m = Matrix.Identity(4)
         self.material, self.rivet, self.next = 'paint', 0.0, None
@@ -323,7 +323,7 @@ class Mesh:
         if level == 2 and getattr(self, 'mid', None): pick, most = sorted(self.mid), None
         used = sorted({j for i in pick for j in self.f[i]}); at = {j: k for k, j in enumerate(used)}
         me = bpy.data.meshes.new(self.name)
-        me.from_pydata([self.v[j] - o for j in used], [], [[at[j] for j in self.f[i]] for i in pick])
+        back = Matrix.Rotation(-self.turn, 3, 'Z'); me.from_pydata([back @ (self.v[j] - o) if self.turn else self.v[j] - o for j in used], [], [[at[j] for j in self.f[i]] for i in pick])
         names = sorted({self.mat[i] for i in pick})
         for n in names: me.materials.append(materials[n])
         slot = {n: i for i, n in enumerate(names)}
@@ -360,7 +360,7 @@ class Model:
         self.parts, self.parent, self.copies, self.places, self.props = {}, {}, [], [], {}
 
     def part(self, name, origin=(0, 0, 0), parent=None, **props):
-        self.parts[name] = m = Mesh(name, origin); m.model = self; self.parent[name] = parent; self.props[name] = props
+        self.parts[name] = m = Mesh(name, origin); m.model = self; self.parent[name] = parent; m.turn = props.pop('turn', 0.0); self.props[name] = props
         return m
 
     def same(self, name, of, origin, turn=0, parent='hull', mirror=False):
@@ -379,13 +379,16 @@ class Model:
         root = bpy.data.collections.new(self.name); root['kind'] = self.kind; [root.__setitem__(k, v) for k, v in self.flags.items()]; bpy.context.scene.collection.children.link(root)
         c = bpy.data.collections.new(self.name + '_0'); root.children.link(c)
         parent, origin, obs = dict(self.parent), {n: m.origin for n, m in self.parts.items()}, {}
+        rests = lambda n: self.parts[n].turn if n in self.parts else 0.0; stands = lambda n: Matrix.Translation(origin[n]) @ Matrix.Rotation(rests(n), 4, 'Z')
         def put(n, data, coll, suffix=''):
             ob = bpy.data.objects.new(n + suffix, data); ob['part'] = n; coll.objects.link(ob); return ob
         for n, m in self.parts.items(): obs[n] = put(n, m.data(self.materials), c)
         for n, of, o, turn, p in self.copies:
             obs[n] = put(n, obs[of].data, c); obs[n].rotation_euler = (0, 0, turn); origin[n], parent[n] = o, p
         for n, p in parent.items():
-            obs[n].location = origin[n] - (origin[p] if p else V((0, 0, 0)))
+            if n in self.parts and (rests(n) or p and rests(p)):        # it looks another way than what carries it
+                obs[n].matrix_basis = (stands(p).inverted() if p else Matrix()) @ stands(n)
+            else: obs[n].location = origin[n] - (origin[p] if p else V((0, 0, 0)))
             if p: obs[n].parent = obs[p]
             for k, x in self.props.get(n, {}).items(): obs[n][k] = x
             if n in self.parts and -1 in self.parts[n].deep:
@@ -393,7 +396,9 @@ class Model:
             if n.startswith(('wheel_', 'spare_')): obs[n]['radius'] = max(math.hypot(v.co.x, v.co.z) for v in obs[n].data.vertices)
         for n, o, p, turn in self.places:
             e = bpy.data.objects.new(n, None); c.objects.link(e); e.empty_display_size = .2
-            e.parent = obs[p]; e.location = o - origin[p]; e.rotation_euler = (0, 0, turn)
+            e.parent = obs[p]
+            if rests(p): e.matrix_basis = stands(p).inverted() @ Matrix.Translation(o) @ Matrix.Rotation(turn, 4, 'Z')
+            else: e.location = o - origin[p]; e.rotation_euler = (0, 0, turn)
         self.objects, self.levels = obs, {0: c}
         for level, most in self.FAR.items():
             f = bpy.data.collections.new(f'{self.name}_{level}'); root.children.link(f); self.levels[level] = f; count = {}
@@ -413,7 +418,7 @@ class Model:
                         q = min(q, 130 - 15 * (len([1 for c in self.copies if c[0].startswith('wheel_')]) + len([1 for k in self.parts if k.startswith('wheel_')])) - (32 if 'turret' in self.parts else 0))
                     me = m.data(self.materials, level, self.most.get((n, level), q))
                 else: continue
-                ob = put(n, me, f, f'_lod{level}'); ob.location = origin[n]; count[n] = sum(len(p.vertices) - 2 for p in me.polygons)
+                ob = put(n, me, f, f'_lod{level}'); ob.location = origin[n]; ob.rotation_euler = (0, 0, rests(n)); count[n] = sum(len(p.vertices) - 2 for p in me.polygons)
                 for n2, of, o, turn, p in self.copies:
                     if of == n and (level == 1 or n.startswith(('wheel_', 'spare_')) and (not self.slab or n in self.free)): ob = put(n2, me, f, f'_lod{level}'); ob.location = o; ob.rotation_euler = (0, 0, turn); count[n] += len(me.loop_triangles)
             print(f'   level {level}: {sum(count.values())}', count)

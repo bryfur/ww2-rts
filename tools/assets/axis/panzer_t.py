@@ -1,6 +1,7 @@
 """The Czech tanks in German service: Panzer 35(t) (Skoda LT vz. 35) and Panzer 38(t) Ausf. A (CKD LT vz. 38); Poland, September 1939. All plates riveted."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
+import crosses
 from parts import *
 up = (1, 0, 0)
 
@@ -50,11 +51,10 @@ def t35(v):
         with on(h, (1.62, -.80, 1.08), (1.62, .80, 1.08), (1.47, -.80, 1.47), (.5, .5)):
             with h.at(T(-.38, .02, 0)): h.slab(.36, .20, .02, .02, lod=0); visor(h, .22, .08, .035)                   # the driver sits on the right
             with h.at(T(.36, .0, 0)): h.lathe([(0, .13), (.04, .125), (.09, .09), (.10, 0)], v.seg(12), lod=0); h.tube([(0, 0, .08), (0, 0, .42)], .022, 6, 'steel', 0)
-            h.cross(.24)
         with on(h, (2.12, -.70, .92), (2.12, .70, .92), (1.62, -.70, 1.09), (.5, .5)): hatch(h, .56, .34, .014, .03, 'up'); h.row((-.3, -.2), (.3, -.2), 6)
         for s in h.mirror():
             with h.at(frame((2.13, .46, .80), (1, 0, 0))): tow_shackle(h)
-            with h.at(frame((-.95, .802, 1.25), (0, 1, 0))): h.cross(.24)
+            with h.at(frame((-.95, .802, 1.25), (0, 1, 0))): h.cross(.24, of=1940)
             with h.at(frame((.95, .802, 1.28), (0, 1, 0))): slit(h, .12)
         with h.at(frame((1.12, -.42, 1.47), (0, 0, 1), up)): hatch(h, .46, .40, .016, .02, 'right')
         with h.at(frame((-1.02, 0, 1.47), (0, 0, 1), up)):
@@ -72,6 +72,8 @@ def t35(v):
         antenna(v, 'antenna', (1.52, .72, 1.40), 1.7)
     # Places for the game's numbers (digits.py): height in cm, style 1 = the small black plate of 1939. That every tank had it on both sides and behind is an assumption
     for a, s in (('a', 1), ('b', -1)): v.place(f'number_{a}_14_1', (-.20, s * .802, 1.32), (0, s, 0))
+    if L < 2:
+        with h.at(frame((-2.222, .44, .82), (-1, 0, 0))): h.cross(.20, of=1940)
     v.place('number_c_14_1', (-2.23, .52, .925), (-1, 0, .1))
     v.place('exhaust', (-2.38, -.4, .84), (-1, 0, 0)); v.place('smoke', (-1.7, 0, 1.3), (0, 0, 1)); v.place('hitch', (-2.25, 0, .6), (-1, 0, 0)); v.place('seat_driver', (1.12, -.42, 1.47))
     t_turret(v, .10, 1.485, [(.80, .52), (.55, .66), (-.25, .68), (-.79, .50)], [(.70, .50), (.50, .60), (-.25, .62), (-.70, .46)], .54, (.12, .22), .355, .24, .235, 1.18, 'skoda')
@@ -105,10 +107,10 @@ def t38(v):
         for s in h.mirror(): riveted(h, (1.22, .86, 1.10), (-.60, .86, 1.03), (1.14, .84, 1.44), rows=(.33, .66))
         with on(h, (1.46, -.74, 1.08), (1.46, .10, 1.08), (1.38, -.72, 1.42), (.5, .5)): h.slab(.40, .19, .02, .02, lod=0); visor(h, .26, .08, .035)
         with on(h, *(((1.22, .10, 1.08), (1.22, .86, 1.08), (1.14, .10, 1.44)) if v.mark != 'E' else ((1.46, .06, 1.08), (1.46, .80, 1.08), (1.38, .06, 1.42))), (.5, .5)): h.lathe([(0, .12), (.04, .115), (.09, .08), (.10, 0)], v.seg(12), lod=0); h.tube([(0, 0, .08), (0, 0, .40)], .022, 6, 'steel', 0)
-        with on(h, (2.06, -.72, .90), (2.06, .72, .90), (1.40, -.72, 1.10), (.5, .5)): hatch(h, .52, .40, .014, .03, 'up'); h.cross(.22, z=.018)
+        with on(h, (2.06, -.72, .90), (2.06, .72, .90), (1.40, -.72, 1.10), (.5, .5)): hatch(h, .52, .40, .014, .03, 'up')
         for s in h.mirror():
             with h.at(frame((2.07, .46, .78), (1, 0, 0))): tow_shackle(h)
-            with h.at(frame((.30, .862, 1.25), (0, 1, .02))): h.cross(.24)
+            with h.at(frame((.30, .862, 1.25), (0, 1, .02))): h.cross(.24, of=1940)
             with h.at(frame((.92, .862, 1.27), (0, 1, .02))): slit(h, .12)
         with h.at(frame((.92, -.38, 1.44), (0, 0, 1), up)): hatch(h, .44, .38, .016, .02, 'right')
         with on(h, (-1.72, .62, 1.39), (-1.72, -.62, 1.39), (-.59, .66, 1.43), (.5, .5)):
@@ -125,6 +127,8 @@ def t38(v):
         antenna(v, 'antenna', (1.05, .72, 1.44), 1.7)
     # Places for the game's numbers (digits.py): height in cm, style 1 = the small black plate of 1939. That every tank had it on both sides and behind is an assumption
     for a, s in (('a', 1), ('b', -1)): v.place(f'number_{a}_14_1', (-.25, s * .862, 1.27), (0, s, .02))
+    if L < 2:
+        with h.at(frame((-2.022, .44, .82), (-1, 0, 0))): h.cross(.20, of=1940)
     v.place('number_c_14_1', (-2.03, 0, .80), (-1, 0, 0))
     v.place('exhaust', (-2.2, -.3, 1.3), (-1, 0, .4)); v.place('smoke', (-1.3, 0, 1.45), (0, 0, 1)); v.place('hitch', (-2.1, 0, .6), (-1, 0, 0)); v.place('seat_driver', (.92, -.38, 1.44))
     t_turret(v, .02, 1.455, [(.86, .46), (.60, .62), (-.30, .66), (-.87, .46)], [(.78, .44), (.55, .56), (-.30, .60), (-.76, .42)], .53, (.16, .20), .34, .22, .245, 1.32, 'ckd')
@@ -162,7 +166,8 @@ def t_turret(v, TX, Z, base, roof, H, cup, cr, ch, gz_, reach, make_):
                 with on(t, A, B, C, (.45, .6)): slit(t, .10)
     riveted(t, (TX + base[0][0], -base[0][1], Z), (TX + base[0][0], base[0][1], Z), (TX + roof[0][0], -roof[0][1], Z + front), .085, .025, .010, d=(TX + roof[0][0], roof[0][1], Z + front))
     riveted(t, (TX + base[3][0], base[3][1], Z), (TX + base[3][0], -base[3][1], Z), (TX + roof[3][0], roof[3][1], Z + H), .085, .025, .010, d=(TX + roof[3][0], -roof[3][1], Z + H))
-    with on(t, (TX + base[3][0], base[3][1], Z), (TX + base[3][0], -base[3][1], Z), (TX + roof[3][0], roof[3][1], Z + H), (.5, .5)): t.cross(.24)
+    with on(t, (TX + base[3][0], base[3][1], Z), (TX + base[3][0], -base[3][1], Z), (TX + roof[3][0], roof[3][1], Z + H), (.5, .5)): t.cross(.32)
+    with on(t, (TX + base[0][0], -base[0][1], Z), (TX + base[0][0], base[0][1], Z), (TX + roof[0][0], -roof[0][1], Z + front), (.86, .66)): t.cross(.22)
     with t.at(T(TX + cx, cy, Z + H)):
         for a in (0, 90, 180, 270):
             with t.at(R('Z', a), frame((cr * 1.01, 0, ch * .36), (1, 0, 0))): t.box(-.09, .09, -.035, .035, -.01, .025, 'paint', 0, 'z-'); t.box(-.07, .07, -.010, .010, .025, .027, 'gap', -1, 'z-')
@@ -172,4 +177,4 @@ def t_turret(v, TX, Z, base, roof, H, cup, cr, ch, gz_, reach, make_):
     with t.at(frame((TX - .45, -.22, Z + H), (0, 0, 1), up)): t.row((-.12, 0), (.12, 0), 4); t.rect(.34, .30)
 
 
-KINDS = {'Pz38B': (lambda v: t38(v.of('B')), 'german1940', (3, 6, 2)), 'Pz38E': (lambda v: t38(v.of('E')), 'german1940', (8, 1, 5)), 'Pz35': (t35, 'german1939', (3.9, 1.6, .5)), 'Pz38': (t38, 'german1939', (7.2, 5.9, .4))}
+KINDS = {'Pz38B': (lambda v: t38(v.of('B')), 'german1939', (3, 6, 2)), 'Pz38E': (lambda v: t38(v.of('E')), 'german1940', (8, 1, 5)), 'Pz35': (t35, 'german1939', (3.9, 1.6, .5)), 'Pz38': (t38, 'german1939', (7.2, 5.9, .4))}

@@ -125,20 +125,20 @@ void Labels::peace() {
     for (auto& c : world_->countries) if (world_->holdsLand(c.id)) lands_.push_back({c.name, "", c.x, c.y, c.reach});
 }
 
-void Labels::follow(const campaign::Campaign* war) {
+void Labels::follow(const campaign::Campaign* war, int which) {
     if (const uint32_t now = world_->ownerChanges(); now != owners_) { owners_ = now; if (war) version_ = -1, owner_.clear(); else peace(); }        // whoever changed hands: worked out anew, the war is the same
     if (!war) { if (war_) war_ = nullptr, peace(); return; }
     if (busy_.valid()) {
         if (busy_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;       // whatever has changed since comes next
         std::vector<Land> done = busy_.get();
-        if (war == war_) move(std::move(done));
+        if (which == which_) move(std::move(done));
     }
     const int day = war->hour / 24;
-    if (war == war_ && war->version == version_ && day == day_) return;
-    const bool fresh = war != war_;
+    const bool fresh = war != war_ || which != which_;
+    if (!fresh && war->version == version_ && day == day_) return;
     version_ = war->version;
     if (!fresh && day == day_ && war->owner == owner_ && war->law == law_) return;                // something else has changed
-    war_ = war, day_ = day, owner_ = war->owner, law_ = war->law;
+    war_ = war, which_ = which, day_ = day, owner_ = war->owner, law_ = war->law;
     if (fresh) fading_.clear();
     auto job = std::make_shared<Job>(Job{war->ground, owner_, law_, world_->countries, lands_, day});
     if (fresh) move(work(*job));                                // a war begins or is loaded: at once

@@ -18,14 +18,14 @@ const Land::Tile* Land::tile(double x, double y) const {
 std::shared_ptr<Land::Tile> Land::read(map::World& world, int64_t tx, int64_t ty, std::shared_ptr<const physics::Left> left, std::shared_ptr<const Tile> old) {
     auto out = std::make_shared<Tile>();
     const float side = float(kSide);
-    if (old) out->things = old->things, out->cover = old->cover;
+    if (old) out->things = old->things, out->cover = old->cover, out->look = old->look;
     else {
         auto t = std::make_unique<map::Tile>();
         world.load(map::kThings, uint32_t(tx), uint32_t(ty), *t);
         out->cover.resize(size_t(map::kCells) * map::kCells);
         for (int y = 0; y < map::kCells; ++y) for (int x = 0; x < map::kCells; ++x)
             out->cover[size_t(y) * map::kCells + size_t(x)] = uint8_t(map::plain(t->cover[(size_t(y + 1) * map::kCoverN + size_t(x) + 1) * 2] & 15));
-        out->things = std::move(t->things);
+        out->things = std::move(t->things), out->look = world.look(map::kX0 + (double(tx) + 0.5) * kSide, map::kY0 + (double(ty) + 0.5) * kSide);
     }
     out->left = std::move(left);
     std::vector<std::vector<std::pair<float, float>>> trees(size_t(kGrid) * kGrid);
@@ -177,6 +177,7 @@ int Land::seen(float x, float y) const {
 void Land::taken(int64_t key, std::shared_ptr<Tile> t) {
     near_ = -1;
     auto& here = tiles_[key];
+    if (!here) ++read_;
     // Where something has fallen since, or stands again in another war. A tile seen for the first time counts by itself.
     if (here) {
         static const std::vector<physics::Left::Gone> none;
@@ -197,9 +198,19 @@ void Land::taken(int64_t key, std::shared_ptr<Tile> t) {
 }
 void Land::load(map::World& world, double x, double y) {
     const int64_t k = key(x, y);
-    if (!tiles_.count(k)) asked_[k] = true, taken(k, read(world, k >> 32, k & 0xffffffff, leftOf(k), nullptr));
+    if (!tiles_.count(k)) asked_[k] = 0, taken(k, read(world, k >> 32, k & 0xffffffff, leftOf(k), nullptr));
+}
+// A tile takes some 1.5 MB: of those nobody has stood near for a minute only the latest are kept.
+void Land::drop(double now) {
+    if (tiles_.size() < kKept) return;
+    std::vector<std::pair<double, int64_t>> old;
+    for (auto& [k, at] : asked_) if (now - at > 60 && tiles_.count(k)) old.push_back({at, k});
+    std::sort(old.begin(), old.end());
+    for (size_t i = 0; i < old.size() && tiles_.size() >= kKept; ++i) tiles_.erase(old[i].second), asked_.erase(old[i].second);
+    near_ = -1, nearest_ = nullptr;
 }
 void Land::want(map::World& world, double x, double y) {
+    const double now = std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
     if (busy_.valid()) {
         if (busy_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
         taken(coming_, busy_.get());
@@ -208,7 +219,10 @@ void Land::want(map::World& world, double x, double y) {
         const double wx = x + i * 400, wy = y + j * 400;                // whatever a company spreads over
         if (wx < map::kX0 || wy < map::kY0 || wx >= map::kX0 + map::kRoot || wy >= map::kY0 + map::kRoot) continue;
         const int64_t k = key(wx, wy);
-        if (!asked_.try_emplace(k, true).second) continue;
+        auto [at, fresh] = asked_.try_emplace(k, now);
+        at->second = now;
+        if (!fresh) continue;
+        drop(now);
         coming_ = k;
         busy_ = std::async(std::launch::async, [&world, k, l = leftOf(k)] { return read(world, k >> 32, k & 0xffffffff, l, nullptr); });
         return;
@@ -225,6 +239,14 @@ void Land::want(map::World& world, double x, double y) {
     }
 }
 
+bool Land::pale(float x, float y, float month) const {
+    const Tile* t = cover(x, y) == map::Crop ? tile(ox + x, oy + y) : nullptr;
+    if (!t) return false;
+    const map::Field f = map::fieldAt(ox + x, oy + y, t->look.layout());
+    const map::Tilth w = map::tilth(f.id, t->look.style());
+    const float m = month + w.shift;
+    return f.edge > 0.6f && w.crop <= map::Crop_::SummerCorn && m >= w.cut && m < w.plough;
+}
 int Land::cover(float x, float y) const {
     const double wx = ox + x, wy = oy + y;
     const Tile* t = tile(wx, wy);
@@ -237,6 +259,8 @@ int Land::cover(float x, float y) const {
 float Land::clearance(float x, float y, float cap) const {
     const double wx = ox + x - map::kX0, wy = oy + y - map::kY0;
     float best = cap;
+    // Most places are free, and the chart says so many times quicker; it is right to some 0.2 m.
+    if (cap + 0.5f < kFar && has(x, y)) if (chart(x, y, kFar, &Tile::space) > cap + 0.5f && (!ruined_ || chart(x, y, kFar, &Tile::stands) > cap + 0.5f)) return cap;
     // Cells are counted over the whole map, so that a tile's edge is nothing special. Asked some ten thousand times for a company in a wood.
     auto cells = [&](int n, float reach, auto&& f) {
         const double per = n / kSide;
@@ -361,15 +385,15 @@ std::vector<Land::Yard> Land::yards(float x, float y, float reach, size_t most) 
     return out;
 }
 
-bool Land::route(float x0, float y0, float x1, float y1, float room, std::vector<float>& out, bool tracks) const {
+bool Land::route(float x0, float y0, float x1, float y1, float room, std::vector<float>& out, bool tracks, float part) const {
     const float dx = x1 - x0, dy = y1 - y0, len = std::hypot(dx, dy);
     if (len < 1 || !has(x0, y0)) return false;
     const bool wide = room > 1;                                 // men slip through where the chart is too coarse
     auto gap = [&](float x, float y) { return wide ? space(x, y, room, tracks) : clearance(x, y, room); };
     const float step = std::max(1.0f, room * 0.9f), nx = -dy / len, ny = dx / len;
-    const int n = std::clamp(int(len / step), 2, 400);
+    const int n = std::clamp(int(len / step), 2, 400), last = part >= 1 ? n : std::clamp(int(float(n) * part + 12 / step) + 1, 2, n);        // whoever goes only a part of the way now looks no further: he looks again from there
     bool clear = true, house = false;
-    for (int i = 1; i < n && !(house && !clear); ++i) {
+    for (int i = 1; i < last && !(house && !clear); ++i) {
         const float u = float(i) / float(n), c = gap(x0 + dx * u, y0 + dy * u);
         clear &= c >= room, house |= c < -0.2f;                 // only a house has an inside worth the name
     }
@@ -379,13 +403,13 @@ bool Land::route(float x0, float y0, float x1, float y1, float room, std::vector
     const int half = std::min(24, int((house ? 15.0f : room * 3.5f) / apart)), m = 2 * half + 1;
     static thread_local std::vector<float> cost, next;
     static thread_local std::vector<int8_t> from;
-    cost.assign(size_t(m), 1e9f), cost[size_t(half)] = 0, from.assign(size_t(m) * size_t(n + 1), 0);
-    for (int i = 1; i <= n; ++i) {
+    cost.assign(size_t(m), 1e9f), cost[size_t(half)] = 0, from.assign(size_t(m) * size_t(last + 1), 0);
+    for (int i = 1; i <= last; ++i) {
         next.assign(size_t(m), 1e9f);
         const float u = float(i) / float(n);
         for (int k = 0; k < m; ++k) {
-            if (i == n && k != half) continue;
-            const float off = float(k - half) * apart, c = i == n ? room : gap(x0 + dx * u + nx * off, y0 + dy * u + ny * off);
+            if (i == last && k != half) continue;
+            const float off = float(k - half) * apart, c = i == last ? room : gap(x0 + dx * u + nx * off, y0 + dy * u + ny * off);
             const float here = std::fabs(off) * 0.04f + std::max(0.0f, room - c) * 9;
             for (int d = -2; d <= 2; ++d) {
                 const int q = k + d;
@@ -396,8 +420,8 @@ bool Land::route(float x0, float y0, float x1, float y1, float room, std::vector
         }
         cost.swap(next);
     }
-    out.resize(size_t(n) + 1);
-    for (int i = n, k = half; i >= 0; --i) out[size_t(i)] = float(k - half) * apart, k = i ? k + from[size_t(i) * size_t(m) + size_t(k)] : k;
+    out.assign(size_t(n) + 1, 0);
+    for (int i = last, k = half; i >= 0; --i) out[size_t(i)] = float(k - half) * apart, k = i ? k + from[size_t(i) * size_t(m) + size_t(k)] : k;
     out[0] = 0;
     return true;
 }

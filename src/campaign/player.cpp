@@ -218,6 +218,8 @@ Answer Campaign::declare(uint8_t by, uint8_t against) {
     Turn t;
     t.hour = hour - 24, t.nation = by, t.against = against, t.what = Turn::Enter, t.text = "Declares war on " + nations[against].name, t.choice = 1;
     timeline.push_back(t);
+    // Against somebody who is attacking a third one it is no attack of our own: nobody comes to his help for it as if he were the victim.
+    if (cabinets) for (size_t q = 0; q < cabinets.data->questions.size(); ++q) if (const auto& k = cabinets.states.crisis(int(q)); k.claimant >= 0 && k.claimant == cabinets.power[against] && cabinets.data->questions[q].target != cabinets.power[by] && (k.stage == states::States::Fighting || k.stage == states::States::Marched)) timeline.back().what = Turn::War;
     return Answer::Yes;
 }
 }  // namespace campaign

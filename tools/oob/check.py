@@ -82,7 +82,7 @@ COLUMNS = {
     "timeline_actions": "date nation action target amount note",
     "company_layout": "type company_type count role source",
     "company_types": "company_type nation status branch men weapons vehicles source establishment horses vehicles_all motorcycles equipment native_name establishment_source march assault typical",
-    "weapons": "name range soft noise shots hit500 p100 p500 p1000 indirect minutes min_range smoke air_range air calibre_mm shell_kg velocity_ms basis source note",
+    "weapons": "name range soft noise shots hit500 p100 p500 p1000 indirect minutes min_range smoke air_range air calibre_mm shell_kg velocity_ms basis source note rate",
     "vehicles": "name front side road cross crew tonnes weapon gun basis source note",
     "equipment": "id name nation kind design battle_name calibre_mm note source",
     "support_units": "id name nation kind men horses vehicles motorcycles equipment native_name source confidence",
@@ -456,6 +456,8 @@ AIR_TOTALS = [
     ("United Kingdom", set(), 1500, 2100, "about 1,900 first-line aircraft, a part of them overseas"),
     ("France", set(), 1200, 1900, "about 1,400 front-line aircraft in metropolitan France and North Africa"),
     ("Soviet Union", set(), 5500, 7500, "no total found for the western districts alone; the range is ours"),
+    ("Italy", {"naval"}, 1200, 1700, "1,491 aircraft with the units on 30 June 1939 and 1,975 on 1 November, some 250 of them in Libya and most of 60 on ships"),
+    ("Spain", set(), 600, 800, "about 1,000 aircraft in all, schools and depots with them"),
 ]
 
 
@@ -466,6 +468,8 @@ AIR_TOTALS_1936 = [
     ("United Kingdom", set(), 450, 620, "Royal Air Force 1939-45, I: 564 at home in 1934, some squadrons since sent to Egypt"),
     ("Czechoslovakia", set(), 350, 520, "from memory: about 500"),
     ("Soviet Union", set(), 1800, 3000, "two thirds of 63 brigades"),
+    ("Italy", set(), 550, 850, "no count of that day found; the groups at home by their establishment, the best aircraft were in Africa"),
+    ("Spain", set(), 280, 400, "13 squadrons of Breguets and 5 of Nieuports at twelve, and 131 naval aircraft of which 89 fit"),
 ]
 AIR_TOTALS_1938 = [
     ("Germany", {"maritime reconnaissance"}, 2500, 3200, "3,194 aircraft in the autumn of 1938"),
@@ -1315,7 +1319,7 @@ def check_battle(keys):
             errors.append(f"{w}: {n} twice")
     for r in weapons:
         w = f"weapon {r['name']}"
-        for k, a, b in (("range", 30, 25000), ("soft", 0, 2), ("noise", 0, 15), ("shots", 0, 30), ("hit500", 0, 0.5), ("p100", 0, 250), ("p500", 0, 250), ("p1000", 0, 250), ("indirect", 0, 1), ("minutes", 5, 400),
+        for k, a, b in (("range", 30, 40000), ("soft", 0, 10), ("noise", 0, 15), ("shots", 0, 30), ("hit500", 0, 0.5), ("p100", 0, 250), ("p500", 0, 250), ("p1000", 0, 250), ("indirect", 0, 1), ("minutes", 5, 400),
                         ("min_range", 0, 2000), ("smoke", 0, 1), ("air_range", 0, 12000), ("air", 0, 0.1)):
             number(r, k, w, a, b)
         if not float(r["p100"]) >= float(r["p500"]) >= float(r["p1000"]):

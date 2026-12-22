@@ -1,6 +1,7 @@
 // The army of peace on 1 January 1936: every regiment in its own town, a day in the barracks, and the same for whoever watches and whoever comes later. Needs the map: WW2_DATA or ~/ww2-data.
 #include "calendar.hpp"
 #include "deploy.hpp"
+#include "map/land.hpp"
 #include "map/world.hpp"
 #include "rear.hpp"
 #include "camp.hpp"
@@ -8,6 +9,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <map>
 #include <set>
 using namespace campaign;
 
@@ -59,6 +61,48 @@ int main(int, char** argv) {
     check(bad * 50 <= yards, "yards in a house, a wood or on a road", bad), check(!wet, "yards in the water", wet);
     check(crowded * 30 <= yards, "pairs of yards that lie in one another", crowded);
     check(steep / std::max(1, yards) < 6, "metres from the lowest to the highest corner of a yard, the mean", steep / std::max(1, yards));
+
+    // Works of concrete by the year: what the troops find is what the map draws.
+    {
+        int apart = 0, days = 0, west[3] = {}, k = 0;
+        for (const int day : {calendar::dayOf(1936, 1, 1), calendar::dayOf(1938, 9, 20), calendar::dayOf(1939, 9, 1)}) {
+            world.setDay(day), ++days;
+            std::map<uint8_t, int> drawn, found;
+            for (auto& f : world.forts) if (f.state != map::Fort::Old && f.state != map::Fort::Disarmed && f.strength > 0) for (size_t n = 0; n < c.nations.size(); ++n) if (c.nations[n].name == f.nation)
+                for (auto& b : map::pillboxes(f)) drawn[uint8_t(n)] += world.built(f) >= 1 || map::unit32(map::mix32(int32_t(b.x), int32_t(b.y), 87)) < world.built(f);
+            for (auto& [n, all] : layout.concrete) for (auto& w : *all) found[n] += w.when.by(day);
+            for (size_t n = 0; n < c.nations.size(); ++n) { const int a = drawn[uint8_t(n)], b = found[uint8_t(n)]; if (a != b) ++apart, printf("       %s, %s: %d drawn, %d for the troops\n", calendar::words(day).c_str(), c.nations[n].name.c_str(), a, b); if (c.nations[n].name == "Germany") west[k] = b; }
+            ++k;
+        }
+        world.setDay(calendar::dayOf(1936, 1, 1));
+        check(!apart, "countries whose works are others on the map than for their troops, on " + std::to_string(days) + " days", apart);
+        check(west[0] < west[1] && west[1] < west[2], "German works in January 1936, September 1938 and 1939: " + std::to_string(west[0]) + ", " + std::to_string(west[1]) + ",", west[2]);
+        std::vector<std::string> none;
+        for (size_t i = 0; i < c.units.size(); ++i) if (c.units[i].id == "ger_d3") {
+            const auto r = deploy::unfold(layout, c, int(i), none);
+            check(r.concrete && int(r.concrete->size()) == west[0], "and a German division of that January knows only those", r.concrete ? double(r.concrete->size()) : -1);
+        }
+    }
+    // Divisions raised after the first day live in barracks as well, each in its own yards.
+    {
+        Campaign later = c;
+        const size_t before = later.units.size();
+        for (size_t i = 0, n = 0; i < before && n < 3; ++i) if (later.units[i].id == "ger_d3" || later.units[i].id == "ger_d1" || later.units[i].id == "pol_d14") {
+            Unit u = later.units[i];
+            u.id = "raised:" + std::to_string(++n), u.name = "new " + u.name, u.been.clear();
+            later.units.push_back(u), later.units.push_back(u), later.units.back().id += "b";
+        }
+        std::set<std::pair<int, int>> places;
+        int all = 0, none = 0;
+        std::vector<std::string> notes_;
+        for (size_t i = before; i < later.units.size(); ++i) {
+            const deploy::Roll r = deploy::unfold(layout, later, int(i), notes_);
+            none += r.lodges.empty();
+            for (auto& q : r.quarters) { const auto y = chart.yard(q.x, q.y, q.place); places.insert({int(y.at.x / 60), int(y.at.y / 60)}), ++all; }
+        }
+        check(later.units.size() == before + 6 && !none, "divisions raised later without barracks", none);
+        check(int(places.size()) * 10 >= all * 9, "and each battalion has a yard of its own, of " + std::to_string(all), double(places.size()));
+    }
 
     // A week of three divisions, minute by minute.
     for (const char* id : {"ger_d3", "pol_d14", "fra_d11"}) for (size_t i = 0; i < c.units.size(); ++i) if (c.units[i].id == id) {

@@ -122,12 +122,14 @@ void Campaign::govern() {
         case states::What::Settle: {
             note(ours ? 3 : 2);
             const auto& c = k.states.crisis(a.question);
-            if (!about || k.gives[size_t(a.question)].empty() || (c.fought && q->limited != 1)) break;        // conquered land is held by arms, not by right
+            // A peace says whose the land is, over whatever it was made. Land that was only conquered is held by arms and not by right, unless the war was over it and no more.
+            const bool peace_ = c.fought && c.stage == states::States::Settled;
+            if (!about || (c.fought && !peace_ && q->limited != 1) || (k.gives[size_t(a.question)].empty() && !peace_)) break;
             Terms t;
             t.areas = k.gives[size_t(a.question)], t.from = about, t.to = by, t.days = q->zones;
             // Only what is still the other's: somebody may have been quicker.
             std::erase_if(t.areas, [&](uint8_t x) { for (int s : ground->landCells) if (ground->area[size_t(s)] == x) return law[size_t(s)] != about; return true; });
-            if (!t.areas.empty()) settle(t);
+            if (!t.areas.empty() || peace_) settle(t);
             break;
         }
         case states::What::Ask: {                               // the staff of the player's own state wants this: it lies on his desk

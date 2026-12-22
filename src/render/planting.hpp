@@ -29,6 +29,8 @@ private:
     static uint32_t spread(uint32_t v) { v = (v | v << 2) & 0x33, v = (v | v << 1) & 0x55; return v; }
     static uint32_t gather(uint32_t v) { v &= 0x55, v = (v | v >> 1) & 0x33, v = (v | v >> 2) & 0x0f; return v; }
     enum Where { Wood, Field, Small_, kWheres };
+    std::vector<uint32_t> weight_;                              // by model
+    uint32_t pick(const std::vector<uint32_t>& of, uint32_t chance) const;
     std::vector<uint32_t> houses_[map::kThingKinds][64];        // by region
     std::vector<uint32_t> plants_[map::kThingKinds][kWheres];
     std::vector<float> fit_;                                    // of plants, by model

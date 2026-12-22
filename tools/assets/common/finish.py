@@ -192,7 +192,7 @@ def remember(outputs):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     remember.outputs += [os.path.relpath(o, root) for o in outputs]
     with open(path, 'w') as f:
-        json.dump({'script': os.path.relpath(script, root), 'draft': DRAFT, 'good': not problems, 'outputs': remember.outputs,
+        json.dump({'script': os.path.relpath(script, root), 'version': VERSION, 'draft': DRAFT, 'good': not problems, 'outputs': remember.outputs,
                    'files': {os.path.relpath(u, root): hashlib.sha256(open(u, 'rb').read()).hexdigest() for u in sorted(used)}}, f, indent=1)
 remember.outputs, remember.more = [], []
 
@@ -361,7 +361,7 @@ def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas
         for r in raws[1:]: lo, hi = np.minimum(lo, r['p'].min(0)), np.maximum(hi, r['p'].max(0))
         ext = np.maximum(hi - lo, 1e-3)
         m = {'name': coll.name, 'kind': q, 'lo': [float(v) for v in lo], 'hi': [float(v) for v in hi], 'skeleton': arm.name if arm else '',
-             'footprint': [float(v) for v in raws[0]['p'].min(0)] + [float(v) for v in raws[0]['p'].max(0)], 'levels': [],
+             'weight': int(coll.get('weight', 10)), 'footprint': [float(v) for v in raws[0]['p'].min(0)] + [float(v) for v in raws[0]['p'].max(0)], 'levels': [],
              'parts': [{'name': p.name, 'kind': p.kind, 'parent': p.parent, 'pivot': list(p.pivot), 'axis': list(p.axis), 'ahead': list(p.ahead), 'size': float(p.size),
                         'stow': [float(v) for v in p.stow], 'arc': [float(v) for v in p.arc]} for p in P], 'places': parts.places_of(coll, P)}
         for i, r in enumerate(raws):

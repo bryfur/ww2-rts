@@ -5,22 +5,36 @@
 #   tools/assets/make --install        # and put the file with the map data on bryan-cc and fpga (tools/dev/release takes it to bryan-ld)
 #   tools/assets/make --force axis     # again, changed or not
 #   tools/assets/make --pack           # only pack what is there
+#   tools/assets/make --borrow         # take over what the same scripts have made already in the trees beside this one (../a-*), then the rest
 # What a family makes stands in tools/assets/<family>/list: a script and its arguments on each line, # for comments.
 # To look at the result: WW2_MODELS=out/assets/models.pack out/ww2 --view Pz4 --shot a.png:60
-import concurrent.futures, hashlib, json, os, subprocess, sys
+import concurrent.futures, glob, hashlib, json, os, re, shutil, subprocess, sys
 os.chdir(os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', '..'))
 args = [a for a in sys.argv[1:] if a[0] != '-']
 flags = {a for a in sys.argv[1:] if a[0] == '-'}
-if flags - {'--install', '--force', '--pack'}: sys.exit(f'what is {flags}?')
+if flags - {'--install', '--force', '--pack', '--borrow'}: sys.exit(f'what is {flags}?')
 families = args or sorted(d for d in os.listdir('tools/assets') if os.path.exists(f'tools/assets/{d}/list'))
 
+def note(job): return f"out/assets/made/{'.'.join([os.path.relpath(job[0], 'tools/assets').replace('/', '.')] + job[1:])}.json"
+# The shared code changes often and seldom what comes out: a model is made again for it only when VERSION in common/finish.py goes up.
+VERSION = int(re.search(r'^VERSION = (\d+)', open('tools/assets/common/finish.py').read(), re.M)[1])
+def same(m):
+    return m['good'] and not m['draft'] and m.get('version', 3) == VERSION and \
+        all(f.startswith('tools/assets/common/') or os.path.exists(f) and hashlib.sha256(open(f, 'rb').read()).hexdigest() == h for f, h in m['files'].items())
+def borrow(job):
+    for tree in sorted(glob.glob('../a-*')):                    # a file counts by what it was made from, not by where
+        n = next((n for n in (f'{tree}/{note(job)}', f'{tree}/{note(job)}'.replace('.py.json', '.py..json')) if os.path.exists(n)), None)
+        if not n: continue
+        m = json.load(open(n))
+        if same(m) and all(os.path.exists(f'{tree}/{o}') for o in m['outputs']):
+            for a, b in [(f'{tree}/{o}', o) for o in m['outputs']] + [(n, note(job))]: os.makedirs(os.path.dirname(b), exist_ok=True), shutil.copyfile(a, b)
+            return True
+    return False
 def fresh(job):
-    script, *a = job
-    made = f"out/assets/made/{'.'.join([os.path.relpath(script, 'tools/assets').replace('/', '.')] + a)}.json"
+    made = note(job)
     if not os.path.exists(made): return False
     m = json.load(open(made))
-    return m['good'] and not m['draft'] and all(os.path.exists(o) for o in m['outputs']) and \
-        all(os.path.exists(f) and hashlib.sha256(open(f, 'rb').read()).hexdigest() == h for f, h in m['files'].items())
+    return same(m) and all(os.path.exists(o) for o in m['outputs'])
 def make(job):
     r = subprocess.run(['tools/assets/blender', *job], capture_output=True, text=True)
     lines = [l for l in (r.stdout + r.stderr).splitlines() if l.startswith(('BAD', 'Error', 'Traceback', '  File', 'good')) or 'Error' in l and 'UR' not in l]
@@ -33,6 +47,9 @@ for f in families:
         w = line.split('#')[0].split()
         if w: jobs.append([f'tools/assets/{f}/{w[0]}'] + w[1:])
 todo = [] if '--pack' in flags else [j for j in jobs if '--force' in flags or not fresh(j)]
+if '--borrow' in flags:
+    got = [j for j in todo if borrow(j)]
+    print(f'{len(got)} taken from the trees beside this one'); todo = [j for j in todo if j not in got]
 print(f'{len(jobs)} scripts, {len(todo)} to run', flush=True)
 with concurrent.futures.ThreadPoolExecutor(2) as pool: ok = all(list(pool.map(make, todo)))
 wm = sorted({o for d, _, fs in os.walk('out/assets/made') for f in fs for m in [json.load(open(f'{d}/{f}'))] for o in m['outputs'] if m['script'].split('/')[2] in families and not m['draft'] and os.path.exists(o)})

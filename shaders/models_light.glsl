@@ -33,7 +33,7 @@ void main() {
     float mask = kind == HOUSE ? vTone.a : s.a;
     vec3 c = b.rgb * (kind < 2u ? mix(vec3(1.0), vTone.rgb, mask) : vTone.rgb);         // men share one picture: cloth takes its colour from the vertex
     c = mix(c, dyed(c, unpackUnorm4x8(vWhat.z)), mask);
-    c = dyed(c, unpackUnorm4x8(vWhat.y)) * (kind >= HOUSE && kind <= TREE ? 0.80 : 0.62);        // the game's picture is brighter than the light they are painted in
+    c = dyed(c, unpackUnorm4x8(vWhat.y)) * (kind == TREE ? 1.25 : kind == HOUSE ? 0.85 : 0.62);        // the game's picture is brighter than the light they are painted in
     float rough = clamp(s.r, 0.08, 1.0), metal = s.g, corner = s.b;
     float burnt = float(vWhat.x >> 8 & 0xffu) / 255.0;
     if (burnt > 0.0) {                                      // soot, and rust where the fire took the paint
@@ -49,7 +49,7 @@ void main() {
     }
 
     // The same light as shaders/things.frag, and what a surface throws back of it.
-    float reached = cloudShade(frame, vPos) * sunlight(shadows, frame.sunView, vPos, n, frame.shadeTexel, frame.shade * 0.85);
+    float reached = cloudShade(frame, vPos) * sunlight(shadows, frame.sunView, vPos, n, frame.shadeTexel, frame.shade * (kind == TREE ? 0.65 : 0.85));
     float nl = dot(n, frame.sun), lit = max(nl * 0.8 + 0.2, 0.0) * reached * mix(1.0, corner, 0.45);
     vec3 col = c * (1.0 - metal) * (frame.sunlit * lit + frame.skylit * (0.55 + 0.45 * n.z) * corner);
     vec3 h = normalize(v + frame.sun), f0 = mix(vec3(0.035), c, metal);
@@ -59,7 +59,7 @@ void main() {
     col += frame.sunlit * reached * l * f * min(a2 / (d * d) * g, 4.0);
     vec3 mirror = reflect(-v, n);
     vec3 above = mix(frame.skylit * 1.1, mix(frame.horizon, frame.zenith, 0.5 * max(mirror.z, 0.0)), 0.7 - 0.7 * rough) * mix(0.35, 1.0, smoothstep(-0.3, 0.3, mirror.z));
-    col += above * (f0 + (max(vec3(1.0 - rough), f0) - f0) * pow(1.0 - nv, 5.0)) * corner * 0.8;
+    if (kind != TREE) col += above * (f0 + (max(vec3(1.0 - rough), f0) - f0) * pow(1.0 - nv, 5.0)) * corner * 0.8;
 #ifdef CUT
     if (kind == TREE) col += c * vec3(0.40, 0.42, 0.12) * pow(max(dot(-v, frame.sun), 0.0), 3.0) * lit;     // sun through leaves
 #endif

@@ -86,7 +86,7 @@ void main() {
     }
     vPos = i.at + r * p * i.scale;
     // What throws the shadow is a coarser shape, whose surface may lie a little above the finer one: it steps back from the sun.
-    if (sun == 1u) vPos -= frame.sun * i.scale * clamp(0.012 * max(m.ext.x, m.ext.y), 0.0, 0.10);
+    if (sun == 1u) vPos -= frame.sun * i.scale * (m.kind == TREE ? 1.1 : clamp(0.012 * max(m.ext.x, m.ext.y), 0.0, 0.10));
     vNormal = r * n;
     vUv = vec3(l.corner + l.size * unpackUnorm2x16(v.uv), float(l.page));
     vWhat = uvec4(m.kind | (i.state >> 16 & 0xffu) << 8, i.tint, i.paint, 0u);

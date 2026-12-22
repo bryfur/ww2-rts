@@ -14,10 +14,20 @@ void add(const Pack& p, const std::string& stem, std::vector<uint32_t>& out) {
 }
 }  // namespace
 
+uint32_t Planting::pick(const std::vector<uint32_t>& of, uint32_t chance) const {
+    uint32_t all = 0;
+    for (uint32_t m : of) all += weight_[m];
+    if (!all) return of[chance % of.size()];
+    uint32_t at = uint32_t(uint64_t(chance * 0x9e3779b1u) * all >> 32);
+    for (uint32_t m : of) { if (at < weight_[m]) return m; at -= weight_[m]; }
+    return of.back();
+}
+
 bool Planting::init(const Pack& pack, const map::World& world, const std::string& plants) {
     for (auto& k : houses_) for (auto& r : k) r.clear();
     for (auto& k : plants_) for (auto& w : k) w.clear();
-    fit_.assign(pack.models.size(), 1.0f);
+    fit_.assign(pack.models.size(), 1.0f), weight_.clear();
+    for (auto& m : pack.models) weight_.push_back(m.weight);
     size_t found = 0;
     for (size_t r = 0; r < world.regions.size() && r < 64; ++r) for (int k = kPlants; k < map::kThingKinds; ++k) {
         for (auto& s : world.regions[r].stems) if (houses_[k][r].empty()) add(pack, std::string(kKinds[k]) + "_" + s, houses_[k][r]);
@@ -56,8 +66,8 @@ void Planting::sort(map::Tile& tile, Planted& out) const {
         const map::Thing& t = tile.things[i];
         const uint32_t q = squareOf(t);
         const std::vector<uint32_t>& of = t.kind >= kPlants ? houses_[t.kind][std::min<uint32_t>(t.region, 63)] : plants_[t.kind][t.scale < 72 && many[q] < 4 * kMany ? Small_ : many[q] >= kMany ? Wood : Field];
-        const uint32_t pick = uint32_t(t.variant) ^ (uint32_t(t.tint) * 7 + t.turn);
-        keys[i] = of.empty() ? Key{t.kind, 0, uint32_t(i)} : Key{kOld | of[pick % of.size()], q, uint32_t(i)};
+        const uint32_t chance = uint32_t(t.variant) << 16 | uint32_t(t.x & 0xff) << 8 | (t.y & 0xff);
+        keys[i] = of.empty() ? Key{t.kind, 0, uint32_t(i)} : Key{kOld | pick(of, chance), q, uint32_t(i)};
     }
     std::sort(keys.begin(), keys.end(), [](const Key& a, const Key& b) { return a.group != b.group ? a.group < b.group : a.square != b.square ? a.square < b.square : a.from < b.from; });
     std::vector<map::Thing> sorted(n);

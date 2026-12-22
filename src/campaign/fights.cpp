@@ -251,14 +251,19 @@ void Fights::part(Campaign& c) {
             bool pressed = false;
             for (auto& [k, i] : whose) if (f.tie.shares[size_t(k)].unit == m.unit) for (auto& o : spots) if (o.side != spots[i].side) near = std::min(near, std::hypot(o.x - spots[i].x, o.y - spots[i].y));
             for (auto& s : f.tie.shares) if (s.unit == m.unit) for (int i : s.companies) pressed |= !f.battle->companies[size_t(i)].gone() && f.battle->companies[size_t(i)].suppression > 60;
-            m.quiet = near < kNear || pressed ? 0 : m.quiet + 1;
+            // An attack that has been ordered needs its hours of preparation, and one ordered in the evening waits for the morning:
+            // so long both sides stay, he who is to attack and he who will be attacked.
+            auto coming = [&](const Unit& o, const Fight::Member& who) { return o.assault >= 0 && c.hour - who.came < 14; };
+            bool ordered = coming(u, m);
+            for (auto& o : f.members) ordered |= o.here && o.side != m.side && c.units[size_t(o.unit)].assault == u.cell && coming(c.units[size_t(o.unit)], o);
+            m.quiet = near < kNear || pressed || ordered ? 0 : m.quiet + 1;
             const bool elsewhere = u.assault < 0 && (!u.path.empty() || u.mission == Mission::Withdraw || u.mission == Mission::Refuge);
             const bool ran = u.cohesion < 200 && near > 2500;
             if (u.gone_() || ran || (m.quiet >= 2 && elsewhere) || m.quiet >= 4) dismiss(c, f, m, home);
             else sides[size_t(m.side)] = true;
         }
         // Over when one side has left, or nobody has fired for hours. By night both sides sleep, and it goes on in the morning.
-        if (sides[0] && sides[1] && (f.battle->tick - f.shot < kQuiet || c.night())) continue;
+        if (sides[0] && sides[1] && (f.battle->tick - f.shot < kQuiet || c.night() || c.hour - f.hour < 14)) continue;
         for (auto& m : f.members) if (m.here) dismiss(c, f, m, home);
         ++tally.closed;
         int any = 0;

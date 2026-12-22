@@ -143,7 +143,8 @@ bool Game::plan(int battalion, std::vector<sim::Task> p, std::vector<sim::Cue> c
 void Game::advance(double real) {
     if (paused) return;
     fraction_ += real * speed;
-    auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(8);       // the clock slows before the picture does
+    // The clock slows before the picture does: half of a slow frame may go to the war, and 8 ms of a quick one.
+    auto until = std::chrono::steady_clock::now() + std::chrono::microseconds(std::max(8000, int(real * 500000)));
     while (fraction_ >= 1) {
         if (now_ && tick_ == stopAt && stopped_ != stopAt) { stopped_ = stopAt, paused = true, fraction_ = 1; break; }
         if (runner) { if (!runner(tick_ + 1)) { fraction_ = std::min(fraction_, 0.9999); break; } }

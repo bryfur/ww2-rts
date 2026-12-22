@@ -56,6 +56,7 @@ private:
     void owners(View& v);
     // The war fought by companies: campaign/fights.hpp
     bool run(Game& g, int tick);                                // brings everything to this minute; false: come back, fields are being made
+    bool hours(Game& g, int hour);
     void still(Game& g);                                        // waits for those
     void lay(Game& g);                                          // the table: which battle the interface wants on it
     void near(const View& v, Game& g);                          // battles that can be seen, among Game::stands
@@ -143,7 +144,7 @@ void Theatre::update(View& v, Game& g) {
     g.war = war_.get();
     if (!war_) return;
     if ((g.tick() - 1) / 60 < war_->hour - 1) begin(g);         // the clock was put back: begin again
-    if (!(g.front && g.paused)) while (war_->hour < std::min(4, (g.tick() - 1) / 60)) war_->step();        // the eve lasts until the player lets the clock run
+    if (fights_ && !(g.front && g.paused && eve_)) hours(g, g.tick() / 60);      // the eve lasts until the player lets the clock run
     if (fights_ && !fights_->busy()) obey(g);
     lay(g), near(v, g);
     sighted();
@@ -193,17 +194,12 @@ bool Theatre::load(Game& g, const savefile::File& f) {
 }
 
 // ---- Battles of companies ------------------------------------------------------------------------------------
-bool Theatre::run(Game& g, int tick) {
-    if (!war_ || !fights_) return true;
+// The war up to this full hour: its staffs first, then who fights whom. False when fields are being made and nobody is to wait.
+bool Theatre::hours(Game& g, int hour) {
     Campaign& c = *war_;
-    auto made = [&] {
-        if (!fights_->busy()) return true;
-        if (!fights_->ready() && !g.patient) return false;
-        still(g);
-        return true;
-    };
-    if (!made()) return false;
-    while (c.hour < (tick - 1) / 60) {                          // a full hour: the war's staffs first, then who fights whom
+    for (;;) {
+        if (fights_->busy()) { if (!fights_->ready() && !g.patient) return false; still(g); }
+        if (c.hour >= hour) return true;
         c.step();
         if (c.hour < 5) continue;                               // war is declared in the hour before
         if (eve_) {                                             // Mokra begins with the war, and is one of its battles from now on
@@ -213,10 +209,14 @@ bool Theatre::run(Game& g, int tick) {
             }
         }
         fights_->begin(c);
-        if (!made()) return false;
     }
+}
+bool Theatre::run(Game& g, int tick) {
+    if (!war_ || !fights_) return true;
+    if (!hours(g, (tick - 1) / 60)) return false;
     if (eve_) if (auto b = g.laid()) while (b->tick < tick) *g.laid(true) = *b, b->step();
     fights_->until(tick, hands_);
+    hours(g, tick / 60);                                        // a full hour at once, though the next minute may have to wait for the fields
     lay(g);
     return true;
 }

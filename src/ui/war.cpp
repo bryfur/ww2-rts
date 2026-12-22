@@ -188,7 +188,7 @@ void Ui::warUpdate(app::Game& g) {
     decisions(g);
     if (c.hour == warHour_) return;
     // Every hour that has passed.
-    for (int h = warHour_ + 1; h <= c.hour; ++h) if (h % 24 == morningAt_) {
+    for (int h = std::max(warHour_ + 1, c.start); h <= c.hour; ++h) if (h % 24 == morningAt_) {
         mornings_.push_back({h, c.nations});
         bool any = c.warAge() < 40 * 24;                            // in the quiet months only when there is something to say
         for (auto& n : news_) any |= n.hour > h - 24 && n.hour <= h && n.weight > 0;

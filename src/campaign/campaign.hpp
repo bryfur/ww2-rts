@@ -589,6 +589,7 @@ private:
     bool provided(int hq, int cell) const;                      // other armies of ours are after it already, and strong enough
     // combat.cpp
     void fight();
+    void patrols();                                             // patrols.cpp: what a front costs where nobody attacks
     void retreat(int index, int from);
     // shelled.cpp
     void shell(int cell, std::vector<Shelled::Spot> more);

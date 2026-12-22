@@ -1,0 +1,48 @@
+# The war above the battles, for ww2 --play and tools/dev/drive.
+wait 2
+key Home
+wait 2
+shot war1
+# From the list down to a division, and an order to it; then back to its staff.
+click @army:14th_Army
+click @army:14th_Army
+wait 3
+click @member:8th_Infantry_Division
+key c
+wait 3
+wheel 2
+wait 2
+shot war2
+click @division:8th_Infantry_Division
+drag 900 300 960 340 3
+refuse division
+click 1000 420 3
+expect division 8th Infantry Division: (attack|go to)
+clear
+key l
+expect division 8th Infantry Division: released
+clear
+# A box over the land takes what is ours in it.
+key Escape
+drag 330 60 960 660
+shot war3
+key Escape
+# A setback at Mokra does not slow the war; the war's own events do, as they are told to.
+click @holds
+click @warhold:5
+click @warhold:5
+click @holds
+key 5
+key space
+expect war held: Morning report, 1 September 1939
+click @wire
+wait 0.3
+shot war4
+click @button:Carry_on
+refuse ^held:
+expect war held: Morning report, 2 September 1939
+key space
+click @losses
+wait 0.2
+shot war5
+click @losses

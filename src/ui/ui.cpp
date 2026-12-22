@@ -13,6 +13,7 @@ constexpr double kSpeeds[] = {1 / 60.0, 1 / 6.0, 1, 12, 144, 288};      // docs/
 
 void Ui::init(app::View& v, app::Game& g) {
     reset(v, g);
+    warBegin(g);
     g.onMinute.push_back([this, &g](const Battle&, const Battle&) { watch(g); });
 }
 
@@ -55,7 +56,7 @@ std::vector<int> Ui::unitsAt(app::View& v, const app::Game& g, float x, float y)
     }
     double gx = 0, gy = 0;
     bool ground = v.camera.dist < 40000 && v.pick(x, y, gx, gy);
-    if (v.camera.dist > app::Game::kHandOverFar) return out;    // up there only divisions are shown
+    if (aloft_) return out;
     int best = -1;
     double nearest = 1;
     for (size_t i = 0; i < g.now()->companies.size(); ++i) {
@@ -376,16 +377,17 @@ void Ui::drag(app::Game& g, Spot to) {
 
 // ---- The diary ----------------------------------------------------------------------------------------------------
 void Ui::note(int tick, std::string text, int mark, Spot at) {
-    if (mark == 2) sound::play(sound::Cue::Telephone);          // bad news comes by telephone; it does not ring for every piece
+    if (mark == 2 && !aloft_) sound::play(sound::Cue::Telephone);          // bad news comes by telephone; it does not ring for every piece
     notes_.push_back({tick, std::move(text), mark, at}), scroll_ = 0;
 }
 
 void Ui::happens(app::Game& g, Happening k, const std::string& text, Spot at) {
-    if (!holds_[k] || g.paused || (holds_[k] == 1 && g.speed <= 1)) return;      // already slow enough to follow
+    // A battalion does not slow the whole war: only for someone who is there, watching at the battle's own pace.
+    if (!holds_[k] || g.paused || (holds_[k] == 1 && (aloft_ || g.speed >= kSpeeds[3] || g.speed <= kSpeeds[1]))) return;
     if (holds_[k] == 2) g.paused = true;
-    else g.speed = 1;                                           // the design's "Battle": a minute a second
+    else g.speed = kSpeeds[1];
     sound::play(sound::Cue::Telephone);
-    wire_ = text, wireAt_ = at, wiredAt_ = time_, wireTick_ = g.now()->tick;
+    wire_ = text, wireAt_ = at, wiredAt_ = time_, wireTick_ = int(g.minutes()), wireOpens_ = Nothing;
     g.report("held: " + text);
 }
 
@@ -444,11 +446,16 @@ void Ui::watch(app::Game& g) {
 }
 
 void Ui::update(app::View& v, app::Game& g) {
+    time_ = v.time;
+    const bool was = aloft_;
+    aloft_ = g.war && !g.atBattle(v.camera);
+    if (was != aloft_) tool_ = Tool::None, boxing_ = drawing_ = false, grip_ = NoGrip;
+    warUpdate(g);
+    if (refusedAt_ < 0) refusedAt_ = v.time;
     if (!g.now()) return;
     if (g.now()->tick < lastTick_) reset(v, g);
-    lastTick_ = g.now()->tick, time_ = v.time;
+    lastTick_ = g.now()->tick;
     if (notes_.empty() && heard_ < g.now()->events.size()) watch(g);            // it had begun before we were here
-    if (refusedAt_ < 0) refusedAt_ = v.time;
     std::erase_if(g.selected, [&](int i) { return g.now()->companies[size_t(i)].gone(); });
     if (int b = openBattalion(g); b != planOf_) {               // another battalion's plan: look at what it is doing
         if (b >= 0) sound::play(sound::Cue::Paper);
@@ -461,7 +468,12 @@ void Ui::update(app::View& v, app::Game& g) {
     g.hovered = under.empty() ? -1 : under[0];
     for (auto& c : g.now()->companies)
         if (c.side == g.player && !c.gone() && c.state != State::Routed && c.x / 10 > scenario::railAt(*g.now(), c.y / 10) + 120) crossed_ = true;
-    if (!dayShown_ && g.now()->tick >= scenario::kEnd) dayShown_ = day_ = true, g.paused = true, g.stopAt = 0, sound::play(sound::Cue::Paper);
+    if (!dayShown_ && g.now()->tick >= scenario::kEnd) {
+        dayShown_ = true;
+        if (aloft_) wire_ = "Mokra, report of the day", wiredAt_ = time_, wireTick_ = g.now()->tick, wireOpens_ = DayReport, sound::play(sound::Cue::Telephone);     // the war goes on
+        else day_ = true, g.paused = true, sound::play(sound::Cue::Paper);
+    }
+    g.stopAt = dayShown_ || aloft_ ? 0 : scenario::kEnd;
 }
 
 // ---- Mouse and keys -----------------------------------------------------------------------------------------------
@@ -487,7 +499,7 @@ bool Ui::event(const SDL_Event& e, app::View& v, app::Game& g) {
             if (auto f = h->wheel) f(e.wheel.y > 0 ? 1 : -1);
             return true;
         }
-        return leave_ || day_;
+        return leave_ || day_ || morning_ || end_;
     // Shift and Ctrl as they were at this event; SDL_GetModState() is already past everything still in the queue.
     case SDL_EVENT_KEY_UP: mod_ = e.key.mod; return false;
     case SDL_EVENT_KEY_DOWN: mod_ = e.key.mod; return !e.key.repeat && key(int(e.key.scancode), int(e.key.key), v, g);
@@ -504,12 +516,10 @@ bool Ui::down(float x, float y, int button, app::View& v, app::Game& g) {
         if (auto f = h->click; f && button == SDL_BUTTON_LEFT) f();         // a copy: what it does may redraw the papers
         return true;
     }
-    if (leave_ || day_) return true;
+    if (leave_ || day_ || morning_ || end_) return true;
+    if (aloft_) return warDown(x, y, button, v, g);
     if (!g.now()) return false;
-    if (button == SDL_BUTTON_RIGHT) {
-        if (g.campaignSelected && g.selected.empty()) return false;     // an order for a division
-        return rightDown_ = true;
-    }
+    if (button == SDL_BUTTON_RIGHT) return rightDown_ = true;
     Spot at;
     bool land = v.pick(x, y, at.x, at.y);
     if (tool_ == Tool::Move || tool_ == Tool::Attack) {
@@ -523,16 +533,12 @@ bool Ui::down(float x, float y, int button, app::View& v, app::Game& g) {
     }
     int t = -1;
     if (Grip k = gripAt(v, g, x, y, t)) { grip_ = k, (k == Fire ? fire_ : task_) = t; return true; }
-    if (g.campaignHover) {                                      // a division's counter: the theatre takes it
-        if (!(mod_ & SDL_KMOD_SHIFT)) g.selected.clear();
-        return false;
-    }
-    boxing_ = true;
-    return !g.campaignSelected;                                 // let the theatre see it, and drop its division
+    return boxing_ = true;
 }
 
 bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g) {
     mx_ = x, my_ = y;
+    if (aloft_) return warUp(x, y, button, clicks, v, g);
     if (button == SDL_BUTTON_RIGHT) {
         if (!rightDown_) return onPaper_;
         rightDown_ = false;
@@ -598,7 +604,9 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
         if (k == SDLK_ESCAPE) leave_ = false;
         return k != SDLK_F11;
     }
+    if ((morning_ || end_) && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE)) { morning_ = end_ = false; return true; }
     if (day_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE)) { day_ = false; return true; }
+    if (aloft_ && warKey(code, k, v, g)) return true;
     if (code >= SDL_SCANCODE_1 && code <= SDL_SCANCODE_9) {
         int n = code - SDL_SCANCODE_1 + 1;
         if (!(mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT))) return n <= 6 && (g.speed = kSpeeds[n - 1]) > 0;
@@ -610,7 +618,7 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     if (mod & SDL_KMOD_CTRL) return false;
     if (k == SDLK_PLUS || k == SDLK_EQUALS || k == SDLK_KP_PLUS) { speed(g, 1); return true; }
     if (k == SDLK_MINUS || k == SDLK_KP_MINUS) { speed(g, -1); return true; }
-    if (!g.now()) return false;
+    if (!g.now() || aloft_) return false;
     const bool have = !able(g).empty();
     switch (k) {
     case SDLK_ESCAPE:
@@ -643,7 +651,7 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
 
 void Ui::under(app::View& v, app::Game& g) {
     taken_.clear();
-    if (!g.now() || v.camera.dist > app::Game::kHandOverFar) return;
+    if (!g.now() || aloft_) return;
     Paint p(v);
     for (auto& m : g.marks) if (taken_.empty() || taken_.back().x0 != m.x0 || taken_.back().y0 != m.y0) taken_.push_back({m.x0, m.y0, m.x1, m.y1});
     if (plans_ != 2) drawPlans(p, g), drawFires(p, g), drawStrikes(p, g), drawProposal(p, g);
@@ -653,10 +661,13 @@ void Ui::overlay(app::View& v, app::Game& g) {
     Paint p(v);
     hots_.clear();
     scaleBar(p);
-    if (g.now()) {
-        layout(v, g);
-        if (v.camera.dist < app::Game::kHandOverFar) drawGrips(p, g), drawSelection(p, g);
+    layout(v, g);
+    if (aloft_) {
+        warOverlay(p, g);
+        if (g.trace) publish(v, g);
+        return;
     }
+    if (g.now()) drawGrips(p, g), drawSelection(p, g);
     clockSheet(p, g);
     if (g.now()) {
         pointed_ = g.hovered >= 0 && g.now()->companies[size_t(g.hovered)].side == g.player ? g.now()->companies[size_t(g.hovered)].battalion : -1;
@@ -683,7 +694,13 @@ void Ui::publish(app::View& v, app::Game& g) {
     };
     g.targets.push_back({"clock:now", float(g.minutes()), 0});
     for (auto& h : hots_) if (!h.name.empty()) put(h.name, (h.r.x0 + h.r.x1) / 2, (h.r.y0 + h.r.y1) / 2);
-    if (!g.now()) return;
+    for (auto& k : g.counters) {
+        const float x = (k.x0 + k.x1) / 2, y = (k.y0 + k.y1) / 2;
+        if (!aloft_ || x < 0 || y < 0 || x > v.w || y > v.h || hot(x, y)) continue;
+        if (k.key >= app::Game::kStaffKey) put("staff:" + g.war->hqs[size_t(k.key - app::Game::kStaffKey)].name, x, y);
+        else for (int i : k.units) put("division:" + g.war->units[size_t(i)].name, x, y);
+    }
+    if (!g.now() || aloft_) return;
     Paint p(v);
     auto free = [&](float x, float y) { return x > 0 && y > 0 && x < v.w && y < v.h && !hot(x, y); };
     for (size_t i = 0; i < g.now()->companies.size(); ++i) {

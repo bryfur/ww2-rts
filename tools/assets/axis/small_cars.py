@@ -178,7 +178,7 @@ def bicycle(v):
         h.lathe([(0, .085), (.006, .085), (.006, 0)], v.seg(12), (B[0], -.035, B[2]), '-y', 'steel', 0)
         for s, a in ((1, 60), (-1, 240)):
             c, q = math.cos(math.radians(a)) * .17, math.sin(math.radians(a)) * .17; h.tube([(B[0], s * .05, B[2]), (B[0] + c, s * .07, B[2] + q)], .009, 3, 'steel', 0); h.box(B[0] + c - .04, B[0] + c + .04, *sorted((s * .07, s * .16)), B[2] + q - .012, B[2] + q + .012, 'rubber', 0)
-        h.box(-.80, -.40, -.06, .06, .735, .75, 'steel', 0)
+        h.box(-.80, -.40, -.06, .06, .735, .75, 'steel', 0); [h.tube([(-.78, s * .055, .74), (-x, s * .05, r)], .006, 3, 'steel', 0, caps=False) for s in (1, -1)]
         with h.at(T(-.60, 0, .75)): tarpaulin(h, .30, .055, 'canvas', 2)
         h.lathe([(-.05, 0), (-.04, .03), (.01, .042), (.02, 0)], v.seg(7), (.42, 0, .84), 'x', ['black', 'black', 'lamp'], 0)
 

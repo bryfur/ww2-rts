@@ -26,8 +26,8 @@ def frame(o, normal, up=(0, 0, 1)):
     return m
 def plate(a, b, c, at=(.5, .5)):
     """The frame on a plate through a (lower left), b (lower right), c (upper left), seen from outside; at: where in it."""
-    a, b, c = Vector(a), Vector(b), Vector(c)
-    return frame(a + (b - a) * at[0] + (c - a) * at[1], (b - a).cross(c - a), c - a)
+    a, b, c = Vector(a), Vector(b), Vector(c); z = (b - a).cross(c - a)
+    return frame(a + (b - a) * at[0] + (c - a) * at[1], z, z.cross(b - a))
 AXIS = {'z': Matrix(), 'y': R('X', -90), 'x': R('Y', 90), '-y': R('X', 90), '-x': R('Y', -90)}
 
 

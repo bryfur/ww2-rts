@@ -270,16 +270,16 @@ def running_gear(v, y, road, drive, idle, tops, track, link=None):
 
 
 # ---- Angular armoured hulls ---------------------------------------------------------------------------------------------------------
-def faceted(p, stations, mat='paint', lod=3, caps='both', floor=True):
+def faceted(p, stations, mat='paint', lod=3, caps='both', floor=True, open_=()):
     """Plates between cross-sections. stations: [(x, [(half width, z), ...])] from the stern forward; each half section from the middle of the roof
-    outwards and down to the belly. Every four corners are cut into flat triangles where they do not lie in one plane."""
+    outwards and down to the belly. Twisted plates are cut into two triangles later. open_: numbers of the lengths without a roof."""
     rings = []
     for x, half in stations: rings.append([(x, y, z) for y, z in half] + [(x, -y, z) for y, z in reversed(half)])
     k = len(rings[0]); v = [q for r in rings for q in r]; f = []
     for a in range(len(rings) - 1):
         for i in range(k):
             j = (i + 1) % k
-            if not floor and i == len(stations[0][1]) - 1: continue
+            if not floor and i == len(stations[0][1]) - 1 or i == k - 1 and a in open_: continue
             f.append((a * k + j, a * k + i, (a + 1) * k + i, (a + 1) * k + j))
     if caps in ('both', 'lo'): f.append(tuple(range(k)))
     if caps in ('both', 'hi'): f.append(tuple(range(len(rings) * k - 1, (len(rings) - 1) * k - 1, -1)))

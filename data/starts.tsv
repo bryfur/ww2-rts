@@ -10,3 +10,4 @@
 # 1 September 1939: the first shots fell at a quarter to five, so the hour before is the first.
 id	title	hour	files
 1939-09-01	1 September 1939: the war	4	
+1936-01-01	1 January 1936: the road to war	0	units=units_1936-01-01.tsv types=division_types_1936.tsv+division_types_1938.tsv later=- changes=- moves=- troops=corps_troops_1936-01-01.tsv trooptypes=corps_troop_types_1936.tsv air=air_units_1936-01-01.tsv positions=positions_1936-01-01.tsv timeline=- actions=- plans=- wings=- answers=- economy=economy_1936.tsv

@@ -16,6 +16,7 @@ void Economy::peaceBegins() {
     auto& p = peace_;
     p.on = 1, p.idle = D.get("idle"), p.exchange = D.get("exchange"), p.prices = 1000;
     p.reserve[Served] = D.get("reserve_served"), p.reserve[Old] = D.get("reserve"), p.labour = D.labour(monthOf(day_));
+    p.fit = D.get("fit_least") + policy.spares * 13 / 10;
     p.officers = D.get("officers"), p.reserveOfficers = D.get("reserve_officers");
     std::fill(std::begin(p.cadets), std::end(p.cadets), D.get("cadets") / 12);
     rationed_ = 0;
@@ -69,6 +70,10 @@ void Economy::peaceMonth(int64_t called) {
     static const int frost[12] = {1000, 900, 0, 0, 0, 0, 0, 0, 0, 0, 200, 600};
     const int64_t open = 1000 - part(D.get("winter_build"), frost[dateOf(day_).month - 1]);
     lack[Build] = part(use_[ForBuilding] / std::max<int64_t>(1, D.get("steel_per_builder")), open) - workers(Build);
+    // Brickworks, quarries, barges and day labourers on the farms: they lose their work with the frost as well, and have it back in spring.
+    static const int season[12] = {1000, 0, -1000, -900, 0, 0, 0, 0, 0, 0, 300, 600};
+    const int64_t moved = std::min(part(men_[Civil], D.get("winter_other")) * season[dateOf(day_).month - 1] / 1000, men_[Civil]);
+    men_[Civil] -= std::max(moved, -p.idle / 3), p.idle += std::max(moved, -p.idle / 3);
     // Builders go back to a trade they know; for all others there is one more who fits for every so many who look.
     const int64_t back = std::clamp<int64_t>(lack[Build], 0, p.idle / 4);
     men_[Build] += back, p.idle -= back, lack[Build] -= back;
@@ -107,6 +112,7 @@ void Economy::peaceMonth(int64_t called) {
     p.prices += mul(over, 1000, D.get("price_weight")) - (p.prices - 1000) / 40;
 
     tradeMonth(month);
+    if (policy.programme) for (size_t i = 0; i < D.causes.size(); ++i) if (D.causes[i].word == "augustprogramme") learn(int(i));
 }
 
 // The people of a country that becomes a part of the Reich. They work at what those before them work at; its young men can be called up.
@@ -133,6 +139,7 @@ int64_t Economy::led() const {
 // War, or the order to be ready for it: the reserve is called to the colours, and trade by exchange ends.
 int64_t Economy::mobilise() {
     if (!peace_.on) return 0;
+    for (size_t i = 0; i < data->causes.size(); ++i) if (data->causes[i].word == "level:DE-3") learn(int(i));
     auto& p = peace_;
     // Who is in a course goes with the others; the labour service becomes the army's builders.
     p.reserve[Half] += sum(p.course, 3), service_[Army] += p.labour;
@@ -172,7 +179,11 @@ int64_t Economy::mobilise() {
         good = (good + want * 700) / std::max(1, f.men);
         ready_ -= f.men, field_ += f.men, f.trained = int32_t(part(t.weeks * 7, good)), f.since = day_;
         f.stage = Formation::Field, f.quality = int32_t(part(part(good, 700 + part(led1, 300)), 400 + part(std::min(1000, f.quality), 600)));
+        called_.push_back({int(n), f.type, f.quality});
     }
+    // The standing divisions had two thirds of their men in peace: their reservists are the first who come.
+    const int64_t lack = std::min(ready_, std::max<int64_t>(0, establishment() - field_));
+    ready_ -= lack, field_ += lack;
     return men;
 }
 }  // namespace nation

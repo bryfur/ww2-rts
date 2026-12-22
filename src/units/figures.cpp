@@ -187,7 +187,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
                 const Round& r = w.shots[q];
                 const double at = w.from + double(r.s.at);
                 const auto age = float(m.reel->since(at));
-                if (r.item < 0 || size_t(r.item) >= shot_.size() || age < -4 || age > 5 || (!r.s.kill && r.s.chance >= sound::share(m.reel->times(at)))) continue;
+                if (r.item < 0 || r.unseen || size_t(r.item) >= shot_.size() || age < -4 || age > 5 || (!r.s.kill && r.s.chance >= sound::share(m.reel->times(at)))) continue;
                 if (float& s = shot_[size_t(r.item)]; std::fabs(age) < std::fabs(s)) s = age, at_[size_t(r.item)] = r.aim, lift_[size_t(r.item)] = r.lift;
                 if (float& s = kick_[size_t(r.item)]; !sound::small(r.s.arm) && age >= 0 && age < s) s = age, arm_[size_t(r.item)] = r.s.arm;
             }
@@ -203,7 +203,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         if (t.left(k, m.f)) continue;
         const Item& it = cast.items[k];
         Body& o = t.bodies[k];
-        if (o.hide0 && o.hide1) continue;
+        if (o.hide0 && o.hide1 && it.ride < 0) continue;
         const uint32_t h = whoIs(seed, k);
         float seen = 1;
         if (share < 1) {
@@ -221,7 +221,15 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             if (moving) last.moved = true;
             else if (last.moved) last.moved = false, last.arrived = m.reel->now();
         }
-        if (still ? (m.f <= o.t0 ? o.hide0 : o.hide1) : o.hideMove) continue;
+        // Lorries and tractors: whoever has a seat one can look at is seen in it.
+        const Post* sat = nullptr;
+        size_t under = 0;
+        if (it.ride >= 0 && foot && o.march0 && o.march1 && d0 < 900) {
+            under = size_t(it.host);
+            if (cast.items[under].role == Item::Weapon && cast.items[under].host >= 0) under = size_t(cast.items[under].host);
+            if (!t.left(under, m.f)) if (const auto& seats = seatsOf(cast.items[under].marching, cast.items[under].look, whoIs(seed, under)); size_t(it.ride) < seats.size()) sat = &seats[size_t(it.ride)];
+        }
+        if (!sat && (still ? (m.f <= o.t0 ? o.hide0 : o.hide1) : o.hideMove)) continue;
         // Five seconds on the screen for putting it together: until then its parts are in the men's hands. A shot does not wait for them.
         auto sets = [&](size_t gun) { const auto e = float(m.reel->now() - t.memory[gun].arrived); return hmg(cast.items[gun].model) && cast.items[gun].inside && b.form == Line && shot_[gun] > 1.5f && e < 5 && setsUp ? e / 5 : -1.0f; };
         if (still && it.role == Item::Weapon && sets(k) >= 0) continue;
@@ -261,6 +269,13 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
                 higher = seats[at].z - (it.walks == onSeat ? 0.0f : it.walks == onLoad ? 0.38f : 0.75f) * sizeOf(it.model, it.look, h);        // each movement has its own height of the seat
             } else if (it.place > 0 && (it.role == Item::Holder || !seats.empty())) continue;                  // it has no such place
         }
+        if (sat) {
+            const Body& w = t.bodies[under];
+            const physics::Pose q = poseOf(t, under, m.f, size);
+            const float c = std::cos(q.yaw), s = std::sin(q.yaw), sx = c * sat->x - s * sat->y, sy = s * sat->x + c * sat->y;
+            x = q.x + sx * size, y = q.y + sy * size, yaw = q.yaw + sat->yaw, higher = sat->z;
+            o.nx = w.nx, o.ny = w.ny, o.z = w.z - (w.nx * sx + w.ny * sy) * size / std::sqrt(std::max(0.05f, 1 - w.nx * w.nx - w.ny * w.ny));
+        }
         Figure f{float(m.ox + x - m.ex), float(m.oy + y - m.ey), o.z * exag - float(m.ez) + higher * size, yaw, 0, 0, size, 0};
         const float dist = std::sqrt(f.x * f.x + f.y * f.y + f.z * f.z);
         f.scale *= seen * fade(dist) * std::clamp(m.people * 1.5f - 0.5f * chance(hashOf(h, 6)), 0.0f, 1.0f);
@@ -298,13 +313,17 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             else if (piece.role == Item::Weapon && digs > 300 && hmg(piece.model) && (&piece == &it || it.index < 3)) sink = &piece == &it ? -0.24f : 0.60f, hole = &piece == &it ? Nest : None;
             if (foot_ && piece.role == Item::Weapon && sink > 0 && (clip == Prone || clip == Hug)) clip = Kneel;      // below the ground already: he ducks, and does not lie down
             // Where the ground itself is cut he stands on its bottom; nothing is laid upon it, and nobody has to be drawn lower.
-            cut = hole != None || sink != 0 ? Digger::fine(v, m.ox + double(x), m.oy + double(y)) : false;
+            // Farther off the land is drawn too coarsely for a hole of one man; a trench can still be seen.
+            const bool trench = it.trench && b.dug >= kLinked;
+            cut = (hole != None || sink != 0) && (trench ? v.terrain.earth.at(m.ox + double(x), m.oy + double(y)) < -0.1f : dist < (v.gpu.small ? 80 : 150) && Digger::fine(v, m.ox + double(x), m.oy + double(y)));
+            if (trench) hole = None;
             if (o.far > 0.6f && foot_) sink *= std::clamp(m.f <= o.t0 ? -float(m.reel->since(m.t - double(m.f * m.secs) + double(o.t0 * m.secs))) / 0.5f : float(m.reel->now() - t.memory[k].arrived) / 0.5f, 0.0f, 1.0f);       // in and out in half a second
         }
         // Who is on the roads without fighting has movements of his own.
         const bool attacked = b.suppression > 600 && a.form == Column && b.form == Column;
         static const uint16_t shelter = actOf("RunShelter"), withChild = actOf("CarryChild");
-        const uint16_t own_ = !it.walks ? uint16_t(0) : it.seat != kClips ? (o.march0 && o.march1 ? it.walks : uint16_t(0)) : moving ? (attacked && it.hides != it.walks && it.walks != withChild ? shelter : it.walks) : attacked ? it.hides : it.waits;
+        static const uint16_t steers = actOf("DriveCar"), sitsIn = actOf("SitSeat");
+        const uint16_t own_ = sat ? (sat->act ? sat->act : it.ride ? sitsIn : steers) : !it.walks ? uint16_t(0) : it.seat != kClips ? (o.march0 && o.march1 ? it.walks : uint16_t(0)) : moving ? (attacked && it.hides != it.walks && it.walks != withChild ? shelter : it.walks) : attacked ? it.hides : it.waits;
         // A rider moves with his horse: by one number, the rider's.
         const uint32_t own = it.role == Item::Mount && o.march0 && o.march1 ? whoIs(seed, size_t(it.index)) : h;
         float phase = chance(own);
@@ -325,7 +344,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         if (!foot) {                                    // wheels and tracks go round
             f.travel = o.roll * (towed ? -1.0f : rail && std::cos(o.hm - std::atan2(o.y1 - o.y0, o.x1 - o.x0)) < 0 ? -1.0f : 1.0f);
         }
-        if (!foot || aboard) f.up = snorm2(o.nx * exag, o.ny * exag);
+        if (!foot || aboard || sat) f.up = snorm2(o.nx * exag, o.ny * exag);
         f.tint = horse(it.model) ? coat(h) : foot ? cloth(seed, h) : shade(h, 0.16f);
         // No two men stand alike: 4 % taller or shorter, and leaning by up to two degrees. Whoever rides is as large as his horse.
         if (foot && !(o.march0 && o.march1 && it.seat != kClips) && !o.grooms) {
@@ -338,13 +357,17 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         static const std::vector<uint16_t> called = [] { std::vector<uint16_t> n(kActs, 0); for (int q = 1; q < kActs; ++q) n[size_t(q)] = actOf(actIs(uint8_t(q)).name); return n; }();
         p.act = called[act], p.who = h, p.look = idle && act != Sentry && it.rests ? it.rests : it.look;
         bool loads = it.index == 2;
+        uint16_t named = 0;                                     // what he does at the shot, if his gun's model says it
         if (still && it.role == Item::Crew && b.form != Column && a.form != Column) {
             static const uint16_t sits = actOf("SitSeat");
             if (const auto& posts = crewPosts(cast.items[size_t(it.host)].model, cast.items[size_t(it.host)].look); size_t(it.index) < posts.size()) {
                 const Post& post = posts[size_t(it.index)];
                 if (std::any_of(posts.begin(), posts.end(), [](auto& q) { return q.loads; })) loads = post.loads;
                 if (post.seat) p.act = b.alert && post.act ? post.act : sits, f.z += post.z * f.scale;       // his seat turns with the gun, and he with it
-                else if (!act && b.alert && b.suppression <= 550 && post.act && !loads) p.act = post.act;
+                else {
+                    named = post.act;
+                    if (!act && b.alert && b.suppression <= 550 && !loads && post.act) p.act = post.act;
+                }
             }
         }
         if (own_) {
@@ -389,12 +412,18 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             const float shot = shot_[size_t(it.host)], builds = it.index < 3 ? sets(size_t(it.host)) : -1;
             auto does = [&](Act a, float at, float until) { if (shot < 9 && at >= 0 && at < until) p.act = called[a], p.phase = at, p.timed = true; };
             // Between the shots they stay at it: the hands on the grips, the belt ready, the next bomb held.
-            const int part = hmg(piece.model) ? (it.index < 2 ? it.index ? FeedsHmg : FiresHmg : 0) : piece.model == Mortar || piece.model == Mortar50 ? (it.index == 0 ? LaysMortar : it.index == (piece.model == Mortar ? 2 : 1) ? DropsBomb : 0) : -1;
+            const int part = named ? -1 : hmg(piece.model) ? (it.index < 2 ? it.index ? FeedsHmg : FiresHmg : 0) : piece.model == Mortar || piece.model == Mortar50 ? (it.index == 0 ? LaysMortar : it.index == (piece.model == Mortar ? 2 : 1) ? DropsBomb : 0) : -1;
             const bool ducks = b.suppression > 550 && sink <= 0 && !cut;
             if (part > 0 && b.alert && !ducks) p.act = called[part], p.phase = part == DropsBomb ? 0.3f : 0.02f, p.timed = true;
             if (!part && b.alert && !ducks) p.clip = Kneel;
             // In the nest they kneel on its floor, half a metre lower than the gun: the movements are made for level ground.
             if (sink > 0 && hmg(piece.model)) p.act = 0, p.timed = false, p.clip = it.index < 2 ? Serve : Kneel;
+            else if (const Gait own = gaitOf(named); named && own.kick >= 0) {       // the file says when in the movement the shot falls; of the machine gun's two bursts only the first is wanted
+                const float u = own.kick + shot / std::max(0.5f, own.seconds);
+                const bool gun = hmg(piece.model), now = shot < 9 && u >= 0 && u < (gun ? 0.5f : 1.0f);
+                if (now || (gun && b.alert && !ducks)) p.act = named, p.phase = now ? u : 0.02f, p.timed = true;
+                if (now && loads) p.holds = 3;
+            } else if (named) {}
             else if (hmg(piece.model)) { if (it.index < 2) does(it.index ? FeedsHmg : FiresHmg, 0.05f + shot / 3, 0.5f); }
             else if (piece.model == Mortar || piece.model == Mortar50) { if (it.index == 0 || it.index == (piece.model == Mortar ? 2 : 1)) does(it.index ? DropsBomb : LaysMortar, 0.5f + shot / 4.6f, 1); }
             else if (loads) does(Loads, 0.52f + (shot + 1.6f) / 4, 1);          // the round is home a breath before
@@ -402,8 +431,8 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         }
        
         // Kneel is a rifleman's, ready to fire. Whoever has no weapon kneels as one does who waits.
-        static const uint16_t easy = actOf("KneelEasy");
-        if (foot && !p.act && p.clip == Kneel && bareAs(it.model) == it.model) p.act = easy;
+        static const uint16_t easy = actOf("KneelEasy"), aims = actOf("Kneel.0");
+        if (foot && (p.act == aims || (!p.act && p.clip == Kneel)) && bareAs(it.model) == it.model) p.act = easy;
         if (const float s = kick_[k]; s < 0.6f) p.recoil = s < 0.05f ? s / 0.05f : std::max(0.0f, 1 - (s - 0.05f) / 0.5f);
         p.aims = a.alert || b.alert, p.aim = aim;
         if (foot && (it.role == Item::Rifleman || it.role == Item::Leader)) {
@@ -425,6 +454,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         p.nation = cast.nation, p.rides = o.rides;
         if (it.role == Item::Fighting && !rail && b.suppression < 140 && dist < 1500) p.outside = chance(h) < 0.5f ? 0 : 1;
         if (t.number && it.role == Item::Fighting && dist < 260) p.number = t.number * 100 + (it.index / 5 % 9 + 1) * 10 + it.index % 5 + 1;
+        if (!cut && (hole != None || sink != 0)) f.z -= v.terrain.earth.at(m.ox + double(x), m.oy + double(y)) * exag;      // the model with its dark floor lies on the land as it was, not in the hole
         const float ground_ = f.z;
         f.z -= cut ? 0.0f : sink * f.scale, show(model, dist, f, p), f.z = ground_;
         static const char way = std::getenv("WW2_SIZE") ? *std::getenv("WW2_SIZE") : 'a';
@@ -457,11 +487,20 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
 }
 
 void Figures::aircraft(app::View& v, Field& field, const Moment& m) {
+    // The battle does not say yet which squadron flies: for every air force the type one would most likely have seen over a battlefield. [ours]
+    static const struct { const char *nation, *type; } usual[] = {{"Germany", "Ju 87"}, {"Poland", "PZL.23"}, {"Soviet Union", "SB"}, {"France", "Potez 63"}, {"United Kingdom", "Battle I"}, {"Slovakia", "Š-328"}};
+    const int day = int(std::floor(m.t / 86400));
     for (const sound::Raid& r : field.raids) {
+        const std::string& whose = field.lands[r.side == sim::Side::Germany ? 0 : 1];
+        const char* type = whose == "Poland" ? "PZL.23" : "Ju 87";
+        for (auto& u : usual) if (whose == u.nation) type = u.type;
+        const bool dives = !std::strcmp(type, "Ju 87");
+        Pose flown;
+        flown.look = named(type, whose, day);
         for (int k = 0; k < r.aircraft; ++k) {
             const float t = r.since(k, *m.reel);
             if (t < sound::kComes || t > sound::kGone) continue;
-            const sound::Plane p = sound::planeAt(t, r.state != sound::Raid::Nothing);
+            const sound::Plane p = sound::planeAt(t, dives && r.state != sound::Raid::Nothing);
             const sound::Point at = r.over(k, *m.reel);
             const float h = chance(hashOf(uint32_t(r.tick), uint32_t(k), 89)), yaw = r.dir, cy = std::cos(yaw), sy = std::sin(yaw);
             const float x = at.x + cy * p.ahead, y = at.y + sy * p.ahead, base = ground(v, m, at.x, at.y) * v.terrain.frame.exag - float(m.ez);
@@ -471,10 +510,12 @@ void Figures::aircraft(app::View& v, Field& field, const Moment& m) {
             f.scale = r.there(k, *m.reel) * std::min(drawnSize(d), 2.4f) * std::clamp((kSkyReach - d) / 3000, 0.0f, 1.0f) * std::clamp((t - sound::kComes) / 2, 0.0f, 1.0f) * std::clamp((sound::kGone - t) / 3, 0.0f, 1.0f);
             const float su = std::sin(p.pitch) * std::cos(roll), sr = std::sin(roll);
             f.up = snorm2(cy * su - sy * sr, sy * su + cy * sr);
-            show(Ju87, d, f, {});
-            if (r.state != sound::Raid::Hits || t < -1.4f || t > 0) continue;          // the bomb, from the aircraft to the ground
-            const sound::Plane from = sound::planeAt(-1.4f, true);
-            const float u = (t + 1.4f) / 1.4f, ahead = from.ahead * (1 - u), up = from.up * (1 - u * (0.75f + 0.25f * u));
+            flown.who = hashOf(uint32_t(r.tick), uint32_t(k), 90), show(Ju87, d, f, flown);
+            // The bomb, from the aircraft to the ground: let go low in the dive, or level from 760 m and carried along under the aircraft.
+            const float falls = dives ? 1.4f : 12.45f;
+            if (r.state != sound::Raid::Hits || t < -falls || t > 0) continue;
+            const sound::Plane from = sound::planeAt(-falls, dives);
+            const float u = (t + falls) / falls, ahead = from.ahead * (1 - u), up = from.up * (1 - (dives ? u * (0.75f + 0.25f * u) : u * u));
             Figure b = f;
             b.x = float(m.ox + at.x + cy * ahead - m.ex), b.y = float(m.oy + at.y + sy * ahead - m.ey), b.z = base + up, b.scale = f.scale * 1.4f, b.up = snorm2(cy * 0.92f, sy * 0.92f);
             show(Bomb, d, b, {});
@@ -528,6 +569,10 @@ void Figures::add(app::View& v, const app::Game& g, Stage& stage) {
             if (d > kFigureReach || !m.sees(f.x, f.y, f.z, 15)) continue;
             f.scale = size * fade(d), f.up = snorm2(o.nx * exag, o.ny * exag);
             const float age = m.since(o.born);               // seconds on screen
+            if ((o.px != 0 || o.py != 0) && age < kThrown) {        // still on his way there
+                const float k = 1 - std::max(age, 0.0f) / kThrown, far = hypotf(o.px, o.py);
+                f.x -= o.px * k * k, f.y -= o.py * k * k, f.z += far * k * (1 - k) * exag;
+            }
             const bool burnt = o.kind == Fallen::Burnt;
             const float hot = burnt ? std::clamp(age / 3, 0.0f, 1.0f) : 0;
             f.tint = burnt ? tintOf(1 - 0.66f * hot, 1 - 0.70f * hot, 1 - 0.72f * hot, 0.7f * hot) : o.kind == Fallen::Broken ? tintOf(0.82f, 0.80f, 0.78f, 0.1f) : o.kind == Fallen::Beast ? coat(o.hash) : shade(o.hash, 0.25f);
@@ -576,6 +621,30 @@ void Figures::parade(app::View& v, const Moment& m) {
         show(k, d, f, p);
     };
     const float a = -2.2f;
+    // WW2_PARADE=Germany:1936-06-10: whatever data/units/looks.tsv has for that country on that day.
+    static const std::string whose = std::getenv("WW2_PARADE");
+    if (const size_t e = whose.find(':'); e != std::string::npos) {
+        int men = 0, things = 0;
+        float left = 0, row = 0;
+        for (const uint16_t l : looksOf(whose.substr(0, e), dayOf(whose.substr(e + 1)))) {
+            const bool lives = livesOf(l);
+            const float length = lengthOf(l);
+            if (!length) continue;                              // not in the file
+            if (length > 12) continue;                          // aircraft and trains have their own places
+            if (!lives && left + length > 50) left = 0, row += 6;
+            for (uint32_t k = 0; k < (lives ? 3u : 1u); ++k) {
+                const float x = lives ? (float(men % 24) - 11.5f) * 1.25f : left + length / 2 - 25, y = lives ? 2 - float(men / 24) * 2.6f : 7 + row;
+                lives ? ++men : ++things;
+                const double wx = v.camera.x + double(x), wy = v.camera.y + double(y);
+                Figure f{float(wx - m.ex), float(wy - m.ey), v.terrain.groundAt(wx, wy) * v.terrain.frame.exag - float(m.ez), lives ? -1.57f : a, 0, 0, 1, 0x00808080};
+                Pose p{uint8_t(lives ? Stand : Still), 0.1f * float(k)};
+                p.look = l, p.who = hashOf(uint32_t(l), k * 7 + 1), p.nation = whose[0] == 'P' ? Polish : whose[0] == 'S' ? Soviet : German;
+                show(lives ? GermanRifle : Crates, std::sqrt(f.x * f.x + f.y * f.y + f.z * f.z), f, p);
+            }
+            if (!lives) left += length + 1.5f;
+        }
+        return;
+    }
     static const bool more = std::string(std::getenv("WW2_PARADE")) == "2";
     if (more) {                                                 // the armies to come
         const Model men[] = {GermanRifle, PolishRifle, UhlanRifle, SovietRifle, SovietRiderRifle};

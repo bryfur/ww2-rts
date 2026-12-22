@@ -158,7 +158,7 @@ int main() {
         }
     };
     // Prisoners walk off, guards and mended vehicles come back; nobody is in two places, nobody jumps.
-    size_t shells = 0, led = 0, homewards = 0, raids = 0, bailed = 0, fired = 0, tied = 0, held = 0;
+    size_t shells = 0, thrown = 0, led = 0, homewards = 0, raids = 0, bailed = 0, fired = 0, tied = 0, held = 0;
     int crews = 0, crewsDead = 0;
     std::vector<std::pair<int, float>> coming;
     int captured = 0;
@@ -271,10 +271,13 @@ int main() {
                 if (f == 0) continue;                           // taken prisoner
                 auto o = std::find_if(one.fallen.rbegin(), one.fallen.rend(), [&](auto& q) { return q.company == int(i) && q.item == k && q.model == u.cast->items[size_t(k)].model; });
                 if (o == one.fallen.rend()) { fail(c.name + " loses something that does not fall"); continue; }
+                thrown += o->px != 0 || o->py != 0;
+                if (std::hypot(o->px, o->py) > 2.5f) fail(c.name + ": somebody is thrown too far");
                 for (float size : {1.0f, 1.4f, 3.0f}) {
                     float x, y, h, p, q;
                     bool go;
                     one.at(int(i), size_t(k), f, size, x, y, h, go), one.lies(*o, size, p, q);
+                    p -= o->px, q -= o->py;                    // whom a burst throws goes from there
                     if (std::hypot(x - p, y - q) > 0.1f) fail(c.name + ": a loss jumps " + std::to_string(std::hypot(x - p, y - q)) + " m when it falls");
                 }
             }
@@ -741,6 +744,19 @@ int main() {
             auto men = [](const units::Item& it) { return units::man(it.model); };
             if (!carts.service || !staff.service || count(carts, carries) != 31 || count(staff, carries) != 26 || count(carts, men) != 120 || count(staff, men) != 90 || carts.travel != units::Travel::Foot || staff.travel != units::Travel::Truck) fail("a supply column or a staff is dressed wrong");
             if (count(carts, [](auto& it) { return it.role == units::Item::Fighting; }) + count(staff, [](auto& it) { return it.role == units::Item::Fighting; })) fail("lorries fight");
+            if (count(staff, [](auto& it) { return it.ride == 0; }) != 26) fail("a staff's cars have no drivers");
+            // Coats on the road in winter; in a hospital's yard only those who nurse are not hurt.
+            units::Kit on = units::kitOf("refugees", sim::Branch::Rifle, units::Polish, 60, "", "horse wagon:4");
+            on.service = "refugees", on.country = "Poland", on.day = units::dayOf("1939-12-01");
+            auto named = [&](const units::Cast& c, const char* part) { return count(c, [&](auto& it) { return men(it) && units::lookName(it.look).find(part) != std::string::npos; }); };
+            const int warm = named(units::make(on, 1), "Winter");
+            on.winter = true;
+            const units::Cast cold = units::make(on, 1);
+            if (warm || named(cold, "Winter") != count(cold, men)) fail("people on the road in December: " + std::to_string(named(cold, "Winter")) + " of " + std::to_string(count(cold, men)) + " in winter dress, in summer " + std::to_string(warm));
+            units::Kit yard = units::kitOf("hospital", sim::Branch::Rifle, units::German, 40, "", "");
+            yard.service = "hospital", yard.country = "Germany", yard.day = on.day;
+            const units::Cast hurt = units::make(yard, 1);
+            if (named(hurt, "Wounded") + named(hurt, "Nurse") + named(hurt, "Medic") != count(hurt, men)) fail("soldiers in full gear among a hospital's wounded");
         }
         // Dressed as what it was: the men and guns of the outfit, and the shots of the battle's rules come from them.
         units::Field f;
@@ -901,7 +917,7 @@ int main() {
         film([](double t) { return std::pair{std::exp(1.5 * (1 + std::sin(t * 0.9))), 700.0}; }, false);
     }
     printf("%zu bombardments of a place, %zu smoke shells, %zu raids; %d captured, %zu parties home; %zu men got out of their vehicles; %zu of %zu shots have a man or gun behind them, %zu were not fired because everybody ran\n", planned, smoke, raids, captured, homewards, bailed, tied, fired, held);
-    printf("%d men lost, %zu on the field, %zu fallen in all; %zu shells of the record seen to fall; on the march nobody goes more than %.0f m further in a minute than his company (%s)\n", lost, dead, one.fallen.size(), shells, worst, who.c_str());
+    printf("%d men lost, %zu on the field, %zu fallen in all; %zu shells of the record seen to fall, %zu men thrown by them; on the march nobody goes more than %.0f m further in a minute than his company (%s)\n", lost, dead, one.fallen.size(), shells, thrown, worst, who.c_str());
     for (auto& [kind, n] : kinds) if (n > 8) printf("%d faults like \"%s\"\n", n, kind.c_str());
     if (bad) printf("units FAILED, %d faults, %d of them missing models\n", bad, lacking);
     else puts("units passed");

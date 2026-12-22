@@ -69,8 +69,8 @@ struct Thinner {
         }
     }
     static const Thinner& of(int rate) {
-        static const Thinner a(12000), b(16000), c(24000), d(32000);
-        return rate == 12000 ? a : rate == 16000 ? b : rate == 24000 ? c : d;
+        static const Thinner z(8000), a(12000), b(16000), c(24000), d(32000);
+        return rate == 8000 ? z : rate == 12000 ? a : rate == 16000 ? b : rate == 24000 ? c : d;
     }
 };
 inline Buf fewer(const Buf& b, int rate, bool loop, double& step) {

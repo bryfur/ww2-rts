@@ -1,0 +1,25 @@
+# Quays and buoys for the ports looked at first: the ship's middle at the quay's edge, heading in degrees counter-clockwise from the x axis of the map, side of her the quay is on. Taken from data/map/harbours.tsv of area build, where their sources stand; to go when World::berths() is there.
+# ship: kept for her.
+port	lon	lat	heading	length	side	ship	note
+Danzig	18.672230	54.403660	163.3	170	left	Schleswig-Holstein	opposite the Westerplatte, where she lay from 25 August 1939; the exact place on the quay is a guess
+Danzig	18.667424	54.404447	163.3	150	left		
+Danzig	18.656406	54.406275	-157.4	110	left		
+Danzig	18.655344	54.406852	29.5	110	left		
+Gdynia	18.552121	54.533561	-178.1	160	left		marine station
+Gdynia	18.549679	54.538896	64.4	130	left	Gryf	naval harbour of Oksywie
+Gdynia	18.554564	54.543092	-24.8	120	left	Orzeł	naval harbour of Oksywie
+Gdynia	18.535394	54.530280	-148.4	150	left		
+Gdynia	18.529272	54.530560	31.7	130	left		
+Gdynia	18.531724	54.534226	-147.8	140	left		
+Gdynia	18.523725	54.533081	30.2	130	left		
+Kiel	10.150674	54.356575	90	230	left		outer mole
+Kiel	10.143240	54.357852	61.6	110	left		
+Kiel	10.163534	54.342112	95	250	buoy		
+Kiel	10.162791	54.345224	95	250	buoy		
+Kiel	10.162047	54.348335	95	230	buoy		
+Kiel	10.139685	54.319169	35.4	180	left		
+Wilhelmshaven	8.155079	53.529743	-99.2	240	left		
+Wilhelmshaven	8.149497	53.527075	83.3	230	left		
+Wilhelmshaven	8.133959	53.520798	-103.3	230	left		
+Wilhelmshaven	8.153609	53.531324	-10.8	180	left		
+Wilhelmshaven	8.158083	53.522383	-106.1	180	left		

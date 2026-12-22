@@ -1,0 +1,8 @@
+# What has to come about before a step of the plan begins, in the words of data/states, and the day on which it did. The day is only the zero from which the plan counts: in a run the governments decide.
+# augustprogramme is the decision programme of choices_history.tsv; level:DE-3 is general mobilisation.
+cause	history	source
+held:rhineland	1936-03-07	OOB
+augustprogramme	1936-08-01	OOB
+held:austria	1938-03-13	OOB
+held:sudetenland	1938-10-01	OOB
+held:prague	1939-03-15	OOB

@@ -77,6 +77,7 @@ private:
         float phase = 0;                        // of the movement, 0..1 and round again
         float aim = 0;                          // where turrets point, from east to the left; if `aims`. Else straight ahead
         bool aims = false;
+        float stow = 0;                         // of an aircraft: 1 standing on its wheels, 0 in the air
         float lift = 0;                         // how far a gun's barrel is raised, radians
         float recoil = 0;                       // 1 at the shot, 0 at rest
         float shot = kNoShot;                   // seconds on screen since his own shot that is nearest in time; below 0: it is still to come
@@ -88,7 +89,7 @@ private:
         uint16_t look = 0;                      // looks.hpp: a model of the pack that enum Model has no name for
         int number = 0;                         // painted on a tank: company, platoon, vehicle; 0: none
         uint32_t rides = 0;                     // how a vehicle's body and front wheels stand: Models::rides()
-        uint8_t holds = 0;                      // what he carries, if the movement does not say: 1 a machine gun's mount, 2 the gun itself
+        uint8_t holds = 0;                      // what he carries, if the movement does not say: 1 a machine gun's mount, 2 the gun itself, 3 a round
         bool timed = false;                     // phase is meant as it is, also for what goes round and round
         Memory* memory = nullptr;               // of this man; without it movements change at a stroke
         uint32_t who = 0;                       // a number of his own, the same for ever: which face, load or number he has

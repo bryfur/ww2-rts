@@ -107,7 +107,7 @@ def m1897(name='Field75', rgb=mats.POLISH, tyres=False):
     if tyres: wheels(g, lambda w: tyre_wheel(w, R, .19, rim=.62, holes=6, cap=.07), TR, R)
     else: wheels(g, lambda w: wood_wheel(w, R, .07, 'woodpaint', 14, .095, .36, spoke=.052), TR, R)
     box_trail(g, R, -.05, 2.62, .20, .11, .20, .11, rise=.62)
-    crew(g, *PLACES)
+    crew(g, *PLACES, clips=('ServeLow', 'ServeLow', 'LoadLow') if tyres else None)
     return g.build()
 
 

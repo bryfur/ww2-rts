@@ -3,8 +3,8 @@
 #include "common.glsl"
 // Counters for divisions, corps and armies: the same cardboard pieces as the companies' (units_counter), sized in pixels.
 struct Piece { vec2 at; vec2 foot; float size; float alpha; uint fill; uint look; float strength; float supply; float heading; float pad; };
-layout(buffer_reference, scalar) readonly buffer Pieces { Piece c[]; };
-layout(push_constant, scalar) uniform Push { Pieces pieces; vec2 screen; };
+layout(set = 1, binding = 0, std430) readonly buffer Pieces { Piece c[]; } pieces;
+CONSTANTS { vec2 screen; };
 layout(location = 0) out vec2 vUv;
 layout(location = 1) flat out uint vPiece;
 layout(location = 2) flat out float vPin;       // length of the pin in pixels, 0 for a counter

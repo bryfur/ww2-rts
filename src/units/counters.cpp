@@ -28,16 +28,10 @@ uint32_t signOf(sim::Branch b) {
 }  // namespace
 
 void Counters::init(app::View& v) {
-    layout_ = v.gpu.layout(16);
-    PipelineInfo p{units_counter_vert, units_counter_frag, layout_, v.gpu.target.format};
-    p.write = false, p.blend = true;
+    PipelineInfo p{.vert = units_counter_vert, .frag = units_counter_frag, .buffers = 1, .colour = v.gpu.target.format, .write = false, .blend = true};
     pipeline_ = v.gpu.pipeline(p);
 }
-void Counters::shutdown(Gpu& gpu) {
-    if (!layout_) return;
-    vkDestroyPipeline(gpu.device, pipeline_, nullptr), vkDestroyPipelineLayout(gpu.device, layout_, nullptr);
-    layout_ = VK_NULL_HANDLE;
-}
+void Counters::shutdown(Gpu& gpu) { gpu.destroy(pipeline_); }
 
 // The counters of one stage, before they look for a place.
 void Counters::gather(app::View& v, const app::Game& g, const Stage& stage) {
@@ -219,15 +213,14 @@ void Counters::draw(app::View& v, app::Game& g, const std::vector<std::unique_pt
     if (chits.empty()) return;
 
     v.text.draw(v.w, v.h);                                      // place names and the like belong underneath
-    Slice s = v.gpu.alloc(chits.size() * sizeof(Chit));
+    auto s = v.gpu.alloc<Chit>(chits.size());
     std::memcpy(s.map, chits.data(), chits.size() * sizeof(Chit));
-    struct { VkDeviceAddress chits; float w, h; } push{s.address, v.w, v.h};
-    VkCommandBuffer c = v.gpu.cmd;
-    vkCmdBindPipeline(c, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline_);
-    vkCmdPushConstants(c, layout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof push, &push);
+    const struct { float w, h; } push{v.w, v.h};
+    v.gpu.use(pipeline_, {&s.buffer});
+    v.gpu.constants(push);
     // All pins first, then the counters: a pin never crosses somebody else's counter.
-    for (uint32_t i = 0; i < chits.size(); ++i) vkCmdDraw(c, 6, 1, 0, i * 2);
-    for (uint32_t i = 0; i < chits.size(); ++i) vkCmdDraw(c, 6, 1, 0, i * 2 + 1);
+    for (uint32_t i = 0; i < chits.size(); ++i) v.gpu.draw(6, 1, 0, (s.first + i) * 2);
+    for (uint32_t i = 0; i < chits.size(); ++i) v.gpu.draw(6, 1, 0, (s.first + i) * 2 + 1);
 
     for (const Chit& o : chits) {
         if (!(o.look & 0x40000u)) continue;

@@ -15,16 +15,10 @@ float ramp(float a, float b, float x) { x = std::clamp((x - a) / (b - a), 0.0f, 
 }  // namespace
 
 void Fire::init(app::View& v) {
-    layout_ = v.gpu.layout(16, v.terrain.setLayout());
-    PipelineInfo p{units_fire_vert, units_fire_frag, layout_, v.colour, v.depth, v.samples};
-    p.write = false, p.blend = true;
+    PipelineInfo p{.vert = units_fire_vert, .frag = units_fire_frag, .buffers = 1, .textures = {v.terrain.land()}, .colour = v.colour, .depth = v.depth, .samples = v.samples, .write = false, .blend = true};
     pipeline_ = v.gpu.pipeline(p);
 }
-void Fire::shutdown(Gpu& gpu) {
-    if (!layout_) return;
-    vkDestroyPipeline(gpu.device, pipeline_, nullptr), vkDestroyPipelineLayout(gpu.device, layout_, nullptr);
-    layout_ = VK_NULL_HANDLE;
-}
+void Fire::shutdown(Gpu& gpu) { gpu.destroy(pipeline_); }
 void Fire::add(Kind k, Vec3 at, float size, uint32_t colour, float glow, uint32_t hash, Vec3 axis) {
     if (list_.size() < 16000) list_.push_back({at, size, axis, glow, colour, k, chance(hash), chance(hashOf(hash, 1)) * 6.28f});
 }
@@ -403,24 +397,19 @@ void Fire::end(app::View& v, const std::vector<Figures::Mark>& marks) {
         if (d > kReach * 0.75f && s.kind != Streak) s.size *= std::max(0.0f, (kReach - d) / (kReach * 0.25f));
     }
     std::sort(order_.begin(), order_.end());
-    Slice out = v.gpu.alloc((list_.size() + marks.size()) * sizeof(Sprite));
+    sprites_ = v.gpu.alloc<Sprite>(list_.size() + marks.size());
     size_t at = 0;
     for (const Figures::Mark& k : marks) {
         const Sprite s{{k.x, k.y, k.z + 0.15f}, k.size * 0.85f, {0, 0, 0}, 0, k.nation == German ? rgba(0.80f, 0.84f, 0.86f, k.light) : k.nation == Polish ? rgba(0.92f, 0.80f, 0.70f, k.light) : rgba(0.90f, 0.72f, 0.66f, k.light), Ground, 0, 0};
-        std::memcpy(out.map + at++ * sizeof(Sprite), &s, sizeof s);
+        sprites_.map[at++] = s;
     }
-    for (size_t i = 0; i < order_.size(); ++i) std::memcpy(out.map + at++ * sizeof(Sprite), &list_[order_[i].second], sizeof(Sprite));
-    sprites_ = out.address, count = int(at);
+    for (size_t i = 0; i < order_.size(); ++i) sprites_.map[at++] = list_[order_[i].second];
+    count = int(at);
 }
 
 void Fire::draw(app::View& v) {
     if (!count) return;
-    VkCommandBuffer c = v.gpu.cmd;
-    VkDescriptorSet set = v.terrain.set();
-    vkCmdBindPipeline(c, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline_);
-    vkCmdBindDescriptorSets(c, VK_PIPELINE_BIND_POINT_GRAPHICS, layout_, 0, 1, &set, 0, nullptr);
-    VkDeviceAddress push[2] = {v.terrain.frameAddress, sprites_};
-    vkCmdPushConstants(c, layout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof push, push);
-    vkCmdDraw(c, 6, uint32_t(count), 0, 0);
+    v.gpu.use(pipeline_, {&sprites_.buffer}, {v.terrain.land()});
+    v.gpu.draw(6, uint32_t(count), 0, sprites_.first);
 }
 }  // namespace units

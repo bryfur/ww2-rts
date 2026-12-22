@@ -58,30 +58,26 @@ private:
     std::vector<std::unique_ptr<app::Layer>> layers_;
     app::View view(float dt) {
         float w = float(gpu_.target.width), h = float(gpu_.target.height);
-        return {gpu_, terrain_, text_, cam_, world_, w, h, std::max(1.0f, h / 1080) * game_.paper, time_, dt, kHdr, kDepth, VkSampleCountFlagBits(opt_.samples)};
+        return {gpu_, terrain_, text_, cam_, world_, w, h, std::max(1.0f, h / 1080) * game_.paper, time_, dt, Format::Hdr, Format::Depth, opt_.samples};
     }
     Image colour_, depth_, hdr_;
-    VkDescriptorSetLayout postSetLayout_ = VK_NULL_HANDLE;
-    VkDescriptorSet postSet_ = VK_NULL_HANDLE;
-    VkPipelineLayout postLayout_ = VK_NULL_HANDLE;
-    VkPipeline post_ = VK_NULL_HANDLE;
+    Textures postSet_;
+    Pipeline post_;
     double time_ = 0, goal_ = 5.2e6, cpuMs_ = 0, frameMs_ = 16;
     double turnHeld_ = 0;                                       // seconds E has been down
     double anchorX_ = 0, anchorY_ = 0;                  // where the pointer was when the zoom began, -1..1
     bool details_ = false;
-    static constexpr VkFormat kHdr = VK_FORMAT_B10G11R11_UFLOAT_PACK32, kDepth = VK_FORMAT_D32_SFLOAT;
 };
 
 void App::targets() {
     if (hdr_.width == gpu_.target.width && hdr_.height == gpu_.target.height) return;
-    gpu_.waitIdle();
     for (auto* i : {&colour_, &depth_, &hdr_}) gpu_.destroy(*i);
-    uint32_t w = gpu_.target.width, h = gpu_.target.height;
-    auto s = VkSampleCountFlagBits(opt_.samples);
-    if (opt_.samples > 1) colour_ = gpu_.image(w, h, 1, kHdr, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT, s);
-    depth_ = gpu_.image(w, h, 1, kDepth, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT, s);
-    hdr_ = gpu_.image(w, h, 1, kHdr, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT);
-    gpu_.write(postSet_, 0, hdr_, Gpu::Linear);
+    gpu_.destroy(postSet_);
+    const uint32_t w = std::max(1u, gpu_.target.width), h = std::max(1u, gpu_.target.height);
+    if (opt_.samples > 1) colour_ = gpu_.image({.width = w, .height = h, .format = Format::Hdr, .samples = opt_.samples, .target = true});
+    depth_ = gpu_.image({.width = w, .height = h, .format = Format::Depth, .samples = opt_.samples, .target = true});
+    hdr_ = gpu_.image({.width = w, .height = h, .format = Format::Hdr, .target = true});
+    postSet_ = gpu_.textures({&hdr_});
 }
 
 void App::render(float dt, bool text) {
@@ -89,10 +85,7 @@ void App::render(float dt, bool text) {
     double wait = 0;
     if (!gpu_.begin()) { SDL_Delay(10); return; }
     wait = seconds(Clock::now() - t0);
-    if (hdr_.width != gpu_.target.width || hdr_.height != gpu_.target.height) {
-        // The descriptor may not change while a frame uses it; begin() has waited for this one, targets() for the rest.
-        targets();
-    }
+    targets();
     const float w = float(gpu_.target.width), h = float(gpu_.target.height);
     double ex, ey, ez;
     cam_.ground = terrain_.groundAt(cam_.x, cam_.y) * cam_.exaggeration();
@@ -108,32 +101,15 @@ void App::render(float dt, bool text) {
     terrain_.shadows([&] { for (auto& l : layers_) l->shadow(v, game_); });
     gpu_.stamp("shadows");
 
-    VkCommandBuffer c = gpu_.cmd;
-    if (opt_.samples > 1) gpu_.toGeneral(colour_);
-    gpu_.toGeneral(depth_), gpu_.toGeneral(hdr_);
-    VkRenderingAttachmentInfo col{VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO}, dep{VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};
-    col.imageView = opt_.samples > 1 ? colour_.view : hdr_.view, col.imageLayout = VK_IMAGE_LAYOUT_GENERAL;
-    col.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR, col.storeOp = opt_.samples > 1 ? VK_ATTACHMENT_STORE_OP_DONT_CARE : VK_ATTACHMENT_STORE_OP_STORE;
-    if (opt_.samples > 1) col.resolveMode = VK_RESOLVE_MODE_AVERAGE_BIT, col.resolveImageView = hdr_.view, col.resolveImageLayout = VK_IMAGE_LAYOUT_GENERAL;
-    dep.imageView = depth_.view, dep.imageLayout = VK_IMAGE_LAYOUT_GENERAL;
-    dep.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR, dep.storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;           // far is 0
-    VkRenderingInfo ri{VK_STRUCTURE_TYPE_RENDERING_INFO};
-    ri.renderArea = {{0, 0}, {uint32_t(w), uint32_t(h)}}, ri.layerCount = 1, ri.colorAttachmentCount = 1, ri.pColorAttachments = &col, ri.pDepthAttachment = &dep;
-    VkViewport vp{0, 0, w, h, 0, 1};
-    vkCmdSetViewport(c, 0, 1, &vp), vkCmdSetScissor(c, 0, 1, &ri.renderArea);
-    vkCmdBeginRendering(c, &ri);
+    const bool many = opt_.samples > 1;
+    gpu_.pass({.colour = many ? &colour_ : &hdr_, .resolve = many ? &hdr_ : nullptr, .depth = &depth_, .far = 0});
     terrain_.draw([&] { for (auto& l : layers_) l->draw(v, game_); });
-    vkCmdEndRendering(c);
+    gpu_.endPass();
     gpu_.stamp("land");
 
-    gpu_.barrier(VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT, VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, VK_ACCESS_2_SHADER_READ_BIT);
-    col = {VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};
-    col.imageView = gpu_.target.view, col.imageLayout = VK_IMAGE_LAYOUT_GENERAL, col.loadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE, col.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
-    ri.pDepthAttachment = nullptr;
-    vkCmdBeginRendering(c, &ri);
-    vkCmdBindPipeline(c, VK_PIPELINE_BIND_POINT_GRAPHICS, post_);
-    vkCmdBindDescriptorSets(c, VK_PIPELINE_BIND_POINT_GRAPHICS, postLayout_, 0, 1, &postSet_, 0, nullptr);
-    vkCmdDraw(c, 3, 1, 0, 0);
+    gpu_.pass({.colour = &gpu_.target, .clear = false});
+    gpu_.use(post_, {}, {postSet_});
+    gpu_.draw(3);
     if (text) {
         labels_.follow(game_.war);
         labels_.draw(text_, terrain_, cam_, w, h, dt);
@@ -142,7 +118,7 @@ void App::render(float dt, bool text) {
         if (opt_.hud) hud(w, h);                // after the layers: counters must not cover the clock
     }
     text_.draw(w, h);
-    vkCmdEndRendering(c);
+    gpu_.endPass();
     gpu_.stamp("post and text");
     cpuMs_ = (seconds(Clock::now() - t0) - wait) * 1000;
     gpu_.end();
@@ -347,20 +323,19 @@ int App::run(const Options& o) {
     bool screen = o.shots.empty() && !o.bench && o.play.empty();
     if (screen) {
         if (!SDL_Init(SDL_INIT_VIDEO)) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
-        window_ = SDL_CreateWindow("ww2", 1600, 900, SDL_WINDOW_VULKAN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | (o.windowed ? 0 : SDL_WINDOW_MAXIMIZED));
+        window_ = SDL_CreateWindow("ww2", 1600, 900, Gpu::windowFlags() | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | (o.windowed ? 0 : SDL_WINDOW_MAXIMIZED));
         if (!window_) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
     }
     gpu_.init(window_, uint32_t(o.width), uint32_t(o.height), o.validate);
     if (!text_.init(gpu_, o.data + "/font.bin", gpu_.target.format, error)) { fprintf(stderr, "%s\n", error.c_str()); return 1; }
-    postSetLayout_ = gpu_.setLayout(1), postSet_ = gpu_.set(postSetLayout_), postLayout_ = gpu_.layout(0, postSetLayout_);
-    PipelineInfo p{full_vert, post_frag, postLayout_, gpu_.target.format};
+    targets();
+    PipelineInfo p{.vert = full_vert, .frag = post_frag, .textures = {postSet_}, .colour = gpu_.target.format};
     post_ = gpu_.pipeline(p);
-    terrain_.init(gpu_, world_, kHdr, kDepth, VkSampleCountFlagBits(o.samples));
+    terrain_.init(gpu_, world_, Format::Hdr, Format::Depth, o.samples);
     game_.staff = o.staff;
     game_.trace = o.trace || !o.play.empty() || !o.targets.empty();
     if (o.battle) scenario::villages(world_);
     labels_.init(world_);
-    targets();
     if (o.battle && !game_.startMokra(world_)) fprintf(stderr, "no battle: the map has no railway at Mokra\n");
     layers_.push_back(app::makeEconomy());
     layers_.push_back(app::makeUi()), layers_.push_back(app::makeUnits()), layers_.push_back(app::makeSound()), layers_.push_back(app::makeCampaign());
@@ -401,7 +376,7 @@ int App::run(const Options& o) {
     layers_.clear();
     terrain_.shutdown(), text_.shutdown();
     for (auto* i : {&colour_, &depth_, &hdr_}) gpu_.destroy(*i);
-    vkDestroyPipeline(gpu_.device, post_, nullptr), vkDestroyPipelineLayout(gpu_.device, postLayout_, nullptr), vkDestroyDescriptorSetLayout(gpu_.device, postSetLayout_, nullptr);
+    gpu_.destroy(post_), gpu_.destroy(postSet_);
     return result;
 }
 }  // namespace

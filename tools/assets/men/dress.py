@@ -191,8 +191,8 @@ F_KIT = (three, bread, bottle, gas_bag(98), webbing(-1), ystraps, pack('#8a8260'
 BRITISH = dict(hat=('mk1', tone('#585b42')), coat=tone('#6d6146'), upper='battle_upper', skirt=None, collar=(tone('#6d6146'), 'cloth'), straps=(tone('#6d6146'), 'cloth'), legs=tone('#6a5f45'), boots=('wrapped', S_BOOT, tone('#8f8863')),
                belt=(tone('#8a8760'), '#a08d5a'), leather=tone('#8a8760'), canvas=tone('#8a8760'), tin=tone('#585b42'), felt=tone('#7a704f'), roll=tone('#6d6146'))
 b_pouch = lambda m, q, d: [on(lambda q, d: g.pouch(q, d['canvas'], 0.12, 0.20, 0.07, (0.95, 1)), s * 36, 1.10, 0.008)(m, q, d) for s in (1, -1)]
-b_mask = on(lambda q, d: g.side_bag(q, d['canvas'], 0.26, 0.24, 0.09), 6, 1.33, 0.004, weight=(CHEST, CHEST, 1))         # the respirator worn high on the breast
-B_KIT = (b_pouch, b_mask, ystraps, s_bottle, on(lambda q, d: g.side_bag(q, d['canvas'], 0.28, 0.25, 0.10), 180, 1.36, 0.004, weight=(CHEST, SPINE, 0.8)))
+b_mask = on(lambda q, d: g.side_bag(q, d['canvas'], 0.26, 0.24, 0.09), 6, 1.33, 0.004, weight=(CHEST, CHEST, 1), far=2)         # the respirator worn high on the breast
+B_KIT = (b_pouch, b_mask, ystraps, s_bottle, on(lambda q, d: g.side_bag(q, d['canvas'], 0.28, 0.25, 0.10), 180, 1.36, 0.004, weight=(CHEST, SPINE, 0.8), far=2))
 SLOVAK = dict(POLISH, hat=('vz32', tone('#545a41')), coat=tone('#6f6e50'), legs=tone('#6c6a4d'), collar=(tone('#6f6e50'), 'patches'), straps=(tone('#6f6e50'), 'cloth'), boots=('wrapped', P_BOOT, tone('#66644a')))
 
 

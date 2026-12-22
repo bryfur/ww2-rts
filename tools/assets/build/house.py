@@ -49,6 +49,7 @@ class Roof:
     # ---- drawing
     def crisp(s, m, mat, tint=1.0, l=0, a=.5, edge='boards', etint=.8, soffit=True):
         """Tiles, slates, shingles, sheet: flat slopes with a thin edge."""
+        m.coarse = l > 1
         plain = l > 2; T = s.thick
         for k, f in s.faces():
             up = [(x, y, z + T) for x, y, z in f]; al = SIDES[k][0]
@@ -128,14 +129,14 @@ class Roof:
 class House:
     """Walls under a Roof, with openings. Everything takes the level of detail l: 0 near .. 3 far."""
     def __init__(s, m, l, L, D, plate, wall, tint=1.0, a=1.0, cx=0.0, cy=0.0, base=-1.5):
-        s.m, s.l, s.L, s.D, s.plate, s.wall, s.tint, s.a, s.cx, s.cy, s.base = m, l, L, D, plate, wall, tint, a, cx, cy, base
+        m.coarse = l > 1; s.m, s.l, s.L, s.D, s.plate, s.wall, s.tint, s.a, s.cx, s.cy, s.base = m, l, L, D, plate, wall, tint, a, cx, cy, base
     def at(s, side, u, z, out=0.0):                                     # a point on a wall: u metres from its middle, seen from outside
         al, o = SIDES[side]; h = (s.D if side in 'fb' else s.L) / 2 + out; return (s.cx + al[0] * u + o[0] * h, s.cy + al[1] * u + o[1] * h, z)
     def span(s, side): return s.L if side in 'fb' else s.D
     def walls(s, sides='fbrl', roof=None, gable=None, gtint=None, z0=None):
         """The four walls up to the plate, and above it the gables of `roof` in material `gable`."""
         Z = [s.base if z0 is None else z0, s.plate]
-        if s.l == 0: Z = [Z[0], .02, .5, s.plate - .55, s.plate]
+        if s.l == 0 and s.plate - Z[0] > 1.3: Z = [Z[0], *(v for v in (.02, .5) if Z[0] < v - .3 or v == .5 and Z[0] < .1), s.plate - .55, s.plate]
         for k in sides:
             h = s.span(k) / 2
             U = [-h, -h + .8, h - .8, h] if s.l == 0 else [-h, h]       # corners are darker than the middle of a wall

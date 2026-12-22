@@ -4,6 +4,7 @@
 #include <iterator>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <functional>
 #include <string>
 using namespace sim;
@@ -819,6 +820,23 @@ static void staffs() {
         check(!early && b.bridges[0].state == Bridge::Prepared, "after a time the charges are laid");
         for (int k = 0; k < 60; ++k) b.step();
         check(b.bridges[0].state == Bridge::Prepared && !b.fire(0, Side::Germany), "it waits for his word, and not for the enemy's");
+        {   // Another bridge as far from where they stand, and before theirs in the list: the charges go to the one he named.
+            Battle two = field(512);
+            river(two, 8000, 6000), two.ground.prepare();
+            Bridge p, q;
+            p.id = 7, p.x = 8000, p.y = 5600, p.length = 11, q.id = 9, q.x = 8000, q.y = 6000, q.length = 11;
+            two.add({p, q}), two.span();
+            two.add("Polish engineer company", "e", 1, 8170, 5800, 500, 0);
+            const size_t named = two.bridges[0].id == 9 ? 0 : 1;
+            const int sent = two.charge(named, Side::Poland);
+            Battle c;
+            c.ground = two.ground;
+            for (int k = 0; k < 30; ++k) two.step();
+            const bool saved = c.load(two.save());
+            for (int k = 0; k < 500; ++k) two.step(), c.step();
+            check(sent == 0 && two.bridges[named].state == Bridge::Prepared && two.bridges[1 - named].state == Bridge::Whole, "of two bridges side by side the one he named gets the charges");
+            check(saved && c.bridges[named].state == Bridge::Prepared, "    also in a battle that was saved while they were on their way");
+        }
         // What it would come to, said beforehand; and a bridge that is to stand, with the enemy before it.
         b.add("Polish rifle company", "far bank", 1, 5000, 6000, 500, 0), b.add("light tank company", "tanks", 0, 7600, 6000, 500, 0);
         for (Company& c : b.companies) { for (auto& a : c.ammo) a = 0; c.reserve = 0, c.seen = 1000; }
@@ -996,6 +1014,25 @@ static void mended() {
     }
     printf("     staffs of 60 battles and of the same ones loaded: %d enemies on their maps, %d maps differ\n", told, apart);
     check(told > 300 && !apart, "a loaded battle has the same picture of the enemy");
+
+    // An enemy nobody has recognised is taken for a man of the army one is at war with, whoever stands on which side.
+    static const struct { Side side; const char *mine, *his; } wars[] = {{Side::Germany, "French rifle company", "Italian rifle company"}, {Side::Poland, "French rifle company", "German rifle company"},
+        {Side::Poland, "Soviet rifle company", "Finnish rifle company"}, {Side::Germany, "German rifle company", "Polish rifle company"}};
+    for (auto& w : wars) {
+        Battle b = field(384);
+        const int mine = w.side == Side::Germany ? 0 : 1;
+        b.add(w.mine, "eyes", mine, 6000, 3000, 500, 0);
+        for (int k = 0; k < 6; ++k) { const int i = b.add(w.his, "h", 1 - mine, 3000 + 1000 * k, 6000, 500, 0); Company& c = b.companies[size_t(i)]; c.knownX = c.x, c.knownY = c.y, c.knownTick = b.tick, c.knownAs = -1, c.seen = 400; }
+        Headquarters h;
+        h.name = "d", h.side = w.side, h.battalions = {mine}, h.goalX = 6000, h.goalY = 9000;
+        b.headquarters.push_back(h), b.changed(), b.step();
+        const Battle m = b.believed(w.side);
+        const char* army = types[typeByName(w.his)].nation;
+        for (const Battalion& n : m.battalions) if (n.name == "enemy") check(n.faceY < -900, "    and on the staff's map he looks towards us, from wherever he comes");
+        int right = 0, wrong = 0, guns = 0;
+        for (const Company& c : m.companies) if (c.side != w.side && !c.gone()) ++(std::strcmp(types[c.type].nation, army) ? wrong : right), guns += types[c.type].branch == Branch::Artillery;
+        check(right >= 6 && !wrong && guns, (std::string("an unknown enemy of the ") + w.mine + " is taken for a soldier of " + army).c_str());
+    }
 
     // Who was pinned down gets up again when nobody is left who pins him.
     {

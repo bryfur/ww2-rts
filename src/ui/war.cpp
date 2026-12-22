@@ -206,6 +206,14 @@ void Ui::hear(app::Game& g, const Event& e) {
         }
         const int by = c.cabinets ? c.cabinets.power[e.nation] : -1, us = c.cabinets ? c.cabinets.power[me] : -1;
         if (e.other == me) { if (const std::string whom = stands(); why.find(" its word") == std::string::npos && !whom.empty()) why = "It has promised to stand by " + whom + "."; }
+        else if (e.nation == me) {                              // our own word: for whom, and no reasons of state
+            if (t.find(" declares war on ") != std::string::npos) {
+                t = "We declare war on " + the(c.nations[e.other].name), why.clear(), kind = WarDeclared;
+                const int him = c.cabinets ? c.cabinets.power[e.other] : -1;
+                if (us >= 0 && him >= 0) for (size_t q = 0; q < c.cabinets.data->questions.size(); ++q) if (const auto& k = c.cabinets.states.crisis(int(q)); k.claimant == him && k.fought)
+                    if (const int p = c.cabinets.data->questions[q].target; p >= 0 && p != us && c.cabinets.states.vouched(us, int(q), him)) why = "We have promised to stand by " + the(c.cabinets.data->powers[size_t(p)].name) + ".";
+            }
+        }
         else if (by >= 0 && us >= 0 && c.enemies(me, e.other) && !c.enemies(me, e.nation)) why = std::string(c.cabinets.states.since("pactberlin") >= 0 && c.nations[e.nation].name == "Soviet Union" && idOf(c, me) == "DE" ? "It takes the land beyond the line that Berlin and Moscow agreed on. " : "") + "It is not at war with us.";
     }
     if (e.what == Event::War || e.what == Event::Note) {

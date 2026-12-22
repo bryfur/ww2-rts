@@ -156,7 +156,7 @@ void Campaign::broadside() {                                    // the hour that
     auto trade = [&](Country& k) {
         if (k && k.files) for (size_t i = 0; i < k.files->data->routes.size(); ++i) if (const auto& r = k.files->data->routes[i]; !r.sea.empty()) if (const int f = sea.flow(r.sea); f >= 0) k.economy.flow(int(i), f);
     };
-    if (hour % 24 == 1) trade(home);
+    if (hour % 24 == 1) { trade(home); for (Country& k : lands) trade(k); }
 }
 // ---- Troops by sea --------------------------------------------------------------------------------------------
 bool Campaign::lift(int i, int cell, navy::Lift& l, std::string& no) const {

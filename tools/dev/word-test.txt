@@ -22,7 +22,7 @@ expect paper order:.*stand
 key 4
 key space
 until 60:00
-expect France declares war on Germany
+expect war held: We declare war on Germany
 shot word2
 key Escape
 wait 0.3

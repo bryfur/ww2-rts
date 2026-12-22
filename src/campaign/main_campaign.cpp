@@ -176,6 +176,7 @@ void picture(const Campaign& c, const std::string& file) {
 }  // namespace
 
 int main(int argc, char** argv) {
+    double railX = 0, railY = 0, toX = 0, toY = 0;
     std::string data = getenv("WW2_DATA") ? getenv("WW2_DATA") : std::string(getenv("HOME") ? getenv("HOME") : ".") + "/ww2-data", pictures, save, load, oob;
     int runs = 50, days = 63, threads = 5;
     uint64_t seed = 1;
@@ -196,6 +197,7 @@ int main(int argc, char** argv) {
         else if (a == "--threads") threads = std::max(1, atoi(value()));
         else if (a == "--log") log = true;
         else if (a == "--orders") orders = true;
+        else if (a == "--rail") { railX = std::atof(value()), railY = std::atof(value()), toX = std::atof(value()), toY = std::atof(value()); }      // LON LAT LON LAT: whether a line leads there on the map
         else if (a == "--units") list = true;
         else if (a == "--why") why = atoi(value()), log = true;
         else if (a == "--mokra") mokra = true;
@@ -221,7 +223,7 @@ int main(int argc, char** argv) {
         const std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
         sim::Battle b;
         scenario::Scene at;
-        if (!battlefield::ground(world, sim::Battle::sceneOf(bytes), b, at) || !b.load(bytes)) return fprintf(stderr, "%s: not a battle\n", single.c_str()), 1;
+        if (!battlefield::ground(world, sim::Battle::sceneOf(bytes), b, at, calendar::dayOf(1939, 9, 1)) || !b.load(bytes)) return fprintf(stderr, "%s: not a battle\n", single.c_str()), 1;
         size_t told = b.events.size();
         for (int h = 0; h <= hours; ++h) {
             int men[2] = {}, there[2] = {}, contact = b.inContact(), fired = 0;
@@ -242,6 +244,23 @@ int main(int argc, char** argv) {
     if (!oob.empty()) files.oob = oob;
     if (!readStart(files, world, ground, start, error, notes)) return fprintf(stderr, "%s\n", error.c_str()), 1;
     if (log) for (auto& n : notes) printf("note: %s\n", n.c_str());
+    if (railY) {
+        const Ground& g = *ground;
+        double ax, ay, bx, by, lon, lat;
+        map::project(railX, railY, ax, ay), map::project(toX, toY, bx, by);
+        const int from = g.cellAt(ax, ay), to = g.cellAt(bx, by);
+        auto near = [&](int c, const std::vector<int>& of) { int best = -1; for (int q : of) if (best < 0 || g.metres(q, c) < g.metres(best, c)) best = q; return best; };
+        std::vector<int> all;
+        for (int c : g.landCells) if (g.rail[size_t(c)]) all.push_back(c);
+        std::vector<int> line{near(from, all)};
+        std::vector<uint8_t> in(g.size());
+        in[size_t(line[0])] = 1;
+        for (size_t k = 0; k < line.size(); ++k) for (int d = 0; d < 8; ++d) if (g.rail[size_t(line[k])] >> d & 1) if (const int q = g.step(line[k], d); q >= 0 && !in[size_t(q)]) in[size_t(q)] = 1, line.push_back(q);
+        const int end = near(to, line);
+        map::unproject(g.mapX(end), g.mapY(end), lon, lat);
+        printf("nearest line %.0f km from the first place; %zu squares hang together with it; it comes within %.0f km of the second, at %.2f %.2f; land of %s\n", g.metres(line[0], from) / 1000, line.size(), g.metres(end, to) / 1000, lon, lat, start.nations[g.home[size_t(end)]].name.c_str());
+        return 0;
+    }
     const Places places = find(start);
     if (places.warsaw < 0) return fprintf(stderr, "no Warsaw on this map\n"), 1;
     int count[kNations] = {};

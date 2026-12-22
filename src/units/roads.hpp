@@ -23,7 +23,8 @@ struct Way {
     size_t piece(float s) const;                                // the one that s lies on
     Spot point(float s, float* heading = nullptr) const;        // beyond the ends it goes straight on
     float width(float s) const { return empty() ? 0 : half[piece(s)]; }
-    float nearest(Spot q, float from, float to, float* off = nullptr) const;       // where between the two one is closest to q
+    // Where between the two one is closest to q. `within`: whoever only wants to know of a way so near gets the same answer much sooner; if there is none, off is large.
+    float nearest(Spot q, float from, float to, float* off = nullptr, float within = 1e9f) const;
 };
 
 class Roads {

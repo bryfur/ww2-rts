@@ -1,4 +1,5 @@
 // The fleets on the map: which ships are near the camera, squadrons as counters from far, and their way. Choosing them, their paper and their orders: src/ui/sea.cpp.
+#include "app/cloth.hpp"
 #include "app/game.hpp"
 #include "campaign/campaign.hpp"
 #include "hulls.hpp"
@@ -147,14 +148,11 @@ private:
             if (p.alpha > 0.4f) g.seaCounters.push_back({p.who[0], p.who, p.x - hw, p.y - hh, p.x + hw, p.y + hh});
         }
     }
-    static uint32_t cloth(const std::string& s) {               // the ground of the land counters
-        return s == "Germany" ? 0xff4b5548u : s == "Poland" ? 0xff2d24b8u : s == "Soviet Union" ? 0xff24247au : s == "France" ? 0xff8a4a2cu : s == "United Kingdom" ? 0xff3f6c8cu : s == "Italy" ? 0xff4a6e3au : 0xff5e6468u;
-    }
     // A card like those of the troops, with the shape of a ship on water instead of a sign: hull, and what stands on it.
     void card(View& v, const Game& g, float x, float y, std::pair<float, float> foot, float size, Kind kind, uint8_t nation, float a, bool moving, float way, bool vague, bool chosen, int stack) {
         Text& t = v.text;
         const float hw = size * 0.71f, hh = size * 0.5f, b = std::max(1.0f, size * 0.05f);
-        const uint32_t dark = ui::alpha(0xff1a1e21u, a), ivory = ui::alpha(0xffd4ebf2u, a), fill = ui::alpha(g.shade(cloth(g.war->sea.book->nations[nation])), a);
+        const uint32_t dark = ui::alpha(0xff1a1e21u, a), ivory = ui::alpha(0xffd4ebf2u, a), fill = ui::alpha(g.shade(clothOf(g.war->sea.book->nations[nation])), a);
         if (std::hypot(foot.first - x, foot.second - y) > size * 0.6f) t.line(foot.first, foot.second, x, y, b, ui::alpha(dark, 0.6f)), t.disc(foot.first, foot.second, b * 2, ivory, dark);
         if (moving) {                                           // the course, drawn as it looks from here
             const float c = std::cos(way - float(v.camera.yaw) * -1), s = -std::sin(way + float(v.camera.yaw)), reach = 1 / std::max(std::fabs(c) / (hw + b), std::fabs(s) / (hh + b));

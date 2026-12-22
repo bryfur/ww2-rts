@@ -35,7 +35,8 @@ public:
         const sim::Battle& b = *s.now;
         const sim::Cover k = b.ground.coverAt(c.x / 10, c.y / 10);
         const bool armour = sim::types[c.type].vehicles[0].vehicle >= 0;
-        const float hide = (c.moving ? 1.0f : 0.45f) * (k == sim::Wood ? 0.45f : k == sim::Buildings ? 0.55f : 1.0f) * (c.moving ? 1.0f : 1 - 0.45f * float(c.dug) / 1000);
+        const float hide = (c.moving ? 1.0f : 0.45f) * (k == sim::Wood ? 0.45f : k == sim::Buildings ? 0.55f : 1.0f) * (c.moving ? 1.0f : 1 - 0.45f * float(c.dug) / 1000)
+            * (c.works && c.posts * 16 >= c.men / 2 ? 0.5f + 0.5f * std::min(1.0f, float(c.men) / 120) : 1.0f);        // the loophole of a dozen men
         const float reach = std::min(sight(b), (armour ? 2600.0f : 1700.0f) * hide * (c.fired ? 1.9f : 1.0f) * (0.12f + 0.88f * b.light()));
         const double x = s.x + c.x / 10.0, y = s.y + c.y / 10.0;
         float best = reach;

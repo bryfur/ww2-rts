@@ -442,9 +442,11 @@ void places(const std::string& dir, const char* towns) {
         map::project(s[i].lon / 1e7, s[i].lat / 1e7, o.x, o.y);
         if (o.cls <= osm::Hamlet) {
             double p = o.people ? o.people * 0.9 : 0, best = o.cls <= osm::Town ? 4000 : 1500;
+            bool later = false;                                     // founded after the war: not on the map
             for (int a = -1; a <= 1; ++a) for (int b = -1; b <= 1; ++b)
                 if (auto it = cell.find(key(o.x + a * 5000, o.y + b * 5000)); it != cell.end()) for (uint32_t k : it->second)
-                    if (double d = std::hypot(known[k][0] - o.x, known[k][1] - o.y); d < best && (o.cls <= osm::Town || known[k][2] < 15000)) best = d, p = known[k][2], ++matched;
+                    if (double d = std::hypot(known[k][0] - o.x, known[k][1] - o.y); d < best && (o.cls <= osm::Town || (known[k][2] < 15000 && (known[k][2] || d < 600)))) best = d, p = known[k][2], later = !known[k][2], ++matched;
+            if (later) continue;
             if (!p) p = o.cls == osm::City ? 60000 : o.cls == osm::Town ? 6000 : o.cls == osm::Village ? 500 : 60;     // guesses
             // People to the hectare, from village to old city: 20 to 150 (our estimate).
             double hectares = p / std::clamp(20 + 25 * std::log10(std::max(p, 1000.0) / 1000), 20.0, 110.0);

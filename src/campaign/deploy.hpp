@@ -34,6 +34,8 @@ struct Way {                                                    // a line on the
 class Chart {
 public:
     explicit Chart(map::World& world) : world_(world), serial_(++made_) {}
+    // The day of the war whose troops ask, for the roads that were open then. Never called: as the map shows it. Not while others read.
+    void on(int day) { day_ = day; }
     sim::Cover cover(double x, double y);
     bool road(double x, double y);
     bool barred(double x, double y);                            // a railway or running water in that cell, however narrow: cover() knows only what is wide
@@ -48,6 +50,7 @@ public:
     // Where the barracks of a town stand, the `place`-th of them: at its edge, on open and level ground, the gate towards the town. Always the same.
     struct Yard { Point at, ahead; };
     Yard yard(double townX, double townY, int place);
+    Yard camp(const Yard& y);                                   // where the regiment that lives there pitches its tents in summer: open ground a kilometre or two behind it
     // The ground around (x, y) made of so many whole sheets of 8 km each way. For drawing; not prepared for finding ways.
     void ground(double x, double y, int tiles, sim::Ground& g, scenario::Scene& at);
     // Height and cover of so many whole sheets, just as scenario::Field::cut() has them, but from what has been read already.
@@ -74,13 +77,15 @@ private:
     static std::atomic<uint64_t> made_;
     map::World& world_;
     const uint64_t serial_;
+    int day_ = map::World::kShown;
     std::mutex mutex_;
     struct Kept { std::shared_ptr<const Sheet> sheet; uint64_t used; };
     std::unordered_map<uint64_t, Kept> sheets_;
     std::map<std::array<int, 3>, Yard> yards_;                  // [town, place]
+    std::map<std::pair<int, int>, Yard> camps_;                 // by the yard's place
     std::unordered_map<uint64_t, Point> crossroads_;            // [place, rounded]
-    struct Walk { int64_t ax, ay, bx, by; bool rails; bool operator==(const Walk&) const = default; };
-    struct Hash { size_t operator()(const Walk& w) const { return size_t(((uint64_t(w.ax) * 0x9e3779b97f4a7c15ull ^ uint64_t(w.ay)) * 0xbf58476d1ce4e5b9ull) ^ (uint64_t(w.bx) * 0x94d049bb133111ebull ^ uint64_t(w.by) ^ uint64_t(w.rails) << 40)); } };
+    struct Walk { int64_t ax, ay, bx, by; bool rails; uint8_t open; bool operator==(const Walk&) const = default; };
+    struct Hash { size_t operator()(const Walk& w) const { return size_t(((uint64_t(w.ax) * 0x9e3779b97f4a7c15ull ^ uint64_t(w.ay)) * 0xbf58476d1ce4e5b9ull) ^ (uint64_t(w.bx) * 0x94d049bb133111ebull ^ uint64_t(w.by) ^ uint64_t(w.rails) << 40 ^ uint64_t(w.open) << 48)); } };
     struct Found { std::shared_ptr<const Way> way; uint64_t used; };
     std::unordered_map<Walk, Found, Hash> ways_;
     uint64_t clock_ = 0;
@@ -118,6 +123,7 @@ struct Roll {
     bool garrison = false;                                      // of a line longer than any battle: `stations` along it
     std::vector<battlefield::Quarter> quarters;                 // its barracks, and which of them each group lives in: [group], -1 for whoever does not exist in peace
     std::vector<int> lodges;
+    std::vector<battlefield::Layout::Rest> rests;               // when nobody drills there
     std::vector<Station> stations;                              // the places they had in history, as far as they are known: [group], or empty
 };
 Roll unfold(const battlefield::Layout& l, const campaign::Campaign& c, int unit, std::vector<std::string>& notes);
@@ -192,6 +198,7 @@ private:
     int outDay_ = -(1 << 20);
     std::vector<Outing> outings_;
     std::vector<Point> home_;                                   // where each falls in
+    std::vector<Point> today_, front_;                          // the same for this day: before its house, or before its tents
     std::vector<double> from_, to_;                             // where each lane's head is when the hour begins and ends
 };
 
@@ -199,6 +206,10 @@ private:
 void running(const Company& e, int16_t (&n)[sim::kKinds]);
 // Before the houses of a barracks: the place of its n-th company.
 Point before(const Chart::Yard& y, int n);
+// And before the head of its regiment's camp: battalion 0 to 2, company 0 to 3. In both the head of the camp is ahead.
+Point tented(const Chart::Yard& camp, int battalion, int company);
+// The camp of the battalion that has this barracks: that of its regiment's first one.
+Chart::Yard campOf(Chart& chart, const std::vector<battlefield::Quarter>& all, const battlefield::Quarter& q);
 
 // ---- By rail -------------------------------------------------------------------------------------------------
 // A division takes some sixty trains, one every half hour. The theatre has the first of them; the others follow on the line it

@@ -21,8 +21,9 @@ constexpr uint16_t kSea = 5000;
 // Land cover. A cell holds its two main classes and how much of it is the second (255 = half).
 enum Cover : uint8_t { Water, Tree, Shrub, Grass, Crop, Built, Bare, Snow, Wetland, Moss,
                        City,            // paved: streets, yards and squares of a city, and the quays of harbours. Never in the file: World::pave() makes it from the others
+                       Turf,            // grass that is mown: under airfields and barracks. Never in the file, and only in tiles for drawing: src/map/plots.cpp
                        kCovers };
-constexpr int plain(int cover) { return cover == City ? Built : cover; }           // for those who only ask what stands there
+constexpr int plain(int cover) { return cover == City ? Built : cover == Turf ? Grass : cover; }           // for those who only ask what stands there
 
 struct Header {
     char magic[8];              // "WW2MAP1\0"

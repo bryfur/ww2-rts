@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', 'c'};        // after MP0 to MPz
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', 'd'};        // after MP0 to MPz
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -120,7 +120,7 @@ template <class A> void Campaign::visit(A& a) {
         a.text(u.id), a.text(u.name);
         all(u.type, u.hq, u.nation, u.state, u.mission, u.train, u.held, u.cell, u.next, u.gone, u.target, u.assault, u.ready, u.wave, u.dismissed, u.camp, u.peace, u.detached, u.men, u.start, u.tanks, u.broken, u.guns);
         all(u.cohesion, u.supply, u.fatigue, u.dug, u.experience, u.wait, u.facing, u.front, u.cut, u.siege, u.lost, u.endCell, u.endHour, u.ammo, u.fuel, u.formation, u.toll);
-        all(u.nextMission, u.nextTarget, u.nextIn, u.reason, u.was, u.sector, u.home);
+        all(u.nextMission, u.nextTarget, u.nextIn, u.told, u.nextTold, u.waited, u.reason, u.was, u.sector, u.home);
         a.list(u.path, [&](int32_t& c) { a.number(c); });
         a.list(u.been, [&](Post& p) { all(p.kind, p.facing, p.slot, p.slots, p.shut, p.hour, p.cell, p.next, p.gone); });
         a.list(u.stood, [&](Place& p) { all(p.troop, p.number, p.x, p.y, p.men, p.faceX, p.faceY); });

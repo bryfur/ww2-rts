@@ -63,6 +63,7 @@ def lot(total=40.0, front={}, side=1, wings=(4, 3.2, 5.6), rear=None, yard=OCHRE
         paving(m, l, -W / 2 + .1, y0 - .2, W / 2 - .1, y1 + (.2 if rear else 0), seed)
         if l < 3 and not rear: m.box(-W / 2, y1 - .3, -1, W / 2, y1, 2.4, 'brick', .8)
         m.shadow(rays=(26, 16, 10, 8)[l], reach=7.0, strength=.60); return m
+    f.bodies = [(-W / 2, W / 2, -total / 2, y0, front.get('st', 3.4) * front.get('n', 5) + .7, front.get('n', 5))] + ([(-W / 2, W / 2, y1, total / 2, rear.get('st', 3.4) * rear.get('n', 5) + .7, rear.get('n', 5))] if rear else []) + [(*sorted((s * W / 2, s * (W / 2 - wide))), y0, y1, st * n + .3, n) for s in ((side, -side) if both else (side,))]
     return f
 def corner(n=5, st=3.4, wall=CREAM, roof=(SH, .88), other='T', cut=3.4, rise=3.0, tower=None, first='P', seed=1, bands=(), mans=0):
     """A house at a crossing: two fronts and the cut corner between them, a ridge that turns with them. tower: (height, width) of a turret over the corner, or 'dome'."""
@@ -99,7 +100,7 @@ def corner(n=5, st=3.4, wall=CREAM, roof=(SH, .88), other='T', cut=3.4, rise=3.0
             for (r0, z0), (r1, z1) in zip(Q, Q[1:]): m.pole((x, x, z0), (x, x, z1), r0, r1, n_, SH if roof[0] == FE else roof[0], (.62, .78, .70) if roof[0] == SH else roof[1], cap=False)
         elif tower: x = -h + cut * .5 + 1.0; m.pole((x, x, H), (x, x, H + 7), 2.2, .3, 4, *roof, plain=True)
         m.shadow(rays=(26, 16, 10, 8)[l], reach=5.0); return m
-    return f
+    f.bodies = [(-h, h, -h, h, H, n)]; return f
 def villa(l, wall=CREAM, n=2, roof=(PN, .95), pitch=40, flat=False, seed=1):
     if flat:                                                            # Saska Kepa, the thirties: white cubes with bands of windows and a terrace on the roof
         m = Mesh(1); m.coarse = l > 1; k = dict(plain=l > 2); w = ('plaster', wall, .4); H = 3.1 * n + .5
@@ -112,6 +113,18 @@ def villa(l, wall=CREAM, n=2, roof=(PN, .95), pitch=40, flat=False, seed=1):
         m.shadow(rays=24 if l < 2 else 10); return m
     return dwelling(l, page=1, size=(12.4, 9.6, 3.2 * n), pitch=pitch, ends=(('hip', pitch + 6), ('hip', pitch + 6)), over=(.6, .6), wall=('plaster', wall, 1), roof=roof, plinth=('rubble', .6), front=rows('W D W W', 'W W W W', n), back=rows('w w d w', 'w w w w', n), left=rows('w w', 'w w', n), right=rows('w w', 'w w', n), storey=3.1, sill=.95, chimneys=((-2, .05, .9), (3, .05, .9)), extra=(('porch', -.12, 3.0, 1.8), ('cross', .22, 4.0, 1.9), ('dormer', -3.0, 1.5, 1.2)), seed=seed)
 F_ = dict
+def set_(stem, walls, roof, n, st, pitch=17, mans=None, yard=None, wroof=(FE, .95), other='T T T T T T', backs='brick', cornermans=0, rise=3.0, over=.35, villa_=(PL, .92)):
+    """The same plots in another country's dress: three deep ones, two short ones, two corners, two villas."""
+    a, b, c = walls; yard = yard or a; H = st * n; o2 = ' '.join(other.split()[:-1]); M = {}
+    f = lambda w, k, first, o, sd, **q: F_(n=k, st=st, wall=w, first=first, other=o, roof=roof, pitch=pitch, mans=mans, over=over, bands=(st - .05,), seed=sd, **q)
+    M[f'Lot_{stem}_1'] = lot(40, f(a, n, 'P D P P', other, 21, bal=((0, st + .2),)), 1, (n - 1, st - .2, 5.4), F_(n=n - 1, st=st - .1, wall=backs, roof=wroof), yard, wroof, seed=21)
+    M[f'Lot_{stem}_2'] = lot(40, f(b, n, 'P A P P', o2, 22, bal=((-.2, st + .2), (.2, 2 * st + .2))), -1, (n, st - .3, 5.6), F_(n=n, st=st - .2, wall=yard, roof=wroof), backs, wroof, seed=23)
+    M[f'Lot_{stem}_3'] = lot(40, f(c, n - 1, 'P P D P', other, 23), 1, (n - 1, st - .2, 4.8), F_(n=n - 1, st=st - .1, wall=backs, roof=wroof, other='w w w'), yard, wroof, seed=25, both=True)
+    M[f'Lotshort_{stem}_1'] = lot(26, f(b, n - 1, 'P D P P', o2, 24, bal=((0, st + .2),)), 1, (n - 1, st - .3, 5.4), None, yard, wroof, seed=27)
+    M[f'Lotshort_{stem}_2'] = lot(26, f(c, n, 'w A P P', other, 25), -1, (n - 2, st - .2, 5.2), None, backs, wroof, seed=29)
+    M[f'Corner_{stem}_1'] = corner(n, st, a, roof, tower='dome' if stem in ('German', 'French', 'Prussian') else (2.6, 2.0), bands=(st - .05,), rise=rise, mans=cornermans, seed=31); M[f'Corner_{stem}_2'] = corner(n - (n > 4), st, b, roof, bands=(st - .05,), rise=rise, mans=cornermans, seed=32)
+    M[f'Villa_{stem}_1'] = lambda l: villa(l, a if a != 'brick' else CREAM, 2, villa_, 46, seed=33); M[f'Villa_{stem}_2'] = lambda l: villa(l, c if c != 'brick' else STONE, 2, villa_, 40, seed=34)
+    return M
 MODELS = {
  # Warsaw, Lodz, Krakow, Lublin: plaster in ochres and greys, roofs of sheet and felt
  'Lot_Polish_1': lot(40, F_(n=5, wall=CREAM, bal=((-.17, 3.6), (.17, 7.0), (-.17, 10.4)), bands=(3.4, 13.8), seed=1), 1, (4, 3.3, 5.4), F_(n=4, st=3.3, wall=OCHRE, roof=(FE, .95)), OCHRE, seed=1),
@@ -129,5 +142,12 @@ MODELS = {
  'Corner_Polish_4': corner(5, 3.2, (1.0, .99, .95), (FE, .92), cut=2.0, rise=.7, seed=4),
  'Villa_Polish_1': lambda l: villa(l, CREAM, 2, seed=1), 'Villa_Polish_2': lambda l: villa(l, (1.05, 1.04, 1.0), 2, flat=True), 'Villa_Polish_3': lambda l: villa(l, OCHRE, 2, (PL, .92), 48, seed=3),
 }
-def build(only=None): return {n: model(n, [f(l) for l in range(4)], thin=1, kind='house' if n.startswith('Villa') else 'broken') for n, f in MODELS.items() if not only or n in only}
+BRK = .95
+MODELS |= set_('Prussian', (STONE, OCHRE, BRK), (PN, .90), 4, 3.4, 40, yard=GREY)                                     # Danzig, Poznan, Koenigsberg, Stettin: tiles
+MODELS |= set_('Silesian', (.98, SMOKE, .90), (FE, .95), 4, 3.2, 22, yard=.92, other='w w w w w w')                    # Kattowitz: brick and soot
+MODELS |= set_('German', (CREAM, SAND, STONE), (PL, .88), 5, 3.6, 66, mans=(3.0, 14), yard=GREY, cornermans=3.0, rise=1.2)       # Berlin, Breslau, Leipzig, Vienna
+MODELS |= set_('French', ((1.0, .96, .86), (.98, .94, .84), STONE), (SL, .98), 6, 3.0, 70, mans=(2.9, 12), yard=STONE, wroof=(SH, .95), other='S S S S S S', over=.25, cornermans=2.9, rise=1.0, villa_=(SL, 1.0))
+MODELS |= set_('Dutch', (.92, .86, CREAM), (PN, .92), 4, 3.2, 38, yard=.90, other='W W W W W', wroof=(PN, .85))
+MODELS |= set_('Nordic', (OCHRE, (1.0, .88, .62), ROSE), (SH, .80), 5, 3.2, 30, yard=OCHRE)
+def build(only=None): return {n: model(n, [f(l) for l in range(4)], thin=1, kind='house' if n.startswith('Villa') else 'big') for n, f in MODELS.items() if not only or n in only}
 if __name__ == '__main__': start(); export('city', build().values(), 'house')

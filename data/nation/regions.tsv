@@ -1,17 +1,17 @@
 # Where the plants are: thousandths of the Reich's plants of September 1939, so the first eight rows add up to 1000 and conquests come on top.
-# floor: metal industries. held: thousandths in German hands at the start; working: thousandths of it at work.
+# floor: metal industries. held: thousandths in German hands at the start; working: thousandths of it at work. taken_from: whose works they were; the report names them.
 # National totals are sourced (start.tsv, history.tsv); how they divide between regions is mostly our estimate.
-id	name	mines	oremines	steelworks	synthetic	refinery	buna	smelters	powder	floor	held	working	source	note
-ruhr	Ruhr and Aachen	480	60	600	440	150	330	60	150	220	1000	1000	USSBS_EFF	Hard coal 136.7 of 269 Mt
-saar	Saar	45	0	105	0	0	0	0	0	15	1000	150	USSBS_EFF	14.5 Mt in 1938/39; behind the front and partly cleared until June 1940
-rhine	Rhineland and south-west	50	100	45	110	130	180	250	60	150	1000	1000	ours	
-middle	Central Germany and Berlin	190	330	105	400	170	470	430	480	300	1000	1000	USSBS_EFF	Brown coal
-north	North coast	0	300	25	0	350	0	30	170	130	1000	1000	ours	
-south	Bavaria and Austria	35	210	45	20	130	20	200	90	110	1000	1000	ours	
-silesia	Upper and Lower Silesia	140	0	35	30	30	0	30	50	45	1000	1000	USSBS_EFF	32 Mt
-bohemia	Bohemia and Moravia	60	0	40	0	40	0	0	0	30	1000	1000	LONG_STEEL	Protectorate since March 1939
-kattowitz	Polish Upper Silesia	215	0	30	0	20	0	0	0	10	0	0	USSBS_EFF	Upper Silesia rose from 26.9 to 86.4 Mt once it was taken
-galicia	Galicia	0	0	0	0	35	0	0	0	0	0	0	ours	Oil wells: 0.4 Mt a year
-luxemburg	Luxemburg and Lorraine	25	1010	250	0	20	0	0	0	15	0	0	LONG_STEEL	Split of 7.4 Mt of steel made outside the old Reich in 1941, and of 5.96 Mt of ore
-belgium	Belgium and northern France	0	555	190	0	30	0	80	0	25	0	0	LONG_STEEL	3.9 Mt of steel in 1941; its coal stayed there
-krivoirog	Krivoi Rog and the Dnieper	0	120	15	0	0	0	0	0	0	0	0	LONG_STEEL	Ore from the Soviet Union: 0.2 to 0.5 Mt of iron
+id	name	mines	oremines	steelworks	synthetic	refinery	buna	smelters	powder	floor	held	working	taken_from	source	note
+ruhr	Ruhr and Aachen	480	60	600	440	150	330	60	150	220	1000	1000		USSBS_EFF	Hard coal 136.7 of 269 Mt
+saar	Saar	45	0	105	0	0	0	0	0	15	1000	150		USSBS_EFF	14.5 Mt in 1938/39; behind the front and partly cleared until June 1940
+rhine	Rhineland and south-west	50	100	45	110	130	180	250	60	150	1000	1000		ours	
+middle	Central Germany and Berlin	190	330	105	400	170	470	430	480	300	1000	1000		USSBS_EFF	Brown coal
+north	North coast	0	300	25	0	350	0	30	170	130	1000	1000		ours	
+south	Bavaria and Austria	35	210	45	20	130	20	200	90	110	1000	1000		ours	
+silesia	Upper and Lower Silesia	140	0	35	30	30	0	30	50	45	1000	1000		USSBS_EFF	32 Mt
+bohemia	Bohemia and Moravia	60	0	40	0	40	0	0	0	30	1000	1000	Czechoslovakia, occupied since March 1939	LONG_STEEL	Protectorate since March 1939
+kattowitz	Polish Upper Silesia	215	0	30	0	20	0	0	0	10	0	0	Poland	USSBS_EFF	Upper Silesia rose from 26.9 to 86.4 Mt once it was taken
+galicia	Galicia	0	0	0	0	35	0	0	0	0	0	0	Poland	ours	Oil wells: 0.4 Mt a year
+luxemburg	Luxemburg and Lorraine	25	1010	250	0	20	0	0	0	15	0	0	Luxemburg and France	LONG_STEEL	Split of 7.4 Mt of steel made outside the old Reich in 1941, and of 5.96 Mt of ore
+belgium	Belgium and northern France	0	555	190	0	30	0	80	0	25	0	0	Belgium and France	LONG_STEEL	3.9 Mt of steel in 1941; its coal stayed there
+krivoirog	Krivoi Rog and the Dnieper	0	120	15	0	0	0	0	0	0	0	0	the Soviet Union	LONG_STEEL	Ore from the Soviet Union: 0.2 to 0.5 Mt of iron

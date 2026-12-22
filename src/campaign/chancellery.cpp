@@ -178,7 +178,7 @@ Memo paper(const Campaign& c, const Desk& k, const States::Paper& a, bool full =
         return m;
     }
     // The researchers' word for the way between yes and no stands only where the program knows what it does.
-    const bool between = !r.middle.empty();
+    const bool between = !r.middle.empty() && (!r.middleBooks || k.books());
     if (Campaign::playerDecides) m.answers = {{t && !t->yes.empty() ? t->yes : "Let it go ahead", yes},
         {between && t && !t->later.empty() ? t->later : "Not yet", between ? k.does(r.middle).substr(1) : "It comes back in three months. " + waits()}, {t && !t->no.empty() ? t->no : "No", no}};
     else m.text += "\n" + yes;

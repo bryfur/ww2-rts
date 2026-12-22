@@ -407,6 +407,7 @@ public:
     std::vector<uint8_t> changed, joined;                       // [changes], [later]: 0 to come, 1 done, 2 not any more
     std::map<std::string, int32_t> left;                        // strength of units at the end of their life, thousandths, for those raised from them
     std::vector<Growth> growth;                                 // nor this
+    std::vector<int16_t> hurried;                               // [nation]: per cent that answers of the player added to its pace yesterday
     std::vector<int32_t> grown;                                 // [growth]: -1 to come, then the day it stands; -2 it is there
     std::vector<Unit> later;                                    // divisions raised after the start; they join `units` when ready
     std::vector<TroopType> troopTypes;                          // nor these

@@ -119,11 +119,9 @@ void Campaign::govern() {
         }
         case states::What::Decree:                              // an answer of the player's turns a dial of his economy
             if (Country* mine = books(by)) {
-                const bool whole = a.text[0] == '=';
-                const std::string key = a.text.substr(whole);
-                int64_t now = -1;
-                for (auto& [name, value] : nation::list(mine->economy.policy, *mine->economy.data)) if (name == key) now = value;
-                if (now >= 0) nation::decree(mine->economy, key, whole ? a.row : now * a.row / 100, a.due == INT32_MAX ? INT32_MAX : a.due);
+                // A number of hours, or the worth of the money, is what it is; a share is so many per cent of what would hold on each of these days without his answer.
+                if (a.text[0] == '=') nation::decree(mine->economy, a.text.substr(1), a.row, a.due);
+                else nation::tilt(mine->economy, a.text, a.row, a.due);
             }
             break;
         case states::What::Plea: note(3); break;

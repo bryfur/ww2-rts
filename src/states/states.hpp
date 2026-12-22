@@ -56,6 +56,7 @@ struct Shift { std::string event; int power, about, alarm, will, dread; };      
 struct Effect {
     enum Kind : uint8_t { Pace, Word, Press, Alarm, Will, Offer, Done, Call, Dial, Wait, Instead } kind = Pace;
     int against = -1;                                           // Word: against whom, -1: anybody
+    int in = 0;                                                 // quarters until it begins
     int a = -1, value = 0, quarters = 0;                    // Pace: of power a, per cent, so long. Word: ours to a. Press: a stands alone in talks. Alarm: of a at us. Will: ours. Offer: points. Done: a row of acts. Call: waves. Dial: of our economy. Of the middle answer to an act, Wait: put off by so many days; Instead: this in place of the act
     std::string key;                                        // Dial: as nation::set knows it, `value` per cent of what it is; with = before it, the value itself
 };
@@ -71,8 +72,11 @@ struct Row {                                                    // an act a powe
     int aim = 0;
     bool told = false;                                          // a crime of the state ("deed"): it happens and is told. Nobody is asked, no player can order, hasten or prevent it
     int desk = 0;                                               // days a player who leads this state is asked, if it needs no lead
+    bool middleBooks = false;                                   // that answer turns a dial: without an economy it is not offered
+    std::string middleText;                                     // what is told of the act when it was done that way
     std::vector<Effect> middle;                                 // what the answer between yes and no does; empty: it is put off by three months
     bool needsBooks = false;                                    // it turns a dial of the economy
+    bool dated = false;                                         // it comes on its day like a deed, and is none: a war outside the map
     bool own = false;                                           // nobody comes to it by himself: only a player who leads this state can take it up (undertake)
     std::vector<Effect> effects;                                // what it does beside being a fact: of the player's state only
     int dice = 0;                                               // which throw is its own
@@ -171,6 +175,7 @@ public:
     struct Paper { int row; int32_t due; };
     // An act that is a choice between offers (Moscow, August 1939): what lies on the table, and which of them his government would take. choose() before answer(Go).
     std::vector<int> offers(int row) const;
+    int more(int power) const;                                  // per cent that answers of the player add to its pace today
     int pointsOf(int offer) const;                                // what speaks for it today
     int pledged(int by, int to, int against) const;             // what was signed, whatever it is worth today
     int would(int row) const;
@@ -227,6 +232,7 @@ public:
     int32_t daySet(int question, int32_t from) const;           // which day would be set if the demand were made on that one
 
     bool holds(const Facts& f) const { return holds(f, last_); }
+    int will(int of) const { return will_[of]; }
     int alarm(int by, int of) const { return alarm_[by][of]; }
     int pace(int power) const;                                  // per cent at which it runs its programmes: 70 to 150
     Sum sum(int power, int question) const;                     // as it stands today
@@ -334,6 +340,8 @@ private:
     struct Boost { int8_t power = 0; int16_t percent = 0; int32_t until = 0; };
     void matters();                                             // asks the next one, or takes silence for an answer
     void effect(const Effect& e);
+    std::vector<std::pair<int32_t, Effect>> later_;             // what an answer does from a later day on
+    std::vector<uint8_t> again_;                                // [row]: put off to the day in wait_, and comes back then
     int32_t matter_ = -1, matterDue_ = -1, lastAsked_ = -1000;
     std::vector<uint8_t> settled_;                              // [matter]: answer + 1
     std::vector<int16_t> extra_;                                // [offer]: points it has been given

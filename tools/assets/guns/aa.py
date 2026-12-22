@@ -1,7 +1,7 @@
 """Anti-aircraft guns of 1939. In position they stand on jacks or feet and their road wheels wait behind them; on the road (stow) the trailer comes under the mount.
-  2 cm Flak 30: barrel 1.30 m (65 calibres), whole gun 2.30, 450 kg, -12 to +90 (wikipedia, 2 cm Flak 30).   3.7 cm Flak 36: barrel 2.11 m (57 calibres), 1550 kg, -8 to +85 (wikipedia).
-  8.8 cm Flak 18: 4.938 m (56 calibres), 5150 kg in action, 5.79 long, 2.30 wide, 2.10 high, -3 to +85 (wikipedia, 8.8 cm Flak 18).
-  40 mm Bofors wz. 36, L/60: barrel 2.25 m, 6.25 long and 1.91 wide on the road, 1981 kg, -5 to +90 (wikipedia, Bofors 40 mm L/60).
+  2 cm Flak 30: barrel 1.30 m (65 calibres), 450 kg, -12 to +90, 1.81 wide, 1.60 high (wikipedia, 2 cm Flak 30; the model is 1.41 high to the top of its sight); whole gun 2.30 (remembered).   3.7 cm Flak 36: barrel 2.11 m (57 calibres), 1550 kg, -8 to +85 (wikipedia).
+  8.8 cm Flak 18: 4.938 m (56 calibres), 5.79 long, 2.30 wide, 2.10 high, -3 to +85 (wikipedia, 8.8 cm Flak 18/36/37/41, whose table is of the Flak 36).
+  40 mm Bofors wz. 36, L/60: barrel 2.25 m, -5 to +90 (wikipedia, Bofors 40 mm L/60); 6.25 long and 1.91 wide on the road, 1981 kg (remembered).
   75 mm wz. 36/37 (Starachowice): 50 calibres, 3600 to 3700 kg, -5 to +85 (Polish wikipedia).   76 mm M1931 (3-K): 4.1 m (55 calibres), 3650 kg, -3 to +82 (wikipedia).
 Seen on Commons: Flak 38 in Vienna, Gatow, Fermont (the 30 has the same mount), Flak 18 at Montecarmelo, La Coruna and with the Finns. the Bofors at Malta and with the British army. Heights of trunnions, trailers and platforms are guesses."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -163,7 +163,7 @@ def heavy(name, coat, Z, muzzle, length, prof, bore, half=2.85, side=2.55, base=
         t.prism([(-.60, zt + .08), (.40, zt + .08), (.34, zt + .22), (TX + .18, Z + .02), (TX + .08, Z + .14), (TX - .10, Z + .14), (TX - .20, Z + .04), (-.66, zt + .30)], s * .26, s * .31, 'paint')
         t.tube((TX, s * .24, Z), (TX, s * .36, Z), .085, 'steel', n=10)
     # laying gear and seats, both on the right as on the German gun; the fuze setter on the left
-    t.box(-.40, .10, -.62, -.34, zt + .10, zt + .55, 'paint2', .025); t.handwheel((-.34, -.70, zt + .42), (0, -1, 0), .17, 'steel'); t.handwheel((.16, -.70, zt + .34), (0, -1, 0), .17, 'steel')
+    t.box(-.40, .10, -.62, -.34, zt + .10, zt + .55, 'paint2', .025); t.handwheel((-.34, -.70, zt + .53), (0, -1, 0), .17, 'steel'); t.handwheel((.16, -.70, zt + .50), (0, -1, 0), .17, 'steel')
     for x in (-.62, .42): seat(t, (x, -.80, zt - .05), .16, 'leather', (x * .6, -.36, zt + .03))
     t.box(-.55, .55, -1.10, -.62, zt - .52, zt - .495, 'paint2'); t.box(-.62, -.28, .34, .60, zt + .10, zt + .50, 'paint2', .03)
     for q in (-.08, .08): t.lathe([(0, .05), (.14, .045)], 7, 'steel', at(-.45 + q, .47, zt + .50, ry=-90))
@@ -269,6 +269,53 @@ def hotchkiss25():
     return g.build('big')
 
 
-ALL = dict(hotchkiss25=hotchkiss25, flak30=flak30, flak36=flak36, flak18=flak18, pl75=pl75, k3=k3, bofors40=bofors40, bofors40uk=lambda: bofors40('Flak40British', (mats.BRITISH, None)))
+def platform97():
+    """75 mm wz. 97/25: the barrel, slipper and brake of the French field gun of 1897 on a turning platform. Poland had 76 of them in September 1939 (Polish Wikipedia); the State archive's
+    captions call them half fixed, on a platform. No picture of the Polish pieces was to be had: drawn after fifteen photographs of the French platform of 1915, from which they descend, sizes read off the men in them.
+    A frame of beams runs on a ring of rail over a shallow pit; the gun hangs high on a braced post in front, balanced by two round weights; behind stands a frame with the drum for the fuze ranges."""
+    g = Model('Flak75Platform', stuffs(mats.POLISH), crew=7)
+    h = g.part('hull'); D = .42                                 # height of the deck
+    n = 20                                                      # the ring rail on its sleepers, and boards that hold the pit's edge
+    h.ring((0, 0, .10), (0, 0, 1), 2.55, .05, 'steel', 28, 4)
+    for k in range(n): a = tau * k / n; h.box(-.30, .30, -.09, .09, 0, .06, 'oldwood', M=at(2.55 * cos(a), 2.55 * sin(a), 0, rz=math.degrees(a)))
+    h.lathe([(0, .55), (.06, .55), (.08, .30), (.26, .26)], 14, 'steel', at(0, 0, 0, ry=-90))
+    t = g.part('turret', (0, 0, .26), 'hull')
+    for s in (-1, 1):
+        t.beam((-2.75, s * .42, D - .10), (2.30, s * .42, D - .10), .12, .16, 'paint'); t.beam((-2.60, s * .78, D - .04), (.70, s * .78, D - .04), .07, .07, 'paint')
+        for x in (-2.45, 2.15): t.lathe([(-.04, .11), (.04, .11)], 10, 'steel', look((x, s * .56, .21), (x, s * 1.56, .21)))
+        # the post: two uprights with braces before and behind
+        t.beam((1.0, s * .40, D - .1), (.78, s * .27, 1.92), .10, .12, 'paint', .09, .10); t.beam((-1.35, s * .42, D), (.70, s * .29, 1.78), .08, .09, 'paint'); t.beam((2.15, s * .42, D), (.86, s * .29, 1.70), .07, .08, 'paint')
+        t.beam((-.32, s * .37, 1.02), (1.0, s * .40, D), .05, .06, 'paint'); t.tube((.78, s * .20, 2.0), (.78, s * .36, 2.0), .07, 'steel', n=9); t.box(.70, .86, s * .22, s * .32, 1.86, 2.08, 'paint2', .01)
+        seat(t, (-.02, s * .72, 1.16), .16, 'leather', (.22, s * .37, 1.05)); t.box(.18, .46, s * .56, s * .84, .82, .85, 'oldwood'); t.beam((.32, s * .40, .80), (.32, s * .82, .82), .05, .04, 'steel')
+        t.handwheel((.34, s * .63, 1.49), (.9, 0, .4), .13, 'steel', 4, 12); t.tube((.34, s * .63, 1.49), (.62, s * .28, 1.60), .018, 'steel', n=5)
+        # the frame behind
+        t.beam((-2.60, s * .30, D), (-2.25, s * .16, 1.80), .07, .07, 'oldwood'); t.beam((-1.88, s * .30, D), (-2.25, s * .16, 1.80), .07, .07, 'oldwood'); t.beam((-2.44, s * .24, 1.02), (-2.06, s * .24, 1.02), .05, .05, 'oldwood')
+    for x in (-2.75, -1.2, .2, 1.35, 2.30): t.beam((x, -.80 if x < 1 else -.45, D - .10), (x, .80 if x < 1 else .45, D - .10), .12, .10, 'paint')
+    for k in range(9): t.box(-2.62 + .36 * k, -2.29 + .36 * k, -.82, .82, D - .02, D + .015, 'oldwoody')
+    t.beam((.80, -.36, 1.30), (.80, .36, 1.30), .07, .08, 'paint'); t.lathe([(-.14, .27), (-.12, .29), (.12, .29), (.14, .27)], 14, 'steel', look((-2.25, 0, 1.82), (-2.25, 1, 1.82)))
+    with t.levels(3):
+        t.box(-2.75, 2.30, -.62, .62, D - .16, D + .02, 'paint'); t.beam((1.0, 0, D), (.78, 0, 1.95), .12, .62, 'paint', .10, .5); t.beam((-1.35, 0, D), (.70, 0, 1.78), .09, .66, 'paint'); t.beam((-2.24, 0, D), (-2.25, 0, 2.0), .40, .40, 'paint')
+    Z = 2.0; e = g.part('gun', (.78, 0, Z - .06), 'turret', arc=[0, 70])
+    e.prism([(-.13, Z - .06), (-.13, Z - .20), (-.07, Z - .29), (.07, Z - .29), (.13, Z - .20), (.13, Z - .06)], -.10, 1.75, 'paint', 'x'); e.box(-.10, 1.72, -.145, .145, Z - .085, Z - .06, 'steel')
+    for s in (-1, 1):
+        e.beam((.70, s * .17, Z - .12), (-.18, s * .46, Z - .16), .04, .05, 'steel'); e.lathe([(-.16, 0), (-.145, .07), (-.08, .14), (0, .16), (.08, .14), (.145, .07), (.16, 0)], 10, 'paint2', at(-.26, s * .48, Z - .17))      # weights
+        ring_sight(e, .55, s * .55, Z + .06, .09)
+    b = g.part('barrel', (0, 0, Z), 'gun', recoil=1.10); q = .55
+    barrel(b, 0, Z, [(x + q, r) for x, r in [(-.60, .12), (-.58, .135), (-.10, .135), (-.04, .118), (.62, .105), (.66, .090), (1.86, .066), (1.90, .078), (2.06, .078), (2.08, .070)]], 'paint', .0375, 14)
+    b.lathe([(q - .62, .11), (q - .60, .13)], 12, 'steel', at(0, 0, Z)); b.beam((q - .63, 0, Z + .02), (q - .72, .10, Z + .10), .03, .035, 'steel'); b.box(q - .45, q + 1.0, -.10, .10, Z - .10, Z - .05, 'paint2')
+    for s in (-1, 1): b.prism([(q + 1.84, Z - .02), (q + 2.02, Z - .02), (q + 2.03, Z - .13), (q + 1.85, Z - .13)], s * .035, s * .115, 'paint')
+    g.place('muzzle', (q + 2.08, 0, Z), parent='barrel')
+    for k in range(5): shell_up(t, -1.95 + .16 * k, .62 - .02 * (k % 2), D + .015)
+    ammo(h, ((-3.0, 1.9, 35), (-3.4, 1.3, 20), (-2.9, -2.1, -35)), 'wood', (.80, .34, .26))
+    crew(g, (-.02, .72, 0, 1.16, 'seat'), (-.02, -.72, 0, 1.16, 'seat'), (-.66, .30, -25, D + .015), (-1.55, -.45, 60, D + .015), (-2.0, 3.2, -60), (-3.4, -.6), (-3.2, 3.0, 0), clips=('', '', 'LoadUp'))
+    return g.build('big')
+
+
+def shell_up(p, x, y, z, r=.0375, l=.64):
+    """A round standing on its base."""
+    p.lathe([(0, r * 1.12), (.012, r * 1.12), (.35, r * 1.04), (.352, r)], 8, 'brass', at(x, y, z, ry=-90), caps=(1, 0)); p.lathe([(.352, r), (.46, r), (.56, r * .6), (l, r * .2)], 8, 'paint2', at(x, y, z, ry=-90), caps=(0, 1))
+
+
+ALL = dict(platform97=platform97, hotchkiss25=hotchkiss25, flak30=flak30, flak36=flak36, flak18=flak18, pl75=pl75, k3=k3, bofors40=bofors40, bofors40uk=lambda: bofors40('Flak40British', (mats.BRITISH, None)))
 if __name__ == '__main__':
     for f in [a for a in sys.argv if a in ALL] or ALL: check.run(ALL[f])

@@ -22,10 +22,15 @@ namespace {
 Part sized(PartKind k, float x, float y, float z, float along, float across, float high) {
     const PartType& t = partType(k);
     Part p;
-    p.kind = k, p.x = x, p.y = y, p.z = z, p.sx = along / t.x, p.sy = across / t.y, p.sz = high / t.z;
+    p.kind = k, p.x = x, p.y = y, p.z = z, p.sx = along / t.x, p.sy = across / t.y, p.sz = high / t.z, p.along = along, p.across = across, p.high = high;
     return p;
 }
 }  // namespace
+
+std::string Part::name() const {
+    if (!known) return partType(kind).name;
+    return kind < PartKind::PierStone ? known->model : "Pier" + (known->model.starts_with("Span") ? known->model.substr(4) : known->model);
+}
 
 std::vector<Part> parts(const Bridge& b) {
     std::vector<Part> out;
@@ -65,6 +70,7 @@ std::vector<Part> parts(const Bridge& b) {
         for (int i = 0; i < m; ++i) out.push_back(sized(PartKind::Pontoon, -L / 2 + L * (float(i) + 0.5f) / float(m), y, -clear, L / float(m), 7.6f, 1.1f));
         for (float s : {-1.0f, 1.0f}) { Part p = sized(PartKind::PontoonRamp, s * L / 2, y, -clear + 0.75f, 8, 3.6f, 0.3f); p.turn = s < 0 ? 0 : 3.14159265f; out.push_back(p); }
     }
+    if (b.known) for (Part& p : out) if (p.kind <= PartKind::PierTimber) p.known = b.known;
     const float c = std::cos(b.turn), s = std::sin(b.turn);
     for (Part& p : out) { const float x = p.x; p.x = x * c - p.y * s, p.y = x * s + p.y * c, p.turn += b.turn; }
     return out;
@@ -122,7 +128,7 @@ std::vector<Part> parts(const Work& w, const std::function<float(float, float)>&
 std::vector<Part> parts(const Base& f, const std::function<float(float, float)>& ground) {
     std::vector<Part> out;
     if (f.port) return out;
-    auto put = [&](PartKind k, float x, float y) { Part p; p.kind = k, p.x = x, p.y = y, p.z = ground(x, y), p.variant = uint8_t(mix32(int32_t(f.x) + int32_t(x), int32_t(f.y) + int32_t(y), 99) >> 24), out.push_back(p); };
+    auto put = [&](PartKind k, float x, float y) { Part p = sized(k, x, y, ground(x, y), partType(k).x, partType(k).y, partType(k).z); p.variant = uint8_t(mix32(int32_t(f.x) + int32_t(x), int32_t(f.y) + int32_t(y), 99) >> 24), out.push_back(p); };
     const float edge = f.reach() * 0.74f;
     const int sheds = f.size * 2;
     for (int i = 0; i < sheds; ++i) put(PartKind::Hangar, (float(i) - float(sheds - 1) / 2) * 58, edge - 4.2f * std::fabs(float(i) - float(sheds - 1) / 2));

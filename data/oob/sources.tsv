@@ -111,3 +111,4 @@ statjb38	Statistisches Jahrbuch für das Deutsche Reich 1938: foreign trade by g
 lloyds39	Lloyd's Register of Shipping, casualty returns of the quarter ended 30 September 1939: steamers and motor ships owned in each country by the Register Book 1939-1940	https://archive.org/details/HECCR1890	Merchant fleets at the outbreak of war
 sweore	J. Long, Steel, Coal and the German War Economy, after Fritz and Olsson, as read for data/nation/routes.tsv (key LONG_STEEL there)	data/nation/sources.tsv	Ore shipped from Luleå, Narvik and Oxelösund by month
 dawiki	Danish Wikipedia, Invasionen af Danmark i 1940	https://da.wikipedia.org	Ships of the Danish navy by kind in April 1940
+nelzin	O. S. Nelzin, Composition, organisation and mobilisation of the rifle troops of the Red Army in 1935, after the Russian State Military Archive	http://www.rkka.ru	Which division makes which on mobilisation, war plan 1934/35; the plans of April to September 1935 for 1936 to 1938

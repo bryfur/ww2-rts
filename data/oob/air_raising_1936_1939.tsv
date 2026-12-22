@@ -1,0 +1,184 @@
+id	name	role	how	day	place	lat	lon	aircraft	out_of	later	id_1939	step	needs	months	source	confidence	note
+# The Luftwaffe from 1934 to September 1939: every staff, group and squadron of its own, the day and place it was set up, what gave it its men, and its names afterwards until it is a row of air_units.tsv (id_1939). ids of air_units_1936-01-01.tsv where the unit stood on that day.
+# how: stood (on 1 January 1936), new, out of (an old unit under a new command, no growth). day is history's, a measure. needs: the cause without which the unit does not come, words as in decisions.tsv, empty where the programme of July 1934 had it already; the cause of a single unit, and months (from the order to a unit fit to fly to war), are ours. held:rhineland where the airfield lies in the demilitarised zone.
+# Not here: the units under construction in August 1939 and I./JG 136, the coastal fighters (their pages name no day). A group: staff flight and three squadrons of nine, 36 aircraft with the staff's; a squadron 9 to 12.
+ger_l36_k152_1	I./KG 152	bomber	stood	1934-04-01	Tutow	53.920	13.240	Ju 52, Do 23			ger_l_ikg152	ger_air		0	ww2dk2	high	
+ger_l36_a121_1	1.(F)/121	reconnaissance	stood	1934-05-01	Neuhausen	54.740	20.640			1937-10-01 long-range squadrons; our source gives their new numbers to 2. and 3.(H)/111 as well		ger_air		0	ww2dk2	high	Its fate after October 1937 is not clear
+ger_l_1f122	1.(F)/122	reconnaissance	stood	1934-05-01	Prenzlau	53.317	13.864		1./Aufkl.Gr. 222	1936-10-01 3.(F)/121; 1937-10-01 3.(F)/11; 1938-11-01 3.(F)/10	ger_l_3f10	ger_air		0	ww2dk2	high	
+ger_l36_j132_1	I./JG 132	fighter	stood	1934-05-01	Döberitz	52.530	13.050	Ar 65, He 51		1938-11-01 I./JG 131; 1939-05-01 I./JG 2	ger_l_ijg2	ger_air		0	ww2dk2	high	
+ger_l36_k154_1	I./KG 154	bomber	stood	1934-05-01	Fassberg	52.900	10.170	Ju 52, Do 11, Do 23		1937-04-01 I./KG 157; 1939-05-01 I./KG 27	ger_l_ikg27	ger_air		0	ww2dk2	high	
+ger_l_1f124	1.(F)/124	reconnaissance	stood	1935-04-01	Kassel	51.317	9.500		1./Aufkl.Gr. 424	1937-10-01 1.(F)/24; 1938-11-01 1.(F)/22	ger_l_1f22	ger_air		0	ww2dk2	high	
+ger_l36_j132_2	II./JG 132	fighter	stood	1935-04-01	Jüterbog-Damm	52.000	13.020	He 51, Bf 109B/D	parts of Fliegergruppe Döberitz	1938-11-01 I./JG 141; 1939-01-01 I./ZG 141		ger_air		0	ww2dk2	high	
+ger_l36_a125_1	1.(F)/125	reconnaissance	stood	1935-07-01	Würzburg	49.794	9.951		1./Aufkl.Gr. 525	1937-10-01 1.(F)/25; 1938-11-01 1.(F)/123	ger_l_1f123	ger_air		0	ww2dk2	high	
+ger_l36_a121_2	2.(F)/121	reconnaissance	stood	1935-10-01	Neuhausen	54.740	20.640			1937-10-01 long-range squadrons; our source gives their new numbers to 2. and 3.(H)/111 as well		ger_air		0	ww2dk2	high	Its fate after October 1937 is not clear
+ger_l36_k152_2	II./KG 152	bomber	stood	1935-10-01	Greifswald	54.089	13.402	Do 23		1937-04-01 III./LG Greifswald; 1938-11-01 III./LG 1	ger_l_iiilg1	ger_air		0	ww2dk2	high	
+ger_l36_k153_1	I./KG 153	bomber	stood	1935-10-01	Merseburg	51.355	11.989	Ju 52, Do 11, Ju 86		1939-05-01 I./KG 77	ger_l_ikg77	ger_air		0	ww2dk2	high	
+ger_l36_k153_2	II./KG 153	bomber	stood	1935-10-01	Finsterwalde	51.634	13.707	Ju 52, Do 23, Ju 86, Do 17		1939-05-01 II./KG 3	ger_l_iikg3	ger_air		0	ww2dk2	high	
+ger_l36_k155_1	I./KG 155	bomber	stood	1935-10-01	Giebelstadt	49.653	9.944			1938-02-01 I./KG 158; 1939-05-01 I./KG 76	ger_l_ikg76	ger_air		0	ww2dk2	high	
+ger_l36_k253_1	I./KG 253	bomber	stood	1935-10-01	Gotha	50.948	10.702			1939-05-01 I./KG 4	ger_l_ikg4	ger_air		0	ww2dk2	high	
+ger_l36_s162	I./StG 162	dive bomber	stood	1935-10-01	Schwerin	53.620	11.400	He 50, He 51		1937-04-01 IV./LG Greifswald; 1938-11-01 IV./LG 1	ger_l_ivstlg1	ger_air		0	ww2dk2	high	
+ger_l36_a114_1	1.(H)/114	observation	stood	1936-01-01	Münster	51.962	7.626	He 45, He 46	1./Aufkl.Gr. 214	1937-10-01 1.(H)/14; 1938-11-01 1.(H)/12	ger_l_1h12	ger_air		0	ww2dk2	high	
+ger_l36_a114_2	2.(H)/114	observation	stood	1936-01-01	Münster	51.962	7.626	He 45, He 46	2./Aufkl.Gr. 214	1937-10-01 2.(H)/14; 1938-11-01 2.(H)/12	ger_l_2h12	ger_air		0	ww2dk2	high	
+ger_l36_a115_1	1.(H)/115	observation	stood	1936-01-01	Göppingen	48.704	9.652	He 45, He 46	1./Aufkl.Gr. 315	1937-10-01 1.(H)/15; 1938-11-01 1.(H)/13	ger_l_1h13	ger_air		0	ww2dk2	high	
+ger_l36_a115_2	2.(H)/115	observation	stood	1936-01-01	Göppingen	48.704	9.652	He 45, He 46	2./Aufkl.Gr. 315	1937-10-01 2.(H)/15; 1938-11-01 2.(H)/13	ger_l_2h13	ger_air		0	ww2dk2	high	
+ger_lr_stabaufklgr115	Stab/Aufkl.Gr. 115	staff	new	1936-01-01	Göppingen	48.704	9.652	He 45, He 46		1937-10-01 Stab/Aufkl.Gr. 15; 1938-11-01 disbanded		ger_air		1	ww2dk2	high	
+ger_l36_a212_1	1.(H)/212	observation	stood	1936-01-01	Cottbus	51.758	14.329	He 45, He 46	1./Aufkl.Gr. 114	1937-10-01 1.(H)/52; 1938-11-01 1.(H)/41	ger_l_1h41	ger_air		0	ww2dk2	high	
+ger_l36_a212_2	2.(H)/212	observation	stood	1936-01-01	Cottbus	51.758	14.329	He 45, He 46	2./Aufkl.Gr. 114	1937-10-01 2.(H)/52; 1938-11-01 2.(H)/41	ger_l_2h41	ger_air		0	ww2dk2	high	
+ger_l36_j134_3	III./JG 134	fighter	stood	1936-01-04	Döberitz	52.530	13.050	He 51		1937-04-01 II./LG Greifswald; 1938-11-01 I./LG 1	ger_l_izlg1	ger_air		0	ww2dk2	high	
+ger_l_iizg26	II./JG 134	fighter	new	1936-03-15	Werl	51.555	7.914	Ar 65, Ar 68E, Bf 109B/D		1938-11-01 II./JG 142; 1939-01-01 II./ZG 142; 1939-05-01 II./ZG 26	ger_l_iizg26	ger_air		6	ww2dk2,memory	medium	
+ger_lr_1h112	1.(H)/112	observation	new	1936-04-01	Stargard	53.320	15.100	He 45, He 46		1936-11-01 squadron of the demonstration group Jüterbog		ger_air		4	ww2dk2	high	
+ger_l_2h21	2.(H)/112	observation	new	1936-04-01	Stargard	53.320	15.100	He 45, He 46		1937-10-01 2.(H)/12; 1938-11-01 2.(H)/21	ger_l_2h21	ger_air		4	ww2dk2	high	
+ger_lr_stabaufklgr112	Stab/Aufkl.Gr. 112	staff	new	1936-04-01	Stargard	53.320	15.100	He 45, He 46		1937-10-01 Stab/Aufkl.Gr. 12; 1938-11-01 Stab/Aufkl.Gr. 21		ger_air		1	ww2dk2	high	
+ger_l_3h12	3.(H)/114	observation	new	1936-04-01	Münster	51.962	7.626	He 45, He 46		1937-10-01 3.(H)/14; 1938-11-01 3.(H)/12	ger_l_3h12	ger_air		4	ww2dk2	high	
+ger_lr_stabaufklgr114	Stab/Aufkl.Gr. 114	staff	new	1936-04-01	Münster	51.962	7.626	He 45, He 46		1937-10-01 Stab/Aufkl.Gr. 14; 1938-11-01 Stab/Aufkl.Gr. 12		ger_air		1	ww2dk2	high	
+ger_l_2f121	2.(F)/122	reconnaissance	new	1936-04-01	Prenzlau	53.317	13.864			1937-10-01 2.(F)/22; 1938-11-01 2.(F)/121	ger_l_2f121	ger_air		6	ww2dk2	high	
+ger_l_3f121	3.(F)/122	reconnaissance	new	1936-04-01	Prenzlau	53.317	13.864			1937-10-01 3.(F)/22; 1938-11-01 3.(F)/121	ger_l_3f121	ger_air		6	ww2dk2	high	
+ger_l36_a123_1	1.(F)/123	reconnaissance	stood	1936-04-01	Grossenhain	51.310	13.560		1./Aufkl.Gr. 323	1938-11-01 1.(H)/11	ger_l_1h11	ger_air		0	ww2dk2	high	The number 3./23 in our source is a misprint for 1./23; ours
+ger_l_2f11	2.(F)/123	reconnaissance	new	1936-04-01	Grossenhain	51.310	13.560			1937-10-01 2.(H)/23; 1938-11-01 2.(F)/11	ger_l_2f11	ger_air		6	ww2dk2	high	
+ger_lr_stabaufklgr123	Stab/Aufkl.Gr. 123	staff	new	1936-04-01	Grossenhain	51.310	13.560			1937-10-01 Stab/Aufkl.Gr. 23; 1938-11-01 Stab/Aufkl.Gr. 11		ger_air		1	ww2dk2	high	
+ger_l_2f22	2.(F)/124	reconnaissance	new	1936-04-01	Kassel	51.317	9.500	He 70		1937-10-01 2.(F)/24; 1938-11-01 2.(F)/22	ger_l_2f22	ger_air		6	ww2dk2	high	
+ger_lr_stabaufklgr124	Stab/Aufkl.Gr. 124	staff	new	1936-04-01	Kassel	51.317	9.500	He 70		1937-10-01 Stab/Aufkl.Gr. 24; 1938-11-01 Stab/Aufkl.Gr. 22; 1939-08-26 staff given to the army's air commanders		ger_air		1	ww2dk2	high	
+ger_l_2f123	2.(F)/125	reconnaissance	new	1936-04-01	Würzburg	49.794	9.951			1937-10-01 2.(F)/25; 1938-11-01 2.(F)/123	ger_l_2f123	ger_air		6	ww2dk2	high	
+ger_lr_3f125	3.(F)/125	reconnaissance	new	1936-04-01	Jüterbog	52.000	13.020			1936-11-01 squadron of the demonstration group Jüterbog		ger_air		6	ww2dk2	high	
+ger_lr_stabaufklgr125	Stab/Aufkl.Gr. 125	staff	new	1936-04-01	Würzburg	49.794	9.951			1937-10-01 Stab/Aufkl.Gr. 25; 1938-11-01 Stab/Aufkl.Gr. 123		ger_air		1	ww2dk2	high	
+ger_l_stabjg2	Stab/JG 132	staff	new	1936-04-01	Döberitz	52.530	13.050	He 51, Bf 109B/D		1938-11-01 Stab/JG 131; 1939-05-01 Stab/JG 2	ger_l_stabjg2	ger_air		1	ww2dk2	high	
+ger_l_izg26	I./JG 134	fighter	new	1936-04-01	Dortmund	51.515	7.466	Bf 109E		1938-11-01 I./JG 142; 1939-01-01 I./ZG 142; 1939-05-01 I./ZG 26	ger_l_izg26	ger_air		6	ww2dk2,memory	medium	
+ger_l_stabzg26	Stab/JG 134	staff	new	1936-04-01	Dortmund	51.515	7.466	Ar 65, Ar 68E, Bf 109B/D		1938-11-01 Stab/JG 142; 1939-01-01 Stab/ZG 142; 1939-05-01 Stab/ZG 26	ger_l_stabzg26	ger_air		1	ww2dk2,memory	medium	
+ger_l_jgr102izg2	I./JG 232	fighter	new	1936-04-01	Bernburg	51.795	11.740	Ar 65, He 51, Ar 68		1937-04-20 I./JG 137; 1938-11-01 I./JG 231; 1939-05-01 I./ZG 2	ger_l_jgr102izg2	ger_air		6	ww2dk2	high	
+ger_l_iilg1	III./KG 152	bomber	new	1936-04-01	Barth	54.363	12.725	Ju 52		1938-11-01 II./LG 1	ger_l_iilg1	ger_air		9	ww2dk2	high	
+ger_l_stablg1	Stab/KG 152	staff	new	1936-04-01	Greifswald	54.089	13.402	Ju 52, Do 23		1936-10-01 Stab/LG Greifswald; 1938-11-01 Stab/LG 1	ger_l_stablg1	ger_air		1	ww2dk2	high	
+ger_l_iiikg3	III./KG 153	bomber	new	1936-04-01	Altenburg	50.988	12.437	Ju 52, Ju 86, Do 17		1939-05-01 III./KG 3	ger_l_iiikg3	ger_air		9	ww2dk2	high	
+ger_l_stabkg3	Stab/KG 153	staff	new	1936-04-01	Merseburg	51.355	11.989	Ju 52, Ju 86		1939-05-01 Stab/KG 3	ger_l_stabkg3	ger_air		1	ww2dk2	high	
+ger_l_iikg27	II./KG 154	bomber	new	1936-04-01	Wunstorf	52.424	9.438	Ju 52		1937-04-01 II./KG 157; 1939-05-01 II./KG 27	ger_l_iikg27	ger_air		9	ww2dk2	high	
+ger_l_stabkg27	Stab/KG 154	staff	new	1936-04-01	Hannover	52.460	9.690	Do 23, He 111		1937-04-01 Stab/KG 157; 1939-05-01 Stab/KG 27	ger_l_stabkg27	ger_air		1	ww2dk2	high	
+ger_l_iikg77	II./KG 155	bomber	new	1936-04-01	Ansbach-Neukirchen	49.310	10.640			1938-02-01 II./KG 158; 1939-05-01 II./KG 77	ger_l_iikg77	ger_air		9	ww2dk2	high	
+ger_l_iiikg76	III./KG 155	bomber	new	1936-04-01	Schwäbisch Hall	49.111	9.739			1938-02-01 III./KG 158; 1939-05-01 III./KG 76	ger_l_iiikg76	ger_air		9	ww2dk2	high	
+ger_l_stabkg76	Stab/KG 155	staff	new	1936-04-01	Ansbach	49.305	10.593			1938-02-01 Stab/KG 158; 1939-05-01 Stab/KG 76	ger_l_stabkg76	ger_air		1	ww2dk2	high	
+ger_l_iikg4	II./KG 253	bomber	new	1936-04-01	Erfurt	50.977	11.035			1939-05-01 II./KG 4	ger_l_iikg4	ger_air		9	ww2dk2	high	
+ger_l_iiikg4	III./KG 253	bomber	new	1936-04-01	Nordhausen	51.502	10.796			1939-05-01 III./KG 4	ger_l_iiikg4	ger_air		9	ww2dk2	high	
+ger_l_stabkg4	Stab/KG 253	staff	new	1936-04-01	Gotha	50.948	10.702			1939-05-01 Stab/KG 4	ger_l_stabkg4	ger_air		1	ww2dk2	high	
+ger_l_iiikg27	I./KG 254	bomber	new	1936-04-01	Delmenhorst	53.051	8.631	Ju 52		1937-04-01 III./KG 157; 1939-05-01 III./KG 27	ger_l_iiikg27	ger_air		9	ww2dk2	high	
+ger_l_istg76	II./StG 162	dive bomber	new	1936-04-01	Lübeck-Blankensee	53.805	10.700	Ar 65, He 50, He 70, Hs 123		1937-04-01 I./StG 167; 1938-04-01 I./StG 168; 1939-05-01 I./StG 76	ger_l_istg76	ger_air		6	ww2dk2	high	
+ger_lr_stabstg162	Stab/StG 162	staff	new	1936-04-01	Schwerin	53.620	11.400	He 51		1936-11-15 disbanded		ger_air		1	ww2dk2	high	
+ger_l_istg77	I./StG 165	dive bomber	new	1936-04-01	Kitzingen	49.740	10.151	He 51, Ar 65, Hs 123		1939-06-01 I./StG 77	ger_l_istg77	ger_air		6	ww2dk2	high	
+ger_l36_n116_2	1.(M)/206	maritime reconnaissance	stood	1936-07-01	Norderney	53.708	7.157	He 60	2.(M)/Fliegergruppe (See) 116	1937-07-01 1.(M)/106	ger_l_1m106	ger_air		0	ww2dk2	high	
+ger_l_2f106	2.(F)/206	maritime reconnaissance	new	1936-07-01	Holtenau	54.380	10.150	Do 18	parts of 2.(F)/Fliegergruppe (See) 106	1937-07-01 2.(F)/106	ger_l_2f106	ger_air		6	ww2dk2	high	
+ger_l_3m106	3.(M)/206	maritime reconnaissance	new	1936-07-01	Holtenau	54.380	10.150	He 59	parts of 3.(Mz)/Fliegergruppe (See) 106	1937-07-01 3.(M)/106	ger_l_3m106	ger_air		6	ww2dk2	high	
+ger_l_1m506	1.(M)/306	maritime reconnaissance	new	1936-07-01	Norderney	53.708	7.157	He 60	parts of 1.(M)/Fliegergruppe (See) 106	1937-07-01 1.(M)/506	ger_l_1m506	ger_air		6	ww2dk2	high	
+ger_l_1h10	2.(H)/111	observation	new	1936-10-01	Insterburg	54.630	21.800	He 45, He 46		1937-10-01 1.(H)/11; 1938-11-01 1.(H)/10	ger_l_1h10	ger_air		4	ww2dk2	high	
+ger_l_2h10	3.(H)/111	observation	new	1936-10-01	Insterburg	54.630	21.800	He 45, He 46		1937-10-01 2.(F)/11; 1938-11-01 2.(H)/10	ger_l_2h10	ger_air		4	ww2dk2	high	
+ger_lr_stabaufklgr111	Stab/Aufkl.Gr. 111	staff	new	1936-10-01	Insterburg	54.630	21.800	He 45, He 46		1937-10-01 Stab/Aufkl.Gr. 11; 1938-11-01 Stab/Aufkl.Gr. 10		ger_air		1	ww2dk2	high	
+ger_lr_stabaufklgr113	Stab/Aufkl.Gr. 113	staff	new	1936-10-01	Brieg	50.850	17.470	He 45, He 46		1937-10-01 Stab/Aufkl.Gr. 13; 1938-11-01 Stab/Aufkl.Gr. 31		ger_air		1	ww2dk2	high	
+ger_l_3h13	3.(H)/115	observation	new	1936-10-01	Göppingen	48.704	9.652	He 45, He 46		1937-10-01 3.(H)/15; 1938-11-01 3.(F)/13	ger_l_3h13	ger_air		4	ww2dk2	high	
+ger_l_3f11	3.(F)/123	reconnaissance	new	1936-10-01	Grossenhain	51.310	13.560			1937-10-01 3.(F)/23; 1938-11-01 3.(F)/11	ger_l_3f11	ger_air		6	ww2dk2	high	
+ger_l_3f22	3.(F)/124	reconnaissance	new	1936-10-01	Kassel	51.317	9.500	He 70		1937-10-01 3.(F)/24; 1938-11-01 3.(F)/22	ger_l_3f22	ger_air		6	ww2dk2	high	
+ger_lr_stabaufklgr127	Stab/Aufkl.Gr. 127	staff	out of	1936-10-01	Goslar	51.930	10.430		Stab/Aufkl.Gr. 224	1937-10-01 Stab/Aufkl.Gr. 27; 1938-11-01 Stab/Aufkl.Gr. 122		ger_air		1	ww2dk2	high	
+ger_l36_n106_1	1.(M)/106	maritime reconnaissance	stood	1936-10-01	List	55.030	8.430	He 60	1.(M)/Fliegergruppe (See) 106	1937-07-01 1.(M)/406	ger_l_1m406	ger_air		0	ww2dk2	high	
+ger_l36_n106_2	2.(F)/106	maritime reconnaissance	stood	1936-10-01	List	55.030	8.430	Do 18	2.(F)/Fliegergruppe (See) 106	1937-07-01 2.(F)/406	ger_l_2f406	ger_air		0	ww2dk2	high	
+ger_l36_n106_3	3.(M)/106	maritime reconnaissance	stood	1936-10-01	List	55.030	8.430	He 59	3.(Mz)/Fliegergruppe (See) 106	1937-07-01 3.(M)/406	ger_l_3m406	ger_air		0	ww2dk2	high	
+ger_l_stabkuflgr106	Stab/Kü.Fl.Gr. 106	staff	new	1936-10-01	List	55.030	8.430	He 60			ger_l_stabkuflgr106	ger_air		1	ww2dk2	high	
+ger_l_3f123	3.(F)/125	reconnaissance	new	1937-01-01	Würzburg	49.794	9.951			1937-10-01 3.(F)/25; 1938-11-01 3.(F)/123	ger_l_3f123	ger_air37	augustprogramme	6	ww2dk2	high	
+ger_l_1h21	1.(H)/112	observation	new	1937-03-01	Stargard	53.320	15.100	He 45, He 46		1937-10-01 1.(H)/12; 1938-11-01 1.(H)/21	ger_l_1h21	ger_air37	augustprogramme	4	ww2dk2	high	
+ger_l_1h31	1.(H)/113	observation	new	1937-03-01	Brieg	50.850	17.470	He 45, He 46		1937-10-01 1.(H)/13; 1938-11-01 1.(H)/31	ger_l_1h31	ger_air37	augustprogramme	4	ww2dk2	high	
+ger_l_2h31	2.(H)/113	observation	new	1937-03-01	Brieg	50.850	17.470	He 45, He 46		1937-10-01 2.(H)/13; 1938-11-01 2.(H)/31	ger_l_2h31	ger_air37	augustprogramme	4	ww2dk2	high	
+ger_l_iiikg77	II./KG 255	bomber	new	1937-03-01	Leipheim	48.450	10.223			1939-05-01 III./KG 77	ger_l_iiikg77	ger_air37	augustprogramme	9	ww2dk2	high	
+ger_l_iikg51	III./KG 255	bomber	new	1937-03-01	Memmingen	47.984	10.185			1939-05-01 III./KG 51	ger_l_iikg51	ger_air37	augustprogramme	9	ww2dk2,memory	medium	
+ger_l_stabkuflgr506	Stab/Kü.Fl.Gr. 306	staff	new	1937-03-01	Dievenow	54.020	14.750	He 60		1937-07-01 Stab/Kü.Fl.Gr. 506	ger_l_stabkuflgr506	ger_air37	augustprogramme	1	ww2dk2	high	
+ger_l_ijg1	I./JG 131	fighter	out of	1937-03-15	Jesau	54.600	20.580	He 50, Ar 65, Ar 68, Bf 109B/D	I./JG 132	1938-11-01 I./JG 130; 1939-05-01 I./JG 1	ger_l_ijg1	ger_air37	augustprogramme	1	ww2dk2	high	
+ger_l_ijg26	I./JG 234	fighter	out of	1937-03-15	Köln-Butzweilerhof	50.980	6.900	He 51C, Bf 109B	III./JG 134	1938-11-01 I./JG 132; 1939-05-01 I./JG 26	ger_l_ijg26	ger_air37	augustprogramme,held:rhineland	1	ww2dk2	high	
+ger_l_iijg26	II./JG 234	fighter	out of	1937-03-15	Düsseldorf	51.223	6.779	Ar 68, Bf 109B/D	I./JG 134	1938-11-01 II./JG 132; 1939-05-01 II./JG 26	ger_l_iijg26	ger_air37	augustprogramme,held:rhineland	1	ww2dk2	high	
+ger_l_ijg53	I./JG 334	fighter	new	1937-03-15	Mannheim-Sandhofen	49.565	8.463	Ar 68E		1938-11-01 I./JG 133; 1939-05-01 I./JG 53	ger_l_ijg53	ger_air37	augustprogramme,held:rhineland	6	ww2dk2	high	
+ger_l_iijg53	II./JG 334	fighter	new	1937-03-15	Mannheim-Sandhofen	49.565	8.463	Ar 68E, He 51, Bf 109B/D		1938-11-01 II./JG 133; 1939-05-01 II./JG 53	ger_l_iijg53	ger_air37	augustprogramme,held:rhineland	6	ww2dk2	high	
+ger_l_stabjg53	Stab/JG 334	staff	new	1937-03-15	Mannheim-Sandhofen	49.565	8.463	Ar 68E		1938-11-01 Stab/JG 133; 1939-05-01 Stab/JG 53	ger_l_stabjg53	ger_air37	augustprogramme,held:rhineland	1	ww2dk2	high	
+ger_l_stabkg1	Stab/KG 152	staff	new	1937-03-15	Neubrandenburg	53.557	13.261	Do 23, Ju 86, He 111		1939-05-01 Stab/KG 1	ger_l_stabkg1	ger_air37	augustprogramme	1	ww2dk2	high	
+ger_l_ikg51	I./KG 255	bomber	new	1937-03-15	Landsberg	52.734	15.225			1939-05-01 I./KG 51	ger_l_ikg51	ger_air37	augustprogramme	9	ww2dk2	high	
+ger_l_stabkg51	Stab/KG 255	staff	new	1937-03-15	Landsberg	52.734	15.225			1939-05-01 Stab/KG 51	ger_l_stabkg51	ger_air37	augustprogramme	1	ww2dk2	high	
+ger_l_ijg51	I./JG 135	fighter	new	1937-04-01	Bad Aibling	47.864	12.011	He 51, CR.30, Bf 109B/D		1938-11-01 I./JG 233; 1939-05-01 I./JG 51	ger_l_ijg51	ger_air37	augustprogramme	6	ww2dk2	high	
+ger_l_ikgzbv1	IV./KG 152	transport	new	1937-04-01	Neubrandenburg	53.557	13.261	Ju 52		1939-08-26 I./KGzbV 1	ger_l_ikgzbv1	ger_air37	augustprogramme	3	ww2dk2	high	
+ger_l_iikg2	IV./KG 153	bomber	new	1937-04-01	Liegnitz	51.210	16.160	Ju 52, Ju 86		1938-11-01 II./KG 252; 1939-05-01 II./KG 2	ger_l_iikg2	ger_air37	augustprogramme	9	ww2dk2	high	
+ger_l_ikg55	I./KG 254	bomber	new	1937-04-01	Lippstadt	51.674	8.345			1938-11-01 I./KG 155; 1939-05-01 I./KG 55	ger_l_ikg55	ger_air37	augustprogramme	9	ww2dk2	high	
+ger_l_iikg55	II./KG 254	bomber	new	1937-04-01	Eschwege	51.184	10.053			1938-11-01 II./KG 155; 1939-05-01 II./KG 55	ger_l_iikg55	ger_air37	augustprogramme	9	ww2dk2	high	
+ger_l_ikg54	III./KG 254	bomber	new	1937-04-01	Diepholz	52.607	8.370			1938-11-01 I./KG 254; 1939-05-01 I./KG 54	ger_l_ikg54	ger_air37	augustprogramme	9	ww2dk2	high	
+ger_l_iikg28	IV./KG 254	bomber	new	1937-04-01	Gütersloh	51.907	8.379			1938-11-01 II./KG 254; 1939-05-01 II./KG 28	ger_l_iikg28	ger_air37	augustprogramme	9	ww2dk2	high	
+ger_l_stabkg55	Stab/KG 254	staff	new	1937-04-01	Lippstadt	51.674	8.345			1938-11-01 Stab/KG 155; 1939-05-01 Stab/KG 55	ger_l_stabkg55	ger_air37	augustprogramme	1	ww2dk2	high	
+ger_l_ikg26	I./KG 257	bomber	new	1937-04-01	Zerbst	51.966	12.085			1939-05-01 I./KG 26	ger_l_ikg26	ger_air37	augustprogramme	9	ww2dk2	high	
+ger_l_iikg26	II./KG 257	bomber	new	1937-04-01	Lüneburg	53.251	10.415			1939-05-01 II./KG 26	ger_l_iikg26	ger_air37	augustprogramme	9	ww2dk2	high	
+ger_l_ikg1	III./KG 257	bomber	new	1937-04-01	Langenhagen	52.460	9.690			1937-10-01 IV./KG 152; 1939-05-01 I./KG 1	ger_l_ikg1	ger_air37	augustprogramme	9	ww2dk2	high	
+ger_l_ikg53	I./KG 355	bomber	new	1937-04-01	Gablingen	48.450	10.860			1939-05-01 I./KG 53	ger_l_ikg53	ger_air37	augustprogramme	9	ww2dk2	high	
+ger_l_iikg53	II./KG 355	bomber	new	1937-04-01	Schwäbisch Hall	49.111	9.739			1939-05-01 II./KG 53	ger_l_iikg53	ger_air37	augustprogramme	9	ww2dk2	high	
+ger_l_iiikg53	III./KG 355	bomber	new	1937-04-01	Illesheim	49.480	10.382			1939-05-01 III./KG 53	ger_l_iiikg53	ger_air37	augustprogramme	9	ww2dk2	high	
+ger_l_stabkg53	Stab/KG 355	staff	new	1937-04-01	Gablingen	48.450	10.860			1939-05-01 Stab/KG 53	ger_l_stabkg53	ger_air37	augustprogramme	1	ww2dk2	high	
+ger_l_5bfgr196	1.(M)/406	maritime reconnaissance	new	1937-04-01	Holtenau	54.380	10.150	He 60		1937-07-01 split between 1.(M)/706 and 5./BFGr 196	ger_l_5bfgr196	ger_air37	augustprogramme	6	ww2dk2	high	
+ger_l_istg2	III./StG 162	dive bomber	new	1937-04-01	Anklam	53.856	13.690	He 70, Hs 123		1937-10-01 I./StG 163; 1939-05-01 I./StG 2	ger_l_istg2	ger_air37	augustprogramme	6	ww2dk2	high	
+ger_l_iistg77	II./StG 165	dive bomber	new	1937-04-01	Schweinfurt	50.049	10.222	Hs 123, Ju 87B		1939-05-01 II./StG 77	ger_l_iistg77	ger_air37	augustprogramme	6	ww2dk2	high	
+ger_l_iiistg51	III./StG 165	dive bomber	new	1937-04-01	Fürstenfeldbrück	48.179	11.255	Hs 123		1939-05-01 III./StG 51	ger_l_iiistg51	ger_air37	augustprogramme	6	ww2dk2	high	
+ger_l_1m306	1.(M)/306	maritime reconnaissance	new	1937-07-01	Dievenow	54.020	14.750	He 60			ger_l_1m306	ger_air37	augustprogramme	6	ww2dk2	high	
+ger_l_stabkuflgr406	Stab/Kü.Fl.Gr. 406	staff	new	1937-07-01	List	55.030	8.430	He 60			ger_l_stabkuflgr406	ger_air37	augustprogramme	1	ww2dk2	high	
+ger_l_1m706	1.(M)/706	maritime reconnaissance	new	1937-07-01	Nest	54.250	16.050	He 60	parts of 1./Kü.Fl.Gr.406		ger_l_1m706	ger_air37	augustprogramme	6	ww2dk2	high	
+ger_lr_2f706	2.(F)/706	maritime reconnaissance	new	1937-07-01	Kamp	53.860	14.600					ger_air37	augustprogramme	6	ww2dk2	high	
+ger_l_1f121	1.(F)/122	reconnaissance	out of	1937-09-01	Prenzlau	53.317	13.864		Aufklärungsstaffel/LG Greifswald	1937-10-01 1.(F)/22; 1938-11-01 1.(F)/121	ger_l_1f121	ger_air37	augustprogramme	1	ww2dk2	high	
+ger_l_3f31	3.(F)/13	reconnaissance	out of	1937-10-01	Brieg	50.850	17.470		3./Aufkl.Gr. 113 (as a Fernaufkl.Gruppe)	1938-11-01 3.(F)/31	ger_l_3f31	ger_air37	augustprogramme	1	ww2dk2	high	
+ger_l_stabkuflgr706	Stab/Kü.Fl.Gr. 706	staff	new	1937-10-01	Kamp	53.860	14.600	He 60			ger_l_stabkuflgr706	ger_air37	augustprogramme	1	ww2dk2	high	
+ger_l_stabstg77	Stab/StG 165	staff	new	1937-10-01	Kitzingen	49.740	10.151	Hs 123, Ju 87B		1939-05-01 Stab/StG 77	ger_l_stabstg77	ger_air37	augustprogramme	1	ww2dk2	high	
+ger_l_2f506	2.(F)/506	maritime reconnaissance	new	1937-12-01	Kamp	53.860	14.600	Do 18			ger_l_2f506	ger_air37	augustprogramme	6	ww2dk2	high	
+ger_l_2m506	3.(M)/506	maritime reconnaissance	new	1937-12-01	Pillau	54.650	19.900	He 59			ger_l_2m506	ger_air37	augustprogramme	6	ww2dk2	high	
+ger_l_ijlg2	I./LG Greifswald	fighter	out of	1938-02-01	Garz	53.880	14.150	He 51B, Bf 109B/D	I./JG 137 (its second and third squadron)	1938-11-01 I./LG 2	ger_l_ijlg2	ger_air37	augustprogramme	1	ww2dk2	high	
+ger_l_ijg76	I./JG 138	fighter	new	1938-04-01	Wien-Aspern	48.220	16.480	CR.32, He 51, Bf 109C/D		1938-11-01 I./JG 134; 1939-05-01 I./JG 76	ger_l_ijg76	ger_airaustria	held:austria	6	ww2dk2	high	
+ger_l_stabkg26	Stab/KG 257	staff	new	1938-04-01	Lüneburg	53.251	10.415			1939-05-01 Stab/KG 26	ger_l_stabkg26	ger_air37	augustprogramme	1	ww2dk2	high	
+ger_lr_stabaufklgr52	Stab/Aufkl.Gr. 52	staff	new	1938-05-01	Cottbus	51.758	14.329	He 45, He 46		1938-11-01 Stab/Aufkl.Gr. 41		ger_air37	augustprogramme	1	ww2dk2	high	
+ger_lr_iiijg132	III./JG 132	fighter	new	1938-07-01	Jüterbog-Damm	52.000	13.020	Ar 68, He 112B		1938-11-01 II./JG 141; 1939-01-01 II./ZG 141		ger_air38	augustprogramme,open:sudetenland	6	ww2dk2	high	
+ger_l_ijg77	IV./JG 132	fighter	out of	1938-07-01	Werneuchen	52.633	13.734	Bf 109D	Fighter School Werneuchen	1938-11-01 I./JG 331; 1939-05-01 I./JG 77	ger_l_ijg77	ger_air38	augustprogramme,open:sudetenland	1	ww2dk2	high	
+ger_l_jgr126iiizg26	IV./JG 134	fighter	new	1938-07-01	Dortmund	51.515	7.466	Ar 68, Bf 109D		1938-11-01 III./JG 142; 1939-01-01 III./ZG 142; 1939-05-01 III./ZG 26 (JGr 126)	ger_l_jgr126iiizg26	ger_air38	augustprogramme,open:sudetenland	6	ww2dk2,memory	medium	
+ger_l_ijg70	II./JG 135	fighter	new	1938-07-01	Bad Aibling	47.864	12.011	He 51		1938-11-01 I./JG 333; 1939-05-01 I./JG 54; 1939-07-15 I./JG 70	ger_l_ijg70	ger_air38	augustprogramme,open:sudetenland	6	ww2dk2,memory	medium	
+ger_l_ijg3	II./JG 137	fighter	new	1938-07-01	Zerbst	51.966	12.085	Ar 68E		1938-11-01 II./JG 231; 1939-05-01 I./JG 3	ger_l_ijg3	ger_air38	augustprogramme,open:sudetenland	6	ww2dk2	high	
+ger_l_jgr152izg52	III./JG 234	fighter	new	1938-07-01	Düsseldorf	51.223	6.779	Ar 68E, Bf 109D		1938-11-01 I./JG 143; 1939-01-01 I./ZG 143; 1939-05-01 I./ZG 52 (JGr 152)	ger_l_jgr152izg52	ger_air38	augustprogramme,open:sudetenland,held:rhineland	6	ww2dk2,memory	medium	
+ger_l_jgr176iizg76	III./JG 334	fighter	new	1938-07-01	Mannheim-Sandhofen	49.565	8.463	Ar 68E, Bf 109D		1938-11-01 I./JG 144; 1939-01-01 I./ZG 144; 1939-05-01 II./ZG 76 (JGr 176)	ger_l_jgr176iizg76	ger_air38	augustprogramme,open:sudetenland,held:rhineland	6	ww2dk2,memory	medium	
+ger_l_1h14	1.(H)/18	observation	new	1938-08-01	Köttingbrunn	47.980	16.230	He 45, He 46		1938-11-01 1.(H)/14	ger_l_1h14	ger_airaustria	held:austria	4	ww2dk2	high	
+ger_l_2h14	2.(H)/18	observation	new	1938-08-01	Köttingbrunn	47.980	16.230	He 45, He 46		1938-11-01 2.(H)/14	ger_l_2h14	ger_airaustria	held:austria	4	ww2dk2	high	
+ger_l_3h14	3.(H)/18	observation	new	1938-08-01	Köttingbrunn	47.980	16.230	He 45, He 46		1938-11-01 3.(H)/14	ger_l_3h14	ger_airaustria	held:austria	4	ww2dk2	high	
+ger_l_4f14	4.(F)/18	reconnaissance	new	1938-08-01	Köttingbrunn	47.980	16.230	Do 17		1938-11-01 4.(F)/14	ger_l_4f14	ger_airaustria	held:austria	6	ww2dk2	high	
+ger_lr_stabaufklgr18	Stab/Aufkl.Gr. 18	staff	new	1938-08-01	Köttingbrunn	47.980	16.230	He 45, He 46		1938-11-01 Stab/Aufkl.Gr. 14		ger_airaustria	held:austria	1	ww2dk2	high	
+ger_lr_1f28	1.(F)/28	reconnaissance	new	1938-08-01	Klagenfurt	46.625	14.305	He 70, Do 17		1938-11-01 1.(F)/124	ger_l_1f124	ger_airaustria	held:austria	6	ww2dk2	high	
+ger_l_iislg2	SFGr 10	ground attack	new	1938-08-01	Tutow	53.920	13.240	Hs 123		1938-11-01 II./LG 2	ger_l_iislg2	ger_air38	augustprogramme,open:sudetenland	2	ww2dk2	high	
+ger_l_istg1	SFGr 20	ground attack	new	1938-08-01	Tutow	53.920	13.240	He 45		1938-11-01 I./StG 160; 1939-05-01 I./StG 1	ger_l_istg1	ger_air38	augustprogramme,open:sudetenland	2	ww2dk2	high	
+ger_lr_sfgr30	SFGr 30	ground attack	new	1938-08-01	Fassberg	52.900	10.170	Hs 123		1938-11-01 disbanded, its men to I./StG 162		ger_air38	augustprogramme,open:sudetenland	2	ww2dk2	high	
+ger_lr_sfgr40	SFGr 40	ground attack	new	1938-08-01	Fassberg	52.900	10.170	He 45		1938-11-01 disbanded		ger_air38	augustprogramme,open:sudetenland	2	ww2dk2	high	
+ger_lr_sfgr50	SFGr 50	ground attack	new	1938-08-01	Lechfeld	48.190	10.860	Hs 123		1938-11-01 disbanded, its men to II./StG 163		ger_air38	augustprogramme,open:sudetenland	2	ww2dk2	high	
+ger_l_2f606	2.(F)/606	maritime reconnaissance	out of	1938-09-01	Kamp	53.860	14.600	Do 18	2./Kü.Fl.Gr.706		ger_l_2f606	ger_air37	augustprogramme	1	ww2dk2	high	
+ger_l_1f120	1.(F)/120	reconnaissance	new	1938-11-01	Neuhausen	54.740	20.640				ger_l_1f120	ger_air37	augustprogramme	6	ww2dk2	high	
+ger_lr_stabaufklgr121	Stab/Aufkl.Gr. 121	staff	new	1938-11-01	Prenzlau	53.317	13.864	Do 17P				ger_air37	augustprogramme	1	ww2dk2	high	
+ger_lr_1f122	1.(F)/122	reconnaissance	new	1938-11-01	Goslar	51.930	10.430				ger_l_1f122	ger_air37	augustprogramme	6	ww2dk2	high	
+ger_l_2f122	2.(F)/122	reconnaissance	new	1938-11-01	Goslar	51.930	10.430				ger_l_2f122	ger_air37	augustprogramme	6	ww2dk2	high	
+ger_l_3f122	3.(F)/122	reconnaissance	new	1938-11-01	Goslar	51.930	10.430				ger_l_3f122	ger_air37	augustprogramme	6	ww2dk2	high	
+ger_l_4h13	4.(H)/13	observation	out of	1938-11-01	Göppingen	48.704	9.652		4./Aufkl.Gr. 15		ger_l_4h13	ger_air37	augustprogramme	1	ww2dk2	high	
+ger_l_3h21	3.(H)/21	observation	out of	1938-11-01	Stargard	53.320	15.100	Hs 126	1./Aufkl.Gr. 21		ger_l_3h21	ger_air37	augustprogramme	1	ww2dk2	high	
+ger_l_4h22	4.(H)/22	observation	new	1938-11-01	Kassel-Rothwesten	51.390	9.530	Hs 126			ger_l_4h22	ger_air37	augustprogramme	4	ww2dk2	high	
+ger_l_1h23	1.(H)/23	observation	new	1938-11-01	Eschwege	51.184	10.053	Hs 126			ger_l_1h23	ger_air37	augustprogramme	4	ww2dk2	high	
+ger_l_2h23	2.(H)/23	observation	new	1938-11-01	Eschwege	51.184	10.053	Hs 126			ger_l_2h23	ger_air37	augustprogramme	4	ww2dk2	high	
+ger_l_3h41	3.(H)/41	observation	new	1938-11-01	Reichenberg	50.770	15.020	Hs 126			ger_l_3h41	ger_air38	held:sudetenland	4	ww2dk2	high	
+ger_l_stabjg26	Stab/JG 132	staff	new	1938-11-01	Düsseldorf	51.223	6.779	Bf 109D/E		1939-05-01 Stab/JG 26	ger_l_stabjg26	ger_air37	augustprogramme,held:rhineland	1	ww2dk2	high	
+ger_l_iijg77	II./JG 333	fighter	out of	1938-11-01	Eger	50.080	12.410	Bf 109B	I./JG 136	1939-05-01 II./JG 77	ger_l_iijg77	ger_air37	augustprogramme	1	ww2dk2	high	
+ger_l_ijg52	I./JG 433	fighter	new	1938-11-01	Ingolstadt-Manching	48.710	11.530	Bf 109D/E		1939-05-01 I./JG 52	ger_l_ijg52	ger_air37	augustprogramme	6	ww2dk2	high	
+ger_l_ikg2	I./KG 252	bomber	new	1938-11-01	Cottbus	51.758	14.329			1939-05-01 I./KG 2	ger_l_ikg2	ger_air37	augustprogramme	9	ww2dk2	high	
+ger_l_stabkg2	Stab/KG 252	staff	new	1938-11-01	Cottbus	51.758	14.329			1939-05-01 Stab/KG 2	ger_l_stabkg2	ger_air37	augustprogramme	1	ww2dk2	high	
+ger_l_stabkg54	Stab/KG 254	staff	new	1938-11-01	Fritzlar	51.132	9.276			1939-05-01 Stab/KG 54	ger_l_stabkg54	ger_air37	augustprogramme	1	ww2dk2	high	
+ger_l_2f306	2.(F)/306	maritime reconnaissance	new	1938-11-01	Dievenow	54.020	14.750	Do 18			ger_l_2f306	ger_air37	augustprogramme	6	ww2dk2	high	
+ger_l_stabkuflgr306	Stab/Kü.Fl.Gr. 306	staff	new	1938-11-01	Dievenow	54.020	14.750	He 60			ger_l_stabkuflgr306	ger_air37	augustprogramme	1	ww2dk2	high	
+ger_l_3m706	3.(M)/706	maritime reconnaissance	new	1938-11-01	Kamp	53.860	14.600	He 59			ger_l_3m706	ger_air37	augustprogramme	6	ww2dk2	high	
+ger_l_iistg2	I./StG 162	dive bomber	new	1938-11-01	Jever	53.573	7.900	Ju 87B	SFGr 30	1939-05-01 II./StG 2	ger_l_iistg2	ger_air37	augustprogramme	6	ww2dk2	high	
+ger_l_iiistg2	II./StG 163	dive bomber	new	1938-11-01	Langensalza	51.108	10.646	Hs 123, Ju 87B	SFGr 50	1939-05-01 III./StG 2	ger_l_iiistg2	ger_air37	augustprogramme	6	ww2dk2	high	
+ger_l_stabjg3	Stab/JG 231	staff	new	1938-11-07	Bernburg/Saale	51.800	11.740	Bf 109D		1939-05-01 Stab/JG 3	ger_l_stabjg3	ger_air37	augustprogramme	1	ww2dk2	high	
+ger_l_5h13	5.(H)/13	observation	new	1939-01-01	Göppingen	48.704	9.652	He 45/He			ger_l_5h13	ger_air37	augustprogramme	4	ww2dk2	high	
+ger_lr_stabaufklgr13	Stab/Aufkl.Gr. 13	staff	new	1939-01-01	Göppingen	48.704	9.652	Hs 126				ger_air37	augustprogramme	1	ww2dk2	high	
+ger_l_4h21	4.(H)/21	observation	new	1939-01-01	Stargard	53.320	15.100	He 45/He			ger_l_4h21	ger_air37	augustprogramme	4	ww2dk2	high	
+ger_l_4h23	4.(H)/23	observation	new	1939-01-01	Eschwege	51.184	10.053	He 45/He			ger_l_4h23	ger_air37	augustprogramme	4	ww2dk2	high	
+ger_lr_stabaufklgr23	Stab/Aufkl.Gr. 23	staff	new	1939-01-01	Eschwege	51.184	10.053	He 45/He		1939-08-26 staff given to the army's air commanders		ger_air37	augustprogramme	1	ww2dk2	high	
+ger_l_4h31	4.(H)/31	observation	new	1939-01-01	Brieg	50.850	17.470	Hs 126			ger_l_4h31	ger_air37	augustprogramme	4	ww2dk2	high	
+ger_l_4h12	4.(H)/12	observation	new	1939-02-01	Münster-Loddenheide	51.930	7.650	He 45/He			ger_l_4h12	ger_air37	augustprogramme	4	ww2dk2	high	
+ger_l_4f11	4.(F)/11	reconnaissance	new	1939-04-01	Grossenhain	51.310	13.560	Do 17			ger_l_4f11	ger_air37	augustprogramme	6	ww2dk2	high	
+ger_l_4f121	4.(F)/121	reconnaissance	new	1939-05-01	Prenzlau	53.317	13.864				ger_l_4f121	ger_air37	augustprogramme	6	ww2dk2	high	
+ger_l_iikgzbv1	II./KGzbV 1	transport	out of	1939-08-26	Stendal	52.630	11.820		KGrzbV 2		ger_l_iikgzbv1	ger_wave1	level:DE-2	0	ww2dk2	high	
+ger_l_iiikgzbv1	III./KGzbV 1	transport	out of	1939-08-26	Stendal	52.630	11.820		KGrzbV 2		ger_l_iiikgzbv1	ger_wave1	level:DE-2	0	ww2dk2	high	
+ger_l_ivkgzbv1	IV./KGzbV 1	transport	out of	1939-08-26	Liegnitz	51.210	16.160				ger_l_ivkgzbv1	ger_wave1	level:DE-2	0	ww2dk2	high	
+ger_l_stabkgzbv1	Stab/KGzbV 1	staff	out of	1939-08-26	Stendal	52.630	11.820				ger_l_stabkgzbv1	ger_wave1	level:DE-2	1	ww2dk2	high	
+ger_lr_4f122	4.(F)/122	reconnaissance	new	1939-09-01	Goslar	51.930	10.430					ger_air37	augustprogramme	6	ww2dk2	high	

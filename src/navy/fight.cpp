@@ -371,7 +371,7 @@ void Navy::meetings(const Shore& s) {
                 will(boat).torpedoes = int16_t(will(boat).torpedoes - spread);
                 const Pose y = this->at(mark, when), x = lead(a, when);
                 const Point p{int32_t(y.x), int32_t(y.y)};
-                const int hits = std::min(3, t.draw(spread * 0.10 * (o.knots > 20 ? 0.6 : 1.2) * std::pow(book->classes[size_t(ships[size_t(mark)].type)].length / 150.0, 2), a, 62, b));
+                const int hits = std::min(3, t.draw(spread * 0.06 * (o.knots > 20 ? 0.6 : 1.2) * std::pow(book->classes[size_t(ships[size_t(mark)].type)].length / 150.0, 2), a, 62, b));
                 Salvo v;
                 v.what = Salvo::Torpedo, v.second = int16_t(when), v.by = boat, v.at = mark, v.x = p, v.calibre = 533, v.shots = uint8_t(spread), v.hits = uint8_t(hits), v.flight = 900;
                 salvoes.push_back(v);
@@ -455,7 +455,10 @@ void Navy::minefields(const Shore& s) {
             const double l = std::max(1.0, apart(f.a, f.b));
             if (sweeps && s.enemies(q.nation, f.nation) && apart(q.task.at, {(f.a.x + f.b.x) / 2, (f.a.y + f.b.y) / 2}) < q.task.reach + l) {
                 // A field that is known is gone within a week or two. Ours.
-                if (f.known >> q.nation & 1) f.left = int16_t(std::max(0, f.left - std::max(1, f.left * fit(q) / 700)));
+                if (f.known >> q.nation & 1) {
+                    // Nobody could sweep a magnetic mine in 1939; the way to do it was found in the fourth month after the first had been seen.
+                    if (!f.magnetic || hour - f.hour > 24 * 100 || chance(k, 83, int(m)) < 0.1f) f.left = int16_t(std::max(0, f.left - std::max(1, f.left * fit(q) / 700)));
+                }
                 else if (chance(k, 80, int(m)) < 0.02f) f.known |= 1ull << q.nation;
             }
             if (f.known >> q.nation & 1 && chance(k, 81, int(m)) < 0.98f) continue;                 // goes round it, or through the gap

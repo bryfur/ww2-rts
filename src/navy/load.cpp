@@ -204,6 +204,7 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
             else if (state == "refit" && known) s.state = State::Refit, s.due = now + (30 + int(mix(s.id) % 90)) * 24;           // the note says until when only in words
             else if (state == "reserve") s.state = State::Reserve;
             else if (state == "school") s.state = State::School;
+            if (boats && s.state == State::Ready && flotilla[t.text(r, "flotilla")].group.find("Training") != std::string::npos && who != "Poland") s.state = State::School;       // schools stay schools
             if (t.text(r, "commissioned").empty() && s.state == State::Ready && (state == "building" || state == "planned" || state == "later")) continue;
             if (port < 0 && !t.text(r, "lat").empty()) { ++inland; continue; }           // on rivers and lakes: not here
             if (port < 0) {                                     // the port of its kind and country, or any

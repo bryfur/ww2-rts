@@ -58,7 +58,7 @@ static Books books(const Navy& n, int until) {
         auto put = [&](const std::string& key) { auto& e = b[month][key]; e.first += 1, e.second += l.tons; };
         if (l.kind == Kind::Merchant) {
             if (who == "Germany" || who == "Italy") continue;
-            const char* cause = c == Cause::Torpedo ? "submarine" : c == Cause::Mine ? "mine" : c == Cause::Bombs ? "aircraft" : l.ship == -1 && hunter == "Germany" ? "submarine" : "warship";
+            const char* cause = c == Cause::Torpedo ? "submarine" : c == Cause::Mine ? "mine" : c == Cause::Bombs ? "aircraft" : l.ship == -1 ? "submarine" : "warship";
             put(std::string("merchant ships: ") + cause), put("merchant ships: total");
         } else if (c != Cause::Interned && l.ship >= 0) {
             const Ship& s = n.ships[size_t(l.ship)];

@@ -619,7 +619,7 @@ void Navy::settle(const Shore& s) {
             if (n > 0) {
                 uint64_t told = 1ull << q.nation;               // neutrals are warned of it, and friends
                 for (int o = 1; o < kNations; ++o) if (!s.enemies(q.nation, uint8_t(o))) told |= 1ull << o;
-                mines.push_back({q.nation, q.task.at, to, int16_t(std::min(n, 30000)), int16_t(std::min(n, 30000)), hour, told, false});
+                mines.push_back({q.nation, q.task.at, to, book->nations[q.nation] == "Germany" && chance(int(k), 11) < 0.6f, int16_t(std::min(n, 30000)), int16_t(std::min(n, 30000)), hour, told, false});
                 coming.push_back({hour, 3000, q.task.at, q.nation, 0, 1, true, int32_t(k), -1, q.name + ": " + std::to_string(n) + " mines laid " + this->place(q.task.at)});
             }
             q.task = {}, q.why = int16_t(Why::Home), sail(s, int(k));
@@ -635,7 +635,7 @@ void Navy::arrive(const Shore& s, int k) {
     const int p = q.task.port;
     const Port& port = book->ports[size_t(p)];
     const Order was = q.task.order;
-    q.path.clear(), q.limit.clear(), q.run.clear(), q.gone = 0, q.sailed = -1, q.knots = 0;
+    q.path.clear(), q.limit.clear(), q.run.clear(), q.gone = 0, q.knots = 0;
     if (port.station) { q.station = p, q.back = hour + port.miles / std::max(8, knots(q, false)), q.home = p, q.task = {}; return; }
     q.port = p;
     const uint8_t holds = holder(s, port);
@@ -657,7 +657,10 @@ void Navy::arrive(const Shore& s, int k) {
     // Fuel, shells and small repairs. A destroyer coals in some ten hours, a battleship in a day; large harbours are quicker. Invented.
     int worst = 1000, empty = 0;
     for (int i : q.ships) if (const Ship& a = ships[size_t(i)]; a.fit()) worst = std::min({worst, int(a.hull), int(a.engine), int(a.guns)}), empty = std::max(empty, 1000 - a.miles * 1000 / std::max(1, book->classes[size_t(a.type)].range));
-    q.rest = hour + 4 + empty / 60 + (worst < 900 ? (1000 - worst) / 3 : 0);
+    // A submarine's crew and engines need as long ashore as they were out, and a week more [ours: of 57 boats some ten were at sea on a day of autumn 1939].
+    const int was_ = q.sailed >= 0 ? hour - q.sailed : 0;
+    q.rest = hour + (q.kind == Kind::Submarine && s.war(q.nation) ? std::max(was_, 24 * 5) + 24 * 7 : 4) + empty / 60 + (worst < 900 ? (1000 - worst) / 3 : 0);
+    q.sailed = -1;
     if (was == Order::Move || was == Order::Escape) tell(3500, port.at, q.nation, 0, s.war(q.nation) && q.kind <= Kind::Destroyer ? 1 : 0, q.name + " has come to " + port.name, k, -1, true);
 }
 

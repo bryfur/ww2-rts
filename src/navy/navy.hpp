@@ -118,7 +118,7 @@ struct Battery {                                                // guns on the s
     int16_t left = 1000, shells = 1000, dug = 500;              // guns that still fire, thousandths
     bool given = false;                                         // lost with its garrison
 };
-struct Mines { uint8_t nation = 0; Point a, b; int16_t number = 0, left = 0; int32_t hour = 0; uint64_t known = 0; bool drawn = false; };       // a line of so many; known: by nation
+struct Mines { uint8_t nation = 0; Point a, b; bool magnetic = false; int16_t number = 0, left = 0; int32_t hour = 0; uint64_t known = 0; bool drawn = false; };       // a line of so many; known: by nation
 
 // ---- An hour of it --------------------------------------------------------------------------------------------
 struct Salvo {                                                  // one round of all guns of a size that bear, or one stick of bombs, or a spread of torpedoes
@@ -251,7 +251,7 @@ public:
     std::vector<Battery> batteries;
     std::vector<Mines> mines;
     std::vector<std::vector<Sight>> known;                      // [nation][squadron]; empty for those who keep none
-    std::vector<Loss> losses;                                   // merchant ships too: ship -1, and only their tons
+    std::vector<Loss> losses;                                   // merchant ships too: ship -1, or -2 if a raider beyond the map took her
     std::vector<uint8_t> atFirst;                               // [Book::ports]: whose square it was in on the first morning
     std::vector<Traffic> traffic;                               // [Book::routes]
     std::vector<Gone> gone;                                     // of the last weeks

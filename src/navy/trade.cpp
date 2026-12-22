@@ -45,22 +45,29 @@ void Navy::merchants(Point p, double reach, double second, std::vector<Merchant>
     for (int k = 0; k < int(book->routes.size()); ++k) {
         const Route& r = book->routes[size_t(k)];
         if (r.ships <= 0 || !traffic[size_t(k)].open || p.x + reach < r.lo.x || p.y + reach < r.lo.y || p.x - reach > r.hi.x || p.y - reach > r.hi.y) continue;
-        const double every = kMonth / r.ships, slow = r.knots * 0.85 * kMile, longest = r.length / slow;
-        for (size_t i = 0; i + 1 < r.way.size(); ++i) {         // is any piece of it near?
+        // The part of the way that lies near: only who left at the right time can be on it.
+        double from = 1e18, to = -1;
+        for (size_t i = 0; i + 1 < r.way.size(); ++i) {
             const double dx = double(r.way[i + 1].x) - r.way[i].x, dy = double(r.way[i + 1].y) - r.way[i].y, l = dx * dx + dy * dy, t = l > 0 ? std::clamp(((double(p.x) - r.way[i].x) * dx + (double(p.y) - r.way[i].y) * dy) / l, 0.0, 1.0) : 0;
-            if (std::hypot(p.x - r.way[i].x - dx * t, p.y - r.way[i].y - dy * t) < reach + 4000) break;
-            if (i + 2 == r.way.size()) goto next;
+            const double off = std::hypot(p.x - r.way[i].x - dx * t, p.y - r.way[i].y - dy * t);
+            if (off >= reach + 4000) continue;
+            const double at = r.along[i] + t * (r.along[i + 1] - r.along[i]), half = std::sqrt((reach + 4000) * (reach + 4000) - off * off);
+            from = std::min(from, std::max(r.along[i], at - half)), to = std::max(to, std::min(r.along[i + 1], at + half));
         }
-        for (int64_t n = int64_t((hours - longest) / every) - 1; n <= int64_t(hours / every) + 1; ++n) for (bool back : {false, true}) {
-            // Of a route that has been cut only so many of a thousand sail.
-            if (int(mix(uint32_t(k) * 977 + back, uint32_t(n)) % 1000) >= traffic[size_t(k)].open) continue;
-            const Merchant m = merchant(k, n, back, hours);
-            if (m.route < 0 || std::hypot(m.x - p.x, m.y - p.y) > reach) continue;
-            bool lost = false;
-            for (auto& g : gone) lost |= g.route == k && g.number == m.number && g.back == back;
-            if (!lost) out.push_back(m);
+        if (to < 0) continue;
+        const double every = kMonth / r.ships, slow = r.knots * 0.85 * kMile, fast = r.knots * 1.15 * kMile;
+        for (bool back : {false, true}) {
+            const double a = back ? r.length - to : from, b = back ? r.length - from : to;       // metres since she sailed
+            for (int64_t n = int64_t((hours - b / slow) / every) - 1; n <= int64_t((hours - a / fast) / every) + 1; ++n) {
+                // Of a route that has been cut only so many of a thousand sail.
+                if (int(mix(uint32_t(k) * 977 + back, uint32_t(n)) % 1000) >= traffic[size_t(k)].open) continue;
+                const Merchant m = merchant(k, n, back, hours);
+                if (m.route < 0 || std::hypot(m.x - p.x, m.y - p.y) > reach) continue;
+                bool lost = false;
+                for (auto& g : gone) lost |= g.route == k && g.number == m.number && g.back == back;
+                if (!lost) out.push_back(m);
+            }
         }
-    next:;
     }
 }
 
@@ -125,7 +132,10 @@ void Navy::trade(const Shore& s) {
     for (int k = 0; k < int(squadrons.size()); ++k) {
         const Squadron& q = squadrons[size_t(k)];
         if (!q.sea() || !s.war(q.nation) || q.kind != Kind::Submarine || (q.task.order != Order::Raid && q.task.order != Order::Patrol)) continue;
+        // Who rules the sea stops ships and searches them; only the weaker one sinks them from below [as the orders were in 1939].
         const Pose p = lead(k, 1800);
+        const int sea = book->basin({int32_t(p.x), int32_t(p.y)});
+        if (sea >= 0 && q.nation < shared_.size() && size_t(sea) < shared_[q.nation].mine.size() && !needs_.empty() && shared_[q.nation].mine[size_t(sea)] > needs_[q.nation][size_t(sea)]) continue;
         near.clear(), merchants({int32_t(p.x), int32_t(p.y)}, 11000, 1800, near);
         for (const Merchant& m : near) {
             const int boat = q.ships[0];
@@ -133,7 +143,7 @@ void Navy::trade(const Shore& s) {
             const bool guarded = book->routes[size_t(m.route)].kind == Route::Convoy || book->routes[size_t(m.route)].kind == Route::Ocean;
             // Convoys were formed in the first two weeks: a guarded ship is a third as easy to come at. The shares are ours, fitted to the first four months.
             const bool convoy = guarded && s.war(m.flag) && q.war >= 0 && hour - q.war > 14 * 24;
-            if (chance(k, 121, m.number + m.route * 7) > (convoy ? 0.07 : 0.20)) continue;
+            if (chance(k, 121, m.number + m.route * 7) > (convoy ? 0.05 : 0.17)) continue;
             Ship& a = will(boat);
             const int second = 200 + int(chance(k, 122, m.number) * 3200);
             const bool torpedo = a.torpedoes > 0 && (convoy || chance(k, 123, m.number) < 0.65f);
@@ -170,7 +180,7 @@ void Navy::trade(const Shore& s) {
         if (q.station < 0 || !s.war(q.nation) || q.ships.empty() || book->ports[size_t(q.station)].name != "Atlantic Ocean") continue;
         const int i = q.ships[0];
         const float luck = chance(k, 130);
-        if (luck < 0.075f / 24) { Merchant m; m.route = 0, m.number = -1 - hour, m.tons = 3000 + int32_t(chance(k, 131) * 5000), m.x = book->ports[size_t(q.station)].at.x, m.y = book->ports[size_t(q.station)].at.y; for (int n = 1; n < kNations; ++n) if (book->nations[size_t(n)] == "United Kingdom" && s.enemies(q.nation, uint8_t(n))) m.flag = uint8_t(n); if (m.flag) losses.push_back({hour, m.flag, q.nation, Kind::Merchant, m.tons, -1, uint8_t(Cause::Guns)}), tell(1800, book->ports[size_t(q.station)].at, q.nation, m.flag, 0, ships[size_t(i)].name + " has sunk a ship of " + std::to_string(m.tons / 100 * 100) + " tons in the Atlantic", k, i, true); }
+        if (luck < 0.075f / 24) { Merchant m; m.route = 0, m.number = -1 - hour, m.tons = 3000 + int32_t(chance(k, 131) * 5000), m.x = book->ports[size_t(q.station)].at.x, m.y = book->ports[size_t(q.station)].at.y; for (int n = 1; n < kNations; ++n) if (book->nations[size_t(n)] == "United Kingdom" && s.enemies(q.nation, uint8_t(n))) m.flag = uint8_t(n); if (m.flag) losses.push_back({hour, m.flag, q.nation, Kind::Merchant, m.tons, -2, uint8_t(Cause::Guns)}), tell(1800, book->ports[size_t(q.station)].at, q.nation, m.flag, 0, ships[size_t(i)].name + " has sunk a ship of " + std::to_string(m.tons / 100 * 100) + " tons in the Atlantic", k, i, true); }
         else if (luck > 1 - 0.005f / 24) give(i, State::Sunk, Cause::Guns, 0, book->ports[size_t(q.station)].at, 1800, "caught by hunters in the Atlantic"), tell(1800, book->ports[size_t(q.station)].at, q.nation, 0, 3, ships[size_t(i)].name + " has been caught in the Atlantic and is lost", k, i);
     }
 }

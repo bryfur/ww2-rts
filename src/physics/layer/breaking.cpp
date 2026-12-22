@@ -52,7 +52,7 @@ public:
     }
     void update(View& v, Game& g) override {
         g.embers.clear(), chunks_.begin(v);
-        if (on_) hear(v, g), record(v, g), work(v, g), dig(v, g), things(v, g);
+        if (on_) hear(v, g), record(v, g), work(v, g), bridges(v, g), dig(v, g), things(v, g);
         chunks_.end(v);
     }
     void shadow(View& v, Game&) override { chunks_.draw(v, true); }
@@ -324,6 +324,65 @@ private:
     }
     double heardTo_ = 0;
 
+    // Bridges that go down now. The world knows them as blown already; until its picture of that is ready they are drawn from here.
+    struct Down { map::Bridge b; double at; float lasts; uint32_t wet; };       // wet: which of the spans that fall do so into water
+    std::vector<Down> down_;
+    double spoken_ = 0;
+    bool tried_ = false;
+    void bridges(View& v, Game& g) {
+        // To look at it: WW2_BLOW=LONGITUDE:LATITUDE blows the bridge nearest to that place once somebody looks closely.
+        static const char* const trial = std::getenv("WW2_BLOW");
+        if (trial && !tried_ && !g.paused && v.camera.dist < 2500) {
+            double lon = 0, lat = 0, x, y, best = 1500;
+            uint64_t id = 0;
+            std::sscanf(trial, "%lf:%lf", &lon, &lat), map::project(lon, lat, x, y), tried_ = true;
+            for (const map::Bridge& b : v.world.bridges(x - 1500, y - 1500, x + 1500, y + 1500, 15)) if (const double d = std::hypot(b.x - x, b.y - y); d < best) best = d, id = b.id;
+            if (id) g.blown.push_back({id, last_ + 2 * g.reel.stretch(last_)}), v.world.setBridge(id, map::BridgeState::Blown);
+        }
+        for (const Game::Blown& o : std::exchange(g.blown, {})) {
+            Down d{};
+            if (!v.world.bridge(o.id, d.b)) continue;
+            d.at = o.at, d.lasts = 1.25f * std::sqrt(2 * std::max(d.b.deck - d.b.below, 1.0f) / 9.81f);
+            const int n = d.b.spans, lost = std::max(1, n / 3), l0 = (n - lost) / 2;
+            for (int i = 0; i < std::min(lost, 32); ++i) {
+                const double along = double(d.b.length) * ((l0 + i + 0.5) / n - 0.5);
+                d.wet |= uint32_t(v.world.cover(d.b.x + std::cos(double(d.b.turn)) * along, d.b.y + std::sin(double(d.b.turn)) * along) == map::Water) << i;
+            }
+            down_.push_back(d);
+        }
+        auto& falling = v.terrain.bridges().falling;
+        falling.clear();
+        std::erase_if(down_, [&](const Down& d) { return g.reel.since(d.at) > double(d.lasts) + 6 && v.terrain.bridges().shows(v.world.bridgeChanges()); });
+        for (const Down& d : down_) {
+            const map::Bridge& b = d.b;
+            const auto age = float(g.reel.since(d.at));
+            falling.push_back({b.id, std::clamp((age - 0.15f) / d.lasts, 0.0f, 1.0f)});
+            if (age < 0 || age > 50) continue;
+            // The spans that go: as makeBridge() has them.
+            const int n = b.spans, lost = std::max(1, n / 3), l0 = (n - lost) / 2;
+            const float span = b.length / float(n), c = std::cos(b.turn), s = std::sin(b.turn), high = b.deck - v.terrain.groundAt(b.x, b.y), wide = b.width / 2 + 0.5f;
+            auto at = [&](float along) { return std::pair{b.x + double(c * along), b.y + double(s * along)}; };
+            const bool stone = b.type == map::BridgeType::StoneArch || b.type == map::BridgeType::Slab || b.type == map::BridgeType::Concrete, timber = b.type == map::BridgeType::Timber;
+            for (int i = l0; i <= l0 + lost; ++i) {             // charges on the piers and in the middle of a single span
+                const auto [x, y] = at(-b.length / 2 + span * (lost == 1 ? float(l0) + 0.2f + 0.6f * float(i - l0) : float(i)));
+                const auto id = uint32_t(b.id * 2654435761u) + uint32_t(i);
+                const float late = age - 0.09f * float(i - l0);
+                if (late < 0) continue;
+                if (late < 8) g.embers.push_back({x, y, high, 2.6f, 1, late, id, Game::Ember::Burst});
+                if (late < 14) g.embers.push_back({x, y, high * 0.5f, wide * 1.6f + 3, 1, late, id + 99, Game::Ember::Dust});
+                const Chunks::Burst p{x, y, b.turn, 2.5f, wide, std::max(high - 1.5f, 0.0f), high + 1, 0, kPi, 14, late, id};
+                chunks_.add(v, p, timber ? Chunks::Beam : stone ? Chunks::Brick : Chunks::Girder, timber ? 26 : stone ? 60 : 30);
+                chunks_.add(v, p, timber ? Chunks::Board : Chunks::Clod, 30);
+            }
+            for (int i = l0; i < l0 + lost; ++i) if (const float wet = age - 0.15f - d.lasts * 0.92f; wet > 0 && wet < 9) {
+                const auto [x, y] = at(-b.length / 2 + span * (float(i) + 0.5f));
+                const auto id = uint32_t(b.id * 2654435761u) + 500 + uint32_t(i);
+                if (d.wet >> std::min(i - l0, 31) & 1) chunks_.add(v, {x, y, b.turn, span * 0.42f, wide + 1, 0, 0.6f, 0, kPi, 7.5f, wet, id}, Chunks::Splash, 220);
+                g.embers.push_back({x, y, 1, std::min(span * 0.3f, 12.0f), 0.8f, wet, id, Game::Ember::Dust});
+            }
+            if (d.at > spoken_ && d.at <= last_ && !g.heard.empty()) spoken_ = d.at, g.heard[0].breaks.push_back({sound::Break::Bridge, d.at, float(b.x - g.heard[0].x), float(b.y - g.heard[0].y), b.length});
+        }
+    }
     // Which models stand for a broken thing: as it was, and what it can become. -1: there is none.
     struct Look { int whole = -1, holed = -1, half = -1, burning = -1, ruin = -1, flat = -1, torn = -1; bool sawn = false; float fit = 1, ruinFit = 1; };      // sawn: a trunk with its middle at the origin; else it is thrown, foot at the origin, crown ahead
     std::vector<Look> looks_;
@@ -353,7 +412,7 @@ private:
             return l;
         }
         l.holed = any(stem + "_Holed"), l.half = any(stem + "_Half"), l.burning = any(stem + "_Burning"), l.ruin = any(stem + "_Ruin"), l.flat = any(stem + "_Flat");
-        if (map::kindOf(b.thing) == map::Stook) l.flat = any("Stook_Crushed");
+        if (map::kindOf(b.thing) == map::Stook) l.flat = any("Stook_Crushed");          // knocked over, or driven through
         if (l.ruin < 0) l.ruin = any(std::string(info.name) + "_Polish_Ruin");
         if (l.ruin < 0) {                                       // nobody has made one yet: another's, as long as this house was. Of timber on the farms, of brick in towns
             const auto k = map::kindOf(b.thing);
@@ -375,7 +434,10 @@ private:
             const auto dx = float(b.x - ex), dy = float(b.y - ey), z = b.thing.z * exag - float(ez), d = std::sqrt(dx * dx + dy * dy + z * z);
             if (d > kReach || l.whole < 0 || !b.sure) continue;
             const map::Thing& t = b.thing;
-            if (const auto k = map::kindOf(t); k == map::Stook || k == map::Haycock || k == map::Hayrack) continue;
+            // Sheaves and hay: a shell right among them leaves nothing, one near by or a vehicle what lies about.
+            const bool straw = map::kindOf(t) == map::Stook || map::kindOf(t) == map::Haycock || map::kindOf(t) == map::Hayrack;
+            if (const float now = v.terrain.frame.season * 16; straw && (now < float(t.region) || now >= float(t.style))) continue;          // not yet set up, or carted off: as in models_vertex.glsl
+            if (straw && b.state && (l.flat < 0 || (!b.pressed && b.borne > 4))) continue;
             const bool plant = map::kindInfo(map::kindOf(t)).plant;
             const auto age = float(g.reel.since(b.at));         // on the screen
             const float k = float(t.tint) / 255, frac = k * 7.3f - std::floor(k * 7.3f), scale = float(t.scale) / 128;
@@ -389,7 +451,7 @@ private:
                 const map::Footprint f = map::footprint(map::kindOf(t));
                 const float tall = v.models.pack().models[size_t(l.whole)].foot[5] * o.scale;
                 const float strong = std::min(1.0f, burnt * 8) * std::min(1.0f, (1 - burnt) * 3);
-                g.embers.push_back({b.x, b.y, tall * (0.75f - 0.5f * burnt), std::max(f.x, 5.0f) * scale, strong, float(g.reel.since(b.lit)), b.id, Game::Ember::House});
+                g.embers.push_back({b.x, b.y, tall * (0.75f - 0.5f * burnt), (straw ? 1.5f : std::max(f.x, 5.0f)) * scale, strong, float(g.reel.since(b.lit)), b.id, Game::Ember::House});
             }
         }
         flying(v, g);

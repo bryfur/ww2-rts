@@ -1,4 +1,5 @@
 // Runs the war in Europe from 1 September 1939 by itself and compares it with history.
+//   campaign --mokra                                the battle of Mokra as a sector of the war, and what follows from it
 //   campaign --sectors N [--hours H] [--days D]     N sectors as company battles, against the theatre's own rules
 //   campaign [--runs N] [--seed S] [--days D] [--log] [--units] [--watch NAME] [--map PREFIX] [--save FILE] [--load FILE] [--data DIR] [--oob DIR] [--threads T]
 #include "battlefield.hpp"
@@ -170,6 +171,7 @@ int main(int argc, char** argv) {
     uint64_t seed = 1;
     bool log = false, list = false;
     int sectors = 0, hours = 12;
+    bool mokra = false;
     std::string eye;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
@@ -182,6 +184,7 @@ int main(int argc, char** argv) {
         else if (a == "--threads") threads = std::max(1, atoi(value()));
         else if (a == "--log") log = true;
         else if (a == "--units") list = true;
+        else if (a == "--mokra") mokra = true;
         else if (a == "--sectors") sectors = std::max(1, atoi(value()));
         else if (a == "--hours") hours = std::max(1, atoi(value()));
         else if (a == "--watch") eye = value(), log = true;
@@ -212,7 +215,9 @@ int main(int argc, char** argv) {
     for (auto& u : start.units) ++count[u.nation];
     printf("%d by %d squares of 8 km read in %.1f s; %zu divisions and brigades from %s:", ground->w, ground->h, groundTime, start.units.size(), files.oob.c_str());
     for (auto n : {places.germany, places.poland, places.soviet, places.france, places.britain}) printf(" %s %d", start.nations[n].name.c_str(), count[n]);
-    printf(", %zu notes\n", notes.size());
+    int planes[kNations] = {};
+    for (auto& w : start.wings) planes[w.nation] += w.planes;
+    printf(", %zu notes\n%zu groups of aircraft: Germany %d, Poland %d, Soviet Union %d, France %d, United Kingdom %d\n", notes.size(), start.wings.size(), planes[places.germany], planes[places.poland], planes[places.soviet], planes[places.france], planes[places.britain]);
 
     auto run = [&](uint64_t s, Marks& m, Campaign* keep, bool draw) {
         Campaign c = start;
@@ -237,6 +242,33 @@ int main(int argc, char** argv) {
         if (keep) *keep = std::move(c);
     };
     auto day = [](int h) { return h < 0 ? 0 : h / 24 + 1; };    // of September; 31 is 1 October
+
+    // Mokra as a sector of the war: opened at 05:00, fought to the evening beside the theatre, saved and loaded on the way, closed.
+    if (mokra) {
+        Campaign c = start;
+        c.seed = seed;
+        while (c.hour < 5) c.step();
+        sim::Battle b;
+        scenario::Scene scene;
+        if (!scenario::mokra(world, b, scene, {})) return fprintf(stderr, "no railway at Mokra\n"), 1;
+        b.seed = seed;
+        battlefield::Tie tie = battlefield::joinMokra(c, b, scene), again;
+        if (tie.shares.size() != 2) return fprintf(stderr, "the divisions of Mokra are not in the orders of battle\n"), 1;
+        while (b.tick < 19 * 60) {
+            b.step();
+            if (b.tick % 60 == 0 && c.hour < b.tick / 60) c.step();
+        }
+        if (!again.load(tie.save()) || again.save() != tie.save()) return fprintf(stderr, "the tie does not survive saving\n"), 1;
+        auto o = battlefield::settle(c, again, b);
+        c.close(o);
+        for (auto& f : tie.forces) {
+            const Unit& u = c.units[size_t(f.unit)];
+            printf("%-28s men %5d to %5d, tanks %3d to %3d and %d in the workshops, guns %2d to %2d, cohesion %4d, supply %4d, now %s\n", u.name.c_str(), f.men, u.men, f.tanks, u.tanks, u.broken, f.guns, u.guns, u.cohesion, u.supply, c.place(u.cell).c_str());
+        }
+        for (int h = 0; h < 72; ++h) c.step();
+        for (auto& f : tie.forces) { const Unit& u = c.units[size_t(f.unit)]; printf("three days later %-28s men %5d, %s, %s\n", u.name.c_str(), u.men, c.place(u.cell).c_str(), words(c.progress(f.unit).doing)); }
+        return 0;
+    }
 
     // Opens sectors as company battles in the first days of the war, fights them out, and compares each with what the theatre's own
     // rules make of the same divisions over the same hours.

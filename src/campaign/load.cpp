@@ -325,6 +325,37 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         w.cell = place(a.number(r, "lon", 0), a.number(r, "lat", 0));
         if (w.nation && w.cell >= 0) c.wings.push_back(w);
     }
+    // With the real squadrons in data/oob, those replace the groups above: squadrons of one kind within 100 km of each other fly
+    // as one here. Quality and reach still come from air.tsv, by nation and kind.
+    Table sq;
+    if (sq.read(f.oob + "/air_units.tsv")) {
+        std::vector<Wing> made;
+        for (auto& r : sq.rows) {
+            if (sq.text(r, "level") != "unit") continue;
+            const std::string s = sq.text(r, "role");
+            auto is = [&](std::initializer_list<const char*> l) { for (auto* q : l) if (s == q) return true; return false; };
+            Wing w;
+            if (is({"fighter", "heavy fighter", "night fighter", "mixed"})) w.role = Role::Fighter;
+            else if (is({"bomber", "light bomber", "heavy bomber", "long-range bomber", "torpedo bomber"})) w.role = Role::Bomber;
+            else if (is({"dive bomber", "ground attack"})) w.role = Role::Dive;
+            else if (is({"reconnaissance", "observation"})) w.role = Role::Recon;
+            else continue;                                      // transport, naval and weather flights
+            w.nation = nation(sq.text(r, "nation")), w.cell = place(sq.number(r, "lon", 0), sq.number(r, "lat", 0));
+            w.planes = int16_t(sq.number(r, "serviceable", sq.number(r, "strength", 0)));
+            if (!w.nation || w.cell < 0 || w.planes <= 0) continue;
+            bool found = false;
+            for (auto& o : made) if (!found && o.nation == w.nation && o.role == w.role && g->metres(o.cell, w.cell) < 100000) o.planes = o.start = int16_t(o.planes + w.planes), found = true;
+            if (found) continue;
+            static const char* kind[] = {"Fighters", "Bombers", "Dive bombers", "Reconnaissance"};
+            w.start = w.planes, w.quality = 70, w.reach = 350, w.name = std::string(kind[int(w.role)]) + " around " + sq.text(r, "base");
+            for (auto& o : c.wings) if (o.nation == w.nation && o.role == w.role) { w.quality = o.quality, w.reach = o.reach; break; }
+            made.push_back(w);
+        }
+        if (!made.empty()) {
+            std::erase_if(c.wings, [&](const Wing& o) { return std::any_of(made.begin(), made.end(), [&](const Wing& w) { return w.nation == o.nation; }); });
+            c.wings.insert(c.wings.end(), made.begin(), made.end());
+        }
+    }
 
     // The timeline: what each line does is read from its words.
     Table e;

@@ -102,6 +102,8 @@ COLUMNS = {
     "officers": "nation date kind officers ncos men schools_a_year source confidence note",
     "mobilise": "nation start wave days divisions men_from source confidence note",
     "purge_1937": "rank in_1936 shot died_in_prison suicides came_back victims source confidence note",
+    "spain_armies": "side date men volunteers formations aircraft tanks guns source confidence note",
+    "spain_aid": "to giver what from until men most_at_once aircraft tanks guns trucks cost source confidence note",
     "spain_1936-07": "place lat lon unit kind side how day source confidence",
     "overseas_1936": "nation where men what source confidence note",
     "armies_1936": "nation peace_men service_months class trained war_men war_divisions days tanks aircraft source confidence note",
@@ -786,6 +788,14 @@ def check_growth(units, units36):
                 errors.append(f"{w}: no such nation in 1936")
             words(r, w, confidence=" ".join(CONFIDENCE))
             sources_known(r, keys, w)
+    for r in table("spain_armies") + table("spain_aid"):
+        w = f"Spain, {r.get('side', r.get('giver'))} {r.get('date', r.get('what'))}"
+        for k in ("date", "from", "until"):
+            date(r, k, w) if k in r else None
+        for k in ("men", "volunteers", "most_at_once", "aircraft", "tanks", "guns", "trucks"):
+            span(r, k, w) if k in r else None
+        words(r, w, confidence=" ".join(CONFIDENCE), **({"side": "government rebels"} if "side" in r else {"to": "government rebels"}))
+        sources_known(r, keys, w)
     for r in table("purge_1937"):
         if sum(float(r[k]) for k in ("shot", "died_in_prison", "suicides", "came_back")) != float(r["victims"]):
             errors.append(f"purge, {r['rank']}: {r['victims']} victims are not the sum")

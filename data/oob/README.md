@@ -49,6 +49,7 @@ ready on 1 September; outline: later).
 | `units_1936-01-01.tsv`, `positions_1936-01-01.tsv`, `division_types_1936.tsv` | The armies of Europe in peace on 1 January 1936, their garrisons and their war establishments; 621 rows, 448 garrisons. See "1936" |
 | `armies_1936.tsv`, `overseas_1936.tsv` | Each army as a whole: men, service, classes, what mobilisation makes of it, tanks, aircraft; the troops that stand off the map |
 | `spain_1936-07.tsv` | The garrisons of Spain in July 1936 and the side each ended on |
+| `spain_armies.tsv`, `spain_aid.tsv` | The two armies of the civil war at seven moments; foreign help, giver by giver |
 | `raising.tsv` | Every German division and infantry regiment to September 1939: when raised, where, and which formations gave the cadre |
 | `growth_1936_1939.tsv` | What the armies took to grow, step by step: men, officers, arms, months, law |
 | `mobilise.tsv` | Days from the order to readiness, wave by wave, for 1936 and for 1938 or 1939 |
@@ -246,7 +247,7 @@ Files of their own beside those of 1939; no program reads them yet. `tools/oob/c
   France: the peace lists of about half the divisions, the rest from memory. Italy: names and seats of 1936, and which divisions were in Africa, good; regiments not given. Czechoslovakia: divisions sure, most regiments' towns from memory.
   Romania, Bulgaria, Greece, Turkey, Portugal: the garrisons of 1939 set back, `low`. Peace strengths are in `peace_men` with a span where sources differ.
 - **Dates in `raising.tsv` and `growth_1936_1939.tsv` are history's and only the measure.** A game raises a division by an order, out of parents, with men, officers and arms at hand.
-- **Not there:** air units and ships of 1936, corps troops, the Czechoslovak army of 1938 below the division, the armies of the civil war in Spain, company tables of 1936.
+- **Not there:** air units and ships of 1936, corps troops, the Czechoslovak army of 1938 below the division, the formations of the civil war in Spain by name, company tables of 1936.
 
 ## Missing
 

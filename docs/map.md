@@ -3,10 +3,6 @@
 All of Europe, 25°W–60°E and 34°N–72°N, on one flat equal-area projection (Lambert, centred on 52°N 20°E), as it was on
 1 September 1939, as far as open data and a program can put it back. What is still wrong is listed at the end.
 
-Status, 22 December 2026: roads, rivers, crossings, railway beds, names, villages and towns along their streets are done for all of
-Europe. The land itself (reservoirs, mines, peat, town sizes, woods) is being rebuilt; until that `europe.map` is in place the
-terrain is modern, four seam tests and two reservoir tests in `out/maptest` fail, and `europe.net` has to be made once more after it.
-
 ## Files the game reads
 
 | File | Holds | Made by | Terms |
@@ -162,7 +158,7 @@ On the build host. About 135 GB of downloads, of which 42 GB (OpenStreetMap) can
     tools/map/tools.sh N                                          # compiles osm, net and netview
     python3 tools/map/motorways.py S N/motorways.txt
     N/osm N/eu 5 S/osm-europe/*.osm.pbf                           # 5 minutes; then the .pbf files can go
-    N/net N/eu O/europe.map O/europe.vec N/motorways.txt O/europe.net 4 N/towns39.tsv data/map/bridges_1939.tsv N/drained.bin    # 45 minutes on a busy machine, 17 GB of memory for a moment, 13 GB of files
+    N/net N/eu O/europe.map O/europe.vec N/motorways.txt O/europe.net 4 N/towns39.tsv data/map/bridges_1939.tsv N/drained.bin    # 23 to 45 minutes, 17 GB of memory for a moment, else 11; writes 10 GB beside the output
     python3 tools/map/vectors.py --src S --towns N/towns39.tsv --areas O/europe.areas --out O/europe.vec     # once more, for names-1936.tsv
     python3 tools/map/weather.py --src S --out O/europe.sky
     cp data/map/forts.tsv O/
@@ -208,4 +204,7 @@ from OpenStreetMap's places. Railways with share-alike terms have their own two 
 - **Airfields**: the hand-written ones are to about 1 km. Those from Wikidata may have been small in 1939, and carry today's names.
 - **Names** follow the country that held the place, unless `tools/map/names_1939.tsv` has the name of 1939 (4,759 places by GeoNames id,
   each with its source and how sure it is) or `names_1939.json` does. `check_names.py` lists places that still show a modern name.
+- **Tczew**: the road bridge of 1857 is missing; it is closed today and OpenStreetMap has no road on it. The railway bridge stands.
+- **Airfields** inside today's towns (Mokotów) still have later streets drawn across them.
+- **Drained valleys** have an invented pattern of meadow, wood and marsh, and the river follows a middle line, in long straight pieces on the Volga and the Dnieper.
 - **Canals and canalised rivers** (the Rhine side canal, the Volga–Don canal) are today's.

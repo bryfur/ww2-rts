@@ -359,7 +359,7 @@ def check(name, levels, kind):
     m = {'name': name, 'kind': kind, 'lo': lo, 'hi': hi, 'levels': [{} for _ in raws]}; F.check(m, raws); print('  outline kept:', [l.get('fit') for l in m['levels'][1:]])
 
 
-def make(name, build, scheme, seed=(0, 0, 0), kind='vehicle', out='out/assets/axis'):
+def make(name, build, scheme, seed=(0, 0, 0), kind='vehicle', out='out/assets/axis', size=1024):
     """Everything for one vehicle: four levels, places, the counts, then maps, export and sheet by common/."""
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     os.makedirs(out, exist_ok=True); new_scene(); paint.scheme(scheme, seed); top = collection(name); levels = [raise_level(build, name, L, top) for L in range(4)]
@@ -384,4 +384,4 @@ def make(name, build, scheme, seed=(0, 0, 0), kind='vehicle', out='out/assets/ax
         import looks; looks.sheet(name, levels, os.path.join(out, 'look'), args); return
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
     from common import finish
-    finish(top, family='axis', kind=kind)
+    finish(top, family='axis', kind=kind, size=size)

@@ -122,14 +122,13 @@ def turret(v):
     with t.at(plate((TX - .585, TY + .30, z(0)), (TX - .585, TY - .30, z(0)), (TX - .44, TY + .23, z(.485)), (.5, .55))): t.slab(.26, .17, .012, .03, lod=0); visor(t, .18, .08, .03)
     # The lid: two flaps in a flat ring, and the periscope before it
     with t.at(frame((TX - .08, TY, z(.485)), (0, 0, 1), up)):
-        t.slab(.66, .52, .018, .16, lod=1, n=4); t.line([(-.31, 0), (.31, 0)], .010, closed=False, z=.022)
-        for y in (.13, -.13): t.tube([(-.07, y, .018), (-.07, y, .05), (.07, y, .05), (.07, y, .018)], .008, 4, 'paint', -1)
-        for x in (-.30, .30): t.box(x - .03, x + .03, -.20, -.12, .018, .04, lod=0, skip='z-'); t.box(x - .03, x + .03, .12, .20, .018, .04, lod=0, skip='z-')
+        t.slab(.72, .60, .010, .16, lod=1, n=4)
+    for s in (1, -1): lid(t, [(TX - .08 + s * q, TY + y) for q, y in ((.004, -.30), (.15, -.30), (.25, -.17), (.25, .17), (.15, .30), (.004, .30))], z(.495), 'front' if s > 0 else 'back')
     for x, y in ((.46, .22), (.46, -.22)):
         with t.at(frame((TX + x, TY + y, z(.468)), (.2, 0, 1), up)): t.box(-.05, .05, -.05, .05, 0, .055, 'paint', 0, 'z-', top=(-.04, .04, -.045, .02))
     for x, y in ((.60, .42), (-.30, .42)):
         for s in (1, -1): t.lathe([(0, .018), (.05, .016), (.05, .028), (.062, .028), (.062, 0)], 6, (TX + x, TY + s * y, z(.44)), lod=-1)
-    v.place('seat_commander', (TX - .08, TY, z(.48)), (1, 0, 0), 'turret')
+    v.place('hatch_commander', (TX - .08, TY, z(.50)), (1, 0, 0), 'turret')
 
 
 def loaded(v, extra):

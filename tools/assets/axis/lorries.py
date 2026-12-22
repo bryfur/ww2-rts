@@ -54,26 +54,10 @@ def blitz(v, load='tilt', slats=False):
 
 
 def loads(v, h, load, bed, top, bows=4, mat='tilt'):
-    """What a lorry carries: a tilt, men's benches, or a load to see."""
-    x0, x1, hw, z, zs = bed; L = v.level; rnd = random.Random(v.name + load); l = x1 - x0
+    """What a lorry carries: a tilt, a load under a lashed sheet, or nothing: then the game may load it."""
+    x0, x1, hw, z, zs = bed; L = v.level; l = x1 - x0
     if load.startswith('tilt'): tilt(h, x0 + .01, x1 - .01, hw + .02, zs - .03, zs + (top - zs) * .58, top, bows, mat, open_back=load == 'tilt_open')
-    if load == 'men':
-        for s in (1, -1): h.box(x0 + .15, x1 - .1, min(s * (hw - .10), s * (hw - .42)), max(s * (hw - .10), s * (hw - .42)), z + .40, z + .44, 'boards', 1)
-        n = int((l - .3) / .52)
-        for s, a in ((1, 0), (-1, n)):
-            for i in range(n): v.place(f'seat_{2 + a + i}', (x1 - .40 - i * .52, s * (hw - .28), z + .44), (0, -s, 0))
-    if load == 'crates':
-        for i in range(int((l - .3) / .66)) if L < 2 else ():
-            for y in (-.62, -.22, .20, .62):
-                n = rnd.choice((1, 2, 2, 3, 3))
-                for q in range(n): crate(h, x1 - .42 - i * .66 + rnd.uniform(-.02, .02), y + rnd.uniform(-.02, .02), z + q * .285, turn=rnd.uniform(-4, 4))
-        if L >= 2: h.box(x0 + .1, x1 - .08, -hw + .15, hw - .1, z, z + .70, 'crate', 3, 'z-')
-    if load == 'drums':
-        if L == 3: h.box(x0 + .1, x1 - .1, -hw + .10, hw - .10, z, z + .87, 'paint', 3, 'z-')
-        for i in range(int((l - .2) / .62)):
-            for y in (-.68, 0, .68):
-                if rnd.random() < .92: barrel_(h, x1 - .38 - i * .62, y, z)
-        if L == 2: h.box(x0 + .1, x1 - .1, -hw + .10, hw - .10, z, z + .87, 'paint', 2, 'z-')
+    if load == 'open': v.place('load', ((x0 + x1) / 2, 0, z))                    # the game puts boxes, drums, benches with men or kit on it
     if load == 'sheet':                                          # a load under a lashed sheet
         pts = [(x0 + .10, hw - .08, zs - .05), (x1 - .08, hw - .08, zs - .05), (x0 + .35, hw * .72, zs + .52), (x1 - .30, hw * .70, zs + .62), (x0 + l * .45, hw * .55, zs + .78), (x0 + .5, hw * .2, zs + .66)]
         if L == 3: pts = pts[:5]
@@ -153,9 +137,9 @@ def old(v, load='sheet'):
     v.place('hitch', (-3.0, 0, .74), (-1, 0, 0)); v.place('exhaust', (-1.0, -.6, .5), (-1, -.3, 0)); v.place('seat_driver', (.85, .38, 1.34)); v.place('seat_1', (.85, -.38, 1.34))
 
 
-# Krupp L 2 H 143 'Protze', Kfz. 70 with benches and Kfz. 69 (tractor of the 3.7 cm gun): 5.10 by 1.93 by 1.96 m (hood down), wheelbase 2.445 + 0.910 m, track 1.565 m
+# Krupp L 2 H 143 'Protze', Kfz. 70 for a squad (its benches are a load the game puts in) and Kfz. 69 (tractor of the 3.7 cm gun): 5.10 by 1.93 by 1.96 m (hood down), wheelbase 2.445 + 0.910 m, track 1.565 m
 # (Wikipedia, Krupp Protze; lonesentry.com). A flat twin-row engine, hence the falling nose; spare wheels at the sides roll over humps. Measured on side views (truck-encyclopedia.com).
-def krupp(v, load='men'):
+def krupp(v, load='open'):
     from armoured_cars import guard
     from halftracks import windscreen, tow_hook
     h = v.part('hull'); L = v.level; r = .42
@@ -173,7 +157,7 @@ def krupp(v, load='men'):
     if L == 3: [h.poly([(1.3, a, .98), (2.35, a, .98), (2.35, b, .98), (1.3, b, .98)], lod=3) for a, b in ((.42, .96), (-.96, -.42))]; h.box(.05, 1.18, -.90, .90, .55, .95, 'leather', 3, 'z-')
     h.box(.05, 1.18, -.66, .66, .60, .66, 'boards', 2); h.box(1.10, 1.18, -.66, .66, .60, 1.30, 'paint', 2, 'z-'); windscreen(h, 1.12, 1.30, .64, .50, .10)
     if L < 2:
-        steering(h, (.74, .33, 1.24), .20, 40)
+        steering(h, (.84, .33, 1.37), .20, 40)
         for y in (.33, -.33): seat(h, .40, y, 1.04, .52, .48, .46, 'leather')
     # The body
     x0, x1, hw, z, zt = -2.21, .02, .95, 1.06, 1.62
@@ -181,11 +165,10 @@ def krupp(v, load='men'):
     if L == 0:
         for s in h.mirror():
             with h.at(frame(((x0 + x1) / 2, hw + .001, (z + zt) / 2), (0, 1, 0))): h.line([(-.55, -.24), (-.55, .24)], closed=False); h.line([(.55, -.24), (.55, .24)], closed=False)
-    if load == 'men':
-        for s in (1, -1): h.box(x0 + .1, x1 - .1, min(s * .50, s * .88), max(s * .50, s * .88), z + .38, z + .44, 'leather', 1)
-        for i in range(8): s = 1 if i < 4 else -1; v.place(f'seat_{i + 2}', (x1 - .38 - (i % 4) * .50, s * .68, z + .44), (0, -s, 0))
+    if load == 'open':
+        v.place('load', ((x0 + x1) / 2, 0, z))
         h.tube([(x0 + .06, -.9, zt + .07), (x0 + .06, .9, zt + .07)], .09, v.seg(7), 'canvas', 1)
-    else: tilt(h, x0 + .01, x1 - .01, hw + .015, zt - .03, zt + .30, zt + .60, 4, 'tilt', open_back=True)
+    elif load == 'tilt': tilt(h, x0 + .01, x1 - .01, hw + .015, zt - .03, zt + .30, zt + .60, 4, 'tilt', open_back=True)
     with h.at(T(x0 - .12, 0, .60)): tow_hook(h)
     with h.at(frame((x0 - .02, .60, .92), (-1, 0, 0))): number_plate(h, .30, .15); h.box(.24, .34, -.04, .04, 0, .04, 'red', -1)
     v.place('hitch', (x0 - .22, 0, .60), (-1, 0, 0)); v.place('exhaust', (-.4, -.7, .45), (-1, -.3, 0)); v.place('seat_driver', (.42, .33, 1.04)); v.place('seat_1', (.42, -.33, 1.04))
@@ -193,13 +176,13 @@ def krupp(v, load='men'):
 
 KINDS = {        # the game picks among GermanTruck, .1, .2 ... by chance
     'GermanTruck': (lambda v: blitz(v, 'tilt'), 'german1939', (2.2, 3.3, .1)),
-    'GermanTruck.1': (lambda v: blitz(v, 'crates'), 'field', (4.1, 8.3, .2)),
+    'GermanTruck.1': (lambda v: blitz(v, 'open'), 'field', (4.1, 8.3, .2)),
     'GermanTruck.2': (lambda v: mercedes(v, 'tilt'), 'field', (3.1, 6.3, .6)),
     'GermanTruck.3': (lambda v: ford(v, 'tilt_open'), 'civil_brown', (6.6, 4.4, .9)),
     'GermanTruck.4': (lambda v: old(v, 'sheet'), 'civil_green', (1.9, 5.4, .3)),
-    'GermanTruck.5': (lambda v: blitz(v, 'men'), 'german1939', (7.7, 1.3, .4)),
-    'GermanTruck.6': (lambda v: mercedes(v, 'drums'), 'german1939', (11.1, 2.3, .6)),
-    'GermanTruck.8': (lambda v: krupp(v, 'men'), 'german1939', (4.8, 7.3, .5)),
+    'GermanTruck.5': (lambda v: blitz(v, 'open'), 'german1939', (7.7, 1.3, .4)),
+    'GermanTruck.6': (lambda v: mercedes(v, 'open'), 'german1939', (11.1, 2.3, .6)),
+    'GermanTruck.8': (lambda v: krupp(v, 'open'), 'german1939', (4.8, 7.3, .5)),
     'GermanTruck.9': (lambda v: krupp(v, 'tilt'), 'german1939', (10.2, 3.9, .2)),
     'GermanTruck.7': (lambda v: old(v, 'tilt'), 'civil_blue', (8.9, 5.0, .7)),
 }

@@ -67,7 +67,7 @@ def tractor(v, k):
     bumper(h, k['nose'], k['front'][1] + .02, k['front'][2] + .12, .10, bend=.02)
     with h.at(frame((k['nose'] + .002, 0, k['front'][2] + .12), (1, 0, 0))): number_plate(h, .40, .09)
     windscreen(h, xc - .08, b0[5] + .02, b0[2] + .12, k['screen'], .16)
-    if L < 2: steering(h, (xc - .42, .36, b0[5] + .02), .20, 40)
+    if L < 2: sx = k['seats'][0][0] + .05; steering(h, (sx + .42, hw * .375, z + .67), .20, 40)
     # Rows of seats with their side plates, then the lockers for tools and ammunition
     for j, (x, back) in enumerate(k['seats']):
         h.box(x - .22, x + .24, -hw + .10, hw - .10, z, z + .34, 'leather', 2, 'z-'); h.box(x - .30, x - .22, -hw + .06, hw - .06, z, z + back, 'paint', 2, 'z-', top=(x - .38, x - .30, -hw + .08, hw - .08))

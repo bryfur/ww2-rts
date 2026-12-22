@@ -49,7 +49,10 @@ public:
 private:
     static constexpr int N = 256;                               // cells along a sheet: a map tile of 8 km
     struct Piece { float x0, y0, x1, y1; uint8_t cls; };        // from the sheet's corner
-    struct Sheet { std::vector<int16_t> height; std::vector<uint8_t> cover; std::vector<int32_t> piece; std::vector<Piece> pieces; };      // piece: the best road in a cell, or -1
+    struct Sheet { std::vector<int16_t> height; std::vector<uint8_t> cover; std::vector<int32_t> piece; std::vector<Piece> pieces;       // piece: the best road in a cell, or -1
+        std::vector<uint16_t> cost[2];                          // of crossing a cell; and of four in one, for the longer ways
+        std::vector<int32_t> best;                              // piece, for four in one
+    };
     std::shared_ptr<const Way> find(Point a, Point b, bool rails);
     std::shared_ptr<const Sheet> sheet(int x, int y);
     const Sheet& here(double x, double y, size_t& cell);
@@ -128,6 +131,7 @@ private:
     void begin(int minute);
     void plan(int hour);
     void step(int minute);
+    void see();
     void send(int company, Point to, int wait);
     void join(int company);                                     // to the road, from where it is
     void march(const campaign::Post& p);                        // the roads

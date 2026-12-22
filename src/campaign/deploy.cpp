@@ -426,6 +426,7 @@ void Division::begin(int minute) {
 void Division::plan(int hour) {
     const Post a = postAt(hour), b = postAt(hour + 1);
     hour_ = hour;
+    see();
     if (b.kind == Post::March) {
         const std::vector<Lane> old = lanes_;
         if (post_.kind != Post::March) for (auto& l : lanes_) l = {};
@@ -508,14 +509,18 @@ void Division::step(int minute) {
         const double gone = std::max(w.gone, std::min(w.gone + pace, goal));
         if (gone >= goal - 1) w.since = minute;                 // only those who are late hurry
         b.moving = gone > w.gone + 1, b.column = w.column && (gone > own || b.moving), b.settled = !w.column && gone >= own - 0.5;
-        if (gone > w.gone) {
-            w.gone = gone;
-            b.at = w.column && gone > own ? lanes_[size_t(lane_[i])].point(w.enter + gone - own, &b.face) : w.way->point(gone, &b.face);
-        }
-        if (b.settled) {
-            if (post_.kind == Post::Loading) b.here = false;
-            else b.face = heading(post_.facing);
-        }
+        w.gone = gone;
+        if (b.settled && post_.kind == Post::Loading) b.here = false;
+    }
+}
+// Where that is on the map: worked out only when somebody asks, not for every minute on the way there.
+void Division::see() {
+    for (size_t i = 0; i < walk_.size(); ++i) {
+        const Walker& w = walk_[i];
+        if (!w.way || w.gone <= 0 || rails(roll_.companies[i])) continue;
+        const double own = w.way->length();
+        now_[i].at = w.column && w.gone > own ? lanes_[size_t(lane_[i])].point(w.enter + w.gone - own, &now_[i].face) : w.way->point(w.gone, &now_[i].face);
+        if (now_[i].settled) now_[i].face = heading(post_.facing);
     }
 }
 
@@ -523,6 +528,7 @@ void Division::to(int minute) {
     if (unit_.been.empty() || now_.empty()) return;
     if (minute_ < 0) begin(minute);
     while (minute_ < minute) step(minute_ + 1);
+    see();
 }
 
 void Division::ahead(int i, double metres, std::vector<Point>& out) const {

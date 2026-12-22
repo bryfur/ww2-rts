@@ -31,6 +31,9 @@ public:
     // `taken`: where others are already. It adds this one.
     enum Shelter : uint8_t { None, Corner, Wall, Ditch };
     Shelter shelter(float& x, float& y, float dir, float reach, std::vector<std::pair<float, float>>& taken) const;
+    // Houses near a place, the nearest first: the middle of a yard beside each, and which way its wall runs.
+    struct Yard { float x, y, along; };
+    std::vector<Yard> yards(float x, float y, float reach, size_t most) const;
     // A way from one place to another round what stands between: how far to the left to keep at evenly spaced points.
     // False if the straight line is clear.
     bool route(float x0, float y0, float x1, float y1, float room, std::vector<float>& left) const;

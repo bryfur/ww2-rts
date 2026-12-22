@@ -22,6 +22,7 @@ uint32_t signOf(sim::Branch b) {
     case Branch::Tankette: return 8;
     case Branch::Engineer: return 9;
     case Branch::Train: return 10;
+    case Branch::AntiAir: return 12;                            // 11: those behind the line
     }
     return 0;
 }

@@ -262,6 +262,11 @@ std::vector<Post> postsOf(Model m, uint16_t look) {
     }
     return out;
 }
+float lengthOf(uint16_t look) {
+    if (!look || look >= table.looks.size() || !table.looks[look].many) return 0;
+    const auto& m = table.pack->models[size_t(table.looks[look].id[0])];
+    return m.foot[3] - m.foot[0];
+}
 float depthOf(Model m) {
     const Known& k = known(m);
     return k.many ? table.pack->depths[size_t(k.id[0])] : 0;

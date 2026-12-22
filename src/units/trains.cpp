@@ -1,6 +1,7 @@
 #include "trains.hpp"
 #include "campaign/campaign.hpp"
 #include "looks.hpp"
+#include "packed.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -41,6 +42,7 @@ void Trains::draw(app::View& v, const app::Game& g, const Moment& m, Figures& f,
     if (v.camera.dist > kReach * 1.2 || m.people <= 0) return;
     for (auto& [of, l] : lines_) --l.used;
     const float exag = v.terrain.frame.exag;
+    const int day = int(std::floor(m.t / 86400));
     for (const app::Transport& t : g.transports) {
         // The enemy's nobody sees: they run far behind his front.
         if (!seeAll() && !g.everything && t.nation != g.nation && (!g.war || !g.war->friends(g.nation, t.nation))) continue;
@@ -64,7 +66,9 @@ void Trains::draw(app::View& v, const app::Game& g, const Moment& m, Figures& f,
         const Nation nation = country == "Poland" || country == "France" || country == "United Kingdom" ? Polish : country == "Soviet Union" ? Soviet : German;       // whose things stand in for theirs, if they have none [ours]
         double back = 0;
         int number = 0;
-        for (const Wagon& w : made(t)) {
+        for (Wagon w : made(t)) {
+            const uint16_t its = lookOf(w.name, country, day);
+            if (const float l = lengthOf(its); l > 4) w.length = l + 0.1f;
             const double middle = head - (back + double(w.length) / 2) * double(size), half = double(w.length) * 0.3 * double(size);
             back += double(w.length), ++number;
             double ax, ay, bx, by;
@@ -79,15 +83,21 @@ void Trains::draw(app::View& v, const app::Game& g, const Moment& m, Figures& f,
             Figures::Figure a{float(cx - m.ex), float(cy - m.ey), z, yaw, snorm2(-rise * std::cos(yaw), -rise * std::sin(yaw)), 0, size * std::clamp((kReach - d2) / 3000, 0.0f, 1.0f) * m.people, shade(h, 0.25f), float(std::fmod(middle / double(size), 4000.0))};
             const float dist = std::hypot(a.x, a.y, a.z);
             Figures::Pose q;
-            q.look = lookOf(w.name, country), q.who = h, q.nation = nation;
+            q.look = its, q.who = h, q.nation = nation;
             f.show(w.like, dist, a, q), ++count;
             // What stands on the deck.
             if (!w.open) continue;
-            a.z += kDeck * a.scale, a.travel = 0, a.tint = shade(hashOf(h, 3), 0.16f), q.who = hashOf(h, 4);
+            const bool two = w.length > kLong;
+            a.z += (two ? kLongDeck : kDeck) * a.scale, a.travel = 0, a.tint = shade(hashOf(h, 3), 0.16f), q.who = hashOf(h, 4);
             using T = app::Transport;
             const Model cart = units::Wagon, tank = nation == German ? (h >> 4 & 1 ? Pz2 : Pz1) : nation == Polish ? Tp7 : T26, gun = nation == German ? Howitzer105 : nation == Polish ? Field75 : Field76, lorry = nation == German ? GermanTruck : nation == Polish ? PolishTruck : SovietTruck;
             const Model on = t.load == T::Lorries ? lorry : t.load == T::Tanks ? tank : t.load == T::Guns ? (number % 3 ? gun : lorry) : cart;
-            q.look = on == lorry ? lookOf("lorry", country) : uint16_t(0);
+            q.look = on == lorry ? lookOf("lorry", country, day) : uint16_t(0);
+            const float apart = two && on != tank ? 2.55f * a.scale : two ? 2.45f * a.scale : 0.0f;
+            a.x += std::cos(yaw) * apart, a.y += std::sin(yaw) * apart, a.z += rise * apart;
+            f.show(on, dist, a, q);
+            if (!two) continue;
+            a.x -= 2 * std::cos(yaw) * apart, a.y -= 2 * std::sin(yaw) * apart, a.z -= 2 * rise * apart, q.who = hashOf(h, 6);
             f.show(on, dist, a, q);
         }
         // Smoke stays where it was made, thins and drifts away. A standing engine only breathes.

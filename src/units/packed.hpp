@@ -19,4 +19,6 @@ std::vector<Post> postsOf(Model m, uint16_t look = 0);
 extern const std::vector<Post>& (*crewPosts)(Model m, uint16_t look);
 // How far below the ground men and guns stand in a field work, metres.
 float depthOf(Model m);
+// How long the thing is that a look stands for, metres; 0 if the file has none.
+float lengthOf(uint16_t look);
 }  // namespace units

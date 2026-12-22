@@ -105,11 +105,13 @@ struct Track {
     float secs = 60;                            // how long the beat is
     std::vector<Body> bodies;
     std::vector<Left> left_;
+    Spot seen0{0, 0}, seen1{0, 0};              // the middle of its men or fighting vehicles as they are drawn, when the beat begins and ends
     std::vector<Memory> memory;                 // by item; empty until somebody draws it
     std::vector<float> routes;
     float brisk = 1, retimed = 0;               // how much the bodies' moves are drawn out; since when in this beat
     float late = 0;                             // of somebody who sets out in the middle of a beat: when
     uint32_t seed = 0;                          // what makes its men differ: from its name, so that it is the same company in any battle
+    int shown = -2;                             // the beat its stances are for, by its end
     int cached = -1, tiles = -1;                // the beat the bodies are for, by its end; and how much of the land was known
     bool anew = true;                           // they were put in their places then, and did not come from where they were left
     int turn = 0;                               // of `kept`

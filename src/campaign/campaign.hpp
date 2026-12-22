@@ -419,6 +419,7 @@ private:
     std::vector<Hq::Option> options(int hq, const Force& f) const;
     std::vector<Task> share(int hq, const Force& f, Hq::Option& o, bool arrowsGiven) const;      // fills in the arrows
     void corps(const std::vector<int>& divisions, int objective, int lane, const Directive& d, std::vector<Task>& out) const;
+    void spread(std::vector<Task>& tasks, uint8_t nation) const;
     bool within(const Directive& d, int cell) const;            // its boundaries
     bool beyond(uint8_t nation, int cell) const;                // land promised to the Soviet Union
     void arriveOrder(int hq);

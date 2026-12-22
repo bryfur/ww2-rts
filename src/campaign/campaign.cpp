@@ -295,8 +295,10 @@ void Campaign::rest() {
         else u.fatigue = int16_t(std::max(0, u.fatigue - (fighting ? 0 : touched ? 12 : 22)));
         if (fighting) u.fatigue = int16_t(std::min(1000, u.fatigue + 8));
         // Cohesion comes back with rest and food, faster in good troops, and leaks away without supply.
-        const int most = at_war ? spirit_[u.nation] - (u.cut > 48 ? 150 : 0) : 1000;
-        if (u.cohesion > most && hour % 2) --u.cohesion;
+        // Shut in, it loses heart day by day: slowly behind walls with stores, soon in the open.
+        const bool walls = ground->fort[size_t(u.cell)] > 20 || (ground->city[size_t(u.cell)] >= 0 && stock[size_t(ground->city[size_t(u.cell)])] > 0 && ground->cities[size_t(ground->city[size_t(u.cell)])].people >= 80);
+        const int most = at_war ? std::max(150, spirit_[u.nation] - (walls ? (u.cut > 48 ? 150 : 0) : std::clamp((u.cut - 24) * 3, 0, 450))) : 1000;
+        if (u.cohesion > most) u.cohesion = int16_t(std::max(most, u.cohesion - (walls ? hour % 2 : 3)));
         if (!fighting && u.cohesion < most) {
             float back = (touched ? 4.0f : moving ? 7.0f : 15.0f) * (0.6f + float(u.experience) / 1300) * std::min(1.0f, float(stores(u)) / 350);
             if (u.cut > 24) back *= 0.5f;

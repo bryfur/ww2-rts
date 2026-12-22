@@ -54,14 +54,20 @@ struct Taken {
     static constexpr int M = 24, N = 512 + 2 * M;
     std::vector<uint8_t> cells = std::vector<uint8_t>(size_t(N) * N, 0);
     template <class F> void each(float x, float y, float turn, float w, float d, F f) const {      // a rectangle around (x, y), metres in the tile
-        const float c = std::cos(turn), s = std::sin(turn), r = std::hypot(w, d) / 2;
+        const float r = std::hypot(w, d) / 2, far = float(N - M) * 2;
+        if (x + r < -2 * M || y + r < -2 * M || x - r > far || y - r > far) return;
+        const float c = std::cos(turn), s = std::sin(turn);
         for (int j = int((y - r) / 2) + M; j <= int((y + r) / 2) + M; ++j) for (int i = int((x - r) / 2) + M; i <= int((x + r) / 2) + M; ++i) {
             if (i < 0 || j < 0 || i >= N || j >= N) continue;
             const float u = (float(i - M) + 0.5f) * 2 - x, v = (float(j - M) + 0.5f) * 2 - y;
             if (std::fabs(u * c + v * s) <= w / 2 && std::fabs(-u * s + v * c) <= d / 2) if (!f(size_t(j) * N + size_t(i))) return;
         }
     }
-    bool free(float x, float y, float turn, float w, float d) const { bool ok = true; each(x, y, turn, w, d, [&](size_t k) { return ok = !cells[k]; }); return ok; }
+    bool free(float x, float y, float turn, float w, float d) const {
+        // Most that is in the way is met at once by looking at a few points inside.
+        const float c = std::cos(turn), s = std::sin(turn);
+        for (auto [a, b] : {std::pair{0.0f, 0.0f}, {-0.3f, -0.3f}, {0.3f, -0.3f}, {0.3f, 0.3f}, {-0.3f, 0.3f}}) if (std::min(w, d) > 9 && at(x + a * w * c - b * d * s, y + a * w * s + b * d * c)) return false;
+        bool ok = true; each(x, y, turn, w, d, [&](size_t k) { return ok = !cells[k]; }); return ok; }
     void take(float x, float y, float turn, float w, float d) { each(x, y, turn, w, d, [&](size_t k) { cells[k] = 1; return true; }); }
     bool at(float x, float y) const { int i = int(x / 2) + M, j = int(y / 2) + M; return i >= 0 && j >= 0 && i < N && j < N && cells[size_t(j) * N + size_t(i)]; }
 };
@@ -168,12 +174,13 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
 
     // Bunkers of the fortified lines: as many as there were, but each one's place is made up.
     for (auto& f : forts) {
-        if (f.state == Fort::Old || f.strength <= 0) continue;
+        const float done = built(f);                            // of what stood in 1939
+        if (f.state == Fort::Old || f.strength <= 0 || done <= 0) continue;
         double x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18;
         for (size_t i = 0; i < f.xy.size(); i += 2) x0 = std::min(x0, f.xy[i]), x1 = std::max(x1, f.xy[i]), y0 = std::min(y0, f.xy[i + 1]), y1 = std::max(y1, f.xy[i + 1]);
         const double deep = f.width * 1000;
         if (x1 + deep < X || x0 - deep > X + size || y1 + deep < Y || y0 - deep > Y + size) continue;
-        for (auto& b : pillboxes(f)) build(Bunker, float(b.x - X), float(b.y - Y), b.turn, b.scale, b.seed, 2);
+        for (auto& b : pillboxes(f)) if (done >= 1 || unit32(mix32(int32_t(b.x), int32_t(b.y), 87)) < done) build(Bunker, float(b.x - X), float(b.y - Y), b.turn, b.scale, b.seed, 2);
     }
 
     // A town hall in each town, a manor by one village in four, a station where the railway passes a place. Where exactly is made up.
@@ -235,7 +242,8 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
             if (inside(x, y, 0) && plain(coverAt(x, y)) != Built) return false;
             return build(k, x, y, turn, scale, uint8_t(h >> 24), -1.5f);
         };
-        for (auto& f : fronts(X, Y, size, cores)) {
+        const std::vector<Front> all = fronts(X, Y, size, cores);
+        for (auto& f : all) {
             const Core* c = coreAt(cores, X + f.x, Y + f.y);
             if (c && c->kind == Core::Square) continue;
             home = c && c->region >= 0 ? uint8_t(c->region) : around;
@@ -246,16 +254,22 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
             switch (f.kind) {
             case Core::Inner:
                 if (r > 0.985f) break;                          // an empty plot
-                if (f.room > 74 && up(Lot, scale)) {            // deep plots have one yard behind the other
-                    if (f.room > 150) up(Lot, scale, 40 * scale); else if (f.room > 122) up(Lotshort, scale, 40 * scale);
+                if (f.room > 74 && up(Lot, scale)) {            // deep plots have one yard behind the other, up to the middle of the block
+                    for (int k = 1; k < 7; ++k) {
+                        const float deep = 40 * scale * float(k), left = f.room / 2 - deep;
+                        if (left > 34 ? !up(Lot, scale, deep) : left < 21 || !up(Lotshort, scale, deep) || true) break;
+                    }
                 } else if (!(f.room > 44 && up(Lotshort, scale))) up(Tenement, scale);
                 break;
             case Core::Old:                                     // one model holds two or three narrow houses; behind them, if there is room, one across the yard
-                if (up(Tenement, std::clamp(f.wide / 15.8f, 0.9f, 1.1f)) && f.room > 50 && r1 < 0.7f) up(Tenement, 0.85f, 19);
+                if (up(Tenement, std::clamp(f.wide / 15.8f, 0.75f, 1.25f)) && f.room > 50 && r1 < 0.7f) up(Tenement, 0.85f, 19);
                 break;
             case Core::Rows: if (r < 0.94f) { if (r1 < 0.25f) up(Tenement, std::clamp(f.wide / 15.8f, 0.7f, 0.85f)); else up(TownHouse, std::clamp(f.wide / 12.3f, 0.85f, 1.1f)); if (f.room > 60 && r1 > 0.6f) up(Barn, 0.55f, 18); } break;
             case Core::Villas: if (r < 0.9f) up(Villa, 0.92f + 0.12f * r1, 4 * r1); break;
-            default: if (r < 0.75f) up(Factory, 0.75f + 0.3f * r1);
+            default:                                            // works: shoulder to shoulder too, a second row behind, a tenement here and there
+                if (r > 0.95f) break;
+                if (r1 < 0.16f) { up(f.room > 44 ? Lotshort : Tenement, 1); break; }
+                if (up(Factory, std::clamp(f.wide / 52, 0.8f, 1.08f)) && f.room > 74 && r1 < 0.8f) up(Factory, 0.9f, 35);
             }
         }
         // Where a block is so great that houses found room only along its rim, streets are missing: rows of lots on the quarter's own grid.
@@ -271,6 +285,30 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                 const auto x = float(c->x + u * gu - v * gv - X), y = float(c->y + u * gv + v * gu - Y);
                 if (!inside(x, y, 24) || coreAt(cores, X + x, Y + y) != c) continue;
                 lot(Lot, x, y, c->grid + (j & 1 ? kPi : 0.0f), 1, mix32(int32_t(i), int32_t(j), 85));
+            }
+        }
+        // What is still empty is filled plot by plot, turned as it fits: yards were seldom more than 15 m across.
+        float cx = 0, cy = 0;                                   // the main direction of the streets here, four times its angle
+        for (auto& f : all) if (!f.corner && f.x > 0 && f.y > 0 && f.x < size && f.y < size) cx += std::cos(4 * f.turn), cy += std::sin(4 * f.turn);
+        const float lie = std::atan2(cy, cx) / 4;
+        const auto n = int(size / 16);
+        for (int j = 0; j < n; ++j) for (int i = 0; i < n; ++i) {
+            const float x = (float(i) + 0.5f) * 16, y = (float(j) + 0.5f) * 16;
+            if (taken.at(x, y) || street.at(x, y)) continue;
+            const Core* c = coreAt(cores, X + x, Y + y);
+            if (!c || (c->kind > Core::Inner && c->kind != Core::Works)) continue;
+            home = c->region >= 0 ? uint8_t(c->region) : around;
+            const uint32_t h = mix32(int32_t(std::floor(X + x)), int32_t(std::floor(Y + y)), 86);
+            if (c->kind == Core::Works) {                       // halls in the yards behind, with room for carts and rails between them
+                if (i % 4 == 1 && j % 3 == 1 && unit32(h) < 0.7f && street.free(x, y, lie, 60, 38) && taken.free(x, y, lie, 60, 38)) lot(Factory, x, y, lie + (h & 1 ? kPi : 0), 0.8f + 0.2f * unit32(h * 5), h);
+                else if (unit32(h * 13) < 0.22f && street.free(x, y, lie, 26, 15) && taken.free(x, y, lie, 26, 15)) lot(unit32(h * 17) < 0.6f ? GoodsShed : TownHouse, x, y, lie + float(h & 3) * kPi / 2, 1, h);      // sheds, the office, the smithy
+                continue;
+            }
+            bool done = false;
+            for (ThingKind k : {Lot, Lotshort, Tenement}) {
+                if (k == Lot && c->kind == Core::Old) continue;
+                for (int q = 0; q < 4 && !done; ++q) { const float turn = lie + float((q + int(h & 3)) & 3) * kPi / 2; const Footprint z = footprint(k); done = street.free(x, y, turn, z.x + 5, z.y + 5) && lot(k, x, y, turn, 1, h * 31 + uint32_t(q)); }
+                if (done) break;
             }
         }
         home = around;
@@ -486,7 +524,6 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
     // lie under them. They stand for some weeks only; the months go with each, and whoever draws them hides them at other times.
     const std::string& stem = home < regions.size() ? regions[home].stems[0] : std::string("Polish");
     const bool racks = stem == "Carpathian" || stem == "Alpine" || stem == "Nordic";
-    const float ahead = style == Style::South ? 0.8f : style == Style::North ? -0.6f : 0.0f;
     for (int hay = 0; hay < 2; ++hay) {
         const float w = hay ? 11.0f : 9.0f, d = hay ? 11.0f : 13.0f;
         const auto n = int(size / 4.5f);                        // finer than the cells, so that every one is met; its middle is then worked out exactly
@@ -503,9 +540,9 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
             if (hay ? unit32(q.id * 911u) >= 0.33f || here.layout() == Layout::Huge : unit32(q.id) >= 0.64f) continue;
             const uint32_t h = mix32(int32_t(gx), int32_t(gy), q.id);
             if (unit32(h) < 0.25f || q.edge < 2 || coverAt(x, y) != (hay ? Grass : Crop) || edge(Road, x, y) < 2 || edge(Rail, x, y) < 4 || edge(River, x, y) < 3 || taken.at(x, y)) continue;
-            const float v = 0.5f * (unit32(q.id * 7919u) - 0.5f) + ahead;
-            const float cut = (hay ? unit32(q.id * 1933u) < 0.6f ? 6.2f : 8.6f : unit32(q.id) < 0.44f ? 7.9f : 8.3f) - v;
-            const float gone = std::min(cut + (hay ? cut + v < 7 ? 1.2f : 0.6f : 0.5f + 0.9f * unit32(q.id * 53u)), hay || unit32(q.id) < 0.44f ? 99.0f : 8.7f - v);      // summer corn's stubble is ploughed then
+            const Tilth corn = tilth(q.id, style);
+            const float v = corn.shift, cut = (hay ? unit32(q.id * 1933u) < 0.6f ? 6.2f : 8.6f : corn.cut) - v;
+            const float gone = hay ? cut + (cut + v < 7 ? 1.2f : 0.6f) : corn.carted - v;
             const ThingKind k = !hay ? Stook : racks && unit32(q.id * 77u) < 0.8f ? Hayrack : Haycock;
             put(k, x, y, 0.9f + 0.2f * unit32(h * 5), q.lie + kPi / 2, uint8_t(h >> 24));
             kinds[k].back().region = uint8_t(std::clamp(cut * 16, 16.0f, 255.0f)), kinds[k].back().style = uint8_t(std::clamp(gone * 16, 16.0f, 255.0f));

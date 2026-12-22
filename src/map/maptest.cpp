@@ -147,6 +147,14 @@ int main(int argc, char** argv) {
         int road = 0, rail = 0;
         for (auto& b : w.bridges(x - 200, y - 200, x + 200, y + 200, 900)) (b.kind == CrossingKind::RoadBridge ? road : rail) += b.length < 1100;
         check(road == 1 && rail == 1, "both long bridges at Tczew stand", road + 10 * rail);
+        {   // Bridges by hand (tools/map/plans/bridges.txt), each from its month on.
+            struct { const char* n; double lon, lat; int least, most; } want[] = {{"the field bridge at Swidry Male", 21.1784, 52.1253, 380, 620}, {"the road bridge at Moerdijk", 4.6369, 51.7172, 900, 1250}, {"the bridge of boats at Doesburg", 6.1272, 52.0146, 60, 200}};
+            auto length = [&](auto& q) { double u, v; project(q.lon, q.lat, u, v); for (auto& b : w.bridges(u - 250, v - 250, u + 250, v + 250, 50)) if (b.kind == CrossingKind::RoadBridge) return double(b.length); return 0.0; };
+            for (auto& q : want) { const double l = length(q); check(l > q.least && l < q.most, q.n, l); }
+            w.setDay(calendar::dayOf(1939, 3, 1));
+            check(length(want[0]) == 0 && length(want[1]) > 0, "    not yet at Swidry in March 1939", length(want[0]));
+            w.setDay(calendar::dayOf(1939, 9, 1));
+        }
         project(20.9905, 52.2465, x, y);
         double along = 1e9, was = 1e9;
         for (auto& l : w.roads(x - 300, y - 300, x + 300, y + 300)) for (size_t i = 0; i + 1 < l.size(); ++i) {
@@ -158,6 +166,16 @@ int main(int argc, char** argv) {
         int lots = 0, homes = 0;
         for (auto& t : a->things) lots += t.kind == Lot || t.kind == Lotshort || t.kind == Corner || t.kind == Tenement, homes += t.kind == Cottage || t.kind == Barn || t.kind == TownHouse;
         check(lots > 500 && homes < 20, "    closed blocks there, houses to the square kilometre", lots);
+    }
+    {   // What was built in the years before the war.
+        const auto fort = [&](const char* n) -> const Fort& { return *std::find_if(w.forts.begin(), w.forts.end(), [&](auto& f) { return f.name.starts_with(n); }); };
+        const uint32_t before = w.ownerChanges();
+        w.setDay(0);
+        check(w.built(fort("Westwall, Saar")) == 0 && w.built(fort("Hackenberg")) == 1 && w.ownerChanges() != before, "January 1936: no Westwall, a Maginot line", w.built(fort("Hackenberg")));
+        const float half = (w.setDay(calendar::dayOf(1939, 1, 1)), w.built(fort("Westwall, Saar")));
+        check(half > 0.3f && half < 0.7f && !w.stands(40), "January 1939: half of the Westwall on the Saar", half);
+        w.setDay(calendar::dayOf(1939, 9, 1));
+        check(w.built(fort("Westwall, Saar")) == 1 && w.stands(27), "September 1939: all of it", 1);
     }
     {   // Harbours and depths.
         check(w.berths.size() > 25 && std::all_of(w.berths.begin(), w.berths.end(), [](auto& b) { return b.base >= 0; }), "berths, each of a port", double(w.berths.size()));

@@ -30,6 +30,17 @@ int main() {
     check(mean(34, 55, 771, 21, mud) > 0.45, "Before Moscow, 11 to 31 October 1941: mud", mean(34, 55, 771, 21, mud));
     check(mean(37, 55.7, 822, 20, [](const Sky& s) { return s.celsius; }) < -9, "Moscow, December 1941: hard frost, C", mean(37, 55.7, 822, 20, [](const Sky& s) { return s.celsius; }));
     check(mean(37, 55.7, 822, 20, [](const Sky& s) { return s.snow; }) > 8, "    and snow, cm", mean(37, 55.7, 822, 20, [](const Sky& s) { return s.snow; }));
+    {   // Rain falls in bands: the mean stays, but it pours somewhere.
+        double x, y, sum = 0, flat = 0, most = 0, some = 0, any = 0; int n = 0;
+        project(21, 51, x, y);
+        for (int day = 0; day < 60; ++day) for (int h = 0; h < 24; h += 3) for (int i = -2; i <= 2; ++i) for (int j = -2; j <= 2; ++j) {
+            const Sky a = w.at((kWar + day) * 24 + h, x + i * 37000, y + j * 41000), b = w.broad((kWar + day) * 24 + h, x + i * 37000, y + j * 41000);
+            sum += a.rain, flat += b.rain, most = std::max(most, double(a.rain)), any += b.rain > 0, some += a.rain > 0, ++n;
+        }
+        check(std::fabs(sum / flat - 1) < 0.15, "rain in bands brings as much as the table says, times", sum / flat);
+        check(most > 2.5, "    the worst downpour of autumn 1939 in Poland, mm an hour", most);
+        check(some < 0.6 * any, "    share of wet hours that are wet at one place", some / any);
+    }
     // Light: sunrise near Mokra on 1 September 1939 was about 04:53 by German time, sunset about 18:31.
     auto rise = [&](double lon, double lat, double from, double step) { float a, t; for (double hour = from;; hour += step) { Weather::sunAt(kWar * 24 + hour, lon, lat, a, t); if (a > -0.0145f) return hour; } };
     check(std::fabs(rise(18.9, 51, 0, 1 / 60.0) - 4.88) < 0.12, "sunrise at Mokra, 1 September, hours", rise(18.9, 51, 0, 1 / 60.0));

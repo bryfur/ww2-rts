@@ -92,10 +92,11 @@ void World::pave(int level, double X, double Y, Tile& t, Cover as) const {
         if (as == City && main != Built) continue;
         if (port && fromQuay(x, y, 34) < 34) { o[0] = City | City << 4, o[1] = 0; continue; }
         const Core* k = coreAt(near, x, y);
-        if (!k || (k->kind != Core::Old && k->kind != Core::Inner && k->kind != Core::Square)) continue;
-        if (main != Built && k->kind != Core::Square) {
+        if (!k || k->kind == Core::Rows || k->kind == Core::Villas) continue;
+        if (main != Built && k->kind == Core::Inner) {          // an old town had no park; where there is one today, it stands on the ruins
+            const int far = main == Tree ? 110 : 60;
             int open = 0;
-            for (auto [a, b] : {std::pair{60, 0}, {-60, 0}, {0, 60}, {0, -60}}) { const Cover q = cover(x + a, y + b); open += q != Built && q != Bare && q != Water; }
+            for (auto [a, b] : {std::pair{far, 0}, {-far, 0}, {0, far}, {0, -far}}) { const Cover q = cover(x + a, y + b); open += q != Built && q != Bare && q != Water; }
             if (open >= 3) continue;
         }
         o[0] = uint8_t(as | as << 4), o[1] = 0;
@@ -174,7 +175,7 @@ std::vector<World::Front> World::fronts(double X, double Y, double size, const s
     }
     auto between = [](float from, float to) { float d = to - from; while (d <= 0) d += 2 * kPi; while (d > 2 * kPi) d -= 2 * kPi; return d; };     // anticlockwise
     auto kindAt = [&](float x, float y) { return coreAt(near, X + double(x), Y + double(y)); };
-    auto pavement = [](Core::Kind k) { return k == Core::Old ? 1.2f : k == Core::Inner ? 3.0f : k == Core::Rows ? 3.5f : k == Core::Villas ? 7.0f : 9.0f; };
+    auto pavement = [](Core::Kind k) { return k == Core::Old ? 1.2f : k == Core::Inner ? 3.0f : k == Core::Rows ? 3.5f : k == Core::Villas ? 7.0f : 3.0f; };
     auto straight = [](float a) { return a > 2.5f && a < 3.8f; };
     auto square = [](float a) { return a > 1.34f && a < 1.80f; };                           // 77 to 103 degrees
     // How far from the node, along an arm, the fronts of the two streets meet.
@@ -189,11 +190,12 @@ std::vector<World::Front> World::fronts(double X, double Y, double size, const s
             const Arm &a = n.arms[k], &b = n.arms[(k + 1) % n.arms.size()];
             const float angle = n.arms.size() < 2 ? 2 * kPi : between(a.angle, b.angle);
             if (!square(angle)) continue;
-            const float mid = a.angle + angle / 2, oa = a.half + 3, ob = b.half + 3, u = meet(oa, ob, angle);
+            const float mid = a.angle + angle / 2;
+            const Core* here = kindAt(n.x + std::cos(mid) * 20, n.y + std::sin(mid) * 20);
+            const float set = here && here->kind == Core::Old ? 1.2f : 3.0f, oa = a.half + set, ob = b.half + set, u = meet(oa, ob, angle);
             const float x = n.x + std::cos(a.angle) * u - std::sin(a.angle) * oa + std::cos(mid) * kHouse * 0.7071f, y = n.y + std::sin(a.angle) * u + std::cos(a.angle) * oa + std::sin(mid) * kHouse * 0.7071f;
             const Core* c = kindAt(x, y);
             if (!c || c->kind > Core::Inner) continue;
-            if (c->kind == Core::Old) { house[i][k] = 2; continue; }       // no corner house: one of the two rows goes on to the corner
             house[i][k] = 1;
             if (x > -40 && y > -40 && x < size + 40 && y < size + 40) out.push_back({x, y, mid - kPi / 4, kHouse, 100, c->kind, true, mix32(int32_t(X + x), int32_t(Y + y), 83)});
         }
@@ -244,9 +246,9 @@ std::vector<World::Front> World::fronts(double X, double Y, double size, const s
         for (size_t s = 1; s < line.size(); ++s) run.push_back(run.back() + std::hypot(line[s].x - line[s - 1].x, line[s].y - line[s - 1].y));
         auto& other = nodes[size_t(way.back())].arms;
         float from = first > 2.5f ? 0 : meet(half[0] + set, mine[(k + 1) % mine.size()].half + set, first), to = run.back() - (last > 2.5f ? 0 : meet(half.back() + set, other[next].half + set, last));
-        if (house[size_t(i)][k] == 1) from += kHouse + 0.8f;
-        if (last < 2.5f && house[size_t(way.back())][next]) to -= house[size_t(way.back())][next] == 1 ? kHouse + 0.8f : 13.6f;
-        const float unit = c->kind <= Core::Inner ? kHouse : c->kind == Core::Rows ? 12.3f : c->kind == Core::Villas ? 25.0f : 56.0f;
+        if (house[size_t(i)][k]) from += kHouse + 0.8f;
+        if (last < 2.5f && house[size_t(way.back())][next]) to -= kHouse + 0.8f;
+        const float unit = c->kind <= Core::Inner ? kHouse : c->kind == Core::Rows ? 12.3f : c->kind == Core::Villas ? 25.0f : 52.0f;
         const int n = int((to - from) / unit + 0.42f);
         if (n < 1) continue;
         size_t s = 1;
@@ -255,7 +257,7 @@ std::vector<World::Front> World::fronts(double X, double Y, double size, const s
         for (int h = 0; h < n; ++h) {
             const Footprint b = point(from + (to - from) * float(h + 1) / float(n));
             const float x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
-            if (x > -60 && y > -60 && x < size + 60 && y < size + 60) out.push_back({x, y, std::atan2(b.y - a.y, b.x - a.x), std::hypot(b.x - a.x, b.y - a.y), 200, c->kind, false, mix32(int32_t(std::floor(X + x)), int32_t(std::floor(Y + y)), 84)});
+            if (x > -60 && y > -60 && x < size + 60 && y < size + 60) out.push_back({x, y, std::atan2(b.y - a.y, b.x - a.x), std::hypot(b.x - a.x, b.y - a.y), 480, c->kind, false, mix32(int32_t(std::floor(X + x)), int32_t(std::floor(Y + y)), 84)});
             a = b;
         }
     }
@@ -264,6 +266,7 @@ std::vector<World::Front> World::fronts(double X, double Y, double size, const s
         Front& f = out[k];
         const float nx = -std::sin(f.turn), ny = std::cos(f.turn), x = f.x + nx * 2, y = f.y + ny * 2;
         for (auto& e : raw) {
+            if (nx * (e.x0 - x) + ny * (e.y0 - y) < 0 && nx * (e.x1 - x) + ny * (e.y1 - y) < 0) continue;        // before the house
             const float dx = e.x1 - e.x0, dy = e.y1 - e.y0, d = nx * dy - ny * dx;
             if (std::fabs(d) < 1e-3f) continue;
             const float s = ((e.x0 - x) * dy - (e.y0 - y) * dx) / d, r = ((e.x0 - x) * ny - (e.y0 - y) * nx) / d;

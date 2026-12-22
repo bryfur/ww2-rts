@@ -29,7 +29,7 @@ vec4 ground(vec2 p) {
 float noise(ivec2 w, vec2 f, int cell, uint s, float foot) {          // as in terrain.frag, close up
     int period = cell * 256;
     ivec2 q = w + int(s) * ivec2(7919, 4241);
-    return textureLod(sampler2D(noises, REPEAT), (vec2(q - ivec2(floorDiv(q.x, period), floorDiv(q.y, period)) * period) + f) / float(period), 0.0).r;
+    return textureLod(sampler2D(noises, REPEAT), (vec2(q - ivec2(floor(vec2(q) / float(period))) * period) + f) / float(period), 0.0).r;
 }
 #include "meadow.glsl"
 vec2 way(float a) { return vec2(cos(a), sin(a)); }
@@ -42,9 +42,14 @@ void main() {
     vec3 foot = vec3(at + local, s.z * frame.exag - frame.camZ);
     foot.z += dugBy(foot.xy) * frame.exag;
     float d = length(foot);
-    vec4 shares = ground(p);
+    // The same few metres aside as in terrain.frag; no plant stands in water.
+    vec2 spot = part + local;
+    ivec2 whole = world + ivec2(floor(spot));
+    if (dot(ground(p), vec4(1)) < 0.5) return;
+    vec4 shares = ground(p + (vec2(noise(whole, fract(spot), 5, 3u, 0.0), noise(whole, fract(spot), 5, 53u, 0.0)) - 0.5) * 15.0 / tile);
     vec4 near = (textureLod(sampler2DArray(lines, SMOOTH), vec3((p * 256.0 + 1.0) / 258.0, layer), 0.0) * 12.0 - 4.0) * tile / 256.0;       // metres to the edge of border, river, rail, road
     if (min(near.y, min(near.z, near.w)) < 0.35) return;
+    if (near.y < 2.6) shares = vec4(shares.x, 0.0, shares.z, shares.y + shares.w);        // grass along a brook, not corn
     float lot = float(s.crop >> 24) / 255.0;
     bool tilled = shares.y > 0.5;
     if (bareBy(foot.xy) > 0.15 + 0.5 * lot) return;                 // fresh earth round a crater, in a trench

@@ -29,6 +29,7 @@ struct Line {
     uint8_t cls = 0;                    // RoadClass for roads
     uint8_t surface = 0, flags = 0;
     uint8_t town = 0;                   // what the road runs through: 0 open country, 1 village, 2 small town, 3 town, 4 city, 5 heart of a city
+    uint8_t opened = 0;                 // of motorways: the quarter, 1 for the first of 1933; 0: always there. In the file it stands in `town`
     float width = 0;                    // metres
     float start = 0;                    // metres from the start of the whole line to this piece of it
     uint32_t id = 0;                    // the same for all pieces of one line
@@ -42,6 +43,7 @@ struct Crossing {
     uint8_t cls;                        // RoadClass of the road; for RailBridge 0
     float length, width;                // of the deck, metres
     float turn;                         // direction of the upper line, radians anticlockwise from east
+    uint8_t opened = 0;                 // as of the motorway it belongs to; not in the file
 };
 struct Site { double x, y; SiteKind kind; uint32_t people; };
 struct Chunk { std::vector<Line> lines; std::vector<Crossing> crossings; std::vector<Site> sites; };

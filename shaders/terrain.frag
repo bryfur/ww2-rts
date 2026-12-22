@@ -37,7 +37,8 @@ void cover(uint layer, vec2 p, inout vec4 a, inout vec4 b, float w) {
 float noise(ivec2 w, vec2 f, int cell, uint s, float foot) {
     int period = cell * 256;
     ivec2 q = w + int(s) * ivec2(7919, 4241);
-    vec2 uv = (vec2(q - ivec2(floorDiv(q.x, period), floorDiv(q.y, period)) * period) + f) / float(period);
+    float one = 1.0 / float(period);                                // whole periods go, about: the texture repeats, and whole numbers are slow to divide
+    vec2 uv = (vec2(q - ivec2(floor(vec2(q) * one)) * period) + f) * one;
     return textureLod(sampler2D(noises, REPEAT), uv, log2(max(foot * 4.0 / float(cell), 1.0))).r;
 }
 vec2 slope(uint layer, vec2 p, float size) {                        // metres of rise per metre east and north
@@ -77,7 +78,7 @@ vec3 tilled(Field field, ivec2 w, vec2 f, float foot, int style, float n3, float
     earth *= 0.92 + 0.16 * n3;
     bool winter = u < 0.44;
     if (u < 0.64) {
-        float cut = winter ? 7.9 : 8.3, turn_ = winter ? 10.0 : 8.7;                    // harvest; plough
+        float cut = winter ? 7.9 : 8.3, turn_ = winter ? 9.3 + 0.7 * unit(field.id * 71u) : 8.7;        // harvest; plough: rye is sown from the middle of September on. As in src/map/land.hpp, tilth()
         float up = winter ? 0.0 : smoothstep(4.6, 5.6, m);                              // summer corn comes up in May
         if (m >= turn_ || (!winter && m < 4.6)) {
             float sown = winter ? smoothstep(10.7, 11.6, m) : 0.0;
@@ -124,11 +125,17 @@ vec4 edges(uint layer, vec2 p, float size) {                        // metres to
 const int HIGHWAY = 0, MAIN = 1, SECONDARY = 2, MINOR = 3, STREET = 4, TRACK = 5;
 const int CONCRETE = 0, ASPHALT = 1, SETTS = 2, MACADAM = 3, DIRT = 4;
 
+float astray(float foot) { return 15.0 * (1.0 - smoothstep(1.2, 2.0, foot)); }
+
 void main() {
     Tile t = tiles.t[vTile];
     float d = length(vPos);
     float foot = d * frame.pixel;                                   // metres across a pixel, seen square on
     float m = clamp(vMorph, 0.0, 1.0);
+    vec2 local = vP * t.size;
+    ivec2 w = t.world + ivec2(floor(local));
+    vec2 f = fract(local);
+    float n1 = noise(w, f, 211, 1u, foot), n2 = noise(w, f, 37, 2u, foot), n3 = noise(w, f, 5, 3u, foot);
     vec4 a = vec4(0), b = vec4(0);
     vec2 g = vec2(0);
     vec4 near = vec4(0);                                            // metres to the edge of border, river, rail, road
@@ -148,25 +155,29 @@ void main() {
     else mark = texelFetch(marks, ivec3(ivec2(pp * 256.0 + 1.0), t.parentLayer), 0).rg;
     float total = dot(a, vec4(1)) + dot(b, vec4(1));
     a /= total; b /= total;
+    if (foot < 2.0 && m < 0.99) {                                   // no edge of a wood or a field runs along the squares of the land cover: look a few metres aside. Water stays where it is. As in cover.vert
+        vec4 c = vec4(0), d_ = vec4(0);
+        float paved = city;
+        city = 0.0;
+        cover(t.layer, vP + (vec2(n3, noise(w, f, 5, 53u, foot)) - 0.5) * astray(foot) / t.size, c, d_, 1.0);
+        if (c.x < 0.01) { float dry = 1.0 - a.x; a = vec4(a.x, c.yzw * dry), b = d_ * dry, city *= dry; } else city = paved;
+    }
+    float open_ = a.x;                                               // water by the cover alone: fades within a cell of the bank
     if (foot < 60.0) {                                              // rivers and brooks, with an even edge
         float wet = 1.0 - smoothstep(-0.5, 0.5, near.y / max(foot, 0.3) - 0.3);
         a *= 1.0 - wet; b *= 1.0 - wet; a.x += wet;
     }
-    vec2 local = vP * t.size;
-    ivec2 w = t.world + ivec2(floor(local));
-    vec2 f = fract(local);
 
     // Whose land. One value per kilometre; the drawn border hides the steps.
-    ivec2 cell = (w - MAP_ORIGIN) / 1000;
+    ivec2 cell = ivec2(vec2(w - MAP_ORIGIN) * 0.001);
     uint own = texelFetch(owners, clamp(cell, ivec2(0), ivec2(8191)), 0).r;
 
-    uvec2 land = texelFetch(lands, clamp((w - MAP_ORIGIN) / 2000, ivec2(0), ivec2(4095)), 0).rg;
+    uvec2 land = texelFetch(lands, clamp(cell / 2, ivec2(0), ivec2(4095)), 0).rg;
     int style = int(land.r & 7u), fieldKind = int(land.r >> 3 & 3u), divide = int(land.r >> 5 & 3u);
     float needles = float(land.g) / 255.0;
     float high_ = (vPos.z + frame.camZ) / max(frame.exag, 0.01);    // metres above the sea
 
     // Colours of the ground.
-    float n1 = noise(w, f, 211, 1u, foot), n2 = noise(w, f, 37, 2u, foot), n3 = noise(w, f, 5, 3u, foot);
     float n0 = noise(w, f, 5200, 4u, foot);
     float vary = 0.82 + 0.36 * mix(n0, mix(n1, mix(n2, n3, 0.3), 0.5), 0.6);
     float close = 1.0 - smoothstep(5.0, 20.0, foot), steep = length(g);
@@ -260,7 +271,7 @@ void main() {
             if (near.y > 60.0 * t.size / 1024.0) ground = mix(ground, srgb(vec3(0.70, 0.63, 0.49)) * (0.9 + 0.2 * n3), min(1.0, sea * 1.6) * (steep < 0.5 ? 0.9 : 0.3) * (1.0 - a.w));
         }
         float bank = 1.0 - smoothstep(0.3, 3.0 + 3.0 * n2, near.y);
-        ground = mix(ground, srgb(mix(vec3(0.36, 0.33, 0.22), vec3(0.31, 0.37, 0.17), step(0.45, n2))), bank * 0.7 * (1.0 - smoothstep(1.5, 5.0, foot)));
+        ground = mix(ground, srgb(mix(vec3(0.34, 0.32, 0.20), vec3(0.29, 0.37, 0.15), smoothstep(0.3, 0.5, n2 * 0.5 + n3 * 0.5))) * (0.85 + 0.3 * n3), bank * 0.9 * (1.0 - smoothstep(1.5, 5.0, foot)));        // rank grass, and mud where cattle drink
     }
 
     // What was dug or blown out of it: earth from below, blacker where it burned.
@@ -335,7 +346,7 @@ void main() {
     if (a.x > 0.001) {
         vec3 view = normalize(vPos);
         vec3 wn = vec3(0, 0, 1);
-        bool sea = abs(high_) < 0.6 && near.y > min(20.0, t.size * 7.9 / 256.0);         // distances to rivers end at 8 cells, 16 m close up
+        bool sea = abs(high_) < 0.3 && near.y > min(20.0, t.size * 7.9 / 256.0);         // distances to rivers end at 8 cells, 16 m close up
         float foam = 0.0;
         if (foot < 6.0) {
             float s = frame.time;
@@ -352,13 +363,18 @@ void main() {
         vec3 r = reflect(view, wn);
         float fres = 0.02 + 0.98 * pow(max(1.0 - max(dot(-view, wn), 0.0), 0.0), 5.0);
         // Rivers carry silt; where one meets the sea it thins out over some hundred metres.
-        float silt = max(smoothstep(0.1, 0.65, abs(high_)), 0.45 * (1.0 - smoothstep(0.0, min(20.0, t.size * 7.9 / 256.0), near.y)) * (0.6 + 0.8 * n1));
+        float silt = max(smoothstep(0.1, 0.45, abs(high_)), 0.6 * (1.0 - smoothstep(-3.0, 1.0, near.y)));       // a river's line ends where the sea begins
         vec3 deep = mix(srgb(mix(vec3(0.17, 0.29, 0.36), vec3(0.20, 0.34, 0.40), n0)), srgb(mix(vec3(0.20, 0.27, 0.28), vec3(0.24, 0.30, 0.27), n1)), min(silt, 1.0));
         deep = mix(deep, srgb(mix(vec3(0.21, 0.33, 0.41), vec3(0.24, 0.37, 0.44), n0)), smoothstep(12.0, 60.0, foot));
         vec3 sky_ = skyColour(normalize(vec3(r.xy, abs(r.z) + 0.02)));
         vec3 water = mix(deep * (0.45 + 0.55 * light), min(sky_, vec3(1.6)), fres * (1.0 - high));
+        if (foot < 5.0 && open_ < 1.0) {                            // by the banks, and all across a brook, one sees the bed
+            float shoal = (1.0 - smoothstep(0.35, 0.95, open_ + 0.3 * (n2 - 0.5))) * (1.0 - foot / 5.0);
+            vec3 bed = srgb(mix(vec3(0.36, 0.32, 0.23), vec3(0.50, 0.45, 0.33), smoothstep(0.35, 0.65, n3))) * (0.8 + 0.4 * (foot < 0.35 ? noise(w, f, 1, 52u, foot) : 0.5));
+            water = mix(water, bed * light * (1.0 - 0.3 * silt), shoal * 0.62 * (1.0 - fres));
+        }
         water = mix(water, vec3(0.80, 0.84, 0.86) * light, foam);
-        float frozen = smoothstep(0.35, 0.8, sky.b) * float(!sea || abs(high_) > 0.6);          // rivers and lakes under ice, with snow on it
+        float frozen = smoothstep(0.35, 0.8, sky.b) * float(!sea);          // rivers and lakes under ice, with snow on it
         water = mix(water, mix(srgb(vec3(0.58, 0.65, 0.68)), vec3(0.76, 0.79, 0.84), white * smoothstep(0.3, 0.6, n1)) * light, frozen * 0.92);
         col = mix(col, water, smoothstep(0.25, 0.75, a.x));
     }

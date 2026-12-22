@@ -1,0 +1,13 @@
+# What France buys abroad, as ../routes.tsv.
+id	name	good	from	until	jan	feb	mar	apr	may	jun	jul	aug	sep	oct	nov	dec	price	free	pay	open	sea	blockade	source	note
+coal_britain	British, Polish and Belgian coal	coal			900	900	900	900	900	900	900	900	900	900	900	900	22	300	0	1	coal_uk_france		BGS	18.6 Mt of coal and 2.6 of coke in 1936 from all; how it divides is ours
+coal_ruhr	Coal and coke of the Ruhr	coal			880	880	880	880	880	880	880	880	880	880	880	880	24	0	0	1			BGS	The furnaces of Lorraine live on it; paid in goods, by clearing. It ends with a war against Germany
+petrol	Petrol and crude from overseas	petrol			240	240	240	240	240	240	240	240	240	240	240	240	62	900	0	1	uk_atlantic		BGS	6,009 kt of crude and 584 of petrol in 1936
+oil_iraq	Oil from Iraq	fueloil			145	145	145	145	145	145	145	145	145	145	145	145	30	300	0	1	iraq_oil		BGS	
+gasoil	Gas oil	diesel			70	70	70	70	70	70	70	70	70	70	70	70	46	900	0	1	uk_atlantic		ours	
+avgas	Aviation spirit from America	avgas			5	5	5	5	5	5	5	5	5	5	5	5	130	1000	0	1	uk_atlantic		ours	
+copper	Copper	copper			10.3	10.3	10.3	10.3	10.3	10.3	10.3	10.3	10.3	10.3	10.3	10.3	449	700	0	1	uk_atlantic		BGS	123 kt in 1936, 108 in 1938
+rubber	Rubber from Indochina	rubber			5.6	5.6	5.6	5.6	5.6	5.6	5.6	5.6	5.6	5.6	5.6	5.6	800	200	0	1	uk_south		STJB57	67 kt in 1936
+grain	Grain from North Africa	grain			136	136	136	136	136	136	136	136	136	136	136	136	95	160	0	1	fra_africa		STJB57	1,635 kt in 1936
+curtiss	Curtiss fighters	hawk75	1938-12		20	20	20	20	20	20	20	20	20	20	20	20	120000	1000	0	1	uk_atlantic		CHAPMAN	100 ordered in May 1938, more in December
+martin	American bombers	db7	1939-10		30	30	30	30	30	30	30	30	30	30	30	30	300000	1000	0	1	uk_atlantic		CHAPMAN	341 Martin and 370 Douglas ordered

@@ -159,6 +159,7 @@ struct Data {
     std::vector<std::string> robbed;            // whose goods are seized: Economy::seize() names one by its place here
     std::vector<Pipeline> pipeline;
     std::vector<Cohort> cohorts;
+    Curve market;                               // before a war: what the home market orders of the steelworks, thousandths of what they could make; none: all
     Curve money;                                // history's Policy::money, which exports and invisibles were earned with
     Curve exports, invisibles, invisiblesFree, income;      // before the war, thousands of Reichsmark a month: what exports earn, what debts and services take (in clearing, in free currency), what the state has for its forces
     Curve productivity, copperShell, copperArms, steelShell, foreign, harvest, railWeather, camps, labour;    // camps: prisoners held, for the report alone; labour: young men in the labour service
@@ -277,6 +278,7 @@ struct Month {                                  // the books of one month, the s
     int64_t arms[kKinds] = {}, gold = 0;        // the same: weapons in pieces; gold and foreign currency, thousands of Reichsmark
     int64_t robbed = 0;                         // from whom: bits by Data::robbed
     int64_t money = 1000;                       // Policy::money of that month: what turns Reichsmark into the money of the day
+    int64_t week = 48;                          // hours
     int64_t lootedWagons = 0, lootedLocomotives = 0;            // since the war began
     int64_t occupied[kPlants] = {};             // thousandths of the capacity that stands in works taken from others
     int64_t food[kLands] = {}, mouths = 0;     // taken from others this month, by Data::lands; what Germany, its forces and its workers would eat

@@ -521,6 +521,8 @@ void Economy::materials(int dim) {
     for (size_t r = 0; r < work_.size(); ++r) if (D.regions[r].held > 0) home += int64_t(D.regions[r].share[OreMines]) * work_[r] / 1000;
     const int64_t lean = mul(part(D.capacity[OreMines], home) + capacity_[OreMines] - D.capacity[OreMines], 1000, std::max<int64_t>(1, part(capacity(Steelworks), D.get("ore_per_steel"))));
     steelwork = part(steelwork, 1000 - part(std::clamp<int64_t>(lean - D.get("lean_ore"), 0, 500), D.get("lean_loss")));
+    // Before a war the works make what is ordered: what the market takes, and on top of it the state's arms, which lift them out of a slump.
+    if (peace_.on && !D.market.at.empty()) steelwork = std::min(steelwork, (part(D.capacity[Steelworks], D.market(now_.month)) + mul(sum(order_, ForShips + 1), 1000, D.get("rolled"))) / dim);
     int64_t oilwork = part(capacity(Synthetic) / dim, hands);
     int64_t wants[4] = {D.get("coal_power") / dim, part(steelwork, D.get("coal_per_steel")) + part(oilwork, D.get("coal_per_oil")), D.get("coal_export") / dim, stoves}, got[4];
     static const int first[4] = {1000, 800, 500, 300};
@@ -599,9 +601,10 @@ void Economy::materials(int dim) {
 void Economy::shops(int dim) {
     const Data& D = *data;
     int64_t skilled = workers(Arms) - green_ / 2;
-    int64_t hands = std::min<int64_t>(std::max<int64_t>(1000, hours()), mul(hours(), skilled, std::max<int64_t>(1, needFloor())));       // a longer week is more from the same bench
+    // A bench stands still when its man goes home: a shorter week is less from every shop. Mines and furnaces work round the clock and take more men instead.
+    int64_t hands = std::min<int64_t>(1000, mul(1000, skilled, std::max<int64_t>(1, needFloor())));
     int64_t pace = part(part(part(hands, 1000 - slack()), power_), haul());
-    pace = part(part(pace, D.productivity(now_.month)), std::min(1000, region(kPlants)));
+    pace = part(part(part(pace, hours()), D.productivity(now_.month)), std::min(1000, region(kPlants)));
     const int64_t all = sum(floor_, kShops);
     Limit idle = hands < 960 ? ByLabour : power_ < 960 ? ByCoal : ByFloor;
     auto use = [&](Mat m, int64_t kg) { stock_[m] -= kg, now_.used[m] += kg; };
@@ -985,7 +988,7 @@ void Economy::fill(Month& m) const {
     std::copy(service_, service_ + kServices, m.service);
     m.railWant /= 1000, m.railDone /= 1000, m.ration = ration_, m.comfort = comfort_, m.machines = int32_t(machines_), m.stores = int32_t(stores_);
     m.hands[0] = needFloor(), m.hands[1] = needBase();
-    m.earned = trades() ? peace_.earned : 0, m.exchange = peace_.exchange, m.money = policy.money, m.idle = peace_.idle, m.reserve = reserve(), m.outlay = peace_.outlay, m.debt = peace_.debt, m.prices = peace_.prices;
+    m.earned = trades() ? peace_.earned : 0, m.exchange = peace_.exchange, m.money = policy.money, m.week = policy.week, m.idle = peace_.idle, m.reserve = reserve(), m.outlay = peace_.outlay, m.debt = peace_.debt, m.prices = peace_.prices;
     for (int k = 0; k < kAbroad; ++k) {
         m.spent[k] = peace_.spent[k][Free] + peace_.spent[k][Clearing], m.wanted[k] = peace_.want[k][Free] + peace_.want[k][Clearing];
         m.freeSpent[k] = peace_.spent[k][Free], m.freeWanted[k] = peace_.want[k][Free];

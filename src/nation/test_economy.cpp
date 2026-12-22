@@ -695,6 +695,33 @@ int main(int, char** argv) {
         check(m.divisions > 90 && m.steel > 1200000000 && m.men > 4000000 && m.armour > 2500 && m.squadrons > 2500 && m.reserve == 0, say("Germany as others see it: %.0f divisions, %.0f tanks", m.divisions, double(m.armour)));
     }
 
+    // France in peace, 1936. Its steel and its gold are put in (the market of the steelworks, the invisibles); what counts is what other answers do.
+    {
+        Files c;
+        std::string why;
+        check(load(folder + "/../countries/FR/economy", c, why, "1936-01-01"), "FR 1936: " + why);
+        const int war = dayOf({1939, 9, 1});
+        auto other = [&](const std::string& key, int64_t v, int from = 0) { return run(c, war, [&](Economy& x) { if (!key.empty() && x.today() >= from) set(x.policy, *c.data, key, v); }); };
+        auto sum = [&](const Economy& x, const char* series, int from, int to) { double all = 0; for (int m = from; m <= to; ++m) if (auto* q = x.month(m)) { double v = 0; value(x, *q, series, v), all += v; } return all; };
+        auto month = [](int y, int m) { return monthOf(dayOf({y, m, 1})); };
+        const Economy e = other("", 0), franc = other("money", 1000), work = other("week", 48), rest = other("week", 40, dayOf({1938, 9, 1}));
+        check(e.peace() && e.trades() && c.data->names.rate < 7, "France of 1936 is at peace and buys abroad, and counts in francs of that year");
+        check(franc.now().exchange < e.now().exchange - 2000000 && sum(franc, "exports", month(1937, 1), month(1938, 12)) < sum(e, "exports", month(1937, 1), month(1938, 12)) * .9,
+            say("a franc that is not devalued: gold left %.0f, not %.0f million Reichsmark", double(franc.now().exchange) / 1000, double(e.now().exchange) / 1000));
+        check(sum(rest, "aircraft", month(1939, 1), month(1939, 8)) < sum(e, "aircraft", month(1939, 1), month(1939, 8)) * .97, say("forty hours to the end: aircraft of 1939 %.0f, not %.0f", sum(rest, "aircraft", month(1939, 1), month(1939, 8)), sum(e, "aircraft", month(1939, 1), month(1939, 8))));
+        check(sum(work, "comfort", month(1937, 3), month(1938, 8)) < sum(e, "comfort", month(1937, 3), month(1938, 8)), "and those who went on for forty-eight live worse");
+        const Economy arms = run(c, war, [&](Economy& x) { if (x.today() >= dayOf({1936, 9, 7})) for (auto& [k, v] : {std::pair{"steel.tanks", 60}, {"floor.tanks", 90}, {"steel.building", 380}, {"invest.floor", 900}}) set(x.policy, *c.data, k, v); });
+        check(sum(arms, "tanks", month(1937, 1), month(1939, 8)) > sum(e, "tanks", month(1937, 1), month(1939, 8)) * 1.5 && sum(arms, "steel", month(1938, 1), month(1938, 12)) > sum(e, "steel", month(1938, 1), month(1938, 12)),
+            say("credits for tanks in 1936: %.0f until the war, not %.0f, and the works of 1938 have more to do", sum(arms, "tanks", month(1937, 1), month(1939, 8)), sum(e, "tanks", month(1937, 1), month(1939, 8))));
+        std::printf("France 1936 to 1939: tanks %.0f, with credits %.0f; aircraft of 1939 %.0f, at forty hours %.0f, at 48 throughout %.0f; gold %.0f, without devaluation %.0f; steel of 1938 %.0f, with credits %.0f.\n", sum(e, "tanks", month(1936, 1), month(1939, 8)), sum(arms, "tanks", month(1936, 1), month(1939, 8)),
+            sum(e, "aircraft", month(1939, 1), month(1939, 8)), sum(rest, "aircraft", month(1939, 1), month(1939, 8)), sum(work, "aircraft", month(1939, 1), month(1939, 8)), double(e.now().exchange) / 1000, double(franc.now().exchange) / 1000, sum(e, "steel", month(1938, 1), month(1938, 12)), sum(arms, "steel", month(1938, 1), month(1938, 12)));
+        Economy copy;
+        check(copy.load(e.save(), c.data) && copy.hash() == e.hash(), "FR 1936: saved");
+        std::string all;
+        for (auto& m : e.months()) for (auto& l : e.report(m)) { if (l.rfind("From the record", 0) == 0) break; if (l != c.data->names.weak) all += l + "\n"; }
+        check(all.find("German") == std::string::npos && all.find("Reichsmark") == std::string::npos && all.find("Jew") == std::string::npos && all.find("Reichsbank") == std::string::npos, "FR 1936: its report speaks of itself");
+    }
+
     // Every figure names a source that is listed.
     {
         std::set<std::string> keys;

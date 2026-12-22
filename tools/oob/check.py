@@ -452,6 +452,7 @@ ROLES = {"command", "staff", "fighter", "heavy fighter", "night fighter", "dive 
 AIR_TOTALS = [
     ("Germany", {"transport"}, 3500, 4300, "the list itself; most histories give about 4,000 front-line aircraft"),
     ("Poland", set(), 380, 440, "about 400 with the army and the two brigades in most histories"),
+    ("Slovakia", set(), 90, 160, "73 Letov Š-328 and some 80 Avia B-534 taken over in March 1939, less the losses against Hungary"),
     ("United Kingdom", set(), 1500, 2100, "about 1,900 first-line aircraft, a part of them overseas"),
     ("France", set(), 1200, 1900, "about 1,400 front-line aircraft in metropolitan France and North Africa"),
     ("Soviet Union", set(), 5500, 7500, "no total found for the western districts alone; the range is ours"),

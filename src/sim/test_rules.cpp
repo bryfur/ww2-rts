@@ -171,6 +171,25 @@ static void orders() {
         check(b.companies[1].seen < 300 && b.companies[1].men == b.companies[1].start, "nobody shoots at what a patrol reported");
     }
     check(found == 1, "patrols find an enemy nobody can see, and only patrols do");
+    // Rounds, for whoever draws and sounds the fight: more the nearer, none from who is silent, and the beats add up to the minute.
+    int fired[2] = {};
+    for (int far = 0; far < 2; ++far) {
+        b = field();
+        b.add("German rifle company", "g", 0, 2000, 4000, 500, 0), b.add("Polish rifle company", "p", 1, far ? 2450 : 2150, 4000, 500, 0);
+        b.companies[0].seen = b.companies[1].seen = 1000;
+        b.step(), b.step();
+        Company& g = b.companies[0];
+        check(g.fired && b.rounds(0, 0) >= 0, "a company in a fight fires");
+        g.suppression = 0;
+        for (b.beat = 0; b.beat < b.beats; ++b.beat) fired[far] += b.rounds(0, 0);
+        b.beat = 0;
+        const float d = float(b.companies[1].x - g.x) / 10, want = float(g.arms[0]) * weapons[types[g.type].group[0].weapon].rate * (d < 400 ? 0.5f - 0.3f * d / 400 : 0.2f - 0.12f * (d - 400) / 800);
+        check(std::abs(float(fired[far]) - want) <= 1, "the beats of a minute add up to it");
+        g.fired = false;
+        check(b.rounds(0, 0) == 0, "who does not fire has no rounds");
+    }
+    check(fired[0] > fired[1] * 3 / 2, "and at 150 m more than at 450");
+    printf("     a rifle company's rifles: %d rounds a minute at 150 m, %d at 450\n", fired[0], fired[1]);
     // Who marches into an enemy goes to ground; who attacks goes in; and when the way is free the march goes on.
     for (Order o : {Order::Move, Order::Assault}) {
         b = field();

@@ -26,6 +26,7 @@ struct Weapon {
     int least;                      // nearer than this it cannot fire over a hill
     bool smoke;                     // has smoke shells
     float shell = 0;                // kilograms of what it throws; 0: bullets, or not known
+    float rate = 0;                 // rounds a minute at a good target; small arms only, and only for rounds()
 };
 struct Vehicle { const char* name; float front, side; int road, cross, crew, weapon, gun; };      // km/h; -1 for no gun
 
@@ -350,6 +351,9 @@ public:
     void pulse();                                               // one beat
     int since() const { return tick - begins; }
     int seconds() const { return tick * 60 + beat * 60 / beats; }
+    // How many rounds one kind of weapon of a company fires in this beat, for the picture and the sound; the fighting does not count
+    // rounds. slot: 0 to kGroups - 1 its weapons on foot, then for each kind of vehicle the machine guns and the gun.
+    int rounds(int company, int slot) const;
     uint64_t hash(bool shelled = true) const;                   // of everything that matters, whatever the order of companies. shelled: `torn` too, which changes nothing
     // Everything but the ground. load() wants the same ground in place, and refuses damaged bytes without harm.
     std::vector<uint8_t> save() const;

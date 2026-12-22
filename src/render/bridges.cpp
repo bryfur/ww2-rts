@@ -78,7 +78,7 @@ void Bridges::prepare(double x, double y, double dist) {
             if (b.vertices.size() > 900000) break;
             const auto first = uint32_t(b.vertices.size());
             makeBridge(r, b.vertices);
-            b.items.push_back({r.x, r.y, r.length, first, uint32_t(b.vertices.size()) - first});
+            b.items.push_back({r.x, r.y, r.length, first, uint32_t(b.vertices.size()) - first, r.id});
             b.things.push_back({0, 0, r.deck, 128, 0, uint8_t(r.id * 2654435761u >> 24), kBridgeKind});
         }
         if (reach < 2500) {
@@ -107,14 +107,30 @@ void Bridges::prepare(double x, double y, double dist) {
 }
 
 void Bridges::draw(const Pipeline& p, Textures land, double eyeX, double eyeY, float farthest) const {
-    if (!vertices_) return;
-    gpu_->use(p, {&things_, &vertices_}, {land});
-    for (uint32_t i = 0; i < now_.items.size(); ++i) {
+    if (!vertices_ && falling.empty()) return;
+    if (vertices_) gpu_->use(p, {&things_, &vertices_}, {land});
+    for (uint32_t i = 0; vertices_ && i < now_.items.size(); ++i) {
         const Item& t = now_.items[i];
         const double d = std::hypot(t.x - eyeX, t.y - eyeY);
         if (d > farthest + t.size || d > 400 + t.size * 160) continue;          // small ones are gone sooner
+        if (t.id && std::any_of(falling.begin(), falling.end(), [&](const Fall& f) { return f.id == t.id; })) continue;
         const struct { float x, y, size, fade; } push{float(t.x - eyeX), float(t.y - eyeY), 0, 1};
         gpu_->constants(push);
         gpu_->draw(t.count, 1, t.first, i);
+    }
+    static thread_local std::vector<ShapeVertex> shape;
+    for (const Fall& f : falling) {
+        map::Bridge b;
+        if (!world_->bridge(f.id, b)) continue;
+        b.state = map::BridgeState::Blown;
+        shape.clear(), makeBridge(b, shape, f.down);
+        auto v = gpu_->alloc<ShapeVertex>(shape.size());
+        auto t = gpu_->alloc<map::Thing>(1);
+        std::memcpy(v.map, shape.data(), shape.size() * sizeof(ShapeVertex));
+        *t.map = {0, 0, b.deck, 128, 0, uint8_t(b.id * 2654435761u >> 24), kBridgeKind};
+        gpu_->use(p, {&t.buffer, &v.buffer}, {land});
+        const struct { float x, y, size, fade; } push{float(b.x - eyeX), float(b.y - eyeY), 0, 1};
+        gpu_->constants(push);
+        gpu_->draw(uint32_t(shape.size()), 1, v.first, t.first);
     }
 }

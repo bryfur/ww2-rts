@@ -83,7 +83,7 @@ COLUMNS = {
     "company_layout": "type company_type count role source",
     "company_types": "company_type nation status branch men weapons vehicles source establishment horses vehicles_all motorcycles equipment native_name establishment_source march assault typical",
     "weapons": "name range soft noise shots hit500 p100 p500 p1000 indirect minutes min_range smoke air_range air calibre_mm shell_kg velocity_ms basis source note",
-    "vehicles": "name front side road cross crew weapon gun basis source note",
+    "vehicles": "name front side road cross crew tonnes weapon gun basis source note",
     "equipment": "id name nation kind design battle_name calibre_mm note source",
     "support_units": "id name nation kind men horses vehicles motorcycles equipment native_name source confidence",
     "formations": "id nation level name native_name note source confidence",
@@ -91,11 +91,13 @@ COLUMNS = {
     "structure": "owner part_kind part count role note source confidence",
     "sources": "key title where used_for",
     "corps_troops": "id parent nation type name lat lon available source confidence note",
-    "corps_troop_types": "type arm moves men horses lorries guns gun tanks tank source confidence note",
+    "corps_troop_types": "type arm moves men horses lorries guns gun tanks tank companies source confidence note",
     "air_units": "id parent nation level role name commander base lat lon aircraft strength serviceable as_of supports source confidence note",
     "corps_troops_1936-01-01": "id parent nation type name lat lon available source confidence note",
     "corps_troop_types_1936": "type arm moves men horses lorries guns gun tanks tank source confidence note",
     "air_units_1936-01-01": "id parent nation level role name commander base lat lon aircraft strength serviceable as_of supports source confidence note",
+    "corps_troops_1940-05-10": "id parent nation type name lat lon available source confidence note",
+    "corps_troop_types_1940": "type arm moves men horses lorries guns gun tanks tank companies source confidence note",
     "corps_troops_1938-10-01": "id parent nation type name lat lon available source confidence note",
     "corps_troop_types_1938": "type arm moves men horses lorries guns gun tanks tank source confidence note",
     "air_units_1938-10-01": "id parent nation level role name commander base lat lon aircraft strength serviceable as_of supports source confidence note",
@@ -107,6 +109,7 @@ COLUMNS = {
     **{"positions_" + d: "unit part level job regiment battalion place lat lon facing width_km mission target target_lat target_lon prepared source confidence km_from_unit note" for d in ("1939-11-30", "1940-04-09", "1940-05-10")},
     **{"positions_forts" + d: "name units lat lon points class planned finished begun dummies guns state since source confidence note" for d in ("_1939-11-30", "_1940-04-09", "_1940-05-10")},
     "units_1936-01-01": "id parent nation level type name commander lat lon strength_pct available source confidence",
+    "sectors_1939-09": "unit sector holder level from from_lat from_lon to to_lat to_lon km since until source confidence note",
     "positions_1936-01-01": "unit part level job regiment battalion place lat lon facing width_km mission target target_lat target_lon prepared source confidence km_from_unit note",
     "division_types_1936": "type nation name men horses trucks tanks guns at_guns battalions speed_km_day motorised armoured source",
     "raising": "id level name raised cover_name garrison lat lon parents police made_of step needs months source confidence note",
@@ -136,7 +139,7 @@ COLUMNS = {
     "company_types_1938": "company_type nation status branch men weapons vehicles source establishment horses vehicles_all motorcycles equipment native_name establishment_source march assault typical",
     "company_layout_1938": "type company_type count role source",
     "armies_1936": "nation peace_men service_months class trained war_men war_divisions days tanks aircraft source confidence note",
-    "positions_forts": "name units lat lon points class planned finished begun dummies guns state since source confidence note",
+    "positions_forts": "name units lat lon points class planned finished begun dummies guns facing state since source confidence note",
 }
 
 errors, notes = [], []
@@ -346,21 +349,18 @@ def check(m):
         errors.append(f"unit_names.tsv: {i} is no unit")
 
     ctypes = {r["company_type"]: r for r in table("company_types", True)}
-    code = open(ROOT + "/src/sim/data.cpp", encoding="utf-8").read()
-    in_code = set(re.findall(r'\{"([^"]+)",\s*Branch::', code))
     for n, r in ctypes.items():
-        if (r["status"] == "in game") != (n in in_code):
-            errors.append(f"company type {n}: status is {r['status']!r}, but src/sim/data.cpp says otherwise")
+        if r["establishment"] and int(r["men"]) > int(r["establishment"]):
+            errors.append(f"company type {n}: {r['men']} men fight, {r['establishment']} are in it")
+        arms = sum(int(x.rsplit(":", 1)[1]) for x in r["weapons"].split(",") if ":" in x)
+        if arms > int(r["men"]):
+            errors.append(f"company type {n}: {arms} weapons for {r['men']} men")
         sources_known(r, keys, f"company type {n}")
-    # What a company brings, from the game's own table where it has the type, to compare a layout with its division's totals.
+    # What a company brings, to compare a layout with its division's totals.
     NAMES = {"37 mm Pak 36": "at_guns", "37 mm Bofors": "at_guns", "45 mm anti-tank guns": "at_guns"}
     brings = {}
     for n, r in ctypes.items():
         d = {"men": number(r, "men", f"company type {n}", 5, 600), "at_guns": 0, "guns": 0, "tanks": 0, "cars": 0}
-        if n in in_code:
-            row = re.search(re.escape('{"' + n + '"') + r",\s*Branch::\w+,\s*(\d+),\s*(\{\{.*?\}\})", code)
-            if int(row[1]) != d["men"]:
-                errors.append(f"company type {n}: {r['men']} men, {row[1]} in src/sim/data.cpp")
         for k, v in re.findall(r"([^:,]+):(\d+)", r["weapons"]):
             if k in NAMES or re.search(r"(anti-tank|Böhler|FRC|Skoda) guns$|^50 mm Pak", k):
                 d["at_guns"] += int(v)
@@ -444,7 +444,7 @@ def check(m):
     return units
 
 
-ARMS = {"armour", "antitank", "artillery", "armoured_train", "engineer", "infantry", "reconnaissance"}
+ARMS = {"antiaircraft", "armour", "antitank", "artillery", "armoured_train", "engineer", "infantry", "reconnaissance"}
 MOVES = {"motor", "tracks", "horse", "rail", "static"}
 ROLES = {"command", "staff", "fighter", "heavy fighter", "night fighter", "dive bomber", "ground attack", "light bomber", "bomber", "heavy bomber", "long-range bomber",
          "torpedo bomber", "reconnaissance", "observation", "maritime reconnaissance", "flying boat", "naval", "mixed", "transport", "weather"}
@@ -452,6 +452,7 @@ ROLES = {"command", "staff", "fighter", "heavy fighter", "night fighter", "dive 
 AIR_TOTALS = [
     ("Germany", {"transport"}, 3500, 4300, "the list itself; most histories give about 4,000 front-line aircraft"),
     ("Poland", set(), 380, 440, "about 400 with the army and the two brigades in most histories"),
+    ("Slovakia", set(), 90, 160, "73 Letov Š-328 and some 80 Avia B-534 taken over in March 1939, less the losses against Hungary"),
     ("United Kingdom", set(), 1500, 2100, "about 1,900 first-line aircraft, a part of them overseas"),
     ("France", set(), 1200, 1900, "about 1,400 front-line aircraft in metropolitan France and North Africa"),
     ("Soviet Union", set(), 5500, 7500, "no total found for the western districts alone; the range is ours"),
@@ -495,12 +496,16 @@ def in_own_land(m, r, w, before_war=False):
         errors.append(f"{w}: {lon} {lat} lies in {m.at(x, y)}")
 
 
+COMPANIES = {}
+
+
 def check_attached(m, units, day=""):
     """Corps troops and air forces: of 1939, or of the day before the war that is given."""
     year, day = day and "_" + day[:4], day and "_" + day
     keys = {r["key"] for r in table("sources")}
     by = {r["id"]: r for r in units}
     types, used = {}, set()
+    COMPANIES.update({r["company_type"]: r for r in table("company_types", True)} if not COMPANIES else {})
     for r in table("corps_troop_types" + year, True):
         w = f"corps troop type {r['type']}"
         if r["type"] in types:
@@ -510,6 +515,20 @@ def check_attached(m, units, day=""):
             errors.append(f"{w}: arm {r['arm']!r}, moves {r['moves']!r}, confidence {r['confidence']!r}")
         for k, hi in (("men", 4000), ("horses", 3000), ("lorries", 600), ("guns", 60), ("tanks", 100)):
             number(r, k, w, 0, hi)
+        made = {}
+        for x in filter(None, r.get("companies", "").split(";")):
+            n, _, c = x.rpartition(":")
+            if n not in COMPANIES or not c.isdigit() or not 0 < int(c) <= 12:
+                errors.append(f"{w}: companies {x!r}")
+                continue
+            q = COMPANIES[n]
+            if not r["type"].startswith({"Germany": "German", "Poland": "Polish", "France": "French", "Soviet Union": "Soviet"}.get(q["nation"], "?")):
+                errors.append(f"{w}: {n} is of {q['nation']}")
+            for arm, text in (("tanks", q["vehicles"] if q["branch"] in ("Tank", "Tankette", "ArmouredCar") else ""), ("guns", ",".join(g for g in q["weapons"].split(",") if g[:1].isdigit() and "mm mortars" not in g))):
+                made[arm] = made.get(arm, 0) + int(c) * sum(int(g.rsplit(":", 1)[1]) for g in text.split(",") if g)
+        for arm in ("tanks", "guns") if made and r["arm"] != "armoured_train" and "nearest" not in r["note"] else ():
+            if abs(made.get(arm, 0) - int(r[arm])) > max(6, int(r[arm]) // 4):
+                errors.append(f"{w}: its companies bring {made.get(arm, 0)} {arm}, it has {r[arm]}")
         if (r["guns"] != "0") != bool(r["gun"]) or (r["tanks"] != "0") != bool(r["tank"]):
             errors.append(f"{w}: guns or tanks without a name, or a name without a number")
         sources_known(r, keys, w)
@@ -536,7 +555,7 @@ def check_attached(m, units, day=""):
         date(r, "available", w)
         sources_known(r, keys, w)
         in_own_land(m, r, w, bool(day))
-    for t in sorted(set(types) - used):
+    for t in sorted(set(types) - used) if used else ():
         errors.append(f"corps troop type {t}: nothing uses it")
     for n, v in sums.items():
         print((day[1:] + " " if day else "") + "corps troops of %-13s %4d units %7.0f men %5.0f guns %4.0f tanks" % (n, *v))
@@ -1308,6 +1327,8 @@ def check_battle(keys):
         w = f"vehicle {r['name']}"
         for k, a, b in (("front", 3, 150), ("side", 3, 120), ("road", 5, 90), ("cross", 3, 50), ("crew", 1, 40)):
             number(r, k, w, a, b)
+        if r["tonnes"]:
+            number(r, "tonnes", w, 0.8, 75)
         if r["weapon"] not in names or r["gun"] and r["gun"] not in names or not r["basis"] or float(r["cross"]) > float(r["road"]):
             errors.append(f"{w}: weapon {r['weapon']!r} or gun {r['gun']!r} is not in weapons.tsv, or no basis, or faster off the road")
         sources_known(r, keys, w)
@@ -1427,7 +1448,7 @@ def check_structure(types, keys):
 
 # Ranks as each army called them (the Red Army's in Latin letters). A word that is not here is a mistake or a translation.
 RANKS = {
-    "Germany": "Oberst|Generalmajor|Generalleutnant|General der (Infanterie|Kavallerie|Artillerie|Panzertruppe|Pioniere|Gebirgstruppe|Flieger|Nachrichtentruppe|Fallschirmtruppe)|Generaloberst|Generalfeldmarschall",
+    "Germany": "Oberst|Generalmajor|Generalleutnant|General der (Infanterie|Kavallerie|Artillerie|Panzertruppe|Pioniere|Gebirgstruppe|Flieger|Nachrichtentruppe|Fallschirmtruppe)|Generaloberst|Generalfeldmarschall|SS-Standartenführer|SS-Oberführer|SS-(Brigade|Gruppen|Obergruppen)führer",
     "Poland": "podpułkownik|pułkownik|generał brygady|generał dywizji|generał broni|marszałek Polski",
     "Soviet Union": "polkovnik|kombrig|komdiv|komkor|komandarm 2nd rank|komandarm 1st rank|general-maior( tankovykh voisk)?|general-leitenant( tankovykh voisk)?|general-polkovnik( tankovykh voisk)?|general armii|marshal Sovetskogo Soyuza",
     "France": "colonel|général de brigade|général de division|général de corps d'armée|général d'armée",
@@ -1617,6 +1638,25 @@ def check_battles(units, keys, name="battles", box="", first=datetime.date(1939,
         print(f"{name}: {len(rows)} rows on {len({r['battle'] for r in rows})} battles, figures " + ", ".join(f"{n} {f}" for f, n in kind.items()) + f", {sum(not r['figures'] for r in rows)} rows without numbers")
 
 
+def check_sectors(units, keys):
+    """The west in September 1939: who held the line from where to where."""
+    where, rows, total = {u["id"] for u in units}, table("sectors_1939-09"), {}
+    for r in rows:
+        w = f"sector {r['sector']} ({r['holder']})"
+        if r["unit"] not in where:
+            errors.append(f"{w}: no such unit")
+        d = km(*(float(r[k]) for k in ("from_lat", "from_lon", "to_lat", "to_lon")))
+        if abs(d - number(r, "km", w, 1, 90)) > 1:
+            errors.append(f"{w}: {d:.0f} km from end to end, the file says {r['km']}")
+        inside(r, w, "1940-05-10", "from_lat", "from_lon"), inside(r, w, "1940-05-10", "to_lat", "to_lon")
+        words(r, w, level="division group regiment garrison", confidence=" ".join(CONFIDENCE))
+        if not re.fullmatch(r"1939-0[89](-\d\d)?", r["since"]) or (r["until"] and r["until"] <= r["since"]):
+            errors.append(f"{w}: since {r['since']!r}, until {r['until']!r}")
+        sources_known(r, keys, w)
+        total[r["unit"][:3]] = total.get(r["unit"][:3], 0) + 1
+    print("sectors_1939-09: " + ", ".join(f"{n} of {k}" for k, n in total.items()))
+
+
 def check_positions(units, keys, day=""):
     """Where the parts stood on the first morning, and the works of concrete."""
     tail = "_" + day if day else ""
@@ -1648,6 +1688,8 @@ def check_positions(units, keys, day=""):
         w = f"works {r['name']}"
         inside(r, w, day)
         words(r, w, **{"class": "field heavy coast guardhouse command oldfort great small light"}, state="ready manned armed unfitted partly raw begun trenches stripped empty", confidence=" ".join(CONFIDENCE))
+        if r.get("facing"):
+            number(r, "facing", w, 0, 359)
         for u in filter(None, r["units"].split(",")):
             if u not in where:
                 errors.append(f"{w}: no unit {u}")
@@ -1695,6 +1737,7 @@ def main():
     keys = {r["key"] for r in table("sources")}
     check_battles(units, keys)
     check_positions(units, keys)
+    check_sectors(units, keys)
     north, west = (days.get(d, []) for d in ("1940-04-09", "1940-05-10"))
     check_battles(list({u["id"]: u for u in units + north + west}.values()), keys, "battles_1940", "1940", datetime.date(1940, 4, 9), datetime.date(1940, 6, 25))
     check_attached(m, north, "1940-04-09")

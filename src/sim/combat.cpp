@@ -838,6 +838,8 @@ void Battle::pulse() {
 // How many rounds one gun keeps up in a minute: as in data/oob/weapons.tsv, where its effect was worked out from the same.
 static float keptUp(const Weapon& w) { return w.shell < 5 ? 4 : w.shell <= 16 ? 2.5f : w.shell <= 25 ? 2 : 1.5f; }
 
+// Two answers to how much is fired, on purpose. fired() is the mean of a volley in a beat, for whoever draws from it where its shells fall and what they do to walls: tear(), pound(). rounds() is whole
+// shots of one weapon slot as somebody would count them, for the picture and the sound, and nothing in the fight reads it. For guns that can fire over a hill both go by keptUp(); for flat ones rounds() has the aimed shots of weapons.tsv, and fired() what they throw at a wall.
 float Battle::fired(const Volley& v) const {
     const Company& a = companies[size_t(v.shooter)];
     const CompanyType& ty = types[a.type];
@@ -846,6 +848,29 @@ float Battle::fired(const Volley& v) const {
     for (int k = 0; k < kKinds; ++k) if (ty.vehicles[k].vehicle >= 0 && (vehicles[ty.vehicles[k].vehicle].gun == v.weapon || vehicles[ty.vehicles[k].vehicle].weapon == v.weapon)) guns += a.running[k];
     // Who is under fire himself fires less.
     return float(guns) * keptUp(weapons[v.weapon]) * (1 - 0.75f * float(a.suppression) / 1000) * (a.moving ? 0.6f : 1.0f) / float(beats);
+}
+
+int Battle::rounds(int company, int slot) const {
+    const Company& a = companies[size_t(company)];
+    if (!a.fired || a.gone()) return 0;
+    const CompanyType& ty = types[a.type];
+    int weapon = -1, n = 0;
+    if (slot < kGroups) weapon = ty.group[slot].weapon, n = weapon >= 0 ? a.arms[slot] : 0;
+    else if (const int k = (slot - kGroups) / 2; k < kKinds && ty.vehicles[k].vehicle >= 0) { const Vehicle& v = vehicles[ty.vehicles[k].vehicle]; weapon = (slot - kGroups) % 2 ? v.gun : v.weapon, n = a.running[k]; }
+    if (weapon < 0 || n <= 0) return 0;
+    const Weapon& w = weapons[weapon];
+    float d = 0;                                                // to whom it fires; a battery that follows the fire plan has nobody
+    if (a.target >= 0) { const Company& t = companies[size_t(a.target)]; d = std::hypot(float(t.x - a.x), float(t.y - a.y)) / 10; }
+    else if (ty.branch != Branch::Artillery) return 0;
+    if (d > float(w.range)) return 0;
+    // The same shares as in aim(): under fire himself, on the move, told to keep down.
+    float share = (1 - 0.85f * float(a.suppression) / 1000) * (a.moving ? a.order == Order::Assault ? 0.55f : 0.2f : 1.0f) * (a.under(Word::Down, tick) ? 0.6f : 1.0f), rate = w.rate;
+    // Nobody keeps his practical rate up for minutes, he has not the cartridges: half of it at arm's length, a fifth at 400 m, less
+    // and less beyond. No source gives a rate by range: this line is ours.
+    if (rate > 0) share *= d < 400 ? 0.5f - 0.3f * d / 400 : 0.2f - 0.12f * std::min(1.0f, (d - 400) / 800);
+    else rate = w.indirect ? keptUp(w) : w.shots;
+    const float all = float(n) * rate * share;                  // of the minute; so split that its beats add up to it
+    return int(all * float(beat + 1) / float(beats)) - int(all * float(beat) / float(beats));
 }
 
 void Battle::tear(const Volley& v) {
@@ -893,6 +918,11 @@ uint64_t Battle::hash(bool shelled) const {
     for (const Hit& t : landing) {
         uint64_t h = 2;
         for (int64_t x : {int64_t(id(t.shooter)), int64_t(id(t.target)), int64_t(t.weapon), int64_t(t.kind), int64_t(t.wrecked), int64_t(t.crew), int64_t(t.in)}) h = mix(h ^ uint64_t(x)) + 0x9e3779b97f4a7c15ull;
+        sum += h;
+    }
+    for (const Bridge& b : bridges) if (b.state != Bridge::Whole) {
+        uint64_t h = 4;
+        for (int64_t x : {int64_t(b.id), int64_t(b.state), int64_t(b.by), int64_t(b.known), int64_t(b.since), int64_t(b.fuse)}) h = mix(h ^ uint64_t(x)) + 0x9e3779b97f4a7c15ull;
         sum += h;
     }
     if (shelled) for (const Torn& t : torn) {

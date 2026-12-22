@@ -18,7 +18,7 @@
 
 namespace map { class World; }
 
-namespace sim { struct Torn; }
+namespace sim { struct Torn; struct Bridge; }
 namespace campaign {
 
 // ---- The ground: squares of 8 km ------------------------------------------------------------------------------
@@ -438,6 +438,23 @@ public:
         std::shared_ptr<const std::vector<Spot>> spots;         // by `at`. Shared by copies of the war, never changed, only replaced
     };
     std::vector<Shelled> shelled;                               // by cell
+    // Bridges that are not as they always were, by id: src/campaign/bridges.cpp. Whoever draws the map or cuts a battle's ground asks here, and nobody asks map::World,
+    // for several wars share one.
+    struct Bridge {
+        enum State : uint8_t { Prepared, Blown, Spent, kStates };       // Spent: whole, and its charges gone
+        uint64_t id = 0;                                        // map::Bridge::id
+        int32_t cell = -1;
+        State state = Prepared;
+        uint8_t nation = 0, mender = 0;                         // who prepared or blew it; who works on it
+        bool rail = false, dud = false, battle = false;         // battle: it lies on the ground of a battle by companies, which decides about it
+        int16_t length = 0, delay = 60, sure = 900, work = 0;   // metres; minutes from the first sign of the enemy; of a thousand; hours of work on it
+        int32_t since = -1, fuse = -1;                          // minutes of the calendar: when it came to that; when it is to go
+    };
+    std::vector<Bridge> bridges;
+    struct Charge { Bridge bridge; int32_t from; std::string name; };             // never changes: data/oob/bridges.tsv
+    std::vector<Charge> charges;
+    void lend(std::vector<sim::Bridge>& to, const std::vector<uint8_t>& camp) const;         // what is known of the bridges on a battle's ground; camp: battlefield::camps()
+    void giveBack(const std::vector<sim::Bridge>& from, double x, double y, uint8_t first, uint8_t second, bool over);         // hourly, and at its end; whose bridges its two sides blow
     const std::vector<Shelled::Spot>* shelledAt(int cell) const;                // null: nothing fell there
     void shell(const std::vector<sim::Torn>& from, double x, double y);         // a battle's, its ground's south-west corner in map metres
     int32_t hour = 0;                                           // on the one calendar, src/calendar.hpp: since midnight, 1 January 1936
@@ -600,6 +617,15 @@ private:
     void fight();
     void patrols();                                             // patrols.cpp: what a front costs where nobody attacks
     void retreat(int index, int from);
+    // bridges.cpp
+    void demolitions();
+    void mend(Bridge& b, int hours);
+    int mending(const Bridge& b) const;
+    std::string nameOf(const Bridge& b) const;
+    bool beset(const Bridge& b) const;
+    void fell(Bridge& b, int minute, uint8_t by);
+    Bridge* bridgeAt(uint64_t id);
+    Bridge& keep(const Bridge& b);
     // shelled.cpp
     void shell(int cell, std::vector<Shelled::Spot> more);
     void bombard(int unit, int from, int target);               // an hour's shells by the theatre's rules, from one square at the next

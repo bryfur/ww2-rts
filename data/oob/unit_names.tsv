@@ -11,7 +11,7 @@ ger_rssart	SS-Artillerie-Regiment	Roggen	counted in Panzer Division Kempf. War c
 ger_cwodrig	Generalkommando z.b.V. (Korps Wodrig)	Ortelsburg	improvised staff, later XXVI Corps
 ger_d1	1. Infanterie-Division	Muschaken	crosses the border south-east of Neidenburg
 ger_d12	12. Infanterie-Division	Groß Schiemanen	attacks towards Chorzele and Krzynowłoga Mała, east of Mława
-ger_c21	XXI. Armeekorps	Deutsch Eylau	
+ger_c21	XXI. Armeekorps	Riesenburg	
 ger_d21	21. Infanterie-Division	Freystadt	attacks Graudenz
 ger_d228	228. Infanterie-Division	Bischofswerder	fights east of Graudenz
 ger_cbrand	Gruppe Brand (Festung Königsberg)	Lötzen	East Prussian fortress troops
@@ -19,7 +19,7 @@ ger_bloetzen	Brigade Lötzen	Arys
 ger_bgoldap	Brigade Goldap	Goldap	
 ger_bkoenigsberg	Festung Königsberg	Königsberg	Landwehr and fortress artillery
 ger_g15	Grenzschutz-Abschnittkommando 15	Johannisburg	its regiments were lent to the corps
-ger_d217	217. Infanterie-Division	Gilgenburg	army reserve; faced the Nowogródek Cavalry Brigade
+ger_d217	217. Infanterie-Division	Hohenstein	army reserve; faced the Nowogródek Cavalry Brigade
 ger_bcav1	1. Kavallerie-Brigade	Friedrichshof	covers the left flank of the 3rd Army
 ger_gmedem	Gruppe Medem	Marienburg	seizes the Dirschau bridges from the east
 ger_geberhardt	Gruppe Eberhardt (Brigade Danzig)	Danzig	two police regiments and a home guard battalion inside the Free City
@@ -42,17 +42,17 @@ ger_g1b	Grenzwacht-Regimenter 32 und 42	Lauenburg
 ger_g2	Grenzschutz-Abschnittkommando 2	Schönlanke	Netze front
 ger_g12	Grenzschutz-Abschnittkommando 12	Meseritz	Oder-Warthe line opposite Poznań
 ger_d23	23. Infanterie-Division	Hammerstein	army reserve, followed the 3rd Panzer Division
-ger_d218	218. Infanterie-Division	Neustettin	army reserve
-ger_d73	73. Infanterie-Division	Deutsch Krone	army group reserve
+ger_d218	218. Infanterie-Division	Baldenburg	army reserve
+ger_d73	73. Infanterie-Division	Märkisch Friedland	army group reserve
 ger_d206	206. Infanterie-Division	Insterburg	army group reserve in East Prussia
 ger_d208	208. Infanterie-Division	Schloppe	army group reserve; divisional command post here, crosses the frontier on 2 September under III Corps
-ger_pz10	10. Panzer-Division	Rummelsburg	high command reserve behind the 4th Army; still forming, brigade strength
+ger_pz10	10. Panzer-Division	Neustettin	high command reserve behind the 4th Army; still forming, brigade strength
 ger_ag_s	Heeresgruppe Süd	Neisse	
 ger_a8	8. Armee	Breslau	
-ger_c10	X. Armeekorps	Groß Wartenberg	
+ger_c10	X. Armeekorps	Prausnitz	
 ger_d24	24. Infanterie-Division	Neumittelwalde	crosses the border at Neumittelwalde
 ger_d30	30. Infanterie-Division	Festenberg	army reserve, echeloned left rear
-ger_c13	XIII. Armeekorps	Namslau	Niehorster names Osterkamp; Weichs led the corps until October
+ger_c13	XIII. Armeekorps	Oels	Niehorster names Osterkamp; Weichs led the corps until October
 ger_d10	10. Infanterie-Division	Noldau	assembled north-east of Breslau
 ger_d17	17. Infanterie-Division	Pitschen	marches over Bolesławiec. War crime: men of its 95th Regiment took part in the massacre of Złoczew, 3 to 4 September
 ger_lssah	SS-Regiment (mot.) Leibstandarte	Roschkowitz	attached to XIII Corps. War crimes: with men of the 17th Division murdered about 200 inhabitants and refugees at Złoczew in the night of 3 to 4 September; 50 Jewish civilians shot at Błonie on 18 to 19 September; burnt villages through the campaign
@@ -67,7 +67,7 @@ ger_d18	18. Infanterie-Division	Landsberg O.S.	attacks through Praszka; Niehorst
 ger_d19	19. Infanterie-Division	Sternalitz	north-east of Rosenberg, towards Działoszyn
 ger_c14	XIV. Armeekorps (mot.)	Bankau	
 ger_d13m	13. Infanterie-Division (mot.)	Brieg, Karlsmarkt and Mangschütz	second echelon, still in quarters; ordered up on 3 September. Niehorster puts it under XI Corps
-ger_d29m	29. Infanterie-Division (mot.)	Karlsruhe O.S.	second echelon; Niehorster puts it under XI Corps. War crime: its 15th Regiment shot Polish prisoners at Ciepielów on 8 September, 250 to 300
+ger_d29m	29. Infanterie-Division (mot.)	Grottkau	second echelon; Niehorster puts it under XI Corps. War crime: its 15th Regiment shot Polish prisoners at Ciepielów on 8 September, 250 to 300
 ger_c15	XV. Armeekorps (mot.)	Tost	
 ger_le2	2. leichte Division	Tworog	assembled near Groß Strehlitz, attacks Koszęcin on 1 September
 ger_le3	3. leichte Division	Groß Strehlitz	army reserve in Niehorster
@@ -85,7 +85,7 @@ ger_pz5	5. Panzer-Division	Ratibor	breaks through at Rybnik and Pless
 ger_d239	239. Infanterie-Division	Kieferstädtel	
 ger_rgermania	SS-Regiment (mot.) Germania	Cosel	attached to VIII Corps, split up among its divisions
 ger_g3	Grenzschutz-Abschnittkommando 3	Beuthen	screens the Upper Silesian industrial area
-ger_c17	XVII. Armeekorps	Mährisch Ostrau	
+ger_c17	XVII. Armeekorps	Friedeck	
 ger_d44	44. Infanterie-Division	Schlesisch Ostrau	assembled north of Friedek
 ger_d45	45. Infanterie-Division	Friedek	crosses the Olsa towards Bielitz
 ger_d7	7. Infanterie-Division	Čadca	in Slovakia, attacks the Jablunkov pass and the Zwardoń saddle
@@ -94,12 +94,12 @@ ger_pz2	2. Panzer-Division	Námestovo	crosses the Orava border towards Jordanów
 ger_le4	4. leichte Division	Trstená	
 ger_gb3	3. Gebirgs-Division	Zuberec	came over the Huty pass; one regiment lent to the 4th Light Division
 ger_g30	Grenzschutz-Abschnittkommando 30	Brünn	
-ger_c7	VII. Armeekorps	Falkenberg O.S.	army group reserve
+ger_c7	VII. Armeekorps	Steinau O.S.	army group reserve
 ger_d27	27. Infanterie-Division	Oppeln	crosses the border on 3 September
-ger_d68	68. Infanterie-Division	Krappitz	
+ger_d68	68. Infanterie-Division	Leschnitz	
 ger_c22	XXII. Armeekorps	Brieg	
-ger_d62	62. Infanterie-Division	Kanth	formed at Kanth
-ger_d213	213. Infanterie-Division	Trebnitz	
+ger_d62	62. Infanterie-Division	Falkenberg O.S.	set up at Kanth, reserve of the army group behind the 10th Army
+ger_d213	213. Infanterie-Division	Ohlau	set up in Silesia, reserve of the army group behind the 8th Army
 ger_d221	221. Infanterie-Division	Oels	
 ger_d252	252. Infanterie-Division	Militsch	
 ger_d257	257. Infanterie-Division	Berlin	forming at Karlshorst
@@ -159,7 +159,7 @@ ger_d14lw	14. Landwehr-Division	Lahr	upper Rhine; became the 205th Infantry Divi
 ger_rderfuehrer	SS-Regiment (mot.) Der Führer	Freiburg im Breisgau	on the Upper Rhine, not in the Polish campaign
 ger_d78	78. Infanterie-Division	Achern	between Greffern and Kehl
 ger_d212	212. Infanterie-Division	Dornstetten	Freudenstadt area
-ger_d215	215. Infanterie-Division	Pforzheim	
+ger_d215	215. Infanterie-Division	Rastatt	in the Westwall between Karlsruhe and Baden-Baden
 ger_d76	76. Infanterie-Division	Siegburg	army group reserve, Westerwald and Siegburg
 ger_d251	251. Infanterie-Division	Bad Hersfeld	formed at Hersfeld, then north of Monschau
 ger_d253	253. Infanterie-Division	Erkelenz	
@@ -183,7 +183,7 @@ pol_ow_chojnice	Oddział Wydzielony „Chojnice”	Chojnice	two rifle and two Na
 pol_ow_koscierz	Oddział Wydzielony „Kościerzyna”	Kościerzyna	
 pol_d9	9 Dywizja Piechoty	Tuchola	holds the line west of the Brda, about 70 km wide
 pol_d15	15 Dywizja Piechoty	Bydgoszcz	field works west of Bydgoszcz
-pol_d27	27 Dywizja Piechoty	Osie	of the disbanded Intervention Corps, marching south out of the Corridor
+pol_d27	27 Dywizja Piechoty	Lubichowo	of the disbanded Intervention Corps, marching south out of the Corridor; south-west of Starogard since 27 August
 pol_lowyb	Lądowa Obrona Wybrzeża	Gdynia	
 pol_westerplatte	Wojskowa Składnica Tranzytowa na Westerplatte	Danzig	the military transit depot in the harbour of the Free City
 pol_hel	Rejon Umocniony Hel	Hel	
@@ -205,7 +205,7 @@ pol_d2	2 Dywizja Piechoty Legionów	Zelów	detrains near Łask on 1 September
 pol_bk_kres	Kresowa Brygada Kawalerii	Szadek	detrains on the morning of 3 September
 pol_on_sier	Sieradzka Brygada Obrony Narodowej	Lututów	with the 1st KOP Cavalry Regiment, screens Bolesławiec and Wieluń
 pol_a_krak	Armia „Kraków”	Kraków	
-pol_go_slask	Grupa Operacyjna „Śląsk”	Mysłowice	
+pol_go_slask	Grupa Operacyjna „Śląsk”	Katowice	moved to Mysłowice at noon on 1 September
 pol_d23	23 Dywizja Piechoty	Katowice	
 pol_d55	55 Dywizja Piechoty (rezerwowa)	Wyry	battle of Wyry
 pol_ow_slask	Obszar Warowny „Śląsk”	Chorzów	
@@ -258,8 +258,8 @@ pol_d5	5 Dywizja Piechoty	Lwów	planned for Group Kutno; its regiments fought se
 pol_d39	39 Dywizja Piechoty (rezerwowa)	Dęblin	mobilising around Dęblin; joined Army Lublin
 pol_wbpm	Warszawska Brygada Pancerno-Motorowa	Garwolin	high command reserve, still equipping
 pol_grodno	Obszar Warowny „Grodno”	Grodno	
-pol_d50	50 Dywizja Piechoty „Brzoza”	Brześć	improvised from depots after 9 September for Group Polesie
-pol_d60	60 Dywizja Piechoty „Kobryń”	Kobryń	improvised from depots after 9 September for Group Polesie
+pol_d50	50 Dywizja Piechoty „Brzoza”	Małoryta	put together by Colonel Brzoza-Brzezina round Małoryta, with Group Polesie from 26 September, a division by order of 28 September
+pol_d60	60 Dywizja Piechoty „Kobryń”	Kobryń	from the depots of the 20th and 30th Divisions, first fight on 14 September before Kobryń, a division by order of 28 September
 pol_kop	Korpus Ochrony Pogranicza	Pińsk	guards the Soviet border after most of its men went to the reserve divisions
 pol_kop_wilno	Pułk KOP „Wilno”	Troki	Lithuanian border
 pol_kop_gleb	Pułk KOP „Głębokie”	Głębokie	

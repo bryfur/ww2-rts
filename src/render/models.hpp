@@ -73,6 +73,20 @@ private:
     void fetch(bool first);                             // a loader; from a server only the first one takes pages that nobody has asked for
     void arrive();                                      // pages go to the graphics card, a piece a frame
     void place(Page& p);                                // a place for it, somebody else's if need be
+    struct Near { size_t chunk; std::vector<uint8_t> v, i; };
+    std::vector<Near> near_;                            // pieces of the shapes on their way
+    // Room for vertices, 100 MB: a card need not take more than 128 MB in one piece. The far levels always stay.
+    static constexpr uint64_t kVertices = 5000000;
+    uint64_t capacity_ = 0, empty_ = 0, roomy_ = 0;     // in all; not taken; that and what is out of sight
+    std::vector<State> chunk_;
+    std::vector<int64_t> home_;                        // where the vertices of each piece begin on the card, -1: not there
+    std::vector<double> touched_;                       // when each was last drawn
+    int nextChunk(bool first) const;
+    bool settle(size_t chunk);
+    std::vector<uint32_t> lack_, need_;                 // how much of each piece this frame missed; and the last one did
+    std::vector<uint16_t> chunkOf_;                     // of each level
+    uint32_t level(const Pack::Model& m, uint32_t l, uint32_t many, int32_t& vertex);
+    bool bring(bool first);
     void shape();                                       // the shapes go there
     bool here();
     bool readShapes(std::vector<std::vector<uint8_t>>& raw) const;

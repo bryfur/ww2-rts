@@ -104,7 +104,7 @@ struct Nation {
 };
 
 enum class Mission : uint8_t { Stand, Hold, Attack, Reserve, Withdraw, Refuge };        // Refuge: to a neutral border, and be interned
-enum class State : uint8_t { Mobilising, Ready, Withdrawing, Routed, Away, OnTrain, Destroyed, Captured, Interned, Disbanded };   // Away: in a sector opened as a company battle. Disbanded: by its own side
+enum class State : uint8_t { Mobilising, Ready, Withdrawing, Routed, Away, OnTrain, OnShip, Destroyed, Captured, Interned, Disbanded };   // Away: in a sector opened as a company battle. Disbanded: by its own side
 enum class Rail : uint8_t { None, Marching, Loading, Riding, Unloading };
 enum class Reason : uint8_t { None, Worn, Tired, NoSupply, TooStrong, NoWay, Neighbours, Surrounded, Overrun };       // why a division does not get on
 
@@ -543,6 +543,12 @@ public:
     navy::Navy::Reply considerSea(int squadron, const navy::Task& t) const;
     navy::Navy::Reply orderSea(int squadron, const navy::Task& t);
     void releaseSea(int squadron);
+    // A division over the sea, to a harbour of one's own or of a friend, or to an enemy's shore where nobody stands: navy::Voyage. It goes to its harbour by rail or on
+    // foot, is OnShip from the quay on, and has a square again when it is landed; `cell` stays its target. ships, sails, lands, most as in navy::Navy::Passage_, with the
+    // hours to the harbour in sails and lands.
+    navy::Navy::Passage_ considerVoyage(int unit, int cell) const;
+    navy::Navy::Passage_ orderVoyage(int unit, int cell);
+    bool stopVoyage(int unit);                                  // true if it is given up at once; from the open sea it turns back
     // What it knows of others, and the war as a whole.
     std::vector<Sighting> sightings(uint8_t by) const;
     bool hears(uint8_t nation, const Event& e) const { return !e.secret || friends(nation, e.nation); }
@@ -706,11 +712,15 @@ private:
     template <class F> void ashore(F f);
     void sail(bool first = false);
     void broadside();
+    void shipping();                                            // troops that come to the quay, and those that are landed
+    bool lift(int unit, int cell, navy::Lift& l, std::string& no) const;
     Aid fromSea(int cell, uint8_t nation) const;
     struct Broadside { int cell; uint8_t nation; int32_t kilograms; int16_t calibre; };
     std::vector<Broadside> fromSea_;                            // of the hour just gone
+    std::vector<std::pair<int32_t, int32_t>> voyageTo_;         // unit, square: where those at sea are to go when they are landed
     std::vector<int32_t> coast_;                                // [cell]: the nearest land within 40 km
     std::vector<uint8_t> beach_;                                // [cell]: ships' guns reach it
+    std::vector<int16_t> isle_;                                 // [cell]: land that hangs together has one number
     double flight(const Wing& w, int zone) const;
     bool spares(uint8_t a, uint8_t b) const;
     void bases();

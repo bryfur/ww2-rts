@@ -1,0 +1,192 @@
+// Troops at sea: a division in a group of steamers, loaded at one quay and landed at another or on a shore. Escorts, submarines, mines and a player's eye treat it as a
+// convoy (Navy::Convoy with the route kTroops); what is its own stands here. Who goes and why is the land war's affair.
+#include "navy.hpp"
+#include <bit>
+#include <cmath>
+#include <tuple>
+
+namespace navy {
+namespace {
+constexpr double kMile = 1852;
+// Ours, all of them. The British Expeditionary Force brought some 160,000 men and 23,000 vehicles over in five weeks (from memory, to be checked); a division is a twelfth of that.
+constexpr int kSteamer = 3500;                                  // gross register tons of a cross-channel steamer or a small freighter
+constexpr double kTonsMan = 2.5, kTonsTank = 40;                // for a short voyage, with the vehicles and stores that go with each man
+constexpr int kManHour = 450;                                   // men, with what is theirs, on or off board in an hour at a good quay
+constexpr float kRescued = 0.7f, kAlone = 0.4f;                 // of the men of a ship that sinks: with others or escorts beside her, or alone
+}  // namespace
+
+const Route& Navy::line(const Convoy& c) const {
+    static const Route none;
+    if (c.route == kTroops) { for (auto& v : voyages) if (v.id == c.number) return v.line; return none; }
+    return c.route >= 0 && c.route < int(book->routes.size()) ? book->routes[size_t(c.route)] : none;
+}
+int Navy::size(const Convoy& c) const {
+    if (c.route == kTroops) { for (auto& v : voyages) if (v.id == c.number) return v.ships; return 0; }
+    return line(c).many();
+}
+void Navy::draw(Voyage& v) const {
+    Route& r = v.line;
+    r = {};
+    r.way = v.way, r.knots = v.knots, r.columns = int16_t(v.ships > 6 ? 3 : v.ships > 2 ? 2 : 1), r.convoys = 0, r.escorted = 1e9;
+    for (size_t i = 0; i < r.way.size(); ++i) { r.along.push_back(r.length); if (i + 1 < r.way.size()) r.length += apart(r.way[i], r.way[i + 1]); }
+    r.room.assign(r.way.size(), {});
+}
+
+Navy::Passage_ Navy::considerVoyage(const Lift& l, const Shore& s) const {
+    Passage_ r;
+    if (!l.nation || l.men <= 0) return r.no = "there is nobody to go", r;
+    if (voyage(l.cargo)) return r.no = "they are on their way already", r;
+    // The harbours: ours or a friend's, not too far from where the troops stand and from where they are wanted; where bombers are near, rather another.
+    auto near = [&](Point p, double most, bool danger) {
+        std::vector<std::pair<double, int>> v;
+        for (size_t i = 0; i < book->ports.size(); ++i) if (const Port& e = book->ports[i]; !e.station && e.size >= 3 && !e.lane.empty() && friendly(s, l.nation, int(i))) {
+            double d = apart(e.at, p);
+            if (d > most || !s.joined(e.at, p)) continue;
+            if (danger) for (auto& o : book->ports) if (!o.station && o.size >= 3 && s.enemies(l.nation, holder(s, o)) && apart(o.at, e.at) < 450000) { d += 250000; break; }
+            v.push_back({d - e.size * 15000, int(i)});
+        }
+        std::sort(v.begin(), v.end());
+        if (v.size() > 4) v.resize(4);
+        return v;
+    };
+    const auto from = near(l.from, 400000, false);
+    if (from.empty()) return r.no = "there is no harbour to sail from", r;
+    Point beach{};
+    std::vector<std::pair<double, int>> to;
+    if (l.shore) {
+        const int sq = book->water.nearest(l.to, 4);
+        if (sq < 0) return r.no = "no ship comes near that place", r;
+        beach = book->water.middle(sq), to.push_back({0, -1});
+    } else if (to = near(l.to, 700000, true); to.empty()) return r.no = "there is no harbour of ours or a friend's there", r;
+    // The best pair by the way over land and, at half the price, over sea.
+    std::vector<std::tuple<double, int, int>> pairs;
+    for (auto& [a, f] : from) for (auto& [b, t] : to) if (f != t) pairs.push_back({a + b + 0.5 * apart(book->ports[size_t(f)].at, t < 0 ? beach : book->ports[size_t(t)].at), f, t});
+    std::sort(pairs.begin(), pairs.end());
+    Water::Ship a;
+    a.length = 130, a.draught = 65, a.shut = shut(s, l.nation);
+    const auto avoid = shun(s, l.nation, a.draught);
+    a.avoid = &avoid;
+    for (size_t k = 0; k < pairs.size() && k < 4 && r.way.empty(); ++k) {
+        const auto [d, f, t] = pairs[k];
+        const Port& p = book->ports[size_t(f)];
+        auto way = book->water.way(p.lane.front(), t < 0 ? beach : book->ports[size_t(t)].lane.front(), a);
+        if (way.empty()) continue;
+        r.from = f, r.to = t;
+        r.way.assign(p.lane.rbegin(), p.lane.rend());
+        r.way.insert(r.way.end(), way.begin(), way.end());
+        if (t >= 0) r.way.insert(r.way.end(), book->ports[size_t(t)].lane.begin(), book->ports[size_t(t)].lane.end());
+        r.way.erase(std::unique(r.way.begin(), r.way.end()), r.way.end());
+    }
+    if (r.way.size() < 2) return r.way.clear(), r.no = "there is no way there by sea", r;
+    double length = 0;
+    for (size_t i = 0; i + 1 < r.way.size(); ++i) length += apart(r.way[i], r.way[i + 1]);
+    r.ships = std::clamp(int(std::lround((l.men * kTonsMan + l.tanks * kTonsTank) / kSteamer)), 1, 40), r.tons = r.ships * kSteamer;
+    const auto hours = [&](int port) { return 8 + (l.men + l.tanks * 25) * 4 / (kManHour * std::clamp<int>(port < 0 ? 2 : book->ports[size_t(port)].size, 2, 5)); };       // a shore is slower than a poor quay
+    r.sails = hours(r.from), r.lands = r.sails + int(length / kMile / 11.4) + 1 + hours(r.to);
+    int used = 0;
+    for (auto& v : voyages) if (v.what.nation == l.nation) used += v.ships * kSteamer;
+    const int has = book->lift[l.nation];
+    r.most = has / r.tons;
+    if (!r.most) return r.no = "there is not so much shipping", r;
+    if (used + r.tons > has) return r.no = "the ships are on other voyages", r;
+    r.ok = true;
+    return r;
+}
+
+Navy::Passage_ Navy::orderVoyage(const Lift& l, const Shore& s) {
+    Passage_ r = considerVoyage(l, s);
+    if (!r.ok) return r;
+    Voyage v;
+    v.id = ++voyage_, v.what = l, v.from = int16_t(r.from), v.to = int16_t(r.to), v.way = r.way, v.ships = int16_t(r.ships);
+    v.load = int16_t(r.sails), v.unload = int16_t(8 + (l.men + l.tanks * 25) * 4 / (kManHour * std::clamp<int>(r.to < 0 ? 2 : book->ports[size_t(r.to)].size, 2, 5)));
+    v.sails = v.until = 1 << 29;                                // when the troops are there
+    if (l.shore) v.what.to = r.way.back();
+    draw(v), voyages.push_back(std::move(v));
+    return r;
+}
+void Navy::aboard(int32_t cargo) {
+    for (auto& v : voyages) if (v.what.cargo == cargo && v.leg == Voyage::Gathering) v.leg = Voyage::Loading, v.sails = v.until = hour + v.load;
+}
+bool Navy::stopVoyage(int32_t cargo) {
+    for (size_t i = 0; i < voyages.size(); ++i) if (Voyage& v = voyages[i]; v.what.cargo == cargo) {
+        if (v.leg == Voyage::Gathering) { voyages.erase(voyages.begin() + long(i)); return true; }
+        if (v.leg == Voyage::Loading) { landed.push_back({cargo, book->ports[size_t(v.from)].at, 0, 0, false, true, false}), voyages.erase(voyages.begin() + long(i)); return true; }
+        if (v.leg == Voyage::Sailing && !v.home) {              // back the way they came: the clock is set as if they had left the other end
+            const double made_ = made({kTroops, v.id, false}, hour), pace_ = pace({kTroops, v.id, false}), left = std::max(0.0, v.line.length - made_);
+            std::reverse(v.way.begin(), v.way.end()), v.home = true, v.to = v.from, v.what.shore = false, v.sails = hour - int(left / pace_ / 3600), draw(v);
+        }
+        return false;
+    }
+    return true;
+}
+
+// Where the i-th of its steamers is: at the quay in her row, in the column at sea, at the end before the shore.
+Merchant Navy::steamer(const Voyage& v, int i, double hours) const {
+    Merchant m;
+    const Convoy c{kTroops, v.id, false};
+    const int columns = std::max<int>(1, v.line.columns), column = i % columns, row = i / columns;
+    const double first = made(c, hours) - row * kAstern;
+    const Pose p = station(c, std::clamp(first, 0.0, std::max(0.0, v.line.length - row * 200.0)), (column - (columns - 1) * 0.5) * kColumns);
+    m.route = kTroops, m.number = int(v.id * 64 + i), m.convoy = v.id, m.x = p.x, m.y = p.y, m.heading = p.heading, m.tons = kSteamer, m.flag = v.what.nation, m.look = book->steamers[i % 2];
+    m.speed = v.leg == Voyage::Sailing && first > 0 && first < v.line.length - row * 200.0 ? p.speed : 0;
+    return m;
+}
+
+void Navy::hit(const Merchant& m) {
+    for (auto& v : voyages) if (v.id == m.convoy) {
+        const int i = m.number % 64, left = v.ships - std::popcount(v.sunk);
+        if (left <= 0 || (v.sunk >> i & 1)) return;
+        // What is on board is divided by the ships that are left. Tanks and lorries go down with her; men are picked up where somebody is near.
+        const int men = (v.what.men - v.lostMen) / left, tanks = (v.what.tanks - v.lostTanks) / left;
+        const float saved = left > 1 ? kRescued : kAlone;
+        const double aboard_ = v.leg == Voyage::Sailing ? 1 : 0.5;     // at the quay half of them are ashore
+        v.sunk |= 1ull << i, v.lostMen += int32_t(men * (1 - saved) * aboard_), v.lostTanks += int32_t(tanks * aboard_);
+    }
+}
+
+void Navy::voyaging(const Shore& s) {
+    for (size_t k = 0; k < voyages.size(); ++k) {
+        Voyage& v = voyages[k];
+        const Convoy c{kTroops, v.id, false};
+        const double way = v.leg == Voyage::Sailing ? made(c, hour + 0.5) : 0;
+        const Pose at_ = station(c, std::clamp(way, 0.0, v.line.length), 0);
+        const Point here{int32_t(at_.x), int32_t(at_.y)};
+        const bool night = dark(here, 1800);
+        if (hour - v.seenHour > 24) v.seen = 0;
+        // Seen by whoever is near, and from the air by day.
+        if (v.leg == Voyage::Sailing) {
+            for (auto& q : squadrons) if (q.sea() && !q.ships.empty() && s.enemies(q.nation, v.what.nation) && apart(along(q, q.gone), here) < (night ? 5000 : 20000)) v.seen |= 1ull << q.nation, v.seenHour = hour;
+            if (!night && sight(here, hour) > 6000) for (auto& g : s.planes) if (s.enemies(g.nation, v.what.nation) && apart(g.at, here) < g.reach * 1000.0 && chance(g.group, 150, v.id) < 0.04f) v.seen |= 1ull << g.nation, v.seenHour = hour;
+        }
+        std::vector<Merchant> ships_;
+        for (int i = 0; i < v.ships; ++i) if (!(v.sunk >> i & 1)) ships_.push_back(steamer(v, i, hour + 0.5));
+        // Bombers, at sea or at the quay, once they know of it. Three aircraft to a ship, as against any merchant, and far more eagerly.
+        if (!night && v.leg != Voyage::Gathering && !ships_.empty()) for (auto& g : s.planes) {
+            if (g.planes < 4 || !s.enemies(g.nation, v.what.nation) || apart(g.at, here) > g.reach * 1000.0 || !(v.seen >> g.nation & 1) || sight(here, hour) < 6000 || chance(g.group, 151, v.id) > 0.25f) continue;
+            for (int n = 0; n < std::min<int>(g.planes, 18) / 3; ++n) {
+                const Merchant& m = ships_[size_t(chance(g.group, 152, n) * float(ships_.size())) % ships_.size()];
+                if (!(v.sunk >> (m.number % 64) & 1) && chance(g.group, 153, n) < (g.dive ? 0.20f : 0.10f) * float(g.quality) / 100) sink(m, g.nation, Cause::Bombs, 400 + n * 60, "aircraft");
+            }
+        }
+        // Warships that come up with it while nobody holds them off.
+        if (v.leg == Voyage::Sailing) for (int q_ = 0; q_ < int(squadrons.size()); ++q_) if (const Squadron& q = squadrons[size_t(q_)]; q.sea() && !q.ships.empty() && q.kind != Kind::Submarine && q.kind <= Kind::FastBoat && s.enemies(q.nation, v.what.nation) && apart(along(q, q.gone), here) < 15000) {
+            double guard = 0;
+            for (auto& o : squadrons) if (o.sea() && o.kind != Kind::Submarine && s.enemies(o.nation, q.nation) && !o.ships.empty() && apart(along(o, o.gone), here) < 20000) guard += strength(o);
+            const double free = std::clamp(1.2 - guard / std::max(1.0, strength(q)), 0.0, 1.0);
+            int left = std::min(4, fit(q));
+            for (auto& m : ships_) if (left > 0 && !(v.sunk >> (m.number % 64) & 1) && chance(q_, 154, m.number) < 0.5 * free) sink(m, q.nation, Cause::Guns, 600 + left * 300, ships[size_t(q.ships[0])].name, q_), --left;
+        }
+        // The next leg.
+        if (v.leg == Voyage::Loading && hour >= v.sails) v.leg = Voyage::Sailing;
+        else if (v.leg == Voyage::Sailing && made(c, hour + 1.0) >= v.line.length) v.leg = Voyage::Landing, v.until = hour + 1 + v.unload;
+        const bool nobody = std::popcount(v.sunk) >= v.ships, over = nobody || (v.leg == Voyage::Landing && hour >= v.until);
+        if (!over) continue;
+        const Point end = v.what.shore ? v.what.to : v.to >= 0 ? book->ports[size_t(v.to)].at : here;
+        const bool lost = nobody && v.leg != Voyage::Landing;
+        landed.push_back({v.what.cargo, lost ? here : end, v.lostMen, v.lostTanks, v.what.shore, v.home, lost});
+        if (!lost) tell(3500, end, v.what.nation, 0, 1, v.what.name + (v.home ? " is back at " : " has landed at ") + (v.to >= 0 ? book->ports[size_t(v.to)].name : place(end)) + (v.lostMen ? ", " + std::to_string(v.lostMen) + " men lost at sea" : ""), -1, -1, true);
+        else tell(3500, here, v.what.nation, 0, 3, v.what.name + " is lost at sea");
+        voyages.erase(voyages.begin() + long(k--));
+    }
+}
+}  // namespace navy

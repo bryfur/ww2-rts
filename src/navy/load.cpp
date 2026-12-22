@@ -407,6 +407,9 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
     } else notes.push_back("no merchant routes");
     if (Table t; t.read(f.navy + "/convoys.tsv")) for (auto& r : t.rows) for (auto& w : book->routes) if (w.id == t.text(r, "route"))
         w.convoys = int16_t(t.number(r, "days")), w.gap = int16_t(std::max(6.0, t.number(r, "every", 48))), w.columns = int16_t(std::max(1.0, t.number(r, "columns", 2))), w.home = t.text(r, "home") == "to", w.escorted = t.number(r, "escorted") > 0 ? t.number(r, "escorted") * 1000 : 1e9, w.leaves = t.number(r, "parts") * 1000;
+    // What carries troops: a fiftieth of a country's merchant fleet at one time [ours].
+    if (Table t; t.read(f.oob + "/merchant_fleets.tsv")) for (auto& r : t.rows) if (const uint8_t c = nation(t.text(r, "nation"))) if (int then = 0; calendar::read(t.text(r, "day").c_str(), then) && (then <= day || !book->lift[c])) book->lift[c] = int32_t(t.number(r, "tons") / 50);
+    book->steamers[0] = int16_t(lookOf("types", "", "passenger steamer", "", "merchant")), book->steamers[1] = int16_t(lookOf("types", "", "tramp", "", "merchant"));
     out.traffic.assign(book->routes.size(), {});
     // How each makes war on trade, and from when. The line of * for whoever has none of his own.
     {

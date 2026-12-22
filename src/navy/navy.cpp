@@ -810,10 +810,10 @@ Navy::Reply Navy::consider(int k, const Task& t, const Shore& s) const {
     if (t.order == Order::Stay) to = book->ports[size_t(std::max(0, q.home))].lane.empty() ? to : book->ports[size_t(q.home)].lane.front();
     if (t.order == Order::Escort && t.squadron < -1) {          // a convoy: to where it will be when they can be there
         const Convoy c = convoy(t.squadron);
-        if (c.route >= int(book->routes.size()) || traffic[size_t(c.route)].convoys < 0) return r.no = "there is no convoy", r;
+        if (line(c).way.size() < 2 || (c.route != kTroops && traffic[size_t(c.route)].convoys < 0)) return r.no = "there is no convoy", r;
         const double go = std::max(1.0, knots(q, true) * 0.6 * kMile);
         double when = hour + 1.0;
-        for (; when < hour + 60; when += 1) { const Pose p = station(c, std::clamp(made(c, when), 0.0, book->routes[size_t(c.route)].length), 0); const Point here = q.port >= 0 ? book->ports[size_t(q.port)].at : along(q, q.gone); if (std::hypot(p.x - here.x, p.y - here.y) * 1.25 < go * (when - hour - (q.port < 0 ? 0 : std::max(3, q.rest - hour)))) { to = {int32_t(p.x), int32_t(p.y)}; break; } }
+        for (; when < hour + 60; when += 1) { const Pose p = station(c, std::clamp(made(c, when), 0.0, line(c).length), 0); const Point here = q.port >= 0 ? book->ports[size_t(q.port)].at : along(q, q.gone); if (std::hypot(p.x - here.x, p.y - here.y) * 1.25 < go * (when - hour - (q.port < 0 ? 0 : std::max(3, q.rest - hour)))) { to = {int32_t(p.x), int32_t(p.y)}; break; } }
         if (when >= hour + 60 || !guarded(c, when)) return r.no = "it cannot be there in time", r;
     }
     if (t.order == Order::Escort && t.squadron >= 0) to = along(squadrons[size_t(t.squadron)], squadrons[size_t(t.squadron)].gone);

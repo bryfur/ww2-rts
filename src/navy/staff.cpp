@@ -197,6 +197,15 @@ void Navy::think(const Shore& s, int k) {
             if (port) { int at_ = -1; for (size_t p = 0; p < book->ports.size(); ++p) if (!book->ports[p].station && apart(book->ports[p].at, f.at) < 8000) at_ = int(p); if (at_ >= 0 && s.enemies(me, holder(s, book->ports[size_t(at_)]))) idea(Order::Strike, f.at, 0, Why::Enemy, value - 8, at_); }
             else idea(Order::Patrol, f.at, 25000, Why::Enemy, value);
         }
+        // Troopships that have been seen: worth more than any warship of their size, to a cruiser as to a submarine that can be there in time.
+        if (c.knots >= 20 || q.kind == Kind::Submarine) for (auto& v : voyages) if (v.leg == Voyage::Sailing && s.enemies(me, v.what.nation) && (v.seen >> me & 1) && hour - v.seenHour < 12) {
+            const Convoy t{kTroops, v.id, false};
+            const Pose p = station(t, std::clamp(made(t, hour + 3), 0.0, v.line.length), 0);
+            const Point there{int32_t(p.x), int32_t(p.y)};
+            const double d = apart(here, there) / 1852;
+            if (d > (q.kind == Kind::Submarine ? 25 : 200)) continue;
+            idea(Order::Patrol, there, 15000, Why::Enemy, 70 - d * 0.12 - danger(there) * (q.kind == Kind::Submarine ? 0 : 0.7));
+        }
         // Who is much the weaker in his sea does not show himself by day.
         const double open = std::max(0.0, share(sea) - 0.6) / 0.4 * (dark(here, 1800) ? 5 : 45);
         if (q.kind != Kind::Submarine) for (auto& i : ideas) if (i.task.order != Order::Stay && i.task.order != Order::Escape && i.task.order != Order::Move) i.value -= open;

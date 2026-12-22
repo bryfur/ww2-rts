@@ -187,6 +187,7 @@ public:
     virtual uint8_t owner(Point p) const = 0;                   // who holds the land there, or the land nearest to it; 0 nobody
     std::array<uint64_t, kNations> pledged{};                   // whose ships it lets in though it is not at war yet: allies and those it has given its word
     virtual bool stands(const std::string& unit, uint8_t nation, Point p) const = 0;       // whether the troops a battery belongs to still hold it
+    virtual bool joined(Point, Point) const { return true; }    // whether one can walk from the land near the one to the land near the other
     std::vector<Need> needs;
     std::vector<Planes> planes;
     // Once a day, `weighed`: whose harbours and towns it does not bomb, for fear of the answer.
@@ -231,6 +232,27 @@ const char* words(Stop s);
 struct Merchant { int route = -1, number = 0; double x = 0, y = 0; float heading = 0, speed = 0; int32_t tons = 0; uint8_t flag = 0; int16_t look = -1; bool back = false; int32_t convoy = -1; };     // one of the many: nobody keeps her, she follows from the route and the hour. convoy: its number on the route; -1: she sails alone
 struct Gone { int32_t route, number, hour; bool back; };        // sunk: not to be seen any more
 
+// ---- Troops at sea: src/navy/troops.cpp --------------------------------------------------------------------------
+// One division in a group of steamers. It loads at a quay, sails like a convoy, with escorts if there are any, and lands at a quay or on a shore. Whose unit it is and
+// what becomes of it ashore is the land war's affair: it hears of it by Navy::landed.
+constexpr int kTroops = 127;                                    // as a route: a ship of a voyage
+struct Lift { uint8_t nation = 0; int32_t cargo = -1; std::string name; Point from, to; int32_t men = 0, tanks = 0; bool shore = false; };      // what is to go. shore: `to` is on an enemy's coast where nobody stands
+struct Voyage {
+    enum Leg : uint8_t { Gathering, Loading, Sailing, Landing, kLegs } leg = Gathering;      // Gathering: ships are together, the troops still on their way to the quay
+    int32_t id = 0;
+    Lift what;
+    int16_t from = -1, to = -1;                                 // ports; to -1: a shore
+    int32_t sails = 0, until = 0;                               // the hour in which it leaves; the end of this leg
+    int16_t load = 24, unload = 24;                             // hours
+    int16_t ships = 0, knots = 12;
+    uint64_t sunk = 0, seen = 0;                                // by ship; seen: by nation, in the last hours
+    int32_t seenHour = -1000, lostMen = 0, lostTanks = 0;
+    bool home = false;                                          // called back
+    std::vector<Point> way;
+    Route line;                                                 // worked out of `way`, not saved
+};
+struct Landed { int32_t cargo = -1; Point at; int32_t lostMen = 0, lostTanks = 0; bool shore = false, home = false, all = false; };      // all: nobody is left
+
 struct Plan {                                                   // data/navy/plans.tsv: what a command means to do with a squadron when a war begins or threatens
     uint8_t nation = 0;
     std::string squadron;                                       // its name, or the beginning of it
@@ -265,6 +287,8 @@ struct Book {                                                   // never changes
     std::vector<Route> routes;
     std::vector<std::string> nations;                           // by country id
     std::shared_ptr<const map::Weather> weather;                // null: fair everywhere
+    std::array<int32_t, kNations> lift{};                       // tons of shipping each has for troops at a time: a fiftieth of its merchant fleet [ours]
+    int16_t steamers[2] = {-1, -1};                             // Book::models: what carries men, and what carries vehicles
     std::array<uint8_t, kNations> power{};                      // [country]: whose fleet uses its harbours: Britain's at Gibraltar, Malta and Alexandria
     std::vector<std::array<int16_t, size_t(Conduct::kConduct)>> conduct;        // [nation]: days; -1: never; of Magnetic a share in per cent
     int port(const std::string& name) const;
@@ -285,6 +309,9 @@ public:
     std::vector<Loss> losses;                                   // merchant ships too: ship -1, or -2 if a raider beyond the map took her
     std::vector<uint8_t> atFirst;                               // [Book::ports]: whose square it was in on the first morning
     std::vector<Traffic> traffic;                               // [Book::routes]
+    std::vector<Voyage> voyages;
+    std::vector<Landed> landed;                                 // of the hour that is over, until somebody takes them
+    int32_t voyage_ = 0;                                        // the last id
     std::vector<Gone> gone;                                     // of the last weeks
     int hour = 0;                                               // the one that is laid out
     // Of this hour, made by plan():
@@ -321,6 +348,13 @@ public:
     Reply consider(int squadron, const Task& t, const Shore& s) const;
     Reply order(int squadron, const Task& t, const Shore& s);
     void release(int squadron);
+    // Troops by sea. ships and tons it takes; sails, lands: hours from now, when the troops stand at the quay already; most: so many like it can go at one time.
+    struct Passage_ { bool ok = false; std::string no; int ships = 0, tons = 0, sails = 0, lands = 0, most = 0; int from = -1, to = -1; std::vector<Point> way; };
+    Passage_ considerVoyage(const Lift& l, const Shore& s) const;
+    Passage_ orderVoyage(const Lift& l, const Shore& s);
+    void aboard(int32_t cargo);                                 // the troops stand at the quay: loading begins
+    bool stopVoyage(int32_t cargo);                             // true if it is given up at once; at sea it turns back, and `landed` tells of it
+    const Voyage* voyage(int32_t cargo) const { for (auto& v : voyages) if (v.what.cargo == cargo) return &v; return nullptr; }
     // What this nation may be told of a squadron: its own and its friends' as they are, a foreign one as last reported.
     bool sees(uint8_t nation, int squadron, const Shore& s, Sight& out) const;
 
@@ -401,8 +435,15 @@ private:
     // The way it has made may be negative or longer than the route.
     struct Convoy { int route = -1; int64_t number = 0; bool back = false; };
     double sails(const Convoy& c) const;
-    double made(const Convoy& c, double hours) const { return (hours - sails(c)) * 3600 * pace(c.route); }
-    double pace(int route) const { return book->routes[size_t(route)].knots * 0.95 * 1852 / 3600; }        // metres a second
+    double made(const Convoy& c, double hours) const { return (hours - sails(c)) * 3600 * pace(c); }
+    double pace(const Convoy& c) const { return line(c).knots * 0.95 * 1852 / 3600; }        // metres a second
+    const Route& line(const Convoy& c) const;                   // a route of trade, or the way of a voyage; an empty one if it is over
+    int size(const Convoy& c) const;                            // ships in it
+    // troops.cpp
+    void voyaging(const Shore& s);
+    void draw(Voyage& v) const;                                 // its line
+    Merchant steamer(const Voyage& v, int ship, double hours) const;
+    void hit(const Merchant& m);
     Pose station(const Convoy& c, double way, double port) const;
     static int32_t code(const Convoy& c) { return int32_t(-(2 + (c.number * 2 + c.back) * 128 + c.route)); }     // as Task::squadron of an escort
     static Convoy convoy(int32_t code) { const int v = -code - 2; return {v % 128, v / 256, (v / 128) % 2 == 1}; }

@@ -215,18 +215,62 @@ int main() {
         int crowd = 0, all_ = 0;
         for (auto& q : uk.sea.squadrons) if (q.nation == uk.player && !q.ships.empty() && q.kind == Kind::Destroyer && q.station < 0) ++all_, crowd += q.home >= 0 && uk.sea.book->ports[size_t(q.home)].name == "Glasgow";
         check(crowd * 3 < all_, "destroyer squadrons gone to Glasgow, of forty", crowd);
-        // A convoy, and somebody to go with it.
-        std::vector<Merchant> at_sea;
-        for (int h = 0; h < 72 && std::none_of(at_sea.begin(), at_sea.end(), [&](const Merchant& m) { return m.convoy >= 0 && uk.sea.book->routes[size_t(m.route)].id == "uk_east_coast"; }); ++h) uk.step(), at_sea.clear(), uk.sea.merchants({0, 0}, 5e6, 0, at_sea);
-        for (auto& m : at_sea) if (m.convoy >= 0 && uk.sea.book->routes[size_t(m.route)].id == "uk_east_coast") {
-            Task e;
-            e.order = Order::Escort, e.squadron = uk.sea.convoyNear({int32_t(m.x), int32_t(m.y)}, 5000);
-            for (int k = 0; k < int(uk.sea.squadrons.size()) && sloop < 0 && e.squadron; ++k) if (const Squadron& q = uk.sea.squadrons[size_t(k)]; q.nation == uk.player && q.port >= 0 && q.kind == Kind::Destroyer && uk.considerSea(k, e).ok) sloop = k, uk.orderSea(k, e);
-            if (sloop >= 0) break;
-        }
+        // A division over the Channel: asked, ordered, saved on the way, landed and sent on by rail; and a second one called back.
+        auto unit = [&](const char* id) { for (int i = 0; i < int(uk.units.size()); ++i) if (uk.units[size_t(i)].id == id) return i; return -1; };
+        const int first_ = unit("gbr_d1"), second_ = unit("gbr_d2");
+        double x = 0, y = 0;
+        map::project(3.08, 50.37, x, y);
+        const int douai = ground->cellAt(x, y);
+        if (first_ >= 0 && second_ >= 0) {
+            const auto none = uk.hash();
+            const auto w = uk.considerVoyage(first_, douai);
+            check(w.ok && uk.hash() == none, w.ok ? "a division can go to France: hours until it is ashore" : w.no.c_str(), w.lands);
+            printf("      %d ships of %d tons in all, from %s to %s, at sea in %d hours, %d such at one time\n", w.ships, w.tons, uk.sea.book->ports[size_t(std::max(0, w.from))].name.c_str(), uk.sea.book->ports[size_t(std::max(0, w.to))].name.c_str(), w.sails, w.most);
+            check(uk.orderVoyage(first_, douai).ok && !uk.considerVoyage(first_, douai).ok && uk.orderVoyage(second_, douai).ok, "ordered, and not twice");
+            const int men = uk.units[size_t(first_)].men, since = uk.hour;
+            bool aboard = false, same = true, seen_ = false, watched_ = false;
+            int hours = 0;
+            for (; hours < 24 * 20 && (!aboard || uk.units[size_t(first_)].state == campaign::State::OnShip); ++hours) {
+                uk.step();
+                if (hours == 30) uk.stopVoyage(second_);
+                if (!aboard && uk.units[size_t(first_)].state == campaign::State::OnShip) aboard = true;
+                if (const Voyage* v = uk.sea.voyage(first_); v && v->leg == Voyage::Sailing) {
+                    if (!seen_) { campaign::Campaign other = uk; same = other.load(uk.save()) && other.hash() == uk.hash(); other.step(); campaign::Campaign on_ = uk; on_.step(); same &= other.hash() == on_.hash(); }
+                    seen_ = true;
+                    for (auto& k : uk.sea.convoys()) watched_ |= k.name == uk.units[size_t(first_)].name && k.ships == v->ships && k.escorts > 0;
+                }
+            }
+            const campaign::Unit& u = uk.units[size_t(first_)];
+            check(aboard && u.inField() && hours <= w.lands + 72, "it is ashore after so many hours", uk.hour - since);
+            check(seen_ && same, "saved at sea and opened, and goes on the same");
+            check(watched_, "with escorts");
+            check(u.men > men * 8 / 10, "of a hundred men have come over", u.men * 100.0 / std::max(1, men));
+            check(uk.owner[size_t(u.cell)] != uk.player, "and stands in France");
+            const campaign::Unit& t = uk.units[size_t(second_)];
+            for (int h = 0; h < 24 * 8 && t.state == campaign::State::OnShip; ++h) uk.step();
+            check(t.inField() && uk.owner[size_t(t.cell)] == uk.player, "the other, called back, is at home");
+        } else check(false, "the 1st and 2nd Division");
+        // A convoy, and somebody to go with it. Some are too near their end when they are asked for; one of the next is met.
         bool with = false;
-        for (int h = 0; h < 40 && sloop >= 0 && !with; ++h) { uk.step(); const Squadron& q = uk.sea.squadrons[size_t(sloop)]; if (!q.sea() || uk.sea.convoyed(q).empty()) continue; const Pose p = uk.sea.lead(sloop, 0); with = uk.sea.convoyNear({int32_t(p.x), int32_t(p.y)}, 4000) == q.task.squadron; }
-        check(sloop >= 0 && with, "a squadron is sent with a convoy and finds it");
+        for (int day = 0; day < 6 && !with; ++day) {
+            sloop = -1;
+            for (auto& v : uk.sea.convoys()) if (sloop < 0 && v.name.find("Southend") != std::string::npos) {
+                Task e;
+                e.order = Order::Escort, e.squadron = v.code;
+                check(uk.sea.convoyNear({int32_t(v.at.x), int32_t(v.at.y)}, 5000) == v.code, "a convoy is found where it is said to be");
+                for (int k = 0; k < int(uk.sea.squadrons.size()) && sloop < 0; ++k) if (const Squadron& q = uk.sea.squadrons[size_t(k)]; q.nation == uk.player && q.port >= 0 && q.kind == Kind::Destroyer && uk.considerSea(k, e).ok) sloop = k, uk.orderSea(k, e);
+            }
+            for (int h = 0; h < 24 && !with; ++h) {
+                uk.step();
+                if (sloop < 0) continue;
+                const Squadron& q = uk.sea.squadrons[size_t(sloop)];
+                if (!q.sea() || uk.sea.convoyed(q).empty()) continue;
+                const Pose p = uk.sea.lead(sloop, 0);
+                with = uk.sea.convoyNear({int32_t(p.x), int32_t(p.y)}, 4000) == q.task.squadron;
+            }
+            if (sloop >= 0 && !with) uk.releaseSea(sloop);
+        }
+        check(with, "a squadron is sent with a convoy and finds it");
         int hears = 0, foreign = 0;
         for (auto& e : uk.events) if (e.what == campaign::Event::Sea && uk.hears(uk.player, e)) { ++hears; foreign += e.weight < 2 && !uk.friends(uk.player, e.nation) && !uk.friends(uk.player, e.other); }
         check(hears > 20 && !foreign, "news from the sea he hears, none of them the small news of strangers", hears);

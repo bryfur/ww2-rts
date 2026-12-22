@@ -2,6 +2,7 @@
 // there. tools/dev/drive plays the same scripts in a real window with a real mouse; see there for what a line can say.
 #pragma once
 #include "game.hpp"
+#include "map/world.hpp"
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <fstream>
@@ -37,7 +38,7 @@ public:
             size_t at = 0;
             auto place = [&](float& x, float& y) {
                 if (at < a.size() && a[at][0] == '@') {
-                    for (auto& t : g.targets) if (t.name == a[at].substr(1)) { x = t.x, y = t.y, ++at; return true; }
+                    for (auto& t : g.targets) if (called(t.name, a[at].substr(1))) { x = t.x, y = t.y, ++at; return true; }
                     printf("NOWHERE %s\n", a[at].c_str()), good_ = false;
                     return false;
                 }
@@ -54,7 +55,7 @@ public:
                 for (int i = 0; i < 60 * 600 && g.minutes() < h * 60 + m && !g.paused; ++i) run(1 / 60.0);
             } else if (what == "meet") {                        // run until the interface shows this, at most ten minutes at sixty pictures a second
                 const std::string n = a.at(0).substr(1);
-                auto there = [&] { return std::any_of(g.targets.begin(), g.targets.end(), [&](auto& t) { return t.name == n; }); };
+                auto there = [&] { return std::any_of(g.targets.begin(), g.targets.end(), [&](auto& t) { return called(t.name, n); }); };
                 for (int i = 0; i < 60 * (g.paused ? 10 : 600) && !there(); ++i) run(1 / 60.0);
                 if (!there()) printf("NEVER %s\n", a[0].c_str()), good_ = false;
             } else if (what == "shot") shot(a.at(0));
@@ -63,6 +64,12 @@ public:
                 std::string who = a.at(0);
                 std::replace(who.begin(), who.end(), '_', ' ');
                 size_t i = 0;
+                auto opt = [&](size_t k) { return k < a.size() ? std::atof(a[k].c_str()) : 0.0; };
+                if (double lon, lat; std::sscanf(who.c_str(), "%lf:%lf", &lon, &lat) == 2) {       // or a place: LONGITUDE:LATITUDE DISTANCE
+                    double x_, y_;
+                    map::project(lon, lat, x_, y_), look(x_, y_, opt(1), opt(2), opt(3));
+                    continue;
+                }
                 while (g.now() && i < g.now()->companies.size() && g.now()->companies[i].name != who) ++i;
                 if (g.now() && (who == "attack" || who == "tanks" || who == "march")) {       // wherever foot soldiers, or tanks, attack under the heaviest fire in open country; or the fastest are on the move out of it
                     int best = -1;
@@ -77,7 +84,6 @@ public:
                     if (best >= 0) printf("%s, %02d:%02d\n", g.now()->companies[i].name.c_str(), g.now()->tick / 60, g.now()->tick % 60);
                 }
                 if (!g.now() || i >= g.drawn.size()) { printf("NOBODY %s\n", who.c_str()), good_ = false; continue; }
-                auto opt = [&](size_t k) { return k < a.size() ? std::atof(a[k].c_str()) : 0.0; };
                 look(g.drawn[i].x + opt(4), g.drawn[i].y + opt(5), opt(1), opt(2), opt(3));
             } else if (what == "zoom") zoom(std::atof(a.at(0).c_str()));
             else if (what == "state") { if (g.now()) printf("state %d %016llx\n", g.now()->tick, (unsigned long long)g.now()->hash()); }       // of the battle: it must not depend on where one looks
@@ -128,6 +134,7 @@ public:
     }
 
 private:
+    static bool called(const std::string& name, const std::string& n) { return n.ends_with('*') ? name.starts_with(n.substr(0, n.size() - 1)) : name == n; }       // "other:*": the first of them
     void move(float x, float y) {
         SDL_Event e{};
         e.type = SDL_EVENT_MOUSE_MOTION, e.motion.x = x, e.motion.y = y, e.motion.xrel = x - x_, e.motion.yrel = y - y_, e.motion.state = buttons_;

@@ -33,6 +33,7 @@ struct Share {                                      // how a division is represe
     std::vector<int16_t> numbers;                   // of each in its division: deploy::Roll::companies. Empty in a battle made by hand
     int hq = -1;                                    // of the battle: the division's staff
     int men = 0, tanks = 0, guns = 0;               // in those companies at the start; the rest of the division is behind the line
+    int shells = 0;                                 // with their columns then, as Company::reserve counts them
 };
 struct Tie {                                        // all it takes to settle, saved beside the battle
     int sector = 0, hour = 0, start = 0;            // Sector::id; the theatre's hour and the battle's tick when it was opened

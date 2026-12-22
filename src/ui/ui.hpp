@@ -237,6 +237,20 @@ private:
     int holds_[kHappenings] = {};                // 0 go on, 1 slow down, 2 stop
     bool choosing_ = false;                                     // the diary shows the page for that
     std::vector<uint8_t> idle_;
+    // stands.cpp: companies outside the battle on the table
+    struct Other { int stand = -1, company = -1; };            // a Stand::key, and its number there
+    const app::Stand* stand(const app::Game&, int key) const;
+    int divisionOf(const app::Game&, const app::Stand&, int company) const;     // of the war, or -1
+    Other otherAt(app::View&, const app::Game&, float x, float y) const;
+    bool takeOther(app::Game&, Other, bool add);
+    void wanted(app::Game&);
+    std::string standing(const app::Game&, int unit) const;
+    bool unfought(const app::Game&, int unit) const;           // in touch with the enemy, and the theatre decides it by the hour
+    void otherTag(const app::Game&, Other, std::string& a, std::string& b, uint32_t& ink) const;
+    void drawOthers(Paint&, const app::Game&);
+    Other over_, stood_;                                        // pointed at, clicked
+    int want_ = -1;                                             // Stand::ids of the company to choose once its battle is on the table
+    bool apart_ = false;                                        // beside the battle, looking at a division that is not in it: the war's papers
     // calls.cpp
     void call(app::Game&, const std::string& what, const std::string& answer, Spot at, Open opens = Nothing);
     std::string follows(const app::Game&, int battalion) const;                 // "It tries again at 10:20."

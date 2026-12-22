@@ -426,6 +426,7 @@ void Division::begin(int minute) {
 void Division::plan(int hour) {
     const Post a = postAt(hour), b = postAt(hour + 1);
     hour_ = hour;
+    see();
     if (b.kind == Post::March) {
         const std::vector<Lane> old = lanes_;
         if (post_.kind != Post::March) for (auto& l : lanes_) l = {};
@@ -508,14 +509,18 @@ void Division::step(int minute) {
         const double gone = std::max(w.gone, std::min(w.gone + pace, goal));
         if (gone >= goal - 1) w.since = minute;                 // only those who are late hurry
         b.moving = gone > w.gone + 1, b.column = w.column && (gone > own || b.moving), b.settled = !w.column && gone >= own - 0.5;
-        if (gone > w.gone) {
-            w.gone = gone;
-            b.at = w.column && gone > own ? lanes_[size_t(lane_[i])].point(w.enter + gone - own, &b.face) : w.way->point(gone, &b.face);
-        }
-        if (b.settled) {
-            if (post_.kind == Post::Loading) b.here = false;
-            else b.face = heading(post_.facing);
-        }
+        w.gone = gone;
+        if (b.settled && post_.kind == Post::Loading) b.here = false;
+    }
+}
+// Where that is on the map: worked out only when somebody asks, not for every minute on the way there.
+void Division::see() {
+    for (size_t i = 0; i < walk_.size(); ++i) {
+        const Walker& w = walk_[i];
+        if (!w.way || w.gone <= 0 || rails(roll_.companies[i])) continue;
+        const double own = w.way->length();
+        now_[i].at = w.column && w.gone > own ? lanes_[size_t(lane_[i])].point(w.enter + w.gone - own, &now_[i].face) : w.way->point(w.gone, &now_[i].face);
+        if (now_[i].settled) now_[i].face = heading(post_.facing);
     }
 }
 
@@ -523,6 +528,7 @@ void Division::to(int minute) {
     if (unit_.been.empty() || now_.empty()) return;
     if (minute_ < 0) begin(minute);
     while (minute_ < minute) step(minute_ + 1);
+    see();
 }
 
 void Division::ahead(int i, double metres, std::vector<Point>& out) const {
@@ -537,6 +543,54 @@ void Division::ahead(int i, double metres, std::vector<Point>& out) const {
     const Lane& l = lanes_[size_t(lane_[size_t(i)])];
     const double a = w.enter + std::max(0.0, w.gone - own), b = std::min(l.at.back(), a + left);
     for (size_t k = 0; k < l.legs.size(); ++k) if (l.at[k + 1] > a && l.at[k] < b) cut(*l.legs[k], std::max(0.0, a - l.at[k]), std::min(l.legs[k]->length(), b - l.at[k]));
+}
+
+// ---- By rail -------------------------------------------------------------------------------------------------
+std::vector<Train> trains(Chart& chart, const Ground& g, const Unit& u, int minute) {
+    std::vector<Train> out;
+    auto centre = [&](int cell) { return chart.station(g.mapX(cell), g.mapY(cell)); };
+    std::vector<std::pair<double, int>> at;                     // minute, square: the first train's way
+    for (auto& p : u.been) {
+        if (p.kind == Post::Loading) at.clear(), at.push_back({p.hour * 60.0 + p.gone * 60.0, p.cell});
+        else if (p.kind == Post::Riding || p.kind == Post::Unloading) at.push_back({p.hour * 60.0, p.cell});
+        else at.clear();
+    }
+    if (at.empty()) return out;
+    const Post& last = u.been.back();
+    const double now = minute - kLate - 6 - int(scramble(u.id) % 14);
+    if (last.kind == Post::Loading) {                           // in the station: some way of the line on either side of it
+        const Point s = centre(last.cell);
+        for (int d = 0; d < 8; ++d) if (const int c = g.step(last.cell, d); c >= 0 && g.rail[size_t(last.cell)] >> d & 1) {
+            auto l = chart.line(centre(c), s);
+            out.push_back({0, l, l->length(), l->length()});
+            break;
+        }
+        return out;
+    }
+    auto way = std::make_shared<Way>();
+    std::vector<double> mark{0};
+    way->add(centre(at[0].second));
+    for (size_t i = 1; i < at.size(); ++i) {
+        if (at[i].second != at[i - 1].second) for (const Point q : chart.line(way->p.back(), centre(at[i].second))->p) way->add(q);
+        mark.push_back(way->length());
+    }
+    auto along = [&](double t) {
+        size_t i = 1;
+        while (i < at.size() && at[i].first < t) ++i;
+        if (i >= at.size()) return mark.back();
+        return mark[i - 1] + (mark[i] - mark[i - 1]) * std::clamp((t - at[i - 1].first) / std::max(1.0, at[i].first - at[i - 1].first), 0.0, 1.0);
+    };
+    double ahead = 1e18;
+    for (int k = 0; k < 60; ++k) {
+        const double t = now - k * 30;
+        if (t < at[0].first) break;
+        // They arrive, stand for half an hour, and make room for the next.
+        if (at.size() > 1 && last.kind == Post::Unloading && along(t) >= mark.back() - 1 && t - 30 > at.back().first) continue;
+        const double s = std::min(along(t), ahead - 900);       // a signal keeps them apart
+        if (s <= 0) break;
+        out.push_back({k, way, s, std::min(along(t + 1), ahead - 900)}), ahead = s;
+    }
+    return out;
 }
 
 // ---- Into a battle --------------------------------------------------------------------------------------------
@@ -554,7 +608,7 @@ std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario
         ox = int32_t(std::clamp(std::round(q.x - scene.x), 200.0, w - 200)), oy = int32_t(std::clamp(std::round(q.y - scene.y), 200.0, h - 200));
         for (int k = 0; k < 40; ++k) for (int e = 0; e < 8; ++e) {
             const int32_t x = ox + kDx[e] * k * 64, y = oy + kDy[e] * k * 64;
-            if (x > 100 && y > 100 && x < w - 100 && y < h - 100 && b.ground.coverAt(x, y) != sim::Water) { ox = x, oy = y; return; }
+            if (x > 100 && y > 100 && x < w - 100 && y < h - 100 && (b.ground.coverAt(x, y) != sim::Water || b.ground.edge[b.ground.at(x / b.ground.cell, y / b.ground.cell)] == sim::Crossing)) { ox = x, oy = y; return; }
         }
     };
     // Where its battalions are to fight: lined up towards the foe, on its part of the square. Its companies come from where they are.

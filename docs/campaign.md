@@ -71,7 +71,7 @@ an order starts nothing before it has arrived.** Texts: `words(Answer)`, `words(
 | Show foreign troops | `sightings(player)` and nothing else: place, hour, estimate of men, kind and name if known, from peace files or seen. True for everybody who is not a friend, in peace too. `Sighting::unit` is only a key for the counter |
 | Tell the war | `events`, each with side, square, weight (0 detail, 1 a line, 2 slow down, 3 stop), unit or headquarters. Show those that `hears(player, e)` |
 | Show losses | totals in `nations[n]`; `tolls`, one for each nation at war and day, for graphs |
-| Leave history | `decisions()`: the player's steps still to come, first the invasion itself on 1 September; `decide(turn, no)` before the first `step()` calls it off. `declare(player, n)`: war from the next hour; `answers.tsv` and the timeline say who comes to help |
+| Leave history | `decisions()`: the player's steps still to come, first the invasion itself on 1 September; `decide(turn, no)` before the first `step()` calls it off. `declare(player, n)`: war from the next hour; the governments say who comes to help (`wouldFight()` asks them beforehand) |
 
 Before the first step there is no war yet: orders across the border are accepted because the timeline has it for that morning. After
 the Soviet entry `Event::Demand` tells the player to clear the land beyond the line; divisions he holds there can stay, and may
@@ -141,9 +141,12 @@ three strongest groups it knows of, a broad advance, and a halt, by a quick forc
 neighbour who has gone too far, or falls back to its next line when too many of its divisions are shaken or turned. Orders reach
 the troops after the nation's `plan_hours`. Attackers of `plan_hours` 8 or less go on to the next task without being told.
 
-**History.** The timeline declares wars when its condition holds. Conditions that can be judged from the simulation (is a country
-at war, fallen, an enemy) are; others are taken as met. The Soviet Union enters on 17 September, or early once Poland has lost two thirds
-of its army or, for two days, its capital. Then Polish staffs near a neutral border make for it, and German staffs go back behind the line of 28 September
+**History.** Governments decide (`src/states/`, [prewar.md](prewar.md), section 5; the seam is `src/campaign/states.cpp`). Every morning at six `govern()` shows them the map (`view()`: divisions there in thirty days, losses, who holds what) and carries out what they do: protests, call-ups,
+declarations of war, demands, land handed over, armistices. No date brings anybody in. Of `timeline.tsv` only the first day is played, and rows whose condition begins with "Date", events from outside the map such as the cease-fire at Khalkhin Gol. The leaning towards history is one number,
+`cabinets.states.leaning`, in per cent; at 0 the game runs too. With `WW2_NO_STATES=1` the old rule holds: the timeline declares wars when its condition can be met, `answers.tsv` says who helps, the Soviet Union enters on 17 September or early once Poland has lost two thirds of its army or, for two days, its capital.
+`out/govern --runs 40` puts the dates beside history's, `--why DAY` shows every sum.
+
+A country stops (`stops()`) when its government gives up, before its army is gone: by an armistice, where each keeps what he holds, or by laying down its arms. Whether and when is worked out in `src/states/`. Once the Soviet Union has marched, Polish staffs near a neutral border make for it, and German staffs go back behind the line of 28 September
 (the first line, on the Vistula, is left out), while the land beyond it passes to the Soviet Union as its troops come up.
 
 **Determinism.** Chance comes from (seed, hour, who, purpose). State is integers. The test compares hashes on one and six threads,

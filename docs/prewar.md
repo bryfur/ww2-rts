@@ -1,6 +1,6 @@
 # 1936: the years before the war
 
-Status, 22 December 2026: a design. Built so far: step 0, one calendar (section 4.1); the governments (`src/states/`, section 5) on rough armies, not yet in the campaign; data for 1936 in the oob area; a first start day in nation's economy. It adds a second start,
+Status, 22 December 2026: a design. Built so far: step 0, one calendar (section 4.1); the governments (`src/states/`, section 5), on rough armies for 1936 and in the campaign for 1939, where they have taken the place of the timeline; data for 1936 in the oob area; a first start day in nation's economy. It adds a second start,
 1 January 1936, beside 1 September 1939. Read [design.md](design.md), [depth.md](depth.md), [campaign.md](campaign.md) and [economy.md](economy.md) first.
 
 Marks: **[decided]** the user's word. **[S]** a source was seen for it; links are at the end. **[M]** from memory or at third hand: check before it goes into a file.
@@ -383,25 +383,42 @@ governments vote. The Chancellery decides for Germany. 2,000 worlds (seeds 20001
 | Rhineland entered | 100 % | Feb 36 | Mar 36 | Mar 36 | 7 Mar 36 |
 | France mobilises over it | 4 % | | | | no |
 | Austria | 99 % | Aug 37 | Feb 38 | Aug 38 | 12 Mar 38 |
-| Settlement over the Czech border land | 82 % | May 38 | Aug 38 | Jun 39 | 30 Sep 38 |
-| War with Czechoslovakia | 16 % | Jul 38 | May 39 | May 40 | no |
+| Settlement over the Czech border land | 82 % | May 38 | Aug 38 | May 39 | 30 Sep 38 |
+| War with Czechoslovakia | 17 % | Jun 38 | May 39 | Aug 40 | no |
 | Prague taken | 79 % | Sep 38 | Dec 38 | Oct 39 | 15 Mar 39 |
-| Guarantee to Poland | 78 % | Oct 38 | Jan 39 | Dec 39 | 31 Mar 39 |
-| Pact with Moscow | 49 % (62 % of worlds where Moscow chose) | Mar 39 | Jul 39 | Jul 40 | 23 Aug 39 |
-| War with France or Britain | 96 % | Mar 39 | Sep 39 | May 41 | 3 Sep 39 |
+| Guarantee to Poland | 89 % | Jul 38 | Dec 38 | Oct 39 | 31 Mar 39 |
+| Pact with Moscow | 48 % | Mar 39 | Jul 39 | Sep 40 | 23 Aug 39 |
+| War with France or Britain | 95 % | Feb 39 | Sep 39 | May 41 | 3 Sep 39 |
 
-That war begins over Poland in 75 %, over Czechoslovakia in 14 %, over Memel in 5 %. Before 1939: 8 %. Between April 1939 and May 1940: 66 %, August to October 1939: 28 %. None by the end of 1941: 4.5 %.
+The three dates are those of the worlds in which it happens. That war begins over Poland in 75 %, over Czechoslovakia in 14 %, over Memel in 5 %. Before 1939: 8 %. Between April 1939 and May 1940: 61 %, August to October 1939: 24.9 %, a hair under its mark of 25. None by the end of 1941: 4.6 %.
 
-From 1 September 1939 the same rules, with the same aims, give in the middle: the two declarations of war on the 3rd, the Soviet entry on 21 September, demands on the Baltic states in October, the attack on Finland on 1 December (in 91 %), the attack in the west in late April 1940,
-Italy at the end of May. In rough.hpp's wars, that is: how fast Poland and France are beaten is guessed there.
+**From 1 September 1939 on the real map** (`out/govern`; 40 wars from seed 2000, 150 days, the governments deciding, the player's Germany doing only what it began with):
+
+@TABLE39@
 
 **What this proves, and what not**
 
 - *The months prove little.* Eight aims were fitted to them. The order Rhineland, Austria, Czech lands, Poland is partly built in: each act names what must have come before.
 - *The answers of governments are the finding.* They use no date, and the sums of section 5.1 come out of the data within twelve points, most within five.
 - *No hidden script.* With the leaning at 0 and the aims untouched every event keeps its likeliest outcome (test): Austria 97 %, the border land settled in 63 % and fought for in 34 %, war over Poland in 52 %, over something else in 26 %, none in 21 %. Everything comes about a year later.
-- *The leaning dies.* Settlement kept and no new claim: no British guarantee in 161 of 161 worlds.
-- *Weak.* The pact comes too seldom, since Moscow often has not made up its mind when the war begins. Norway is attacked in a quarter of the worlds only, Yugoslavia hardly ever: rough.hpp ends the Greek war in weeks. The pogrom of November 1938 and all of the record stay outside, as decided.
+- *The leaning dies, and by chance, not by a rule.* Settlement kept and no new claim: a British guarantee by June 1939 in 15 % of 161 worlds. It was none of 161 as long as the act named a broken settlement as its condition, which was a script in disguise. Now it asks only for peace between Britain and Germany, and Britain gives its word out of alarm: what alarms it, a broken signature most of all, does the rest.
+- *Weak.* The pact comes too seldom, since Moscow often has not made up its mind when the war begins. Yugoslavia is attacked in 15 % only: rough.hpp ends the Greek war in weeks. The pogrom of November 1938 and all of the record stay outside, as decided.
+
+**How much of the 95 % comes from the fitted aims?** The aims were made worse on purpose (`--shake`, every aim of every act moved at random by up to so many points, anew in each world) or thrown away (`--even`, one and the same aim for every claim of the Chancellery; 1,000 worlds each):
+
+| Aims | War with a Western power by the end of 1941 | of it over Poland | before 1939 | Middle |
+|---|---|---|---|---|
+| fitted | 94 % | 73 % | 9 % | Sep 39 |
+| moved by up to 5 points | 88 % | 67 % | 8 % | Sep 39 |
+| moved by up to 10 points | 75 % | 54 % | 9 % | Sep 39 |
+| all of them 10 | 23 % | 15 % | 1 % | Sep 40 |
+| all of them 15 | 79 % | 60 % | 6 % | May 40 |
+| all of them 20 | 98 % | 74 % | 16 % | Jul 39 |
+| all of them 25 | 99 % | 71 % | 32 % | May 39 |
+| all of them 20, no leaning | 93 % | 63 % | 8 % | May 40 |
+
+So the eight fitted numbers are not needed for the war: one number does nearly the same. But that one number carries it. How strongly the Chancellery wants what it wants is put in, not found: at 10 there is mostly peace until 1942, at 25 war comes a year too early. What the rules add is over what the war breaks out,
+who comes in, and that a state which goes on claiming meets it sooner or later. "95 %" is therefore a statement about this Chancellery, not about Europe.
 
 **What building changed in 5.1 and 5.2**
 
@@ -415,6 +432,28 @@ Italy at the end of May. In rough.hpp's wars, that is: how fast Poland and Franc
 - The claimant heeds six tenths of his diplomats' warnings, and each warning that did not come true makes the next count a fifth less. A demand is judged by what a demand would bring, not by what an attack would. Impatience grows by six points a year without a gain.
 - The day a great claim sets is one on which an army can march: May to September.
 - What it wants before it goes: the defender and a third, and half of all others it concerns for the other borders. That is what makes 1936 too early for Austria, without a date.
+
+### 5.7 How a war ends
+
+Losses alone do not end a war: Denmark did not fight, France asked for an armistice with half an army left, Finland made peace unbeaten. `data/states/terms.tsv` says what the stronger side is content with, and `States::ends()` who asks for it and when.
+
+**Going on.** firmness = will + stake + what friends in the war give − fear − other wars at home and abroad, as in 5.1, but without alarm and deed: that he cannot be trusted was a reason to take up arms, it is none for believing that they still help. From this goes what the war has done: 6 points for each tenth of the army lost,
+12 for the capital [ours]. Nobody asks before a tenth of his army is gone or his capital lost, or while no enemy stands in his country. No die is thrown; the losses are the news.
+
+| What is to be had | Who asks below | Example |
+|---|---|---|
+| **Peace over the land that was asked for** | 60 | Finland and the Soviet Union, from the 60th day: Moscow wanted a government of its own in Helsinki until 29 January 1940 |
+| **An armistice:** each stays where he stands, the army goes home | 45 | France and Germany |
+| **Arms laid down:** the army into captivity, the country occupied, its government perhaps abroad | 30 | Belgium, the Netherlands, Norway, Greece, Yugoslavia |
+| **Nothing** | | Poland; the Soviet Union attacked by Germany. It is fought to the end |
+
+A province costs less pride than a country, so for that one asks sooner. A country that would not take up arms when it is attacked (Denmark, Luxembourg: will −25 and −30 [ours]) gives way within hours, and nobody is shot. If the player's state is asked, it lies on his desk for three days; silence is yes.
+
+On rough armies, 1 September 1939 onwards: the Netherlands and Belgium lay down their arms three to four weeks after the attack, France signs three weeks after that. Finland is mostly overrun there within a month, before Moscow is content with less: rough.hpp has no winter and no forest.
+
+@TABLEWEST@
+
+**Not there yet.** Peace offered by the stronger side, as in October 1939, and Britain's answer. A line through France: the armistice leaves each where he stands, so the coast is Germany's only as far as its troops have come. The fleet and the empire of France. A player whose own state is beaten: it never asks for him.
 
 ## 6. What is needed as data
 
@@ -480,7 +519,7 @@ of divisions hold raw concrete in the west. *1940 or later:* everybody better ar
 
 **Tests that keep it honest**
 
-- *The leaning dies.* Settlement kept and no new claim: a British guarantee to Poland by June 1939 in under 25 %.
+- *The leaning dies.* Settlement kept and no new claim: a British guarantee to Poland by June 1939 in under 25 %, and not in none.
 - *No hidden script.* With the leaning set to 0 and the aims untouched, every event keeps its likeliest outcome.
 - *The bridge.* History's choices from 1936 must arrive near the sourced days: 1 October 1938 (46 active divisions, 2,608 tanks, 3,194 combat aircraft [S]) and 1 September 1939 (`units.tsv`, `start.tsv`): divisions and men within 10 %, tanks by model, stocks and floor within 25 %. Where it fails, a rule of 1936 or a weak row of
   1939 is wrong; both are worth knowing.
@@ -491,7 +530,7 @@ of divisions hold raw concrete in the west. *1940 or later:* everybody better ar
   |---|---|---|
   | The Chancellery's | 96 % | 0.42 / 0.66 / |
   | Refuse everything | none | 0.39 / 0.55 / 0.65 |
-  | Stop at Munich, arm, claim Danzig in May 1941 | 21 %, of it 13 over the Czech border land | 0.42 / 0.65 / 0.74 |
+  | Stop at Munich, arm, claim Danzig in May 1941 | 29 % | 0.42 / 0.65 / 0.74 |
   | Strike in 1938 | 97 %; in 55 % at once over Czechoslovakia | 0.42 in the year it strikes |
 
   Striking early has its plain price: war with both Western powers, and often Moscow and Warsaw, in more than half the worlds, with an army not half as strong as theirs. **Patience is not punished by the others:** whoever claims nothing alarms nobody, Britain raises no army, and the ratio goes on rising, only slower. What it

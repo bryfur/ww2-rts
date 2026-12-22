@@ -120,6 +120,7 @@ int Battle::bury(int i, const Harm& h) {
     return lost;
 }
 
+// Known fault: works belong to the place, not to the company. Whoever makes a sortie, or is moved by 200 m, comes back to open ground although his bunker stands, and the enemy cannot use it either.
 void Battle::leaveWorks(Company& c) { c.works = c.wire = c.mines = 0, c.posts = 0; }
 
 // A post in works that stand. Where would they run? Out of the door, across open ground, under the fire they are sheltered from. So nobody leaves without an order, however

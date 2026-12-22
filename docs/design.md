@@ -279,7 +279,8 @@ Companies out of contact skip all this and update about hourly.
   luck: 8 by 8 metres in a circle of 130. A work that is broken takes half its men or more with it. Bombs of 50 and 250 kg count as 120 and 220 mm.
 - **Small arms** do nothing to a wall. A quarter comes through open loopholes, a third of that through those with plates and shutters (class A and more), and the same shares hold for what keeps heads down.
 - **Who holds:** nobody leaves works without an order while they stand: outside is what they are sheltered from. Men are lost man by man, not as a sign that the company melts away; to be cut off frightens nobody who was told to stay.
-  When little heart is left, or no round, and riflemen are at the door, they give up, all together. Whoever marches leaves works, wire and mines behind.
+  When little heart is left, or no round, and riflemen are at the door, they give up, all together. Whoever marches leaves works, wire and mines behind, for good:
+  that they stay where they are and are taken up again, or used by the enemy, is still to come.
 - **Engineers** with charges break any work once they are through the wire and the crew cannot look out: field works in the better part of an hour, a fortress in some four hours for a platoon.
 - **Wire** lies before every company that has dug for days (`dug` 950, from where `src/units` draws it). It stops a storm at a tenth of its pace until lanes are cut: ten minutes for a company of riflemen, three for a platoon of engineers; tanks roll
   it down. **Mines** cost whoever walks or drives through them; only engineers clear them fast. The times are ours.

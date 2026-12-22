@@ -182,6 +182,9 @@ std::vector<Train> trains(Chart& chart, const campaign::Ground& ground, const ca
 
 // ---- Into a battle -------------------------------------------------------------------------------------------
 struct Aim { bool attacks = false; double x = 0, y = 0; sim::Side side = sim::Side::Germany; };        // map metres: the foe, or the goal
+// Gives a company at `at` that has dug in there the works of concrete and the wire that are there: for a battle, and for those one only sees.
+void behindWalls(sim::Company& m, const Roll& r, bool fortress, const Group& o, Point at);
+
 // Appends the division's battalions, companies and headquarters to a battle that is being made or has long been running, at
 // minute b.tick, where they are then, and the troops its corps and army have lent it, a share for each. Whoever is outside
 // the battle's ground comes in at the edge.

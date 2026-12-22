@@ -185,7 +185,7 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
             const campaign::Unit& u = c.units[size_t(s->unit)];
             const int seen = known(s->unit);
             if (s->news.hour != c.hour || s->news.seen != seen) {
-                s->news = {u, c.hour, seen, std::max(1, c.types[size_t(u.type)].men), u.assault >= 0 || u.lost > 0 || (c.war(u.nation) && c.hostileNear(u.cell, u.nation) > 0)}, s->fresh = true;
+                s->news = {u, c.hour, seen, std::max(1, c.types[size_t(u.type)].men), u.assault >= 0 || u.lost > 0 || (c.war(u.nation) && c.hostileNear(u.cell, u.nation) > 0), c.types[size_t(u.type)].kind == campaign::Type::Fortress}, s->fresh = true;
             }
             s->wanted = tick;
             // The pair around this moment; what was before it is not wanted any more.
@@ -365,6 +365,7 @@ void Stage::minute(Show& s, int tick) {
         if (!q.here || (b.rail.empty() && t.branch == sim::Branch::Train) || (s.away && c.fights)) { m.state = sim::State::Gone, m.moving = m.fired = false, m.path.clear(); continue; }
         const bool back = m.state == sim::State::Gone || m.men == 0 || !b.companies[i].updated;
         m.state = sim::State::Ready, m.updated = tick;
+        const int32_t wasX = m.x, wasY = m.y;
         m.x = int32_t(std::lround((q.at.x - s.scene.x) * 10)), m.y = int32_t(std::lround((q.at.y - s.scene.y) * 10));
         m.faceX = int32_t(q.face.x * 1000), m.faceY = int32_t(q.face.y * 1000);
         m.moving = q.moving, m.order = q.moving || q.column ? sim::Order::Move : sim::Order::Hold;
@@ -375,6 +376,13 @@ void Stage::minute(Show& s, int tick) {
             if (!m.path.empty()) m.goalX = m.path[0] * 10, m.goalY = m.path[1] * 10;
         }
         m.dug = int16_t(!q.settled ? 0 : r.origin == u.cell && size_t(c.group) < r.stations.size() && r.stations[size_t(c.group)].line ? std::max<int>(u.dug, 800) : line ? int(u.dug) : 0), m.cohesion = u.cohesion, m.fatigue = u.fatigue, m.seen = int16_t(s.now.seen);
+        // Works and wire, as he would have them in a battle: looked for where he comes to stand, and once an hour, for days of digging bring wire.
+        if (!m.dug || p.kind == campaign::Post::Assault) m.works = m.wire = 0, m.posts = 0;
+        else if (back || m.x != wasX || m.y != wasY || int(luck % 60) == tick % 60) {
+            m.works = 0, m.posts = 0, m.wire = m.dug >= 950 && !sim::armoured(m) && !sim::crewed(m) ? 1000 : 0;
+            if (c.troop < 0) deploy::behindWalls(m, r, s.now.fortress, r.groups[size_t(c.group)], q.at);
+        }
+        if (m.works) m.dug = std::max<int16_t>(m.dug, 900);
         // The hour's losses show one company after the other.
         if (back || int(luck % 60) == tick % 60) {
             const int men = c.kind >= 0 ? layout_->kinds[size_t(c.kind)].men : t.men;

@@ -836,7 +836,7 @@ void Battle::pulse() {
 
 // ---- What it does to the ground -------------------------------------------------------------------------------
 // How many rounds one gun keeps up in a minute: as in data/oob/weapons.tsv, where its effect was worked out from the same.
-static float rounds(const Weapon& w) { return w.shell < 5 ? 4 : w.shell <= 16 ? 2.5f : w.shell <= 25 ? 2 : 1.5f; }
+static float keptUp(const Weapon& w) { return w.shell < 5 ? 4 : w.shell <= 16 ? 2.5f : w.shell <= 25 ? 2 : 1.5f; }
 
 float Battle::fired(const Volley& v) const {
     const Company& a = companies[size_t(v.shooter)];
@@ -845,7 +845,7 @@ float Battle::fired(const Volley& v) const {
     for (int g = 0; g < kGroups; ++g) if (ty.group[g].weapon == v.weapon) guns += a.arms[g];
     for (int k = 0; k < kKinds; ++k) if (ty.vehicles[k].vehicle >= 0 && (vehicles[ty.vehicles[k].vehicle].gun == v.weapon || vehicles[ty.vehicles[k].vehicle].weapon == v.weapon)) guns += a.running[k];
     // Who is under fire himself fires less.
-    return float(guns) * rounds(weapons[v.weapon]) * (1 - 0.75f * float(a.suppression) / 1000) * (a.moving ? 0.6f : 1.0f) / float(beats);
+    return float(guns) * keptUp(weapons[v.weapon]) * (1 - 0.75f * float(a.suppression) / 1000) * (a.moving ? 0.6f : 1.0f) / float(beats);
 }
 
 void Battle::tear(const Volley& v) {
@@ -881,7 +881,7 @@ uint64_t Battle::hash(bool shelled) const {
         for (int k = 0; k < kKinds; ++k) in(c.running[k]), in(c.broken[k]), in(c.wrecked[k]);
         for (int g = 0; g < kGroups; ++g) in(c.arms[g]), in(c.ammo[g]);
         in(c.press), in(c.since.lost), in(c.since.machines), in(c.since.noise), in(c.since.flank), in(int(c.word)), in(c.wordUntil), in(c.wordAt), in(c.candles), in(c.call.at), in(int(c.call.word));
-        if (c.works || c.wire || c.mines) in(c.works), in(c.posts), in(c.wire), in(c.mines);
+        if (c.works || c.wire || c.mines || c.knownWorks) in(c.works), in(c.posts), in(c.wire), in(c.mines), in(c.knownWorks);
         sum += h;
     }
     auto id = [&](int i) { return i < 0 ? 0u : companies[size_t(i)].id + 1; };

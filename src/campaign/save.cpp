@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', 'g'};
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'P', 'i'};
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -119,6 +119,17 @@ template <class A> void Campaign::visit(A& a) {
     a.runs(owner), a.runs(track), a.runs(trains), a.runs(flow), a.runs(haul), a.runs(stock);
     a.list(known, [&](std::vector<Report>& k) { a.list(k, [&](Report& r) { all(r.cell, r.hour, r.power, r.men, r.heading, r.flags); }); });
     a.list(zones_, [&](Zone& z) { for (auto& s : z.support) a.number(s); for (auto& h : z.harm) a.number(h); for (auto& p : z.planes) a.number(p); a.number(z.control); });
+    // The governments, and what they did last week.
+    bool governed = bool(cabinets);
+    a.number(governed);
+    if (governed != bool(cabinets)) a.ok = false;               // begun with governments, or without
+    if (cabinets && a.ok) {
+        std::vector<uint8_t> bytes;
+        if (!A::reading) bytes = cabinets.states.save();
+        a.list(bytes, [&](uint8_t& b) { a.number(b); });
+        if (A::reading && !cabinets.states.load(bytes, cabinets.data)) a.ok = false;
+        a.list(acts, [&](states::Act& q) { all(q.day, q.by, q.about, q.what, q.question, q.row, q.due), a.text(q.text); });
+    }
 }
 
 std::vector<uint8_t> Campaign::save() const {

@@ -21,7 +21,7 @@ The organisations in charge of the Copernicus programme by law or by delegation 
 ## Roads, rivers and railways
 
 **© OpenStreetMap contributors**, https://www.openstreetmap.org/copyright. Roads, rivers, bridges, churches and mills.
-The databases made from it, `europe.net`, `rail-odbl.lin` and `rail-gaps.lin`, are made available under the Open Database License, https://opendatacommons.org/licenses/odbl/1-0/. They lie in the game's data folder.
+The databases made from it, `europe.net`, `streets_1939.tsv`, `rail-odbl.lin` and `rail-gaps.lin`, are made available under the Open Database License, https://opendatacommons.org/licenses/odbl/1-0/. They lie in the game's data folder.
 
 **OpenHistoricalMap contributors**, https://www.openhistoricalmap.org/copyright. Borders, railways and motorways of 1939. Some of its lines come from others and carry their own terms:
 
@@ -66,6 +66,11 @@ Support for the NOAA-CIRES-DOE Twentieth Century Reanalysis Project version 3 da
 **Zstandard.** Copyright (c) Meta Platforms, Inc. and affiliates. All rights reserved. BSD License, below.
 
 **musl.** Copyright © 2005-2020 Rich Felker, et al.; parts Copyright (C) 1993 and 2004 Sun Microsystems, Inc., and Copyright (c) 2017-2018 Arm Limited. Its mathematical functions, so that a war comes out the same on every machine (`src/maths`). MIT License, below.
+
+**The GEBCO Grid**, GEBCO Compilation Group (2020) GEBCO 2020 Grid (doi:10.5285/a29c5465-b138-234d-e053-6c86abc040b9). The depths of the sea.
+Public domain.
+
+**Pharus-Plan Warschau**, about 1914, from the Bibliothèque nationale de France. Public domain. Warsaw's streets that are gone today.
 
 With thanks also to SDL, stb, the Khronos Group's Vulkan headers, Wikidata and Natural Earth, which ask for nothing.
 

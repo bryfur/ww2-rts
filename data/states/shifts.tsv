@@ -1,0 +1,51 @@
+# What an event does to what a government thinks of the one who did it, and to its own will and dread (docs/prewar.md, section 5.4). Points, all ours; alarm fades by half a point a month, not below where it began.
+# event   demand:Q a claim is made. march:Q troops walk in and nobody resists. fought:Q it came to fighting. settled:Q. broken:POWER it takes more after an agreement with signatures. newclaim:POWER within two years of
+#         such an agreement. let:POWER it gave its word and did not stand by it. Or the id of a row in acts.tsv
+# about   whose doing it is
+# power   * : everybody without a row of his own
+event	power	about	alarm	will	dread	reason
+march:rhineland	FR	DE	8	0	0	
+march:rhineland	GB	DE	6	0	0	
+march:rhineland	*	DE	4	0	0	
+march:austria	FR	DE	8	0	0	
+march:austria	GB	DE	12	0	0	
+march:austria	CZ	DE	8	0	0	
+march:austria	*	DE	6	0	0	
+fought:austria	FR	DE	16	0	0	
+fought:austria	GB	DE	20	0	0	
+fought:austria	IT	DE	12	5	0	
+fought:austria	*	DE	12	0	0	
+demand:sudetenland	*	DE	6	0	0	A demand with troops behind it
+settled:sudetenland	CZ	DE	0	-45	0	Given up by its friends, its works lost
+settled:sudetenland	GB	DE	2	5	0	It is ashamed, and arms
+fought:sudetenland	GB	DE	22	10	-20	
+fought:sudetenland	FR	DE	18	5	-10	
+fought:sudetenland	*	DE	15	0	0	
+march:prague	GB	DE	0	0	0	Counted with the broken signature
+march:prague	PL	DE	8	0	0	
+march:prague	*	DE	6	0	0	
+broken:DE	GB	DE	25	15	-35	What changed in 1939: "this is the last", he had said
+broken:DE	FR	DE	20	5	-15	
+broken:DE	PL	DE	6	0	0	
+broken:DE	SU	DE	4	0	0	
+broken:DE	*	DE	10	0	0	
+newclaim:DE	GB	DE	9	10	0	
+newclaim:DE	FR	DE	6	0	0	
+newclaim:DE	*	DE	3	0	0	
+demand:memel	*	DE	3	0	0	
+demand:danzig	*	DE	6	0	0	
+fought:danzig	*	DE	15	0	0	
+legion	FR	DE	3	0	0	
+legion	GB	DE	2	0	0	
+march:albania	GB	IT	10	3	0	
+march:albania	GR	IT	12	0	0	
+march:albania	YU	IT	10	0	0	
+fought:on:PL	*	DE	15	0	0	
+fought:on:NO	*	DE	10	0	0	
+fought:on:BE	*	DE	20	0	0	
+fought:on:FI	*	SU	15	0	0	
+march:polandeast	*	SU	6	0	0	
+fought:karelia	*	SU	14	0	0	
+march:baltics	*	SU	8	0	0	
+bessarabia	*	SU	6	0	0	
+axis	IT	DE	-3	-15	0	He no longer stands on the Brenner

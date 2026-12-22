@@ -12,10 +12,11 @@ layout(location = 0) out vec4 outColour;
 
 // Shares of water, wood, crop, town / grass, bare, snow, marsh for each cover class.
 const vec4 SHARE_A[16] = vec4[16](vec4(1,0,0,0), vec4(0,1,0,0), vec4(0,.35,0,0), vec4(0), vec4(0,0,1,0), vec4(0,0,0,1),
-    vec4(0), vec4(0), vec4(0), vec4(0), vec4(0), vec4(0), vec4(0), vec4(0), vec4(0), vec4(0));
+    vec4(0), vec4(0), vec4(0), vec4(0), vec4(0,0,0,1), vec4(0), vec4(0), vec4(0), vec4(0), vec4(0));      // 10, City, counts as town; `city` has its share too
 const vec4 SHARE_B[16] = vec4[16](vec4(0), vec4(0), vec4(.65,0,0,0), vec4(1,0,0,0), vec4(0), vec4(0),
     vec4(0,1,0,0), vec4(0,0,1,0), vec4(0,0,0,1), vec4(0,.5,0,.5), vec4(0), vec4(0), vec4(0), vec4(0), vec4(0), vec4(0));
 
+float city = 0.0;              // how much of the ground is a city's paved inside: class 10 of map::Cover
 void cover(uint layer, vec2 p, inout vec4 a, inout vec4 b, float w) {
     vec2 c = p * 256.0 + 0.5;
     ivec2 i = ivec2(floor(c));
@@ -28,6 +29,7 @@ void cover(uint layer, vec2 p, inout vec4 a, inout vec4 b, float w) {
         uint c0 = v.x & 15u, c1 = v.x >> 4;
         a += s * mix(SHARE_A[c0], SHARE_A[c1], second);
         b += s * mix(SHARE_B[c0], SHARE_B[c1], second);
+        city += s * mix(float(c0 == 10u), float(c1 == 10u), second);
     }
 }
 // Smooth noise 0..1 with knots `cell` metres apart, anywhere on the map: whole metres plus a fraction.
@@ -228,6 +230,11 @@ void main() {
     if (a.w > 0.0) {
         float fine = foot < 0.5 ? grain(w, f, foot) - 0.5 : 0.0, yard = foot < 8.0 ? smoothstep(0.38, 0.56, n2 * 0.7 + n3 * 0.3 + 0.35 * fine) : 0.45;
         town = mix(srgb(vec3(0.50, 0.46, 0.39)) * (0.85 + 0.3 * n3 + 0.25 * fine), srgb(vec3(0.38, 0.41, 0.22)) * (0.9 + 0.2 * n3 + 0.45 * fine), yard);
+        if (city > 0.0) {                                           // paving and yards; from afar roofs: shaders/city.glsl
+            vec3 c = foot < 5.0 ? pavement(w, f, near.w, n2, n3, foot) : vec3(0);
+            if (foot > 2.0) c = mix(c, roofs(w, f, foot, n1, n2, n0, style), smoothstep(2.0, 5.0, foot));
+            town = mix(town, c, min(1.0, city / a.w));
+        }
     }
     if (b.y > 0.0) {
         bare = high_ > 60.0 || steep > 0.12 ? rock : srgb(mix(vec3(0.66, 0.60, 0.48), vec3(0.72, 0.66, 0.53), n1)) * (0.9 + 0.2 * n3);     // rock, or sand by the sea
@@ -270,15 +277,21 @@ void main() {
             if (l < 2) {
                 float e = 1.0 / float(textureSize(digs, 0).x);
                 #define H(o) textureLod(sampler2DArray(digs, REPEAT), vec3(uv + (o) * e, l), 0.0).r
-                vec2 rise = vec2(H(vec2(1, 0)) - H(vec2(-1, 0)), H(vec2(0, 1)) - H(vec2(0, -1))) * 15.99976 / (2.0 * e * frame.earth[l].w);
-                g += rise * share;
-                deep_ = (H(vec2(0)) * 15.99976 - 8.0) * share;
+                vec4 h = vec4(H(vec2(1, 0)), H(vec2(-1, 0)), H(vec2(0, 1)), H(vec2(0, -1)));
+                g += (h.xz - h.yw) * 15.99976 / (2.0 * e * frame.earth[l].w) * share;
+                deep_ = (dot(h, vec4(0.25)) * 15.99976 - 8.0) * share;
             }
             bare_ = soil.r;
             vec3 below = style == RUSSIAN ? mix(vec3(0.23, 0.18, 0.14), vec3(0.31, 0.25, 0.19), n3) : style == SOUTH ? mix(vec3(0.50, 0.36, 0.24), vec3(0.58, 0.45, 0.32), n3) : mix(vec3(0.33, 0.26, 0.18), vec3(0.45, 0.36, 0.26), n3);
-            float clods = noise(w, f, 1, 51u, foot);
+            float clods = 0.5;
+            if (foot < 0.4) {                                       // four knots of the noise in one reading, and their slope with it
+                vec2 at = vec2(w & 255) + f;
+                vec4 k = textureGather(sampler2D(noises, REPEAT), at / 256.0 + vec2(0.37, 0.11), 0);
+                float fine = 1.0 - smoothstep(0.1, 0.4, foot);
+                clods = mix(0.5, dot(k, vec4(0.25)), fine);
+                crumbs = vec2(k.x + k.w - k.y - k.z, k.z + k.w - k.x - k.y) * 1.1 * min(1.0, bare_ * 2.0) * fine;
+            }
             below *= 0.80 + 0.4 * clods;
-            crumbs = vec2(clods - noise(w, f + vec2(0.18, 0), 1, 51u, foot), clods - noise(w, f + vec2(0, 0.18), 1, 51u, foot)) * 1.6 * min(1.0, bare_ * 2.0) * (1.0 - smoothstep(0.1, 0.4, foot));
             ground = mix(ground, srgb(below), smoothstep(0.10, 0.60, bare_ + (0.8 * (clods - 0.5) + 0.3 * (n3 - 0.5)) * step(0.02, bare_)) * (1.0 - 0.6 * step(0.5, a.x)));
             ground *= 1.0 - 0.75 * soil.g;
             furrow *= 1.0 - bare_;
@@ -337,7 +350,7 @@ void main() {
         vec3 r = reflect(view, wn);
         float fres = 0.02 + 0.98 * pow(max(1.0 - max(dot(-view, wn), 0.0), 0.0), 5.0);
         // Rivers carry silt; where one meets the sea it thins out over some hundred metres.
-        float silt = abs(high_) > 0.6 ? 1.0 : 0.45 * (1.0 - smoothstep(0.0, min(20.0, t.size * 7.9 / 256.0), near.y)) * (0.6 + 0.8 * n1);
+        float silt = max(smoothstep(0.1, 0.65, abs(high_)), 0.45 * (1.0 - smoothstep(0.0, min(20.0, t.size * 7.9 / 256.0), near.y)) * (0.6 + 0.8 * n1));
         vec3 deep = mix(srgb(mix(vec3(0.17, 0.29, 0.36), vec3(0.20, 0.34, 0.40), n0)), srgb(mix(vec3(0.20, 0.27, 0.28), vec3(0.24, 0.30, 0.27), n1)), min(silt, 1.0));
         deep = mix(deep, srgb(mix(vec3(0.21, 0.33, 0.41), vec3(0.24, 0.37, 0.44), n0)), smoothstep(12.0, 60.0, foot));
         vec3 sky_ = skyColour(normalize(vec3(r.xy, abs(r.z) + 0.02)));
@@ -383,7 +396,7 @@ void main() {
                     if (surface == DIRT && mud > 0.2) c = mix(c, skyColour(reflect(normalize(vPos), vec3(0, 0, 1))) * 0.5, rut * fine * smoothstep(0.62 - 0.3 * mud, 0.70 - 0.3 * mud, n3) * 0.7);        // water stands in the ruts
                     if (kind == TRACK) c = mix(c, ground, fine * (1.0 - smoothstep(0.2, 0.45, out_)) * 0.75);
                 }
-                if (surface == SETTS) c *= 1.0 - 0.18 * fine * step(0.5, noise(w, f, 1, 31u, foot));
+                if (surface == SETTS) c *= 1.0 + 0.45 * fine * (grain(w, f, foot) - 0.5);
                 if (kind == HIGHWAY) c = mix(c, ground, fine * (1.0 - smoothstep(1.9, 2.3, out_)));      // the green strip
             }
             c = mix(c, vec3(0.74, 0.76, 0.80), white * (0.75 - 0.35 * exp(-square((out_ - 0.75) / 0.35))));      // trodden snow, with tracks
@@ -392,7 +405,7 @@ void main() {
             // A worn verge, and from higher up a dark edge that lifts the road off light fields.
             float dry = 1.0 - smoothstep(0.3, 0.7, a.x) * (1.0 - smoothstep(4.0, 9.0, foot));       // over water a bridge carries it, and is drawn as one
             float verge = dry - dry * smoothstep(0.0, kind == TRACK ? 0.7 : 1.6, near.w + 0.8 * (n3 - 0.5));
-            if (foot < 2.0) col = mix(col, srgb(vec3(0.50, 0.46, 0.31)) * light, verge * 0.6 * (1.0 - smoothstep(0.8, 2.0, foot)));
+            if (foot < 2.0) col = mix(col, srgb(vec3(0.50, 0.46, 0.31)) * light, verge * 0.6 * (1.0 - min(1.0, city)) * (1.0 - smoothstep(0.8, 2.0, foot)));
             float casing = dry * (1.0 - smoothstep(0.4, 1.5, e / px)) * smoothstep(2.0, 6.0, foot) * (kind <= SECONDARY ? 0.45 : 0.2);
             col = mix(col, srgb(vec3(0.20, 0.17, 0.13)), casing * seen);
             on *= dry * (1.0 - smoothstep(0.15, 0.6, bare_));

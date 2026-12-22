@@ -779,7 +779,7 @@ uint16_t World::bankOf(const Line& l, size_t i) const {
 
 bool World::atSea(const Line& l, size_t i) const {
     const double *p = &l.xy[2 * i], *q = p + 2, x = (p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2;
-    if (patchAt(kOpenSea, x, y)) return true;
+    if (patchAt(kOpenSea, x, y) || (l.width >= 25 && patchAt(kRiverPort, x, y))) return true;       // among basins and islands only the land cover knows where water is
     if (l.width < 60) return false;
     const double dx = q[0] - p[0], dy = q[1] - p[1], len = std::hypot(dx, dy) + 1e-9, far = l.width / 2 + 200;
     return height(x, y) < 0.6f && cover(x - dy / len * far, y + dx / len * far) == Water && cover(x + dy / len * far, y - dx / len * far) == Water;

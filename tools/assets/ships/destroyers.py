@@ -1,8 +1,12 @@
 """Destroyers and large torpedo boats, each from a page of numbers. destroyers.py NAME [--look]; the numbers are in SPEC below.
 
 Z1934, Z1936   German, types 1934/1934A and 1936: read off the side views at german-navy.de (6 pixels a metre, +-0.2 m)
-all others     overall measures as published (en.wikipedia, else memory: said at each); where funnels, guns, tubes and masts stand along the ship: memory of photographs and plans, +-2 m
-               heights: guessed from the type (forecastle 5 to 6 m, main deck 2.6 to 3.2 m, funnel tops 11 to 15 m)
+ClassAI, ClassVW, Tribal, ClassJKN    British: overall measures en.wikipedia, positions and heights read off the side views in ONI 201-I, "Index to warships of the British Commonwealth",
+Soldati       Italian: ONI 202 (its page for the Maestrale class, of which the Soldati are an improved copy);   Sleipner, Wicher: ONI 204;   Bourrasque: ONI 203 (scan at Wikimedia Commons)
+               all by the US Navy, Division of Naval Intelligence, 1942/43 (works of the US government, public domain; scans at ibiblio.org/hyperwar), 3.5 to 23 pixels a metre, +-0.3 to 0.5 m; taken back to 1939 from memory
+               ClassVW: the drawing has one funnel left, the thin fore one, the second set of tubes and gun Y are put back from memory
+all others     overall measures en.wikipedia or memory; positions along the ship: memory of photographs. The six drawings above showed that my memory puts everything 3 to 8 m too far forward,
+               so those numbers are moved by the mean of these errors (see moved()), which leaves +-2 m; heights guessed
 breadths of everything on deck, boats, vents and the shape under water: guessed. Tones ours, no pendant numbers, no flags.
 """
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -13,7 +17,7 @@ POL = dict(hull=(.53, .56, .56), upper=(.57, .60, .60)); RNH = dict(hull=(.30, .
 ITA = dict(hull=(.58, .60, .59), upper=(.62, .64, .63)); NOR = dict(hull=(.45, .48, .49), upper=(.48, .51, .52)); SWE = dict(hull=(.47, .50, .51), upper=(.50, .53, .54))
 
 
-def destroyer(name, L, B, T, deck, colours, bridge, funnels, masts, guns, tubes, houses=(), boats=(), lights=(), flak=(), platforms=(), rake=(2.2, 2.6, 1.8), stern=(.45, .2), brk=None, vents=(), bow=2.0, low=None, cal=.12, extra=None, mines=True):
+def destroyer(name, L, B, T, deck, colours, bridge, funnels, masts, guns, tubes, houses=(), boats=(), lights=(), flak=(), platforms=(), rake=(2.2, 2.6, 1.8), stern=(.45, .2), brk=None, vents=(), bow=2.0, low=None, cal=.12, extra=None, mines=True, seen=False):
     """deck: heights (stern, midships, at the forecastle's end, bow); brk: where the forecastle ends. guns: (x, height over its deck, bearing, kind[, length]); kind: s single shield, t twin shield, o open, h one gun in a house, H two guns in a house
     bridge: (x0, x1, half breadth, floors [z over the forecastle]); funnels: (x, top, half length, half breadth, rake); masts: (x, top, rake); tubes: (x, how many)"""
     a = L / 2; d0, d1, d2, d3 = deck; b0, b1, bw, floors = bridge
@@ -68,22 +72,22 @@ SPEC = dict(
                guns=[(41.5, .1, 0, 'h', 5.5), (34.5, 2.2, 0, 'h', 5.5), (-28.6, 2.1, 0, 'h', 5.5), (-39.0, 2.1, 180, 'h', 5.5), (-45.6, .1, 180, 'h', 5.5)], tubes=[(5.6, 4), (-18.0, 4)], houses=[(-42.0, -23.6, 2.5, 2.1), (-34.8, -31.6, 1.9, 4.2), (-23, 12, 2.2, .8), (31.5, 38.0, 2.6, 2.2)], boats=[(14.5, 4.2, 8.0), (-10, 3.7, 5.6)],
                platforms=[(-12.0, -8.4, 1.9, 3.6), (-35.2, -31.2, 2.2, 4.3), (-7.0, -4.0, 1.6, 5.4)], flak=[(-34.4, 1.3, 4.4, .037, 130), (-32.0, 1.3, 4.4, .037, 50), (22.0, 3.8, .1, .02, 60), (-10.6, 1.0, 3.8, .02, 100)]),
     # Poland (measures: en.wikipedia; Grom: memory)
-    Wicher=dict(L=106.9, B=10.5, T=3.5, deck=(3.0, 3.0, 5.4, 6.6), brk=16.0, colours=POL, bridge=(23, 30, 2.9, (2.5, 4.8, 6.8)), funnels=[(18.4, 13.4, 1.6, 1.15, .06), (9.0, 12.6, 1.5, 1.1, .06), (-.4, 12.0, 1.5, 1.1, .06)], masts=[(22.4, 24.5, .07), (-24.0, 15.0, .05)], cal=.13,
-                guns=[(40.0, .1, 0, 's', 5.2), (34.0, 2.3, 0, 's', 5.2), (-29.6, 2.3, 180, 's', 5.2), (-37.6, .1, 180, 's', 5.2)], tubes=[(-8.4, 3), (-17.8, 3)], houses=[(-33.4, -24.6, 2.2, 2.3), (32, 38, 2.4, 2.3)], boats=[(13.4, 3.8, 7.4), (3.8, 3.8, 6.0)], lights=[(-13.2, 2.6)], flak=[(-26.4, 1.4, 2.4, .04, 90), (24.2, 3.2, 2.5, .0132, 60)]),
+    Wicher=dict(L=106.9, B=10.5, T=3.5, deck=(2.6, 2.6, 5.6, 6.6), brk=8.0, colours=POL, bridge=(14.0, 20.6, 2.9, (2.6, 4.6, 7.0)), funnels=[(10.2, 12.8, 1.5, 1.15, .16), (2.0, 12.0, 1.4, 1.1, .16), (-4.6, 11.4, 1.4, 1.1, .16)], masts=[(13.2, 25.6, .16), (-28.0, 16.4, .12)], cal=.13, seen=True,
+                guns=[(31.0, .4, 0, 's', 5.2), (24.8, 2.4, 0, 's', 5.2), (-33.4, 2.2, 180, 's', 5.2), (-39.0, .2, 180, 's', 5.2)], tubes=[(-11.0, 3), (-24.4, 3)], houses=[(-37.0, -27.0, 2.3, 2.2), (17.0, 28.6, 2.4, 2.2), (-3.4, 8.0, 2.2, 3.2)], boats=[(5.4, 3.9, 7.0), (-1.6, 3.9, 5.6)], lights=[(-17.6, 2.2)], flak=[(-29.4, 1.4, 2.3, .04, 90), (15.4, 3.2, 2.6, .0132, 60)]),
     Grom=dict(L=114.0, B=11.3, T=3.3, deck=(2.9, 2.9, 5.6, 6.8), brk=9.0, colours=POL, bridge=(20.5, 29.5, 3.2, (2.6, 4.9, 7.0)), funnels=[(13.4, 13.6, 3.0, 1.7, .10)], masts=[(18.6, 25.0, .08), (-21.8, 14.0, .05)], rake=(3.0, 3.0, 2.0),
               guns=[(42.6, .1, 0, 's', 6.0), (35.6, 2.4, 0, 't', 6.0), (-28.8, 2.4, 180, 't', 6.0), (-38.8, .1, 180, 't', 6.0)], tubes=[(-1.4, 3), (-12.6, 3)], houses=[(-33.0, -20.6, 2.5, 2.4), (33, 39.4, 2.6, 2.4), (-20, 8, 2.0, .6)], boats=[(8.8, 4.0, 7.6), (3.6, 3.8, 5.8)], lights=[(-7.2, 2.4)], flak=[(-23.2, 0, 2.5, .04, 180), (22.6, 3.4, 2.7, .04, 60)]),
     # Royal Navy
-    ClassAI=dict(L=98.5, B=10.1, T=3.8, deck=(2.8, 2.8, 5.4, 6.8), brk=13.6, colours=RNH, bridge=(19.4, 26.4, 3.0, (2.4, 4.6, 6.8)), funnels=[(14.0, 14.6, 1.6, 1.15, .06), (-.6, 12.6, 1.9, 1.25, .06)], masts=[(18.0, 26.0, .06), (-22.0, 13.5, .04)], cal=.12,
-                 guns=[(36.6, .1, 0, 's', 5.4), (30.6, 2.3, 0, 's', 5.4), (-28.6, 2.3, 180, 's', 5.4), (-37.0, .1, 180, 's', 5.4)], tubes=[(-9.2, 4), (-18.8, 4)], houses=[(-32.6, -23.0, 2.2, 2.3), (28.6, 34.4, 2.4, 2.3)], boats=[(9.0, 3.7, 7.6), (3.8, 3.6, 5.0)], lights=[(-14.0, 2.3)], flak=[(5.6, 0, 2.2, .0127, 60)], extra=lambda s: s.block(4.6, 6.6, 1.1, None, 5.0, cut=.3)),
-    ClassVW=dict(L=95.1, B=9.0, T=3.3, deck=(2.7, 2.7, 5.2, 6.4), brk=14.2, colours=RNH, bridge=(20.0, 26.2, 2.7, (2.3, 4.5, 6.6)), funnels=[(14.8, 14.4, .85, .85, .02), (5.4, 12.2, 1.9, 1.2, .02)], masts=[(18.6, 25.0, .05), (-16.0, 12.5, .03)], cal=.102,
-                 guns=[(36.0, .1, 0, 's', 4.6), (30.2, 2.2, 0, 's', 4.6), (-23.6, 2.2, 180, 's', 4.6), (-31.8, .1, 180, 's', 4.6)], tubes=[(-4.6, 3), (-12.4, 3)], houses=[(-27.6, -18.6, 1.9, 2.2), (28.4, 33.8, 2.2, 2.2)], boats=[(10.4, 3.4, 7.2), (6.0, 3.4, 5.0)], lights=[(-8.6, 2.2)], flak=[(-.6, 0, 1.9, .04, 90)], extra=lambda s: s.block(-1.6, .4, 1.0, None, 4.6, cut=.3)),
-    Tribal=dict(L=115.1, B=11.1, T=4.0, deck=(3.0, 3.0, 5.8, 7.6), brk=11.6, colours=RNH, bridge=(22.0, 30.0, 3.3, (2.5, 4.8, 7.2)), funnels=[(14.6, 15.4, 1.8, 1.25, .10), (1.2, 13.2, 1.5, 1.2, .10)], masts=[(19.6, 27.0, .10), (-17.8, 15.0, .08)], rake=(3.6, 3.0, 2.0),
-                guns=[(41.8, .1, 0, 't', 5.4), (34.4, 2.4, 0, 't', 5.4), (-28.8, 2.4, 180, 't', 5.4), (-38.6, .1, 180, 't', 5.4)], tubes=[(-11.8, 4)], houses=[(-33.4, -20.0, 2.5, 2.4), (32.2, 38.6, 2.7, 2.4), (-5.6, -.8, 1.8, 1.9)], boats=[(9.2, 4.1, 7.8), (4.4, 4.0, 5.8)], lights=[(-6.6, 2.6)], flak=[(-22.4, 0, 2.5, .04, 180), (7.8, 2.0, 3.0, .0127, 90)]),
-    ClassJKN=dict(L=108.7, B=10.9, T=4.0, deck=(2.9, 2.9, 5.6, 7.2), brk=8.0, colours=RNH, bridge=(20.4, 28.0, 3.2, (2.5, 4.7, 7.0)), funnels=[(12.4, 14.0, 2.5, 1.5, .10)], masts=[(18.0, 26.0, .08), (-17.6, 13.0, .06)], rake=(3.0, 2.8, 2.0),
-                  guns=[(39.0, .1, 0, 't', 5.4), (32.0, 2.4, 0, 't', 5.4), (-30.0, 2.3, 180, 't', 5.4)], tubes=[(-1.6, 5), (-12.6, 5)], houses=[(-34.8, -18.6, 2.5, 2.3), (30.0, 36.2, 2.7, 2.4)], boats=[(8.0, 4.0, 7.8), (3.6, 3.9, 5.6)], lights=[(-7.2, 2.6)], flak=[(5.0, 0, 3.0, .04, 180), (21.6, 3.4, 2.6, .0127, 60)]),
+    ClassAI=dict(L=98.5, B=10.1, T=3.8, deck=(2.3, 2.4, 4.9, 5.6), brk=12.6, colours=RNH, bridge=(12.6, 22.0, 2.9, (2.4, 4.0, 6.2)), funnels=[(8.2, 10.8, 1.6, 1.15, .08), (-3.8, 9.8, 1.6, 1.2, .08)], masts=[(11.4, 24.0, .10), (-19.0, 9.0, .10)], cal=.12, rake=(.4, 2.6, 1.6), seen=True,
+                 guns=[(33.4, .3, 0, 's', 5.0), (26.4, 2.3, 0, 's', 5.0), (-33.0, 2.8, 180, 's', 5.0), (-40.2, .2, 180, 's', 5.0)], tubes=[(-11.0, 4), (-21.6, 4)], houses=[(-37.4, -25.6, 2.2, 2.8), (17.0, 29.6, 2.4, 2.3)], boats=[(5.4, 3.7, 7.6), (9.2, 3.8, 5.0)], lights=[(-16.4, 2.8)], flak=[(2.4, 0, 2.6, .0127, 60)], extra=lambda s: s.block(.4, 4.0, 1.4, None, 5.0, cut=.3)),
+    ClassVW=dict(L=95.1, B=9.0, T=3.3, deck=(2.8, 2.8, 5.1, 5.7), brk=17.6, colours=RNH, bridge=(17.8, 24.2, 2.7, (2.2, 4.0, 6.0)), funnels=[(12.2, 11.4, .85, .85, .06), (3.4, 9.2, 1.4, 1.1, .06)], masts=[(17.2, 22.0, .06), (-14.8, 13.0, .02)], cal=.102, rake=(.5, 2.4, 1.6), seen=True,
+                 guns=[(34.0, .3, 0, 's', 4.6), (25.6, 2.3, 0, 's', 4.6), (-32.0, 2.3, 180, 's', 4.6), (-39.6, .2, 180, 's', 4.6)], tubes=[(-9.2, 3), (-19.0, 3)], houses=[(-36.2, -28.4, 1.9, 2.3), (21.6, 30.0, 2.2, 2.3)], boats=[(8.6, 3.4, 7.2), (14.4, 3.5, 5.0)], lights=[(-14.2, 2.2)], flak=[(-4.4, 0, 1.9, .04, 90)], extra=lambda s: s.block(-5.6, -3.2, 1.2, None, 4.7, cut=.3)),
+    Tribal=dict(L=115.1, B=11.1, T=4.0, deck=(3.1, 3.1, 5.8, 7.2), brk=10.2, colours=RNH, bridge=(10.4, 22.6, 3.3, (2.4, 4.4, 6.3)), funnels=[(6.6, 13.0, 2.0, 1.3, .08), (-6.6, 11.6, 1.5, 1.2, .08)], masts=[(9.2, 26.6, .02), (-22.8, 11.0, .06)], rake=(2.8, 3.0, 1.0), seen=True,
+                guns=[(37.8, .3, 0, 't', 5.4), (28.0, 2.7, 0, 't', 5.4), (-35.6, 3.3, 180, 't', 5.4), (-46.4, .3, 180, 't', 5.4)], tubes=[(-13.4, 4)], houses=[(-42.0, -18.0, 2.6, 3.2), (22.0, 34.0, 2.7, 2.6), (-9.8, 8.4, 2.4, 1.6)], boats=[(1.4, 4.1, 7.8), (-3.4, 4.0, 5.6)], lights=[(-26.0, 5.6)], flak=[(-20.0, 0, 3.3, .04, 180), (-.6, 2.0, 2.0, .0127, 90)]),
+    ClassJKN=dict(L=108.7, B=10.9, T=4.0, deck=(2.5, 2.5, 5.3, 7.2), brk=13.0, colours=RNH, bridge=(10.2, 22.6, 3.2, (2.4, 4.4, 6.4)), funnels=[(3.6, 12.6, 2.7, 1.55, .05)], masts=[(8.4, 27.4, .08), (-19.4, 11.6, .05)], rake=(2.0, 2.8, 1.2), seen=True,
+                  guns=[(35.4, .4, 0, 't', 5.4), (27.0, 2.8, 0, 't', 5.4), (-38.4, 2.9, 180, 't', 5.4)], tubes=[(-10.6, 5), (-23.6, 5)], houses=[(-43.4, -28.0, 2.5, 2.8), (20.0, 32.0, 2.7, 2.8), (-7.0, 1.0, 2.2, 2.4)], boats=[(8.0, 4.2, 7.8), (1.4, 4.0, 5.0)], lights=[(-18.0, 4.2)], flak=[(-3.0, 0, 2.5, .04, 180), (-15.0, 2.0, 2.0, .0127, 90)], platforms=[(-19.8, -13.6, 2.4, 2.6)]),
     # France
-    Bourrasque=dict(L=106.0, B=9.7, T=3.5, deck=(2.9, 2.9, 5.2, 6.4), brk=16.4, colours=FRA, bridge=(23, 29.4, 2.8, (2.4, 4.6, 6.4)), funnels=[(18.6, 13.0, 1.5, 1.05, .05), (9.6, 12.2, 1.4, 1.0, .05), (.8, 11.4, 1.4, 1.0, .05)], masts=[(22.4, 23.5, .06), (-22.6, 14.0, .05)], cal=.13,
-                    guns=[(39.4, .1, 0, 's', 5.2), (33.4, 2.2, 0, 's', 5.2), (-28.8, 2.2, 180, 's', 5.2), (-37.0, .1, 180, 's', 5.2)], tubes=[(-7.8, 3), (-17.0, 3)], houses=[(-32.6, -23.6, 2.1, 2.2), (31.4, 37.4, 2.3, 2.2)], boats=[(14.0, 3.6, 7.0), (4.8, 3.6, 5.8)], lights=[(-12.4, 2.4)], flak=[(-25.4, 1.4, 2.3, .037, 90)]),
+    Bourrasque=dict(L=106.0, B=9.7, T=3.5, deck=(3.0, 3.0, 5.7, 6.6), brk=7.0, colours=FRA, bridge=(14.6, 21.4, 2.8, (2.8, 4.6, 7.8)), funnels=[(10.2, 13.4, 1.25, 1.05, .18), (2.2, 12.8, 1.25, 1.05, .18), (-4.4, 12.0, 1.25, 1.05, .18)], masts=[(13.6, 27.0, .13), (-27.4, 18.0, .11)], cal=.13, rake=(3.0, 2.6, -1.2), seen=True,
+                    guns=[(32.4, .4, 0, 's', 5.0), (25.6, 2.8, 0, 's', 5.0), (-32.8, 2.2, 180, 's', 5.0), (-39.4, .3, 180, 's', 5.0)], tubes=[(-10.0, 3), (-23.0, 3)], houses=[(-36.6, -27.0, 2.2, 2.2), (17.6, 28.8, 2.3, 2.6), (-3.6, 7.0, 1.9, 3.0)], boats=[(5.6, 3.7, 7.0), (-1.4, 3.7, 5.6)], lights=[(-17.4, 2.0)], flak=[(-29.0, 1.4, 2.3, .037, 90)]),
     Chacal=dict(L=126.8, B=11.1, T=4.1, deck=(3.2, 3.2, 5.8, 7.0), brk=19.6, colours=FRA, bridge=(27.4, 34.4, 3.1, (2.5, 4.9, 7.0)), funnels=[(22.6, 14.8, 1.7, 1.25, .05), (12.4, 13.8, 1.6, 1.2, .05), (2.6, 12.8, 1.6, 1.2, .05)], masts=[(26.4, 27.0, .06), (-27.6, 16.0, .05)], cal=.13,
                 guns=[(46.4, .1, 0, 's', 5.2), (39.4, 2.3, 0, 's', 5.2), (-10.6, .8, 180, 's', 5.2), (-35.4, 2.3, 180, 's', 5.2), (-44.6, .1, 180, 's', 5.2)], tubes=[(-4.0, 3), (-20.6, 3)], houses=[(-39.8, -29.0, 2.4, 2.3), (37.4, 43.6, 2.6, 2.3), (-13, -8.4, 2.0, .8)], boats=[(17.4, 4.0, 7.6), (7.4, 4.0, 6.4)], lights=[(-26.0, 2.6)], flak=[(-31.6, 1.5, 2.4, .037, 90)]),
     Guepard=dict(L=130.2, B=11.8, T=4.5, deck=(3.3, 3.3, 6.0, 7.4), brk=18.0, colours=FRA, bridge=(27.0, 34.4, 3.2, (2.5, 4.9, 7.0)), funnels=[(22.0, 14.6, 1.6, 1.25, .07), (15.6, 14.4, 1.6, 1.25, .07), (-4.4, 13.2, 1.6, 1.2, .07), (-10.8, 13.0, 1.6, 1.2, .07)], masts=[(25.8, 27.0, .07), (-29.4, 16.0, .05)], cal=.138,
@@ -98,15 +102,16 @@ SPEC = dict(
     Leningrad=dict(L=127.5, B=11.7, T=4.1, deck=(3.1, 3.1, 5.9, 7.4), brk=16.0, colours=SOV, bridge=(26.0, 34.6, 3.4, (2.6, 5.0, 7.6)), funnels=[(15.8, 14.6, 2.2, 1.5, .06), (-7.2, 13.4, 2.0, 1.45, .06)], masts=[(24.6, 28.0, .07), (-27.0, 15.0, .05)], cal=.13, rake=(3.2, 3.0, 2.0),
                    guns=[(48.2, .1, 0, 's', 6.5), (41.0, 2.4, 0, 's', 6.5), (21.6, .2, 0, 's', 6.5), (-34.2, 2.4, 180, 's', 6.5), (-44.6, .1, 180, 's', 6.5)], tubes=[(5.6, 4), (-17.0, 4)], houses=[(-39.4, -28.6, 2.6, 2.4), (39, 45.4, 2.7, 2.4)], boats=[(11.0, 4.2, 7.8), (-1.6, 4.2, 6.0)], lights=[(-11.6, 3.0)], flak=[(-30.8, 0, 2.5, .076, 180), (-23.4, 1.6, .8, .045, 90)]),
     # Italy
-    Soldati=dict(L=106.7, B=10.2, T=3.6, deck=(2.8, 2.8, 5.4, 7.0), brk=8.6, colours=ITA, bridge=(20.0, 28.6, 3.0, (2.5, 4.8, 7.0)), funnels=[(13.6, 13.8, 3.1, 1.6, .06)], masts=[(20.2, 24.0, .06), (-20.6, 13.5, .05)], rake=(2.8, 2.8, 2.0),
-                 guns=[(37.8, 1.2, 0, 't', 6.0), (-29.6, 2.4, 180, 't', 6.0)], tubes=[(-1.0, 3), (-14.4, 3)], houses=[(-34.8, -21.0, 2.4, 2.4), (35, 41, 2.3, 1.2)], boats=[(8.0, 3.8, 7.6), (3.4, 3.8, 5.6)], lights=[(-10.4, 2.4)], flak=[(22.6, 3.4, 2.5, .02, 60), (-24.0, 1.6, 2.5, .02, 120)], extra=lambda s: (s.block(-8.4, -5.6, 1.4, None, 4.2, cut=.4), s.gun(-7.0, 4.3, 180, .12, 1.9, r=1.0))),
+    Soldati=dict(L=106.7, B=10.2, T=3.6, deck=(2.2, 2.2, 4.3, 5.4), brk=10.6, colours=ITA, bridge=(12.8, 24.8, 3.0, (2.6, 4.4)), funnels=[(7.0, 11.4, 2.3, 1.5, 0)], masts=[(13.4, 23.0, .06), (-28.4, 18.2, .06)], rake=(2.4, 2.8, 1.0), seen=True,
+                 guns=[(30.8, .3, 0, 't', 5.0), (-33.2, 2.6, 180, 't', 5.0)], tubes=[(-9.4, 3), (-22.0, 3)], houses=[(-40.0, -30.0, 2.4, 2.6), (-3.4, 11.4, 2.2, 2.0)], boats=[(1.6, 3.8, 6.4), (8.6, 3.8, 6.4)], lights=[], flak=[(-1.6, 2.0, 2.2, .02, 90), (18.0, 3.4, 2.7, .02, 60), (-37.0, 1.6, 2.7, .02, 120)],
+                 extra=lambda s: (s.block(-18.6, -15.0, 1.6, None, 4.8, cut='round'), s.gun(-16.8, 4.8, 180, .12, 1.9, r=1.0), s.block(14.0, 16.4, 1.1, 8.6, 13.4, cut='round'), s.range(15.2, 13.4, 3.6, 1.1), s.block(4.0, 10.6, 1.9, 3.6, 6.8, lean=.4))),
     Navigatori=dict(L=107.3, B=10.2, T=3.6, deck=(2.9, 2.9, 5.6, 6.8), brk=16.0, colours=ITA, bridge=(22.6, 30.4, 3.1, (2.6, 5.0, 7.6)), funnels=[(16.8, 14.6, 2.0, 1.35, .04), (-5.4, 12.6, 2.0, 1.35, .04)], masts=[(21.4, 26.0, .06), (-24.0, 14.0, .05)],
                     guns=[(38.4, .1, 0, 't', 6.0), (1.6, 1.4, 180, 't', 6.0), (-31.0, 2.3, 180, 't', 6.0)], tubes=[(9.2, 3), (-14.6, 3)], houses=[(-36.0, -24.0, 2.3, 2.3), (-1.4, 4.8, 2.1, 1.4)], boats=[(13.6, 3.8, 7.4), (-10.0, 3.7, 5.6)], lights=[(-20.0, 2.6)], flak=[(-26.4, 1.5, 2.4, .037, 100)]),
     Turbine=dict(L=93.2, B=9.2, T=3.0, deck=(2.6, 2.6, 5.0, 6.2), brk=15.6, colours=ITA, bridge=(20.6, 27.0, 2.6, (2.4, 4.5, 6.3)), funnels=[(15.6, 12.4, 1.6, 1.1, .03), (2.4, 11.0, 1.5, 1.05, .03)], masts=[(19.6, 22.0, .05), (-18.0, 12.5, .04)],
                  guns=[(34.0, .1, 0, 't', 5.4), (-27.0, 2.0, 180, 't', 5.4)], tubes=[(-5.6, 3), (-14.6, 3)], houses=[(-31.4, -21.0, 2.0, 2.0)], boats=[(11.4, 3.4, 6.8), (6.4, 3.4, 5.4)], lights=[(-10.2, 2.2)], flak=[(-23.2, 1.4, 2.1, .04, 100)]),
     # Norway, Sweden (memory)
-    Sleipner=dict(L=74.3, B=7.8, T=2.1, deck=(2.4, 2.4, 4.6, 5.8), brk=7.4, colours=NOR, bridge=(14.6, 20.6, 2.5, (2.3, 4.4)), funnels=[(9.6, 10.6, 1.5, 1.05, .06)], masts=[(14.0, 19.0, .06), (-10.6, 11.5, .04)], cal=.102,
-                  guns=[(26.4, .1, 0, 's', 4.1), (-17.0, .2, 180, 's', 4.1), (-25.4, .1, 180, 's', 4.1)], tubes=[(-4.0, 2)], houses=[(-14.4, -8.4, 1.6, 2.1)], boats=[(4.0, 2.9, 6.0)], lights=[(1.0, 2.0)], flak=[(-11.6, 0, 2.2, .04, 180)]),
+    Sleipner=dict(L=74.3, B=7.8, T=2.1, deck=(1.9, 1.9, 4.0, 4.6), brk=13.6, colours=NOR, bridge=(14.0, 22.4, 2.5, (2.2, 3.4, 5.0)), funnels=[(5.0, 10.2, 2.0, 1.2, .02)], masts=[(14.0, 23.0, .08), (-7.2, 9.8, .02)], cal=.102, rake=(1.4, 1.8, .8), seen=True,
+                  guns=[(23.8, .2, 0, 's', 3.6), (-17.4, 2.5, 180, 's', 3.6), (-22.6, .2, 180, 's', 3.6)], tubes=[(-3.4, 2)], houses=[(-20.8, -13.8, 1.9, 2.4), (-13.8, 1.0, 1.7, 1.6), (1.6, 13.0, 1.9, 2.0)], boats=[(11.0, 2.9, 5.6)], lights=[], flak=[(-9.4, 0, 1.7, .04, 180)]),
     Draug=dict(L=69.2, B=7.3, T=2.9, deck=(2.2, 2.2, 4.2, 5.0), brk=19.0, colours=NOR, bridge=(20.0, 23.8, 2.0, (2.2, 3.6)), funnels=[(13.6, 9.8, 1.0, .85, .02), (5.8, 9.8, 1.0, .85, .02), (-2.0, 9.8, 1.0, .85, .02)], masts=[(18.6, 17.0, .04), (-15.4, 15.0, .04)], cal=.076,
                guns=[(28.6, .1, 0, 'o', 3.6), (-12.2, .1, 180, 'o', 3.6), (-27.0, .1, 180, 'o', 3.6)], tubes=[(-7.0, 1), (-19.6, 1)], boats=[(9.6, 2.7, 5.6)], lights=[(-10.0, 1.8)], extra=lambda s: [s.gun(x, None, sg * 90, .076, 3.4, sg * 2.7, False, r=.7) for x in (17.0, 2.0) for sg in (1, -1)], stern=(.3, .1), rake=(.3, 1.8, 1.6)),
     Goteborg=dict(L=94.6, B=9.0, T=3.0, deck=(2.6, 2.6, 5.2, 6.4), brk=16.0, colours=SWE, bridge=(19.8, 26.6, 2.8, (2.4, 4.6, 6.4)), funnels=[(15.4, 12.6, 1.7, 1.1, .05), (-1.8, 11.4, 1.7, 1.1, .05)], masts=[(18.8, 22.0, .06), (-19.4, 13.0, .04)],
@@ -114,7 +119,16 @@ SPEC = dict(
 )
 
 
-def make(name='Z1934'): return destroyer(name, **SPEC[name])
+def moved(L, **q):
+    """the arrangement of a ship drawn from memory, moved aft by the mean error found on those that could be measured: 7 per cent of the length amidships, 4 at the ends"""
+    f = lambda x: x - L * at([(-.5, .025), (-.36, .028), (-.25, .042), (-.08, .045), (0, .07), (.28, .07), (.40, .045), (.5, .03)], x / L); g = lambda T, n=1: [tuple(f(v) if i < n else v for i, v in enumerate(t)) for t in T]
+    q['brk'] = q['brk'] - L * .02 if q.get('brk') is not None else None; b = q['bridge']; q['bridge'] = (f(b[0]), f(b[1]), *b[2:]); q['funnels'] = [(f(x), z * .94, *r) for x, z, *r in q['funnels']]
+    for k in ('masts', 'guns', 'tubes', 'boats', 'lights', 'flak'): q[k] = g(q.get(k, ()))
+    for k in ('houses', 'platforms'): q[k] = g(q.get(k, ()), 2)
+    q.pop('extra', None) if q.get('extra') and L not in (69.2,) else None; return dict(L=L, **q)
+
+
+def make(name='Z1934'): return destroyer(name, **(SPEC[name] if SPEC[name].get('seen') or name in ('Z1934', 'Z1936') else moved(**SPEC[name])))
 
 
 if __name__ == '__main__':

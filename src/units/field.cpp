@@ -574,6 +574,13 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
         const float gone = !fresh ? o.gone : std::fmod(o.gone + o.far, 4000.0f);
         const Body last = o;
         o = {w.x, w.y, q.x, q.y, w.ox, w.oy, q.ox, q.oy, w.h, 0, 0, 0, 1, 0, 0, 0, w.hide, q.hide, false, false, false};
+        const bool drives = !foot && !animal && !towed_ && c.travel != Travel::Rail && it.model != Bicycle;
+        if (!fresh) o.came = last.came, std::copy(std::begin(last.push), std::end(last.push), o.push);
+        else {
+            const bool still = t.anew ? !a.moving : last.far < 0.6f || last.t0 + last.dt < 0.999f || last.down > 0;
+            o.came = still ? 0 : t.anew ? was / secs : last.far / (last.dt * secs);
+            for (int q = 0; q < 4 && !t.anew; ++q) o.push[q] = last.push[q], o.push[q].at -= secs;
+        }
         o.gone = gone, o.stride = last.stride, o.roll = last.roll, o.way = fresh ? 0 : last.way;
         float far = hyp(q.x + q.ox - w.x - w.ox, q.y + q.oy - w.y - w.oy);
         const bool hosted = it.host >= 0 && (it.hosted >> a.form & 1) && (it.hosted >> b.form & 1), road = b.form == Column && b.led && a.form == Column && a.led && !b.turned;
@@ -607,7 +614,7 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
         if (!b.moving && !t.anew && !going && b.form == a.form && !q.hide && !o.led && far < (foot ? 1.4f : 2.5f) && !hosted) o.reach = 0;      // not worth getting up for
         o.lot = chance(h);
         const Body* host = hosted ? &t.bodies[size_t(it.host)] : nullptr;
-        if (host && host->reach > 0) o.reach = host->reach, o.t0 = host->t0, o.dt = host->dt, o.timing = Body::Whole;
+        if (host && host->reach > 0) o.reach = host->reach, o.t0 = host->t0, o.dt = host->dt, o.up = host->up, o.down = host->down, o.timing = Body::Whole;
         else if (o.reach > 0) {
             const float longer = drawnOut(it, t.brisk), squad = float((it.index + clock / std::max(1, int(secs))) % 2);
             o.need = std::clamp(far * o.reach / (own * secs), 0.04f, 1.0f);
@@ -619,6 +626,18 @@ std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
             else if (!going && !t.anew && !o.led && secs < 30) o.t0 = 0.35f * o.lot, o.dt = 1 - o.t0;       // they do not all get up at once
             timing(o, longer);
             if (!fresh) o.t0 = last.t0, o.dt = last.dt;         // only the land has changed
+            // An engine takes some seconds to bring it to its speed, and brakes to stop it. The rates are ours: 1.2 and 1.8 metres a second in a second.
+            if (drives && far > 0.6f) {
+                const float lasts = o.dt * secs, rate = far * o.reach / lasts;
+                if (o.came < 0.3f * rate) o.up = std::min(0.5f, rate / 1.2f / lasts);
+                if (o.reach >= 1 && !b.moving) o.down = std::min(0.5f, rate / 1.8f / lasts);
+                if (fresh && !t.anew) {
+                    const float most = rate * physics::easedPace(o.up, o.up, o.down);
+                    auto push = [&](float at, float for_, float pull) { std::copy_backward(o.push, o.push + 3, o.push + 4), o.push[0] = {at, for_, pull}; };
+                    if (o.up > 0) push(o.t0 * secs, o.up * lasts, most / (o.up * lasts));
+                    if (o.down > 0) push((o.t0 + o.dt * (1 - o.down)) * secs, o.down * lasts, -most / (o.down * lasts));
+                }
+            }
         }
         if (t.late > 0) o.timing = Body::Whole, o.t0 = t.late, o.dt = 1 - t.late;
         const bool moving = o.reach > 0 && far > 0.6f;
@@ -685,7 +704,7 @@ Spot Field::behind(const Track& t, const Body& b, float back, float size) {
 void Field::at(const Track& t, size_t item, float f, float size, float& x, float& y, float& h, bool& moving) {
     const Body& b = t.bodies[item];
     size = drawnAs(t, item, f, size);
-    const float v = std::clamp((f - b.t0) / b.dt, 0.0f, 1.0f), u = v * b.reach;
+    const float v = std::clamp((f - b.t0) / b.dt, 0.0f, 1.0f), u = b.share(f) * b.reach;
     moving = b.far > 0.6f && (v > 0 || b.t0 <= 0) && (v < 1 || b.t0 + b.dt >= 1);
     if (b.led) {
         const Spot q = onRoad(t.s[2].road, b.a0 + (b.a1 - b.a0) * u + b.hx * size, b.l0 + (b.l1 - b.l0) * u + b.hy * size, h);
@@ -710,7 +729,7 @@ void Field::at(const Track& t, size_t item, float f, float size, float& x, float
         if (moving) h += std::atan(slope) * into * (1 - done);
     } else if (b.host >= 0 && t.bodies[size_t(b.host)].route >= 0) {        // follows what it belongs to
         const Body& o = t.bodies[size_t(b.host)];
-        const float w = std::clamp((f - o.t0) / o.dt, 0.0f, 1.0f) * o.reach;
+        const float w = o.share(f) * o.reach;
         float ax, ay, ah;
         bool go;
         at(t, size_t(b.host), f, size, ax, ay, ah, go);

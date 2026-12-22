@@ -51,7 +51,7 @@ void Fire::dust(const app::Game& g, Stage& stage, int i) {
         field.at(i, k, m.f, size, x, y, yaw, moving);
         if (!moving) continue;
         // It hangs over the road where it was raised.
-        const float far = o.far, gone = far * std::clamp((m.f - o.t0) / o.dt, 0.0f, 1.0f), gap = (vehicle ? 3.0f : 3.4f) * std::exp2(std::floor(std::log2(size)));      // in steps, or every cloud would be another as the camera glides
+        const float far = o.far, gone = far * o.share(m.f), gap = (vehicle ? 3.0f : 3.4f) * std::exp2(std::floor(std::log2(size)));      // in steps, or every cloud would be another as the camera glides
         const double phase = double(o.gone + gone) / gap, whole = std::floor(phase);
         const int n = int(float(vehicle ? 10 : it.role == Item::Transport ? 9 : 6) * (vehicle ? 3.0f : 3.4f) * size / gap);
         float sx, sy, sh, qx, qy, qh;

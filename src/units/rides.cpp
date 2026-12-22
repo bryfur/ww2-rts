@@ -20,10 +20,11 @@ const physics::Chassis& chassisOf(const render::Pack& p, int id, bool folded) {
     render::Pack::Feet b;
     if (p.feet(id, b)) c.front = std::max(b.front, b.rear + 0.3f), c.rear = b.rear, c.half = b.half, c.tracks = b.tracks, c.steers = b.steers;
     else c.front = m.foot[3] * 0.7f, c.rear = m.foot[0] * 0.7f, c.half = wide * 0.4f;
-    if (b.front - b.rear < 0.3f && m.kind == render::Pack::Gun) c.front = 0.25f, c.rear = -0.25f;            // two wheels: its pole or trail holds it level
-    c.wide = wide / 2, c.ahead = m.foot[3], c.behind = m.foot[0], c.tall = tall;
+        c.wide = wide / 2, c.ahead = m.foot[3], c.behind = m.foot[0], c.tall = tall;
     float at[3];
     c.hitch = p.place(id, "tow", {}, at, nullptr) || p.place(id, "hitch", {.stow = folded ? 1.0f : 0.0f}, at, nullptr) ? at[0] : folded ? -std::max(1.5f, long_ * 0.6f) : m.foot[0];
+    // On two wheels: level by its trail, which lies on the ground behind it, or hangs on the hook in front.
+    if (m.kind == render::Pack::Gun && c.front - c.rear < 0.6f) { if (folded) c.front = std::fabs(c.hitch), c.rear = 0; else c.front = 0.2f, c.rear = std::min(m.foot[0] * 0.9f, -0.6f); }
     // How heavy, by its size: a tank of 1939 is nearly half full of steel and men, a lorry an eighth. About right for what we know the weight of.
     c.tonnes = std::max(0.4f, long_ * wide * tall * (c.tracks ? c.steers ? 0.3f : 0.42f : m.kind == render::Pack::Gun ? 0.12f : 0.13f));
     c.beat = c.tracks ? std::clamp(1.35f - 0.02f * c.tonnes, 0.8f, 1.3f) : 1.6f, c.calm = c.tracks ? 0.28f : 0.24f;
@@ -40,7 +41,7 @@ physics::Chassis chassisOf(int m) {
     case T28: is(2.6f, 1.25f, true, 28); break;
     case HalfTrack: is(2.0f, 0.8f, true, 6), c.steers = true; break;
     case Motorcycle: case Bicycle: is(0.6f, 0.3f, false, 0.4f); break;
-    default: if (gun(Model(m))) is(0.25f, 0.75f, false, 1.2f), c.steers = false, c.hitch = -2.6f; else is(1.6f, 0.8f, false, 4);
+    default: if (gun(Model(m))) is(0.2f, 0.75f, false, 1.2f), c.steers = false, c.hitch = -2.6f, c.front = towed(Model(m)) ? 2.6f : 0.2f, c.rear = towed(Model(m)) ? 0 : -2; else is(1.6f, 0.8f, false, 4);
     }
     c.beat = c.tracks ? 1.1f : 1.6f;
     return c;

@@ -39,8 +39,11 @@ The rule for Germany holds for every state. Crimes of state (terror, camps, depo
 
 ## 4. The economy in two steps
 
-- **Step A, all five:** a country runs on a short set of accounts: steel, coal, oil, money or foreign currency, men, and the floor of four branches (guns and ammunition; tanks and vehicles; aircraft; ships). The player shares them out by quarter. Output, losses and replacements reach the troops. Whoever is not played runs on its calendar (`data/nation/nations.tsv`) as today.
-- **Step B, one after the other:** the full engine of `src/nation` with the country's own folder of data, as for Germany.
+- **Step A, all five:** Germany's engine on a small folder of data per country (docs/accounts.md): steel, coal, oil, currency in two purses, men, and the floor of four branches (guns and ammunition; tanks and vehicles; aircraft; ships). The player shares them out by quarter. Output, losses and replacements reach the troops.
+- **Step B, one after the other:** the rows still borrowed from Germany are replaced by the country's own, one table after another.
+
+**Whoever plays, all five have this economy** as soon as theirs is ready; those nobody leads follow history's policy. Until 22 December 2026 a country without an economy got men back at a fixed rate a day and never a new tank, gun or aircraft, and its shells had no end: a mistake of this contract's first version, which said it ran on a calendar.
+This changes wars as Germany after some months. So each country is switched on by itself, with the marks of the war measured with and without it (eight paired seeds at least), and what was fitted is named: output that was fitted to history proves nothing about the war that follows.
 
 Germany's full economy runs in every war. When he does not lead it, it follows its plan and its own rules.
 

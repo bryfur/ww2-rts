@@ -229,6 +229,14 @@ struct Plan {                                                   // data/navy/pla
     std::string port;
 };
 
+enum class Conduct : uint8_t { Unseen, ShipMines, AirMines, AirTrade, Magnetic, kConduct };        // data/navy/conduct.tsv: ways to make war on trade, each from a day of the war on
+struct Flight {                                                 // aircraft that belong to a navy and lay mines: data/oob/air_units*.tsv
+    std::string name;
+    uint8_t nation = 0;
+    Point at;
+    int16_t planes = 0, reach = 0, load = 0;                    // kilometres out and back; mines in each
+};
+
 struct Basin { std::string name; int closed = 0; std::vector<Point> outline; };
 struct Book {                                                   // never changes during a war
     std::vector<Basin> basins;                                  // data/navy/basins.tsv
@@ -242,6 +250,7 @@ struct Book {                                                   // never changes
     std::vector<std::string> nations;                           // by country id
     std::shared_ptr<const map::Weather> weather;                // null: fair everywhere
     std::array<uint8_t, kNations> power{};                      // [country]: whose fleet uses its harbours: Britain's at Gibraltar, Malta and Alexandria
+    std::vector<std::array<int16_t, size_t(Conduct::kConduct)>> conduct;        // [nation]: days; -1: never; of Magnetic a share in per cent
     int port(const std::string& name) const;
 };
 
@@ -254,6 +263,7 @@ public:
     std::vector<Squadron> squadrons;
     std::vector<Battery> batteries;
     std::vector<Mines> mines;
+    std::vector<Flight> flights;
     std::vector<std::vector<Sight>> known;                      // [nation][squadron]; empty for those who keep none
     std::vector<Loss> losses;                                   // merchant ships too: ship -1, or -2 if a raider beyond the map took her
     std::vector<uint8_t> atFirst;                               // [Book::ports]: whose square it was in on the first morning
@@ -296,6 +306,7 @@ public:
 
     int knots(const Squadron& q, bool full) const;              // the slowest sets the speed
     int length(const Squadron& q) const;                        // of its line, metres
+    bool does(uint8_t nation, Conduct c) const;                 // has its war come so far
     int fit(const Squadron& q) const;                           // ships that can fight
     int miles(const Squadron& q) const;                         // fuel of the shortest legged
     double worth(const Ship& s) const;
@@ -350,13 +361,15 @@ private:
     void bombard(const Shore& s);
     void minefields(const Shore& s);
     void raids(const Shore& s);
+    void prowl(const Shore& s);                                 // aircraft against merchant ships, and with mines by night
+    Point fairway(int port, int who) const;     // a place on the ways that lead to a harbour, where mines pay; {0, 0} if there is none
     // trade.cpp
     void trade(const Shore& s);                                 // what sails today, and who is sunk in this hour
     void sink(const Merchant& m, uint8_t by, Cause c, int second, const std::string& who);
     bool prey(const Shore& s, uint8_t hunter, const Merchant& m) const;
     Merchant merchant(int route, int64_t number, bool back, double hours) const;
     std::vector<std::vector<int32_t>> needs_;                   // [nation][sea]: the enemy's strength at home there, looked at twice a day
-    struct Shared { std::vector<Point> theirs; std::vector<double> mine; };         // of a nation: harbours of its enemies that count; strength of its side by sea
+    struct Shared { std::vector<Point> theirs; std::vector<double> mine; int war = -1; };        // of a nation: harbours of its enemies that count; strength of its side by sea; the hour its war began
     std::vector<Shared> shared_;                                // [nation], worked out as staffs() begins; not saved
     mutable std::vector<std::pair<int32_t, int32_t>> clear_;    // sight() by area, for the hour clearHour_
     mutable int clearHour_ = -1;

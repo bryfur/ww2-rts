@@ -69,7 +69,7 @@ template <class F> void Campaign::ashore(F f) {
         // One group in eight is given to the sea on a day; more, and the armies would miss them [ours].
         if (seaDay(int(i)) > 0.125f) continue;
         const int spare = w.sortie == Sortie::Rest ? w.ready : w.ready / 2;
-        if (spare >= 4) v.planes.push_back({int32_t(i), w.nation, {int32_t(ground->mapX(w.cell)), int32_t(ground->mapY(w.cell))}, w.reach, int16_t(spare), w.quality, w.role == Role::Dive, false});
+        if (spare >= 4) v.planes.push_back({int32_t(i), w.nation, {int32_t(ground->mapX(w.cell)), int32_t(ground->mapY(w.cell))}, w.role == Role::Bomber ? w.reach * 2 : w.reach, int16_t(spare), w.quality, w.role == Role::Dive, false});
     }
     f(v);
 }

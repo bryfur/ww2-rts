@@ -465,7 +465,7 @@ void Navy::minefields(const Shore& s) {
                 }
                 else if (chance(k, 80, int(m)) < 0.02f) f.known |= 1ull << q.nation;
             }
-            if (f.known >> q.nation & 1 && chance(k, 81, int(m)) < 0.98f) continue;                 // goes round it, or through the gap
+            if (f.known >> q.nation & 1 && chance(k, 81, int(m)) < (f.magnetic ? 0.9f : 0.98f)) continue;                 // goes round it, or through the gap
             // Does the way of this hour cross it?
             for (size_t i = 0; i + 1 < q.path.size(); ++i) {
                 const Point a = q.path[i], b = q.path[i + 1];

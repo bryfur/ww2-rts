@@ -392,6 +392,39 @@ int main(int, char** argv) {
         check(weeks >= 5 && weeks <= 16 && e.divisions(light) == 0, say("four light divisions become Panzer divisions in %.0f weeks", weeks));
     }
 
+    // The steel conference: more is asked than there is, what is granted is what is given, and an urgent programme goes first.
+    {
+        const Data& D = *f.data;
+        Economy at;
+        run(f, dayOf({1944, 12, 31}), [&](Economy& x) {
+            if (x.today() == dayOf({1940, 7, 1})) at = x;
+            if (!quarterBegins(x.today())) return;
+            const Conference q = conference(x, x.policy);
+            int64_t asks = 0, gets = 0;
+            for (auto& o : q.office) asks += o.asks, gets += o.gets, check(!o.without.empty(), "an office says nothing");
+            check(asks * 100 >= q.steel * 110 && std::llabs(gets - q.steel) < 1000000, "the steel conference of " + monthName(monthOf(x.today())));
+        });
+        const Conference q = conference(at, at.policy);
+        int64_t same[kOffices], less[kOffices];
+        for (int o = 0; o < kOffices; ++o) same[o] = q.office[o].gets;
+        const Conference again = conference(at, allot(at, at.policy, same));
+        for (int o = 0; o < kOffices; ++o) check(std::llabs(again.office[o].gets - same[o]) < q.steel / 500, std::string("the same allotment changes nothing: ") + kOfficeName[o]);
+        auto after = [&](const Policy& p, const char* id) { Economy e = at; e.policy = p; for (int i = 0; i < 182; ++i) e.day({}); double v = 0; value(e, e.months().back(), id, v); return v; };
+        for (int o = 0; o < kOffices; ++o) less[o] = o == OfRailway ? same[o] / 3 : o == OfArmy ? same[o] + same[OfRailway] - same[OfRailway] / 3 : same[o];
+        const Policy cut = allot(at, at.policy, less);
+        const double wagons = after(at.policy, "kind.wagon"), fewer = after(cut, "kind.wagon");
+        check(fewer < wagons * .7 && after(cut, "ammo") > after(at.policy, "ammo"), say("the railway cut to a third: %.0f wagons a month, not %.0f", fewer, wagons));
+        Policy one = at.policy, two = at.policy, tanks = at.policy;
+        one.urgent = 1 << UrgentShells, tanks.urgent = 1 << UrgentTanks, two.urgent = one.urgent | tanks.urgent;
+        const double a0 = after(at.policy, "ammo"), a1 = after(one, "ammo"), a2 = after(two, "ammo"), t0 = after(at.policy, "tanks"), t1 = after(tanks, "tanks"), t2 = after(two, "tanks");
+        std::printf("Urgent, half a year on: ammunition %.0f, alone %.0f, beside tanks %.0f; tanks %.0f, alone %.0f, beside ammunition %.0f; wagons %.0f, with ammunition urgent %.0f.\n", a0, a1, a2, t0, t1, t2, wagons, after(one, "kind.wagon"));
+        check(a1 > a0 * 1.08 && a2 < a1, "ammunition called urgent"), check(t1 > t0 * 1.08 && t2 < t1, "tanks called urgent");
+        check(after(one, "kind.wagon") < wagons && after(one, "tanks") < t0, "what is not urgent slips");
+        Policy back;
+        for (auto& x : list(two, D)) set(back, D, x.first, x.second);
+        check(back.urgent == two.urgent, "what is urgent is kept with the plan");
+    }
+
     // The other powers.
     {
         int64_t planes = 0, half = 0, armoured = 0;

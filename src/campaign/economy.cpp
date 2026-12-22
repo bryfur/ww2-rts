@@ -216,6 +216,17 @@ void Campaign::account() {
     home.countedGuns = 0;
     std::fill(std::begin(home.countedPlanes), std::end(home.countedPlanes), 0);
     for (auto& w : wings) if (w.nation == home.nation) home.countedPlanes[int(w.role)] += w.planes;
+    // The steel conference of the quarter: who comes away with least of what he asked, and what that means.
+    if (nation::quarterBegins(e.today())) {
+        const nation::Conference c = nation::conference(e, e.policy);
+        int64_t asked = 0;
+        int worst = -1;
+        for (int o = 0; o < nation::kOffices; ++o) {
+            asked += c.office[o].asks;
+            if (o <= nation::OfRailway && c.office[o].without.rfind("Fewer", 0) == 0 && (worst < 0 || c.office[o].gets * c.office[worst].asks < c.office[worst].gets * c.office[o].asks)) worst = o;
+        }
+        say(Event::Note, home.nation, -1, 1, "Steel for the quarter: " + std::to_string(asked / 10000000 * 10) + ",000 t a month asked, " + std::to_string(c.steel / 10000000 * 10) + ",000 t to be had." + (worst < 0 ? "" : std::string(" ") + nation::kOfficeName[worst] + ": " + c.office[worst].without) + " The page Allotment of the war economy (E) has the rest", true);
+    }
     // The record of a month that is over is on the economy's sheet; the diary says so.
     if (nation::dateOf(e.today()).day == 1) if (const int m = monthOf(e.today()) - 1; !nation::record(data, m).empty()) say(Event::Note, home.nation, -1, 1, "What Germany did in " + month(m) + " behind the fronts: the record is on the page Report of the war economy (E)", true);
     for (auto& u : units) if (u.nation == home.nation) home.countedGuns += u.guns;

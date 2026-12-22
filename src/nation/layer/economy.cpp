@@ -48,7 +48,7 @@ class EconomyLayer : public app::Layer {
     bool open_ = false, alone_ = false;
     std::vector<Tab> tabs_;
     size_t tab_ = 0;
-    Policy draft_, seen_;                       // on the table; in force when last looked at
+    Policy draft_, seen_, held_;                // on the table; in force when last looked at; as it was when a dial of the allotment was gripped
     int month_ = -1;
     int back_ = 0;                              // months back on the page Report; -1: the whole war
     std::string grip_;                          // the dial held by the pointer
@@ -128,7 +128,7 @@ public:
             mx_ = e.button.x * k, my_ = e.button.y * k, mine_ = true;
             for (size_t i = hots_.size(); i-- > 0;) if (hots_[i].r.has(mx_, my_)) {
                 auto press = hots_[i].press;                    // a copy: pressing may lay out the page anew
-                grip_ = hots_[i].dial, press(mx_);
+                held_ = draft_, grip_ = hots_[i].dial, press(mx_);
                 break;
             }
             return true;
@@ -234,6 +234,7 @@ private:
             for (size_t i = 0; i < d.designs.size(); ++i) if (std::find(shops.begin(), shops.end(), d.designs[i].shop) != shops.end()) g.dials.push_back({d.designs[i].name, "mix." + d.designs[i].id});
             return g;
         };
+        tabs_.push_back({"Allotment", "On the first of January, April, July and October the offices ask for the steel of the quarter. Together they ask for more than there is. Move what one gets and the others give or take; the staff moves steel and floor to follow. The other pages are the details.", {{"The steel of the quarter", true, {}}}});
         tabs_.push_back({"Steel", "Who gets the steel that is made. A branch that gets more than it can work gives it back; one that gets less stands idle.", {all("Steel", "steel.", use, kUseName, kUses)}});
         tabs_.push_back({"Factories", "The floor of the metal industries: what each branch is to have. What moves stands idle for four months, and an eighth of it is lost on the way.", {all("Factory floor", "floor.", use, kShopName, kShops)}});
         tabs_.push_back({"Tanks", "What the tank works build. A new model means two idle months, and the first pieces cost twice the work.", {models("Tank works", {TankShop})}});
@@ -359,7 +360,7 @@ private:
         // the page "Report", whole.
         std::vector<std::string> tell;
         if (!first) for (auto* f : record(*files_.data, m.month)) tell.push_back(f->text + " [" + f->source + "]");
-        for (auto& l : lines) for (const char* w : {"Plunder", "Forced labour", "Not counted", "Taken from", "At work", "The field army", "The fronts are", "Industry got", "The forces and", "A normal", "The army asked", "The air force asked"}) if (l.rfind(w, 0) == 0) tell.push_back(l);
+        for (const char* w : {"Plunder", "Forced labour", "Not counted", "Taken from", "At work", "The field army", "The fronts are", "Industry got", "The forces and", "A normal", "The army asked", "The air force asked"}) for (auto& l : lines) if (l.rfind(w, 0) == 0) tell.push_back(l);
         const float size = 11.5f;
         for (size_t i = 0; i < tell.size(); ++i) {
             const auto wrapped = p.wrap(tell[i], size, r.x1 - r.x0);
@@ -399,8 +400,8 @@ private:
             if (fits) break;
         }
         const float by = a.y1 - 30 * s;
-        button(p, {a.x0, by, a.x0 + 130 * s, by + 32 * s}, "A month back", page < last, kInk, [this, page](float) { back_ = page + 1; });
-        button(p, {a.x0 + 142 * s, by, a.x0 + 272 * s, by + 32 * s}, "A month on", page > 0, kInk, [this, page](float) { back_ = page - 1; });
+        button(p, {a.x0, by, a.x0 + 130 * s, by + 32 * s}, "Earlier", page < last, kInk, [this, page](float) { back_ = page + 1; });
+        button(p, {a.x0 + 142 * s, by, a.x0 + 272 * s, by + 32 * s}, "Later", page > 0, kInk, [this, page](float) { back_ = page - 1; });
         button(p, {a.x0 + 284 * s, by, a.x1, by + 32 * s}, page < 0 ? "Back to the months" : "What was done in all", true, kInk, [this, page](float) { back_ = page < 0 ? 0 : -1; });
     }
 
@@ -408,20 +409,21 @@ private:
         const float s = p.s;
         float x = r.x0, y = r.y0 + 10 * s;
         for (size_t i = 0; i < tabs_.size(); ++i) {             // index tabs, two rows
-            const float w = p.t.width(tabs_[i].name, {14 * s, 0, 0, 0, Text::Typewriter}) + 18 * s;
+            const float w = p.t.width(tabs_[i].name, {14 * s, 0, 0, 0, Text::Typewriter}) + 14 * s;
             if (i == 7) x = r.x0, y += 27 * s;
             Rect t{x, y - 15 * s, x + w, y + 7 * s};
             const bool here = i == tab_, over = t.has(mx_, my_);
             if (here || over) p.t.box(t.x0, t.y0, t.x1, t.y1, alpha(kInk, here ? 0.85f : 0.12f));
-            p.type(x + 9 * s, y, tabs_[i].name, 14, here ? ui::kPaper : kInk);
+            p.type(x + 7 * s, y, tabs_[i].name, 14, here ? ui::kPaper : kInk);
             hots_.push_back({t, [this, i](float) { tab_ = i; }, ""});
-            x += w + 4 * s;
+            x += w + 3 * s;
         }
         y += 28 * s;
         const Tab& tab = tabs_[tab_];
         if (tab.groups.empty()) { words(p, r, beside, y - 10 * s); return; }
         for (auto& q : p.wrap(tab.note, 12.5f, r.x1 - r.x0)) p.type(r.x0, y, q, 12.5f, kFaint), y += 15.5f * s;
         y += 10 * s;
+        if (tab.groups[0].dials.empty()) { allotment(p, r, y), planButtons(p, r); return; }
         size_t rows = 0;
         for (auto& g : tab.groups) { rows += 2; for (auto& d : g.dials) rows += available(d.key); }
         const float step = std::min(33.0f, float(r.y1 - 60 * s - y) / s / float(std::max<size_t>(1, rows))) * s;
@@ -462,11 +464,69 @@ private:
             }
             y += step * 0.2f;
         }
-        const float by = r.y1 - 30 * s;
+        planButtons(p, r);
+    }
+
+    void planButtons(ui::Paint& p, Rect r) {
+        const float s = p.s, by = r.y1 - 30 * s;
         const bool can = changed();
         button(p, {r.x0, by, r.x0 + 150 * s, by + 32 * s}, "Sign the plan", can, kRed, [this](float) { sign(); });
         button(p, {r.x0 + 162 * s, by, r.x0 + 290 * s, by + 32 * s}, "Tear it up", can, kInk, [this](float) { draft_ = eco().policy, stale_ = true; });
         button(p, {r.x0 + 302 * s, by, r.x1, by + 32 * s}, "As history had it", !following(), kInk, [this](float) { followAgain(); });
+    }
+
+    // The steel conference on one page: what each office asks, what the plan on the table gives it, and what it then cannot do.
+    void allotment(ui::Paint& p, Rect r, float y) {
+        const float s = p.s;
+        const Conference c = conference(eco(), draft_), was = conference(eco(), eco().policy);
+        int64_t asked = 0;
+        for (auto& o : c.office) asked += o.asks;
+        auto kt = [](int64_t kg) { return thousands(double(kg) / 1e6); };
+        p.type(r.x0, y += 12 * s, "Asked " + kt(asked) + ", to be had " + kt(c.steel), 16);
+        p.sign(r.x1, y, "1,000 t of steel a month", 12, kFaint, Right);
+        y += 22 * s;
+        const Rect bar{r.x0 + 92 * s, 0, r.x0 + 330 * s, 0};
+        p.sign(bar.x1 + 72 * s, y, "gets", 12, kFaint, Right), p.sign(r.x1, y, "asks", 12, kFaint, Right);
+        // All bars on one scale, so that they can be compared: the largest wish fills it.
+        int64_t most = 1;
+        for (auto& o : c.office) most = std::max({most, o.asks, o.gets});
+        for (int o = 0; o < kOffices; ++o) {
+            const auto& q = c.office[o];
+            y += 25 * s;
+            const bool moved = std::llabs(q.gets - was.office[o].gets) * 200 > c.steel;
+            auto at = [&](int64_t kg) { return bar.x0 + (bar.x1 - bar.x0) * float(std::clamp(double(kg) / double(most), 0.0, 1.0)); };
+            const std::string key = std::string("allot.") + kOfficeName[o];
+            p.sign(r.x0, y, kOfficeName[o], 14);
+            p.gauge({bar.x0, y - 8 * s, bar.x1, y + 2 * s}, float(double(q.gets) / double(most)), moved ? kBlue : alpha(kInk, 0.7f));
+            p.t.line(at(q.asks), y - 12 * s, at(q.asks), y + 6 * s, 2 * s, kRed);           // what it asks
+            if (moved) p.t.line(at(was.office[o].gets), y - 12 * s, at(was.office[o].gets), y + 6 * s, 2 * s, kInk);
+            p.t.box(at(q.gets) - 2.5f * s, y - 11 * s, at(q.gets) + 2.5f * s, y + 5 * s, grip_ == key ? kRed : moved ? kBlue : kInk);
+            p.type(bar.x1 + 72 * s, y, kt(q.gets), 14, moved ? kBlue : kInk, Right), p.type(r.x1, y, kt(q.asks), 14, kFaint, Right);
+            hots_.push_back({{bar.x0 - 6 * s, y - 14 * s, bar.x1 + 6 * s, y + 8 * s}, [this, bar, most, o](float mx) { grant(o, int64_t(std::clamp(double((mx - bar.x0) / (bar.x1 - bar.x0)), 0.0, 1.0) * double(most))); }, key});
+            y += 3 * s;
+            for (auto& l : p.wrap(q.without, 11.5f, r.x1 - bar.x0)) p.type(bar.x0, y += 14 * s, l, 11.5f, kFaint);
+        }
+        p.type(r.x0, y += 34 * s, "Goes before all others", 16);
+        for (auto& l : p.wrap("One programme can be called urgent. It is served first and its floor grows faster; all others slip. A second one halves the effect of both.", 11.5f, r.x1 - r.x0)) p.type(r.x0, y += 15 * s, l, 11.5f, kFaint);
+        y += 12 * s;
+        float x = r.x0;
+        for (int i = 0; i < kProgrammes; ++i) {
+            const float w = p.t.width(kProgrammeName[i], {14 * s, 0, 0, 0, Text::Typewriter}) + 16 * s;
+            const Rect b{x, y, x + w, y + 26 * s};
+            const bool on = draft_.urgent >> i & 1;
+            if (on) p.t.box(b.x0, b.y0, b.x1, b.y1, alpha(kRed, 0.18f));
+            button(p, b, kProgrammeName[i], true, on ? kRed : kInk, [this, i](float) { draft_.urgent ^= 1 << i, stale_ = true; });
+            x += w + 6 * s;
+        }
+    }
+    // One office gets this much; the others share the rest as they did.
+    void grant(int office, int64_t kg) {
+        const Conference c = conference(eco(), held_);
+        kg = std::min(kg, c.steel / 10 * 9);
+        int64_t rest = 0, give[kOffices];
+        for (int o = 0; o < kOffices; ++o) if (o != office) rest += c.office[o].gets;
+        for (int o = 0; o < kOffices; ++o) give[o] = o == office ? kg : int64_t(double(c.office[o].gets) * double(c.steel - kg) / double(std::max<int64_t>(1, rest)));
+        draft_ = allot(eco(), held_, give);
     }
 
     void ahead(ui::Paint& p, Rect r, bool covered) {

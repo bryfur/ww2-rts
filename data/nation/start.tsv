@@ -155,6 +155,8 @@ new_men	14000		OVERY	medium	A month: boys who start work less men who retire or 
 farm_exempt	560		ours	low	Thousandths of farm men not called up
 farm_workers	11104	thousand	OVERY	high	May 1939
 shells_wasted	12		ours	low	Thousandths of the shells in store a month: fired in training, spoiled, lost with dumps in retreats. Without it the stock outgrows anything the sources know
+urgent_share	500		ours	low	What the word urgent adds to a programme: thousandths of its share of steel and floor; twice that to the pace its floor can grow. Two urgent programmes get a quarter of it each, three a ninth
+asked_over	1150		ours	low	What the offices ask for against what they could use, thousandths
 training_months	3		ours	low	
 trades_need	120		ours	low	Of recruits, from arms works, mines and railways: drivers, fitters, signallers. Below it others are taught a trade first, three months more
 trained_reserve	260000		ours	low	

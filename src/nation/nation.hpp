@@ -38,6 +38,7 @@ enum Service : uint8_t { Army, Air, Navy, kServices };
 enum Front : uint8_t { East, West, North, South, Home, kFronts };               // South: Balkans, Mediterranean, Africa
 enum Claim : uint8_t { ClaimArmy, ClaimAir, ClaimNavy, ClaimCivil, kClaims };   // who gets fuel
 enum Load : uint8_t { LoadArmy, LoadCoal, LoadIndustry, LoadFood, kLoads };     // what the railway carries
+enum Programme : uint8_t { UrgentShells, UrgentTanks, UrgentPlanes, UrgentBoats, UrgentRail, kProgrammes };
 enum Mission : uint8_t { Superiority, Support, Interdiction, Strategic, kMissions };
 enum Kind : uint8_t { Rifle, MachineGun, Mortar, InfantryGun, AntiTank, FieldGun, HeavyHowitzer, SiegeGun, FlakLight, FlakHeavy,
     LightTank, MediumTank, SupportTank, HeavyTank, AssaultGun, TankHunter, Carrier, Tractor, Truck,
@@ -138,6 +139,7 @@ struct Policy {
     int64_t raise[16] = {};                     // divisions to begin this month, by type; back to 0 when done
     int64_t disband[16] = {};
     int64_t convert[16] = {};                   // divisions of this type to turn into Type::becomes
+    int urgent = 0;                             // programmes that go before all others: bits by Programme
     bool half = false;                          // send divisions to the front before training is finished
 };
 bool set(Policy& p, const Data& d, std::string_view key, int64_t value);        // by name, as in choices_history.tsv; brought into bounds
@@ -173,7 +175,7 @@ extern const char* const kLimitName[kLimits];
 struct Month {                                  // the books of one month, the source of the report and the interface
     int month = 0, days = 0;
     int64_t made[kMats] = {}, imported[kMats] = {}, used[kMats] = {}, stock[kMats] = {};    // stock at the end
-    int64_t steelTo[kUses] = {};
+    int64_t steelTo[kUses] = {}, steelCould[kShops] = {};      // could: what the hands and the floor would have worked, had there been steel
     int64_t shells[kShells] = {}, fired[kShells] = {}, shellStock[kShells] = {};
     int64_t begun[kDesigns] = {};               // ships laid down
     int64_t built[kDesigns] = {}, lost[kDesigns] = {}, held[kDesigns] = {};     // held: depots and troops at the end
@@ -254,6 +256,9 @@ public:
     Demand onTheWay() const;
     int raised(int type) const { return raised_[type]; }
     int64_t capacity(Plant p) const;            // a month, as it can work today
+    int64_t appetite(Shop s) const;             // finished steel a month the shop could work, with the floor it has and what is coming, kilograms
+    bool running(int route) const { auto& r = data->routes[size_t(route)]; return route_[size_t(route)] && day_ >= r.from && day_ < r.until; }
+    int64_t builders() const { return workers(Build); }
     int64_t shopFloor(Shop s) const { return floor_[s]; }                       // thousands of RM a month at 1939 productivity
     int64_t moving() const;                     // floor being converted: earning nothing
     int64_t due(int design) const;              // pieces under construction, in thousandths
@@ -317,6 +322,20 @@ private:
 // What a policy would do: a copy of the economy run on for some days under it, with the fronts asking for what they
 // asked for over the last month. The real one is not touched.
 Economy project(const Economy& e, const Policy& p, int days, const Demand& daily);
+
+// ---- The quarter's allotment ----------------------------------------------------------------------------------
+// Who asks for steel at the conference on the first of each quarter. Together they always ask for more than there is.
+enum Office : uint8_t { OfArmy, OfAir, OfNavy, OfRailway, OfTrade, OfBuilding, OfPeople, kOffices };
+extern const char* const kOfficeName[kOffices];
+extern const char* const kProgrammeName[kProgrammes];
+struct Conference {
+    int64_t steel = 0;                          // finished steel expected in a month, kilograms
+    struct { int64_t asks = 0, gets = 0; std::string without; } office[kOffices];      // without: what it cannot do for want of the difference
+};
+int64_t urgency(const Policy& p, const Data& d, int use);       // thousandths more for an urgent programme
+Conference conference(const Economy& e, const Policy& p);       // what a plan gives each office of what it asks
+Policy allot(const Economy& e, Policy p, const int64_t (&steel)[kOffices]);        // the plan with these allotments: steel, and the floor to work it
+inline bool quarterBegins(int day) { const Date d = dateOf(day); return d.day == 1 && d.month % 3 == 1; }
 
 // ---- The other powers: arrivals by calendar -------------------------------------------------------------------
 struct Schedule {                               // data/nation/nations.tsv

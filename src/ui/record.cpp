@@ -142,7 +142,9 @@ void Ui::readSheet(Paint& p, app::Game& g, const app::Paper& q) {
     p.sheet({x0, y0, x0 + w, y0 + h}, 15);
     hots_.push_back({{x0, y0, x0 + w, y0 + h}, {}, [this](int d) { readTop_ -= d * 3; }, "read"});
     const float x = x0 + 42 * s, e = x0 + w - 42 * s;
-    p.type(x, y0 + 50 * s, q.title, 22), p.sign(x, y0 + 70 * s, q.from, 13, kFaint), p.type(e, y0 + 50 * s, dateOf(q.hour / 24), 13, kFaint, Right);
+    float size = 22;                                            // a long title leaves the date its place
+    while (size > 14 && p.t.width(q.title, {size * s, 0, 0, 0, Text::Typewriter}) > e - x - 130 * s) size -= 0.5f;
+    p.type(x, y0 + 50 * s, q.title, size), p.sign(x, y0 + 70 * s, q.from, 13, kFaint), p.type(e, y0 + 50 * s, dateOf(q.hour / 24), 13, kFaint, Right);
     p.t.box(x, y0 + 82 * s, e, y0 + 82 * s + l, alpha(kInk, 0.7f));
     const float top = y0 + 96 * s, bottom = y0 + h - 62 * s;
     int last = int(rows.size());                                // how far down one can go: until the end is in sight

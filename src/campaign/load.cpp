@@ -359,7 +359,15 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         for (std::istringstream s(ch.text(r, "into")); s >> one;) q.into.push_back(one);
         if (auto t = typeAt.find(plain(ch.text(r, "type"))); t != typeAt.end()) q.type = t->second;
         else if (!ch.text(r, "type").empty()) notes.push_back("unit_changes.tsv: " + q.id + ": unknown type " + ch.text(r, "type"));
+        q.needs = ch.text(r, "needs");
         if (q.hour >= 0) c.changes.push_back(q);
+    }
+    if (Table rb; rb.read(f.oob + "/rebuilt.tsv")) for (auto& r : rb.rows) if (rb.text(r, "becomes").empty()) {
+        Rebuilt q;
+        q.id = rb.text(r, "id"), q.invaded = rb.text(r, "when") == "invaded";
+        std::string one;
+        for (std::istringstream s(rb.text(r, "made_of")); s >> one;) q.from.push_back(one);
+        c.rebuilt.push_back(std::move(q));
     }
     std::stable_sort(c.changes.begin(), c.changes.end(), [](const Change& a, const Change& b) { return a.hour < b.hour; });
 

@@ -270,7 +270,9 @@ struct Change {                                                 // one line of d
     std::string id, name;                                       // of a division or a headquarters
     std::vector<std::string> into;
     int type = -1;
+    std::string needs;                                          // what must have happened in this war first, see Campaign::caused(); empty: a decision of its staff, on its day
 };
+struct Rebuilt { std::string id; bool invaded = false; std::vector<std::string> from; };       // formed only because others were lost: data/oob/rebuilt.tsv
 struct Passage { int unit; int32_t hour, cell; };              // by sea, on a known date: the British Expeditionary Force
 struct Event {
     int32_t hour = 0, cell = -1;                                // -1: nowhere in particular
@@ -371,6 +373,7 @@ public:
     std::vector<Unit> units;
     std::vector<Wing> wings;
     std::vector<AirHq> airHqs;
+    std::vector<Rebuilt> rebuilt;                               // never changes
     std::vector<AirMove> airMoves;
     // An air command: from the next morning on all it has does this. Fighters protect whatever the others are told to do.
     Answer fly(int airHq, const AirOrder& o);
@@ -496,6 +499,7 @@ private:
     void garrisons();
     void arrivals();
     void enlist(Unit u);
+    bool caused(const std::string& needs) const;                // "lost ID...", "fallen NATION", "peace NATION", "invaded NATION"
     void hold();
     Event& say(Event::What what, uint8_t nation, int cell, int weight, std::string text, bool secret = false);
     float unit(int who, int purpose, int k = 0) const;          // random 0..1, a function of its arguments and the hour

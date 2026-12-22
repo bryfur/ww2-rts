@@ -391,6 +391,33 @@ int main(int, char** argv) {
         for (int k = 0; k < 24 * 3; ++k) s.step();
         check(dry && s.units[size_t(p)].fuel > 100 && s.wings[3].planes < 60 + 1, "transport aircraft bring petrol to a spearhead nobody else reaches: thousandths", s.units[size_t(p)].fuel);
     }
+    {   // A division put together from what others left of theirs comes only when they are lost, and an army goes home only from a war that is over.
+        Campaign a = war();
+        Unit r = a.units[size_t(add(a, 2, 80, 20, 0, "remains"))];
+        a.units.pop_back(), r.ready = 24, a.later = {r};
+        const int lost = add(a, 2, 80, 40, 0, "lost");
+        a.rebuilt = {{"remains", false, {"lost"}}};
+        Change over;
+        over.hour = 24, over.what = Change::Disband, over.id = "third", over.needs = "fallen West";
+        a.begin();
+        auto there = [&] { return std::any_of(a.units.begin(), a.units.end(), [](const Unit& u) { return u.id == "remains"; }); };
+        auto days = [&](int n) { for (int i = 0; i < 24 * n; ++i) { a.nations[2].fallen = false; a.step(); } };
+        days(4);
+        const bool early = there();
+        a.units[size_t(lost)].men = 1000;
+        days(7);
+        const bool soon = there();
+        days(10);
+        check(!early && !soon && there(), "what was made of a lost division comes when it is lost, and needs its time", there());
+        Campaign b = land();
+        b.timeline.clear();
+        add(b, 2, 82, 20, 0, "third"), b.changes = {over}, b.begin();
+        for (int i = 0; i < 24 * 9; ++i) b.step();
+        const bool kept = !b.units[0].gone_();
+        b.nations[1].fallen = true;
+        for (int i = 0; i < 26; ++i) b.step();
+        check(kept && b.units[0].state == State::Disbanded, "and what an armistice did waits for it", kept);
+    }
     {   // Treaties. The border strip of East is area 1, its middle area 2, the rest of it area 3.
         auto world = [&](bool peace) {
             Campaign c = land();

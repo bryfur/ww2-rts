@@ -84,7 +84,7 @@ bool curve(Files& f, const std::string& id, int month, int64_t v) {
     Data& d = *f.data;
     Curve* c = id == "productivity" ? &d.productivity : id == "copper_shell" ? &d.copperShell : id == "copper_arms" ? &d.copperArms : id == "steel_shell" ? &d.steelShell
         : id == "foreign" ? &d.foreign : id == "harvest" ? &d.harvest : id == "rail_weather" ? &d.railWeather : id == "camps" ? &d.camps
-        : id == "exports" ? &d.exports : id == "invisibles" ? &d.invisibles : id == "invisibles_free" ? &d.invisiblesFree : id == "labour_service" ? &d.labour : id == "income" ? &d.income : nullptr;
+        : id == "money" ? &d.money : id == "market" ? &d.market : id == "exports" ? &d.exports : id == "invisibles" ? &d.invisibles : id == "invisibles_free" ? &d.invisiblesFree : id == "labour_service" ? &d.labour : id == "income" ? &d.income : nullptr;
     if (!c && id.rfind("route.", 0) == 0) { int r = d.route(std::string_view(id).substr(6)); if (r >= 0) c = &d.routes[size_t(r)].scale; }
     if (!c) return false;
     c->at.push_back({month, v});
@@ -127,8 +127,10 @@ bool event(Economy* e, Replay* r, const Data& d, const std::string& key, int64_t
     return false;
 }
 // The establishments that history had, added up from the companies of data/oob: the same that stand on the battlefield.
+// data/oob, from data/nation or from the folder of another country's economy.
+std::string oobOf(const std::string& folder) { return std::filesystem::exists(folder + "/../oob") ? folder + "/../oob/" : folder + "/../../../oob/"; }
 bool patterns(const std::string& folder, const std::string& own, Data& d, Table& t, std::string& error) {
-    const std::string oob = folder + "/../oob/";
+    const std::string oob = oobOf(folder);
     std::map<std::string, std::vector<std::array<std::string, 3>>> parts;                       // owner: part, its kind, count
     std::map<std::string, std::string> goods[2], kind;          // equipment of a company and of a support unit; economy's kind of a weapon
     std::map<std::string, std::array<int, 3>> types;            // men, horses, lorries and tractors
@@ -200,7 +202,7 @@ bool planned(const std::string& folder, const std::string& own, const std::strin
         if ((!t.at(i, "first").empty() && !readDate(t.at(i, "first"), s.first)) || (!t.at(i, "last").empty() && !readDate(t.at(i, "last"), s.last))) { error = t.where(i) + ": bad date"; return false; }
         steps.push_back(s);
     }
-    if (t = {}; !t.read(folder + "/../oob/raising.tsv", error)) return false;
+    if (t = {}; !t.read(oobOf(folder) + "raising.tsv", error)) return false;
     // An id of 1936 lacks the m of those that got lorries in 1937.
     auto same = [](std::string a, std::string b) { for (auto* x : {&a, &b}) if (x->size() > 5 && x->compare(0, 5, "ger_d") == 0 && x->back() == 'm') x->pop_back(); return a == b; };
     std::vector<std::vector<std::string>> parents;
@@ -238,12 +240,20 @@ bool planned(const std::string& folder, const std::string& own, const std::strin
 
 bool load(const std::string& folder, Files& f, std::string& error, const std::string& start) {
     Data& d = *f.data;
+    d.folder = folder;
     if (!readDate(start, d.begins)) { error = "no such start: " + start; return false; }
     auto at = [&](const std::string& name) { const std::string own = folder + "/" + start + "/" + name; return !start.empty() && std::filesystem::exists(own) ? own : folder + "/" + name; };
     auto fail = [&](const Table& t, size_t row, const std::string& why) { error = t.where(row) + ": " + why; return false; };
     Table t;
     // Before the next file is read, the last one must have been sound.
-    auto open = [&](const char* name) { if (!t.wrong.empty()) { error = t.wrong; return false; } t = Table(); return !*name || t.read(at(name), error); };
+    // What every country has in common lies beside Germany's: how strong the powers were, and the calendars.
+    auto open = [&](const char* name) {
+        if (!t.wrong.empty()) { error = t.wrong; return false; }
+        t = Table();
+        std::string file = *name ? at(name) : "";
+        if (*name && !std::filesystem::exists(file) && std::filesystem::exists(folder + "/../../../nation/" + name)) file = folder + "/../../../nation/" + name;
+        return !*name || t.read(file, error);
+    };
     std::vector<const int64_t*> given;
 
     if (!open("start.tsv")) return false;
@@ -277,6 +287,16 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
     for (int i = 0; i < kPlants; ++i) if (d.capacity[i] <= 0) { error = folder + "/start.tsv: capacity of " + kPlantId[i] + " must be more than nothing"; return false; }
     for (int i = 0; i < kPlants; ++i) if (!d.norm[i]) d.norm[i] = d.capacity[i];
 
+    if (std::filesystem::exists(folder + "/names.tsv")) {
+        if (!open("names.tsv")) return false;
+        d.names = {}, d.names.german = false;
+        for (size_t i = 0; i < t.rows.size(); ++i) {
+            const std::string key = t.at(i, "key"), text = t.at(i, "text");
+            std::string* to = key == "land" ? &d.names.land : key == "people" ? &d.names.people : key == "books" ? &d.names.books : key == "weak" ? &d.names.weak : key == "money" ? &d.names.money : key == "bank" ? &d.names.bank : key == "boats" ? &d.names.boats : key == "builders" ? &d.names.builders : nullptr;
+            if (to) *to = text; else if (key == "rate") d.names.rate = std::max(1e-6, std::atof(text.c_str())); else return fail(t, i, "unknown name " + key);
+        }
+    }
+
     if (!open("designs.tsv")) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
         Design g;
@@ -304,12 +324,14 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
     static const char* const months[12] = {"jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"};
     for (size_t i = 0; i < t.rows.size(); ++i) {
         Route r;
-        int m = pick(kMatId, t.at(i, "good"));
-        if (m < 0) return fail(t, i, "unknown good");
-        r.id = t.at(i, "id"), r.name = t.at(i, "name"), r.mat = Mat(m);
+        const int m = pick(kMatId, t.at(i, "good"));
+        r.design = m < 0 ? d.design(t.at(i, "good")) : -1;
+        if (m < 0 && r.design < 0) return fail(t, i, "unknown good");
+        if (r.design >= 0) d.designs[size_t(r.design)].abroad = true;
+        r.id = t.at(i, "id"), r.name = t.at(i, "name"), r.mat = Mat(std::max(0, m));
         if (!t.at(i, "from").empty() && !readDate(t.at(i, "from"), r.from)) return fail(t, i, "bad date");
         if (!t.at(i, "until").empty() && !readDate(t.at(i, "until"), r.until)) return fail(t, i, "bad date");
-        for (int k = 0; k < 12; ++k) r.month[k] = int64_t(std::llround(t.number(i, months[k]) * 1e6));
+        for (int k = 0; k < 12; ++k) r.month[k] = int64_t(std::llround(t.number(i, months[k]) * (r.design >= 0 ? 1e3 : 1e6)));
         r.pay = int(t.number(i, "pay")), r.open = t.number(i, "open") != 0, r.price = int64_t(t.number(i, "price")), r.free = int(t.number(i, "free"));
         r.sea = t.at(i, "sea"), r.blockade = t.number(i, "blockade") != 0;
         d.routes.push_back(r);
@@ -383,7 +405,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
         Fact x{monthOf(day), t.at(i, "text"), t.at(i, "source"), t.at(i, "confidence")};
         std::istringstream place(t.at(i, "place"));
         if (place >> x.lon >> x.lat) x.placed = true; else if (!t.at(i, "place").empty()) return fail(t, i, "place is not a longitude and a latitude");
-        x.by = t.at(i, "by");
+        x.by = t.at(i, "by"), x.own = x.by.empty() || t.at(i, "own") == "1";
         d.facts.push_back(x);
     }
     }
@@ -407,6 +429,23 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
             list.push_back(c);
         }
         std::stable_sort(list.begin(), list.end(), [](auto& a, auto& b) { return a.day < b.day; });
+    }
+
+    // A start in peace whose own decisions end with the peace goes on, once war has come, with those that the same country took in its war.
+    if (const std::string war = folder + "/choices_history.tsv"; !start.empty() && std::filesystem::exists(folder + "/" + start) && !f.choices.empty()) {
+        if (!open("")) return false;
+        f.from = dayOf({1939, 9, 1});
+        if (f.choices.back().day <= f.from && d.begins < f.from) {
+            if (t = Table(); !t.read(war, error)) return false;
+            for (size_t i = 0; i < t.rows.size(); ++i) {
+                Change c{0, t.at(i, "key"), t.scaled(i), t.at(i, "source"), ""};
+                Policy probe;
+                if (!readDate(t.at(i, "date"), c.day)) return fail(t, i, "bad date");
+                if (!set(probe, d, c.key, 0)) return fail(t, i, "unknown key " + c.key);
+                f.called.push_back(c);
+            }
+            std::stable_sort(f.called.begin(), f.called.end(), [](auto& a, auto& b) { return a.day < b.day; });
+        }
     }
 
     if (!open("history.tsv")) return false;
@@ -436,10 +475,21 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
     if (!open("")) return false;
     std::stable_sort(f.others.lines.begin(), f.others.lines.end(), [](auto& a, auto& b) { return a.day < b.day; });
 
-    d.peace = std::any_of(d.tune.begin(), d.tune.end(), [](auto& x) { return x.first == "exchange"; });
+    auto has = [&](const char* key) { return std::any_of(d.tune.begin(), d.tune.end(), [&](auto& x) { return x.first == key; }); };
+    d.buys = has("buys_in_war"), d.peace = has("exchange") && !has("at_war");
     if (d.peace) {                                              // rows "war.KEY" take the place of KEY with mobilisation
         auto war = std::make_shared<Data>(d);
         for (auto& x : war->tune) if (auto w = std::find_if(d.tune.begin(), d.tune.end(), [&](auto& y) { return y.first == "war." + x.first; }); w != d.tune.end()) x.second = w->second;
+        // What the balance of payments was in peace it is not in a war: a country that goes on buying has the curves of its war.
+        if (d.buys && std::filesystem::exists(folder + "/" + start)) {
+            if (t = Table(); !t.read(folder + "/curves.tsv", error)) return false;
+            war->exports.at.clear(), war->invisibles.at.clear(), war->invisiblesFree.at.clear();
+            for (size_t i = 0; i < t.rows.size(); ++i) {
+                const std::string id = t.at(i, "id");
+                Curve* c = id == "exports" ? &war->exports : id == "invisibles" ? &war->invisibles : id == "invisibles_free" ? &war->invisiblesFree : nullptr;
+                if (int day; c && readDate(t.at(i, "month"), day)) c->at.push_back({monthOf(day), t.scaled(i)});
+            }
+        }
         d.war = war;
     }
 
@@ -468,19 +518,34 @@ std::string findData(const std::string& program) {
 }
 
 // ---- The war as it went ---------------------------------------------------------------------------------------
-// What was his for a time goes back to what history had by then, or to what held on the first day where history never touched it.
-static void freed(const Files& f, Economy& e) {
-    for (auto& key : e.release()) {
-        const Change* last = nullptr;
-        for (auto& c : f.choices) if (c.key == key && c.day <= e.today()) last = &c;
-        if (last) { set(e.policy, *e.data, key, last->value); continue; }
-        for (auto& [name, value] : list(f.start, *e.data)) if (name == key) set(e.policy, *e.data, key, value);
-    }
+bool governs(std::string_view key) { return key == "week" || key == "money"; }
+namespace {
+// Of a day in peace history's list; in a war that came out of it the war's own, from the day it began, whatever the calendar says.
+template <class F> void today(const Files& f, const Economy& e, F&& each) {
+    const int war = f.called.empty() ? 0 : e.warSince(), day = e.today();
+    for (auto& c : f.choices) if (c.day == day && (!war || c.key == "money")) each(c);
+    if (war) for (auto& c : f.called) if (war + 1 + std::max(0, c.day - f.from) == day) each(c);
+}
+}  // namespace
+Policy asHistory(const Files& f, const Economy& e) {
+    Policy p = f.start;
+    const int war = f.called.empty() ? 0 : e.warSince(), day = e.today();
+    for (auto& c : f.choices) if (c.day <= day && (!war || c.day <= war || c.key == "money")) set(p, *e.data, c.key, c.value);
+    if (war) for (auto& c : f.called) if (war + 1 + std::max(0, c.day - f.from) <= day) set(p, *e.data, c.key, c.value);
+    // Divisions once raised are not raised again.
+    std::fill(std::begin(p.raise), std::end(p.raise), 0), std::fill(std::begin(p.disband), std::end(p.disband), 0), std::fill(std::begin(p.convert), std::end(p.convert), 0);
+    return p;
+}
+void lapse(const Files& f, Economy& e) {
+    e.expire();
+    today(f, e, [&](const Change& c) { if (governs(c.key)) e.rule(c.key, c.value); });
 }
 void decide(const Files& f, Economy& e) {
-    freed(f, e);
-    for (auto& c : f.choices) if (c.day == e.today() && !e.his(c.key)) set(e.policy, *e.data, c.key, c.value);
+    e.expire();
+    today(f, e, [&](const Change& c) { e.rule(c.key, c.value); });
 }
+void decree(Economy& e, const std::string& key, int64_t value, int until) { e.answer(key, 0, value, until); }
+void tilt(Economy& e, const std::string& key, int percent, int until) { e.answer(key, std::max(1, percent), 0, until); }
 bool happen(const Change& c, Economy& e) { return event(&e, nullptr, *e.data, c.key, c.value, c.from); }
 std::vector<const Fact*> record(const Data& d, int month) {
     std::vector<const Fact*> out;
@@ -501,9 +566,7 @@ void ask(const Economy& e, Demand& q, const int64_t (&weight)[kFronts]) {
 Demand Replay::day(Economy& e) {
     const Data& d = *e.data;
     const int today = e.today();
-    if (choices) freed(files, e);
-    for (; choice < files.choices.size() && files.choices[choice].day <= today; ++choice)
-        if (choices && !e.his(files.choices[choice].key)) nation::set(e.policy, d, files.choices[choice].key, files.choices[choice].value);
+    if (choices) decide(files, e); else lapse(files, e);
     for (; event < files.events.size() && files.events[event].day <= today; ++event) nation::event(&e, this, d, files.events[event].key, files.events[event].value, files.events[event].from);
 
     Demand q;

@@ -95,10 +95,12 @@ void Digger::wire(app::View& v, Stage& stage, int company, Figures& f) {
     for (size_t q = 0; q < t.works.wire.size(); ++q) for (size_t k = 1; k < t.works.wire[q].size(); ++k) {
         const Spot &a = t.works.wire[q][k - 1], &b = t.works.wire[q][k];
         const double x = m.ox + double(a.x + b.x) / 2, y = m.oy + double(a.y + b.y) / 2;
+        const bool gone = chance(hashOf(t.seed, uint32_t(q), 81)) * 1000 >= float(t.s[2].wire);        // whole lengths of it, always the same first
         const float za = v.terrain.groundAt(m.ox + double(a.x), m.oy + double(a.y)), zb = v.terrain.groundAt(m.ox + double(b.x), m.oy + double(b.y)), l = std::hypot(b.x - a.x, b.y - a.y), yaw = std::atan2(b.y - a.y, b.x - a.x), rise = (zb - za) * exag / l;
         Figures::Figure o{float(x - m.ex), float(y - m.ey), (za + zb) / 2 * exag - float(m.ez), yaw, 0, 0, l / 5, 0x00808080};
         const uint64_t place = uint64_t(int64_t(x * 2)) << 32 ^ uint64_t(int64_t(y * 2));
         auto it = cut_.find(place);
+        if (it == cut_.end() && gone) it = cut_.emplace(place, now - 9).first;
         if (it == cut_.end()) for (const Spot& q : men) {
             const float dx = q.x - (a.x + b.x) / 2, dy = q.y - (a.y + b.y) / 2, along = std::cos(yaw) * dx + std::sin(yaw) * dy, over = std::cos(yaw) * dy - std::sin(yaw) * dx, ahead = cd * dx + sd * dy;
             if (std::fabs(along) < l / 2 + 0.6f && (std::fabs(over) < 4 || (ahead < 0 && ahead > -36 && std::fabs(over) < 36))) { it = cut_.emplace(place, now).first; break; }

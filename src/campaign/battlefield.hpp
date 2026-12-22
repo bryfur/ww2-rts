@@ -37,11 +37,20 @@ struct Works { struct At { double x, y, faceX, faceY; int stands = 0; Built when
     int cell = -1; std::vector<At> line, great; };
 struct Layout { std::map<std::string, Works> works;
     std::map<uint8_t, std::shared_ptr<std::vector<Works::At>>> concrete;        // [nation]: every single work of its lines, for whoever holds the front there
-    struct Ring { double x, y, reach; int stands, posts; Built when = {}; };      // works round a place: old forts whose casemates still stand something, or a few new ones; posts: for a company
+    struct Ring { double x, y, reach; int stands, posts; Built when = {}; std::vector<Works::At> all; };      // works round a place: old forts whose casemates still stand something, or a few new ones; posts: for a company; all: each of them
     std::map<uint8_t, std::shared_ptr<std::vector<Ring>>> rings;                 // [nation]
     std::map<std::string, std::vector<Quarter>> quarters;       // [division], for every one there is at the start, and for those whose barracks stand empty; for all: quartersOf()
     std::map<std::pair<int, int>, int> yards;                   // [town, to three kilometres]: how many barracks those have there
     std::map<std::string, std::vector<Piece>> plans;            // foot, horse, motor, range, ammunition
+    struct Look { std::string old, fresh, tent, hangar; int share = 0; };        // by country, * for all others: data/map/garrisons.tsv
+    std::map<std::string, Look> looks;
+    const Look& look(const std::string& country) const { static const Look none; auto it = looks.find(country); if (it == looks.end()) it = looks.find("*"); return it == looks.end() ? none : it->second; }
+    struct Rest { int from = -(1 << 28), until = 1 << 28; bool sixth = false; std::vector<int> days; int camp = 0, home = 0, turn = 0; };        // when garrisons do not work, and when they are in camp: data/oob/days_off.tsv; days: month * 100 + day
+    std::map<std::string, std::vector<Rest>> rests;             // by country, * for all others
+    enum Day { Work, Short, Off };                              // Short: only till noon
+    static Day dayOff(const std::vector<Rest>& r, int day);     // of the calendar
+    static bool inCamp(const std::vector<Rest>& r, const Quarter& q, int day);      // under canvas outside the town: battalions of foot only
+    const std::vector<Rest>& restsOf(const std::string& country) const { static const std::vector<Rest> none; auto it = rests.find(country); if (it == rests.end()) it = rests.find("*"); return it == rests.end() ? none : it->second; }
     std::vector<Row> rows; std::vector<Kind> kinds; std::vector<Support> services; std::vector<Part> parts;
     // For finding things: rows of a division type; a kind by its name; the kinds the battle knows.
     std::map<std::string, std::vector<int>> rowsOf;
@@ -77,7 +86,10 @@ Field raise(map::World& world, deploy::Chart& chart, const Layout& layout, campa
 // The hand-made battle of Mokra as a sector of the war: 4th Panzer Division and the Volhynian brigade.
 Tie joinMokra(campaign::Campaign& c, const sim::Battle& b, const scenario::Scene& scene);
 // The ground of a scene, for a battle loaded from a file. False if the name says nothing to this program.
-bool ground(map::World& world, const std::string& scene, sim::Battle& b, scenario::Scene& at, deploy::Chart* chart = nullptr);       // chart: quicker, and the same
+bool ground(map::World& world, const std::string& scene, sim::Battle& b, scenario::Scene& at, int day, deploy::Chart* chart = nullptr);       // chart: quicker, and the same
+// The works on a piece of ground, map metres, as the war has left them: for a battle there. By whoever holds the land.
+std::vector<sim::Bunker> works(const Layout& l, const campaign::Campaign& c, double x, double y, double wide, double high);
+sim::Bunker bunker(const Works::At& a, const campaign::Campaign& c, double x, double y, sim::Side side);      // one of them, on ground that begins at (x, y)
 // At any time, also in the middle. The divisions' men behind the line are counted in.
 campaign::Outcome settle(const campaign::Campaign& c, const Tie& t, const sim::Battle& b);
 

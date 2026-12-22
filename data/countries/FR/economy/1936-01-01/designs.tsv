@@ -1,0 +1,35 @@
+# Models that France can build or buy, with the pieces of 1 January 1936. Prices as in ../designs.tsv.
+id	name	kind	shop	from	price_rm	steel_kg	aluminium_kg	rubber_kg	build_months	learn	stock	fielded	source	note
+mas36	MAS 36 and Lebel	rifle	guns	1936-01	70	22	0	0	0	0	300000	1500000	ours	Lebels
+fm29	FM 24/29 and Hotchkiss	mg	guns	1930-01	380	105	0	0	0	0	60000	70000	ours	
+mortar81	81 mm and 60 mm mortars	mortar	guns	1930-01	620	225	0	0	0	0	50	400	SENAT_SECRET	300 of 60 mm and 150 of 81 mm in 1936
+sa37	37 mm infantry gun	infantry_gun	guns	1916-01	3000	900	0	0	0	0	1000	1000	ours	
+sa34	25 mm anti-tank gun	at_gun	guns	1935-01	5700	2200	0	0	0	0	100	650	ours	1,200 in June 1936 by the word of Daladier
+sa37at	47 mm anti-tank gun	at_gun	guns	1938-01	10600	4750	0	0	0	0	0	0	SENAT_SECRET	
+gun75	75 mm field gun	field_gun	guns	1900-01	14000	9000	0	0	0	0	1600	3500	ours	
+gun155	155 mm howitzer and 105 mm gun	heavy_howitzer	guns	1917-01	40000	31000	0	0	0	0	900	1800	ours	
+siege	Heavy and railway guns	siege_gun	guns	1917-01	90000	65000	0	0	0	0	300	1200	ours	
+aa25	25 mm anti-aircraft gun	flak_light	guns	1938-06	8000	3000	0	0	0	0	0	0	SENAT_SECRET	
+aa75	75 mm anti-aircraft gun	flak_heavy	guns	1930-01	33000	26000	0	0	0	0	0	950	ours	
+r35	Renault R 35 and Hotchkiss H 39	light_tank	tanks	1936-01	60000	17000	0	80	0	0	0	80	ours	Of 550 tanks with the regiments most were Renaults of 1917 (OOB); these stand for the light ones of the cavalry
+s35	Somua S 35	medium_tank	tanks	1937-01	110000	31000	0	120	0	0	0	0	SENAT_SECRET	None in 1936
+b1	Char B1 bis	support_tank	tanks	1937-01	200000	52000	0	200	0	0	0	17	SENAT_SECRET	17 in 1936
+amd178	Armoured cars and Renault UE	carrier	tanks	1935-01	24000	8000	0	250	0	0	50	900	ours	
+tractor	Tractors	tractor	trucks	1930-01	26000	9500	0	300	0	0	100	2500	ours	
+citroen	Lorries	truck	trucks	1930-01	7500	4200	0	130	0	0	2000	12000	ours	
+d510	Dewoitine 500 and 510	fighter	planes	1933-01	60000	5200	2000	45	0	200	60	437	KIRKLAND	437 fighters of the first line
+b210	Bloch 210, Amiot 143 and older bombers	bomber	planes	1933-01	190000	15000	6500	160	0	200	40	357	KIRKLAND	What is left of 2,162 aircraft
+ms406	Morane 406 and Bloch 152	fighter	planes	1938-06	86000	7800	3300	60	0	300	0	0	ours	Price as the Bf 109
+d520	Dewoitine 520	fighter	planes	1940-01	90000	7900	3400	60	0	300	0	0	ours	
+hawk75	Curtiss Hawk 75	fighter	planes	1938-06	120000	7800	3300	60	0	0	0	0	ours	Bought in the United States: not made here
+potez63	Potez 631 and 637	heavy_fighter	planes	1938-06	150000	11000	5500	90	0	200	0	0	ours	
+leo45	LeO 45 and Amiot 350	bomber	planes	1939-06	260000	19000	11000	200	0	200	0	0	ours	Most that stood with the squadrons were Bloch 210 and Amiot 143, of no use by day
+db7	Martin 167 and Douglas DB-7	bomber	planes	1939-10	300000	19000	11000	200	0	0	0	0	ours	Bought in the United States: not made here
+br693	Breguet 693	dive_bomber	planes	1939-10	130000	10800	4700	90	0	200	0	0	ours	The ground attack of the French
+transport	Transports	transport_plane	planes	1930-01	140000	11000	6000	130	0	0	0	60	ours	
+recon	Potez 63.11, Mureaux and trainers	other_plane	planes	1935-01	60000	4800	2000	45	0	0	200	1368	KIRKLAND	1,368 for observation
+sousmarin	Submarine	submarine	ships	1930-01	4500000	2200000	9000	2500	13	0	0	68	OOB	
+navire	Warships	warship	ships	1930-01	13000000	25000000	30000	6000	13	0	0	85	ours	
+loco	Locomotive	locomotive	rail	1930-01	170000	130000	0	0	0	0	0	0	borrowed	
+wagon	Goods wagon	wagon	rail	1930-01	6000	9500	0	0	0	0	0	0	borrowed	
+civil	Goods for civilians	civil_goods	civil	1930-01	1000	1100	3	0	0	0	0	0	borrowed	One piece is a thousand marks of goods

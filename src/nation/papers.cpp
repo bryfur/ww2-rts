@@ -180,8 +180,8 @@ void answer(Economy& e, const Question& q, int which) {
     const auto& a = q.answers[size_t(which)];
     e.settle(q.code);
     for (auto& k : a.keys) {
-        set(e.policy, *e.data, k.first, k.second);
-        if (which > 0) e.hold(k.first, a.until);                // history's decision for it does not count so long
+        if (which > 0) decree(e, k.first, k.second, a.until);   // history's decision for it does not count so long
+        else e.rule(k.first, k.second);
     }
 }
 }  // namespace nation

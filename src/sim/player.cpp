@@ -10,7 +10,7 @@ namespace { constexpr int kAttacking = 1, kPullingBack = 2, kHolding = 4; }     
 // An order for one company. Until it arrives, the company goes on with what it is doing.
 void Battle::tell(int i, Order o, int32_t x, int32_t y, int delay) {
     Company& c = companies[size_t(i)];
-    c.held = true, c.told = {o, x, y, tick + delay, {}};
+    c.held = true, c.bridge = 0, c.told = {o, x, y, tick + delay, {}};
     if (std::abs(x * 10 - c.x) + std::abs(y * 10 - c.y) >= 400 && !ground.path(c.x / 10, c.y / 10, x, y, types[c.type].vehicles[0].vehicle >= 0 ? std::max(moverOf(c), Mover::Light) : Mover::Men, c.told.path)) c.told.path.clear();
     if (size_t(i) < work_.quick.size()) sync(size_t(i));
 }
@@ -204,7 +204,7 @@ void Battle::direct(int index, Mission m, int32_t x, int32_t y, const std::vecto
         return;                                                 // whatever it is about to do in its line goes on
     }
     h.mission = m, h.goalX = x, h.goalY = y, h.lines = lines, h.start = start, h.line = 0, h.wish = -1;
-    h.step = Headquarters::Watching, h.study = {}, h.options.clear(), h.look = tick, h.decided = -1;
+    h.step = Headquarters::Watching, h.study = {}, h.options.clear(), h.look = tick, h.decided = -1, h.gunners = -1;
 }
 
 void Battle::leave(const std::vector<int>& who) {

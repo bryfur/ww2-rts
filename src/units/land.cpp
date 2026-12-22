@@ -21,7 +21,7 @@ std::shared_ptr<Land::Tile> Land::read(map::World& world, int64_t tx, int64_t ty
     if (old) out->things = old->things, out->cover = old->cover, out->look = old->look;
     else {
         auto t = std::make_unique<map::Tile>();
-        world.load(map::kThings, uint32_t(tx), uint32_t(ty), *t);
+        world.drawn(map::kThings, uint32_t(tx), uint32_t(ty), *t);
         out->cover.resize(size_t(map::kCells) * map::kCells);
         for (int y = 0; y < map::kCells; ++y) for (int x = 0; x < map::kCells; ++x)
             out->cover[size_t(y) * map::kCells + size_t(x)] = uint8_t(map::plain(t->cover[(size_t(y + 1) * map::kCoverN + size_t(x) + 1) * 2] & 15));
@@ -41,7 +41,7 @@ std::shared_ptr<Land::Tile> Land::read(map::World& world, int64_t tx, int64_t ty
             continue;
         }
         const float s = float(h.scale) / 128, a = float(h.turn) * (6.28318f / 256);                   // as in shaders/things.vert
-        houses[cell(kBlocks)].push_back({x, y, f.x * 0.5f * s + 0.4f, f.y * 0.5f * s + 0.4f, std::cos(a), std::sin(a), map::kindOf(h) == map::Wall});
+        houses[cell(kBlocks)].push_back({x, y, f.x * 0.5f * s + 0.4f, f.y * 0.5f * s + 0.4f, std::cos(a), std::sin(a), map::kindOf(h) == map::Wall, map::kindOf(h) == map::Bunker && !(h.state & 1)});
     }
     for (auto& c : trees) out->first.push_back(uint32_t(out->trees.size())), out->trees.insert(out->trees.end(), c.begin(), c.end());
     for (auto& c : houses) out->block.push_back(uint32_t(out->houses.size())), out->houses.insert(out->houses.end(), c.begin(), c.end());
@@ -132,6 +132,7 @@ float Land::heap(float x, float y) const {
 }
 
 float Land::space(float x, float y, float cap, bool tracks) const {
+    cap = lot(ox + x, oy + y, cap);
     const float free = chart(x, y, cap, &Tile::space);
     if (!ruined_) return free;
     const float over = chart(x, y, cap, &Tile::rough);
@@ -256,7 +257,34 @@ int Land::cover(float x, float y) const {
     return t->cover[size_t(j) * map::kCells + size_t(i)];
 }
 
+void Land::parked(const std::vector<Lot>& all) {
+    if (all == lots_) return;
+    std::vector<int64_t> squares;                               // where something has come or gone
+    const auto note = [&](const Lot& a) { squares.push_back(int64_t((a.x - map::kX0) / 128) << 32 | int64_t((a.y - map::kY0) / 128)); };
+    for (const Lot& a : all) if (std::find(lots_.begin(), lots_.end(), a) == lots_.end()) note(a);
+    for (const Lot& a : lots_) if (std::find(all.begin(), all.end(), a) == all.end()) note(a);
+    std::sort(squares.begin(), squares.end()), squares.erase(std::unique(squares.begin(), squares.end()), squares.end());
+    for (const int64_t q : squares) ++fell_[q];
+    lots_ = all, lotsAt_.clear();
+    for (uint32_t k = 0; k < lots_.size(); ++k) {
+        const Lot& a = lots_[k];
+        const double r = std::hypot(a.l, a.w) + 5;
+        for (int64_t j = int64_t((a.y - r - map::kY0) / 16); j <= int64_t((a.y + r - map::kY0) / 16); ++j) for (int64_t i = int64_t((a.x - r - map::kX0) / 16); i <= int64_t((a.x + r - map::kX0) / 16); ++i) lotsAt_[i << 32 | j].push_back(k);
+    }
+}
+float Land::lot(double wx, double wy, float cap) const {
+    if (lotsAt_.empty()) return cap;
+    const auto it = lotsAt_.find(int64_t((wx - map::kX0) / 16) << 32 | int64_t((wy - map::kY0) / 16));
+    if (it != lotsAt_.end()) for (const uint32_t k : it->second) {
+        const Lot& h = lots_[k];
+        const float dx = float(wx - h.x), dy = float(wy - h.y), c = std::cos(h.turn), s = std::sin(h.turn);
+        const float a = std::fabs(dx * c + dy * s) - h.l, b = std::fabs(dy * c - dx * s) - h.w, p = std::max(a, 0.0f), q = std::max(b, 0.0f);
+        cap = std::min(cap, std::sqrt(p * p + q * q) + std::min(std::max(a, b), 0.0f));
+    }
+    return cap;
+}
 float Land::clearance(float x, float y, float cap) const {
+    cap = lot(ox + x, oy + y, cap);
     const double wx = ox + x - map::kX0, wy = oy + y - map::kY0;
     float best = cap;
     // Most places are free, and the chart says so many times quicker; it is right to some 0.2 m.
@@ -359,8 +387,7 @@ Land::Shelter Land::shelter(float& x, float& y, float dir, float reach, std::vec
     return what;
 }
 
-std::vector<Land::Yard> Land::yards(float x, float y, float reach, size_t most) const {
-    std::vector<std::pair<float, Yard>> found;
+template <class F> void Land::around(float x, float y, float reach, F&& f) const {
     for (int tj = -1; tj <= 1; ++tj) for (int ti = -1; ti <= 1; ++ti) {
         const double wx = ox + x + ti * double(reach), wy = oy + y + tj * double(reach);
         const double cx = map::kX0 + std::floor((wx - map::kX0) / kSide) * kSide, cy = map::kY0 + std::floor((wy - map::kY0) / kSide) * kSide;
@@ -369,13 +396,26 @@ std::vector<Land::Yard> Land::yards(float x, float y, float reach, size_t most) 
         for (int q = 0; q < (tj + 1) * 3 + ti + 1; ++q) again |= key(ox + x + (q % 3 - 1) * double(reach), oy + y + (q / 3 - 1) * double(reach)) == key(wx, wy);
         const Tile* t = again ? nullptr : tile(wx, wy);
         if (t) for (const House& h : t->houses) {
-            if (h.low) continue;
             const float hx = float(cx + double(h.x) - ox), hy = float(cy + double(h.y) - oy), d = std::hypot(hx - x, hy - y);
-            if (d > reach) continue;
-            const float side = (int(hx) + int(hy)) % 2 ? 1.0f : -1.0f, off = h.w + 4.2f;      // to one side of its long wall
-            found.push_back({d, {hx - h.s * off * side, hy + h.c * off * side, std::atan2(h.s, h.c)}});
+            if (d <= reach) f(h, hx, hy, d);
         }
     }
+}
+std::vector<std::pair<float, float>> Land::bunkers(float x, float y, float reach, size_t most) const {
+    std::vector<std::pair<float, std::pair<float, float>>> found;
+    around(x, y, reach, [&](const House& h, float hx, float hy, float d) { if (h.bunker) found.push_back({d, {hx, hy}}); });
+    std::sort(found.begin(), found.end());
+    std::vector<std::pair<float, float>> out;
+    for (auto& [d, q] : found) if (out.size() < most) out.push_back(q);
+    return out;
+}
+std::vector<Land::Yard> Land::yards(float x, float y, float reach, size_t most) const {
+    std::vector<std::pair<float, Yard>> found;
+    around(x, y, reach, [&](const House& h, float hx, float hy, float d) {
+        if (h.low) return;
+        const float side = (int(hx) + int(hy)) % 2 ? 1.0f : -1.0f, off = h.w + 4.2f;      // to one side of its long wall
+        found.push_back({d, {hx - h.s * off * side, hy + h.c * off * side, std::atan2(h.s, h.c)}});
+    });
     std::sort(found.begin(), found.end(), [](auto& a, auto& b) { return a.first < b.first; });
     std::vector<Yard> out;
     for (auto& [d, q] : found) {

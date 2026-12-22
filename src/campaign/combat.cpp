@@ -29,7 +29,7 @@ float Campaign::shield(const Unit& u) const {
     const Ground& g = *ground;
     static const float land[] = {1, 1, 1.3f, 1.3f, 1.3f, 1.8f};
     float s = 1.2f * land[g.land[size_t(u.cell)]], more = 1 + 0.5f * float(u.dug) / 1000;
-    if (friends(u.nation, law[size_t(u.cell)])) more += float(g.fort[size_t(u.cell)]) / 100 * 2.0f;
+    if (friends(u.nation, law[size_t(u.cell)])) more += float(fort(u.cell)) / 100 * 2.0f;
     if (int k = g.city[size_t(u.cell)]; k >= 0) { int p = g.cities[size_t(k)].people; more += p >= 1000 ? 3.0f : p >= 250 ? 0.7f : p >= 100 ? 0.4f : p >= 40 ? 0.2f : 0.0f; }
     return s * more;
 }
@@ -163,7 +163,7 @@ void Campaign::fight() {
             }
             float shaken = 11.0f / std::pow(r, 0.7f) * tempo / (0.6f + float(u.experience) / 1300);
             u.cohesion = int16_t(std::max(0, u.cohesion - draw(std::min(shaken, 60.0f), i, 35)));
-            if (u.cohesion < 600) u.assault = -1;               // stalled
+            if (u.cohesion < kStalled) u.assault = -1;               // stalled
         }
         for (int j : defenders) {
             Unit& u = units[size_t(j)];

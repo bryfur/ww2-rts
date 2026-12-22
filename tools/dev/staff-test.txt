@@ -1,3 +1,4 @@
+# start: --staff
 # The staff's proposals, which are off in the game: ww2 --staff --play tools/dev/staff-test.txt
 wait 2
 mousemove 640 400

@@ -291,6 +291,11 @@ def main():
         near = [t for i in (-1, 0, 1) for j in (-1, 0, 1) for t in then.get((math.floor(lo * 10) + i, math.floor(la * 10) + j), ()) if math.hypot((t[0] - lo) * math.cos(math.radians(la)), t[1] - la) < 0.036]
         return max((t[2] for t in near), default=now if not a.towns else round(now * 0.5))
 
+    def later(lo, la):
+        """Founded after the war: the nearest town within 1.5 km had nobody then."""
+        near = [(math.hypot((t[0] - lo) * math.cos(math.radians(la)), t[1] - la), t[2]) for i in (-1, 0, 1) for j in (-1, 0, 1) for t in then.get((math.floor(lo * 10) + i, math.floor(la * 10) + j), ())]
+        return bool(near) and min(near)[0] < 0.0135 and min(near)[1] == 0
+
     t0 = time.time()
     step = lambda what: print("[%5.1f s] %s" % (time.time() - t0, what), flush=True)
     ex = ProcessPoolExecutor(8)
@@ -461,7 +466,7 @@ def main():
         n, people = by_id[k] if k in by_id else (name39(f["NAME"], own, by, f["NAME"]), None)
         if k is not None:
             taken.add(k)
-        if n is None:
+        if n is None or later(g.x, g.y):
             continue
         rank = int(f["SCALERANK"]) if people is None else max(int(f["SCALERANK"]), rank_of(people))
         places.append([x, y, people39(g.x, g.y, int(f["POP_MAX"] or 0)) if people is None else people, rank, 0, own, n])
@@ -495,7 +500,7 @@ def main():
                 if not own:
                     continue
             nm, people = by_id[k] if k in by_id else (name39(n, own, other.get(k, {}), n), None)
-            if nm is None:
+            if nm is None or later(lo, la):
                 continue
             pop = people39(lo, la, pop) if people is None else people
             rank = rank_of(pop)

@@ -194,6 +194,38 @@ int main(int, char** argv) {
         there.since = 160, e.giveBack({there}, 0, 0, 1, 2, false);
         check(stands && e.bridges[0].state == Campaign::Bridge::Spent, "charges that failed in a battle are gone in the war too", e.bridges[0].state);
     }
+    {   // The enemy blows a bridge: the player hears of it when somebody of his is there, and not before (findings 41, 44).
+        Campaign c = war();
+        c.player = 1, c.step(), c.step();                       // the war has begun
+        int far = -1, near = -1;
+        for (int q : c.ground->landCells) if (c.owner[size_t(q)] == 2) {
+            bool close = false, free = c.at(q).empty();
+            for (int d = 0; d < 8; ++d) if (const int o = c.ground->step(q, d); o >= 0) {
+                close |= c.owner[size_t(o)] == 1;
+                for (int i : c.at(o)) close |= c.friends(1, c.units[size_t(i)].nation);
+            }
+            if (free && !close && far < 0) far = q;
+            if (close && near < 0) near = q;
+        }
+        for (int where = 0; where < 2; ++where) {
+            Campaign w = c;
+            Campaign::Bridge b;
+            b.id = 5, b.cell = where ? near : far, b.nation = 2, b.length = 50, b.battle = true;
+            w.bridges = {b};
+            const size_t had = w.events.size();
+            sim::Bridge there;
+            there.id = 5, there.state = sim::Bridge::Blown, there.since = w.hour * 60 + 5, there.by = sim::Side::Poland, there.known = 2;
+            w.giveBack({there}, 0, 0, 1, 2, false);
+            int heard = 0;
+            for (size_t i = had; i < w.events.size(); ++i) heard += w.hears(1, w.events[i]);
+            check(far >= 0 && near >= 0 && w.bridges[0].state == Campaign::Bridge::Blown && w.knows(w.bridges[0], 1) == bool(where) && heard == where, where ? "    next to his troops he hears of it at once, and once" : "a bridge the enemy blows far from everybody of his: he hears nothing", heard);
+            if (!where) {
+                there.known = 3, w.giveBack({there}, 0, 0, 1, 2, false);
+                for (size_t i = had; i < w.events.size(); ++i) heard += w.hears(1, w.events[i]);
+                check(w.knows(w.bridges[0], 1) && heard == 1, "    until somebody in the battle has seen it", heard);
+            }
+        }
+    }
     {   // Saved, loaded, and run on: no difference, at any hour.
         Campaign a = war();
         bool same = true, on = true;
@@ -243,12 +275,12 @@ int main(int, char** argv) {
         const int32_t was = a.units[0].target;
         uint64_t before = a.hash();
         Reply r = a.consider(d, Mission::Withdraw, there);
-        check(r && r.arrives == 6 && r.march > 0 && !r.way.empty() && a.hash() == before, "asking what an order would do changes nothing; hours on the way", r.arrives);
+        check(r && r.arrives == 3 && r.march > 0 && !r.way.empty() && a.hash() == before, "asking what an order would do changes nothing; hours on the way", r.arrives);
         check(a.consider(d, Mission::Attack, 46 * 90 + 30).answer == Answer::Neutral, "neutral ground is refused", 1);
         check(a.consider(999, Mission::Hold, 0).answer == Answer::Gone, "so is a unit that does not exist", 1);
         a.order(d, Mission::Withdraw, there);
         bool kept = true;
-        for (int i = 0; i < 5; ++i) { a.step(); kept &= a.units[0].mission == had && a.units[0].target == was && a.progress(d).arrives > 0; }
+        for (int i = 0; i < 2; ++i) { a.step(); kept &= a.units[0].mission == had && a.units[0].target == was && a.progress(d).arrives > 0; }
         check(kept, "until it arrives the division goes on with the old order", a.progress(d).arrives);
         for (int i = 0; i < 2; ++i) a.step();
         check(a.units[0].mission == Mission::Withdraw && a.units[0].target == there, "then it obeys", 1);
@@ -426,6 +458,193 @@ int main(int, char** argv) {
         for (int i = 0; i < 100; ++i) d.step();
         check(d.enemies(4, 3) && !d.enemies(2, 4), "who fights one great power does not take on a second for a third country", 1);
     }
+    {   // Peace with one of two enemies, the other of which has fallen long ago: whoever stands on the first one's land goes home all the same.
+        Campaign a = war();
+        const int there = add(a, 1, 30, 46, 0, "in the north");
+        a.begin(), a.step();
+        a.nations[1].foes |= 1ull << 3, a.nations[3].foes |= 1ull << 1, a.nations[3].warSince = a.hour;
+        a.nations[2].fallen = true;
+        a.owner[46 * 90 + 30] = 1;
+        for (int i = 0; i < 6; ++i) a.step();
+        a.peace(1, 3);
+        check(a.enemies(1, 2) && !a.enemies(1, 3), "peace with one of two enemies", 1);
+        for (int i = 0; i < 24 * 12; ++i) a.step();
+        check(!a.units[size_t(there)].gone_() && a.law[size_t(a.units[size_t(there)].cell)] == 1, "its divisions leave the land of the one it made peace with, whatever other war it has", a.ground->y(a.units[size_t(there)].cell));
+        check(a.hostileNear(a.units[size_t(there)].cell, 3) == 0, "and nobody there fears it any more", 1);
+        // Nothing the peace has worked out may be lacking in a war read from a file.
+        Campaign b = war();
+        b.units = a.units;
+        check(b.load(a.save()) && b.hash() == a.hash(), "saved in that peace", 1);
+        for (int i = 0; i < 48; ++i) a.step(), b.step();
+        check(b.hash() == a.hash(), "and it goes on the same", 1);
+    }
+    {   // An armistice while a division is in a battle of companies: it comes out of it, and goes home like the others.
+        Campaign a = war();
+        for (int i = 0; i < 6; ++i) a.step();
+        int in = -1;
+        for (size_t i = 0; i < a.units.size(); ++i) if (a.units[i].nation == 2 && !a.units[i].gone_()) in = int(i);
+        a.units[size_t(in)].state = State::Away;
+        const int taken = a.nations[2].prisoners;
+        a.stops(2, true, true, "East signs an armistice");
+        a.units[size_t(in)].state = State::Ready;
+        for (int i = 0; i < 3; ++i) a.step();
+        check(a.units[size_t(in)].state == State::Disbanded && a.nations[2].prisoners == taken, "whoever comes out of a battle after the armistice goes home: prisoners more", a.nations[2].prisoners - taken);
+    }
+    {   // Railways at peace: trains clear the line, and what a war has cut is put back.
+        Campaign a = land();
+        a.timeline.clear();
+        std::vector<int> who;
+        for (int k = 0; k < 5; ++k) who.push_back(add(a, 1, 3, 25, 0));
+        a.begin(), a.step();
+        int went = 0, there = 0;
+        for (int i : who) went += bool(a.entrain(i, 25 * 90 + 40));
+        for (int x = 14; x < 18; ++x) a.track[size_t(10 * 90 + x)] = 100;
+        for (int i = 0; i < 24 * 14; ++i) a.step();
+        for (int i : who) there += a.units[size_t(i)].train == Rail::None && a.ground->apart(a.units[size_t(i)].cell, 25 * 90 + 40) <= 2;
+        check(went == 5 && there == 5, "five divisions by one line in peace: all arrive", there);
+        for (int x = 28; x < 33; ++x) a.track[size_t(25 * 90 + x)] = uint8_t(x * 3 % 40);
+        int days = 0, down = 1;
+        for (; days < 60 && down; ++days) { for (int i = 0; i < 24; ++i) a.step(); down = 0; for (int x = 28; x < 33; ++x) down += a.track[size_t(25 * 90 + x)] < 100; }
+        check(!down, "a line that the war has cut is whole again in peace: days", days);
+    }
+    {   // Men under arms, for shares: those who will be called up count from the start, as they do in the losses.
+        Campaign a = land();
+        a.timeline.clear();
+        const int i = add(a, 2, 60, 25, 0);
+        a.units[size_t(i)].men = a.units[size_t(i)].peace = 5000;
+        a.begin();
+        check(a.nations[2].start == a.units[size_t(i)].start, "an army in peace is reckoned by what it will be: men", a.nations[2].start);
+    }
+    {   // Whose order it is. A directive counts when it has arrived at the division and not before; given back to its staff, an army is given back.
+        Campaign a = war();
+        a.player = 1;
+        for (int i = 0; i < 24; ++i) a.step();
+        Hq group;
+        group.name = "Army Group", group.nation = 1, group.level = 3, group.cell = a.hqs[0].cell;
+        a.hqs.push_back(group), a.hqs[0].parent = 2;
+        for (int i = 0; i < 2; ++i) a.step();
+        auto told = [&] { int n = 0; for (auto& u : a.units) n += u.nation == 1 && u.told; return n; };
+        const bool attacking = std::any_of(a.units.begin(), a.units.end(), [](const Unit& u) { return u.nation == 1 && u.mission == Mission::Attack; });
+        Directive d;
+        d.stance = Stance::Attack, d.objective = 35 * 90 + 60;
+        const Reply r = a.direct(2, d);
+        int early = 0;
+        for (int i = 0; i < r.arrives; ++i) { a.step(); if (i + 1 < r.arrives) early += told(); }
+        check(r && attacking && !early && a.hqs[0].held, "a directive to the army group: until it arrives nobody attacks by the player's order", early);
+        for (int i = 0; i < 24; ++i) a.step();
+        check(told() > 3, "then its divisions do", told());
+        int other = 0;
+        for (auto& u : a.units) other += u.nation == 1 && u.told && u.mission == Mission::Attack && a.ground->apart(u.target, d.objective) > 40;
+        a.releaseHq(0);
+        check(!told() && a.hqs[2].held, "one army of it is given back to its staff: divisions that still go by his order", told());
+        for (int i = 0; i < 24; ++i) a.step();
+        check(!told(), "a day later too, though the group is still his", told());
+        {   // A new attack signed when the old goal has been taken is not reported as reached, and does not end before it has begun.
+            Campaign c = war();
+            c.player = 1;
+            for (int i = 0; i < 24; ++i) c.step();
+            Directive one = d, two = d;
+            one.objective = 25 * 90 + 47, two.objective = 25 * 90 + 65;
+            c.direct(0, one);
+            for (int i = 0; i < 24 * 8 && c.enemies(1, c.owner[size_t(one.objective)]); ++i) c.step();
+            const bool ours = !c.enemies(1, c.owner[size_t(one.objective)]);
+            for (int i = 0; i < 24; ++i) c.step();
+            const size_t before = c.events.size();
+            const Reply n = c.direct(0, two);
+            for (int i = 0; i < n.arrives + 2; ++i) c.step();
+            int wrong = 0;
+            for (size_t i = before; i < c.events.size(); ++i) wrong += c.events[i].what == Event::Done && c.events[i].hq == 0;
+            check(ours && n && !wrong && c.hqs[0].runs && c.hqs[0].stance == Stance::Attack && c.hqs[0].running.objective == two.objective, "a new attack after the old goal was taken: reported as reached before it begins", wrong);
+            // While a second order travels the first one runs.
+            Directive back = two;
+            back.objective = 30 * 90 + 60;
+            const Reply m = c.direct(0, back);
+            c.step();
+            check(m && c.hqs[0].running.objective == two.objective && c.hqs[0].order.objective == back.objective, "until the next one arrives it goes by the one before", 1);
+        }
+        // The same with a halt: it does not call off what is under way before it has arrived.
+        Campaign b = war();
+        b.player = 1;
+        for (int i = 0; i < 24; ++i) b.step();
+        b.direct(0, d);
+        for (int i = 0; i < 30; ++i) b.step();
+        Directive h;
+        h.stance = Stance::Halt;
+        const Reply k = b.direct(0, h);
+        int left = 0;
+        for (auto& u : b.units) left += u.nation == 1 && u.told;
+        b.step();
+        int still = 0;
+        for (auto& u : b.units) still += u.nation == 1 && u.told;
+        check(k && k.arrives > 1 && left > 3 && still == left, "a halt that is on its way changes nothing yet: divisions under the old order", still);
+    }
+    {   // Sent against the same place, they go together: the one that has stood before the enemy for weeks waits for the other, for half a day at most.
+        for (const bool comes : {true, false}) {
+            Campaign a = land();
+            a.player = 1;
+            const int front = add(a, 1, 44, 25, 900), behind = add(a, 1, comes ? 42 : 39, 25, 900), foe = add(a, 2, 45, 25, 300);
+            a.units[size_t(foe)].mission = Mission::Hold;
+            a.begin();
+            for (int i = 0; i < 3; ++i) a.step();
+            a.units[size_t(front)].mission = a.units[size_t(behind)].mission = Mission::Hold;
+            const Reply r = a.order(front, Mission::Attack, 25 * 90 + 45);
+            a.order(behind, Mission::Attack, 25 * 90 + 45);
+            int first = -1, together = -1, had = 0;
+            for (int i = 0; i < 24 * 4 && first < 0; ++i) { a.step(); if (!had && a.units[size_t(front)].told) had = a.hour; if (a.units[size_t(front)].assault >= 0) first = a.hour, together = a.ground->apart(a.units[size_t(behind)].cell, 25 * 90 + 45); }
+            check(r && first >= 0 && (comes ? first > had + 2 && first <= had + 15 : first <= had + 15), comes ? "a division at the front waits for the other sent with it: hours" : "but not for days for one that is far off: hours", first - had);
+            (void)together;
+        }
+    }
+    {   // It stops once and says so once; and it says what is lacking.
+        Campaign a = land();
+        a.player = 1;
+        const int one = add(a, 1, 44, 25, 0), foe = add(a, 2, 45, 25, 900);
+        a.units[size_t(foe)].mission = Mission::Hold;
+        a.begin();
+        for (int i = 0; i < 3; ++i) a.step();
+        a.order(one, Mission::Attack, 25 * 90 + 45);
+        for (int i = 0; i < 12; ++i) a.step();
+        auto said = [&] { int n = 0; for (auto& e : a.events) n += e.what == Event::Stuck && e.unit == one; return n; };
+        const bool began = a.units[size_t(one)].assault >= 0;
+        a.units[size_t(one)].cohesion = 650, a.units[size_t(one)].ammo = 40;
+        for (int i = 0; i < 4; ++i) a.units[size_t(one)].ammo = 40, a.step();
+        const std::string text = a.events.empty() ? "" : [&] { std::string t; for (auto& e : a.events) if (e.what == Event::Stuck && e.unit == one) t = e.text; return t; }();
+        const int once = said();
+        for (int i = 0; i < 9; ++i) a.units[size_t(one)].ammo = 900, a.units[size_t(one)].cohesion = std::min<int>(a.units[size_t(one)].cohesion, 650), a.step();
+        check(began && once == 1 && said() <= 2 && text.find("shells") != std::string::npos && text.find("bread") == std::string::npos, "out of shells it stops, says so once, and says shells: messages", once);
+        Unit dry = a.units[size_t(one)];
+        dry.supply = dry.ammo = 900, dry.fuel = 30, dry.type = 0;
+        const std::string fuel = a.dry(dry);
+        dry.fuel = 900, dry.supply = 20;
+        check(fuel == "petrol" && std::string(a.dry(dry)) == "bread", "a motorised division without petrol says petrol", 1);
+    }
+    {   // Attacked from two sides while its army is still being called up: nobody has been lost, so nobody runs for a neutral border.
+        Campaign a = land();
+        a.timeline.clear();
+        a.nations[4].name = "South";
+        for (int s = 0; s < 2; ++s) { Hq h; h.name = s ? "Second Army" : "First Army", h.nation = 1, h.level = 2, h.stance = Stance::Hold, h.cell = (20 + 10 * s) * 90 + 40; a.hqs.push_back(h); }
+        for (int k = 0; k < 10; ++k) {
+            Unit& u = a.units[size_t(add(a, 1, 40, 12 + 3 * k, 0))];
+            u.hq = int16_t(k / 5);
+            if (k % 5 > 1) u.peace = u.men = u.start * 3 / 10, u.home = true, u.ready = 24 * 30;
+        }
+        a.units[size_t(add(a, 2, 47, 20, 0))].mission = Mission::Hold;
+        a.units[size_t(add(a, 2, 47, 30, 0))].nation = 4;
+        a.begin();
+        for (int o : {2, 4}) { Turn t; t.hour = 0, t.nation = uint8_t(o), t.against = 1, t.what = Turn::Enter, t.text = "Attacks West", t.choice = 1; a.timeline.push_back(t); }
+        int fled = 0;
+        for (int i = 0; i < 24 * 6; ++i) { a.step(); for (auto& q : a.hqs) fled += q.plan == Hq::Flee; for (auto& u : a.units) fled += u.nation == 1 && u.mission == Mission::Refuge; }
+        check(a.enemies(1, 2) && a.enemies(1, 4) && !fled, "two enemies while the reserve is still coming: nobody flees over a neutral border", fled);
+    }
+    {   // Another order of battle: the file is refused, not read askew.
+        Campaign a = war(), b = war();
+        Unit u;
+        u.id = "raised", u.name = "raised later", u.nation = 1, u.men = u.start = 1000, u.cell = 25 * 90 + 5, u.ready = 24 * 900;
+        a.later = {u}, u.id = "another", b.later = {u};
+        a.step(), b.step();
+        const uint64_t was = b.hash();
+        check(!b.load(a.save()) && b.hash() == was, "a save of other data files is refused and changes nothing", 1);
+    }
     {   // The air: groups on fields under commands, fit machines, orders, railways, fields that are lost, supply from above.
         auto sky = [&] {
             Campaign c = war();
@@ -490,7 +709,8 @@ int main(int, char** argv) {
         Unit r = a.units[size_t(add(a, 2, 80, 20, 0, "remains"))];
         a.units.pop_back(), r.ready = 24, a.later = {r};
         const int lost = add(a, 2, 80, 40, 0, "lost");
-        a.rebuilt = {{"remains", false, {"lost"}}};
+        a.rebuilt = {{"remains", false, {"lost"}}, {"never", false, {"nobody"}}};
+        r.id = "never", a.later.push_back(r);
         Change over;
         over.hour = 24, over.what = Change::Disband, over.id = "third", over.needs = "fallen West";
         a.begin();
@@ -503,6 +723,7 @@ int main(int, char** argv) {
         const bool soon = there();
         days(10);
         check(!early && !soon && there(), "what was made of a lost division comes when it is lost, and needs its time", there());
+        check(std::none_of(a.units.begin(), a.units.end(), [](const Unit& u) { return u.id == "never"; }), "and what was made of one that nobody has raised does not come", 0);
         Campaign b = land();
         b.timeline.clear();
         add(b, 2, 82, 20, 0, "third"), b.changes = {over}, b.begin();

@@ -54,7 +54,7 @@ void Campaign::grow() {
 // Until its economy has reserve divisions on its lists, the player's army has what its districts could make in 1936; each new list takes the place of one of those.
 int Campaign::lists(uint8_t nation) const {
     int n = 0;
-    if (home && home.nation == nation) for (auto& f : home.economy.formations()) n += f.stage != nation::Formation::Gone && home.files->data->types[size_t(f.type)].wave != 0;
+    if (const Country* k = books(nation); k && k->raises) for (auto& f : k->economy.formations()) n += f.stage != nation::Formation::Gone && k->files->data->types[size_t(f.type)].wave != 0;
     return n;
 }
 // The divisions that only exist when the nation is called up.
@@ -77,7 +77,8 @@ int64_t Campaign::listed(uint8_t nation, int days) const {
     int64_t men = 0;
     int skip = lists(nation);
     for (size_t i = 0; i < growth.size(); ++i) if (const Growth& g = growth[i]; g.unit.nation == nation && g.wave >= 0 && g.days <= days && (i >= grown.size() || grown[i] == -1) && skip-- <= 0) men += int64_t(g.unit.start) * 9 / 10 * (50 + g.arms / 2) / 100;
-    if (home && home.nation == nation && home.economy.peace()) {
+    if (const Country* own = books(nation); own && own->raises && own->economy.peace()) {
+        const Country& home = *own;
         const auto& d = *home.files->data;
         int64_t named = 0;
         for (auto& f : home.economy.formations()) if (f.stage == nation::Formation::Forming && f.plan >= 0 && d.types[size_t(f.type)].wave && d.plan[size_t(f.plan)].called <= days) named += d.patterns[size_t(f.pattern)].men;

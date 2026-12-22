@@ -48,9 +48,11 @@ template <class B> int told(const B& b, int company, int slot) {
 float share(double times) { return times > 1 ? float(std::pow(times, -0.45)) : 1.0f; }
 bool small(Arm a) { return a <= Arm::AtRifle; }
 
-Arm armOf(const Weapon& w, Side side, const char* vehicle) {
+Arm armOf(const Weapon& w, Side side, const char* vehicle) { return armOf(w, side == Side::Germany ? "Germany" : "Poland", vehicle); }
+Arm armOf(const Weapon& w, const std::string& country, const char* vehicle) {
     auto has = [&](const char* s) { return std::strstr(w.name, s) != nullptr; };
-    bool german = side == Side::Germany;
+    // Whose machine gun it is: the MG 34 runs half as fast again as the others; those of France, Italy and Spain are the slowest.
+    const bool german = country == "Germany", slow = country == "France" || country == "Italy" || country == "Spain";
     if (has("anti-tank rifle")) return Arm::AtRifle;
     if (has("rifle")) return Arm::Rifle;
     if (has("mortar")) return Arm::Mortar;
@@ -59,7 +61,7 @@ Arm armOf(const Weapon& w, Side side, const char* vehicle) {
         if (vehicle && std::strstr(vehicle, "TK")) return Arm::Hotchkiss;
         if (vehicle && (!std::strcmp(vehicle, "Panzer I") || std::strstr(vehicle, "command"))) return Arm::Mg13;
         if (german) return Arm::Mg34;
-        return has("light") ? Arm::Wz28 : Arm::Wz30;
+        return has("light") ? Arm::Wz28 : slow ? Arm::Hotchkiss : Arm::Wz30;
     }
     if (has("20 mm")) return Arm::Gun20;
     if (has("37 mm") || has("47 mm") || has("50 mm")) return Arm::Gun37;
@@ -70,12 +72,13 @@ Arm armOf(const Weapon& w, Side side, const char* vehicle) {
     return w.indirect ? w.range > 9000 ? Arm::Gun105 : Arm::Gun75 : w.pierce100 > 45 ? Arm::Gun75 : w.pierce100 > 15 ? Arm::Gun37 : w.soft > 0.02f ? german ? Arm::Mg34 : Arm::Wz30 : Arm::Rifle;
 }
 
-void fire(const Battle& before, const Battle& now, int index, std::vector<Shot>& out) {
+void fire(const Battle& before, const Battle& now, int index, std::vector<Shot>& out, const std::string& of) {
     if (index < 0 || size_t(index) >= now.companies.size() || size_t(index) >= before.companies.size()) return;
     const Company &c = now.companies[size_t(index)], &old = before.companies[size_t(index)];
     const int from = before.seconds(), to = now.seconds();
     if (!c.fired || to <= from) return;
     const CompanyType& ty = types[c.type];
+    const std::string country = !of.empty() ? of : c.side == Side::Germany ? "Germany" : "Poland";
     const float fx = float(c.faceX) / 1000, fy = float(c.faceY) / 1000;
 
     // The target, or else somewhere ahead.
@@ -163,7 +166,7 @@ void fire(const Battle& before, const Battle& now, int index, std::vector<Shot>&
         const bool smoke = g == 0 && c.aimed && c.aimSmoke;     // is laid, not aimed
         const int said = smoke ? -1 : told(now, index, g);
         if (w < 0 || old.arms[g] <= 0 || (said < 0 && !smoke && !fires(w, g))) continue;
-        volley(armOf(weapons[w], c.side, nullptr), old.arms[g], slot, float(weapons[w].range), 240, false, g, said);
+        volley(armOf(weapons[w], country, nullptr), old.arms[g], slot, float(weapons[w].range), 240, false, g, said);
     }
     for (int k = 0; k < kKinds; ++k, slot += 2) {
         int v = ty.vehicles[k].vehicle;
@@ -174,7 +177,7 @@ void fire(const Battle& before, const Battle& now, int index, std::vector<Shot>&
             int w = gun ? m.gun : m.weapon;
             const int said = told(now, index, kGroups + 2 * k + gun);
             if (w < 0 || (said < 0 && !fires(w, gun))) continue;        // vehicles keep count too: machine guns, then guns
-            volley(armOf(weapons[w], c.side, m.name), old.running[k] * (train && !gun ? 4 : 1), slot + gun, float(weapons[w].range), train ? 90 : 300, true, k, said);
+            volley(armOf(weapons[w], country, m.name), old.running[k] * (train && !gun ? 4 : 1), slot + gun, float(weapons[w].range), train ? 90 : 300, true, k, said);
         }
     }
 }

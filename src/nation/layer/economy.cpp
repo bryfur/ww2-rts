@@ -105,21 +105,24 @@ public:
     void update(app::View&, app::Game& g) override {
         g.sheet = open_;
         if (!history_) return;
+        if (open_ && !told_) g.report("books of " + (others_.empty() ? names().land : others_));
+        told_ = open_;
         campaign::Campaign* war = !alone_ && g.war && g.war->home ? g.war : nullptr;
-        // Whoever leads another country knows nothing of these books: Germany's staff keeps them by itself, by its plan, and signs its own papers.
-        others_ = war && g.nation != war->home.nation ? war->nations[g.nation].name : "";
+        // Whoever leads another country has his own books, if they are kept yet; of Germany's he knows nothing: its staff keeps them by itself, by its plan, and signs its own papers.
+        nation_ = war ? g.nation : uint8_t(0);
+        others_ = war && !war->books(nation_) ? war->nations[nation_].name : "";
         auto lay = [&](int year) { open_ = true, leaf_ = 0, year_ = year, g.paused = true, mine_ = false, grip_.clear(); };
         const int now = dateOf(eco().today()).year;
         if (!others_.empty()) {}
-        else if (!closed_ && over()) closed_ = true, lay(0);         // and again when a war that is over is opened from a file
+        else if (!closed_ && over() && (g.reckoned || !fell())) closed_ = true, lay(0), g.report("the long account");         // and again when a war that is over is opened from a file
         else if (lived_ && now > lived_ && eco().peace() && g.front) lay(now - 1), g.report("the year " + std::to_string(now - 1));       // on New Year's morning, once
         lived_ = now;
-        if (war != war_) war_ = war, asked_.clear(), paperDay_ = -1, draft_ = seen_ = eco().policy, stale_ = true;
+        if (war != war_ || whose_ != nation_) war_ = war, whose_ = nation_, asked_.clear(), paperDay_ = -1, kind_ = 0, draft_ = seen_ = eco().policy, stale_ = true, build();
         if (!war_ && !alone_) {
             const int day = int(g.minutes() / 1440);
             for (int i = 0; i < 40 && own_.today() < day; ++i) step();
         }
-        if (war_ && g.front && g.nation == war_->home.nation) papers(g);
+        if (war_ && g.front && others_.empty() && book().data->names.german) papers(g);       // the questions are Germany's; those of the others come with their papers
         keepUp();
     }
 
@@ -139,7 +142,7 @@ public:
         for (auto& q : asked_) if (std::none_of(lie.begin(), lie.end(), [&](auto& x) { return x.code == q.code; })) std::erase_if(g.papers, [&](auto& p) { return p.id == paperId(q); });
         std::erase_if(asked_, [&](auto& q) { return std::none_of(lie.begin(), lie.end(), [&](auto& x) { return x.code == q.code; }); });
         for (auto q : lie) if (std::none_of(asked_.begin(), asked_.end(), [&](auto& x) { return x.code == q.code; })) {
-            write(q, eco(), war_->home.asked);
+            write(q, eco(), mine().asked);
             if (q.answers.size() < 2) { asked_.push_back(std::move(q)); continue; }
             app::Paper p;
             p.id = paperId(q), p.from = q.from, p.title = q.title, p.text = q.text, p.hour = war_->hour, p.due = q.due * 24, p.standing = 0;
@@ -223,14 +226,21 @@ public:
 
 private:
     std::vector<Question> asked_;                               // on the desk, with their prices
+    bool told_ = false;                                         // the log has it that the sheet is open
     std::string others_;                                        // the player's country, if it is not the one these books are of
+    static std::string upper(std::string s) { if (!s.empty()) s[0] = char(std::toupper(static_cast<unsigned char>(s[0]))); return s; }
     static std::string the(const std::string& n) { return n.starts_with("United ") || n.starts_with("Soviet ") || n == "Netherlands" ? "the " + n : n; }
     int paperDay_ = -1;
     void toggle() { open_ = !open_, mine_ = false, grip_.clear(), stale_ = true; }   // a draft stays on the table until it is signed or torn up
-    Economy& eco() { return war_ ? war_->home.economy : own_; }
-    const Economy& eco() const { return war_ ? war_->home.economy : own_; }
-    bool following() const { return war_ ? war_->home.following != 0 : history_->choices; }      // history's decisions are taken as they come
-    void follow(bool on) { if (war_) war_->home.following = on; else history_->choices = on; }
+    uint8_t nation_ = 0, whose_ = 0;                            // whose books are open: the player's; those of the last picture
+    campaign::Country& mine() const { campaign::Country* k = war_->books(nation_); return k ? *k : war_->home; }        // what is not kept is not shown either: others_
+    const Names& names() const { return book().data->names; }
+    std::string boats(const char* n) const { return std::string_view(n) == "U-boats" ? names().boats : n; }       // only Germany's are called so
+    std::string money(double thousandMillions, int digits = 0) const { return say("%.*f", digits, thousandMillions * names().rate * 1000 / double(eco().policy.money)); }
+    Economy& eco() { return war_ ? mine().economy : own_; }
+    const Economy& eco() const { return war_ ? mine().economy : own_; }
+    bool following() const { return war_ ? mine().following != 0 : history_->choices; }      // history's decisions are taken as they come
+    void follow(bool on) { if (war_) mine().following = on; else history_->choices = on; }
     void step() {
         Demand d = history_->day(own_);
         own_.day(d);
@@ -245,18 +255,18 @@ private:
         if (const int m = int(eco().months().size()); m != month_) month_ = m, stale_ = true;
     }
     // The figures his economy is reckoned by: a war may have begun on another day than the folder this program opened with.
-    const Files& book() const { return war_ ? *war_->home.files : files_; }
+    const Files& book() const { return war_ ? *mine().files : files_; }
     bool changed() const { return list(draft_, *book().data) != list(eco().policy, *book().data); }
     void sign() {
         if (!changed()) return;
-        eco().policy = seen_ = draft_;
+        eco().sign(draft_), seen_ = draft_;
         follow(false), stale_ = true;                           // from here on the player decides
     }
     void followAgain() {                                        // back to what Germany did, as of today
         Policy p = book().start;                                // but divisions once raised are not raised again
         std::fill(std::begin(p.raise), std::end(p.raise), 0), std::fill(std::begin(p.disband), std::end(p.disband), 0), std::fill(std::begin(p.convert), std::end(p.convert), 0);
         for (auto& c : book().choices) if (c.day <= eco().today() && c.key.rfind("raise.", 0) != 0 && c.key.rfind("disband.", 0) != 0 && c.key.rfind("convert.", 0) != 0) set(p, *book().data, c.key, c.value);
-        eco().policy = draft_ = seen_ = p, follow(true), stale_ = true;
+        eco().resume(p), draft_ = seen_ = eco().policy, follow(true), stale_ = true;
     }
     int64_t get(const Policy& p, const std::string& key) const { for (auto& x : list(p, *book().data)) if (x.first == key) return x.second; return 0; }
 
@@ -266,7 +276,7 @@ private:
         std::fill(std::begin(now_), std::end(now_), 0.0);
         read(eco(), now_);
         const bool other = changed();
-        const Demand daily = war_ ? war_->home.asked : last_;
+        const Demand daily = war_ ? mine().asked : last_;
         Economy a = eco(), b = eco();
         b.policy = draft_;
         for (int half = 0; half < 2; ++half) {
@@ -279,6 +289,7 @@ private:
 
     // ---- The pages of dials ---------------------------------------------------------------------------------------
     void build() {
+        tabs_.clear();
         const Data& d = *book().data;
         static const char* const use[kUses] = {"ammo", "guns", "tanks", "trucks", "planes", "ships", "rail", "civil", "building", "export"};
         static const char* const plant[kPlants + 1] = {"mines", "oremines", "steelworks", "synthetic", "refinery", "buna", "smelters", "powder", "floor"};
@@ -295,7 +306,7 @@ private:
         };
         auto models = [&](const char* title, std::initializer_list<Shop> shops) {
             Group g{title, true, {}};
-            for (size_t i = 0; i < d.designs.size(); ++i) if (std::find(shops.begin(), shops.end(), d.designs[i].shop) != shops.end()) g.dials.push_back({d.designs[i].name, "mix." + d.designs[i].id});
+            for (size_t i = 0; i < d.designs.size(); ++i) if (std::find(shops.begin(), shops.end(), d.designs[i].shop) != shops.end() && !d.designs[i].abroad) g.dials.push_back({d.designs[i].name, "mix." + d.designs[i].id});
             return g;
         };
         tabs_.push_back({"Allotment", "On the first of January, April, July and October the offices ask for the steel of the quarter. Together they ask for more than there is. Move what one gets and the others give or take; the staff moves steel and floor to follow. The other pages are the details.", {{"The steel of the quarter", true, {}}}});
@@ -305,7 +316,9 @@ private:
         tabs_.push_back({"Aircraft", "What the aircraft works and the shipyards build. A ship laid down now is handed over in ten months or more.", {models("Aircraft works", {PlaneShop}), {"In place of new ones", false, {{"Engines and spares", "spares", 300, 10, "‰"}}}, models("Shipyards", {Shipyard}), models("Railway works", {RailShop})}});
         tabs_.push_back({"Guns", "What the weapon and vehicle works build.", {models("Weapon works", {GunShop}), models("Vehicle works", {TruckShop})}});
         tabs_.push_back({"Shells", "What the ammunition works fill, by weight.", {all("Ammunition", "shells.", shell, kShellName, kShells)}});
-        tabs_.push_back({"Trade", "Before the war raw materials and food are bought with what exports earn. There are two purses: free currency buys everywhere, and there is little of it; all else is goods against goods, land by land. What free currency lacks can in part be had there, dearer.", {{"What is bought first", true, {{"Food and fodder", "abroad.food"}, {"Cotton, wool, hides, timber", "abroad.fibres"}, {"Iron ore", "abroad.ore"}, {"Oil", "abroad.oil"}, {"Copper, other metals", "abroad.metals"}, {"Rubber", "abroad.rubber"}, {"Everything else", "abroad.rest"}}}, {"What is sold", false, {{"For free currency, at a loss", "freeexport", 400, 5, "‰"}}}}});
+        const bool own = d.names.german;
+        tabs_.push_back({"Trade", !own ? "Raw materials, food and weapons are bought with what exports earn, and with gold. Dollars and gold buy everywhere; the rest comes from the empire and from those who take our money or our goods." : "Before the war raw materials and food are bought with what exports earn. There are two purses: free currency buys everywhere, and there is little of it; all else is goods against goods, land by land. What free currency lacks can in part be had there, dearer.", {{"What is bought first", true, {{"Food and fodder", "abroad.food"}, {"Cotton, wool, hides, timber", "abroad.fibres"}, {"Iron ore", "abroad.ore"}, {"Oil", "abroad.oil"}, {"Copper, other metals", "abroad.metals"}, {"Rubber", "abroad.rubber"}, {"Everything else", "abroad.rest"}}}, {"What is sold", false, {{own ? "For free currency, at a loss" : "For dollars and gold", "freeexport", own ? 400 : 1000, 5, "‰"}}}}});
+        if (std::any_of(d.routes.begin(), d.routes.end(), [](auto& q) { return q.design >= 0; })) tabs_.back().groups[0].dials.push_back({"Weapons", "abroad.arms"});
         tabs_.push_back({"Service", "Before the war a class is called up each October. Two years make better soldiers and half as many reservists. Short courses make men who can hold a rifle. A cadet is a lieutenant after two years, whatever is ordered later.", {{"A class each October, a twelfth of it", false, {{"Army", "callup.army", 60000, 500, ""}, {"Air force", "callup.air", 30000, 500, ""}, {"Navy", "callup.navy", 10000, 100, ""}}}, {"The colours", false, {{"Months a class serves", "term", 36, 1, ""}, {"Taught for ten weeks, a month", "courses", 60000, 1000, ""}, {"Cadets taken in, a year", "cadets", 6000, 100, ""}}}}});
         Tab fuel{"Fuel", "Each day's issue of fuel. More for the army is less for farms and lorries at home.", {}};
         fuel.groups.push_back(all("Petrol", "fuel.petrol.", claim, claimName, kClaims));
@@ -315,10 +328,11 @@ private:
         tabs_.push_back({"Men", "Every man called up leaves a farm, a pit or a lathe. Men combed out of shops and offices need months to learn.",
             {{"Called up in a month", false, {{"Army", "callup.army", 400000, 1000, ""}, {"Air force", "callup.air", 150000, 1000, ""}, {"Navy", "callup.navy", 60000, 500, ""}}},
              {"Who is taken", false, {{"Oldest, born in (age)", "oldest", 1927, 1, "y"}, {"Youngest, born in (age)", "youngest", 1927, 1, "Y"}, {"Skilled men kept at work", "protect", 1000, 10, "‰"}, {"Moved to arms works", "comb", 160000, 1000, ""}}}}});
-        Tab army{"Divisions", "Raising begins on the first of the month. Security divisions come as history had them: they took part in the murder of civilians in the east and are nobody's choice here.", {{"Divisions", false, {}}}};
+        Tab army{"Divisions", book().data->names.german ? "Raising begins on the first of the month. Security divisions come as history had them: they took part in the murder of civilians in the east and are nobody's choice here."
+                                                        : "Raising begins on the first of the month.", {{"Divisions", false, {}}}};
         tabs_.push_back(army);
         tabs_.push_back({"Railway", "Who goes first when there are not wagons enough, and which front gets what is short.",
-            {all("Railway", "rail.", load, kLoadName, kLoads), {"The east", false, {{"German builders relaying track", "railtroops", 1000, 10, "‰"}}}, all("Fronts", "front.", front, kFrontName, kFronts)}});
+            {all("Railway", "rail.", load, kLoadName, kLoads), {"Railway troops", false, {{"Builders relaying track", "railtroops", 1000, 10, "‰"}}}, all("Fronts", "front.", front, kFrontName, kFronts)}});
         Tab air{"Air", "What the squadrons fly, by front. Fuel and machines set how much.", {}};
         for (int f : {East, West, South}) air.groups.push_back(all(kFrontName[f], std::string("air.") + front[f] + ".", mission, kMissionName, kMissions));
         tabs_.push_back(air);
@@ -336,7 +350,7 @@ private:
     }
 
     // Before the war a class is called up each October, and trade is a page of its own; in a war men are called up every month.
-    bool hidden(size_t tab) const { const std::string_view n = tabs_[tab].name; return eco().peace() ? n == "Men" : n == "Trade" || n == "Service"; }
+    bool hidden(size_t tab) const { const std::string_view n = tabs_[tab].name; return eco().peace() ? n == "Men" : (n == "Trade" && !eco().trades()) || n == "Service"; }
 
     // The ends of a dial. Nobody is called up before his seventeenth year is over.
     static int64_t floorOf(const Dial& x) { return x.unit[0] == 'y' || x.unit[0] == 'Y' ? 1890 : 0; }
@@ -373,9 +387,9 @@ private:
     void head(ui::Paint& p, Rect r) {
         const float s = p.s, x = r.x0 + 34 * s, y = r.y0 + 42 * s;
         const Date t = dateOf(eco().today());
-        p.type(x, y, eco().peace() ? "Economy of the Reich" : "War economy of the Reich", 24);
+        p.type(x, y, (eco().peace() ? "Economy of " : "War economy of ") + names().books, 24);
         p.type(r.x1 - 34 * s, y, say("%d %s %d", t.day, kMonths[t.month - 1], t.year), 18, kInk, Right);
-        p.sign(x, y + 22 * s, following() ? "Following the decisions Germany took" : "By your own plan", 13, following() ? kFaint : kBlue);
+        p.sign(x, y + 22 * s, (following() ? "Following the decisions " + the(names().land) + " took" : "By your own plan") + (names().weak.empty() ? "" : ". Much is borrowed or estimated"), 13, following() ? kFaint : kBlue);
         const auto* m = eco().months().empty() ? nullptr : &eco().months().back();
         if (m) p.sign(r.x1 - 34 * s, y + 22 * s, say("Figures of %s %d", kMonths[dateOfMonth(m->month).month - 1], dateOfMonth(m->month).year), 13, kFaint, Right);
         p.t.line(x, y + 34 * s, r.x1 - 34 * s, y + 34 * s, std::max(1.0f, 1.5f * s), kInk);
@@ -393,8 +407,8 @@ private:
         const Month* old = ms.size() > 12 ? &ms[ms.size() - 13] : nullptr;
         struct Item { const char* name; const char* series; Limit by; };
         const Item items[] = {{"Coal, 1,000 t", "made.coal", m.tightestPlant(Mines)}, {"Steel, 1,000 t", "steel", m.tightestPlant(Steelworks)}, {"Ammunition, 1,000 t", "ammo", m.tightest(AmmoShop)}, {"Tanks, assault guns", "tanks", m.tightest(TankShop)},
-            {"Guns, 10.5 cm", "kind.field_gun", m.tightest(GunShop)}, {"Heavy flak", "kind.flak_heavy", m.tightest(GunShop)}, {"Lorries", "kind.truck", m.tightest(TruckShop)}, {"Fighters", "kind.fighter", m.tightest(PlaneShop)}, {"Bombers", "kind.bomber", m.tightest(PlaneShop)},
-            {"U-boats", "kind.submarine", m.tightest(Shipyard)}, {"Locomotives", "kind.locomotive", m.tightest(RailShop)}, {"Goods wagons", "kind.wagon", m.tightest(RailShop)}};
+            {names().german ? "Guns, 10.5 cm" : "Field guns", "kind.field_gun", m.tightest(GunShop)}, {"Heavy flak", "kind.flak_heavy", m.tightest(GunShop)}, {"Lorries", "kind.truck", m.tightest(TruckShop)}, {"Fighters", "kind.fighter", m.tightest(PlaneShop)}, {"Bombers", "kind.bomber", m.tightest(PlaneShop)},
+            {names().boats.c_str(), "kind.submarine", m.tightest(Shipyard)}, {"Locomotives", "kind.locomotive", m.tightest(RailShop)}, {"Goods wagons", "kind.wagon", m.tightest(RailShop)}};
         for (auto& i : items) {
             double v = 0, was = 0;
             value(eco(), m, i.series, v);
@@ -426,7 +440,7 @@ private:
         // How people live, whose labour it is and what was done in Germany's name come first; what does not fit here is on
         // the page "Report", whole.
         std::vector<std::string> tell;
-        if (!first) for (auto* f : record(*book().data, m.month)) if (f->by.empty()) tell.push_back(f->text + " [" + f->source + "]");
+        if (!first) for (auto* f : record(*book().data, m.month)) if (f->own) tell.push_back(told(*book().data, *f));
         for (const char* w : {"Foreign exchange", "The forces cost", "Without work", "Plunder", "Forced labour", "Not counted", "Taken from", "At work", "The field army", "The fronts are", "Industry got", "The forces and", "A normal", "The army asked", "The air force asked"}) for (auto& l : lines) if (l.rfind(w, 0) == 0) tell.push_back(l);
         const float size = 11.5f;
         for (size_t i = 0; i < tell.size(); ++i) {
@@ -465,8 +479,13 @@ private:
     // When the war is over a reckoning comes before any result: first what was done in it, as history has it, then this war's own figures.
     static constexpr int kLeaves = 3;
     // Without a war the account is offered in January 1942 (docs/prewar.md, section 7), and he may play on.
-    bool calm() const { return eco().peace() && !(war_ && war_->nations[war_->home.nation].fallen); }
-    bool over() const { return (calm() && dateOf(eco().today()).year == 1942 && dateOf(eco().today()).month == 1) || eco().today() > dayOf({1945, 5, 8}) || (war_ && war_->nations[war_->home.nation].fallen); }
+    bool calm() const { return eco().peace() && !(war_ && war_->nations[mine().nation].fallen); }
+    bool over() const { return (calm() && dateOf(eco().today()).year == 1942 && dateOf(eco().today()).month == 1) || eco().today() > last() || fell(); }
+    bool fell() const { return war_ && war_->nations[mine().nation].fallen; }           // then the interface's short account comes first: Game::reckoned
+    static int last() {                                         // the day after which nothing more is told, whoever still fights. WW2_LAST_DAY=1939-09-06: another, for account-test
+        static const int day = [] { int d = dayOf({1945, 5, 8}); if (const char* t = std::getenv("WW2_LAST_DAY")) calendar::read(t, d); return d; }();
+        return day;
+    }
     int leaves() const { return year_ ? 2 : calm() ? 4 : kLeaves; }        // the record of 1936 to 1939 takes two
     int leaf() const { return calm() ? std::max(0, leaf_ - 1) : leaf_; }        // 0: what Germany did, 1: what others did, 2: how it went
     void turn() { if (++leaf_ >= leaves()) open_ = false, leaf_ = -1, year_ = 0; }
@@ -500,9 +519,9 @@ private:
         p.t.line(x, y + 34 * s, e, y + 34 * s, std::max(1.0f, 1.5f * s), kInk);
         const float top = r.y0 + 84 * s, foot = r.y1 - 60 * s;
         if (leaf_) {
-            std::vector<std::string> lines = {"#Germany"}, others;
-            auto told = [](const Fact& f) { return std::string(kMonths[dateOfMonth(f.month).month - 1]) + ". " + (f.by.empty() ? "" : f.by + ". ") + f.text + (f.confidence.empty() || f.confidence == "high" ? "" : " (The figures are uncertain.)") + " [" + f.source + "]"; };
-            for (auto* f : recordOf(*book().data, year_)) (f->by.empty() ? lines : others).push_back(told(*f));
+            std::vector<std::string> lines = {"#" + names().land}, others;
+            auto told = [&d = *book().data](const Fact& f) { return std::string(kMonths[dateOfMonth(f.month).month - 1]) + ". " + (f.by.empty() ? "" : f.by + ". ") + f.text + (f.confidence.empty() || f.confidence == "high" ? "" : " (The figures are uncertain.)") + cited(d, f); };
+            for (auto* f : recordOf(*book().data, year_)) (f->own ? lines : others).push_back(told(*f));
             lines.push_back("This record is not complete.");
             if (!others.empty()) lines.push_back("#Others"), lines.insert(lines.end(), others.begin(), others.end());
             const float w = (e - x - 2 * 30 * s) / 3;
@@ -542,7 +561,7 @@ private:
         if (!war_ || !war_->cabinets) { p.sign(r.x0, y + 25 * s, "Known only in a campaign.", 13, kFaint); return; }
         const auto& d = *war_->cabinets.data;
         const auto v = war_->view();
-        const int me = war_->cabinets.power[war_->home.nation], month = monthOf(eco().today());
+        const int me = war_->cabinets.power[mine().nation], month = monthOf(eco().today());
         std::vector<int> all;
         for (int i = 0; i < int(d.powers.size()); ++i) if (war_->cabinets.nation[size_t(i)] && (v.side[i].day30 >= 50 || (v.side[i].day30 > 0 && book().powers.at(d.powers[size_t(i)].name, "steel", month) >= 500))) all.push_back(i);      // Britain has few divisions and is no small power
         std::stable_sort(all.begin(), all.end(), [&](int a, int b) { return (a == me ? 1 << 30 : v.side[a].day30) > (b == me ? 1 << 30 : v.side[b].day30); });
@@ -572,13 +591,13 @@ private:
         if (calm()) {
             const auto m = nation::might(eco());
             out.push_back("#The forces");
-            out.push_back("Germany has built an army of " + std::to_string(m.divisions) + " divisions, " + thousands(double(m.armour)) + " tanks and " + thousands(double(m.squadrons)) + " aircraft that fight, with " + thousands(double(m.men)) + " men under arms. They were built to attack its neighbours.");
+            out.push_back(upper(names().land) + " has built an army of " + std::to_string(m.divisions) + " divisions, " + thousands(double(m.armour)) + " tanks and " + thousands(double(m.squadrons)) + " aircraft that fight, with " + thousands(double(m.men)) + " men under arms." + (names().german ? " They were built to attack its neighbours." : ""));
             const auto& last = eco().months().empty() ? eco().now() : eco().months().back();
-            out.push_back("It has cost " + thousands(double(last.debt) / 1e6) + " thousand million Reichsmark of debt, and there is no peace in which that could be paid back. This is no victory. You can play on.");
+            out.push_back("It has cost " + thousands(double(last.debt) / 1e6 * names().rate) + " thousand million " + names().money + " of debt" + (names().german ? ", and there is no peace in which that could be paid back. This is no victory." : ".") + " You can play on.");
         } else if (war_) {
             const auto& c = *war_;
             out.push_back("#The armies");
-            out.push_back(c.nations[c.home.nation].fallen ? "Germany has no army left in the field." : "On 8 May 1945 the real war in Europe ended. This one is told no further.");
+            out.push_back(c.nations[mine().nation].fallen ? upper(names().land) + " has no army left in the field." : "On 8 May 1945 the real war in Europe ended. This one is told no further.");
             for (size_t i = 0; i < c.nations.size(); ++i) {
                 auto& n = c.nations[i];
                 if (n.dead + n.prisoners + n.interned <= 0) continue;
@@ -599,10 +618,11 @@ private:
         const int last = int(ms.size()) - 1, page = std::clamp(back_, -1, std::max(0, last));
         std::vector<std::string> lines;
         if (page < 0) {
-            lines.push_back("What Germany and its helpers did in the war, in all");
+            lines.push_back("What " + the(names().land) + (names().german ? " and its helpers did in the war, in all" : " did in these years"));
             int end = 0;
             for (auto& f : book().data->facts) end = std::max(end, f.month);
-            for (auto* f : record(*book().data, end)) lines.push_back(f->text + " [" + f->source + "]");
+            if (names().german) { for (auto* f : record(*book().data, end)) lines.push_back(f->text + cited(*book().data, *f)); }        // its last month sums up the war
+            else for (const bool others : {false, true}) for (auto& l : reckoning(eco(), others)) lines.push_back(l);
         } else lines = eco().report(ms.empty() ? eco().now() : ms[size_t(last - page)]);
         // Written as large as it fits. A month too long for one page at a size that can be read has two leaves: the record, and the figures.
         const auto record = std::find_if(lines.begin(), lines.end(), [](auto& l) { return l.rfind("From the record of", 0) == 0; });
@@ -622,7 +642,7 @@ private:
         float x = r.x0, y = r.y0 + 10 * s;
         int row = 0;
         for (size_t i = 0; i < tabs_.size(); ++i) {             // index tabs, two rows
-            const float w = p.t.width(tabs_[i].name, {14 * s, 0, 0, 0, Text::Typewriter}) + (eco().peace() ? 11 : 14) * s;
+            const float w = p.t.width(tabs_[i].name, {14 * s, 0, 0, 0, Text::Typewriter}) + (eco().trades() ? 9 : 14) * s;
             if (hidden(i)) continue;
             if (row++ == 7) x = r.x0, y += 27 * s;
             Rect t{x, y - 15 * s, x + w, y + 7 * s};
@@ -630,13 +650,13 @@ private:
             if (here || over) p.t.box(t.x0, t.y0, t.x1, t.y1, alpha(kInk, here ? 0.85f : 0.12f));
             p.type(x + 7 * s, y, tabs_[i].name, 14, here ? ui::kPaper : kInk);
             hots_.push_back({t, [this, i](float) { tab_ = i; }, ""});
-            x += w + (eco().peace() ? 1 : 3) * s;
+            x += w + (eco().trades() ? 1 : 3) * s;
         }
         y += 28 * s;
         if (hidden(tab_)) tab_ = 0;
         const Tab& tab = tabs_[tab_];
         if (tab.groups.empty()) { words(p, r, beside, y - 10 * s); return; }
-        for (auto& q : p.wrap(eco().peace() && std::string_view(tab.name) == "Divisions" ? "Raising begins on the first of the month. What the plan has by name is below; what is ordered here comes on top of it." : tab.note, 12.5f, r.x1 - r.x0)) p.type(r.x0, y, q, 12.5f, kFaint), y += 15.5f * s;
+        for (auto& q : p.wrap(eco().peace() && !book().data->plan.empty() && std::string_view(tab.name) == "Divisions" ? "Raising begins on the first of the month. What the plan has by name is below; what is ordered here comes on top of it." : tab.note, 12.5f, r.x1 - r.x0)) p.type(r.x0, y, q, 12.5f, kFaint), y += 15.5f * s;
         y += 10 * s;
         if (tab.groups[0].dials.empty()) { std::string_view(tab.name) == "Allotment" ? allotment(p, r, y) : divisions(p, r, y - 8 * s), planButtons(p, r); return; }
         size_t rows = 0;
@@ -718,7 +738,7 @@ private:
             if (kind_ == int(i)) p.t.box(row.x0 - 4 * s, row.y0, r.x1, row.y1, alpha(kInk, 0.07f));
             p.sign(r.x0, y, t.name, 13.5f);
             p.type(c1, y, field ? std::to_string(field) : "-", 14, field ? kInk : kFaint, Right), p.type(c2, y, home ? std::to_string(home) : "-", 14, home ? kInk : kFaint, Right);
-            if (t.id == "garrison") continue;
+            if (t.id == "garrison" && d.names.german) continue;       // his security divisions; elsewhere the word means garrisons
             step(p, c3, y, "raise." + t.id, get(draft_, "raise." + t.id), 20);
             step(p, c4, y, "disband." + t.id, get(draft_, "disband." + t.id), field);
         }
@@ -756,13 +776,13 @@ private:
         y += 24 * s;
         const char* hint = get(draft_, "olds") ? "New divisions get only what the field army can do without." : get(draft_, "cadre") ? "A tenth of a new division comes from old ones: it is ready a quarter sooner, and they lose their best men." : get(draft_, "half") ? "They go after half their training, with half their weapons." : "New divisions and old ones share what the depots hold.";
         for (auto& l : p.wrap(hint, 11.5f, r.x1 - r.x0)) p.type(r.x0, y, l, 11.5f, kFaint), y += 14 * s;
-        if (eco().peace()) { ahead36(p, r, y); return; }
+        if (eco().peace()) { if (!book().data->plan.empty()) ahead36(p, r, y); return; }
         if (!war_) return;
         // Divisions that are worn, the worst first. Resting is an order to the troops, not a part of the plan: it goes out at once.
         std::vector<std::pair<int, int>> worn;
         for (size_t i = 0; i < war_->units.size(); ++i) {
             auto& u = war_->units[i];
-            if (u.nation != war_->home.nation || u.formation < 0 || u.gone_()) continue;
+            if (u.nation != mine().nation || u.formation < 0 || u.gone_()) continue;
             if (war_->resting(int(i))) { worn.push_back({-1, int(i)}); continue; }
             auto& t = war_->types[size_t(u.type)];
             const int left = std::min({u.men * 100 / std::max(1, u.start), t.tanks ? (u.tanks + u.broken) * 100 / t.tanks : 100, t.guns ? u.guns * 100 / t.guns : 100});
@@ -854,11 +874,11 @@ private:
         y += 12 * s;
         float x = r.x0;
         for (int i = 0; i < kProgrammes; ++i) {
-            const float w = p.t.width(kProgrammeName[i], {14 * s, 0, 0, 0, Text::Typewriter}) + 16 * s;
+            const float w = p.t.width(boats(kProgrammeName[i]), {14 * s, 0, 0, 0, Text::Typewriter}) + 16 * s;
             const Rect b{x, y, x + w, y + 26 * s};
             const bool on = draft_.urgent >> i & 1;
             if (on) p.t.box(b.x0, b.y0, b.x1, b.y1, alpha(kRed, 0.18f));
-            button(p, b, kProgrammeName[i], true, on ? kRed : kInk, [this, i](float) { draft_.urgent ^= 1 << i, stale_ = true; });
+            button(p, b, boats(kProgrammeName[i]), true, on ? kRed : kInk, [this, i](float) { draft_.urgent ^= 1 << i, stale_ = true; });
             x += w + 6 * s;
         }
     }
@@ -884,8 +904,9 @@ private:
         p.sign(c0, y, eco().months().empty() ? "now" : "last month", 12, kFaint, Right), p.sign(c1, y, "in 6 months", 12, kFaint, Right), p.sign(c2, y, "in 12 months", 12, kFaint, Right);
         y += 6 * s;
         for (int i = 0; i < kCount; ++i) {
+            if (!names().german && std::string_view(kLines[i].series) == "people.foreign") continue;
             y += (other ? 34 : 27) * s;
-            p.sign(r.x0, y, kLines[i].name, 13.5f);
+            p.sign(r.x0, y, boats(kLines[i].name), 13.5f);
             p.type(c0, y, i < kFlows && eco().months().empty() ? "-" : figure(kLines[i], now_[i]), 14, kInk, Right);
             for (int h = 0; h < 2; ++h) {
                 const double a = plan_[h][i], b = change_[h][i], d = b - a;
@@ -896,8 +917,8 @@ private:
             p.t.line(r.x0, y + (other ? 18 : 7) * s, r.x1, y + (other ? 18 : 7) * s, std::max(1.0f, 0.6f * s), alpha(kRule, 0.6f));
         }
         y = r.y1 - 66 * s;
-        p.sign(r.x0, y, eco().peace() ? "Seasons and the markets of the world as history had them," : "Losses as today. Seasons, trade and the forced workers as history", 12, kFaint);
-        p.sign(r.x0, y + 14 * s, eco().peace() ? "whatever others decide." : "had them, people not yet deported among them.", 12, kFaint);
+        p.sign(r.x0, y, eco().peace() ? "Seasons and the markets of the world as history had them," : names().german ? "Losses as today. Seasons, trade and the forced workers as history" : "Losses as today. Seasons and markets as history had them, and the", 12, kFaint);
+        p.sign(r.x0, y + 14 * s, eco().peace() ? "whatever others decide." : names().german ? "had them, people not yet deported among them." : "sea as it is.", 12, kFaint);
         buttons(p, r);
     }
     void buttons(ui::Paint& p, Rect r) {

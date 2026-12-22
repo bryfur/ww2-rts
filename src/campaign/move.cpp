@@ -48,7 +48,7 @@ float Campaign::cost(const Unit& u, int from, int d) const {
     }
     h *= wheels ? 1 / road : 1 / std::sqrt(std::sqrt(road));           // men and horses mind bad roads less
     if (hostile) h *= wheels ? 1.7f : 1.08f;                                                            // blown culverts, felled trees, caution
-    if (hostile && enemies(u.nation, law[size_t(to)]) && g.fort[size_t(to)] > 20) h += float(g.fort[size_t(to)]) * 0.4f;      // bunkers have crews of their own
+    if (hostile && enemies(u.nation, law[size_t(to)]) && fort(to) > 20) h += float(fort(to)) * 0.4f;      // bunkers have crews of their own
     if (g.great[size_t(from)] >> d & 1) h += hostile ? 9.0f : 1.5f;                     // a bridge to build, or one to queue at
     else if (g.river[size_t(from)] >> d & 1) h += hostile ? (wheels ? 2.5f : 1.5f) : 0.5f;
     return h;
@@ -177,7 +177,7 @@ void Campaign::move() {
         }
     }
     // Trains clear the line: two an hour on every square.
-    if (!at_war_.empty()) for (int c : g.landCells) if (trains[size_t(c)] > 0) trains[size_t(c)] = int16_t(std::max(0, trains[size_t(c)] - 3));
+    for (int c : g.landCells) if (trains[size_t(c)] > 0) trains[size_t(c)] = int16_t(std::max(0, trains[size_t(c)] - 3));
 }
 
 void Campaign::arrive(Unit& u, int i) {

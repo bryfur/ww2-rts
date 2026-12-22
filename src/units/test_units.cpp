@@ -357,7 +357,7 @@ int main() {
         size_t men = 0, off = 0, jumps = 0, near = 0, wires = 0;
         for (int type = 0; type < sim::typeCount(); ++type) for (const int dug : {600, 700, 880, 1000}) {
             const units::Cast& c = units::castOf(type, sim::Side::Germany);
-            const units::Works w = units::worksOf(c, 500, 700, 0.7f, dug, 1234, {});
+            const units::Works w = units::worksOf(c, 500, 700, 0.7f, dug, dug >= 950, 1234, {});
             if (dug < units::kLinked && !w.empty()) fail("a trench after an hour");
             if (dug < units::kLinked) continue;
             const float cd = std::cos(0.7f), sd = std::sin(0.7f);
@@ -696,9 +696,10 @@ int main() {
     if (edges < 60000) fail("nobody uses the edge of a wood");
     // Columns keep to the roads: every figure of one, all along its bends, and none jumps from one minute to the next. They
     // stay near where the battle has them, cross water on bridges, and make room when they halt.
-    {
+    for (const bool pressed : {false, true}) {
         sim::Battle r;
         scenario::mokra(world, r, scene, {});
+        if (pressed) puts("once more, without the time to look for roads in the picture of the beat:");
         auto clock = std::chrono::steady_clock::now();
         auto ms = [&] { const auto t = std::chrono::steady_clock::now(); const double v = std::chrono::duration<double, std::milli>(t - clock).count(); clock = t; return v; };
         roads->read(world, scene.x, scene.y, float(r.ground.w * r.ground.cell), float(r.ground.h * r.ground.cell));
@@ -708,7 +709,7 @@ int main() {
         g.sync(r, r, false);
         for (size_t i = 0; i < r.companies.size(); ++i) g.attend(r, r, int(i), true);
         std::vector<std::vector<std::array<float, 2>>> ends(r.companies.size());
-        size_t marching = 0, onRoad = 0, jumped = 0, wet = 0, halted = 0, clear = 0, minutes = 0;
+        size_t late = 0, marching = 0, onRoad = 0, jumped = 0, wet = 0, halted = 0, clear = 0, minutes = 0;
         double astray = 0, most = 0, farthest = 0, slowest = 0, spent = 0;
         std::string whoMost, whoFar;
         size_t steps = 0;
@@ -716,8 +717,14 @@ int main() {
         for (const int until = r.seconds() + 480 * 60; r.seconds() < until; ++steps) {
             const sim::Battle was = r;
             if (!r.beat) for (size_t i = 0; i < ago.size(); ++i) ago[i] = {float(r.companies[i].x) / 10, float(r.companies[i].y) / 10};
-            onward(r), ms(), g.beat(was, r);
+            onward(r), ms();
+            if (pressed) g.picture(0);
+            g.beat(was, r);
             const double took = ms();
+            if (pressed) {                                      // that is what the pictures after it do, each for some of them
+                g.picture(1e9);
+                for (size_t i = 0; i < r.companies.size(); ++i) late += g.tracks[i].astray, g.seek(r, int(i));
+            }
             slowest = std::max(slowest, took), spent += took;
             for (size_t i = 0; i < r.companies.size(); ++i) {
                 const units::Track& t = g.tracks[i];
@@ -754,6 +761,8 @@ int main() {
         }
         printf("where a road is near, %.0f %% of those on the march keep to it; %.0f m from where the battle has them, at most %.0f (%s); %.0f %% of those who halt leave it free; a step takes %.1f ms, at most %.0f\n",
             100.0 * double(onRoad) / double(marching), astray / double(minutes), most, whoMost.c_str(), 100.0 * double(clear) / double(std::max<size_t>(1, halted)), spent / double(steps), slowest);
+        if (pressed) printf("%zu times a company had to wait for its road\n", late);
+        if (pressed && !late) fail("nobody waited for a road, so this tests nothing");
         printf("with the queues, nobody is drawn more than %.0f m from there (%s)\n", farthest, whoFar.c_str());
         if (farthest > 1000) fail("a company is drawn too far from where it is");       // no queue may be longer, see Field::spread
         if (onRoad * 100 < marching * 80) fail("columns march across country");
@@ -837,6 +846,41 @@ int main() {
             yard.service = "hospital", yard.country = "Germany", yard.day = on.day;
             const units::Cast hurt = units::make(yard, 1);
             if (named(hurt, "Wounded") + named(hurt, "Nurse") + named(hurt, "Medic") != count(hurt, men)) fail("soldiers in full gear among a hospital's wounded");
+        }
+        // Mules in the mountains: one man to each, no carts and no teams, and a gun in a column is nowhere but on them. Not in Germany, and not for howitzers.
+        {
+            auto made = [](const char* name, sim::Branch branch, units::Nation nation, const char* country, int men, const char* weapons) {
+                units::Kit k = units::kitOf(name, branch, nation, men, weapons, "");
+                k.country = country, k.special = units::specialDress(name, country);
+                if (branch == sim::Branch::Artillery) k.march = 130;
+                return units::make(k, 1);
+            };
+            auto check = [&](const units::Cast& c, int men, int mules, int carts, const char* what) {
+                int has = 0, on = 0, packs = 0;
+                for (auto& it : c.items) {
+                    has += units::man(it.model), on += it.role == units::Item::Transport;
+                    if (it.role == units::Item::Team && it.host >= 0 && units::man(c.items[size_t(it.host)].model)) ++packs;
+                    if (it.packed && std::fabs(it.at[units::Column].x) > c.column / 2 + 1) fail(std::string(what) + ": a gun lies beyond its column");
+                }
+                if (has != men || packs != mules || on != carts) fail(std::string(what) + ": " + std::to_string(has) + " men, " + std::to_string(packs) + " mules, " + std::to_string(on) + " carts and limbers");
+            };
+            check(made("Italian mountain battery", sim::Branch::Artillery, units::Polish, "Italy", 145, "75 mm mountain guns:4,light machine guns:2"), 145, 36, 0, "a mountain battery");
+            check(made("Italian Alpine company", sim::Branch::Rifle, units::Polish, "Italy", 220, "rifles:155,light machine guns:9,heavy machine guns:3,50 mm mortars:3"), 220, 20, 0, "an Alpine company");
+            check(made("Italian rifle company", sim::Branch::Rifle, units::Polish, "Italy", 145, "rifles:100,light machine guns:12"), 145, 4, 1, "an Italian rifle company");
+            check(made("75 mm mountain battery", sim::Branch::Artillery, units::German, "Germany", 140, "75 mm mountain guns:4,light machine guns:2"), 140, 0, 7, "a German mountain battery");
+            check(made("Greek mountain howitzer battery", sim::Branch::Artillery, units::Polish, "Greece", 175, "105 mm howitzers:4"), 175, 0, 7, "a battery of howitzers");
+        }
+        // A train made up by its name, with models that are not there but said to be: as many wagons that fight as the battle has.
+        {
+            units::wagonNamed = [](const std::string&, uint16_t& look, float& length) { return look = 0, length = 10, true; };
+            units::Kit k = units::kitOf("armoured train", sim::Branch::Train, units::Polish, 190, "", "artillery wagon:2,assault wagon:2");
+            k.country = "Poland", k.special = "Smialy";
+            const units::Cast c = units::make(k, 1);
+            units::wagonNamed = nullptr;
+            int fight[2] = {};
+            float least = 1e9f, most = -1e9f;
+            for (auto& it : c.items) { if (it.role == units::Item::Fighting) ++fight[it.group ? 1 : 0]; least = std::min(least, it.at[0].x), most = std::max(most, it.at[0].x); }
+            if (c.items.size() != 7 || fight[0] != 2 || fight[1] != 2 || std::fabs(most - least - 6 * 10.1f) > 0.1f) fail("Smialy: " + std::to_string(c.items.size()) + " wagons, " + std::to_string(fight[0]) + " and " + std::to_string(fight[1]) + " that fight, over " + std::to_string(most - least) + " m");
         }
         // Dressed as what it was: the men and guns of the outfit, and the shots of the battle's rules come from them.
         units::Field f;

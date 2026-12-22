@@ -2,6 +2,7 @@
 // it does not matter who looked before, and that a battle finds them where they were seen. Needs the map: WW2_DATA or ~/ww2-data.
 //   test_deploy [--days N] [--every N] [--watch NAME] [--from DAY]
 #include "deploy.hpp"
+#include "fights.hpp"
 #include "map/world.hpp"
 #include <algorithm>
 #include <chrono>
@@ -46,6 +47,40 @@ int main(int argc, char** argv) {
     uint8_t germany = 0;
     for (size_t i = 0; i < c.nations.size(); ++i) if (c.nations[i].name == "Germany") germany = uint8_t(i);
 
+    {   // The troops of a war use the roads of its day, whatever day the map shows: over the Vistula at Swidry Male, by a bridge that was opened in the summer of 1939.
+        double ax, ay, bx, by;
+        map::project(21.150, 52.125, ax, ay), map::project(21.206, 52.125, bx, by);
+        auto far = [&](int day, int shown) { deploy::Chart one(world); one.on(day), world.setDay(shown); const double l = one.way({ax, ay}, {bx, by})->length(); world.setDay(calendar::dayOf(1939, 9, 1)); return l; };
+        const int before = calendar::dayOf(1938, 6, 1), after = calendar::dayOf(1939, 9, 1);
+        const double none = far(before, before), there = far(after, after);
+        check(far(before, after) == none && far(after, before) == there, "a way does not hang on the day the map shows: metres without the bridge", none);
+        deploy::Chart both(world);
+        both.on(before);
+        const double first = both.way({ax, ay}, {bx, by})->length();
+        both.on(after);
+        // Crossroads, barracks and camps are kept as well. Where a road has been opened in between, a chart that was there before must find what a new one finds.
+        double mx, my;                                          // the road over the Hollandsch Diep at Moerdijk, of November 1936
+        map::project(4.6369, 51.7172, mx, my);
+        const int shut = calendar::dayOf(1936, 6, 1), open = calendar::dayOf(1937, 6, 1);
+        const auto lines = world.roads(mx - 8000, my - 8000, mx + 8000, my + 8000, map::RoadClass::Track, open);
+        int looked = 0, other_ = 0, moved = 0;
+        for (auto& l : lines) if (l.opened > world.quarter(shut) && looked < 40) {
+            const double x = l.xy[l.size() / 2 * 2], y = l.xy[l.size() / 2 * 2 + 1];              // on it: nothing is nearer once it is there
+            deploy::Chart old(world), fresh(world);
+            old.on(shut);
+            const deploy::Point was = old.crossroads(x, y);
+            const deploy::Chart::Yard yard = old.yard(x, y, 0), camp = old.camp(yard);
+            old.on(open), fresh.on(open);
+            const deploy::Point is = old.crossroads(x, y), would = fresh.crossroads(x, y);
+            const deploy::Chart::Yard y1 = old.yard(x, y, 0), y2 = fresh.yard(x, y, 0), c1 = old.camp(yard), c2 = fresh.camp(yard);
+            ++looked, moved += was.x != is.x || was.y != is.y;
+            other_ += is.x != would.x || is.y != would.y || y1.at.x != y2.at.x || y1.at.y != y2.at.y || c1.at.x != c2.at.x || c1.at.y != c2.at.y;
+            (void)camp;
+        }
+        check(looked > 0 && moved > 0 && !other_, "crossroads, barracks and camps by a road opened since: as a war read from a file finds them; places that moved", moved);
+        printf("       %d pieces of road opened since\n", looked);
+        check(first == none && both.way({ax, ay}, {bx, by})->length() == there, "nor on what has been looked up before: metres with it", there);
+    }
     // Every division has somebody to show, of every nation.
     int empty = 0, most = 0, companies = 0;
     std::map<std::string, int> without;
@@ -238,6 +273,41 @@ int main(int argc, char** argv) {
         }
         check(gap < 2, "metres between where the battle left them and where they are seen after it", gap);
         check(leap <= 2001, "the longest step in the five hours after it, metres a minute", leap);
+    }
+    {   // The armies of 1 January 1936 have companies of their own year, and fight with them.
+        Campaign w;
+        battlefield::Layout then;
+        std::vector<std::string> n;
+        if (!readStart(files, world, ground, w, error, n, "1936-01-01") || !battlefield::readLayout(files.oob, w, then, error)) return printf("FAIL  %s\n", error.c_str()), 1;
+        std::map<std::string, int> lent;
+        for (size_t i = 0; i < w.units.size(); ++i) if (n.clear(), deploy::unfold(then, w, int(i), n); !n.empty()) ++lent[w.types[size_t(w.units[i].type)].id];
+        int own = 0;
+        for (auto& [name, k] : lent) for (auto* done : {"French", "British", "German", "Soviet", "Italian", "Spanish"}) own += name.rfind(done, 0) == 0;
+        printf("       1936: stand-ins for %zu types:", lent.size());
+        for (auto& [name, k] : lent) printf(" %s (%d);", name.c_str(), k);
+        puts("");
+        check(!own, "types of 1936 that fight with another army's companies though they have their own", own);
+        uint8_t by = 0, him = 0;
+        for (size_t i = 0; i < w.nations.size(); ++i) if (w.nations[i].name == "France") by = uint8_t(i); else if (w.nations[i].name == "Germany") him = uint8_t(i);
+        w.cabinets = {}, w.callUp(by, 9), w.callUp(him, 9);
+        Turn t;
+        t.hour = w.hour + 24 * 20, t.nation = by, t.against = him, t.what = Turn::Enter, t.text = "Attacks", t.choice = 1;
+        w.timeline.push_back(t);
+        std::vector<battlefield::Clash> met;
+        for (int h = 0; h < 24 * 40 && met.empty(); ++h) w.step(), met = battlefield::clashes(w, him);
+        check(!met.empty(), "hours after 1 January 1936 when France, sent into Germany, meets somebody", w.since());
+        if (!met.empty()) {
+            battlefield::Fights f(world, then);
+            const bool led = f.lead(w, met[0].attackers[0], w.hour * 60) > 0;
+            for (int h = 0; led && h < 3; ++h) f.until(w.hour * 60 + 60, 2), w.step(), f.hour(w);
+            std::map<std::string, int> there;
+            if (led && !f.list.empty()) for (auto& q : f.list[0].battle->companies) ++there[sim::types[q.type].name];
+            int early = 0;
+            printf("       in that battle:");
+            for (auto& [name, k] : there) printf(" %s (%d);", name.c_str(), k), early += name.find(", 1936") != std::string::npos ? k : 0;
+            puts("");
+            check(early > 5, "companies of 1936 in it", early);
+        }
     }
     check(c.hash() == before, "looking changes nothing");
     puts(faults ? "FAILED" : "passed");

@@ -73,6 +73,14 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
         Passage p;
         p.name = passages.text(r, "name"), p.owners = split(passages.text(r, "owners"), ','), p.draught = int(std::lround(passages.number(r, "draught", 99) * 10)), p.length = int(passages.number(r, "length", 999)), p.knots = int(passages.number(r, "knots")), p.hours = int(passages.number(r, "hours"));
         if (passages.text(r, "kind") == "shoal") { for (Point q : all(passages.text(r, "points"))) book->water.shoals.push_back({q, int(passages.number(r, "radius", 5) * 1000), p.draught}); continue; }
+        if (passages.text(r, "kind") == "watched") {
+            for (Point q : all(passages.text(r, "points"))) {
+                Book::Narrow w{q, int(passages.number(r, "radius", 20) * 1000), {}};
+                for (auto& o : p.owners) if (const uint8_t n = nation(o)) w.owners.push_back(n);
+                book->narrows.push_back(std::move(w));
+            }
+            continue;
+        }
         if (auto it = lane.find("passage:" + p.name); it != lane.end()) p.way = all(lanes.text(*it->second, "lane"));
         else { notes.push_back("lanes.tsv has no way through " + p.name); continue; }
         ways.push_back(std::move(p));
@@ -300,6 +308,11 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
     for (auto& q : out.squadrons) if (!q.ships.empty()) { for (int i : q.ships) out.ships[size_t(i)].squadron = int(kept.size()); kept.push_back(std::move(q)); }
     out.squadrons = std::move(kept);
 
+    // Several such groups of one port are numbered.
+    std::map<std::pair<uint8_t, std::string>, std::vector<int>> alike;
+    for (size_t i = 0; i < out.squadrons.size(); ++i) if (const auto& q = out.squadrons[i]; !q.sea() && q.name.find(" at ") != std::string::npos) alike[{q.nation, q.name}].push_back(int(i));
+    for (auto& [key, list] : alike) if (list.size() > 1) for (size_t j = 0; j < list.size(); ++j) out.squadrons[size_t(list[j])].name += ", group " + std::to_string(j + 1);
+
     // Halves of one flotilla in two harbours: told apart by where they are at home.
     for (size_t i = 0; i < out.squadrons.size(); ++i) {
         std::vector<size_t> same{i};
@@ -394,6 +407,9 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
     } else notes.push_back("no merchant routes");
     if (Table t; t.read(f.navy + "/convoys.tsv")) for (auto& r : t.rows) for (auto& w : book->routes) if (w.id == t.text(r, "route"))
         w.convoys = int16_t(t.number(r, "days")), w.gap = int16_t(std::max(6.0, t.number(r, "every", 48))), w.columns = int16_t(std::max(1.0, t.number(r, "columns", 2))), w.home = t.text(r, "home") == "to", w.escorted = t.number(r, "escorted") > 0 ? t.number(r, "escorted") * 1000 : 1e9, w.leaves = t.number(r, "parts") * 1000;
+    // What carries troops: a fiftieth of a country's merchant fleet at one time [ours].
+    if (Table t; t.read(f.oob + "/merchant_fleets.tsv")) for (auto& r : t.rows) if (const uint8_t c = nation(t.text(r, "nation"))) if (int then = 0; calendar::read(t.text(r, "day").c_str(), then) && (then <= day || !book->lift[c])) book->lift[c] = int32_t(t.number(r, "tons") / 50);
+    book->steamers[0] = int16_t(lookOf("types", "", "passenger steamer", "", "merchant")), book->steamers[1] = int16_t(lookOf("types", "", "tramp", "", "merchant"));
     out.traffic.assign(book->routes.size(), {});
     // How each makes war on trade, and from when. The line of * for whoever has none of his own.
     {

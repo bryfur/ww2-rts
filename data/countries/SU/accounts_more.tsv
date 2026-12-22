@@ -1,0 +1,602 @@
+date	key	what	value	unit	source	confidence	note
+# What the economy of step A (docs/countries.md) reads for the Soviet Union, with the keys of ACCOUNTS.md. Rows whose note begins "From accounts.tsv" are copied from there, with the researcher's own name in what; where a better figure was found it stands here in its place and the note names the older one. Rates a month (rate.*), ships and losses stay in accounts.tsv.
+# Keys that are not in ACCOUNTS.md are ours: *.r1961 (trade in roubles of 1961, the money of TRADE_66), exports.dollars and imports.dollars, gold.tonnes, export.*, made.pigiron, made.rolled_steel, made.coal.donets, made.gold.*, made.rubber, made.petrol.*, made.guns.tank and the other kinds, made.aircraft.taken (by the army), held.trucks (the country) and held.trucks.army, held.aircraft.all, held.guns.antiaircraft, held.guns.mortars, reserve.untrained, stock.*.reserve and stock.*.army, work.employees, work.railway, prisoners, collected.grain, railway.loaded, region.*.industry, .trucks and .tractors, region.west.* (Belorussia and what was annexed in 1939 and 1940), occupied.* (per cent of the country that the Germans held at some time), loan.given.china.
+# A level holds on its day; a row with a year alone is what was made or traded in that year. Tonnes are metric. Money: roubles of the time, unless the unit says otherwise. Source "ours": we reckoned it, and the note says how.
+# Everything here is a RESULT, not a plan, unless the key ends in .plan. Results of 1938 marked "preliminary" were printed in early 1939. From 1940 on the figures cover the lands annexed in 1939 and 1940 unless the note says otherwise.
+# Not found: aircraft bought abroad before 1941 (some American machines and licences, no count); coal in store at any date; oil and steel in store in January 1936; oil held by the depots of the civil economy at any date; gold after the end of 1936; copper brought in in 1937, tin and lead in 1936 and 1937, steel in 1936; coal, oil and grain brought in in 1936; oil and grain in 1937; wagons as counted in 1939; metalworking by region after January 1936; what the army had in lorries on the two days themselves; the debt abroad in 1939.
+# Work of prisoners: the NKVD had 1.3 million people in camps and colonies on 1 January 1936 and 1.7 million on 1 January 1939 (rows prisoners). Gold on the Kolyma, nickel at Norilsk, timber, canals, railways and dams rested on them; in 1940 their employer had 14 per cent of all investment of the state (HOOVER_KHL). It is told here and in record.tsv as a fact. It is never a gain and never a lever.
+# ==== 1. Men
+1936-01-01	service.army	men_army: land army, all ranks	868.5	thousand men	MELT	high	From accounts.tsv: 868,493, table 30. Units outside the establishment, 137.9, come on top. Most rifle divisions were territorial: a small staff, and men called in for some weeks a year
+1936-01-01	service.air	men_air_force: air force	111.2	thousand men	MELT	high	From accounts.tsv: 111,157, table 30
+1936-01-01	service.navy	men_navy: navy	101.8	thousand men	MELT	high	From accounts.tsv: 101,763, table 30
+1937-01-01	service.army	Land army, all ranks	1145.6	thousand men	MELT	high	From accounts.tsv, in the note of men_forces; air force 159.6, navy 127.9
+1939-09-01	service.army	Land army, all ranks	1660	thousand men	ours	medium	MELT ch. 9 has 1,698.6 regulars in army and air force in summer 1939 and 173 reservists called up for Khalkhin Gol, 1,871.6 together; less the 211.7 of the air force. On 24 February 1,720.3 (table 31). By 20 September army and air force had 5,289.4
+1939-09-01	service.air	Air force	211.7	thousand men	MELT	medium	24 February 1939, table 31; the People's Commissar wanted to hold it at 230 in October
+1939-09-01	service.navy	Navy	187	thousand men	ours	low	Census of January 1939, all forces 2,118.8, less the 1,932.0 of army and air force in February. MELT says that no count of the navy after 1937 was found
+1941-06-22	service.army	Land army, all ranks	4605.3	thousand men	MELT	high	Ch. 12, as in accounts.tsv; air force 475.7, navy 353.8, frontier troops 167.6, internal troops 171.9
+1939-09-07	called.up	called_up	2610.1	thousand men	MELT	high	From accounts.tsv. Reservists called to the "great training exercise", table 32
+1941-05-20	called.up	called_up	805.2	thousand men	MELT	high	From accounts.tsv. Reservists called to exercises in May and June, a quarter of what the plan of mobilisation wanted. The day is ours
+1941-06-22	called.up.war	called_up.war	29574.9	thousand men, the whole war	KRIVOSHEEV	high	From accounts.tsv. Called up in the whole war beside those already serving
+1936-01-01	reserve.trained	Men who had been trained and were back at home	5500	thousand men	ours	low	The 7,893 of July 1939 (MELT) less three years of men sent home, some 800 a year. Not a count. Most had only the short training of the territorial army, so a soldier of 1936 was worth less than the number says
+1939-09-01	reserve.trained	reserve_trained: liable men born 1899 to 1918 who had been trained	7892.6	thousand men	MELT	high	From accounts.tsv: 7,892,552, counted on 1 July 1939; 173 of them were already called up for Khalkhin Gol
+1939-09-01	reserve.untrained	reserve_untrained: the same years, not trained	4010.3	thousand men	MELT	high	From accounts.tsv: 4,010,321, counted on 1 July 1939
+1936-01-01	class	One year of recruits: men born in 1914	1000	thousand men	ours	low	1,702 men of that year were alive in January 1939 (CENSUS39_AGE); six in ten taken, as in autumn 1939. The law of 11 August 1936 lowered the age from 21 to 19 over four years, so from 1936 to 1939 each call took one and a half years of birth (SU_AGE36): a gain that ends in 1940
+1939-09-01	class	One year of recruits: men born in 1919	800	thousand men	ours	low	Mean of men born from 1918 to 1920, 1,363 a year, counted in January 1939 (CENSUS39_AGE), six in ten. In autumn 1939 1,076 were taken from one and a half years of birth, about 1,840 men (MELT ch. 9). The years of war, hunger and typhus, 1917 to 1922, are thin
+1936-01-01	population	Population of the Soviet Union	161000	thousand people	ours	medium	162,000 at the suppressed census of 6 January 1937 (WP_CENSUS37) less a year's growth. The state itself said 168,000 for 1934 (SOC36), some 8 million too many: the dead of the famine
+1939-09-01	population	Population of the Soviet Union, borders of August 1939	170600	thousand people	DYN51	medium	Census of 17 January 1939; 56,100 in towns. The office padded it by 1.7 to 2.8 million (DEMO571). With the lands annexed in 1939 and 1940: 193,077 counted for the same day
+1940	population	Population with the lands annexed in 1939 and 1940	193077	thousand people	DYN51	high	Reckoned by the statistical office for the day of the census of January 1939, for its own use
+1936-01-01	work.all	People at work	62000	thousand people	ours	low	24,770 workers and employees (mean of 1935, SOC36), about 36,000 grown members of collective farms who took part in the work (36,100 in 1937, DYN51), and about 1,500 to 3,000 peasants on their own land. Craftsmen in artels, soldiers and prisoners not counted
+1939-09-01	work.all	People at work	64000	thousand people	ours	low	29,525 workers and employees (survey of September 1939, DAVIES_GAP), about 33,000 members of collective farms (32,100 in 1940, DYN51), about 1,500 others. The census of January 1939 found 38,440 workers and employees, because it also took those who worked for part of the year and spread the prisoners over the branches
+1936-01-01	work.employees	Workers and employees	24770	thousand people	SOC36	high	Mean of 1935: large industry 7,066, building 2,204, transport 2,922, state farms and tractor stations 2,837, forestry 1,300, schools 1,725, trade 1,650
+1939-09-01	work.employees	Workers and employees	29525	thousand people	DAVIES_GAP	high	The survey of September 1939, from the archive. 26,740 in 1937, 31,192 in 1940 with the annexed lands (DYN51)
+1936-01-01	women.work	Women among workers and employees	8500	thousand people	ours	medium	About 34.5 per cent of 24,770: 35.4 per cent on 1 January 1937 (DYN51), 32.9 in large industry in 1932 and 39.5 in July 1935 (SOC36). On collective farms women were more than half of the hands, not counted here
+1939-09-01	women.work	Women among workers and employees	11300	thousand people	ours	medium	38.4 per cent on 1 January 1940 (DYN51, NKVOV), of 29,525. In industry 41 per cent, in transport 20, in health 76
+1936-01-01	work.farm	Farming	39000	thousand people	ours	medium	About 36,000 members of collective farms at work and 2,974 on state farms and tractor stations (SOC36). Peasants on their own land, 7 per cent of households in 1937, come on top. Reckoned to the hours of a full year they are fewer by a third
+1939-09-01	work.farm	Farming	35000	thousand people	ours	medium	About 33,000 members of collective farms at work (32,100 in 1940) and 2,200 on state farms and tractor stations (DYN51). Half of all people with an occupation at the census of 1939 (ITOGI59)
+1936-01-01	work.mines	Miners of coal and iron ore	466.1	thousand workers	SOC36	high	1 January 1936: coal 427.6, iron ore 38.6; oil wells, with drilling, 42.7 more
+1939-09-01	work.mines	Miners of coal	436	thousand workers	NARKHOZ60	medium	Mean of 1940, with the annexed lands; iron ore stands with ironworks
+1936-01-01	work.metal	Workers in engineering, metalworking and ironworks	2103.4	thousand workers	SOC36	high	1 January 1936: engineering and metalworking 1,785.0, ironworks 318.5; large industry only
+1939-09-01	work.metal	Workers in engineering, metalworking and ironworks	2800	thousand workers	NARKHOZ60	medium	Mean of 1940, with the annexed lands: engineering and metalworking 2,395, ironworks with ore 405, of 8,290 workers in industry. The year 1939 was not found
+1936-01-01	work.build	Building	2204	thousand people	SOC36	high	Mean of 1935; 2,618 the year before. The great works of the NKVD, built by prisoners, are not in it
+1939-09-01	work.build	Building	1563	thousand people	NKVOV	medium	Mean of 1940; 1,580 in 1937 (DYN51), so 1939 lies near it
+1936-01-01	work.transport	Transport	2922	thousand people	SOC36	high	Mean of 1935: railways 1,789, shipping 246, others 887
+1939-09-01	work.transport	Transport	3300	thousand people	ours	medium	Between 2,680 in 1937 (DYN51) and 3,425 in 1940 (NKVOV), of which railways 1,752
+1936-01-01	work.railway	Railways	1788.6	thousand people	SOC36	high	Mean of 1935; the count of later years is narrower: 1,510 in 1937, 1,750 in 1940
+1939-09-01	work.railway	Railways	1750	thousand people	DYN51	medium	Mean of 1940
+1936-01-01	unemployed	People out of work, as the state counted them	0	thousand people	ITOGI67	medium	The state closed its labour offices at the end of 1930 and counted nobody after that. It was short of hands in the towns; the idle hands were in the villages
+1939-09-01	unemployed	People out of work, as the state counted them	0	thousand people	ITOGI67	medium	As in 1936. In 1939 2.18 million were hired through the state's recruiters in Russia, Ukraine and Belorussia (IND38)
+1936-01-01	prisoners	Prisoners in camps and labour colonies of the NKVD	1296.5	thousand people	ZEMSKOV	high	839.4 in camps, 457.1 in colonies. For the report only. About a million deported farmers in settlements are not in it
+1939-01-01	prisoners	Prisoners in camps, colonies and prisons	2024.9	thousand people	ZEMSKOV	high	1,317.2 in camps, 355.2 in colonies, 352.5 in prisons. For the report only
+1941-01-01	prisoners	Prisoners in camps, colonies and prisons	2400.4	thousand people	ZEMSKOV	high	1,500.5 in camps, 429.2 in colonies, 470.7 in prisons. For the report only
+# ==== 2. Iron, steel, coal, oil: results of the year
+1935	made.steel	steel	12588	thousand tonnes a year	NARKHOZ_STEEL	high	From accounts.tsv. Raw steel, all processes
+1936	made.steel	steel	16400	thousand tonnes a year	NARKHOZ_STEEL	high	From accounts.tsv
+1937	made.steel	steel	17730	thousand tonnes a year	NARKHOZ_STEEL	high	From accounts.tsv
+1938	made.steel	steel	18057	thousand tonnes a year	NARKHOZ_STEEL	high	From accounts.tsv
+1939	made.steel	steel	17564	thousand tonnes a year	NARKHOZ_STEEL	high	From accounts.tsv
+1940	made.steel	steel	18317	thousand tonnes a year	NARKHOZ_STEEL	high	From accounts.tsv
+1941	made.steel	Raw steel	17898	thousand tonnes a year	NKVOV	high	Most of it before the south was lost in autumn; 8,070 in 1942. accounts.tsv has 17,900 after Ellis
+1935	made.pigiron	pig_iron	12489	thousand tonnes a year	NARKHOZ_STEEL	high	From accounts.tsv
+1936	made.pigiron	pig_iron	14400	thousand tonnes a year	NARKHOZ_STEEL	high	From accounts.tsv
+1937	made.pigiron	pig_iron	14487	thousand tonnes a year	NARKHOZ_STEEL	high	From accounts.tsv
+1938	made.pigiron	pig_iron	14652	thousand tonnes a year	NARKHOZ_STEEL	high	From accounts.tsv
+1939	made.pigiron	pig_iron	14520	thousand tonnes a year	NARKHOZ_STEEL	high	From accounts.tsv
+1940	made.pigiron	pig_iron	14902	thousand tonnes a year	NARKHOZ_STEEL	high	From accounts.tsv
+1941	made.pigiron	Pig iron	13816	thousand tonnes a year	NKVOV	high	4,779 in 1942
+1935	made.rolled_steel	rolled_steel	9446	thousand tonnes a year	NARKHOZ_STEEL	high	From accounts.tsv. 1939 cannot be read in the scan
+1936	made.rolled_steel	rolled_steel	12454	thousand tonnes a year	NARKHOZ_STEEL	high	From accounts.tsv. 1939 cannot be read in the scan
+1937	made.rolled_steel	rolled_steel	12967	thousand tonnes a year	NARKHOZ_STEEL	high	From accounts.tsv. 1939 cannot be read in the scan
+1938	made.rolled_steel	rolled_steel	13258	thousand tonnes a year	NARKHOZ_STEEL	high	From accounts.tsv. 1939 cannot be read in the scan
+1940	made.rolled_steel	rolled_steel	13113	thousand tonnes a year	NARKHOZ_STEEL	high	From accounts.tsv. 1939 cannot be read in the scan
+1941	made.rolled_steel	Rolled steel	12588	thousand tonnes a year	NKVOV	high	
+1935	made.coal	coal	109634	thousand tonnes a year	NARKHOZ_FUEL	high	From accounts.tsv
+1936	made.coal	coal	126826	thousand tonnes a year	NARKHOZ_FUEL	high	From accounts.tsv
+1937	made.coal	coal	127968	thousand tonnes a year	NARKHOZ_FUEL	high	From accounts.tsv
+1938	made.coal	coal	133263	thousand tonnes a year	NARKHOZ_FUEL	high	From accounts.tsv
+1939	made.coal	coal	146208	thousand tonnes a year	NARKHOZ_FUEL	high	From accounts.tsv
+1940	made.coal	coal	165923	thousand tonnes a year	NARKHOZ_FUEL	high	From accounts.tsv
+1941	made.coal	Coal, lignite with it	151428	thousand tonnes a year	NKVOV	high	27,010 of it lignite. accounts.tsv has 151,400 after Ellis
+1940	made.coal.donets	coal.donets	94319	thousand tonnes a year	NARKHOZ_FUEL	high	From accounts.tsv. 57 per cent of all; the Germans were there by November 1941
+1935	made.ore	Iron in the ore mined	13420	thousand tonnes a year	ours	medium	Half of the ore mined, 26,845 (NARKHOZ_STEEL); the German statistical office reckoned with 50 per cent iron too (STJB58)
+1936	made.ore	Iron in the ore mined	13920	thousand tonnes a year	ours	medium	Half of the ore mined, 27,834 (NARKHOZ_STEEL); the German statistical office reckoned with 50 per cent iron too (STJB58)
+1937	made.ore	Iron in the ore mined	13880	thousand tonnes a year	ours	medium	Half of the ore mined, 27,770 (NARKHOZ_STEEL); the German statistical office reckoned with 50 per cent iron too (STJB58)
+1938	made.ore	Iron in the ore mined	13290	thousand tonnes a year	ours	medium	Half of the ore mined, 26,585 (NARKHOZ_STEEL); the German statistical office reckoned with 50 per cent iron too (STJB58)
+1939	made.ore	Iron in the ore mined	13460	thousand tonnes a year	ours	medium	Half of the ore mined, 26,921 (NARKHOZ_STEEL); the German statistical office reckoned with 50 per cent iron too (STJB58)
+1940	made.ore	Iron in the ore mined	14930	thousand tonnes a year	ours	medium	Half of the ore mined, 29,866 (NKVOV); the German statistical office reckoned with 50 per cent iron too (STJB58)
+1941	made.ore	Iron in the ore mined	12340	thousand tonnes a year	ours	medium	Half of the ore mined, 24,687 (NKVOV); the German statistical office reckoned with 50 per cent iron too (STJB58)
+1935	made.oil	oil	25218	thousand tonnes a year	NARKHOZ_FUEL	high	From accounts.tsv. Crude oil without gas
+1936	made.oil	oil	27427	thousand tonnes a year	NARKHOZ_FUEL	high	From accounts.tsv. Crude oil without gas
+1937	made.oil	oil	28501	thousand tonnes a year	NARKHOZ_FUEL	high	From accounts.tsv. Crude oil without gas
+1938	made.oil	oil	30186	thousand tonnes a year	NARKHOZ_FUEL	high	From accounts.tsv. Crude oil without gas
+1939	made.oil	oil	30259	thousand tonnes a year	NARKHOZ_FUEL	high	From accounts.tsv. Crude oil without gas
+1940	made.oil	oil	31121	thousand tonnes a year	NARKHOZ_FUEL	high	From accounts.tsv. Crude oil without gas
+1941	made.oil	Crude oil	33038	thousand tonnes a year	NKVOV	high	With gas condensate. accounts.tsv had no figure. 21,988 in 1942
+1935	made.petrol	Petrol of all kinds	2430	thousand tonnes a year	SOC36	medium	Preliminary; 21,515 of all products of the refineries
+1940	made.petrol	Petrol of all kinds	4435	thousand tonnes a year	DYN51	high	3,476 for vehicles; kerosene 5,554, diesel oil 629, fuel oil 9,858
+1940	made.petrol.aviation	Petrol for aircraft	889	thousand tonnes a year	DYN51	high	Most of it of 70 to 74 octane; the new engines asked for 78 and more
+1941	made.petrol	Petrol of all kinds	4306	thousand tonnes a year	NKVOV	high	2,983 for vehicles; diesel oil 936
+1941	made.petrol.aviation	Petrol for aircraft	1269	thousand tonnes a year	NKVOV	high	
+1935	made.rubber	Rubber made from alcohol	25	thousand tonnes a year	MISHUSTIN	medium	Rounded in the source
+1936	made.rubber.plan	Rubber made from alcohol	40	thousand tonnes a year	MISHUSTIN	low	PLAN of the year: the source gives no result
+1935	made.gold.trusts	gold_mined.glavzoloto	67.8	tonnes a year	GREB_GOLD	high	From accounts.tsv. State trust of the People's Commissariat of Heavy Industry
+1936	made.gold.trusts	gold_mined.glavzoloto	85.5	tonnes a year	GREB_GOLD	high	From accounts.tsv. State trust of the People's Commissariat of Heavy Industry
+1937	made.gold.trusts	gold_mined.glavzoloto	82.9	tonnes a year	GREB_GOLD	high	From accounts.tsv. State trust of the People's Commissariat of Heavy Industry
+1938	made.gold.trusts	gold_mined.glavzoloto	69	tonnes a year	GREB_GOLD	high	From accounts.tsv. State trust of the People's Commissariat of Heavy Industry
+1939	made.gold.trusts	gold_mined.glavzoloto	63.9	tonnes a year	GREB_GOLD	high	From accounts.tsv. State trust of the People's Commissariat of Heavy Industry
+1940	made.gold.trusts	gold_mined.glavzoloto	79.3	tonnes a year	GREB_GOLD	high	From accounts.tsv. State trust of the People's Commissariat of Heavy Industry
+1941	made.gold.trusts	gold_mined.glavzoloto	83.3	tonnes a year	GREB_GOLD	high	From accounts.tsv. State trust of the People's Commissariat of Heavy Industry
+1935	made.gold.dalstroi	gold_mined.dalstroi	14.5	tonnes a year	GREB_GOLD	high	From accounts.tsv. Dug by prisoners on the Kolyma. It is in the accounts because the state had it; record.tsv says what it was. Never a lever
+1936	made.gold.dalstroi	gold_mined.dalstroi	33.3	tonnes a year	GREB_GOLD	high	From accounts.tsv. Dug by prisoners on the Kolyma. It is in the accounts because the state had it; record.tsv says what it was. Never a lever
+1937	made.gold.dalstroi	gold_mined.dalstroi	51.4	tonnes a year	GREB_GOLD	high	From accounts.tsv. Dug by prisoners on the Kolyma. It is in the accounts because the state had it; record.tsv says what it was. Never a lever
+1938	made.gold.dalstroi	gold_mined.dalstroi	61.9	tonnes a year	GREB_GOLD	high	From accounts.tsv. Dug by prisoners on the Kolyma. It is in the accounts because the state had it; record.tsv says what it was. Never a lever
+1939	made.gold.dalstroi	gold_mined.dalstroi	66.3	tonnes a year	GREB_GOLD	high	From accounts.tsv. Dug by prisoners on the Kolyma. It is in the accounts because the state had it; record.tsv says what it was. Never a lever
+1940	made.gold.dalstroi	gold_mined.dalstroi	80	tonnes a year	GREB_GOLD	high	From accounts.tsv. Dug by prisoners on the Kolyma. It is in the accounts because the state had it; record.tsv says what it was. Never a lever
+1941	made.gold.dalstroi	gold_mined.dalstroi	75.8	tonnes a year	GREB_GOLD	high	From accounts.tsv. Dug by prisoners on the Kolyma. It is in the accounts because the state had it; record.tsv says what it was. Never a lever
+1936-01-01	capacity.steel	Raw steel	14000	thousand tonnes a year	ours	low	The works made 1,049 a month on the mean of 1935 and 1,367 on that of 1936 (NARKHOZ_STEEL), so the furnaces could give more than was made; a little under 1,200 a month
+1939-09-01	capacity.steel	Raw steel	19800	thousand tonnes a year	ours	low	The best year so far, 18,057, and half of the 3,500 of new furnaces started from 1938 to 1940 (VOV12). The plan was missed all the same
+1936-01-01	capacity.refinery	Crude oil put through the refineries	22000	thousand tonnes a year	ours	medium	20,303 in 1934; 21,515 of products in 1935 (SOC36). Baku and Batum 13,500, Grozny 4,862, the Kuban 1,612 in 1934: nine tenths in the Caucasus
+1939-09-01	capacity.refinery	Crude oil put through the refineries	28400	thousand tonnes a year	SOC39	medium	28,409 in 1938, preliminary: Baku 15,545, Grozny 5,167, Batum and Tuapse 5,431, the Volga 664, the Urals 781
+# ==== 3. Arms made. Taken over by the army unless the note says otherwise; the state's plan was missed almost every year
+1935	made.tanks	tanks	3055	tanks a year	HARRISON_D	high	From accounts.tsv. Taken over by the army, table A-5
+1936	made.tanks	tanks	4804	tanks a year	HARRISON_D	medium	From accounts.tsv. Taken over by the army, table A-5; the planning office counted 3,935 made (table A-3), which the rows by weight below follow
+1937	made.tanks	tanks	1559	tanks a year	HARRISON_D	high	From accounts.tsv. Taken over by the army, table A-5
+1938	made.tanks	tanks	2271	tanks a year	HARRISON_D	high	From accounts.tsv. Taken over by the army, table A-5
+1939	made.tanks	tanks	2986	tanks a year	HARRISON_D	high	From accounts.tsv. Taken over by the army, table A-5
+1940	made.tanks	tanks	2790	tanks a year	HARRISON_D	high	From accounts.tsv. Taken over by the army, table A-5
+1941	made.tanks	Tanks and assault guns made	6588	tanks a year	ours	medium	Four quarters of HARRISON_DFC: 349, 455, 660 and 732 a month, times three. 4,800 of them in the second half (NKVOV)
+1935	made.tanks.heavy	tanks.heavy	7	tanks a year	HARRISON_D	high	From accounts.tsv. Made, table A-3; from 1940 the KV
+1936	made.tanks.heavy	tanks.heavy	15	tanks a year	HARRISON_D	high	From accounts.tsv. Made, table A-3; from 1940 the KV
+1937	made.tanks.heavy	tanks.heavy	10	tanks a year	HARRISON_D	high	From accounts.tsv. Made, table A-3; from 1940 the KV
+1938	made.tanks.heavy	tanks.heavy	11	tanks a year	HARRISON_D	high	From accounts.tsv. Made, table A-3; from 1940 the KV
+1939	made.tanks.heavy	tanks.heavy	6	tanks a year	HARRISON_D	high	From accounts.tsv. Made, table A-3; from 1940 the KV
+1940	made.tanks.heavy	tanks.heavy	243	tanks a year	HARRISON_D	high	From accounts.tsv. Made, table A-3; from 1940 the KV
+1935	made.tanks.medium	tanks.medium	532	tanks a year	HARRISON_D	high	From accounts.tsv. Made, table A-3. The source counts the BT as medium, our reading
+1936	made.tanks.medium	tanks.medium	1150	tanks a year	HARRISON_D	high	From accounts.tsv. Made, table A-3. The source counts the BT as medium, our reading
+1937	made.tanks.medium	tanks.medium	816	tanks a year	HARRISON_D	high	From accounts.tsv. Made, table A-3. The source counts the BT as medium, our reading
+1938	made.tanks.medium	tanks.medium	1198	tanks a year	HARRISON_D	high	From accounts.tsv. Made, table A-3. The source counts the BT as medium, our reading
+1939	made.tanks.medium	tanks.medium	1472	tanks a year	HARRISON_D	high	From accounts.tsv. Made, table A-3. The source counts the BT as medium, our reading
+1940	made.tanks.medium	tanks.medium	833	tanks a year	HARRISON_D	high	From accounts.tsv. Made, table A-3. The source counts the BT as medium, our reading
+1935	made.tanks.light	tanks.light	2455	tanks a year	HARRISON_D	high	From accounts.tsv. Made, table A-3
+1936	made.tanks.light	tanks.light	2770	tanks a year	HARRISON_D	high	From accounts.tsv. Made, table A-3
+1937	made.tanks.light	tanks.light	732	tanks a year	HARRISON_D	high	From accounts.tsv. Made, table A-3
+1938	made.tanks.light	tanks.light	1061	tanks a year	HARRISON_D	high	From accounts.tsv. Made, table A-3
+1939	made.tanks.light	tanks.light	1508	tanks a year	HARRISON_D	high	From accounts.tsv. Made, table A-3
+1940	made.tanks.light	tanks.light	1620	tanks a year	HARRISON_D	high	From accounts.tsv. Made, table A-3
+1935	made.aircraft	Aircraft of all kinds left the works	2529	aircraft a year	HARRISON_D	high	From accounts.tsv, in the note of aircraft; table A-6. The army took fewer: row made.aircraft.taken
+1936	made.aircraft	Aircraft of all kinds left the works	4270	aircraft a year	HARRISON_D	high	From accounts.tsv, in the note of aircraft; table A-6. The army took fewer: row made.aircraft.taken
+1937	made.aircraft	Aircraft of all kinds left the works	6039	aircraft a year	HARRISON_D	high	From accounts.tsv, in the note of aircraft; table A-6. The army took fewer: row made.aircraft.taken
+1938	made.aircraft	Aircraft of all kinds left the works	7727	aircraft a year	HARRISON_D	high	From accounts.tsv, in the note of aircraft; table A-6. The army took fewer: row made.aircraft.taken
+1939	made.aircraft	Aircraft of all kinds	10382	aircraft a year	HARRISON_D	high	Left the works, table A-6, column 1; 10,336 by another count in the same table. The army took over 10,758 in the year, which cannot all be of the year: row made.aircraft.taken
+1940	made.aircraft	Aircraft of all kinds	10565	aircraft a year	HARRISON_D	medium	Left the works, table A-6, column 1, the same number as taken over by the army; 9,776 by another count in the same table
+1941	made.aircraft	Aircraft of all kinds	15735	aircraft a year	ours	medium	Four quarters of HARRISON_DFC: 993, 993, 2,200 and 1,059 a month, times three
+1935	made.aircraft.combat	Fighters, bombers and reconnaissance	1251	aircraft a year	ours	high	Added up from accounts.tsv (HARRISON_D table A-4): 776, 59 and 416
+1936	made.aircraft.combat	Fighters, bombers and reconnaissance	1832	aircraft a year	ours	high	Added up from accounts.tsv (HARRISON_D table A-4): 938, 341 and 553
+1937	made.aircraft.combat	Fighters, bombers and reconnaissance	3709	aircraft a year	ours	high	Added up from accounts.tsv (HARRISON_D table A-4): 2129, 1303 and 277
+1938	made.aircraft.combat	Fighters, bombers and reconnaissance	4230	aircraft a year	ours	high	Added up from accounts.tsv (HARRISON_D table A-4): 2016, 2017 and 197
+1939	made.aircraft.combat	Fighters, bombers and reconnaissance	7480	aircraft a year	ours	high	Added up from accounts.tsv (HARRISON_D table A-4): 4150, 2744 and 586
+1940	made.aircraft.combat	Fighters, bombers and reconnaissance	8453	aircraft a year	ours	high	Added up from accounts.tsv (HARRISON_D table A-4): 4657, 3674 and 122
+1941	made.aircraft.combat	Combat aircraft	11800	aircraft a year	ours	low	8,200 in the second half (NKVOV) and about 3,600 in the first: six tenths of the 5,958 aircraft of that half (MELT ch. 12); the share is ours
+1935	made.aircraft.fighters	fighters	776	aircraft a year	HARRISON_D	high	From accounts.tsv. Table A-4
+1936	made.aircraft.fighters	fighters	938	aircraft a year	HARRISON_D	high	From accounts.tsv. Table A-4
+1937	made.aircraft.fighters	fighters	2129	aircraft a year	HARRISON_D	high	From accounts.tsv. Table A-4
+1938	made.aircraft.fighters	fighters	2016	aircraft a year	HARRISON_D	high	From accounts.tsv. Table A-4
+1939	made.aircraft.fighters	fighters	4150	aircraft a year	HARRISON_D	high	From accounts.tsv. Table A-4
+1940	made.aircraft.fighters	fighters	4657	aircraft a year	HARRISON_D	high	From accounts.tsv. Table A-4
+1935	made.aircraft.bombers	bombers	59	aircraft a year	HARRISON_D	high	From accounts.tsv. Table A-4
+1936	made.aircraft.bombers	bombers	341	aircraft a year	HARRISON_D	high	From accounts.tsv. Table A-4
+1937	made.aircraft.bombers	bombers	1303	aircraft a year	HARRISON_D	high	From accounts.tsv. Table A-4
+1938	made.aircraft.bombers	bombers	2017	aircraft a year	HARRISON_D	high	From accounts.tsv. Table A-4
+1939	made.aircraft.bombers	bombers	2744	aircraft a year	HARRISON_D	high	From accounts.tsv. Table A-4
+1940	made.aircraft.bombers	bombers	3674	aircraft a year	HARRISON_D	high	From accounts.tsv. Table A-4
+1935	made.aircraft.recon	reconnaissance	416	aircraft a year	HARRISON_D	medium	From accounts.tsv. Table A-4, share estimated in the source
+1936	made.aircraft.recon	reconnaissance	553	aircraft a year	HARRISON_D	medium	From accounts.tsv. Table A-4, share estimated in the source
+1937	made.aircraft.recon	reconnaissance	277	aircraft a year	HARRISON_D	medium	From accounts.tsv. Table A-4, share estimated in the source
+1938	made.aircraft.recon	reconnaissance	197	aircraft a year	HARRISON_D	medium	From accounts.tsv. Table A-4, share estimated in the source
+1939	made.aircraft.recon	reconnaissance	586	aircraft a year	HARRISON_D	medium	From accounts.tsv. Table A-4, share estimated in the source
+1940	made.aircraft.recon	reconnaissance	122	aircraft a year	HARRISON_D	medium	From accounts.tsv. Table A-4, share estimated in the source
+1935	made.aircraft.trainers	trainers	163	aircraft a year	HARRISON_D	medium	From accounts.tsv. Table A-4, share estimated in the source
+1936	made.aircraft.trainers	trainers	470	aircraft a year	HARRISON_D	medium	From accounts.tsv. Table A-4, share estimated in the source
+1937	made.aircraft.trainers	trainers	655	aircraft a year	HARRISON_D	medium	From accounts.tsv. Table A-4, share estimated in the source
+1938	made.aircraft.trainers	trainers	1111	aircraft a year	HARRISON_D	medium	From accounts.tsv. Table A-4, share estimated in the source
+1939	made.aircraft.trainers	trainers	2997	aircraft a year	HARRISON_D	medium	From accounts.tsv. Table A-4, share estimated in the source
+1940	made.aircraft.trainers	trainers	1891	aircraft a year	HARRISON_D	medium	From accounts.tsv. Table A-4, share estimated in the source
+1935	made.aircraft.taken	aircraft	1612	aircraft a year	HARRISON_D	high	From accounts.tsv. Taken over by the army, table A-6; made in all: 2,529 in 1935, 4,270 in 1936, 6,039 in 1937, 7,727 in 1938
+1936	made.aircraft.taken	aircraft	2688	aircraft a year	HARRISON_D	high	From accounts.tsv. Taken over by the army, table A-6; made in all: 2,529 in 1935, 4,270 in 1936, 6,039 in 1937, 7,727 in 1938
+1937	made.aircraft.taken	aircraft	4435	aircraft a year	HARRISON_D	high	From accounts.tsv. Taken over by the army, table A-6; made in all: 2,529 in 1935, 4,270 in 1936, 6,039 in 1937, 7,727 in 1938
+1938	made.aircraft.taken	aircraft	5469	aircraft a year	HARRISON_D	high	From accounts.tsv. Taken over by the army, table A-6; made in all: 2,529 in 1935, 4,270 in 1936, 6,039 in 1937, 7,727 in 1938
+1939	made.aircraft.taken	aircraft	10758	aircraft a year	HARRISON_D	high	From accounts.tsv. Taken over by the army, table A-6; made in all: 2,529 in 1935, 4,270 in 1936, 6,039 in 1937, 7,727 in 1938
+1940	made.aircraft.taken	aircraft	10565	aircraft a year	HARRISON_D	high	From accounts.tsv. Taken over by the army, table A-6; made in all: 2,529 in 1935, 4,270 in 1936, 6,039 in 1937, 7,727 in 1938
+1935	made.guns	guns	4383	guns a year	HARRISON_D	high	From accounts.tsv. Artillery of all calibres with tank guns, table A-5
+1936	made.guns	guns	5235	guns a year	HARRISON_D	high	From accounts.tsv. Artillery of all calibres with tank guns, table A-5
+1937	made.guns	guns	5443	guns a year	HARRISON_D	high	From accounts.tsv. Artillery of all calibres with tank guns, table A-5
+1938	made.guns	guns	12687	guns a year	HARRISON_D	high	From accounts.tsv. Artillery of all calibres with tank guns, table A-5
+1939	made.guns	guns	16459	guns a year	HARRISON_D	high	From accounts.tsv. Artillery of all calibres with tank guns, table A-5
+1940	made.guns	guns	13724	guns a year	HARRISON_D	high	From accounts.tsv. Artillery of all calibres with tank guns, table A-5
+1941	made.guns	Guns of all kinds, with those for tanks	40500	guns a year	ours	medium	Four quarters of HARRISON_DFC: 1,247, 2,020, 4,605 and 5,644 a month, times three, rounded. By GAU77 7,913 in the first half
+1938	made.guns.antitank	Anti-tank guns of 45 mm	3522	guns a year	GAU77	high	Table 12. All kinds 12,340; HARRISON_D counts a little differently
+1939	made.guns.antitank	Anti-tank guns of 45 mm	4536	guns a year	GAU77	high	Table 12. All kinds 17,066; HARRISON_D counts a little differently
+1940	made.guns.antitank	Anti-tank guns of 45 mm	2480	guns a year	GAU77	high	Table 12. All kinds 15,096; HARRISON_D counts a little differently
+1938	made.guns.field	Field guns of 76 mm: regimental, divisional and mountain	2307	guns a year	GAU77	high	Table 12. All kinds 12,340; HARRISON_D counts a little differently
+1939	made.guns.field	Field guns of 76 mm: regimental, divisional and mountain	3557	guns a year	GAU77	high	Table 12. All kinds 17,066; HARRISON_D counts a little differently
+1940	made.guns.field	Field guns of 76 mm: regimental, divisional and mountain	2407	guns a year	GAU77	high	Table 12. All kinds 15,096; HARRISON_D counts a little differently
+1938	made.guns.heavy	Howitzers and heavy guns, 122 to 305 mm	1965	guns a year	GAU77	high	Table 12. All kinds 12,340; HARRISON_D counts a little differently. 122 mm howitzers 711
+1939	made.guns.heavy	Howitzers and heavy guns, 122 to 305 mm	2998	guns a year	GAU77	high	Table 12. All kinds 17,066; HARRISON_D counts a little differently. 122 mm howitzers 1,294
+1940	made.guns.heavy	Howitzers and heavy guns, 122 to 305 mm	4359	guns a year	GAU77	high	Table 12. All kinds 15,096; HARRISON_D counts a little differently. 122 mm howitzers 1,778
+1938	made.guns.antiaircraft	Anti-aircraft guns, 37 to 85 mm	900	guns a year	GAU77	high	Table 12. All kinds 12,340; HARRISON_D counts a little differently
+1939	made.guns.antiaircraft	Anti-aircraft guns, 37 to 85 mm	1726	guns a year	GAU77	high	Table 12. All kinds 17,066; HARRISON_D counts a little differently
+1940	made.guns.antiaircraft	Anti-aircraft guns, 37 to 85 mm	2444	guns a year	GAU77	high	Table 12. 544 of 37 mm, the first light ones, 960 of 76 and 940 of 85 mm
+1938	made.guns.tank	Guns for tanks, 45 and 76 mm	3646	guns a year	GAU77	high	Table 12. All kinds 12,340; HARRISON_D counts a little differently
+1939	made.guns.tank	Guns for tanks, 45 and 76 mm	4249	guns a year	GAU77	high	Table 12. All kinds 17,066; HARRISON_D counts a little differently
+1940	made.guns.tank	Guns for tanks, 45 and 76 mm	3406	guns a year	GAU77	high	Table 12. All kinds 15,096; HARRISON_D counts a little differently
+1941-01	made.guns.antitank	Anti-tank guns of 45 mm	0	guns in the first half year	GAU77	high	January to June, table 14: none ordered: 45 mm guns came for tanks only
+1941-01	made.guns.field	Field guns of 76 mm: regimental, divisional and mountain	106	guns in the first half year	GAU77	high	January to June, table 14: only mountain guns: the 76 mm divisional gun had been taken out of production
+1941-01	made.guns.heavy	Howitzers and heavy guns, 122 to 305 mm	2331	guns in the first half year	GAU77	high	January to June, table 14: 122 to 203 mm, with 24 of 107 mm
+1941-01	made.guns.antiaircraft	Anti-aircraft guns, 37 to 85 mm	2496	guns in the first half year	GAU77	high	January to June, table 14: 826 of 37 mm, 1,670 of 85 mm
+1941-01	made.guns.tank	Guns for tanks, 45 and 76 mm	2980	guns in the first half year	GAU77	high	January to June, table 14: 998 of 45 mm, 1,882 of 76 mm, 100 of 152 mm
+1935	made.guns.small	guns_small	3395	guns a year	HARRISON_D	high	From accounts.tsv. Below 76 mm
+1936	made.guns.small	guns_small	3695	guns a year	HARRISON_D	high	From accounts.tsv. Below 76 mm
+1937	made.guns.small	guns_small	3738	guns a year	HARRISON_D	high	From accounts.tsv. Below 76 mm
+1938	made.guns.small	guns_small	7300	guns a year	HARRISON_D	high	From accounts.tsv. Below 76 mm
+1939	made.guns.small	guns_small	8965	guns a year	HARRISON_D	high	From accounts.tsv. Below 76 mm
+1940	made.guns.small	guns_small	7063	guns a year	HARRISON_D	high	From accounts.tsv. Below 76 mm
+1935	made.guns.medium	guns_medium	974	guns a year	HARRISON_D	high	From accounts.tsv. 76 to 152 mm, the borders of the groups are ours
+1936	made.guns.medium	guns_medium	1513	guns a year	HARRISON_D	high	From accounts.tsv. 76 to 152 mm, the borders of the groups are ours
+1937	made.guns.medium	guns_medium	1656	guns a year	HARRISON_D	high	From accounts.tsv. 76 to 152 mm, the borders of the groups are ours
+1938	made.guns.medium	guns_medium	5262	guns a year	HARRISON_D	high	From accounts.tsv. 76 to 152 mm, the borders of the groups are ours
+1939	made.guns.medium	guns_medium	7224	guns a year	HARRISON_D	high	From accounts.tsv. 76 to 152 mm, the borders of the groups are ours
+1940	made.guns.medium	guns_medium	6437	guns a year	HARRISON_D	high	From accounts.tsv. 76 to 152 mm, the borders of the groups are ours
+1935	made.guns.large	guns_large	14	guns a year	HARRISON_D	high	From accounts.tsv
+1936	made.guns.large	guns_large	27	guns a year	HARRISON_D	high	From accounts.tsv
+1937	made.guns.large	guns_large	49	guns a year	HARRISON_D	high	From accounts.tsv
+1938	made.guns.large	guns_large	125	guns a year	HARRISON_D	high	From accounts.tsv
+1939	made.guns.large	guns_large	270	guns a year	HARRISON_D	high	From accounts.tsv
+1940	made.guns.large	guns_large	224	guns a year	HARRISON_D	high	From accounts.tsv
+1935	made.shells	shells	1578	thousand rounds a year	HARRISON_D	high	From accounts.tsv
+1936	made.shells	shells	5200	thousand rounds a year	HARRISON_D	high	From accounts.tsv
+1937	made.shells	shells	4924	thousand rounds a year	HARRISON_D	high	From accounts.tsv
+1938	made.shells	shells	12426	thousand rounds a year	HARRISON_D	high	From accounts.tsv
+1939	made.shells	shells	18099	thousand rounds a year	HARRISON_D	high	From accounts.tsv
+1940	made.shells	shells	14921	thousand rounds a year	HARRISON_D	high	From accounts.tsv
+1941	made.shells	Shells for guns of all kinds	35800	thousand rounds a year	ours	medium	10,861 in the first half (GAU77 table 14) and 24,912 in the second (table 43: 16,566 for field guns, 8,346 against aircraft). GAU77 has 12,434, 16,838 and 14,561 for 1938 to 1940; the plan was 15,660, 25,185 and 21,302
+1937	made.mortars	mortars	1587	mortars a year	HARRISON_D	high	From accounts.tsv
+1938	made.mortars	mortars	377	mortars a year	HARRISON_D	high	From accounts.tsv
+1939	made.mortars	mortars	4457	mortars a year	HARRISON_D	high	From accounts.tsv
+1940	made.mortars	mortars	38349	mortars a year	HARRISON_D	high	From accounts.tsv
+1938	made.mortar_bombs	mortar_bombs	603	thousand rounds a year	HARRISON_D	high	From accounts.tsv
+1939	made.mortar_bombs	mortar_bombs	2741	thousand rounds a year	HARRISON_D	high	From accounts.tsv
+1940	made.mortar_bombs	mortar_bombs	18285	thousand rounds a year	HARRISON_D	high	From accounts.tsv
+1935	made.bombs	bombs	154	thousand a year	HARRISON_D	high	From accounts.tsv
+1937	made.bombs	bombs	795	thousand a year	HARRISON_D	high	From accounts.tsv
+1938	made.bombs	bombs	1728	thousand a year	HARRISON_D	high	From accounts.tsv
+1939	made.bombs	bombs	2834	thousand a year	HARRISON_D	high	From accounts.tsv
+1940	made.bombs	bombs	7691	thousand a year	HARRISON_D	high	From accounts.tsv
+1935	made.rifles	rifles	221	thousand a year	HARRISON_D	high	From accounts.tsv
+1936	made.rifles	rifles	403	thousand a year	HARRISON_D	high	From accounts.tsv
+1937	made.rifles	rifles	567	thousand a year	HARRISON_D	high	From accounts.tsv
+1938	made.rifles	rifles	1171	thousand a year	HARRISON_D	high	From accounts.tsv
+1939	made.rifles	rifles	1497	thousand a year	HARRISON_D	high	From accounts.tsv
+1940	made.rifles	rifles	1461	thousand a year	HARRISON_D	high	From accounts.tsv
+1935	made.machine_guns	machine_guns	31.8	thousand a year	HARRISON_D	high	From accounts.tsv
+1936	made.machine_guns	machine_guns	31.1	thousand a year	HARRISON_D	high	From accounts.tsv
+1937	made.machine_guns	machine_guns	74.6	thousand a year	HARRISON_D	high	From accounts.tsv
+1938	made.machine_guns	machine_guns	112	thousand a year	HARRISON_D	high	From accounts.tsv
+1939	made.machine_guns	machine_guns	96.4	thousand a year	HARRISON_D	high	From accounts.tsv
+1935	made.cartridges	cartridges	612	million a year	HARRISON_D	high	From accounts.tsv. The source prints thousands; SOKOLOV table 2 has the same figures in millions
+1936	made.cartridges	cartridges	722	million a year	HARRISON_D	high	From accounts.tsv. The source prints thousands; SOKOLOV table 2 has the same figures in millions
+1937	made.cartridges	cartridges	1015	million a year	HARRISON_D	high	From accounts.tsv. The source prints thousands; SOKOLOV table 2 has the same figures in millions
+1938	made.cartridges	cartridges	1848	million a year	HARRISON_D	high	From accounts.tsv. The source prints thousands; SOKOLOV table 2 has the same figures in millions
+1939	made.cartridges	cartridges	2194	million a year	HARRISON_D	high	From accounts.tsv. The source prints thousands; SOKOLOV table 2 has the same figures in millions
+1940	made.cartridges	cartridges	2820	million a year	HARRISON_D	high	From accounts.tsv. The source prints thousands; SOKOLOV table 2 has the same figures in millions
+1935	made.trucks	lorries	77747	lorries and buses a year	NARKHOZ_ENG	high	From accounts.tsv. The whole country; the army got a part
+1936	made.trucks	lorries	132809	lorries and buses a year	NARKHOZ_ENG	high	From accounts.tsv. The whole country; the army got a part
+1937	made.trucks	lorries	181607	lorries and buses a year	NARKHOZ_ENG	high	From accounts.tsv. The whole country; the army got a part
+1938	made.trucks	lorries	184128	lorries and buses a year	NARKHOZ_ENG	high	From accounts.tsv. The whole country; the army got a part
+1939	made.trucks	lorries	182040	lorries and buses a year	NARKHOZ_ENG	high	From accounts.tsv. The whole country; the army got a part
+1940	made.trucks	lorries	139879	lorries and buses a year	NARKHOZ_ENG	high	From accounts.tsv. The whole country; the army got a part
+1941	made.trucks	Lorries and buses, the whole country	118704	lorries and buses a year	ours	high	114,677 lorries and 4,027 buses (NKVOV)
+1935	made.cars	cars	18969	cars a year	NARKHOZ_ENG	high	From accounts.tsv
+1936	made.cars	cars	3679	cars a year	NARKHOZ_ENG	high	From accounts.tsv
+1937	made.cars	cars	18250	cars a year	NARKHOZ_ENG	high	From accounts.tsv
+1938	made.cars	cars	26986	cars a year	NARKHOZ_ENG	high	From accounts.tsv
+1939	made.cars	cars	19647	cars a year	NARKHOZ_ENG	high	From accounts.tsv
+1940	made.cars	cars	5511	cars a year	NARKHOZ_ENG	high	From accounts.tsv
+1935	launched.warships	Warships that entered service	15240	tons a year	ours	high	Added up from accounts.tsv (HARRISON_D table 4): surface ships 1,463 and submarines 13,777. Entered service, not launched
+1936	launched.warships	Warships that entered service	32470	tons a year	ours	high	From accounts.tsv (HARRISON_D table 4): surface ships 7,360 and submarines 25,110. Entered service, not launched
+1937	launched.warships	Warships that entered service	7025	tons a year	ours	high	From accounts.tsv (HARRISON_D table 4): surface ships 2,156 and submarines 4,869. Entered service, not launched
+1938	launched.warships	Warships that entered service	49274	tons a year	ours	high	From accounts.tsv (HARRISON_D table 4): surface ships 40,474 and submarines 8,800. Entered service, not launched
+1939	launched.warships	Warships that entered service	40893	tons a year	ours	high	From accounts.tsv (HARRISON_D table 4): surface ships 32,048 and submarines 8,845. Entered service, not launched
+1940	launched.warships	Warships that entered service	61448	tons a year	ours	high	From accounts.tsv (HARRISON_D table 4): surface ships 45,058 and submarines 16,390. Entered service, not launched
+1941-01	launched.warships	Warships that entered service	27210	tons in the first half year	ours	high	From accounts.tsv (HARRISON_D): 23,230 and 3,980
+# ==== 4. Trade. The state alone traded. In roubles of the time at the official rate, which had nothing to do with prices at home
+1935	exports	Exports	1609	million roubles a year	ours	high	367.4 million old gold roubles (SOC36, PROKOP) times 4.38, the official ratio of 1936. accounts.tsv has 288.1 in roubles of 1961
+1936	exports	Exports	1360	million roubles a year	ours	high	310.5 million gold roubles (PROKOP) times 4.38
+1937	exports	Exports	1728.6	million roubles a year	PROKOP	high	From the yearbooks of Soviet trade
+1938	exports	Exports	1331.9	million roubles a year	PROKOP	high	
+1939	exports	Exports	612	million roubles a year	ours	high	103.9 million roubles of 1961 (TRADE_66), turned into dollars at 0.90 and into roubles at 5.30; 412.0 from January to July (PROKOP)
+1940	exports	Exports	1412	million roubles a year	ours	high	239.7 million roubles of 1961 (TRADE_66), turned as for 1939. Half went to Germany
+1935	imports	Imports	1057	million roubles a year	ours	high	241.4 million gold roubles (SOC36) times 4.38
+1936	imports	Imports	1353	million roubles a year	ours	high	308.8 million gold roubles (PROKOP) times 4.38
+1937	imports	Imports	1341.3	million roubles a year	PROKOP	high	
+1938	imports	Imports	1422.9	million roubles a year	PROKOP	high	
+1939	imports	Imports	986	million roubles a year	ours	high	167.5 million roubles of 1961 (TRADE_66), turned as for exports; 573.2 from January to July (PROKOP)
+1940	imports	Imports	1446	million roubles a year	ours	high	245.5 million roubles of 1961 (TRADE_66), turned as for exports
+1935	rate	Roubles to the dollar, official	5.03	roubles a dollar	LON_SY40	medium	3 French francs a rouble, the rate fixed in November 1935 (LON_SY40), at 15.15 francs a dollar; until then the old gold rouble at 1.15 a dollar was the unit of trade. For trade only: at home a rouble bought far less, so the money of the forces cannot be turned into dollars with it
+1936	rate	Roubles to the dollar, official	5.03	roubles a dollar	STJB57	medium	100 roubles stood at 19.90 dollars (STJB57); from 28 October 4.25 French francs a rouble. For trade only: at home a rouble bought far less, so the money of the forces cannot be turned into dollars with it
+1937	rate	Roubles to the dollar, official	5.30	roubles a dollar	LON_SY40	high	Fixed on 19 July 1937 (LON_SY40). For trade only: at home a rouble bought far less, so the money of the forces cannot be turned into dollars with it
+1938	rate	Roubles to the dollar, official	5.30	roubles a dollar	LON_SY40	high	LON_SY40. For trade only: at home a rouble bought far less, so the money of the forces cannot be turned into dollars with it
+1939	rate	Roubles to the dollar, official	5.30	roubles a dollar	LON_SY40	high	LON_SY40. For trade only: at home a rouble bought far less, so the money of the forces cannot be turned into dollars with it
+1940	rate	Roubles to the dollar, official	5.30	roubles a dollar	LON_SY40	high	Kept until 1950, the later years from memory. For trade only: at home a rouble bought far less, so the money of the forces cannot be turned into dollars with it
+1935	exports.dollars	Exports in dollars of 1935 to 1940	320	million dollars a year	ours	medium	288.1 million roubles of 1961 (TRADE_66) at 0.90 a dollar
+1936	exports.dollars	Exports in dollars of 1935 to 1940	270	million dollars a year	ours	medium	243.3 million roubles of 1961 (TRADE_66) at 0.90 a dollar
+1937	exports.dollars	Exports in dollars of 1935 to 1940	328	million dollars a year	ours	medium	295.1 million roubles of 1961 (TRADE_66) at 0.90 a dollar
+1938	exports.dollars	Exports in dollars of 1935 to 1940	255	million dollars a year	ours	medium	229.8 million roubles of 1961 (TRADE_66) at 0.90 a dollar
+1939	exports.dollars	Exports in dollars of 1935 to 1940	115	million dollars a year	ours	medium	103.9 million roubles of 1961 (TRADE_66) at 0.90 a dollar
+1940	exports.dollars	Exports in dollars of 1935 to 1940	266	million dollars a year	ours	medium	239.7 million roubles of 1961 (TRADE_66) at 0.90 a dollar
+1935	imports.dollars	Imports in dollars of 1935 to 1940	210	million dollars a year	ours	medium	189.3 million roubles of 1961 (TRADE_66) at 0.90 a dollar
+1936	imports.dollars	Imports in dollars of 1935 to 1940	269	million dollars a year	ours	medium	242.1 million roubles of 1961 (TRADE_66) at 0.90 a dollar
+1937	imports.dollars	Imports in dollars of 1935 to 1940	254	million dollars a year	ours	medium	228.6 million roubles of 1961 (TRADE_66) at 0.90 a dollar
+1938	imports.dollars	Imports in dollars of 1935 to 1940	273	million dollars a year	ours	medium	245.3 million roubles of 1961 (TRADE_66) at 0.90 a dollar
+1939	imports.dollars	Imports in dollars of 1935 to 1940	186	million dollars a year	ours	medium	167.5 million roubles of 1961 (TRADE_66) at 0.90 a dollar
+1940	imports.dollars	Imports in dollars of 1935 to 1940	273	million dollars a year	ours	medium	245.5 million roubles of 1961 (TRADE_66) at 0.90 a dollar
+1935	exports.r1961	exports	288.1	million roubles of 1961 a year	TRADE_66	high	From accounts.tsv
+1936	exports.r1961	exports	243.3	million roubles of 1961 a year	TRADE_66	high	From accounts.tsv
+1937	exports.r1961	exports	295.1	million roubles of 1961 a year	TRADE_66	high	From accounts.tsv
+1938	exports.r1961	exports	229.8	million roubles of 1961 a year	TRADE_66	high	From accounts.tsv
+1939	exports.r1961	exports	103.9	million roubles of 1961 a year	TRADE_66	high	From accounts.tsv
+1940	exports.r1961	exports	239.7	million roubles of 1961 a year	TRADE_66	high	From accounts.tsv
+1935	imports.r1961	imports	189.3	million roubles of 1961 a year	TRADE_66	high	From accounts.tsv
+1936	imports.r1961	imports	242.1	million roubles of 1961 a year	TRADE_66	high	From accounts.tsv
+1937	imports.r1961	imports	228.6	million roubles of 1961 a year	TRADE_66	high	From accounts.tsv
+1938	imports.r1961	imports	245.3	million roubles of 1961 a year	TRADE_66	high	From accounts.tsv
+1939	imports.r1961	imports	167.5	million roubles of 1961 a year	TRADE_66	high	From accounts.tsv
+1940	imports.r1961	imports	245.5	million roubles of 1961 a year	TRADE_66	high	From accounts.tsv
+1935	trade.germany.r1961	trade_with_germany	68.8	million roubles of 1961 a year	TRADE_66	high	From accounts.tsv. Both ways together
+1936	trade.germany.r1961	trade_with_germany	76.1	million roubles of 1961 a year	TRADE_66	high	From accounts.tsv. Both ways together
+1937	trade.germany.r1961	trade_with_germany	52.2	million roubles of 1961 a year	TRADE_66	high	From accounts.tsv. Both ways together
+1938	trade.germany.r1961	trade_with_germany	26.0	million roubles of 1961 a year	TRADE_66	high	From accounts.tsv. Both ways together
+1939	trade.germany.r1961	trade_with_germany	20.0	million roubles of 1961 a year	TRADE_66	high	From accounts.tsv. Both ways together
+1940	trade.germany.r1961	trade_with_germany	196.3	million roubles of 1961 a year	TRADE_66	high	From accounts.tsv. Both ways together
+1938	import.machinery.r1961	imports.machinery	84.7	million roubles of 1961 a year	TRADE_66	high	From accounts.tsv. Machines and equipment. 1938 most from Britain and America, 1940 from America and Germany
+1939	import.machinery.r1961	imports.machinery	64.9	million roubles of 1961 a year	TRADE_66	high	From accounts.tsv. Machines and equipment. 1938 most from Britain and America, 1940 from America and Germany
+1940	import.machinery.r1961	imports.machinery	79.6	million roubles of 1961 a year	TRADE_66	high	From accounts.tsv. Machines and equipment. 1938 most from Britain and America, 1940 from America and Germany
+1936-01-01	gold	Gold and foreign exchange of the State Bank	4370	million roubles	ours	medium	745.6 tonnes at 35 dollars an ounce, 839 million dollars, and 35 million gold roubles of foreign exchange, 30 million dollars, at 5.03
+1936-01-01	gold.tonnes	Gold of the State Bank	745.6	tonnes	LON_SY40	high	1 October 1935: 963 million gold roubles of 0.774234 grams, as told to the League of Nations. accounts.tsv has 626 for January 1935 carried on, which fits the 822 million (636 tonnes) of July 1934. What the Treasury held besides is not known. STJB57 has the same weight, 2,081.1 million Reichsmarks
+1936-12-31	gold.tonnes	Gold of the State Bank	338.5	tonnes	LON_SY40	high	End of 1936: 1,906 million roubles, now at 0.1776 grams. STJB57 and STJB58 have the same weight, 944.5 million Reichsmarks at 2,790 a kilogramme, and only repeat it for 1937 and 1938: the bank published nothing after that. More than half had gone, part of it perhaps only moved off its books
+1936-11-05	gold.from_spain	gold.from_spain	510	tonnes	WP_GOLD	medium	From accounts.tsv. For safe keeping and in payment of arms; used up by early 1938 by the Soviet account (KOWALSKY). The day from memory
+1936-01-01	debt.abroad	Debt from foreign trade	608	million roubles	ours	high	139 million gold roubles on 1 October 1935 (PLAN36, PROKOP) times 4.38; 1,400 million gold roubles at the end of 1931
+1936-10-01	debt.abroad	Debt from foreign trade	377	million roubles	ours	high	86 million gold roubles on 1 October 1936 (PROKOP) times 4.38. The state had all but paid its debts
+1935	loan	Germany: credit for goods, April 1935	200	million Reichsmarks	PLAN36	high	Little used at first; repaid from 1940 on
+1935-06	loan	Czechoslovakia: loan, June 1935	250	million crowns	PLAN36	high	
+1936-07	loan	Britain: orders guaranteed by the Treasury, July 1936	10	million pounds	HC_RU36	high	For goods made in Britain; 3.77 million guaranteed by November 1938
+1939-08	loan	Germany: credit for goods, 19 August 1939	200	million Reichsmarks	AVALON_CR39	high	For machines, over seven years at 5 per cent, half of one per cent paid back in secret; to be paid in raw materials. The trade treaty of February 1940 asked for deliveries worth 650 million in a year, see agreement.germany.deliver in accounts.tsv
+1938-01-01	loan.given.china	credit.china	250	million dollars	WP_ZET	medium	From accounts.tsv. Three loans, 1938 and 1939, paid in tea, wool, leather and metals
+1935	budget.forces	budget_forces	8174	million roubles a year	HARRISON_D	high	From accounts.tsv. Spent. Table 1. In 1935 prices rose when bread came off the ration
+1936	budget.forces	budget_forces	14858	million roubles a year	HARRISON_D	high	From accounts.tsv
+1937	budget.forces	budget_forces	17481	million roubles a year	HARRISON_D	high	From accounts.tsv
+1938	budget.forces	budget_forces	23200	million roubles a year	HARRISON_D	high	From accounts.tsv
+1939	budget.forces	budget_forces	39200	million roubles a year	HARRISON_D	high	From accounts.tsv
+1940	budget.forces	budget_forces	56752	million roubles a year	HARRISON_D	high	From accounts.tsv
+1941	budget.forces	Spent on the forces	83000	million roubles a year	NKVOV	high	Of 191,400 for the whole budget. accounts.tsv had no figure
+1941	budget.forces.plan	PLAN: money for army and navy	70900	million roubles a year	ZVEREV44	high	The budget passed in February 1941, a third of the whole
+1936	budget.forces.arms	budget_forces.arms	4558	million roubles a year	HARRISON_D	high	From accounts.tsv. Of the money of 1936: arms and equipment, spent. Table 7
+1937	budget.forces.arms	budget_forces.arms	5658	million roubles a year	HARRISON_D	high	From accounts.tsv. Table 7
+1935	budget.state	budget_total	73572	million roubles a year	HARRISON_D	high	From accounts.tsv. Table 1
+1936	budget.state	budget_total	92480	million roubles a year	HARRISON_D	high	From accounts.tsv. Table 1
+1937	budget.state	budget_total	106238	million roubles a year	HARRISON_D	high	From accounts.tsv. Table 1
+1938	budget.state	budget_total	124039	million roubles a year	HARRISON_D	high	From accounts.tsv. Table 1
+1939	budget.state	budget_total	153299	million roubles a year	HARRISON_D	high	From accounts.tsv. Table 1
+1940	budget.state	budget_total	174350	million roubles a year	HARRISON_D	high	From accounts.tsv. Table 1
+1941	budget.state	The whole budget, spent	191400	million roubles a year	NKVOV	high	Income 177,000
+# ==== 5. Brought in and sold
+1935	import.rubber	Natural rubber	38.3	thousand tonnes a year	SOC36	high	From Malaya and the Dutch Indies, bought through London and Amsterdam; the sellers from memory
+1936	import.rubber	Natural rubber	31.5	thousand tonnes a year	MISHUSTIN	high	STJB57 has 31
+1937	import.rubber	Natural rubber	30.9	thousand tonnes a year	MISHUSTIN	high	STJB57 has 31
+1938	import.rubber	imports.rubber	27.3	thousand tonnes a year	TRADE_66	high	From accounts.tsv. Natural rubber; the country also makes its own
+1939	import.rubber	imports.rubber	30.7	thousand tonnes a year	TRADE_66	high	From accounts.tsv. Natural rubber; the country also makes its own
+1940	import.rubber	imports.rubber	18.2	thousand tonnes a year	TRADE_66	high	From accounts.tsv. Natural rubber; the country also makes its own
+1935	import.copper	Raw copper	29.6	thousand tonnes a year	SOC36	high	A quarter of what the country used; 32.2 with sheet and wire
+1936	import.copper	Raw copper	45.2	thousand tonnes a year	MISHUSTIN	high	
+1938	import.copper	imports.copper	82.2	thousand tonnes a year	TRADE_66	high	From accounts.tsv
+1939	import.copper	imports.copper	35.7	thousand tonnes a year	TRADE_66	high	From accounts.tsv
+1940	import.copper	imports.copper	70.0	thousand tonnes a year	TRADE_66	high	From accounts.tsv
+1935	import.tin	Tin	7.4	thousand tonnes a year	SOC36	high	The country smelted next to none
+1938	import.tin	imports.tin	11.1	thousand tonnes a year	TRADE_66	high	From accounts.tsv
+1939	import.tin	imports.tin	8.2	thousand tonnes a year	TRADE_66	high	From accounts.tsv
+1940	import.tin	imports.tin	6.6	thousand tonnes a year	TRADE_66	high	From accounts.tsv
+1935	import.lead	Lead	30.9	thousand tonnes a year	SOC36	high	
+1938	import.lead	imports.lead	41.8	thousand tonnes a year	TRADE_66	high	From accounts.tsv
+1939	import.lead	imports.lead	15.0	thousand tonnes a year	TRADE_66	high	From accounts.tsv
+1940	import.lead	imports.lead	10.3	thousand tonnes a year	TRADE_66	high	From accounts.tsv
+1935	import.nickel	Nickel	5.6	thousand tonnes a year	SOC36	high	4.3 in 1934. From 1934 on works in the Urals, later Norilsk and Monchegorsk, built by prisoners of the NKVD (HOOVER_KHL)
+1935	import.steel	Iron and steel, not worked up	253.8	thousand tonnes a year	SOC36	high	137.5 of pipes, wire and other iron goods besides. Germany sold most of it. MISHUSTIN has 210 of rolled steel, 2 per cent of use
+1937	import.steel	Iron and steel with goods made of it	245	thousand tonnes a year	PROKOP	medium	Wider than the rows of 1938 on, which are rolled steel alone; 146 on the wider count in 1938
+1938	import.steel	imports.rolled_steel	88.5	thousand tonnes a year	TRADE_66	high	From accounts.tsv
+1939	import.steel	imports.rolled_steel	45.8	thousand tonnes a year	TRADE_66	high	From accounts.tsv
+1940	import.steel	imports.rolled_steel	42.3	thousand tonnes a year	TRADE_66	high	From accounts.tsv
+1935	import.coal	Coal	0.04	thousand tonnes a year	SOC36	high	36 tonnes: nothing
+1937	import.coal	Coal and coke	12	thousand tonnes a year	PROKOP	medium	
+1938	import.coal	Coal	0	thousand tonnes a year	TRADE_66	high	No entry in the table
+1939	import.coal	Coal	0	thousand tonnes a year	TRADE_66	medium	No entry in the table
+1940	import.coal	Coal	3414	thousand tonnes a year	TRADE_66	high	The table names no seller; Germany, under the treaty of February 1940, from memory
+1938	import.ore	Iron ore	0	thousand tonnes a year	TRADE_66	medium	The table names no iron ore among what was brought in; it has a sum of money for metal ores as a whole. The country sold a little iron ore in 1938
+1939	import.ore	Iron ore	0	thousand tonnes a year	TRADE_66	medium	The table names no iron ore among what was brought in; it has a sum of money for metal ores as a whole. The country sold a little iron ore in 1938
+1940	import.ore	Iron ore	0	thousand tonnes a year	TRADE_66	medium	The table names no iron ore among what was brought in; it has a sum of money for metal ores as a whole. The country sold a little iron ore in 1938
+1938	import.oil	imports.oil_products	141.5	thousand tonnes a year	TRADE_66	high	From accounts.tsv. Almost all from the United States: petrol and oils for aircraft that are not made at home
+1939	import.oil	imports.oil_products	76.3	thousand tonnes a year	TRADE_66	high	From accounts.tsv. Almost all from the United States: petrol and oils for aircraft that are not made at home
+1940	import.oil	imports.oil_products	68.5	thousand tonnes a year	TRADE_66	high	From accounts.tsv. Almost all from the United States: petrol and oils for aircraft that are not made at home
+1941	import.oil	Petrol for aircraft from the United States, June to October	142	thousand tonnes in five months	FUEL_LJ	low	156,335 short tons, 22.8 of the 142 above 99 octane. What came in before the war was not found
+1935	import.grain	Grain	15.3	thousand tonnes a year	SOC36	high	Rice, 39.0, not counted
+1938	import.grain	Wheat	128.7	thousand tonnes a year	TRADE_66	high	The seller is not in the table
+1939	import.grain	Wheat	154.5	thousand tonnes a year	TRADE_66	high	
+1940	import.grain	Wheat	85.8	thousand tonnes a year	TRADE_66	high	
+1941	import.aircraft	Aircraft landed at Archangel	699	aircraft, to December 1941	HILL_LL	medium	British and American fighters most of all; also 466 British tanks by the end of the year, of 750 promised
+1935	export.oil	Crude oil and products	3334	thousand tonnes a year	STJB57	high	Added up by us: crude 207, petrol 658, kerosene 416, fuel oil 1,745, lubricating oil 308
+1936	export.oil	Crude oil and products	2643	thousand tonnes a year	STJB57	high	Added up by us: crude 167, petrol 419, kerosene 383, fuel oil 1,421, lubricating oil 253
+1938	export.oil	exports.oil	1400	thousand tonnes a year	TRADE_66	high	From accounts.tsv. Oil and products, rounded in the source
+1939	export.oil	exports.oil	500	thousand tonnes a year	TRADE_66	high	From accounts.tsv. Oil and products, rounded in the source
+1940	export.oil	exports.oil	900	thousand tonnes a year	TRADE_66	high	From accounts.tsv. Oil and products, rounded in the source
+1938	export.oil.germany	exports.oil_to_germany	26.4	thousand tonnes a year	TRADE_66	high	From accounts.tsv. Oil products
+1939	export.oil.germany	exports.oil_to_germany	3.2	thousand tonnes a year	TRADE_66	high	From accounts.tsv. Oil products
+1940	export.oil.germany	exports.oil_to_germany	657.4	thousand tonnes a year	TRADE_66	high	From accounts.tsv. Oil products
+1935	export.grain	Wheat, rye, barley and oats	1506	thousand tonnes a year	STJB57	high	Added up by us: 719, 43, 588 and 156. PLAN36 has more than 1,500
+1936	export.grain	Wheat, rye, barley and oats	321	thousand tonnes a year	STJB57	high	58, 106, 105 and 52, after a bad harvest
+1937	export.grain	Wheat, rye, barley and oats	1277	thousand tonnes a year	STJB57	high	846, 204, 221 and 6
+1938	export.grain	exports.grain	2100	thousand tonnes a year	TRADE_66	medium	From accounts.tsv. Without cereals for groats, rounded in the source; read from a poor scan
+1939	export.grain	exports.grain	300	thousand tonnes a year	TRADE_66	medium	From accounts.tsv. Without cereals for groats, rounded in the source; read from a poor scan
+1940	export.grain	exports.grain	1200	thousand tonnes a year	TRADE_66	medium	From accounts.tsv. Without cereals for groats, rounded in the source; read from a poor scan
+1935	export.coal	Coal	2182	thousand tonnes a year	STJB57	high	
+1936	export.coal	Coal	1802	thousand tonnes a year	STJB57	high	
+1937	export.coal	Coal	1273	thousand tonnes a year	STJB57	high	
+1938	export.coal	Coal and coke	400	thousand tonnes a year	TRADE_66	medium	Rounded in the source; 427 by PROKOP
+1939	export.coal	Coal and coke	200	thousand tonnes a year	TRADE_66	medium	Rounded in the source
+1935	export.steel	Iron and steel, with pig iron and rails	382	thousand tonnes a year	MISHUSTIN	high	
+1936	export.steel	Iron and steel, with pig iron and rails	785	thousand tonnes a year	MISHUSTIN	high	Pig iron most of all
+1937	export.steel	Iron and steel, with pig iron and rails	236	thousand tonnes a year	MISHUSTIN	high	
+1938	export.steel	Iron and steel with goods made of it	74	thousand tonnes a year	PROKOP	medium	
+1938	export.manganese	exports.manganese_ore	446	thousand tonnes a year	TRADE_66	high	From accounts.tsv
+1939	export.manganese	exports.manganese_ore	447	thousand tonnes a year	TRADE_66	high	From accounts.tsv
+1940	export.manganese	exports.manganese_ore	263	thousand tonnes a year	TRADE_66	high	From accounts.tsv
+1937-09-14	export.aircraft.china	sent.aircraft_to_china	225	aircraft	WP_ZET	medium	From accounts.tsv. The first order: 62 I-15, 93 I-16, 62 bombers, 8 trainers. The day from memory
+# ==== 6. In store, and what the forces had, at both starts
+1939-09-01	stock.oil	Oil held by the state reserve and by the army	1300	thousand tonnes	ours	low	Not a count of the country. State reserve about 1,050: half of the 1,584 of products and 501 of crude of January 1941, because the reserves as a whole went from 4,000 to 7,600 million roubles in the year and a half before the war (VOV12). Army about 290, its level of July 1940. What the depots of the civil economy held was not found
+1940-07-01	stock.oil.army	Fuel and lubricants in the mobilisation store of the army	286.9	thousand tonnes	RKKA_SPV	high	Enough for half a month of war by the army's own word, when Voroshilov handed over to Timoshenko in May 1940 (ACT40)
+1941-04-01	stock.oil.army	Fuel and lubricants in the mobilisation store of the army	1088.4	thousand tonnes	RKKA_SPV	high	1,236.6 were planned. Much of it lay far inland for want of depots near the border
+1941-01-01	stock.oil.reserve	State reserve: oil products and crude	2084.9	thousand tonnes	ROSREZERV	medium	1,583.7 of products and 501.2 of crude. VOV12 has 1.6 million tonnes
+1939-09-01	stock.steel	Rolled steel in the state reserve	135	thousand tonnes	ours	low	203.7 in January 1941, twice the store of January 1939 (VOV12); on the line between. Three days of what was made; what the works themselves held was not found
+1941-01-01	stock.steel.reserve	Rolled steel in the state reserve	203.7	thousand tonnes	VOV12	high	Pig iron 177.0, five times the store of January 1939
+1939-09-01	stock.copper	Copper in the state reserve	36	thousand tonnes	ours	low	54.2 in January 1941 (ROSREZERV), somewhat more than twice the store of January 1939 (VOV12); on the line between
+1941-01-01	stock.copper.reserve	Copper in the state reserve	54.2	thousand tonnes	ROSREZERV	medium	Tin 4.7, nickel 3.7, aluminium 3.7, zinc 12.2, rubber 3.0
+1936-01-01	stock.grain	Grain held by the state	9420	thousand tonnes	WHEAT46_S	low	1 July 1936, the lowest day of the year, before the harvest; the highest of the decade. In January, half a year after the harvest, more lay in store. Seen only as an extract of a search
+1939-09-01	stock.grain	Grain held by the state	7970	thousand tonnes	ours	low	4,144 with the commissariat that bought it on 1 July 1939 (POPOV40) and 4,322 in the state reserve in January 1940 (POPOV98), less 495 counted in both. The harvest of 1939 comes on top. WHEAT46_S has 5 to 6 million for all the state held in 1939. Two stores counted half a year apart
+1940-01-01	stock.grain.reserve	Grain in the state and mobilisation reserve	4322.3	thousand tonnes	POPOV98	high	
+1940-07-01	stock.grain.reserve	Grain in the state and mobilisation reserve	3975.4	thousand tonnes	POPOV98	high	
+1941-01-01	stock.grain.reserve	Grain in the state and mobilisation reserve	5876.4	thousand tonnes	POPOV98	high	ROSREZERV has the same 5,876 for January 1941; VOV12 has 6,162 with flour and fodder
+1941-07-01	stock.grain.reserve	Grain in the state and mobilisation reserve	5230.2	thousand tonnes	POPOV98	high	
+1942-01-01	stock.grain.reserve	Grain in the state and mobilisation reserve	6327.9	thousand tonnes	POPOV98	high	
+1936-01-01	stock.shells	Shells for guns of all kinds	21000	thousand rounds	ours	low	Between 18,700 and 22,700: 29,799 expected for 1 January 1938 (GAU77 table 10), or 25,800 if that counted the plan of 1937 as met, less the 10,124 of 1936 and 1937, and about 1,500 a year fired at practice put back. Most of it old, for guns of 76 and 122 mm; some went to Spain
+1938-01-01	stock.shells	Shells for guns of all kinds	29799	thousand rounds	GAU77	medium	What was expected for the day, with the deliveries planned for 1937 (note under the table): if 8,840 were counted and 4,889 came, the true store was near 25,800. 28 per cent of the 107,600 that the army wanted: small 6,691, medium 22,980, large 128
+1939-09-01	stock.shells	Shells for guns of all kinds	45000	thousand rounds	ours	low	Between two reckonings. Forward: 25,800 to 29,800 in January 1938, the 12,434 of 1938 and two thirds of the 16,838 of 1939 (GAU77), less practice and what was fired at Khasan and Khalkhin Gol: 46,000 to 50,000. Back from the 60,510 of June 1941: 33,000 and what was fired in Poland, in Finland and at practice, not known to us. In weight some 790 thousand tonnes, by the 17.5 kg a round of June 1941
+1941-06-22	stock.shells	Shells for guns of all kinds	60510	thousand rounds	GAU77	high	1 June 1941; 59 per cent of what was wanted. 64,200 wagons of 16.5 tonnes, 1,059 thousand tonnes
+1941-12-31	stock.shells	Shells for field guns	42005	thousand rounds	GAU77	high	Without those against aircraft; 55,458 on 22 June, 16,566 came in, 30,019 were fired or lost
+1936-01-01	held.tanks	Tanks and tankettes	13339	tanks	TANKS13	medium	10,180 a year before, 17,280 a year after; the same table has 21,110 for 1939 as MELT does. Tankettes and amphibians are in it. accounts.tsv has 8,000 (OOB), added up without them
+1939-01-01	held.tanks	tanks_held	21100	tanks	MELT	high	From accounts.tsv. Table 40
+1939-09-01	held.tanks	tanks_held	21110	tanks	MELT	high	From accounts.tsv. Summer 1939, table 4
+1941-06-22	held.tanks	tanks_held	22600	tanks	KRIVOSHEEV	high	From accounts.tsv. 500 heavy, 900 medium, 21,200 light. 20,500 lost in the year. MELT table 40 has 25,700 in all
+1941-12-31	held.tanks	tanks_held	7700	tanks	KRIVOSHEEV	high	From accounts.tsv. 6,300 of them light
+1936-01-01	held.aircraft.combat	Combat aircraft of the army	5000	aircraft	ours	low	6,246 on 1 December 1936 (ALKSNIS36), of which 4,048 fighters, bombers and ground attack, less the 1,832 delivered in 1936 and the old ones struck off put back, about 600. For January 1935 5,893 of all kinds are given (KHAZANOV_S). Only 966 of those of December 1936 were held to be modern
+1939-09-01	held.aircraft.combat	Combat aircraft of the army	8900	aircraft	ours	low	7,714 on 1 January (MELT table 28); the whole air force without the navy went from 10,397 in April to 11,167 in July and 12,677 in October; the count of January raised by 15 per cent for that. The navy is not in it
+1939-01-01	held.aircraft.combat	aircraft_held	7714	combat aircraft	MELT	high	From accounts.tsv. Without schools and navy, table 28
+1941-06-22	held.aircraft.combat	aircraft_held	20000	combat aircraft	KRIVOSHEEV	high	From accounts.tsv. And 12,100 others. 17,900 combat aircraft lost in the year, 10,300 of them in the air
+1941-12-31	held.aircraft.combat	aircraft_held	12000	combat aircraft	KRIVOSHEEV	high	From accounts.tsv
+1937-01-01	held.aircraft.all	aircraft_held	10742	aircraft	MELT	high	From accounts.tsv. With schools and navy, table 28. 4,688 on 1 January 1934
+1939-07-01	held.aircraft.all	aircraft_held	11167	aircraft	MELT	high	From accounts.tsv. Table 28, with schools, without the navy; 10,397 in April, 12,677 on 1 October (table 29). The 10,742 of January 1937 count the navy
+1936-01-01	held.guns.field	Field, mountain and heavy guns	15000	guns	ours	low	GAU77 table 10: 18,705 medium and 366 large expected for 1 January 1938 with the deliveries planned for 1937, less some 1,000 against aircraft, less 3,245 delivered in 1936 and 1937 and some 200 of these against aircraft. Less than four in ten were still old pieces from before 1917 that had not been rebuilt
+1939-09-01	held.guns.field	Field, mountain and heavy guns	21900	guns	ours	low	Reckoned back from the 30,843 of 1 January 1941 (GAU77 table 15) by the 6,766 of 1940 and a third of the 6,555 of 1939. Reckoned forward from 1938 it is 26,700: guns were lost in Finland, sent to Spain and China, and struck off. The two differ by a fifth, so the truth lies between them
+1941-01-01	held.guns.field	Field, mountain and heavy guns	30843	guns	GAU77	high	Table 15; 7,197 of 122 mm howitzers, 8,513 of the 76 mm divisional gun
+1936-01-01	held.guns.antitank	Anti-tank guns of 45 mm	1800	guns	ours	low	About 3,000 in December 1936 (ARTREP36) less some 1,200 made in the year
+1939-09-01	held.guns.antitank	Anti-tank guns of 45 mm	10900	guns	ours	medium	Reckoned back from the 14,900 of 1 January 1941 (GAU77 table 15) by the 2,480 of 1940 and a third of the 4,536 of 1939
+1941-01-01	held.guns.antitank	Anti-tank guns of 45 mm	14900	guns	GAU77	high	7,653 of them of the older model of 1932
+1939-09-01	held.guns.antiaircraft	Anti-aircraft guns of 76 mm	3060	guns	ours	medium	Reckoned back from the 6,075 of 1 January 1941 by the 2,444 of 1940 and a third of the 1,726 of 1939 (GAU77). No light ones yet
+1941-01-01	held.guns.antiaircraft	Anti-aircraft guns, 37 to 85 mm	6075	guns	GAU77	high	544 of 37 mm, 4,571 of 76 mm, 960 of 85 mm
+1939-01-01	held.guns.mortars	guns_and_mortars_held	55800	guns and mortars	MELT	high	From accounts.tsv. Table 40
+1939-09-01	held.guns.mortars	guns_and_mortars_held	55790	guns and mortars	MELT	high	From accounts.tsv. Summer 1939, table 4
+1941-06-22	held.guns.mortars	guns_and_mortars_held	112800	guns and mortars	KRIVOSHEEV	high	From accounts.tsv. 101,100 lost in the year
+1941-12-31	held.guns.mortars	guns_and_mortars_held	70100	guns and mortars	KRIVOSHEEV	high	From accounts.tsv
+1941-06-22	held.rifles	rifles_held	7740	thousand rifles	KRIVOSHEEV	high	From accounts.tsv. Table 186. 5,550,000 lost by the end of the year, 1,570,000 came in
+1941-06-22	held.machine_guns	machine_guns_held	248.9	thousand machine guns	KRIVOSHEEV	high	From accounts.tsv. Light 170.4, heavy 76.3, large calibre 2.2; 190,800 lost in the year
+1936-01-01	held.trucks.army	Motor vehicles of the army	35300	vehicles	ARMFORC	low	35,303 in 1935, cars with them; the day is not given and no archive is named
+1937-01-01	held.trucks.army	Motor vehicles of the army	40000	vehicles	ARMFORC	low	Rounded in the source. In war the army counted on taking vehicles from farms and works
+1941-06-22	held.trucks.army	vehicles_held	272600	lorries and cars	KRIVOSHEEV	high	From accounts.tsv. 159,000 lost in the year, 204,900 came in, most from farms and works
+1937	held.trucks	Lorries in the whole country	348100	vehicles	DYN51	high	Of 431,800 motor vehicles. The army's own are not in it
+1940	held.trucks	Lorries in the whole country	655700	vehicles	DYN51	high	Of 815,400 motor vehicles; 760,000 of all kinds in 1938 (SOC39)
+# ==== 7. Harvest, bread, railways. Grain as brought in; the state published the crop standing in the field, a fifth to a half more
+1935	harvest.grain	All grain and pulses	75000	thousand tonnes a year	GRAIN_IST	high	The state said 90.1 million at the time
+1936	harvest.grain	All grain and pulses	55800	thousand tonnes a year	GRAIN_IST	medium	The state said 82.7 million at the time. A drought; in places people starved in the winter (KORNILOV)
+1937	harvest.grain	All grain and pulses	97400	thousand tonnes a year	GRAIN_IST	high	The state said 120.3 million at the time
+1938	harvest.grain	All grain and pulses	73600	thousand tonnes a year	GRAIN_IST	high	The state said 95.0 million at the time
+1939	harvest.grain	All grain and pulses	73200	thousand tonnes a year	GRAIN_IST	high	The state said 101.0 million at the time
+1940	harvest.grain	All grain and pulses	95600	thousand tonnes a year	GRAIN_IST	high	The state said 118.8 million at the time (DYN51); 95.5 in NKVOV. With the annexed lands
+1941	harvest.grain	All grain and pulses	55900	thousand tonnes a year	NKVOV	high	What could still be brought in; 29,700 in 1942
+1935	collected.grain	Grain taken or bought by the state from the farms	24630	thousand tonnes a year	POPOV18	medium	1,503.8 million poods of 16.38 kg, farm year 1935/36. From a list that runs 2 to 5 million below the other counts in 1937 to 1940, perhaps without what was bought
+1936	collected.grain	Grain taken or bought by the state from the farms	22430	thousand tonnes a year	POPOV18	medium	1,369.3 million poods of 16.38 kg, farm year 1936/37. From the same list as 1935, so probably too low by some 4 million
+1937	collected.grain	Grain taken or bought by the state from the farms	31938	thousand tonnes a year	DYN51	high	Farm year 1937/38, p. 193. The ministry gave the lower number in 1947: 26,690 (POPOV18)
+1938	collected.grain	Grain taken or bought by the state from the farms	29101	thousand tonnes a year	POPOV40	high	Taken and bought, farm year 1938/39, table 10. The ministry gave the lower number in 1947: 24,510 (POPOV18)
+1939	collected.grain	Grain taken or bought by the state from the farms	30803	thousand tonnes a year	POPOV40	high	Taken and bought, farm year 1939/40, table 10. The ministry gave the lower number in 1947: 26,950 (POPOV18)
+1940	collected.grain	Grain taken or bought by the state from the farms	36446	thousand tonnes a year	DYN51	high	Farm year 1940/41, p. 193; 36,205 by POPOV40. The ministry gave the lower number in 1947: 34,690 (POPOV18)
+1941	collected.grain	Grain taken or bought by the state from the farms	23880	thousand tonnes a year	POPOV18	medium	1,458.0 million poods of 16.38 kg, farm year 1941/42. 24,600 taken and bought from July to December by POPOV40
+1936-01-01	need.grain	Grain used in a year, with seed and fodder	72000	thousand tonnes a year	ours	low	Mean harvest of 1933 to 1937, 72.9 million, less about 1.0 sold abroad. The towns, the army and the works needed 23 to 25 million of it from the state
+1939-09-01	need.grain	Grain used in a year, with seed and fodder	75000	thousand tonnes a year	ours	low	Harvests of 1938 and 1939, 73.4 million on the mean, and about 2 taken from the stores, less what was sold. The state gave out 33.7 million in 1939/40, 22.1 for flour and groats (POPOV40)
+1936-01-01	ration	Bread and food without cards	0	grams of bread a day	MSU_BREAD	high	0 means no ration. Bread cards ended on 1 January 1935, the others in October 1935
+1939-09-01	ration	Bread and food without cards	0	grams of bread a day	ours	medium	0 means no ration by law. Queues and local limits came in the winter of 1939/40
+1941-07	ration	Bread for workers in Leningrad	800	grams a day	RATION41_S	low	Cards from 18 July 1941, in Moscow too. In Leningrad 250 for workers and 125 for everybody else from 20 November to 25 December (WP_LENINGRAD). Seen as an extract of a search
+1936-01-01	railway.wagons	Goods wagons in use, two-axle units	536600	wagons	SOC36	high	Mean of 1935, by the day. 85,294 were built in that year. A four-axle wagon counts as two
+1939-09-01	railway.wagons	Goods wagons in use, two-axle units	680000	wagons	ours	medium	Between 660 in 1938, reckoned from about 88 thousand loaded a day and a turn of 7.52 days (SOC39), and 715 in 1940 (KOVALEV). In the annexed lands up to 120,000 wagons of the narrower gauge were taken in 1939 and 1940
+1940	railway.wagons	Goods wagons, two-axle units	715000	wagons	KOVALEV	high	30,880 built in 1940 (NKVOV), as wagons
+1936-01-01	railway.locomotives	Locomotives	22100	locomotives	STJB58	high	End of 1935; 15,900 at work on the mean of the year (SOC36)
+1939-09-01	railway.locomotives	Locomotives	25115	locomotives	RSWORLD_S	medium	1939, the day not given. 23,700 at the end of 1937 (STJB58), more than 26,000 in 1940 (KOVALEV). Seen only as an extract of a search
+1935	railway.loaded	Wagons loaded in a day, two-axle units	68.1	thousand wagons a day	SOC36	high	
+1937	railway.loaded	Wagons loaded in a day, two-axle units	89.8	thousand wagons a day	DYN51	high	
+1940	railway.loaded	Wagons loaded in a day, two-axle units	97.9	thousand wagons a day	DYN51	high	
+1941	railway.loaded	Wagons loaded in a day, two-axle units	85.0	thousand wagons a day	NKVOV	high	42.6 in 1942
+# ==== 8. By region, per cent of the country. Moscow: the centre of Russia without Gorky; Leningrad: the north-west and north; Donets and Dnieper: Ukraine, Rostov (town: Stalino) and the Crimea; the Volga: Gorky to Stalingrad; the Urals and beyond: from Kirov and Magnitogorsk to the Pacific, Central Asia with it; the Caucasus: from Maikop to Baku
+1934	region.donets_dnieper.coal	Coal	65.7	per cent of the country	SOC36	high	61.7 of 93.9 million tonnes; town: Stalino
+1934	region.moscow.coal	Coal	4.9	per cent of the country	SOC36	high	Lignite south of Moscow; town: Tula
+1934	region.leningrad.coal	Coal	0	per cent of the country	SOC36	high	None
+1934	region.volga.coal	Coal	0	per cent of the country	SOC36	high	None
+1934	region.urals.coal	Coal	29.1	per cent of the country	SOC36	high	Kuznetsk 12.2, the Urals 5.9, Karaganda 1.9, the rest east of it; towns: Stalinsk, Karaganda
+1934	region.caucasus.coal	Coal	0.3	per cent of the country	SOC36	high	Georgia
+1938	region.donets_dnieper.coal	Coal	60.8	per cent of the country	SOC39	medium	Preliminary
+1938	region.moscow.coal	Coal	5.6	per cent of the country	SOC39	medium	Preliminary
+1938	region.urals.coal	Coal	33.2	per cent of the country	SOC39	medium	Preliminary: Kuznetsk 13.0, the Urals 6.1, eastern Siberia 5.2, the Far East 3.6, Kazakhstan 3.3; the rest of the table left to it by us
+1940	region.donets_dnieper.coal	Coal	56.9	per cent of the country	DYN51	high	94.4 of 165.9 million tonnes
+1940	region.moscow.coal	Coal	6.1	per cent of the country	DYN51	high	10.1 million tonnes
+1940	region.leningrad.coal	Coal	0	per cent of the country	DYN51	high	None
+1940	region.volga.coal	Coal	0	per cent of the country	DYN51	high	None
+1940	region.urals.coal	Coal	35.9	per cent of the country	DYN51	high	Kuznetsk 22.5, the Urals 12.0, eastern Siberia 9.2, the Far East 7.2, Karaganda 6.5 million tonnes
+1940	region.caucasus.coal	Coal	0.4	per cent of the country	DYN51	high	Georgia
+1934	region.donets_dnieper.steel	Raw steel	54.0	per cent of the country	SOC36	high	5,230 of 9,693 thousand tonnes: Ukraine 4,684, Taganrog and Rostov 343, Kerch 204; towns: Stalino, Dnepropetrovsk, Zaporozhye
+1934	region.moscow.steel	Raw steel	4.2	per cent of the country	SOC36	high	409 thousand tonnes; towns: Moscow, Elektrostal, Bryansk
+1934	region.leningrad.steel	Raw steel	4.4	per cent of the country	SOC36	high	429 thousand tonnes
+1934	region.volga.steel	Raw steel	9.4	per cent of the country	SOC36	high	Stalingrad 545, Gorky with Vyksa 361 thousand tonnes
+1934	region.urals.steel	Raw steel	27.7	per cent of the country	SOC36	high	2,690 thousand tonnes: Sverdlovsk 1,058, Chelyabinsk with Magnitogorsk 700, Kuznetsk 629, Kirov 199
+1934	region.caucasus.steel	Raw steel	0.3	per cent of the country	SOC36	high	Baku
+1940	region.donets_dnieper.steel	Raw steel	51.5	per cent of the country	ours	medium	DYN51: Ukraine 8,622, Rostov and the Crimea 818 of 18,317 thousand tonnes
+1940	region.moscow.steel	Raw steel	4.3	per cent of the country	ours	medium	DYN51 has 1,485 for the centre with Gorky, 8.1 per cent; split by the shares of 1934
+1940	region.leningrad.steel	Raw steel	3.0	per cent of the country	ours	medium	DYN51: 555 thousand tonnes with Karelia
+1940	region.volga.steel	Raw steel	8.8	per cent of the country	ours	medium	DYN51 has 912 for Stalingrad and the lower Volga, 5.0 per cent; Gorky put to it by the shares of 1934
+1940	region.urals.steel	Raw steel	32.0	per cent of the country	ours	medium	DYN51: the Urals 3,924, Kuznetsk 1,870, others 75 thousand tonnes
+1940	region.caucasus.steel	Raw steel	0.1	per cent of the country	ours	medium	DYN51: Baku
+1940	region.west.steel	Raw steel	0.2	per cent of the country	ours	medium	DYN51: Latvia and Belorussia
+1935	region.donets_dnieper.ore	Iron ore	63.3	per cent of the country	SOC36	medium	Preliminary. Krivoi Rog 16.5 and Kerch 0.5 of 26.8 million tonnes
+1935	region.moscow.ore	Iron ore	4.6	per cent of the country	SOC36	medium	Preliminary. Tula and Lipetsk
+1935	region.leningrad.ore	Iron ore	0	per cent of the country	SOC36	medium	None
+1935	region.volga.ore	Iron ore	0	per cent of the country	SOC36	medium	None
+1935	region.urals.ore	Iron ore	32.1	per cent of the country	SOC36	medium	Preliminary. Magnitogorsk 6.1 million tonnes
+1935	region.caucasus.ore	Iron ore	0	per cent of the country	SOC36	medium	None
+1940	region.donets_dnieper.ore	Iron ore	67.6	per cent of the country	ours	high	NKVOV: 20.2 of 29.9 million tonnes, Krivoi Rog; Kerch stands with the centre
+1940	region.moscow.ore	Iron ore	3.7	per cent of the country	ours	high	What is left of the table of NKVOV: Tula, Lipetsk and Kerch
+1940	region.leningrad.ore	Iron ore	0	per cent of the country	ours	high	None
+1940	region.volga.ore	Iron ore	0	per cent of the country	ours	high	None
+1940	region.urals.ore	Iron ore	28.7	per cent of the country	ours	high	NKVOV: the eastern regions
+1940	region.caucasus.ore	Iron ore	0	per cent of the country	ours	high	None
+1935	region.caucasus.oil	Crude oil	94.6	per cent of the country	SOC36	medium	Preliminary, with gas. Baku 77.3, Grozny 12.3, Maikop 5.0 per cent
+1935	region.urals.oil	Crude oil	5.4	per cent of the country	SOC36	medium	What is left: Bashkiria 1.5, Turkmenia 1.3, the Emba 1.0, Sakhalin 0.9 per cent
+1940	region.caucasus.oil	Crude oil	86.4	per cent of the country	DYN51	high	Azerbaijan 71.4, the northern side with Grozny and Maikop 14.8 per cent; towns: Baku, Grozny, Maikop
+1940	region.volga.oil	Crude oil	0.7	per cent of the country	DYN51	high	Syzran near Kuibyshev
+1940	region.urals.oil	Crude oil	11.5	per cent of the country	DYN51	high	The Urals with Bashkiria 5.2, the Emba 2.2, Turkmenia 1.9, Sakhalin 1.6 per cent
+1940	region.west.oil	Crude oil	1.1	per cent of the country	DYN51	high	Drohobych, annexed in 1939
+1938	region.caucasus.oil.baku	Crude oil of Baku	74.4	per cent of the country	SOC39	medium	Preliminary
+1938	region.caucasus.oil.grozny	Crude oil of Grozny	8.6	per cent of the country	SOC39	medium	Preliminary; the field was running dry
+1938	region.caucasus.oil.maikop	Crude oil of the Kuban	7.0	per cent of the country	SOC39	medium	Preliminary
+1936-01-01	region.donets_dnieper.metal	Workers in engineering and metalworking	24.0	per cent of the country	ours	high	SOC36: Ukraine 357,415, Rostov and the Kuban 62,531, the Crimea 8,221 of 1,784,979 workers. Kharkov 97, Stalino 85, Dnepropetrovsk 67, Odessa with Nikolaev 61 thousand: tanks, locomotives, ships
+1936-01-01	region.moscow.metal	Workers in engineering and metalworking	31.0	per cent of the country	ours	high	SOC36: Moscow region with Tula 384,238, Ivanovo 59,804, Smolensk with Bryansk 45,908, Voronezh 39,287, Kalinin 15,420, Kursk about 9,000: aircraft, engines, lorries, small arms
+1936-01-01	region.leningrad.metal	Workers in engineering and metalworking	16.2	per cent of the country	ours	high	SOC36: 271,322 and the north 17,393: ships, heavy guns, tanks
+1936-01-01	region.volga.metal	Workers in engineering and metalworking	11.7	per cent of the country	ours	medium	SOC36: Gorky 95,180, Stalingrad 45,094, Saratov 22,414, Kazan 10,683, Kuibyshev about 36,000: lorries, tractors and tanks, aircraft, submarines
+1936-01-01	region.urals.metal	Workers in engineering and metalworking	14.0	per cent of the country	ours	medium	SOC36: Sverdlovsk 73,058, Chelyabinsk 45,416, western Siberia 17,011, the Far East 16,079, others; Kirov, Orenburg and eastern Siberia about 60,000 by us
+1936-01-01	region.caucasus.metal	Workers in engineering and metalworking	2.2	per cent of the country	ours	medium	SOC36: Baku 16,464, Georgia 7,816, the northern side about 15,000
+1936-01-01	region.west.metal	Workers in engineering and metalworking	0.9	per cent of the country	ours	high	SOC36: Belorussia 15,448
+# The source of region.*.metal prints no columns for Kirov, Kuibyshev, Orenburg, Kursk, the northern Caucasus, Krasnoyarsk and eastern Siberia. Their 120,279 workers, 6.7 per cent, are what is left of the sum for Russia; we shared them out by the output of 1934.
+1934	region.donets_dnieper.industry	Output of large industry	22.2	per cent of the country	SOC36	high	
+1934	region.moscow.industry	Output of large industry	32.7	per cent of the country	SOC36	high	Moscow with Tula 22.6, the city alone 14.9
+1934	region.leningrad.industry	Output of large industry	15.4	per cent of the country	SOC36	high	The city alone 11.8
+1934	region.volga.industry	Output of large industry	8.4	per cent of the country	SOC36	high	
+1934	region.urals.industry	Output of large industry	13.4	per cent of the country	SOC36	high	
+1934	region.caucasus.industry	Output of large industry	6.0	per cent of the country	SOC36	high	Oil most of all
+1934	region.west.industry	Output of large industry	1.9	per cent of the country	SOC36	high	Belorussia
+1940	region.moscow.trucks	Lorries and cars made	39.4	per cent of the country	ours	high	DYN51: 57,337 of 145,390, the Stalin works
+1940	region.volga.trucks	Lorries and cars made	46.6	per cent of the country	ours	high	DYN51: 67,803 in the rest of the centre, that is Gorky
+1940	region.donets_dnieper.trucks	Lorries and cars made	13.9	per cent of the country	ours	high	DYN51: 20,250 put together at Rostov from parts of Gorky
+1940	region.leningrad.tractors	Tractors made; these works made tanks in the war	16.2	per cent of the country	DYN51	high	5,129 of 31,649
+1940	region.volga.tractors	Tractors made; these works made tanks in the war	23.7	per cent of the country	DYN51	high	7,502, Stalingrad
+1940	region.urals.tractors	Tractors made; these works made tanks in the war	27.1	per cent of the country	DYN51	high	8,580, Chelyabinsk
+1940	region.donets_dnieper.tractors	Tractors made; these works made tanks in the war	33.0	per cent of the country	DYN51	high	10,438, Kharkov
+1940	occupied.population	People of the lands that were occupied at some time	45	per cent of the country	NKVOV	high	84.9 of 190.7 million in 1939; more than 10 million of them were brought away. As they stood in 1940. By the end of 1941 39.1 per cent of the people were under occupation
+1940	occupied.industry	Output of industry of the lands that were occupied at some time	33	per cent of the country	NKVOV	high	
+1940	occupied.coal	Coal of the lands that were occupied at some time	63	per cent of the country	NKVOV	high	105.2 of 165.9 million tonnes
+1940	occupied.ore	Iron ore of the lands that were occupied at some time	71	per cent of the country	NKVOV	high	
+1940	occupied.steel	Raw steel of the lands that were occupied at some time	58	per cent of the country	NKVOV	high	10.5 of 18.3 million tonnes
+1940	occupied.oil	Crude oil of the lands that were occupied at some time	8	per cent of the country	NKVOV	high	
+1940	occupied.grain	Grain harvest of the lands that were occupied at some time	52	per cent of the country	NKVOV	high	49.8 of 95.5 million tonnes
+1940	occupied.railways	Length of railways of the lands that were occupied at some time	54	per cent of the country	NKVOV	high	
+1940	occupied.work	Workers and employees of the lands that were occupied at some time	38	per cent of the country	NKVOV	high	11.9 of 31.2 million
+1941-06	region.urals.arms	Arms made in the eastern regions	18.5	per cent of the country	NKVOV	high	76 in June 1942, after 1,523 works were moved

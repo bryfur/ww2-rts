@@ -11,11 +11,18 @@ uint32_t snorm2(float x, float y) {
     auto q = [](float v) { return uint32_t(uint16_t(int16_t(std::clamp(v, -1.0f, 1.0f) * 32767))); };
     return q(x) | q(y) << 16;
 }
+// Houses and what is fixed to the ground.
+bool built(const std::string& name) {
+    for (const char* k : {"Barracks", "Range", "AmmoShed", "WatchTower", "Flagpole", "Obstacles", "TankWash", "HorseRail", "BicycleStand", "CoalHeap", "DungHeap", "Hangar", "ControlTower", "Hut_", "FuelTank"}) if (name.rfind(k, 0) == 0) return true;
+    return false;
+}
+constexpr float kHangars = 5400;                                 // so far hangars are models: beyond, the shapes of src/render/bridges.cpp
 }  // namespace
 
 void Things::draw(app::View& v, const app::Game& g, const Moment& m, Figures& f) {
     count = 0, ++frame_;
-    if (m.people > 0) for (const app::Thing& t : g.things) {
+    v.terrain.bridges().fields = 0;
+    for (const app::Thing& t : g.things) {
         const float dx = float(t.x - m.ex), dy = float(t.y - m.ey);
         const bool flies = t.z != 0 || t.pitch != 0 || t.roll != 0;
         if (std::hypot(dx, dy) > kReach) continue;
@@ -31,8 +38,10 @@ void Things::draw(app::View& v, const app::Game& g, const Moment& m, Figures& f)
         const auto who = hashOf(uint32_t(t.id), uint32_t(t.id >> 32), 7);
         // Side by side on their field they must not grow into one another.
         // Houses keep their size and stand upright, whatever the ground does.
-        const bool square = t.name == "DrillSquare_1", house = t.name.rfind("Barracks", 0) == 0 || t.name.rfind("Range", 0) == 0 || t.name.rfind("AmmoShed", 0) == 0 || t.name == "WatchTower_1" || t.name == "Flagpole_1" || t.name == "Obstacles_1" || t.name == "TankWash_1" || t.name == "HorseRail_1" || t.name == "BicycleStand_1" || t.name == "CoalHeap_1" || t.name == "DungHeap_1";
-        a.scale = (house || square ? 1.0f : std::min(drawnSize(d), 1.5f)) * std::clamp((kReach - d) / 1500, 0.0f, 1.0f) * m.people;
+        const bool square = t.name == "DrillSquare_1", house = built(t.name);
+        a.scale = (house || square ? 1.0f : std::min(drawnSize(d), 1.5f)) * std::clamp((kReach - d) / 1500, 0.0f, 1.0f) * (house || square ? 1.0f : m.people);        // a fast clock leaves the houses where they are
+        if (a.scale <= 0) continue;
+        if (t.name.rfind("Hangar", 0) == 0) { v.terrain.bridges().fields = kHangars; if (d > kHangars + 200) continue; }
         const float c = std::cos(t.yaw), s = std::sin(t.yaw);
         if (flies) {
             const float back = -std::sin(t.pitch) * std::cos(t.roll), right = std::sin(t.roll);

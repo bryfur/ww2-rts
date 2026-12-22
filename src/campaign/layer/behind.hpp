@@ -28,7 +28,7 @@ private:
     void work();
     void minute(int tick, double x, double y, const deploy::Camps& camps);
     deploy::Chart* chart_ = nullptr;
-    const map::World* world_ = nullptr;
+    map::World* world_ = nullptr;
     const battlefield::Layout* layout_ = nullptr;
     int outfit_ = 0;                                            // the first of ours in Game::outfits
     deploy::Losses losses_;
@@ -41,6 +41,7 @@ private:
     std::shared_ptr<const deploy::Glimpse> news_;               // what the war says round the camera
     std::shared_ptr<const campaign::Ground> ground_;
     uint8_t player_ = 0;
+    sim::Side ours_ = sim::Side::Germany;                       // the side of a battle his country stands on
     uint64_t friends_ = 0;
     bool fresh_ = false, anew_ = false, quit_ = false;
     bool leapt_ = false, serving_ = false;                      // the camera has gone where the minutes worked out know of nobody: they are made again from the one on the clock; that is under way
@@ -48,7 +49,10 @@ private:
     double atX_ = 0, atY_ = 0;
     std::deque<Frame> ready_;
     std::shared_ptr<const deploy::Camps> camps_;                // of the last news
+    std::shared_ptr<const map::World::Plots> laid_, lies_;      // the ground of all camps seen in this war; as the map has it
     // The worker's own:
+    std::vector<map::Plot> plots_;
+    std::shared_ptr<const map::World::Plots> planned_;          // out of those
     std::unique_ptr<deploy::Rear> rear_;
     std::deque<std::pair<int, std::unique_ptr<deploy::Rear>>> past_;        // as it was in the minutes worked out in advance, to begin again from one of them
     sim::Battle battle_;

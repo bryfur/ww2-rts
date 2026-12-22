@@ -73,7 +73,7 @@ struct Taken {
 };
 }  // namespace
 
-void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
+void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plots* plots, const std::vector<uint64_t>* ruins) const {
     const auto size = float(tileSize(level));
     const double ox = tx * tileSize(level), oy = ty * tileSize(level), X = kX0 + ox, Y = kY0 + oy;       // ox, oy: counted from the map's corner, never below 0
     std::vector<Thing> kinds[kThingKinds];
@@ -127,7 +127,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
             for (auto i = int64_t(std::floor((X - 60 - kX0) / side)); i <= int64_t(std::floor((X + size + 60 - kX0) / side)); ++i) near.push_back(chunk(kNetLevels[0], i, j));
     }
     if (net_.count) for (auto& b : bridges(X - 300, Y - 300, X + size + 300, Y + size + 300, 6)) taken.take(float(b.x - X), float(b.y - Y), b.turn, b.length + 8, b.width + 5);
-    for (auto& w : works) if (std::fabs(w.x - X - size / 2) < size * 1.3 && std::fabs(w.y - Y - size / 2) < size * 1.3) for (int k = 0; k < std::clamp(1 + w.share / 170, 1, 4); ++k) taken.take(float(w.x - X) + (k & 1 ? 390.0f : 0.0f), float(w.y - Y) - (k & 2 ? 270.0f : 0.0f), 0, 400, 270);    // drawn by src/render/bridges.cpp
+    for (auto& w : works) if (std::fabs(w.x - X - size / 2) < size * 3.2 && std::fabs(w.y - Y - size / 2) < size * 3.2) for (auto& y : yards(w)) taken.take(float(w.x - X) + y.x, float(w.y - Y) + y.y, float(y.eighth) * kPi / 4, 400, 270);    // drawn by src/render/bridges.cpp
     for (auto& b : bases) if (!b.port && std::fabs(b.x - X - size / 2) < size * 1.4 && std::fabs(b.y - Y - size / 2) < size * 1.4) {
         const float r = b.reach() * 0.86f;                      // nothing grows on an airfield
         for (int k = 0; k < 4; ++k) taken.take(float(b.x - X), float(b.y - Y), float(k) * kPi / 4, 2.0f * r, 0.8f * r);
@@ -180,7 +180,10 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         for (size_t i = 0; i < f.xy.size(); i += 2) x0 = std::min(x0, f.xy[i]), x1 = std::max(x1, f.xy[i]), y0 = std::min(y0, f.xy[i + 1]), y1 = std::max(y1, f.xy[i + 1]);
         const double deep = f.width * 1000;
         if (x1 + deep < X || x0 - deep > X + size || y1 + deep < Y || y0 - deep > Y + size) continue;
-        for (auto& b : pillboxes(f)) if (done >= 1 || unit32(mix32(int32_t(b.x), int32_t(b.y), 87)) < done) build(Bunker, float(b.x - X), float(b.y - Y), b.turn, b.scale, b.seed, 2);
+        for (auto& b : pillboxes(f)) if (done >= 1 || unit32(mix32(int32_t(b.x), int32_t(b.y), 87)) < done) {
+            const size_t had = kinds[Bunker].size();
+            if (build(Bunker, float(b.x - X), float(b.y - Y), b.turn, b.scale, b.seed, 2) && ruins && kinds[Bunker].size() > had && std::binary_search(ruins->begin(), ruins->end(), placeId(b.x, b.y))) kinds[Bunker].back().state = 1;
+        }
     }
 
     // A town hall in each town, a manor by one village in four, a station where the railway passes a place. Where exactly is made up.
@@ -549,6 +552,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         }
     }
 
+    if (plots) for (int k = 0; k < kThingKinds; ++k) if (k != Monument && k != Fixture) std::erase_if(kinds[k], [&](const Thing& q) { return cleared(*plots, X + q.x / 65535.0 * size, Y + q.y / 65535.0 * size); });
     t.things.clear();
     size_t room = kThingMost;
     for (bool plants : {false, true}) for (int k = kThingKinds; k--;) if (kindInfo(ThingKind(k)).plant == plants && k != Fern && k != Reed && k != Thicket && k != Stook && k != Haycock && k != Hayrack) {     // buildings before trees, should there ever be too many

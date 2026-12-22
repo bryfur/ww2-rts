@@ -3,6 +3,7 @@
 #include "fights.hpp"
 #include "map/world.hpp"
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <map>
@@ -66,6 +67,34 @@ int main(int, char** argv) {
                 check(!off && a.nations[germany].tanksLost == was.nations[germany].tanksLost, "opened and closed at once it changes nothing: divisions that differ", off);
             }
         }
+    }
+    {   // An airfield under a battle, mown and levelled: only the picture has it. The battle, the roads and the land the campaign reads are the same.
+        struct Point_ { double x, y; };
+        auto fought = [&](uint64_t& land) {
+            Campaign a = c;
+            deploy::Chart chart(world);
+            auto all = battlefield::clashes(a, germany);
+            auto f = battlefield::raise(world, chart, layout, a, all.at(0), error);
+            if (!f.battle) return std::pair<std::string, Point_>{};
+            for (int m = 0; m < 120; ++m) f.battle->step();
+            const double x = f.tie.x, y = f.tie.y;
+            land = 0;
+            for (int k = 0; k < 4000; ++k) land = land * 1099511628211ull + uint64_t(world.height(x + k % 64 * 250, y + k / 64 * 250.0) * 1000) * 16 + world.cover(x + k % 64 * 250, y + k / 64 * 250.0);
+            for (auto& l : world.roads(x, y, x + 16e3, y + 16e3)) for (double v : l.xy) land = land * 31 + uint64_t(int64_t(v * 10));
+            const auto bytes = f.battle->save();
+            return std::pair<std::string, Point_>{std::string(bytes.begin(), bytes.end()), {x, y}};
+        };
+        uint64_t before = 0, after = 0;
+        const auto [bare, at] = fought(before);
+        std::vector<map::Plot> fields;
+        for (int j = 0; j < 12; ++j) for (int i = 0; i < 12; ++i) fields.push_back({i % 2 ? map::Plot::Yard : map::Plot::Field, at.x + 700 + i * 1300, at.y + 700 + j * 1300, 0.4f, 600, 600});
+        world.setPlots(world.plan(fields, nullptr));
+        const auto mown = fought(after).first;
+        double moved = 0;
+        for (auto& p : fields) moved = std::max(moved, std::fabs(double(world.drawnHeight(p.x + 300, p.y) - world.height(p.x + 300, p.y))));
+        check(!bare.empty() && moved > 0.5, "airfields under a battle: metres the picture's ground is moved at most", moved);
+        check(bare == mown && before == after, "and two hours of that battle, to the last byte the same", double(mown.size()));
+        world.setPlots(nullptr);
     }
     {   // The same for the war's own battles, booked twice without a minute between.
         Campaign a = c;
@@ -171,7 +200,7 @@ int main(int, char** argv) {
     std::vector<uint8_t> owned = a.owner;
     int twice = 0, lost = 0, apart = 0, holes = 0, zero = 0, most = 0, shut = 0, leaps = 0;
     double balance = 0;
-    std::set<int> ids;
+    std::set<int> ids, danzig;
     savefile::File saved;
     auto hour = [&](Campaign& w, battlefield::Fights& f, int threads) { f.until(w.hour * 60 + 60, threads), w.step(), f.hour(w); };
     for (int h = 0; h < hours; ++h) {
@@ -205,6 +234,7 @@ int main(int, char** argv) {
         std::vector<int> in(a.units.size());
         for (auto& f : fights->list) {
             ids.insert(f.id), zero += f.id <= 0;
+            for (auto& m : f.members) if (a.units[size_t(m.unit)].name.find("Westerplatte") != std::string::npos) danzig.insert(f.id);
             bool side[2] = {};
             for (auto& m : f.members) if (m.here) ++in[size_t(m.unit)], side[size_t(m.side)] = true, lost += a.units[size_t(m.unit)].sector != f.id;
             holes += !side[0] || !side[1];
@@ -214,11 +244,24 @@ int main(int, char** argv) {
         most = std::max(most, int(fights->list.size()));
     }
     check(most > 3, "battles at once", most);
+    {   // Machines that a battle has seen fall are missing from the groups that flew there, and from the country's account.
+        Campaign w = a;
+        const uint8_t de = w.units[size_t(fights->list.front().members.front().unit)].nation;
+        int zone = -1, had = 0;
+        for (auto& q : w.wings) if (q.nation == de && q.sortie == Sortie::Support && q.zone >= 0 && q.planes > 5) { zone = q.zone; break; }
+        for (auto& q : w.wings) had += q.nation == de ? q.planes : 0;
+        const int lost_ = w.nations[de].planesLost;
+        w.shotDown({zone}, w.side(de), 3);
+        int has = 0;
+        for (auto& q : w.wings) has += q.nation == de ? q.planes : 0;
+        check(zone >= 0 && had - has == 3 && w.nations[de].planesLost - lost_ == 3, "aircraft shot down over a battle are missing afterwards", had - has);
+    }
     check(!twice, "no division is in two battles", twice);
     check(!shut, "every battle can be opened again from its file, at every hour: those that cannot", shut);
     check(!leaps, "no division in a battle leaps over a square", leaps);
     check(!lost, "and who is away is in the battle he is said to be in", lost);
     check(!holes, "no battle goes on with one side", holes);
+    check(danzig.size() == 1, "the Westerplatte's two hundred are not thrown out by weight alone, again and again: battles for it", double(danzig.size()));
     check(!zero && ids.size() > 3, "every battle has a number of its own", double(ids.size()));
     check(balance == 0, "what is written down as lost is what is missing: men, at worst in an hour", balance);
     int flips = 0;

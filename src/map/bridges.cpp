@@ -117,13 +117,14 @@ std::shared_ptr<const std::vector<Bridge>> World::chunkBridges(int64_t x, int64_
     return out;
 }
 
-std::vector<Bridge> World::bridges(double x0, double y0, double x1, double y1, float shortest) const {
+std::vector<Bridge> World::bridges(double x0, double y0, double x1, double y1, float shortest, int day) const {
     std::vector<Bridge> out;
+    const uint8_t open = quarter(day);
     if (!net_.count) return out;
     const double side = tileSize(kNetLevels[0]);
     for (auto y = int64_t(std::floor((y0 - kY0) / side)); y <= int64_t(std::floor((y1 - kY0) / side)); ++y)
         for (auto x = int64_t(std::floor((x0 - kX0) / side)); x <= int64_t(std::floor((x1 - kX0) / side)); ++x)
-            for (auto& b : *chunkBridges(x, y)) if (b.length >= shortest && stands(b.opened) && b.x >= x0 && b.x <= x1 && b.y >= y0 && b.y <= y1) out.push_back(b);
+            for (auto& b : *chunkBridges(x, y)) if (b.length >= shortest && b.opened <= open && b.x >= x0 && b.x <= x1 && b.y >= y0 && b.y <= y1) out.push_back(b);
     std::lock_guard lock(bridgeMutex_);
     if (!bridgeStates_.empty()) for (auto& b : out) if (auto it = bridgeStates_.find(b.id); it != bridgeStates_.end()) b.state = it->second;
     return out;

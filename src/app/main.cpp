@@ -374,7 +374,7 @@ int App::shots() {
             if (n > 40 && game_.loading) std::this_thread::sleep_for(std::chrono::milliseconds(15));       // leave the processor to those who are being waited for: drawing may be in software
         }
         std::vector<double> ms;                                             // of the last sixty frames: one alone says little
-        if (opt_.still) { time_ = 1000; for (int i = 0; i < opt_.after; ++i) { time_ += 1 / 60.0, render(1 / 60.0f, true); if (i >= opt_.after / 3) ms.push_back(gpu_.gpuMs); } }     // the same moment however long the land took to come in
+        if (opt_.still) { time_ = std::ceil(time_ / 1000) * 1000; for (int i = 0; i < opt_.after; ++i) { time_ += 1 / 60.0, render(1 / 60.0f, true); if (i >= opt_.after / 3) ms.push_back(gpu_.gpuMs); } }     // the same moment however long the land took to come in
         save(s.file);
         printf("%s: %d frames in %.2f s%s, gpu %.2f ms (", s.file.c_str(), n, used, settled() ? "" : " (NOT SETTLED)", gpu_.gpuMs);
         if (!ms.empty()) std::sort(ms.begin(), ms.end()), printf("median %.2f, least %.2f; ", ms[ms.size() / 2], ms[0]);
@@ -424,11 +424,14 @@ int App::bench() {
     return !ok;
 }
 
-// --bench --advance MINUTES: low over the roads from Łódź to Warsaw while the war goes on, an hour of it every six seconds. New troops, columns and
+// --bench --advance MINUTES: low over the roads from Łódź to Warsaw, or the way of WW2_FLIGHT, while the war goes on, an hour of it every six seconds. New troops, columns and
 // land all the way, and nothing may make a frame late. The time the war itself takes in a frame counts as well.
 bool App::flight() {
     double x0, y0, x1, y1;
-    map::project(19.46, 51.77, x0, y0), map::project(20.90, 52.20, x1, y1);
+    double from[2] = {19.46, 51.77}, to[2] = {20.90, 52.20};
+    const char* way = std::getenv("WW2_FLIGHT");              // another way: LONGITUDE:LATITUDE:LONGITUDE:LATITUDE
+    if (way) std::sscanf(way, "%lf:%lf:%lf:%lf", &from[0], &from[1], &to[0], &to[1]);
+    map::project(from[0], from[1], x0, y0), map::project(to[0], to[1], x1, y1);
     cam_.x = x0, cam_.y = y0, cam_.dist = 900;
     for (int i = 0; i < 1500 && (i < 10 || !settled() || game_.loading); ++i) time_ += 1 / 60.0, render(1 / 60.0f, true);
     game_.patient = false, game_.paused = false;
@@ -458,7 +461,7 @@ bool App::flight() {
     const int over = int(std::count_if(all.begin(), all.end(), [](double v) { return v > 16.6; }));
     std::sort(war.begin(), war.end()), std::sort(all.begin(), all.end()), std::sort(own.begin(), own.end());
     auto at = [](std::vector<double>& v, double q) { return v[size_t(q * double(v.size() - 1))]; };
-    printf("%-28s cpu median %5.2f  99%% %5.2f  worst %5.2f, of it the war worst %5.2f | %d of %d frames late, %d by the cpu alone\n", "Lodz to Warsaw, the war on", at(all, .5), at(all, .99), all.back(), war.back(), late, n, over);
+    printf("%-28s cpu median %5.2f  99%% %5.2f  worst %5.2f, of it the war worst %5.2f | %d of %d frames late, %d by the cpu alone\n", way ? way : "Lodz to Warsaw, the war on", at(all, .5), at(all, .99), all.back(), war.back(), late, n, over);
     printf("%-28s     median %5.2f  99%% %5.2f  worst %5.2f\n", "  this thread's own work", at(own, .5), at(own, .99), own.back());
     return at(own, .99) < 16.6;
 }

@@ -41,10 +41,12 @@ struct Table {
     }
 };
 const Table& table() { static const Table t; return t; }
+std::vector<bool> made;                                         // by look: is there a model; empty: nobody has said
 }  // namespace
 
+bool (*wagonNamed)(const std::string&, uint16_t&, float&) = nullptr;
 uint16_t lookOf(const std::string& name, const std::string& nation, int day) {
-    for (auto& l : table().lines) if (day >= l.from && day < l.until && name.find(l.part) != std::string::npos && (l.nation == "*" || nation.empty() || l.nation == nation)) return l.look;
+    for (auto& l : table().lines) if (day >= l.from && day < l.until && name.find(l.part) != std::string::npos && (l.nation == "*" || nation.empty() || l.nation == nation) && (made.empty() || made[l.look])) return l.look;
     return 0;
 }
 std::vector<uint16_t> looksOf(const std::string& nation, int day) {
@@ -52,6 +54,7 @@ std::vector<uint16_t> looksOf(const std::string& nation, int day) {
     for (auto& l : table().lines) if (l.nation == nation && day >= l.from && day < l.until && std::find(out.begin(), out.end(), l.look) == out.end()) out.push_back(l.look);
     return out;
 }
+void looksMade(std::vector<bool> there) { made = std::move(there); }
 int looksAge(int day) { auto& d = table().days; return int(std::upper_bound(d.begin(), d.end(), day) - d.begin()); }
 const std::string& lookName(uint16_t look) { return table().names[look < table().names.size() ? look : 0]; }
 int looks() { return int(table().names.size()); }

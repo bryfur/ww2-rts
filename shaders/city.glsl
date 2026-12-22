@@ -31,3 +31,19 @@ vec3 roofs(ivec2 w, vec2 f, float foot, float n1, float n2, float n0, int style)
     if (many < 0.07) c = mix(c, vec3(0.37, 0.41, 0.24), 0.7 * (1.0 - street));      // a square with trees
     return srgb(c) * (0.86 + 0.28 * mix(n2, n0, smoothstep(10.0, 40.0, foot)));
 }
+
+// A suburb or a village from where its houses are no longer drawn: rows of roofs, 34 m from row to row, with gardens and yards between; two fifths of the ground are roofs and streets.
+vec3 suburb(ivec2 w, vec2 f, float foot, float n1, float n2, float n3, int style, vec3 between) {
+    // Quarters some 500 m across with wandering edges, each with its rows its own way: a tenth of what fieldAt() costs, and this lies under every pixel of a town.
+    vec2 p = vec2(w & 511) + f + 260.0 * (vec2(n1, n2) - 0.5);
+    float a = 3.1416 * unit(hash((w >> 9) + ivec2(floor(p / 512.0)), 53u)), row, r;
+    vec2 q = mat2(cos(a), -sin(a), sin(a), cos(a)) * (vec2(w & 4095) + f);
+    row = floor(q.x / 34.0), r = unit(hash(ivec2(int(row), int(floor(q.y / 13.0))), 54u));
+    float lane = fract(q.y / 150.0 + 0.37 * fract(row * 0.5) * 2.0) * 150.0;        // lanes cut the rows, shifted from one pair of rows to the next
+    float tiles = style == 3 ? 0.95 : style == 1 ? 0.45 : style == 2 || style == 7 ? 0.30 : style == 4 ? 0.45 : 0.75;       // as in roofs(): south, French, Polish and Russian, northern
+    vec3 grey = vec3(0.37, 0.365, 0.355), red = vec3(0.47, 0.335, 0.275);
+    float fine = 1.0 - smoothstep(6.0, 16.0, foot), there = ends(abs(q.x - (row + 0.5) * 34.0), 7.0, foot) * step(r, 0.74) * (1.0 - ends(abs(lane - 75.0), 5.0, foot));
+    vec3 roof = srgb(mix(mix(grey, red, tiles), fract(r * 9.7) < tiles ? red : grey, fine) * (1.0 + 0.36 * fine * (fract(r * 31.3) - 0.5)));
+    between = mix(between, srgb(vec3(0.42, 0.41, 0.33)), 0.45);              // yards and lanes that are neither grass nor gravel
+    return mix(between, roof, mix(0.42, there, fine)) * (0.92 + 0.16 * mix(n2, n3, 0.5));
+}

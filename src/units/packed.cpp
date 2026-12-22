@@ -128,6 +128,11 @@ void Figures::usePack(app::View& v) {
         std::istringstream some(lookName(uint16_t(l)));
         for (std::string n; some >> n;) find(p, n, table.looks[size_t(l)]);
     }
+    std::vector<bool> there;
+    there.resize(size_t(looks()));
+    for (size_t l = 0; l < there.size(); ++l) there[l] = table.looks[l].many > 0;
+    looksMade(std::move(there));
+    wagonNamed = [](const std::string& name, uint16_t& look, float& length) { return look = named(name, "", kWarDay), length = lengthOf(look), length > 4; };
     // What the hands hold besides the weapon; these pieces hang on the same skeleton, so they take the same pose.
     static const struct { const char *clip, *prop; } kHeld[] = {{"Dig", "Prop_Spade"}, {"Load", "Prop_Shell"}, {"Serve.1", "Prop_Shell"}, {"Observe", "Prop_Glasses"}, {"Throw", "Prop_Grenade"}, {"Eat.2", "Prop_Bottle"},
         {"Eat", "Prop_Tin"}, {"PullGun", "Prop_Rope"}, {"CarryHeavy", "Prop_Tube"}, {"StretcherCarry.0", "Prop_Stretcher"}, {"MapTable", "Prop_Map"}, {"MapRead", "Prop_Map"}, {"Phone", "Prop_Phone"}, {"LayMine", "Prop_Mine"}, {"CutWire", "Prop_Cutter"},
@@ -159,7 +164,7 @@ void Figures::usePack(app::View& v) {
 static uint32_t snorm(float v) { return uint32_t(uint16_t(int16_t(std::clamp(v, -1.0f, 1.0f) * 32767))); }
 bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
     const Known& own = known(m);
-    const Known& k = m == Horse && table.mount[p.nation].many ? table.mount[p.nation] : kindOf(m, p.look);
+    const Known& k = m == Horse && !p.look && table.mount[p.nation].many ? table.mount[p.nation] : kindOf(m, p.look);
     if (!k.many) return false;
     const render::Pack& pack = pack_->pack();
     const uint32_t who = p.who ? p.who : f.tint, hash = hashOf(who);
@@ -284,7 +289,7 @@ bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
     Figure u = f;
     u.x += (side + nx * up) * f.scale, u.y += (along + ny * up) * f.scale, u.z += (up - nx * side - ny * along) * f.scale;
     u.yaw = f.yaw + aim, u.up = 0, u.travel = 0;
-    if (const Known& t = table.tanker[p.nation]; t.many) {
+    if (const Known& t = p.crew && p.crew < table.looks.size() && table.looks[p.crew].many ? table.looks[p.crew] : table.tanker[p.nation]; t.many) {
         render::Models::Instance o{};
         o.at = {u.x, u.y, u.z}, o.yaw = u.yaw, o.scale = u.scale, o.model = uint32_t(t.id[hash % uint32_t(t.many)]);
         const int* look = &table.clips[p.outside ? Stand : Observe][pack.models[o.model].skeleton * 4u];
@@ -365,6 +370,13 @@ bool flownBy(uint16_t look) {
 }
 int variantOf(Model m, uint16_t look, uint32_t who) { const Known& k = kindOf(m, look); return k.many ? int(whichOf(k, who)) : 0; }
 float sizeOf(Model m, uint16_t look, uint32_t who) { const Known& k = kindOf(m, look); return k.many ? table.pack->sizes[size_t(markOf(k, who))] : 1.0f; }
+bool coveredBy(uint16_t look, float& x0, float& x1, float& y0, float& y1) {
+    if (!look || look >= table.looks.size() || !table.looks[look].many) return false;
+    const auto& m = table.pack->models[size_t(table.looks[look].id[0])];
+    x0 = m.foot[0], x1 = m.foot[3], y0 = m.foot[1], y1 = m.foot[4];
+    if (m.kind == render::Pack::Aircraft) y0 = -0.9f, y1 = 0.9f;
+    return x1 > x0 && y1 > y0;
+}
 uint16_t named(const std::string& name, const std::string& nation, int day) {
     static std::map<std::string, uint16_t> own;                 // models called by their own names stand behind those of looks.tsv in the table
     static const render::Pack* of = nullptr;
@@ -380,6 +392,12 @@ uint16_t named(const std::string& name, const std::string& nation, int day) {
     }
     const uint16_t l = lookOf(name, nation, day);
     return l && table.looks[l].many ? l : uint16_t(0);
+}
+bool placeOn(uint16_t look, uint32_t who, const char* name, Vec3& out) {
+    if (!look || look >= table.looks.size() || !table.looks[look].many) return false;
+    float at[3], ahead[3];
+    if (!table.pack->place(markOf(table.looks[look], who), name, standing(0, false), at, ahead)) return false;
+    return out = {at[0], at[1], at[2]}, true;
 }
 float lengthOf(uint16_t look) {
     if (!look || look >= table.looks.size() || !table.looks[look].many) return 0;

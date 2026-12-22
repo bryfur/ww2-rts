@@ -47,6 +47,8 @@ This changes wars as Germany after some months. So each country is switched on b
 
 Germany's full economy runs in every war. When he does not lead it, it follows its plan and its own rules.
 
+**What the player is asked.** Every answer on a paper changes something the war is reckoned with, and the paper names it. What would only be a text is not asked. Silence is what his government would have done. Prices are what his staffs know that day, not what will come of it; an act that breaks a word or attacks somebody names whom it hits. ([questions.md](questions.md))
+
 ## 5. Files
 
 `data/countries/<ID>/`, ID as in `data/states/powers.tsv` (FR, GB, SU, IT, ES; ES has the Republic's rows and Franco's by date):

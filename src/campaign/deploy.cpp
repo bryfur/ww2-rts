@@ -230,7 +230,7 @@ Roll unfold(const Layout& l, const Campaign& c, int unit, std::vector<std::strin
         }
     }
     // Its barracks: each battalion the next of its kind, whoever has none of his own with the guns or, failing that, with the first. In peace there are no columns and staffs to be seen.
-    r.quarters = battlefield::quartersOf(l, c, unit);
+    r.quarters = battlefield::quartersOf(l, c, unit), r.rests = l.restsOf(c.nations[u.nation].name);
     if (!r.quarters.empty()) {
         auto of = [&](const char* job) { std::vector<int> v; for (size_t i = 0; i < r.quarters.size(); ++i) if (r.quarters[i].job == job) v.push_back(int(i)); return v; };
         std::map<int, int> count;
@@ -242,15 +242,28 @@ Roll unfold(const Layout& l, const Campaign& c, int unit, std::vector<std::strin
             r.lodges.push_back(g.job == Group::Services || g.troop >= 0 ? -1 : mine[size_t(count[g.job]++) % mine.size()]);
         }
     }
-    // Of its country's works those that stand by now.
-    auto standing = [day = c.hour / 24](const auto& all) {
-        if (std::all_of(all->begin(), all->end(), [&](auto& w) { return w.when.by(day); })) return std::decay_t<decltype(all)>(all);
-        auto some = std::make_shared<std::decay_t<decltype(*all)>>();
-        for (auto& w : *all) if (w.when.by(day)) some->push_back(w);
-        return std::decay_t<decltype(all)>(std::move(some));
+    // Of its country's works those that stand: built by now, and not broken since.
+    using At = battlefield::Works::At;
+    const int today = c.hour / 24;
+    auto standing = [&](const std::vector<At>& all) {
+        std::vector<At> some;
+        for (At w : all) if (w.when.by(today)) {
+            const auto* worn = c.worn.empty() ? nullptr : c.wornAt(sim::placeId(w.x, w.y));
+            if (worn && worn->gone()) continue;
+            if (worn) w.stands = worn->stands;
+            some.push_back(w);
+        }
+        return some;
     };
-    if (auto it = l.concrete.find(u.nation); it != l.concrete.end()) r.concrete = standing(it->second);
-    if (auto it = l.rings.find(u.nation); it != l.rings.end()) r.rings = standing(it->second);
+    if (auto it = l.concrete.find(u.nation); it != l.concrete.end()) {
+        const auto& all = it->second;
+        r.concrete = c.worn.empty() && std::all_of(all->begin(), all->end(), [&](auto& w) { return w.when.by(today); }) ? all : std::make_shared<std::vector<At>>(standing(*all));
+    }
+    if (auto it = l.rings.find(u.nation); it != l.rings.end()) {
+        auto some = std::make_shared<std::vector<battlefield::Layout::Ring>>();
+        for (auto q : *it->second) if (q.when.by(today)) if (q.all = standing(q.all); !q.all.empty()) some->push_back(std::move(q));
+        r.rings = std::move(some);
+    }
     // A garrison lies along its line, a battalion beside the other, with the guns in the great works and behind.
     if (auto it = l.works.find(u.id); it != l.works.end() && it->second.line.size() >= 4 && r.stations.empty()) {
         const auto& w = it->second;
@@ -772,6 +785,29 @@ void behindWalls(sim::Company& m, const Roll& r, bool fortress, const Group& o, 
     if (stands) sim::shelter(m, stands, posts), m.wire = 1000;     // laid in peace
 }
 
+// Into a battle. Whoever stands beside works goes into them by himself, sim::Battle::garrison(). But among forts nobody knows which of them a company of the garrison has, only on which
+// square it stands: it gets the nearest that are free, and they are where it is.
+static void casemates(sim::Battle& b, int id, const Roll& r, const Group& o, Point at, const Campaign& c, const scenario::Scene& scene) {
+    if (!r.rings || o.job == Group::Tanks || o.job == Group::Services) return;
+    const sim::Company& m = b.companies[size_t(id)];
+    if (std::any_of(b.bunkers.begin(), b.bunkers.end(), [&](auto& q) { return !q.gone() && q.holder < 0 && q.side == m.side && std::abs(q.x - m.x / 10) < 60 && std::abs(q.y - m.y / 10) < 60; })) return;
+    for (auto& q : *r.rings) if (std::hypot(q.x - at.x, q.y - at.y) < q.reach + kCell / 2.0) {
+        auto near = q.all;
+        std::sort(near.begin(), near.end(), [&](auto& a, auto& z) { const double p = std::hypot(a.x - at.x, a.y - at.y), s = std::hypot(z.x - at.x, z.y - at.y); return p != s ? p < s : a.x < z.x; });
+        int n = 0;
+        for (auto& a : near) {
+            if (n >= q.posts) break;
+            sim::Bunker mine = battlefield::bunker(a, c, scene.x, scene.y, m.side);
+            auto it = std::find_if(b.bunkers.begin(), b.bunkers.end(), [&](auto& p) { return p.id == mine.id; });
+            if (it != b.bunkers.end()) { if (it->gone() || it->holder >= 0) continue; mine = *it; }
+            const double t = n * 2.399963, d = q.posts > 1 ? 60 * std::sqrt(n + 0.5) : 0;
+            mine.x = m.x / 10 + int32_t(d * std::cos(t)), mine.y = m.y / 10 + int32_t(d * std::sin(t)), mine.holder = id, mine.side = m.side, ++n;
+            if (it != b.bunkers.end()) *it = mine; else b.add(std::vector<sim::Bunker>{mine});
+        }
+        if (n) return;
+    }
+}
+
 void running(const Company& e, int16_t (&n)[sim::kKinds]) {
     if (e.tanks < 0) return;
     int full = 0, before = 0, given = 0;
@@ -871,7 +907,7 @@ std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario
             running(e, m.running);
             m.cohesion = int16_t(std::clamp<int>(u.cohesion, 250, 1000)), m.fatigue = u.fatigue;
             m.faceX = int32_t(at.face.x * 1000), m.faceY = int32_t(at.face.y * 1000);
-            if (dug && !aim.attacks && e.troop < 0) behindWalls(m, r, t.kind == Type::Fortress, o, at.at);
+            if (dug && !aim.attacks && e.troop < 0 && t.kind == Type::Fortress) casemates(b, id, r, o, at.at, c, scene);
             for (auto& a : m.ammo) a = int16_t(int(a) * std::clamp(u.ammo + 200, 200, 1000) / 1000);
             m.reserve = int16_t(int(m.reserve) * std::clamp<int>(u.ammo, 0, 1000) / 1000);
             share.companies.push_back(id), share.numbers.push_back(int16_t(e.troop >= 0 ? e.number : k)), share.men += m.men;
@@ -893,7 +929,7 @@ std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario
     sh.hq = int(b.headquarters.size());
     for (int n : mine) b.battalions[size_t(n)].hq = sh.hq;
     b.headquarters.push_back(hq);
-    b.changed();
+    b.changed(), b.garrison(true);
     std::vector<battlefield::Share> out;
     std::erase_if(extra, [](const battlefield::Share& x) { return x.companies.empty(); });
     for (auto& x : extra) x.hq = sh.hq;

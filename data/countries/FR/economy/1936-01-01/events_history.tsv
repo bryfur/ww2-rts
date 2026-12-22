@@ -1,0 +1,8 @@
+# What the war did, for running the economy alone.
+date	key	value	unit	source	note	needs	from	war
+1939-09-03	war	1		ours	The reserve is called up			
+1939-09-03	route.coal_ruhr	0		ours	The border is shut			Germany
+1939-09-05	need.east.dead	60		ours				
+1939-09-05	need.east.hurt	100		ours				
+1940-05-10	need.east.dead	1500		WP_ARMISTICE_ARMY	60,000 dead until June			
+1940-05-10	need.east.hurt	3500		ours				

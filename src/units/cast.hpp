@@ -23,8 +23,11 @@ struct Item {
     int16_t host = -1;                                          // an earlier item it keeps to, in the formations of hosted
     uint8_t hosted = 0;                                         // bit per formation
     bool inside = false;                                        // out of sight in a column
+    bool packed = false;                                        // a mountain gun: in a column it is in pieces on mules
     bool trench = false;                                        // his place is in the trench, once there is one: works.hpp
     float front = 0;                                            // and that lies so many metres ahead of the company's middle
+    bool pierces = false;                                       // his is an anti-tank rifle
+    bool turned = false;                                        // a wagon that stands the other way round in its train
     bool leads = false;                                         // of his group: first up, a few steps ahead
     bool direct = false;                                        // a weapon that fires at what it sees, and hides at the edge of a wood
     uint16_t rests = 0;                                         // the same for a man at rest, who has laid down his kit
@@ -39,12 +42,15 @@ struct Item {
 struct Cast {
     std::vector<Item> items;
     Travel travel = Travel::Foot;
-    Nation nation = German;
+    Nation nation = German;                                     // whose models stand in where the country has none of its own
+    std::string country = "Germany";
+    uint16_t plain = 0, crew = 0;                               // looks.hpp: a man of it without a weapon, and one of a tank's crew; 0: the nation's
     float room = 60;                                            // radius while resting
     float column = 0;                                           // length
     bool service = false;                                       // staff, supply, workshops: not there to fight
     bool unarmed = false;                                       // wounded, prisoners, refugees
     bool works = false;                                         // on an airfield, in a hospital, at a station: they stay where they are put, Item::at[Rest]
+    bool housed = false;                                        // in a barracks or a house: nobody lights a fire
     bool escort = false;                                        // guards beside prisoners
     bool nameless = false;                                      // nobody's troops: no counter
     int men = 0;                                                // at full strength, those inside vehicles too
@@ -60,6 +66,7 @@ struct Kit {
     struct Part { std::string name; int count, group; };        // group: of the weapons, or kind of the vehicles
     std::string name;
     Nation nation = German;
+    std::string special;                                        // specialDress(); of an armoured train its name, for data/units/trains.tsv
     bool winter = false;                                        // coats, if the file has them
     std::string service;                                        // as Outfit::service: "wounded", "prisoners", "refugees" and so on
     int day = kWarDay;                                          // of the calendar, for looks
@@ -73,6 +80,11 @@ Kit kitOf(int type, sim::Side side);
 // From a line of company_types.tsv: "rifles:120,81 mm mortars:6"; vehicles likewise.
 Kit kitOf(const std::string& name, sim::Branch branch, Nation nation, int men, const std::string& weapons, const std::string& vehicles);
 Cast make(const Kit& kit, uint32_t seed);
+// Armies without models of their own yet have what is nearest. [ours]
+Nation likeness(const std::string& country);
+// Troops with a dress of their own, by a company's name or its division's: "alpine ", "blackshirt " and so on, put before the role when looks.tsv is
+// asked. It finds the plain role where there is no line with the word. Empty for all others.
+const char* specialDress(const std::string& name, const std::string& country);
 // The model for a name. `own`: false if it is only a stand-in for something we have no model of.
 Model vehicleModel(const std::string& name, Nation nation, bool& own);
 struct Heavy { Model model; int crew; float reach; bool direct; };         // reach: from the wheels to the end of the trail, 0 if it is carried

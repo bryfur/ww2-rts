@@ -1,8 +1,10 @@
 #include "camp.hpp"
 #include "calendar.hpp"
+#include "map/parts.hpp"
 #include "map/world.hpp"
 #include <algorithm>
 #include <cmath>
+#include <map>
 
 namespace deploy {
 using namespace campaign;
@@ -53,6 +55,36 @@ Point roomy(Chart& chart, Point p, double reach, double length, double width) {
 }
 }  // namespace
 
+// Of those that are wider than the usual fifteen metres; the figures are from memory, good to a metre or so. The first that is found in the name.
+double span(const std::string& plane) {
+    static const std::pair<const char*, double> wide[] = {{"TB-3", 41}, {"Farman", 36}, {"F.221", 36}, {"Fw 200", 33}, {"Ju 52", 29}, {"TB-1", 29}, {"R-6", 29}, {"F.VII", 22}, {"Harrow", 27}, {"Virginia", 27}, {"Wellington", 26}, {"Whitley", 26}, {"Do 23", 26}, {"Do 11", 26},
+        {"Heyford", 23}, {"LeO 45", 23}, {"LeO", 25}, {"Amiot", 25}, {"SM.81", 24}, {"SM.79", 21}, {"Z.1007", 25}, {"Bloch 131", 20}, {"Bloch 2", 23}, {"MB.2", 23}, {"Potez 54", 22}, {"He 111", 23}, {"Ju 86", 23}, {"Ju 88", 20}, {"Sidestrand", 22}, {"Overstrand", 22},
+        {"BR.20", 22}, {"Ca.1", 22}, {"Hampden", 21}, {"Hereford", 21}, {"DB-3", 21}, {"SB", 20}, {"Hudson", 20}, {"Do 17", 18}, {"PZL.37", 18}, {"Anson", 17}, {"Blenheim", 17}, {"Battle", 17}, {"Bf 110", 16}, {"Ca.310", 16}, {"Potez 63", 16}};
+    for (auto& [name, metres] : wide) if (plane.find(name) != std::string::npos) return metres;
+    return 15;
+}
+
+// "6x PZL P.11c, 4x PZL P.11a", "R-5, I-5", "Anson I and Battle I": the type of the k-th of so many. Without numbers each has the same share, the first the most.
+static std::string typeOf(const std::string& names, int k, int planes) {
+    std::vector<std::pair<int, std::string>> all;
+    int sum = 0, said = 0;
+    for (size_t at = 0; at < names.size();) {
+        const size_t a = names.find(", ", at), b = names.find(" and ", at), end = std::min(a, b), next = end == std::string::npos ? names.size() : end + (end == a ? 2 : 5);
+        std::string one = names.substr(at, end == std::string::npos ? end : end - at);
+        int n = 0;
+        size_t x = 0;
+        while (x < one.size() && one[x] >= '0' && one[x] <= '9') ++x;
+        if (x && x + 1 < one.size() && one[x] == 'x' && one[x + 1] == ' ') n = std::atoi(one.c_str()), one = one.substr(x + 2);
+        if (one.find_first_not_of("IVX") != std::string::npos) all.push_back({n, one}), sum += n, said += n > 0;         // "Vildebeest III, IV": the second is another mark of the first
+        at = next;
+    }
+    if (all.size() < 2) return all.empty() ? names : all[0].second;
+    if (said < int(all.size())) return all[size_t(int64_t(k) * int64_t(all.size()) / std::max(1, planes))].second;
+    int at = int(int64_t(k) * sum / std::max(1, planes));
+    for (auto& [n, one] : all) if ((at -= n) < 0) return one;
+    return all.back().second;
+}
+
 Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const std::vector<Stream>& streams, const std::vector<map::Base>& bases, double reach) {
     Camps out;
     if (c.owner.empty()) return out;
@@ -74,7 +106,7 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
     struct Field { Point at; double half; bool sheds; std::vector<const Glimpse::Flock*> groups; uint32_t seed; double axis = 0; };       // axis: of the strip, radians
     std::vector<Field> fields;
     for (auto& f : c.flocks) {
-        static const char* const boats[] = {"London", "Do 18", "Stranraer", "He 59", "He 60", "He 115", "Sunderland"};       // on the water: no field, no picture yet
+        static const char* const boats[] = {"London", "Do 18", "Stranraer", "He 59", "He 60", "He 115", "Sunderland", "J Wal", "Do Wal", "CAMS", "S.55", "S.62", "Z.501", "Z.506", "MBR", "Scapa", "Southampton", "Perth", "Rangoon", "Saro", "LeO 257"};       // on the water: no field, no picture yet
         if (std::any_of(std::begin(boats), std::end(boats), [&](const char* b) { return f.plane.find(b) != std::string::npos; }) || f.plane.empty()) continue;
         const map::Base* base = nullptr;
         for (auto& b : bases) if (!b.port && g.cellAt(b.x, b.y) == f.cell && (!base || b.size > base->size)) base = &b;
@@ -103,12 +135,15 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
                 std::vector<std::pair<double, Point>> places;
                 for (int j = -5; j <= 5; ++j) for (int i = -5; i <= 5; ++i) {      // inside its square: the next one may have a field too
                     const Point p{q.at.x + i * 550, q.at.y + j * 550};
-                    double w = std::hypot(i, j);
+                    double w = std::hypot(i, j), low = 1e9, high = -1e9;
                     for (int k = 0; k < 80; ++k) {
                         const double a = k * 2.399963, d = 420 * std::sqrt(k / 80.0);
                         const Point s{p.x + std::cos(a) * d, p.y + std::sin(a) * d};
                         w += (chart.cover(s.x, s.y) == sim::Open ? 0 : 5) + (chart.road(s.x, s.y) || chart.barred(s.x, s.y) ? 9 : 0);
+                        const double z = chart.height(s.x, s.y);
+                        low = std::min(low, z), high = std::max(high, z);
                     }
+                    w += std::max(0.0, high - low - 8) * 3;     // a slope of one in a hundred costs nothing
                     places.push_back({w, p});
                 }
                 std::stable_sort(places.begin(), places.end(), [](auto& a, auto& b) { return a.first < b.first; });
@@ -122,10 +157,23 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
         }
         it->groups.push_back(&f);
     }
+    for (auto& b : bases) if (!b.port && off({b.x, b.y}, asked) < reach + 1000) {        // its hangars, tower, huts and tanks, as src/render/bridges.cpp shapes them for whoever is further off
+        const int cell = g.cellAt(b.x, b.y);
+        const uint8_t whose = cell >= 0 ? g.home[size_t(cell)] : uint8_t(0);
+        const std::string& hangar = l.look(whose < c.names.size() ? c.names[whose] : "").hangar;
+        const uint32_t seed = mix(uint32_t(int(b.x)), uint32_t(int(b.y)), 96);
+        uint32_t n = 0;
+        for (auto& p : map::parts(b, [](float, float) { return 0.0f; })) out.things.push_back({uint64_t(seed) << 32 | ++n, {b.x + p.x, b.y + p.y}, p.turn, (p.kind == map::PartKind::Hangar ? hangar : p.name()) + "_1", whose});
+    }
+    for (auto& b : bases) if (!b.port && off({b.x, b.y}, asked) < reach + 6000) out.plots.push_back({map::Plot::Field, b.x, b.y, 0, b.reach() * 0.74f + 55, b.reach() * 0.74f + 55});        // whether anybody is there today or not
     for (auto& f : fields) {
         int most = 0;
-        for (auto* q : f.groups) most += q->planes;
-        if (!f.sheds) f.half = 330 + std::clamp(most - 30, 0, 80) * 2.5;       // a meadow is as large as it has to be
+        double wide = 15;
+        for (auto* q : f.groups) for (int k = 0; k < q->planes; ++k) ++most, wide = std::max(wide, span(typeOf(q->plane, k, q->planes)));
+        // Room for the widest of them: from further away they are drawn half as large again.
+        const double room = std::max(46.0, wide * 1.5 + 11);
+        if (!f.sheds) f.half = 330 + std::clamp(most * room / 46 - 30, 0.0, 80.0) * 2.5;       // a meadow is as large as it has to be
+        if (!f.sheds) out.plots.push_back({map::Plot::Field, f.at.x, f.at.y, float(f.axis), float(f.half + 40), float(f.half + 40)});
         // Into the wind, as far as the strip lets them: one way or the other, by the day.
         const uint32_t day = uint32_t(c.hour / 24);
         const double wind = f.axis + (mix(f.seed, day, 3) & 1 ? kPi : 0);
@@ -133,15 +181,32 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
         // Parked round the edge, away from one another so that a bomb hits only one, from the east by the south to the west, in rows
         // if there are many; not where the others take off and land.
         std::vector<Point> stands;
-        for (double r = f.half * 0.9; r > 60 && int(stands.size()) < most; r -= 50) {
-            for (double a = 0.25; a > -kPi - 0.25; a -= 46 / r) {
+        auto over = [&](Point p) {                              // beyond a railway or a stream: nobody taxis across that
+            const double d = off(p, f.at);
+            for (double s = 0; s < d; s += 25) if (const double x = f.at.x + (p.x - f.at.x) * s / d, y = f.at.y + (p.y - f.at.y) * s / d; chart.barred(x, y) || chart.cover(x, y) == sim::Water) return true;
+            return false;
+        };
+        for (double r = f.half * 0.9; r > 60 && int(stands.size()) < most; r -= room + 4) {
+            for (double a = 0.25; a > -kPi - 0.25; a -= room / r) {
                 const Point p{f.at.x + std::cos(a) * r, f.at.y + std::sin(a) * r};
-                if (std::fabs((p.x - f.at.x) * run.y - (p.y - f.at.y) * run.x) < 42 || chart.road(p.x, p.y) || chart.barred(p.x, p.y) || (!f.sheds && chart.cover(p.x, p.y) != sim::Open)) continue;
+                if (std::fabs((p.x - f.at.x) * run.y - (p.y - f.at.y) * run.x) < 42 || chart.road(p.x, p.y) || chart.barred(p.x, p.y) || (!f.sheds && chart.cover(p.x, p.y) != sim::Open) || over(p)) continue;
                 stands.push_back(p);
             }
         }
+        // Too many for the field as it is: on the open ground round it, and that is kept like the field.
+        double out_ = f.half * 0.9;
+        for (double r = out_ + room; r < f.half * 1.7 && int(stands.size()) < most; r += room + 4) {
+            const size_t had = stands.size();
+            for (double a = 0.25; a > -kPi - 0.25; a -= room / r) {
+                const Point p{f.at.x + std::cos(a) * r, f.at.y + std::sin(a) * r};
+                if (std::fabs((p.x - f.at.x) * run.y - (p.y - f.at.y) * run.x) < 42 || chart.road(p.x, p.y) || chart.barred(p.x, p.y) || chart.cover(p.x, p.y) != sim::Open || over(p)) continue;
+                stands.push_back(p);
+            }
+            if (stands.size() > had) out_ = r;
+        }
+        if (out_ > f.half) out.plots.push_back({map::Plot::Field, f.at.x, f.at.y, f.sheds ? 0 : float(f.axis), float(out_ + 40), float(out_ + 40)});
         size_t next = 0;
-        int row = 0;                                            // before the sheds, for all groups together
+        double deep = f.half - 74;                              // the next row before the sheds, for all groups together
         int before = 0;                                         // machines of other groups
         for (size_t gi = 0; gi < f.groups.size(); ++gi) {
             const Glimpse::Flock& w = *f.groups[gi];
@@ -156,19 +221,21 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
                     flights.push_back({m, m + 60 + int(mix(seed, day, uint32_t(k) + 6) % 50)});
                 }
             }
+            const double beside = std::max(27.0, wide * 1.5 + 6);
+            const int across = std::max(3, int(243 / beside));
             const int flying = w.role == Role::Recon ? std::min(3, w.ready) : (w.ready * 4 + 4) / 5;
+            int without = 0;
             for (int k = 0; k < w.planes; ++k) {
                 // The staff flight and the scouts of a dive bomber group flew the Do 17: written "Do 17P Ju 87B" in the lists.
                 const size_t two = w.plane.find("Do 17P Ju 87");
-                Plane p{uint64_t(seed) << 32 | uint32_t(k) | 0x40000000u, two == std::string::npos ? w.plane : k < 3 ? "Do 17P" : w.plane.substr(two + 7), w.nation, {}, {f.at.x - run.x * f.half * 0.85, f.at.y - run.y * f.half * 0.85}, run, 0, k, {}};
+                Plane p{uint64_t(seed) << 32 | uint32_t(k) | 0x40000000u, two == std::string::npos ? typeOf(w.plane, k, w.planes) : k < 3 ? "Do 17P" : w.plane.substr(two + 7), w.nation, {}, {f.at.x - run.x * f.half * 0.85, f.at.y - run.y * f.half * 0.85}, run, 0, k, {}};
                 const uint32_t h = mix(seed, uint32_t(k), 9);
                 if (k >= w.ready && f.sheds) {                  // being mended before the sheds
-                    const int s = k - w.ready + row * 9;
-                    p.stand = {f.at.x + (s % 9 - 4) * 27 + (unit(h) - 0.5) * 5, f.at.y + f.half - 48 - (s / 9) * 28};
+                    const int s = k - w.ready;
+                    p.stand = {f.at.x + (s % across - (across - 1) / 2.0) * beside + (unit(h) - 0.5) * 5, f.at.y + deep - (s / across) * (beside + 1)};
                     p.yaw = float(-kPi / 2 + (unit(h * 3) - 0.5) * 0.5);
                 } else {
-                    if (stands.empty()) break;
-                    if (next >= stands.size()) break;           // no room: they are somewhere else in the square
+                    if (next >= stands.size()) { ++without; continue; }        // no room: they are somewhere else in the square
                     const Point s = stands[next++];
                     p.stand = {s.x + (unit(h) - 0.5) * 9, s.y + (unit(h * 5) - 0.5) * 9};
                     p.yaw = yawOf({f.at.x - s.x, f.at.y - s.y}) + float((unit(h * 7) - 0.5) * 0.7);
@@ -185,11 +252,12 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
                 }
                 out.planes.push_back(std::move(p));
             }
-            before += w.planes, row += (std::max(0, w.planes - w.ready) + 8) / 9;
+            if (without) out.elsewhere.push_back({w.wing, without});
+            before += w.planes, deep -= (std::max(0, w.planes - w.ready) + across - 1) / across * (beside + 1);
             // Tents of the crews at the edge, west of the sheds; its lorries beside them.
-            const char* tent = "Tent";
+            const std::string& tent = l.look(w.nation < c.names.size() ? c.names[w.nation] : "").tent;
             q.at = {f.at.x - f.half * 0.98 - 30 - int(gi % 3) * 34, f.at.y + f.half * 0.25 + int(gi / 3) * 60}, q.ahead = {1, 0};
-            for (int k = 0; k < std::clamp(w.planes / 4, 3, 9); ++k) q.put(tent, -(k / 3) * 11, (k % 3) * 9);
+            for (int k = 0; k < std::clamp(w.planes / 4, 3, 9); ++k) q.put(tent.c_str(), -(k / 3) * 11, (k % 3) * 9);
             for (int k = 0; k < 3; ++k) q.put("lorry", 14, k * 5.0);
             q.men(Airmen, -14, -14);
         }
@@ -242,7 +310,7 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
             Point ahead;
             const Point p = apart(last, 160, mix(uint32_t(s.unit), 67), ahead);
             Layer q{out, chart, mix(uint32_t(s.unit), 68), s.nation, p, ahead, 0};
-            for (int k = 0; k < 10; ++k) q.put("Tent", (k / 5) * -16.0, (k % 5 - 2) * 11);
+            for (int k = 0; k < 10; ++k) q.put(l.look(s.nation < c.names.size() ? c.names[s.nation] : "").tent.c_str(), (k / 5) * -16.0, (k % 5 - 2) * 11);
             for (int k = 0; k < 3; ++k) q.put("ambulance", 16, (k - 1) * 7.0);
             q.men(Nurses, 8, 0);
         }
@@ -270,10 +338,35 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
     }
 
     // ---- Barracks. The houses stand whoever has left them; what is done there goes by the hour and the day: barracks.cpp has the companies that march out.
-    const int day = c.hour >= 0 ? c.hour / 24 : 0, hour = c.hour - day * 24, week = (day + 2) % 7;
+    const int day = c.hour >= 0 ? c.hour / 24 : 0, hour = c.hour - day * 24;
     const calendar::Date date = calendar::dateOf(day);
-    const bool rests = week == 6 || (date.month == 1 && date.day == 1) || (date.month == 5 && date.day == 1) || (date.month == 12 && date.day >= 24 && date.day <= 27), young = date.month >= 11 || date.month <= 2;
-    const bool morning = hour >= 8 && hour < 12, work = !rests && (morning || (hour >= 14 && hour < 17 && week != 5));
+    const bool young = date.month >= 11 || date.month <= 2;
+    // In peace a staff works in a house of its garrison: a division's before the staff's house of its own barracks nearest to where the war has it, that of a corps or an army in the
+    // nearest of any division within eight kilometres that has none yet. Which house it was is not looked up.
+    std::map<const battlefield::Quarter*, int> offices;         // and how many cars stand before it
+    auto peace = [&](uint8_t nation) { return !c.side(nation); };             // Glimpse has sides only of those at war
+    auto ofHome = [&](const Glimpse::Home& h) -> const std::vector<battlefield::Quarter>* {
+        if (!h.own.empty()) return &h.own;
+        const auto it = l.quarters.find(h.id);
+        return it == l.quarters.end() ? nullptr : &it->second;
+    };
+    auto nearest = [&](Point p, const std::vector<battlefield::Quarter>& all, const battlefield::Quarter*& best, double& least) {
+        for (auto& w : all) if (const double d = off({w.x, w.y}, p) + w.place * 0.01; d < least && !offices.count(&w)) least = d, best = &w;
+    };
+    for (auto& h : c.homes) if (const auto* all = ofHome(h); all && h.cell >= 0 && peace(h.nation)) {
+        const battlefield::Quarter* best = nullptr;
+        double least = 1e18;
+        nearest(middle(h.cell), *all, best, least);
+        if (best) offices[best] = 2;
+    }
+    std::vector<uint8_t> housed(c.staffs.size(), 0);
+    for (size_t i = 0; i < c.staffs.size(); ++i) if (const auto& s = c.staffs[i]; peace(s.nation)) {
+        const battlefield::Quarter* best = nullptr;
+        double least = 8000;
+        for (auto& h : c.homes) if (h.nation == s.nation) if (const auto* all = ofHome(h)) nearest(middle(s.cell), *all, best, least);
+        if (best) offices[best] = 2 + s.level, housed[i] = 1;
+    }
+    const Folk office = hour >= 8 && hour < 18 ? Office : Watch;
     auto yard = [&](const std::string& id, const battlefield::Quarter& w) {
         if (std::fabs(w.x - asked.x) > reach + 6000 || std::fabs(w.y - asked.y) > reach + 6000) return;
         const Chart::Yard y = chart.yard(w.x, w.y, w.place);
@@ -283,25 +376,37 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
         const uint8_t whose = cell >= 0 ? g.home[size_t(cell)] : uint8_t(0), nation = home != c.homes.end() ? home->nation : whose;
         const std::string land = whose < c.names.size() ? c.names[whose] : "";
         const uint32_t seed = mix(uint32_t(int(y.at.x)), uint32_t(int(y.at.y)), 95);
-        // Old brick of the Emperor's time, or one of the new ones that were being built everywhere in Germany; elsewhere what its own army or the empire before it built. Who had what is ours.
-        static const std::pair<const char*, const char*> styles[] = {{"Poland", "Polish"}, {"Lithuania", "Russian"}, {"Latvia", "Russian"}, {"Estonia", "Russian"}, {"Finland", "Russian"}, {"Soviet Union", "Russian"}, {"France", "French"},
-            {"Belgium", "French"}, {"Switzerland", "French"}, {"Italy", "French"}, {"Spain", "French"}, {"Romania", "French"}, {"Czechoslovakia", "Czech"}, {"Austria", "Czech"}, {"Hungary", "Czech"}, {"Yugoslavia", "Czech"}};
-        const bool fresh = land == "Germany" && unit(seed) < 0.35;
-        std::string style = fresh ? "Barracks_German" : "Barracks_Prussian";
-        for (auto& s : styles) if (land == s.first) style = std::string("Barracks_") + s.second;
-        const bool three = fresh || style == "Barracks_French";
+        const battlefield::Layout::Look& look = l.look(land);
+        const std::string& style = unit(seed) * 100 < look.share ? look.fresh : look.old;
         const bool motors = w.job == "tanks" || w.job == "anti_tank" || (home != c.homes.end() && home->motor), horse = !motors && (w.job == "guns" || w.job == "scouts" || (home != c.homes.end() && home->horse));
+        const auto& rests = l.restsOf(home != c.homes.end() && home->nation < c.names.size() ? c.names[home->nation] : land);
+        const bool away = home != c.homes.end() && battlefield::Layout::inCamp(rests, w, day);
+        const auto off_ = battlefield::Layout::dayOff(rests, day);
+        const bool morning = hour >= 8 && hour < 12, work = off_ != battlefield::Layout::Off && (morning || (hour >= 14 && hour < 17 && off_ == battlefield::Layout::Work));
         Layer q{out, chart, seed, nation, y.at, y.ahead, 0};
         auto lay = [&](Layer& at, const char* plan, auto each) {
-            if (const auto it = l.plans.find(plan); it != l.plans.end()) for (auto& p : it->second) {
+            const auto it = l.plans.find(plan);
+            if (it == l.plans.end() || it->second.empty()) return;
+            double f0 = 1e9, f1 = -1e9, l0 = 1e9, l1 = -1e9;
+            for (auto& p : it->second) f0 = std::min(f0, p.forward), f1 = std::max(f1, p.forward), l0 = std::min(l0, p.left), l1 = std::max(l1, p.left);
+            const Point m = turned({(f0 + f1) / 2, (l0 + l1) / 2}, at.ahead);
+            out.plots.push_back({map::Plot::Yard, at.at.x + m.x, at.at.y + m.y, yawOf(at.ahead), float((f1 - f0) / 2 + 8), float((l1 - l0) / 2 + 8)});
+            for (auto& p : it->second) {
                 std::string name = p.model;
-                if (name.rfind("HOUSE_", 0) == 0) name = style + (name == "HOUSE_3" && !three ? "_2" : name.substr(5));
+                if (name.rfind("HOUSE_", 0) == 0) name = style + name.substr(5);
                 at.put(name.c_str(), p.forward, p.left, p.turn, 0), each(p);
             }
+        };
+        const auto staff = offices.find(&w);
+        auto works = [&](Layer& at, double forward, double left) {          // before its door: the sentries, the cars to one side, the rider's motorcycle to the other
+            at.men(office, forward, left);
+            for (int k = 0; k < staff->second; ++k) at.put("staff car", forward + 5, left + 9 + k * 6.5, kPi / 2);
+            at.put("motorcycle", forward + 3, left - 8, kPi / 2);
         };
         const bool lives = home != c.homes.end(), beasts = hour == 6 || hour == 11 || hour == 17;       // fed and groomed three times a day, on Sundays too
         lay(q, motors ? "motor" : horse ? "horse" : "foot", [&](const battlefield::Piece& p) {
             if (!lives) return;
+            if (staff != offices.end() && !away && p.model == "HOUSE_2") works(q, p.forward + 9, p.left);
             const Point front{std::sin(p.turn), -std::cos(p.turn)}, side{std::cos(p.turn), std::sin(p.turn)};
             if (p.model == "HorseRail_1" && beasts) q.men(Grooms, p.forward, p.left, -1, p.turn - kPi / 2);
             if (p.model != "BarracksGarage_1" || !motors) return;
@@ -324,7 +429,13 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
         }
         if (!lives) return;                                     // empty, or nobody may look
         q.men(Gate, horse || motors ? 160 : 142, 0);
-        if (!work) return;
+        if (staff != offices.end() && away) {                   // with its regiment under canvas, before the three tents that camp() puts there
+            const auto* all = ofHome(*home);
+            const Chart::Yard t = campOf(chart, *all, w);
+            Layer s{out, chart, mix(seed, 5), nation, t.at, t.ahead, 0};
+            works(s, 97, 0);
+        }
+        if (!work || away) return;
         // Recruits by squads, three to six on the square; from March on one or two, the others are in the field.
         const uint32_t today = mix(seed, uint32_t(day), uint32_t(hour / 6));
         for (int k = 0; k < (young ? 3 + int(today % 3) : 1 + int(today % 2)); ++k) q.men(Squad, 40 - (k / 2) * 34.0, k % 2 ? -11 : 11);
@@ -333,8 +444,34 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
     for (auto& [id, list] : l.quarters) for (auto& w : list) yard(id, w);
     for (auto& h : c.homes) for (auto& w : h.own) yard(h.id, w);
 
+    // ---- Summer camps: a regiment under canvas, each battalion a block of four rows, the kitchens behind them. The lay-out is ours.
+    auto camp = [&](const Glimpse::Home& h, const std::vector<battlefield::Quarter>& all) {
+        const std::string country = h.nation < c.names.size() ? c.names[h.nation] : "";
+        const auto& rests = l.restsOf(country);
+        for (auto& w : all) if (battlefield::Layout::inCamp(rests, w, day)) {
+            if (std::fabs(w.x - asked.x) > reach + 9000 || std::fabs(w.y - asked.y) > reach + 9000) continue;
+            const Chart::Yard y = campOf(chart, all, w);
+            if (off(y.at, asked) > reach) continue;
+            const int b = w.number % 3;
+            Layer q{out, chart, mix(uint32_t(int(y.at.x)), uint32_t(int(y.at.y)), 97 + uint32_t(b)), h.nation, y.at, y.ahead, 0};
+            const std::string& tent = l.look(country).tent;
+            const double left = (b - 1) * 68.0;
+            for (int row = 0; row < 4; ++row) for (int k = 0; k < 8; ++k) q.put(tent.c_str(), 45 - row * 30.0, left + (k - 3.5) * 7, 0, 0.03);
+            q.put("field kitchen", -78, left - 8, kPi / 2), q.put("Crates", -82, left + 4), q.put(h.motor ? "lorry" : "horse wagon", -90, left + 14, kPi / 2);
+            if (hour == 6 || hour == 11 || hour == 12 || hour == 17 || hour == 18) q.men(Labour, -70, left);          // cooks, and those who carry
+            if (b) continue;
+            q.put("Flagpole_1", 78, 0);
+            for (int k = 0; k < 3; ++k) q.put(tent.c_str(), 92, (k - 1) * 12.0);           // the staff
+            q.men(Gate, 104, 22);
+            out.plots.push_back({map::Plot::Field, y.at.x, y.at.y, yawOf(y.ahead), 112, 112});
+        }
+    };
+    for (auto& h : c.homes) if (h.own.empty()) { if (const auto it = l.quarters.find(h.id); it != l.quarters.end()) camp(h, it->second); } else camp(h, h.own);
+
     // ---- Headquarters: in the houses of the largest village near by, with their cars before them
-    for (auto& s : c.staffs) {
+    for (size_t i = 0; i < c.staffs.size(); ++i) {
+        const auto& s = c.staffs[i];
+        if (housed[i]) continue;
         // In a square of its own if there is one next to it, off the line: among a division's foxholes and billets nobody would find it.
         auto cost = [&](int cell) {
             const int i = c.at(cell);
@@ -352,6 +489,21 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
         const uint32_t seed = mix(uint32_t(s.hq), 71);
         const Point h = homes.empty() ? m : homes[seed % std::min<size_t>(homes.size(), 3)], road = chart.street(h.x, h.y, 800);
         Layer q{out, chart, seed, s.nation, roomy(chart, road, 260, 40, 24), {1, 0}, 0};
+        if (peace(s.nation)) {                                  // no barracks near
+            // No house of the map is known here by its door. So it has one of its own at the edge of the houses, of the kind its country builds for staffs, with the door to the street.
+            const Point at = roomy(chart, road, 700, 84, 60), way = chart.street(at.x, at.y, 400);
+            const double long_ = std::max(1.0, off(at, way));
+            const Point ahead = long_ > 1 ? Point{(way.x - at.x) / long_, (way.y - at.y) / long_} : Point{1, 0};
+            const int cell = g.cellAt(at.x, at.y);
+            const uint8_t whose = cell >= 0 ? g.home[size_t(cell)] : uint8_t(0);
+            const battlefield::Layout::Look& look = l.look(whose < c.names.size() ? c.names[whose] : "");
+            Layer o{out, chart, seed, s.nation, at, ahead, 0};
+            out.plots.push_back({map::Plot::Yard, at.x + ahead.x * 6, at.y + ahead.y * 6, yawOf(ahead), 24, 36});
+            o.put((look.old + "_2").c_str(), 0, 0, kPi / 2, 0), o.men(office, 9, 0);
+            for (int k = 0; k < 1 + s.level; ++k) o.put("staff car", 14, 9 + k * 6.5, kPi / 2);
+            o.put("motorcycle", 12, -8, kPi / 2);
+            continue;
+        }
         for (int k = 0; k < 3 + s.level * 2; ++k) q.put("staff car", (k % 5) * 6.5, (k / 5) * 9.0, kPi / 2);
         for (int k = 0; k < 2; ++k) q.put("motorcycle", -8 - k * 2.5, 2, kPi / 2);
         q.men(Clerks, 0, 14);

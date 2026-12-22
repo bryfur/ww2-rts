@@ -34,6 +34,9 @@ float sizeOf(Model m, uint16_t look, uint32_t who);
 float depthOf(Model m);
 // A look for a name out of the war's lists or for a model by its own name, found once; 0: the file has neither.
 uint16_t named(const std::string& name, const std::string& nation, int day);
+// What it covers of the ground, metres from its middle, its nose to +x: ahead and across. Of an aircraft the body: one walks under its wings. False: not in the pack.
+bool coveredBy(uint16_t look, float& x0, float& x1, float& y0, float& y1);
 // How long the thing is that a look stands for, metres; 0 if the file has none.
 float lengthOf(uint16_t look);
+bool placeOn(uint16_t look, uint32_t who, const char* name, Vec3& out);      // where its model has a place of that name, or false
 }  // namespace units

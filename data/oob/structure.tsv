@@ -2660,3 +2660,503 @@ fra_ab75m_mot	company	French 75 mm battery, motorised	3			niehorster_org	high
 fra_rac_mot	support	fra_ar	1			niehorster_org	high
 fra_rac_mot	formation	fra_ab75m_mot	1			niehorster_org	high
 fra_rac_mot	formation	fra_ab105m	1			niehorster_org	high
+Italian infantry division, 1936	support	ita_div	1	staff		treccani; ours	low
+Italian infantry division, 1936	formation	ita36_r	3			treccani; ours	low
+Italian infantry division, 1936	formation	ita_art	1	artillery		treccani; ours	low
+Italian infantry division, 1936	company	Italian engineer company	1	engineers		treccani; ours	low
+Italian infantry division, 1936	support	ita_sig	1	signals		treccani; ours	low
+Italian infantry division, 1936	support	ita_sup	1	services		treccani; ours	low
+Italian infantry division, 1936	support	ita_med	1	services		treccani; ours	low
+Italian infantry division, 1936	support	ita_oth	1	services		treccani; ours	low
+Italian alpine division, 1936	support	ita_div	1	staff		enwiki; ours	low
+Italian alpine division, 1936	formation	ita36_a	2			enwiki; ours	low
+Italian alpine division, 1936	formation	ita_arta	1	artillery		enwiki; ours	low
+Italian alpine division, 1936	company	Italian engineer company	1	engineers		enwiki; ours	low
+Italian alpine division, 1936	support	ita_sig	1	signals		enwiki; ours	low
+Italian alpine division, 1936	support	ita_sup	2	services		enwiki; ours	low
+Italian alpine division, 1936	support	ita_med	2	services		enwiki; ours	low
+Italian alpine division, 1936	support	ita_oth	1	services		enwiki; ours	low
+Italian fast division, 1936	support	ita_div	1	staff		enwiki; ours	low
+Italian fast division, 1936	formation	ita36_cav	2	cavalry regiments		enwiki; ours	low
+Italian fast division, 1936	formation	ita36_brs	1	Bersaglieri regiment		enwiki; ours	low
+Italian fast division, 1936	support	ita_mbn	1	tank battalion		enwiki; ours	low
+Italian fast division, 1936	company	Italian tankette company	2	tank battalion		enwiki; ours	low
+Italian fast division, 1936	support	ita_mstaff	1	artillery		enwiki; ours	low
+Italian fast division, 1936	company	Italian field battery	4	artillery		enwiki; ours	low
+Italian fast division, 1936	company	Italian engineer company	1	engineers		enwiki; ours	low
+Italian fast division, 1936	support	ita_msup	1	services		enwiki; ours	low
+Italian motorised division, 1936	support	ita_mstaff	1	staff		ours	low
+Italian motorised division, 1936	formation	ita_mb	6	rifle battalions		ours	low
+Italian motorised division, 1936	support	ita_mstaff	2	rifle battalions		ours	low
+Italian motorised division, 1936	company	Italian tankette company	3	tank battalion		ours	low
+Italian motorised division, 1936	formation	ita_arm	1	artillery		ours	low
+Italian motorised division, 1936	company	Italian engineer company	1	engineers		ours	low
+Italian motorised division, 1936	support	ita_msup	2	services		ours	low
+ita36_b	support	ita_bn	1			treccani; ours	low
+ita36_b	company	Italian rifle company, 1936	3			treccani; ours	low
+ita36_b	company	Italian machine-gun company, 1936	1			treccani; ours	low
+ita36_r	support	ita_rgt	1	regiments		treccani; ours	low
+ita36_r	formation	ita36_b	3	rifle battalions		treccani; ours	low
+ita36_r	company	Italian infantry gun battery	1	regiments		treccani; ours	low
+ita36_ab	support	ita_bn	1			ours	low
+ita36_ab	company	Italian Alpine company, 1936	3			ours	low
+ita36_a	support	ita_rgt	1	regiments		ours	low
+ita36_a	formation	ita36_ab	3	Alpine battalions		ours	low
+ita36_cav	support	ita_bn	1			ours	low
+ita36_cav	company	Italian cavalry squadron	4			ours	low
+ita36_cav	company	Italian cavalry machine-gun squadron, 1936	1			ours	low
+ita36_bb	support	ita_mbn	1			ours	low
+ita36_bb	company	Italian Bersaglieri bicycle company	3			ours	low
+ita36_bb	company	Italian Bersaglieri machine-gun company, 1936	1			ours	low
+ita36_brs	support	ita_mstaff	1			ours	low
+ita36_brs	formation	ita36_bb	3			ours	low
+French infantry division, 1936	support	fra_div	1	staff		memory; ours	low
+French infantry division, 1936	support	fra_id	1	staff		memory; ours	low
+French infantry division, 1936	formation	fra36_rgt	3			memory; ours	low
+French infantry division, 1936	company	French anti-tank company, 1936	1	division		memory; ours	low
+French infantry division, 1936	company	French pioneer company	1	division		memory; ours	low
+French infantry division, 1936	formation	fra_ral	1	artillery		memory; ours	low
+French infantry division, 1936	formation	fra_rald	1	artillery		memory; ours	low
+French infantry division, 1936	formation	fra_geni	1	engineers		memory; ours	low
+French infantry division, 1936	formation	fra36_gr	1	reconnaissance		memory; ours	low
+French infantry division, 1936	support	fra_sig	1	signals		memory; ours	low
+French infantry division, 1936	support	fra_park	1	services		memory; ours	low
+French infantry division, 1936	support	fra_train	1	services		memory; ours	low
+French infantry division, 1936	support	fra_adm	1	services		memory; ours	low
+French infantry division, 1936	support	fra_med	1	services		memory; ours	low
+French motorised infantry division, 1936	support	fra_div	1	staff		memory; ours	low
+French motorised infantry division, 1936	support	fra_id	1	staff		memory; ours	low
+French motorised infantry division, 1936	formation	fra36_rgt	3			memory; ours	low
+French motorised infantry division, 1936	company	French anti-tank company, 1936	1	division		memory; ours	low
+French motorised infantry division, 1936	formation	fra_ral	1	artillery		memory; ours	low
+French motorised infantry division, 1936	formation	fra_rald_mot	1	artillery		memory; ours	low
+French motorised infantry division, 1936	formation	fra_geni_mot	1	engineers		memory; ours	low
+French motorised infantry division, 1936	formation	fra36_grm	1	reconnaissance		memory; ours	low
+French motorised infantry division, 1936	support	fra_sig	1	signals		memory; ours	low
+French motorised infantry division, 1936	support	fra_park	1	services		memory; ours	low
+French motorised infantry division, 1936	support	fra_train	1	services		memory; ours	low
+French motorised infantry division, 1936	support	fra_adm	1	services		memory; ours	low
+French motorised infantry division, 1936	support	fra_med	1	services		memory; ours	low
+French alpine division, 1936	support	fra_div	1	staff		memory; ours	low
+French alpine division, 1936	support	fra_id	1	staff		memory; ours	low
+French alpine division, 1936	formation	fra36_rgt	3			memory; ours	low
+French alpine division, 1936	company	French pioneer company	1	division		memory; ours	low
+French alpine division, 1936	formation	fra_ram	1	artillery		memory; ours	low
+French alpine division, 1936	formation	fra_rald	1	artillery		memory; ours	low
+French alpine division, 1936	formation	fra_geni	1	engineers		memory; ours	low
+French alpine division, 1936	formation	fra36_gr	1	reconnaissance		memory; ours	low
+French alpine division, 1936	support	fra_sig	1	signals		memory; ours	low
+French alpine division, 1936	support	fra_park	1	services		memory; ours	low
+French alpine division, 1936	support	fra_train	1	services		memory; ours	low
+French alpine division, 1936	support	fra_adm	1	services		memory; ours	low
+French alpine division, 1936	support	fra_med	1	services		memory; ours	low
+French North African division, 1936	support	fra_div	1	staff		memory; ours	low
+French North African division, 1936	support	fra_id	1	staff		memory; ours	low
+French North African division, 1936	formation	fra36_rgt	3			memory; ours	low
+French North African division, 1936	company	French pioneer company	1	division		memory; ours	low
+French North African division, 1936	formation	fra_ral	1	artillery		memory; ours	low
+French North African division, 1936	formation	fra36_rald1	1	artillery		memory; ours	low
+French North African division, 1936	formation	fra_geni	1	engineers		memory; ours	low
+French North African division, 1936	formation	fra36_gr	1	reconnaissance		memory; ours	low
+French North African division, 1936	support	fra_sig	1	signals		memory; ours	low
+French North African division, 1936	support	fra_park	1	services		memory; ours	low
+French North African division, 1936	support	fra_train	1	services		memory; ours	low
+French North African division, 1936	support	fra_adm	1	services		memory; ours	low
+French North African division, 1936	support	fra_med	1	services		memory; ours	low
+French colonial division, 1936	support	fra_div	1	staff		memory; ours	low
+French colonial division, 1936	support	fra_id	1	staff		memory; ours	low
+French colonial division, 1936	formation	fra36_rgt	3			memory; ours	low
+French colonial division, 1936	company	French pioneer company	1	division		memory; ours	low
+French colonial division, 1936	formation	fra_ral	1	artillery		memory; ours	low
+French colonial division, 1936	formation	fra36_rald1	1	artillery		memory; ours	low
+French colonial division, 1936	formation	fra_geni	1	engineers		memory; ours	low
+French colonial division, 1936	formation	fra36_gr	1	reconnaissance		memory; ours	low
+French colonial division, 1936	support	fra_sig	1	signals		memory; ours	low
+French colonial division, 1936	support	fra_park	1	services		memory; ours	low
+French colonial division, 1936	support	fra_train	1	services		memory; ours	low
+French colonial division, 1936	support	fra_adm	1	services		memory; ours	low
+French colonial division, 1936	support	fra_med	1	services		memory; ours	low
+French African division, 1936	support	fra_div	1	staff		memory; ours	low
+French African division, 1936	support	fra_id	1	staff		memory; ours	low
+French African division, 1936	formation	fra36_rgt_af	3			memory; ours	low
+French African division, 1936	formation	fra_ral	1	artillery		memory; ours	low
+French African division, 1936	formation	fra_geni	1	engineers		memory; ours	low
+French African division, 1936	support	fra_sig	1	signals		memory; ours	low
+French African division, 1936	support	fra_sup_s	1	services		memory; ours	low
+French African division, 1936	support	fra_med	1	services		memory; ours	low
+French cavalry division, 1936	support	fra_mdiv	1	staff		frwiki; enwiki; ours	low
+French cavalry division, 1936	formation	fra36_rc	4	cavalry regiments		frwiki; enwiki; ours	low
+French cavalry division, 1936	formation	fra36_bdp	1	motorised battalion		frwiki; enwiki; ours	low
+French cavalry division, 1936	formation	fra36_gam	1	reconnaissance		frwiki; enwiki; ours	low
+French cavalry division, 1936	formation	fra36_ra2	1	artillery		frwiki; enwiki; ours	low
+French cavalry division, 1936	company	French anti-tank company, 1936	1	division		frwiki; enwiki; ours	low
+French cavalry division, 1936	company	French engineer company	1	engineers		frwiki; enwiki; ours	low
+French cavalry division, 1936	support	fra_msig	1	signals		frwiki; enwiki; ours	low
+French cavalry division, 1936	support	fra_msup	1	services		frwiki; enwiki; ours	low
+French cavalry division, 1936	support	fra_mmed	1	services		frwiki; enwiki; ours	low
+French light mechanised division, 1936	support	fra_mdiv	1	staff		frwiki; enwiki; ours	low
+French light mechanised division, 1936	formation	fra36_cr	2	tank brigade		frwiki; enwiki; ours	low
+French light mechanised division, 1936	formation	fra36_rd	1	reconnaissance		frwiki; enwiki; ours	low
+French light mechanised division, 1936	formation	fra36_rdp	2			frwiki; enwiki; ours	low
+French light mechanised division, 1936	formation	fra36_ra3	1	artillery		frwiki; enwiki; ours	low
+French light mechanised division, 1936	company	French anti-tank company, 1936	1	division		frwiki; enwiki; ours	low
+French light mechanised division, 1936	formation	fra_mgen	1	engineers		frwiki; enwiki; ours	low
+French light mechanised division, 1936	support	fra_msig	1	signals		frwiki; enwiki; ours	low
+French light mechanised division, 1936	support	fra_msup	1	services		frwiki; enwiki; ours	low
+French light mechanised division, 1936	support	fra_mmed	1	services		frwiki; enwiki; ours	low
+French fortified region, 1936	support	fra_div	1	staff		frwiki; ours	low
+French fortified region, 1936	formation	fra36_fbn	10	fortress battalions		frwiki; ours	low
+French fortified region, 1936	support	fra_rgt	3	fortress regiments		frwiki; ours	low
+French fortified region, 1936	company	French 75 mm battery	10	artillery		frwiki; ours	low
+French fortified region, 1936	company	French 155 mm battery	15	artillery		frwiki; ours	low
+French fortified region, 1936	company	French engineer company	2	engineers		frwiki; ours	low
+French fortified region, 1936	support	fra_med	1	services		frwiki; ours	low
+fra36_bn	support	fra_bn	1			memory; ours	low
+fra36_bn	company	French rifle company, 1936	3			memory; ours	low
+fra36_bn	company	French machine-gun company, 1936	1			memory; ours	low
+fra36_rgt	support	fra_rgt	1	regiments		memory; ours	low
+fra36_rgt	formation	fra36_bn	3	rifle battalions		memory; ours	low
+fra36_rgt	company	French regimental gun company, 1936	1	regiments		memory; ours	low
+fra36_rgt_af	support	fra_rgt	1	regiments		memory; ours	low
+fra36_rgt_af	formation	fra36_bn	3	rifle battalions		memory; ours	low
+fra36_gr	support	fra_rec	1			memory; ours	low
+fra36_gr	company	French mounted squadron, 1936	1			memory; ours	low
+fra36_gr	company	French motorcycle squadron, 1936	1			memory; ours	low
+fra36_gr	company	French weapons squadron, 1936	1			memory; ours	low
+fra36_grm	support	fra_mrgt	1			memory; ours	low
+fra36_grm	company	French armoured car squadron, 1936	2			memory; ours	low
+fra36_grm	company	French motorcycle squadron, 1936	2			memory; ours	low
+fra36_grm	company	French motorised weapons squadron, 1936	1			memory; ours	low
+fra36_rald1	support	fra_ar	1			memory; ours	low
+fra36_rald1	formation	fra_ab_155	1			memory; ours	low
+fra36_rc	support	fra_rgt	1			memory; ours	low
+fra36_rc	company	French mounted squadron, 1936	4			memory; ours	low
+fra36_rc	company	French weapons squadron, 1936	1			memory; ours	low
+fra36_gam	support	fra_mbn	1			enwiki; ours	low
+fra36_gam	company	French armoured car squadron, 1936	1			enwiki; ours	low
+fra36_gam	company	French AMR squadron, 1936	1			enwiki; ours	low
+fra36_gam	company	French AMC squadron, 1936	1			enwiki; ours	low
+fra36_bdp	support	fra_mbn	1			memory; ours	low
+fra36_bdp	company	French motorised dragoon squadron, 1936	3			memory; ours	low
+fra36_bdp	company	French motorised weapons squadron, 1936	1			memory; ours	low
+fra36_cr	support	fra_mrgt	1			memory; ours	low
+fra36_cr	company	French AMC squadron, 1936	2			memory; ours	low
+fra36_cr	company	French AMR squadron, 1936	1			memory; ours	low
+fra36_rd	support	fra_mrgt	1			memory; ours	low
+fra36_rd	company	French armoured car squadron, 1936	2			memory; ours	low
+fra36_rd	company	French motorcycle squadron, 1936	2			memory; ours	low
+fra36_rdp	support	fra_mrgt	1	motorised battalions		memory; ours	low
+fra36_rdp	formation	fra36_bdp	2	motorised battalions		memory; ours	low
+fra36_rdp	company	French AMR squadron, 1936	1	armoured squadrons		memory; ours	low
+fra36_ra2	support	fra_ar	1			memory; ours	low
+fra36_ra2	formation	fra_ab_75	2			memory; ours	low
+fra36_ra3	support	fra_ar	1			memory; ours	low
+fra36_ra3	formation	fra_ab75m_mot	3			memory; ours	low
+fra36_fbn	support	fra_bn	1			frwiki	low
+fra36_fbn	company	French mixed fortress company, 1936	4			frwiki	low
+fra36_fbn	company	French rifle company, 1936	1			frwiki	low
+fra36_fbn	company	French fortress gun company, 1936	1			frwiki	low
+British infantry division, 1936	support	uk_div	1	staff		bmh; britart; ours	low
+British infantry division, 1936	formation	uk36_bde	3			bmh; britart; ours	low
+British infantry division, 1936	support	uk_ra	1	artillery		bmh; britart; ours	low
+British infantry division, 1936	formation	uk36_fb	3	artillery		bmh; britart; ours	low
+British infantry division, 1936	formation	uk36_dc	1	divisional cavalry reconnaissance		bmh; britart; ours	low
+British infantry division, 1936	formation	uk36_re	1	engineers		bmh; britart; ours	low
+British infantry division, 1936	support	uk_sig	1	signals		bmh; britart; ours	low
+British infantry division, 1936	support	uk_sup	1	services		bmh; britart; ours	low
+British infantry division, 1936	support	uk_med	1	services		bmh; britart; ours	low
+British infantry division, 1936	support	uk_ord	1	services		bmh; britart; ours	low
+British territorial division, 1936	support	uk_div	1	staff		bmh; britart; ours	low
+British territorial division, 1936	formation	uk36_bde	3			bmh; britart; ours	low
+British territorial division, 1936	support	uk_ra	1	artillery		bmh; britart; ours	low
+British territorial division, 1936	formation	uk36_fb	3	artillery		bmh; britart; ours	low
+British territorial division, 1936	formation	uk36_dc	1	divisional cavalry reconnaissance		bmh; britart; ours	low
+British territorial division, 1936	formation	uk36_re	1	engineers		bmh; britart; ours	low
+British territorial division, 1936	support	uk_sig	1	signals		bmh; britart; ours	low
+British territorial division, 1936	support	uk_sup	1	services		bmh; britart; ours	low
+British territorial division, 1936	support	uk_med	1	services		bmh; britart; ours	low
+British territorial division, 1936	support	uk_ord	1	services		bmh; britart; ours	low
+British cavalry division, 1936	support	uk_div	1	staff		memory; ours	low
+British cavalry division, 1936	support	uk_bde	2	cavalry regiments		memory; ours	low
+British cavalry division, 1936	formation	uk36_dc	6	cavalry regiments		memory; ours	low
+British cavalry division, 1936	formation	uk36_rha	2	artillery		memory; ours	low
+British cavalry division, 1936	company	British field company, 1936	1	engineers		memory; ours	low
+British cavalry division, 1936	support	uk_sig_s	2	signals		memory; ours	low
+British cavalry division, 1936	support	uk_sup_s	3	services		memory; ours	low
+British cavalry division, 1936	support	uk_med_s	2	services		memory; ours	low
+British tank brigade, 1936	support	uk_bde	1	brigade		memory; ours	low
+British tank brigade, 1936	formation	uk36_tbm	3	tank battalions		memory; ours	low
+British tank brigade, 1936	formation	uk36_tbl	1	light tank battalion		memory; ours	low
+British tank brigade, 1936	support	uk_sig_s	1	signals		memory; ours	low
+British tank brigade, 1936	support	uk_sup_s	1	services		memory; ours	low
+British tank brigade, 1936	support	uk_ord	1	services		memory; ours	low
+British anti-aircraft division, 1936	support	uk_div	1	staff		memory; ours	low
+British anti-aircraft division, 1936	support	uk_rgt	10	anti-aircraft brigades		memory; ours	low
+British anti-aircraft division, 1936	company	British 3-inch anti-aircraft battery, 1936	9	anti-aircraft brigades		memory; ours	low
+British anti-aircraft division, 1936	company	British searchlight company, 1936	20	searchlight battalions		memory; ours	low
+British anti-aircraft division, 1936	support	uk_sig	1	signals		memory; ours	low
+British anti-aircraft division, 1936	support	uk_sup_s	1	services		memory; ours	low
+British garrison brigade, 1936	support	uk_bde	1	brigades		memory; ours	low
+British garrison brigade, 1936	formation	uk36_bn	4	rifle battalions		memory; ours	low
+British garrison brigade, 1936	company	British 18-pounder battery, 1936	2	artillery		memory; ours	low
+British garrison brigade, 1936	company	British field company, 1936	1	engineers		memory; ours	low
+British garrison brigade, 1936	support	uk_med_s	1	services		memory; ours	low
+uk36_bn	support	uk_bn	1			evpost34; ours	low
+uk36_bn	company	British headquarters company, 1936	1			evpost34; ours	low
+uk36_bn	company	British machine-gun company, 1936	1			evpost34; ours	low
+uk36_bn	company	British rifle company, 1936	3			evpost34; ours	low
+uk36_bde	support	uk_bde	1	brigades		bmh	low
+uk36_bde	formation	uk36_bn	4	rifle battalions		bmh	low
+uk36_fb	support	uk_rgt	1			britart; bmh	low
+uk36_fb	company	British 18-pounder battery, 1936	3			britart; bmh	low
+uk36_fb	company	British 4.5-inch howitzer battery, 1936	1			britart; bmh	low
+uk36_dc	support	uk_rgt	1			memory; ours	low
+uk36_dc	company	British cavalry squadron, 1936	3			memory; ours	low
+uk36_dc	company	British cavalry machine-gun squadron, 1936	1			memory; ours	low
+uk36_re	support	uk_eng	1			bmh	low
+uk36_re	company	British field company, 1936	3			bmh	low
+uk36_tbm	support	uk_rgt	1			memory; ours	low
+uk36_tbm	company	British mixed tank company, 1936	3			memory; ours	low
+uk36_tbl	support	uk_rgt	1			memory; ours	low
+uk36_tbl	company	British light tank company, 1936	3			memory; ours	low
+uk36_rha	support	uk_rgt	1			memory; ours	low
+uk36_rha	company	British horse artillery battery, 1936	2			memory; ours	low
+German infantry division, 1936	support	ger_div_staff	1	staff		memory; ours	low
+German infantry division, 1936	formation	ger36_rgt	3			memory; ours	low
+German infantry division, 1936	formation	ger36_ar	1	artillery		memory; ours	low
+German infantry division, 1936	support	ger_obs	1	artillery		memory; ours	low
+German infantry division, 1936	formation	ger36_eng	1	engineer battalion		memory; ours	low
+German infantry division, 1936	formation	ger36_rec	1	reconnaissance		memory; ours	low
+German infantry division, 1936	support	ger_sig	1	signals		memory; ours	low
+German infantry division, 1936	support	ger_sup_h	1	services		memory; ours	low
+German infantry division, 1936	support	ger_adm	1	services		memory; ours	low
+German infantry division, 1936	support	ger_med	1	services		memory; ours	low
+German infantry division, 1936	support	ger_vet	1	services		memory; ours	low
+German panzer division, 1936	support	ger_div_staff_m	1	staff		ldw; ours	low
+German panzer division, 1936	support	ger_pz_bde	1	panzer brigade		ldw; ours	low
+German panzer division, 1936	formation	ger36_pzr	2	panzer brigade		ldw; ours	low
+German panzer division, 1936	support	ger_rifle_bde	1	staff		ldw; ours	low
+German panzer division, 1936	formation	ger36_rr	1	rifle regiment		ldw; ours	low
+German panzer division, 1936	formation	ger36_mcb	1	motorcycle battalion		ldw; ours	low
+German panzer division, 1936	formation	ger_ar_pz	1	artillery		ldw; ours	low
+German panzer division, 1936	formation	ger36_at	1	anti-tank battalion		ldw; ours	low
+German panzer division, 1936	formation	ger36_recm	1	reconnaissance		ldw; ours	low
+German panzer division, 1936	company	German engineer company	1	engineers		ldw; ours	low
+German panzer division, 1936	support	ger_sig_m	1	signals		ldw; ours	low
+German panzer division, 1936	support	ger_sup_m	1	services		ldw; ours	low
+German panzer division, 1936	support	ger_adm	1	services		ldw; ours	low
+German panzer division, 1936	support	ger_med_m	1	services		ldw; ours	low
+German cavalry brigade, 1936	support	ger_rgt_staff	1	staff		memory; ours	low
+German cavalry brigade, 1936	formation	ger36_cav	3	cavalry regiments		memory; ours	low
+German cavalry brigade, 1936	company	German horse artillery battery	2	artillery		memory; ours	low
+German cavalry brigade, 1936	company	German anti-tank company, 1936	1	anti-tank		memory; ours	low
+German cavalry brigade, 1936	support	ger_sig_co	1	signals		memory; ours	low
+German cavalry brigade, 1936	support	ger_med_s	1	services		memory; ours	low
+German mountain brigade, 1936	support	ger_div_staff	1	staff		ldw; ours	low
+German mountain brigade, 1936	formation	ger36_mtb	7	mountain battalions		ldw; ours	low
+German mountain brigade, 1936	support	ger_rgt_staff	2	mountain battalions		ldw; ours	low
+German mountain brigade, 1936	support	ger_art_staff	1	artillery		ldw; ours	low
+German mountain brigade, 1936	company	75 mm mountain battery	6	artillery		ldw; ours	low
+German mountain brigade, 1936	company	German anti-tank company	1	anti-tank		ldw; ours	low
+German mountain brigade, 1936	company	German engineer company, 1936	1	engineers		ldw; ours	low
+German mountain brigade, 1936	support	ger_sig_co	1	signals		ldw; ours	low
+German mountain brigade, 1936	support	ger_mtn_col	2	services		ldw; ours	low
+German mountain brigade, 1936	support	ger_med_s	1	services		ldw; ours	low
+German Landespolizei inspection, 1936	support	ger_rgt_staff	2	staff		memory; ours	low
+German Landespolizei inspection, 1936	formation	ger36_lpb	9	rifle battalions		memory; ours	low
+German motorised regiment, 1936	formation	ger36_rm	1			memory; ours	low
+ger36_bn	support	ger_bn_staff	1			min37; memory	low
+ger36_bn	company	German rifle company, 1936	3			min37; memory	low
+ger36_bn	company	German machine-gun company, 1936	1			min37; memory	low
+ger36_rgt	support	ger_rgt_staff	1	regiments		tacnote; ours	low
+ger36_rgt	formation	ger36_bn	3	rifle battalions		tacnote; ours	low
+ger36_rgt	company	German Minenwerfer company, 1936	1	regiments		tacnote; ours	low
+ger36_rgt	company	German anti-tank company, 1936	1	regiments		tacnote; ours	low
+ger36_rgt	support	ger_inf_col	1	regiments		tacnote; ours	low
+ger36_ab	support	ger_art_bn	1			memory; ours	low
+ger36_ab	company	German 105 mm battery, 1936	3			memory; ours	low
+ger36_ar	support	ger_art_staff	1			memory; ours	low
+ger36_ar	formation	ger36_ab	3			memory; ours	low
+ger36_eng	support	ger_eng_staff	1			memory; ours	low
+ger36_eng	support	ger_bridge	1			memory; ours	low
+ger36_eng	company	German engineer company, 1936	3			memory; ours	low
+ger36_rec	support	ger_rec_staff	1			memory; ours	low
+ger36_rec	company	German mounted squadron, 1936	1			memory; ours	low
+ger36_rec	company	German bicycle squadron, 1936	1			memory; ours	low
+ger36_pzb	support	ger_bn_staff_m	1			ldw; ours	low
+ger36_pzb	company	German Panzer I company, 1936	4			ldw; ours	low
+ger36_pzr	support	ger_rgt_staff_m	1			ldw	low
+ger36_pzr	formation	ger36_pzb	2			ldw	low
+ger36_pzr	support	ger_pz_wks	1			ldw	low
+ger36_rb	support	ger_bn_staff_m	1			memory; ours	low
+ger36_rb	company	German motorised rifle company, 1936	3			memory; ours	low
+ger36_rb	company	German motorised machine-gun company, 1936	1			memory; ours	low
+ger36_rr	support	ger_rgt_staff_m	1			memory; ours	low
+ger36_rr	formation	ger36_rb	2			memory; ours	low
+ger36_rm	support	ger_rgt_staff_m	1	motorised battalions		memory; ours	low
+ger36_rm	formation	ger36_rb	3	motorised battalions		memory; ours	low
+ger36_rm	company	German anti-tank company, 1936	1	division		memory; ours	low
+ger36_mcb	support	ger_mc_staff	1			memory; ours	low
+ger36_mcb	company	German motorcycle company, 1936	3			memory; ours	low
+ger36_mcb	company	German motorised machine-gun company, 1936	1			memory; ours	low
+ger36_recm	support	ger_rec_staff_m	1			memory; ours	low
+ger36_recm	company	armoured car company	2			memory; ours	low
+ger36_recm	company	German motorcycle company, 1936	1			memory; ours	low
+ger36_at	support	ger_at_staff	1			memory; ours	low
+ger36_at	company	German anti-tank company	3			memory; ours	low
+ger36_cav	support	ger_rgt_staff	1			memory; ours	low
+ger36_cav	company	German mounted squadron, 1936	5			memory; ours	low
+ger36_cav	company	German mounted machine-gun squadron, 1936	1			memory; ours	low
+ger36_mtb	support	ger_bn_staff	1			memory; ours	low
+ger36_mtb	company	German mountain rifle company, 1936	3			memory; ours	low
+ger36_mtb	company	German mountain machine-gun company, 1936	1			memory; ours	low
+ger36_lpb	support	ger_bn_staff	1			memory; ours	low
+ger36_lpb	company	German Landespolizei company, 1936	3			memory; ours	low
+ger36_lpb	company	German Landespolizei machine-gun company, 1936	1			memory; ours	low
+Spanish organic division, 1936	support	spa_div	1	staff		bellu36; ours	low
+Spanish organic division, 1936	formation	spa36_r	4			bellu36; ours	low
+Spanish organic division, 1936	formation	spa36_art	2	artillery		bellu36; ours	low
+Spanish organic division, 1936	company	Spanish engineer company	2	engineers		bellu36; ours	low
+Spanish organic division, 1936	support	spa_sig	1	signals		bellu36; ours	low
+Spanish organic division, 1936	support	spa_sup	1	services		bellu36; ours	low
+Spanish organic division, 1936	support	spa_med	1	services		bellu36; ours	low
+Spanish organic division, 1936	support	spa_oth	1	services		bellu36; ours	low
+Spanish cavalry division, 1936	support	spa_div	1	staff		bellu36; ours	low
+Spanish cavalry division, 1936	formation	spa36_cr	6	cavalry regiments		bellu36; ours	low
+Spanish cavalry division, 1936	company	Spanish armoured car squadron, 1936	2	reconnaissance		bellu36; ours	low
+Spanish cavalry division, 1936	support	spa_ab	1	artillery		bellu36; ours	low
+Spanish cavalry division, 1936	company	Spanish horse battery	3	artillery		bellu36; ours	low
+Spanish cavalry division, 1936	company	Spanish engineer company	1	engineers		bellu36; ours	low
+Spanish cavalry division, 1936	support	spa_sig	1	signals		bellu36; ours	low
+Spanish cavalry division, 1936	support	spa_med	1	services		bellu36; ours	low
+Spanish Moroccan district, 1936	support	spa_div	1	staff		bellu36; ours	low
+Spanish Moroccan district, 1936	formation	spa36_ban	3	Legion battalions		bellu36; ours	low
+Spanish Moroccan district, 1936	formation	spa36_tab	8	Regulares battalions		bellu36; ours	low
+Spanish Moroccan district, 1936	formation	spa36_b	3	battalions		bellu36; ours	low
+Spanish Moroccan district, 1936	support	spa_rgt	3	battalions		bellu36; ours	low
+Spanish Moroccan district, 1936	company	Spanish cavalry squadron	3	cavalry regiments		bellu36; ours	low
+Spanish Moroccan district, 1936	company	Spanish field battery	3	artillery		bellu36; ours	low
+Spanish Moroccan district, 1936	company	Spanish howitzer battery	3	artillery		bellu36; ours	low
+Spanish Moroccan district, 1936	company	Spanish engineer company	1	engineers		bellu36; ours	low
+Spanish Moroccan district, 1936	support	spa_sup	1	services		bellu36; ours	low
+Spanish Moroccan district, 1936	support	spa_med	1	services		bellu36; ours	low
+Spanish island command, 1936	support	spa_rgt	1	regiments		bellu36; ours	low
+Spanish island command, 1936	formation	spa36_b	4	rifle battalions		bellu36; ours	low
+Spanish island command, 1936	company	Spanish field battery	3	artillery		bellu36; ours	low
+Spanish island command, 1936	company	Spanish engineer company	1	engineers		bellu36; ours	low
+spa36_b	support	spa_bn	1			bellu36; elgran	low
+spa36_b	company	Spanish rifle company, 1936	4			bellu36; elgran	low
+spa36_b	company	Spanish machine-gun company, 1936	1			bellu36; elgran	low
+spa36_r	support	spa_rgt	1	regiments		bellu36; elgran	low
+spa36_r	formation	spa36_b	2	rifle battalions		bellu36; elgran	low
+spa36_art	support	spa_ar	1			bellu36; ours	low
+spa36_art	formation	spa_ab1	1			bellu36; ours	low
+spa36_art	formation	spa_ab3	1			bellu36; ours	low
+spa36_cr	support	spa_bn	1			bellu36; ours	low
+spa36_cr	company	Spanish cavalry squadron	4			bellu36; ours	low
+spa36_cr	company	Spanish cavalry machine-gun squadron, 1936	1			bellu36; ours	low
+spa36_ban	support	spa_bn	1			bellu36; ours	low
+spa36_ban	company	Spanish company of the Legion, 1936	3			bellu36; ours	low
+spa36_ban	company	Spanish machine-gun company, 1936	1			bellu36; ours	low
+spa36_tab	support	spa_bn	1			bellu36; ours	low
+spa36_tab	company	Spanish company of Regulares, 1936	3			bellu36; ours	low
+spa36_tab	company	Spanish machine-gun company, 1936	1			bellu36; ours	low
+Soviet rifle division, 1936	support	sov_div	1	staff		ruwiki; ours	medium
+Soviet rifle division, 1936	formation	sov36_rgt_	3			ruwiki; ours	medium
+Soviet rifle division, 1936	formation	sov36_ap	1	artillery		ruwiki; ours	medium
+Soviet rifle division, 1936	formation	sov36_tb	1	tank battalion		ruwiki; ours	medium
+Soviet rifle division, 1936	formation	sov_eng	1	engineers		ruwiki; ours	medium
+Soviet rifle division, 1936	formation	sov36_rec	1	reconnaissance		ruwiki; ours	medium
+Soviet rifle division, 1936	formation	sov36_aa	1	anti-aircraft		ruwiki; ours	medium
+Soviet rifle division, 1936	support	sov_sig	1	signals		ruwiki; ours	medium
+Soviet rifle division, 1936	support	sov_sup	1	services		ruwiki; ours	medium
+Soviet rifle division, 1936	support	sov_med	1	services		ruwiki; ours	medium
+Soviet rifle division, 1936	support	sov_oth	1	services		ruwiki; ours	medium
+Soviet rifle division, mixed, 1936	support	sov_div	1	staff		ruwiki; ours	medium
+Soviet rifle division, mixed, 1936	formation	sov36_rgt_	3			ruwiki; ours	medium
+Soviet rifle division, mixed, 1936	formation	sov36_ap	1	artillery		ruwiki; ours	medium
+Soviet rifle division, mixed, 1936	formation	sov_eng	1	engineers		ruwiki; ours	medium
+Soviet rifle division, mixed, 1936	company	Soviet scout squadron	1	reconnaissance		ruwiki; ours	medium
+Soviet rifle division, mixed, 1936	formation	sov36_aa	1	anti-aircraft		ruwiki; ours	medium
+Soviet rifle division, mixed, 1936	support	sov_sig	1	signals		ruwiki; ours	medium
+Soviet rifle division, mixed, 1936	support	sov_sup	1	services		ruwiki; ours	medium
+Soviet rifle division, mixed, 1936	support	sov_med	1	services		ruwiki; ours	medium
+Soviet rifle division, mixed, 1936	support	sov_oth	1	services		ruwiki; ours	medium
+Soviet rifle division, territorial, 1936	support	sov_div	1	staff		ruwiki; ours	medium
+Soviet rifle division, territorial, 1936	formation	sov36_rgt_t	3			ruwiki; ours	medium
+Soviet rifle division, territorial, 1936	formation	sov36_ap	1	artillery		ruwiki; ours	medium
+Soviet rifle division, territorial, 1936	company	Soviet anti-tank battery, 1936	1	division		ruwiki; ours	medium
+Soviet rifle division, territorial, 1936	formation	sov_eng	1	engineers		ruwiki; ours	medium
+Soviet rifle division, territorial, 1936	company	Soviet scout squadron	1	reconnaissance		ruwiki; ours	medium
+Soviet rifle division, territorial, 1936	formation	sov36_aa	1	anti-aircraft		ruwiki; ours	medium
+Soviet rifle division, territorial, 1936	support	sov_sig	1	signals		ruwiki; ours	medium
+Soviet rifle division, territorial, 1936	support	sov_sup	1	services		ruwiki; ours	medium
+Soviet rifle division, territorial, 1936	support	sov_med	1	services		ruwiki; ours	medium
+Soviet rifle division, territorial, 1936	support	sov_oth	1	services		ruwiki; ours	medium
+Soviet mountain division, 1936	support	sov_div	1	staff		ours	medium
+Soviet mountain division, 1936	formation	sov36_mrgt	3			ours	medium
+Soviet mountain division, 1936	support	sov_ar	1	artillery		ours	medium
+Soviet mountain division, 1936	company	Soviet mountain gun battery	6	artillery		ours	medium
+Soviet mountain division, 1936	company	122 mm howitzer battery	3	artillery		ours	medium
+Soviet mountain division, 1936	company	Soviet engineer company	1	engineers		ours	medium
+Soviet mountain division, 1936	company	Soviet scout squadron	1	reconnaissance		ours	medium
+Soviet mountain division, 1936	support	sov_med	1	services		ours	medium
+Soviet cavalry division, 1936	support	sov_div	1	staff		ruwiki; ours	medium
+Soviet cavalry division, 1936	formation	sov_crgt	4	cavalry regiments		ruwiki; ours	medium
+Soviet cavalry division, 1936	formation	sov_ctk	1	tank regiment		ruwiki; ours	medium
+Soviet cavalry division, 1936	company	Soviet armoured car company, 1936	1	reconnaissance		ruwiki; ours	medium
+Soviet cavalry division, 1936	formation	sov_kad	1	horse artillery		ruwiki; ours	medium
+Soviet cavalry division, 1936	company	Soviet anti-tank battery, 1936	1	division		ruwiki; ours	medium
+Soviet cavalry division, 1936	support	sov_csup	1	services		ruwiki; ours	medium
+Soviet mechanised corps, 1936	support	sov_div	1	staff		ruwiki; ours	medium
+Soviet mechanised corps, 1936	formation	sov36_mbr	2			ruwiki; ours	medium
+Soviet mechanised corps, 1936	formation	sov36_rbr	1			ruwiki; ours	medium
+Soviet mechanised corps, 1936	company	BT tank company	4	tank battalions		ruwiki; ours	medium
+Soviet mechanised corps, 1936	company	Soviet flame tank company	1	flame tank battalion		ruwiki; ours	medium
+Soviet mechanised corps, 1936	company	T-37 amphibious company	2	reconnaissance		ruwiki; ours	medium
+Soviet mechanised corps, 1936	company	Soviet engineer company, motorised	2	engineers		ruwiki; ours	medium
+Soviet mechanised corps, 1936	support	sov_sig	1	signals		ruwiki; ours	medium
+Soviet mechanised corps, 1936	support	sov_tsup	1	services		ruwiki; ours	medium
+Soviet mechanised brigade, 1936	formation	sov36_mbr	1			ruwiki; ours	medium
+Soviet mechanised brigade, 1936	support	sov_tsup	1	services		ruwiki; ours	medium
+Soviet heavy tank brigade, 1936	support	sov_tbde	1	brigade		ruwiki; ours	medium
+Soviet heavy tank brigade, 1936	company	T-28 tank company	5	tank battalions		ruwiki; ours	medium
+Soviet heavy tank brigade, 1936	company	BT tank company	1	reconnaissance		ruwiki; ours	medium
+Soviet heavy tank brigade, 1936	company	T-26 tank company	1	light tank battalion		ruwiki; ours	medium
+Soviet heavy tank brigade, 1936	support	sov_tbn	2	tank battalions		ruwiki; ours	medium
+sov36_bn	support	sov36_bn_	1			ruwiki; ours	medium
+sov36_bn	company	Soviet rifle company, 1936	3			ruwiki; ours	medium
+sov36_bn	company	Soviet machine-gun company, 1936	1			ruwiki; ours	medium
+sov36_rgt_	support	sov36_rgt	1	regiments		ruwiki; ours	medium
+sov36_rgt_	formation	sov36_bn	3	rifle battalions		ruwiki; ours	medium
+sov36_rgt_	company	Soviet regimental gun battery	1	regiments		ruwiki; ours	medium
+sov36_rgt_	company	Soviet anti-tank battery, 1936	1	regiments		ruwiki; ours	medium
+sov36_rgt_t	support	sov36_rgt	1	regiments		ruwiki; ours	medium
+sov36_rgt_t	formation	sov36_bn	3	rifle battalions		ruwiki; ours	medium
+sov36_rgt_t	company	Soviet regimental gun battery	1	regiments		ruwiki; ours	medium
+sov36_ap	support	sov_ar	1			ruwiki; ours	medium
+sov36_ap	support	sov_ab	4			ruwiki; ours	medium
+sov36_ap	company	76 mm field battery	5			ruwiki; ours	medium
+sov36_ap	company	122 mm howitzer battery	3			ruwiki; ours	medium
+sov36_ap	company	152 mm howitzer battery	3			ruwiki; ours	medium
+sov36_ap	support	sov36_amm	1			ruwiki; ours	medium
+sov36_tb	support	sov_sbn	1			ruwiki; ours	medium
+sov36_tb	company	T-26 tank company	3			ruwiki; ours	medium
+sov36_rec	support	sov_sbn	1			ruwiki; ours	medium
+sov36_rec	company	Soviet scout squadron	1			ruwiki; ours	medium
+sov36_rec	company	Soviet armoured car company, 1936	1			ruwiki; ours	medium
+sov36_rec	company	T-37 amphibious company	1			ruwiki; ours	medium
+sov36_aa	support	sov_sbn	1			ruwiki; ours	medium
+sov36_aa	company	Soviet anti-aircraft battery	3			ruwiki; ours	medium
+sov36_mrgt	support	sov36_rgt	1	regiments		ours	medium
+sov36_mrgt	company	Soviet mountain rifle company, 1936	9	mountain battalions		ours	medium
+sov36_mrgt	company	Soviet machine-gun company, 1936	3	mountain battalions		ours	medium
+sov36_mrgt	support	sov36_bn_	3	mountain battalions		ours	medium
+sov36_mbr	support	sov_tbde	1	brigade		ruwiki; ours	medium
+sov36_mbr	formation	sov_tbn_bt	3	tank battalions		ruwiki; ours	medium
+sov36_mbr	company	Soviet flame tank company	2	flame tank battalion		ruwiki; ours	medium
+sov36_mbr	company	T-37 amphibious company	1	reconnaissance		ruwiki; ours	medium
+sov36_mbr	company	Soviet motorised rifle company	3	brigade rifle battalions		ruwiki; ours	medium
+sov36_rbr	support	sov_tbde	1	motor rifle battalions		ruwiki; ours	medium
+sov36_rbr	formation	sov_mbn	3	motor rifle battalions		ruwiki; ours	medium
+sov36_rbr	company	76 mm field battery, motorised	5	artillery		ruwiki; ours	medium

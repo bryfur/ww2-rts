@@ -1,4 +1,5 @@
 #include "app/game.hpp"
+#include "physics/flight.hpp"
 #include "physics/layer/record.hpp"
 #include "counters.hpp"
 #include "eyes.hpp"
@@ -15,6 +16,8 @@
 #include <cmath>
 #include <future>
 #include <map>
+#include <tuple>
+#include <unordered_map>
 
 namespace app {
 namespace {
@@ -22,6 +25,8 @@ class Units : public Layer {
 public:
     void init(View& v, Game& g) override {
         figures_.init(v), fire_.init(v), counters_.init(v);
+        // How a shell flies is worked out once for each kind of gun, some milliseconds each: not in the picture of its first shot.
+        flights_ = std::async(std::launch::async, [] { for (size_t a = 0; a < size_t(sound::Arm::Count); ++a) physics::flightOf(sound::Arm(a), 1000); });
         // The open battle tells of every beat; the others are looked at when somebody looks.
         g.onBeat.push_back([this, &g](const sim::Battle& a, const sim::Battle& b) { if (!stages_.empty() && stages_[0]->open && stages_[0]->key == g.tableKey() && stages_[0]->ox == g.scene.x && stages_[0]->oy == g.scene.y) stages_[0]->field.show(a, b); });
     }
@@ -31,9 +36,11 @@ public:
         // Figures while they can move believably, counters when the clock runs too fast for them; in between a third of a second.
         shown_ = g.paused || base.hurry < units::kTooFast * (shown_ ? 1.08f : 0.92f);
         people_ = std::clamp(people_ + (shown_ ? v.dt : -v.dt) * 3, 0.0f, 1.0f);
+        parked(v, g);
         for (auto& s : stages_) {
             s->m = base, s->m.people = people_, s->m.ox = s->ox, s->m.oy = s->oy, s->m.f = s->f, s->m.t = s->minutes() * 60, s->m.secs = float(std::max(1, s->now->seconds() - s->before->seconds()));
             s->field.land.ox = s->ox, s->field.land.oy = s->oy, s->field.land.left = &g.left, s->m.land = &s->field.land, s->field.hurry = base.hurry;
+            s->field.land.parked(lots_);
             s->field.picture(g.patient ? 1e9 : 4), s->field.show(*s->before, *s->now);
             roads(v, *s);
             s->drawn.clear();
@@ -161,10 +168,7 @@ private:
             const uint8_t id = i < t.nations.size() ? t.nations[i] : 0;
             std::string name;
             for (auto& c : v.world.countries) if (id && c.id == id) name = c.name;
-            // Armies without figures of their own yet wear what is nearest. [ours]
-            if (name == "Germany" || name == "Slovakia" || name == "Hungary" || name == "Finland" || name == "Austria") return units::German;
-            if (name == "Soviet Union") return units::Soviet;
-            return name.empty() && t.now->companies[i].side == sim::Side::Germany ? units::German : units::Polish;
+            return !name.empty() ? units::likeness(name) : t.now->companies[i].side == sim::Side::Germany ? units::German : units::Polish;
         };
         const int day = int(std::floor(g.minutes() / 1440));
         const int month = calendar::dateOf(day).month;
@@ -176,17 +180,21 @@ private:
             const int look = i < t.outfits.size() ? t.outfits[i] : -1;
             const bool own = look >= 0 && size_t(look) < g.outfits.size();
             const auto& c = t.now->companies[i];
-            if (!own && t.nations.empty()) continue;
+            const bool train = sim::types[c.type].branch == sim::Branch::Train;       // each is made up in its own way
+            if (!own && t.nations.empty() && !train) continue;
             const units::Nation n = army(i);
             const uint8_t land = i < t.nations.size() ? t.nations[i] : 0;
             const bool road = own && g.outfits[size_t(look)].service == "refugees", winter = road ? cold : frost;
             const int kind = road ? int(i % 8) : 0;             // no two groups one behind the other are made up alike
-            auto [it, fresh] = casts_.try_emplace({(own ? look : -1 - c.type) + kind * 65536, (units::looksAge(day) * 2 + winter) << 16 | int(n) << 8 | land});
+            const std::string* country = nullptr;
+            for (auto& q : v.world.countries) if (land && q.id == land) country = &q.name;
+            const std::string special = train ? c.name : country ? units::specialDress((own ? g.outfits[size_t(look)].name + " " : "") + c.name, *country) : "";
+            auto [it, fresh] = casts_.try_emplace({(own ? look : -1 - c.type) + kind * 65536, (units::looksAge(day) * 2 + winter) << 16 | int(n) << 8 | land, special});
             if (fresh) {
                 units::Kit k = units::kitOf(c.type, c.side);
                 if (own) { const Outfit& o = g.outfits[size_t(look)]; k = units::kitOf(o.name, o.branch, n, o.men, o.weapons, o.vehicles), k.service = o.service; }
-                k.nation = n, k.day = day, k.winter = winter;
-                for (auto& q : v.world.countries) if (land && q.id == land) k.country = q.name;
+                k.nation = n, k.day = day, k.winter = winter, k.special = special;
+                if (country) k.country = *country;
                 it->second = units::make(k, units::hashOf(uint32_t(look), uint32_t(c.type), 99 + uint32_t(kind)));
                 if (own) for (auto& w : k.weapons) it->second.arms.push_back(w.name);
             }
@@ -198,7 +206,31 @@ private:
     int wars_ = 0;                                              // Game::wars, when it was looked at last
     int looked_ = -1;
     size_t watched_ = 0;
-    std::map<std::pair<int, int>, units::Cast> casts_;          // by outfit, or by type below 0; and by whose figures it wears, whose army it is, and the age of looks.tsv
+    std::map<std::tuple<int, int, std::string>, units::Cast> casts_;        // by outfit, or by type below 0; by whose figures it wears, whose army it is, and the age of looks.tsv; and by a dress of its own
+
+    // What stands about on this ground and does not move: cars, lorries, tents, huts, aircraft, stacks. Whoever has his place there goes round it.
+    void parked(View& v, const Game& g) {
+        lots_.clear();
+        const int day = int(std::floor(g.minutes() / 1440));
+        for (const Thing& t : g.things) {
+            if (t.z != 0 || t.pitch != 0 || t.roll != 0 || t.name == "CamoNet" || t.name == "DrillSquare_1" || std::hypot(t.x - v.camera.x, t.y - v.camera.y) > 3000) continue;
+            auto [it, fresh] = stood_.try_emplace(t.id, Stood{t.x, t.y, 20});
+            Stood& w = it->second;
+            if (std::hypot(t.x - w.x, t.y - w.y) > 0.05) w = {t.x, t.y, 0};
+            else if (w.pictures < 20) ++w.pictures;
+            if (w.pictures < 20 && !g.patient) continue;               // it drives, or has just come to a stop
+            const std::string* country = nullptr;
+            for (auto& c : v.world.countries) if (t.nation && c.id == t.nation) country = &c.name;
+            float x0, x1, y0, y1;
+            if (!units::coveredBy(units::named(t.name, country ? *country : std::string(), day), x0, x1, y0, y1)) continue;
+            const double c = std::cos(t.yaw), s = std::sin(t.yaw), mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+            lots_.push_back({t.x + c * mx - s * my, t.y + s * mx + c * my, (x1 - x0) / 2 + 0.25f, (y1 - y0) / 2 + 0.25f, t.yaw});
+        }
+        if (stood_.size() > 4000) stood_.clear();
+    }
+    struct Stood { double x, y; int pictures; };
+    std::unordered_map<uint64_t, Stood> stood_;
+    std::vector<units::Land::Lot> lots_;
 
     // Morning mist, as thick as the battle says one can see; it lies on the lower part of the ground. The land draws it.
     void mist(View& v) {
@@ -247,6 +279,7 @@ private:
             const bool close = d < (s.field.tracks[i].near ? 16000 : 12000);
             if (close && !s.field.tracks[i].near && std::chrono::steady_clock::now() - began > std::chrono::milliseconds(2)) { all = false; continue; }
             s.field.attend(*s.before, b, int(i), close);
+            if (s.field.tracks[i].astray && std::chrono::steady_clock::now() - began < std::chrono::milliseconds(3)) s.field.seek(b, int(i));
         }
         if (all) s.field.queued(b);
     }
@@ -261,6 +294,7 @@ private:
     }
 
     std::vector<std::unique_ptr<units::Stage>> stages_;         // the open battle first
+    std::future<void> flights_;
     units::Figures figures_;
     units::Fire fire_;
     units::Trains trains_;

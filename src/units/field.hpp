@@ -2,6 +2,7 @@
 // what burns, where shells came down. It listens to the battle and never changes it.
 #pragma once
 #include "cast.hpp"
+#include <algorithm>
 #include <array>
 #include "works.hpp"
 #include "land.hpp"
@@ -32,6 +33,7 @@ struct Stance {
     Form form = Line;
     bool moving = false, firing = false, alert = false, assault = false, fleeing = false;
     int16_t suppression = 0, dug = 0, seen = 0;
+    int16_t wire = 0, posts = 0;                // before it, thousandths of what was laid; works that stand and have room for sixteen men each
     float step = 0;                             // metres a minute, in the beat that ended here
     std::vector<Spot> way;                      // the road a column stands on, from the rear forwards
     float here = 0;                             // how far along it the company's middle is
@@ -113,7 +115,11 @@ struct Track {
     Spot push{0, 0};
     float mid = 0;                              // where along its road the battle has it; it may have to wait for others there
     float halted = 0;                           // minutes
+    bool astray = false;                        // it needs a road or a street, and there was no time to look for one: see seek()
     bool near = false;                          // somebody may be looking
+    // For the queues: five places of the column on its road, where the battle has it and where it waits; and what they were worked out for.
+    struct Marks { float middle = -1, length = -1; const Spot* road = nullptr; int at = -1; Spot spots[5] = {}; };
+    mutable Marks marks[2] = {};
     float lag = 0;                              // metres behind its place on the road, for those in front
     bool arrived = false;                       // it has just been put on its road, see queued()
     bool beside = false;                        // it marches in the field along the road, since another column has that
@@ -202,6 +208,7 @@ public:
     std::string lands[2] = {"Germany", "Poland"};              // whose aircraft come for either side, as the map calls them
     void beat(const sim::Battle& before, const sim::Battle& now);
     const std::vector<Body>& bodies(int company, bool now = false) { return bodies(tracks[size_t(company)], tracks[size_t(company)].seed, now); }
+    bool later() const { return !arrives_ && !seeks_ && clock >= 0 && most_ < 1e8 && sought_ > std::min(4.0, most_); }
     void picture(double most) { spent_ = 0, most_ = most; }     // another one begins; milliseconds for bodies() in it
     std::vector<Body>& bodies(Track& t, uint32_t seed, bool now = false);        // now: whatever it costs; else a company may have to wait for some pictures, see Track::held
     // Game seconds in one on screen, over how much larger than life things are drawn there: how much too fast the natural
@@ -218,6 +225,7 @@ public:
     float roomAt(float x, float y) const;
     const Works& worksOf(Track& t);             // the trenches and the wire of a company, as it stands at the end of this beat
     void attend(const sim::Battle& before, const sim::Battle& now, int company, bool near);
+    void seek(const sim::Battle& now, int company);             // in the pictures after a beat: a road for whoever is Track::astray
     void queued(const sim::Battle& now);                        // after attend(), once all have been: who has just come to a road takes his place behind the others there
     void place(const sim::Battle& now, int company);            // ties a company's newest shots to its figures; bodies of both sides are worked out
     static Spot middle(const Track& t, float f);                // of a company as drawn
@@ -246,7 +254,7 @@ public:
     std::shared_ptr<const Roads> roads;         // none: straight across country
 
 private:
-    struct Member { Model model; Item::Role role; float x, y, heading; };
+    struct Member { Model model; Item::Role role; float x, y, heading; uint16_t look = 0; };
     Party* send(const sim::Battle& b, sim::Side side, std::vector<Member> who, int home, std::vector<int> lent, float toX, float toY, float pace, bool vehicle, float late = 0, float haste = 0);
     void walk(const sim::Battle& b);
     void bail(const sim::Battle& b, int company, int item, float when, int crew);
@@ -281,7 +289,9 @@ private:
     int from_ = 0;                              // when the beat began
     float queue(const sim::Battle& b, int company);
     double spent_ = 0, most_ = 1e9;             // milliseconds in this picture, for bodies(), and how many it may have
-    bool arrives_ = false, anew_ = false;       // attend() is at work; somebody has come to his road since queued()
+    bool seeks_ = false, arrives_ = false, anew_ = false;       // attend() is at work; somebody has come to his road since queued()
+    double sought_ = 0;                         // milliseconds in this beat, for new roads and streets: whoever comes too late for them waits for seek()
+    int rounds_ = 0;                            // that queued() has still to make
     int grown_ = 0;                             // roads looked for in this beat, see follow()
     float secs_ = 60, span_ = 1;                // how long it is, in seconds and minutes
 };

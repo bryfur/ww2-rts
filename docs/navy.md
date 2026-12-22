@@ -37,10 +37,26 @@ minefields they know and from enemy guns on the shore.
 **Gunfire.** Ships close or draw off by the odds, the task and the harm so far. Hits by range, size, light and crew; what a shell does by its weight against the armour.
 **In port.** A destroyer coals in some ten hours, a battleship in a day. A wrecked destroyer is mended in about four months, a battleship in a year.
 **In a neutral's port** a ship of a country at war is interned.
+**News.** Small news from the sea goes to the two countries it concerns and their friends, large news to all. Every morning each country hears what its merchant navy lost and what its submarines report.
+**The player's orders** go to a squadron: to a place, a harbour, a station beyond the map and back, with a convoy, before an enemy's harbour. The staff's choice stands for all others.
 **Trade.** `data/oob/sea_routes.tsv` says how many ships a month sail between two harbours. A route stops for ice, for war between its ends, by the blockade of a stronger navy (one ship in twenty still gets
 through, ours) and when a harbour is lost. From the days of `convoys.tsv` ships leave together in columns, with real squadrons as escorts.
 **War on trade** by each navy from the days of `conduct.tsv`: unseen sinking by submarines, mines by destroyers and seaplanes, bombers against merchants.
 **Merchant ships** keep off the lanes of peace and off each other, by the water there is on either side. Outward convoys part 800 km out.
+
+## Troops by sea
+
+`troops.cpp`. A division goes in a `Voyage`: Gathering (the ships are together, the troops on their way to the quay), Loading, Sailing, Landing. The campaign asks with
+`considerVoyage(unit, square)` and orders with `orderVoyage`; `stopVoyage` gives it up, or turns it back at sea. While it is on board its state is `OnShip`. At sea it is a convoy
+like any other: escorts go with it before all others, submarines and mines take it as they take merchants, bombers and warships once somebody has reported it, and the
+staffs head it off where it will be when they can be there. With each steamer that sinks go her share of the tanks and three in ten of her men, six in ten if she was the last.
+
+- Harbours: ours or a friend's, of size 2 or more, joined to where the troops stand and are wanted by friends' land; one with an enemy's harbour within 650 km counts as 250 km farther away.
+- A shore: any where nobody of the enemy stands on the square or beside it. The ships lie off it for days, and whoever rules that sea comes: on the Shetlands a German division lost
+  8,700 to 13,000 men of 17,700 in three trial wars, and in a fourth all its ships before it was there.
+- `risk` and `men` of the answer: thousandths of the ships and of the men the admirals expect to lose, from where the enemy's fleet is at home and his aircraft are based. Not from what is
+  at sea in that hour. The share for warships was set by those trial wars; for aircraft it follows from the rule itself.
+- From no source, ours: a country has a fiftieth of its merchant fleet for troops, in steamers of 3,500 tons; 2.5 tons for a man, 40 for a tank; 450 men an hour at a quay.
 
 ## Where the numbers come from
 
@@ -64,32 +80,35 @@ first sums were too high**, and what is ours was chosen by one who knew them.
 **Mines** are set by what one field sank, not by the months: submarines' fields of nine mines 1.1 merchant ships in the mean (34 fields of 1939 and 1940 told of by naval-history.net), in the game about 1. How often
 fields are laid was chosen while looking at the losses. So was how often bombers look for merchants and how often they hit.
 
-**Measured apart from the losses**
+**Set by counting deeds, not losses:** attacks by submarines on warships (naval-history.net tells of a dozen by British ones in the four months; of the U-boats some twenty, by our reckoning), and
+how many fields are laid (submarines some thirty, destroyers eight or nine).
 
-| September to December 1939 | History | Game, 8 wars never looked at while the rules were made (seeds 101 to 108) |
+**Measured on seeds nobody had looked at (301 to 308), 8 wars**
+
+| September to December 1939 | History | Game |
 |---|---|---|
-| Ocean submarines at sea on an average day (Dönitz's log; a few gaps from memory) | 14.7, 6.1, 10.1, 5.1 | 13.3, 5.9, 9.6, 6.6 |
+| Ocean submarines at sea on an average day (Dönitz's log; a few gaps from memory) | 14.7, 6.1, 10.1, 5.1 | 13.8, 6.7, 9.8, 7.7 |
 | Ships that sailed in convoy (Roskill) | 5,756 | about 7,000 |
-| Of those sunk by submarines (Roskill) | 4 | about 13 |
-| Convoys met by ocean boats, to the end of November | about 15 named in the log | about 30 |
+| Of those sunk by submarines (Roskill) | 4 | about 17 |
+| Convoys met by ocean boats, to the end of November | about 15 named in the log | about 32 |
+| Merchant ships sunk by submarines, by month | 44, 27, 21, 26 | 32, 15, 16, 17 |
+| by mines | 8, 11, 27, 33 | 4, 13, 22, 18 |
+| all | 53, 46, 50, 73 | 37, 29, 41, 47 |
+| Destroyers lost, British | 0, 0, 3, 1 | 0.2, 0.6, 2.2, 1.2 |
+| Destroyers lost, German | 0, 0, 0, 0 | 0.2, 0.8, 0.8, 0.5 |
 
-**The losses themselves**, merchant ships by month:
-
-| | History | The seeds the rules were made with (1 to 8) | Fresh seeds (101 to 108) |
-|---|---|---|---|
-| By submarines | 44, 27, 21, 26 | 38, 22, 20, 17 | 38, 14, 17, 16 |
-| By mines | 8, 11, 27, 33 | 7, 17, 27, 30 | 7, 18, 24, 25 |
-| All | 53, 46, 50, 73 | 47, 41, 50, 57 | 47, 33, 43, 51 |
-
-The fresh ones are the better measure, and they say: about a quarter too few, submarines in October by half. Whoever changes these rules takes other seeds for the last look.
+About a third too few merchant ships are lost. Before squadrons stayed where they have work, and before U-boats went round Scotland instead of through the Strait of Dover, it was a fifth: both changes
+are right in themselves, so the numbers that were chosen by the losses before had made up for them. **This is not to be closed by turning those numbers**: too many are sunk in convoys and too few that sail alone.
+Whoever changes these rules takes other seeds for the last look.
 
 ## Known to be wrong
 
-- Submarines find convoys too often and sink about three times too many ships in them; of ships that sail alone they sink too few from October on.
-- Germany loses destroyers on mining raids, about one a month; history none before February 1940.
-- Trade at sea does not reach the war economies.
-- No transport of troops, no landings, no wrecked harbours.
-- Soviet submarines of 1936: some 50 of about 126 are there, the lists have no more. Many ships of 1936 lie where they lay in 1939, for want of a source.
+- Submarines find convoys too often and sink about four times too many ships in them; of ships that sail alone they sink too few.
+- Germany loses two destroyers in four months, history none before February 1940; most are torpedoed by British submarines in the German Bight.
+- What is sunk and what a blockade stops reaches every economy whose routes name a route of the sea (`sea` in its routes.tsv); whose do not lives on as history had it. The blockade itself is a rule by strength and nothing to order yet.
+- No wrecked harbours. A landing meets nobody: a shore with an enemy beside it is refused, and no guns of ships or forts reach the steamers off it.
+- Men saved from a steamer that enemy warships sank come home all the same; in truth many would be prisoners.
+- Soviet submarines of 1936: 47 are there; 126 were in service a year later (rkka37), how many on 1 January 1936 is not known to us. oob looks for them boat by boat. Many ships of 1936 lie where they lay in 1939, for want of a source.
 - Warships are finished on the days on which history finished them, whatever a country orders and whatever it lacks.
 - Aircraft of navies only lay mines. Scouting is a chance by distance from the nearest field.
 - Wrecks lie at no particular depth.

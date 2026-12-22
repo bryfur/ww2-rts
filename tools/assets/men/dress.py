@@ -48,6 +48,7 @@ def soldier(q, d, weapon=None, hat=None, gear=(), skin=0, build=0):
     stout = (0.0, 0.009, -0.006, 0.004)[build % 4]           # one man is stouter than another, and each has his own face
     b.THICK, b.FACE = d.get('cut', {}).get('thick', 0.0) + stout, b.FACES[build % 4]
     name, *tints = hat or d['hat']
+    b.SHAPE = d.get('shape')
     put, covered = g.HATS[name]
     s = SKINS[skin]
     b.head(m, q, s, covered)
@@ -73,6 +74,7 @@ def soldier(q, d, weapon=None, hat=None, gear=(), skin=0, build=0):
         f(m, q, d)
     if weapon:
         arms.GUNS[weapon](m, q)
+    b.SHAPE = None
     return settle(m)
 
 
@@ -148,7 +150,8 @@ G_TANK = dict(GERMAN, hat=('beret', tone('#2d2c2c')), coat=tone('#343333'), uppe
 G_COAT = dict(GERMAN, coat=tone('#676a58'), upper='coat_upper', skirt='coat_skirt', cut=dict(hem=0.36, z0=0.34, flare=0.045, thick=0.012), sleeve=1.12)
 belt_kit = (three, bread, bottle, tin, spade, ystraps)
 G_FIGHT = belt_kit + (shelter_roll, mess)
-G_MARCH = belt_kit + (pack('#6d6b52', '#6a6d5b', '#7a6250'),)      # the pack of 1934 with its flap of hide and the rolled greatcoat
+G_MARCH, G_MARCH2 = (belt_kit + (pack('#6d6b52', '#6a6d5b', h),) for h in ('#553f2e', '#3d2f23'))      # the pack of 1934 with its flap of hide and the rolled greatcoat
+G_MARCH3 = belt_kit + (pack('#6d6b52', '#6a6d5b'),)              # and one of canvas alone
 G_GUNNER = (tools, pistol_l, bread, bottle, tin, spade, ystraps, mess)
 
 # ---- Poland ----
@@ -217,7 +220,7 @@ def armed(name, d, rifle, lmg, sets, gunner, bare_sets=None, hats=None):
 
 
 LOOKS = {}
-armed('German', GERMAN, 'Kar98k', 'MG34', [G_FIGHT, belt_kit + (mess,), G_FIGHT, G_MARCH], G_GUNNER, [(three, bread, bottle, tin), (three, bread, bottle, tin, ystraps), (three, tin)])
+armed('German', GERMAN, 'Kar98k', 'MG34', [G_FIGHT, belt_kit + (mess,), G_MARCH3, G_MARCH, G_FIGHT, G_MARCH2], G_GUNNER, [(three, bread, bottle, tin), (three, bread, bottle, tin, ystraps), (three, tin)])
 armed('Polish', POLISH, 'Kb29', 'Wz28', [P_FIGHT, P_MARCH, P_FIGHT + (bottle,)], P_GUNNER, [(three, bread, gas_bag(98)), (three, gas_bag(98))])
 armed('Uhlan', UHLAN, 'Kbk29', 'Wz28', [U_KIT, U_KIT + (bottle,)], (tools, pistol_l, bread, gas_bag(98), bandolier(1)))
 armed('Soviet', SOVIET, 'Mosin', 'DP', [S_FIGHT, S_FIGHT, S_PACK, S_BELT], S_GUNNER, [S_BELT, S_BELT, S_BELT], [None, S_CAP, None, S_CAP])
@@ -261,6 +264,6 @@ LOOKS.update(
     SovietRest=[look(SOVIET, None, (), S_CAP), look(SOVIET, None, (s_bottle,), S_CAP, 1), look(dict(SOVIET, belt=None), None, (), S_CAP, 2)],
     SovietWinter=[look(S_WINTER, 'Mosin', S_BELT), look(S_QUILT, 'Mosin', S_BELT, None, 1)])
 LOOKS.update({name: [lambda q, f=f: settle(f(q))] for name, f in g.PROPS.items()})
-import civil                                    # noqa: E402  people without uniform
-LOOKS.update(civil.LOOKS)
-SIZE = civil.SIZE                               # how large the game draws a model, where it is not 1
+import civil, services, early                   # noqa: E402  people without uniform; services; dress of 1936
+LOOKS.update({**civil.LOOKS, **services.LOOKS, **early.LOOKS})
+SIZE = {**civil.SIZE, **services.SIZE}                             # how large the game draws a model, where it is not 1

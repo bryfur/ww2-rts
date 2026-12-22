@@ -28,18 +28,18 @@ def well_roof(l):                                                       # a casi
         if l < 2: m.pole((-w, 0, 1.25), (w, 0, 1.25), .11, .11, 6, 'boards', .85, cap=False)
     R = Roof(1.5, 1.2, 1.95, 42, over=.25, overg=.22, thick=.05); R.crisp(m, 'shingle', .95, l); m.shadow(rays=24); return m
 
-WORN = (1.75, 1.74, 1.68)                                                # boards and poles gone silver grey
+WORN = (.40, .39, .36)                                                    # boards and poles gone silver grey
 def fence(l, kind):
     """5 m along x, posts at -2.5, 0 and (belonging to the next piece) 2.5."""
     m = Mesh(0); r = random.Random(3); h = {'wattle': 1.15, 'picket': 1.15, 'board': 1.45, 'rail': 1.1}[kind]
-    for x in ((-2.5, 0) if l < 2 else ()): m.box(x - .06, -.06, -.6, x + .06, .06, h + .12, 'boards', dim(WORN, .95), grain=True) if l == 0 else m.box(x - .06, -.06, -.3, x + .06, .06, h + .1, 'boards', dim(WORN, .95), top=False)
+    for x in ((-2.5, 0) if l < 2 else ()): m.box(x - .06, -.06, -.6, x + .06, .06, h + .12, 'paint', dim(WORN, .95), grain=True) if l == 0 else m.box(x - .06, -.06, -.3, x + .06, .06, h + .1, 'paint', dim(WORN, .95), top=False)
     if kind == 'rail':
-        for z in (.45, .95): m.pole((-2.5, -.08, z + r.uniform(-.04, .04)), (2.5, -.08, z + r.uniform(-.04, .04)), .055, .045, 5 if l == 0 else 3, 'boards', WORN, cap=False)
+        for z in (.45, .95): m.pole((-2.5, -.08, z + r.uniform(-.04, .04)), (2.5, -.08, z + r.uniform(-.04, .04)), .055, .045, 5 if l == 0 else 3, 'paint', WORN, cap=False)
         m.shadow(.40, rays=12); return m
-    mat = 'wattle' if kind == 'wattle' else 'boards'; t = {'wattle': (1.25, 1.22, 1.15), 'picket': dim(WORN, 1.1), 'board': WORN}[kind]
+    mat = 'wattle' if kind == 'wattle' else 'paint'; t = {'wattle': (1.25, 1.22, 1.15), 'picket': dim(WORN, 1.1), 'board': WORN}[kind]
     if kind == 'picket' and l == 0:
-        for z in (.35, .9): m.box(-2.5, .0, z - .04, 2.5, .05, z + .04, 'boards', dim(WORN, .9))
-        for i in range(38): x = -2.46 + i * .131; k = r.uniform(-.03, .03); q = h + r.uniform(-.05, .04); f = [(x - .04, -.03, .05), (x + .04, -.03, .05), (x + .04 + k, -.03, q - .06), (x + k, -.03, q), (x - .04 + k, -.03, q - .06)]; m.poly(f, 'boards', dim(t, r.uniform(.85, 1.1)), shift=i * .77); m.poly([(a, .0, c) for a, _, c in f][::-1], 'boards', dim(WORN, .85), shift=i * .77)
+        for z in (.35, .9): m.box(-2.5, .0, z - .04, 2.5, .05, z + .04, 'paint', dim(WORN, .9))
+        for i in range(38): x = -2.46 + i * .131; k = r.uniform(-.03, .03); q = h + r.uniform(-.05, .04); f = [(x - .04, -.03, .05), (x + .04, -.03, .05), (x + .04 + k, -.03, q - .06), (x + k, -.03, q), (x - .04 + k, -.03, q - .06)]; m.poly(f, 'paint', dim(t, r.uniform(.85, 1.1)), shift=i * .77); m.poly([(a, .0, c) for a, _, c in f][::-1], 'paint', dim(WORN, .85), shift=i * .77)
     else:
         n = 6 if l == 0 else 1; X = [-2.5 + 5 * i / n for i in range(n + 1)]; Z = [h + (r.uniform(-.06, .06) if 0 < i < n else 0) for i in range(n + 1)]; B = [.05 * math.sin(i * 1.9) if kind == 'wattle' else 0 for i in range(n + 1)]
         for i in range(n):

@@ -20,7 +20,7 @@ def house_(L, D, H, st, n, floors, **k):
     return f
 def turret(m, l, x, z):                                                 # the clock over the domestic building
     if l == 3: return m
-    m.box(x - 1.1, -1.1, z - 2.2, x + 1.1, 1.1, z + 2.0, 'boards', (1.6, 1.6, 1.5)); P = around(x, 0, 1.75, 4, math.pi / 4); [m.poly([(*P[i], z + 2.0), (*P[(i + 1) % 4], z + 2.0), (x, 0, z + 5.0)], 'sheet', (.55, .78, .68)) for i in range(4)]
+    m.box(x - 1.1, -1.1, z - 2.2, x + 1.1, 1.1, z + 2.0, 'plaster', (1.0, 1.0, .96)); P = around(x, 0, 1.75, 4, math.pi / 4); [m.poly([(*P[i], z + 2.0), (*P[(i + 1) % 4], z + 2.0), (x, 0, z + 5.0)], 'sheet', (.55, .78, .68)) for i in range(4)]
     if l < 2: m.beam((x, 0, z + 4.8), (x, 0, z + 6.4), .07, .07, 'flat', STEEL, ends=False); m.pole((x, -1.12, z + 1.0), (x, -1.18, z + 1.0), .62, .62, 14, 'flat', (.75, .74, .68)); m.beam((x, -1.2, z + 1.0), (x, -1.2, z + 1.5), .06, .04, 'flat', (.02, .02, .02)); m.beam((x, -1.2, z + 1.0), (x + .3, -1.2, z + .9), .06, .04, 'flat', (.02, .02, .02))
     return m
 from sacred import around
@@ -83,7 +83,7 @@ def obstacle(l):                                                        # traini
     if l < 3: m.beam((6, 0, .95), (11, 0, .95), .22, .22, 'boards', .85); [m.pole((x, 0, -.4), (x, 0, .85), .12, .12, 5, 'boards', .8) for x in (6.4, 10.6)]; [m.beam((-3 + 1.2 * i, -2, .0), (-3 + 1.2 * i, -.4, 4.9), .05, .05, 'boards', 1.0, ends=False) for i in range(1, 5)] if l < 2 else None; m.poly([(-8, -2.2, .03), (-5.4, -2.2, .03), (-5.4, 2.2, .03), (-8, 2.2, .03)], 'dirt', .45)
     m.shadow(rays=12 if l < 2 else 6); return m
 def pole_(l):
-    m = Mesh(0); m.pole((0, 0, -.8), (0, 0, 11), .11, .06, (8, 6, 4, 3)[l], 'boards', (1.7, 1.7, 1.6)); m.pole((0, 0, 11), (0, 0, 11.2), .12, .03, 6 if l < 2 else 4, 'flat', (.35, .28, .08))
+    m = Mesh(0); m.pole((0, 0, -.8), (0, 0, 11), .11, .06, (8, 6, 4, 3)[l], 'paint', 1.0); m.pole((0, 0, 11), (0, 0, 11.2), .12, .03, 6 if l < 2 else 4, 'flat', (.35, .28, .08))
     if l < 2: m.box(-.35, -.35, -.3, .35, .35, .35, 'fieldstone', 1.0)
     return m.shadow(rays=8)
 def watch(l):                                                           # watch tower of round timber, 3 x 3 x 9, for ranges, depots, frontiers

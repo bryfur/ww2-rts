@@ -8,13 +8,13 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from folk import *
 from sacred import church
-BK, DK, PALE, WHITE, CREAM, OCHRE, ROSE, GREY, BLUE = ('brick', .95), ('brick', (.80, .74, .74)), ('brick', (1.35, 1.22, .92)), ('plaster', (1.07, 1.06, 1.02)), ('plaster', (1.03, .99, .86)), ('plaster', (1.08, .86, .52)), ('plaster', (1.0, .78, .68)), ('plaster', (.82, .82, .80)), ('plaster', (.78, .86, .92))
-def B(r, g, b): return ('boards', (r, g, b))                            # painted boards
-FALU, YEL, WB, OCK = B(.95, .36, .25), B(1.9, 1.55, .85), B(2.3, 2.3, 2.2), B(1.55, 1.05, .45)
+BK, DK, PALE, WHITE, CREAM, OCHRE, ROSE, GREY, BLUE = ('brick', .95), ('brick', (.80, .74, .74)), ('ashlar', (1.0, .84, .58)), ('plaster', (1.07, 1.06, 1.02)), ('plaster', (1.03, .99, .86)), ('plaster', (1.08, .86, .52)), ('plaster', (1.0, .78, .68)), ('plaster', (.82, .82, .80)), ('plaster', (.78, .86, .92))
+def B(r, g, b): return ('paint', (r, g, b))                            # painted boards
+FALU, YEL, WB, OCK = B(.33, .07, .045), B(.82, .60, .20), B(1.0, 1.0, .97), B(.62, .36, .10)
 def side(w, D, H, front, st=3.1, wall=BK, roof=('pan', .95), pitch=46, page=1, **k):    # a house with its ridge along the street
     n = front.count('/') + 1; q = dict(page=page, size=(w, D, H), pitch=pitch, over=(.28, .0), wall=(*wall, 0 if wall[0] == 'brick' else 1), roof=roof, front=front, back='/'.join(['d w' if i == 0 else 'w w' for i in range(n)]), storey=st, sill=.9, plinth=('ashlar', .3) if page else ('fieldstone', .35), chimneys=((-w / 2 + .5, .05, .9),), seed=int(w * 10 + H * 7)); q.update(k); return lambda l: (dwelling(l, **q), 0)
 def gable(w, D, H, front, st=3.1, wall=BK, roof=('pan', .95), pitch=52, page=1, steps=0, flue=True, hoist=False, **k):   # one with its gable to the street
-    q = dict(page=page, size=(D, w, H), pitch=pitch, over=(.12, .05 if not k.pop('barge', 0) else .3), wall=(*wall, 0 if wall[0] == 'brick' else 1), roof=roof, left=front, right='w w' + '/w w' * front.count('/'), storey=st, sill=.9, plinth=('ashlar', .3) if page else ('fieldstone', .35), chimneys=((1.5, .1, .7),) if flue else (), extra=((('firewall', .3, wall[0], wall[1], 'l', steps),) if steps else (('firewall', .25, wall[0], wall[1], 'l'),) if page and wall[0] != 'boards' else ()), seed=int(w * 10 + H * 7)); q.update(k)
+    q = dict(page=page, size=(D, w, H), pitch=pitch, over=(.12, .05 if not k.pop('barge', 0) else .3), wall=(*wall, 0 if wall[0] == 'brick' else 1), roof=roof, left=front, right='w w' + '/w w' * front.count('/'), storey=st, sill=.9, plinth=('ashlar', .3) if page else ('fieldstone', .35), chimneys=((1.5, .1, .7),) if flue else (), extra=((('firewall', .3, wall[0], wall[1], 'l', steps),) if steps else (('firewall', .25, wall[0], wall[1], 'l'),) if page and wall[0] != 'paint' else ()), seed=int(w * 10 + H * 7)); q.update(k)
     def f(l):
         m = dwelling(l, **q)
         if hoist and l < 2: z = H + w / 2 * math.tan(math.radians(pitch)) - .9; m.beam((-D / 2 + .3, 0, z), (-D / 2 - .9, 0, z), .14, .18, 'boards', .5)
@@ -59,11 +59,11 @@ TOWN = {
  'Barn_Danish_1': one(page=1, size=(16.8, 8.4, 3.5), pitch=44, over=(.35, .1), wall=('plaster', (1.05, 1.04, 1.0), 1), roof=('pan', .92), front='h A . i i A', back='i A i', left='i i', chimneys=(), seed=276)}
 def wharf(l, v):
     """Boathouses and warehouses on the water of a Norwegian town, gables to the quay (-y); v 1 stands on piles and hangs over the water."""
-    U = [(5.2, 8.4, OCK, 3), (4.8, 7.6, FALU, 3), (5.6, 8.8, WB, 3), (4.9, 8.0, B(1.25, .52, .32), 3)] if v == 0 else [(6.4, 8.0, FALU, 3), (6.0, 7.4, YEL, 3), (6.8, 8.6, B(.95, .75, .60), 3)]; D = 18.0; m = Mesh(0); T = sum(u[0] for u in U) + .5 * (len(U) - 1); x = -T / 2
+    U = [(5.2, 8.4, OCK, 3), (4.8, 7.6, FALU, 3), (5.6, 8.8, WB, 3), (4.9, 8.0, B(.42, .15, .08), 3)] if v == 0 else [(6.4, 8.0, FALU, 3), (6.0, 7.4, YEL, 3), (6.8, 8.6, B(.36, .43, .32), 3)]; D = 18.0; m = Mesh(0); T = sum(u[0] for u in U) + .5 * (len(U) - 1); x = -T / 2
     for i, (w, H, wall, n) in enumerate(U):
         o, turn = gable(w, D, H, 'w H1 w/' + '/'.join(['w w w'] * (n - 1)) + '/.1 v .1', st=2.65, wall=wall, page=0, pitch=44, roof=('pan', .84) if i % 2 == 0 else ('shingle', .85), flue=False, hoist=True, barge=1, gable=wall, plinth=None if v else ('fieldstone', .3))(l); m.put(o, turn, (x + w / 2, 0, 0)); x += w + .5
         if v and l < 3: [m.pole((x - .5 - w * t, y, -9), (x - .5 - w * t, y, .1), .17, .16, (6, 4, 3)[l], 'boards', .5, cap=False) for t in ((.08, .5, .92) if l < 2 else (.1, .9)) for y in ((-8.6, -6.2, -3.8) if l < 2 else (-8.6,))]
-    if v and l < 2: m.box(-T / 2, -D / 2 - 1.4, -.25, T / 2, -D / 2, 0, 'boards', .8, bottom=True)
+    if v and l < 2: m.box(-T / 2, -D / 2 - 1.4, -.2, T / 2, -D / 2, .06, 'boards', .8, bottom=True)
     return m
 def boathouse(l): return dwelling(l, 0, (8.0, 5.0, 2.4), 40, ('gable', 'gable'), (.3, .3), (*FALU, 0), FALU, ('shingle', .85), ('fieldstone', .5), '. .', 'v .', 'H1', 'd', 2.4, .9, (), (), 277)
 WH = {'Wharf_Nordic_1': lambda l: wharf(l, 0), 'Wharf_Nordic_2': lambda l: wharf(l, 1), 'Boathouse_Nordic_1': boathouse}

@@ -188,6 +188,7 @@ void States::judge(int q, const Crisis& c, int deed, bool quiet, uint8_t* first,
         const bool asked = p != c.claimant && !last_.side[p].beaten && stake(p, q) > 0;
         const int f = asked ? sum(p, q, c, deed, pass ? first : c.stand, quiet).firm() : 0;
         (pass ? stands : first)[p] = !asked ? uint8_t(Nothing) : (last_.side[p].foes & bit(c.claimant)) ? uint8_t(Fights) : p == player && (c.mine & 7) == 3 ? std::min<uint8_t>(Protests, rung(f, deed >= 2)) : p == player && c.limit ? std::min<uint8_t>(uint8_t(c.limit - 1), rung(f, deed >= 2)) : rung(f, deed >= 2);
+        if (p == player && asked && (pass ? stands : first)[p] < c.floor) (pass ? stands : first)[p] = c.floor;
         if (pass && firm) firm[p] = f;
     }
 }
@@ -534,12 +535,47 @@ void States::row(int r) {
         if ((c.stage != Quiet && c.stage != Dropped) || last_.day < c.from) return;
     } else if (done_[size_t(r)] >= 0) return;
     if (!holds(a.needs, last_) || int(roll(a.power, 40 + r, last_.day - begins_) % 1000000) >= between(kDaily, urge(r).all())) return;
-    const int lead = a.lead > 0 || a.power != player || a.told ? a.lead : a.desk;
+    const int lead = leadOf(r);
     if (lead <= 0) { carry(r); return; }
     const bool claims = a.what == Row::Claim;
     signed_for_[size_t(r)] = 0;
     asked = last_.day + lead, picks_[size_t(r)] = -1;                                 // it takes so long to prepare; meanwhile it lies on the player's desk, if it is his state
     if (a.power == player) act(What::Ask, a.power, claims ? data->questions[size_t(a.about[0])].target : a.about.empty() ? -1 : a.about[0], claims ? a.about[0] : -1, r, a.text, asked);
+}
+int States::leadOf(int r) const { const Row& a = data->acts[size_t(r)]; return a.lead > 0 || a.power != player || a.told ? a.lead : a.desk; }
+std::vector<int> States::may() const {
+    std::vector<int> l;
+    if (player >= 0 && !last_.side[player].beaten) for (size_t i = 0; i < data->acts.size(); ++i) {
+        const Row& a = data->acts[i];
+        if (a.power != player || a.told || leadOf(int(i)) <= 0 || asked_[i] >= 0 || !holds(a.needs, last_)) continue;
+        if (a.what == Row::Claim) { if (const Crisis& c = crises_[size_t(a.about[0])]; data->questions[size_t(a.about[0])].form == Question::Attack || (c.stage != Quiet && c.stage != Dropped)) continue; } else if (done_[i] >= 0) continue;
+        l.push_back(int(i));
+    }
+    return l;
+}
+bool States::undertake(int r) {
+    const auto l = may();
+    if (std::find(l.begin(), l.end(), r) == l.end()) return false;
+    asked_[size_t(r)] = last_.day + leadOf(r), signed_for_[size_t(r)] = 0, picks_[size_t(r)] = -1;
+    return true;
+}
+std::vector<std::pair<int, uint8_t>> States::steps() const {
+    std::vector<std::pair<int, uint8_t>> l;
+    if (player >= 0 && !last_.side[player].foes && !last_.side[player].beaten) for (size_t i = 0; i < crises_.size(); ++i) {
+        const Crisis& c = crises_[i];
+        if (c.claimant < 0 || c.claimant == player || data->questions[i].target == player || c.stage < Talks || c.stage >= Fighting || c.rise || stake(player, int(i)) <= 0) continue;
+        if (last_.side[player].level < Level::Partial && c.floor < CallsUp) l.push_back({int(i), uint8_t(CallsUp)});
+        if (last_.side[player].level < Level::General && c.floor < Mobilises) l.push_back({int(i), uint8_t(Mobilises)});
+    }
+    return l;
+}
+bool States::step(int q, uint8_t to) {
+    const auto l = steps();
+    if (std::find(l.begin(), l.end(), std::pair<int, uint8_t>(q, to)) == l.end()) return false;
+    Crisis& c = crises_[size_t(q)];
+    c.floor = to, c.limit = 0, c.did[player] = std::max(c.did[player], to), c.stand[player] = std::max(c.stand[player], to), c.news = 0;
+    act(to >= Mobilises ? What::General : What::Partial, player, c.claimant, q, -1, The(player) + (to >= Mobilises ? " mobilises" : " calls up reservists") + over(q));
+    return true;
 }
 void States::carry(int r) {
     const Row& a = data->acts[size_t(r)];
@@ -946,16 +982,16 @@ namespace {
 struct Writer { std::vector<uint8_t> out; bool ok = true; void raw(void* p, size_t n) { auto* b = static_cast<const uint8_t*>(p); out.insert(out.end(), b, b + n); } };
 struct Reader { const uint8_t *p, *end; bool ok = true; void raw(void* q, size_t n) { if (size_t(end - p) < n) { ok = false; return; } std::memcpy(q, p, n), p += n; } };
 template <class A, class T> void one(A& a, T& v) { static_assert(std::is_trivially_copyable_v<T> && std::has_unique_object_representations_v<T>); a.raw(&v, sizeof v); }
-constexpr char kMagic[8] = {'W', 'W', '2', 'S', 'T', 'A', 'T', '7'};
+constexpr char kMagic[8] = {'W', 'W', '2', 'S', 'T', 'A', 'T', '8'};
 }  // namespace
 template <class A> void States::visit(A& a) {
     auto list = [&](auto& v) { auto n = uint32_t(v.size()); one(a, n); if (n != v.size()) { a.ok = false; return; } for (auto& e : v) one(a, e); };        // begun with the same data
     one(a, player), one(a, leaning), one(a, begins_), one(a, seed_), list(done_), list(chosen_), list(asked_), list(wait_), list(signed_for_), list(picks_);
     for (Crisis& c : crises_) {
-        uint8_t small[] = {uint8_t(c.stage), c.deed, uint8_t(c.claimant), uint8_t(c.host), c.pressed, c.warned, c.fought, c.called, c.order, c.mine, c.rise, c.limit, c.table};
+        uint8_t small[] = {uint8_t(c.stage), c.deed, uint8_t(c.claimant), uint8_t(c.host), c.pressed, c.warned, c.fought, c.called, c.order, c.mine, c.rise, c.limit, c.table, c.floor};
         one(a, small), one(a, c.opened), one(a, c.due), one(a, c.moved), one(a, c.from), one(a, c.news), one(a, c.stand), one(a, c.first), one(a, c.did);
         a.ok &= small[0] <= Dropped && small[1] < 4;
-        c.stage = Stage(small[0]), c.deed = small[1] & 3, c.claimant = int8_t(small[2]), c.host = int8_t(small[3]), c.pressed = small[4], c.warned = small[5], c.fought = small[6], c.called = small[7], c.order = small[8], c.mine = small[9], c.rise = small[10], c.limit = small[11], c.table = small[12], one(a, c.mineDue), one(a, c.riseDue), one(a, c.tableDue);
+        c.stage = Stage(small[0]), c.deed = small[1] & 3, c.claimant = int8_t(small[2]), c.host = int8_t(small[3]), c.pressed = small[4], c.warned = small[5], c.fought = small[6], c.called = small[7], c.order = small[8], c.mine = small[9], c.rise = small[10], c.limit = small[11], c.table = small[12], c.floor = small[13], one(a, c.mineDue), one(a, c.riseDue), one(a, c.tableDue);
     }
     one(a, alarm_), one(a, will_), one(a, dread_), one(a, word_), one(a, backed_), one(a, slow_), one(a, released_), one(a, broken_), one(a, signed_), one(a, atWar_), one(a, pled_);
     auto many = uint32_t(pleas_.size());

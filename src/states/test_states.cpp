@@ -244,6 +244,42 @@ int main(int argc, char** argv) {
             check(asked[0] > 50 && (me[0] == 'F' || asked[1] > 20) && !wrong && std::abs(settled[0] - settled[1]) < 15 && std::abs(hosted[0] - hosted[1]) < 15 && std::abs(war[0] - war[1]) < 15, std::string("the steps before war of a player who leads ") + me + ": refused, and done all the same", wrong);
         }
     }
+    {   // Of his own accord: an act he takes up is done on its day and not again; and an army called up over the border lands is seen in Berlin.
+        int begun = 0, done = 0, twice = 0, crimes = 0, march[2] = {}, cases = 0, fought = 0, dropped = 0;
+        for (uint64_t s = 1; s <= 60; ++s) {
+            Rough w = world(d, s, 0, 100, p("SU"));
+            while (w.view.day < calendar::dayOf(1939, 1, 1)) {
+                w.day();
+                if (w.view.day % 60) continue;
+                const auto l = w.states.may();
+                for (int r : l) crimes += d->acts[size_t(r)].told;
+                if (l.empty()) continue;
+                const int r = l[size_t(s) % l.size()], days = w.states.leadOf(r);
+                const bool ok = w.states.undertake(r), again = w.states.undertake(r);
+                begun += ok, twice += again;
+                bool told = false;
+                for (int k = 0; k <= days; ++k) for (auto& a : w.day()) told |= a.row == r;
+                done += told;
+            }
+        }
+        check(begun > 40 && done >= begun * 9 / 10 && !twice && !crimes, "acts a player takes up himself: " + std::to_string(begun) + ", done on their day " + std::to_string(done) + ", begun twice or a crime among them", twice + crimes);
+        for (uint64_t s = 1; s <= 200; ++s) {
+            const int k = q("sudetenland");
+            bool both = true;
+            int went[2] = {}, shot = 0, let = 0;
+            for (int firm = 0; firm < 2; ++firm) {
+                Rough w = world(d, s, 0, 100, p("FR"));
+                while (w.view.day < calendar::dayOf(1940, 1, 1) && w.states.crisis(k).stage != States::Talks) w.day();
+                if (w.view.day >= calendar::dayOf(1940, 1, 1)) { both = false; break; }
+                if (firm) for (int i = 0; i < 40 && !w.states.step(k, 4) && w.states.crisis(k).stage < States::Agreed; ++i) w.day();
+                for (int i = 0; i < 200 && w.states.crisis(k).stage < States::Fighting; ++i) w.day();
+                if (firm) shot = w.states.crisis(k).stage == States::Fighting, let = w.states.crisis(k).stage == States::Dropped;
+                went[firm] = w.states.crisis(k).stage == States::Settled || w.states.crisis(k).stage == States::Taken;
+            }
+            if (both) ++cases, fought += shot, dropped += let, march[0] += went[0], march[1] += went[1];
+        }
+        check(cases > 100 && march[1] < march[0] * 8 / 10, "the border lands given up of " + std::to_string(cases) + ": " + std::to_string(march[0]) + " with a silent player for France, and if he mobilises as soon as they are asked for (then war " + std::to_string(fought) + ", the claim let go " + std::to_string(dropped) + ")", march[1]);
+    }
     {   // The marks of section 8. Ranges are set around history and are never a target for one world.
         constexpr int kRuns = 400;
         struct Marks { bool zone = false, france = false, austria = false, border = false, czech = false, pact = false, chose = false; int west = -1; bool poland = false; };

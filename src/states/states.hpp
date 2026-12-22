@@ -162,6 +162,13 @@ public:
     std::vector<Choice> choices() const;
     // Stand can be put off once, by three days: whoever was promised something remembers it. And while somebody else's war or march lasts he can order either without having been asked.
     void wait(int question);
+    // Of his own accord. An act of his state that is possible today lies on his desk from now on and is done on its day; never a crime of the state. And in a crisis of
+    // others he can go further than his government would: call up a part (3) or the whole army (4). Whoever judges the case sees it.
+    std::vector<int> may() const;
+    bool undertake(int row);
+    std::vector<std::pair<int, uint8_t>> steps() const;         // question, rung
+    bool step(int question, uint8_t rung);
+    int leadOf(int row) const;                                  // days from the decision to the deed
     bool vouched(int p, int question, int by) const;            // has it given its word to whom `by` asks?
     bool waited(int question) const { return crises_[size_t(question)].mine & 8; }
     void order(int question, Choice::Kind kind, bool force);    // for this one step; it is off his desk then, and carried out on its day
@@ -207,6 +214,7 @@ public:
         uint8_t mine = 0;                                       // of the player where he is neither claimant nor target: 1 his government wants war and he has been asked, 2 he stands by it, 3 he stays out; +8 he has put it off
         int32_t mineDue = -1;
         uint8_t rise = 0, limit = 0;                            // of the player in a crisis of others: the rung his government wants to go to and has asked him for; and one more than the highest he allows, 0: any
+        uint8_t floor = 0;                                      // what he has done of his own accord: he is seen to stand there at least
         uint8_t table = 0;                                      // the conference he could call: 1 he has been asked, 2 he does not want it, 3 he does
         int32_t riseDue = -1, tableDue = -1;       // the target's friends ask it to give way; the claimant has been told to go back by a day
         int32_t opened = -1, due = -1, moved = -1;              // moved: the day of the last change of stage

@@ -138,6 +138,26 @@ int main(int, char** argv) {
                 for (auto& a : c.acts) up += a.day == c.hour / 24 && a.by >= 0 && c.cabinets.nation[size_t(a.by)] == fr && a.question >= 0 && (a.what == states::What::Partial || a.what == states::What::General);
             }
             printf("      as France from 1936: %d papers until %s, the longest time without one %d days\n", papers, dateOf(c.hour / 24).c_str(), gap);
+            // And what he could do of his own accord: in March 1936 mobilise, though his government only wants to man the border.
+            Campaign r;
+            auto land2 = readGround(world, error);
+            readStart(findFiles(argv[0]), world, land2, r, error, n, "1936-01-01", "France");
+            int listed = 0;
+            bool rhine = false, took = false;
+            while (r.since() < 200 * 24 && !took) {
+                const auto l = could(r);
+                if (r.since() % (24 * 40) == 0) for (auto& x : l) printf("      %s: could do %s (%d days): %s\n", dateOf(r.hour / 24).c_str(), x.title.c_str(), x.days, x.price.c_str()), ++listed;
+                for (auto& x : l) if (x.id == "mobilise:rhineland") {
+                    rhine = true;
+                    printf("      %s: %s\n      %s\n      %s\n", dateOf(r.hour / 24).c_str(), x.title.c_str(), x.text.c_str(), x.price.c_str());
+                    took = undertake(r, x.id) && !undertake(r, x.id);
+                    break;
+                }
+                for (int h = 0; h < 24; ++h) r.step();
+            }
+            const int before = r.called(fr);
+            for (int h = 0; h < 48; ++h) r.step();
+            check(rhine && took && before >= 0, "France can mobilise over the Rhineland without being asked, once: waves under orders", before + 1);
             check(steps > 0 && !up, "France before the war: asked to call men up, refused each time, and nobody is called: times asked", steps);
         }
     }

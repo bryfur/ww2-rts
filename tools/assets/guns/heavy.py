@@ -1,7 +1,7 @@
 """Heavy German guns.
 15 cm sFH 18: barrel 4.440 m (29.5 calibres), width 2.225, height 1.707, length 7.849 on the march (barrel drawn back), 5512 kg, 0 to 45 degrees, traverse 60 (wikipedia).
 10 cm s. K 18: the same carriage, barrel 5.460 m (52 calibres), 5642 kg.   21 cm Moerser 18: barrel 6.510 m (31 calibres), 16700 kg, box trail, 0 to 70.
-(The last two: wikipedia as I remember it.) Seen: sFH 18 at Mareth, Borden, Hameenlinna, Sevastopol; K 18 at Sofia and Fermont; Moerser at Aberdeen, Fort Sill, Bundesarchiv 101I-113-0031-30A.
+(Both wikipedia; the mortar's elevation there -6 to +70, the gun's 0 to +48.) Seen: sFH 18 at Mareth, Borden, Hameenlinna, Sevastopol; K 18 at Sofia and Fermont; Moerser at Aberdeen, Fort Sill, Bundesarchiv 101I-113-0031-30A.
 Where the barrel lies over the axle is measured in "Musee mil marith 01": muzzle 2.7 m before it. Wheels 1.24 m (guess), of the Moerser 1.50 m (guess)."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *

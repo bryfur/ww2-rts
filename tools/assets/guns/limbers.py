@@ -16,6 +16,7 @@ def shafts(g, h, r, wood, horses=2.3):
     h.beam(a, tip, .09, .10, wood, .055, .055)
     h.ring(tip - V((.02, 0, 0)), (1, 0, 0), .035, .012, 'steel', 8, 4)
     swingletrees(g, h, xs, HIGH - .03, wood)
+    with h.levels(3): h.beam((xs - .08, -.78, HIGH - .04), (xs - .08, .78, HIGH - .04), .22, .06, wood)
     zb = a.z + (tip.z - a.z) * (xs - .17 - a.x) / (tip.x - a.x)
     if HIGH - .10 - zb > .02: h.box(xs - .20, xs - .14, -.05, .05, zb, HIGH - .06, wood)
     for s in (-1, 1):

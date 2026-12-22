@@ -109,22 +109,27 @@ def _(m, q):
     bolt_rifle(m, q, -0.315, 0.795, 0.690)
 
 
-@gun('Kb29', 1.100, 0.600, 'kb/kbk wz. 29: overall 1100 mm, barrel 600 mm (usual tables)')
+@gun('Kb29', 1.100, 0.600, 'wz. 29: overall 1100 mm, barrel 600 mm, straight bolt handle for the infantry (Wikipedia, Karabinek wz. 1929)')
+def _(m, q):
+    bolt_rifle(m, q, -0.315, 0.785, 0.675, wood=srgb('#6d4a30'), bolt=(0.045, 'out'))
+
+
+@gun('Kbk29', 1.100, 0.600, 'the same with the handle turned down, for the cavalry (Wikipedia)')
 def _(m, q):
     bolt_rifle(m, q, -0.315, 0.785, 0.675, wood=srgb('#6d4a30'))
 
 
-@gun('Mosin', 1.232, 0.730, 'rifle 1891/30: overall 1232 mm, barrel 730 mm (usual tables)')
+@gun('Mosin', 1.232, 0.730, 'rifle 1891/30: overall 1232 mm, barrel 730 mm (Wikipedia, Mosin-Nagant)')
 def _(m, q):
     bolt_rifle(m, q, -0.320, 0.912, 0.800, wood=srgb('#84532f'), handguard=(0.25, 0.70), bolt=(0.03, 'out'), magazine=(0.050, 0.130, -0.078), bands=(0.44, 0.66), nose=0.012, barrel_r=(0.013, 0.008))
 
 
-@gun('MosinCarbine', 1.013, 0.512, 'carbine 1938: overall 1013 mm, barrel 512 mm (usual tables)')
+@gun('MosinCarbine', 1.013, 0.514, 'carbine 1938: overall 1013 mm, barrel 514 mm (Wikipedia); for the second line, not for cavalry')
 def _(m, q):
     bolt_rifle(m, q, -0.320, 0.693, 0.600, wood=srgb('#84532f'), handguard=(0.25, 0.52), bolt=(0.03, 'out'), magazine=(0.050, 0.130, -0.078), bands=(0.36, 0.52), nose=0.012)
 
 
-@gun('LeeEnfield', 1.130, 0.640, 'No. 1 Mk III* / No. 4: overall 1130 mm, barrel 640 mm (usual tables)')
+@gun('LeeEnfield', 1.130, 0.640, 'No. 1 Mk III*: overall 1130 mm, barrel 640 mm (usual tables)')
 def _(m, q):
     bolt_rifle(m, q, -0.330, 0.800, 0.775, wood=srgb('#754c2e'), handguard=(0.22, 0.70), bolt=(0.0, 'down'), magazine=(0.050, 0.140, -0.095), bands=(0.45, 0.74), hood=False, nose=0.004)
 
@@ -260,7 +265,7 @@ def top_fed(m, q, butt, muzzle, wood, barrel):
     bipod(m, q, 0.31, 0.12)
 
 
-@gun('Fm2429', 1.082, 0.500, 'FM 24/29: overall 1080 mm, barrel 500 mm (usual tables)', right=PISTOL)
+@gun('Fm2429', 1.082, 0.500, 'FM 24/29: overall 1080 mm, barrel 500 mm (length from the usual tables, barrel from Wikipedia)', right=PISTOL)
 def _(m, q):
     top_fed(m, q, -0.345, 0.737, srgb('#6c4a30'), (0.013, 0.010))
 

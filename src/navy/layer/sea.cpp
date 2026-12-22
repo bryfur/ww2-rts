@@ -238,19 +238,23 @@ std::vector<SeaLoss> seaLosses(const Game& g) {
     return out;
 }
 
-static Crossing told(const Game& g, const Navy::Passage_& r) {
+static Crossing told(const Game& g, const campaign::Campaign::Convoyage& r) {
     Crossing c;
+    if (!g.war || !g.war->sea) return c;
     const auto& book = *g.war->sea.book;
     auto time = [](int h) { return h < 48 ? std::to_string(h) + " hours" : std::to_string((h + 12) / 24) + " days"; };
-    c.ok = r.ok, c.no = r.no, c.lands = r.lands;
-    if (!r.ok) return c;
+    c.ok = r.go + r.wait > 0, c.no = r.no, c.lands = r.last, c.go = r.go, c.wait = r.wait, c.refused = r.refused;
+    if (!c.ok) return c;
     c.title = r.to < 0 ? "By sea to this shore" : "By sea to " + book.ports[size_t(r.to)].name;
-    c.words = std::to_string(r.ships) + (r.ships > 1 ? " ships from " : " ship from ") + book.ports[size_t(r.from)].name + ", ashore in " + time(r.lands);
+    c.words = std::to_string(r.ships) + (r.ships > 1 ? " ships from " : " ship from ") + book.ports[size_t(std::max(0, r.from))].name;
+    if (r.last - r.first < 12) c.words += ", ashore in " + time(r.last);
+    else c.words += ", the first ashore in " + time(r.first) + ", the last in " + time(r.last);
     if (r.risk >= 10) c.words += r.risk >= 800 ? ", hardly a ship will come back" : ", " + std::to_string((r.risk + 5) / 10) + " ships in 100 may be lost";
+    if (r.refused) c.words += "; " + std::to_string(r.refused) + " cannot go: " + r.no;
     return c;
 }
-Crossing crossing(const Game& g, int unit, int cell) { return g.war ? told(g, g.war->considerVoyage(unit, cell)) : Crossing{}; }
-Crossing giveCrossing(Game& g, int unit, int cell) { return g.war ? told(g, g.war->orderVoyage(unit, cell)) : Crossing{}; }
+Crossing crossing(const Game& g, const std::vector<int>& units, int cell) { return g.war ? told(g, g.war->considerVoyages(units, cell)) : Crossing{}; }
+Crossing giveCrossing(Game& g, const std::vector<int>& units, int cell) { return g.war ? told(g, g.war->orderVoyages(units, cell)) : Crossing{}; }
 bool aboard(const Game& g, int unit, double& x, double& y) {
     if (!g.war || g.war->units[size_t(unit)].state != campaign::State::OnShip) return false;
     const Voyage* v = g.war->sea.voyage(unit);
@@ -260,6 +264,7 @@ bool aboard(const Game& g, int unit, double& x, double& y) {
 }
 std::string crossingNow(const Game& g, int unit) {
     const Voyage* v = g.war && g.war->sea ? g.war->sea.voyage(unit) : nullptr;
+    if (g.war && !v) if (const int to = g.war->waitsFor(unit); to >= 0) return "Waiting for ships to " + g.war->place(to) + ".";
     if (!v) return "";
     const auto& ports = g.war->sea.book->ports;
     const std::string from = ports[size_t(v->from)].name, to = v->to < 0 ? "an open shore" : ports[size_t(v->to)].name;

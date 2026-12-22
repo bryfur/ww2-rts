@@ -309,7 +309,7 @@ struct Event {
 struct Toll { int32_t day = 0; uint8_t nation = 0; int32_t dead = 0, prisoners = 0, interned = 0, scattered = 0, tanks = 0, planes = 0; };
 
 // ---- Answers to the player ------------------------------------------------------------------------------------
-enum class Answer : uint8_t { Yes, Gone, InBattle, OnTrain, Mobilising, Fortress, Water, Neutral, NoWay, NoRail, Foreign, NoForces, NotNow, TooNear, NoStation, Worn, Empty, kAnswers };
+enum class Answer : uint8_t { Yes, Gone, InBattle, OnTrain, Mobilising, Fortress, Water, Neutral, NoWay, NoRail, Foreign, NoForces, NotNow, TooNear, NoStation, OnShip, Worn, Empty, kAnswers };
 const char* words(Answer a);                                    // "neutral ground", for the pointer
 struct Reply {                                                  // to an order, or to the question what an order would do
     Answer answer = Answer::Yes;
@@ -597,7 +597,12 @@ public:
     // hours to the harbour in sails and lands.
     navy::Navy::Passage_ considerVoyage(int unit, int cell) const;
     navy::Navy::Passage_ orderVoyage(int unit, int cell);
-    bool stopVoyage(int unit);                                  // true if it is given up at once; from the open sea it turns back
+    // Many at once, as they are drawn over the sea: who can go goes, who finds no ships waits for those that come back. Asking changes nothing.
+    struct Convoyage { int go = 0, wait = 0, refused = 0, ships = 0, first = 0, last = 0, risk = 0, men = 0; int from = -1, to = -1; std::string no; };      // first, last: hours until the first is ashore and, about, the last; risk, men: thousandths, of all that go; no: why the refused stay
+    Convoyage considerVoyages(const std::vector<int>& units, int cell) const;
+    Convoyage orderVoyages(const std::vector<int>& units, int cell);
+    int waitsFor(int unit) const { for (auto& [u, c] : waits_) if (u == unit) return c; return -1; }      // the square it waits for ships to; -1: it does not
+    navy::Navy::Halt stopVoyage(int unit);                      // given up at once, or the ships turn back, or it is too late for that
     // What it knows of others, and the war as a whole.
     std::vector<Sighting> sightings(uint8_t by) const;
     bool hears(uint8_t nation, const Event& e) const { return !e.secret || friends(nation, e.nation); }
@@ -766,11 +771,16 @@ private:
     template <class F> void ashore(F f);
     void sail(bool first = false);
     void broadside();
+    int offQuay(int quay, uint8_t nation) const;
+    navy::Navy::Passage_ askVoyage(int unit, int cell, navy::Shore& v, const navy::Navy::Passage_* like) const;
+    void lostAtSea(int unit, int dead, int taken);
     void shipping();                                            // troops that come to the quay, and those that are landed
     bool lift(int unit, int cell, navy::Lift& l, std::string& no) const;
     Aid fromSea(int cell, uint8_t nation) const;
     struct Broadside { int cell; uint8_t nation; int32_t kilograms; int16_t calibre; };
     std::vector<Broadside> fromSea_;                            // of the hour just gone
+    std::vector<int32_t> crossed_;                              // whom somebody has sent over the sea: history's passages leave them alone
+    std::vector<std::pair<int32_t, int32_t>> waits_;            // unit, square: who waits for ships, in the order in which they were told
     std::vector<std::pair<int32_t, int32_t>> voyageTo_;         // unit, square: where those at sea are to go when they are landed
     std::vector<int32_t> coast_;                                // [cell]: the nearest land within 40 km
     std::vector<uint8_t> beach_;                                // [cell]: ships' guns reach it

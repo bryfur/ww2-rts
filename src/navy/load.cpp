@@ -405,6 +405,12 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
             book->routes.push_back(std::move(w));
         }
     } else notes.push_back("no merchant routes");
+    // Those that sail alone all the same, too fast or too slow for a convoy, neutral or in a hurry, have a route of their own beside it.
+    if (Table t; t.read(f.navy + "/convoys.tsv")) for (auto& r : t.rows) if (const double part_ = t.number(r, "share", 1000) / 1000; part_ < 1) for (size_t k = 0, n = book->routes.size(); k < n; ++k) if (book->routes[k].id == t.text(r, "route")) {
+        Route o = book->routes[k];
+        o.id += "~", o.ships = int(std::lround(o.ships * (1 - part_))), book->routes[k].ships -= o.ships;
+        book->routes.push_back(std::move(o));
+    }
     if (Table t; t.read(f.navy + "/convoys.tsv")) for (auto& r : t.rows) for (auto& w : book->routes) if (w.id == t.text(r, "route"))
         w.convoys = int16_t(t.number(r, "days")), w.gap = int16_t(std::max(6.0, t.number(r, "every", 48))), w.columns = int16_t(std::max(1.0, t.number(r, "columns", 2))), w.home = t.text(r, "home") == "to", w.escorted = t.number(r, "escorted") > 0 ? t.number(r, "escorted") * 1000 : 1e9, w.leaves = t.number(r, "parts") * 1000;
     // What carries troops: a fiftieth of a country's merchant fleet at one time [ours].

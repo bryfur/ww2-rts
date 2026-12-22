@@ -19,7 +19,7 @@ void Campaign::rations(Country& home) const {
     auto& share = home.share;
     for (auto& s : share) s[0] = s[1] = 1;
     int64_t want[nation::kFronts][2] = {};
-    for (auto& u : units) if (u.nation == home.nation && !u.gone_() && u.state != State::OnTrain && !u.cut && (companies || u.state != State::Away)) {
+    for (auto& u : units) if (u.nation == home.nation && !u.gone_() && u.state != State::OnTrain && u.state != State::OnShip && !u.cut && (companies || u.state != State::Away)) {
         const Type& t = types[size_t(u.type)];
         auto& w = want[home.frontOf(u.cell)];
         w[0] += shellLoad(t) * (1000 - u.ammo) / 1000, w[1] += fuelLoad(t) * (1000 - u.fuel) / 1000;
@@ -171,7 +171,7 @@ void Campaign::supplies() {
     for (auto& k : lands) rations(k);
     for (size_t i = 0; i < units.size(); ++i) {
         Unit& u = units[i];
-        if (u.gone_() || !war(u.nation) || u.state == State::OnTrain || (u.state == State::Away && !companies)) continue;       // away in a battle opened by hand: it comes back with what it has
+        if (u.gone_() || !war(u.nation) || u.state == State::OnTrain || u.state == State::OnShip || (u.state == State::Away && !companies)) continue;       // away in a battle opened by hand: it comes back with what it has
         const Type& t = types[size_t(u.type)];
         int a = area[size_t(u.cell)];
         if (!friends(u.nation, owner[size_t(u.cell)])) a = 0;

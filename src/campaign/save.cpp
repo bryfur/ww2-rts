@@ -103,6 +103,8 @@ template <class A> void Campaign::visit(A& a) {
     if (sea && a.ok) {
         std::vector<uint8_t> bytes;
         a.list(voyageTo_, [&](std::pair<int32_t, int32_t>& p) { all(p.first, p.second); });
+        a.list(waits_, [&](std::pair<int32_t, int32_t>& p) { all(p.first, p.second); });
+        a.list(crossed_, [&](int32_t& v) { all(v); });
         if (!A::reading) bytes = sea.save();
         a.list(bytes, [&](uint8_t& b) { a.number(b); });
         if (A::reading && !sea.load(bytes)) a.ok = false;
@@ -209,6 +211,12 @@ bool Campaign::sound() const {
     for (auto& m : airMoves) ok &= m.wing >= 0 && size_t(m.wing) < wings.size() && on(m.cell);
     for (auto& t : timeline) ok &= t.nation < kNations && t.against < kNations && t.what <= Turn::Peace;
     for (auto& e : events) ok &= cell(e.cell) && e.nation < kNations && e.other < kNations;
+    if (sea) {
+        for (auto& v : sea.voyages) ok &= v.what.cargo >= 0 && size_t(v.what.cargo) < units.size() && units[size_t(v.what.cargo)].nation == v.what.nation;
+        for (auto& l : sea.landed) ok &= l.cargo >= 0 && size_t(l.cargo) < units.size();
+    }
+    for (auto* pairs : {&voyageTo_, &waits_}) for (auto& [u, c] : *pairs) ok &= u >= 0 && size_t(u) < units.size() && on(c) && ground->land[size_t(c)];
+    for (int32_t u : crossed_) ok &= u >= 0 && size_t(u) < units.size();
     ok &= holders.empty() || holders.size() == 256;
     for (uint8_t h : holders) ok &= h < kNations || h == kAsBegun;
     for (auto& h : handovers) ok &= h.from < kNations && h.to < kNations && h.army <= Terms::Joins && !holders.empty();

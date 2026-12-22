@@ -121,6 +121,11 @@ int main(int argc, char** argv) {
             printf("%s, day set %s, deed %d%s\n", d->questions[q].title.c_str(), date(c.due).c_str(), c.deed, c.pressed ? ", the target is pressed" : "");
             for (size_t p = 0; p < d->powers.size(); ++p) if (d->questions[q].stake[p] && int(p) != c.claimant) printf("  %s\n    %s\n", w.states.says(int(p), int(q)).c_str(), w.states.why(int(p), int(q)).c_str());
         }
+        for (size_t p = 0; p < d->powers.size(); ++p) if (const Side& x = w.view.side[p]; x.foes || x.beaten) {
+            printf("%s: %.1f divisions, lost %.1f %%%s%s, at war with", d->powers[p].name.c_str(), x.day30 / 10.0, x.lost / 10.0, x.capital ? "" : ", its capital too", x.beaten ? ", beaten" : "");
+            for (size_t o = 0; o < d->powers.size(); ++o) if (x.foes >> o & 1) printf(" %s", d->powers[o].id.c_str());
+            puts("");
+        }
         puts("Acts that are possible:");
         for (size_t r = 0; r < d->acts.size(); ++r) if (const auto& a = d->acts[r]; w.states.holds(a.needs) && (a.what == Row::Claim ? w.states.crisis(a.about[0]).stage == States::Quiet || w.states.crisis(a.about[0]).stage == States::Dropped : w.states.since(a.id) < 0)) printf("  %s %s\n", d->powers[size_t(d->acts[r].power)].id.c_str(), w.states.whyRow(int(r)).c_str());
         return 0;

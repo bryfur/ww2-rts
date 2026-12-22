@@ -47,14 +47,14 @@ moscow2	SU	choose		0	broken:DE,!pactberlin,!alliance,!moscow	guarantee	1939-07	3
 polandeast	SU	claim	polandeast	0	pactberlin,war:DE-PL	losing:PL	1939-09	8	0	The Red Army enters eastern Poland	17 September 1939. It wants others to have done the fighting: the chance grows with what Poland has lost. Fitted to that
 bases	SU	claim	estonia,latvia,lithuania	0	pactberlin,held:polandeast	beaten:PL	1939-09	76	0	Moscow asks Estonia, Latvia and Lithuania for bases	24 September to 10 October 1939
 karelia	SU	claim	karelia	0	pactberlin,held:polandeast	held:estonia	1939-10	62	0	Moscow asks Finland to move the border before Leningrad	Talks from 12 October, attack on 30 November 1939
-norway	DE	claim	on:NO,on:DK	0	war:DE-GB,!losing:DE	war:SU-FI,beaten:PL	1940-04	22	21	Occupy Denmark and Norway	The ore of Kiruna goes through Narvik. 9 April 1940
-west	DE	claim	on:BE,on:NL,on:LU	0	war:DE-FR,beaten:PL,season:4-9	beaten:PL,pactberlin	1940-05	38	21	Attack in the west	Put off 29 times over the winter; 10 May 1940
+norway	DE	claim	on:NO,on:DK	0	war:DE-GB,!war:DE-PL,!losing:DE	war:SU-FI,beaten:PL	1940-04	6	21	Occupy Denmark and Norway	The ore of Kiruna goes through Narvik. 9 April 1940
+west	DE	claim	on:BE,on:NL,on:LU	0	war:DE-FR,beaten:PL,season:4-9	beaten:PL,pactberlin	1940-05	18	21	Attack in the west	Put off 29 times over the winter; 10 May 1940
 italyenters	IT	join	FR	0	war:DE-FR,losing:FR,!war:IT	losing:FR	1940-06	50	0	Italy declares war on France and Britain	10 June 1940, when France was already beaten. Only then
 baltics	SU	claim	baltics	0	held:estonia,losing:FR	losing:FR	1940-06	55	0	Soviet troops occupy Estonia, Latvia and Lithuania	14 to 17 June 1940
 bessarabia	SU	claim	bessarabia	0	pactberlin,losing:FR	losing:FR,held:baltics	1940-06	54	0	Moscow demands Bessarabia	26 June 1940
 transylvania	HU	claim	transylvania	0	held:bessarabia		1940-07	52	0	Hungary asks for Transylvania	Award of 30 August 1940
 dobruja	BG	claim	dobruja	0	held:bessarabia		1940-08	52	0	Bulgaria asks for the southern Dobruja	Treaty of 7 September 1940
-greece	IT	claim	on:GR	0	war:IT,beaten:FR,!losing:IT	beaten:FR,held:albania	1940-10	34	0	Italy attacks Greece from Albania	28 October 1940
+greece	IT	claim	on:GR	0	war:IT,beaten:FR,!losing:IT	beaten:FR,held:albania	1940-10	30	0	Italy attacks Greece from Albania	28 October 1940
 balkans	DE	claim	on:YU,on:GR	0	war:IT-GR,season:3-9	war:IT-GR,beaten:FR	1941-04	34	14	Attack Yugoslavia and Greece	6 April 1941
 soviet	DE	claim	on:SU	0	beaten:FR,season:5-7	beaten:FR,held:bessarabia	1941-06	40	40	Attack the Soviet Union	22 June 1941. Wanted since 1925 and said so; ordered on 18 December 1940
 finlandjoins	FI	join	SU	0	war:DE-SU,held:karelia	held:karelia	1941-06	58	0	Finland fights the Soviet Union again	26 June 1941

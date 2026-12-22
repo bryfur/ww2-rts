@@ -69,6 +69,7 @@ int main(int argc, char** argv) {
                     if (now == states::States::Settled || now == states::States::Taken) mine.try_emplace((now == states::States::Settled ? "given " : "taken ") + what, c.since());
                     stage[q] = now;
                 }
+                for (auto& x : c.acts) if (x.what == states::What::Ask && x.row >= 0) mine.try_emplace("paper " + c.cabinets.data->acts[size_t(x.row)].id, c.since());      // on the player's desk
                 if (c.nations[poland].fallen) mine.try_emplace("Poland falls", c.since());
                 if (log) for (; told < c.events.size(); ++told) if (const auto& e = c.events[told]; e.what == Event::War || e.what == Event::Note || e.what == Event::Fallen || e.what == Event::Demand) printf("%-18s %02d:00 %d %s\n", dateOf(e.hour / 24).c_str(), e.hour % 24, e.weight, e.text.c_str());
                 if (why >= 0 && c.since() == why * 24 + 7) {

@@ -148,7 +148,7 @@ def leaf(m, t, b):
     N, L = m.node_tree.nodes, m.node_tree.links; t.image.alpha_mode = 'CHANNEL_PACKED'; g = N.new('ShaderNodeMath'); g.operation = 'GREATER_THAN'; g.inputs[1].default_value = .4; L.new(t.outputs[1], g.inputs[0]); L.new(g.outputs[0], b.inputs['Alpha'])
     q = N.new('ShaderNodeNewGeometry'); s = N.new('ShaderNodeMath'); s.operation = 'MULTIPLY_ADD'; s.inputs[1].default_value = -2; s.inputs[2].default_value = 1; v = N.new('ShaderNodeVectorMath'); v.operation = 'SCALE'
     L.new(q.outputs['Backfacing'], s.inputs[0]); L.new(q.outputs['Normal'], v.inputs[0]); L.new(s.outputs[0], v.inputs['Scale']); L.new(v.outputs[0], b.inputs['Normal'])
-WEIGHT = {'Cottage_Polish_4': 2, 'Barn_Polish_3': 2, 'Cottage_Log_3': 4, 'Shed_Polish_2': 5}            # how often a model comes up among its like; 10 where nothing is said
+WEIGHT = {'Manor_Prussian_1': 3, 'Cottage_Prussian_5': 5, 'Cottage_Prussian_6': 4, 'Cottage_Polish_4': 2, 'Barn_Polish_3': 2, 'Cottage_Log_3': 4, 'Shed_Polish_2': 5}            # how often a model comes up among its like; 10 where nothing is said
 def model(name, levels, atlas='build', mat=None, **props):
     """A collection with one object for each level of detail."""
     import bpy

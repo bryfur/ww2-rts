@@ -864,8 +864,12 @@ void Campaign::reserves() {
             if (sent >= 3) break;
             if (!u.inField() || u.state != State::Ready || u.held || hour < u.detached || u.train != Rail::None || types[size_t(u.type)].local || hostileNear(u.cell, me) || expected(me, u.cell, 5) > 5 || haul[size_t(u.cell)] < 0 || haul[size_t(u.cell)] > 60) continue;
             int to = -1;
-            size_t least = 1000;
-            for (int k : needy) if (under_[size_t(k)].size() < least) least = under_[size_t(k)].size(), to = k;
+            float worst = 1;                                    // whoever has the most before him for what he has, and no more than he needs
+            for (int k : needy) {
+                float has = 1;
+                for (int i : under_[size_t(k)]) has += power(units[size_t(i)], false);
+                if (const float v = expected(me, hqs[size_t(k)].cell, 12) / has; v > worst) worst = v, to = k;
+            }
             if (to < 0 || !entrain(j, hqs[size_t(to)].cell)) continue;
             u.hq = int16_t(to), ++sent;
             say(Event::Note, me, u.cell, 0, u.name + " leaves by rail for " + hqs[size_t(to)].name, true).unit = j;

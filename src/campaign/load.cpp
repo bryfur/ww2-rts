@@ -200,6 +200,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         y.motorised = yes(m), y.armoured = yes(a);
         y.kind = y.armoured || has({"panzer", "tank", "armoured", "armored", "light div", "mechanised div", "mechanized div"}) ? Type::Panzer : y.motorised ? Type::Motor : has({"cavalry", "mounted", "kawaler"}) ? Type::Cavalry
                : has({"mountain", "gebirg", "alpine", "alpin"}) ? Type::Mountain : has({"garrison", "fortress", "fortif", "coast"}) ? Type::Fortress : Type::Infantry;
+        y.local = has({"frontier guard", "home guard", "ss battalion", "naval assault"});
         if (!y.men) y.men = y.kind == Type::Panzer ? 10000 : 14000, notes.push_back("no men given for " + y.name);
         y.speed = int(d.number(r, "speed_km_day", y.motorised ? 100 : y.kind == Type::Cavalry ? 45 : 25));
         typeAt[plain(d.text(r, "type"))] = int(c.types.size());

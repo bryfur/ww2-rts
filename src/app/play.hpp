@@ -74,7 +74,7 @@ public:
                     map::project(lon, lat, x_, y_), at_[0] = x_, at_[1] = y_, look(x_, y_, opt(1), opt(2), opt(3));
                     continue;
                 }
-                const bool life = who == "refugees" || who == "prisoners" || who == "guards" || who == "wounded" || who == "medical" || who == "supply";      // behind the front, whoever is nearest
+                const bool life = who == "refugees" || who == "prisoners" || who == "guards" || who == "wounded" || who == "medical" || who == "supply" || who == "airfield" || who == "hospital" || who == "dump" || who == "railhead" || who == "staff";      // behind the front, whoever is nearest
                 if (who == "rest" || who == "horses" || who == "riders" || who == "battery" || who == "train" || life) {      // of our own near the camera: a company at rest on foot, or with horses; riders or a battery on the march; a train, its middle. The nearest
                     double best = 1e18, bx = 0, by = 0;
                     std::string name;
@@ -111,7 +111,7 @@ public:
                     else printf("NOBODY kill\n"), good_ = false;
                     continue;
                 }
-                if (who == "shot" || who == "burst" || who == "tank" || who == "hmg" || who == "mortar") {          // the next gun, or machine gun, to fire: be there two seconds of the game before it does
+                if (who == "shot" || who == "burst" || who == "tank" || who == "hmg" || who == "mortar" || who == "howitzer") {          // the next gun, or machine gun, to fire: be there two seconds of the game before it does
                     const sound::Shot* next = nullptr;
                     const double pace = g.pace.test;
                     g.pace.test = std::max(pace, 6.0);          // while it looks for one
@@ -119,7 +119,7 @@ public:
                         if (!g.heard.empty()) for (auto& q : g.heard[0].shots) {
                             const double in = g.heard[0].from + double(q.at) - g.minutes() * 60;
                             const bool heavy = !q.vehicle && sound::small(q.arm) && q.rounds > 1 && sim::types[g.now()->companies[size_t(q.company)].type].branch == sim::Branch::MachineGun;
-                            const bool fits = who == "tank" ? q.vehicle : who == "hmg" ? heavy : who == "mortar" ? q.arm == sound::Arm::Mortar : who == "burst" ? !q.vehicle && sound::small(q.arm) && q.rounds > 1 : q.arm >= sound::Arm::Gun20;
+                            const bool fits = who == "tank" ? q.vehicle : who == "hmg" ? heavy : who == "mortar" ? q.arm == sound::Arm::Mortar : who == "howitzer" ? !q.vehicle && q.arm >= sound::Arm::Gun75 && q.flight > 5 : who == "burst" ? !q.vehicle && sound::small(q.arm) && q.rounds > 1 : q.arm >= sound::Arm::Gun20;
                             const auto& by = g.now()->companies[size_t(q.company)];
                             if (fits && (by.side == g.player || by.seen >= 600) && in > 2 && in < 7 && q.chance < 0.3f && (!next || q.at < next->at)) next = &q;
                         }

@@ -437,7 +437,7 @@ The order of things is the same (the Rhineland in March 1936 in most, Austria in
 of section 8 belong to the rough armies until they have been run on the map, and no aim is to be fitted before that.
 **Moscow on that map.** It was reported that Moscow hardly ever makes its pact there. That was a reading of logs in which its choices were not printed. 22 worlds run again with them (seeds 1 to 22, to the end of 1940): Berlin claimed Danzig in 9; Moscow had made up its mind before any shot in 5 of these, and took the pact in 3. The rough armies give 57 in 100. So the pact is not the fault.
 What was wrong is what Moscow does without one: it declared war on Germany days after France in 46 of 100 worlds, on the rough armies too, where no mark counted it. Section 5.5 says that Moscow acts only if Poland or Romania let its troops through, "which is rare", and no rule said so. Now that weighs 20 points against it until it has a border with
-Germany (`troubles.tsv`; the size is ours, not fitted to a date), and it joins in 20 of 100. The marks of section 8 hold and no aim was touched.
+Germany (`troubles.tsv`; the size is ours, not fitted to a date), and it joins in 21 of 100. All that hangs on the size is this one number: 44 without it, 36 at 10, 21 at 20, 1 at 40 (1,000 worlds each); the pact stays at 45, and no mark of section 8 moves by more than half a point. The marks of section 8 hold and no aim was touched.
 acts only if Poland or Romania let its troops through, "which is rare", and no rule said so. Now that weighs 20 points against it until it has a border with Germany (`troubles.tsv`), and it joins in 20 of 100. All marks of section 8 stay where they were; no aim was touched.
 
 **What building changed in 5.1 and 5.2**
@@ -462,7 +462,23 @@ In a war that somebody else plays nobody waits for a desk, so nothing changes th
 broken, for half a year nobody relies on it, the one he left alone never does again, and the others judge anew without him. As long as the war lasts he can change his mind, and `declare()` against an attacker is no attack of his own. An attack on his own land needs no paper.
 Tested as France and as the United Kingdom from 1 September 1939: silent, at war on the 3rd as when nobody leads them; staying out, at peace twelve days later while the other one fights.
 
-**Not there yet.** The steps before war (calling up, a day named, a conference) are taken by his government without asking him.
+**The steps before war, in a crisis of others.** His to sign, each with what his government would do as the silent answer:
+
+| Step | When it is asked | Silent | Refused |
+|---|---|---|---|
+| Call up a part, or everybody | his government's firmness reaches 42 or 55, and nobody shoots yet | done after two days | he goes no further in this crisis, until there is shooting; the others see it |
+| Call a conference | his government dreads a general war, and the target has refused | done after two days | nobody sits down; the day set stands |
+| Declare war | above | on its government's day | above |
+
+A day by which somebody has to go back is not a step of its own: it follows from a mobilisation against one who has marched. Tested on 150 worlds from 1936, as France and as the United Kingdom: with a silent player the border lands are settled as often as without him (124 of 150), the same conferences are called (89) and there are as many wars (France 53 and 53, Britain 63 and 61).
+
+**Of his own accord** (`could()`, `undertake()`): every act of his state whose conditions hold, open attacks and crimes excepted; and in a crisis of others going further than his government. France that mobilises as soon as the border lands of Czechoslovakia are asked for: they are given up in none of 191 worlds instead of 148; it is war in 106, and Berlin lets go in 42.
+
+**His own government would ask for terms** (5.7): his to sign for three days; silence is yes. If he fights on, it is asked again after two weeks. Germany's government never asks (terms.tsv): whoever leads Germany fights on, as before.
+
+**New acts of single states** lie in `data/countries/<ID>/acts.tsv`, taken from `new_acts.tsv` only if they change something. Their luck hangs on their name, so that a new act changes nobody else's war. So far France's promise to Poland of May 1939 (its word weighs 30 instead of 20) and the word not to make peace alone (15 points before it asks for terms).
+
+**What he has to sign without the questions of the quarter** (`out/govern --start 1936-01-01 --country NAME --papers`, seed 1, 1 January 1936 to 23 August 1939): France 4 papers, the United Kingdom 2, the Soviet Union 3, Italy 4, with up to two and a half years without one. That is what [questions.md](questions.md) is for.
 
 ### 5.7 How a war ends
 

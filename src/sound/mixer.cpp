@@ -43,6 +43,8 @@ void Mixer::take() {
     size_t t = tail_.load(std::memory_order_relaxed), h = head_.load(std::memory_order_acquire);
     for (; t != h; ++t) {
         const Command& c = ring_[t % kRing];
+        if (c.op == Command::Listen && std::hypot(c.ear.x - ear_.x, c.ear.y - ear_.y, c.ear.z - ear_.z) > 1500)       // a leap: what was faint over there is not suddenly loud here
+            for (Voice& v : voice_) if (v.sound && v.running && !v.id && v.p.placed) v.dying = true;
         if (c.op == Command::Listen) ear_ = c.ear, sinYaw_ = std::sin(ear_.yaw), cosYaw_ = std::cos(ear_.yaw);
         else if (c.op == Command::Hold) still_ = c.still;
         else begin(c);
@@ -123,6 +125,9 @@ void Mixer::mix(Voice& v, float* bus, float* wet, double clock) {
         double wait = (due - clock) * kRate;
         if (v.dying) { v.sound = nullptr; return; }
         if (wait >= double(kBlock)) return;
+        // The listener has come nearer by a leap, and the sound has long gone past that place. Without this a zoom from high up
+        // brings all at once what was fired in the last twenty seconds.
+        if (!v.id && v.p.placed && v.p.late && wait < -0.3 * kRate) { v.sound = nullptr; return; }
         from = size_t(std::max(0.0, wait)), v.running = true;
         v.gl = h.gl, v.gr = h.gr, v.dl = h.dl, v.dr = h.dr, v.send = h.send;
         if (v.id) v.gl = v.gr = v.send = 0;

@@ -31,9 +31,9 @@ pace 2
 look 18.905:50.966 450
 wait 6" ;;
   march) clip march <<< "$begin
-until 32:32
+until 33:00
 pace 1
-look 18.7876:50.2321 260
+look 18.8027:50.1245 230
 wait 6" ;;
   village) clip village <<< "$begin
 until 22:40
@@ -51,8 +51,8 @@ pace 1
 look attack 420
 wait 3" ;;
   voices) WW2_VOICES=1 clip voices <<< "$begin
-until 32:32
+until 33:00
 pace 1
-look 18.7876:50.2321 260
+look 18.8027:50.1245 230
 wait 6" ;;
 esac; done

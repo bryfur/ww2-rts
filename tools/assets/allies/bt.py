@@ -135,4 +135,4 @@ def make(kind='Bt7'):
 
 if __name__ == '__main__':
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    sheet.done(make(*[a for a in sheet.args() if a[0] != '-']), 5.6)
+    sheet.done(make(*[a for a in sheet.args() if a and a[0] != '-']), 5.6)

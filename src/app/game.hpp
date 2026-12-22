@@ -2,6 +2,7 @@
 // listen. Layers never talk to each other directly; they go through Game.
 #pragma once
 #include "pace.hpp"
+#include "render/models.hpp"
 #include "paper.hpp"
 #include "render/terrain.hpp"
 #include "render/text.hpp"
@@ -22,15 +23,16 @@ namespace app {
 
 struct View {                               // valid during one frame
     Gpu& gpu;
-    Terrain& terrain;                       // terrain.frame holds the matrices; terrain.frameAddress their GPU copy
+    Terrain& terrain;                       // terrain.frame holds the matrices, as shaders see them
+    render::Models& models;                 // made in Blender; add() to it in Layer::update, it draws by itself
     Text& text;
     Camera& camera;
     map::World& world;
     float w, h, scale;                      // pixels; scale is 1 at 1080 lines
     double time;                            // real seconds since start
     float dt;
-    VkFormat colour, depth;                 // of the main pass, for making pipelines
-    VkSampleCountFlagBits samples;
+    Format colour, depth;                   // of the main pass, for making pipelines
+    int samples;
     // Map metres to screen pixels. False if behind the camera. z is height above sea in metres, before exaggeration.
     bool project(double x, double y, double z, float& sx, float& sy) const;
     // Screen pixels to map metres, on the ground. False above the horizon.
@@ -66,9 +68,22 @@ struct Stand {
     std::vector<uint8_t> nations;                               // whose uniform, by the map's ids. Empty: Germany's and Poland's, by side
 };
 
+// A train with troops, standing or under way: an engine and what it draws behind it along a line.
+struct Transport {
+    int key = -1;                                               // the division * 64 + the how manieth of its trains
+    std::string name;                                           // the division
+    std::shared_ptr<const std::vector<std::pair<double, double>>> line;        // map metres
+    double before = 0, now = 0;                                 // metres along it: the engine's front, a minute apart
+    float between = 1;
+    uint8_t nation = 0;
+    enum Load : uint8_t { Men, Horses, Lorries, Guns, Tanks } load = Men;      // covered wagons, or flat ones with their load
+};
+
 class Game {
 public:
-    // The battle now, and as it was a minute ago; draw positions between() them. Null when no battle is loaded.
+    // The battle as far as it is known, and as it was a beat of ten seconds before that, or a whole minute when the clock runs
+    // faster than a minute a second; draw positions between() them. An order is given to now(), so it is late by a beat at most.
+    // Null when no battle is loaded.
     const sim::Battle* now() const { return now_.get(); }
     const sim::Battle* before() const { return before_.get(); }
     float between() const { return float(fraction_); }          // 0 = before(), 1 = now()
@@ -81,9 +96,9 @@ public:
     bool paused = true;
     int stopAt = 0;                                             // pause once this tick has been shown; 0 for never. onMinute may pause too
     void advance(double realSeconds);                           // called once a frame, before drawing
-    // Called after every minute with before() and now(), for layers that remember what happened. That minute is only about
-    // to be shown: whoever tells the player of it tells what before() knows, which he has seen.
-    std::vector<std::function<void(const sim::Battle&, const sim::Battle&)>> onMinute;
+    // Called whenever before() and now() have moved on, with both; and once more when a minute has been completed. What lies
+    // between them is only about to be shown: whoever tells the player of it tells what before() knows, which he has seen.
+    std::vector<std::function<void(const sim::Battle&, const sim::Battle&)>> onBeat, onMinute;
 
     // Orders from the player. A company sets off after delay() minutes and is then held: its headquarters leaves it alone
     // until release(). False if it cannot obey, or there is no way there.
@@ -162,6 +177,7 @@ public:
     // Everybody to be drawn: the battle on the table first, if there is one (now(), before(), scene), then other battles and the
     // divisions near the camera. Game keeps the first, the campaign layer the others, once a frame. Nothing here changes a result.
     std::vector<Stand> stands;
+    std::vector<Transport> transports;                          // near the camera; filled as the stands are
     bool loading = false;                                       // somebody who should be among them is still being worked out
     std::vector<Outfit> outfits;                                  // of all armies; never changes once the layers are up
     std::vector<Paper> papers;                                  // open ones, of everybody; see paper.hpp
@@ -178,17 +194,18 @@ public:
     int pointed = -1;                                           // key of the counter under the pointer
     // Whether the camera is down at the battle, or looks at the war.
     bool atBattle(const Camera& c) const { return now_ && c.dist < 100000 && std::hypot(c.x - scene.x - 11000, c.y - scene.y - 11000) < 45000; }
-    // The shots of the minute shown, with muzzles and targets where the units layer draws them, and the dive bombers, so
-    // that what is seen and what is heard are the same thing. For the minute that ends at shotsTick.
+    // The shots being shown, with muzzles and targets where the units layer draws them, and the dive bombers, so
+    // that what is seen and what is heard are the same thing. For the time from before() to now(), if that is at shotsUntil, seconds.
     std::vector<sound::Shot> shots;
     std::vector<sound::Raid> raids;
-    int shotsTick = -1;
+    int shotsUntil = -1;
     // Camera distance, metres, over which battalions give way to divisions.
     static constexpr double kHandOverNear = 70000, kHandOverFar = 130000;
     struct Mark { int company; float x0, y0, x1, y1; };         // counters as drawn last frame, in pixels, topmost last; for picking.
     std::vector<Mark> marks;                                    // A battalion's counter gives each of its companies the same box.
-    struct Shown { int stand; Mark mark; double x, y; };                   // the same for companies that are not fought; stand: its key, not its index
+    struct Shown { int stand; Mark mark; double x, y; bool vague; };                   // the same for companies that are not fought; stand: its key, not its index. vague: we do not know who that is, so he has no name
     std::vector<Shown> others;
+    bool everything = false;                                    // F7: whatever is there is shown, known or not; for looking at the war, not for playing it
 
 private:
     void present();                                             // puts the battle on the table first among `stands`
@@ -218,6 +235,7 @@ public:
 // One factory per area, each in its own file. main.cpp calls them in this order; the first to take an event keeps it.
 std::unique_ptr<Layer> makeUi();                                // src/ui/
 std::unique_ptr<Layer> makeUnits();                             // src/units/
+std::unique_ptr<Layer> makeViewer(const std::string& what);     // models on a field instead of the war: src/app/viewer.cpp
 std::unique_ptr<Layer> makeSound();                             // src/sound/
 std::unique_ptr<Layer> makeCampaign();                          // src/campaign/layer/
 std::unique_ptr<Layer> makeEconomy();                           // src/nation/layer/; first, since its sheet covers the others

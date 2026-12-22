@@ -1,0 +1,12 @@
+#!/bin/bash
+# Do houses and trees come back when the player returns to a place? Flies 24 km from Mokra and back and compares the numbers of the first and
+# the last picture. Needs a graphics card or patience; prefix with `flock /tmp/ww2-gpu` where the card is shared. return-test [ww2 options]
+cd "$(dirname "$(readlink -f "$0")")/../.."
+d=$(mktemp -d); a=()
+for i in 0 1 2 3 4 5 6 7 8 7 6 5 4 3 2 1 0; do a+=(--shot "$d/${#a[@]}.png:$(awk "BEGIN { print 18.905 + 0.0428 * $i }"):50.975:1500"); done
+${WW2:-out/ww2} --data "${WW2_DATA:-$HOME/ww2-data}" --no-battle --no-hud --fair --size 1920x1080 "${a[@]}" > "$d/log" 2>&1
+seen() { grep '\.png:' "$d/log" | "$1" -n 1 | sed 's/.* tiles, //; s/ in [0-9 +]*draws//'; }
+first=$(seen head) last=$(seen tail) n=$(grep -c '\.png:' "$d/log")
+echo "on the way out: $first"; echo "on the way back: $last"
+if [ "$n" = 17 ] && [ "$first" = "$last" ]; then echo "ok"; r=0; else echo "FAIL: not what stood there before ($n of 17 pictures)"; tail -n 3 "$d/log"; r=1; fi
+rm -r "$d"; exit $r

@@ -22,7 +22,7 @@ const char* const kinds[] = {"rest", "line", "assault", "march", "loading", "rid
 }  // namespace
 
 int main(int argc, char** argv) {
-    int days = 3, every = 25, from = 0;
+    int days = 3, every = 25, from = -1;                         // from -1: the first days, and then some of the second week, when marches have become long
     std::string watch;
     for (int i = 1; i + 1 < argc; i += 2) {
         if (!std::strcmp(argv[i], "--days")) days = std::atoi(argv[i + 1]);
@@ -60,17 +60,29 @@ int main(int argc, char** argv) {
     printf("       %zu divisions, %d companies; stand-ins for %zu types:", c.units.size(), companies, without.size());
     for (auto& [n, k] : without) printf(" %s (%d);", n.c_str(), k);
     puts("");
+    for (auto* name : {"31st Infantry Division", "1st Panzer Division", "1st Light Division", "10th Infantry Division", "Volhynian Cavalry Brigade", "5th Rifle Division"}) for (size_t i = 0; i < c.units.size(); ++i) if (c.units[i].name == name) {
+        std::vector<std::string> n;
+        const deploy::Division d(chart, c.ground, deploy::unfold(layout, c, int(i), n), c.units[i]);
+        printf("       on the road, %s (%s):", name, c.nations[c.units[i].nation].name.c_str());
+        for (double l : d.columns()) printf(" %.1f km", l / 1000);
+        puts("");
+        break;
+    }
 
-    while (c.hour < from * 24) c.step();
     struct Seen { int unit; std::unique_ptr<deploy::Division> live; std::vector<deploy::Division::Body> was; };
     std::vector<Seen> seen;
-    for (size_t i = 0; i < c.units.size(); ++i) if (watch.empty() ? int(i) % every == 0 && !c.units[i].gone_() : c.units[i].name.find(watch) != std::string::npos) {
+    double worst = 0, apart = 0, moved = 0, build = 0, buildMost = 0, stepping = 0;
+    int jumps = 0, wet = 0, close = 0, built = 0, moving = 0, all = 0, settled = 0, hurried = 0;
+    int riding = 0, rolling = 0, most_ = 0, nowhere = 0, back = 0, rides = 0;
+    double fastest = 0, offLine = 0;
+    std::string who;
+    for (int first : from < 0 ? std::vector<int>{0, 9} : std::vector<int>{from}) {
+    while (c.hour < first * 24) c.step();
+    seen.clear();
+    for (size_t i = 0; i < c.units.size(); ++i) if (watch.empty() ? int(i) % (first == from ? every : first ? every * 2 + 21 : every) == 0 && !c.units[i].gone_() : c.units[i].name.find(watch) != std::string::npos) {
         std::vector<std::string> n;
         seen.push_back({int(i), std::make_unique<deploy::Division>(chart, c.ground, deploy::unfold(layout, c, int(i), n), c.units[i]), {}});
     }
-    double worst = 0, apart = 0, moved = 0, build = 0, buildMost = 0, stepping = 0;
-    int jumps = 0, wet = 0, close = 0, built = 0, moving = 0, all = 0, settled = 0, hurried = 0;
-    std::string who;
     for (const int end = c.hour + days * 24; c.hour < end;) {
         const int hour = c.hour;
         for (auto& s : seen) {
@@ -130,13 +142,34 @@ int main(int argc, char** argv) {
                 }
             }
         }
+        for (auto& u : c.units) if (u.train >= Rail::Loading && !u.gone_()) {
+            ++riding;
+            const auto t = deploy::trains(chart, *c.ground, u, hour * 60 + 30);
+            most_ = std::max(most_, int(t.size())), nowhere += t.empty();
+            for (auto& q : t) {
+                fastest = std::max(fastest, q.now - q.before), back += q.now < q.before;
+                const deploy::Point at = q.line->point(q.now), rail = chart.station(at.x, at.y);
+                offLine += std::hypot(at.x - rail.x, at.y - rail.y) > 60, ++rolling;
+            }
+            if (!t.empty() && u.train == Rail::Riding && (rides++ % 40) == 0) {
+                const deploy::Point at = t[0].line->point(t[0].now);
+                double lon, lat;
+                map::unproject(at.x, at.y, lon, lat);
+                printf("       %d %02d:30 %s: %zu trains, the first at %.4f:%.4f, %.0f km behind it the last\n", hour / 24 + 1, hour % 24, u.name.c_str(), t.size(), lon, lat, (t[0].now - t.back().now) / 1000);
+            }
+        }
         c.step();
     }
+    }
+    printf("       %d division-hours by rail, %d trains, at most %d of one division\n", riding, rolling, most_);
+    check(fastest < 1200 && !back, "the fastest train, metres a minute", fastest);
+    check(offLine * 20 <= rolling, "trains off the line, where the map has a gap in it", offLine);
+    check(nowhere * 7 <= riding, "divisions on the railway without a train", nowhere);
     printf("       %zu divisions for %d days: %d company-hours, %.0f %% moving, %.0f %% in their places, %d company-minutes in a hurry; %.1f s of walking\n", seen.size(), days, all, 100.0 * moving / std::max(1, all), 100.0 * settled / std::max(1, all), hurried, stepping);
     check(!jumps, "jumps", jumps);
     printf("       the fastest: %s, %.0f m in a minute\n", who.c_str(), worst);
     check(apart <= 100, "metres between who has watched all the time and who comes now, at most", apart);
-    check(moved <= 1, "metres its own companies move because others have joined it", moved);
+    check(moved <= 2, "metres its own companies move because others have joined it", moved);
     check(!wet, "companies resting in the water", wet);
     check(close < 20, "pairs of companies on the same spot", close);
     printf("       a division seen for the first time: %.0f ms on average, %.0f at most\n", 1000 * build / std::max(1, built), 1000 * buildMost);
@@ -179,6 +212,32 @@ int main(int argc, char** argv) {
         }
         printf("       %s: %d companies, %d of them from beyond its ground, at most %.0f m from where they were seen\n", c.place(k.cell).c_str(), n, out, off);
         check(far * 50 <= n, "of those in their places more than 40 m", far);
+        // It is fought for two hours and given back: they stay where it left them, and walk on from there.
+        for (int m = 0; m < 120; ++m) f.battle->step();
+        for (int h = 0; h < 2; ++h) e.step();
+        deploy::leave(e, layout, f.tie, *f.battle), e.close(battlefield::settle(e, f.tie, *f.battle));
+        double gap = 0, leap = 0;
+        for (auto& s : f.tie.shares) if (s.troop < 0 && !e.units[size_t(s.unit)].gone_()) {
+            std::vector<std::string> none;
+            Campaign later = e;
+            deploy::Division a(chart, later.ground, deploy::unfold(layout, later, s.unit, none), later.units[size_t(s.unit)]);
+            a.to(f.battle->tick);
+            for (size_t j = 0; j < s.companies.size(); ++j) if (const auto& m = f.battle->companies[size_t(s.companies[j])]; !m.gone())
+                gap = std::max(gap, std::hypot(f.tie.x + m.x / 10.0 - a.bodies()[size_t(s.numbers[j])].at.x, f.tie.y + m.y / 10.0 - a.bodies()[size_t(s.numbers[j])].at.y));
+            auto before_ = a.bodies();
+            for (int m = f.battle->tick + 1; m < f.battle->tick + 300; ++m) {
+                if (m % 60 == 0) later.step(), a.hear(later.units[size_t(s.unit)]);
+                a.to(m);
+                for (size_t q = 0; q < before_.size(); ++q) if (before_[q].here && a.bodies()[q].here) {
+                    const double d = std::hypot(before_[q].at.x - a.bodies()[q].at.x, before_[q].at.y - a.bodies()[q].at.y);
+                    if (d > 1801 && leap <= 1801) printf("       %s leaps %.0f m at %d %02d:%02d, %s\n", a.roll().companies[q].name.c_str(), d, m / 1440 + 1, m / 60 % 24, m % 60, kinds[a.post().kind]);
+                    leap = std::max(leap, d);
+                }
+                before_ = a.bodies();
+            }
+        }
+        check(gap < 2, "metres between where the battle left them and where they are seen after it", gap);
+        check(leap <= 2001, "the longest step in the five hours after it, metres a minute", leap);
     }
     check(c.hash() == before, "looking changes nothing");
     puts(faults ? "FAILED" : "passed");

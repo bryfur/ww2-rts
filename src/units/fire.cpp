@@ -15,16 +15,10 @@ float ramp(float a, float b, float x) { x = std::clamp((x - a) / (b - a), 0.0f, 
 }  // namespace
 
 void Fire::init(app::View& v) {
-    layout_ = v.gpu.layout(16, v.terrain.setLayout());
-    PipelineInfo p{units_fire_vert, units_fire_frag, layout_, v.colour, v.depth, v.samples};
-    p.write = false, p.blend = true;
+    PipelineInfo p{.vert = units_fire_vert, .frag = units_fire_frag, .buffers = 1, .textures = {v.terrain.land()}, .colour = v.colour, .depth = v.depth, .samples = v.samples, .write = false, .blend = true};
     pipeline_ = v.gpu.pipeline(p);
 }
-void Fire::shutdown(Gpu& gpu) {
-    if (!layout_) return;
-    vkDestroyPipeline(gpu.device, pipeline_, nullptr), vkDestroyPipelineLayout(gpu.device, layout_, nullptr);
-    layout_ = VK_NULL_HANDLE;
-}
+void Fire::shutdown(Gpu& gpu) { gpu.destroy(pipeline_); }
 void Fire::add(Kind k, Vec3 at, float size, uint32_t colour, float glow, uint32_t hash, Vec3 axis) {
     if (list_.size() < 16000) list_.push_back({at, size, axis, glow, colour, k, chance(hash), chance(hashOf(hash, 1)) * 6.28f});
 }
@@ -49,7 +43,7 @@ void Fire::dust(const app::Game& g, Stage& stage, int i) {
         const Item& it = cast.items[k];
         const Body& o = bodies[k];
         const bool vehicle = it.role == Item::Fighting;
-        if (t.left(k, m.f) || it.model == Bicycle || !(vehicle || it.role == Item::Transport || (it.role == Item::Mount && k % 3 == 0)) || o.far <= 55) continue;
+        if (t.left(k, m.f) || it.model == Bicycle || !(vehicle || it.role == Item::Transport || (it.role == Item::Mount && k % 3 == 0)) || o.far <= 55 * m.secs / 60) continue;
         if (!visible(share, t.seed, uint32_t(k), it)) continue;
         const uint32_t h = hashOf(t.seed, uint32_t(k), 41);
         float x, y, yaw;
@@ -67,7 +61,8 @@ void Fire::dust(const app::Game& g, Stage& stage, int i) {
             const float back = float(double(q) + phase - whole) * gap + (it.role == Item::Mount ? 1.8f : 3.2f) * size, u = std::min(1.0f, back / (float(n) * gap + 3.2f * size));
             const uint32_t p = hashOf(h, uint32_t(int(whole) - q + 1000));
             if (back < gone) field.at(i, k, o.t0 + o.dt * (gone - back) / far, size, qx, qy, qh, go);
-            else qx = sx - std::cos(o.h0) * (back - gone), qy = sy - std::sin(o.h0) * (back - gone);          // from the minute before
+            else if (o.led) { const Spot e = Field::behind(t, o, back - gone, size); qx = e.x, qy = e.y; }          // from the beat before
+            else qx = sx - std::cos(o.h0) * (back - gone), qy = sy - std::sin(o.h0) * (back - gone);
             Vec3 e = from(m, qx, qy, 0);
             e.x += wind_.x * u * 4 * size + (chance(p) - 0.5f) * size, e.y += wind_.y * u * 4 * size + (chance(hashOf(p, 2)) - 0.5f) * size, e.z += (0.5f + 2.2f * u) * size;
             if (powder_ > dry_) puff(e, (1.0f + 1.8f * u) * size, 0.92f, 0.94f, 0.98f, 0.20f * powder_ * (1 - u) * ramp(0, 0.15f, u), p);
@@ -148,8 +143,8 @@ void Fire::shots(const app::Game& g, Stage& stage) {
     const Moment& m = stage.m;
     using sound::Arm;
     for (const Volley& v : field.volleys) {
-        const double start = (v.tick - 1) * 60.0;
-        if (m.reel->since(start) < 0 || m.reel->since(start + 60) > double(kSmokeLife) * 1.1 + 1) continue;
+        const double start = v.from;
+        if (m.reel->since(start) < 0 || m.reel->since(double(v.until)) > double(kSmokeLife) * 1.1 + 1) continue;
         for (size_t c = 0; c + 1 < v.first.size(); ++c) {
             if (v.first[c] == v.first[c + 1] || c >= field.tracks.size()) continue;
             const Track& t = field.tracks[c];
@@ -162,7 +157,7 @@ void Fire::shots(const app::Game& g, Stage& stage) {
                 if (age < 0 || s.chance >= sound::share(m.reel->times(fired))) continue;
                 const float stretch = float(m.reel->stretch(fired)), flight = std::clamp(s.flight / stretch, 0.3f, s.arm == Arm::Mortar ? 30.0f : 25.0f);      // by the pace it was fired at
                 const float since = sound::small(s.arm) ? age - std::min(flight, 1.6f) : float(m.reel->since(fired + double(s.flight)));
-                const uint32_t h = hashOf(uint32_t(c), uint32_t(v.tick), uint32_t(s.chance * 1.6e7f) + s.gun);
+                const uint32_t h = hashOf(uint32_t(c), uint32_t(v.from), uint32_t(s.chance * 1.6e7f) + s.gun);
                 if (age < 3.2f && m.people > 0.3f) muzzle(r, t, m, age, flight, h, share > 0 && r.item >= 0 && visible(share, t.seed, size_t(r.item), t.cast->items[size_t(r.item)]));
                 if (since >= 0 && since < kSmokeLife) strike(s, m, since, h);
             }
@@ -317,15 +312,18 @@ void Fire::air(Stage& stage) {
     const sim::Battle &a = *stage.before, &b = *stage.now;
     const float minute = float(stage.minutes());
     const double clock = m.reel->now();
+    // The battle moves smoke once a minute, by all of it, in the first beat; here it drifts there until the minute ends.
+    const int moved = b.beat ? b.tick + 1 : b.tick;
+    const float togo = std::clamp(float(moved) - float(stage.minutes()), 0.0f, 1.0f);
     for (const sim::Smoke& o : b.smokes) {
-        const float was = o.fixed ? 0.0f : 1.0f, x0 = float(o.x) - was * float(b.weather.windX), y0 = float(o.y) - was * float(b.weather.windY);
-        const bool old = std::any_of(a.smokes.begin(), a.smokes.end(), [&](const sim::Smoke& s) { return s.until == o.until && s.radius == o.radius && std::fabs(float(s.x) - x0) < 2 && std::fabs(float(s.y) - y0) < 2; });
-        const float x = old ? x0 + (float(o.x) - x0) * m.f : float(o.x), y = old ? y0 + (float(o.y) - y0) * m.f : float(o.y);
+        const float drift = o.fixed ? 0.0f : 1.0f, wx = drift * float(b.weather.windX), wy = drift * float(b.weather.windY);
+        const bool old = std::any_of(a.smokes.begin(), a.smokes.end(), [&](const sim::Smoke& s) { auto at = [&](float k) { return std::fabs(float(s.x) - float(o.x) + k * wx) < 2 && std::fabs(float(s.y) - float(o.y) + k * wy) < 2; }; return s.until == o.until && s.radius == o.radius && (at(0) || at(1)); });
+        const float x = float(o.x) - wx * togo, y = float(o.y) - wy * togo;
         const float in = old ? 1 : m.f, left = float(o.until) - minute, r = float(o.radius);
         const Vec3 c = from(m, x, y, 0);
         const float d = length(c);
         if (d > kReach || !m.sees(c.x, c.y, c.z, r * 3 + 150)) continue;
-        const uint32_t h = hashOf(uint32_t(o.until), uint32_t(o.radius), uint32_t(o.fixed ? o.x * 7 + o.y : o.until * 3 + int(std::lround(double(o.y) - b.weather.windY * double(b.tick))) + int(std::lround(double(o.x) - b.weather.windX * double(b.tick)))));
+        const uint32_t h = hashOf(uint32_t(o.until), uint32_t(o.radius), uint32_t(o.fixed ? o.x * 7 + o.y : o.until * 3 + int(std::lround(double(o.y) - b.weather.windY * double(moved))) + int(std::lround(double(o.x) - b.weather.windX * double(moved)))));
         if (o.fixed) {                                          // houses on fire
             const float s = 1.9f * std::sqrt(drawnSize(d)), k = in * ramp(0, 15, left);
             for (uint32_t q = 0; q < 4; ++q) {
@@ -403,24 +401,19 @@ void Fire::end(app::View& v, const std::vector<Figures::Mark>& marks) {
         if (d > kReach * 0.75f && s.kind != Streak) s.size *= std::max(0.0f, (kReach - d) / (kReach * 0.25f));
     }
     std::sort(order_.begin(), order_.end());
-    Slice out = v.gpu.alloc((list_.size() + marks.size()) * sizeof(Sprite));
+    sprites_ = v.gpu.alloc<Sprite>(list_.size() + marks.size());
     size_t at = 0;
     for (const Figures::Mark& k : marks) {
         const Sprite s{{k.x, k.y, k.z + 0.15f}, k.size * 0.85f, {0, 0, 0}, 0, k.nation == German ? rgba(0.80f, 0.84f, 0.86f, k.light) : k.nation == Polish ? rgba(0.92f, 0.80f, 0.70f, k.light) : rgba(0.90f, 0.72f, 0.66f, k.light), Ground, 0, 0};
-        std::memcpy(out.map + at++ * sizeof(Sprite), &s, sizeof s);
+        sprites_.map[at++] = s;
     }
-    for (size_t i = 0; i < order_.size(); ++i) std::memcpy(out.map + at++ * sizeof(Sprite), &list_[order_[i].second], sizeof(Sprite));
-    sprites_ = out.address, count = int(at);
+    for (size_t i = 0; i < order_.size(); ++i) sprites_.map[at++] = list_[order_[i].second];
+    count = int(at);
 }
 
 void Fire::draw(app::View& v) {
     if (!count) return;
-    VkCommandBuffer c = v.gpu.cmd;
-    VkDescriptorSet set = v.terrain.set();
-    vkCmdBindPipeline(c, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline_);
-    vkCmdBindDescriptorSets(c, VK_PIPELINE_BIND_POINT_GRAPHICS, layout_, 0, 1, &set, 0, nullptr);
-    VkDeviceAddress push[2] = {v.terrain.frameAddress, sprites_};
-    vkCmdPushConstants(c, layout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof push, push);
-    vkCmdDraw(c, 6, uint32_t(count), 0, 0);
+    v.gpu.use(pipeline_, {&sprites_.buffer}, {v.terrain.land()});
+    v.gpu.draw(6, uint32_t(count), 0, sprites_.first);
 }
 }  // namespace units

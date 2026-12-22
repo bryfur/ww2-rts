@@ -81,14 +81,11 @@ private:
     battlefield::Tie tie_;                                      // the open battle and its sector of the war; sector 0: none
     int tied_ = -1, shot_ = 0;                                  // Game::battles it belongs to; the last minute somebody fired
     std::vector<uint8_t> start_;                                // the war as it began, for fighting it again
-    VkPipelineLayout layout_ = VK_NULL_HANDLE;
-    VkPipeline counter_ = VK_NULL_HANDLE, line_ = VK_NULL_HANDLE;
+    Pipeline counter_, line_;
 };
 
 void Theatre::init(View& v, Game& g) {
-    layout_ = v.gpu.layout(16);
-    PipelineInfo p{campaign_counter_vert, campaign_counter_frag, layout_, v.gpu.target.format};
-    p.write = false, p.blend = true;
+    PipelineInfo p{.vert = campaign_counter_vert, .frag = campaign_counter_frag, .buffers = 1, .colour = v.gpu.target.format, .write = false, .blend = true};
     counter_ = v.gpu.pipeline(p);
     p.vert = campaign_line_vert, p.frag = campaign_line_frag;
     line_ = v.gpu.pipeline(p);
@@ -111,9 +108,7 @@ void Theatre::init(View& v, Game& g) {
 
 void Theatre::shutdown(Gpu& gpu) {
     stage_.stop();
-    if (!layout_) return;
-    vkDestroyPipeline(gpu.device, counter_, nullptr), vkDestroyPipeline(gpu.device, line_, nullptr), vkDestroyPipelineLayout(gpu.device, layout_, nullptr);
-    layout_ = VK_NULL_HANDLE;
+    gpu.destroy(counter_), gpu.destroy(line_);
 }
 
 bool Theatre::event(const SDL_Event& e, View&, Game&) {
@@ -134,11 +129,14 @@ void Theatre::update(View& v, Game& g) {
     auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(10);
     while (war_->hour < due && (jump || std::chrono::steady_clock::now() < until)) war_->step();
     battles(v, g);
-    sighted();
-    stage_.update(v, g, *war_, [&](int i) {                     // what one may see of them: ours and neutrals; of an enemy, those who are where he is reported
+    sighted(), g.everything = all_;
+    stage_.update(v, g, *war_, [&](int i) {                     // what may be known of their companies: all of ours and our allies'; of an enemy only if he is where he is reported; of a country at peace with us nothing, it has its counter on the map
         const Unit& u = war_->units[size_t(i)];
         if (all_ || war_->friends(player_, u.nation) || !war_->enemies(player_, u.nation)) return 1000;
         return seen_[size_t(i)].unit >= 0 && war_->ground->apart(seen_[size_t(i)].cell, u.cell) == 0 ? 1000 : 0;
+    }, [&](int i) {                                             // Mokra stands on the table before the war has begun and its two divisions are told
+        const Unit& u = war_->units[size_t(i)];
+        return u.state == State::Away || (g.now() && tied_ != g.battles && g.place == "Mokra" && (u.name == "4th Panzer Division" || u.name == "Volhynian Cavalry Brigade"));
     });
     if (version_ != war_->version || version_ < 0) version_ = war_->version, owners(v), fronts();
 }
@@ -189,7 +187,7 @@ bool Theatre::load(Game& g, const savefile::File& f) {
     version_ = -1, seenHour_ = -1, memory_.clear(), g.formations.clear(), tie_ = {}, tied_ = -1, stage_.clear(g);
     if (battle) {
         const savefile::Part* name = f.find("place");
-        shot_ = battle->tick, tie_ = std::move(tie), g.enter(std::move(battle), at, name ? std::string(name->bytes.begin(), name->bytes.end()) : ""), tied_ = g.battles;
+        shot_ = battle->tick, tie_ = std::move(tie), g.enter(std::move(battle), at, name ? std::string(name->bytes.begin(), name->bytes.end()) : ""), tied_ = g.battles, stage_.dress(g.stands[0], tie_, *war_);
     } else if (f.find("eve") && g.world) g.startMokra(*g.world);
     return true;
 }
@@ -201,6 +199,7 @@ void Theatre::battles(View& v, Game& g) {
     auto finish = [&](const char* why) {
         if (g.now() && tie_.sector && tied_ == g.battles) {
             const Outcome o = battlefield::settle(c, tie_, *g.now());
+            deploy::leave(c, unfold_, tie_, *g.now());
             c.close(o);
             std::string line = "battle " + g.place + " over, " + why;
             for (auto& l : o.lines) line += "; " + c.units[size_t(l.unit)].name + " " + std::to_string(l.men) + " men, " + std::to_string(l.tanks) + " tanks";
@@ -210,7 +209,7 @@ void Theatre::battles(View& v, Game& g) {
     };
     if (g.now() && tied_ != g.battles) {                        // Mokra begins with the war; joined as soon as that is declared
         if (c.hour < 5) return;
-        tie_ = battlefield::joinMokra(c, *g.now(), g.scene), tied_ = g.battles, shot_ = g.now()->tick;
+        tie_ = battlefield::joinMokra(c, *g.now(), g.scene), deploy::recognise(tie_, c, unfold_, *g.now()), stage_.dress(g.stands[0], tie_, c), tied_ = g.battles, shot_ = g.now()->tick;
         g.report("battle " + g.place + " joined");
     }
     if (g.now()) {
@@ -226,11 +225,12 @@ void Theatre::battles(View& v, Game& g) {
             if (!in(k.attackers) && !in(k.defenders)) continue;
             if (g.now()) finish("left");
             std::string error;
-            battlefield::Field f = battlefield::raise(v.world, stage_.chart(), unfold_, c, k, error);
+            battlefield::Field f = battlefield::raise(v.world, stage_.chart(), unfold_, c, k, error, int(g.minutes()));
             if (!f.battle) { g.report("no battle: " + error); return; }
             f.battle->tick = int(g.minutes());                  // the theatre counts hours, the clock on the table minutes
             tie_ = std::move(f.tie), shot_ = f.battle->tick;
             g.enter(std::move(f.battle), f.scene, c.place(k.cell)), tied_ = g.battles;
+            stage_.dress(g.stands[0], tie_, c);
             g.report("battle " + g.place + ": " + std::to_string(g.now()->companies.size()) + " companies");
             return;
         }
@@ -409,12 +409,12 @@ void Theatre::ribbon(const std::vector<std::pair<float, float>>& p, float half, 
 }
 void Theatre::flush(View& v) {
     if (corners_.empty()) return;
-    Slice s = v.gpu.alloc(corners_.size() * sizeof(Corner));
+    auto s = v.gpu.alloc<Corner>(corners_.size());
     std::memcpy(s.map, corners_.data(), corners_.size() * sizeof(Corner));
-    struct { VkDeviceAddress at; float w, h; } push{s.address, v.w, v.h};
-    vkCmdBindPipeline(v.gpu.cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, line_);
-    vkCmdPushConstants(v.gpu.cmd, layout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof push, &push);
-    vkCmdDraw(v.gpu.cmd, uint32_t(corners_.size()), 1, 0, 0);
+    const struct { float w, h; } push{v.w, v.h};
+    v.gpu.use(line_, {&s.buffer});
+    v.gpu.constants(push);
+    v.gpu.draw(uint32_t(corners_.size()), 1, s.first);
     corners_.clear();
 }
 
@@ -637,12 +637,12 @@ void Theatre::counters(View& v, Game& g) {
         pieces.push_back(p);
     }
     if (!pieces.empty()) {
-        Slice s = v.gpu.alloc(pieces.size() * sizeof(Piece));
+        auto s = v.gpu.alloc<Piece>(pieces.size());
         std::memcpy(s.map, pieces.data(), pieces.size() * sizeof(Piece));
-        struct { VkDeviceAddress at; float w, h; } push{s.address, v.w, v.h};
-        vkCmdBindPipeline(v.gpu.cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, counter_);
-        vkCmdPushConstants(v.gpu.cmd, layout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof push, &push);
-        vkCmdDraw(v.gpu.cmd, 6, uint32_t(pieces.size()) * 2, 0, 0);
+        const struct { float w, h; } push{v.w, v.h};
+        v.gpu.use(counter_, {&s.buffer});
+        v.gpu.constants(push);
+        v.gpu.draw(6, uint32_t(pieces.size()) * 2, 0, s.first * 2);
     }
     for (const Shown& s : shown_) if (!s.label.empty()) {
         Text::Style st{11.5f * S, fade(0xff14110eu, s.alpha), fade(0xd8ecf2f5u, s.alpha)};

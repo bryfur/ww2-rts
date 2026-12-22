@@ -8,6 +8,7 @@
 #pragma once
 #include "campaign.hpp"
 #include "scenario/field.hpp"
+#include <map>
 
 namespace deploy { class Chart; }
 namespace battlefield {
@@ -21,9 +22,16 @@ std::vector<Clash> clashes(const campaign::Campaign& c, uint8_t nation);        
 
 struct Row { std::string type, company, role; int count = 0; };                 // data/oob/company_layout.tsv
 // company_types.tsv, and behind them the staffs, columns and hospitals of support_units.tsv, cut into companies: those have a `service`.
-struct Kind { std::string name, branch, weapons, vehicles; int men = 0; uint8_t nation = 0; bool inGame = false; std::string service; int horses = 0; };
+struct Kind { std::string name, branch, weapons, vehicles; int men = 0; uint8_t nation = 0; bool inGame = false; std::string service; int horses = 0; int type = -1; };        // type: sim::types, if the battle knows it
 struct Support { std::string type; int kind = 0, count = 0; };                 // of a division type, by structure.tsv: an index into Layout::kinds
-struct Layout { std::vector<Row> rows; std::vector<Kind> kinds; std::vector<Support> services; };
+// Where a part of a division really stood on 1 September 1939 at 04:45: positions.tsv. Regiment and battalion count as company_layout.tsv does; 0: not said.
+struct Part { std::string unit, job; int regiment = 0, battalion = 0; double x = 0, y = 0, faceX = 1, faceY = 0, width = 3000; bool line = false; int cell = -1; };       // map metres; line: holds or attacks, else it waits; cell: where the war has the division then
+struct Layout { std::vector<Row> rows; std::vector<Kind> kinds; std::vector<Support> services; std::vector<Part> parts;
+    // For finding things: rows of a division type; a kind by its name; the kinds the battle knows.
+    std::map<std::string, std::vector<int>> rowsOf;
+    std::map<std::string, int> kindOf;
+    std::vector<int> known;
+};
 bool readLayout(const std::string& oob, const campaign::Campaign& c, Layout& out, std::string& error);
 
 struct Share {                                      // how a division is represented in the battle
@@ -33,6 +41,7 @@ struct Share {                                      // how a division is represe
     std::vector<int16_t> numbers;                   // of each in its division: deploy::Roll::companies. Empty in a battle made by hand
     int hq = -1;                                    // of the battle: the division's staff
     int men = 0, tanks = 0, guns = 0;               // in those companies at the start; the rest of the division is behind the line
+    int shells = 0;                                 // with their columns then, as Company::reserve counts them
 };
 struct Tie {                                        // all it takes to settle, saved beside the battle
     int sector = 0, hour = 0, start = 0;            // Sector::id; the theatre's hour and the battle's tick when it was opened
@@ -46,7 +55,7 @@ struct Tie {                                        // all it takes to settle, s
 struct Field { Tie tie; scenario::Scene scene; std::unique_ptr<sim::Battle> battle; std::vector<std::string> notes; };
 
 // Null battle and an error when it cannot be done. `c` is changed only when it can: its divisions are Away from then on.
-Field raise(map::World& world, deploy::Chart& chart, const Layout& layout, campaign::Campaign& c, const Clash& k, std::string& error);
+Field raise(map::World& world, deploy::Chart& chart, const Layout& layout, campaign::Campaign& c, const Clash& k, std::string& error, int minute = -1);       // minute: of the clock, if the hour has begun already
 // The hand-made battle of Mokra as a sector of the war: 4th Panzer Division and the Volhynian brigade.
 Tie joinMokra(campaign::Campaign& c, const sim::Battle& b, const scenario::Scene& scene);
 // The ground of a scene, for a battle loaded from a file. False if the name says nothing to this program.

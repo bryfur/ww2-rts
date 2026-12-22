@@ -13,6 +13,12 @@ using namespace campaign;
 
 // ---- The desk's own part of a save ---------------------------------------------------------------------------------
 void Ui::begin(app::Game& g) {
+    // Battles are numbered from the beginning in every war: nothing written about the last one may lie under the same number.
+    desks_.clear(), notes_.clear(), drafts_.clear(), known_.clear(), idle_.clear(), selection_.clear(), heard_ = 0;
+    for (auto& s : groups_) s.clear();
+    battle_ = -2, lastTick_ = -1, arrived_ = -1, want_ = -1, stood_ = over_ = {}, apart_ = briefed_ = briefing_ = false, brief_ = -1;
+    wire_.clear(), wireSays_.clear(), callAt_ = {}, backDist_ = 0, onFrom_ = -1, g.pace.run = 0;
+    g.selected.clear(), g.formations.clear(), clashes_.clear(), seen_.clear(), weighedFor_ = -1;
     warBegin(g);
     countries_ = false, page_ = 0, wroteAt_ = -1, open_.clear(), put_.clear(), g.papers.clear(), g.answers.clear(), attack_ = 0, decided_.clear(), day_ = false;
 }
@@ -107,14 +113,14 @@ bool Ui::menuKey(int k, app::Game& g) {
     return k != SDLK_F11 && k != SDLK_F1;
 }
 void Ui::menuSheet(Paint& p, app::Game& g) {
-    const float s = p.s, l = std::max(1.0f, s), w = 460 * s, h = (menu_ != Menu ? 430 : begun_ ? 380 : 340) * s, x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
+    const float s = p.s, l = std::max(1.0f, s), w = (menu_ == Credits ? 680 : 460) * s, h = menu_ == Credits ? std::min(760 * s, p.v.h - 40 * s) : (menu_ != Menu ? 430 : begun_ ? 380 : 340) * s, x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, begun_ ? 80 : 40));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
     p.sheet({x0, y0, x0 + w, y0 + h}, 14);
     const float x = x0 + 36 * s, e = x0 + w - 36 * s;
     float y = y0 + 58 * s;
     const bool menu = menu_ == Menu;
-    p.type(x, y, menu ? begun_ ? "The war stands still" : "The War in Europe" : menu_ == Saves ? "Saved wars" : "Settings", menu && !begun_ ? 30 : 24);
+    p.type(x, y, menu ? begun_ ? "The war stands still" : "The War in Europe" : menu_ == Saves ? "Saved wars" : menu_ == Credits ? "Sources and licences" : "Settings", menu && !begun_ ? 30 : 24);
     if (menu) p.sign(x, y + 21 * s, begun_ ? dateOf(int(g.minutes()) / 1440) : "from 1 September 1939", 14, kFaint);
     y += 36 * s, p.t.box(x, y, e, y + l, alpha(kInk, 0.7f)), y += 14 * s;
     if (!saidSaved_.empty() && saidSaved_ != "saved" && menu_ != Settings) {
@@ -125,6 +131,7 @@ void Ui::menuSheet(Paint& p, app::Game& g) {
     const Rect body{x, y, e, y0 + h - 60 * s};
     if (menu_ == Saves) savesPage(p, g, body);
     if (menu_ == Settings) settingsPage(p, g, body);
+    if (menu_ == Credits) creditsPage(p, body);
     if (!menu) {
         button(p, {e - 110 * s, y0 + h - 48 * s, e, y0 + h - 22 * s}, "Back", 0, false, [this, &g] { if (menu_ == Settings) writeSettings(g); menu_ = Menu; }, kBlue);
         return;
@@ -159,7 +166,45 @@ void Ui::menuSheet(Paint& p, app::Game& g) {
     });
     item("Open", "", saved_.empty() ? std::function<void()>{} : [this] { menu_ = Saves; });
     item("Settings", "", [this] { menu_ = Settings; });
+    {                                                           // out of the way, but always there
+        const char* word = "Sources and licences";
+        const float wide = p.t.width(word, {11.5f * s, 0, 0, 0.012f, Text::Sign});
+        const Rect r{e - wide - 4 * s, y0 + h - 24 * s, e + 4 * s, y0 + h - 7 * s};
+        p.sign(e, y0 + h - 12 * s, word, 11.5f, r.has(mx_, my_) ? kBlue : kFaint, Right);
+        hots_.push_back({r, [this] { menu_ = Credits, creditsTop_ = 0; }, {}, "menu:Sources"});
+    }
     item("Leave", "", [this, &g] { autosave(g, "auto-left"), writeSettings(g), g.quit = true; }, kRed);
+}
+// Headings, paragraphs and lists are all it knows of the file's marks.
+void Ui::creditsPage(Paint& p, Rect r) {
+    const float s = p.s, step = 17 * s;
+    if (credits_.empty()) {                                     // beside the program, or in a folder above it
+        const char* base = SDL_GetBasePath();
+        std::filesystem::path at = base ? base : ".";
+        std::ifstream in;
+        for (int i = 0; i < 4 && !in.is_open(); ++i, at /= "..") for (const char* name : {"data/CREDITS.md", "ww2/CREDITS.md", "CREDITS.md"}) if (!in.is_open()) in.open(at / name);
+        for (std::string line; std::getline(in, line);) credits_.push_back(line);
+        if (!credits_.empty() && credits_[0].starts_with("# ")) credits_.erase(credits_.begin());
+        if (credits_.empty()) credits_.push_back("The file data/CREDITS.md is missing.");
+    }
+    struct Row { std::string text; bool head, bold; };
+    std::vector<Row> rows;
+    for (std::string line : credits_) {
+        const bool head = line.starts_with("#"), bold = line.starts_with("**");
+        if (head) line.erase(0, line.find_first_not_of("# "));
+        for (const char* mark : {"**", "`"}) for (size_t i; (i = line.find(mark)) != std::string::npos;) line.erase(i, std::char_traits<char>::length(mark));
+        for (auto& q : p.wrap(line, head ? 16.0f : 12.5f, r.x1 - r.x0 - 14 * s)) rows.push_back({q, head, bold});
+    }
+    const int room = std::max(1, int((r.y1 - r.y0) / step));
+    creditsTop_ = std::clamp(creditsTop_, 0, std::max(0, int(rows.size()) - room));
+    hots_.push_back({{r.x0 - 30 * s, r.y0 - 60 * s, r.x1 + 30 * s, r.y1}, {}, [this](int d) { creditsTop_ -= d * 3; }, "credits"});
+    float y = r.y0 + 12 * s;
+    for (int i = creditsTop_; i < std::min(int(rows.size()), creditsTop_ + room); ++i, y += step)
+        if (rows[size_t(i)].head) p.type(r.x0, y, rows[size_t(i)].text, 16); else p.sign(r.x0, y, rows[size_t(i)].text, 13.5f, kInk);
+    if (int(rows.size()) > room) {
+        const float h = r.y1 - r.y0, k = h / float(rows.size());
+        p.t.box(r.x1 + 4 * s, r.y0 + k * float(creditsTop_), r.x1 + 6 * s, r.y0 + k * float(creditsTop_ + room), alpha(kInk, 0.35f));
+    }
 }
 void Ui::savesPage(Paint& p, app::Game& g, Rect r) {
     const float s = p.s, l = std::max(1.0f, s);

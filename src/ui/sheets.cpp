@@ -41,8 +41,8 @@ void Ui::layout(app::View& v, app::Game& g) {
     const float s = v.scale, e = kEdge * s, w = kWide * s;
     int rows = 0, staffs = 0;
     if (g.now()) {
-        for (auto& b : g.now()->battalions) rows += b.side == g.player;
-        for (auto& h : g.now()->headquarters) staffs += h.side == g.player;
+        for (size_t b = 0; b < g.now()->battalions.size(); ++b) rows += ownBattalion(g, int(b));
+        for (size_t h = 0; h < g.now()->headquarters.size(); ++h) staffs += ownStaff(g, int(h));
     }
     rows = std::min(rows + (staffs > 1 ? staffs : 0), std::max(6, int((v.h * 0.60f / s - 84) / 24)));
     force_ = {e, e, e + w, e + (76 + float(rows) * 24) * s};
@@ -128,7 +128,7 @@ void Ui::forceSheet(Paint& p, app::Game& g) {
     hots_.push_back({r, {}, [this](int d) { forceTop_ -= d * 2; }});
     const float x = r.x0 + 12 * s;
     std::vector<int> staffs;                                    // of ours: a heading each when there are several
-    for (size_t h = 0; h < g.now()->headquarters.size(); ++h) if (g.now()->headquarters[h].side == g.player) staffs.push_back(int(h));
+    for (size_t h = 0; h < g.now()->headquarters.size(); ++h) if (ownStaff(g, int(h))) staffs.push_back(int(h));
     std::string title = staffs.size() == 1 ? g.now()->headquarters[size_t(staffs[0])].name : g.place;
     title = title.substr(0, title.find(" ("));
     if (!title.empty() && title[0] >= 'a' && title[0] <= 'z') title[0] = char(title[0] - 32);
@@ -154,9 +154,9 @@ void Ui::forceSheet(Paint& p, app::Game& g) {
     std::vector<int> lines;                                     // battalions; a staff's heading as -1 - its number
     for (int h : staffs) {
         if (staffs.size() > 1) lines.push_back(-1 - h);
-        for (int b = 0; b < int(g.now()->battalions.size()); ++b) if (g.now()->battalions[size_t(b)].side == g.player && g.now()->battalions[size_t(b)].hq == h) lines.push_back(b);
+        for (int b = 0; b < int(g.now()->battalions.size()); ++b) if (ownBattalion(g, b) && g.now()->battalions[size_t(b)].hq == h) lines.push_back(b);
     }
-    for (int b = 0; b < int(g.now()->battalions.size()); ++b) if (g.now()->battalions[size_t(b)].side == g.player && std::find(lines.begin(), lines.end(), b) == lines.end()) lines.push_back(b);
+    for (int b = 0; b < int(g.now()->battalions.size()); ++b) if (ownBattalion(g, b) && std::find(lines.begin(), lines.end(), b) == lines.end()) lines.push_back(b);
     const int room = int((r.y1 - y - 30 * s) / (24 * s) + 0.5f);
     forceTop_ = std::clamp(forceTop_, 0, std::max(0, int(lines.size()) - room));
     if (int(lines.size()) > room) {                             // how much there is above and below
@@ -521,7 +521,7 @@ void Ui::planSheet(Paint& p, app::Game& g) {
             int k = openBattalion(g), all = int(g.now()->battalions.size());
             if (k < 0 || task_ < 0 || task_ >= int(plan(g, k).size())) return;
             int& v = draft(g, k)[size_t(task_)].cue.battalion;
-            do v = (v + d + all) % all; while (v == k || g.now()->battalions[size_t(v)].side != g.player);
+            do v = (v + d + all) % all; while (v == k || !ownBattalion(g, v));
         }, false, true);
         if (attack) {
             field(t->cued ? "For" : "Until", t->cued ? say("%d:%02d", t->end / 60, t->end % 60) : clock(t->end), [this, &g](int d) { shiftTime(g, true, d * 5); });
@@ -648,10 +648,11 @@ void Ui::tag(Paint& p, app::Game& g) {
     if (p.v.time - refusedAt_ < 1.8 && !refusal_.empty()) a = refusal_, ink = kRed;
     else if (g.hovered >= 0 && !marked(g, g.hovered)) {
         const Company& c = g.before()->companies[size_t(g.hovered)];
-        if (c.side == g.player) a = c.name, b = state(c);
+        if (own(g, g.hovered)) a = c.name, b = state(c);
+        else if (c.side == g.player) a = capital(types[c.type].name), b = "not under our command";
         else if (c.seen >= 600) a = capital(types[c.type].name), b = state(c), ink = kRed;
         else a = "Unidentified", ink = kRed;
-    }
+    } else if (over_.stand >= 0) otherTag(g, over_, a, b, ink);
     if (a.empty()) return;
     const float wa = p.t.width(a, {13 * s, 0, 0, 0, Text::Typewriter}), wb = b.empty() ? 0 : p.t.width(b, {12 * s, 0, 0, 0.012f, Text::Sign}) + 8 * s;
     float x = std::min(mx_ + 16 * s, p.v.w - wa - wb - 20 * s), y = std::min(my_ + 18 * s, p.v.h - 30 * s);

@@ -28,16 +28,10 @@ uint32_t signOf(sim::Branch b) {
 }  // namespace
 
 void Counters::init(app::View& v) {
-    layout_ = v.gpu.layout(16);
-    PipelineInfo p{units_counter_vert, units_counter_frag, layout_, v.gpu.target.format};
-    p.write = false, p.blend = true;
+    PipelineInfo p{.vert = units_counter_vert, .frag = units_counter_frag, .buffers = 1, .colour = v.gpu.target.format, .write = false, .blend = true};
     pipeline_ = v.gpu.pipeline(p);
 }
-void Counters::shutdown(Gpu& gpu) {
-    if (!layout_) return;
-    vkDestroyPipeline(gpu.device, pipeline_, nullptr), vkDestroyPipelineLayout(gpu.device, layout_, nullptr);
-    layout_ = VK_NULL_HANDLE;
-}
+void Counters::shutdown(Gpu& gpu) { gpu.destroy(pipeline_); }
 
 // The counters of one stage, before they look for a place.
 void Counters::gather(app::View& v, const app::Game& g, const Stage& stage) {
@@ -55,17 +49,16 @@ void Counters::gather(app::View& v, const app::Game& g, const Stage& stage) {
     struct Seen { bool shown = false, vague = false; float x = 0, y = 0, hx = 0; bool moving = false; };
     std::vector<Seen> seen(b.companies.size());
     auto chosen = [&](int i) { return open && std::find(g.selected.begin(), g.selected.end(), i) != g.selected.end(); };
-    const bool all = seeAll();
     for (size_t i = 0; i < seen.size(); ++i) {
         const sim::Company &p = a.companies[i], &c = b.companies[i];
         if (m.f < 1 ? p.gone() : c.gone()) continue;             // it goes when the picture has shown it go
-        const float knows = float(p.seen) + float(c.seen - p.seen) * m.f;
-        if (c.side != g.player && !all && knows < 300) continue;
+        const float known = knows(stage, g.player, int(i));
+        if (known < 300) continue;
         const Stance &s = field.tracks[i].s[1], &t = field.tracks[i].s[2];
         const double x = stage.drawn[i].x, y = stage.drawn[i].y;
         const float z = v.terrain.groundAt(x, y);
         Seen& o = seen[i];
-        o.shown = v.project(x, y, z, o.x, o.y), o.vague = c.side != g.player && !all && knows < 600, o.moving = t.moving && m.f < 1;
+        o.shown = v.project(x, y, z, o.x, o.y), o.vague = known < 600, o.moving = t.moving && m.f < 1;
         float hx, hy;
         if (t.moving && v.project(x + (t.mx - s.mx) * 5, y + (t.my - s.my) * 5, z, hx, hy)) o.hx = std::atan2(hy - o.y, hx - o.x);
         o.shown = o.shown && o.x > -200 && o.y > -200 && o.x < v.w + 200 && o.y < v.h + 200;
@@ -212,22 +205,21 @@ void Counters::draw(app::View& v, app::Game& g, const std::vector<std::unique_pt
         if (k.alpha > 0.4f) for (int i : n.companies) {
             const app::Game::Mark mark{i, c.x - n.w / 2, c.y - n.h / 2, c.x + n.w / 2, c.y + n.h / 2};
             if (n.stage->open) g.marks.push_back(mark);
-            else g.others.push_back({n.stage->key, mark, n.stage->drawn[size_t(i)].x, n.stage->drawn[size_t(i)].y});
+            else g.others.push_back({n.stage->key, mark, n.stage->drawn[size_t(i)].x, n.stage->drawn[size_t(i)].y, knows(*n.stage, g.player, i) < 600});
         }
     }
     if (memory_.size() > 4000) std::erase_if(memory_, [&](const auto& e) { return e.second.used + 200 < frame; });
     if (chits.empty()) return;
 
     v.text.draw(v.w, v.h);                                      // place names and the like belong underneath
-    Slice s = v.gpu.alloc(chits.size() * sizeof(Chit));
+    auto s = v.gpu.alloc<Chit>(chits.size());
     std::memcpy(s.map, chits.data(), chits.size() * sizeof(Chit));
-    struct { VkDeviceAddress chits; float w, h; } push{s.address, v.w, v.h};
-    VkCommandBuffer c = v.gpu.cmd;
-    vkCmdBindPipeline(c, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline_);
-    vkCmdPushConstants(c, layout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof push, &push);
+    const struct { float w, h; } push{v.w, v.h};
+    v.gpu.use(pipeline_, {&s.buffer});
+    v.gpu.constants(push);
     // All pins first, then the counters: a pin never crosses somebody else's counter.
-    for (uint32_t i = 0; i < chits.size(); ++i) vkCmdDraw(c, 6, 1, 0, i * 2);
-    for (uint32_t i = 0; i < chits.size(); ++i) vkCmdDraw(c, 6, 1, 0, i * 2 + 1);
+    for (uint32_t i = 0; i < chits.size(); ++i) v.gpu.draw(6, 1, 0, (s.first + i) * 2);
+    for (uint32_t i = 0; i < chits.size(); ++i) v.gpu.draw(6, 1, 0, (s.first + i) * 2 + 1);
 
     for (const Chit& o : chits) {
         if (!(o.look & 0x40000u)) continue;
@@ -242,9 +234,11 @@ void Counters::draw(app::View& v, app::Game& g, const std::vector<std::unique_pt
         const sim::Battle& b = *n.stage->now;
         const sim::Company& co = b.companies[size_t(n.speaks)];
         const auto key = int(n.key & 0xffffffff);
-        std::string name = o.look & 0x40000u ? "unknown" : key < kBattalions ? co.name : co.battalion >= 0 ? b.battalions[size_t(co.battalion)].name : "";
+        // Of an enemy one sees what kind of troops that is, not its number in the army list, and not how many have fallen.
+        const bool foreign = co.side != g.player && !seeAll();
+        std::string name = o.look & 0x40000u ? "unknown" : foreign ? sim::types[co.type].name : key < kBattalions ? co.name : co.battalion >= 0 ? b.battalions[size_t(co.battalion)].name : "";
         if (key >= kClusters) name += " and others";
-        if (key < kBattalions && !(o.look & 0x40000u)) name += "   " + (co.vehiclesRunning() ? std::to_string(co.vehiclesRunning()) + " vehicles" : std::to_string(co.men) + " men");
+        if (key < kBattalions && !(o.look & 0x40000u) && !foreign) name += "   " + (co.vehiclesRunning() ? std::to_string(co.vehiclesRunning()) + " vehicles" : std::to_string(co.men) + " men");
         Text::Style t{13 * S, 0xf0f0f4f6u, 0, 0};
         const float w = v.text.width(name, t), x = o.x - w / 2, y = o.y + o.size * 0.5f + 17 * S;
         v.text.box(x - 7 * S, y - 13.5f * S, x + w + 7 * S, y + 5 * S, 0xc8201c18u), v.text.add(x, y, name, t);

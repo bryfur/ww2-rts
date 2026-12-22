@@ -35,16 +35,16 @@ bool tanks(const sim::CompanyType& t) { return t.branch == sim::Branch::Tank || 
 // same nation if there is one, with as many weapons as it should have.
 std::string nearest(const Layout& l, const Campaign& c, const std::string& name, uint8_t nation, float& scale) {
     scale = 1;
-    if (sim::typeByName(name.c_str()) >= 0) return name;
-    const Kind* k = nullptr;
-    for (auto& q : l.kinds) if (q.name == name) k = &q;
-    if (!k) return "";
+    const auto at = l.kindOf.find(name);
+    if (at == l.kindOf.end()) return sim::typeByName(name.c_str()) >= 0 ? name : "";
+    const Kind* k = &l.kinds[size_t(at->second)];
+    if (k->type >= 0) return name;
     const sim::Branch b = branch(k->branch);
     std::string best;
     int score = -1;
-    for (auto& q : l.kinds) {
-        int t = sim::typeByName(q.name.c_str());
-        if (t < 0 || sim::types[t].branch != b) continue;
+    for (int i : l.known) {
+        const Kind& q = l.kinds[size_t(i)];
+        if (sim::types[q.type].branch != b) continue;
         int s = (q.nation == nation ? 4 : c.friends(q.nation, nation) ? 2 : 0) + (std::abs(q.men - k->men) < 40 ? 1 : 0);
         // German riflemen on foot are nearest to the Polish company in the battle's list, not to the motorised one: they march.
         if (s > score) score = s, best = q.name;
@@ -109,7 +109,7 @@ Roll unfold(const Layout& l, const Campaign& c, int unit, std::vector<std::strin
     const Type& t = c.types[size_t(u.type)];
     std::map<std::string, std::vector<const Row*>> roles;
     std::vector<std::string> order;
-    for (auto& r : l.rows) if (r.type == t.id) { if (!roles.count(r.role)) order.push_back(r.role); roles[r.role].push_back(&r); }
+    if (const auto own = l.rowsOf.find(t.id); own != l.rowsOf.end()) for (int i : own->second) { const Row& r = l.rows[size_t(i)]; if (!roles.count(r.role)) order.push_back(r.role); roles[r.role].push_back(&r); }
     std::vector<Row> made;
     if (roles.empty()) {
         notes.push_back("no company layout for " + t.name + ": companies of the same kind from other armies, by its battalions, guns and tanks");
@@ -150,7 +150,7 @@ Roll unfold(const Layout& l, const Campaign& c, int unit, std::vector<std::strin
             if (m.type < 0) continue;
             const auto& ct = sim::types[m.type];
             int men = ct.men;
-            if (kind != type) for (size_t k = 0; k < l.kinds.size(); ++k) if (l.kinds[k].name == kind) m.kind = int(k), men = l.kinds[k].men, m.fights = l.kinds[k].branch != "AntiAir";
+            if (const auto k = l.kindOf.find(kind); kind != type && k != l.kindOf.end()) m.kind = k->second, men = l.kinds[size_t(m.kind)].men, m.fights = l.kinds[size_t(m.kind)].branch != "AntiAir";
             m.name = std::to_string(s.g.companies.size() + 1) + "./" + s.g.name + " " + u.name, m.group = int(r.groups.size()), m.length = lengthOf(ct, men), m.pace = ct.march;
             s.g.companies.push_back(int(r.companies.size()));
             if (m.fights) {
@@ -196,15 +196,51 @@ Roll unfold(const Layout& l, const Campaign& c, int unit, std::vector<std::strin
         }
         r.groups.push_back(std::move(g));
     }
+    // Where history had them on the first morning.
+    static const std::pair<const char*, Group::Job> jobs[] = {{"line", Group::Line}, {"tanks", Group::Tanks}, {"guns", Group::Guns}, {"scouts", Group::Scouts}, {"anti_tank", Group::AntiTank}, {"engineers", Group::Engineers}};
+    for (auto& [job, is] : jobs) {
+        std::vector<size_t> mine;
+        for (size_t i = 0; i < r.groups.size(); ++i) if (r.groups[i].troop < 0 && r.groups[i].job == is) mine.push_back(i);
+        const size_t n = mine.size();
+        if (!n) continue;
+        // Battalions to a regiment: three on foot, two in a motorised or tank regiment; a regiment of cavalry is one group.
+        const size_t to = is == Group::Tanks ? 2 : is != Group::Line || t.kind == Type::Cavalry ? 1 : n >= 9 ? 3 : n >= 4 ? 2 : 1;
+        for (int exact = 0; exact < 2; ++exact) for (auto& q : l.parts) if (q.unit == u.id && q.job == job && (q.battalion > 0) == (exact > 0)) {
+            const size_t first = q.regiment ? size_t(q.regiment - 1) * to : 0;
+            const Point face{q.faceX, q.faceY};
+            if (r.stations.empty()) r.stations.resize(r.groups.size()), r.origin = q.cell;
+            if (exact) { if (const size_t k = first + size_t(q.battalion - 1); k < n) r.stations[mine[k]] = {{q.x, q.y}, face, q.width, q.line}; continue; }
+            // Only the regiment's place is known: battalions side by side on its front, the third of three behind the others.
+            const size_t many = std::min(to, first < n ? n - first : 0), abreast = many == 3 ? 2 : many;
+            for (size_t k = 0; k < many; ++k) {
+                const double across = k < abreast ? (double(k) - double(abreast - 1) / 2) * q.width / double(abreast) : 0, back = k < abreast ? 0 : 1800;
+                r.stations[mine[first + k]] = {{q.x + face.y * across - face.x * back, q.y - face.x * across - face.y * back}, face, q.width / double(std::max<size_t>(1, abreast)), q.line};
+            }
+        }
+    }
     return r;
 }
 
 // ---- Places ---------------------------------------------------------------------------------------------------
-void Division::places(Chart& chart, const Ground& g, const Roll& r, const Post& p, std::vector<Point>& companies, std::vector<Point>& centres) {
+void Division::places(Chart& chart, const Ground& g, const Roll& r, const Post& p, std::vector<Point>& companies, std::vector<Point>& centres, std::vector<Point>& faces) {
     companies.assign(r.companies.size(), {}), centres.assign(r.groups.size(), {});
-    const Point own{g.mapX(p.cell), g.mapY(p.cell)}, ahead_ = heading(p.facing);
-    const double fx = ahead_.x, fy = ahead_.y, rx = fy, ry = -fx;
+    Point own{g.mapX(p.cell), g.mapY(p.cell)}, ahead_ = heading(p.facing);
     const bool rest = p.kind != Post::Line && p.kind != Post::Assault, attacks = p.kind == Post::Assault;
+    // As long as it has not left the square of the first morning its battalions keep the places history gave them; the rest
+    // of the division lines up behind them.
+    std::vector<uint8_t> kept(r.groups.size(), 0);
+    if (!attacks && !r.stations.empty()) {
+        Point sum, face;
+        int n = 0;
+        if (r.origin == p.cell) for (size_t i = 0; i < r.stations.size(); ++i) if (const Station& s = r.stations[i]; s.width > 0) {
+            kept[i] = 1;
+            if (s.line) sum.x += s.at.x, sum.y += s.at.y, face.x += s.face.x, face.y += s.face.y, ++n;
+        }
+        if (const double l = std::hypot(face.x, face.y); n > 1 && l > 0.3) ahead_ = {face.x / l, face.y / l}, own = {sum.x / n - ahead_.x * 2500, sum.y / n - ahead_.y * 2500};
+    }
+    const double fx = ahead_.x, fy = ahead_.y, rx = fy, ry = -fx;
+    faces.assign(r.companies.size(), ahead_);
+    std::vector<uint8_t> quarters(r.companies.size(), rest);     // lies in houses and along streets
     if (rest) {                                                 // in and around the villages, each division from another one on
         auto homes = chart.villages(own.x - kCell / 2, own.y - kCell / 2, own.x + kCell / 2, own.y + kCell / 2);
         if (homes.size() > 14) homes.resize(14);
@@ -225,12 +261,12 @@ void Division::places(Chart& chart, const Ground& g, const Roll& r, const Post& 
         // of one side on a square share its width.
         const double width = double(kCell) / p.slots, shift = (p.slot - (p.slots - 1) / 2.0) * width, front = attacks ? double(kCell) * (p.facing & 1 ? 1.42 : 1) - 2500 - 2000 : 2500;
         std::vector<size_t> fighting;
-        for (size_t i = 0; i < r.groups.size(); ++i) if (r.groups[i].troop < 0 && (r.groups[i].job == Group::Line || r.groups[i].job == Group::Tanks)) fighting.push_back(i);
+        for (size_t i = 0; i < r.groups.size(); ++i) if (!kept[i] && r.groups[i].troop < 0 && (r.groups[i].job == Group::Line || r.groups[i].job == Group::Tanks)) fighting.push_back(i);
         const size_t ahead = std::max<size_t>(1, attacks ? (fighting.size() + 1) / 2 : (fighting.size() * 2 + 2) / 3);
         int behind[8] = {}, guests = 0;
         for (size_t i = 0; i < r.groups.size(); ++i) {
             const Group& o = r.groups[i];
-            if (o.job == Group::Services) continue;
+            if (o.job == Group::Services || kept[i]) continue;
             const size_t rank = size_t(std::find(fighting.begin(), fighting.end(), i) - fighting.begin());
             double along, across, wide;                         // metres forward and to the right of the square's middle
             if (rank < fighting.size()) {
@@ -263,11 +299,13 @@ void Division::places(Chart& chart, const Ground& g, const Roll& r, const Post& 
         for (int k = 0; homes.size() < 3 && k < 6; ++k) homes.push_back(chart.dry(rear.x + rx * (k % 3 - 1) * width * 0.3 - fx * (k / 3) * 2000, rear.y + ry * (k % 3 - 1) * width * 0.3 - fy * (k / 3) * 2000, 2500, true));
         std::vector<int> used(homes.size(), 0);
         size_t staffs = 0, v = 0;
+        std::vector<Point> front_;
+        for (size_t i = 0; i < r.groups.size(); ++i) if (r.groups[i].troop < 0 && (r.groups[i].job == Group::Line || r.groups[i].job == Group::Tanks)) front_.push_back(kept[i] ? r.stations[i].at : centres[i]);
         for (size_t i = 0; i < r.groups.size(); ++i) if (r.groups[i].job == Group::Services) {
             centres[i] = homes[v % homes.size()];
             for (int k : r.groups[i].companies) {
-                if (r.groups[i].name == "Staffs" && staffs < fighting.size()) {
-                    const Point q = centres[fighting[staffs++]];
+                if (r.groups[i].name == "Staffs" && staffs < front_.size()) {
+                    const Point q = front_[staffs++];
                     companies[size_t(k)] = {q.x - fx * 700 + rx * 120, q.y - fy * 700 + ry * 120};
                     continue;
                 }
@@ -278,18 +316,31 @@ void Division::places(Chart& chart, const Ground& g, const Roll& r, const Post& 
             }
         }
     }
+    for (size_t i = 0; i < r.groups.size(); ++i) if (kept[i]) {
+        const Station& s = r.stations[i];
+        const Group& o = r.groups[i];
+        centres[i] = chart.dry(s.at.x, s.at.y, 2500, false);
+        const double n = double(o.companies.size()), step = std::clamp(s.width / std::max(1.0, n), 150.0, 700.0);
+        for (size_t j = 0; j < o.companies.size(); ++j) {
+            const size_t k = size_t(o.companies[j]);
+            const double jx = (double(j) - (n - 1) / 2) * step, jy = j % 2 ? -300 : 0, a = double(j) * 2.399963, d = 60 + 95 * std::sqrt(double(j));
+            companies[k] = s.line ? Point{centres[i].x + s.face.y * jx + s.face.x * jy, centres[i].y - s.face.x * jx + s.face.y * jy} : Point{centres[i].x + std::cos(a) * d, centres[i].y + std::sin(a) * d};
+            faces[k] = s.face, quarters[k] = !s.line;
+        }
+    }
     // On dry land, at rest beside a street, and nobody on top of somebody else. On a narrow strip of coast they come together where there is land.
     const Point land = chart.dry(own.x, own.y, 9000, false);
     for (int round = 0; round < 4; ++round) {
         for (size_t i = 0; i < companies.size(); ++i) {
             Point& q = companies[i];
-            q = rest && round < 2 ? chart.street(q.x, q.y, 260) : chart.dry(q.x, q.y, 2500, false);        // quarters lie along the streets: src/units puts men and lorries there
-            if (chart.cover(q.x, q.y) == sim::Water) { const double a = double(i) * 2.399963, d = 90 * std::sqrt(double(i)); q = chart.dry(land.x + std::cos(a) * d, land.y + std::sin(a) * d, 9000, rest); }
+            q = quarters[i] && round < 2 ? chart.street(q.x, q.y, 260) : chart.dry(q.x, q.y, 2500, false);        // quarters lie along the streets: src/units puts men and lorries there
+            if (const auto job = r.groups[size_t(r.companies[i].group)].job; !quarters[i] && (job == Group::Guns || job == Group::Tanks)) q = chart.dry(q.x, q.y, 700, true);       // batteries and tanks want room and a view
+            if (chart.cover(q.x, q.y) == sim::Water) { const double a = double(i) * 2.399963, d = 90 * std::sqrt(double(i)); q = chart.dry(land.x + std::cos(a) * d, land.y + std::sin(a) * d, 9000, false); }
         }
         for (int pass = 0; pass < 40; ++pass) {
             bool any = false;
             for (size_t i = 0; i < companies.size(); ++i) for (size_t j = i + 1; j < companies.size(); ++j) {
-                const double need = rest ? 125 : 165;
+                const double need = quarters[i] && quarters[j] ? 125 : 165;
                 double dx = companies[j].x - companies[i].x, dy = companies[j].y - companies[i].y, d = std::hypot(dx, dy);
                 if (d >= need) continue;
                 if (d < 1) dx = std::cos(double(i * 7 + j)), dy = std::sin(double(i * 7 + j)), d = 1;
@@ -339,21 +390,22 @@ double Division::along(const Lane& l, const Post& p) const {
 void Division::march(const Post& p) {
     const int d = ground_->direction(p.cell, p.next);
     // Marching north-east, the corners south-east and north-west lie side by side; the other two would lie one behind the other.
-    auto pick = [&](size_t lane, int before) { return !lane ? 0 : d == 1 || d == 5 ? int(lane) : d == 3 || d == 7 ? int(lane) + 2 : before > 0 ? before : int(lane); };
+    // It is a matter of the leg alone: what lies further back is forgotten in time, and must not matter.
+    auto pick = [&](size_t lane) { return !lane ? 0 : d == 3 || d == 7 ? int(lane) + 2 : int(lane); };
     for (size_t k = 0; k < lanes_.size(); ++k) {
         Lane& l = lanes_[k];
         int i = int(l.cells.size()) - 1;
         while (i >= 0 && l.cells[size_t(i)] != p.cell) --i;
-        if (i < 0) l = {}, l.cells = {p.cell}, l.which = {pick(k, 0)}, l.at = {0}, i = 0;
+        if (i < 0) l = {}, l.cells = {p.cell}, l.which = {pick(k)}, l.at = {0}, i = 0;
         else if (size_t(i) + 1 < l.cells.size() && l.cells[size_t(i) + 1] == p.next) continue;
         l.cells.resize(size_t(i) + 1), l.which.resize(size_t(i) + 1), l.at.resize(size_t(i) + 1), l.legs.resize(size_t(i));
-        const int to = pick(k, l.which.back());
+        const int to = pick(k);
         l.legs.push_back(chart_.way(crossing(p.cell, l.which.back()), crossing(p.next, to)));
         l.cells.push_back(p.next), l.which.push_back(to), l.at.push_back(l.at.back() + l.legs.back()->length());
     }
 }
 
-void Division::send(int i, Point to, int wait) { walk_[size_t(i)] = {chart_.way(now_[size_t(i)].at, to), 0, 0, wait, false}; }
+void Division::send(int i, Point to, int wait) { walk_[size_t(i)] = {rails(roll_.companies[size_t(i)]) ? chart_.line(now_[size_t(i)].at, to) : chart_.way(now_[size_t(i)].at, to), 0, 0, wait, false}; }
 void Division::join(int i) {
     Walker& w = walk_[size_t(i)];
     const Lane& l = lanes_[size_t(lane_[size_t(i)])];
@@ -387,7 +439,7 @@ Division::Division(Chart& chart, std::shared_ptr<const Ground> ground, Roll roll
         if (roll_.groups[size_t(i)].job != Group::Services && roll_.groups[size_t(i)].troop < 0) lead[k] = tail[k];
     }
     for (size_t m = 0; m < n; ++m) behind_[m] -= lead[size_t(lane_[m])] / 3;           // the theatre's division is where a third of its fighting troops has passed
-    from_.assign(lanes, 0), to_.assign(lanes, 0);
+    from_.assign(lanes, 0), to_.assign(lanes, 0), long_ = tail;
 }
 
 const Post& Division::postAt(int hour) const {
@@ -405,11 +457,16 @@ void Division::begin(int minute) {
     const int next = first + 1 < unit_.been.size() ? unit_.been[first + 1].hour * 60 : minute;
     Post q = p;
     if (p.kind == Post::Battle) q.kind = Post::Line;            // those who do not fight are behind the line meanwhile
-    places(chart_, *ground_, roll_, q, at, centres);
-    for (size_t i = 0; i < now_.size(); ++i) now_[i] = {at[i], heading(p.facing), true, false, true};
+    places(chart_, *ground_, roll_, q, at, centres, faces_);
+    for (size_t i = 0; i < now_.size(); ++i) now_[i] = {at[i], faces_[i], true, false, true};
     post_ = p, hour_ = -(1 << 20), minute_ = std::min(minute, next), since_ = minute_ - kSettled;
     if (p.kind == Post::Battle) {
-        for (auto& q : unit_.stood) if (q.number >= 0 && size_t(q.number) < now_.size()) now_[size_t(q.number)] = {{double(q.x), double(q.y)}, {q.faceX / 1000.0, q.faceY / 1000.0}, true, false, true};
+        for (auto& q : unit_.stood) for (size_t i = q.troop < 0 ? size_t(std::max<int>(0, q.number)) : 0; i < now_.size(); ++i) {
+            const Company& m = roll_.companies[i];
+            if (q.troop < 0 ? int(i) != q.number : m.troop != q.troop || m.number != q.number) { if (q.troop < 0) break; continue; }
+            now_[i] = {{double(q.x), double(q.y)}, {q.faceX / 1000.0, q.faceY / 1000.0}, true, false, true}, now_[i].men = q.men;
+            break;
+        }
     } else if (p.kind == Post::March) {                         // on the road already
         minute_ = std::min(minute, p.hour * 60), march(p);
         for (size_t i = 0; i < now_.size(); ++i) {
@@ -426,6 +483,7 @@ void Division::begin(int minute) {
 void Division::plan(int hour) {
     const Post a = postAt(hour), b = postAt(hour + 1);
     hour_ = hour;
+    see();
     if (b.kind == Post::March) {
         const std::vector<Lane> old = lanes_;
         if (post_.kind != Post::March) for (auto& l : lanes_) l = {};
@@ -454,12 +512,12 @@ void Division::plan(int hour) {
     post_ = b, since_ = minute_;
     if (b.kind == Post::Battle) {                               // somebody else moves those who fight now
         Post q = b;
-        q.kind = Post::Line, places(chart_, *ground_, roll_, q, at, centres);
+        q.kind = Post::Line, places(chart_, *ground_, roll_, q, at, centres, faces_);
         for (int i = 0; i < n; ++i) if (!roll_.companies[size_t(i)].fights) send(i, at[size_t(i)], 0);
         return;
     }
     if (b.kind == Post::Riding || b.kind == Post::Gone) { for (auto& q : now_) q.here = false; return; }
-    places(chart_, *ground_, roll_, b, at, centres);
+    places(chart_, *ground_, roll_, b, at, centres, faces_);
     if (b.kind == Post::Loading || b.kind == Post::Unloading) {
         const Point ramp = chart_.station(ground_->mapX(b.cell), ground_->mapY(b.cell));
         const int all = std::max(1, b.gone) * 60;
@@ -470,7 +528,7 @@ void Division::plan(int hour) {
         }
         return;
     }
-    if (ground_->apart(was.cell, b.cell) > 2) {                  // the theatre put it down somewhere else: it gets off a train there
+    if ((was.kind == Post::Unloading || was.kind == Post::Riding) && ground_->apart(was.cell, b.cell) > 2) {       // the theatre put it down further on: it gets off there
         const Point ramp = chart_.station(ground_->mapX(b.cell), ground_->mapY(b.cell));
         for (auto& q : now_) q.at = ramp;
     }
@@ -500,29 +558,36 @@ void Division::step(int minute) {
             goal = own + std::min(from_[k] + (to_[k] - from_[k]) * f - behind_[i], lanes_[k].at.back()) - w.enter;
         } else if (w.wait > 0) { --w.wait, w.since = minute; continue; }
         if (post_.kind == Post::Unloading) b.here = true;
-        if (rails(roll_.companies[i])) {                        // an armoured train keeps to its line: it is there when the others have arrived
-            b.here = !w.column;
-            if (b.here) b.at = w.way->point(own), b.face = heading(post_.facing), b.settled = true;
-            continue;
-        }
+        if (rails(roll_.companies[i])) { b.here = !w.column; if (w.column) continue; }      // an armoured train keeps to its line, and is there when the others have arrived
         const double gone = std::max(w.gone, std::min(w.gone + pace, goal));
         if (gone >= goal - 1) w.since = minute;                 // only those who are late hurry
         b.moving = gone > w.gone + 1, b.column = w.column && (gone > own || b.moving), b.settled = !w.column && gone >= own - 0.5;
-        if (gone > w.gone) {
-            w.gone = gone;
-            b.at = w.column && gone > own ? lanes_[size_t(lane_[i])].point(w.enter + gone - own, &b.face) : w.way->point(gone, &b.face);
-        }
-        if (b.settled) {
-            if (post_.kind == Post::Loading) b.here = false;
-            else b.face = heading(post_.facing);
-        }
+        w.gone = gone;
+        if (b.settled && post_.kind == Post::Loading) b.here = false;
     }
+}
+// Where that is on the map: worked out only when somebody asks, not for every minute on the way there.
+void Division::see() {
+    for (size_t i = 0; i < walk_.size(); ++i) {
+        const Walker& w = walk_[i];
+        if (!w.way || w.gone <= 0 || (w.column && rails(roll_.companies[i]))) continue;
+        const double own = w.way->length();
+        now_[i].at = w.column && w.gone > own ? lanes_[size_t(lane_[i])].point(w.enter + w.gone - own, &now_[i].face) : w.way->point(w.gone, &now_[i].face);
+        if (now_[i].settled) now_[i].face = faces_[i];
+    }
+    for (auto& b : now_) if (!b.men) b.here = false;            // nobody is left of it
+}
+// Half a day after a battle a division has sorted itself out: posts.cpp forgets what each company had left.
+void Division::hear(const Unit& u) {
+    if (!unit_.stood.empty() && u.stood.empty()) for (auto& b : now_) { if (!b.men) b.here = true; b.men = -1; }
+    unit_ = u;
 }
 
 void Division::to(int minute) {
     if (unit_.been.empty() || now_.empty()) return;
     if (minute_ < 0) begin(minute);
     while (minute_ < minute) step(minute_ + 1);
+    see();
 }
 
 void Division::ahead(int i, double metres, std::vector<Point>& out) const {
@@ -537,6 +602,54 @@ void Division::ahead(int i, double metres, std::vector<Point>& out) const {
     const Lane& l = lanes_[size_t(lane_[size_t(i)])];
     const double a = w.enter + std::max(0.0, w.gone - own), b = std::min(l.at.back(), a + left);
     for (size_t k = 0; k < l.legs.size(); ++k) if (l.at[k + 1] > a && l.at[k] < b) cut(*l.legs[k], std::max(0.0, a - l.at[k]), std::min(l.legs[k]->length(), b - l.at[k]));
+}
+
+// ---- By rail -------------------------------------------------------------------------------------------------
+std::vector<Train> trains(Chart& chart, const Ground& g, const Unit& u, int minute) {
+    std::vector<Train> out;
+    auto centre = [&](int cell) { return chart.station(g.mapX(cell), g.mapY(cell)); };
+    std::vector<std::pair<double, int>> at;                     // minute, square: the first train's way
+    for (auto& p : u.been) {
+        if (p.kind == Post::Loading) at.clear(), at.push_back({p.hour * 60.0 + p.gone * 60.0, p.cell});
+        else if (p.kind == Post::Riding || p.kind == Post::Unloading) at.push_back({p.hour * 60.0, p.cell});
+        else at.clear();
+    }
+    if (at.empty()) return out;
+    const Post& last = u.been.back();
+    const double now = minute - kLate - 6 - int(scramble(u.id) % 14);
+    if (last.kind == Post::Loading) {                           // in the station: some way of the line on either side of it
+        const Point s = centre(last.cell);
+        for (int d = 0; d < 8; ++d) if (const int c = g.step(last.cell, d); c >= 0 && g.rail[size_t(last.cell)] >> d & 1) {
+            auto l = chart.line(centre(c), s);
+            out.push_back({0, l, l->length(), l->length()});
+            break;
+        }
+        return out;
+    }
+    auto way = std::make_shared<Way>();
+    std::vector<double> mark{0};
+    way->add(centre(at[0].second));
+    for (size_t i = 1; i < at.size(); ++i) {
+        if (at[i].second != at[i - 1].second) for (const Point q : chart.line(way->p.back(), centre(at[i].second))->p) way->add(q);
+        mark.push_back(way->length());
+    }
+    auto along = [&](double t) {
+        size_t i = 1;
+        while (i < at.size() && at[i].first < t) ++i;
+        if (i >= at.size()) return mark.back();
+        return mark[i - 1] + (mark[i] - mark[i - 1]) * std::clamp((t - at[i - 1].first) / std::max(1.0, at[i].first - at[i - 1].first), 0.0, 1.0);
+    };
+    double ahead = 1e18;
+    for (int k = 0; k < 60; ++k) {
+        const double t = now - k * 30;
+        if (t < at[0].first) break;
+        // They arrive, stand for half an hour, and make room for the next.
+        if (at.size() > 1 && last.kind == Post::Unloading && along(t) >= mark.back() - 1 && t - 30 > at.back().first) continue;
+        const double s = std::min(along(t), ahead - 900);       // a signal keeps them apart
+        if (s <= 0) break;
+        out.push_back({k, way, s, std::min(along(t + 1), ahead - 900)}), ahead = s;
+    }
+    return out;
 }
 
 // ---- Into a battle --------------------------------------------------------------------------------------------
@@ -554,7 +667,7 @@ std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario
         ox = int32_t(std::clamp(std::round(q.x - scene.x), 200.0, w - 200)), oy = int32_t(std::clamp(std::round(q.y - scene.y), 200.0, h - 200));
         for (int k = 0; k < 40; ++k) for (int e = 0; e < 8; ++e) {
             const int32_t x = ox + kDx[e] * k * 64, y = oy + kDy[e] * k * 64;
-            if (x > 100 && y > 100 && x < w - 100 && y < h - 100 && b.ground.coverAt(x, y) != sim::Water) { ox = x, oy = y; return; }
+            if (x > 100 && y > 100 && x < w - 100 && y < h - 100 && (b.ground.coverAt(x, y) != sim::Water || b.ground.edge[b.ground.at(x / b.ground.cell, y / b.ground.cell)] == sim::Crossing)) { ox = x, oy = y; return; }
         }
     };
     // Where its battalions are to fight: lined up towards the foe, on its part of the square. Its companies come from where they are.
@@ -564,14 +677,14 @@ std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario
     if (std::hypot(aim.x - own.x, aim.y - own.y) > 100) stand.facing = int8_t(int(std::lround(std::atan2(aim.y - own.y, aim.x - own.x) / 0.78539816339744831) + 8) & 7);
     const double fx = heading(stand.facing).x, fy = heading(stand.facing).y, rx = fy, ry = -fx;
     const double width = double(kCell) / stand.slots, shift = (stand.slot - (stand.slots - 1) / 2.0) * width;
-    std::vector<Point> spots, centres;
-    Division::places(chart, g, r, stand, spots, centres);
+    std::vector<Point> spots, centres, faces;
+    Division::places(chart, g, r, stand, spots, centres, faces);
     battlefield::Share sh;                                      // the division's own, and one for each battalion lent to it
     std::vector<battlefield::Share> extra;
     sh.unit = index;
     const float have = std::clamp(float(u.men) / float(std::max(1, t.men)), 0.1f, 1.0f), armour = r.tanks ? std::clamp(float(u.tanks) / float(r.tanks), 0.0f, 1.0f) : 0.0f;
     std::map<int, int> left;                                    // men a battle left each company
-    for (auto& q : u.stood) left[q.number] = q.men;
+    for (auto& q : u.stood) if (q.troop < 0) left[q.number] = q.men;
     std::vector<size_t> fighting;
     for (size_t i = 0; i < r.groups.size(); ++i) if (r.groups[i].troop < 0 && (r.groups[i].job == Group::Line || r.groups[i].job == Group::Tanks)) fighting.push_back(i);
     const size_t ahead = std::max<size_t>(1, aim.attacks ? (fighting.size() + 1) / 2 : (fighting.size() * 2 + 2) / 3);
@@ -584,7 +697,7 @@ std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario
         const size_t rank = size_t(std::find(fighting.begin(), fighting.end(), i) - fighting.begin());
         sim::Task task{b.tick, sim::Mission::Reserve, 0, 0, 0, 0, 1500, 0};
         if (rank < fighting.size()) {
-            const bool lead = rank < ahead;
+            const bool lead = aim.attacks || r.origin != stand.cell || r.stations.empty() || !(r.stations[i].width > 0) ? rank < ahead : r.stations[i].line;
             task.width = int(width * 0.92 / double(std::max<size_t>(1, lead ? ahead : 4)));
             task.mission = !aim.attacks && lead ? sim::Mission::Hold : sim::Mission::Reserve;
         } else {
@@ -649,6 +762,31 @@ std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario
     for (auto& x : extra) x.hq = sh.hq;
     out.push_back(std::move(sh)), out.insert(out.end(), extra.begin(), extra.end());
     return out;
+}
+
+void recognise(battlefield::Tie& t, const Campaign& c, const Layout& l, const sim::Battle& b) {
+    for (auto& s : t.shares) if (s.troop < 0 && s.numbers.empty() && s.unit >= 0 && size_t(s.unit) < c.units.size()) {
+        std::vector<std::string> notes;
+        const Roll r = unfold(l, c, s.unit, notes);
+        std::vector<uint8_t> used(r.companies.size(), 0);
+        s.numbers.assign(s.companies.size(), -1);
+        for (int same = 1; same >= 0; --same) for (size_t k = 0; k < s.companies.size(); ++k) for (size_t q = 0; q < used.size() && s.numbers[k] < 0; ++q) {
+            const sim::Company& m = b.companies[size_t(s.companies[k])];
+            const Company& o = r.companies[q];
+            if (!used[q] && o.fights && o.troop < 0 && (same ? o.type == m.type : sim::types[o.type].branch == sim::types[m.type].branch)) s.numbers[k] = int16_t(q), used[q] = 1;
+        }
+    }
+}
+
+void leave(Campaign& c, const Layout& l, const battlefield::Tie& tie, const sim::Battle& b) {
+    battlefield::Tie t = tie;
+    recognise(t, c, l, b);
+    for (auto& s : t.shares) if (s.unit >= 0 && size_t(s.unit) < c.units.size()) c.units[size_t(s.unit)].stood.clear();
+    for (auto& s : t.shares) if (s.unit >= 0 && size_t(s.unit) < c.units.size()) for (size_t k = 0; k < s.companies.size() && k < s.numbers.size(); ++k) {
+        if (s.companies[k] < 0 || size_t(s.companies[k]) >= b.companies.size() || s.numbers[k] < 0) continue;
+        const sim::Company& m = b.companies[size_t(s.companies[k])];
+        c.units[size_t(s.unit)].stood.push_back({s.numbers[k], int32_t(std::lround(t.x + m.x / 10.0)), int32_t(std::lround(t.y + m.y / 10.0)), int16_t(m.gone() ? 0 : std::max<int>(1, m.men)), int16_t(std::clamp(m.faceX, -1000, 1000)), int16_t(std::clamp(m.faceY, -1000, 1000)), s.troop});
+    }
 }
 
 Extent extent(Chart& chart, const Campaign& c, const Layout& l, int unit, int minute) {

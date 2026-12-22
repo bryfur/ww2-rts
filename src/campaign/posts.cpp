@@ -20,8 +20,7 @@ void Campaign::record() {
         else if (u.state == State::Away) p.kind = Post::Battle;
         else if (u.train >= Rail::Loading) {
             p.kind = u.train == Rail::Loading ? Post::Loading : u.train == Rail::Riding ? Post::Riding : Post::Unloading;
-            p.gone = last && last->kind == p.kind ? last->gone : u.wait;                // hours it takes, from when it began
-            if (p.kind == Post::Riding && last && last->kind == p.kind) p.cell = last->cell;     // where it got on
+            p.gone = p.kind == Post::Riding ? 0 : last && last->kind == p.kind ? last->gone : u.wait;                // hours it takes, from when it began
         } else if (u.next >= 0) p.kind = Post::March, p.next = u.next, p.gone = u.gone;
         else if (u.assault < 0 && !u.path.empty() && g.apart(u.path.back(), u.cell) == 1) p.kind = Post::March, p.next = u.path.back();       // through this square and on
         else if (u.assault >= 0) p.kind = Post::Assault, p.facing = int8_t(g.direction(u.cell, u.assault));
@@ -54,13 +53,15 @@ void Campaign::record() {
         else if (!last || !last->same(p)) u.been.push_back(p);
         // What nobody will ask for again. On a long march five squares behind it are enough: no column is longer.
         size_t keep = u.been.size() - 1;
-        auto settles = [](const Post& q) { return q.kind != Post::March && q.kind != Post::Loading && q.kind != Post::Unloading; };
+        auto settles = [](const Post& q) { return q.kind != Post::March && q.kind != Post::Loading && q.kind != Post::Riding && q.kind != Post::Unloading; };
+        const bool rides = u.train >= Rail::Loading;            // then everything since it began to load: its other trains are still on the way
         if (hour - u.been.back().hour < kSettled || !settles(u.been.back())) {
             int cells = 0;
             while (keep > 0) {
                 const Post &b = u.been[keep], &a = u.been[keep - 1];
                 if (b.hour - a.hour >= kSettled && settles(a)) { --keep; break; }
-                if (a.kind == Post::Battle || a.kind == Post::Riding || a.kind == Post::Gone) { --keep; break; }
+                if (a.kind == Post::Battle || (a.kind == Post::Riding && !rides) || a.kind == Post::Gone) { --keep; break; }
+                if (rides && b.kind == Post::Loading && u.train != Rail::Loading) break;
                 cells += a.cell != b.cell;
                 if (cells > 5 && b.kind == Post::March && hour - b.hour >= 2 * kSettled) break;
                 --keep;

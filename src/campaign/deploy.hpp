@@ -40,6 +40,7 @@ public:
     Point dry(double x, double y, double reach, bool open);     // the nearest dry place; open: neither in a wood nor on a road or among houses
     Point street(double x, double y, double reach);            // the nearest place on a road; the nearest dry one, if there is no road that near
     std::shared_ptr<const Way> way(Point a, Point b);           // by road if there is one, over bridges, else across country. Never empty
+    std::shared_ptr<const Way> line(Point a, Point b);          // the same by rail, between two stations
     // The ground around (x, y) made of so many whole sheets of 8 km each way. For drawing; not prepared for finding ways.
     void ground(double x, double y, int tiles, sim::Ground& g, scenario::Scene& at);
 
@@ -48,8 +49,18 @@ public:
 private:
     static constexpr int N = 256;                               // cells along a sheet: a map tile of 8 km
     struct Piece { float x0, y0, x1, y1; uint8_t cls; };        // from the sheet's corner
-    struct Sheet { std::vector<int16_t> height; std::vector<uint8_t> cover; std::vector<int32_t> piece; std::vector<Piece> pieces; };      // piece: the best road in a cell, or -1
+    // Small enough to keep the whole front: a quarter of a megabyte.
+    struct Sheet {
+        std::vector<uint8_t> cover;
+        std::vector<uint16_t> piece;                            // the best road in a cell, or kNone
+        std::vector<Piece> pieces;
+        std::vector<uint16_t> cost, best;                       // of crossing four cells in one, for the longer ways; and their piece
+    };
+    static constexpr uint16_t kNone = 65535;
+    using Heights = std::vector<int16_t>;
+    std::shared_ptr<const Way> find(Point a, Point b, bool rails);
     std::shared_ptr<const Sheet> sheet(int x, int y);
+    std::shared_ptr<const Heights> heights(int x, int y);
     const Sheet& here(double x, double y, size_t& cell);
     static std::atomic<uint64_t> made_;
     map::World& world_;
@@ -57,8 +68,10 @@ private:
     std::mutex mutex_;
     struct Kept { std::shared_ptr<const Sheet> sheet; uint64_t used; };
     std::unordered_map<uint64_t, Kept> sheets_;
-    struct Walk { int64_t ax, ay, bx, by; bool operator==(const Walk&) const = default; };
-    struct Hash { size_t operator()(const Walk& w) const { return size_t(((uint64_t(w.ax) * 0x9e3779b97f4a7c15ull ^ uint64_t(w.ay)) * 0xbf58476d1ce4e5b9ull) ^ (uint64_t(w.bx) * 0x94d049bb133111ebull ^ uint64_t(w.by))); } };
+    std::unordered_map<uint64_t, std::shared_ptr<const Heights>> heights_;
+    std::unordered_map<uint64_t, Point> crossroads_;            // [place, rounded]
+    struct Walk { int64_t ax, ay, bx, by; bool rails; bool operator==(const Walk&) const = default; };
+    struct Hash { size_t operator()(const Walk& w) const { return size_t(((uint64_t(w.ax) * 0x9e3779b97f4a7c15ull ^ uint64_t(w.ay)) * 0xbf58476d1ce4e5b9ull) ^ (uint64_t(w.bx) * 0x94d049bb133111ebull ^ uint64_t(w.by) ^ uint64_t(w.rails) << 40)); } };
     struct Found { std::shared_ptr<const Way> way; uint64_t used; };
     std::unordered_map<Walk, Found, Hash> ways_;
     uint64_t clock_ = 0;
@@ -84,10 +97,13 @@ struct Group {
 };
 // The n-th company is always the n-th, whoever is left of it. Those who fight come first, then staffs and columns, then what
 // corps and army have lent it at the moment.
+struct Station { Point at, face; double width = 0; bool line = false; };        // width 0: nothing known
 struct Roll {
     std::vector<Group> groups;
     std::vector<Company> companies;
     int men = 0, tanks = 0;                                     // of those that fight, at full strength
+    int origin = -1;                                            // the square it was on when the war began; there its groups have
+    std::vector<Station> stations;                              // the places they had in history, as far as they are known: [group], or empty
 };
 Roll unfold(const battlefield::Layout& l, const campaign::Campaign& c, int unit, std::vector<std::string>& notes);
 
@@ -96,7 +112,7 @@ class Division {
 public:
     // Takes what it needs from the war; hear() when an hour has passed there.
     Division(Chart& chart, std::shared_ptr<const campaign::Ground> ground, Roll roll, const campaign::Unit& u);
-    void hear(const campaign::Unit& u) { unit_ = u; }
+    void hear(const campaign::Unit& u);
     int until(int hour) const { return hour * 60 + 59 + lag_; } // the last minute for which the war's state at this hour is enough
     void to(int minute);                                        // forwards; the first call may name any minute
     int minute() const { return minute_; }
@@ -104,14 +120,16 @@ public:
         Point at, face{1, 0};
         bool here = true, moving = false, settled = false;      // here: false on a train, or not in the field; settled: in its place
         bool column = false;                                    // marches with the others, or halts on the road
+        int men = -1;                                           // as many as a battle left it, until it has been made up again; -1: by the division's strength
     };
     const std::vector<Body>& bodies() const { return now_; }
     const Roll& roll() const { return roll_; }
+    const std::vector<double>& columns() const { return long_; }       // metres of road each of its columns takes
     const campaign::Unit& unit() const { return unit_; }
     const campaign::Post& post() const { return post_; }        // what it is about at that minute
     void ahead(int company, double metres, std::vector<Point>& out) const;      // the way it goes on, from where it is
     // The places of its battalions and companies when it stands: `centres` one for each group.
-    static void places(Chart& chart, const campaign::Ground& g, const Roll& r, const campaign::Post& p, std::vector<Point>& companies, std::vector<Point>& centres);
+    static void places(Chart& chart, const campaign::Ground& g, const Roll& r, const campaign::Post& p, std::vector<Point>& companies, std::vector<Point>& centres, std::vector<Point>& faces);
 
 private:
     // column: marches with the others once it has come to the road, at `enter` along it. wait: minutes before it sets out.
@@ -126,6 +144,7 @@ private:
     void begin(int minute);
     void plan(int hour);
     void step(int minute);
+    void see();
     void send(int company, Point to, int wait);
     void join(int company);                                     // to the road, from where it is
     void march(const campaign::Post& p);                        // the roads
@@ -141,12 +160,20 @@ private:
     campaign::Post post_;
     int hold_ = -1;                                             // until this minute they stay where a battle left them
     std::vector<Body> now_;
+    std::vector<Point> faces_;                                  // of each company in its place
     std::vector<Walker> walk_;
     std::vector<Lane> lanes_;
     std::vector<int> lane_;                                     // of each company
+    std::vector<double> long_;
     std::vector<double> behind_;                                // metres behind the head of its column
     std::vector<double> from_, to_;                             // where each lane's head is when the hour begins and ends
 };
+
+// ---- By rail -------------------------------------------------------------------------------------------------
+// A division takes some sixty trains, one every half hour. The theatre has the first of them; the others follow on the line it
+// has come, and go on arriving while it gets off. While it gets on, one stands in the station.
+struct Train { int number = 0; std::shared_ptr<const Way> line; double before = 0, now = 0; };          // where along it the engine is at the minute asked for, and at the next
+std::vector<Train> trains(Chart& chart, const campaign::Ground& ground, const campaign::Unit& u, int minute);
 
 // ---- Into a battle -------------------------------------------------------------------------------------------
 struct Aim { bool attacks = false; double x = 0, y = 0; sim::Side side = sim::Side::Germany; };        // map metres: the foe, or the goal
@@ -154,6 +181,10 @@ struct Aim { bool attacks = false; double x = 0, y = 0; sim::Side side = sim::Si
 // minute b.tick, where they are then, and the troops its corps and army have lent it, a share for each. Whoever is outside
 // the battle's ground comes in at the edge.
 std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario::Scene& at, const campaign::Campaign& c, const battlefield::Layout& l, int unit, const Aim& aim, std::vector<std::string>& notes);
+// A battle made by hand knows nothing of numbers: its companies are taken for the first of their kind in their division, Share::numbers says which.
+void recognise(battlefield::Tie& t, const campaign::Campaign& c, const battlefield::Layout& l, const sim::Battle& b);
+// When a battle ends: its companies stay where it left them, until the war sends them on. Writes Unit::stood; call it before Campaign::close().
+void leave(campaign::Campaign& c, const battlefield::Layout& l, const battlefield::Tie& t, const sim::Battle& b);
 // Where its companies are at a minute, from corner to corner, for choosing the ground of a battle: whoever is outside it when
 // put() is called appears at its edge, and that can be seen.
 struct Extent { double x0, y0, x1, y1; };

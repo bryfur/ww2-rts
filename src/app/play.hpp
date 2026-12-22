@@ -2,6 +2,7 @@
 // there. tools/dev/drive plays the same scripts in a real window with a real mouse; see there for what a line can say.
 #pragma once
 #include "game.hpp"
+#include "map/world.hpp"
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <fstream>
@@ -63,6 +64,12 @@ public:
                 std::string who = a.at(0);
                 std::replace(who.begin(), who.end(), '_', ' ');
                 size_t i = 0;
+                auto opt = [&](size_t k) { return k < a.size() ? std::atof(a[k].c_str()) : 0.0; };
+                if (double lon, lat; std::sscanf(who.c_str(), "%lf:%lf", &lon, &lat) == 2) {       // or a place: LONGITUDE:LATITUDE DISTANCE
+                    double x_, y_;
+                    map::project(lon, lat, x_, y_), look(x_, y_, opt(1), opt(2), opt(3));
+                    continue;
+                }
                 while (g.now() && i < g.now()->companies.size() && g.now()->companies[i].name != who) ++i;
                 if (g.now() && (who == "attack" || who == "tanks" || who == "march")) {       // wherever foot soldiers, or tanks, attack under the heaviest fire in open country; or the fastest are on the move out of it
                     int best = -1;
@@ -77,7 +84,6 @@ public:
                     if (best >= 0) printf("%s, %02d:%02d\n", g.now()->companies[i].name.c_str(), g.now()->tick / 60, g.now()->tick % 60);
                 }
                 if (!g.now() || i >= g.drawn.size()) { printf("NOBODY %s\n", who.c_str()), good_ = false; continue; }
-                auto opt = [&](size_t k) { return k < a.size() ? std::atof(a[k].c_str()) : 0.0; };
                 look(g.drawn[i].x + opt(4), g.drawn[i].y + opt(5), opt(1), opt(2), opt(3));
             } else if (what == "zoom") zoom(std::atof(a.at(0).c_str()));
             else if (what == "state") { if (g.now()) printf("state %d %016llx\n", g.now()->tick, (unsigned long long)g.now()->hash()); }       // of the battle: it must not depend on where one looks

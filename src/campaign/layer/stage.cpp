@@ -35,7 +35,8 @@ void Stage::stop() {
 void Stage::clear(Game& g) {
     std::lock_guard lock(mutex_);
     for (auto& s : shows_) s->over = true;
-    shows_.clear(), hour_ = -1;
+    shows_.clear(), rails_.clear(), hour_ = -1;
+    g.transports.clear();
     std::erase_if(g.stands, [](const Stand& s) { return !s.fought; });
 }
 
@@ -81,6 +82,20 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
         std::sort(near.begin(), near.end(), [](const Near& a, const Near& b) { return a.d != b.d ? a.d < b.d : a.unit < b.unit; });
         if (near.size() > kMost) near.resize(kMost);
     }
+    // Trains are spread along a hundred kilometres of line: a division counts if any square it has passed is near.
+    std::vector<std::shared_ptr<Rail>> rails;
+    if (v.camera.dist < 15e3) for (size_t i = 0; i < c.units.size(); ++i) {
+        const campaign::Unit& u = c.units[i];
+        if (u.train < campaign::Rail::Loading || u.gone_() || known(int(i)) < 600) continue;
+        bool here = false;
+        for (auto& p : u.been) here |= std::hypot(gr.mapX(p.cell) - v.camera.x, gr.mapY(p.cell) - v.camera.y) < 35e3;
+        if (!here) continue;
+        std::shared_ptr<Rail> r;
+        for (auto& o : rails_) if (o->unit.id == u.id) r = o;
+        if (!r) r = std::make_shared<Rail>();
+        if (hour_ != c.hour || r->unit.id.empty()) { std::lock_guard lock(mutex_); r->unit = u, r->motor = c.types[size_t(u.type)].motorised, r->armour = c.types[size_t(u.type)].tanks > 40; }
+        rails.push_back(std::move(r));
+    }
     std::vector<std::shared_ptr<Show>> next;
     for (auto& n : near) {
         std::shared_ptr<Show> s;
@@ -97,7 +112,12 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
     {
         std::lock_guard lock(mutex_);
         for (auto& o : shows_) if (std::find(next.begin(), next.end(), o) == next.end()) o->over = true;
-        shows_ = std::move(next), hour_ = c.hour;
+        shows_ = std::move(next), hour_ = c.hour, tick_ = tick, rails_ = std::move(rails), ground_ = c.ground;
+        g.transports.clear();
+        for (auto& r : rails_) {
+            if (r->tick < tick - 1) g.loading = true;
+            for (Transport t : r->made) t.between = r->tick == tick ? float(minutes - tick) : 1.0f, g.transports.push_back(std::move(t));
+        }
         for (auto& s : shows_) {
             const campaign::Unit& u = c.units[size_t(s->unit)];
             const int seen = known(s->unit);
@@ -139,6 +159,16 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
 void Stage::work() {
     std::unique_lock lock(mutex_);
     while (!quit_) {
+        std::shared_ptr<Rail> late;
+        for (auto& r : rails_) if (r->tick != tick_) late = r;
+        if (late) {
+            Rail r = *late;
+            const int tick = tick_;
+            lock.unlock();
+            trains(r, tick);
+            lock.lock();
+            late->made = std::move(r.made), late->tick = tick;
+        }
         std::shared_ptr<Show> s;
         int most = 0;                                           // whoever lacks most; the nearer first
         for (auto& o : shows_) {
@@ -146,7 +176,7 @@ void Stage::work() {
             const int end = o->ready.empty() ? 1 << 30 : 0;
             if (lack > most && (end || !o->division || have < o->division->until(o->news.hour))) most = lack, s = o;
         }
-        if (!s) { wake_.wait(lock); continue; }
+        if (!s) { if (!late) wake_.wait(lock); continue; }
         if (s->fresh) s->now = s->news, s->fresh = false;
         const int wanted = s->wanted, last = s->ready.empty() ? -1 : s->ready.back().battle->tick;
         lock.unlock();
@@ -174,6 +204,27 @@ void Stage::work() {
             for (auto& f : made) s->ready.push_back(std::move(f));
             if (made.empty()) wake_.wait(lock);
         }
+    }
+}
+
+void Stage::trains(Rail& r, int tick) {
+    r.made.clear();
+    uint32_t who = 2166136261u;
+    for (unsigned char k : r.unit.id) who = (who ^ k) * 16777619u;
+    std::shared_ptr<const deploy::Way> last;
+    std::shared_ptr<const std::vector<std::pair<double, double>>> line;
+    for (auto& t : deploy::trains(*chart_, *ground_, r.unit, tick)) {
+        if (t.line != last) {
+            auto l = std::make_shared<std::vector<std::pair<double, double>>>();
+            for (auto& p : t.line->p) l->push_back({p.x, p.y});
+            last = t.line, line = std::move(l);
+        }
+        Transport o;
+        o.key = int(who % 1000000) * 64 + t.number, o.name = r.unit.name, o.line = line, o.before = t.before, o.now = t.now, o.nation = r.unit.nation;
+        // Most trains carry foot soldiers with their horses and wagons; the rest what its kind of division has. Invented.
+        const uint32_t luck = mix(who + uint32_t(t.number)) % 10;
+        o.load = r.armour ? luck < 4 ? Transport::Tanks : luck < 8 ? Transport::Lorries : Transport::Men : r.motor ? luck < 6 ? Transport::Lorries : luck < 8 ? Transport::Guns : Transport::Men : luck < 5 ? Transport::Men : luck < 8 ? Transport::Horses : Transport::Guns;
+        r.made.push_back(std::move(o));
     }
 }
 

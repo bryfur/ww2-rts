@@ -90,6 +90,7 @@ int main(int, char** argv) {
         check(in > 0, "  its companies are in it", in);
         // Known: on the squares of the war the peninsula of Hel is no land, so its garrison stands at the root of it near Puck, 25 km from its works.
         if (std::string(k.garrison).rfind("Hel", 0)) check(walled > 0, "  and some of them in works", walled);
+        for (auto& s : q->tie.shares) if (s.unit == who && s.troop < 0 && s.hq >= 0 && walled) check(q->battle->headquarters[size_t(s.hq)].lines.size() == 1, "  its staff has no second line to send them back to, out of their works", double(q->battle->headquarters[size_t(s.hq)].lines.size()));
         check(!edge, "  nobody stands at the edge of the ground who was seen elsewhere", edge);
         check(!away, "  everybody is where he was seen; the farthest, metres", far);
         // Eight hours of it: men are not made or lost in the books.

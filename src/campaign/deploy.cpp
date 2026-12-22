@@ -920,16 +920,24 @@ std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario
     hq.name = u.name, hq.side = aim.side, hq.battalions = mine, hq.mission = aim.attacks ? sim::Mission::Attack : sim::Mission::Hold;
     in(aim.attacks ? Point{aim.x + rx * shift, aim.y + ry * shift} : own, hq.goalX, hq.goalY);
     hq.start = b.tick + (aim.attacks ? 90 : 0), hq.end = b.tick + 24 * 60, hq.delay = std::clamp<int>(c.nations[u.nation].planHours * 5, 25, 90), hq.look = b.tick;
-    if (!aim.attacks) for (double deep : {2500.0, -200.0}) {
+    auto across = [&](double deep) {
         sim::Line line{};
         in({own.x + fx * deep - rx * width * 0.46 + rx * shift, own.y + fy * deep - ry * width * 0.46 + ry * shift}, line.x0, line.y0);
         in({own.x + fx * deep + rx * width * 0.46 + rx * shift, own.y + fy * deep + ry * width * 0.46 + ry * shift}, line.x1, line.y1);
-        hq.lines.push_back(line);
-    }
+        return line;
+    };
+    if (!aim.attacks) hq.lines = {across(2500), across(-200)};
     sh.hq = int(b.headquarters.size());
     for (int n : mine) b.battalions[size_t(n)].hq = sh.hq;
     b.headquarters.push_back(hq);
     b.changed(), b.garrison(true);
+    // A garrison in works has one line, the one they are in, and none behind it to fall back to: whoever is sent out of concrete into a field does not come back to it.
+    if (!aim.attacks && (t.kind == Type::Fortress || (r.garrison && r.origin == u.cell))) {
+        double sum = 0;
+        int n = 0;
+        for (auto& q : b.bunkers) if (q.holder >= 0 && std::find(sh.companies.begin(), sh.companies.end(), q.holder) != sh.companies.end()) sum += (scene.x + q.x - own.x) * fx + (scene.y + q.y - own.y) * fy, ++n;
+        if (n) b.headquarters[size_t(sh.hq)].lines = {across(sum / n)};
+    }
     std::vector<battlefield::Share> out;
     std::erase_if(extra, [](const battlefield::Share& x) { return x.companies.empty(); });
     for (auto& x : extra) x.hq = sh.hq;

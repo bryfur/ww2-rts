@@ -158,8 +158,9 @@ void Ui::hear(app::Game& g, const Event& e) {
     }
     const bool ours = c.friends(me, e.nation), foe = c.enemies(me, e.nation);
     int kind = -1;
+    bool told = false;                                          // a slip, and the clock goes on
     switch (e.what) {
-    case Event::War: n.weight = 3, n.mark = e.other == me ? 2 : 0, kind = e.other == me || (!ours && c.enemies(me, e.other)) || (idOf(c, me) != "DE" && !c.war(me)) ? WarDeclared : -1; break;       // wars among others go into the diary only, but whoever is at peace himself is told
+    case Event::War: n.weight = 3, n.mark = e.other == me ? 2 : 0, kind = e.other == me || (!ours && c.enemies(me, e.other)) ? WarDeclared : -1, told = kind < 0 && e.nation != me && !c.war(me) && idOf(c, me) != "DE"; break;       // wars among others go into the diary only, but whoever is at peace himself is told
     case Event::TownFalls: n.mark = ours ? 1 : foe ? 2 : 0, kind = ours ? TownTaken : foe ? TownLost : -1; break;
     case Event::Lost: case Event::Interned:
         n.mark = ours ? 2 : foe ? 1 : 0, kind = e.nation == me ? FormationLost : foe ? EnemyLost : -1;
@@ -226,6 +227,7 @@ void Ui::hear(app::Game& g, const Event& e) {
     if (n.mark == 2 && n.weight > 1 && aloft_) sound::play(sound::Cue::Telephone);
     else if (n.weight > 1 && aloft_ && c.hour - e.hour < 24) typed();
     if (kind >= 0) warHappens(g, WarHappening(kind), t, n.at, why);
+    else if (told) call(g, t, why, n.at), sound::play(sound::Cue::Telegram);
 }
 
 void Ui::warHappens(app::Game& g, WarHappening k, const std::string& text, Spot at, const std::string& why) {

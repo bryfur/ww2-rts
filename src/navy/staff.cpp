@@ -80,6 +80,8 @@ void Navy::think(const Shore& s, int k) {
         if (out > patience(q.kind) && q.task.order != Order::Lay && q.task.order != Order::Support) return set(k, {}, Why::Home, 0);
     }
 
+    if (q.sea() && q.task.order == Order::Stay && q.path.size() > 1 && hour != s.first()) return;        // on its way home: that stands
+
     struct Idea { Task task; Why why; double value; };
     std::vector<Idea> ideas;
     auto idea = [&](Order o, Point at, int reach, Why w, double value, int port = -1, int squadron = -1) { Task t; t.order = o, t.at = at, t.reach = reach, t.port = port, t.squadron = squadron; ideas.push_back({t, w, value}); };

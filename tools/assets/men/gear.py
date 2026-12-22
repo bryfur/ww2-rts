@@ -262,6 +262,117 @@ def vz32(m, q, tint):
     shell(m, q, tint, 1.816, rim, step, 0.58)
 
 
+def m18(m, q, tint):
+    """The German helmets of 1916 and 1918 and the Austrian one like them, worn on into the thirties: deeper over neck and ears than that of 1935, a longer rim, the two lugs at the temples."""
+    def rim(a):
+        f = max(0.0, math.cos(a))
+        side = abs(math.sin(a))
+        return (0.160 if math.cos(a) > 0 else 0.155, 0.1240, 1.634 + 0.066 * f ** 1.5 - 0.004 * side + 0.004 * max(0.0, -math.cos(a)))
+    def step(a):
+        f = max(0.0, math.cos(a))
+        return (0.122 if math.cos(a) > 0 else 0.127, 0.103, 1.698 + 0.020 * f ** 1.5)
+    shell(m, q, tint, 1.812, rim, step, 0.74)
+    if q == 0:
+        m.kind = 'helmet'
+        for s in (1, -1):
+            tube(m, V(0.030, s * 0.100, 1.752), V(0.034, s * 0.122, 1.752), 0.010, 0.009, 6, C['helmet'].part(0, 1, 0.3, 1), tint * 0.9, ON)
+
+
+def m26(m, q, tint):
+    """The Spanish helmet of 1921 and 1926: a round bowl with a rim flaring out lightly all round (shape from Wikipedia, M1926 helmet; size a guess)."""
+    def rim(a):
+        f, b = max(0.0, math.cos(a)), max(0.0, -math.cos(a))
+        return (0.152 if f else 0.152, 0.126, 1.660 + 0.030 * f ** 1.4 - 0.004 * b)
+    def step(a):
+        return (0.124 if math.cos(a) > 0 else 0.128, 0.104, 1.700 + 0.012 * max(0.0, math.cos(a)))
+    shell(m, q, tint, 1.810, rim, step, 0.66)
+
+
+# ---- Caps of services ----
+def stiff_cap(m, q, tint, visor, band=None):
+    """The Austrian cap: a stiff drum with a small peak, its flaps buttoned in front."""
+    dome(m, q, tint, [(1.690, 0.104, 0.109, 0.084), (1.745, 0.105, 0.110, 0.085), (1.792, 0.100, 0.104, 0.081), (1.800, 0.092, 0.096, 0.074)], 1.802)
+    if q == 0:
+        dome(m, q, tint * 0.94, [(1.690, 0.108, 0.113, 0.088), (1.748, 0.109, 0.106, 0.089), (1.750, 0.102, 0.104, 0.082)], 1.747)
+    if band is not None and q <= 1:
+        dome(m, q, band, [(1.692, 0.107, 0.112, 0.087), (1.722, 0.108, 0.113, 0.088)], 1.721)
+    peak(m, q, visor, 1.698, 0.042)
+
+
+def sailor_cap(m, q, tint, band, ribbons=True):
+    """A flat round cap without a peak; two ribbons hang behind."""
+    dome(m, q, tint, [(1.700, 0.102, 0.108, 0.082), (1.734, 0.103, 0.109, 0.083), (1.762, 0.142, 0.140, 0.130), (1.778, 0.126, 0.124, 0.114)], 1.784)
+    if q <= 1:
+        dome(m, q, band, [(1.698, 0.104, 0.110, 0.084), (1.734, 0.105, 0.111, 0.085)], 1.733)
+    if q == 0 and ribbons:
+        m.kind = 'cloth'
+        for s in (1, -1):
+            path(m, [V(-0.104, s * 0.012, 1.705), V(-0.122, s * 0.022, 1.62), V(-0.130, s * 0.030, 1.53)], [(0.011, 0.002)] * 3, 4, C['cloth'], band, ON)
+
+
+def pompom_cap(m, q, tint, band, red):
+    """The French sailor's."""
+    sailor_cap(m, q, tint, band, False)
+    if q <= 1:
+        dome(m, q, red, [(1.780, 0.022, 0.022, 0.022), (1.792, 0.024, 0.024, 0.024)], 1.804)
+
+
+def tassel_cap(m, q, tint, red):
+    """The Spanish side cap, its point standing up before and behind, piped, with a tassel in front."""
+    dome(m, q, tint, [(1.690, 0.103, 0.108, 0.083), (1.735, 0.108, 0.112, 0.080), (1.785, 0.118, 0.116, 0.036), (1.812, 0.104, 0.098, 0.008)], 1.812)
+    if q == 0:
+        dome(m, q, tint * 0.93, [(1.692, 0.108, 0.113, 0.088), (1.742, 0.114, 0.116, 0.084), (1.744, 0.104, 0.106, 0.078)], 1.742)
+        m.kind = 'cloth'
+        path(m, [V(0.108, 0, 1.812), V(0.134, 0.004, 1.790), V(0.137, 0.004, 1.748)], [0.004, 0.007, 0.010], 4, C['cloth'], red, ON)
+
+
+def nape(m, q, tint, rows, chart, kind, gap, inside=False):
+    """What covers sides and back of the head, open in front. rows: height, back, half width, and the angle at which each begins."""
+    m.kind = kind
+    n = 9 if q == 0 else 5
+    P, U = [], []
+    for i, (z, bk, w, a) in enumerate(rows):
+        P += list(ring(V(0.010, 0, z), X, Y, gap, w, back=bk, phis=np.radians(np.linspace(a, 360 - a, n))))
+        U += list(C[chart].at(np.linspace(0, 1, n), np.full(n, i / (len(rows) - 1))))
+    F = [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(len(rows) - 1) for j in range(n - 1)]
+    p, t = np.array(P), F[n // 2]
+    if np.cross(p[t[1]] - p[t[0]], p[t[2]] - p[t[0]])[0] > 0:
+        F = [f[::-1] for f in F]
+    m.add(P, U, F, tint, ON, 60, close=False)
+    if inside:
+        m.add(P, U, [f[::-1] for f in F], tint * 0.8, ON, 60, close=False)
+
+
+def flying_helmet(m, q, tint, glass=srgb('#5d6468') / 0.8):
+    """A close leather helmet with goggles pushed up."""
+    if q >= 2:
+        return dome(m, q, tint, [(1.62, 0.090, 0.112, 0.092)], 1.795, kind='leather')
+    nape(m, q, tint, ((1.555, 0.092, 0.076, 74), (1.640, 0.108, 0.092, 66), (1.702, 0.111, 0.091, 40)), 'leather', 'leather', 0.102)
+    dome(m, q, tint, [(1.700, 0.106, 0.112, 0.091), (1.745, 0.095, 0.105, 0.082), (1.780, 0.054, 0.066, 0.050)], 1.792, chart='leather', kind='leather')
+    if q == 0:
+        for s in (1, -1):
+            tube(m, V(0.098, s * 0.034, 1.728), V(0.122, s * 0.036, 1.734), 0.027, 0.024, 7, C['plain'], glass, ON)
+
+
+def fire_helmet(m, q, tint, ridge):
+    """A fireman's helmet with a ridge and a longer rim over the neck."""
+    def rim(a):
+        f, b = max(0.0, math.cos(a)), max(0.0, -math.cos(a))
+        return (0.146 if f else 0.140, 0.112, 1.690 + 0.010 * f - 0.040 * b)
+    def step(a):
+        return (0.116 if math.cos(a) > 0 else 0.122, 0.098, 1.716)
+    shell(m, q, tint, 1.818, rim, step, 0.60)
+    if q <= 1:
+        comb(m, q, ridge, -0.105, 0.105, 1.735, 1.812, 0.024)
+
+
+def coif(m, q, tint):
+    """A nurse's white kerchief: over the hair, falling behind to the shoulders."""
+    dome(m, q, tint, [(1.690, 0.099, 0.110, 0.086), (1.745, 0.095, 0.107, 0.083), (1.782, 0.054, 0.068, 0.050)], 1.794)
+    if q <= 1:
+        nape(m, q, tint, ((1.46, 0.135, 0.120, 86), (1.56, 0.118, 0.094, 86), (1.640, 0.112, 0.090, 84), (1.705, 0.112, 0.088, 80)), 'cloth', 'cloth', 0.09, True)
+
+
 def upward(m):
     """What was added last is open below: make sure that its top faces up."""
     p, f = np.concatenate(m.p), m.f[-1]
@@ -350,7 +461,8 @@ def ushanka(m, q, tint, fur):
 
 # hat -> (function, height above which the head need not be built)
 HATS = dict(stahlhelm=(stahlhelm, 1.70), wz31=(wz31, 1.70), adrian=(adrian, 1.71), ssh36=(ssh36, 1.72), mk1=(mk1, 1.74), m27=(m27, 1.70), vz32=(vz32, 1.70), m33=(m33, 1.70), side_cap=(side_cap, 1.74), peaked_cap=(peaked_cap, 1.74), rogatywka=(rogatywka, 1.74),
-            budenovka=(budenovka, 1.70), beret=(beret, 1.74), ushanka=(ushanka, 1.74))
+            budenovka=(budenovka, 1.70), beret=(beret, 1.74), ushanka=(ushanka, 1.74), m18=(m18, 1.70), m26=(m26, 1.70), stiff_cap=(stiff_cap, 1.74), sailor_cap=(sailor_cap, 1.74),
+            pompom_cap=(pompom_cap, 1.74), tassel_cap=(tassel_cap, 1.74), flying_helmet=(flying_helmet, 1.73), fire_helmet=(fire_helmet, 1.71), coif=(coif, 1.74))
 
 
 # ---- More things to hang ----
@@ -737,7 +849,7 @@ def prop_handcart(q):
         n = 8 if q == 0 else 5
         loft(m, [ring(c + V(0, 0, a[2] * z), X, Y, a[0] * k, a[1] * k, n) for z, k in ((-1, 0.8), (-0.3, 1.0), (0.4, 0.86), (0.9, 0.35))], C['long_skirt'], t, w, (True, True))
     m.kind = 'leather'
-    box(m, V(1.02, 0.02, 1.02), V(1.50, 0.34, 1.18), C['leather'], load[1], w)
+    box(m, V(1.00, 0.06, 0.90), V(1.50, 0.38, 1.06), C['leather'], load[1], w)
     return m
 
 
@@ -765,4 +877,34 @@ def prop_pram(q):
     return m
 
 
-PROPS.update(Prop_Stick=prop_stick, Prop_Hoe=prop_hoe, Prop_Scythe=prop_scythe, Prop_Broom=prop_broom, Prop_Basket=prop_basket, Prop_Bundle=prop_bundle, Prop_Child=prop_child, Prop_Handcart=prop_handcart, Prop_Pram=prop_pram)
+def prop_tripod(q):
+    """The folded mount of a heavy machine gun, its head at the origin, its legs back along -x and forward."""
+    m, w = held(q, PROP)
+    m.kind, iron = 'steel', srgb('#5a5d55')
+    if q >= 2:
+        box(m, V(-0.35, -0.12, -0.06), V(0.45, 0.12, 0.10), C['plain'], iron, w, skip='d')
+        return m
+    n = 5 if q == 0 else 3
+    for s in (1, -1):
+        tube(m, V(0, s * 0.05, 0.04), V(-0.50, s * 0.16, -0.04), 0.018, 0.015, n, C['steel'], iron, w)
+        tube(m, V(-0.34, s * 0.12, -0.02), V(0.30, s * 0.09, 0.06), 0.014, 0.014, n, C['steel'], iron, w)
+    tube(m, V(0, 0, 0.04), V(0.52, 0, -0.04), 0.020, 0.016, n, C['steel'], iron, w)
+    box(m, V(-0.10, -0.07, 0.02), V(0.14, 0.07, 0.11), C['steel'], iron * 1.1, w)
+    return m
+
+
+def prop_gun(q):
+    """The barrel and body of a heavy machine gun, off its mount."""
+    m, w = held(q, PROP)
+    m.kind, iron = 'steel', srgb('#3c3f3e')
+    if q >= 2:
+        box(m, V(-0.42, -0.05, -0.06), V(0.70, 0.05, 0.06), C['plain'], iron, w, skip='d')
+        return m
+    n = 7 if q == 0 else 4
+    box(m, V(-0.42, -0.045, -0.085), V(0.12, 0.045, 0.065), C['steel'], iron, w)
+    tube(m, V(0.12, 0, 0), V(0.70, 0, 0), 0.040, 0.038, n, C['steel'], iron * 1.1, w)
+    tube(m, V(0.70, 0, 0), V(0.78, 0, 0), 0.018, 0.022, n, C['steel'], iron, w)
+    return m
+
+
+PROPS.update(Prop_Tripod=prop_tripod, Prop_Gun=prop_gun, Prop_Stick=prop_stick, Prop_Hoe=prop_hoe, Prop_Scythe=prop_scythe, Prop_Broom=prop_broom, Prop_Basket=prop_basket, Prop_Bundle=prop_bundle, Prop_Child=prop_child, Prop_Handcart=prop_handcart, Prop_Pram=prop_pram)

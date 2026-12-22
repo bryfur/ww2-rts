@@ -425,7 +425,7 @@ def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas
         for r in raws[1:]: lo, hi = np.minimum(lo, r['p'].min(0)), np.maximum(hi, r['p'].max(0))
         ext = np.maximum(hi - lo, 1e-3)
         m = {'name': coll.name, 'kind': q, 'lo': [float(v) for v in lo], 'hi': [float(v) for v in hi], 'skeleton': arm.name if arm else '',
-             'weight': int(coll.get('weight', 10)), 'thin': bool(coll.get('thin')), 'aside': bool(coll.get('aside')), 'depth': float(coll.get('depth', 0)), 'footprint': [float(v) for v in raws[0]['p'].min(0)] + [float(v) for v in raws[0]['p'].max(0)], 'levels': [],
+             'weight': int(coll.get('weight', 10)), 'thin': bool(coll.get('thin')), 'aside': bool(coll.get('aside')), 'depth': float(coll.get('depth', 0)), 'size': float(coll.get('size', 1)), 'footprint': [float(v) for v in raws[0]['p'].min(0)] + [float(v) for v in raws[0]['p'].max(0)], 'levels': [],
              'parts': [{'name': p.name, 'kind': p.kind, 'parent': p.parent, 'pivot': list(p.pivot), 'axis': list(p.axis), 'ahead': list(p.ahead), 'size': float(p.size),
                         'stow': [float(v) for v in p.stow], 'arc': [float(v) for v in p.arc]} for p in P], 'places': parts.places_of(coll, P)}
         for i, r in enumerate(raws):

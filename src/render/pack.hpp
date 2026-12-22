@@ -52,6 +52,7 @@ struct Pack {
     struct Chain { uint32_t from, to; };                                // for each movement the names of those it begins and ends in, or empty ones
     std::vector<Chain> chain;
     std::vector<float> kicks;                                           // for each movement the share of it at which the shot falls, -1: none
+    std::vector<float> sizes;                                           // for each model how large it is drawn, with what it holds: women and children share the men's skeleton
     std::vector<float> depths;                                          // for each model how far below the ground men and guns stand in it: field works
     uint32_t pages = 0, side = 0, mips = 0;                             // texture pages, two maps each
 

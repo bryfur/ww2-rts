@@ -6,7 +6,7 @@
 
 namespace render {
 namespace {
-enum : uint32_t { kNames = 1, kModels, kLevels, kParts, kPlaces, kSkeletons, kClips, kPages = 11, kTasks = 14, kDepths = 15, kKicks = 16, kChain = 17, kJoints = 18 };
+enum : uint32_t { kNames = 1, kModels, kLevels, kParts, kPlaces, kSkeletons, kClips, kPages = 11, kTasks = 14, kDepths = 15, kKicks = 16, kChain = 17, kJoints = 18, kSizes = 19 };
 struct V3 { float x, y, z; };
 V3 turned(V3 v, const float a[3], float angle) {                    // about an axis of length 1
     const float c = std::cos(angle), s = std::sin(angle), d = (v.x * a[0] + v.y * a[1] + v.z * a[2]) * (1 - c);
@@ -16,7 +16,7 @@ V3 turned(V3 v, const float a[3], float angle) {                    // about an 
 
 void Pack::close() {
     file_.reset();
-    names.clear(), models.clear(), levels.clear(), parts.clear(), places.clear(), skeletons.clear(), clips.clear(), tasks.clear(), depths.clear(), kicks.clear(), chain.clear(), joints.clear(), sections_.clear(), byName_.clear();
+    names.clear(), models.clear(), levels.clear(), parts.clear(), places.clear(), skeletons.clear(), clips.clear(), tasks.clear(), depths.clear(), kicks.clear(), chain.clear(), joints.clear(), sizes.clear(), sections_.clear(), byName_.clear();
     pages = side = mips = 0;
 }
 
@@ -72,10 +72,11 @@ bool Pack::open(const std::string& file, std::string& error) {
     if (!section(kKicks, 0) || !table(kKicks, kicks)) kicks.clear();
     if (!section(kChain, 0) || !table(kChain, chain)) chain.clear();
     if (!section(kJoints, 0) || !table(kJoints, joints)) joints.clear();
+    if (!section(kSizes, 0) || !table(kSizes, sizes)) sizes.clear();
     size_t bones = 0;
     for (auto& s : skeletons) bones += s.bones;
     chain.resize(clips.size(), {0, 0}), joints.resize(bones, {{0, 0, 0}, 0});
-    kicks.resize(clips.size(), -1), tasks.resize(places.size(), 0), depths.resize(models.size(), 0);
+    kicks.resize(clips.size(), -1), tasks.resize(places.size(), 0), depths.resize(models.size(), 0), sizes.resize(models.size(), 1);
 
     // Whatever points somewhere must point inside.
     const uint64_t nv = size(Vertices) / sizeof(Vertex), ni = size(Indices) / 2, np = size(Poses) / 48;

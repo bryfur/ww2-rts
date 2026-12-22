@@ -307,8 +307,15 @@ Compared seed by seed, eight wars of fourteen days each, unless said otherwise.
 - **A forward detachment** goes before a march; **bridges** are blown by engineers when the enemy comes and our own are over.
 - **What a loss costs in heart** halves for every 250 points of experience, and **a staff counts what it saw**: a post of twelve is not a company, three vague reports from one place are not three. Both found at the Westerplatte.
 
+- **Guns take their time.** A battery that has halted fires at what others see after a quarter of an hour, at a man just found after six minutes, and by a plan only
+  if there were 70 minutes (a regiment's) or 120 (a division's) to make it; otherwise with half the batteries and only at whom somebody has seen. The same for all armies. Our
+  numbers, on a scale from britishartillery.co.uk (a regiment ready 15 minutes after its last halt; quick barrages of 1942 in 60 to 80 minutes and two hours) and
+  M. Trubas in Przegląd Historyczno-Wojskowy 2011/1 (Polish batteries 50 minutes in a meeting engagement). Eight wars of 14 days: Germans −1,200 ± 1,700, Poles +2,500 ± 2,850: no change to be seen.
+- **Guns that go forward with an attack** are written and kept back (branch `combat-all`): 40 % more hours of fire, 5,100 ± 2,000 more Germans and 5,900 ± 1,700 more Poles lost. The effect
+  of shells was fitted when most guns stood too far back; both come in together, fitted on single battles.
+
 Known to be wrong: the free battle at Mokra is held in 58 % of runs, too seldom; losses of the war are above history's (about 45,000 German for the whole campaign);
-batteries do not come forward with an attack (written, branch `combat-guns`, kept back by a square that changes hands twice in test_fights); a staff does not take works
+batteries do not come forward with an attack (above); a staff does not take works
 one by one with engineers in front; `kBlood` is fitted to Mokra and not sourced.
 
 ### What the men on screen are

@@ -16,6 +16,7 @@ enum Purpose { pMen = 1, pHits, pPierce, pResult, pKind, pOverrun, pAssault, pCr
 // How far a weapon's hits on tanks fall off with distance.
 int32_t part(float v) { return int32_t(v * 4096 + 0.5f); }        // Battle::kPart
 float reach(float d) { return std::exp(-(d - 500) / 480); }
+constexpr int kLay = 15, kAnswer = 6;                           // minutes: until a battery that has halted fires at what others see; from a man found to the first shells on him. Both ours
 int machinesOf(const CompanyType& t) { return t.vehicles[0].count + t.vehicles[1].count + t.vehicles[2].count; }
 }  // namespace
 
@@ -32,7 +33,7 @@ bool armoured(const Company& c) {
 bool crewed(const Company& c) { Branch b = types[c.type].branch; return b == Branch::Artillery || b == Branch::AntiTank || b == Branch::AntiAir; }
 
 uint32_t Battle::rule(const std::string& n) {
-    static const std::pair<const char*, uint32_t> names[] = {{"gaps", Gaps}, {"patrols", Patrols}, {"works", Works}, {"wire", Wire}, {"digging", Digging}, {"woods", Woods}, {"stealth", Stealth}, {"fear", Fear}, {"ammunition", Ammunition}, {"weariness", Weariness}, {"recovery", Recovery}, {"shells", Shells}, {"racks", Racks}};
+    static const std::pair<const char*, uint32_t> names[] = {{"gaps", Gaps}, {"patrols", Patrols}, {"works", Works}, {"wire", Wire}, {"digging", Digging}, {"woods", Woods}, {"stealth", Stealth}, {"fear", Fear}, {"ammunition", Ammunition}, {"weariness", Weariness}, {"recovery", Recovery}, {"shells", Shells}, {"racks", Racks}, {"gunnery", Gunnery}};
     for (auto& [name, bit] : names) if (n == name) return bit;
     return 0;
 }
@@ -161,6 +162,7 @@ void Battle::look() {
             const Quick& q = w.quick[size_t(t.target)];
             if (std::abs(q.x - t.x) < 15000 && std::abs(q.y - t.y) < 15000) seen = std::min(450, int(t.seen) + 100), w.spotted[k] = std::max<int16_t>(w.spotted[k], 1);
         }
+        if (t.seen < 600 && seen >= 600) t.found = tick;
         t.seen = int16_t(std::clamp(seen, 0, 1000));
         w.quick[size_t(w.turn[k])].seen = t.seen;
         if (t.seen < 300 || !w.spotted[k]) continue;            // what the enemy remembers of it
@@ -223,6 +225,11 @@ Battle::Harm& Battle::harm(int j) {                            // a stray shell 
     return w.harm[size_t(s)];
 }
 
+// A battery that comes to a new place has to be laid, and to find its observers, before it can fire at what only they see. At what the
+// gunners see themselves it can fire at once. British regiments were expected to be ready a quarter of an hour after the last halt, Polish
+// ones needed fifty minutes and more in exercises (papers in docs/design.md); the quarter of an hour for all is ours.
+bool Battle::laid(const Company& c) const { return without & Gunnery || (!c.moving && tick - c.halted >= kLay); }
+
 // One company aims and fires for a minute, or for the rest of one if its target is gone: then `only` with that weapon, and
 // the ammunition is spent already.
 void Battle::aim(int i, float share, int only) {
@@ -265,7 +272,7 @@ void Battle::aim(int i, float share, int only) {
         bool busy = false;
         const int shells = ty.branch == Branch::Artillery ? 0 : ty.branch == Branch::Train ? 1 : -1;       // their store
         const float left = shells >= 0 ? float(a.ammo[shells]) / float(sim::capacity(ty, shells)) : 1, thrift = 1 + 4 * (1 - left) * (1 - left);
-        const bool serving = ty.branch == Branch::Artillery && serves(a);
+        const bool ready = ty.branch != Branch::Artillery || laid(a), serving = ty.branch == Branch::Artillery && ready && serves(a);
         uint8_t spent = 0;                                      // stores fired from this minute
         for (int g = 0; g < n; ++g) {
             const Weapon& wp = weapons[arms[g].weapon];
@@ -281,7 +288,9 @@ void Battle::aim(int i, float share, int only) {
                 if (!m.asked) m.asked = true, m.sight = sight(i, m.j), m.indirect = m.sight <= 0;
                 float s = m.sight;
                 if (m.indirect) {
-                    if (!wp.indirect || t.seen < 600 || m.d < float(wp.least)) continue;
+                    if (!wp.indirect || t.seen < 600 || m.d < float(wp.least) || !ready) continue;
+                    // Whoever sees him has to reach the guns, and they have to find the range: nothing falls in the first minutes.
+                    if (big && !(without & Gunnery) && tick - companies[size_t(m.j)].found < kAnswer && !(serving && wanted(a.side, t.x, t.y))) continue;
                     // Not onto our own.
                     if (nearby(t.x, t.y, 2200, 2200, [&](int, const Quick& f) { return f.side == uint8_t(a.side) && !(f.flags & fGone); })) continue;
                     s = companies[size_t(m.j)].moving ? 0.25f : 0.6f;
@@ -795,6 +804,7 @@ void Battle::move(int i, bool contact) {
         if (d > 1) c.faceX = int32_t(dx / d * 1000), c.faceY = int32_t(dy / d * 1000);
     }
     c.moving = v > 3;
+    if (c.moving) c.halted = tick;
     if (!contact && c.path.empty()) { ++tick, rest(c, tick - c.updated), --tick; c.moving = false; }     // arrived: settle the march
 }
 

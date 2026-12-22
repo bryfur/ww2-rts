@@ -204,7 +204,7 @@ void Battle::direct(int index, Mission m, int32_t x, int32_t y, const std::vecto
         return;                                                 // whatever it is about to do in its line goes on
     }
     h.mission = m, h.goalX = x, h.goalY = y, h.lines = lines, h.start = start, h.line = 0, h.wish = -1;
-    h.step = Headquarters::Watching, h.study = {}, h.options.clear(), h.look = tick, h.decided = -1;
+    h.step = Headquarters::Watching, h.study = {}, h.options.clear(), h.look = tick, h.decided = -1, h.gunners = -1;
 }
 
 void Battle::leave(const std::vector<int>& who) {

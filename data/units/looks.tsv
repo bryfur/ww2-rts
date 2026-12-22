@@ -157,6 +157,11 @@ heavy machine	Germany	GermanHmg08 GermanHmg GermanHmg	1938-07-01	1939-03-01
 88 mm anti-aircraft	Germany	Flak88_1936 Flak88	1937-07-12	1939-01-01
 # Slovakia's and Germany's guns. The mountain gun 36 was made from 1938 on (W); the month is assumed. The three last names are for units that carried just these; no company asks for them yet.
 heavy machine	Slovakia	SlovakHmg
+# The Breda 37 came to the troops in the course of 1938 (assumed); before it Italy had its Fiat of 1914 and the Schwarzlose taken from Austria, whose model stands for both.
+heavy machine	France	FrenchHmg
+heavy machine	United Kingdom	BritishHmg
+heavy machine	Italy	ItalianHmg	1938-01-01	
+heavy machine	Italy	SlovakHmg		1938-01-01
 lorry	Slovakia	SlovakTruck
 20 mm anti-aircraft	Slovakia	Flak20Oerlikon
 75 mm mountain	Germany	Mountain75Gebg36	1938-06-01	

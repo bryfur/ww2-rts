@@ -289,8 +289,10 @@ Coordinates of villages in these three files are from GeoNames (CC BY 4.0), whic
     memory had not reached the troops (76 mm guns stand for the last). Mixed and territorial divisions get no tank battalion and no reconnaissance battalion: ours. Mechanised corps and brigades: numbers of tanks by the establishment, companies ours. Mountain division: ours.
   - Italy: three battalions of three rifle companies and a machine-gun company, and a battery of 65/17 guns to a regiment (treccani, 1938). Nine light machine guns in a company come to enwiki's 27 in a battalion; eight heavy ones in a machine-gun company are ours, and so is that no Brixia mortars had come yet. The motorised type is built of the
     companies of 1939; no division has it on that day.
+  - Spain: the regiment's weapons by the establishment of 1934 (elgran, a forum after a book): 48 light and 24 heavy machine guns, 48 mortars of 50 mm, three of 81 mm and three guns for three battalions, of which two stood; the third lay in the arms store. Two artillery regiments to a division, 48 guns instead of our 36, and the armoured car group
+    of 28 cars: bellu36. Banderas and tabores of three rifle companies and one of machine guns: bellu36; how many of each stood in each half of Morocco is ours. The 70 mm infantry gun fights as the 75 mm one.
 
-Files of their own beside those of 1939; no program reads them yet. `tools/oob/check.py` does, with borders of 1936 laid on the map of 1939 (`LAND_1936`).
+Files of their own beside those of 1939, read by the start of 1936. `tools/oob/check.py` checks them with borders of 1936 laid on the map of 1939 (`LAND_1936`).
 
 - **Ids** are those of `units.tsv` where the formation is the same, so a division keeps its id through the years; formations of peace that vanished have new ones (`ger_g1`, `pol_ok1`, `hun_v1`, `fin_p1`). A motorised German division of 1939 (`ger_d2m`)
   is `ger_d2` in 1936. `raising.tsv` uses the ids of 1939 and gives parents in those of 1936.

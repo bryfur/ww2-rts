@@ -492,3 +492,9 @@ Italian machine-gun company, 1936	Italy	proposed	MachineGun	130	rifles:80,heavy 
 Italian Alpine company, 1936	Italy	proposed	Rifle	200	rifles:150,light machine guns:9,heavy machine guns:2		ours	235	55	0	0	ita_rifle:180 ita_lmg:9 ita_fiat14:2	Compagnia alpini	ours	75	50	
 Italian Bersaglieri machine-gun company, 1936	Italy	proposed	MachineGun	110	rifles:75,heavy machine guns:8		ours	125	0	10	20	ita_rifle:90 ita_fiat14:8	Compagnia mitraglieri bersaglieri	ours	200	45	
 Italian cavalry machine-gun squadron, 1936	Italy	proposed	Cavalry	120	rifles:75,heavy machine guns:8		ours	140	155	0	0	ita_rifle:100 ita_fiat14:8	Squadrone mitraglieri	ours	180	45	
+Spanish rifle company, 1936	Spain	proposed	Rifle	135	rifles:105,light machine guns:4,50 mm mortars:4		elgran; ours	155	8	0	0	spa_rifle:135 spa_lmg36:4 spa_50:4	Compañía de fusiles	ours	75	50	
+Spanish machine-gun company, 1936	Spain	proposed	MachineGun	130	rifles:80,heavy machine guns:8,81 mm mortars:1,75 mm infantry guns:1		elgran; ours	150	55	0	0	spa_rifle:110 spa_hot:8 spa_81:1 spa_70:1	Compañía de ametralladoras y armas de acompañamiento	ours	75	40	
+Spanish company of the Legion, 1936	Spain	proposed	Rifle	145	rifles:112,light machine guns:6,50 mm mortars:4		bellu36; ours	160	10	0	0	spa_rifle:140 spa_lmg36:6 spa_50:4	Compañía de la Legión	ours	75	50	
+Spanish company of Regulares, 1936	Spain	proposed	Rifle	140	rifles:115,light machine guns:4		bellu36; ours	155	10	0	0	spa_rifle:140 spa_lmg36:4	Compañía de Regulares	ours	75	50	
+Spanish cavalry machine-gun squadron, 1936	Spain	proposed	Cavalry	115	rifles:75,heavy machine guns:8		bellu36; ours	130	150	0	0	spa_rifle:93 spa_hot:8	Escuadrón de armas automáticas	ours	180	45	
+Spanish armoured car squadron, 1936	Spain	proposed	ArmouredCar	90		Bilbao car:14	bellu36	110	0	8	6	spa_rifle:60 spa_bilbao:14	Escuadrón de autoametralladoras	ours	400	120	

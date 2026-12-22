@@ -326,3 +326,8 @@ lefh16	10.5 cm leFH 16	Germany	field_gun		105 mm howitzers	105	replaced by the l
 k19	45 mm gun 1932 (19-K)	Soviet Union	at_gun		45 mm anti-tank guns	45		ruwiki
 ba3	BA-3, BA-6, BA-27 and BA-I	Soviet Union	carrier		BA-10	45	the older ones with the 37 mm gun	ruwiki
 ita_fiat14	Fiat 14 and Schwarzlose	Italy	mg		heavy machine guns	6.5	the conversion to the Fiat 14/35 began in 1935	itwiki; memory
+spa_lmg36	Hotchkiss 1922 and 1925	Spain	mg		light machine guns	7		elgran
+spa_hot	Hotchkiss 1914	Spain	mg		heavy machine guns	7		enwiki; memory
+spa_50	50 mm mortar Valero 1932	Spain	mortar		50 mm mortars	50		elgran
+spa_70	70 mm infantry gun Schneider	Spain	infantry_gun		75 mm infantry guns	70	taken for the 75 mm piece of the battle	memory
+spa_bilbao	Armoured car Bilbao 1932	Spain	carrier		Bilbao car	7		memory

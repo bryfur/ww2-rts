@@ -499,3 +499,9 @@ ita36_a	Italy	regiment	Alpine regiment, 1936	Reggimento alpini		ours	low
 ita36_cav	Italy	regiment	Cavalry regiment, 1936	Reggimento di cavalleria		ours	low
 ita36_bb	Italy	battalion	Bersaglieri bicycle battalion, 1936	Battaglione bersaglieri ciclisti		ours	low
 ita36_brs	Italy	regiment	Bersaglieri bicycle regiment, 1936	Reggimento bersaglieri ciclisti		ours	low
+spa36_b	Spain	battalion	Infantry battalion, 1936	Batallón de infantería		bellu36; elgran	low
+spa36_r	Spain	regiment	Infantry regiment, 1936	Regimiento de infantería		bellu36; elgran	low
+spa36_art	Spain	regiment	Light artillery regiment, 1936	Regimiento de artillería ligera		bellu36; ours	low
+spa36_cr	Spain	regiment	Cavalry regiment, 1936	Regimiento de cavalería		bellu36; ours	low
+spa36_ban	Spain	battalion	Bandera of the Legion, 1936	Bandera de la Legión		bellu36; ours	low
+spa36_tab	Spain	battalion	Tabor of Regulares, 1936	Tábor de Regulares		bellu36; ours	low

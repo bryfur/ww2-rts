@@ -3112,3 +3112,51 @@ ita36_bb	company	Italian Bersaglieri bicycle company	3			ours	low
 ita36_bb	company	Italian Bersaglieri machine-gun company, 1936	1			ours	low
 ita36_brs	support	ita_mstaff	1			ours	low
 ita36_brs	formation	ita36_bb	3			ours	low
+Spanish organic division, 1936	support	spa_div	1	staff		bellu36; ours	low
+Spanish organic division, 1936	formation	spa36_r	4			bellu36; ours	low
+Spanish organic division, 1936	formation	spa36_art	2	artillery		bellu36; ours	low
+Spanish organic division, 1936	company	Spanish engineer company	2	engineers		bellu36; ours	low
+Spanish organic division, 1936	support	spa_sig	1	signals		bellu36; ours	low
+Spanish organic division, 1936	support	spa_sup	1	services		bellu36; ours	low
+Spanish organic division, 1936	support	spa_med	1	services		bellu36; ours	low
+Spanish organic division, 1936	support	spa_oth	1	services		bellu36; ours	low
+Spanish cavalry division, 1936	support	spa_div	1	staff		bellu36; ours	low
+Spanish cavalry division, 1936	formation	spa36_cr	6	cavalry regiments		bellu36; ours	low
+Spanish cavalry division, 1936	company	Spanish armoured car squadron, 1936	2	reconnaissance		bellu36; ours	low
+Spanish cavalry division, 1936	support	spa_ab	1	artillery		bellu36; ours	low
+Spanish cavalry division, 1936	company	Spanish horse battery	3	artillery		bellu36; ours	low
+Spanish cavalry division, 1936	company	Spanish engineer company	1	engineers		bellu36; ours	low
+Spanish cavalry division, 1936	support	spa_sig	1	signals		bellu36; ours	low
+Spanish cavalry division, 1936	support	spa_med	1	services		bellu36; ours	low
+Spanish Moroccan district, 1936	support	spa_div	1	staff		bellu36; ours	low
+Spanish Moroccan district, 1936	formation	spa36_ban	3	rifle battalions		bellu36; ours	low
+Spanish Moroccan district, 1936	formation	spa36_tab	8	rifle battalions		bellu36; ours	low
+Spanish Moroccan district, 1936	formation	spa36_b	3	battalions		bellu36; ours	low
+Spanish Moroccan district, 1936	support	spa_rgt	3	battalions		bellu36; ours	low
+Spanish Moroccan district, 1936	company	Spanish cavalry squadron	3	cavalry regiments		bellu36; ours	low
+Spanish Moroccan district, 1936	company	Spanish field battery	3	artillery		bellu36; ours	low
+Spanish Moroccan district, 1936	company	Spanish howitzer battery	3	artillery		bellu36; ours	low
+Spanish Moroccan district, 1936	company	Spanish engineer company	1	engineers		bellu36; ours	low
+Spanish Moroccan district, 1936	support	spa_sup	1	services		bellu36; ours	low
+Spanish Moroccan district, 1936	support	spa_med	1	services		bellu36; ours	low
+Spanish island command, 1936	support	spa_rgt	1	regiments		bellu36; ours	low
+Spanish island command, 1936	formation	spa36_b	4	rifle battalions		bellu36; ours	low
+Spanish island command, 1936	company	Spanish field battery	3	artillery		bellu36; ours	low
+Spanish island command, 1936	company	Spanish engineer company	1	engineers		bellu36; ours	low
+spa36_b	support	spa_bn	1			bellu36; elgran	low
+spa36_b	company	Spanish rifle company, 1936	4			bellu36; elgran	low
+spa36_b	company	Spanish machine-gun company, 1936	1			bellu36; elgran	low
+spa36_r	support	spa_rgt	1	regiments		bellu36; elgran	low
+spa36_r	formation	spa36_b	2	rifle battalions		bellu36; elgran	low
+spa36_art	support	spa_ar	1			bellu36; ours	low
+spa36_art	formation	spa_ab1	1			bellu36; ours	low
+spa36_art	formation	spa_ab3	1			bellu36; ours	low
+spa36_cr	support	spa_bn	1			bellu36; ours	low
+spa36_cr	company	Spanish cavalry squadron	4			bellu36; ours	low
+spa36_cr	company	Spanish cavalry machine-gun squadron, 1936	1			bellu36; ours	low
+spa36_ban	support	spa_bn	1			bellu36; ours	low
+spa36_ban	company	Spanish company of the Legion, 1936	3			bellu36; ours	low
+spa36_ban	company	Spanish machine-gun company, 1936	1			bellu36; ours	low
+spa36_tab	support	spa_bn	1			bellu36; ours	low
+spa36_tab	company	Spanish company of Regulares, 1936	3			bellu36; ours	low
+spa36_tab	company	Spanish machine-gun company, 1936	1			bellu36; ours	low

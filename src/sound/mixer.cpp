@@ -2,8 +2,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
-#if defined(__SSE__)
-#include <xmmintrin.h>
+#if defined(__SSE2__)
+#include <emmintrin.h>
 #endif
 
 namespace sound {
@@ -13,6 +13,26 @@ constexpr size_t kBattle = size_t(Bus::Battle);
 // Troops and men share the battle's way: they stand still with it, echo with it, and the ear gets used to all of them at once.
 constexpr size_t wayOf(Bus b) { return b == Bus::Troops || b == Bus::Voices ? kBattle : size_t(b); }
 float toward(float a, float b, float seconds) { return b + (a - b) * std::exp(-kDt / seconds); }
+// Reading between the samples of a sound kept at fewer than 48,000 a second: twelve neighbours, by a windowed sinc. With two,
+// what lies above its own half rate would come back mirrored.
+constexpr int kTaps = 12, kPhases = 256;
+struct Between {
+    alignas(16) float h[kPhases + 1][kTaps];
+    Between() {
+        for (int p = 0; p <= kPhases; ++p) {
+            double sum = 0, v[kTaps];
+            for (int k = 0; k < kTaps; ++k) {
+                const double t = double(k - kTaps / 2 + 1) - double(p) / kPhases, x = t * 3.14159265358979, w = t / (kTaps / 2);
+                double s = 1, u = 1;
+                const double b = 5.0 * std::sqrt(std::max(0.0, 1 - w * w));
+                for (int n = 1; n < 25; ++n) u *= b / (2 * n) * b / (2 * n), s += u;
+                v[k] = (std::fabs(x) < 1e-9 ? 1 : std::sin(x) / x) * s, sum += v[k];
+            }
+            for (int k = 0; k < kTaps; ++k) h[p][k] = float(v[k] / sum);
+        }
+    }
+};
+const Between between;
 }  // namespace
 
 Mixer::Mixer(const Bank& bank) : bank_(bank) {
@@ -140,7 +160,7 @@ void Mixer::mix(Voice& v, float* bus, float* wet, double clock) {
     v.cut = h.cut;
     if (h.gl + h.gr + v.gl + v.gr < 2e-5f && !fresh) {          // inaudible: only keep time
         if ((v.dying || v.p.gain <= 0) && v.id && v.gain < 1e-3f) { v.sound = nullptr; return; }
-        v.gl = h.gl, v.gr = h.gr, v.send = h.send, v.dl = h.dl, v.dr = h.dr, v.at += double(kBlock) * double(v.rate);
+        v.gl = h.gl, v.gr = h.gr, v.send = h.send, v.dl = h.dl, v.dr = h.dr, v.at += double(kBlock) * double(v.rate) * v.sound->step;
         if (v.at >= size) { if (v.sound->loop) v.at = std::fmod(v.at, size); else v.sound = nullptr; }
         return;
     }
@@ -157,19 +177,46 @@ void Mixer::mix(Voice& v, float* bus, float* wet, double clock) {
         float a = i >= 0 && i < n ? float(s[i]) : 0, b = j >= 0 && j < n ? float(s[j]) : 0;
         return (a + (b - a) * f) * unit;
     };
+    auto fine = [&](double p) {
+        int i = int(std::floor(p));
+        const float* h = between.h[int((p - i) * kPhases + 0.5)];
+        i -= kTaps / 2 - 1;
+        int16_t edge[kTaps];
+        const int16_t* q = s + i;
+        if (i < 0 || i + kTaps > n) {
+            for (int k = 0; k < kTaps; ++k) { int j = i + k; if (loop) j = (j % n + n) % n; edge[k] = j >= 0 && j < n ? s[j] : int16_t(0); }
+            q = edge;
+        }
+#if defined(__SSE2__)
+        __m128 sum = _mm_setzero_ps();
+        for (int k = 0; k < kTaps; k += 4) {
+            const __m128i w = _mm_loadl_epi64(reinterpret_cast<const __m128i*>(q + k));
+            sum = _mm_add_ps(sum, _mm_mul_ps(_mm_cvtepi32_ps(_mm_srai_epi32(_mm_unpacklo_epi16(w, w), 16)), _mm_load_ps(h + k)));
+        }
+        alignas(16) float four[4];
+        _mm_store_ps(four, sum);
+#else
+        float four[4] = {};
+        for (int k = 0; k < kTaps; k += 4) for (int c = 0; c < 4; ++c) four[c] += float(q[k + c]) * h[k + c];
+#endif
+        return (four[0] + four[1] + four[2] + four[3]) * unit;
+    };
+    const double ear = v.sound->step, end = size + 30 * ear + (ear < 1 ? kTaps / 2 : 0);
     float l1 = v.l1, l2 = v.l2, r1 = v.r1, r2 = v.r2;
     double at = v.at;
     for (size_t i = from; i < kBlock; ++i) {
         v.gl += sl, v.gr += sr, v.dl += sd, v.dr += se, v.send += ss;
-        float l = read(at - double(v.dl)), r = read(at - double(v.dr));
+        float l, r;
+        if (ear < 1) l = fine(at - double(v.dl) * ear), r = v.dl == v.dr ? l : fine(at - double(v.dr) * ear);
+        else l = read(at - double(v.dl)), r = v.dl == v.dr ? l : read(at - double(v.dr));
         l1 += (l - l1) * cut, l2 += (l1 - l2) * cut, r1 += (r - r1) * cut, r2 += (r1 - r2) * cut;
         bus[i * 2] += l2 * v.gl, bus[i * 2 + 1] += r2 * v.gr;
         wet[i] += (l2 + r2) * v.send;
-        at += double(v.rate);
+        at += double(v.rate) * ear;
         if (loop && at >= size) at -= size;
     }
     v.l1 = l1, v.l2 = l2, v.r1 = r1, v.r2 = r2, v.at = at;
-    if ((v.dying && !v.id) || (!loop && at >= size + 30) || (v.id && v.gain < 1e-4f && (v.dying || v.p.gain <= 0))) v.sound = nullptr;
+    if ((v.dying && !v.id) || (!loop && at >= end) || (v.id && v.gain < 1e-4f && (v.dying || v.p.gain <= 0))) v.sound = nullptr;
 }
 
 // Eight delay lines feeding each other through a Hadamard matrix, duller at every turn.
@@ -271,7 +318,7 @@ void Mixer::block(float* out) {
 }
 
 void Mixer::render(float* out, size_t frames) {
-#if defined(__SSE__)
+#if defined(__SSE2__)
     const unsigned csr = _mm_getcsr();
     _mm_setcsr(csr | 0x8040);                                   // numbers too small to hear are zero, and quick
 #endif
@@ -281,7 +328,7 @@ void Mixer::render(float* out, size_t frames) {
         std::memcpy(out, carry_ + (kBlock - carried_) * 2, n * 2 * sizeof(float));
         out += n * 2, frames -= n, carried_ -= n;
     }
-#if defined(__SSE__)
+#if defined(__SSE2__)
     _mm_setcsr(csr);
 #endif
 }

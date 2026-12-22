@@ -883,6 +883,35 @@ DEATH = re.compile(r"\b(?:[Kk]illed(?: himself)?|[Dd]ied|[Hh]anged|[Ee]xecuted|[
 OTHERS = re.compile(r"\b(were|men|prisoners|hostages|civilians|people|Jews|Poles|troops|soldiers|division|corps|defenders|villagers)\b[^.;:]*$")
 
 
+MARKS = ("convicted", "acquitted", "charged", "overturned")
+# Who decided: a court, or a body that keeps an official list. Without one of these words in the note, and a year, there is no mark.
+BODY = re.compile(r"\b([Cc]ourts?|[Tt]ribunal|Trial|[Cc]ommission|CROWCASS|British government)\b")
+VERDICT = {"convicted": r"sentenced to|years|\blife\b|death", "acquitted": r"acquitted", "charged": r"[Cc]harged|[Ll]isted|\blist\b|named|Named|indictment|decided",
+           "overturned": r"annulled|cleared|not confirm"}
+CRIME = re.compile(r"murder|massacre|war crim|hostage|Jew|\b(?:had|have|be|ordered)\b[^.;]*\bshot\b|reprisal|to shoot|commissars|camps? at|into camps|gas used", re.I)
+GUIDES = {"wikidata", "enwiki", "dewiki", "frwiki", "itwiki", "eswiki", "ruwiki", "plwiki", "fiwiki", "skwiki", "niehorster", "niehorster_org", "generalsdk"}      # dates and careers, or encyclopaedias
+
+
+def mark_wrong(r):
+    """What a row says of crimes: only a court's or an official body's word is a mark, and it is in the note with its date; nothing of it from memory."""
+    out, mark, src = [], r["war_crimes"], [s.split(" ")[0] for s in r["source"].split(",")]
+    if mark and mark not in MARKS:
+        return [f"war_crimes {mark!r} is none of {', '.join(MARKS)}"]
+    said = r["note"].split("War crimes: ", 1)[1] if "War crimes: " in r["note"] else ""
+    if mark:
+        if not said:
+            out.append(f"{mark}, but the note has no 'War crimes: '")
+        elif not (any(BODY.search(p) and re.search(r"\b(19|20)\d\d\b", p) for p in re.split(r"[.;] ", said)) and re.search(VERDICT[mark], said)):
+            out.append(f"{mark}, but the note does not name the court or body with the year and what it decided")
+    elif said:
+        out.append("the note says 'War crimes: ', which is for what a court or an official body decided, and there is no mark")
+    if mark and "memory" in src:
+        out.append(f"{mark} with the source memory")
+    if (mark or CRIME.search(r["note"])) and r["confidence"] == "high" and not set(src) - GUIDES - {"memory"}:
+        out.append("a crime in the note, confidence high, and no source but encyclopaedias")
+    return out
+
+
 def disagreements(r):
     """What a commander's row says against itself."""
     out = []
@@ -946,18 +975,16 @@ def check_commanders(keys):
                 errors.append(f"{w}: {k} {r[k]!r}")
         if r["born"] and not "1855" <= r["born"][:4] <= "1915" or r["died"] and r["died"] < "1939":
             errors.append(f"{w}: born {r['born']}, died {r['died']}")
-        if r["war_crimes"] not in ("", "convicted", "charged", "implicated") or r["war_crimes"] and not r["note"]:
-            errors.append(f"{w}: war_crimes {r['war_crimes']!r} without a note, or an unknown word")
         if r["confidence"] not in CONFIDENCE:
             errors.append(f"{w}: confidence {r['confidence']!r}")
-        for d in disagreements(r):
-            # The marked rows are being checked against the sources by others (21 December 2026) and are not ours to change until then.
-            (notes if r["war_crimes"] else errors).append(f"{w}: {d}" + (" (row held)" if r["war_crimes"] else ""))
+        for d in disagreements(r) + mark_wrong(r):
+            errors.append(f"{w}: {d}")
         sources_known(r, keys, w)
     for n in sorted(named - set(seen)):
         errors.append(f"commanders.tsv: nobody called {n[1]} ({n[0]})")
     print(f"{len(men)} commanders, {sum(bool(r['born']) for r in men)} with dates of life, {sum(bool(r['rank_1939'] or r['rank_1940']) for r in men)} with a rank, "
-          f"{sum(bool(r['note']) for r in men)} with a note, {sum(bool(r['war_crimes']) for r in men)} of them on war crimes")
+          f"{sum(bool(r['note']) for r in men)} with a note, "
+          + ", ".join(f"{sum(r['war_crimes'] == m for r in men)} {m}" for m in MARKS))
 
 
 def main():

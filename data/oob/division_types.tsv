@@ -33,12 +33,12 @@ German frontier guard brigade	Germany	Grenzwacht (3 Regimenter)	6000	300	60	0	0	
 German Landwehr brigade	Germany	Landwehr-Brigade	7000	1200	80	0	24	12	6	22	0	0	ours; niehorster (its units)
 German fortress garrison	Germany	Festungsbesatzung	12000	800	80	0	48	24	10	15	0	0	ours; niehorster (its units)
 German infantry division, 5th and 6th wave	Germany	Infanterie-Division 5./6. Welle	17000	5700	200	0	48	60	9	26	0	0	dewiki (Czech weapons, mortars for infantry guns); ours (numbers)
-German infantry division, 7th and 8th wave	Germany	Infanterie-Division 7./8. Welle	15500	4700	350	0	48	60	9	27	0	0	dewiki; ours (numbers)
+German infantry division, 7th and 8th wave	Germany	Infanterie-Division 7./8. Welle	15500	4700	350	0	36	48	9	27	0	0	niehorster_org; dewiki; ours (men, horses, lorries)
 German garrison division, 9th wave	Germany	Landesschützen-Division 9. Welle	8000	1000	60	0	4	6	9	20	0	0	dewiki; ours (numbers)
 German infantry division, 11th and 12th wave	Germany	Infanterie-Division 11./12. Welle	16800	4800	550	0	48	72	9	30	0	0	ours (after the 1st wave)
 German light infantry division	Germany	leichte Infanterie-Division	13000	3500	600	0	36	60	6	28	0	0	dewiki (two regiments); ours (numbers)
-German garrison division, 13th and 14th wave	Germany	bodenständige Infanterie-Division 13./14. Welle	13000	1800	150	0	36	15	9	20	0	0	dewiki (three regiments without infantry gun companies); ours (numbers)
-German panzer division, 1940 pattern	Germany	Panzer-Division 1940	13500	0	1900	220	24	50	6	120	1	1	ours
+German garrison division, 13th and 14th wave	Germany	bodenständige Infanterie-Division 13./14. Welle	13000	1800	150	0	24	15	9	20	0	0	dewiki (three regiments without infantry gun companies); niehorster_org; ours (men, horses, lorries)
+German panzer division, 1940 pattern	Germany	Panzer-Division 1940	13500	0	1900	220	36	48	6	120	1	1	niehorster_org; ours (men, lorries)
 Polish infantry division	Poland	Dywizja piechoty	16492	6939	76	0	48	27	9	35	0	0	niehorster_org
 Polish reserve division	Poland	Dywizja piechoty rezerwowa	15000	6000	40	0	36	6	9	30	0	0	niehorster_org (guns, anti-tank guns, battalions); ours (men, horses, lorries)
 Polish improvised division	Poland	Dywizja improwizowana	6000	1200	20	0	8	4	6	28	0	0	ours
@@ -62,16 +62,16 @@ Slovak infantry division	Slovakia	Pešia divízia	13000	2800	150	0	36	24	9	28	0	
 Slovak mobile group	Slovakia	Rýchla skupina	2500	0	250	20	8	8	3	80	1	0	ours
 French infantry division	France	Division d'infanterie	17500	5300	500	0	60	58	9	28	0	0	memory; ours (split and march)
 French reserve division, A	France	Division d'infanterie, série A	17000	5300	450	0	60	40	9	26	0	0	memory; ours
-French reserve division, B	France	Division d'infanterie, série B	16500	5500	350	0	60	16	9	24	0	0	memory; ours
+French reserve division, B	France	Division d'infanterie, série B	16500	5500	350	0	60	22	9	24	0	0	memory; ours
 French motorised infantry division	France	Division d'infanterie motorisée	17000	0	1700	40	60	58	9	110	1	0	memory; ours
 French North African division	France	Division d'infanterie nord-africaine	17000	5300	450	0	60	50	9	28	0	0	memory; ours
 French colonial division	France	Division d'infanterie coloniale	17000	5300	450	0	60	50	9	28	0	0	memory; ours
 French alpine division	France	Division d'infanterie alpine	16500	5000	350	0	60	40	9	25	0	0	memory; ours
-French cavalry division	France	Division de cavalerie	11000	4500	900	40	24	24	6	60	0	0	memory; ours
+French cavalry division	France	Division de cavalerie	11000	4500	900	40	24	40	6	60	0	0	memory; ours
 French light mechanised division	France	Division légère mécanique	10800	0	1600	220	36	34	7	130	1	1	memory; ours
-French armoured division	France	Division cuirassée	6500	0	1000	160	24	12	5	80	1	1	memory; ours
-French fortress sector	France	Secteur fortifié	12000	800	150	0	60	40	9	10	0	0	ours
-British infantry division	United Kingdom	Infantry division	13800	0	1500	28	72	48	10	90	1	0	memory; ours
+French armoured division	France	Division cuirassée	6500	0	1000	160	24	24	5	80	1	1	memory; ours
+French fortress sector	France	Secteur fortifié	12000	3000	150	0	60	60	9	10	0	0	ours
+British infantry division	United Kingdom	Infantry division	13800	0	1500	28	72	75	10	90	1	0	memory; ours
 British territorial division	United Kingdom	Infantry division (Territorial Army)	13800	0	1500	28	72	48	9	90	1	0	memory; ours
 British second-line division	United Kingdom	Infantry division, second line	12000	0	900	0	48	20	9	60	0	0	memory; ours
 British armoured division	United Kingdom	Armoured division	9500	0	1500	321	24	24	8	130	1	1	memory; ours
@@ -126,24 +126,24 @@ Spanish infantry division	Spain	División	12000	3000	60	0	36	12	9	25	0	0	ours
 Spanish cavalry division	Spain	División de Caballería	6000	4500	80	0	12	6	5	45	0	0	ours
 Spanish island garrison	Spain	Guarnición	15000	1000	80	0	24	6	10	15	0	0	ours
 Portuguese military region	Portugal	Região Militar (divisão)	12000	2500	80	0	36	4	9	25	0	0	ours
-German motorised infantry division, 1940 pattern	Germany	Infanterie-Division (mot.) 1940	14000	0	1600	0	48	60	7	120	1	0	ours; tessin (two regiments)
-German SS motorised division	Germany	SS-Division (mot.)	18500	0	2300	0	48	60	10	120	1	0	ours; niehorster (three regiments)
-German SS motorised brigade	Germany	SS-Brigade (mot.)	7500	0	900	0	24	24	4	110	1	0	ours
+German motorised infantry division, 1940 pattern	Germany	Infanterie-Division (mot.) 1940	14000	0	1600	18	36	48	7	120	1	0	niehorster_org; tessin; ours (men, lorries)
+German SS motorised division	Germany	SS-Division (mot.)	18500	0	2300	18	48	72	10	120	1	0	ours; niehorster (three regiments)
+German SS motorised brigade	Germany	SS-Brigade (mot.)	7500	0	900	18	24	24	4	110	1	0	ours
 German motorised brigade	Germany	Schützen-Brigade (mot.)	5500	0	800	0	8	18	4	120	1	0	ours; niehorster (its units)
 German cavalry division	Germany	Kavallerie-Division	12000	9000	500	0	24	30	8	50	0	0	ours; tessin (four regiments)
 German mountain division, 1940 pattern	Germany	Gebirgs-Division 1940	13500	3800	750	0	36	48	7	25	0	0	ours; tessin (two regiments)
 German security division	Germany	Sicherungs-Division	9000	1500	350	0	12	12	7	25	0	0	ours; tessin (its units)
-German occupation division, 15th wave	Germany	Infanterie-Division 15. Welle	8000	1200	150	0	12	12	6	22	0	0	ours; dewiki (two regiments, one battalion of guns)
+German occupation division, 15th wave	Germany	Infanterie-Division 15. Welle	8000	1200	150	0	12	0	6	22	0	0	ours; dewiki (two regiments, one battalion of guns)
 Soviet tank division, 1941	Soviet Union	Танковая дивизия 1941	10900	0	1360	375	24	12	11	110	1	1	ours; memory (establishment 11,000 men, 375 tanks)
 Soviet motorised division, 1941	Soviet Union	Моторизованная дивизия 1941	11600	0	1500	275	36	30	10	110	1	1	ours; memory (establishment 11,600 men, 275 tanks)
 Soviet rifle division, 1941	Soviet Union	Стрелковая дивизия 1941 (штат 14 483)	14483	3039	558	16	60	54	9	28	0	0	memory (establishment of 5 April 1941)
 Soviet airborne brigade	Soviet Union	Воздушно-десантная бригада	2700	0	50	0	6	12	4	30	0	0	ours
-French light cavalry division	France	Division légère de cavalerie	10500	2200	1200	24	24	24	5	70	1	0	ours; frwiki (one horsed, one motorised brigade)
+French light cavalry division	France	Division légère de cavalerie	10500	2200	1200	24	24	36	5	70	1	0	ours; frwiki (one horsed, one motorised brigade)
 French fortress division	France	Division d'infanterie de forteresse	13000	1800	200	0	36	40	8	12	0	0	ours
 French spahi brigade	France	Brigade de spahis	2300	2200	40	0	0	4	2	55	0	0	ours
-French light infantry division, June 1940	France	Division légère d'infanterie	9500	800	400	0	24	24	6	30	0	0	ours
+French light infantry division, June 1940	France	Division légère d'infanterie	9500	2200	300	0	24	36	6	30	0	0	ours
 French light chasseur division	France	Division légère de chasseurs	9500	300	400	12	12	24	6	28	0	0	ours; france1940
-Czechoslovak infantry division in France	France	Pěší divize ve Francii	11400	1500	200	0	24	20	9	25	0	0	ours
+Czechoslovak infantry division in France	France	Pěší divize ve Francii	11400	1500	200	0	24	30	9	25	0	0	ours
 Polish infantry division in France	Poland	Dywizja piechoty we Francji	16000	4500	400	0	60	48	9	28	0	0	ours
 Polish mountain brigade in France	Poland	Brygada Strzelców Podhalańskich	5000	300	100	0	0	9	4	28	0	0	ours; enwiki (four battalions, 5,000 men)
 Polish brigade in Britain	Poland	Brygada Strzelców	4500	0	250	0	12	8	4	30	0	0	ours

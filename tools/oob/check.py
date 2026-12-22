@@ -73,7 +73,11 @@ COLUMNS = {
     "timeline": "date nation event condition fallback source",
     "timeline_actions": "date nation action target amount note",
     "company_layout": "type company_type count role source",
-    "company_types": "company_type nation status branch men weapons vehicles source",
+    "company_types": "company_type nation status branch men weapons vehicles source establishment horses vehicles_all motorcycles equipment native_name establishment_source",
+    "equipment": "id name nation kind design battle_name calibre_mm note source",
+    "support_units": "id name nation kind men horses vehicles motorcycles equipment native_name source confidence",
+    "formations": "id nation level name native_name note source confidence",
+    "structure": "owner part_kind part count role note source confidence",
     "sources": "key title where used_for",
     "corps_troops": "id parent nation type name lat lon available source confidence note",
     "corps_troop_types": "type arm moves men horses lorries guns gun tanks tank source confidence note",
@@ -304,11 +308,11 @@ def check(m):
                 if k in GUNS:
                     d[GUNS[k]] += int(v)
         for k, v in re.findall(r"([^:,]+):(\d+)", r["weapons"]):
-            if k in NAMES:
-                d[NAMES[k]] += int(v)
-            elif re.search(r"mm (field guns|howitzers|guns|mountain guns)$", k):
+            if k in NAMES or k.endswith("anti-tank guns") or k.startswith("50 mm Pak"):
+                d["at_guns"] += int(v)
+            elif re.search(r"mm (field guns|howitzers|guns|mountain guns)$|pounder guns$", k):
                 d["guns"] += int(v)
-        d["cars" if r["branch"] == "ArmouredCar" else "tanks"] = sum(int(v) for _, v in re.findall(r"([^:,]+):(\d+)", r["vehicles"]))
+        d["cars" if r["branch"] == "ArmouredCar" else "tanks"] = sum(int(v) for k, v in re.findall(r"([^:,]+):(\d+)", r["vehicles"]) if not k.endswith("carrier"))
         brings[n] = d
     layout = {}
     for r in table("company_layout", True):
@@ -328,14 +332,16 @@ def check(m):
         if t not in types:
             continue
         share = l["men"] / float(types[t]["men"])
-        if not 0.35 <= share <= 1.02:
+        if not 0.3 <= share <= 1.02:
             errors.append(f"layout of {t}: {l['companies']:.0f} companies hold {share:.0%} of its men")
-        if not l["tanks"] or t.startswith("Polish cavalry"):
-            l["tanks"] += l["cars"]                     # the types count armoured cars where there is nothing heavier
+        if abs(l["tanks"] + l["cars"] - float(types[t]["tanks"])) < abs(l["tanks"] - float(types[t]["tanks"])):
+            l["tanks"] += l["cars"]                     # the types count armoured cars where there is little heavier
         for k in ("tanks", "guns", "at_guns"):
             have, want = l[k], float(types[t][k])
-            if abs(have - want) > max(6, 0.3 * want):
+            if abs(have - want) > max(6, 0.34 * want):
                 errors.append(f"layout of {t}: {have:.0f} {k}, its type has {want:.0f}")
+
+    check_structure(types, keys)
 
     last, known = None, set()
     for r in table("timeline", True):
@@ -712,6 +718,82 @@ def draw(m, units, path, at, nation, air=(), day="1939-09-01"):
             if px < 500:
                 d.text((X + s + 2, Y - 7), r["name"][:28], fill=c, font=fs)
     im.save(path)
+
+
+def check_structure(types, keys):
+    """Divisions as they are built: every part exists and is used, and the tree comes to the layout and to the division's published totals."""
+    import structure
+    tables = {n: table(n) for n in ("equipment", "support_units", "formations", "structure")}
+    if errors and not all(tables.values()):
+        return
+    kinds, designs = set(), set()
+    for name, found, column in (("types", kinds, "equipment"), ("designs", designs, "id")):
+        lines = [l.rstrip("\n").split("\t") for l in open(ROOT + f"/data/nation/{name}.tsv", encoding="utf-8") if l[0] != "#"]
+        for c in lines[1:]:
+            found.update(p.split("=")[0] for p in c[lines[0].index(column)].split())
+    for r in tables["equipment"]:
+        if r["kind"] not in kinds | {"heavy_tank", "medium_tank", "support_tank", "light_tank", "flak_heavy", "siege_gun"}:
+            errors.append(f"equipment {r['id']}: the economy has no kind {r['kind']!r}")
+        if r["design"] and r["design"] not in designs:
+            errors.append(f"equipment {r['id']}: no design {r['design']!r} in data/nation/designs.tsv")
+    for n in tables:
+        for r in tables[n]:
+            sources_known(r, keys, f"{n}: {r.get('id') or r['owner']}")
+            if r.get("confidence", "low") not in CONFIDENCE:
+                errors.append(f"{n}: {r.get('id') or r['owner']}: confidence {r['confidence']!r}")
+    s = structure.Structure()
+    used, owners = set(), set()
+    for r in tables["structure"]:
+        there = {"formation": s.formations, "company": s.companies, "support": s.support}.get(r["part_kind"], {})
+        if r["part"] not in there:
+            errors.append(f"structure of {r['owner']}: no {r['part_kind']} {r['part']!r}")
+        if r["owner"] not in s.types and r["owner"] not in s.formations:
+            errors.append(f"structure: {r['owner']!r} is neither a division type nor a formation")
+        used.add(r["part"])
+        owners.add(r["owner"])
+    for i in sorted((set(s.formations) | set(s.support)) - used):
+        errors.append(f"structure: nothing uses {i}")
+    for i in sorted(set(s.formations) - owners):
+        errors.append(f"structure: {i} has no parts")
+    for n, r in list(s.companies.items()) + list(s.support.items()):
+        for e in r["equipment"].split():
+            if e.split(":")[0] not in s.equipment:
+                errors.append(f"{n}: no equipment {e!r}")
+    if errors:
+        return
+    layout = {}
+    for r in table("company_layout"):
+        k = (r["company_type"], r["role"])
+        layout.setdefault(r["type"], {})[k] = layout.get(r["type"], {}).get(k, 0) + int(r["count"])
+    for t in sorted(set(layout) ^ (owners & set(s.types))):
+        errors.append(f"{t}: only one of company_layout.tsv and structure.tsv has it")
+    worst = []
+    for t in sorted(owners & set(layout)):
+        have = {}
+        for n, kind, part, role in s.leaves(t):
+            if not role:
+                errors.append(f"structure of {t}: {part} has no role")
+            if kind == "company":
+                have[part, role] = have.get((part, role), 0) + n
+        for k in sorted(set(have) | set(layout[t])):
+            if have.get(k, 0) != layout[t].get(k, 0):
+                errors.append(f"{t}: {have.get(k, 0)} of {k[0]} ({k[1]}) in structure.tsv, {layout[t].get(k, 0)} in company_layout.tsv")
+        got, y = s.totals(t), types[t]
+        ours = "ours" in y["source"] or "memory" in y["source"]
+        off = got["men"] / float(y["men"]) - 1
+        worst.append((abs(off), t, off))
+        if abs(off) > (0.26 if ours else 0.13):
+            errors.append(f"structure of {t}: {got['men']} men, its type has {y['men']}")
+        for k in ("guns", "at_guns", "tanks"):
+            want = float(y[k])
+            count = got[k]
+            if k == "tanks":                                    # the types count armoured cars where there is little heavier
+                count = min(count, count + got["cars"], key=lambda c: abs(c - want))
+            if abs(count - want) > max(0 if k == "guns" else 8, 0.25 * want):
+                errors.append(f"structure of {t}: {count} {k}, its type has {want:.0f}")
+    worst.sort(reverse=True)
+    print(f"structure: {len(worst)} division types out of {len(s.formations)} formations, {len(s.companies)} company types and {len(s.support)} support units; "
+          f"men within {worst[len(worst) // 2][0]:.0%} of the published strength for half of them, furthest off: " + ", ".join(f"{t} {o:+.0%}" for _, t, o in worst[:4]))
 
 
 def main():

@@ -49,12 +49,18 @@ public:
 private:
     static constexpr int N = 256;                               // cells along a sheet: a map tile of 8 km
     struct Piece { float x0, y0, x1, y1; uint8_t cls; };        // from the sheet's corner
-    struct Sheet { std::vector<int16_t> height; std::vector<uint8_t> cover; std::vector<int32_t> piece; std::vector<Piece> pieces;       // piece: the best road in a cell, or -1
-        std::vector<uint16_t> cost[2];                          // of crossing a cell; and of four in one, for the longer ways
-        std::vector<int32_t> best;                              // piece, for four in one
+    // Small enough to keep the whole front: a quarter of a megabyte.
+    struct Sheet {
+        std::vector<uint8_t> cover;
+        std::vector<uint16_t> piece;                            // the best road in a cell, or kNone
+        std::vector<Piece> pieces;
+        std::vector<uint16_t> cost, best;                       // of crossing four cells in one, for the longer ways; and their piece
     };
+    static constexpr uint16_t kNone = 65535;
+    using Heights = std::vector<int16_t>;
     std::shared_ptr<const Way> find(Point a, Point b, bool rails);
     std::shared_ptr<const Sheet> sheet(int x, int y);
+    std::shared_ptr<const Heights> heights(int x, int y);
     const Sheet& here(double x, double y, size_t& cell);
     static std::atomic<uint64_t> made_;
     map::World& world_;
@@ -62,6 +68,8 @@ private:
     std::mutex mutex_;
     struct Kept { std::shared_ptr<const Sheet> sheet; uint64_t used; };
     std::unordered_map<uint64_t, Kept> sheets_;
+    std::unordered_map<uint64_t, std::shared_ptr<const Heights>> heights_;
+    std::unordered_map<uint64_t, Point> crossroads_;            // [place, rounded]
     struct Walk { int64_t ax, ay, bx, by; bool rails; bool operator==(const Walk&) const = default; };
     struct Hash { size_t operator()(const Walk& w) const { return size_t(((uint64_t(w.ax) * 0x9e3779b97f4a7c15ull ^ uint64_t(w.ay)) * 0xbf58476d1ce4e5b9ull) ^ (uint64_t(w.bx) * 0x94d049bb133111ebull ^ uint64_t(w.by) ^ uint64_t(w.rails) << 40)); } };
     struct Found { std::shared_ptr<const Way> way; uint64_t used; };

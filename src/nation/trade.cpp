@@ -37,7 +37,7 @@ void Economy::wishes(int64_t (&want)[kAbroad][kPurses]) const {
     auto add = [&](Abroad k, int64_t n, int64_t free) { want[k][Free] += part(n, free), want[k][Clearing] += n - part(n, free); };
     for (size_t i = 0; i < D.routes.size(); ++i) if (running(int(i))) {
         auto& r = D.routes[i];
-        add(classOf(r.mat), mul(part(r.month[date.month - 1], r.scale.at.empty() ? 1000 : r.scale(month)), r.price, 1000000), r.free);     // kg by RM a tonne: thousands
+        add(classOf(r.mat), mul(part(part(r.month[date.month - 1], ordered(r.mat)), r.scale.at.empty() ? 1000 : r.scale(month)), r.price, 1000000), r.free);     // kg by RM a tonne: thousands
     }
     // Who has work again buys, and works that run need metals and fibres.
     const int64_t trade = peace_.people + mul(D.get("abroad_grows"), std::max<int64_t>(0, D.get("idle") - peace_.idle), std::max<int64_t>(1, D.get("idle")));
@@ -103,6 +103,12 @@ int64_t Economy::met(Abroad k) const {
 int64_t Economy::bought(const Route& r) const {
     if (!peace_.on) return 1000;
     const auto& g = peace_.got[classOf(r.mat)];
-    return part(g[Free], r.free) + part(g[Clearing], 1000 - r.free);
+    return part(part(g[Free], r.free) + part(g[Clearing], 1000 - r.free), ordered(r.mat));
+}
+// Half a year of use in store is prudence; nobody spends the last of his currency on a second year. Ours.
+int64_t Economy::ordered(Mat m) const {
+    if (months_.empty()) return 1000;
+    const int64_t half = months_.back().used[m] * 6;
+    return half > 0 ? std::clamp<int64_t>(2000 - mul(1000, stock_[m], half), 0, 1000) : 1000;
 }
 }  // namespace nation

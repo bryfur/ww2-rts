@@ -12,6 +12,7 @@ clocks; only `load.cpp` reads files, and the sheet on screen is in `src/nation/l
     out/economy --set floor.tanks=120        hold a decision from the first day; --keys lists them all
     out/economy --fit                        find again the shares that follow history (rewrites the rows marked `fit` in choices_history.tsv)
     out/economy --start 1936-01-01           begin in peace, and go on into the war
+    out/economy --start 1936-01-01 --wait 1938-11-01 --orders 11   nothing of history after that day: Germany waits, and orders divisions each autumn
     out/test_economy                         the checks
     out/ww2, then tap E                      the sheet; WW2_ECONOMY=1940-06:1 opens it at a month and page, for pictures
 
@@ -89,12 +90,15 @@ when its `start.tsv` has an `exchange`. The plants, people and rules are the sam
 
 Rows `war.KEY` of `start.tsv` take the place of KEY with mobilisation: rationing, blockade stocks, the needs of the forces.
 
-**What was robbed from Jews is in no sum here.** The real budget had it and the report says so; imports of 1938 are 11 % too low in the run, and that may be why.
+**What was robbed from Jews is in no sum here.** The real budget had it and the report says so; imports of 1938 are 9 % too low in the run, and that may be why.
 
-By history's decisions, 1936 to 1938 come within 10 % for steel, exports, imports (1938: -11 %), aircraft and the cost of the forces; the ore dug in 1938 is 14 % too much. The mean of the unemployed is 6 % too high in 1936 and 14 % too low in 1937: the winters
+By history's decisions, 1936 to 1938 come within 10 % for steel, exports, imports (1938: -9 %), aircraft and the cost of the forces; the ore dug in 1938 is 14 % too much. The mean of the unemployed is 6 % too high in 1936 and 14 % too low in 1937: the winters
 are too mild. The bridge of `docs/prewar.md`: on 1 October 1938 46 divisions (46), 2,607 tanks (2,608), 2,850 combat aircraft (3,194); on 1 September 1939 105 divisions (103), 3.83 million men (3.74), 2,030,000 t of steel a month (1,975,000), 970,000 t of
 ammunition (1,154,000), tanks by model within 17 %. Nothing was pulled at the end: what was wrong was a rule (hands in the chemical works were measured by the works of 1936). Going on into the war without a new fit it makes 97 % of the other start's steel in 1940
 and 90 % in 1942, tanks 95 and 87, aircraft 92 and 86.
+
+**Who waits** (`--wait 1938-11-01`): free currency stays at the floor where it has been since 1936, and exports fall from 430 to 330 million RM a month as prices rise. From September 1938 to September 1941 steel goes from 1,955,000 to 1,800,000 t a month, for
+want of hands and not of ore; civilian life from 85 to 74 of 100, for want of food and fibres from abroad; and eleven divisions ordered each autumn give 67 where conquest and call-up gave 105. It wears down, it does not break.
 
 `might()` is Germany as others see it, and `powers.tsv` what the others had, 1933 to 1939: for the governments of `src/states`, whose alarm and programmes turn on it.
 

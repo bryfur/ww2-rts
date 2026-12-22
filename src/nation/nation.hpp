@@ -382,6 +382,7 @@ private:
     void wishes(int64_t (&want)[kAbroad][kPurses]) const;      // trade.cpp
     void tradeMonth(int month);
     int64_t bought(const Route& r) const;
+    int64_t ordered(Mat m) const;               // thousandths of a route's goods that are ordered at all: less when the stores are full
     int64_t met(Abroad k) const;                // thousandths of what was wanted, over both purses
     int64_t reached_[kLands] = {};              // the most that was ever held of each land, thousandths
     int64_t taken(int month) const;             // foreign workers and prisoners in Germany

@@ -7,6 +7,8 @@
 //   out/economy --set KEY=VALUE     hold a decision at a value from the first day (repeatable);  --from YYYY-MM-DD  from that day
 //   out/economy --conference        the steel conference of every quarter: what each office asks, gets and cannot do
 //   out/economy --start 1936-01-01  begin there, with the files of data/nation/1936-01-01
+//   out/economy --wait YYYY-MM-DD   from that day on nothing of history comes any more, no war and no new decision: Germany waits;
+//                                   --orders N: with it, N infantry divisions more every autumn
 //   out/economy --until YYYY-MM-DD  stop early;  --keys  list what can be decided;  --data DIR
 //   out/economy --fit               look for the shares of steel and floor that follow history, and write them to choices_history.tsv
 #include "nation/compare.hpp"
@@ -42,7 +44,7 @@ void shopTable(const Economy& e) {
 int main(int argc, char** argv) {
     std::string folder = findData(argv[0]), only, series, start = "1939-09-01";
     bool report = false, rows = false, look = false, keys = false, shops = false, steel = false;
-    int until = dayOf({1945, 5, 8}), from = 0;
+    int until = dayOf({1945, 5, 8}), from = 0, wait = 1 << 30, orders = 0;
     std::vector<std::pair<std::string, int64_t>> held;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
@@ -59,6 +61,8 @@ int main(int argc, char** argv) {
         else if (a == "--start") start = next();
         else if (a == "--until") { if (!readDate(next(), until)) { std::fprintf(stderr, "bad date\n"); return 2; } }
         else if (a == "--from") { if (!readDate(next(), from)) { std::fprintf(stderr, "bad date\n"); return 2; } }
+        else if (a == "--wait") { if (!readDate(next(), wait)) { std::fprintf(stderr, "bad date\n"); return 2; } }
+        else if (a == "--orders") orders = std::atoi(next().c_str());
         else if (a == "--set") {
             std::string s = next();
             size_t eq = s.find('=');
@@ -72,6 +76,11 @@ int main(int argc, char** argv) {
     for (auto& h : held) { Policy p; if (!set(p, *f.data, h.first, h.second)) { std::fprintf(stderr, "unknown decision %s; --keys lists them\n", h.first.c_str()); return 2; } }
     if (keys) { for (auto& k : list(f.start, *f.data)) std::printf("%s\t%lld\n", k.first.c_str(), static_cast<long long>(k.second)); return 0; }
     if (look) return fit(folder, f) ? 0 : 1;
+    if (wait < 1 << 30) {                                       // what trade and markets brought until then they go on bringing: the curves of the last month of peace
+        std::erase_if(f.events, [&](auto& c) { return c.day >= wait; }), std::erase_if(f.choices, [&](auto& c) { return c.day >= wait; });
+        const int infantry = f.data->type("infantry");
+        for (int y = dateOf(wait).year; orders > 0 && infantry >= 0 && y < 1946; ++y) if (const int d = dayOf({y, 8, 1}); d >= wait) f.choices.push_back({d, "raise." + f.data->types[size_t(infantry)].id, orders, "ours", ""});
+    }
 
     Economy e = run(f, until, [&](Economy& x) { if (x.today() >= from) for (auto& h : held) set(x.policy, *f.data, h.first, h.second);
         if (steel && quarterBegins(x.today())) {

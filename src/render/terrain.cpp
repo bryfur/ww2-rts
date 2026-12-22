@@ -151,7 +151,7 @@ void Terrain::work() {
         const auto level = int(key >> 48);
         const auto x = uint32_t(key & 0xffffff), y = uint32_t(key >> 24 & 0xffffff);
         const uint32_t made = world_->changes(level, x, y);     // before it is read: what changes meanwhile makes it anew
-        world_->load(level, x, y, *t);
+        world_->drawn(level, x, y, *t);
         render::Planted planted;
         if (planting_ && !t->things.empty()) planting_->sort(*t, planted);
         std::lock_guard l(mutex_);

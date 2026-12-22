@@ -29,6 +29,22 @@ int main(int, char** argv) {
         return c;
     };
     const Campaign peace = begin("1936-01-01");
+    {   // Works stand from the year in which they were built.
+        double x, y;
+        auto at_ = [&](const Campaign& c, double lon, double lat) { map::project(lon, lat, x, y); return c.fort(c.ground->cellAt(x, y)); };
+        const Campaign late = begin("1939-09-01");
+        const int before = at_(peace, 7.35, 49.24), then = at_(late, 7.35, 49.24);
+        check(before == 0 && then == 70 && at_(peace, 6.35, 49.38) == 85, "no Westwall on the Saar in January 1936, but the Maginot Line: strength in 1939", then);
+        check(at_(peace, 16.95, 50.15) < 5 && at_(late, 16.95, 50.15) == 0, "Czechoslovakia has begun with its own, and in 1939 there is nobody in them", at_(peace, 16.95, 50.15));
+        Campaign c = peace;
+        c.cabinets = {}, c.hour = calendar::dayOf(1938, 9, 1) * 24;
+        c.step(), c.hour = calendar::dayOf(1938, 9, 28) * 24 - 1, c.step();
+        check(at_(c, 16.95, 50.15) >= 50 && at_(c, 7.35, 49.24) > 15 && at_(c, 7.35, 49.24) < 50, "at the end of September 1938 those are ready and the Westwall is not: strength", at_(c, 7.35, 49.24));
+        Campaign d = peace;
+        d.cabinets = {};
+        const bool read = d.load(c.save());
+        check(read && at_(d, 7.35, 49.24) == at_(c, 7.35, 49.24), "a war read from a file has the works of its day", at_(d, 7.35, 49.24));
+    }
     for (auto [a, b] : {std::pair{"Germany", "Poland"}, {"Germany", "Czechoslovakia"}, {"Italy", "Yugoslavia"}, {"Soviet Union", "Poland"}, {"Hungary", "Czechoslovakia"}}) {
         Campaign c = peace;
         c.cabinets = {};                                        // only the staffs: no government gives way or comes in

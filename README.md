@@ -71,6 +71,7 @@ faster machine; there, `ssh bryan-ld` and `WW2_DATA=/mnt/games/ww2-data/map40 ou
     out/ww2 --size 1280x720 --play tools/dev/war-test.txt       # the same for the war above the battles
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/desk-test.txt    # front page, saved wars, decisions of state; an empty folder
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/choose-test.txt  # every country from the front page, in both starts
+    out/ww2 --companies --play tools/dev/bridge-test.txt        # charges at a bridge: laid, held back and fired
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/paper-test.txt   # Poland to its end, and the papers after it
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/record-test.txt  # the monthly record, read and put away; an older save opened
     WW2_SAVES=shots/saves out/ww2 --front --play tools/dev/crisis-test.txt  # a crisis between governments on the desk, and how a war is told

@@ -5,17 +5,19 @@
 #           country is occupied; its government may go abroad. nothing: he wants the whole country and offers nothing, so it is fought to the end
 # after     days of war before he is content with it
 # price     the firmness, in points, below which it asks. A province costs less pride than a country, so for that it asks sooner. Ours
-victor	loser	kind	question	after	price	reason
-DE	PL	nothing		0	0	Berlin and Moscow had divided the country between them before the war, and would not let a government in Warsaw live. Warsaw and Modlin gave up as towns
-SU	PL	nothing		0	0	The same
-SU	FI	title	karelia	60	60	Moscow wanted a government of its own in Helsinki until 29 January 1940, two months after the attack; then it let Stockholm know that it would talk. Peace on 12 March 1940
-SU	RO	title	bessarabia	0	60	What was asked for and no more. Ours; history knew no such war
-HU	RO	title	transylvania	0	60	The same
-BG	RO	title	dobruja	0	60	The same
-HU	CZ	title	southslovakia	0	60	The same
-PL	CZ	title	teschen	0	60	The same
-DE	LT	title	memel	0	60	The same
-DE	SU	nothing		0	0	A war against the people of that country, planned as such
-DE	FR	truce		0	45	Asked for on 17 June 1940, signed on 22 June. Berlin was content with it so that the fleet and the empire did not go on fighting from Africa
-IT	FR	truce		0	45	24 June 1940
-*	*	arms		0	30	The Netherlands on 14 May 1940, Belgium on the 28th, Norway on 10 June; Yugoslavia on 17 April 1941, the Greek armies on the 20th to 23rd
+# bound, less  facts that make it harder to ask, and by how many points: the word given to an ally not to make peace alone. Ours
+victor	loser	kind	question	after	price	bound	less	reason
+*	DE	nothing		0	0			Berlin asked nobody for terms before the country was taken, in May 1945. Whoever leads it fights on; so it was before there was this table
+DE	PL	nothing		0	0			Berlin and Moscow had divided the country between them before the war, and would not let a government in Warsaw live. Warsaw and Modlin gave up as towns
+SU	PL	nothing		0	0			The same
+SU	FI	title	karelia	60	60			Moscow wanted a government of its own in Helsinki until 29 January 1940, two months after the attack; then it let Stockholm know that it would talk. Peace on 12 March 1940
+SU	RO	title	bessarabia	0	60			What was asked for and no more. Ours; history knew no such war
+HU	RO	title	transylvania	0	60			The same
+BG	RO	title	dobruja	0	60			The same
+HU	CZ	title	southslovakia	0	60			The same
+PL	CZ	title	teschen	0	60			The same
+DE	LT	title	memel	0	60			The same
+DE	SU	nothing		0	0			A war against the people of that country, planned as such
+DE	FR	truce		0	45	nopeacealone	15	Asked for on 17 June 1940, signed on 22 June. Berlin was content with it so that the fleet and the empire did not go on fighting from Africa
+IT	FR	truce		0	45	nopeacealone	15	24 June 1940
+*	*	arms		0	30			The Netherlands on 14 May 1940, Belgium on the 28th, Norway on 10 June; Yugoslavia on 17 April 1941, the Greek armies on the 20th to 23rd

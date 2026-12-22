@@ -189,7 +189,7 @@ int main(int argc, char** argv) {
             for (size_t i = 0; i < q.planes.size(); ++i) {
                 const auto& p = q.planes[i];
                 ++planes, barred += chart.barred(p.stand.x, p.stand.y);
-                for (size_t k = i + 1; k < q.planes.size(); ++k) close += std::hypot(q.planes[k].stand.x - p.stand.x, q.planes[k].stand.y - p.stand.y) < 17;
+                for (size_t k = i + 1; k < q.planes.size(); ++k) close += std::hypot(q.planes[k].stand.x - p.stand.x, q.planes[k].stand.y - p.stand.y) < (deploy::span(q.planes[k].name) + deploy::span(p.name)) / 2 + 2;
                 walls += chart.cover(p.stand.x, p.stand.y) == sim::Buildings || chart.cover(p.stand.x, p.stand.y) == sim::Water;
                 deploy::Flown f, was;
                 const double dawn = double(c.hour / 24) * 86400;

@@ -18,7 +18,7 @@ std::string thousands(int64_t n) {
 static std::string about(int64_t n) { return n < 100 ? "few" : "about " + thousands(n < 5000 ? (n + 50) / 100 * 100 : (n + 500) / 1000 * 1000); }       // of the enemy, one never knows it to the man
 static bool starts(const std::string& s, const std::string& w) { return s.compare(0, w.size(), w) == 0; }
 
-static std::string bare(std::string s) { if (size_t i = s.find(" ("); i != std::string::npos) s.resize(i); return s; }        // the sign shows the wheels
+static std::string bare(std::string s) { if (size_t i = s.find(" ("); i != std::string::npos && s.back() == ')') s.resize(i); return s; }        // the sign shows the wheels
 // "Polish 15th Infantry Division": their numbers are the same as ours.
 static std::string people(const std::string& nation) {
     for (auto [a, b] : {std::pair{"Poland", "Polish"}, {"France", "French"}, {"United Kingdom", "British"}, {"Soviet Union", "Soviet"}, {"Slovakia", "Slovak"}, {"Belgium", "Belgian"}, {"Netherlands", "Dutch"}, {"Norway", "Norwegian"}, {"Denmark", "Danish"}, {"Italy", "Italian"}, {"Finland", "Finnish"}, {"Romania", "Romanian"}, {"Yugoslavia", "Yugoslav"}, {"Greece", "Greek"}, {"Hungary", "Hungarian"}})
@@ -136,7 +136,7 @@ static bool concerns(const Campaign& c, uint8_t me, const Event& e) {
     switch (e.what) {
     case Event::War: case Event::Fallen: case Event::Demand: return true;
     case Event::TownFalls: return e.weight >= 2 || (e.other && c.enemies(me, e.other));
-    case Event::Sea: case Event::Raid: return e.weight >= 2 || (foe && !third);
+    case Event::Sea: case Event::Raid: return e.weight >= (foe || c.friends(me, e.nation) ? 2 : 3) || (foe && !third);        // of strangers' ships only the great ones
     case Event::Note: return e.cell < 0 || foe;                 // word of a government, not of a bridge
     case Event::Lost: case Event::Interned: return foe || (e.weight && c.friends(me, e.nation));
     default: return foe;
@@ -158,12 +158,13 @@ void Ui::hear(app::Game& g, const Event& e) {
     }
     const bool ours = c.friends(me, e.nation), foe = c.enemies(me, e.nation);
     int kind = -1;
+    bool told = false;                                          // a slip, and the clock goes on
     switch (e.what) {
-    case Event::War: n.weight = 3, n.mark = e.other == me ? 2 : 0, kind = e.other == me || (!ours && c.enemies(me, e.other)) ? WarDeclared : -1; break;       // wars among others go into the diary only
+    case Event::War: n.weight = 3, n.mark = e.other == me ? 2 : 0, kind = e.other == me || (!ours && c.enemies(me, e.other)) ? WarDeclared : -1, told = kind < 0 && e.nation != me && !c.war(me) && idOf(c, me) != "DE"; break;       // wars among others go into the diary only, but whoever is at peace himself is told
     case Event::TownFalls: n.mark = ours ? 1 : foe ? 2 : 0, kind = ours ? TownTaken : foe ? TownLost : -1; break;
     case Event::Lost: case Event::Interned:
         n.mark = ours ? 2 : foe ? 1 : 0, kind = e.nation == me ? FormationLost : foe ? EnemyLost : -1;
-        if (!ours && e.unit >= 0) if (const std::string who = people(whose); t.find(who) == std::string::npos) t = who + " " + t;       // their numbers are the same as ours
+        if (e.nation != me && e.unit >= 0) if (const std::string who = people(whose); t.find(who) == std::string::npos) t = who + " " + t;       // their numbers are the same as ours
         break;
     case Event::FallsBack: case Event::Stuck: n.mark = 2; break;
     case Event::Fallen: n.mark = foe ? 1 : 2, t = whose + " lays down its arms"; break;
@@ -218,6 +219,7 @@ void Ui::hear(app::Game& g, const Event& e) {
     if (e.what == Event::War || e.what == Event::Note) {
         for (const char* w : {"United Kingdom", "Soviet Union", "Netherlands"}) for (size_t i = 0; (i = t.find(w, i)) != std::string::npos; i += 5) if (i < 4 || (t.compare(i - 4, 4, "the ") && t.compare(i - 4, 4, "The "))) t.insert(i, i ? "the " : "The ");
     }
+    if (e.what == Event::Note && e.cell < 0 && e.nation != me && !whose.empty() && t.find(whose) == std::string::npos && t.find(people(whose)) == std::string::npos) t = whose + ": " + t;       // whose law it is
     n.text = why.empty() ? t : t + ". " + why;
     if (g.front && t.find(": the record is on the page") != std::string::npos) return;       // it comes as a paper, record.cpp
     if (e.what == Event::Arrives && t.find(" flies supplies to ") != std::string::npos) return;       // every morning, by every group: that is the air force's paper, not the diary
@@ -225,6 +227,7 @@ void Ui::hear(app::Game& g, const Event& e) {
     if (n.mark == 2 && n.weight > 1 && aloft_) sound::play(sound::Cue::Telephone);
     else if (n.weight > 1 && aloft_ && c.hour - e.hour < 24) typed();
     if (kind >= 0) warHappens(g, WarHappening(kind), t, n.at, why);
+    else if (told) call(g, t, why, n.at), sound::play(sound::Cue::Telegram);
 }
 
 void Ui::warHappens(app::Game& g, WarHappening k, const std::string& text, Spot at, const std::string& why) {
@@ -533,6 +536,7 @@ void Ui::armySheet(Paint& p, app::Game& g) {
         while (h >= 0 && c.hqs[size_t(h)].level < 2) h = c.hqs[size_t(h)].parent;
         open = h;
     }
+    bool alone = false;
     auto child = [&](int parent, int level, int depth, auto&& self) -> void {
         for (size_t i = 0; i < c.hqs.size(); ++i) {
             const Hq& q = c.hqs[i];
@@ -540,11 +544,15 @@ void Ui::armySheet(Paint& p, app::Game& g) {
             const size_t at = rows.size();
             rows.push_back({int(i), depth});
             if (under(g, int(i)).empty()) { rows.resize(at); continue; }                         // dissolved, or not formed yet
-            if (q.level == 3) self(int(i), 2, depth + 1, self);
+            if (q.level == 3) { self(int(i), 2, depth + 1, self); if (rows.size() == at + 1 && (alone || int(i) == open)) self(int(i), 1, depth + 1, self); }       // without armies: its corps
             else if (int(i) == open) self(int(i), 1, depth + 1, self);
         }
     };
     child(-1, 2, 0, child);
+    if (rows.size() == 1) {                                     // all its corps are under the ministry, as before a war
+        alone = true, open = open < 0 ? rows[0].hq : open;
+        rows.clear(), child(-1, 2, 0, child);
+    }
     const float s = p.s, l = std::max(1.0f, s), e = kEdge * s, step = 22 * s;
     const size_t most = size_t(std::max(4.0f, (p.v.h * 0.55f - 46 * s) / step));
     if (rows.size() > most) rows.resize(most);
@@ -581,8 +589,11 @@ void Ui::armySheet(Paint& p, app::Game& g) {
         const auto all = under(g, w.hq);
         for (int i : all) men += float(c.units[size_t(i)].men), start += float(c.units[size_t(i)].start), sound += float(c.units[size_t(i)].cohesion);
         const float cy = y + step / 2, bx = army_.x1 - 48 * s, mx = bx - 23 * s;
-        p.sign(x + float(w.depth) * 13 * s, y + 15.5f * s, bare(q.name), q.level == 3 ? 13 : 13.5f, all.empty() ? alpha(kFaint, 0.6f) : q.level == 3 ? kFaint : kInk);
-        if (q.level < 3 && !all.empty()) {
+        float size = q.level == 3 ? 13 : 13.5f;
+        const bool planned = q.level < 3 && q.plan != Hq::Plan::None;
+        while (size > 10.5f && p.t.width(bare(q.name), {size * s, 0, 0, 0.012f, Text::Sign}) > (planned ? mx : bx) - 5 * s - x - float(w.depth) * 13 * s) size -= 0.5f;
+        p.sign(x + float(w.depth) * 13 * s, y + 15.5f * s, bare(q.name), size, all.empty() ? alpha(kFaint, 0.6f) : q.level == 3 && rows.size() > 1 ? kFaint : kInk);
+        if ((q.level < 3 || rows.size() == 1) && !all.empty()) {
             using P = Hq::Plan;
             if (q.plan == P::Drive || q.plan == P::Trap || q.plan == P::Broad || q.plan == P::Strike) p.t.line(mx, cy, mx + 9 * s, cy, 2.5f * s, 2.5f * s, {kBlue}), p.t.line(mx + 8 * s, cy, mx + 17 * s, cy, 10 * s, 0, {kBlue});
             else if (q.plan == P::FallBack || q.plan == P::Flee) p.t.line(mx + 17 * s, cy, mx + 8 * s, cy, 2.5f * s, 2.5f * s, {kRed}), p.t.line(mx + 9 * s, cy, mx, cy, 10 * s, 0, {kRed});

@@ -16,6 +16,11 @@ struct Memo {
     std::vector<Answer> answers;                                // none where the player is told and not asked: Campaign::playerDecides
 };
 std::vector<Memo> memos(const Campaign& c);                     // all that lie open today. Reckons a quarter of a year ahead: once a day is enough
+// What he could begin himself today, without having been asked: acts of his state that are possible, and going further than his government in somebody else's
+// crisis. Finished words, prices as his staffs know them. What he has begun lies on the desk as a Memo until its day, and can be called off there.
+struct Could { std::string id, title, text, price; int days = 0; bool open = true; std::string why; };
+std::vector<Could> could(const Campaign& c);
+bool undertake(Campaign& c, const std::string& id, std::string* why = nullptr);         // false: not any more, and why
 bool placeOf(const Campaign& c, int question, double& x, double& y);      // the middle of the land a claim is about, else the capital of whoever it is asked of
 bool sign(Campaign& c, const std::string& id, int answer);      // false: no such paper any more
 

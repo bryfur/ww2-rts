@@ -145,6 +145,9 @@ public:
     // until release(). False if it cannot obey, or there is no way there.
     sim::Side player = sim::Side::Germany;                      // on which side of the battles his country and its friends stand: the first is Germany's, whoever he is
     bool order(int company, sim::Order o, double mapX, double mapY);
+    // Bridges of the battle on the table: engineers go and lay charges, they are fired, the bridge is to stand. false: it cannot be done.
+    enum class Demolition { Charge, Fire, Spare, Unspare };
+    bool demolish(size_t bridge, Demolition what, int company = -1);
     void release(const std::vector<int>& companies);            // and their battalions, if all of one is among them
     int delay(int company) const;
     // A new plan for a battalion, which takes command of all its companies again. It arrives after planDelay() minutes.
@@ -245,6 +248,7 @@ public:
     int squadron = -1;                                          // chosen on the map: navy::Navy::squadrons
     struct SeaCounter { int squadron; std::vector<int> squadrons; float x0, y0, x1, y1; };      // as drawn, topmost last; the first of `squadrons` is the greatest
     std::vector<SeaCounter> seaCounters;                        // filled by src/navy/layer
+    std::vector<std::pair<int, int>> elsewhere;                 // Campaign::wings on the airfields near by, and how many of its aircraft are not shown there for want of room
     std::vector<Thing> things;                                  // within some kilometres of the camera; filled anew every frame by the campaign layer
     bool loading = false;                                       // somebody who should be among them is still being worked out
     std::vector<Outfit> outfits;                                  // of all armies; never changes once the layers are up

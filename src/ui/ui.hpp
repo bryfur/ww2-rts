@@ -363,6 +363,18 @@ private:
     bool unfought(const app::Game&, int unit) const;           // in touch with the enemy, and the theatre decides it by the hour
     void otherTag(const app::Game&, Other, std::string& a, std::string& b, uint32_t& ink) const;
     void drawOthers(Paint&, const app::Game&);
+    // bridges.cpp: charges laid, fired and held back, in a battle he leads
+    struct Span { Rect r; uint64_t id; size_t bridge; };
+    std::vector<Span> spans_;                                   // the signs as they were last drawn
+    std::map<uint64_t, int> sent_;                              // which company he has sent to which bridge, until it is done
+    std::string scrolled_;                                      // which paper readTop_ belongs to, of those with answers
+    uint64_t span_ = 0;                                         // whose slip is open
+    int spanAt_ = -1, spanWas_ = 0;                             // the minute in which its consequences were asked for; the state it had then
+    sim::Battle::Charging charging_;
+    sim::Battle::Firing firing_;
+    int sappers(const app::Game&, size_t bridge, bool chosen) const;
+    bool layCharges(app::Game&, size_t bridge, int company), bridgeOrder(app::Game&, float x, float y), bridgeOpen(float x, float y);
+    void drawBridges(Paint&, app::Game&), bridgeSlip(Paint&, app::Game&);
     Other over_, stood_;                                        // pointed at, clicked
     int want_ = -1;                                             // Stand::ids of the company to choose once its battle is on the table
     bool apart_ = false;                                        // beside the battle, looking at a division that is not in it: the war's papers

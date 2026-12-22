@@ -33,7 +33,7 @@ states::View Campaign::view() const {
         const Nation& a = nations[n];
         s.day30 = int32_t((soon[n] + listed(n, 30)) * 10 / kDivision);
         for (size_t q = 0; q < k.nation.size(); ++q) if (const uint8_t o = k.nation[q]; o && enemies(n, o) && !a.fallen && !nations[o].fallen) s.foes |= states::Bits(1) << q;
-        s.beaten = a.fallen;
+        s.beaten = a.fallen || !whole[n];                       // or there is no such country any more: Austria in 1939
         s.land = int16_t(whole[n] ? taken[n] * 1000 / whole[n] : 0);
         // What is gone of all who were ever under arms.
         const int64_t gone = int64_t(a.dead) + a.prisoners + a.interned + a.scattered;

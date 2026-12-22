@@ -70,7 +70,8 @@ Backspace gives it back to its staff. `WW2_OOB=DIR` reads other orders of battle
   forces that governments reckon with, what could stand in thirty days counts. So France has 39 divisions and fortress brigades in January 1936, and reckons with 88 divisions.
 - **Who attacks in a war nobody has written plans for** (`assemble.cpp`, `test_attack`). Only the countries in `plans.tsv` begin with intentions (`Nation::plans`); for all others, in both starts, one rule. The order that starts a war says it: `Turn::Enter` marches in, `Turn::War`
   only declares. The attacker's armies nearest to that border get `Stance::Attack`, until they are two and a half times as strong as the one attacked; at the borders of those who would come in for him, and of its other enemies, armies of a third of their strength stay, but never more than
-  half of all. Everybody else holds. The third and the two and a half are ours; neither was tried in other sizes. War is also the order to call everybody up. When a government has put a claim and called up reservists for it, its armies go to that border at once, by rail (`assemblies()`).
+  half of all. Everybody else holds. The third and the two and a half are ours. Tried in eight seeds each with the armies of 1936 (`out/outbreak`): a tenth or two thirds instead of the third change nothing at all, for Germany has three armies in peace, and one stays in the west either way; one and a half, two and a half or four times change nothing for Germany and Italy, who are not that strong. For the Soviet Union they do: with four times Finland falls in 8 of 8 wars by day 55 instead of 2 of 8 in sixty days. War is also the order to call everybody up. When a government has put a claim and called up reservists for it, its armies go to that border at once, by rail (`assemblies()`).
+- **Works stand from the year they were built** (`lines.tsv`, `Campaign::fort()`): no Westwall before May 1938; Czechoslovakia's border works grow from 1936 to September 1938. Courses and years are those of data/map/forts.tsv, strengths ours.
 - **Field armies.** Italy, Bulgaria, Hungary and Spain have one staff over all their divisions in the file of 1936, France one over eighteen corps. `fieldArmies()` makes armies of about eight divisions out of what stands together. They have numbers and no history: ours.
 - A call-up in part takes its men out of the works, mines and farms, and gives them back (`Economy::recall`). Brigades of cavalry become the light divisions they were made into.
 - `types=` names three files, for the divisions of 1936 and those raised later.
@@ -233,7 +234,7 @@ Without `--companies` there is one battle at a time, asked for by `lead()` and e
 - **From the air:** where the enemy's aircraft attack traffic, people leave the road and lie down for some minutes. Nobody is
   hit in the picture, nothing is counted, and no order or goal of the player has to do with it.
 
-`camp.cpp` adds what stands there. The war says which and where, the lay-out is ours.
+`camp.cpp` adds what stands there. The war says which and where, the lay-out is ours. What barracks, tents and hangars a country has is in `data/map/garrisons.tsv`, when its garrisons rest and when they lie in summer camps in `data/oob/days_off.tsv`; a model the pack does not have yet is stood in for by a line of `data/units/looks.tsv`. The ground under all of it is mown and level in the picture only (`src/map/plots.cpp`): no battle and no campaign can see it, `out/hashes --plots 1` shows it.
 
 - **Airfields:** every group of `Campaign::wings` on its field: a field of `data/map/bases.tsv` in its square, else the most open meadow there. Machines fit to fly
   stand round the edge, apart from one another, the others before the sheds, with crews, tents, fuel, bombs and light guns. A group with a task that day
@@ -248,7 +249,7 @@ Without `--companies` there is one battle at a time, asked for by `lead()` and e
   `data/oob/sectors_1939-09.tsv`; without it, whoever is nearest. A battle before such a garrison takes in the companies whose works lie on its ground, the others stay in theirs: `out/test_garrison` sets two
   divisions before each of five of them.
 
-Where to look: `out/test_rear --find airfields Germany`, `--find camps`, `--find prisoners`; what it costs: `out/ww2 --bench --no-battle --advance 6075`, with `WW2_SLOW=1` for the parts of each slow frame.
+Where to look: `out/test_rear --find airfields Germany`, `--find camps`, `--find prisoners`; what it costs: `out/ww2 --bench --no-battle --advance 6075`, with `WW2_SLOW=1` for the parts of each slow frame and `WW2_FLIGHT=LON:LAT:LON:LAT` for another way. In peace: `out/test_peace --find France` lists barracks, camps and airfields.
 
 An airfield's strip lies where no house or wood is in the way, within the square the war gives the group.
 

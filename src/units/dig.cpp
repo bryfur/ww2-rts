@@ -106,11 +106,7 @@ void Digger::wire(app::View& v, Stage& stage, int company, Figures& f) {
         const float d = std::hypot(o.x, o.y, o.z);
         if (d > 2500 || !m.sees(o.x, o.y, o.z, 10)) continue;
         o.up = uint32_t(uint16_t(int16_t(std::clamp(-rise * std::cos(yaw), -1.0f, 1.0f) * 32767))) | uint32_t(uint16_t(int16_t(std::clamp(-rise * std::sin(yaw), -1.0f, 1.0f) * 32767))) << 16;
-        if (it != cut_.end()) {                                 // it goes over, the way they went, and lies there
-            const float u = float(std::clamp((now - it->second) / 0.9, 0.0, 1.0)), lean = 0.985f * u * u, side = std::cos(yaw) * sd - std::sin(yaw) * cd > 0 ? 1.0f : -1.0f;
-            const float ux = std::sin(yaw) * side * lean, uy = -std::cos(yaw) * side * lean;
-            o.up = uint32_t(uint16_t(int16_t(std::clamp(ux, -1.0f, 1.0f) * 32767))) | uint32_t(uint16_t(int16_t(std::clamp(uy, -1.0f, 1.0f) * 32767))) << 16;
-        }
+        if (it != cut_.end()) o.z -= 0.92f * float(std::clamp((now - it->second) / 1.2, 0.0, 1.0));      // trodden down: only the lowest strands are left above the ground
         Figures::Pose p;
         p.look = look, p.who = hashOf(t.seed, uint32_t(q * 64 + k), 78);
         f.show(Crates, d, o, p);

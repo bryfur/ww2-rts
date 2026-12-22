@@ -966,7 +966,7 @@ bool turretOf(Model hull, int k, Mount& out) {
     }
 }
 const ActIs& actIs(uint8_t act) {
-    static const ActIs all[] = {{"", Still}, {"Eat", SitDown}, {"Eat.1", Stand}, {"Eat.2", SitDown}, {"LieDown", Prone}, {"LieDown.1", Prone}, {"LieDown.2", Prone}, {"Talk", Stand}, {"Talk.1", Stand}, {"Talk.2", Stand}, {"Sleep", SitDown},
+    static const ActIs all[] = {{"", Still}, {"Eat", SitDown}, {"LieDown", Prone}, {"LieDown.1", Prone}, {"Talk", Stand}, {"Talk.2", Stand}, {"Sleep", SitDown},
         {"Sentry", Stand}, {"Warm", Kneel}, {"Groom", Stand}, {"Dig", Stand}, {"PullGun", Advance}, {"RideTrot", Ride}, {"RideGallop", Ride}, {"HorseGraze", HorseStand}};
     static_assert(sizeof all / sizeof *all == kActs);
     return all[act < kActs ? act : 0];

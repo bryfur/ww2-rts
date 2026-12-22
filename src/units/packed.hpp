@@ -1,0 +1,20 @@
+// What the rest of the units' code may ask of the models made in Blender. Everything answers sensibly without a file of models too.
+#pragma once
+#include "models.hpp"
+#include <string>
+#include <vector>
+
+namespace units {
+
+// A movement of the pack by its name, for those enum Clip has no word for: "Eat" (any of Eat, Eat.1, Eat.2, by the man's own number), "Eat.1" (that one).
+// The number stays the same for the whole run, whatever file is loaded; 0 is none. Into Figures::Pose::act.
+uint16_t actOf(const std::string& name);
+struct Gait { float metres = 0, seconds = 0; bool there = false; };          // of one round; metres 0: it stays on the spot; there: the pack has it
+Gait gaitOf(uint16_t act, bool horse = false);
+
+// Where men stand and sit at a gun or vehicle, from its own origin: x ahead, y left, z up; in the order of the names (crew_1, crew_2 ... then seat_...).
+struct Post { std::string name; float x, y, z, yaw; uint16_t act; bool seat; };      // act: what he does there, 0 if it is not said
+std::vector<Post> postsOf(Model m, uint16_t look = 0);
+// How far below the ground men and guns stand in a field work, metres.
+float depthOf(Model m);
+}  // namespace units

@@ -47,6 +47,8 @@ projects their small far texture from the near model, checks everything, writes 
   | `hatch_1`... | open by `stow`; shut in the model | |
 
   Any part may have `stow` = [x, y, z, turn x, y, z]: metres and degrees from firing to the road. A towed gun is the same model with stow at 1.
+- `Pz4_wreck`: burnt out; shown in place of `Pz4` once the fire has died down.
+- A place may carry `clip`, the movement a man does there (`Serve`, `LoadHigh`, `LaySeat`); a field work `depth`, metres below the ground at which one stands in it.
 - Variants: `GermanTruck`, `GermanTruck.1`, `GermanTruck.2` (one or two digits): the game picks one by chance and stays with it.
 - `thin` = 1 on a collection: fences, wire, railings; the outlines of its levels are not compared.
 - `aside` = 1: a thing that rightly does not stand in the middle, such as a motorcycle with its sidecar.

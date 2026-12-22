@@ -3,6 +3,7 @@
 #include "eyes.hpp"
 #include "fire.hpp"
 #include "relics.hpp"
+#include "trains.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -57,6 +58,7 @@ public:
         if (!stages_.empty() && stages_[0]->open) g.drawn = stages_[0]->drawn, g.raids = stages_[0]->field.raids;
         figures_.begin(v, base), fire_.begin(v);
         for (auto& s : stages_) figures_.add(v, g, *s), fire_.add(v, g, *s);
+        trains_.draw(v, g, base, figures_, fire_);
         figures_.end(v), fire_.end(v, figures_.marks);
     }
     void shadow(View& v, Game&) override { figures_.shadow(v); }
@@ -214,6 +216,7 @@ private:
     std::vector<std::unique_ptr<units::Stage>> stages_;         // the open battle first
     units::Figures figures_;
     units::Fire fire_;
+    units::Trains trains_;
     units::Counters counters_;
     bool shown_ = true;
     float people_ = 1;

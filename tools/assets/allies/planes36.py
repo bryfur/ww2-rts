@@ -99,30 +99,29 @@ def ms225():
 
 
 def potez25():
-    """Potez 25 TOE, the maid of all work of the French army and the colonies: length 9.14, span 14.14, lower wing about 10; height 3.67. The Lorraine engine has three rows of cylinders, its radiator hangs below."""
-    g = Model('Potez25', coat(FRGREEN, FRSILVER, line=1.55)); h = g.part('hull'); Z = 1.92; e = 3.2
-    secs = [(-5.6, Z + .30, .05, .12, .14, e), (-4.0, Z + .22, .24, .32, .34, e), (-2.0, Z + .10, .42, .48, .52, e), (-.2, Z + .02, .48, .54, .62, e), (1.3, Z, .46, .46, .60, e), (2.4, Z - .02, .36, .30, .46, e), (2.85, Z - .02, .26, .22, .32, e)]; loft(h, secs, 'paint', 16); hw = half_width(secs)
-    for a, y in ((0, 0), (58, .30), (-58, -.30)):                                                                # three rows of cylinders in their humps
-        T = at(0, 0, Z + .05) @ Matrix.Rotation(radians(-a), 4, 'X'); loft(h, [(1.15, .36, .05, .05, .10), (1.35, .40, .13, .16, .20, 3), (2.45, .34, .13, .14, .20, 3), (2.65, .30, .05, .05, .10)], 'paint2', 8, T)
-        with h.levels(0, 1):
-            if a:
-                s = 1 if y > 0 else -1; h.sweep([(2.3, s * .50, Z + .02), (1.2, s * .55, Z - .02), (.3, s * .56, Z - .12)], .05, 'soot', 6)
-    h.box(.95, 1.45, -.33, .33, Z - .98, Z - .52, 'paint2', .06); h.box(1.451, 1.455, -.28, .28, Z - .94, Z - .58, 'soot')
-    for x in (-.15, -1.45): windscreen(h, x, Z + .54, .21, .27)
-    h.lathe([(0, .43), (.08, .43)], 12, 'steel', at(-1.98, 0, Z + .52, ry=-90)); h.tube((-2.1, 0, Z + .70), (-2.9, 0, Z + .98), .024, 'steel', n=5); h.tube((-2.1, .09, Z + .70), (-2.9, .09, Z + .98), .024, 'steel', n=5)
-    up = Wing([(.0, 1.45, 2.05, Z + 1.18, .11), (5.6, 1.40, 2.05, Z + 1.32, .11), (6.6, 1.15, 1.60, Z + 1.35, .10), (7.07, .70, .70, Z + 1.36, .08)]); lo = Wing([(.12, .55, 1.50, Z - .56, .11), (4.2, .45, 1.40, Z - .40, .11), (4.85, .20, .95, Z - .37, .10), (5.12, -.10, .40, Z - .36, .08)])
-    up.both(h, 'paint'); lo.both(h, 'paint'); rounds(h, up, hw, .35, 5.75, FR(.62)); rounds(h, lo, hw, -.30, 4.05, None, FR(.48))
+    """Potez 25 TOE, the maid of all work of the French army and the colonies: length 9.14, span 14.14, lower wing about 10; height 3.67. The radiator stands upright in the nose before the Lorraine engine, under a hood of bare metal; wing tips cut
+    aslant, struts leaning outwards, a low round tail. Shape after two photographs from French Somaliland (IBCC Digital Archive, collection document 45411)."""
+    g = Model('Potez25', coat(FRGREEN, FRSILVER, line=None)); h = g.part('hull'); Z = 1.92; e = 3.2
+    secs = [(-5.6, Z + .22, .05, .14, .16, e), (-4.0, Z + .16, .24, .34, .34, e), (-2.0, Z + .08, .42, .50, .52, e), (-.2, Z + .02, .48, .58, .62, e), (1.15, Z, .47, .52, .60, e)]; loft(h, secs, 'paint', 16, caps=(1, 0)); hw = half_width(secs)
+    loft(h, [(1.15, Z, .47, .50, .60, e), (1.9, Z - .03, .43, .40, .56, e), (2.55, Z - .08, .36, .32, .46, e), (2.80, Z - .10, .24, .22, .30, e)], 'metal', 14, caps=(0, 1))              # crankcase
+    hood = [(.55, Z + .50, .24, .14, .20, 4), (1.10, Z + .48, .33, .38, .30, 4), (2.35, Z + .44, .33, .42, .34, 4), (2.42, Z + .44, .31, .40, .32, 4)]; loft(h, hood, 'metal', 12)
+    h.box(2.405, 2.43, -.27, .27, Z + .16, Z + .80, 'soot')
+    with h.levels(0): [h.box(2.42, 2.45, -.27, .27, Z + .17 + .075 * k, Z + .195 + .075 * k, 'steel') for k in range(9)]                                                         # the shutters of the radiator
     for s in (-1, 1):
-        with h.levels(3): h.beam((-.20, s * 3.4, Z - .42), (.45, s * 4.6, Z + 1.28), .55, .15, 'paint2')
-        for q in (0, 1): h.beam((.15 - .75 * q, s * 3.45, Z - .42), (1.00 - .95 * q, s * 4.55, Z + 1.26), .13, .045, 'paint2')
-        h.beam((-.60, s * 3.45, Z - .42), (.95, s * 4.55, Z + 1.26), .10, .035, 'paint2')
-        for q in (0, 1): h.beam((1.0 - .95 * q, s * .32, Z + .42), (1.05 - .95 * q, s * .60, Z + 1.12), .08, .035, 'paint2')
-        h.tube((.9, s * .35, Z - .5), (1.0, s * 4.5, Z + 1.24), .008, 'wire', n=3); h.tube((-.1, s * 3.45, Z - .40), (.9, s * .5, Z + 1.10), .008, 'wire', n=3)
-        leg(h, 1.10, s * 1.0, .43, .16, (1.35, .38, Z - .55), (.10, .38, Z - .58))
-        for y in (1.6, 2.2, 2.8): bomb(h, (-.10, s * y, Z - .76), .09, .8)
-    h.tube((1.10, -.95, .43), (1.10, .95, .43), .045, 'paint2', n=6)
-    fin(h, [(-4.0, Z + .45), (-4.5, Z + 1.10), (-4.9, Z + 1.32), (-5.5, Z + 1.28), (-5.95, Z + .95), (-5.95, Z + .1), (-5.7, Z - .06), (-4.6, Z + .2)], .10, 'paint'); stripes(h, (-5.92, -5.68, -5.44, -5.20), Z + .15, Z + 1.18); tailplane(h, 2.1, -4.0, 1.55, 1.20, Z + .38, struts=-.42); tailskid(h, -5.1, Z, Z - .58)
-    propeller(g, (2.92, 0, Z - .02), 1.52, blades=2, spin=None, chord=.26, mat='wood'); stands(h, 1.1, 12); g.place('seat_1', (-.55, 0, Z)); g.place('seat_2', (-1.95, 0, Z), (-1, 0, 0)); g.place('muzzle_mg', (-2.9, 0, Z + .98), (-1, 0, .3)); g.place('bomb', (-.1, 2.2, Z - .65))
+        with h.levels(0, 1): [h.beam((1.30 + .17 * k + .05 * (k // 3), s * .32, Z + .66), (1.26 + .17 * k + .05 * (k // 3), s * .42, Z + .70), .07, .07, 'soot') for k in range(6)]
+        h.box(1.30, 2.15, s * .40, s * .47, Z + .12, Z + .19, 'soot')
+    for x in (-.15, -1.45): windscreen(h, x, Z + .58, .21, .25)
+    h.lathe([(0, .43), (.08, .43)], 12, 'steel', at(-1.98, 0, Z + .56, ry=-90)); h.tube((-2.1, 0, Z + .74), (-2.9, 0, Z + 1.02), .024, 'steel', n=5); h.tube((-2.1, .09, Z + .74), (-2.9, .09, Z + 1.02), .024, 'steel', n=5)
+    up = Wing([(.0, 1.45, 2.05, Z + 1.28, .11), (6.0, 1.40, 2.05, Z + 1.40, .11), (7.07, .20, .85, Z + 1.42, .08)]); lo = Wing([(.12, .55, 1.50, Z - .56, .11), (4.2, .45, 1.45, Z - .42, .11), (5.12, -.45, .55, Z - .39, .08)])
+    up.both(h, 'paint'); lo.both(h, 'paint'); rounds(h, up, hw, .35, 5.35, FR(.62)); rounds(h, lo, hw, -.30, 3.95, FR(.46))
+    for s in (-1, 1):
+        with h.levels(3): h.beam((-.20, s * 3.2, Z - .42), (.45, s * 4.7, Z + 1.32), .55, .15, 'paint2')
+        for q in (0, 1): h.beam((.15 - .75 * q, s * 3.2, Z - .42), (1.00 - .95 * q, s * 4.75, Z + 1.32), .13, .045, 'paint2')
+        for q in (0, 1): h.beam((1.0 - .95 * q, s * .32, Z + .46), (1.05 - .95 * q, s * .85, Z + 1.22), .08, .035, 'paint2')
+        h.tube((.9, s * .35, Z - .5), (1.0, s * 4.7, Z + 1.30), .008, 'wire', n=3); h.tube((-.1, s * 3.2, Z - .40), (.9, s * .8, Z + 1.22), .008, 'wire', n=3)
+        leg(h, 1.10, s * 1.05, .45, .18, (1.40, .36, Z - .56), (.45, .38, Z - .60)); h.beam((1.10, s * .95, .47), (1.05, 0, Z - 1.18), .06, .05, 'paint2'); h.beam((1.05, 0, Z - 1.18), (1.05, s * .22, Z - .58), .05, .04, 'paint2')
+    fin(h, [(-4.15, Z + .42), (-4.45, Z + .82), (-4.85, Z + 1.04), (-5.35, Z + 1.10), (-5.80, Z + .96), (-6.0, Z + .62), (-6.0, Z - .14), (-5.75, Z - .30), (-5.45, Z - .24), (-5.3, Z + .1)], .10, 'paint'); stripes(h, (-5.98, -5.76, -5.54, -5.32), Z - .10, Z + .92); tailplane(h, 2.1, -4.0, 1.55, 1.20, Z + .34, struts=-.42); tailskid(h, -5.25, Z, Z - .52)
+    propeller(g, (2.90, 0, Z - .06), 1.52, blades=2, spin=None, chord=.28, mat='wood'); stands(h, 1.1, 12); g.place('seat_1', (-.55, 0, Z)); g.place('seat_2', (-1.95, 0, Z), (-1, 0, 0)); g.place('muzzle_mg', (-2.9, 0, Z + 1.02), (-1, 0, .3)); g.place('bomb', (-.1, 2.2, Z - .65))
     return exact(g, 9.14, 14.14).build('aircraft')
 
 

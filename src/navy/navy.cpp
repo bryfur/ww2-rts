@@ -602,6 +602,7 @@ void Navy::plan(const Shore& s) {
         Squadron& q = squadrons[k];
         if (q.ships.empty()) continue;
         if (q.nextIn >= 0 && q.nextIn-- <= 0) {
+            if (q.station >= 0 && q.next.order == Order::Move && q.next.port >= 0) q.back = hour + away(q, q.next.port) / std::max(8, knots(q, false));       // a new journey, from where it is
             q.nextIn = -1, q.task = q.next;
             if (q.sea()) pack(int(k)), sail(s, int(k));
         }
@@ -793,16 +794,27 @@ int Navy::beyond(int from, int to) const {
     const Port &a = book->ports[size_t(from)], &b = book->ports[size_t(to)];
     return !b.station ? a.miles : a.at == b.at ? std::max(200, std::abs(a.miles - b.miles)) : (a.miles + b.miles) * 4 / 5;
 }
+int Navy::away(const Squadron& q, int to) const {
+    if (q.back < 0) return beyond(q.station, to);
+    // Under way: back to where it came from and on from there, or on to where it is bound for and on from there.
+    const bool out = q.task.order != Order::Move;               // it left the map for its station; else it goes from there to its task's port
+    const Port& p = book->ports[size_t(to)];
+    const int whole = out ? book->ports[size_t(q.station)].miles : beyond(q.station, q.task.port), left = std::clamp((q.back - hour) * std::max(8, knots(q, false)), 0, whole), made = whole - left;
+    const int edge = p.station ? p.miles : 0;
+    auto from = [&](int port) { return port == to ? 0 : beyond(port, to); };
+    if (out) return std::min(made + edge, left + from(q.station));
+    return std::min(made + from(q.station), left + (book->ports[size_t(q.task.port)].station ? from(q.task.port) : edge));
+}
 Navy::Reply Navy::consider(int k, const Task& t, const Shore& s) const {
     Reply r;
     const Squadron& q = squadrons[size_t(k)];
     if (!fit(q)) return r.no = "no ship of it can sail", r;
     if (q.station >= 0) {                                       // beyond the map: it can be called home, or to another station
         if (t.order != Order::Move || t.port < 0) return r.no = "it is beyond our waters and can only be called away", r;
-        if (t.port == q.station) return r.no = "it is there", r;
+        if (t.port == q.station && (q.back < 0 || q.task.order != Order::Move)) return r.no = q.back < 0 ? "it is there" : "it is on its way there", r;
         if (!friendly(s, q.nation, t.port)) return r.no = "that port is not open to us", r;
         const Port& p = book->ports[size_t(t.port)];
-        r.ok = true, r.arrives = 1, r.hours = int((beyond(q.station, t.port) + (p.station ? 0 : apart(book->ports[size_t(q.station)].at, p.at) / kMile * 1.2)) / std::max(8, knots(q, false)));
+        r.ok = true, r.arrives = 1, r.hours = int((away(q, t.port) + (p.station ? 0 : apart(book->ports[size_t(q.station)].at, p.at) / kMile * 1.2)) / std::max(8, knots(q, false)));
         return r;
     }
     Point to = t.at;
@@ -810,7 +822,7 @@ Navy::Reply Navy::consider(int k, const Task& t, const Shore& s) const {
     if (t.order == Order::Stay) to = book->ports[size_t(std::max(0, q.home))].lane.empty() ? to : book->ports[size_t(q.home)].lane.front();
     if (t.order == Order::Escort && t.squadron < -1) {          // a convoy: to where it will be when they can be there
         const Convoy c = convoy(t.squadron);
-        if (line(c).way.size() < 2 || (c.route != kTroops && traffic[size_t(c.route)].convoys < 0)) return r.no = "there is no convoy", r;
+        if (line(c).way.size() < 2 || (c.route != kTroops && traffic[size_t(c.route)].convoys < 0) || !ours(s, q.nation, c)) return r.no = "there is no convoy", r;
         const double go = std::max(1.0, knots(q, true) * 0.6 * kMile);
         double when = hour + 1.0;
         for (; when < hour + 60; when += 1) { const Pose p = station(c, std::clamp(made(c, when), 0.0, line(c).length), 0); const Point here = q.port >= 0 ? book->ports[size_t(q.port)].at : along(q, q.gone); if (std::hypot(p.x - here.x, p.y - here.y) * 1.25 < go * (when - hour - (q.port < 0 ? 0 : std::max(3, q.rest - hour)))) { to = {int32_t(p.x), int32_t(p.y)}; break; } }

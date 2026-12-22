@@ -144,6 +144,7 @@ void Ui::sendDivisions(app::Game& g, Mission m, Spot at, bool rail) {
     Campaign& c = *g.war;
     const int cell = c.ground->cellAt(at.x, at.y);
     int sent = 0, asked = 0;
+    std::string sea;
     Answer why = Answer::Yes;
     for (int k : g.formations) {
         if (k >= kStaff || !commanded(g, k)) continue;
@@ -151,12 +152,18 @@ void Ui::sendDivisions(app::Game& g, Mission m, Spot at, bool rail) {
         int to = cell;
         if (cell >= 0 && m != Mission::Attack && !rail) for (int d = asked / 3; d > 0 && to == cell; d = 0) if (const int n = c.ground->step(cell, (asked / 3 - 1) % 8); n >= 0 && c.ground->land[size_t(n)]) to = n;
         ++asked;
+        if (c.sea && c.sea.voyage(k) && !c.stopVoyage(k)) { ++sent, g.report("division " + c.units[size_t(k)].name + ": the ships turn back"); continue; }
         const Reply r = rail ? c.entrain(k, to) : c.order(k, m, to);
+        if (!r && r.answer == Answer::NoWay && to >= 0) {       // over the sea, then
+            const app::Crossing s = app::giveCrossing(g, k, to);
+            if (s.ok) { ++sent, news_.push_back({c.hour, c.units[size_t(k)].name + ": " + s.title + ", " + s.words + ".", 0, 1, true, spot(g, c.units[size_t(k)].cell)}), g.report("division " + c.units[size_t(k)].name + ": " + s.title + ", " + s.words); continue; }
+            if (!s.no.empty()) sea = s.no;
+        }
         if (!r) { why = r.answer; continue; }
         ++sent, g.report("division " + c.units[size_t(k)].name + ": " + (rail ? "by rail to " : m == Mission::Attack ? "attack " : "go to ") + c.place(to) + " in " + std::to_string(r.arrives));
     }
     if (sent) sound::play(sound::Cue::Pencil);
-    if (asked > sent) refusal_ = capital(campaign::words(why)) + (sent ? say(" for %d", asked - sent) : ""), refusedAt_ = -1;
+    if (asked > sent) refusal_ = capital(sea.empty() ? campaign::words(why) : sea) + (sent ? say(" for %d", asked - sent) : ""), refusedAt_ = -1;
 }
 void Ui::haltDivisions(app::Game& g) {
     Campaign& c = *g.war;

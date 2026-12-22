@@ -238,6 +238,7 @@ struct Gone { int32_t route, number, hour; bool back; };        // sunk: not to 
 // ---- Troops at sea: src/navy/troops.cpp --------------------------------------------------------------------------
 // One division in a group of steamers. It loads at a quay, sails like a convoy, with escorts if there are any, and lands at a quay or on a shore. Whose unit it is and
 // what becomes of it ashore is the land war's affair: it hears of it by Navy::landed.
+constexpr Point kNowhere{-1000000000, -1000000000};             // of news that has no place on the map
 constexpr double kDeep = 250000;                                // ours: no bomber flies by day over more of an enemy's or a neutral's land than this to look for ships
 constexpr int kTroops = 127;                                    // as a route: a ship of a voyage
 struct Lift { uint8_t nation = 0; int32_t cargo = -1; std::string name; Point from, to; int32_t men = 0, tanks = 0; bool shore = false; };      // what is to go. shore: `to` is on an enemy's coast where nobody stands
@@ -384,7 +385,8 @@ private:
     uint64_t seed_ = 1;
     // navy.cpp
     void arrive(const Shore& s, int q);
-    int beyond(int from, int to) const;
+    int beyond(int from, int to) const;                         // miles between two stations, or from one to the edge of the map
+    int away(const Squadron& q, int to) const;                  // miles for a squadron beyond the map, wherever it is on its journey
     void sail(const Shore& s, int q);                           // gives it a way to where its task is, if it has none
     bool head(const Shore& s, int q, Point to, int port);       // a new path
     void lay(const Shore& s, int q);                            // its hour, from what is left of the path
@@ -435,13 +437,14 @@ private:
 public:
     struct Sailing { std::string name; Pose at; int ships = 0, escorts = 0; int32_t code = 0; uint8_t nations[2] = {0, 0}; };
     std::vector<Sailing> convoys() const;                       // those at sea in this hour
-    int32_t convoyNear(Point at, double reach, std::string* name = nullptr) const;       // the code of a convoy at sea there, for Task::squadron of an escort; 0: none
+    int32_t convoyNear(Point at, double reach, uint64_t friends, std::string* name = nullptr) const;       // the code of a convoy at sea there, for Task::squadron of an escort; 0: none
     std::string convoyed(const Squadron& q) const;             // "a convoy from Southend to Methil"; empty if it is with none
     Merchant steamer(const Voyage& v, int ship, double hours) const;
 private:
     // A convoy: sails() is its hour of departure; station() where its middle column's head is, or a place beside that: metres ahead, metres to port.
     // The way it has made may be negative or longer than the route.
     struct Convoy { int route = -1; int64_t number = 0; bool back = false; };
+    bool ours(const Shore& s, uint8_t nation, const Convoy& c) const;       // whether it has ships of this country or its friends
     double sails(const Convoy& c) const;
     double made(const Convoy& c, double hours) const { return (hours - sails(c)) * 3600 * pace(c); }
     double pace(const Convoy& c) const { return line(c).knots * 0.95 * 1852 / 3600; }        // metres a second

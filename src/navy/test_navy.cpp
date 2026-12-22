@@ -250,6 +250,84 @@ int main() {
             for (int h = 0; h < 24 * 8 && t.state == campaign::State::OnShip; ++h) uk.step();
             check(t.inField() && uk.owner[size_t(t.cell)] == uk.player, "the other, called back, is at home");
         } else check(false, "the 1st and 2nd Division");
+        const uint64_t us = uk.nations[uk.player].friends | 1ull << uk.player;
+        // The enemy's escorts are not offered it, and cannot be sent with it.
+        {
+            int found = 0, wrong = 0;
+            for (auto& v : uk.sea.convoys()) if (v.name.find("Southend") != std::string::npos) {
+                ++found, wrong += uk.sea.convoyNear({int32_t(v.at.x), int32_t(v.at.y)}, 5000, uk.nations[foe].friends | 1ull << foe) == v.code;
+                campaign::Campaign theirs = uk;
+                theirs.player = foe;
+                Task e;
+                e.order = Order::Escort, e.squadron = v.code;
+                for (int k = 0; k < int(theirs.sea.squadrons.size()); ++k) if (const Squadron& q = theirs.sea.squadrons[size_t(k)]; q.nation == foe && q.kind == Kind::Destroyer) wrong += theirs.considerSea(k, e).ok;
+            }
+            check(found && !wrong, "German destroyers sent with a British convoy", wrong);
+        }
+        // Sent far out to a convoy from the ocean: the order stands until its escort begins, and somebody comes with it.
+        {
+            campaign::Campaign sea_ = uk;
+            int k = -1, far_ = 0;
+            bool kept = true, met_ = false;
+            for (int h = 0; h < 24 * 10 && k < 0; ++h) {
+                for (auto& v : sea_.sea.convoys()) if (k < 0 && v.name.find("Halifax") == 0 && !v.escorts) {
+                    Task e;
+                    e.order = Order::Escort, e.squadron = v.code;
+                    for (int j = 0; j < int(sea_.sea.squadrons.size()) && k < 0; ++j) if (const Squadron& q = sea_.sea.squadrons[size_t(j)]; q.nation == uk.player && q.port >= 0 && q.kind == Kind::Destroyer) if (const auto r_ = sea_.considerSea(j, e); r_.ok && r_.hours > 14) k = j, far_ = r_.hours, sea_.orderSea(j, e);
+                }
+                if (k < 0) sea_.step();
+            }
+            const int32_t code_ = k < 0 ? 0 : sea_.sea.squadrons[size_t(k)].next.squadron;
+            for (int h = 0; h < 80 && k >= 0 && kept && !met_; ++h) {
+                sea_.step();
+                const Squadron& q = sea_.sea.squadrons[size_t(k)];
+                if (q.nextIn >= 0) continue;
+                kept = q.task.order == Order::Escort && q.task.squadron == code_;
+                const Pose p = sea_.sea.lead(k, 0);
+                met_ = kept && q.sea() && sea_.sea.convoyNear({int32_t(p.x), int32_t(p.y)}, 5000, us) == code_;
+            }
+            check(k >= 0 && met_, k < 0 ? "nobody can be sent far out to a convoy" : kept ? "a convoy from the ocean is met, after so many hours of way" : "the order is dropped on the way", far_);
+        }
+        // What was sunk yesterday: a line without a place, and what aircraft sank is not told of submarines.
+        {
+            campaign::Campaign day = uk;
+            while (day.hour % 24 != 6) day.step();
+            day.sea.losses.clear(), day.events.clear();
+            Loss l{};
+            l.hour = day.hour - 2, l.nation = uk.player, l.by = foe, l.kind = Kind::Merchant, l.tons = 1200, l.ship = -1, l.cause = uint8_t(Cause::Bombs);
+            day.sea.losses.push_back(l);
+            for (int h = 0; h < 3; ++h) day.step();
+            int lines = 0, bad = 0, air = 0;
+            for (auto& e : day.events) if (e.text.find("since yesterday") != std::string::npos) ++lines, bad += e.cell >= 0 || e.text.find("submarines") != std::string::npos, air += e.text.find("Our aircraft") == 0;
+            check(lines == 2 && air == 1 && !bad, "the morning's report: lines, no place on the map, aircraft by themselves", lines);
+        }
+        // Overseas: a second order begins a new journey, from where they are.
+        {
+            campaign::Campaign o = uk;
+            int k = -1;
+            for (int j = 0; j < int(o.sea.squadrons.size()); ++j) if (const Squadron& q = o.sea.squadrons[size_t(j)]; q.nation == uk.player && !q.ships.empty() && q.station >= 0 && q.back < 0 && k < 0) k = j;
+            Task near_, far_;
+            near_.order = far_.order = Order::Move;
+            const std::string at_ = k < 0 ? "" : o.sea.book->ports[size_t(o.sea.squadrons[size_t(k)].station)].name;
+            near_.port = o.sea.book->port(at_ == "Bermuda" ? "Halifax" : "Bermuda"), far_.port = o.sea.book->port(at_ == "Colombo" ? "Freetown" : "Colombo");
+            const auto a = k < 0 ? Navy::Reply{} : o.orderSea(k, near_);
+            for (int h = 0; h < 8; ++h) o.step();
+            const auto b = k < 0 ? Navy::Reply{} : o.orderSea(k, far_);
+            int n = 0;
+            for (; b.ok && n < 24 * 60 && o.sea.squadrons[size_t(k)].station != far_.port; ++n) o.step();
+            check(a.ok && b.ok && std::abs(a.hours - 8 - b.hours) > 24 && std::abs(n - b.hours) < 8, ("from " + at_ + " and sent elsewhere on the way: hours, as promised").c_str(), n - b.hours);
+            // Called home after two days of the way out: two days back, not at once.
+            campaign::Campaign p = uk;
+            k = -1;
+            Task out_, home_;
+            out_.order = home_.order = Order::Move, out_.port = p.sea.book->port("Freetown"), home_.port = p.sea.book->port("Plymouth");
+            for (int j = 0; j < int(p.sea.squadrons.size()) && k < 0; ++j) if (const Squadron& q = p.sea.squadrons[size_t(j)]; q.nation == uk.player && q.port >= 0 && q.kind == Kind::Cruiser && p.considerSea(j, out_).ok) k = j, p.orderSea(j, out_);
+            for (n = 0; k >= 0 && n < 24 * 12 && p.sea.squadrons[size_t(k)].station < 0; ++n) p.step();
+            for (n = 0; k >= 0 && n < 48; ++n) p.step();
+            const auto c_ = k < 0 ? Navy::Reply{} : p.orderSea(k, home_);
+            for (n = 0; c_.ok && n < 24 * 12 && p.sea.squadrons[size_t(k)].station >= 0; ++n) p.step();
+            check(c_.ok && n >= 44 && n <= 56, c_.ok ? "called back after two days of the way out: hours until they are at the edge of the map" : c_.no.c_str(), n);
+        }
         // A convoy, and somebody to go with it. Some are too near their end when they are asked for; one of the next is met.
         bool with = false;
         for (int day = 0; day < 6 && !with; ++day) {
@@ -257,7 +335,7 @@ int main() {
             for (auto& v : uk.sea.convoys()) if (sloop < 0 && v.name.find("Southend") != std::string::npos) {
                 Task e;
                 e.order = Order::Escort, e.squadron = v.code;
-                check(uk.sea.convoyNear({int32_t(v.at.x), int32_t(v.at.y)}, 5000) == v.code, "a convoy is found where it is said to be");
+                check(uk.sea.convoyNear({int32_t(v.at.x), int32_t(v.at.y)}, 5000, us) == v.code, "a convoy is found where it is said to be");
                 for (int k = 0; k < int(uk.sea.squadrons.size()) && sloop < 0; ++k) if (const Squadron& q = uk.sea.squadrons[size_t(k)]; q.nation == uk.player && q.port >= 0 && q.kind == Kind::Destroyer && uk.considerSea(k, e).ok) sloop = k, uk.orderSea(k, e);
             }
             for (int h = 0; h < 24 && !with; ++h) {
@@ -266,7 +344,7 @@ int main() {
                 const Squadron& q = uk.sea.squadrons[size_t(sloop)];
                 if (!q.sea() || uk.sea.convoyed(q).empty()) continue;
                 const Pose p = uk.sea.lead(sloop, 0);
-                with = uk.sea.convoyNear({int32_t(p.x), int32_t(p.y)}, 4000) == q.task.squadron;
+                with = uk.sea.convoyNear({int32_t(p.x), int32_t(p.y)}, 4000, us) == q.task.squadron;
             }
             if (sloop >= 0 && !with) uk.releaseSea(sloop);
         }

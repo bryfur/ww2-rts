@@ -46,12 +46,7 @@ def hull(M):
     w = .78
     side = [(-1.95, .46), (1.45, .38), (2.03, .58), (2.10, .99), (.95, 1.19), (-.66, 1.19), (-1.93, 1.00)]
     # sides, front, belly, rear as plates
-    with m.core():
-      for y in (w, -w): m.poly([(x, y, z) for x, z in side], flip=y > 0)
-    P = lambda i, y: (side[i][0], y, side[i][1])
-    for i, rv in ((0, 0), (1, 0), (2, .075), (3, .085), (4, 0), (5, 0), (6, .09)):
-        j = (i + 1) % 7
-        with m.core(), m.of(rivet=rv): m.quad(P(i, w), P(i, -w), P(j, -w), P(j, w))
+    with m.core(): m.shell(side, w, {2: .075, 3: .085, 6: .09})
     m.rivets((-1.9, w, 1.10 - .13), (2.05, w, .97), (0, 1, 0)); m.rivets((-1.9, -w, .97), (2.05, -w, .97), (0, -1, 0))
     for s in (1, -1):
         # the final drive and the idler's bearing carry the wheels out to the track
@@ -87,8 +82,8 @@ def fender(m):
         m.quad((x0, y0, z0 - t), (x1, y0, z1 - t), (x1, y1, z1 - t), (x0, y1, z0 - t))
         m.quad((x1, y1, z1 - .035), (x1, y1, z1), (x0, y1, z0), (x0, y1, z0 - .035))
     for x, z in ((1.75, 1.235), (-.72, 1.165), (-1.5, 1.09)):       # stays
-        m.quad((x - .02, .79, z + .10), (x + .02, .79, z + .10), (x + .02, 1.21, z + .012), (x - .02, 1.21, z + .012))
         m.quad((x + .02, .79, z + .10), (x - .02, .79, z + .10), (x - .02, 1.21, z + .012), (x + .02, 1.21, z + .012))
+        m.quad((x - .02, .79, z + .085), (x + .02, .79, z + .085), (x + .02, 1.21, z), (x - .02, 1.21, z))
 
 
 def box(m):
@@ -164,17 +159,6 @@ def stowage(m):
     m.cable([(-1.96, .52, .60), (-2.02, .3, .52), (-2.02, 0, .49), (-2.02, -.3, .52), (-1.96, -.52, .60)])
 
 
-def outline(half):
-    """a turret's outline from its left half, front to rear"""
-    pts = [(x, y) for x, y in half]; r = [(x, -y) for x, y in half if y > 1e-6]
-    return r[::-1][::-1][::1] if False else sorted_ring(pts, r)
-
-
-def sorted_ring(left, right):
-    """anticlockwise from above: along the left side to the rear, back along the right side to the front"""
-    return left + right[::-1]
-
-
 def turret(M):
     cx, cy, zb = .03, .18, 1.605
     t = M.part('turret', (cx, cy, zb), 'hull')
@@ -228,7 +212,7 @@ def turret(M):
         with b.of('dark'): b.lathe([(.0225, 1.35), (0, 1.351)], 10, 'x', caps=False)
         b.lathe([(.036, 1.365), (.0225, 1.366), (.0225, 1.35)], 12, 'x', caps=False)
     M.place('muzzle', (tx + 1.37, cy, tz), 'gun'); M.place('muzzle_mg', (tx + .5, cy - .2, tz), 'gun'); M.place('muzzle_mg_2', (cx - 1.30, cy, zb + .33), 'turret', math.pi)
-    M.place('seat_commander', (cx - .02, cy - .19, zb + .1), 'turret'); M.place('hatch_1', (cx - .02, cy + .19, zb + .58), 'turret'); M.place('hatch_2', (cx - .02, cy - .19, zb + .58), 'turret')
+    M.place('hatch_commander', (cx - .02, cy + .19, zb + .58), 'turret'); M.place('hatch_2', (cx - .02, cy - .19, zb + .58), 'turret')
 
 
 def make():

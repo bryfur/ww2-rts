@@ -154,6 +154,18 @@ class Mesh:
         if caps[0]: self.face(a)
         if caps[1]: self.face(b[::-1])
 
+    def shell(self, outline, w, rivet={}, skip=(), sides=True):
+        """a hull from its side view (x, z): the two sides at +-w and a plate between them for each edge, all facing out.
+        rivet: {number of the edge: distance between rivets}; skip: edges left open"""
+        n = len(outline); a = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(outline, outline[1:] + outline[:1]))
+        if sides:
+            for y in (w, -w): self.poly([(x, y, z) for x, z in outline], flip=(y > 0) == (a > 0))
+        for i in range(n):
+            if i in skip: continue
+            (x0, z0), (x1, z1) = outline[i], outline[(i + 1) % n]
+            if a < 0: x0, z0, x1, z1 = x1, z1, x0, z0
+            with self.of(rivet=rivet.get(i, 0)): self.quad((x0, -w, z0), (x1, -w, z1), (x1, w, z1), (x0, w, z0))
+
     def loft(self, rings, caps=(False, True), smooth=True, closed=True):
         """rings of equally many 3D points, anticlockwise from above, from the bottom up"""
         r = [self.add(k) for k in rings]; n = len(r[0])
@@ -314,7 +326,7 @@ class Mesh:
             pl.data.foreach_set('vector', [c for i in pick for p in self.plate[i] for c in p])
             sz.data.foreach_set('vector', [c for i in pick for c in self.size[i]])
             if self.next and level == 0:
-                a = me.attributes.new('to_next', 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set('vector', [c for j in used for c in self.next[j]])
+                a = me.attributes.new('to_next', 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set('vector', [c for j in used for c in self.next[j]]); me['link'] = self.link
         me.set_sharp_from_angle(angle=math.radians(35)); me.validate(); me.update(); me.calc_loop_triangles()
         return me
 

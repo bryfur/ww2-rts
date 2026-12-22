@@ -53,8 +53,8 @@ def hull(M):
         for x in (3.05, 2.0, .92, -.22, -1.48, -2.80):                 # brackets under the mudguards' upper side
             a, b = .985 * s, 1.62 * s
             for d in (.018, -.018):
-                p = [(x + d, a, 1.55), (x + d, b, 1.55), (x + d, b, 1.57), (x + d, a, 1.75)]; m.poly(p, flip=(d > 0) != (s > 0))
-            q = [(x + .018, a, 1.75), (x + .018, b, 1.57), (x - .018, b, 1.57), (x - .018, a, 1.75)]; m.poly(q, flip=s > 0)
+                p = [(x + d, a, 1.55), (x + d, b, 1.55), (x + d, b, 1.57), (x + d, a, 1.75)]; m.poly(p, flip=(d > 0) == (s < 0))
+            q = [(x + .018, a, 1.75), (x + .018, b, 1.57), (x - .018, b, 1.57), (x - .018, a, 1.75)]; m.poly(q, flip=s < 0)
     # boxes on the mudguards: two on the left, one on the right behind, tracks before it
     def bin_(x0, x1, s):
         a, b = sorted((s * .99, s * 1.63)); za, zb_ = (1.755, 1.68) if s > 0 else (1.68, 1.755)      # high at the hull, lower outside
@@ -128,7 +128,7 @@ def turret(M):
     b = M.part('barrel', (tx, 0, tz), 'gun', recoil=.35)
     with b.at((tx, 0, tz + .05)): barrel(b, [(.60, .072), (1.0, .066), (1.70, .056), (1.705, .062), (1.80, .062)], .038)
     M.place('muzzle', (tx + 1.8, 0, tz + .05), 'gun'); M.place('muzzle_mg', (tx + .5, -.2, tz + .1), 'gun'); M.place('muzzle_mg_2', (-1.35, 0, 2.38), 'turret', math.pi)
-    M.place('commander', (-.2, 0, 2.72), 'turret'); M.place('hatch', (-.2, 0, 2.72), 'turret')
+    M.place('hatch_commander', (-.2, 0, 2.72), 'turret')
 
 
 def make():

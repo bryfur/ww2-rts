@@ -33,8 +33,8 @@ def spokes(m, r0, r1, y0, y1, count, w0, w1, turn=0.0, back=False):
         P = lambda r, o, y: (r * s + o * c, y, r * c - o * s)
         lo = [P(r0, -w0 / 2, y0), P(r1, -w1 / 2, y0), P(r1, w1 / 2, y0), P(r0, w0 / 2, y0)]; hi = [(x, y1, z) for x, _, z in lo]
         b, t = m.add(lo), m.add(hi)
-        m.face(t[::-1]); m.face(b) if back else None
-        m.face([b[0], t[0], t[1], b[1]][::-1]); m.face([b[2], t[2], t[3], b[3]][::-1])
+        m.face(t); m.face(b[::-1]) if back else None
+        m.face([b[0], b[1], t[1], t[0]]); m.face([b[2], b[3], t[3], t[2]])
 
 
 def teeth(m, r0, r1, y, w, count, thick=.02, base=.05):
@@ -66,7 +66,7 @@ def holes(m, at, r, count, y, turn=0.0, n=7):
         with m.of('dark'), m.drawn(), m.at((at * math.sin(a), y, at * math.cos(a)), rx=-90): m.lathe([(r, 0), (0, .0005)], n, caps=False)
 
 
-def track(m, outline, width, pitch, thick=.035, horn=0.0, horn_y=(0,), horn_w=.03, side=1, inner=.4):
+def track(m, outline, width, pitch, thick=.035, horn=0.0, horn_y=(0,), horn_w=.03, side=1, inner=.85):
     """The chain, every link with its own corners; m.next says where the next link has the same corner, so that the game can let it run.
     side: the edge that is seen, +1 left. inner: up to what height the side towards the wheels is made; above that fenders and hull hide it. The inner edge is left out. Local y = 0 is the middle. The paint draws the link from the plate's own measure."""
     L = [0.0]; pts = outline + outline[:1]
@@ -81,7 +81,7 @@ def track(m, outline, width, pitch, thick=.035, horn=0.0, horn_y=(0,), horn_w=.0
     faces = [[4, 5, 6, 7], [3, 2, 1, 0], [6, 2, 3, 7] if side > 0 else [4, 0, 1, 5]]
     for hy in (horn_y if horn else ()):
         b = len(corners); corners += [(-h * .5, hy - horn_w, 0), (-h * .5, hy + horn_w, 0), (h * .5, hy + horn_w, 0), (h * .5, hy - horn_w, 0), (0, hy, -horn)]
-        faces += [[b + 1, b, b + 4], [b + 2, b + 1, b + 4], [b + 3, b + 2, b + 4], [b, b + 3, b + 4]]
+        faces += [[b, b + 1, b + 4], [b + 1, b + 2, b + 4], [b + 2, b + 3, b + 4], [b + 3, b, b + 4]]
     frames = []
     for i in range(n):
         (x0, z0), (x1, z1) = at[i - 1], at[(i + 1) % n]; d = math.hypot(x1 - x0, z1 - z0); frames.append((at[i], (x1 - x0) / d, (z1 - z0) / d))
@@ -91,8 +91,8 @@ def track(m, outline, width, pitch, thick=.035, horn=0.0, horn_y=(0,), horn_w=.0
     with m.of('track'):
         for i in range(n):
             q = m.add([spot(i, c) for c in corners])
-            for f in faces:
-                if f != [3, 2, 1, 0] or at[i][1] < inner: m.face([q[j] for j in f])
+            for f in faces: m.face([q[j] for j in f])
+    m.link = [len(corners), len(faces)]
     k = len(corners); v = m.v[first:]
     m.next = [v[(i + k) % len(v)] - p for i, p in enumerate(v)]; m.pitch = real
     return n

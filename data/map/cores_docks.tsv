@@ -20,3 +20,14 @@ inner	Kronstadt	29.760939	59.992472	850	480	10			general knowledge: the town, ro
 works	Kronstadt	29.779881	59.986156	900	400	-15			general knowledge: naval works, rough	
 inner	Sevastopol	33.524563	44.609565	850	330	90			general knowledge: the hill between Artillery Bay and South Bay, rough	
 works	Sevastopol	33.537949	44.611921	480	330	-20			general knowledge: naval yard, rough	
+inner	Plymouth	-4.146410	50.369373	800	420	10			general knowledge: Plymouth, rough	
+inner	Plymouth	-4.174863	50.370701	560	380	80			general knowledge: Devonport, rough	
+works	Plymouth	-4.184135	50.383744	900	330	88			general knowledge: Keyham and north yard, rough	
+works	Rosyth	-3.449776	56.024827	620	330	-35			general knowledge: dockyard, rough	
+rows	Rosyth	-3.438985	56.033476	700	420	-35			general knowledge: the garden suburb of 1915, rough	
+inner	Cartagena	-0.983946	37.602599	640	420	0			general knowledge: the town, rough	
+old	Cartagena	-0.985726	37.599869	330	200	0			general knowledge: the old town, rough	
+works	Cartagena	-0.993530	37.598576	560	330	90			general knowledge: arsenal, rough	
+inner	El Ferrol	-8.231522	43.485043	760	330	10			general knowledge: the town on its grid, rough	
+works	El Ferrol	-8.234774	43.478392	620	330	5			general knowledge: arsenal, rough	
+works	El Ferrol	-8.225204	43.478037	420	340	0			general knowledge: naval yard, rough	

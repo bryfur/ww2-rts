@@ -5,7 +5,8 @@ Writes data/map/harbours_west.tsv (columns of harbours.tsv), the rows of data/ma
 Drawn by hand along the water of the game's own map (ESA WorldCover 2021) in cells of 5 m from the south-west corner of each box, as in
 tools/assets/build/harbour_table.py, whose functions do the rest; land lies on the left hand of a line. What stood where is general knowledge, no plan was measured.
 The boxes: tools/dev/run out/water DATA 5 Portsmouth -1.1310 50.7880 -1.0830 50.8260 Toulon 5.8750 43.0880 5.9550 43.1260
-Brest -4.545 48.362 -4.450 48.398 Taranto 17.195 40.435 17.265 40.490 Spezia 9.800 44.065 9.880 44.115 Kronstadt 29.725 59.975 29.810 60.015 Sevastopol 33.475 44.585 33.605 44.635 > out/water-new.txt"""
+Brest -4.545 48.362 -4.450 48.398 Taranto 17.195 40.435 17.265 40.490 Spezia 9.800 44.065 9.880 44.115 Kronstadt 29.725 59.975 29.810 60.015 Sevastopol 33.475 44.585 33.605 44.635
+Plymouth -4.215 50.345 -4.120 50.410 Rosyth -3.480 56.005 -3.400 56.035 Cartagena -1.020 37.570 -0.955 37.612 Ferrol -8.275 43.450 -8.190 43.495 > out/water-new.txt"""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../assets/build"))
 import harbour_table as T, shoreline
@@ -93,6 +94,32 @@ H["Sevastopol"] = ("Sevastopol", [
   single=[("DryDock_1", 1051, 768, -66, "", W + ": Ship Bay, north docks"), ("DryDock_1", 1066, 774, -66, "", G + ": Ship Bay, north docks"), ("Slip_1", 1012, 781, -90, "", G + ": naval yard"), ("CraneHammer_1", 1000, 795, 180, "", G + ": naval yard")],
   berths=[(940, 720, 88, "quay left", 185, 10, "South Bay"), (1029, 606, 270, "quay left", 110, 8, "South Bay"), (991, 745, 270, "quay left", 110, 7, "South Bay"), (1010, 840, -10, "quay left", 180, 10, "Ship Bay")]
       + [(x, y, 5, "buoy", 185, 11, "Great Bay") for x, y in ((800, 960), (950, 960), (1120, 980), (1300, 1010), (1450, 980))]))
+H["Plymouth"] = ("Plymouth", [
+    ("Quay_1", [(638, 1252), (636, 1160), (644, 1085)], "", W + ": Devonport, sea wall of the north yard"), ("Quay_1", [(645, 1070), (641, 985), (633, 942)], "", W + ": Devonport, sea wall"), ("Quay_1", [(611, 902), (592, 862)], "", W + ": Devonport, morice yard"),
+    ("Quay_1", [(652, 1194), (652, 1250)], "", W + ": great basin of 1907, west side"), ("Quay_1", [(654, 1256), (683, 1258)], "", W + ": great basin, north side"), ("Quay_1", [(708, 1276), (706, 1194)], "", W + ": great basin, east side"), ("Quay_1", [(703, 1190), (655, 1190)], "", W + ": great basin, south side"),
+    ("Quay_1", [(687, 1128), (686, 1104)], "", W + ": Keyham, south basin")],
+ dict(cranes=[(0, 0, 120, 3), (1, 0, 110, 3), (5, 0, 90, 3)], sheds=[(5, 0, 100, 3), (1, 0, 100, 2)],
+  single=[("DryDock_1", x, 1171, -90, "1907", G + ": one of the great docks south of the basin") for x in (664, 679, 694)] + [("Slip_1", 606, 858, 0, "", G + ": south yard"), ("Slip_1", 594, 838, 0, "", G + ": south yard"), ("CraneHammer_1", 707, 1240, -91, "", G + ": great basin")],
+  berths=[(636, 1190, 269, "quay left", 230, 10, "sea wall"), (642, 1010, 266, "quay left", 185, 10, "sea wall"), (707, 1230, 269, "quay left", 185, 10, "great basin"), (679, 1190, 180, "quay left", 150, 9, "great basin")]
+      + [(x, y, 88, "buoy", z, 11, "Hamoaze") for x, y, z in ((575, 1190, 230), (570, 1040, 230), (560, 1330, 185), (520, 920, 185), (480, 760, 185))] + [(x, y, 40, "buoy", 230, 11, "Plymouth Sound") for x, y in ((900, 230), (780, 300), (1050, 300))]))
+H["Rosyth"] = ("Rosyth", [
+    ("Quay_1", [(452, 522), (421, 541), (405, 562)], "", W + ": basin, south-west side"), ("Quay_1", [(402, 566), (402, 588)], "", W + ": basin, west side"), ("Quay_1", [(441, 633), (462, 631), (508, 598)], "", W + ": basin, north-east side"), ("Quay_1", [(512, 588), (490, 556)], "", W + ": basin, east side"),
+    ("Quay_1", [(396, 551), (445, 513), (490, 469), (518, 453)], "", W + ": outer wall on the Forth")],
+ dict(cranes=[(0, 0, 90, 3), (2, 0, 100, 2)], sheds=[(4, 0, 100, 3)],
+  single=[("DryDock_1", x, y, 53, "1916", G + ": one of the three docks") for x, y in ((486, 636), (500, 625), (514, 614))] + [("CraneHammer_1", 399, 578, 90, "", G)],
+  berths=[(430, 534, 146, "quay left", 230, 11, "basin"), (447, 511, -42, "quay left", 185, 11, "outer wall")] + [(x, y, -40, "buoy", 230, 12, "in the Forth") for x, y in ((300, 500), (400, 390), (520, 330), (640, 240), (230, 620))]))
+H["Cartagena"] = ("Cartagena", [
+    ("Quay_1", [(597, 737), (597, 830)], "", W + ": arsenal basin, west side"), ("Quay_1", [(601, 839), (654, 838)], "", W + ": arsenal basin, north side"), ("Quay_1", [(659, 833), (659, 766)], "", W + ": arsenal basin, east side"), ("Quay_1", [(653, 728), (606, 730)], "", W + ": arsenal basin, south side"),
+    ("Quay_1", [(684, 748), (712, 742), (740, 727)], "", W + ": the town's quay"), ("Quay_1", [(757, 680), (795, 679)], "", W + ": Santa Lucia"), ("Quay_1", [(684, 603), (690, 645), (676, 700)], "", W + ": west side of the harbour")],
+ dict(cranes=[(0, 0, 90, 3), (2, 0, 90, 2), (4, 0, 80, 2), (5, 0, 80, 2)], sheds=[(4, 0, 90, 2)],
+  single=[("DryDock_1", 614, 860, 90, "", G + ": arsenal"), ("Slip_1", 580, 790, 180, "", G + ": arsenal"), ("Slip_1", 580, 804, 180, "", G + ": arsenal"), ("CraneHammer_1", 660, 800, -90, "", G + ": arsenal"), ("MoleLight_1", 736, 541, 0, "", W + ": end of the Curra mole")],
+  berths=[(597, 780, 90, "quay left", 110, 8, "arsenal"), (659, 800, 270, "quay left", 110, 8, "arsenal"), (628, 839, 0, "quay left", 185, 9, "arsenal"), (688, 630, 82, "quay left", 110, 8, "harbour"), (780, 610, 0, "buoy", 185, 10, "harbour"), (850, 620, 0, "buoy", 130, 9, "harbour"), (690, 380, 60, "buoy", 185, 11, "before the harbour")]))
+H["Ferrol"] = ("El Ferrol", [
+    ("Quay_1", [(718, 880), (800, 884), (884, 902)], "", W + ": arsenal basin, north side"), ("Quay_1", [(889, 898), (890, 848)], "", W + ": arsenal basin, east side"), ("Quay_1", [(892, 832), (784, 828)], "", W + ": arsenal basin, south mole, inner side"), ("Quay_1", [(795, 794), (878, 798)], "", W + ": south mole, side of the yard"),
+    ("Quay_1", [(883, 790), (886, 750)], "", W + ": naval yard"), ("Quay_1", [(776, 818), (780, 770), (787, 714)], "", W + ": pier of the yard, west side"), ("Quay_1", [(686, 868), (698, 808)], "", W + ": west mole of the arsenal")],
+ dict(cranes=[(0, 0, 100, 4), (3, 0, 90, 2), (5, 0, 90, 2)], sheds=[(0, 0, 100, 3)],
+  single=[("DryDock_1", 814, 908, 95, "", W + ": arsenal, by its inlet"), ("Slip_1", 901, 772, 0, "", G + ": naval yard"), ("Slip_1", 901, 758, 0, "", G + ": naval yard"), ("CraneHammer_1", 884, 780, -90, "", G + ": naval yard")],
+  berths=[(840, 830, 182, "quay left", 185, 9, "arsenal"), (760, 882, 3, "quay left", 185, 9, "arsenal"), (836, 796, 2, "quay left", 185, 10, "naval yard"), (783, 745, 277, "quay left", 110, 8, "naval yard")] + [(x, y, 10, "buoy", 185, 11, "in the ria") for x, y in ((900, 600), (1060, 590), (680, 680), (1220, 530))]))
 SHORES = [("yard", "Portsmouth", "Portsmouth, between the basins", [(459, 534), (459, 503), (484, 499), (483, 466), (511, 461), (514, 490), (524, 512), (530, 529), (496, 542), (468, 539)], "locks and docks are models; today's docks lay under water in the picture"),
           ("land", "Toulon", "Toulon, Bregaillon", [(318, 818), (330, 866), (360, 866), (388, 836), (420, 840), (472, 808), (500, 780), (468, 742), (452, 716), (452, 742), (432, 762), (400, 782), (372, 806)], "basins dug after the war; the shore of 1939 is a guess"),
           ("yard", "Toulon", "Toulon, Vauban docks", [(772, 808), (845, 808), (845, 772), (772, 772)], "the docks are models"),
@@ -116,7 +143,11 @@ SHORES = [("yard", "Portsmouth", "Portsmouth, between the basins", [(459, 534), 
           ("land", "Taranto", "Taranto, Chiapparo", [(956, 214), (1000, 203), (1042, 180), (1024, 140), (990, 152), (930, 186)], "naval base of the years after 1990"),
           ("water", "Spezia", "La Spezia, before the town", [(498, 946), (498, 900), (482, 882), (500, 852), (560, 820), (600, 796), (632, 826), (604, 890), (556, 922), (536, 958)], "yacht harbour of 2010"),
           ("water", "Spezia", "La Spezia, Fornelli", [(808, 1040), (808, 938), (850, 938), (864, 1000), (840, 1046)], "container mole, built after the war"),
-          ("water", "Sevastopol", "Sevastopol, moles", [(548, 790), (556, 890), (572, 890), (560, 790)], "built after the war"), ("water", "Sevastopol", "Sevastopol, north mole", [(578, 952), (596, 1002), (604, 996), (588, 950)], "built after the war")]
+          ("water", "Sevastopol", "Sevastopol, moles", [(548, 790), (556, 890), (572, 890), (560, 790)], "built after the war"), ("water", "Sevastopol", "Sevastopol, north mole", [(578, 952), (596, 1002), (604, 996), (588, 950)], "built after the war"),
+          ("yard", "Plymouth", "Devonport, by the great basin", [(655, 1132), (708, 1132), (706, 1188), (653, 1188)], "ground of the dockyard"),
+          ("water", "Rosyth", "Forth, road bridges", [(745, 0), (780, 0), (908, 176), (902, 196), (888, 192)], "bridges of 1964 and 2017"),
+          ("yard", "Cartagena", "Cartagena, dock", [(603, 843), (626, 843), (626, 880), (603, 880)], "the dock is a model"),
+          ("yard", "Ferrol", "El Ferrol, docks", [(745, 889), (806, 890), (824, 893), (824, 928), (745, 922)], "the docks are models")]
 CORES = [("inner", "Portsmouth", 560, 330, 950, 700, 80, "general knowledge: Landport and Portsea, rough"), ("old", "Portsmouth", 400, 165, 330, 230, 60, "general knowledge: Old Portsmouth, rough"),
          ("works", "Portsmouth", 445, 440, 740, 430, 60, "general knowledge: the dockyard within its wall, rough"),
          ("inner", "Toulon", 1010, 905, 1150, 520, 0, "general knowledge: the town of the 19th century north of the old one, rough"), ("old", "Toulon", 1050, 830, 330, 200, 0, "general knowledge: the old town behind the Darse Vieille, rough"),
@@ -125,7 +156,11 @@ CORES = [("inner", "Portsmouth", 560, 330, 950, 700, 80, "general knowledge: Lan
          ("inner", "Taranto", 850, 790, 800, 420, -20, "general knowledge: the new town, rough"), ("old", "Taranto", 635, 925, 520, 200, -38, "general knowledge: the old town on its island"), ("works", "Taranto", 900, 880, 800, 170, 0, "general knowledge: arsenal, rough"),
          ("inner", "Spezia", 550, 1090, 720, 430, 15, "general knowledge: the town of the 19th century, rough"), ("works", "Spezia", 330, 880, 700, 420, 115, "general knowledge: arsenal within its wall, rough"), ("works", "Spezia", 1075, 755, 320, 230, 0, "general knowledge: Muggiano yard, rough"),
          ("inner", "Kronstadt", 470, 440, 850, 480, 10, "general knowledge: the town, rough"), ("works", "Kronstadt", 700, 330, 900, 400, -15, "general knowledge: naval works, rough"),
-         ("inner", "Sevastopol", 870, 680, 850, 330, 90, "general knowledge: the hill between Artillery Bay and South Bay, rough"), ("works", "Sevastopol", 1070, 770, 480, 330, -20, "general knowledge: naval yard, rough")]
+         ("inner", "Sevastopol", 870, 680, 850, 330, 90, "general knowledge: the hill between Artillery Bay and South Bay, rough"), ("works", "Sevastopol", 1070, 770, 480, 330, -20, "general knowledge: naval yard, rough"),
+         ("inner", "Plymouth", 1090, 640, 800, 420, 10, "general knowledge: Plymouth, rough"), ("inner", "Plymouth", 720, 800, 560, 380, 80, "general knowledge: Devonport, rough"), ("works", "Plymouth", 690, 1120, 900, 330, 88, "general knowledge: Keyham and north yard, rough"),
+         ("works", "Rosyth", 500, 620, 620, 330, -35, "general knowledge: dockyard, rough"), ("rows", "Rosyth", 690, 760, 700, 420, -35, "general knowledge: the garden suburb of 1915, rough"),
+         ("inner", "Cartagena", 790, 840, 640, 420, 0, "general knowledge: the town, rough"), ("old", "Cartagena", 745, 790, 330, 200, 0, "general knowledge: the old town, rough"), ("works", "Cartagena", 605, 800, 560, 330, 90, "general knowledge: arsenal, rough"),
+         ("inner", "Ferrol", 920, 985, 760, 330, 10, "general knowledge: the town on its grid, rough"), ("works", "Ferrol", 820, 865, 620, 330, 5, "general knowledge: arsenal, rough"), ("works", "Ferrol", 960, 800, 420, 340, 0, "general knowledge: naval yard, rough")]
 if __name__ == "__main__":
     F = {}
     for f in sys.argv[1:]:

@@ -175,6 +175,21 @@ void World::shapeHarbours(int level, double X, double Y, Tile& t) const {
             else if (quays && s > 0 && (s < 34 || (o[0] & 15) == Water)) o[0] = Built | Built << 4, o[1] = 0;
         }
     }
+    // Blocks of a fort bring their own bank of earth, made for level ground: a flat place for each, and the slope eased round it.
+    for (auto& f : fixtures) {
+        if (f.on != Ground || f.x + 45 < X || f.y + 45 < Y || f.x - 45 > X + size || f.y - 45 > Y + size) continue;
+        const std::string& m = fixtureModels[f.model];
+        if (!m.starts_with("Maginot") || m.starts_with("MaginotRails") || m.starts_with("MaginotWire")) continue;
+        const double cs = std::cos(f.turn), sn = std::sin(f.turn), z = height(f.x, f.y);
+        for (int j = std::max(0, int((f.y - 45 - Y) / c)); j <= std::min(kHeightN - 1, int((f.y + 45 - Y) / c) + 2); ++j)
+            for (int i = std::max(0, int((f.x - 45 - X) / c)); i <= std::min(kHeightN - 1, int((f.x + 45 - X) / c) + 2); ++i) {
+                const double dx = X + (i - 1) * c - f.x, dy = Y + (j - 1) * c - f.y, out = std::max(std::fabs(dx * cs + dy * sn) - f.length / 2, std::fabs(-dx * sn + dy * cs) - f.across / 2);
+                if (out > 18) continue;
+                uint16_t& h = t.height[size_t(j) * kHeightN + size_t(i)];
+                const double was = double(h) * kHeightScale + kHeightBase, k = std::clamp((out - 3) / 15, 0.0, 1.0);
+                h = uint16_t(std::lround((z + (was - z) * k * k * (3 - 2 * k) - kHeightBase) / kHeightScale));
+            }
+    }
     // Docks and locks: level ground round them, and a pit where their walls go down.
     for (auto& f : fixtures) {
         const std::string& m = fixtureModels[f.model];

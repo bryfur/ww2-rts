@@ -46,6 +46,19 @@ int main(int argc, char** argv) {
     uint8_t germany = 0;
     for (size_t i = 0; i < c.nations.size(); ++i) if (c.nations[i].name == "Germany") germany = uint8_t(i);
 
+    {   // The troops of a war use the roads of its day, whatever day the map shows: over the Vistula at Swidry Male, by a bridge that was opened in the summer of 1939.
+        double ax, ay, bx, by;
+        map::project(21.150, 52.125, ax, ay), map::project(21.206, 52.125, bx, by);
+        auto far = [&](int day, int shown) { deploy::Chart one(world); one.on(day), world.setDay(shown); const double l = one.way({ax, ay}, {bx, by})->length(); world.setDay(calendar::dayOf(1939, 9, 1)); return l; };
+        const int before = calendar::dayOf(1938, 6, 1), after = calendar::dayOf(1939, 9, 1);
+        const double none = far(before, before), there = far(after, after);
+        check(far(before, after) == none && far(after, before) == there, "a way does not hang on the day the map shows: metres without the bridge", none);
+        deploy::Chart both(world);
+        both.on(before);
+        const double first = both.way({ax, ay}, {bx, by})->length();
+        both.on(after);
+        check(first == none && both.way({ax, ay}, {bx, by})->length() == there, "nor on what has been looked up before: metres with it", there);
+    }
     // Every division has somebody to show, of every nation.
     int empty = 0, most = 0, companies = 0;
     std::map<std::string, int> without;

@@ -63,7 +63,7 @@ void Trains::draw(app::View& v, const app::Game& g, const Moment& m, Figures& f,
         const uint32_t who = hashOf(uint32_t(t.key), 77);
         std::string country;
         for (auto& c : v.world.countries) if (c.id == t.nation) country = c.name;
-        const Nation nation = country == "Poland" || country == "France" || country == "United Kingdom" ? Polish : country == "Soviet Union" ? Soviet : German;       // whose things stand in for theirs, if they have none [ours]
+        const Nation nation = likeness(country);                     // whose things stand in for theirs, if they have none
         double back = 0;
         int number = 0;
         for (Wagon w : made(t)) {

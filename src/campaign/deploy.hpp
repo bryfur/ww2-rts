@@ -34,6 +34,8 @@ struct Way {                                                    // a line on the
 class Chart {
 public:
     explicit Chart(map::World& world) : world_(world), serial_(++made_) {}
+    // The day of the war whose troops ask, for the roads that were open then. Never called: as the map shows it. Not while others read.
+    void on(int day) { day_ = day; }
     sim::Cover cover(double x, double y);
     bool road(double x, double y);
     bool barred(double x, double y);                            // a railway or running water in that cell, however narrow: cover() knows only what is wide
@@ -74,13 +76,14 @@ private:
     static std::atomic<uint64_t> made_;
     map::World& world_;
     const uint64_t serial_;
+    int day_ = map::World::kShown;
     std::mutex mutex_;
     struct Kept { std::shared_ptr<const Sheet> sheet; uint64_t used; };
     std::unordered_map<uint64_t, Kept> sheets_;
     std::map<std::array<int, 3>, Yard> yards_;                  // [town, place]
     std::unordered_map<uint64_t, Point> crossroads_;            // [place, rounded]
-    struct Walk { int64_t ax, ay, bx, by; bool rails; bool operator==(const Walk&) const = default; };
-    struct Hash { size_t operator()(const Walk& w) const { return size_t(((uint64_t(w.ax) * 0x9e3779b97f4a7c15ull ^ uint64_t(w.ay)) * 0xbf58476d1ce4e5b9ull) ^ (uint64_t(w.bx) * 0x94d049bb133111ebull ^ uint64_t(w.by) ^ uint64_t(w.rails) << 40)); } };
+    struct Walk { int64_t ax, ay, bx, by; bool rails; uint8_t open; bool operator==(const Walk&) const = default; };
+    struct Hash { size_t operator()(const Walk& w) const { return size_t(((uint64_t(w.ax) * 0x9e3779b97f4a7c15ull ^ uint64_t(w.ay)) * 0xbf58476d1ce4e5b9ull) ^ (uint64_t(w.bx) * 0x94d049bb133111ebull ^ uint64_t(w.by) ^ uint64_t(w.rails) << 40 ^ uint64_t(w.open) << 48)); } };
     struct Found { std::shared_ptr<const Way> way; uint64_t used; };
     std::unordered_map<Walk, Found, Hash> ways_;
     uint64_t clock_ = 0;

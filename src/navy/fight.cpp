@@ -367,8 +367,9 @@ void Navy::meetings(const Shore& s) {
         for (int i : o.ships) if (ships[size_t(i)].fit() && !will(i).gone()) targets.push_back(i), asw += book->classes[size_t(ships[size_t(i)].type)].asw;
         if (targets.empty()) continue;
         if (o.kind != Kind::Submarine && ships[size_t(targets[0])].tons > 500 && will(boat).torpedoes > 0 && near < 6000) {
-            // To come within a kilometre or two of a warship at 15 knots needs luck: one in thirty of those that pass so near. Ours.
-            if (chance(a, 60, b) < 0.03 * (o.knots > 20 ? 0.5 : 1.2) * (night ? 1.3 : 1)) {
+            // To come within a kilometre or two of a warship at 15 knots needs luck. How much was set by the number of attacks and not by what they sank: naval-history.net tells of a
+            // dozen by British submarines from September to December 1939, half of them at surface ships, and of the U-boats some twenty at warships.
+            if (chance(a, 60, b) < 0.004 * (o.knots > 20 ? 0.5 : 1.2) * (night ? 1.3 : 1)) {
                 const int mark = targets[size_t(chance(a, 61, b) * float(targets.size())) % targets.size()];
                 const int spread = std::min<int>(will(boat).torpedoes, ships[size_t(mark)].tons > 5000 ? 4 : 2);
                 will(boat).torpedoes = int16_t(will(boat).torpedoes - spread);
@@ -507,7 +508,8 @@ void Navy::raids(const Shore& s) {
             const int age = hour - f.hour;
             if (age > ((f.flags & Sight::Port) ? 48 : 3)) continue;
             // A ship at her quay lies in a town. In September 1939 the Luftwaffe had orders to leave British ones alone there, and did.
-            if ((f.flags & Sight::Port) && g.nation < shy.size() && (shy[g.nation] >> (q.port >= 0 ? holder(s, book->ports[size_t(q.port)]) : q.nation) & 1)) continue;
+            const uint8_t town = q.port >= 0 ? holder(s, book->ports[size_t(q.port)]) : q.nation;
+            if ((f.flags & Sight::Port) && (!s.enemies(g.nation, town) || (g.nation < shy.size() && shy[g.nation] >> town & 1))) continue;        // nor in a neutral's
             const double d = apart(g.at, f.at) / 1000;
             if (d > g.reach) continue;
             double value = 0;

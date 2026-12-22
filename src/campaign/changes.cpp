@@ -8,6 +8,12 @@
 namespace campaign {
 
 void Campaign::enlist(Unit u) {
+    // One that the calendar or a call-up brings is manned and armed out of the same depots as all others.
+    if (Country* k = books(u.nation); k && !k->raises && u.formation < 0 && !k->kinds[size_t(u.type)].empty()) {
+        u.formation = int16_t(k->economy.enrol(k->kinds[size_t(u.type)][0]));
+        if (!k->economy.peace()) { Unit had = u; equip(*k, u, k->economy.formations()[size_t(u.formation)]); u.type = had.type, u.men = std::min(had.men, u.men), u.tanks = std::min(had.tanks, u.tanks), u.guns = std::min(had.guns, u.guns); }
+        k->countedGuns += u.guns;
+    }
     units.push_back(std::move(u));
     for (auto& k : known) if (!k.empty()) k.resize(units.size());
     rebuild();
@@ -83,7 +89,7 @@ void Campaign::arrivals() {
         if (u.gone_()) { changed[i] = 2; continue; }
         if (c.what == Change::Rename) { u.name = c.name, changed[i] = 1; continue; }
         if (!calm(u, hour - c.hour) && u.state != State::Mobilising) continue;                          // tomorrow, then
-        if (c.what >= Change::Into && c.what != Change::Furlough && home && u.nation == home.nation && !ends(u, c)) continue;
+        if (c.what >= Change::Into && c.what != Change::Furlough && books(u.nation) && !ends(u, c)) continue;
         const int guns = u.guns;
         if (c.what == Change::Convert) {
             const float full = float(u.men) / float(std::max(1, u.start)), machines = types[size_t(u.type)].tanks ? std::min(1.0f, float(u.tanks + u.broken) / float(types[size_t(u.type)].tanks)) : full;
@@ -101,7 +107,7 @@ void Campaign::arrivals() {
             nations[u.nation].start -= u.start;
             u.endCell = u.cell, u.endHour = hour, put(n, -1), u.state = State::Disbanded, u.men = 0, u.tanks = u.broken = u.guns = 0, u.next = u.assault = -1, u.path.clear(), u.nextTarget = -1;
         }
-        if (home && u.nation == home.nation && !u.gone_()) home.countedGuns += u.guns - guns;          // another establishment is no loss
+        if (Country* k = books(u.nation); k && !u.gone_()) k->countedGuns += u.guns - guns;          // another establishment is no loss
         changed[i] = 1;
     }
     inherit();

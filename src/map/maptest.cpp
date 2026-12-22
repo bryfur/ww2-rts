@@ -3,6 +3,8 @@
 #include "world.hpp"
 #include "calendar.hpp"
 #include "parts.hpp"
+#include <memory>
+#include <map>
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -153,6 +155,12 @@ int main(int argc, char** argv) {
             for (auto& q : want) { const double l = length(q); check(l > q.least && l < q.most, q.n, l); }
             w.setDay(calendar::dayOf(1939, 3, 1));
             check(length(want[0]) == 0 && length(want[1]) > 0, "    not yet at Swidry in March 1939", length(want[0]));
+            double u, v;
+            project(want[0].lon, want[0].lat, u, v);
+            const auto on = [&](int day) { return w.bridges(u - 250, v - 250, u + 250, v + 250, 50, day).size() * 1000 + w.roads(u - 4000, v - 4000, u + 4000, v + 4000, RoadClass::Track, day).size(); };
+            const size_t early = on(calendar::dayOf(1939, 3, 1)), late = on(calendar::dayOf(1939, 9, 1));
+            w.setDay(calendar::dayOf(1936, 1, 1));
+            check(early != late && on(calendar::dayOf(1939, 3, 1)) == early && on(calendar::dayOf(1939, 9, 1)) == late, "    whoever names the day gets the roads of that day, whatever the map shows", double(late) - double(early));
             w.setDay(calendar::dayOf(1939, 9, 1));
         }
         project(20.9905, 52.2465, x, y);
@@ -169,13 +177,25 @@ int main(int argc, char** argv) {
     }
     {   // What was built in the years before the war.
         const auto fort = [&](const char* n) -> const Fort& { return *std::find_if(w.forts.begin(), w.forts.end(), [&](auto& f) { return f.name.starts_with(n); }); };
-        const uint32_t before = w.ownerChanges();
+        const Fort& saar = fort("Westwall, Saar");
+        auto number = [&](int level, double x, double y) { return w.changes(level, uint32_t((x - kX0) / tileSize(level)), uint32_t((y - kY0) / tileSize(level))); };
+        const uint32_t before = number(kThings, saar.xy[0], saar.xy[1]), coarse = number(3, saar.xy[0], saar.xy[1]), far = number(kThings, 0, 0), owned = w.ownerChanges();
         w.setDay(0);
-        check(w.built(fort("Westwall, Saar")) == 0 && w.built(fort("Hackenberg")) == 1 && w.ownerChanges() != before, "January 1936: no Westwall, a Maginot line", w.built(fort("Hackenberg")));
+        check(w.built(fort("Westwall, Saar")) == 0 && w.built(fort("Hackenberg")) == 1 && number(kThings, saar.xy[0], saar.xy[1]) != before && number(3, saar.xy[0], saar.xy[1]) != coarse && number(kThings, 0, 0) == far && w.ownerChanges() == owned, "January 1936: no Westwall, a Maginot line", w.built(fort("Hackenberg")));
         const float half = (w.setDay(calendar::dayOf(1939, 1, 1)), w.built(fort("Westwall, Saar")));
         check(half > 0.3f && half < 0.7f && !w.stands(40), "January 1939: half of the Westwall on the Saar", half);
         w.setDay(calendar::dayOf(1939, 9, 1));
         check(w.built(fort("Westwall, Saar")) == 1 && w.stands(27), "September 1939: all of it", 1);
+        const Pillbox b = pillboxes(saar)[pillboxes(saar).size() / 2];
+        double lo, la;
+        unproject(b.x, b.y, lo, la);
+        printf("      one of them stands at %.4f %.4f\n", lo, la);
+        auto count = [&] { w.load(kThings, uint32_t((b.x - kX0) / tileSize(kThings)), uint32_t((b.y - kY0) / tileSize(kThings)), *a); return std::count_if(a->things.begin(), a->things.end(), [](auto& t) { return t.kind == Bunker; }); };
+        const auto now = count();
+        w.setDay(0);
+        const auto then = count();
+        w.setDay(calendar::dayOf(1939, 9, 1));
+        check(now > 0 && !then, "    bunkers in its square kilometre in September 1939, none in 1936", double(now));
     }
     {   // Harbours and depths.
         check(w.berths.size() > 25 && std::all_of(w.berths.begin(), w.berths.end(), [](auto& b) { return b.base >= 0; }), "berths, each of a port", double(w.berths.size()));
@@ -203,9 +223,44 @@ int main(int argc, char** argv) {
             gap = std::max(gap, std::fabs(run - b.length));
         }
         check(gap < 0.1 && odd == 0, "bridges in parts are as long as they should be, m", gap + double(odd));
-        for (auto& k : w.works) n += parts(k, [](float, float) { return 0.0f; }).size();
+        for (auto& k : w.works) n += parts(k, plainYards(k), [](float, float) { return 0.0f; }).size();
         for (auto& k : w.bases) n += parts(k, [](float, float) { return 0.0f; }).size();
         check(n > 5000, "parts of bridges, works and airfields", double(n));
+        // No part of a works stands in water, by the tiles that are drawn.
+        std::map<std::pair<uint32_t, uint32_t>, std::unique_ptr<Tile>> tiles;
+        const double side = tileSize(kThings), c = side / kCells;
+        auto water = [&](double x, double y) {
+            const auto i = uint32_t((x - kX0) / side), j = uint32_t((y - kY0) / side);
+            auto& t = tiles[{i, j}];
+            if (!t) t = std::make_unique<Tile>(), w.bare(kThings, i, j, *t);
+            const int u = int((x - kX0 - i * side) / c) + 1, v = int((y - kY0 - j * side) / c) + 1;
+            return t->sea || (t->cover[(size_t(v) * kCoverN + size_t(u)) * 2] & 15) == Water;
+        };
+        size_t all = 0, was = 0, is = 0, moved = 0, sites = 0;
+        double secs = 0;
+        for (Work k : w.works) {
+            k.built = 1, k.damage = k.output = 0;
+            const auto t0 = std::chrono::steady_clock::now();
+            const auto yards = w.yards(k), plain = plainYards(k);
+            secs += std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+            auto wet = [&](const std::vector<WorkYard>& in) {
+                size_t m = 0;
+                for (auto& p : parts(k, in, [](float, float) { return 0.0f; })) {
+                    bool any = false;
+                    for (int q = 0; q < 9; ++q) { const float a = float(q % 3 - 1) * p.along / 2, b = float(q / 3 - 1) * p.across / 2, cs = std::cos(p.turn), sn = std::sin(p.turn); any |= water(k.x + p.x + a * cs - b * sn, k.y + p.y + a * sn + b * cs); }
+                    m += any;
+                }
+                return m;
+            };
+            const size_t a = wet(plain), b = wet(yards);
+            all += parts(k, yards, [](float, float) { return 0.0f; }).size(), was += a, is += b, sites += a > 0;
+            float far = 0;
+            for (size_t q = 0; q < yards.size(); ++q) far = std::max(far, std::hypot(yards[q].x - plain[q].x, yards[q].y - plain[q].y)), moved += yards[q].x != plain[q].x || yards[q].y != plain[q].y || yards[q].eighth || yards[q].mirrored;
+            if (a || b || far > 0) printf("      %-34s in water %3zu, now %zu; %zu yards, moved up to %.0f m\n", k.id.c_str(), a, b, yards.size(), far);
+            tiles.clear();
+        }
+        printf("      %zu works, %zu parts; %zu parts at %zu works stood in water, now %zu; %zu yards laid out anew; %.2f s\n", w.works.size(), all, was, sites, is, moved, secs);
+        check(is == 0, "parts of works in water", double(is));
     }
     {   // How people build: known places against data/map/regions.tsv.
         struct { double lon, lat; const char* of; } spot[] = {{18.9, 50.97, "central Poland"}, {20.0, 49.3, "Carpathians"}, {24.0, 52.7, "eastern Poland"}, {25.3, 50.75, "Galicia and Volhynia"}, {17.0, 52.4, "Pomerelia and Posen"},

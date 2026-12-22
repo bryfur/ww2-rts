@@ -1,4 +1,5 @@
 #include "bridges.hpp"
+#include "map/parts.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -93,8 +94,11 @@ void Bridges::prepare(double x, double y, double dist) {
         // The great works, from further off than anything else: their smoke is seen across the country.
         for (auto& w : works) {
             const auto first = uint32_t(b.vertices.size());
-            makeWork(w, [&](float u, float v) { return world->height(w.x + u, w.y + v); }, b.vertices);
-            b.items.push_back({w.x, w.y, 420, first, uint32_t(b.vertices.size()) - first});
+            const auto yards = world->yards(w);
+            float wide = 420;
+            for (auto& q : yards) wide = std::max(wide, std::hypot(q.x, q.y) + 250);
+            makeWork(map::parts(w, yards, [&](float u, float v) { return world->height(w.x + u, w.y + v); }), b.vertices);
+            b.items.push_back({w.x, w.y, wide, first, uint32_t(b.vertices.size()) - first});
             b.things.push_back({0, 0, 0, 128, 0, uint8_t(map::mix32(int32_t(w.x), int32_t(w.y), 97) >> 24), kBridgeKind});
         }
         for (auto& f : world->bases) {

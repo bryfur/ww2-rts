@@ -7,6 +7,7 @@
 
 namespace navy {
 namespace {
+constexpr double kHunters = 10;                                 // squadrons on the stations of the Atlantic in September 1939, about
 constexpr double kMile = 1852, kMonth = 730;                    // hours
 uint32_t mix(uint32_t a, uint32_t b) { uint32_t h = a * 0x9e3779b1u ^ (b + 0x7f4a7c15u) * 0x85ebca77u; h ^= h >> 15, h *= 0x2c1b3c6du, h ^= h >> 12, h *= 0x297a2d39u; return h ^ h >> 15; }
 float part(uint32_t h) { return float(h >> 8) / 16777216.0f; }
@@ -205,6 +206,15 @@ void Navy::sink(const Merchant& m, uint8_t by, Cause c, int second, const std::s
     tell(second, at, by, m.flag, 0, "A " + flag + (flag.empty() ? "" : " ") + "ship of " + std::to_string(m.tons / 100 * 100) + " tons " + (m.convoy >= 0 ? "in convoy " : "") + "is " + (c == Cause::Mine ? "lost on a mine " : "sunk by " + who + " ") + place(at), squadron);
 }
 
+int32_t Navy::convoyNear(Point at, double reach, std::string* name) const {
+    std::vector<Merchant> near;
+    merchants(at, reach, 0, near);
+    const Merchant* best = nullptr;
+    for (auto& m : near) if (m.convoy >= 0 && (!best || std::hypot(m.x - at.x, m.y - at.y) < std::hypot(best->x - at.x, best->y - at.y))) best = &m;
+    if (!best) return 0;
+    if (name) *name = "the convoy from " + book->routes[size_t(best->route)].names[best->back] + " to " + book->routes[size_t(best->route)].names[!best->back];
+    return code({best->route, best->convoy, best->back});
+}
 std::string Navy::convoyed(const Squadron& q) const {
     if (q.task.order != Order::Escort || q.task.squadron >= -1) return "";
     const Convoy c = convoy(q.task.squadron);
@@ -431,6 +441,16 @@ void Navy::prowl(const Shore& s) {
 
 void Navy::trade(const Shore& s) {
     if (book->routes.empty()) return;
+    // Every morning what the day has cost the merchant navy of each country, and what its submarines and mines report.
+    if (hour % 24 == 7) {
+        std::array<std::pair<int, int>, kNations> lost{}, taken{};
+        for (size_t i = losses.size(); i-- > 0 && losses[i].hour >= hour - 24;) if (const Loss& l = losses[i]; l.kind == Kind::Merchant) {
+            ++lost[l.nation].first, lost[l.nation].second += l.tons;
+            if (l.by && l.cause != uint8_t(Cause::Mine)) ++taken[l.by].first, taken[l.by].second += l.tons;
+        }
+        auto say = [&](int n, const std::pair<int, int>& v, const char* what) { if (v.first) tell(0, {}, uint8_t(n), 0, 1, what + std::to_string(v.first) + (v.first > 1 ? " ships, " : " ship, ") + std::to_string((v.second + 50) / 100 * 100) + " tons, since yesterday", -1, -1, true); };
+        for (int n = 1; n < kNations; ++n) say(n, lost[size_t(n)], "Lost of our merchant navy: "), say(n, taken[size_t(n)], "Our submarines and raiders report sunk: ");
+    }
     if (hour % 24 == 0 || hour == s.first()) {
         std::erase_if(gone, [&](const Gone& g) { return hour - g.hour > 24 * 40; });
         const int month = calendar::monthOf(hour / 24) % 12;
@@ -502,14 +522,22 @@ void Navy::trade(const Shore& s) {
         }
     }
     prowl(s);
-    // Raiders beyond the map. Graf Spee took nine ships in three months, Deutschland two in two; somebody looks for them.
+    // Raiders beyond the map. Graf Spee took nine ships in three months, Deutschland two in two. Who is the weaker on the ocean raids, and the other's squadrons on the stations
+    // of the Atlantic look for him: found in one of two hundred days by the ten or so that were there at the start, so by more of them sooner. Ours.
+    auto atlantic = [&](int port) { const Port& p = book->ports[size_t(port)]; return p.station && p.at.x < 0; };
     for (int k = 0; k < int(squadrons.size()); ++k) {
         const Squadron& q = squadrons[size_t(k)];
-        if (q.station < 0 || !s.war(q.nation) || q.ships.empty() || book->ports[size_t(q.station)].name != "Atlantic Ocean") continue;
+        if (q.station < 0 || !s.war(q.nation) || q.ships.empty() || q.kind > Kind::Cruiser || book->ports[size_t(q.station)].name != "Atlantic Ocean") continue;
+        double hunters = 0, mates = 0;
+        for (auto& o : squadrons) if (o.station >= 0 && !o.ships.empty() && o.kind <= Kind::Cruiser && atlantic(o.station)) {
+            const double w = std::min<int>(3, fit(o)) / 3.0 * (book->ports[size_t(o.station)].name == "Atlantic Ocean" ? 2 : 1);
+            if (s.enemies(q.nation, o.nation)) hunters += w; else if (s.allied(q.nation, o.nation)) mates += w;
+        }
+        if (mates > hunters) continue;                          // it is he who looks for others
         const int i = q.ships[0];
         const float luck = chance(k, 130);
         if (luck < 0.075f / 24) { Merchant m; m.route = 0, m.number = -1 - hour, m.tons = 3000 + int32_t(chance(k, 131) * 5000), m.x = book->ports[size_t(q.station)].at.x, m.y = book->ports[size_t(q.station)].at.y; for (int n = 1; n < kNations; ++n) if (book->nations[size_t(n)] == "United Kingdom" && s.enemies(q.nation, uint8_t(n))) m.flag = uint8_t(n); if (m.flag) losses.push_back({hour, m.flag, q.nation, Kind::Merchant, m.tons, -2, uint8_t(Cause::Guns)}), tell(1800, book->ports[size_t(q.station)].at, q.nation, m.flag, 0, ships[size_t(i)].name + " has sunk a ship of " + std::to_string(m.tons / 100 * 100) + " tons in the Atlantic", k, i, true); }
-        else if (luck > 1 - 0.005f / 24) give(i, State::Sunk, Cause::Guns, 0, book->ports[size_t(q.station)].at, 1800, "caught by hunters in the Atlantic"), tell(1800, book->ports[size_t(q.station)].at, q.nation, 0, 3, ships[size_t(i)].name + " has been caught in the Atlantic and is lost", k, i);
+        else if (luck > 1 - float(0.005 * hunters / kHunters) / 24) give(i, State::Sunk, Cause::Guns, 0, book->ports[size_t(q.station)].at, 1800, "caught by hunters in the Atlantic"), tell(1800, book->ports[size_t(q.station)].at, q.nation, 0, 3, ships[size_t(i)].name + " has been caught in the Atlantic and is lost", k, i);
     }
 }
 }  // namespace navy

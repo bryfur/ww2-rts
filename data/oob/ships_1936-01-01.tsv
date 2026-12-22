@@ -1,7 +1,7 @@
 id	nation	name	kind	class	tons	launched	commissioned	group	base	lat	lon	state	note	lost	fate	source	confidence
 # Warships of destroyer size and up and submarines on 1 January 1936, columns as in ships.tsv. Ids as there and in submarines.tsv where the ship is the same; with _o_ those that were gone before September 1939.
 # state: ready, refit (rebuilding), reserve, school, building (launched, not yet in service). lost, fate: only for the ships that were gone before the war; those losses are history's, the war in Spain among them.
-# The Soviet submarines are for the most part not here: 126 of all kinds were in service a year later (rkka37), our list has dates or names for few.
+# Soviet submarines: 99 in service, with 46 launched, after the class tables of the Russian Wikipedia; 126 were in service a year later (rkka37). Names are those of 1939: the small boats changed numbers in between. Shch-103, thrown ashore in 1935, is left out. Vladivostok is off the map.
 # base: where it is known or can be set back from 1939; British cruisers, destroyers and submarines have none. A third of them stood in the Mediterranean that winter because of Ethiopia.
 ger_s_zahringen	Germany	Zähringen	battleship	Wittelsbach	11800	1901-06-12	1902-10-25		Kiel	54.33	10.16	school				enwiki	medium
 ger_s_hessen	Germany	Hessen	battleship	Braunschweig	13208	1903-09-18	1905-09-19		Kiel	54.33	10.16	school				enwiki	high
@@ -762,32 +762,151 @@ ita_b_otaria	Italy	Otaria	submarine	Glauco	1305	1935-03-20	1935-10-20		Taranto	4
 ita_b_glauco	Italy	Glauco	submarine	Glauco	1305	1935-01-05	1936-01		Napoli	40.84	14.27	ready	Base of June 1940 set back			enwiki,navhist,ours (base)	high
 ita_b_giuseppefinzi	Italy	Giuseppe Finzi	submarine	Calvi	2028	1935-06-29	1936-01-08					building	Launched; in service 1936-01-08			enwiki,navhist	high
 ita_b_enricotazzoli	Italy	Enrico Tazzoli	submarine	Calvi	2028	1935-10-14	1936-05-18					building	Launched; in service 1936-05-18			enwiki,navhist	high
-sov_b_komissar	Soviet Union	Komissar	submarine	Bars	1354		1916		Kronshtadt	59.99	29.77	ready	Base of 1939 set back			enwiki,ours (base)	medium
+sov_b_komissar	Soviet Union	Komissar	submarine	Bars	785	1916-04-16	1916-07-23		Kronshtadt	59.99	29.77	ready	Base of 1939 set back			enwiki,ruwiki,ours (base)	medium
 sov_b_dekabrist	Soviet Union	Dekabrist	submarine	Dekabrist	1354		1928-11-03		Polyarny	69.20	33.45	ready	Base of 1939 set back			enwiki,ours (base)	medium
 sov_b_revolutsioner	Soviet Union	Revolutsioner	submarine	Dekabrist	1354		1929-03-12		Sevastopol	44.62	33.53	ready	Base of 1939 set back			enwiki,ours (base)	medium
 sov_b_narodovolets	Soviet Union	Narodovolets	submarine	Dekabrist	1354		1929-05-19		Polyarny	69.20	33.45	ready	Base of 1939 set back			enwiki,ours (base)	medium
 sov_b_krasnogvardyeyets	Soviet Union	Krasnogvardyeyets	submarine	Dekabrist	1354		1929-07-12		Polyarny	69.20	33.45	ready	Base of 1939 set back			enwiki,ours (base)	medium
 sov_b_spartakovets	Soviet Union	Spartakovets	submarine	Dekabrist	1354		1929-10-12		Sevastopol	44.62	33.53	ready	Base of 1939 set back			enwiki,ours (base)	medium
 sov_b_yakobinets	Soviet Union	Yakobinets	submarine	Dekabrist	1354		1930-11-15		Sevastopol	44.62	33.53	ready	Base of 1939 set back			enwiki,ours (base)	medium
+sov_b_a1	Soviet Union	A-1	submarine	AG (Holland 602)	440	1920-06-01	1920-09-18		Sevastopol	44.62	33.53	ready				ruwiki,ours (base)	medium
+sov_b_a2	Soviet Union	A-2	submarine	AG (Holland 602)	440	1921-04-02	1921-07-22		Sevastopol	44.62	33.53	ready				ruwiki,ours (base)	medium
+sov_b_a3	Soviet Union	A-3	submarine	AG (Holland 602)	440	1922-04-05	1922-05-24		Sevastopol	44.62	33.53	ready				ruwiki,ours (base)	medium
+sov_b_a4	Soviet Union	A-4	submarine	AG (Holland 602)	440	1923-02-24	1923-07-04		Sevastopol	44.62	33.53	refit	Rebuilt from 1935 to 1938			ruwiki,ours (base)	medium
+sov_b_a5	Soviet Union	A-5	submarine	AG (Holland 602)	440		1930-12-30		Sevastopol	44.62	33.53	ready	AG-21, sunk in 1919, raised in 1928			ruwiki,ours (base)	medium
+sov_b_o_b4	Soviet Union	B-4	submarine	Bars	785	1916-11	1917-10		Kronshtadt	59.99	29.77	reserve	Ex Yaguar; became a charging station in 1936			ruwiki,ours (base)	low
+sov_b_o_b5	Soviet Union	B-5	submarine	Bars	785	1915-10-25	1916-04-15		Kronshtadt	59.99	29.77	reserve	Ex Volk; struck in 1936			ruwiki,ours (base)	low
+sov_b_l55	Soviet Union	L-55	submarine	British L	1150	1918-09-29	1931		Kronshtadt	59.99	29.77	school	British boat sunk in 1919, raised in 1928			ruwiki,ours (base)	medium
+sov_b_l1	Soviet Union	L-1	submarine	Leninets	1327	1931-02-28	1933-10-22		Kronshtadt	59.99	29.77	ready				ruwiki,ours (base)	medium
+sov_b_l2	Soviet Union	L-2	submarine	Leninets	1327	1931-05-21	1933-10-24		Kronshtadt	59.99	29.77	ready				ruwiki,ours (base)	medium
+sov_b_l3	Soviet Union	L-3	submarine	Leninets	1327	1931-08-08	1933-11-05		Kronshtadt	59.99	29.77	ready				ruwiki,ours (base)	medium
+sov_b_l4	Soviet Union	L-4	submarine	Leninets	1327	1931-08-31	1933-10-08		Sevastopol	44.62	33.53	ready				ruwiki,ours (base)	medium
+sov_b_l5	Soviet Union	L-5	submarine	Leninets	1327	1932-06-05	1933-10-30		Sevastopol	44.62	33.53	ready				ruwiki,ours (base)	medium
+sov_b_l6	Soviet Union	L-6	submarine	Leninets	1327	1932-11-03	1933-05-09		Sevastopol	44.62	33.53	ready				ruwiki,ours (base)	medium
+sov_b_l7	Soviet Union	L-7	submarine	Leninets	1327	1935-05-15	1936-12-10		Vladivostok			building	Launched; in service 1936-12-10			ruwiki,ours (base)	medium
+sov_b_l8	Soviet Union	L-8	submarine	Leninets	1327	1935-09-10	1936-12-29		Vladivostok			building	Launched; in service 1936-12-29			ruwiki,ours (base)	medium
+sov_b_l9	Soviet Union	L-9	submarine	Leninets	1327	1935-08-25	1936-12-29		Vladivostok			building	Launched; in service 1936-12-29			ruwiki,ours (base)	medium
+sov_b_m1	Soviet Union	M-1	submarine	Malyutka	198	1933-04-09	1934-04-26		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m2	Soviet Union	M-2	submarine	Malyutka	198	1933-04-08	1934-04-28		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m3	Soviet Union	M-3	submarine	Malyutka	198	1933-06-08	1934-05-22		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m4	Soviet Union	M-4	submarine	Malyutka	198	1933-06-16	1934-06-02		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m5	Soviet Union	M-5	submarine	Malyutka	198	1933-10-29	1934-06-06		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m6	Soviet Union	M-6	submarine	Malyutka	198	1933-10-29	1934-06-06		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m7	Soviet Union	M-7	submarine	Malyutka	198	1933-08-05	1934-06-06		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m8	Soviet Union	M-8	submarine	Malyutka	198	1933-08-11	1934-07-05		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m9	Soviet Union	M-9	submarine	Malyutka	198	1933-09-27	1934-07-05		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m10	Soviet Union	M-10	submarine	Malyutka	198	1933-08-24	1934-07-05		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m11	Soviet Union	M-11	submarine	Malyutka	198	1933-11-29	1934-07-05		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m12	Soviet Union	M-12	submarine	Malyutka	198	1933-12-02	1934-07-05		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m13	Soviet Union	M-13	submarine	Malyutka	198	1933-12-21	1934-07-14		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m14	Soviet Union	M-14	submarine	Malyutka	198	1933-12-26	1934-07-10		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m15	Soviet Union	M-15	submarine	Malyutka	198	1933-12-26	1934-07-14		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m16	Soviet Union	M-16	submarine	Malyutka	198	1933-12-28	1934-07-22		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m17	Soviet Union	M-17	submarine	Malyutka	198	1933-12-27	1934-07-21		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m18	Soviet Union	M-18	submarine	Malyutka	198	1933-12-24	1934-07-22		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m19	Soviet Union	M-19	submarine	Malyutka	198	1934-05-14	1934-08-29		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m20	Soviet Union	M-20	submarine	Malyutka	198	1934-03-17	1934-09-23		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m21	Soviet Union	M-21	submarine	Malyutka	198	1934-03-20	1934-09-23		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m22	Soviet Union	M-22	submarine	Malyutka	198	1934-05-15	1934-10-10		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m23	Soviet Union	M-23	submarine	Malyutka	198	1934-05-16	1934-10-10		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m24	Soviet Union	M-24	submarine	Malyutka	198	1934-06-01	1934-10-10		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m25	Soviet Union	M-25	submarine	Malyutka	198	1934-06-16	1934-11-18		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m26	Soviet Union	M-26	submarine	Malyutka	198	1934-04-14	1934-10-10		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m27	Soviet Union	M-27	submarine	Malyutka	198	1934-07-23	1934-12-31		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m28	Soviet Union	M-28	submarine	Malyutka	198	1934-06-21	1935-07-16		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_m43	Soviet Union	M-43	submarine	Malyutka	202	1935-06-10	1935-11-06		Kronshtadt	59.99	29.77	ready	Before 1939 under M-61, M-71, M-82			ruwiki,ours (base)	medium
+sov_b_m44	Soviet Union	M-44	submarine	Malyutka	202	1935-07-15	1935-11-27		Kronshtadt	59.99	29.77	ready	Before 1939 under M-63, M-73, M-84			ruwiki,ours (base)	medium
+sov_b_m45	Soviet Union	M-45	submarine	Malyutka	202	1935-04-29	1935-11-04		Kronshtadt	59.99	29.77	ready	Before 1939 under M-82, M-77, M-85			ruwiki,ours (base)	medium
+sov_b_m46	Soviet Union	M-46	submarine	Malyutka	202	1935-05-25	1935-11-04		Kronshtadt	59.99	29.77	ready	Before 1939 under M-83, M-78, M-86			ruwiki,ours (base)	medium
+sov_b_m47	Soviet Union	M-47	submarine	Malyutka	202	1934-12-23	1935-06-10		Sevastopol	44.62	33.53	ready	Before 1939 under M-53			ruwiki,ours (base)	medium
+sov_b_m48	Soviet Union	M-48	submarine	Malyutka	202	1935-11-20	1936-10-19		Sevastopol	44.62	33.53	building	Launched; in service 1936-10-19. Before 1939 under M-56			ruwiki,ours (base)	medium
+sov_b_m51	Soviet Union	M-51	submarine	Malyutka	198	1933-05-22	1934-09-09		Sevastopol	44.62	33.53	ready				ruwiki,ours (base)	medium
+sov_b_m52	Soviet Union	M-52	submarine	Malyutka	198	1933-12-13	1934-09-09		Sevastopol	44.62	33.53	ready				ruwiki,ours (base)	medium
+sov_b_m54	Soviet Union	M-54	submarine	Malyutka	202	1935-09-15	1936-10-14		Sevastopol	44.62	33.53	building	Launched; in service 1936-10-14. Before 1939 under M-53			ruwiki,ours (base)	medium
+sov_b_m55	Soviet Union	M-55	submarine	Malyutka	202	1935-11-20	1936-10-17		Sevastopol	44.62	33.53	building	Launched; in service 1936-10-17. Before 1939 under M-54			ruwiki,ours (base)	medium
+sov_b_m71	Soviet Union	M-71	submarine	Malyutka	202	1934-12-31	1935-08-24		Kronshtadt	59.99	29.77	ready	Before 1939 under M-77			ruwiki,ours (base)	medium
+sov_b_m72	Soviet Union	M-72	submarine	Malyutka	202	1934-12-23	1935-08-24		Kronshtadt	59.99	29.77	ready	Before 1939 under M-76			ruwiki,ours (base)	medium
+sov_b_m73	Soviet Union	M-73	submarine	Malyutka	202	1935-01-05	1935-08-24		Kronshtadt	59.99	29.77	ready	Before 1939 under M-79			ruwiki,ours (base)	medium
+sov_b_m74	Soviet Union	M-74	submarine	Malyutka	202	1934-12-31	1935-08-24		Kronshtadt	59.99	29.77	ready	Before 1939 under M-78			ruwiki,ours (base)	medium
+sov_b_m75	Soviet Union	M-75	submarine	Malyutka	202	1935-02-05	1935-08-24		Kronshtadt	59.99	29.77	ready	Before 1939 under M-80			ruwiki,ours (base)	medium
+sov_b_m76	Soviet Union	M-76	submarine	Malyutka	202	1935-02-08	1935-08-24		Kronshtadt	59.99	29.77	ready	Before 1939 under M-81			ruwiki,ours (base)	medium
+sov_b_m79	Soviet Union	M-79	submarine	Malyutka	202	1935-09-15	1936-07-15		Kronshtadt	59.99	29.77	building	Launched; in service 1936-07-15. Before 1939 under M-84			ruwiki,ours (base)	medium
+sov_b_m80	Soviet Union	M-80	submarine	Malyutka	202	1935-09-15	1936-07-15		Kronshtadt	59.99	29.77	building	Launched; in service 1936-07-15. Before 1939 under M-85			ruwiki,ours (base)	medium
+sov_b_m81	Soviet Union	M-81	submarine	Malyutka	202	1935-09-15	1936-07-15		Kronshtadt	59.99	29.77	building	Launched; in service 1936-07-15. Before 1939 under M-85			ruwiki,ours (base)	medium
+sov_b_m83	Soviet Union	M-83	submarine	Malyutka	202	1935-06-01	1935-11-08		Kronshtadt	59.99	29.77	ready	Before 1939 under M-62, M-72			ruwiki,ours (base)	medium
+sov_b_p1	Soviet Union	P-1	submarine	Pravda	1870	1934-01-30	1936-06-09		Kronshtadt	59.99	29.77	building	Launched; in service 1936-06-09			ruwiki,ours (base)	medium
+sov_b_p2	Soviet Union	P-2	submarine	Pravda	1870	1935-02-15	1936-06-09		Kronshtadt	59.99	29.77	building	Launched; in service 1936-06-09			ruwiki,ours (base)	medium
+sov_b_p3	Soviet Union	P-3	submarine	Pravda	1870	1934-12-04	1936-07-09		Kronshtadt	59.99	29.77	building	Launched; in service 1936-07-09			ruwiki,ours (base)	medium
+sov_b_shch101	Soviet Union	Shch-101	submarine	Shchuka	715	1932-12-25	1933-09-22		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_shch102	Soviet Union	Shch-102	submarine	Shchuka	715	1933-04-19	1933-09-22		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_shch104	Soviet Union	Shch-104	submarine	Shchuka	715	1933-05	1933-11-05		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_shch105	Soviet Union	Shch-105	submarine	Shchuka	715	1933-08	1933-11-05		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_shch106	Soviet Union	Shch-106	submarine	Shchuka	715	1933-05	1933-11-26		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_shch107	Soviet Union	Shch-107	submarine	Shchuka	715	1933-05	1933-11-27		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_shch108	Soviet Union	Shch-108	submarine	Shchuka	715	1933-07	1933-12-21		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_shch109	Soviet Union	Shch-109	submarine	Shchuka	715	1933-08	1934-04-18		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_shch110	Soviet Union	Shch-110	submarine	Shchuka	715	1933-10	1934-05-18		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_shch111	Soviet Union	Shch-111	submarine	Shchuka	715	1933-07	1934-09-11		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_shch112	Soviet Union	Shch-112	submarine	Shchuka	715	1933-04	1934-09-11		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_shch113	Soviet Union	Shch-113	submarine	Shchuka	715	1933-12-12	1934-09-11		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_shch114	Soviet Union	Shch-114	submarine	Shchuka	715	1934	1934-09-11		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_shch115	Soviet Union	Shch-115	submarine	Shchuka	715	1934-04-04	1934-10-10		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_shch116	Soviet Union	Shch-116	submarine	Shchuka	715	1934	1935-01-11		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_shch117	Soviet Union	Shch-117	submarine	Shchuka	715	1934-04-15	1934-12-18		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_shch118	Soviet Union	Shch-118	submarine	Shchuka	715	1934	1934-12-18		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_shch119	Soviet Union	Shch-119	submarine	Shchuka	715	1934-05-07	1935-02-02		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_shch120	Soviet Union	Shch-120	submarine	Shchuka	715	1934-06	1935-01-30		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_shch121	Soviet Union	Shch-121	submarine	Shchuka	715	1934-08-26	1935-04-30		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_shch122	Soviet Union	Shch-122	submarine	Shchuka	715	1934-08-29	1935-04-30		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_shch123	Soviet Union	Shch-123	submarine	Shchuka	715	1934-08-26	1935-04-30		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_shch124	Soviet Union	Shch-124	submarine	Shchuka	715	1934-12-29	1935-09-29		Vladivostok			ready				ruwiki,ours (base)	medium
+sov_b_shch125	Soviet Union	Shch-125	submarine	Shchuka	715	1934-08-26	1936-05-15		Vladivostok			building	Launched; in service 1936-05-15			ruwiki,ours (base)	medium
+sov_b_shch126	Soviet Union	Shch-126	submarine	Shchuka	708	1935-04-20	1936-10-03		Vladivostok			building	Launched; in service 1936-10-03			ruwiki,ours (base)	medium
+sov_b_shch127	Soviet Union	Shch-127	submarine	Shchuka	708	1935-06-13	1936-10-03		Vladivostok			building	Launched; in service 1936-10-03			ruwiki,ours (base)	medium
+sov_b_shch128	Soviet Union	Shch-128	submarine	Shchuka	708	1935-06-09	1936-10-03		Vladivostok			building	Launched; in service 1936-10-03			ruwiki,ours (base)	medium
+sov_b_shch129	Soviet Union	Shch-129	submarine	Shchuka	708	1935-10-10	1936-10-03		Vladivostok			building	Launched; in service 1936-10-03			ruwiki,ours (base)	medium
+sov_b_shch130	Soviet Union	Shch-130	submarine	Shchuka	708	1935-06-08	1936-12-11		Vladivostok			building	Launched; in service 1936-12-11			ruwiki,ours (base)	medium
+sov_b_shch131	Soviet Union	Shch-131	submarine	Shchuka	708	1935-07-04	1936-12-11		Vladivostok			building	Launched; in service 1936-12-11			ruwiki,ours (base)	medium
+sov_b_shch132	Soviet Union	Shch-132	submarine	Shchuka	708	1935-07-04	1936-12-11		Vladivostok			building	Launched; in service 1936-12-11			ruwiki,ours (base)	medium
+sov_b_shch133	Soviet Union	Shch-133	submarine	Shchuka	708	1935-07-04	1936-11-19		Vladivostok			building	Launched; in service 1936-11-19			ruwiki,ours (base)	medium
+sov_b_shch134	Soviet Union	Shch-134	submarine	Shchuka	708	1935-09-04	1936-12-27		Vladivostok			building	Launched; in service 1936-12-27			ruwiki,ours (base)	medium
+sov_b_shch201	Soviet Union	Shch-201	submarine	Shchuka	715	1934-04-03	1935-08-05		Sevastopol	44.62	33.53	ready				ruwiki,ours (base)	medium
+sov_b_shch202	Soviet Union	Shch-202	submarine	Shchuka	715	1934-05-25	1935-09-03		Sevastopol	44.62	33.53	ready				ruwiki,ours (base)	medium
+sov_b_shch203	Soviet Union	Shch-203	submarine	Shchuka	715	1934-05-29	1935-09-04		Sevastopol	44.62	33.53	ready				ruwiki,ours (base)	medium
+sov_b_shch204	Soviet Union	Shch-204	submarine	Shchuka	715	1934-12-31	1935-12-30		Sevastopol	44.62	33.53	ready				ruwiki,ours (base)	medium
+sov_b_shch205	Soviet Union	Shch-205	submarine	Shchuka	715	1934-11-06	1936-11-17		Sevastopol	44.62	33.53	building	Launched; in service 1936-11-17			ruwiki,ours (base)	medium
+sov_b_shch206	Soviet Union	Shch-206	submarine	Shchuka	715	1935-02-01	1936-08-14		Sevastopol	44.62	33.53	building	Launched; in service 1936-08-14			ruwiki,ours (base)	medium
+sov_b_shch207	Soviet Union	Shch-207	submarine	Shchuka	715	1935-03-23	1936-11-17		Sevastopol	44.62	33.53	building	Launched; in service 1936-11-17			ruwiki,ours (base)	medium
+sov_b_shch208	Soviet Union	Shch-208	submarine	Shchuka	708	1935-10-07	1937-03-09		Sevastopol	44.62	33.53	building	Launched; in service 1937-03-09			ruwiki,ours (base)	medium
+sov_b_shch211	Soviet Union	Shch-211	submarine	Shchuka	708	1935-09-03	1938-05-05		Sevastopol	44.62	33.53	building	Launched; in service 1938-05-05			ruwiki,ours (base)	medium
+sov_b_shch301	Soviet Union	Shch-301	submarine	Shchuka	704	1930-12-01	1933-10-11		Kronshtadt	59.99	29.77	ready				ruwiki,ours (base)	medium
+sov_b_shch302	Soviet Union	Shch-302	submarine	Shchuka	704	1931-11-06	1933-10-11		Kronshtadt	59.99	29.77	ready				ruwiki,ours (base)	medium
+sov_b_shch303	Soviet Union	Shch-303	submarine	Shchuka	704	1931-11-06	1933-11-15		Kronshtadt	59.99	29.77	ready				ruwiki,ours (base)	medium
+sov_b_shch304	Soviet Union	Shch-304	submarine	Shchuka	704	1931-05-02	1934-08-15		Kronshtadt	59.99	29.77	ready				ruwiki,ours (base)	medium
+sov_b_shch305	Soviet Union	Shch-305	submarine	Shchuka	715	1933-12-31	1934-12-03		Kronshtadt	59.99	29.77	ready				ruwiki,ours (base)	medium
+sov_b_shch306	Soviet Union	Shch-306	submarine	Shchuka	715	1934-08-01	1935-08-04		Kronshtadt	59.99	29.77	ready				ruwiki,ours (base)	medium
+sov_b_shch307	Soviet Union	Shch-307	submarine	Shchuka	715	1934-08-01	1935-08-04		Kronshtadt	59.99	29.77	ready				ruwiki,ours (base)	medium
+sov_b_shch308	Soviet Union	Shch-308	submarine	Shchuka	715	1933-04-28	1935-11-14		Kronshtadt	59.99	29.77	ready				ruwiki,ours (base)	medium
+sov_b_shch309	Soviet Union	Shch-309	submarine	Shchuka	715	1935-04-10	1935-11-14		Kronshtadt	59.99	29.77	ready				ruwiki,ours (base)	medium
+sov_b_shch310	Soviet Union	Shch-310	submarine	Shchuka	715	1935-04-10	1936-08-20		Kronshtadt	59.99	29.77	building	Launched; in service 1936-08-20			ruwiki,ours (base)	medium
+sov_b_shch311	Soviet Union	Shch-311	submarine	Shchuka	715	1935-04-10	1936-08-21		Kronshtadt	59.99	29.77	building	Launched; in service 1936-08-21			ruwiki,ours (base)	medium
+sov_b_shch317	Soviet Union	Shch-317	submarine	Shchuka	708	1935-09-24	1936-11-01		Kronshtadt	59.99	29.77	building	Launched; in service 1936-11-01			ruwiki,ours (base)	medium
+sov_b_shch318	Soviet Union	Shch-318	submarine	Shchuka	708	1935-08-11	1936-08-30		Kronshtadt	59.99	29.77	building	Launched; in service 1936-08-30			ruwiki,ours (base)	medium
+sov_b_shch319	Soviet Union	Shch-319	submarine	Shchuka	708	1935-02-15	1936-12-11		Kronshtadt	59.99	29.77	building	Launched; in service 1936-12-11			ruwiki,ours (base)	medium
+sov_b_shch320	Soviet Union	Shch-320	submarine	Shchuka	708	1935-02-12	1936-12-11		Kronshtadt	59.99	29.77	building	Launched; in service 1936-12-11			ruwiki,ours (base)	medium
+sov_b_shch322	Soviet Union	Shch-322	submarine	Shchuka	708	1935-04-10	1936-11-04		Kronshtadt	59.99	29.77	building	Launched; in service 1936-11-04			ruwiki,ours (base)	medium
+sov_b_shch323	Soviet Union	Shch-323	submarine	Shchuka	708	1935-04-10	1936-11-03		Kronshtadt	59.99	29.77	building	Launched; in service 1936-11-03			ruwiki,ours (base)	medium
+sov_b_shch324	Soviet Union	Shch-324	submarine	Shchuka	708	1935-04-10	1936-10-31		Kronshtadt	59.99	29.77	building	Launched; in service 1936-10-31			ruwiki,ours (base)	medium
+sov_b_shch401	Soviet Union	Shch-401	submarine	Shchuka	708	1935-06-28	1936-09-29		Kronshtadt	59.99	29.77	building	Launched; in service 1936-09-29			ruwiki,ours (base)	medium
+sov_b_shch402	Soviet Union	Shch-402	submarine	Shchuka	708	1935-06-28	1936-09-29		Kronshtadt	59.99	29.77	building	Launched; in service 1936-09-29			ruwiki,ours (base)	medium
+sov_b_shch403	Soviet Union	Shch-403	submarine	Shchuka	708	1935-12-31	1936-09-26		Kronshtadt	59.99	29.77	building	Launched; in service 1936-09-26			ruwiki,ours (base)	medium
+sov_b_shch404	Soviet Union	Shch-404	submarine	Shchuka	708	1935-12-27	1936-09-26		Kronshtadt	59.99	29.77	building	Launched; in service 1936-09-26			ruwiki,ours (base)	medium
+sov_b_shch421	Soviet Union	Shch-421	submarine	Shchuka	708	1935-05-12	1937-12-05		Kronshtadt	59.99	29.77	building	Launched; in service 1937-12-05			ruwiki,ours (base)	medium
+sov_b_shch422	Soviet Union	Shch-422	submarine	Shchuka	708	1935-04-12	1937-12-05		Kronshtadt	59.99	29.77	building	Launched; in service 1937-12-05			ruwiki,ours (base)	medium
+sov_b_shch423	Soviet Union	Shch-423	submarine	Shchuka	708	1935-04-27	1937-12-05		Kronshtadt	59.99	29.77	building	Launched; in service 1937-12-05			ruwiki,ours (base)	medium
+sov_b_shch424	Soviet Union	Shch-424	submarine	Shchuka	708	1935-04-27	1936-07-17		Kronshtadt	59.99	29.77	building	Launched; in service 1936-07-17			ruwiki,ours (base)	medium
 sov_b_s1	Soviet Union	S-1	submarine	Srednyaya (IX series)	1050	1935-08-08	1936-09-11					building	Launched; in service 1936-09-11			enwiki,niehorster	high
 sov_b_s2	Soviet Union	S-2	submarine	Srednyaya (IX series)	1050	1935-11-07	1936-09-23					building	Launched; in service 1936-09-23			enwiki,niehorster	high
-sov_b_l1	Soviet Union	L-1	submarine	Leninets					Kronshtadt	59.99	29.77	ready	Base of 1939 set back. Year of commissioning not in our list			niehorster,ours (base)	low
-sov_b_m71	Soviet Union	M-71	submarine	Malyutka					Kronshtadt	59.99	29.77	ready	Base of 1939 set back. Year of commissioning not in our list			niehorster,ours (base)	low
-sov_b_m72	Soviet Union	M-72	submarine	Malyutka					Kronshtadt	59.99	29.77	ready	Base of 1939 set back. Year of commissioning not in our list			niehorster,ours (base)	low
-sov_b_m73	Soviet Union	M-73	submarine	Malyutka					Kronshtadt	59.99	29.77	ready	Base of 1939 set back. Year of commissioning not in our list			niehorster,ours (base)	low
-sov_b_m74	Soviet Union	M-74	submarine	Malyutka					Kronshtadt	59.99	29.77	ready	Base of 1939 set back. Year of commissioning not in our list			niehorster,ours (base)	low
-sov_b_m75	Soviet Union	M-75	submarine	Malyutka					Kronshtadt	59.99	29.77	ready	Base of 1939 set back. Year of commissioning not in our list			niehorster,ours (base)	low
-sov_b_m76	Soviet Union	M-76	submarine	Malyutka					Kronshtadt	59.99	29.77	ready	Base of 1939 set back. Year of commissioning not in our list			niehorster,ours (base)	low
-sov_b_m77	Soviet Union	M-77	submarine	Malyutka					Kronshtadt	59.99	29.77	ready	Base of 1939 set back. Year of commissioning not in our list			niehorster,ours (base)	low
-sov_b_m78	Soviet Union	M-78	submarine	Malyutka					Kronshtadt	59.99	29.77	ready	Base of 1939 set back. Year of commissioning not in our list			niehorster,ours (base)	low
-sov_b_m79	Soviet Union	M-79	submarine	Malyutka					Kronshtadt	59.99	29.77	ready	Base of 1939 set back. Year of commissioning not in our list			niehorster,ours (base)	low
-sov_b_shch309	Soviet Union	Shch-309	submarine	Shchuka					Kronshtadt	59.99	29.77	ready	Base of 1939 set back. Year of commissioning not in our list			niehorster,ours (base)	low
-sov_b_shch310	Soviet Union	Shch-310	submarine	Shchuka					Kronshtadt	59.99	29.77	ready	Base of 1939 set back. Year of commissioning not in our list			niehorster,ours (base)	low
-sov_b_shch311	Soviet Union	Shch-311	submarine	Shchuka					Kronshtadt	59.99	29.77	ready	Base of 1939 set back. Year of commissioning not in our list			niehorster,ours (base)	low
-sov_b_shch318	Soviet Union	Shch-318	submarine	Shchuka					Kronshtadt	59.99	29.77	ready	Base of 1939 set back. Year of commissioning not in our list			niehorster,ours (base)	low
-sov_b_shch421	Soviet Union	Shch-421	submarine	Shchuka					Polyarny	69.20	33.45	ready	Base of 1939 set back. Year of commissioning not in our list			niehorster,ours (base)	low
-sov_b_shch422	Soviet Union	Shch-422	submarine	Shchuka					Polyarny	69.20	33.45	ready	Base of 1939 set back. Year of commissioning not in our list			niehorster,ours (base)	low
-sov_b_shch423	Soviet Union	Shch-423	submarine	Shchuka					Polyarny	69.20	33.45	ready	Base of 1939 set back. Year of commissioning not in our list			niehorster,ours (base)	low
 den_b_bellona	Denmark	Bellona	submarine						København	55.69	12.60	ready	Base of 1939 set back. Year of commissioning not in our list			niehorster,ours (base)	low
 den_b_daphne	Denmark	Daphne	submarine						København	55.69	12.60	ready	Base of 1939 set back. Year of commissioning not in our list			niehorster,ours (base)	low
 den_b_dryaden	Denmark	Dryaden	submarine						København	55.69	12.60	ready	Base of 1939 set back. Year of commissioning not in our list			niehorster,ours (base)	low

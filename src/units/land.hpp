@@ -22,6 +22,9 @@ public:
     const physics::Lefts* left = nullptr;
     // tiles(), and more for everything that has fallen since within some 250 m of there. Grows, never shrinks.
     int seen(float x, float y) const;
+    // What is parked or lies about, which the map does not know: nobody stands in it. All of it each time; map metres, half its length and width, its bearing.
+    struct Lot { double x, y; float l, w, turn; bool operator==(const Lot&) const = default; };
+    void parked(const std::vector<Lot>& all);
 
     // Everything below is in metres on the battle's ground, whose corner lies here.
     double ox = 0, oy = 0;
@@ -49,13 +52,15 @@ public:
     // Houses near a place, the nearest first: the middle of a yard beside each, and which way its wall runs.
     struct Yard { float x, y, along; };
     std::vector<Yard> yards(float x, float y, float reach, size_t most) const;
+    std::vector<std::pair<float, float>> bunkers(float x, float y, float reach, size_t most) const;     // the nearest first
     // A way from one place to another round what stands between: how far to the left to keep at evenly spaced points.
     // False if the straight line is clear.
     bool route(float x0, float y0, float x1, float y1, float room, std::vector<float>& left, bool tracks = false, float part = 1) const;
 
 private:
     static constexpr int kGrid = 128, kBlocks = 32, kRim = 24;  // cells for trees and for houses along a tile
-    struct House { float x, y, l, w, c, s; bool low; };        // low: a wall
+    struct House { float x, y, l, w, c, s; bool low, bunker; };      // low: a wall
+    template <class F> void around(float x, float y, float reach, F&& f) const;    // f(house, x, y, distance) for each within reach of a place
     struct Tile {
         std::vector<uint32_t> first, block;                     // where a cell's trees and houses start
         std::vector<std::pair<float, float>> trees;             // metres in the tile
@@ -85,6 +90,9 @@ private:
     void drop(double now);
     void taken(int64_t key, std::shared_ptr<Tile> t);
     bool ruined_ = false;                                       // anywhere
+    std::vector<Lot> lots_;
+    std::unordered_map<int64_t, std::vector<uint32_t>> lotsAt_;       // by squares of 16 m, wherever one is within 5 m
+    float lot(double wx, double wy, float cap) const;                 // map metres
     std::unordered_map<int64_t, int> fell_;                     // by squares of 128 m
     float widest_ = 6;                                          // half the length of the largest house so far
     mutable int64_t near_ = -1;                                 // the tile asked about last

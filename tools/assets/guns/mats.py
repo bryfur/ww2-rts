@@ -5,7 +5,7 @@ from common import mat
 
 # Germany, September 1939: dark grey, on a third of the surface dark brown (order of 1938, until July 1940). Shades: those of the
 # vehicles (tools/assets/axis/paint.py), so that a gun and its tractor match.
-GREY, BROWN = (.375, .392, .400), (.375, .325, .285)
+GREY, BROWN = (.350, .358, .360), (.360, .312, .274)                       # what the Panzer IV's texture comes to in the middle: its own (.375, .392, .400) loses to dirt
 POLISH_SAND, POLISH, POLISH_BROWN, SOVIET, FRENCH, BRITISH = (.625, .575, .440), (.375, .400, .265), (.345, .270, .210), (.31, .36, .22), (.36, .39, .29), (.40, .39, .27)
 
 def coats(rgb, spots=None, share=.33, seed=0, size=2.0, wear=.35, dust=.28, mud=.5):

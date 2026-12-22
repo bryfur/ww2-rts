@@ -35,7 +35,7 @@ public:
             half_ = now_;
         }
     }
-    void clear() { squares_.clear(); }                          // another war
+    void clear() { squares_.clear(), now_ = half_ = 0; }        // another war
     const Square* at(int64_t i, int64_t j) const { const auto it = squares_.find(key(i, j)); return it == squares_.end() ? nullptr : &it->second; }
 
 private:

@@ -15,7 +15,8 @@ public:
     ~Land() { if (busy_.valid()) busy_.wait(); }
     void want(map::World& world, double x, double y);           // the tiles around a place on the map; they come some frames later
     void load(map::World& world, double x, double y);           // this tile, now
-    int tiles() const { return int(tiles_.size()); }            // grows when one comes in
+    bool pale(float x, float y, float month) const;             // stubble, against which khaki and grey do not show
+    int tiles() const { return read_; }            // grows when one comes in
     // What the war has left of the houses and trees, by whoever keeps count of it; null: all stand. A tile in which something changed is
     // worked out anew in the background, no more than one at a time.
     const physics::Lefts* left = nullptr;
@@ -50,7 +51,7 @@ public:
     std::vector<Yard> yards(float x, float y, float reach, size_t most) const;
     // A way from one place to another round what stands between: how far to the left to keep at evenly spaced points.
     // False if the straight line is clear.
-    bool route(float x0, float y0, float x1, float y1, float room, std::vector<float>& left, bool tracks = false) const;
+    bool route(float x0, float y0, float x1, float y1, float room, std::vector<float>& left, bool tracks = false, float part = 1) const;
 
 private:
     static constexpr int kGrid = 128, kBlocks = 32, kRim = 24;  // cells for trees and for houses along a tile
@@ -60,6 +61,7 @@ private:
         std::vector<std::pair<float, float>> trees;             // metres in the tile
         std::vector<House> houses;
         std::vector<uint8_t> cover;
+        map::Look look;
         std::vector<map::Thing> things;                         // as the map has them, for the next time
         std::shared_ptr<const physics::Left> left;              // what is taken into account of it
         std::vector<std::pair<uint32_t, uint32_t>> over;        // sorted: a block of houses, and which ruin reaches into it
@@ -77,7 +79,10 @@ private:
     int cover(float x, float y) const;
     static int64_t key(double x, double y);
     std::unordered_map<int64_t, std::shared_ptr<Tile>> tiles_;
-    std::unordered_map<int64_t, bool> asked_;
+    std::unordered_map<int64_t, double> asked_;                 // when somebody stood near last, seconds
+    static constexpr size_t kKept = 64;
+    int read_ = 0;                                              // tiles so far: more only, also when some are dropped
+    void drop(double now);
     void taken(int64_t key, std::shared_ptr<Tile> t);
     bool ruined_ = false;                                       // anywhere
     std::unordered_map<int64_t, int> fell_;                     // by squares of 128 m

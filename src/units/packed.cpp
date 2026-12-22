@@ -284,7 +284,7 @@ bool Figures::packed(Model m, float dist, const Figure& f, const Pose& p) {
     Figure u = f;
     u.x += (side + nx * up) * f.scale, u.y += (along + ny * up) * f.scale, u.z += (up - nx * side - ny * along) * f.scale;
     u.yaw = f.yaw + aim, u.up = 0, u.travel = 0;
-    if (const Known& t = table.tanker[p.nation]; t.many) {
+    if (const Known& t = p.crew && p.crew < table.looks.size() && table.looks[p.crew].many ? table.looks[p.crew] : table.tanker[p.nation]; t.many) {
         render::Models::Instance o{};
         o.at = {u.x, u.y, u.z}, o.yaw = u.yaw, o.scale = u.scale, o.model = uint32_t(t.id[hash % uint32_t(t.many)]);
         const int* look = &table.clips[p.outside ? Stand : Observe][pack.models[o.model].skeleton * 4u];

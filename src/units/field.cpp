@@ -1106,7 +1106,7 @@ void Field::casualties(const sim::Battle& before, const sim::Battle& now, int i)
             if (v < 0) break;
             t.out[size_t(v)] = Track::Here;
             if (f == fallen.end()) continue;
-            const Member m{cast.items[size_t(v)].model, Item::Fighting, f->x + f->ox, f->y + f->oy, f->heading};
+            const Member m{cast.items[size_t(v)].model, Item::Fighting, f->x + f->ox, f->y + f->oy, f->heading, cast.items[size_t(v)].look};
             if (hyp(m.x - t.s[2].mx, m.y - t.s[2].my) > 120 && send(now, c.side, {m}, i, {v}, t.s[2].mx, t.s[2].my, 170, true)) t.out[size_t(v)] = Track::Away;
             fallen.erase(f);
         }
@@ -1144,7 +1144,7 @@ void Field::casualties(const sim::Battle& before, const sim::Battle& now, int i)
             fall(v, Fallen::Man, when);
             Fallen& o = fallen.back();
             float a = chance(roll()) * 6.28f, r = 2.2f + 2 * chance(roll());
-            o.ox += std::cos(a) * r, o.oy += std::sin(a) * r, o.model = bareOf(cast.nation), o.look = 0, o.who = roll();
+            o.ox += std::cos(a) * r, o.oy += std::sin(a) * r, o.model = bareOf(cast.nation), o.look = cast.crew, o.who = roll();
             continue;
         }
         // The battle says how many, not who: if a shell has come down among them in this beat, one who was near it, and it throws him over.
@@ -1192,7 +1192,7 @@ Party* Field::send(const sim::Battle& b, sim::Side side, std::vector<Member> who
     int file = 0, guard = 0;
     for (auto& m : who) {                                       // two by two, the guards beside them
         Item it{m.role, m.model, m.model};
-        it.at[Line] = it.at[Rest] = {m.x - x, m.y - y};
+        it.look = m.look, it.at[Line] = it.at[Rest] = {m.x - x, m.y - y};
         if (m.role == Item::Guard) it.at[Column] = {-1.0f - float(guard) * 9, guard % 2 ? 2.1f : -2.1f}, ++guard, p.prisoners = true;
         else it.at[Column] = {-float(file / 2) * 1.9f, vehicle ? 0 : file % 2 ? 0.55f : -0.55f}, ++file;
         p.prisoners |= m.role == Item::Prisoner;
@@ -1241,7 +1241,7 @@ void Field::bail(const sim::Battle& b, int i, int item, float when, int crew) {
     std::vector<Member> who;
     for (int k = 0; k < crew; ++k) {
         const float a = h + 1.6f + float(k) * 1.3f;             // out over the sides and the back
-        who.push_back({bareOf(t.cast->nation), Item::Crewman, x + std::cos(a) * 2.6f, y + std::sin(a) * 2.6f, a});
+        who.push_back({bareOf(t.cast->nation), Item::Crewman, x + std::cos(a) * 2.6f, y + std::sin(a) * 2.6f, a, t.cast->crew});
     }
     float tx = t.s[2].mx - std::cos(t.s[2].dir) * 900, ty = t.s[2].my - std::sin(t.s[2].dir) * 900;
     if (c.battalion >= 0) if (const auto& n = b.battalions[size_t(c.battalion)]; n.rallyX || n.rallyY) tx = float(n.rallyX), ty = float(n.rallyY);
@@ -1264,7 +1264,7 @@ void Field::captives(const sim::Battle& b, int i, const std::vector<int>& items)
     bodies(i, true);
     bool go;
     for (int v : items) {
-        Member m{man(tracks[size_t(i)].cast->items[size_t(v)].model) ? bareAs(tracks[size_t(i)].cast->items[size_t(v)].model) : bareOf(tracks[size_t(i)].cast->nation), Item::Prisoner, 0, 0, 0};
+        Member m{man(tracks[size_t(i)].cast->items[size_t(v)].model) ? bareAs(tracks[size_t(i)].cast->items[size_t(v)].model) : bareOf(tracks[size_t(i)].cast->nation), Item::Prisoner, 0, 0, 0, tracks[size_t(i)].cast->plain};
         at(i, size_t(v), 0, 1, m.x, m.y, m.heading, go), who.push_back(m), lent.push_back(-1);
     }
     float tx, ty;
@@ -1274,7 +1274,7 @@ void Field::captives(const sim::Battle& b, int i, const std::vector<int>& items)
         for (size_t k = 0, n = 1 + items.size() / 10; k < t.out.size() && n; ++k) {
             const Item& it = t.cast->items[k];
             if (t.out[k] || it.role != Item::Rifleman || lmg(it.model)) continue;
-            Member m{it.model, Item::Guard, 0, 0, 0};
+            Member m{it.model, Item::Guard, 0, 0, 0, it.look};
             at(by, k, 0, 1, m.x, m.y, m.heading, go), who.push_back(m), lent.push_back(int(k)), --n;
         }
         const sim::Battalion* n = b.companies[size_t(by)].battalion >= 0 ? &b.battalions[size_t(b.companies[size_t(by)].battalion)] : nullptr;
@@ -1295,7 +1295,7 @@ void Field::walk(const sim::Battle& b) {
             const bool guards = p.prisoners && p.home >= 0 && !b.companies[size_t(p.home)].gone();
             bodies(p.t, p.id, true);
             for (size_t q = 0; guards && q < p.lent.size(); ++q) if (p.lent[q] >= 0) {
-                Member m{p.cast->items[q].model, Item::Rifleman, 0, 0, 0};
+                Member m{p.cast->items[q].model, Item::Rifleman, 0, 0, 0, p.cast->items[q].look};
                 bool go;
                 at(p.t, q, 1, 1, m.x, m.y, m.heading, go), who.push_back(m), lent.push_back(p.lent[q]);
             }

@@ -463,7 +463,7 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
             const float to = lift_[k] >= 0 ? lift_[k] : now >= 0 ? now : it.direct ? 0.0f : 0.17f;
             now = now < 0 ? to : now + std::clamp(to - now, -0.09f * v.dt, 0.09f * v.dt), p.lift = now;
         }
-        p.nation = cast.nation, p.rides = o.rides;
+        p.nation = cast.nation, p.crew = cast.crew, p.rides = o.rides;
         if (it.role == Item::Fighting && !rail && b.suppression < 140 && dist < 1500) p.outside = chance(h) < 0.5f ? 0 : 1;
         if (t.number && it.role == Item::Fighting && dist < 260) p.number = t.number * 100 + (it.index / 5 % 9 + 1) * 10 + it.index % 5 + 1;
         if (!cut && (hole != None || sink != 0)) f.z -= v.terrain.earth.at(m.ox + double(x), m.oy + double(y)) * exag;      // the model with its dark floor lies on the land as it was, not in the hole

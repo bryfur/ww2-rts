@@ -164,10 +164,7 @@ private:
             const uint8_t id = i < t.nations.size() ? t.nations[i] : 0;
             std::string name;
             for (auto& c : v.world.countries) if (id && c.id == id) name = c.name;
-            // Armies without figures of their own yet wear what is nearest. [ours]
-            if (name == "Germany" || name == "Slovakia" || name == "Hungary" || name == "Finland" || name == "Austria") return units::German;
-            if (name == "Soviet Union") return units::Soviet;
-            return name.empty() && t.now->companies[i].side == sim::Side::Germany ? units::German : units::Polish;
+            return !name.empty() ? units::likeness(name) : t.now->companies[i].side == sim::Side::Germany ? units::German : units::Polish;
         };
         const int day = int(std::floor(g.minutes() / 1440));
         const int month = calendar::dateOf(day).month;

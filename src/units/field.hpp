@@ -246,7 +246,7 @@ public:
     std::shared_ptr<const Roads> roads;         // none: straight across country
 
 private:
-    struct Member { Model model; Item::Role role; float x, y, heading; };
+    struct Member { Model model; Item::Role role; float x, y, heading; uint16_t look = 0; };
     Party* send(const sim::Battle& b, sim::Side side, std::vector<Member> who, int home, std::vector<int> lent, float toX, float toY, float pace, bool vehicle, float late = 0, float haste = 0);
     void walk(const sim::Battle& b);
     void bail(const sim::Battle& b, int company, int item, float when, int crew);

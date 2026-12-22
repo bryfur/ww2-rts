@@ -54,6 +54,11 @@ bool weaponModel(const std::string& name, Nation nation, Heavy& out, bool& own) 
     return false;                                               // whatever it is, a man carries it
 }
 
+Nation likeness(const std::string& country) {
+    for (const char* n : {"Germany", "Slovakia", "Hungary", "Finland", "Austria"}) if (country == n) return German;
+    return country == "Soviet Union" ? Soviet : Polish;
+}
+
 Kit kitOf(int type, sim::Side side) {
     const sim::CompanyType& t = sim::types[type];
     Kit k;
@@ -288,7 +293,11 @@ static void dressUp(Cast& c, const Kit& t, const std::string& country) {
 static Cast put(const Kit& t, uint32_t seed);
 Cast make(const Kit& t, uint32_t seed) {
     Cast c = put(t, seed);
-    dressUp(c, t, !t.country.empty() ? t.country : t.nation == German ? "Germany" : t.nation == Polish ? "Poland" : "Soviet Union");
+    c.country = !t.country.empty() ? t.country : t.nation == German ? "Germany" : t.nation == Polish ? "Poland" : "Soviet Union";
+    dressUp(c, t, c.country);
+    const bool own = c.country == "Germany" || c.country == "Poland" || c.country == "Soviet Union";
+    c.plain = lookOf("unarmed soldier", c.country, t.day), c.crew = lookOf("tank crew", c.country, t.day);
+    if (!c.crew && !own) c.crew = c.plain;                      // better one of his own in the wrong coat than a stranger
     return c;
 }
 static Cast put(const Kit& t, uint32_t seed) {
@@ -459,6 +468,7 @@ static Cast put(const Kit& t, uint32_t seed) {
     for (int i = 0; i < carts; ++i, --men) {                    // two horses and a driver each
         const Model m = i >= carts - kitchens ? Kitchen : Wagon;
         Item v{Item::Transport, m, m};
+        v.look = look(m == Kitchen ? "field kitchen" : "horse wagon");
         const int wide = std::min(carts, 8);
         v.at[Line] = {-250 - float(i / wide) * 14 + k.r(5), (float(i % wide) - float(wide - 1) / 2) * 16 + k.r(3)}, v.at[Rest] = {-46 - float(i / wide) * 9 + k.r(1), (float(i % wide) - float(wide - 1) / 2) * 9};
         v.index = int16_t(i);

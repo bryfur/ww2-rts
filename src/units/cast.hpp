@@ -39,7 +39,9 @@ struct Item {
 struct Cast {
     std::vector<Item> items;
     Travel travel = Travel::Foot;
-    Nation nation = German;
+    Nation nation = German;                                     // whose models stand in where the country has none of its own
+    std::string country = "Germany";
+    uint16_t plain = 0, crew = 0;                               // looks.hpp: a man of it without a weapon, and one of a tank's crew; 0: the nation's
     float room = 60;                                            // radius while resting
     float column = 0;                                           // length
     bool service = false;                                       // staff, supply, workshops: not there to fight
@@ -73,6 +75,8 @@ Kit kitOf(int type, sim::Side side);
 // From a line of company_types.tsv: "rifles:120,81 mm mortars:6"; vehicles likewise.
 Kit kitOf(const std::string& name, sim::Branch branch, Nation nation, int men, const std::string& weapons, const std::string& vehicles);
 Cast make(const Kit& kit, uint32_t seed);
+// Armies without models of their own yet have what is nearest. [ours]
+Nation likeness(const std::string& country);
 // The model for a name. `own`: false if it is only a stand-in for something we have no model of.
 Model vehicleModel(const std::string& name, Nation nation, bool& own);
 struct Heavy { Model model; int crew; float reach; bool direct; };         // reach: from the wheels to the end of the trail, 0 if it is carried

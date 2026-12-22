@@ -240,7 +240,9 @@ bool Field::follow(const sim::Battle& b, const sim::Company& c, Track& t, Stance
         float off = 0;
         ahead.nearest(end, 0, ahead.length(), &off);
         if (off > 330 || o.turned) o.road.cut(0, std::max(t.mid, o.was) + half + 15);      // its orders lead elsewhere now
-        grow(o.road, std::max(t.mid, o.was) + need + o.step * 2 + 200);
+        // Looking for a road takes half a millisecond, and there may be two hundred on the march: whoever has enough for this step waits for his turn.
+        const float must = std::max(t.mid, o.was) + need + o.step * 2, good = must + 200 + o.step * 4;
+        if (o.road.length() < must || (o.road.length() < good && grown_ < 4)) grow(o.road, good), ++grown_;
         // It looks a minute ahead, or a loop of the road would hold it up; and goes at twice its pace at most.
         t.mid = std::max(t.mid, std::min(o.road.nearest(me, t.mid, t.mid + o.step * 1.6f + 40, &off), t.mid + o.step * span_ * 2 + 12));
         const Spot got = o.road.point(t.mid);
@@ -446,6 +448,7 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
         p.hide = it.inside && s.form == Column;
         if (it.hosted >> s.form & 1) {
             const Place& q = places_[size_t(it.host)];
+            if (it.walks && it.seat == kClips && s.suppression > 600) a = {0.35f, 0};      // the child that is led: before her, under her arms
             if (s.form == Column && s.led) {                    // round the bend after what draws it
                 p.arc = q.arc, p.left = q.left, p.hx = q.hx + a.x, p.hy = q.hy + a.y;
                 const Spot u = onRoad(s, p, 0, p.h), v = onRoad(s, p, 1, p.h);
@@ -486,7 +489,10 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
                 p.x = u.x, p.y = u.y;
                 continue;
             }
-            p.left = s.off > 0 && !attacked ? (walks && chance(h) < 0.5f ? verge + chance(hashOf(h, 7)) : -verge - (walks ? chance(hashOf(h, 7)) : 0)) : a.y - right;
+            if (s.off > 0 && !attacked && walks) {             // each file to its own side, the outer ones further out; guards outside of all
+                const float out = verge + (c.escort ? 3.2f : std::fabs(a.y) * 1.15f - 0.3f) + 0.3f * chance(hashOf(h, 7));
+                p.left = a.y > 0 ? out : -out;
+            } else p.left = s.off > 0 && !attacked ? -verge : a.y - right;
             const Spot u = onRoad(s, p, 0, p.h);
             p.x = u.x, p.y = u.y;
             continue;
@@ -1264,7 +1270,7 @@ void Field::place(const sim::Battle& now, int i) {
 
 void Field::beat(const sim::Battle& before, const sim::Battle& now) {
     if (before.seconds() != clock || tracks.size() != now.companies.size()) begin(before, &now, false);
-    from_ = before.seconds(), clock = now.seconds(), secs_ = float(std::max(1, clock - from_)), span_ = secs_ / 60;
+    grown_ = 0, from_ = before.seconds(), clock = now.seconds(), secs_ = float(std::max(1, clock - from_)), span_ = secs_ / 60;
     for (size_t i = 0; i < tracks.size(); ++i) {
         Track& t = tracks[i];
         t.s[0] = std::move(t.s[1]), t.s[1] = std::move(t.s[2]), t.s[2] = Stance(), t.secs = secs_, t.shown = clock;
@@ -1316,6 +1322,7 @@ void Field::begin(const sim::Battle& now, const sim::Battle* after, bool keep) {
         t.cast = i < dress.size() && dress[i] ? dress[i] : &castOf(c.type, c.side), t.out.assign(t.cast->items.size(), 0), t.men = t.cast->men;
         t.seed = 2166136261u;
         for (const char ch : c.name) t.seed = (t.seed ^ uint8_t(ch)) * 16777619u;
+        if (c.name.empty()) t.seed = hashOf(t.seed, uint32_t(i));       // groups on the roads have no names, and are not the same people
         if (t.cast->travel == Travel::Own && t.cast->nation == German) t.number = int16_t(std::clamp(std::atoi(c.name.c_str()), 0, 9));
         stand(now, nullptr, int(i), t.s[2], after);
     }

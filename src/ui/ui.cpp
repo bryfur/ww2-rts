@@ -628,7 +628,9 @@ void Ui::update(app::View& v, app::Game& g) {
     const bool was = aloft_;
     if (!atTable(g, v.camera) || g.formations.empty()) apart_ = false;
     aloft_ = g.war && (apart_ || !atTable(g, v.camera));
-    over_ = inside_ && !busy() && !hot(mx_, my_) ? otherAt(v, g, mx_, my_) : Other{};
+    const bool free = inside_ && !busy() && !hot(mx_, my_);
+    g.pointX = free ? mx_ : -1, g.pointY = free ? my_ : -1;
+    over_ = free ? otherAt(v, g, mx_, my_) : Other{};
     if (menu_ && !g.paused) g.paused = true;
     if (was != aloft_) tool_ = Tool::None, boxing_ = drawing_ = false, grip_ = NoGrip;
     warUpdate(g), watchRun(g);

@@ -369,7 +369,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         for (auto& h : c.hqs) {
             if (h.nation != n || !(matches(h.name, p.text(r, "hq")) || matches(h.id, p.text(r, "hq")))) continue;
             if (h.stance != Stance::Stand) continue;
-            found = true;
+            found = c.nations[n].plans = true;
             std::string s = p.text(r, "stance"), leg;
             h.stance = s == "attack" ? Stance::Attack : s == "hold" ? Stance::Hold : s == "demonstrate" ? Stance::Demonstrate : Stance::Stand;
             for (std::istringstream i(p.text(r, "legs")); std::getline(i, leg, ';');) {
@@ -578,6 +578,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     const bool peace = c.timeline.empty();
     if (peace) for (Unit& v : c.units) if (const Type& y = c.types[size_t(v.type)]; v.men < y.men) v.peace = v.men, v.start = y.men, v.tanks = int16_t(y.tanks), v.guns = int16_t(y.guns);
     for (size_t n = 1; n < c.nations.size(); ++n) c.assignWaves(uint8_t(n), !peace);
+    c.fieldArmies();
 
     std::string why;
     // What the others raise from then on, and what their call-ups make: growth.cpp.

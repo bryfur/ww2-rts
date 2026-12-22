@@ -34,7 +34,7 @@ public:
         for (auto& s : stages_) {
             s->m = base, s->m.people = people_, s->m.ox = s->ox, s->m.oy = s->oy, s->m.f = s->f, s->m.t = s->minutes() * 60, s->m.secs = float(std::max(1, s->now->seconds() - s->before->seconds()));
             s->field.land.ox = s->ox, s->field.land.oy = s->oy, s->field.land.left = &g.left, s->m.land = &s->field.land, s->field.hurry = base.hurry;
-            s->field.show(*s->before, *s->now);
+            s->field.picture(g.patient ? 1e9 : 4), s->field.show(*s->before, *s->now);
             roads(v, *s);
             s->drawn.clear();
             for (size_t i = 0; i < s->field.tracks.size(); ++i) {
@@ -96,7 +96,7 @@ public:
     }
     void shadow(View& v, Game&) override { figures_.shadow(v); }
     void draw(View& v, Game&) override { figures_.draw(v), fire_.draw(v); }
-    void overlay(View& v, Game& g) override { counters_.draw(v, g, stages_); if (units::Figures::trial('o')) figures_.outline(v, stages_); }
+    void overlay(View& v, Game& g) override { counters_.draw(v, g, stages_); figures_.outline(v, g, stages_); }
     void shutdown(Gpu& gpu) override { figures_.shutdown(gpu), fire_.shutdown(gpu), counters_.shutdown(gpu); }
 private:
     // A stage, and what belongs to its ground.

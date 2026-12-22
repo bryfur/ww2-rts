@@ -235,6 +235,7 @@ public:
     scenario::Scene scene;                                      // where the battle's ground lies on the map
     std::vector<int> selected;                                  // companies
     int hovered = -1;
+    float pointX = -1, pointY = -1;                             // the pointer, pixels of the picture; below 0 while it is elsewhere or on a part of the interface
     // Where the units layer draws each company this frame, map metres; empty when it draws none. Formations and road
     // columns stand off the battle's own position, so pick and mark companies here and not at toMap().
     struct Spot { double x, y; };

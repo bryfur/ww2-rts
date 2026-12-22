@@ -406,6 +406,7 @@ void Stage::minute(Show& s, int tick) {
             } else for (int k = 0; k < sim::kKinds; ++k) kinds[k] = t.vehicles[k].vehicle >= 0 ? t.vehicles[k].count : 0;
             const float share = t.branch == sim::Branch::Tank || t.branch == sim::Branch::Tankette ? c.troop >= 0 ? 1 : armour : 1;
             for (int k = 0; k < sim::kKinds; ++k) m.running[k] = int16_t(std::lround(float(kinds[k]) * share));
+            deploy::running(c, m.running);
         }
         // Indoors nobody can see them; src/units shows of a company without men only its sign.
         if (peace && q.out <= 0) m.men = 0, std::fill(std::begin(m.running), std::end(m.running), int16_t(0));

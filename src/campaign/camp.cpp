@@ -273,10 +273,10 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
     const calendar::Date date = calendar::dateOf(day);
     const bool rests = week == 6 || (date.month == 1 && date.day == 1) || (date.month == 5 && date.day == 1) || (date.month == 12 && date.day >= 24 && date.day <= 27), young = date.month >= 11 || date.month <= 2;
     const bool morning = hour >= 8 && hour < 12, work = !rests && (morning || (hour >= 14 && hour < 17 && week != 5));
-    for (auto& [id, list] : l.quarters) for (auto& w : list) {
-        if (std::fabs(w.x - asked.x) > reach + 6000 || std::fabs(w.y - asked.y) > reach + 6000) continue;
+    auto yard = [&](const std::string& id, const battlefield::Quarter& w) {
+        if (std::fabs(w.x - asked.x) > reach + 6000 || std::fabs(w.y - asked.y) > reach + 6000) return;
         const Chart::Yard y = chart.yard(w.x, w.y, w.place);
-        if (off(y.at, asked) > reach) continue;
+        if (off(y.at, asked) > reach) return;
         const auto home = std::find_if(c.homes.begin(), c.homes.end(), [&](const Glimpse::Home& q) { return q.id == id; });
         const int cell = g.cellAt(y.at.x, y.at.y);
         const uint8_t whose = cell >= 0 ? g.home[size_t(cell)] : uint8_t(0), nation = home != c.homes.end() ? home->nation : whose;
@@ -321,14 +321,16 @@ Camps camps(Chart& chart, const Glimpse& c, const battlefield::Layout& l, const 
             lay(m, "ammunition", [](const battlefield::Piece&) {});
             if (lives) m.men(Gate, 66, 0);
         }
-        if (!lives) continue;                                   // empty, or nobody may look
+        if (!lives) return;                                     // empty, or nobody may look
         q.men(Gate, horse || motors ? 160 : 142, 0);
-        if (!work) continue;
+        if (!work) return;
         // Recruits by squads, three to six on the square; from March on one or two, the others are in the field.
         const uint32_t today = mix(seed, uint32_t(day), uint32_t(hour / 6));
         for (int k = 0; k < (young ? 3 + int(today % 3) : 1 + int(today % 2)); ++k) q.men(Squad, 40 - (k / 2) * 34.0, k % 2 ? -11 : 11);
         if (range && today / 7 % (young ? 2 : 3) == 0) r.men(Marksmen, -3, 0);
-    }
+    };
+    for (auto& [id, list] : l.quarters) for (auto& w : list) yard(id, w);
+    for (auto& h : c.homes) for (auto& w : h.own) yard(h.id, w);
 
     // ---- Headquarters: in the houses of the largest village near by, with their cars before them
     for (auto& s : c.staffs) {

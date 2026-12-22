@@ -1,28 +1,30 @@
 // Governments in the real war: when they went to war, asked for land or gave way, over many wars, beside history. Theatre's rules, no window.
-//   govern [--runs N] [--seed S] [--days D] [--threads T] [--start ID] [--old] [--leaning P] [--log] [--why DAY] [--west DAY]
+//   govern [--runs N] [--seed S] [--days D] [--threads T] [--start ID] [--old] [--leaning P] [--log] [--why DAY] [--west DAY] [--country NAME] [--papers]
 // --old: without governments, by the dates of timeline.tsv and answers.tsv. --log: one war told. --why DAY: every sum on that day of it.
 // --west DAY: the player attacks in the west so many days after the start (without it Germany only does what it began with).
 #include "campaign.hpp"
+#include "chancellery.hpp"
 #include "map/world.hpp"
 #include <atomic>
 #include <cstdio>
 #include <cstdlib>
 #include <mutex>
 #include <thread>
+#include <set>
 using namespace campaign;
 
 int main(int argc, char** argv) {
-    std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".", start;
+    std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".", start, country;
     int runs = 1, days = 100, threads = 5, leaning = 100, why = -1, west = -1;
     uint64_t seed = 1;
-    bool log = false, old = false;
+    bool log = false, old = false, papers = false;
     for (int i = 1; i < argc; ++i) {
         const std::string a = argv[i];
         auto value = [&] { return std::string(i + 1 < argc ? argv[++i] : "0"); };
         if (a == "--runs") runs = std::atoi(value().c_str()); else if (a == "--days") days = std::atoi(value().c_str()); else if (a == "--threads") threads = std::max(1, std::atoi(value().c_str()));
-        else if (a == "--seed") seed = std::strtoull(value().c_str(), nullptr, 10); else if (a == "--start") start = value(); else if (a == "--old") old = true;
+        else if (a == "--seed") seed = std::strtoull(value().c_str(), nullptr, 10); else if (a == "--start") start = value(); else if (a == "--country") country = value(); else if (a == "--papers") papers = true; else if (a == "--old") old = true;
         else if (a == "--leaning") leaning = std::atoi(value().c_str()); else if (a == "--log") log = true; else if (a == "--why") why = std::atoi(value().c_str()), log = true; else if (a == "--west") west = std::atoi(value().c_str());
-        else return fprintf(stderr, "govern [--runs N] [--seed S] [--days D] [--threads T] [--start ID] [--old] [--leaning P] [--log] [--why DAY] [--west DAY]\n"), 2;
+        else return fprintf(stderr, "govern [--runs N] [--seed S] [--days D] [--threads T] [--start ID] [--old] [--leaning P] [--log] [--why DAY] [--west DAY] [--country NAME] [--papers]\n"), 2;
     }
     if (old) setenv("WW2_NO_STATES", "1", 1);
     map::World world;
@@ -31,7 +33,7 @@ int main(int argc, char** argv) {
     auto ground = readGround(world, error);
     Campaign first;
     std::vector<std::string> notes;
-    if (!ground || !readStart(findFiles(argv[0]), world, ground, first, error, notes, start)) return fprintf(stderr, "%s\n", error.c_str()), 1;
+    if (!ground || !readStart(findFiles(argv[0]), world, ground, first, error, notes, start, country)) return fprintf(stderr, "%s\n", error.c_str()), 1;
     for (auto& n : notes) if (n.find("overnment") != std::string::npos || n.find("questions.tsv") != std::string::npos) printf("note: %s\n", n.c_str());
     if (!old && !first.cabinets) return fprintf(stderr, "no governments\n"), 1;
     auto id = [&](uint8_t n) { return first.cabinets && first.cabinets.power[n] >= 0 ? first.cabinets.data->powers[size_t(first.cabinets.power[n])].id : first.nations[n].name; };
@@ -53,7 +55,15 @@ int main(int argc, char** argv) {
             std::vector<uint8_t> stage(c.cabinets ? c.cabinets.data->questions.size() : 0);
             for (size_t q = 0; q < stage.size(); ++q) stage[q] = c.cabinets.states.crisis(int(q)).stage;       // what was so on the first day
             const uint8_t poland = find("Poland");
+            std::set<std::string> seen;
+            int lastPaper = 0, gap = 0, count = 0;
             while (c.since() < days * 24) {
+                // --papers: what lies on the desk of whoever leads this country; nobody answers. And how long he has nothing to sign.
+                if (papers && c.hour % 24 == 7) for (auto& m : memos(c)) if (seen.insert(m.id).second) {
+                    ++count, gap = std::max(gap, c.since() / 24 - lastPaper), lastPaper = c.since() / 24;
+                    printf("%s  %s\n", dateOf(c.hour / 24).c_str(), m.title.c_str());
+                    if (log) { printf("      %s\n", m.text.c_str()); for (auto& x : m.answers) printf("        - %s: %s\n", x.word.c_str(), x.price.c_str()); }
+                }
                 if (west >= 0 && c.since() == west * 24) for (const char* n : {"Belgium", "Netherlands", "Luxembourg"}) c.declare(c.player, find(n));
                 c.step();
                 for (int a = 1; a < kNations; ++a) if (const uint64_t fresh = c.nations[size_t(a)].foes & ~foes[a]) {
@@ -86,6 +96,7 @@ int main(int argc, char** argv) {
                     for (size_t a = 0; a < s.data->acts.size(); ++a) if (s.holds(s.data->acts[a].needs)) printf("  %s\n", s.whyRow(int(a)).c_str());
                 }
             }
+            if (papers) printf("%d papers in %d days, the longest time without one %d days; %zu things he could do on the last day\n", count, days, std::max(gap, days - lastPaper), could(c).size());
             std::lock_guard l(mutex);
             for (auto& [k, h] : mine) when[k].push_back(h);
             toll[0] += c.nations[c.player].dead, toll[1] += c.nations[poland].dead, toll[2] += c.nations[poland].prisoners;

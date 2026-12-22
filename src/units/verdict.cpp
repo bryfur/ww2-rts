@@ -52,10 +52,10 @@ void Field::judge(const sim::Battle& before, const sim::Battle& now) {
                 const sim::CompanyType& ty = sim::types[o.type];
                 bool found = false;
                 auto fits = [&](int w) { return w >= 0 && (weapon >= 0 ? w == weapon : sim::weapons[w].pierce100 > 9); };
-                for (int g = 0; g < sim::kGroups && !found; ++g) if (fits(ty.group[g].weapon)) s.arm = sound::armOf(sim::weapons[ty.group[g].weapon], o.side, nullptr), s.group = int8_t(g), found = true;
+                for (int g = 0; g < sim::kGroups && !found; ++g) if (fits(ty.group[g].weapon)) s.arm = sound::armOf(sim::weapons[ty.group[g].weapon], tracks[size_t(by)].cast->country, nullptr), s.group = int8_t(g), found = true;
                 for (int g = 0; g < sim::kKinds && !found; ++g) if (ty.vehicles[g].vehicle >= 0) {
                     const sim::Vehicle& m = sim::vehicles[ty.vehicles[g].vehicle];
-                    for (const int w : {m.gun, m.weapon}) if (!found && fits(w)) s.arm = sound::armOf(sim::weapons[w], o.side, m.name), s.group = int8_t(g), s.vehicle = true, found = true;
+                    for (const int w : {m.gun, m.weapon}) if (!found && fits(w)) s.arm = sound::armOf(sim::weapons[w], tracks[size_t(by)].cast->country, m.name), s.group = int8_t(g), s.vehicle = true, found = true;
                 }
                 if (!found) continue;
                 s.x = float(o.x) / 10, s.y = float(o.y) / 10, s.tx = tracks[i].s[2].mx, s.ty = tracks[i].s[2].my;

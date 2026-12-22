@@ -1,0 +1,46 @@
+# A bridge in a battle he leads: engineers chosen, the slip opened, charges ordered, laid, held back and fired. For ww2 --companies --play and tools/dev/drive.
+wait 2
+key Home
+wait 3
+key 4
+key space
+until 32:05
+key space
+click @fights
+wait 0.4
+click @battle:1
+wait 5
+click @takeover
+expect command taken
+wait 1
+click @row:Engineer_Battalion_79
+wait 0.5
+click 622 622
+wait 0.4
+shot bridge1
+click @bridge:charge
+expect charges: .*Eng 79
+wait 0.3
+shot bridge2
+key 3
+key space
+until 34:30
+key space
+wait 0.4
+shot bridge3
+click @bridge:spare
+expect bridge spared
+wait 0.3
+click @bridge:spare
+expect bridge not spared
+wait 0.3
+click @bridge:blow
+expect bridge fired
+wait 0.3
+key space
+until 34:40
+key space
+wait 0.4
+expect bridge blown
+no @bridge:blow
+shot bridge4

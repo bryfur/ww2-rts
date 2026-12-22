@@ -141,25 +141,6 @@ std::vector<std::string> columns(const std::string& line) {
 }
 }  // namespace
 
-namespace {
-// "1936-1938", "1938-05", "1937-08 1939-06": from the first day of it to the last; a single month or year is both.
-void span(const std::string& s, int& from, int& to) {
-    std::vector<std::pair<int, int>> v;                         // year, month or 0
-    for (size_t i = 0; i < s.size();) {
-        if (!std::isdigit(uint8_t(s[i]))) { ++i; continue; }
-        const int y = std::atoi(s.c_str() + i);
-        i += 4;
-        int m = 0;
-        if (i + 2 < s.size() && s[i] == '-' && std::isdigit(uint8_t(s[i + 1])) && std::isdigit(uint8_t(s[i + 2])) && (i + 3 >= s.size() || !std::isdigit(uint8_t(s[i + 3])))) m = std::atoi(s.c_str() + i + 1), i += 3;
-        if (y > 1800 && y < 2000) v.push_back({y, m});
-    }
-    if (v.empty()) return;
-    from = calendar::dayOf(v[0].first, v[0].second ? v[0].second : 1, 1);
-    const auto [y, m] = v.back();
-    to = calendar::dayOf(y, m ? m : 12, 28);
-}
-}  // namespace
-
 void World::openWorks(const std::string& path) {
     static const char* kinds[] = {"mines", "oremines", "steelworks", "synthetic", "refinery", "buna", "smelters", "powder", "floor"};
     std::ifstream f(path);
@@ -170,7 +151,7 @@ void World::openWorks(const std::string& path) {
         Work w;
         w.id = c[0], w.name = c[1], w.kind = Work::Kind(k - kinds), w.makes = c[3], w.region = c[4], w.nation = c[5], w.share = std::atoi(c[8].c_str());
         project(std::strtod(c[6].c_str(), nullptr), std::strtod(c[7].c_str(), nullptr), w.x, w.y);
-        if (c.size() > 12) span(c[12], w.from, w.to);
+        if (c.size() > 12) calendar::span(c[12], w.from, w.to);
         if (!w.share) w.output = 0;                             // not built yet, or worked out
         works.push_back(std::move(w));
     }
@@ -341,21 +322,23 @@ uint8_t World::region(double x, double y) const {
 }
 
 float World::share(int from, int to) const {
-    // What the tables call the strength is that of 1 September 1939, though building may have gone on.
-    to = std::min(to, calendar::dayOf(1939, 9, 1));
-    return day_ >= to ? 1 : day_ < from ? 0 : float(day_ - from + 1) / float(std::max(1, to - from));
+    return calendar::share(day_, from, to);
+}
+
+uint8_t World::quarter(int day) const {
+    if (day == kShown) return quarter_;
+    const calendar::Date d = calendar::dateOf(std::clamp(day, -3000, 5000));
+    const int last = (1939 - 1933) * 4 + 3, q = std::clamp((d.year - 1933) * 4 + (d.month - 1) / 3 + 1, 0, last);      // later ones are not on the map
+    return q == last ? uint8_t(255) : uint8_t(q);
 }
 
 void World::setDay(int day) {
     if (day == day_) return;
     std::vector<int> before;
     for (auto& f : forts) before.push_back(int(built(f) * 12));
-    const int quarter = quarter_;
-    const calendar::Date d = calendar::dateOf(std::clamp(day, -3000, 5000));
-    const int last = (1939 - 1933) * 4 + 3;                     // later ones are not on the map
-    const int now = std::clamp((d.year - 1933) * 4 + (d.month - 1) / 3 + 1, 0, last);
-    day_ = day, quarter_ = uint8_t(now == last ? 255 : now);
-    bool other = quarter_ != quarter;                           // bridges are made anew
+    const uint8_t old = quarter_;
+    day_ = day, quarter_ = quarter(day);
+    bool other = quarter_ != old;                               // bridges are made anew
     for (auto& w : works) if (const bool was = w.built > 0; was != (w.from <= day)) for (auto& y : plainYards(w)) renew(w.x + y.x - 2100, w.y + y.y - 2100, w.x + y.x + 2100, w.y + y.y + 2100);        // begun
     for (auto& w : works) { const float was = w.built; w.built = w.from < -90000 ? 1.0f : day >= w.to ? 1.0f : day < w.from ? 0.0f : float(day - w.from + 1) / float(std::max(1, w.to - w.from)); other |= int(was * 8) != int(w.built * 8); }
     if (other) ++bridgeChanges_;
@@ -367,10 +350,10 @@ void World::setDay(int day) {
             renew(std::min(f.xy[k], f.xy[q]) - wide, std::min(f.xy[k + 1], f.xy[q + 1]) - wide, std::max(f.xy[k], f.xy[q]) + wide, std::max(f.xy[k + 1], f.xy[q + 1]) + wide);
         }
     }
-    if (quarter_ == quarter) return;
+    if (quarter_ == old) return;
     std::vector<Dated> roads;
     { std::lock_guard lock(netMutex_); roads = dated_; }        // a square read later is drawn by the new quarter
-    for (auto& r : roads) if (stands(r.opened) != (r.opened <= quarter)) renew(r.x0 - 100, r.y0 - 100, r.x1 + 100, r.y1 + 100);
+    for (auto& r : roads) if (stands(r.opened) != (!r.opened || r.opened <= old)) renew(r.x0 - 100, r.y0 - 100, r.x1 + 100, r.y1 + 100);
 }
 
 void World::renew(double x0, double y0, double x1, double y1) {
@@ -393,7 +376,7 @@ void World::openForts(const std::string& path) {
         o.name = c[0], o.nation = c[1];
         o.kind = c[2] == "line" ? Fort::Line : c[2] == "area" ? Fort::Area : Fort::Work;
         o.width = std::strtof(c[3].c_str(), nullptr), o.strength = std::strtof(c[4].c_str(), nullptr), o.doubt = std::strtof(c[6].c_str(), nullptr);
-        if (c.size() > 10) span(c[10], o.from, o.to);
+        if (c.size() > 10) calendar::span(c[10], o.from, o.to);
         o.state = c[5] == "ready" ? Fort::Ready : c[5] == "partly" ? Fort::Partly : c[5] == "disarmed" ? Fort::Disarmed : Fort::Old;
         const char* p = c[7].c_str();
         for (;;) {
@@ -479,9 +462,10 @@ bool touches(const Line& l, double x0, double y0, double x1, double y1) {
     return false;
 }
 }  // namespace
-std::vector<Line> World::roads(double x0, double y0, double x1, double y1, RoadClass least) const {
+std::vector<Line> World::roads(double x0, double y0, double x1, double y1, RoadClass least, int day) const {
+    const uint8_t open = quarter(day);
     std::vector<Line> out;
-    chunks(x0, y0, x1, y1, [&](const Chunk& c) { for (auto& l : c.lines) if (l.kind == Road && l.cls <= uint8_t(least) && stands(l.opened) && touches(l, x0, y0, x1, y1)) out.push_back(l); });
+    chunks(x0, y0, x1, y1, [&](const Chunk& c) { for (auto& l : c.lines) if (l.kind == Road && l.cls <= uint8_t(least) && l.opened <= open && touches(l, x0, y0, x1, y1)) out.push_back(l); });
     return out;
 }
 std::vector<Line> World::rivers(double x0, double y0, double x1, double y1, float narrowest) const {
@@ -1073,13 +1057,19 @@ void World::workGround(int level, double X, double Y, Tile& t) const {
     }
 }
 
-void World::load(int level, uint32_t x, uint32_t y, Tile& t) {
+void World::load(int level, uint32_t x, uint32_t y, Tile& t) { load(level, x, y, t, nullptr); }
+void World::drawn(int level, uint32_t x, uint32_t y, Tile& t) {
+    const auto all = plots();
+    load(level, x, y, t, level >= 9 && all && !all->beds.empty() ? all.get() : nullptr);         // on coarser tiles a plot is less than a few cells
+}
+void World::load(int level, uint32_t x, uint32_t y, Tile& t, const Plots* plots) {
     bare(level, x, y, t);
     if (!t.sea) {
+        if (plots) layPlots(*plots, level, x, y, t);
         pave(level, kX0 + x * tileSize(level), kY0 + y * tileSize(level), t, City);
         workGround(level, kX0 + x * tileSize(level), kY0 + y * tileSize(level), t);
         drawLines(level, x, y, t);
-        if (level == kThings) placeThings(level, x, y, t);
+        if (level == kThings) placeThings(level, x, y, t, plots);
         raiseWoods(level, x, y, t);
     }
     auto [a, b] = std::minmax_element(std::begin(t.height), std::end(t.height));

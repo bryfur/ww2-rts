@@ -84,6 +84,14 @@ struct Tile {
     bool sea = false;                           // nothing but sea here and below
 };
 
+// Ground kept level and mown, for the picture: World::plan().
+struct Plot {
+    enum Kind : uint8_t { Field, Yard } kind = Field;       // an airfield; a barracks, worn by boots
+    double x = 0, y = 0;                                    // the middle
+    float turn = 0, along = 0, across = 0;                  // radians from east; half its length and width, metres
+    bool operator==(const Plot&) const = default;
+};
+
 struct Country { uint8_t id, r, g, b; float x, y, reach; std::string name; };
 struct Place { float x, y; uint32_t people; uint8_t rank, capital, owner; std::string name; uint32_t row = 0; };      // row: its number in europe.vec; owner: on 1 September 1939
 
@@ -191,6 +199,7 @@ class World {
 public:
     bool open(const std::string& terrain, const std::string& vectors, std::string& error);
     void load(int level, uint32_t x, uint32_t y, Tile& out);     // any thread
+    void drawn(int level, uint32_t x, uint32_t y, Tile& out);    // load() with the plots in it, for the picture only
     void bare(int level, uint32_t x, uint32_t y, Tile& out);     // ground and cover only, rivers cut in: no lines, trees or raised woods
     std::vector<double> rail(double x0, double y0, double x1, double y1) const;     // segments near a box: x y x y, metres
     int leaf() const { return leaf_; }
@@ -201,13 +210,15 @@ public:
 
     // What the battle and the campaign may ask about the ground. Any thread. All in map metres; whole lines come cut at
     // 8 km squares, each piece with the `id` of its line. Empty when europe.net is missing.
-    std::vector<Line> roads(double x0, double y0, double x1, double y1, RoadClass least = RoadClass::Track) const;      // pieces that touch the box
+    // `day`: what was open on that day of the calendar. A simulation always says it; kShown is the day of setDay(), which is the picture's.
+    static constexpr int kShown = -1000000;
+    std::vector<Line> roads(double x0, double y0, double x1, double y1, RoadClass least = RoadClass::Track, int day = kShown) const;      // pieces that touch the box
     std::vector<Line> rivers(double x0, double y0, double x1, double y1, float narrowest = 0) const;
     std::vector<Line> railBeds(double x0, double y0, double x1, double y1) const;    // with z: above height() the line runs on a bank, below it in a cutting
     std::vector<Crossing> crossings(double x0, double y0, double x1, double y1) const;      // bridges, fords, level crossings in the box
     // Bridges, their state included. The battle and the campaign set states here for the map to show; whoever keeps the
     // war saves bridgeStates() and gives it back. Slabs over brooks (under 6 m) are bridges too: ask for `shortest` to skip them.
-    std::vector<Bridge> bridges(double x0, double y0, double x1, double y1, float shortest = 0) const;
+    std::vector<Bridge> bridges(double x0, double y0, double x1, double y1, float shortest = 0, int day = kShown) const;
     bool bridge(uint64_t id, Bridge& out) const;
     void setBridge(uint64_t id, BridgeState s);
     std::vector<std::pair<uint64_t, BridgeState>> bridgeStates() const;                    // all that are not whole, by id
@@ -216,6 +227,7 @@ public:
     void setWork(size_t index, int output, int damage);                                     // of works[index]; bridgeChanges() goes up too
     std::vector<Site> sites(double x0, double y0, double x1, double y1) const;              // churches, mills, villages, ...
     float height(double x, double y) const;                                    // metres, from the stored heights
+    float drawnHeight(double x, double y) const;                               // with the plots levelled: only for what is drawn
     Cover cover(double x, double y) const;                                     // the main class there, from the stored cover
     std::vector<Line> rails() const;                                        // every railway, whole
     bool hasNet() const { return net_.count > 0; }
@@ -234,6 +246,18 @@ public:
     std::vector<int> areaDays;
 
     uint8_t region(double x, double y) const;                               // index into regions; 0 where nothing fits
+
+    // Ground kept level and mown, for the picture alone: see plots.cpp. plan() works them out, in any thread, taking over what `last` has already;
+    // setPlots() puts them on the map, on the thread that draws.
+    struct Plots {
+        struct Bed;
+        std::vector<std::shared_ptr<const Bed>> beds;
+        Plots();
+        ~Plots();
+    };
+    std::shared_ptr<const Plots> plan(const std::vector<Plot>& all, const std::shared_ptr<const Plots>& last) const;
+    void setPlots(std::shared_ptr<const Plots> all);                        // null: none
+    uint32_t plotChanges() const { return plotChanges_; }
 
     // The water. Depth in metres under mean level, 0 on land. The sea's from GEBCO, about a kilometre fine; harbours as deep as their berths need; rivers
     // by a rule of ours from their width. The sea lies at 0 m, lakes and rivers at height(). Any thread.
@@ -261,6 +285,7 @@ public:
     int day() const { return day_; }
     float built(const Fort& f) const { return share(f.from, f.to); }        // 0 to 1: times `strength`
     bool stands(uint8_t quarter) const { return !quarter || quarter <= quarter_; }       // of Line::opened
+    uint8_t quarter(int day = kShown) const;    // which of them have been opened by then
     std::vector<Base> bases;
     std::vector<Work> works;                    // change them only through setWork()
     // The yards of such works, on dry land: side by side where the table puts them, or else turned, mirrored or moved to the nearest place that will do
@@ -271,6 +296,13 @@ public:
     uint32_t landSide = 0;
 
 private:
+    void load(int level, uint32_t x, uint32_t y, Tile& out, const Plots* plots);
+    std::shared_ptr<const Plots> plots() const;
+    void layPlots(const Plots& all, int level, uint32_t x, uint32_t y, Tile& t) const;
+    bool cleared(const Plots& all, double x, double y) const;               // inside one of them
+    std::atomic<uint32_t> plotChanges_ = 0;
+    std::shared_ptr<const Plots> plots_;                                    // under plotMutex_
+    mutable std::mutex plotMutex_;
     std::atomic<int> day_ = 100000;
     std::atomic<uint8_t> quarter_ = 255;
     float share(int from, int to) const;
@@ -291,7 +323,7 @@ private:
     // Calls f(line, width of its square's overlap) for every line of europe.net that may come within `reach` of the box.
     template <class F> void netLines(int level, double x0, double y0, double x1, double y1, double reach, F f) const;
     void raiseWoods(int level, uint32_t x, uint32_t y, Tile& out) const;
-    void placeThings(int level, uint32_t x, uint32_t y, Tile& out) const;
+    void placeThings(int level, uint32_t x, uint32_t y, Tile& out, const Plots* plots) const;
     void readLines(Reader& r);
     bool readVectors(const std::string& path, std::string& error);
     void openNet(const std::string& path);

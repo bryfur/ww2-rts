@@ -91,6 +91,7 @@ private:
         bool burnt = false, thrown = false;     // a wreck; its turret knocked off its ring ...
         float flung = 1e9f;                     // ... so many seconds ago on the screen
         uint16_t act = 0;                       // packed.hpp: a movement of the pack, in place of clip where it is there
+        uint16_t crew = 0;                      // looks.hpp: who looks out of its hatch; 0: his nation's
         uint16_t look = 0;                      // looks.hpp: a model of the pack that enum Model has no name for
         int number = 0;                         // painted on a tank: company, platoon, vehicle; 0: none
         uint32_t rides = 0;                     // how a vehicle's body and front wheels stand: Models::rides()

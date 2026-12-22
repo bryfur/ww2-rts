@@ -5,6 +5,7 @@
 #include "nation/nation.hpp"
 #include "sound/cue.hpp"
 #include "ui.hpp"
+#include "app/cloth.hpp"
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <fstream>
@@ -45,9 +46,6 @@ static void card(Paint& p, float x, float y, float h, uint32_t c, float a = 1) {
     const float w = h * 1.42f, b = std::max(1.0f, h * 0.06f);
     p.t.box(x - b, y - b, x + w + b, y + h + b, alpha(0xff1a1e21u, a)), p.t.box(x, y, x + w, y + h, alpha(0xffd4ebf2u, a)), p.t.box(x + b, y + b, x + w - b, y + h - b, alpha(c, a));
     p.t.line(x + b, y + b, x + w - b, y + h - b, b * 1.4f, alpha(0xffd4ebf2u, a)), p.t.line(x + b, y + h - b, x + w - b, y + b, b * 1.4f, alpha(0xffd4ebf2u, a));
-}
-static uint32_t cloth(const std::string& id) {                  // as src/campaign/layer/theatre.cpp has them
-    return id == "DE" ? 0xff4b5548u : id == "SU" ? 0xff24247au : id == "FR" ? 0xff8a4a2cu : id == "GB" ? 0xff3f6c8cu : id == "IT" ? 0xff4a6e3au : id == "ES" ? 0xff2f6fb0u : 0xff5e6468u;
 }
 
 // Over the player's own country, where its army stands.
@@ -115,7 +113,7 @@ void Ui::choosePage(Paint& p, app::Game& g) {
         const float pale = six[i]->later.empty() ? 1 : 0.45f;
         const float h = (sel ? 27 : int(i) == over_ ? 25 : 21) * map, y = q.y - 11 * map - h;                // above the dot; the name of the town lies to the right of it
         p.t.line(q.x, q.y, q.x, y + h, 1.6f * map, alpha(0xff1a1e21u, pale));
-        card(p, q.x - h * 0.71f, y, h, cloth(six[i]->id), pale);
+        card(p, q.x - h * 0.71f, y, h, app::clothOf(six[i]->name), pale);
         // Its name to the right, or to the left if a town's stands there.
         const float size = (sel ? 16 : 13.5f) * map / p.s, w = p.t.width(six[i]->name, {size * p.s, 0, 0, 0, Text::Typewriter}), rx = q.x + h * 0.71f + 6 * map, ly = q.x - h * 0.71f - 6 * map - w;
         auto free = [&](float x) { return std::none_of(g.names.begin(), g.names.end(), [&](auto& n) { return n.x0 < x + w && n.x1 > x && n.y0 < y + h * 0.9f && n.y1 > y + h * 0.15f; }); };
@@ -176,7 +174,7 @@ void Ui::choosePage(Paint& p, app::Game& g) {
     const float h = (78 + float(words.size()) * 20 + (lacks.empty() ? 0 : 6 + float(lacks.size()) * 15) + (bad.empty() ? 0 : 18) + (on.later.empty() ? 52 : 14)) * s, x0 = p.v.w - 24 * s - w, y0 = p.v.h - 24 * s - h, x = x0 + 26 * s;
     p.sheet({x0, y0, x0 + w, y0 + h}, 14);
     hots_.push_back({{x0, y0, x0 + w, y0 + h}, {}, {}});
-    card(p, x, y0 + 24 * s, 24 * s, cloth(on.id), on.later.empty() ? 1 : 0.45f), p.type(x + 46 * s, y0 + 44 * s, on.name, 24 * z), p.type(x0 + w - 26 * s, y0 + 44 * s, year_ ? "1939" : "1936", 15 * z, kFaint, Right);
+    card(p, x, y0 + 24 * s, 24 * s, app::clothOf(on.name), on.later.empty() ? 1 : 0.45f), p.type(x + 46 * s, y0 + 44 * s, on.name, 24 * z), p.type(x0 + w - 26 * s, y0 + 44 * s, year_ ? "1939" : "1936", 15 * z, kFaint, Right);
     p.t.box(x, y0 + 60 * s, x0 + w - 26 * s, y0 + 60 * s + l, alpha(kInk, 0.7f));
     y = y0 + 84 * s;
     for (auto& t : words) p.type(x, y, t, 15 * z), y += 20 * s;

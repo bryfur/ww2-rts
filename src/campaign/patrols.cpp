@@ -21,8 +21,8 @@ void Campaign::patrols() {
         Unit& u = units[i];
         if (!u.inField() || u.state == State::Away || u.state == State::Mobilising || u.cell < 0 || u.lost > 0 || u.assault >= 0 || !war(u.nation) || hostileNear(u.cell, u.nation) <= 0) continue;
         int theirs = 0;                                         // works the enemy near by stands in, per cent
-        for (int d = 0; d < 8; ++d) if (const int c = ground->step(u.cell, d); c >= 0 && ground->fort[size_t(c)] > 0 && enemies(u.nation, owner[size_t(c)])) theirs = std::max<int>(theirs, ground->fort[size_t(c)]);
-        const int ours = friends(u.nation, owner[size_t(u.cell)]) && ground->home[size_t(u.cell)] && friends(u.nation, ground->home[size_t(u.cell)]) ? ground->fort[size_t(u.cell)] : 0;
+        for (int d = 0; d < 8; ++d) if (const int c = ground->step(u.cell, d); c >= 0 && fort(c) > 0 && enemies(u.nation, owner[size_t(c)])) theirs = std::max<int>(theirs, fort(c));
+        const int ours = friends(u.nation, owner[size_t(u.cell)]) && ground->home[size_t(u.cell)] && friends(u.nation, ground->home[size_t(u.cell)]) ? fort(u.cell) : 0;
         float rate = kQuiet + (kWorks - kQuiet) * float(std::max(ours, theirs)) / 100;
         if (theirs > 0 && !u.been.empty() && u.been.back().cell == u.cell && hour - u.been.back().hour < kDay && !friends(u.nation, ground->home[size_t(u.cell)])) rate *= kMines;
         const int n = std::min<int>(u.men, draw(rate * float(u.men) / 1000, int(i), 210));

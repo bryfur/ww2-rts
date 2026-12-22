@@ -190,6 +190,41 @@ int main() {
     check(spread < 14000, "they keep together: metres between two at most", spread);
     check(leap < 5, "and do not leap at the full hour: metres", leap);
     check(coast > 40 && watched * 10 > coast * 6, "hours of convoys off the east coast of England with escorts in sight, per cent", double(watched) * 100 / double(std::max<size_t>(1, coast)));
+    // A British player: his fleet does not run off to one harbour, he can call ships home from overseas, send some with a convoy, and watch a harbour.
+    campaign::Campaign uk;
+    notes.clear();
+    if (campaign::readStart(campaign::findFiles("."), world, ground, uk, error, notes, "", "United Kingdom")) {
+        int away = -1, sloop = -1;
+        for (int k = 0; k < int(uk.sea.squadrons.size()); ++k) { const Squadron& q = uk.sea.squadrons[size_t(k)]; if (q.nation != uk.player || q.ships.empty()) continue; if (q.station >= 0 && uk.sea.book->ports[size_t(q.station)].name == "Freetown" && away < 0) away = k; }
+        Task t;
+        t.order = Order::Move, t.port = uk.sea.book->port("Plymouth");
+        const auto r = away >= 0 ? uk.orderSea(away, t) : Navy::Reply{};
+        check(r.ok && r.hours > 48 && r.hours < 24 * 14, "ships on a station overseas can be called home: hours", r.hours);
+        // He goes to war of his own accord, on the day of history.
+        const uint8_t foe = war.player;
+        if (!uk.enemies(uk.player, foe)) uk.propose(uk.player, foe, uk.start / 24 + 2, "for Poland"), uk.decide(int(uk.timeline.size()) - 1, true);
+        while (uk.hour < uk.start + 24 * 12) uk.step();
+        check(uk.enemies(uk.player, foe), "Britain is at war");
+        check(away >= 0 && uk.sea.squadrons[size_t(away)].port == t.port, "and come");
+        int crowd = 0, all_ = 0;
+        for (auto& q : uk.sea.squadrons) if (q.nation == uk.player && !q.ships.empty() && q.kind == Kind::Destroyer && q.station < 0) ++all_, crowd += q.home >= 0 && uk.sea.book->ports[size_t(q.home)].name == "Glasgow";
+        check(crowd * 3 < all_, "destroyer squadrons gone to Glasgow, of forty", crowd);
+        // A convoy, and somebody to go with it.
+        std::vector<Merchant> at_sea;
+        for (int h = 0; h < 72 && std::none_of(at_sea.begin(), at_sea.end(), [&](const Merchant& m) { return m.convoy >= 0 && uk.sea.book->routes[size_t(m.route)].id == "uk_east_coast"; }); ++h) uk.step(), at_sea.clear(), uk.sea.merchants({0, 0}, 5e6, 0, at_sea);
+        for (auto& m : at_sea) if (m.convoy >= 0 && uk.sea.book->routes[size_t(m.route)].id == "uk_east_coast") {
+            Task e;
+            e.order = Order::Escort, e.squadron = uk.sea.convoyNear({int32_t(m.x), int32_t(m.y)}, 5000);
+            for (int k = 0; k < int(uk.sea.squadrons.size()) && sloop < 0 && e.squadron; ++k) if (const Squadron& q = uk.sea.squadrons[size_t(k)]; q.nation == uk.player && q.port >= 0 && q.kind == Kind::Destroyer && uk.considerSea(k, e).ok) sloop = k, uk.orderSea(k, e);
+            if (sloop >= 0) break;
+        }
+        bool with = false;
+        for (int h = 0; h < 40 && sloop >= 0 && !with; ++h) { uk.step(); const Squadron& q = uk.sea.squadrons[size_t(sloop)]; if (!q.sea() || uk.sea.convoyed(q).empty()) continue; const Pose p = uk.sea.lead(sloop, 0); with = uk.sea.convoyNear({int32_t(p.x), int32_t(p.y)}, 4000) == q.task.squadron; }
+        check(sloop >= 0 && with, "a squadron is sent with a convoy and finds it");
+        int hears = 0, foreign = 0;
+        for (auto& e : uk.events) if (e.what == campaign::Event::Sea && uk.hears(uk.player, e)) { ++hears; foreign += e.weight < 2 && !uk.friends(uk.player, e.nation) && !uk.friends(uk.player, e.other); }
+        check(hears > 20 && !foreign, "news from the sea he hears, none of them the small news of strangers", hears);
+    } else check(false, error.c_str());
     // The other start has the ships of its own year.
     campaign::Campaign early;
     notes.clear();

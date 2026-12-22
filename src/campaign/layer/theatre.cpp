@@ -1,6 +1,7 @@
 // The war on the map: who holds the land, the front, divisions, corps and armies, where they are going, and on request
 // their supply. Draws what the player's side knows of the enemy, not what is true (F7 shows the truth, for testing).
 //   F6 supply   F7 everything. The mouse and the papers are the interface's: src/ui/war.cpp
+#include "app/cloth.hpp"
 #include "app/game.hpp"
 #include "borders.hpp"
 #include "stage.hpp"
@@ -430,17 +431,7 @@ void Theatre::sighted() {
 }
 
 // ---- Counters ------------------------------------------------------------------------------------------------
-uint32_t Theatre::fill(uint8_t n) const {
-    const std::string& s = war_->nations[n].name;
-    if (s == "Germany") return 0xff4b5548u;                     // the units layer's field grey and Polish red
-    if (s == "Poland") return 0xff2d24b8u;
-    if (s == "Soviet Union") return 0xff24247au;
-    if (s == "France") return 0xff8a4a2cu;
-    if (s == "United Kingdom") return 0xff3f6c8cu;
-    if (s == "Slovakia") return 0xff7a6a50u;
-    if (s == "Italy") return 0xff4a6e3au;
-    return 0xff5e6468u;
-}
+uint32_t Theatre::fill(uint8_t n) const { return app::clothOf(war_->nations[n].name); }
 std::string Theatre::shortName(const std::string& n) const {
     size_t d = 0;
     while (d < n.size() && std::isdigit(static_cast<unsigned char>(n[d]))) ++d;
@@ -579,7 +570,18 @@ void Theatre::counters(View& v, Game& g) {
     for (size_t h = 0; h < nh; ++h) for (int k = int(h), deep = 0; k >= 0 && deep < 8; k = c.hqs[size_t(k)].parent, ++deep) all[size_t(k)].insert(all[size_t(k)].end(), held[h].begin(), held[h].end());
     for (size_t h = 0; h < nh; ++h) if (const int k = c.hqs[h].parent; k >= 0 && !all[h].empty()) parts[size_t(k)].push_back(int(h));
     struct Spot { double x = 0, y = 0; };
-    auto middle = [&](const std::vector<int>& units) { Spot m; for (int i : units) m.x += place[size_t(i)].x / double(units.size()), m.y += place[size_t(i)].y / double(units.size()); return m; };
+    // Without those that stand far from the rest: a brigade on Malta does not draw the staff in London over the Channel.
+    auto middle = [&](const std::vector<int>& units) {
+        auto mean = [&](const std::vector<int>& of) { Spot m; for (int i : of) m.x += place[size_t(i)].x / double(of.size()), m.y += place[size_t(i)].y / double(of.size()); return m; };
+        if (units.size() < 3) return mean(units);
+        std::vector<double> xs, ys;
+        for (int i : units) xs.push_back(place[size_t(i)].x), ys.push_back(place[size_t(i)].y);
+        for (auto* v : {&xs, &ys}) std::nth_element(v->begin(), v->begin() + long(v->size() / 2), v->end());
+        const double x = xs[xs.size() / 2], y = ys[ys.size() / 2];
+        std::vector<int> near;
+        for (int i : units) if (std::hypot(place[size_t(i)].x - x, place[size_t(i)].y - y) < 700e3) near.push_back(i);
+        return mean(near.empty() ? units : near);
+    };
     // How far apart things lie: each to its nearest, on average. Those that share a square count once.
     auto apart = [&](const std::vector<Spot>& at) {
         double sum = 0; int n = 0;

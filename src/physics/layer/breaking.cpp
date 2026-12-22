@@ -309,7 +309,7 @@ private:
     void work(View& v, Game& g) {
         map::World& w = v.world;
         harm_.step(last_, [&w](uint32_t x, uint32_t y) { auto t = std::make_unique<map::Tile>();
-            w.load(map::kThings, x, y, *t);
+            w.drawn(map::kThings, x, y, *t);
             std::vector<uint8_t> water(size_t(map::kCells) * map::kCells);
             for (size_t j = 0; j < size_t(map::kCells); ++j) for (size_t i = 0; i < size_t(map::kCells); ++i) water[j * map::kCells + i] = (t->cover[((j + 1) * map::kCoverN + i + 1) * 2] & 15) == map::Water;
             return Harm::Land(std::move(t->things), std::move(water));

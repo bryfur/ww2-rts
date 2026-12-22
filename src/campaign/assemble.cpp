@@ -15,7 +15,6 @@ constexpr int kDays = 5;                                        // from the firs
 constexpr int kDeep = 10;                                       // squares behind the border, 80 km, where they lie
 constexpr int kFar = 40;                                        // squares
 constexpr int kAhead = 240;                                     // days ahead of an attack that is planned
-constexpr float kGuard = 0.33f;                                 // of the strength of a neighbour who would come in: what stays at his border. Ours
 constexpr int kArmy = 8;                                        // divisions an army of the field has, about: from five to twelve in 1939
 
 // What it is when everybody has been called up: before a war most divisions are a third of themselves.
@@ -67,7 +66,7 @@ std::vector<int32_t> Campaign::spare(uint8_t n, uint64_t whom, const std::vector
         std::vector<int16_t> behind;
         for (int o = 1; o < kNations; ++o) if ((others & ~whom) >> o & 1 && !nations[size_t(o)].fallen && !friends(n, uint8_t(o))) {
             const std::vector<int> there = borderWith(n, 1ull << o, behind);
-            for (float at = 0; !there.empty() && at < kGuard * has[size_t(o)];) {
+            for (float at = 0; !there.empty() && at < guard * has[size_t(o)];) {
                 int best = -1, near = 9999;
                 for (auto [far, h] : all) if (!stays[size_t(h)]) { int d = 9999; for (int c : there) d = std::min(d, g.apart(c, hqs[size_t(h)].cell)); if (d < near) near = d, best = h; }
                 if (best < 0 || kept + of[size_t(best)] > all_ / 2) break;
@@ -76,7 +75,7 @@ std::vector<int32_t> Campaign::spare(uint8_t n, uint64_t whom, const std::vector
         }
         std::vector<int32_t> out;
         for (auto& d : deployments) if (d.nation == n) for (int32_t h : d.hqs) own += of[size_t(h)], stays[size_t(h)] = 1;
-        for (auto [far, h] : all) if (!stays[size_t(h)] && own <= 2.5f * foe) own += of[size_t(h)], out.push_back(h);
+        for (auto [far, h] : all) if (!stays[size_t(h)] && own <= enough * foe) own += of[size_t(h)], out.push_back(h);
         return out;
     }
     float foe = 0, own = 0;

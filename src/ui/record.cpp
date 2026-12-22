@@ -4,6 +4,7 @@
 #include "ui.hpp"
 #include "calendar.hpp"
 #include "nation/nation.hpp"
+#include "nation/speech.hpp"
 #include "sound/cue.hpp"
 #include <SDL3/SDL.h>
 #include <fstream>
@@ -12,36 +13,64 @@
 namespace ui {
 using namespace campaign;
 
-// "HERBERT p. 194; YAHAD" with the titles of data/nation/sources.tsv in the places of the keys.
-static std::string titles(const std::string& keys) {
-    static const std::map<std::string, std::string> all = [] {
-        std::map<std::string, std::string> m;
-        std::ifstream in(nation::findData(SDL_GetBasePath() ? std::string(SDL_GetBasePath()) + "ww2" : "ww2") + "/sources.tsv");
-        for (std::string line; std::getline(in, line);) if (!line.empty() && line[0] != '#') if (const size_t a = line.find('\t'); a != std::string::npos) m[line.substr(0, a)] = line.substr(a + 1, line.find('\t', a + 1) - a - 1);
-        return m;
-    }();
+std::string countries() {
+    static const std::string at = std::getenv("WW2_COUNTRIES") ? std::getenv("WW2_COUNTRIES") : nation::findData(SDL_GetBasePath() ? std::string(SDL_GetBasePath()) + "ww2" : "ww2") + "/../countries";
+    return at;
+}
+std::string idOf(const Campaign& c, uint8_t n) {
+    if (c.cabinets && c.cabinets.power[n] >= 0) return c.cabinets.data->powers[size_t(c.cabinets.power[n])].id;
+    return c.nations[n].name == "Germany" ? "DE" : "";
+}
+std::string office(const app::Game& g, const char* key, const char* other) {
+    const std::string s = g.war ? nation::Speech::of(countries(), idOf(*g.war, g.nation)).bare(g.war->hour / 24, key) : "";
+    return s.empty() ? other : s;
+}
+
+// "HERBERT p. 194; YAHAD" with the titles of a country's own sources.tsv, and of data/nation's, in the places of the keys.
+static std::string titles(const std::string& keys, const std::string& id) {
+    static std::map<std::string, std::map<std::string, std::string>> books;
+    auto book = [](const std::string& file) -> const std::map<std::string, std::string>& {
+        auto [it, fresh] = books.try_emplace(file);
+        if (fresh) {
+            std::ifstream in(file);
+            for (std::string line; std::getline(in, line);) if (!line.empty() && line[0] != '#') if (const size_t a = line.find('\t'); a != std::string::npos) it->second[line.substr(0, a)] = line.substr(a + 1, line.find('\t', a + 1) - a - 1);
+        }
+        return it->second;
+    };
+    const auto &own = book(countries() + "/" + id + "/sources.tsv"), &all = book(nation::findData(SDL_GetBasePath() ? std::string(SDL_GetBasePath()) + "ww2" : "ww2") + "/sources.tsv");
     std::string out, one;
     for (std::istringstream in(keys); std::getline(in, one, ';');) {
         one.erase(0, one.find_first_not_of(' '));
         const size_t end = std::min(one.find(' '), one.size());
-        const auto it = all.find(one.substr(0, end));
-        out += (out.empty() ? "" : "; ") + (it == all.end() ? one : it->second + one.substr(end));
+        const std::string key = one.substr(0, end);
+        if (key.empty() || key == "ours" || key == "memory") continue;          // whoever reads has nothing of that
+        const auto mine = own.find(key), it = mine != own.end() ? mine : all.find(key);
+        out += (out.empty() ? "" : "; ") + (mine == own.end() && it == all.end() ? one : it->second + one.substr(end));
+    }
+    return out;
+}
+// The rows of one of a country's files whose first column is this, split at the tabs.
+static std::vector<std::vector<std::string>> rows(const std::string& file, const std::string& first) {
+    std::vector<std::vector<std::string>> out;
+    std::ifstream in(file);
+    for (std::string line; std::getline(in, line);) if (line.starts_with(first + "\t")) {
+        std::vector<std::string> f;
+        for (size_t at = 0; at <= line.size();) { const size_t e = std::min(line.find('\t', at), line.size()); f.push_back(line.substr(at, e - at)), at = e + 1; }
+        out.push_back(std::move(f));
     }
     return out;
 }
 static std::string monthWords(int month) { const calendar::Date d = calendar::dateOfMonth(month); return std::string(calendar::monthName(d.month)) + " " + std::to_string(d.year); }
 
-// What kind of state this is, before anything is played: data/openings.tsv.
+static std::string iso(int day) { const calendar::Date d = calendar::dateOf(day); return say("%04d-%02d-%02d", d.year, d.month, d.day); }
+
+// What kind of state this is, before anything is played: opening.tsv of his country.
 static void opening(app::Game& g, std::map<std::string, int>& put) {
     const Campaign& c = *g.war;
-    const std::string start = say("%04d-%02d-%02d", calendar::dateOf(c.start / 24).year, calendar::dateOf(c.start / 24).month, calendar::dateOf(c.start / 24).day), id = "opening:" + start;
+    const std::string start = iso(c.start / 24), me = idOf(c, g.nation), id = "opening:" + start;
     if (c.hour > c.start + 1 || put.count(id) || std::any_of(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == id; })) return;
     app::Paper q;
-    std::ifstream in(nation::findData(SDL_GetBasePath() ? std::string(SDL_GetBasePath()) + "ww2" : "ww2") + "/../openings.tsv");
-    for (std::string line; std::getline(in, line);) if (line.starts_with(start + "\t")) {
-        const size_t a = line.find('\t') + 1, b = std::min(line.find('\t', a), line.size());
-        q.entries.push_back({line.substr(a, b - a), b + 1 < line.size() ? titles(line.substr(b + 1)) : ""});
-    }
+    for (auto& f : rows(countries() + "/" + me + "/opening.tsv", start)) if (f.size() > 1) q.entries.push_back({f[1], f.size() > 2 ? titles(f[2], me) : ""});
     if (q.entries.empty()) return;
     q.id = id, q.kind = app::Paper::Notice, q.title = c.nations[g.nation].name, q.from = "Before you begin", q.hour = c.hour, q.due = c.hour + 24, q.state = true;
     g.papers.push_back(std::move(q));
@@ -50,7 +79,7 @@ static void opening(app::Game& g, std::map<std::string, int>& put) {
 // One paper a month, on the first of the next. It waits in the tray until the one after it comes.
 void Ui::records(app::Game& g) {
     const Campaign& c = *g.war;
-    if (!g.front || !c.home.files || !c.home.files->data) return;
+    if (!g.front) return;
     opening(g, put_);
     const int month = calendar::monthOf(c.hour / 24) - 1;
     if (calendar::dayOf(calendar::dateOfMonth(month + 1)) <= c.start / 24) return;              // nothing of this war is over yet
@@ -61,8 +90,12 @@ void Ui::records(app::Game& g) {
     q.id = id, q.kind = app::Paper::Record, q.from = "The record", q.title = monthWords(month);
     q.text = "What was done in this month, as history has it. Nothing decided at this table changes it.";
     q.hour = c.hour, q.due = calendar::dayOf(calendar::dateOfMonth(month + 2)) * 24;
-    for (auto* f : nation::record(*c.home.files->data, month)) {
-        app::Paper::Entry e{f->text + (f->confidence.empty() || f->confidence == "high" ? "" : " The figures are uncertain."), titles(f->source)};
+    const std::string me = idOf(c, g.nation);
+    if (me != "DE") {                                           // month, by, text, source
+        const std::string of = iso(calendar::dayOf(calendar::dateOfMonth(month))).substr(0, 7);
+        for (auto& f : rows(countries() + "/" + me + "/record.tsv", of)) if (f.size() > 2) q.entries.push_back({(f[1].empty() ? "" : f[1] + ". ") + f[2], f.size() > 3 ? titles(f[3], me) : ""});
+    } else if (c.home.files && c.home.files->data) for (auto* f : nation::record(*c.home.files->data, month)) {
+        app::Paper::Entry e{f->text + (f->confidence.empty() || f->confidence == "high" ? "" : " The figures are uncertain."), titles(f->source, me)};
         if (!f->by.empty()) e.text = f->by + ". " + e.text;
         if (f->placed) e.placed = true, map::project(f->lon, f->lat, e.x, e.y);
         q.entries.push_back(std::move(e));
@@ -130,7 +163,7 @@ void Ui::readSheet(Paint& p, app::Game& g, const app::Paper& q) {
 void Ui::drawRecord(Paint& p, app::Game& g) {
     remembered_ = -1;
     const Campaign* c = g.war;
-    if (!c || !c->home.files || !c->home.files->data || p.v.camera.dist > 260e3 || !g.front) return;
+    if (!c || !c->home.files || !c->home.files->data || c->home.nation != g.nation || p.v.camera.dist > 260e3 || !g.front) return;
     const auto& all = c->home.files->data->facts;
     const int now = calendar::monthOf(c->hour / 24), from = calendar::monthOf(c->start / 24);
     const float s = p.s, a = 1 - std::clamp((float(p.v.camera.dist) / 260e3f - 0.7f) / 0.3f, 0.0f, 1.0f);

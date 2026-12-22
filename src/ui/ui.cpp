@@ -856,6 +856,7 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
 }
 
 void Ui::under(app::View& v, app::Game& g) {
+    if (fronts()) return;
     taken_.clear();
     Paint p(v);
     view_ = &v, lookScale_ = p.s;
@@ -874,11 +875,11 @@ void Ui::overlay(app::View& v, app::Game& g) {
     view_ = &v;
     ++frame_;
     hots_.clear();
-    scaleBar(p);
+    if (!fronts()) scaleBar(p);
     layout(v, g);
-    if (!begun_) {                                              // the front page: only the map behind it
-        static const char* const pick = std::getenv("WW2_PICK"); static const char* const as = std::getenv("WW2_AS"); if (as) who_ = as[0] - '0', year_ = as[1] - '0';
-        pick ? choosePage(p, g) : menuSheet(p, g), leaving(p);
+    g.veiled = fronts();
+    if (!begun_ || fronts()) {                                  // the front page: only the map behind it
+        fronts() ? choosePage(p, g) : menuSheet(p, g), leaving(p);
         if (g.trace) publish(v, g);
         return;
     }

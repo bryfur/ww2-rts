@@ -42,6 +42,7 @@ Field Ui::field(const app::Game& g) const {
     f.any = [c](Spot s) { return c->ground->cellAt(s.x, s.y); };
     f.middle = [this, &g](int k) { return spot(g, k); };
     f.enemy = [c, me = g.nation](int k) { return c->against(me, c->owner[size_t(k)]) || (!c->war(me) && !c->friends(me, c->owner[size_t(k)])); };       // in peace whoever is no friend: a plan is no war yet
+    f.free = [c, me = g.nation](int k) { const uint8_t o = c->owner[size_t(k)]; return c->passes(me, o) || c->against(me, o); };
     return f;
 }
 
@@ -55,7 +56,7 @@ Ui::Painted Ui::propose(const app::Game& g, const std::vector<Spot>& raw, bool h
     const Field f = field(g);
     out.line = raw;
     if (raw.size() > 1) {
-        out.line = thin(raw, std::clamp(1.5 * mpp, 300.0, 3000.0));
+        out.line = thin(holds ? ashore(raw, f) : raw, std::clamp(1.5 * mpp, 300.0, 3000.0));
         std::vector<Spot> towns;
         double x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18;
         for (auto& p : out.line) x0 = std::min(x0, p.x), y0 = std::min(y0, p.y), x1 = std::max(x1, p.x), y1 = std::max(y1, p.y);
@@ -213,8 +214,20 @@ void Ui::drawPainted(Paint& p, app::Game& g, const Painted& q, bool live) {
         const float a = live ? 1 : pencil ? mine ? 1 : 0.7f : mine ? 0.75f : 0.38f;
         Text::Pen pen{alpha(kBlue, a), alpha(kHalo, a * 0.8f), 1.6f * s, 0, true};
         if (pencil && !live) pen.dash = 15 * s;
-        p.stroke(p.path(smooth(part(q.line, k.from, k.to), 1)), 3.6f * s, 3.6f * s, pen);
+        const auto drawn = smooth(part(q.line, k.from, k.to), 1);
+        p.stroke(p.path(drawn), 3.6f * s, 3.6f * s, pen);
         const Spot m = along(q.line, (k.from + k.to) / 2);
+        if (q.kind == Stroke::Line) {                           // teeth on the side away from our troops
+            const Spot from = base(g, k.hq).at;
+            const double all = length(drawn), every = std::max(17 * s * mpp, all / 80), tooth = 8 * s * mpp;
+            for (double d = every / 2; d < all; d += every) {
+                const Spot e = along(drawn, d), a_ = along(drawn, std::max(0.0, d - every)), b_ = along(drawn, std::min(all, d + every));
+                double nx = -(b_.y - a_.y), ny = b_.x - a_.x;
+                const double l = std::hypot(nx, ny) + 1, turn = nx * (from.x - m.x) + ny * (from.y - m.y) > 0 ? -1 : 1;
+                nx *= turn / l, ny *= turn / l;
+                p.stroke({p.at(e), p.at({e.x + nx * tooth, e.y + ny * tooth})}, 2.2f * s, 2.2f * s, {alpha(kBlue, a), alpha(kHalo, a * 0.7f), 1.2f * s, 0, false});
+            }
+        }
         if (k.to < length(q.line) - 1) {                        // the joint between two of them: a bar across the line
             const Spot e = along(q.line, k.to), b = along(q.line, std::max(0.0, k.to - 4000)), u = along(q.line, k.to + 4000);
             const double dx = u.x - b.x, dy = u.y - b.y, l = std::hypot(dx, dy) + 1, w = 9 * s * mpp;
@@ -305,6 +318,11 @@ void Ui::handSheet(Paint& p, app::Game& g) {
         const std::string name = bare(q.name);
         p.sign(x, y + 6 * s, name, 13.5f, draft ? kBlue : kInk);
         const float room = r - x - p.t.width(name, {13.5f * s, 0, 0, 0.012f, Text::Sign}) - 12 * s;
+        if (lined(d.stance) && !d.line.empty() && p.t.width(what, {10.5f * s, 0, 0, 0, Text::Typewriter}) > room) {     // too long for a row: how much it is, and where it begins
+            double km = 0;
+            for (size_t j = 1; j < d.line.size(); ++j) km += c.ground->metres(d.line[j - 1], d.line[j]) / 1000;
+            what = ui::say("%d km", int(km + 0.5));
+        }
         float size = 12.5f;
         while (size > 10.5f && p.t.width(what, {size * s, 0, 0, 0, Text::Typewriter}) > room) size -= 0.5f;
         while (what.size() > 4 && p.t.width(what, {size * s, 0, 0, 0, Text::Typewriter}) > room) chop(what);

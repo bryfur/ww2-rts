@@ -1099,7 +1099,9 @@ void Ui::warTag(Paint& p, app::Game& g) {
     else if (remembered_ >= 0) recordTag(g, a, b);
     if (a.empty()) return;
     const float wa = p.t.width(a, {13 * s, 0, 0, 0, Text::Typewriter}), wb = b.empty() ? 0 : p.t.width(b, {12 * s, 0, 0, 0.012f, Text::Sign}) + 8 * s;
-    const float x = std::min(mx_ + 16 * s, p.v.w - wa - wb - 20 * s), y = std::min(my_ + 18 * s, p.v.h - 30 * s);
+    const float wide = wa + wb + 14 * s, y = std::min(my_ + 18 * s, p.v.h - 30 * s), right = std::min(mx_ + 16 * s, p.v.w - wide - 6 * s);
+    const bool over_ = drawing_ && right + wide > slip_.x0 && y + 21 * s > slip_.y0;             // while he draws it does not lie on the slip that answers him
+    const float x = over_ ? mx_ - 16 * s - wide : right;
     p.t.paper(std::floor(x), std::floor(y), std::floor(x + wa + wb + 14 * s), std::floor(y + 21 * s), kPaper, 8 * s, s, 7);
     p.type(x + 7 * s, y + 15 * s, a, 13, ink);
     if (!b.empty()) p.sign(x + 7 * s + wa + 8 * s, y + 15 * s, b, 12, kFaint);

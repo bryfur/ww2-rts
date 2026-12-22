@@ -129,7 +129,27 @@ struct Field {                                                  // the map, as f
     std::function<int(Spot)> any;                               // the same, sea as well
     std::function<Spot(int)> middle;
     std::function<bool(int)> enemy;                             // held by somebody we fight, or are about to
+    std::function<bool(int)> free;                              // where our troops may stand
 };
+// A line to hold that runs along a border slides on to our side of it, where the hand has strayed over by no more than some squares.
+inline std::vector<Spot> ashore(const std::vector<Spot>& p, const Field& f, double most = 26e3) {
+    std::vector<Spot> out;
+    const double all = length(p);
+    const int n = std::max(1, int(all / 4000));
+    for (int i = 0; i <= n; ++i) {
+        const Spot at = along(p, all * i / n);
+        const int c = f.square(at);
+        if (c < 0 || f.free(c)) { out.push_back(at); continue; }
+        double best = most;
+        Spot to = at;
+        for (double y = -24e3; y <= 24e3; y += 8e3) for (double x = -24e3; x <= 24e3; x += 8e3) if (const int q = f.square({at.x + x, at.y + y}); q >= 0 && f.free(q)) {
+            const Spot m = f.middle(q);
+            if (const double d = std::hypot(m.x - at.x, m.y - at.y); d < best) best = d, to = m;
+        }
+        out.push_back(to);
+    }
+    return out;
+}
 // Its squares in order, each once in a row; of water nothing.
 inline std::vector<int32_t> squares(const std::vector<Spot>& p, const Field& f) {
     std::vector<int32_t> out;
@@ -189,7 +209,8 @@ inline campaign::Directive way(const std::vector<Spot>& p, const Field& f) {
 inline campaign::Directive hold(const std::vector<Spot>& p, const Piece& k, const Field& f, campaign::Stance s = campaign::Stance::Hold) {
     campaign::Directive d;
     d.stance = s;
-    const std::vector<int32_t> all = squares(part(p, k.from, k.to), f);
+    std::vector<int32_t> all = squares(part(p, k.from, k.to), f);
+    if (std::any_of(all.begin(), all.end(), [&](int32_t c) { return f.free(c); })) std::erase_if(all, [&](int32_t c) { return !f.free(c); });        // a corner of somebody else's land in between is passed by
     std::vector<Spot> at;
     for (int32_t c : all) at.push_back(f.middle(c));
     for (size_t i : corners(at, 6000)) d.line.push_back(all[i]);

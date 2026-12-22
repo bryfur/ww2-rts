@@ -13,7 +13,8 @@ static Field field() {
     auto sea = [](int c) { return c / W >= 50 && c % W >= 55; };
     f.square = [f, sea](Spot s) { const int c = f.any(s); return c >= 0 && !sea(c) ? c : -1; };
     f.middle = [](int c) { return Spot{(c % W + 0.5) * kM, (c / W + 0.5) * kM}; };
-    f.enemy = [](int c) { return c % W >= 40; };
+    f.enemy = [](int c) { return c % W >= 40 && c / W < 55; };
+    f.free = [](int c) { return c / W < 55; };                  // north of it a neutral
     return f;
 }
 static bool within(const campaign::Directive& d, const Field& f, Spot p) {      // as Campaign::within has it: right of the left one, left of the right one
@@ -89,6 +90,13 @@ int main() {
             off = std::max(off, best);
         }
         check(d.line.size() > 3 && d.line.size() < 20 && off < 14e3, "a line along a river keeps its bends, km off at most", off / 1000);
+        std::vector<Spot> border;                               // along the neutral's border, now on this side of it and now on that
+        for (int i = 0; i <= 40; ++i) border.push_back({60e3 + 5e3 * i, 440e3 + 9e3 * std::sin(i * 0.7)});
+        const auto ours = ashore(border, f);
+        const auto b = hold(ours, cut(ours, {three[0]}, land)[0], f);
+        bool all = b.line.size() > 1;
+        for (int32_t c : b.line) all &= f.free(c);
+        check(all && std::fabs(f.middle(b.line.back()).x - f.middle(b.line.front()).x) > 180e3, "a line along a border slides on to our side and keeps its length, km", std::fabs(f.middle(b.line.back()).x - f.middle(b.line.front()).x) / 1000);
         const auto s = snap({{480e3, 100e3}, {484e3, 150e3}, {480e3, 200e3}}, {{478e3, 151e3}, {520e3, 150e3}}, 9e3);
         check(std::hypot(s[1].x - 478e3, s[1].y - 151e3) < 1 && std::hypot(s[0].x - 480e3, s[0].y - 100e3) < 1, "it goes through a town close by, and not through one far off");
     }

@@ -283,7 +283,7 @@ void Ui::drawDirective(Paint& p, app::Game& g, int hq, const Directive& d, int w
             p.stroke(p.path(b), 1.8f * s, 1.8f * s, edge);
         }
         if (!when.empty()) label(p, {p.at({from.at.x - ux * 34 * s * mpp, from.at.y - uy * 34 * s * mpp})}, when, kBlue, weight == 2);
-    } else if (lined(d.stance) && !d.line.empty() && weight) {
+    } else if (const Painted* on = paintedFor(g, hq); lined(d.stance) && !d.line.empty() && weight && !(on && on->kind == Stroke::Line)) {        // a painted one is drawn as he drew it
         std::vector<Spot> line;
         for (int k : d.line) line.push_back(spot(g, k));
         if (line.size() == 1) line.push_back({line[0].x + 1, line[0].y});

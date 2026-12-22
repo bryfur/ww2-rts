@@ -552,7 +552,7 @@ TB-1	*	TB3
 R-10	*	R5
 R-5	*	R5
 SB	*	SB
-# France and Britain of 1936 (tools/assets/allies/planes36.py). What has no model yet borrows the nearest of its own country and time (ours): LeO 20 and 206 the Farman, Bulldog the Gauntlet, Wallace and Wapiti the Hart, TB-1 the TB-3.
+# France and Britain of 1936 (tools/assets/allies/planes36.py). What has no model yet borrows the nearest of its own country and time (ours): LeO 20 and 206 the MB.200 (the Farman is too wide for their places), Bulldog the Gauntlet, Wallace and Wapiti the Hart, TB-1 the TB-3.
 MB.200, Farman	*	Bloch200 Bloch200 Farman222
 MB.200	*	Bloch200
 Bloch 200	*	Bloch200
@@ -567,8 +567,8 @@ NiD	*	NiD62
 Breguet 27, Potez 25	*	Breguet27 Potez25
 Potez 25 & 39	*	Potez25 Potez39 Potez39
 Potez 25	*	Potez25
-LeO 206, Amiot	*	Farman222 Amiot143
-LeO 20	*	Farman222
+LeO 206, Amiot	*	Bloch200 Amiot143
+LeO 20	*	Bloch200
 Hart, Demon	*	Hart Demon
 Hart, Bristol Bulldog	*	Hart Hart Gauntlet
 Hart	*	Hart

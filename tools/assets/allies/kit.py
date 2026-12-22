@@ -361,7 +361,7 @@ class Model:
         n = {k: m.triangles() for k, m in self.parts.items()}
         return sum(n.values()) + sum(n[of] for _, of, *_ in self.copies)
 
-    FAR = {1: {'hull': 900, 'turret': 400, 'gun': 80, 'barrel': 40, 'track': 30, 'wheel': 8}, 2: {'hull': 270, 'turret': 130, 'track': 14}, 3: {'hull': 58, 'turret': 26, 'track': 8}}
+    FAR = {1: {'hull': 900, 'turret': 400, 'gun': 80, 'barrel': 40, 'track': 30, 'wheel': 8}, 2: {'hull': 270, 'turret': 130, 'track': 14, 'wheel': 9}, 3: {'hull': 58, 'turret': 26, 'track': 8, 'wheel': 5}}
 
     def build(self):
         root = bpy.data.collections.new(self.name); root['kind'] = 'vehicle'; bpy.context.scene.collection.children.link(root)
@@ -388,7 +388,7 @@ class Model:
             for n, m in self.parts.items():
                 if n.startswith('track_') and self.slab and level == 1:
                     me = self.far_band(n, most['track'], 1 if n == 'track_l' else -1).data(self.materials)
-                elif n.startswith('wheel_') and level == 1: me = self.far_wheel(m, most['wheel']).data(self.materials)
+                elif n.startswith('wheel_') and (level == 1 or not self.slab): me = self.far_wheel(m, most['wheel'], level).data(self.materials)
                 elif n.startswith('track_') and self.slab:
                     s = self.far_track(n, most['track'], 1 if n == 'track_l' else -1); me = s.data(self.materials)
                 elif n.startswith('wheel_') and level > 1: continue
@@ -396,16 +396,16 @@ class Model:
                 else: continue
                 ob = put(n, me, f, f'_lod{level}'); ob.location = origin[n]; count[n] = sum(len(p.vertices) - 2 for p in me.polygons)
                 for n2, of, o, turn, p in self.copies:
-                    if of == n and level == 1: ob = put(n2, me, f, '_lod1'); ob.location = o; ob.rotation_euler = (0, 0, turn); count[n] += len(me.loop_triangles)
+                    if of == n and (level == 1 or n.startswith('wheel_') and not self.slab): ob = put(n2, me, f, f'_lod{level}'); ob.location = o; ob.rotation_euler = (0, 0, turn); count[n] += len(me.loop_triangles)
             print(f'   level {level}: {sum(count.values())}', count)
         return root
 
     slab, most = None, {}
 
-    def far_wheel(self, m, n):
+    def far_wheel(self, m, n, level=1):
         """a disc as large as the wheel; the picture of the wheel is baked on it"""
         q = [p - m.origin for p in m.v]; r = max(math.hypot(p.x, p.z) for p in q); y0, y1 = min(p.y for p in q), max(p.y for p in q)
-        big = r > .24; w = Mesh(m.name)
+        big = r > .24 and level == 1; w = Mesh(m.name)
         with w.at(m.origin): w.lathe([(r, y0), (r, y1 - .02), (r * .74, y1 - .05), (0, y1 - .01)] if big and len(self.copies) < 16 else [(r, y0), (r, y1 - .02), (0, y1)], n + (3 if big else 0), 'y', caps=False)
         return Mesh.moved(w, m.origin)
 

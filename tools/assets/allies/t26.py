@@ -22,8 +22,8 @@ def running_gear(M, y=1.09):
     M.links = tracks(M, path, y, .26, .092, thick=.03)
     wheels(M, lambda m: road_wheel(m, .15, .21, .035, dish=.025, hub=.36, hub_out=.02, n=10, double=.05), [(i + 1, x, .185) for i, x in enumerate(WHEELS)], y)
     wheels(M, lambda m: road_wheel(m, .13, .16, .03, dish=.02, hub=.42, hub_out=.03, n=8), [(i + 9, x, .90) for i, x in enumerate((1.33, .51, -.30, -1.12))], y + .02)
-    wheels(M, lambda m: idler_or_sprocket(m, .345, .16, .055, .10, .06, 6, 16, tooth=15, tooth_out=.045, spoke=(.10, .06)), [(13, 1.89, .80)], y)
-    wheels(M, lambda m: idler_or_sprocket(m, .335, .16, .05, .09, .05, 5, 16, spoke=(.085, .06)), [(14, -1.91, .555)], y)
+    wheels(M, lambda m: idler_or_sprocket(m, .345, .16, .055, .10, .06, 6, 14, tooth=14, tooth_out=.045, spoke=(.10, .06)), [(13, 1.89, .80)], y)
+    wheels(M, lambda m: idler_or_sprocket(m, .335, .16, .05, .09, .05, 5, 14, spoke=(.085, .06)), [(14, -1.91, .555)], y)
 
 
 def bogie(m, x, way, y=1.09):
@@ -169,7 +169,7 @@ def turret(M):
     with t.at((cx, cy, zb)):
         mid = [(a[0] + (b[0] - a[0]) * .94, a[1] + (b[1] - a[1]) * .94) for a, b in zip(lo, up)]
         with t.core(): t.loft([ring(lo, .0), ring(lo, .02), ring(mid, .54), ring(up, .575, .965)], caps=(True, True))
-        t.lathe([(.60, -.02), (.60, .01)], 24, caps=False)
+        t.lathe([(.60, -.02), (.60, .01)], 14, caps=False)
         with t.at((.40, 0, .31)):                                   # the rounded front the gun looks out of
             with t.core(2): t.lathe([(0, -.40), (.12, -.40), (.21, -.385), (.27, -.34), (.295, -.26), (.295, .26), (.27, .34), (.21, .385), (.12, .40), (0, .40)], 12, 'y', a0=math.radians(-10), a1=math.radians(190))
         with t.of(rivet=0):
@@ -207,10 +207,10 @@ def turret(M):
         with g.of('dark'), g.at((0, .20, .05)): g.lathe([(.022, .331), (0, .3315)], 8, 'x', caps=False)
     b = M.part('barrel', (tx, cy, tz), 'gun', recoil=.27)
     with b.at((tx, cy, tz)):
-        b.lathe([(.078, .30), (.078, .38), (.062, .40), (.060, .82), (.046, .84), (.042, .95), (.036, 1.36), (.036, 1.365)], 12, 'x', caps=False)
+        b.lathe([(.078, .30), (.078, .38), (.062, .40), (.060, .82), (.046, .84), (.042, .95), (.036, 1.36), (.036, 1.365)], 10, 'x', caps=False)
         b.far_tube((.10, 0, 0), (1.365, 0, 0), .05, .04)
-        with b.of('dark'): b.lathe([(.0225, 1.35), (0, 1.351)], 10, 'x', caps=False)
-        b.lathe([(.036, 1.365), (.0225, 1.366), (.0225, 1.35)], 12, 'x', caps=False)
+        with b.of('dark'): b.lathe([(.0225, 1.35), (0, 1.351)], 6, 'x', caps=False)
+        b.lathe([(.036, 1.365), (.0225, 1.366), (.0225, 1.35)], 10, 'x', caps=False)
     M.place('muzzle', (tx + 1.37, cy, tz), 'gun'); M.place('muzzle_mg', (tx + .5, cy - .2, tz), 'gun'); M.place('muzzle_mg_2', (cx - 1.30, cy, zb + .33), 'turret', math.pi)
     M.place('hatch_commander', (cx - .02, cy + .19, zb + .58), 'turret'); M.place('hatch_2', (cx - .02, cy - .19, zb + .58), 'turret')
 

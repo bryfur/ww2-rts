@@ -93,3 +93,6 @@ def join(files, out, cols):
         r, c = k // cols, k % cols; y = h * (rows - 1 - r); S[y:y + a.shape[0], c * w:c * w + a.shape[1]] = a
     i = bpy.data.images.new('sheet', w * cols, h * rows); i.pixels.foreach_set(S.ravel()); i.filepath_raw = out; i.file_format = 'PNG'; i.save()
     print('SHEET', out)
+
+
+def args(): return sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []

@@ -112,7 +112,9 @@ void Ui::bridgeSlip(Paint& p, app::Game& g) {
         if (charging_.company < 0) put("We have no engineers here.");
         else {
             const std::string who = name(charging_.company), ready = clock(b.tick + charging_.minutes);
-            put(sent >= 0 ? who + " has the order. The charges are laid about " + ready + "." : who + say(" would go, %.1f km. The charges are laid about ", double(charging_.metres) / 1000) + ready + ".");
+            const Company& c = b.companies[size_t(charging_.company)];
+            const bool there = sent >= 0 && c.path.empty() && c.told.at < 0 && std::hypot(c.x / 10.0 - q.x, c.y / 10.0 - q.y) < 460 + q.length / 2.0;      // Battle::lay: from there; when it is done is chance, minute by minute
+            put(there ? who + say(" is at work here. Such a bridge takes about %s.", charging_.minutes > 90 ? "two hours" : charging_.minutes > 40 ? "an hour" : "half an hour") : sent >= 0 ? who + " has the order. The charges are laid about " + ready + "." : who + say(" would go, %.1f km. The charges are laid about ", double(charging_.metres) / 1000) + ready + ".");
             if (charging_.underFire) put("It is under fire: nobody lays charges like that.", kRed);
             if (sent < 0) acts.push_back({"Lay charges", "bridge:charge", kBlue, [this, &g, k, i = charging_.company] { if (!layCharges(g, k, i)) refusal_ = "No way there", refusedAt_ = -1; spanAt_ = -1; }});
         }

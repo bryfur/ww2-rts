@@ -84,27 +84,27 @@ def roller(v, name, at, r, w, sides=10, rubber=True):
 
 def gear(v, wheels, y, track_w, pitch, thick, link, sides=('l', 'r')):
     """The tracks round wheels = [(x, z, r)] in the order of kit.way, r to the inner face of the track. link(p, pitch, w, thick): one link.
-    Near: real links; at level 1 a band; beyond: solid from side to side, with the wheels painted on it."""
+    Near: real links; then a band; at level 3 solid from side to side, with the wheels painted on it."""
     from kit import way, belt
     pts = way(wheels); n = round(sum(math.dist(a, b) for a, b in zip(pts, pts[1:] + pts[:1])) / pitch)
     if v.level == 0:
         P, real = belt(pts, n); link(v.part('link'), real, track_w, thick)
         for s in sides: v.tracks.append(dict(name='track_' + s, points=P, y=y if s == 'l' else -y, side=1 if s == 'l' else -1, pitch=real))
         return n
-    if v.level == 1:
-        q = simplify(pts, 22); k = len(q)
+    if v.level < 3:                                             # open: one sees the ground and the hull between the wheels
+        q = simplify(pts, 22 if v.level == 1 else 11); k = len(q)
         for s in sides:
             c = y if s == 'l' else -y; rings = []
             for i in range(k):
                 dx, dz = q[(i + 1) % k][0] - q[i - 1][0], q[(i + 1) % k][1] - q[i - 1][1]; l = math.hypot(dx, dz); o = (dz / l * thick, -dx / l * thick); x, z = q[i]; w = track_w / 2
                 rings.append([(x, c - w, z), (x + o[0], c - w, z + o[1]), (x + o[0], c + w, z + o[1]), (x, c + w, z)])
-            v.part('track_' + s).loft(rings + rings[:1], 'track', 1, '')
+            v.part('track_' + s).loft(rings + rings[:1], 'track', 2, '')
         return n
     out = [(x, z, q + thick) for x, z, q in wheels]
-    hullpts = simplify(way(out), {2: 13, 3: 7}[v.level])
+    hullpts = simplify(way(out), 7)
     for s in sides:
         p = v.part('track_' + s); sg = 1 if s == 'l' else -1; y0, y1 = sorted((sg * (y - track_w / 2), sg * (y + track_w / 2)))
-        p.prism(hullpts, y0, y1, 'y', ['track'] * len(hullpts) + ['dark'], 3, skip=('lo' if sg > 0 else 'hi') if v.level == 3 else '')
+        p.prism(hullpts, y0, y1, 'y', ['track'] * len(hullpts) + ['dark'], 3, skip='lo' if sg > 0 else 'hi')
     return n
 
 
@@ -228,8 +228,8 @@ def muffler(p, a, b, r, bands=3, lod=1, n=10, mat='rust'):
     a, b = mathutils.Vector(a), mathutils.Vector(b); d = (b - a).normalized(); l = (b - a).length
     p.tube([a, a + d * .03, b - d * .03, b], r, p.v.seg(n), mat, lod)
     for i in range(bands): c = a + d * l * (i + .5) / bands; p.tube([c - d * .02, c + d * .02], r * 1.03, 16, 'paint', -1)
-def antenna(v, name, at, h=2.0, parent='hull', r=.011, lod=1):
-    """The rod of the wireless; its foot at `at`. A part of its own, so that it can be left out or laid down."""
+def antenna(v, name, at, h=2.0, parent='hull', r=.011, lod=0):
+    """The rod of the wireless; its foot at `at`. A part of its own, so that it can be left out or laid down. Only near: from afar it flickers."""
     p = v.part(name, at, parent); x, y, z = at
     p.tube([(x, y, z), (x, y, z + .16)], .035, 5, 'rubber', lod, r2=.018); p.tube([(x, y, z + .16), (x, y, z + h)], r, 3, 'steel', lod, caps=False, r2=r * .55)
 def grab(p, w=.16, h=.04, r=.009): p.tube([(-w / 2, 0, 0), (-w / 2, 0, h), (w / 2, 0, h), (w / 2, 0, 0)], r, 4, 'paint', -1)

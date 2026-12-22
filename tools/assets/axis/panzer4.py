@@ -53,7 +53,7 @@ def hull(v):
     else:
         h.convex([(-2.3, s * 1.2, z) for s in (1, -1) for z in (1.2, ROOF)] + [(1.2, s * 1.2, ROOF) for s in (1, -1)] + [(1.76, s * .9, ROOF) for s in (1, -1)] + [(1.5, s * 1.2, 1.2) for s in (1, -1)] + [(1.78, s * .9, 1.36) for s in (1, -1)], lod=3, skip=lambda n, c: n.z < -.9)
         h.convex([(2.76, s * .93, 1.15) for s in (1, -1)] + [(2.6, s * .93, .6) for s in (1, -1)] + [(-2.45, s * .93, z) for s in (1, -1) for z in (.6, 1.25)] + [(1.7, s * .93, 1.4) for s in (1, -1)], lod=3, skip=lambda n, c: n.z < -.5 or abs(n.y) > .9)
-        for s in h.mirror(): h.poly([(-2.4, .93, 1.235), (2.4, .93, 1.235), (2.4, 1.415, 1.235), (-2.4, 1.415, 1.235)], lod=3)
+        for s in h.mirror(): h.poly([(-2.8, .93, 1.2), (2.8, .93, 1.2), (2.8, 1.415, 1.2), (-2.8, 1.415, 1.2)], lod=3)
         return
     # Fenders with their flaps; the flap at the back hangs, the front one is a mudguard
     for s in h.mirror():

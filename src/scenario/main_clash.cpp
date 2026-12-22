@@ -3,6 +3,7 @@
 //   clash [--clashes N] [--hours H] [--seeds S] [--threads T] [--without RULE] [--log K]    K: tell the events of clash K
 #include "campaign/battlefield.hpp"
 #include "campaign/campaign.hpp"
+#include "campaign/deploy.hpp"
 #include "map/world.hpp"
 #include <algorithm>
 #include <atomic>

@@ -12,7 +12,7 @@
 namespace sim {
 namespace {
 uint64_t mix(uint64_t v) { v ^= v >> 30, v *= 0xbf58476d1ce4e5b9ull, v ^= v >> 27, v *= 0x94d049bb133111ebull; return v ^ v >> 31; }
-enum Purpose { pMen = 1, pHits, pPierce, pResult, pKind, pOverrun, pAssault, pCrew, pYield, pStorm, pWhen };
+enum Purpose { pMen = 1, pHits, pPierce, pResult, pKind, pOverrun, pAssault, pCrew, pYield, pStorm, pWhen, pPatrol };
 // How far a weapon's hits on tanks fall off with distance.
 // Of the men a minute's fire would hit if it all went where it was meant to, so many are really hit; the rest is noise, and
 // that they fear. Fitted to what divisions lost in a day of fighting in 1939: a few men in a hundred.
@@ -35,7 +35,7 @@ uint32_t Battle::rule(const std::string& n) {
 }
 
 float Battle::unit(uint32_t id, int purpose, int k) const {
-    return float(mix(mix(seed * 0x9e3779b97f4a7c15ull + uint64_t(tick) + (uint64_t(beat) << 40)) ^ (uint64_t(id) << 32 | uint64_t(purpose) << 24 | uint64_t(k))) >> 40) / 16777216.0f;
+    return float(mix(mix(seed * 0x9e3779b97f4a7c15ull + uint64_t(since()) + (uint64_t(beat) << 40)) ^ (uint64_t(id) << 32 | uint64_t(purpose) << 24 | uint64_t(k))) >> 40) / 16777216.0f;
 }
 float Battle::chance(uint32_t id, int purpose, int k) const {
     return float(mix(mix(seed * 0x9e3779b97f4a7c15ull + 77) ^ (uint64_t(id) << 32 | uint64_t(purpose) << 24 | uint64_t(k))) >> 40) / 16777216.0f;
@@ -163,8 +163,24 @@ void Battle::look() {
         if (t.knownTick < 0) w.known.push_back(w.turn[k]);
         t.knownTick = tick;
         if (t.seen >= 600) { t.knownX = t.x, t.knownY = t.y, t.knownAs = t.type; continue; }
-        const uint64_t h = mix(uint64_t(t.id) << 32 | uint64_t(tick / 30));     // suspected: within a few hundred metres
+        const uint64_t h = mix(uint64_t(t.id) << 32 | uint64_t(since() / 30));     // suspected: within a few hundred metres
         t.knownX = t.x + int32_t(h % 5000) - 2500, t.knownY = t.y + int32_t((h >> 32) % 5000) - 2500;
+    }
+    // Patrols: who lies within two or three kilometres of the enemy for hours, by night as well, sends some men to find out where
+    // he is. They bring back a place within a few hundred metres, not what stands there, and nobody can aim at it. How often they
+    // get through is ours: one half-hour in two at a kilometre, one in seven at 2.5.
+    if (!(without & Patrols)) for (int i : w.turn) {
+        Company& t = companies[size_t(i)];
+        if (t.gone() || t.state == State::Routed || (uint32_t(tick) + t.id) % 30 || (t.knownTick >= 0 && tick - t.knownTick < 30)) continue;
+        float near = 1e9f;
+        nearby(t.x, t.y, 25000, 25000, [&](int, const Quick& q) {
+            if (q.side != uint8_t(t.side) && q.flags & fEffective && !(q.flags & (fHard | fGuns)) && q.suppression < 300) near = std::min(near, std::hypot(float(q.x - t.x), float(q.y - t.y)) / 10);
+            return false;
+        });
+        if (near > 2500 || unit(t.id, pPatrol, 0) > std::clamp(0.5f - 0.35f * (near - 1000) / 1500, 0.15f, 0.5f)) continue;
+        if (t.knownTick < 0) w.known.push_back(i);
+        const uint64_t h = mix(uint64_t(t.id) << 32 | uint64_t(tick / 30));
+        t.knownTick = tick, t.knownX = t.x + int32_t(h % 5000) - 2500, t.knownY = t.y + int32_t((h >> 32) % 5000) - 2500;
     }
 }
 

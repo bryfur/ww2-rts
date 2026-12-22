@@ -1,4 +1,4 @@
-// Germany's war economy, from 1 September 1939. One step is one day; decisions take effect the next morning.
+// Germany's war economy, from the day its files describe (Data::begins). One step is one day; decisions take effect the next morning.
 // No graphics, files or clocks here: Economy::day() is a function of its state, the policy and what the fronts ask
 // for. Stored state is integers. What the numbers mean and where they come from: docs/economy.md, data/nation/*.tsv.
 //
@@ -8,6 +8,7 @@
 // The campaign calls day() once a day with what the fronts need and lost, and gets back what reaches them, which new
 // divisions are ready, and how far the railway troops got. load.cpp fills Data from the files.
 #pragma once
+#include "calendar.hpp"
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -18,12 +19,7 @@
 namespace nation {
 
 // ---- Calendar -------------------------------------------------------------------------------------------------
-struct Date { int year, month, day; };
-int dayOf(Date d);                              // days since 1 September 1939
-Date dateOf(int day);
-int monthOf(int day);                           // months since September 1939; before it they are negative
-Date dateOfMonth(int month);                    // its first day
-int daysIn(int year, int month);
+using calendar::Date, calendar::dayOf, calendar::dateOf, calendar::monthOf, calendar::dateOfMonth, calendar::daysIn;      // day 0 is 1 January 1936, month 0 that January
 bool readDate(std::string_view text, int& day); // YYYY-MM-DD or YYYY-MM; nothing else
 
 // ---- Lists ----------------------------------------------------------------------------------------------------
@@ -57,7 +53,7 @@ extern const char* const kMissionName[kMissions];
 
 // ---- What never changes: data/nation/*.tsv --------------------------------------------------------------------
 struct Curve {                                  // a value for each month, straight lines between the given ones
-    std::vector<std::pair<int, int64_t>> at;    // month since September 1939, value
+    std::vector<std::pair<int, int64_t>> at;    // month of the calendar, value
     int64_t operator()(int month) const;
 };
 constexpr int kDesigns = 64;
@@ -70,7 +66,7 @@ struct Design {                                 // a model that can be put in pr
     int64_t steel = 0, aluminium = 0, rubber = 0;       // kilograms, waste included
     int build = 0;                              // months from laying down to delivery
     int learn = 0;                              // pieces after which the extra work of a new model has halved; 0: none
-    int64_t stock = 0, fielded = 0;             // pieces on 1 September 1939, in depots and with the troops
+    int64_t stock = 0, fielded = 0;             // pieces at the start, in depots and with the troops
 };
 struct Region { std::string id, name; int share[kPlants + 1] = {}; int held = 0; int work = 0; std::string taken; int ownOre = 0; };      // taken: from whom, empty for Germany's own; ownOre: thousandths of its steel made from ore that no book has
 // share: thousandths of the Reich's plants of 1939, the last its metal industries; held and working at the start: thousandths of the region
@@ -103,10 +99,11 @@ struct Fact { int month; std::string text, source, confidence; double lon = 0, l
 struct Pipeline { int plant; int month; int64_t amount; };                    // capacity already being built when the war starts
 struct Cohort { int born; int64_t men; };       // men of military age and fitness born in that year, not yet called up
 // Food taken from others, by whose it was: grain's worth a month, by harvest year (August to July) from 1939 on. No decision touches it.
-constexpr int kLands = 4, kHarvests = 6;
+constexpr int kLands = 4, kHarvest = 1939, kHarvests = 6;       // the first harvest year that has a column, and how many there are
+constexpr int kBase = monthOf(dayOf(1939, 9, 1));               // the month that prices and the steel in a shell are given for
 struct Land { std::string name; int region = -1; int64_t month[kHarvests] = {}; };       // region: taken as far as this one is held
 struct Data {
-    int begins = 0;                             // the day the files describe: 0 for the war, before it for a start in peace
+    int begins = 0;                             // the day the files describe
     std::vector<Land> lands;
     std::vector<Design> designs;
     std::vector<Region> regions;
@@ -121,8 +118,8 @@ struct Data {
     Curve productivity, copperShell, copperArms, steelShell, foreign, harvest, railWeather, camps;    // camps: prisoners held, for the report alone
     int64_t stock[kMats] = {}, shells[kShells] = {}, capacity[kPlants] = {}, floor[kShops] = {};
     int64_t men[kPools] = {}, women[kPools] = {}, foreignShare[kPools] = {};
-    int64_t service[kServices] = {};            // under arms on 1 September 1939
-    std::vector<std::pair<int, int>> army;      // pattern, number of divisions on 1 September 1939
+    int64_t service[kServices] = {};            // under arms at the start
+    std::vector<std::pair<int, int>> army;      // pattern, number of divisions at the start
     std::vector<std::pair<std::string, int64_t>> tune;                          // the rest of start.tsv, by name
     int64_t get(std::string_view name) const;   // of tune; 0 and an entry in `missing` when absent
     mutable std::vector<std::string> missing;
@@ -377,13 +374,14 @@ struct Change { int day; std::string key; int64_t value; std::string source, nee
 struct Series { std::string id; int from, to; double value; std::string unit, source, confidence, note; };       // months from..to, value a month
 struct Files {
     std::shared_ptr<Data> data = std::make_shared<Data>();
-    Policy start;                               // the shares on 1 September 1939
+    Policy start;                               // the shares on the first day
     std::vector<Change> choices, events;        // what Germany decided, and what the war did, as history went
     std::vector<Series> history;
     Schedule others;
 };
-// start: another beginning than 1 September 1939, "1936-01-01". Its files are in a folder of that name; those it lacks are the same as for the war.
-bool load(const std::string& folder, Files& f, std::string& error, const std::string& start = "");
+// start: the day it begins. What is different then is in a folder of that name, "1936-01-01"; all else is the same for every start. The files
+// in the folder itself describe 1 September 1939.
+bool load(const std::string& folder, Files& f, std::string& error, const std::string& start = "1939-09-01");
 std::string findData(const std::string& program);               // data/nation beside the program or above the current folder
 
 // History's decisions of today, and one event. The campaign uses these; what the fronts do and which regions are held it knows itself.

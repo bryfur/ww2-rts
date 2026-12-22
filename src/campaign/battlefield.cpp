@@ -62,6 +62,13 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
             auto at = [&](const char* k) { for (size_t i = 0; i < head.size() && i < v.size(); ++i) if (head[i] == k) return v[i]; return std::string(); };
             if (!std::strcmp(name, "company_layout.tsv")) out.rows.push_back({at("type"), at("company_type"), at("role"), std::atoi(at("count").c_str())});
             else out.kinds.push_back({at("company_type"), at("branch"), at("weapons"), at("vehicles"), std::atoi(at("men").c_str()), nation(at("nation")), at("status") == "in game"});
+            if (std::strcmp(name, "company_layout.tsv")) {
+                // Whoever has no horses and is quick rides, though the list of what it fights with does not say on what.
+                Kind& k = out.kinds.back();
+                k.march = std::atoi(at("march").c_str());
+                if (k.vehicles.empty() && k.march >= 230 && !std::atoi(at("horses").c_str()) && k.branch != "Train" && k.name.find("cycle") == std::string::npos)
+                    k.lorries = std::max((k.men + 12) / 14, std::atoi(at("vehicles_all").c_str())), k.vehicles = "lorry:" + std::to_string(k.lorries);
+            }
         }
     }
     for (size_t i = 0; i < out.rows.size(); ++i) out.rowsOf[out.rows[i].type].push_back(int(i));
@@ -194,7 +201,7 @@ Field raise(map::World& world, deploy::Chart& chart, const Layout& layout, Campa
     std::snprintf(scene, sizeof scene, "sector:%.4f:%.4f:4", lat, lon);
     auto b = std::make_unique<sim::Battle>();
     if (!ground(world, scene, *b, f.scene)) return error = "no ground for " + std::string(scene), std::move(f);
-    b->tick = minute >= 0 ? minute : c.hour * 60, b->seed = c.seed ^ uint64_t(c.hour) * 1000003u ^ uint64_t(k.cell);
+    b->tick = minute >= 0 ? minute : c.hour * 60, b->begins = c.midnight() * 60, b->seed = c.seed ^ uint64_t(c.since()) * 1000003u ^ uint64_t(k.cell);
 
     // Germany and its friends are the battle's first side, whoever attacks.
     const uint8_t a0 = c.units[size_t(k.attackers[0])].nation, d0 = c.units[size_t(k.defenders[0])].nation;

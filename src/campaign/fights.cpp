@@ -278,7 +278,9 @@ void Fights::part(Campaign& c) {
         const int dawn = f.battle->tick / 1440 * 1440 + 5 * 60, shot = c.hour % 24 >= 5 ? std::max(f.shot, dawn) : f.shot;       // the night's quiet does not count
         // One that was opened by hand ends after six hours without a shot, by day or night.
         const bool on = c.companies ? f.battle->tick - shot < kQuiet || c.night() || c.hour - f.hour < 14 : f.battle->tick - f.shot <= 6 * 60;
-        if (sides[0] && sides[1] && on) continue;
+        bool foes = false;                                      // they may have made peace meanwhile
+        for (auto& a : f.members) for (auto& b : f.members) foes |= a.here && b.here && a.side != b.side && c.enemies(c.units[size_t(a.unit)].nation, c.units[size_t(b.unit)].nation);
+        if (sides[0] && sides[1] && on && foes) continue;
         for (auto& m : f.members) if (m.here) dismiss(c, f, m, home);
         ++tally.closed;
         journal.push_back(over(c, f, "quiet"));
@@ -424,7 +426,7 @@ void Fights::build(const Campaign& c, Job& job) {
     std::vector<deploy::Extent> where;
     for (auto& [unit, aim] : job.aims) arrive.push_back(deploy::muster(chart_, c, layout_, unit, fresh ? c.hour * 60 : f.battle->tick, job.notes)), where.push_back(deploy::extent(arrive.back()));
     if (!stage(c, f, cells, where)) { job.notes.push_back("no ground for a battle " + f.name); if (fresh) return; }
-    if (fresh) f.battle->tick = c.hour * 60, f.battle->seed = c.seed ^ uint64_t(c.hour) * 1000003u ^ uint64_t(f.cell);
+    if (fresh) f.battle->tick = c.hour * 60, f.battle->begins = c.midnight() * 60, f.battle->seed = c.seed ^ uint64_t(c.since()) * 1000003u ^ uint64_t(f.cell);
     if (job.aims.empty()) return;
     for (size_t k = 0; k < job.aims.size(); ++k) for (auto& sh : deploy::put(chart_, *f.battle, f.scene, c, arrive[k], job.aims[k].first, job.aims[k].second)) f.tie.shares.push_back(std::move(sh));
     // A staff cannot go on weighing when the field has changed under its map: it looks again.
@@ -576,6 +578,18 @@ void Fights::serve(Campaign& c, Fight& f) {
         else if (u.mission == Mission::Attack && !u.path.empty()) want = sim::Mission::Attack;
         if (to < 0 && want != sim::Mission::Hold) to = u.path.size() >= 2 ? u.path[u.path.size() - 2] : u.path.size() == 1 ? u.path[0] : -1;
         if (to < 0) want = sim::Mission::Hold;                  // nowhere to go yet
+        // Whoever has too few companies left to lead an attack holds, whatever his army wants: those with half their men and some spirit
+        // are to be a third at least. The two limits are combat's: weaker ones do not go forward any more.
+        if (want == sim::Mission::Attack) {
+            int all = 0, fit = 0;
+            for (int i : s->companies) {
+                const auto& k = b.companies[size_t(i)];
+                const auto& ty = sim::types[size_t(k.type)];
+                if (ty.branch != sim::Branch::Rifle && ty.branch != sim::Branch::MotorRifle && ty.branch != sim::Branch::Cavalry && ty.branch != sim::Branch::Tank) continue;
+                ++all, fit += !k.gone() && k.men * 2 >= ty.men && k.cohesion >= 560;
+            }
+            if (fit * 3 < all) want = sim::Mission::Hold, c.units[size_t(m.unit)].assault = -1, c.units[size_t(m.unit)].reason = Reason::Worn;
+        }
         if (want == sim::Mission::Hold) {
             if (q.mission == sim::Mission::Hold && !q.lines.empty()) { b.direct(s->hq, q.mission, q.goalX, q.goalY, std::vector<sim::Line>(q.lines), q.start, b.tick + 24 * 60); continue; }
             // Where it stands now, towards the enemy next to it.
@@ -602,17 +616,22 @@ void Fights::serve(Campaign& c, Fight& f) {
         const int day = b.tick / 1440 * 1440, dawn = b.tick % 1440 < b.weather.dawn ? day + b.weather.dawn : b.tick % 1440 > b.weather.dusk ? day + 1440 + b.weather.dawn : b.tick + 60;
         b.direct(s->hq, want, x, y, {}, want == sim::Mission::Attack ? dawn : b.tick, b.tick + 24 * 60);
     }
-    // Aircraft over this part of the front: the theatre's missions, as strikes on troops their side knows of. A tenth of support
-    // is a flight of nine an hour. Invented.
+    // Aircraft over this part of the front: those that fly in support of the zones it lies in, as strikes on troops their side knows
+    // of. Two or three flights a day for each machine, in nines, over fourteen hours of light.
     if (c.night() || c.zones().empty()) return;
-    const auto& zone = c.zones()[size_t(c.zoneOf(f.cell))];
+    std::vector<int> zones;
+    for (auto& m : f.members) if (m.here) zones.push_back(c.zoneOf(c.units[size_t(m.unit)].cell));
+    std::sort(zones.begin(), zones.end()), zones.erase(std::unique(zones.begin(), zones.end()), zones.end());
     for (int side = 0; side < 2; ++side) {
-        int have = 0;
-        for (auto& m : f.members) if (m.here && int(m.side) == side) if (int k = c.side(c.units[size_t(m.unit)].nation); k >= 0) have = zone.support[k];
+        int whose = -1, planes = 0;
+        for (auto& m : f.members) if (m.here && int(m.side) == side) if (const int k = c.side(c.units[size_t(m.unit)].nation); k >= 0) whose = k;
+        if (whose >= 0) for (int z : zones) planes += c.zones()[size_t(z)].planes[whose];
         std::vector<int> marks;
         for (size_t i = 0; i < b.companies.size(); ++i) if (const auto& q = b.companies[i]; !q.gone() && int(q.side) != side && q.knownTick >= b.tick - 120) marks.push_back(int(i));
-        for (int k = 0; k < std::min(4, have / 10) && !marks.empty(); ++k) {
-            const uint64_t r = (c.seed ^ uint64_t(c.hour) * 0x9e3779b97f4a7c15ull ^ uint64_t(f.id * 8 + side * 4 + k) * 0xbf58476d1ce4e5b9ull) * 0x94d049bb133111ebull;
+        auto chance = [&](int k) { return (c.seed ^ uint64_t(c.since()) * 0x9e3779b97f4a7c15ull ^ uint64_t(f.id * 32 + side * 16 + k) * 0xbf58476d1ce4e5b9ull) * 0x94d049bb133111ebull; };
+        const int tenths = planes * 25 / 14 / 9, flights = std::min(8, tenths / 10 + (int((chance(15) >> 40) % 10) < tenths % 10));
+        for (int k = 0; k < flights && !marks.empty(); ++k) {
+            const uint64_t r = chance(k);
             const auto& q = b.companies[size_t(marks[size_t((r >> 20) % marks.size())])];
             b.strikes.push_back({sim::Side(side), b.tick + 1 + int((r >> 52) % 58), q.knownX / 10, q.knownY / 10, 9});
         }

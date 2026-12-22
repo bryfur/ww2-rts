@@ -57,6 +57,7 @@ endforeach()
 include(src/maths/maths.cmake)                   # before all that works out the war
 add_library(worldmap STATIC src/map/world.cpp src/map/things.cpp src/map/bridges.cpp src/map/parts.cpp src/map/weather.cpp src/map/source.cpp src/map/less.cpp)
 target_link_libraries(worldmap PUBLIC maths libzstd.a)
+target_include_directories(worldmap PUBLIC src)
 
 function(area name)                             # a library from src/<name>/
   file(GLOB f CONFIGURE_DEPENDS src/${name}/*.cpp)
@@ -96,7 +97,7 @@ foreach(m ${mains})
   list(APPEND PROGRAMS ${p}_program)
 endforeach()
 
-file(GLOB APP CONFIGURE_DEPENDS src/app/*.cpp src/render/*.cpp src/render/vulkan/*.cpp src/ui/*.cpp src/units/*.cpp src/sound/sound.cpp src/nation/layer/*.cpp src/campaign/layer/*.cpp src/navy/layer/*.cpp)
+file(GLOB APP CONFIGURE_DEPENDS src/app/*.cpp src/render/*.cpp src/render/vulkan/*.cpp src/ui/*.cpp src/units/*.cpp src/sound/sound.cpp src/nation/layer/*.cpp src/campaign/layer/*.cpp src/physics/layer/*.cpp src/navy/layer/*.cpp)
 list(FILTER APP EXCLUDE REGEX "/main_[^/]*\\.cpp$|/test_[^/]*\\.cpp$")
 add_executable(ww2 ${APP} ${SPV_H})
 target_include_directories(ww2 PRIVATE src ${SPV} ${stb_SOURCE_DIR} ${volk_SOURCE_DIR} ${vma_SOURCE_DIR}/include)

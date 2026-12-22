@@ -18,5 +18,5 @@ void main() {                                   // the same light as shaders/thi
         float gap = smoothstep(0.30, 0.38, abs(fract(vTread / 0.26) - 0.5));
         c *= mix(1.0, 1.35 - 0.95 * gap, smoothstep(0.13, 0.05, fwidth(vTread)));
     }
-    outColour = vec4(haze(c, vPos, frame), 1.0);
+    outColour = vec4(haze(c, vPos, frame, 0.45), 1.0);
 }

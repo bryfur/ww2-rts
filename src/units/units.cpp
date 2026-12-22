@@ -1,6 +1,7 @@
 #include "app/game.hpp"
 #include "counters.hpp"
 #include "fire.hpp"
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <future>
@@ -24,6 +25,7 @@ public:
             if (!g.before()->companies[i].gone()) { units::Spot s = field_.middle(int(i), g.between()); p = {g.scene.x + s.x, g.scene.y + s.y}; }
             g.drawn.push_back(p);
         }
+        mist(v, g);
         moment_ = units::momentOf(v, g);
         // Figures while they can move believably, counters when the clock runs too fast for them; in between a third of a second.
         shown_ = g.paused || moment_.hurry < units::kTooFast * (shown_ ? 1.08f : 0.92f);
@@ -52,6 +54,24 @@ public:
     void overlay(View& v, Game& g) override { counters_.draw(v, g, field_, moment_); }
     void shutdown(Gpu& gpu) override { figures_.shutdown(gpu), fire_.shutdown(gpu), counters_.shutdown(gpu); }
 private:
+    // Morning mist, as thick as the battle says one can see; it lies on the lower third of the ground. The land draws it.
+    void mist(View& v, const Game& g) {
+        auto& m = v.terrain.mist;
+        m.much = 0;
+        if (!g.now()) return;
+        if (g.battles != foggy_) {
+            foggy_ = g.battles;
+            const auto& h = g.now()->ground.height;
+            std::vector<int16_t> some;
+            for (size_t i = 0; i < h.size(); i += 97) some.push_back(h[i]);
+            if (some.empty()) return;
+            std::nth_element(some.begin(), some.begin() + long(some.size() / 5), some.end());
+            m.floor = float(some[some.size() / 5]) / 10;
+        }
+        const float sight = float(g.before()->visibility()) + float(g.now()->visibility() - g.before()->visibility()) * g.between();
+        m.much = 0.50f * std::clamp((4200 - sight) / 3300, 0.0f, 1.0f);
+    }
+    int foggy_ = -1;
     // The roads of the battle's ground are read in the background; whoever may be looked at keeps to them.
     void roads(View& v, Game& g) {
         const auto& b = *g.now();

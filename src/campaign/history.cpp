@@ -71,6 +71,7 @@ void Campaign::happen(size_t index) {
         if (line) pactHour = hour;
     }
     rebuild();
+    outbreak(t.nation, t.against, t.what == Turn::Enter);
     if (cabinets) {
         // Whoever had given the victim his word and fights the same enemy is from now on its ally, and may stand on its land.
         for (int n : at_war_) if (n != t.nation && n != t.against) for (auto [him, foe] : {std::pair{t.against, t.nation}, {t.nation, t.against}}) if (enemies(uint8_t(n), foe) && !enemies(uint8_t(n), him) && !friends(uint8_t(n), him))

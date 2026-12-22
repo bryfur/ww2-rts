@@ -124,7 +124,7 @@ int main(int, char** argv) {
         for (int s = 0; s < 2; ++s) {
             Hq h;
             h.name = s ? "Army East" : "Army West", h.nation = uint8_t(s + 1), h.level = 2, h.stance = s ? Stance::Hold : Stance::Attack, h.cell = 25 * 90 + (s ? 50 : 40);
-            c.hqs.push_back(h);
+            c.hqs.push_back(h), c.nations[h.nation].plans = true;
         }
         c.hqs[0].legs = {{"Eastfield", 25 * 90 + 52, -1}, {"Eastburg", 25 * 90 + 78, -1}};
         c.hqs[1].legs = {{"Easton", 20 * 90 + 65, 30 * 90 + 65}};

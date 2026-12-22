@@ -67,6 +67,10 @@ Backspace gives it back to its staff. `WW2_OOB=DIR` reads other orders of battle
 - **The others' armies grow too** (`growth.cpp`). A division of `data/oob/raising.tsv` is begun when what it needs has come about, as long after it as in history, sooner or later by the pace its government arms at; resolutions about armies are rows of
   `data/oob/decisions.tsv`, which governments of a start before 1939 take as acts of their own. A call-up makes the divisions of `reserves_1936-01-01.tsv` out of the standing ones, each some days after the order; sent home they are lists again. In the
   forces that governments reckon with, what could stand in thirty days counts. So France has 39 divisions and fortress brigades in January 1936, and reckons with 88 divisions.
+- **Who attacks in a war nobody has written plans for** (`assemble.cpp`, `test_attack`). Only the countries in `plans.tsv` begin with intentions (`Nation::plans`); for all others, in both starts, one rule. The order that starts a war says it: `Turn::Enter` marches in, `Turn::War`
+  only declares. The attacker's armies nearest to that border get `Stance::Attack`, until they are two and a half times as strong as the one attacked; at the borders of those who would come in for him, and of its other enemies, armies of a third of their strength stay, but never more than
+  half of all. Everybody else holds. The third and the two and a half are ours; neither was tried in other sizes. War is also the order to call everybody up. When a government has put a claim and called up reservists for it, its armies go to that border at once, by rail (`assemblies()`).
+- **Field armies.** Italy, Bulgaria, Hungary and Spain have one staff over all their divisions in the file of 1936, France one over eighteen corps. `fieldArmies()` makes armies of about eight divisions out of what stands together. They have numbers and no history: ours.
 - A call-up in part takes its men out of the works, mines and farms, and gives them back (`Economy::recall`). Brigades of cavalry become the light divisions they were made into.
 - `types=` names three files, for the divisions of 1936 and those raised later.
 - `out/peace --until 1940-01-01` runs it without a window, tells who does what, measures it (some 15 ms a day) and checks that a saved peace goes on the same. `--papers` shows every paper, `--answer N` signs them all alike, `--armies` counts divisions.
@@ -75,7 +79,7 @@ Backspace gives it back to its staff. `WW2_OOB=DIR` reads other orders of battle
 by agreement in 15; war with France and Britain in 14, over Poland in 8, over Czechoslovakia in 5, over the Rhineland in 1, the first in February 1936, eight of them between September 1938 and July 1939. Ten worlds are still without that war. Nothing here was fitted to these numbers, and 24 worlds show an order of things and no more.
 Until the Chancellery was told that its currency was gone (`Economy::currency()`) there was no war at all by July 1940: that one cause carries much of it.
 
-Not yet: the others' tanks, guns and aircraft do not grow with their divisions; a government that arms pays nothing for it; two small units (a unit of the Belgian Ardennes Rifles, a Norwegian brigade) that wait for more than a call-up are left out.
+Not yet: an attack over the sea (Italy declares war on Albania and stays at home); armies that stand at the border of a second enemy after the first has fallen hold there until somebody marches again; the others' tanks, guns and aircraft do not grow with their divisions; a government that arms pays nothing for it; two small units (a unit of the Belgian Ardennes Rifles, a Norwegian brigade) that wait for more than a call-up are left out.
 
 ## For the interface
 

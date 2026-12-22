@@ -64,7 +64,7 @@ void Battle::bomb(const Strike& s) {
         const Company& c = companies[size_t(j)];
         const float dx = float(q.x - x) / 10, dy = float(q.y - y) / 10, near = std::exp(-(dx * dx + dy * dy) / (180.0f * 180)) * float(s.aircraft);
         if (near < 0.05f) return false;
-        const float open = (c.moving ? 1.0f : 0.8f - 0.65f * float(c.dug) / 1000) * (1 - 0.9f * roofed(c)) * std::min(1.0f, float(c.men) / 120);      // a platoon is not hit like a company
+        const float open = (c.moving ? 1.0f : 0.8f - 0.65f * float(c.dug) / 1000) * (1 - 0.9f * roofed(c)) * (without & Works ? 1.0f : std::min(1.0f, float(c.men) / 120));      // a platoon is not hit like a company; came with the works, and goes with them
         if (c.works) bombs(j, near, key);
         Harm& h = harm(j);
         h.noise += int32_t(near * 3 * (1 - 0.75f * roofed(c)) * kPart);

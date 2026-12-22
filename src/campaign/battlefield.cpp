@@ -395,7 +395,7 @@ Outcome settle(const Campaign& c, const Tie& t, const sim::Battle& b) {
         l.guns = std::max(0, q->guns - std::max(0, s.guns - guns));
         // Men behind the line steady the rest a little: a tenth of the way back to what it was.
         l.cohesion = weight > 0 ? int(cohesion / weight * 0.9 + q->cohesion * 0.1) : q->cohesion, l.fatigue = weight > 0 ? int(fatigue / weight) : q->fatigue;
-        l.ammo = std::clamp(int(q->ammo * (full > 0 ? 0.35 + 0.65 * std::min(1.0, shells / full) : 1.0)), 0, 1000), l.supply = std::max(0, q->supply - o.hours * 13), l.fuel = std::max(0, q->fuel - o.hours * 10);
+        l.ammo = std::clamp(int(q->ammo * (full > 0 ? 0.35 + 0.65 * std::min(1.0, shells / full) : 1.0)), 0, 1000), l.supply = std::max(0, q->supply - o.hours * 6), l.fuel = std::max(0, q->fuel - o.hours * 10);
         l.cell = on > 0 ? c.ground->cellAt(t.x + x / on, t.y + y / on) : q->cell;
         o.lines.push_back(l);
     }

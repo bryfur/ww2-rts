@@ -79,8 +79,8 @@ Germany. By road supply is full to 40 km and gone at 250, sooner for horse colum
 stores of its towns. Below 30 % of supply a division fights and moves worse; at none it falls apart.
 
 A division carries food and fodder (`supply`), shells (`ammo`) and fuel (`fuel`), each from 0 to 1000. Every hour takes some food,
-a march fodder or petrol, a fight shells; what the road brings is shared by what is lacking. Without shells or food it fights
-badly and in the end gives up, without fodder or petrol it crawls. Staffs look at the shortest of them.
+a march fodder or petrol, a fight shells; what the road brings is shared by what is lacking. Without shells it fights at half
+strength, without food it loses heart and in the end gives up, without fodder or petrol it crawls. Staffs look at the shortest of them.
 
 **The economy behind it.** `Campaign::home` holds Germany's `nation::Economy` ([economy.md](economy.md)); the other nations have none, and for
 them only transport limits supply. Every evening at eleven `account()` tells it which regions are held (`data/campaign/economy.tsv`), who

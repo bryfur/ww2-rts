@@ -183,7 +183,7 @@ void Campaign::retreat(int i, int from) {
     // Fortress troops and garrisons do not leave; nor does a unit whose only way out leads past the enemy, until it must.
     const bool caught = to >= 0 && hostileNear(to, u.nation) > 1 && hostileNear(from, u.nation) > 2;
     if (to < 0 || t.kind == Type::Fortress || (city && u.cut > 24)) {
-        if (u.cohesion < 130 || (std::min(u.supply, u.ammo) == 0 && u.cohesion < 250)) leave(u, State::Captured, 85);
+        if (u.cohesion < 130 || (u.supply == 0 && u.cohesion < 250)) leave(u, State::Captured, 85);
         return;
     }
     if (u.cohesion < 60) { leave(u, State::Destroyed, 60); return; }

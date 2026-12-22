@@ -10,7 +10,7 @@ namespace campaign {
 int64_t shellLoad(const Type& t) { return t.men * 20 + t.guns * 12000 + t.tanks * 800; }
 int64_t fuelLoad(const Type& t) { return t.trucks * 145 + t.tanks * 600; }
 namespace {
-constexpr float kFood = 0.3f, kAmmo = 0.4f, kFuel = 0.41f, kLittleFuel = 0.1f;       // points that fill a thousandth of each
+constexpr float kFood = 0.6f, kAmmo = 0.65f, kFuel = 0.41f, kLittleFuel = 0.1f;       // points that fill a thousandth of each
 constexpr int kMetres = 600;                                    // of track a day for each point of repair, above what the troops do themselves
 }  // namespace
 
@@ -154,7 +154,7 @@ void Campaign::supplies() {
             if (a && stores[size_t(a)] > eaten[size_t(a)]) feed(u, 60, share), eaten[size_t(a)] += 6;
         }
         // Bread, oats and cattle from the land; in a pocket that is eaten bare in some days.
-        u.supply = int16_t(std::min(1000, u.supply + (types[size_t(u.type)].motorised ? 13 : 47) * std::clamp(144 - u.cut, 0, 96) / 96));
+        u.supply = int16_t(std::min(1000, u.supply + (types[size_t(u.type)].motorised ? 7 : 23) * std::clamp(144 - u.cut, 0, 96) / 96));
     }
     // What was eaten comes out of the stores of that pocket.
     for (size_t k = 0; k < g.cities.size(); ++k) {

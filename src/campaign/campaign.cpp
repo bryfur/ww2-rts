@@ -286,10 +286,10 @@ void Campaign::rest() {
         const Type& t = types[size_t(u.type)];
         const bool touched = at_war && hostileNear(u.cell, u.nation) > 0 && u.inField();
         if (at_war && u.state != State::Mobilising) {
-            // What the columns carry lasts three days of bread and oats, a night and two days of fighting, 300 km for lorries. Invented.
-            u.supply = int16_t(std::max(0, u.supply - (u.state == State::OnTrain ? 7 : moving && !t.motorised ? 30 : 13)));
+            // What the columns carry lasts a week of bread and oats, three days of fighting, 300 km for lorries. Invented.
+            u.supply = int16_t(std::max(0, u.supply - (u.state == State::OnTrain ? 3 : moving && !t.motorised ? 15 : 6)));
             if (moving && u.inField()) u.fuel = int16_t(std::max(0, u.fuel - (t.motorised ? 22 : 10)));
-            if (fighting) u.ammo = int16_t(std::max(0, u.ammo - 25));
+            if (fighting) u.ammo = int16_t(std::max(0, u.ammo - 15));
         }
         if (moving && u.inField()) u.fatigue = int16_t(std::min(1000, u.fatigue + (t.motorised ? 6 : 10) + (night() ? 5 : 0)));
         else u.fatigue = int16_t(std::max(0, u.fatigue - (fighting ? 0 : touched ? 12 : 22)));
@@ -302,7 +302,7 @@ void Campaign::rest() {
             if (u.cut > 24) back *= 0.5f;
             u.cohesion = int16_t(std::min(most, u.cohesion + draw(back, int(i), 6)));
         }
-        if ((u.supply == 0 || (u.ammo == 0 && touched)) && at_war) u.cohesion = int16_t(std::max(0, u.cohesion - 4));
+        if (u.supply == 0 && at_war) u.cohesion = int16_t(std::max(0, u.cohesion - 4));
         if (u.inField() && u.next < 0 && u.assault < 0) u.dug = int16_t(std::min(1000, u.dug + (touched ? 10 : 6)));
         else if (moving) u.dug = 0;
         // Workshops: a third of the broken tanks a day, when the ground was held.
@@ -318,7 +318,7 @@ void Campaign::rest() {
         if (u.state == State::Withdrawing || u.state == State::Routed) if (u.cohesion > 520 && !touched) u.state = State::Ready;
         u.toll += u.lost, u.lost = 0;
         // Shut in for days, without bread or cartridges and past caring: it gives up, attacked or not.
-        if (at_war && u.inField() && u.cut > 72 && std::min(u.supply, u.ammo) == 0 && u.cohesion < 130) { leave(u, State::Captured, 85); continue; }
+        if (at_war && u.inField() && u.cut > 72 && u.supply == 0 && u.cohesion < 130) { leave(u, State::Captured, 85); continue; }
         // Stragglers: on forced retreats by night and through broken country a division melts a little every day.
         if (at_war && must && moving && spirit_[u.nation] < 900) {
             int n = draw(float(u.men) * float(1000 - spirit_[u.nation]) / 1000 * 0.0016f, int(i), 8);

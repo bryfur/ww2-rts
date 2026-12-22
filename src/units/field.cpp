@@ -592,6 +592,7 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
         if (s.form == Column || c.travel == Travel::Rail) {
             along(s.way, s.here + (s.back ? -a.x : a.x), p.x, p.y, p.h);
             p.x -= std::sin(p.h) * (a.y + s.side), p.y += std::cos(p.h) * (a.y + s.side);
+            if (it.turned) p.h += kPi;
             if (c.travel == Travel::Rail) p.ox = p.x - s.mx, p.oy = p.y - s.my, p.x = s.mx, p.y = s.my;      // coupled at any size
             else if (known) stand(i, p.x, p.y, 0, false, true);             // roads cross water
             continue;

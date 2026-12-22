@@ -177,14 +177,15 @@ private:
             const int look = i < t.outfits.size() ? t.outfits[i] : -1;
             const bool own = look >= 0 && size_t(look) < g.outfits.size();
             const auto& c = t.now->companies[i];
-            if (!own && t.nations.empty()) continue;
+            const bool train = sim::types[c.type].branch == sim::Branch::Train;       // each is made up in its own way
+            if (!own && t.nations.empty() && !train) continue;
             const units::Nation n = army(i);
             const uint8_t land = i < t.nations.size() ? t.nations[i] : 0;
             const bool road = own && g.outfits[size_t(look)].service == "refugees", winter = road ? cold : frost;
             const int kind = road ? int(i % 8) : 0;             // no two groups one behind the other are made up alike
             const std::string* country = nullptr;
             for (auto& q : v.world.countries) if (land && q.id == land) country = &q.name;
-            const std::string special = country ? units::specialDress((own ? g.outfits[size_t(look)].name + " " : "") + c.name, *country) : "";
+            const std::string special = train ? c.name : country ? units::specialDress((own ? g.outfits[size_t(look)].name + " " : "") + c.name, *country) : "";
             auto [it, fresh] = casts_.try_emplace({(own ? look : -1 - c.type) + kind * 65536, (units::looksAge(day) * 2 + winter) << 16 | int(n) << 8 | land, special});
             if (fresh) {
                 units::Kit k = units::kitOf(c.type, c.side);

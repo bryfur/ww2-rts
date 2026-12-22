@@ -185,6 +185,13 @@ def within(g, x, y, a, clip):
     return x, y, a
 
 
+def mortar_crew(g, muzzle, *others, load='Load', lay='ServeLow'):
+    """Number 1 kneels at the sight on the left, 2 lets the bomb slide into the muzzle from the right, .6 m ahead of him; the others wait."""
+    x, y, a = within(g, muzzle[0] - .45, .55, radians(-60), lay); g.place('crew_1', (x, y, 0), (cos(a), sin(a), 0), None, lay)
+    a = radians(75); g.place('crew_2', (muzzle[0] - .6 * cos(a), -.6 * sin(a), 0), (cos(a), sin(a), 0), None, load)
+    for i, (x, y, a) in enumerate(others): g.place(f'crew_{i + 3}', (x, y, 0), (cos(radians(a)), sin(radians(a)), 0), None, 'Kneel')
+
+
 def crew(g, *spots, clips=None):
     """Where men stand: (x, y) or (x, y, heading in degrees); without a heading they look at the breech. (x, y, heading, z) stands on the mount, and turns with it;
     (x, y, heading, z, 'seat') sits there. Number 1 lays the gun, 2 is the man on its other side, 3 loads; at the low guns 2 loads and 3 hands him the rounds.

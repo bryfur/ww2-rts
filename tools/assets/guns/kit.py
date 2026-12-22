@@ -350,6 +350,8 @@ class Model:
         s.places.append((name, V(p), V(d), parent)); s.clips[name] = clip; return s
 
     def build(s, kind='gun', levels=(1, 2, 3)):
+        for n, *_ in s.places:                                  # who sits on a cart and names no movement: the driver with the reins, others with their hands on their knees
+            if n.startswith('seat_') and not s.clips.get(n): s.clips[n] = 'Drive' if n == 'seat_1' and any(q[0].startswith('horse_') for q in s.places) and not s.name.startswith('Limber') else 'SitSeat'
         top = bpy.data.collections.new(s.name)
         bpy.context.scene.collection.children.link(top)
         top['kind'] = kind

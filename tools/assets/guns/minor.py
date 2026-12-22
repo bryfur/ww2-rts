@@ -64,7 +64,7 @@ def trp37():
     b = g.part('barrel', (0, 0, Z), 'gun', recoil=.16); b.lathe([(-.20, .036), (.05, .034), (.08, .025), (.54, .021), (.55, .024), (.78, .060), (.78, .055), (.56, .018)], 11, 'steel', at(0, 0, Z), caps=(1, 0)); b.box(-.30, -.18, -.042, .042, Z - .045, Z + .045, 'steel', .008)
     g.place('muzzle', (.78, 0, Z), parent='barrel')
     K = at(-.55, -.62, 0, rz=-15); h.box(-.18, .18, -.11, .11, 0, .16, 'paint2', .008, K); h.box(-.18, .18, -.12, -.105, .16, .36, 'paint2', 0, K)
-    crew(g, (-.72, .30, -10), (-.60, -.42), (-1.5, -.9, 20), clips=('', '', '')); return g.build()
+    crew(g, (-.86, .33, 0, .43, 'seat'), (-.62, -.50, 40), (-1.5, -.9, 20), clips=('', 'LoadLow', 'Kneel')); return g.build()
 
 
 def h120(name='Howitzer120', rgb=mats.DUTCH):

@@ -146,7 +146,7 @@ screen needs: `leaves()` takes a division apart, `totals()` gives men, horses, v
 ## Commanders
 
 - One row a man; `also` holds other spellings in the unit files. `posts_1939`, `posts_1940` and `posts_other` (`date:unit`) are taken from those files.
-  Who is meant and when he lived comes from Wikidata (CC0); an empty `wikidata` means that nobody could be matched with certainty, mostly French, Belgian
+  Who is meant and when he lived comes from Wikidata (CC0); an empty `wikidata` means that nobody could be matched with certainty, mostly Belgian
   and Soviet divisional commanders whose given name the charts do not have.
 - `rank_1939` and `rank_1940` were read by a program out of dated promotions in the articles, and out of Niehorster's tables for Poland, Britain, Belgium and
   the Red Army. Some will be a grade out. Empty: not found. `rank_highest` is the last rank and not that of the day.

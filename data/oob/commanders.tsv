@@ -392,97 +392,91 @@ cdr_ire_brennan	Michael Brennan		Ireland				1896	1986	irl_a					Q19324938	wikida
 cdr_fra_gamelin	Maurice Gamelin		France			generalissimo	1872-09-20	1958-04-18	fra_gqg	fra_gqg			Commander-in-chief of the Allies. Believed in the prepared battle and the advance into Belgium; sent his only strategic reserve to Breda. Replaced on 19 May 1940.	Q218280	wikidata,enwiki,frwiki,memory	medium
 cdr_fra_billotte	Gaston Billotte		France	général d'armée	général d'armée	army general	1875-02-10	1940-05-23	fra_ga1	fra_ga1			Led the 1st Army Group and was to direct Belgians and British too; killed in a car accident on 23 May 1940, when he was needed most.	Q940480	wikidata,enwiki,frwiki,memory	medium
 cdr_fra_blanchard	Georges Blanchard		France			army general	1877-12-09	1954-11-22	fra_a1	fra_a1			Scholarly gunner; led the 1st Army in Belgium and after Billotte's death the group in the pocket of Dunkirk.	Q3103185	wikidata,enwiki,frwiki,memory	medium
-cdr_fra_sciard	Joseph Sciard		France						fra_c1	fra_c1					grca,france1940	medium
+cdr_fra_sciard	Joseph Sciard		France				1881-09-14	1967-04-16	fra_c1	fra_c1				Q19936354	wikidata	high
 cdr_fra_de_la_laurencie	Benoît de La Laurencie		France			general	1879-08-24	1958-06-23	fra_c3	fra_c3			Led III Corps out of the pocket of Lille; then Vichy's delegate in Paris, dismissed when he broke with Laval.	Q2896416	wikidata,frwiki,memory	medium
-cdr_fra_de_camas	Malivoire-Filhol de Camas		France						fra_d1m	fra_d1m					nafziger,grca,france1940	medium
-cdr_fra_limasset	Limasset		France						fra_d5m						grca,nafziger	low
-cdr_fra_gillard	Jules Gillard		France						fra_d51						nafziger,grca	medium
-cdr_fra_blin	Blin		France						fra_d53						grca,nafziger	low
-cdr_fra_klopfenstein	Klopfenstein		France						fra_d2	fra_d2					nafziger,grca,france1940,frwiki	low
+cdr_fra_de_camas	Malivoire-Filhol de Camas		France			divisional general	1879-10-13	1965-11-29	fra_d1m	fra_d1m				Q19935014	wikidata	high
+cdr_fra_limasset	Limasset		France			divisional general	1884-05-23	1940-03-12	fra_d5m					Q19934730	wikidata	high
+cdr_fra_gillard	Jules Gillard		France			brigadier general	1878-02-12	1968-03-13	fra_d51					Q12805628	wikidata	high
+cdr_fra_blin	Blin		France			brigadier general	1878-12-18	1963-05-17	fra_d53					Q12795147	wikidata	high
+cdr_fra_klopfenstein	Klopfenstein		France			brigadier general	1882-10-12	1956-05-24	fra_d2	fra_d2				Q12784108	wikidata	high
 cdr_fra_germain	Germain		France						fra_d1c						nafziger,grca	low
 cdr_fra_corap	André Corap		France		général d'armée	army general	1878-01-15	1953-08-15	fra_daa	fra_a9			Colonial soldier who had taken Abd el-Krim. His weak 9th Army held the Meuse where the blow fell; made the scapegoat, though he had warned.	Q2702473	wikidata,enwiki,frwiki,memory	medium
 cdr_fra_bouffet	Jean Bouffet		France	général de division	général de corps d'armée	army corps general	1882-05-30	1940-05-16	fra_c2	fra_c2				Q3170889	wikidata,frwiki	high
 cdr_fra_boris	Boris		France						fra_c4	fra_c4					grca,france1940	low
 cdr_fra_bertin_boussu	Paul Bertin-Boussu		France			divisional general	1884-05-30	1982-05-28	fra_d3m	fra_d3m				Q12798389	wikidata	high
 cdr_fra_musse	Félix Musse		France			divisional general	1883-03-23	1964-08-02	fra_d4	fra_d4				Q12789502	wikidata	high
-cdr_fra_d_arras	d'Arras		France						fra_dc1	fra_dlc1	1940-03-01:fra_dlc1				frwiki,nafziger,france1940,grca	low
+cdr_fra_d_arras	d'Arras		France			divisional general	1881-11-01	1972-09-02	fra_dc1	fra_dlc1	1940-03-01:fra_dlc1			Q12791816	wikidata	high
 cdr_fra_huntziger	Charles Huntziger		France	général d'armée	général d'armée	army general	1880-06-25	1941-11-12	fra_a2	fra_a2			Led the 2nd Army, broken at Sedan. Signed the armistice; as Vichy's war minister he signed the anti-Jewish law of October 1940. Killed in an air crash in November 1941.	Q704264	wikidata,enwiki,frwiki,memory	medium
 cdr_fra_flavigny	Jean Flavigny		France			army general	1880-07-04	1948-10-08	fra_c21	fra_c21			Tank pioneer; his XXI Corps had the reserves to strike at Sedan on 14 May 1940 and spread them out.	Q3172025	wikidata,enwiki,frwiki,memory	medium
 cdr_fra_petiet	Robert Petiet		France	général de division	général de division		1880-04-10	1967-10-15	fra_dc3	fra_dlc3	1940-03-01:fra_dlc3			Q3436065	wikidata,enwiki,frwiki	high
-cdr_fra_chapouilly	Chapouilly		France						fra_d3na	fra_d3na					nafziger,grca,france1940,frwiki	low
-cdr_fra_ayme	Ayme		France						fra_d10	fra_d10					grca,nafziger,france1940,frwiki	low
+cdr_fra_chapouilly	Chapouilly		France			divisional general	1881-07-16	1950-10-10	fra_d3na	fra_d3na				Q12788186	wikidata	high
+cdr_fra_ayme	Ayme		France			brigadier general	1881	1955	fra_d10	fra_d10				Q12795705	wikidata	high
 cdr_fra_pretelat	Gaston Prételat		France	général d'armée	général d'armée	army general	1874-11-14	1969-12-06	fra_ga2	fra_ga2			Led the 2nd Army Group behind the Maginot Line; surrendered in the Vosges.	Q4576892	wikidata,enwiki,frwiki,memory	medium
-cdr_fra_conde	Charles Condé		France						fra_a3	fra_a3			Led the 3rd Army on the Maginot Line; surrendered in the Vosges.		memory,frwiki,france1940	medium
+cdr_fra_conde	Charles Condé		France			army general	1876-02-25	1945-10-13	fra_a3	fra_a3			Led the 3rd Army on the Maginot Line; surrendered in the Vosges.	Q2958235	wikidata,frwiki,memory	medium
 cdr_fra_loizeau	Lucien Loizeau		France			general	1879-04-09	1978-06-06	fra_c6	fra_c6				Q3265617	wikidata,enwiki,frwiki	high
 cdr_fra_freydenberg	Henry Freydenberg		France				1876-12-14	1975-08-20	fra_cac	fra_cac			Led the Colonial Corps, then the 2nd Army.	Q4492595	wikidata,enwiki,frwiki,memory	medium
 cdr_fra_berniquet	André Berniquet		France	général de division	général de division	brigadier general	1878-05-11	1940-06-12	fra_dc2	fra_dlc2	1940-03-01:fra_dlc2			Q15972067	wikidata,frwiki	high
 cdr_fra_de_la_porte_du_theil	Gabriel de La Porte du Theil		France			general	1884-05-29	1976-11-05	fra_d42					Q3185846	wikidata,frwiki	high
-cdr_fra_lescanne	Lescanne		France						fra_d2na						grca,nafziger	low
 cdr_fra_janssen	Gaston Janssen		France			divisional general	1884-01-28	1940-06-02	fra_d12m	fra_d12m				Q3119980	wikidata,frwiki	high
 cdr_fra_requin	Édouard Réquin		France			army general	1879-07-13	1953-02-02	fra_a4	fra_a4			Led the 4th Army in Lorraine and on the Aisne; had taken part in the disarmament talks at Geneva.	Q14752598	wikidata,enwiki,frwiki,memory	medium
-cdr_fra_hubert	Louis Hubert		France						fra_c20	fra_c20					grca,nafziger,france1940	medium
+cdr_fra_hubert	Louis Hubert		France				1880-03-15	1966-04-24	fra_c20	fra_c20				Q19934008	wikidata	high
 cdr_fra_bloch	Darius Bloch		France						fra_c5				Gunner; later in the resistance under the name of Paul Dassault, and Grand Chancellor of the Legion of Honour.		memory,grca	medium
 cdr_fra_laure	Émile Laure		France			army general	1881-06-03	1957-07-03	fra_c9	fra_c9			Pétain's biographer and chief of his office; led the 8th Army in June 1940.	Q3588604	wikidata,enwiki,frwiki,memory	medium
-cdr_fra_arlabosse	Arlabosse		France						fra_d11	fra_d11					grca,nafziger,frwiki,france1940	low
-cdr_fra_sancelme	Charles Sancelme		France						fra_d4na	fra_d4na					grca,nafziger,france1940,frwiki	medium
-cdr_fra_lanquetot	Félix Lanquetot		France						fra_d21	fra_d21					grca,nafziger,france1940	medium
-cdr_fra_didelet	Henri Didelet		France						fra_d9m	fra_d9m					grca,nafziger,france1940	medium
-cdr_fra_jeannel	Jeannel		France						fra_d23	fra_d23					grca,nafziger,france1940,frwiki	low
+cdr_fra_arlabosse	Arlabosse		France			divisional general	1886-04-02	1970-09-18	fra_d11	fra_d11				Q19932656	wikidata,frwiki	high
+cdr_fra_sancelme	Charles Sancelme		France			general	1882-12-30	1962-10-28	fra_d4na	fra_d4na				Q12786913	wikidata,frwiki	high
+cdr_fra_lanquetot	Félix Lanquetot		France			brigadier general	1880-10-05	1974-05-26	fra_d21	fra_d21				Q15972069	wikidata,frwiki	high
+cdr_fra_didelet	Henri Didelet		France			divisional general	1886-11-20	1945-05-17	fra_d9m	fra_d9m				Q12790841	wikidata	high
+cdr_fra_jeannel	Jeannel		France				1883-02-12	1954-04-18	fra_d23	fra_d23				Q19934122	wikidata	high
 cdr_fra_thierry	Thierry		France						fra_d6c						grca,nafziger	low
 cdr_fra_bourret	Victor Bourret		France			army general	1877-11-22	1949-08-06	fra_a5	fra_a5			Led the 5th Army in Alsace.	Q3557179	wikidata,enwiki,frwiki,memory	medium
 cdr_fra_frere	Aubert Frère		France	général de division	général de division	army general	1881-08-21	1944-06-13	fra_c8	fra_c8			Led the 7th Army on the Somme; presided over the court that condemned de Gaulle, then led the army's resistance. Died in Natzweiler concentration camp in 1944.	Q2870574	wikidata,enwiki,frwiki,memory	medium
-cdr_fra_vernillat	Vernillat		France						fra_d43	fra_d43					grca,nafziger	low
+cdr_fra_vernillat	Vernillat		France			divisional general	1884-03	1949-06-26	fra_d43	fra_d43				Q3132783	wikidata,frwiki	high
 cdr_fra_de_bazelaire_de_ruppierre	Maurice de Bazelaire de Ruppierre		France	général de division	général de division	divisional general	1878-09-12	1966-09-26	fra_d4c	fra_d4c				Q11985028	wikidata,frwiki	high
 cdr_fra_juin	Alphonse Juin		France	général de brigade	général de brigade	army general	1888-12-16	1967-01-27	fra_d15m	fra_d15m			Led the 15th Motorised Division, which stopped two panzer divisions at Gembloux; prisoner to 1941. Led the French corps in Italy in 1944.	Q381244	wikidata,enwiki,frwiki,memory	medium
-cdr_fra_barrau	Barrau		France						fra_d3c						grca,nafziger	low
+cdr_fra_barrau	Barrau		France			general	1882-02-20	1970-07-28	fra_d3c					Q19932763	wikidata	high
 cdr_fra_garchery	Marcel Garchery		France			army general	1876-06-16	1961-04-25	fra_a8	fra_a8				Q16842688	wikidata,enwiki	high
 cdr_fra_champon	Pierre Champon		France	général de corps d'armée	général de corps d'armée		1882-09-29	1940-11-11	fra_c7	fra_c7				Q12798775	wikidata,frwiki	high
-cdr_fra_desmazes	Louis Desmazes		France						fra_d13						grca,nafziger	medium
-cdr_fra_de_saint_maurice	Barbeyrac de Saint-Maurice		France						fra_d57	fra_d57					grca,nafziger,france1940,frwiki	medium
+cdr_fra_desmazes	Louis Desmazes		France			divisional general	1881	1955	fra_d13					Q12795698	wikidata	high
+cdr_fra_de_saint_maurice	Barbeyrac de Saint-Maurice		France			brigadier general	1881-06-28	1960-02-03	fra_d57	fra_d57				Q12796199	wikidata	high
 cdr_fra_giraud	Henri Giraud		France	général d'armée	général d'armée	army general	1879-01-18	1949-03-11	fra_a7	fra_a7			Bold and rash; rushed the 7th Army to Breda, then was captured on 19 May 1940. Escaped from Königstein in 1942 and shared the lead in Algiers with de Gaulle for a time.	Q318122	wikidata,enwiki,frwiki,memory	medium
 cdr_fra_picard	François Picard		France						fra_dlm1	fra_dlm1					nafziger,frwiki,france1940	medium
 cdr_fra_bougrain	Gabriel Bougrain		France			divisional general	1882-04-09	1966-05-30	fra_dlm2	fra_dlm2			Led the 2nd Light Mechanised Division in the tank battle of Hannut on 12 and 13 May 1940.	Q3093638	wikidata,enwiki,frwiki,memory	medium
 cdr_fra_lucien	Lucien		France						fra_d6	fra_d6					grca,frwiki,nafziger	low
-cdr_fra_marquis	Marquis		France						fra_d16						grca,nafziger	low
-cdr_fra_duffet	Duffet		France						fra_d18						nafziger,grca	low
-cdr_fra_d_arbonneau	d'Arbonneau		France						fra_d19						grca,nafziger	low
-cdr_fra_corbe	Corbé		France						fra_d20	fra_d20					nafziger,grca,france1940,frwiki	low
-cdr_fra_hassler	Joseph Hassler		France						fra_d22						grca,nafziger	medium
+cdr_fra_marquis	Marquis		France			divisional general	1877-11-22	1941-08-09	fra_d16					Q12798761	wikidata	high
+cdr_fra_d_arbonneau	d'Arbonneau		France			divisional general	1878-04-21	1974-05-18	fra_d19					Q12786923	wikidata	high
+cdr_fra_corbe	Corbé		France			divisional general	1883-07-13	1942-08-09	fra_d20	fra_d20				Q12800082	wikidata	high
+cdr_fra_hassler	Joseph Hassler		France			divisional general	1881-04-10	1966-11-04	fra_d22					Q19933873	wikidata	high
 cdr_fra_bonnet	Bonnet		France						fra_d24						grca,nafziger	low
 cdr_fra_molinie	Jean-Baptiste Molinié		France			divisional general	1880-09-21	1971-01-13	fra_d25m	fra_d25m				Q3164296	wikidata,enwiki,frwiki	high
-cdr_fra_trouble	Troublé		France						fra_d26	fra_d26					nafziger,grca,france1940,frwiki	low
-cdr_fra_charry	de Charry		France						fra_d32						grca,nafziger	medium
-cdr_fra_decharme	Decharme		France						fra_d35	fra_d35					grca,nafziger,france1940,frwiki	low
-cdr_fra_aublet	Aublet		France						fra_d36	fra_d36					grca,nafziger,france1940,frwiki	low
+cdr_fra_trouble	Troublé		France			brigadier general	1880-01-24	1955-12-06	fra_d26	fra_d26				Q12800089	wikidata	high
+cdr_fra_charry	de Charry		France			divisional general	1879-12-08	1952-01-08	fra_d32					Q19933082	wikidata	high
+cdr_fra_decharme	Decharme		France			divisional general	1881-01-12	1956-07-15	fra_d35	fra_d35				Q19933238	wikidata	high
+cdr_fra_aublet	Aublet		France			divisional general	1881-07-09	1965-03-29	fra_d36	fra_d36				Q19932692	wikidata	high
 cdr_fra_bridoux	Eugène Bridoux		France				1888-06-24	1955-06-06	fra_d41	fra_d41			Led the 2nd Cavalry Division; Vichy's war minister from 1942. Sentenced to death in his absence in 1948 for collaboration.	Q3060019	wikidata,enwiki,frwiki,memory	medium
 cdr_fra_roux	Roux		France						fra_d45	fra_d45					grca,nafziger	low
-cdr_fra_mendras	Henri Mendras		France						fra_d47	fra_d47					grca,frwiki,nafziger,france1940	medium
-cdr_fra_vix	Vix		France						fra_d54						grca,nafziger	low
-cdr_fra_britsch	Britsch		France						fra_d55						grca,nafziger	low
-cdr_fra_perraud	Perraud		France						fra_d58	fra_d58					grca,nafziger,france1940,frwiki	low
-cdr_fra_deslaurens	Deslaurens		France						fra_d60						grca,nafziger	low
-cdr_fra_vauthier	Vauthier		France						fra_d61						nafziger	low
-cdr_fra_de_la_guillonniere	Sarrebourse de La Guillonnière		France						fra_d62	fra_d62					grca,nafziger,france1940,frwiki	medium
+cdr_fra_mendras	Henri Mendras		France			divisional general	1882-11-30	1964-08-01	fra_d47	fra_d47				Q12795710	wikidata,frwiki	high
+cdr_fra_vix	Vix		France			divisional general	1876-10-26	1941-03-21	fra_d54					Q247866	wikidata	high
+cdr_fra_britsch	Britsch		France			divisional general	1879-01-20	1977-06-25	fra_d55					Q19932958	wikidata	high
+cdr_fra_perraud	Perraud		France			divisional general	1881-03-25	1976-09-13	fra_d58	fra_d58				Q12790849	wikidata	high
+cdr_fra_de_la_guillonniere	Sarrebourse de La Guillonnière		France			brigadier general	1879-12-21	1954-08-16	fra_d62	fra_d62				Q19936340	wikidata	high
 cdr_fra_d_humieres	d'Humières		France						fra_d63						grca,nafziger	low
-cdr_fra_penavayre	Penavayre		France						fra_d67						grca,nafziger	low
+cdr_fra_penavayre	Penavayre		France			brigadier general	1877-05-19	1959-01-13	fra_d67					Q12788591	wikidata	high
 cdr_fra_francois	François		France						fra_d70	fra_d70	1940-06-07:fra_dli237				nafziger,grca,france1940,frwiki,memory	low
-cdr_fra_baudet	Baudet		France						fra_d71						nafziger,grca	low
-cdr_fra_noiret	Noiret		France						fra_d7c	fra_d7c					grca	low
+cdr_fra_noiret	Noiret		France			divisional general	1879-04-28	1944-06-06	fra_d7c	fra_d7c				Q12795168	wikidata	high
 cdr_fra_besson	Antoine Besson		France			army general	1876-09-14	1969-07-23	fra_a6	fra_ga3				Q2854198	wikidata,enwiki,frwiki	high
 cdr_fra_beynet	Étienne Beynet		France			general	1883-10-29	1969-04-09	fra_c14	fra_c14				Q16126081	wikidata,frwiki	high
 cdr_fra_olry	René Olry		France	général de corps d'armée	général de corps d'armée	army general	1880-06-28	1944-01-03	fra_c15	fra_a6			Held the Alps with the Army of the Alps against Italians and Germans in June 1940, beaten nowhere.	Q1763491	wikidata,enwiki,frwiki,memory	medium
 cdr_fra_doyen	Paul Doyen		France			general	1881-06-21	1974-09-03	fra_d27a	fra_d27a			Led the 27th Alpine Division; head of the armistice commission, dismissed for his protests; led the Alpine front in 1945.	Q19933345	wikidata,enwiki,frwiki,memory	medium
-cdr_fra_lestien	Lestien		France						fra_d28a	fra_d28a					grca,nafziger,france1940,frwiki	low
-cdr_fra_libaud	Libaud		France						fra_d1na						grca,frwiki,nafziger	low
-cdr_fra_cartier	Cartier		France						fra_d64a						grca,nafziger	low
-cdr_fra_gerodias	Gerodias		France						fra_d29a	fra_d29a					grca,nafziger	low
-cdr_fra_duron	Duron		France						fra_d30a	fra_d30a					grca,nafziger,france1940,frwiki	low
+cdr_fra_lestien	Lestien		France			divisional general	1880-08-23	1960-06-25	fra_d28a	fra_d28a				Q19934695	wikidata,frwiki	high
+cdr_fra_cartier	Cartier		France	général de division	général de division	divisional general	1877-02-05	1960-06-02	fra_d64a					Q3102435	wikidata,frwiki	high
+cdr_fra_gerodias	Gerodias		France				1882-05-09	1956-12-25	fra_d29a	fra_d29a				Q19933844	wikidata	high
+cdr_fra_duron	Duron		France			divisional general	1881-05-18	1949-07-06	fra_d30a	fra_d30a				Q12784486	wikidata	high
 cdr_fra_meignan	Meignan		France						fra_d2c	fra_d2c					nafziger,grca	low
-cdr_fra_saint_julien	de Saint-Julien		France						fra_d65a	fra_d65a					grca,nafziger,france1940,frwiki	medium
-cdr_fra_spitz	Spitz		France						fra_d66a						grca,nafziger	low
+cdr_fra_saint_julien	de Saint-Julien		France			brigadier general	1880	1954	fra_d65a	fra_d65a				Q12795709	wikidata	high
+cdr_fra_spitz	Spitz		France			divisional general	1876-06-14	1960-03-20	fra_d66a					Q12795701	wikidata	high
 cdr_fra_blanc	Georges Blanc		France						fra_tun						memory	medium
 cdr_fra_chevallier	Chevallier		France						fra_d81af						grca,memory	low
-cdr_fra_picq	Ardant du Picq		France						fra_d84af						grca	medium
+cdr_fra_picq	Ardant du Picq		France	général de division	général de division	divisional general	1879-06-07	1940-06-08	fra_d84af					Q2960008	wikidata,frwiki	high
 cdr_fra_weymaere	Weymaere		France						fra_d85af						grca,memory	low
 cdr_fra_weygand	Maxime Weygand		France			army general	1867-01-21	1965-01-28	fra_lev				Foch's chief of staff; called from Beirut on 19 May 1940 at 73. Held the Somme for some days, then pressed for an armistice. Built up the army of Africa until the Germans had him removed.	Q170357	wikidata,enwiki,frwiki,memory	medium
 cdr_ita_badoglio	Pietro Badoglio		Italy			marshal	1871-09-28	1956-11-01	ita_cs			implicated	Chief of the Italian high command; advised against war and planned the attack on Greece badly. War crimes: had mustard gas used in Ethiopia in 1935 and 1936; never tried. Signed Italy's armistice in 1943.	Q200085	wikidata,enwiki,itwiki,memory	high
@@ -636,7 +630,7 @@ cdr_swi_borel	Jules Borel		Switzerland				1884-08-18	1963-03-12	sui_c1					Q1070
 cdr_swi_prisi	Fritz Prisi		Switzerland						sui_c2						niehorster,memory	low
 cdr_swi_lardelli	Renzo Lardelli		Switzerland				1876-12-21	1950-10-23	sui_c3					Q96322661	wikidata	high
 cdr_spa_varela	José Enrique Varela		Spain			lieutenant general	1891-04-17	1951-03-24	esp_hq				Twice holder of Spain's highest medal; minister of the army, against joining the war.	Q930045	wikidata,enwiki,eswiki,memory	medium
-cdr_spa_saliquet	Andrés Saliquet		Spain			general	1877-03-21	1959-06-23	esp_c1			implicated	Took part in the rising of 1936 and headed the special court that passed thousands of sentences on the losers.	Q8199416	wikidata,enwiki,eswiki,memory	high
+cdr_spa_saliquet	Andrés Saliquet		Spain			general	1877-03-21	1959-06-23	esp_c1			implicated	Took part in the rising of 1936; from May 1940 signed the execution of hundreds of death sentences of summary courts in Madrid, and from 1941 headed the special court against freemasons and communists. Never tried.	Q8199416	wikidata,enwiki,eswiki,memory	high
 cdr_spa_aranda	Antonio Aranda		Spain			teniente general	1888-11-13	1979-02-08	esp_c3				Held Oviedo in 1936; later plotted for the monarchy with British money.	Q599627	wikidata,enwiki,eswiki,memory	medium
 cdr_spa_orgaz	Luis Orgaz		Spain			general	1881-05-28	1946-01-31	esp_c4				Took part in the rising of 1936; high commissioner in Morocco from 1941.	Q376293	wikidata,enwiki,eswiki,memory	medium
 cdr_spa_monasterio	José Monasterio		Spain			teniente general	1882-04-02	1952-12-05	esp_c5					Q5944109	wikidata,eswiki	high
@@ -762,96 +756,95 @@ cdr_bel_deffontaine	Georges Deffontaine		Belgium							bel_c7	1940-01-15:bel_c7	
 cdr_bel_beernaert	Beernaert		Belgium		général-major					bel_k2					niehorster_org,niehorster,18daagse	low
 cdr_net_winkelman	Henri Winkelman		Netherlands			general	1876-08-17	1952-12-27		ned_ghq			Took over the Dutch command in February 1940; surrendered on 14 May after the bombing of Rotterdam, and was imprisoned for refusing to order Dutch industry to work for Germany.	Q717830	wikidata,enwiki,nlwiki,memory	medium
 cdr_net_schmidt	Leonard Schmidt		Netherlands							ned_peel	1939-11-15:ned_peel				enwiki,memory	medium
-cdr_fra_fagalde	Alfred Fagalde		France							fra_c16			Led XVI Corps and the land defence of Dunkirk.		memory,france1940	medium
-cdr_fra_marcel_deslaurens	Marcel Deslaurens		France	général de brigade	général de brigade	brigadier general	1883-09-23	1940-05-17		fra_d60			Led the 60th Division on Walcheren; killed at Vlissingen on 17 May 1940 covering the embarkation of his men.	Q3288882	wikidata,enwiki,frwiki,memory	medium
-cdr_fra_maurice_beaufrere	Maurice Beaufrère		France							fra_d68					grca	medium
+cdr_fra_fagalde	Alfred Fagalde		France	général de corps d'armée	général de corps d'armée		1878-07-22	1966-02-06		fra_c16			Led XVI Corps and the land defence of Dunkirk.	Q2899512	wikidata,frwiki,memory	medium
+cdr_fra_deslaurens	Marcel Deslaurens	Deslaurens	France	général de brigade	général de brigade	brigadier general	1883-09-23	1940-05-17	fra_d60	fra_d60			Led the 60th Division on Walcheren; killed at Vlissingen on 17 May 1940 covering the embarkation of his men.	Q3288882	wikidata,enwiki,frwiki,memory	medium
+cdr_fra_beaufrere	Maurice Beaufrère	Beaufrère	France			brigadier general	1887-08-07	1972-02-19		fra_d68	1940-02-06:fra_d68			Q19932787	wikidata	high
 cdr_fra_prioux	René Prioux		France			army general	1879-04-11	1953-06-16		fra_cc	1939-12-26:fra_cc		Led the Cavalry Corps in the first great tank battle, at Hannut; captured with the 1st Army at Steenwerck.	Q3426776	wikidata,enwiki,frwiki,memory	medium
 cdr_fra_langlois	Jean Langlois		France				1883-09-18	1973-10-17		fra_dlm3				Q19934607	wikidata	high
-cdr_fra_dame	Dame		France							fra_d2na					france1940,frwiki,grca	low
-cdr_fra_mellier	Albert Mellier		France							fra_dmar1					france1940,frwiki,grca	medium
+cdr_fra_dame	Dame		France			brigadier general	1887-10-09	1940-07-18		fra_d2na				Q3384610	wikidata,frwiki	high
+cdr_fra_mellier	Albert Mellier		France			divisional general	1886	1971		fra_dmar1				Q12784119	wikidata	high
 cdr_fra_rene_altmayer	René Altmayer		France	général de division	général de division		1882-02-07	1976-03-30		fra_c5			Led V Corps; told Weygand's headquarters on 22 May that his troops could not go on. Brother of Robert.	Q12788801	wikidata,enwiki,frwiki,memory	medium
-cdr_fra_agliany	Augustin Agliany		France							fra_d5na					france1940,frwiki,grca	medium
-cdr_fra_bejard	Béjard		France							fra_dif101	1940-03-15:fra_dif101				frwiki,memory,france1940,grca	low
-cdr_fra_lucas	Maurice Lucas		France							fra_d32					france1940,frwiki,grca	medium
+cdr_fra_agliany	Augustin Agliany		France			general	1881-09-07	1966-08-18		fra_d5na				Q19932500	wikidata	high
+cdr_fra_bejard	Béjard		France			divisional general	1879-08-09	1956-11-01		fra_dif101	1940-03-15:fra_dif101			Q19933017	wikidata	high
+cdr_fra_lucas	Maurice Lucas		France			divisional general	1882-10-17	1972-07-29		fra_d32				Q12796188	wikidata	high
 cdr_fra_bruneau	Christian Bruneau		France			brigadier general	1884-10-31	1953-03-28		fra_dcr1			Led the 1st Armoured Division, destroyed at Flavion on 15 May 1940 while refuelling.	Q3291859	wikidata,frwiki,memory	medium
-cdr_fra_jean_boucher	Jean Boucher		France							fra_d5m					france1940,frwiki,grca	medium
-cdr_fra_julien_martin	Julien Martin		France							fra_c11					france1940	medium
-cdr_fra_camille_duffet	Camille Duffet		France							fra_d18					france1940,frwiki,grca	medium
-cdr_fra_beziers_lafosse	Joseph Béziers-Lafosse		France							fra_d22					france1940,frwiki,grca	medium
-cdr_fra_emmanuel_libaud	Emmanuel Libaud		France				1878-12-24	1955-01-26		fra_c41	1940-03-15:fra_c41			Q12788382	wikidata	high
-cdr_fra_arsene_vauthier	Arsène Vauthier		France							fra_d61					france1940	medium
-cdr_fra_portzert	François Portzert		France							fra_dif102	1940-01-01:fra_dif102				frwiki,memory,france1940,grca	medium
+cdr_fra_jean_boucher	Jean Boucher		France			brigadier general	1882-12-07	1969-04-17		fra_d5m				Q12792281	wikidata	high
+cdr_fra_julien_martin	Julien Martin		France				1881-06-08	1973-09-26		fra_c11				Q12793058	wikidata,frwiki	high
+cdr_fra_duffet	Camille Duffet	Duffet	France			divisional general	1880-01-07	1968-01-08	fra_d18	fra_d18				Q12786664	wikidata	high
+cdr_fra_beziers_lafosse	Joseph Béziers-Lafosse		France			brigadier general	1880-07-03	1964-07-13		fra_d22				Q12798776	wikidata	high
+cdr_fra_libaud	Emmanuel Libaud	Libaud	France				1878-12-24	1955-01-26	fra_d1na	fra_c41	1940-03-15:fra_c41			Q12788382	wikidata	high
+cdr_fra_vauthier	Arsène Vauthier	Vauthier	France			army general	1885-07-06	1979-11-11	fra_d61	fra_d61				Q13627821	wikidata,frwiki	high
+cdr_fra_portzert	François Portzert		France			divisional general	1877-08-27	1947-06-15		fra_dif102	1940-01-01:fra_dif102			Q12789384	wikidata	high
 cdr_fra_barbe	Paul Barbe		France			divisional general	1881-10-29	1940-05-14		fra_dlc4	1940-03-01:fra_dlc4			Q12798390	wikidata,frwiki	high
 cdr_fra_marc	Olivier Marc		France				1884-10-07	1968-03-23		fra_bs3	1939-12-01:fra_bs3			Q49872517	wikidata,frwiki	high
-cdr_fra_etcheberrigaray	Etcheberrigaray		France							fra_d53					france1940,frwiki,grca	low
-cdr_fra_grandsard	Pierre-Paul-Charles Grandsard		France							fra_c10			Led X Corps at Sedan, whose rear dissolved in panic on the evening of 13 May 1940.		memory,france1940	medium
-cdr_fra_lafontaine	Pierre Lafontaine		France							fra_d55			Led the 55th Division at Sedan.		memory,france1940,frwiki,grca	medium
-cdr_fra_joseph_baudet	Joseph Baudet		France							fra_d71			Led the 71st Division, broken at Sedan without a real fight.		memory,france1940,frwiki,grca	medium
-cdr_fra_rochard	Eugène Rochard		France							fra_c18					france1940	medium
-cdr_fra_falvy	Falvy		France							fra_d3c					france1940,frwiki,grca	low
-cdr_fra_roucaud	Joseph Roucaud		France							fra_d1c					france1940	medium
-cdr_fra_chanoine	Jean Chanoine		France							fra_dlc5	1940-03-01:fra_dlc5				frwiki,france1940	medium
-cdr_fra_gailliard	Gailliard		France							fra_bc1	1940-03-01:fra_bc1				france1940,frwiki,grca	low
+cdr_fra_etcheberrigaray	Etcheberrigaray		France				1886-05-25	1981-04-12		fra_d53				Q12792285	wikidata	high
+cdr_fra_grandsard	Pierre-Paul-Charles Grandsard		France				1881-05-20	1966-10-31		fra_c10			Led X Corps at Sedan, whose rear dissolved in panic on the evening of 13 May 1940.	Q3383440	wikidata,frwiki,memory	medium
+cdr_fra_lafontaine	Pierre Lafontaine		France			brigadier general	1882-06-22	1966-06-23		fra_d55			Led the 55th Division at Sedan.	Q12790855	wikidata,memory	medium
+cdr_fra_baudet	Joseph Baudet	Baudet	France			brigadier general	1881-07-01	1942-08-17	fra_d71	fra_d71			Led the 71st Division, broken at Sedan without a real fight.	Q12792629	wikidata,memory	medium
+cdr_fra_rochard	Eugène Rochard		France				1879-06-22	1959-04-05		fra_c18				Q19936262	wikidata	high
+cdr_fra_falvy	Falvy		France				1888-03-04	1970-06-02		fra_d3c				Q14776812	wikidata,frwiki	high
+cdr_fra_roucaud	Joseph Roucaud		France				1883-12-27	1944-07-05		fra_d1c				Q12790508	wikidata	high
+cdr_fra_chanoine	Jean Chanoine		France			brigadier general	1882-02-07	1944-01-14		fra_dlc5	1940-03-01:fra_dlc5			Q19933077	wikidata,frwiki	high
+cdr_fra_gailliard	Gailliard		France			divisional general	1882-11-09	1961-09-02		fra_bc1	1940-03-01:fra_bc1			Q12788366	wikidata	high
 cdr_fra_keller	Keller		France							fra_d42					france1940,frwiki,grca	low
 cdr_fra_fougere	François Fougère		France				1881-05-26	1954-07-18		fra_c24				Q12789399	wikidata	high
-cdr_fra_boell	Boell		France							fra_d51					france1940,frwiki,grca	low
-cdr_fra_louis_sivot	Louis Sivot		France							fra_c42					france1940	medium
+cdr_fra_boell	Boell		France			brigadier general	1883-04-17	1940-10-04		fra_d51				Q19932864	wikidata	high
+cdr_fra_sivot	Louis Sivot	Sivot	France			divisional general	1881-09-22	1948-09-19		fra_c42	1940-03-15:fra_c42			Q19936932	wikidata	high
 cdr_fra_jouffrault	Pierre Jouffrault		France	colonel	colonel	brigadier general	1885-03-20	1944-06-05	fra_bs1	fra_bs1			Led the 1st Spahi Brigade; in the resistance after 1940; deported, died in Natzweiler concentration camp in 1944.	Q12798409	wikidata,frwiki,memory	medium
-cdr_fra_hupel	Hupel		France							fra_d7					france1940,frwiki,grca	low
-cdr_fra_dody	Dody		France							fra_d8	1940-05-08:fra_d8				grca,frwiki	low
-cdr_fra_carles	Carlès		France							fra_d6c					france1940,frwiki,grca	low
-cdr_fra_de_verdilhac	Antoine de Verdilhac		France							fra_d6na	1939-11-01:fra_d6na				grca,france1940,frwiki	medium
-cdr_fra_echard	Echard		France							fra_d52					france1940,frwiki,grca	low
-cdr_fra_armingeat	Armingeat		France							fra_d82af	1939-10-01:fra_d82af				frwiki,memory,france1940,grca	low
+cdr_fra_hupel	Hupel		France			divisional general	1883-06-20	1943-08-28		fra_d7				Q12789402	wikidata	high
+cdr_fra_dody	Dody		France				1887-10-06	1960-06-02		fra_d8	1940-05-08:fra_d8			Q12784523	wikidata,frwiki	high
+cdr_fra_carles	Carlès		France				1881-10-08	1943-07-04		fra_d6c				Q12788363	wikidata	high
+cdr_fra_de_verdilhac	Antoine de Verdilhac		France			divisional general	1883-09-20	1963-12-06		fra_d6na	1939-11-01:fra_d6na			Q3185884	wikidata,frwiki	high
+cdr_fra_echard	Echard		France			divisional general	1880-11-18	1961-09-06		fra_d52				Q12788600	wikidata	high
+cdr_fra_armingeat	Armingeat		France			divisional general	1881-05-12	1947-04-15		fra_d82af	1939-10-01:fra_d82af			Q12790541	wikidata	high
 cdr_pol_duch	Bronisław Duch		Poland	pułkownik	generał brygady	divisional general	1896-11-15	1980-10-09		pol_dip1	1940-05-01:pol_dip1		Led the 1st Grenadier Division in Lorraine in 1940 to its last day; later the 3rd Carpathian Rifle Division at Monte Cassino.	Q2909332	wikidata,enwiki,plwiki,memory	medium
 cdr_fra_henri_martin	Henri Martin		France				1888-10-27	1984-06-24		fra_d87af	1939-10-01:fra_d87af		Led the 87th African Division; commanded the 19th Corps in Algeria during the massacres around Sétif in May 1945.	Q3132941	wikidata,enwiki,frwiki,memory	medium
-cdr_fra_voirin	François Voirin		France							fra_d24					france1940,frwiki,grca	medium
+cdr_fra_voirin	François Voirin		France			brigadier general	1886	1963		fra_d24				Q12798375	wikidata	high
 cdr_fra_dentz	Henri Dentz		France			army general	1881-12-16	1945-12-13		fra_c12			Led XII Corps, then gave up Paris as an open city. As high commissioner in Syria he let German aircraft use its airfields and fought the Allies in 1941. Condemned to death in 1945, spared, died that December.	Q527004	wikidata,enwiki,frwiki,memory	medium
-cdr_fra_mordant	Mordant		France							fra_d16					france1940,frwiki,grca	low
-cdr_fra_noel	Olivier Noël		France							fra_c17					france1940	medium
-cdr_fra_vallee	Vallée		France							fra_dif103	1940-03-15:fra_dif103				frwiki,memory,france1940,grca	low
-cdr_fra_fernand_lescanne	Fernand Lescanne		France				1877-10-22	1960-03-04		fra_c43	1940-03-15:fra_c43			Q19934678	wikidata	high
-cdr_fra_boissau	Boissau		France							fra_d44	1940-03-12:fra_d44				nafziger,grca,france1940,frwiki	low
-cdr_fra_baudouin	Baudouin		France							fra_d13					france1940,frwiki,grca	low
-cdr_fra_misserey	Misserey		France							fra_c13					france1940	low
-cdr_fra_toussaint	Toussaint		France							fra_d19					france1940,frwiki,grca	low
-cdr_fra_texier	Texier		France							fra_d54					france1940,frwiki,grca	low
-cdr_fra_cousse	Édouard Cousse		France							fra_dif104	1940-03-15:fra_dif104				frwiki,memory,france1940,grca	medium
-cdr_fra_didio	Pierre Didio		France							fra_dif105	1940-03-15:fra_dif105				frwiki,memory,france1940,grca	medium
-cdr_fra_tence	Tence		France							fra_c44	1940-03-15:fra_c44				france1940,memory	low
-cdr_fra_boutignon	Boutignon		France							fra_d67					france1940,frwiki,grca	low
+cdr_fra_mordant	Mordant		France				1885-07-23	1959-09-08		fra_d16				Q3060042	wikidata,frwiki	high
+cdr_fra_noel	Olivier Noël		France				1880-07-26	1944-07-24		fra_c17				Q12797929	wikidata	high
+cdr_fra_vallee	Vallée		France			brigadier general	1882-12-14	1946		fra_dif103	1940-03-15:fra_dif103			Q12789484	wikidata	high
+cdr_fra_lescanne	Fernand Lescanne	Lescanne	France				1877-10-22	1960-03-04	fra_d2na	fra_c43	1940-03-15:fra_c43			Q19934678	wikidata	high
+cdr_fra_boissau	Boissau		France			divisional general	1886-07-09	1950-11-19		fra_d44	1940-03-12:fra_d44			Q3434607	wikidata,frwiki	high
+cdr_fra_baudouin	Baudouin		France			divisional general	1879-11-20	1952-06-18		fra_d13				Q19932775	wikidata	high
+cdr_fra_misserey	Misserey		France				1879-11-08	1968-01-28		fra_c13				Q12789783	wikidata	high
+cdr_fra_toussaint	Toussaint		France			brigadier general	1884-06-24	1966-06-23		fra_d19				Q19934121	wikidata	high
+cdr_fra_texier	Texier		France	général de brigade	général de brigade	divisional general	1882-03-02	1978-12-02		fra_d54				Q3292564	wikidata,frwiki	high
+cdr_fra_cousse	Édouard Cousse		France			divisional general	1878-11-27	1944-11-17		fra_dif104	1940-03-15:fra_dif104			Q12788196	wikidata	high
+cdr_fra_didio	Pierre Didio		France			brigadier general	1880-02-13	1955-10-30		fra_dif105	1940-03-15:fra_dif105			Q19933291	wikidata	high
+cdr_fra_tence	Tence		France				1880-05-27	1967-09-23		fra_c44	1940-03-15:fra_c44			Q12793054	wikidata	high
+cdr_fra_boutignon	Boutignon		France			brigadier general	1881-05-07	1959-01-06		fra_d67				Q12790843	wikidata	high
 cdr_fra_peillon	Peillon		France							fra_bs2	1939-12-01:fra_bs2				frwiki,memory,france1940	low
 cdr_fra_daille	Marius Daille		France	général de brigade		army general	1878-10-10	1978-01-06		fra_c45	1940-03-15:fra_c45		Led XXXXV Corps, which he took over the border into Switzerland in June 1940.	Q3293787	wikidata,frwiki,memory	medium
-cdr_fra_parvy	Parvy		France							fra_d63					france1940,frwiki,grca	low
-cdr_fra_saint_vincent	de Saint-Vincent		France							fra_d64a					france1940,frwiki,grca	medium
+cdr_fra_parvy	Parvy		France			divisional general	1883-10-08	1956-05-24		fra_d63				Q19935797	wikidata	high
+cdr_fra_saint_vincent	de Saint-Vincent		France				1882-11-30	1954-07-28		fra_d64a				Q3386821	wikidata,frwiki	high
 cdr_fra_boucher	Boucher		France							fra_d66a					france1940,frwiki,grca	low
 cdr_fra_montagne	Alfred Montagne		France				1881-06-20	1963-02-26		fra_c15				Q2835341	wikidata,enwiki,frwiki	high
 cdr_fra_maurice_germain	Maurice Germain		France							fra_c23					france1940	medium
-cdr_fra_bruche	Albert Bruché		France							fra_dcr2					france1940	medium
-cdr_fra_brocard	Georges Brocard		France							fra_dcr3					france1940	medium
+cdr_fra_bruche	Albert Bruché		France			brigadier general	1882-03-13	1954-02-21		fra_dcr2				Q12784097	wikidata	high
+cdr_fra_brocard	Georges Brocard		France			divisional general	1886-07-07	1947-12-31		fra_dcr3				Q12789798	wikidata	high
 cdr_fra_de_lattre_de_tassigny	Jean de Lattre de Tassigny		France	colonel		army general	1889-02-02	1952-01-11		fra_d14			The youngest divisional general; his 14th Division held Rethel. Led the 1st French Army to the Danube.	Q81114	wikidata,enwiki,frwiki,memory	medium
-cdr_fra_tarrit	Tarrit		France							fra_d1na					france1940,frwiki,grca	low
-cdr_fra_barre	Barré		France							fra_d7na	1940-05-01:fra_d7na				frwiki,grca	low
-cdr_fra_sechet	Séchet		France							fra_d5c	1939-11-25:fra_d5c				grca,france1940,frwiki	low
+cdr_fra_tarrit	Tarrit		France			divisional general	1881-02-06	1965-05-02		fra_d1na				Q12798770	wikidata	high
+cdr_fra_barre	Barré		France			brigadier general	1886-11-26	1970-01-22		fra_d7na	1940-05-01:fra_d7na			Q12789780	wikidata,frwiki	high
+cdr_fra_sechet	Séchet		France			divisional general	1880-08-31	1974		fra_d5c	1939-11-25:fra_d5c			Q19937199	wikidata	high
 cdr_fra_verges	Vergès		France							fra_d83af	1940-03-01:fra_d83af				grca,frwiki	low
-cdr_fra_goubaux	Goubaux		France							fra_d88af	1940-03-01:fra_d88af				grca,frwiki	low
-cdr_fra_cazaban	Cazaban		France							fra_d86af	1940-03-01:fra_d86af				grca,frwiki	low
-cdr_fra_rochas	Rochas		France							fra_d180af	1940-05-01:fra_d180af				grca,frwiki	low
-cdr_fra_despas	Despas		France							fra_d181af	1940-05-01:fra_d181af				grca,frwiki	low
+cdr_fra_goubaux	Goubaux		France			brigadier general	1880-08-12	1957-03-08		fra_d88af	1940-03-01:fra_d88af			Q12798377	wikidata	high
+cdr_fra_cazaban	Cazaban		France			divisional general	1882	1980-10-07		fra_d86af	1940-03-01:fra_d86af			Q12792290	wikidata	high
+cdr_fra_rochas	Rochas		France			divisional general	1880-02-27	1966-08-10		fra_d180af	1940-05-01:fra_d180af			Q12792252	wikidata	high
+cdr_fra_despas	Despas		France			brigadier general	1881-01-21	1959-02-14		fra_d181af	1940-05-01:fra_d181af			Q12788947	wikidata	high
 cdr_fra_thomas	Thomas		France							fra_d182af	1940-05-01:fra_d182af				grca,frwiki	low
 cdr_fra_duclos	Duclos		France							fra_d183af	1940-05-01:fra_d183af				grca,frwiki	low
 cdr_fra_durand	Durand		France							fra_dlch2	1940-04-25:fra_dlch2 1940-06-01:fra_dli40				france1940,memory,frwiki,grca	low
-cdr_fra_duchemin	Duchemin		France							fra_dli3	1940-04-25:fra_dli3				france1940,memory,frwiki,grca	low
+cdr_fra_duchemin	Duchemin		France			divisional general	1884-06-19	1973-06-14		fra_dli3	1940-04-25:fra_dli3			Q12789390	wikidata	high
 cdr_nor_ruge	Otto Ruge		Norway			lieutenant general	1882-01-09	1961-08-15		nor_hq			Slowed the Germans at the Tretten and on the lake roads; commander-in-chief from 11 April 1940. Went into captivity with his men rather than give his word.	Q2501755	wikidata,enwiki,memory	medium
 cdr_ger_cruwell	Ludwig Crüwell		Germany		Generalmajor	General der Panzertruppe	1892-03-20	1958-09-25			1941-02-01:ger_pz11		Led the 11th Panzer Division to Belgrade, then the Africa Corps; captured in May 1942.	Q61152	wikidata,enwiki,dewiki,memory	medium
 cdr_ger_harpe	Josef Harpe		Germany	Oberst	Oberst	Generaloberst	1887-09-21	1968-03-14			1941-05-01:ger_pz12	implicated	Led the 12th Panzer Division, later the 9th Army. War crimes: his troops drove some 40,000 sick people and children into the camps at Ozarichi in March 1944, where thousands died.	Q57927	wikidata,enwiki,dewiki,memory	high
 cdr_ger_kuhn	Friedrich Kühn		Germany	Oberst	Oberst	General der Panzertruppe	1889-08-07	1944-02-15			1941-04-01:ger_pz15			Q69605	wikidata,enwiki,dewiki	high
 cdr_ger_hube	Hans-Valentin Hube		Germany	Oberst	Oberst	Generaloberst	1890-10-29	1944-04-21			1941-03-01:ger_pz16		One-armed; led the 16th Panzer Division to the Volga and an army out of encirclement in 1944. Killed in an air crash.	Q57579	wikidata,enwiki,dewiki,memory	medium
 cdr_ger_hans_jurgen_von_arnim	Hans-Jürgen von Arnim		Germany	Generalmajor	Generalleutnant	Generaloberst	1889-04-04	1962-09-01			1941-05-01:ger_pz17		Led the 17th Panzer Division, later the army group in Tunisia, where he surrendered in May 1943.	Q57570	wikidata,enwiki,dewiki,niehorster_org,memory	medium
-cdr_ger_nehring	Walther Nehring		Germany	Oberst	Oberst	General der Panzertruppe	1892-08-15	1983-04-20			1941-05-01:ger_pz18		Guderian's chief of staff; led the 18th Panzer Division, the Africa Corps and panzer corps. His division carried out the order to shoot commissars.	Q61106	wikidata,enwiki,dewiki,memory	medium
-cdr_fra_beaufrere	Beaufrère		France								1940-02-06:fra_d68				nafziger,grca	low
-cdr_fra_vieillard	Vieillard		France								1939-10-04:fra_d5na				nafziger,grca	low
-cdr_fra_audet	Audet		France								1939-12-15:fra_dmar1				grca,nafziger	low
+cdr_ger_nehring	Walther Nehring		Germany	Oberst	Oberst	General der Panzertruppe	1892-08-15	1983-04-20			1941-05-01:ger_pz18	implicated	Guderian's chief of staff; led the 18th Panzer Division, the Africa Corps and panzer corps. His division carried out the order to shoot commissars.	Q61106	wikidata,enwiki,dewiki,memory	high
+cdr_fra_vieillard	Vieillard		France			brigadier general	1881	1949			1939-10-04:fra_d5na			Q12784177	wikidata	high
+cdr_fra_audet	Audet		France	général de division	général de division		1883-02-18	1972-04-27			1939-12-15:fra_dmar1			Q3507183	wikidata,frwiki	high
 cdr_uk_mcnaughton	Andrew McNaughton		United Kingdom			general	1887-02-25	1966-07-11			1940-03-01:gbr_can1		Scientist and gunner; formed the Canadian forces in Britain.	Q2846687	wikidata,enwiki,memory	medium
 cdr_uk_hotblack	Frederick Hotblack		United Kingdom			major-general	1887-03-12	1979-01-09			1940-07-01:gbr_ad2			Q5498057	wikidata,enwiki	high
 cdr_ger_feige	Hans Feige		Germany	Generalleutnant	Generalleutnant	General of the Cavalry	1880-11-10	1953-09-17			1939-10-19:ger_c36		Led XXXVI Corps from Norway, later Kandalaksha front in Lapland.	Q3126950	wikidata,enwiki,dewiki,memory	medium
@@ -991,17 +984,16 @@ cdr_sov_zatevakhin	Ivan Zatevakhin		Soviet Union			lieutenant general	1901-07-17
 cdr_sov_levashov	Alexei Levashov		Soviet Union						sov_ab214						dewiki,memory	low
 cdr_sov_missan	Ivan Missan		Soviet Union								1940-10-25:sov_sd180n				rkka,dewiki	medium
 cdr_sov_kuryshev	Ivan Kuryshev		Soviet Union								1940-10-25:sov_sd182n				rkka,dewiki	medium
-cdr_fra_gillier	Gillier		France								1940-05-15:fra_d8c				grca,frwiki	low
-cdr_fra_darde	Darde		France								1940-06-07:fra_dli17				memory	low
-cdr_fra_lascroux	Lascroux		France								1940-06-08:fra_dli59				memory	low
+cdr_fra_gillier	Gillier		France			divisional general	1883-01-20	1967-11-27			1940-05-15:fra_d8c			Q12795151	wikidata	high
+cdr_fra_darde	Darde		France			brigadier general	1884-12-16	1961-05-25			1940-06-07:fra_dli17			Q12800083	wikidata	high
+cdr_fra_lascroux	Lascroux		France				1885	1956			1940-06-08:fra_dli59			Q19934613	wikidata	high
 cdr_fra_de_prevaux	Trolley de Prévaux		France			brigadier general	1886-03-22	1956-06-18			1940-06-07:fra_dli235			Q3085930	wikidata,frwiki	high
-cdr_fra_deligne	Deligne		France								1940-06-08:fra_dli236				memory	low
+cdr_fra_deligne	Deligne		France			divisional general	1890-01-17	1961-02-17			1940-06-08:fra_dli236			Q12784015	wikidata,frwiki	high
 cdr_fra_debailleul	Debailleul		France								1940-06-08:fra_dli238				memory	low
 cdr_fra_dunoyer	Dunoyer		France								1940-06-07:fra_dli239				memory	low
-cdr_fra_lheritier	Lhéritier		France								1940-06-10:fra_dli241				memory	low
+cdr_fra_lheritier	Lhéritier		France			brigadier general	1878-12-26	1942-07-02			1940-06-10:fra_dli241			Q12791806	wikidata	high
 cdr_fra_robert_altmayer	Robert Altmayer		France				1875-07-30	1959-02-11			1940-05-30:fra_a10		Led the 10th Army on the lower Somme; brother of René.	Q3434423	wikidata,enwiki,frwiki,memory	medium
 cdr_fra_touchon	Robert Touchon		France			army general	1878-12-18	1960-07-11			1940-05-15:fra_a6n		Raised the 6th Army from nothing to hold the Aisne in May 1940.	Q3434357	wikidata,frwiki,memory	medium
-cdr_fra_sivot	Sivot		France								1940-03-15:fra_c42				france1940,memory	low
 cdr_fra_viest	Rudolf Viest		France			divisional general	1890-09-24	1945			1940-06-05:fra_dcz1		Went over to the Czechoslovak army in France; commanded the Slovak rising in 1944 and was murdered by the Germans.	Q702651	wikidata,enwiki,memory	medium
 cdr_pol_dreszer	Rudolf Dreszer		Poland	generał brygady	generał brygady	brigadier general	1891-02	1958			1940-06-05:pol_dip3		Led a Polish brigade in Britain.	Q3446715	wikidata,plwiki,memory	medium
 cdr_pol_kopanski	Stanisław Kopański		Poland	pułkownik	generał brygady	divisional general	1895-05-19	1976-03-23			1940-05-15:pol_karp		Took his brigade from Syria to the British in Palestine rather than obey Vichy; led it at Tobruk and Gazala.	Q2976135	wikidata,enwiki,plwiki,memory	medium

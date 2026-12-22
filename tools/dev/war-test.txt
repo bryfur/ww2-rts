@@ -39,7 +39,6 @@ click @foe:3
 keyup shift
 no @member:*
 # An army: its objective moved in pencil and signed; a course its staff proposes; a line to hold; and given back.
-key Escape
 click @army:10th_Army
 click @army:10th_Army
 wait 3

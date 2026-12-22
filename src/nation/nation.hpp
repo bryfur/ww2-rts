@@ -38,6 +38,7 @@ enum Service : uint8_t { Army, Air, Navy, kServices };
 enum Front : uint8_t { East, West, North, South, Home, kFronts };               // South: Balkans, Mediterranean, Africa
 enum Claim : uint8_t { ClaimArmy, ClaimAir, ClaimNavy, ClaimCivil, kClaims };   // who gets fuel
 enum Load : uint8_t { LoadArmy, LoadCoal, LoadIndustry, LoadFood, kLoads };     // what the railway carries
+enum Programme : uint8_t { UrgentShells, UrgentTanks, UrgentPlanes, UrgentBoats, UrgentRail, kProgrammes };
 enum Mission : uint8_t { Superiority, Support, Interdiction, Strategic, kMissions };
 enum Kind : uint8_t { Rifle, MachineGun, Mortar, InfantryGun, AntiTank, FieldGun, HeavyHowitzer, SiegeGun, FlakLight, FlakHeavy,
     LightTank, MediumTank, SupportTank, HeavyTank, AssaultGun, TankHunter, Carrier, Tractor, Truck,
@@ -70,7 +71,7 @@ struct Design {                                 // a model that can be put in pr
     int learn = 0;                              // pieces after which the extra work of a new model has halved; 0: none
     int64_t stock = 0, fielded = 0;             // pieces on 1 September 1939, in depots and with the troops
 };
-struct Region { std::string id, name; int share[kPlants + 1] = {}; int held = 0; int work = 0; };
+struct Region { std::string id, name; int share[kPlants + 1] = {}; int held = 0; int work = 0; std::string taken; };      // taken: from whom, empty for Germany's own
 // share: thousandths of the Reich's plants of 1939, the last its metal industries; held and working at the start: thousandths of the region
 struct Route {                                  // one good from one country, by one way
     std::string id, name;
@@ -87,8 +88,9 @@ struct Type {                                   // establishment of a division
     bool division = true;                       // false for bodies that are not counted as divisions
     bool air = false;                           // manned by the air force
     int need[kKinds] = {};
+    int becomes = -1;                           // what it can be turned into, with its men and weapons
 };
-struct Fact { int month; std::string text, source; };                           // for the monthly report
+struct Fact { int month; std::string text, source, confidence; double lon = 0, lat = 0; bool placed = false; std::string by{}; };    // the record: what was done; by: the state whose forces did it, where it was not Germany. The rules never read it
 struct Pipeline { int plant; int month; int64_t amount; };                    // capacity already being built when the war starts
 struct Cohort { int born; int64_t men; };       // men of military age and fitness born in that year, not yet called up
 struct Data {
@@ -97,9 +99,10 @@ struct Data {
     std::vector<Route> routes;
     std::vector<Type> types;
     std::vector<Fact> facts;
+    std::vector<std::string> robbed;            // whose goods are seized: Economy::seize() names one by its place here
     std::vector<Pipeline> pipeline;
     std::vector<Cohort> cohorts;
-    Curve productivity, copperShell, copperArms, steelShell, foreign, harvest, railWeather;
+    Curve productivity, copperShell, copperArms, steelShell, foreign, harvest, railWeather, camps;    // camps: prisoners held, for the report alone
     int64_t stock[kMats] = {}, shells[kShells] = {}, capacity[kPlants] = {}, floor[kShops] = {};
     int64_t men[kPools] = {}, women[kPools] = {}, foreignShare[kPools] = {};
     int64_t service[kServices] = {};            // under arms on 1 September 1939
@@ -135,6 +138,8 @@ struct Policy {
     int air[kFronts][kMissions] = {};           // shares of the sorties
     int64_t raise[16] = {};                     // divisions to begin this month, by type; back to 0 when done
     int64_t disband[16] = {};
+    int64_t convert[16] = {};                   // divisions of this type to turn into Type::becomes
+    int urgent = 0;                             // programmes that go before all others: bits by Programme
     bool half = false;                          // send divisions to the front before training is finished
 };
 bool set(Policy& p, const Data& d, std::string_view key, int64_t value);        // by name, as in choices_history.tsv; brought into bounds
@@ -170,7 +175,7 @@ extern const char* const kLimitName[kLimits];
 struct Month {                                  // the books of one month, the source of the report and the interface
     int month = 0, days = 0;
     int64_t made[kMats] = {}, imported[kMats] = {}, used[kMats] = {}, stock[kMats] = {};    // stock at the end
-    int64_t steelTo[kUses] = {};
+    int64_t steelTo[kUses] = {}, steelCould[kShops] = {};      // could: what the hands and the floor would have worked, had there been steel
     int64_t shells[kShells] = {}, fired[kShells] = {}, shellStock[kShells] = {};
     int64_t begun[kDesigns] = {};               // ships laid down
     int64_t built[kDesigns] = {}, lost[kDesigns] = {}, held[kDesigns] = {};     // held: depots and troops at the end
@@ -191,6 +196,11 @@ struct Month {                                  // the books of one month, the s
     int32_t spare = 0;                          // no gaps between fields: a saved month is the same bytes every time
     int64_t hands[2] = {};                      // workers the metal industries need; mines, steel and chemicals
     int64_t weak = 0;                           // called up too young or too old for the front
+    int64_t seized[kMats] = {}, wagons = 0, locomotives = 0;    // taken from others this month; railway stock in pieces
+    int64_t robbed = 0;                         // from whom: bits by Data::robbed
+    int64_t lootedWagons = 0, lootedLocomotives = 0;            // since the war began
+    int64_t occupied[kPlants] = {};             // thousandths of the capacity that stands in works taken from others
+    int64_t seizedWorks = 0;                    // those regions at work, by bits
     Limit tightest(Shop s) const;
     Limit tightestPlant(Plant p) const;
 };
@@ -220,12 +230,14 @@ public:
     int held(int region) const { return held_[size_t(region)]; }
     void bomb(Plant p, int thousandths);        // of its plants out of action; they are repaired over the next months
     void bomb(Shop s, int thousandths);
-    void seize(Mat m, int64_t kilograms) { stock_[m] += kilograms, now_.imported[m] += kilograms; }
-    void seize(int design, int64_t pieces);
+    void seize(Mat m, int64_t kilograms, int from = -1);        // from: whose, in Data::robbed
+    void seize(int design, int64_t pieces, int from = -1);
     // A division comes home to be rebuilt; its men and weapons come with it. One that is destroyed is only struck off the
     // list: its dead and lost weapons must be in Demand. To break one up at home and keep its men, use Policy::disband.
     void refit(int formation, int strength);     // thousandths of its establishment it still has
     void lose(int formation) { formations_[size_t(formation)].stage = Formation::Gone; }
+    void disband(int formation);                // its men and weapons go back to the depots
+    void furlough(int64_t men);                 // soldiers of the field army sent home to work; negative: called back
 
     // To read.
     const std::vector<Month>& months() const { return months_; }                // finished ones
@@ -244,6 +256,9 @@ public:
     Demand onTheWay() const;
     int raised(int type) const { return raised_[type]; }
     int64_t capacity(Plant p) const;            // a month, as it can work today
+    int64_t appetite(Shop s) const;             // finished steel a month the shop could work, with the floor it has and what is coming, kilograms
+    bool running(int route) const { auto& r = data->routes[size_t(route)]; return route_[size_t(route)] && day_ >= r.from && day_ < r.until; }
+    int64_t builders() const { return workers(Build); }
     int64_t shopFloor(Shop s) const { return floor_[s]; }                       // thousands of RM a month at 1939 productivity
     int64_t moving() const;                     // floor being converted: earning nothing
     int64_t due(int design) const;              // pieces under construction, in thousandths
@@ -299,6 +314,7 @@ private:
     int64_t homeCoal_ = 1000, civilGoods_ = 1000, civilPetrol_ = 400, civilDiesel_ = 600, machines_ = 1000, stores_ = 1000;
     int64_t field_ = 0;
     int32_t raised_[16] = {};
+    int64_t looted_[2] = {}, onLeave_ = 0;
     Month now_;
     std::vector<Month> months_;
 };
@@ -306,6 +322,21 @@ private:
 // What a policy would do: a copy of the economy run on for some days under it, with the fronts asking for what they
 // asked for over the last month. The real one is not touched.
 Economy project(const Economy& e, const Policy& p, int days, const Demand& daily);
+
+// ---- The quarter's allotment ----------------------------------------------------------------------------------
+// Who asks for steel at the conference on the first of each quarter. Together they always ask for more than there is.
+enum Office : uint8_t { OfArmy, OfAir, OfNavy, OfRailway, OfTrade, OfBuilding, OfPeople, kOffices };
+extern const char* const kOfficeName[kOffices];
+extern const char* const kProgrammeName[kProgrammes];
+struct Conference {
+    int64_t steel = 0;                          // finished steel expected in a month, kilograms
+    struct { int64_t asks = 0, gets = 0; std::string without; } office[kOffices];      // without: what it cannot do for want of the difference
+};
+int64_t urgency(const Policy& p, const Data& d, int use);       // thousandths more for an urgent programme
+Conference conference(const Economy& e, const Policy& p);       // what a plan gives each office of what it asks
+std::string kilotonnes(int64_t kg);                             // 1,234 for 1,234,567,000
+Policy allot(const Economy& e, Policy p, const int64_t (&steel)[kOffices]);        // the plan with these allotments: steel, and the floor to work it
+inline bool quarterBegins(int day) { const Date d = dateOf(day); return d.day == 1 && d.month % 3 == 1; }
 
 // ---- The other powers: arrivals by calendar -------------------------------------------------------------------
 struct Schedule {                               // data/nation/nations.tsv
@@ -318,7 +349,7 @@ struct Schedule {                               // data/nation/nations.tsv
 };
 
 // ---- Reading the files (load.cpp) -----------------------------------------------------------------------------
-struct Change { int day; std::string key; int64_t value; std::string source, needs; };
+struct Change { int day; std::string key; int64_t value; std::string source, needs; int from = -1; };
 // One line of events_history.tsv. `needs` names a region: what is taken with a country is only taken once it is held.
 struct Series { std::string id; int from, to; double value; std::string unit, source, confidence, note; };       // months from..to, value a month
 struct Files {
@@ -334,6 +365,7 @@ std::string findData(const std::string& program);               // data/nation b
 // History's decisions of today, and one event. The campaign uses these; what the fronts do and which regions are held it knows itself.
 void decide(const Files& f, Economy& e);
 bool happen(const Change& c, Economy& e);
+std::vector<const Fact*> record(const Data& d, int month);      // what was done in a month
 // The army asks for the weapons it is short of: a fifteenth a day, each front by its weight.
 void ask(const Economy& e, Demand& d, const int64_t (&weight)[kFronts]);
 

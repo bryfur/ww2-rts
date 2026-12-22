@@ -74,6 +74,24 @@ public:
                     map::project(lon, lat, x_, y_), look(x_, y_, opt(1), opt(2), opt(3));
                     continue;
                 }
+                if (who == "shot" || who == "burst") {          // the next gun, or machine gun, to fire: be there two seconds of the game before it does
+                    const sound::Shot* next = nullptr;
+                    for (int tries = 0; tries < 600 && !next; ++tries) {
+                        if (!g.heard.empty()) for (auto& q : g.heard[0].shots) {
+                            const double in = g.heard[0].from + double(q.at) - g.minutes() * 60;
+                            const bool fits = who == "burst" ? sound::small(q.arm) && q.rounds > 1 : q.arm >= sound::Arm::Gun20;
+                            if (fits && in > 1.5 && in < 4 && q.chance < 0.3f && (!next || q.at < next->at)) next = &q;
+                        }
+                        if (!next) run(1 / 60.0);
+                    }
+                    if (!next) { printf("NOBODY %s\n", who.c_str()), good_ = false; continue; }
+                    printf("%s fires\n", g.now()->companies[size_t(next->company)].name.c_str());
+                    // Only near by it is known who of the company it is: go there, and then to him.
+                    const int16_t company = next->company;
+                    const float at = next->at;
+                    for (int twice = 0; twice < 3; ++twice) for (auto& q : g.heard[0].shots) if (q.company == company && q.at == at) { look(g.heard[0].x + double(q.x), g.heard[0].y + double(q.y), opt(1), opt(2), opt(3)); break; }
+                    continue;
+                }
                 while (g.now() && i < g.now()->companies.size() && g.now()->companies[i].name != who) ++i;
                 if (g.now() && (who == "attack" || who == "tanks" || who == "march")) {       // wherever foot soldiers, or tanks, attack under the heaviest fire in open country; or the fastest are on the move out of it
                     int best = -1;
@@ -91,7 +109,21 @@ public:
                 look(g.drawn[i].x + opt(4), g.drawn[i].y + opt(5), opt(1), opt(2), opt(3));
             } else if (what == "zoom") zoom(std::atof(a.at(0).c_str()));
             else if (what == "state") { if (g.now()) printf("state %d %016llx\n", g.now()->tick, (unsigned long long)g.now()->hash()); }       // of the battle: it must not depend on where one looks
-            else if (what == "pace") g.pace.test = std::atof(a.at(0).c_str());        // so many times real time; 0: as the player has it
+            else if (what == "unseen") {                        // nobody but ours has a counter outside a battle, unless one of ours is near enough to see him
+                const app::Stand* open = nullptr;
+                int shown = 0, wrong = 0, there = 0;
+                for (auto& s : g.stands) { if (s.fought && !open) open = &s; if (!s.fought) for (auto& c : s.now->companies) there += c.side != g.player && !c.gone(); }
+                for (auto& o : g.others) for (auto& s : g.stands) if (s.key == o.stand && !s.fought) {
+                    const auto& c = s.now->companies[size_t(o.mark.company)];
+                    if (c.side == g.player) continue;
+                    const double far = std::min(5000, open ? open->now->visibility() : s.now->visibility()) + 60;
+                    bool near = false;
+                    for (auto& t : g.stands) for (auto& q : t.now->companies) near |= q.side == g.player && !q.gone() && std::hypot(t.scene.x + q.x / 10.0 - s.scene.x - c.x / 10.0, t.scene.y + q.y / 10.0 - s.scene.y - c.y / 10.0) < far;
+                    ++shown, wrong += !near;
+                }
+                printf("unseen: %d companies of the enemy's outside a battle, %d shown, %d of them that nobody sees\n", there, shown, wrong);
+                if (wrong || !there || (!a.empty() && a[0] == "none" && shown)) good_ = false;       // none: while there is no war
+            } else if (what == "pace") g.pace.test = std::atof(a.at(0).c_str());        // so many times real time; 0: as the player has it
             else if (what == "film") film(a.at(0), std::atoi(a.at(1).c_str()), std::atoi(a.at(2).c_str()));      // so many pictures, one every so many sixtieths of a second
             else if (what == "mousemove") { if (place(x, y)) move(x, y); }
             else if (what == "click" || what == "double") {

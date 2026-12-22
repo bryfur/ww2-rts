@@ -1,0 +1,22 @@
+// A file too large to be read whole, read by pieces: mapped into memory where a system can do that, fetched as wanted where it cannot.
+#pragma once
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
+
+namespace map {
+
+class Source {
+public:
+    virtual ~Source() = default;
+    uint64_t size() const { return size_; }
+    // `n` bytes from `at`; any thread. They lie in the file itself or, when it is not in memory, in `room`, and stay good as long as
+    // both do. Waits if they have to be fetched. Null if they lie outside the file or cannot be had.
+    virtual const uint8_t* read(uint64_t at, size_t n, std::vector<uint8_t>& room) const = 0;
+    uint64_t size_ = 0;                         // set by openSource()
+};
+std::unique_ptr<Source> openSource(const std::string& path);       // null if there is no such file
+
+}  // namespace map

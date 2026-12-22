@@ -1,0 +1,75 @@
+# Models made in Blender
+
+Men, vehicles, guns, houses and trees are built by Python scripts in `tools/assets/<family>/`, baked and packed into one file,
+`models.pack`, which lies with the map data. Whatever is not in it is drawn with the older shapes built in C++, so the game
+always runs, also without the file.
+
+    tools/assets/blender tools/assets/axis/pz4.py            # make one model: out/assets/axis/Pz4.wm, and its sheet Pz4.png
+    tools/assets/blender tools/assets/axis/pz4.py --draft    # the same, small and quick, to look at the shape
+
+Blender runs on bryan-cc or fpga, two runs at once on each for everybody; the wrapper waits for a place. Shape with `--draft`; one full run at the end.
+
+    tools/assets/make axis                                   # all of a family's scripts (tools/assets/axis/list) whose source changed, then packed
+    WW2_MODELS=out/assets/models.pack out/ww2 --view 'Pz4/aim=40/drive=5,T26' --shot a.png:40       # in the game's light: src/app/viewer.cpp
+    out/test_pack out/assets/models.pack                     # is the file sound
+
+## What a script does
+
+    import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+    from common import scene, mat, track, finish
+    scene.clean()
+    c = scene.collection('Pz4')
+    hull = scene.add(c, 'hull', scene.prism([...], -0.9, 0.9, mat.paint((0.33, 0.35, 0.37)), bevel=0.01))
+    turret = scene.add(c, 'turret', mesh, (0.1, 0, 1.72), hull)
+    scene.place(c, 'muzzle', (2.4, 0, 2.05), barrel)
+    finish(c, family='axis', kind='vehicle')
+
+`finish()` applies modifiers, unwraps, bakes colour, roughness, metal and shadow with Cycles, reduces the levels that are missing,
+projects their small far texture from the near model, checks everything, writes the `.wm` file and draws the sheet from that very file.
+`tools/assets/common/try_tank.py` is a whole example in forty lines.
+
+## Conventions
+
+- Metres; x forward, y left, z up; origin on the ground under the middle. No scale left on objects. Houses: x along the street, front door towards -y, foundations down to -1.5 m.
+- A collection per model, named as in `enum Model` (src/units/models.hpp) where there is one; levels in child collections `Pz4_0` to `Pz4_3`. Most triangles by level: `LIMITS` in tools/assets/common/parts.py.
+- Moving parts are objects of their own, parented to what carries them, origin at the pivot. The name says what it does (Blender's `.001` is ignored; the property `part` overrides the name). Anything else belongs to the part it hangs on.
+
+  | Name | Moves | Properties |
+  |---|---|---|
+  | `hull`, `body` | not at all | |
+  | `turret`, `turret_2`... | about its z | `arc` = [least, most] degrees |
+  | `gun`, `gun_2`... | up and down about its y | `arc`, else -8 to 30 |
+  | `barrel` | slides back | `recoil`, metres |
+  | `wheel_l1`, `wheel_r1`... | about its y with the way made | `radius` |
+  | `track_l`, `track_r` | links run round, if the mesh has `to_next` | `pitch`, metres |
+  | `screw` | about its x | |
+  | `trail_l`, `trail_r`... | only by `stow` | |
+  | `hatch_1`... | open by `stow`; shut in the model | |
+
+  Any part may have `stow` = [x, y, z, turn x, y, z]: metres and degrees from firing to the road. A towed gun is the same model with stow at 1.
+- Variants: `GermanTruck`, `GermanTruck.1`, `GermanTruck.2` (one or two digits): the game picks one by chance and stays with it.
+- `thin` = 1 on a collection: fences, wire, railings; the outlines of its levels are not compared.
+- `aside` = 1: a thing that rightly does not stand in the middle, such as a motorcycle with its sidecar.
+- `weight` on a collection (10 if none): how often the map takes this house or tree among its like; 1 is rare.
+- Places are empties, x pointing the way the thing points: `muzzle`, `muzzle_mg`, `hitch`, `seat_1`, `crew_1`, `hatch_commander` (the rim he looks out of), `exhaust`, `smoke`, `load` (middle of a lorry's bed: one of the models `Load_*` is put there).
+  `seat_*`: on top of the seat in its middle, x the way the man faces; steering wheel 0.42 m ahead and 0.33 m above, feet 0.62 m ahead and 0.33 m below. `hatch_commander`: middle of the opening at the height of the rim, 0.45 m of room. `crew_*` of guns: on the ground where the man stands or kneels; his hands work 0.38 m ahead at 0.77 m, a round is swung in 0.6 m ahead at 0.98 m.
+- Materials are procedural and end in a Principled BSDF. Base colour, roughness, metallic and alpha are baked. The property `mask` (0 to 1), or a reroute node labelled `mask`, says how far the game may recolour it.
+- `bake_only` = 1 on an object: rivets, seams, crosses a few millimetres above a plate; baked into the plate under it and dropped.
+- Men and horses: an armature of up to 32 bones, vertex groups by bone name, two bones a vertex; every action becomes a movement of that name, with properties `metres`, `seconds` and `loop`.
+- Models that share one texture made by hand (trim sheets, leaves): `finish(..., atlas='build')`, UV map `uv`, colours `col`, and once `atlas('build', family, base, surface)`.
+- No swastikas, runes or other insignia of the regime. Nothing downloaded: every model and texture is ours.
+
+## What there is and what is wanted
+
+`tools/assets/state` compares the packed file with what the game asks for: the names in `enum Model`, the weapons and vehicles of the orders of battle
+(`data/units/looks.tsv`), houses by region. The scripts of a family stand in its `list`; `tools/assets/order` says which are baked first.
+
+State of 21 December 2026, written by the five modellers, not all baked yet:
+
+| Family | Written | Wanted next |
+|---|---|---|
+| men | German, Polish, uhlan, Soviet, Soviet rider, French, British, Slovak; officers, crews, medics, winter dress, at rest; horses in five coats; nine things for the hands; 86 movements | Italian, Hungarian, Romanian, Finnish dress; civilians on the roads |
+| axis | Panzer I to IV, 35(t), 38(t), command tank, armoured cars, half-tracks, lorries with loads, motorcycles, staff cars; Poland's tankettes, 7TP, Vickers, cars and lorries | wrecks (`Pz4_wreck`); Sd.Kfz. 231 six-wheeler; later marks from 1940 |
+| allies | T-26, BT, T-28, T-35, T-34, KV-1, T-37/38, BA-10/20, lorries, tractors; France's and Britain's tanks and lorries | Italy, Hungary, Romania; wrecks |
+| guns | nearly all guns of Germany, Poland, the Soviet Union, France, Britain; mortars, machine guns, limbers, wagons, kitchens | armoured train, Ju 87 and other aircraft (begun) |
+| build | farms, towns, churches by region; 60 trees; bridge parts, works, ruins, field works | undergrowth, more forms of crowns, stations; map places the new kinds |

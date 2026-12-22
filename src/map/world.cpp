@@ -2,11 +2,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include <fcntl.h>
 #include <fstream>
-#include <sys/mman.h>
-#include <sys/stat.h>
-#include <unistd.h>
 
 namespace map {
 namespace {
@@ -80,26 +76,17 @@ void unproject(double x, double y, double& lon, double& lat) {
     lat = t / DEG;
 }
 
-World::~World() {
-    if (file_) munmap(const_cast<uint8_t*>(file_), size_);
-    if (net_.file) munmap(const_cast<uint8_t*>(net_.file), net_.size);
-}
-
 bool World::open(const std::string& terrain, const std::string& vectors, std::string& error) {
-    int fd = ::open(terrain.c_str(), O_RDONLY);
-    struct stat st{};
-    if (fd < 0 || fstat(fd, &st) || size_t(st.st_size) < sizeof(Header)) { error = "cannot read " + terrain; if (fd >= 0) close(fd); return false; }
-    size_ = size_t(st.st_size);
-    void* m = mmap(nullptr, size_, PROT_READ, MAP_PRIVATE, fd, 0);
-    close(fd);
-    if (m == MAP_FAILED) { error = "cannot map " + terrain; return false; }
-    file_ = static_cast<const uint8_t*>(m);
-    auto* h = reinterpret_cast<const Header*>(file_);
-    if (std::memcmp(h->magic, "WW2MAP1", 8) || h->index + h->count * sizeof(Entry) > size_) { error = terrain + " is not a terrain file"; return false; }
-    leaf_ = int(h->leaf), count_ = h->count;
+    file_ = openSource(terrain);
+    std::vector<uint8_t> room;
+    const uint8_t* p = file_ ? file_->read(0, sizeof(Header), room) : nullptr;
+    if (!p) { error = "cannot read " + terrain; return false; }
+    Header h;
+    std::memcpy(&h, p, sizeof h);
     // The index follows data of any length, so it may be unaligned; every supported CPU reads it fine.
-    entries_ = reinterpret_cast<const Entry*>(file_ + h->index);
-    madvise(m, size_, MADV_RANDOM);
+    entries_ = std::memcmp(h.magic, "WW2MAP1", 8) ? nullptr : reinterpret_cast<const Entry*>(file_->read(h.index, h.count * sizeof(Entry), index_));
+    if (!entries_) { error = terrain + " is not a terrain file"; return false; }
+    leaf_ = int(h.leaf), count_ = h.count;
     if (!readVectors(vectors, error)) return false;
     auto slash = vectors.rfind('/');
     const std::string dir = slash == std::string::npos ? "" : vectors.substr(0, slash + 1);
@@ -109,21 +96,15 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
 
 // Roads and rivers are optional: without the file the map simply has none.
 void World::openNet(const std::string& path) {
-    int fd = ::open(path.c_str(), O_RDONLY);
-    struct stat st{};
-    if (fd < 0) return;
-    if (fstat(fd, &st) || size_t(st.st_size) < sizeof(NetHeader)) { close(fd); return; }
-    void* m = mmap(nullptr, size_t(st.st_size), PROT_READ, MAP_PRIVATE, fd, 0);
-    close(fd);
-    if (m == MAP_FAILED) return;
-    auto* p = static_cast<const uint8_t*>(m);
-    auto* h = reinterpret_cast<const NetHeader*>(p);
-    if (std::memcmp(h->magic, "WW2NET3", 8) || h->index + h->count * sizeof(NetEntry) > size_t(st.st_size)) {
-        fprintf(stderr, "%s is not a road file of this version; drawing no roads\n", path.c_str());
-        munmap(m, size_t(st.st_size));
-        return;
-    }
-    net_ = {p, size_t(st.st_size), reinterpret_cast<const NetEntry*>(p + h->index), h->count};
+    auto f = openSource(path);
+    std::vector<uint8_t> room;
+    const uint8_t* p = f ? f->read(0, sizeof(NetHeader), room) : nullptr;
+    if (!p) return;
+    NetHeader h;
+    std::memcpy(&h, p, sizeof h);
+    const uint8_t* e = std::memcmp(h.magic, "WW2NET3", 8) ? nullptr : f->read(h.index, h.count * sizeof(NetEntry), net_.index);
+    if (!e) { fprintf(stderr, "%s is not a road file of this version; drawing no roads\n", path.c_str()); return; }
+    net_.entries = reinterpret_cast<const NetEntry*>(e), net_.count = h.count, net_.file = std::move(f);
 }
 
 void World::openLand(const std::string& path) {
@@ -251,10 +232,13 @@ std::shared_ptr<const Chunk> World::chunk(int level, int64_t x, int64_t y) const
         }
     }
     auto* e = std::lower_bound(net_.entries, net_.entries + net_.count, k, [](const NetEntry& a, uint64_t v) { return a.key < v; });
-    if (e == net_.entries + net_.count || e->key != k || e->offset + e->size > net_.size) return none;
+    if (e == net_.entries + net_.count || e->key != k) return none;
+    thread_local std::vector<uint8_t> room;
+    const uint8_t* bytes = net_.file->read(e->offset, e->size, room);
+    if (!bytes) return none;
     auto c = std::make_shared<Chunk>();
     const double side = tileSize(level);
-    if (!decodeChunk(net_.file + e->offset, e->size, e->raw, kX0 + double(x) * side, kY0 + double(y) * side, *c)) return none;
+    if (!decodeChunk(bytes, e->size, e->raw, kX0 + double(x) * side, kY0 + double(y) * side, *c)) return none;
     std::lock_guard lock(netMutex_);
     if (!netCache_.count(k)) {
         netOrder_.push_front(k);
@@ -404,12 +388,15 @@ const Entry* World::find(int level, int64_t x, int64_t y) const {
 }
 
 void World::decode(const Entry* e, Leaf& o) const {
-    decodeHeights(file_ + e->offset, e->heightSize, o.height, kHeightN);
+    thread_local std::vector<uint8_t> room;
+    const uint8_t* bytes = file_->read(e->offset, size_t(e->heightSize) + e->coverSize, room);
+    if (!bytes || !decodeHeights(bytes, e->heightSize, o.height, kHeightN)) std::fill(std::begin(o.height), std::end(o.height), kSea);      // cannot be had: sea
     o.n = e->coverN - 2;
     size_t cells = size_t(e->coverN) * e->coverN;
     thread_local std::vector<uint8_t> raw;
     raw.resize(cells * 2);
-    ZSTD_decompress(raw.data(), raw.size(), file_ + e->offset + e->heightSize, e->coverSize);
+    if (bytes) ZSTD_decompress(raw.data(), raw.size(), bytes + e->heightSize, e->coverSize);
+    else std::fill(raw.begin(), raw.end(), uint8_t(0));
     o.pair.assign(raw.begin(), raw.begin() + ptrdiff_t(cells));
     o.frac.assign(raw.begin() + ptrdiff_t(cells), raw.end());
 }
@@ -659,8 +646,6 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         }
     }
     std::vector<float> cut;                                                                 // metres to dig, per height sample
-    std::vector<uint8_t> before;
-    auto cell = [&](std::vector<uint8_t>& from, int x, int y) { return from[(size_t(std::clamp(y, 0, kCoverN - 1)) * kCoverN + size_t(std::clamp(x, 0, kCoverN - 1))) * 2] & 15; };
     std::vector<const Line*> water, beds;
     std::vector<std::shared_ptr<const Chunk>> hold;                                         // keeps the lines alive
     const int l0 = level >= kNetLevels[0] ? kNetLevels[0] : kNetLevels[1];
@@ -673,7 +658,6 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                 if (l.kind == River && (fine || l.width >= c * 0.75)) water.push_back(&l);
                 else if (l.kind == Rail && fine) beds.push_back(&l);
                 else if (l.kind == Erased) {
-                    if (before.empty()) before.assign(std::begin(t.cover), std::end(t.cover));
                     const float half = float((l.width / 2 + 14) / c), out = float(60 / c);
                     for (size_t i = 0; i + 1 < l.size(); ++i) {
                         const auto x0 = float((l.xy[2 * i] - X) / c) + 0.5f, y0 = float((l.xy[2 * i + 1] - Y) / c) + 0.5f, x1 = float((l.xy[2 * i + 2] - X) / c) + 0.5f, y1 = float((l.xy[2 * i + 3] - Y) / c) + 0.5f;
@@ -685,7 +669,8 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                             const float s = (float(u) - x0) * nx + (float(v) - y0) * ny < 0 ? -1.0f : 1.0f;
                             int best = Grass;                                                // what lies beyond the verge, on this side
                             const float d = (float(u) - x0) * nx + (float(v) - y0) * ny;
-                            auto beyond = [&](float at) { return cell(before, int(float(u) - (d - at) * nx), int(float(v) - (d - at) * ny)); };
+                            // From the stored cover, not this tile's: the neighbour must come to the same answer.
+                            auto beyond = [&](float at) { return int(cover(X + (double(u) - 0.5 - double(d - at) * nx) * c, Y + (double(v) - 0.5 - double(d - at) * ny) * c)); };
                             if (beyond(half + out) == Water && beyond(-half - out) == Water) best = Water;       // it was a bridge
                             else for (float k : {1.0f, 1.5f, 2.2f}) if (int q = beyond(s * (half + out * k)); q != Built && q != Bare && q != Water) { best = q; break; }
                             o[0] = uint8_t(best | best << 4), o[1] = 0;

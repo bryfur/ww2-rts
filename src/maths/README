@@ -1,0 +1,13 @@
+Sine, exponential, power, hypotenuse and the like, the same everywhere.
+
+The war is worked out from a seed, and must come out the same on every machine. The system's own versions of these
+functions differ in the last bit from one system to another, and the GNU library even picks another version for another
+processor. In a war of some days one such bit changes who hits whom (found on seed 7, hour 75, native against WebAssembly).
+
+The files are from musl (its src/math and src/internal/libm.h), as shipped with Emscripten 7.0.5, under the MIT licence;
+the notices are in the files. Changed: libm.h no longer includes fp_arch.h, and gives musl's inner names a ww2 in front,
+because the headers of other systems declare some of them; the *_data.h include libm.h for that.
+
+maths.cmake makes the library `maths` and hands to whoever links it the options that keep the compiler from putting
+something else in place of these calls. tools/dev/same-maths checks the finished programs.
+Rounding, square root, remainder and absolute value are exact on every system and are not here.

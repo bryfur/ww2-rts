@@ -51,8 +51,8 @@ vec2 slope(uint layer, vec2 p, float size) {                        // metres of
 const int STRIPS = 0, OPEN = 1, SMALL = 2, HUGE = 3;
 const int SOUTH = 3, NORTH = 4, ALPINE = 6, RUSSIAN = 7;
 
-vec3 sheaves(vec3 col, Field field, float foot, float d) {           // sheaves standing in rows on the stubble: from 700 m of them only the dark spot, and their heads
-    float gone = smoothstep(560.0, 700.0, d);
+vec3 sheaves(vec3 col, Field field, float foot) {                    // sheaves standing in rows on the stubble: from 700 m of them only the dark spot, and their heads
+    float gone = smoothstep(0.38, 0.47, foot);                                // that far off on 1080 lines, as in src/render/models.cpp
     if (gone == 0.0) return col;
     vec2 g = field.at / vec2(9.0, 13.0), c = (fract(g) - 0.5) * vec2(9.0, 13.0);
     float r = length(c), sheaf = 1.0 - smoothstep(0.75, 0.75 + max(foot, 0.1), r), dark = 1.0 - smoothstep(0.9, 1.1 + foot, length(c - vec2(0.9, 0.5)));
@@ -61,7 +61,7 @@ vec3 sheaves(vec3 col, Field field, float foot, float d) {           // sheaves 
 }
 // What the fields look like through the year. Four kinds of field by lot: winter corn, summer corn, roots, clover or fallow. When each is sown and
 // cut is for central Europe, and ours; the south is some weeks ahead and the north behind.
-vec3 tilled(Field field, ivec2 w, vec2 f, float foot, float d, int style, float n3, float month, out float furrow) {
+vec3 tilled(Field field, ivec2 w, vec2 f, float foot, int style, float n3, float month, out float furrow) {
     float u = unit(field.id), v = unit(field.id * 7919u), fine = 1.0 - smoothstep(0.10, 0.45, foot);
     float m = month + (style == SOUTH ? 0.8 : style == NORTH ? -0.6 : 0.0) + 0.5 * (v - 0.5);
     if (m >= 13.0) m -= 12.0;
@@ -81,7 +81,7 @@ vec3 tilled(Field field, ivec2 w, vec2 f, float foot, float d, int style, float 
             col = mix(earth, mix(young, earth, 0.45), sown), furrow = plough * (1.0 - sown);
         } else if (m >= cut) {
             col = stubble, furrow = 0.35 * sin(field.at.x * 6.2832 / 0.35) * (1.0 - smoothstep(0.05, 0.13, foot));
-            if (m < cut + 0.5 + 0.9 * unit(field.id * 53u) && foot < 2.0) col = sheaves(col, field, foot, d);
+            if (m < cut + 0.5 + 0.9 * unit(field.id * 53u) && foot < 2.0) col = sheaves(col, field, foot);
         } else {
             vec3 green = winter && m < 4.0 ? mix(young, earth, 0.45) : winter ? mix(mix(young, earth, 0.45), young, smoothstep(4.0, 4.8, m)) : mix(earth, young, up);
             col = mix(green, corn, smoothstep(6.4, 7.4, m));
@@ -199,7 +199,7 @@ void main() {
     if (close > 0.0 && a.z + b.x > 0.01) {
         float baulk = (1.0 - smoothstep(0.6, 0.6 + max(foot, 0.5), field.edge)) * clamp(2.5 / max(foot, 0.01), 0.0, 1.0);
         vec3 strip = divide == 2 ? srgb(vec3(0.47, 0.45, 0.38)) : srgb(vec3(0.36, 0.39, 0.20));
-        if (a.z > 0.01) crop = mix(crop, mix(tilled(field, w, f, foot, d, style, n3, frame.season, furrow) * (0.9 + 0.2 * mix(n2, n3, 0.5)), strip, baulk * 0.7), close);
+        if (a.z > 0.01) crop = mix(crop, mix(tilled(field, w, f, foot, style, n3, frame.season, furrow) * (0.9 + 0.2 * mix(n2, n3, 0.5)), strip, baulk * 0.7), close);
         // Hedges and walls beyond the reach of the drawn ones.
         if (divide > 0) {
             float line_ = (1.0 - smoothstep(1.2, 1.8 + foot * 0.7, field.edge)) * smoothstep(0.6, 1.4, foot) * (1.0 - smoothstep(8.0, 20.0, foot)) * smoothstep(0.20, 0.30, noise(w, f, 170, 34u, foot));

@@ -52,6 +52,7 @@ private:
     std::vector<uint8_t> place_;                                // which of its 8 x 8 parts is taken for its middle, or kClear
     std::vector<std::vector<std::pair<int, int>>> doors_;       // by square of a passage's end: which passage, which end
     std::vector<int16_t> door_;                                 // [square]: into doors_, or -1
+    std::vector<uint8_t> part_;                                 // [square]: which sea, those that a passage joins being one; 0: none
     bool clear(Point a, Point b, const Ship& s) const;
 };
 

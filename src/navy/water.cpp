@@ -142,6 +142,20 @@ void Water::join(std::vector<Passage> all) {
             doors_[size_t(door_[size_t(s)])].push_back({int(i), e});
         }
     }
+    // Which waters hang together, so that nobody looks for a way from the Caspian to the Baltic.
+    part_.assign(links_.size(), 0);
+    int next = 1;
+    std::vector<int> all;
+    for (int s = 0; s < int(links_.size()) && next < 255; ++s) if (links_[size_t(s)] && !part_[size_t(s)]) {
+        all.assign(1, s), part_[size_t(s)] = uint8_t(next);
+        auto reach = [&](int o) { if (o >= 0 && !part_[size_t(o)]) part_[size_t(o)] = uint8_t(next), all.push_back(o); };
+        for (size_t k = 0; k < all.size(); ++k) {
+            const int q = all[k];
+            for (int d = 0; d < 8; ++d) if (links_[size_t(q)] >> d & 1) reach(q + kDy[d] * kSide + kDx[d]);
+            if (door_[size_t(q)] >= 0) for (auto& [p, e] : doors_[size_t(door_[size_t(q)])]) reach(passages[size_t(p)].ends[!e]);
+        }
+        ++next;
+    }
 }
 
 bool Water::clear(Point a, Point b, const Ship& s) const {
@@ -159,7 +173,7 @@ bool Water::clear(Point a, Point b, const Ship& s) const {
 std::vector<Point> Water::way(Point from, Point to, const Ship& s, std::vector<int>* used) const {
     if (used) used->clear();
     const int a = nearest(from), b = nearest(to);
-    if (a < 0 || b < 0) return {};
+    if (a < 0 || b < 0 || part_.empty() || part_[size_t(a)] != part_[size_t(b)]) return {};
     if (a == b || clear(from, to, s)) return {from, to};
     struct Mark { int32_t cost; int32_t from; int16_t by; uint32_t round; };      // by: 0..7 a direction, 8 + passage * 2 + end it was entered by
     thread_local std::vector<Mark> marks;
@@ -181,7 +195,7 @@ std::vector<Point> Water::way(Point from, Point to, const Ship& s, std::vector<i
         return e;
     };
     const int bx = b % kSide, by = b / kSide;
-    auto rest = [&](int q) { const int dx = std::abs(q % kSide - bx), dy = std::abs(q / kSide - by); return std::max(dx, dy) * 4000 + std::min(dx, dy) * 1657; };
+    auto rest = [&](int q) { const int dx = std::abs(q % kSide - bx), dy = std::abs(q / kSide - by); return (std::max(dx, dy) * 4000 + std::min(dx, dy) * 1657) / 100 * 112; };           // a little too much: one square in four is looked at then, and the way is hardly longer
     using Entry = std::pair<int, int>;
     std::priority_queue<Entry, std::vector<Entry>, std::greater<>> queue;
     marks[size_t(a)] = {0, -1, 0, round}, queue.push({rest(a), a});

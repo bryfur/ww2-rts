@@ -83,7 +83,8 @@ const char* const kNeedId[NPart] = {"shells", "petrol", "diesel", "avgas", "dead
 bool curve(Files& f, const std::string& id, int month, int64_t v) {
     Data& d = *f.data;
     Curve* c = id == "productivity" ? &d.productivity : id == "copper_shell" ? &d.copperShell : id == "copper_arms" ? &d.copperArms : id == "steel_shell" ? &d.steelShell
-        : id == "foreign" ? &d.foreign : id == "harvest" ? &d.harvest : id == "rail_weather" ? &d.railWeather : id == "camps" ? &d.camps : nullptr;
+        : id == "foreign" ? &d.foreign : id == "harvest" ? &d.harvest : id == "rail_weather" ? &d.railWeather : id == "camps" ? &d.camps
+        : id == "exports" ? &d.exports : id == "invisibles" ? &d.invisibles : id == "income" ? &d.income : nullptr;
     if (!c && id.rfind("route.", 0) == 0) { int r = d.route(std::string_view(id).substr(6)); if (r >= 0) c = &d.routes[size_t(r)].scale; }
     if (!c) return false;
     c->at.push_back({month, v});
@@ -99,6 +100,11 @@ bool event(Economy* e, Replay* r, const Data& d, const std::string& key, int64_t
         if (e && m >= 0) e->seize(Mat(m), v * 1000, from); else if (e && g >= 0) e->seize(g, v, from);
         return m >= 0 || g >= 0;
     }
+    if (a == "gain") {                                          // what a country brings: thousands of RM, or thousands of people
+        if (e) b == "exchange" ? e->gain(v) : e->join(b == "workers" ? v * 1000 : 0, b == "men" ? v * 1000 : 0, b == "trained" ? v * 1000 : 0);
+        return b == "exchange" || b == "workers" || b == "men" || b == "trained";
+    }
+    if (a == "war") { if (e) e->mobilise(); return true; }
     if (a == "bomb") {
         int p = pick(kPlantId, b), s = pick(kShopId, b);
         if (e && p >= 0 && p < kPlants) e->bomb(Plant(p), int(v)); else if (e && s >= 0) e->bomb(Shop(s), int(v));
@@ -162,7 +168,7 @@ bool patterns(const std::string& folder, const std::string& own, Data& d, Table&
         add(w.name, 1, 0);
         if (!missing.empty()) { error = t.where(i) + ": " + w.name + " has equipment the economy does not know: " + missing; return false; }
         w.need[Tractor] = int(t.number(i, "tractor")), w.need[Truck] = std::max(0, of->second[2] - w.need[Tractor]);
-        if (!real[size_t(w.type)]) {                            // the real ones take the place of ours
+        if (!real[size_t(w.type)] && w.from <= d.begins + 31) {  // the real ones take the place of ours; one that comes later stands beside it
             real[size_t(w.type)] = 1;
             std::erase_if(d.army, [&](auto& a) { return a.first == w.type; });
             d.patterns[size_t(w.type)] = w;
@@ -204,7 +210,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
         if (a == "foreign" && (n = pick(kPoolId, b)) >= 0) to = &d.foreignShare[n];
         if (a == "service" && (n = pick(kServiceId, b)) >= 0) to = &d.service[n];
         if (to) *to = v, given.push_back(to);
-        else if (dot == std::string::npos) d.tune.push_back({key, v});
+        else if (dot == std::string::npos || a == "war") d.tune.push_back({key, v});
         else return fail(t, i, "unknown key " + key);
     }
 
@@ -249,7 +255,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
         if (!t.at(i, "from").empty() && !readDate(t.at(i, "from"), r.from)) return fail(t, i, "bad date");
         if (!t.at(i, "until").empty() && !readDate(t.at(i, "until"), r.until)) return fail(t, i, "bad date");
         for (int k = 0; k < 12; ++k) r.month[k] = int64_t(std::llround(t.number(i, months[k]) * 1e6));
-        r.pay = int(t.number(i, "pay")), r.open = t.number(i, "open") != 0;
+        r.pay = int(t.number(i, "pay")), r.open = t.number(i, "open") != 0, r.price = int64_t(t.number(i, "price"));
         d.routes.push_back(r);
     }
 
@@ -263,7 +269,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
     if (!open("types.tsv")) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
         Type y;
-        y.id = t.at(i, "id"), y.name = t.at(i, "name"), y.men = int(t.number(i, "men")), y.horses = int(t.number(i, "horses")), y.weeks = int(t.number(i, "weeks")), y.division = t.number(i, "division") != 0, y.air = t.at(i, "service") == "air";
+        y.id = t.at(i, "id"), y.name = t.at(i, "name"), y.men = int(t.number(i, "men")), y.horses = int(t.number(i, "horses")), y.weeks = int(t.number(i, "weeks")), y.division = t.number(i, "division") != 0, y.wave = t.number(i, "wave") != 0, y.air = t.at(i, "service") == "air";
         std::istringstream in(t.at(i, "equipment"));
         for (std::string w; in >> w;) {
             size_t eq = w.find('=');
@@ -307,7 +313,10 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
         d.lands.push_back(l);
     }
 
-    if (!open("facts.tsv")) return false;
+    // The record of the war, and for a start before it that of the years between.
+    if (!open("")) return false;
+    for (const std::string& file : {start.empty() ? std::string() : folder + "/" + start + "/facts.tsv", folder + "/facts.tsv"}) if (!file.empty()) {
+    if (t = Table(); !t.read(file, error)) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
         int day;
         if (!readDate(t.at(i, "month"), day)) return fail(t, i, "bad date");
@@ -316,6 +325,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
         if (place >> x.lon >> x.lat) x.placed = true; else if (!t.at(i, "place").empty()) return fail(t, i, "place is not a longitude and a latitude");
         x.by = t.at(i, "by");
         d.facts.push_back(x);
+    }
     }
 
     for (int which = 0; which < 2; ++which) {
@@ -357,6 +367,12 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
     }
     if (!open("")) return false;
     std::stable_sort(f.others.lines.begin(), f.others.lines.end(), [](auto& a, auto& b) { return a.day < b.day; });
+
+    if (d.begins < 0) {                                         // rows "war.KEY" take the place of KEY with mobilisation
+        auto war = std::make_shared<Data>(d);
+        for (auto& x : war->tune) if (auto w = std::find_if(d.tune.begin(), d.tune.end(), [&](auto& y) { return y.first == "war." + x.first; }); w != d.tune.end()) x.second = w->second;
+        d.war = war;
+    }
 
     // A dry month names every figure the rules ask for, so that a missing one is an error here and not a silent zero.
     Economy e;

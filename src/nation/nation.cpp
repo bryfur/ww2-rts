@@ -141,6 +141,7 @@ void Economy::begin(std::shared_ptr<const Data> d) {
         formations_.push_back(f);
     }
     for (int p = 0; p < kPools; ++p) foreign_[p] = part(D.foreign(monthOf(D.begins)), D.foreignShare[p]);
+    if (D.begins < 0) peaceBegins();
 }
 
 int Economy::region(int plant) const {
@@ -301,7 +302,9 @@ void Economy::monthBegins() {
     }
     // Nobody under 17. The very young and those over 40 are half of them fit only for guards and offices.
     int64_t open = 0, frail = 0, asked = sum(policy.callup, kServices);
-    const int youngest = std::min(policy.youngest, date.year - 17);
+    int youngest = std::min(policy.youngest, date.year - 17);
+    // In peace a class is called up each October, when it is twenty or twenty-one: the men of the whole year at once.
+    if (peace_.on) asked = date.month == 10 ? asked * 12 : 0, youngest = date.year - 21;
     auto called_up = [&](size_t i) { return D.cohorts[i].born >= policy.oldest && D.cohorts[i].born <= youngest; };
     for (size_t i = 0; i < cohort_.size(); ++i) if (called_up(i)) open += cohort_[i], frail += D.cohorts[i].born > date.year - 19 || D.cohorts[i].born < date.year - 40 ? cohort_[i] : 0;
     int64_t give[kPools], from = 0;
@@ -316,13 +319,15 @@ void Economy::monthBegins() {
     for (size_t i = 0; i < cohort_.size() && open > 0; ++i) if (called_up(i)) cohort_[i] -= mul(called, cohort_[i], open);
     for (int p = 0; p < kPools; ++p) men_[p] -= mul(called, give[p], std::max<int64_t>(1, from));
     for (int s = 0; s < kServices; ++s) {
-        int64_t n = mul(called, policy.callup[s], std::max<int64_t>(1, asked));
+        int64_t n = mul(called, policy.callup[s], std::max<int64_t>(1, sum(policy.callup, kServices)));
         service_[s] += n;
         if (s != Army) continue;
         const int64_t fit = n - mul(now_.weak, n, std::max<int64_t>(1, called)) / 2, late = part(fit, pupils);
+        if (peace_.on) { ready_ += n; continue; }               // in peace recruits learn in the divisions they belong to
         training_[D.get("training_months") - 1] += fit - late, training_[5] += late;
     }
     now_.called = called;
+    if (peace_.on) peaceMonth(mul(called, policy.callup[Army], std::max<int64_t>(1, sum(policy.callup, kServices))));
     if (policy.comb > 0) {                                      // men and women alike, as they are found there; no more than there is work for
         const int64_t base = std::clamp<int64_t>(needBase() - workers(Base), 0, policy.comb / 2), arms = std::max<int64_t>(0, part(needFloor(), 1050) - workers(Arms));
         const int64_t n = std::min({policy.comb, workers(Civil) / 20, base + arms}), m = mul(n, men_[Civil], std::max<int64_t>(1, men_[Civil] + women_[Civil])), b = std::min(base, m);
@@ -340,6 +345,7 @@ void Economy::monthBegins() {
         int64_t crop = part(part(part(D.get("harvest"), D.harvest(date.year)), 400 + part(fields, 600)), fertiliser + D.get("nitrogen_to_powder"));
         crop = part(crop, 1000 - std::max<int64_t>(0, D.get("farm_diesel_least") - civilDiesel_) * D.get("farm_diesel_loss") / std::max<int64_t>(1, D.get("farm_diesel_least")));
         crop = part(crop, std::min(1000, region(kPlants)));     // fields are lost with the regions around them
+        crop = part(crop, peace_.people);
         stock_[Grain] += crop;
         now_.made[Grain] += crop;
     }
@@ -416,7 +422,7 @@ void Economy::materials(int dim) {
         auto& r = D.routes[i];
         if (!route_[i] || day_ < r.from || day_ >= r.until) continue;
         int64_t kg = part(r.month[date.month - 1], r.scale.at.empty() ? 1000 : r.scale(now_.month)) / dim;
-        kg = part(kg, 1000 - part(r.pay, 1000 - std::min(1000, paid_)));
+        kg = peace_.on ? part(kg, bought(r.mat)) : part(kg, 1000 - part(r.pay, 1000 - std::min(1000, paid_)));
         stock_[r.mat] += kg, now_.imported[r.mat] += kg;
     }
 
@@ -585,7 +591,7 @@ void Economy::fronts(const Demand& d, Supply& s, int dim) {
     const Data& D = *data;
     const int move = railShare_[LoadArmy];
     static const int lag[kFronts] = {6, 4, 8, 9, 1};            // days on the way; ours
-    auto ship = [&](int f, int what, int64_t n) { transit_[f][(day_ + lag[f]) % 16][what] += n; };
+    auto ship = [&](int f, int what, int64_t n) { transit_[f][(day_ + lag[f]) & 15][what] += n; };
 
     for (int c = 0; c < kShells; ++c) {
         int64_t want[kFronts], got[kFronts];
@@ -633,7 +639,7 @@ void Economy::fronts(const Demand& d, Supply& s, int dim) {
     int64_t flights = part(planes, D.get("sorties_per_plane")), asked = 0;
     for (auto& f : d.front) asked += f.fuel[0];
     for (int f = 0; f < kFronts; ++f) {
-        int64_t fuel = transit_[f][day_ % 16][kShells], n = std::min(fuel / std::max<int64_t>(1, D.get("avgas_per_sortie")), mul(flights, d.front[f].fuel[0], std::max<int64_t>(1, asked)));
+        int64_t fuel = transit_[f][day_ & 15][kShells], n = std::min(fuel / std::max<int64_t>(1, D.get("avgas_per_sortie")), mul(flights, d.front[f].fuel[0], std::max<int64_t>(1, asked)));
         int64_t w = std::max<int64_t>(1, sum(policy.air[f], kMissions));
         for (int m = 0; m < kMissions; ++m) s.front[f].sorties[m] = int32_t(mul(n, policy.air[f][m], w));
     }
@@ -672,7 +678,7 @@ void Economy::fronts(const Demand& d, Supply& s, int dim) {
 
     // What left some days ago arrives.
     for (int f = 0; f < kFronts; ++f) {
-        auto& t = transit_[f][day_ % 16];
+        auto& t = transit_[f][day_ & 15];
         for (int c = 0; c < kShells; ++c) s.front[f].shells[c] = t[c];
         for (int k = 0; k < 3; ++k) s.front[f].fuel[k] = t[kShells + k];
         s.front[f].men = t[kShells + 3];
@@ -703,7 +709,8 @@ void Economy::troops(const Demand&, Supply& s, int) {
         const Pattern& w = D.patterns[size_t(f.pattern)];
         if (f.stage == Formation::Field && day_ % 5 == 0 && f.trained < t.weeks * 7) ++f.trained;    // what the front teaches, at a price: see Replay
         if (f.stage != Formation::Forming && f.stage != Formation::Refit) continue;
-        int64_t men = std::max<int64_t>(0, std::min<int64_t>({w.men - f.men, t.air ? w.men : std::max<int64_t>(0, ready_ - menKept) / 3, std::max(1, w.men / 10)}));
+        const bool stored = peace_.on && t.wave;
+        int64_t men = stored ? 0 : std::max<int64_t>(0, std::min<int64_t>({w.men - f.men, t.air ? w.men : std::max<int64_t>(0, ready_ - menKept) / 3, std::max(1, w.men / 10)}));
         f.men += int32_t(men);
         if (!t.air) ready_ -= men;
         int64_t need = 0, have = 0;                             // counted in marks, so that a tank weighs more than a rifle
@@ -723,7 +730,7 @@ void Economy::troops(const Demand&, Supply& s, int) {
         bool fit = f.trained >= days && arms >= (f.trained >= days * 3 / 2 ? 600 : 850);
         if (policy.half && f.trained * 2 >= days && arms >= 450) fit = true;
         f.quality = arms;                                       // while it waits: how far it is armed
-        if (!fit) continue;
+        if (!fit || stored) continue;
         f.quality = int32_t(mul(std::min(1000, 1000 * f.trained / std::max(1, days)), 400 + part(arms, 600), 1000));
         f.stage = Formation::Field, f.since = day_;
         if (!t.air) field_ += f.men;
@@ -787,7 +794,7 @@ Supply Economy::day(const Demand& demand) {
     troops(demand, s, dim);
     // Bread: the grain in the barns is spread over the days to the next harvest.
     // Foreign workers and prisoners are given less than Germans, the forces more: both on top of the people of 1939.
-    int64_t need = data->get("grain_need") / dim, days = std::max(15, dayOf({date.year + (date.month >= 8), 8, 10}) - day_);
+    int64_t need = part(data->get("grain_need"), peace_.people) / dim, days = std::max(15, dayOf({date.year + (date.month >= 8), 8, 10}) - day_);
     need += (part(sum(foreign_, kPools), data->get("foreign_food")) + part(sum(service_, kServices), data->get("forces_food"))) * data->get("grain_head") / dim;
     now_.mouths += need;
     int64_t daily = 0;                                          // what goes on coming in need not be kept in the barns
@@ -825,6 +832,8 @@ void Economy::monthEnds() {
     // How people live: food, what the shops and craftsmen can offer, warmth, and getting about.
     int64_t trades = std::min<int64_t>(1000, mul(1000, workers(Civil), D.get("civil_workers")));
     int64_t c = part(ration_, 400) + part(std::min<int64_t>(1000, civilGoods_), 200) + part(trades, 250) + part(homeCoal_, 100) + part(std::min<int64_t>(1000, (civilPetrol_ + civilDiesel_) / 2), 50);
+    // In peace much of what people eat and wear is bought abroad, and who has no work lives on little.
+    if (peace_.on) c -= part(1000 - peace_.got[FromFood], 250) + part(1000 - peace_.got[FromFibres], 200) + mul(peace_.idle, 1, 60000);
     comfort_ = int32_t(std::clamp<int64_t>(c, 0, 1000));
     fill(now_);
     months_.push_back(now_);
@@ -843,6 +852,8 @@ void Economy::fill(Month& m) const {
     std::copy(service_, service_ + kServices, m.service);
     m.railWant /= 1000, m.railDone /= 1000, m.ration = ration_, m.comfort = comfort_, m.machines = int32_t(machines_), m.stores = int32_t(stores_);
     m.hands[0] = needFloor(), m.hands[1] = needBase();
+    m.earned = peace_.on ? peace_.earned : 0, m.exchange = peace_.exchange, m.idle = peace_.idle, m.reserve = peace_.reserve, m.outlay = peace_.outlay, m.debt = peace_.debt, m.prices = peace_.prices;
+    std::copy(peace_.spent, peace_.spent + kAbroad, m.spent), std::copy(peace_.want, peace_.want + kAbroad, m.wanted);
     m.lootedWagons = looted_[0], m.lootedLocomotives = looted_[1];
     m.seizedWorks = 0;
     for (size_t r = 0; r < work_.size() && r < 63; ++r) if (!D.regions[r].taken.empty() && work_[r] >= 50) m.seizedWorks |= int64_t(1) << r;
@@ -1032,6 +1043,7 @@ template <class A> void Economy::visit(A& a) {
     all(day_, stock_, use_, shells_, capacity_, coming_, floor_, floorComing_, tooled_, tooling_, made_, depot_, fielded_, building_, repair_, bombed_, bombedShop_);
     all(men_, women_, foreign_, green_, service_, training_, ready_, hospital_, field_, railShare_, power_, comfort_, ration_, paid_, wagons_, locomotives_);
     all(homeCoal_, civilGoods_, civilPetrol_, civilDiesel_, machines_, stores_, transit_, raised_, looted_, onLeave_);
+    a.raw(&peace_, 1);
     a.list(held_), a.list(work_), a.list(route_), a.list(cohort_);
     std::vector<int64_t> flat;                                  // what has gaps goes out number by number
     for (auto& x : ::nation::list(policy, *data)) flat.push_back(x.second);
@@ -1089,6 +1101,7 @@ bool Economy::load(const std::vector<uint8_t>& bytes, std::shared_ptr<const Data
     uint64_t key = 0;
     if (r.raw(&key, 1); !r.ok || key != tables(*e.data)) return false;
     e.visit(r), r.list(e.months_), r.raw(&e.now_, 1);
+    if (!e.peace_.on && e.data->war) e.data = e.data->war;
     if (!r.ok || r.at != bytes.size() || e.held_.size() != e.data->regions.size() || e.route_.size() != e.data->routes.size() || e.cohort_.size() != e.data->cohorts.size()) return false;
     *this = std::move(e);
     return true;
@@ -1130,6 +1143,9 @@ template <class F> void walk(Policy& p, const Data& d, F&& f) {
     f("cadre", cadre, 0, 1), p.cadre = cadre != 0;
     f("olds", p.olds, 0, 1000);
     f("urgent", p.urgent, 0, (1 << kProgrammes) - 1);
+    static const char* const abroad[kAbroad] = {"metals", "oil", "food", "fibres", "rest"};
+    for (int i = 0; i < kAbroad; ++i) f(std::string("abroad.") + abroad[i], p.abroad[i], 0, kMost);
+    f("term", p.term, 6, 36);
 }
 }  // namespace
 bool set(Policy& p, const Data& d, std::string_view key, int64_t value) {

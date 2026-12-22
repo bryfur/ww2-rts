@@ -2,6 +2,8 @@
 #include "nation/compare.hpp"
 #include <cmath>
 #include <cstdio>
+#include <numeric>
+#include <tuple>
 #include <fstream>
 #include <set>
 #include <sstream>
@@ -470,6 +472,55 @@ int main(int, char** argv) {
         check(w.name == "German infantry division, 1st wave" && w.need[Rifle] == 12528 && w.need[FieldGun] == 36 && w.need[HeavyHowitzer] == 12 && w.need[MachineGun] == 487, "the first wave by its companies");
         check(D.patterns[size_t(D.pattern(D.type("landwehr"), 5))].name == "German infantry division, 5th and 6th wave", "a later pattern from its day on");
         for (auto& q : D.patterns) check(q.men > 0, "a pattern without men");
+    }
+
+    // A start in peace. History's decisions of 1936 to 1939 lead, by the rules, to something like the Germany of 1 September 1939; other
+    // decisions lead elsewhere; and the same economy goes on into the war.
+    {
+        Files p;
+        std::string why;
+        check(load(folder, p, why, "1936-01-01"), "the files of 1936: " + why);
+        const Data& D = *p.data;
+        const int war = dayOf({1939, 9, 2});
+        const Economy e = run(p, war), start = run(f, 1);
+        check(e.month(monthOf(D.begins)) && e.months().size() == 44, "44 months of peace");
+        auto sum = [&](const Economy& x, const char* id, int year) { double v = 0, s = 0; for (int m = 1; m <= 12; ++m) value(x, *x.month(monthOf(dayOf({year, m, 1}))), id, v), s += v; return s; };
+        for (auto& [id, year, what, off] : std::vector<std::tuple<const char*, int, double, double>>{{"steel", 1936, 18756, .10}, {"steel", 1937, 19356, .10}, {"steel", 1938, 22660, .10}, {"exports", 1936, 4768, .10}, {"exports", 1937, 5911, .10}, {"exports", 1938, 5257, .10},
+            {"imports", 1936, 4218, .10}, {"imports", 1937, 5468, .10}, {"imports", 1938, 5449, .10}, {"outlay", 1936, 9000, .20}, {"outlay", 1937, 10850, .20}, {"outlay", 1938, 15500, .20}, {"aircraft", 1936, 5112, .20}, {"aircraft", 1937, 5606, .20}, {"imported.ore", 1938, 10365, .15}})
+            check(std::fabs(sum(e, id, year) / what - 1) < off, std::string(id) + say(" of %.0f", year) + say(": %.0f, was %.0f", sum(e, id, year), what));
+        auto at = [&](const Economy& x, const char* id) { double v = 0; value(x, x.months().back(), id, v); return v; };
+        const Month then = start.now(), now = e.now();
+        std::printf("September 1939 out of 1936, beside the start of the war: army %.2f and %.2f million, divisions %d and %d, steel %.0f and %.0f kt a month, shells %.0f and %.0f kt.\n", double(now.service[Army]) / 1e6, double(then.service[Army]) / 1e6, now.divisions, then.divisions,
+            at(e, "steel"), double(start.data->capacity[Steelworks]) / 1e6, at(e, "shells"), double(std::accumulate(std::begin(then.shellStock), std::end(then.shellStock), int64_t(0))) / 1e6);
+        check(!e.peace() && std::fabs(double(now.service[Army]) / double(then.service[Army]) - 1) < .2 && std::abs(now.divisions - then.divisions) < 15, "the army that mobilises is about that of history");
+        double debt = 0, idle = 0;
+        value(e, *e.month(monthOf(dayOf({1938, 3, 1}))), "debt", debt), value(e, *e.month(monthOf(dayOf({1936, 1, 1}))), "idle", idle);
+        check(debt > 7 && debt < 14, say("owed by March 1938, thousand million: %.1f; bills of Mefo for 12 were out", debt));
+        check(idle > 2 && at(e, "idle") < .1, "work for all by the war");
+        // No exports, no imports. Metals alone, and people feel it. No army, no divisions.
+        auto other = [&](Keys keys, int until) { return run(p, until, [&](Economy& x) { for (auto& k : keys) set(x.policy, D, k.first, k.second); }); };
+        const int late = dayOf({1938, 1, 2});
+        const Economy base = run(p, late), none = other({{"steel.export", 0}}, late), metals = other({{"abroad.metals", 900}, {"abroad.oil", 1}, {"abroad.food", 1}, {"abroad.fibres", 1}, {"abroad.rest", 900}}, late), few = other({{"callup.army", 1000}}, late);
+        check(sum(none, "imports", 1937) < sum(base, "imports", 1937) * .7, say("without exports: imports %.0f, not %.0f", sum(none, "imports", 1937), sum(base, "imports", 1937)));
+        check(sum(metals, "comfort", 1936) < sum(base, "comfort", 1936) - 12 * 8, say("metals and machines first: life %.0f, not %.0f", sum(metals, "comfort", 1936) / 12, sum(base, "comfort", 1936) / 12));
+        check(few.strength(Army) < base.strength(Army) - 200000, "who calls up nobody has a small army");
+        // Every month has its record, and the reckoning of a war that began here knows them.
+        std::set<int> told;
+        for (auto& x : D.facts) if (x.by.empty()) told.insert(x.month);
+        for (int m = monthOf(D.begins); m < 0; ++m) check(told.count(m), "nothing is told of " + monthName(m));
+        for (auto& x : f.data->facts) check(x.month >= 0, "the war's record begins with the war");
+        // Saved in peace and after mobilisation.
+        for (const Economy* x : {&base, &e}) {
+            Economy l;
+            check(l.load(x->save(), p.data) && l.hash() == x->hash(), "an economy of 1936 is saved");
+            Economy a = *x;
+            for (int i = 0; i < 40; ++i) a.day({}), l.day({});
+            check(a.hash() == l.hash(), "and goes on the same");
+        }
+        // The war after it. Not fitted: the shares are those that were found for the other start.
+        const Economy on = run(p, dayOf({1943, 1, 1})), old = run(f, dayOf({1943, 1, 1}));
+        for (const char* id : {"steel", "ammo", "tanks", "aircraft"}) std::printf("%s of 1940 and 1942 out of 1936, against the war's own start: %.0f and %.0f per cent.\n", id, 100 * sum(on, id, 1940) / sum(old, id, 1940), 100 * sum(on, id, 1942) / sum(old, id, 1942));
+        check(sum(on, "steel", 1942) > sum(old, "steel", 1942) * .6, "the works go on in the war");
     }
 
     // The other powers.

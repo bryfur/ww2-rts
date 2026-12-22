@@ -48,6 +48,14 @@ bool value(const Economy& e, const Month& m, const std::string& s, double& v) {
     else if (s == "comfort") v = m.comfort;
     else if (s == "ration") v = m.ration;
     else if (s == "food.taken") { for (int64_t x : m.food) v += double(x) / 1e6; }
+    else if (s == "idle") v = double(m.idle) / 1e6;
+    else if (s == "reserve") v = double(m.reserve) / 1e6;
+    else if (s == "exports") v = double(m.earned) / 1e3;
+    else if (s == "imports") { for (int64_t x : m.spent) v += double(x) / 1e3; }
+    else if (s == "exchange") v = double(m.exchange) / 1e3;
+    else if (s == "outlay") v = double(m.outlay) / 1e3;
+    else if (s == "debt") v = double(m.debt) / 1e6;
+    else if (s == "prices") v = double(m.prices) / 10;
     else if (s == "divisions") v = m.divisions;
     else if (s == "power") v = m.power;
     else if (s == "manned") v = m.manned / 10.0;

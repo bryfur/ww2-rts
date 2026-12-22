@@ -1,0 +1,17 @@
+# Kinds of division, as in ../types.tsv, and how many there are on 1 January 1936.
+# wave: 1 for divisions that in peace are only weapons in a store and names on a list; the reserve fills them at mobilisation.
+id	name	men	horses	weeks	equipment	start	division	service	becomes	wave	source	note
+infantry	Infantry division	17000	5000	16	rifle=12000 mg=420 mortar=60 infantry_gun=20 at_gun=36 field_gun=24 heavy_howitzer=12 truck=430 tractor=20	24	1	army		0	OOB	As data/oob/division_types_1936.tsv has them; small arms ours
+reserve	Infantry division, reservists	15300	4600	11	rifle=11200 mg=440 mortar=120 infantry_gun=22 at_gun=70 field_gun=36 heavy_howitzer=12 truck=490 tractor=10	0	1	army		1	OOB	Second, fourth, seventh and eighth waves
+landwehr	Infantry division, older men	17500	5900	10	rifle=12800 mg=420 mortar=60 infantry_gun=18 at_gun=65 field_gun=36 heavy_howitzer=12 truck=230	0	1	army		1	OOB	Third, fifth and sixth waves: few lorries, many horses
+static	Division for guard duty	12000	1600	9	rifle=8800 mg=280 mortar=70 at_gun=14 field_gun=30 truck=130	0	1	army		1	OOB	Ninth, thirteenth to fifteenth waves
+mountain	Mountain division	14500	4000	20	rifle=12500 mg=430 mortar=120 infantry_gun=24 at_gun=60 field_gun=16 heavy_howitzer=8 truck=520 tractor=20	0	1	army		0	WP_WELLE	
+motor	Motorised division	16445	0	22	rifle=10500 mg=480 mortar=120 infantry_gun=24 at_gun=72 field_gun=36 heavy_howitzer=12 truck=1690 tractor=110 carrier=30	0	1	army		0	WP_WELLE	
+light	Light division	10800	0	22	rifle=7000 mg=460 mortar=60 infantry_gun=20 at_gun=54 field_gun=24 truck=1300 tractor=80 carrier=100 light_tank=70 medium_tank=20	0	1	army	panzer	0	WP_WELLE	All four became Panzer divisions after Poland
+panzer	Panzer division	12000	0	26	rifle=5500 mg=350 mortar=30 at_gun=36 field_gun=24 truck=1400 tractor=100 carrier=60 light_tank=290	3	1	army		0	OOB	As data/oob/division_types_1936.tsv has them; small arms ours
+panzer41	Panzer division, 1941	13600	0	26	rifle=9500 mg=640 mortar=80 infantry_gun=20 at_gun=54 field_gun=24 heavy_howitzer=12 truck=1950 tractor=170 carrier=180 light_tank=55 medium_tank=85 support_tank=22	0	1	army		0	ours	More infantry, fewer but heavier tanks
+assault	Assault gun battalion	620	0	16	rifle=400 mg=30 truck=90 tractor=8 carrier=12 assault_gun=20	0	0	army		0	ours	
+hvytank	Heavy tank battalion	1000	0	18	rifle=600 mg=60 truck=130 tractor=16 heavy_tank=45	0	0	army		0	ours	
+flak	Anti-aircraft brigade	6000	0	14	rifle=4000 mg=60 flak_light=180 flak_heavy=96 truck=350 tractor=60	3	0	air		0	ours	Air force; stands for all its anti-aircraft regiments
+corps	Corps and army troops	14000	2200	14	rifle=8000 mg=200 mortar=20 field_gun=18 heavy_howitzer=30 siege_gun=30 at_gun=30 truck=1400 tractor=90	6	0	army		0	ours	Heavy artillery, engineers, supply columns
+garrison	Security division	9500	900	10	rifle=7500 mg=180 mortar=30 at_gun=12 field_gun=12 truck=180	0	1	army		0	ours	For the rear of the army in the east. These divisions took part in the murder of Jews and other civilians there (USHMM_CTX), so they are raised as history had it and stand on no dial

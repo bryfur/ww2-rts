@@ -54,6 +54,8 @@ extern const char* const kFrontName[kFronts];
 extern const char* const kKindName[kKinds];
 extern const char* const kLoadName[kLoads];
 extern const char* const kMissionName[kMissions];
+enum Abroad : uint8_t { FromMetals, FromOil, FromFood, FromFibres, FromRest, kAbroad };        // what foreign exchange is spent on in peace
+extern const char* const kAbroadName[kAbroad];
 
 // ---- What never changes: data/nation/*.tsv --------------------------------------------------------------------
 struct Curve {                                  // a value for each month, straight lines between the given ones
@@ -77,9 +79,10 @@ struct Region { std::string id, name; int share[kPlants + 1] = {}; int held = 0;
 struct Route {                                  // one good from one country, by one way
     std::string id, name;
     Mat mat = Ore;
-    int from = 0, until = 1 << 20;
+    int from = -(1 << 20), until = 1 << 20;
     int64_t month[12] = {};                     // kilograms a month, January first
     Curve scale;                                // thousandths of that, by month
+    int64_t price = 0;                          // Reichsmark a tonne, in foreign exchange; only a start in peace needs it
     int pay = 0;                                // thousandths that fail when exports of steel and coal fall short
     bool open = true;
 };
@@ -89,6 +92,7 @@ struct Type {                                   // establishment of a division
     bool division = true;                       // false for bodies that are not counted as divisions
     bool air = false;                           // manned by the air force
     int need[kKinds] = {};
+    bool wave = false;                          // in peace it is only weapons in a store and a list of names
     int becomes = -1;                           // what it can be turned into, with its men and weapons
 };
 // What a division of a kind consists of, from a day on. The real ones are taken apart to the last company in data/oob/structure.tsv, so
@@ -106,6 +110,7 @@ struct Cohort { int born; int64_t men; };       // men of military age and fitne
 constexpr int kLands = 4, kHarvests = 6;
 struct Land { std::string name; int region = -1; int64_t month[kHarvests] = {}; };       // region: taken as far as this one is held
 struct Data {
+    std::shared_ptr<const Data> war;            // of a start in peace: the same with the figures that hold once war has come
     int begins = 0;                             // the day the files describe: 0 for the war, before it for a start in peace
     std::vector<Land> lands;
     std::vector<Design> designs;
@@ -118,6 +123,7 @@ struct Data {
     std::vector<std::string> robbed;            // whose goods are seized: Economy::seize() names one by its place here
     std::vector<Pipeline> pipeline;
     std::vector<Cohort> cohorts;
+    Curve exports, invisibles, income;          // before the war, thousands of Reichsmark a month: what exports earn, what debts and services take, what the state has for its forces
     Curve productivity, copperShell, copperArms, steelShell, foreign, harvest, railWeather, camps;    // camps: prisoners held, for the report alone
     int64_t stock[kMats] = {}, shells[kShells] = {}, capacity[kPlants] = {}, floor[kShops] = {};
     int64_t men[kPools] = {}, women[kPools] = {}, foreignShare[kPools] = {};
@@ -156,6 +162,8 @@ struct Policy {
     int64_t disband[16] = {};
     int64_t convert[16] = {};                   // divisions of this type to turn into Type::becomes
     int urgent = 0;                             // programmes that go before all others: bits by Programme
+    int abroad[kAbroad] = {30, 5, 35, 25, 5};    // shares of foreign exchange, before the war
+    int term = 12;                              // months a recruit serves, before the war
     int olds = 0;                               // thousandths of what the field army lacks that is kept back from new divisions
     bool cadre = false;                         // a new division gets a tenth of its men from old ones: it learns faster, they lose their best
     bool half = false;                          // send divisions to the front before training is finished
@@ -220,6 +228,8 @@ struct Month {                                  // the books of one month, the s
     int64_t lootedWagons = 0, lootedLocomotives = 0;            // since the war began
     int64_t occupied[kPlants] = {};             // thousandths of the capacity that stands in works taken from others
     int64_t food[kLands] = {}, mouths = 0;     // taken from others this month, by Data::lands; what Germany, its forces and its workers would eat
+    int64_t earned = 0, spent[kAbroad] = {}, wanted[kAbroad] = {}, exchange = 0;            // before the war: foreign exchange, thousands of Reichsmark
+    int64_t idle = 0, reserve = 0, outlay = 0, debt = 0, prices = 0;        // men without work; trained men at home; what the forces cost and what is owed for them, thousands of RM
     int64_t seizedWorks = 0;                    // those regions at work, by bits
     Limit tightest(Shop s) const;
     Limit tightestPlant(Plant p) const;
@@ -258,6 +268,12 @@ public:
     int daysLeft(int formation) const;          // of drill before it can be ready, if men and weapons come in time; 0: it is in the field
     void lose(int formation) { formations_[size_t(formation)].stage = Formation::Gone; }
     void disband(int formation);                // its men and weapons go back to the depots
+    int64_t mobilise();                         // the reserve is called up and peace is over; returns the men
+    bool peace() const { return peace_.on != 0; }
+    int64_t idle() const { return peace_.idle; }
+    int64_t reserve() const { return peace_.reserve; }
+    void gain(int64_t exchange) { peace_.exchange += exchange; }            // gold and foreign exchange that comes with a country, thousands of RM
+    void join(int64_t workers, int64_t idle, int64_t trained);              // the people who come with it: at work, without work, soldiers
     void furlough(int64_t men);                 // soldiers of the field army sent home to work; negative: called back
 
     // To read.
@@ -337,6 +353,15 @@ private:
     int64_t field_ = 0;
     int32_t raised_[16] = {};
     int64_t cadre_ = 0;                         // on their way out of the old divisions; none is left when a day is over
+    struct Peace {                              // peace.cpp; all of it nothing in a war
+        int64_t on = 0, idle = 0, reserve = 0, exchange = 0, earned = 0, prices = 1000, outlay = 0, debt = 0, people = 1000;      // people: thousandths of those the start had; more when a country is annexed
+        int64_t got[kAbroad] = {}, want[kAbroad] = {}, spent[kAbroad] = {};
+        int64_t term[48] = {};                  // recruits by the months they have served
+    } peace_;
+    void peaceBegins();
+    void peaceMonth(int64_t called);
+    void wishes(int64_t (&want)[kAbroad]) const;
+    int64_t bought(Mat m) const;
     int64_t looted_[2] = {}, onLeave_ = 0;
     Month now_;
     std::vector<Month> months_;

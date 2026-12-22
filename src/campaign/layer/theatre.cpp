@@ -135,10 +135,10 @@ void Theatre::update(View& v, Game& g) {
     while (war_->hour < due && (jump || std::chrono::steady_clock::now() < until)) war_->step();
     battles(v, g);
     sighted(), g.everything = all_;
-    stage_.update(v, g, *war_, [&](int i) {                     // what one may see of them: ours and neutrals; of an enemy, those who are where he is reported
+    stage_.update(v, g, *war_, [&](int i) {                     // what may be known of their companies: all of ours and our allies'; of an enemy only if he is where he is reported; of a country at peace with us nothing, it has its counter on the map
         const Unit& u = war_->units[size_t(i)];
-        if (all_ || war_->friends(player_, u.nation) || !war_->enemies(player_, u.nation)) return 1000;
-        return seen_[size_t(i)].unit >= 0 && war_->ground->apart(seen_[size_t(i)].cell, u.cell) == 0 ? 1000 : 0;
+        if (all_ || war_->friends(player_, u.nation)) return 1000;
+        return war_->enemies(player_, u.nation) && seen_[size_t(i)].unit >= 0 && war_->ground->apart(seen_[size_t(i)].cell, u.cell) == 0 ? 1000 : 0;
     });
     if (version_ != war_->version || version_ < 0) version_ = war_->version, owners(v), fronts();
 }

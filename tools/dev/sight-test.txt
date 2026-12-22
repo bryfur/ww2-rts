@@ -1,8 +1,17 @@
-# At five in the morning of 1 September, in the mist: nobody of the enemy's outside the battle is shown whom our side does not see.
-# For ww2 --advance 15 --play. "look" takes a company's name, the distance and the angles.
+# Who may be seen outside a battle: before the war nobody but our own, after it only whom one of ours can see. In the mist of
+# 1 September, near Mokra. For ww2 --play. With WW2_SEE_ALL=1 it has to fail, or it looks at nothing.
+look 1./AA_7 9000 0 20 0 0
+unseen none
+shot sight-eve
+look 1./AA_7 20000 0 0 0 0
+unseen none
+pace 60
+until 05:40
+pace 0
 look 1./AA_7 9000 0 20 0 0
 wait 1
 unseen
+shot sight-war
 look 1./AA_7 20000 0 0 0 0
 wait 1
 unseen

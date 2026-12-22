@@ -11,7 +11,11 @@ struct Moment {
     double ox, oy;                              // the battle's corner on the map
     float f;                                    // share of the minute
     double t;                                   // game time in seconds
-    float stretch;                              // game seconds in one second on screen
+    const app::Reel* reel;                      // seconds on screen: everything with an age or a beat runs by this
+    float hurry;                                // game seconds in one on screen, over how much larger than life things are drawn here
+    float people = 1;                           // 0 when the clock runs so fast that counters stand for men and vehicles, 1 when they are drawn
+    // Seconds on screen since a minute of the game's clock.
+    float since(double minute) const { return float(reel->since(minute * 60)); }
     float planes[5][4];
     bool sees(float x, float y, float z, float r) const {       // from the eye
         for (auto& p : planes) if (p[0] * x + p[1] * y + p[2] * z + p[3] < -r * std::sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2])) return false;
@@ -22,6 +26,9 @@ Moment momentOf(const app::View& v, const app::Game& g);
 // Small things are drawn larger from further away, or nobody would see them; and shrink to nothing where counters take over.
 inline float drawnSize(float d) { return std::clamp(std::sqrt(std::max(d, 1.0f) / 190), 1.0f, 3.2f); }
 constexpr float kFigureReach = 7200;
+// Beyond this much hurry a man at an attack's pace seems to run faster than any man can, and is a counter instead. With the
+// brake on that never happens below 2.4 km, where the pace reaches twenty. [invented]
+constexpr float kTooFast = 6.4f;
 // How much of a company the player sees: 0 none, 1 all of it.
 float known(const app::Game& g, int company, float f);
 
@@ -40,7 +47,7 @@ private:
     struct Figure { float x, y, z, yaw; uint32_t up, pose; float scale; uint32_t tint; float travel = 0; };
     void add(Model m, float dist, const Figure& f);
     void draw(app::View& v, Field& field, const Moment& m, Track& t, uint32_t seed, float share);
-    void aircraft(app::View& v, app::Game& g, Field& field, const Moment& m);
+    void aircraft(app::View& v, Field& field, const Moment& m);
     float ground(const app::View& v, const Moment& m, float x, float y) const { return v.terrain.groundAt(m.ox + x, m.oy + y); }
     void slope(const app::View& v, const Moment& m, float x, float y, float r, float& nx, float& ny) const;
     static uint32_t frameOf(uint8_t clip, float phase) { return uint32_t(clip) * kFrames + uint32_t(phase * kFrames) % kFrames; }

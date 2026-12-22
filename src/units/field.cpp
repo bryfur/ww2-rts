@@ -264,10 +264,44 @@ void Field::layout(Track& t, const Stance& s, uint32_t seed, int memory) {
     }
 }
 
-const std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
+// How much longer than natural a move takes, so that a man never seems to run faster than about 3.7 m/s [invented].
+static float drawnOut(const Item& it, float hurry) {
+    const float bears = man(it.model) ? 1.15f : it.role == Item::Mount || it.role == Item::Team ? 1.7f : 2.4f;       // natural speeds are 3.2, 3 and 4 m/s
+    return std::max(1.0f, hurry / bears);
+}
+static void timing(Body& o, float longer) {
+    if (o.timing == Body::Whole) return;
+    if (o.timing == Body::Settle) { o.dt = std::min(1.0f, o.need * longer), o.t0 = o.lot * (1 - o.dt) * 0.6f; return; }
+    const float half = o.lot >= 0.5f ? 1.0f : 0.0f, luck = o.lot * 2 - half;            // one half of the men runs while the other fires
+    o.dt = std::min(0.84f, o.need * longer);
+    o.t0 = o.dt <= 0.5f ? half * 0.5f + luck * (0.5f - o.dt) : half * (1 - o.dt);
+}
+bool Field::retime(Track& t, float f) {
+    if (t.cached != tick || std::fabs(hurry / t.brisk - 1) < 0.12f) return false;
+    t.brisk = hurry;
+    bool any = false;
+    for (size_t k = 0; k < t.bodies.size(); ++k) {
+        Body& o = t.bodies[k];
+        if (o.timing == Body::Whole || t.out[k] == Track::Going || f >= o.t0 + o.dt) continue;       // where a man will fall is settled
+        const float longer = drawnOut(t.cast->items[k], hurry), t0 = o.t0, dt = o.dt;
+        timing(o, longer);
+        if (f <= t0) o.t0 = std::max(o.t0, f), o.dt = std::min(o.dt, 1 - o.t0);         // has not set out yet
+        else {
+            const float u = (f - t0) / dt, rest = std::min(o.need * longer * (1 - u), 0.98f - f);
+            if (rest < 0.01f) { o.t0 = t0, o.dt = dt; continue; }
+            o.dt = rest / (1 - u), o.t0 = f - u * o.dt;
+        }
+        any = true;
+    }
+    if (any) t.retimed = f;
+    return any;
+}
+
+std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
     if (t.cached == tick && (t.tiles == land.tiles() || t.cast->travel == Travel::Rail)) return t.bodies;
     const bool fresh = t.cached != tick;
     if (t.tiles != land.tiles()) for (auto& k : t.kept) k.clear();
+    if (fresh) t.brisk = hurry, t.retimed = 0;
     t.cached = tick, t.tiles = land.tiles(), t.routes.clear();
     const int m = tick % 3;
     layout(t, t.s[0], seed, (m + 1) % 3), p0_.swap(places_);
@@ -285,8 +319,9 @@ const std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
         const float gone = !fresh ? o.gone : std::fmod(o.gone + hyp(o.x1 + o.ox1 - o.x0 - o.ox0, o.y1 + o.oy1 - o.y0 - o.oy0), 4000.0f);
         const float far = hyp(q.x + q.ox - p.x - p.ox, q.y + q.oy - p.y - p.oy), was = hyp(p.x + p.ox - z.x - z.ox, p.y + p.oy - z.y - z.oy);
         const bool moving = far > 0.6f, animal = it.role == Item::Mount || it.role == Item::Team, foot = man(it.model);
+        const Body last = o;
         o = {p.x, p.y, q.x, q.y, p.ox, p.oy, q.ox, q.oy, 0, 0, 0, 0, 1, 0, 0, 0, p.hide, q.hide, false, false, false};
-        o.gone = gone;
+        o.gone = gone, o.stride = last.stride, o.roll = last.roll, o.way = fresh ? 0 : last.way;
         o.hm = moving ? std::atan2(q.y + q.oy - p.y - p.oy, q.x + q.ox - p.x - p.ox) : q.h;
         o.h0 = a.moving && was > 0.6f ? std::atan2(p.y + p.oy - z.y - z.oy, p.x + p.ox - z.x - z.ox) : p.h;
         o.h1 = b.moving && moving ? o.hm : q.h;
@@ -297,10 +332,12 @@ const std::vector<Body>& Field::bodies(Track& t, uint32_t seed) {
         // Marching goes on all through the minute. Changing places takes as long as it takes, and under fire men rush by turns.
         if (moving && !(a.form == Column && b.form == Column)) {
             const float pace = foot ? (b.alert || b.fleeing ? 3.2f : 1.5f) : animal ? 3.0f : 4.0f, need = std::clamp(far / (pace * 60), 0.04f, 1.0f);
-            if (b.assault && b.moving && foot && b.suppression > 60) o.dt = std::min(0.5f, std::max(0.2f, need)), o.t0 = (it.index % 2 ? 0.5f : 0.0f) + chance(h) * (0.5f - o.dt);
-            else if (!b.moving) o.dt = need, o.t0 = chance(h) * (1 - need) * 0.6f;
+            if (b.assault && b.moving && foot && b.suppression > 60) o.timing = Body::Bounds, o.need = std::min(0.5f, std::max(0.2f, need)), o.lot = (it.index % 2 ? 0.5f : 0.0f) + chance(h) * 0.499f;
+            else if (!b.moving) o.timing = Body::Settle, o.need = need, o.lot = chance(h);
+            timing(o, drawnOut(it, t.brisk));
+            if (!fresh) o.t0 = last.t0, o.dt = last.dt;         // only the land has changed
         }
-        if (t.late > 0) o.t0 = t.late, o.dt = 1 - t.late;
+        if (t.late > 0) o.timing = Body::Whole, o.t0 = t.late, o.dt = 1 - t.late;
         const bool cycle = c.travel == Travel::Cycle;
         if (foot) {
             const uint8_t seat = it.seat != kClips ? it.seat : uint8_t(cycle ? Drive : Stand);
@@ -327,7 +364,7 @@ void Field::at(const Track& t, size_t item, float f, float size, float& x, float
     const float bx = b.x0 + (b.x1 - b.x0) * u, by = b.y0 + (b.y1 - b.y0) * u;
     x = bx + (b.ox0 + (b.ox1 - b.ox0) * u) * size, y = by + (b.oy0 + (b.oy1 - b.oy0) * u) * size;
     const float dx = b.x1 + b.ox1 - b.x0 - b.ox0, dy = b.y1 + b.oy1 - b.y0 - b.oy0, far = hyp(dx, dy);
-    moving = far > 0.6f && (u > 0 || b.t0 == 0) && (u < 1 || b.t0 + b.dt >= 1);
+    moving = far > 0.6f && (u > 0 || b.t0 <= 0) && (u < 1 || b.t0 + b.dt >= 1);
     const float into = std::clamp((f - b.t0) / 0.12f, 0.0f, 1.0f), done = std::clamp((f - b.t0 - b.dt) / 0.06f, 0.0f, 1.0f);
     h = turnBy(turnBy(b.h0, b.hm, into), b.h1, done);
     if (b.route >= 0) {                                         // weaving between trees, round houses
@@ -650,6 +687,7 @@ void Field::place(const sim::Battle& now, int i) {
     for (uint32_t q = v.first[size_t(i)]; q < v.first[size_t(i) + 1]; ++q) {
         Round& r = v.shots[q];
         const float f = r.s.at / 60;
+        if (r.item >= 0 && f <= t.retimed) continue;            // fired already
         const auto& can = who[r.s.vehicle][std::clamp<int>(r.s.group, 0, sim::kGroups - 1)];
         float x, y, h;
         bool go;

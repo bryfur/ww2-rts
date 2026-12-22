@@ -39,7 +39,12 @@ struct Body {
     bool placed = false;
     int16_t host = -1;                          // moves with this item both at the start and at the end
     int32_t route = -1, steps = 0;              // offsets to the left in Track::routes, when something stands in the way
-    float gone = 0;                             // metres it has moved before this minute, for wheels
+    float gone = 0;                             // metres it has moved before this minute, for dust
+    // When it moves within the minute, if that is ours to say: not at all, by bounds, or once to its new place.
+    enum Timing : uint8_t { Whole, Bounds, Settle } timing = Whole;
+    float need = 1, lot = 0;                    // the share of the minute it takes at its natural speed; its luck
+    // Kept by whoever draws it: legs and wheels turn by the way made on screen, so nobody slides at any pace or size.
+    float stride = 0, roll = 0, way = 0;        // steps, metres rolled at its size, and how much of this minute's way that covers
 };
 struct Track {
     const Cast* cast = nullptr;
@@ -53,6 +58,7 @@ struct Track {
     int quiet = 99, men = 0;                    // minutes since it was last in contact; men as drawn
     std::vector<Body> bodies;
     std::vector<float> routes;
+    float brisk = 1, retimed = 0;               // how much the bodies' moves are drawn out; since when in this minute
     float late = 0;                             // of somebody who sets out in the middle of a minute: when
     int cached = -1, tiles = -1;                // the minute the bodies are for, and how much of the land was known
     struct Kept { float ax = 1e9f, ay = 0, dir = 0, x = 0, y = 0; };
@@ -107,7 +113,12 @@ public:
     void sync(const sim::Battle& before, const sim::Battle& now, bool restart);      // make sure it fits these two
     void minute(const sim::Battle& before, const sim::Battle& now);
     const std::vector<Body>& bodies(int company) { return bodies(tracks[size_t(company)], uint32_t(company)); }
-    const std::vector<Body>& bodies(Track& t, uint32_t seed);
+    std::vector<Body>& bodies(Track& t, uint32_t seed);
+    // Game seconds in one on screen, over how much larger than life things are drawn there: how much too fast the natural
+    // speed of a man would look. A rush takes more of the minute then, up to nearly all of it. The way and the minute's
+    // end stay what the battle says. When this changes, whoever is under way goes on from where he is.
+    float hurry = 1;
+    bool retime(Track& t, float f);             // true if it did; f: share of the minute shown
     // Position and heading of a figure of a company at f (0..1) of the minute, when things are drawn at a size.
     // bodies() must have been called. Everything that draws asks here, so that fire comes from where the gun is seen.
     static void at(const Track& t, size_t item, float f, float size, float& x, float& y, float& heading, bool& moving);

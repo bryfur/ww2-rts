@@ -26,7 +26,7 @@ Moment momentOf(const app::View& v, const app::Game& g) {
     Moment m;
     v.camera.eye(m.ex, m.ey, m.ez);
     m.ox = g.scene.x, m.oy = g.scene.y, m.f = g.between(), m.t = g.minutes() * 60;
-    m.stretch = sound::hurry(g.speed);
+    m.reel = &g.reel, m.hurry = float(std::max(1.0, g.speed * 60)) / drawnSize(float(v.camera.dist));
     const float* q = v.terrain.frame.viewProj.m;
     for (int i = 0; i < 4; ++i) {
         float w = q[i * 4 + 3], x = q[i * 4], y = q[i * 4 + 1];
@@ -83,11 +83,10 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
     const auto [cx, cy] = Field::middle(t, m.f);
     const float px = float(m.ox + cx - m.ex), py = float(m.oy + cy - m.ey), pz = ground(v, m, cx, cy) * exag - float(m.ez);
     const float reach = 330 + t.cast->column / 2 + std::max(a.side, b.side) * 2, d = std::sqrt(px * px + py * py + pz * pz);
-    if (share <= 0 || d - reach > kFigureReach || !m.sees(px, py, pz, reach + 60)) return;
+    if (share <= 0 || m.people <= 0 || d - reach > kFigureReach || !m.sees(px, py, pz, reach + 60)) return;
     if (d < 3500) field.land.want(v.world, m.ox + cx, m.oy + cy);
     field.bodies(t, seed);
     auto fade = [](float d) { return std::clamp((kFigureReach - d) / 2200, 0.0f, 1.0f); };
-    const float real = float(60 / m.stretch);                   // seconds on screen in a minute
     const Cast& cast = *t.cast;
     const bool rail = cast.travel == Travel::Rail;
     for (size_t k = 0; k < cast.items.size(); ++k) {
@@ -114,23 +113,28 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
         }
         Figure f{float(m.ox + x - m.ex), float(m.oy + y - m.ey), o.z * exag - float(m.ez), yaw, 0, 0, size, 0};
         const float dist = std::sqrt(f.x * f.x + f.y * f.y + f.z * f.z);
-        f.scale *= seen * fade(dist);
+        f.scale *= seen * fade(dist) * std::clamp(m.people * 1.5f - 0.5f * chance(hashOf(h, 6)), 0.0f, 1.0f);
         if (f.scale < 0.05f || !m.sees(f.x, f.y, f.z, 60)) continue;
-        const uint8_t clip = moving ? o.clipMove : m.f <= o.t0 || (o.t0 == 0 && o.clip0 == o.clip1) || (still && o.t0 == 0 && o.dt == 1 && m.f < chance(h)) ? o.clip0 : o.clip1;
+        // At an attack's pace on screen men run; a brisk walk would look like skating.
+        const bool runs = moving && o.clipMove == Advance && hypotf(o.x1 - o.x0, o.y1 - o.y0) / (o.dt * 60) * m.hurry > 2.3f;
+        const uint8_t clip = runs ? uint8_t(Run) : moving ? o.clipMove : m.f <= o.t0 || (o.t0 == 0 && o.clip0 == o.clip1) || (still && o.t0 == 0 && o.dt == 1 && m.f < chance(h)) ? o.clip0 : o.clip1;
         float phase = chance(h);
-        if (moving && clip != Still) {                  // whole steps in a minute, so that they do not stumble when the next begins
-            const float rate = clip == Run ? 1.45f : clip == HorseWalk ? 0.85f : clip == HorseTrot || clip == Ride ? 1.35f : clip == HorseGallop ? 1.8f : 0.95f;
-            phase += m.f * std::max(1.0f, std::round(rate * real));
+        // Legs and wheels go by the way made on the screen since the last picture.
+        const float covered = std::clamp((m.f - o.t0) / o.dt, 0.0f, 1.0f), made = hypotf(o.x1 + o.ox1 - o.x0 - o.ox0, o.y1 + o.oy1 - o.y0 - o.oy0) * std::max(0.0f, covered - o.way) / size;
+        o.way = covered, o.roll = std::fmod(o.roll + made, 4000.0f);
+        if (moving && clip != Still) {
+            struct Gait { float length, most; };        // metres in two steps, and at most so many a second: beyond that legs would only flicker
+            const Gait gait = clip == Run ? Gait{2.2f, 2.1f} : clip == HorseWalk ? Gait{2.0f, 1.5f} : clip == HorseTrot || clip == Ride ? Gait{2.6f, 1.9f} : clip == HorseGallop ? Gait{4.6f, 2.3f} : Gait{1.55f, 1.9f};
+            o.stride = std::fmod(o.stride + std::min(made / gait.length, gait.most * v.dt), 1.0f), phase += o.stride;
         } else if (clip == Stand || clip == Observe || clip == HorseStand || clip == Load || clip == SitDown)
-            phase += float(std::fmod(m.t / m.stretch * (clip == Load ? 0.55 : 0.12), 1000.0));
+            phase += float(std::fmod(m.reel->now() * (clip == Load ? 0.55 : 0.12), 1.0));
         Model model = it.model;
         if (o.march0 && o.march1) model = it.marching;
         const bool towed = units::towed(model);
         if (towed) f.yaw += kPi;
         const bool foot = man(it.model);
         if (!foot) {                                    // wheels and tracks go round
-            const float u = std::clamp((m.f - o.t0) / o.dt, 0.0f, 1.0f), far = hypotf(o.x1 + o.ox1 - o.x0 - o.ox0, o.y1 + o.oy1 - o.y0 - o.oy0);
-            f.travel = (o.gone + far * u) / size * (towed ? -1.0f : rail && std::cos(o.hm - std::atan2(o.y1 - o.y0, o.x1 - o.x0)) < 0 ? -1.0f : 1.0f);
+            f.travel = o.roll * (towed ? -1.0f : rail && std::cos(o.hm - std::atan2(o.y1 - o.y0, o.x1 - o.x0)) < 0 ? -1.0f : 1.0f);
         }
         if (!foot) f.up = snorm2(o.nx * exag, o.ny * exag);
         f.pose = frameOf(clip, phase), f.tint = it.model == Horse ? coat(h) : shade(h, foot ? 0.30f : 0.16f);
@@ -180,21 +184,20 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
     }
 }
 
-void Figures::aircraft(app::View& v, app::Game& g, Field& field, const Moment& m) {
-    const double minute = g.minutes();
+void Figures::aircraft(app::View& v, Field& field, const Moment& m) {
     for (const sound::Raid& r : field.raids) {
-        const sound::Point c = r.aim(minute, m.stretch);
+        const sound::Point c = r.aim(*m.reel);
         for (int k = 0; k < r.aircraft; ++k) {
-            const float t = r.since(k, minute, m.stretch);
+            const float t = r.since(k, *m.reel);
             if (t < sound::kComes || t > sound::kGone) continue;
             const sound::Plane p = sound::planeAt(t, r.state != sound::Raid::Nothing);
             const sound::Point at = r.target(k);
             const float h = chance(hashOf(uint32_t(r.tick), uint32_t(k), 89)), yaw = r.dir, cy = std::cos(yaw), sy = std::sin(yaw);
             const float x = c.x + at.x + cy * p.ahead, y = c.y + at.y + sy * p.ahead, base = ground(v, m, c.x + at.x, c.y + at.y) * v.terrain.frame.exag - float(m.ez);
-            Figure f{float(m.ox + x - m.ex), float(m.oy + y - m.ey), base + p.up, yaw, 0, frameOf(Still, 0), 1, tintOf(1, 1, 1), float(std::fmod(m.t / m.stretch * 40, 6.2832 * 100))};
+            Figure f{float(m.ox + x - m.ex), float(m.oy + y - m.ey), base + p.up, yaw, 0, frameOf(Still, 0), 1, tintOf(1, 1, 1), float(std::fmod(m.reel->now() * 40, 6.2832 * 100))};
             const float d = std::sqrt(f.x * f.x + f.y * f.y + f.z * f.z), roll = t > 1 ? 0.5f * std::sin(std::min(t - 1, 6.28f) * 0.5f) * (h < 0.5f ? 1 : -1) : 0;
             if (d > kSkyReach || !m.sees(f.x, f.y, f.z, 60)) continue;
-            f.scale = std::min(drawnSize(d), 2.4f) * std::clamp((kSkyReach - d) / 3000, 0.0f, 1.0f) * std::clamp((t - sound::kComes) / 2, 0.0f, 1.0f) * std::clamp((sound::kGone - t) / 3, 0.0f, 1.0f);
+            f.scale = r.there(k, *m.reel) * std::min(drawnSize(d), 2.4f) * std::clamp((kSkyReach - d) / 3000, 0.0f, 1.0f) * std::clamp((t - sound::kComes) / 2, 0.0f, 1.0f) * std::clamp((sound::kGone - t) / 3, 0.0f, 1.0f);
             const float su = std::sin(p.pitch) * std::cos(roll), sr = std::sin(roll);
             f.up = snorm2(cy * su - sy * sr, sy * su + cy * sr);
             add(Ju87, d, f);
@@ -243,7 +246,7 @@ void Figures::update(app::View& v, app::Game& g, Field& field, const Moment& m) 
             f.z = o.z * exag - float(m.ez), d = hypotf(d, f.z);
             if (d > kFigureReach || !m.sees(f.x, f.y, f.z, 15)) continue;
             f.scale = size * fade(d), f.up = snorm2(o.nx * exag, o.ny * exag);
-            const float age = (minute - o.born) * 60 / m.stretch;               // seconds on screen
+            const float age = m.since(o.born);               // seconds on screen
             f.pose = frameOf(o.clip, o.clip == Still ? 0 : std::min(0.97f, age / 1.1f * 0.75f));
             const bool burnt = o.kind == Fallen::Burnt;
             const float hot = burnt ? std::clamp(age / 3, 0.0f, 1.0f) : 0;
@@ -273,7 +276,7 @@ void Figures::update(app::View& v, app::Game& g, Field& field, const Moment& m) 
         }
     }
 
-    if (g.now() && !review) aircraft(v, g, field, m);
+    if (g.now() && !review) aircraft(v, field, m);
 
     size_t n = 0;
     for (auto& l : list_) n += l[0].size() + l[1].size();

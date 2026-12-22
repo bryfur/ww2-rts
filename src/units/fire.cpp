@@ -56,9 +56,9 @@ void Fire::dust(app::Game& g, Field& field, const Moment& m, int i) {
         field.at(i, k, m.f, size, x, y, yaw, moving);
         if (!moving) continue;
         // It hangs over the road where it was raised.
-        const float far = hypotf(o.x1 + o.ox1 - o.x0 - o.ox0, o.y1 + o.oy1 - o.y0 - o.oy0), gone = far * std::clamp((m.f - o.t0) / o.dt, 0.0f, 1.0f), gap = (vehicle ? 3.0f : 3.4f) * size;
+        const float far = hypotf(o.x1 + o.ox1 - o.x0 - o.ox0, o.y1 + o.oy1 - o.y0 - o.oy0), gone = far * std::clamp((m.f - o.t0) / o.dt, 0.0f, 1.0f), gap = (vehicle ? 3.0f : 3.4f) * std::exp2(std::floor(std::log2(size)));      // in steps, or every cloud would be another as the camera glides
         const double phase = double(o.gone + gone) / gap, whole = std::floor(phase);
-        const int n = vehicle ? 10 : it.role == Item::Transport ? 9 : 6;
+        const int n = int(float(vehicle ? 10 : it.role == Item::Transport ? 9 : 6) * (vehicle ? 3.0f : 3.4f) * size / gap);
         float sx, sy, sh, qx, qy, qh;
         bool go;
         field.at(i, k, o.t0, size, sx, sy, sh, go);
@@ -81,12 +81,9 @@ bool Fire::visible(float share, int company, size_t item, const Item& it) {     
 // Everything src/sound plays, at the same moment and from the same place: flash, smoke, tracer, strike.
 void Fire::shots(app::Game& g, Field& field, const Moment& m) {
     using sound::Arm;
-    const float keep = sound::share(g.speed * 60);
-    const double now = m.t;
     for (const Volley& v : field.volleys) {
         const double start = (v.tick - 1) * 60.0;
-        const float oldest = float((now - start) / m.stretch);
-        if (oldest < 0 || oldest - 60 / m.stretch > kSmokeLife * 1.1f + 1) continue;
+        if (m.reel->since(start) < 0 || m.reel->since(start + 60) > double(kSmokeLife) * 1.1 + 1) continue;
         for (size_t c = 0; c + 1 < v.first.size(); ++c) {
             if (v.first[c] == v.first[c + 1] || c >= field.tracks.size()) continue;
             const Track& t = field.tracks[c];
@@ -94,12 +91,13 @@ void Fire::shots(app::Game& g, Field& field, const Moment& m) {
             for (uint32_t q = v.first[c]; q < v.first[c + 1]; ++q) {
                 const Round& r = v.shots[q];
                 const sound::Shot& s = r.s;
-                if (s.chance >= keep) continue;
-                const float age = float((now - start - double(s.at)) / m.stretch);          // seconds on screen since it was fired
-                if (age < 0) continue;
-                const float flight = std::clamp(s.flight / m.stretch, 0.08f, s.arm == Arm::Mortar ? 30.0f : 25.0f), since = age - (sound::small(s.arm) ? std::min(flight, 1.6f) : s.flight / m.stretch);
+                const double fired = start + double(s.at);
+                const float age = float(m.reel->since(fired));  // seconds on screen
+                if (age < 0 || s.chance >= sound::share(m.reel->times(fired))) continue;
+                const float stretch = float(m.reel->stretch(fired)), flight = std::clamp(s.flight / stretch, 0.08f, s.arm == Arm::Mortar ? 30.0f : 25.0f);      // by the pace it was fired at
+                const float since = sound::small(s.arm) ? age - std::min(flight, 1.6f) : float(m.reel->since(fired + double(s.flight)));
                 const uint32_t h = hashOf(uint32_t(c), uint32_t(v.tick), uint32_t(s.chance * 1.6e7f) + s.gun);
-                if (age < 3.2f) muzzle(r, t, m, age, flight, h, share > 0 && r.item >= 0 && visible(share, int(c), size_t(r.item), t.cast->items[size_t(r.item)]));
+                if (age < 3.2f && m.people > 0.3f) muzzle(r, t, m, age, flight, h, share > 0 && r.item >= 0 && visible(share, int(c), size_t(r.item), t.cast->items[size_t(r.item)]));
                 if (since >= 0 && since < kSmokeLife) strike(s, m, since, h);
             }
         }
@@ -200,12 +198,12 @@ void Fire::blast(Vec3 e, float age, float s, float small, uint32_t h) {
 }
 
 // The bombs of dive bombers: one of 250 kg from each, and four of 50 kg around it.
-void Fire::raids(app::Game& g, Field& field, const Moment& m) {
+void Fire::raids(Field& field, const Moment& m) {
     for (const sound::Raid& r : field.raids) {
         if (r.state != sound::Raid::Hits) continue;
-        const sound::Point c = r.aim(g.minutes(), m.stretch);
+        const sound::Point c = r.aim(*m.reel);
         for (int k = 0; k < r.aircraft; ++k) {
-            const float age = r.since(k, g.minutes(), m.stretch);
+            const float age = r.since(k, *m.reel);
             if (age < 0 || age > kSmokeLife * 1.6f) continue;
             const sound::Point t = r.target(k);
             const uint32_t h = hashOf(uint32_t(r.tick), uint32_t(k), 90);
@@ -249,7 +247,7 @@ void Fire::flames(Vec3 e, float s, float wide, int many, uint32_t hash, double c
 void Fire::air(app::View& v, app::Game& g, const Moment& m) {
     const sim::Battle &a = *g.before(), &b = *g.now();
     const float minute = float(g.minutes());
-    const double clock = m.t / m.stretch;
+    const double clock = m.reel->now();
     for (const sim::Smoke& o : b.smokes) {
         const float was = o.fixed ? 0.0f : 1.0f, x0 = float(o.x) - was * float(b.weather.windX), y0 = float(o.y) - was * float(b.weather.windY);
         const bool old = std::any_of(a.smokes.begin(), a.smokes.end(), [&](const sim::Smoke& s) { return s.until == o.until && s.radius == o.radius && std::fabs(float(s.x) - x0) < 2 && std::fabs(float(s.y) - y0) < 2; });
@@ -299,11 +297,11 @@ void Fire::air(app::View& v, app::Game& g, const Moment& m) {
 
 void Fire::wrecks(app::Game& g, Field& field, const Moment& m) {
     const float minute = float(g.minutes());
-    const double clock = m.t / m.stretch;
+    const double clock = m.reel->now();
     for (const Fallen& o : field.fallen) {
         if ((o.kind != Fallen::Burnt && o.kind != Fallen::Broken) || o.born > minute) continue;
         if (!field.shows(o, g.player)) continue;
-        const float old = minute - o.born, age = old * 60 / m.stretch, burns = o.kind == Fallen::Burnt ? 70 + 80 * chance(o.hash) : 9.0f;
+        const float old = minute - o.born, age = m.since(double(o.born)), burns = o.kind == Fallen::Burnt ? 70 + 80 * chance(o.hash) : 9.0f;
         if (old > burns) continue;
         float x, y;
         const float s = field.drawnAs(o, drawnSize(length(from(m, o.x, o.y, 0))));
@@ -327,8 +325,8 @@ void Fire::update(app::View& v, app::Game& g, Field& field, const Moment& m) {
     list_.clear(), count = 0;
     if (!g.now() || v.camera.dist > kReach) return;
     land_ = &v.terrain, exag_ = v.terrain.frame.exag;
-    air(v, g, m), wrecks(g, field, m), shots(g, field, m), raids(g, field, m);
-    if (v.camera.dist < kFigureReach) for (size_t i = 0; i < field.tracks.size(); ++i) dust(g, field, m, int(i));
+    air(v, g, m), wrecks(g, field, m), shots(g, field, m), raids(field, m);
+    if (v.camera.dist < kFigureReach && m.people > 0.3f) for (size_t i = 0; i < field.tracks.size(); ++i) dust(g, field, m, int(i));
     if (list_.empty()) return;
     // The land shrinks smoke out of sight at the end of its reach, and paint goes on from back to front.
     order_.clear();

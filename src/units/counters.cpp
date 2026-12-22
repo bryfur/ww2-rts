@@ -54,7 +54,7 @@ void Counters::draw(app::View& v, app::Game& g, Field& field, const Moment& m) {
     const bool all = seeAll();
     for (size_t i = 0; i < seen.size(); ++i) {
         const sim::Company &p = a.companies[i], &c = b.companies[i];
-        if (c.gone() || (p.gone() && m.f < 1)) continue;
+        if (m.f < 1 ? p.gone() : c.gone()) continue;             // it goes when the picture has shown it go
         const float knows = float(p.seen) + float(c.seen - p.seen) * m.f;
         if (c.side != g.player && !all && knows < 300) continue;
         const Stance &s = field.tracks[i].s[1], &t = field.tracks[i].s[2];
@@ -66,16 +66,19 @@ void Counters::draw(app::View& v, app::Game& g, Field& field, const Moment& m) {
         if (t.moving && v.project(x + (t.mx - s.mx) * 5, y + (t.my - s.my) * 5, z, hx, hy)) o.hx = std::atan2(hy - o.y, hx - o.x);
         o.shown = o.shown && o.x > -200 && o.y > -200 && o.x < v.w + 200 && o.y < v.h + 200;
     }
-    auto strengthOf = [&](int i) {
-        const sim::Company& c = b.companies[size_t(i)];
+    auto strengthOf = [&](const sim::Battle& w, int i) {
+        const sim::Company& c = w.companies[size_t(i)];
         const auto& ty = sim::types[c.type];
         int all_ = 0;
         for (auto& k : ty.vehicles) if (k.vehicle >= 0) all_ += k.count;
         return all_ ? float(c.vehiclesRunning()) / float(all_) : float(c.men) / float(std::max<int>(1, c.start));
     };
-    auto alarmOf = [&](int i) { const sim::Company& c = b.companies[size_t(i)]; return std::clamp(float(c.suppression - 250) / 500 + (c.lost > 0 ? 0.35f : 0.0f), 0.0f, 1.0f); };
+    auto strengthNow = [&](int i) {                             // it falls while the minute is shown, not before
+        return strengthOf(a, i) + (strengthOf(b, i) - strengthOf(a, i)) * m.f;
+    };
+    auto alarmOf = [&](int i) { const sim::Company &p = a.companies[size_t(i)], &c = b.companies[size_t(i)]; return std::clamp((float(p.suppression) + float(c.suppression - p.suppression) * m.f - 250) / 500 + (p.lost > 0 ? 0.35f : 0.0f), 0.0f, 1.0f); };
     auto stateOf = [&](int i) -> uint32_t {
-        switch (b.companies[size_t(i)].state) { case sim::State::Stalled: return 1; case sim::State::Withdrawing: return 2; case sim::State::Routed: return 3; default: return 0; }
+        switch ((m.f < 1 ? a : b).companies[size_t(i)].state) { case sim::State::Stalled: return 1; case sim::State::Withdrawing: return 2; case sim::State::Routed: return 3; default: return 0; }
     };
     auto colour = [&](int i) { const Nation n = field.tracks[size_t(i)].cast->nation; return n == German ? kFieldGrey : n == Polish ? kPolishRed : kSovietRed; };
 
@@ -99,11 +102,11 @@ void Counters::draw(app::View& v, app::Game& g, Field& field, const Moment& m) {
         auto alone = [&](int i) {
             const Seen& s = seen[size_t(i)];
             const bool sel = chosen(i), hov = g.hovered == i;
-            float alpha = sel || hov ? 1 : s.vague ? ramp(450, 700, dist) : ramp(1100, 1700, dist);
+            float alpha = sel || hov ? 1 : std::max(1 - m.people, s.vague ? ramp(450, 700, dist) : ramp(1100, 1700, dist));
             Node o{i, s.x, s.y, 0, 0, alpha * outer, 0, 0, {}, {i}};
             const float size = high * (0.70f + 0.30f * ramp(1300, 5000, dist)) * (sel || hov ? 1.12f : 1.0f);
             const sim::Company& c = b.companies[size_t(i)];
-            o.chit = {0, 0, s.x, s.y, size, 1, colour(i), signOf(sim::types[c.type].branch) | 1 << 8 | (s.vague ? 0 : stateOf(i)) << 12 | uint32_t(sel) << 16 | uint32_t(hov) << 17 | uint32_t(s.vague) << 18 | uint32_t(s.moving) << 19, strengthOf(i), s.hx, s.vague ? 0 : alarmOf(i), 0};
+            o.chit = {0, 0, s.x, s.y, size, 1, colour(i), signOf(sim::types[c.type].branch) | 1 << 8 | (s.vague ? 0 : stateOf(i)) << 12 | uint32_t(sel) << 16 | uint32_t(hov) << 17 | uint32_t(s.vague) << 18 | uint32_t(s.moving) << 19, strengthNow(i), s.hx, s.vague ? 0 : alarmOf(i), 0};
             nodes_.push_back(o);
         };
         if (!merged_[n]) { for (int i : here) alone(i); continue; }
@@ -145,7 +148,7 @@ void Counters::draw(app::View& v, app::Game& g, Field& field, const Moment& m) {
             if (s.vague) continue;
             const uint32_t sign = signOf(sim::types[c.type].branch);
             votes[sign] += 2 - (sign == 3 || sign == 4), ++states[stateOf(i)];
-            men += strengthOf(i) * float(sim::types[c.type].men), full += float(sim::types[c.type].men), alarm = std::max(alarm, alarmOf(i) * 0.8f);
+            men += strengthNow(i) * float(sim::types[c.type].men), full += float(sim::types[c.type].men), alarm = std::max(alarm, alarmOf(i) * 0.8f);
         }
         const bool unknown = vague == int(o.companies.size());
         const auto sign = uint32_t(std::max_element(votes, votes + 16) - votes);

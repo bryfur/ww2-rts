@@ -160,7 +160,7 @@ void Ui::warHappens(app::Game& g, WarHappening k, const std::string& text, Spot 
     const int hold = warHolds_[k];
     if (g.paused && k != MorningReport) return;
     if (hold == 2) g.paused = true;
-    else if (hold == 1 && g.speed > 12) g.speed = 12;           // the design's "Campaign": a day in two minutes
+    else if (hold == 1 && g.pace.hold(60)) {}                   // a minute a second for a moment, and on
     else if (k != MorningReport) return;
     wire_ = text, wireAt_ = at, wiredAt_ = time_, wireTick_ = int(g.minutes()), wireOpens_ = k == MorningReport ? MorningPaper : Nothing;
     sound::play(sound::Cue::Telephone);

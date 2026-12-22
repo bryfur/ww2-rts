@@ -70,7 +70,7 @@ public:
         }
         if (std::unique_lock l(mutex_, std::try_to_lock); l) land_ = found_;
         sound::Moment m;
-        m.before = g.before(), m.now = g.now(), m.between = g.between(), m.speed = g.speed, m.paused = g.paused;
+        m.before = g.before(), m.now = g.now(), m.between = g.between(), m.speed = g.speed, m.paused = g.paused, m.reel = &g.reel;
         m.sceneX = g.scene.x, m.sceneY = g.scene.y, m.minutes = g.minutes(), m.camera = v.camera, m.dt = v.dt;
         if (g.now() && g.shotsTick == g.now()->tick) m.shots = &g.shots, m.raids = &g.raids;
         for (auto& s : g.drawn) m.drawn.push_back({s.x, s.y});

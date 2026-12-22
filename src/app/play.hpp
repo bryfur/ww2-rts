@@ -3,6 +3,7 @@
 #pragma once
 #include "game.hpp"
 #include <SDL3/SDL.h>
+#include <algorithm>
 #include <fstream>
 #include <functional>
 #include <regex>
@@ -15,6 +16,9 @@ public:
     std::function<void(double seconds)> run;                    // let the game go on
     std::function<void(const SDL_Event&)> send;
     std::function<void(const std::string& name)> shot;
+    std::function<void(double x, double y, double dist, double yaw, double tilt)> look;     // be there
+    std::function<void(double dist)> zoom;                      // glide
+    std::function<void(const std::string& name, int pictures, int every)> film;
 
     // True if every expectation was met.
     bool play(const std::string& file, Game& g) {
@@ -49,6 +53,18 @@ public:
                 sscanf(a.at(0).c_str(), "%d:%d", &h, &m);
                 for (int i = 0; i < 60 * 600 && g.minutes() < h * 60 + m && !g.paused; ++i) run(1 / 60.0);
             } else if (what == "shot") shot(a.at(0));
+            // Only here, not in tools/dev/drive. A company by its name, spaces as underscores; it is looked at where it is drawn.
+            else if (what == "look") {
+                std::string who = a.at(0);
+                std::replace(who.begin(), who.end(), '_', ' ');
+                size_t i = 0;
+                while (g.now() && i < g.now()->companies.size() && g.now()->companies[i].name != who) ++i;
+                if (!g.now() || i >= g.drawn.size()) { printf("NOBODY %s\n", who.c_str()), good_ = false; continue; }
+                auto opt = [&](size_t k) { return k < a.size() ? std::atof(a[k].c_str()) : 0.0; };
+                look(g.drawn[i].x + opt(4), g.drawn[i].y + opt(5), opt(1), opt(2), opt(3));
+            } else if (what == "zoom") zoom(std::atof(a.at(0).c_str()));
+            else if (what == "pace") g.pace.test = std::atof(a.at(0).c_str());        // so many times real time; 0: as the player has it
+            else if (what == "film") film(a.at(0), std::atoi(a.at(1).c_str()), std::atoi(a.at(2).c_str()));      // so many pictures, one every so many sixtieths of a second
             else if (what == "mousemove") { if (place(x, y)) move(x, y); }
             else if (what == "click" || what == "double") {
                 if (place(x, y)) {

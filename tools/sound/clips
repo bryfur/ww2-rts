@@ -87,7 +87,7 @@ until 04:46
 pace 2
 wait 24
 pace 1
-wait 18" ;;
+wait 32" ;;
   field) clip field <<< "$begin
 until 7:18
 pace 1

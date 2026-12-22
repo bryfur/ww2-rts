@@ -1,6 +1,6 @@
 # What the scripts of the other countries share: they make an economy of the engine out of data/countries/<ID>/accounts.tsv and Germany's files (docs/accounts.md, step A).
 # Every row says where its figure is from: a key of the country's sources, `ours`, or `borrowed`, which is Germany's figure, as it is or by the size named in the note.
-import os
+import os, re
 
 def read(path):
     head, rows = None, []
@@ -150,8 +150,9 @@ class Country:
     def record(self, mine, since='1939-09', until='9999'):                    # out of record.tsv; whoever is not in `mine` is named
         path = os.path.join(self.root, 'data/countries', self.id, 'record.tsv')
         if not os.path.exists(path): path = os.path.join(self.root, '../countries/data/countries', self.id, 'record.tsv')
-        self.write('facts.tsv', f'The record of data/countries/{self.id}/record.tsv from {since} on, in the form of data/nation/facts.tsv.', ['month', 'text', 'source', 'confidence', 'place', 'by'],
-            [[r['month'][:7], r['text'], r['source'], '', '', '' if r['by'] in mine else r['by']] for r in read(path)[1] if since <= r['month'][:7] <= until])
+        mine, of = set(mine), lambda r: {n.strip() for n in re.split('[,;]| and ', r['by'])}
+        self.write('facts.tsv', f'The record of data/countries/{self.id}/record.tsv from {since} on, in the form of data/nation/facts.tsv.', ['month', 'text', 'source', 'confidence', 'place', 'by', 'own'],
+            [[r['month'][:7], r['text'], r['source'], '', '', '' if r['by'] in mine else r['by'], 1 if of(r) & mine or not r['by'] else ''] for r in read(path)[1] if since <= r['month'][:7] <= until])
 
 PLANTS = ['mines', 'oremines', 'steelworks', 'synthetic', 'refinery', 'buna', 'smelters', 'powder']
 FRONTS = ('east', 'west', 'north', 'south', 'home')

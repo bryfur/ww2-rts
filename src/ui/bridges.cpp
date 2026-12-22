@@ -121,7 +121,7 @@ void Ui::bridgeSlip(Paint& p, app::Game& g) {
         break;
     case sim::Bridge::Prepared:
         if (q.by != g.player) { put("Our engineers have found the enemy's charges here.", kRed); break; }
-        if (q.fuse >= 0) { put("It goes as soon as nobody of ours is on it.", kRed); break; }
+        if (q.fuse >= 0 && !q.spared) { put(q.fuse > b.tick ? "It goes at " + clock(q.fuse) + ", or as soon after as nobody of ours is on it." : "It goes as soon as nobody of ours is on it.", kRed); break; }
         put(q.spared ? "The charges are laid. It stands until we say otherwise." : "The charges are laid. The engineers fire them when the enemy is upon it.");
         if (firing_.why == Battle::Firing::NoEngineers) put("Nobody is near enough to fire them now.", kRed);
         if (firing_.why == Battle::Firing::OursOnIt) put("Ours are on it: it would go when they are over.");
@@ -131,7 +131,7 @@ void Ui::bridgeSlip(Paint& p, app::Game& g) {
         break;
     default: put(q.since >= 0 ? "Blown at " + clock(q.since) + "." : "It has been down since before the battle.", kRed); break;
     }
-    if (q.state != sim::Bridge::Blown && q.fuse < 0 && !(q.state == sim::Bridge::Prepared && q.by != g.player)) acts.push_back({q.spared ? "Leave it to them" : "Let it stand", "bridge:spare", kInk, spare(!q.spared)});
+    if (q.state != sim::Bridge::Blown && !(q.state == sim::Bridge::Prepared && q.by != g.player)) acts.push_back({q.spared ? "Leave it to them" : "Let it stand", "bridge:spare", kInk, spare(!q.spared)});
     const float h = (46 + float(lines.size()) * 16 + (acts.empty() ? 6 : 36)) * s;
     const Pixel at = p.at({g.scene.x + q.x, g.scene.y + q.y});
     const float x0 = std::floor(std::clamp(at.ok ? at.x + 22 * s : p.v.w / 2, 300 * s, std::max(300 * s, p.v.w - w - 300 * s))), y0 = std::floor(std::clamp(at.ok ? at.y - h / 2 : p.v.h / 2, 90 * s, std::max(90 * s, p.v.h - h - 40 * s)));

@@ -32,6 +32,12 @@ shot bridge3
 click @bridge:spare
 expect bridge spared
 wait 0.3
+# Two full hours of the war go by, and his word still holds: the slip says so, and he can take it back (92).
+key space
+until 36:10
+key space
+wait 0.4
+shot bridge5
 click @bridge:spare
 expect bridge not spared
 wait 0.3
@@ -39,7 +45,7 @@ click @bridge:blow
 expect bridge fired
 wait 0.3
 key space
-until 34:40
+until 36:25
 key space
 wait 0.4
 expect bridge blown

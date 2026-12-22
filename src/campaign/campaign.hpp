@@ -211,6 +211,9 @@ struct Hq {
     bool asks = false;                                          // lays its options before the player and goes on as before until he approves one
     Directive order;
     int16_t orderIn = -1;                                       // hours until `order` arrives; -1: it has, or there is none
+    // What it goes by. `order` is what he has signed last; until that arrives the one before it runs, or if there was none, its staff's own plan.
+    bool runs = false;
+    Directive running;
     Option chosen;                                              // approved by the player; plan None: nothing
     int32_t chosenUntil = 0;
     Stance ownStance = Stance::Stand;                           // what its staff had in mind before the player took it
@@ -482,6 +485,7 @@ public:
         bool told = false;                                      // the player's country knows that it is blown, though not by its own hand
     };
     std::vector<Bridge> bridges;
+    static constexpr int32_t kHeld = INT32_MAX;                 // as a fuse: the player has ordered it to stand, in a battle, and has not taken that back
     bool knows(const Bridge& b, uint8_t nation) const { return friends(nation, b.nation) || (nation == player && b.told); }        // what has been done to it
     struct Charge { Bridge bridge; int32_t from; std::string name; };             // never changes: data/oob/bridges.tsv
     std::vector<Charge> charges;

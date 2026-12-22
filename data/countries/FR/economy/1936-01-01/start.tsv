@@ -29,11 +29,11 @@ capacity.powder	2	kt	ours	low
 floor.ammo	7	MRM	ours	low	From what was made, as all floors here
 floor.guns	7	MRM	ours	low	
 floor.tanks	5	MRM	ours	low	
-floor.trucks	6	MRM	ours	low	
+floor.trucks	21	MRM	ours	low	23,000 lorries a year (LON_SY39); 466 a month of them for the army in 1939
 floor.planes	12	MRM	ours	low	
 floor.ships	24	MRM	ours	low	
 floor.rail	7	MRM	ours	low	
-floor.civil	300	MRM	ours	low	
+floor.civil	285	MRM	ours	low	
 men.farm	4222	thousand	ASF45	medium	Census of 1936
 men.base	470	thousand	ours	low	276 thousand in mines and 130 in ironworks (ASF45, ASF51), chemicals and power
 men.arms	1126	thousand	ASF45	medium	1,386 thousand in metal less the ironworks and 130 thousand women
@@ -59,7 +59,7 @@ rm_per_worker	290		borrowed	low	As in Germany
 shell_price	3300		borrowed	low	As in Germany
 powder_per_shell	260		borrowed	low	As in Germany
 copper_home	2	kt	ours	low	
-copper_civil	5.5	kt	ours	low	So that what came in is used
+copper_civil	4.7	kt	ours	low	So that what came in is used
 rubber_civil	4.2	kt	ours	low	
 ore_per_steel	600		borrowed	low	As in Germany
 lean_ore	1000		ours	low	The furnaces of Lorraine are built for their own poor ore
@@ -78,7 +78,7 @@ refinery_fueloil	250		borrowed	low	As in Germany
 mines_own_coal	80		ours	low	
 coal_railway	850	kt	ours	low	
 coal_power	1700	kt	ours	low	Power, gas and industry
-coal_homes	1450	kt	ours	low	
+coal_homes	1380	kt	ours	low	
 coal_export	90	kt	ours	low	
 coal_per_steel	1700		borrowed	low	As in Germany
 coal_per_oil	4500		borrowed	low	As in Germany
@@ -225,16 +225,16 @@ abroad_food	78	MRM	ours	low
 abroad_fibres	72	MRM	ours	low	
 abroad_rest	62	MRM	ours	low	So that with the routes 3,880 million Reichsmark are bought in 1936 (ASF51: 25,398 million francs)
 abroad_grows	0		ours	low	
-soldier_costs	170		ours	low	So that the forces of 1936 cost some 15,000 million francs (LON_ARMS40)
+soldier_costs	300		ours	low	So that the forces of 1936 cost some 15,000 million francs (LON_ARMS40)
 fort_costs	500		ours	low	Reichsmark of work for the forces with each tonne of steel for building: one of many builders
 credit	60	MRM	ours	low	
 price_weight	30000000		borrowed	low	As in Germany
 war.copper_home	2	kt	ours	low	Once war has come: ../start.tsv
 war.copper_civil	4.5	kt	ours	low	Once war has come: ../start.tsv
 war.rubber_civil	3	kt	ours	low	Once war has come: ../start.tsv
-war.ore_per_steel	279		borrowed	low	Germany's by size, 0.45
+war.ore_per_steel	620		borrowed	low	Germany's by nothing, 1
 war.ore_flow	480	kt	ours	low	Once war has come: ../start.tsv
-war.ore_days	9		borrowed	low	Germany's by size, 0.45
+war.ore_days	20		borrowed	low	Germany's by nothing, 1
 war.export_steel	45	kt	ours	low	Once war has come: ../start.tsv
 war.coal_power	1350	kt	ours	low	Once war has come: ../start.tsv
 war.coal_homes	1000	kt	ours	low	Once war has come: ../start.tsv
@@ -262,4 +262,6 @@ norm.synthetic	0.6	kt	ours	low	The works of 1939
 norm.powder	6.5	kt	ours	low	The works of 1939
 buys_in_war	1		ours	low	The sea stays open
 fit_until	193909		ours	low	
+stores_bought	100		ours	low	How much more than is wanted a full purse buys for the stores, thousandths
+war_shifts	1450		ours	low	France worked one shift until the war: what the same floor counts for with the second, so that the works of autumn 1939 are those of ../start.tsv
 flight	550	MRM	ours	low	What leaves in a month, or comes back, when the franc is dearer or cheaper by the whole of its worth than it was in history that month

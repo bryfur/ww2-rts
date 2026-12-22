@@ -61,7 +61,6 @@ def stahlhelm(m, q, tint):
     shell(m, q, tint, 1.808, rim, step, 0.70)
 
 
-HELMETS = {'stahlhelm': stahlhelm}
 
 
 # ---- On the belt ----
@@ -170,3 +169,152 @@ def y_straps(m, q, leather, wide=0.026):
     ribbon(m, [p for p, _ in pts], [n for _, n in pts], wide, C['strap'], leather, (0, 0, 1), 0.004, sides=False)
     for i in range(6):
         m.b0[-6 + i], m.b1[-6 + i], m.w[-6 + i] = torso_w(m.p[-1][i])
+
+
+# ---- Other helmets ----  sizes after photographs with a head of known size (guesses within a centimetre), shapes from the usual descriptions
+def comb(m, q, tint, x0, x1, z0, zt, high, wide=0.010):
+    """The crest along the top of a helmet: from x0 behind to x1 in front."""
+    if q > 1:
+        return
+    n = 6 if q == 0 else 3
+    pts = []
+    for i in range(n + 1):
+        k = i / n
+        pts.append(V(x0 + (x1 - x0) * k, 0, z0 + (zt - z0) * math.sin(math.pi * (0.10 + 0.80 * k)) ** 0.75 + high * 0.35))
+    m.kind = 'helmet'
+    path(m, pts, [(wide * 0.7, high * 0.45)] + [(wide, high)] * (n - 1) + [(wide * 0.7, high * 0.45)], 4, C['helmet'].part(0, 1, 0.4, 0.9), tint * 0.95, ON)
+
+
+def wz31(m, q, tint):
+    """Polish wz. 31: a deep smooth bowl, drawn down over ears and nape, with only a slight lip; rough khaki paint."""
+    def rim(a):
+        f, b = max(0.0, math.cos(a)), max(0.0, -math.cos(a))
+        return (0.142 if f else 0.146, 0.1165, 1.658 + 0.040 * f ** 1.3 - 0.006 * b)
+    def step(a):
+        return (0.128 if math.cos(a) > 0 else 0.131, 0.1065, rim(a)[2] + 0.030)
+    shell(m, q, tint, 1.812, rim, step, 0.60, chart='rough')
+
+
+def adrian(m, q, tint, plate=None):
+    """Adrian: a bowl, a separate brim that slopes before and behind, and a crest."""
+    def rim(a):
+        f, b = max(0.0, math.cos(a)), max(0.0, -math.cos(a))
+        return (0.160 if f else 0.158, 0.119, 1.682 - 0.006 * f - 0.016 * b)
+    def step(a):
+        return (0.117 if math.cos(a) > 0 else 0.123, 0.099, 1.700)
+    shell(m, q, tint, 1.806, rim, step, 0.66)
+    comb(m, q, tint, -0.105, 0.085, 1.715, 1.803, 0.020)
+    if plate is not None and q == 0:            # the badge in front, without its drawing
+        m.kind = 'helmet'
+        box(m, V(-0.004, -0.022, -0.024), V(0.004, 0.022, 0.024), C['plain'], plate, ON, r=rot(pitch=-18), t=V(0.128, 0, 1.728), taper=(1, 0.7), skip='bd')
+
+
+def ssh36(m, q, tint):
+    """SSh-36: wide flares over the ears, a broad front rim and a small comb on top (as reviews of figures of 1939-41 describe it)."""
+    def rim(a):
+        c, s = math.cos(a), abs(math.sin(a))
+        return (0.156 if c > 0 else 0.146, 0.150, 1.704 - 0.044 * s ** 1.5 - 0.036 * max(0.0, -c) ** 1.3)
+    def step(a):
+        return (0.120 if math.cos(a) > 0 else 0.125, 0.102, 1.716)
+    shell(m, q, tint, 1.808, rim, step, 0.70)
+    comb(m, q, tint, -0.055, 0.050, 1.770, 1.806, 0.013)
+
+
+def mk1(m, q, tint):
+    """British Mk I / II: a shallow bowl with a wide flat brim, about 305 by 292 mm."""
+    def rim(a):
+        return (0.152, 0.146, 1.716 - 0.012 * abs(math.sin(a)) - 0.004 * max(0, -math.cos(a)))
+    def step(a):
+        return (0.108, 0.101, 1.736)
+    shell(m, q, tint, 1.812, rim, step, 0.62)
+
+
+def upward(m):
+    """What was added last is open below: make sure that its top faces up."""
+    p, f = np.concatenate(m.p), m.f[-1]
+    if np.cross(p[f[-1, 1]] - p[f[-1, 0]], p[f[-1, 2]] - p[f[-1, 0]])[2] < 0:
+        m.f[-1] = f[:, ::-1]
+
+
+def dome(m, q, tint, rows, tip, chart='cloth', kind='cloth', centre=0.008):
+    """A cap: rings of (height, front, back, half width)."""
+    m.kind = kind
+    n = (12, 7, 5, 4)[q]
+    if q >= 2:
+        rows, tint = [rows[0], rows[-1]] if q == 2 else [rows[0]], tint * 0.88
+    r = [ring(V(centre, 0, z), X, Y, f, w, n, back=b, start=math.pi) for z, f, b, w in rows]
+    loft(m, r, C[chart] if q <= 1 else C['plain'], tint, ON, (False, True), tips=(None, V(centre, 0, tip)), crease=50, close=False)
+    upward(m)
+
+
+def peak(m, q, tint, z=1.700, out=0.055, drop=0.022, kind='leather'):
+    """The visor of a cap."""
+    if q > 1:
+        return
+    m.kind = kind
+    k = 6 if q == 0 else 3
+    P, U, F = [], [], []
+    for i in range(k + 1):
+        a = -1.15 + 2.3 * i / k
+        e = V(0.008 + 0.100 * math.cos(a), 0.0878 * math.sin(a), z)
+        o = e + V(out * math.cos(a) ** 0.6, 0.10 * out * math.sin(a), -drop * math.cos(a) ** 0.6)
+        P += [e, o, e - V(0, 0, 0.004), o - V(0, 0, 0.004)]
+        U += list(C['leather'].at([i / k] * 4, [0, 1, 0, 1]))
+    for i in range(k):
+        a = 4 * i
+        F += [(a, a + 1, a + 5, a + 4), (a + 2, a + 6, a + 7, a + 3), (a + 1, a + 3, a + 7, a + 5)]
+    p = np.array(P)
+    if np.cross(p[1] - p[0], p[5] - p[0])[2] < 0:
+        F = [f[::-1] for f in F]
+    m.add(P, U, F, tint, ON, 35, close=False)
+
+
+def side_cap(m, q, tint):
+    """A folded field cap: German M34/38, Soviet pilotka."""
+    dome(m, q, tint, [(1.690, 0.103, 0.108, 0.083), (1.730, 0.106, 0.110, 0.082), (1.776, 0.108, 0.108, 0.045), (1.806, 0.085, 0.080, 0.010)], 1.810)
+    if q == 0:                                  # the turned-up flap
+        dome(m, q, tint * 0.93, [(1.692, 0.108, 0.113, 0.088), (1.738, 0.112, 0.112, 0.087), (1.740, 0.104, 0.106, 0.080)], 1.738)
+
+
+def peaked_cap(m, q, tint, band, visor):
+    """An officer's cap."""
+    dome(m, q, tint, [(1.695, 0.102, 0.108, 0.082), (1.735, 0.103, 0.108, 0.083), (1.772, 0.140, 0.128, 0.124), (1.788, 0.120, 0.105, 0.100)], 1.796)
+    if q <= 1:
+        dome(m, q, band, [(1.693, 0.104, 0.110, 0.084), (1.737, 0.105, 0.110, 0.085)], 1.736)
+        peak(m, q, visor, 1.702)
+
+
+def rogatywka(m, q, tint, visor=None):
+    """The Polish four-cornered cap, field pattern wz. 37: soft, the corners fore, aft and to the sides."""
+    m.kind = 'cloth'
+    n = 8 if q <= 1 else 4
+    a = np.arange(n) * TAU / n
+    k = np.where(np.arange(n) % 2 == 0, 1.0, 0.72) if n == 8 else np.ones(4)
+    band = lambda z, g=0.0: np.array([V(0.008 + (0.103 + g) * math.cos(t), (0.083 + g) * math.sin(t), z) for t in a])
+    top = np.array([V(0.008 + 0.140 * math.cos(t) * r, 0.132 * math.sin(t) * r, 1.786 + 0.010 * (r == 1.0)) for t, r in zip(a, k)])
+    loft(m, [band(1.692), band(1.735, 0.002), top] if q <= 1 else [band(1.70), top], C['cloth'] if q <= 1 else C['plain'], tint * (1 if q <= 1 else 0.88), ON, (False, True), tips=(None, V(0.008, 0, 1.786)), crease=30, close=False)
+    upward(m)
+    peak(m, q, tint * 0.9 if visor is None else visor, 1.700, 0.050, kind='cloth' if visor is None else 'leather')
+
+
+def budenovka(m, q, tint):
+    """The pointed cloth helmet of the Red Army, by 1939 a winter cap."""
+    dome(m, q, tint, [(1.660, 0.110, 0.118, 0.092), (1.720, 0.108, 0.114, 0.090), (1.780, 0.080, 0.085, 0.066), (1.830, 0.030, 0.032, 0.026)], 1.885)
+    peak(m, q, tint * 0.95, 1.705, 0.050, kind='cloth')
+
+
+def beret(m, q, tint, stiff=True):
+    """The German tank crew's padded beret of 1934 to 1940 (stiff), or a soft one."""
+    g = 0.016 if stiff else 0.0
+    dome(m, q, tint, [(1.695, 0.102, 0.107, 0.082), (1.715, 0.106, 0.110, 0.086), (1.760, 0.116 + g, 0.130 + g, 0.112 + g), (1.792, 0.080 + g, 0.097 + g, 0.082 + g)], 1.800 + g)
+
+
+def ushanka(m, q, tint, fur):
+    dome(m, q, tint, [(1.700, 0.112, 0.118, 0.092), (1.760, 0.110, 0.115, 0.092), (1.795, 0.080, 0.085, 0.066)], 1.806)
+    if q <= 1:
+        dome(m, q, fur, [(1.690, 0.122, 0.126, 0.101), (1.748, 0.124, 0.127, 0.103), (1.750, 0.110, 0.114, 0.090)], 1.745)
+
+
+# hat -> (function, height above which the head need not be built)
+HATS = dict(stahlhelm=(stahlhelm, 1.70), wz31=(wz31, 1.70), adrian=(adrian, 1.71), ssh36=(ssh36, 1.72), mk1=(mk1, 1.74), side_cap=(side_cap, 1.74), peaked_cap=(peaked_cap, 1.74), rogatywka=(rogatywka, 1.74),
+            budenovka=(budenovka, 1.70), beret=(beret, 1.74), ushanka=(ushanka, 1.74))

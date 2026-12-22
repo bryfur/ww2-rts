@@ -394,7 +394,18 @@ The three dates are those of the worlds in which it happens. That war begins ove
 
 **From 1 September 1939 on the real map** (`out/govern`; 40 wars from seed 2000, 150 days, the governments deciding, the player's Germany doing only what it began with):
 
-@TABLE39@
+| Event | By the timeline, as before | Governments, leaning 100 % | Governments, leaning 0 | History |
+|---|---|---|---|---|
+| Britain and France at war with Germany | 3 Sep | 3 Sep in all 40 | 3 Sep in all 40 | 3 Sep |
+| The Soviet Union attacks Poland | 17 Sep, always | 16 / 18 / 22 Sep | 18 / 21 / 24 Sep | 17 Sep |
+| Poland's last resistance ends | 28 / 30 Sep / 2 Oct | 30 Sep / 2 / 5 Oct | 1 / 4 / 8 Oct | 6 Oct |
+| Moscow asks the Baltic states for bases | not in it | 29 Sep / 3 / 6 Oct | 2 / 5 / 11 Oct | 24 Sep to 10 Oct |
+| Moscow asks Finland | not in it | 2 / 7 / 10 Oct | 2 / 7 / 14 Oct | 12 Oct |
+| War between them | 30 Nov, always | 82 %: 21 / 25 / 28 Nov | 82 %: 22 / 25 Nov / 1 Dec | 30 Nov |
+| Karelia lost: overrun, or given up in a peace | not in it | 42 %, 4 Jan; 22 %, 22 Jan | 52 %, 6 Jan; 25 %, 22 Jan | peace on 12 March |
+
+10 % / middle / 90 % of the wars in which it happens. The column of the timeline was measured some hours earlier, on the map before this one. The declarations and the Soviet entry lie where they lay; what was one day now has a spread, and nobody marches because a date has come. Poland holds out two days longer than with the timeline,
+since the Soviet Union comes a day later in the middle. The leaning moves the Soviet entry by three days and hardly anything else. **Finland falls too fast:** that is the theatre's winter, forest and works (campaign), not the governments. For the same reason Moscow seldom comes to the point of talks.
 
 **What this proves, and what not**
 

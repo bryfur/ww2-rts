@@ -922,7 +922,7 @@ Supply Economy::day(const Demand& demand) {
     int64_t need = part(data->get("grain_need"), peace_.people) / dim, days = std::max(15, dayOf({date.year + (date.month >= 8), 8, 10}) - day_);
     need += (part(sum(foreign_, kPools), data->get("foreign_food")) + part(sum(service_, kServices), data->get("forces_food"))) * data->get("grain_head") / dim;
     now_.mouths += need;
-    int64_t daily = 0;                                          // what goes on coming in need not be kept in the barns
+    int64_t daily = data->buys ? now_.imported[Grain] / date.day : 0;       // what goes on coming in need not be kept in the barns
     // What is taken from others: the army lives off it where it stands, the rest goes to Germany. It follows history's figures as far
     // as the land is held; nobody orders it here.
     for (size_t i = 0; i < data->lands.size(); ++i) {

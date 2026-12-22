@@ -44,7 +44,10 @@ bool Campaign::caused(const std::string& needs) const {
     }
     if (what == "lost") {                                       // all of them destroyed, or under half their men
         std::istringstream ids(who);
-        for (std::string id; ids >> id;) for (auto& u : units) if (u.id == id && !u.gone_() && u.men * 2 >= u.start) return false;
+        for (std::string id; ids >> id;) {                      // one that has not been raised yet, or that this war does not know, nobody has lost
+            const auto u = std::find_if(units.begin(), units.end(), [&](const Unit& q) { return q.id == id; });
+            if (u == units.end() || (!u->gone_() && u->men * 2 >= u->start)) return false;
+        }
         return true;
     }
     return true;

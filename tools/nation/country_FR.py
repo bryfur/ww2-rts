@@ -133,13 +133,11 @@ c.routes([
 ], 'What France buys abroad, thousand tonnes a month, weapons in pieces; columns as in data/nation/1936-01-01/routes.tsv. price: Reichsmark a tonne or a piece. free: thousandths to be paid in dollars or gold. sea: the ships\' route in data/oob/sea_routes.tsv.')
 
 # ---- Curves
-C = [('productivity', '1939-09', 1000, '', OURS, 'That output rose until June 1940 comes from the workers who return, in these books'), ('steel_shell', '1939-09', 3400, '', 'borrowed', ''), ('copper_shell', '1939-09', 40, '', 'borrowed', ''), ('copper_arms', '1939-09', 21.4, '', 'borrowed', ''),
-('foreign', '1939-09', 0, 'million', OURS, 'Nobody is brought by force in these books; the workers drafted in the colonies are in the record'), ('camps', '1939-09', 0, 'thousand', OURS, ''),
+C = [('productivity', '1939-09', 1000, '', OURS, 'That output rose until June 1940 comes from the workers who return, in these books'),
+('foreign', '1939-09', 0, 'million', OURS, 'Nobody is brought by force in these books; the workers drafted in the colonies are in the record'),
 ('harvest', '1939-08', 1000, '', OURS, ''), ('harvest', '1940-08', 750, '', OURS, 'With the men away'), ('harvest', '1941-08', 750, '', OURS, ''),
-('exports', '1939-09', 165, 'MRM', 'ASF51', '31,590 million francs in 1939 at 39.84 to the dollar'), ('exports', '1940-06', 145, 'MRM', OURS, '17,511 million in 1940, nearly all of it before July'), ('invisibles', '1939-09', 50, 'MRM', OURS, 'What Britain gives on credit: coal above all. The two agreed in December 1939 not to ask each other for gold (from memory, to be checked)'), ('invisibles_free', '1939-09', 0, 'MRM', OURS, '')]
-_, gc = c.germany('curves.tsv')
-C += [(r['id'], r['month'], r['value'], r['unit'], 'borrowed', '') for r in gc if r['id'] == 'rail_weather']
-c.write('curves.tsv', 'Columns as in data/nation/curves.tsv.', ['id', 'month', 'value', 'unit', 'source', 'note'], C)
+('exports', '1939-09', 165, 'MRM', 'ASF51', '31,590 million francs in 1939 at 39.84 to the dollar'), ('exports', '1940-06', 145, 'MRM', OURS, '17,511 million in 1940, nearly all of it before July'), ('invisibles', '1939-09', 50, 'MRM', OURS, 'What Britain gives on credit: coal above all. The two agreed in December 1939 not to ask each other for gold (from memory, to be checked)')]
+c.curves(C)
 
 # ---- Divisions as the works see them
 T = [('infantry', 'Infantry division, active', 17200, 5300, 18, 'rifle=11500 mg=560 mortar=60 at_gun=60 field_gun=36 heavy_howitzer=24 truck=480 tractor=20', 28, 'With North African, colonial and alpine ones'),
@@ -151,64 +149,40 @@ T = [('infantry', 'Infantry division, active', 17200, 5300, 18, 'rifle=11500 mg=
 ('dcr', 'Armoured division', 6500, 0, 24, 'rifle=2500 mg=140 at_gun=24 field_gun=12 heavy_howitzer=12 light_tank=90 support_tank=68 carrier=60 truck=950 tractor=50', 0, 'The first two in January 1940'),
 ('dlc', 'Light cavalry division', 10500, 2200, 20, 'rifle=6000 mg=340 mortar=30 at_gun=36 field_gun=12 heavy_howitzer=12 light_tank=12 carrier=50 truck=1150', 0, ''),
 ('fortress', 'Fortress sector', 12000, 3000, 14, 'rifle=8000 mg=500 mortar=30 at_gun=60 field_gun=40 heavy_howitzer=20 truck=150', 22, 'Beside the guns of the works')]
-c.write('types.tsv', 'Kinds of division: men, horses and guns from data/oob/division_types.tsv, small arms ours. start: how many on 1 September 1939 (data/oob/units.tsv).',
-    ['id', 'name', 'men', 'horses', 'weeks', 'equipment', 'start', 'division', 'service', 'becomes', 'source', 'note'], [[*t[:7], 1, 'army', '', 'OOB', t[7]] for t in T])
-c.write('establishments.tsv', 'None by date yet.', ['type', 'pattern', 'from', 'start', 'tractor', 'source', 'note'], [])
-c.write('pipeline.tsv', 'Works on the way in September 1939: not found.', ['plant', 'month', 'value', 'unit', 'source', 'confidence', 'note'], [])
-c.write('food.tsv', 'Nothing is taken from others.', ['id', 'name', 'region', '1939', '1940', '1941', '1942', '1943', '1944', 'workers', 'since', 'source', 'note'], [])
+c.types(T, 'Kinds of division: men, horses and guns from data/oob/division_types.tsv, small arms ours. start: how many on 1 September 1939 (data/oob/units.tsv).')
+c.pipeline([], 'Works on the way in September 1939: not found.')
 births = {1891: 866, 1892: 855, 1893: 874, 1894: 855, 1895: 834, 1896: 865, 1897: 859, 1898: 843, 1899: 847, 1900: 827, 1901: 857, 1902: 845, 1903: 826, 1904: 818, 1905: 807, 1906: 806, 1907: 773, 1908: 791, 1909: 769, 1910: 774, 1911: 742, 1912: 750, 1913: 745, 1914: 594, 1915: 387, 1916: 313, 1917: 343, 1918: 399, 1919: 403, 1920: 834, 1921: 811, 1922: 760, 1923: 761, 1924: 753, 1925: 770}
 def serving(y): return 0 if y > 1919 else int(births[y] * 1000 * .4 * (.93 if y >= 1905 else .75 if y >= 1900 else .45))
-c.write('cohorts.tsv', 'Births by year in France, from memory of the national statistics and to be checked; serving: how many of a class were with the colours in September 1939, ours, so that the sum is about 5 million.',
-    ['born', 'births', 'serving', 'source', 'note'], [[y, b * 1000, serving(y), OURS, ''] for y, b in sorted(births.items())])
+c.cohorts(births, serving, 'Births by year in France, from memory of the national statistics and to be checked; serving: how many of a class were with the colours in September 1939, ours, so that the sum is about 5 million.')
 
 # ---- What history decided: prices times pieces are the shares of the models; out/economy --fit finds steel and floor.
-H = [('1939-09-01', k, v, '', 'borrowed', '') for k, v in (('fuel.avgas.air', 1000), ('fuel.petrol.army', 480), ('fuel.petrol.air', 40), ('fuel.petrol.civil', 480), ('fuel.diesel.army', 300), ('fuel.diesel.navy', 60), ('fuel.diesel.civil', 640), ('fuel.fueloil.navy', 500), ('fuel.fueloil.civil', 500),
-    *[(f'fuel.{a}.{b}', 0) for a, bs in (('avgas', 'army navy civil'), ('petrol', 'navy'), ('diesel', 'air'), ('fueloil', 'army air')) for b in bs.split()],
-    ('release', 70), ('avgas', 0), ('petrol', 600), ('front.east', 700), ('front.west', 50), ('front.north', 100), ('front.south', 100), ('front.home', 50), ('rail.army', 400), ('rail.coal', 250), ('rail.industry', 200), ('rail.food', 150), ('railtroops', 5),
-    *[(f'air.{f}.{m}', v) for f in ('east', 'west', 'north', 'south', 'home') for m, v in zip(('superiority', 'support', 'interdiction', 'strategic'), (1000, 0, 0, 0) if f == 'home' else (450, 250, 250, 50))])]
-H += [('1939-09-01', k, v, '', OURS, '') for k, v in (('callup.army', 9000), ('callup.air', 2500), ('callup.navy', 1000), ('youngest', 1920), ('oldest', 1900), ('protect', 700), ('freeexport', 640),
+dials = dict([('front.east', 700), ('front.west', 50), ('front.north', 100), ('front.south', 100), ('front.home', 50),
+    ('callup.army', 9000), ('callup.air', 2500), ('callup.navy', 1000), ('youngest', 1920), ('oldest', 1900), ('protect', 700), ('freeexport', 640),
     ('shells.small', 160), ('shells.light', 380), ('shells.heavy', 270), ('shells.armour', 30), ('shells.flak', 60), ('shells.bombs', 100), ('abroad.food', 20), ('abroad.fibres', 14), ('abroad.ore', 0), ('abroad.oil', 25), ('abroad.metals', 14), ('abroad.rubber', 5), ('abroad.rest', 7), ('abroad.arms', 15),
-    ('invest.mines', 40), ('invest.oremines', 0), ('invest.steelworks', 40), ('invest.synthetic', 0), ('invest.refinery', 0), ('invest.buna', 0), ('invest.smelters', 60), ('invest.powder', 160), ('invest.floor', 700))]
-last = None
-for i, m in enumerate(M):
-    for k, v in made.items():
-        rm = round(v[i] * price[k] / 1000)
-        if last is None or rm != last.get(k): H.append((f'{m}-01', f'mix.{k}', rm, '', OURS, ''))
-    last = {k: round(v[i] * price[k] / 1000) for k, v in made.items()}
-H.append(('1939-09-01', 'mix.civil', 1, '', 'borrowed', ''))
-import os
-path, fitted = c.out + '/choices_history.tsv', ''
-if os.path.exists(path):
-    t = open(path, encoding='utf8').read()
-    if '# Fitted by' in t: fitted = t[t.index('# Fitted by'):]
-if not fitted: fitted = ''.join(f'1939-09-01\t{k}\t{v}\t\tfit\t\n' for k, v in (('steel.ammo', 90), ('steel.guns', 30), ('steel.tanks', 40), ('steel.trucks', 60), ('steel.planes', 20), ('steel.ships', 80), ('steel.rail', 40), ('steel.civil', 350), ('steel.building', 190), ('steel.export', 100),
-    ('floor.ammo', 80), ('floor.guns', 30), ('floor.tanks', 40), ('floor.trucks', 65), ('floor.planes', 110), ('floor.ships', 50), ('floor.rail', 18), ('floor.civil', 607), ('comb', 20000)))
-c.write('choices_history.tsv', 'What France decided, month by month; keys as in data/nation/choices_history.tsv. The shares of the models are what was made times its price; steel and floor are fitted to it by out/economy --fit.', ['date', 'key', 'value', 'unit', 'source', 'note'], sorted(H, key=lambda r: r[0]))
-open(path, 'a', encoding='utf8').write(fitted)
+    ('invest.mines', 40), ('invest.oremines', 0), ('invest.steelworks', 40), ('invest.synthetic', 0), ('invest.refinery', 0), ('invest.buna', 0), ('invest.smelters', 60), ('invest.powder', 160), ('invest.floor', 700)])
+first = dict([('steel.ammo', 90), ('steel.guns', 30), ('steel.tanks', 40), ('steel.trucks', 60), ('steel.planes', 20), ('steel.ships', 80), ('steel.rail', 40), ('steel.civil', 350), ('steel.building', 190), ('steel.export', 100),
+    ('floor.ammo', 80), ('floor.guns', 30), ('floor.tanks', 40), ('floor.trucks', 65), ('floor.planes', 110), ('floor.ships', 50), ('floor.rail', 18), ('floor.civil', 607), ('comb', 20000)])
+c.choices(dials, made, M, first)
 
 # ---- The fronts for a run without a map: a quiet war until May, then what the campaign took. Ours.
 E = [('1939-09-05', 'need.east.dead', 60, '', OURS, ''), ('1939-09-05', 'need.east.hurt', 100, '', OURS, ''), ('1940-05-10', 'need.east.dead', 1500, '', 'WP_ARMISTICE_ARMY', '60,000 dead until June'), ('1940-05-10', 'need.east.hurt', 3500, '', OURS, '')]
-c.write('events_history.tsv', 'What the war did, for running the economy alone.', ['date', 'key', 'value', 'unit', 'source', 'note', 'needs', 'from', 'war'], [[*e, '', '', ''] for e in E])
+c.events(E)
 
 # ---- What it is compared with
 h = []
-def s(series, a, b, v, unit, source, note=''): h.append((series, a, b, round(v, 2), unit, source, 'medium', note))
+def s(*row): h.append(row)
 s('steel', '1939-09', '1939-12', c.v('rate.steel', '1939-09'), 'kt', 'BGS'); s('steel', '1940-01', '1940-05', c.v('steel', '1940') * .72 / 5, 'kt', 'BGS', '4,413 kt in 1940; that seven tenths were made by the end of May is ours')
 s('made.coal', '1939-09', '1939-12', c.v('rate.coal', '1939-09'), 'kt', 'BGS'); s('made.aluminium', '1939-09', '1939-12', c.v('aluminium', '1939') / 12000, 'kt', 'BGS')
 for i, m in enumerate(M[:9]):
     s('ammo', m, m, kt[i], 'kt', SEC, 'By our weights of a round'); s('tanks', m, m, made['r35'][i] + made['s35'][i] + made['b1'][i], 'pieces', 'WP_FRAFV', 'Lines between the figures ours')
     s('aircraft', m, m, sum(made[k][i] for k in (*fighting, 'transport', 'recon')), 'pieces', SEC, 'Combat aircraft by the source, the others ours')
     s('kind.at_gun', m, m, made['sa34'][i] + made['sa37at'][i], 'pieces', SEC)
-for m in ('1940-06', '1940-12'): pass
 s('ammo', '1940-06', '1940-12', kt[8], 'kt', OURS, 'What would have been made: the level of May held'); s('tanks', '1940-06', '1940-12', 205, 'pieces', OURS, 'The same'); s('aircraft', '1940-06', '1940-12', sum(made[k][9] for k in (*fighting, 'transport', 'recon')), 'pieces', OURS, 'The same')
-c.write('history.tsv', 'What history made, a month. From June 1940 on it is what the last month before the campaign would have gone on to make: ours, for the shares, and no measure.', ['series', 'from', 'to', 'per_month', 'unit', 'source', 'confidence', 'note'], h)
+c.history(h, 'What history made, a month. From June 1940 on it is what the last month before the campaign would have gone on to make: ours, for the shares, and no measure.')
 
 # ---- Names
-c.write('names.tsv', 'How the books of France are written. rate: francs for a Reichsmark, 2.51 cents and 40.', ['key', 'text'], [('land', 'France'), ('people', 'French men and women'), ('books', 'France'), ('money', 'francs'), ('bank', 'The Bank of France'), ('boats', 'Submarines'), ('builders', 'Builders'), ('rate', '16')])
+c.names('How the books of France are written. rate: francs for a Reichsmark, 2.51 cents and 40.', land='France', people='French men and women', books='France', money='francs', bank='The Bank of France', boats='Submarines', builders='Builders', rate=16)
 
 # ---- The record
-_, rec = read(os.path.join(c.root, 'data/countries/FR/record.tsv') if os.path.exists(os.path.join(c.root, 'data/countries/FR/record.tsv')) else os.path.join(c.root, '../countries/data/countries/FR/record.tsv'))
-mine = {'France', 'French', 'FR', ''}
-c.write('facts.tsv', 'The record of data/countries/FR/record.tsv from September 1939 on, in the form of data/nation/facts.tsv.', ['month', 'text', 'source', 'confidence', 'place', 'by'],
-    [[r['month'][:7], r['text'], r['source'], '', '', '' if r['by'] in mine else r['by']] for r in rec if r['month'] >= '1939-09'])
+c.record({'France', 'French', 'FR', ''})
 print(f'FR: {c.borrowed} rows of start.tsv borrowed')

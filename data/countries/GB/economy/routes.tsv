@@ -1,0 +1,14 @@
+# What Britain buys abroad, thousand tonnes a month, weapons in pieces. price: Reichsmark a tonne or a piece. free: thousandths to be paid in dollars, gold or Canadian dollars. sea: the ships' route in data/oob/sea_routes.tsv.
+id	name	good	from	until	jan	feb	mar	apr	may	jun	jul	aug	sep	oct	nov	dec	price	free	pay	open	sea	blockade	source	note
+ore	Iron ore from Sweden, Narvik and North Africa	ore			270	270	270	270	270	270	270	270	270	270	270	270	18.2	100	0	1	uk_norway		BGS	3.2 Mt of iron in 1939, 2.8 in 1940, 1.4 in 1941
+steel	Steel from America	steel			100	100	100	100	100	100	100	100	100	100	100	100	150	900	0	1	uk_atlantic		ABS84	1.6 Mt of ingots in 1939, 3.4 in 1940, 3.8 in 1941; here as finished steel
+petrol	Petrol	petrol			300	300	300	300	300	300	300	300	300	300	300	300	62	600	0	1	uk_atlantic		DIGEST	3.7 Mt in 1940, aviation spirit among it
+avgas	Aviation spirit	avgas			50	50	50	50	50	50	50	50	50	50	50	50	130	700	0	1	uk_atlantic		PAYTON	0.63 Mt in 1940
+heavy	Fuel oil	fueloil			330	330	330	330	330	330	330	330	330	330	330	330	30	500	0	1	uk_atlantic		DIGEST	4.7 Mt in 1940
+gasoil	Gas oil, kerosene and lubricants	diesel			150	150	150	150	150	150	150	150	150	150	150	150	46	500	0	1	uk_atlantic		DIGEST	
+copper	Copper from Canada, Chile and Rhodesia	copper			34	34	34	34	34	34	34	34	34	34	34	34	449	400	0	1	uk_atlantic		ABS84	313 kt in 1939, 480 in 1940
+rubber	Rubber from Malaya	rubber			12	12	12	12	12	12	12	12	12	12	12	12	800	0	0	1	uk_south		ABS84	70 kt in 1939, 203 in 1940
+aluminium	Aluminium from Canada	aluminium			6	6	6	6	6	6	6	6	6	6	6	6	1100	800	0	1	uk_atlantic		ours	Amounts not in the accounts
+grain	Grain from Canada and the Plate	grain			740	740	740	740	740	740	740	740	740	740	740	740	95	550	0	1	uk_atlantic		ABS84	8.8 Mt in 1939, 9.1 in 1940, 7.0 in 1941
+hudsons	Aircraft from America	hudson	1940-01		100	100	100	100	100	100	100	100	100	100	100	100	260000	1000	0	1	uk_atlantic		DIGEST	Table 135: what reached the United Kingdom
+curtiss	Fighters from America	hurricane	1940-07		20	20	20	20	20	20	20	20	20	20	20	20	110000	1000	0	1	uk_atlantic		ours	Curtiss, counted with the others

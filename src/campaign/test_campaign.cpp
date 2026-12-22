@@ -556,7 +556,8 @@ int main(int, char** argv) {
         Unit r = a.units[size_t(add(a, 2, 80, 20, 0, "remains"))];
         a.units.pop_back(), r.ready = 24, a.later = {r};
         const int lost = add(a, 2, 80, 40, 0, "lost");
-        a.rebuilt = {{"remains", false, {"lost"}}};
+        a.rebuilt = {{"remains", false, {"lost"}}, {"never", false, {"nobody"}}};
+        r.id = "never", a.later.push_back(r);
         Change over;
         over.hour = 24, over.what = Change::Disband, over.id = "third", over.needs = "fallen West";
         a.begin();
@@ -569,6 +570,7 @@ int main(int, char** argv) {
         const bool soon = there();
         days(10);
         check(!early && !soon && there(), "what was made of a lost division comes when it is lost, and needs its time", there());
+        check(std::none_of(a.units.begin(), a.units.end(), [](const Unit& u) { return u.id == "never"; }), "and what was made of one that nobody has raised does not come", 0);
         Campaign b = land();
         b.timeline.clear();
         add(b, 2, 82, 20, 0, "third"), b.changes = {over}, b.begin();

@@ -26,9 +26,11 @@ void Stage::init(map::World& world, const battlefield::Layout& layout, Game& g) 
         for (auto& [n, b] : names) if (k.branch == n) o.branch = b;
         g.outfits.push_back(std::move(o));
     }
+    behind_.init(*chart_, layout, g);
     thread_ = std::thread([this] { work(); });
 }
 void Stage::stop() {
+    behind_.stop();
     { std::lock_guard lock(mutex_); quit_ = true; }
     wake_.notify_all();
     if (thread_.joinable()) thread_.join();
@@ -51,6 +53,7 @@ void Stage::dress(Stand& s, const battlefield::Tie& t, const campaign::Campaign&
     }
 }
 void Stage::clear(Game& g) {
+    behind_.clear();
     std::lock_guard lock(mutex_);
     for (auto& s : shows_) s->over = true;
     shows_.clear(), rails_.clear(), fought_.clear(), hour_ = -1;
@@ -207,6 +210,7 @@ void Stage::update(View& v, Game& g, const campaign::Campaign& c, const std::fun
         }
     }
     wake_.notify_one();
+    behind_.update(v, g, c, known);
     // WW2_STANDS: who can be seen where, for taking pictures.
     static const bool tell = std::getenv("WW2_STANDS");
     static int told = -1;

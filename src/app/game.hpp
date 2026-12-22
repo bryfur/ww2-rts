@@ -47,7 +47,7 @@ struct Outfit { std::string name, weapons, vehicles; sim::Branch branch = sim::B
 // that is in no battle, where it lines up, rests or marches. All are drawn by the same code. Divisions in no battle are never
 // stepped by the battle's rules: src/campaign/deploy.* moves them minute by minute as the theatre says.
 struct Stand {
-    static constexpr int kBattle = 1 << 24;
+    static constexpr int kBattle = 1 << 24, kLife = 1 << 22;   // kLife: the traffic behind the front, src/campaign/layer/behind.*: nobody's division
     int key = -1;                                               // the war's division (Campaign::units), or kBattle + a battle's number. The same as long as it stands here
     std::shared_ptr<const sim::Battle> before, now;             // a minute apart. When the clock runs fast minutes are left out: then before->tick is not the tick last seen
     float between = 1;                                          // 0 = before, 1 = now. Its own: not every stand is at the same tick

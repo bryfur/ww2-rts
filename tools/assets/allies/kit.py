@@ -319,8 +319,8 @@ class Mesh:
     def data(self, materials, level=0, most=None):
         """the mesh; at a far level only its core, reduced to at most so many triangles"""
         o = self.origin; pick = [i for i in range(len(self.f)) if (self.deep[i] >= level if level >= 0 else self.deep[i] == -1) and (level > 1 or i not in getattr(self, 'only_far', ())) and (level == 3 or i not in getattr(self, 'far', ())) and (level == 2 or i not in getattr(self, 'mid', ()))]
-        if level == 3 and getattr(self, 'far', None): pick = sorted(self.far)
-        if level == 2 and getattr(self, 'mid', None): pick = sorted(self.mid)
+        if level == 3 and getattr(self, 'far', None): pick, most = sorted(self.far), None
+        if level == 2 and getattr(self, 'mid', None): pick, most = sorted(self.mid), None
         used = sorted({j for i in pick for j in self.f[i]}); at = {j: k for k, j in enumerate(used)}
         me = bpy.data.meshes.new(self.name)
         me.from_pydata([self.v[j] - o for j in used], [], [[at[j] for j in self.f[i]] for i in pick])
@@ -399,6 +399,7 @@ class Model:
             f = bpy.data.collections.new(f'{self.name}_{level}'); root.children.link(f); self.levels[level] = f; count = {}
             for n, m in self.parts.items():
                 if n.startswith('spare_') and level == 3: continue
+                if self.kind == 'ship' and n != 'hull' and level > 1: continue        # from there the hull carries its turrets
                 if n == self.thrown and level == 1: me = m.data(self.materials, 1, 60)
                 elif n.startswith('track_') and self.slab and level == 1:
                     me = self.far_band(n, most['track'], 1 if n == 'track_l' else -1).data(self.materials)

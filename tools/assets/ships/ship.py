@@ -59,16 +59,25 @@ class Hull:
                 if len(pts) > 1: m.poly((pts + [(x, -y, z) for x, y, z in pts[::-1]])[::-1], flip=f)
         return s
 
-    def lowest(s, m, side='hull', deck='deck', ks=(0, .10, .30, .5, .72, .90, 1.0)):
-        """the hull of the furthest level: sides from the waterline to the deck, and the deck"""
-        P = []
-        for k in ks:
-            x = s.x0 + (s.x1 - s.x0) * k; z = at(s.sheer, x); P.append((s.end(x, -.5, k), at(s.water, x) if 0 < k < 1 else 0.0, s.end(x, z, k), at(s.deck, x), z))
-        with m.last():
-            for a, b in zip(P, P[1:]):
-                with m.of(side):
-                    m.quad((b[0], b[1], -.5), (a[0], a[1], -.5), (a[2], a[3], a[4]), (b[2], b[3], b[4])); m.quad((a[0], -a[1], -.5), (b[0], -b[1], -.5), (b[2], -b[3], b[4]), (a[2], -a[3], a[4]))
-                with m.of(deck): m.quad((a[2], -a[3], a[4]), (b[2], -b[3], b[4]), (b[2], b[3], b[4]), (a[2], a[3], a[4]))
+    def distant(s, m, boxes, masts=(), more=(), side='hull', deck='deck', upper='paint', far=(), ks2=(0, .035, .12, .25, .42, .58, .75, .88, .965, 1.0), ks3=(0, .11, .32, .70, .90, 1.0)):
+        """levels 2 and 3, made by hand so that masts, funnels and turrets stay in the outline. boxes: (x0, x1, half width, z0, z1[, half width at the top[, material]]) for both;
+        far: boxes for level 3 alone; masts: (x, z0, z1, thickness) for both; more(m): what else level 2 has"""
+        for level, ks in ((2, ks2), (3, ks3)):
+            P = []
+            for k in ks:
+                x = s.x0 + (s.x1 - s.x0) * k; z = at(s.sheer, x); P.append((s.end(x, -.5, k), at(s.water, x) if 0 < k < 1 else 0.0, s.end(x, z, k), at(s.deck, x), z))
+            with m.last(level):
+                for a, b in zip(P, P[1:]):
+                    with m.of(side):
+                        m.quad((b[0], b[1], -.5), (a[0], a[1], -.5), (a[2], a[3], a[4]), (b[2], b[3], b[4])); m.quad((a[0], -a[1], -.5), (b[0], -b[1], -.5), (b[2], -b[3], b[4]), (a[2], -a[3], a[4]))
+                    with m.of(deck if isinstance(deck, str) else deck(a[0])): m.quad((a[2], -a[3], a[4]), (b[2], -b[3], b[4]), (b[2], b[3], b[4]), (a[2], a[3], a[4]))
+                with m.of(upper):
+                    for x0, x1, w, z0, z1, *t in list(boxes) + (list(far) if level == 3 else []):
+                        u = t[0] if t else w; y = t[2] if len(t) > 2 else 0.0
+                        with m.of(t[1] if len(t) > 1 else None): m.hexa([(x0, y - w, z0), (x1, y - w, z0), (x1, y + w, z0), (x0, y + w, z0)], [(x0, y - u, z1), (x1, y - u, z1), (x1, y + u, z1), (x0, y + u, z1)], False)
+                    for x, z0, z1, r in masts:                           # crossed plates, seen from everywhere
+                        for d in ((r, 0), (0, r)): p = [(x - d[0], -d[1], z0), (x + d[0], d[1], z0), (x + d[0] * .4, d[1] * .4, z1), (x - d[0] * .4, -d[1] * .4, z1)]; o = V((d[1], -d[0], 0)).normalized() * .05; m.poly([V(e) + o for e in p]); m.poly([V(e) - o for e in p[::-1]])
+                    if level == 2 and more: more(m)
 
     def keel(s, m, screws, rudder, r=1.9):
         """bilge keels, shafts, screws (x, y, z) and the rudder (x0, x1, z0, z1)"""
@@ -225,7 +234,7 @@ def round_turret(M, n, x, z, r, h, plan, guns, arc, up=(-6, 30), roof=None, bear
             with B.at((0, q, 0)):
                 with B.core(2): B.lathe([(cal * 1.55, L * .05), (cal * 1.45, L * .35), (cal * 1.05, L * .60), (cal * .80, L * .97), (cal * .92, L)], 8, 'x', caps=False)
                 with B.of('dark'): B.lathe([(cal * .92, L), (cal * .5, L), (0, L - .05)], 8, 'x', caps=False)
-    for i, q in enumerate(ys): M.place(f'muzzle{s}' if i == 0 else f'muzzle{s}.{i}', (o[0] + L * c - q * d, o[1] + L * d + q * c, gz), f'barrel{s}', turn)
+    for i, q in enumerate(ys): M.place(f'muzzle{s}' if i == 0 else f'muzzle{s}_{chr(97 + i)}', (o[0] + L * c - q * d, o[1] + L * d + q * c, gz), f'barrel{s}', turn)
     return t
 
 
@@ -245,6 +254,11 @@ def flak(M, n, x, y, z, bearing=0.0, cal=.105, L=5.0, shield=True, twin=False, a
         for q in ((-.35, .35) if twin else (0,)):
             with G.at((0, q, 0)), G.core(1): G.lathe([(cal * 1.6, -L * .12), (cal * 1.5, L * .3), (cal * .95, L * .45), (cal * .75, L)], 7, 'x', caps=False)
     M.place(f'muzzle{s}', (x + L * c, y + L * d, hz), f'gun{s}', turn); return t
+
+
+def tube2(m, x, y, z, bearing, L, r, n=3):
+    """a gun barrel or boom for level 2"""
+    c, d = math.cos(math.radians(bearing)), math.sin(math.radians(bearing)); m.tube([(x, y, z), (x + L * c, y + L * d, z)], r, n, False)
 
 
 def quota(M, big):

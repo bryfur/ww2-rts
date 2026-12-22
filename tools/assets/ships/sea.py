@@ -24,7 +24,7 @@ def painted(name, rgb, rows=(), wear=.5, streak=1.0, rough=.62):
     return s.done(c, rough, 0.0, (1.0 - (rusty * .5).clamp()) if seen is None else ((1.0 - (rusty * .5).clamp()) * (1.0 - seen)))
 
 
-def planks(name='deck', rgb=(.60, .53, .42), width=.35):
+def planks(name='deck', rgb=(.565, .515, .43), width=.35):
     """a scrubbed wooden deck: seams every width metres along the ship, butts now and then"""
     s = Surface(name); f = s.y / width; seam = (f - f.round()).abs()                 # 0 in the middle of a seam
     c = s.shade(rgb, .80 + .40 * s.noise(2.2, 3, 2.0, (.10, 1 / width * .5, 1))); c = s.shade(c, .85 + .30 * s.noise(.18, 3, 6.0))
@@ -41,7 +41,7 @@ def bottom(name='bottom', rgb=(.36, .15, .12)):
     s = Surface(name); c = s.shade(rgb, .75 + .5 * s.noise(.6, 4, 2.0)); return s.done(s.mix(s.z.step(-1.5, -.2) * .5 * s.noise(1.2, 4, 1.0), c, (.20, .26, .17)), .85)
 
 
-def common(hull, upper, rows=(), upper_rows=(), deck=(.60, .53, .42), extra=None):
+def common(hull, upper, rows=(), upper_rows=(), deck=(.565, .515, .43), extra=None):
     m = {'paint': painted('paint', upper, upper_rows), 'hull': painted('hull', hull, rows, wear=.7), 'deck': planks('deck', deck), 'plate': steel_deck(), 'bottom': bottom(),
          'black': mats.plain('black', (.095, .095, .10), .85, vary=.4, dust=0), 'dark': mats.plain('dark', (.055, .055, .06), .9, dust=0), 'canvas': mats.plain('canvas', (.62, .60, .53), .95, vary=.4, dust=0),
          'wood': mats.plain('wood', (.47, .36, .23), .7, dust=0), 'steel': mats.plain('steel', (.33, .34, .35), .55, .3, dust=0), 'white': mats.plain('white', (.80, .79, .75), .8, dust=0),

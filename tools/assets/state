@@ -9,7 +9,7 @@ have = {l.split('\t')[0]: l.split('\t')[1:] for l in names if '\t' in l}
 src = open('src/units/models.hpp').read()
 enum = re.sub(r'//[^\n]*', '', src[src.index('enum Model'):src.index('kModels')])
 want = [n for n in re.findall(r'\b[A-Z][A-Za-z0-9]+\b', enum[enum.index('{'):]) if not n.endswith('Tow') and not (n.endswith('Turret') or n == 'T28Small')]
-looks = [l.split('\t')[2] for l in open('data/units/looks.tsv').read().split('\n') if l and l[0] != '#'][1:]
+looks = [n for l in open('data/units/looks.tsv').read().split('\n') if l and l[0] != '#' and not l.startswith('part\t') for n in l.split('\t')[2].split()]
 def missing(l): return [n for n in dict.fromkeys(l) if n not in have]
 print(f'{len(have)} models in {f}')
 print('of the enum missing:', ', '.join(missing(want)) or 'none')

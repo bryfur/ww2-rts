@@ -58,6 +58,9 @@ def hedgehog(l):
     return m
 def teeth(l):                                                           # 6 m of dragon's teeth, five rows rising
     m = Mesh(1); m.coarse = l > 1; N = 4 if l < 3 else 2
+    if l == 3:
+        for i in range(5): h, y = .75 + .19 * i, -3.4 + 1.6 * i; [m.poly(q, *CON, plain=True) for q in ([(-3, y - .62, -.2), (3, y - .62, -.2), (3, y, h * .85), (-3, y, h * .85)], [(3, y + .62, -.2), (-3, y + .62, -.2), (-3, y, h * .85), (3, y, h * .85)], [(3, y - .62, -.2), (3, y + .62, -.2), (3, y, h * .85)], [(-3, y + .62, -.2), (-3, y - .62, -.2), (-3, y, h * .85)])]
+        return m
     for i in range(5):
         for k in range(N):
             h = .75 + .19 * i; x = -3 + 6 / N * (k + .5 + .25 * (i % 2)); y = -3.4 + 1.6 * i; a, b = .62, .22; A, B = [[(x + sx * e, y + sy * e) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for e in (a, b)]
@@ -70,7 +73,7 @@ def roadblock(l, v=0):                                                  # logs b
         for x in ((-3, -1, 1, 3) if l < 2 else (-3, 3)): [m.pole((x, y, -.8), (x, y, 1.7), .16, .15, S, 'boards', .75) for y in (-.75, .75)]
         if l == 3: m.box(-3.5, -.4, 0, 3.5, .4, 1.6, 'logs', .9)
         else: [m.pole((-3.5, 0, .22 + .30 * i), (3.5, 0, .22 + .30 * i), .17, .15, S, 'logs', .9) for i in range(5)]
-        if l < 2: [m.pole((-3.5, y, .2), (3.5, y, .2), .17, .16, S, 'logs', .85) for y in (-.36, .36)]
+        if l < 3: [m.pole((-3.5, y, .2), (3.5, y, .2), .17, .16, S, 'logs', .85) for y in (-.36, .36)]
     else:
         r = random.Random(5); [m.pole((x, y, -.05), (x, y, .85), .28, .28, (9, 7, 5, 4)[l], 'flat', c) for x, y, c in ((-2.6, .2, (.10, .06, .045)), (-1.9, -.3, (.06, .07, .06)), (2.4, .1, (.09, .075, .06)))[:3 if l < 3 else 0]]
         m.box(-1.2, -.9, .75, 1.6, .5, .85, 'boards', .9, bottom=True); [m.beam((-1.2, y, 1.1), (1.6, y, 1.35), .05, .5, 'boards', .85) for y in (-.95, .5)]; [m.pole((x, y - .04, .55), (x, y + .04, .55), .55, .55, (12, 8, 5, 4)[l], 'boards', .7, both=True) for x in (-.8, 1.2) for y in (-1.1, .75)]; [m.beam((r.uniform(-3, 3), r.uniform(-1, 1), .1), (r.uniform(-3, 3), r.uniform(-1, 1), r.uniform(.8, 1.4)), .12, .12, 'boards', .8, ends=False) for _ in range((8, 5, 2, 0)[l])]
@@ -81,6 +84,7 @@ def trench(l, v=0):
     if v == 0:
         for s, hi, w in ((-1, .55, 1.7), (1, .40, 1.3)):
             Z = [hi * r.uniform(.8, 1.15) if 0 < i < n else hi for i in range(n + 1)]; y0, y1, y2 = s * .45, s * (.45 + w * .4), s * (.45 + w); f = (lambda q: q) if s < 0 else (lambda q: q[::-1])
+            for x, z, o in ((X[0], Z[0], 0), (X[-1], Z[-1], 1)): q = [(x, y0, 0), (x, y0, .12), (x, y1, z), (x, y2, 0)]; m.poly(q if (s < 0) == bool(o) else q[::-1], *E)
             for i in range(n): a, b = X[i], X[i + 1]; m.poly(f([(a, y2, 0), (b, y2, 0), (b, y1, Z[i + 1]), (a, y1, Z[i])]), *E); m.poly(f([(a, y1, Z[i]), (b, y1, Z[i + 1]), (b, y0, .12), (a, y0, .12)]), *E)
         m.poly([(-2.5, -.45, .10), (2.5, -.45, .10), (2.5, .45, .10), (-2.5, .45, .10)], 'flat', (.018, .015, .012))
         if l < 2: [m.box(-2.5, y, .02, 2.5, y + .04, .16, 'boards', .7) for y in (-.45, .41)]; [m.beam((-2.4 + 1.6 * i, -.40, .14), (-2.4 + 1.6 * i, .40, .14), .10, .10, 'boards', .7, ends=False) for i in range(4)]
@@ -89,5 +93,5 @@ def trench(l, v=0):
         if l < 2: [m.pole((-1.5 + .42 * i, 1.6, .55), (-1.5 + .42 * i, 2.8, .55), .14, .14, 6 if l == 0 else 4, 'logs', .85) for i in range(8)]
     m.shadow(rays=12, dirt=0); return m
 MODELS = {f'Bunker_{n}': (lambda l, v=v: bunker(l, v)) for n, v in (('Polish_1', 'pl1'), ('Polish_2', 'pl2'), ('German_1', 'de1'), ('German_2', 'de2'), ('French_1', 'fr1'), ('French_2', 'cloche'))} | {'Wire_1': wire, 'Hedgehog_1': hedgehog, 'Teeth_1': teeth, 'Roadblock_1': lambda l: roadblock(l, 0), 'Roadblock_2': lambda l: roadblock(l, 1), 'Trench_1': lambda l: trench(l, 0), 'Dugout_1': lambda l: trench(l, 1)}
-def build(only=None): return {n: model(n, [f(l) for l in range(4)], kind='big') for n, f in MODELS.items() if not only or n in only}
+def build(only=None): return {n: model(n, [f(l) for l in range(4)], thin=int(n[:6] != 'Bunker'), kind='big') for n, f in MODELS.items() if not only or n in only}
 if __name__ == '__main__': start(); export('field', build().values(), 'big')

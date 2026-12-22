@@ -303,3 +303,38 @@ def net(p, pts, wires=.055):
             x, y = min(xs) + (i + .5) * wires, min(ys) + (j + .5) * wires
             if inside(x, y): p.box(x - wires / 2, x + wires / 2, y - .005, y + .005, .001, .004, 'steel', -1, 'z-'); p.box(x - .005, x + .005, y - wires / 2, y + wires / 2, .001, .0045, 'steel', -1, 'z-')
     p.line(pts, .030, 'paint', z=.008)
+
+
+def stowage(p, m, w, l, seed):
+    """What a crew ties on: rolled sheets, tins, boxes, a bucket, a spare wheel or some branches, on a deck w wide (y) and l long (x); m: its middle, z up, x forward."""
+    if p.v.level > 1: return
+    import random
+    rnd = random.Random(seed)
+    with p.at(m):
+        y = -w / 2
+        with p.at(T(-l * .42, 0, 0), R('Z', 90)): tarpaulin(p, w * rnd.uniform(.55, .85), rnd.uniform(.08, .11), rnd.choice(('canvas', 'tilt')), 3, 1)
+        for i in range(rnd.randint(2, 4)):
+            x, yy = rnd.uniform(-.18, .42) * l, rnd.uniform(-.38, .38) * w; k = rnd.choice(('can', 'box', 'roll', 'sack')); a = rnd.uniform(-25, 25)
+            if p.v.level == 1:
+                with p.at(T(x, yy, 0), R('Z', a)): p.box(-.24, .24, -.14, .16, 0, {'can': .42, 'box': .24, 'roll': .14, 'sack': .2}[k], 'crate', 1, 'z-')
+                continue
+            with p.at(T(x, yy, 0), R('Z', a)):
+                if k == 'can': [(jerrycan_at(p, dy)) for dy in (0, .19)]
+                if k == 'box': p.box(-.28, .28, -.17, .17, 0, .24, 'crate', 0, 'z-'); p.box(-.285, .285, -.175, .175, .17, .18, 'gap', -1)
+                if k == 'roll': tarpaulin(p, .55, .07, 'cloth', 2)
+                if k == 'sack': p.convex([(sx * .26, sy * .10, .10) for sx in (1, -1) for sy in (1, -1)] + [(sx * .20, sy * .17, z) for sx in (1, -1) for sy in (1, -1) for z in (.04, .14)] + [(sx * .14, sy * .08, .20) for sx in (1, -1) for sy in (1, -1)] + [(sx * .2, sy * .1, 0) for sx in (1, -1) for sy in (1, -1)], 'sack', 0)
+def jerrycan_at(p, dy):
+    with p.at(T(0, dy, 0)): jerrycan(p)
+
+
+def branches(p, m, w, l, seed, n=16):
+    """Cut leaves against aircraft, laid over a deck: flat twigs with leaves painted by their own colour; only near."""
+    import random
+    rnd = random.Random(seed)
+    if p.v.level > 1: return
+    with p.at(m):
+        for i in range(n if p.v.level == 0 else n // 3):
+            x, y, a = rnd.uniform(-.5, .5) * l, rnd.uniform(-.5, .5) * w, rnd.uniform(0, 360); s = rnd.uniform(.35, .65) * (1 if p.v.level == 0 else 1.5)
+            with p.at(T(x, y, rnd.uniform(.03, .12)), R('Z', a), R('Y', rnd.uniform(-22, 10))):
+                for b in (-38, 0, 38):
+                    with p.at(R('Z', b)): p.add([(0, 0, 0), (s * .45, -s * .13, .03), (s, 0, .01), (s * .5, s * .13, .035)], [(0, 1, 2), (0, 2, 3)], 'leaves', lod=1)

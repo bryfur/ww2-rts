@@ -62,8 +62,15 @@ class Wing:
     def draw(s, p, mat, sides=(1, -1), M=None):
         for sd in sides:
             def go(level, sd=sd):
-                foil = (FOIL, [FOIL[i] for i in (0, 2, 3, 5)], [FOIL[i] for i in (0, 3, 5)], [FOIL[i] for i in ((0, 3, 5) if s.st[0][2] > 1.7 else (0, 5))])[level]
-                st = s.st if level < 2 else [q for i, q in enumerate(s.st) if i in (0, len(s.st) - 1) or max(abs(s.st[i - 1][k] + (s.st[i + 1][k] - s.st[i - 1][k]) * (q[0] - s.st[i - 1][0]) / (s.st[i + 1][0] - s.st[i - 1][0]) - q[k]) for k in (1, 2, 3)) > (.12, .25)[level - 2]]
+                foil = (FOIL, [FOIL[i] for i in (0, 2, 3, 5)], [FOIL[i] for i in (0, 3, 5)], [FOIL[i] for i in ((0, 3, 5) if max(q[2] for q in s.st) > 1.6 else (0, 5))])[level]
+                st = s.st
+                if level > 1:                                   # leave out the stations that a straight line passes near enough
+                    keep, i = [0], 0
+                    while i < len(st) - 1:
+                        j = len(st) - 1
+                        while j > i + 1 and any(abs(st[i][k] + (st[j][k] - st[i][k]) * (q[0] - st[i][0]) / (st[j][0] - st[i][0]) - q[k]) > (.12, .22)[level - 2] * (1 if k < 3 else .6) for q in st[i + 1:j] for k in (1, 2, 3)): j -= 1
+                        keep.append(j); i = j
+                    st = [st[i] for i in keep]
                 loop = foil + [(u, -h * s.under) for u, h in foil[-2:0:-1] if level < 3]
                 n, v, f = len(loop), [], []
                 for y, le, c, z, t in st: v += [(le - u * c, sd * y, z + h * t * c * .62) for u, h in loop]
@@ -72,16 +79,19 @@ class Wing:
                     return v, f
                 for i in range(len(st) - 1):
                     for k in range(n): j = (k + 1) % n; q = (i * n + k, i * n + j, (i + 1) * n + j, (i + 1) * n + k); f.append(q[::-1] if sd > 0 else q)
-                e = list(range((len(st) - 1) * n, len(st) * n)); f.append(e if sd > 0 else e[::-1])
-                return v, [q[::-1] for q in f]
+                e = list(range((len(st) - 1) * n, len(st) * n)); f.append(e[::-1] if sd > 0 else e)
+                return v, f
             p.item(go, mat, M, True)
         return s
     def mark(s, p, outline, mat, side=1, lift=.006, M=None, levels=(0, 1)):
         """A flat shape (x, y) laid on the skin."""
-        v = [(x, y, s.top(x, y, side) + lift * side) for x, y in outline]
-        a = sum(outline[i - 1][0] * outline[i][1] - outline[i][0] * outline[i - 1][1] for i in range(len(outline)))
-        q = list(range(len(v)))
-        with p.levels(*levels): p.shell(v, [q if (a > 0) == (side > 0) else q[::-1]], mat, M, False)
+        x0, x1, y0, y1 = min(q[0] for q in outline), max(q[0] for q in outline), min(q[1] for q in outline), max(q[1] for q in outline)
+        le, c = s.section((y0 + y1) / 2)[1:3]                   # cut where the section bends, so that it does not sink into the skin
+        xs = [x0] + sorted(le - u * c for u, _ in FOIL if x0 + .02 < le - u * c < x1 - .02) + [x1]
+        ys = [y0] + sorted(k * q[0] for q in s.st for k in (-1, 1) if y0 + .02 < k * q[0] < y1 - .02) + [y1]
+        v = [(x, y, s.top(x, y, side) + lift * side) for x in xs for y in ys]; n = len(ys)
+        f = [((i + 1) * n + j, (i + 1) * n + j + 1, i * n + j + 1, i * n + j) for i in range(len(xs) - 1) for j in range(n - 1)]
+        with p.levels(*levels): p.shell(v, [q if side > 0 else q[::-1] for q in f], mat, M, False)
 
 
 def fin(p, pts, t, mat, M=None):
@@ -160,8 +170,8 @@ def propeller(g, at_, r, blades=3, mat='blade', hub='paint2', spin=(.42, .19), t
                 o = d * r * q
                 v += [o - w, o + n, o + w, o - n]
             for i in range(len(rs) - 1):
-                for j in range(4): m = (j + 1) % 4; f.append((4 * i + j, 4 * i + m, 4 * i + 4 + m, 4 * i + 4 + j))
-            f += [(3, 2, 1, 0), tuple(4 * (len(rs) - 1) + j for j in range(4))]
+                for j in range(4): m = (j + 1) % 4; f.append((4 * i + j, 4 * i + 4 + j, 4 * i + 4 + m, 4 * i + m))
+            f += [(0, 1, 2, 3), tuple(4 * (len(rs) - 1) + j for j in range(4))[::-1]]
             return v, f
         p.item(blade, mat, M, True)
     return p
@@ -212,3 +222,56 @@ def wheel_of(p, c, r, w):
     M = look(c, V(c) + V((0, 1, 0)))
     p.lathe([(-w * .36, r * .55), (-w * .5, r * .80), (-w * .28, r), (w * .28, r), (w * .5, r * .80), (w * .36, r * .55)], 16, 'rubber', M, caps=(0, 0))
     p.lathe([(-w * .30, 0), (-w * .34, r * .57)], 12, 'steel', M, caps=(0, 0)); p.lathe([(w * .34, r * .57), (w * .30, 0)], 12, 'steel', M, caps=(0, 0))
+
+
+def stands(h, wheel, tail):
+    """The attitude on the ground for a tail wheel: nose up by `tail` degrees about where the wheels touch (`wheel` metres before the origin)."""
+    h.props['stow'] = [0, 0, -sin(radians(tail)) * wheel, 0, -tail, 0]
+
+
+def gear(g, y, pivot, leg, r, w, back=100, out=0, strut='paint2', name=None, parent='hull', fork=.0, slide=0.):
+    """A wheel on a leg that is folded away in the air and comes down on the ground. pivot: its hinge; leg: from there to the hub, (dx, dz); back: degrees it turns up to the rear; out: sideways instead; slide: metres it also goes back, to lie inside the wing."""
+    s = 1 if y > 0 else -1
+    P = V((pivot[0], y, pivot[1]))
+    p = g.part(name or f"hatch_gear_{'l' if s > 0 else 'r'}", P - V((slide, 0, 0)), parent, stow=[slide, 0, 0, -s * out, -back if not out else 0, 0])
+    up = Matrix.Translation(P - V((slide, 0, 0))) @ (Matrix.Rotation(radians(s * out), 4, 'X') if out else Matrix.Rotation(radians(back), 4, 'Y')) @ Matrix.Translation(-P)
+    with p.at(up):
+        hub = P + V((leg[0], 0, leg[1]))
+        for q in ((-fork, fork) if fork else (0,)): p.tube(P + V((0, q, 0)), hub + V((0, q, 0)), .055 if r > .35 else .04, strut, n=7)
+        if fork: p.tube(hub + V((0, -fork, 0)), hub + V((0, fork, 0)), .04, 'steel', n=6)
+        wheel_of(p, hub + V((0, 0 if fork else s * (w * .5 + .05), 0)), r, w)
+    return p
+
+
+def radial(h, x, y, z, r, l, cowl='paint2', n=16, cyl=9, open_=True):
+    """A round cowling with its nine or so cylinders showing in front. x: its front."""
+    M = Matrix.Translation((x, y, z))
+    h.lathe([(-l, r * .93), (-l * .75, r), (-l * .25, r), (-.04, r * .93), (0, r * .84), (-.03, r * .74), (-l * .35, r * .74)], n, cowl, M, caps=(1, 0))
+    h.lathe([(-l * .35, r * .76), (-l * .34, 0)], n, 'soot', M, caps=(0, 0)); h.lathe([(-l * .34, r * .30), (-.02, r * .24), (.03, r * .12), (.03, 0)], 10, 'steel', M, caps=(0, 0))
+    with h.levels(0, 1):
+        for k in range(cyl): a = tau * k / cyl; h.beam((x - l * .24, y + cos(a) * r * .28, z + sin(a) * r * .28), (x - l * .24, y + cos(a) * r * .72, z + sin(a) * r * .72), r * .20, r * .22, 'engine')
+
+
+def hoops(h, can, xs, r=.018, mat='paint', over=1.012):
+    """Frames round a canopy given as loft sections; rails along it are added by hand."""
+    for x in xs:
+        for a, b in zip(can, can[1:]):
+            if a[0] <= x <= b[0]:
+                t = (x - a[0]) / (b[0] - a[0]); z, w, u = [a[k] + (b[k] - a[k]) * t for k in (1, 2, 3)]
+                e = a[5] if len(a) > 5 else 2.0
+                pts = []
+                for k in range(9):
+                    c, q = cos(pi * k / 8), sin(pi * k / 8); m = (abs(c) ** e + abs(q) ** e) ** (-1 / e); pts.append((x, c * m * w * over, z + q * m * u * over))
+                h.sweep(pts, r, mat, 4); break
+
+
+def tailplane(h, y, x, c0, c1, z, t=.10, struts=None, dihedral=0.):
+    w = Wing([(.03, x, c0, z, t), (y * .82, x - (c0 - c1) * .45, c0 + (c1 - c0) * .8, z + dihedral * .82, t * .9), (y, x - (c0 - c1) * .9, c1 * .72, z + dihedral, t * .8)])
+    w.draw(h, 'paint')
+    for s in (-1, 1) if struts else (): h.beam((x - c0 * .4, s * y * .55, z - .035 + dihedral * .55), (x - c0 * .4, s * .12, z + struts), .06, .03, 'paint2')
+    return w
+
+
+def poland(h, wing, x, y, r, sides=(1, -1)):
+    """Chequers on a wing, above and below; Poland's pilots put them unevenly on the two wings of a fighter, which a caller does with two calls."""
+    for side in sides: chequer(lambda o, m, k: wing.mark(h, o, m, side, .004 + .004 * k), (x, y), r)

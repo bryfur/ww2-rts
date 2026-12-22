@@ -39,6 +39,8 @@ def link_pad(p, pitch, w, t):
 def windscreen(p, x, z, hw, h, lean=.16, panes=2):
     """A folding frame with glass; one sees through it, so only the frame is there, and thin panes."""
     t = .018; x1 = x - lean
+    if p.v.level >= 2:                                           # far off a dark sheet
+        q = [(x, -hw, z), (x, hw, z), (x1, hw, z + h), (x1, -hw, z + h)]; p.add(q + [(a - .01, b, c) for a, b, c in q], [(0, 1, 2, 3), (7, 6, 5, 4)], 'dark', lod=3); return
     for a, b in (((x, -hw, z), (x1, -hw, z + h)), ((x, hw, z), (x1, hw, z + h)), ((x1, -hw, z + h), (x1, hw, z + h)), ((x, -hw, z + .02), (x, hw, z + .02))): p.tube([a, b], t, 4, 'paint', 1, caps=False)
     if panes == 2: p.tube([(x, 0, z), (x1, 0, z + h)], t * .7, 4, 'paint', 0, caps=False)
     with p.at(plate((x, -hw, z), (x, hw, z), (x1, -hw, z + h), (.5, .5))): p.poly([(-hw, h * .12, 0), (hw, h * .12, 0), (hw, h * .5, 0), (-hw, h * .5, 0)][::1], 'glass', -1)

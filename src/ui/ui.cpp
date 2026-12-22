@@ -528,8 +528,14 @@ void Ui::drag(app::Game& g, Spot to) {
 }
 
 // ---- The diary ----------------------------------------------------------------------------------------------------
+// A line is typed. Not one for every line: on a fast day it would never stop.
+void Ui::typed() {
+    if (time_ - typedAt_ < 5) return;
+    typedAt_ = time_, sound::play(sound::Cue::Typewriter, 0.7f);
+}
 void Ui::note(int tick, std::string text, int mark, Spot at) {
     if (mark == 2 && !aloft_) sound::play(sound::Cue::Telephone);          // bad news comes by telephone; it does not ring for every piece
+    else if (!aloft_ && !late_) typed();
     notes_.push_back({tick, std::move(text), mark, at}), scroll_ = 0;
 }
 
@@ -662,6 +668,7 @@ void Ui::update(app::View& v, app::Game& g) {
 
 // ---- Mouse and keys -----------------------------------------------------------------------------------------------
 bool Ui::event(const SDL_Event& e, app::View& v, app::Game& g) {
+    view_ = &v;
     SDL_Window* w = SDL_GetWindowFromEvent(&e);
     float k = w ? SDL_GetWindowPixelDensity(w) : 1;
     switch (e.type) {
@@ -847,9 +854,10 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
 void Ui::under(app::View& v, app::Game& g) {
     taken_.clear();
     Paint p(v);
+    view_ = &v, lookScale_ = p.s;
     if (aloft_) {
         for (auto& k : g.counters) taken_.push_back({k.x0, k.y0, k.x1, k.y1});
-        drawWar(p, g), drawRecord(p, g);
+        drawAir(p, g), drawWar(p, g), drawRecord(p, g);
         return;
     }
     if (!g.now()) return;
@@ -859,6 +867,7 @@ void Ui::under(app::View& v, app::Game& g) {
 }
 void Ui::overlay(app::View& v, app::Game& g) {
     Paint p(v);
+    view_ = &v;
     ++frame_;
     hots_.clear();
     scaleBar(p);

@@ -12,7 +12,7 @@ std::string shortName(std::string s) {
 }
 std::string tiny(std::string s) {
     s = shortName(s);
-    for (auto [a, b] : {std::pair{"Infantry", "Inf"}, {"Anti-tank", "AT"}, {"Machine-gun", "MG"}, {"Motorcycle", "Mcycle"}, {"Engineers", "Eng"}, {"Cavalry", "Cav"}, {" Bn", ""}, {"Regiment", "Regt"}, {"Mountain", "Mtn"}})
+    for (auto [a, b] : {std::pair{"Infantry", "Inf"}, {"Anti-tank", "AT"}, {"Machine-gun", "MG"}, {"Motorcycle", "Mcycle"}, {"Engineers", "Eng"}, {"Cavalry", "Cav"}, {" Bn", ""}, {"Regiment", "Regt"}, {"Mountain", "Mtn"}, {"Armoured", "Arm"}, {"Reconnaissance", "Recon"}})
         if (size_t i = s.find(a); i != std::string::npos) s.replace(i, std::string_view(a).size(), b);
     return s;
 }

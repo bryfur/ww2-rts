@@ -461,7 +461,7 @@ void Ui::desk(app::Game& g) {
     for (auto& q : g.papers) {
         if (q.state && open_.empty() && !menu_ && !end_ && !put_.count(q.id)) open_ = q.id, put_[q.id] = 1, choice_ = -1, g.paused = true, sound::play(sound::Cue::Paper);
         if (!put_.count(q.id)) {
-            put_[q.id] = 1, sound::play(sound::Cue::Paper), g.report("paper: " + q.title);
+            put_[q.id] = 1, sound::play(sound::Cue::Typewriter), g.report("paper: " + q.title);
             call(g, q.from + ": " + q.title, q.kind == app::Paper::Question ? "Answer by " + dateOf(q.due / 24) + "." : "", {}, DeskPaper), wirePaper_ = q.id;
         } else if (q.kind == app::Paper::Question && put_[q.id] == 1 && q.due - g.war->hour <= 24 && q.due - q.hour > 48) {
             put_[q.id] = 2;

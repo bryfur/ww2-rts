@@ -7,16 +7,23 @@ click @decide:yes
 wait 0.5
 key Home
 wait 4
+key Escape
+wait 0.3
+click @menu:Save
+expect saved war
+click @menu:Carry_on
+wait 0.3
 click @holds
 click @warhold:0
 click @holds
 key 4
 key space
 until 724:00
-expect paper: September 1939
+# Poland may give up before: then the clock stands and the end of the campaign lies on the table. If not, this only stops the clock.
+key Return
 key space
-wait 0.5
-# Poland may give up on these very days.
+until 724:00
+expect paper: September 1939
 key Return
 wait 0.5
 click @papers
@@ -32,3 +39,14 @@ wait 0.3
 shot record2
 click @read:away
 no @read:away
+# Papers belong to their war: in the save of the first morning, under the three it made by itself, there are none.
+key Escape
+wait 0.3
+click @menu:Open
+wait 0.3
+shot record3
+click @save:4
+expect loaded, 300
+wait 1
+no @papers
+no @read

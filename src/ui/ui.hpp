@@ -11,6 +11,7 @@
 namespace ui {
 std::string odds(int percent);                                  // of our strength against his, in words
 std::string hours(int h);
+Spot midway(Spot a, Spot b, int seed);                          // of an arrow that is bent a little
 std::string thousands(int64_t n);                               // 12,345
 
 class Ui : public app::Layer {
@@ -26,7 +27,7 @@ public:
 
 private:
     // ui.cpp: input and state
-    enum class Tool { None, Move, Attack, PlanAttack, PlanHold, PlanReserve, Shells, Smoke, Rail, WarAttack, WarLine };
+    enum class Tool { None, Move, Attack, PlanAttack, PlanHold, PlanReserve, Shells, Smoke, Rail, WarAttack, WarLine, Air };
     enum Grip { NoGrip, Objective, Start, Width, Watch, Fire, Via, LineStart, LineEnd, LineBend, ArrowEnd };
     struct Hot { Rect r; std::function<void()> click; std::function<void(int)> wheel; std::string name = {}; };     // live places on the papers, made as they are drawn
     void reset(app::View&, app::Game&);
@@ -51,6 +52,8 @@ private:
     void release(app::Game&);
     void select(app::Game&, std::vector<int> who, bool add);
     void selectBattalion(app::Game&, int battalion, bool add);
+    void typed();                                              // the typewriter, now and then
+    double typedAt_ = -10;
     void note(int tick, std::string text, int mark, Spot at);
     // What may hold the clock: nothing, slower, stop.
     enum Happening { AttackBegins, ObjectiveTaken, ThrownBack, CompanyBreaks, EnemySeen, NothingToDo, kHappenings };
@@ -123,7 +126,7 @@ private:
     int openHq(const app::Game&) const;                        // the one headquarters of ours that is selected, or -1
     Directive directive(const app::Game&, int hq) const;       // the player's pencil copy, else his order, else what its staff is about
     Directive& pencil(const app::Game&, int hq);
-    struct Base { Spot at; double wide = 0; int divisions = 0; };
+    struct Base { Spot at{}; double wide = 0; int divisions = 0; };
     Base base(const app::Game&, int hq) const;                 // the middle of its troops, and how widely they stand
     Spot spot(const app::Game&, int cell) const;
     int square(const app::Game&, Spot) const;                  // land only, else -1
@@ -163,6 +166,32 @@ private:
     bool morning_ = false, end_ = false, endShown_ = false;
     int reached_ = -1, fell_ = -1;                             // hour the first of ours stood before the enemy's capital; that it fell
     Rect army_{};
+
+    // air.cpp: the air force: its commands, their orders, and where they fly
+    struct AirRow { int hq, depth, ready, planes, start; };
+    struct AirReach { int fit = 0, near = 0; };
+    bool flies(const app::Game&, const campaign::Wing&, int hq) const;
+    int openAir(const app::Game&) const;                       // the command that is chosen, or -1
+    campaign::AirOrder flight(const app::Game&, int hq) const;                  // the player's pencil copy, else the order it has
+    std::vector<AirRow> airRows(const app::Game&) const;
+    AirReach airReach(const app::Game&, int hq, const campaign::AirOrder&) const;
+    std::string sentence(const app::Game&, const campaign::AirOrder&) const;
+    bool aim(const app::Game&, int hq, float x, float y, campaign::Sortie, campaign::AirOrder&) const;       // Rest: whatever makes sense there
+    bool airPoint(app::Game&, float x, float y, campaign::Sortie);
+    bool signAir(app::Game&);
+    void airList(Paint&, app::Game&, Rect);
+    void airSheet(Paint&, app::Game&);
+    void flightSheet(Paint&, app::Game&);
+    void drawAir(Paint&, app::Game&);
+    void airTag(const app::Game&, std::string& a, std::string& b) const;
+    bool skies_ = false;                                       // the left paper shows the air force
+    int airHq_ = -1;
+    std::map<int, campaign::AirOrder> flights_;                // pencilled
+    campaign::Sortie airWhat_ = campaign::Sortie::Rest;         // what is being pointed for
+    struct Airfield { float x, y; int cell; };
+    std::vector<Airfield> airfields_;                           // on the screen now
+    app::View* view_ = nullptr;                                 // of this frame
+    float lookScale_ = 1;
 
     // marks.cpp: drawn on the map
     void drawFires(Paint&, app::Game&);

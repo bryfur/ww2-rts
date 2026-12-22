@@ -472,6 +472,41 @@ static void words() {
     check(b.companies[0].target == other, "they fire at whom they are told to");
 }
 
+// Ships' guns outside the ground.
+static void ships() {
+    auto shore = [](uint64_t seed) {
+        Battle b = field();
+        b.seed = seed, b.tick = 9 * 60;
+        for (Company& c : b.companies) c.seen = 0;
+        return b;
+    };
+    Battle b = shore(3);
+    const int t = b.add("Polish rifle company", "coast", 1, 6000, 4000, 500, 700);
+    Battle quiet = b;
+    const int gun = shipGun(280), small = shipGun(150);
+    check(gun >= 0 && small >= 0 && gun != small && weapons[gun].shell > 200, "there are ships' guns among the weapons");
+    b.outside.push_back({kOutside + 1, Side::Germany, gun, 4, 6000, -9000, 40, b.tick, b.tick + 60, 6000, 4000, 150});
+    b.outside.push_back({kOutside + 2, Side::Germany, small, 10, 6000, -9000, 120, b.tick, b.tick + 60, 6000, 4000, 150});
+    for (int k = 0; k < 137; ++k) b.pulse();
+    const auto bytes = b.save();
+    Battle c;
+    c.ground = b.ground;
+    check(c.load(bytes) && c.outside.size() == 2 && c.save() == bytes, "a bombardment is saved in the middle");
+    int torn = 0;
+    for (int k = 0; k < 300; ++k) b.pulse(), c.pulse(), torn += int(b.torn.size());
+    check(b.hash() == c.hash() && b.save() == c.save(), "and goes on the same");
+    for (int k = 0; k < 72; ++k) quiet.step();
+    check(b.outside.empty(), "when the shells are gone the guns are out of it");
+    check(torn > 0, "they leave their marks on the ground");
+    const Company &hit = b.companies[size_t(t)], &whole = quiet.companies[size_t(t)];
+    check(hit.men < whole.men && hit.men > whole.men / 3, "forty heavy and 120 medium shells cost a company that is dug in some of its men, not all"), printf("      %d men against %d\n", hit.men, whole.men);
+    Battle far = shore(3);
+    far.add("Polish rifle company", "coast", 1, 6000, 4000, 500, 700), far.add("German rifle company", "ours", 0, 6100, 4100, 500, 0);
+    far.outside.push_back({kOutside + 1, Side::Germany, gun, 4, 6000, -9000, 40, far.tick, far.tick + 60, 6000, 4000, 150});
+    for (int k = 0; k < 30; ++k) far.step();
+    check(far.outside.size() == 1 && far.outside[0].rounds == 40, "nobody fires where his own people stand");
+}
+
 static void saving() {
     // In the middle of a fight, with a staff in the middle of its games.
     Battle b = brawl(11);
@@ -699,7 +734,7 @@ static void works() {
 }
 
 int main() {
-    ground(), shooting(), suffering(), orders(), sky(), promises(), beats(), words(), shelled(), saving(), staffs(), works();
+    ground(), shooting(), suffering(), orders(), sky(), ships(), promises(), beats(), words(), shelled(), saving(), staffs(), works();
     printf("%d checks passed, %d failed\n", passed, failed);
     return failed != 0;
 }

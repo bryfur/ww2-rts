@@ -53,11 +53,13 @@ public:
     std::function<Air(double at, double x, double y)> air;
     // Once a frame: works out everything up to `now`, as far as the houses and trees there are known. `load` reads a tile's
     // things and may be called from another thread; it comes some frames later. With `wait` it is all done before it returns.
-    using Load = std::function<std::vector<map::Thing>(uint32_t x, uint32_t y)>;       // a tile of level map::kThings
+    struct Land { std::vector<map::Thing> things; std::vector<uint8_t> water; Land(std::vector<map::Thing> t, std::vector<uint8_t> w = {}) : things(std::move(t)), water(std::move(w)) {} };       // water: 1 where there is any, kCells a side from the south-west; may be empty
+    using Load = std::function<Land(uint32_t x, uint32_t y)>;       // a tile of level map::kThings
     void step(double now, const Load& load, bool wait = false, double budget = 1.2);       // milliseconds, for what is past
 
     // Metres from there to the nearest wall of a house, no more than `gap` on the way in; false: not known yet.
     bool gap(double x, double y, float& gap);
+    bool wet(double x, double y);                               // of a place gap() has answered for
     // For whoever draws the map: changes a tile's things to what is left of them. What is Ruin, Torn or Flat is hidden there
     // (scale 0) and drawn from all() instead; what is Holed keeps its place, with its state. Any thread.
     void wear(uint32_t x, uint32_t y, std::vector<map::Thing>& things) const;
@@ -76,9 +78,9 @@ public:
     const std::deque<Fall>& falls() const { return falls_; }
 
 private:
-    struct Block { std::vector<map::Thing> things; std::vector<uint32_t> first, list; uint64_t used = 0; };    // by squares of 32 m
+    struct Block { std::vector<map::Thing> things; std::vector<uint8_t> water; std::vector<uint32_t> first, list; uint64_t used = 0; };    // by squares of 32 m
     Block* block(uint64_t key);
-    static Block sorted(std::vector<map::Thing>&& things);
+    static Block sorted(Land&& land);
     Broken& hold(double x, double y, const map::Thing& t);
     void give(Broken& b, double at, uint8_t state, float turn, float fast, bool quiet);
     template <class F> bool near(double x, double y, float reach, F f);        // false: not known yet

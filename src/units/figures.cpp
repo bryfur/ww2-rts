@@ -528,6 +528,10 @@ void Figures::add(app::View& v, const app::Game& g, Stage& stage) {
             if (d > kFigureReach || !m.sees(f.x, f.y, f.z, 15)) continue;
             f.scale = size * fade(d), f.up = snorm2(o.nx * exag, o.ny * exag);
             const float age = m.since(o.born);               // seconds on screen
+            if ((o.px != 0 || o.py != 0) && age < kThrown) {        // still on his way there
+                const float k = 1 - std::max(age, 0.0f) / kThrown, far = hypotf(o.px, o.py);
+                f.x -= o.px * k * k, f.y -= o.py * k * k, f.z += far * k * (1 - k) * exag;
+            }
             const bool burnt = o.kind == Fallen::Burnt;
             const float hot = burnt ? std::clamp(age / 3, 0.0f, 1.0f) : 0;
             f.tint = burnt ? tintOf(1 - 0.66f * hot, 1 - 0.70f * hot, 1 - 0.72f * hot, 0.7f * hot) : o.kind == Fallen::Broken ? tintOf(0.82f, 0.80f, 0.78f, 0.1f) : o.kind == Fallen::Beast ? coat(o.hash) : shade(o.hash, 0.25f);

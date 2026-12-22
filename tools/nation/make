@@ -1,0 +1,18 @@
+#!/bin/bash
+# Makes the files of data/nation again. Change the scripts beside this, not the files: the next run would take it away.
+#   tools/nation/make            all files; the fitted shares of steel and floor stay as they are
+#   tools/nation/make --fit      and look for those anew (out/economy --fit, some minutes, in the build container)
+#   tools/nation/make --check    are the files what the scripts make? Changes nothing
+# Where each figure comes from stands beside it in the files, by a key of sources.tsv.
+set -e
+here=$(cd "$(dirname "$(readlink -f "$0")")" && pwd) to=$here/../../data/nation
+D=$(mktemp -d); trap 'rm -r "$D"' EXIT
+cp -r "$to/." "$D"
+export PYTHONDONTWRITEBYTECODE=1
+fitted=$(sed -n '/^# Fitted by/,$p' "$to/choices_history.tsv")
+for s in start record choices powers; do python3 -I "$here/$s.py" "$D"; done > /dev/null
+if [ "$1" = --fit ]; then cp "$D"/*.tsv "$to"; (cd "$here/../.."; tools/dev/run out/economy --fit); cp "$to/choices_history.tsv" "$D"
+else printf '%s\n' "$fitted" >> "$D/choices_history.tsv"; fi
+python3 -I "$here/start1936.py" "$D"
+if [ "$1" = --check ]; then diff -r "$D" "$to" > /dev/null && echo "data/nation is what tools/nation makes" || { diff -rq "$D" "$to"; exit 1; }
+else cp "$D"/*.tsv "$to"; cp "$D"/1936-01-01/*.tsv "$to/1936-01-01"; fi

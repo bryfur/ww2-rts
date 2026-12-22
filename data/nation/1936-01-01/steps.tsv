@@ -1,0 +1,22 @@
+# Steps by which the army grows; the divisions of each, their parents and days are in data/oob/raising.tsv. type: of types.tsv. units: which of the step, where not all. needs: causes.tsv, all of them. turns: standing divisions that become this type.
+# first, last: when the plan begins them, evenly between; empty: as long before the day on which each stood as it has to learn. Reserve and Landwehr divisions are begun when weapons are laid by for them.
+step	type	units	needs	turns	first	last	source	note
+ger_21div	infantry						OOB	The 21 divisions of 1934
+ger_1935	infantry	ger_d*					OOB	
+ger_1935	panzer	ger_pz*					OOB	
+ger_1936	infantry	ger_d*					OOB	Law before the first day: they come unless he stops them
+ger_1936	mountain	ger_gb*					OOB	
+ger_rhine36	infantry		held:rhineland				OOB	
+ger_motor	motor	ger_d2m,ger_d13m,ger_d20m,ger_d29m	augustprogramme	1	1937-07-01		OOB	Lorries for four infantry divisions
+ger_august	light		augustprogramme				OOB	
+ger_panzer38	panzer	ger_pz4,ger_pz5	augustprogramme				OOB	
+ger_panzer38	light	ger_le*	augustprogramme				OOB	
+ger_panzer38	panzer	ger_pz10	augustprogramme,held:prague				OOB	
+ger_austria	infantry	ger_d*	held:austria				OOB	
+ger_austria	mountain	ger_gb*	held:austria				OOB	
+ger_austria	light	ger_le*	held:austria				OOB	
+ger_sudeten	infantry		held:sudetenland				OOB	
+ger_wave2	reserve		augustprogramme		1937-01-01	1938-06-01	ours	Years ours
+ger_wave4	reserve		augustprogramme		1938-07-01	1939-07-01	ours	
+ger_frontier	reserve		augustprogramme		1939-01-01		ours	
+ger_wave3	landwehr		augustprogramme		1937-10-01	1939-06-01	ours	

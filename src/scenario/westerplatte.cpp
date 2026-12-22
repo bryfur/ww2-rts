@@ -115,6 +115,25 @@ bool westerplatte(map::World& world, Battle& b, Scene& scene, const Options& opt
     return true;
 }
 
+// The Schleswig-Holstein in her berth across the canal, four guns of 28 cm and ten of 15, five of them to a side. Rounds of the first day: 90 heavy and some 400 of the others, from a page of the
+// Military Wiki that navy saw only in part (src/sim/outside.cpp has the guns); when in the day, and all that she fired later, is ours. English Wikipedia says that the first salvoes were fired too near to
+// burst, Polish Wikipedia that they did; here they do.
+void battleship(map::World& world, Battle& b, Scene& scene) {
+    Field f(world, b, scene);
+    const auto at = [&](int d, int h, int m = 0) { return b.begins + (d - 1) * 1440 + h * 60 + m; };
+    int32_t x, y, ax, ay;
+    f.place(54.403660, 18.672230, x, y), f.place(54.4062, 18.6705, ax, ay);
+    uint32_t n = 0;
+    auto fire = [&](int calibre, int guns, int rounds, int from, int to) { b.outside.push_back({kOutside + ++n, Side::Germany, shipGun(calibre), guns, x, y, rounds, from, to, ax, ay, 150}); };
+    fire(280, 4, 8, at(1, 4, 47), at(1, 4, 55)), fire(150, 5, 59, at(1, 4, 47), at(1, 4, 55));
+    fire(280, 4, 60, at(1, 7, 40), at(1, 8, 55)), fire(150, 5, 280, at(1, 7, 40), at(1, 8, 55));
+    fire(280, 4, 22, at(1, 9), at(1, 21)), fire(150, 5, 61, at(1, 9), at(1, 21));
+    for (int d = 2; d <= 7; ++d) {
+        const bool last = d == 7;                               // the morning they gave up
+        fire(280, 4, last ? 40 : 8, at(d, last ? 4 : 6, 30), at(d, last ? 7 : 20)), fire(150, 5, last ? 200 : 40, at(d, last ? 4 : 6, 30), at(d, last ? 7 : 20));
+    }
+}
+
 Depot depot(const Battle& b) {
     Depot r;
     for (const Company& c : b.companies) {

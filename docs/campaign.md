@@ -53,6 +53,19 @@ the first war; no rule may name an hour. `out/same` tells whether two builds mak
 In the game: F6 supply, F7 everything (not only what Germany knows), left click a counter, right click sends it,
 Backspace gives it back to its staff. `WW2_OOB=DIR` reads other orders of battle.
 
+
+## A start in peace
+
+`data/starts.tsv` has a second line, 1 January 1936; `--start 1936-01-01`, or the leaf of January on the front page. What differs there:
+
+- The land belongs to whom `World::ownersOn` says for that day; borders, tints and names of the map follow `Campaign::law` from then on (`Theatre::lands`).
+- Nobody is at war (its timeline is empty), so every army is in its garrisons with the men of `strength_pct`, as `standDown()` would leave it, and is called up by its government.
+- Governments decide, by `src/states`; the economy is the one of peace, and asks them for the causes of its plan. Divisions it raises come with their own name, garrison and parents; at mobilisation the reserve divisions follow after the days of their wave.
+- `types=` names two files, for the divisions of 1936 and those raised later.
+- `out/peace --until 1940-01-01` runs it without a window, tells who does what, measures it (some 15 ms a day) and checks that a saved peace goes on the same.
+
+Not yet: cavalry whose regiments became light divisions stays beside them; a partial call-up takes no men from the works; the player has no paper for what his own government does without force (the Rhineland, Austria), it happens on its day.
+
 ## For the interface
 
 Everything about divisions is a member of `Campaign`; `campaign.hpp` has the types. `player` is the player's country. **Asking changes nothing, and

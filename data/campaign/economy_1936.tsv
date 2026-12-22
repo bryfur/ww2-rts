@@ -1,48 +1,16 @@
 # As economy.tsv, for a start on 1 January 1936: name it in ../starts.tsv as economy=economy_1936.tsv.
-# type: the divisions of that day and of 1938 (../oob/division_types_1936.tsv, division_types_1938.tsv), then those of the war, which the depots raise later.
+# type: the divisions of that day and of 1938 (../oob/division_types_1936.tsv, division_types_1938.tsv), which the depots raise later.
 # region: Vienna and Linz are Austria's here, the Sudeten lands and the Czech lands stand apart. Choice of places: ours.
 what	key	value
 type	German infantry division, 1936	infantry
 type	German panzer division, 1936	panzer
 type	German infantry division, 1938	infantry
-type	German reserve division, 1938	reserve
+type	German reserve division, 1938	reserve landwehr static garrison
 type	German motorised infantry division, 1938	motor
 type	German panzer division, 1938	panzer
 type	German light division, 1938	light
 type	German light division, 4th, 1938	light
 type	German mountain division, 1938	mountain
-type	German infantry division, 1st wave	infantry
-type	German infantry division, 2nd wave	reserve
-type	German infantry division, 3rd wave	landwehr
-type	German infantry division, 4th wave	reserve
-type	German infantry division, 50th	infantry
-type	German Landwehr division	landwehr
-type	German motorised infantry division	motor
-type	German mountain division, 1st	mountain
-type	German mountain division, 2nd	mountain
-type	German mountain division, 3rd	mountain
-type	German panzer division, 1st	panzer
-type	German panzer division, 2nd	panzer
-type	German panzer division, 3rd	panzer
-type	German panzer division, 4th	panzer
-type	German panzer division, 5th	panzer
-type	German panzer division, 10th	panzer
-type	German Panzer Division Kempf	panzer
-type	German light division, 1st	light
-type	German light division, 2nd	light
-type	German light division, 3rd	light
-type	German light division, 4th	light
-type	German infantry division, 5th and 6th wave	landwehr
-type	German infantry division, 7th and 8th wave	reserve
-type	German garrison division, 9th wave	static
-type	German infantry division, 11th and 12th wave	infantry
-type	German light infantry division	infantry
-type	German garrison division, 13th and 14th wave	static garrison
-type	German panzer division, 1940 pattern	panzer panzer41
-type	German occupation division, 15th wave	static
-type	German motorised infantry division, 1940 pattern	motor
-type	German security division	garrison
-type	German mountain division, 1940 pattern	mountain
 region	ruhr	Essen 7.01 51.45; Dortmund 7.47 51.51; Duisburg 6.76 51.43; Aachen 6.08 50.78
 region	saar	Saarbruecken 7.00 49.23; Neunkirchen 7.18 49.35
 region	rhine	Cologne 6.96 50.94; Frankfurt 8.68 50.11; Ludwigshafen 8.44 49.48; Stuttgart 9.18 48.78

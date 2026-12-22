@@ -194,3 +194,5 @@ shipwreck.py merchants VBoot broken
 shipwreck.py merchants Tug sunk
 shipwreck.py merchants RhineBarge sunk
 shipwreck.py merchants DanubeBarge sunk
+shore.py CoastGun
+shore.py CoastGunHeavy

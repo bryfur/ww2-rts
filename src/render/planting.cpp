@@ -4,6 +4,7 @@
 #include <fstream>
 #include <sstream>
 
+static_assert(map::Stook == 46 && map::Hayrack == 48);           // shaders/models.glsl knows them by number
 namespace render {
 namespace {
 constexpr int kMany = 9;                                        // plants in a square of 60 m that make a wood
@@ -31,6 +32,7 @@ bool Planting::init(const Pack& pack, const map::World& world, const std::string
         const map::KindInfo& info = map::kindInfo(map::ThingKind(k));
         if (info.plant || k == map::Monument || k == map::Fixture) continue;
         for (auto& s : world.regions[r].stems) if (houses_[k][r].empty()) add(pack, std::string(info.name) + "_" + s, houses_[k][r]);
+        if (k >= map::Lot && k <= map::Villa && houses_[k][r].empty()) add(pack, std::string(info.name) + "_Polish", houses_[k][r]);      // until each region has its own
         found += houses_[k][r].size();
     }
     marks_.clear();

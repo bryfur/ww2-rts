@@ -65,6 +65,12 @@ COLUMNS = {
     "unit_changes": "id date change into name type ready source confidence note",
     "rebuilt": "id date when made_of becomes source confidence note",
     "ships": "id nation name kind class tons launched commissioned group base lat lon state note lost fate source confidence",
+    "ships_1936-01-01": "id nation name kind class tons launched commissioned group base lat lon state note lost fate source confidence",
+    "small_craft": "id nation name kind class tons launched commissioned group base lat lon state note lost fate source confidence number",
+    "small_craft_classes": "class nation kind tons speed_kn men guns light_guns torpedo_tubes mines depth_charge_throwers source confidence",
+    "merchant_fleets": "nation day ships tons motor_tons oil_fired_tons source confidence note",
+    "sea_routes": "id kind from from_lat from_lon to to_lat to_lon cargo tons_year ships_month months flags source confidence note",
+    "sea_losses": "month side group what ships tons source confidence note",
     "submarines": "id nation name class tons launched commissioned flotilla state note lost fate source confidence",
     "submarine_flotillas": "id nation name commander base lat lon boats classes source confidence note",
     "ships_1940-04-09": "group target ship class commander troops lat lon position fate source confidence",
@@ -937,6 +943,83 @@ def check_navy(m):
     print(f"{len(ships)} ships, {len(boats)} submarines in {len(flotillas)} flotillas")
 
 
+CRAFT = ("torpedo boat|motor torpedo boat|submarine chaser|minesweeper|motor minesweeper|minesweeping trawler|anti-submarine trawler|escort ship|sloop|patrol vessel|minelayer|"
+         "netlayer|gunboat|river gunboat|river monitor|armoured boat|tender|depot ship|training ship").split("|")
+RIVER = {"Pińsk", "Toruń", "Kiev", "Shlisselburg", "Lahdenpohja"}      # no salt water
+
+
+def check_sea(m):
+    """Small craft, the ships of 1936, merchant fleets, routes and losses."""
+    keys, seen = {r["key"] for r in table("sources")}, set()
+    wet = lambda r, w, a, b: "sea" in m.near(*FWD.transform(number(r, b, w, -25, 60), number(r, a, w, 33, 72)), reach=12)
+    when = re.compile(r"(\d{4}(-\d\d(-\d\d)?)?)?$")
+    known = {r["id"] for n in ("ships", "submarines") for r in table(n, True)}
+    for name in ("small_craft", "ships_1936-01-01"):
+        rows, count = table(name, True), {}
+        for r in rows:
+            w = f"{name}, {r['id']}"
+            if r["id"] in seen:
+                errors.append(f"{w}: twice")
+            seen.add(r["id"])
+            sources_known(r, keys, w)
+            if r["nation"] not in m.name.values() or r["confidence"] not in CONFIDENCE:
+                errors.append(f"{w}: nation {r['nation']!r}, confidence {r['confidence']!r}")
+            if name == "small_craft" and (r["kind"] not in CRAFT or not 1 <= number(r, "number", w, 1, 100)):
+                errors.append(f"{w}: kind {r['kind']!r}")
+            if name != "small_craft" and "_o_" not in r["id"] and r["id"] not in known:
+                errors.append(f"{w}: neither in ships.tsv nor in submarines.tsv")
+            if r["state"] not in ("ready", "refit", "reserve", "school", "building", "later"):
+                errors.append(f"{w}: state {r['state']!r}")
+            for k in ("launched", "commissioned", "lost"):
+                if not when.match(r[k]):
+                    errors.append(f"{w}: {k} is {r[k]!r}")
+            day = "1939-09-03" if name == "small_craft" else "1936-01-01"
+            if r["state"] in ("ready", "refit", "reserve", "school") and r["commissioned"] > day:
+                errors.append(f"{w}: {r['state']}, but in service only on {r['commissioned']}")
+            if r["lat"] and r["base"] not in RIVER | {"Hamburg", "Stettin"} and not wet(r, w, "lat", "lon"):
+                errors.append(f"{w}: no water within 12 km of {r['base']}")
+            count[r["nation"]] = count.get(r["nation"], 0) + int(r.get("number") or 1)
+        print(f"{name}: {len(rows)} rows, " + ", ".join(f"{n} {k}" for n, k in count.items()))
+    craft = {(r["nation"], r["class"]) for r in table("small_craft", True)}
+    for r in table("small_craft_classes", True):
+        w = f"class {r['class']} of {r['nation']}"
+        if (r["nation"], r["class"]) not in craft:
+            errors.append(f"{w}: no ship has it")
+        for k, hi in (("tons", 7000), ("speed_kn", 55), ("men", 400), ("mines", 700), ("depth_charge_throwers", 8)):
+            number(r, k, w, 0, hi)
+        sources_known(r, keys, w)
+    for r in table("merchant_fleets", True):
+        w = f"merchant fleet of {r['nation']} on {r['day']}"
+        date(r, "day", w)
+        t = number(r, "tons", w, 1000, 2e7)
+        if r["ships"] and not 200 < t / int(r["ships"]) < 5000:
+            errors.append(f"{w}: {t / int(r['ships']):.0f} tons a ship")
+        sources_known(r, keys, w)
+    for r in table("sea_routes", True):
+        w = f"route {r['id']}"
+        if r["id"] in seen:
+            errors.append(f"{w}: twice")
+        seen.add(r["id"])
+        for a, b in (("from_lat", "from_lon"), ("to_lat", "to_lon")):
+            if r[a] and not m.near(*FWD.transform(number(r, b, w, -25, 60), number(r, a, w, 30, 72)), reach=20) & {"sea", "off the map"} and r["from"] not in ("Hamburg", "Stettin", "Rotterdam", "London", "Rouen") and r["to"] not in ("Hamburg", "Stettin", "Rotterdam", "London", "Rouen"):
+                errors.append(f"{w}: no water within 20 km of {r[a]} {r[b]}")
+        number(r, "ships_month", w, 1, 1000)
+        words(r, w, kind="bulk trade ocean coast convoy supply ferry", confidence=" ".join(CONFIDENCE))
+        sources_known(r, keys, w)
+    parts = {}
+    for r in table("sea_losses", True):
+        w = f"losses at sea, {r['month']} {r['side']} {r['what']}"
+        words(r, w, group="cause theatre total warships strength", confidence=" ".join(CONFIDENCE))
+        sources_known(r, keys, w)
+        if r["group"] in ("cause", "theatre", "total") and r["side"] != "German":
+            p = parts.setdefault((r["month"], r["side"]), {}).setdefault(r["group"], [0, 0])
+            p[0] += int(r["ships"])
+            p[1] += int(r["tons"])
+    for k, p in parts.items():
+        if len({tuple(v) for v in p.values()}) > 1:
+            errors.append(f"losses at sea, {' '.join(k)}: {p}")
+
+
 def draw(m, units, path, at, nation, air=(), day="1939-09-01"):
     from PIL import Image, ImageDraw, ImageFont
     W, H = 2400, 1600
@@ -1395,6 +1478,7 @@ def main():
     check_companies_1938()
     check_ships(m)
     check_navy(m)
+    check_sea(m)
     keys = {r["key"] for r in table("sources")}
     check_battles(units, keys)
     check_positions(units, keys)

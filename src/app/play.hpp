@@ -26,11 +26,13 @@ public:
         std::ifstream in(file);
         if (!in) { fprintf(stderr, "cannot read %s\n", file.c_str()); return false; }
         run(1);
+        int lines = 0;
         size_t from = 0;                                        // of the log: since the last "clear"
         for (std::string line; std::getline(in, line);) {
             std::istringstream words(line);
             std::string what;
             if (!(words >> what) || what[0] == '#') continue;
+            ++lines;
             std::vector<std::string> a;
             for (std::string w; words >> w;) a.push_back(w);
             auto rest = [&] { std::string s; for (auto& w : a) s += (s.empty() ? "" : " ") + w; return s; };
@@ -307,6 +309,7 @@ public:
             else printf("what is \"%s\"?\n", what.c_str()), good_ = false;
             fflush(stdout);
         }
+        if (!lines) printf("NOWHERE a single line in %s: that tests nothing\n", file.c_str()), good_ = false;
         return good_;
     }
 

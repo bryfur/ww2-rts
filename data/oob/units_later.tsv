@@ -74,20 +74,20 @@ ger_d337		Germany	division	German garrison division, 13th and 14th wave	337th In
 ger_d339		Germany	division	German garrison division, 13th and 14th wave	339th Infantry Division		50.570	10.410	100	1941-04-15	tessin,ours	medium
 ger_d340		Germany	division	German garrison division, 13th and 14th wave	340th Infantry Division		54.520	9.570	100	1941-04-01	tessin,ours	medium
 ger_d342		Germany	division	German garrison division, 13th and 14th wave	342nd Infantry Division		50.330	7.620	100	1941-04-01	tessin,ours	medium
-ger_pz6		Germany	division	German panzer division, 1940 pattern	6th Panzer Division		51.260	7.180	100	1940-01-15	ldw,ours	medium
-ger_pz7		Germany	division	German panzer division, 1940 pattern	7th Panzer Division		50.850	12.120	100	1940-02-15	ldw,ours	medium
-ger_pz8		Germany	division	German panzer division, 1940 pattern	8th Panzer Division		51.750	14.330	100	1940-02-15	ldw,ours	medium
-ger_pz9		Germany	division	German panzer division, 1940 pattern	9th Panzer Division		48.230	16.420	100	1940-04-15	memory,ours	low
-ger_pz11		Germany	division	German panzer division, 1940 pattern	11th Panzer Division		51.080	17.050	90	1941-02-01	memory,ours	low
-ger_pz12		Germany	division	German panzer division, 1940 pattern	12th Panzer Division		53.430	14.500	90	1941-05-01	memory,ours	low
-ger_pz13		Germany	division	German panzer division, 1940 pattern	13th Panzer Division		48.280	16.350	90	1941-05-01	memory,ours	low
-ger_pz14		Germany	division	German panzer division, 1940 pattern	14th Panzer Division		51.090	13.750	90	1941-03-01	memory,ours	low
-ger_pz15		Germany	division	German panzer division, 1940 pattern	15th Panzer Division		49.870	8.650	90	1941-04-01	memory,ours	low
-ger_pz16		Germany	division	German panzer division, 1940 pattern	16th Panzer Division		51.960	7.630	90	1941-03-01	memory,ours	low
-ger_pz17		Germany	division	German panzer division, 1940 pattern	17th Panzer Division		48.370	10.900	90	1941-05-01	memory,ours	low
-ger_pz18		Germany	division	German panzer division, 1940 pattern	18th Panzer Division		50.830	12.920	90	1941-05-01	memory,ours	low
-ger_pz19		Germany	division	German panzer division, 1940 pattern	19th Panzer Division		52.380	9.700	90	1941-05-01	memory,ours	low
-ger_pz20		Germany	division	German panzer division, 1940 pattern	20th Panzer Division		50.950	11.060	90	1941-05-01	memory,ours	low
+ger_pz6		Germany	division	German panzer division, 1940 pattern	6th Panzer Division	Werner Kempf	51.260	7.180	95	1939-10-18	tessin,memory	high
+ger_pz7		Germany	division	German panzer division, 1940 pattern	7th Panzer Division	Georg Stumme	50.850	12.120	95	1939-10-18	tessin,memory	high
+ger_pz8		Germany	division	German panzer division, 1940 pattern	8th Panzer Division	Adolf Kuntzen	51.750	14.330	95	1939-10-16	tessin,memory	high
+ger_pz9		Germany	division	German panzer division, 1940 pattern	9th Panzer Division	Alfred von Hubicki	48.230	16.420	95	1940-01-03	tessin,memory	high
+ger_pz11		Germany	division	German panzer division, 1940 pattern	11th Panzer Division	Ludwig Crüwell	51.080	17.050	90	1941-02-01	tessin,memory,ours	medium
+ger_pz12		Germany	division	German panzer division, 1940 pattern	12th Panzer Division	Josef Harpe	53.430	14.500	90	1941-05-01	tessin,memory,ours	medium
+ger_pz13		Germany	division	German panzer division, 1940 pattern	13th Panzer Division	Friedrich-Wilhelm von Rothkirch	48.280	16.350	90	1941-05-01	tessin,memory,ours	medium
+ger_pz14		Germany	division	German panzer division, 1940 pattern	14th Panzer Division	Erik Hansen	51.090	13.750	90	1941-03-01	tessin,memory,ours	medium
+ger_pz15		Germany	division	German panzer division, 1940 pattern	15th Panzer Division	Friedrich Kühn	49.870	8.650	90	1941-04-01	tessin,memory,ours	medium
+ger_pz16		Germany	division	German panzer division, 1940 pattern	16th Panzer Division	Hans-Valentin Hube	51.960	7.630	90	1941-03-01	tessin,memory,ours	medium
+ger_pz17		Germany	division	German panzer division, 1940 pattern	17th Panzer Division	Hans-Jürgen von Arnim	48.370	10.900	90	1941-05-01	tessin,memory,ours	medium
+ger_pz18		Germany	division	German panzer division, 1940 pattern	18th Panzer Division	Walther Nehring	50.830	12.920	90	1941-05-01	tessin,memory,ours	medium
+ger_pz19		Germany	division	German panzer division, 1940 pattern	19th Panzer Division	Otto von Knobelsdorff	52.380	9.700	90	1941-05-01	tessin,memory,ours	medium
+ger_pz20		Germany	division	German panzer division, 1940 pattern	20th Panzer Division	Horst Stumpff	50.950	11.060	90	1941-05-01	tessin,memory,ours	medium
 fra_dcr1		France	division	French armoured division	1st Armoured Division		49.130	4.530	90	1940-02-15	memory	low
 fra_dcr2		France	division	French armoured division	2nd Armoured Division		49.130	4.360	90	1940-02-15	memory	low
 fra_dcr3		France	division	French armoured division	3rd Armoured Division		49.290	4.080	90	1940-05-10	memory	low
@@ -101,3 +101,382 @@ fra_dmar1		France	division	French North African division	1st Moroccan Division	A
 fra_d44		France	division	French alpine division	44th Infantry Division	Boissau	48.540	4.140	95	1940-03-12	nafziger,grca	medium
 gbr_can1		United Kingdom	division	British infantry division	1st Canadian Infantry Division	Andrew McNaughton	51.270	-0.820	80	1940-03-01	memory	medium
 gbr_ad2		United Kingdom	division	British armoured division	2nd Armoured Division	Frederick Hotblack	52.240	-0.900	60	1940-07-01	memory	low
+ger_c26		Germany	corps		XXVI Corps	Albert Wodrig	54.710	20.500		1939-10-01	tessin	high
+ger_c23		Germany	corps		XXIII Corps	Albrecht Schubert	49.980	6.890		1939-09-17	tessin	medium
+ger_c31		Germany	corps		XXXI Corps Command	Leonhard Kaupisch	54.350	18.650		1939-11-07	tessin	high
+ger_c32		Germany	corps		XXXII Corps Command	Curt von Gienanth	51.250	22.570		1939-10-15	tessin	medium
+ger_c33		Germany	corps		XXXIII Corps Command	Georg Brandt	48.000	7.850		1939-10-15	tessin,niehorster	medium
+ger_c34		Germany	corps		XXXIV Corps Command	Hermann Metz	50.070	22.230		1939-10-15	niehorster	low
+ger_c35		Germany	corps		XXXV Corps Command	Max von Schenckendorff	52.090	21.620		1939-10-15	tessin,niehorster	high
+ger_c36		Germany	corps		XXXVI Corps Command	Hans Feige	51.400	21.150		1939-10-19	memory	low
+ger_c37		Germany	corps		XXXVII Corps Command	Alfred Böhm-Tettelbach	49.440	7.770		1939-10-23	tessin,niehorster	high
+ger_c38		Germany	corps		XXXVIII Corps	Erich von Manstein	53.430	14.550		1940-01-27	dewiki	high
+ger_c39		Germany	corps		XXXIX Corps (motorised)	Rudolf Schmidt	50.950	10.700		1940-01-27	dewiki	high
+ger_c40		Germany	corps		XXXX Corps	Georg Stumme	53.870	10.690		1940-01-26	tessin	high
+ger_c41		Germany	corps		XXXXI Corps (motorised)	Georg-Hans Reinhardt	51.110	17.040		1940-02-24	dewiki	high
+ger_c42		Germany	corps		XXXXII Corps	Walter Kuntze	49.450	11.080		1940-01-29	dewiki	high
+ger_c43		Germany	corps		XXXXIII Corps	Hermann Ritter von Speck	52.370	9.730		1940-04-15	dewiki	medium
+ger_c44		Germany	corps		XXXXIV Corps	Friedrich Koch	48.210	16.370		1940-04-15	dewiki	medium
+ger_c45		Germany	corps		XXXXV Corps Command	Kurt von Greiff	52.230	21.010		1939-10-15	niehorster,memory	low
+ger_c28		Germany	corps		XXVIII Corps	Mauritz von Wiktorin	52.520	13.400		1940-05-20	tessin	medium
+ger_c29		Germany	corps		XXIX Corps	Hans von Obstfelder	51.150	11.810		1940-05-20	tessin	medium
+ger_c20		Germany	corps		XX Corps	Friedrich Materna	52.410	12.550		1940-10-17	tessin	medium
+ger_c46		Germany	corps		XXXXVI Corps (motorised)	Heinrich von Vietinghoff	51.100	17.030		1940-10-25	memory	low
+ger_c47		Germany	corps		XXXXVII Corps (motorised)	Joachim Lemelsen	52.380	9.740		1940-11-25	tessin	medium
+ger_c48		Germany	corps		XXXXVIII Corps (motorised)	Werner Kempf	50.360	7.590		1940-12-15	memory	low
+ger_c49		Germany	corps		XXXXIX Mountain Corps	Ludwig Kübler	47.240	6.020		1940-10-25	tessin	medium
+ger_c50		Germany	corps		L Corps	Georg Lindemann	48.780	9.180		1940-10-15	memory	low
+ger_c51		Germany	corps		LI Corps	Hans Reinhard	48.860	16.050		1940-11-25	tessin	medium
+ger_c52		Germany	corps		LII Corps	Kurt von Briesen	50.940	6.960		1940-10-25	tessin	medium
+ger_c53		Germany	corps		LIII Corps	Karl Weisenberger	47.270	11.390		1941-02-15	tessin	medium
+ger_c54		Germany	corps		LIV Corps	Erik Hansen	44.430	26.100		1941-06-01	tessin	medium
+ger_c55		Germany	corps		LV Corps	Erwin Vierow	48.770	9.170		1941-01-06	tessin	medium
+ger_c56		Germany	corps		LVI Corps (motorised)	Erich von Manstein	52.090	8.750		1941-03-01	memory	low
+ger_c57		Germany	corps		LVII Corps (motorised)	Adolf Kuntzen	48.360	10.900		1941-02-15	memory	low
+ger_c59		Germany	corps		LIX Corps Command	Kurt von der Chevallerie	53.860	10.700		1940-10-10	tessin	medium
+ger_c60		Germany	corps		LX Corps Command		50.090	14.420		1940-10-15	tessin	medium
+ger_c65		Germany	corps		LXV Corps Command	Paul Bader	53.420	14.560		1941-05-21	tessin	medium
+ger_c70		Germany	corps		LXX Corps Command	Valentin Feurstein	54.700	20.510		1941-05-04	tessin	medium
+ger_cmn		Germany	corps		Mountain Corps Norway	Eduard Dietl	68.420	17.500		1940-07-01	tessin	high
+ger_a9		Germany	army		9th Army	Johannes Blaskowitz	51.530	20.140		1940-05-15	tessin	high
+ger_a11		Germany	army		11th Army	Eugen von Schobert	51.340	12.380		1940-10-05	memory	low
+ger_a17		Germany	army		17th Army	Carl-Heinrich von Stülpnagel	49.300	19.950		1940-12-20	tessin	high
+ger_a15		Germany	army		15th Army	Curt Haase	50.720	3.160		1941-01-15	memory	low
+ger_d311		Germany	division	German garrison division, 9th wave	311th Infantry Division	Albrecht Brand	53.810	21.950	100	1939-11-01	tessin,dewiki,ours	high
+ger_d372		Germany	division	German garrison division, 9th wave	372nd Infantry Division		51.410	21.160	100	1940-05-01	dewiki,ours	medium
+ger_d379		Germany	division	German garrison division, 9th wave	379th Infantry Division		51.240	22.560	100	1940-05-01	dewiki,ours	medium
+ger_d386		Germany	division	German garrison division, 9th wave	386th Infantry Division		52.100	21.600	100	1940-05-15	dewiki,niehorster,ours	medium
+ger_d393		Germany	division	German garrison division, 9th wave	393rd Infantry Division	Theodor von Wrede	52.240	21.030	100	1940-05-01	dewiki,niehorster,ours	medium
+ger_d395		Germany	division	German garrison division, 9th wave	395th Infantry Division	Hans Stengel	54.030	22.500	100	1940-05-01	dewiki,niehorster,ours	medium
+ger_d399		Germany	division	German garrison division, 9th wave	399th Infantry Division		52.880	20.620	100	1940-05-01	dewiki,ours	medium
+ger_d526		Germany	division	German garrison division, 9th wave	526th Infantry Division		50.780	6.100	100	1939-11-01	niehorster,memory,ours	low
+ger_d554		Germany	division	German garrison division, 9th wave	554th Infantry Division	Anton von Hirschberg	48.020	7.860	100	1940-04-01	dewiki,ours	high
+ger_d555		Germany	division	German garrison division, 9th wave	555th Infantry Division	Waldemar Henrici	48.470	7.940	100	1940-04-01	dewiki,ours	high
+ger_d556		Germany	division	German garrison division, 9th wave	556th Infantry Division	Kurt von Berg	47.810	7.630	100	1940-04-01	dewiki,ours	high
+ger_d557		Germany	division	German garrison division, 9th wave	557th Infantry Division	Hermann Kuprion	48.860	8.200	100	1940-04-01	dewiki,ours	high
+ger_d199		Germany	division	German infantry division, 7th and 8th wave	199th Infantry Division		59.740	10.200	90	1941-02-01	tessin,ours	medium
+ger_d205		Germany	division	German infantry division, 3rd wave	205th Infantry Division	Ernst Richter	47.990	7.840	100	1940-01-01	tessin	high
+ger_gb4		Germany	division	German mountain division, 1940 pattern	4th Mountain Division	Karl Eglseer	48.120	9.050	100	1941-03-15	tessin,dewiki,ours	medium
+ger_gb5		Germany	division	German mountain division, 1940 pattern	5th Mountain Division	Julius Ringel	47.800	13.040	100	1941-03-15	tessin,dewiki,ours	medium
+ger_gb6		Germany	division	German mountain division, 1940 pattern	6th Mountain Division	Ferdinand Schörner	48.140	9.070	100	1940-07-01	tessin,dewiki,ours	medium
+ger_d16m		Germany	division	German motorised infantry division, 1940 pattern	16th Infantry Division (motorised)	Friedrich-Wilhelm von Chappuis	51.780	8.720	95	1941-02-01	tessin,ours	medium
+ger_s207		Germany	division	German security division	207th Security Division		53.590	16.770	100	1941-05-01	tessin,ours	medium
+ger_s281		Germany	division	German security division	281st Security Division		53.580	16.800	100	1941-05-01	tessin,ours	medium
+ger_s285		Germany	division	German security division	285th Security Division		53.610	16.740	100	1941-05-01	tessin,ours	medium
+ger_s213		Germany	division	German security division	213th Security Division		51.490	15.460	100	1941-05-01	tessin,ours	medium
+ger_s286		Germany	division	German security division	286th Security Division		51.500	15.440	100	1941-05-01	tessin,ours	medium
+ger_s403		Germany	division	German security division	403rd Security Division		51.470	15.420	100	1941-05-01	tessin,ours	low
+ger_s221		Germany	division	German security division	221st Security Division		51.120	17.060	100	1941-05-01	tessin,ours	medium
+ger_s444		Germany	division	German security division	444th Security Division		50.090	18.220	100	1941-05-01	tessin,ours	low
+ger_s454		Germany	division	German security division	454th Security Division		50.670	17.930	100	1941-05-01	tessin,ours	low
+ger_d702		Germany	division	German occupation division, 15th wave	702nd Infantry Division	Herbert Lemke	53.410	14.520	100	1941-06-15	dewiki,ours	high
+ger_d704		Germany	division	German occupation division, 15th wave	704th Infantry Division		51.080	13.760	100	1941-06-15	memory,ours	low
+ger_d707		Germany	division	German occupation division, 15th wave	707th Infantry Division		48.190	11.600	100	1941-06-15	dewiki,ours	high
+ger_d708		Germany	division	German occupation division, 15th wave	708th Infantry Division		48.920	6.630	100	1941-06-15	dewiki,ours	medium
+ger_d709		Germany	division	German occupation division, 15th wave	709th Infantry Division		51.310	9.500	100	1941-06-15	dewiki,ours	high
+ger_d710		Germany	division	German occupation division, 15th wave	710th Infantry Division		53.560	9.990	100	1941-06-15	dewiki,ours	medium
+ger_d711		Germany	division	German occupation division, 15th wave	711th Infantry Division		52.270	10.540	100	1941-06-15	dewiki,ours	medium
+ger_d712		Germany	division	German occupation division, 15th wave	712th Infantry Division		49.760	6.640	100	1941-06-15	dewiki,ours	high
+ger_d713		Germany	division	German occupation division, 15th wave	713th Infantry Division		50.230	12.870	100	1941-06-15	dewiki,ours	high
+ger_d714		Germany	division	German occupation division, 15th wave	714th Infantry Division		50.070	14.440	100	1941-06-15	dewiki,ours	high
+ger_d715		Germany	division	German occupation division, 15th wave	715th Infantry Division		48.790	9.160	100	1941-06-15	dewiki,ours	medium
+ger_d716		Germany	division	German occupation division, 15th wave	716th Infantry Division	Otto Matterstock	52.030	8.530	100	1941-06-15	dewiki,ours	medium
+ger_d717		Germany	division	German occupation division, 15th wave	717th Infantry Division	Paul Hoffmann	48.020	16.790	100	1941-06-15	dewiki,ours	high
+ger_d718		Germany	division	German occupation division, 15th wave	718th Infantry Division		47.810	13.050	100	1941-06-15	dewiki,ours	medium
+ger_d719		Germany	division	German occupation division, 15th wave	719th Infantry Division		52.400	13.060	100	1941-06-15	dewiki,ours	medium
+ger_ssv		Germany	division	German SS motorised division	SS Special Duty Division (motorised)	Paul Hausser	51.950	7.640	100	1940-04-01	dewiki,niehorster	high
+ger_sst		Germany	division	German SS motorised division	SS Death's Head Division (motorised)	Theodor Eicke	48.270	11.440	80	1940-05-01	dewiki,niehorster	high
+ger_polizei		Germany	division	German infantry division, 5th and 6th wave	Police Division	Karl Pfeffer-Wildenbruch	52.350	15.350	90	1940-03-01	dewiki,niehorster,ours	medium
+ger_ssw		Germany	division	German SS motorised division	SS Division Wiking (motorised)	Felix Steiner	48.100	9.030	95	1941-05-01	dewiki,ours	high
+ger_ssnord	ger_c36	Germany	brigade	German SS motorised brigade	SS Battle Group North	Richard Herrmann	69.710	30.030	90	1941-02-28	dewiki	high
+ger_rgd		Germany	regiment	German motorised regiment	Infantry Regiment Großdeutschland (motorised)	Wilhelm-Hunold von Stockhausen	49.720	11.930	120	1939-11-01	niehorster,memory	medium
+ger_rb11		Germany	brigade	German motorised brigade	11th Rifle Brigade (motorised)	Günther Angern	52.390	9.720	100	1939-12-15	tessin,niehorster	high
+sov_mc1	sov_lvo	Soviet Union	corps		1st Mechanised Corps	Mikhail Chernyavsky	57.820	28.330		1940-06-30	dewiki,ruwiki	medium
+sov_td1	sov_mc1	Soviet Union	division	Soviet tank division, 1941	1st Tank Division	Viktor Baranov	57.800	28.360	87	1940-06-30	dewiki,ruwiki,ours	medium
+sov_td3	sov_mc1	Soviet Union	division	Soviet tank division, 1941	3rd Tank Division	Konstantin Andreyev	57.770	29.560	83	1940-06-30	dewiki,ruwiki,ours	medium
+sov_mc2	sov_a9n	Soviet Union	corps		2nd Mechanised Corps	Yuri Novoselsky	46.840	29.610		1940-07-18	dewiki,ruwiki	medium
+sov_td11	sov_mc2	Soviet Union	division	Soviet tank division, 1941	11th Tank Division	Grigory Kuzmin	47.020	28.830	86	1940-07-18	dewiki,ruwiki,ours	medium
+sov_td16	sov_mc2	Soviet Union	division	Soviet tank division, 1941	16th Tank Division	Mikhail Mindro	47.750	29.530	54	1940-07-18	dewiki,ruwiki,ours	medium
+sov_mc3	sov_a11n	Soviet Union	corps		3rd Mechanised Corps	Alexei Kurkin	54.690	25.280		1940-07-15	dewiki,ruwiki	medium
+sov_td2	sov_mc3	Soviet Union	division	Soviet tank division, 1941	2nd Tank Division	Yegor Solyankin	55.250	24.760	71	1940-07-15	dewiki,ruwiki,ours	medium
+sov_td5	sov_mc3	Soviet Union	division	Soviet tank division, 1941	5th Tank Division	Fyodor Fyodorov	54.400	24.050	73	1940-07-15	dewiki,ruwiki,ours	medium
+sov_mc4	sov_a6	Soviet Union	corps		4th Mechanised Corps	Andrei Vlasov	49.850	24.000		1940-07-15	dewiki,ruwiki	medium
+sov_td8	sov_mc4	Soviet Union	division	Soviet tank division, 1941	8th Tank Division	Pyotr Fotchenkov	49.790	23.650	81	1940-07-15	dewiki,ruwiki,ours	low
+sov_td32	sov_mc4	Soviet Union	division	Soviet tank division, 1941	32nd Tank Division	Yefim Pushkin	49.830	24.050	81	1941-03-15	dewiki,ruwiki,ours	low
+sov_mc6	sov_a10	Soviet Union	corps		6th Mechanised Corps	Mikhail Khatskilevich	53.130	23.150		1940-07-15	dewiki,ruwiki	medium
+sov_td4	sov_mc6	Soviet Union	division	Soviet tank division, 1941	4th Tank Division	Andrei Potaturchev	53.120	23.180	98	1940-07-15	dewiki,ruwiki,ours	low
+sov_td7	sov_mc6	Soviet Union	division	Soviet tank division, 1941	7th Tank Division	Semyon Borzilov	53.140	22.990	86	1940-07-15	dewiki,ruwiki,ours	low
+sov_mc7	sov_mvo	Soviet Union	corps		7th Mechanised Corps	Vasily Vinogradov	55.760	37.620		1940-07-15	dewiki,ruwiki	medium
+sov_td14	sov_mc7	Soviet Union	division	Soviet tank division, 1941	14th Tank Division	Ivan Vasilyev	55.390	36.730	74	1940-07-15	dewiki,ruwiki,ours	low
+sov_td18	sov_mc7	Soviet Union	division	Soviet tank division, 1941	18th Tank Division	Fyodor Remizov	54.510	36.270	74	1940-09-15	dewiki,ruwiki,ours	medium
+sov_mc8	sov_a26	Soviet Union	corps		8th Mechanised Corps	Dmitry Ryabyshev	49.350	23.510		1940-07-15	dewiki,ruwiki	medium
+sov_td12	sov_mc8	Soviet Union	division	Soviet tank division, 1941	12th Tank Division	Timofei Mishanin	49.260	23.850	98	1940-07-15	dewiki,ruwiki,ours	low
+sov_td34	sov_mc8	Soviet Union	division	Soviet tank division, 1941	34th Tank Division	Ivan Vasilyev	49.370	23.480	82	1941-03-15	dewiki,ruwiki,ours	low
+sov_mc9	sov_uf	Soviet Union	corps		9th Mechanised Corps	Konstantin Rokossovsky	50.590	27.620		1940-11-15	dewiki,ruwiki	medium
+sov_td20	sov_mc9	Soviet Union	division	Soviet tank division, 1941	20th Tank Division	Mikhail Katukov	50.180	27.060	42	1940-07-15	dewiki,ruwiki,ours	low
+sov_td35	sov_mc9	Soviet Union	division	Soviet tank division, 1941	35th Tank Division	Nikolai Novikov	50.600	27.590	56	1941-03-15	dewiki,ruwiki,ours	low
+sov_mc10	sov_a23	Soviet Union	corps		10th Mechanised Corps	Ivan Lazarev	59.920	30.350		1941-03-15	dewiki,ruwiki	medium
+sov_td21	sov_mc10	Soviet Union	division	Soviet tank division, 1941	21st Tank Division	Leonid Bunin	60.140	30.210	67	1941-03-15	dewiki,ruwiki,ours	medium
+sov_td24	sov_mc10	Soviet Union	division	Soviet tank division, 1941	24th Tank Division	Makary Chesnokov	59.720	30.410	61	1941-03-15	dewiki,ruwiki,ours	medium
+sov_md198	sov_mc10	Soviet Union	division	Soviet motorised division, 1941	198th Motorised Division	Vladimir Kryukov	59.910	29.770	38	1941-03-15	dewiki,ruwiki,ours	low
+sov_mc11	sov_a3	Soviet Union	corps		11th Mechanised Corps	Dmitry Mostovenko	53.160	24.440		1941-03-15	dewiki,ruwiki	medium
+sov_td29	sov_mc11	Soviet Union	division	Soviet tank division, 1941	29th Tank Division	Nikolai Studnev	53.670	23.830	46	1941-03-15	dewiki,ruwiki,ours	medium
+sov_td33	sov_mc11	Soviet Union	division	Soviet tank division, 1941	33rd Tank Division	Mikhail Panov	53.410	23.500	53	1941-03-15	dewiki,ruwiki,ours	medium
+sov_md204	sov_mc11	Soviet Union	division	Soviet motorised division, 1941	204th Motorised Division	Alexei Pirogov	53.150	24.470	48	1941-03-15	dewiki,ruwiki,ours	medium
+sov_mc12	sov_a8n	Soviet Union	corps		12th Mechanised Corps	Nikolai Shestopalov	55.930	23.320		1941-02-15	dewiki,ruwiki	medium
+sov_td23	sov_mc12	Soviet Union	division	Soviet tank division, 1941	23rd Tank Division	Timofei Orlenko	55.990	22.250	88	1941-02-15	dewiki,ruwiki,ours	medium
+sov_td28	sov_mc12	Soviet Union	division	Soviet tank division, 1941	28th Tank Division	Ivan Chernyakhovsky	56.960	24.120	79	1941-02-15	dewiki,ruwiki,ours	low
+sov_md202	sov_mc12	Soviet Union	division	Soviet motorised division, 1941	202nd Motorised Division	Vladimir Gorbachev	55.630	22.930	57	1941-02-15	dewiki,ruwiki,ours	medium
+sov_mc13	sov_a10	Soviet Union	corps		13th Mechanised Corps	Pyotr Akhlyustin	52.770	23.190		1941-03-15	dewiki,ruwiki	medium
+sov_td25	sov_mc13	Soviet Union	division	Soviet tank division, 1941	25th Tank Division	Nikolai Nikiforov	52.990	22.880	68	1941-03-15	dewiki,ruwiki,ours	low
+sov_td31	sov_mc13	Soviet Union	division	Soviet tank division, 1941	31st Tank Division	Sergei Kalikhovich	52.650	23.050	43	1941-03-15	dewiki,ruwiki,ours	low
+sov_md208	sov_mc13	Soviet Union	division	Soviet motorised division, 1941	208th Motorised Division	Vladimir Nichiporovich	52.740	23.580	42	1941-03-15	dewiki,ruwiki,ours	low
+sov_mc14	sov_a4	Soviet Union	corps		14th Mechanised Corps	Stepan Oborin	52.210	24.360		1941-03-15	dewiki,ruwiki	medium
+sov_td22	sov_mc14	Soviet Union	division	Soviet tank division, 1941	22nd Tank Division	Viktor Puganov	52.080	23.680	72	1941-03-15	dewiki,ruwiki,ours	medium
+sov_td30	sov_mc14	Soviet Union	division	Soviet tank division, 1941	30th Tank Division	Semyon Bogdanov	52.560	24.460	66	1941-03-15	dewiki,ruwiki,ours	medium
+sov_md205	sov_mc14	Soviet Union	division	Soviet motorised division, 1941	205th Motorised Division	Filipp Kudyurov	52.530	24.980	49	1941-03-15	dewiki,ruwiki,ours	low
+sov_mc15	sov_a6	Soviet Union	corps		15th Mechanised Corps	Ignaty Karpezo	50.080	25.150		1941-03-15	dewiki,ruwiki	medium
+sov_td10	sov_mc15	Soviet Union	division	Soviet tank division, 1941	10th Tank Division	Sergei Ogurtsov	49.810	24.900	87	1940-07-15	dewiki,ruwiki,ours	low
+sov_td37	sov_mc15	Soviet Union	division	Soviet tank division, 1941	37th Tank Division	Fyodor Anikushkin	50.100	25.730	80	1941-03-15	dewiki,ruwiki,ours	low
+sov_md212	sov_mc15	Soviet Union	division	Soviet motorised division, 1941	212th Motorised Division	Sergei Baranov	50.090	25.180	47	1941-03-15	dewiki,ruwiki,ours	low
+sov_mc16	sov_a12	Soviet Union	corps		16th Mechanised Corps	Alexander Sokolov	48.680	26.580		1941-03-15	dewiki,ruwiki	medium
+sov_td15	sov_mc16	Soviet Union	division	Soviet tank division, 1941	15th Tank Division	Vasily Polozkov	48.920	24.710	84	1940-07-15	dewiki,ruwiki,ours	low
+sov_td39	sov_mc16	Soviet Union	division	Soviet tank division, 1941	39th Tank Division	Nikolai Starkov	48.290	25.940	65	1941-03-15	dewiki,ruwiki,ours	low
+sov_md240	sov_mc16	Soviet Union	division	Soviet motorised division, 1941	240th Motorised Division	Ivan Gorbenko	48.690	26.610	58	1941-03-15	dewiki,ruwiki,ours	low
+sov_mc17	sov_bf	Soviet Union	corps		17th Mechanised Corps	Mikhail Petrov	53.130	26.020		1941-03-15	dewiki,ruwiki	medium
+sov_td27	sov_mc17	Soviet Union	division	Soviet tank division, 1941	27th Tank Division	Alexei Akhmanov	53.600	25.830	39	1941-03-15	dewiki,ruwiki,ours	medium
+sov_td36	sov_mc17	Soviet Union	division	Soviet tank division, 1941	36th Tank Division	Sergei Miroshnikov	53.220	26.680	41	1941-03-15	dewiki,ruwiki,ours	medium
+sov_md209	sov_mc17	Soviet Union	division	Soviet motorised division, 1941	209th Motorised Division	Alexei Muravyov	53.930	25.770	38	1941-03-15	dewiki,ruwiki,ours	low
+sov_mc18	sov_a9n	Soviet Union	corps		18th Mechanised Corps	Pyotr Volokh	46.200	30.350		1941-03-15	dewiki,ruwiki	low
+sov_td44	sov_mc18	Soviet Union	division	Soviet tank division, 1941	44th Tank Division	Vasily Krymov	46.190	29.150	66	1941-03-15	dewiki,ruwiki,ours	low
+sov_td47	sov_mc18	Soviet Union	division	Soviet tank division, 1941	47th Tank Division	Georgy Rodin	46.210	30.320	40	1941-03-15	dewiki,ruwiki,ours	low
+sov_md218	sov_mc18	Soviet Union	division	Soviet motorised division, 1941	218th Motorised Division	Alexei Sharagin	46.180	30.290	46	1941-03-15	dewiki,ruwiki,ours	low
+sov_mc19	sov_uf	Soviet Union	corps		19th Mechanised Corps	Nikolai Feklenko	49.900	28.600		1941-03-15	dewiki,ruwiki	medium
+sov_td40	sov_mc19	Soviet Union	division	Soviet tank division, 1941	40th Tank Division	Mikhail Shirobokov	50.260	28.670	59	1941-03-15	dewiki,ruwiki,ours	low
+sov_td43	sov_mc19	Soviet Union	division	Soviet tank division, 1941	43rd Tank Division	Ivan Tsibin	49.890	28.570	69	1941-03-15	dewiki,ruwiki,ours	low
+sov_md213	sov_mc19	Soviet Union	division	Soviet motorised division, 1941	213th Motorised Division	Vasily Osminsky	49.720	28.830	48	1941-03-15	dewiki,ruwiki,ours	low
+sov_mc20	sov_bf	Soviet Union	corps		20th Mechanised Corps	Andrei Nikitin	54.230	28.510		1941-03-15	dewiki,ruwiki	medium
+sov_td26	sov_mc20	Soviet Union	division	Soviet tank division, 1941	26th Tank Division	Viktor Obukhov	53.850	27.650	43	1941-03-15	dewiki,ruwiki,ours	medium
+sov_td38	sov_mc20	Soviet Union	division	Soviet tank division, 1941	38th Tank Division	Sergei Kapustin	54.240	28.470	43	1941-03-15	dewiki,ruwiki,ours	medium
+sov_md210	sov_mc20	Soviet Union	division	Soviet motorised division, 1941	210th Motorised Division	Feofan Parkhomenko	53.300	28.640	39	1941-03-15	dewiki,ruwiki,ours	medium
+sov_mc21	sov_mvo	Soviet Union	corps		21st Mechanised Corps	Dmitry Lelyushenko	56.340	28.890		1941-04-01	dewiki,ruwiki	medium
+sov_td42	sov_mc21	Soviet Union	division	Soviet tank division, 1941	42nd Tank Division	Nikolai Voyeikov	56.330	28.920	44	1941-04-01	dewiki,ruwiki,ours	medium
+sov_td46	sov_mc21	Soviet Union	division	Soviet tank division, 1941	46th Tank Division	Vasily Koptsov	56.710	28.660	44	1941-04-01	dewiki,ruwiki,ours	medium
+sov_mc22	sov_a5	Soviet Union	corps		22nd Mechanised Corps	Semyon Kondrusev	50.620	26.250		1941-03-15	dewiki,ruwiki	medium
+sov_td19	sov_mc22	Soviet Union	division	Soviet tank division, 1941	19th Tank Division	Kuzma Semenchenko	50.630	26.220	59	1941-01-15	dewiki,ruwiki,ours	low
+sov_td41	sov_mc22	Soviet Union	division	Soviet tank division, 1941	41st Tank Division	Pyotr Pavlov	50.850	24.320	93	1941-03-15	dewiki,ruwiki,ours	medium
+sov_md215	sov_mc22	Soviet Union	division	Soviet motorised division, 1941	215th Motorised Division	Pavel Barabanov	50.610	26.280	61	1941-03-15	dewiki,ruwiki,ours	low
+sov_mc23	sov_orvo	Soviet Union	corps		23rd Mechanised Corps	Mikhail Myasnikov	52.970	36.070		1941-04-01	memory	low
+sov_td48	sov_mc23	Soviet Union	division	Soviet tank division, 1941	48th Tank Division	Dmitry Yakovlev	51.670	39.200	52	1941-04-01	memory,ours	medium
+sov_td51	sov_mc23	Soviet Union	division	Soviet tank division, 1941	51st Tank Division	Grigory Chernov	52.960	36.100	46	1941-04-01	memory,ours	low
+sov_md220	sov_mc23	Soviet Union	division	Soviet motorised division, 1941	220th Motorised Division	Nikifor Khoruzhenko	52.620	38.500	45	1941-04-01	memory,ours	low
+sov_mc24	sov_uf	Soviet Union	corps		24th Mechanised Corps	Vladimir Chistyakov	49.420	26.990		1941-03-15	dewiki,ruwiki	medium
+sov_td45	sov_mc24	Soviet Union	division	Soviet tank division, 1941	45th Tank Division	Mikhail Solomatin	49.200	26.840	54	1941-03-15	dewiki,ruwiki,ours	low
+sov_td49	sov_mc24	Soviet Union	division	Soviet tank division, 1941	49th Tank Division	Konstantin Shvetsov	49.760	27.200	50	1941-03-15	dewiki,ruwiki,ours	medium
+sov_md216	sov_mc24	Soviet Union	division	Soviet motorised division, 1941	216th Motorised Division	Ashot Sarkisyan	49.430	27.020	41	1941-03-15	dewiki,ruwiki,ours	low
+sov_mc25	sov_hvo	Soviet Union	corps		25th Mechanised Corps	Semyon Krivoshein	50.000	36.230		1941-04-01	dewiki,ruwiki	medium
+sov_td50	sov_mc25	Soviet Union	division	Soviet tank division, 1941	50th Tank Division	Boris Bakharov	49.980	36.260	59	1941-04-01	dewiki,ruwiki,ours	medium
+sov_td55	sov_mc25	Soviet Union	division	Soviet tank division, 1941	55th Tank Division	Vasily Badanov	49.840	36.690	55	1941-04-01	dewiki,ruwiki,ours	low
+sov_md219	sov_mc25	Soviet Union	division	Soviet motorised division, 1941	219th Motorised Division	Pavel Korzun	50.020	36.200	39	1941-04-01	dewiki,ruwiki,ours	low
+sov_mc26	sov_skvo	Soviet Union	corps		26th Mechanised Corps	Nikolai Kirichenko	45.000	41.120		1941-04-01	dewiki,ruwiki	medium
+sov_td52	sov_mc26	Soviet Union	division	Soviet tank division, 1941	52nd Tank Division	Georgy Mikhailov	44.210	43.130	50	1941-04-01	dewiki,ruwiki,ours	medium
+sov_td56	sov_mc26	Soviet Union	division	Soviet tank division, 1941	56th Tank Division	Ivan Illarionov	45.010	41.090	47	1941-04-01	dewiki,ruwiki,ours	medium
+sov_mc28	sov_zakvo	Soviet Union	corps		28th Mechanised Corps	Vasily Novikov	40.180	44.510		1941-04-01	memory	low
+sov_td6	sov_mc28	Soviet Union	division	Soviet tank division, 1941	6th Tank Division	Viktor Alekseyev	40.190	44.480	78	1940-07-15	memory,ours	low
+sov_td54	sov_mc28	Soviet Union	division	Soviet tank division, 1941	54th Tank Division	Mikhail Denisov	41.710	44.790	64	1941-04-01	memory,ours	low
+sov_md236	sov_mc28	Soviet Union	division	Soviet motorised division, 1941	236th Motorised Division	Vasily Vasilenko	40.170	44.540	56	1941-04-01	memory,ours	low
+sov_a8n		Soviet Union	army		8th Army	Pyotr Sobennikov	55.850	23.130		1940-07-15	dewiki,memory	low
+sov_a11n		Soviet Union	army		11th Army	Vasily Morozov	54.900	23.900		1940-07-15	dewiki,memory	low
+sov_a27		Soviet Union	army		27th Army	Nikolai Berzarin	56.950	24.100		1941-05-15	dewiki,memory	low
+sov_a23	sov_lvo	Soviet Union	army		23rd Army	Pyotr Pshennikov	60.710	28.750		1941-05-15	dewiki,memory	low
+sov_a7n	sov_lvo	Soviet Union	army		7th Army	Filipp Gorelenko	62.080	32.350		1940-08-01	dewiki,memory	low
+sov_a14	sov_lvo	Soviet Union	army		14th Army	Valerian Frolov	68.970	33.080		1939-10-01	dewiki,memory	low
+sov_a26	sov_uf	Soviet Union	army		26th Army	Fyodor Kostenko	49.520	23.200		1940-07-15	dewiki,memory	low
+sov_a9n		Soviet Union	army		9th Army	Yakov Cherevichenko	46.480	30.730		1941-06-21	dewiki,memory	low
+sov_a13n	sov_bf	Soviet Union	army		13th Army	Pyotr Filatov	53.910	30.340		1941-05-15	dewiki,memory	low
+sov_sd37	sov_bf	Soviet Union	division	Soviet rifle division, 1941	37th Rifle Division	Andrei Chekharin	53.890	25.300	80	1940-05-27	rkka,dewiki	low
+sov_sd42	sov_a4	Soviet Union	division	Soviet rifle division, 1941	42nd Rifle Division	Ivan Lazarenko	52.540	24.990	80	1940-02-01	rkka,dewiki	low
+sov_sd71	sov_a7n	Soviet Union	division	Soviet rifle division, 1941	71st Rifle Division	Vasily Fyodorov	61.800	34.310	80	1940-02-01	rkka,dewiki	low
+sov_sd73	sov_mvo	Soviet Union	division	Soviet rifle division, 1941	73rd Rifle Division	Alexander Akimov	56.260	34.330	25	1940-07-30	rkka,dewiki	high
+sov_sd85	sov_a3	Soviet Union	division	Soviet rifle division, 1941	85th Rifle Division	Alexander Bondovsky	53.690	23.860	80	1940-05-27	rkka,dewiki	low
+sov_sd89	sov_orvo	Soviet Union	division	Soviet rifle division, 1941	89th Rifle Division		51.730	36.190	25	1940-07-30	rkka,dewiki	high
+sov_sd102	sov_hvo	Soviet Union	division	Soviet rifle division, 1941	102nd Rifle Division	Porfiry Gudz	49.070	33.420	25	1940-07-30	rkka,dewiki	high
+sov_sd106	sov_skvo	Soviet Union	division	Soviet rifle division, 1941	106th Rifle Division	Mitrofan Tkachyov	45.040	38.980	25	1940-07-30	rkka,dewiki	high
+sov_sd108	sov_bf	Soviet Union	division	Soviet rifle division, 1941	108th Rifle Division	Nikolai Orlov	55.210	34.300	25	1940-07-30	rkka,dewiki	high
+sov_sd110	sov_mvo	Soviet Union	division	Soviet rifle division, 1941	110th Rifle Division	Vasily Khlebtsev	54.190	37.620	25	1940-07-30	rkka,dewiki	high
+sov_sd127	sov_hvo	Soviet Union	division	Soviet rifle division, 1941	127th Rifle Division	Fyodor Korneyev	49.990	36.250	25	1940-07-30	rkka,dewiki	high
+sov_sd128	sov_a11n	Soviet Union	division	Soviet rifle division, 1941	128th Rifle Division	Alexander Zotov	54.410	23.220	80	1940-07-30	rkka,dewiki	low
+sov_sd154	sov_privo	Soviet Union	division	Soviet rifle division, 1941	154th Rifle Division	Yakov Fokanov	55.790	49.120	25	1940-07-30	rkka,dewiki	high
+sov_sd160	sov_mvo	Soviet Union	division	Soviet rifle division, 1941	160th Rifle Division		56.320	44.000	25	1940-07-30	rkka,dewiki	high
+sov_sd161	sov_bf	Soviet Union	division	Soviet rifle division, 1941	161st Rifle Division	Anton Mikhailov	53.900	30.360	25	1940-07-30	rkka,dewiki	high
+sov_sd165	sov_skvo	Soviet Union	division	Soviet rifle division, 1941	165th Rifle Division		43.310	45.690	25	1940-07-30	rkka,dewiki	high
+sov_sd167	sov_privo	Soviet Union	division	Soviet rifle division, 1941	167th Rifle Division	Vasily Rakovsky	51.550	43.170	25	1940-07-30	rkka,dewiki	high
+sov_sd175	sov_skvo	Soviet Union	division	Soviet rifle division, 1941	175th Rifle Division		43.760	44.030	25	1940-07-30	rkka,dewiki	high
+sov_sd176	sov_a9n	Soviet Union	division	Soviet rifle division, 1941	176th Rifle Division	Vladimir Martsinkevich	47.910	33.390	25	1939-10-17	rkka,dewiki	medium
+sov_sd181	sov_a27	Soviet Union	division	Soviet rifle division, 1941	181st Rifle Division	Pavel Borisov	57.170	26.750	45	1940-10-25	rkka,dewiki	medium
+sov_sd183	sov_a27	Soviet Union	division	Soviet rifle division, 1941	183rd Rifle Division	Pyotr Tupikov	57.310	25.270	45	1940-10-25	rkka,dewiki	medium
+sov_sd179	sov_a11n	Soviet Union	division	Soviet rifle division, 1941	179th Rifle Division	Alexander Ustinov	55.170	26.000	45	1940-10-25	rkka,dewiki	medium
+sov_sd184	sov_a11n	Soviet Union	division	Soviet rifle division, 1941	184th Rifle Division	Matvei Vinogradov	54.220	24.570	45	1940-10-25	rkka,dewiki	medium
+sov_sd188	sov_a11n	Soviet Union	division	Soviet rifle division, 1941	188th Rifle Division	Pyotr Ivanov	54.750	23.500	60	1941-05-01	dewiki,memory	low
+sov_sd237	sov_a7n	Soviet Union	division	Soviet rifle division, 1941	237th Rifle Division	Dmitry Popov	61.790	34.350	60	1941-05-01	dewiki,memory	low
+sov_sd177	sov_lvo	Soviet Union	division	Soviet rifle division, 1941	177th Rifle Division	Andrei Mashoshin	58.740	29.850	60	1941-05-01	dewiki,memory	low
+sov_sd191	sov_lvo	Soviet Union	division	Soviet rifle division, 1941	191st Rifle Division	Dmitry Lukyanov	59.370	28.610	60	1941-05-01	dewiki,memory	low
+sov_sd193	sov_uf	Soviet Union	division	Soviet rifle division, 1941	193rd Rifle Division	Alexei Berestov	50.950	28.650	60	1941-05-01	dewiki,memory	low
+sov_sd195	sov_uf	Soviet Union	division	Soviet rifle division, 1941	195th Rifle Division	Vitaly Nesmelov	50.570	27.600	60	1941-05-01	dewiki,memory	low
+sov_sd200	sov_uf	Soviet Union	division	Soviet rifle division, 1941	200th Rifle Division	Ivan Lyudnikov	51.570	26.570	60	1941-05-01	dewiki,memory	low
+sov_sd190	sov_uf	Soviet Union	division	Soviet rifle division, 1941	190th Rifle Division	Grigory Zverev	49.440	32.060	60	1941-05-01	dewiki,memory	low
+sov_sd197	sov_uf	Soviet Union	division	Soviet rifle division, 1941	197th Rifle Division	Stepan Gubin	49.420	31.250	60	1941-05-01	dewiki,memory	low
+sov_sd199	sov_uf	Soviet Union	division	Soviet rifle division, 1941	199th Rifle Division	Alexei Alekseyev	49.800	30.110	60	1941-05-01	dewiki,memory	low
+sov_sd228	sov_uf	Soviet Union	division	Soviet rifle division, 1941	228th Rifle Division	Alexander Ilyin	50.250	28.640	60	1941-05-01	dewiki,memory	low
+sov_sd189	sov_uf	Soviet Union	division	Soviet rifle division, 1941	189th Rifle Division	Alexander Chichkanov	49.230	28.470	60	1941-05-01	dewiki,memory	low
+sov_sd196		Soviet Union	division	Soviet rifle division, 1941	196th Rifle Division	Konstantin Kulikov	48.470	35.050	60	1941-05-01	dewiki,memory	low
+sov_sd206		Soviet Union	division	Soviet rifle division, 1941	206th Rifle Division	Sergei Gorshkov	48.530	35.870	60	1941-05-01	dewiki,memory	low
+sov_sd227	sov_hvo	Soviet Union	division	Soviet rifle division, 1941	227th Rifle Division	Yevgeny Makarov	48.860	37.610	60	1941-05-01	dewiki,memory	low
+sov_sd232	sov_hvo	Soviet Union	division	Soviet rifle division, 1941	232nd Rifle Division	Semyon Nedvigin	51.490	31.300	60	1941-05-01	dewiki,memory	low
+sov_sd229	sov_mvo	Soviet Union	division	Soviet rifle division, 1941	229th Rifle Division	Mikhail Kozlov	57.000	40.980	60	1941-05-01	dewiki,memory	low
+sov_sd233	sov_mvo	Soviet Union	division	Soviet rifle division, 1941	233rd Rifle Division	Grigory Kotov	55.410	36.710	60	1941-05-01	dewiki,memory	low
+sov_ab1		Soviet Union	brigade	Soviet airborne brigade	1st Airborne Brigade		49.780	30.130	90	1941-05-15	dewiki,memory	low
+sov_ab204		Soviet Union	brigade	Soviet airborne brigade	204th Airborne Brigade		50.420	30.500	90	1939-09-17	dewiki,memory	low
+sov_ab211		Soviet Union	brigade	Soviet airborne brigade	211th Airborne Brigade		51.270	30.220	90	1941-05-15	dewiki,memory	low
+sov_ab2		Soviet Union	brigade	Soviet airborne brigade	2nd Airborne Brigade		49.970	36.210	90	1941-05-15	dewiki,memory	low
+sov_ab3		Soviet Union	brigade	Soviet airborne brigade	3rd Airborne Brigade		49.830	36.720	90	1941-05-15	dewiki,memory	low
+sov_ab4		Soviet Union	brigade	Soviet airborne brigade	4th Airborne Brigade		48.520	35.900	90	1941-05-15	dewiki,memory	low
+sov_ab5		Soviet Union	brigade	Soviet airborne brigade	5th Airborne Brigade	Alexander Rodimtsev	48.050	30.850	90	1941-05-15	dewiki,memory	low
+sov_ab6		Soviet Union	brigade	Soviet airborne brigade	6th Airborne Brigade	Viktor Zholudev	48.040	30.880	90	1941-05-15	dewiki,memory	low
+sov_ab212		Soviet Union	brigade	Soviet airborne brigade	212th Airborne Brigade	Ivan Zatevakhin	48.030	30.820	90	1941-05-15	dewiki,memory	low
+sov_ab7		Soviet Union	brigade	Soviet airborne brigade	7th Airborne Brigade		53.500	28.150	90	1941-05-15	dewiki,memory	low
+sov_ab8		Soviet Union	brigade	Soviet airborne brigade	8th Airborne Brigade		53.530	28.250	90	1941-05-15	dewiki,memory	low
+sov_ab214		Soviet Union	brigade	Soviet airborne brigade	214th Airborne Brigade	Alexei Levashov	53.520	28.180	90	1939-09-17	dewiki,memory	low
+sov_ab9		Soviet Union	brigade	Soviet airborne brigade	9th Airborne Brigade		55.880	26.520	90	1941-05-15	dewiki,memory	low
+sov_ab10		Soviet Union	brigade	Soviet airborne brigade	10th Airborne Brigade		55.870	26.550	90	1941-05-15	dewiki,memory	low
+sov_ab201		Soviet Union	brigade	Soviet airborne brigade	201st Airborne Brigade		55.890	26.490	90	1941-05-15	dewiki,memory	low
+sov_tb34	sov_lvo	Soviet Union	brigade	Soviet tank brigade, BT	34th Light Tank Brigade		60.980	32.980	90	1939-11-30	niehorster	medium
+sov_tb39	sov_lvo	Soviet Union	brigade	Soviet tank brigade, T-26	39th Light Tank Brigade		60.020	30.100	90	1939-12-05	niehorster	medium
+sov_sd180n	sov_a27	Soviet Union	division	Soviet rifle division, 1941	180th Rifle Division	Ivan Missan	57.850	27.000	45	1940-10-25	rkka,dewiki	medium
+sov_sd182n	sov_a27	Soviet Union	division	Soviet rifle division, 1941	182nd Rifle Division	Ivan Kuryshev	59.260	25.960	45	1940-10-25	rkka,dewiki	medium
+fra_dlc1		France	division	French light cavalry division	1st Light Cavalry Division	d'Arras	49.770	4.720	95	1940-03-01	frwiki,ours	high
+fra_dlc2		France	division	French light cavalry division	2nd Light Cavalry Division	André Berniquet	49.520	5.370	95	1940-03-01	frwiki,ours	medium
+fra_dlc3		France	division	French light cavalry division	3rd Light Cavalry Division	Robert Petiet	49.420	5.940	95	1940-03-01	frwiki,ours	high
+fra_dlc4		France	division	French light cavalry division	4th Light Cavalry Division	Paul Barbe	49.920	4.080	95	1940-03-01	frwiki,ours	high
+fra_dlc5		France	division	French light cavalry division	5th Light Cavalry Division	Jean Chanoine	49.700	4.950	95	1940-03-01	frwiki,ours	medium
+fra_dlc6		France	division	French light cavalry division	6th Light Cavalry Division		36.800	10.170	70	1940-05-01	frwiki,ours	low
+fra_dif101		France	division	French fortress division	101st Fortress Infantry Division	Béjard	50.270	3.970	95	1940-03-15	frwiki,memory	medium
+fra_dif102		France	division	French fortress division	102nd Fortress Infantry Division	François Portzert	49.760	4.730	95	1940-01-01	frwiki,memory	medium
+fra_dif103		France	division	French fortress division	103rd Fortress Infantry Division	Vallée	48.500	7.700	95	1940-03-15	frwiki,memory	medium
+fra_dif104		France	division	French fortress division	104th Fortress Infantry Division	Édouard Cousse	48.100	7.340	95	1940-03-15	frwiki,memory	medium
+fra_dif105		France	division	French fortress division	105th Fortress Infantry Division	Pierre Didio	47.770	7.350	95	1940-03-15	frwiki,memory	medium
+fra_bs1		France	brigade	French spahi brigade	1st Spahi Brigade	Pierre Jouffrault	49.520	5.770	95	1939-09-15	frwiki,memory	medium
+fra_bs2		France	brigade	French spahi brigade	2nd Spahi Brigade	Peillon	47.620	7.240	95	1939-12-01	frwiki,memory	medium
+fra_bs3		France	brigade	French spahi brigade	3rd Spahi Brigade	Olivier Marc	49.880	4.720	95	1939-12-01	frwiki,memory	medium
+fra_bc1		France	brigade	French spahi brigade	1st Cavalry Brigade	Gailliard	49.490	5.190	95	1940-03-01	france1940,ours	low
+fra_d8		France	division	French reserve division, B	8th Infantry Division	Dody	48.790	5.030	90	1940-05-08	grca,frwiki	medium
+fra_d8c		France	division	French colonial division	8th Colonial Infantry Division	Gillier	44.770	4.840	85	1940-05-15	grca,frwiki	medium
+fra_d7na		France	division	French North African division	7th North African Infantry Division	Barré	47.150	6.350	95	1940-05-01	frwiki,ours	medium
+fra_d87af		France	division	French North African division	87th African Infantry Division	Henri Martin	36.360	6.610	95	1939-10-01	frwiki,memory	low
+fra_d82af		France	division	French North African division	82nd African Infantry Division	Armingeat	36.750	3.050	95	1939-10-01	frwiki,memory	low
+fra_d83af		France	division	French North African division	83rd African Infantry Division	Vergès	36.820	10.150	70	1940-03-01	grca,ours	low
+fra_d88af		France	division	French North African division	88th African Infantry Division	Goubaux	34.750	10.750	70	1940-03-01	grca,ours	low
+fra_d86af		France	division	French North African division	86th African Infantry Division	Cazaban	34.050	35.620	70	1940-03-01	grca,ours	low
+fra_d180af		France	division	French North African division	180th African Infantry Division	Rochas	35.680	-0.600	70	1940-05-01	grca,ours	low
+fra_d181af		France	division	French North African division	181st African Infantry Division	Despas	35.700	-0.630	70	1940-05-01	grca,ours	low
+fra_d182af		France	division	French North African division	182nd African Infantry Division	Thomas	36.730	3.020	70	1940-05-01	grca,ours	low
+fra_d183af		France	division	French North African division	183rd African Infantry Division	Duclos	36.350	6.640	70	1940-05-01	grca,ours	low
+fra_dlch1		France	division	French light chasseur division	1st Light Division of Chasseurs	Antoine Béthouart	48.390	-4.490	95	1940-04-10	france1940,memory	medium
+fra_dlch2		France	division	French light chasseur division	2nd Light Division of Chasseurs	Durand	48.410	-4.520	90	1940-04-25	france1940,memory	low
+fra_dli3		France	division	French light infantry division, June 1940	3rd Light Infantry Division	Duchemin	48.110	-1.680	90	1940-04-25	france1940,memory	low
+fra_dli17		France	division	French light infantry division, June 1940	17th Light Infantry Division	Darde	49.090	1.480	75	1940-06-07	memory,ours	low
+fra_dli40		France	division	French light infantry division, June 1940	40th Light Infantry Division	Durand	49.930	1.630	75	1940-06-01	memory,ours	low
+fra_dli59		France	division	French light infantry division, June 1940	59th Light Infantry Division	Lascroux	49.140	2.290	75	1940-06-08	memory,ours	low
+fra_dli235		France	division	French light infantry division, June 1940	235th Light Infantry Division	Trolley de Prévaux	47.900	1.910	75	1940-06-07	memory,ours	low
+fra_dli236		France	division	French light infantry division, June 1940	236th Light Infantry Division	Deligne	49.290	1.000	75	1940-06-08	memory,ours	low
+fra_dli237		France	division	French light infantry division, June 1940	237th Light Infantry Division	François	49.100	1.500	75	1940-06-07	memory,ours	low
+fra_dli238		France	division	French light infantry division, June 1940	238th Light Infantry Division	Debailleul	48.960	2.880	75	1940-06-08	memory,ours	low
+fra_dli239		France	division	French light infantry division, June 1940	239th Light Infantry Division	Dunoyer	48.870	3.540	75	1940-06-07	memory,ours	low
+fra_dli240		France	division	French light infantry division, June 1940	240th Light Infantry Division		48.490	3.500	75	1940-06-10	memory,ours	low
+fra_dli241		France	division	French light infantry division, June 1940	241st Light Infantry Division	Lhéritier	48.860	2.400	75	1940-06-10	memory,ours	low
+fra_a10		France	army		10th Army	Robert Altmayer	49.400	1.480		1940-05-30	frwiki,memory	medium
+fra_a6n		France	army		6th Army	Robert Touchon	49.250	4.030		1940-05-15	frwiki,memory	low
+fra_c41		France	corps		XLI Fortress Corps	Emmanuel Libaud	49.700	4.420		1940-03-15	france1940,memory	low
+fra_c42		France	corps		XLII Fortress Corps	Sivot	49.250	5.940		1940-03-15	france1940,memory	low
+fra_c43		France	corps		XLIII Fortress Corps	Fernand Lescanne	48.870	7.480		1940-03-15	france1940,memory	low
+fra_c44		France	corps		XLIV Fortress Corps	Tence	47.630	7.120		1940-03-15	france1940,memory	low
+fra_c45		France	corps		XLV Fortress Corps	Marius Daille	47.110	6.140		1940-03-15	france1940,memory	low
+fra_cc		France	corps		Cavalry Corps	René Prioux	50.100	3.550		1939-12-26	france1940,memory	medium
+fra_dcz1		France	division	Czechoslovak infantry division in France	1st Czechoslovak Infantry Division	Rudolf Viest	43.310	3.470	70	1940-06-05	memory	medium
+pol_dip1		Poland	division	Polish infantry division in France	1st Grenadier Division	Bronisław Duch	48.530	5.900	95	1940-05-01	france1940,memory	high
+pol_dip2		Poland	division	Polish infantry division in France	2nd Rifle Division	Bronisław Prugar-Ketling	46.650	-0.250	90	1940-05-25	france1940,memory	high
+pol_dip3		Poland	division	Polish infantry division in France	3rd Infantry Division	Rudolf Dreszer	47.950	-2.160	35	1940-06-05	memory	low
+pol_dip4		Poland	division	Polish infantry division in France	4th Infantry Division		46.630	-0.280	30	1940-06-05	memory	low
+pol_podhale		Poland	brigade	Polish mountain brigade in France	Podhale Rifle Brigade	Zygmunt Bohusz-Szyszko	47.930	-2.130	100	1940-04-15	france1940,enwiki	high
+pol_bk10n		Poland	brigade	Polish motorised brigade, 10th	10th Armoured Cavalry Brigade	Stanisław Maczek	44.280	4.750	70	1940-06-06	memory	medium
+pol_karp		Poland	brigade	Polish brigade in Britain	Carpathian Rifle Brigade	Stanisław Kopański	34.730	36.720	90	1940-05-15	memory	medium
+pol_c1uk		Poland	corps		I Polish Corps	Marian Kukiel	55.330	-3.440		1940-09-28	memory	medium
+pol_bs1	pol_c1uk	Poland	brigade	Polish brigade in Britain	1st Rifle Brigade	Gustaw Paszkiewicz	56.320	-3.010	90	1940-10-01	memory	medium
+pol_bk10g	pol_c1uk	Poland	brigade	Polish brigade in Britain	10th Armoured Cavalry Brigade (Scotland)	Stanisław Maczek	56.640	-2.890	80	1940-10-15	memory	low
+gbr_bef	gbr_wo	United Kingdom	army		British Expeditionary Force	John Gort	50.300	2.620		1939-09-14	niehorster,memory	high
+gbr_c1	gbr_bef	United Kingdom	corps		I Corps	John Dill	50.370	3.080		1939-09-20	niehorster,memory	high
+gbr_c2	gbr_bef	United Kingdom	corps		II Corps	Alan Brooke	50.520	3.020		1939-09-29	niehorster,memory	high
+gbr_c3	gbr_bef	United Kingdom	corps		III Corps	Ronald Adam	50.530	2.640		1940-04-01	niehorster,memory	medium
+gbr_b24g		United Kingdom	brigade	British independent brigade	24th Guards Brigade	William Fraser	51.500	-0.130	95	1940-04-01	enwiki,memory	high
+gbr_arb1	gbr_bef	United Kingdom	brigade	British armoured reconnaissance brigade	1st Armoured Reconnaissance Brigade	Charles Norman	50.290	2.780	100	1940-04-01	niehorster,memory	medium
+gbr_arb2	gbr_bef	United Kingdom	brigade	British armoured reconnaissance brigade	2nd Armoured Reconnaissance Brigade	Arthur Clifton	50.600	3.050	100	1940-04-01	niehorster,memory	medium
+gbr_ad6		United Kingdom	division	British armoured division	6th Armoured Division	John Crocker	52.730	-0.650	70	1941-05-01	memory,ours	medium
+gbr_ad8		United Kingdom	division	British armoured division	8th Armoured Division	Richard McCreery	51.900	-2.080	70	1941-06-15	memory,ours	medium
+gbr_ad9		United Kingdom	division	British armoured division	9th Armoured Division	Brocas Burrows	52.230	-0.910	70	1941-07-01	memory,ours	medium
+gbr_ad11		United Kingdom	division	British armoured division	11th Armoured Division	Percy Hobart	53.950	-1.100	70	1941-09-01	memory,ours	medium
+gbr_can2		United Kingdom	division	British infantry division	2nd Canadian Infantry Division	Victor Odlum	51.240	-0.780	80	1940-12-15	memory	medium
+gbr_nz		United Kingdom	division	British infantry division	New Zealand Division	Bernard Freyberg	40.270	22.510	95	1941-03-20	memory	medium
+gbr_aus6		United Kingdom	division	British infantry division	6th Australian Division	Iven Mackay	40.520	22.200	95	1941-04-07	memory	medium
+gbr_ab1		United Kingdom	brigade	British armoured reconnaissance brigade	1st Armoured Brigade	Harold Charrington	40.800	22.050	150	1941-03-27	memory	medium
+gbr_gad		United Kingdom	division	British armoured division	Guards Armoured Division	Oliver Leese	51.200	-2.180	40	1941-06-17	memory	medium
+gbr_co_devon		United Kingdom	division	British county division	Devon and Cornwall County Division		50.740	-4.000	90	1941-02-28	memory	low
+gbr_co_dorset		United Kingdom	division	British county division	Dorset County Division		50.710	-2.440	90	1941-02-24	memory	low
+gbr_co_essex		United Kingdom	division	British county division	Essex County Division		51.730	0.470	90	1941-02-18	memory	low
+gbr_co_hamps		United Kingdom	division	British county division	Hampshire County Division		51.060	-1.310	90	1941-02-28	memory	low
+gbr_co_lincs		United Kingdom	division	British county division	Lincolnshire County Division		53.000	-0.410	90	1941-02-24	memory	low
+gbr_co_norfolk		United Kingdom	division	British county division	Norfolk County Division		52.630	1.290	90	1940-12-18	memory	low
+gbr_co_northd		United Kingdom	division	British county division	Northumberland County Division		55.170	-1.690	90	1941-02-24	memory	low
+gbr_co_yorks		United Kingdom	division	British county division	Yorkshire County Division		53.840	-0.430	90	1941-02-24	memory	low
+gbr_co_durham		United Kingdom	division	British county division	Durham and North Riding County Division		54.520	-1.550	90	1941-03-12	memory	low
+gbr_co_sussex		United Kingdom	division	British county division	West Sussex County Division		50.850	-0.550	90	1940-11-09	memory	low
+gbr_czb		United Kingdom	brigade	Allied brigade in Britain	Czechoslovak Independent Brigade	Bedřich Neumann	52.290	-1.540	85	1940-10-01	memory	medium
+gbr_nob		United Kingdom	brigade	Allied brigade in Britain	Norwegian Brigade	Carl Gustav Fleischer	55.070	-3.610	55	1941-03-01	memory	low
+gbr_irb		United Kingdom	brigade	Allied brigade in Britain	Royal Netherlands Brigade		52.590	-2.130	40	1941-01-11	memory	medium
+nor_a6	nor_d6	Norway	regiment	Norwegian brigade group	6th Brigade	Kristian Løken	69.060	18.520	150	1940-04-15	enwiki,memory	medium
+nor_a7	nor_d6	Norway	regiment	Norwegian brigade group	7th Brigade	Wilhelm Faye	68.770	17.680	120	1940-05-08	enwiki,memory	medium
+ned_peel	ned_c3	Netherlands	division	Dutch infantry division	Peel Division	Leonard Schmidt	51.450	5.490	130	1939-11-15	enwiki,memory	medium
+bel_c5	bel_hq	Belgium	corps		V Corps	Edouard Van den Bergen	51.220	4.420		1939-11-15	niehorster,18daagse,ours	medium
+bel_c6	bel_hq	Belgium	corps		VI Corps	Fernand Verstraete	50.840	4.360		1939-11-15	niehorster,18daagse,ours	medium
+bel_c7	bel_hq	Belgium	corps		VII Corps	Georges Deffontaine	50.460	4.860		1940-01-15	niehorster,18daagse,ours	medium
+bel_ck	bel_hq	Belgium	corps		Group K	Maurice Keyaerts	50.030	5.380		1940-01-15	niehorster,18daagse,ours	medium
+fin_d1	fin_c2	Finland	division	Finnish infantry division	1st Division	Taavetti Laatikainen	60.550	28.980	95	1939-10-20	niehorster	high
+fin_pr4	fin_c2	Finland	brigade	Finnish brigade	4th Brigade		60.420	29.030	90	1939-10-20	niehorster	medium
+fin_fr	fin_hq	Finland	brigade	Finnish brigade	Field Replacement Brigade		60.980	25.660	150	1939-11-01	niehorster,ours	low
+fin_d21		Finland	division	Finnish infantry division	21st Division	Niilo Hersalo	60.980	30.050	70	1939-12-19	niehorster,memory	medium
+fin_d22		Finland	division	Finnish infantry division	22nd Division		63.100	21.620	70	1939-12-19	niehorster,memory	low
+fin_d23		Finland	division	Finnish infantry division	23rd Division	Woldemar Oinonen	61.700	30.690	70	1939-12-19	niehorster,memory	medium
+fin_n2		Finland	division	Finnish infantry division	2nd Division	Aarne Blick	61.550	29.500	95	1941-06-20	memory	low
+fin_n3		Finland	division	Finnish infantry division	3rd Division	Frans Fagernäs	64.880	28.910	95	1941-06-20	memory	low
+fin_n7		Finland	division	Finnish infantry division	7th Division	Antero Svensson	62.180	30.640	95	1941-06-20	memory	low
+fin_n14		Finland	division	Finnish infantry division	14th Division	Erkki Raappana	63.540	29.130	95	1941-06-20	memory	medium
+fin_n15		Finland	division	Finnish infantry division	15th Division	Niilo Hersalo	61.190	28.780	95	1941-06-20	memory	low
+fin_n17		Finland	division	Finnish infantry division	17th Division	Aarne Snellman	59.980	23.430	95	1941-06-20	memory	medium
+fin_n18		Finland	division	Finnish infantry division	18th Division	Aaro Pajari	61.430	29.370	95	1941-06-20	memory	medium
+fin_n19		Finland	division	Finnish infantry division	19th Division	Hannu Hannuksela	62.100	30.550	95	1941-06-20	memory	medium
+fin_j1		Finland	brigade	Finnish brigade	1st Jäger Brigade	Ruben Lagus	62.610	29.800	120	1941-06-20	memory	medium
+fin_j2		Finland	brigade	Finnish brigade	2nd Jäger Brigade	Eino Sundman	62.670	30.930	110	1941-06-20	memory	medium
+rom_dbl	rom_gs	Romania	division	Romanian armoured division	1st Armoured Division	Ion Sion	44.930	25.460	95	1941-05-15	rra,memory	medium
+rom_fr	rom_gs	Romania	division	Romanian infantry division	Frontier Guards Division	Gheorghe Potopeanu	46.640	27.730	90	1941-06-01	memory	low
+rom_d35	rom_gs	Romania	division	Romanian infantry division	35th Reserve Infantry Division	Emil Procopiescu	46.230	27.670	85	1941-06-15	memory	low
+ita_ar133	ita_a6	Italy	division	Italian armoured division	133rd Armoured Division Littorio	Gervasio Bitossi	44.800	10.330	90	1939-11-06	itwiki	high
+svk_fast	svk_a	Slovakia	brigade	Slovak mobile group	Fast Brigade	Rudolf Pilfousek	49.270	21.900	140	1941-06-20	memory	medium
+gre_d15		Greece	division	Greek infantry division	XV Infantry Division	Panagiotis Dedes	40.780	21.410	75	1940-11-15	memory	low
+gre_d16		Greece	division	Greek infantry division	XVI Infantry Division		40.300	21.790	75	1940-12-01	memory	low
+gre_d17		Greece	division	Greek infantry division	XVII Infantry Division		40.080	21.430	75	1940-12-15	memory	low
+gre_d18		Greece	division	Greek infantry division	XVIII Infantry Division	Leonidas Stergiopoulos	41.230	23.390	75	1941-02-15	memory	low
+gre_d19		Greece	division	Greek infantry division	XIX Motorised Division	Nikolaos Liumbas	40.990	22.870	30	1941-01-28	memory	low
+gre_d20		Greece	division	Greek infantry division	XX Infantry Division	Christos Karassos	40.690	21.680	75	1941-02-15	memory	low
+hun_c9		Hungary	corps		IX Corps	László Dezső	46.770	23.590		1940-10-01	memory	medium
+hun_b25	hun_c9	Hungary	brigade	Hungarian infantry brigade	25th Infantry Brigade		47.050	21.920	70	1940-12-01	memory,ours	low
+hun_b26	hun_c9	Hungary	brigade	Hungarian infantry brigade	26th Infantry Brigade		47.790	22.880	70	1940-12-01	memory,ours	low
+hun_b27	hun_c9	Hungary	brigade	Hungarian infantry brigade	27th Infantry Brigade		46.540	24.560	70	1940-12-01	memory,ours	low

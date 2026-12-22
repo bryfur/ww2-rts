@@ -100,9 +100,6 @@ key Escape
 click @holds
 click @hold:0
 click @hold:0
-click @hold:0
-click @hold:0
-click @hold:0
 click @holds
 key 4
 key space
@@ -111,10 +108,6 @@ shot ui6
 # Then the whole day, to the report.
 click @holds
 click @hold:0
-click @hold:1
-click @hold:1
-click @hold:2
-click @hold:2
 click @holds
 key 6
 key space

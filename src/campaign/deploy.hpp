@@ -36,6 +36,7 @@ public:
     explicit Chart(map::World& world) : world_(world), serial_(++made_) {}
     sim::Cover cover(double x, double y);
     bool road(double x, double y);
+    bool barred(double x, double y);                            // a railway or running water in that cell, however narrow: cover() knows only what is wide
     double height(double x, double y);                          // metres
     std::vector<Point> villages(double x0, double y0, double x1, double y1);        // the largest first
     Point station(double x, double y);                          // the nearest place on a railway; the place itself if there is none within 12 km
@@ -63,6 +64,7 @@ private:
         std::vector<uint8_t> cover;
         std::vector<uint16_t> piece;                            // the best road in a cell, or kNone
         std::vector<Piece> pieces;
+        std::vector<bool> bar;                                  // see barred()
         std::vector<uint16_t> cost, best;                       // of crossing four cells in one, for the longer ways; and their piece
     };
     static constexpr uint16_t kNone = 65535;

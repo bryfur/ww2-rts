@@ -47,6 +47,8 @@ private:
         bool fresh = false;                                     // news not yet looked at
         int wanted = 0;                                         // minute on the clock
         double lookX = 0, lookY = 0;                            // where the camera is
+        double sawX = 1e18, sawY = 0;                           // where it was when that was last asked
+        bool leapt = false;                                     // it has gone further since than from one town to the next, and the division lies in several
         std::deque<Frame> ready;                                // one a minute, in order; where the ground changes, the same minute on both
         // The worker's own:
         News now;

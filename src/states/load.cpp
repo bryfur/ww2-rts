@@ -137,7 +137,7 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         Row r;
         const std::string what = t.at(i, "do");
         static const std::map<std::string, Row::Do> does = {{"mark", Row::Mark}, {"deed", Row::Mark}, {"claim", Row::Claim}, {"vouch", Row::Vouch}, {"join", Row::Join}, {"choose", Row::Choose}};
-        r.id = t.at(i, "id"), r.text = t.at(i, "text"), r.power = d.power(t.at(i, "power")), r.size = t.number(i, "size"), r.aim = t.number(i, "aim"), r.lead = t.number(i, "lead"), r.told = what == "deed";
+        r.id = t.at(i, "id"), r.text = t.at(i, "text"), r.power = d.power(t.at(i, "power")), r.size = t.number(i, "size"), r.aim = t.number(i, "aim"), r.lead = t.number(i, "lead"), r.desk = t.number(i, "desk"), r.told = what == "deed";
         if (r.told && r.lead) return fail(i, "a deed has no lead: nobody is asked about it");
         if (r.power < 0 || !does.count(what) || d.row(r.id) >= 0 || !month(t.at(i, "month"), r.month)) return fail(i, "power, deed or month, or an id that is there twice");
         r.what = does.at(what);
@@ -153,7 +153,7 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         if (!armies.read(folder + "/../oob/decisions.tsv", error)) return false;
         for (size_t i = 0; i < armies.rows.size(); ++i) if (const int p = d.power(armies.at(i, "power")); p >= 0) {
             Row r;
-            r.id = armies.at(i, "id"), r.text = armies.at(i, "what"), r.power = p, r.aim = armies.at(i, "power") == "DE" ? -900 : 35;
+            r.id = armies.at(i, "id"), r.text = armies.at(i, "what"), r.power = p, r.aim = armies.at(i, "power") == "DE" ? -900 : 35, r.desk = armies.at(i, "power") == "DE" ? 0 : 10;
             if (d.row(r.id) >= 0 || !month(armies.at(i, "month"), r.month)) { error = armies.where(i) + "month, or an id that is there twice"; return false; }
             d.acts.push_back(r);
         }
@@ -224,7 +224,13 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         const std::string id = t.at(i, "id");
         if (d.row(id) < 0 && id != "order.day" && id != "order.offer" && id != "order.back" && id != "order.terms") return fail(i, "a paper about no act");
         if (t.at(i, "title").empty() || t.at(i, "text").empty()) return fail(i, "a paper without a title or a text");
-        d.papers.push_back({id, t.at(i, "title"), t.at(i, "text")});
+        d.papers.push_back({id, t.at(i, "title"), t.at(i, "text"), d.power("DE"), "", "", ""});
+    }
+    // The other states that can be led have their own (docs/countries.md). A paper there may be about an act this program does not have yet: then nobody lays it on the desk.
+    for (size_t p = 0; p < d.powers.size(); ++p) {
+        std::string none;
+        if (d.powers[p].id == "DE" || !t.read(folder + "/../countries/" + d.powers[p].id + "/papers.tsv", none)) continue;
+        for (size_t i = 0; i < t.rows.size(); ++i) if (!t.at(i, "title").empty()) d.papers.push_back({t.at(i, "id"), t.at(i, "title"), t.at(i, "text"), int(p), t.at(i, "yes"), t.at(i, "later"), t.at(i, "no")});
     }
     if (!open("done.tsv")) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) if (t.at(i, "start") == start) {

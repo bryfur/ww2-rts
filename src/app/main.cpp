@@ -63,7 +63,7 @@ private:
     bool step();
     void finish();
     void save(const std::string& file);
-    bool settled() const { return terrain_.settled() && models_.settled(); }       // everything in the picture has come in
+    bool settled() const { return terrain_.settled() && models_.settled() && labels_.settled(); }       // everything in the picture has come in
 
     Options opt_;
     SDL_Window* window_ = nullptr;

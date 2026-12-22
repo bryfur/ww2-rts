@@ -1,6 +1,8 @@
 #include "labels.hpp"
 #include "campaign/campaign.hpp"
 #include <algorithm>
+#include <chrono>
+#include <cmath>
 #include <fstream>
 #include <utility>
 
@@ -121,24 +123,47 @@ void Labels::peace() {
 }
 
 void Labels::follow(const campaign::Campaign* war) {
-    if (const uint32_t now = world_->ownerChanges(); now != owners_) { owners_ = now, war_ = nullptr; if (!war) peace(); }
+    if (const uint32_t now = world_->ownerChanges(); now != owners_) { owners_ = now; if (war) version_ = -1, owner_.clear(); else peace(); }        // whoever changed hands: worked out anew, the war is the same
     if (!war) { if (war_) war_ = nullptr, peace(); return; }
+    if (busy_.valid()) {
+        if (busy_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;       // whatever has changed since comes next
+        std::vector<Land> done = busy_.get();
+        if (war == war_) move(std::move(done));
+    }
     const int day = war->hour / 24;
     if (war == war_ && war->version == version_ && day == day_) return;
     const bool fresh = war != war_;
-    war_ = war, version_ = war->version, day_ = day;
-    const auto& g = *war->ground;
+    version_ = war->version;
+    if (!fresh && day == day_ && war->owner == owner_ && war->law == law_) return;                // something else has changed
+    war_ = war, day_ = day, owner_ = war->owner, law_ = war->law;
+    if (fresh) fading_.clear();
+    auto job = std::make_shared<Job>(Job{war->ground, owner_, law_, world_->countries, lands_, day});
+    if (fresh) move(work(*job));                                // a war begins or is loaded: at once
+    else busy_ = std::async(std::launch::async, [job] { return work(*job); });
+}
+
+void Labels::move(std::vector<Land> lands) {
+    // One that stays where it was goes on as it is seen; the others fade in, and those left over out.
+    for (auto& l : lands) for (auto& o : lands_) if (o.name == l.name && o.under == l.under && o.x == l.x && o.y == l.y) l.shown = o.shown, l.shift = o.shift;
+    for (auto& l : lands_) if (l.shown > 0 && std::none_of(lands.begin(), lands.end(), [&](auto& n) { return n.name == l.name && n.under == l.under && n.x == l.x && n.y == l.y; })) fading_.push_back(l);
+    lands_ = std::move(lands);
+}
+
+// Any thread: looks at nothing but the job.
+std::vector<Labels::Land> Labels::work(const Job& j) {
+    const auto& g = *j.ground;
+    const int day = j.day;
 
     // Cells of one home and one holder that touch are one area. Its name stands where it is widest.
     struct Area { uint8_t home, holder; std::vector<int32_t> all; };
     std::vector<Area> areas;
     std::vector<int32_t> of(g.size(), -1), total(256, 0), kept(256, 0);
-    for (int32_t c : g.landCells) if (of[size_t(c)] < 0 && g.home[size_t(c)]) {
-        Area a{g.home[size_t(c)], war->owner[size_t(c)], {c}};
+    for (int32_t c : g.landCells) if (of[size_t(c)] < 0 && j.law[size_t(c)]) {
+        Area a{j.law[size_t(c)], j.owner[size_t(c)], {c}};
         const auto n = int32_t(areas.size());
         of[size_t(c)] = n;
         for (size_t k = 0; k < a.all.size(); ++k) for (int d = 0; d < 8; d += 2)
-            if (int q = g.step(a.all[k], d); q >= 0 && of[size_t(q)] < 0 && g.home[size_t(q)] == a.home && war->owner[size_t(q)] == a.holder) of[size_t(q)] = n, a.all.push_back(q);
+            if (int q = g.step(a.all[k], d); q >= 0 && of[size_t(q)] < 0 && j.law[size_t(q)] == a.home && j.owner[size_t(q)] == a.holder) of[size_t(q)] = n, a.all.push_back(q);
         total[a.home] += int(a.all.size());
         if (a.holder == a.home) kept[a.home] += int(a.all.size());
         areas.push_back(std::move(a));
@@ -167,7 +192,7 @@ void Labels::follow(const campaign::Campaign* war) {
         }
         return out;
     }();
-    auto name = [&](uint8_t id) { for (auto& c : world_->countries) if (c.id == id) return c.name; return std::string(); };
+    auto name = [&](uint8_t id) { for (auto& c : j.countries) if (c.id == id) return c.name; return std::string(); };
     std::vector<Land> lands;
     // A name among the cells `in`: at the widest place, and among equals near their middle; or by `where`, if the row says so.
     auto put = [&](const std::string& n, const std::string& under, const std::vector<int32_t>& in, float limit, const Row* where = nullptr) {
@@ -178,7 +203,7 @@ void Labels::follow(const campaign::Campaign* war) {
         int32_t best = in[0];
         for (int32_t c : in) if (const double v = depth[size_t(c)] - std::hypot(g.mapX(c) - mx, g.mapY(c) - my) / (where ? 12000 : 60000); v > most) most = v, best = c;
         const float reach = std::min(limit, float(depth[size_t(best)]) * float(campaign::kCell) * 1.25f);
-        for (auto& l : lands_) if (l.name == n && l.under == under && std::hypot(l.x - g.mapX(best), l.y - g.mapY(best)) < 60000) { lands.push_back(l), lands.back().reach = reach; return; }      // no jumping about with every square
+        for (auto& l : j.before) if (l.name == n && l.under == under && std::hypot(l.x - g.mapX(best), l.y - g.mapY(best)) < 60000) { lands.push_back(l), lands.back().reach = reach; return; }      // no jumping about with every square
         lands.push_back({n, under, g.mapX(best), g.mapY(best), reach});
     };
     std::vector<size_t> order(areas.size());
@@ -192,8 +217,8 @@ void Labels::follow(const campaign::Campaign* war) {
         if (a.holder == a.home) {
             if (std::exchange(named[a.home], uint8_t(1))) continue;
             if (kept[a.home] * 100 < total[a.home] * 97) { put(home, "", a.all, 1e9f); continue; }
-            for (auto& k : world_->countries) if (k.id == a.home) lands.push_back({home, "", k.x, k.y, k.reach});          // as at the start
-            for (auto& l : lands_) if (l.name == home && l.under.empty() && l.x == lands.back().x && l.y == lands.back().y) lands.back() = l;
+            for (auto& k : j.countries) if (k.id == a.home) lands.push_back({home, "", k.x, k.y, k.reach});          // as at the start
+            for (auto& l : j.before) if (l.name == home && l.under.empty() && l.x == lands.back().x && l.y == lands.back().y) lands.back() = l;
             continue;
         }
         if (a.all.size() < 45) continue;                        // under 3,000 square kilometres
@@ -211,7 +236,5 @@ void Labels::follow(const campaign::Campaign* war) {
         // A country that lives on elsewhere has lost ground; one that does not is occupied, and still a country.
         if (!told && kept[a.home] * 100 < total[a.home] * 35) put(home, "occupied by " + (holder == "Soviet Union" ? "the Soviet Union" : holder), a.all, 1e9f);
     }
-    if (fresh) fading_.clear();
-    for (auto& l : lands_) if (l.shown > 0 && std::none_of(lands.begin(), lands.end(), [&](auto& n) { return n.name == l.name && n.under == l.under && n.x == l.x && n.y == l.y; })) fading_.push_back(l);
-    lands_ = std::move(lands);
+    return lands;
 }

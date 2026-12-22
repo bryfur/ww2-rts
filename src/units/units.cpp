@@ -2,6 +2,7 @@
 #include "counters.hpp"
 #include "eyes.hpp"
 #include "fire.hpp"
+#include "looks.hpp"
 #include "relics.hpp"
 #include "trains.hpp"
 #include <algorithm>
@@ -34,6 +35,8 @@ public:
             for (size_t i = 0; i < s->field.tracks.size(); ++i) {
                 const auto& c = s->now->companies[i];
                 Game::Spot p{s->ox + c.x / 10.0, s->oy + c.y / 10.0};
+                // Whoever was drawn in the last beat is drawn in this one: first his men, then where that is.
+                if (const auto& t = s->field.tracks[i]; t.cached >= 0 && t.cached != t.shown && t.shown - t.cached <= 60) s->field.bodies(int(i));
                 if (!s->before->companies[i].gone()) { const units::Spot q = s->field.middle(int(i), s->f); p = {s->ox + q.x, s->oy + q.y}; }
                 s->drawn.push_back(p);
             }
@@ -133,6 +136,7 @@ private:
             if (name == "Soviet Union") return units::Soviet;
             return name.empty() && t.now->companies[i].side == sim::Side::Germany ? units::German : units::Polish;
         };
+        const int day = int(std::floor(g.minutes() / 1440));
         f.dress.assign(t.now->companies.size(), nullptr);
         for (size_t i = 0; i < f.dress.size(); ++i) {
             const int look = i < t.outfits.size() ? t.outfits[i] : -1;
@@ -141,11 +145,11 @@ private:
             if (!own && t.nations.empty()) continue;
             const units::Nation n = army(i);
             const uint8_t land = i < t.nations.size() ? t.nations[i] : 0;
-            auto [it, fresh] = casts_.try_emplace({own ? look : -1 - c.type, int(n) << 8 | land});
+            auto [it, fresh] = casts_.try_emplace({own ? look : -1 - c.type, units::looksAge(day) << 16 | int(n) << 8 | land});
             if (fresh) {
                 units::Kit k = units::kitOf(c.type, c.side);
                 if (own) { const Outfit& o = g.outfits[size_t(look)]; k = units::kitOf(o.name, o.branch, n, o.men, o.weapons, o.vehicles), k.service = o.service; }
-                k.nation = n;
+                k.nation = n, k.day = day;
                 for (auto& q : v.world.countries) if (land && q.id == land) k.country = q.name;
                 it->second = units::make(k, units::hashOf(uint32_t(look), uint32_t(c.type), 99));
                 if (own) for (auto& w : k.weapons) it->second.arms.push_back(w.name);
@@ -158,7 +162,7 @@ private:
     double last_ = 0;                                           // minutes, when it was looked at last
     int looked_ = -1;
     size_t watched_ = 0;
-    std::map<std::pair<int, int>, units::Cast> casts_;          // by outfit, or by type below 0; and by whose figures it wears and whose army it is
+    std::map<std::pair<int, int>, units::Cast> casts_;          // by outfit, or by type below 0; and by whose figures it wears, whose army it is, and the age of looks.tsv
 
     // Morning mist, as thick as the battle says one can see; it lies on the lower part of the ground. The land draws it.
     void mist(View& v) {

@@ -13,3 +13,8 @@ build/(farm_west|farm_east|towns|sacred|public|field|ruins)
 guns/
 axis/
 allies/(t26|bt|ba|t28|t37|trucks_su)
+axis/vehicle.py (Pz35_1937|Pz38_1937|Pontoon|CivilCar|CivilTruck|Bus|Tram|Bridge|Mine|Wire)
+axis/vehicle.py .*_19(36|37)
+axis/(?!vehicle.py (Excavator|TowerCrane|Derrick|SteamRoller|Concrete|TipWagon|Field|Sand|Gravel))
+ships/(german_old|german_small|poland|submarines)
+ships/(german_big|merchants)

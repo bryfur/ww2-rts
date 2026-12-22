@@ -322,12 +322,18 @@ std::shared_ptr<const Chunk> World::chunk(int level, int64_t x, int64_t y) const
     if (!net_.count || x < 0 || y < 0 || x >= (1 << level) || y >= (1 << level)) return none;
     uint64_t k = key(level, uint32_t(x), uint32_t(y));
     {
-        std::lock_guard lock(netMutex_);
-        if (auto it = netCache_.find(k); it != netCache_.end()) {
-            netOrder_.splice(netOrder_.begin(), netOrder_, it->second.second);
-            return it->second.first;
+        std::unique_lock lock(netMutex_);
+        for (;;) {
+            if (auto it = netCache_.find(k); it != netCache_.end()) {
+                netOrder_.splice(netOrder_.begin(), netOrder_, it->second.second);
+                return it->second.first;
+            }
+            if (std::find(netComing_.begin(), netComing_.end(), k) == netComing_.end()) break;
+            netCame_.wait(lock);                        // another thread has it in hand: neighbouring tiles ask for the same square at once, and one may be of megabytes
         }
+        netComing_.push_back(k);
     }
+    struct Done { const World& w; uint64_t k; ~Done() { { std::lock_guard l(w.netMutex_); std::erase(w.netComing_, k); } w.netCame_.notify_all(); } } done{*this, k};
     auto* e = std::lower_bound(net_.entries, net_.entries + net_.count, k, [](const NetEntry& a, uint64_t v) { return a.key < v; });
     if (e == net_.entries + net_.count || e->key != k) return none;
     thread_local std::vector<uint8_t> room;

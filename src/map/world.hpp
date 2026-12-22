@@ -5,6 +5,7 @@
 #include "net.hpp"
 #include "source.hpp"
 #include <atomic>
+#include <condition_variable>
 #include <list>
 #include <map>
 #include <memory>
@@ -255,6 +256,8 @@ private:
     struct Net { std::unique_ptr<Source> file; std::vector<uint8_t> index; const NetEntry* entries = nullptr; uint32_t count = 0; } net_;
     mutable std::mutex netMutex_;
     mutable std::list<uint64_t> netOrder_;
+    mutable std::vector<uint64_t> netComing_;           // being read
+    mutable std::condition_variable netCame_;
     mutable std::unordered_map<uint64_t, std::pair<std::shared_ptr<const Chunk>, std::list<uint64_t>::iterator>> netCache_;
     std::vector<Line> rails_;
     Bridge shape(const Chunk& c, const Crossing& o) const;

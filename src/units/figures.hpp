@@ -81,7 +81,9 @@ private:
         bool burnt = false, thrown = false;     // a wreck; its turret knocked off its ring
         uint16_t act = 0;                       // packed.hpp: a movement of the pack, in place of clip where it is there
         uint16_t look = 0;                      // looks.hpp: a model of the pack that enum Model has no name for
+        int number = 0;                         // painted on a tank: company, platoon, vehicle; 0: none
         uint32_t rides = 0;                     // how a vehicle's body and front wheels stand: Models::rides()
+        uint8_t holds = 0;                      // what he carries, if the movement does not say: 1 a machine gun's mount, 2 the gun itself
         bool timed = false;                     // phase is meant as it is, also for what goes round and round
         Memory* memory = nullptr;               // of this man; without it movements change at a stroke
         uint32_t who = 0;                       // a number of his own, the same for ever: which face, load or number he has
@@ -111,6 +113,7 @@ private:
     void ride(const app::View& v, const Track& t, size_t item, const Moment& m, float size, float kick, float aim, bool fine, Body& o, Figure& f) const;
     physics::Pose poseOf(const Track& t, size_t item, float f, float size) const;
     std::vector<sound::Arm> arm_;               // of kick_
+    std::vector<float> at_;                     // where that shot goes, from east to the left
     std::vector<float> shot_, kick_;            // of the company being drawn, by item: Pose::shot, and the same for guns alone
 };
 }  // namespace units

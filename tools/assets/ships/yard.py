@@ -43,18 +43,18 @@ class Ship:
         return at(run[-1], x)
 
     def stations(s, ks, steps, deck, decks, boot):
-        h, m, L = s.h, s.m, s.L; at_ = sorted([(-L / 2 + L * k, 0) for k in ks if all(abs(-L / 2 + L * k - x) > L * .012 for x in steps)] + [(x, w) for x in steps for w in (-1, 1)])
+        h, m, L = s.h, s.m, s.L; at_ = sorted([(-L / 2 + L * k, 0) for k in ks if k in (0, 1) or all(abs(-L / 2 + L * k - x) > L * .012 for x in steps)] + [(x, w) for x in steps for w in (-1, 1)])
         mats_ = ['bottom', 'bottom', 'bottom', 'bottom', 'black', 'hull', 'hull']; R = []
         for x, w in at_:
             z1 = s.top(x, w >= 0); k = (x + L / 2) / L; zs = [-s.T, -s.T * .97, -s.T * .80, -s.T * .45, boot[0], boot[1], z1 * .5, z1]; end = k in (0, 1); r = []
             for i, z in enumerate(zs):
-                y = 0.0 if i == 0 or (end and z < boot[1] and k == 1) else s.width(x, z, z1); r.append((h.end(x, z, k), y, z))
+                y = 0.0 if i == 0 or (end and z < boot[1] and k == 1) else s.width(x, z, s.top(x, True) if s.top(x, True) > s.top(x, False) else s.top(x, False)); r.append((h.end(x, z, k), y, z))
             R.append(r)
         s.R = R; s.at_ = at_
         for a, b, (xa, wa), (xb, wb) in zip(R, R[1:], at_, at_[1:]):
             if xa == xb:                                                 # the step: a bulkhead across the ship
                 lo, hi = (a, b) if a[-1][2] < b[-1][2] else (b, a); f = a is lo
-                with m.of('paint'), m.core(2): m.poly([(lo[-1][0], -lo[-1][1], lo[-1][2]), (lo[-1][0], lo[-1][1], lo[-1][2]), (hi[-1][0], hi[-1][1], hi[-1][2]), (hi[-1][0], -hi[-1][1], hi[-1][2])], flip=f)
+                with m.of('paint'), m.core(2): side = [lo[-1]] + [p for p in hi if p[2] > lo[-1][2] + .05]; m.poly([(x, -y, z) for x, y, z in side[:1]] + side + [(x, -y, z) for x, y, z in side[:0:-1]], flip=f)
                 continue
             for sd in (1, -1):
                 for i, q in enumerate(mats_):
@@ -74,7 +74,7 @@ class Ship:
         t = -z / s.T; full = w / (s.B / 2); return w * max(0.0, 1 - t ** (1.4 + 6.5 * full)) ** (.9 - .45 * full)
 
     # What stands on the deck. z None: on the deck there
-    def note(s, x0, x1, w, z0, z1, y=0.0, mat='paint'): s.rough.append(((x1 - x0) * (z1 - z0) + (x1 - x0) * w * .6 + w * (z1 - z0) * .5, (min(x0, x1), max(x0, x1), w, z0, z1, w, mat, y)))
+    def note(s, x0, x1, w, z0, z1, y=0.0, mat='paint', weight=1.0): s.rough.append((weight * ((x1 - x0) * (z1 - z0) + (x1 - x0) * w * .6 + w * (z1 - z0) * .5), (min(x0, x1), max(x0, x1), w, z0, z1, w, mat, y, weight)))
 
     def block(s, x0, x1, w, z0, z1, cut=.8, lean=.0, roof='plate', mat='paint', shape=None, bridge=False):
         half = shape or (oval(x0, x1, w) if cut == 'round' else [(x1, w * .45), (x1 - cut * 1.6, w * .92), (x1 - cut * 2.6, w), (x0 + cut, w), (x0, w - cut)] if bridge else rect(x0, x1, w, min(cut, w * .6, abs(x1 - x0) * .4)))
@@ -108,7 +108,7 @@ class Ship:
         plan = plan or [(r * 1.18, r * .42), (r * .95, r * .82), (r * .1, r * .98), (-r * .85, r * .85), (-r * 1.15, r * .45)]
         round_turret(s.M, s.guns, x, z, r * .85, h, plan, guns, arc, up, roof, bearing, y, sight=r > 2.5, recoil=recoil); a = max(p for p, _ in plan); b = min(p for p, _ in plan); f = 1 if abs(bearing) < 90 else -1
         with s.m.core(1), s.m.at((x, y, 0)): s.m.lathe([(r * .88, z - max(.6, base or .6)), (r * .88, z - .1)], 14, caps=False)
-        s.note(x + min(a * f, b * f), x + max(a * f, b * f), max(q for _, q in plan), z, z + h, y); s.barrels.append((x + guns[3] * f, y, z + h * .52, bearing, guns[1], guns[2] * 1.3, guns[0]))
+        s.note(x + min(a * f, b * f), x + max(a * f, b * f), max(q for _, q in plan) * .9, z - max(0, (base or 0) - 1.2), z + h, y, weight=2.5 if r > 2.6 else 1.0); s.barrels.append((x + guns[3] * f, y, z + h * .52, bearing, guns[1], guns[2] * 1.3, guns[0]))
 
     def gun(s, x, z=None, bearing=0, cal=.105, L=4.5, y=0.0, shield=True, twin=False, r=1.1, arc=(-150, 150), up=(-8, 70)):
         s.guns += 1; z = s.top(x) if z is None else z; flak(s.M, s.guns, x, y, z, bearing, cal, L, shield, twin, arc, r, up)
@@ -129,7 +129,7 @@ class Ship:
 
     def light(s, x, z, y=0.0, r=.5, rz=0): light(s.m, x, y, z, r, rz)
     def boat(s, x, y, z=None, l=6.5, w=1.9, h=.95, davit=True, cover='canvas', hull='white'):
-        z = s.top(x) + 1.3 if z is None else z; boat(s.m, x, y, z, l, w, h, cover, hull)
+        z = s.top(x) + 1.3 if z is None else z; boat(s.m, x, y, z, l, w, h, cover, hull); s.note(x - l * .42, x + l * .42, w * .4, z, z + h, y, 'canvas', .4)
         if davit: davits(s.m, x, y - math.copysign(w * .55, y), z - 1.3, l, 2.8, 1.1)
 
     def range(s, x, z, w=2.4, r=.8):
@@ -161,8 +161,8 @@ class Ship:
         if breakwater:
             q = breakwater; b = s.width(q, s.top(q)) * .85; z = s.top(q)
             for sg in (1, -1): p = [(q + 1.6, 0, z), (q, sg * b, z), (q, sg * b, z + .75), (q + 1.6, 0, z + .95)]; m.poly(p, flip=sg < 0); m.poly([(e - .1, f, g) for e, f, g in p[::-1]], flip=sg < 0)
-        mast(m, L * .488, s.top(L * .488), s.top(L * .488) + 3.2, .07, .04, n=4, core=1); mast(m, -L * .49, s.top(-L * .49), s.top(-L * .49) + 3.6, .07, .04, n=4, core=1, rake=.15)
-        s.M.place('ensign', (-L * .495, 0, s.top(-L * .49) + 3.2), turn=math.pi)
+        mast(m, L * .488, s.top(L * .488), s.top(L * .488) + 3.2, .07, .04, n=4, core=1); e = -L * .49; z = s.top(e); e = s.h.end(e, z, .01) + .2; mast(m, e, z, z + 3.6, .07, .04, n=4, core=1, rake=.15)
+        s.M.place('ensign', (e - .5, 0, z + 3.2), turn=math.pi)
 
     def merged(s):
         """for the furthest level: what stands on each other becomes one block; the tallest and longest first"""
@@ -171,13 +171,13 @@ class Ship:
             again = False
             for a in R:
                 for b in R:
-                    if a is b or abs(a[7] - b[7]) > .5: continue
+                    if a is b or abs(a[7] - b[7]) > .5 or a[8] > 1 or b[8] > 1: continue
                     o = min(a[1], b[1]) - max(a[0], b[0])
                     if o > .55 * max(a[1] - a[0], b[1] - b[0]) and b[3] < a[4] + .4 and a[3] < b[4] + .4:
                         A = [(q[1] - q[0]) * (q[4] - q[3]) for q in (a, b)]; mix = lambda i: (a[i] * A[0] + b[i] * A[1]) / sum(A)
-                        a[:] = [mix(0), mix(1), mix(2), min(a[3], b[3]), max(a[4], b[4]), mix(2), a[6], a[7]]; R.remove(b); again = True; break
+                        a[:] = [mix(0), mix(1), mix(2), min(a[3], b[3]), max(a[4], b[4]), mix(2), a[6], a[7], a[8]]; R.remove(b); again = True; break
                 if again: break
-        return sorted(R, key=lambda b: -(b[1] - b[0] + b[2]) * (b[4] - b[3]) ** 1.5)
+        return sorted(R, key=lambda b: -(b[1] - b[0] + b[2]) * (b[4] - b[3]) ** 1.5 * b[8])
 
     def stays(s, pairs):
         for a, b in pairs: stay(s.m, a, b)
@@ -187,9 +187,9 @@ class Ship:
         M, m, L, T = s.M, s.m, s.L, s.T; r = min(T * .28, 2.2)
         s.h.keel(m, [(-L * (.455 if y == 0 else .435), y, -T * .62) for y in screws], (-L * .475, -L * .455, -T * .9, -T * .25), r)
         M.place('wake', (-L / 2 + 1.0, 0, 0), turn=math.pi)
-        lim2, lim3 = (780, 146) if s.big else (390, 74); best = [b for _, b in sorted(s.rough, key=lambda q: -q[0])]; tall = s.merged(); poles = sorted(s.poles, key=lambda p: -(p[2] - p[1]))
+        lim2, lim3 = (780, 146) if s.big else (390, 74 if len(s.stacks) < 3 else 90); best = [b for _, b in sorted(s.rough, key=lambda q: -q[0])]; tall = s.merged(); poles = sorted(s.poles, key=lambda p: -(p[2] - p[1]))
         for level, lim, ks in ((2, lim2, (0, .05, .17, .33, .5, .67, .82, .93, 1.0)), (3, lim3, (0, .17, .5, .82, 1.0))):
-            steps = [x for x, w in s.at_ if w < 0]; xs = sorted([(-L / 2 + L * k, 0) for k in ks if all(abs(-L / 2 + L * k - x) > L * (.03 if level == 2 else .10) for x in steps)] + [(x, w) for x in steps for w in (-1, 1)]); P = []
+            steps = [x for x, w in s.at_ if w < 0]; xs = sorted([(-L / 2 + L * k, 0) for k in ks if k in (0, 1) or all(abs(-L / 2 + L * k - x) > L * (.03 if level == 2 else .10) for x in steps)] + [(x, w) for x in steps for w in (-1, 1)]); P = []
             for x, w in xs: z = s.top(x, w >= 0); k = (x + L / 2) / L; P.append((s.h.end(x, -.4, k), at(s.h.water, x) if k < 1 else 0.0, s.h.end(x, z, k), at(s.h.deck, x) if k < 1 else .05, z, x))
             used = 0
             with m.last(level):
@@ -201,7 +201,10 @@ class Ship:
                     with m.of('hull'): m.quad((b[0], b[1], -.4), (a[0], a[1], -.4), (a[2], a[3], a[4]), (b[2], b[3], b[4])); m.quad((a[0], -a[1], -.4), (b[0], -b[1], -.4), (b[2], -b[3], b[4]), (a[2], -a[3], a[4]))
                     with m.of(s.deck): m.quad((a[2], -a[3], a[4]), (b[2], -b[3], b[4]), (b[2], b[3], b[4]), (a[2], a[3], a[4]))
                     used += 6
-                for x, a, b, z0, z1, k, cap in s.stacks:
+                S = [list(q) for q in s.stacks]
+                while level == 3 and not s.big and len(S) > 3:            # pairs of funnels become one
+                    i = min(range(len(S) - 1), key=lambda i: abs(S[i][0] - S[i + 1][0])); p, q = S[i], S.pop(i + 1); l, h = min(p[0] - p[1], q[0] - q[1]), max(p[0] + p[1], q[0] + q[1]); p[0], p[1] = (l + h) / 2, (h - l) / 2
+                for x, a, b, z0, z1, k, cap in S:
                     zc = z1 - max(1.0, (z1 - z0) * .16); c = lambda z: x - k * (z - z0)
                     for lo, hi, q in ((z0, zc, 'paint'), (zc, z1, cap)) if level == 2 else ((z0, z1, 'paint'),):
                         with m.of(q): m.hexa([(c(lo) - a, -b, lo), (c(lo) + a, -b, lo), (c(lo) + a, b, lo), (c(lo) - a, b, lo)], [(c(hi) - a, -b, hi), (c(hi) + a, -b, hi), (c(hi) + a, b, hi), (c(hi) - a, b, hi)], False)
@@ -213,7 +216,7 @@ class Ship:
                     for x, y, z, b, l, q, ys in s.barrels:
                         if used + 6 * len(ys) > lim * .72: break
                         c, d = math.cos(math.radians(b)), math.sin(math.radians(b)); [tube2(m, x - e * d, y + e * c, z, b, l, q) for e in ys]; used += 6 * len(ys)
-                for x0, x1, w, z0, z1, u, q, y in best if level == 2 else tall:
+                for x0, x1, w, z0, z1, u, q, y, _ in best if level == 2 else tall:
                     if used + 10 > lim: break
                     with m.of(q): m.box(x0, x1, y - w, y + w, z0, z1, False)
                     used += 10

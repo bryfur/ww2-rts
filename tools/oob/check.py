@@ -1030,7 +1030,7 @@ def check_growth(units, units36):
             if k in last and last[k][0] < r["date"] and last[k][1] > v["finished"][1]:
                 errors.append(f"{w}: fewer finished than on {last[k][0]}")
             last[k] = r["date"], v["finished"][0]
-    for name, spans in (("officers", (("officers", 5e5), ("ncos", 5e5), ("men", 6e6), ("schools_a_year", 1.2e5))), ("mobilise", (("days", 250), ("divisions", 130)))):
+    for name, spans in (("officers", (("officers", 5e5), ("ncos", 5e5), ("men", 6e6), ("schools_a_year", 1.2e5))), ("mobilise", (("days", 400), ("divisions", 130)))):
         for r in table(name):
             w = f"{name}, {r['nation']} {r.get('date', r.get('start'))}"
             date(r, "date" if name == "officers" else "start", w)

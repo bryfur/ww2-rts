@@ -31,7 +31,8 @@ struct Pack {
         float ahead[3]; float size;     // size: radius of a wheel, length of a track's link, metres of recoil
         float stowTurn[4], stowMove[3]; // from firing to the road
         float least, most;              // how far a turret or gun turns, radians
-        uint32_t name; float pad[2];
+        uint32_t name;
+        float steers, side;             // not in the file, worked out when it is read: 1 for a wheel that steers; metres to the left of the middle
     };
     struct Place { uint32_t name; int32_t part; float at[3], ahead[3]; };       // part: or the bone, for men
     struct Skeleton { uint32_t name, bones, clip, clips, pose; };       // pose: its first matrix
@@ -77,10 +78,15 @@ struct Pack {
     // How a thing stands that has no skeleton: what shaders/models.vert does, for one place on it.
     struct Pose { float aim = 0, pitch = 0, recoil = 0, stow = 0, hatch = 0; };    // aim: from straight ahead to the left, radians
     bool place(int model, std::string_view name, const Pose& p, float at[3], float ahead[3]) const;
+    // What it stands on: the foremost and rearmost wheels that touch the ground, metres ahead of its middle, and how far out they
+    // are; false if it has none.
+    struct Feet { float front = 0, rear = 0, half = 0; bool tracks = false, steers = false; };
+    bool feet(int model, Feet& out) const;
 
 private:
     const Section* section(uint32_t kind, uint32_t index) const;
     template <class T> bool table(uint32_t kind, std::vector<T>& out);
+    void sides();                                                       // Part::steers and side
     std::unique_ptr<map::Source> file_;
     std::vector<Section> sections_;
     std::unordered_map<std::string, int> byName_;

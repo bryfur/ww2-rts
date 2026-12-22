@@ -102,6 +102,7 @@ std::vector<std::string> Economy::report(const Month& m) const {
         }
         say("Foreign exchange, million Reichsmark: exports earned " + number(m.earned / 1000) + ". It went to" + bought + ". The Reichsbank has " + number(m.exchange / 1000) + " in gold and foreign money." + (lacking.empty() ? "" : " Of every hundred parts that were wanted there was no money for: " + lacking + "."));
         say("The forces cost " + number(m.outlay / 1000) + " million Reichsmark. What they have cost above the taxes since the start, in bills and loans: " + number(m.debt / 1000000) + " thousand million. Prices stand at " + std::to_string(m.prices / 10) + " per cent of the start, held down by decree.");
+        if (m.month >= monthOf(dayOf({1938, 4, 1}))) say("What the state and its helpers take from Jews in these months, the fine, the businesses, the savings of those who flee, is in no figure of this report. The real budget had it, and the arms it paid for were bought with it as well.");
         say("Without work: " + million(m.idle) + ". Trained men at home who can be called up: " + million(m.reserve) + ".");
     }
     say("Army " + million(m.service[Army]) + ", air force " + million(m.service[Air]) + ", navy " + million(m.service[Navy]) + "; " + number(m.divisions) + " divisions, " + number(m.forming) + " forming. Called up "

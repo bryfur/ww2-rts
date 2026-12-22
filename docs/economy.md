@@ -80,7 +80,9 @@ numbers. The plants, people and rules are the same. `src/nation/peace.cpp` adds 
 
 Rows `war.KEY` of `start.tsv` take the place of KEY with mobilisation: rationing, blockade stocks, the needs of the forces.
 
-By history's decisions, 1936 to 1938 come within 10 % for steel, exports, imports and ore, and within 20 % for aircraft and the cost of the forces. About 9 thousand million are owed by March 1938 (12 in Mefo
+**What was robbed from Jews is in no sum here.** The real budget had it and the report says so; imports of 1938 are 17 % too low in the run for want of it.
+
+By history's decisions, 1936 to 1938 come within 10 % for steel, exports, imports (but those of 1938) and ore, and within 20 % for aircraft and the cost of the forces. About 9 thousand million are owed by March 1938 (12 in Mefo
 bills). On 1 September 1939 the run has 107 divisions, 3.2 million in the army and 950,000 t of ammunition where the war's own start has 103, 3.8 and 1.15 million. Going on into the war without a new
 fit, it makes 82 % of the steel of the other start in 1940 and 72 % in 1942.
 

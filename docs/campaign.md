@@ -71,6 +71,10 @@ Backspace gives it back to its staff. `WW2_OOB=DIR` reads other orders of battle
 - `types=` names three files, for the divisions of 1936 and those raised later.
 - `out/peace --until 1940-01-01` runs it without a window, tells who does what, measures it (some 15 ms a day) and checks that a saved peace goes on the same. `--papers` shows every paper, `--answer N` signs them all alike, `--armies` counts divisions.
 
+**What comes of it**, 24 worlds from 1 January 1936 to the end of 1940, nobody answering his papers (22 December 2026, `out/peace --seed 1` to `24`): Austria joined without a fight in 21, between January 1937 and July 1938 (history: March 1938), attacked in 2; the Czech border lands
+by agreement in 15; war with France and Britain in 14, over Poland in 8, over Czechoslovakia in 5, over the Rhineland in 1, the first in February 1936, eight of them between September 1938 and July 1939. Ten worlds are still without that war. Nothing here was fitted to these numbers, and 24 worlds show an order of things and no more.
+Until the Chancellery was told that its currency was gone (`Economy::currency()`) there was no war at all by July 1940: that one cause carries much of it.
+
 Not yet: the others' tanks, guns and aircraft do not grow with their divisions; a government that arms pays nothing for it; two small units (a unit of the Belgian Ardennes Rifles, a Norwegian brigade) that wait for more than a call-up are left out.
 
 ## For the interface

@@ -5,7 +5,7 @@
 
 Returns 0 when nothing is wrong. "note" lines are for the reader and do not fail the check.
 """
-import argparse, datetime, math, os, re, struct, sys
+import argparse, collections, datetime, math, os, re, struct, sys
 import numpy as np
 import zstandard
 from pyproj import CRS, Transformer
@@ -121,6 +121,8 @@ COLUMNS = {
     "spain_armies": "side date men volunteers formations aircraft tanks guns source confidence note",
     "spain_aid": "to giver what from until men most_at_once aircraft tanks guns trucks cost needs source confidence note",
     "spain_contingents": "to giver unit kind formed months place lat lon men aircraft tanks guns equipment out_of becomes until needs source confidence note",
+    "spain_divisions": "date side army corps unit kind place lat lon commander units men as_of source confidence note",
+    "spain_brigades": "id side name kind formed place lat lon out_of men first_division division_1936 division_1937 division_1938 until becomes needs source confidence note",
     "spain_1936-07": "place lat lon unit parent kind side how day source confidence",
     "overseas_1936": "nation where men what source confidence note",
     **{"air_units_" + d: "id parent nation level role name commander base lat lon aircraft strength serviceable as_of supports source confidence note" for d in ("1940-04-09", "1940-05-10")},
@@ -1038,6 +1040,53 @@ def check_growth(units, units36):
     print(f"growth: {len(rows)} rows of raising, {len(grow)} steps, {len(works)} of works by year")
 
 
+def check_spain(keys):
+    """The brigades of the civil war against the divisions at the turn of each year, both ways.
+
+    The columns before Madrid became brigades by number between 26 November and the middle of January, so a month is given.
+    """
+    brigades, held, sides = {}, {}, collections.Counter()
+    for r in table("spain_brigades"):
+        w = f"Spain, {r['id']}"
+        if r["id"] in brigades:
+            errors.append(f"{w}: twice")
+        brigades[r["id"]] = r
+        day, until = date(r, "formed", w), date(r, "until", w) if r["until"] else None
+        if day and not datetime.date(1936, 7, 18) <= day <= (until or datetime.date(1939, 3, 31)):
+            errors.append(f"{w}: formed {r['formed']}, until {r['until']}")
+        number(r, "lat", w, 35, 44), number(r, "lon", w, -10, 5)
+        words(r, w, side="government rebels", confidence=" ".join(CONFIDENCE))
+        sources_known(r, keys, w), causes(r["needs"], w)
+    divisions = table("spain_divisions")
+    for r in divisions:
+        w = f"Spain, {r['date']}, {r['side']}, {r['unit']}"
+        day, year = date(r, "date", w), r["date"][:4]
+        number(r, "lat", w, 35, 44), number(r, "lon", w, -10, 5)
+        words(r, w, side="government rebels", confidence=" ".join(CONFIDENCE))
+        sources_known(r, keys, w)
+        if r["men"]:
+            number(r, "men", w, 1000, 60000)
+        if r["as_of"] and date(r, "as_of", w) > day:
+            errors.append(f"{w}: told after the day")
+        sides[(year, r["side"])] += 1
+        if (r["date"], r["side"], r["unit"]) in held:
+            errors.append(f"{w}: twice")
+        held[(r["date"], r["side"], r["unit"])] = None
+        for name in r["units"].split(",") if r["side"] == "government" and r["kind"] == "division" else ():
+            b = brigades.get("gov_" + name.lower())
+            if not b:
+                errors.append(f"{w}: no brigade {name}") if name[:1].isdigit() and " " not in name else None
+            elif not b["formed"] <= str(day + datetime.timedelta(31)) or r["date"] >= (b["until"] or "9") or b["division_" + year] != re.match(r"\d*", r["unit"])[0]:
+                errors.append(f"{w}: brigade {name} was formed {b['formed']}, ended {b['until']}, and is with {b['division_' + year] or 'none'}")
+    for k, b in brigades.items():
+        for year in ("1936", "1937", "1938"):
+            n = b["division_" + year]
+            r = n and next((r for r in divisions if r["date"][:4] == year and r["side"] == b["side"] and re.match(n + r"\D", r["unit"])), None)
+            if n and (not r or b["name"].split()[0].rstrip("stndrh") not in r["units"].split(",")):
+                errors.append(f"Spain, {k}: not among the brigades of the {n} at the end of {year}")
+    print("Spain: " + ", ".join(f"{y} {s} {n}" for (y, s), n in sorted(sides.items())) + f" formations at the turn of the year, {len(brigades)} brigades")
+
+
 def check_ships(m):
     keys = {r["key"] for r in table("sources")}
     for r in table("ships_1940-04-09", True):
@@ -1634,6 +1683,7 @@ def main():
     days = {d: check_day(m, d, units, over) for d in DAYS if os.path.exists(DATA + "units_" + d + ".tsv")}
     before = check_peace(m)
     check_growth(units, before)
+    check_spain({r["key"] for r in table("sources")})
     check_reserves(before)
     check_air_raising(m)
     check_attached(m, before, "1936-01-01")

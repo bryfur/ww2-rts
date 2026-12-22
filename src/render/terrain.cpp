@@ -377,7 +377,7 @@ void Terrain::prepare(const Camera& cam, float aspect, float height, double time
         const Vec3 u = frame.sun;                                                       // towards the sun
         const float l = std::sqrt(u.x * u.x + u.y * u.y);
         const Vec3 r{-u.y / l, u.x / l, 0}, v{-u.z * r.y, u.z * r.x, u.x * r.y - u.y * r.x};    // across, and up the map
-        const double R = std::clamp(cam.dist * 1.9, 300.0, 9000.0), texel = 2 * R / kShadow, deep = R * 2 + 3000;
+        const double R = std::clamp(cam.dist * 1.9, 130.0, 9000.0), texel = 2 * R / kShadow, deep = R * 2 + 3000;
         const double cx = cam.x + std::sin(cam.yaw) * R * 0.45, cy = cam.y + std::cos(cam.yaw) * R * 0.45, cz = cam.ground;
         auto snap = [&](Vec3 a) { return std::floor((cx * a.x + cy * a.y + cz * a.z) / texel) * texel - (camX_ * a.x + camY_ * a.y + camZ_ * a.z); };
         const double a = snap(r), b = snap(v), c = (cx - camX_) * u.x + (cy - camY_) * u.y + (cz - camZ_) * u.z;

@@ -6,7 +6,7 @@
 # Cycles on the processor, on both: few samples and denoising. Eevee works on bryan-cc only and is no faster there.
 s=$1; shift
 D=/home/bryan/ww2-data/blender; B=$D/blender-5.3.1-linux-x64/blender
-line="--background --factory-startup --threads 4 --python-exit-code 1 --python $(printf %q "$s") -- $(printf '%q ' "$@")"
+line="--background --factory-startup --threads 4 --python-exit-code 1 --python $(printf %q "$s") -- ${1+$(printf '%q ' "$@")}"
 free() { awk '/^MemAvailable/ { print int($2 / 1024) }' /proc/meminfo; }
 # On fpga: 75 if there is no place, or if it is swamped. (Opening every script first makes the shared disk ask for its latest state.)
 there="for i in 1 2; do exec 9> $D/lock.\$i; if flock -n 9; then read l _ < /proc/loadavg; [ \${l%.*} -lt 24 ] || exit 75

@@ -52,7 +52,7 @@ private:
     VkDescriptorSetLayout setLayout_ = VK_NULL_HANDLE;
     VkDescriptorSet set_ = VK_NULL_HANDLE;
     VkPipelineLayout layout_ = VK_NULL_HANDLE;
-    VkPipeline solid_ = VK_NULL_HANDLE, cut_ = VK_NULL_HANDLE, solidShadow_ = VK_NULL_HANDLE, cutShadow_ = VK_NULL_HANDLE;
+    VkPipeline solid_ = VK_NULL_HANDLE, cut_ = VK_NULL_HANDLE, solidShadow_ = VK_NULL_HANDLE, cutShadow_ = VK_NULL_HANDLE, contact_ = VK_NULL_HANDLE;
     std::vector<Instance> list_;
     std::vector<uint32_t> key_, count_;                 // model * 4 + level of each; how many of each key
     std::vector<Batch> batches_;

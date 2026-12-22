@@ -115,6 +115,24 @@ Campaign::Force Campaign::gather(int index) const {
 }
 
 // The courses open to it, scored, best first.
+constexpr int kFront = 12;                                      // squares, 96 km: what a division sent at an enemy reaches in some days
+
+// Staffs of a country know what the others are about. A place is provided for when armies nearer to it, or on their way to it for
+// longer, bring three times what is known to stand there: a fourth army in the same streets would only be in the way.
+bool Campaign::provided(int index, int cell) const {
+    const Hq& q = hqs[size_t(index)];
+    const int mine = q.cell >= 0 ? ground->apart(q.cell, cell) : 99;
+    float there = 0;
+    for (size_t h = 0; h < hqs.size(); ++h) {
+        const Hq& o = hqs[h];
+        if (int(h) == index || o.level != 2 || o.nation != q.nation || o.objective < 0 || o.cell < 0 || ground->apart(o.objective, cell) > 2 || (o.stance != Stance::Attack)) continue;
+        const int far = ground->apart(o.cell, cell);
+        if (far > mine || (far == mine && int(h) > index)) continue;
+        for (int i : under_[h]) if (const Unit& u = units[size_t(i)]; u.inField() && u.state != State::Mobilising && u.target >= 0 && ground->apart(u.target, cell) <= 4) there += power(u, true);
+    }
+    return there > 3 * (expected(q.nation, cell, 2) + 0.4f * worth(q.nation, cell)) + 20;
+}
+
 std::vector<Hq::Option> Campaign::options(int index, const Force& f) const {
     const Ground& g = *ground;
     const Hq& q = hqs[size_t(index)];
@@ -137,14 +155,14 @@ std::vector<Hq::Option> Campaign::options(int index, const Force& f) const {
     };
     const float pace = f.fast > f.strength * 0.3f ? 4.5f : 3.0f;        // squares a day, fighting included
     int leg = q.leg;
-    while (size_t(leg) < q.legs.size() && !enemies(me, owner[size_t(q.legs[size_t(leg)].cell)])) ++leg;
+    while (size_t(leg) < q.legs.size() && (!enemies(me, owner[size_t(q.legs[size_t(leg)].cell)]) || (!q.held && provided(index, q.legs[size_t(leg)].cell)))) ++leg;
     int goal = size_t(leg) < q.legs.size() && (q.held || !beyond(me, q.legs[size_t(leg)].cell)) ? q.legs[size_t(leg)].cell : -1;
     const bool planned = goal >= 0;                             // what the whole army prepared for all summer weighs more
     if (goal < 0 && !(q.held && q.order.objective >= 0)) {      // the plan it started with is used up: the nearest great thing left
         float best = -1e9f;
         for (size_t k = 0; k < g.cities.size(); ++k) {
             const City& t = g.cities[k];
-            if (t.people < 30 || !enemies(me, owner[size_t(t.cell)]) || beyond(me, t.cell)) continue;
+            if (t.people < 30 || !enemies(me, owner[size_t(t.cell)]) || beyond(me, t.cell) || provided(index, t.cell)) continue;
             float v = std::min(70.0f, 10 + float(t.people) / 12) + (t.capital ? 25.0f : 0.0f) - 1.6f * float(g.apart(f.cell, t.cell));
             if (v > best) best = v, goal = t.cell;
         }
@@ -156,7 +174,8 @@ std::vector<Hq::Option> Campaign::options(int index, const Force& f) const {
         add(Hq::Drive, goal, (value + (planned ? 25.0f : 0.0f)) * p - 0.8f * days, p, days, "Drive on " + place(goal));
     }
     const float facing = f.strength / (f.strength + 1.5f * expected(me, f.cell, 6) + 3);
-    add(Hq::Broad, -1, 22 + 25 * facing, facing, 0, "Press on along the whole front");
+    // With no enemy known within a day or two there is no front to press on along: then it rests, and leaves the roads to others.
+    if (expected(me, f.cell, kFront) > 0) add(Hq::Broad, -1, 22 + 25 * facing, facing, 0, "Press on along the whole front");
     add(Hq::Halt, f.cell, f.supply < 260 || f.cohesion < 560 ? 82 - f.supply / 20 - f.cohesion / 40 : 8, 0.99f, 1, "Halt, rest and refill");
     // Pockets to close: for the strongest groups of enemies it knows of, the square on their way home.
     std::vector<std::pair<float, int>> groups;
@@ -238,16 +257,24 @@ std::vector<Campaign::Task> Campaign::share(int index, const Force& f, Hq::Optio
         for (auto& k : groups) o.arrows.push_back({k.hq, from(k), from(k)});
         return tasks;
     }
-    if (o.plan == Hq::Broad) {                                  // everybody against what is in front of him
+    if (o.plan == Hq::Broad) {                                  // everybody against what is in front of him, but no more against each than it takes
+        std::vector<uint8_t> ours(units.size());
+        for (int i : f.units) ours[size_t(i)] = 1;
+        std::vector<float> sent(seen_[me].size());              // three times its strength, from whichever army
+        for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; !ours[i] && friends(me, u.nation) && u.inField() && u.mission == Mission::Attack && u.target >= 0)
+            for (size_t k = 0; k < sent.size(); ++k) if (g.apart(u.target, seen_[me][k].first) <= 1) sent[k] += power(u, true);
         for (auto& k : groups) {
             double tx = 0, ty = 0; int n = 0;
             for (int i : k.units) {
                 const Unit& u = units[size_t(i)];
                 int to = -1;
                 float best = 1e9f;
-                for (auto& s : seen_[me]) if (!beyond(me, s.first) && within(bounds, s.first)) if (float d = float(g.apart(u.cell, s.first)) + 0.2f * float(s.second) / 10; d < best && d < 24) best = d, to = s.first;
+                size_t whom = 0;
+                for (size_t j = 0; j < sent.size(); ++j) if (auto& s = seen_[me][j]; !beyond(me, s.first) && within(bounds, s.first) && (given || sent[j] < 3 * worth(me, s.first) + 10)) if (float d = float(g.apart(u.cell, s.first)) + 0.2f * float(s.second) / 10; d < best && d < kFront) best = d, to = s.first, whom = j;
+                if (to >= 0) sent[whom] += power(u, true);
                 if (given) for (auto& a : old) if (a.hq == k.hq && a.to >= 0) to = a.to;
-                if (to < 0) for (auto& l : q.legs) if (to < 0 && enemies(me, owner[size_t(l.cell)]) && !beyond(me, l.cell)) to = l.cell;
+                if (to < 0) for (auto& l : q.legs) if (to < 0 && enemies(me, owner[size_t(l.cell)]) && !beyond(me, l.cell) && !provided(index, l.cell)) to = l.cell;
+                if (to < 0) { tasks.push_back({i, Mission::Hold, u.cell}); continue; }                // nobody before him: he rests where he is
                 if (to >= 0) tasks.push_back({i, Mission::Attack, to}), tx += g.x(to), ty += g.y(to), ++n;
             }
             if (n) o.arrows.push_back({k.hq, from(k), landing(int(ty / n) * g.w + int(tx / n), me)});

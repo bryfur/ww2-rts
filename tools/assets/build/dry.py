@@ -6,7 +6,7 @@ class Any:                                                              # stands
     def __call__(s, *a, **k): return Any()
 sys.modules['bpy'] = Any()
 import numpy as np, kit, importlib
-LIMITS = {'house': (2500, 700, 150, 30), 'tree': (2500, 600, 120, 24), 'small': (1500, 400, 100, 24), 'big': (12000, 4000, 900, 200)}
+LIMITS = {'house': (2500, 700, 150, 30), 'tree': (2500, 600, 120, 24), 'small': (1500, 400, 100, 24), 'big': (12000, 4000, 900, 200), 'broken': (4500, 1500, 300, 60), 'landmark': (20000, 9000, 1200, 320)}
 SHADOW = '--shadow' in sys.argv
 kit.Mesh.shadow = lambda s, *a, **k: s
 rows = []

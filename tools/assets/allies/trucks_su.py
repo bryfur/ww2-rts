@@ -13,8 +13,8 @@ SPEC = {'SovietTruck': dict(L=(-2.70, 2.635), xf=1.93, xr=-1.51, r=.43, tw=.165,
 
 
 def make(kind='SovietTruck'):
-    kind = kind if kind in SPEC else 'SovietTruck'; s = SPEC[kind]; zis = kind == 'ZIS5'
-    M = Model(kind, mats.common({'paint': paint(mud_top=.75, dust=.6)}))
+    kind, _, empty = kind.partition('.'); kind = kind if kind in SPEC else 'SovietTruck'; s = SPEC[kind]; zis = kind == 'ZIS5'      # .1: no benches, for what the game loads
+    M = Model(kind + ('.1' if empty else ''), mats.common({'paint': paint(mud_top=.75, dust=.6)}))
     m = M.part('hull'); xf, xr, r, tw = s['xf'], s['xr'], s['r'], s['tw']
     chassis(m, s['L'][0] + .25, s['L'][1] - .25, .66, [(xf, r), (xr, r)], 1.4)
     bonnet(m, *s['bonnet']); cx0, cx1, cw, cb, cs, cr = s['cab']
@@ -41,21 +41,19 @@ def make(kind='SovietTruck'):
     with m.at(((b0 + b1) / 2, 0, 0)):                                     # fuel tank or tool box under the bed
         m.box(.30, .95, .52, .90, .60, .88)
     # a load: benches for the section, some boxes, kit
-    if not zis:
+    if zis or empty:
+        M.place('load', ((b0 + b1) / 2 - .1, 0, bz)); tarp(m, b1 - .14, 0, 1.6, .09, 'y', z=bz)
+    else:
         for sgn in (1, -1):
             with m.of('wood'): m.box(b0 + .10, b1 - .10, *sorted((sgn * (bw - .06), sgn * (bw - .36))), bz + .36, bz + .40)
         crates(m, b1 - .40, 0, bz, [(0, .16, .55, .34, .30, 4), (-.05, -.22, .50, .30, .24, -6)]); tarp(m, b1 - .16, 0, 1.4, .10, 'y', z=bz)
-    else:
-        crates(m, b1 - .55, 0, bz, [(0, .55, .80, .55, .45, 2), (.05, -.10, .75, .50, .40, -3), (0, -.70, .80, .50, .45, 1), (-.85, .60, .70, .50, .35, 5), (-.90, -.55, .80, .55, .42, -2)])
-        with m.at((b0 + .85, 0, bz)):
-            sheet_over(m, -.60, .62, -.85, .85, .55, seed=2)
     rope(m, [(b0 + .3, bw + .02, bz + .1), (b0 + .55, bw + .03, bz - .12), (b0 + .85, bw + .02, bz + .1)], .012, mat='canvas')
     m.mark('fittings')
     wheels(M, lambda q: tyre(q, r, tw, .60, 16, disc='deep' if not zis else 'dish'), [(1, xf, r)], s['yf'])
     wheels(M, lambda q: tyre(q, r, tw, .60, 16, dual=True, disc='deep'), [(2, xr, r)], s['yr'])
     M.place('exhaust', (-2.2, -.34, .52), turn=math.pi); M.place('hitch', (b0 - .08, 0, .66), turn=math.pi); M.place('smoke', (1.7, 0, 1.4)); M.place('seat_driver', ((cx0 + cx1) / 2, .33, 1.05)); M.place('seat_2', ((cx0 + cx1) / 2, -.33, 1.05))
     n = 3
-    for sgn in (1, -1):
+    for sgn in (1, -1) if not (zis or empty) else ():
         for i in range(6): M.place(f'seat_{n}', (b1 - .35 - i * (b1 - b0 - .5) / 6, sgn * (bw - .20), bz + .40), turn=-sgn * math.pi / 2); n += 1
     M.most = {('hull', 1): 1700, ('hull', 2): 460, ('hull', 3): 74}
     return M

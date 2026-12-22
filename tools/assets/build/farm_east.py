@@ -7,7 +7,10 @@
 #  Prussian: a dissertation on the farmhouses of Masuria, with photographs of the 1930s (Elblag digital library 14193): log box 13 x 7 m and 2.60 m high, logs 20 x 30 cm, gables
 #    boarded over their whole height, carved finials and barge boards, ladder on the straw roof, white shutters; from 1850 pantiles; brick (38 cm) with grey plaster
 #    taking over on the good soils; clay houses look the same.
-#  Silesian: articles on Opole Silesia (house with its gable to the street, front to the yard, barn across it; brick by 1900, older ones log).
+#  Silesian: H. J. Helmigk, Oberschlesische Landbaukunst um 1800 (Berlin 1937, Silesian Digital Library 7407), text and photographs of the 1930s: house and stable under one roof, gable to
+#    the street, door on the long side to the yard; log and thatch or shingle right of the Oder, with a strip of roof round the foot of the gable and a small cone at its top, gable boards
+#    slanting or upright, eaves about 50 cm out; limed or grey plaster under thatch (Rosenberg); barns far behind the farms, of logs, or of limestone and bog iron stone; granaries (Leimes)
+#    of two floors in a coat of clay with a loose roof; solid brick and tiles since about 1850. Guessed: sizes, taken from the photographs, and how many of each.
 #  Ukrainian: en.wikipedia Ukrainian khata; osvita.ua: clay on wattle or oak frame, limed, hipped straw or reed roof, foot, frames and posts tinted with red clay in Volhynia, twig
 #    band round the foot in Poltava, walls 50 to 70 cm.
 #  Carpathian: general knowledge of Lemko, Boyko and Podhale houses: spruce logs, roofs two or three times as high as the wall, straw or shingles. Guessed: all sizes there.
@@ -40,6 +43,13 @@ T = {
  'Cottage_Silesian_4': dict(page=1, size=(11.4, 8.0, 5.9), pitch=36, over=(.4, .35), wall=('brick', (1.02, .96, .94), 0), roof=('plain', .92), front='w w G w/w w w w', back='w d w/w w w', left='w w/w w', right='w w/w w', chimneys=((-2, .02, 1.0), (2, .02, 1.0)), seed=34, storey=2.9, sill=1.0),
  'Barn_Silesian_1': dict(page=1, size=(17.2, 9.0, 4.4), pitch=43, over=(.4, .3), wall=('boards', .80, 0), gable=('brick', .95), roof=('plain', .92), front='.1 K1 .1 K1 .1', back='.1 K1 .1 K1 .1', chimneys=(), extra=(('posts', 3.5, .95, .62, 'brick'),), seed=35),
  'Barn_Silesian_2': dict(page=1, size=(15.6, 8.6, 4.2), pitch=45, over=(.35, .3), wall=('brick', .92, 0), roof=('plain', .88), front='o K2 o o', back='o o K2 o', left='o', right='o', chimneys=(), seed=36),
+ 'Cottage_Silesian_5': dict(size=(13.4, 7.2, 2.6), pitch=46, ends=half(.78, 60), over=(.65, .5), wall=('logs', .90, 0), gable=('boards', .86), roof=('thatch', .84), front='s s d . h', back='v . w', left='w w', chimneys=((-.6, .02, .9),), extra=('corners', ('skirt', 'l'), ('step', .0)), joists=.40, seed=231),
+ 'Cottage_Silesian_6': dict(size=(12.8, 8.6, 2.7), pitch=46, over=(.6, .25), wall=('plaster', (.80, .77, .70), 1), roof=('thatch', .88), front='w w d . h', back='w . v', left='w w/.1 v .1', right='v/.1 v .1', chimneys=((-1.0, .02, 1.0),), extra=(('step', .0),), seed=232),
+ 'Cottage_Silesian_7': dict(size=(13.6, 7.4, 2.7), pitch=47, ends=half(.80, 60), over=(.6, .45), wall=('logs', .74, 0), gable=('boards', .72), roof=('shingle', .90), front='w w d . w', back='w . v', left='w w', right='w w', chimneys=((-.4, .02, .9),), extra=('corners', 'skirt', ('step', .0)), joists=.36, seed=233),
+ 'Barn_Silesian_3': dict(size=(17.4, 8.4, 2.9), pitch=45, over=(.6, .5), wall=('logs', .84, 0), gable=('boards', .86), roof=('thatch', .82), front='.3 K2 .1', back='.1 K2 .3', chimneys=(), extra=('corners',), seed=234, sag=.12),
+ 'Barn_Silesian_4': dict(size=(16.4, 8.8, 3.1), pitch=46, over=(.4, .25), wall=('fieldstone', 1.05, 0), gable=('boards', .82), roof=('thatch', .90), front='.2 K2 .2', back='.2 K2 .2', chimneys=(), seed=235, sag=.10),
+ 'Shed_Silesian_1': dict(size=(4.7, 4.3, 4.1), pitch=50, ends=half(.78, 60), over=(.7, .55), wall=('plaster', (.66, .57, .44), 1), gable=('boards', .86), roof=('shingle', .88), front='d/v', left='v', chimneys=(), storey=2.3, seed=236),
+ 'Shed_Silesian_2': dict(size=(4.6, 4.2, 3.7), pitch=50, over=(.5, .4), wall=('logs', .82, 0), gable=('boards', .80), roof=('shingle', .92), front='d', left='v', chimneys=(), extra=('corners', 'skirt'), seed=237),
  'Stable_Silesian_1': dict(page=1, size=(13.6, 7.0, 4.6), pitch=40, over=(.35, .3), wall=('brick', .95, 0), roof=('plain', .90), front='h i h i i d/.1 o .1 o .1 .1', back='i i i i', chimneys=(), seed=37),
  # ---- Carpathian
  'Cottage_Carpathian_1': dict(size=(12.4, 7.2, 2.7), pitch=52, ends=half(.55, 62), over=(.9, .6), wall=('logs', .95, 0), gable=('boards', .85), roof=('shingle', .92), front='w w d w', back='v . v', left='w w', chimneys=((-.3, .02, .8),), extra=('corners', ('finials', .5), ('step', .125)), joists=.6, seed=41, plinth=('fieldstone', .55)),

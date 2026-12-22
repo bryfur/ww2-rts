@@ -106,7 +106,7 @@ expect clock: 10 locked
 key k
 expect clock: 3 close
 shot ui9
-wheel -28
+wheel -26
 expect clock: 720 on the map
 click @holds
 click @hold:0

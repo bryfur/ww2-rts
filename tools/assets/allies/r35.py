@@ -57,8 +57,8 @@ def hull(M):
     m.mark('suspension')
 
 
-def make():
-    M = Model('R35', mats.common({'paint': two_tone(7.0, .9, a=GREEN, b=OCHRE, mud_top=.55)}))
+def make(kind='R35'):
+    kind, _, rich = kind.partition('.'); M = Model(kind + _ + rich, mats.common({'paint': two_tone(7.0, .9, a=GREEN, b=OCHRE, mud_top=.55)}))
     hull(M)
     path = belt([(-1.70, .38, .245), (-1.20, .765, .08), (-.27, .775, .08), (.62, .78, .08), (1.67, .53, .285)] + [(x, .235, .195) for x in WHEELS])
     tracks(M, path, .785, .265, .09, thick=.03, horn=.05)
@@ -68,9 +68,10 @@ def make():
     wheels(M, lambda m: (idler_or_sprocket(m, .24, .20, .05, .08, .03, 6, 14, plate=True), holes(m, .135, .04, 6, .102)), [(10, -1.70, .38)], .785)
     apx_r(M, -.19, 1.40)
     M.place('exhaust', (-1.85, .12, 1.13), turn=math.pi); M.place('hitch', (-1.8, 0, .5), turn=math.pi); M.place('smoke', (-1.1, 0, 1.4))
+    if rich: import stow; stow.more(M, kind)
     return M
 
 
 if __name__ == '__main__':
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    sheet.done(make(), 4.05)
+    sheet.done(make(*[a for a in sheet.args() if a and a[0] != '-']), 4.05)

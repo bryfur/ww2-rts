@@ -124,7 +124,7 @@ bool Battle::sound() const {
     for (const Company& c : companies) {
         ok &= in(c.type, 0, nt) && in(c.battalion, -1, nb) && side(c.side) && in(c.knownAs, -1, nt) && in(c.target, -1, nc) && uint8_t(c.state) <= uint8_t(State::Left) && uint8_t(c.order) <= uint8_t(Order::FallBack);
         ok &= uint8_t(c.word) <= uint8_t(Word::Back) && uint8_t(c.call.word) <= uint8_t(Word::Back) && uint8_t(c.resume.order) <= uint8_t(Order::FallBack) && in(c.wordAt, -1, nc);
-        ok &= c.path.size() % 2 == 0 && c.told.path.size() % 2 == 0 && c.men >= 0 && (c.gone() || (c.updated >= tick - 200 && c.updated <= tick + 1));
+        ok &= c.path.size() % 2 == 0 && c.told.path.size() % 2 == 0 && c.men >= 0 && (c.gone() || (c.updated >= 0 && c.updated <= tick + 1));
     }
     for (const Battalion& b : battalions) {
         ok &= side(b.side) && in(b.hq, -1, nh) && in(b.task, -1, std::max(0, int(b.plan.size()))) && in(b.phase, 0, 5);

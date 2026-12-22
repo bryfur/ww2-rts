@@ -221,9 +221,31 @@ motorcycle	Poland	Sokol1000
 105 mm gun	France	Canon105
 105 mm gun	*	Gun105
 210 mm	*	Mortar210
+# Railways (tools/assets/guns/railway.py says what of them is measured and what remembered). Which engines were the many: some 5,000 of the G 8.1 and 2,600 of the G 10 were built, 3,950 of the P 8; Poland ran the same Prussian
+# engines since 1920 beside its own Ty23 and Ok22. How often one meets each is ours. The big one with ten coupled wheels in Germany (Locomotive) stands for the 43 to 50.
+goods engine	Germany	LocoG81 LocoG81 LocoG10 LocoG10 LocoG10 Locomotive
+goods engine	Slovakia	LocoG10 LocoG81
+goods engine	Poland	LocoTp4 LocoTp4 LocoTy23 LocoTy23 LocoTy23
 goods engine	*	Locomotive
+passenger engine	Poland	LocoOk1 LocoOk1 LocoOk22
+passenger engine	*	LocoP8
+shunting engine	Poland	LocoTKh1
+shunting engine	*	LocoT3
 covered wagon	*	Boxcar
+long flat wagon	*	FlatcarLong
 flat wagon	*	Flatcar
+wagon with rails	*	FlatcarRails
+coal wagon	*	WagonOpenCoal WagonOpenCoal WagonCoal
+stores wagon	*	WagonOpenStores
+open wagon	*	WagonOpen WagonOpenCoal WagonOpenBeets WagonOpenStores
+tank wagon	*	WagonTank
+cattle wagon	*	WagonStock
+guard's van	*	WagonGuard
+passenger coach	Poland	CoachCompartmentPolish
+passenger coach	*	CoachCompartment CoachCompartment CoachPlatform
+express coach	*	CoachExpress
+hospital coach	Poland	CoachHospitalPolish
+hospital coach	*	CoachHospital
 105 mm howitzer	France	Canon105C
 155 mm howitzer	France	Howitzer155French
 76 mm field	Soviet Union	Field76 Gun76F22

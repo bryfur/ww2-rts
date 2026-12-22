@@ -39,7 +39,7 @@ Plant tilled(const map::Field& f, map::Style style, float month, float lot) {
     const Colour earth = style == map::Style::Russian ? mix({.27f, .22f, .18f}, {.34f, .28f, .22f}, v) : style == map::Style::South ? mix({.52f, .38f, .26f}, {.58f, .45f, .32f}, v) : mix({.40f, .32f, .24f}, {.48f, .39f, .29f}, v);
     const Colour stubble = mix({.70f, .61f, .39f}, {.61f, .54f, .35f}, v), corn = mix({.76f, .63f, .33f}, {.70f, .60f, .36f}, v), young = mix({.30f, .42f, .16f}, {.36f, .46f, .20f}, v);
     const Plant clod{Lump, 0.04f + 0.20f * lot * lot * lot, times(earth, 0.80f + 0.35f * lot)};
-    if (f.edge < 0.6f) return {Tuft, 0.22f + 0.25f * lot, mix({.36f, .39f, .20f}, {.50f, .47f, .28f}, lot)};          // the baulk
+    if (f.edge < 0.6f) return {Tuft, 0.22f + 0.25f * lot, mix({.36f, .39f, .20f}, {.50f, .47f, .28f}, lot * (1 - 0.8f * smooth(4.2f, 5.0f, m) * (1 - smooth(6.3f, 7.8f, m))))};          // the baulk, fresh in May
     const bool winter = u < 0.44f;
     if (u < 0.64f) {
         const float cut = winter ? 7.9f : 8.3f, turned = winter ? 10.0f : 8.7f;

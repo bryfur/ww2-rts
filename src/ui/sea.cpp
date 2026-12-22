@@ -10,11 +10,11 @@ constexpr float kWide = 280, kEdge = 12;
 
 int Ui::openSea(const app::Game& g) const { return g.war && g.war->sea && aloft_ && g.formations.empty() && g.squadron >= 0 && size_t(g.squadron) < g.war->sea.squadrons.size() ? g.squadron : -1; }
 // The squadron under the pointer; of several on one counter the next, each time it is clicked.
-int Ui::seaAt(const app::Game& g, float x, float y) const {
+int Ui::seaAt(const app::Game& g, float x, float y, bool pick) const {
     if (!g.war || !g.war->sea) return -1;
     for (size_t i = g.seaCounters.size(); i-- > 0;) if (const auto& c = g.seaCounters[i]; Rect{c.x0, c.y0, c.x1, c.y1}.has(x, y)) {
         size_t next = 0;
-        for (size_t k = 0; k < c.squadrons.size(); ++k) if (c.squadrons[k] == g.squadron) next = (k + 1) % c.squadrons.size();
+        for (size_t k = 0; k < c.squadrons.size(); ++k) if (c.squadrons[k] == g.squadron) next = (k + pick) % c.squadrons.size();
         return c.squadrons[next];
     }
     if (view_ && lookDist_ < 45000) for (auto& s : g.vessels) if (float sx, sy; s.key >= 0 && view_->project(s.x, s.y, 5, sx, sy) && std::hypot(sx - x, sy - y) < 16 * lookScale_) return g.war->sea.ships[size_t(s.key)].squadron;

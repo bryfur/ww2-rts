@@ -338,7 +338,7 @@ bool Ui::warUp(float x, float y, int button, int clicks, app::View& v, app::Game
         }
         return true;
     }
-    if (const int ship = on < 0 ? seaAt(g, x, y) : -1; ship >= 0) { chooseSea(g, ship); return true; }
+    if (const int ship = on < 0 ? seaAt(g, x, y, true) : -1; ship >= 0) { chooseSea(g, ship); return true; }
     if (g.squadron >= 0) chooseSea(g, -1);
     if (on < 0) {
         if (apart_ && !unitsAt(v, g, x, y).empty()) { apart_ = false; return true; }        // back to the battle beside it

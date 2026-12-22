@@ -1,0 +1,102 @@
+# What a hand does in the first ten minutes of a game begun from the front page: ships, divisions, companies, the right button, Escape, a save opened. For the
+# real window (tools/dev/drive SIZE this --front) and for ww2 --front --play, with WW2_SAVES naming an empty folder.
+wait 2
+click @menu:New_war
+wait 3
+click @decide:yes
+wait 1
+# A ship, out of the list and on the map; the right button, and Escape twice: first the pencil, then the choice.
+click @waters
+wait 0.5
+click @harbour:Kiel
+wait 0.5
+click @squadron:Schlesien
+wait 0.3
+click @squadron:Schlesien
+wait 5
+meet @sea:paper
+key Escape
+no @sea:paper
+click @sea:*
+meet @sea:paper
+shot hand1
+click 640 420 3
+wait 0.5
+shot hand2
+key Escape
+meet @sea:paper
+key Escape
+no @sea:paper
+click @waters
+no @harbour:*
+# The war begins; an army from the list, a division of it, on the map with the button, and an order with the right one.
+key space
+until 5:20
+key space
+key Home
+wait 4
+click @army:14th_Army
+click @army:14th_Army
+wait 4
+click @member:8th_Infantry_Division
+key c
+wait 4
+click @division:8th_Infantry_Division
+wait 0.3
+shot hand3
+clear
+click @city:Kraków 3
+expect division .*: (attack|go to)
+clear
+key l
+expect division .*: released
+key Escape
+# Down to the companies of a battle: a battalion is chosen in the list, a company on the map, told to go somewhere, and given back.
+click @fights
+wait 0.5
+click @fight:here
+wait 8
+shot hand4
+click @row:I./Panzer_35
+wait 0.5
+meet @button:Move
+click @unit:*
+wait 0.5
+clear
+click 640 330 3
+expect order|move|goes|direct
+shot hand5
+key l
+key Escape
+# The aircraft, over all that.
+key Home
+wait 4
+click @skies
+wait 0.5
+click @air:Luftflotte_4
+wait 0.5
+meet @fly:Support
+key Escape
+key Escape
+# Time runs, is held, and the state of it is kept and opened again.
+key space
+wait 3
+key space
+key Escape
+wait 0.5
+click @menu:Save
+expect saved war
+wait 0.5
+click @menu:Open
+wait 0.5
+clear
+click @save:1
+expect loaded
+wait 2
+meet @clock:now
+key Home
+wait 4
+click @army:14th_Army
+wait 0.5
+meet @member:*
+shot hand6

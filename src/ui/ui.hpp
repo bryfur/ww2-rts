@@ -182,7 +182,7 @@ private:
 
     // sea.cpp: the navy: its harbours and squadrons, and their orders
     int openSea(const app::Game&) const;                       // the squadron that is chosen, or -1; Game::squadron
-    int seaAt(const app::Game&, float x, float y) const;
+    int seaAt(const app::Game&, float x, float y, bool pick = false) const;       // pick: the next of several on one counter
     void chooseSea(app::Game&, int squadron);
     bool seaPoint(app::Game&, float x, float y);
     bool signSea(app::Game&);

@@ -453,6 +453,8 @@ private:
     bool route(Unit& u, int to, bool avoid, int slack = 0) const;
     bool lineTo(int from, int to, uint8_t nation, std::vector<int32_t>& path) const;
     void arrive(Unit& u, int index);
+    bool crowded(int cell, const Unit& u, int most = 3) const;  // three divisions of its side fill a square; brigades count half
+    bool provided(int hq, int cell) const;                      // other armies of ours are after it already, and strong enough
     // combat.cpp
     void fight();
     void retreat(int index, int from);

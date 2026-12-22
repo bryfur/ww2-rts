@@ -79,6 +79,8 @@ faster machine; there, `ssh bryan-ld` and `WW2_DATA=/mnt/games/ww2-data/map40 ou
     tools/dev/run tools/dev/window-test                         # the real window, mouse and keyboard, under validation
     out/test_sound                                              # the mix without a sound device; --wav and --bank write files to look at or hear
     WW2_HEAR=a.wav out/ww2 --play SCRIPT                        # what is heard while the script is played, into a file
+    tools/sound/clips && tools/sound/listen                     # half a minute each of a dozen places, and shots/listen.html to judge them by ear
+    tools/sound/ear.py shots/clip_*.wav                         # clicks, repeats, left and right, limit (needs numpy)
     out/ww2 --bench                                             # timings from Europe to a field and back
     out/ww2 --shot a.png:18.9:50.97:1500                        # a picture: file, longitude, latitude, distance in metres
     WW2_STANDS=1 out/ww2 --shot ...                             # also prints which companies stand where near the camera, for the next picture

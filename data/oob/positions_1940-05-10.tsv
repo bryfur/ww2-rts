@@ -51,7 +51,7 @@ ned_d1	Grenadier Regiment, III battalion	battalion	line	1	3	Ypenburg	52.040	4.36
 ned_d1	4th Infantry Regiment	regiment	line	3		Katwijk	52.194	4.422	0	12	garrison	the coast, Valkenburg airfield			field	woh	high	16	III battalion on the airfield, the others at Katwijk. Shuts in the Germans at Valkenburg.
 ned_ghq	Garrison of Rotterdam	garrison	line			Rotterdam	51.922	4.479	180		garrison				none	woh	high	21	III battalion of the 39th regiment, recruits of the engineers and the marines
 ned_ghq	28th Infantry Regiment, Group Kil	group	line			Dordrecht	51.810	4.674	180	12	garrison	the Kil			bunkers	woh	high	39	Five batteries and two companies on the island, most guns without men
-ned_ghq	45th Infantry Regiment and 21st Frontier Battalion	group	line			Den Helder	52.960	4.759	0	15	garrison	Den Helder, Texel, Terschelling	52.960	4.759	bunkers	woh	high	102	
+ned_ghq	45th Infantry Regiment and 21st Frontier Battalion	group	line			Den Helder	52.960	4.759	0	15	garrison	Den Helder, Texel, Terschelling			bunkers	woh	high	102	
 ned_ghq	Garrison of Kornwerderzand	garrison	line			Kornwerderzand	53.075	5.335	60	1	hold	the dike			bunkers	woh,nlwiki	high	130	225 to 230 men in 17 works of concrete up to 3 m thick; never taken
 bel_d7	2nd Carabiniers	regiment	line	2		Veldwezelt	50.868	5.631	60	6	hold	the bridges of Gellik, Briegden and Veldwezelt			bunkers	18daagse	high	5	All three regiments in line on 16 km; each keeps one battalion close behind
 bel_d7	18th Line Regiment	regiment	line	3		Vroenhoven	50.826	5.640	60	4	hold	the bridge of Vroenhoven			bunkers	18daagse	high	1	
@@ -87,3 +87,168 @@ bel_k1	1st Guides, 2nd Lancers, 2nd Mounted Rifles, 3rd Carabinier Cyclists	grou
 bel_ca1	1st Ardennes Rifles	regiment	line	1		Martelange	49.832	5.737	90	35	screen	the frontier of Luxembourg, Arlon to Bastogne			obstacles	18daagse,enwiki	medium	22	Its 5th company at Bodange holds the 1st Panzer Division for eight hours. The place is ours
 bel_ca1	2nd Ardennes Rifles	regiment	line	2		Bastogne	50.003	5.718	90	30	screen	the frontier at Bastogne			obstacles	18daagse,enwiki	medium	28	The place is ours
 bel_ca1	3rd Ardennes Rifles	regiment	line	3		Vielsalm	50.284	5.915	90	35	screen	the Salm			bunkers	18daagse,enwiki	medium	60	Lent to Group Keyaerts
+ger_pz4	4th Panzer Division	division	tanks	1		Herzogenrath	50.869	6.093	270	8	attack	Maastricht	50.848	5.689	none	ldw,enwiki	high	7	Over the Maas on the 11th by the bridges of Veldwezelt and Vroenhoven, at Hannut on the 12th. The start is ours, from the 35th Division's
+ger_d35	35th Infantry Division	division	line	1		Herzogenrath	50.869	6.093	270	8	attack	Vroenhoven	50.826	5.640	none	ldw	medium	9	Through the Dutch and Belgian frontier works north of Eben-Emael, then over canal, Maas and Albert Canal
+ger_d61	61st Infantry Division, with 51st Engineer Battalion ahead	division	line	1		Aachen	50.777	6.083	270	8	attack	Kanne	50.813	5.669	none	ldw,enwiki	medium	10	Relieves the parachutists at the bridges and on the fort on the 10th and 11th
+ger_d18	18th Infantry Division	division	line	1		Tüddern	51.014	5.902	260	8	attack	Stein	50.969	5.767	none	ldw,ours	low	8	Our source has only "to the Maas and the Albert Canal"; both places are ours
+ger_d269	269th Infantry Division	division	line	1		Aachen	50.777	6.083	260	8	attack	Lixhe	50.754	5.680	none	ldw	medium	3	Over the Maas and the Albert Canal at Eben-Emael, takes Liège from the west
+ger_d253	253rd Infantry Division	division	line	1		Vaals	50.771	6.018	250	8	attack	Visé	50.738	5.699	none	ldw,ours	low	6	The place of crossing is ours
+ger_pz3	3rd Panzer Division	division	tanks	1		Düren	50.804	6.493	270		reserve	Maastricht	50.848	5.689	none	ldw,enwiki	medium	2	Follows the 4th; both fight at Hannut from the 12th
+ger_d251	251st Infantry Division	division	line	1		Roetgen	50.650	6.200	270	12	attack	Liège	50.634	5.567	none	ldw	medium	7	From south of Aachen straight at the forts of Liège
+ger_d87	87th Infantry Division	division	line	1		Lammersdorf	50.631	6.279	260	10	attack	Eupen	50.628	6.036	none	ldw	medium	24	Over the frontier at Eupen and on through Malmedy
+ger_d8	8th Infantry Division	division	line	1		Kalterherberg	50.521	6.221	260	10	attack	Trois-Ponts	50.371	5.871	none	ldw,ours	low	6	Goes forward along Salm and Ourthe; start and target ours
+ger_d28	28th Infantry Division	division	line	1		Losheim	50.360	6.374	260	10	attack	Vielsalm	50.284	5.915	none	ldw,ours	low	12	Start and target ours
+ger_pz5	5th Panzer Division	division	tanks	1		Losheimergraben	50.380	6.350	270	8	attack	Yvoir	50.328	4.881	none	ldw,enwiki	medium	6	Over the Meuse north of Dinant on the 13th. The place of crossing the frontier is ours
+ger_pz7	7th Panzer Division	division	tanks	1		Winterspelt	50.217	6.217	270	10	attack	Dinant	50.258	4.912	none	ldw,ours	high	1	Through the frontier works west of Maspelt, east of Espeler and north of Dürler; at the Meuse on the 12th, over it on the 13th. The village of the start is ours
+ger_d62	62nd Infantry Division	division	line	1		Stadtkyll	50.350	6.533	270		reserve				none	ldw,ours	medium	8	In the Schnee-Eifel, moves behind the armour through Belgium
+ger_d32	32nd Infantry Division	division	line	1		Prüm	50.208	6.420	250	10	attack	Givet	50.138	4.825	none	ldw	medium	11	From south-west of Prüm
+ger_d12	12th Infantry Division	division	line	1		Prüm	50.208	6.420	250		reserve	Givet	50.138	4.825	none	ours	low	7	Second line of II Corps; place ours
+ger_d263	263rd Infantry Division	division	line	1		Prüm	50.208	6.420	250		reserve	Givet	50.138	4.825	none	ldw	medium	3	Third line of II Corps; from the area of Prüm through Luxembourg, over the Meuse at Givet
+ger_d267	267th Infantry Division	division	line	1		Monschau	50.555	6.240	260		reserve				none	ldw	medium	6	Reserve of the 4th Army; from the area of Aachen by Maubeuge and Cambrai
+ger_d3	3rd Infantry Division	division	line	1		Dasburg	50.050	6.133	260	12	attack	Nouzonville	49.814	4.747	none	ldw	high	3	Had guarded the frontier from Ouren to Dasburg; through Luxembourg to the Meuse
+ger_d23	23rd Infantry Division	division	line	1		Waxweiler	50.093	6.363	250		reserve	Charleville-Mézières	49.769	4.725	none	ldw,ours	medium	22	Second line of III Corps; by Bastogne and Libramont to Charleville. Start ours
+ger_pz2	2nd Panzer Division	division	tanks	1		Vianden	49.935	6.209	250	6	attack	Donchery	49.696	4.874	none	ldw,enwiki	high	10	Right wing of XIX Corps; over the Semois at Vresse on the 12th, over the Meuse on the evening of the 13th
+ger_pz1	1st Panzer Division	division	tanks	1		Wallendorf	49.876	6.289	250	6	attack	Sedan	49.702	4.940	none	ldw,enwiki	high	3	Centre of XIX Corps, starts at 04:35 (06:00 for the tanks); Martelange, Bodange, Bouillon
+ger_pz10	10th Panzer Division	division	tanks	1		Echternach	49.812	6.418	250	8	attack	Étalle	49.674	5.600	none	ldw,enwiki	high	5	Left wing of XIX Corps; the tanks cross at 11:00 when the engineers have mended the bridge. Over the Meuse at Wadelincourt on the 13th
+ger_rgd	Infantry Regiment Großdeutschland, most of it	regiment	line	1		Echternach	49.812	6.418	250	4	attack	Étalle	49.674	5.600	none	enwiki	medium	6	With the 10th Panzer Division; its engineers mend the bridge.
+ger_rgd	III battalion, two companies	battalion	line	1	3	Witry	49.859	5.613	90	4	airborne	the roads behind Martelange; the other company at Nives			none	enwiki	high	58	Operation Niwi: landed at Nives and Witry in light aircraft to open the road for the 1st and 2nd Panzer Divisions
+ger_pz6	6th Panzer Division	division	tanks	1		Bitburg	49.968	6.527	260		reserve	Monthermé	49.885	4.730	none	ldw,ours	medium	11	Second wave behind XIX Corps; over the Meuse on the 13th and 14th. Place ours
+ger_pz8	8th Panzer Division	division	tanks	1		Wittlich	49.986	6.893	260		reserve	Nouzonville	49.814	4.747	none	ldw,ours	low	1	Behind the 6th; place ours
+ger_d24	24th Infantry Division	division	line	1		Kyllburg	50.039	6.595	250		reserve	Sedan	49.702	4.940	none	ldw,ours	medium	16	Crosses the frontier at Neuerburg after the armour, by Bertrix to Sedan. Start ours
+ger_d16	16th Infantry Division	division	line	1		Bitburg	49.968	6.527	250		reserve	Stonne	49.550	4.926	none	ldw	medium	3	Staff at Bitburg; through Luxembourg and the south of Belgium, before Stonne from the 16th
+ger_d5	5th Infantry Division	division	line	1		Waxweiler	50.093	6.363	250		reserve				none	ldw,ours	low	12	Follows the 12th Army through Luxembourg; over the Meuse between Deville and Braux. Start ours
+ger_d21	21st Infantry Division	division	line	1		Bitburg	49.968	6.527	250		reserve	Bastogne	50.003	5.718	none	ldw	medium	2	From the area of Bitburg by Bastogne to Charleville
+ger_d33	33rd Infantry Division	division	line	1		Daun	50.197	6.829	250		reserve	Bastogne	50.003	5.718	none	ldw	medium	1	
+ger_d34	34th Infantry Division	division	line	1		Wormeldange	49.611	6.405	250	10	attack	Luxembourg	49.610	6.133	none	ldw,enwiki	high	4	Takes the bridge over the Moselle whole, the capital before noon, then the frontier from Longwy to Dudelange
+ger_d34	125 volunteers in light aircraft	group	line			Esch-sur-Alzette	49.496	5.981	180	4	airborne	the roads from France			none	enwiki	high	37	Land on the southern frontier of Luxembourg to block the French until the division comes. Led by Wenner Hedderich; volunteers of this division
+ger_d58	58th Infantry Division	division	line	1		Perl	49.472	6.381	270	8	attack	Arlon	49.683	5.817	none	ldw	medium	2	From the area of Perl into Luxembourg, by Arlon to the Chiers
+ger_d76	76th Infantry Division	division	line	1		Saarburg	49.606	6.544	260	10	attack	Mondorf-les-Bains	49.505	6.281	none	ldw,ours	low	7	Broke through "the frontier works of Luxembourg and France"; both places ours
+ger_d26	26th Infantry Division	division	line	1		Trier	49.756	6.639	260		reserve				none	ldw	medium	4	Staff at Trier; over the frontier of Luxembourg on the first day behind the first line
+ger_d15	15th Infantry Division	division	line	1		Thalfang	49.750	7.000	250		reserve				none	ldw,ours	medium	9	"East of Trier"; the village is ours
+ger_d17	17th Infantry Division	division	line	1		Neumagen-Dhron	49.856	6.898	250		reserve	Longwy	49.522	5.762	none	ldw,ours	low	5	"Trier"; the village is ours
+ger_d36	36th Infantry Division	division	line	1		Trier	49.756	6.639	250		reserve				none	ldw,ours	low	4	
+ger_d52	52nd Infantry Division	division	line	1		Saarburg	49.606	6.544	250		reserve				none	ldw	medium	13	Reserve of the 16th Army south of Trier
+ger_d73	73rd Infantry Division	division	line	1		Trier	49.756	6.639	250		reserve				none	ldw	medium	8	Reserve of the 16th Army, to the Chiers south of Luxembourg
+ger_d75	75th Infantry Division	division	line	1		Völklingen	49.252	6.859	220	16	hold				bunkers	ldw,ours	medium	1	Area of Saarbrücken; side ours. We found no division for the line from the Moselle to Saarlouis
+ger_d258	258th Infantry Division	division	line	1		Saarbrücken	49.233	7.010	190	12	hold				bunkers	ldw	medium	2	Attacks the Maginot line on 14 June
+ger_d252	252nd Infantry Division	division	line	1		Blieskastel	49.237	7.256	190	14	hold				bunkers	ldw	medium	2	The Blies sector
+ger_d257	257th Infantry Division	division	line	1		Zweibrücken	49.247	7.370	180	12	hold				bunkers	ldw	medium	2	Breaks through between Sarreguemines and Bitche on 15 June
+ger_d268	268th Infantry Division	division	line	1		Hornbach	49.188	7.369	180	14	hold				bunkers	ldw,ours	medium	10	Between Zweibrücken and Pirmasens; the village is ours
+ger_d262	262nd Infantry Division	division	line	1		Homburg	49.326	7.339	190		reserve				none	ldw,ours	low	1	Came in December as reserve of the 1st Army; attacks south of Pirmasens on 14 June. The town is ours
+ger_d79	79th Infantry Division	division	line	1		Pirmasens	49.201	7.605	180	10	hold				bunkers	niehorster,ours	low	1	XXX Corps; order of its divisions and places ours
+ger_d93	93rd Infantry Division	division	line	1		Eppenbrunn	49.117	7.567	180	10	hold				bunkers	niehorster,ours	low	2	XXX Corps; place ours
+ger_d95	95th Infantry Division	division	line	1		Dahn	49.151	7.778	180	14	hold				bunkers	niehorster,ours	low	1	XXX Corps; place ours
+ger_d215	215th Infantry Division	division	line	1		Bad Bergzabern	49.102	8.001	180	16	hold				bunkers	ldw	medium	2	First fights with the French in front of the line since January
+ger_d246	246th Infantry Division	division	line	1		Kandel	49.083	8.197	180	18	hold				bunkers	ldw,ours	high	10	The Lauter from the Wissembourg gap to the Rhine; the town is ours
+ger_d557	557th Infantry Division	division	line	1		Rastatt	48.859	8.210	270	50	hold	the Rhine			bunkers	niehorster,ours	low	1	
+ger_d555	555th Infantry Division	division	line	1		Offenburg	48.474	7.945	270	50	hold	the Rhine			bunkers	niehorster,ours	low	1	
+ger_d554	554th Infantry Division	division	line	1		Emmendingen	48.121	7.854	270	45	hold	the Rhine			bunkers	niehorster,ours	low	12	
+ger_d556	556th Infantry Division	division	line	1		Müllheim	47.808	7.630	270	45	hold	the Rhine, to the Swiss border			bunkers	niehorster,ours	low	2	
+gbr_d1	1st Infantry Division	division	line	1		Cysoing	50.569	3.216	70		march	Tervuren	50.830	4.600	none	ellis,ours	medium	1	I Corps, on the Dyle between the 2nd and the 3rd Division, in line by the 12th. Until the 10th on the frontier between Halluin and Maulde; places there ours
+gbr_d2	2nd Infantry Division	division	line	1		Orchies	50.467	3.233	70		march	Wavre	50.717	4.601	none	ellis,ours	high	4	I Corps, right of the line; 5th and 6th Brigades in front. The start is ours
+gbr_d48	48th Infantry Division	division	line	1		Douai	50.371	3.079	70		march	Waterloo	50.715	4.399	none	ellis,ours	medium	6	Reserve of I Corps, behind the Dyle on the 13th. Start and target ours
+gbr_d3	3rd Infantry Division	division	line	1		Baisieux	50.608	3.253	70		march	Leuven	50.880	4.701	none	ellis,ours	high	9	II Corps, one division alone in front at Louvain; the Belgian 10th Division had to be told to make way. The start is ours
+gbr_d4	4th Infantry Division	division	line	1		Tourcoing	50.724	3.161	70		march	Brussel	50.850	4.349	none	ellis,ours	medium	5	Reserve of II Corps, behind the Dyle on the 13th. Start and target ours
+gbr_d50	50th Infantry Division (motor)	division	line	1		Lens	50.433	2.828	70		march	Ninove	50.828	4.027	none	ellis,ours	medium	5	General reserve, on the Dendre. Start and target ours
+gbr_d42	42nd Infantry Division	division	line	1		Lille	50.634	3.055	90		march	Tournai	50.607	3.389	field	ellis,ours	medium	4	To the Escaut. Start and target ours
+gbr_d44	44th Infantry Division	division	line	1		Armentières	50.686	2.882	70		march	Oudenaarde	50.852	3.609	field	ellis,ours	medium	12	To the Escaut. Start and target ours
+gbr_d5	5th Infantry Division	division	line	1		Amiens	49.900	2.300	0		reserve				none	ellis,niehorster	medium	1	General reserve west of Amiens
+gbr_arb1	Reconnaissance regiments of I Corps	group	scouts	1		Arras	50.293	2.782	70		march	Wavre	50.717	4.601	none	ellis,ours	medium	2	On the Dyle in the evening of the 10th, behind the armoured cars of the 12th Lancers
+gbr_arb2	Reconnaissance regiments of II Corps	group	scouts	1		Seclin	50.549	3.027	70		march	Leuven	50.880	4.701	none	ellis,ours	medium	4	On the Dyle in the evening of the 10th
+gbr_bef	12th Royal Lancers	regiment	scouts			Hem	50.653	3.187	70		march	Leuven	50.880	4.701	none	ellis	medium	54	Cross the frontier of Belgium at 13:00 British time, first of all. The start is ours
+gbr_d51	51st (Highland) Infantry Division	division	line	1		Kédange-sur-Canner	49.309	6.338	50	10	hold	the outposts in front of Hackenberg and Hombourg-Budange			bunkers	ellis,enwiki,frwiki	medium	10	Lent to the French 3rd Army for the front of the Saar; took over a whole sector by 6 May
+fra_dlm1	1st Light Mechanised Division	division	tanks	1		Dunkerque	51.034	2.377	70		march	Tilburg	51.556	5.091	none	woh,france1940,frwiki	high	8	At Oostmalle by 23:00, first contact on the 11th; screens from Turnhout to Tilburg
+fra_a7	Group De Beauchesne: 2nd, 12th and 27th Reconnaissance Groups, group of the 9th Motorised Division	group	scouts			Bergues	50.969	2.432	60		march	Woensdrecht	51.429	4.304	none	woh,france1940	high	6	To hold both banks of the Scheldt until the 60th and 68th Divisions come
+fra_d25m	25th Motorised Division	division	line	1		Guînes	50.867	1.870	70		march	Breda	51.587	4.776	none	woh,frwiki,ours	high	6	To the line Breda to Roosendaal; the first battalions on the 11th. The start is ours
+fra_d9m	9th Motorised Division	division	line	1		Desvres	50.669	1.835	70		march	Turnhout	51.323	4.945	none	france1940,ours	medium	0	The target is ours
+fra_d60	60th Infantry Division	division	line	1		Esquelbecq	50.887	2.432	60		march	Goes	51.504	3.889	none	woh,france1940	high	4	South Beveland and Zeeland Flanders; three days for the main body
+fra_d68	68th Infantry Division	division	line	1		Dunkerque	51.034	2.377	60		march	Vlissingen	51.443	3.574	none	woh	high	6	Walcheren; two battalions of the 224th Regiment by sea on the 11th
+fra_d4	4th Infantry Division	division	line	1		Le Crotoy	50.216	1.625	60		reserve				none	france1940	high	3	
+fra_d21	21st Infantry Division	division	line	1		Hazebrouck	50.724	2.537	60		reserve				none	france1940	high	0	
+fra_sffl	Fortified Sector of Flanders	garrison	line			Hondschoote	50.978	2.584	80	50	garrison	the frontier from Bray-Dunes to Nieppe			bunkers	frwiki	medium	11	Works light
+fra_dlm3	3rd Light Mechanised Division	division	tanks	1		Le Quesnoy	50.248	3.637	60		march	Crehen	50.660	5.063	none	enwiki,france1940,ours	high	7	Left of the Cavalry Corps, between Tienen and Hannut on the 11th. The start is ours
+fra_dlm2	2nd Light Mechanised Division	division	tanks	1		Bavay	50.298	3.794	60		march	Huy	50.519	5.233	none	enwiki,frwiki,france1940,ours	high	9	Right of the Cavalry Corps, from Hannut to the Meuse; at Fleurus in the evening. The start is ours
+fra_d2na	2nd North African Division	division	line	1		Valenciennes	50.359	3.525	60		march	Ottignies	50.665	4.567	none	enwiki,frwiki,ours	medium	13	III Corps, south of Wavre beside the British. The start is ours
+fra_d1m	1st Motorised Division	division	line	1		Ressons-sur-Matz	49.539	2.744	60		march	Perbais	50.610	4.655	none	enwiki,france1940	high	5	III Corps; its 110th Regiment at Perbais
+fra_dmar1	Moroccan Division	division	line	1		Le Cateau-Cambrésis	50.100	3.550	60		march	Ernage	50.595	4.676	none	enwiki,ours	high	11	IV Corps; from Ernage to Gembloux by the 14th, most of the way on foot. The start is ours
+fra_d15m	15th Motorised Division	division	line	1		Chauny	49.615	3.219	60		march	Gembloux	50.561	4.699	none	enwiki,france1940	high	1	IV Corps; from Gembloux to the south-east by the 12th
+fra_d12m	12th Motorised Division	division	line	1		Bohain-en-Vermandois	49.987	3.453	60		march	Namur	50.467	4.867	none	enwiki,frwiki,ours	medium	5	V Corps, left of the 5th North African Division. The start is ours
+fra_d5na	5th North African Division	division	line	1		Avesnes-sur-Helpe	50.124	3.926	60		march	Emines	50.513	4.844	none	frwiki	high	5	V Corps: at Thuin on the 11th, between the forts of Emines and Cognelée on the 13th
+fra_dif101	87th Fortress Regiment	regiment	line	2		Maubeuge	50.279	3.973	30	25	garrison	sub-sector Hainaut			bunkers	frwiki	high	0	Division made of the Fortified Sector of Maubeuge in March
+fra_dif101	84th Fortress Regiment	regiment	line	1		Trélon	50.058	4.102	45	25	garrison	sub-sector Thiérache			bunkers	frwiki	high	26	Meets the 7th Panzer Division on the 16th
+fra_d32	32nd Infantry Division	division	line	1		Cambrai	50.176	3.235	60		reserve				none	ours	low	14	Reserve of the 1st Army
+fra_dcr1	1st Armoured Division	division	tanks	1		Suippes	49.129	4.534	0		march	Charleroi	50.411	4.444	none	frwiki,france1940	high	0	Without fuel at Flavion on the 15th
+fra_dlc4	4th Light Cavalry Division	division	scouts	1		Trélon	50.058	4.102	60		march	Marche-en-Famenne	50.227	5.344	none	frwiki,france1940	high	10	Holds the Meuse from Dave to Yvoir first, then two columns by Durbuy and by Marche; at Saint-Gérard at 17:00. Back over the Meuse on the 12th
+fra_dlc1	1st Light Cavalry Division	division	scouts	1		Fumay	49.991	4.708	60		march	Rochefort	50.163	5.222	none	frwiki,france1940	high	3	Holds the Meuse from Houx to Hastière first, then Dinant, Rochefort, La Roche; at Flavion on the 10th, on the Lomme on the 11th
+fra_bs3	3rd Spahi Brigade	group	scouts	1		Charleville-Mézières	49.769	4.725	40		march	Gedinne	49.980	4.937	none	france1940,frwiki,ours	medium	12	At Laval-Dieu near Monthermé; to the Semois. The target is ours
+fra_d5m	5th Motorised Division	division	line	1		Fourmies	50.015	4.048	50		march	Yvoir	50.328	4.881	none	frwiki	high	2	II Corps: the Meuse from Dave to Anhée. The start is ours
+fra_d18	18th Infantry Division	division	line	1		Aubenton	49.837	4.204	40		march	Dinant	50.258	4.912	none	frwiki	high	11	XI Corps: from Anhée to Hastière, 70 km on foot; not all there when the attack comes on the 13th
+fra_d22	22nd Infantry Division	division	line	1		Maubert-Fontaine	49.867	4.430	40		march	Givet	50.138	4.825	none	frwiki	high	9	XI Corps: from Hastière to Vireux-Molhain, 50 km on foot
+fra_d61	61st Infantry Division	division	line	1		Rimogne	49.841	4.539	60		march	Revin	49.940	4.635	field	frwiki,france1940	high	1	XLI Corps: from Vireux-Molhain to Anchamps, 30 km for one division of reservists
+fra_dif102	42nd Colonial Machine-gun Half-brigade	regiment	line	1		Monthermé	49.885	4.730	60	15	hold	sub-sector Sécheval, the Meuse from Anchamps			bunkers	frwiki	high	11	One company of its II battalion on the neck of land at Monthermé, 9 km of river
+fra_dif102	52nd Colonial Machine-gun Half-brigade	regiment	line	2		Nouzonville	49.814	4.747	60	15	hold	sub-sector Étion			bunkers	frwiki	high	3	
+fra_dif102	148th Fortress Regiment	regiment	line	3		Boulzicourt	49.696	4.696	30	12	hold	sub-sector Boulzicourt, to Pont-à-Bar			bunkers	frwiki	high	11	
+fra_d4na	4th North African Division	division	line	1		Trélon	50.058	4.102	60		march	Philippeville	50.196	4.544	none	frwiki	high	3	Reserve of the 9th Army, 40 km
+fra_d53	53rd Infantry Division	division	line	1		Novion-Porcien	49.601	4.424	40		reserve	Charleville-Mézières	49.769	4.725	field	frwiki	high	2	Reserve of the 9th Army, for the 102nd; no anti-tank guns in the autumn
+fra_dlc5	5th Light Cavalry Division	division	scouts	1		Bazeilles	49.676	4.978	50		march	Libramont	49.917	5.373	none	frwiki,france1940	high	0	Between Alle, Paliseul, Houffalize and Chassepierre, Fauvillers; meets the 1st Panzer Division; back over the Meuse on the 12th. The target is ours
+fra_bc1	1st Cavalry Brigade	group	scouts	1		Mouzon	49.607	5.076	50		march	Suxy	49.764	5.400	none	frwiki,ours	medium	8	To the Vierre, between the 5th and the 2nd Light Cavalry Divisions
+fra_dlc2	2nd Light Cavalry Division	division	scouts	1		Montmédy	49.521	5.368	50		march	Arlon	49.683	5.817	none	frwiki,france1940	high	1	By Virton to Arlon; meets the 10th Panzer Division
+fra_d55	55th Infantry Division with 147th Fortress Regiment	division	line	1		Sedan	49.702	4.940	20	20	hold	the Meuse from Pont-à-Bar to the Chiers			bunkers	frwiki,enwiki	high	5	Reservists, four officers of a hundred regulars; 103 bunkers, most without shutters
+fra_d3na	3rd North African Division with 136th Fortress Regiment	division	line	1		Mouzon	49.607	5.076	30	22	hold	the Chiers from the Meuse to La Ferté			bunkers	frwiki	high	7	
+fra_d3c	3rd Colonial Division with 155th Fortress Regiment	division	line	1		Montmédy	49.521	5.368	30	18	hold	the bridgehead of Montmédy			bunkers	frwiki	high	3	
+fra_d41	41st Infantry Division with 132nd Fortress Regiment	division	line	1		Marville	49.452	5.455	30	18	hold	sub-sector Marville, to Longuyon			bunkers	frwiki	high	6	
+fra_d71	71st Infantry Division	division	line	1		Machault	49.355	4.500	30		reserve	Sedan	49.702	4.940	none	frwiki	high	2	Around Machault and Semide; only 16 anti-tank guns of 60. Moves up between the 55th and the 3rd North African on the 12th
+fra_d1c	1st Colonial Division	division	line	1		Varennes-en-Argonne	49.227	5.035	30		reserve				none	france1940	high	0	
+fra_dlc3	3rd Light Cavalry Division	division	scouts	1		Aumetz	49.418	5.944	20		march	Luxembourg	49.610	6.133	none	frwiki,france1940,enwiki	high	1	Crosses the frontier of Luxembourg at 08:00 to cover the demolitions, meets the 34th Division before Esch
+fra_bs1	1st Spahi Brigade	group	scouts	1		Longwy	49.522	5.762	40		march	Differdange	49.524	5.891	none	enwiki,france1940,frwiki	high	12	At Soleuvre, at Oberkorn in the evening; five dead on the 10th
+fra_d51	51st Infantry Division with 149th Fortress Regiment	division	line	1		Arrancy-sur-Crusne	49.410	5.660	20	14	hold	sub-sector Arrancy			bunkers	frwiki,ours	medium	19	Which division lay in which sub-sector is ours
+fra_d58	58th Infantry Division	division	line	1		Morfontaine	49.445	5.810	10	14	hold	sub-sector Morfontaine, with the forward position of Longwy			bunkers	frwiki,ours	medium	10	Division to sub-sector ours
+fra_d20	20th Infantry Division	division	line	1		Aumetz	49.418	5.944	10	16	hold	sub-sector Aumetz			bunkers	frwiki,ours	medium	7	Division to sub-sector ours
+fra_sfcr	149th, 139th and 128th Fortress Regiments	group	line	1		Bréhain-la-Ville	49.438	5.881	10	45	garrison	the works from Fermont to Bréhain and the ground between			bunkers	frwiki	high	6	From west to east: Arrancy, Morfontaine, Aumetz
+fra_sfth	169th Fortress Regiment	regiment	line	3		Angevillers	49.388	6.044	10	13	garrison	sub-sector Angevillers			bunkers	frwiki	high	10	
+fra_sfth	168th Fortress Regiment	regiment	line	2		Hettange-Grande	49.407	6.152	10	12	garrison	sub-sector Hettange-Grande			bunkers	frwiki	high	5	
+fra_sfth	167th Fortress Regiment	regiment	line	1		Elzange	49.362	6.286	20	12	garrison	sub-sector Elzange			bunkers	frwiki	high	14	
+fra_d56	56th Infantry Division	division	line	1		Hettange-Grande	49.407	6.152	10	20	hold	west of the Moselle			bunkers	frwiki,ours	medium	3	Colonial Corps; which side of the river is ours
+fra_d2	2nd Infantry Division	division	line	1		Kœnigsmacker	49.394	6.277	20	15	hold	east of the Moselle			bunkers	frwiki,ours	medium	4	Colonial Corps; which side of the river is ours
+fra_sfbo	164th Fortress Regiment	regiment	line	4		Hombourg-Budange	49.297	6.343	60	10	garrison	sub-sector Hombourg-Budange with Hackenberg			bunkers	frwiki	high	4	
+fra_sfbo	162nd Fortress Regiment	regiment	line	3		Burtoncourt	49.224	6.413	60	9	garrison	sub-sector Burtoncourt			bunkers	frwiki	high	8	
+fra_sfbo	161st Fortress Regiment	regiment	line	2		Tromborn	49.258	6.588	60	8	garrison	sub-sector Tromborn			bunkers	frwiki	high	14	
+fra_sfbo	160th Fortress Regiment	regiment	line	1		Narbéfontaine	49.142	6.546	50	9	garrison	sub-sector Narbéfontaine			bunkers	frwiki	high	21	
+fra_d26	26th Infantry Division	division	line	1		Bouzonville	49.292	6.534	50	14	hold	in front of the works			field	frwiki,ours	medium	4	VI Corps; its place in the line is ours
+fra_d42	42nd Infantry Division	division	line	1		Boulay-Moselle	49.183	6.500	60	12	hold	in front of the works			field	frwiki,ours	medium	15	VI Corps; its place in the line is ours
+fra_sffa	156th and 146th Fortress Regiments	group	line	1		Zimming	49.124	6.588	40	22	garrison	sub-sectors Steinbesch and Bois-des-Chênes			bunkers	frwiki	high	7	
+fra_d47	47th Infantry Division	division	line	1		Faulquemont	49.049	6.597	30	14	hold	in front of the works			field	frwiki,ours	medium	11	IX Corps
+fra_d11	11th Infantry Division	division	line	1		Saint-Avold	49.105	6.704	20	14	hold	the frontier forest			field	frwiki,ours	medium	13	One article puts it under IX Corps, one under XX Corps
+fra_sfsa	69th and 82nd Fortress Machine-gun Regiments	group	line	1		Leyviller	49.033	6.835	30	16	garrison	sub-sectors Lixing and Leyviller			field	frwiki	high	9	The gap between two parts of the line: flooded ground and light works
+fra_sfsa	174th Fortress and 41st Colonial Machine-gun Regiments	group	line	3		Kappelkinger	48.972	6.909	30	18	garrison	sub-sectors Saint-Jean and Kappelkinger			field	frwiki	high	9	
+fra_d52	52nd Infantry Division	division	line	1		Puttelange-aux-Lacs	49.053	6.928	20	14	hold	the ponds before the Saar gap			field	frwiki,ours	medium	9	XX Corps
+fra_d82af	82nd African Division	division	line	1		Sarralbe	48.999	7.031	20	12	hold	the Saar			field	frwiki,ours	medium	15	XX Corps
+fra_sfro	166th Fortress Regiment	regiment	line	3		Bining	49.037	7.253	20	14	garrison	sub-sector Bining			bunkers	frwiki	high	2	
+fra_sfro	153rd Fortress Regiment	regiment	line	2		Siersthal	49.043	7.349	10	8	garrison	sub-sector Légeret with Simserhof			bunkers	frwiki	high	6	
+fra_sfro	37th Fortress Regiment	regiment	line	1		Bitche	49.052	7.430	10	10	garrison	sub-sector Bitche			bunkers	frwiki	high	12	
+fra_d24	24th Infantry Division	division	line	1		Rohrbach-lès-Bitche	49.044	7.268	10	14	hold	in front of the works			field	frwiki,ours	medium	9	VIII Corps; its place in the line is ours
+fra_d31a	31st Alpine Division	division	line	1		Volmunster	49.122	7.353	10	12	hold	in front of the works			field	frwiki,ours	medium	15	VIII Corps; its place in the line is ours
+fra_sfvo	154th Fortress Regiment	regiment	line	1		Philippsbourg	48.983	7.567	10	15	garrison	sub-sector Philippsbourg			bunkers	frwiki	high	5	
+fra_sfvo	165th Fortress Regiment	regiment	line	2		Langensoultzbach	48.967	7.734	20	13	garrison	sub-sector Langensoultzbach			bunkers	frwiki	high	9	
+fra_d30a	30th Alpine Division	division	line	1		Niederbronn-les-Bains	48.952	7.643	10	25	hold	the wooded Vosges			field	frwiki	high	5	
+fra_sfha	22nd Fortress Regiment	regiment	line	1		Merkwiller-Pechelbronn	48.938	7.829	30	12	garrison	sub-sector Pechelbronn with Hochwald			bunkers	frwiki	high	6	
+fra_sfha	79th Fortress Regiment	regiment	line	3		Hoffen	48.929	7.942	30	10	garrison	sub-sector Hoffen with Schoenenbourg			bunkers	frwiki	high	6	
+fra_sfha	23rd Fortress Regiment	regiment	line	2		Soufflenheim	48.830	7.963	50	12	garrison	sub-sector Soufflenheim			bunkers	frwiki	high	10	
+fra_sfha	68th Fortress Regiment	regiment	line	4		Sessenheim	48.797	7.987	90	14	garrison	sub-sector Sessenheim, the Rhine			bunkers	frwiki	high	14	
+fra_d16	16th Infantry Division	division	line	1		Wissembourg	49.037	7.945	10	14	hold	in front of the works			field	frwiki,ours	medium	12	XII Corps; its place in the line is ours
+fra_d70	70th Infantry Division	division	line	1		Lauterbourg	48.975	8.178	40	16	hold	in front of the works to the Rhine			field	frwiki,ours	medium	15	XII Corps; its place in the line is ours
+fra_dif103	172nd Fortress Regiment	regiment	line	2		Strasbourg	48.584	7.746	90	22	garrison	the Rhine at Strasbourg			bunkers	frwiki	high	10	
+fra_dif103	34th Fortress Regiment	regiment	line	1		Erstein	48.424	7.663	90	28	garrison	the Rhine to Diebolsheim			bunkers	frwiki	high	9	
+fra_d62	62nd Infantry Division	division	line	1		Molsheim	48.540	7.492	90	50	hold	behind the casemates of the Rhine			field	frwiki,ours	medium	15	XVII Corps
+fra_dif104	42nd Fortress Regiment	regiment	line	2		Elsenheim	48.162	7.498	90	20	garrison	the Rhine			bunkers	frwiki	high	13	
+fra_dif104	28th Fortress Regiment	regiment	line	1		Dessenheim	47.978	7.489	90	18	garrison	the Rhine			bunkers	frwiki	high	14	
+fra_dif105	10th Fortress Regiment	regiment	line	1		Hombourg	47.759	7.507	90	28	garrison	the Rhine to Kembs			bunkers	frwiki	high	11	
+fra_d54	54th Infantry Division	division	line	1		Colmar	48.081	7.356	90	40	hold	behind the casemates of the Rhine			field	frwiki,ours	medium	10	XIII Corps
+fra_sfal	12th and 171st Fortress Regiments	group	line	1		Durmenach	47.529	7.339	60	30	garrison	from Sierentz past Basle to Oberlarg			bunkers	frwiki	high	7	Sub-sectors Franken and the Ill
+fra_d67	67th Infantry Division	division	line	1		Altkirch	47.624	7.240	60	20	hold				field	ours	low	5	XLIV Corps
+fra_bs2	2nd Spahi Brigade	group	scouts	1		Pfetterhouse	47.501	7.166	120		reserve				none	france1940	high	0	At the corner of the Swiss frontier
+fra_sfsav	Fortified Sector of Savoy	garrison	line			Modane	45.200	6.669	100	60	garrison	Tarentaise and Maurienne			bunkers	frwiki	high	0	Italy is neutral until 10 June
+fra_sfdau	Fortified Sector of Dauphiné	garrison	line			Briançon	44.900	6.642	90	80	garrison	Briançonnais, Queyras and Ubaye			bunkers	frwiki	high	0	
+fra_sfam	74th, 84th and 94th Alpine Fortress Battalions	group	line	1		Saint-Martin-Vésubie	44.069	7.256	60	45	garrison	sub-sectors Mounier and Tinée-Vésubie			bunkers	frwiki	high	27	
+fra_sfam	75th, 85th and 95th Alpine Fortress Battalions	group	line	2		Sospel	43.878	7.448	60	20	garrison	sub-sectors Authion and Sospel			bunkers	frwiki	high	1	
+fra_sfam	76th Alpine Fortress Battalion and others	group	line	3		Menton	43.776	7.504	70	10	garrison	sub-sector Corniches			bunkers	frwiki	high	11	58th Half-brigade

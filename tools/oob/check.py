@@ -993,7 +993,7 @@ def check_commanders(keys):
           + ", ".join(f"{sum(r['war_crimes'] == m for r in men)} {m}" for m in MARKS))
 
 
-def span(row, key, where, high=1e6):
+def span(row, key, where, high=2e6):
     """A number, a range "a-b" or nothing; gives (low, high) or None."""
     if not row[key]:
         return None
@@ -1130,7 +1130,7 @@ def main():
     check_battles(units, keys)
     check_positions(units, keys)
     north, west = (days.get(d, []) for d in ("1940-04-09", "1940-05-10"))
-    check_battles(list({u["id"]: u for u in north + west}.values()), keys, "battles_1940", "1940", datetime.date(1940, 4, 9), datetime.date(1940, 6, 25))
+    check_battles(list({u["id"]: u for u in units + north + west}.values()), keys, "battles_1940", "1940", datetime.date(1940, 4, 9), datetime.date(1940, 6, 25))
     check_positions(north, keys, "1940-04-09")
     check_positions(west, keys, "1940-05-10")
     for n in notes:

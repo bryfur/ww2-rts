@@ -185,6 +185,10 @@ and `march` towards `target`, `hold` or `screen` a line, `reserve`, `assembling`
   wherever the note says so, and those regiments are set side by side at the division's place.
 
 - In 1940 two more missions occur: `landing` (from ships) and `airborne`; the place is where they came down or ashore. Times are German summer time unless the note says otherwise; clocks in Denmark and Norway were an hour behind.
+- On 10 May 1940 the Allied armies of the north have mission `march`: `place` is where they waited, `target` the middle of their sector on the Dyle, the Meuse or the Scheldt (plan D and Breda), which cavalry reached
+  within a day and infantry in two to six. German divisions of the first wave have `attack` with the first big objective; `reserve` marks those that followed. Rows of `level` division stand for the whole division,
+  because our sources do not say which regiment went where; the deep reserves of both sides have no row. The fortress regiments of the Maginot line are sure to the sub-sector, and which field division stood in
+  front of which sub-sector is ours where the note says so. We know of no division for the German line from the Moselle to Saarlouis, nor for Belgium's and France's coast.
 - Norwegian regiments were not there on 9 April: `assembling` marks the place to which the men were called, mostly for the 11th.
 
 ## Works
@@ -198,7 +202,7 @@ steel domes), `coast` (batteries), `guardhouse`, `command`. `finished` counts wo
 
 - In 1940 three more classes occur: `great` and `small` works of the Maginot line (gros and petit ouvrage) and `oldfort`. A row there is one work; the casemates between them are one row for each sector, at the
   sector's place, with their number in `finished`. Guns of the great works were counted by a program from the description of each block and can be a few short; two were read by hand. Works without a coordinate in
-  the source are left out (five, listed by the program that made the table: Ancien Camp, Cave-à-Canon, Chatelard, Fontvive, Saint Ours Nord-est).
+  the source are left out (three: Ancien Camp, Fontvive Nord-ouest, Saint Ours Nord-est); Cave-à-Canon and Chatelard got their sector from their place.
 - Belgian dead by day and division in `battles_1940.tsv` were counted by us from the lists of names of the site `18daagse`; no names are kept. The lists hold some three quarters of all the dead.
 
 Coordinates of villages in these three files are from GeoNames (CC BY 4.0), which the game's credits must name.

@@ -150,7 +150,8 @@ int main(int, char** argv) {
         {"petrol for the army before civilians", {{"fuel.petrol.civil", 0}, {"fuel.petrol.army", 900}}, "1941-06-01", "1941-10-01", "stock.petrol", 1, "comfort", -1},
         {"aviation spirit before petrol", {{"avgas", 550}}, "1940-10-01", "1941-06-01", "stock.avgas", 1, "stock.petrol", -1},
         {"U-boats first", {{"floor.ships", 300}, {"steel.ships", 200}, {"mix.uboat", 9000000}}, "1939-10-01", "1941-06-01", "kind.submarine", 1, "tanks", -1},
-        {"wagons and locomotives first", {{"floor.rail", 200}, {"steel.rail", 200}}, "1939-10-01", "1941-06-01", "kind.wagon", 1, "ammo", -1},
+        // It costs shells for a year and a half; from May 1941 the wagons bring so much more ore and coal that the shells catch up.
+        {"wagons and locomotives first", {{"floor.rail", 200}, {"steel.rail", 200}}, "1939-10-01", "1941-04-01", "kind.wagon", 1, "ammo", -1},
         {"no coal on the railway", {{"rail.coal", 1}, {"rail.industry", 1}, {"rail.army", 1000}}, "1941-09-01", "1942-03-01", "used.steel", 0, "steel", -1},
         {"move workers to the arms works", {{"comb", 160000}}, "1939-10-01", "1941-01-01", "people.german", 0, "comfort", -1},
         {"railway troops", {{"railtroops", 500}}, "1940-01-01", "1942-10-01", "steel", 0, "made.petrol", -1},
@@ -423,6 +424,28 @@ int main(int, char** argv) {
         Policy back;
         for (auto& x : list(two, D)) set(back, D, x.first, x.second);
         check(back.urgent == two.urgent, "what is urgent is kept with the plan");
+    }
+
+    // Food taken from others: the whole of it near the sourced 25 million tonnes; it ends where the land is lost; and without it Germans eat less.
+    {
+        const Economy all = run(f, dayOf({1945, 5, 8}));
+        double taken = 0, east = 0;
+        for (auto& m : all.months()) for (int64_t x : m.food) taken += double(x) / 1e9;
+        for (auto& m : all.months()) if (m.month >= monthOf(dayOf({1943, 8, 1})) && m.month < monthOf(dayOf({1944, 8, 1}))) east += double(m.food[0] + m.food[2]) / 1e9;
+        check(taken > 22 && taken < 28, say("food taken in the war, million tonnes: %.1f", taken));
+        check(east > 4 && east < 5.5, say("of the harvest of 1943 from the east: %.1f", east));
+        const Economy lost = run(f, dayOf({1944, 3, 1}), [&](Economy& e) { if (e.today() == dayOf({1942, 10, 1})) for (const char* r : {"kattowitz", "belgium", "krivoirog"}) e.hold(f.data->region(r), 0); });
+        double a = 0, b = 0;
+        value(all, all.months()[size_t(monthOf(dayOf({1944, 2, 1})))], "ration", a), value(lost, lost.months().back(), "ration", b);
+        std::printf("Rations of February 1944: %.0f, without what was taken from others %.0f. Taken in all %.1f million tonnes, from the east of the harvest of 1943 %.1f.\n", a, b, taken, east);
+        check(b < a * .85, "Germans ate what was taken from others");
+        // The closing reckoning: the murdered first, then what this economy took, and the others on a leaf of their own.
+        const auto own = reckoning(all, false), other = reckoning(all, true);
+        std::string text, rest;
+        for (auto& l : own) text += l + "\n";
+        for (auto& l : other) rest += l + "\n";
+        for (const char* w : {"six million Jews", "Soviet prisoners of war", "Roma", "Of every hundred hours", "goods wagons", "million tonnes of grain"}) check(text.find(w) != std::string::npos, std::string("the reckoning does not say: ") + w);
+        for (const char* w : {"Katyn", "Odessa", "Jasenovac", "Volhynia", "Treblinka"}) check(rest.find(w) != std::string::npos, std::string("the reckoning does not say what others did: ") + w);
     }
 
     // The other powers.

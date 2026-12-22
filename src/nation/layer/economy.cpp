@@ -51,6 +51,8 @@ class EconomyLayer : public app::Layer {
     Policy draft_, seen_, held_;                // on the table; in force when last looked at; as it was when a dial of the allotment was gripped
     int month_ = -1;
     bool figures_ = false;                      // the second leaf of a long month
+    int leaf_ = -1;                             // of the closing reckoning; -1: not open
+    bool closed_ = false;                       // it has been shown
     int back_ = 0;                              // months back on the page Report; -1: the whole war
     std::string grip_;                          // the dial held by the pointer
     struct Hot { Rect r; std::function<void(float)> press; std::string dial; };
@@ -76,6 +78,7 @@ public:
             int day = 0;
             if (readDate(s.substr(0, colon), day)) for (alone_ = true; eco().today() < day;) step();
             open_ = true, draft_ = seen_ = eco().policy, stale_ = true;
+            if (over()) closed_ = true, leaf_ = colon != std::string::npos ? int(tab_) % kLeaves : 0;       // the leaves of the closing reckoning
         }
     }
 
@@ -83,7 +86,7 @@ public:
     void begin(app::Game&) override {                           // a new war, or an old one opened: from the first day again
         if (!history_) return;
         own_ = Economy{}, own_.policy = files_.start, own_.begin(files_.data);
-        history_ = std::make_unique<Replay>(files_), last_ = {}, open_ = false, war_ = nullptr, month_ = -1, stale_ = true;
+        history_ = std::make_unique<Replay>(files_), last_ = {}, open_ = false, closed_ = false, leaf_ = -1, war_ = nullptr, month_ = -1, stale_ = true;
         draft_ = seen_ = own_.policy;                           // update() takes the campaign's, if there is one
     }
     void save(app::Game&, savefile::File& f) override {
@@ -98,6 +101,7 @@ public:
     void update(app::View&, app::Game& g) override {
         g.sheet = open_;
         if (!history_) return;
+        if (!closed_ && over()) closed_ = open_ = true, leaf_ = 0, g.paused = true, mine_ = false, grip_.clear();      // and again when a war that is over is opened from a file
         campaign::Campaign* war = !alone_ && g.war && g.war->home ? g.war : nullptr;
         if (war != war_) war_ = war, draft_ = seen_ = eco().policy, stale_ = true;
         if (!war_) {
@@ -112,10 +116,15 @@ public:
         SDL_Window* w = SDL_GetWindowFromEvent(&e);
         const float k = w ? SDL_GetWindowPixelDensity(w) : 1;
         if (e.type == SDL_EVENT_KEY_DOWN && e.key.key == SDLK_E) { if (!e.key.repeat) tapped_ = e.key.timestamp; return open_; }
-        if (e.type == SDL_EVENT_KEY_UP && e.key.key == SDLK_E && e.key.timestamp - tapped_ < 250000000ull) { toggle(); return true; }
+        if (e.type == SDL_EVENT_KEY_UP && e.key.key == SDLK_E && e.key.timestamp - tapped_ < 250000000ull) { if (leaf_ < 0) toggle(); return true; }
         if (!open_) return false;
         switch (e.type) {
         case SDL_EVENT_KEY_DOWN:
+            if (leaf_ >= 0) {                                   // the reckoning is turned leaf by leaf; the result is the last
+                if (e.key.key == SDLK_RETURN || e.key.key == SDLK_RIGHT || e.key.key == SDLK_ESCAPE) { if (++leaf_ == kLeaves) open_ = false, leaf_ = -1; }
+                else if (e.key.key == SDLK_LEFT && leaf_ > 0) --leaf_;
+                return e.key.key != SDLK_F11;
+            }
             if (e.key.key == SDLK_ESCAPE) { open_ = false; return true; }
             if (e.key.key == SDLK_RETURN) { sign(); return true; }
             if (e.key.key == SDLK_TAB || e.key.key == SDLK_RIGHT) { tab_ = (tab_ + 1) % tabs_.size(); return true; }
@@ -155,6 +164,7 @@ public:
         p.t.box(0, 0, v.w, v.h, rgb(0x000000, 90));
         Rect r{v.w / 2 - 760 * s, v.h / 2 - 460 * s, v.w / 2 + 760 * s, v.h / 2 + 460 * s};
         p.sheet(r, 7);
+        if (leaf_ >= 0) { closing(p, r); return; }
         head(p, r);
         const float top = r.y0 + 92 * s;
         made(p, {r.x0 + 34 * s, top, r.x0 + 500 * s, r.y1 - 30 * s});
@@ -371,6 +381,70 @@ private:
         }
     }
 
+    // Lines in columns, as large as they fit, between `most` and `least`: first measured, then written. foot: room kept below for buttons.
+    // A line with '#' is a heading. What does not fit even at the smallest is written all the same, unless only the measure is asked.
+    bool columns(ui::Paint& p, const std::vector<std::string>& lines, const std::vector<Rect>& in, float top, float foot, float least, bool write, float most = 12) {
+        const float s = p.s;
+        for (float size = most; size >= least; size -= 0.5f) for (int pass = 0; pass < 2; ++pass) {
+            size_t c = 0;
+            float y = top;
+            bool over = false;
+            auto next = [&] { if (c + 1 < in.size()) ++c, y = c == 1 && in.size() == 2 ? in[c].y0 : top; };
+            for (auto& l : lines) {
+                const bool title = l[0] == '#', record = l.rfind("From the record", 0) == 0 && &l != &lines[0] && c == 0;
+                const float big = title ? size + 4 : size;
+                auto wrapped = p.wrap(title ? l.substr(1) : l, big, in[c].x1 - in[c].x0);
+                if (record || y + float(wrapped.size() + (title ? 4 : 0)) * (size * 1.29f) * s > in[c].y1 - (foot + 4) * s) next();
+                for (auto& q : wrapped) { y += big * 1.29f * s; if (pass) p.type(in[c].x0, y, q, big, kInk); }
+                y += 6 * s, over |= y > in[c].y1 - foot * s;
+            }
+            if (over && size - 0.5f >= least) break;
+            if (!write) return !over;
+            if (pass) return true;
+        }
+        return false;
+    }
+
+    // ---- The end --------------------------------------------------------------------------------------------------
+    // When the war is over a reckoning comes before any result: first what was done in it, as history has it, then this war's own figures.
+    static constexpr int kLeaves = 3;
+    bool over() const { return eco().today() > dayOf({1945, 5, 8}) || (war_ && war_->nations[war_->home.nation].fallen); }
+    void closing(ui::Paint& p, Rect r) {
+        const float s = p.s, x = r.x0 + 34 * s, y = r.y0 + 42 * s;
+        const Date t = dateOf(eco().today());
+        p.type(x, y, "The war is over", 24);
+        p.type(r.x1 - 34 * s, y, say("%d %s %d", t.day, kMonths[t.month - 1], t.year), 18, kInk, Right);
+        p.sign(x, y + 22 * s, leaf_ < 2 ? "What was done in it. This is the record of the war as it was, whatever became of this one" : "How this one went", 13, kFaint);
+        p.t.line(x, y + 34 * s, r.x1 - 34 * s, y + 34 * s, std::max(1.0f, 1.5f * s), kInk);
+        const float w = (r.x1 - r.x0 - 68 * s - 2 * 30 * s) / 3, top = r.y0 + 84 * s;
+        std::vector<Rect> in;
+        for (int i = 0; i < 3; ++i) in.push_back({x + float(i) * (w + 30 * s), top, x + float(i) * (w + 30 * s) + w, r.y1 - 30 * s});
+        columns(p, leaf_ < 2 ? reckoning(eco(), leaf_ == 1) : outcome(), in, top, 40, 8, true, 17);
+        const float by = r.y1 - 60 * s;
+        button(p, {x, by, x + 150 * s, by + 32 * s}, "Back", leaf_ > 0, kInk, [this](float) { --leaf_; });
+        button(p, {r.x1 - 234 * s, by, r.x1 - 34 * s, by + 32 * s}, leaf_ == 0 ? "What others did" : leaf_ == 1 ? "How this war went" : "Close", true, kInk, [this](float) { if (++leaf_ == kLeaves) open_ = false, leaf_ = -1; });
+    }
+    std::vector<std::string> outcome() const {
+        std::vector<std::string> out;
+        double made[4] = {};
+        const char* const series[4] = {"steel", "ammo", "tanks", "aircraft"};
+        for (auto& m : eco().months()) for (int i = 0; i < 4; ++i) { double v = 0; value(eco(), m, series[i], v); made[i] += v; }
+        if (war_) {
+            const auto& c = *war_;
+            out.push_back("#The armies");
+            out.push_back(c.nations[c.home.nation].fallen ? "Germany has no army left in the field." : "On 8 May 1945 the real war in Europe ended. This one is told no further.");
+            for (size_t i = 0; i < c.nations.size(); ++i) {
+                auto& n = c.nations[i];
+                if (n.dead + n.prisoners + n.interned <= 0) continue;
+                out.push_back(n.name + (n.fallen ? ", beaten" : "") + ": " + thousands(n.dead) + " soldiers killed or wounded, " + thousands(n.prisoners) + " taken prisoner.");
+            }
+            out.push_back("Civilians are not counted here; no army of this game counts them. The leaves before this one do.");
+        }
+        out.push_back("#What the works made");
+        out.push_back(thousands(made[0] / 1000) + " million tonnes of steel, " + thousands(made[1]) + ",000 tonnes of ammunition, " + thousands(made[2]) + " tanks and assault guns, " + thousands(made[3]) + " aircraft.");
+        return out;
+    }
+
     // The whole report of a month, in two columns, as large as it fits. One can turn back to every month there was, and on to
     // what was done in all, which is known here from the beginning.
     void words(ui::Paint& p, Rect a, Rect b, float y) {
@@ -386,23 +460,7 @@ private:
         } else lines = eco().report(ms.empty() ? eco().now() : ms[size_t(last - page)]);
         // Written as large as it fits. A month too long for one page at a size that can be read has two leaves: the record, and the figures.
         const auto record = std::find_if(lines.begin(), lines.end(), [](auto& l) { return l.rfind("From the record", 0) == 0; });
-        auto fits = [&](float least, bool write) {
-            for (float size = 12; size >= least; size -= 0.5f) for (int pass = 0; pass < 2; ++pass) {      // first measured, then written
-                Rect r = a;
-                y = top;
-                bool over = false;
-                for (auto& l : lines) {
-                    auto wrapped = p.wrap(l, size, r.x1 - r.x0);
-                    if (((l.rfind("From the record", 0) == 0 && &l != &lines[0]) || y + float(wrapped.size()) * (size + 3.5f) * s > r.y1 - 44 * s) && r.x0 == a.x0) r = b, y = std::min(top, b.y0 + 12 * s), wrapped = p.wrap(l, size, r.x1 - r.x0);
-                    for (auto& q : wrapped) { y += (size + 3.5f) * s; if (pass) p.type(r.x0, y, q, size, kInk); }
-                    y += 6 * s, over |= y > r.y1 - 40 * s;
-                }
-                if (over && size - 0.5f >= least) break;
-                if (!write) return !over;
-                if (pass) return true;
-            }
-            return false;
-        };
+        auto fits = [&](float least, bool write) { return columns(p, lines, {a, {b.x0, std::min(top, b.y0 + 12 * s), b.x1, b.y1}}, top, 40, least, write); };
         const bool leaves = page >= 0 && record != lines.end() && !fits(10, false);
         if (leaves) { if (figures_) lines.erase(record, lines.end()); else lines.erase(lines.begin(), record); }
         fits(8, true);

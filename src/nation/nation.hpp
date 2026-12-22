@@ -71,7 +71,7 @@ struct Design {                                 // a model that can be put in pr
     int learn = 0;                              // pieces after which the extra work of a new model has halved; 0: none
     int64_t stock = 0, fielded = 0;             // pieces on 1 September 1939, in depots and with the troops
 };
-struct Region { std::string id, name; int share[kPlants + 1] = {}; int held = 0; int work = 0; std::string taken; };      // taken: from whom, empty for Germany's own
+struct Region { std::string id, name; int share[kPlants + 1] = {}; int held = 0; int work = 0; std::string taken; int ownOre = 0; };      // taken: from whom, empty for Germany's own; ownOre: thousandths of its steel made from ore that no book has
 // share: thousandths of the Reich's plants of 1939, the last its metal industries; held and working at the start: thousandths of the region
 struct Route {                                  // one good from one country, by one way
     std::string id, name;
@@ -93,7 +93,11 @@ struct Type {                                   // establishment of a division
 struct Fact { int month; std::string text, source, confidence; double lon = 0, lat = 0; bool placed = false; std::string by{}; };    // the record: what was done; by: the state whose forces did it, where it was not Germany. The rules never read it
 struct Pipeline { int plant; int month; int64_t amount; };                    // capacity already being built when the war starts
 struct Cohort { int born; int64_t men; };       // men of military age and fitness born in that year, not yet called up
+// Food taken from others, by whose it was: grain's worth a month, by harvest year (August to July) from 1939 on. No decision touches it.
+constexpr int kLands = 4, kHarvests = 6;
+struct Land { std::string name; int region = -1; int64_t month[kHarvests] = {}; };       // region: taken as far as this one is held
 struct Data {
+    std::vector<Land> lands;
     std::vector<Design> designs;
     std::vector<Region> regions;
     std::vector<Route> routes;
@@ -200,6 +204,7 @@ struct Month {                                  // the books of one month, the s
     int64_t robbed = 0;                         // from whom: bits by Data::robbed
     int64_t lootedWagons = 0, lootedLocomotives = 0;            // since the war began
     int64_t occupied[kPlants] = {};             // thousandths of the capacity that stands in works taken from others
+    int64_t food[kLands] = {}, mouths = 0;     // taken from others this month, by Data::lands; what Germany, its forces and its workers would eat
     int64_t seizedWorks = 0;                    // those regions at work, by bits
     Limit tightest(Shop s) const;
     Limit tightestPlant(Plant p) const;
@@ -366,6 +371,9 @@ std::string findData(const std::string& program);               // data/nation b
 void decide(const Files& f, Economy& e);
 bool happen(const Change& c, Economy& e);
 std::vector<const Fact*> record(const Data& d, int month);      // what was done in a month
+// The closing reckoning, for the end of the war: what was done in all, as history has it, and what this economy took. Lines that begin
+// with '#' are headings. others: what was done by others than Germany.
+std::vector<std::string> reckoning(const Economy& e, bool others);
 // The army asks for the weapons it is short of: a fifteenth a day, each front by its weight.
 void ask(const Economy& e, Demand& d, const int64_t (&weight)[kFronts]);
 

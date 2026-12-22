@@ -171,7 +171,7 @@ bool load(const std::string& folder, Files& f, std::string& error) {
         Region r;
         r.id = t.at(i, "id"), r.name = t.at(i, "name");
         for (int p = 0; p <= kPlants; ++p) r.share[p] = int(t.number(i, kPlantId[p]));
-        r.held = int(t.number(i, "held")), r.work = int(t.number(i, "working")), r.taken = t.at(i, "taken_from");
+        r.held = int(t.number(i, "held")), r.work = int(t.number(i, "working")), r.taken = t.at(i, "taken_from"), r.ownOre = int(t.number(i, "own_ore"));
         d.regions.push_back(r);
     }
 
@@ -225,6 +225,16 @@ bool load(const std::string& folder, Files& f, std::string& error) {
     for (size_t i = 0; i < t.rows.size(); ++i) {                // births to men fit to serve: the factors are in start.tsv
         double men = t.number(i, "births") * double(d.get("cohort_fit")) / 1000;
         d.cohorts.push_back({int(t.number(i, "born")), std::max<int64_t>(0, int64_t(men - t.number(i, "serving")))});
+    }
+
+    if (!open("food.tsv")) return false;
+    if (t.rows.size() > size_t(kLands)) { error = "food.tsv: more lands than the books have room for"; return false; }
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        Land l{t.at(i, "name"), d.region(t.at(i, "region")), {}};
+        if (l.region < 0) return fail(t, i, "no such region");
+        static const char* const year[kHarvests] = {"1939", "1940", "1941", "1942", "1943", "1944"};
+        for (int k = 0; k < kHarvests; ++k) l.month[k] = int64_t(t.number(i, year[k]) * 1e6);
+        d.lands.push_back(l);
     }
 
     if (!open("facts.tsv")) return false;

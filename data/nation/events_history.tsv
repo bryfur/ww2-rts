@@ -76,6 +76,13 @@ date	key	value	unit	source	note	needs	from
 1943-03-01	seize.copper	25000		SCHERNER			
 1943-09-01	seize.copper	20000		SCHERNER			
 1944-03-01	seize.copper	20000		SCHERNER			
+# French, Belgian and Luxemburg ore stops coming: 0.50 Mt from France in 1944 after 2.66 in 1943 (LONG_STEEL), after the attacks on the railways there. Thousandths of all ore mines; months and sizes ours, set to the sum of the year, 8.3 Mt dug
+1944-02-15	bomb.oremines	120		ours			
+1944-04-01	bomb.oremines	200		ours			
+1944-05-01	bomb.oremines	200		ours			
+1944-06-01	bomb.oremines	200		ours			
+1944-07-01	bomb.oremines	250		ours			
+1944-08-01	bomb.oremines	250		ours			
 # Bombing: thousandths of the plants put out of action on that day, fitted to the output figures
 1943-04-01	bomb.steelworks	40		ours			
 1943-06-01	bomb.steelworks	60		ours			

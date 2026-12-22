@@ -101,8 +101,14 @@ std::vector<std::string> Economy::report(const Month& m) const {
     if (m.machines < 900) say("Industry got " + percent(m.machines) + " of the machines, tools and repairs it needs: the works are wearing out.");
     if (m.stores < 900) say("The forces and the weapon works got " + percent(m.stores) + " of the radios, optics, bearings, clothing and spare parts they need.");
     // Rations of a normal consumer in the first two years of the war: DHM. Later cuts follow the grain in this run.
-    say("A normal consumer's weekly ration: about " + number(2250 * m.ration / 1000 / 50 * 50) + " g of bread and " + number(500 * m.ration / 1000 / 25 * 25) + " g of meat. Civilian life stands at " + percent(m.comfort) + " of 1938."
-        + (m.month > 0 ? " Part of this food is taken from occupied countries, where people go hungry for it; how much, and what the forced workers are given, is not in our reckoning." : ""));
+    say("A normal consumer's weekly ration: about " + number(2250 * m.ration / 1000 / 50 * 50) + " g of bread and " + number(500 * m.ration / 1000 / 25 * 25) + " g of meat. Civilian life stands at " + percent(m.comfort) + " of 1938.");
+    if (const int64_t food = total(m.food, kLands); food > 0) {
+        std::string whose;
+        for (size_t i = 0; i < D.lands.size(); ++i) if (m.food[i]) whose += (whose.empty() ? "" : ", ") + D.lands[i].name + " " + kt(m.food[i]);
+        say("Food taken from others, in thousand tonnes of grain or its worth in meat and fat: " + whose + ". That is " + std::to_string(100 * food / std::max<int64_t>(1, m.used[Grain])) + " of every hundred parts of what Germany and its forces ate this month; much of it the troops ate where they stood. In those lands people went hungry for it, and in the east and in the ghettos they starved. How the sum divides between lands is our estimate.");
+    }
+    // The scale of October 1942: BRECHER. It was raised in August 1944: GLAUNING.
+    if (m.month >= monthOf(dayOf({1942, 10, 1})) && m.month < monthOf(dayOf({1944, 8, 1}))) say("A worker from the Soviet Union is to get 2,600 g of bread, 250 g of meat and 130 g of fat a week for a normal day's work. Many are given less, and most of them are hungry.");
     const int64_t german = total(m.men, kPools) + total(m.women, kPools), foreign = total(m.foreign, kPools);
     say("At work: " + million(german) + " Germans and " + million(foreign) + " foreign workers and prisoners of war, most of the foreigners by force. The total follows the historical figures, whatever is decided here.");
     // The share of hands stands for the share of the work. What the works would make without them no rule of ours can say.
@@ -118,11 +124,46 @@ std::vector<std::string> Economy::report(const Month& m) const {
         auto tell = [&](bool others) { for (auto* f : told) if (f->by.empty() != others) say(f->text + (f->confidence.empty() || f->confidence == "high" ? "" : " (The figures are uncertain.)") + " [" + f->source + "]"); };
         tell(false);
         say("This record is not complete. In every month of the war Germans murdered, starved, deported and robbed people in the lands they held.");
-        if (std::any_of(told.begin(), told.end(), [](auto* f) { return !f->by.empty(); })) say("What the forces and the police of other states did:"), tell(true);
+        if (std::any_of(told.begin(), told.end(), [](auto* f) { return !f->by.empty(); })) say("What the forces and the police of others did:"), tell(true);
     }
     return out;
 }
 
 std::string kilotonnes(int64_t kg) { return kt(kg); }
+
+std::vector<std::string> reckoning(const Economy& e, bool others) {
+    const Data& D = *e.data;
+    std::vector<std::string> out;
+    auto told = [&](const Fact& f) { return f.text + (f.confidence.empty() || f.confidence == "high" ? "" : " (The figures are uncertain.)") + " [" + f.source + "]"; };
+    if (others) {
+        out.push_back("#What others did in the lands of this war");
+        std::string whose;
+        for (auto& f : D.facts) if (!f.by.empty()) out.push_back(std::string(kMonth[(f.month + 8) % 12 + 1]) + " " + std::to_string(1939 + (f.month + 8) / 12) + ", " + f.by + ". " + told(f));
+        return out;
+    }
+    int end = 0;
+    for (auto& f : D.facts) end = std::max(end, f.month);
+    out.push_back("#What Germany and its helpers did");
+    for (auto* f : record(D, end)) if (f->by.empty()) out.push_back(told(*f));
+    out.push_back("It is written month by month on the page Report. It is not complete.");
+    // What this economy took, whoever led it.
+    out.push_back("#What this war economy took");
+    int64_t kg[kMats] = {}, foreign = 0, all = 0, most = 0, wagons = 0, engines = 0, whose = 0;
+    for (auto& m : e.months()) {
+        for (int k = 0; k < kMats; ++k) kg[k] += m.seized[k];
+        const int64_t f = total(m.foreign, kPools);
+        foreign += f, all += f + total(m.men, kPools) + total(m.women, kPools), most = std::max(most, f), whose |= m.robbed;
+        wagons = m.lootedWagons, engines = m.lootedLocomotives;
+    }
+    out.push_back("Of every hundred hours worked for it, foreign workers and prisoners of war did " + std::to_string(100 * foreign / std::max<int64_t>(1, all)) + ", most of them by force. At the highest there were " + million(most) + " of them. The prisoners of the concentration camps are not counted in this.");
+    std::string what, from;
+    for (int k = 0; k < kMats; ++k) if (kg[k]) what += (what.empty() ? "" : ", ") + kt(kg[k], kg[k] < 20000000) + " thousand tonnes of " + low(kMatName[k]);
+    for (size_t i = 0; i < D.robbed.size(); ++i) if (whose >> i & 1) from += (from.empty() ? "" : "; ") + D.robbed[i];
+    if (!what.empty() || wagons) out.push_back("It took " + what + (what.empty() ? "" : ", ") + number(wagons) + " goods wagons and " + number(engines) + " locomotives from " + from + ". Steel, coal and ore from works that Germany had seized come on top. In part our estimate.");
+    int64_t food = 0, eaten = 0;
+    for (auto& m : e.months()) food += total(m.food, kLands), eaten += m.used[Grain];
+    if (food) out.push_back("It took food worth " + number(food / 1000000000) + " million tonnes of grain from Poland, from the west and north of Europe and from the Soviet Union: " + std::to_string(100 * food / std::max<int64_t>(1, eaten)) + " of every hundred parts of all that Germany and its forces ate. There people went hungry for it, and in the east the Germans starved hundreds of thousands to death.");
+    return out;
+}
 
 }  // namespace nation

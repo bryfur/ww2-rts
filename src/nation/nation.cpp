@@ -433,6 +433,10 @@ void Economy::materials(int dim) {
     // Ore and steel.
     add(Ore, part(part(capacity(OreMines) / dim, hands), railShare_[LoadIndustry]));
     int64_t steel = part(steelwork, coal), ore = part(steel, D.get("ore_per_steel"));
+    // Works in occupied countries smelt ore of the neighbourhood as well, which the books of the Reich never held (LONG_STEEL).
+    int64_t apart = 0;
+    for (size_t r = 0; r < work_.size(); ++r) apart += int64_t(D.regions[r].share[Steelworks]) * work_[r] / 1000 * D.regions[r].ownOre / 1000;
+    ore -= mul(ore, part(D.capacity[Steelworks], apart), std::max<int64_t>(1, capacity(Steelworks)));
     Limit why = railShare_[LoadIndustry] < 990 && railShare_[LoadIndustry] <= std::min(coal, hands) ? ByRail : coal < 990 && coal <= hands ? ByCoal : hands < 990 ? ByLabour : ByFloor;
     int64_t oreHere = std::min(stock_[Ore], stock_[Ore] / 20 + D.get("ore_flow") / dim);        // the last of a stock is hard to get at
     if (ore > oreHere) steel = mul(steel, oreHere, ore), ore = oreHere, why = ByOre;
@@ -579,7 +583,7 @@ void Economy::fronts(const Demand& d, Supply& s, int dim) {
     for (int k = 0; k < kFuels; ++k) {
         const Mat m = Mat(Avgas + k);
         // What the railway cannot take to the front stays in the tanks, but it was asked for.
-        int64_t want[kClaims] = {}, got[kClaims] = {}, stuck = 0, issue = std::max<int64_t>(0, stock_[m]) / std::max(5, policy.release);
+        int64_t want[kClaims] = {}, got[kClaims] = {}, stuck = 0, issue = std::max<int64_t>(0, stock_[m]) * 1000 / (int64_t(std::max(5, policy.release)) * (k == 0 ? D.get("avgas_reserve") : k == 2 ? D.get("diesel_reserve") : 1000));
         if (k < 3) for (auto& f : d.front) want[k == 0 ? ClaimAir : ClaimArmy] += part(f.fuel[k], move), stuck += f.fuel[k] - part(f.fuel[k], move);
         if (k < 3) now_.fuelAsked[k][k == 0 ? ClaimAir : ClaimArmy] += stuck;
         want[ClaimArmy] += k == 1 ? D.get("petrol_home_army") / dim : k == 2 ? D.get("diesel_home_army") / dim : 0;
@@ -745,8 +749,20 @@ Supply Economy::day(const Demand& demand) {
     fronts(demand, s, dim);
     troops(demand, s, dim);
     // Bread: the grain in the barns is spread over the days to the next harvest.
+    // Foreign workers and prisoners are given less than Germans, the forces more: both on top of the people of 1939.
     int64_t need = data->get("grain_need") / dim, days = std::max(15, dayOf({date.year + (date.month >= 8), 8, 10}) - day_);
-    int64_t eaten = std::min({need, stock_[Grain] / days, part(need, 400 + part(railShare_[LoadFood], 600))});
+    need += (part(sum(foreign_, kPools), data->get("foreign_food")) + part(sum(service_, kServices), data->get("forces_food"))) * data->get("grain_head") / dim;
+    now_.mouths += need;
+    int64_t daily = 0;                                          // what goes on coming in need not be kept in the barns
+    // What is taken from others: the army lives off it where it stands, the rest goes to Germany. It follows history's figures as far
+    // as the land is held; nobody orders it here.
+    for (size_t i = 0; i < data->lands.size(); ++i) {
+        const Land& l = data->lands[i];
+        const int harvest = std::clamp((date.year - 1939) * 12 + date.month - 8, 0, kHarvests * 12 - 1) / 12;
+        const int64_t kg = part(l.month[harvest] / dim, held_[size_t(l.region)]);
+        now_.food[i] += kg, stock_[Grain] += kg, daily += kg;
+    }
+    int64_t eaten = std::min({need, stock_[Grain] / days + daily, part(need, 400 + part(railShare_[LoadFood], 600))});
     stock_[Grain] -= std::max<int64_t>(0, eaten), now_.used[Grain] += eaten;
     ration_ += int((mul(1000, eaten, need) - ration_) / 20);
     ++day_;

@@ -187,9 +187,9 @@ int main(int, char** argv) {
             const int hurt = int(&u - f.units.data()), men = u.men;
             const Campaign saved = f;
             // What he orders comes: the numbers in its books are numbers in Germany's as well, and its new divisions were taken for those and lost.
-            Country& books = *f.books(fr);
+            Country& books = *f.books(me);
             const size_t had = books.economy.formations().size();
-            check(nation::set(books.economy.policy, *books.files->data, "raise.seriesb", 3) && nation::set(books.economy.policy, *books.files->data, "half", 1), "three divisions are ordered, to be sent half trained", 3);
+            if (me == fr) check(nation::set(books.economy.policy, *books.files->data, "raise.seriesb", 3) && nation::set(books.economy.policy, *books.files->data, "half", 1), "three divisions are ordered, to be sent half trained", 3);
             while (f.since() < 45 * 24) f.step();
             check(f.units[size_t(hurt)].men > men + 1000, "a division that lost men gets them out of the depots", f.units[size_t(hurt)].men - men);
             check(own->economy.shells(nation::LightGun) != before && own->economy.months().size() == 1 && own->economy.now().divisions >= first, "its works and depots move; divisions that joined are in its books", own->economy.now().divisions);
@@ -198,6 +198,7 @@ int main(int, char** argv) {
             check(read && again.hash() == f.hash(), "saved with both books", 1);
             Campaign g2 = start;
             check(!g2.load(f.save()), "a war with other books is not opened as Germany's", 1);
+            if (me != fr) continue;
             int ready = 0, there = 0;
             auto look = [&] { ready = there = 0; for (size_t i = had; i < books.economy.formations().size(); ++i) if (books.economy.formations()[i].stage == nation::Formation::Field) {
                 ++ready, there += std::any_of(f.units.begin(), f.units.end(), [&](auto& x) { return x.nation == fr && x.formation == int(i); }); } };

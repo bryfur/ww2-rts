@@ -41,6 +41,8 @@ public:
     // The ground around (x, y) made of so many whole sheets of 8 km each way. For drawing; not prepared for finding ways.
     void ground(double x, double y, int tiles, sim::Ground& g, scenario::Scene& at);
 
+    std::vector<int32_t> trainLine(const sim::Ground& g, const scenario::Scene& at) const;       // x y pairs, metres on that ground; empty if there is none
+
 private:
     static constexpr int N = 256;                               // cells of 32 m along a sheet
     struct Piece { float x0, y0, x1, y1; uint8_t cls; };        // from the sheet's corner
@@ -139,6 +141,7 @@ private:
 // ---- Into a battle -------------------------------------------------------------------------------------------
 struct Aim { bool attacks = false; double x = 0, y = 0; sim::Side side = sim::Side::Germany; };        // map metres: the foe, or the goal
 // Appends the division's battalions, companies and headquarters to a battle that is being made or has long been running, at
-// minute b.tick, where they are then. Whoever is outside its ground comes in at the edge.
+// minute b.tick, where they are then, and the troops its corps and army have lent it, a share for each. Whoever is outside
+// the battle's ground comes in at the edge.
 std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario::Scene& at, const campaign::Campaign& c, const battlefield::Layout& l, int unit, const Aim& aim, std::vector<std::string>& notes);
 }  // namespace deploy

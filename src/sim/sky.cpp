@@ -91,7 +91,7 @@ void Battle::salvage() {
     std::vector<int> again;
     std::erase_if(hulks, [&](const Hulk& h) {
         Company& c = companies[size_t(h.company)];
-        if (h.wrecked || tick - h.since < 180) return false;
+        if (h.wrecked || c.state == State::Left || tick - h.since < 180) return false;
         if (unit(c.id, 44, h.kind * 64 + h.number) > 0.03f) return false;
         if (nearby(h.x, h.y, 12000, 12000, [&](int, const Quick& q) { return q.side != uint8_t(c.side) && q.flags & fEffective; })) return false;
         --c.broken[h.kind], ++c.running[h.kind];

@@ -59,6 +59,23 @@ struct Type {                                                   // data/oob/divi
     enum Kind : uint8_t { Infantry, Cavalry, Mountain, Motor, Panzer, Fortress } kind = Infantry;          // read from the name
 };
 
+struct TroopType {                                              // data/oob/corps_troop_types.tsv
+    std::string id;
+    enum Arm : uint8_t { Artillery, Infantry, AntiTank, Engineer, Scouts, Tank, Train } arm = Artillery;
+    enum Moves : uint8_t { Motor, Horse, Rail, Fixed } moves = Motor;
+    int men = 0, guns = 0, tanks = 0, calibre = 0;              // calibre of its main guns, millimetres
+};
+struct Troop {                                                  // a battalion of a corps or an army: data/oob/corps_troops.tsv
+    std::string id, name;
+    int16_t type = 0, hq = -1;
+    uint8_t nation = 0;
+    int32_t men = 0, ready = 0;                                 // ready: hour
+    int16_t guns = 0, tanks = 0;
+    int32_t with = -1, there = 0, cell = -1;                    // the division it supports, from which hour on; where it is
+    bool held = false;                                          // the player has lent it
+};
+struct Aid { float guns = 0, heavy = 0, tanks = 0, antiTank = 0, engineers = 0, men = 0; int count = 0; };       // what troops add to a division
+
 constexpr int kNations = 64;                                    // country ids on the map are below this
 struct Nation {
     std::string name;
@@ -274,7 +291,7 @@ struct Decision { int turn; int hour; std::string text; bool taken, refused; }; 
 // ---- A sector handed to the company battle, and what comes back -----------------------------------------------
 struct Force { int unit; int men, tanks, guns, cohesion, supply, fatigue, dug, experience, facing; Mission mission; int cell, assault, target = -1, ammo = 1000, fuel = 1000; };
 struct Sector { int id = 0, cell = -1, reach = 0, hour = 0; std::vector<Force> forces; };
-struct Outcome { struct Line { int unit, men, tanks, broken, guns, cohesion, supply, fatigue, cell, prisoners = 0, ammo = -1, fuel = -1; }; std::vector<Line> lines; int hours = 0, sector = 0; };        // men: left; prisoners: of those lost; ammo, fuel -1: as before
+struct Outcome { struct Lent { int troop, men, guns, tanks, prisoners = 0; }; std::vector<Lent> troops; struct Line { int unit, men, tanks, broken, guns, cohesion, supply, fatigue, cell, prisoners = 0, ammo = -1, fuel = -1; }; std::vector<Line> lines; int hours = 0, sector = 0; };        // men: left; prisoners: of those lost; ammo, fuel -1: as before
 
 // ---- The country behind an army: Germany's war economy, src/nation ---------------------------------------------
 // Once a day the campaign tells it what the fronts used and lost and which regions are held; it answers with shells, fuel,
@@ -311,6 +328,8 @@ public:
     std::vector<uint8_t> changed, joined;                       // [changes], [later]: 0 to come, 1 done, 2 not any more
     std::map<std::string, int32_t> left;                        // strength of units at the end of their life, thousandths, for those raised from them
     std::vector<Unit> later;                                    // divisions raised after 1 September; they join `units` when ready
+    std::vector<TroopType> troopTypes;                          // nor these
+    std::vector<Troop> troops;                                  // of corps and armies, lent to divisions
     std::vector<Nation> nations;                                // by country id
     std::vector<Hq> hqs;
     std::vector<Unit> units;
@@ -347,6 +366,8 @@ public:
     void release(int unit);
     Reply entrain(int unit, int cell);                          // by rail
     Progress progress(int unit) const;
+    bool lendTo(int troop, int unit);                           // corps troops to a division; -1: back to the staff
+    const Aid& aid(int unit) const { static const Aid none; return size_t(unit) < aid_.size() ? aid_[size_t(unit)] : none; }
     // A corps, an army or an army group. An army group passes its directive on to its armies.
     Reply consider(int hq, const Directive& d) const;
     Reply direct(int hq, const Directive& d);
@@ -366,6 +387,11 @@ public:
     Sector open(const std::vector<int>& units);                 // these divisions only
     Sector open(int cell, int reach);                           // all within so many squares
     void close(const Outcome& o);
+    // How it stands in the middle: losses, spirit and places are booked, and the divisions stay in their battle.
+    void book(const Outcome& o, bool back = false);
+    // Every fight is a battle of companies (battlefield::Fights): fight() leaves the assaults to it, and staffs go on giving
+    // orders to divisions that are in one.
+    bool companies = false;
 
     bool enemies(uint8_t a, uint8_t b) const { return nations[a].foes >> b & 1; }
     bool friends(uint8_t a, uint8_t b) const { return a == b || (nations[a].friends >> b & 1); }
@@ -439,6 +465,10 @@ private:
     bool within(const Directive& d, int cell) const;            // its boundaries
     bool beyond(uint8_t nation, int cell) const;                // land promised to the Soviet Union
     void arriveOrder(int hq);
+    void lend();
+    void support(int troop, int unit);
+    void allot();
+    void shareLoss(int unit, float part, bool captured);
     void demonstrate(int hq, const std::vector<int>& mine);
     void deploy(int hq, const std::vector<int32_t>& line, Mission m, int delay);
     void peacetime(uint8_t by, uint8_t of);
@@ -470,6 +500,7 @@ private:
     int zonesWide_ = 0, zonesHigh_ = 0;
     uint8_t soviet_ = 0;
     std::vector<int8_t> side_;                                  // [nation]
+    std::vector<Aid> aid_;                                      // [unit]
     std::vector<uint8_t> quiet_;                                // [nation]: at war, but every enemy has fallen
     std::vector<uint64_t> eve_;                                 // [nation]: whom it attacks today by the timeline, so orders across that border can be given before the war
     std::vector<int16_t> spirit_;                               // [nation]: the most cohesion its troops can hold, falling with the country

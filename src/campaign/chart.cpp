@@ -173,6 +173,32 @@ Point Chart::dry(double x, double y, double reach, bool open) {
     return second;
 }
 
+// A line an armoured train can use: the battle knows only lines that run north and south. The longest one through the ground, or nothing.
+std::vector<int32_t> Chart::trainLine(const sim::Ground& g, const scenario::Scene& at) const {
+    const double w = g.w * g.cell, h = g.h * g.cell;
+    auto seg = world_.rail(at.x, at.y, at.x + w, at.y + h);
+    const int step = 200, rows = int(h) / step;
+    std::vector<std::vector<int32_t>> cross(size_t(rows) + 1);  // where lines cut each row
+    for (size_t k = 0; k + 3 < seg.size(); k += 4) {
+        double x0 = seg[k] - at.x, y0 = seg[k + 1] - at.y, x1 = seg[k + 2] - at.x, y1 = seg[k + 3] - at.y;
+        if (y0 > y1) std::swap(x0, x1), std::swap(y0, y1);
+        for (int r = std::max(0, int(std::ceil(y0 / step))); r <= rows && r * step <= y1; ++r) if (y1 > y0) if (double x = x0 + (x1 - x0) * (r * step - y0) / (y1 - y0); x >= 0 && x <= w) cross[size_t(r)].push_back(int32_t(x));
+    }
+    std::vector<int32_t> best;
+    for (int r = 0; r <= rows; ++r) for (int32_t x : cross[size_t(r)]) {
+        std::vector<int32_t> line{x, r * step};
+        int32_t at_ = x;
+        for (int q = r + 1; q <= rows; ++q) {
+            int32_t next = -1;
+            for (int32_t o : cross[size_t(q)]) if (std::abs(o - at_) < 500 && (next < 0 || std::abs(o - at_) < std::abs(next - at_))) next = o;
+            if (next < 0) break;
+            line.push_back(next), line.push_back(q * step), at_ = next;
+        }
+        if (line.size() > best.size()) best = std::move(line);
+    }
+    return best.size() >= 2 * 40 ? best : std::vector<int32_t>{};                       // eight kilometres at least
+}
+
 // ---- Ways -----------------------------------------------------------------------------------------------------
 // The cheapest line over cells of 32 m, roads far cheaper than fields; then every cell on a road becomes a point of that road.
 // Roads over water are bridges and fords. src/units leads whoever one can see along the very bends of the road.

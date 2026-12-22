@@ -442,6 +442,26 @@ void Division::ahead(int i, double metres, std::vector<Point>& out) const {
 }
 
 // ---- Into a battle --------------------------------------------------------------------------------------------
+namespace {
+// The companies of a battalion that a corps has lent.
+struct Order { std::string name, type; float scale = 1; };
+std::vector<Order> lent(const Campaign& c, const Troop& t) {
+    const TroopType& y = c.troopTypes[size_t(t.type)];
+    const bool german = c.nations[t.nation].name == "Germany";
+    std::vector<Order> out;
+    auto add = [&](const char* type, int n, float scale) { for (int i = 0; i < n; ++i) out.push_back({std::to_string(i + 1) + "./" + t.name, type, scale}); };
+    switch (y.arm) {
+        case TroopType::Artillery: case TroopType::Train: if (t.guns > 0) add(y.calibre >= 100 ? "105 mm battery" : "horse artillery battery", std::max(1, (t.guns + 2) / 4), (y.calibre >= 200 ? 1.8f : y.calibre >= 140 ? 1.3f : 1.0f) * float(t.guns) / float(4 * std::max(1, (t.guns + 2) / 4))); break;
+        case TroopType::AntiTank: add(german ? "German anti-tank company" : "cavalry anti-tank platoon", std::max(1, t.guns / (german ? 12 : 4)), 1); break;
+        case TroopType::Infantry: add(german ? "German machine-gun company" : "Polish machine-gun company", 3, 1); break;
+        case TroopType::Engineer: add("German engineer company", 3, 1); break;
+        case TroopType::Scouts: add("armoured car company", 1, 1); break;
+        case TroopType::Tank: add(t.tanks <= 13 * 2 && !german ? "tankette squadron" : "light tank company", std::max(1, (t.tanks + 10) / (t.tanks <= 26 && !german ? 13 : 21)), 1); break;
+    }
+    return out;
+}
+}  // namespace
+
 std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario::Scene& scene, const Campaign& c, const Layout& l, int index, const Aim& aim, std::vector<std::string>& notes) {
     const Unit& u = c.units[size_t(index)];
     const Type& t = c.types[size_t(u.type)];
@@ -518,6 +538,46 @@ std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario
             if (ct.branch == sim::Branch::Artillery) sh.guns += m.arms[0];
         }
     }
+    // What its corps and army have lent it: behind the others, guns with the guns, tanks and sappers with the reserve.
+    std::vector<battlefield::Share> extra;
+    const double front = aim.attacks ? double(kCell) * (stand.facing & 1 ? 1.42 : 1) - 2500 - 2000 : 2500;
+    for (size_t ti = 0; ti < c.troops.size(); ++ti) {
+        const Troop& tr = c.troops[ti];
+        if (tr.with != index || tr.men <= 0 || c.hour < tr.there) continue;
+        const TroopType& y = c.troopTypes[size_t(tr.type)];
+        std::vector<Order> list = lent(c, tr);
+        if (list.empty()) continue;
+        if (y.arm == TroopType::Train && b.rail.empty()) b.rail = chart.trainLine(b.ground, scene);
+        const bool train = y.arm == TroopType::Train && !b.rail.empty(), gun = y.arm == TroopType::Artillery || y.arm == TroopType::Train;
+        if (train) list = {{tr.name, "armoured train", 1}};
+        const double along = front - (gun ? 4200 : y.arm == TroopType::Infantry ? 500 : y.arm == TroopType::AntiTank ? 900 : 2400), across = shift + (double(ti % 5) - 2) * width * 0.16;
+        sim::Battalion n;
+        n.name = tr.name, n.side = aim.side, n.delay = 20, n.faceX = int32_t(fx * 1000), n.faceY = int32_t(fy * 1000);
+        sim::Task task{b.tick, gun ? sim::Mission::Support : y.arm == TroopType::Infantry && !aim.attacks ? sim::Mission::Hold : sim::Mission::Reserve, 0, 0, 0, 0, 1500, 0};
+        in({own.x + fx * along + rx * across, own.y + fy * along + ry * across}, task.x, task.y), n.rallyX = task.x, n.rallyY = task.y, n.plan = {task};
+        const int bn = int(b.battalions.size());
+        b.battalions.push_back(n), mine.push_back(bn);
+        battlefield::Share x;
+        x.unit = index, x.troop = int(ti);
+        const float full = std::clamp(float(tr.men) / float(std::max(1, y.men)), 0.1f, 1.0f);
+        for (size_t j = 0; j < list.size(); ++j) {
+            const double beside = across + (double(j) - double(list.size() - 1) / 2) * 350;
+            int32_t px, py;
+            in({own.x + fx * along + rx * beside, own.y + fy * along + ry * beside}, px, py);
+            if (train) { size_t near = 0; for (size_t k = 0; k + 1 < b.rail.size(); k += 2) if (std::abs(b.rail[k + 1] - py) < std::abs(b.rail[near + 1] - py)) near = k; px = b.rail[near], py = b.rail[near + 1]; }
+            const int id = b.add(list[j].type.c_str(), list[j].name, bn, px, py, 540, u.dug / 3);
+            if (id < 0) continue;
+            sim::Company& m = b.companies[size_t(id)];
+            const auto& kind = sim::types[m.type];
+            m.men = m.start = int16_t(std::max(8.0f, float(m.men) * full));
+            for (auto& w_ : m.arms) if (w_ > 0) w_ = int16_t(std::max(1L, std::lround(float(w_) * (kind.branch == sim::Branch::Artillery ? list[j].scale : full))));
+            m.cohesion = int16_t(std::clamp<int>(u.cohesion, 250, 1000)), m.faceX = n.faceX, m.faceY = n.faceY;
+            x.companies.push_back(id), x.numbers.push_back(int16_t(j)), x.men += m.men;
+            if (tanks(kind)) x.tanks += m.vehiclesRunning();
+            if (kind.branch == sim::Branch::Artillery) x.guns += m.arms[0];
+        }
+        extra.push_back(std::move(x));
+    }
     // The division's staff, with the ground it is to take or keep.
     sim::Headquarters hq;
     hq.name = u.name, hq.side = aim.side, hq.battalions = mine, hq.mission = aim.attacks ? sim::Mission::Attack : sim::Mission::Hold;
@@ -534,7 +594,8 @@ std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario
     b.headquarters.push_back(hq);
     b.changed();
     std::vector<battlefield::Share> out;
-    out.push_back(std::move(sh));
+    for (auto& x : extra) x.hq = sh.hq;
+    out.push_back(std::move(sh)), out.insert(out.end(), extra.begin(), extra.end());
     return out;
 }
 }  // namespace deploy

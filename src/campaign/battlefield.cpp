@@ -196,8 +196,14 @@ Outcome settle(const Campaign& c, const Tie& t, const sim::Battle& b) {
             shells += m.reserve, full += ct.branch == sim::Branch::Artillery ? 1000 : 2000;
             if (!m.gone() && m.state != sim::State::Routed) x += w * m.x / 10.0, y += w * m.y / 10.0, on += w;
         }
-        Outcome::Line l;
         const int lost = std::max(0, s.men - men);
+        if (s.troop >= 0) {                                     // lent troops: their own account, in the measure of what was on the field
+            if (size_t(s.troop) >= c.troops.size()) continue;
+            const Troop& w = c.troops[size_t(s.troop)];
+            o.troops.push_back({s.troop, std::max(0, w.men - lost), s.guns > 0 ? w.guns * guns / s.guns : w.guns, std::max(0, w.tanks - (s.tanks > 0 ? w.tanks * std::min(s.tanks, wrecked + broken / 2) / s.tanks : 0)), std::min(taken, lost)});
+            continue;
+        }
+        Outcome::Line l;
         l.unit = s.unit, l.men = std::max(0, q->men - lost), l.prisoners = std::min(taken, lost);
         l.broken = std::min(broken, q->tanks), l.tanks = std::max(0, q->tanks - broken - wrecked);
         l.guns = std::max(0, q->guns - std::max(0, s.guns - guns));

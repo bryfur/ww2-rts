@@ -262,3 +262,14 @@ early_guns.py k18
 early_guns.py fk16
 early_guns.py flak30
 early_guns.py flak18
+# a-axis: Italy's aircraft
+planes7.py sm79
+planes7.py cr42
+planes7.py g50
+planes7.py br20
+planes7.py cr32it
+planes7.py sm79_1940
+planes7.py cr42_1940
+planes7.py g50_1940
+planes7.py br20_1940
+planes7.py cr32it_1940

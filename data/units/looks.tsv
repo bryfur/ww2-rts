@@ -222,6 +222,7 @@ R-1 tankette	*	R1
 OA vz. 30	*	OA30
 lorry	Soviet Union	SovietTruck ZIS5
 lorry	France	Citroen23
+lorry	Italy	ItalianTruck
 lorry	United Kingdom	BedfordOY BedfordMW
 gun tractor	Soviet Union	STZ5 Komsomolets
 gun tractor	France	LafflyS15
@@ -526,7 +527,18 @@ Fi 156	*	Fi156		1939-12-01
 Fi 156	*	Fi156Wide	1939-12-01	
 He 51	*	He51		1939-12-01
 He 51	*	He51Wide	1939-12-01	
+# Italy's aircraft (tools/assets/guns/planes7.py): the coloured rudder until the entry into the war, then the white cross of Savoy. Franco's CR.32 carried black discs.
+CR.32	Italy	CR32Italian		1940-06-11
+CR.32	Italy	CR32Italian_1940	1940-06-11	
 CR.32	*	CR32
+SM.79	*	SM79		1940-06-11
+SM.79	*	SM79_1940	1940-06-11	
+CR.42	*	CR42		1940-06-11
+CR.42	*	CR42_1940	1940-06-11	
+G.50	*	G50		1940-06-11
+G.50	*	G50_1940	1940-06-11	
+BR.20	*	BR20		1940-06-11
+BR.20	*	BR20_1940	1940-06-11	
 Fokker G	*	FokkerG1
 Fokker D.XXI	*	FokkerD21
 Ar 68	*	Ar68		1939-12-01

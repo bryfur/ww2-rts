@@ -56,3 +56,9 @@ British medium artillery regiment	artillery	motor	640	0	140	16	8x 152 mm 6-inch 
 British field regiment of the army	artillery	motor	580	0	130	24	24x 88 mm 18-pounders and 18/25-pounders	0		British field troop:6	nafziger,britart,ours	medium	Two batteries of twelve guns and 580 men (britart)
 British machine-gun battalion	infantry	motor	740	0	140	0		0		British machine-gun company:4	nafziger,britart,ours	medium	48 Vickers guns; one to a division in France
 British armoured car regiment	reconnaissance	motor	480	0	90	0		38	Morris CS9 armoured car	British armoured car squadron:3	nafziger,enwiki,ours	medium	
+Italian corps artillery regiment	artillery	motor	2150	0	290	48	24x 105 mm 105/28, 24x 149 mm 149/13	0		Italian 105/28 battery:6;Italian 149/13 battery:6	enwiki,ours	medium	Two groups of each, as the 12th Regiment had them in 1939; men and lorries are ours
+Italian light tank battalion	armour	tracks	300	0	45	0		46	L3 tankette	Italian tankette company:3	enwiki,ours	medium	Strength ours
+Spanish corps artillery regiment	artillery	motor	1200	0	150	24	12x 105 mm, 12x 155 mm	0		Spanish howitzer battery:3;Spanish 155 mm battery:3	eswiki,ours	low	One to a corps is sure, its guns are ours
+Spanish heavy artillery regiment	artillery	motor	1250	0	170	24	155 mm howitzer	0		Spanish 155 mm battery:6	eswiki,ours	low	
+Spanish corps cavalry regiment	reconnaissance	horse	850	880	10	0		0		Spanish cavalry squadron:4;Spanish cavalry machine-gun squadron:1	eswiki,ours	medium	One to a corps
+Spanish tank regiment	armour	tracks	600	0	70	0		60	Panzer I and T-26	Spanish tank company:4	eswiki,ours	low	Four regiments (another source has five); how many tanks each had is ours

@@ -31,7 +31,7 @@ ready on 1 September; outline: later).
 | `tanks_1940-05-10.tsv` | Tanks by model in every division and tank battalion of 10 May 1940 |
 | `measure.tsv` | What the war was on its great days: divisions, men, guns, tanks, aircraft, and what each campaign had cost by its end, with the span in the literature. For holding the campaign against, never a target it steers to |
 | `moves.tsv` | Where the French divisions went in September 1939, and the arrivals of the British Expeditionary Force |
-| `corps_troops.tsv` | Troops of corps, armies and army groups that belong to no division: heavy artillery, tank and machine gun battalions, armoured trains. Germany, Poland, the Soviet fronts, France, Britain; 357 rows |
+| `corps_troops.tsv` | Troops of corps, armies and army groups that belong to no division: heavy artillery, tank and machine gun battalions, armoured trains. Germany, Poland, the Soviet fronts, France, Britain, Italy, Spain; 401 rows |
 | `corps_troop_types.tsv` | What each kind of them holds: men, transport, guns, tanks |
 | `air_units.tsv` | Air forces of Germany, Poland, Slovakia, the Soviet Union, France, Britain, Italy and Spain: unit, base, aircraft, strength, serviceable |
 | `air_moves.tsv` | British squadrons that went to France in September 1939 |
@@ -103,6 +103,8 @@ ready on 1 September; outline: later).
   the map: Canada's, Australia's and New Zealand's ships are under the United Kingdom, with a note. American destroyers of 1940 have state `foreign`.
 - **British corps troops**, September 1939: medium regiments, field regiments outside the divisions and machine-gun battalions stand where they lay (nafziger, 939BIBA), under the command of their district: there was no corps yet. Regulars are ready on 20 September, the Territorials' first line on 15 January and the second line on 15 April 1940: ours,
   set by the divisions that went with them. That half of a medium regiment had 60-pounders is ours. Left out: heavy and coast regiments, anti-aircraft brigades, survey and searchlight regiments, yeomanry on horses. They stay at home until a corps in France has them; no such corps is in the start of 1939.
+- **Italian and Spanish corps troops**, September 1939. Italy: the eleven corps artillery regiments with two groups of 105/28 and two of 149/13 each, as the page of the 12th has it, and six battalions of tankettes; our `units.tsv` has no Italian corps, so they stand under armies, and under which is ours. Spain: one regiment of artillery and one of cavalry to each of the
+  ten corps, three artillery regiments and four tank regiments of the general reserve (eswiki, for 1940); their guns, tanks and numbers are ours. Each corps had a mixed regiment of infantry too: what was in it was not found.
 - **Corps troops** stand at the headquarters of their parent, because no source says where each battalion was. A few battalions that the
   charts lend to a division are listed under the corps.
 - **SS units** of September 1939 stand in the lists like any other unit that was there. A `regiment` or `battalion` in `units.tsv` is part of
@@ -340,7 +342,7 @@ The morning of 1 October 1938 as it would have been without Munich, for a test o
 ## Missing
 
 - Small craft of the countries named under "The sea"; the boats of the Soviet Black Sea and Pacific Fleets by name; naval aviation of the Soviet Union, France and Britain; air forces of the neutrals and Italy; anti-aircraft regiments.
-- Corps troops of the neutrals and of Italy and Spain, Soviet artillery outside the two fronts, French army artillery, and most of the French tank
+- Corps troops of the neutrals but Spain, Italy's machine-gun battalions, army artillery and frontier guard, Soviet artillery outside the two fronts, French army artillery, and most of the French tank
   battalions: only those nine whose corps in September is known are listed.
 - Every division type has its companies and structure now. Those of Turkey, Spain, Sweden, Switzerland, Ireland and the Baltic states are ours, after the usual pattern of three
   regiments; so are the companies' men, horses and vehicles of most smaller nations. The Hungarian, Romanian, Bulgarian and Yugoslav ones are those of 1941.

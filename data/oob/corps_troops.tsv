@@ -360,3 +360,47 @@ gbr_west_t11	gbr_west	United Kingdom	British machine-gun battalion	5th (Earl of 
 gbr_west_t12	gbr_west	United Kingdom	British machine-gun battalion	7th Battalion, The Cheshire Regiment	53.260	-2.126	1940-04-15	nafziger,ours (day)	medium	Territorial, second line, being raised
 gbr_west_t13	gbr_west	United Kingdom	British machine-gun battalion	2nd/9th Battalion, The Manchester Regiment	53.472	-2.124	1940-04-15	nafziger,ours (day)	medium	Territorial, second line, being raised
 gbr_ald_t4	gbr_ald	United Kingdom	British armoured car regiment	12th Royal Lancers	51.248	-0.764	1939-09-20	nafziger,ours (day)	medium	Regular
+ita_a4_t1	ita_a4	Italy	Italian corps artillery regiment	1st Army Corps Artillery Regiment	45.134	8.452	1939-09-01	enwiki,ours	medium	I Corps, Turin. Casale Monferrato. Under which army is ours
+ita_a1_t1	ita_a1	Italy	Italian corps artillery regiment	2nd Army Corps Artillery Regiment	44.676	8.470	1939-09-01	enwiki,ours	low	II Corps, Alessandria; mobilised on 20 August. The town is from memory. Acqui Terme. Under which army is ours
+ita_a8_t1	ita_a8	Italy	Italian corps artillery regiment	3rd Army Corps Artillery Regiment	45.133	10.023	1939-09-01	enwiki,ours	medium	III Corps. Cremona. Under which army is ours
+ita_a4_t2	ita_a4	Italy	Italian corps artillery regiment	4th Army Corps Artillery Regiment	45.890	11.040	1939-09-01	enwiki,ours	medium	IV Corps; mobilised on 27 September, for the west in 1940. Rovereto. Under which army is ours
+ita_a2_t1	ita_a2	Italy	Italian corps artillery regiment	5th Army Corps Artillery Regiment	46.064	13.236	1939-09-01	enwiki,ours	low	V Corps, Trieste; the town in September is ours. Udine. Under which army is ours
+ita_a6_t1	ita_a6	Italy	Italian corps artillery regiment	6th Army Corps Artillery Regiment	44.647	10.925	1939-09-01	enwiki,ours	low	VI Corps, Bologna; the town is from memory. Modena. Under which army is ours
+ita_a6_t2	ita_a6	Italy	Italian corps artillery regiment	7th Army Corps Artillery Regiment	43.548	10.310	1939-09-01	enwiki,ours	low	VII Corps, Florence; the town is from memory. Livorno. Under which army is ours
+ita_a3_t1	ita_a3	Italy	Italian corps artillery regiment	8th Army Corps Artillery Regiment	41.893	12.483	1939-09-01	enwiki,ours	medium	VIII Corps. Roma. Under which army is ours
+ita_a3_t2	ita_a3	Italy	Italian corps artillery regiment	9th Army Corps Artillery Regiment	42.659	13.704	1939-09-01	enwiki,ours	medium	IX Corps, Bari; from Foggia to Teramo in 1933. Teramo. Under which army is ours
+ita_a3_t3	ita_a3	Italy	Italian corps artillery regiment	10th Army Corps Artillery Regiment	40.852	14.268	1939-09-01	enwiki,ours	medium	X Corps; to Libya in October. Napoli. Under which army is ours
+ita_a3_t4	ita_a3	Italy	Italian corps artillery regiment	12th Army Corps Artillery Regiment	38.116	13.361	1939-09-01	enwiki,ours	medium	XII Corps. Palermo. Under which army is ours
+ita_a4_t3	ita_a4	Italy	Italian light tank battalion	I Tank Battalion L	45.326	8.423	1939-09-01	enwiki,ours	low	1st Tank Infantry Regiment. Vercelli, the regiment's seat, from memory. Under which army is ours
+ita_a4_t4	ita_a4	Italy	Italian light tank battalion	II Tank Battalion L	45.326	8.423	1939-09-01	enwiki,ours	low	1st Tank Infantry Regiment. Vercelli, the regiment's seat, from memory. Under which army is ours
+ita_a1_t2	ita_a1	Italy	Italian light tank battalion	III Tank Battalion L	45.326	8.423	1939-09-01	enwiki,ours	low	1st Tank Infantry Regiment. Vercelli, the regiment's seat, from memory. Under which army is ours
+ita_a1_t3	ita_a1	Italy	Italian light tank battalion	IV Tank Battalion L	45.326	8.423	1939-09-01	enwiki,ours	low	1st Tank Infantry Regiment. Vercelli, the regiment's seat, from memory. Under which army is ours
+ita_a6_t3	ita_a6	Italy	Italian light tank battalion	XXIII Tank Battalion L	44.866	10.062	1939-09-01	enwiki,ours	medium	1st Tank Infantry Regiment. Fidenza. Under which army is ours
+ita_a6_t4	ita_a6	Italy	Italian light tank battalion	XXII Tank Battalion L	46.068	11.121	1939-09-01	enwiki,ours	medium	1st Tank Infantry Regiment. Trento. Under which army is ours
+esp_c1_t1	esp_c1	Spain	Spanish corps artillery regiment	Artillery regiment of the I Corps	40.430	-3.740	1939-09-01	eswiki,ours	medium	One to each corps; its number was not found
+esp_c1_t2	esp_c1	Spain	Spanish corps cavalry regiment	Cavalry regiment of the I Corps	40.430	-3.740	1939-09-01	eswiki,ours	medium	One to each corps; its number was not found
+esp_c2_t1	esp_c2	Spain	Spanish corps artillery regiment	Artillery regiment of the II Corps	37.405	-5.980	1939-09-01	eswiki,ours	medium	One to each corps; its number was not found
+esp_c2_t2	esp_c2	Spain	Spanish corps cavalry regiment	Cavalry regiment of the II Corps	37.405	-5.980	1939-09-01	eswiki,ours	medium	One to each corps; its number was not found
+esp_c3_t1	esp_c3	Spain	Spanish corps artillery regiment	Artillery regiment of the III Corps	39.487	-0.402	1939-09-01	eswiki,ours	medium	One to each corps; its number was not found
+esp_c3_t2	esp_c3	Spain	Spanish corps cavalry regiment	Cavalry regiment of the III Corps	39.487	-0.402	1939-09-01	eswiki,ours	medium	One to each corps; its number was not found
+esp_c4_t1	esp_c4	Spain	Spanish corps artillery regiment	Artillery regiment of the IV Corps	41.385	2.181	1939-09-01	eswiki,ours	medium	One to each corps; its number was not found
+esp_c4_t2	esp_c4	Spain	Spanish corps cavalry regiment	Cavalry regiment of the IV Corps	41.385	2.181	1939-09-01	eswiki,ours	medium	One to each corps; its number was not found
+esp_c5_t1	esp_c5	Spain	Spanish corps artillery regiment	Artillery regiment of the V Corps	41.650	-0.890	1939-09-01	eswiki,ours	medium	One to each corps; its number was not found
+esp_c5_t2	esp_c5	Spain	Spanish corps cavalry regiment	Cavalry regiment of the V Corps	41.650	-0.890	1939-09-01	eswiki,ours	medium	One to each corps; its number was not found
+esp_c6_t1	esp_c6	Spain	Spanish corps artillery regiment	Artillery regiment of the VI Corps	42.350	-3.680	1939-09-01	eswiki,ours	medium	One to each corps; its number was not found
+esp_c6_t2	esp_c6	Spain	Spanish corps cavalry regiment	Cavalry regiment of the VI Corps	42.350	-3.680	1939-09-01	eswiki,ours	medium	One to each corps; its number was not found
+esp_c7_t1	esp_c7	Spain	Spanish corps artillery regiment	Artillery regiment of the VII Corps	41.650	-4.750	1939-09-01	eswiki,ours	medium	One to each corps; its number was not found
+esp_c7_t2	esp_c7	Spain	Spanish corps cavalry regiment	Cavalry regiment of the VII Corps	41.650	-4.750	1939-09-01	eswiki,ours	medium	One to each corps; its number was not found
+esp_c8_t1	esp_c8	Spain	Spanish corps artillery regiment	Artillery regiment of the VIII Corps	43.350	-8.410	1939-09-01	eswiki,ours	medium	One to each corps; its number was not found
+esp_c8_t2	esp_c8	Spain	Spanish corps cavalry regiment	Cavalry regiment of the VIII Corps	43.350	-8.410	1939-09-01	eswiki,ours	medium	One to each corps; its number was not found
+esp_c9_t1	esp_c9	Spain	Spanish corps artillery regiment	Artillery regiment of the IX Corps	35.890	-5.350	1939-09-01	eswiki,ours	medium	One to each corps; its number was not found
+esp_c9_t2	esp_c9	Spain	Spanish corps cavalry regiment	Cavalry regiment of the IX Corps	35.890	-5.350	1939-09-01	eswiki,ours	medium	One to each corps; its number was not found
+esp_c10_t1	esp_c10	Spain	Spanish corps artillery regiment	Artillery regiment of the X Corps	35.270	-2.950	1939-09-01	eswiki,ours	medium	One to each corps; its number was not found
+esp_c10_t2	esp_c10	Spain	Spanish corps cavalry regiment	Cavalry regiment of the X Corps	35.270	-2.950	1939-09-01	eswiki,ours	medium	One to each corps; its number was not found
+esp_hq_t1	esp_hq	Spain	Spanish heavy artillery regiment	1st Artillery Regiment of the General Reserve	40.402	-3.685	1939-09-01	eswiki,ours	low	Three, one of them heavy; the place is ours
+esp_hq_t2	esp_hq	Spain	Spanish corps artillery regiment	2nd Artillery Regiment of the General Reserve	40.402	-3.685	1939-09-01	eswiki,ours	low	Three, one of them heavy; the place is ours
+esp_hq_t3	esp_hq	Spain	Spanish corps artillery regiment	3rd Artillery Regiment of the General Reserve	40.402	-3.685	1939-09-01	eswiki,ours	low	Three, one of them heavy; the place is ours
+esp_hq_t4	esp_hq	Spain	Spanish tank regiment	1st Tank Regiment	40.402	-3.685	1939-09-01	eswiki,ours	low	Of the general reserve; number and place are ours
+esp_hq_t5	esp_hq	Spain	Spanish tank regiment	2nd Tank Regiment	40.402	-3.685	1939-09-01	eswiki,ours	low	Of the general reserve; number and place are ours
+esp_hq_t6	esp_hq	Spain	Spanish tank regiment	3rd Tank Regiment	40.402	-3.685	1939-09-01	eswiki,ours	low	Of the general reserve; number and place are ours
+esp_hq_t7	esp_hq	Spain	Spanish tank regiment	4th Tank Regiment	40.402	-3.685	1939-09-01	eswiki,ours	low	Of the general reserve; number and place are ours

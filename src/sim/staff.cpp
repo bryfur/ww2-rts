@@ -622,13 +622,25 @@ void Battle::staff(int index) {
         for (int n : h.battalions) {
             const Battalion& b = battalions[size_t(n)];
             for (int i : b.companies) there += effective(companies[size_t(i)]) && std::abs(companies[size_t(i)].x / 10 - h.goalX) < 600 && std::abs(companies[size_t(i)].y / 10 - h.goalY) < 600;
-            if (b.held) continue;                               // the player's, with whatever is left of our orders in its plan
+            if (b.held || std::none_of(b.companies.begin(), b.companies.end(), [&](int i) { return !companies[size_t(i)].gone(); })) continue;       // the player's, or nobody left
             for (size_t k = size_t(std::max(0, b.task)); k < b.plan.size(); ++k) {
                 const Task& t = b.plan[k];
                 if (t.by == index && t.mission == Mission::Attack && (int(k) > b.task || (b.phase < 2 && tick < t.end))) return;
             }
         }
-        if (taken && there >= 3) { h.look = tick + 30; return; }        // done: hold it
+        // Standing on the goal is not enough while the enemy sits all round it: then he is the goal, wherever he is thickest.
+        const Spot* next = nullptr;
+        const std::vector<Spot> all = picture(h);
+        if (taken && there >= 3) {
+            float most = 0;
+            for (const Spot& e : all) {
+                if (std::hypot(e.x - float(h.goalX), e.y - float(h.goalY)) > 3500) continue;
+                float w = 0;
+                for (const Spot& f : all) w += f.weight * std::max(0.0f, 1 - std::hypot(e.x - f.x, e.y - f.y) / 1000);
+                if (w > most) most = w, next = &e;
+            }
+            if (!next) { h.look = tick + 30; return; }          // done: hold it
+        }
         // The attack is over. If it took nothing, the troops are gathered and the guns fed before the next; after a second one
         // like it that takes hours.
         if (h.decided >= 0) {
@@ -637,7 +649,10 @@ void Battle::staff(int index) {
             h.failed = gained ? 0 : h.failed + 1, h.decided = -1;
             if (h.failed) { h.look = tick + (h.failed == 1 ? 45 : 150); return; }
         }
+        const int32_t gx = h.goalX, gy = h.goalY;
+        if (next) h.goalX = int32_t(next->x), h.goalY = int32_t(next->y);
         attackOptions(index);
+        h.goalX = gx, h.goalY = gy;
     } else {
         // Think again when he is close to the line and something has changed since the last time.
         if (h.decided >= 0 && tick - h.decided < 30) return;

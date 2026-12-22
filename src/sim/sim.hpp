@@ -136,6 +136,7 @@ struct Option {                                                 // one plan the 
     float quick = 0, score = 0;                                 // by rule of thumb; by playing it through on the map
     int games = 0;                                              // times played through
     int start = 0;                                              // when its first attack goes in
+    float price = 0;                                            // of giving something up for it: a reserve, a prepared position
 };
 class Battle;
 struct Study {                                                  // a plan being played through on the staff's map

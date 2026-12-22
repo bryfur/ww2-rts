@@ -379,24 +379,32 @@ void Battle::holdOptions(int index) {
         (spare ? back : front).push_back(n);
     }
     const int T = tick + kThink + h.delay;
-    // A reserve goes behind the threatened place, or straight at him if he is on our position already.
+    // A reserve goes behind the threatened place, or straight at him if he has broken in. It can be spent only once, so it
+    // has a price, the last one twice that: whoever sends it off at the first alarm has nothing left when it matters.
     const float gx = float(h.goalX) - px, gy = float(h.goalY) - py, gl = std::hypot(gx, gy) + 1;
+    const bool last = size_t(h.line) + 1 >= h.lines.size();
+    auto price = [&](size_t spent) { return (last ? 40.0f : 110.0f) * float(spent) * (spent == back.size() ? 2.0f : 1.0f); };
+    const Task block{T, Mission::Hold, int32_t(px + gx / gl * 250), int32_t(py + gy / gl * 250), 0, 0, 1300, 0, false, index};
+    const Task blow{T + 15, Mission::Attack, int32_t(bx), int32_t(by), int32_t(px + gx / gl * 700), int32_t(py + gy / gl * 700), 900, T + 100, false, index};
+    // Nearest first.
+    auto away = [&](int n) { const Company& c = companies[size_t(battalions[size_t(n)].companies[0])]; return std::hypot(float(c.x) / 10 - bx, float(c.y) / 10 - by); };
+    std::stable_sort(back.begin(), back.end(), [&](int a, int b) { return away(a) < away(b); });
     for (size_t k = 0; k < back.size() && k < 2; ++k) {
-        const Battalion& b = battalions[size_t(back[k])];
-        Option o;
-        o.name = b.name + " closes the threatened place";
-        o.tasks.push_back({back[k], Task{T, Mission::Hold, int32_t(px + gx / gl * 250), int32_t(py + gy / gl * 250), 0, 0, 1300, 0, false, index}});
-        h.options.push_back(o);
-        if (gap > 1100) continue;
-        Option c;
-        c.name = b.name + " counter-attacks";
-        c.tasks.push_back({back[k], Task{T + 15, Mission::Attack, int32_t(bx), int32_t(by), int32_t(px + gx / gl * 700), int32_t(py + gy / gl * 700), 900, T + 100, false, index}});
-        h.options.push_back(c);
+        const std::string& name = battalions[size_t(back[k])].name;
+        h.options.push_back({name + " closes the threatened place", {{back[k], block}}, {}, 0, 0, 0, 0, price(1)});
+        if (gap < 600) h.options.push_back({name + " counter-attacks", {{back[k], blow}}, {}, 0, 0, 0, 0, price(1)});
+    }
+    if (back.size() > 1 && gap < 600) {
+        h.options.push_back({battalions[size_t(back[0])].name + " and " + battalions[size_t(back[1])].name + " counter-attack together", {{back[0], blow}, {back[1], blow}}, {}, 0, 0, 0, 0, price(2)});
+        Option all;
+        all.name = "every reserve counter-attacks", all.price = price(back.size());
+        for (int n : back) all.tasks.push_back({n, blow});
+        if (back.size() > 2) h.options.push_back(all);
     }
     if (size_t(h.line) + 1 < h.lines.size() && !front.empty()) {
         const Line& n = h.lines[size_t(h.line) + 1];
         Option o;
-        o.name = "fall back to the next line";
+        o.name = "fall back to the next line", o.price = 120;
         // Side by side in the order they stand in now.
         std::vector<std::pair<float, int>> order;
         const float dx = float(l.x1 - l.x0), dy = float(l.y1 - l.y0);
@@ -479,7 +487,7 @@ void Battle::staff(int index) {
         weigh(index);
         h.look = tick + 1;
         for (const Option& o : h.options) if (o.games < kGames) return;
-        std::stable_sort(h.options.begin(), h.options.end(), [](const Option& a, const Option& b) { return a.score > b.score; });
+        std::stable_sort(h.options.begin(), h.options.end(), [](const Option& a, const Option& b) { return a.score - a.price > b.score - b.price; });
         h.study = {};
         const Option& best = h.options[0];
         if (h.mission == Mission::Attack && best.score < -250) {        // nothing looks worth it: gather and think again

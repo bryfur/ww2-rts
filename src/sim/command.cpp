@@ -150,31 +150,48 @@ void Battle::run(Battalion& b, int index) {
     }
 }
 
-// An armoured train runs along its line to where the enemy is, keeps some distance, and backs away when hurt.
+// An armoured train runs along its line to the place from which it sees most of the enemy, not too near his tanks and
+// guns, and leaves for the far end when it has been hurt.
 void Battle::train(Company& c) {
+    c.moving = false;
     if (rail.size() < 4 || c.gone()) return;
-    const float px = float(c.x) / 10, py = float(c.y) / 10;
-    float want = py, best = 0;
-    uint32_t whom = 0;
-    nearby(c.x, c.y, 40000, 70000, [&](int i, const Quick& e) {
-        if (e.side == uint8_t(c.side) || e.flags & fGone || e.seen < 300) return false;
-        const float v = (e.flags & fHard ? 2.0f : 1.0f) / (600 + std::fabs(float(e.x) / 10 - px));
-        const uint32_t id = companies[size_t(i)].id;
-        if (v > best || (v == best && id < whom)) best = v, whom = id, want = float(e.y) / 10;
+    if (c.wait > 0) { --c.wait; return; }
+    auto on = [&](float y, float& x) {                          // the line at this northing
+        for (size_t k = 0; k + 3 < rail.size(); k += 2) {
+            const float y0 = float(rail[k + 1]), y1 = float(rail[k + 3]);
+            if ((y - y0) * (y - y1) <= 0 && y0 != y1) { x = float(rail[k]) + float(rail[k + 2] - rail[k]) * (y - y0) / (y1 - y0); return true; }
+        }
         return false;
-    });
-    if (c.cohesion < 550) want = py < float(rail[1] + rail[rail.size() - 1]) / 2 ? float(std::min(rail[1], rail[rail.size() - 1])) : float(std::max(rail[1], rail[rail.size() - 1]));
-    float step = std::clamp(want - py, -300.0f, 300.0f);
-    c.moving = std::fabs(step) > 60;
-    if (!c.moving) return;
-    float ny = py + step;
-    for (size_t k = 0; k + 3 < rail.size(); k += 2) {
-        float y0 = float(rail[k + 1]), y1 = float(rail[k + 3]);
-        if ((ny - y0) * (ny - y1) <= 0 && y0 != y1) {
-            c.x = int32_t((float(rail[k]) + float(rail[k + 2] - rail[k]) * (ny - y0) / (y1 - y0)) * 10), c.y = int32_t(ny * 10);
-            break;
+    };
+    const float py = float(c.y) / 10, end0 = float(std::min(rail[1], rail[rail.size() - 1])), end1 = float(std::max(rail[1], rail[rail.size() - 1]));
+    float want = py;
+    if (c.state == State::Withdrawing || c.state == State::Routed) want = py - end0 < end1 - py ? end0 : end1;
+    else {
+        struct Foe { float x, y, weight; bool gun; };
+        std::vector<Foe> foes;
+        nearby(c.x, c.y, 50000, 80000, [&](int, const Quick& e) {
+            if (e.side != uint8_t(c.side) && !(e.flags & fGone) && e.seen >= 300) foes.push_back({float(e.x) / 10, float(e.y) / 10, e.flags & fHard ? 1.5f : 1.0f, (e.flags & (fHard | fGuns)) != 0});
+            return false;
+        });
+        std::sort(foes.begin(), foes.end(), [](const Foe& a, const Foe& b) { return std::tie(a.x, a.y) < std::tie(b.x, b.y); });
+        float best = 0;
+        for (int k = -20; k <= 20 && !foes.empty(); ++k) {      // 300 m, a minute's run, at a time
+            const float y = py + float(k) * 300;
+            float x, value = 0;
+            if (!on(y, x)) continue;
+            for (const Foe& f : foes) {
+                const float d = std::hypot(f.x - x, f.y - y);
+                if (d > 4500) continue;
+                value += f.weight * (ground.sight(int32_t(x), int32_t(y), int32_t(f.x), int32_t(f.y)) + 0.05f) * (f.gun && d < 500 ? -1.0f : 1000 / (600 + d));
+            }
+            value *= 1 - 0.02f * float(std::abs(k));            // rather here than far away
+            if (value > best) best = value, want = y;
         }
     }
+    const float ny = py + std::clamp(want - py, -300.0f, 300.0f);
+    float x;
+    if (std::fabs(ny - py) <= 60 || !on(ny, x)) return;
+    c.moving = true, c.x = int32_t(x * 10), c.y = int32_t(ny * 10);
 }
 
 void Battle::command() {

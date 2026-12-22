@@ -4,7 +4,7 @@
 
 namespace scenario {
 // The design document's what-ifs, and who commands: the plan as it was in history, or the side's own headquarters.
-struct Options { bool train = true, scouting = false, together = false, germanStaff = false, polishStaff = false; };
+struct Options { bool train = true, scouting = false, together = false, germanStaff = false, polishStaff = false, round = false; };
 struct Scene { double x = 0, y = 0; };                                          // map metres of the ground's south-west corner
 
 bool mokra(map::World& world, sim::Battle& battle, Scene& scene, const Options& o);

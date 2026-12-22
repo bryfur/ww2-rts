@@ -121,6 +121,7 @@ int main(int argc, char** argv) {
         else if (a == "--german-staff") logged.germanStaff = true;
         else if (a == "--polish-staff") logged.polishStaff = true;
         else if (a == "--together") logged.together = true;
+        else if (a == "--round") logged.round = true;
         else if (a == "--scouting") logged.scouting = true;
         else if (a == "--no-train") logged.train = false;
         else return fprintf(stderr, "battle [--data DIR] [--runs N] [--seed S] [--what-if] [--staffs] [--log or --hours [--german-staff] [--polish-staff] [--together] [--scouting] [--no-train]]\n"), 2;
@@ -188,8 +189,8 @@ int main(int argc, char** argv) {
     }
     struct Case { const char* name; Options o; };
     std::vector<Case> cases = {{"as it happened", {}}};
-    if (whatIf) cases.push_back({"no armoured train", {false, false, false}}), cases.push_back({"Germans scout first", {true, true, false}}), cases.push_back({"Germans attack together", {true, false, true}});
-    if (staffs) cases.push_back({"German staff plans", {true, false, false, true, false}}), cases.push_back({"Polish staff plans", {true, false, false, false, true}}), cases.push_back({"German staff, positions scouted", {true, true, false, true, false}}), cases.push_back({"both staffs plan", {true, false, false, true, true}});
+    if (whatIf) cases.push_back({"no armoured train", {false, false, false}}), cases.push_back({"Germans scout first", {true, true, false}}), cases.push_back({"Germans attack together", {true, false, true}}), cases.push_back({"Germans go round by Izbiska", {true, false, false, false, false, true}}), cases.push_back({"round by Izbiska, no train", {false, false, false, false, false, true}});
+    if (staffs) cases.push_back({"German staff plans", {true, false, false, true, false}}), cases.push_back({"Polish staff plans", {true, false, false, false, true}}), cases.push_back({"German staff, positions scouted", {true, true, false, true, false}}), cases.push_back({"round by Izbiska, Polish staff", {true, false, false, false, true, true}}), cases.push_back({"together, Polish staff", {true, false, true, false, true, false}}), cases.push_back({"both staffs plan", {true, false, false, true, true}});
     int bad = 0;
     for (auto& k : cases) {
         sim::Battle b;
@@ -206,7 +207,7 @@ int main(int argc, char** argv) {
         int held = 0, crossed = 0, north = 0;
         for (auto& q : r) held += q.held, crossed += q.crossed, north += q.north, pl.push_back(q.polishLost), ge.push_back(q.germanLost), tk.push_back(q.tanksOut), wr.push_back(q.tanksWrecked), gu.push_back(q.polishGuns), pw.push_back(q.prisoners);
         if (brief) {
-            printf("%-32s held %3d %%  viaduct %3d %%  Izbiska %3d %%  Polish %5d (%d taken)  guns %2d  German %5d  tanks %4d  (%.1f s)\n", k.name, held * 100 / runs, crossed * 100 / runs, north * 100 / runs,
+            printf("%-31s held %3d %%  viaduct %3d %%  Izbiska %3d %%  Polish %5d (%d taken)  guns %2d  German %5d  tanks %4d  (%.1f s)\n", k.name, held * 100 / runs, crossed * 100 / runs, north * 100 / runs,
                    median(pl), median(pw), median(gu), median(ge), median(tk), secs);
             continue;
         }

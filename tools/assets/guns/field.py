@@ -32,7 +32,7 @@ def shield(h, rows, slot, join, bend=None, t=.006, mat='paint', far=True, studs=
         a, b = rows[0], rows[-1]
         n = V((b[0] - a[0], 0, a[1] - b[1])).normalized()
         P = []
-        for z, x, w in rows[:-1]:
+        for z, x, w in [r for r in rows[:-1] if r[0] < join - .02]:
             for q in studs:
                 y = slot + (w - slot) * q; p = put(x, y, z + .05); k = (z + .05 - a[0]) / (b[0] - a[0]); P.append((a[1] + (b[1] - a[1]) * k + p[0] - x + .003, s * y, z + .05))
         h.rivets(P, n, .013, mat)
@@ -95,7 +95,7 @@ def m1897(name='Field75', rgb=mats.POLISH, tyres=False):
         h.sheet([(x(.46 + d) + .10, s * .03, .20 + d * .5), (x(.46 + d) + .10, s * .56, .20 + d * .5), (x(.46 + d), s * .57, .455 + d), (x(.46 + d), s * .03, .455 + d)], [(0, 1, 2, 3) if s > 0 else (3, 2, 1, 0)], .006, 'paint')      # flap
         h.beam((x(1.1 + d) - .01, s * .45, 1.1 + d), (-.06, s * .30, R + .05), .025, .025, 'paint')
         if not tyres:                                           # the brake under the wheels, by which the gun was anchored
-            h.beam((-.20, s * .30, R - .05), (-.92, s * (TR - .16), .30), .035, .045, 'paint'); h.box(-.98, -.84, s * (TR - .06), s * (TR + .06), .22, .40, 'steel', .01)
+            h.beam((-.30, s * .20, R - .16), (-R - .03, s * (TR - .10), R - .14), .035, .045, 'paint'); h.box(-R - .075, -R + .012, s * (TR - .12), s * (TR + .05), R - .26, R - .02, 'steel', .01)
     h.tube((x(.46 + d) - .01, -.55, .46 + d), (x(.46 + d) - .01, .55, .46 + d), .013, 'steel', n=5)
     wheels_of_hand(h, -.42, .30, Z - .22, .09); sight(h, -.34, .24, Z + .02, Z + .34)
     e = g.part('gun', (-.06, 0, Z - .10), 'hull', arc=[-11, 18])

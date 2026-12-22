@@ -15,20 +15,21 @@ float chance(uint32_t h) { return float(h >> 8) * (1.0f / 16777216.0f); }
 uint32_t of(const Burst& b) { return b.id ? b.id : hashOf(uint32_t(int64_t(b.x * 16)), uint32_t(int64_t(b.y * 16)), uint32_t(int64_t(b.at * 16))); }
 bool plant(map::ThingKind k) { return map::kindInfo(k).plant; }
 bool tree(map::ThingKind k) { return plant(k) && k != map::Bush && k != map::Hedge && k != map::Thicket && k != map::Fern && k != map::Reed; }
-bool slight(map::ThingKind k) { return k == map::Fence || k == map::Wall || k == map::Hedge || k == map::Bush || k == map::Thicket || k == map::Yard || k == map::Well || k == map::Rick || k == map::Cross || k == map::Fern || k == map::Reed; }
+bool slight(map::ThingKind k) { return k == map::Fence || k == map::Wall || k == map::Hedge || k == map::Bush || k == map::Thicket || k == map::Yard || k == map::Well || k == map::Rick || k == map::Cross || k == map::Fern || k == map::Reed || (k >= map::Stook && k <= map::Hayrack); }
 // Straw, shingles and boards: how readily it burns. By kind alone: the towns are of brick, and tiles cannot be told from straw here.
-float tinder(map::ThingKind k) { return k == map::Rick ? 0.8f : k == map::Barn || k == map::Stable || k == map::Shed ? 0.30f : k == map::Cottage || k == map::PostMill ? 0.22f : k == map::Bunker || k == map::Wall || k == map::Well || k == map::Cross ? 0 : 0.10f; }
+float tinder(map::ThingKind k) { return k == map::Rick || (k >= map::Stook && k <= map::Hayrack) ? 0.8f : k == map::Barn || k == map::Stable || k == map::Shed ? 0.30f : k == map::Cottage || k == map::PostMill ? 0.22f : k == map::Bunker || k == map::Wall || k == map::Well || k == map::Cross ? 0 : 0.10f; }
 }  // namespace
 
 // Ours: that two or three shells of a field howitzer finish a cottage and a dozen a block of flats.
 float strengthOf(map::ThingKind k) {
     switch (k) {
-    case map::Fence: case map::Yard: case map::Rick: case map::Hedge: case map::Bush: case map::Thicket: case map::Fern: case map::Reed: return 0.15f;
+    case map::Fence: case map::Yard: case map::Rick: case map::Hedge: case map::Bush: case map::Thicket: case map::Fern: case map::Reed: case map::Stook: case map::Haycock: case map::Hayrack: return 0.15f;
     case map::Wall: case map::Well: case map::Cross: case map::Shed: return 0.5f;
     case map::Cottage: case map::Barn: case map::Stable: case map::PostMill: case map::SignalBox: return 2.5f;
-    case map::TownHouse: case map::Inn: case map::School: case map::Windmill: case map::Watermill: case map::FireStation: case map::GoodsShed: case map::Manor: case map::Mosque: return 5;
+    case map::TownHouse: case map::Inn: case map::School: case map::Windmill: case map::Watermill: case map::FireStation: case map::GoodsShed: case map::Manor: case map::Mosque: case map::Villa: return 5;
     case map::Tenement: case map::Station: case map::TownHall: case map::Synagogue: case map::WaterTower: return 12;
-    case map::Church: case map::EastChurch: case map::Factory: case map::Castle: case map::Monument: return 22;
+    case map::Lotshort: case map::Corner: return 15;
+    case map::Church: case map::EastChurch: case map::Lot: case map::Factory: case map::Castle: case map::Monument: return 22;
     case map::Bunker: return 400;
     default: return 1;                                          // trees: see harmOf
     }

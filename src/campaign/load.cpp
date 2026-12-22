@@ -166,6 +166,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     for (size_t i = 0; i < g->cities.size(); ++i) {
         auto& q = g->cities[i];
         for (auto& r : k.rows) if (plain(k.text(r, "name")) == plain(q.name)) q.people = int(k.number(r, "people", q.people)), c.stock[i] = int16_t(k.number(r, "stores", 0) * 24), q.garrison = int(k.number(r, "garrison", 0));
+        q.strong = q.capital || q.garrison || c.stock[i] >= 15 * 24;
         if (!c.stock[i]) c.stock[i] = int16_t(std::min(2400, q.people * 24 / 60));
     }
 

@@ -22,15 +22,15 @@ namespace app {
 
 struct View {                               // valid during one frame
     Gpu& gpu;
-    Terrain& terrain;                       // terrain.frame holds the matrices; terrain.frameAddress their GPU copy
+    Terrain& terrain;                       // terrain.frame holds the matrices, as shaders see them
     Text& text;
     Camera& camera;
     map::World& world;
     float w, h, scale;                      // pixels; scale is 1 at 1080 lines
     double time;                            // real seconds since start
     float dt;
-    VkFormat colour, depth;                 // of the main pass, for making pipelines
-    VkSampleCountFlagBits samples;
+    Format colour, depth;                   // of the main pass, for making pipelines
+    int samples;
     // Map metres to screen pixels. False if behind the camera. z is height above sea in metres, before exaggeration.
     bool project(double x, double y, double z, float& sx, float& sy) const;
     // Screen pixels to map metres, on the ground. False above the horizon.
@@ -64,6 +64,17 @@ struct Stand {
     // count the outfit's men and vehicles, in its order; when fewer run than it should have, the others are not there.
     std::vector<int16_t> outfits;
     std::vector<uint8_t> nations;                               // whose uniform, by the map's ids. Empty: Germany's and Poland's, by side
+};
+
+// A train with troops, standing or under way: an engine and what it draws behind it along a line.
+struct Transport {
+    int key = -1;                                               // the division * 64 + the how manieth of its trains
+    std::string name;                                           // the division
+    std::shared_ptr<const std::vector<std::pair<double, double>>> line;        // map metres
+    double before = 0, now = 0;                                 // metres along it: the engine's front, a minute apart
+    float between = 1;
+    uint8_t nation = 0;
+    enum Load : uint8_t { Men, Horses, Lorries, Guns, Tanks } load = Men;      // covered wagons, or flat ones with their load
 };
 
 class Game {
@@ -162,6 +173,7 @@ public:
     // Everybody to be drawn: the battle on the table first, if there is one (now(), before(), scene), then other battles and the
     // divisions near the camera. Game keeps the first, the campaign layer the others, once a frame. Nothing here changes a result.
     std::vector<Stand> stands;
+    std::vector<Transport> transports;                          // near the camera; filled as the stands are
     bool loading = false;                                       // somebody who should be among them is still being worked out
     std::vector<Outfit> outfits;                                  // of all armies; never changes once the layers are up
     std::vector<Paper> papers;                                  // open ones, of everybody; see paper.hpp

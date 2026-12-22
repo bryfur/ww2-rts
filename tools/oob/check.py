@@ -73,10 +73,13 @@ COLUMNS = {
     "timeline": "date nation event condition fallback source",
     "timeline_actions": "date nation action target amount note",
     "company_layout": "type company_type count role source",
-    "company_types": "company_type nation status branch men weapons vehicles source establishment horses vehicles_all motorcycles equipment native_name establishment_source",
+    "company_types": "company_type nation status branch men weapons vehicles source establishment horses vehicles_all motorcycles equipment native_name establishment_source march assault typical",
+    "weapons": "name range soft noise shots hit500 p100 p500 p1000 indirect minutes min_range smoke air_range air calibre_mm shell_kg velocity_ms basis source note",
+    "vehicles": "name front side road cross crew weapon gun basis source note",
     "equipment": "id name nation kind design battle_name calibre_mm note source",
     "support_units": "id name nation kind men horses vehicles motorcycles equipment native_name source confidence",
     "formations": "id nation level name native_name note source confidence",
+    "commanders": "id name also nation rank_1939 rank_1940 rank_highest born died posts_1939 posts_1940 posts_other war_crimes note wikidata source confidence",
     "structure": "owner part_kind part count role note source confidence",
     "sources": "key title where used_for",
     "corps_troops": "id parent nation type name lat lon available source confidence note",
@@ -90,6 +93,10 @@ errors, notes = [], []
 
 def table(name, optional=False):
     path = DATA + name + ".tsv"
+    if name == "commanders" and not os.path.exists(path):          # not for the game yet: being checked against its sources
+        path = ROOT + "/tools/oob/wip/commanders.tsv"
+        if not os.path.exists(path):
+            return []
     if not os.path.exists(path):
         if not optional:
             errors.append(f"{name}.tsv is missing")
@@ -295,7 +302,6 @@ def check(m):
             errors.append(f"company type {n}: status is {r['status']!r}, but src/sim/data.cpp says otherwise")
         sources_known(r, keys, f"company type {n}")
     # What a company brings, from the game's own table where it has the type, to compare a layout with its division's totals.
-    GUNS = {"kAt37pl": "at_guns", "kAt37de": "at_guns", "kField75": "guns", "kHow105": "guns"}
     NAMES = {"37 mm Pak 36": "at_guns", "37 mm Bofors": "at_guns", "45 mm anti-tank guns": "at_guns"}
     brings = {}
     for n, r in ctypes.items():
@@ -304,11 +310,8 @@ def check(m):
             row = re.search(re.escape('{"' + n + '"') + r",\s*Branch::\w+,\s*(\d+),\s*(\{\{.*?\}\})", code)
             if int(row[1]) != d["men"]:
                 errors.append(f"company type {n}: {r['men']} men, {row[1]} in src/sim/data.cpp")
-            for k, v in re.findall(r"\{(k\w+), (\d+)\}", row[2]):
-                if k in GUNS:
-                    d[GUNS[k]] += int(v)
         for k, v in re.findall(r"([^:,]+):(\d+)", r["weapons"]):
-            if k in NAMES or k.endswith("anti-tank guns") or k.startswith("50 mm Pak"):
+            if k in NAMES or re.search(r"(anti-tank|Böhler|FRC|Skoda) guns$|^50 mm Pak", k):
                 d["at_guns"] += int(v)
             elif re.search(r"mm (field guns|howitzers|guns|mountain guns)$|pounder guns$", k):
                 d["guns"] += int(v)
@@ -341,7 +344,9 @@ def check(m):
             if abs(have - want) > max(6, 0.34 * want):
                 errors.append(f"layout of {t}: {have:.0f} {k}, its type has {want:.0f}")
 
+    check_battle(keys)
     check_structure(types, keys)
+    check_commanders(keys)
 
     last, known = None, set()
     for r in table("timeline", True):
@@ -720,6 +725,68 @@ def draw(m, units, path, at, nation, air=(), day="1939-09-01"):
     im.save(path)
 
 
+def check_battle(keys):
+    """What the battle reads: weapons.tsv, vehicles.tsv and the battle's columns of company_types.tsv."""
+    weapons, vehicles, companies = table("weapons"), table("vehicles"), table("company_types")
+    names, cars = [r["name"] for r in weapons], [r["name"] for r in vehicles]
+    for l, w in ((names, "weapons.tsv"), (cars, "vehicles.tsv")):
+        for n in {n for n in l if l.count(n) > 1}:
+            errors.append(f"{w}: {n} twice")
+    for r in weapons:
+        w = f"weapon {r['name']}"
+        for k, a, b in (("range", 30, 25000), ("soft", 0, 2), ("noise", 0, 15), ("shots", 0, 30), ("hit500", 0, 0.5), ("p100", 0, 250), ("p500", 0, 250), ("p1000", 0, 250), ("indirect", 0, 1), ("minutes", 5, 400),
+                        ("min_range", 0, 2000), ("smoke", 0, 1), ("air_range", 0, 12000), ("air", 0, 0.1)):
+            number(r, k, w, a, b)
+        if not float(r["p100"]) >= float(r["p500"]) >= float(r["p1000"]):
+            errors.append(f"{w}: it pierces more from farther away")
+        if float(r["min_range"]) >= float(r["range"]) or (float(r["hit500"]) > 0) != (float(r["shots"]) > 0) or not r["basis"]:
+            errors.append(f"{w}: least range, shots without hits, or no basis")
+        sources_known(r, keys, w)
+    for r in vehicles:
+        w = f"vehicle {r['name']}"
+        for k, a, b in (("front", 3, 150), ("side", 3, 120), ("road", 5, 90), ("cross", 3, 50), ("crew", 1, 40)):
+            number(r, k, w, a, b)
+        if r["weapon"] not in names or r["gun"] and r["gun"] not in names or not r["basis"] or float(r["cross"]) > float(r["road"]):
+            errors.append(f"{w}: weapon {r['weapon']!r} or gun {r['gun']!r} is not in weapons.tsv, or no basis, or faster off the road")
+        sources_known(r, keys, w)
+    lists = lambda t: [(x.rsplit(":", 1)[0], int(x.rsplit(":", 1)[1])) for x in t.split(",") if x]
+    typical = {}
+    for r in companies:
+        w, own, wheels = f"company type {r['company_type']}", lists(r["weapons"]), lists(r["vehicles"])
+        for n, c in own:
+            if n not in names or not 0 < c <= 250:
+                errors.append(f"{w}: weapon {n!r}, {c} of it")
+        for n, c in wheels:
+            if n not in cars or not 0 < c <= 60:
+                errors.append(f"{w}: vehicle {n!r}, {c} of it")
+        if len(own) > 4 or len(wheels) > 3 or bool(own) == bool(wheels):
+            errors.append(f"{w}: at most four weapons or three vehicles, and one or the other")
+        if (r["branch"] in ("Tank", "Tankette", "ArmouredCar", "Train")) != bool(wheels):
+            errors.append(f"{w}: branch {r['branch']} and vehicles do not go together")
+        piece = lambda i: len(own) > i and own[i][0] != "rifles" and "machine guns" not in own[i][0]
+        if r["branch"] == "Artillery" and not piece(0) or r["branch"] in ("AntiTank", "AntiAir") and not (own[0][0] == "rifles" and piece(1)):
+            errors.append(f"{w}: the guns are not where the battle looks for them")
+        number(r, "march", w, 50, 600), number(r, "assault", w, 15, 400)
+        if r["typical"]:
+            if (r["nation"], r["typical"]) in typical or r["typical"] not in ("rifle", "gun", "tank"):
+                errors.append(f"{w}: typical {r['typical']!r}")
+            typical[r["nation"], r["typical"]] = 1
+    # As long as the code has its own copy, the first rows must be the same.
+    code = open(ROOT + "/src/sim/data.cpp", encoding="utf-8").read()
+    if "const Weapon weapons[]" in code:
+        body = lambda name: re.findall(r'\{"([^"]+)",\s*([^{}]*)\}', code[code.index(name):code.index("};", code.index(name))])
+        for i, (n, v) in enumerate(body("const Weapon weapons[]")):
+            v, r = [x.strip().rstrip("f") for x in v.split(",")], weapons[i]
+            have = [r[k] for k in ("range", "soft", "noise", "shots", "hit500", "p100", "p500", "p1000", "indirect", "minutes")]
+            if n != r["name"] or any(abs(float({"true": 1, "false": 0}.get(a, a)) - float(b)) > 1e-6 for a, b in zip(v, have)):
+                errors.append(f"weapons.tsv: row {i + 1} is not {n} of src/sim/data.cpp")
+        for i, (n, v) in enumerate(body("const Vehicle vehicles[]")):
+            r = vehicles[i]
+            if n != r["name"] or [float(x) for x in v.split(",")[:5]] != [float(r[k]) for k in ("front", "side", "road", "cross", "crew")]:
+                errors.append(f"vehicles.tsv: row {i + 1} is not {n} of src/sim/data.cpp")
+    print(f"{len(weapons)} weapons, {len(vehicles)} vehicles, {len(companies)} company types for the battle")
+
+
 def check_structure(types, keys):
     """Divisions as they are built: every part exists and is used, and the tree comes to the layout and to the division's published totals."""
     import structure
@@ -794,6 +861,130 @@ def check_structure(types, keys):
     worst.sort(reverse=True)
     print(f"structure: {len(worst)} division types out of {len(s.formations)} formations, {len(s.companies)} company types and {len(s.support)} support units; "
           f"men within {worst[len(worst) // 2][0]:.0%} of the published strength for half of them, furthest off: " + ", ".join(f"{t} {o:+.0%}" for _, t, o in worst[:4]))
+
+
+# Ranks as each army called them (the Red Army's in Latin letters). A word that is not here is a mistake or a translation.
+RANKS = {
+    "Germany": "Oberst|Generalmajor|Generalleutnant|General der (Infanterie|Kavallerie|Artillerie|Panzertruppe|Pioniere|Gebirgstruppe|Flieger|Nachrichtentruppe|Fallschirmtruppe)|Generaloberst|Generalfeldmarschall",
+    "Poland": "podpułkownik|pułkownik|generał brygady|generał dywizji|generał broni|marszałek Polski",
+    "Soviet Union": "polkovnik|kombrig|komdiv|komkor|komandarm 2nd rank|komandarm 1st rank|general-maior( tankovykh voisk)?|general-leitenant( tankovykh voisk)?|general-polkovnik( tankovykh voisk)?|general armii|marshal Sovetskogo Soyuza",
+    "France": "colonel|général de brigade|général de division|général de corps d'armée|général d'armée",
+    "United Kingdom": "colonel|brigadier|major-general|lieutenant-general|general|field marshal",
+    "Belgium": "colonel|général-major|lieutenant-général", "Slovakia": "generál|brigádny generál",
+    "Italy": "generale di brigata|generale di divisione|generale di corpo d'armata|generale d'armata|maresciallo d'Italia", "Romania": "general( de brigadă| de divizie)?",
+    "Hungary": "vezérőrnagy|altábornagy|vezérezredes", "Yugoslavia": "armijski đeneral", "Greece": "stratarchis", "Turkey": "orgeneral", "Finland": "eversti|kenraalimajuri|kenraaliluutnantti|sotamarsalkka",
+    "Estonia": "kindralleitnant", "Latvia": "ģenerālis", "Lithuania": "brigados generolas|generolas( majoras)?", "Netherlands": "generaal(-majoor)?", "Norway": "general(major|løytnant)?", "Sweden": "generallöjtnant",
+    "Switzerland": "General", "Spain": "general de brigada|general de división|teniente general", "Denmark": "generalmajor",
+}
+MONTHS = "January February March April May June July August September October November December".split()
+# "Killed in May 1945", "hanged on 8 August 1944": a man's own death as his note tells it. Deaths of others have a plural or an object before the date.
+DEATH = re.compile(r"\b(?:[Kk]illed(?: himself)?|[Dd]ied|[Hh]anged|[Ee]xecuted|[Ss]hot(?: himself| down)?|[Mm]urdered|[Pp]ut to death)\b((?:(?!\b(?:men|prisoners|hostages|civilians|people|Jews|Poles|when|for)\b)[^.;,:]){0,45}?)"
+                   r"\b(?:on|in) (?:(\d{1,2}) )?(?:(" + "|".join(MONTHS) + r") )?(19\d\d)\b")
+OTHERS = re.compile(r"\b(were|men|prisoners|hostages|civilians|people|Jews|Poles|troops|soldiers|division|corps|defenders|villagers)\b[^.;:]*$")
+
+
+MARKS = ("convicted", "acquitted", "charged", "overturned")
+# Who decided: a court, or a body that keeps an official list. Without one of these words in the note, and a year, there is no mark.
+BODY = re.compile(r"\b([Cc]ourts?|[Tt]ribunal|Trial|[Cc]ommission|CROWCASS|British government)\b")
+VERDICT = {"convicted": r"sentenced to|years|\blife\b|death", "acquitted": r"acquitted", "charged": r"[Cc]harged|[Ll]isted|\blist\b|named|Named|indictment|decided",
+           "overturned": r"annulled|cleared|not confirm"}
+CRIME = re.compile(r"murder|massacre|war crim|hostage|Jew|\b(?:had|have|be|ordered)\b[^.;]*\bshot\b|reprisal|to shoot|commissars|camps? at|into camps|gas used", re.I)
+GUIDES = {"wikidata", "enwiki", "dewiki", "frwiki", "itwiki", "eswiki", "ruwiki", "plwiki", "fiwiki", "skwiki", "niehorster", "niehorster_org", "generalsdk"}      # dates and careers, or encyclopaedias
+
+
+def mark_wrong(r):
+    """What a row says of crimes: only a court's or an official body's word is a mark, and it is in the note with its date; nothing of it from memory."""
+    out, mark, src = [], r["war_crimes"], [s.split(" ")[0] for s in r["source"].split(",")]
+    if mark and mark not in MARKS:
+        return [f"war_crimes {mark!r} is none of {', '.join(MARKS)}"]
+    said = r["note"].split("War crimes: ", 1)[1] if "War crimes: " in r["note"] else ""
+    if mark:
+        if not said:
+            out.append(f"{mark}, but the note has no 'War crimes: '")
+        elif not (any(BODY.search(p) and re.search(r"\b(19|20)\d\d\b", p) for p in re.split(r"[.;] ", said)) and re.search(VERDICT[mark], said)):
+            out.append(f"{mark}, but the note does not name the court or body with the year and what it decided")
+    elif said:
+        out.append("the note says 'War crimes: ', which is for what a court or an official body decided, and there is no mark")
+    if mark and "memory" in src:
+        out.append(f"{mark} with the source memory")
+    if (mark or CRIME.search(r["note"])) and r["confidence"] == "high" and not set(src) - GUIDES - {"memory"}:
+        out.append("a crime in the note, confidence high, and no source but encyclopaedias")
+    return out
+
+
+def disagreements(r):
+    """What a commander's row says against itself."""
+    out = []
+    died = r["died"].split("-") if r["died"] else []
+    for m in DEATH.finditer(r["note"]):
+        if OTHERS.search(re.split(r"[.;:]", r["note"][:m.start()])[-1]):
+            continue
+        said = [m[4]] + ([f"{MONTHS.index(m[3]) + 1:02d}"] if m[3] else []) + ([f"{int(m[2]):02d}"] if m[2] and m[3] else [])
+        n = min(len(said), len(died))
+        if died and said[:n] != died[:n]:
+            out.append(f"died {r['died']}, but the note has {m[0].strip()!r}")
+    for p in r["posts_other"].split() + ["1939-09-01:" + u for u in r["posts_1939"].split()] + ["1940-05-10:" + u for u in r["posts_1940"].split()]:
+        day = p.split(":")[0]
+        if r["died"] and day[:len(r["died"])] > r["died"]:
+            out.append(f"died {r['died']}, but holds {p}")
+        if r["born"] and int(day[:4]) - int(r["born"][:4]) < 30:
+            out.append(f"born {r['born']}, but holds {p}")
+    grades = re.split(r"\|(?![^(]*\))", RANKS.get(r["nation"], ""))
+    grade = {}
+    for k in ("rank_1939", "rank_1940", "rank_highest"):
+        grade[k] = next((i for i, g in enumerate(grades) if r[k] and re.fullmatch(g, r[k])), None)
+        if r[k] and grade[k] is None:
+            out.append(f"{k} {r[k]!r} is not a rank of {r['nation']} in its own words")
+    for a, b in (("rank_1939", "rank_1940"), ("rank_1939", "rank_highest"), ("rank_1940", "rank_highest")):
+        # The Red Army changed its ranks in 1940: old and new ones are not to be compared.
+        if grade[a] is not None and grade[b] is not None and grade[b] < grade[a] and r["nation"] != "Soviet Union":
+            out.append(f"{a} {r[a]}, but {b} {r[b]}")
+    return out
+
+
+def check_commanders(keys):
+    """Every commander named in the unit files has one row, with the posts the unit files give him and dates that can be true."""
+    men, named = table("commanders"), set()
+    if not men:
+        return
+    where = {}
+    for name in ["units"] + ["units_" + d for d in DAYS] + ["units_later"]:
+        for r in table(name):
+            where.setdefault(r["id"], set()).add(r["commander"])
+            if r["commander"] and r["level"] in ("army_group", "front", "army", "corps", "division", "brigade"):
+                named.add((r["nation"], r["commander"]))
+    seen, ids = {}, set()
+    for r in men:
+        w = f"commander {r['id']}"
+        if r["id"] in ids:
+            errors.append(f"{w}: twice")
+        ids.add(r["id"])
+        names = [r["name"]] + [n for n in r["also"].split("; ") if n]
+        for n in names:
+            if (r["nation"], n) in seen:
+                errors.append(f"{w}: {n} is also {seen[r['nation'], n]}")
+            seen[r["nation"], n] = r["id"]
+        units = r["posts_1939"].split() + r["posts_1940"].split() + [p.split(":")[1] for p in r["posts_other"].split()]
+        for u in units:
+            if not where.get(u, set()) & set(names):
+                errors.append(f"{w}: no file has him at {u}")
+        if not units:
+            errors.append(f"{w}: no post")
+        for k in ("born", "died"):
+            if r[k] and not re.fullmatch(r"1[89]\d\d(-\d\d(-\d\d)?)?", r[k]):
+                errors.append(f"{w}: {k} {r[k]!r}")
+        if r["born"] and not "1855" <= r["born"][:4] <= "1915" or r["died"] and r["died"] < "1939":
+            errors.append(f"{w}: born {r['born']}, died {r['died']}")
+        if r["confidence"] not in CONFIDENCE:
+            errors.append(f"{w}: confidence {r['confidence']!r}")
+        for d in disagreements(r) + mark_wrong(r):
+            errors.append(f"{w}: {d}")
+        sources_known(r, keys, w)
+    for n in sorted(named - set(seen)):
+        errors.append(f"commanders.tsv: nobody called {n[1]} ({n[0]})")
+    print(f"{len(men)} commanders, {sum(bool(r['born']) for r in men)} with dates of life, {sum(bool(r['rank_1939'] or r['rank_1940']) for r in men)} with a rank, "
+          f"{sum(bool(r['note']) for r in men)} with a note, "
+          + ", ".join(f"{sum(r['war_crimes'] == m for r in men)} {m}" for m in MARKS))
 
 
 def main():

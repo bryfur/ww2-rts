@@ -1,7 +1,9 @@
 #version 460
+#extension GL_GOOGLE_include_directive : require
+#include "common.glsl"
 // Glyphs come from a distance field (0.5 on the outline). Kind 1 is a plain box, 2 a disc, 3 a stroke of the pen,
 // 4 a stroke of the pencil, 5 a sheet of paper.
-layout(set = 0, binding = 0) uniform sampler2D atlas;
+layout(set = 2, binding = 0) uniform texture2D atlas;
 layout(location = 0) in vec2 vUv;
 layout(location = 1) flat in vec4 vColour;
 layout(location = 2) flat in vec4 vHalo;
@@ -55,7 +57,7 @@ void main() {
     }
     float d;
     if (vKind == 2u) d = 0.5 + (0.36 - length(vUv - 0.5)) ;
-    else d = texture(atlas, vUv).r;
+    else d = texture(sampler2D(atlas, SMOOTH), vUv).r;
     float ink = smoothstep(0.5 - vSoft * 0.6, 0.5 + vSoft * 0.6, d) * vColour.a;
     float halo = smoothstep(0.5 - vSoft * 3.2, 0.5 - vSoft * 0.8, d) * vHalo.a;
     float a = ink + halo * (1.0 - ink);

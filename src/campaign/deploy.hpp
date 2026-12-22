@@ -40,6 +40,7 @@ public:
     Point dry(double x, double y, double reach, bool open);     // the nearest dry place; open: neither in a wood nor on a road or among houses
     Point street(double x, double y, double reach);            // the nearest place on a road; the nearest dry one, if there is no road that near
     std::shared_ptr<const Way> way(Point a, Point b);           // by road if there is one, over bridges, else across country. Never empty
+    std::shared_ptr<const Way> line(Point a, Point b);          // the same by rail, between two stations
     // The ground around (x, y) made of so many whole sheets of 8 km each way. For drawing; not prepared for finding ways.
     void ground(double x, double y, int tiles, sim::Ground& g, scenario::Scene& at);
 
@@ -48,8 +49,18 @@ public:
 private:
     static constexpr int N = 256;                               // cells along a sheet: a map tile of 8 km
     struct Piece { float x0, y0, x1, y1; uint8_t cls; };        // from the sheet's corner
-    struct Sheet { std::vector<int16_t> height; std::vector<uint8_t> cover; std::vector<int32_t> piece; std::vector<Piece> pieces; };      // piece: the best road in a cell, or -1
+    // Small enough to keep the whole front: a quarter of a megabyte.
+    struct Sheet {
+        std::vector<uint8_t> cover;
+        std::vector<uint16_t> piece;                            // the best road in a cell, or kNone
+        std::vector<Piece> pieces;
+        std::vector<uint16_t> cost, best;                       // of crossing four cells in one, for the longer ways; and their piece
+    };
+    static constexpr uint16_t kNone = 65535;
+    using Heights = std::vector<int16_t>;
+    std::shared_ptr<const Way> find(Point a, Point b, bool rails);
     std::shared_ptr<const Sheet> sheet(int x, int y);
+    std::shared_ptr<const Heights> heights(int x, int y);
     const Sheet& here(double x, double y, size_t& cell);
     static std::atomic<uint64_t> made_;
     map::World& world_;
@@ -57,8 +68,10 @@ private:
     std::mutex mutex_;
     struct Kept { std::shared_ptr<const Sheet> sheet; uint64_t used; };
     std::unordered_map<uint64_t, Kept> sheets_;
-    struct Walk { int64_t ax, ay, bx, by; bool operator==(const Walk&) const = default; };
-    struct Hash { size_t operator()(const Walk& w) const { return size_t(((uint64_t(w.ax) * 0x9e3779b97f4a7c15ull ^ uint64_t(w.ay)) * 0xbf58476d1ce4e5b9ull) ^ (uint64_t(w.bx) * 0x94d049bb133111ebull ^ uint64_t(w.by))); } };
+    std::unordered_map<uint64_t, std::shared_ptr<const Heights>> heights_;
+    std::unordered_map<uint64_t, Point> crossroads_;            // [place, rounded]
+    struct Walk { int64_t ax, ay, bx, by; bool rails; bool operator==(const Walk&) const = default; };
+    struct Hash { size_t operator()(const Walk& w) const { return size_t(((uint64_t(w.ax) * 0x9e3779b97f4a7c15ull ^ uint64_t(w.ay)) * 0xbf58476d1ce4e5b9ull) ^ (uint64_t(w.bx) * 0x94d049bb133111ebull ^ uint64_t(w.by) ^ uint64_t(w.rails) << 40)); } };
     struct Found { std::shared_ptr<const Way> way; uint64_t used; };
     std::unordered_map<Walk, Found, Hash> ways_;
     uint64_t clock_ = 0;
@@ -126,6 +139,7 @@ private:
     void begin(int minute);
     void plan(int hour);
     void step(int minute);
+    void see();
     void send(int company, Point to, int wait);
     void join(int company);                                     // to the road, from where it is
     void march(const campaign::Post& p);                        // the roads
@@ -147,6 +161,12 @@ private:
     std::vector<double> behind_;                                // metres behind the head of its column
     std::vector<double> from_, to_;                             // where each lane's head is when the hour begins and ends
 };
+
+// ---- By rail -------------------------------------------------------------------------------------------------
+// A division takes some sixty trains, one every half hour. The theatre has the first of them; the others follow on the line it
+// has come, and go on arriving while it gets off. While it gets on, one stands in the station.
+struct Train { int number = 0; std::shared_ptr<const Way> line; double before = 0, now = 0; };          // where along it the engine is at the minute asked for, and at the next
+std::vector<Train> trains(Chart& chart, const campaign::Ground& ground, const campaign::Unit& u, int minute);
 
 // ---- Into a battle -------------------------------------------------------------------------------------------
 struct Aim { bool attacks = false; double x = 0, y = 0; sim::Side side = sim::Side::Germany; };        // map metres: the foe, or the goal

@@ -1,8 +1,7 @@
 #version 460
 #extension GL_GOOGLE_include_directive : require
 #include "common.glsl"
-layout(push_constant, scalar) uniform Push { Frame frame; };
-layout(set = 0, binding = 6) uniform sampler2DShadow shadows;
+#include "land.glsl"
 layout(location = 0) in vec2 vUv;
 layout(location = 1) in vec3 vPos;
 layout(location = 2) flat in vec4 vColour;
@@ -35,7 +34,7 @@ void main() {
         float lit = max(dot(w, frame.sun) * 0.6 + 0.4, 0.0);
         vec3 c = srgb(vColour.rgb) * (frame.sunlit * lit + frame.skylit * (0.6 + 0.4 * w.z));
         c += vec3(5.0, 1.5, 0.25) * glow * smoothstep(0.75, 0.1, r + (n - 0.5));
-        outColour = vec4(haze(c, vPos, frame) * a, a);
+        outColour = vec4(haze(c, vPos) * a, a);
     } else if (kind == 1u) {                    // muzzle flash
         float t = atan(vUv.y, vUv.x), spikes = 0.35 + 0.65 * noise(vec2(cos(t), sin(t)) * 2.6 + 9.0, s);
         float a = smoothstep(spikes, 0.0, r);
@@ -54,7 +53,7 @@ void main() {
         if (glow > 0.0) { float a = pow(max(1.0 - r, 0.0), 1.6) * vColour.a; outColour = vec4(srgb(vColour.rgb) * a, 0.0); return; }        // lit by a lamp or a fire
         float a = smoothstep(1.0, 0.45, r) * vColour.a;
         vec3 c = srgb(vColour.rgb) * (frame.sunlit * 0.75 + frame.skylit);
-        outColour = vec4(haze(c, vPos, frame) * a, a);
+        outColour = vec4(haze(c, vPos) * a, a);
     } else {                                    // earth thrown up in spikes
         vec2 p = vec2(vUv.x, vUv.y * 0.5 + 0.5);
         float fan = p.x / max(0.12, 0.18 + p.y * 0.85);
@@ -64,6 +63,6 @@ void main() {
         a *= vColour.a;
         if (a < 0.01) return;
         vec3 c = srgb(vColour.rgb) * (frame.sunlit * (0.55 + 0.35 * fan * dot(vRight, frame.sun)) + frame.skylit * 0.7);
-        outColour = vec4(haze(c, vPos, frame) * a, a);
+        outColour = vec4(haze(c, vPos) * a, a);
     }
 }

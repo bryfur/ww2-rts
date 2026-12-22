@@ -47,6 +47,7 @@ vec2 slope(uint layer, vec2 p, float size) {                        // metres of
 }
 
 #include "meadow.glsl"
+#include "city.glsl"
 
 const int STRIPS = 0, OPEN = 1, SMALL = 2, HUGE = 3;
 const int SOUTH = 3, NORTH = 4, ALPINE = 6, RUSSIAN = 7;

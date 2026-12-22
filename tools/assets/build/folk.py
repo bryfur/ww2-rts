@@ -53,7 +53,7 @@ def dwelling(l, page=0, size=(11.5, 7, 2.7), pitch=45, ends=('gable', 'gable'), 
 
 # ---- things that hang on a house
 def door_at(h, share): return h.L * share
-def corners(h, R, l, r): h.corners()
+def corners(h, R, l, r): h.corners(h=min(h.plate, R.under(h.L / 2, -h.D / 2 - .22) - .02))     # they end under the eaves
 def step_(h, R, l, r, share=0.0, side=-1):
     if l == 0: x = h.L * share; m = h.m; m.box(x - .8, min(side * h.D / 2, side * (h.D / 2 + .75)), -.4, x + .8, max(side * h.D / 2, side * (h.D / 2 + .75)), .12, 'fieldstone', 1.0)
 def finials(h, R, l, r, tall=.75):                                      # carved boards on the points of the gables, and barge boards

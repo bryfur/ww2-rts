@@ -125,6 +125,7 @@ def shoulder_straps(m, q, tint, chart='straps'):
     m.kind = 'cloth'
     for s in (1, -1):
         pts = [V(-0.006, s * 0.086, 1.490), V(-0.010, s * 0.130, 1.471), V(-0.012, s * 0.168, 1.4585), V(-0.012, s * 0.200, 1.4445)]
+        pts = [p + V(0, 0, max(0.0, THICK)) for p in pts]
         ribbon(m, pts, [V(0, s * 0.45, 1), V(0, s * 0.4, 1), V(0, s * 0.35, 1), V(0, s * 0.5, 1)], 0.044, C[chart], tint, (CLAV + ARM[s < 0], CHEST, 0.7), 0.005, sides=False)
 
 
@@ -203,6 +204,11 @@ HEAD_R = np.array([(1.552, 0.058, 0.064, 0.050), (1.564, 0.078, 0.074, 0.053), (
 NOSE = {1.602: 0.004, 1.618: 0.019, 1.640: 0.014, 1.668: 0.006}
 
 
+# What sets one man's face off from another's: width of jaw, length of nose, depth of chin
+FACES = [(1.0, 1.0, 0.0), (1.07, 0.80, -0.003), (0.93, 1.25, 0.004), (1.03, 1.10, 0.002)]
+FACE = FACES[0]
+
+
 def head(m, q, skin, covered=1.0, hair=None):
     """covered: above this height nothing is built, since a helmet hides it."""
     m.kind = 'skin'
@@ -223,10 +229,12 @@ def head(m, q, skin, covered=1.0, hair=None):
         rings.append(ring(V(x, 0, z), X, Y, r, r, phis=ph))
         zs.append(z), ws.append((HEAD, CHEST, 0.1 if z < 1.5 else 0.6))
     front = np.cos(ph)
+    jaw, nose, chin = FACE
     for z, f, b, w in rows:
-        r = ring(V(0.012, 0, z), X, Y, f, w, back=b, power=2.15, phis=ph)
+        k = 1 + (jaw - 1) * float(smooth(1.66, 1.58, z))
+        r = ring(V(0.012, 0, z), X, Y, f + chin * float(smooth(1.60, 1.575, z)), w * k, back=b, power=2.15, phis=ph)
         if q == 0:
-            r[6, 0] += NOSE.get(z, 0)
+            r[6, 0] += NOSE.get(z, 0) * nose
             for k in (5, 7):
                 r[k, 0] += NOSE.get(z, 0) * 0.15 - (0.006 if z == 1.668 else 0)
         r[:, 2] += 0.010 * (front < -0.3) * (z < 1.6) - 0.012 * np.clip(front, 0, 1) * (z == 1.552)
